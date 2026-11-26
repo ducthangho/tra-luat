@@ -1,6 +1,6 @@
 # ADR-0068 — Bất biến protocol có ID và ô cổng; review theo lớp là bất biến cho mọi lượt review
 
-- **Trạng thái:** Accepted (2026-11-21, chủ kho `ducthangho` duyệt `spec_hash` `98790505d927224bc5e1e42e8f9460376a911a913e2e1d1b12bdf36c5eb20834` của đặc tả `wp1466` r8 trên Issue #1466: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7058374374)
+- **Trạng thái:** Accepted (2026-11-26, chủ kho `ducthangho` duyệt `spec_hash` `28de9d574cb617442845c47db3ec5c65cd832386511775dfdd68ee7243ea6f7c` của đặc tả `wp1466` r9 trên Issue #1466: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7192181084)
 
 ## Bối cảnh
 

@@ -5260,7 +5260,7 @@ CASES += [
     ("dot_bien_test_neo_chet_van_DO", case_dot_bien_test_neo_chet_van_DO),
 ]
 
-WINDOWS_ONLY = {"luong_canonical_chay_that"}
+WINDOWS_ONLY = {"luong_canonical_chay_that", "r1544_admission_duong_ngan_8_3"}
 
 
 def case_ag_identity_and_cross_family(c: Ctx):
@@ -11074,7 +11074,10 @@ def _postimage1174(c):
 def _a1174(c):
     from datetime import datetime, timezone
     m = _module1174(c)
-    root = str(c.tmp.resolve())
+    # wp1544: one resolved base for EVERY enrollment path; windows-latest TEMP is 8.3 (RUNNER~1),
+    # so mixing c.tmp.resolve() with raw c.tmp made state_path != journal_root/wp1174.json.
+    base = c.tmp.resolve()
+    root = str(base)
     registration = dict(schema="wp1174_registration.v1", mission=1172, mission_revision=11,
         mission_plan_sha256="1" * 64, packet=1174, revision=7, generation=5,
         spec_ref="refs/heads/frozen@" + "2" * 40, spec_path="ops/specs/target.md", spec_sha256="3" * 64,
@@ -11085,9 +11088,9 @@ def _a1174(c):
         packet=1174, contract_id="target-r7", revision=7, generation=5, base="5" * 40,
         enrollment=dict(id="enrollment-1", binding_sha256="a" * 64, coordinator_id="coordinator-1", boot_id="boot-1",
             root=root, root_device=1, root_inode=2, mount_id="3", mount_device="0:1", filesystem="ext4", magic=0xEF53,
-            state_path=str(c.tmp / "wp1174.json"), witness_path=str(c.tmp / "witness.json"), lock_path=str(c.tmp / "fixed.lock"),
-            initial_state_path=str(c.tmp / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
-            private_seed_path=str(c.tmp / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
+            state_path=str(base / "wp1174.json"), witness_path=str(base / "witness.json"), lock_path=str(base / "fixed.lock"),
+            initial_state_path=str(base / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
+            private_seed_path=str(base / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
             git_root=root, journal_root=root, g0=5, origin="fresh_init", initial_state_projection={},
             producer_handoffs=["owner-confirmed-producer-set"], quiescent=True),
         lineage=dict(predecessor_generation=None, source_path=None, source_sha256=None), operation=None,
@@ -11972,6 +11975,25 @@ CASES += [("wp1174_admission_" + name, _admission_case1174(name)) for name in
 CASES += [("wp1174_source_" + name, _source1174(name)) for name in
           ("active_positive", "backup", "ahead", "foreign_path", "generation_revision", "legacy_branch")]
 CASES.append(("wp1174_durability_legacy_tombstone", _tombstone1174))
+
+
+def _r1544_short8_3(c):
+    """wp1544: windows-latest TEMP is 8.3 (C:/Users/RUNNER~1/...). The admission fixture must still be
+    accepted when the case directory is reached through its short name. Short == long means the volume
+    gives no 8.3 alias: that is BoQua with a measured OSError, never a silent pass."""
+    import ctypes
+    longdir = c.tmp / "thu-muc-ten-dai-wp1544"
+    longdir.mkdir(parents=True, exist_ok=True)
+    buf = ctypes.create_unicode_buffer(1024)
+    n = ctypes.windll.kernel32.GetShortPathNameW(str(longdir), buf, 1024)
+    if not n or not buf.value or Path(buf.value) == longdir or "~" not in buf.value:
+        raise BoQua("khong co ten 8.3 de do") from OSError(f"GetShortPathNameW={n} {buf.value!r}")
+    short = Path(buf.value)
+    assert short.resolve() == longdir.resolve() and str(short) != str(longdir.resolve())
+    _admission_case1174("valid")(Ctx(c.script, short))
+
+
+CASES.append(("r1544_admission_duong_ngan_8_3", _r1544_short8_3))
 CASES += [("wp1174_lifecycle_legacy_unchanged", _legacy1174), ("wp1174_windows_claim_rejected", _windows1174)]
 CASES += [("wp1174_init_" + name, _init_case1174(name)) for name in ("fresh", "preflight", "resume_absent", "resume_full", "resume_mismatch")]
 CASES.append(("wp1174_durability_ordinary_pair", _ordinary_pair1174))

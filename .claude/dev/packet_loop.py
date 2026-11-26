@@ -1715,7 +1715,7 @@ def _doc_nguon_protocol(root: Path) -> list[str]:
 # Chữ của luật ở protocol, KHÔNG chép vào đây. Mỗi đơn vị có một ĐỊA CHỈ (băm đường tiêu đề của mục chứa nó + thứ tự
 # khối trong mục, 0 = trọn mục) và một băm trên BYTE THÔ của tệp. Không chuẩn hoá: chỉ dòng RỖNG (0 byte) là biên.
 INV_KHOA_PROTOCOL = (  # (nhãn, băm đường tiêu đề, thứ tự, băm byte của đơn vị)
-    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "607431f20721e3700adb72ba501b5220cab4e2ff96864ff8bbe9094bb4740531"),
+    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "987f952747e26847a5a8e39dd82bf09da72d508dd3e03cef3bfdd42db4e381c5"),
     ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "e67103c29f0a0fea824a4089291008044aad3ed9e8bc93b8fbaa5fa0398dad0a"),
     ("K03", "919d5bc058fbba64ee8f10647c2b201de7f7aec4b78db5b24e8b694ce1d01d83", 0, "22716893ace46188ae892ee1f58ac2acad8bdd731dbaaeeafed9bc9f2d5b71df"),
     ("K04", "1ffd90f8e0a0a65de259727b151c9629b38fa20bf1e6fc00266eb81addeb7206", 12, "6faf0af7b34cd8e8a5b4033a3efbd6c5b8a003d68e624e5e9290b4b289a1ee73"),

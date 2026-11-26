@@ -41,6 +41,45 @@ Các bất biến không được hạ chuẩn:
 9. Review, CI, authorization và land evidence đều gắn exact SHA. Head đổi làm bằng chứng và ủy quyền cũ hết hiệu lực.
 10. GitHub durable facts và deterministic reconciler single-writer là authority cho transition; model, adapter,
     workflow trigger và prompt chỉ là worker/client có thể thay thế, không tự cấp quyền hoặc tự nối chuỗi vai trò.
+11. Mọi lượt review — mã, đặc tả và kế hoạch — theo §8.3: mỗi finding một `class_slug`, mỗi lượt một bảng lớp kể cả
+    lượt approve, từ lượt hai đối chiếu từng finding của lượt trước bằng bốn nhãn của §8 (`ADR-0068`).
+12. Mỗi bất biến của protocol có ID ổn định ở bảng §1.1 và khai cổng máy đọc nó; bất biến chưa có cổng mang nhãn kỷ
+    luật kèm một nợ có tên (`ADR-0068`).
+
+### 1.1 Bảng bất biến protocol
+
+Mỗi dòng là một bất biến có ID ổn định. Dòng lấy nguồn từ §1 chép NGUYÊN VĂN mục ấy; dòng khác mang một tên gọi ngắn, và cột `nguồn` mới là nơi có đủ từng vế. Ô `cổng` mang đúng một trong ba dạng: `cổng: <tệp> <chốt> · ca: <tệp ca>::<tên ca> · còn nợ: <TÊN-NỢ>` (có cổng máy và ca phản chứng; lặp lại được ` · ca: …` và ` · còn nợ: …`; ô dạng này LUÔN mang ít nhất một `còn nợ`, vì chưa cổng nào được chứng minh là đọc trọn bất biến của nó) · `kỷ luật, 0 cổng · nợ: <TÊN-NỢ>` (chỉ sống bằng kỷ luật đọc) · `chưa đo`. Mọi nợ được trỏ là một mục của mục *Nợ* trong `ADR-0068`. Tiểu mục này bị khoá theo băm byte ghi trong mã cổng: `python .claude/dev/packet_loop.py doctrine-scan --root .` đỏ khi nó lệch băm ấy, khi nó không còn ở đúng chỗ này, hay khi có bản thứ hai; nên thêm, bỏ hay sửa một dòng luôn đi qua một packet có review sửa băm (`ADR-0068`).
+
+| INV | bất biến | nguồn | cổng |
+|---|---|---|---|
+| `INV-01` | Mỗi work packet có đúng một executor ghi và một lease generation còn hiệu lực. | §1 (1) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: `.claude/dev/packet_loop_test.py::r812_nguoi_giu_khac` · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
+| `INV-02` | Mỗi lần chạy có branch/worktree riêng; không có hai lease với effective write set giao nhau trên toàn repo. | §1 (2) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: `.claude/dev/packet_loop_test.py::r812_nguoi_giu_prefix_giao_nhau` · còn nợ: `INV-02-NHANH-WORKTREE-RIENG` · còn nợ: `INV-02-TIEN-KIEM-CAP-LEASE-KHONG-CLOSURE` · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
+| `INV-03` | Worker không ghi canonical, không bump version, không deploy và không có credential LIVE. | §1 (3) | chưa đo |
+| `INV-04` | Canonical chỉ đổi qua operation `land apply` được người có thẩm quyền gọi cho đúng mission/head SHA; mọi skill, comment hoặc workflow chỉ là client. Deploy là cổng riêng. | §1 (5) | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K0 · ca: `.claude/dev/packet_loop_test.py::cong_c_k0_pr_head` · còn nợ: `INV-04-UY-QUYEN-LAND-VA-DEPLOY` |
+| `INV-05` | Mọi text tracked dùng LF, trừ `*.cmd`/`*.bat` dùng CRLF; binary/golden byte fixture không normalize. | §1 (6) | cổng: `.github/workflows/ci.yml` bước `eol-policy survey` · ca: `.githooks/eol_policy_test.py::case_khong_chi_so_voi_head` · còn nợ: `INV-DO-PHU-CA-CHUA-REVIEW-RIENG` |
+| `INV-06` | Một phiên chỉ giữ một vai trò trên một đơn vị công việc: execute một Packet, review một PR hoặc land một exact head. Substep nằm trong cùng Packet Spec không bị tách vụn; việc ngoài spec sang successor Packet. | §1 (8) | cổng: `.claude/dev/packet_loop.py` `init` · ca: `.claude/dev/packet_loop_test.py::init_cung_provider_thoat_4` · còn nợ: `INV-06-PHIEN-VA-VAI` |
+| `INV-07` | Review, CI, authorization và land evidence đều gắn exact SHA. Head đổi làm bằng chứng và ủy quyền cũ hết hiệu lực. | §1 (9) | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K0 và K4 · ca: `.claude/dev/packet_loop_test.py::cong_c_k0_pr_head` · ca: `.claude/dev/packet_loop_test.py::cong_c_k4_head` · còn nợ: `INV-DO-PHU-CA-CHUA-REVIEW-RIENG` |
+| `INV-08` | Packet Spec đóng băng bằng `spec_hash`; đổi hợp đồng thì revision mới | §3.2 | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K1 · ca: `.claude/dev/packet_loop_test.py::cong_c_k1_hash` · còn nợ: `INV-DO-PHU-CA-CHUA-REVIEW-RIENG` |
+| `INV-09` | Diff ngoài effective write set bị từ chối | §5 | kỷ luật, 0 cổng · nợ: `INV-09-DIFF-NGOAI-WRITE-SET` |
+| `INV-10` | Handoff mang bằng chứng dương và `tested_sha` bằng head đưa ra review | §7 | kỷ luật, 0 cổng · nợ: `INV-10-HANDOFF-KHONG-CO-CONG` |
+| `INV-11` | Assurance tính theo họ model thực sự phục vụ; class `sensitive` cần `cross_approved` hoặc `human_audited` | §8 | cổng: `ops/bien_nhan_v2.py` chốt tách họ model · ca: `ops/bien_nhan_v2_test.py::c49_cross_approved_cung_ho_model_phai_bi_tu_choi` · còn nợ: `INV-11-K4-KHONG-DOC-HO-MODEL` |
+| `INV-12` | Mọi lượt review (mã, đặc tả, kế hoạch) xuất verdict theo lớp: mỗi finding một `class_slug`, bảng lớp, đối chiếu lượt trước bằng bốn nhãn | §7, §8, §8.3, §12 | kỷ luật, 0 cổng · nợ: `INV-12-CONG-VERDICT-THEO-LOP` |
+| `INV-13` | Review Class tính fail-closed; executor không hạ lớp | §8 | cổng: `ops/lease_publish.py` `_kiem_lop_review` · ca: `ops/lease_publish_test.py::t74_A1_A2_executor_khong_duoc_ha_lop_va_ve_dung_phai_QUA` · còn nợ: `INV-13-LEASE-SCHEMA-CU` |
+| `INV-14` | Reviewer chỉ đọc: không ghi vào nhánh packet hay checkout được giao | §8, §8.2 | cổng: `.claude/dev/launcher.py` `run --chup-workspace` · ca: `.claude/dev/launcher_test.py::r1252_ghi_trong_git` · còn nợ: `INV-14-CHUP-WORKSPACE-TUY-CHON` |
+| `INV-15` | `landed` đòi đủ bốn mốc provenance của §10.2.2 | §10.2.2 | cổng: `.claude/dev/packet_loop.py` `kiem-dong-wp` D2 · ca: `.claude/dev/packet_loop_test.py::cong_c_d2_not_measured` · còn nợ: `INV-15-D2-DOC-NHAN-KHONG-DOC-NGUON` |
+| `INV-16` | Trần lời gọi Codex, vòng review và attempt là stop condition; đổi prompt hay phiên không reset bộ đếm | §12 | cổng: `.claude/dev/packet_loop.py` `record-codex-call` · ca: `.claude/dev/packet_loop_test.py::pl_m3_codex` · còn nợ: `INV-16-BO-DEM-NGOAI-TRUC-LOI-GOI` |
+| `INV-17` | Agent chỉ hỏi chủ kho theo danh sách đóng E1–E5 | §12 | kỷ luật, 0 cổng · nợ: `INV-17-DANH-SACH-DONG-0-CONG` |
+| `INV-18` | Registry chỉ ghi qua GAS webapp; không thêm đường ghi thứ ba | `CLAUDE.md` | kỷ luật, 0 cổng · nợ: `INV-18-DUONG-GHI-REGISTRY-0-CONG` |
+| `INV-19` | Dispatcher tuần tự là bên duy nhất chuyển state/cấp lease/merge vào mission integration branch. | §1 (4) | cổng: `ops/lease_publish.py` chốt `granted_by` · ca: `ops/lease_publish_test.py::t02b_ten_KHONG_CO_THAM_QUYEN_bi_CHAN` · ca: `.claude/dev/packet_loop_test.py::tu_cap_lease_bang_ten_provider_bi_chan` · còn nợ: `INV-19-TEN-KHAI-KHONG-PHAI-DANH-TINH` · còn nợ: `INV-22-AUTHORITY-CHUYEN-STATE` |
+| `INV-20` | Adapter và `CLAUDE.md` chỉ trỏ protocol, không chép doctrine | §13 | cổng: `.claude/dev/packet_loop.py` `doctrine-scan` · ca: `.claude/dev/packet_loop_test.py::doctrine_scan_chep_tron_5_1_bi_chan` · còn nợ: `INV-20-CHI-DO-CHEP-NGUYEN-VAN` |
+| `INV-21` | Finding P0, P1, P2 còn mở chặn merge; P3 phải đóng có bằng chứng hoặc được miễn neo SHA | §8 | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K3 và K5 · ca: `.claude/dev/packet_loop_test.py::cong_c_k3_p1` · ca: `.claude/dev/packet_loop_test.py::cong_c_k5_p3_khong_mien` · còn nợ: `INV-12-CONG-VERDICT-THEO-LOP` |
+| `INV-22` | GitHub durable facts và deterministic reconciler single-writer là authority cho transition; model, adapter, workflow trigger và prompt chỉ là worker/client có thể thay thế, không tự cấp quyền hoặc tự nối chuỗi vai trò. | §1 (10) | kỷ luật, 0 cổng · nợ: `INV-22-AUTHORITY-CHUYEN-STATE` |
+| `INV-23` | Chat history, label, assignee và board không phải nguồn sự thật. | §1 (7) | kỷ luật, 0 cổng · nợ: `INV-23-NGUON-SU-THAT` |
+| `INV-24` | Bất biến (a) — cổng tại chỗ trước push chính | §12 (a) | kỷ luật, 0 cổng · nợ: `INV-24-CONG-TAI-CHO-TRUOC-PUSH` |
+| `INV-25` | Bất biến (b) — push thêm vì CI đỏ | §12 (b) | kỷ luật, 0 cổng · nợ: `INV-25-PUSH-THEM` |
+| `INV-26` | Bất biến (c) — nhánh sổ sách | §12 (c) | kỷ luật, 0 cổng · nợ: `INV-26-NHANH-SO-SACH` |
+| `INV-27` | Trong rollout Thin Orchestration, tối đa hai Executor writer chạy đồng thời và chỉ khi effective write set không giao. | §8 | kỷ luật, 0 cổng · nợ: `INV-27-HAI-WRITER` |
+| `INV-28` | Packet vượt trần kích thước dừng trước review; nâng trần cần khối `nang_tran` kèm số đo | §20 (`ADR-0044`, `ADR-0053`) | kỷ luật, 0 cổng · nợ: `INV-28-TRAN-KICH-THUOC` |
 
 ## 2. Thành phần và quyền
 
@@ -811,6 +850,8 @@ nếu tiêu chí cho phép nợ nền. Không dùng nhãn chung “Ruff passed�
 
 ### 8.3 Lịch sử lớp finding và giới hạn nghiệm thu
 
+Mục này là bất biến `INV-12` và áp cho mọi lượt review: mã, đặc tả và kế hoạch (`ADR-0068`).
+
 Giữ stable slug theo lớp nguyên nhân/đơn vị nghĩa qua các lượt; một finding tách thành nhiều
 biểu hiện vẫn phải nối lớp cũ. Reviewer tự dựng thước kiểm acceptance và soi cả câu cũ trái
 tiêu chí mới, không lấy danh sách Executor làm trần. Bảng đối chiếu ghi nguồn lượt/SHA,
@@ -836,7 +877,8 @@ tổng suite xanh không thay bằng chứng cho đúng tính chất của từn
 Open P0 luôn chặn approval. Với P1/P2/P3, đối chiếu điều kiện severity của Packet,
 Review Class và assurance §8 riêng với bảng đối chiếu; hết finding hoặc tỷ lệ vá cao
 không tự tạo approval, không miễn exact-SHA audit/gate. Các nghĩa vụ bảng lớp/đọc nghĩa
-ở đây là kỷ luật review; scanner xanh không chứng minh chúng đã được máy cưỡng chế.
+ở đây là bất biến `INV-12`; cổng máy đọc chúng ghi ở ô cổng của dòng ấy trong bảng §1.1, và
+chừng nào ô ấy còn nhãn kỷ luật thì scanner xanh không chứng minh chúng đã được máy cưỡng chế.
 
 Hồ sơ kế thừa #523 trong WP538 giữ N1–N8/M16 ở spec nguồn bất biến và bốn lớp **unresolved**:
 
@@ -1142,7 +1184,8 @@ cut không reset lịch sử đó, không tự cấp thêm review call hoặc at
 
 Checkpoint vì tín hiệu không hội tụ, hay vì một lớp hoặc một hình dạng lỗi lặp lần thứ ba, là điểm dừng của phiên,
 không phải điểm hỏi chủ kho. Phiên đang giữ việc dừng vá và xét lại cách làm; lý do của hướng mới đi vào revision kế
-tiếp hay handoff. Phiên chỉ hỏi chủ kho khi rơi vào E1 hay E3 của `ADR-0067`.
+tiếp hay handoff. Phiên chỉ hỏi chủ kho khi rơi vào E1 hay E3 của `ADR-0067`. Mỗi lần xét lại cách làm ghi một mục sổ
+`xet_lai_cach_lam` theo `ADR-0067`; luật này áp cả cho review đặc tả và review kế hoạch (`ADR-0068`).
 
 Mặc định: 3 attempt/packet, 90 phút/run cho cả Executor và Reviewer, cùng failure fingerprint nội dung hai lần thì
 blocked, tối đa 20 packet,
@@ -1560,6 +1603,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0065` | Model/effort phục vụ của reviewer là trường ghi nếu đo được; `KHONG_DO_DUOC` không chặn assurance §8.1 hay `landed`; họ model theo identity provider; hồi tố ở packet riêng | Accepted | `ops/land_evidence_nguon.py` (L7) |
 | `ADR-0066` | Admission thu-hoi: bỏ 'S tổ tiên H', thay bằng cổng vùng bằng nhau ở mọi merge-base | Accepted — hiệu lực từ land `THU-HOI-ADMISSION-MERGE-BASE-B` | 0 cổng (đo lúc land A); sau land B: `ops/lease_publish.py` `kiem-thu-hoi-github` |
 | `ADR-0067` | Danh sách đóng E1–E5: agent chỉ hỏi chủ kho trong năm tình huống; đóng băng đặc tả sau review độc lập, audit uỷ quyền, tự merge packet không chạm E4/E5, uỷ quyền thường trực cấp lease có hạn; sổ quyết định uỷ quyền, bản tin hằng ngày, comment ghi hộ có nhãn | Accepted — cơ chế cần cổng mã có hiệu lực khi cổng ấy đổi (bảng chuyển tiếp trong ADR) | **0 cổng**; đo lúc land trên sáu vị trí cổng (mục Cưỡng chế của ADR) |
+| `ADR-0068` | Bất biến protocol có ID và ô cổng ở bảng §1.1; review theo lớp (§8.3) là bất biến cho mọi lượt review: mã, đặc tả, kế hoạch | Accepted — đối chiếu ngữ nghĩa ô cổng và cổng verdict theo lớp có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | `packet_loop.py` `doctrine-scan` (bảy đơn vị khoá của §1, §1.1, §8, §8.3, §12: đúng địa chỉ, duy nhất, đúng băm byte); đối chiếu ngữ nghĩa ô cổng và verdict theo lớp: **0 cổng** lúc land, nợ `INV-BANG-DOI-CHIEU-NGU-NGHIA` và `INV-12-CONG-VERDICT-THEO-LOP` |
 
 ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
 

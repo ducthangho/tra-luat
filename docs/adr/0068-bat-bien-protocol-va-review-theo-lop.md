@@ -1,6 +1,6 @@
 # ADR-0068 — Bất biến protocol có ID và ô cổng; review theo lớp là bất biến cho mọi lượt review
 
-- **Trạng thái:** Accepted (2026-11-26, chủ kho `ducthangho` duyệt `spec_hash` `28de9d574cb617442845c47db3ec5c65cd832386511775dfdd68ee7243ea6f7c` của đặc tả `wp1466` r9 trên Issue #1466: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7192181084)
+- **Trạng thái:** Accepted (2026-11-27, chủ kho `ducthangho` duyệt `spec_hash` `9a41aa6c9d25f3bf884bc293284e3aa2f05613232c7cce8b6b2640c942dbd910` của đặc tả `wp1466` r11 trên Issue #1466: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7206141143)
 
 ## Bối cảnh
 
@@ -44,7 +44,8 @@ khối danh sách bất biến của §1, trọn tiểu mục §8.3, đoạn *đ
 của §12. Mỗi đơn vị có một ĐỊA CHỈ: đường tiêu đề đầy đủ của mục chứa nó và thứ tự của nó trong mục ấy. Cổng đọc BYTE
 THÔ của tệp; biên của mục và của khối chỉ là dòng rỗng, tức dòng không có byte nào. Cổng đỏ khi mục ấy không có đúng một
 lần, khi đơn vị ở địa chỉ ấy lệch băm byte ghi trong mã hay có dòng nằm trong vùng không render, và khi còn một bản hiển
-thị khác mang cùng những byte ấy. Cổng không chọn câu đại diện và không nhận dạng viết tương đương: đổi, thêm hay bớt một
+thị khác mang cùng những byte ấy đứng thành đơn vị cùng loại (trọn mục, hay khối). Bản sao không đứng thành đơn vị cùng
+loại không bị đếm (nợ `INV-KHOA-BAN-SAO-DINH-CHU`). Cổng không chọn câu đại diện và không nhận dạng viết tương đương: đổi, thêm hay bớt một
 byte trong khoảng dòng của một đơn vị là đỏ. Nó cũng đỏ khi một ID bất biến, so trên dạng hiển thị của dòng, đứng trên
 một dòng bảng ngoài tiểu mục §1.1. Sửa một đơn vị khoá vì thế luôn đi qua một packet có review sửa mã cổng. Không đọc
 được nguồn, hay nguồn có vùng mà cổng không phân tích được, là không đo được, và làm cổng đỏ.
@@ -119,6 +120,9 @@ Cổng nằm trong `doctrine-scan`. Bộ ca của nó ở `.claude/dev/packet_lo
 - `INV-28-TRAN-KICH-THUOC`: `ADR-0044` và `ADR-0053` tự ghi 0 cổng; không gì đọc `git diff --numstat` hay khối `nang_tran`.
 - `INV-BANG-DOI-CHIEU-NGU-NGHIA`: băm bảng không cho biết tệp cổng, ca hay nợ mà một ô trỏ tới còn tồn tại; đổi tên một
   ca ở tệp khác không làm cổng đỏ. Giao cho Issue #1469.
+- `INV-KHOA-BAN-SAO-DINH-CHU`: phép đếm bản sao của `doctrine-scan` chỉ thấy bản sao đứng thành trọn mục hay trọn khối; bản sao nguyên
+  byte dính chữ trên hay dưới, cách bằng dòng chỉ có khoảng trắng, trọn mục kèm đoạn nối, hay thẻ HTML giữa dòng, không
+  bị đếm. Giao cho Issue #1469.
 - `INV-DO-PHU-CA-CHUA-REVIEW-RIENG`: với ô chỉ mang nợ này, chưa có khoảng hở cụ thể nào được đo; nhưng ca phản chứng được
   trỏ mới được chứng minh là CÓ MẶT, chưa được review riêng là đo đủ mọi vế của bất biến.
 - `COT-CONG-20-CHUA-CO-CONG`: ô cổng của bảng §20 (theo ADR) chưa được máy kiểm; nhóm B của §20 không có cột cổng.

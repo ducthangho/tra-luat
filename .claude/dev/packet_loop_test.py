@@ -20676,6 +20676,37 @@ MUTANTS.update({f"inv_bo_khoa_{so}": (f'    ("{so}", ', f'    # ("{so}", ', _inv
 MUTANTS.update({"t1466_fixture_ve_trung_tinh": ("        protocol if protocol is not None else _proto_co_" + "khoa(), encoding=", "        protocol if protocol is not None else _PROTO_TRUNG_TINH, encoding=",
                                                 ["doctrine_inv_chep_doctrine_van_rc_6", "doctrine_scan_sach_xanh"])})
 MUTANTS_NHAM_TEST |= {"t1466_fixture_ve_trung_tinh"}
+# G8, lớp `ca-id-chi-do-mot-gia-tri` (review mã lượt 1 trên da4e876): sáu ca `dong_inv_ngoai_*` ở trên chỉ lấy MỘT điểm của chốt ID (`INV-99`,
+# gạch đứng ASCII, dòng hiển thị), nên thu hẹp `_INV_ID_TRAN` về đúng 99 không ca nào thấy. Thêm ca và đột biến riêng cho từng vế chưa được đo:
+# 28 ID thật cùng biên 00 và 98 phải ĐỎ (hàng chục, hàng đơn vị); dạng KHÔNG phải ID trần phải XANH (số chữ số, luật hậu tố, tiền tố);
+# gạch đứng toàn khoảng vẫn là dòng bảng; dòng nằm trong rào mã không phải dạng hiển thị.
+_inv_so = lambda: [f"doctrine_inv_dong_inv_ngoai_id_{n:02d}" for n in [*range(29), 98]]  # noqa: E731
+_INV_KHONG_ID = {"ten_no": "INV-12-CONG-VERDICT-THEO-LOP", "ba_chu_so": "INV-120", "hau_to_chu_hoa": "INV-12A", "hau_to_chu_thuong": "INV-12a",
+                 "mot_chu_so": "INV-9", "tien_to": "XNV-12 IXV-12 INX-12 INV_12 IV-12 IN-12 INV12 inv-12"}
+_inv_khong_id = lambda *ten: [f"doctrine_inv_dong_khong_id_{t}_van_xanh" for t in ten or _INV_KHONG_ID]  # noqa: E731
+CASES += [(t, _inv_ca(_inv_o2(f"| `INV-{t[-2:]}` | x | y | chưa đo |"), 9, "nằm ngoài tiểu mục")) for t in _inv_so()]
+CASES += [(t, _inv_ca(_inv_o2(f"| `{v}` | x | y | chưa đo |"), 0)) for t, v in zip(_inv_khong_id(), _INV_KHONG_ID.values())]
+CASES += [
+    ("doctrine_inv_dong_inv_ngoai_gach_dung_toan_khoang", _inv_ca(_inv_o2("INV-99 \uff5c x \uff5c y \uff5c chưa đo"), 9, "nằm ngoài tiểu mục")),
+    ("doctrine_inv_dong_inv_trong_rao_ma_van_xanh", _inv_ca(_inv_o2("```\n| `INV-07` | x | y | chưa đo |\n```"), 0)),
+]
+_inv_tran = lambda moi, dich: ('_INV_ID_TRAN = r"INV-[0-9]{2}(?![0-9A-Za-z-])"', f'_INV_ID_TRAN = r"{moi}"', dich)  # noqa: E731
+MUTANTS.update({
+    "inv_id_chi_nhan_99": _inv_tran("INV-99(?![0-9A-Za-z-])", _inv_so()),
+    "inv_id_hang_chuc_chi_9": _inv_tran("INV-9[0-9](?![0-9A-Za-z-])", [t for t in _inv_so() if t[-2] != "9"]),
+    "inv_id_hang_don_vi_chi_9": _inv_tran("INV-[0-9]9(?![0-9A-Za-z-])", [t for t in _inv_so() if t[-1] != "9"]),
+    "inv_id_chi_id_hien_hanh": _inv_tran("INV-(?:0[1-9]|1[0-9]|2[0-8])(?![0-9A-Za-z-])", _inv_so()[:1] + _inv_so()[-1:] + _INV_NGOAI + _INV_NGOAI_AN),
+    "inv_id_nhan_mot_chu_so": _inv_tran("INV-[0-9]{1,2}(?![0-9A-Za-z-])", _inv_khong_id("mot_chu_so")),
+    "inv_id_bo_hau_to_so": _inv_tran("INV-[0-9]{2}(?![A-Za-z-])", _inv_khong_id("ba_chu_so")),
+    "inv_id_bo_hau_to_chu_hoa": _inv_tran("INV-[0-9]{2}(?![0-9a-z-])", _inv_khong_id("hau_to_chu_hoa")),
+    "inv_id_bo_hau_to_chu_thuong": _inv_tran("INV-[0-9]{2}(?![0-9A-Z-])", _inv_khong_id("hau_to_chu_thuong")),
+    "inv_id_bo_hau_to_gach": _inv_tran("INV-[0-9]{2}(?![0-9A-Za-z])", _inv_khong_id("ten_no") + ["doctrine_scan_repo_that_sach"]),
+    "inv_id_khong_phan_biet_hoa_thuong": _inv_tran("(?i)INV-[0-9]{2}(?![0-9A-Za-z-])", _inv_khong_id("tien_to")),
+    "inv_id_tien_to_ky_tu_bat_ky": _inv_tran("INV.[0-9]{2}(?![0-9A-Za-z-])", _inv_khong_id("tien_to")),
+    "inv_id_tien_to_tuy_chon": _inv_tran("INV-?[0-9]{2}(?![0-9A-Za-z-])", _inv_khong_id("tien_to")),
+    "inv_id_gach_dung_khong_chuan_hoa": ('enumerate(c) if "|" in nhin(x) and', 'enumerate(c) if "|" in x and', ["doctrine_inv_dong_inv_ngoai_gach_dung_toan_khoang"]),
+    "inv_id_doc_ca_vung_che": ("lac = [i + 1 for i, x in enumerate(c) if", 'lac = [i + 1 for i, x in enumerate(y.decode("utf-8") for y in d) if', ["doctrine_inv_dong_inv_trong_rao_ma_van_xanh"]),
+})
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ recorded_by: codex_dispatcher
 leased_at_utc: '2026-11-29T08:07:16Z'
 lease_expires_at_utc: '2026-11-29T14:07:16Z'
 lease_until: '2026-11-29T14:07:16Z'
-heartbeat_required_minutes: 30
+heartbeat_required_minutes: 360
 role: executor
 provider: codex
 executor: codex

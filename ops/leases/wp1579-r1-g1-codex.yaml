@@ -1,0 +1,72 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1579
+packet_id: wp1579
+mission_issue: 1577
+mission_revision: 2
+mission_plan_hash: 3d3454b1219255bc256bcb4db8418f9e66cb6e71b5b5c30e5842ce8e87c4dcea
+mission_revision_event: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252776171
+revision: 1
+generation: 1
+lease_id: wp1579-r1-g1-codex
+granted_by: ducthangho
+authority_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252682538
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1579#issuecomment-7249496224
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-11-29T08:07:16Z'
+lease_expires_at_utc: '2026-11-29T14:07:16Z'
+lease_until: '2026-11-29T14:07:16Z'
+heartbeat_required_minutes: 30
+role: executor
+provider: codex
+executor: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+environment: local
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1579-g1-codex
+branch_ownership: exclusive
+base_sha: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+start_from_sha: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+base_tree: 246de9a45435e2c63c866a1b597e22965b0a81e7
+reviewed_sha_required: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+spec_path: ops/specs/wp1579-r1.md
+spec_ref: refs/heads/ops/wp1579-spec-r1@5980b5eb33be7fbee2c25a0d6d5f4eb768ebf180
+spec_hash: f8ca221477472f01987cdf93c4b52adc76579876c833c98c780767e5f65f54d0
+spec_sha256_required: f8ca221477472f01987cdf93c4b52adc76579876c833c98c780767e5f65f54d0
+spec_review_url: https://github.com/ducthangho/tra-luat/issues/1579#issuecomment-7252895717
+write_set:
+- .github/workflows/nlm-ingest-ui-windows.yml
+write_set_hash: ad6261146c4f8bb6627c2f5e98c9f7ac1082df13d2feb61b7f4b303bae2f700c
+executor_invocations_limit: 1
+agy_product_review_invocations_limit: 1
+max_run_minutes: 90
+allow_push: false
+allow_merge: false
+allow_live: false
+thay_the_cho: []
+ngoai_le_ADR_0045:
+  ap_dung: true
+  adr: ADR-0045
+  vi_sao_can: Claude Code hết quota và chủ kho chỉ định Codex
+  owner: ducthangho
+  designation_url: https://github.com/ducthangho/tra-luat/issues/1579#issuecomment-7249496224
+  closure_approval_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252682538
+  revision: 1
+  generation: 1
+  base_sha: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+  scope:
+  - .github/workflows/nlm-ingest-ui-windows.yml
+  expires_at_utc: '2026-11-29T14:07:16Z'
+  different_family_reviewer: google_antigravity / Gemini
+  human_readback_before_land: required
+  human_audit: M12 exact candidate và K4 exact PR head, chủ kho nhận vai theo MCR-1577-01

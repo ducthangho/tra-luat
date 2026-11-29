@@ -1,0 +1,20 @@
+schema_version: 1
+change_request_id: mcr-1577-02
+mission_issue: 1577
+requested_by: codex_dispatcher
+reason: Vá năm finding của candidate g1 trước human audit và push.
+proposed_changes:
+- Thêm một lượt Codex Executor và một lượt AGY code review
+- Ngoại lệ closure đúng một tệp trong r2 g2
+- Dùng exact bundle g1 làm đầu vào rework
+affected_packets:
+- wp1579
+landed_work_impact: none
+risk_change: none
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7253728486
+proposal_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7253528814
+proposal_sha256: 3d1e763f859c0f6bd480bf203220a2498b4e7f0c69e0de3d5727e06d0443e3c9
+supersedes_revision: 2

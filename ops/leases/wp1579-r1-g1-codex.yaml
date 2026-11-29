@@ -70,3 +70,5 @@ ngoai_le_ADR_0045:
   different_family_reviewer: google_antigravity / Gemini
   human_readback_before_land: required
   human_audit: M12 exact candidate và K4 exact PR head, chủ kho nhận vai theo MCR-1577-01
+prompt_path: ops/prompts/wp1579-r1-g1-codex.txt
+prompt_sha256_required: 78b8dfdf8340adb5203198dd3868627ca3ad66715b08fe3d8a8066fe8aae5354

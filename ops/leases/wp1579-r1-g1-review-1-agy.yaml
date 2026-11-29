@@ -39,3 +39,4 @@ allow_push: false
 allow_merge: false
 allow_live: false
 reviewer_invocations_limit: 1
+da_bi_thay_the: wp1579-r2-g2-review-1-agy

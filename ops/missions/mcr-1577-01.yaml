@@ -1,0 +1,22 @@
+schema_version: 1
+change_request_id: mcr-1577-01
+mission_issue: 1577
+requested_by: codex_dispatcher
+reason: Thêm Packet hỗ trợ Windows tập trung vào thứ tự nghiệm thu và thiết lập sổ ngân sách Executor.
+proposed_changes:
+- '#1579 trước #1578. Benchmark thử nghiệm tiếp tục tách riêng.'
+- Ngân sách và đồng thời theo hồ sơ đã duyệt.
+- Ngoại lệ closure một tệp cho wp1579 r1 g1 tại exact base.
+- Chủ kho nhận vai human audit M12, K4.
+affected_packets:
+- wp1578
+- wp1579
+landed_work_impact: none
+risk_change: none
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252682538
+proposal_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252548835
+proposal_sha256: 17631e5ab651930cb06f23ac43f7ac46fe7471595787f3098e2fbe306e903703
+supersedes_revision: 1

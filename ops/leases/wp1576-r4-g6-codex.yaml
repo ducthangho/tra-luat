@@ -11,8 +11,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1576#issue
 authority_url: https://github.com/ducthangho/tra-luat/issues/1576#issuecomment-7253352749
 recorded_by: codex_dispatcher
 leased_at_utc: '2026-11-29T08:49:34Z'
-lease_expires_at_utc: '2026-11-29T14:49:34Z'
-lease_until: '2026-11-29T14:49:34Z'
+lease_expires_at_utc: '2026-11-29T12:41:33Z'
+lease_until: '2026-11-29T12:41:33Z'
 heartbeat_required_minutes: 360
 role: executor
 provider: codex
@@ -47,3 +47,10 @@ allow_push: false
 allow_merge: false
 allow_live: false
 thay_the_cho: wp1576-r4-g5-codex
+rut_han:
+  han_cu: '2026-11-29T14:49:34Z'
+  han_moi: '2026-11-29T12:41:33Z'
+  rut_boi: ducthangho
+  ly_do: 'PR #1580 đã merge c662ba9f96a3a2b6405b9762db861ada63b0cc47 và CI master 46259293461 success'
+  authority_url: https://github.com/ducthangho/tra-luat/issues/1576#issuecomment-7255389136
+  ghi_boi: codex_land_operator

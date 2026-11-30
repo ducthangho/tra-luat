@@ -2850,7 +2850,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("ten_name_rong_bo_qua", '    if "name" in s:\n', '    if s.get("name"):\n', "c37"),
     ("ten_v_khong_chuoi", 'return "Run " + v.split("\\n")[0] if _chuoi(v) else None', 'return "Run " + str(v).split("\\n")[0]', "c37"),
     ("ten_rstrip", 'return "Run " + v.split("\\n")[0] if', 'return "Run " + v.split("\\n")[0].rstrip() if', "c37"),
-    ("loc_post_khong_cach", 'startswith("Post ")', 'startswith("Post")', "c37"),
+    ("loc_post_khong_cach", 'str(s.get("name")).startswith("Post ")', 'str(s.get("name")).startswith("Post")', "c37"),
     ("chay_chi_success", 'if s.get("conclusion") != "skipped"]', 'if s.get("conclusion") == "success"]', "c37"),
     ("dem_chi_khi_thua_nhom", "    if len(buoc) != len(chay):\n", "    if len(buoc) > len(chay):\n", "c36"),
     ("dem_chi_khi_thieu_rest", "    if len(ung) != len(sy):\n", "    if len(ung) < len(sy):\n", "c36"),
@@ -2873,7 +2873,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("L3_run_rstrip_het", 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.rstrip() == "\\n".join(b["in_lai"])', "c47"),
     ("L3_run_ep_chuoi", 'type(run) is str and b["hop_le"] and run.rstrip', 'b["hop_le"] and str(run).rstrip', "c47"),
     ("L3_bo_dedupe", "for duong in dict.fromkeys([g[2] for g in goi] if goi and all(goi) else []):", "for duong in ([g[2] for g in goi] if goi and all(goi) else []):", "c47"),
-    ("L3_endgroup_startswith", 'if t == "##[endgroup]":', 'if t.startswith("##[endgroup]"):', "c47"),
+    ("L3_endgroup_startswith", 'if t == "##[endgroup]":   #',
+     'if (t == "##[endgroup]" if manh else t.startswith("##[endgroup]")):   #', "c47"),
     ("L3_shell_khong_cach", 't.startswith("shell: ")', 't.startswith("shell:")', "c47"),
     ("L3_truoc_bo_buoc_dau", 'for t in j["steps"][:i]))', 'for t in j["steps"][1:i]))', "c47"),
     ("L3_truoc_chi_lien_ke", 'for t in j["steps"][:i]))', 'for t in j["steps"][max(i - 1, 0):i]))', "c47"),
@@ -2914,12 +2915,16 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('N_github_dollar', 're.search("GITHUB_(ENV|PATH)",', 're.search(r"\\$GITHUB_(ENV|PATH)",', 'c48'),
     ('N_mau_rong', 'mau = "\\x1b[36;1m" in d', 'mau = "\\x1b[36" in d', 'c48'),
     ('N_header_strip', '"lenh": t[len("##[group]Run "):]', '"lenh": t[len("##[group]Run "):].strip()', 'c48'),
-    ('N_in_lai_strip', 'b["in_lai"].append(t)', 'b["in_lai"].append(t.strip())', 'c47'),
-    ('N_in_lai_rstrip', 'b["in_lai"].append(t)', 'b["in_lai"].append(t.rstrip())', 'c47'),
-    ('N_group_lower', 'if t.startswith("##[group]Run "):', 'if t.lower().startswith("##[group]run "):', 'c48'),
+    ('N_in_lai_strip', 'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t)',
+     'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t.strip())', 'c47'),
+    ('N_in_lai_rstrip', 'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t)',
+     'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t.rstrip())', 'c47'),
+    ('N_group_lower', 'if t.startswith("##[group]Run ") and (not manh or m):',
+     'if (t.startswith("##[group]Run ") and m if manh else t.lower().startswith("##[group]run ")):', 'c48'),
     ('N_long_lower', 'and not t.startswith("##[group]") and (', 'and not t.lower().startswith("##[group]") and (', 'c48'),
     ('N_shell_lower', 'not b["tien_to"] or t.startswith("shell: ")', 'not b["tien_to"] or t.lower().startswith("shell: ")', 'c48'),
-    ('N_endgroup_strip', 'if t == "##[endgroup]":', 'if t.strip() == "##[endgroup]":', 'c48'),
+    ('N_endgroup_strip', 'if t == "##[endgroup]":   #',
+     'if (t if manh else t.strip()) == "##[endgroup]":   #', 'c48'),
     ('N_run_join_rstrip', 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.rstrip("\\n") == "\\n".join(b["in_lai"]).rstrip()', 'c47'),
     ('N_run_cr', 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.replace("\\r", "").rstrip("\\n") == "\\n".join(b["in_lai"])', 'c48'),
     ('N_gio_Z_tuy_chon', '[0-9]{2}:[0-9]{2}:[0-9]{2}Z")', '[0-9]{2}:[0-9]{2}:[0-9]{2}Z?")', 'c48'),
@@ -2985,7 +2990,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('L6_log_last_output_line', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(b["phan"][-1:]) + "\\n"', 'c50'),
     ('L6_log_output_strip', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(b["phan"]).strip() + "\\n"', 'c50'),
     ('L6_log_reverse_output', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(reversed(b["phan"])) + "\\n"', 'c50'),
-    ('L6_log_endgroup_need_shell_first', 'if t == "##[endgroup]":', 'if t == "##[endgroup]" and not b["tien_to"]:', 'c50'),
+    ('L6_log_endgroup_need_shell_first', 'if t == "##[endgroup]":   #',
+     'if t == "##[endgroup]" and (manh or not b["tien_to"]):   #', 'c50'),
     ('L6_log_uncolored_metadata_add_to_echo', 'elif mau and b["tien_to"]:', 'elif mau and b["tien_to"] or t.startswith("  NOTE:"):', 'c50'),
     ('L6_log_shell_nonempty', 't.startswith("shell: ")', 't.startswith("shell: ") and len(t)>7', 'c50'),
     ('L6_log_color_prefix_only', 'mau = "\\x1b[36;1m" in d', 'mau = d.split(" ", 1)[-1].startswith("\\x1b[36;1m")', 'c50'),
@@ -3019,10 +3025,12 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('L7_dd_sort_match_lines', 'k.group(0).splitlines() if k else []', 'sorted(k.group(0).splitlines()) if k else []', 'c51'),
     ('L7_dd_wrong_lenh_first_call', '"lenh": b["lenh"], "duong_dan": duong', '"lenh": next(iter(moi)), "duong_dan": duong', 'c51'),
     ('L7_dd_step_dedup_paths', 'for b, (k, i) in zip(buoc, ghep or []):', 'for b, (k, i) in zip(buoc, ghep or []):\n        if any(x["lenh"] == b["lenh"] for x in kq): continue', 'c51'),
-    ('L7_log_output_ignore_indented_blank', 'buoc[-1]["phan"].append(t)', 'buoc[-1]["phan"].append(t.rstrip())', 'c51'),
+    ('L7_log_output_ignore_indented_blank', 'buoc[-1]["phan"].append(d if manh else t)',
+     'buoc[-1]["phan"].append(d if manh else t.rstrip())', 'c51'),
     ('L7_log_empty_metadata_reject', 'not b["tien_to"] or t.startswith("shell: ")', '(not b["tien_to"] and bool(t)) or t.startswith("shell: ")', 'c51'),
     ('L7_log_second_shell_reject', 'not b["tien_to"] or t.startswith("shell: ")', '(not b["tien_to"] and not t.startswith("shell: ")) or (b["tien_to"] and t.startswith("shell: "))', 'c51'),
-    ('L7_log_output_drop_group_lines', 'buoc[-1]["phan"].append(t)', 'buoc[-1]["phan"].extend([t] if not t.startswith("##[group]") else [])', 'c51'),
+    ('L7_log_output_drop_group_lines', 'buoc[-1]["phan"].append(d if manh else t)',
+     'buoc[-1]["phan"].extend([d] if manh else [t] if not t.startswith("##[group]") else [])', 'c51'),
     ('L7_log_require_output_nonempty', 'not b["mo"] and b["ok"]', 'not b["mo"] and bool(b["phan"]) and b["ok"]', 'c51'),
     ('L7_log_require_metadata_no_ansi', 'b["ok"] and not mau', 'b["ok"] and not mau and "\\x1b[" not in d', 'c51'),
     ('L7_log_color_run_not_contains_shell', 'elif mau and b["tien_to"]:', 'elif mau and b["tien_to"] and not t.startswith("shell: "):', 'c51'),
@@ -3761,6 +3769,227 @@ def main(argv):
     print("\n".join(dong_ket_luan(che_do, cu["dat"], len(CA), sum(h == "GIET" for _, h, _ in kq_db), len(ten_kh), not cu["loi_tk"],
                                   len(TU_KIEM), kc["ket_luan_tong"])))   # tử số từ KẾT QUẢ thật (F3), mẫu số từ KẾ HOẠCH
     return 0 if kc["ket_luan_tong"] == "xanh" else 1
+
+MO_MANH = "targeted_mutant_gate MANH 0/8: 2 muc — KHONG phai full mutant audit"
+KET_NHANH = "targeted_mutant_gate MANH 0/8: rc=0 · passed 3/3"
+KET_LOOP = "MẢNH: ca 0/16 · đột biến - · 3/3 ca · 0 lượt đột biến · carrier=có · 0s · rc=0"
+MANH_DAT = ("passed", None)
+MANH_LOI = ("failed", "marker_invalid")
+MANH_MO_HO = ("not_measured", "marker_missing_or_ambiguous")
+MANH_CHUA_DO = ("not_measured", "step_unverified")
+
+@ca
+def c87_ngu_phap_dau_manh():
+    m = nap()
+    a, b, w = MO_MANH, KET_NHANH, KET_LOOP
+    sai_so = a.replace("0/8", "1/8")
+    red = b.replace("rc=0", "rc=1")
+    rows = [
+        (1, [a, b], MANH_DAT), (1, [b], MANH_DAT), (1, [a], MANH_MO_HO),
+        (1, [a, a], MANH_MO_HO), (1, [a, sai_so, b], MANH_MO_HO),
+        (1, [b, a], MANH_MO_HO), (1, [a, b, b], MANH_MO_HO),
+        (1, [sai_so], MANH_LOI), (1, [b, sai_so], MANH_MO_HO),
+        (1, [a, w], MANH_LOI), (0, [b], MANH_LOI), (0, [a], MANH_LOI),
+        (1, [w, a, b], MANH_MO_HO), (0, [a, w], MANH_MO_HO), (0, [w], MANH_DAT),
+        (1, [a, b, "ordinary rc=1"], MANH_DAT), (1, ["##[error] failure", a, b], MANH_LOI),
+        (1, [a, red], MANH_LOI), (1, [a, b, red], MANH_LOI),
+        (0, [w.replace("Ả", "A\u0309")], MANH_MO_HO),
+    ]
+    for bad in (a.replace("2 muc", "0 muc"), a.replace("0/8", "00/8"), a.replace("—", "-")):
+        rows.append((1, [b, bad], MANH_MO_HO))
+    for i, good in enumerate((w, b)):
+        for count in ("0/0", "3/2", "03/03", "+3/+3"):
+            rows.append((i, [good.replace("3/3", count)], MANH_LOI))
+        rows.extend((i, [bad], MANH_LOI) for bad in (good + " ", good.replace("0/", "1/", 1)))
+        for token in ("rc=-1", "rc=+1", "rc=0 · rc=1", "·rc=1"):
+            rows.append((i, [good, "MẢNH: ca " + token], MANH_LOI))
+        for token in ("rc=+0", "rc=-0", "rc=00", "foo_rc=1", "rc=1;"):
+            rows.append((i, [good, "MẢNH: ca " + token], MANH_MO_HO))
+    for i, lines, expected in rows:
+        mode, _, _, _, pattern = m.MA_TRAN_MANH[i]
+        actual = m.dau_manh([T + " " + x for x in lines], mode, 0, pattern)
+        marker = (w, b)[i] if expected == MANH_DAT else None
+        bang(actual == (*expected, marker), f"{mode} {lines!r}: {actual!r}, expected {expected!r}")
+
+def fixture_manh(m):
+    checkout, script, upload = "actions/checkout@v4", "python ops/nhanh_don_duoc_test.py", "actions/upload-artifact@v4"
+    wf = {"jobs": {"gate-nhanh-manh": {"steps": [
+        {"uses": checkout}, {"name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)", "run": script,
+                             "env": {"NHANH_DON_DUOC_DICH": "0/8"}},
+        {"uses": upload}]}}}
+    van = yaml.safe_dump(wf, allow_unicode=True)
+    m.BLOB_WF_MANH = m.blob_cua(van.encode())
+    log = buoc(checkout, "[command]/usr/bin/git log -1 --format=%H", H), buoc(script), buoc(upload)
+    st = buoc_rest(log_voi(*log, nen=""), van, "gate-nhanh-manh")
+    st = [s | {"status": "completed"} for s in st]
+    j = job(7, name="gate-nhanh-manh (ubuntu-latest, 0)", run_id=5, head_sha=H, status="completed", steps=st)
+    r = {"id": 5, "run_attempt": 1, "head_sha": H, "event": "push", "status": "completed", "conclusion": "success",
+         "path": ".github/workflows/ci.yml", "check_suite_id": 9}
+    return r, j, log, van
+
+@ca
+def c88_dong_vat_ly_va_ghep_manh():
+    m = nap()
+    r, j, (co, target, upload), van = fixture_manh(m)
+    wf = yaml.safe_load(van)
+
+    def do(lines, sep="\n", checkout=co, end=upload, job=j, header=target):
+        log = sep.join([*checkout, *header, *lines, *end, ""])
+        return m.hang_manh([job], {7: log}, wf, r, m.MA_TRAN_MANH[1], 0)
+
+    def status(*args, **kwargs):
+        row = do(*args, **kwargs)
+        return row["status"], row["reason"]
+
+    good = f"{T} {KET_NHANH}"
+    error = f"{T} ##[error] failure"
+    opener, closer = (f"{T} {s}" for s in ("##[group] details", "##[endgroup]"))
+    cases = [
+        ([good], MANH_DAT), ([opener, good, closer], MANH_DAT),
+        ([opener, good], MANH_CHUA_DO), ([closer, good], MANH_CHUA_DO),
+        ([good, error], MANH_LOI), ([good, "##[error] failure"], MANH_CHUA_DO),
+        ([KET_NHANH], MANH_CHUA_DO), ([good, "##[group] details"], MANH_CHUA_DO),
+        ([good, "##[endgroup]"], MANH_CHUA_DO),
+        ([f"{T} \x1b[32m{KET_NHANH}\x1b[0m"], MANH_MO_HO),
+    ]
+    for separator in ("\r", "\u2028"):
+        cases.extend([
+            ([good + separator + "junk"], MANH_LOI),
+            ([f"{T} ordinary{separator}{good}"], MANH_MO_HO),
+            ([good, f"{T} x{separator}{T} ##[group]Run fake", error], MANH_LOI),
+            ([opener, good, f"{T} x{separator}{closer}"], MANH_CHUA_DO),
+        ])
+    for lines, expected in cases:
+        for sep in ("\n", "\r\n"):
+            actual = status(lines, sep)
+            bang(actual == expected, f"{lines!r}, {sep!r}: {actual!r} != {expected!r}")
+    bang(status([], end=[*upload, good]) == MANH_MO_HO, "completion ở bước khác")
+    bang(status([], header=[*target[:-1], good, target[-1]]) == MANH_MO_HO, "completion ở header")
+    bang(status([good], header=[*target[:-1], "##[endgroup]", target[-1]]) == MANH_CHUA_DO,
+         "endgroup thiếu timestamp trong header vẫn hỏng dù theo sau có endgroup hợp lệ")
+    bang(status([good], checkout=co[:-1] + [f"{T} {P1}"]) == ("not_measured", "checkout_unverified"), "SHA checkout sai")
+    bang(status([good], checkout=[*co, *co]) == ("not_measured", "checkout_unverified"), "checkout trùng")
+    steps = [{k: v for k, v in s.items() if k != "conclusion"} if s["number"] == 2 else s for s in j["steps"]]
+    bang(status([good], job=j | {"steps": steps}) == ("not_measured", "checkout_unverified"), "checkout thiếu kết luận REST")
+    bang(status([good], job=j | {"conclusion": "startup_failure"}) == ("failed", "job_or_step_failed"), "job startup_failure")
+    for step_status, conclusion, expected in (
+            ("completed", "success", (*MANH_DAT, 3)),
+            ("in_progress", "success", (*MANH_CHUA_DO, None)),
+            (None, "success", (*MANH_CHUA_DO, None)),
+            ("completed", None, (*MANH_CHUA_DO, None)),
+            ("completed", "startup_failure", ("failed", "job_or_step_failed", None)),
+            ("in_progress", "startup_failure", ("failed", "job_or_step_failed", None))):
+        steps = [s | {"status": step_status, "conclusion": conclusion} if s["number"] == 3 else s for s in j["steps"]]
+        row = do([good], job=j | {"steps": steps})
+        bang((row["status"], row["reason"], row["step_number"]) == expected, repr(row))
+
+@ca
+def c89_sidecar_manh_va_xuat_nguyen_tu():
+    m = nap()
+    r, j, (co, target, upload), van = fixture_manh(m)
+    lg = log_voi(co, [*target, f"{T} {KET_NHANH}"], upload, nen="")
+    with tempfile.TemporaryDirectory(prefix="cip_manh_") as thu:
+        out = Path(thu) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "1", "--out", str(out)]
+
+        def do(run=r, jobs=(j,), workflow=van, git=GIT):
+            rest = RestGia(run, jobs, {x["id"]: lg for x in jobs})
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(argv, goi=rest, git=git.get, moi_tu=CI_DANG_KY, wf=lambda *_: workflow)
+            sidecar = out / "gate-output-shards.json"
+            return rc, json.loads(sidecar.read_bytes()) if sidecar.exists() else None
+
+        rc, sidecar = do()
+        bang(rc == 0 and sidecar is not None, f"thiếu sidecar, rc={rc}")
+        expected = {"schema": "gate_output_shards/1", "run_id": 5, "attempt": 1, "head_sha": H}
+        bang({k: v for k, v in sidecar.items() if k != "rows"} == expected, f"metadata: {sidecar!r}")
+        rows = sidecar["rows"]
+        bang([(s["mode"], s["shard_index"]) for s in rows] ==
+             [("packet_loop_shard", i) for i in range(16)] + [("targeted_mutant_shard", i) for i in range(8)], "ma trận/thứ tự")
+        bang(rows[16] == {"mode": "targeted_mutant_shard", "shard_index": 0, "shard_total": 8, "job_id": 7,
+                          "step_number": 3, "checkout_sha": H, "status": "passed", "reason": None, "marker": KET_NHANH}, str(rows[16]))
+        bang(do(run={k: v for k, v in r.items() if k != "check_suite_id"}) == (0, sidecar),
+             "check suite không phải nguồn định danh shard")
+        bang(all(s["reason"] == "job_missing_or_ambiguous" and s["job_id"] is None for s in rows[:16] + rows[17:]), "hàng thiếu job")
+        for jobs, reason in [((j, j | {"id": 8}), "job_missing_or_ambiguous"),
+                             ((j | {"head_sha": P1},), "job_identity_mismatch"),
+                             ((j | {"run_id": 6},), "job_identity_mismatch")]:
+            rc, sidecar = do(jobs=jobs)
+            bang(rc == 0 and sidecar["rows"][16]["reason"] == reason, f"{reason}: {sidecar!r}")
+        for opts in ({"jobs": (j, j)}, {"workflow": van.replace("/8", "/9")}, {"git": {}},
+                     {"run": r | {"event": "pull_request", "head_sha": P1}}, {"run": r | {"status": "in_progress"}}):
+            bang(do()[1] is not None, "cần snapshot cũ trước khi đo lại")
+            rc, sidecar = do(**opts)
+            bang(rc == 0 and sidecar is None, f"sidecar cũ hoặc rc={rc} với {opts!r}")
+
+@ca
+def c90_duong_thu_packet_loop_va_provenance_cu():
+    m = nap()
+    r, _, (co, _, _), van = fixture_manh(m)
+    wf = yaml.safe_load(van)
+    script = "python .claude/dev/packet_loop_test_manh.py"
+    wf["jobs"]["gate-packet-loop-manh"] = {"steps": [
+        {"uses": "actions/checkout@v4"},
+        {"name": "packet-loop selftest", "run": script,
+         "env": {"PACKET_LOOP_MANH": "${{ matrix.manh }}/16", "PACKET_LOOP_RA": "manh/manh-${{ matrix.manh }}.json"}},
+    ]}
+    legacy = f"python {DUONG_GIA}"
+    wf["jobs"]["legacy"] = {"steps": [{"uses": "actions/checkout@v4"}, {"run": legacy}]}
+    van = yaml.safe_dump(wf, allow_unicode=True)
+    pin = m.blob_cua(van.encode())
+    logs = {7: log_voi(co, buoc(script, KET_LOOP), nen=""),
+            8: log_voi(co, buoc(legacy, "THU: 2/2 dat"), nen="")}
+    jobs = []
+    for job_id, name in ((7, "gate-packet-loop-manh (ubuntu-latest, 0)"), (8, "legacy")):
+        steps = [s | {"status": "completed"} for s in buoc_rest(logs[job_id], van, name)]
+        jobs.append(job(job_id, name=name, run_id=5, head_sha=H, status="completed", steps=steps))
+
+    spec = importlib.util.spec_from_file_location("ci_dang_ky_doi_chieu", CI_DANG_KY)
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    expected_moi = list(registry.MOI.items())
+    bang(expected_moi and list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "MOI phải giữ nguyên mục và thứ tự")
+
+    with tempfile.TemporaryDirectory(prefix="cip_manh_legacy_") as thu, moi_tam({DUONG_GIA: r"^THU: (\d+)/(\d+) dat$"}) as moi:
+        out = Path(thu) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "1", "--out", str(out)]
+
+        def do(run, pinned):
+            m.BLOB_WF_MANH = pin if pinned else "0" * 40
+            rest = RestGia(run, jobs, logs)
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = m.main(argv, goi=rest, git=GIT.get, moi_tu=moi,
+                            wf=lambda sha, path: van if (sha, path) == (H, r["path"]) else None)
+            files = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            sidecar = files.pop("gate-output-shards.json", None)
+            return (rc, buf.getvalue(), files), json.loads(sidecar) if sidecar is not None else None
+
+        control, absent = do(r, pinned=False)
+        push, sidecar = do(r, pinned=True)
+        bang(absent is None and push == control and push[0] == 0, "sidecar làm đổi bytes hoặc stdout của collector cũ")
+        bang(sidecar is not None and sidecar["rows"][0] == {
+            "mode": "packet_loop_shard", "shard_index": 0, "shard_total": 16, "job_id": 7, "step_number": 3,
+            "checkout_sha": H, "status": "passed", "reason": None, "marker": KET_LOOP,
+        }, f"collector thiếu hàng packet-loop: {sidecar!r}")
+
+        for conclusion in ("failure", "cancelled", "timed_out"):
+            failed_run = r | {"conclusion": conclusion}
+            bang(do(r, pinned=True)[1] is not None, "cần snapshot thành công trước run lỗi")
+            failed, sidecar = do(failed_run, pinned=True)
+            bang(sidecar is None and (failed, sidecar) == do(failed_run, pinned=False) and failed[0] == 0,
+                 f"push {conclusion}: sidecar hoặc đầu ra collector cũ sai")
+
+        pr = r | {"event": "pull_request", "head_sha": P1}
+        merge, sidecar = do(pr, pinned=True)
+        bang(sidecar is None and (merge, sidecar) == do(pr, pinned=False) and merge[0] == 0,
+             "PR merge tổng hợp làm đổi đầu ra collector cũ")
+        moc = yaml.safe_load(merge[2]["provenance.yaml"])["moc"]
+        bang([c["doi_chieu"] for c in moc["checkout"]] == ["head_sha_trong_parents_merge_tong_hop"] * 2,
+             "fixture phải đi qua checkout merge tổng hợp")
+        samples = [[(d["duong_dan"], d["trang_thai"]) for d in g["dau_duong"]] for g in moc["gate_output"]["jobs"]]
+        bang(samples == [[(".claude/dev/packet_loop_test_manh.py", "not_measured")], [(DUONG_GIA, "passed")]],
+             f"PR merge đổi số mẫu hoặc đưa marker shard vào MOI: {samples!r}")
+        bang(list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "collector làm đổi MOI hoặc thứ tự")
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

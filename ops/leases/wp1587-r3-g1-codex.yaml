@@ -40,8 +40,8 @@ spec_sha256_required: d37f270be54263efcece2019353d1d317df6ddfe6efe61091fbd52bb46
 write_set:
 - docs/BI_DANH_VAN_HANH.md
 write_set_hash: 8bab4cf105d3bedf854c4988db29a85479ebf6a680c026e89edca6987d5bdf77
-executor_invocations_limit: 2
-agy_reviewer_invocations_limit: 1
+executor_invocations_limit: 3
+agy_reviewer_invocations_limit: 2
 max_run_minutes: 90
 allow_push: false
 allow_merge: false

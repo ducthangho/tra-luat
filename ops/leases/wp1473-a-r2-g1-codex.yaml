@@ -20,9 +20,9 @@ executor: codex
 model_family: openai
 execution_surface: codex_cli
 transport: machine
-reviewer: claude
-reviewer_model_family: claude
-reviewer_execution_surface: claude_code
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
 reviewer_transport: machine/local
 assurance_target: cross_approved
 environment: local

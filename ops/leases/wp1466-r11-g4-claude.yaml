@@ -107,3 +107,4 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5), roi tu merge'
+da_bi_thay_the: wp1466-r11-g5-codex-reviewer

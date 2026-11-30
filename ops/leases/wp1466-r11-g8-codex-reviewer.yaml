@@ -46,8 +46,8 @@ recorder_is_executor: false
 recorder_is_dispatcher: true
 leased_at_utc: '2026-11-30T11:23:44Z'
 heartbeat_at: '2026-11-30T11:23:44Z'
-lease_until: '2026-11-30T14:23:44Z'
-lease_expires_at_utc: '2026-11-30T14:23:44Z'
+lease_until: '2026-11-30T13:26:03Z'
+lease_expires_at_utc: '2026-11-30T13:26:03Z'
 heartbeat_required_minutes: 360
 review_call_deadline_minutes: 60
 codex_review_calls_used_before: 18

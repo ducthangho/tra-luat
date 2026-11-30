@@ -1,0 +1,70 @@
+schema_version: 2
+event: review_lease_granted
+packet_issue: 1466
+packet_id: wp1466
+mission_issue: 1466
+revision: 11
+generation: 6
+lease_id: wp1466-r11-g6-codex-reviewer
+thay_the_cho: [wp1466-r11-g5-codex-reviewer]
+role: reviewer
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+reviewer_effort: high
+reviewer_requested_model: gpt-6.2-astra
+executor: claude
+executor_model_family: claude
+executor_execution_surface: claude_code
+executor_transport: machine/local
+environment: remote
+operating_system: Windows
+access: read-only
+branch_ownership: none
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1466.md
+spec_source_oid: 6a4f52dde37582df5c6a562e988d9551f45ae150
+spec_hash: 9a41aa6c9d25f3bf884bc293284e3aa2f05613232c7cce8b6b2640c942dbd910
+base_sha: 6a4f52dde37582df5c6a562e988d9551f45ae150
+reviewed_sha_required: c5d44c93b4aa9326fa087af0bd07cbe918c2adc2
+reviewed_tree_required: d2f22ad619c51a0bab1cd6241615d6ba6bf7ad33
+branch: claude/wp1466-r11-g3
+write_set: []
+effective_write_set: []
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7274136908
+authority_url: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7274136908
+recorded_by: codex-coordination
+recorder_is_executor: false
+recorder_is_dispatcher: true
+leased_at_utc: '2026-11-30T09:23:15Z'
+heartbeat_at: '2026-11-30T09:23:15Z'
+lease_until: '2026-11-30T12:26:30Z'
+lease_expires_at_utc: '2026-11-30T12:26:30Z'
+heartbeat_required_minutes: 360
+review_call_deadline_minutes: 60
+codex_review_calls_used_before: 15
+codex_review_calls_limit: 16
+nang_tran_loi_goi_codex:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7270630913
+  tran_cu: 15
+  tran_moi: 16
+scope: 'Một lượt thay thế trên exact H, đọc gói log đã đo dưới g5, giới hạn 60 phút.'
+prohibited_actions: [LIVE, edit_product_code, self_review, self_approve, push_product, merge, land]
+nang_tran:
+  ai_nang: ducthangho   # chủ kho, protocol §2; quyết định E2 "Nâng trần lên 500 dòng (Recommended)", ghi hộ ở https://github.com/ducthangho/tra-luat/issues/1466#issuecomment-7201538748
+  can_cu: >-
+    Đóng lớp P3 `ca-id-chi-do-mot-gia-tri` của review mã exact-H lượt 1 bằng ca G8 cho ID thật và các biên cùng một đột
+    biến thu hẹp miền số (mục 8.3, dòng G8). Đo 26-11-2026, nền `695916e`: H `da4e876` là 4 tệp, +443 −4, chỉ còn 7 dòng
+    tới 450. Không tách được: ca và đột biến ấy kiểm chính chốt ID của cổng mà wp1466 thêm, và §1 của đặc tả đòi mọi P3
+    của packet phải đóng trong packet, không được miễn.
+  tran_cu: "ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab: <= 6 tệp / <= 450 dòng thêm"
+  tran_moi: "<= 6 tệp / <= 500 dòng thêm (write set của wp1466 vẫn đúng 4 tệp)"

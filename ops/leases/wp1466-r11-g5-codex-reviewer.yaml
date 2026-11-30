@@ -67,3 +67,4 @@ nang_tran:
     của packet phải đóng trong packet, không được miễn.
   tran_cu: "ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab: <= 6 tệp / <= 450 dòng thêm"
   tran_moi: "<= 6 tệp / <= 500 dòng thêm (write set của wp1466 vẫn đúng 4 tệp)"
+da_bi_thay_the: wp1466-r11-g6-codex-reviewer

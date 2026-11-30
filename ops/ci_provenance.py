@@ -321,6 +321,8 @@ def tach_buoc(dong, *, manh=False):
             if t == "##[endgroup]":   # nguyên văn: 753/753 dòng đóng trên 37 log thật (đo 25-10-2026)
                 if not manh or m:
                     b["mo"] = False
+                else:
+                    b["ok"] = False
             elif mau and b["tien_to"]:
                 b["in_lai"].append(RE_ANSI.sub("", t) if manh else t)
             else:
@@ -462,7 +464,7 @@ def hang_manh(ds, log, wf, r, ma_tran, chi_so):
     b, s = da_ghep.get((khoa, i_dich)), st[i_dich]
     if b is not None and s.get("conclusion") in LOI_MANH:
         return hang | {"status": "failed", "reason": "job_or_step_failed"}
-    if b is None or s.get("conclusion") != "success":
+    if b is None or (s.get("status"), s.get("conclusion")) != ("completed", "success"):
         return hang | {"reason": "step_unverified"}
     hang["step_number"] = s["number"]
     if (any(n["mo"] or n["lenh"] != sy[i].get("run", sy[i].get("uses", "")).split("\n", 1)[0]

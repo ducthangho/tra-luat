@@ -3813,6 +3813,7 @@ def fixture_manh(m):
     m.BLOB_WF_MANH = m.blob_cua(van.encode())
     log = buoc(checkout, "[command]/usr/bin/git log -1 --format=%H", H), buoc(script), buoc(upload)
     st = buoc_rest(log_voi(*log, nen=""), van, "gate-nhanh-manh")
+    st = [s | {"status": "completed"} for s in st]
     j = job(7, name="gate-nhanh-manh (ubuntu-latest, 0)", run_id=5, head_sha=H, status="completed", steps=st)
     r = {"id": 5, "run_attempt": 1, "head_sha": H, "event": "push", "status": "completed", "conclusion": "success",
          "path": ".github/workflows/ci.yml", "check_suite_id": 9}
@@ -3826,7 +3827,10 @@ def c88_dong_vat_ly_va_ghep_manh():
 
     def do(lines, sep="\n", checkout=co, end=upload, job=j, header=target):
         log = sep.join([*checkout, *header, *lines, *end, ""])
-        row = m.hang_manh([job], {7: log}, wf, r, m.MA_TRAN_MANH[1], 0)
+        return m.hang_manh([job], {7: log}, wf, r, m.MA_TRAN_MANH[1], 0)
+
+    def status(*args, **kwargs):
+        row = do(*args, **kwargs)
         return row["status"], row["reason"]
 
     good = f"{T} {KET_NHANH}"
@@ -3849,17 +3853,27 @@ def c88_dong_vat_ly_va_ghep_manh():
         ])
     for lines, expected in cases:
         for sep in ("\n", "\r\n"):
-            actual = do(lines, sep)
+            actual = status(lines, sep)
             bang(actual == expected, f"{lines!r}, {sep!r}: {actual!r} != {expected!r}")
-    bang(do([], end=[*upload, good]) == MANH_MO_HO, "completion ở bước khác")
-    bang(do([], header=[*target[:-1], good, target[-1]]) == MANH_MO_HO, "completion ở header")
-    bang(do([good], checkout=co[:-1] + [f"{T} {P1}"]) == ("not_measured", "checkout_unverified"), "SHA checkout sai")
-    bang(do([good], checkout=[*co, *co]) == ("not_measured", "checkout_unverified"), "checkout trùng")
+    bang(status([], end=[*upload, good]) == MANH_MO_HO, "completion ở bước khác")
+    bang(status([], header=[*target[:-1], good, target[-1]]) == MANH_MO_HO, "completion ở header")
+    bang(status([good], header=[*target[:-1], "##[endgroup]", target[-1]]) == MANH_CHUA_DO,
+         "endgroup thiếu timestamp trong header vẫn hỏng dù theo sau có endgroup hợp lệ")
+    bang(status([good], checkout=co[:-1] + [f"{T} {P1}"]) == ("not_measured", "checkout_unverified"), "SHA checkout sai")
+    bang(status([good], checkout=[*co, *co]) == ("not_measured", "checkout_unverified"), "checkout trùng")
     steps = [{k: v for k, v in s.items() if k != "conclusion"} if s["number"] == 2 else s for s in j["steps"]]
-    bang(do([good], job=j | {"steps": steps}) == ("not_measured", "checkout_unverified"), "checkout thiếu kết luận REST")
-    bang(do([good], job=j | {"conclusion": "startup_failure"}) == ("failed", "job_or_step_failed"), "job startup_failure")
-    steps = [s | {"conclusion": "startup_failure"} if s["number"] == 3 else s for s in j["steps"]]
-    bang(do([good], job=j | {"steps": steps}) == ("failed", "job_or_step_failed"), "step startup_failure")
+    bang(status([good], job=j | {"steps": steps}) == ("not_measured", "checkout_unverified"), "checkout thiếu kết luận REST")
+    bang(status([good], job=j | {"conclusion": "startup_failure"}) == ("failed", "job_or_step_failed"), "job startup_failure")
+    for step_status, conclusion, expected in (
+            ("completed", "success", (*MANH_DAT, 3)),
+            ("in_progress", "success", (*MANH_CHUA_DO, None)),
+            (None, "success", (*MANH_CHUA_DO, None)),
+            ("completed", None, (*MANH_CHUA_DO, None)),
+            ("completed", "startup_failure", ("failed", "job_or_step_failed", None)),
+            ("in_progress", "startup_failure", ("failed", "job_or_step_failed", None))):
+        steps = [s | {"status": step_status, "conclusion": conclusion} if s["number"] == 3 else s for s in j["steps"]]
+        row = do([good], job=j | {"steps": steps})
+        bang((row["status"], row["reason"], row["step_number"]) == expected, repr(row))
 
 @ca
 def c89_sidecar_manh_va_xuat_nguyen_tu():
@@ -3899,6 +3913,75 @@ def c89_sidecar_manh_va_xuat_nguyen_tu():
             bang(do()[1] is not None, "cần snapshot cũ trước khi đo lại")
             rc, sidecar = do(**opts)
             bang(rc == 0 and sidecar is None, f"sidecar cũ hoặc rc={rc} với {opts!r}")
+
+@ca
+def c90_duong_thu_packet_loop_va_provenance_cu():
+    m = nap()
+    r, _, (co, _, _), van = fixture_manh(m)
+    wf = yaml.safe_load(van)
+    script = "python .claude/dev/packet_loop_test_manh.py"
+    wf["jobs"]["gate-packet-loop-manh"] = {"steps": [
+        {"uses": "actions/checkout@v4"},
+        {"name": "packet-loop selftest", "run": script,
+         "env": {"PACKET_LOOP_MANH": "${{ matrix.manh }}/16", "PACKET_LOOP_RA": "manh/manh-${{ matrix.manh }}.json"}},
+    ]}
+    legacy = f"python {DUONG_GIA}"
+    wf["jobs"]["legacy"] = {"steps": [{"uses": "actions/checkout@v4"}, {"run": legacy}]}
+    van = yaml.safe_dump(wf, allow_unicode=True)
+    pin = m.blob_cua(van.encode())
+    logs = {7: log_voi(co, buoc(script, KET_LOOP), nen=""),
+            8: log_voi(co, buoc(legacy, "THU: 2/2 dat"), nen="")}
+    jobs = []
+    for job_id, name in ((7, "gate-packet-loop-manh (ubuntu-latest, 0)"), (8, "legacy")):
+        steps = [s | {"status": "completed"} for s in buoc_rest(logs[job_id], van, name)]
+        jobs.append(job(job_id, name=name, run_id=5, head_sha=H, status="completed", steps=steps))
+
+    spec = importlib.util.spec_from_file_location("ci_dang_ky_doi_chieu", CI_DANG_KY)
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    expected_moi = list(registry.MOI.items())
+    bang(expected_moi and list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "MOI phải giữ nguyên mục và thứ tự")
+
+    with tempfile.TemporaryDirectory(prefix="cip_manh_legacy_") as thu, moi_tam({DUONG_GIA: r"^THU: (\d+)/(\d+) dat$"}) as moi:
+        out = Path(thu) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "1", "--out", str(out)]
+
+        def do(run, pinned):
+            m.BLOB_WF_MANH = pin if pinned else "0" * 40
+            rest = RestGia(run, jobs, logs)
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = m.main(argv, goi=rest, git=GIT.get, moi_tu=moi,
+                            wf=lambda sha, path: van if (sha, path) == (H, r["path"]) else None)
+            files = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            sidecar = files.pop("gate-output-shards.json", None)
+            return (rc, buf.getvalue(), files), json.loads(sidecar) if sidecar is not None else None
+
+        control, absent = do(r, pinned=False)
+        push, sidecar = do(r, pinned=True)
+        bang(absent is None and push == control and push[0] == 0, "sidecar làm đổi bytes hoặc stdout của collector cũ")
+        bang(sidecar is not None and sidecar["rows"][0] == {
+            "mode": "packet_loop_shard", "shard_index": 0, "shard_total": 16, "job_id": 7, "step_number": 3,
+            "checkout_sha": H, "status": "passed", "reason": None, "marker": KET_LOOP,
+        }, f"collector thiếu hàng packet-loop: {sidecar!r}")
+
+        for conclusion in ("failure", "cancelled", "timed_out"):
+            failed_run = r | {"conclusion": conclusion}
+            bang(do(r, pinned=True)[1] is not None, "cần snapshot thành công trước run lỗi")
+            failed, sidecar = do(failed_run, pinned=True)
+            bang(sidecar is None and (failed, sidecar) == do(failed_run, pinned=False) and failed[0] == 0,
+                 f"push {conclusion}: sidecar hoặc đầu ra collector cũ sai")
+
+        pr = r | {"event": "pull_request", "head_sha": P1}
+        merge, sidecar = do(pr, pinned=True)
+        bang(sidecar is None and (merge, sidecar) == do(pr, pinned=False) and merge[0] == 0,
+             "PR merge tổng hợp làm đổi đầu ra collector cũ")
+        moc = yaml.safe_load(merge[2]["provenance.yaml"])["moc"]
+        bang([c["doi_chieu"] for c in moc["checkout"]] == ["head_sha_trong_parents_merge_tong_hop"] * 2,
+             "fixture phải đi qua checkout merge tổng hợp")
+        samples = [[(d["duong_dan"], d["trang_thai"]) for d in g["dau_duong"]] for g in moc["gate_output"]["jobs"]]
+        bang(samples == [[(".claude/dev/packet_loop_test_manh.py", "not_measured")], [(DUONG_GIA, "passed")]],
+             f"PR merge đổi số mẫu hoặc đưa marker shard vào MOI: {samples!r}")
+        bang(list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "collector làm đổi MOI hoặc thứ tự")
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

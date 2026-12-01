@@ -12,6 +12,7 @@ Ra: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TU KIEM PHAN HANG: D
 #1322: dòng đầu `TIEN TRINH: n`; vòng đột biến chạy `n` luồng (`CI_PROVENANCE_TIEN_TRINH`), kết quả in theo thứ tự `DOT_BIEN`.
 """
 import ast, collections, contextlib, warnings, hashlib, secrets, importlib.util, io, json, os, platform, random, re, subprocess, sys, tempfile, types, urllib.error, urllib.parse, urllib.request
+import inspect
 from pathlib import Path
 from unittest import mock
 
@@ -3990,6 +3991,378 @@ def c90_duong_thu_packet_loop_va_provenance_cu():
         bang(samples == [[(".claude/dev/packet_loop_test_manh.py", "not_measured")], [(DUONG_GIA, "passed")]],
              f"PR merge đổi số mẫu hoặc đưa marker shard vào MOI: {samples!r}")
         bang(list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "collector làm đổi MOI hoặc thứ tự")
+
+DG_WF = ".github/workflows/ops-danh-gia-gate.yml"
+DG_LENH = 'python3 ops/danh_gia_gate.py sinh --run "$RUN_ID" --attempt "$RUN_ATTEMPT" --out "out/danh-gia-gate-output-$RUN_ID.txt"'
+DG_CAI = "python3 -m pip install --quiet PyYAML==6.0.3"
+DG_TEN_ART = "danh-gia-gate-output-5-a2"
+DG_TEN = "danh-gia-gate-output-5.txt"
+DG_GOC = "https://api.github.com/repos/o/r"
+DG_NGUON = f"{DG_GOC}/actions/runs/77"
+DG_HEAD, DG_DAU = "a" * 40, "b" * 40
+DG_SINH, DG_PHU = b"fixture generator\n", b"fixture collector\n"
+DG_BAM = "1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a"
+
+# Mỗi hàng YAML có một phép so độc lập và biến đổi trên bản sao workflow.
+def dg_so_lenh(x):
+    return x.removesuffix("\n")
+
+
+def dg_workflow(duong, id_chot, so_lenh=dg_so_lenh):
+    if id_chot == "B.c01":
+        al = shutil.which("actionlint")
+        if not al:
+            raise RuntimeError("B.c01: KHÔNG ĐO ĐƯỢC: thiếu actionlint")
+        r = subprocess.run([al, "-shellcheck=", str(duong)], capture_output=True, timeout=120)
+        if r.returncode and b"expression" not in r.stdout + r.stderr:
+            raise RuntimeError(f"B.c01: actionlint rc={r.returncode}: {r.stdout!r} {r.stderr!r}")
+        return r.returncode == 0
+    wf = yaml.safe_load(duong.read_bytes())
+    on = wf.get("on", wf.get(True))
+    job_y = wf["jobs"]["danh-gia"]
+    buoc = job_y["steps"]
+    than = [so_lenh(b["run"]) for b in buoc if "run" in b]
+    if id_chot == "B.c13":
+        return not dg_workflow(duong, "B.c11", so_lenh)
+    i = next((i for i, b in enumerate(buoc) if so_lenh(b.get("run", "")) == DG_LENH), 0)
+    co, up = buoc[0], buoc[-1]
+    return {
+        "B.c02": lambda: wf["permissions"] == {"contents": "read", "actions": "read"},
+        "B.c03": lambda: on["workflow_run"].get("workflows") == ["gate"]
+        and yaml.safe_load((DANG_KY_THAT.parents[2] / ".github/workflows/ci.yml").read_bytes())["name"] == "gate",
+        "B.c04": lambda: on["workflow_run"].get("types") == ["completed"],
+        "B.c05": lambda: on["workflow_run"].get("branches") == ["master"],
+        "B.c06": lambda: job_y.get("if") == "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')"
+        " || github.event.workflow_run.event == 'push'",
+        "B.c07": lambda: set(on["workflow_dispatch"]["inputs"]) == {"run_id", "attempt"},
+        "B.c08": lambda: job_y.get("env") == {"RUN_ID": DG_EXPR_ID, "RUN_ATTEMPT": DG_EXPR_ATTEMPT},
+        "B.c09": lambda: i > 0 and buoc[i].get("env", {}).get("GH_TOKEN") == DG_EXPR_TOKEN
+        and all("GH_TOKEN" not in b.get("env", {}) for j, b in enumerate(buoc) if j != i),
+        "B.c10": lambda: i > 0 and so_lenh(buoc[i - 1].get("run", "")) == DG_CAI,
+        "B.c11": lambda: than.count(DG_LENH) == 1,
+        "B.c12": lambda: all("$" + "{{" not in x for x in than),
+        "B.c14": lambda: "ref" not in co.get("with", {}),
+        "B.c15": lambda: up["with"].get("name") == DG_EXPR_ART,
+        "B.c16": lambda: up["with"].get("path") == "out/" and any(
+            re.match(r'^python3 ops/danh_gia_gate.py sinh .* --out "out/', x) for x in than),
+        "B.c17": lambda: up["with"].get("retention-days") == 90,
+        "B.c18": lambda: up["with"].get("if-no-files-found") == "error",
+        "B.c19": lambda: "if" not in up,
+        "B.c41": lambda: job_y.get("runs-on") == "ubuntu-latest",
+        "B.c42": lambda: all(x.get("required") is True for x in on["workflow_dispatch"]["inputs"].values()),
+        "B.c43": lambda: all(x.get("type") == "string" for x in on["workflow_dispatch"]["inputs"].values()),
+        "B.c44": lambda: co.get("uses") == "actions/checkout@v4",
+        "B.c45": lambda: co.get("with", {}).get("persist-credentials") is False,
+        "B.c46": lambda: up.get("uses") == "actions/upload-artifact@v4",
+        "B.c51": lambda: len(buoc) == 4 and co.get("uses") == "actions/checkout@v4"
+        and up.get("uses") == "actions/upload-artifact@v4"
+        and "run" not in co and "run" not in up and than == [DG_CAI, DG_LENH],
+        "B.x01": lambda: "GH_TOKEN" not in wf.get("env", {}),
+        "B.x02": lambda: len(wf["jobs"]) == 1,
+    }[id_chot]()
+
+
+DG_EXPR_ID = "$" + "{{ github.event.workflow_run.id || inputs.run_id }}"
+DG_EXPR_ATTEMPT = "$" + "{{ github.event.workflow_run.run_attempt || inputs.attempt }}"
+DG_EXPR_TOKEN = "$" + "{{ github.token }}"
+DG_EXPR_ART = "danh-gia-gate-output-$" + "{{ env.RUN_ID }}-a$" + "{{ env.RUN_ATTEMPT }}"
+DG_YAML = {
+    "B.c02": ("permissions", {"contents": "write", "actions": "read"}),
+    "B.c03": ("on.workflow_run.workflows", ["other"]),
+    "B.c04": ("on.workflow_run.types", ["requested"]),
+    "B.c05": ("on.workflow_run.branches", XOA),
+    "B.c06": ("job.if", "github.event.workflow_run.event == 'push'"),
+    "B.c07": ("on.workflow_dispatch.inputs.extra", {"required": True, "type": "string"}),
+    "B.c08": ("job.env.RUN_ATTEMPT", DG_EXPR_ID),
+    "B.c09": ("job.steps.3.env", {"GH_TOKEN": DG_EXPR_TOKEN}),
+    "B.c10": ("job.steps.1.run", DG_CAI.split("==")[0]),
+    "B.c11": ("job.steps.2", XOA),
+    "B.c12": ("job.steps.2.run", DG_LENH + "\n# $" + "{{ github.event.workflow_run.id }}"),
+    "B.c14": ("job.steps.0.with.ref", "master"),
+    "B.c15": ("job.steps.3.with.name", DG_EXPR_ART.split("-a$")[0]),
+    "B.c16": ("job.steps.2.run", DG_LENH.replace('"out/', '"other/')),
+    "B.c17": ("job.steps.3.with.retention-days", XOA),
+    "B.c18": ("job.steps.3.with.if-no-files-found", "warn"),
+    "B.c19": ("job.steps.3.if", "always()"),
+    "B.c41": ("job.runs-on", "windows-latest"),
+    "B.c42": ("on.workflow_dispatch.inputs.attempt.required", XOA),
+    "B.c43": ("on.workflow_dispatch.inputs.attempt.type", "number"),
+    "B.c44": ("job.steps.0.uses", "actions/checkout@v3"),
+    "B.c45": ("job.steps.0.with.persist-credentials", True),
+    "B.c46": ("job.steps.3.uses", "actions/upload-artifact@v3"),
+    "B.c51": ("job.steps.0.run", "printf fixture"),
+    "B.x01": ("env", {"GH_TOKEN": DG_EXPR_TOKEN}),
+    "B.x02": ("jobs.extra", {"runs-on": "ubuntu-latest", "steps": [{"run": "printf fixture"}]}),
+}
+
+
+def dg_sua_yaml(van, duong, gia_tri):
+    d = yaml.safe_load(van)
+    d["on"] = d.pop(True) if True in d else d["on"]
+    obj = d
+    if duong.startswith("job."):
+        obj, duong = d["jobs"]["danh-gia"], duong[4:]
+    *cha, leaf = duong.split(".")
+    for k in cha:
+        obj = obj[int(k) if isinstance(obj, list) else k]
+    leaf = int(leaf) if isinstance(obj, list) else leaf
+    if gia_tri is XOA:
+        del obj[leaf]
+    else:
+        obj[leaf] = gia_tri
+    return yaml.safe_dump(d, sort_keys=False)
+
+
+def dg_bam(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def dg_fixture(m, *, nguon=None, cmp="behind", ds="one", art=None, zip_them=False,
+               ten=DG_TEN, header=None, hong=None, zip_hong=None, doi=("--dg-run", "77"), dung_lai=False):
+    opts = {"run": "5", "attempt": "2", "head": H, "bam": dg_bam(DG_SINH), "suffix": ""} | (header or {})
+    noi = (f"# Danh gia Gate output run {opts['run']} attempt {opts['attempt']} head {opts['head']}"
+           f" — luat dau hieu duong THEO BUOC (danh_gia_gate.py sha256 {opts['bam']}){opts['suffix']}\n\n"
+           "MOC_GATE_OUTPUT: failed (0/1 job co dau hieu duong)\n").encode()
+    with zipfile.ZipFile(buf := io.BytesIO(), "w") as z:
+        z.writestr(ten, noi)
+        if zip_them:
+            z.writestr("extra.txt", b"synthetic")
+    zip_byte = buf.getvalue() if zip_hong is None else zip_hong
+    source = {
+        "id": 77, "path": DG_WF, "head_sha": DG_HEAD, "head_branch": "master",
+        "event": "workflow_run", "conclusion": "success", "repository": {"full_name": "o/r"},
+    } | (nguon or {})
+    a = {"id": 912, "name": DG_TEN_ART, "expired": False, "digest": "sha256:" + dg_bam(zip_byte)} | (art or {})
+    arts = {"zero": [], "one": [a], "two": [a, a | {"id": 913}], "short": [a]}[ds]
+    paged = RestGia(source, [], {}, arts, run_id=77, hong_trang={"artifacts": "tong_doi"} if ds == "short" else {})
+    gate_run = RestGia({"id": 5, "run_attempt": 2, "event": "push", "head_sha": H,
+                        "path": ".github/workflows/ci.yml", "check_suite_id": 9}, [], {})
+    extra = {
+        DG_GOC: {"default_branch": "master"},
+        f"{DG_GOC}/git/ref/heads/master": {"ref": "refs/heads/master", "object": {"type": "commit", "sha": DG_DAU}},
+        f"{DG_GOC}/compare/{DG_DAU}...{DG_HEAD}": {"status": cmp},
+        f"{DG_GOC}/compare/master...{DG_HEAD}": {"status": "diverged"},
+        f"{DG_GOC}/git/ref/tags/master": {"ref": "refs/tags/master", "object": {"type": "commit", "sha": "c" * 40}},
+    }
+    for path, b in [("ops/danh_gia_gate.py", DG_SINH), ("ops/ci_provenance.py", DG_PHU)]:
+        for ref, v in [(DG_HEAD, b), ("master", b"other ref")]:
+            extra[f"{DG_GOC}/contents/{path}?ref={ref}"] = {"encoding": "base64", "content": base64.b64encode(v).decode()}
+    urls = []
+
+    def goi(url):
+        urls.append(url)
+        if hong and (url == DG_GOC if hong[0] == "/repos/o/r" else hong[0] in url):
+            return hong[1:]
+        if url in extra:
+            return 200, json.dumps(extra[url]).encode()
+        if url == f"{DG_GOC}/actions/artifacts/912/zip":
+            return 200, zip_byte
+        return (paged if url.startswith(DG_NGUON) else gate_run)(url)
+
+    with tempfile.TemporaryDirectory(prefix="cip_dg_") as tmp:
+        out = Path(tmp) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "2", "--out", str(out)]
+        if dung_lai:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_cu = m.main(argv + ["--dg-run", "77"], goi=goi, git=GIT.get, moi_tu=CI_DANG_KY)
+            bang(rc_cu == 0 and (out / DG_TEN).exists(), "cần snapshot có DG trước khi thu lại")
+            urls.clear()
+        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()):
+            rc = m.main(argv + list(doi), goi=goi, git=GIT.get, moi_tu=CI_DANG_KY)
+        tep = _doc_cay(out) if out.exists() else {}
+    prov = yaml.safe_load(tep.get("provenance.yaml", b"{}"))
+    dg = prov.get("moc", {}).get("gate_output", {}).get("danh_gia", {})
+    return rc, stdout.getvalue(), dg, tep, noi, zip_byte, urls
+
+
+DG_AM = {
+    "B.c21": ("a:path", {"nguon": {"path": ".github/workflows/other.yml"}}, 'w.get("path") != WF_DG'),
+    "B.c22": ("a:to_tien", {"cmp": "diverged"}, 'type(so) is not dict or so.get("status") not in ("identical", "behind")'),
+    "B.c23": ("a:conclusion", {"nguon": {"conclusion": "failure"}}, 'w.get("conclusion") != "success"'),
+    "B.c24": ("a:repo", {"nguon": {"repository": {"full_name": "other/repo"}}}, 'type(kho) is not dict or kho.get("full_name") != repo'),
+    "B.c25": ("a:event_dispatch", {"nguon": {"event": "workflow_dispatch"}}, 'w.get("event") == "workflow_dispatch"'),
+    "B.c26": ("a:event", {"nguon": {"event": "schedule"}}, 'w.get("event") != "workflow_run"'),
+    "B.c27": ("a:head_branch", {"nguon": {"head_branch": "topic"}}, 'w.get("head_branch") != nhanh'),
+    "B.c28": ("b:trang", {"ds": "short"}, None),
+    "B.c29": ("b:so_luong", {"ds": "two"}, "len(arts) != 1"),
+    "B.c30": ("b:het_han", {"art": {"expired": True}}, 'art.get("expired") is not False'),
+    "B.c31": ("b:digest", {"art": {"digest": "sha256:" + "0" * 64}}, 'art.get("digest") != f"sha256:{sz}"'),
+    "B.c32": ("c:so_tep", {"zip_them": True}, "len(cac_tep) != 1"),
+    "B.c33": ("c:ten_tep", {"ten": "other.txt"}, "f.namelist() != [ten]"),
+    "B.c34": ("c:header", {"header": {"suffix": " extra"}}, None),
+    "B.c35": ("c:run", {"header": {"run": "8"}}, "m[1] != str(run)"),
+    "B.c36": ("c:attempt", {"header": {"attempt": "1"}}, "m[2] != str(attempt)"),
+    "B.c37": ("c:head", {"header": {"head": DG_HEAD}}, 'm[3] != moc_run["head_sha"]'),
+    "B.c38": ("c:bo_sinh", {"header": {"bam": "0" * 64}}, "sinh != m[4]"),
+    "B.c39": ("c:ci_provenance", {"hong": ("/contents/ops/ci_provenance.py", 404, b"")}, None),
+}
+DG_DOI_MA = {
+    "B.c20": ("tep[ten] = noi", "pass"),
+    "B.c25": ('return ko("a:event_dispatch")', 'w["event"] = "workflow_run"'),
+    "B.c28": ('return ko("b:trang")', 'return ko("b:so_luong")'),
+    "B.c33": ('if tep_zip.orig_filename != ten:\n                return ko("c:ten_tep")', 'ten = tep_zip.orig_filename'),
+    "B.c34": ("RE_DG_HEADER.fullmatch(header)", "RE_DG_HEADER.match(header)"),
+    "B.c39": ('return ko("c:ci_provenance")', 'phu = "0" * 64'),
+    "B.c40": ('return ko("a:run_rest")', 'return {"trang_thai": "passed"}'),
+    "B.c47": ('"artifact_sha256": sz,\n            "ten_tep": ten', '"artifact_sha256": "0" * 64,\n            "ten_tep": ten'),
+    "B.c48": ("hashlib.sha256(noi).hexdigest()", "hashlib.sha256(z).hexdigest()"),
+    "B.c49": ('"ops/danh_gia_gate.py", oid', '"ops/danh_gia_gate.py", "master"'),
+    "B.c50": ('"ops/ci_provenance.py", oid', '"ops/ci_provenance.py", "master"'),
+    "B.c52": ('f"{goc}/compare/{dau}...{oid}"', 'f"{goc}/compare/{nhanh}...{oid}"'),
+    "B.c53": ('f"dg_khong_hop_le:{ma}", "dg_run_id": dg_run', 'f"dg_khong_hop_le:{ma}", "dg_run_id": run'),
+    "B.c54": ('"ten_tep": ten, "sha256_tep":', '"ten_tep": "other.txt", "sha256_tep":'),
+    "B.c55": ('"passed", "dg_run_id": dg_run', '"passed", "dg_run_id": run'),
+    "B.c56": ('"artifact_id": art["id"]', '"artifact_id": 1'),
+    "B.c57": ('"ci_provenance_sha256": phu, "nguon": nguon', '"ci_provenance_sha256": phu, "nguon": f"{goc}/actions/runs/{run}"'),
+}
+
+
+def dg_ca_nhap(id_chot, m, kiem):
+    if id_chot in DG_AM or id_chot == "B.c53":
+        ids = DG_AM if id_chot == "B.c53" else [id_chot]
+        for id_am in ids:
+            ma, opts, _ = DG_AM[id_am]
+            mau = [opts, {"ds": "zero"}] if id_am == "B.c29" else [opts]
+            for fixture in mau:
+                rc, stdout, dg, tep, *_ = dg_fixture(m, **fixture)
+                kiem(rc == 0 and dg.get("trang_thai") == "not_measured"
+                     and dg.get("ly_do") == "dg_khong_hop_le:" + ma
+                     and dg.get("dg_run_id") == 77 and DG_TEN not in tep
+                     and "NOT_MEASURED: 2\n" in stdout, (id_am, rc, dg))
+        return
+    if id_chot == "B.c40":
+        for ep in ("/actions/runs/77/artifacts", "/actions/runs/77", "/repos/o/r", "/git/ref/heads/",
+                   "/compare/", "/artifacts/912/zip", "/contents/ops/danh_gia_gate.py", "/contents/ops/ci_provenance.py"):
+            for rest in [(503, b""), (200, b"[]"), (200, b"{")]:
+                rc, _, dg, tep, *_ = dg_fixture(m, hong=(ep, *rest))
+                kiem(rc == 0 and dg.get("trang_thai") == "not_measured" and DG_TEN not in tep, (ep, rc, dg))
+        rc, _, dg, tep, *_ = dg_fixture(m, zip_hong=b"synthetic invalid zip")
+        kiem(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:c:zip" and DG_TEN not in tep, dg)
+        return
+    rc, stdout, dg, tep, noi, zip_byte, urls = dg_fixture(m)
+    checks = {
+        "B.c20": rc == 0 and dg.get("trang_thai") == "passed" and tep.get(DG_TEN) == noi and "provenance.yaml" in tep
+        and "NOT_MEASURED: 1\n" in stdout,
+        "B.c47": dg.get("artifact_sha256") == dg_bam(zip_byte),
+        "B.c48": dg.get("sha256_tep") == dg_bam(noi),
+        "B.c49": dg.get("bo_sinh_sha256") == dg_bam(DG_SINH) and f"{DG_GOC}/contents/ops/danh_gia_gate.py?ref={DG_HEAD}" in urls,
+        "B.c50": dg.get("ci_provenance_sha256") == dg_bam(DG_PHU) and f"{DG_GOC}/contents/ops/ci_provenance.py?ref={DG_HEAD}" in urls,
+        "B.c52": dg.get("trang_thai") == "passed" and f"{DG_GOC}/compare/{DG_DAU}...{DG_HEAD}" in urls,
+        "B.c54": dg.get("ten_tep") == DG_TEN and tep.get(dg.get("ten_tep")) == noi,
+        "B.c55": dg.get("dg_run_id") == 77,
+        "B.c56": dg.get("artifact_id") == 912,
+        "B.c57": dg.get("nguon") == DG_NGUON,
+    }
+    kiem(checks[id_chot], dg)
+
+
+MA_TRAN = [
+    (id_chot, f"dg_ca_{id_chot[2:]}", f"dg_dot_bien_{id_chot[2:]}")
+    for id_chot in sorted(DG_YAML.keys() | DG_AM.keys() | DG_DOI_MA.keys() | {"B.c01", "B.c13"})
+]
+
+
+def dg_nap_ban(duong):
+    spec = importlib.util.spec_from_file_location("ci_provenance_dg_test", duong)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class TinHieuDG(TinHieuChotCa):
+    """Dấu hiệu gắn với ca đích của ma trận Wave B."""
+
+
+@ca
+def c91_ma_tran_danh_gia():
+    root = DANG_KY_THAT.parents[2]
+    try:
+        dac_ta = (root / "ops/specs/wp1473-r2.md").read_bytes()
+    except OSError as e:
+        raise RuntimeError("Wave B: KHÔNG ĐO ĐƯỢC: không đọc được đặc tả") from e
+    bang(dg_bam(dac_ta) == DG_BAM, "Wave B: sha256 đặc tả lệch")
+    bat_buoc = set(re.findall(r"^\| (B\.c[0-9]{2}) \|", dac_ta.decode(), re.M))
+    ids = {x for x, _, _ in MA_TRAN}
+    bo_sung = {x for x in ids if re.fullmatch(r"B\.x[0-9]{2}", x)}
+    bang(ids - bo_sung == bat_buoc and bo_sung == {"B.x01", "B.x02"}, f"Wave B lệch ma trận: {ids ^ bat_buoc ^ bo_sung}")
+    bang(len({db for _, _, db in MA_TRAN}) == len(MA_TRAN), "Wave B trùng ID đột biến")
+    wf = root / DG_WF
+    van = wf.read_text(encoding="utf-8")
+    src = MA.read_text(encoding="utf-8")
+    m = nap()
+    giet = 0
+    with tempfile.TemporaryDirectory(prefix="cip_wave_b_") as tmp:
+        duong = Path(tmp) / "wf.yml"
+        for id_chot, ten_ca, db in MA_TRAN:
+            def kiem(ok, chi_tiet):
+                if not ok:
+                    raise TinHieuDG(ten_ca, chi_tiet)
+
+            def chay_ca_dg(ban_wf=wf, ban_ma=m, so_lenh=dg_so_lenh):
+                if id_chot in DG_YAML or id_chot in {"B.c01", "B.c13"}:
+                    kiem(dg_workflow(ban_wf, id_chot, so_lenh), id_chot)
+                else:
+                    dg_ca_nhap(id_chot, ban_ma, kiem)
+
+            args = {}
+            if id_chot == "B.c13":
+                duong.write_text(dg_sua_yaml(van, "job.steps.2.run", DG_LENH.replace(" --attempt", "  --attempt")), encoding="utf-8")
+                args["ban_wf"] = duong
+            chay_ca_dg(**args)
+            if id_chot in DG_YAML:
+                duong.write_text(dg_sua_yaml(van, *DG_YAML[id_chot]), encoding="utf-8")
+                args["ban_wf"] = duong
+            elif id_chot == "B.c01":
+                duong.write_text(van.replace("      - run: " + DG_CAI, "      - run: |\n          " + DG_CAI + "\n          # $" + "{{ }}"), encoding="utf-8")
+                args["ban_wf"] = duong
+            elif id_chot == "B.c13":
+                ban = Path(tmp) / f"{db}.py"
+                cu = inspect.getsource(dg_so_lenh)
+                bang('x.removesuffix("\\n")' in cu, f"{db}: thiếu neo")
+                ban.write_text(cu.replace('x.removesuffix("\\n")', '" ".join(x.split())'), encoding="utf-8")
+                args["so_lenh"] = dg_nap_ban(ban).dg_so_lenh
+            else:
+                if id_chot in DG_DOI_MA:
+                    cu, moi = DG_DOI_MA[id_chot]
+                else:
+                    ma, _, dieukien = DG_AM[id_chot]
+                    cu, moi = f'if {dieukien}:\n        return ko("{ma}")', "if False:\n        pass"
+                    if id_chot in {"B.c22", "B.c32"}:
+                        cach = " " * (4 if id_chot == "B.c22" else 8)
+                        cu = cu.replace("\n", "\n" + cach)
+                        moi = moi.replace("\n", "\n" + cach)
+                bang(src.count(cu) == 1, f"{db}: neo phải xuất hiện đúng một lần")
+                ban = Path(tmp) / f"{db}.py"
+                ban.write_text(src.replace(cu, moi), encoding="utf-8")
+                args["ban_ma"] = dg_nap_ban(ban)
+            try:
+                chay_ca_dg(**args)
+            except TinHieuDG as e:
+                bang(type(e) is TinHieuDG and e.args[0] == ten_ca, f"{db}: tín dụng giả {e!r}")
+                giet += 1
+            else:
+                bang(False, f"{db}: sống")
+        duong.write_text(van.replace("      - run: " + DG_LENH, "      - run: |\n          " + DG_LENH), encoding="utf-8")
+        bang(dg_workflow(duong, "B.c11"), "B.c11: đối chứng block scalar")
+    print(f"WAVE_B: required={len(bat_buoc)} supplemental={len(bo_sung)} cases={len(MA_TRAN)} mutants_killed={giet} controls=1")
+
+
+@ca
+def c92_ingress_danh_gia():
+    m = nap()
+    for v in ("0", "-1", "01", "+1", "７", "77\n", " 77", "9" * 5000):
+        rc, _, dg, tep, *_, urls = dg_fixture(m, doi=("--dg-run", v))
+        bang((rc, dg, tep, urls) == (2, {}, {}, []), "CLI phải chặn run id sai trước REST")
+    rc, _, dg, tep, *_, urls = dg_fixture(m, doi=(), dung_lai=True)
+    bang(rc == 0 and dg == {} and DG_TEN not in tep and all(not u.startswith(DG_NGUON) for u in urls), "CLI cũ đổi đầu ra")
+    for nguon in ({"id": 78}, {"head_sha": []}, {"repository": []}):
+        rc, _, dg, tep, *_, urls = dg_fixture(m, nguon=nguon)
+        bang(rc == 0 and dg.get("trang_thai") == "not_measured" and DG_TEN not in tep
+             and all("/zip" not in u for u in urls), repr(dg))
+    nhanh = "\ud800"
+    meta = json.dumps({"default_branch": nhanh}).encode()
+    rc, _, dg, tep, *_ = dg_fixture(m, nguon={"head_branch": nhanh}, hong=("/repos/o/r", 200, meta))
+    bang(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:a:default_branch" and DG_TEN not in tep, repr(dg))
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

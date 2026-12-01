@@ -8,7 +8,7 @@ dot: B
 lease_id: wp1473-b-r2-g1-codex
 granted_by: ducthangho
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7304403030
-authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7304403030
+authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7306330635
 recorded_by: codex_dispatcher
 leased_at_utc: '2026-12-01T07:45:17Z'
 lease_until: '2026-12-01T13:45:17Z'
@@ -32,7 +32,7 @@ review_class: sensitive
 effective_review_class: sensitive
 branch: agent/wp1473-b-g1-codex
 base_sha: ed8303347ee82f19dd7d1d58352f35583d663029
-reviewed_sha_required: ed8303347ee82f19dd7d1d58352f35583d663029
+reviewed_sha_required: d8fa5839b0ccc84d28aac9b129b3f06e24ebd01a
 spec_path: ops/specs/wp1473-r2.md
 spec_hash: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
 spec_sha256_required: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
@@ -40,7 +40,7 @@ write_set:
 - .github/workflows/ops-danh-gia-gate.yml
 - ops/ci_provenance.py
 - ops/ci_provenance_test.py
-executor_invocations_limit: 1
+executor_invocations_limit: 2
 max_run_minutes: 90
 allow_push: false
 allow_merge: false

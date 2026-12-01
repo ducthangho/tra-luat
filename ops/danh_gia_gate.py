@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+from os import fspath
 from pathlib import Path
 import re
 import sys
@@ -154,16 +155,32 @@ def sinh(run_id, attempt, ra=None, am_buoc=None, *, goi=None):
     if not all(isinstance(n, str) and re.fullmatch(r"[1-9][0-9]*", n) for n in (run_id, attempt)):
         print("run va attempt phai la so nguyen duong dang thap phan chuan", file=sys.stderr)
         return 2
-    if am_buoc and not am_buoc[0]:
-        print("--am-buoc can tien to job khong rong", file=sys.stderr)
+    if (ra is None) == (am_buoc is None):
+        print("can dung mot trong --out va --am-buoc", file=sys.stderr)
         return 2
+    am_job = None
+    if am_buoc is not None:
+        if not (isinstance(am_buoc, (tuple, list)) and len(am_buoc) == 2
+                and all(isinstance(x, str) and str.__len__(x) for x in am_buoc)):
+            print("--am-buoc can hai chuoi khong rong", file=sys.stderr)
+            return 2
+        am_job, am_buoc = am_buoc
+    else:
+        try:
+            ra = fspath(ra)
+        except Exception:
+            # __fspath__ la ma cua ben goi va co the nem loi khi chuyen doi.
+            ra = None
+        if not isinstance(ra, str) or not str.__len__(ra):
+            print("--out can duong dan dang chuoi khong rong", file=sys.stderr)
+            return 2
+        ra = Path(ra)
     if goi is None:
         if not any(os.environ.get(k) for k in BIEN_TOKEN):
             print("thieu token GitHub", file=sys.stderr)
             return 2
         goi = goi_that
 
-    am_job, am_buoc = am_buoc if am_buoc else (None, None)
     repo = REPO
     run_url = f"{repo}/actions/runs/{run_id}"
     run, _ = lay_json(goi, run_url)
@@ -175,7 +192,7 @@ def sinh(run_id, attempt, ra=None, am_buoc=None, *, goi=None):
     kq, out = [], [f"# Danh gia Gate output run {run_id} attempt {attempt} head {run['head_sha']} — luat dau hieu duong THEO BUOC"
                    f" (danh_gia_gate.py sha256 {hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})", ""]
     for j in sorted(jobs, key=lambda j: (j["name"], j["id"])):
-        if am_job and not j["name"].startswith(am_job):
+        if am_job is not None and not j["name"].startswith(am_job):
             continue
         if j["conclusion"] == "skipped":
             # v3 (connector P2 r4629096903, PR #1419): job skipped KHONG duoc bien mat khoi kq — neu khong, moc tong ra passed chi
@@ -185,7 +202,7 @@ def sinh(run_id, attempt, ra=None, am_buoc=None, *, goi=None):
             continue
         b = lay(goi, f"{repo}/actions/jobs/{j['id']}/logs")
         ds = buoc(b)
-        if am_job:
+        if am_job is not None:
             ds = am(ds, am_buoc)
         tt, ct = danh_gia(j["name"], ds)
         if j["conclusion"] != "success":
@@ -194,10 +211,9 @@ def sinh(run_id, attempt, ra=None, am_buoc=None, *, goi=None):
         out.append(f"JOB {j['id']} {j['name']} [{','.join(j['labels'])}] conclusion={j['conclusion']} log_sha256={hashlib.sha256(b).hexdigest()} -> {tt}: {ct}")
     moc = "passed" if kq and all(x == "passed" for x in kq) else ("failed" if "failed" in kq else "not_measured")
     out += ["", f"MOC_GATE_OUTPUT: {moc} ({kq.count('passed')}/{len(kq)} job co dau hieu duong)"]
-    if am_job:
+    if am_job is not None:
         print(out[-1])
         return 0 if moc != "passed" else 1
-    ra = Path(ra)
     ra.parent.mkdir(parents=True, exist_ok=True)
     ra.write_bytes(("\n".join(out) + "\n").encode("utf-8"))
     print(out[-1])

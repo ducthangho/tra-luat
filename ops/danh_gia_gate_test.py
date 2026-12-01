@@ -14,7 +14,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import ci_provenance as cp
 
@@ -410,6 +410,70 @@ def ca_am_buoc(mod, reg, tmp):
     doi("ca_am_buoc", rc == 2 and not rest.goi and not ra.parent.exists(), rc)
 
 
+def ca_dau_vao_truc_tiep(mod, reg, tmp):
+    class DuongDan:
+        def __init__(self, gia_tri):
+            self.gia_tri = gia_tri
+
+        def __fspath__(self):
+            if isinstance(self.gia_tri, Exception):
+                raise self.gia_tri
+            return self.gia_tri
+
+    class KhongPhaiCap:
+        def __bool__(self):
+            raise AssertionError("khong duoc thu truthiness")
+
+    ra = tmp / "khong-ghi" / "out.txt"
+    cap = ("gate (", ".claude/dev/codex_cred_test.py")
+    sai = [
+        ("ca hai che do", ra, cap),
+        ("thieu che do", None, None),
+        ("ca hai che do rong", "", []),
+        ("tep rong", "", None),
+        ("tep bytes", b"out.txt", None),
+        ("tep bool", False, None),
+        ("tep so", 1, None),
+        ("tep vat la", KhongPhaiCap(), None),
+        ("PathLike rong", DuongDan(""), None),
+        ("PathLike bytes", DuongDan(b"out.txt"), None),
+        ("PathLike sai kieu", DuongDan(1), None),
+        ("PathLike nem loi", DuongDan(RuntimeError("fixture")), None),
+        ("cap vat la", None, KhongPhaiCap()),
+        ("cap so", None, 1),
+        ("cap chuoi", None, "ab"),
+        ("cap dict", None, {0: cap[0], 1: cap[1]}),
+        ("cap rong", None, []),
+        ("cap thieu", None, cap[:1]),
+        ("cap thua", None, (*cap, "thua")),
+        ("job rong", None, ("", cap[1])),
+        ("buoc rong", None, (cap[0], "")),
+        ("job sai kieu", None, (True, cap[1])),
+        ("buoc sai kieu", None, (cap[0], b"buoc")),
+    ]
+    truoc = set(tmp.iterdir())
+    for ten, tep, am in sai:
+        for tiem in (True, False):
+            rest = rest_day_du()
+            moi_truong = Mock()
+            moi_truong.get.return_value = "token-gia"
+            with patch.object(mod, "os", SimpleNamespace(environ=moi_truong)), patch.object(mod, "goi_that", rest):
+                rc = mod.sinh("41", "1", tep, am, goi=rest if tiem else None)
+            doi("ca_dau_vao_truc_tiep", rc == 2 and not rest.goi and not moi_truong.mock_calls
+                and set(tmp.iterdir()) == truoc, (ten, tiem, rc, rest.goi, moi_truong.mock_calls))
+
+    for tep in (str(ra), ra, DuongDan(str(ra))):
+        rc = mod.sinh("41", "1", tep, goi=RestGia([job(11)]))
+        doi("ca_dau_vao_truc_tiep", rc == 0 and ra.is_file(), (type(tep), rc))
+        ra.unlink()
+    for am in (cap, list(cap)):
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            rc = mod.sinh("41", "1", am_buoc=am, goi=rest_day_du())
+        doi("ca_dau_vao_truc_tiep", rc == 0 and "not_measured (0/1" in stdout.getvalue()
+            and not ra.exists(), (am, rc, stdout.getvalue()))
+
+
 def ca_dang_ky(mod, reg, tmp):
     loi, _, _ = reg.kiem()
     thieu = f"test sống chưa đăng ký: {TEN_TEST}"
@@ -508,6 +572,7 @@ MA_TRAN = [
     ("A.c25", "ca_nhan_dien_selftest", "loc_dem_khi_nhan_dien"),
     ("A.c26", "ca_write_bytes", "ghi_text"),
     ("A.c27", "ca_failed", "khong_ep_failed"),
+    ("A.x01", "ca_dau_vao_truc_tiep", "chap_nhan_ca_hai_che_do"),
 ]
 
 CHON_DAU = 'if x is not None and x.strip()), None)'
@@ -550,6 +615,7 @@ DOT_BIEN = {
                              "any(re.search(TL_SELFTEST_PATS[0], l) and dem_duong(TL_SELFTEST_PATS[0], l) for l in b"),
     "ghi_text": (GHI, r'ra.write_text("\n".join(out) + "\n", encoding="utf-8")'),
     "khong_ep_failed": ('if j["conclusion"] != "success":', "if False:"),
+    "chap_nhan_ca_hai_che_do": ("if (ra is None) == (am_buoc is None):", "if ra is None and am_buoc is None:"),
 }
 
 

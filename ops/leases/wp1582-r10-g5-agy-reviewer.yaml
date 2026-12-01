@@ -1,0 +1,72 @@
+schema_version: 2
+packet_issue: 1582
+packet_id: wp1582
+mission_issue: 1577
+mission_revision: 4
+mission_plan_hash: d681d3dadd286cc65d172ee9611c726dd900ff66650819cc4cce8e8135701d20
+mission_plan_git_ref: refs/heads/ops/mission-1577-r4@c0322c2c693b897293ba7da8b223e556c6a78dce
+mission_binding_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7305941074
+revision: 10
+spec_path: ops/specs/wp1582-r10.md
+spec_ref: refs/heads/ops/wp1582-spec-r10@90c60700f558b6498efc54c886580dcbf1b1d4d5
+spec_hash: 2ded468565393867bc32e9dc4362cbe91c208bc6a759b536807feef5ff28017e
+spec_sha256_required: 2ded468565393867bc32e9dc4362cbe91c208bc6a759b536807feef5ff28017e
+spec_review_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7304402441
+base_sha: ed8303347ee82f19dd7d1d58352f35583d663029
+base_tree: 09ba670e7c8614b736af5b910e968498dfe4dbe2
+review_class: sensitive
+effective_review_class: sensitive
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+event: review_lease_granted
+generation: 5
+lease_id: wp1582-r10-g5-agy-reviewer
+role: reviewer
+provider: google_antigravity
+reviewer: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+executor: codex
+executor_model_family: openai
+executor_execution_surface: codex_cli
+executor_transport: machine
+assurance_target: cross_approved
+access: read-only
+environment: local
+branch_ownership: none
+write_set: []
+effective_write_set: []
+reviewed_sha_required: 1130cc87e05b183381b9ffcdc1f2e07372d9d1a0
+reviewed_tree: bab3dc1c391a08290ba7f8fb3b216cb573ab62c8
+candidate_bundle_sha256: 73deac4bd6f4a1fc47d75dcc0aec7849bc756e5ccfe0c14d0778be417de80516
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7316191371
+authority_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7316191371
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-12-01T15:39:02Z'
+lease_until: '2026-12-01T21:39:02Z'
+lease_expires_at_utc: '2026-12-01T21:39:02Z'
+heartbeat_required_minutes: 360
+thay_the_cho:
+- wp1582-r10-g4-codex
+verification_environment: ASUS-LAPTOP, Ubuntu-WP1582-Test WSL2, C:\Users\admin\tl-work\wsl-wp1582-test,
+  ext4, Python 3.12, offline fixtures
+verification_command: PYTHONDONTWRITEBYTECODE=1 python .claude/dev/packet_loop_test.py
+agy_product_review_invocations_limit: 1
+executor_invocations_limit: 0
+allow_push: false
+allow_merge: false
+allow_land: false
+allow_live: false

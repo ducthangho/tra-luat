@@ -1,0 +1,53 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1473
+packet_id: wp1473
+revision: 2
+generation: 1
+dot: B
+lease_id: wp1473-b-r2-g1-codex
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7304403030
+authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7304403030
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-12-01T07:45:17Z'
+lease_until: '2026-12-01T13:45:17Z'
+lease_expires_at_utc: '2026-12-01T13:45:17Z'
+heartbeat_required_minutes: 360
+role: executor
+provider: codex
+executor: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+environment: local
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1473-b-g1-codex
+base_sha: ed8303347ee82f19dd7d1d58352f35583d663029
+reviewed_sha_required: ed8303347ee82f19dd7d1d58352f35583d663029
+spec_path: ops/specs/wp1473-r2.md
+spec_hash: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
+spec_sha256_required: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
+write_set:
+- .github/workflows/ops-danh-gia-gate.yml
+- ops/ci_provenance.py
+- ops/ci_provenance_test.py
+executor_invocations_limit: 1
+max_run_minutes: 90
+allow_push: false
+allow_merge: false
+allow_live: false
+nang_tran:
+  dot: B
+  ai_nang: ducthangho
+  tran_cu: {tep: 6, dong_them: 450}
+  tran_moi: {tep: 3, dong_them: 800}
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7058982209

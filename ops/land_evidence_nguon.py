@@ -404,11 +404,66 @@ def kiem_ho_so(tep, byte, goc, yaml):
             ghi.append(f"L7 {d}: khai DAT lồng bị bỏ qua — khối $.assurance_81 cấp gốc là nguồn duy nhất")
         else:
             vp.append(f"L7 {d}: khai DAT mà không có khối $.assurance_81 cấp gốc có thuc_thi")
-    vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc)
+    vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc, kiem_v4=True)
     return vp + vp8, ghi + ghi8
 
 
-def l8(tep, byte, du_lieu, prov, goc):
+# Đo trên 0acf8ce863b2c539cb7f59bfcec66368140f1e55 với bảng rỗng: 50 hồ sơ chỉ có vi phạm L8v4.
+MIEN_TRU_V4 = {
+    "pr1138-wp825-land-evidence.yaml": "f14c5d1f18de67fdaa9e9f8c89b0c5993d4777f54d56aeeef149872f8b69c9f9",
+    "pr1142-wp1117-land-evidence.yaml": "681d0b327a5c9cc11284e5e60086ec6a7d1c0432a2ca99e4c88c55eb6aa9b9ba",
+    "pr1198-wp1195-land-evidence.yaml": "ac4e79f2060a9085f42764fafc6b287babae87c033a8be519eaf114041b035c5",
+    "pr1229-wp1223-land-evidence.yaml": "7c625c7de27416da817f8d4408c68f1471b0cfc3e4a62a6515f0bbbf67fea97c",
+    "pr1230-wp1224-land-evidence.yaml": "6708e6960a13d44671b1efe4bd1d199e2377b499530eccd2c6b76f5397bc30ce",
+    "pr1231-wp1105-land-evidence.yaml": "cb1c4f2726e0f945f25bb4cf7b50dea149098c5ddc0d928c976e2e99f6ea0d23",
+    "pr1242-wp1237-land-evidence.yaml": "db7a24714f4f9aeee824c79b8bfc551269e81da4823f98d27c7fdd6ec60a8c3f",
+    "pr1249-wp1240-land-evidence.yaml": "e0ba2df3ffd936549305e39567bb6a3f60aa4632f1b5ca199e100ec0a8cf774f",
+    "pr1258-wp1221-land-evidence.yaml": "9152dc4546b2fecf950ae3f6364be7b4015d4afdd2f1cbf1847023fce8393cec",
+    "pr1267-wp1252-land-evidence.yaml": "858fb51ebeb1da1c475554126d1757386f766ebf375e45efadcd87909168867e",
+    "pr1270-wp1179-land-evidence.yaml": "4e1076073f473187252ec2265bf75cc7a958038ed231824172711e697162d63d",
+    "pr1277-wp1272-land-evidence.yaml": "b5295f201dc0ec95240cd9397490800bb31a9e4654b9e7e228d6d6238f945d1c",
+    "pr1310-wp1288-land-evidence.yaml": "cf7c1683044978b51689fa60045d1fcb4dc8213989be73f5bc10c5737bf3106f",
+    "pr1312-giam-hoi-p1-land-evidence.yaml": "3decf289e4cd89bdb7afd107d644029d169de12edee019f8848c5df1a7838964",
+    "pr1317-giam-hoi-p2-land-evidence.yaml": "3ed4957fe8b592ec0aef2b7f7f964ea16c6a87896f3dfe9a97d8d9d325559d5e",
+    "pr1323-wp1265-land-evidence.yaml": "bccb9f2a068af91803f294e09f31486c6b397dca8b03ef702a0f98691c9915fa",
+    "pr1328-wp1266-land-evidence.yaml": "697bc1dbf1fa5e8fd049c40e7754ddc3a23e384ccd02f902d35c5cba85c01e32",
+    "pr1338-wp1331-land-evidence.yaml": "f473e279fe38d4eae47a2aadf2278709277518d80ea6d3ca8e266a892b9e2179",
+    "pr1341-wp1335-land-evidence.yaml": "c5f1807b545894b98f38146417ab45a0d8f42b85ba95fa477ef685673074f832",
+    "pr1348-wp1336-land-evidence.yaml": "bc1408723e7fc43194674654be7a50344facdc1dde127b61294ccd8838a97a56",
+    "pr1354-wp1353-land-evidence.yaml": "15e2e4e802a7d683dd51b5ed7b29554b16fbf0ee2b73aeb5ef3d59dc1e720d37",
+    "pr1358-wp1356-land-evidence.yaml": "dbb27c3f0a6274745b6cb8f69afdec334256df674ea365464511b5b5a4143c4a",
+    "pr1362-wp1361-land-evidence.yaml": "ca38cce438645ff1fb11c828fa08142de99bdab2c3aecbe1dbef5b4947afec69",
+    "pr1363-wp1342-land-evidence.yaml": "e95572b6edd5d9315ce5c058e6e6e31775d700b1d16ae2838d7434e0a394b34b",
+    "pr1366-wp1365-land-evidence.yaml": "003560fdb86d20c6974e19f2a970129b55248956d0151de55e70a459871e5263",
+    "pr1367-wp1334-land-evidence.yaml": "6285c0281ba70847db9974fc5c9aba74c6bfefaed8ee1aa52c8aa1db367da700",
+    "pr1372-wp1371-land-evidence.yaml": "c4a13a09379b13b77c7c65f6692102110f24f9981faece99a9f138f4de3d2995",
+    "pr1376-wp1375-land-evidence.yaml": "285161fe34e7ccd67b37dabf14192338db914c4c3a3ff6a77edc4ee9b146e5c6",
+    "pr1378-wp1319-land-evidence.yaml": "931234c3ef43911a039ff859d64c0d66c8245a4c91d4940066fc72879bc63f2e",
+    "pr1379-wp1326-land-evidence.yaml": "d3e786e166ad9d0bec763fa9f0afc3c254c86f500229b3519856cb7dd28007ae",
+    "pr1382-wp1313-land-evidence.yaml": "a17c2747ee6181965b6a26f9f06a6750d5a6e5f45187150c9c8b42e464a47101",
+    "pr1384-wp1342-land-evidence.yaml": "b7fa46f044d2f448f41999d050224e646f5d2a52660e484c2a99ba1f7a437fab",
+    "pr1386-wp646-land-evidence.yaml": "15301c6a4997d596679ab7b30de444e01e347ac9cf7cea7ba35d5d255b11f5d4",
+    "pr1388-wp387-land-evidence.yaml": "1edc51f7582ca73ccf8d0d82e7000b1fd57840a30349a6eb06538332da112b42",
+    "pr1390-wp1342-land-evidence.yaml": "4850359e054142114aded75aa143ed964a533932b3d4bf9a494ddf23aa2109cf",
+    "pr1407-wp1342-land-evidence.yaml": "fcdc0f82a7e3f9fb2d4cd3052d69b9ae365244eca34fc8872c5a21aa00ba5b0e",
+    "pr1414-wp387-land-evidence.yaml": "3dbab334219aa39a9afdfa38447a034ddcd798e6a54263ebdbbd45d8073b4bde",
+    "pr1420-wp1342-land-evidence.yaml": "b451190baba9e8241882c7e550f8ed98858c72c4bd2b3f829aca5f63a02d8839",
+    "pr1467-wp1322-land-evidence.yaml": "e142dd6753ea432bf94b1aa3ae04184adab1802bc2f3a2277a97a10532f355e5",
+    "pr1485-wp433-land-evidence.yaml": "bfef4cf0cdb2b0da458b915b39a8155617356a80421a504b2f5fcabe52d727d3",
+    "pr1490-wp433-land-evidence.yaml": "7b0e35585a1f26c00e71e6e1a5695807f6e9c938bc9749fd1459f72b5482da3b",
+    "pr1492-wp1448-land-evidence.yaml": "6766b09eb14d7ad41055ead721cd34fdb74c48238ae1754bc866c5cd43847eb2",
+    "pr1502-wp1236-a-land-evidence.yaml": "d419b7def165752fb98ad00da098e16c60503913bec98c0e2c6ed86735a80f0e",
+    "pr1503-r380-land-evidence.yaml": "dfa52dfb561a594ad2ac1b6085cf567a34eac2b2998e5edd941c900e99f2e597",
+    "pr1510-r1509-acl-codex-land-evidence.yaml": "6d7a210cc10aa49714c0098eb0e11b5931fbf8da785d0f183dd16038739dd0fb",
+    "pr1516-wp1460-land-evidence.yaml": "b8b7c59ba093ea0b036c0e23b7a48bfc2f1ed7d773320dc64bae7153ed964de0",
+    "pr1526-wp1236-b-land-evidence.yaml": "525fa92e57ba37b55f36cb8ecde67576bbdaec41d33ba5648539c713462ec9b3",
+    "pr1536-wp1494-land-evidence.yaml": "b32a7b5374cf0e22f6c157c7fe31420f72f0c5259a6f07967eb9386911e30968",
+    "pr1543-wp1236-c-land-evidence.yaml": "ebdf475c58a9f2bf096de4a7099f4f793c276aced875342c21a2c33d66b2d491",
+    "pr1565-bo-sinh-bat-bien-land-evidence.yaml": "fec0e9688171bd751f9a4212182d0258f326252a3884f9118271fdf6ddf1ae63",
+}
+
+
+def l8(tep, byte, du_lieu, prov, goc, *, kiem_v4=False):
     """(vi_pham, ghi_chu) của L8 trên dữ liệu ĐÃ NẠP từ `byte`. Module đối chiếu lấy từ `goc` (gốc đang kiểm), không từ thư mục
     của tệp này, và phải nạp được TRƯỚC khi xét miễn trừ (hồ sơ được miễn cũng không ĐẠT trên gốc thiếu module). Miễn trừ gắn
     TÊN + băm của chính `byte`. Ném KhongDoDuoc khi module không nạp được, ném (kể cả SystemExit), hay trả thứ không phải list."""
@@ -423,7 +478,14 @@ def l8(tep, byte, du_lieu, prov, goc):
             raise TypeError(f"kiem_ho_so trả {type(kq).__name__}")
     except (Exception, SystemExit) as e:   # module gọi sys.exit(0) lúc nạp không được biến thành mã thoát 0
         raise KhongDoDuoc(f"L8 không nạp/chạy được {nguon.name}: {type(e).__name__}: {e}")
-    return [f"L8 {x}" for x in kq], ["L8 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ"] if tep.name in MIEN_TRU_L8 else []
+    vp = [f"L8 {x}" for x in kq]
+    ghi = ["L8 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ"] if tep.name in MIEN_TRU_L8 else []
+    if kiem_v4 and not vp and MIEN_TRU_V4.get(tep.name) != hashlib.sha256(byte).hexdigest():
+        try:
+            vp += [f"L8v4 {x}" for x in mod.kiem_v4(du_lieu, prov)]
+        except (Exception, SystemExit) as e:
+            raise KhongDoDuoc(f"L8v4 không nạp/chạy được {nguon.name}: {type(e).__name__}: {e}")
+    return vp, ghi
 
 
 def _khoa_81(nut, duong="$"):

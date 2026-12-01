@@ -52,8 +52,61 @@ BASE_B = "f602325574c62184caf16309631f5f680ca5cee2"
 KY_VONG_SO_MIEN_TRU_L8 = 56
 KY_VONG_VAN_TAY_MIEN_TRU_L8 = "8f81d90d2d6cae3a74651b30cee3c4eb0a0e3748eb498c54824b30029f31b68b"
 DOI_CHIEU = (HERE / "gate_output_doi_chieu.py").read_bytes().decode("utf-8")   # module đợt A THẬT; L8 nạp nó từ gốc ĐANG KIỂM
-L8_CAM = "def kiem_ho_so(du_lieu, thu_muc):\n    return []\n"   # ca L1–L7 dùng module câm: mỗi ca chỉ đo luật của nó
+L8_CAM = "def kiem_ho_so(d, t):\n    return []\ndef kiem_v4(d, t):\n    return []\n"   # ca L1–L7 dùng module câm: mỗi ca chỉ đo luật của nó
 
+
+KY_VONG_MIEN_TRU_V4 = {
+    "pr1138-wp825-land-evidence.yaml": "f14c5d1f18de67fdaa9e9f8c89b0c5993d4777f54d56aeeef149872f8b69c9f9",
+    "pr1142-wp1117-land-evidence.yaml": "681d0b327a5c9cc11284e5e60086ec6a7d1c0432a2ca99e4c88c55eb6aa9b9ba",
+    "pr1198-wp1195-land-evidence.yaml": "ac4e79f2060a9085f42764fafc6b287babae87c033a8be519eaf114041b035c5",
+    "pr1229-wp1223-land-evidence.yaml": "7c625c7de27416da817f8d4408c68f1471b0cfc3e4a62a6515f0bbbf67fea97c",
+    "pr1230-wp1224-land-evidence.yaml": "6708e6960a13d44671b1efe4bd1d199e2377b499530eccd2c6b76f5397bc30ce",
+    "pr1231-wp1105-land-evidence.yaml": "cb1c4f2726e0f945f25bb4cf7b50dea149098c5ddc0d928c976e2e99f6ea0d23",
+    "pr1242-wp1237-land-evidence.yaml": "db7a24714f4f9aeee824c79b8bfc551269e81da4823f98d27c7fdd6ec60a8c3f",
+    "pr1249-wp1240-land-evidence.yaml": "e0ba2df3ffd936549305e39567bb6a3f60aa4632f1b5ca199e100ec0a8cf774f",
+    "pr1258-wp1221-land-evidence.yaml": "9152dc4546b2fecf950ae3f6364be7b4015d4afdd2f1cbf1847023fce8393cec",
+    "pr1267-wp1252-land-evidence.yaml": "858fb51ebeb1da1c475554126d1757386f766ebf375e45efadcd87909168867e",
+    "pr1270-wp1179-land-evidence.yaml": "4e1076073f473187252ec2265bf75cc7a958038ed231824172711e697162d63d",
+    "pr1277-wp1272-land-evidence.yaml": "b5295f201dc0ec95240cd9397490800bb31a9e4654b9e7e228d6d6238f945d1c",
+    "pr1310-wp1288-land-evidence.yaml": "cf7c1683044978b51689fa60045d1fcb4dc8213989be73f5bc10c5737bf3106f",
+    "pr1312-giam-hoi-p1-land-evidence.yaml": "3decf289e4cd89bdb7afd107d644029d169de12edee019f8848c5df1a7838964",
+    "pr1317-giam-hoi-p2-land-evidence.yaml": "3ed4957fe8b592ec0aef2b7f7f964ea16c6a87896f3dfe9a97d8d9d325559d5e",
+    "pr1323-wp1265-land-evidence.yaml": "bccb9f2a068af91803f294e09f31486c6b397dca8b03ef702a0f98691c9915fa",
+    "pr1328-wp1266-land-evidence.yaml": "697bc1dbf1fa5e8fd049c40e7754ddc3a23e384ccd02f902d35c5cba85c01e32",
+    "pr1338-wp1331-land-evidence.yaml": "f473e279fe38d4eae47a2aadf2278709277518d80ea6d3ca8e266a892b9e2179",
+    "pr1341-wp1335-land-evidence.yaml": "c5f1807b545894b98f38146417ab45a0d8f42b85ba95fa477ef685673074f832",
+    "pr1348-wp1336-land-evidence.yaml": "bc1408723e7fc43194674654be7a50344facdc1dde127b61294ccd8838a97a56",
+    "pr1354-wp1353-land-evidence.yaml": "15e2e4e802a7d683dd51b5ed7b29554b16fbf0ee2b73aeb5ef3d59dc1e720d37",
+    "pr1358-wp1356-land-evidence.yaml": "dbb27c3f0a6274745b6cb8f69afdec334256df674ea365464511b5b5a4143c4a",
+    "pr1362-wp1361-land-evidence.yaml": "ca38cce438645ff1fb11c828fa08142de99bdab2c3aecbe1dbef5b4947afec69",
+    "pr1363-wp1342-land-evidence.yaml": "e95572b6edd5d9315ce5c058e6e6e31775d700b1d16ae2838d7434e0a394b34b",
+    "pr1366-wp1365-land-evidence.yaml": "003560fdb86d20c6974e19f2a970129b55248956d0151de55e70a459871e5263",
+    "pr1367-wp1334-land-evidence.yaml": "6285c0281ba70847db9974fc5c9aba74c6bfefaed8ee1aa52c8aa1db367da700",
+    "pr1372-wp1371-land-evidence.yaml": "c4a13a09379b13b77c7c65f6692102110f24f9981faece99a9f138f4de3d2995",
+    "pr1376-wp1375-land-evidence.yaml": "285161fe34e7ccd67b37dabf14192338db914c4c3a3ff6a77edc4ee9b146e5c6",
+    "pr1378-wp1319-land-evidence.yaml": "931234c3ef43911a039ff859d64c0d66c8245a4c91d4940066fc72879bc63f2e",
+    "pr1379-wp1326-land-evidence.yaml": "d3e786e166ad9d0bec763fa9f0afc3c254c86f500229b3519856cb7dd28007ae",
+    "pr1382-wp1313-land-evidence.yaml": "a17c2747ee6181965b6a26f9f06a6750d5a6e5f45187150c9c8b42e464a47101",
+    "pr1384-wp1342-land-evidence.yaml": "b7fa46f044d2f448f41999d050224e646f5d2a52660e484c2a99ba1f7a437fab",
+    "pr1386-wp646-land-evidence.yaml": "15301c6a4997d596679ab7b30de444e01e347ac9cf7cea7ba35d5d255b11f5d4",
+    "pr1388-wp387-land-evidence.yaml": "1edc51f7582ca73ccf8d0d82e7000b1fd57840a30349a6eb06538332da112b42",
+    "pr1390-wp1342-land-evidence.yaml": "4850359e054142114aded75aa143ed964a533932b3d4bf9a494ddf23aa2109cf",
+    "pr1407-wp1342-land-evidence.yaml": "fcdc0f82a7e3f9fb2d4cd3052d69b9ae365244eca34fc8872c5a21aa00ba5b0e",
+    "pr1414-wp387-land-evidence.yaml": "3dbab334219aa39a9afdfa38447a034ddcd798e6a54263ebdbbd45d8073b4bde",
+    "pr1420-wp1342-land-evidence.yaml": "b451190baba9e8241882c7e550f8ed98858c72c4bd2b3f829aca5f63a02d8839",
+    "pr1467-wp1322-land-evidence.yaml": "e142dd6753ea432bf94b1aa3ae04184adab1802bc2f3a2277a97a10532f355e5",
+    "pr1485-wp433-land-evidence.yaml": "bfef4cf0cdb2b0da458b915b39a8155617356a80421a504b2f5fcabe52d727d3",
+    "pr1490-wp433-land-evidence.yaml": "7b0e35585a1f26c00e71e6e1a5695807f6e9c938bc9749fd1459f72b5482da3b",
+    "pr1492-wp1448-land-evidence.yaml": "6766b09eb14d7ad41055ead721cd34fdb74c48238ae1754bc866c5cd43847eb2",
+    "pr1502-wp1236-a-land-evidence.yaml": "d419b7def165752fb98ad00da098e16c60503913bec98c0e2c6ed86735a80f0e",
+    "pr1503-r380-land-evidence.yaml": "dfa52dfb561a594ad2ac1b6085cf567a34eac2b2998e5edd941c900e99f2e597",
+    "pr1510-r1509-acl-codex-land-evidence.yaml": "6d7a210cc10aa49714c0098eb0e11b5931fbf8da785d0f183dd16038739dd0fb",
+    "pr1516-wp1460-land-evidence.yaml": "b8b7c59ba093ea0b036c0e23b7a48bfc2f1ed7d773320dc64bae7153ed964de0",
+    "pr1526-wp1236-b-land-evidence.yaml": "525fa92e57ba37b55f36cb8ecde67576bbdaec41d33ba5648539c713462ec9b3",
+    "pr1536-wp1494-land-evidence.yaml": "b32a7b5374cf0e22f6c157c7fe31420f72f0c5259a6f07967eb9386911e30968",
+    "pr1543-wp1236-c-land-evidence.yaml": "ebdf475c58a9f2bf096de4a7099f4f793c276aced875342c21a2c33d66b2d491",
+    "pr1565-bo-sinh-bat-bien-land-evidence.yaml": "fec0e9688171bd751f9a4212182d0258f326252a3884f9118271fdf6ddf1ae63",
+}
 
 class TinHieuChotCa(AssertionError):
     """Chỉ `bang()` ném lớp này ⇒ phân biệt được giết thật (chốt) với chết vì lỗi vô can."""
@@ -566,7 +619,11 @@ def dong_l8(ra):
 def ky8(ho_so, prov, mong, ly_do, l8=(), dong=(), doi_chieu=DOI_CHIEU, ten=TEN):
     """L8 qua `main` với module đợt A THẬT: đòi rc `mong`, các dòng vi phạm L8 bằng ĐÚNG danh sách `l8`, mỗi phần tử `dong` là
     NGUYÊN MỘT DÒNG của đầu ra."""
-    rc, ra = chay(ho_so, prov, doi_chieu=doi_chieu, ten=ten)
+    # Hồ sơ tổng hợp thuộc cutover v4 để phép đo này giữ miền L8 lịch sử.
+    with cay(ho_so, prov, doi_chieu=doi_chieu, ten=ten) as goc:
+        m = nap()
+        m.MIEN_TRU_V4[ten] = hashlib.sha256((goc / "ops/land" / ten).read_bytes()).hexdigest()
+        rc, ra = kiem(m, goc)
     bang(rc == mong and dong_l8(ra) == list(l8) and all(x in ra.split("\n") for x in dong),
          f"{ly_do}: mong rc={mong} l8={list(l8)} dong={list(dong)}, được {rc} {ra[-400:]}")
 
@@ -1052,7 +1109,7 @@ def c33_tong_ket_qua_cong_ci():
         for bien, ca_rc, hang, bang_db in (("dat", 0, "GIET", db), ("ca do", 3, "GIET", db), ("dot bien song", 0, "SONG_SOT", db),
                                            ("mau so 0", 0, "GIET", ())):
             ra = io.StringIO()
-            with mock.patch.dict(main.__globals__, {"CA": {"a": None}, "DOT_BIEN": bang_db, "TU_KIEM": (),
+            with mock.patch.dict(main.__globals__, {"CA": {"a": None}, "chay_wave_c": lambda: 0, "DOT_BIEN": bang_db, "TU_KIEM": (),
                                                     "chay_ca": lambda _: (ca_rc, "ca thu"), "chay_dot_bien": lambda *_: (hang, "")}), \
                     contextlib.redirect_stdout(ra):
                 rc = main([])
@@ -1219,9 +1276,9 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     # L8 (#1236 đợt B, đặc tả r12 mB1–mB8 + mỗi đường vào của từng chốt một đột biến riêng)
     ("mB1_xoa_muc_mien_tru_cay_that", '    "pr1023-wp1009-r4-land-evidence.yaml": "be6a19a854be2163322d216c1e1d8d725a20a55f97e795aa5428727f57b214f8",\n', "", "c11"),
     ("mB1_xoa_muc_mien_tru_tap_do", '    "pr963-wp943-land-evidence.yaml": "81395ff671200dcdcff2e0aa570be534559ede6ce02555f3da517426df428212",\n', "", "c24"),
-    ("mB2_L8_khong_duoc_goi", "vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc)", "vp8, ghi8 = [], []", "c25"),
-    ("L8_doc_tep_lan_hai", "= l8(tep, byte, du_lieu, prov, goc)", "= l8(tep, byte, nap_yaml(yaml, tep.read_bytes()), prov, goc)", "c25"),
-    ("L8_bo_tien_to_luat", 'return [f"L8 {x}" for x in kq]', 'return [f"{x}" for x in kq]', "c25"),
+    ("mB2_L8_khong_duoc_goi", "vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc, kiem_v4=True)", "vp8, ghi8 = [], []", "c25"),
+    ("L8_doc_tep_lan_hai", "= l8(tep, byte, du_lieu, prov, goc, kiem_v4=True)", "= l8(tep, byte, nap_yaml(yaml, tep.read_bytes()), prov, goc, kiem_v4=True)", "c25"),
+    ("L8_bo_tien_to_luat", 'vp = [f"L8 {x}" for x in kq]', 'vp = [f"{x}" for x in kq]', "c25"),
     ("mB3_mien_tru_theo_ten", 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():', "if tep.name in MIEN_TRU_L8:", "c29"),
     ("L8_mien_tru_bo_ten", 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():', "if hashlib.sha256(byte).hexdigest() in MIEN_TRU_L8.values():", "c29"),
     ("L8_bam_doc_lai_dia", "== hashlib.sha256(byte).hexdigest():", "== hashlib.sha256(tep.read_bytes()).hexdigest():", "c29"),
@@ -1304,18 +1361,185 @@ def chay_ca(ten):
     return 0, ""
 
 
+
+# WP1473 r2, đợt C: kiểm qua main của consumer bằng hồ sơ và provenance giả.
+ID_TEP = {
+    "C.c10", "C.c11", "C.c12", "C.c13", "C.c14", "C.c18",
+    "C.c19", "C.c20", "C.c21", "C.c22", "C.c24",
+}
+
+
+def kiem_mau_l8v4(versions=(3,), *, mien=None, sua_hs=False, sua=None, doi_chieu=DOI_CHIEU):
+    from gate_output_doi_chieu_test import mau_c
+    import yaml
+
+    teps, prov = [], {}
+    for run, v in enumerate(versions, 41):
+        ten = f"danh-gia-gate-output-{run}.txt"
+        byte, y = mau_c(v4=(v == 4), run=run)
+        if sua == "thieu_nguon":
+            del y["moc"]["gate_output"]["danh_gia"]
+        elif sua == "log":
+            y["log_day_du"][1]["sha256"] = "f" * 64
+        elif sua == "tep":
+            byte = byte.replace(b": gia\n", b": Gia\n", 1)
+        prov[ten] = byte
+        prov[f"provenance-{run}.yaml"] = yaml.safe_dump(y)
+        teps.append(ten)
+    hs = "gate_output: passed " + " ".join(teps) + "\n"
+    with cay(hs + ("\n" if sua_hs else ""), prov, doi_chieu) as goc:
+        m = nap()
+        if mien:
+            getattr(m, mien)[TEN] = hashlib.sha256(hs.encode()).hexdigest()
+        rc, ra = kiem(m, goc)
+    l8v4 = [x[7:] for x in ra.splitlines() if x.startswith("  L8v4 ")]
+    return rc, dong_l8(ra), l8v4
+
+
+def ky_l8v4(mong, **kw):
+    kq = kiem_mau_l8v4(**kw)
+    bang(kq == mong, f"{kw.keys()}: mong {mong}, được {kq}")
+
+
+def loi_v4(run):
+    return f"$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-{run}.txt"
+
+
+def loi_l8(ly):
+    return f"$.gate_output: danh_gia_khong_passed:danh-gia-gate-output-41.txt:not_measured:{ly}"
+
+
+@ca
+def wc10_moi_tep():
+    ky_l8v4((1, [], [loi_v4(41)]))
+    ky_l8v4((1, [], [loi_v4(42)]), versions=(4, 3))
+
+
+@ca
+def wc11_v4():
+    ky_l8v4((0, [], []), versions=(4,))
+
+
+@ca
+def wc12_mien_khop():
+    ky_l8v4((0, [], []), mien="MIEN_TRU_V4")
+
+
+@ca
+def wc13_mien_lech():
+    ky_l8v4((1, [], [loi_v4(41)]), mien="MIEN_TRU_V4", sua_hs=True)
+
+
+@ca
+def wc14_cay_that():
+    c11_cay_that_dat_va_mien_tru_du()
+
+
+@ca
+def wc18_bang_rieng():
+    bang(nap().MIEN_TRU_V4 == KY_VONG_MIEN_TRU_V4, "MIEN_TRU_V4 lệch bản kỳ vọng")
+
+
+@ca
+def wc19_chi_mien_v4():
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), mien="MIEN_TRU_V4", sua="log")
+
+
+@ca
+def wc20_van_chay_l8():
+    ky_l8v4((1, [loi_l8("v4_khong_co_nguon_ci")], []), versions=(4,), sua="thieu_nguon")
+
+
+@ca
+def wc21_sua_tep():
+    ky_l8v4((1, [loi_l8("v4_khong_co_nguon_ci")], []), mien="MIEN_TRU_V4", versions=(4,), sua="tep")
+
+
+@ca
+def wc22_mien_cu():
+    for mien in ("MIEN_TRU_CUTOVER", "MIEN_TRU_L8"):
+        ky_l8v4((0, [], []), mien=mien)
+
+
+@ca
+def wc24_l8_do():
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), sua="log")
+
+
+MA_TRAN = [
+    ("C.c10", "wc10_moi_tep", "wc10_bo_v4"),
+    ("C.c10", "wc10_moi_tep", "wc10_chi_tep_dau"),
+    ("C.c11", "wc11_v4", "wc11_coi_v4_la_cu"),
+    ("C.c12", "wc12_mien_khop", "wc12_bo_mien"),
+    ("C.c13", "wc13_mien_lech", "wc13_bo_bam"),
+    ("C.c14", "wc14_cay_that", "wc14_bo_mot_muc"),
+    ("C.c18", "wc18_bang_rieng", "wc18_doi_bang"),
+    ("C.c19", "wc19_chi_mien_v4", "wc19_mien_ca_L8"),
+    ("C.c20", "wc20_van_chay_l8", "wc20_bo_L8_cho_v4"),
+    ("C.c21", "wc21_sua_tep", "wc21_mien_ca_K1_K8"),
+    ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L8"),
+    ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L5"),
+    ("C.c24", "wc24_l8_do", "wc24_chay_khi_L8_do"),
+]
+
+
+def bien_doi_c():
+    muc = next(iter(KY_VONG_MIEN_TRU_V4.items()))
+    dong = f'    "{muc[0]}": "{muc[1]}",\n'
+    mien = 'MIEN_TRU_V4.get(tep.name) != hashlib.sha256(byte).hexdigest()'
+    mien_l8 = 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():'
+    goi_l8 = 'kq = mod.kiem_ho_so(du_lieu, prov)'
+    goi_v4 = 'mod.kiem_v4(du_lieu, prov)'
+    return (
+        ("wc10_bo_v4", goi_v4, "[]", "wc10"),
+        ("wc10_chi_tep_dau", goi_v4, 'mod.kiem_v4({k: "passed " + mod.tep_danh_gia(v)[0] '
+         'for k, v in du_lieu.items()}, prov)', "wc10"),
+        ("wc11_coi_v4_la_cu", goi_v4, '["$.gate_output: bo_sinh_cu_sau_cutover"]', "wc11"),
+        ("wc12_bo_mien", mien, "True", "wc12"),
+        ("wc13_bo_bam", mien, "tep.name not in MIEN_TRU_V4", "wc13"),
+        ("wc14_bo_mot_muc", dong, "", "wc14"),
+        ("wc18_doi_bang", dong, "", "wc18"),
+        ("wc19_mien_ca_L8", mien_l8, mien_l8[:-1] + " or not (" + mien + "):", "wc19"),
+        ("wc20_bo_L8_cho_v4", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+         '[] if any(b"1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f" in p.read_bytes() '
+         'for p in prov.glob("*.txt")) else mod.kiem_ho_so(du_lieu, prov)'), "wc20"),
+        ("wc21_mien_ca_K1_K8", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+         "[] if not (" + mien + ") else mod.kiem_ho_so(du_lieu, prov)"), "wc21"),
+        ("wc22_chay_duoc_mien_L8", mien_l8, "if False:", "wc22"),
+        ("wc22_chay_duoc_mien_L5", '                continue\n            print(f"MẤT MIỄN TRỪ',
+         '                pass\n            print(f"MẤT MIỄN TRỪ', "wc22"),
+        ("wc24_chay_khi_L8_do", "if kiem_v4 and not vp and", "if kiem_v4 and", "wc24"),
+    )
+
+
+def chay_wave_c():
+    from gate_output_doi_chieu_test import kiem_id_c, tong_wave_c
+
+    kiem_id_c(MA_TRAN, ID_TEP)
+    db = bien_doi_c()
+    bang({(i, ten) for i, _, _, ten in db} == {(i, ten.split("_")[0]) for _, ten, i in MA_TRAN}
+         and len({i for i, *_ in db}) == len(db)
+         and all(ten in CA for _, ten, _ in MA_TRAN), "khai báo ma trận land evidence")
+    ket_qua = [(i, *chay_dot_bien(i, cu, moi, ten)) for i, cu, moi, ten in db]
+    return tong_wave_c(MA_TRAN, chay_ca, ket_qua)
+
+
 def main(argv):
+    if argv == ["--wave-c"]:
+        return chay_wave_c()
     if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
         rc, dong = chay_ca(argv[1])
         print(dong)
         return rc
     if argv:
-        print("dung: land_evidence_nguon_test.py [--mot-ca TEN]", file=sys.stderr)
+        print("dung: land_evidence_nguon_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
         return 2
-    kq = [chay_ca(ten) for ten in CA]
+    rc_c = chay_wave_c()
+    ca_c = {ten for _, ten, _ in MA_TRAN}
+    kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
     dat = sum(rc == 0 for rc, _ in kq)
-    print(f"CA: {dat}/{len(CA)} dat")
+    print(f"CA: {dat}/{len(kq)} dat")
     xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
@@ -1325,7 +1549,7 @@ def main(argv):
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
     print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
-    ok = dat == len(CA) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
+    ok = rc_c == 0 and dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1
 

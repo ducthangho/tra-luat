@@ -1,0 +1,38 @@
+name: ops-danh-gia-gate
+on:
+  workflow_run:
+    workflows: [gate]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      attempt:
+        required: true
+        type: string
+
+permissions: {contents: read, actions: read}
+
+jobs:
+  danh-gia:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet PyYAML==6.0.3
+      - run: python3 ops/danh_gia_gate.py sinh --run "$RUN_ID" --attempt "$RUN_ATTEMPT" --out "out/danh-gia-gate-output-$RUN_ID.txt"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: danh-gia-gate-output-${{ env.RUN_ID }}-a${{ env.RUN_ATTEMPT }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: error

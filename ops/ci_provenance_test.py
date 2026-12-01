@@ -3105,7 +3105,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("B4b_chi_push", 'SU_KIEN_SO_OID = ("push", "workflow_dispatch", "schedule")', 'SU_KIEN_SO_OID = ("push",)', "c55"),
     ("B5_out_tu_tim", "out = po.parse_known_args(argv)[0].out", 'out = argv[argv.index("--out") + 1] if "--out" in argv else None', "c57"),
     ("B5_json_toi_thieu", '{"schema": "wd/1", "trang_thai": "not_measured", "ly_do": "sai_doi_so"}, 2', '{"schema": "x", "trang_thai": "passed", "ly_do": "sai_doi_so"}, 2', "c57"),
-    ("B6_cli_bo_wd_run", "moi_tu, wf, a.wd_run)", "moi_tu, wf, None)", "c58"),
+    ("B6_cli_bo_wd_run", "moi_tu, wf, a.wd_run, dg_run)", "moi_tu, wf, None, dg_run)", "c58"),
     *[(f"B4_bo_so{i}", a, a.split(",")[0] + ", True)", "c55") for i, a in enumerate((
         '("repo", m[1] == repo)', '("url_path", m[3] == fp)', '("file_path", fp == r["path"])',
         '("databaseId", n.get("databaseId") == run)', '("oid_head_sha", oid == r["head_sha"])', '("oid_check_suite", cso == oid)',
@@ -4027,7 +4027,8 @@ def dg_workflow(duong, id_chot, so_lenh=dg_so_lenh):
     i = next((i for i, b in enumerate(buoc) if so_lenh(b.get("run", "")) == DG_LENH), 0)
     co, up = buoc[0], buoc[-1]
     return {
-        "B.c02": lambda: wf["permissions"] == {"contents": "read", "actions": "read"},
+        "B.c02": lambda: wf.get("permissions") == {"contents": "read", "actions": "read"}
+        and all("permissions" not in job for job in wf["jobs"].values()),
         "B.c03": lambda: on["workflow_run"].get("workflows") == ["gate"]
         and yaml.safe_load((DANG_KY_THAT.parents[2] / ".github/workflows/ci.yml").read_bytes())["name"] == "gate",
         "B.c04": lambda: on["workflow_run"].get("types") == ["completed"],
@@ -4291,6 +4292,11 @@ def c91_ma_tran_danh_gia():
     src = MA.read_text(encoding="utf-8")
     m = nap()
     giet = 0
+
+    def thay_neo(van_ban, cu, moi, nhan):
+        bang(van_ban.count(cu) == 1 and cu != moi, f"{nhan}: neo phải xuất hiện đúng một lần và phép thay phải đổi văn bản")
+        return van_ban.replace(cu, moi)
+
     with tempfile.TemporaryDirectory(prefix="cip_wave_b_") as tmp:
         duong = Path(tmp) / "wf.yml"
         for id_chot, ten_ca, db in MA_TRAN:
@@ -4306,20 +4312,21 @@ def c91_ma_tran_danh_gia():
 
             args = {}
             if id_chot == "B.c13":
-                duong.write_text(dg_sua_yaml(van, "job.steps.2.run", DG_LENH.replace(" --attempt", "  --attempt")), encoding="utf-8")
+                lenh = thay_neo(DG_LENH, " --attempt", "  --attempt", id_chot)
+                duong.write_text(dg_sua_yaml(van, "job.steps.2.run", lenh), encoding="utf-8")
                 args["ban_wf"] = duong
             chay_ca_dg(**args)
             if id_chot in DG_YAML:
                 duong.write_text(dg_sua_yaml(van, *DG_YAML[id_chot]), encoding="utf-8")
                 args["ban_wf"] = duong
             elif id_chot == "B.c01":
-                duong.write_text(van.replace("      - run: " + DG_CAI, "      - run: |\n          " + DG_CAI + "\n          # $" + "{{ }}"), encoding="utf-8")
+                duong.write_text(thay_neo(van, "      - run: " + DG_CAI,
+                                          "      - run: |\n          " + DG_CAI + "\n          # $" + "{{ }}", db), encoding="utf-8")
                 args["ban_wf"] = duong
             elif id_chot == "B.c13":
                 ban = Path(tmp) / f"{db}.py"
                 cu = inspect.getsource(dg_so_lenh)
-                bang('x.removesuffix("\\n")' in cu, f"{db}: thiếu neo")
-                ban.write_text(cu.replace('x.removesuffix("\\n")', '" ".join(x.split())'), encoding="utf-8")
+                ban.write_text(thay_neo(cu, 'x.removesuffix("\\n")', '" ".join(x.split())', db), encoding="utf-8")
                 args["so_lenh"] = dg_nap_ban(ban).dg_so_lenh
             else:
                 if id_chot in DG_DOI_MA:
@@ -4342,9 +4349,25 @@ def c91_ma_tran_danh_gia():
                 giet += 1
             else:
                 bang(False, f"{db}: sống")
-        duong.write_text(van.replace("      - run: " + DG_LENH, "      - run: |\n          " + DG_LENH), encoding="utf-8")
+        khoi = thay_neo(van, "      - run: " + DG_LENH, "      - run: |\n          " + DG_LENH, "B.c11")
+        duong.write_text(khoi, encoding="utf-8")
+        bang(yaml.safe_load(khoi)["jobs"]["danh-gia"]["steps"][2]["run"] == DG_LENH + "\n",
+             "B.c11: block scalar phải giữ đúng một xuống dòng cuối")
         bang(dg_workflow(duong, "B.c11"), "B.c11: đối chứng block scalar")
-    print(f"WAVE_B: required={len(bat_buoc)} supplemental={len(bo_sung)} cases={len(MA_TRAN)} mutants_killed={giet} controls=1")
+        job = "jobs:\n  danh-gia:\n    steps: [{run: echo ok}]\n"
+        quyen = "permissions: {contents: read, actions: read}\n"
+        doi_chung_quyen = (
+            (quyen + job, True),
+            (job, False),
+            (quyen + job + "    permissions: null\n", False),
+            (quyen + job + "    permissions: {}\n", False),
+            (quyen + job + "  other:\n    permissions: {contents: read}\n", False),
+        )
+        for mau, mong in doi_chung_quyen:
+            duong.write_text(mau, encoding="utf-8")
+            bang(dg_workflow(duong, "B.c02") is mong, f"B.c02: đối chứng quyền {mau!r}")
+    print(f"WAVE_B: required={len(bat_buoc)} supplemental={len(bo_sung)} cases={len(MA_TRAN)} "
+          f"mutants_killed={giet} controls={1 + len(doi_chung_quyen)}")
 
 
 @ca

@@ -151,8 +151,11 @@ def am(ds, nhan):
 
 
 def sinh(run_id, attempt, ra=None, am_buoc=None, *, goi=None):
-    if not all(re.fullmatch(r"[1-9][0-9]*", n) for n in (run_id, attempt)):
+    if not all(isinstance(n, str) and re.fullmatch(r"[1-9][0-9]*", n) for n in (run_id, attempt)):
         print("run va attempt phai la so nguyen duong dang thap phan chuan", file=sys.stderr)
+        return 2
+    if am_buoc and not am_buoc[0]:
+        print("--am-buoc can tien to job khong rong", file=sys.stderr)
         return 2
     if goi is None:
         if not any(os.environ.get(k) for k in BIEN_TOKEN):

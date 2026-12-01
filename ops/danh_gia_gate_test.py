@@ -306,10 +306,24 @@ def ca_http_chung(mod, reg, tmp):
         for n in nut_ast(mod)
     )
     doi("ca_http_chung", mod.goi_that is cp.goi_that and not nhap_urllib, "HTTP phải dùng ci_provenance.goi_that")
-    rest = RestGia([job(11)])
-    with patch.object(mod, "os", SimpleNamespace(environ={"GH_TOKEN": "fixture"})), patch.object(mod, "goi_that", rest):
-        rc = mod.main(["sinh", "--run", "41", "--attempt", "1", "--out", str(tmp / "out.txt")])
-    doi("ca_http_chung", rc == 0 and rest.goi[0:1] == [DAU_RUN], (rc, rest.goi))
+    for bien in ("GITHUB_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
+        rest = RestGia([job(11)])
+        token = f"fixture-{bien}"
+        env = SimpleNamespace(environ={bien: token})
+        ra = tmp / f"{bien}.txt"
+
+        def mo(yeu_cau, *, timeout):
+            doi("ca_http_chung", yeu_cau.get_header("Authorization") == f"Bearer {token}", bien)
+            status, data = rest(yeu_cau.full_url)
+            tra_loi = io.BytesIO(data)
+            tra_loi.status = status
+            return tra_loi
+
+        with patch.object(mod, "os", env), patch.object(cp, "os", env), \
+                patch.object(cp.urllib.request, "build_opener", return_value=SimpleNamespace(open=mo)), \
+                patch.object(cp.urllib.request, "urlopen", side_effect=AssertionError("HTTP ngoài fixture")):
+            rc = mod.main(["sinh", "--run", "41", "--attempt", "1", "--out", str(ra)])
+        doi("ca_http_chung", rc == 0 and rest.goi[0:1] == [DAU_RUN] and ra.is_file(), (bien, rc, rest.goi))
 
 
 def ca_thieu_token(mod, reg, tmp):
@@ -321,6 +335,12 @@ def ca_thieu_token(mod, reg, tmp):
 
 
 def ca_id_chuan(mod, reg, tmp):
+    for sai in (None, True, 41, b"41"):
+        for run, attempt in ((sai, "1"), ("41", sai)):
+            gia = RestGia([job(11)])
+            ra = tmp / "khong-ghi" / "out.txt"
+            rc = mod.sinh(run, attempt, ra, goi=gia)
+            doi("ca_id_chuan", rc == 2 and not gia.goi and not ra.parent.exists(), (run, attempt, rc))
     for sai in ("0", "0005", "01", "abc", "5\n"):
         for run, attempt in ((sai, "1"), ("41", sai)):
             # Cho đột biến đi hết đường thành công nếu lỡ nhận đầu vào sai.
@@ -381,6 +401,13 @@ def ca_am_buoc(mod, reg, tmp):
             rc = cli(mod, rest, "--am-buoc", "gate (", nhan)
         doi("ca_am_buoc", rc == rc_mong and f"MOC_GATE_OUTPUT: {moc}" in stdout.getvalue(),
             (nhan, rc, stdout.getvalue()))
+    rest = RestGia([job(11)])
+    nhan = ".claude/dev/codex_cred_test.py"
+    rc = cli(mod, rest, "--am-buoc", "", nhan)
+    doi("ca_am_buoc", rc == 2 and not rest.goi, rc)
+    ra = tmp / "khong-ghi" / "out.txt"
+    rc = mod.sinh("41", "1", ra, ("", nhan), goi=rest)
+    doi("ca_am_buoc", rc == 2 and not rest.goi and not ra.parent.exists(), rc)
 
 
 def ca_dang_ky(mod, reg, tmp):
@@ -390,6 +417,15 @@ def ca_dang_ky(mod, reg, tmp):
     if loi_khac:
         raise RuntimeError(f"sổ đăng ký có lỗi ngoài ca: {loi_khac}")
     doi("ca_dang_ky", not loi and TEN_TEST in reg.MOI, loi)
+    mau = reg.MOI[TEN_TEST]
+    hoan = "A.c17: CHƯA ĐO ĐƯỢC (hoãn sang C.c15)\n"
+    xanh = "CA: 27/27 dat\nDOT BIEN: 30/30 bi giet dung ly do\nDOI CHUNG: 1/1 dat\nTONG: DAT\n"
+    for stdout in (xanh, hoan + xanh):
+        doi("ca_dang_ky", reg.bang_chung_xanh(stdout, mau), stdout)
+    for stdout in ("TONG: DO\n" + xanh, "noise\n" + xanh, hoan * 2 + xanh,
+                   hoan.replace("C.c15", "C.c16") + xanh, xanh.replace("27/27", "26/27"),
+                   xanh.replace("30/30", "0/0"), xanh.replace("TONG: DAT", "TONG: DO"), xanh + "noise\n"):
+        doi("ca_dang_ky", not reg.bang_chung_xanh(stdout, mau), stdout)
 
 
 def ca_ham_chung(mod, reg, tmp):

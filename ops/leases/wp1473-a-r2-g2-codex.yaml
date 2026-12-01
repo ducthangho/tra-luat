@@ -11,8 +11,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1473#issue
 authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7301140697
 recorded_by: codex_dispatcher
 leased_at_utc: '2026-12-01T04:53:28Z'
-lease_until: '2026-12-01T10:53:28Z'
-lease_expires_at_utc: '2026-12-01T10:53:28Z'
+lease_until: '2026-12-01T07:26:09Z'
+lease_expires_at_utc: '2026-12-01T07:26:09Z'
 heartbeat_required_minutes: 360
 role: executor
 provider: codex

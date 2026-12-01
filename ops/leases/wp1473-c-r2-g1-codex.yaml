@@ -8,7 +8,7 @@ dot: C
 lease_id: wp1473-c-r2-g1-codex
 granted_by: ducthangho
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7312911217
-authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7312911217
+authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7314867897
 recorded_by: codex_dispatcher
 leased_at_utc: '2026-12-01T13:38:07Z'
 lease_until: '2026-12-01T19:38:07Z'
@@ -32,7 +32,7 @@ review_class: sensitive
 effective_review_class: sensitive
 branch: agent/wp1473-c-g1-codex
 base_sha: 0acf8ce863b2c539cb7f59bfcec66368140f1e55
-reviewed_sha_required: 0acf8ce863b2c539cb7f59bfcec66368140f1e55
+reviewed_sha_required: 1b10b48d15124dd82fabb1d555e98f9368dfa94a
 spec_path: ops/specs/wp1473-r2.md
 spec_hash: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
 spec_sha256_required: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
@@ -41,7 +41,7 @@ write_set:
 - ops/gate_output_doi_chieu_test.py
 - ops/land_evidence_nguon.py
 - ops/land_evidence_nguon_test.py
-executor_invocations_limit: 1
+executor_invocations_limit: 2
 max_run_minutes: 90
 allow_push: false
 allow_merge: false

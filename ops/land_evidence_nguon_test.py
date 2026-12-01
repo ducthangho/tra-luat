@@ -1287,8 +1287,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("L8_mien_tru_khong_ghi", 'return [], ["L8 miễn trừ (băm khớp ảnh chụp base đợt B)"]', "return [], []", "c29"),
     ("L8_mien_xoa_vi_pham_luat_khac", "return vp + vp8, ghi + ghi8", "return (vp8 if ghi8 else vp + vp8), ghi + ghi8", "c29"),
     ("mB4_nuot_loi_nap", '        raise KhongDoDuoc(f"L8 không nạp/chạy được', '        return [], []\n        (f"L8 không nạp/chạy được', "c30"),
-    ("L8_chi_bat_loi_doc_tep", "    except (Exception, SystemExit) as e:", "    except OSError as e:", "c30"),
-    ("L8_module_thoat_0_la_dat", "    except (Exception, SystemExit) as e:", "    except Exception as e:", "c30"),
+    ("L8_chi_bat_loi_doc_tep", "\n    except (Exception, SystemExit) as e:", "\n    except OSError as e:", "c30"),
+    ("L8_module_thoat_0_la_dat", "\n    except (Exception, SystemExit) as e:", "\n    except Exception as e:", "c30"),
     ("L8_nhan_moi_kieu_tra_ve", "        if not isinstance(kq, list):\n", "        if kq is None:\n", "c30"),
     ("L8_mien_tru_truoc_khi_nap", '    nguon = goc / "ops/gate_output_doi_chieu.py"\n    try:\n',
      '    nguon = goc / "ops/gate_output_doi_chieu.py"\n    if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():\n        return [], []\n    try:\n', "c30"),
@@ -1389,15 +1389,17 @@ def kiem_mau_l8v4(versions=(3,), *, mien=None, sua_hs=False, sua=None, doi_chieu
     hs = "gate_output: passed " + " ".join(teps) + "\n"
     with cay(hs + ("\n" if sua_hs else ""), prov, doi_chieu) as goc:
         m = nap()
-        if mien:
-            getattr(m, mien)[TEN] = hashlib.sha256(hs.encode()).hexdigest()
+        for bang_mien in (mien or "").split():
+            getattr(m, bang_mien)[TEN] = hashlib.sha256(hs.encode()).hexdigest()
         rc, ra = kiem(m, goc)
     l8v4 = [x[7:] for x in ra.splitlines() if x.startswith("  L8v4 ")]
-    return rc, dong_l8(ra), l8v4
+    ghi = [x.split(": ", 1)[1] for x in ra.splitlines() if x.startswith("  ghi chú ") and ": L8v4 " in x]
+    return rc, dong_l8(ra), l8v4, ghi
 
 
-def ky_l8v4(mong, **kw):
+def ky_l8v4(mong, *, ghi=(), **kw):
     kq = kiem_mau_l8v4(**kw)
+    mong = (*mong, list(ghi))
     bang(kq == mong, f"{kw.keys()}: mong {mong}, được {kq}")
 
 
@@ -1422,12 +1424,13 @@ def wc11_v4():
 
 @ca
 def wc12_mien_khop():
-    ky_l8v4((0, [], []), mien="MIEN_TRU_V4")
+    ky_l8v4((0, [], []), mien="MIEN_TRU_V4", ghi=["L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)"])
 
 
 @ca
 def wc13_mien_lech():
-    ky_l8v4((1, [], [loi_v4(41)]), mien="MIEN_TRU_V4", sua_hs=True)
+    ky_l8v4((1, [], [loi_v4(41)]), mien="MIEN_TRU_V4", sua_hs=True,
+            ghi=["L8v4 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ"])
 
 
 @ca
@@ -1459,11 +1462,23 @@ def wc21_sua_tep():
 def wc22_mien_cu():
     for mien in ("MIEN_TRU_CUTOVER", "MIEN_TRU_L8"):
         ky_l8v4((0, [], []), mien=mien)
+        ky_l8v4((0, [], []), mien=mien + " MIEN_TRU_V4")
 
 
 @ca
 def wc24_l8_do():
     ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), sua="log")
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), sua="log", mien="MIEN_TRU_V4", sua_hs=True)
+
+
+@ca
+def wx01_v4_sai_kieu():
+    for gia_tri, kieu in (("()", "tuple"), ("''", "str"), ("{}", "dict"), ("None", "NoneType")):
+        nguon = f"def kiem_ho_so(d, t): return []\ndef kiem_v4(d, t): return {gia_tri}\n"
+        rc, ra = chay("x: ok\n", K8, doi_chieu=nguon)
+        bang(rc == 2 and f"KHÔNG ĐO ĐƯỢC {NHAN}: L8v4 không nạp/chạy được "
+             f"gate_output_doi_chieu.py: TypeError: kiem_v4 trả {kieu}\n" in ra
+             and ra.endswith("TỔNG: KHÔNG ĐO ĐƯỢC\n"), f"{kieu}: rc={rc} {ra}")
 
 
 MA_TRAN = [
@@ -1480,13 +1495,14 @@ MA_TRAN = [
     ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L8"),
     ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L5"),
     ("C.c24", "wc24_l8_do", "wc24_chay_khi_L8_do"),
+    ("C.x01", "wx01_v4_sai_kieu", "wx01_bo_kiem_kieu"),
 ]
 
 
 def bien_doi_c():
     muc = next(iter(KY_VONG_MIEN_TRU_V4.items()))
     dong = f'    "{muc[0]}": "{muc[1]}",\n'
-    mien = 'MIEN_TRU_V4.get(tep.name) != hashlib.sha256(byte).hexdigest()'
+    mien = 'if hashlib.sha256(byte).hexdigest() == bam_mien_v4:'
     mien_l8 = 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():'
     goi_l8 = 'kq = mod.kiem_ho_so(du_lieu, prov)'
     goi_v4 = 'mod.kiem_v4(du_lieu, prov)'
@@ -1495,20 +1511,23 @@ def bien_doi_c():
         ("wc10_chi_tep_dau", goi_v4, 'mod.kiem_v4({k: "passed " + mod.tep_danh_gia(v)[0] '
          'for k, v in du_lieu.items()}, prov)', "wc10"),
         ("wc11_coi_v4_la_cu", goi_v4, '["$.gate_output: bo_sinh_cu_sau_cutover"]', "wc11"),
-        ("wc12_bo_mien", mien, "True", "wc12"),
-        ("wc13_bo_bam", mien, "tep.name not in MIEN_TRU_V4", "wc13"),
+        ("wc12_bo_mien", mien, "if False:", "wc12"),
+        ("wc13_bo_bam", mien, "if bam_mien_v4 is not None:", "wc13"),
         ("wc14_bo_mot_muc", dong, "", "wc14"),
         ("wc18_doi_bang", dong, "", "wc18"),
-        ("wc19_mien_ca_L8", mien_l8, mien_l8[:-1] + " or not (" + mien + "):", "wc19"),
+        ("wc19_mien_ca_L8", mien_l8, mien_l8[:-1] +
+         " or MIEN_TRU_V4.get(tep.name) == hashlib.sha256(byte).hexdigest():", "wc19"),
         ("wc20_bo_L8_cho_v4", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
          '[] if any(b"1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f" in p.read_bytes() '
          'for p in prov.glob("*.txt")) else mod.kiem_ho_so(du_lieu, prov)'), "wc20"),
         ("wc21_mien_ca_K1_K8", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
-         "[] if not (" + mien + ") else mod.kiem_ho_so(du_lieu, prov)"), "wc21"),
+         "[] if MIEN_TRU_V4.get(tep.name) == hashlib.sha256(byte).hexdigest() "
+         "else mod.kiem_ho_so(du_lieu, prov)"), "wc21"),
         ("wc22_chay_duoc_mien_L8", mien_l8, "if False:", "wc22"),
         ("wc22_chay_duoc_mien_L5", '                continue\n            print(f"MẤT MIỄN TRỪ',
          '                pass\n            print(f"MẤT MIỄN TRỪ', "wc22"),
-        ("wc24_chay_khi_L8_do", "if kiem_v4 and not vp and", "if kiem_v4 and", "wc24"),
+        ("wc24_chay_khi_L8_do", "if kiem_v4 and not vp:", "if kiem_v4:", "wc24"),
+        ("wx01_bo_kiem_kieu", "if not isinstance(kq_v4, list):", "if False:", "wx01"),
     )
 
 

@@ -480,9 +480,17 @@ def l8(tep, byte, du_lieu, prov, goc, *, kiem_v4=False):
         raise KhongDoDuoc(f"L8 không nạp/chạy được {nguon.name}: {type(e).__name__}: {e}")
     vp = [f"L8 {x}" for x in kq]
     ghi = ["L8 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ"] if tep.name in MIEN_TRU_L8 else []
-    if kiem_v4 and not vp and MIEN_TRU_V4.get(tep.name) != hashlib.sha256(byte).hexdigest():
+    if kiem_v4 and not vp:
+        bam_mien_v4 = MIEN_TRU_V4.get(tep.name)
+        if hashlib.sha256(byte).hexdigest() == bam_mien_v4:
+            return vp, ghi + ["L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)"]
+        if bam_mien_v4 is not None:
+            ghi.append("L8v4 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ")
         try:
-            vp += [f"L8v4 {x}" for x in mod.kiem_v4(du_lieu, prov)]
+            kq_v4 = mod.kiem_v4(du_lieu, prov)
+            if not isinstance(kq_v4, list):
+                raise TypeError(f"kiem_v4 trả {type(kq_v4).__name__}")
+            vp += [f"L8v4 {x}" for x in kq_v4]
         except (Exception, SystemExit) as e:
             raise KhongDoDuoc(f"L8v4 không nạp/chạy được {nguon.name}: {type(e).__name__}: {e}")
     return vp, ghi

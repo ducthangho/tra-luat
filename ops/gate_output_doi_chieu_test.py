@@ -1979,6 +1979,20 @@ def wc23_thu_tu():
     ky(kiem_mau_c("K2"), "not_measured", ["provenance_0"], "dung o K2")
 
 
+@ca
+def wx02_v4_kiem_moi_tep():
+    ten_v4 = "danh-gia-gate-output-41.txt"
+    ten_v3 = "danh-gia-gate-output-42.txt"
+    with tempfile.TemporaryDirectory(prefix="godc_kiem_v4_") as tmp:
+        thu = Path(tmp)
+        (thu / ten_v4).write_bytes(mau_c(run=41)[0])
+        (thu / ten_v3).write_bytes(mau_c(v4=False, run=42)[0])
+        m = G()
+        bang(m.kiem_v4({"gate_output": f"passed {ten_v4}"}, thu) == [], "v4 phải đạt")
+        vp = m.kiem_v4({"gate_output": f"passed {ten_v4} {ten_v3}"}, thu)
+        bang(vp == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ten_v3}"], vp)
+
+
 MA_TRAN = [
     ("C.c01", "wc01_passed", "wc01_bo_v4"),
     ("C.c02", "wc02_thieu", "wc02_mac_dinh_khoi"),
@@ -1994,6 +2008,7 @@ MA_TRAN = [
     ("C.c17", "wc17_bam_phu", "wc17_bo_bam_phu"),
     ("C.c23", "wc23_thu_tu", "wc23_dung_som"),
     ("C.c23", "wc23_thu_tu", "wc23_truoc_K2"),
+    ("C.x02", "wx02_v4_kiem_moi_tep", "wx02_chi_tep_dau"),
 ]
 
 
@@ -2013,6 +2028,8 @@ def bien_doi_c():
         ("wc08_nhan_skip_cu", 'if any(s["v3"] != v3 for s in d["skip"].values()):',
          'if BO_SINH[d["bo_sinh"]] != "v4" and any(s["v3"] != v3 for s in d["skip"].values()):', "wc08"),
         ("wc09_kiem_ca_v3", v4, v4.replace('== "v4"', 'in ("v3", "v4")'), "wc09"),
+        ("wx02_chi_tep_dau", "        for t in tep_danh_gia(v):\n            p = _tep_trong(thu_muc, t)",
+         "        for t in tep_danh_gia(v)[:1]:\n            p = _tep_trong(thu_muc, t)", "wx02"),
         ("wc16_bo_bam_sinh", f',\n           "{C_SINH}": "v4"', "", "wc16"),
         ("wc17_bo_bam_phu", f'    "{C_PHU}",\n', f'    "{"f" * 64}",\n', "wc17"),
         ("wc23_dung_som", loi, 'return "not_measured", ["v4_khong_co_nguon_ci"]', "wc23"),

@@ -41,7 +41,7 @@ write_set:
 - ops/danh_gia_gate_test.py
 - .claude/dev/ci_dang_ky_test.py
 write_set_hash: 256109ec9af0f42244241a56300cd735c8c4aa44fd41b228bf931ca7761b6c3b
-executor_invocations_limit: 1
+executor_invocations_limit: 2
 max_run_minutes: 90
 allow_push: false
 allow_merge: false

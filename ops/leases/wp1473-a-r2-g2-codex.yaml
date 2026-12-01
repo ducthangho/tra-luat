@@ -1,0 +1,59 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1473
+packet_id: wp1473
+revision: 2
+generation: 2
+dot: A
+lease_id: wp1473-a-r2-g2-codex
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7301140697
+authority_url: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7301140697
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-12-01T04:53:28Z'
+lease_until: '2026-12-01T10:53:28Z'
+lease_expires_at_utc: '2026-12-01T10:53:28Z'
+heartbeat_required_minutes: 360
+role: executor
+provider: codex
+executor: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+environment: local
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1473-a-g2-codex
+base_sha: 98223177a1a77878cf62f92857a7dd1475c655fe
+reviewed_sha_required: 7b94eb7685e7a1ce2cfc91c48f0d7b364f2c1abd
+spec_path: ops/specs/wp1473-r2.md
+spec_hash: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
+spec_sha256_required: 1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a
+write_set:
+- ops/danh_gia_gate.py
+- ops/danh_gia_gate_test.py
+- .claude/dev/ci_dang_ky_test.py
+write_set_hash: 256109ec9af0f42244241a56300cd735c8c4aa44fd41b228bf931ca7761b6c3b
+executor_invocations_limit: 1
+max_run_minutes: 90
+allow_push: false
+allow_merge: false
+allow_live: false
+nang_tran:
+  dot: A
+  ai_nang: ducthangho
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 3
+    dong_them: 1100
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1473#issuecomment-7058982209
+thay_the_cho: wp1473-a-r2-g1-codex

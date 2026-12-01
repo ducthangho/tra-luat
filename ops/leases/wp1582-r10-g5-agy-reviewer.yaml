@@ -70,3 +70,4 @@ allow_push: false
 allow_merge: false
 allow_land: false
 allow_live: false
+da_bi_thay_the: wp1582-r12-g6-codex

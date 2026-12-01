@@ -1,0 +1,98 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1582
+packet_id: wp1582
+mission_issue: 1577
+mission_revision: 4
+mission_plan_hash: d681d3dadd286cc65d172ee9611c726dd900ff66650819cc4cce8e8135701d20
+mission_plan_git_ref: refs/heads/ops/mission-1577-r4@c0322c2c693b897293ba7da8b223e556c6a78dce
+mission_binding_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7324880037
+revision: 12
+generation: 6
+lease_id: wp1582-r12-g6-codex
+granted_by: ducthangho
+authority_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7324862430
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7324862430
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-12-01T20:34:30Z'
+lease_until: '2026-12-02T02:34:30Z'
+lease_expires_at_utc: '2026-12-02T02:34:30Z'
+heartbeat_required_minutes: 360
+role: executor
+provider: codex
+executor: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+environment: local
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1582-g6-codex
+branch_ownership: exclusive
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+start_from_sha: 276ae94f53f02d983aa4b9032de709ab6dd6b66e
+base_tree: b4b2e0e8f80e1c40c38082316d8554ece93b0cc1
+reviewed_sha_required: 276ae94f53f02d983aa4b9032de709ab6dd6b66e
+spec_path: ops/specs/wp1582-r12.md
+spec_ref: refs/heads/ops/wp1582-spec-r12@8d82de8964abb10a13891d6fb6565add2a43302c
+spec_hash: c6561cc4632d765e9b0933a8803ffa915d88a1470ca8ebc4914918273de0d935
+spec_sha256_required: c6561cc4632d765e9b0933a8803ffa915d88a1470ca8ebc4914918273de0d935
+spec_review_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7324851212
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+change_policy_sha: null
+executor_invocations_limit: 1
+agy_product_review_invocations_limit: 1
+max_run_minutes: 90
+allow_push: false
+allow_merge: false
+allow_live: false
+prompt_path: ops/prompts/wp1582-r12-g6-codex.txt
+prompt_sha256_required: 2534cad6fd90604c7aff51c2c735a9732d442cf176f91a1dc2d842e1161a1628
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+ngoai_le_ADR_0045:
+  ap_dung: true
+  adr: ADR-0045
+  vi_sao_can: Claude Code hết quota và chủ kho chỉ định Codex CLI
+  owner: ducthangho
+  designation_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7324862430
+  closure_approval_url: https://github.com/ducthangho/tra-luat/issues/1582#issuecomment-7324862430
+  revision: 12
+  generation: 6
+  base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  scope:
+  - .claude/dev/packet_loop.py
+  - .claude/dev/packet_loop_test.py
+  expires_at_utc: '2026-12-02T02:34:30Z'
+  different_family_reviewer: google_antigravity / Gemini
+  human_readback_before_land: required
+  human_audit: M12 exact candidate trên Packet Issue do chủ kho xác nhận, K4 canonical
+    dùng native AGY
+thay_the_cho:
+- wp1582-r10-g5-agy-reviewer
+allow_land: false
+start_from_tree: c549e0d65911af226ca448b14bbe8ca0403bde59

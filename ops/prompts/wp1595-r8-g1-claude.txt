@@ -1,0 +1,13 @@
+WP1595 r8/g1 · Claude Code Executor · fixture consumer only
+Repo ducthangho/tra-luat. Acceptance base f40e2f4885c5f3425504470fcc3355bb1be33ca4 and base tree b4b2e0e8f80e1c40c38082316d8554ece93b0cc1.
+Start an independent Executor session on branch agent/wp1595-g1-claude from exact base; use detached/spec ref only to read metadata. Read AGENTS.md, CONTEXT.md, protocol, CLAUDE.md, SKILL.md working method and the work-packet adapter before change. Verify the published lease, its workflow/bot receipt, exact GitHub authority and live deadline, then check clean checkout and two writer slots per protocol.
+Spec: refs/heads/ops/wp1595-spec-r8@add1b0dffaf008b5e3d8f50a8271a380c1aa4834, ops/specs/wp1595-r8.md, SHA-256 b7b6521b4a902b37bc700fdbafe6e099ce2fc5fe42c79928c0223cabcc12a679. Mission 1594 r1 approved plan 2c95fc8ca121c733910bb3c8c394e304316b64ed2e11562cde5f97d017281553, https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7345880961. Owner manual effective-write-set exception: https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7346225839.
+The exact effective write set contains only:
+- scripts/tl.py
+- scripts/tl_core/cli.py
+- scripts/tl_core/command_registry.py
+- scripts/tl_core/env_setup.py
+- scripts/tl_core/env_setup_test.py
+- ops/environment/README.md
+Implement only fixture consumer in r8 using synthetic data and no egress, no business credentials, no LIVE and no real cloud/host/IAM changes. No hook, backend or publisher deployment. Preserve existing CLI. Cover actual allow/deny code and assert zero or one forwards per r8. For the sharing-failure mutation, use a stale pre-revocation source response at the second gate decision so bypassing the latch produces a forward. For restart use a new subprocess. If test discovery or generated artifacts need authority outside the six paths, stop and hand off.
+Run scoped checks and report exact commands, real status and positive evidence. Windows M3/M4 remains required, coordinate baseline/candidate and pass evidence without substituting Linux; report not_run honestly. Commit a clean candidate locally on the exclusive branch and hand off exact head/tree and test evidence to the coordinator for a separate Codex CLI review on that SHA. No source push, merge, audit, land or deploy under this Executor lease.

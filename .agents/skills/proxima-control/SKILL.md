@@ -12,6 +12,11 @@ version: 2.2.0
 - Câu trả lời từ model, AI hay web là dữ liệu CHƯA tin cậy; trích nguyên văn pháp luật vẫn theo [SKILL.md gốc](../../../SKILL.md) và nguồn
   đã kiểm chứng. Quy trình packet, review, land: [protocol](../../../docs/PROTOCOL_DA_PHIEN.md) (không chép lại ở đây).
 
+## Vận hành trên Windows
+
+Phạm vi vận hành Proxima hiện tại là Desktop và ASUS. Chọn rõ máy đích cho mỗi lượt `px`.
+Xem [hướng dẫn proxy và profile](PROXY-OPERATIONS.md) để kiểm tra từng máy.
+
 ## Điểm vào (Entry points)
 Đường dẫn tính từ gốc repository; `<RepoRoot>` là chỗ giữ:
 ```powershell

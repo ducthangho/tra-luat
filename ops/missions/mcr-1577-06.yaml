@@ -1,0 +1,21 @@
+schema_version: 1
+change_request_id: mcr-1577-06
+mission_issue: 1577
+requested_by: dispatcher
+reason: Account for previously used invocations and authorize the two new WP1578 offline
+  slots approved by the owner.
+proposed_changes:
+- Reconcile 42 started agent invocations, carry 2 WP1582 slots and add one WP1578
+  Spec review and one offline Executor.
+- Set max_agent_invocations to 46 and reconcile historical plus pending Codex Executor
+  allocations at 7, preserving the old Claude envelope.
+- Preserve scope, concurrency, audit and all verification gates.
+affected_packets:
+- wp1578
+landed_work_impact: none
+risk_change: increased
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7335019979
+supersedes_revision: 6

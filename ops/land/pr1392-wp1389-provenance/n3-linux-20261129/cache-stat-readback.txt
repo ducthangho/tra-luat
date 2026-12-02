@@ -1,0 +1,9 @@
+2026-11-29T15:40:44Z
+regular file size=18 birth=2026-11-29 15:16:30.581487030 +0000 mtime=2026-11-29 15:16:30.581487030 +0000 ctime=2026-11-29 15:16:30.581487030 +0000 /home/agent/wp1389-n3.rxwzKH/cache/ms-playwright/n3-unrelated-fixture.txt
+regular file size=140 birth=2026-11-29 15:16:30.581487030 +0000 mtime=2026-11-29 15:16:30.585486982 +0000 ctime=2026-11-29 15:16:30.585486982 +0000 /tmp/wp1389-n3-evidence.P0WO1P/cache-before.txt
+regular file size=4962 birth=2026-11-29 15:16:30.585486982 +0000 mtime=2026-11-29 15:17:48.592552963 +0000 ctime=2026-11-29 15:17:48.592552963 +0000 /tmp/wp1389-n3-evidence.P0WO1P/setup-clean.log
+regular file size=140 birth=2026-11-29 15:18:28.392058850 +0000 mtime=2026-11-29 15:18:28.397783469 +0000 ctime=2026-11-29 15:18:28.397783469 +0000 /tmp/wp1389-n3-evidence.P0WO1P/cache-after.txt
+d .
+d b
+d daemon
+f n3-unrelated-fixture.txt

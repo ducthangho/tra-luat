@@ -2,23 +2,41 @@
 
 | Máy | Chế độ vận hành | Điểm cần xác minh |
 |---|---|---|
-| Desktop | Proxy khai báo riêng cho Proxima | Cửa sổ đăng nhập và gateway phải dùng cùng chế độ; đo kết nối theo đúng tài khoản chạy từng tiến trình. |
-| ASUS | Kết nối trực tiếp | Kiểm tra Chrome/Electron và gateway từ tài khoản thực tế trên ASUS. Lỗi timeout cần chẩn đoán trước khi quy cho phiên hết hạn. |
+| Desktop | Proxy khai báo riêng cho Proxima | Kiểm tra kết nối nhà cung cấp từ cả cửa sổ đăng nhập và gateway, theo đúng tài khoản chạy mỗi tiến trình. |
+| ASUS | Kết nối trực tiếp | Kiểm tra WinINet/PAC, WinHTTP và các biến `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` trong tài khoản và tiến trình thực tế. |
 
-- Giữ HTTP nội bộ giữa `px` và gateway trên loopback, đi trực tiếp. Kiểm riêng kết nối Internet của tab nhà cung cấp.
-- Dùng cấu hình proxy theo máy và theo tiến trình. Khi chuẩn bị profile hoặc thử runtime, tránh đổi proxy toàn hệ thống.
-- Khi có proxy khai báo, thử cả lúc proxy hoạt động và lúc không kết nối được. Lượt thử proxy lỗi phải báo lỗi rõ để phát hiện trường hợp tiến trình âm thầm đi trực tiếp.
-- Ghi chế độ, nơi đo, kết quả và thời điểm. Biểu mẫu kiểm tra dùng địa chỉ giả; nhật ký vận hành tránh lưu thông tin xác thực hoặc URL proxy có userinfo.
+Giữ listener REST của gateway ở 127.0.0.1. Client `px` gửi HTTP trực tiếp tới loopback.
+Khi kiểm tra bằng công cụ khác, cấu hình bypass localhost, 127.0.0.1 và ::1.
+Ở Desktop, thử cả proxy hoạt động lẫn proxy mất kết nối trong môi trường kiểm thử.
+Cả cửa sổ đăng nhập và gateway phải báo lỗi khi không qua được proxy. Kiểm riêng kết nối loopback.
+Giữ cấu hình proxy theo tiến trình. Cấm đưa thông tin xác thực hoặc URL proxy có userinfo
+vào đối số tiến trình, tệp cấu hình thường, log, báo cáo hay Git. Ghi chế độ, nơi đo và kết quả.
 
-Đây là hướng dẫn vận hành. Lệnh `px setup` và quản lý proxy bằng CLI vẫn là phần
-triển khai riêng theo đặc tả đã review. Trước khi nghiệm thu service trên ASUS, cần đóng gói và kiểm thử runtime Windows
-có xác thực. Hai bước đó vẫn đang chờ trong [Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593).
+## Điều kiện nghiệm thu service trên ASUS
 
+CLI hiện có các hợp đồng ở mục Mục tiêu, Giới hạn và Kích hoạt của SKILL.md.
+Làm theo chốt thử trên Desktop trước ASUS trong kế hoạch triển khai Proxima của repo.
+Kiểm tài khoản dịch vụ, quyền đọc danh tính tiến trình Windows, runtime Session 0,
+REST metadata trong profile và PID sở hữu listener loopback. Chỉ dùng lệnh điều khiển dịch vụ
+khi cấu hình dịch vụ khớp hợp đồng module.
+
+Trước khi nghiệm thu, cần đóng gói và kiểm thử runtime Windows có xác thực theo
+[Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593), rồi kiểm kết nối có xác thực
+giữa caller và gateway. Bản `px` hiện tại gửi Bearer cho models và ask khi tiến trình gọi có
+`PROXIMA_API_KEY`, còn status chưa gửi Bearer. Cách cấp khóa chỉ trong tiến trình và tích hợp
+status với runtime có xác thực cần kiểm thử trước khi rollout. Lệnh `px setup` và quản lý proxy
+bằng CLI là phần triển khai riêng.
 
 ## Kiểm tra profile trên ASUS
 
-1. Mở Proxima trong phiên Windows tương tác. Trong từng tab ChatGPT, Claude, Gemini và Perplexity, mở menu tài khoản của chính nhà cung cấp để xác nhận đúng tài khoản. Nếu tab yêu cầu đăng nhập, xử lý riêng tab đó.
-2. Ghi nhận riêng trạng thái tài khoản và khả năng gọi model. Đèn xanh hoặc HTTP 200 chưa xác định được tài khoản.
-3. Khi gateway ASUS đã được cài và kiểm tra, lấy mã model từ `px models <provider>` rồi thử một câu qua `px ask`. Chọn rõ target ASUS cho cả hai lệnh.
+1. Với app tương tác, mở đúng profile của tài khoản đang dùng. Khi bảo trì profile gateway,
+   dừng dịch vụ trước, chờ runtime thoát hẳn và mở đúng thư mục profile gateway dưới đúng
+   tài khoản dịch vụ. Mở lần lượt từng tab ChatGPT, Claude, Gemini và Perplexity, kiểm menu
+   của chính nhà cung cấp để xác nhận đúng tài khoản. Nếu cần đăng nhập, xử lý riêng tab đó.
+2. Ghi riêng trạng thái tài khoản và khả năng gọi model. Đèn xanh hoặc HTTP 200 chưa xác
+   định được tài khoản. Thoát hẳn Proxima tương tác trước khi bật lại gateway và thử `px`.
+3. Dùng `ConfigPath` nằm ngoài repo, `RepositoryRoot` đúng checkout và `TargetId` của ASUS.
+   Với đích Remote, chạy `px connect` trước. Lấy mã từ `px models` theo đúng nhà cung cấp,
+   truyền mã qua -Model khi gọi `px ask` và chạy -WhatIf trước lượt gọi thật.
 
-Các bước trên là tiêu chí nghiệm thu. Tình trạng profile và gateway ASUS phải được ghi theo phép đo thực tế.
+Đây là tiêu chí nghiệm thu. Ghi trạng thái profile và gateway ASUS theo phép đo thực tế.

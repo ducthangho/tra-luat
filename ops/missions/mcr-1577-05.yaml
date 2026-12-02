@@ -1,0 +1,17 @@
+schema_version: 1
+change_request_id: mcr-1577-05
+mission_issue: 1577
+requested_by: dispatcher
+reason: Khôi phục đường dẫn vật lý đã được phê duyệt cho skill độc lập
+proposed_changes:
+- Trong mục scope của wp1578, thay skills/nlm-ingest-ui/ bằng .agents/skills/nlm-ingest-ui/.
+- Giữ công việc offline trước
+affected_packets:
+- wp1578
+landed_work_impact: none
+risk_change: decreased
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7334746148
+supersedes_revision: 5

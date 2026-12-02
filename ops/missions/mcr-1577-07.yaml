@@ -1,0 +1,19 @@
+schema_version: 1
+change_request_id: mcr-1577-07
+mission_issue: 1577
+requested_by: dispatcher
+reason: Give WP1578 one Spec review after remediation and record the owner-approved
+  focused size exception.
+proposed_changes:
+- Increase max_agent_invocations 46 to 47 for one exact Spec review of WP1578 r3 g2.
+- Approve a separate size ceiling of 6 files and 1600 added lines for WP1578 r3 g2
+  only.
+affected_packets:
+- wp1578
+landed_work_impact: none
+risk_change: increased
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7335270250
+supersedes_revision: 7

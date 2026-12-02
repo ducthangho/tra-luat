@@ -1,0 +1,19 @@
+schema_version: 1
+change_request_id: mcr-1577-04
+mission_issue: 1577
+requested_by: dispatcher
+reason: Cổng tuyến thi công
+proposed_changes:
+- Với
+- Giới hạn phạm vi đầu tiên của
+- Giữ
+- Giữ tối đa một Executor hoạt động. Kiểm lại ngân sách trong Plan trước khi reserve.
+affected_packets:
+- wp1578
+landed_work_impact: none
+risk_change: increased
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7334439274
+supersedes_revision: 4

@@ -1,0 +1,79 @@
+schema_version: 1
+mission_id: gh-1577
+revision: 5
+supersedes_revision: 4
+prior_plan_hash: d681d3dadd286cc65d172ee9611c726dd900ff66650819cc4cce8e8135701d20
+change_request: mcr-1577-04
+base_sha: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+objective: Xây dựng skill độc lập nlm-ingest-ui để nhập theo lô Google Docs đã xác
+  minh vào NotebookLM bằng UI và đối soát với tra-luat.
+risk: sensitive
+requires_live: false
+live_separate_gate: Benchmark thử nghiệm chỉ sau quyền LIVE riêng (E4).
+acceptance_criteria:
+- Giữ nghiệm thu chức năng, an toàn và yêu cầu benchmark theo Plan r1 đã duyệt.
+- 'Nghiệm thu workflow Windows tập trung riêng theo Spec #1579 trước khi #1578 đủ
+  điều kiện.'
+- 'Bàn giao ứng viên offline #1578 cục bộ có thể đi trước #1579. Phải xác nhận #1579
+  đã đạt rồi mới push ứng viên hoặc chấp nhận nghiệm thu #1578. Các cổng trước push,
+  Windows, audit và land giữ nguyên.'
+envelope:
+  max_parallel_workers: 1
+  max_agent_invocations: 30
+  max_run_minutes: 90
+  provider_budgets:
+    unit: executor_invocations
+    total_B: 10
+    claude_reserved_A: 7
+    codex_allocated_before_C: 1
+    codex_new_allocation_D: 1
+    codex_capacity: 3
+    active_executor_limit: 1
+    reservations:
+      codex_review_capacity_per_sensitive_pr: 2
+      codex_review_invocations_allocated: 0
+      agy_product_review_invocations_reserved_for_wp1579: 2
+      human_audit_owner: ducthangho
+      agy_product_review_invocations_used_before_g2: 1
+    basis:
+      owner_decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7253728486
+      plan_r1_approval_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7244065965
+      verified_scope_issues:
+      - 1577
+      - 1578
+      - 1579
+      remote_lease_scan:
+        heads: 392
+        head_map_sha256: 8a08d30588455195968933951dbeaa5e8d2eb75683ea4eebb767a6c1ff05b79d
+        canonical: 26a6e2a0f7addcaa26cb6e01c3ad690dd9ec860f
+        lease_blobs: 683
+        mission_leases: []
+      previous_owner_decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7252682538
+      verified_g1_attempt_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7253177762
+      verified_g1_review_url: https://github.com/ducthangho/tra-luat/issues/1579#issuecomment-7253519329
+packets:
+- packet: wp1582
+  depends_on: []
+  scope: K4 M12-PACKET-ISSUE. Spec E5 r5 đã duyệt. Admission và lease chờ closure
+    canonical.
+  spec_sha256: ea038c3ec5f42fe86bf7bdbb25c864e599d45669cc37eeca0402b373b9ac0e82
+  spec_ref: refs/heads/ops/wp1582-spec-r5@15319655f7eb9dceca64528ddc164f7535047239
+- packet: wp1579
+  depends_on:
+  - wp1582
+  scope: Windows CI tập trung. Dependency wp1582 áp vào K4/land sau canonical rollout;
+    evidence r2 g2 được đối soát riêng.
+- packet: wp1578
+  depends_on: []
+  scope: 'Skill offline trong skills/nlm-ingest-ui/. Dữ liệu tổng hợp và giao diện
+    giả lập. Bàn giao local H. Không push hay nghiệm thu trước khi #1579 đạt. Giữ
+    Spec độc lập, lease, cổng Windows, audit và nghiệm thu của Mission.'
+  pre_push_depends_on:
+  - wp1579
+- seed: B
+  depends_on:
+  - wp1578
+  scope: Benchmark riêng, chờ Packet và quyền LIVE thử nghiệm E4
+inherited_plan_r1_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7244065965
+mcr_decision_url: https://github.com/ducthangho/tra-luat/issues/1577#issuecomment-7334439274
+plan_hash: 13055f0087c86e20e63c74be3ccc81bbb4468b22962fbe3891722d4c98d67966

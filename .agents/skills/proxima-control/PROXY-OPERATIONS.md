@@ -11,9 +11,8 @@
 - Ghi chế độ, nơi đo, kết quả và thời điểm. Biểu mẫu kiểm tra dùng địa chỉ giả; nhật ký vận hành tránh lưu thông tin xác thực hoặc URL proxy có userinfo.
 
 Đây là hướng dẫn vận hành. Lệnh `px setup` và quản lý proxy bằng CLI vẫn là phần
-triển khai riêng theo đặc tả đã review. Nghiệm thu service trên ASUS phụ thuộc
-runtime Windows có xác thực đã được đóng gói và kiểm thử theo
-[Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593).
+triển khai riêng theo đặc tả đã review. Trước khi nghiệm thu service trên ASUS, cần đóng gói và kiểm thử runtime Windows
+có xác thực. Hai bước đó vẫn đang chờ trong [Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593).
 
 
 ## Kiểm tra profile trên ASUS

@@ -38,6 +38,9 @@
   nhãn nhiều cấp `(1.1.2)` lại bị chặn; `bao gồm` dính sau dấu ngoài danh sách (`)bao gồm`, `;bao gồm`) không còn bị tách ở
   hậu tố `gồm` mà bị chặn trước model; khoá `,bao gồm` viết liền bằng ca + đột biến.
   Đặc tả lên r8 (`ops/specs/llm-tu-noi-bao-gom-r8.md`): chủ kho nâng trần thêm một lời gọi Codex xác nhận (12).
+- Sau cross-review Codex lượt 11 (lời gọi 12/12, cùng đặc tả r8): vế trái chỉ gồm chữ số và dấu nhãn mà không phải giá
+  trị số là nhãn ở mọi cấp, có hay không dấu kết (`1.1.2`, `1-1-2`); chốt hậu tố `gồm` của `bao gồm` dùng đúng quy tắc của
+  `_RE_LA` (chỉ `bao` thường, nháy lửng trong `O’bao` thuộc từ) nên không còn chặn nhầm tên kết bằng `Bao`/`O’bao`.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

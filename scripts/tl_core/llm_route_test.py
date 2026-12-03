@@ -2734,6 +2734,19 @@ def ca_wp1604_luot9(m):
                             ("Hồ sơ:bao gồm tài liệu.", "Hồ sơ", "bao gồm")):
         bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": _tn, "tu_noi": _tu, "dinh_nghia": "tài liệu."}], "Điều 3.\n1. " + _than) == [],
              f"doi chung 'bao' tach roi / dau hop le phai dat: {_than!r}")
+    # Lượt 11 F1: nhãn nhiều cấp THIẾU dấu kết (`1.1.2`, `1-1-2`, `1.2.3.4`) là nhãn — chặn trên .docx cấp 0; số nguyên trần
+    # `3` và các giá trị số vẫn đạt.
+    for _ve, _thieu in (("1.1.2", [1]), ("1-1-2", [1]), ("1.2.3.4", [1]), ("3", []), ("1.5", [])):
+        for _tu in ("là", "gồm", "bao gồm"):
+            _, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(f"{_ve} {_tu} tài liệu.", 1)), 3)
+            bang(m.khoan_khong_tu_noi(_k) == _thieu, f"ve trai {_ve!r} {_tu!r}: {m.khoan_khong_tu_noi(_k)} != {_thieu}")
+    # Lượt 11 F2: chốt hậu tố dùng cùng quy tắc `_RE_LA` — `Bao` hoa và `O’bao` (nháy lửng thuộc từ) không phải chữ "bao" của cụm.
+    for _ten in ("Danh mục O\u2019bao", "Danh mục Ánh Bao", "Danh mục D\u2019bao"):
+        _vb = f"Điều 3.\n1. {_ten} gồm tài liệu."
+        bang(m.van_ban_truoc_model(_vb)[1] is None
+             and m.lech_nguyen_van([{"stt": 1, "thuat_ngu": _ten, "tu_noi": "gồm", "dinh_nghia": "tài liệu."}], _vb) == [],
+             f"ten ket bang 'bao' bi chan nham: {_ten!r}")
+    bang(m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ \u2019bao gồm tài liệu.")[1] is not None, "nhay roi truoc 'bao gom' van phai chan")
     # Lượt 10 F3: `,bao gồm` viết liền — nhận đúng cụm ghép, bản tách `…,bao | gồm` lệch.
     _vb = "Điều 3.\n1. Dữ liệu số,bao gồm: tài liệu."
     bang((m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Dữ liệu số", "tu_noi": "bao gồm", "dinh_nghia": "tài liệu."}], _vb),
@@ -3221,8 +3234,11 @@ DOT_BIEN = [
                                '        _c = re.match(r"\\s+".join(map(re.escape, k["tu_noi"].split())) + r"\\s+", k["dinh_nghia"], re.IGNORECASE)\n'
                                '        k["dinh_nghia"] = k["dinh_nghia"][_c.end():] if _c else k["dinh_nghia"]\n'), "ca_wp1604_luot5"),
     ("wp1604_l8_lap_chi_la", ("                if dn != dn_nguon and tu in TU_NOI:", '                if dn != dn_nguon and tu == "là":'), "ca_wp1604_luot5"),
+    ("wp1604_l11_bo_chi_so_va_dau", ("    if _RE_CHI_SO_VA_DAU.fullmatch(s):\n        return True", "    if False:\n        return True"), "ca_wp1604_luot9"),
+    ("wp1604_l11_hau_to_khong_phan_biet_hoa", ('re.search(r"(?<!\\w)bao\\s+$", dau[:m.start("tu")])', 're.search(r"(?<!\\w)bao\\s+$", dau[:m.start("tu")], re.IGNORECASE)'), "ca_wp1604_luot9"),
+    ("wp1604_l11_hau_to_bo_nhay_lung", ('if _b and not (_b.start() > 0 and dau[_b.start() - 1] == "\\u2019" and _nhay_lung(dau, _b.start() - 1)):', 'if _b:'), "ca_wp1604_luot9"),
     ("wp1604_l10_gia_tri_so_nhieu_cap", (r'|\([-–+]?\d+[.,]\d+\)")', r'|\([-–+]?\d+(?:[.,]\d+)+\)")'), "ca_wp1604_luot9"),
-    ("wp1604_l10_bo_hau_to_bao", ('            if m.group("tu") == "gồm" and re.search(', '            if False and re.search('), "ca_wp1604_luot9"),
+    ("wp1604_l10_bo_hau_to_bao", ('            if _b and not (', '            if False and not ('), "ca_wp1604_luot9"),
     ("wp1604_l10_phay_lien", (r"|,[^\S\n]*|^|\s)", r"|,[^\S\n]+|^|\s)"), "ca_wp1604_luot9"),
     ("wp1604_l9_gia_tri_so_la_nhan", ("    if _RE_GIA_TRI_SO.fullmatch(s):\n        return False", "    if False:\n        return False"), "ca_wp1604_luot9"),
     ("wp1604_l9_gia_tri_so_nuot_nhan", ('_RE_GIA_TRI_SO = re.compile(r"[-–+]', '_RE_GIA_TRI_SO = re.compile(r"\\(?\\d+[.)]?\\)?|[-–+]'), "ca_wp1604_luot9"),

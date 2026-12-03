@@ -1920,7 +1920,9 @@ def _tu_noi(txt):
                 return None
             # r7 (lượt 10 F2): "gồm" ngay sau "bao" + khoảng trắng là HẬU TỐ của "bao gồm" bị loại vì dấu trước "bao" ngoài
             # §2.1 (`)bao gồm`, `;bao gồm`, `”bao gồm`) — không tách giữa cụm, coi như không có từ nối.
-            if m.group("tu") == "gồm" and re.search(r"(?<!\w)bao\s+$", dau[:m.start("tu")], re.IGNORECASE):
+            # r8 (lượt 11 F2): cùng quy tắc với `_RE_LA` — `bao` viết thường; nháy lửng giữa hai chữ (`O’bao`) thuộc từ, không là biên.
+            _b = re.search(r"(?<!\w)bao\s+$", dau[:m.start("tu")]) if m.group("tu") == "gồm" else None
+            if _b and not (_b.start() > 0 and dau[_b.start() - 1] == "\u2019" and _nhay_lung(dau, _b.start() - 1)):
                 return None
             return m
         if c == ":":
@@ -1958,7 +1960,10 @@ def _thuat_ngu_nhan(tn_nguon):
 # #1604 r7 (lượt 9 F1): GIÁ TRỊ số — số nguyên có dấu (`-3`), số có phần thập phân (`1.5`, `1,5`), số thập phân trong ngoặc
 # (`(1.5)`). Trùng hình dạng với ngữ pháp nhãn nhưng là thuật ngữ đã đạt trên master ⇒ GIÁ TRỊ thắng. Nhãn số thuần (`1.`, `(1)`,
 # `1)`) vẫn là nhãn: không có dấu, không có phần thập phân. r7 (lượt 10 F1): ĐÚNG MỘT dấu thập phân — `(1.1.2)` là nhãn nhiều cấp.
-_RE_GIA_TRI_SO = re.compile(r"[-–+]\d+(?:[.,]\d+)?|\d+[.,]\d+|\([-–+]?\d+[.,]\d+\)")
+_RE_GIA_TRI_SO = re.compile(r"[-–+]?\d+(?:[.,]\d+)?|\([-–+]?\d+[.,]\d+\)")
+# r8 (lượt 11 F1): vế trái KHÔNG có chữ cái, chỉ gồm chữ số và dấu nhãn, mà không phải giá trị số ⇒ nhãn (mọi cấp, có hay
+# không dấu kết: `1.1.2`, `1-1-2`, `1.2.3.4.`, `(1.1.2)`). Liệt kê theo LỚP ký tự thay vì theo từng hình dạng nhãn.
+_RE_CHI_SO_VA_DAU = re.compile(r"[.,()\-–+\s]*\d[\d.,()\-–+\s]*")   # có ít nhất một chữ số; vế toàn dấu câu do `_hai_ve` chặn
 
 
 def _chi_nhan(tn):
@@ -1967,6 +1972,8 @@ def _chi_nhan(tn):
     s = tn.strip()
     if _RE_GIA_TRI_SO.fullmatch(s):
         return False
+    if _RE_CHI_SO_VA_DAU.fullmatch(s):
+        return True
     m = _RE_DIEM.match(s + " ")
     return bool(s) and m is not None and m.end() >= len(s)
 

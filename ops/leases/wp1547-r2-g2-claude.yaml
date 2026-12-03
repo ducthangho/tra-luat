@@ -23,8 +23,8 @@ risk: sensitive
 access: read-write
 depends_on: []
 spec_path: ops/specs/wp1547-r2.md
-spec_hash: e7ffdc0fbc42fe947304977f793ee82f41bfddb10bb49838250f8e6ac6e565d6
-spec_sha256_required: e7ffdc0fbc42fe947304977f793ee82f41bfddb10bb49838250f8e6ac6e565d6
+spec_hash: e409bf04861db96dd04be0a17ffa28d4c106cffc4f5e94b62bf7d3de26196cdc
+spec_sha256_required: e409bf04861db96dd04be0a17ffa28d4c106cffc4f5e94b62bf7d3de26196cdc
 spec_duyet: 'chủ kho trả lời "Cấp lease r2" trong chat phiên nervous-wiles-dd9e19, 03-12-2026 ~10:50Z, sau đề xuất https://github.com/ducthangho/tra-luat/issues/1547#issuecomment-7375808345 (băm e7ffdc0f).'
 write_set:
 - .claude/dev/launcher_test.py
@@ -76,3 +76,9 @@ nang_tran:
 requires_live: false
 uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA (ADR-0060 M7).'
+spec_sua_doi:
+- tu_hash: e7ffdc0fbc42fe947304977f793ee82f41bfddb10bb49838250f8e6ac6e565d6
+  sang_hash: e409bf04861db96dd04be0a17ffa28d4c106cffc4f5e94b62bf7d3de26196cdc
+  ai_duyet: ducthangho
+  nguyen_van: 'Sửa đặc tả'
+  ly_do: 'F1547-04 (Codex lượt 3): đột biến gỡ cô lập PATH thay bằng đối chứng dương W1.'

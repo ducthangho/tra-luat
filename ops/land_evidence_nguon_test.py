@@ -195,6 +195,8 @@ def c41_truong_cau_truc_va_cli():
     db_cli('x: ["measured — that-lac.json"]', {}, 1, "L1", "$.x[0]")
     ra = db_cli('x: "measured — a.json b.txt"', {}, 1, "a.json", "b.txt")
     bang(ra.split("(token: ", 1)[-1].split(")", 1)[0].split(", ") == ["a.json", "b.txt"], "truong danh sach nguon")
+    ra = db_cli('x: "measured — khong"', {}, 1, "L1", "$.x")
+    bang(ra.split("(token: ", 1)[-1].split(")", 1)[0] == "không có", "truong danh sach nguon rong")
     db_cli('x: !!set {a: null}', {}, 2, "set", "$.x")
     db_cli('x: [', {}, 2, "ParserError")
     db_cli('x: 1\nx: 2', {}, 2, "ConstructorError", "x")
@@ -247,6 +249,8 @@ def c42_bien_mau_va_readback():
     for van, mong in (("/1", []), ("hong ", []), ("hong 12!", ["hong 12"]),
                       ("Ahong 1", []), ("ahong 1", []), ("0hong 1", []), ("_hong 1", [])):
         bang(m.RE_SO_POS.findall(van) == mong, f"so positive {van!r}")
+    for van in ("11/1", "١١/١"):
+        bang(m.RE_SO_POS.findall(van, 1) == [], f"bien so positive khi bat dau giua day: {van!r}")
     for sep in ("T", "t", " "):
         for mui in ("Z", "z", "+00:00", "-0230", ""):
             van = "2026-10-16" + sep + "03:04:05.123" + mui
@@ -287,10 +291,11 @@ def c43_dem_cli_va_thieu_yaml():
         for them, mong in (([], (0, 0, 0, 0, 1, 0)), (["--tep", "vang.yaml"], (0, 0, 0, 0, 1, 1))):
             r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc), *them], capture_output=True, timeout=30)
             ra = r.stdout.decode("utf-8")
-            db_tu(ra, "vang.yaml" if them else str(goc / "ops/land"))
             if them:
-                db_tu(ra, "FileNotFoundError")
-            if not them:
+                db_tu(ra, "vang.yaml", "FileNotFoundError")
+            else:
+                duong = str(goc.resolve() / "ops/land")
+                bang(ra.partition("\n")[0].endswith(" " + duong), f"duong CLI: thieu {duong!r}: {ra}")
                 db_tu(ra, "*-land-evidence.yaml")
             dong = next((x for x in ra.splitlines() if x.startswith("land_evidence_nguon:")), "")
             bang(r.returncode == 2 and not r.stderr and tuple(map(int, re.findall(r"\d+", dong))) == mong,
@@ -311,6 +316,8 @@ def c44_ham_tra_ve_va_l8_tuy_chon():
         tep, pv = goc / "ops/land" / TEN, goc / "ops/land" / PROV
         bang(m.phan_giai("*.txt", goc, pv, tep) == pv / "a.txt", "thu tu nguon glob")
         bang(m._la_nguon(pv / "vang", "vang", goc, tep) is False, "nguon vang")
+        f = pv / "a.txt"
+        bang(m._la_nguon(f, "a.txt", goc, f / "x.yaml") is True, "nguon tep voi ho so duoi tep")
         bang(m._trong_goc(goc.parent, goc) is False, "ngoai goc")
         bang(list(m.duyet({"x": ["y"]})) == [("$", {"x": ["y"]}), ("$.x<khoa>", "x"),
                                              ("$.x", ["y"]), ("$.x[0]", "y")], "duong dan duyet")

@@ -37,6 +37,7 @@
 - Sau cross-review Codex lượt 10 (lời gọi 11/11, cùng đặc tả r7): ngoại lệ giá trị số chỉ nhận ĐÚNG MỘT dấu thập phân —
   nhãn nhiều cấp `(1.1.2)` lại bị chặn; `bao gồm` dính sau dấu ngoài danh sách (`)bao gồm`, `;bao gồm`) không còn bị tách ở
   hậu tố `gồm` mà bị chặn trước model; khoá `,bao gồm` viết liền bằng ca + đột biến.
+  Đặc tả lên r8 (`ops/specs/llm-tu-noi-bao-gom-r8.md`): chủ kho nâng trần thêm một lời gọi Codex xác nhận (12).
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

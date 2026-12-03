@@ -1708,9 +1708,11 @@ def ca_cau_truc_docx_chan(m):
     # r15 Q1: biên ký tự — ký tự định dạng vô hình giữa chữ và số / giữa chữ; gạch dưới sát số thứ tự Chương/Mục/Phần.
     for t in ("Chương II_Quy định chung", "Mục 2_Hồ sơ"):
         chan(lam_docx(H, p_docx("Hồ sơ là tài liệu theo:", 1), p_docx(t, 1, 1)), f"tien to cau truc qua bien ky tu: {t!r}")
-    # r16 R1: chữ của Điều có ký tự vô hình / dấu tổ hợp lạ / không NFC ⇒ TỪ CHỐI (kể cả ở tiêu đề), không chuẩn hoá.
+    # r16 R1: chữ của Điều có ký tự vô hình / dấu tổ hợp lạ ⇒ TỪ CHỐI (kể cả ở tiêu đề). #1604 (chủ kho 03-12-2026): chữ NFD
+    # nay được chuẩn hoá NFC trước chốt (đo ở `ca_wp1604_lop_quet`); dấu tổ hợp không ghép được và ký hiệu Ohm (NFC ⇒ Ω ngoài
+    # danh sách) vẫn bị chặn.
     for t in ("Điều\u200b4 Phạm vi", "Die\u200b\u0300u 4 Phạm vi", "Hồ sơ là tài\u00ad liệu.", "Hồ sơ là tài liệu\ufe0f.",
-              unicodedata.normalize("NFD", "Hồ sơ là tài liệu."), "\u200b1. Hồ sơ là tài liệu.", "Hồ sơ là đơn vị \u2126."):
+              "Hồ sơ là b\u0301 tài liệu.", "\u200b1. Hồ sơ là tài liệu.", "Hồ sơ là đơn vị \u2126."):
         chan(lam_docx(H, p_docx(t, 1)), f"ky tu la trong Dieu: {t!r}")
     chan(lam_docx(p_docx("Điều 3.\u200b"), A), "ky tu la o tieu de Dieu")
     # r17 S1/S2: danh sách cho phép trên chữ GỐC — ký tự trống thuộc nhóm chữ, NEL bị gộp thành khoảng trắng, kể cả ở tiêu đề.
@@ -2653,7 +2655,7 @@ DOT_BIEN = [
     ('wp1514_l5_cau_dan_la_trong_ngoac', ('elif i_dong == 0 and _RE_CAU_DAN_TRON.fullmatch(" ".join(ln.split())):', 'elif i_dong == 0 and " ".join(ln.split()).endswith("được hiểu như sau:") and ln.count(":") == 1:'), 'ca_wp1514_luot5'),
     # r6 (lượt 6 F1/F2).
     ('wp1514_l6_so_lieu_ke_dang_sau', ('_RE_SO_NOI_DONG = re.compile(r"(?<![\\w.,])(?:\\(\\d+\\)|\\d+[^\\S\\n]*[.)])(?![\\d\\n]|$)")', '_RE_SO_NOI_DONG = re.compile(r"(?:^|[^\\S\\n])\\(?\\d+[.)](?=[^\\S\\n]|[^\\W\\d_])")'), 'ca_wp1514_luot6'),
-    ('wp1514_l6_cau_dan_mo_rong_chu_ngu', ('r"(?:Trong|Tại) (?:Luật|Bộ luật|Pháp lệnh|Nghị định|Nghị quyết|Thông tư|Thông tư liên tịch|Quyết định) này, "', 'r".*"'), 'ca_wp1514_luot6'),
+    ('wp1514_l6_cau_dan_mo_rong_chu_ngu', ('r"(?:Trong|Tại) (?:Luật|luật|Bộ luật|Pháp lệnh|Nghị định|Nghị quyết|Thông tư|Thông tư liên tịch|Quyết định|văn bản) này,? "', 'r".*"'), 'ca_wp1514_luot6'),
     # #1525: đường cấu trúc .docx — mỗi chốt một đột biến.
     ('wp1525_nhan_bang', ('    if any(d["loai"] != "p" or d["trong_bang"] for d in doan):', '    if False:'), 'ca_cau_truc_docx_bang'),
     ('wp1525_bo_qua_sdt', ('            else:\n                yield from _doan_trong(nd, trong_bang)\n', '            else:\n                pass\n'), 'ca_cau_truc_docx_dat'),
@@ -2869,8 +2871,9 @@ DOT_BIEN = [
     ("la_trong_ngoac_cung_tinh", ("        if trong:\n            continue\n", ""), "ca_ngoac_goi_tat"),
     ("ngoac_mot_tang_coi_la_ngoai", ("        yield i, c, sau > 0 or trich", "        yield i, c, sau > 1 or trich"),
      "ca_ranh_gioi_luot4"),
-    ("bo_chan_hai_cham", ('        if c == ":":\n            return None\n', ""), "ca_ranh_gioi_luot4"),
-    ("bo_hai_ve_khac_rong", ("dung = bool(tn_nguon and dn_nguon) and tn == tn_nguon", "dung = tn == tn_nguon"), "ca_ranh_gioi_luot4"),
+    # #1604: "bao gồm:" nay là từ nối ⇒ mẫu của `ca_ranh_gioi_luot4` không còn đi qua chốt `:`; ca đích là ca #1604.
+    ("bo_chan_hai_cham", ('        if c == ":":\n            return None\n', ""), "ca_wp1604_lop_quet"),
+    ("bo_hai_ve_khac_rong", ("dung = (bool(tn_nguon and dn_nguon) and tn in _thuat_ngu_nhan(tn_nguon)", "dung = (tn in _thuat_ngu_nhan(tn_nguon)"), "ca_ranh_gioi_luot4"),
     # Rescue Checkpoint sau lượt 5: ranh giới chuyển đường là LÚC KHỞI CHẠY `claude -p`.
     ("bo_stop_reason", ("            and stop not in STOP_REASON_LOI_YEU_CAU):", "            ):"), "ca_sub_stop_reason_va_kieu"),
     ("loi_sau_khoi_chay_chuyen", ('        raise Dung(f"claude -p rc={p.returncode} subtype={subtype} stop_reason=',
@@ -2908,15 +2911,15 @@ DOT_BIEN = [
     ("bo_kiem_nguyen_van", ('kq["lech"] = lech_nguyen_van(kq["khai_niem"], van_ban, khoan)', 'kq["lech"] = []'),
      "ca_lech_nguyen_van"),
     ("bo_chuan_hoa_la", ('        if tu in TU_NOI:\n', "        if False:\n"), "ca_chuan_hoa_chu_la"),
-    ("so_chuoi_con", ("and tn == tn_nguon and dn == dn_nguon", "and tn == tn_nguon and dn in dn_nguon"),
+    ("so_chuoi_con", ("and tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon", "and tn in _thuat_ngu_nhan(tn_nguon) and dn in dn_nguon"),
      "ca_dinh_nghia_bi_cat"),
-    ("so_ca_nguon", ("and tn == tn_nguon and dn == dn_nguon", "and tn == tn_nguon and dn in _gon(van_ban)"),
+    ("so_ca_nguon", ("and tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon", "and tn in _thuat_ngu_nhan(tn_nguon) and dn in _gon(van_ban)"),
      "ca_dinh_nghia_bi_cat"),
     ("bo_khoan_thieu", ("    lech.extend(so_cua[len(khai_niem):])\n", ""), "ca_bo_khoan_va_mang_rong"),
     ("bo_kiem_stt", ('if i < len(khoan) and k.get("stt") == so_cua[i]:', "if i < len(khoan):"), "ca_trao_so"),
     ("so_khoan_can_khoang_trang", ('[.)]|\\\\(([0-9]{1,%d})\\\\))[ \\t\\u00a0]*"', '[.)]|\\\\(([0-9]{1,%d})\\\\))[ \\t\\u00a0]+"'),
      "ca_so_khoan_nguon_va_dang_so"),
-    ("bo_hai_ve_khac_rong", ("dung = bool(tn_nguon and dn_nguon) and tn == tn_nguon", "dung = tn == tn_nguon"),
+    ("bo_hai_ve_khac_rong", ("dung = (bool(tn_nguon and dn_nguon) and tn in _thuat_ngu_nhan(tn_nguon)", "dung = (tn in _thuat_ngu_nhan(tn_nguon)"),
      "ca_ranh_gioi_luot4"),
     ("tu_noi_trong_diem", ("        if dau and _RE_DIEM.match(ln.strip()):\n            break\n", ""), "ca_ranh_gioi_luot4"),
     ("bom_khong_go", ('    dong = next((ln for ln in str(van_ban).lstrip("\\ufeff").splitlines() if ln.strip()), "")',

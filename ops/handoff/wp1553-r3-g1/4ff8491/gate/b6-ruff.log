@@ -1,0 +1,28 @@
+# bước 6 — ruff ruff 0.15.15 · 2026-12-03T14:12:47Z · nền và ứng viên trong cùng một lệnh
+== ab6n/nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4
+ops/gate_output_doi_chieu.py F=0
+ops/gate_output_doi_chieu_test.py F=0
+.claude/dev/packet_loop.py F=3
+.claude/dev/packet_loop_test.py F=13
+== ab6/uv HEAD=4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+ops/gate_output_doi_chieu.py F=0
+ops/gate_output_doi_chieu_test.py F=0
+.claude/dev/packet_loop.py F=3
+.claude/dev/packet_loop_test.py F=13
+== diff (bỏ số dòng) nền vs ứng viên
+10,12c10,12
+<       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 12819: `lock_fd` redefined here
+<       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 13295: `lock_fd` redefined here
+<       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 13443: `lock_fd` redefined here
+---
+>       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 12872: `lock_fd` redefined here
+>       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 13348: `lock_fd` redefined here
+>       1 .claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line 13496: `lock_fd` redefined here
+== git diff --check
+rc=0
+== numstat
+24	12	.claude/dev/packet_loop.py
+68	14	.claude/dev/packet_loop_test.py
+65	14	ops/gate_output_doi_chieu.py
+276	52	ops/gate_output_doi_chieu_test.py
+# ghi chú: hai vế chỉ khác SỐ DÒNG nằm trong thông điệp F811 (53 dòng dịch do chèn mã phía trên); số finding từng tệp bằng nhau 0/0/3/13 ⇒ DELTA = 0

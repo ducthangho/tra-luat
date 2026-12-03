@@ -1,0 +1,20 @@
+# 2026-12-03T12:13:48Z git bundle verify (trong kho executor)
+/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/hd2/ops/handoff/wp1553-r3-g1/4ff8491/wp1553-r3-4ff8491.bundle is okay
+The bundle contains this ref:
+4ff8491cdfec97a9294a351a9c37314ba22ec0f3 refs/heads/claude/wp1553-r3-g1
+The bundle requires this ref:
+f40e2f4885c5f3425504470fcc3355bb1be33ca4 
+The bundle uses this hash algorithm: sha1
+rc=0
+ba0ec9704f96820f352a4185ca8e6b54fcb8837ab26fdeba80d88abdec8becff  wp1553-r3-4ff8491.bundle
+16541 byte
+# nhap vao mot clone moi cua base (clone thuong, chi co master = f40e2f4)
+f40e2f4885c5f3425504470fcc3355bb1be33ca4
+fetch rc=0
+4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+5508505ee40fd8817973b6eb849b8d501c8c3991
+f40e2f4885c5f3425504470fcc3355bb1be33ca4
+24	12	.claude/dev/packet_loop.py
+68	14	.claude/dev/packet_loop_test.py
+65	14	ops/gate_output_doi_chieu.py
+276	52	ops/gate_output_doi_chieu_test.py

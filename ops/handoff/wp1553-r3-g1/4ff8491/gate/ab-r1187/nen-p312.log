@@ -1,0 +1,5 @@
+<S>/ab6n/nen/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+r1187_spec_packet_type  KHONG_GIET  {'r1187_spec_packet_int': 'TIN_DUNG_GIA'}  {'r1187_spec_packet_int': 'CliSapDo: r1187 target crashed'}
+DOT BIEN TAP: 0/1 giet dung
+rc=1 sha=f40e2f4885c5f3425504470fcc3355bb1be33ca4 py=Python 3.12.10

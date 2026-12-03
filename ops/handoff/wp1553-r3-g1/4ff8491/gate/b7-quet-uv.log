@@ -1,0 +1,57 @@
+HOI_QUY 127 · AP_DUNG 105 · KHONG_AP_DUNG 22
+KHONG_AP_DUNG kho:delete_return_214 neo xuat hien 4 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:delete_return_227 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:identity_72_67 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_complete_102_26 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_complete_99_15 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_any_run neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_no_boundary neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_txt_wild neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_40 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_44 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_45 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_46 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_58 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_59 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_8212 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_no_whitespace neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+SONG j1:_la_so:94:11 
+SONG j1:_kiem_tep:175:7 
+SONG k3:_kiem_tep:177:7 
+SONG j1:_kiem_tep:180:7 
+SONG j1:_kiem_tep:211:11 
+SONG j1:kiem_mien:329:25 
+SONG j1:kiem_ho_so:338:11 
+SONG i7:doc_danh_gia:75:16 
+SONG g:_thu_muc_dung_ten:299:50 
+VO_CAN b:kiem_v4:374:15:ve0 HONG w12_v4_ten_chinh_xac HONG:w12_v4_ten_chinh_xac:TypeError: 'NoneType' object is not subscriptable
+SONG e:error:382:25 
+SONG k3:_kiem_tep:193:75 
+SONG j1:kiem_ho_so:352:19 
+SONG g:kiem_v4:369:38 
+SONG j1:kiem_v4:373:51 
+SONG j1:kiem_v4:374:15 
+SONG j1:doc_danh_gia:81:43 
+VO_CAN g:kiem_v4:374:42 HONG w12_v4_ten_chinh_xac HONG:w12_v4_ten_chinh_xac:KeyError: 'bo_sinh~'
+SONG j1:chon_provenance:150:77 
+SONG h2:BO_SINH 
+SONG h2:BO_SINH_V4_PHU 
+SONG h2:PHI_LOI_KHAI 
+SONG h2:TOKEN 
+SONG i4:RE_TOKEN:luong_tu@13 +→* 
+SONG kho:identity_126_7 
+SONG kho:identity_131_7 
+SONG kho:identity_154_11 
+SONG kho:identity_262_25 
+SONG kho:identity_271_11 
+SONG kho:identity_285_19 
+SONG kho:identity_85_11 
+TONG 1022 · GIET 991 · SONG_SACH 29 · CHI_LOI_VO_CAN 2 · LOI_CHAY 0
+HOAN_TAT neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "f9c4b491d1ce80970282fb4716f1b885cf5256d35f0ef9e29c8bfd268f574aa4", "kho": "6777b1d4fa59f8a2cdca9603bbf86338d440b6656076a0809c55a8c60954a3cd", "manifest": "cadf6232978ee73073723997df298c2a6fe43ae8732010366fdc2db2a148c008", "python": "3.13.18", "test": "414bbe542c946a46e81d37a566306ee6f076feee9a9c0e93100fdae9f19dcc80"}
+rc=0 giay=9452 sha=4ff8491cdfec97a9294a351a9c37314ba22ec0f3 lenh=<S>/venv-p313/bin/python -B <S>/ab6/uv/ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py ops/reviews/wp1236-r10-soan/kho_dot_bien_reviewer_luot6.jsonl --thu-muc-ra <S>/gate-4ff8491/quet-uv --song-song 2

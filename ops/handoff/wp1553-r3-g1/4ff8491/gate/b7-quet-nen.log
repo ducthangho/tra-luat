@@ -1,0 +1,52 @@
+HOI_QUY 127 · AP_DUNG 108 · KHONG_AP_DUNG 19
+KHONG_AP_DUNG kho:delete_return_227 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:identity_72_67 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_any_run neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_no_boundary neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_txt_wild neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_40 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_44 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_45 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_46 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_58 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_59 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_8212 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_no_whitespace neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+SONG j1:_la_so:90:11 
+SONG j1:_kiem_tep:132:7 
+SONG k3:_kiem_tep:134:7 
+SONG j1:_kiem_tep:137:7 
+SONG j1:_kiem_tep:168:11 
+SONG j1:kiem_mien:278:25 
+SONG j1:kiem_ho_so:287:11 
+SONG i7:doc_danh_gia:71:16 
+SONG b:kiem_v4:323:15:ve0 
+SONG e:error:331:25 
+SONG k3:_kiem_tep:150:75 
+SONG j1:kiem_ho_so:301:19 
+SONG g:kiem_v4:318:38 
+SONG j1:kiem_v4:322:51 
+SONG j1:kiem_v4:323:15 
+SONG j1:doc_danh_gia:77:43 
+VO_CAN g:kiem_v4:323:42 HONG wx02_v4_kiem_moi_tep HONG:wx02_v4_kiem_moi_tep:KeyError: 'bo_sinh~'
+SONG h2:BO_SINH 
+SONG h2:BO_SINH_V4_PHU 
+SONG h2:PHI_LOI_KHAI 
+SONG h2:TOKEN 
+SONG i4:RE_TOKEN:luong_tu@13 +→* 
+SONG kho:identity_126_7 
+SONG kho:identity_131_7 
+SONG kho:identity_154_11 
+SONG kho:identity_262_25 
+SONG kho:identity_271_11 
+SONG kho:identity_285_19 
+SONG kho:identity_85_11 
+TONG 954 · GIET 925 · SONG_SACH 28 · CHI_LOI_VO_CAN 1 · LOI_CHAY 0
+HOAN_TAT neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "4850c3d05d65fbe0a9d3757aea349e266d8ee515275d639bbce98f85647e99b3", "kho": "6777b1d4fa59f8a2cdca9603bbf86338d440b6656076a0809c55a8c60954a3cd", "manifest": "b33d4fead488598069ff8753fce17e29618066dec87c7d122e5536f101a9b21d", "python": "3.13.18", "test": "943cc000c88704feb1c498ede07d7af4dbd1600c3294f6e7645ea141acdd31bb"}
+rc=0 giay=10546 sha=f40e2f4885c5f3425504470fcc3355bb1be33ca4 lenh=venv-p313/bin/python -B ab4/uv/ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py ops/reviews/wp1236-r10-soan/kho_dot_bien_reviewer_luot6.jsonl --thu-muc-ra gate-a0fa6fd/quet-nen --song-song 2

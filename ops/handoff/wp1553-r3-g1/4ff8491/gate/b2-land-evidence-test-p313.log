@@ -1,0 +1,7 @@
+WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14
+TONG: DAT
+CA: 40/40 dat
+DOT BIEN: 145/145 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+rc=0 giay=483 sha=4ff8491cdfec97a9294a351a9c37314ba22ec0f3 lenh=<S>/venv-p313/bin/python -B ops/land_evidence_nguon_test.py

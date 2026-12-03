@@ -1,0 +1,26 @@
+# Ca module MOI (test cua ung vien 5ff6031) chay tren MA MODULE BASE f40e2f4 (bien GATE_OUTPUT_DOI_CHIEU_MA), tung interpreter. rc cua tien trinh ca: 0 dat · 3 DO (TinHieuChotCa) · 4 HONG
+sha256 module base: 4850c3d05d65fbe0a9d3757aea349e266d8ee515275d639bbce98f85647e99b3
+== p312
+rc=3 w01_k2_link_ngoai_yaml_theo_v :: DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+rc=3 w02_k2_seam_walk_windows :: DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+rc=3 w03_k2_khong_hoi_dich :: DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('passed', [])
+rc=0 w04_k2_windows_that :: 
+rc=3 w05_mien_hoa_thuong :: DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (ntfs)
+rc=0 w06_mien_doi_chung :: 
+rc=3 w07_tep_trong_ten_chinh_xac :: DO:w07_tep_trong_ten_chinh_xac:_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+rc=3 w09_ho_so_thu_muc_ten_chinh_xac :: DO:w09_ho_so_thu_muc_ten_chinh_xac:CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_hs_8sc58db3/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'
+rc=3 w10_module_sep_theo_nguon_dia :: DO:w10_module_sep_theo_nguon_dia:dich doc tu dia la sub\t.txt, MODULE_SEP='/': mong ('not_measured', ['symlink']), được ('passed', [])
+rc=4 w11_v_vi_tu_symlink :: HONG:w11_v_vi_tu_symlink:AttributeError: module 'gate_output_doi_chieu_duoi_test' has no attribute 'symlink_hop_le'
+rc=3 w12_v4_ten_chinh_xac :: DO:w12_v4_ten_chinh_xac:v4 thanh phan 'X/danh-gia-gate-output-41.txt' (ntfs)
+== p313
+rc=3 w01_k2_link_ngoai_yaml_theo_v :: DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+rc=3 w02_k2_seam_walk_windows :: DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+rc=3 w03_k2_khong_hoi_dich :: DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('passed', [])
+rc=0 w04_k2_windows_that :: 
+rc=3 w05_mien_hoa_thuong :: DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (ntfs)
+rc=0 w06_mien_doi_chung :: 
+rc=3 w07_tep_trong_ten_chinh_xac :: DO:w07_tep_trong_ten_chinh_xac:_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+rc=3 w09_ho_so_thu_muc_ten_chinh_xac :: DO:w09_ho_so_thu_muc_ten_chinh_xac:CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_hs_disgdxxr/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'
+rc=3 w10_module_sep_theo_nguon_dia :: DO:w10_module_sep_theo_nguon_dia:dich doc tu dia la sub\t.txt, MODULE_SEP='/': mong ('not_measured', ['symlink']), được ('passed', [])
+rc=4 w11_v_vi_tu_symlink :: HONG:w11_v_vi_tu_symlink:AttributeError: module 'gate_output_doi_chieu_duoi_test' has no attribute 'symlink_hop_le'
+rc=3 w12_v4_ten_chinh_xac :: DO:w12_v4_ten_chinh_xac:v4 thanh phan 'X/danh-gia-gate-output-41.txt' (ntfs)

@@ -1,0 +1,164 @@
+<S>/ab6/uv/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+nền: 0/0 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  78/78 lớp lách đều có ca bắt-oan (33 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+  ok  adr_bo_luat_backtick_trong_info → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  tha_vo_dieu_kien_nhu_generation_4 → giết 43 ca đích · 3 đối chứng khác họ còn sống
+/tmp/packet_loop_test_wd3hzi1v/mut_cef0e30e3ff2fd0f/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+  ok  bo_qua_html_guard_trong_trich_xuat → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  ha_NFKC_ve_NFC → giết 7 ca đích · 3 đối chứng khác họ còn sống
+  ok  void_bo_ghi_so_nguoi_duyet → giết 1 ca đích · 3 đối chứng khác họ còn sống
+/tmp/packet_loop_test_wd3hzi1v/mut_a92679a4b8e1f1a4/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+  ok  74a_splitlines_sai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_chon_luot_cu_nhat → giết 4 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_n5_quay_ve_nho_hon → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r3_nested_suite_duplicates_ignored → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_k04_list_rong_im_lang → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_k21_nhan_hex_hoa → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r2_sha_41 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r4_conclusion_hoa → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r4_ten_nfkc → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r4_canh_bao_nfkc_doi_so → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r4_dt_head_bo_cuoi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r5_kieu_head_sha_bool → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r5_kieu_suite_null → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r5_ten_bb_hai_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r5_id_max_abs → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_r5_trung_id_status_tru_cuoi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_id_float_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_name_bool_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_head_sha_int_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_status_float_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_conclusion_dict_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_check_suite_list_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_check_suite_id_str_ep_chuoi_so_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_phan_tu_str_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_trang_str_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_check_runs_str_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t1_total_count_str_nhan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_status_lstrip_trai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_status_bo_giua_hai_phia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_conclusion_lstrip_trai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_conclusion_bo_cuoi_phai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_head_lstrip_hai_phia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_head_bo_cuoi_phai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_ten_strip_trai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_ten_bo_dau_hai_phia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_ten_sap_xep_trai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_canh_bao_rstrip_trai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_canh_bao_bo_cuoi_phai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_ten_casefold_phai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_ten_nfc_trai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_ten_bo_giua_hai_phia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_head_casefold_phai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_head_nfc_hai_phia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dt_head_bo_cuoi_phai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dedup_casefold_trai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dedup_rstrip_trai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dedup_bo_dau_phai → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t2_dedup_sap_xep_phai_hoac → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t3_id_danh_tinh_abs → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t3_suite_neo_bat_dau_yx → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t5_bat_buoc_strip → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t5_head_lop_hoa → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_run_cat_hai_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_id_max_cat_bo_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_truong_cat_hai_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_cung_ten_cat_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_max_cung_cat_bo_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_bat_buoc_khu_cat_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_khac_join_cat_xen_ke → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_trang_run_chi_cuoi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_ten_doi_so_chi_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  kg_t4_ten_mau_do_chi_hai_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+/tmp/packet_loop_test_wd3hzi1v/mut_fb3e91d5accd7f84/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+  ok  t822_m6_bo_duyet_group → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  pl_f01_bo_truc → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  pl_m3_bo_truc_vong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  pl_m6_state_cu_mat_ho → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_approve_cu_cho_adr0054 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_bo_do_first_parent → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_khong_don_tam → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_r4_own_chi_effective → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_r5_ignore_bad_attestations → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  r812_r6_encode_after_truncate → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r929_so_chu_so_tuy_y → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r834_bo_dau_nhanh_remote → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r834_bo_kiem_gate → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r834_bo_luoc_do_state → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  r834_bo_review_xong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r813_bo_ghi_quyen_day → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r813_checkpoint_ref_tuy_y → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  wp1124_k1_nhan_hai_dong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_d4_bo_han → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  d2b_mC4_bo_neo_head → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  d2b_k2_moi_symlink → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  d2b_k2_cho_ten_lke → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  d2b_readback_ops_bat_ky → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  d2b_bo_rc_git_do → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_mien_strip → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_bo_chi_doi_mode → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_bo_kiem_nguoi_mien → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  r1187_drop_tr_revision → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  r1187_drop_issue_url → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  r1187_ignore_metadata → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  r1187_drop_raw_id → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  r1187_ignore_model_conflict → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  r1187_heading_trigger_expanded → giết 1 ca đích · 8 đối chứng khác họ còn sống
+  ok  m1174_drop_witness_keyset → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_adopt_entry_preflight → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_trust_git_env_git_config_nosystem → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_drop_witness_fresh_reserved → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_source_active_positive → giết 1 ca đích · 5 đối chứng khác họ còn sống
+codex không hỗ trợ transport='machine' trên 'codex_service'
+  ok  m1174_lifecycle_legacy_unchanged → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_ungate_record_review → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_ungate_chu_kho_duyet → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_field_type_allowance → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_field_type_enrollment_initial_state_path → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_field_type_operation_source_sha256 → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_allow_preinit_without_grant → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_adoption_target_alias → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_postwrite_status → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_activity_receipt_v1 → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_r12_reused_source_sync → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_source_topology_lineage → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_owner_policy_owner → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  m1174_r25_rebind_context_generation → giết 1 ca đích · 5 đối chứng khác họ còn sống
+  ok  wp1303_target_entry_reset → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m1422_head_unchecked → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m1315_unused_predecessor_call → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_bc_bo_manh_4 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_bc_buoc_kia_moi_ket_luan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_gia_tri_la_giam → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_doc_cau_hinh_he_thong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_khoa_khop_giua_dong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_so_khop_long → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_bo_name → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_7a_master_cuc_bo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  b4_vc_nuot_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  inv_dong_trang_la_khoang_trang → giết 2 ca đích · 3 đối chứng khác họ còn sống
+/tmp/packet_loop_test_wd3hzi1v/mut_c04b5dc35cac52f2/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+  ok  t1466_fixture_ve_trung_tinh → giết 2 ca đích · 3 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  78 lớp lách đều có đột biến giết · 41 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 1904
+  đột biến         : 2131
+  lớp lách         : 78
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
+
+TỔNG: ĐẠT
+MẢNH: ca - · đột biến 4/16 · 0/0 ca · 129 lượt đột biến · carrier=không · 635s · rc=0

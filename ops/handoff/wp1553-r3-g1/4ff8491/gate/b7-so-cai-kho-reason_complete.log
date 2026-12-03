@@ -1,0 +1,10 @@
+# sổ cái tay cho hai cặp kho:reason_complete_* — đột biến thay thế ở head: dòng 149 của chon_provenance, "symlink" → "symlink__doi" (cùng phép đổi của kho, áp vào dòng đã gộp hai nhánh cũ)
+# mã: git archive 4ff8491 ops + đúng một dòng đổi · 2026-12-03T15:05:57Z
+== p312
+DO:a112_symlink:symlink tep: mong ('not_measured', ['symlink', 'provenance_0']), được ('not_measured', ['symlink__doi', 'provenance_0'])
+DO:a116_yaml_la_trong_thu_muc:(c) symlink canh provenance that: mong ('not_measured', ['symlink']), được ('not_measured', ['symlink__doi'])
+CA TAP: 0/2
+== p313
+DO:a112_symlink:symlink tep: mong ('not_measured', ['symlink', 'provenance_0']), được ('not_measured', ['symlink__doi', 'provenance_0'])
+DO:a116_yaml_la_trong_thu_muc:(c) symlink canh provenance that: mong ('not_measured', ['symlink']), được ('not_measured', ['symlink__doi'])
+CA TAP: 0/2

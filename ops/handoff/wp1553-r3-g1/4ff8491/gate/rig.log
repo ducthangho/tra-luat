@@ -1,0 +1,5 @@
+nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4 tree=b4b2e0e8f80e1c40c38082316d8554ece93b0cc1 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=24d624aa0e043119f8998031c6e70a76e8274b28 shallow=false .git=thu_muc sach=0 abbrev=7 refs=446
+uv HEAD=4ff8491cdfec97a9294a351a9c37314ba22ec0f3 tree=5508505ee40fd8817973b6eb849b8d501c8c3991 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=24d624aa0e043119f8998031c6e70a76e8274b28 shallow=false .git=thu_muc sach=0 abbrev=7 refs=446
+uv2 HEAD=4ff8491cdfec97a9294a351a9c37314ba22ec0f3 tree=5508505ee40fd8817973b6eb849b8d501c8c3991 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=24d624aa0e043119f8998031c6e70a76e8274b28 shallow=false .git=thu_muc sach=0 abbrev=7 refs=446
+2026-12-03T12:10:49Z
+2026-12-03T12:11:17Z doi cho sau khi dung: ab6/uv2 -> ab6n/uv (lan 'nhanh': buoc 1,2,3,5 + R3), ab6/nen -> ab6n/nen (R3); ab6/uv giu cho buoc 4 (manh) va buoc 7 (quet). Ly do tach: selftest chay chung clone voi manh 0 da lam lech anh chup carrier wp1174 o luot a0fa6fd.

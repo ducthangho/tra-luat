@@ -1,0 +1,6 @@
+<S>/ab9/uv/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần

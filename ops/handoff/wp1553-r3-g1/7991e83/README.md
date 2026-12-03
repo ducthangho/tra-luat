@@ -15,6 +15,13 @@ Nhánh này là SỔ SÁCH: chỉ có thư mục `ops/handoff/wp1553-r3-g1/7991e
 | Bundle | `wp1553-r3-7991e83.bundle`, 24702 byte, sha256 `907e1a1f406c5a476b299f97a8b872768c81ab8879109d00b2bf5548f9adc9ed` |
 | Executor | `session_015GtxrYYtiiFiyR9Hfmo4QE` (Claude Code, container cloud Linux) |
 
+## Trạng thái bản giao này
+
+Giao SỚM theo yêu cầu điều phối (tin 23:00Z ngày 03-12): `handoff.yaml` có đủ `prior_class_status`, bảng U/F, đường vào và điểm lệch; gate bước 1, 2,
+3, 5, 6 và phần ca của bước 4 đã xong trên `7991e83`. **Bước 7 (bộ quét ghim) và 11 mảnh đột biến CPython 3.12 của bước 4 đang chạy**, ghi `not_run`;
+kết quả sẽ thêm bằng tệp `handoff-bo-sung.yaml` ở một commit mới của nhánh này, không đổi SHA ứng viên. Windows local của executor đã có:
+`gate/windows/KET-QUA-WINDOWS.md`.
+
 ## Nhập ứng viên (M4)
 
 Cần base `f40e2f4` trong kho nhận. Bundle mang cả bốn commit, không cần bundle lượt 1.
@@ -39,7 +46,8 @@ Chạy riêng cho CPython 3.12.10 và 3.13.17, mỗi bản một venv có PyYAML
 <py> -B <thư mục này>/cong_cu/probe_bi_danh_ntfs.py <gốc ứng viên> <gốc clone 4ff8491>
 ```
 
-Điểm cần nhìn trên Windows, vì từ Linux tôi chỉ dự đoán được:
+Executor đã chạy đúng bốn lệnh này trên DESKTOP-T9R33P2 (3.12.10 và 3.13.17) theo chỉ thị chủ kho: cả bốn đạt, xem
+`gate/windows/KET-QUA-WINDOWS.md`. Base trên Windows chưa đo. Các điểm dưới đây viết TRƯỚC lượt đo ấy; giữ lại để M3 của điều phối đối chiếu:
 
 - **Vế `u.` của `w01`** (nhãn `dich co trong liet ke ma nen khong mo duoc (seam)`): kỳ vọng viết theo nền, `["symlink"]` trên Win32 (tạo `u.` ra `u`,
   đích vắng) và `["OSError"]` trên POSIX. Vế Win32 chưa từng được chạy.
@@ -65,7 +73,8 @@ rồi chạy `_ten`, `_tep_trong`, `kiem_ho_so`, `kiem_v4`, `kiem_tep` (V) và `
 - **Vế V** cần quyền tạo symlink; không tạo được thì probe ghi `KHONG_DO_DUOC` cho riêng vế ấy.
 - Đã chạy trên Linux: `gate/probe-linux.log` (nền thật: exit 3, đúng vì POSIX coi hai tên là hai mục) và `gate/probe-linux-mo-hinh.log`
   (`--mo-hinh` bọc phép đo trong seam `ntfs` của bộ test: ứng viên exit 0, `4ff8491` tái hiện 4 khoá fail-open). `--mo-hinh` chỉ để soát
-  logic của probe. **Nhánh `\\?\` của probe chưa từng chạy**: tôi không có Windows.
+  logic của probe. Nhánh `\\?\` của probe đã chạy trên Windows thật trong lượt đo của
+  executor (exit 0 ở cả hai bản).
 
 ## Tệp trong thư mục
 
@@ -76,6 +85,7 @@ rồi chạy `_ten`, `_tep_trong`, `kiem_ho_so`, `kiem_v4`, `kiem_tep` (V) và `
   `probe_bi_danh_ntfs.py`, `bien_the_d2b.py`, `ma_tran_d2b.py`, `bang_noi_dot_bien.py`, `so_quet.py`, `gate.sh`, `manh.sh`, `manh_du.sh`.
   Ba tệp `.sh` mang đường dẫn tuyệt đối của container executor: để đọc cách đo, không để chạy lại nguyên văn.
 - `nen/`: đo trên base `f40e2f4` (từ lượt 1, không đổi).
-- `gate/`: log gate mục 6 trên đúng `7991e83`; `gate/quet/`: `kq.jsonl` của bộ quét ghim ở ba vế (base, `4ff8491`, `7991e83`) và hai bản đối
-  chiếu; `gate/ca-moi-tren-ma-4ff8491.log`: ca mới chạy trên mã lượt 1 (đỏ = tái hiện W01); `gate/he-qua-hardlink.log`.
+- `gate/`: log gate mục 6 trên đúng `7991e83` (`b1`–`b6`, `manh/`, `ab-r1187/`, `cong_d2b/`, `rig.log`); `gate/quet-som/`: bộ quét ghim trên 24 đột
+  biến của các hàm đã sửa (lượt quét đủ của bước 7 chưa xong); `gate/ca-moi-tren-ma-4ff8491.log`: ca mới chạy trên mã lượt 1 (đỏ = tái hiện W01);
+  `gate/db-chi-tiet-p313.tsv`: mỗi đột biến chết ở assertion nào; `gate/he-qua-hardlink.log`; `gate/windows/`: kết quả Windows local.
 - `SHA256SUMS`: băm mọi tệp của thư mục này (trừ chính nó).

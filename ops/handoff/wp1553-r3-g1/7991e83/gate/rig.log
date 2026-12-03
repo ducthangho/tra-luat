@@ -1,0 +1,6 @@
+ab9/uv HEAD=7991e8301d847dd0c472f154c8ef1af3988244f4 tree=aba3039d0f299504cd2ced6fea7e982f5ee7b3ea origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=8ac6d585ecab9aef520b7b5afe776f5629bb3ec0 shallow=false .git=thu_muc sach=0 abbrev=7 refs=447
+ab9n/uv HEAD=7991e8301d847dd0c472f154c8ef1af3988244f4 tree=aba3039d0f299504cd2ced6fea7e982f5ee7b3ea origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=8ac6d585ecab9aef520b7b5afe776f5629bb3ec0 shallow=false .git=thu_muc sach=0 abbrev=7 refs=447
+ab9n/nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4 tree=b4b2e0e8f80e1c40c38082316d8554ece93b0cc1 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=8ac6d585ecab9aef520b7b5afe776f5629bb3ec0 shallow=false .git=thu_muc sach=0 abbrev=7 refs=447
+2026-12-03T17:15:55Z
+ab9/uv: bước 4 (mảnh) và bước 7 (quét); ab9n/uv: bước 1, 2, 3, 5 + R3; ab9n/nen: R3. Ba clone dựng trong một lệnh.
+2026-12-03T22:54:28Z GIAN DOAN: tiến trình worker/container của phiên khởi động lại trong khoảng 18:36Z–22:52Z, giết các việc còn chạy: mảnh đột biến P312 (0, 6–15) và bộ quét bước 7. Việc đã có dòng rc trong manh.tong GIỮ NGUYÊN (manh.sh bỏ qua việc đã xong). Chạy tiếp phần thiếu trên CÙNG clone ab9/uv (sạch, HEAD 7991e83): 11 mảnh đột biến P312 và bộ quét chạy lại TỪ ĐẦU (kết quả dở chuyển sang quet-uv-dang-do-1/).

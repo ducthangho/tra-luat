@@ -1,0 +1,27 @@
+# ca của 7991e83 chạy trên MÃ SẢN PHẨM 4ff8491 (git archive 4ff8491 ops + tệp test của 7991e83) · 2026-12-03T23:12:40Z
+== p312
+DO:w01_k2_link_ngoai_yaml_theo_v:dich co trong liet ke ma nen khong mo duoc (seam): mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+DO:w13_dung_muc_kiem_ho_so_thanh_phan:kiem_ho_so 'xb' duoi seam 'xb': []
+DO:w14_dung_muc_kiem_ho_so_thu_muc:kiem_ho_so 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+DO:w15_dung_muc_kiem_v4_thanh_phan:kiem_v4 'xb' duoi seam 'xb': []
+DO:w16_dung_muc_kiem_v4_thu_muc:kiem_v4 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+DO:w17_dung_muc_v:la_tep_thuong cua V nhan ten khong gan duoc 't.txtb'
+DO:w18_dung_muc_readback:duoi seam: ten khop khong gan duoc voi dung mot muc
+DO:w19_dung_muc_walk:duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+DO:w21_dung_muc_cli:CLI, thu muc provenance duoi seam: rc=0 'DAT /tmp/godc_hs_dgcrq640/pr9001-sai-land-evidence.yaml (0 vi phạm)\n'
+DO:w22_nen_khong_cap_dinh_danh:thu muc mot muc, st_ino 0: frozenset({'t.txt'})
+CA TAP: 2/13
+== p313
+DO:w01_k2_link_ngoai_yaml_theo_v:dich co trong liet ke ma nen khong mo duoc (seam): mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+DO:w13_dung_muc_kiem_ho_so_thanh_phan:kiem_ho_so 'xb' duoi seam 'xb': []
+DO:w14_dung_muc_kiem_ho_so_thu_muc:kiem_ho_so 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+DO:w15_dung_muc_kiem_v4_thanh_phan:kiem_v4 'xb' duoi seam 'xb': []
+DO:w16_dung_muc_kiem_v4_thu_muc:kiem_v4 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+DO:w17_dung_muc_v:la_tep_thuong cua V nhan ten khong gan duoc 't.txtb'
+DO:w18_dung_muc_readback:duoi seam: ten khop khong gan duoc voi dung mot muc
+DO:w19_dung_muc_walk:duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+DO:w21_dung_muc_cli:CLI, thu muc provenance duoi seam: rc=0 'DAT /tmp/godc_hs_1u559pkc/pr9001-sai-land-evidence.yaml (0 vi phạm)\n'
+DO:w22_nen_khong_cap_dinh_danh:thu muc mot muc, st_ino 0: frozenset({'t.txt'})
+CA TAP: 2/13

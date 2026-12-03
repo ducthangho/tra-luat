@@ -1,0 +1,3 @@
+# hệ quả đã khai của ràng buộc đúng mục (7991e83): hai tên hardlink cùng một tệp trong MỘT thư mục đều bị loại; tên khác không ảnh hưởng
+liệt kê: ['a', 'b', 'c', 'sub'] · _ten: ['c', 'sub']
+_tep_trong a: None · b: None · c: True

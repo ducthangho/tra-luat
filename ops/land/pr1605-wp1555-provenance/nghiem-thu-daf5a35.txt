@@ -1,0 +1,20 @@
+# nghiem thu doc lap tren merge daf5a359362274c9f0502ee32e74c24529bf352e (2026-12-03T13:26:36Z, clone sach, core.abbrev 7)
+HEAD daf5a359362274c9f0502ee32e74c24529bf352e tree 72809a83ce3ffe651ec2fcd35224baa54c269b74 cha 1d1b997bfbf2fc305caf06efc25312d18d7e89aa 639f37258d990e13f13ce88d1c9a689a5c862675
+## numstat
+1	1	.claude/skills/land-packets/SKILL.md
+2	2	docs/PROTOCOL_DA_PHIEN.md
+5	2	docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+1	1	docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md
+blob .claude/skills/land-packets/SKILL.md merge=168db43fa71665e028e982a698caafeb54d0d26b head=168db43fa71665e028e982a698caafeb54d0d26b
+blob docs/PROTOCOL_DA_PHIEN.md merge=3c643c975e85aa5848e7f8b1dd3178a10a533633 head=3c643c975e85aa5848e7f8b1dd3178a10a533633
+blob docs/adr/0060-dieu-kien-merge-va-moc-ready.md merge=a3e3f12678db34e202c335929ca60fec0b37eaf6 head=a3e3f12678db34e202c335929ca60fec0b37eaf6
+blob docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md merge=c0b4aa26c47d671b40c393419f53db28fbad99bb head=c0b4aa26c47d671b40c393419f53db28fbad99bb
+diff-check rc=0
+adr-song: sạch — 67 ADR trên đĩa, 67 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])
+adr-song rc=0
+doctrine-scan: sạch — đã quét 12 tệp, 0 chỗ chép doctrine
+doctrine-scan rc=0
+doc-claims ok True flags 0
+land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182
+TỔNG: ĐẠT
+release-verify ok True 187 187 []

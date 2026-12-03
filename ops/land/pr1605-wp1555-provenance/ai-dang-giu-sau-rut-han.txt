@@ -1,0 +1,5 @@
+# ai-dang-giu sau rut han lease wp1555 (clone moi, fetch '+refs/heads/*', may chu 418 = cuc bo 418, thieu 0; lan do dau rc 12 NHANH_CUC_BO_TUT_SAU, sua bang git branch -f master roi do lai)
+.claude/skills/land-packets/SKILL.md rc=0 NGƯỜI_GIỮ 0: không có 
+docs/PROTOCOL_DA_PHIEN.md rc=0 NGƯỜI_GIỮ 0: không có 
+docs/adr/0060-dieu-kien-merge-va-moc-ready.md rc=0 NGƯỜI_GIỮ 0: không có 
+docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md rc=0 NGƯỜI_GIỮ 0: không có 

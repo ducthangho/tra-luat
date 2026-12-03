@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 5,
+    "executor_attempts": 6,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -89,7 +89,7 @@
     "ruleset_change"
   ],
   "attempts_used": 5,
-  "limits_note": "executor 5/5 đã dùng (lượt 3 vẫn tính; lượt 5 bị restart container ~09:17Z, resume cùng phiên Codex, vẫn tính lượt 5 — owner direct ~09:23Z); trần executor giữ 5/5; trần sensitive 6 tệp/900 dòng thêm (owner direct ~09:35Z)",
+  "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
     "planned:ops/specs/wp1521-r1/do/"
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 5,
+      "len": 6,
       "lan": [
         {
           "tu": 3,
@@ -115,6 +115,12 @@
           "len": 5,
           "ly_do": "lượt 2 (Codex) dừng preflight vì sandbox workspace-write gắn .git chỉ đọc, không sinh mã; tính 2. Lượt 3 theo phương án (A): Codex sửa không commit, điều phối đối chiếu sha256 git diff + tree rồi commit đúng cây với trailer tác giả Codex; không danger-full-access",
           "nguon": "owner direct message in coordinator session 2026-12-03 ~05:27Z"
+        },
+        {
+          "tu": 5,
+          "len": 6,
+          "ly_do": "review Claude lượt 2 trên H2 e6b77a2 request_changes: G01 P1 (kill-signal-from-swallowed-exception, tái diễn), G03 P2, G02/G04 P3; executor đã dùng 5/5",
+          "nguon": "owner direct answer in debt coordinator session 2026-12-03 ~10:10Z: '+1 lượt vá G01–G04'"
         }
       ]
     },

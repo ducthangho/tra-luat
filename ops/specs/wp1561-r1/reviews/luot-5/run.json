@@ -1,0 +1,79 @@
+{
+  "version": "1.6.2",
+  "run_id": "0bcc24ec88924e72b383fe8de6a3934c",
+  "short_id": "0bcc24ec",
+  "ten": "wp1561-spec-review-5",
+  "lenh": {
+    "chuong_trinh": "bash",
+    "so_doi_so": 2,
+    "van_tay": "03a9ac08ede23038"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-03T06:05:18.626512+00:00",
+  "ket_thuc_utc": "2026-12-03T06:14:35.233517+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 7508,
+  "khoa_danh_tinh": "linux:404596",
+  "workspace": "/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/sr1561-5/src",
+  "head": "2148ba98d420b75b3b20d349307313f9d8451ae0",
+  "ref": "ops/wp1561-r1",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "a69ef655ab13752eb7b345ff0eecd4f52a400cbb613590880e7c1f69dc638481",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=308B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "Claude trust=true"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
+  "thuc_thi_duong_dan": "/usr/bin/bash",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": false,
+  "checkpoint_sha256": "f0392d7ee6134e853f34876aba8ce0b42d42fdfc7160baaafd647c28e89881b5",
+  "prompt_ban_chup": "/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/sr1561-5/runs/0bcc24ec/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.002,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 556.607,
+  "log_bam_luc_utc": "2026-12-03T06:14:35.237302+00:00",
+  "stdout_byte": 25140,
+  "stdout_sha256": "0f59dbc53bf48e2ae3f447d1d00d6cb54c06906dfcc83c397a1a4822e973328e",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

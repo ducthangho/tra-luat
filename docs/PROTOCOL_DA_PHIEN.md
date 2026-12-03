@@ -1595,7 +1595,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0057` | Máy Windows local của chủ kho dùng khi online theo chỉ thị chủ kho 29-10-2026; đã chạy local thì vá lỗi local do diff trước merge; cộng thêm, không thay check bắt buộc CI; phạm vi và khoá sửa bởi `ADR-0058` | Accepted | không cổng — kỷ luật executor |
 | `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted | không cổng — kỷ luật executor |
 | `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted | không cổng — kỷ luật executor |
-| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062` | `packet_loop.py` `kiem-merge` (K0–K7), `kiem-dong-wp` (D1–D4) |
+| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062` | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D4 và D2b) |
 | `ADR-0061` | Không ghi được trạng thái "credential Codex bị từ chối": chấp nhận vĩnh viễn khả năng probe lặp khi state còn đọc được mà chưa nhớ danh tính ấy (nợ #825); cả ba lối báo lỗi ghi có lý do riêng; không dựng chỗ lưu dự phòng | Accepted | có nhắc: `launcher.py`×4 (hàm/tên nợ, chưa chứng minh cổng đọc quyết định); việc chấp nhận sống bằng kỷ luật đọc |
 | `ADR-0062` | ADR-0060 mặc định cho packet chưa merge, đóng băng ADR-0054 và chuyển ba bất biến push vào protocol | Accepted | `packet_loop.py` `kiem-merge` K1 |
 | `ADR-0063` | Nguồn spec ghim OID, human audit riêng và chuyển tiếp candidate lịch sử có owner disposition | Accepted — hiệu lực từ land trên first-parent master | `packet_loop.py` `kiem-merge` K1/K4 |
@@ -1684,7 +1684,7 @@ Native report nằm trong log step hiện có trước tổng cuối, kèm produ
 before/after và capability facts. Windows main giữ legacy +12 pure IDs; focused
 Windows có13 IDs và một pure unit oracle riêng. Non-Linux report luôn ineligible.
 Fixture/overlay pass không thay native Linux proof, Windows proof, independent
-review/audit, K0–K7, full Linux M9 hoặc target canary sau land.
+review/audit, K0–K7 và K2b, full Linux M9 hoặc target canary sau land.
 
 
 <!-- WP1174 scoped consumer: implementation notes, authority remains the frozen contract. -->

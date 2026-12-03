@@ -22,6 +22,9 @@
 - r5 (sau Review Rescue Checkpoint thứ hai, lượt 5, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r5.md`): NFC, văn bản
   rỗng, ngân sách/ký tự và chốt trước model gom một hàm `llm_route.van_ban_truoc_model`; số Điều đọc từ tiêu đề tự NFC; token
   từ nối trong cụm trích dẫn không được đếm (có ca khoá). Nợ đã khai: nhãn gõ tay dạng chữ trong điểm .docx đánh số tự động.
+- r6 (sau Review Rescue Checkpoint thứ ba, lượt 6, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r6.md`): thêm ca vượt
+  ngân sách đo đúng lý do. Nợ đã khai mở rộng: bộ chọn Điều NFD trên đường `<số hiệu>` áp cho mọi từ nối (sửa ở packet riêng
+  ngay sau #1604); nhãn gõ tay mọi dạng (chữ/số, nhiều cấp) trong điểm .docx đánh số tự động.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

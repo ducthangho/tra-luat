@@ -2632,6 +2632,9 @@ def ca_wp1604_luot5(m):
     bang(m.van_ban_truoc_model("")[1] == "van ban rong", f"van ban rong phai chan: {m.van_ban_truoc_model('')!r}")
     _la = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài\u200b liệu.")[1]
     bang(_la is not None and "khong doc an toan" in _la, f"ky tu ngoai danh sach (duong tho) phai chan: {_la!r}")
+    # Lượt 6 F3: ngân sách đọc đo RIÊNG (toàn ký tự cho phép) — lý do phải là vượt trần, không phải lý do của tầng sau.
+    _ns = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là " + "t" * 400_000 + ".")[1]
+    bang(_ns is not None and "vuot tran" in _ns, f"vuot ngan sach phai chan dung ly do: {(_ns or '')[:120]!r}")
     # Đường cấu trúc .docx: chốt ký tự không áp lên văn bản (ranh giới từ cấu trúc), chỉ còn chốt hai vế trên khoản.
     bang(m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài\u200b liệu.", [(1, "Hồ sơ là tài liệu.")])[1] is None,
          "duong cau truc khong ap chot ky tu len van ban")
@@ -3120,6 +3123,7 @@ DOT_BIEN = [
     ("wp1604_l4_diem_kem_nhan", ('        dn_nd = "\\n".join([dong[0], *k[3]])', '        dn_nd = "\\n".join(dong)'), "ca_wp1604_luot1"),
     ("wp1604_l5_bo_nfc", ("    vb = chuan_nfc(van_ban)\n    if not vb:", "    vb = str(van_ban)\n    if not vb:"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_rong", ('    if not vb:\n        return vb, "van ban rong"', '    if False:\n        return vb, "van ban rong"'), "ca_wp1604_luot5"),
+    ("wp1604_l6_bo_ngan_sach", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = ky_tu_ngoai_danh_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_ky_tu", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_ky_tu_ca_cau_truc", ("    if khoan is None:\n        la = vuot_ngan_sach(vb)", "    if True:\n        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_chot", ("    return vb, chot_truoc_model(vb, khoan)", "    return vb, None"), "ca_wp1604_luot5"),

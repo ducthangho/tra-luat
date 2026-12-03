@@ -5327,7 +5327,7 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
     ("wp1599_p12_dau_tu_van_ban", _test('    if het_han:\n        return ' + '"HET_HAN"\n', '    if het_han or any(d.startswith(DAU_HET_HAN) for d in dau_ra.splitlines()):\n        return "HET_HAN"\n'), _T56D),
     ("wp1599_p13_han_ngoai_khong_bat", _test("        except subprocess.TimeoutExpired as e:\n            rc, ra = " + "None,", "        except ZeroDivisionError as e:\n            rc, ra = None,"), _T56D),
     ("wp1599_p14_hang_tong_bo_uu_tien", _test('tong = "HET_HAN" if "HET_HAN" in xau ' + "else xau[0]", "tong = xau[0]"), _T56D),
-    ("wp1599_p15_bo_kenh_rieng", _test("    if kenh:\n        with open(kenh, " + '"a", encoding="utf-8") as f:', "    if False:\n        with open(kenh, \"a\", encoding=\"utf-8\") as f:"), _T56D),
+    ("wp1599_p15_bo_kenh_rieng", _test("    if kenh:\n        with open(kenh, " + '"a", encoding="utf-8", errors="replace")', '    if False:\n        with open(kenh, "a", encoding="utf-8", errors="replace")'), _T56D),
     ("wp1599_p17_kenh_ma_hoa_nghiem", _test('encoding="utf-8", ' + 'errors="replace") as f:   # r3', 'encoding="utf-8") as f:   # r3'), _T56D),
     ("wp1599_p18_bo_xoa_kenh", _test("    finally:\n        os.unlink(" + "kenh)\n    return rc, ra, het", "    finally:\n        pass\n    return rc, ra, het"), _T56D),
     ("wp1599_p16_nuot_loi_stderr_bo", _test("    except OSError:\n        " + "pass\n", "    except ZeroDivisionError:\n        pass\n"), _T56D),

@@ -279,7 +279,7 @@ lease_until: '2026-12-03T12:59:00Z'
 lease_expires_at_utc: '2026-12-03T12:59:00Z'
 max_lease_hours: 8
 revision_ly_do: 'Gia han de land theo quyet dinh chu kho 03-12-2026; khong doi hanh vi. Lease r46 da het han nen khong viet bia mo vao no.'
-review_calls_limit: 46
+review_calls_limit: 47
 review_calls_used_truoc: 46
 inference_calls_limit: 0
-review_calls_ghi_chu: 'Tong da dung 46/46. r46-r47 KHONG goi Codex. Lop can-tai-nguyen-doc-nguon chuyen Issue #1571 (mien tru chu kho #1525 comment 7210498899).'
+review_calls_ghi_chu: 'Tong da dung 46/46 toi r46. Chu kho 03-12-2026: Nang tran len 47, dang @codex review luon. Dong y de xuat K3, K4 - mot luot review offline tren dung head land (luot 47). Lop can-tai-nguyen-doc-nguon chuyen Issue #1571 (mien tru chu kho #1525 comment 7210498899).'

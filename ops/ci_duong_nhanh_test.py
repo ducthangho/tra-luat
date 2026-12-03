@@ -2472,7 +2472,8 @@ def t56d_phan_hang_het_han_khong_thanh_giet():
         bang(Path(kenh).read_text(encoding="utf-8").splitlines() == [f"{DAU_HET_HAN} lenh-gia 7"],
              f"dau phai vao kenh du stderr hong: {Path(kenh).read_text(encoding='utf-8')!r}")
         Path(kenh).write_text("", encoding="utf-8")
-        with mock.patch.dict(os.environ, {BIEN_KENH_HET_HAN: kenh}):   # r3: ten lenh mang byte khong giai ma duoc (surrogateescape)
+        with mock.patch.dict(os.environ, {BIEN_KENH_HET_HAN: kenh}), \
+                mock.patch.object(os, "write", lambda *a: 0):   # r3 (surrogateescape); W1: khong ro dau ra stderr pha CA
             try:
                 ghi_dau_het_han(subprocess.TimeoutExpired(["/x/l\udcffenh"], 7))
                 loi = None

@@ -1875,13 +1875,13 @@ YAML_VO_1460 = (("RecursionError", b"[" * 512 + b"0" + b"]" * 512), ("KeyError",
 KHE_1460 = sys.version_info < (3, 14)  # F02-R3: «khe» đo có ở 3.11.18/3.12.3/3.12.13/3.13.18; 3.14.6 KHÔNG có. wp1521 K3: KHÔNG còn là cổng — chỉ là lời khai theo phiên bản; cổng nay là PHÉP ĐO `do_khe_1460`
 # K3: trạng thái thứ ba; KHONG_KHE chỉ thêm nền ĐÃ ĐO qua packet có review (1e).
 class EpBoolBoQua1460(TypeError): pass
-BO_QUA_1460 = type("BoQua1460", (), {"__bool__": lambda s: (_ for _ in ()).throw(EpBoolBoQua1460()), "__repr__": lambda s: "BO_QUA_1460"})()
+BO_QUA_1460 = type("BoQua1460", (), {"__bool__": lambda s: (_ for _ in ()).throw(EpBoolBoQua1460("BO_QUA_1460")), "__repr__": lambda s: "BO_QUA_1460"})()
 KHONG_KHE_1460, SO_DO_SAU_1460, _KHE_DO, _DOC_1460 = frozenset(), 43, {}, pathlib.Path.read_bytes
 _LOI_KHE_1460 = {}  # ngoại lệ gốc, không đổi schema bốn trường của phép đo
 V_CO_DINH_1460 = (".claude/dev/ci_dang_ky_test.py", ".github/workflows/ci.yml", "requirements.txt")
 CON_1460 = ("import importlib.util as u, pathlib, sys\nsys.dont_write_bytecode = True\ns = u.spec_from_file_location('ci_dang_ky_con', sys.argv[1])\nM = u.module_from_spec(s)\n"
             "s.loader.exec_module(M)\nM.WF_DOT_BIEN_DU, M.CI_WORKFLOW, M.THU_MUC_HOP_DONG = map(pathlib.Path, sys.argv[2:5])\ntry:\n    k = M.ket_qua_ca_1460(sys.argv[5])\n"
-            "    sys.exit(5 if k is M.BO_QUA_1460 else 0 if k else 1)\nexcept Exception as e:\n    sys.exit(3 if type(e).__name__ == sys.argv[6] else 4)\n")
+            "    sys.exit(5 if k is M.BO_QUA_1460 else 0 if k else 1)\nexcept Exception as e:\n    print(type(e).__name__ + ': ' + str(e), file=sys.stderr)\n    sys.exit(3 if type(e).__name__ == sys.argv[6] else 4)\n")
 
 def nen_1460():
     import importlib.metadata
@@ -1894,7 +1894,8 @@ def do_khe_1460(chi=None):
     chi = tuple(_KHE_DO["quet"] if chi is None else chi)
     for t in chi:
         if t not in _KHE_DO:
-            try: _KHE_DO[t] = _KHE_DO["quet"][t]()
+            _LOI_KHE_1460[t] = []  # chỉ lượt đo được nhớ mới ghi map; quét trực tiếp giữ lỗi trong list riêng
+            try: _KHE_DO[t] = _KHE_DO["quet"][t](loi_goc=_LOI_KHE_1460[t])
             except Exception as e:
                 _LOI_KHE_1460[t] = [e]
                 _KHE_DO[t] = dict(tran=0, dat_het=False, so_do_sau=0, loi=type(e).__name__)
@@ -2058,14 +2059,28 @@ def _buoc_chay(steps, hong):
 
 
 # wp1521: ca cô lập; spy chỉ thay lệnh kiểm/runner, quyết định/tổng hợp/Git/bytes là mã thật.
-K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", "bo-dau", "bo-xanh", "nem", "thieu", "con-ma5", "cha-ma5", "do-mot-lan", "quet-nem", "do-nem", "cache-ban-sao", "dich-bo", "bool-bo", "do-iterator", "do-dich", "do-boc")
+K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", "bo-dau", "bo-xanh", "nem", "thieu", "con-ma5", "cha-ma5", "do-mot-lan", "quet-nem", "do-nem", "cache-ban-sao", "dich-bo", "bool-bo", "do-iterator", "do-dich", "do-boc", "hainguon", "hang-dung", "hang-sai", "hang-ngoai", "hang-dau", "hang-dai", "json-ngoai")
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport")
 
 
 def ca_wp1521():
-    return {f"wp1521-{k}-{t}": lambda k=k, t=t: con_1521(k, t) for k, ds in (("k3", K3_1521), ("k5", K5_1521)) for t in ds} | {"wp1521-" + n: lambda n=n, m=(n, sua, ca, "TIN_DUNG_GIA"): (lambda h: h.startswith("TIN_DUNG_GIA (") and ("NameError" if n.startswith("loi-k5") or n.startswith("loi-do") else "mã thoát 4" if n in ("loi-con", "loi-con-ma5", "loi-cha-ma5") else n.split("-")[1]) in h)(dot_bien_wp1460([m])[0][3]) for n, sua, ca in LOI_VO_CAN_1521}
+    return {f"wp1521-{k}-{t}": lambda k=k, t=t: con_1521(k, t) for k, ds in (("k3", K3_1521), ("k5", K5_1521)) for t in ds} | {"wp1521-" + n: lambda n=n, sua=sua, ca=ca: ca_loi_1521(n, sua, ca) for n, sua, ca in LOI_VO_CAN_1521 + META_VO_CAN_1521}
+
+
+def dung_hang_1521(hang, dung, sai=("GIET", "SONG")):
+    """Một chốt chung cho mọi ca meta: chỉ sai ĐÚNG lý do mới đỏ; hạng khác phải giữ nguyên trong ngoại lệ."""
+    if dung(hang): return True
+    if hang in sai: return False
+    raise RuntimeError(f"phân hạng ngoài kỳ vọng: {hang}")
+
+
+def ca_loi_1521(n, sua, ca):
+    dau = "vo can " + hashlib.sha256(n.encode()).hexdigest()[:12]
+    sua = tuple((cu, moi.replace("vo can", dau)) for cu, moi in sua)
+    hang = dot_bien_wp1460([(n, sua, ca, "TIN_DUNG_GIA")])[0][3]
+    return dung_hang_1521(hang, lambda h: h.startswith("TIN_DUNG_GIA (") and dau in h)
 
 
 def con_1521(k, t):
@@ -2079,19 +2094,60 @@ def con_1521(k, t):
         err = r.stderr.decode("utf-8", "replace")
         bao = "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink" if "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink" in err else ""
         raise RuntimeError(f"ca {k}/{t}: {r.returncode}: {bao} {err[-120:]}")
-    return json.loads(r.stdout) is True
+    kq = json.loads(r.stdout)
+    if type(kq) is not bool: raise RuntimeError(f"kết quả ca {k}/{t} ngoài bool: {kq!r}")
+    return kq
 
 
 def thu_k3_1521(t):
     global do_khe_1460, KHONG_KHE_1460
     a, b = "dau-job", "bien-nhan-xanh"
+    if t.startswith("hang-"):
+        hang = "TIN_DUNG_GIA (NameError: vo can khac)"
+        mong = {"hang-dung": True, "hang-sai": False}.get(t, "raise")
+        if t == "hang-sai": hang = "GIET"
+        if t == "hang-dai":
+            e = KeyError("x" * 220 + " vo can dai")
+            hang = phan_hang_dot_bien(lambda _: (_ for _ in ()).throw(e), "ca", TinHieuChotCa)
+            return dung_hang_1521(hang, lambda h: h == f"TIN_DUNG_GIA (KeyError: {e})", (f"TIN_DUNG_GIA (KeyError: {e})"[:200],))
+        try:
+            if t == "hang-dau":
+                globals()["dot_bien_wp1460"] = lambda ms: [("n", "ca", "TIN_DUNG_GIA", hang)]
+                r = ca_loi_1521("khac", (), "ca")
+            else: r = dung_hang_1521(hang, lambda h: t == "hang-dung")
+        except RuntimeError as e:
+            nem_loi_1460([e], lambda x: type(x) is RuntimeError and x.args == (f"phân hạng ngoài kỳ vọng: {hang}",))
+            return mong == "raise"
+        return r is mong
+    if t == "json-ngoai":
+        subprocess.run = lambda *a, **kw: subprocess.CompletedProcess(a, 0, b"null", b"")
+        try: con_1521("k3", "json")
+        except RuntimeError as e:
+            nem_loi_1460([e], lambda x: type(x) is RuntimeError and x.args == ("kết quả ca k3/json ngoài bool: None",))
+            return True
+        return False
+    if t == "hainguon":
+        ca_wp1460(lambda _: False)
+        quet, e = _KHE_DO["quet"][a], RecursionError("hainguon riêng")
+        _KHE_DO["quet"][a] = lambda **kw: quet(lambda thu, w: (_ for _ in ()).throw(e), **kw)
+        r = do_khe_1460([a])[a]
+        nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)
+        ca = "wp1460-con-khong-vo-thu-quet-bien-de-quy-" + a
+        with contextlib.redirect_stdout(io.StringIO()):
+            truoc = phan_hang_dot_bien(chay_ca_dich, ca, TinHieuChotCa)
+            quet()  # lượt trực tiếp lành không được thay ngoại lệ của bản ghi đã nhớ
+            sau = phan_hang_dot_bien(chay_ca_dich, ca, TinHieuChotCa)
+        return all([dung_hang_1521(h, lambda h: h == "GIET", ("SONG", "TIN_DUNG_GIA (RuntimeError: lỗi vô can: RecursionError)")) for h in (truoc, sau)]) and r == dict(tran=0, dat_het=True, so_do_sau=0, loi="RecursionError")
     if t == "bool-bo":
         try: bool(BO_QUA_1460)
-        except EpBoolBoQua1460: return True
+        except EpBoolBoQua1460 as e:
+            nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))
+            return True
         return False
     if t == "dich-bo":
         globals()["ca_wp1460"] = lambda ten: {ten: BO_QUA_1460}
-        return phan_hang_dot_bien(chay_ca_dich, "bo", TinHieuChotCa) == "TIN_DUNG_GIA (RuntimeError: ca đích bị bỏ qua: bo)"
+        return dung_hang_1521(phan_hang_dot_bien(chay_ca_dich, "bo", TinHieuChotCa),
+            lambda h: h == "TIN_DUNG_GIA (RuntimeError: ca đích bị bỏ qua: bo)", ("GIET", "SONG", "TIN_DUNG_GIA (EpBoolBoQua1460: BO_QUA_1460)"))
     if t == "cache-ban-sao":
         _KHE_DO[a] = dict(tran=0, dat_het=True, so_do_sau=43, loi=None)
         _LOI_KHE_1460[a] = [ValueError("chỉ thuộc module nguồn")]
@@ -2100,7 +2156,7 @@ def thu_k3_1521(t):
             return m._KHE_DO == {} and m._KHE_DO is not _KHE_DO and m._LOI_KHE_1460 == {} and m._LOI_KHE_1460 is not _LOI_KHE_1460
     if t == "do-nem":
         e = ValueError("do")
-        _KHE_DO["quet"] = {a: lambda: (_ for _ in ()).throw(e)}
+        _KHE_DO["quet"] = {a: lambda **kw: (_ for _ in ()).throw(e)}
         r = do_khe_1460()[a]
         nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)  # do-nem
         return _LOI_KHE_1460.get(a) == [e] and r == dict(tran=0, dat_het=False, so_do_sau=0, loi="ValueError")
@@ -2110,11 +2166,12 @@ def thu_k3_1521(t):
             import jsonschema
             cu = jsonschema.Draft202012Validator.is_valid
             e = ValueError("do")
-            r = _KHE_DO["quet"][a](lambda thu, w: (_ for _ in ()).throw(e))
-            nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)  # quet-nem
-            return _LOI_KHE_1460.get(a) == [e] and r["loi"] == "ValueError" and r["so_do_sau"] == 0 and jsonschema.Draft202012Validator.is_valid is cu
+            loi = []
+            r = _KHE_DO["quet"][a](lambda thu, w: (_ for _ in ()).throw(e), loi_goc=loi)
+            nem_loi_1460(loi, lambda x: x is e)  # quet-nem
+            return loi == [e] and r["loi"] == "ValueError" and r["so_do_sau"] == 0 and jsonschema.Draft202012Validator.is_valid is cu
         goi = []
-        _KHE_DO["quet"] = {x: lambda x=x: goi.append(x) or dict(tran=1, dat_het=True, so_do_sau=43, loi=None) for x in (a, b)}
+        _KHE_DO["quet"] = {x: lambda x=x, **kw: goi.append(x) or dict(tran=1, dat_het=True, so_do_sau=43, loi=None) for x in (a, b)}
         if t in ("do-dich", "do-boc"):
             cu = do_khe_1460; do_khe_1460 = lambda chi=None: goi.extend(_KHE_DO["quet"] if chi is None else chi) or cu(chi)
             subprocess.run = lambda *a, **kw: subprocess.CompletedProcess(a, 0)
@@ -2135,8 +2192,9 @@ def thu_k3_1521(t):
         ca_wp1460(lambda _: False)
         # Q6: đo THẬT hai kiểu sai trước khi đưa tran=0 vào chuỗi.
         for x in (a, b):
-            d[x] = _KHE_DO["quet"][x](lambda thu, w: (0, thu(w)[1], "") if t == "rc-sai" else (1, {}, ""))
-            nem_loi_1460(_LOI_KHE_1460.get(x, ()))
+            loi = []
+            d[x] = _KHE_DO["quet"][x](lambda thu, w: (0, thu(w)[1], "") if t == "rc-sai" else (1, {}, ""), loi_goc=loi)
+            nem_loi_1460(loi)  # rc/schema
             if d[x]["dat_het"] or d[x]["so_do_sau"] != 43 or d[x]["loi"] is not None: return False
             d[x]["tran"] = 0
     if t == "nem": d[a]["loi"] = "ValueError"
@@ -2162,7 +2220,9 @@ def thu_k3_1521(t):
     subprocess.run = chay
     try:
         with contextlib.redirect_stdout(out): tong_hop_wp1460(lambda n, ok: kq.update({n: ok}), lambda n: n in ca, bang)
-    except EpBoolBoQua1460: return False  # chỉ lỗi ép CHÍNH sentinel, không nuốt TypeError vô can
+    except EpBoolBoQua1460 as e:
+        nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))
+        return False  # chỉ lỗi ép CHÍNH sentinel, không nuốt lỗi cùng lớp nhưng khác dấu
     dong = out.getvalue().splitlines()
     mong = {n: t == "co-khe" or n == doi_chung for n, x in ca.items() if x not in bo}
     mong.update({"wp1460-dot-bien-" + n: True for n, x in ten.items() if x not in bo})
@@ -2198,7 +2258,7 @@ def thu_k5_1521(t):
             subprocess.run = lambda *a, **kw: subprocess.CompletedProcess(a, 1, b"", (msg + "\n" + "trace\n" * 100 + "PermissionError: quyen").encode())
             try: con_1521("k5", "symlink-0")
             except RuntimeError as e:
-                if not str(e).startswith("ca k5/symlink-0: 1:"): raise
+                if not str(e).startswith("ca k5/symlink-0: 1:") or not str(e).endswith("PermissionError: quyen"): raise
                 return msg in str(e)
             return False
         finally: subprocess.run = cu
@@ -2211,7 +2271,7 @@ def thu_k5_1521(t):
                 try:
                     with contextlib.redirect_stderr(err): tao_symlink_1521(pathlib.Path(td, "alias"), td, True)
                 except (OSError, NotImplementedError) as x:
-                    if x is not e and not (t.endswith("api") and type(x) is NotImplementedError): raise
+                    if x is not e and not (t.endswith("api") and type(x) is NotImplementedError and x.args == ("Path.symlink_to không có",)): raise
                     thay = x
             finally: pathlib.Path.symlink_to = cu
             return thay is not None and "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink" in err.getvalue()
@@ -2677,7 +2737,7 @@ def ca_wp1460(chi=None):
         return [_gt_du(v) for v in (x, {"a": x}, "a", 7, 1.5, True, None)] == ["<list>", "<dict>", "'a'", "7", "1.5", "True", "None"]
     them("wp1460-thu-gia-tri-ly-do-khong-de-quy", gt_khong_de_quy)
 
-    def quet_bien(dat, thu_gia=None, ten=None):
+    def quet_bien(dat, thu_gia=None, ten=None, loi_goc=None):
         """F02-R3 (ca có ĐO): quét độ sâu quanh GIỚI HẠN ĐỌC của bộ phân tích JSON trên CHÍNH nền đang chạy (tìm nhị phân, không ghi cứng số). Ở MỌI độ sâu lệnh thu
         phải thoát 1 + biên nhận không xanh hợp lệ; và ÍT NHẤT MỘT độ sâu phải làm `is_valid` THẬT của jsonschema NÉM trong lệnh thu (dấu trong `dang` còn lại ⇔ lời
         gọi không trả về) — quét mà không chạm giới hạn thì ca không đo gì ⇒ ĐỎ."""
@@ -2694,7 +2754,6 @@ def ca_wp1460(chi=None):
             return r
         jsonschema.Draft202012Validator.is_valid = do
         so, loi = 0, None
-        _LOI_KHE_1460.pop(ten, None)
         try:
             for d in range(lo - 40, lo + 3):
                 w = luot()
@@ -2705,14 +2764,14 @@ def ca_wp1460(chi=None):
                 so += 1
         except Exception as e:  # wp1521 1c: ghi lớp lỗi, không coi thiếu phép đo là đạt
             loi = type(e).__name__
-            _LOI_KHE_1460[ten] = [e]
+            if loi_goc is not None: loi_goc.append(e)
         finally:
             jsonschema.Draft202012Validator.is_valid = goc
         return dict(tran=tran, dat_het=dat_het, so_do_sau=so, loi=loi)
     _td0 = f"dau-job-{RUN}-1-{JOB_DU}"
     for _t, _f in (("dau-job", lambda w, s: w["kho"][_td0].update({"dau-job.json": w["kho"][_td0]["dau-job.json"].replace(json.dumps(CAY).encode(), s.encode())})),
                    ("bien-nhan-xanh", lambda w, s: (bg(w, JOB_DU).update(started_at="@SAU@"), w.update(thay=('"@SAU@"', s))))):
-        _KHE_DO.setdefault("quet", {})[_t] = lambda thu_gia=None, _f=_f, _t=_t: quet_bien(_f, thu_gia, _t)
+        _KHE_DO.setdefault("quet", {})[_t] = lambda thu_gia=None, loi_goc=None, _f=_f, _t=_t: quet_bien(_f, thu_gia, _t, loi_goc)
         them(f"wp1460-thu-quet-bien-de-quy-{_t}", lambda _t=_t: quyet_khe_1460(do_khe_1460([_t])[_t], "wp1460-thu-quet-bien-de-quy-" + _t))
 
     def hinh_do_bo_kiem_tran():
@@ -2835,7 +2894,7 @@ def ca_wp1460(chi=None):
         r = subprocess.run([sys.executable, "-B", "-c", CON_1460, str(pathlib.Path(__file__).resolve()), str(WF_DOT_BIEN_DU), str(CI_WORKFLOW), str(THU_MUC_HOP_DONG), ten, lop],
                            capture_output=True, timeout=300, env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8"))
         if r.returncode not in (0, 1, 3, 5):
-            raise RuntimeError(f"tiến trình con của ca {ten}: mã thoát {r.returncode}")
+            raise RuntimeError(f"tiến trình con của ca {ten}: mã thoát {r.returncode}: {r.stderr.decode('utf-8', 'replace')}")
         return r.returncode == 0
     for _t, _lop in (("thu-am-x1-rest-la-rac", "RecursionError"), ("thu-am-x2-ma-tran-gia-tri-5000-chu-so", "ValueError"), ("thu-am-x7-ten-artifact-attempt-5000-chu-so", "ValueError"),
                      ("thu-doi-so-ref-khong-ma-hoa-duoc-utf8-thoat-2-khong-ghi", "UnicodeEncodeError"), ("thu-am-x4-ten-job-chua-nul-khong-thanh-duong-dan", "ValueError"),
@@ -2922,7 +2981,7 @@ def phan_hang_dot_bien(chay, ca, lop):
     try:
         chay(ca)
     except Exception as e:  # noqa: BLE001 — phân hạng theo LỚP + tên ca, không theo «có ném hay không»
-        return "GIET" if type(e) is lop and e.args == (ca,) else f"TIN_DUNG_GIA ({type(e).__name__}: {e})"[:200]
+        return "GIET" if type(e) is lop and e.args == (ca,) else f"TIN_DUNG_GIA ({type(e).__name__}: {e})"
     return "SONG"
 
 
@@ -3151,7 +3210,7 @@ DOT_BIEN_WP1460 += [("wp1521-" + n, ((cu, moi),), "wp1521-" + ca, "GIET") for n,
     ("som-van-chay-khi-bo", 'mo(True) if som and nho["bq"] is None else None', 'mo(True) if som else None', "k5-som-bo"),
     ("som-chay-hai-lan", 'dat(nho["lk"] or mo(True), DAU_RA_LENH_KIEM)', 'dat(mo(True), DAU_RA_LENH_KIEM)', "k5-som-du"),
     ("loi-k5-mat-nguon", 'if loi is not None: loi.append(e)', 'pass', "loi-k5-ngoai"),
-    ("bool-bo", '(_ for _ in ()).throw(EpBoolBoQua1460())', 'True', "k3-bool-bo"),
+    ("bool-bo", '(_ for _ in ()).throw(EpBoolBoQua1460("BO_QUA_1460"))', 'True', "k3-bool-bo"),
     ("do-iterator", 'chi = tuple(_KHE_DO["quet"] if chi is None else chi)', 'chi = _KHE_DO["quet"] if chi is None else chi', "k3-do-iterator"),
     ("do-dich", 'do_khe_1460([_t])[_t]', 'do_khe_1460()[_t]', "k3-do-dich"),
     ("do-boc", 'do_khe_1460([ten.split("quet-bien-de-quy-")[1]])', 'do_khe_1460()', "k3-do-boc"),
@@ -3170,8 +3229,8 @@ DOT_BIEN_WP1460 += [("wp1521-xviii-" + t, (('    except Exception as e:  # fail-
     '    except Exception:  # noqa: BLE001\n        return (4, goc)'),), "wp1521-k5-" + t, "GIET") for t in ("doc-loi", "git-nem", "duyet-loi", "nong", "tep-thanh-thu-muc")]
 LOI_VO_CAN_1521 = [(f"loi-{lop}-{p or 'truc'}", (("            for d in range(lo - 40, lo + 3):", f"            raise {lop}('vo can')\n            for d in range(lo - 40, lo + 3):"),),
     "wp1460-" + p + "thu-quet-bien-de-quy-dau-job") for lop in ("TypeError", "AttributeError") for p in ("", "con-khong-vo-")] + [
-    ("loi-do", (('try: _KHE_DO[t] = _KHE_DO["quet"][t]()', 'try: raise NameError("vo can")'),), "wp1460-thu-quet-bien-de-quy-dau-job"),
-    ("loi-con", (('s.loader.exec_module(M)\\nM.WF_DOT_BIEN_DU', "s.loader.exec_module(M)\\nM._KHE_DO['dau-job'] = dict(tran=0, dat_het=False, so_do_sau=0, loi='TypeError')\\nM.WF_DOT_BIEN_DU"),), "wp1460-con-khong-vo-thu-quet-bien-de-quy-dau-job")
+    ("loi-do", (('try: _KHE_DO[t] = _KHE_DO["quet"][t](loi_goc=_LOI_KHE_1460[t])', 'try: raise NameError("vo can")'),), "wp1460-thu-quet-bien-de-quy-dau-job"),
+    ("loi-con", (('s.loader.exec_module(M)\\nM.WF_DOT_BIEN_DU', "s.loader.exec_module(M)\\nM._KHE_DO['dau-job'] = dict(tran=0, dat_het=False, so_do_sau=0, loi='TypeError'); M._LOI_KHE_1460['dau-job'] = [TypeError('vo can')]\\nM.WF_DOT_BIEN_DU"),), "wp1460-con-khong-vo-thu-quet-bien-de-quy-dau-job")
 ] + [("loi-k5-" + t, (('    try:\n        git("cat-file", "-e",', '    try:\n        raise NameError("vo can")\n        git("cat-file", "-e",'),), "wp1521-k5-" + t) for t in ("ngoai", "push", "criss-trung", "fixture-byte", "fixture-crlf", "fixture-rc", "som-bo")]
 # G01: bao phủ từng consumer của ngoại lệ bắt được, gồm cả ca kỳ vọng CHẠY ĐỦ.
 LOI_VO_CAN_1521 += [("loi-k5-" + t, (('    try:\n        git("cat-file", "-e",', '    try:\n        raise NameError("vo can")\n        git("cat-file", "-e",'),), "wp1521-k5-" + t)
@@ -3180,7 +3239,7 @@ LOI_VO_CAN_1521 += [("loi-k5-" + t, (('    try:\n        git("cat-file", "-e",',
               "tmp-symlink-ngoai", "tmp-symlink-push", *["symlink-" + str(i) for i in range(16)], *["goc-mode-" + str(i) for i in range(13)], "goc-mode-160000", "goc-mode-040000", "goc-mode-100600")]
 LOI_VO_CAN_1521 += [("loi-TypeError-k3-" + t + "-" + x, (('            for d in range(lo - 40, lo + 3):', f'            if ten == {x!r}: raise TypeError("vo can")\n            for d in range(lo - 40, lo + 3):'),), "wp1521-k3-" + t)
     for t in ("rc-sai", "schema-sai", "quet-nem") for x in (("dau-job",) if t == "quet-nem" else ("dau-job", "bien-nhan-xanh"))]
-LOI_VO_CAN_1521 += [("loi-do-k3-do-nem", (('try: _KHE_DO[t] = _KHE_DO["quet"][t]()', 'try: raise NameError("vo can")'),), "wp1521-k3-do-nem")]
+LOI_VO_CAN_1521 += [("loi-do-k3-do-nem", (('try: _KHE_DO[t] = _KHE_DO["quet"][t](loi_goc=_LOI_KHE_1460[t])', 'try: raise NameError("vo can")'),), "wp1521-k3-do-nem")]
 LOI_VO_CAN_1521 += [("loi-RecursionError-truc-" + x, (('            for d in range(lo - 40, lo + 3):', '            raise RecursionError("vo can")\n            for d in range(lo - 40, lo + 3):'),), "wp1460-thu-quet-bien-de-quy-" + x) for x in ("dau-job", "bien-nhan-xanh")]
 LOI_VO_CAN_1521 += [("loi-" + lop + "-xanh-" + (p or "truc"), (('            for d in range(lo - 40, lo + 3):', f'            raise {lop}("vo can")\n            for d in range(lo - 40, lo + 3):'),), "wp1460-" + p + "thu-quet-bien-de-quy-bien-nhan-xanh") for lop in ("TypeError", "AttributeError") for p in ("", "con-khong-vo-")]
 LOI_VO_CAN_1521 += [("loi-" + t, (('try:\\n    k = M.ket_qua_ca_1460', 'try:\\n    raise NameError(\'vo can\')\\n    k = M.ket_qua_ca_1460'),), "wp1521-k3-" + t) for t in ("con-ma5", "cha-ma5")]
@@ -3188,8 +3247,8 @@ DOT_BIEN_WP1460 += [("wp1521-giu-loi-" + n, ((cu, moi),), "wp1521-" + n, "GIET")
     ('nem_loi_1460(loi, ky_vong)', 'pass') if n.startswith("loi-k5") else
     ('if r.returncode not in (0, 5): raise RuntimeError', 'if False: raise RuntimeError') if n in ("loi-con-ma5", "loi-cha-ma5") else
     ('nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)  # do-nem', 'pass') if n == "loi-do-k3-do-nem" else
-    ('nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)  # quet-nem', 'pass') if "k3-quet-nem" in n else
-    ('nem_loi_1460(_LOI_KHE_1460.get(x, ()))', 'pass') if "-k3-" in n else ('k = M.ket_qua_ca_1460(sys.argv[5])', 'k = M.ca_wp1460(sys.argv[5])[sys.argv[5]]') if n == "loi-con" else ('nem_loi_1460(loi, lambda e: ten.startswith("wp1460-con-khong-vo-") and type(e) is RecursionError)', 'pass')]]
+    ('nem_loi_1460(loi, lambda x: x is e)  # quet-nem', 'pass') if "k3-quet-nem" in n else
+    ('nem_loi_1460(loi)  # rc/schema', 'pass') if "-k3-" in n else ('k = M.ket_qua_ca_1460(sys.argv[5])', 'k = M.ca_wp1460(sys.argv[5])[sys.argv[5]]') if n == "loi-con" else ('nem_loi_1460(loi, lambda e: ten.startswith("wp1460-con-khong-vo-") and type(e) is RecursionError)', 'pass')]]
 DOT_BIEN_WP1460 += [("wp1521-" + n, ((cu, moi),), "wp1521-" + ca, "GIET") for n, cu, moi, ca in [("lf-" + t, r'sys.stdout.reconfigure(newline="\\n"); ' if t != "byte" else 'and ra == mong.encode("utf-8")', '' if t != "byte" else 'and True', "k5-lf-" + t) for t in ("fixture", "full", "byte")]
  + [("symlink-" + str(i), 'if any(stat.S_ISLNK(q.lstat().st_mode) for q in (p, *p.parents)):', 'if False:', "k5-symlink-" + str(i)) for i in range(16)] + [("resolve-" + str(i), 'tm = duong(pathlib.Path(thu_muc))', 'tm = duong(pathlib.Path(thu_muc).resolve())', "k5-symlink-" + str(i)) for i in (0, 1)]]
 # G01a2: hai chốt chồng lớp. Gỡ riêng vẫn chạy đủ; KHÔNG tính hai mutant này là GIẾT.
@@ -3199,7 +3258,7 @@ DOT_BIEN_WP1460 += [("wp1521-mode-executable", (('("100644", "100755")', '("1006
 DOT_BIEN_WP1460 += [("wp1521-realpath-" + t, (('td = os.path.realpath(td)', 'td = td'),), "wp1521-k5-tmp-symlink-" + t, "GIET") for t in ("ngoai", "push")]
 DOT_BIEN_WP1460 += [("wp1521-symlink-thieu-" + t, (('print("ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink", file=sys.stderr)', 'pass'),), "wp1521-k5-symlink-thieu-" + t, "GIET") for t in ("api", "nen", "quyen")]
 
-DOT_BIEN_WP1460 += [("wp1521-loi-goc-" + t, ((cu, 'pass'),), "wp1521-k3-" + t, "GIET") for t, cu in (("do-nem", '_LOI_KHE_1460[t] = [e]'), ("quet-nem", '_LOI_KHE_1460[ten] = [e]'))]
+DOT_BIEN_WP1460 += [("wp1521-loi-goc-" + t, ((cu, 'pass'),), "wp1521-k3-" + t, "GIET") for t, cu in (("do-nem", '_LOI_KHE_1460[t] = [e]'), ("quet-nem", 'if loi_goc is not None: loi_goc.append(e)'))]
 DOT_BIEN_WP1460 += [("wp1521-mien-RecursionError-truc-" + x, (('ten.startswith("wp1460-con-khong-vo-") and type(e) is RecursionError', 'type(e) is RecursionError'),), "wp1521-loi-RecursionError-truc-" + x, "GIET") for x in ("dau-job", "bien-nhan-xanh")]
 
 DOT_BIEN_WP1460 += [
@@ -3207,6 +3266,35 @@ DOT_BIEN_WP1460 += [
     ("wp1521-symlink-thieu-transport", (('{bao} {err[-120:]}', '{err[-120:]}'),), "wp1521-k5-symlink-thieu-transport", "GIET"),
     ("wp1521-nem-loi-chung", (('if not chap_nhan(e): raise e', 'if False: raise e'),), "wp1521-loi-k5-ngoai", "GIET"),
 ]
+
+# H01: giữ một tầng meta hữu hạn, dùng CHUNG quy tắc nhận hạng của ca_loi_1521.
+META_VO_CAN_1521 = [("meta-" + n, ((cu, moi),), "wp1521-" + n) for n, _, dich in LOI_VO_CAN_1521 for cu, moi in [
+    ('        k = pathlib.Path(td, "kho"); k.mkdir()', '        raise KeyError("vo can")\n        k = pathlib.Path(td, "kho"); k.mkdir()') if n.startswith("loi-k5") else
+    ('    k = ca_wp1460(ten)[ten]', f'    if ten == {dich!r}: raise KeyError("vo can")\n    k = ca_wp1460(ten)[ten]')]]
+META_VO_CAN_1521 += [("meta-" + n, ((cu, moi),), ca) for n, ca, cu, moi in [
+    ("dich-bo", "wp1521-k3-dich-bo", '    k = ca_wp1460(ten)[ten]', '    if ten == "bo": raise KeyError("vo can")\n    k = ca_wp1460(ten)[ten]'),
+    ("bool-bo", "wp1521-k3-bool-bo", 'try: bool(BO_QUA_1460)', 'try: raise EpBoolBoQua1460("vo can")'),
+    ("chuoi", "wp1521-k3-bo-hai", 'with contextlib.redirect_stdout(out): tong_hop_wp1460(', 'with contextlib.redirect_stdout(out): (_ for _ in ()).throw(EpBoolBoQua1460("vo can")); tong_hop_wp1460('),
+    ("transport", "wp1521-k5-symlink-thieu-transport", 'try: con_1521("k5", "symlink-0")', 'try: raise RuntimeError("ca k5/symlink-0: 1: vo can")'),
+    ("api", "wp1521-k5-symlink-thieu-api", 'if tao is None: raise NotImplementedError("Path.symlink_to không có")', 'if tao is None: raise NotImplementedError("vo can")')]]
+DOT_BIEN_WP1460 += [("wp1521-" + n, ((cu, moi),), "wp1521-" + ca, "GIET") for n, cu, moi, ca in [
+    ("hang-dung", 'if dung(hang): return True', 'if False: return True', 'k3-hang-dung'),
+    ("hang-sai", 'if hang in sai: return False', 'if False: return False', 'k3-hang-sai'),
+    ("hang-ngoai", 'raise RuntimeError(f"phân hạng ngoài kỳ vọng: {hang}")', 'return False', 'k3-hang-ngoai'),
+    ("hang-dau", 'and dau in h)', 'and True)', 'k3-hang-dau'),
+    ("hang-dai", 'else f"TIN_DUNG_GIA ({type(e).__name__}: {e})"', 'else f"TIN_DUNG_GIA ({type(e).__name__}: {e})"[:200]', 'k3-hang-dai'),
+    ("json-ngoai", 'if type(kq) is not bool: raise RuntimeError', 'if False: raise RuntimeError', 'k3-json-ngoai'),
+    ("hainguon-map", '        so, loi = 0, None', '        so, loi = 0, None\n        _LOI_KHE_1460.pop(ten, None)', 'k3-hainguon'),
+    ("meta-loi", 'return dung_hang_1521(hang, lambda h: h.startswith("TIN_DUNG_GIA (") and dau in h)', 'return hang.startswith("TIN_DUNG_GIA (") and dau in hang', 'meta-loi-k5-ngoai'),
+    ("meta-dich-bo", 'return dung_hang_1521(phan_hang_dot_bien(chay_ca_dich, "bo", TinHieuChotCa),', 'return (lambda h, *a: h == "TIN_DUNG_GIA (RuntimeError: ca đích bị bỏ qua: bo)")(phan_hang_dot_bien(chay_ca_dich, "bo", TinHieuChotCa),', 'meta-dich-bo'),
+    ("meta-transport", ' or not str(e).endswith("PermissionError: quyen")', '', 'meta-transport'),
+    ("meta-api", ' and x.args == ("Path.symlink_to không có",)', '', 'meta-api'),
+]]
+# Hai điểm bắt sentinel có cùng luật nhưng hai đường gọi phân biệt được.
+DOT_BIEN_WP1460 += [("wp1521-meta-" + t, ((cu, moi),), "wp1521-meta-" + t, "GIET") for t, cu, moi in [
+    ("bool-bo", '            nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))', '            pass'),
+    ("chuoi", '        nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))\n        return False', '        pass\n        return False'),
+]]
 
 LENH_KIEM_HOP_DONG = r'''"""Lenh kiem hop dong bien_nhan_audit.v1 (wp1460 B1a). python3 -B <tep> <thu muc hop_dong> [--dot-bien]"""
 import copy, datetime, json, re, sys

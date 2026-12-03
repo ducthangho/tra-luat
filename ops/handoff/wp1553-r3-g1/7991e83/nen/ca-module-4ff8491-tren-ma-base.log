@@ -1,0 +1,28 @@
+# 2026-12-03T12:14:22Z MÃ SẢN PHẨM base f40e2f4 (git archive f40e2f4 ops/) + bộ ca của 4ff8491 (git show 4ff8491:ops/gate_output_doi_chieu_test.py). Chỉ các ca w01..w12 (tiền tố w0, w1).
+# Thư mục đo KHÔNG phải kho git: chỉ dùng cho các ca w01..w12 (không ca nào gọi git). Mỗi ca dừng ở vế ĐỎ đầu tiên.
+4850c3d05d65fbe0a9d3757aea349e266d8ee515275d639bbce98f85647e99b3  ops/gate_output_doi_chieu.py
+414bbe542c946a46e81d37a566306ee6f076feee9a9c0e93100fdae9f19dcc80  ops/gate_output_doi_chieu_test.py
+== p312 (Python 3.12.10)
+DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (ntfs)
+DO:w07_tep_trong_ten_chinh_xac:_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+DO:w09_ho_so_thu_muc_ten_chinh_xac:CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_hs_z7gihzxn/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'
+DO:w10_module_sep_theo_nguon_dia:dich doc tu dia la sub\t.txt, MODULE_SEP='/': mong ('not_measured', ['symlink']), được ('passed', [])
+HONG:w11_v_vi_tu_symlink:AttributeError: module 'gate_output_doi_chieu_duoi_test' has no attribute 'symlink_hop_le'
+DO:w12_v4_ten_chinh_xac:v4 thanh phan 'X/danh-gia-gate-output-41.txt' (ntfs)
+CA TAP: 2/11
+rc=1
+== p313 (Python 3.13.18)
+DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (ntfs)
+DO:w07_tep_trong_ten_chinh_xac:_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+DO:w09_ho_so_thu_muc_ten_chinh_xac:CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_hs_wrqgep7x/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'
+DO:w10_module_sep_theo_nguon_dia:dich doc tu dia la sub\t.txt, MODULE_SEP='/': mong ('not_measured', ['symlink']), được ('passed', [])
+HONG:w11_v_vi_tu_symlink:AttributeError: module 'gate_output_doi_chieu_duoi_test' has no attribute 'symlink_hop_le'
+DO:w12_v4_ten_chinh_xac:v4 thanh phan 'X/danh-gia-gate-output-41.txt' (ntfs)
+CA TAP: 2/11
+rc=1

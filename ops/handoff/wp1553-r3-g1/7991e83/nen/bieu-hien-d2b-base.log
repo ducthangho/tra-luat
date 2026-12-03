@@ -1,0 +1,42 @@
+# Bien the D2b MOI (test cua ung vien 5ff6031) tren MA SAN PHAM BASE f40e2f4 (packet_loop.py + module base). Rig: clone base, chi hai tep test lay tu ung vien.
+HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4 packet_loop.py=0294d136d32cc50f67db49dbd6c8ba0865de243b module=5d45aa1c309f2daa90b819137c25c8d919c85e2e
+== p312
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lkl]  DAT
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lkm]  DO  ChotB4: ('cong_d2b_c4_symlink', 'dich_blob_khong_qua_v[lkm]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b LinkOutsideDestinationError("\\\'ops/land/lkm-provenance/c\\\' would link to \\\'/tmp/ngoai\\\', which is outside the destina
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lko]  DO  ChotB4: ('cong_d2b_c4_symlink', 'dich_blob_khong_qua_v[lko]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b AbsoluteLinkError("\\\'ops/land/lko-provenance/c\\\' is a link to an absolute path")\'], [])
+cong_d2b_c4_symlink  chan_som_van_xet_neo  DAT
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkl,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkl,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (12, [\'mien:readback\'], [])
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkl,nguyen]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkl,nguyen]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (12, [\'mien:readback\'], [])
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkm,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkm,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b LinkOutsideDestinationError("\\\'ops/land/lkm-provenance/c\\\' would link to \\\'/tmp/ng
+cong_d2b_c4_symlink  mien_dich_vi_pham[lko,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lko,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b AbsoluteLinkError("\\\'ops/land/lko-provenance/c\\\' is a link to an absolute path")\'],
+cong_d2b_c4_symlink  mien_dich_vi_pham[lka,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lka,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (12, [\'mien:readback\'], [])
+cong_d2b_c4_symlink  mien_link_hop_le_co_gach  DAT
+cong_d2b_c4_symlink  link_hop_le_co_gach  DAT
+cong_d2b_c4_symlink  ngat_doc_blob_dich  DO  ChotB4: ('cong_d2b_c4_symlink', 'ngat_doc_blob_dich: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'git cat-file\')"], []), được (0, [], [])
+cong_d2b_c4_symlink  nen_viet_lai_dich_tuong_duong  DAT
+cong_d2b_n4_bo_bung_windows  mien_link_hop_le  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'mien_link_hop_le: đòi (0, [], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  mien_link_hop_le_nen_posix  DAT
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lk6]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lk6]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lk7]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lk7]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lkc]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lkc]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lka]  DAT
+== p313
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lkl]  DO  ChotB4: ('cong_d2b_c4_symlink', 'dich_blob_khong_qua_v[lkl]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lkm]  DO  ChotB4: ('cong_d2b_c4_symlink', 'dich_blob_khong_qua_v[lkm]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b LinkOutsideDestinationError("\\\'ops/land/lkm-provenance/c\\\' would link to \\\'/tmp/ngoai\\\', which is outside the destina
+cong_d2b_c4_symlink  dich_blob_khong_qua_v[lko]  DO  ChotB4: ('cong_d2b_c4_symlink', 'dich_blob_khong_qua_v[lko]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b AbsoluteLinkError("\\\'ops/land/lko-provenance/c\\\' is a link to an absolute path")\'], [])
+cong_d2b_c4_symlink  chan_som_van_xet_neo  DO  ChotB4: ('cong_d2b_c4_symlink', 'chan_som_van_xet_neo: đòi (12, [\'kiem_tep:not_measured:symlink\', \'neo_run\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkl,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkl,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkl,nguyen]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkl,nguyen]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (12, [\'mien:readback\'], [])
+cong_d2b_c4_symlink  mien_dich_vi_pham[lkm,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lkm,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b LinkOutsideDestinationError("\\\'ops/land/lkm-provenance/c\\\' would link to \\\'/tmp/ng
+cong_d2b_c4_symlink  mien_dich_vi_pham[lko,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lko,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (8, [\'KHÔNG ĐO ĐƯỢC: D2b AbsoluteLinkError("\\\'ops/land/lko-provenance/c\\\' is a link to an absolute path")\'],
+cong_d2b_c4_symlink  mien_dich_vi_pham[lka,None]  DO  ChotB4: ('cong_d2b_c4_symlink', 'mien_dich_vi_pham[lka,None]: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'đích symlink của oid không chuẩn tắc\')"], []), được (12, [\'mien:readback\'], [])
+cong_d2b_c4_symlink  mien_link_hop_le_co_gach  DAT
+cong_d2b_c4_symlink  link_hop_le_co_gach  DAT
+cong_d2b_c4_symlink  ngat_doc_blob_dich  DO  ChotB4: ('cong_d2b_c4_symlink', 'ngat_doc_blob_dich: đòi (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'git cat-file\')"], []), được (0, [], [])
+cong_d2b_c4_symlink  nen_viet_lai_dich_tuong_duong  DAT
+cong_d2b_n4_bo_bung_windows  mien_link_hop_le  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'mien_link_hop_le: đòi (0, [], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  mien_link_hop_le_nen_posix  DAT
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lk6]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lk6]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lk7]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lk7]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lkc]  DO  ChotB4: ('cong_d2b_n4_bo_bung_windows', 'chan_truoc_khi_bung[lkc]: đòi (12, [\'kiem_tep:not_measured:symlink\'], []), được (8, ["KHÔNG ĐO ĐƯỢC: D2b OSError(\'bản bung git archive không khớp nội dung của oid\')"], [])
+cong_d2b_n4_bo_bung_windows  chan_truoc_khi_bung[lka]  DAT

@@ -1,0 +1,30 @@
+# 2026-12-03T17:17:54Z
+$ git bundle verify
+<S>/hd5/ops/handoff/wp1553-r3-g1/7991e83/wp1553-r3-7991e83.bundle is okay
+The bundle contains this ref:
+7991e8301d847dd0c472f154c8ef1af3988244f4 refs/heads/claude/wp1553-r3-g1
+The bundle requires this ref:
+f40e2f4885c5f3425504470fcc3355bb1be33ca4 
+The bundle uses this hash algorithm: sha1
+rc=0
+$ sha256sum; wc -c
+907e1a1f406c5a476b299f97a8b872768c81ab8879109d00b2bf5548f9adc9ed  wp1553-r3-7991e83.bundle
+24702
+$ nhập vào một clone MỚI của base f40e2f4 (chỉ nhánh master, không có 4ff8491)
+clone chưa có 4ff8491 (đúng)
+fetch rc=0
+$ rev-parse nhánh, tree, ~1, ~2, ~3, ~4
+7991e8301d847dd0c472f154c8ef1af3988244f4
+aba3039d0f299504cd2ced6fea7e982f5ee7b3ea
+90eeb26487e1e7eac5e44729657e71817eb5e358
+3fae4481aa599cbb1494d2d5859d19b4bfc064b6
+4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+f40e2f4885c5f3425504470fcc3355bb1be33ca4
+$ numstat so với base / so với 4ff8491
+24	12	.claude/dev/packet_loop.py
+68	14	.claude/dev/packet_loop_test.py
+78	14	ops/gate_output_doi_chieu.py
+380	52	ops/gate_output_doi_chieu_test.py
+--
+20	7	ops/gate_output_doi_chieu.py
+112	8	ops/gate_output_doi_chieu_test.py

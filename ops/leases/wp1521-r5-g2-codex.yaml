@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 6,
+    "executor_attempts": 7,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -88,7 +88,7 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 5,
+  "attempts_used": 6,
   "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 6,
+      "len": 7,
       "lan": [
         {
           "tu": 3,
@@ -121,6 +121,12 @@
           "len": 6,
           "ly_do": "review Claude lượt 2 trên H2 e6b77a2 request_changes: G01 P1 (kill-signal-from-swallowed-exception, tái diễn), G03 P2, G02/G04 P3; executor đã dùng 5/5",
           "nguon": "owner direct answer in debt coordinator session 2026-12-03 ~10:10Z: '+1 lượt vá G01–G04'"
+        },
+        {
+          "tu": 6,
+          "len": 7,
+          "ly_do": "review Claude lượt 3 trên H3 ff390141 request_changes: H01 P2 kill-signal-from-swallowed-exception (tái diễn lần 3, §12) + H02 P3; ADR-0060 M1: P2 chặn merge, không miễn được. Lượt 7: Codex tự liệt kê mọi chỗ chuyển hạng/ngoại lệ thành bool/GIẾT, mỗi chỗ một mutant riêng, vá cả H02 nếu trong write set; sau đó review hẹp lượt 4, còn P0–P2 thì dừng hẳn, không nâng trần nữa",
+          "nguon": "owner decision 13:08Z relayed by Mission, confirmed by owner direct answer in debt coordinator session 2026-12-03 ~13:40Z: 'Xác nhận lượt 7'"
         }
       ]
     },

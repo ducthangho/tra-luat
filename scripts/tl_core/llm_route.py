@@ -551,8 +551,9 @@ _RE_DIEM = re.compile("^(?:" + "|".join([
 # · trước từ nối được có `:` (`Dữ liệu số: là …`, ND 47/2020) hoặc `,` (`…, gồm: …`) — dấu ấy thuộc từ nối, không thuộc thuật
 #   ngữ; "Là" viết hoa CHỈ nhận ngay sau `:` (`Thu chế độ: Là …`, ND 233/2025);
 # · sau từ nối được có `:` mở danh sách điểm (`Vũ khí quân dụng bao gồm:`, Luật 42/2024) — dấu ấy không thuộc định nghĩa.
-_RE_PHU_DINH = re.compile(r"(?:^|\s)(?:không|chưa)[\s,:]*$", re.IGNORECASE)
-_RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?:\s|$)")
+# #1604 lượt 2 F1/F6: khoảng trắng SAU từ nối chỉ NHÌN TỚI (không tiêu thụ) — để `finditer` còn thấy ứng viên liền sau
+# (`… bao gồm là …`); `m.end()` dừng sau từ nối (và `:` nếu có), hai vế vẫn qua `_gon`.
+_RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?=\s|$)")
 _RE_MO_BANG_LA = re.compile(r"^là(?:\s|$)")
 # Câu dẫn của Điều "Giải thích từ ngữ" — r6 (lượt 6 F2, Review Rescue sau sáu lượt cùng lớp): DANH SÁCH CHO PHÉP NGUYÊN DÒNG.
 # Năm bản trước dò HẬU TỐ `… như sau:` rồi loại dần hình dạng xấu (từ nối X3/A1, vị trí D3, dấu `:` và chữ "là" E2) — lượt nào
@@ -623,9 +624,10 @@ def _mo_dau_nhieu_ve(t):
     · trong NHÁY mở ngay đầu thân: dấu kết nhãn (cùng `_la_dau_ket`) hay `)` lẻ.
     Thuật ngữ bọc nháy rồi tới từ nối (`“Hồ sơ” là …`), ngoặc chú thích sau từ đầu, gạch dính chữ được nhận. Tuyến tính."""
     m = _tu_noi(t)
-    # #1604 lượt 1 F1: chỉ từ nối "là" mới khép phần đầu — với "gồm"/"bao gồm" phần sau từ nối vẫn có thể mang nhãn điểm
-    # (`Nhóm gồm a. Hồ sơ là …`), nên xét CẢ dòng: không bao giờ lỏng hơn trước #1604.
-    het = m.start() if m and m.group("tu").lower() == "là" else len(t)
+    # #1604 lượt 1 F1 + lượt 2 F3: chỉ từ nối "là" ĐÚNG DẠNG CŨ (trước là khoảng trắng hoặc đầu dòng) mới khép phần đầu. Với
+    # "gồm"/"bao gồm" và với các dạng mới `X: là`, `X: Là`, `X,là` phần sau từ nối vẫn có thể mang nhãn điểm
+    # (`Nhóm gồm a. …`, `Nhóm hồ sơ: Là a. …`), nên xét CẢ dòng: không bao giờ lỏng hơn trước #1604.
+    het = m.start() if m and m.group("tu") == "là" and m.group(0)[:1] not in ":," else len(t)
     cuoi = next((k for k in range(len(t) - 1, -1, -1) if t[k].isalnum()), -1)
     nhom_dau, co_tu, sau_tt = False, False, 0
     for i, c, sau, trich, _ in _quet_trang_thai(t):
@@ -1906,19 +1908,32 @@ def _tu_noi(txt):
             break
         dau.append(ln)
     dau = "\n".join(dau)
-    # #1604 lượt 1 F1: "không/chưa bao gồm", "không/chưa gồm" là cụm PHỦ ĐỊNH trong thuật ngữ, không phải từ nối định nghĩa.
-    vi_tri_la = {m.start(): m for m in _RE_LA.finditer(dau)
-                 if not (m.group("tu").lower() != "là" and _RE_PHU_DINH.search(dau[:m.start("tu")]))}
+    vi_tri_la = {m.start(): m for m in _RE_LA.finditer(dau)}
+    dau_tien = None
     for i, c, trong in _quet(dau):
         if trong:
+            continue
+        if dau_tien is not None:
+            # #1604 lượt 2 F1 (thay danh sách phủ định của lượt 1): từ nối đầu tiên là "gồm"/"bao gồm" mà phía sau, ngoài
+            # ngoặc, còn MỘT ứng viên nữa ⇒ không phân được vai (`Hồ sơ không bao gồm bản sao là …`, `Phương án bao gồm hoặc
+            # loại trừ … là …`, `Hồ sơ gồm tài liệu là bản chính.`) ⇒ None, dừng trước model. Không đoán bằng danh sách từ.
+            if i in vi_tri_la:
+                return None
+            # Thuật ngữ không chứa ranh giới câu: ứng viên SAU `.`/`;` (kèm khoảng trắng) ngoài ngoặc thuộc câu khác của định
+            # nghĩa (`Bội chi bao gồm A và B. Bội chi … là …`) ⇒ thôi soi (quét kho nền 03-12: 9/2.370 khoản chặn oan nếu soi).
+            if c in ".;" and (i + 1 == len(dau) or dau[i + 1].isspace()):
+                return dau_tien
             continue
         # #1604: xét từ nối TRƯỚC chốt `:` — từ nối mở bằng `:` (`X: là …`) bắt đầu ĐÚNG tại dấu `:` ấy; dấu `:` không mở
         # từ nối (`X: Y là …`) vẫn chặn như lượt 4 Q1.
         if i in vi_tri_la:
-            return vi_tri_la[i]
+            if vi_tri_la[i].group("tu").lower() == "là":
+                return vi_tri_la[i]
+            dau_tien = vi_tri_la[i]
+            continue
         if c == ":":
             return None
-    return None
+    return dau_tien
 
 
 _CAP_NHAY_KEP = (("\u201c", "\u201d"), ('"', '"'))
@@ -1940,17 +1955,32 @@ def _thuat_ngu_nhan(tn_nguon):
 def _hai_ve(k):
     """#1604 lượt 1 F4: MỘT phép xác định ranh giới dùng chung cho tiền kiểm và phép so. Khoản `k` = `(số, chữ[, đầu khoản])`;
     từ nối dò ở đầu khoản (#1525 r2 A3), hai vế cắt trên TOÀN khoản. Trả `(match, thuật_ngữ, định_nghĩa)` khi có từ nối và
-    HAI VẾ khác rỗng (lượt 4 Q1), ngược lại None."""
+    HAI VẾ có nội dung, ngược lại None. Lượt 2 F4: "có nội dung" = có ít nhất một chữ cái hoặc chữ số — vế chỉ gồm dấu câu
+    (`:`, `,`, `.`) là vế thiếu (lượt 4 Q1)."""
     m = _tu_noi(k[2] if len(k) > 2 else k[1])
     if not m:
         return None
     tn, dn = _gon(k[1][:m.start()]), _gon(k[1][m.end():])
-    return (m, tn, dn) if tn and dn else None
+    return (m, tn, dn) if any(c.isalnum() for c in tn) and any(c.isalnum() for c in dn) else None
 
 
 def khoan_khong_tu_noi(khoan):
     """#1604: số thứ tự (từ 1) các khoản KHÔNG xác định được hai vế (`_hai_ve`) — chắc chắn lệch, biết TRƯỚC khi gọi model."""
     return [i + 1 for i, k in enumerate(khoan) if not _hai_ve(k)]
+
+
+def chot_truoc_model(van_ban, khoan=None):
+    """#1604 §2.7: lý do chặn TRƯỚC model (chuỗi) khi kết cục chắc chắn lệch, ngược lại None. `khoan` = khoản từ cấu trúc
+    .docx (None ⇒ tách từ văn bản thô)."""
+    ds = khoan if khoan is not None else tach_khoan(van_ban)
+    if not ds:
+        return ("khong xac dinh duoc ranh gioi khoan tu van ban tho (khoan co diem / doan khong so / Dieu khong chia "
+                "khoan) — khong goi model; dung --tep <tep .docx> --dieu N")
+    thieu = khoan_khong_tu_noi(ds)
+    if thieu:
+        return (f"khoan {thieu} khong xac dinh duoc hai ve dinh nghia (khong co tu noi 'la'/'bao gom'/'gom' o phan dau khoan "
+                "ngoai ngoac, tu noi mo ho, hoac mot ve rong) — khong xac minh nguyen van duoc, khong goi model")
+    return None
 
 
 def lech_nguyen_van(khai_niem, van_ban, khoan=None):

@@ -3130,16 +3130,11 @@ def cmd_llm_khai_niem(a) -> int:
         # (byte cũ bị nối thêm). So theo đường dẫn tuyệt đối đã giải symlink VÀ theo định danh tệp nếu đã tồn tại.
         print(f"[tl] --out va --nhat-ky tro cung mot tep ({a.out}) — dung hai tep khac nhau", file=sys.stderr)
         return 2
-    # #1604: hai kết cục CHẮC CHẮN lệch biết được TRƯỚC model ⇒ dừng rc 2 kèm lý do, không tiêu token.
-    _khoan = khoan_ct if khoan_ct is not None else lr.tach_khoan(van_ban)
-    if not _khoan:
-        print("[tl] khong xac dinh duoc ranh gioi khoan tu van ban tho (khoan co diem / doan khong so / Dieu khong chia "
-              "khoan) — khong goi model; dung --tep <tep .docx> --dieu N", file=sys.stderr)
-        return 2
-    _thieu = lr.khoan_khong_tu_noi(_khoan)
-    if _thieu:
-        print(f"[tl] khoan {_thieu} khong co tu noi dinh nghia ('la', 'bao gom', 'gom' o phan dau khoan, ngoai ngoac) — "
-              "khong xac minh nguyen van duoc, khong goi model", file=sys.stderr)
+    # #1604: hai kết cục CHẮC CHẮN lệch biết được TRƯỚC model ⇒ dừng rc 2 kèm lý do, không tiêu token
+    # (lượt 2 F5: logic nằm ở `lr.chot_truoc_model` để bộ đột biến của llm_route đo được).
+    _chan = lr.chot_truoc_model(van_ban, khoan_ct)
+    if _chan:
+        print(f"[tl] {_chan}", file=sys.stderr)
         return 2
     print(f"[tl] thu tu duong: {','.join(thu_tu)} ({nguon})", file=sys.stderr)
     try:

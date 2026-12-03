@@ -182,7 +182,7 @@ def db_tu(ra, *mong):
 def db_cli(hs, pv, mong, *truong, ten=TEN):
     with cay(hs, pv, ten=ten) as goc:
         r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc)], capture_output=True, timeout=30)
-    ra = r.stdout.decode("utf-8", "replace")
+    ra = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
     bang(r.returncode == mong and not r.stderr and ra.splitlines()[-1:] ==
          ["TỔNG: " + ("ĐẠT", "ĐỎ", "KHÔNG ĐO ĐƯỢC")[mong]], f"CLI rc={r.returncode}: {ra} {r.stderr!r}")
     db_tu(ra.split("\nland_evidence_nguon:", 1)[0], *truong)
@@ -290,7 +290,7 @@ def c43_dem_cli_va_thieu_yaml():
         tep.unlink()
         for them, mong in (([], (0, 0, 0, 0, 1, 0)), (["--tep", "vang.yaml"], (0, 0, 0, 0, 1, 1))):
             r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc), *them], capture_output=True, timeout=30)
-            ra = r.stdout.decode("utf-8")
+            ra = r.stdout.decode("utf-8").replace("\r\n", "\n")
             if them:
                 db_tu(ra, "vang.yaml", "FileNotFoundError")
             else:
@@ -302,7 +302,7 @@ def c43_dem_cli_va_thieu_yaml():
                  f"dem CLI {them}: {r.returncode} {ra} {r.stderr!r}")
     r = subprocess.run([sys.executable, "-B", "-c", "import sys,runpy; p=sys.argv[1]; sys.argv=[p]; "
                         "sys.modules['yaml']=None; runpy.run_path(p,run_name='__main__')", str(MA)], capture_output=True, timeout=30)
-    ra = r.stdout.decode("utf-8")
+    ra = r.stdout.decode("utf-8").replace("\r\n", "\n")
     bang(r.returncode == 2 and not r.stderr and len(ra.splitlines()) == 2 and ra.splitlines()[-1:] == ["TỔNG: KHÔNG ĐO ĐƯỢC"],
          f"thieu yaml: {r.returncode} {ra} {r.stderr!r}")
 

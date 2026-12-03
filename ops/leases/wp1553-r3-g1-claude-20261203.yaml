@@ -73,7 +73,7 @@ write_set_hash: 30da745e92d85d2cb43479343b054dbc93278b5b45ab5a468ad668dbe4108875
 write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
 write_set_ghi_chu: 'Dung bon tep cua muc 4 dac ta r3. Base = origin/master luc cap (f40e2f4); master da troi +710 dong tren write set ke tu base do b1db694 (#1565, #1586, #1591) => executor do lai bang bieu hien tren base nay (muc 7), them ca qua kiem_v4 (nguoi goi moi cua _tep_trong, 1b10b48)'
 closure_status: 'Da quet ai-dang-giu NGUOI_GIU 0 tren ca bon tep (410 nhanh, tap ten khop ls-remote) truoc khi dang'
-tran_kich_thuoc: '<= 4 tep / <= 550 dong them (nang_tran da duyet, muc 8 dac ta r3), do git diff --numstat origin/master...<head>; vuot => DUNG truoc review (E2)'
+tran_kich_thuoc: '<= 4 tep / <= 700 dong them (nang_tran lan 2, chu kho 03-12 issuecomment-7395241453; lan 1: 550, muc 8 dac ta r3), do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
 tran_loi_goi_codex: '10 loi goi Codex review ma (ADR-0055@d2e3052d, dong khai dau dac ta r3); da dung 0; luot bi cat van tinh (ADR-0052); dem TRUOC moi loi goi'
 nang_tran:
   tran_cu: '<= 6 tep / <= 450 dong them'
@@ -81,6 +81,13 @@ nang_tran:
   ai_nang: ducthangho
   can_cu_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7198059180
   can_cu: 'gop hai packet theo quyet dinh chu kho C; uoc 275-530 dong them; vuot 550 thi DUNG (E2), khong tu nang'
+nang_tran_lan_2:
+  tran_cu: '<= 4 tep / <= 550 dong them'
+  tran_moi: '<= 4 tep / <= 700 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7395241453
+  can_cu: 'ung vien luot 2 7991e83 cham dung 550/550 (+550 -92) sau vong va 1; chu kho: "Nang tran di"; muc 700 do phien ghi ho de xuat, chu kho bac/doi duoc bang mot comment'
+  ghi_chu: 'Ghi vao lease boi phien dieu phoi truoc luot review 2 (yeu cau cua comment can cu). Vuot 700 thi DUNG (E2), khong tu nang.'
 windows: 'dac ta r3 khai windows: required. ADR-0060 M3 => Windows LOCAL tren may chu kho (DESKTOP-T9R33P2) qua Desktop Commander (ADR-0057/58/59), chi test TAP TRUNG theo chi thi chu kho, ca CPython 3.12 va 3.13; Windows CI theo muc 6 buoc 9 dac ta do dieu phoi dispatch, executor khong dispatch'
 coordination_paths:
 - ops/leases/wp1553-r3-g1-claude-20261203.yaml

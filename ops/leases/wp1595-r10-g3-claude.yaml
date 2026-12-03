@@ -73,3 +73,4 @@ nang_tran:
   can_cu: "R9/g2 đã review và Windows chưa đạt; working diff sau một lượt thiết kế sửa cả sáu finding đo đúng 9 tệp, +1783/-10, tổng 1793, chưa commit. Source patch SHA-256 fda9aab15f61e5a82b1214ba323a168e66b36bf3751dd55d82d9309a203076e9; checkpoint https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7365912791. Giữ mã dễ đọc, các guard và phản chứng. Tách tests khỏi code sẽ để các lỗi P1 chưa được đóng trên cùng commit, làm lệch snapshot và chuỗi nghiệm thu. R10 chỉ xin bổ sung trần và một lượt executor có hạn, không giảm test hay thay cổng."
   tran_cu: "R9/g2: 9 tệp, 850 dòng thêm, 1000 dòng thêm cộng xoá. Nguồn ADR-0044 là 0ec86eb348aaf00335eaa4719a9d1f2b1542e030, ADR-0053 ghim ở đầu spec."
   tran_moi: "R10/g3: 9 tệp, 1850 dòng thêm, 1900 dòng thêm cộng xoá"
+da_bi_thay_the: wp1595-r11-g4-claude

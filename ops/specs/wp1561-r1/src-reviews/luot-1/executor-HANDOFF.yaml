@@ -1,0 +1,1178 @@
+schema_version: 1
+packet_id: wp1561
+mission_issue: 1172
+mission_revision: 136
+revision: 5
+generation: 1
+lease_id: wp1561-r5-g1-codex
+role: executor
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: cloud Linux
+session_id: wp1561-r5-g1-codex-attempt-1
+session_id_source: mã run logic theo lease; process identity của launcher KHONG_DO_DUOC
+model_requested: gpt-6-astra
+reasoning_effort_requested: xhigh
+model_served: KHONG_DO_DUOC
+effort_served: KHONG_DO_DUOC
+sandbox: workspace-write; .git read-only; network restricted; approval never
+started_at_utc: 2026-12-03T07:36:00Z (xấp xỉ; không có launcher receipt)
+completed_at_utc: '2026-12-03T08:10:49.153687+00:00'
+claim_notice: Toàn bộ kết luận triển khai là lời khai Executor; không phải verdict. Reviewer độc lập quyết nhãn
+  và xác nhận đóng finding. Danh mục là sàn; biểu hiện lõi bỏ sót vẫn tính finding.
+spec_hash: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+authority:
+  spec_oid: 2148ba98d420b75b3b20d349307313f9d8451ae0
+  spec_path: ops/specs/wp1561-r1/SPEC.md
+  review_oid: dee52da2082c41ce15cc2d9b26299d37065a0a37
+  review_sha256: b49b76cc57ab668ebd94e383718b87a794e53a05e78bd6d1fca8ca2bfa82178c
+  mission_oid: e3ca8f0fa8ab6224e815c6a463fa981df55f8178
+  mission_sha256: b33bfcc3e51f21830cbd3b7a587e5f9102feef8b81a1c0788246a5c7b1212519
+  lease_oid: bfeef1a91137f564945fe2fd5bfe9432508d5517
+  lease_path: ops/leases/wp1561-r5-g1-codex-20261203.yaml
+  lease_sha256: 348db2da03c5d320e667cd4839d6aa458614644747d0a6693e26371d8537ed73
+  lease_expires_at: '2026-12-04T07:45:00Z'
+  issue_projection: https://github.com/ducthangho/tra-luat/issues/1561#issuecomment-7371215159
+  issue_projection_sha256: 08ce610d9c95bf4d6a8b4a33b62c8b9057cfdecf3c17d563fd9c1a6b8cbaa268
+  projection_equal: true
+  write_set_hash: 6ab91f3c87b4eba638d784d57481e034c0dfac3e4516fb5f6b5c736264b843d5
+  prompt_sha256: 04e01c9715387e8bd1705eaca782a28f49472e96985c15d023f94dcd40a1804c
+  required_documents:
+    CONTEXT.md: ecafb22fce25d4f56db6ed75f8eaf0df502910ca8e242e10e3ee8270aa2efb5c
+    docs/PROTOCOL_DA_PHIEN.md: 3453ab9b6d7d7d803c4f852a03e1179e65884230f1723a5ef1ca62a95d80e29a
+    CLAUDE.md: 473b967397b2db9f18467a83a6d0843d1d08c68181dd86dc7ea8583835b4682d
+    AGENTS.md: 298c160fc1a7d342eb5948c251b1520be82e5518bf64425370b3c7d68a235d67
+    .claude/skills/work-packet/SKILL.md: 6853f8766270de17522b041e25bb7ed1d6e1c0197caf77ebf6bfcafeeb041c71
+    .agents/skills/work-packet/SKILL.md: e3c1779e6adb06855765d5b11b132a85abac5919973d3ec2a3692a9e35aeb23c
+    ops/KE_HOACH_THI_CONG_DA_PROVIDER.md: 6fc6f2ca3198e097ff709ce376303436a022aaeb33f216d3f646c7253c27b57d
+    SKILL.md: 31ffdbd13e8febc55b01ba737022456478680cf780ea8a6d2b0eb06160f74312
+    references/WORKING_METHOD.md: 5ec49efa185d7cd45bf7dc5f19aa15d992ade9a06389c85ae4db058a4de48517
+    docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md: 7c191daba951ee7379177fe469bf34f045c6055b48989b386b9b956f02c0f4ac
+    docs/adr/0060-dieu-kien-merge-va-moc-ready.md: ef4257e33c2989b68dbb4e296e4444b9b475885525604f4f5864dd52e4a220ca
+    docs/adr/0062-adr-0060-mac-dinh-va-dong-bang-adr-0054.md: d26dd965846bd4ac2db8d7bacfe3df9951266efd49d90a9d7fd608720a39ef69
+    docs/adr/0063-merge-spec-ref-va-human-audit.md: 0a4f5919c42ba523a5eab2a02d93e4c6973f08c8cdcf1e7183e42cb3ee7baace
+  frozen_evidence_files:
+    do_nguon.out: 24b191089fc32e5d403e1d84118585f10b7d73aa866c2bbd51fe67009300defa
+    do_nguon.py: ec0067b60cf6bbfdfc28dd59c7d45601a8a4fa2e29826bfba7821a07b22a6cb7
+    do_r5.out: 1f4d74c28a85488da5b06d771849b30487b1ac7b4d9e755bf904f1edbf2583a6
+    do_r5.py: 03c0d19b1a22069fed75c539a82e39b88d96cd37b4d2b0ea77ae5d47e29a9893
+    doctrine-scan.out: 9532ec83e66bd2ef535fad0c258c8743b1057a9eb3bd8e062754297948d78499
+    kiem_spec.json: 4ac16dc1f7c4872482d33fe851a39f964231bddc91ca0b31efd781a38c659055
+    kiem_spec.out: 4ac16dc1f7c4872482d33fe851a39f964231bddc91ca0b31efd781a38c659055
+    kiem_spec.py: 6b8f1c3546e2ae1c4f57f1fef10ca0894c3f178595d89b5220e62a102e2b7b4d
+    nguon.json: 9c3cc9e2ef022ff39866f59f885c8ea52aaad47028a974a0baa9dd7bd909c17d
+    prepare_base.py: 5a0b0cf9a3d8c797fbb1e961c80d11b927c9a881860775c0a8993aac18353f7c
+    r5.json: ddb394437683955cacdf7e481d790af8fedb3889dc8dda3382957c7a3d067f76
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_sha: null
+head_observed_start: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_observed_end: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_tree_start: b4b2e0e8f80e1c40c38082316d8554ece93b0cc1
+head_tree_end: b4b2e0e8f80e1c40c38082316d8554ece93b0cc1
+candidate_working_tree: b95323e092519a5f97e7073285af0310eebff633
+candidate_tree_method: Tính Git blob/tree SHA1 từ ls-tree B và bytes hai tệp hiện hành; tự kiểm cây B trước thay
+  thế. Không ghi Git object/index/commit.
+git_milestones:
+  immutable_acceptance_baseline: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  continuation_base: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  reviewed_candidate: null
+  reason: 'Option A: chưa có commit H; H ở báo cáo nghĩa là nội dung working tree neo diff/hash, không phải HEAD
+    nền.'
+diff_path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g1/out/wp1561-r5-g1.diff
+diff_sha256: e3b5c406f7b3a055a84c895a1649beb68719c5e1cbd5c8141ae365e9f33863f2
+file_sha256:
+  ops/canh_tuoi_audit.py: 29f520c48f0319b6e2d00e2506403abdf98dd8479293a560881727c8d3278b3d
+  ops/canh_tuoi_audit_test.py: 0fd8b7f130597fc3b985ae4e764e5f55742dd517e9025e4df276dfd1f573d1c6
+numstat:
+- path: ops/canh_tuoi_audit.py
+  added: 42
+  deleted: 1
+- path: ops/canh_tuoi_audit_test.py
+  added: 285
+  deleted: 2
+numstat_totals:
+  files: 2
+  added: 327
+  deleted: 3
+  limit_added: 450
+changed_paths:
+- ops/canh_tuoi_audit.py
+- ops/canh_tuoi_audit_test.py
+status: blocked
+summary: Đã triển khai lõi OOS-01 và bộ ca/mutant được giao; gate bắt buộc còn đỏ vì sandbox cấm socketpair ở ca
+  cũ và bốn mutant phụ thuộc. Không tự miễn gate.
+tests:
+- name: frozen spec hash
+  status: passed
+  command: git show 2148ba98d420b75b3b20d349307313f9d8451ae0:ops/specs/wp1561-r1/SPEC.md | sha256sum
+  rc: 0
+  marker: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+- name: git config write
+  status: failed
+  command: git config core.abbrev 7
+  rc: 255
+  marker: null
+  evidence: 'could not lock config file .git/config: Read-only file system'
+  disposition: Không thay quyền; giá trị đã là 7 từ bootstrap.
+- name: Git preflight effective config
+  status: passed
+  command: python3 -B ../out/preflight-final.py .
+  rc: 0
+  marker: PREFLIGHT_FINAL
+  evidence: plain clone .git directory; non-shallow; 4/4 objects; core.abbrev=7; exact branch/B; index unchanged
+- name: B replay before edit
+  status: passed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 -B ../out/base-run/do_r5.py .
+  rc: 0
+  marker: 'BASE_REPLAY_MATCH: all fields except measured_at_utc'
+  evidence: base-run/comparison.log; base-run/r5.json; toàn bộ JSON khớp bản frozen trừ timestamp, gồm F4a/F4b/F4a-do
+    và base-red injections
+- name: full required test
+  status: failed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 ops/canh_tuoi_audit_test.py
+  rc: 1
+  marker: null
+  observed:
+  - 'CA: 512/513 dat'
+  - 'DOT BIEN: 346/350 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+  - 'TONG: DO'
+  evidence: full-final.log
+  MOI_pass: false
+- name: named mutant ledger
+  status: failed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 ops/canh_tuoi_audit_test.py --chi-tiet
+  rc: 1
+  marker: null
+  evidence: full-detail-final.log; 57 mới GIET, 293 cũ vẫn hiện diện; 289 cũ GIET, 4 HONG vì ca nền socket không
+    đạt
+- name: registry
+  status: passed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 .claude/dev/ci_dang_ky_test.py
+  rc: 0
+  marker: 'PHẢN CHỨNG: 1677/1677 đỏ đúng; TỔNG: ĐẠT'
+  evidence: registry-final.log
+- name: Ruff F delta
+  status: passed
+  command: RUFF_CACHE_DIR=/tmp/wp1561-ruff python3 -m ruff check --select F ops/canh_tuoi_audit.py ops/canh_tuoi_audit_test.py
+  rc: 0
+  marker: All checks passed!
+  version: 0.15.15
+  base_findings: 0
+  H_findings: 0
+  delta: 0
+  evidence:
+  - ruff-B.log
+  - ruff-H-final.log
+- name: H targeted oracle measurements
+  status: passed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 -B ../out/measure-H.py .
+  rc: 0
+  marker: H_MEASURE_PASS
+  evidence: 'measure-H-final.log / measure-H.json: 32/32 new cases; 57/57 mutants, 76/76 pairs; 293 old names and
+    targets preserved'
+- name: X0 scope control
+  status: passed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 -B ../out/scope-control.py .
+  rc: 0
+  marker: X0_SCOPE_CONTROL
+  evidence: 'scope-control.json: B/H giữ khung rỗng; không ghi là vá X0'
+- name: socket baseline diagnostic
+  status: failed
+  command: ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 -B ../out/B-canh_tuoi_audit_test.py --mot-ca n16_socket_that
+    "$PWD" "${PWD%/repo}/out/B-canh_tuoi_audit.py"
+  rc: 4
+  marker: null
+  evidence: 'socket-B.log: PermissionError: [Errno 1] Operation not permitted'
+- name: scope/size/skip/diff
+  status: passed
+  command: git diff --numstat f40e2f4885c5f3425504470fcc3355bb1be33ca4; git diff --check; python3 -B ../out/preflight-final.py
+    .
+  rc: 0
+  marker: 2 paths; +327/-3; CI-skip marker count=0; diff-check rc=0
+- name: CI/Windows/M9/K0-K7
+  status: not_run
+  command: null
+  rc: null
+  marker: null
+  evidence: Không thuộc quyền executor option A; M3 unknown chờ reviewer, M9 required nhưng chưa dispatch.
+test_selection:
+  gate_tier: T1
+  selector_policy_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  tested_sha: null
+  tested_artifact: e3b5c406f7b3a055a84c895a1649beb68719c5e1cbd5c8141ae365e9f33863f2
+  selected_groups:
+  - canh_tuoi_audit full
+  - ci_dang_ky_test default
+  - Ruff F delta
+  - oracle/Q3 targeted evidence
+  full_fallback_reason: Packet yêu cầu đầy đủ suite watchdog và toàn bộ registry mutant; không dùng selector giảm.
+class_path_list: 'evaluation-report-evidence-dropped — kiểm kê trước vá trên B f40e2f4885c5f3425504470fcc3355bb1be33ca4
+
+  L1: trước lượt đầu, vào lượt kế sau các lượt hoàn tất, tạo khung lượt trong _phan_luot; O1a/O1b/O2a và n2_nem_luot_dau/n2_nem_dung_luot.
+
+  L2: _gop đầu/kế; _gop đã trả trước kq.khung; dựng bù C2 đã xong rồi _gop ném; O3a/O3b/O3c và n2_nem_can_tn_gop
+  (SP5-F02).
+
+  L3: _da_dong khi lập nghĩa vụ; _da_dong trong vòng watermark; luật S; bước chọn SHA; trước update cuối có watermark/nghĩa
+  vụ/SHA mới; O4/O2b/O2c/O2d và n2_nem_vong_dong_den/n2_nem_luat_s.
+
+  L4: T1 ném, trước/sau gán attempt, T2/T3/T5 ném, goi_tieu_dung và T7 ném sau các phép con thuộc lõi; O5-* và n2_nem_t1.
+  Chỉ giữ T1/T2/T3/T5 và attempt của lượt đang chạy.
+
+  L9: helper dựng bằng chứng ném; O7/O8a; S1 tối thiểu phải đã có và writer tiếp tục.
+
+  C1: T4/D1/khung_cron sau D1 trước E; O11a/b/c.
+
+  C2: sáu ca cạn tổng cũ, RV5 so chính xác.
+
+  C3: d14 sau lưới/đường thường; O8b/O12b.
+
+  Một thay đổi chung: tiến độ thuộc _NguCanh, E chỉ công bố sau chấp nhận, xong tách lượt dựng bù; pc/ra đang chạy
+  được giữ bằng tham chiếu; gop công bố khi trả; helper chỉ chiếu tiến độ và không đánh giá lại.
+
+  Ngoài phạm vi: X0-X6, ảnh chụp T6/T7/metadata đang chạy, ma_goc mức đỉnh, L9 theo tầng nguyên tử.
+
+  '
+shared_fix: 'Tiến độ thuộc _NguCanh: E/kc/F/P/R/tay sau chấp nhận, xong chỉ từ evaluator đã trả, pc/ra đang chạy
+  tham chiếu trực tiếp, gop dùng chung. Một helper _giu_bang_chung chiếu dữ liệu, không đánh giá lại. X0 dựng bù
+  đang lỗi được giữ ngoài scope bằng cờ dung_bu; khi dựng bù đã xong, L2 lại dùng tiến độ.'
+oracle_table:
+- item: O1a
+  claim_fix: Tiến độ E và xong giữ bản ghi đầy đủ, lượt chưa chạy là TOI_THIEU.
+  case: n2_nem_sau_hai_luot
+  mutants:
+  - mutant: l1_khung_rong
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:1: l1_khung_rong n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_bo_luot_cuoi
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:9: l1_bo_luot_cuoi n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_doi_attempt
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:10: l1_doi_attempt n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_bo_c10
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:11: l1_bo_c10 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_chua_chay_khong_dat
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:16: l1_chua_chay_khong_dat n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: t4_khong_danh_gia
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:17: t4_khong_danh_gia n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_gop_bia_dat
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:18: l1_gop_bia_dat n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id003
+    mutant: q3_goi_lai_phan_luot
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:66: q3_goi_lai_phan_luot n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id004
+    mutant: q3_goi_lai_t1
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:67: q3_goi_lai_t1 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id005
+    mutant: q3_goi_lai_t2
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:68: q3_goi_lai_t2 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id006
+    mutant: q3_goi_lai_t3
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:69: q3_goi_lai_t3 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id007
+    mutant: q3_goi_lai_t4_hop_dong
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:70: q3_goi_lai_t4_hop_dong n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id008
+    mutant: q3_goi_lai_t5
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:71: q3_goi_lai_t5 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id009
+    mutant: q3_goi_lai_goi_tieu_dung
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:72: q3_goi_lai_goi_tieu_dung n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id010
+    mutant: q3_goi_lai_tieu_dung
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:73: q3_goi_lai_tieu_dung n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id011
+    mutant: q3_goi_lai_t7
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:74: q3_goi_lai_t7 n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id012
+    mutant: q3_goi_lai_luot_trong
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:75: q3_goi_lai_luot_trong n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  - &id013
+    mutant: q3_goi_lai_transport_dg
+    case: n2_nem_sau_hai_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:76: q3_goi_lai_transport_dg n2_nem_sau_hai_luot BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_hai_luot
+- item: O1b
+  claim_fix: Tiến độ E và xong giữ bản ghi đầy đủ, lượt chưa chạy là TOI_THIEU.
+  case: n2_nem_sau_hai_luot_b
+  mutants:
+  - mutant: l1_bo_dong_tay
+    case: n2_nem_sau_hai_luot_b
+    killed: true
+    evidence_line: 'measure-H-final.log:12: l1_bo_dong_tay n2_nem_sau_hai_luot_b BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_bo_khung_rong
+    case: n2_nem_sau_hai_luot_b
+    killed: true
+    evidence_line: 'measure-H-final.log:13: l1_bo_khung_rong n2_nem_sau_hai_luot_b BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_rong_vang
+    case: n2_nem_sau_hai_luot_b
+    killed: true
+    evidence_line: 'measure-H-final.log:14: l1_rong_vang n2_nem_sau_hai_luot_b BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_hai_luot_b
+- item: O2a
+  claim_fix: 'S1 được dựng mới trước helper: reset SHA, watermark, nghĩa vụ; giữ khung từ tiến độ.'
+  case: n2_nem_khong_xanh
+  mutants:
+  - mutant: l1_ra_fresh
+    case: n2_nem_khong_xanh
+    killed: true
+    evidence_line: 'measure-H-final.log:25: l1_ra_fresh n2_nem_khong_xanh BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_chon_sha
+    case: n2_nem_khong_xanh
+    killed: true
+    evidence_line: 'measure-H-final.log:26: l1_chon_sha n2_nem_khong_xanh BASE=0 MUTANT=3 KILLED'
+  - mutant: l1_tien_dong_den
+    case: n2_nem_khong_xanh
+    killed: true
+    evidence_line: 'measure-H-final.log:27: l1_tien_dong_den n2_nem_khong_xanh BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_khong_xanh
+- item: O2b
+  claim_fix: 'S1 được dựng mới trước helper: reset SHA, watermark, nghĩa vụ; giữ khung từ tiến độ.'
+  case: n2_nem_muon
+  mutants:
+  - mutant: l2_gop_moi_khung_kdd
+    case: n2_nem_muon
+    killed: true
+    evidence_line: 'measure-H-final.log:19: l2_gop_moi_khung_kdd n2_nem_muon BASE=0 MUTANT=3 KILLED'
+  - mutant: l3_giu_dong_den_muon
+    case: n2_nem_muon
+    killed: true
+    evidence_line: 'measure-H-final.log:28: l3_giu_dong_den_muon n2_nem_muon BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_muon
+- item: O2c
+  claim_fix: 'S1 được dựng mới trước helper: reset SHA, watermark, nghĩa vụ; giữ khung từ tiến độ.'
+  case: n2_nem_muon_nghia_vu
+  mutants:
+  - mutant: l3_giu_nghia_vu_muon
+    case: n2_nem_muon_nghia_vu
+    killed: true
+    evidence_line: 'measure-H-final.log:29: l3_giu_nghia_vu_muon n2_nem_muon_nghia_vu BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_muon_nghia_vu
+- item: O2d
+  claim_fix: 'S1 được dựng mới trước helper: reset SHA, watermark, nghĩa vụ; giữ khung từ tiến độ.'
+  case: n2_nem_muon_sha
+  mutants:
+  - mutant: l3_giu_sha_muon
+    case: n2_nem_muon_sha
+    killed: true
+    evidence_line: 'measure-H-final.log:30: l3_giu_sha_muon n2_nem_muon_sha BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_muon_sha
+- item: O3a
+  claim_fix: Gộp được ghi riêng ngay khi trả, trước khi gắn kq.khung; không gọi lại _gop.
+  case: n2_nem_trong_gop_1
+  mutants:
+  - mutant: l2_khung_rong
+    case: n2_nem_trong_gop_1
+    killed: true
+    evidence_line: 'measure-H-final.log:2: l2_khung_rong n2_nem_trong_gop_1 BASE=0 MUTANT=3 KILLED'
+  - &id001
+    mutant: l2_goi_lai_gop
+    case: n2_nem_trong_gop_1
+    killed: true
+    evidence_line: 'measure-H-final.log:24: l2_goi_lai_gop n2_nem_trong_gop_1 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_trong_gop_1
+- item: O3b
+  claim_fix: Gộp được ghi riêng ngay khi trả, trước khi gắn kq.khung; không gọi lại _gop.
+  case: n2_nem_trong_gop_2
+  mutants:
+  - mutant: l2_gop_moi_khung_kdd
+    case: n2_nem_trong_gop_2
+    killed: true
+    evidence_line: 'measure-H-final.log:20: l2_gop_moi_khung_kdd n2_nem_trong_gop_2 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_trong_gop_2
+- item: O3c
+  claim_fix: Gộp được ghi riêng ngay khi trả, trước khi gắn kq.khung; không gọi lại _gop.
+  case: n2_nem_sau_gop_truoc_khung
+  mutants:
+  - mutant: l2_gop_moi_khung_kdd
+    case: n2_nem_sau_gop_truoc_khung
+    killed: true
+    evidence_line: 'measure-H-final.log:21: l2_gop_moi_khung_kdd n2_nem_sau_gop_truoc_khung BASE=0 MUTANT=3 KILLED'
+  - mutant: l2_chi_chup_khung
+    case: n2_nem_sau_gop_truoc_khung
+    killed: true
+    evidence_line: 'measure-H-final.log:23: l2_chi_chup_khung n2_nem_sau_gop_truoc_khung BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_gop_truoc_khung
+- item: O4
+  claim_fix: Giữ cả khung rỗng và đóng tay đã gộp sau pha đánh giá.
+  case: n2_nem_sau_khung
+  mutants:
+  - mutant: l3_khung_rong
+    case: n2_nem_sau_khung
+    killed: true
+    evidence_line: 'measure-H-final.log:3: l3_khung_rong n2_nem_sau_khung BASE=0 MUTANT=3 KILLED'
+  - mutant: l3_xoa_phep
+    case: n2_nem_sau_khung
+    killed: true
+    evidence_line: 'measure-H-final.log:15: l3_xoa_phep n2_nem_sau_khung BASE=0 MUTANT=3 KILLED'
+  - mutant: l2_gop_moi_khung_kdd
+    case: n2_nem_sau_khung
+    killed: true
+    evidence_line: 'measure-H-final.log:22: l2_gop_moi_khung_kdd n2_nem_sau_khung BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_khung
+- item: O5-k1
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_k1
+  mutants:
+  - mutant: l4_bo_luot_dang_chay
+    case: n2_nem_giua_luot_k1
+    killed: true
+    evidence_line: 'measure-H-final.log:31: l4_bo_luot_dang_chay n2_nem_giua_luot_k1 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_bo_attempt
+    case: n2_nem_giua_luot_k1
+    killed: true
+    evidence_line: 'measure-H-final.log:32: l4_bo_attempt n2_nem_giua_luot_k1 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_giua_luot_k1
+    killed: true
+    evidence_line: 'measure-H-final.log:35: l4_ghi_cuoi_ham n2_nem_giua_luot_k1 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_k1
+- item: O5-do
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_do
+  mutants:
+  - mutant: l4_xoa_phep_da_do
+    case: n2_nem_giua_luot_do
+    killed: true
+    evidence_line: 'measure-H-final.log:46: l4_xoa_phep_da_do n2_nem_giua_luot_do BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_phep_do_thanh_dat
+    case: n2_nem_giua_luot_do
+    killed: true
+    evidence_line: 'measure-H-final.log:51: l4_phep_do_thanh_dat n2_nem_giua_luot_do BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_ap_lai_phan_quyet_completed
+    case: n2_nem_giua_luot_do
+    killed: true
+    evidence_line: 'measure-H-final.log:52: l4_ap_lai_phan_quyet_completed n2_nem_giua_luot_do BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_do
+- item: O5-at0
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_truoc_gan_attempt
+  mutants:
+  - mutant: l4_suy_attempt_tu_k
+    case: n2_nem_truoc_gan_attempt
+    killed: true
+    evidence_line: 'measure-H-final.log:34: l4_suy_attempt_tu_k n2_nem_truoc_gan_attempt BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_truoc_gan_attempt
+    killed: true
+    evidence_line: 'measure-H-final.log:40: l4_ghi_cuoi_ham n2_nem_truoc_gan_attempt BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_truoc_gan_attempt
+- item: O5-at2
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_sau_gan_attempt
+  mutants:
+  - mutant: l4_bo_attempt
+    case: n2_nem_sau_gan_attempt
+    killed: true
+    evidence_line: 'measure-H-final.log:33: l4_bo_attempt n2_nem_sau_gan_attempt BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_sau_gan_attempt
+    killed: true
+    evidence_line: 'measure-H-final.log:41: l4_ghi_cuoi_ham n2_nem_sau_gan_attempt BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_gan_attempt
+- item: O7
+  claim_fix: S1 tối thiểu ở ngoài khối dựng; LoiTiem2 làm khung rỗng và marker dung_lai_nem.
+  case: n2_nem_dung_lai
+  mutants:
+  - mutant: l9_go_khoi_bat
+    case: n2_nem_dung_lai
+    killed: true
+    evidence_line: 'measure-H-final.log:53: l9_go_khoi_bat n2_nem_dung_lai BASE=0 MUTANT=3 KILLED'
+  - mutant: l9_tron_ma_goc
+    case: n2_nem_dung_lai
+    killed: true
+    evidence_line: 'measure-H-final.log:54: l9_tron_ma_goc n2_nem_dung_lai BASE=0 MUTANT=3 KILLED'
+  - mutant: l9_marker_giu_luot
+    case: n2_nem_dung_lai
+    killed: true
+    evidence_line: 'measure-H-final.log:55: l9_marker_giu_luot n2_nem_dung_lai BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_dung_lai
+- item: O8a
+  claim_fix: L9 giữ lỗi gốc; lỗi POST vẫn rc3 và writer 1 PATCH/1 POST đúng bốn khóa.
+  case: n2_nem_dung_lai_ghi_loi
+  mutants:
+  - mutant: l9_nuot_loi_ghi
+    case: n2_nem_dung_lai_ghi_loi
+    killed: true
+    evidence_line: 'measure-H-final.log:56: l9_nuot_loi_ghi n2_nem_dung_lai_ghi_loi BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_dung_lai_ghi_loi
+- item: O8b
+  claim_fix: d14 thay mã tổng, giữ khung và G ở lượt chưa đánh giá.
+  case: n2_nem_d14
+  mutants:
+  - &id002
+    mutant: l9_d14_xoa_khung
+    case: n2_nem_d14
+    killed: true
+    evidence_line: 'measure-H-final.log:57: l9_d14_xoa_khung n2_nem_d14 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_d14
+- item: O11a
+  claim_fix: Tiến độ E và xong giữ bản ghi đầy đủ, lượt chưa chạy là TOI_THIEU.
+  case: n2_nem_truoc_e_t4
+  mutants:
+  - mutant: c1_marker_vang
+    case: n2_nem_truoc_e_t4
+    killed: true
+    evidence_line: 'measure-H-final.log:58: c1_marker_vang n2_nem_truoc_e_t4 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_truoc_e_t4
+- item: O11b
+  claim_fix: Tiến độ E và xong giữ bản ghi đầy đủ, lượt chưa chạy là TOI_THIEU.
+  case: n2_nem_truoc_e_d1
+  mutants:
+  - mutant: c1_marker_vang
+    case: n2_nem_truoc_e_d1
+    killed: true
+    evidence_line: 'measure-H-final.log:59: c1_marker_vang n2_nem_truoc_e_d1 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_truoc_e_d1
+- item: O11c
+  claim_fix: Tiến độ E và xong giữ bản ghi đầy đủ, lượt chưa chạy là TOI_THIEU.
+  case: n2_nem_sau_d1_truoc_e
+  mutants:
+  - mutant: c1_bia_luot_tu_d1
+    case: n2_nem_sau_d1_truoc_e
+    killed: true
+    evidence_line: 'measure-H-final.log:65: c1_bia_luot_tu_d1 n2_nem_sau_d1_truoc_e BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_sau_d1_truoc_e
+- item: O12b
+  claim_fix: Đường d14 thường không có marker lưới.
+  case: n2_d14_thuong
+  mutants:
+  - mutant: moi_luon_ghi_luoi
+    case: n2_d14_thuong
+    killed: true
+    evidence_line: 'measure-H-final.log:60: moi_luon_ghi_luoi n2_d14_thuong BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_d14_thuong
+- item: O13
+  claim_fix: Ba hash báo cáo nền bất biến; S1 thường không có marker; hai heartbeat không mang marker.
+  case: n2_thuong_khong_doi
+  mutants:
+  - mutant: moi_luon_ghi_luoi
+    case: n2_thuong_khong_doi
+    killed: true
+    evidence_line: 'measure-H-final.log:61: moi_luon_ghi_luoi n2_thuong_khong_doi BASE=0 MUTANT=3 KILLED'
+  - mutant: nhip_mang_luoi
+    case: n2_thuong_khong_doi
+    killed: true
+    evidence_line: 'measure-H-final.log:62: nhip_mang_luoi n2_thuong_khong_doi BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_thuong_khong_doi
+- item: O5-T1
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_T1
+  mutants:
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_giua_luot_T1
+    killed: true
+    evidence_line: 'measure-H-final.log:36: l4_ghi_cuoi_ham n2_nem_giua_luot_T1 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_xoa_phep_da_do
+    case: n2_nem_giua_luot_T1
+    killed: true
+    evidence_line: 'measure-H-final.log:42: l4_xoa_phep_da_do n2_nem_giua_luot_T1 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_phep_sau_thanh_dat
+    case: n2_nem_giua_luot_T1
+    killed: true
+    evidence_line: 'measure-H-final.log:47: l4_phep_sau_thanh_dat n2_nem_giua_luot_T1 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_T1
+- item: O5-T2
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_T2
+  mutants:
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_giua_luot_T2
+    killed: true
+    evidence_line: 'measure-H-final.log:37: l4_ghi_cuoi_ham n2_nem_giua_luot_T2 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_xoa_phep_da_do
+    case: n2_nem_giua_luot_T2
+    killed: true
+    evidence_line: 'measure-H-final.log:43: l4_xoa_phep_da_do n2_nem_giua_luot_T2 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_phep_sau_thanh_dat
+    case: n2_nem_giua_luot_T2
+    killed: true
+    evidence_line: 'measure-H-final.log:48: l4_phep_sau_thanh_dat n2_nem_giua_luot_T2 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_T2
+- item: O5-T3
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_T3
+  mutants:
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_giua_luot_T3
+    killed: true
+    evidence_line: 'measure-H-final.log:38: l4_ghi_cuoi_ham n2_nem_giua_luot_T3 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_xoa_phep_da_do
+    case: n2_nem_giua_luot_T3
+    killed: true
+    evidence_line: 'measure-H-final.log:44: l4_xoa_phep_da_do n2_nem_giua_luot_T3 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_phep_sau_thanh_dat
+    case: n2_nem_giua_luot_T3
+    killed: true
+    evidence_line: 'measure-H-final.log:49: l4_phep_sau_thanh_dat n2_nem_giua_luot_T3 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_T3
+- item: O5-T5
+  claim_fix: pc/ra được tham chiếu ngay; chỉ chiếu T1/T2/T3/T5 và attempt đã ghi, không suy lại phán quyết.
+  case: n2_nem_giua_luot_T5
+  mutants:
+  - mutant: l4_ghi_cuoi_ham
+    case: n2_nem_giua_luot_T5
+    killed: true
+    evidence_line: 'measure-H-final.log:39: l4_ghi_cuoi_ham n2_nem_giua_luot_T5 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_xoa_phep_da_do
+    case: n2_nem_giua_luot_T5
+    killed: true
+    evidence_line: 'measure-H-final.log:45: l4_xoa_phep_da_do n2_nem_giua_luot_T5 BASE=0 MUTANT=3 KILLED'
+  - mutant: l4_phep_sau_thanh_dat
+    case: n2_nem_giua_luot_T5
+    killed: true
+    evidence_line: 'measure-H-final.log:50: l4_phep_sau_thanh_dat n2_nem_giua_luot_T5 BASE=0 MUTANT=3 KILLED'
+  claim_result: ca gốc đạt; từng mutant đỏ bởi TinHieuChotCa đúng tên
+  normal_evidence: measure-H.json:normal.n2_nem_giua_luot_T5
+- item: O12a
+  claim_fix: Giữ sáu ca cạn tổng; không thay luật dừng công việc hay phán quyết C2.
+  case:
+  - n2_can_tn_t2
+  - n2_can_tn_t5
+  - n2_can_tn_giu_luot
+  - n2_can_tn_chua_danh_gia
+  - n2_can_tn_khong_dung_luot_giu
+  - n2_can_tn_cung_goi
+  mutants:
+  - mutant: f04_t5
+    case: n2_can_tn_t5
+    killed: true
+    evidence_line: 'full-detail-final.log:82: [DOT BIEN GIET] f04_t5: n2_can_tn_t5: goc DAT -> dot bien GIET rc=3
+      om/repos/ducthangho/tra-luat/actions/artifacts/10000107/zip'', ''https://luu-tru.example/goi/10000107''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: f04_t3
+    case: n2_can_tn_t2
+    killed: true
+    evidence_line: 'full-detail-final.log:83: [DOT BIEN GIET] f04_t3: n2_can_tn_t2: goc DAT -> dot bien GIET rc=3
+      tps://api.github.com/repos/ducthangho/tra-luat/git/commits/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee''], (''khong_do_duoc'',
+      ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: f04_t7
+    case: n2_can_tn_t2
+    killed: true
+    evidence_line: 'full-detail-final.log:84: [DOT BIEN GIET] f04_t7: n2_can_tn_t2: goc DAT -> dot bien GIET rc=3
+      ia''), None, 1, 1), duoc ([True], [''https://api.github.com/repos/ducthangho/tra-luat/actions/runs/10''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1) | n2_can_tn_t5: goc DAT -> dot bien GIET rc=3
+      one, 1, 1), duoc ([False, True], [''https://api.github.com/repos/ducthangho/tra-luat/actions/runs/10''], (''khong_do_duoc'',
+      ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: f04_t7
+    case: n2_can_tn_t5
+    killed: true
+    evidence_line: 'full-detail-final.log:84: [DOT BIEN GIET] f04_t7: n2_can_tn_t2: goc DAT -> dot bien GIET rc=3
+      ia''), None, 1, 1), duoc ([True], [''https://api.github.com/repos/ducthangho/tra-luat/actions/runs/10''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1) | n2_can_tn_t5: goc DAT -> dot bien GIET rc=3
+      one, 1, 1), duoc ([False, True], [''https://api.github.com/repos/ducthangho/tra-luat/actions/runs/10''], (''khong_do_duoc'',
+      ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: f04_e
+    case: n2_can_tn_t2
+    killed: true
+    evidence_line: 'full-detail-final.log:85: [DOT BIEN GIET] f04_e: n2_can_tn_t2: goc DAT -> dot bien GIET rc=3
+      om/repos/ducthangho/tra-luat/actions/artifacts/20000999/zip'', ''https://luu-tru.example/goi/20000999''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1) | n2_can_tn_t5: goc DAT -> dot bien GIET rc=3
+      om/repos/ducthangho/tra-luat/actions/artifacts/20000999/zip'', ''https://luu-tru.example/goi/20000999''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: f04_e
+    case: n2_can_tn_t5
+    killed: true
+    evidence_line: 'full-detail-final.log:85: [DOT BIEN GIET] f04_e: n2_can_tn_t2: goc DAT -> dot bien GIET rc=3
+      om/repos/ducthangho/tra-luat/actions/artifacts/20000999/zip'', ''https://luu-tru.example/goi/20000999''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1) | n2_can_tn_t5: goc DAT -> dot bien GIET rc=3
+      om/repos/ducthangho/tra-luat/actions/artifacts/20000999/zip'', ''https://luu-tru.example/goi/20000999''],
+      (''khong_do_duoc'', ''het_tai_nguyen_danh_gia''), None, 1, 1)'
+  - mutant: rv4_giu
+    case: n2_can_tn_giu_luot
+    killed: true
+    evidence_line: 'full-detail-final.log:86: [DOT BIEN GIET] rv4_giu: n2_can_tn_giu_luot: goc DAT -> dot bien GIET
+      rc=3 , ''khong_danh_gia''), (''T7'', ''khong_danh_gia'')))}, [''dat'', ''khong_do_duoc'']), duoc (((''khong_do_duoc'',
+      ''het_tai_nguyen_danh_gia''), None, True, [], 1, 1), {}, [])'
+  - mutant: rv4_can
+    case: n2_can_tn_chua_danh_gia
+    killed: true
+    evidence_line: 'full-detail-final.log:87: [DOT BIEN GIET] rv4_can: n2_can_tn_chua_danh_gia: goc DAT -> dot bien
+      GIET rc=3 _danh_gia''), (''T3'', ''khong_danh_gia''), (''T4'', ''dat''), (''T5'', ''khong_danh_gia''), (''T6'',
+      ''khong_danh_gia''), (''T7'', ''khong_danh_gia'')))}, [''dat'', ''khong_do_duoc''])'
+  - mutant: rv4_con
+    case: n2_can_tn_chua_danh_gia
+    killed: true
+    evidence_line: 'full-detail-final.log:88: [DOT BIEN GIET] rv4_con: n2_can_tn_chua_danh_gia: goc DAT -> dot bien
+      GIET rc=3 _danh_gia''), (''T3'', ''khong_danh_gia''), (''T4'', ''dat''), (''T5'', ''khong_danh_gia''), (''T6'',
+      ''khong_danh_gia''), (''T7'', ''khong_danh_gia'')))}, [''khong_do_duoc'', ''dat''])'
+  - mutant: rv4_s1
+    case: n2_can_tn_khong_dung_luot_giu
+    killed: true
+    evidence_line: 'full-detail-final.log:89: [DOT BIEN GIET] rv4_s1: n2_can_tn_khong_dung_luot_giu: goc DAT ->
+      dot bien GIET rc=3 a'', ((''T1'', ''dat''), (''T2'', ''dat''), (''T3'', ''dat''), (''T4'', ''dat''), (''T5'',
+      ''khong_do_duoc''), (''T6'', ''khong_danh_gia''), (''T7'', ''khong_danh_gia'')))}, [''dat'', ''dat''])'
+  - mutant: f04_goi
+    case: n2_can_tn_cung_goi
+    killed: true
+    evidence_line: 'full-detail-final.log:90: [DOT BIEN GIET] f04_goi: n2_can_tn_cung_goi: goc DAT -> dot bien GIET
+      rc=3 DO:n2_can_tn_cung_goi:: mong (True, True, 5), duoc (False, True, 8)'
+  claim_result: 9 tên cũ / 11 cặp đều GIET
+- item: O14 / RV5-F01
+  claim_fix: Bỏ phép đổi trạng thái qua fallback "-"; so chính xác tên phép và giá trị trạng thái.
+  case: n2_can_tn_chua_danh_gia
+  mutants:
+  - mutant: rv5_khong_danh_gia_thanh_khong_dat
+    case: n2_can_tn_chua_danh_gia
+    killed: true
+    evidence_line: 'measure-H-final.log:63: rv5_khong_danh_gia_thanh_khong_dat n2_can_tn_chua_danh_gia BASE=0 MUTANT=3
+      KILLED'
+  comparisons:
+  - base_file: ops/canh_tuoi_audit_test.py
+    base_line: 927
+    H_line: 927
+    fix: so chính xác tên phép và trạng thái; bỏ fallback gộp khong_dat vào khong_danh_gia; kỳ vọng khai từ d/k/-
+      thành giá trị chuẩn
+- item: L1-first
+  claim_fix: Cùng tiến độ và helper chung; đóng đường bổ sung từ kiểm kê lớp trước vá.
+  case: n2_nem_luot_dau
+  mutants:
+  - mutant: l1_mat_luot_dau
+    case: n2_nem_luot_dau
+    killed: true
+    evidence_line: 'measure-H-final.log:4: l1_mat_luot_dau n2_nem_luot_dau BASE=0 MUTANT=3 KILLED'
+- item: L1-init
+  claim_fix: Cùng tiến độ và helper chung; đóng đường bổ sung từ kiểm kê lớp trước vá.
+  case: n2_nem_dung_luot
+  mutants:
+  - mutant: l1_mat_dung_luot
+    case: n2_nem_dung_luot
+    killed: true
+    evidence_line: 'measure-H-final.log:5: l1_mat_dung_luot n2_nem_dung_luot BASE=0 MUTANT=3 KILLED'
+- item: L4-t1
+  claim_fix: Cùng tiến độ và helper chung; đóng đường bổ sung từ kiểm kê lớp trước vá.
+  case: n2_nem_t1
+  mutants:
+  - mutant: l4_mat_t1
+    case: n2_nem_t1
+    killed: true
+    evidence_line: 'measure-H-final.log:6: l4_mat_t1 n2_nem_t1 BASE=0 MUTANT=3 KILLED'
+- item: L3-loop
+  claim_fix: Cùng tiến độ và helper chung; đóng đường bổ sung từ kiểm kê lớp trước vá.
+  case: n2_nem_vong_dong_den
+  mutants:
+  - mutant: l3_mat_vong_dong_den
+    case: n2_nem_vong_dong_den
+    killed: true
+    evidence_line: 'measure-H-final.log:7: l3_mat_vong_dong_den n2_nem_vong_dong_den BASE=0 MUTANT=3 KILLED'
+- item: L3-S
+  claim_fix: Cùng tiến độ và helper chung; đóng đường bổ sung từ kiểm kê lớp trước vá.
+  case: n2_nem_luat_s
+  mutants:
+  - mutant: l3_mat_luat_s
+    case: n2_nem_luat_s
+    killed: true
+    evidence_line: 'measure-H-final.log:8: l3_mat_luat_s n2_nem_luat_s BASE=0 MUTANT=3 KILLED'
+SP5_findings:
+- item: SP5-F01
+  class_slug: measured-claims-not-reproducible
+  claim_fix:
+  - measure-H.py nhận ROOT, đọc hash hai tệp và HEAD quan sát; không assert HEAD bằng mốc trước commit. make-candidate.py/verify-evidence.py
+    cũng nhận ROOT; diff B vẫn định danh nội dung sau khi commit.
+  - Bộ đếm profile phụ thuộc cờ fired do trace đặt để xác định mốc sau lỗi; không phụ thuộc kết quả tiêm hay báo
+    cáo. ctx lấy từ call _danh_gia, transport_dg chỉ đếm Gia.__call__ khi ctx.pha_dg=True. Trace/profile đều phục
+    hồi trong finally.
+  - Ở O8b, d14 làm mất G tại trường mức đỉnh; G vẫn có ở lượt 30/40. Không tuyên bố mất khỏi toàn báo cáo.
+  case:
+  - n2_nem_sau_hai_luot
+  - n2_nem_trong_gop_1
+  - n2_nem_d14
+  - n2_thuong_khong_doi
+  mutants:
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  evidence:
+  - 'measure-H-final.log: H_MEASURE_PASS'
+  - 'verify-evidence.log: EVIDENCE_CONSISTENT'
+  - measure-H.json:normal.n2_nem_d14
+  claim_result: Bằng chứng thay thế tái chạy được trên nội dung H; tài liệu/script frozen ngoài write set không
+    sửa; reviewer quyết nhãn.
+- item: SP5-F02
+  class_slug: report-contract-inconsistent
+  claim_fix: 'xong chỉ nhận kết quả _phan_luot đã trả. Lượt dựng bù sau cạn tổng chưa được đánh giá: helper tạo
+    TOI_THIEU(x,G), dù bản dựng bù cũ đã có ma=het_tai_nguyen_danh_gia. Lượt gây cạn đã đánh giá xong vẫn giữ bản
+    ghi nguyên trạng. Chọn theo mục tiêu 1 và chỉ thị owner; X0 lúc dựng bù đang ném vẫn ngoài phạm vi.'
+  case: n2_nem_can_tn_gop
+  mutants:
+  - mutant: sp5_dung_bu_la_da_do
+    case: n2_nem_can_tn_gop
+    killed: true
+    evidence_line: 'measure-H-final.log:64: sp5_dung_bu_la_da_do n2_nem_can_tn_gop BASE=0 MUTANT=3 KILLED'
+  evidence: measure-H.json:normal.n2_nem_can_tn_gop.measurements.SP5-F02.snapshot._danh_gia.luot
+  claim_result: gốc 0; mutant 3 đúng n2_nem_can_tn_gop; reviewer quyết nhãn.
+Q3:
+- mutant: q3_goi_lai_phan_luot
+  target: _phan_luot
+  counters:
+    _phan_luot: 1
+    _t1: 1
+    _t2: 1
+    _t3: 1
+    t4_hop_dong: 0
+    _t5: 1
+    goi_tieu_dung: 1
+    tieu_dung: 1
+    _t7: 1
+    _gop: 0
+    _luot_trong: 1
+    transport_dg: 44
+  get_before: 98
+  get_after: 142
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t1
+  target: _t1
+  counters:
+    _phan_luot: 0
+    _t1: 1
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 3
+  get_before: 98
+  get_after: 101
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t2
+  target: _t2
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 1
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 2
+  get_before: 98
+  get_after: 100
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t3
+  target: _t3
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 1
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 0
+  get_before: 98
+  get_after: 98
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t4_hop_dong
+  target: t4_hop_dong
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 1
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 0
+  get_before: 98
+  get_after: 98
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t5
+  target: _t5
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 1
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 38
+  get_before: 98
+  get_after: 136
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_goi_tieu_dung
+  target: goi_tieu_dung
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 1
+    tieu_dung: 1
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 0
+  get_before: 98
+  get_after: 98
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_tieu_dung
+  target: tieu_dung
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 1
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 0
+  get_before: 98
+  get_after: 98
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_t7
+  target: _t7
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 1
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 1
+  get_before: 98
+  get_after: 99
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_luot_trong
+  target: _luot_trong
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 1
+    transport_dg: 0
+  get_before: 98
+  get_after: 98
+  report_rc_patch_post_equal: true
+- mutant: q3_goi_lai_transport_dg
+  target: transport_dg
+  counters:
+    _phan_luot: 0
+    _t1: 0
+    _t2: 0
+    _t3: 0
+    t4_hop_dong: 0
+    _t5: 0
+    goi_tieu_dung: 0
+    tieu_dung: 0
+    _t7: 0
+    _gop: 0
+    _luot_trong: 0
+    transport_dg: 1
+  get_before: 98
+  get_after: 99
+  report_rc_patch_post_equal: true
+Q3_dependencies: profile nhận event call, lọc code file và cửa hàm; chỉ đếm sau fired=True do trace đặt ngay trước
+  LoiTiem. ctx từ _danh_gia; transport là Gia.__call__ thực sự truyền vào chay, chỉ khi pha_dg True. Không đếm lời
+  gọi đang có trên stack lúc ném; chưa khẳng định thứ tự callback ngoài Python 3.13.18.
+injection_mapping:
+  '637':
+    function: _phan_luot
+    H_line: 639
+    anchor: '        ra["run_attempt"] = run["run_attempt"]'
+  '638':
+    function: _phan_luot
+    H_line: 640
+    anchor: '        chua_xong = run["status"] != "completed"  # d135'
+  '732':
+    function: _danh_gia
+    H_line: 738
+    anchor: '        kq["khung"][viet(k)] = {"gop": gop[k], "ly_do": tay[k]} if k in tay else {"gop": gop[k], "luot":
+      ds}'
+  '764':
+    function: _danh_gia
+    H_line: 770
+    anchor: '        dat = [x for x in kq["khung"][viet(F if s == "fresh" else P)].get("luot", []) if x["phan_quyet"]
+      == DAT]'
+  '766':
+    function: _danh_gia
+    H_line: 772
+    anchor: '    kq.update(trang_thai=s, ma=ma)'
+L9_helper: ops/canh_tuoi_audit.py::_giu_bang_chung; O7/O8a thay helper bằng wrapper ném LoiTiem2 thực, kiểm helper=1;
+  l9_go_khoi_bat đỏ đúng tên qua catch hẹp.
+old_mutants:
+  preserved: 293
+  killed: 289
+  unmeasured_due_permission:
+    f02_nen_han:
+      status: HONG
+      line: 272
+      evidence: '[DOT BIEN HONG] f02_nen_han: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+        [Errno 1] Operation not permitted'
+    f02_nen_han_bien:
+      status: HONG
+      line: 273
+      evidence: '[DOT BIEN HONG] f02_nen_han_bien: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+        [Errno 1] Operation not permitted'
+    f02_nen_socket:
+      status: HONG
+      line: 275
+      evidence: '[DOT BIEN HONG] f02_nen_socket: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+        [Errno 1] Operation not permitted'
+    f02_nen_loi:
+      status: HONG
+      line: 279
+      evidence: '[DOT BIEN HONG] f02_nen_loi: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+        [Errno 1] Operation not permitted'
+  full_ledger: evidence-summary.json:mutants; full-detail-final.log
+hint_provenance:
+- finding_id: SP5-F02
+  reviewer: claude
+  paths:
+  - ops/canh_tuoi_audit.py
+  - ops/canh_tuoi_audit_test.py
+  da_tai_dan_xuat: true
+  source: verdict b49b76cc57ab668ebd94e383718b87a794e53a05e78bd6d1fca8ca2bfa82178c; hướng phân loại dựng bù được
+    user chỉ thị; không chép patch reviewer
+out_of_scope:
+- 'X0-X6: không claim đã vá; X0 có đối chứng giữ hành vi nền.'
+- T6/T7/metadata của lượt đang đánh giá; ma_goc mức đỉnh; dựng L9 nguyên tử theo tầng; toàn bộ NO-1561-ANH-CHUP-TIEN-DO.
+- LIVE, GitHub ghi, commit/push/merge/dispatch/approve/review.
+not_measured:
+- n16_socket_that trên runtime cho phép socketpair; 4 mutant f02_nen_han/f02_nen_han_bien/f02_nen_socket/f02_nen_loi
+  chưa có nền xanh trong sandbox này.
+- Windows và thứ tự callback trên Python khác 3.13.18; M3 còn unknown.
+- CI exact H, full M9, connector, review/audit độc lập và K0-K7.
+- Model/effort thực tế, launcher rc/identity receipt; không suy từ yêu cầu model.
+- Độ tươi toàn bộ refs remote và lịch sử ngân sách dịch vụ; holder scan lấy từ lease, không tự khai đã audit lại
+  toàn bộ.
+- Commit H chưa có; git HEAD vẫn B.
+remaining_work:
+- Điều phối chuyển việc chạy gate sang môi trường được phép socketpair, giữ đúng bytes/diff đã bàn giao; đòi 513/513
+  và 350/350, marker MOI đạt.
+- Reviewer độc lập xác nhận từng oracle/SP5, chốt M3; coordinator xử lý commit theo option A và các cổng ngoài quyền
+  executor.
+open_questions:
+- Cần môi trường cho phép socketpair để hoàn tất gate bắt buộc; không đề nghị bỏ ca hoặc miễn bằng lời khai.
+- 'M3 Windows: reviewer phải chốt required/not_required có lý do.'
+next_role: human
+manual_next_action: Điều phối kiểm diff sha256 và write set; cung cấp runtime có socketpair để hoàn tất gate, rồi
+  tạo phiên reviewer Claude độc lập. Không coi bộ gate hiện tại là xanh.
+copyable_prompt: Tiếp tục wp1561 revision5 generation1 lease wp1561-r5-g1-codex, Mission1172 r136. Đọc HANDOFF.yaml
+  và SPEC 2148ba98... hash 5d8afb45...; B f40e2f4885c5f3425504470fcc3355bb1be33ca4; nội dung ứng viên qua diff sha256
+  e3b5c406f7b3a055a84c895a1649beb68719c5e1cbd5c8141ae365e9f33863f2. Chỉ hai tệp trong handoff. Runtime cần socketpair
+  cho n16_socket_that và bốn mutant. Không bỏ test, không tự đổi authority. Reviewer phải là context độc lập sau
+  khi có SHA H thật.
+failure:
+  category: permission
+  fingerprint: 0bbb82b556499ea7ec28c6ffa09f2ce7081861f8545cf93146967be514b29a09
+  detail: required watchdog gate rc1; baseline socket case rc4; no waiver
+successors: []
+reproduce:
+- Từ checkout ứng viên, đặt bản sao out ở ngoài repo.
+- ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 -B ../out/measure-H.py "$PWD"
+- ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 ops/canh_tuoi_audit_test.py --chi-tiet
+- ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 ops/canh_tuoi_audit_test.py
+- ulimit -v 1048576; PYTHONDONTWRITEBYTECODE=1 python3 .claude/dev/ci_dang_ky_test.py
+- RUFF_CACHE_DIR=/tmp/wp1561-ruff python3 -m ruff check --select F ops/canh_tuoi_audit.py ops/canh_tuoi_audit_test.py
+- make-candidate.py/preflight-final.py đọc ROOT; verify-evidence.py kiểm artifact phiên này. HEAD mới sau commit
+  không làm phép đo nguồn mất hiệu lực.

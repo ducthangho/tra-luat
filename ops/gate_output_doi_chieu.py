@@ -130,14 +130,14 @@ def _ten(thu_muc):
     này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào.
     CHỈ trả tên GẮN với đúng một mục (review lượt 1 W01): nền `lstat` được nó VÀ không tên nào khác của thư mục được nền đưa tới cùng mục (`st_dev`,
     `st_ino`). Win32 mở `x.` ra mục `x`: có cả hai thì loại CẢ HAI, không đoán tên nào thật. Không so chữ, không chuẩn hoá. Hệ quả: hai tên hardlink
-    cùng một tệp trong một thư mục cũng bị loại (fail-closed)."""
+    cùng một tệp trong một thư mục cũng bị loại; nền không cấp định danh (`st_ino` 0) thì không tên nào gắn được (đều fail-closed)."""
     try:
         st = dict.fromkeys(os.listdir(thu_muc))
     except (OSError, ValueError):
         return frozenset()
     st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
     dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values() if s)
-    return frozenset(n for n, s in st.items() if s and dem[s.st_dev, s.st_ino] == 1)
+    return frozenset(n for n, s in st.items() if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)
 
 
 def _loai(p):

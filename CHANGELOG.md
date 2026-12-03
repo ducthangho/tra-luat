@@ -19,6 +19,9 @@
 - Sau cross-review Codex lượt 4 (cùng đặc tả r4): khoản .docx đo vế phải trên chữ điểm đọc từ cấu trúc, không đoán ngược nhãn
   bằng mẫu — nhãn `%2`/`%1%2)` cộng điểm toàn dấu câu nay bị chặn, điểm chỉ có giá trị `1.5.` không còn bị chặn oan; thêm ca
   selftest đường `<số hiệu>` thân NFD (bỏ dòng NFC của đường này ⇒ ca đỏ, đã đo trên bản sao).
+- r5 (sau Review Rescue Checkpoint thứ hai, lượt 5, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r5.md`): NFC, văn bản
+  rỗng, ngân sách/ký tự và chốt trước model gom một hàm `llm_route.van_ban_truoc_model`; số Điều đọc từ tiêu đề tự NFC; token
+  từ nối trong cụm trích dẫn không được đếm (có ca khoá). Nợ đã khai: nhãn gõ tay dạng chữ trong điểm .docx đánh số tự động.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

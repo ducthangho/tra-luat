@@ -2444,10 +2444,10 @@ def ca_wp1604_tu_noi(m):
     vang = [dict(x) for x in kn]
     del vang[0]["tu_noi"]
     bang(m.lech_nguyen_van(vang, vb) == [1], "tu_noi vang tren khoan 'bao gom' phai lech (vang = 'la')")
-    # "bao gồm:" (dấu hai chấm sát từ nối, mở danh sách điểm) KHÔNG phải từ nối cấp khoản.
+    # "bao gồm:" — dấu `:` sau từ nối không thuộc định nghĩa (model giữ nó ⇒ lệch).
     vb2 = "Điều 3.\n1. Thiết bị bao gồm: máy và công cụ."
     kn2 = [{"stt": 1, "thuat_ngu": "Thiết bị", "tu_noi": "bao gồm", "dinh_nghia": ": máy và công cụ."}]
-    bang(m.lech_nguyen_van(kn2, vb2) == [1], "'bao gom:' khong phai tu noi cap khoan")
+    bang(m.lech_nguyen_van(kn2, vb2) == [1], "dau ':' sau tu noi khong thuoc dinh nghia")
     # Từ nối ngoài danh sách cho phép: giữ nguyên định nghĩa (không cắt), để bộ so chặn.
     la = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "tu_noi": "được hiểu là", "dinh_nghia": "được hiểu là y."}])
     bang(la[0]["dinh_nghia"] == "được hiểu là y.", f"tu noi ngoai TU_NOI khong duoc cat: {la}")
@@ -2464,6 +2464,64 @@ def ca_wp1604_tu_noi(m):
         pass
 
 
+def ca_wp1604_lop_quet(m):
+    """#1604: các lớp tìm ra khi quét 558 văn bản kho nền (03-12-2026), chủ kho duyệt sửa cùng packet."""
+    H = "Điều 3. Giải thích từ ngữ\nTrong Nghị định này, các từ ngữ dưới đây được hiểu như sau:\n"
+
+    def dat(dong, kn, ly_do):
+        vb = H + "\n".join(dong)
+        lech = m.lech_nguyen_van(m.chuan_hoa_khai_niem([dict(x) for x in kn]), vb)
+        bang(lech == [], f"{ly_do}: {lech} {m.tach_khoan(vb)}")
+        return vb
+    # Lớp 5: `X: là …`, `X: Là …` — dấu `:` thuộc từ nối; "Là" hoa CHỈ sau `:`.
+    vb = dat(["1. Dữ liệu số: là dữ liệu dạng số.", "2. Thu chế độ: Là thu của quỹ."],
+             [{"stt": 1, "thuat_ngu": "Dữ liệu số", "tu_noi": "là", "dinh_nghia": "dữ liệu dạng số."},
+              {"stt": 2, "thuat_ngu": "Thu chế độ", "tu_noi": "là", "dinh_nghia": "Là thu của quỹ."}], "'X: la' / 'X: La'")
+    bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Dữ liệu số:", "dinh_nghia": "dữ liệu dạng số."},
+                            {"stt": 2, "thuat_ngu": "Thu chế độ", "dinh_nghia": "thu của quỹ."}], vb) == [1],
+         "dau ':' truoc tu noi khong thuoc thuat ngu")
+    bang(m._tu_noi("Hồ sơ Là tài liệu.") is None, "'La' hoa khong sau ':' khong phai tu noi")
+    bang(m._tu_noi("Hồ sơ: tài liệu là bản giấy.") is None, "dau ':' khong mo tu noi van chan (luot 4 Q1)")
+    # Lớp 6: `bao gồm:` / `, gồm:` mở danh sách.
+    dat(["1. Vũ khí quân dụng bao gồm: súng, đạn.", "2. Địa bàn khó khăn, gồm: thôn, xã."],
+        [{"stt": 1, "thuat_ngu": "Vũ khí quân dụng", "tu_noi": "bao gồm", "dinh_nghia": "súng, đạn."},
+         {"stt": 2, "thuat_ngu": "Địa bàn khó khăn", "tu_noi": "gồm", "dinh_nghia": "thôn, xã."}], "'bao gom:' / ', gom:'")
+    # Lớp 4: thuật ngữ trong ĐÚNG MỘT cặp ngoặc kép — model bỏ hay giữ ngoặc đều nhận.
+    vb = dat(["1. “Đơn yêu cầu” là đơn đề nghị.", '2. "Hồ sơ gốc" là bản chính.'],
+             [{"stt": 1, "thuat_ngu": "Đơn yêu cầu", "dinh_nghia": "đơn đề nghị."},
+              {"stt": 2, "thuat_ngu": '"Hồ sơ gốc"', "dinh_nghia": "bản chính."}], "thuat ngu trong ngoac kep")
+    bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "“Đơn yêu cầu", "dinh_nghia": "đơn đề nghị."},
+                            {"stt": 2, "thuat_ngu": "Hồ sơ gốc", "dinh_nghia": "bản chính."}], vb) == [1],
+         "chi bo TRON mot cap ngoac, khong bo mot nua")
+    bang(m._thuat_ngu_nhan("“A” và “B”") == {"“A” và “B”"}, "hai cum trich dan khong duoc bo ngoac ngoai")
+    bang(m._thuat_ngu_nhan("“A”") == {"“A”", "A"} and m._thuat_ngu_nhan("“”") == {"“”"}, "cap ngoac kep bao tron")
+    bang(m._thuat_ngu_nhan("“Hồ sơ gốc") == {"“Hồ sơ gốc"}, "ngoac mo khong dong khong duoc bo")
+    # Lớp 2: câu dẫn biến thể (danh sách cho phép nguyên dòng).
+    for cd in ("Trong Nghị định này các từ ngữ dưới đây được hiểu như sau:",
+               "Trong Nghị định này, từ ngữ dưới đây được hiểu như sau:",
+               "Trong Thông tư này, một số từ ngữ dưới đây được hiểu như sau:",
+               "Trong văn bản này, các từ ngữ dưới đây được hiểu như sau:",
+               "Trong luật này, các từ ngữ dưới đây được hiểu như sau:",
+               "Trong Nghị quyết này, các từ ngữ sau đây được hiểu như sau:"):
+        bang(m.tach_khoan(f"Điều 3. Giải thích từ ngữ\n{cd}\n1. Hồ sơ là tài liệu.") == [(1, "Hồ sơ là tài liệu.")],
+             f"cau dan bien the bi chan: {cd}")
+    bang(m.tach_khoan("Điều 3. Giải thích từ ngữ\nTrong văn bản này, một số từ ngữ được dùng:\n1. Hồ sơ là tài liệu.") is None,
+         "cau dan ngoai danh sach van chan")
+    # Lớp 3: dấu thanh tách rời ⇒ NFC; dấu tổ hợp không ghép được vẫn bị chặn.
+    nfd = "Quy hoa\u0323ch la\u0300 vie\u0302\u0323c."
+    bang(m.ky_tu_ngoai_danh_sach(nfd) is not None and m.chuan_nfc(nfd) == "Quy hoạch là việc."
+         and m.ky_tu_ngoai_danh_sach(m.chuan_nfc(nfd)) is None, "NFC phai ghep dau thanh tach roi")
+    bang(m.ky_tu_ngoai_danh_sach(m.chuan_nfc("Hồ sơ b\u0301")) is not None, "dau to hop khong ghep duoc van bi chan")
+    vb_d, _, _ = _doc_hop_le(m, lam_docx(p_docx("Điều 3."), p_docx("Quy hoa\u0323ch la\u0300 vie\u0302\u0323c.", 1)))
+    bang("Quy hoạch là việc." in vb_d, f"duong docx phai NFC: {vb_d!r}")
+    # Lớp 9: nháy lửng U+2019 giữa hai chữ không phải trích dẫn; đứng rời vẫn mơ hồ.
+    bang(not m._dong_mo_ho("Investigator\u2019s Brochure là tài liệu."), "nhay lung giua hai chu bi chan oan")
+    bang(m._dong_mo_ho("x \u2019trích\u2019 là y") and m._dong_mo_ho("Investigator\u2019 là y"), "nhay don roi van mo ho")
+    # Khoản không có từ nối ⇒ biết trước model.
+    bang(m.khoan_khong_tu_noi([(1, "Hồ sơ là tài liệu."), (2, "Tỷ số được tính bằng phép chia.")]) == [2],
+         "khoan khong tu noi phai duoc chi ra")
+
+
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
       ca_400_khac_thi_dung, ca_ket_noi_chuyen_duong, ca_sub_loi_sau_khoi_chay_thi_dung, ca_sub_go_key_va_cat_ngu_canh,
       ca_sub_sai_model_thi_dung, ca_het_duong, ca_tu_choi_thi_dung, ca_schema_sai_thi_dung,
@@ -2477,22 +2535,41 @@ CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_
       ca_ngoac_goi_tat, ca_tron_co_so_va_mat_so, ca_khoan_bao_gom_bi_chan, ca_auth_sai_kieu,
       ca_usage_thieu_truong, ca_ranh_gioi_luot4, ca_sau_khoi_chay_khong_chuyen, ca_nguon_mo_ho_luot8, ca_wp1514, ca_wp1514_luot2, ca_wp1514_luot3, ca_wp1514_luot4, ca_wp1514_luot5, ca_wp1514_luot6, ca_wp1514_luot7, ca_wp1514_luot9, ca_cau_truc_docx_dat, ca_cau_truc_docx_chan, ca_cau_truc_docx_bang, ca_cau_truc_docx_diem_gach,
       ca_cau_truc_docx_abstract_id, ca_cau_truc_docx_numbering_ten_khac, ca_cau_truc_docx_rels_part_chinh,
-      ca_wp1604_tu_noi]
+      ca_wp1604_tu_noi, ca_wp1604_lop_quet]
 
 # (tên, (chuỗi gốc, chuỗi thay), ca đích PHẢI đỏ bằng TinHieuChotCa)
 
 DOT_BIEN = [
     # #1604: mỗi chốt từ nối một đột biến.
-    ('wp1604_bo_bao_gom', ('(là|bao\\s+gồm|gồm)', '(là|gồm)'), 'ca_wp1604_tu_noi'),
-    ('wp1604_bo_gom', ('(là|bao\\s+gồm|gồm)', '(là|bao\\s+gồm)'), 'ca_wp1604_tu_noi'),
-    ('wp1604_bao_gom_mot_dau_cach', ('(là|bao\\s+gồm|gồm)', '(là|bao gồm|gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_bo_bao_gom', ('|bao\\s+gồm|gồm)', '|gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_bo_gom', ('|bao\\s+gồm|gồm)', '|bao\\s+gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_bao_gom_mot_dau_cach', ('|bao\\s+gồm|gồm)', '|bao gồm|gồm)'), 'ca_wp1604_tu_noi'),
     ('wp1604_khong_so_tu_noi', (' and tu == tu_nguon', ''), 'ca_wp1604_tu_noi'),
-    ('wp1604_vang_khong_phai_la', ('tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or "là").split())', 'tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or m.group(1)).split())'), 'ca_wp1604_tu_noi'),
+    ('wp1604_vang_khong_phai_la', ('                tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()\n', '                tu = " ".join(str(k.get("tu_noi") or m.group("tu")).split()).lower()\n'), 'ca_wp1604_tu_noi'),
     ('wp1604_khong_cat_tu_noi', ('            if m:\n                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()', '            pass'), 'ca_wp1604_tu_noi'),
     ('wp1604_cat_ngoai_danh_sach', ('        if tu in TU_NOI:\n', '        if True:\n'), 'ca_wp1604_tu_noi'),
     ('wp1604_schema_thieu_tu_noi', ('                               "tu_noi": {"type": "string"}, "dinh_nghia"', '                               "dinh_nghia"'), 'ca_wp1604_tu_noi'),
     ('wp1604_schema_tu_noi_khong_kieu', ('"tu_noi": {"type": "string"}', '"tu_noi": {}'), 'ca_wp1604_tu_noi'),
-    ('wp1604_vang_khong_gop', ('        tu = " ".join(str(k.get("tu_noi") or "là").split())\n', '        tu = str(k.get("tu_noi") or "là")\n'), 'ca_wp1604_tu_noi'),
+    ('wp1604_hai_cham_truoc_bo', ('(?:(?P<hc>:)[^\\S\\n]*|,[^\\S\\n]*|^|\\s)', '(?:(?P<hc>(?!)):|,[^\\S\\n]*|^|\\s)'), 'ca_wp1604_lop_quet'),
+    ('wp1604_phay_truoc_bo', ('|,[^\\S\\n]*|^|\\s)', '|^|\\s)'), 'ca_wp1604_lop_quet'),
+    ('wp1604_la_hoa_moi_noi', ('(?(hc)Là|(?!))', 'Là'), 'ca_wp1604_lop_quet'),
+    ('wp1604_hai_cham_sau_bo', ('|gồm):?(?:\\s|$)")', '|gồm)(?:\\s|$)")'), 'ca_wp1604_lop_quet'),
+    ('wp1604_chot_hai_cham_truoc_tu_noi', ('        if i in vi_tri_la:\n            return vi_tri_la[i]\n        if c == ":":\n            return None\n', '        if c == ":":\n            return None\n        if i in vi_tri_la:\n            return vi_tri_la[i]\n'), 'ca_wp1604_lop_quet'),
+    ('wp1604_bo_chot_hai_cham', ('        if c == ":":\n            return None\n    return None', '    return None'), 'ca_wp1604_lop_quet'),
+    ('wp1604_tu_noi_phan_biet_hoa', ('tu_nguon = " ".join(m.group("tu").split()).lower()', 'tu_nguon = " ".join(m.group("tu").split())'), 'ca_wp1604_lop_quet'),
+    ('wp1604_thuat_ngu_khong_bo_ngoac', ('    nhan = {tn_nguon}\n', '    return {tn_nguon}\n'), 'ca_wp1604_lop_quet'),
+    ('wp1604_ngoac_ruot_con_ngoac', (' and not any(q in ruot for q in \'"\\u201c\\u201d\')', ''), 'ca_wp1604_lop_quet'),
+    ('wp1604_ngoac_ruot_rong', ('        if ruot.strip() and not any', '        if not any'), 'ca_wp1604_lop_quet'),
+    ('wp1604_ngoac_mot_nua', ('tn_nguon.startswith(mo) and tn_nguon.endswith(dong)', 'tn_nguon.startswith(mo)'), 'ca_wp1604_lop_quet'),
+    ('wp1604_cau_dan_khong_phay', ('|văn bản) này,? "', '|văn bản) này, "'), 'ca_wp1604_lop_quet'),
+    ('wp1604_cau_dan_bat_buoc_cac', ('    r"(?:(?:các|những|một số) )?(?:từ ngữ', '    r"(?:các|những|một số) (?:từ ngữ'), 'ca_wp1604_lop_quet'),
+    ('wp1604_cau_dan_khong_van_ban', ('|Quyết định|văn bản) này', '|Quyết định) này'), 'ca_wp1604_lop_quet'),
+    ('wp1604_khong_nfc', ('    return unicodedata.normalize("NFC", str(van_ban))', '    return str(van_ban)'), 'ca_wp1604_lop_quet'),
+    ('wp1604_docx_khong_nfc', ('    tho = chuan_nfc("".join(kq["phan"]))', '    tho = "".join(kq["phan"])'), 'ca_wp1604_lop_quet'),
+    ('wp1604_nhay_lung_bo', ('        if c == "\\u2019" and _nhay_lung(ln, i):\n            continue', '        pass'), 'ca_wp1604_lop_quet'),
+    ('wp1604_nhay_lung_mot_ben', ('ln[i - 1].isalpha() and ln[i + 1].isalpha()', 'ln[i - 1].isalpha()'), 'ca_wp1604_lop_quet'),
+    ('wp1604_khoan_khong_tu_noi_rong', ('    return [i + 1 for i, k in enumerate(khoan) if not _tu_noi(k[2] if len(k) > 2 else k[1])]', '    return []'), 'ca_wp1604_lop_quet'),
+    ('wp1604_vang_khong_gop', ('        tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()   #', '        tu = str(k.get("tu_noi") or "là").lower()   #'), 'ca_wp1604_tu_noi'),
     ('wp1525_thu_hoi_khong_dong_ong', ('        buoc(f"dong ong {ten}", muc["ong"].close)', '        pass'), 'ca_r35_lop_loi'),
     # r45 (lượt 44): hợp đồng vòng đời bộ chạy extract — mỗi chốt một đột biến.
     ('wp1525_so_ong_sau_popen', [('        so["out"]["ong"], so["err"]["ong"] = p.stdout, p.stderr', '        pass'),

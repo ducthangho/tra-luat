@@ -469,7 +469,8 @@ HE_THONG_KHAI_NIEM = (
     "Mỗi khoản giải thích một thuật ngữ, có dạng '<thuật ngữ> <từ nối> <định nghĩa>', từ nối là 'là', 'bao gồm' "
     "hoặc 'gồm'. Với mỗi khoản: từ nối là từ nối XUẤT HIỆN ĐẦU TIÊN NẰM NGOÀI ngoặc tròn (chữ trong "
     "'(sau đây gọi là …)' không tính); 'thuat_ngu' là phần đứng trước nó; 'tu_noi' là chính từ nối đó ('là', "
-    "'bao gồm' hoặc 'gồm'); 'dinh_nghia' là phần sau từ nối, chép NGUYÊN VĂN từng ký tự (giữ dấu "
+    "'bao gồm' hoặc 'gồm', viết thường); dấu ':' hoặc ',' ngay trước từ nối và dấu ':' ngay sau từ nối không thuộc "
+    "'thuat_ngu' cũng không thuộc 'dinh_nghia'; 'dinh_nghia' là phần sau từ nối, chép NGUYÊN VĂN từng ký tự (giữ dấu "
     "câu, kể cả dấu chấm cuối, giữ xuống dòng của các điểm a), b)), "
     "không diễn giải, không sửa chính tả. 'stt' là SỐ khoản như trong văn bản (khoản không đánh số thì đếm từ 1). "
     "Bỏ qua dòng tiêu đề Điều và câu dẫn 'Trong ..., các từ ngữ dưới đây được hiểu như sau'."
@@ -489,10 +490,10 @@ def chuan_hoa_khai_niem(khai_niem):
     for k in khai_niem:
         k["thuat_ngu"] = k["thuat_ngu"].strip()
         k["dinh_nghia"] = k["dinh_nghia"].strip()
-        tu = " ".join(str(k.get("tu_noi") or "là").split())
+        tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()   # "Là" sau `:` (#1604) ⇒ "là"
         k["tu_noi"] = tu
         if tu in TU_NOI:
-            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"])
+            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"], re.IGNORECASE)
             if m:
                 k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()
     return khai_niem
@@ -538,16 +539,21 @@ _RE_DIEM = re.compile("^(?:" + "|".join([
     rf"{_TIEN_TO_DAU}(?:\d+|{_chu_rieng(7)})(?:{_NOI}(?:\d+|{_chu_rieng(8)}))*(?=\s|[“\"‘'(]|[^\W\d_])",
     r"[-–•+]",
 ]) + r")\s*")
-# #1604: từ nối "là" | "bao gồm" | "gồm" (`TU_NOI`); nhóm 1 = chính từ nối. "bao gồm" đứng trước "gồm" trong phép hoặc nên
-# "X bao gồm …" khớp "bao gồm" (vị trí sớm hơn), không khớp "gồm".
-_RE_LA = re.compile(r"(?:^|\s)(là|bao\s+gồm|gồm)(?:\s|$)")
+# #1604: từ nối "là" | "bao gồm" | "gồm" (`TU_NOI`); nhóm `tu` = chính từ nối. "bao gồm" đứng trước "gồm" trong phép hoặc nên
+# "X bao gồm …" khớp "bao gồm" (vị trí sớm hơn), không khớp "gồm". Quét 558 văn bản kho nền (03-12-2026), chủ kho duyệt:
+# · trước từ nối được có `:` (`Dữ liệu số: là …`, ND 47/2020) hoặc `,` (`…, gồm: …`) — dấu ấy thuộc từ nối, không thuộc thuật
+#   ngữ; "Là" viết hoa CHỈ nhận ngay sau `:` (`Thu chế độ: Là …`, ND 233/2025);
+# · sau từ nối được có `:` mở danh sách điểm (`Vũ khí quân dụng bao gồm:`, Luật 42/2024) — dấu ấy không thuộc định nghĩa.
+_RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?:\s|$)")
 _RE_MO_BANG_LA = re.compile(r"^là(?:\s|$)")
 # Câu dẫn của Điều "Giải thích từ ngữ" — r6 (lượt 6 F2, Review Rescue sau sáu lượt cùng lớp): DANH SÁCH CHO PHÉP NGUYÊN DÒNG.
 # Năm bản trước dò HẬU TỐ `… như sau:` rồi loại dần hình dạng xấu (từ nối X3/A1, vị trí D3, dấu `:` và chữ "là" E2) — lượt nào
 # cũng còn một dạng lọt. Nay dòng chỉ được bỏ khi CẢ dòng (gộp khoảng trắng, phân biệt hoa thường) đúng câu dẫn chuẩn.
 _RE_CAU_DAN_TRON = re.compile(
-    r"(?:Trong|Tại) (?:Luật|Bộ luật|Pháp lệnh|Nghị định|Nghị quyết|Thông tư|Thông tư liên tịch|Quyết định) này, "
-    r"(?:các|những) (?:từ ngữ|thuật ngữ) (?:dưới đây|sau đây) được (?:hiểu|giải thích) như sau:")
+    # #1604 (quét kho nền 03-12-2026, chủ kho duyệt): dấu phẩy sau "này" tuỳ chọn; "các"/"những"/"một số" tuỳ chọn; thêm
+    # "văn bản" và "luật" viết thường. Vẫn là danh sách cho phép NGUYÊN DÒNG.
+    r"(?:Trong|Tại) (?:Luật|luật|Bộ luật|Pháp lệnh|Nghị định|Nghị quyết|Thông tư|Thông tư liên tịch|Quyết định|văn bản) này,? "
+    r"(?:(?:các|những|một số) )?(?:từ ngữ|thuật ngữ) (?:dưới đây|sau đây) được (?:hiểu|giải thích) như sau:")
 # r2 (lượt 2 A2): `;` KHÔNG kết khoản — ngắt dòng sau `;` giữa một định nghĩa dài từng tạo hai khoản đều qua kiểm.
 _DAU_CAU_KET = frozenset(".!?")
 # r2 (lượt 2 A2): đánh số NỘI DÒNG trong thân khoản (`… 1) …`, `… 2. …`) — tiểu mục, ranh giới khoản không tin được.
@@ -780,6 +786,12 @@ def _bo_mot_bom(van_ban):
     """r17 (lượt 16 S2) → r18 (lượt 17 T2): bỏ ĐÚNG MỘT BOM đầu văn bản — tầng DUY NHẤT gỡ BOM của đường thô."""
     s = str(van_ban)
     return s[1:] if s.startswith("\ufeff") else s
+
+
+def chuan_nfc(van_ban):
+    """#1604 (quét kho nền 03-12-2026: 9 văn bản dùng dấu thanh TÁCH RỜI U+0300/0301/0303/0309/0323): chuẩn hoá NFC — dạng
+    tương đương chuẩn của cùng chữ. Chạy TRƯỚC chốt danh sách cho phép; dấu tổ hợp không ghép được vẫn bị chốt chặn."""
+    return unicodedata.normalize("NFC", str(van_ban))
 
 
 def ky_tu_ngoai_danh_sach(van_ban):
@@ -1418,7 +1430,7 @@ def _phan_tich_doan(p, kieu):
     so = None if nid in (None, "0") else (nid, il or 0)
     # r7 (lượt 6 F5): cấp ngoài miền ở ĐOẠN không cần chốt riêng — chỉ đếm khi cấp có trong định nghĩa (đã giới hạn 0–8),
     # và bước xác thực chặn đoạn trỏ cấp không có định nghĩa.
-    tho = "".join(kq["phan"])
+    tho = chuan_nfc("".join(kq["phan"]))   # #1604: NFC trước chốt ký tự
     return {"chu": _gon_doan(tho), "ky_tu_la": _ky_tu_la(tho), "so": so, "so_tu_style": tu_style and so is not None,
             "ngat": kq["ngat"], "la": kq["la"]}
 
@@ -1808,6 +1820,11 @@ def _bo_dau_dong(ln) -> str:
     return ln[m.end():] if m else ln
 
 
+def _nhay_lung(ln, i) -> bool:
+    """#1604 (chủ kho duyệt): U+2019 đứng GIỮA hai chữ cái là nháy lửng của từ (`Investigator’s`), không mở/đóng trích dẫn."""
+    return 0 < i < len(ln) - 1 and ln[i - 1].isalpha() and ln[i + 1].isalpha()
+
+
 def _dong_mo_ho(ln) -> bool:
     """Một dòng có dấu phân cách MƠ HỒ: ngoặc tròn hay trích dẫn KHÔNG khép ngay trong dòng (trải sang dòng khác —
     lượt 8 U3: số thứ tự trong trích dẫn nhiều dòng bị nhận là số khoản), dấu `)` không có `(`, hoặc trích dẫn cong
@@ -1816,9 +1833,11 @@ def _dong_mo_ho(ln) -> bool:
     r43 (lượt 42): chuyển trạng thái và sự kiện lấy từ `_quet_trang_thai` — KHÔNG còn bộ chuyển trạng thái thứ hai ở đây."""
     if ln.count('"') >= 3:
         return True   # wp1514 X2: hai tầng trích dẫn bị làm phẳng thành `"` không phân biệt được với hai cụm độc lập
-    for _, c, sau, trich, su_kien in _quet_trang_thai(ln):
+    for i, c, sau, trich, su_kien in _quet_trang_thai(ln):
         if c is None:
             return sau != 0 or trich is not None   # trạng thái CUỐI: còn nhóm mở ⇒ trải sang dòng khác
+        if c == "\u2019" and _nhay_lung(ln, i):
+            continue   # #1604: nháy lửng giữa hai chữ (`Investigator’s`) không phải dấu trích dẫn
         if c not in _DAU_HIEU_DUOC and (unicodedata.category(c) in ("Ps", "Pe", "Pi", "Pf") or c in _DAU_KEP_PO):
             return True   # lượt 9 V1: dấu ngoặc/trích dẫn bộ quét KHÔNG hiểu (`«»`, `‘’`, `„`, `[]`…) ⇒ mơ hồ
         if su_kien is not None:
@@ -1881,11 +1900,33 @@ def _tu_noi(txt):
     for i, c, trong in _quet(dau):
         if trong:
             continue
-        if c == ":":
-            return None
+        # #1604: xét từ nối TRƯỚC chốt `:` — từ nối mở bằng `:` (`X: là …`) bắt đầu ĐÚNG tại dấu `:` ấy; dấu `:` không mở
+        # từ nối (`X: Y là …`) vẫn chặn như lượt 4 Q1.
         if i in vi_tri_la:
             return vi_tri_la[i]
+        if c == ":":
+            return None
     return None
+
+
+_CAP_NHAY_KEP = (("\u201c", "\u201d"), ('"', '"'))
+
+
+def _thuat_ngu_nhan(tn_nguon):
+    """#1604 (quyết định chủ kho): các thuật ngữ được nhận cho thuật ngữ nguồn `tn_nguon` — chính nó, và nếu nó được bọc
+    TRỌN trong ĐÚNG MỘT cặp ngoặc kép (`“X”`, `"X"`; ruột không còn dấu ngoặc kép nào) thì thêm ruột `X`. Quét kho nền
+    03-12-2026: ND 39/2019 đặt thuật ngữ trong ngoặc kép, model bỏ ngoặc ⇒ lệch 6/6. Không nới gì khác."""
+    nhan = {tn_nguon}
+    for mo, dong in _CAP_NHAY_KEP:
+        ruot = tn_nguon[len(mo):-len(dong)] if len(tn_nguon) > 2 and tn_nguon.startswith(mo) and tn_nguon.endswith(dong) else ""
+        if ruot.strip() and not any(q in ruot for q in '"\u201c\u201d'):
+            nhan.add(_gon(ruot))
+    return nhan
+
+
+def khoan_khong_tu_noi(khoan):
+    """#1604: số thứ tự (từ 1) các khoản KHÔNG có từ nối cấp khoản (`_tu_noi`) — chắc chắn lệch, biết TRƯỚC khi gọi model."""
+    return [i + 1 for i, k in enumerate(khoan) if not _tu_noi(k[2] if len(k) > 2 else k[1])]
 
 
 def lech_nguyen_van(khai_niem, van_ban, khoan=None):
@@ -1914,9 +1955,11 @@ def lech_nguyen_van(khai_niem, van_ban, khoan=None):
             if m:
                 tn_nguon, dn_nguon = _gon(khoan[i][1][:m.start()]), _gon(khoan[i][1][m.end():])
                 # #1604: từ nối model khai phải bằng từ nối của nguồn (vắng ⇒ "là", như kết quả lưu trước #1604).
-                tu_nguon, tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or "là").split())
+                tu_nguon = " ".join(m.group("tu").split()).lower()
+                tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()
                 # Lượt 4 Q1: HAI VẾ phải khác rỗng — khoản mất phần đầu (chỉ còn "là …") từng qua với thuật ngữ "".
-                dung = bool(tn_nguon and dn_nguon) and tn == tn_nguon and dn == dn_nguon and tu == tu_nguon
+                dung = (bool(tn_nguon and dn_nguon) and tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon
+                        and tu == tu_nguon)
         if not dung:
             lech.append(k.get("stt"))
     lech.extend(so_cua[len(khai_niem):])

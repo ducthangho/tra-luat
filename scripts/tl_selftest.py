@@ -32284,6 +32284,50 @@ def run() -> int:
                 and _j["can_nguoi_duyet"] is True and "CAU TRUC" in _j["pham_vi_kiem"] and "docx" in _j["nguon"])
     _t110("r1525_llm_khai_niem_tep_docx_cau_truc", _c1525_llm_khai_niem_tep_docx_cau_truc)
 
+    def _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model():
+        # #1604: tệp văn bản có câu dẫn biến thể, dấu thanh tách rời, `X: là`, `bao gồm:` ⇒ rc 0, mỗi khái niệm mang `tu_noi`;
+        # khoản không có từ nối và nguồn không xác định được ranh giới ⇒ rc 2 TRƯỚC model (không gọi đường nào).
+        _lr = _tlm380._tl_core_import("llm_route")
+        _sav = _lr.duong_sub
+        _goi = []
+        _kn = [{"stt": 1, "thuat_ngu": "Dữ liệu số", "tu_noi": "là", "dinh_nghia": "dữ liệu dạng số."},
+               {"stt": 2, "thuat_ngu": "Vũ khí", "tu_noi": "bao gồm", "dinh_nghia": "súng, đạn."},
+               {"stt": 3, "thuat_ngu": "Quy hoạch", "dinh_nghia": "việc sắp xếp."}]
+
+        def _sub_gia(he, nd, schema, model, env):
+            _goi.append(1)
+            return {"duong": "sub", "nguon_key": None, "model": model, "data": {"khai_niem": [dict(x) for x in _kn]},
+                    "usage": {"input": 1, "output": 1, "cache_doc": 0, "cache_ghi": 0}, "usd_uoc_tinh": 0.0}
+        _H = "Điều 3. Giải thích từ ngữ\nTrong Nghị định này các từ ngữ dưới đây được hiểu như sau:\n"
+        _ket = {}
+        with _tf378.TemporaryDirectory() as _d:
+            _sv = _env110({"TL_LLM_ORDER_FILE": str(_P378(_d) / "khong_co.json"), "TL_LLM_ORDER": None,
+                           "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
+            try:
+                _lr.duong_sub = _sub_gia
+                for _ten, _than in (("dat", "1. Dữ liệu số: là dữ liệu dạng số.\n2. Vũ khí bao gồm: súng, đạn.\n"
+                                            "3. Quy hoa\u0323ch la\u0300 vie\u0302\u0323c sa\u0306\u0301p xê\u0301p."),
+                                    ("khong_tu_noi", "1. Dữ liệu số là dữ liệu.\n2. Tỷ số được tính bằng phép chia."),
+                                    ("khong_ranh_gioi", "1. Dữ liệu số là dữ liệu:\na) văn bản;\nb) hình ảnh.")):
+                    _tep = _P378(_d) / f"{_ten}.txt"
+                    _tep.write_text(_H + _than, encoding="utf-8")
+                    _n = len(_goi)
+                    _ns = _ty378.SimpleNamespace(sohieu=None, dieu=None, tep=str(_tep), thu_tu=None,
+                                                 model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
+                    _o, _e = _io378.StringIO(), _io378.StringIO()
+                    with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_e):
+                        _rc = _tlm380.cmd_llm_khai_niem(_ns)
+                    _ket[_ten] = (_rc, len(_goi) - _n, _o.getvalue(), _e.getvalue())
+            finally:
+                _lr.duong_sub = _sav
+                _env110_restore(_sv)
+        _rc, _n, _out, _ = _ket["dat"]
+        _j = json.loads(_out) if _rc == 0 else {}
+        return (_rc == 0 and _n == 1 and [k.get("tu_noi") for k in _j.get("khai_niem", [])] == ["là", "bao gồm", "là"]
+                and _ket["khong_tu_noi"][:2] == (2, 0) and "[2]" in _ket["khong_tu_noi"][3]
+                and _ket["khong_ranh_gioi"][:2] == (2, 0) and "ranh gioi khoan" in _ket["khong_ranh_gioi"][3])
+    _t110("r1604_llm_khai_niem_tu_noi_va_chot_truoc_model", _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model)
+
     # Cross-review PR #1503 lượt 1 (Codex): F4 --out không đè khi rc 5 · F5 chuyển tiếp --config ·
     # F11 số Điều từ tiêu đề tệp, cấm ghép số hiệu · F12 tệp không UTF-8 ⇒ rc 2 · F9 `llm-order ""` ⇒ rc 2.
     def _c380_llm_khai_niem_bien_dau_vao():

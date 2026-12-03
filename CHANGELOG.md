@@ -1,3 +1,13 @@
+# ★ (chưa phát hành) — packet #1604 LLM-TU-NOI-BAO-GOM r1: từ nối "bao gồm"/"gồm" và các dạng gặp trong kho nền
+
+Đặc tả `ops/specs/llm-tu-noi-bao-gom-r1.md`, lease `ops/leases/llm-tu-noi-bao-gom-r1-g1-claude.yaml`. Không bump VERSION.
+- `tl llm-khai-niem` nhận từ nối định nghĩa `là`, `bao gồm`, `gồm` (từ nối sớm nhất ngoài ngoặc); mỗi khái niệm có trường
+  `tu_noi` (kết quả cũ không có ⇒ `"là"`).
+- Nhận `X: là …`, `X: Là …`, `X bao gồm: …`, `X, gồm: …`; thuật ngữ bọc trọn trong một cặp ngoặc kép; câu dẫn biến thể (thiếu
+  dấu phẩy, "một số", "văn bản này", "luật này"); dấu thanh tách rời (chuẩn hoá NFC); nháy lửng `’` giữa hai chữ.
+- Khoản không có từ nối, hoặc ranh giới khoản không xác định được ⇒ rc 2 TRƯỚC khi gọi model (trước đây gọi model rồi rc 5).
+- Căn cứ: quét 558 văn bản kho nền (222 có Điều giải thích từ ngữ, 2.371 khoản) không gọi model.
+
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 
 Đặc tả `ops/specs/llm-khoan-docx-r1.md`, lease `ops/leases/llm-khoan-docx-r1-g1-claude.yaml`. Không bump VERSION.

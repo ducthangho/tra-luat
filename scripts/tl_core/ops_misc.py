@@ -3102,6 +3102,7 @@ def cmd_llm_khai_niem(a) -> int:
             if dong.startswith("[tl] canonical:") or "DỰ THẢO" in dong or "[markup]" in dong:
                 print(dong, file=sys.stderr)
         nguon_vb = f"tl extract {so_hieu} --dieu {dieu}"
+    van_ban = lr.chuan_nfc(van_ban)   # #1604: dấu thanh tách rời ⇒ dạng dựng sẵn, TRƯỚC mọi chốt
     if not van_ban:
         print("[tl] van ban rong", file=sys.stderr)
         return 2
@@ -3126,6 +3127,17 @@ def cmd_llm_khai_niem(a) -> int:
         # Lượt 3 M5: nhật ký JSONL nối vào CHÍNH tệp `--out` ⇒ JSON đã xác minh hỏng (`Extra data`), kể cả khi rc 5
         # (byte cũ bị nối thêm). So theo đường dẫn tuyệt đối đã giải symlink VÀ theo định danh tệp nếu đã tồn tại.
         print(f"[tl] --out va --nhat-ky tro cung mot tep ({a.out}) — dung hai tep khac nhau", file=sys.stderr)
+        return 2
+    # #1604: hai kết cục CHẮC CHẮN lệch biết được TRƯỚC model ⇒ dừng rc 2 kèm lý do, không tiêu token.
+    _khoan = khoan_ct if khoan_ct is not None else lr.tach_khoan(van_ban)
+    if not _khoan:
+        print("[tl] khong xac dinh duoc ranh gioi khoan tu van ban tho (khoan co diem / doan khong so / Dieu khong chia "
+              "khoan) — khong goi model; dung --tep <tep .docx> --dieu N", file=sys.stderr)
+        return 2
+    _thieu = lr.khoan_khong_tu_noi(_khoan)
+    if _thieu:
+        print(f"[tl] khoan {_thieu} khong co tu noi dinh nghia ('la', 'bao gom', 'gom' o phan dau khoan, ngoai ngoac) — "
+              "khong xac minh nguyen van duoc, khong goi model", file=sys.stderr)
         return 2
     print(f"[tl] thu tu duong: {','.join(thu_tu)} ({nguon})", file=sys.stderr)
     try:

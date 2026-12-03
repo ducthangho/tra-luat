@@ -2625,8 +2625,9 @@ def chay_ca(ten):
     return 0, ""
 
 def chay_con(tep_test, ten_ca, mo_dun):
+    # RV2-F01: import đột biến không phụ thuộc locale host; n17 tự ép lại cp1252 ở con riêng.
     r = subprocess.run([sys.executable, "-B", str(tep_test), "--mot-ca", ten_ca, str(ROOT), str(mo_dun)], capture_output=True, timeout=300,
-                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1"))
     return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").strip()
 
 def phan_hang(rc, ra, ten_ca):

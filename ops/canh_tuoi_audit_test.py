@@ -2344,7 +2344,7 @@ def _nem_fixture(kind):
     return g, kw
 
 def _nem_dong(fn, neo):
-    lines = TEP_MO_DUN.read_text().splitlines()
+    lines = TEP_MO_DUN.read_text(encoding="utf-8").splitlines()
     start = next(i for i, s in enumerate(lines) if s.startswith('def ' + fn + '('))
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith('def ')), len(lines))
     hits = [i + 1 for i in range(start, end) if neo in lines[i]]
@@ -2557,7 +2557,7 @@ _nem_db('moi_luon_ghi_luoi', '    if "luoi_an_toan" in kq:\n        bc["luoi_an_
 _nem_db('nhip_mang_luoi', '"schema": "b2_nhip_tim.v1", "luc":', '"luoi_an_toan": kq.get("luoi_an_toan"), "schema": "b2_nhip_tim.v1", "luc":', 'n2_thuong_khong_doi')
 _nem_db('rv5_khong_danh_gia_thanh_khong_dat', '("khong_danh_gia", None))', '("khong_dat", None))', 'n2_can_tn_chua_danh_gia')
 _nem_db('sp5_dung_bu_la_da_do', '    gop = c.tien_do["gop"]', '    c.tien_do["xong"].update(luot)\n    gop = c.tien_do["gop"]', 'SP5-F02')
-_nem_src = TEP_MO_DUN.read_text()
+_nem_src = TEP_MO_DUN.read_text(encoding="utf-8")
 _nem_db('c1_bia_luot_tu_d1', _nem_src, _nem_src.replace('    kc = {r["id"]:', '    c.tien_do["d1"] = d1\n    kc = {r["id"]:').replace('if "E" not in td:\n        return {}', 'if "E" not in td:\n        return {"D1": {"gop": KHONG_DO_DUOC, "luot": td.get("d1", [])}}'), 'O11c')
 # Q3: gọi lại cửa thật, bỏ kết quả, phục hồi tiến độ để JSON không đổi; bộ đếm vẫn thấy việc lặp.
 for _fn in _NEM_CUA:
@@ -2571,6 +2571,46 @@ for _fn in _NEM_CUA:
                 '        except Exception:\n            pass\n        c.tien_do = td\n        raise\n    finally:\n        ' + _target + ' = original\n\n')
     _name = 'q3_goi_lai_' + _fn.lstrip('_')
     _nem_db(_name, 'def _giu_bang_chung(', _wrapper + 'def _giu_bang_chung(', 'O1a')
+
+# RV1-F01: ép mặc định I/O thành cp1252 trong tiến trình riêng, kể cả trên Linux.
+@ca
+def n17_mac_dinh_cp1252():
+    code = '''
+import io, os, runpy, sys
+from pathlib import Path
+assert sys.flags.utf8_mode == 0 and "PYTHONIOENCODING" not in os.environ
+original = io.open
+def forced(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None):
+    if "b" not in mode and encoding in (None, "locale"):
+        encoding = "cp1252"
+    return original(file, mode, buffering, encoding, errors, newline, closefd, opener)
+io.open = forced
+test, root, module = sys.argv[1:]
+with Path(module).open() as f:
+    assert f.encoding == "cp1252"
+    try:
+        f.read()
+    except UnicodeDecodeError:
+        pass
+    else:
+        raise AssertionError("negative cp1252 control")
+sys.argv = [test, "--mot-ca", "n17_mac_dinh_cp1252", root, module]
+loaded = runpy.run_path(test, run_name="encoding_probe")
+assert loaded["_nem_src"] == Path(module).read_bytes().decode("utf-8")
+assert loaded["_nem_dong"]("_danh_gia", "gF, gP = gop[F], gop[P]") > 0
+print("CP1252_IMPORT_DONG_DAT")
+'''
+    env = dict(os.environ, PYTHONUTF8="0", PYTHONDONTWRITEBYTECODE="1")
+    env.pop("PYTHONIOENCODING", None)
+    r = subprocess.run([sys.executable, "-B", "-c", code, str(TEP_TEST), str(ROOT), str(TEP_MO_DUN)],
+                       capture_output=True, timeout=30, env=env)
+    ra = (r.stdout + r.stderr).decode("utf-8", "replace")
+    bang(r.returncode == 0 and b"CP1252_IMPORT_DONG_DAT" in r.stdout.splitlines(),
+         f"import/_nem_dong duoi cp1252: rc={r.returncode} {ra[-500:]}")
+
+for _ten, _dau, _duoi in (("dong", "    lines = ", ".splitlines()"), ("import", "_nem_src = ", "")):
+    _neo = _dau + 'TEP_MO_DUN.' + 'read_text(encoding="utf-8")' + _duoi
+    DOT_BIEN.append(("rv1_f01_bo_utf8_" + _ten, "T", _neo, _neo.replace('encoding="utf-8"', ''), ("n17_mac_dinh_cp1252",)))
 
 def chay_ca(ten):
     """(rc, dong): 0 dat · 3 `DO:<ca>:` (chi `TinHieuChotCa` mang DUNG ten ca nay) · 4 loi vo can hoac tin hieu cua ca KHAC."""

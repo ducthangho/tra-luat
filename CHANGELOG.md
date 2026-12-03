@@ -116,6 +116,8 @@
   hồ sơ lượt 44 ghim liên kết vào blob tại SHA đã review.
 - r48 (sau review offline lượt 46, đặc tả `ops/specs/llm-khoan-docx-r48.md`): sửa mô tả điều kiện đầu dòng thô (chữ cái hoặc
   chữ số sau từ đầu; chữ ngoài bảng ASCII) và quy tắc duyệt bảng `.docx`; đặc tả và lease đồng bộ trần review 48.
+- r49 (sau review offline lượt 47, đặc tả `ops/specs/llm-khoan-docx-r49.md`): docstring bộ duyệt khối `.docx` liệt kê đủ
+  các nhánh (đoạn, bảng, `w:sdt`, `w:customXml`, metadata bỏ qua, khối lạ); trần review 49.
 
 # ★ (chưa phát hành) — packet #1514 LLM-RANH-GIOI-KHOAN r1: chặn bảo thủ các lỗ ranh giới khoản còn nợ (#1512)
 

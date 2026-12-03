@@ -796,7 +796,8 @@ def _mo_bang_dieu(chu):
 # r16 (lượt 15 R2): dạng ngoặc KÍN `(1)` là số gõ tay kể cả khi thân dính chữ số (`(1)5 lần`) — `(?!\d)` chỉ bảo vệ số thập phân
 # của dạng `1.` / `1)`.
 _RE_SO_GO_TAY_DOCX = re.compile(r"^(?:\(\s*\d+\s*\)|\(?\d+[^\S\n]*[.)](?!\d))")
-# Phần tử khối được phép làm con của body / sdtContent mà không mang nội dung (bỏ qua). Phần tử khối KHÁC ⇒ mốc lạ.
+# Phần tử khối Word được phép làm con của body / sdtContent / customXml mà không mang chữ — `_doan_trong` bỏ qua có chủ đích.
+# Phần tử khối KHÁC (ngoài `p`/`tbl`/`sdt`/`customXml`) ⇒ khối lạ.
 _KHOI_BO_QUA = {"sectPr", "bookmarkStart", "bookmarkEnd", "proofErr", "permStart", "permEnd", "commentRangeStart",
                 "commentRangeEnd", "customXmlPr", "sdtPr", "sdtEndPr",   # r3 (lượt 2 B6): thuộc tính wrapper
                 "moveFromRangeStart", "moveFromRangeEnd", "moveToRangeStart", "moveToRangeEnd"}
@@ -1166,9 +1167,17 @@ def _nhan(muc, ilvl, bo_dem):
 
 
 def _doan_trong(cha, trong_bang=False):
-    """Duyệt khối theo THỨ TỰ tài liệu (r2, lượt 1 A1/A2): `w:p` ⇒ ("p", el, trong_bang); `w:tbl` ⇒ ("bang", …) và KHÔNG
-    đi vào ô (r7: bảng ở bất kỳ đâu chặn cả tệp — r46, lượt 45 P3 `huong-dan-docx`); `w:sdt`/`w:customXml` ⇒ đi vào nội dung; khối lạ ⇒ ("la", …).
-    Không khối nào bị bỏ IM LẶNG: bảng và khối lạ được phát ra để bên gọi chặn cả tệp; chỉ các đoạn NGOÀI bảng được duyệt (r48, lượt 46 P3)."""
+    """Duyệt khối con của `cha` (body, `w:sdtContent`, `w:customXml`) theo THỨ TỰ tài liệu (r2, lượt 1 A1/A2), xét QName ĐẦY ĐỦ:
+    · `w:p` ⇒ ("p", el, trong_bang) — chỉ những đoạn này được bên gọi đọc;
+    · `w:tbl` ⇒ ("bang", …), KHÔNG đi vào ô (r7: bảng ở bất kỳ đâu chặn cả tệp);
+    · `w:sdt` có `w:sdtContent` và con chỉ thuộc {`sdtPr`, `sdtEndPr`, `sdtContent`} (tính đơn trị đã kiểm trước ở `_kiem_don_tri`)
+      ⇒ chỉ đi vào `w:sdtContent`;
+      thuộc tính `sdtPr`/`sdtEndPr` không duyệt; `w:sdt` sai hình dạng ⇒ ("la", …);
+    · `w:customXml` ⇒ đi vào các con của nó (cùng các luật này);
+    · phần tử Word có tên trong `_KHOI_BO_QUA` (`sectPr`, mốc bookmark/comment/perm/move, `proofErr`, `customXmlPr`, `sdtPr`,
+      `sdtEndPr`) ⇒ BỎ QUA có chủ đích, không phát gì — chúng không mang chữ;
+    · mọi phần tử khác, kể cả phần tử ngoài namespace Word trùng tên cục bộ ⇒ ("la", …).
+    Bên gọi chặn cả tệp khi gặp "bang" hoặc "la" (r46/r48/r49 — lượt 45–47 P3 `huong-dan-docx`)."""
     for el in cha:
         # r14 (lượt 13 N3): so QName ĐẦY ĐỦ — khối ngoài namespace Word (kể cả trùng tên cục bộ `p`/`sdt`/`customXml`) ⇒ khối lạ.
         ten = el.tag[len(_W):] if isinstance(el.tag, str) and el.tag.startswith(_W) else None

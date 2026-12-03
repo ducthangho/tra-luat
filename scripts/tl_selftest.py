@@ -32337,6 +32337,42 @@ def run() -> int:
                 and _ket["nfd_sai_dieu"][:2] == (2, 0))
     _t110("r1604_llm_khai_niem_tu_noi_va_chot_truoc_model", _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model)
 
+    def _c1604_llm_khai_niem_so_hieu_nfc():
+        # #1604 r5 (lượt 4 F2): đường <số hiệu> (tl extract) cũng phải NFC TRƯỚC mọi chốt — thân NFD, tiêu đề NFC. Thiếu NFC ở
+        # đường này thì dấu tổ hợp rời bị chặn rc 2 trước model; hai đường tệp có NFC riêng nên không đo được chỗ này.
+        import unicodedata as _ud1604
+        _lr = _tlm380._tl_core_import("llm_route")
+        _sav_sub, _sav_ex = _lr.duong_sub, _lr.lay_dieu_qua_extract
+        _goi, _nd = [], []
+        _kn = [{"stt": 1, "thuat_ngu": "Hồ sơ", "dinh_nghia": "tài liệu."}]
+
+        def _sub_gia(he, nd, schema, model, env):
+            _goi.append(1)
+            _nd.append(nd)
+            return {"duong": "sub", "nguon_key": None, "model": model, "data": {"khai_niem": [dict(x) for x in _kn]},
+                    "usage": {"input": 1, "output": 1, "cache_doc": 0, "cache_ghi": 0}, "usd_uoc_tinh": 0.0}
+        _than = _ud1604.normalize("NFD", "Hồ sơ là tài liệu.")
+
+        def _ex_gia(so_hieu, dieu, tl_py, chay=None, them=()):
+            return "Điều 3. Giải thích từ ngữ\n1. " + _than, ""
+        with _tf378.TemporaryDirectory() as _d:
+            _sv = _env110({"TL_LLM_ORDER_FILE": str(_P378(_d) / "khong_co.json"), "TL_LLM_ORDER": None,
+                           "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
+            try:
+                _lr.duong_sub, _lr.lay_dieu_qua_extract = _sub_gia, _ex_gia
+                _ns = _ty378.SimpleNamespace(sohieu="134/2025/QH15", dieu="3", tep=None, thu_tu=None,
+                                             model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
+                _o, _e = _io378.StringIO(), _io378.StringIO()
+                with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_e):
+                    _rc = _tlm380.cmd_llm_khai_niem(_ns)
+            finally:
+                _lr.duong_sub, _lr.lay_dieu_qua_extract = _sav_sub, _sav_ex
+                _env110_restore(_sv)
+        _j = json.loads(_o.getvalue()) if _rc == 0 else {}
+        return (_than != "Hồ sơ là tài liệu." and _rc == 0 and len(_goi) == 1 and _j.get("lech_nguyen_van") == []
+                and "Hồ sơ là tài liệu." in _nd[0] and _than not in _nd[0])
+    _t110("r1604_llm_khai_niem_so_hieu_nfc", _c1604_llm_khai_niem_so_hieu_nfc)
+
     # Cross-review PR #1503 lượt 1 (Codex): F4 --out không đè khi rc 5 · F5 chuyển tiếp --config ·
     # F11 số Điều từ tiêu đề tệp, cấm ghép số hiệu · F12 tệp không UTF-8 ⇒ rc 2 · F9 `llm-order ""` ⇒ rc 2.
     def _c380_llm_khai_niem_bien_dau_vao():

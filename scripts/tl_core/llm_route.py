@@ -1688,19 +1688,22 @@ def _doc_dieu_docx_goi(z_cm, dieu, doc_gioi_han):
             raise ValueError(f"doan danh so tu dong con mang so go tay: {chu[:60]!r}")
         if il == cap0 and nid == nid0:
             tieu(1 + len(f"{d['dem'][cap0]}. ") + len(chu))
-            khoan.append([d["dem"][cap0], [chu], chu])   # r35: gom dòng, nối MỘT lần (không sao chép lặp chuỗi khoản)
+            # #1604 r5 (lượt 4 F1): phần tử thứ tư = CHỮ các điểm KHÔNG nhãn, đọc từ cấu trúc — `_hai_ve` đo nội dung trên đó
+            # thay vì đoán ngược nhãn bằng `_RE_DIEM` (nhãn `%2`/`%1%2)` lọt mẫu; `a) 1.5.` bị mẫu nuốt cả giá trị).
+            khoan.append([d["dem"][cap0], [chu], chu, []])   # r35: gom dòng, nối MỘT lần (không sao chép lặp chuỗi khoản)
         elif nid == nid0 and il > cap0 and khoan:
             nhan = _nhan(muc0, il, d['dem'])
             tieu(1 + len(nhan) + 1 + len(chu))   # r38 (lượt 37): trừ ngân sách TRƯỚC khi ghép dòng điểm
             khoan[-1][1].append(f"{nhan} {chu}")
+            khoan[-1][3].append(chu)
         else:
             # cấp khoản của danh sách KHÁC, cấp con của danh sách khác, hay cấp con trước khoản đầu ⇒ ranh giới không rõ.
             raise ValueError("doan danh so khong thuoc danh sach khoan (hoac cap con truoc khoan dau)")
-    if [so for so, _, _ in khoan] != list(range(1, len(khoan) + 1)):
-        raise ValueError(f"so khoan khong lien tuc tu 1: {[so for so, _, _ in khoan]}")
-    khoan = [(so, "\n".join(cac), dau) for so, cac, dau in khoan]
-    dong = [tieu_de, *cau_dan] + [f"{so}. {txt}" for so, txt, _ in khoan]
-    return {"van_ban": "\n".join(dong), "khoan": [(so, txt, dau) for so, txt, dau in khoan], "cau_dan": cau_dan,
+    if [so for so, *_ in khoan] != list(range(1, len(khoan) + 1)):
+        raise ValueError(f"so khoan khong lien tuc tu 1: {[so for so, *_ in khoan]}")
+    khoan = [(so, "\n".join(cac), dau, tuple(diem)) for so, cac, dau, diem in khoan]
+    dong = [tieu_de, *cau_dan] + [f"{so}. {txt}" for so, txt, _, _ in khoan]
+    return {"van_ban": "\n".join(dong), "khoan": khoan, "cau_dan": cau_dan,
             "chu_doan": [d["chu"] for d in vung]}
 
 
@@ -1951,7 +1954,7 @@ def _thuat_ngu_nhan(tn_nguon):
 
 
 def _hai_ve(k):
-    """#1604 lượt 1 F4: MỘT phép xác định ranh giới dùng chung cho tiền kiểm và phép so. Khoản `k` = `(số, chữ[, đầu khoản])`;
+    """#1604 lượt 1 F4: MỘT phép xác định ranh giới dùng chung cho tiền kiểm và phép so. Khoản `k` = `(số, chữ[, đầu khoản[, chữ các điểm không nhãn]])`;
     từ nối dò ở đầu khoản (#1525 r2 A3), hai vế cắt trên TOÀN khoản. Trả `(match, thuật_ngữ, định_nghĩa)` khi có từ nối và
     HAI VẾ có nội dung, ngược lại None. Lượt 2 F4: "có nội dung" = có ít nhất một chữ cái hoặc chữ số — vế chỉ gồm dấu câu
     (`:`, `,`, `.`) là vế thiếu (lượt 4 Q1)."""
@@ -1961,9 +1964,14 @@ def _hai_ve(k):
     tn, dn = _gon(k[1][:m.start()]), _gon(k[1][m.end():])
     # r4 (lượt 3 F4): nhãn điểm (Word sinh hay gõ tay) ở các DÒNG ĐIỂM — mọi dòng sau dòng đầu khoản — không phải nội dung:
     # `Hồ sơ bao gồm:` + `a) .` là vế thiếu. Phần còn lại của dòng đầu (`Hồ sơ gồm 3.`) giữ nguyên.
+    # r5 (lượt 4 F1): khoản từ cấu trúc .docx mang CHỮ điểm không nhãn (phần tử thứ tư) ⇒ đo trên đó, không đoán nhãn;
+    # chỉ khoản KHÔNG có thông tin cấu trúc mới bỏ nhãn gõ tay theo `_RE_DIEM`.
     dong = k[1][m.end():].split("\n")
-    dn_nd = "\n".join([dong[0]] + [ln.strip()[_RE_DIEM.match(ln.strip()).end():] if _RE_DIEM.match(ln.strip()) else ln
-                                    for ln in dong[1:]])
+    if len(k) > 3:
+        dn_nd = "\n".join([dong[0], *k[3]])
+    else:
+        dn_nd = "\n".join([dong[0]] + [ln.strip()[_RE_DIEM.match(ln.strip()).end():] if _RE_DIEM.match(ln.strip()) else ln
+                                        for ln in dong[1:]])
     return (m, tn, dn) if any(c.isalnum() for c in tn) and any(c.isalnum() for c in dn_nd) else None
 
 

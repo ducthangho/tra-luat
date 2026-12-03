@@ -2604,6 +2604,20 @@ def ca_wp1604_luot1(m):
     bang(m._thuat_ngu_nhan("“ ”") == {"“ ”"}, f"ruot trang khong thanh nhan: {m._thuat_ngu_nhan('“ ”')}")
     # F5: nháy lửng phải có chữ ở CẢ HAI bên.
     bang(m.tach_khoan("Điều 3.\n1. Hồ sơ là ’tài liệu.") is None, "nhay ’ khong co chu ben trai van mo ho")
+    # Lượt 4 F1 (#1604 r5): vế phải của khoản .docx đo trên CHỮ điểm đọc từ cấu trúc, không đoán ngược nhãn bằng `_RE_DIEM`.
+    # Nhãn sinh không dấu (`%2`), nhãn ghép cấp (`%1%2)`) + điểm toàn dấu câu ⇒ thiếu vế; điểm chỉ có giá trị số ⇒ đủ vế.
+    for _lt, _diem, _thieu in (("%2", "?", [1]), ("%1%2)", "?", [1]), ("%2)", "1.5.", []), ("%2)", "?", [1]),
+                               ("%2)", "1,5.", []), ("%2", "1.5.", [])):
+        for _dau in ("Hồ sơ bao gồm:", "Hồ sơ là"):
+            _nums = numbering(_lvl(0, "decimal", "%1.") + _lvl(1, "lowerLetter", _lt))
+            try:
+                _, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(_dau, 1), p_docx(_diem, 1, 1),
+                                                     numbering=_nums), 3)
+            except ValueError as e:
+                raise TinHieuChotCa(f"docx {_lt!r} {_diem!r} bi chan oan: {e}") from None
+            bang(m.khoan_khong_tu_noi(_k) == _thieu,
+                 f"lvlText {_lt!r} diem {_diem!r} dau {_dau!r}: khoan thieu ve {m.khoan_khong_tu_noi(_k)} != {_thieu}")
+            bang((m.chot_truoc_model("bất kỳ", _k) is None) == (not _thieu), f"chot truoc model lech {_lt!r} {_diem!r}")
 
 
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
@@ -2845,7 +2859,7 @@ DOT_BIEN = [
     ('wp1525_ky_tu_sau_i0', ('    for d in doan:\n        # r17 (lượt 16 S2) → r35', '    for d in [x for x in doan if x["chu"] or x["so"] is not None or x["la"]]:\n        # r17 (lượt 16 S2) → r35'), 'ca_r35_lop_loi'),
     ('wp1525_tho_bo_tu_choi_ky_tu_la', ('    if _ky_tu_la(s, xuong_dong=True):', '    if False:'), 'ca_khoan_mat_so_co_diem_dat'),
     ('wp1525_gop_danh_sach_khac', ('            raise ValueError("doan danh so khong thuoc danh sach khoan (hoac cap con truoc khoan dau)")', '            khoan[-1][1] += "\\n" + chu'), 'ca_cau_truc_docx_chan'),
-    ('wp1525_bo_lien_tuc', ('    if [so for so, _, _ in khoan] != list(range(1, len(khoan) + 1)):', '    if False:'), 'ca_cau_truc_docx_chan'),
+    ('wp1525_bo_lien_tuc', ('    if [so for so, *_ in khoan] != list(range(1, len(khoan) + 1)):', '    if False:'), 'ca_cau_truc_docx_chan'),
     ('wp1525_nhan_chu_cap_khoan', ('    if fmt0 != "decimal" or not re.fullmatch', '    if False and not re.fullmatch'), 'ca_cau_truc_docx_chan'),
     ('wp1525_nhan_nhan_khoan_tu_do', (' or not re.fullmatch(rf"%{cap0 + 1}[.)]", txt0):', ':'), 'ca_cau_truc_docx_chan'),
     ('wp1525_bo_qua_loi_danh_sach', ('        if dn["loi"]:\n', '        if False:\n'), 'ca_cau_truc_docx_chan'),
@@ -3075,6 +3089,9 @@ DOT_BIEN = [
      "ca_tep_hong_fail_closed"),
     ("luu_truoc_kiem", ("    thu_tu = doc_thu_tu(gia_tri)\n    tep = tep_thu_tu(env)",
                         "    thu_tu = tuple(str(gia_tri).split(','))\n    tep = tep_thu_tu(env)"), "ca_thu_tu_hieu_luc_va_luu"),
+    ("wp1604_l4_diem_doan_nhan", ("    if len(k) > 3:\n        dn_nd =", "    if False:\n        dn_nd ="), "ca_wp1604_luot1"),
+    ("wp1604_l4_bo_chu_diem", ("            khoan[-1][3].append(chu)\n", ""), "ca_wp1604_luot1"),
+    ("wp1604_l4_diem_kem_nhan", ('        dn_nd = "\\n".join([dong[0], *k[3]])', '        dn_nd = "\\n".join(dong)'), "ca_wp1604_luot1"),
     ("extract_loi_tra_rong", ('    if p.returncode != 0 or dau not in out:\n        raise ValueError(',
                               '    if dau not in out:\n        return "", ""\n    if False:\n        raise ValueError('),
      "ca_lay_dieu_qua_extract"),

@@ -302,6 +302,7 @@ class _NguCanh:
         self.transport, self.dong_ho, self.ngu, self.token = transport, dong_ho, ngu, token
         self.tran = dict({"TRAN_GOI": TRAN_GOI, "TRAN_MUC_ZIP": TRAN_MUC_ZIP, "TRAN_GIAI_NEN": TRAN_GIAI_NEN, "TRAN_GIAI_NEN_TONG": TRAN_GIAI_NEN_TONG}, **(tran or {}))
         self.han, self.pha_dg, self.can_dg, self.can_tn, self.giai_nen, self.nho = 0.0, False, False, False, 0, {}
+        self.tien_do = {}
 
 class _NenCoHan(io.RawIOBase):
     """Lop doc NEN boc luong dem goc cua mot HTTPResponse THAT, de han tuyet doi cua lan thu rang buoc TUNG lan doc nen (mot `read` cua
@@ -631,6 +632,7 @@ def _luot_trong(d1, khung):
 def _phan_luot(c, d1, V, khung):
     """Phan quyet MOT luot: bac 1 (NEO: T1/T7) thang moi ket qua khac; bac 2 la phep VA tren T2-T6 da danh gia."""
     pc, ra = _luot_trong(d1, khung)
+    c.tien_do["dang"] = (pc, ra)  # wp1561: tham chieu ghi ngay T1/T2/T3/T5 va attempt
     pc["T1"], run, rest = _t1(c, d1)
     chua_xong = False
     if rest is not None:
@@ -717,15 +719,19 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
         return s1("qua_nhieu_khung_can_soat")
     xet = ({F, P} | set(R)) - set(tay)  # d85
     E = sorted((r for r in d1 if kc[r["id"]] in xet), key=lambda r: r["id"])  # d11
+    c.tien_do.update(E=E, kc=kc, F=F, P=P, R=R, tay=tay, xong={}, gop={}, kq=kq)
     luot = {}
     for r in E:
         luot[r["id"]] = _phan_luot(c, r, V, kc[r["id"]])  # d13
+        c.tien_do["xong"][r["id"]] = luot[r["id"]]  # wp1561:xong — khong gom luot dung bu
         if c.can_tn:  # f04:e
             break  # rv4:giu DUNG moi viec danh gia; cac luot da xong va phan da do van vao bao cao (muc 6)
+    c.tien_do["dung_bu"] = True  # X0 tach khoi wp1561; chi giu tien do lai khi dung bu da xong
     for r in E[len(luot):]:  # luot CHUA danh gia: khong doc gi, van co mat trong bao cao voi moi phep con `khong_danh_gia`
         pc, x = _luot_trong(r, kc[r["id"]])
         luot[r["id"]] = dict(x, phan_quyet=KHONG_DO_DUOC, ma="het_tai_nguyen_danh_gia", phep={t: list(v) for t, v in sorted(pc.items())})  # rv4:con
-    gop = {}
+    c.tien_do["dung_bu"] = False
+    gop = c.tien_do["gop"]
     for k in sorted({F, P} | set(R)):
         ds = [luot[r["id"]] for r in E if kc[r["id"]] == k]
         gop[k] = "dong_tay" if k in tay else _gop([x["phan_quyet"] for x in ds])  # d86
@@ -765,6 +771,34 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
         kq["sha_audit"] = min(dat, key=lambda x: x["id"])["head_sha"] if dat else None  # d16
     kq.update(trang_thai=s, ma=ma)
     return kq
+
+def _giu_bang_chung(td, ma):
+    """wp1561 L1-L4/L9: chi chieu tien do da do, khong goi lai bat ky phep danh gia nao."""
+    if "E" not in td:
+        return {}
+    if td.get("dung_bu"):
+        return {}
+    luot = {}
+    for r in td["E"]:
+        rid = r["id"]
+        if rid in td["xong"]:
+            luot[rid] = td["xong"][rid]
+            continue
+        pc = {t: ["khong_danh_gia", None] for t in ("T1", "T2", "T3", "T5", "T6", "T7")}
+        pc["T4"] = [DAT, DAT]
+        x = dict(id=rid, head_sha=r["head_sha"], khung=viet(td["kc"][rid]), run_attempt=None, canh_bao=[], moc_tuoi=None,
+                 phan_quyet=KHONG_DO_DUOC, ma=ma, phep=pc)
+        da, ra = td.get("dang", ({}, {}))
+        if ra.get("id") == rid:
+            x["run_attempt"] = ra["run_attempt"]
+            for t in ("T1", "T2", "T3", "T5"):
+                pc[t] = list(da[t])
+        luot[rid] = x
+    khung = {}
+    for k in sorted({td["F"], td["P"]} | set(td["R"])):
+        khung[viet(k)] = ({"gop": "dong_tay", "ly_do": td["tay"][k]} if k in td["tay"] else
+                          {"gop": td["gop"].get(k, KHONG_DO_DUOC), "luot": [luot[r["id"]] for r in td["E"] if td["kc"][r["id"]] == k]})
+    return khung
 
 # ---- Nhip tim (muc 7) ----
 def SAI(khoa, i): return f"nhip_tim_sai_mien:{khoa}:m{i}"
@@ -961,6 +995,11 @@ def chay(moi_truong, transport, goc=".", *, T=None, dong_ho=time.monotonic, ngu=
         F = khung_cron(T)
         kq = {"F": viet(F), "P": viet(F - BAY_NGAY), "khung": {}, "dong_den": viet(dong_den0), "nghia_vu": [], "sha_audit": None,
               "trang_thai": KHONG_DO_DUOC, "ma": _ma_nem("danh_gia", e)}
+        try:
+            kq["khung"] = _giu_bang_chung(c.tien_do, kq["ma"])
+            kq["luoi_an_toan"] = "giu_luot"
+        except Exception as loi_dung:
+            kq["luoi_an_toan"] = _ma_nem("dung_lai", loi_dung)
     # Can ngan sach la TAT-CA-HOAC-KHONG va duoc quyet o MOT cho, sau phep tinh CUOI, tren MOI duong tra trang thai tong (luat thuong, moi duong S1, luoi an toan):
     # co can (kiem TRUOC lan thu / lan cho) hoac dong ho luc HOAN TAT da toi han (bang han la da het).
     if c.dong_ho() >= c.han:  # d99
@@ -1034,6 +1073,8 @@ def chay(moi_truong, transport, goc=".", *, T=None, dong_ho=time.monotonic, ngu=
           "sha_audit": kq["sha_audit"], "sha_master": sha_master or KHONG_DO_DUOC, "so_sanh": so_sanh, "cau_master": cau,
           "nhip_tim_truoc": {"trang_thai": nt[0], "ma": nt[1]}, "ghi": ghi, "thong_bao_hoan": hoan, "kenh_giao_tin": KENH_GIAO_TIN_XAC_NHAN or "chua_do",
           "su_kien": {"da_giao": None if da_bao1 is KHONG_BIET else da_bao1, "dang_cho": cho_bao1}}
+    if "luoi_an_toan" in kq:
+        bc["luoi_an_toan"] = kq["luoi_an_toan"]
     return (3 if loi_ghi else 0 if kq["trang_thai"] in G_TT else 1), bc  # d78
 
 class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):

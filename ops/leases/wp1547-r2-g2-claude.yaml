@@ -1,0 +1,70 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1547
+packet_id: wp1547
+spec_packet_id: CAI-SHELLCHECK-WIN-TAT-DINH
+revision: 2
+generation: 2
+lease_id: wp1547-r2-g2-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: windows
+reviewer: codex
+reviewer_fallback: 'claude, context đọc-chỉ độc lập, khai same-provider'
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_path: ops/specs/wp1547-r2.md
+spec_hash: e7ffdc0fbc42fe947304977f793ee82f41bfddb10bb49838250f8e6ac6e565d6
+spec_sha256_required: e7ffdc0fbc42fe947304977f793ee82f41bfddb10bb49838250f8e6ac6e565d6
+spec_duyet: 'chủ kho trả lời "Cấp lease r2" trong chat phiên nervous-wiles-dd9e19, 03-12-2026 ~10:50Z, sau đề xuất https://github.com/ducthangho/tra-luat/issues/1547#issuecomment-7375808345 (băm e7ffdc0f).'
+write_set:
+- .claude/dev/launcher_test.py
+- ops/acceptance/wp1547/RESULTS.md
+- ops/acceptance/wp1547/VERDICT.md
+- ops/cai_cong_cu.sh
+- ops/leases/wp1547-r2-g2-claude.yaml
+- ops/specs/wp1547-r2.md
+write_set_hash: 41099a8f3f5aac1190b84bceaac6abe94d19cc10df2f612a2e6ec5bd47c5317c
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-03T10:50:17Z'
+  goc_quet: 'git log --all trên ops/leases/ sau git fetch origin'
+  ket_qua: 'wp1547 r1 hết hạn 2026-11-26T16:33:05Z; wp1488 r1–r4 hết hạn 2026-11-21; PR #1489 đã đóng 26-11.'
+branch: claude/wp1547-r2
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+start_from_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+reviewed_sha_required: 24d624aa0e043119f8998031c6e70a76e8274b28
+reviewed_sha_required_nghia: 'Chưa có head ứng viên; mọi verdict neo exact head THẬT của nhánh thi công.'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1547
+granted_on_instruction_readback: 'chủ kho 03-12: "Chỉ phần #1547" rồi "Cấp lease r2".'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, sửa cong_cu.yaml/launcher.py/hook/workflow.'
+recorded_by: 'phiên nervous-wiles-dd9e19'
+recorder_is_executor: true
+recorder_ghi_chu: 'Phiên này ghi lease và thi công theo chỉ thị trực tiếp của chủ kho trong chat; lease KHÔNG tự cấp.'
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'lease r1 (wp1547-r1-g1-claude) đã hết hạn 2026-11-26T16:33:05Z nên không khai bia mộ.'
+leased_at_utc: '2026-12-03T10:50:17Z'
+heartbeat_at: '2026-12-03T10:50:17Z'
+lease_until: '2026-12-03T22:50:17Z'
+lease_expires_at_utc: '2026-12-03T22:50:17Z'
+lease_until_ghi_chu: '12h; rút hạn sau land.'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls: {used: 0, reserved: 1, limit: 2}
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA (ADR-0060 M7).'

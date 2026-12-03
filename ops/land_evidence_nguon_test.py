@@ -9,11 +9,13 @@ giết (bài học CLAUDE.md "bị giết không phải bị giết ĐÚNG LÝ D
 Ra: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TONG: DAT`. Thoát 0 chỉ khi cả ba.
 """
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import pickle
 import shutil
 import subprocess
 import sys
@@ -50,8 +52,61 @@ BASE_B = "f602325574c62184caf16309631f5f680ca5cee2"
 KY_VONG_SO_MIEN_TRU_L8 = 56
 KY_VONG_VAN_TAY_MIEN_TRU_L8 = "8f81d90d2d6cae3a74651b30cee3c4eb0a0e3748eb498c54824b30029f31b68b"
 DOI_CHIEU = (HERE / "gate_output_doi_chieu.py").read_bytes().decode("utf-8")   # module đợt A THẬT; L8 nạp nó từ gốc ĐANG KIỂM
-L8_CAM = "def kiem_ho_so(du_lieu, thu_muc):\n    return []\n"   # ca L1–L7 dùng module câm: mỗi ca chỉ đo luật của nó
+L8_CAM = "def kiem_ho_so(d, t):\n    return []\ndef kiem_v4(d, t):\n    return []\n"   # ca L1–L7 dùng module câm: mỗi ca chỉ đo luật của nó
 
+
+KY_VONG_MIEN_TRU_V4 = {
+    "pr1138-wp825-land-evidence.yaml": "f14c5d1f18de67fdaa9e9f8c89b0c5993d4777f54d56aeeef149872f8b69c9f9",
+    "pr1142-wp1117-land-evidence.yaml": "681d0b327a5c9cc11284e5e60086ec6a7d1c0432a2ca99e4c88c55eb6aa9b9ba",
+    "pr1198-wp1195-land-evidence.yaml": "ac4e79f2060a9085f42764fafc6b287babae87c033a8be519eaf114041b035c5",
+    "pr1229-wp1223-land-evidence.yaml": "7c625c7de27416da817f8d4408c68f1471b0cfc3e4a62a6515f0bbbf67fea97c",
+    "pr1230-wp1224-land-evidence.yaml": "6708e6960a13d44671b1efe4bd1d199e2377b499530eccd2c6b76f5397bc30ce",
+    "pr1231-wp1105-land-evidence.yaml": "cb1c4f2726e0f945f25bb4cf7b50dea149098c5ddc0d928c976e2e99f6ea0d23",
+    "pr1242-wp1237-land-evidence.yaml": "db7a24714f4f9aeee824c79b8bfc551269e81da4823f98d27c7fdd6ec60a8c3f",
+    "pr1249-wp1240-land-evidence.yaml": "e0ba2df3ffd936549305e39567bb6a3f60aa4632f1b5ca199e100ec0a8cf774f",
+    "pr1258-wp1221-land-evidence.yaml": "9152dc4546b2fecf950ae3f6364be7b4015d4afdd2f1cbf1847023fce8393cec",
+    "pr1267-wp1252-land-evidence.yaml": "858fb51ebeb1da1c475554126d1757386f766ebf375e45efadcd87909168867e",
+    "pr1270-wp1179-land-evidence.yaml": "4e1076073f473187252ec2265bf75cc7a958038ed231824172711e697162d63d",
+    "pr1277-wp1272-land-evidence.yaml": "b5295f201dc0ec95240cd9397490800bb31a9e4654b9e7e228d6d6238f945d1c",
+    "pr1310-wp1288-land-evidence.yaml": "cf7c1683044978b51689fa60045d1fcb4dc8213989be73f5bc10c5737bf3106f",
+    "pr1312-giam-hoi-p1-land-evidence.yaml": "3decf289e4cd89bdb7afd107d644029d169de12edee019f8848c5df1a7838964",
+    "pr1317-giam-hoi-p2-land-evidence.yaml": "3ed4957fe8b592ec0aef2b7f7f964ea16c6a87896f3dfe9a97d8d9d325559d5e",
+    "pr1323-wp1265-land-evidence.yaml": "bccb9f2a068af91803f294e09f31486c6b397dca8b03ef702a0f98691c9915fa",
+    "pr1328-wp1266-land-evidence.yaml": "697bc1dbf1fa5e8fd049c40e7754ddc3a23e384ccd02f902d35c5cba85c01e32",
+    "pr1338-wp1331-land-evidence.yaml": "f473e279fe38d4eae47a2aadf2278709277518d80ea6d3ca8e266a892b9e2179",
+    "pr1341-wp1335-land-evidence.yaml": "c5f1807b545894b98f38146417ab45a0d8f42b85ba95fa477ef685673074f832",
+    "pr1348-wp1336-land-evidence.yaml": "bc1408723e7fc43194674654be7a50344facdc1dde127b61294ccd8838a97a56",
+    "pr1354-wp1353-land-evidence.yaml": "15e2e4e802a7d683dd51b5ed7b29554b16fbf0ee2b73aeb5ef3d59dc1e720d37",
+    "pr1358-wp1356-land-evidence.yaml": "dbb27c3f0a6274745b6cb8f69afdec334256df674ea365464511b5b5a4143c4a",
+    "pr1362-wp1361-land-evidence.yaml": "ca38cce438645ff1fb11c828fa08142de99bdab2c3aecbe1dbef5b4947afec69",
+    "pr1363-wp1342-land-evidence.yaml": "e95572b6edd5d9315ce5c058e6e6e31775d700b1d16ae2838d7434e0a394b34b",
+    "pr1366-wp1365-land-evidence.yaml": "003560fdb86d20c6974e19f2a970129b55248956d0151de55e70a459871e5263",
+    "pr1367-wp1334-land-evidence.yaml": "6285c0281ba70847db9974fc5c9aba74c6bfefaed8ee1aa52c8aa1db367da700",
+    "pr1372-wp1371-land-evidence.yaml": "c4a13a09379b13b77c7c65f6692102110f24f9981faece99a9f138f4de3d2995",
+    "pr1376-wp1375-land-evidence.yaml": "285161fe34e7ccd67b37dabf14192338db914c4c3a3ff6a77edc4ee9b146e5c6",
+    "pr1378-wp1319-land-evidence.yaml": "931234c3ef43911a039ff859d64c0d66c8245a4c91d4940066fc72879bc63f2e",
+    "pr1379-wp1326-land-evidence.yaml": "d3e786e166ad9d0bec763fa9f0afc3c254c86f500229b3519856cb7dd28007ae",
+    "pr1382-wp1313-land-evidence.yaml": "a17c2747ee6181965b6a26f9f06a6750d5a6e5f45187150c9c8b42e464a47101",
+    "pr1384-wp1342-land-evidence.yaml": "b7fa46f044d2f448f41999d050224e646f5d2a52660e484c2a99ba1f7a437fab",
+    "pr1386-wp646-land-evidence.yaml": "15301c6a4997d596679ab7b30de444e01e347ac9cf7cea7ba35d5d255b11f5d4",
+    "pr1388-wp387-land-evidence.yaml": "1edc51f7582ca73ccf8d0d82e7000b1fd57840a30349a6eb06538332da112b42",
+    "pr1390-wp1342-land-evidence.yaml": "4850359e054142114aded75aa143ed964a533932b3d4bf9a494ddf23aa2109cf",
+    "pr1407-wp1342-land-evidence.yaml": "fcdc0f82a7e3f9fb2d4cd3052d69b9ae365244eca34fc8872c5a21aa00ba5b0e",
+    "pr1414-wp387-land-evidence.yaml": "3dbab334219aa39a9afdfa38447a034ddcd798e6a54263ebdbbd45d8073b4bde",
+    "pr1420-wp1342-land-evidence.yaml": "b451190baba9e8241882c7e550f8ed98858c72c4bd2b3f829aca5f63a02d8839",
+    "pr1467-wp1322-land-evidence.yaml": "e142dd6753ea432bf94b1aa3ae04184adab1802bc2f3a2277a97a10532f355e5",
+    "pr1485-wp433-land-evidence.yaml": "bfef4cf0cdb2b0da458b915b39a8155617356a80421a504b2f5fcabe52d727d3",
+    "pr1490-wp433-land-evidence.yaml": "7b0e35585a1f26c00e71e6e1a5695807f6e9c938bc9749fd1459f72b5482da3b",
+    "pr1492-wp1448-land-evidence.yaml": "6766b09eb14d7ad41055ead721cd34fdb74c48238ae1754bc866c5cd43847eb2",
+    "pr1502-wp1236-a-land-evidence.yaml": "d419b7def165752fb98ad00da098e16c60503913bec98c0e2c6ed86735a80f0e",
+    "pr1503-r380-land-evidence.yaml": "dfa52dfb561a594ad2ac1b6085cf567a34eac2b2998e5edd941c900e99f2e597",
+    "pr1510-r1509-acl-codex-land-evidence.yaml": "6d7a210cc10aa49714c0098eb0e11b5931fbf8da785d0f183dd16038739dd0fb",
+    "pr1516-wp1460-land-evidence.yaml": "b8b7c59ba093ea0b036c0e23b7a48bfc2f1ed7d773320dc64bae7153ed964de0",
+    "pr1526-wp1236-b-land-evidence.yaml": "525fa92e57ba37b55f36cb8ecde67576bbdaec41d33ba5648539c713462ec9b3",
+    "pr1536-wp1494-land-evidence.yaml": "b32a7b5374cf0e22f6c157c7fe31420f72f0c5259a6f07967eb9386911e30968",
+    "pr1543-wp1236-c-land-evidence.yaml": "ebdf475c58a9f2bf096de4a7099f4f793c276aced875342c21a2c33d66b2d491",
+    "pr1565-bo-sinh-bat-bien-land-evidence.yaml": "fec0e9688171bd751f9a4212182d0258f326252a3884f9118271fdf6ddf1ae63",
+}
 
 class TinHieuChotCa(AssertionError):
     """Chỉ `bang()` ném lớp này ⇒ phân biệt được giết thật (chốt) với chết vì lỗi vô can."""
@@ -564,7 +619,11 @@ def dong_l8(ra):
 def ky8(ho_so, prov, mong, ly_do, l8=(), dong=(), doi_chieu=DOI_CHIEU, ten=TEN):
     """L8 qua `main` với module đợt A THẬT: đòi rc `mong`, các dòng vi phạm L8 bằng ĐÚNG danh sách `l8`, mỗi phần tử `dong` là
     NGUYÊN MỘT DÒNG của đầu ra."""
-    rc, ra = chay(ho_so, prov, doi_chieu=doi_chieu, ten=ten)
+    # Hồ sơ tổng hợp thuộc cutover v4 để phép đo này giữ miền L8 lịch sử.
+    with cay(ho_so, prov, doi_chieu=doi_chieu, ten=ten) as goc:
+        m = nap()
+        m.MIEN_TRU_V4[ten] = hashlib.sha256((goc / "ops/land" / ten).read_bytes()).hexdigest()
+        rc, ra = kiem(m, goc)
     bang(rc == mong and dong_l8(ra) == list(l8) and all(x in ra.split("\n") for x in dong),
          f"{ly_do}: mong rc={mong} l8={list(l8)} dong={list(dong)}, được {rc} {ra[-400:]}")
 
@@ -787,9 +846,59 @@ def c35_l8_ngu_phap_tep_danh_gia_qua_cong():
         [f"$.moc_gate_output: danh_gia_khong_passed:{DG}:not_measured:khong_phai_utf8"])
 
 
-# B02 (review mã lượt 3): bảng ngữ pháp của đợt A BẮT BUỘC đi qua L8 — tiền tố ca ⇒ SÀN số phần tử (đo 24-11-2026: 1733 · 3840 · 52 · 36 ·
-# 1 · 1280 · 1136 · 318). Mỗi tiền tố phải giải ra ĐÚNG MỘT ca của bộ test đợt A: bỏ, đổi tên hay nhân đôi một ca ⇒ c36 ĐỎ (c38 đo).
-A_CA = {"a124": 1700, "a125": 3800, "a126": 50, "a129": 30, "a131": 1, "a132": 1250, "a133": 1100, "a134": 300}
+# B02 (review mã lượt 3): bảng ngữ pháp của đợt A BẮT BUỘC đi qua L8. Mỗi tiền tố phải giải ra ĐÚNG MỘT ca của bộ test đợt A: bỏ, đổi tên
+# hay nhân đôi một ca ⇒ c36 ĐỎ (c38 đo). #1539 (nợ WP1236-B02): MIỀN của bộ sinh ký tự đợt A (`_mau_loai_unicode`) là HẰNG ở đây, chép từ
+# đặc tả bo-sinh-bat-bien r1 (Unicode 15.1), KHÔNG tính bằng chính bộ sinh: 30 general category, mỗi loại một đại diện, cộng một ký tự ngoài BMP.
+LOAI = tuple("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl No Pc Pd Ps Pe Pi Pf Po Sm Sc Sk So Zs Zl Zp Cc Cf Cs Co Cn".split())
+# Tiền tố ca ⇒ (số ô CẤU TRÚC, số lần ca đưa TRỌN miền bộ sinh qua L8, category mà lời gọi bộ sinh của ca loại; None = ca không gọi bộ sinh,
+# số phần tử GẶP LẠI có chủ ý). Số phần tử qua `main` → L8 phải BẰNG ĐÚNG ô cấu trúc + số lần × (30 − số loại bị loại + 1 ngoài BMP):
+# 1733 · 3840 · 52 · 36 · 1 · 1280 · 1136 · 318. Số phần tử KHÁC NHAU (hồ sơ + mọi tệp provenance, so từng byte) phải BẰNG ĐÚNG số ấy trừ số
+# gặp lại — review mã lượt 1 R1-02: một ô cấu trúc bị thay bằng BẢN SAO ô khác giữ nguyên số phần tử và tập category.
+A_CA = {
+    # a124: 3 dạng × (128 ASCII + 19 khoảng trắng ngoài ASCII + "—") + 7 vị trí × (128 ASCII + 9 đại diện L*/N*/ngoài BMP gặp lại trong
+    # `chu_va_so` + "ſK") + 6 ô rời; `cam="—"` không phải đại diện của loại nào nên không loại gì. Gặp lại: 3 dạng × 3 đại diện vừa là
+    # khoảng trắng (Zs, Zl, Zp) + 7 × 9 đại diện gặp lại + 6 (`skipped` nguyên văn ở 7 vị trí) + cả 6 ô rời (đều đã có trong hai vòng).
+    "a124": (3 * (128 + 19 + 1) + 7 * (128 + 9 + 2) + 6, 3 + 7, (), 3 * 3 + 7 * 9 + 6 + 6),
+    # a125: 24 vị trí (11 trường) × 128 ASCII + 21 vị trí chữ số × 1 (đại diện Nd gặp lại trong `cac_chu_so`) + 3 vị trí `conclusion` × 9
+    # (gặp lại trong `chu_va_so`); `bo_loai=Cs` vì ký tự được ghi vào tệp UTF-8. Gặp lại: 21 + 3 × 9 đại diện + 23 (ở mỗi vị trí, ký tự
+    # trùng ký tự gốc cho lại ĐÚNG tệp gốc: 24 lần, tính 23).
+    "a125": (24 * 128 + 21 * 1 + 3 * 9, 24, ("Cs",), 21 + 3 * 9 + 23),
+    # a126: 7 ô rời + 12 khoảng trắng + 2 ô `han` + 2 ký tự ("\x00", U+200B); `cam` chứa U+2028/U+2029, ký tự DUY NHẤT của Zl/Zp.
+    "a126": (7 + 12 + 2 + 2, 1, ("Zl", "Zp"), 0),
+    "a129": (6, 1, ("Cs",), 0),   # a129: 6 lời gọi `kiem(...)` cấu trúc trước vòng bộ sinh; `bo_loai=Cs` vì tệp đánh giá là UTF-8
+    "a131": (1, 0, None, 0),   # a131: một hồ sơ, không gọi bộ sinh
+    # a132: 8 vị trí × (128 ASCII + đại diện Nd gặp lại trong `chu_so_unicode`). Gặp lại: 8 đại diện + 7 (chữ số gốc cho lại khoá gốc: 8 lần).
+    "a132": (8 * (128 + 1), 8, (), 8 + 7),
+    # a133: 7 trường × 128 ASCII + 2 trường chữ-và-số × 9 gặp lại + 5 trường chữ số × 1 gặp lại. Gặp lại: 2 × 9 + 5 đại diện + 5 (sáu
+    # trường trừ `os` có một ký tự cho lại ĐÚNG cặp URL/dòng gốc: 6 lần, tính 5).
+    "a133": (7 * 128 + 2 * 9 + 5 * 1, 7, (), 2 * 9 + 5 + 5),
+    "a134": (2 * 128, 2, (), 0),   # a134: 2 vị trí × 128 ASCII (một vòng duy nhất nên đại diện không gặp lại)
+}
+
+
+def ky_tu_ngoai_ascii(x):
+    """Ký tự ngoài ASCII của một phần tử: mọi chuỗi (khoá lẫn giá trị) của cấu trúc; `bytes` là một tệp provenance, đọc cả dạng thoát JSON."""
+    if isinstance(x, bytes):
+        van = x.decode("utf-8", "ignore")
+        try:
+            x = [van, json.loads(van)]
+        except ValueError:
+            x = van
+    if isinstance(x, str):
+        return {c for c in x if ord(c) > 127}
+    return set().union(*map(ky_tu_ngoai_ascii, [*x, *x.values()] if isinstance(x, dict) else x if isinstance(x, (list, tuple)) else ()))
+
+
+NHO_YAML = {}
+
+
+def nho_dem(ten, ham):
+    """Nhớ đệm một hàm của PyYAML theo ĐỐI SỐ (chuỗi/byte nguyên văn, hoặc pickle của đối tượng, kèm tham số tên), trả BẢN SAO — chỉ để nhanh:
+    a129 nạp và ghi lại cùng tệp provenance 94 KB cho từng phần tử. Dùng CHUNG cho c36 và mọi lượt c40 chạy lại c36 (cùng đường, cùng sổ)."""
+    def goi(x, **k):
+        khoa = (ten, x if isinstance(x, (str, bytes)) else pickle.dumps(x), tuple(sorted(k.items())))
+        return copy.deepcopy(NHO_YAML[khoa] if khoa in NHO_YAML else NHO_YAML.setdefault(khoa, ham(x, **k)))
+    return goi
 
 
 def nap_a(ten):   # nạp theo ĐƯỜNG DẪN trong kho, không theo biến môi trường (bộ quét luật 9 trỏ biến ấy vào bản đột biến)
@@ -811,24 +920,40 @@ def c36_l8_ngu_phap_luat_8_qua_bang_cua_dot_a():
     """Luật 8 qua consumer của đợt B: IMPORT (không chép) các ca `*_qua_ho_so` của bộ test đợt A (bộ sinh 128 ký tự ASCII mỗi vị trí + đại
     diện mỗi general category + ngoài BMP, oracle viết từ đặc tả) rồi THAY consumer `kiem_ho_so` của module A bằng `main` → L8 ở đây."""
     a, that, m, yml, dem, ma = nap_a("gate_output_doi_chieu_test.py"), nap_a("gate_output_doi_chieu.py"), nap(), __import__("yaml"), [0], {}
+    thay, van_tay = set(), set()   # #1539, gom theo từng ca: ký tự ngoài ASCII và vân tay của các phần tử ĐÃ qua L8 (hồ sơ + mọi tệp provenance)
     chon = chon_ca_a(a.CA)   # TRƯỚC mọi việc khác: thiếu / đổi tên / trùng một ca bắt buộc thì ĐỎ ngay, không chạy bảng nào
     m.compile = lambda *x: ma.get(x) or ma.setdefault(x, compile(*x))   # nhớ đệm theo ĐỐI SỐ: cùng byte nguồn ⇒ cùng code, chỉ để nhanh
 
     def qua_l8(du_lieu, thu):
         byte, dem[0] = yml.safe_dump(du_lieu, allow_unicode=False).encode("ascii"), dem[0] + 1
         bang(m.nap_yaml(yml, byte) == du_lieu, f"hồ sơ YAML phải nạp lại ĐÚNG phần tử bộ sinh đưa ra: {du_lieu!r}")
+        thay.update(ky_tu_ngoai_ascii(du_lieu))
+        tep = []
         with tempfile.TemporaryDirectory(prefix="len_l8_") as tam, contextlib.redirect_stdout(io.StringIO()) as ra:
             if Path(thu) != a.ROOT:   # ca không cần tệp đưa gốc kho làm thư mục provenance: để vắng
                 shutil.copytree(thu, Path(tam) / PROV)
+                tep = sorted((t.relative_to(tam).as_posix(), t.read_bytes()) for t in (Path(tam) / PROV).rglob("*") if t.is_file())
+                thay.update(*(ky_tu_ngoai_ascii(b) for _, b in tep))
+            van_tay.add((byte, *tep))
             (Path(tam) / TEN).write_bytes(byte)
             m.main(["--root", str(ROOT_THAT), "--tep", str(Path(tam) / TEN)])
         return dong_l8(ra.getvalue())
     that.kiem_ho_so, a._M[:] = qua_l8, [that]   # hàm lá vẫn là module A THẬT; chỉ consumer đổi sang L8
-    for tt, ten in chon.items():
-        truoc, (rc, dong) = dem[0], a.chay_ca(ten)
-        if rc == 4:   # lỗi vô can trong ca của A phải GIỮ là lỗi vô can, không được thành tín hiệu chốt của ca này
-            raise RuntimeError(dong)
-        bang(rc == 0 and dem[0] - truoc >= A_CA[tt], f"{ten} qua main → L8: {dem[0] - truoc} phần tử (sàn {A_CA[tt]}), rc={rc} {dong[:600]}")
+    with mock.patch.multiple(yml, safe_load=nho_dem("safe_load", yml.safe_load), safe_dump=nho_dem("safe_dump", yml.safe_dump)):
+        for tt, ten in chon.items():
+            (o_cau_truc, so_lan, tru, lap), truoc = A_CA[tt], dem[0]
+            mong = o_cau_truc + so_lan * (len(LOAI) - len(tru or ()) + 1)
+            thay.clear()
+            van_tay.clear()
+            rc, dong = a.chay_ca(ten)
+            if rc == 4:   # lỗi vô can trong ca của A phải GIỮ là lỗi vô can, không được thành tín hiệu chốt của ca này
+                raise RuntimeError(dong)
+            bang(rc == 0 and dem[0] - truoc == mong, f"{ten} qua main → L8: {dem[0] - truoc} phần tử (đặc tả: đúng {mong}), rc={rc} {dong[:600]}")
+            bang(len(van_tay) == mong - lap, f"{ten} qua main → L8: {len(van_tay)} phần tử KHÁC NHAU (đặc tả: đúng {mong - lap})")
+            if tru is not None:   # bốn chốt RIÊNG: số phần tử · số phần tử khác nhau (trên) · tập category · ngoài BMP — c40 đo từng chốt
+                thieu = sorted(set(LOAI) - set(tru) - {unicodedata.category(c) for c in thay})
+                bang(not thieu, f"{ten} qua main → L8: thiếu general category {thieu}")
+                bang(any(ord(c) > 0xFFFF for c in thay), f"{ten} qua main → L8: không có ký tự ngoài BMP")
 
 
 @ca
@@ -850,7 +975,15 @@ def c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong():
           ("nhan", "ubuntu-latest, x y [", dung), ("nhan", "a]b", "dong_la"), ("nhan", "a] [b", dung), ("cu", "", "dong_la"), ("v3", "", "dong_la"),   # `a] [b`: tên job lùi thành `ten [a]`, nhãn `b`
           ("cu", "a" + cu + " b", dung), ("cu", "a" + v3 + " b", dung), ("cu", "a" + cu, dung), ("cu", "café 𐐀", dung),
           ("v3", "a" + v3 + " b", dung), ("v3", "a" + cu + " b", dung), ("v3", "a" + v3, dung), ("v3", "café 𐐀", dung)]
-    bang(len(vu_tru) >= 150 and len(o) == 4 * len(vu_tru) + 16, f"vũ trụ ký tự co lại: {len(vu_tru)} ký tự, {len(o)} ô")
+    # #1539: hai chốt HẰNG, chạy TRƯỚC vòng ô (c39 đo): 128 ASCII + mỗi category trừ Cs ĐÚNG MỘT đại diện BMP (29) + ĐÚNG MỘT ngoài BMP = 158.
+    # Ba mệnh đề độc lập: `lech` rỗng ⇒ phần bộ sinh có đúng 29 ký tự BMP (ký tự ASCII lọt vào cũng bị đếm theo category của nó); thêm
+    # tổng 158 ⇒ đúng một ngoài BMP; thêm đôi một khác nhau ⇒ không ký tự ASCII nào (kể cả CR, LF) nằm ở phần bộ sinh.
+    ngoai = vu_tru[128:]
+    bmp = [unicodedata.category(c) for c in ngoai if ord(c) <= 0xFFFF]
+    lech = [loai for loai in LOAI if bmp.count(loai) != (loai != "Cs")]
+    bang(len(vu_tru) == 158 and len(set(vu_tru)) == 158 and not lech,
+         f"vũ trụ ký tự lệch đặc tả: {len(vu_tru)} ký tự ({len(set(vu_tru))} khác nhau), category lệch {lech}, {len(ngoai) - len(bmp)} ngoài BMP")
+    bang(len(o) == 648, f"số ô lệch đặc tả: {len(o)} (đúng 648)")
     for vt, gt, mong in o:
         ky8(json.dumps({"gate_output": f"measured — {ten}"}), {ten: "\n".join(d.format(gt if k == vt else goc[k]) for k, d in mau.items())}, 1,
             f"{vt} {gt!r}", [f"$.gate_output: danh_gia_khong_passed:{ten}:not_measured:{mong}"])
@@ -873,6 +1006,97 @@ def c38_c36_do_khi_bang_cua_dot_a_mat_ca():
             bang(rc == 3 and f"DO:{c36}:mỗi ca bắt buộc" in dong and tt in dong, f"{bien} ca {ten} của bộ test đợt A mà c36 không ĐỎ đúng chốt: rc={rc} {dong[:300]}")
 
 
+def nap_sua(ten, cu, moi):
+    """Bản sao TRONG BỘ NHỚ của một tệp test với đúng MỘT chỗ sửa; neo không xuất hiện đúng một lần ⇒ ĐỎ. Không ghi tệp nào."""
+    nguon = (HERE / ten).read_text(encoding="utf-8")
+    bang(nguon.count(cu) == 1, f"neo sửa phải xuất hiện ĐÚNG MỘT lần trong {ten}: {nguon.count(cu)} lần {cu!r}")
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_file_location(ten.replace(".", "_") + "_ban_sua", HERE / ten))
+    exec(compile(nguon.replace(cu, moi), str(HERE / ten), "exec"), mod.__dict__)
+    return mod
+
+
+@ca
+def c39_c37_do_khi_bo_sinh_lech_mien():
+    """#1539 P1–P3, P6: chạy CHÍNH c37 với bộ sinh của đợt A đã bị sửa TRONG BỘ NHỚ — bỏ TỪNG category trong 29, bỏ ký tự ngoài BMP, thừa
+    một phần tử, lặp một category, đổi đại diện thành bản sao / ký tự khác loại / ký tự ASCII — đều phải ĐỎ ở chốt vũ trụ của c37 (nêu tên
+    category). Review mã lượt 1 R1-01: chốt số ô 648 có phản chứng riêng ở CẢ HAI chiều (c37 mất / thừa MỘT ô rời, vũ trụ vẫn đúng 158). `ky8` ở đây chỉ ĐẾM ô: ca này
+    đo hai chốt TRƯỚC vòng ô (phản chứng nào cũng phải 0 ô, bản nguyên vẹn đúng 648 ô), KHÔNG đo consumer — consumer là việc của chính c37."""
+    a, c37, loai_cua, nho, o = nap_a("gate_output_doi_chieu_test.py"), "c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong", unicodedata.category, {}, []
+    goc = lambda *x, that=a._mau_loai_unicode: nho.get(x) or nho.setdefault(x, that(*x))   # noqa: E731 — nhớ đệm theo ĐỐI SỐ, chỉ để nhanh
+    def doi(cu, moi):   # đổi đại diện BMP của category `cu`: `moi` là một ký tự, hoặc tên category để lấy BẢN SAO đại diện của nó
+        return lambda *x: tuple((moi if len(moi) == 1 else next(d for d in goc(*x) if loai_cua(d) == moi)) if loai_cua(c) == cu and ord(c) <= 0xFFFF else c
+                                for c in goc(*x))
+    vt = "vũ trụ ký tự lệch đặc tả: "
+    bien = [(f"bỏ {loai}", lambda *x, loai=loai: tuple(c for c in goc(*x) if loai_cua(c) != loai or ord(c) > 0xFFFF),
+             f"{vt}157 ký tự (157 khác nhau), category lệch ['{loai}'], 1 ngoài BMP") for loai in LOAI if loai != "Cs"]
+    bien += [("bỏ ký tự ngoài BMP", lambda *x: goc(*x)[:-1], vt + "157 ký tự (157 khác nhau), category lệch [], 0 ngoài BMP"),
+             ("thừa một ký tự ngoài BMP", lambda *x: (*goc(*x), "𐐁"), vt + "159 ký tự (159 khác nhau), category lệch [], 2 ngoài BMP"),
+             ("lặp CHÍNH ký tự ngoài BMP cuối", lambda *x: (*goc(*x), goc(*x)[-1]), vt + "159 ký tự (158 khác nhau), category lệch [], 2 ngoài BMP"),   # chỉ mệnh đề TỔNG 158 bắt
+             ("lặp category Ll", lambda *x: (*goc(*x), "é"), vt + "159 ký tự (159 khác nhau), category lệch ['Ll'], 1 ngoài BMP"),
+             ("Mn thành bản sao Mc", doi("Mn", "Mc"), vt + "158 ký tự (157 khác nhau), category lệch ['Mn', 'Mc'], 1 ngoài BMP"),
+             ("Mn thành ký tự Mc KHÁC", doi("Mn", chr(0x93B)), vt + "158 ký tự (158 khác nhau), category lệch ['Mn', 'Mc'], 1 ngoài BMP"),   # chỉ `lech` bắt
+             ("Lu thành ASCII 'A'", doi("Lu", "A"), vt + "158 ký tự (157 khác nhau), category lệch [], 1 ngoài BMP"),   # chỉ mệnh đề KHÁC NHAU bắt
+             ("ngoài BMP thành U+FFFF", lambda *x: (*goc(*x)[:-1], chr(0xFFFF)), vt + "158 ký tự (158 khác nhau), category lệch ['Cn'], 0 ngoài BMP"),   # biên BMP: phải ĐỎ
+             ("ngoài BMP thành U+10000", lambda *x: (*goc(*x)[:-1], chr(0x10000)), None)]   # biên BMP phía kia: phải XANH, đủ 648 ô
+    bang(len(bien) == 29 + 9, f"phải đủ 29 category và chín biến thể: {len(bien)}")
+    for neo_sai in ("\x00", "import "):   # neo xuất hiện 0 lần / nhiều lần: `nap_sua` phải ĐỎ bằng tín hiệu chốt, không sửa bừa
+        try:
+            nap_sua("land_evidence_nguon_test.py", neo_sai, "")
+        except TinHieuChotCa:
+            continue
+        except Exception:   # noqa: S110 — sửa bừa rồi vỡ lúc nạp cũng là KHÔNG đỏ đúng chốt
+            pass
+        bang(False, f"nap_sua nhận neo không xuất hiện đúng một lần: {neo_sai!r}")
+    ten_b, o_roi = "land_evidence_nguon_test.py", '("nhan", "", ' + 'dung),'   # neo ghép hai mảnh: chính dòng này không được trùng neo
+    for ten, mod, gia, dau, so_o in [("nguyên vẹn", None, goc, None, 648), *((t, None, g, d, 0 if d else 648) for t, g, d in bien),
+                                     ("bản sao nguyên vẹn", nap_sua(ten_b, o_roi, o_roi), goc, None, 648),
+                                     ("c37 mất một ô rời", nap_sua(ten_b, o_roi, ""), goc, "số ô lệch đặc tả: 647 (đúng 648)", 0),   # hai chiều của chốt 648
+                                     ("c37 thừa một ô rời", nap_sua(ten_b, o_roi, o_roi + " " + o_roi), goc, "số ô lệch đặc tả: 649 (đúng 648)", 0)]:
+        a._mau_loai_unicode, chay = gia, (mod.chay_ca if mod else chay_ca)
+        del o[:]
+        with mock.patch.dict((mod.CA if mod else CA)[c37].__globals__, {"nap_a": lambda _: a, "ky8": lambda *x, **k: o.append(1)}):
+            rc, dong = chay(c37)
+        bang((rc, dong, len(o)) == ((0, "", so_o) if dau is None else (3, f"DO:{c37}:{dau}", so_o)),
+             f"{ten} mà c37 không {'XANH' if dau is None else 'ĐỎ đúng chốt'} với đúng {so_o} ô: rc={rc}, {len(o)} ô, {dong[:300]}")
+
+
+@ca
+def c40_c36_do_khi_bang_cua_dot_a_mat_mien_hoac_o():
+    """#1539 P4–P6 + review mã lượt 1 R1-02, lượt 2 R2-01: chạy CHÍNH c36, thu về MỘT ca, THẬT qua `main` → L8, với bộ test đợt A đã bị sửa
+    TRONG BỘ NHỚ. Mỗi chốt của c36 có phản chứng cho TỪNG chiều sai. Số phần tử: THIẾU trên a129 (bộ sinh bỏ Mn · mất một `kiem(...)`), THỪA
+    trên a126 (thêm một bản sao ô đầu). Số phần tử KHÁC NHAU: THIẾU (một ô thành BẢN SAO ô khác — a129 đúng cặp của reviewer, a126 một ô rời ·
+    Mn thành bản sao Mc), THỪA (kỳ vọng "gặp lại" tăng 1 trên a126 nguyên vẹn). Tập category: Mn thành ký tự Mc khác. Ngoài BMP ở hai phía
+    biên: U+FFFF phải ĐỎ, U+10000 phải XANH. Bản nguyên vẹn của a126, a129 và a131 (ca không gọi bộ sinh) đi cùng đường (và cùng sổ nhớ đệm YAML của c36) phải XANH."""
+    ten_a, c36, goc_nap, loai_cua = "gate_output_doi_chieu_test.py", "c36_l8_ngu_phap_luat_8_qua_bang_cua_dot_a", nap_a, unicodedata.category
+
+    def voi_bo_sinh(sua):
+        a = goc_nap(ten_a)
+        a._mau_loai_unicode = lambda *x, goc=a._mau_loai_unicode: sua(goc(*x))
+        return a
+    khong_khop, o_dau, a126 = '    kiem(dau + " [khong khop]" + duoi, ten_goc + " [khong khop]")\n', "        do(URL, DONG, [])\n", "a126_mien_ascii_qua_ho_so qua main → L8: "
+    a129, lap_them = "a129_ten_job_lazy_qua_ho_so qua main → L8: ", (*A_CA["a126"][:3], A_CA["a126"][3] + 1)
+    for tt, ten, a, dau, ky_vong in (
+            ("a126", "nguyên vẹn", goc_nap(ten_a), None, None),
+            ("a126", "Mn thành ký tự Mc KHÁC", voi_bo_sinh(lambda d: tuple(chr(0x93B) if loai_cua(c) == "Mn" else c for c in d)), a126 + "thiếu general category ['Mn']", None),
+            ("a126", "ngoài BMP thành U+FFFF", voi_bo_sinh(lambda d: (*d[:-1], chr(0xFFFF))), a126 + "không có ký tự ngoài BMP", None),
+            ("a126", "ngoài BMP thành U+10000", voi_bo_sinh(lambda d: (*d[:-1], chr(0x10000))), None, None),
+            ("a126", "Mn thành bản sao Mc", voi_bo_sinh(lambda d: tuple(next(x for x in d if loai_cua(x) == "Mc") if loai_cua(c) == "Mn" else c for c in d)),
+             a126 + "51 phần tử KHÁC NHAU (đặc tả: đúng 52)", None),
+            ("a126", "một ô rời thành bản sao ô đầu", nap_sua(ten_a, '        do(URL, DONG.replace("ubuntu-latest", "ubuntu-latest,win7"), [])\n', o_dau),
+             a126 + "51 phần tử KHÁC NHAU (đặc tả: đúng 52)", None),
+            ("a126", "thêm một bản sao ô đầu", nap_sua(ten_a, o_dau, o_dau * 2), a126 + "53 phần tử (đặc tả: đúng 52), rc=0 ", None),
+            ("a126", "nguyên vẹn, kỳ vọng gặp lại +1", goc_nap(ten_a), a126 + "52 phần tử KHÁC NHAU (đặc tả: đúng 51)", lap_them),
+            ("a131", "nguyên vẹn", goc_nap(ten_a), None, None),   # R3-02: ca không gọi bộ sinh (`tru is None`) phải đi đúng nhánh, không vỡ rc 4
+            ("a129", "nguyên vẹn", goc_nap(ten_a), None, None),
+            ("a129", "bỏ Mn", voi_bo_sinh(lambda d: tuple(c for c in d if loai_cua(c) != "Mn")), a129 + "35 phần tử (đặc tả: đúng 36), rc=0 ", None),
+            ("a129", "mất một ô cấu trúc", nap_sua(ten_a, "    kiem(dong + duoi, ten_goc)\n", ""), a129 + "35 phần tử (đặc tả: đúng 36), rc=0 ", None),
+            ("a129", "ô `khong khop` thành bản sao ô đầu", nap_sua(ten_a, khong_khop, "    kiem(dong, ten_goc)\n"), a129 + "35 phần tử KHÁC NHAU (đặc tả: đúng 36)", None)):
+        with mock.patch.dict(CA[c36].__globals__, {"nap_a": lambda t: a if t == ten_a else goc_nap(t), "A_CA": {tt: ky_vong or A_CA[tt]}}):
+            rc, dong = chay_ca(c36)
+        bang((rc, dong) == ((0, "") if dau is None else (3, f"DO:{c36}:{dau}")),
+             f"bộ test đợt A {ten} ({tt}) mà c36 không {'XANH' if dau is None else 'ĐỎ đúng chốt'}: rc={rc} {dong[:300]}")
+
+
 @ca
 def c33_tong_ket_qua_cong_ci():
     """Luật 7 của đặc tả: đầu ra `main` của CHÍNH tệp này đi qua consumer CI thật (`chay_moi`), hai chế độ nền, ca/đột biến thu nhỏ.
@@ -885,7 +1109,7 @@ def c33_tong_ket_qua_cong_ci():
         for bien, ca_rc, hang, bang_db in (("dat", 0, "GIET", db), ("ca do", 3, "GIET", db), ("dot bien song", 0, "SONG_SOT", db),
                                            ("mau so 0", 0, "GIET", ())):
             ra = io.StringIO()
-            with mock.patch.dict(main.__globals__, {"CA": {"a": None}, "DOT_BIEN": bang_db, "TU_KIEM": (),
+            with mock.patch.dict(main.__globals__, {"CA": {"a": None}, "chay_wave_c": lambda: 0, "DOT_BIEN": bang_db, "TU_KIEM": (),
                                                     "chay_ca": lambda _: (ca_rc, "ca thu"), "chay_dot_bien": lambda *_: (hang, "")}), \
                     contextlib.redirect_stdout(ra):
                 rc = main([])
@@ -1052,9 +1276,9 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     # L8 (#1236 đợt B, đặc tả r12 mB1–mB8 + mỗi đường vào của từng chốt một đột biến riêng)
     ("mB1_xoa_muc_mien_tru_cay_that", '    "pr1023-wp1009-r4-land-evidence.yaml": "be6a19a854be2163322d216c1e1d8d725a20a55f97e795aa5428727f57b214f8",\n', "", "c11"),
     ("mB1_xoa_muc_mien_tru_tap_do", '    "pr963-wp943-land-evidence.yaml": "81395ff671200dcdcff2e0aa570be534559ede6ce02555f3da517426df428212",\n', "", "c24"),
-    ("mB2_L8_khong_duoc_goi", "vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc)", "vp8, ghi8 = [], []", "c25"),
-    ("L8_doc_tep_lan_hai", "= l8(tep, byte, du_lieu, prov, goc)", "= l8(tep, byte, nap_yaml(yaml, tep.read_bytes()), prov, goc)", "c25"),
-    ("L8_bo_tien_to_luat", 'return [f"L8 {x}" for x in kq]', 'return [f"{x}" for x in kq]', "c25"),
+    ("mB2_L8_khong_duoc_goi", "vp8, ghi8 = l8(tep, byte, du_lieu, prov, goc, kiem_v4=True)", "vp8, ghi8 = [], []", "c25"),
+    ("L8_doc_tep_lan_hai", "= l8(tep, byte, du_lieu, prov, goc, kiem_v4=True)", "= l8(tep, byte, nap_yaml(yaml, tep.read_bytes()), prov, goc, kiem_v4=True)", "c25"),
+    ("L8_bo_tien_to_luat", 'vp = [f"L8 {x}" for x in kq]', 'vp = [f"{x}" for x in kq]', "c25"),
     ("mB3_mien_tru_theo_ten", 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():', "if tep.name in MIEN_TRU_L8:", "c29"),
     ("L8_mien_tru_bo_ten", 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():', "if hashlib.sha256(byte).hexdigest() in MIEN_TRU_L8.values():", "c29"),
     ("L8_bam_doc_lai_dia", "== hashlib.sha256(byte).hexdigest():", "== hashlib.sha256(tep.read_bytes()).hexdigest():", "c29"),
@@ -1063,8 +1287,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("L8_mien_tru_khong_ghi", 'return [], ["L8 miễn trừ (băm khớp ảnh chụp base đợt B)"]', "return [], []", "c29"),
     ("L8_mien_xoa_vi_pham_luat_khac", "return vp + vp8, ghi + ghi8", "return (vp8 if ghi8 else vp + vp8), ghi + ghi8", "c29"),
     ("mB4_nuot_loi_nap", '        raise KhongDoDuoc(f"L8 không nạp/chạy được', '        return [], []\n        (f"L8 không nạp/chạy được', "c30"),
-    ("L8_chi_bat_loi_doc_tep", "    except (Exception, SystemExit) as e:", "    except OSError as e:", "c30"),
-    ("L8_module_thoat_0_la_dat", "    except (Exception, SystemExit) as e:", "    except Exception as e:", "c30"),
+    ("L8_chi_bat_loi_doc_tep", "\n    except (Exception, SystemExit) as e:", "\n    except OSError as e:", "c30"),
+    ("L8_module_thoat_0_la_dat", "\n    except (Exception, SystemExit) as e:", "\n    except Exception as e:", "c30"),
     ("L8_nhan_moi_kieu_tra_ve", "        if not isinstance(kq, list):\n", "        if kq is None:\n", "c30"),
     ("L8_mien_tru_truoc_khi_nap", '    nguon = goc / "ops/gate_output_doi_chieu.py"\n    try:\n',
      '    nguon = goc / "ops/gate_output_doi_chieu.py"\n    if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():\n        return [], []\n    try:\n', "c30"),
@@ -1137,18 +1361,204 @@ def chay_ca(ten):
     return 0, ""
 
 
+
+# WP1473 r2, đợt C: kiểm qua main của consumer bằng hồ sơ và provenance giả.
+ID_TEP = {
+    "C.c10", "C.c11", "C.c12", "C.c13", "C.c14", "C.c18",
+    "C.c19", "C.c20", "C.c21", "C.c22", "C.c24",
+}
+
+
+def kiem_mau_l8v4(versions=(3,), *, mien=None, sua_hs=False, sua=None, doi_chieu=DOI_CHIEU):
+    from gate_output_doi_chieu_test import mau_c
+    import yaml
+
+    teps, prov = [], {}
+    for run, v in enumerate(versions, 41):
+        ten = f"danh-gia-gate-output-{run}.txt"
+        byte, y = mau_c(v4=(v == 4), run=run)
+        if sua == "thieu_nguon":
+            del y["moc"]["gate_output"]["danh_gia"]
+        elif sua == "log":
+            y["log_day_du"][1]["sha256"] = "f" * 64
+        elif sua == "tep":
+            byte = byte.replace(b": gia\n", b": Gia\n", 1)
+        prov[ten] = byte
+        prov[f"provenance-{run}.yaml"] = yaml.safe_dump(y)
+        teps.append(ten)
+    hs = "gate_output: passed " + " ".join(teps) + "\n"
+    with cay(hs + ("\n" if sua_hs else ""), prov, doi_chieu) as goc:
+        m = nap()
+        for bang_mien in (mien or "").split():
+            getattr(m, bang_mien)[TEN] = hashlib.sha256(hs.encode()).hexdigest()
+        rc, ra = kiem(m, goc)
+    l8v4 = [x[7:] for x in ra.splitlines() if x.startswith("  L8v4 ")]
+    ghi = [x.split(": ", 1)[1] for x in ra.splitlines() if x.startswith("  ghi chú ") and ": L8v4 " in x]
+    return rc, dong_l8(ra), l8v4, ghi
+
+
+def ky_l8v4(mong, *, ghi=(), **kw):
+    kq = kiem_mau_l8v4(**kw)
+    mong = (*mong, list(ghi))
+    bang(kq == mong, f"{kw.keys()}: mong {mong}, được {kq}")
+
+
+def loi_v4(run):
+    return f"$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-{run}.txt"
+
+
+def loi_l8(ly):
+    return f"$.gate_output: danh_gia_khong_passed:danh-gia-gate-output-41.txt:not_measured:{ly}"
+
+
+@ca
+def wc10_moi_tep():
+    ky_l8v4((1, [], [loi_v4(41)]))
+    ky_l8v4((1, [], [loi_v4(42)]), versions=(4, 3))
+
+
+@ca
+def wc11_v4():
+    ky_l8v4((0, [], []), versions=(4,))
+
+
+@ca
+def wc12_mien_khop():
+    ky_l8v4((0, [], []), mien="MIEN_TRU_V4", ghi=["L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)"])
+
+
+@ca
+def wc13_mien_lech():
+    ky_l8v4((1, [], [loi_v4(41)]), mien="MIEN_TRU_V4", sua_hs=True,
+            ghi=["L8v4 mất miễn trừ: băm lệch ảnh chụp — kiểm đủ"])
+
+
+@ca
+def wc14_cay_that():
+    c11_cay_that_dat_va_mien_tru_du()
+
+
+@ca
+def wc18_bang_rieng():
+    bang(nap().MIEN_TRU_V4 == KY_VONG_MIEN_TRU_V4, "MIEN_TRU_V4 lệch bản kỳ vọng")
+
+
+@ca
+def wc19_chi_mien_v4():
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), mien="MIEN_TRU_V4", sua="log")
+
+
+@ca
+def wc20_van_chay_l8():
+    ky_l8v4((1, [loi_l8("v4_khong_co_nguon_ci")], []), versions=(4,), sua="thieu_nguon")
+
+
+@ca
+def wc21_sua_tep():
+    ky_l8v4((1, [loi_l8("v4_khong_co_nguon_ci")], []), mien="MIEN_TRU_V4", versions=(4,), sua="tep")
+
+
+@ca
+def wc22_mien_cu():
+    for mien in ("MIEN_TRU_CUTOVER", "MIEN_TRU_L8"):
+        ky_l8v4((0, [], []), mien=mien)
+        ky_l8v4((0, [], []), mien=mien + " MIEN_TRU_V4")
+
+
+@ca
+def wc24_l8_do():
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), sua="log")
+    ky_l8v4((1, [loi_l8("log_sha_lech:1")], []), sua="log", mien="MIEN_TRU_V4", sua_hs=True)
+
+
+@ca
+def wx01_v4_sai_kieu():
+    for gia_tri, kieu in (("()", "tuple"), ("''", "str"), ("{}", "dict"), ("None", "NoneType")):
+        nguon = f"def kiem_ho_so(d, t): return []\ndef kiem_v4(d, t): return {gia_tri}\n"
+        rc, ra = chay("x: ok\n", K8, doi_chieu=nguon)
+        bang(rc == 2 and f"KHÔNG ĐO ĐƯỢC {NHAN}: L8v4 không nạp/chạy được "
+             f"gate_output_doi_chieu.py: TypeError: kiem_v4 trả {kieu}\n" in ra
+             and ra.endswith("TỔNG: KHÔNG ĐO ĐƯỢC\n"), f"{kieu}: rc={rc} {ra}")
+
+
+MA_TRAN = [
+    ("C.c10", "wc10_moi_tep", "wc10_bo_v4"),
+    ("C.c10", "wc10_moi_tep", "wc10_chi_tep_dau"),
+    ("C.c11", "wc11_v4", "wc11_coi_v4_la_cu"),
+    ("C.c12", "wc12_mien_khop", "wc12_bo_mien"),
+    ("C.c13", "wc13_mien_lech", "wc13_bo_bam"),
+    ("C.c14", "wc14_cay_that", "wc14_bo_mot_muc"),
+    ("C.c18", "wc18_bang_rieng", "wc18_doi_bang"),
+    ("C.c19", "wc19_chi_mien_v4", "wc19_mien_ca_L8"),
+    ("C.c20", "wc20_van_chay_l8", "wc20_bo_L8_cho_v4"),
+    ("C.c21", "wc21_sua_tep", "wc21_mien_ca_K1_K8"),
+    ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L8"),
+    ("C.c22", "wc22_mien_cu", "wc22_chay_duoc_mien_L5"),
+    ("C.c24", "wc24_l8_do", "wc24_chay_khi_L8_do"),
+    ("C.x01", "wx01_v4_sai_kieu", "wx01_bo_kiem_kieu"),
+]
+
+
+def bien_doi_c():
+    muc = next(iter(KY_VONG_MIEN_TRU_V4.items()))
+    dong = f'    "{muc[0]}": "{muc[1]}",\n'
+    mien = 'if hashlib.sha256(byte).hexdigest() == bam_mien_v4:'
+    mien_l8 = 'if MIEN_TRU_L8.get(tep.name) == hashlib.sha256(byte).hexdigest():'
+    goi_l8 = 'kq = mod.kiem_ho_so(du_lieu, prov)'
+    goi_v4 = 'mod.kiem_v4(du_lieu, prov)'
+    return (
+        ("wc10_bo_v4", goi_v4, "[]", "wc10"),
+        ("wc10_chi_tep_dau", goi_v4, 'mod.kiem_v4({k: "passed " + mod.tep_danh_gia(v)[0] '
+         'for k, v in du_lieu.items()}, prov)', "wc10"),
+        ("wc11_coi_v4_la_cu", goi_v4, '["$.gate_output: bo_sinh_cu_sau_cutover"]', "wc11"),
+        ("wc12_bo_mien", mien, "if False:", "wc12"),
+        ("wc13_bo_bam", mien, "if bam_mien_v4 is not None:", "wc13"),
+        ("wc14_bo_mot_muc", dong, "", "wc14"),
+        ("wc18_doi_bang", dong, "", "wc18"),
+        ("wc19_mien_ca_L8", mien_l8, mien_l8[:-1] +
+         " or MIEN_TRU_V4.get(tep.name) == hashlib.sha256(byte).hexdigest():", "wc19"),
+        ("wc20_bo_L8_cho_v4", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+         '[] if any(b"1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f" in p.read_bytes() '
+         'for p in prov.glob("*.txt")) else mod.kiem_ho_so(du_lieu, prov)'), "wc20"),
+        ("wc21_mien_ca_K1_K8", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+         "[] if MIEN_TRU_V4.get(tep.name) == hashlib.sha256(byte).hexdigest() "
+         "else mod.kiem_ho_so(du_lieu, prov)"), "wc21"),
+        ("wc22_chay_duoc_mien_L8", mien_l8, "if False:", "wc22"),
+        ("wc22_chay_duoc_mien_L5", '                continue\n            print(f"MẤT MIỄN TRỪ',
+         '                pass\n            print(f"MẤT MIỄN TRỪ', "wc22"),
+        ("wc24_chay_khi_L8_do", "if kiem_v4 and not vp:", "if kiem_v4:", "wc24"),
+        ("wx01_bo_kiem_kieu", "if not isinstance(kq_v4, list):", "if False:", "wx01"),
+    )
+
+
+def chay_wave_c():
+    from gate_output_doi_chieu_test import kiem_id_c, tong_wave_c
+
+    kiem_id_c(MA_TRAN, ID_TEP)
+    db = bien_doi_c()
+    bang({(i, ten) for i, _, _, ten in db} == {(i, ten.split("_")[0]) for _, ten, i in MA_TRAN}
+         and len({i for i, *_ in db}) == len(db)
+         and all(ten in CA for _, ten, _ in MA_TRAN), "khai báo ma trận land evidence")
+    ket_qua = [(i, *chay_dot_bien(i, cu, moi, ten)) for i, cu, moi, ten in db]
+    return tong_wave_c(MA_TRAN, chay_ca, ket_qua)
+
+
 def main(argv):
+    if argv == ["--wave-c"]:
+        return chay_wave_c()
     if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
         rc, dong = chay_ca(argv[1])
         print(dong)
         return rc
     if argv:
-        print("dung: land_evidence_nguon_test.py [--mot-ca TEN]", file=sys.stderr)
+        print("dung: land_evidence_nguon_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
         return 2
-    kq = [chay_ca(ten) for ten in CA]
+    rc_c = chay_wave_c()
+    ca_c = {ten for _, ten, _ in MA_TRAN}
+    kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
     dat = sum(rc == 0 for rc, _ in kq)
-    print(f"CA: {dat}/{len(CA)} dat")
+    print(f"CA: {dat}/{len(kq)} dat")
     xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
@@ -1158,7 +1568,7 @@ def main(argv):
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
     print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
-    ok = dat == len(CA) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
+    ok = rc_c == 0 and dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1
 

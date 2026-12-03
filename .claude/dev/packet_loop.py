@@ -41,11 +41,13 @@ import io
 import json
 import os
 import platform
+import posixpath
 import re
 import secrets
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unicodedata
@@ -1709,6 +1711,78 @@ def _doc_nguon_protocol(root: Path) -> list[str]:
     return tu
 
 
+# --- ADR-0068: bảy đơn vị khoá của protocol (§1, §1.1, §8, §8.3, §12) -----------------------------------------------
+# Chữ của luật ở protocol, KHÔNG chép vào đây. Mỗi đơn vị có một ĐỊA CHỈ (băm đường tiêu đề của mục chứa nó + thứ tự
+# khối trong mục, 0 = trọn mục) và một băm trên BYTE THÔ của tệp. Không chuẩn hoá: chỉ dòng RỖNG (0 byte) là biên.
+INV_KHOA_PROTOCOL = (  # (nhãn, băm đường tiêu đề, thứ tự, băm byte của đơn vị)
+    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "987f952747e26847a5a8e39dd82bf09da72d508dd3e03cef3bfdd42db4e381c5"),
+    ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "e67103c29f0a0fea824a4089291008044aad3ed9e8bc93b8fbaa5fa0398dad0a"),
+    ("K03", "919d5bc058fbba64ee8f10647c2b201de7f7aec4b78db5b24e8b694ce1d01d83", 0, "22716893ace46188ae892ee1f58ac2acad8bdd731dbaaeeafed9bc9f2d5b71df"),
+    ("K04", "1ffd90f8e0a0a65de259727b151c9629b38fa20bf1e6fc00266eb81addeb7206", 12, "6faf0af7b34cd8e8a5b4033a3efbd6c5b8a003d68e624e5e9290b4b289a1ee73"),
+    ("K05", "a269e3af7b2d36a8183d16c912c5ddbcfae33e923d3b2d45cbd888b59b362b70", 8, "31820977356049aac3c810dbf26933fd93ee491e9f3bfda0ad875a81289776b9"),
+    ("K06", "a269e3af7b2d36a8183d16c912c5ddbcfae33e923d3b2d45cbd888b59b362b70", 9, "8e35ce2dc3bb5cac3dbd9855d35bc80a558b47bce8cafaaeff3de9a9ba0a9f51"),
+    ("K07", "a269e3af7b2d36a8183d16c912c5ddbcfae33e923d3b2d45cbd888b59b362b70", 10, "3188510c14bb84bb6cc4a881e2bd190e01bc863f55a869b12adcfb884f9671ef"),
+)
+_INV_ID_TRAN = r"INV-[0-9]{2}(?![0-9A-Za-z-])"
+
+
+def _inv_muc(d: list, c: list) -> list:
+    """Các mục: (băm đường tiêu đề, [(băm, dòng đầu, dòng sau cuối) của trọn mục, khối 1, …], dòng đầu, dòng sau cuối).
+
+    `d`: các dòng BYTE thô; `c`: cùng các dòng ấy đã che vùng không render. Tiêu đề (dòng mở bằng `#`) và cấp đọc trên
+    `c`; băm luôn trên `d`. Dòng rỗng là dòng 0 byte; dòng chỉ có dấu cách, tab hay `\\r` là dòng có nội dung.
+    Phần tử CUỐI là phần đứng trước tiêu đề đầu (băm đường tiêu đề rỗng): không đơn vị nào ở đó, chỉ để đếm bản sao.
+    """
+    bam = lambda a, b: hashlib.sha256(b"\n".join(d[a:b])).hexdigest()  # noqa: E731
+    dau, ra, duong = [i for i, x in enumerate(c) if x.startswith("#")] + [len(c)], [], []
+    for a, b in zip(dau, dau[1:]):
+        cap = len(c[a]) - len(c[a].lstrip("#"))
+        duong = [x for x in duong if x[0] < cap] + [(cap, d[a])]
+        e = max(i + 1 for i in range(a, b) if d[i])
+        bien = [i for i in range(a + 1, b + 1) if i == b or not d[i]]
+        khoi = [(bam(s + 1, t), s + 1, t) for s, t in zip([a] + bien, bien) if t > s + 1]
+        ra.append((hashlib.sha256(b"\n".join(h for _, h in duong)).hexdigest(), [(bam(a, e), a, e)] + khoi, a, b))
+    truoc = [i for i in range(dau[0] + 1) if i == dau[0] or not d[i]]  # phần TRƯỚC tiêu đề đầu: không có địa chỉ, nhưng khối ở đó vẫn bị ĐẾM
+    return ra + [("", [("", 0, 0)] + [(bam(s + 1, t), s + 1, t) for s, t in zip([-1] + truoc, truoc) if t - s > 1], 0, dau[0])]
+
+
+def _inv_kiem_protocol(root: Path) -> list:
+    """Lỗi của bảy đơn vị khoá trong protocol DƯỚI `root`; rỗng là sạch. Không đo được cũng là lỗi."""
+    p = root / "docs" / "PROTOCOL_DA_PHIEN.md"
+    try:
+        if not p.resolve(strict=True).is_relative_to(root.resolve(strict=True)):
+            return [f"KHÔNG ĐO ĐƯỢC: {p} trỏ ra ngoài --root"]
+        tho = p.read_bytes()
+        che, van_de = _che_khong_render(tho.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        return [f"KHÔNG ĐO ĐƯỢC: không đọc được {p}: {e}"]
+    d, c = tho.split(b"\n"), che.split("\n")
+    if len(d) != len(c):
+        return [f"KHÔNG ĐO ĐƯỢC: phép che đổi số dòng của {p}"]
+    loi = [f"KHÔNG ĐO ĐƯỢC: {x}" for x in van_de]
+    loi += [f"KHÔNG ĐO ĐƯỢC: protocol dòng {i}: dòng mở bằng `<` — cổng không phân tích khối HTML"
+            for i, x in enumerate(c, 1) if re.match(r" {0,3}<", x)]
+    hien = [x == y.decode("utf-8") for x, y in zip(c, d)]  # dòng không bị che byte nào
+    muc, vung = _inv_muc(d, c), (0, 0)
+    for so, duong, thu_tu, bam in INV_KHOA_PROTOCOL:
+        o = [m for m in muc if m[0] == duong]
+        if len(o) != 1:
+            loi.append(f"đơn vị khoá {so} : mục chứa nó phải có đúng 1 lần, thấy {len(o)}")
+            continue
+        vung = (o[0][2], o[0][3]) if so == INV_KHOA_PROTOCOL[0][0] else vung
+        dv = o[0][1][thu_tu] if thu_tu < len(o[0][1]) else ("", 0, 0)
+        so_ban = sum(k[0] == bam and all(hien[k[1]:k[2]]) for m in muc for k in (m[1][:1] if thu_tu == 0 else m[1][1:]))
+        if dv[0] != bam or not all(hien[dv[1]:dv[2]]):
+            loi.append(f"đơn vị khoá {so} : không còn nguyên, hoặc bị che, ở đúng địa chỉ của nó")
+        elif so_ban != 1:
+            loi.append(f"đơn vị khoá {so} : có {so_ban} bản hiển thị trong protocol, phải đúng 1")
+    nhin = lambda x: "".join(k for k in unicodedata.normalize("NFKC", x) if unicodedata.category(k) != "Cf")  # noqa: E731
+    lac = [i + 1 for i, x in enumerate(c) if "|" in nhin(x) and re.search(_INV_ID_TRAN, nhin(x)) and not vung[0] <= i < vung[1]]
+    if lac:
+        loi.append(f"ID bất biến trên dòng bảng nằm ngoài tiểu mục §1.1: dòng {lac[:5]}")
+    return loi
+
+
 def cmd_doctrine_scan(a, state_dir: Path) -> int:
     root = Path(a.root)
     muc_tieu: list[Path] = []
@@ -1725,6 +1799,11 @@ def cmd_doctrine_scan(a, state_dir: Path) -> int:
         muc_tieu.append(Path(extra))
 
     proto_words = _doc_nguon_protocol(root)
+    loi_inv = _inv_kiem_protocol(root)
+    if loi_inv:
+        for x in loi_inv:
+            print(f"doctrine-scan: {x}", file=sys.stderr)
+        _die(RC_ADR, f"{len(loi_inv)} chỗ đơn vị khoá của protocol lệch mã cổng (ADR-0068)")
     proto_cache: dict[int, set[tuple[str, ...]]] = {}
 
     dinh: list[tuple[str, str, str, int]] = []
@@ -3907,6 +3986,98 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
     return RC_OK
 
 
+# --- #1236 đợt C (`ops/specs/wp1236-r12.md`, mục *D2b chi tiết*): `moc_10_2_2.gate_output` dương của biên bản M8 phải khớp tệp đánh giá
+# (hoặc readback miễn) TẠI `oid` trên remote. MÃ cổng lấy từ `origin/master`, DỮ LIỆU lấy từ `oid`; không đọc cây làm việc.
+# Mỗi thành phần đường dẫn chỉ nhận ASCII in được 0x21–0x7E trừ `/` (chủ kho, #1236 issuecomment-7134458601): đường dẫn in ra luôn đúng một dòng.
+D2B_MODULE = "ops/gate_output_doi_chieu.py"
+D2B_TEP_RE = re.compile(r"ops/land/[!-.0-~]+-provenance/(?:[!-.0-~]+/)*danh-gia-gate-output-[0-9]+\.txt")
+D2B_READBACK_RE = re.compile(r"ops/land/[!-.0-~]+-provenance(?:/[!-.0-~]+)*")
+
+
+def _d2b(root: Path, bb: dict, thieu: list) -> None:
+    """Thêm vào `thieu` mỗi vi phạm một dòng `D2b <lý do>` (tên CỐ ĐỊNH); đạt thì in đúng một dòng `D2b ĐẠT …`. `gate_output` ngoài
+    `passed`/`owner_waived` ⇒ không chạy. Lỗi đo (module không nạp được, git lỗi, dữ liệu ném) ⇒ `_die(RC_STATE)`: không traceback, không
+    gộp vào vi phạm."""
+    try:
+        thieu.extend(f"D2b {x}" for x in _d2b_kiem(root, bb))
+    except Exception as ex:
+        _die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: D2b {ex!r}")  # repr: thông điệp của ngoại lệ không tách được dòng
+
+
+def _d2b_blob(b: bytes) -> bytes:
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest().encode()  # OID blob của git (kho sha1: `oid` 40 hex)
+
+
+def _d2b_kiem(root: Path, bb: dict) -> list:
+    go, ci, m_c = bb["moc_10_2_2"]["gate_output"], bb["ci_master"], bb["merge_commit"]
+    passed = go == "passed"
+    if not passed and go != "owner_waived":
+        return []
+    ng, ra = bb.get("gate_output_nguon" if passed else "gate_output_mien"), ci.get("run_attempt")
+    khoa = ("oid", "tep") if passed else ("oid", "chuoi", "readback_thu_muc")
+    vp = [] if isinstance(ng, dict) and all(isinstance(ng.get(k), str) for k in khoa) and SHA_RE.fullmatch(ng["oid"]) else ["thieu_nguon"]
+    if passed and not (type(ra) is int and ra >= 1):
+        vp.append("attempt_kieu")
+    if "thieu_nguon" in vp:
+        return vp
+    oid, dd = ng["oid"], ng[khoa[-1]]
+    if not (D2B_TEP_RE if passed else D2B_READBACK_RE).fullmatch(dd) or "." in dd.split("/") or ".." in dd.split("/"):
+        return vp + ["duong_dan_sai"]  # kiểm trên chuỗi THÔ, trước mọi lệnh git và mọi dòng in
+
+    def git(*x, hoi=False):  # đường dẫn là chuỗi THÔ, không phải pathspec. rc ≠ 0 ⇒ KHÔNG dùng stdout (bị ngắt sau khi in vẫn là lỗi):
+        rc, o = _git_do(root, "--literal-pathspecs", *x)  # lệnh HỎI (`hoi`) coi như trả rỗng, lệnh còn lại là lỗi đo
+        if rc and not hoi:
+            raise OSError(f"git {x[0]}")
+        return b"" if rc else o
+    ref = git("branch", "-r", "--contains", oid, "--format=%(refname)", hoi=True)
+    if git("cat-file", "-t", oid, hoi=True) != b"commit\n" or not any(r.startswith(b"refs/remotes/origin/") for r in ref.split(b"\n")):
+        return vp + ["oid_khong_tren_remote"]
+    cay_git = git("ls-tree", "-z", "-t", oid, "--", dd)
+    tien_to = [dd[:m.start()] for m in re.finditer("/", dd)] + [dd]  # mỗi tiền tố là cây 040000, tệp đánh giá là 100644; symlink (120000) hay vắng ⇒ đỏ
+    mong = [(b"100644" if passed and d == dd else b"040000") + b"\t" + d.encode() for d in tien_to]
+    co = [x.split(b" ")[0] + b"\t" + x.partition(b"\t")[2] for x in cay_git.split(b"\0")]
+    if sai := [d for d, m, c in zip(tien_to, mong, co + [b""] * len(mong)) if m != c]:
+        return vp + [f"symlink_hoac_mode:{sai[0]}"]
+    with tempfile.TemporaryDirectory() as tam, tempfile.TemporaryDirectory() as tam_cay:
+        ma, cay, thu = Path(tam) / D2B_MODULE, Path(tam_cay), "/".join(dd.split("/")[:3])
+        if not (b := git("show", f"refs/remotes/origin/master:{D2B_MODULE}", hoi=True)):
+            _die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: không đọc được {D2B_MODULE} trên origin/master")
+        ma.parent.mkdir(), ma.write_bytes(b)
+        mod = _nap(Path(tam), "gate_output_doi_chieu")
+        # Bản bung phải ĐÚNG là cây con ấy của `oid`: cùng tên, cùng loại, cùng nội dung ở MỌI mục, kể cả thư mục (`-t`). Đối chiếu bằng cách LIỆT KÊ
+        # đĩa, hai chiều: tra theo tên thì đi qua đúng phép gộp tên của nền (hoa/thường, dấu chấm cuối, tên dành riêng) nên không thấy nó. Lệch khi
+        # `.gitattributes` của `oid` ẩn tệp hay đổi byte, khi nền không tạo được symlink (tarfile chép đích) hoặc bộ lọc `data` viết lại đích của nó.
+        muc = {os.fsdecode(x.partition(b"\t")[2]): ("d" if x[:6] == b"040000" else "l" if x[:6] == b"120000" else "f", x.split(b"\t")[0][-40:])
+               for x in filter(None, git("ls-tree", "-r", "-t", "-z", oid, "--", thu).split(b"\0"))}
+        if len({unicodedata.normalize("NFC", t).casefold() for t in muc}) != len(muc):  # nền không phân biệt hoa/thường sẽ gộp hai tên (tệp HAY thư mục) làm một
+            raise OSError("cây của oid có hai tên trùng nhau sau NFC + casefold")
+        with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", oid, "--", thu))) as t:
+            t.extractall(cay, filter="data")
+        dia = {(p := Path(g, n)).relative_to(cay).as_posix(): "l" if p.is_symlink() else "d" if p.is_dir() else "f" for g, ds, fs in os.walk(cay) for n in ds + fs}
+        if dia != {t: k for t, (k, _) in muc.items()}:
+            raise OSError("bản bung git archive không khớp danh mục cây của oid")
+        if any(k != "d" and _d2b_blob(os.fsencode(os.readlink(cay / t)) if k == "l" else (cay / t).read_bytes()) != sha for t, (k, sha) in muc.items()):
+            raise OSError("bản bung git archive không khớp nội dung của oid")
+        if passed:
+            # DANH SÁCH CHO PHÉP (chủ kho, #1236 issuecomment-7180063460): symlink (120000) chỉ qua khi đích THÔ đã chuẩn tắc, đường dẫn đích không mang `\` (kể cả
+            # ở thư mục chứa link) và trùng TỪNG BYTE một tệp thường của danh mục này. Thư mục, gốc bản bung, bí danh (hoa/thường, NFC), `\`, đích hỏng (`a/../x` khi
+            # `a` vắng: bộ bung trước 3.12.11 giữ nguyên văn bản ấy), ngoài danh mục, symlink khác ⇒ `symlink`. Không hỏi đĩa: Windows gắn LOẠI cho symlink lúc tạo (M3, issuecomment-7170894289).
+            tep_cay = {t for t, (k, _) in muc.items() if k == "f"}
+            tro = {t: os.readlink(cay / t) for t, (k, _) in muc.items() if k == "l"}
+            xau = any("\\" in (j := posixpath.join(posixpath.dirname(t), d)) or posixpath.normpath(d) != d or posixpath.normpath(j) not in tep_cay for t, d in tro.items())
+            tt, ly = ("not_measured", ["symlink"]) if xau else mod.kiem_tep(cay / dd, cay / thu)
+            if tt != "passed":
+                vp.append(f"kiem_tep:{tt}:{ly[0] if ly else '-'}")
+            if d := mod.doc_danh_gia((cay / dd).read_bytes())[0]:
+                neo = (("neo_run", d["run"], ci["run_id"]), ("neo_attempt", d["attempt"], ra), ("neo_head", d["head"], m_c))
+                vp += [k for k, x, y in neo if x != y and not (k == "neo_attempt" and "attempt_kieu" in vp)]
+        else:
+            vp += [f"mien:{x}" for x in mod.kiem_mien(ng["chuoi"], cay / dd, m_c)]
+    if not vp:
+        print(f"D2b ĐẠT {'' if passed else 'mien '}{dd}@{oid}")
+    return vp
+
+
 def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
     root, thieu = Path(a.root), []
     hex64, url = re.compile(r"[0-9a-f]{64}\Z"), re.compile(r"https://github\.com/\S+\Z")
@@ -3942,6 +4113,7 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
         if not (ls.get("lease_id") == bb["lease_cuoi"] and ls.get("packet_id") == bb["packet"] and ls.get("generation") == bb["generation"]
                 and type(ls.get("generation")) is int and het):
             thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
+        _d2b(root, bb, thieu)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
@@ -7218,7 +7390,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Mã thoát: 0 ok · 2 sai đối số · 3 chạm trần · 4 sai provider · "
             "5 dấu vết comment không hợp lệ · 6 adapter chép doctrine · "
             "7 hành vi bị chặn cứng · 8 trạng thái không hợp lệ · "
-            "9 bảng ADR §20 lệch với docs/adr/ · 12 gate không xanh trên head."
+            "9 bảng ADR §20 hoặc bất biến protocol lệch · 12 gate không xanh trên head."
         ),
     )
     p.add_argument("--state-dir", default=".claude/.packet_state", help="nơi giữ state cục bộ")
@@ -7471,7 +7643,7 @@ def build_parser() -> argparse.ArgumentParser:
         elif not any(option.dest == "root" for option in command._actions):
             command.add_argument("--root", default=".")
 
-    q = sub.add_parser("kiem-dong-wp", help="#1106 ADR-0060 M8: biên bản sổ sách + lease đủ để đóng WP? (D1–D4, không state)")
+    q = sub.add_parser("kiem-dong-wp", help="#1106 ADR-0060 M8: biên bản sổ sách + lease đủ để đóng WP? (D1–D4 + D2b #1236, không state)")
     q.add_argument("--root", default=".")
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")

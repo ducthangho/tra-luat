@@ -1,0 +1,509 @@
+schema_version: 1
+packet_id: wp1561
+mission_issue: 1172
+packet_issue: 1561
+revision: 5
+generation: 3
+lease_id: wp1561-r5-g3-codex
+spec_hash: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+role: executor
+environment: cloud/Linux
+session_id: wp1561-r5-g3-codex-ex1561-g3
+session_id_source: Nhãn evidence cục bộ; không phải receipt ID của launcher.
+model_requested: gpt-6-astra
+reasoning_effort_requested: xhigh
+model_served: KHONG_DO_DUOC
+reasoning_effort_served: KHONG_DO_DUOC
+surface_source: Assignment codex exec; có shell/tools local trong phiên. Chưa có receipt launcher riêng để đối chiếu.
+sandbox:
+  mode: workspace-write
+  approval_policy: never
+  network: restricted
+  observed_denial: socket.socketpair tạo được, b.sendall tại ops/canh_tuoi_audit_test.py:2225 ném PermissionError
+    errno 1.
+created_utc: '2026-12-03T11:31:50.661145+00:00'
+attempt: 3
+attempt_limit: 3
+review_class: sensitive
+assurance_target: human_audited
+status: needs_followup
+summary: Đã thêm PYTHONUTF8=1 cho chay_con, giữ nguyên n17. CP1258 thật xác nhận mutant import GIET rc3; gỡ forcing
+  trên bản sao làm nó TIN_DUNG_GIA rc1. Hai suite vẫn đỏ vì sandbox chặn ca socket và bốn mutant phụ thuộc; cần
+  điều phối đo ngoài sandbox.
+claims_only: true
+review_labels: Reviewer độc lập quyết định nhãn theo §8.3; Executor không tự đóng finding.
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+continuation_base_sha: 86e966ff2f78d91da22624f5d9bf848e9ec52dbb
+head_sha: 86e966ff2f78d91da22624f5d9bf848e9ec52dbb
+head_tree: d8b1f17aef0a7c9fb401095448790d7d93a23ff1
+candidate_commit_sha: null
+working_tree_computed_tree: 38b1d1524c3ce3027e6299f31b3e180d9178496f
+candidate_binding_note: Chưa commit. HEAD/tree là nền H2; đối tượng được test là H2 cộng diff có SHA-256, không
+  phải H2 nguyên bản. Tree working được tính từ byte Git, không ghi index/object.
+initial_state:
+  head: 86e966ff2f78d91da22624f5d9bf848e9ec52dbb
+  tree: d8b1f17aef0a7c9fb401095448790d7d93a23ff1
+  branch: agent/wp1561-r5-g3-codex
+  shallow: false
+  status_short: ''
+  ignored_status: '!! .codex/'
+  source: pre-edit shell tool results; initial extended clean assertion failed solely on pre-existing ignored .codex/
+final_state: ' M ops/canh_tuoi_audit_test.py
+
+  !! .codex/
+
+  '
+branch: agent/wp1561-r5-g3-codex
+branch_authority: Lease ở 8ff266772bf524c41aca1f3e5fef6d2f65e93984 khai branch g3, start_from H2. Tên g2 trong START
+  POINT là nhánh nguồn; không đổi branch/ref.
+authority_inputs:
+- path: ops/specs/wp1561-r1/SPEC.md
+  commit: 2148ba98d420b75b3b20d349307313f9d8451ae0
+  blob_oid: 0c38975c160078e7fec66418de9cce3c0de82e8b
+  sha256: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+  local_copy: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/inputs/spec.md
+- path: ops/leases/wp1561-r5-g3-codex-20261203.yaml
+  commit: 8ff266772bf524c41aca1f3e5fef6d2f65e93984
+  blob_oid: fa2503777a65dc44f16f7899f53c42eb15235f6f
+  sha256: fefdd7ea09dac0c87cb347c8252affec6018cbe57a02e8adb21ee15738cd675e
+  local_copy: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/inputs/lease.yaml
+- path: ops/specs/wp1561-r1/src-reviews/luot-2/VERDICT.md
+  commit: cbf3a8b4c010561ba6f0cbbf70d8b7457ba9e75d
+  blob_oid: 539a6511d08d639d720370b9325f1af830ad49cc
+  sha256: 88878f31734aa63e359c63a1ad0180d33596d7dfee56fe2e3311a7bc31734f29
+  local_copy: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/inputs/review-2.md
+- path: ops/prompts/wp1561-r5-g3-codex.txt
+  commit: 8ff266772bf524c41aca1f3e5fef6d2f65e93984
+  blob_oid: 6b17debb5be348fee8e6fb11db941ee2b7645ea0
+  sha256: 1ffc02929dd78d45262cfa736ea47147a8b9f7de8f295e0ebd6311d31b3a67cb
+  local_copy: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/inputs/prompt.txt
+instruction_hashes: inputs/contracts.json
+changed_paths:
+- ops/canh_tuoi_audit_test.py
+changed_paths_since_B:
+- ops/canh_tuoi_audit.py
+- ops/canh_tuoi_audit_test.py
+effective_write_set:
+- ops/canh_tuoi_audit.py
+- ops/canh_tuoi_audit_test.py
+diffs:
+  wp1561-r5-g3.diff:
+    path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/wp1561-r5-g3.diff
+    sha256: 5697529eeee20e471e990a0191ded182366486fe6f91efaf06f641a53f54b5ae
+    bytes: 807
+  wp1561-r5-g3-from-B.diff:
+    path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/wp1561-r5-g3-from-B.diff
+    sha256: d7f8d6bb60a94a97f6ed47e290d5ef476aa859aca36aafef40493f66697ffe74
+    bytes: 28501
+numstat:
+  vs_H2:
+    files: 1
+    added: 2
+    deleted: 1
+    paths:
+    - path: ops/canh_tuoi_audit_test.py
+      added: 2
+      deleted: 1
+  vs_B:
+    files: 2
+    added: 369
+    deleted: 4
+    paths:
+    - path: ops/canh_tuoi_audit.py
+      added: 42
+      deleted: 1
+    - path: ops/canh_tuoi_audit_test.py
+      added: 327
+      deleted: 3
+source_sha256s:
+  ops/canh_tuoi_audit.py: 29f520c48f0319b6e2d00e2506403abdf98dd8479293a560881727c8d3278b3d
+  ops/canh_tuoi_audit_test.py: d61cf27c5b68df68b91b0e5fecc09328920c6b6252094155ebe3d82c2db7800b
+tests:
+- name: normal-utf8
+  status: failed
+  command:
+  - env
+  - PYTHONDONTWRITEBYTECODE=1
+  - python3
+  - ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 1
+  positive_marker: 'CA: 513/514 dat; DOT BIEN: 348/352; TU KIEM PHAN HANG: DAT (5 dot bien); TONG: DO'
+  reason: Sandbox chặn sendall trong n16_socket_that; bốn mutant phụ thuộc HONG. MOI của B không khớp.
+  evidence: normal-utf8.log
+  receipt: normal-utf8.receipt.json
+  log_sha256: 7b461ccc549ee1c1100fc6d5533ab7b5c78fb3ac7bb7c5b344c89aaf22918b97
+- name: locale-fixed
+  status: failed
+  command:
+  - env
+  - -u
+  - PYTHONIOENCODING
+  - LC_ALL=vi_VN.CP1258
+  - LANG=vi_VN.CP1258
+  - LOCPATH=/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/../out/locales
+  - PYTHONUTF8=0
+  - PYTHONCOERCECLOCALE=0
+  - PYTHONDONTWRITEBYTECODE=1
+  - python3
+  - -B
+  - ../out/locale_suite.py
+  - ops/canh_tuoi_audit_test.py
+  - ../out/locale-fixed-by-name.json
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 1
+  positive_marker: 'utf8_mode=0; locale.getencoding()=CP1258; CA: 513/514; DOT BIEN: 348/352; TONG: DO'
+  reason: Cùng lỗi socket. Riêng n17 đạt và hai mutant RV1 bị GIET đúng ca, rc 3.
+  evidence: locale-fixed.log
+  receipt: locale-fixed.receipt.json
+  log_sha256: 4215e08e124f93667124a19a162fe183c6aafeab7005d3a998ee0c8dc25a25eb
+- name: registry
+  status: passed
+  command:
+  - env
+  - PYTHONDONTWRITEBYTECODE=1
+  - python3
+  - .claude/dev/ci_dang_ky_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: 'PHẢN CHỨNG: 1677/1677 đỏ đúng; TỔNG: ĐẠT'
+  reason: null
+  evidence: registry.log
+  receipt: registry.receipt.json
+  log_sha256: bf46a8c28673c314b63c804944359eba10404829c76aa36cc9d45fe70a374a8b
+- name: ruff-current
+  status: passed
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --no-cache
+  - --select
+  - F
+  - ops/canh_tuoi_audit.py
+  - ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: All checks passed!
+  reason: null
+  evidence: ruff-current.log
+  receipt: ruff-current.receipt.json
+  log_sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+- name: ruff-base
+  status: passed
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --no-cache
+  - --select
+  - F
+  - ../out/base-ruff/ops/canh_tuoi_audit.py
+  - ../out/base-ruff/ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: All checks passed!
+  reason: null
+  evidence: ruff-base.log
+  receipt: ruff-base.receipt.json
+  log_sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+- name: static-evidence
+  status: passed
+  command:
+  - python3
+  - -B
+  - ../out/static_evidence.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: 514 ca, 352 mutant, 5 tự kiểm không đổi; chỉ chay_con đổi; không có marker bỏ qua CI.
+  reason: null
+  evidence: static-evidence.log
+  receipt: static-evidence.receipt.json
+  log_sha256: 33f91034a0b6eaf2681117a1a15aad0689a2d82ee541b62c3c0c614bfef48319
+- name: validate-evidence
+  status: passed
+  command:
+  - python3
+  - -B
+  - ../out/validate_evidence.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: Chỉ rv1_f01_bo_utf8_import đổi phân hạng; toàn bộ tên/định nghĩa ca và mutant khớp H2.
+  reason: Đạt đối chiếu bằng chứng, không phải suite đạt.
+  evidence: validate-evidence.log
+  receipt: validate-evidence.receipt.json
+  log_sha256: 47b6d6bd9ffb3dab8c2f6de1f01e70c7ecfcaab600615617b451736a4b07a38f
+- name: diff-check
+  status: passed
+  command:
+  - git
+  - diff
+  - --check
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+  rc: 0
+  positive_marker: git diff --check không báo lỗi; diff/numstat được lưu và băm.
+  reason: null
+  evidence: diff-check.log
+  receipt: diff-check.receipt.json
+  log_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ruff_delta:
+  version: 0.15.15
+  B_findings: 0
+  working_findings: 0
+  delta: 0
+test_selection:
+  gate_tier: T1
+  selector_policy_sha: 1ffc02929dd78d45262cfa736ea47147a8b9f7de8f295e0ebd6311d31b3a67cb
+  tested_sha: null
+  background_head_sha: 86e966ff2f78d91da22624f5d9bf848e9ec52dbb
+  tested_working_tree: 38b1d1524c3ce3027e6299f31b3e180d9178496f
+  selected_groups:
+  - Toàn bộ canh_tuoi_audit_test.py
+  - ci_dang_ky_test.py
+  - Ruff F hai tệp
+  - Phản chứng locale cùng bộ test
+  selection_authority: GATES và SCOPE trong assignment/lease g3; không phải chứng nhận đầy đủ promotion T1/T2 của
+    toàn kho.
+  full_fallback_reason: null
+child_process_sites:
+- path: ops/canh_tuoi_audit_test.py
+  line: 2605
+  call: "subprocess.run([sys.executable, \"-B\", \"-c\", code, str(TEP_TEST), str(ROOT), str(TEP_MO_DUN)],\n   \
+    \                    capture_output=True, timeout=30, env=env)"
+  function: n17_mac_dinh_cp1252
+  verdict: 'Giữ nguyên: con đo lỗi đặt PYTHONUTF8=0, bỏ PYTHONIOENCODING, ép io.open mặc định cp1252; có negative
+    control và chốt đúng tên n17.'
+  host_encoding_can_change_expected_result: false
+- path: ops/canh_tuoi_audit_test.py
+  line: 2629
+  call: "subprocess.run([sys.executable, \"-B\", str(tep_test), \"--mot-ca\", ten_ca, str(ROOT), str(mo_dun)], capture_output=True,\
+    \ timeout=300,\n                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE=\"1\", PYTHONUTF8=\"1\"\
+    ))"
+  function: chay_con
+  verdict: 'Sửa: ép PYTHONUTF8=1, ghi đè cả giá trị 0 kế thừa; bao phủ con nền --mot-ca và mọi con đột biến/TU_KIEM.'
+  host_encoding_can_change_expected_result_before: true
+  host_encoding_can_change_expected_result_after: false
+product_spawn_sites: 0
+child_process_sweep:
+  evidence:
+  - child-process-sites.json
+  - child-process-search.txt
+  method: Quét AST Call cùng rg mẫu subprocess/Popen/check_output/os.system/os.popen/os.spawn/os.exec/sys.executable/multiprocessing
+    trên toàn bộ hai tệp; đọc cả code nhúng n17.
+  limits: Quét tĩnh không chứng minh mọi lời gọi ẩn qua dependency. Danh sách không là trần review; mục bị bỏ sót
+    reviewer tìm được vẫn tính finding.
+rv2_f01_table:
+- item: Import đột biến khi host CP1258
+  fix: chay_con truyền PYTHONUTF8=1 tường minh, ghi đè môi trường cha.
+  case: n17_mac_dinh_cp1252
+  mutant: rv1_f01_bo_utf8_import
+  killed: 'yes'
+  rc: 3
+  evidence_line: RV2-F01-evidence.txt:6
+- item: Đọc nguồn trong _nem_dong cùng lớp
+  fix: Cùng cửa runner; giữ encoding explicit và oracle H2.
+  case: n17_mac_dinh_cp1252
+  mutant: rv1_f01_bo_utf8_dong
+  killed: 'yes'
+  rc: 3
+  evidence_line: RV2-F01-evidence.txt:4
+- item: Đối chứng gỡ forcing trên bản sao
+  fix: Chỉ xóa một trường PYTHONUTF8=1 trong bản sao ngoài repo.
+  case: n17_mac_dinh_cp1252
+  mutant: rv1_f01_bo_utf8_import
+  killed: 'no'
+  rc: 1
+  classification: TIN_DUNG_GIA
+  evidence_line: RV2-F01-evidence.txt:13
+n17:
+  source_byte_identical_to_H2: true
+  inner_PYTHONUTF8: '0'
+  inner_PYTHONIOENCODING: unset
+  default_io_encoding_forced: cp1252
+  negative_control: Đọc nguồn qua Path.open không encoding phải UnicodeDecodeError.
+  case_rc_under_real_CP1258: 0
+  evidence_line: RV2-F01-evidence.txt:2
+locale_measurement:
+  build:
+    command:
+    - localedef
+    - --no-archive
+    - -i
+    - vi_VN
+    - -f
+    - CP1258
+    - ../out/locales/vi_VN.CP1258
+    cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo
+    started_utc: '2026-12-03T11:20:30.380086+00:00'
+    ended_utc: '2026-12-03T11:20:30.729207+00:00'
+    elapsed_seconds: 0.34912799500000347
+    rc: 0
+    log: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/localedef.log
+    log_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    log_bytes: 0
+  same_process:
+    utf8_mode: 0
+    locale_getencoding: CP1258
+    stdout_encoding_before_suite: cp1258
+    environment:
+      LC_ALL: vi_VN.CP1258
+      LANG: vi_VN.CP1258
+      LOCPATH: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/../out/locales
+      PYTHONUTF8: '0'
+      PYTHONIOENCODING: null
+      PYTHONCOERCECLOCALE: '0'
+    test_path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/ops/canh_tuoi_audit_test.py
+    test_sha256: d61cf27c5b68df68b91b0e5fecc09328920c6b6252094155ebe3d82c2db7800b
+  suite:
+    rc: 1
+    MOI_at_B_match: false
+    summary_lines:
+    - 'CA: 513/514 dat'
+    - 'DOT BIEN: 348/352 bi giet dung ly do'
+    - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+    - 'TONG: DO'
+  by_name: locale-fixed-by-name.json
+  instrumentation: locale_suite.py chỉ ghi metadata và giá trị trả về của chay_ca/chay_dot_bien; main([]) chạy đủ
+    bộ. Normal gate chạy trực tiếp lệnh được giao.
+counterproof:
+  copy_manifest: counterproof-copy.json
+  copy_root: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/counterproof
+  same_process:
+    utf8_mode: 0
+    locale_getencoding: CP1258
+    stdout_encoding_before_suite: cp1258
+    environment:
+      LC_ALL: vi_VN.CP1258
+      LANG: vi_VN.CP1258
+      LOCPATH: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/../out/locales
+      PYTHONUTF8: '0'
+      PYTHONIOENCODING: null
+      PYTHONCOERCECLOCALE: '0'
+    test_path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/counterproof/ops/canh_tuoi_audit_test.py
+    test_sha256: 22183f7ecf9410c977744e5c777dcb8f367384dc3b210b97604becd0b5020210
+  receipt:
+    command:
+    - env
+    - -u
+    - PYTHONIOENCODING
+    - LC_ALL=vi_VN.CP1258
+    - LANG=vi_VN.CP1258
+    - LOCPATH=/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/../out/locales
+    - PYTHONUTF8=0
+    - PYTHONCOERCECLOCALE=0
+    - PYTHONDONTWRITEBYTECODE=1
+    - python3
+    - -B
+    - ../locale_suite.py
+    - ops/canh_tuoi_audit_test.py
+    - ../locale-counterproof-by-name.json
+    cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/repo/../out/counterproof
+    started_utc: '2026-12-03T11:24:20.983751+00:00'
+    ended_utc: '2026-12-03T11:28:44.103284+00:00'
+    elapsed_seconds: 263.11956834700004
+    rc: 1
+    log: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g3/out/locale-counterproof.log
+    log_sha256: cbee54946e1b33bfaccfd1352c9224b0bc691698853d76aaf79f6b7c36003265
+    log_bytes: 1746
+  suite:
+    rc: 1
+    MOI_at_B_match: false
+    summary_lines:
+    - 'CA: 513/514 dat'
+    - 'DOT BIEN: 347/352 bi giet dung ly do'
+    - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+    - 'TONG: DO'
+  by_name: locale-counterproof-by-name.json
+  only_changed_classification:
+  - rv1_f01_bo_utf8_import
+  evidence_line: RV2-F01-evidence.txt:15
+  interpretation: 'Phản chứng đạt mục tiêu phân biệt: mất thêm một mutant do UnicodeDecodeError lúc import. Chưa
+    đo tổng 351/352 ngoài sandbox; tại đây 347/352 vì bốn mutant socket cũng HONG.'
+regression_preservation:
+  cases: 514
+  mutants: 352
+  self_checks: 5
+  all_names_definitions_targets_equal_H2: true
+  all_other_source_bytes_equal_H2: true
+  evidence:
+  - static-evidence.json
+  - inventory.json
+  - validation.json
+  passing_cases_by_name: 513
+  killed_mutants_by_name: 348
+  blocked_cases:
+  - n16_socket_that
+  blocked_mutants:
+  - f02_nen_han
+  - f02_nen_han_bien
+  - f02_nen_loi
+  - f02_nen_socket
+MOI_at_B:
+  source_sha256: 4fc52dc1e32c225ac7d11532b817b301f0bf68d3edde00756d964c5c4e17fd1e
+  pattern: '(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi
+    giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z'
+  normal_match: false
+  locale_fixed_match: false
+  evidence: validation.json
+hint_provenance:
+- finding_id: RV2-F01
+  reviewer: claude
+  reviewer_run_id: 48467dbdb67e48c289d8c34bd1562a67
+  source: inputs/review-2.md
+  source_sha256: 88878f31734aa63e359c63a1ad0180d33596d7dfee56fe2e3311a7bc31734f29
+  paths:
+  - ops/canh_tuoi_audit_test.py
+  hunk: chay_con env và chú thích
+  da_tai_dan_xuat: true
+  evidence: Tự quét hai điểm spawn, giữ n17; tự đo CP1258 và phản chứng toàn suite trên bản sao.
+actions:
+  commit: false
+  push: false
+  merge: false
+  review_or_approval: false
+  workflow_dispatch: false
+  github_comments_or_issues: false
+  real_GitHub_calls: false
+  LIVE: false
+network_evidence_limit: Không gọi công cụ/lệnh GitHub. Bộ test dùng fixture/transport giả; không có packet capture
+  mạng độc lập.
+skipped: []
+not_run:
+- Windows
+- CI GitHub/full M9
+- Review 3/3
+- Owner audit/kiem-merge
+- Promotion full selftest toàn kho
+not_measured:
+- '514/514 ca và 352/352 mutant đạt trên toàn suite: chưa đạt vì sendall bị sandbox từ chối; không miễn hoặc bỏ
+  ca.'
+- 'Windows thật/M3: chưa chạy; theo assignment chỉ xét sau code review 3/3 approve.'
+- 'CI GitHub, full M9, kiem-merge, owner exact-head audit và review 3/3: not_run, không thuộc quyền phiên này.'
+- 'Độ tươi remote/Issue hiện tại và toàn bộ chi tiêu dịch vụ: không gọi GitHub; chỉ dùng object Git local và authority
+  trực tiếp.'
+- 'Model/effort thực phục vụ và launcher rc/session receipt của chính run: KHONG_DO_DUOC từ trong phiên. Cấu hình
+  user giao không thay chứng cứ launcher.'
+- 'Hành vi locale khác CP1258 glibc/Python 3.13.18, và socket trên host ngoài sandbox: chưa đo.'
+open_questions: []
+remaining_work:
+- Điều phối chạy lại suite UTF-8 và CP1258 trên môi trường được phép sendall, giữ đúng byte/diff; đòi 514/514, 352/352,
+  TONG DAT và MOI tại B khớp.
+- Chạy lại phản chứng ngoài sandbox để có 351/352, TONG DO và rv1_f01_bo_utf8_import TIN_DUNG_GIA.
+- Điều phối xác minh hash, tạo commit theo option A và tổ chức review 3/3 độc lập trong trần; Windows sau approve
+  theo assignment.
+next_role: human
+manual_next_action: Điều phối nhận artifact, đo lại trên host cho phép socket nội bộ; chưa có gate toàn suite đạt.
+copyable_prompt: 'Điều phối wp1561 r5/g3, lease wp1561-r5-g3-codex, B=f40e2f4885c5f3425504470fcc3355bb1be33ca4,
+  H2=86e966ff2f78d91da22624f5d9bf848e9ec52dbb: đọc HANDOFF.yaml ngoài repo và kiểm hai diff SHA-256. Working tree
+  chưa commit. Tiếp tục phép đo UTF-8/CP1258 thật với sendall được phép; không sửa hoặc bỏ ca n16. Executor đã hết
+  3/3; review cuối 3/3 độc lập chỉ do điều phối mở theo authority. Không suy quyền push/merge từ handoff.'
+failure:
+  fingerprint: 91fb0dd2bb37bbfdaf2a46c2f2bfcddee69b442f625fe0dba7a8ecc199f9a6ff
+  category: infrastructure
+successors: []

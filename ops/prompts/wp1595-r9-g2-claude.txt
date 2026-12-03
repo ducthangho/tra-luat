@@ -1,0 +1,21 @@
+WP1595 r9/g2 · Claude Code Executor · fixture consumer only
+Repo ducthangho/tra-luat. Mission #1594 r2 plan hash 6990311e258152a245287ed044b43497416e76f57319a4cbe079f19613cc3cf0 approved at https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7363832503; revision event https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7363843210.
+Acceptance and continuation base f40e2f4885c5f3425504470fcc3355bb1be33ca4, tree b4b2e0e8f80e1c40c38082316d8554ece93b0cc1. Clean branch agent/wp1595-g2-claude.
+Spec refs/heads/ops/wp1595-spec-r9@8649947ebbd8fbdd32d68baa2fcf0bda7ff2a048 · ops/specs/wp1595-r9.md · SHA-256 be6efb0657524264e7e2addaca96ce4f92972e3c7c11cbeb32ffbd87834f5229. Lease wp1595-r9-g2-claude expires 2026-12-03T07:00:59Z.
+Read AGENTS.md, CONTEXT.md, docs/PROTOCOL_DA_PHIEN.md, CLAUDE.md, provider policy and SKILL working method. Verify published lease/workflow and current gates through coordinator preflight. Lease permits development in exactly these paths:
+- scripts/tl.py
+- scripts/tl_core/cli.py
+- scripts/tl_core/command_registry.py
+- scripts/tl_core/env_setup.py
+- scripts/tl_core/env_setup_test.py
+- ops/environment/README.md
+- references/golden/workflow_audit.json
+- references/golden/parser_surface.json
+- references/golden/tool_inventory_inventory_decision.json
+WP1595 r9/g2 prelaunch notes (not a lease). Repeat preflight after exact owner approvals.
+- Use a fresh full-history clean clone from canonical master exact OID/tree, core.autocrlf=false, core.eol=lf, core.abbrev=7; never reuse r8/g1 or synth clones.
+- Only write the nine exact paths enumerated in the final frozen spec/lease. Sensitive: <=850 lines added and <=1000 additions + deletions, both including snapshot lines. Measure base..candidate numstat and name-status before handing over for review; preserve hard caps.
+- Consumer behavior remains r8 sections A–C. Product CLI parse is lazy, fixtures have no live adapters/secrets, test root local, running --apply through public CLI still blocks. Registry tuple is medium/local, read_only=false, supports_dry_run=true for the whole command. Demonstrate separate check mode read-only; no resolver changes outside command.
+- Start with red fixture construction and retain baseline proof. Shared-file hunks only register the new command, parse/route its flags and metadata. Do not change test/gate behavior to clear red.
+- Move code to a clean scratch clone with base goldens before regeneration. Run production generators as spec; compare allowed golden delta keys/values. Run non-write fixture gate, selftest, golden-test, strict workflow audit, strict determinism audit, plus scope checks. Preserve before/after logs and snapshot mutations. Report Windows not_run unless measured properly; coordinator will arrange paired native measurement.
+- Stop if any scope, baseline, receipt, binding or launcher authority mismatches. No GitHub source push, provider credentials beyond approved child auth launcher, Windows host config, LIVE, approve, merge or deploy as Executor.

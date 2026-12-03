@@ -1,0 +1,16 @@
+{
+ "tree_B": "b4b2e0e8f80e1c40c38082316d8554ece93b0cc1",
+ "status_B": "",
+ "do": "0 cp1252",
+ "rc": 1,
+ "log_sha256": "b112f6268e43ff9ea0e1a521cb804edc43e3a35835180940defa098699df1075",
+ "duoi": [
+  "  File \"C:\\tl-win\\wp1561-h3\\.claude\\dev\\ci_dang_ky_test.py\", line 4226, in phan_chung",
+  "    _them(\"p661-M4-main-do-truoc-khi-chay\", _r.returncode == 2 and \"TỔNG: ĐỎ\" in _r.stdout and \"CI_DANG_KY_KE_HOACH\" not in _r.stdout)",
+  "                                                                   ^^^^^^^^^^^^^^^^^^^^^^^",
+  "TypeError: argument of type 'NoneType' is not iterable"
+ ],
+ "tree_sau": "b4b2e0e8f80e1c40c38082316d8554ece93b0cc1",
+ "ket_thuc": "xong",
+ "xong_luc": "2026-12-03T17:47:24Z"
+}

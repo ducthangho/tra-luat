@@ -1,0 +1,253 @@
+{
+ "buoc": [
+  {
+   "ten": "init",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "init",
+    "-q"
+   ],
+   "rc": 0,
+   "giay": 1.0,
+   "ra": ""
+  },
+  {
+   "ten": "autocrlf",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "config",
+    "core.autocrlf"
+   ],
+   "rc": 0,
+   "giay": 0.1,
+   "ra": "true\n"
+  },
+  {
+   "ten": "autocrlf_global",
+   "lenh": [
+    "git",
+    "config",
+    "--global",
+    "core.autocrlf"
+   ],
+   "rc": 1,
+   "giay": 0.1,
+   "ra": ""
+  },
+  {
+   "ten": "remote",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "remote",
+    "add",
+    "origin",
+    "https://github.com/ducthangho/tra-luat"
+   ],
+   "rc": 0,
+   "giay": 0.2,
+   "ra": ""
+  },
+  {
+   "ten": "fetch_B",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "fetch",
+    "-q",
+    "--depth",
+    "1",
+    "origin",
+    "f40e2f4885c5f3425504470fcc3355bb1be33ca4"
+   ],
+   "rc": 0,
+   "giay": 11.8,
+   "ra": ""
+  },
+  {
+   "ten": "fetch_ev",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "fetch",
+    "-q",
+    "--depth",
+    "1",
+    "origin",
+    "5977110dfc3bbbf2776d47090bc7a2e409fb6966"
+   ],
+   "rc": 0,
+   "giay": 12.8,
+   "ra": ""
+  },
+  {
+   "ten": "checkout_B",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "checkout",
+    "-q",
+    "--detach",
+    "f40e2f4885c5f3425504470fcc3355bb1be33ca4"
+   ],
+   "rc": 0,
+   "giay": 42.1,
+   "ra": ""
+  },
+  {
+   "ten": "apply",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "apply",
+    "C:\\tl-win\\wp1561-m3-h3-out\\H3-tu-B.diff"
+   ],
+   "rc": 0,
+   "giay": 0.2,
+   "ra": ""
+  },
+  {
+   "ten": "add",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "add",
+    "-A"
+   ],
+   "rc": 0,
+   "giay": 2.6,
+   "ra": ""
+  },
+  {
+   "ten": "write_tree",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "write-tree"
+   ],
+   "rc": 0,
+   "giay": 0.3,
+   "ra": "38b1d1524c3ce3027e6299f31b3e180d9178496f\n"
+  },
+  {
+   "ten": "eol",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "ls-files",
+    "--eol",
+    "ops/canh_tuoi_audit.py",
+    "ops/canh_tuoi_audit_test.py"
+   ],
+   "rc": 0,
+   "giay": 0.2,
+   "ra": "i/lf    w/lf    attr/text=auto eol=lf \tops/canh_tuoi_audit.py\ni/lf    w/lf    attr/text=auto eol=lf \tops/canh_tuoi_audit_test.py\n"
+  },
+  {
+   "ten": "do_utf8_mode",
+   "lenh": [
+    "C:\\Tools\\Python312\\python.exe",
+    "-c",
+    "import sys,locale,platform;print({'platform':platform.platform(),'python':sys.version.split()[0],'utf8_mode':sys.flags.utf8_mode,'getencoding':locale.getencoding(),'preferred':locale.getpreferredencoding(False),'stdout_pipe':sys.stdout.encoding})"
+   ],
+   "rc": 0,
+   "giay": 0.7,
+   "ra": "{'platform': 'Windows-2022Server-10.0.20348-SP0', 'python': '3.12.10', 'utf8_mode': 0, 'getencoding': 'cp1252', 'preferred': 'cp1252', 'stdout_pipe': 'cp1252'}\r\n"
+  },
+  {
+   "ten": "chcp",
+   "lenh": [
+    "cmd",
+    "/c",
+    "chcp"
+   ],
+   "rc": 0,
+   "giay": 0.2,
+   "ra": "Active code page: 437\r\n"
+  },
+  {
+   "ten": "suite",
+   "lenh": [
+    "C:\\Tools\\Python312\\python.exe",
+    "-B",
+    "ops/canh_tuoi_audit_test.py"
+   ],
+   "rc": 0,
+   "giay": 1341.9,
+   "log": "suite.log",
+   "log_sha256": "3d1b869aebd42526a20b8446859a6694de9ae50e70c0c3353ccafc14e4882254",
+   "duoi": [
+    "HOP_DONG_B1A: hinh 120/120 · ngu nghia 118/118 · ghim 2/2 · khoi_ma khong_co_trong_cay",
+    "CA: 514/514 dat",
+    "DOT BIEN: 352/352 bi giet dung ly do",
+    "TU KIEM PHAN HANG: DAT (5 dot bien)",
+    "TONG: DAT"
+   ]
+  },
+  {
+   "ten": "do_utf8_mode_sau",
+   "lenh": [
+    "C:\\Tools\\Python312\\python.exe",
+    "-c",
+    "import sys,locale,platform;print({'platform':platform.platform(),'python':sys.version.split()[0],'utf8_mode':sys.flags.utf8_mode,'getencoding':locale.getencoding(),'preferred':locale.getpreferredencoding(False),'stdout_pipe':sys.stdout.encoding})"
+   ],
+   "rc": 0,
+   "giay": 0.4,
+   "ra": "{'platform': 'Windows-2022Server-10.0.20348-SP0', 'python': '3.12.10', 'utf8_mode': 0, 'getencoding': 'cp1252', 'preferred': 'cp1252', 'stdout_pipe': 'cp1252'}\r\n"
+  },
+  {
+   "ten": "registry",
+   "lenh": [
+    "C:\\Tools\\Python312\\python.exe",
+    "-B",
+    ".claude/dev/ci_dang_ky_test.py"
+   ],
+   "rc": 1,
+   "giay": 1417.2,
+   "log": "registry.log",
+   "log_sha256": "b112f6268e43ff9ea0e1a521cb804edc43e3a35835180940defa098699df1075",
+   "duoi": [
+    "    ok = not loi and tren_cay == trong_so and phan_chung()",
+    "                                              ^^^^^^^^^^^^",
+    "  File \"C:\\tl-win\\wp1561-h3\\.claude\\dev\\ci_dang_ky_test.py\", line 4226, in phan_chung",
+    "    _them(\"p661-M4-main-do-truoc-khi-chay\", _r.returncode == 2 and \"TỔNG: ĐỎ\" in _r.stdout and \"CI_DANG_KY_KE_HOACH\" not in _r.stdout)",
+    "                                                                   ^^^^^^^^^^^^^^^^^^^^^^^",
+    "TypeError: argument of type 'NoneType' is not iterable"
+   ]
+  },
+  {
+   "ten": "status",
+   "lenh": [
+    "git",
+    "-C",
+    "C:\\tl-win\\wp1561-h3",
+    "status",
+    "--short"
+   ],
+   "rc": 0,
+   "giay": 0.3,
+   "ra": "M  ops/canh_tuoi_audit.py\nM  ops/canh_tuoi_audit_test.py\n"
+  }
+ ],
+ "bat_dau": "2026-12-03T16:31:56Z",
+ "diff_sha256": "d7f8d6bb60a94a97f6ed47e290d5ef476aa859aca36aafef40493f66697ffe74",
+ "tree": "38b1d1524c3ce3027e6299f31b3e180d9178496f",
+ "env_PYTHONUTF8_cha": null,
+ "env_PYTHONIOENCODING_cha": null,
+ "soi_tep_tam": [],
+ "soi_giai_ma": [],
+ "ket_thuc": "xong",
+ "xong_luc": "2026-12-03T17:19:08Z"
+}

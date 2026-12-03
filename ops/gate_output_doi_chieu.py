@@ -12,6 +12,8 @@ CLI: kiem-tep <tệp> --provenance <thư mục> (rc 0 passed · 1 failed · 3 no
      kiem-ho-so <hồ sơ>... (rc 0 sạch · 1 có vi phạm · 2 tham số sai)
 """
 import argparse
+import collections
+import contextlib
 import datetime
 import fnmatch
 import hashlib
@@ -117,22 +119,31 @@ def symlink_hop_le(thu_muc_chua, dich, la_tep_thuong, *, sep):
     return la_tep_thuong(n)   # (c)
 
 
+def _lstat(p):
+    """`lstat` của CHÍNH mục `p`, không hỏi đích. Nền không mở được tên ấy (vắng, lỗi quyền, tên nền không phân giải nguyên văn được) ⇒ None, không ném."""
+    with contextlib.suppress(OSError, ValueError):
+        return os.lstat(p)
+
+
 def _ten(thu_muc):
     """HÀM DUY NHẤT tra tên (wp1553 r3 mục 3.3.2): tên NGUYÊN VĂN các mục của `thu_muc`, từ MỘT lần liệt kê. Người gọi so chuỗi CHÍNH XÁC với kết quả
-    này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào."""
+    này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào.
+    CHỈ trả tên GẮN với đúng một mục (review lượt 1 W01): nền `lstat` được nó VÀ không tên nào khác của thư mục được nền đưa tới cùng mục (`st_dev`,
+    `st_ino`). Win32 mở `x.` ra mục `x`: có cả hai thì loại CẢ HAI, không đoán tên nào thật. Không so chữ, không chuẩn hoá. Hệ quả: hai tên hardlink
+    cùng một tệp trong một thư mục cũng bị loại (fail-closed)."""
     try:
-        return frozenset(os.listdir(thu_muc))
+        st = dict.fromkeys(os.listdir(thu_muc))
     except (OSError, ValueError):
         return frozenset()
+    st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
+    dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values() if s)
+    return frozenset(n for n, s in st.items() if s and dem[s.st_dev, s.st_ino] == 1)
 
 
 def _loai(p):
     """Loại của CHÍNH mục `p` theo `lstat`, không hỏi đích: `l` symlink · `f` tệp thường · None vắng hoặc loại khác."""
-    try:
-        m = os.lstat(p).st_mode
-    except (FileNotFoundError, NotADirectoryError, ValueError):
-        return None
-    return "l" if stat.S_ISLNK(m) else "f" if stat.S_ISREG(m) else None
+    s = _lstat(p)
+    return s and ("l" if stat.S_ISLNK(s.st_mode) else "f" if stat.S_ISREG(s.st_mode) else None)
 
 
 def chon_provenance(thu_muc, run, attempt, head):
@@ -145,6 +156,8 @@ def chon_provenance(thu_muc, run, attempt, head):
         return None, (["symlink"] if thu_muc.is_symlink() else []) + ["provenance_0"]
     for goc, thu, tep in os.walk(thu_muc, followlinks=False, onerror=_nem):
         g = Path(goc)   # followlinks=False: KHÔNG đi vào thư mục symlink
+        if not _ten(g).issuperset(thu + tep):   # W01: `lstat`, `readlink` và lần đọc dưới đây đi theo TÊN ⇒ tên nào không gắn được với đúng một mục thì không đo
+            _nem(OSError(goc))
         lk = {t for t in thu + tep if _loai(g / t) == "l"}
         ly += ["symlink" for t in sorted(lk) if t.endswith(".yaml") or not symlink_hop_le(
             g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]

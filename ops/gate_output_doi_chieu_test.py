@@ -1573,7 +1573,7 @@ def _do_o_mien(hat, sua, thu):
 
 # ---------------------------------------------------------------- wp1553 r3 — luật symlink V và tra tên chính xác (`ops/specs/wp1553-r3.md` mục 5.1, T1–T10)
 @contextlib.contextmanager
-def ntfs(goc, cam_theo_link=False):
+def ntfs(goc, cam_theo_link=False, tro=None):
     """SEAM, chỉ sống trong bộ nhớ: dưới `goc`, tên được nền phân giải kiểu NTFS (không phân biệt hoa/thường, bỏ dấu chấm và khoảng trắng cuối từng thành
     phần; `Path.glob` cũng vậy), `os.walk` xếp symlink thư mục vào danh sách TỆP, và với `cam_theo_link` thì `stat` THEO một symlink ném PermissionError
     (WinError 5 của symlink loại tệp trỏ thư mục). Liệt kê thư mục vẫn trả tên THẬT. Seam có răng: T2, T3, T5, T7, T9 ĐỎ trên mã base (đo ở handoff)."""
@@ -1586,7 +1586,7 @@ def ntfs(goc, cam_theo_link=False):
         for x in Path(s).relative_to(goc).parts:
             with contextlib.suppress(OSError):
                 x = next((n for n in that["listdir"](ra) if n.casefold() == x.rstrip(". ").casefold()), x.rstrip(". ") or x)   # không mục nào khớp ⇒ tên ĐÃ CẮT đuôi: mục mang tên `u.` có trong liệt kê mà nền không mở được
-            ra = os.path.join(ra, x)
+            ra = os.path.join(ra, (tro or {}).get(x, x))   # `tro` = {tên: mục}: tên ấy CÓ trong liệt kê mà nền mở nó ra MỤC KHÁC (Win32: `x.` ra `x`), dựng bằng tên thường
         return ra
 
     def stat_(p, *a, follow_symlinks=True, **k):
@@ -1634,10 +1634,10 @@ def w01_k2_link_ngoai_yaml_theo_v():   # T1 (BM1a): symlink KHÔNG đuôi `.yaml
             ky(G().kiem_tep(tep, p), *(("not_measured", ["symlink"]) if nhan in _LK_AM else ("passed", [])), nhan)
     with thu_lk(("lk", "T.TXT")) as (tep, p), ntfs(p):   # nền phân giải hộ `T.TXT` sang `t.txt`; danh sách liệt kê thì không có tên ấy
         ky(G().kiem_tep(tep, p), "not_measured", ["symlink"], "dich khac hoa/thuong (seam)")
-    with thu_lk(("lk", "u.")) as (tep, p):   # mục `u.` CÓ trong liệt kê mà nền không mở được (Win32 cắt dấu chấm cuối) ⇒ `_loai` coi là vắng, không ném
+    with thu_lk(("lk", "u.")) as (tep, p):   # HÀNH VI NỀN (răng của `_lstat` nằm ở w20): POSIX tạo được `u.`, seam không mở được nó ⇒ tên không gắn được ⇒ OSError; Win32 tạo `u.` ra `u` ⇒ đích vắng ⇒ `symlink`
         (p / "u.").write_bytes(b"x")
         with ntfs(p):
-            ky(G().kiem_tep(tep, p), "not_measured", ["symlink"], "dich co trong liet ke ma nen khong mo duoc (seam)")
+            ky(G().kiem_tep(tep, p), "not_measured", ["OSError" if os.sep == "/" else "symlink"], "dich co trong liet ke ma nen khong mo duoc (seam)")
     if os.sep == "/":   # GIỮ chốt nền, lý do cơ chế: Windows không tạo được TÊN TỆP mang `\` (cùng giới hạn `_D2B_TB` của D2b). Điều cấm (a) vẫn đo trên mọi nền ở `w11`.
         with thu_lk() as (tep, p):
             (p / "a\\b").write_bytes(b"x"), os.symlink("a\\b", p / "lk")
@@ -1705,17 +1705,19 @@ def w07_tep_trong_ten_chinh_xac():   # T7/T8 (BM3): thành phần khác hoa/thư
 
 
 @ca
-def w09_ho_so_thu_muc_ten_chinh_xac():   # T9 (BM4): thư mục `<tên>-provenance` chỉ dùng khi tên có NGUYÊN VĂN cạnh hồ sơ — CLI `kiem-ho-so` và API mà L8 gọi
+def w09_ho_so_thu_muc_ten_chinh_xac(api=False):   # T9 (BM4): thư mục `<tên>-provenance` chỉ dùng khi tên có NGUYÊN VĂN cạnh hồ sơ. Ca này = đường CLI `kiem-ho-so`; đường API mà L8 gọi = ca w08 (review lượt 1 W03)
     t = ten_tep("T-v3-pass")
     for mo_hinh in (contextlib.nullcontext, ntfs):
         with ho_so_tam() as thu, mo_hinh(thu.parent):
             (thu / "readback-duyet-issuecomment-123.json").write_text(json.dumps(rb(DONG)), encoding="utf-8")
-            for ten, rc_mong, dong in (("pr9001-thu", 0, "DAT "), ("PR9001-thu", 1, f"tep_danh_gia_khong_hop_le:{t}\n"), ("pr9001-THU", 1, f"tep_danh_gia_khong_hop_le:{t}\n")):
+            for ten, rc_mong, dong in () if api else (("pr9001-thu", 0, "DAT "), ("PR9001-thu", 1, f"tep_danh_gia_khong_hop_le:{t}\n"), ("pr9001-THU", 1, f"tep_danh_gia_khong_hop_le:{t}\n")):
                 hs = thu.parent / f"{ten}-land-evidence.yaml"
                 hs.write_text(f"moc_gate_output: measured — {t}\n", encoding="utf-8")
                 with contextlib.redirect_stdout(io.StringIO()) as ra:
                     rc = G().main(["kiem-ho-so", str(hs)])
                 bang(rc == rc_mong and dong in ra.getvalue(), f"CLI {ten} ({mo_hinh.__name__}): rc={rc} {ra.getvalue()!r}")
+            if not api:
+                continue
             sai = thu.parent / "PR9001-THU-PROVENANCE"
             bang(G().kiem_ho_so({"moc_gate_output": f"measured — {t}"}, sai) == [f"$.moc_gate_output: tep_danh_gia_khong_hop_le:{t}"], f"API measured ({mo_hinh.__name__})")
             bang(G().kiem_ho_so({"moc_gate_output": _MIEN}, sai) == ["$.moc_gate_output: waiver_khong_co_can_cu:readback"], f"API mien ({mo_hinh.__name__})")
@@ -1771,6 +1773,80 @@ def w12_v4_ten_chinh_xac():   # `kiem_v4` (L8v4, 1b10b48) là người gọi th�
                 bang(G().kiem_v4({"gate_output": f"passed {ref}"}, thu) == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ref}"], f"v4 thanh phan {ref!r} ({mo_hinh.__name__})")
             vp = G().kiem_v4({"gate_output": f"passed x/{ten}"}, Path(tmp) / "PR1-provenance")
             bang(vp == [f"$.gate_output: bo_sinh_cu_sau_cutover:x/{ten}"], f"v4 thu muc khac hoa/thuong ({mo_hinh.__name__}): {vp}")
+
+
+CA["w08_ho_so_thu_muc_api"] = lambda: w09_ho_so_thu_muc_ten_chinh_xac(api=True)
+
+
+def _bi_danh(dich):
+    """W01 (review lượt 1): [(tên `sai`, seam)] — `sai` CÓ trong liệt kê cạnh `dich` nhưng nền mở `sai` ra mục `dich`. Cặp đầu dùng tên THƯỜNG, tạo được trên mọi nền:
+    đột biến phải chết ở đó. Hai cặp sau là tên THẬT có dấu chấm, khoảng trắng cuối — GIỮ chốt nền, lý do cơ chế: Win32 không tạo được chúng (tạo `x.` ra chính `x`)."""
+    return [(dich + "b", lambda g: ntfs(g, tro={dich + "b": dich}))] + [(dich + c, ntfs) for c in ". " if os.sep == "/"]
+
+
+def _dung_muc(goi, thu_muc):   # W01 qua `kiem_ho_so`/`kiem_v4`, bí danh ở THÀNH PHẦN (BM3) hoặc ở THƯ MỤC provenance (BM4): mỗi đường một ca, một lượt đột biến riêng
+    v4, m = goi == "kiem_v4", G()
+    with ho_so_tam() as thu:
+        ten, ly = ("danh-gia-gate-output-41.txt", "bo_sinh_cu_sau_cutover") if v4 else (ten_tep("T-v3-pass"), "tep_danh_gia_khong_hop_le")
+        goc, dich, dung = *((thu.parent, thu.name) if thu_muc else (thu, "x")), mau_c(run=41)[0] if v4 else (thu / ten).read_bytes()
+        do = lambda d: getattr(m, goi)({"moc_gate_output": f"measured — {ten if thu_muc else d + '/' + ten}"}, goc / d if thu_muc else thu)  # noqa: E731
+        for sai, seam in _bi_danh(dich)[:3 if thu_muc else 2]:   # thành phần có khoảng trắng cuối không viết được trong lời khai (bộ tách đường dẫn cắt ở khoảng trắng)
+            for d, b in ((dich, dung), (sai, b"x")):
+                (goc / d).mkdir(exist_ok=True), (goc / d / ten).write_bytes(b)
+            bang(do(dich) == [] and do(sai) != [], f"ngoai seam hai muc rieng: {dich!r} dat, {sai!r} la tep sai: {do(dich)} {do(sai)}")
+            with seam(goc):   # nền mở `sai` ra `dich`: KHÔNG tên nào trong cặp còn gắn được với đúng một mục ⇒ cả hai bị từ chối, tệp của `dich` không được đọc hộ
+                for d in (sai, dich):
+                    bang(do(d) == [f"$.moc_gate_output: {ly}:{ten if thu_muc else d + '/' + ten}"], f"{goi} {d!r} duoi seam {sai!r}: {do(d)}")
+            shutil.rmtree(goc / sai)
+
+
+for _i, (_g, _t) in enumerate(((g, t) for g in ("kiem_ho_so", "kiem_v4") for t in (False, True)), 13):
+    CA[f"w{_i}_dung_muc_{_g}_{'thu_muc' if _t else 'thanh_phan'}"] = lambda g=_g, t=_t: _dung_muc(g, t)
+
+
+@ca
+def w17_dung_muc_v():   # W01 qua V: link trỏ `sai` (một THƯ MỤC có trong liệt kê) mà nền mở `sai` ra tệp thường `t.txt` ⇒ `la_tep_thuong` của V (= `_tep_trong`) phải nói KHÔNG
+    for sai, seam in _bi_danh("t.txt"):
+        with thu_lk(("lk", sai)) as (tep, p):
+            (p / sai).mkdir()
+            ky(G().kiem_tep(tep, p), "not_measured", ["symlink"], f"ngoai seam: dich {sai!r} la thu muc")
+            with seam(p):
+                bang(G()._tep_trong(p, sai) is None, f"la_tep_thuong cua V nhan ten khong gan duoc {sai!r}")
+                ky(G().kiem_tep(tep, p), "not_measured", ["OSError"], f"kiem_tep duoi seam {sai!r}")
+
+
+@ca
+def w18_dung_muc_readback():   # W01 qua `kiem_mien`: tên readback khớp mẫu, có trong liệt kê, mà nền mở ra mục KHÁC (mục ấy mang nội dung đạt)
+    with tempfile.TemporaryDirectory(prefix="godc_rb_") as thu:
+        for ten, body in (("readback-a-issuecomment-123.json", "khac"), ("khac", DONG)):
+            (Path(thu) / ten).write_text(json.dumps(rb(body)), encoding="utf-8")
+        bang(G().kiem_mien(_MIEN, Path(thu), None) == ["dong_mien"], "ngoai seam: doc DUNG readback mang ten khop, noi dung cua no khong dat")
+        with ntfs(thu, tro={"readback-a-issuecomment-123.json": "khac"}):
+            bang(G().kiem_mien(_MIEN, Path(thu), None) == ["readback"], "duoi seam: ten khop khong gan duoc voi dung mot muc")
+
+
+@ca
+def w19_dung_muc_walk():   # W01 ở vòng `os.walk` của `chon_provenance`: cặp tên nằm trong cây, KHÔNG link hay lời khai nào nhắc tới ⇒ vẫn không đo (lstat/readlink/đọc đều theo tên)
+    for sai, seam in _bi_danh("t.txt"):
+        with thu_lk() as (tep, p):
+            (p / "sub" / sai).write_bytes(b"x")
+            ky(G().kiem_tep(tep, p), "passed", [], f"ngoai seam: hai muc rieng {sai!r}")
+            with seam(p):
+                ky(G().kiem_tep(tep, p), "not_measured", ["OSError"], f"duoi seam {sai!r}")
+
+
+@ca
+def w20_lstat_nem_o_ten_thuong():   # W02 (review lượt 1): lỗi `lstat` bơm ĐÚNG tại một tên THƯỜNG có trong liệt kê, không dựa vào tên chỉ POSIX tạo được ⇒ `_lstat` không ném, tên ấy không gắn được
+    with thu_lk(("lk", "t.txt")) as (tep, p):
+        ky(G().kiem_tep(tep, p), "passed", [], "doi chung duong: chua bom loi")
+        that, dich = os.lstat, os.path.join(p, "t.txt")
+        for tu, mong in ((1, "OSError"), (2, "symlink")):   # ném từ lần gọi thứ `tu` trên ĐÚNG tên ấy. 1: nền không mở được tên ⇒ không gắn được. 2: mục mất SAU khi đã gắn ⇒ `_loai` coi là vắng, V từ chối
+            dem = []
+            os.lstat = lambda q, *a, **k: G()._nem(FileNotFoundError(2, "seam", dich)) if os.fspath(q) == dich and (dem.append(0) or len(dem) >= tu) else that(q, *a, **k)
+            try:
+                ky(G().kiem_tep(tep, p), "not_measured", [mong], f"lstat cua t.txt nem FileNotFoundError tu lan goi {tu}")
+            finally:
+                os.lstat = that
 
 
 # ---------------------------------------------------------------- đột biến
@@ -1949,13 +2025,14 @@ DOT_BIEN += (
 DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10): mỗi đường vào một đột biến gỡ ĐÚNG chốt của nó
     ("w_k2_khoi_phuc_chi_yaml", 'if t.endswith(".yaml") or not symlink_hop_le(', 'if t.endswith(".yaml") or t in thu and not symlink_hop_le(', "w01"),
     ("w_k2_yaml_theo_v", 'if t.endswith(".yaml") or not symlink_hop_le(', "if not symlink_hop_le(", "w01"),
-    ("w_k2_loai_nem_khi_khong_mo_duoc", "    except (FileNotFoundError, NotADirectoryError, ValueError):\n        return None", "    except ValueError:\n        return None", "w01"),
+    ("w_k2_loai_nem_khi_khong_mo_duoc", "    with contextlib.suppress(OSError, ValueError):", "    with contextlib.suppress(ValueError):", "w20"),
+    ("w_loai_bo_chot_vang", "    return s and (", "    return (", "w20"),
     ("w_k2_chan_moi_symlink", 'if t.endswith(".yaml") or not symlink_hop_le(', "if True or not symlink_hop_le(", "w01"),
     ("w_k2_quen_thu_muc_chua", "g.relative_to(thu_muc).as_posix(), os.readlink", '"", os.readlink', "w01"),
     ("w_k2_tra_dich_theo_nen", "lambda n: _tep_trong(thu_muc, n) is not None, sep=", "lambda n: (thu_muc / n).is_file(), sep=", "w01"),
     ("w_k2_chi_danh_sach_thu_muc", "for t in thu + tep if _loai", "for t in thu if _loai", "w02"),
     ("w_k2_phan_loai_bang_is_dir", 'if _loai(g / t) == "l"}', 'if not (g / t).is_dir() and _loai(g / t) == "l"}', "w03"),
-    ("w_k2_loai_theo_stat", "        m = os.lstat(p).st_mode", "        m = os.stat(p).st_mode", "w03"),
+    ("w_k2_loai_theo_stat", "        return os.lstat(p)", "        return os.stat(p)", "w03"),
     ("w_mien_quay_ve_glob", '[thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f"readback-*issuecomment-{urls[0]}.json") and',
      '[thu_muc / n for n in (q.name for q in thu_muc.glob(f"readback-*issuecomment-{urls[0]}.json")) if', "w05"),
     ("w_mien_khop_khong_phan_biet", 'fnmatch.fnmatchcase(n, f"readback', 'fnmatch.fnmatchcase(n.casefold(), f"readback', "w05"),
@@ -1964,6 +2041,9 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
     ("w_tep_trong_tu_choi_cham", "if pp.is_absolute() or", 'if pp.is_absolute() or t.startswith("./") or', "w07"),
     ("w_ho_so_vong_qua_tep_trong", "if (p := _tep_trong(thu_muc, t)) is None:", "if (p := thu_muc / t if (thu_muc / t).is_file() else None) is None:", "w07"),
     ("w_ho_so_thu_muc_theo_nen", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w09"),
+    ("w_ho_so_thu_muc_theo_nen_api", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w08"),
+    *((f"w_dung_muc_bo_rang_buoc_{c}", "if s and dem[s.st_dev, s.st_ino] == 1)", "if s)", c) for c in ("w13", "w14", "w15", "w16", "w17", "w18", "w19")),   # W01: MỘT phép bỏ ràng buộc, đo RIÊNG trên ca của từng đường vào
+    ("w_dung_muc_walk_bo_chot", "        if not _ten(g).issuperset(thu + tep):", "        if False:", "w19"),
     ("w_module_sep_co_dinh", "is not None, sep=MODULE_SEP)]", 'is not None, sep="/")]', "w10"),
     ("w_v_bo_doi_cheo", '        dich = dich.replace("\\\\", "/")', "        pass", "w11"),
     ("w_v_doi_vo_dieu_kien", '    if sep == "\\\\":\n', "    if True:\n", "w11"),

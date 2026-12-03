@@ -70,3 +70,5 @@ budget_ghi_chu: 'trần 10 theo dòng khai ADR-0055 hợp lệ (r4 giữ nguyên
 requires_live: false
 uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; packet chạm E5 (khai fail-closed) nên merge cần chủ kho audit đúng head.'
+da_bi_thay_the: wp1554-r5-g1-claude
+da_bi_thay_the_ghi_chu: 'revision 5 theo §3.2 (checkpoint E1 lần hai, chủ kho chọn thu hẹp); chủ kho duyệt băm r5 7c472d4f… ~08:0xZ 03-12-2026.'

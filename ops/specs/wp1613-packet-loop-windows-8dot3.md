@@ -20,7 +20,9 @@ Linux và máy dev không có tên 8.3 nên không tái hiện. Suy luận từ 
 Dựng mọi đường dẫn enrollment từ CÙNG một gốc đã resolve: `base = c.tmp.resolve()`, `state_path=str(base/"wp1174.json")`, v.v.
 
 ## Phản chứng bắt buộc
-- Ca mới `r1613_*`: dựng fixture với `tmp` là đường dẫn 8.3 thật (`GetShortPathNameW`, chỉ Windows; nền khác: đường dẫn
+- Ca mới `r1613_*`: Windows dùng tên 8.3 THẬT (`GetShortPathNameW`); volume không cấp 8.3 thì đo bằng junction và IN RA "8.3 KHÔNG ĐO ĐƯỢC"
+  (runner `windows-latest` có 8.3 nên A/B đo 8.3 thật); nền khác: symlink. Chạy cả `valid` lẫn `wrong_scope`. Trước vá ĐỎ đúng
+  thông báo `journal Packet path`, sau vá XANH. (Sửa sau review Codex r1, P2.)
   qua symlink để `resolve()` đổi chuỗi). Trước vá ĐỎ đúng thông báo `journal Packet path`, sau vá XANH.
 - Đột biến: trả `state_path` về `c.tmp/...` ⇒ ca mới ĐỎ.
 

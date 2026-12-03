@@ -12328,19 +12328,32 @@ CASES += [("wp1174_admission_" + name, _admission_case1174(name)) for name in
           ("valid", "file_bytes", "oid_path_hash", "expired_revoked", "candidate_root", "wrong_scope", "unresolved")]
 def r1613_admission_tmp_khong_chinh_tac(c):
     """v1613 (run 47140816752): TEMP 8.3 tren Windows lam c.tmp != c.tmp.resolve(); fixture tron hai dang
-    thi `journal Packet path` tu choi admission HOP LE. Dung bi danh (symlink, loi thi junction) de ep cung
-    tinh huong tren MOI nen; khong dung duoc bi danh thi DO (khong duoc tha)."""
+    thi `journal Packet path` tu choi admission HOP LE. Windows: uu tien ten 8.3 THAT (GetShortPathNameW);
+    volume khong cap 8.3 thi do bang junction va IN RA dieu do. Nen khac: symlink. Khong dung duoc dang
+    khong chinh tac nao thi DO (khong tha)."""
     import os
-    real = (c.tmp / "r1613-that-dai").resolve()
+    real = (c.tmp / "r1613 thu muc ten dai").resolve()
     real.mkdir()
-    alias = c.tmp / "r1613-bi-danh"
-    try:
+    alias, cach = None, None
+    if os.name == "nt":
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        n = ctypes.windll.kernel32.GetShortPathNameW(str(real), buf, len(buf))
+        if 0 < n < len(buf) and buf.value != str(real):
+            alias, cach = Path(buf.value), "8.3"
+        else:
+            import _winapi
+            alias = c.tmp / "r1613-bi-danh"
+            _winapi.CreateJunction(str(real), str(alias))
+            cach = "junction (volume khong cap ten 8.3: 8.3 KHONG DO DUOC o day)"
+    else:
+        alias = c.tmp / "r1613-bi-danh"
         os.symlink(real, alias, target_is_directory=True)
-    except OSError:
-        import _winapi  # chi Windows; nen khac da tao duoc symlink o tren
-        _winapi.CreateJunction(str(real), str(alias))
-    assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: bi danh khong doi chuoi khi resolve()"
-    _admission_case1174("valid")(Ctx(c.script, alias))
+        cach = "symlink"
+    print(f"  r1613: dang khong chinh tac = {cach}")
+    assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: " + cach + " khong doi chuoi khi resolve()"
+    for kind in ("valid", "wrong_scope"):
+        _admission_case1174(kind)(Ctx(c.script, alias))
 
 
 CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]

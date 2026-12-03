@@ -1,0 +1,75 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1595
+packet_id: wp1595
+mission_issue: 1594
+mission_revision: 3
+mission_plan_hash: 4e56c20df3e0d2350e62a71b86e6dd3af9878afc140bb3dce26c8210a40b001b
+mission_plan_approval_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7366279187
+revision: 10
+generation: 3
+lease_id: wp1595-r10-g3-claude
+granted_by: ducthangho
+authority_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7366279187
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7366279187
+recorded_by: codex_dispatcher
+leased_at_utc: '2026-12-03T03:11:35Z'
+lease_expires_at_utc: '2026-12-03T09:11:35Z'
+lease_until: '2026-12-03T09:11:35Z'
+heartbeat_at: '2026-12-03T03:11:35Z'
+heartbeat_required_minutes: 360
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+environment: cloud
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1595-g3-claude
+branch_ownership: exclusive
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+start_from_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+base_tree: b4b2e0e8f80e1c40c38082316d8554ece93b0cc1
+reviewed_sha_required: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+spec_path: ops/specs/wp1595-r10.md
+spec_ref: refs/heads/ops/wp1595-spec-r10@7752e3c0168ac57ad1781ee12dda456cca4cb94c
+spec_hash: 33fdba49e473977547b8213074153c5fcb0d6fa4b433b210566a41e6c2c4469e
+spec_sha256_required: 33fdba49e473977547b8213074153c5fcb0d6fa4b433b210566a41e6c2c4469e
+spec_review_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7365962440
+write_set: &id001
+- scripts/tl.py
+- scripts/tl_core/cli.py
+- scripts/tl_core/command_registry.py
+- scripts/tl_core/env_setup.py
+- scripts/tl_core/env_setup_test.py
+- ops/environment/README.md
+- references/golden/workflow_audit.json
+- references/golden/parser_surface.json
+- references/golden/tool_inventory_inventory_decision.json
+effective_write_set: *id001
+write_set_hash: 19edb1299a92c6b7a00214b49efc9de3efe0d8fe46f3a695e023afe86de313b7
+closure_status: owner-approved manual nine-path closure exception; WP1595 r10/g3 only
+closure_approval_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7366279187
+max_run_minutes: 90
+windows: required
+allow_push: false
+allow_merge: false
+allow_live: false
+prompt_path: ops/prompts/wp1595-r10-g3-claude.txt
+prompt_sha256_required: a802833c78518da5edc21ddd0cce8391ccc471ea1f4ef6398c9a233eec7ce80a
+mission_install_event_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7366287630
+thay_the_cho: wp1595-r9-g2-claude
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: "R9/g2 đã review và Windows chưa đạt; working diff sau một lượt thiết kế sửa cả sáu finding đo đúng 9 tệp, +1783/-10, tổng 1793, chưa commit. Source patch SHA-256 fda9aab15f61e5a82b1214ba323a168e66b36bf3751dd55d82d9309a203076e9; checkpoint https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7365912791. Giữ mã dễ đọc, các guard và phản chứng. Tách tests khỏi code sẽ để các lỗi P1 chưa được đóng trên cùng commit, làm lệch snapshot và chuỗi nghiệm thu. R10 chỉ xin bổ sung trần và một lượt executor có hạn, không giảm test hay thay cổng."
+  tran_cu: "R9/g2: 9 tệp, 850 dòng thêm, 1000 dòng thêm cộng xoá. Nguồn ADR-0044 là 0ec86eb348aaf00335eaa4719a9d1f2b1542e030, ADR-0053 ghim ở đầu spec."
+  tran_moi: "R10/g3: 9 tệp, 1850 dòng thêm, 1900 dòng thêm cộng xoá"

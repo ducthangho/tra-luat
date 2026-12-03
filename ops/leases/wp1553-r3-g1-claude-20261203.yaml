@@ -1,0 +1,101 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1553
+packet_id: wp1553
+packet_slug: SYMLINK-VA-TEN-THEO-NEN
+mission_issue: 1236
+mission_id: gh-1236
+mission_ghi_chu: 'Packet gop #1552 (MODULE-A-WINDOWS) vao #1553 (D2B-PY313-TARFILE) theo lop symlink-Windows; quyet dinh chot #1552 issuecomment-7198170995'
+revision: 3
+generation: 1
+lease_id: wp1553-r3-g1-claude-20261203
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'Lease dau tien cua wp1553. Khong khai bia mo: cac lease tung giu write set (#1569 dot-a-rang r1 g1, wp1466 r11 g3, #1539) deu DA HET HAN hoac da land; ai-dang-giu NGUOI_GIU 0 tren ca bon tep (410 nhanh, 05:37:40Z 03-12). Dieu phoi #1539 tra loi (i): #1569 khong lam tiep, neu mo lai se la generation moi rebase len ket qua packet nay.'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7369244066
+authority_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7198218179
+authority_ghi_chu: 'Chu kho duyet bam dac ta r3 (E5, 7198218179); chu kho quyet theo khuyen nghi 03-12 (ghi ho 7369244066): hoi dieu phoi #1539 ve #1569, bo/khong tra loi thi packet gop xin lease tren master hien tai'
+authority_caveat: 'Ghi ho quyet dinh chu kho (ADR-0067) qua app claude; loi chu kho trong phien session_015GtxrYsNDbfLo32S39f5uY'
+recorded_by: claude_code_session_015GtxrYsNDbfLo32S39f5uY
+recorder_is_dispatcher: true
+recorder_ghi_chu: 'Phien dieu phoi cap lease, goi review Codex offline, land; KHONG viet ma cua packet'
+executor_session: 'phien Claude cloud moi do dieu phoi tao (create_session) sau khi lease dang; id ghi vao handoff va heartbeat'
+executor_ghi_chu: 'Vi tu V dung chung + D2b H1-H5 trong .claude/dev/packet_loop.py, module trong ops/gate_output_doi_chieu.py; ca theo muc 5 dac ta r3'
+leased_at_utc: '2026-12-03T05:55:55Z'
+heartbeat_at: '2026-12-03T05:55:55Z'
+lease_until: '2026-12-06T05:55:55Z'
+lease_expires_at_utc: '2026-12-06T05:55:55Z'
+role: executor
+provider: claude
+executor: claude
+model: claude-fable-5-2
+model_effort: high
+model_ghi_chu: 'Chu kho chi dinh Claude Fable 5.2 muc high viet ma, Codex muc high review (chi thi dispatcher #1236)'
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+transport_ghi_chu: 'claude_code chi khai machine/local (packet_loop); phien thuc thi la container cloud remote Linux'
+environment: remote
+operating_system: Linux
+shell: bash
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'dac ta r3 muc 0a: sensitive (cong dong WP D2b + module dau vao L8); pham_vi_e cham E5 (muc 0b)'
+assurance_target: human_audited
+assurance_ghi_chu: 'Codex review offline doc lap theo lop (§8.3, ADR-0060 M2); chu kho audit exact head truoc merge (E5)'
+reviewer: openai_codex
+reviewer_provider: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_effort: high
+reviewer_transport: machine/local
+reviewer_independence: 'Codex CLI do phien dieu phoi goi qua launcher.py run, read-only tren exact head; executor KHONG tu review'
+spec_path: ops/specs/wp1553-r3.md
+spec_ref: refs/heads/ops/wp1553-spec-r1@f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_source_oid: f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_blob: 59f2ce9d3de95feb1c25aa48fa62192ff2e43c1d
+spec_hash: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+spec_sha256: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+spec_ref_ghi_chu: 'dac ta nam tren nhanh ops/wp1553-spec-r1 (PR #1558), chua vao master; ghim OID40. Dinh danh tep la BAM, khong phai ten nhanh'
+branch: claude/wp1553-r3-g1
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+start_from_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+reviewed_sha_required: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+write_set:
+- ops/gate_output_doi_chieu.py
+- ops/gate_output_doi_chieu_test.py
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: 30da745e92d85d2cb43479343b054dbc93278b5b45ab5a468ad668dbe4108875
+write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
+write_set_ghi_chu: 'Dung bon tep cua muc 4 dac ta r3. Base = origin/master luc cap (f40e2f4); master da troi +710 dong tren write set ke tu base do b1db694 (#1565, #1586, #1591) => executor do lai bang bieu hien tren base nay (muc 7), them ca qua kiem_v4 (nguoi goi moi cua _tep_trong, 1b10b48)'
+closure_status: 'Da quet ai-dang-giu NGUOI_GIU 0 tren ca bon tep (410 nhanh, tap ten khop ls-remote) truoc khi dang'
+tran_kich_thuoc: '<= 4 tep / <= 550 dong them (nang_tran da duyet, muc 8 dac ta r3), do git diff --numstat origin/master...<head>; vuot => DUNG truoc review (E2)'
+tran_loi_goi_codex: '10 loi goi Codex review ma (ADR-0055@d2e3052d, dong khai dau dac ta r3); da dung 0; luot bi cat van tinh (ADR-0052); dem TRUOC moi loi goi'
+nang_tran:
+  tran_cu: '<= 6 tep / <= 450 dong them'
+  tran_moi: '<= 4 tep / <= 550 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7198059180
+  can_cu: 'gop hai packet theo quyet dinh chu kho C; uoc 275-530 dong them; vuot 550 thi DUNG (E2), khong tu nang'
+windows: 'dac ta r3 khai windows: required. ADR-0060 M3 => Windows LOCAL tren may chu kho (DESKTOP-T9R33P2) qua Desktop Commander (ADR-0057/58/59), chi test TAP TRUNG theo chi thi chu kho, ca CPython 3.12 va 3.13; Windows CI theo muc 6 buoc 9 dac ta do dieu phoi dispatch, executor khong dispatch'
+coordination_paths:
+- ops/leases/wp1553-r3-g1-claude-20261203.yaml
+run_minutes: 4320
+heartbeat_required_minutes: 360
+review_sla_minutes: 240
+prohibited_actions:
+- LIVE
+- edit_real_credential
+- self_review
+- self_approve
+- merge
+- land
+- push_truoc_review_approve
+- write_outside_effective_write_set
+- workflow_dispatch
+- sua_ci_yml
+land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'

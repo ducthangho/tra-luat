@@ -177,6 +177,10 @@ granted_by: ducthangho
 granted_on_instruction: 'chu kho 03/12 trong phien session_015GtxrZQYT3Vt8PJdXrjEKg: "Mo packet ho tro bao gom/gom"; chon tu_noi, la/bao gom/gom, tran Codex 10; gop 4 lop quet kho nen'
 recorded_by: 'phien session_015GtxrZQYT3Vt8PJdXrjEKg'
 thay_the_cho: llm-tu-noi-bao-gom-r5-g1-claude
+da_bi_thay_the: llm-tu-noi-bao-gom-r7-g1-claude
+da_bi_thay_the_ly_do: >-
+  Codex luot 9 (loi goi 10/10, ops/acceptance/llm-tu-noi-bao-gom/r6/review-10-codex/VERDICT.md) con 2 P2; chủ kho bảo xử lý
+  và nâng trần thêm một lời gọi nên đặc tả lên r7. Lease r6 còn hạn nên phải có bia mộ.
 leased_at_utc: '2026-12-03T14:50:54Z'
 heartbeat_at: '2026-12-03T14:50:54Z'
 lease_until: '2026-12-03T22:50:54Z'

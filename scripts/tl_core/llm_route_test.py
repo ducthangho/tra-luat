@@ -2691,6 +2691,36 @@ def ca_wp1604_luot5(m):
              f"khoan gom co 'la' trong trich dan phai dat: {_cau!r}")
 
 
+def ca_wp1604_luot9(m):
+    """#1604 r7 (lượt 9, chủ kho bảo xử lý): F1 — vế trái là GIÁ TRỊ số (`-3`, `(1.5)`) trên khoản .docx không bị coi là nhãn;
+    nhãn thật (`a.`, `(1)`, `1.`) vẫn chặn. F2 — nháy lửng U+2019 trong tên (`O’Là`, `G’Gồm`) không tạo token từ nối giả;
+    hai token thật vẫn chặn."""
+    for _ve, _dn in (("-3", "mức nhiệt âm ba độ C."), ("(1.5)", "số hiệu của công thức thứ năm."), ("+2", "mức tăng hai bậc."),
+                     ("(1,5)", "hệ số điều chỉnh.")):
+        for _tu in ("là", "gồm", "bao gồm"):
+            _vb, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(f"{_ve} {_tu} {_dn}", 1)), 3)
+            bang(m.van_ban_truoc_model(_vb, _k)[1] is None, f"gia tri so {_ve!r} {_tu!r} bi chan: {m.van_ban_truoc_model(_vb, _k)[1]!r}")
+            _kn = [{"stt": 1, "thuat_ngu": _ve, "tu_noi": _tu, "dinh_nghia": _dn}]
+            bang(m.lech_nguyen_van(_kn, _vb, _k) == [], f"gia tri so {_ve!r} {_tu!r} phai so dat")
+    for _ve in ("(1)", "1.", "1)", "-3."):
+        bang(m._chi_nhan(_ve), f"nhan so {_ve!r} phai van la nhan")
+    for _ve in ("a.", "-", "(a)"):
+        _, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(f"{_ve} gồm tài liệu.", 1)), 3)
+        bang(m.khoan_khong_tu_noi(_k) == [1], f"nhan {_ve!r} phai van chan: {m.khoan_khong_tu_noi(_k)}")
+    for _tu, _ten in (("gồm", "O\u2019Là"), ("bao gồm", "G\u2019Gồm"), ("gồm", "D\u2019là")):
+        _dn = f"tài liệu mang tên {_ten}."
+        _than = f"Danh mục {_tu} {_dn}"
+        _vb = "Điều 3.\n1. " + _than
+        bang(m._dem_ung_vien(_than) == 1, f"nhay lung tao token gia: {_than!r} -> {m._dem_ung_vien(_than)}")
+        bang(m.van_ban_truoc_model(_vb)[1] is None, f"nhay lung bi chan truoc model: {m.van_ban_truoc_model(_vb)[1]!r}")
+        bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Danh mục", "tu_noi": _tu, "dinh_nghia": _dn}], _vb) == [],
+             f"nhay lung phai so dat: {_than!r}")
+    # Đối chứng: hai token thật, nháy đứng rời, token sát dấu phẩy — vẫn đếm 2.
+    for _than in ("Danh mục gồm tài liệu, là mẫu lưu.", "Danh mục gồm tài liệu \u2019 là mẫu lưu.",
+                  "Danh mục gồm tài liệu O\u2019 là mẫu.", "Danh mục gồm tài liệu \u2019là mẫu.", "Danh mục gồm tài liệu,là mẫu."):
+        bang(m._dem_ung_vien(_than) == 2, f"doi chung hai token: {_than!r} -> {m._dem_ung_vien(_than)}")
+
+
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
       ca_400_khac_thi_dung, ca_ket_noi_chuyen_duong, ca_sub_loi_sau_khoi_chay_thi_dung, ca_sub_go_key_va_cat_ngu_canh,
       ca_sub_sai_model_thi_dung, ca_het_duong, ca_tu_choi_thi_dung, ca_schema_sai_thi_dung,
@@ -2704,7 +2734,7 @@ CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_
       ca_ngoac_goi_tat, ca_tron_co_so_va_mat_so, ca_khoan_bao_gom_bi_chan, ca_auth_sai_kieu,
       ca_usage_thieu_truong, ca_ranh_gioi_luot4, ca_sau_khoi_chay_khong_chuyen, ca_nguon_mo_ho_luot8, ca_wp1514, ca_wp1514_luot2, ca_wp1514_luot3, ca_wp1514_luot4, ca_wp1514_luot5, ca_wp1514_luot6, ca_wp1514_luot7, ca_wp1514_luot9, ca_cau_truc_docx_dat, ca_cau_truc_docx_chan, ca_cau_truc_docx_bang, ca_cau_truc_docx_diem_gach,
       ca_cau_truc_docx_abstract_id, ca_cau_truc_docx_numbering_ten_khac, ca_cau_truc_docx_rels_part_chinh,
-      ca_wp1604_tu_noi, ca_wp1604_lop_quet, ca_wp1604_luot1, ca_wp1604_luot5]
+      ca_wp1604_tu_noi, ca_wp1604_lop_quet, ca_wp1604_luot1, ca_wp1604_luot5, ca_wp1604_luot9]
 
 # (tên, (chuỗi gốc, chuỗi thay), ca đích PHẢI đỏ bằng TinHieuChotCa)
 
@@ -2723,7 +2753,7 @@ DOT_BIEN = [
     # r4 (sau checkpoint lượt 3): mỗi chốt một đột biến.
     ('wp1604_l3_bo_duy_nhat', ('and _dem_ung_vien(dau) != 1', 'and False'), 'ca_wp1604_luot1'),
     ('wp1604_l3_duy_nhat_ca_la', ('if m.group("tu").lower() != "là" and _dem_ung_vien', 'if _dem_ung_vien'), 'ca_wp1604_luot1'),
-    ('wp1604_l3_dem_trong_ngoac', ('c if not trong else " "', 'c'), 'ca_wp1604_luot1'),
+    ('wp1604_l3_dem_trong_ngoac', ('" " if trong else ("x"', '("x"'), 'ca_wp1604_luot1'),
     ('wp1604_l3_dem_phan_biet_hoa', (', re.IGNORECASE)\n\n\ndef _dem_ung_vien', ')\n\n\ndef _dem_ung_vien'), 'ca_wp1604_luot1'),
     ('wp1604_l3_dem_khong_bien_tu', ('r"(?<!\\w)(?:là|gồm)(?!\\w)"', 'r"(?:là|gồm)"'), 'ca_wp1604_luot1'),
     ('wp1604_l3_mo_dau_hau_to', (' and not m.group(0).rstrip().endswith(":")', ''), 'ca_wp1604_luot1'),
@@ -3171,6 +3201,10 @@ DOT_BIEN = [
                                '        _c = re.match(r"\\s+".join(map(re.escape, k["tu_noi"].split())) + r"\\s+", k["dinh_nghia"], re.IGNORECASE)\n'
                                '        k["dinh_nghia"] = k["dinh_nghia"][_c.end():] if _c else k["dinh_nghia"]\n'), "ca_wp1604_luot5"),
     ("wp1604_l8_lap_chi_la", ("                if dn != dn_nguon and tu in TU_NOI:", '                if dn != dn_nguon and tu == "là":'), "ca_wp1604_luot5"),
+    ("wp1604_l9_gia_tri_so_la_nhan", ("    if _RE_GIA_TRI_SO.fullmatch(s):\n        return False", "    if False:\n        return False"), "ca_wp1604_luot9"),
+    ("wp1604_l9_gia_tri_so_nuot_nhan", ('_RE_GIA_TRI_SO = re.compile(r"[-–+]', '_RE_GIA_TRI_SO = re.compile(r"\\(?\\d+[.)]?\\)?|[-–+]'), "ca_wp1604_luot9"),
+    ("wp1604_l9_dem_bo_nhay_lung", ('("x" if c == "\\u2019" and _nhay_lung(dau, i) else c)', 'c'), "ca_wp1604_luot9"),
+    ("wp1604_l9_dem_nhay_moi_cho", ('("x" if c == "\\u2019" and _nhay_lung(dau, i) else c)', '("x" if c == "\\u2019" else c)'), "ca_wp1604_luot9"),
     ("wp1604_l8_bo_nhan_ve_trai", ("    if _chi_nhan(tn):\n        return None", "    if False:\n        return None"), "ca_wp1604_luot5"),
     ("wp1604_l7_bao_gom_bo_tab", ("|bao\\s+gồm|gồm)", "|bao[ \\u00a0]+gồm|gồm)"), "ca_wp1604_luot5"),
     ("wp1604_l7_bo_thu_bo_tu_noi_lap", ("                if dn != dn_nguon and tu in TU_NOI:", "                if False:"), "ca_wp1604_lop_quet"),
@@ -3179,8 +3213,8 @@ DOT_BIEN = [
     ("wp1604_l5_ky_tu_ca_cau_truc", ("    if khoan is None:\n        la = vuot_ngan_sach(vb)", "    if True:\n        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_chot", ("    return vb, chot_truoc_model(vb, khoan)", "    return vb, None"), "ca_wp1604_luot5"),
     ("wp1604_l5_tieu_de_khong_nfc", ('chuan_nfc(van_ban).lstrip("\\ufeff")', 'str(van_ban).lstrip("\\ufeff")'), "ca_wp1604_luot5"),
-    ("wp1604_l5_dem_trong_trich", ('    ngoai = "".join(c if not trong else " " for _, c, trong in _quet(dau))',
-                                   '    ngoai = "".join(c if not sau else " " for _, c, sau, _, _ in _quet_trang_thai(dau) if c is not None)'),
+    ("wp1604_l5_dem_trong_trich", ('    ngoai = "".join(" " if trong else ("x" if c == "\\u2019" and _nhay_lung(dau, i) else c) for i, c, trong in _quet(dau))',
+                                   '    ngoai = "".join(" " if sau else ("x" if c == "\\u2019" and _nhay_lung(dau, i) else c) for i, c, sau, _, _ in _quet_trang_thai(dau) if c is not None)'),
      "ca_wp1604_luot5"),
     ("extract_loi_tra_rong", ('    if p.returncode != 0 or dau not in out:\n        raise ValueError(',
                               '    if dau not in out:\n        return "", ""\n    if False:\n        raise ValueError('),

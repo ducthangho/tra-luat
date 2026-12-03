@@ -31,6 +31,9 @@
 - Sau cross-review Codex lượt 8 (cùng đặc tả r6): bỏ từ nối lặp ở đầu định nghĩa chỉ còn MỘT chỗ (phép so) và đúng MỘT lần
   — `là Là tài liệu.` không còn qua nhờ hai lần cắt nối tiếp, chữ thật sau `: Là` không bị cắt trước khi so; vế trái khoản
   .docx chỉ là một nhãn điểm (`a.`, `(a)`, `a.a.`) bị chặn trước model.
+- r7 (sau cross-review Codex lượt 9, chủ kho bảo xử lý, trần nâng lên 11; đặc tả `ops/specs/llm-tu-noi-bao-gom-r7.md`):
+  vế trái khoản .docx là giá trị số (`-3`, `+2`, `(1.5)`, `(1,5)`) không còn bị coi là nhãn điểm — nhãn `1.`, `(1)`, `1)` vẫn
+  chặn; nháy lửng U+2019 giữa hai chữ trong tên (`O’Là`, `G’Gồm`) không còn tạo token từ nối giả khi đếm.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

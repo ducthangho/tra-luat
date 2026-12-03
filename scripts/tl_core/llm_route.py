@@ -1928,8 +1928,10 @@ _RE_TOKEN_TU_NOI = re.compile(r"(?<!\w)(?:là|gồm)(?!\w)", re.IGNORECASE)
 
 
 def _dem_ung_vien(dau):
-    """#1604 r4: số token `là`/`gồm` (mọi hoa thường) NGOÀI ngoặc và cụm trích dẫn trong `dau`. Tuyến tính."""
-    ngoai = "".join(c if not trong else " " for _, c, trong in _quet(dau))
+    """#1604 r4: số token `là`/`gồm` (mọi hoa thường) NGOÀI ngoặc và cụm trích dẫn trong `dau`. Tuyến tính.
+    r7 (lượt 9 F2): nháy lửng giữa hai chữ (`O’Là`) thuộc TỪ — trên bản chiếu đếm nó thành một chữ, nên `Là` trong tên không
+    thành token riêng; văn bản và offset dùng để tách không đổi."""
+    ngoai = "".join(" " if trong else ("x" if c == "\u2019" and _nhay_lung(dau, i) else c) for i, c, trong in _quet(dau))
     return len(_RE_TOKEN_TU_NOI.findall(ngoai))
 
 
@@ -1949,9 +1951,18 @@ def _thuat_ngu_nhan(tn_nguon):
     return nhan
 
 
+# #1604 r7 (lượt 9 F1): GIÁ TRỊ số — số nguyên có dấu (`-3`), số có phần thập phân (`1.5`, `1,5`), số thập phân trong ngoặc
+# (`(1.5)`). Trùng hình dạng với ngữ pháp nhãn nhưng là thuật ngữ đã đạt trên master ⇒ GIÁ TRỊ thắng. Nhãn số thuần (`1.`, `(1)`,
+# `1)`) vẫn là nhãn: không có dấu, không có phần thập phân.
+_RE_GIA_TRI_SO = re.compile(r"[-–+]\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)+|\([-–+]?\d+(?:[.,]\d+)+\)")
+
+
 def _chi_nhan(tn):
-    """#1604 r6 (lượt 8 F2): `tn` bọc TRỌN đúng một nhãn điểm theo ngữ pháp `_RE_DIEM` (`a.`, `(a)`, `aa.`, `a.a.`, `1.`)."""
+    """#1604 r6 (lượt 8 F2): `tn` bọc TRỌN đúng một nhãn điểm theo ngữ pháp `_RE_DIEM` (`a.`, `(a)`, `aa.`, `a.a.`, `1.`) —
+    trừ GIÁ TRỊ số `_RE_GIA_TRI_SO` (r7, lượt 9 F1)."""
     s = tn.strip()
+    if _RE_GIA_TRI_SO.fullmatch(s):
+        return False
     m = _RE_DIEM.match(s + " ")
     return bool(s) and m is not None and m.end() >= len(s)
 

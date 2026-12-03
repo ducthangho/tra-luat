@@ -7,6 +7,9 @@
   dấu phẩy, "một số", "văn bản này", "luật này"); dấu thanh tách rời (chuẩn hoá NFC); nháy lửng `’` giữa hai chữ.
 - Khoản không có từ nối, hoặc ranh giới khoản không xác định được ⇒ rc 2 TRƯỚC khi gọi model (trước đây gọi model rồi rc 5).
 - Căn cứ: quét 558 văn bản kho nền (222 có Điều giải thích từ ngữ, 2.371 khoản) không gọi model.
+- r2 (sau cross-review Codex lượt 1, đặc tả `ops/specs/llm-tu-noi-bao-gom-r2.md`): "không/chưa (bao) gồm" là phủ định trong
+  thuật ngữ, không phải từ nối; phần đầu khoản đường thô chỉ khép tại "là"; `tu_noi` rỗng khai tường minh bị lệch (không thành
+  "là"); tiền kiểm đòi hai vế khác rỗng (cùng hàm với phép so); đường `.txt` chuẩn hoá NFC trước khi đọc số Điều.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

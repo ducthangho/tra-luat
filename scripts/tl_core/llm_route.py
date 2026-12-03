@@ -481,6 +481,13 @@ HE_THONG_KHAI_NIEM = (
 TU_NOI = ("là", "bao gồm", "gồm")
 
 
+def _tu_noi_khai(k):
+    """#1604: từ nối model khai (gộp khoảng trắng, viết thường). Mặc định "là" CHỈ khi khoá VẮNG hoặc null (kết quả lưu trước
+    #1604) — lượt 1 F3: chuỗi rỗng khai tường minh KHÔNG thành "là"."""
+    v = k.get("tu_noi")
+    return "là" if v is None else " ".join(str(v).split()).lower()
+
+
 def chuan_hoa_khai_niem(khai_niem):
     """Bỏ từ nối thừa ở đầu định nghĩa. Đo 24-11-2026: cùng prompt, đường `api` cắt
     đúng sau "là" còn đường `sub` giữ "là …" — cả hai đều qua phép kiểm chuỗi con cũ,
@@ -490,7 +497,7 @@ def chuan_hoa_khai_niem(khai_niem):
     for k in khai_niem:
         k["thuat_ngu"] = k["thuat_ngu"].strip()
         k["dinh_nghia"] = k["dinh_nghia"].strip()
-        tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()   # "Là" sau `:` (#1604) ⇒ "là"
+        tu = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"
         k["tu_noi"] = tu
         if tu in TU_NOI:
             m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"], re.IGNORECASE)
@@ -544,6 +551,7 @@ _RE_DIEM = re.compile("^(?:" + "|".join([
 # · trước từ nối được có `:` (`Dữ liệu số: là …`, ND 47/2020) hoặc `,` (`…, gồm: …`) — dấu ấy thuộc từ nối, không thuộc thuật
 #   ngữ; "Là" viết hoa CHỈ nhận ngay sau `:` (`Thu chế độ: Là …`, ND 233/2025);
 # · sau từ nối được có `:` mở danh sách điểm (`Vũ khí quân dụng bao gồm:`, Luật 42/2024) — dấu ấy không thuộc định nghĩa.
+_RE_PHU_DINH = re.compile(r"(?:^|\s)(?:không|chưa)[\s,:]*$", re.IGNORECASE)
 _RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?:\s|$)")
 _RE_MO_BANG_LA = re.compile(r"^là(?:\s|$)")
 # Câu dẫn của Điều "Giải thích từ ngữ" — r6 (lượt 6 F2, Review Rescue sau sáu lượt cùng lớp): DANH SÁCH CHO PHÉP NGUYÊN DÒNG.
@@ -615,7 +623,9 @@ def _mo_dau_nhieu_ve(t):
     · trong NHÁY mở ngay đầu thân: dấu kết nhãn (cùng `_la_dau_ket`) hay `)` lẻ.
     Thuật ngữ bọc nháy rồi tới từ nối (`“Hồ sơ” là …`), ngoặc chú thích sau từ đầu, gạch dính chữ được nhận. Tuyến tính."""
     m = _tu_noi(t)
-    het = m.start() if m else len(t)
+    # #1604 lượt 1 F1: chỉ từ nối "là" mới khép phần đầu — với "gồm"/"bao gồm" phần sau từ nối vẫn có thể mang nhãn điểm
+    # (`Nhóm gồm a. Hồ sơ là …`), nên xét CẢ dòng: không bao giờ lỏng hơn trước #1604.
+    het = m.start() if m and m.group("tu").lower() == "là" else len(t)
     cuoi = next((k for k in range(len(t) - 1, -1, -1) if t[k].isalnum()), -1)
     nhom_dau, co_tu, sau_tt = False, False, 0
     for i, c, sau, trich, _ in _quet_trang_thai(t):
@@ -1896,7 +1906,9 @@ def _tu_noi(txt):
             break
         dau.append(ln)
     dau = "\n".join(dau)
-    vi_tri_la = {m.start(): m for m in _RE_LA.finditer(dau)}
+    # #1604 lượt 1 F1: "không/chưa bao gồm", "không/chưa gồm" là cụm PHỦ ĐỊNH trong thuật ngữ, không phải từ nối định nghĩa.
+    vi_tri_la = {m.start(): m for m in _RE_LA.finditer(dau)
+                 if not (m.group("tu").lower() != "là" and _RE_PHU_DINH.search(dau[:m.start("tu")]))}
     for i, c, trong in _quet(dau):
         if trong:
             continue
@@ -1918,15 +1930,27 @@ def _thuat_ngu_nhan(tn_nguon):
     03-12-2026: ND 39/2019 đặt thuật ngữ trong ngoặc kép, model bỏ ngoặc ⇒ lệch 6/6. Không nới gì khác."""
     nhan = {tn_nguon}
     for mo, dong in _CAP_NHAY_KEP:
-        ruot = tn_nguon[len(mo):-len(dong)] if len(tn_nguon) > 2 and tn_nguon.startswith(mo) and tn_nguon.endswith(dong) else ""
-        if ruot.strip() and not any(q in ruot for q in '"\u201c\u201d'):
-            nhan.add(_gon(ruot))
+        if len(tn_nguon) > 2 and tn_nguon.startswith(mo) and tn_nguon.endswith(dong):
+            ruot = tn_nguon[len(mo):-len(dong)]
+            if ruot.strip() and not any(q in ruot for q in '"\u201c\u201d'):
+                nhan.add(_gon(ruot))
     return nhan
 
 
+def _hai_ve(k):
+    """#1604 lượt 1 F4: MỘT phép xác định ranh giới dùng chung cho tiền kiểm và phép so. Khoản `k` = `(số, chữ[, đầu khoản])`;
+    từ nối dò ở đầu khoản (#1525 r2 A3), hai vế cắt trên TOÀN khoản. Trả `(match, thuật_ngữ, định_nghĩa)` khi có từ nối và
+    HAI VẾ khác rỗng (lượt 4 Q1), ngược lại None."""
+    m = _tu_noi(k[2] if len(k) > 2 else k[1])
+    if not m:
+        return None
+    tn, dn = _gon(k[1][:m.start()]), _gon(k[1][m.end():])
+    return (m, tn, dn) if tn and dn else None
+
+
 def khoan_khong_tu_noi(khoan):
-    """#1604: số thứ tự (từ 1) các khoản KHÔNG có từ nối cấp khoản (`_tu_noi`) — chắc chắn lệch, biết TRƯỚC khi gọi model."""
-    return [i + 1 for i, k in enumerate(khoan) if not _tu_noi(k[2] if len(k) > 2 else k[1])]
+    """#1604: số thứ tự (từ 1) các khoản KHÔNG xác định được hai vế (`_hai_ve`) — chắc chắn lệch, biết TRƯỚC khi gọi model."""
+    return [i + 1 for i, k in enumerate(khoan) if not _hai_ve(k)]
 
 
 def lech_nguyen_van(khai_niem, van_ban, khoan=None):
@@ -1951,14 +1975,14 @@ def lech_nguyen_van(khai_niem, van_ban, khoan=None):
             # ⇒ không xác minh được ⇒ lệch (chặn, không nhận sai).
             # #1525 r2 (lượt 1 A3): khoản từ CẤU TRÚC mang `đầu khoản` (phần tử thứ ba) — dò từ nối CHỈ ở đó, không lấy "là"
             # của một điểm có nhãn ngoài mẫu `_RE_DIEM` (`A)`, `1.`…). Đầu khoản là tiền tố của khoản nên vị trí giữ nguyên.
-            m = _tu_noi(khoan[i][2] if len(khoan[i]) > 2 else khoan[i][1])
-            if m:
-                tn_nguon, dn_nguon = _gon(khoan[i][1][:m.start()]), _gon(khoan[i][1][m.end():])
+            hv = _hai_ve(khoan[i])
+            if hv:
+                m, tn_nguon, dn_nguon = hv
                 # #1604: từ nối model khai phải bằng từ nối của nguồn (vắng ⇒ "là", như kết quả lưu trước #1604).
                 tu_nguon = " ".join(m.group("tu").split()).lower()
-                tu = " ".join(str(k.get("tu_noi") or "là").split()).lower()
-                # Lượt 4 Q1: HAI VẾ phải khác rỗng — khoản mất phần đầu (chỉ còn "là …") từng qua với thuật ngữ "".
-                dung = (bool(tn_nguon and dn_nguon) and tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon
+                tu = _tu_noi_khai(k)
+                # Lượt 4 Q1 (hai vế khác rỗng) nay do `_hai_ve` bảo đảm — một chốt, dùng chung với tiền kiểm (#1604 F4).
+                dung = (tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon
                         and tu == tu_nguon)
         if not dung:
             lech.append(k.get("stt"))

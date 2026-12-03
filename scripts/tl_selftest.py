@@ -32305,14 +32305,20 @@ def run() -> int:
                            "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
             try:
                 _lr.duong_sub = _sub_gia
-                for _ten, _than in (("dat", "1. Dữ liệu số: là dữ liệu dạng số.\n2. Vũ khí bao gồm: súng, đạn.\n"
-                                            "3. Quy hoa\u0323ch la\u0300 vie\u0302\u0323c sa\u0306\u0301p xê\u0301p."),
-                                    ("khong_tu_noi", "1. Dữ liệu số là dữ liệu.\n2. Tỷ số được tính bằng phép chia."),
-                                    ("khong_ranh_gioi", "1. Dữ liệu số là dữ liệu:\na) văn bản;\nb) hình ảnh.")):
+                # Lượt 1 F2: tiêu đề "Điều" ở dạng NFD — số Điều phải đọc SAU NFC (sai --dieu ⇒ rc 2, không gọi model).
+                _H_nfd = _H.replace("Điều 3.", "Đie\u0302\u0300u 3.")
+                _dat = ("1. Dữ liệu số: là dữ liệu dạng số.\n2. Vũ khí bao gồm: súng, đạn.\n"
+                        "3. Quy hoa\u0323ch la\u0300 vie\u0302\u0323c sa\u0306\u0301p xê\u0301p.")
+                for _ten, _dau, _than, _dieu in (("dat", _H, _dat, None),
+                                                 ("khong_tu_noi", _H, "1. Dữ liệu số là dữ liệu.\n2. Tỷ số được tính bằng phép chia.", None),
+                                                 ("khong_ranh_gioi", _H, "1. Dữ liệu số là dữ liệu:\na) văn bản;\nb) hình ảnh.", None),
+                                                 ("thieu_ve", _H, "1. Dữ liệu số là dữ liệu.\n2. là phép chia.", None),
+                                                 ("nfd_tu_doc", _H_nfd, _dat, None),
+                                                 ("nfd_sai_dieu", _H_nfd, _dat, "4")):
                     _tep = _P378(_d) / f"{_ten}.txt"
-                    _tep.write_text(_H + _than, encoding="utf-8")
+                    _tep.write_text(_dau + _than, encoding="utf-8")
                     _n = len(_goi)
-                    _ns = _ty378.SimpleNamespace(sohieu=None, dieu=None, tep=str(_tep), thu_tu=None,
+                    _ns = _ty378.SimpleNamespace(sohieu=None, dieu=_dieu, tep=str(_tep), thu_tu=None,
                                                  model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
                     _o, _e = _io378.StringIO(), _io378.StringIO()
                     with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_e):
@@ -32325,7 +32331,10 @@ def run() -> int:
         _j = json.loads(_out) if _rc == 0 else {}
         return (_rc == 0 and _n == 1 and [k.get("tu_noi") for k in _j.get("khai_niem", [])] == ["là", "bao gồm", "là"]
                 and _ket["khong_tu_noi"][:2] == (2, 0) and "[2]" in _ket["khong_tu_noi"][3]
-                and _ket["khong_ranh_gioi"][:2] == (2, 0) and "ranh gioi khoan" in _ket["khong_ranh_gioi"][3])
+                and _ket["khong_ranh_gioi"][:2] == (2, 0) and "ranh gioi khoan" in _ket["khong_ranh_gioi"][3]
+                and _ket["thieu_ve"][:2] == (2, 0) and "[2]" in _ket["thieu_ve"][3]
+                and _ket["nfd_tu_doc"][:2] == (0, 1) and str(json.loads(_ket["nfd_tu_doc"][2]).get("dieu")) == "3"
+                and _ket["nfd_sai_dieu"][:2] == (2, 0))
     _t110("r1604_llm_khai_niem_tu_noi_va_chot_truoc_model", _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model)
 
     # Cross-review PR #1503 lượt 1 (Codex): F4 --out không đè khi rc 5 · F5 chuyển tiếp --config ·

@@ -3068,7 +3068,9 @@ def cmd_llm_khai_niem(a) -> int:
             if lr.vuot_ngan_sach(_tho):   # r36 (lượt 36): đo trên chữ GỐC (trước khi bỏ biên), cùng chốt với văn bản
                 print(f"[tl] {a.tep}: {lr.vuot_ngan_sach(_tho)} — khong goi model", file=sys.stderr)
                 return 2
-            van_ban = _tho.strip(" \t\r\n")
+            # #1604 lượt 1 F2: NFC NGAY sau khi đo ngân sách chữ gốc, TRƯỚC khi đọc số Điều — metadata, prompt và phép so
+            # dùng CÙNG một chuỗi.
+            van_ban = lr.chuan_nfc(_tho).strip(" \t\r\n")
         except UnicodeError as e:   # F12: tệp mã cũ ⇒ rc 2 kèm hướng dẫn, không traceback
             print(f"[tl] {a.tep} khong phai UTF-8 ({type(e).__name__}) — luu lai duoi dang UTF-8", file=sys.stderr)
             return 2

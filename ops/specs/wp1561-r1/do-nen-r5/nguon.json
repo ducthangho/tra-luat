@@ -1,0 +1,141 @@
+{
+  "measured_at_utc": "2026-12-03T05:51:03.137034+00:00",
+  "HEAD": "df4120ab7fce5a3646a8e967a0553c4491bb3cea",
+  "tree": "2f5f3b19c01d8a6adce68e67efd26696ee0d522e",
+  "r4_sha256": "97f9d50fb674c9c7661b36f2c785d2161334a292d6553382d25f46bd9f60fd52",
+  "HEAD_spec_matches_r4": true,
+  "working_spec_matches_r4": false,
+  "is_shallow": "false",
+  "origin_master_local": "f40e2f4885c5f3425504470fcc3355bb1be33ca4",
+  "remote_freshness": "chua_do_duoc: khong fetch/GET trong luot soan",
+  "ADR": {
+    "0053": {
+      "oid": "8ab100793df9831505f495543a74044b91c2c9ab",
+      "path": "docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    },
+    "0055": {
+      "oid": "d2e3052d479d140b7e7b91df41ec4914fab7d544",
+      "path": "docs/adr/0055-tran-loi-goi-codex-len-muoi.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    },
+    "0060": {
+      "oid": "36d7c5dcdcbbb27176b75135125b9009f9fe0587",
+      "path": "docs/adr/0060-dieu-kien-merge-va-moc-ready.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    }
+  },
+  "sources": {
+    "a819291bb08af5e72cdd833b86544ea48d97b1fd:ops/specs/wp1494-r1/SPEC.md": {
+      "sha256": "345520e199ba7072c2bea92b876a3db1877cabce7969f82a379bb078d1dc2e4d",
+      "bytes": 197024
+    },
+    "29a9ce373e0e72b1270cea5f05e3e306542434f0:ops/specs/wp1561-r1/SPEC.md": {
+      "sha256": "32c0fd59a169c190dfd514eed1257162fccb6250c796349f8e58c77910d890c9",
+      "bytes": 52571
+    },
+    "AGENTS.md": {
+      "sha256": "298c160fc1a7d342eb5948c251b1520be82e5518bf64425370b3c7d68a235d67"
+    },
+    "CLAUDE.md": {
+      "sha256": "473b967397b2db9f18467a83a6d0843d1d08c68181dd86dc7ea8583835b4682d"
+    },
+    "CONTEXT.md": {
+      "sha256": "ecafb22fce25d4f56db6ed75f8eaf0df502910ca8e242e10e3ee8270aa2efb5c"
+    },
+    "docs/PROTOCOL_DA_PHIEN.md": {
+      "sha256": "3453ab9b6d7d7d803c4f852a03e1179e65884230f1723a5ef1ca62a95d80e29a"
+    },
+    ".claude/skills/soan-spec/SKILL.md": {
+      "sha256": "15229522381a690e456028e74296b4171d271c07cfa7a7bf09976eb098ac6bb1"
+    },
+    ".claude/skills/work-packet/SKILL.md": {
+      "sha256": "6853f8766270de17522b041e25bb7ed1d6e1c0197caf77ebf6bfcafeeb041c71"
+    },
+    ".claude/skills/cross-review/SKILL.md": {
+      "sha256": "763958c6cccfa444ba712aab865e2396f064cbec2bceb101514a9c0736007dcc"
+    },
+    "docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md": {
+      "sha256": "7c191daba951ee7379177fe469bf34f045c6055b48989b386b9b956f02c0f4ac"
+    },
+    "docs/adr/0055-tran-loi-goi-codex-len-muoi.md": {
+      "sha256": "97777d13d0712adc1316775361a7dae957989a458b90ec2bb7de93f608334727"
+    },
+    "docs/adr/0060-dieu-kien-merge-va-moc-ready.md": {
+      "sha256": "ef4257e33c2989b68dbb4e296e4444b9b475885525604f4f5864dd52e4a220ca"
+    },
+    "docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md": {
+      "sha256": "eb3c65d5d390f1468bd79428c57e8fcd345615c8fcb7973ea044057199f97519"
+    },
+    "ops/specs/wp1561-r1/reviews/luot-1/VERDICT.md": {
+      "sha256": "2914cecaaf6783a3a44946650f54259fc9d5792ac1a24a91bfbac52e28fc3f1a"
+    },
+    "ops/specs/wp1561-r1/reviews/luot-2/VERDICT.md": {
+      "sha256": "35e18dcf0849d7e3c8b3b4018490c83a269958eb9fe2edf3eb1fb7f072c262df"
+    },
+    "ops/specs/wp1561-r1/reviews/luot-3/VERDICT.md": {
+      "sha256": "ea36a52b33b78f58ffd367e377d21cf5f1cead6039e4121a0237da340ec9a399"
+    },
+    "ops/specs/wp1561-r1/reviews/luot-4/VERDICT.md": {
+      "sha256": "5e8ca5cee05b5907b047e11acf8b60e4319e1e50b329c3ea00d7c3b9d5e25849"
+    }
+  },
+  "code": {
+    "ops/canh_tuoi_audit.py": {
+      "sha256": "14b5bea083d239fc94fcb3dcac61d419675421eef77b639dec736e238cd5e264",
+      "same_HEAD": true,
+      "same_695916e": true
+    },
+    "ops/canh_tuoi_audit_test.py": {
+      "sha256": "b76093710feeeffb8f2853304980d9cc5c6870cb4a945af35cae6d74ed3f48bb",
+      "same_HEAD": true,
+      "same_695916e": true
+    }
+  },
+  "rv5_lossy_comparisons": [
+    {
+      "line": 927,
+      "text": "        lu = {x[\"id\"]: (x[\"phan_quyet\"], x[\"ma\"], \"\".join({DAT: \"d\", KDD: \"k\"}.get(v[0], \"-\") for _, v in sorted(x[\"phep\"].items())))"
+    }
+  ],
+  "MOI": {
+    "base": [
+      "ops/canh_tuoi_audit_test.py",
+      "(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat\\nDOT BIEN: ([1-9]\\d*)/\\3 bi giet dung ly do\\nTU KIEM PHAN HANG: DAT \\(\\d+ dot bien\\)\\nTONG: DAT\\n?\\Z"
+    ],
+    "same_695916e": true,
+    "synthetic_counter_controls": [
+      {
+        "sample": "CA: 481/481 dat\nDOT BIEN: 293/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": true
+      },
+      {
+        "sample": "CA: 507/507 dat\nDOT BIEN: 344/344 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": true
+      },
+      {
+        "sample": "CA: 480/481 dat\nDOT BIEN: 293/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": false
+      },
+      {
+        "sample": "CA: 481/481 dat\nDOT BIEN: 292/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": false
+      }
+    ]
+  },
+  "O2b_r4_predicate": {
+    "sha256": "9c5fd62d07871f3175b96aa9e8cc5023ae75c52c0242c48311029acafc8dd223",
+    "line": 52,
+    "always_false": true
+  },
+  "limits": [
+    "Bam chung minh byte nguon, khong chung minh authority remote con tuoi",
+    "Gio/chi ngan sach lich su va Mission cai r5: chua_do_duoc"
+  ]
+}

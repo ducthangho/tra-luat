@@ -1,0 +1,27 @@
+{
+  "measured_at_utc": "2026-12-03T05:52:38.806537+00:00",
+  "counts": {
+    "new_case_functions": 26,
+    "old_C2_functions": 6,
+    "O14_is_in_C2": true,
+    "new_mutant_names_excluding_RV5": 50,
+    "new_pairs_excluding_RV5": 69,
+    "C2_mutant_names": 9,
+    "C2_mutant_case_pairs": 11,
+    "named_base_red": 22,
+    "named_base_green": 2,
+    "L9_unavailable_cases": 2
+  },
+  "fixture_hashes": {
+    "a": "cd3b8ea399c6205d6e57c6b52b574fe848d952a7c0b39de73e12849426e81b5e",
+    "b": "838a95290c186000d1dd190a0dba1eef7210e2de0d684857510bb3032091f281",
+    "d": "83cc63bc29386f1d5d9168957b1c088557cda789e3e3e2fb6fd4bab0852386e1"
+  },
+  "O8a_writer": {
+    "rc": 3,
+    "patch": 1,
+    "post": 1
+  },
+  "cleanup": true,
+  "rc": 0
+}

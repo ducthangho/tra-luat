@@ -1,0 +1,31 @@
+{
+  "measured_at_utc": "2026-12-03T05:56:01.528003+00:00",
+  "contract_sha256_before_evidence_section": "3d640a883dc487c6d20b685105c1e0a7f5a4fc3078a647f4a6fb00a86336b9bd",
+  "counts": {
+    "new_case_functions": 26,
+    "old_C2_functions": 6,
+    "O14_is_in_C2": true,
+    "new_mutant_names_excluding_RV5": 50,
+    "new_pairs_excluding_RV5": 69,
+    "C2_mutant_names": 9,
+    "C2_mutant_case_pairs": 11,
+    "named_base_red": 22,
+    "named_base_green": 2,
+    "L9_unavailable_cases": 2
+  },
+  "oracle_units": 28,
+  "all_pairs_including_C2_RV5": 81,
+  "new_vs_r4": {
+    "case_functions": 5,
+    "mutant_names": 16,
+    "mutant_case_pairs": 20
+  },
+  "pairs_match_exactly": true,
+  "base_injections_have_snapshots": true,
+  "parser_controls": "4/4",
+  "ADR_lines_unchanged": true,
+  "write_scope_ok": true,
+  "git_diff_check_rc": 0,
+  "limits": "khong approve, khong chung minh mutant H; khong kiem day du ngu nghia ngoai bang",
+  "rc": 0
+}

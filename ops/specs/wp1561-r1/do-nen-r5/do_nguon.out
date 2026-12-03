@@ -1,0 +1,61 @@
+{
+  "measured_at_utc": "2026-12-03T05:51:03.137034+00:00",
+  "HEAD": "df4120ab7fce5a3646a8e967a0553c4491bb3cea",
+  "r4_sha256": "97f9d50fb674c9c7661b36f2c785d2161334a292d6553382d25f46bd9f60fd52",
+  "HEAD_spec_matches_r4": true,
+  "working_spec_matches_r4": false,
+  "ADR": {
+    "0053": {
+      "oid": "8ab100793df9831505f495543a74044b91c2c9ab",
+      "path": "docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    },
+    "0055": {
+      "oid": "d2e3052d479d140b7e7b91df41ec4914fab7d544",
+      "path": "docs/adr/0055-tran-loi-goi-codex-len-muoi.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    },
+    "0060": {
+      "oid": "36d7c5dcdcbbb27176b75135125b9009f9fe0587",
+      "path": "docs/adr/0060-dieu-kien-merge-va-moc-ready.md",
+      "present_rc": 0,
+      "parent_rc": 128,
+      "first_parent_count": 1
+    }
+  },
+  "rv5_lossy_comparisons": [
+    {
+      "line": 927,
+      "text": "        lu = {x[\"id\"]: (x[\"phan_quyet\"], x[\"ma\"], \"\".join({DAT: \"d\", KDD: \"k\"}.get(v[0], \"-\") for _, v in sorted(x[\"phep\"].items())))"
+    }
+  ],
+  "MOI": {
+    "base": [
+      "ops/canh_tuoi_audit_test.py",
+      "(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat\\nDOT BIEN: ([1-9]\\d*)/\\3 bi giet dung ly do\\nTU KIEM PHAN HANG: DAT \\(\\d+ dot bien\\)\\nTONG: DAT\\n?\\Z"
+    ],
+    "same_695916e": true,
+    "synthetic_counter_controls": [
+      {
+        "sample": "CA: 481/481 dat\nDOT BIEN: 293/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": true
+      },
+      {
+        "sample": "CA: 507/507 dat\nDOT BIEN: 344/344 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": true
+      },
+      {
+        "sample": "CA: 480/481 dat\nDOT BIEN: 293/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": false
+      },
+      {
+        "sample": "CA: 481/481 dat\nDOT BIEN: 292/293 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (5 dot bien)\nTONG: DAT\n",
+        "matched": false
+      }
+    ]
+  }
+}

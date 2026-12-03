@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """NGUYÊN MẪU của đặc tả wp1610 — KHÔNG phải bản thi công. Dùng để đo số nền và chứng minh hợp đồng R1–R5 làm được.
 
-Dùng: chot_khop_ma.py --root <gốc kho> [--mien-rong] [--liet-ke] [--nhom-le]
-`--nhom-le` chỉ IN các khối có từ ba nhãn của cổng nằm ngoài mọi lời khai (phương án đã đo rồi bỏ, mục 15 của đặc tả); không đổi mã thoát.
+Dùng: chot_khop_ma.py --root <gốc kho> [--mien-rong] [--liet-ke]
 Thoát: 0 sạch · 9 lệch hoặc KHÔNG ĐO ĐƯỢC (dòng lỗi mở bằng `chot-khop-ma: KHÔNG ĐO ĐƯỢC:` khi không đo được).
+Mỗi mệnh đề của hợp đồng nằm trên một dòng riêng, để `ma_tran.py` gỡ đúng mệnh đề ấy bằng một phép thay chuỗi.
 """
 import argparse
 import ast
@@ -23,18 +23,24 @@ MIEN = (
     ("docs/adr/0064-nlm-tu-nap-lai-co-dieu-kien-phien-cloud.md", "D1–D3", 1, "quyết định D1–D3 của ADR-0064"),
     ("docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md", "K0–K7", 1, "giá trị mẫu trong ví dụ YAML (Q4)"),
 )
-BOC = r"[`*_]*"
-TRAI, PHAI = r"(?<!\w)", r"(?![0-9A-Za-z])"
-GACH = r"(?:[-‐-―−]+|~|…|\.\.\.?|→|->)"
-CHU_NOI = r"(?:đến|den|tới|toi|to|through|thru)"
-RE_DAI = re.compile(rf"{TRAI}{BOC}([KD])([0-9]+){BOC}(?:\s*{GACH}\s*|\s+{CHU_NOI}\s+){BOC}\1([0-9]+){BOC}{PHAI}"
-                    rf"|{TRAI}{BOC}([KD])([0-9]+){GACH}([0-9]+){BOC}{PHAI}")
-RE_KEM = re.compile(rf"\s*(?:và|\+|,|cùng|and|&)\s*{BOC}([KD])([0-9]+)([a-z]?){BOC}{PHAI}")
+BOC = r"`?"
+TRAI = r"(?<!\w)"
+PHAI = r"(?![0-9A-Za-z])"
+GACH = "-–—"
+HAU_TO_MUT = r"([a-z]?)"
+KHOANG = r"\s*"
+CHU_DAU_2 = r"\1"
+NOI_KEM = ("và", r"\+", ",")
+NOI_LK = (",", "/", "và")
+RE_DAI = re.compile(rf"{TRAI}{BOC}([KD])([0-9]+){HAU_TO_MUT}{BOC}(?:{KHOANG}[{GACH}]{KHOANG}|\s+đến\s+){BOC}{CHU_DAU_2}([0-9]+){HAU_TO_MUT}{BOC}{PHAI}")
+RE_KEM = re.compile(rf"\s*(?:{'|'.join(NOI_KEM)})\s*{BOC}([KD])([0-9]+)([a-z]?){BOC}{PHAI}")
 RE_NHAN = re.compile(rf"{TRAI}{BOC}([KD])([0-9]+)([a-z]?){BOC}{PHAI}")
-RE_NOI_LK = re.compile(r"\s*(?:,\s*và|,|/|và)\s*")
+RE_NOI_LK = re.compile(rf"\s*(?:{'|'.join(NOI_LK)})\s*")
 RE_NHAN_DAU = re.compile(r"([A-Z][0-9]+[a-z]?)(?: |\Z)")
-RE_DAU_DS = re.compile(r"\s*(?:[-*+]|[0-9]+[.)])\s+")
+RE_TIEU_DE = re.compile(r"\s{0,3}#{1,6}\s")
+RE_DAU_DS = re.compile(r"\s*-\s+")
 RE_TRICH = re.compile(r"\s*(?:>\s?)+")
+MA_HOA = "utf-8-sig"
 
 
 class KhongDo(Exception):
@@ -52,39 +58,75 @@ def _chuoi_dau(n):
     return None
 
 
-def _nhan(s, chu, cho):
+def _nhan(s, chu, cho, nhan):
     m = RE_NHAN_DAU.match(s) if s is not None else None
-    if not m or m.group(1)[0] != chu:
-        raise KhongDo(f"{cho}: không nhận ra nhãn chốt {chu} ở đầu {s!r}")
-    return m.group(1)
+    if not m:
+        raise KhongDo(f"{cho}: không nhận ra nhãn chốt ở đầu {s!r}")
+    if m.group(1)[0] != chu:
+        raise KhongDo(f"{cho}: nhãn {m.group(1)} không mang chữ cái {chu} của cổng")
+    nhan.add(m.group(1))
+
+
+def _duyet(f, vao_ham_long=True):
+    """Mọi nút của hàm `f` kèm nút cha; `vao_ham_long=False` thì dừng ở hàm lồng và lambda."""
+    hang = [(f, None)]
+    while hang:
+        n, cha = hang.pop()
+        yield n, cha
+        if vao_ham_long or n is f or not isinstance(n, (ast.FunctionDef, ast.Lambda)):
+            hang.extend((c, n) for c in ast.iter_child_nodes(n))
+
+
+def _gan_rong(n, cha, ong):
+    """`n` là đích gán của danh sách thiếu: chỉ nhận khi giá trị gán vào đúng vị trí ấy là `[]`."""
+    if isinstance(cha, ast.Assign) and cha.targets == [n]:
+        gt = cha.value
+    elif isinstance(cha, ast.Tuple) and isinstance(ong, ast.Assign) and ong.targets == [cha] and isinstance(ong.value, ast.Tuple) and len(ong.value.elts) == len(cha.elts):
+        gt = ong.value.elts[cha.elts.index(n)]
+    else:
+        return False
+    return isinstance(gt, ast.List) and not gt.elts
 
 
 def _gom(ham, ten, chu, ds, da_xem, nhan):
-    """Gom nhãn trong hàm mức module `ten`, với `ds` là tên biến giữ danh sách thiếu trong hàm ấy."""
+    """Gom nhãn trong hàm mức module `ten`, với `ds` là tên biến giữ danh sách thiếu trong hàm ấy. Đóng kín theo danh sách cho phép."""
     if (ten, ds) in da_xem:
         return
     da_xem.add((ten, ds))
-    for n in ast.walk(ham[ten]):
-        if not isinstance(n, ast.Call):
-            continue
-        cho = f"{ten} dòng {n.lineno}"
-        if isinstance(n.func, ast.Name) and n.func.id == GOM:
+    nut = list(_duyet(ham[ten], vao_ham_long=True))
+    cha_cua = {id(n): c for n, c in nut}
+    for n, cha in nut:
+        cho = f"{ten} dòng {getattr(n, 'lineno', '?')}"
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == GOM:
             if not (n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):
                 raise KhongDo(f"{cho}: đối số đầu của {GOM} không phải chuỗi hằng")
             if n.args[0].value:
-                nhan.add(_nhan(n.args[0].value, chu, cho))
-        elif isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.value.id == ds and n.func.attr in ("append", "extend"):
-            if len(n.args) != 1:
-                raise KhongDo(f"{cho}: {ds}.{n.func.attr} không có đúng một đối số")
-            nhan.add(_nhan(_chuoi_dau(n.args[0]), chu, cho))
-        elif isinstance(n.func, ast.Name) and n.func.id in ham and n.func.id != GOM:
-            vt = [i for i, x in enumerate(n.args) if isinstance(x, ast.Name) and x.id == ds]
-            tk = [k.arg for k in n.keywords if isinstance(k.value, ast.Name) and k.value.id == ds]
-            if vt or tk:
-                ts = [x.arg for x in ham[n.func.id].args.posonlyargs + ham[n.func.id].args.args]
-                if len(vt) + len(tk) != 1 or (vt and vt[0] >= len(ts)) or (tk and tk[0] is None):
-                    raise KhongDo(f"{cho}: không lần được tham số nhận {ds} của {n.func.id}")
-                _gom(ham, n.func.id, chu, ts[vt[0]] if vt else tk[0], da_xem, nhan)
+                _nhan(n.args[0].value, chu, cho, nhan)
+            elif any(isinstance(x, ast.Name) and x.id == ds for x in n.args):
+                raise KhongDo(f"{cho}: {GOM} nhãn rỗng mà ghi vào danh sách thiếu")
+        elif isinstance(n, ast.Name) and n.id == GOM:
+            if not (isinstance(cha, ast.Call) and cha.func is n):
+                raise KhongDo(f"{cho}: {GOM} được dùng ngoài lời gọi trực tiếp")
+        elif isinstance(n, ast.Name) and n.id == ds:
+            ong = cha_cua.get(id(cha))
+            if isinstance(n.ctx, ast.Store) and _gan_rong(n, cha, ong):
+                continue
+            if isinstance(n.ctx, ast.Load) and (isinstance(cha, (ast.If, ast.While)) and cha.test is n or isinstance(cha, ast.UnaryOp) and isinstance(cha.op, ast.Not)):
+                continue
+            if isinstance(n.ctx, ast.Load) and isinstance(cha, (ast.For, ast.comprehension)) and cha.iter is n:
+                continue
+            if isinstance(cha, ast.Attribute) and cha.attr in ("append", "extend") and isinstance(ong, ast.Call) and ong.func is cha and len(ong.args) == 1:
+                _nhan(_chuoi_dau(ong.args[0]), chu, cho, nhan)
+                continue
+            if isinstance(cha, ast.Call) and isinstance(cha.func, ast.Name) and n in cha.args and cha.func.id == GOM:
+                continue
+            if isinstance(cha, ast.Call) and isinstance(cha.func, ast.Name) and n in cha.args and cha.func.id in ham:
+                ts = [x.arg for x in ham[cha.func.id].args.posonlyargs + ham[cha.func.id].args.args]
+                if cha.args.index(n) >= len(ts):
+                    raise KhongDo(f"{cho}: không lần được tham số nhận {ds} của {cha.func.id}")
+                _gom(ham, cha.func.id, chu, ts[cha.args.index(n)], da_xem, nhan)
+                continue
+            raise KhongDo(f"{cho}: danh sách thiếu {ds} được dùng theo cách ngoài danh sách cho phép")
 
 
 def tap_chot(root: Path):
@@ -107,14 +149,18 @@ def tap_chot(root: Path):
                 if la_ap:
                     lenh = g.args[0].value
                     h = [k.value for k in g.keywords if k.arg == "help"]
-                    if lenh in helps or len(h) != 1 or not (isinstance(h[0], ast.Constant) and isinstance(h[0].value, str)):
-                        raise KhongDo(f"add_parser của {lenh} trùng, hoặc help không phải đúng một chuỗi hằng")
+                    if lenh in helps:
+                        raise KhongDo(f"add_parser của {lenh} trùng")
+                    if len(h) != 1 or not (isinstance(h[0], ast.Constant) and isinstance(h[0].value, str)):
+                        raise KhongDo(f"help của {lenh} không phải đúng một chuỗi hằng")
                     helps[lenh] = h[0].value
             elif g.func.attr == "set_defaults" and isinstance(g.func.value, ast.Name) and bien.get(g.func.value.id):
                 lenh = bien[g.func.value.id]
                 d = [k.value for k in g.keywords if k.arg == "fn"]
-                if lenh in fn or len(d) != 1 or not (isinstance(d[0], ast.Name) and d[0].id in ham):
-                    raise KhongDo(f"set_defaults(fn=…) của {lenh} trùng, hoặc không trỏ một hàm mức module")
+                if lenh in fn:
+                    raise KhongDo(f"set_defaults(fn=…) của {lenh} trùng")
+                if len(d) != 1 or not (isinstance(d[0], ast.Name) and d[0].id in ham):
+                    raise KhongDo(f"set_defaults(fn=…) của {lenh} không trỏ một hàm mức module")
                 fn[lenh] = d[0].id
     if set(helps) != lenh_cong or set(fn) != lenh_cong:
         raise KhongDo("thiếu add_parser hoặc set_defaults(fn=…) của một cổng")
@@ -137,11 +183,11 @@ def khoi_van(van: str):
             khoi.append(" ".join(" ".join(dang).split()))
             dang.clear()
 
-    for d in van.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+    for d in van.split("\n"):
         d = RE_TRICH.sub("", d, count=1) if RE_TRICH.match(d) else d
         if not d.strip():
             dong_lai()
-        elif d.lstrip().startswith("#"):
+        elif RE_TIEU_DE.match(d):
             dong_lai()
             dang.append(d)
             dong_lai()
@@ -154,23 +200,22 @@ def khoi_van(van: str):
     return [k for k in khoi if k]
 
 
-def _mo(chu, a, b):
-    rong = len(a) if (len(a) > 1 and a[0] == "0") or (len(b) > 1 and b[0] == "0") else 0
-    return {f"{chu}{i:0{rong}d}" for i in range(int(a), int(b) + 1)}
-
-
 def loi_khai(khoi: str):
-    """R2: mọi lời khai tập trong một khối ⇒ ([(chữ, frozenset nhãn, nguyên văn)], [khoảng đã nhận])."""
+    """R2: mọi lời khai tập trong một khối ⇒ [(chữ, frozenset nhãn hoặc None khi dải quá rộng, nguyên văn)]."""
     ra, che = [], []
     for m in RE_DAI.finditer(khoi):
-        chu, a, b = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), m.group(6))
-        if not int(a) < int(b) <= int(a) + 99:
+        chu, a, sa, b, sb = m.group(1), int(m.group(2)), m.group(3), int(m.group(4)), m.group(5)
+        if not a < b:
             continue
-        nhan, cuoi = _mo(chu, a, b), m.end()
+        nhan = None
+        if b - a <= 99:
+            nhan = {f"{chu}{i}" for i in range(a, b + 1)} | {f"{chu}{x}{s}" for x, s in ((a, sa), (b, sb)) if s}
+        cuoi = m.end()
         while (k := RE_KEM.match(khoi, cuoi)) and k.group(1) == chu:
-            nhan.add(k.group(1) + k.group(2) + k.group(3))
+            if nhan is not None:
+                nhan.add(k.group(1) + str(int(k.group(2))) + k.group(3))
             cuoi = k.end()
-        ra.append((chu, frozenset(nhan), khoi[m.start():cuoi]))
+        ra.append((chu, frozenset(nhan) if nhan is not None else None, khoi[m.start():cuoi]))
         che.append((m.start(), cuoi))
     chuoi, truoc = [], None
     for m in RE_NHAN.finditer(khoi):
@@ -184,27 +229,17 @@ def loi_khai(khoi: str):
         truoc = m
     for c in chuoi:
         if len(c) >= 3:
-            ra.append((c[0].group(1), frozenset(x.group(1) + x.group(2) + x.group(3) for x in c), khoi[c[0].start():c[-1].end()]))
-            che.append((c[0].start(), c[-1].end()))
-    return ra, che
-
-
-def nhom_le(khoi: str, che, tap):
-    """CHẨN ĐOÁN (không thuộc hợp đồng): nhãn của cổng nằm ngoài mọi lời khai; từ ba nhãn khác nhau cùng chữ trong một khối."""
-    ra = []
-    for chu in sorted(tap):
-        ds = [m for m in RE_NHAN.finditer(khoi) if m.group(1) == chu and (chu + m.group(2) + m.group(3)) in tap[chu]
-              and not any(a <= m.start() < b for a, b in che)]
-        if len({m.group(2) + m.group(3) for m in ds}) >= 3:
-            ra.append((chu, " ".join(dict.fromkeys(chu + m.group(2) + m.group(3) for m in ds))))
+            ra.append((c[0].group(1), frozenset(x.group(1) + str(int(x.group(2))) + x.group(3) for x in c), khoi[c[0].start():c[-1].end()]))
     return ra
 
 
 def tep_pham_vi(root: Path):
     """R4: danh sách tệp văn bản thuộc phạm vi."""
     proto, adr = root / PROTO, root / "docs/adr"
-    if not proto.is_file() or not adr.is_dir():
-        raise KhongDo(f"thiếu {PROTO} hoặc docs/adr/")
+    if not proto.is_file():
+        raise KhongDo(f"thiếu {PROTO}")
+    if not adr.is_dir():
+        raise KhongDo("thiếu docs/adr/")
     ds = [proto, *sorted(p for p in adr.rglob("*.md"))]
     for goc in (".claude/skills", ".agents/skills"):
         ds += sorted((root / goc).glob("*/SKILL.md"))
@@ -220,27 +255,27 @@ def kiem(root: Path, mien=MIEN):
     nguon = []
     for p in tep_pham_vi(root):
         try:
-            nguon.append((p.relative_to(root).as_posix(), p.read_bytes().decode("utf-8")))
+            nguon.append((p.relative_to(root).as_posix(), p.read_bytes().decode(MA_HOA)))
         except (OSError, UnicodeDecodeError) as ex:
             raise KhongDo(f"{p.relative_to(root).as_posix()}: {type(ex).__name__}")
     nguon += [(f"{TEP_CONG}#help:{lenh}", h) for lenh, h in sorted(helps.items())]
-    loi, la, chi_tiet, le = [], {}, [], []
+    loi, la, chi_tiet = [], {}, []
     khop = {(ten, chu): 0 for ten, _ in nguon for chu in tap}
     for ten, van in nguon:
         for k in khoi_van(van):
-            lk, che = loi_khai(k)
-            for chu, nhan, nv in lk:
+            for chu, nhan, nv in loi_khai(k):
                 dung = nhan == tap[chu]
-                chi_tiet.append((ten, nv, "khớp" if dung else "lệch"))
+                chi_tiet.append((ten, chu, nv, "khớp" if dung else "lệch"))
                 if dung:
                     khop[(ten, chu)] += 1
                 else:
                     la[(ten, nv)] = la.get((ten, nv), 0) + 1
-            le += [(ten, nv) for _, nv in nhom_le(k, che, tap)]
     da_mien = 0
     for ten, nv, so, _ in mien:
         co = la.pop((ten, nv), 0)
-        if co != so:
+        if co > so:
+            loi.append(f"R3 bảng miễn: {ten}: `{nv}` khai {so} lần, đo được {co}")
+        if co < so:
             loi.append(f"R3 bảng miễn: {ten}: `{nv}` khai {so} lần, đo được {co}")
         da_mien += co
     for (ten, nv), so in sorted(la.items()):
@@ -251,7 +286,7 @@ def kiem(root: Path, mien=MIEN):
             if not khop[(ten, chu)]:
                 loi.append(f"R5 {ten}: không có lời khai nào khớp tập chốt của {lenh} {sorted(tap[chu])}")
     tong = {chu: sum(v for (_, c), v in khop.items() if c == chu) for chu in tap}
-    return tap, tong, da_mien, loi, chi_tiet, len(nguon), le
+    return tap, tong, da_mien, loi, chi_tiet, len(nguon)
 
 
 def main():
@@ -259,21 +294,17 @@ def main():
     ap.add_argument("--root", required=True)
     ap.add_argument("--mien-rong", action="store_true")
     ap.add_argument("--liet-ke", action="store_true")
-    ap.add_argument("--nhom-le", action="store_true")
     a = ap.parse_args()
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
     try:
-        tap, khop, da_mien, loi, ct, so_nguon, le = kiem(Path(a.root), () if a.mien_rong else MIEN)
+        tap, khop, da_mien, loi, ct, so_nguon = kiem(Path(a.root), () if a.mien_rong else MIEN)
     except KhongDo as ex:
         print(f"chot-khop-ma: KHÔNG ĐO ĐƯỢC: {ex}", file=sys.stderr)
         return RC_ADR
     if a.liet_ke:
-        for ten, nv, kq in ct:
-            print(f"  {kq}\t{ten}\t{nv}")
-    if a.nhom_le:
-        for ten, nv in le:
-            print(f"  nhóm lẻ\t{ten}\t{nv}")
+        for ten, chu, nv, kq in ct:
+            print(f"  {kq}\t{chu}\t{ten}\t{nv}")
     for x in loi:
         print(f"  LỆCH  {x}", file=sys.stderr)
     tom = "; ".join(f"{lenh} {len(tap[chu])} chốt, {khop[chu]} lời khai khớp" for lenh, chu in CONG)

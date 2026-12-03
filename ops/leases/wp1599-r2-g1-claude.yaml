@@ -1,0 +1,72 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1599
+packet_id: wp1599
+spec_packet_id: CI-DUONG-NHANH-HAN-CHO-BANG-CHUNG
+mission_issue: 1236
+revision: 2
+generation: 1
+lease_id: wp1599-r2-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+environment_ghi_chu: 'mã + gate Linux trong container cloud; đo ADR-0060 M3 trên Windows local DESKTOP-T9R33P2 qua Desktop Commander theo ADR-0057/0058/0059.'
+windows: required
+reviewer: codex
+reviewer_fallback: 'claude, context đọc-chỉ độc lập, khai same-provider'
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_path: ops/specs/wp1599-r2.md
+spec_ref: 'ops/wp1599-spec @ fc0da49681273bd25e174b03c5da303fdb9339b6, blob 0a1d86d773918c5e51a52213776cfd23dce5cde4'
+spec_hash: c8c69fa5ff1bcc8d871a89acb892b8585214bc2db4c74785b940f5d85cda50ca
+spec_sha256_required: c8c69fa5ff1bcc8d871a89acb892b8585214bc2db4c74785b940f5d85cda50ca
+spec_duyet: 'chủ kho chọn "Duyệt băm wp1599 r2" cho câu hỏi nêu băm c8c69fa5ff1bcc8d871a89acb892b8585214bc2db4c74785b940f5d85cda50ca trong phiên session_015Gtxra5FakNRRqyfJZHg8X, 03-12-2026 ~10:1xZ, sau đề xuất băm https://github.com/ducthangho/tra-luat/issues/1599#issuecomment-7374544084; Q6 "Vá gọn F12/F14, khai phần còn lại (Recommended)".'
+write_set:
+- ops/ci_duong_nhanh_test.py
+- ops/leases/wp1599-r2-g1-claude.yaml
+write_set_hash: b4286fe30d8b81d51ab50f92d1ced47da37b41e035017b90884bfa53ef8d50ee
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+effective_write_set_ghi_chu: 'đặc tả khai một tệp mã; tệp lease là sổ sách của chính lease (ADR-0062 N4).'
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-03T10:02:07Z'
+  goc_quet: 'git fetch đủ refs/heads/*; python3 ops/lease_publish.py ai-dang-giu ops/ci_duong_nhanh_test.py'
+  ket_qua: 'NGƯỜI_GIỮ 1: wp1599-r1-g1-claude — lease r1 của chính packet, được thay bằng lease này (bia mộ hai chiều). origin/master tiến tới 24d624aa0e043119f8998031c6e70a76e8274b28; git diff f40e2f4..24d624a trên ops/ci_duong_nhanh_test.py, ops/ci_duong_nhanh.py, ops/bash_nen.py, .claude/dev/packet_loop_test*.py, .github/workflows/ci.yml = 0 thay đổi.'
+branch: claude/wp1599-ci-duong-nhanh-han-cho
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+start_from_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+reviewed_sha_required: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+reviewed_sha_required_nghia: 'Chưa có head ứng viên đã push; mọi verdict neo exact head THẬT. Ứng viên dựng thử cục bộ chưa push lúc cấp: be3bd68455d0a9c0f7863b63705648799a4d1e1f.'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1599
+granted_on_instruction_readback: 'chủ kho 03-12: "Giao phiên kế nhiệm đi, phiên này làm tiếp"; vòng 1 Q1–Q5 "Đồng ý theo khuyến nghị"; Q6 "Vá gọn F12/F14, khai phần còn lại (Recommended)"; "Duyệt băm wp1599 r2".'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, sửa ngoài write set (packet_loop_test*.py, ci_duong_nhanh.py, ci.yml).'
+recorded_by: 'phiên session_015Gtxra5FakNRRqyfJZHg8X'
+recorder_is_executor: true
+recorder_ghi_chu: 'Phiên này ghi lease và thi công theo chỉ thị trực tiếp của chủ kho trong chat; lease KHÔNG tự cấp.'
+thay_the_cho: [wp1599-r1-g1-claude]
+thay_the_cho_ghi_chu: 'lease r1 còn hạn nên thu hồi bằng bia mộ hai chiều: tệp r1 mang da_bi_thay_the: wp1599-r2-g1-claude. Revision mới theo §3.2 vì review lượt 1 (run b1b206c9) cho F10–F14 ⇒ checkpoint E1 (#1599 issuecomment-7374018634), chủ kho chọn Q6(i).'
+leased_at_utc: '2026-12-03T10:02:07Z'
+heartbeat_at: '2026-12-03T10:02:07Z'
+lease_until: '2026-12-03T18:02:07Z'
+lease_expires_at_utc: '2026-12-03T18:02:07Z'
+lease_until_ghi_chu: '8h; rút hạn sau land.'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls: {used: 1, reserved: 2, limit: 10}
+budget_ghi_chu: 'trần 10 theo dòng khai ADR-0055 hợp lệ (r2 giữ nguyên dòng khai); đã dùng 1 lời gọi (review offline lượt 1, run b1b206c9). reserved 2 theo ADR-0041. Trần vòng 10 theo ADR-0048.'
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; packet chạm E5 (khai fail-closed) nên merge cần chủ kho audit đúng head.'

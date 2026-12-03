@@ -11429,6 +11429,8 @@ def _postimage1174(c):
 def _a1174(c):
     from datetime import datetime, timezone
     m = _module1174(c)
+    # v1613 (run 47140816752: TEMP 8.3 `RUNNER~1` khac ten dai sau resolve()) — moi duong dan enrollment
+    # phai dung tu CUNG goc da resolve, khong tron c.tmp tran voi root.
     root = str(c.tmp.resolve())
     registration = dict(schema="wp1174_registration.v1", mission=1172, mission_revision=11,
         mission_plan_sha256="1" * 64, packet=1174, revision=7, generation=5,
@@ -11440,9 +11442,9 @@ def _a1174(c):
         packet=1174, contract_id="target-r7", revision=7, generation=5, base="5" * 40,
         enrollment=dict(id="enrollment-1", binding_sha256="a" * 64, coordinator_id="coordinator-1", boot_id="boot-1",
             root=root, root_device=1, root_inode=2, mount_id="3", mount_device="0:1", filesystem="ext4", magic=0xEF53,
-            state_path=str(c.tmp / "wp1174.json"), witness_path=str(c.tmp / "witness.json"), lock_path=str(c.tmp / "fixed.lock"),
-            initial_state_path=str(c.tmp / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
-            private_seed_path=str(c.tmp / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
+            state_path=str(Path(root) / "wp1174.json"), witness_path=str(Path(root) / "witness.json"), lock_path=str(Path(root) / "fixed.lock"),
+            initial_state_path=str(Path(root) / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
+            private_seed_path=str(Path(root) / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
             git_root=root, journal_root=root, g0=5, origin="fresh_init", initial_state_projection={},
             producer_handoffs=["owner-confirmed-producer-set"], quiescent=True),
         lineage=dict(predecessor_generation=None, source_path=None, source_sha256=None), operation=None,
@@ -12324,6 +12326,24 @@ CASES += [("wp1174_status_closed", _status1174), ("wp1174_profile_unsupported", 
           ("wp1174_adopt_postimage_all", _postimage1174)]
 CASES += [("wp1174_admission_" + name, _admission_case1174(name)) for name in
           ("valid", "file_bytes", "oid_path_hash", "expired_revoked", "candidate_root", "wrong_scope", "unresolved")]
+def r1613_admission_tmp_khong_chinh_tac(c):
+    """v1613 (run 47140816752): TEMP 8.3 tren Windows lam c.tmp != c.tmp.resolve(); fixture tron hai dang
+    thi `journal Packet path` tu choi admission HOP LE. Dung bi danh (symlink, loi thi junction) de ep cung
+    tinh huong tren MOI nen; khong dung duoc bi danh thi DO (khong duoc tha)."""
+    import os
+    real = (c.tmp / "r1613-that-dai").resolve()
+    real.mkdir()
+    alias = c.tmp / "r1613-bi-danh"
+    try:
+        os.symlink(real, alias, target_is_directory=True)
+    except OSError:
+        import _winapi  # chi Windows; nen khac da tao duoc symlink o tren
+        _winapi.CreateJunction(str(real), str(alias))
+    assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: bi danh khong doi chuoi khi resolve()"
+    _admission_case1174("valid")(Ctx(c.script, alias))
+
+
+CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]
 CASES += [("wp1174_source_" + name, _source1174(name)) for name in
           ("active_positive", "backup", "ahead", "foreign_path", "generation_revision", "legacy_branch")]
 CASES.append(("wp1174_durability_legacy_tombstone", _tombstone1174))

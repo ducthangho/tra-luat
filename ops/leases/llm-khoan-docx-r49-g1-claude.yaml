@@ -295,3 +295,5 @@ review_calls_limit: 49
 review_calls_used_truoc: 48
 inference_calls_limit: 0
 review_calls_ghi_chu: 'Tong da dung 48/48 toi r48 (loi goi 48 = review offline luot 47 tren 558e6c0). Chu kho 03-12-2026 sau luot 47: Va docstring, tran 49 - mot luot review offline cuoi tren dung head land. Lop can-tai-nguyen-doc-nguon chuyen Issue #1571 (mien tru chu kho #1525 comment 7210498899).'
+da_bi_thay_the: llm-khoan-docx-r50-g1-claude
+da_bi_thay_the_ly_do: 'Review offline luot 48 (loi goi 49); revision r50 (ops/specs/llm-khoan-docx-r50.md): va lop P3 dong-bo-tran-review.'

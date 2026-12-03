@@ -165,9 +165,17 @@ trang_thai_packet:
     ta neo SHA. (6) muc tieu: tai lieu khop ma (reviewer doi chieu tung ve voi packet_loop.py). (7) tran: 4/6 tep, 9/450 dong.
   canh_bao_cho_chu_kho: >-
     (i) Duong human audit cua K4 khong dung duoc khi audit dang sau push; packet nao `human_audited` ma muon dung duong ay phai de chu kho audit
-    SHA cuc bo TRUOC push. (ii) ops-thu-hoi-admission startup_failure toan kho chua ai xu ly. (iii) Model/effort thuc phuc vu cua cac luot review
-    khong do duoc.
+    SHA cuc bo TRUOC push. (ii) ops-thu-hoi-admission startup_failure toan kho chua ai xu ly. (iii) Model/effort thuc phuc vu cua review Claude
+    truoc push khong do duoc; cua luot Codex thi do duoc (xem review_codex_phuc_vu).
 
 khong_do_duoc:
   - 'Ai bam merge (merged_by la danh tinh token).'
-  - 'Model/effort thuc phuc vu cua review Claude va Codex.'
+  - 'Model/effort thuc phuc vu cua review Claude truoc push: ho so nay khong co hien vat nao ghi chung (verdict 7378309874 chi ghi provider claude).'
+
+review_codex_phuc_vu:
+  model: gpt-6-astra
+  effort: high
+  nguon: >-
+    measured — kiem-merge/offline-run.json: model_phuc_vu_trang_thai DO_DUOC (moi su kien response.created cua run 83487c2f ghi model
+    gpt-6-astra), effort_phuc_vu_trang_thai DO_DUOC (effort_phuc_vu [high]).
+  gioi_han: 'Do tu su kien do Codex CLI tra ve, launcher ghi lai; khong co xac nhan doc lap phia nha cung cap.'

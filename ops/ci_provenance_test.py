@@ -11,7 +11,8 @@ r4: REST giả giữ `steps[]` dựng MỘT lần từ log + workflow đang gi�
 Ra: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (k dot bien)` · `TONG: DAT`.
 #1322: dòng đầu `TIEN TRINH: n`; vòng đột biến chạy `n` luồng (`CI_PROVENANCE_TIEN_TRINH`), kết quả in theo thứ tự `DOT_BIEN`.
 """
-import ast, collections, contextlib, warnings, hashlib, importlib.util, io, json, os, platform, random, re, subprocess, sys, tempfile, types, urllib.error, urllib.parse, urllib.request
+import ast, collections, contextlib, warnings, hashlib, secrets, importlib.util, io, json, os, platform, random, re, subprocess, sys, tempfile, types, urllib.error, urllib.parse, urllib.request
+import inspect
 from pathlib import Path
 from unittest import mock
 
@@ -26,6 +27,11 @@ HERE = Path(__file__).resolve().parent
 ROOT_THAT = HERE.parent
 MA = Path(os.environ.get("CI_PROVENANCE_MA") or HERE / "ci_provenance.py")
 CI_DANG_KY = ROOT_THAT / ".claude/dev/ci_dang_ky_test.py"
+# wp1463 (PR2, SPEC r11): cờ nhẹ, kênh kết quả con, và bản registry mà ca K4/K6/K8 nạp. Bản sao test (đột biến `DOT_BIEN_TEST`)
+# nằm ở thư mục tạm nên cha truyền gốc kho THẬT qua `BIEN_KHO`; đột biến dữ liệu registry đi qua `BIEN_DANG_KY`.
+BIEN_NHE, BIEN_KQ_CA, BIEN_KQ_PHIEN = "CI_PROVENANCE_KHONG_DOT_BIEN", "CI_PROVENANCE_KET_QUA_CA", "CI_PROVENANCE_KET_QUA_PHIEN"
+BIEN_KHO, BIEN_DANG_KY, BO = "CI_PROVENANCE_KHO", "CI_PROVENANCE_DANG_KY", "ops/ci_provenance_test.py"
+DANG_KY_THAT = Path(os.environ.get(BIEN_KHO) or ROOT_THAT) / ".claude/dev/ci_dang_ky_test.py"
 H = "b27fe85c9e9593ddbb059808fe4347fe1bd267be"
 P1, P2, TREE = "5618020a67709ca6f2c93138905df0aa8d9c2df6", "400589368e09ab2ee0e734b7af08b93478035503", "857bc47e6bc5f0024e442b400819ac51286dfc55"
 GIT = {H: {"tree": TREE, "parents": [P1, P2]}}
@@ -1446,23 +1452,23 @@ def c63_ban_goc_mot_lan_moi_ca():   # #997 hậu merge: bản gốc chạy MỘT
     goi = []
     def gia(ten_ca, ma):
         goi.append((ten_ca, Path(ma).name))
-        return (0, "") if Path(ma).name == "goc.py" else (3, f"DO:{ten_ca}: x")
+        return (0, "", "hoan_tat") if Path(ma).name == "goc.py" else (3, f"DO:{ten_ca}: x", "hoan_tat")
     nhom = [d for d in DOT_BIEN if d[3] == "c34"][:2]
     bang(len(nhom) == 2, f"cần 2 mục đột biến nhắm c34, có {len(nhom)}")
     with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".chay_con", side_effect=gia):
         hang = [chay_dot_bien(*d)[0] for d in nhom]
     bang(hang == ["GIET", "GIET"] and [x for x in goi if x[1] == "goc.py"] == [("c34_git_blob_that", "goc.py")]
          and sum(x[1] != "goc.py" for x in goi) == 2, f"bản gốc phải chạy đúng 1 lần cho 2 mục: {hang} {goi}")
-    with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".chay_con", return_value=(3, "DO:c34_git_blob_that: goc do")) as cc:
+    with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".chay_con", return_value=(3, "DO:c34_git_blob_that: goc do", "hoan_tat")) as cc:
         hang = [chay_dot_bien(*d)[0] for d in nhom]
     bang(hang == ["HONG", "HONG"] and cc.call_count == 1, f"bản gốc đỏ ⇒ MỌI mục HONG, chạy gốc 1 lần: {hang} {cc.call_count}")
     with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".chay_con",   # Codex lượt 1 P3: KHOÁ gồm CẢ ca lẫn nội dung bản gốc
-                                                       side_effect=lambda t, ma: (0, f"{t}:{Path(ma).read_text(encoding='utf-8')}")) as cc:
+                                                       side_effect=lambda t, ma: (0, f"{t}:{Path(ma).read_text(encoding='utf-8')}", "hoan_tat")) as cc:
         kq = [nen_cua(t, g)[1] for t, g in (("ca_a", "x"), ("ca_a", "y"), ("ca_b", "x"), ("ca_a", "x"), ("ca_b", "x"))]
     bang(kq == ["ca_a:x", "ca_a:y", "ca_b:x", "ca_a:x", "ca_b:x"] and cc.call_count == 3, f"khoá cache (ca, nội dung): {kq} {cc.call_count}")
     with mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("python", 300)):
         try:
-            rc, ra = chay_con("c34_git_blob_that", HERE / "ci_provenance.py")
+            rc, ra, _ = chay_con("c34_git_blob_that", HERE / "ci_provenance.py")
         except subprocess.TimeoutExpired:
             rc, ra = None, "TimeoutExpired lọt khỏi chay_con"
     bang(rc == 124 and "QUA_HAN:c34_git_blob_that" in ra and phan_hang(rc, ra, "c34_git_blob_that") == "HONG", f"quá hạn ⇒ 124/HONG: {rc} {ra}")
@@ -1552,22 +1558,30 @@ def c65_chay_theo_thu_tu():   # #1322 M4/A3: thứ tự xong bị ĐẢO ⇒ đ�
 
 @ca
 def c66_mien_sai_chan_truoc_moi_ca():   # #1322 A2: giá trị lạ ⇒ rc≠0 TRƯỚC khi chạy ca nào
-    with mock.patch.dict(os.environ, {BIEN_TIEN_TRINH: "0"}), mock.patch(__name__ + ".chay_ca", return_value=(0, "")) as cc, \
-            mock.patch(__name__ + ".lam_nong_nen"), mock.patch(__name__ + ".chay_dot_bien", return_value=("GIET", "")), \
-            mock.patch(__name__ + ".chay_dot_bien_test", return_value=("GIET", "")), \
+    with mock.patch.dict(os.environ, {BIEN_TIEN_TRINH: "0"}), mock.patch(__name__ + ".chay_ca_a3", return_value=(0, "", "hoan_tat", "passed")) as cc, \
+            mock.patch(__name__ + ".lam_nong_nen"), mock.patch(__name__ + ".chay_dot_bien", return_value=("GIET", "", "hoan_tat")), \
+            mock.patch(__name__ + ".chay_dot_bien_test", return_value=("GIET", "", "hoan_tat")), \
+            mock.patch(__name__ + ".chay_dot_bien_dk", return_value=("GIET", "", "hoan_tat")), \
             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as loi:
         rc = main([])
     bang(rc == 2 and cc.call_count == 0 and BIEN_TIEN_TRINH in loi.getvalue(), f"rc={rc}, số ca đã chạy {cc.call_count}")
-    # review lượt 1 F3 + lượt 5 F3b/F3c: kết quả phải khớp KẾ HOẠCH (tên, thứ tự, số lần) — thiếu, lặp, đảo, rỗng ⇒ TONG: DO
+    # review lượt 1 F3 + lượt 5 F3b/F3c: kết quả phải khớp KẾ HOẠCH (tên, thứ tự, số lần) — thiếu, lặp, đảo, rỗng ⇒ TONG: DO.
+    # wp1463 r13 (PR2-S17): công thức cũ `cong_thuc_cu` được quan sát ĐỘC LẬP với kết cục gộp — thiếu một việc (T8) và đảo thứ
+    # tự (T18) phải ra False ở chính hàm ấy; kết cục gộp (`main`) phải không xanh cho danh sách hỏng và xanh cho nền khoẻ (T19).
     for ten_kq, rc_mong in ((("m1", "m2"), 0), (("m2",), 1), (("m1",), 1), ((), 1), (("m1", "m1"), 1), (("m2", "m1"), 1),
                             (("m1", "m2", "m2"), 1)):
-        with mock.patch.dict(os.environ, {BIEN_TIEN_TRINH: "2"}), mock.patch(__name__ + ".chay_ca", return_value=(0, "")), \
-                mock.patch(__name__ + ".TU_KIEM", ()), mock.patch(__name__ + ".DOT_BIEN", (("m1",),)), \
-                mock.patch(__name__ + ".DOT_BIEN_TEST", (("m2",),)), \
-                mock.patch(__name__ + ".chay_vong_dot_bien", return_value=[(t, "GIET", "") for t in ten_kq]), \
+        with mock.patch.dict(os.environ, {BIEN_TIEN_TRINH: "2"}), mock.patch(__name__ + ".chay_ca_a3", return_value=(0, "", "hoan_tat", "passed")), \
+                mock.patch(__name__ + ".TU_KIEM", (("tk1", "", "", "c00", "GIET"),)), mock.patch(__name__ + ".DOT_BIEN", (("m1",),)), \
+                mock.patch(__name__ + ".DOT_BIEN_TEST", (("m2",),)), mock.patch(__name__ + ".DOT_BIEN_DK", ()), \
+                mock.patch(__name__ + ".chay_tu_kiem", return_value=[("tk1", "GIET", "hoan_tat")]), \
+                mock.patch(__name__ + ".chay_vong_dot_bien", return_value=[(t, "GIET", "", "hoan_tat") for t in ten_kq]), \
                 contextlib.redirect_stdout(io.StringIO()) as ra:
+            os.environ.pop(BIEN_NHE, None)   # ca này đo lượt ĐỦ dù bộ đang chạy ở chế độ nhẹ
             rc = main([])
+            cu = cong_thuc_cu(list(CA), DOT_BIEN, [("tk1", "GIET")], ["m1", "m2"], [(t, 0) for t in CA], [(t, "GIET", "") for t in ten_kq],
+                              [("tk1", "GIET", "hoan_tat")], {})["ok"]
         bang(rc == rc_mong and ra.getvalue().endswith(f"TONG: {'DO' if rc_mong else 'DAT'}\n"), f"kết quả {ten_kq!r} cho kế hoạch m1,m2: rc={rc}")
+        bang(cu is (rc_mong == 0), f"công thức cũ trên kết quả {ten_kq!r} phải ra {rc_mong == 0}, được {cu!r}")
 
 @ca
 def c67_lam_nong_truoc_vong_dot_bien():   # #1322 M2, review lượt 1 F2: bản gốc của MỌI ca đích (cả `DOT_BIEN_TEST`) xong TRƯỚC đột biến đầu tiên, mỗi khoá một lần
@@ -1579,8 +1593,9 @@ def c67_lam_nong_truoc_vong_dot_bien():   # #1322 M2, review lượt 1 F2: bản
         def con(ten_ca, loai):
             with khoa:
                 nhat_ky.append((loai, ten_ca))
-            return (0, "") if loai == "goc" else (3, f"DO:{ten_ca}: x")
+            return (0, "", "hoan_tat") if loai == "goc" else (3, f"DO:{ten_ca}: x", "hoan_tat")
         with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".DOT_BIEN", nhom), mock.patch(__name__ + ".TU_KIEM", ()), \
+                mock.patch(__name__ + ".DOT_BIEN_DK", ()), \
                 mock.patch(__name__ + ".DOT_BIEN_TEST", DOT_BIEN_TEST[:1]), \
                 mock.patch(__name__ + ".chay_con", side_effect=lambda t, ma: con(t, "goc" if Path(ma).name == "goc.py" else "db")), \
                 mock.patch(__name__ + ".chay_con_ban_test", side_effect=lambda t, ban: con(t, "db")):
@@ -1591,7 +1606,7 @@ def c67_lam_nong_truoc_vong_dot_bien():   # #1322 M2, review lượt 1 F2: bản
         bang(sorted(goc) == sorted(dich), f"n={n}: mỗi ca đích chạy bản gốc ĐÚNG một lần: {goc}")
         bang({loai for loai, _ in nhat_ky[:dau]} == {"goc"} and "goc" not in {loai for loai, _ in nhat_ky[dau:]},
              f"n={n}: mọi bản gốc phải xong TRƯỚC đột biến đầu tiên: {nhat_ky}")
-        bang([(t, h) for t, h, _ in kq] == [(d[0], "GIET") for _, d in viec] and len(viec) == 4, f"n={n}: mỗi việc đúng một kết quả, đúng tên: {kq}")
+        bang([(t, h) for t, h, _, _ in kq] == [(d[0], "GIET") for _, d in viec] and len(viec) == 4, f"n={n}: mỗi việc đúng một kết quả, đúng tên: {kq}")
 
 @ca
 def c68_moi_viec_dung_ket_qua_cua_no():   # #1322 review lượt 6 F3d: runner THẬT, mỗi việc một kết quả RIÊNG (có SONG_SOT) — gắn tên đúng mà chạy nhầm việc ⇒ đỏ
@@ -2429,6 +2444,293 @@ _F2W_DON_CHUNG = _F2W_DON_VA_GHI.replace(
     "        ngu_thu_lai(", "        " + _F2W_DEM + "            _f2w_da_thu += 1\n        ngu_thu_lai(", 1
 )
 
+# ===== wp1463 (PR2, SPEC r14): ca của K1–K6 và K8. Bảng vùng và oracle CHÉP từ đặc tả mục 3, không đọc hằng của registry =====
+_WV, _HV = ".github/workflows/", "ops/specs/wp1460-r1/"
+BANG_VUNG = (
+    ("khong_do_duoc", None, "day_du"), ("rong", [], "nhe"), ("bo", ["ops/ci_provenance_test.py"], "day_du"), ("dich", ["ops/ci_provenance.py"], "day_du"), ("ci_yml", [_WV + "ci.yml"], "day_du"),
+    ("requirements", ["requirements.txt"], "day_du"), ("bo_chon", [".claude/dev/ci_dang_ky_test.py"], "day_du"), ("wf_wd", [_WV + "ops-do-workflow-definition.yml"], "day_du"),
+    ("bash_nen", ["ops/bash_nen.py"], "day_du"), ("wf_dot_bien_du", [_WV + "ci-dot-bien-du.yml"], "day_du"), ("wf_launcher", [_WV + "launcher-windows.yml"], "day_du"),
+    ("cai_cong_cu", ["ops/cai_cong_cu.sh"], "day_du"), ("cong_cu_yaml", ["ops/cong_cu.yaml"], "day_du"), ("goc_la", ["pyproject.toml"], "day_du"), ("goc_ten_bo", ["ci_provenance.py"], "day_du"),
+    ("goc_tai_lieu", ["README.md", "CLAUDE.md", "CHANGELOG.md"], "nhe"), ("tai_lieu", ["docs/x.md"], "nhe"), ("spec_ho_so", ["ops/specs/wp1463-r1/SPEC.md", "ops/land/x.yaml"], "nhe"),
+    ("ops_khac", ["ops/ci_duong_nhanh.py", "ops/cong_cu_test.py"], "day_du"), ("ops_khac_nhe", ["ops/ci_duong_nhanh.py", "ops/nhanh_don_duoc_test.py"], "nhe"),
+    ("gan_dung_hau_to", ["ops/ci_provenance.pyi", "ops/ci_provenance_test.py.bak", "ops/bash_nen.py~"], "nhe"),
+    ("gan_dung_thu_muc", ["x/ops/ci_provenance.py", "ops/ci_provenance/x.py", ".claude/dev/ci_dang_ky_test.pyc"], "nhe"),
+    ("gan_dung_workflow", [_WV + "ci-dot-bien-du.yml.bak", _WV + "launcher-windows.yaml", "x/" + _WV + "ci-dot-bien-du.yml", ".github/launcher-windows.yml"], "nhe"),
+    ("workflow_khac", [_WV + "khac.yml", _WV + "ops-publish-lease.yml"], "nhe"), ("dev_khac", [".claude/dev/packet_loop.py", ".claude/settings.json"], "nhe"),
+    ("hon_hop", ["docs/x.md", "ops/bash_nen.py"], "day_du"), ("hon_hop_workflow", ["docs/x.md", _WV + "launcher-windows.yml"], "day_du"),
+    ("hop_dong_schema", [_HV + "hop_dong/bien_nhan_audit.v1.schema.json"], "day_du"), ("hop_dong_fixture", [_HV + "hop_dong/fixture.json"], "day_du"),
+    ("hop_dong_gan_dung", [_HV + "hop_dong/khac.json", _HV + "fixture.json", _HV + "hop_dong/fixture.json.bak"], "nhe"))
+VT_THEM = (".claude/dev/ci_dang_ky_test.py", _WV + "ops-do-workflow-definition.yml", "ops/bash_nen.py", _WV + "ci-dot-bien-du.yml",
+           _WV + "launcher-windows.yml", _HV + "hop_dong/bien_nhan_audit.v1.schema.json", _HV + "hop_dong/fixture.json")
+Z_VUNG = frozenset({"ops/ci_provenance_test.py", "ops/ci_provenance.py", ".github/workflows/ci.yml", "requirements.txt", *VT_THEM})
+GOC_VUNG = frozenset({"AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "INSTALL.md", "README.md", "SKILL.md"})
+BON_KHOA = ("NHE", "MAU_DAY_DU", "MAU_NHE", "VUNG_THEM")
+A1_K8, M2_K8 = "set(ke_hoach(set())) == set(NHE) <= set(MOI) and set(MAU_DAY_DU) == set(NHE)", "set(MAU_NHE) <= set(NHE)"
+
+def oracle_vung(doi):
+    if doi is None:
+        return "day_du"
+    for x in doi:
+        if x in Z_VUNG or x.startswith("ops/cai_") or x.startswith("ops/cong_cu") or ("/" not in x and x not in GOC_VUNG):
+            return "day_du"
+    return "nhe"
+
+def troi_k8(nguon):
+    """Chốt trôi của K8: registry phải còn ĐÚNG hai dòng `_them` mang nguyên văn A1, M2; trả danh sách dòng lệch."""
+    dong = [d.strip() for d in nguon.splitlines()]
+    return [x for x in (f'_them("p643-A1-chi-bo-trong-NHE", {A1_K8})', f'_them("p647-M2-mau-nhe-chi-cho-bo-trong-NHE", {M2_K8})')
+            if dong.count(x) != 1]
+
+def _kc(che="day_du", ten_db=("m1",), kq_db=None, E=None, tk=(("t1", "GIET"),), kq_tk=None, ten_ca=("a",), kq_ca=None, goc=(1,)):
+    """Kết cục trên một lượt TỔNG HỢP: mặc định là nền khoẻ, mỗi ca đổi đúng trường nó nêu."""
+    return tinh_ket_cuc(che, list(ten_ca), list(ten_db), list(tk), [(t, 0, "hoan_tat", "passed") for t in ten_ca] if kq_ca is None else kq_ca,
+                        ([(t, "GIET", "hoan_tat") for t in ten_db] if che != "nhe" else []) if kq_db is None else kq_db,
+                        [(t, h, "hoan_tat") for t, h in tk] if kq_tk is None else kq_tk, {} if E is None else E, goc)
+
+def _khoi(che, M=3, dat=5, tong=5, tk=True, ket="xanh"):
+    return f"TIEN TRINH: 1\nCHE DO: {che}\nKET_CUC_A3: {{}}\n" + "\n".join(dong_ket_luan(che, dat, tong, M, M, tk, 2, ket)) + "\n"
+
+@ca
+def c78_co_nhe_dung_chuoi_1():   # K1: miền cờ — đúng `1` ⇒ nhe; vắng và mọi giá trị khác ⇒ day_du
+    bang(doc_che_do({BIEN_NHE: "1"}) == "nhe" and doc_che_do({}) == "day_du", "`1` ⇒ nhe, vắng ⇒ day_du")
+    for v in ("", "0", " 1", "1 ", "1\n", "01", "true", "TRUE", "１", "11"):
+        bang(doc_che_do({BIEN_NHE: v}) == "day_du", f"giá trị {v!r} phải ra day_du")
+
+@ca
+def c79_nhe_chi_bo_vong_dot_bien():   # K2 + K3: bộ chạy giả đếm lời gọi; rồi `main` thật ở cả hai chế độ
+    for che, mong in (("nhe", [1, 0, 1]), ("day_du", [1, 1, 1])):
+        dem = [0, 0, 0]
+        def gia(i):
+            def f():
+                dem[i] += 1
+                return [i]
+            return f
+        kq = chay_theo_che_do(che, gia(0), gia(1), gia(2))
+        bang(dem == mong and kq == ([0], [1] if mong[1] else [], [2]), f"{che}: lời gọi (ca, vòng, tự kiểm) = {dem}, kết quả {kq}")
+    ke = [d[0] for d in DOT_BIEN + DOT_BIEN_TEST + DOT_BIEN_DK]
+    for co, che in (("1", "nhe"), (None, "day_du"), ("true", "day_du")):
+        with mock.patch.dict(os.environ, {BIEN_TIEN_TRINH: "1"}), mock.patch(__name__ + ".chay_ca_a3", return_value=(0, "", "hoan_tat", "passed")) as cc, \
+                mock.patch(__name__ + ".lam_nong_nen") as ln, mock.patch(__name__ + ".chay_tu_kiem", return_value=[(d[0], d[4], "hoan_tat") for d in TU_KIEM]) as tk, \
+                mock.patch(__name__ + ".chay_theo_thu_tu", side_effect=lambda ham, viec, n: [(d[0], "GIET", "", "hoan_tat") for _, d in viec]) as vong, \
+                contextlib.redirect_stdout(io.StringIO()) as ra:
+            os.environ.pop(BIEN_NHE, None)
+            if co is not None:
+                os.environ[BIEN_NHE] = co
+            rc = main([])
+        dong = ra.getvalue().split("\n")
+        cuoi = [f"CA: {len(CA)}/{len(CA)} dat", f"DOT BIEN: {len(ke)} muc CHE DO NHE — do khi diff cham vung" if che == "nhe"
+                else f"DOT BIEN: {len(ke)}/{len(ke)} bi giet dung ly do", f"TU KIEM PHAN HANG: DAT ({len(TU_KIEM)} dot bien)", "TONG: DAT", ""]
+        bang(rc == 0 and dong[1] == f"CHE DO: {che}" and dong[-5:] == cuoi and dong[-6].startswith("KET_CUC_A3: {"), f"cờ {co!r}: rc={rc}, {dong[1:2]} {dong[-6:]!r:.300}")
+        bang((ln.call_count, vong.call_count) == ((0, 0) if che == "nhe" else (1, 1)) and cc.call_count == len(CA) and tk.call_count == 1,
+             f"cờ {co!r}: làm nóng {ln.call_count}, vòng {vong.call_count}, ca {cc.call_count}, tự kiểm {tk.call_count}")
+        kc = json.loads(dong[-6][len("KET_CUC_A3: "):])
+        bang(kc["che_do"] == che and kc["ket_luan_tong"] == "xanh" and [x["ten"] for x in kc["dot_bien"]] == ([] if che == "nhe" else ke)
+             and kc["ke_hoach_dot_bien"] == len(ke) and sum("CHE DO NHE" in d for d in dong) == (che == "nhe")
+             and sum(bool(re.match(r"DOT BIEN: \d+/\d+ bi giet", d)) for d in dong) == (che != "nhe"), f"cờ {co!r}: KET_CUC_A3 lệch chế độ")
+
+@ca
+def c80_khoi_ket_luan_qua_registry_that():   # K4: mẫu ĐẦY ĐỦ và `chay_moi` THẬT của registry phân biệt khối nhẹ với khối đủ
+    m = nap_dang_ky()
+    moi, mau_nhe, nhe, du = m.MOI.get(BO, "(?!)"), m.MAU_NHE.get(BO, "(?!)"), _khoi("nhe"), _khoi("day_du")
+    bang(m.bang_chung_xanh(nhe, mau_nhe) and not m.bang_chung_xanh(nhe, moi) and m.bang_chung_xanh(du, moi) and not m.bang_chung_xanh(du, mau_nhe),
+         "khối nhẹ: MAU_NHE nhận, MOI từ chối; khối đủ ngược lại")
+    for ten, khoi, che, mong, dau in (("nhe/nhe", nhe, "nhe", True, ""), ("nhe/du", du, "nhe", False, "chế độ nhẹ mà VẪN in dòng đột biến ĐỦ"),
+                                      ("du/nhe", nhe, "day_du", False, ""), ("du/du", du, "day_du", True, ""),
+                                      ("nhe M=0", _khoi("nhe", M=0), "nhe", False, ""), ("nhe CA thiếu", _khoi("nhe", dat=4), "nhe", False, ""),
+                                      ("nhe TU KIEM DO", _khoi("nhe", tk=False), "nhe", False, "")):
+        with contextlib.redirect_stdout(io.StringIO()) as ra:
+            do = m.chay_moi(moi={BO: moi}, cach_ly={}, chay_mot=lambda p: (0, khoi), doc_moi_truong=lambda: "github-actions/linux",
+                            doc_trong_ci=lambda: True, doc_nen_windows=lambda: False, kh={BO: (che, "x")})
+        bang((do == 0) is mong and dau in ra.getvalue() and f"CI_DANG_KY {BO}: {'ĐẠT' if mong else 'ĐỎ'}" in ra.getvalue(), f"{ten}: đỏ={do}: {ra.getvalue()[-200:]}")
+
+@ca
+def c81_ket_cuc_a3():   # K5 + K5b + K5c: mỗi hàng bảng ánh xạ, mỗi vế luật `ket_luan_tong`, có vế chặn và đối chứng
+    HL, ht = {"ly_do": " vì x ", "nguoi_xac_nhan": "A"}, "hoan_tat"
+    def pt(k, i=0, nhom="dot_bien"):
+        return k[nhom][i]["trang_thai_thuc_thi"], k[nhom][i].get("phan_hang_dot_bien", k[nhom][i].get("quan_sat_ca", k[nhom][i].get("dung_ky_vong")))
+    bang(TUONG_DUONG_A3 == {}, "bảng tương đương sản xuất phải RỖNG ở PR2")
+    for ten, kw, ket, phan_tu in (
+            ("nền khoẻ / giết đúng đích", {}, "xanh", (ht, "giet")), ("nhẹ khoẻ", {"che": "nhe"}, "xanh", None),
+            ("tín dụng giả", {"kq_db": [("m1", "TIN_DUNG_GIA", ht)]}, "do", (ht, "tin_dung_gia")),
+            ("sống", {"kq_db": [("m1", "SONG_SOT", ht)]}, "do", (ht, "song")),
+            ("tương đương có xét duyệt", {"kq_db": [("m1", "SONG_SOT", ht)], "E": {"m1": HL}}, "xanh", (ht, "equivalent_reviewed")),
+            ("mục thiếu nguoi_xac_nhan", {"kq_db": [("m1", "SONG_SOT", ht)], "E": {"m1": {"ly_do": "x", "nguoi_xac_nhan": "  "}}}, "do", (ht, "song")),
+            ("lời khai tương đương bị giết", {"E": {"m1": HL}}, "do", (ht, "giet")),
+            ("quá hạn", {"kq_db": [("m1", "TIN_DUNG_GIA", "timed_out")]}, "khong_ket_luan", ("timed_out", None)),
+            ("hạ tầng", {"kq_db": [("m1", "GIET", "infrastructure_error")]}, "khong_ket_luan", ("infrastructure_error", None)),
+            ("hoàn tất mà hạng HONG", {"kq_db": [("m1", "HONG", ht)]}, "khong_ket_luan", ("infrastructure_error", None)),
+            ("thiếu kết quả", {"kq_db": []}, "khong_ket_luan", ("not_run", None)),
+            ("kết quả sai tên", {"kq_db": [("m9", "GIET", ht)]}, "khong_ket_luan", ("not_run", None)),
+            ("kế hoạch trùng tên", {"ten_db": ("m1", "m1")}, "khong_ket_luan", (ht, "giet")), ("đối chứng một tên", {"ten_db": ("m1",)}, "xanh", None),
+            ("kế hoạch trùng tên, nhẹ", {"che": "nhe", "ten_db": ("m1", "m1")}, "khong_ket_luan", None),
+            ("TU_KIEM trùng tên", {"tk": (("t1", "GIET"), ("t1", "GIET"))}, "khong_ket_luan", None),
+            ("khoá tương đương lạ", {"E": {"la": HL}}, "khong_ket_luan", None),
+            ("kết quả đảo thứ tự", {"ten_db": ("m1", "m2"), "kq_db": [("m2", "GIET", ht), ("m1", "GIET", ht)]}, "khong_ket_luan", ("not_run", None)),
+            ("nhẹ mà có kết quả đột biến", {"che": "nhe", "kq_db": [("m1", "GIET", ht)]}, "khong_ket_luan", None),
+            ("CA rỗng", {"ten_ca": ()}, "khong_ket_luan", None), ("DOT_BIEN rỗng", {"goc": ()}, "khong_ket_luan", None),
+            ("DOT_BIEN rỗng, nhẹ", {"che": "nhe", "goc": ()}, "khong_ket_luan", None),
+            ("kế hoạch rỗng", {"ten_db": ()}, "khong_ket_luan", None), ("kế hoạch rỗng, nhẹ", {"che": "nhe", "ten_db": ()}, "khong_ket_luan", None),
+            ("TU_KIEM rỗng", {"tk": ()}, "khong_ket_luan", None), ("TU_KIEM lệch tên", {"kq_tk": [("t9", "GIET", ht)]}, "khong_ket_luan", None),
+            ("ca lệch thứ tự", {"ten_ca": ("a", "b"), "kq_ca": [("b", 0, ht, "passed"), ("a", 0, ht, "passed")]}, "khong_ket_luan", None)):
+        k = _kc(**kw)
+        bang(k["ket_luan_tong"] == ket and (phan_tu is None or pt(k) == phan_tu), f"{ten}: {k['ket_luan_tong']} {k['dot_bien'][:1]}")
+        bang(dong_ket_luan(k["che_do"], 1, 1, 1, 1, True, 1, k["ket_luan_tong"])[-1] == f"TONG: {'DAT' if ket == 'xanh' else 'DO'}", f"{ten}: TONG ⇔ xanh")
+    for ten, kw, ket, nhom, phan_tu in (
+            ("ca failed", {"kq_ca": [("a", 3, ht, "failed")]}, "do", "ca", (ht, "failed")),
+            ("ca quá hạn", {"kq_ca": [("a", 4, "timed_out", None)]}, "khong_ket_luan", "ca", ("timed_out", None)),
+            ("ca thiếu", {"kq_ca": []}, "khong_ket_luan", "ca", ("not_run", None)),
+            ("TU_KIEM sai hạng", {"kq_tk": [("t1", "SONG_SOT", ht)]}, "do", "tu_kiem", (ht, False)),
+            ("TU_KIEM đúng hạng", {}, "xanh", "tu_kiem", (ht, True)),
+            ("TU_KIEM quá hạn", {"kq_tk": [("t1", "GIET", "timed_out")]}, "khong_ket_luan", "tu_kiem", ("timed_out", None)),
+            ("TU_KIEM thiếu", {"kq_tk": []}, "khong_ket_luan", "tu_kiem", ("not_run", None))):
+        for che in ("nhe", "day_du"):
+            k = _kc(che=che, **kw)
+            bang(k["ket_luan_tong"] == ket and pt(k, 0, nhom) == phan_tu, f"{ten} ({che}): {k['ket_luan_tong']} {k[nhom]}")
+    # K5c: bằng chứng tương đương ra tới bên đọc, NGUYÊN VĂN, buộc bằng tên trong chính phần tử
+    doc = [json.loads(json.dumps(_kc(ten_db=("m1", "m2"), kq_db=[("m1", "SONG_SOT", ht), ("m2", "GIET", ht)], E={"m1": e}), ensure_ascii=False, sort_keys=True))["dot_bien"]
+           for e in (HL, {"ly_do": "lý do khác", "nguoi_xac_nhan": "B "}, {"ly_do": "", "nguoi_xac_nhan": "A"})]
+    bang(doc[0][0] == {"ten": "m1", "trang_thai_thuc_thi": ht, "phan_hang_dot_bien": "equivalent_reviewed", **HL}
+         and (doc[1][0]["ly_do"], doc[1][0]["nguoi_xac_nhan"]) == ("lý do khác", "B ") and doc[0][0] != doc[1][0], f"hai bảng hợp lệ khác nhau: {doc[:2]}")
+    bang(set(doc[2][0]) == {"ten", "trang_thai_thuc_thi", "phan_hang_dot_bien"} and doc[2][0]["phan_hang_dot_bien"] == "song"
+         and all(set(d[1]) == {"ten", "trang_thai_thuc_thi", "phan_hang_dot_bien"} for d in doc), f"mục không hợp lệ / tên không có mục: {doc[2]}")
+
+@ca
+def c82_tang_thuc_thi_ca_va_con():   # K5a: bộ phân loại theo KIỂU, hợp đồng cũ của `chay_ca`, và bộ kiểm kết quả con qua HAI bộ chạy cha thật
+    qh, ht, ha = subprocess.TimeoutExpired("x", 1), "hoan_tat", "infrastructure_error"
+    for e, mong, rc, ket in ((None, (ht, "passed"), 0, "xanh"), (TinHieuChotCa("x"), (ht, "failed"), 3, "do"), (qh, ("timed_out", None), 4, "khong_ket_luan"),
+                             (FileNotFoundError(2, "x"), (ha, None), 4, "khong_ket_luan"), (PermissionError(13, "x"), (ha, None), 4, "khong_ket_luan"),
+                             (KeyError("k"), (ht, "failed"), 4, "do")):
+        def than(e=e):
+            if e is not None:
+                raise e
+        with mock.patch.dict(CA, {"c00_gia": than}):
+            kq, cu = chay_ca_a3("c00_gia"), chay_ca("c00_gia")
+        bang(phan_loai_ngoai_le(e) == mong and kq[2:] == mong and kq[:2] == cu and cu[0] == rc and (rc == 0 or cu[1].startswith(("DO:" if rc == 3 else "HONG:") + "c00_gia:")),
+             f"{type(e).__name__}: {kq!r} / {cu!r}")
+        for che in ("nhe", "day_du"):
+            kq_ca, _, _ = chay_theo_che_do(che, lambda: [("a", kq[0], *kq[2:])], lambda: [], lambda: [])
+            bang(_kc(che=che, kq_ca=kq_ca)["ket_luan_tong"] == ket, f"{type(e).__name__} ({che}) phải ra {ket}")
+    def tep(rc, tt, qs, **sua):   # véc-tơ: hàm (phiên, ca) → nội dung tệp kết quả con
+        return lambda ph, ten: {"schema": "ket_qua_ca.v1", "phien": ph, "ten": ten, "rc": rc, "trang_thai_thuc_thi": tt, "quan_sat_ca": qs, **sua}
+    def bo(k):
+        return lambda ph, ten: {x: v for x, v in tep(0, ht, "passed")(ph, ten).items() if x != k}
+    def dem(n):   # R15-2: kết quả HỢP LỆ, đệm khoảng trắng CUỐI tới đúng n BYTE — chỉ chốt kích thước phân biệt 65 536 (nhận) với 65 537 (từ chối)
+        return lambda ph, ten: json.dumps(tep(0, ht, "passed")(ph, ten)).encode("utf-8").ljust(n)
+    bang([len(dem(n)("p", "c00_gia")) for n in (65536, 65537)] == [65536, 65537], "véc-tơ kích thước phải đúng 65 536 và 65 537 byte")
+    VEC = [(rc, tep(rc, tt, qs), tt) for rc, tt, qs in sorted(BO_BA_KQ, key=str)] + [(0, dem(65536), ht)] + [(rc, v, ha) for rc, v in (
+        (0, tep(0, ht, "passed", phien="lech")), (0, tep(0, ht, "passed", them=1)), (0, tep(False, ht, "passed")), (0, tep("0", ht, "passed")),
+        (0, tep(0, ht, "passed", ten="khac")), (0, tep(3, ht, "failed")), (0, tep(0, ht, "passed", schema="ket_qua_ca.v2")),
+        (0, tep(0, "bogus", "passed")), (0, tep(0, "cancelled", None)), (0, tep(0, "not_run", None)), (0, tep(0, ht, None)), (4, tep(4, "timed_out", "passed")),
+        (3, tep(3, ht, "passed")), *[(0, bo(k)) for k in sorted(KHOA_KQ)], (0, lambda ph, ten: None), (0, lambda ph, ten: b"\xff\xfe{}"),
+        (0, lambda ph, ten: b"khong phai json"), (0, lambda ph, ten: b"[]"), (0, dem(65537)),
+        (0, lambda ph, ten: json.dumps(tep(0, ht, "passed")(ph, ten)).replace("{", '{"rc": 0, ', 1).encode()))]
+    def con_gia(vec, rc, nem=None):   # hàm khởi chạy GIẢ: ghi véc-tơ vào ĐÚNG đường dẫn cha cấp rồi trả rc (hoặc ném)
+        def khoi_chay(argv, env):
+            d = vec(env[BIEN_KQ_PHIEN], argv[-1])
+            if d is not None:
+                Path(env[BIEN_KQ_CA]).write_bytes(d if isinstance(d, bytes) else json.dumps(d).encode("utf-8"))
+            if nem is not None:
+                raise nem
+            return types.SimpleNamespace(returncode=rc, stdout=f"DO:{argv[-1]}: x".encode() if rc == 3 else b"", stderr=b"")
+        return khoi_chay
+    for ten, chay in (("chay_con", lambda kc: chay_con("c00_gia", "ma.py", khoi_chay=kc)), ("chay_con_ban_test", lambda kc: chay_con_ban_test("c00_gia", "ban.py", khoi_chay=kc))):
+        for i, (rc, vec, mong) in enumerate(VEC):
+            r, ra, tt = chay(con_gia(vec, rc))
+            bang(tt == mong and r == rc and phan_hang(r, ra, "c00_gia") == {0: "SONG_SOT", 3: "GIET", 4: "TIN_DUNG_GIA"}[rc], f"{ten} véc-tơ {i}: mong {mong}, được {tt} (rc {r})")
+        for nem, mong in ((qh, (124, "timed_out")), (FileNotFoundError(2, "x"), (125, ha))):   # cha không đọc tệp dù con đã ghi tệp KHOẺ
+            r, ra, tt = chay(con_gia(tep(0, ht, "passed"), 0, nem))
+            bang((r, tt) == mong and phan_hang(r, ra, "c00_gia") == "HONG", f"{ten} cha bắt {type(nem).__name__}: {(r, tt)}")
+    with tempfile.TemporaryDirectory(prefix="cip_k5a_") as thu:
+        try:
+            tt = kiem_ket_qua_con(thu, "c00_gia", 0, "p")
+        except OSError as e:   # tính "không ném" là hợp đồng: CHỈ véc-tơ này bọc OSError thành tín hiệu chốt
+            tt = f"NÉM {type(e).__name__}"
+        bang(tt == ha, f"đường dẫn là thư mục: {tt}")
+        duong = Path(thu) / "kq.json"
+        ghi_ket_qua_con("cA", 3, ht, "failed", {BIEN_KQ_CA: str(duong), BIEN_KQ_PHIEN: "p1"})
+        bang(kiem_ket_qua_con(str(duong), "cA", 3, "p1") == ht and sorted(json.loads(duong.read_text(encoding="utf-8"))) == sorted(KHOA_KQ), "con ghi đúng sáu khoá")
+        duong.unlink()
+        ghi_ket_qua_con("cA", 0, ht, "passed", {BIEN_KQ_CA: str(duong)})
+        ghi_ket_qua_con("cA", 0, ht, "passed", {BIEN_KQ_CA: str(Path(thu) / "khong_co" / "kq.json"), BIEN_KQ_PHIEN: "p"})
+        bang(not duong.exists(), "thiếu một trong hai biến ⇒ con KHÔNG ghi; lỗi ghi bị bỏ qua")
+
+@ca
+def c83_hop_thanh_trang_thai_viec():   # K5a (r4): trạng thái của MỘT việc là hợp thành của mọi lời gọi bắt buộc, kể cả khi trúng đệm
+    ht, ha = "hoan_tat", "infrastructure_error"
+    bang([hop_thanh(*x) for x in ((False, []), (True, [(0, "timed_out")]), (True, [(0, ha), (3, ht)]), (True, [(3, ht)]), (True, [(0, ht), (3, "timed_out")]),
+                                  (True, [(0, ht), (3, ht)]), (True, [(0, ht)]), (True, [(3, "timed_out")]))]
+         == [ha, "timed_out", ha, ha, "timed_out", ht, ha, "timed_out"], "bảng hợp thành: bước đầu tiên khớp quyết định")
+    def con(tt_goc, rc_db=3):
+        return lambda ten_ca, ma, **k: (0, "", tt_goc) if Path(ma).name == "goc.py" else (rc_db, f"DO:{ten_ca}: x", ht)
+    tk0 = [(d, {"TIN_DUNG_GIA": 4, "SONG_SOT": 0, "GIET": 3}[d[4]]) for d in TU_KIEM]
+    for tt_goc in (ha, "timed_out", ht):
+        for ham, d in ((chay_dot_bien, DOT_BIEN[0]), (chay_dot_bien_test, DOT_BIEN_TEST[0]), (chay_dot_bien_dk, DOT_BIEN_DK[0])):
+            with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".chay_con", side_effect=con(tt_goc)), \
+                    mock.patch(__name__ + ".chay_con_ban_test", side_effect=lambda t, b: (3, f"DO:{t}: x", ht)):
+                lan = [ham(*d)[::2], ham(*d)[::2]]   # lần hai TRÚNG đệm: vẫn phải mang trạng thái của lời gọi bản gốc thật
+            k = _kc(ten_db=(d[0],), kq_db=[(d[0], *lan[1])])
+            bang(lan == [("GIET", tt_goc)] * 2 and k["cu"]["dot_bien"] == [[d[0], "GIET"]] and (k["ket_luan_tong"] == "xanh") is (tt_goc == ht)
+                 and k["dot_bien"][0]["phan_hang_dot_bien"] == ("giet" if tt_goc == ht else None), f"{ham.__name__} bản gốc {tt_goc}: {lan} {k['ket_luan_tong']}")
+        for d, rc_db in tk0:
+            with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".TU_KIEM", (d,)), mock.patch(__name__ + ".chay_con", side_effect=con(tt_goc, rc_db)):
+                kq_tk = chay_tu_kiem()
+            for che in ("nhe", "day_du"):
+                k = _kc(che=che, tk=((d[0], d[4]),), kq_tk=kq_tk)
+                bang(kq_tk == [(d[0], d[4], tt_goc)] and k["cu"]["tu_kiem"] == [[d[0], d[4]]] and (k["ket_luan_tong"] == "xanh") is (tt_goc == ht)
+                     and k["tu_kiem"][0]["dung_ky_vong"] is (True if tt_goc == ht else None), f"TU_KIEM {d[0]} ({che}) bản gốc {tt_goc}: {kq_tk}")
+    nhom = tuple(d for d in DOT_BIEN if d[3] == "c34")[:2]
+    with mock.patch.dict(_NEN, clear=True), mock.patch(__name__ + ".DOT_BIEN", nhom), mock.patch(__name__ + ".TU_KIEM", ()), \
+            mock.patch(__name__ + ".DOT_BIEN_TEST", ()), mock.patch(__name__ + ".DOT_BIEN_DK", ()), mock.patch(__name__ + ".chay_con", side_effect=con(ha)) as cc:
+        lam_nong_nen(1)
+        tt = [chay_dot_bien(*d)[2] for d in nhom]
+    bang(tt == [ha, ha] and len(nhom) == 2 and cc.call_count == 3, f"đệm do lam_nong_nen làm nóng: CẢ HAI việc phải {ha}: {tt}, {cc.call_count} lời gọi")
+
+@ca
+def c84_cu_tho_ra_toi_ben_doc():   # K5d: khối `cu` là kết quả CŨ THÔ, thứ tự thật, không căn theo kế hoạch, không suy từ tầng A+3
+    ht = "hoan_tat"
+    k = _kc(ten_db=("m1", "m2"), kq_db=[("m1", "GIET", "infrastructure_error")], tk=(("t1", "TIN_DUNG_GIA"),), kq_tk=[("t1", "TIN_DUNG_GIA", "timed_out")],
+            ten_ca=("a", "b"), kq_ca=[("a", 3, ht, "failed"), ("b", 4, ht, "failed")])
+    bang(k["cu"] == {"ca": [["a", 3], ["b", 4]], "dot_bien": [["m1", "GIET"]], "tu_kiem": [["t1", "TIN_DUNG_GIA"]]}, f"cu thô: {k['cu']}")
+    bang([(x["trang_thai_thuc_thi"], x["phan_hang_dot_bien"]) for x in k["dot_bien"]] == [("infrastructure_error", None), ("not_run", None)]
+         and k["tu_kiem"] == [{"ten": "t1", "trang_thai_thuc_thi": "timed_out", "dung_ky_vong": None}], f"phần tử căn kế hoạch: {k['dot_bien']} {k['tu_kiem']}")
+    for kq in ([("m2", "GIET", ht), ("m1", "GIET", ht)], [("m1", "GIET", ht), ("m1", "GIET", ht)], [("m1", "SONG_SOT", ht), ("m2", "TIN_DUNG_GIA", ht)]):
+        bang(_kc(ten_db=("m1", "m2"), kq_db=kq)["cu"]["dot_bien"] == [[t, h] for t, h, _ in kq], f"cu.dot_bien phải giữ nguyên thứ tự, số lần, hạng: {kq}")
+    k = _kc(ten_db=("m1", "m2"))
+    bang(k["cu"]["dot_bien"] == [["m1", "GIET"], ["m2", "GIET"]] and all(x["trang_thai_thuc_thi"] == ht for x in k["ca"] + k["dot_bien"] + k["tu_kiem"])
+         and set(k) == {"schema", "bo", "che_do", "ke_hoach_dot_bien", "ca", "dot_bien", "tu_kiem", "cu", "ket_luan_tong"} and k["ke_hoach_dot_bien"] == 2
+         and (k["schema"], k["bo"]) == ("ket_cuc_a3.v1", BO), "đối chứng lượt khoẻ: cu khớp kế hoạch, đúng chín khoá")
+
+@ca
+def c85_vung_va_env_registry_that():   # K6: bảng fixture vùng 30 hàng (băm ghim) so với `ke_hoach` THẬT và oracle độc lập; `env_theo_che_do` THẬT
+    bam = hashlib.sha256("".join(f"{n}\t{json.dumps(d)}\t{e}\n" for n, d, e in BANG_VUNG).encode("utf-8")).hexdigest()
+    bang(bam == "0aba13e7b73bee2a09d4a5aac541dfba76dbe4497edde2d77a938ac04a375e58" and len(BANG_VUNG) == 30, f"bảng fixture vùng lệch băm đặc tả: {bam}")
+    m = nap_dang_ky()
+    for n, d, e in BANG_VUNG:
+        che = m.ke_hoach(d).get(BO, ("VẮNG",))[0]
+        bang(che == e and oracle_vung(d) == e, f"hàng {n}: registry {che}, oracle {oracle_vung(d)}, kỳ vọng {e}")
+    bang(m.env_theo_che_do(BO, "nhe") == {BIEN_NHE: "1"} and m.env_theo_che_do(BO, "day_du") == {BIEN_NHE: None},
+         f"env theo chế độ: {m.env_theo_che_do(BO, 'nhe')} / {m.env_theo_che_do(BO, 'day_du')}")
+    bang(m.MAU_NHE.get(BO) is not None and m.MAU_DAY_DU.get(BO) is not None and m.MAU_DAY_DU.get(BO) == m.MOI.get(BO)
+         and m.VUNG_THEM.get(BO) == VT_THEM, "bốn mục dữ liệu của bộ: MAU_NHE có, MAU_DAY_DU là chính MOI, VUNG_THEM đúng bảy phần tử")
+
+@ca
+def c86_hoan_tac_bon_khoa():   # K8 (r12): gỡ TẠI CHỖ bốn khoá ⇒ hai vị từ A1, M2 của registry đúng, bộ về day_du; gỡ thiếu ⇒ sai; kèm chốt trôi
+    nguon = Path(os.environ.get(BIEN_DANG_KY) or DANG_KY_THAT).read_text(encoding="utf-8")
+    bang(not troi_k8(nguon), f"registry đổi luật A1/M2 — K8 phải được cập nhật: {troi_k8(nguon)}")
+    bang(len(troi_k8(nguon.replace(M2_K8, "set(MAU_NHE) < set(NHE)"))) == 1 and len(troi_k8(nguon.replace(A1_K8 + ")", A1_K8 + ") "))) == 0
+         and len(troi_k8("")) == 2, "chốt trôi phải ĐỎ khi một trong hai dòng `_them` đổi biểu thức")
+    def sau_go(khoa):
+        m = nap_dang_ky()
+        truoc = {t: {k: v for k, v in getattr(m, t).items() if k != BO} for t in BON_KHOA}
+        for t in khoa:
+            bang(BO in getattr(m, t), f"bản nạp thiếu mục {t} của bộ trước khi gỡ")
+            del getattr(m, t)[BO]   # tại chỗ: `ke_hoach` buộc `nhe=NHE` lúc định nghĩa
+        return m, [bool(eval(x, m.__dict__)) for x in (A1_K8, M2_K8)], truoc == {t: {k: v for k, v in getattr(m, t).items() if k != BO} for t in BON_KHOA}
+    m, vi_tu, bo_khac_nguyen = sau_go(BON_KHOA)   # vế khoẻ
+    bang(vi_tu == [True, True] and bo_khac_nguyen and not any(BO in getattr(m, t) for t in BON_KHOA), f"gỡ đủ bốn khoá: A1, M2 = {vi_tu}")
+    bang(all(m.ke_hoach(d).get(BO, (m.DAY_DU,))[0] == "day_du" for _, d, _ in BANG_VUNG), "sau khi gỡ, bộ phải về day_du ở cả 30 hàng")
+    bang(sau_go(("NHE",))[1] == [False, False] and sau_go(("NHE", "MAU_NHE"))[1] == [False, True], "gỡ thiếu khoá phải làm A1 (và M2) sai")
+
 DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
     ("A1_xoa_co_attempt", 't.add_argument("--attempt", required=True, type=int, help="run_attempt phải đo")', 't.add_argument("--attempt", type=int, default=1, help=argparse.SUPPRESS)', "c01"),
     ("A2_bo_so_attempt", 'if k not in thieu and r.get(k) != v]', "if False]", "c02"),
@@ -2549,7 +2851,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("ten_name_rong_bo_qua", '    if "name" in s:\n', '    if s.get("name"):\n', "c37"),
     ("ten_v_khong_chuoi", 'return "Run " + v.split("\\n")[0] if _chuoi(v) else None', 'return "Run " + str(v).split("\\n")[0]', "c37"),
     ("ten_rstrip", 'return "Run " + v.split("\\n")[0] if', 'return "Run " + v.split("\\n")[0].rstrip() if', "c37"),
-    ("loc_post_khong_cach", 'startswith("Post ")', 'startswith("Post")', "c37"),
+    ("loc_post_khong_cach", 'str(s.get("name")).startswith("Post ")', 'str(s.get("name")).startswith("Post")', "c37"),
     ("chay_chi_success", 'if s.get("conclusion") != "skipped"]', 'if s.get("conclusion") == "success"]', "c37"),
     ("dem_chi_khi_thua_nhom", "    if len(buoc) != len(chay):\n", "    if len(buoc) > len(chay):\n", "c36"),
     ("dem_chi_khi_thieu_rest", "    if len(ung) != len(sy):\n", "    if len(ung) < len(sy):\n", "c36"),
@@ -2572,7 +2874,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("L3_run_rstrip_het", 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.rstrip() == "\\n".join(b["in_lai"])', "c47"),
     ("L3_run_ep_chuoi", 'type(run) is str and b["hop_le"] and run.rstrip', 'b["hop_le"] and str(run).rstrip', "c47"),
     ("L3_bo_dedupe", "for duong in dict.fromkeys([g[2] for g in goi] if goi and all(goi) else []):", "for duong in ([g[2] for g in goi] if goi and all(goi) else []):", "c47"),
-    ("L3_endgroup_startswith", 'if t == "##[endgroup]":', 'if t.startswith("##[endgroup]"):', "c47"),
+    ("L3_endgroup_startswith", 'if t == "##[endgroup]":   #',
+     'if (t == "##[endgroup]" if manh else t.startswith("##[endgroup]")):   #', "c47"),
     ("L3_shell_khong_cach", 't.startswith("shell: ")', 't.startswith("shell:")', "c47"),
     ("L3_truoc_bo_buoc_dau", 'for t in j["steps"][:i]))', 'for t in j["steps"][1:i]))', "c47"),
     ("L3_truoc_chi_lien_ke", 'for t in j["steps"][:i]))', 'for t in j["steps"][max(i - 1, 0):i]))', "c47"),
@@ -2613,12 +2916,16 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('N_github_dollar', 're.search("GITHUB_(ENV|PATH)",', 're.search(r"\\$GITHUB_(ENV|PATH)",', 'c48'),
     ('N_mau_rong', 'mau = "\\x1b[36;1m" in d', 'mau = "\\x1b[36" in d', 'c48'),
     ('N_header_strip', '"lenh": t[len("##[group]Run "):]', '"lenh": t[len("##[group]Run "):].strip()', 'c48'),
-    ('N_in_lai_strip', 'b["in_lai"].append(t)', 'b["in_lai"].append(t.strip())', 'c47'),
-    ('N_in_lai_rstrip', 'b["in_lai"].append(t)', 'b["in_lai"].append(t.rstrip())', 'c47'),
-    ('N_group_lower', 'if t.startswith("##[group]Run "):', 'if t.lower().startswith("##[group]run "):', 'c48'),
+    ('N_in_lai_strip', 'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t)',
+     'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t.strip())', 'c47'),
+    ('N_in_lai_rstrip', 'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t)',
+     'b["in_lai"].append(RE_ANSI.sub("", t) if manh else t.rstrip())', 'c47'),
+    ('N_group_lower', 'if t.startswith("##[group]Run ") and (not manh or m):',
+     'if (t.startswith("##[group]Run ") and m if manh else t.lower().startswith("##[group]run ")):', 'c48'),
     ('N_long_lower', 'and not t.startswith("##[group]") and (', 'and not t.lower().startswith("##[group]") and (', 'c48'),
     ('N_shell_lower', 'not b["tien_to"] or t.startswith("shell: ")', 'not b["tien_to"] or t.lower().startswith("shell: ")', 'c48'),
-    ('N_endgroup_strip', 'if t == "##[endgroup]":', 'if t.strip() == "##[endgroup]":', 'c48'),
+    ('N_endgroup_strip', 'if t == "##[endgroup]":   #',
+     'if (t if manh else t.strip()) == "##[endgroup]":   #', 'c48'),
     ('N_run_join_rstrip', 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.rstrip("\\n") == "\\n".join(b["in_lai"]).rstrip()', 'c47'),
     ('N_run_cr', 'run.rstrip("\\n") == "\\n".join(b["in_lai"])', 'run.replace("\\r", "").rstrip("\\n") == "\\n".join(b["in_lai"])', 'c48'),
     ('N_gio_Z_tuy_chon', '[0-9]{2}:[0-9]{2}:[0-9]{2}Z")', '[0-9]{2}:[0-9]{2}:[0-9]{2}Z?")', 'c48'),
@@ -2684,7 +2991,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('L6_log_last_output_line', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(b["phan"][-1:]) + "\\n"', 'c50'),
     ('L6_log_output_strip', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(b["phan"]).strip() + "\\n"', 'c50'),
     ('L6_log_reverse_output', '"\\n".join(b["phan"]) + "\\n"', '"\\n".join(reversed(b["phan"])) + "\\n"', 'c50'),
-    ('L6_log_endgroup_need_shell_first', 'if t == "##[endgroup]":', 'if t == "##[endgroup]" and not b["tien_to"]:', 'c50'),
+    ('L6_log_endgroup_need_shell_first', 'if t == "##[endgroup]":   #',
+     'if t == "##[endgroup]" and (manh or not b["tien_to"]):   #', 'c50'),
     ('L6_log_uncolored_metadata_add_to_echo', 'elif mau and b["tien_to"]:', 'elif mau and b["tien_to"] or t.startswith("  NOTE:"):', 'c50'),
     ('L6_log_shell_nonempty', 't.startswith("shell: ")', 't.startswith("shell: ") and len(t)>7', 'c50'),
     ('L6_log_color_prefix_only', 'mau = "\\x1b[36;1m" in d', 'mau = d.split(" ", 1)[-1].startswith("\\x1b[36;1m")', 'c50'),
@@ -2718,10 +3026,12 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('L7_dd_sort_match_lines', 'k.group(0).splitlines() if k else []', 'sorted(k.group(0).splitlines()) if k else []', 'c51'),
     ('L7_dd_wrong_lenh_first_call', '"lenh": b["lenh"], "duong_dan": duong', '"lenh": next(iter(moi)), "duong_dan": duong', 'c51'),
     ('L7_dd_step_dedup_paths', 'for b, (k, i) in zip(buoc, ghep or []):', 'for b, (k, i) in zip(buoc, ghep or []):\n        if any(x["lenh"] == b["lenh"] for x in kq): continue', 'c51'),
-    ('L7_log_output_ignore_indented_blank', 'buoc[-1]["phan"].append(t)', 'buoc[-1]["phan"].append(t.rstrip())', 'c51'),
+    ('L7_log_output_ignore_indented_blank', 'buoc[-1]["phan"].append(d if manh else t)',
+     'buoc[-1]["phan"].append(d if manh else t.rstrip())', 'c51'),
     ('L7_log_empty_metadata_reject', 'not b["tien_to"] or t.startswith("shell: ")', '(not b["tien_to"] and bool(t)) or t.startswith("shell: ")', 'c51'),
     ('L7_log_second_shell_reject', 'not b["tien_to"] or t.startswith("shell: ")', '(not b["tien_to"] and not t.startswith("shell: ")) or (b["tien_to"] and t.startswith("shell: "))', 'c51'),
-    ('L7_log_output_drop_group_lines', 'buoc[-1]["phan"].append(t)', 'buoc[-1]["phan"].extend([t] if not t.startswith("##[group]") else [])', 'c51'),
+    ('L7_log_output_drop_group_lines', 'buoc[-1]["phan"].append(d if manh else t)',
+     'buoc[-1]["phan"].extend([d] if manh else [t] if not t.startswith("##[group]") else [])', 'c51'),
     ('L7_log_require_output_nonempty', 'not b["mo"] and b["ok"]', 'not b["mo"] and bool(b["phan"]) and b["ok"]', 'c51'),
     ('L7_log_require_metadata_no_ansi', 'b["ok"] and not mau', 'b["ok"] and not mau and "\\x1b[" not in d', 'c51'),
     ('L7_log_color_run_not_contains_shell', 'elif mau and b["tien_to"]:', 'elif mau and b["tien_to"] and not t.startswith("shell: "):', 'c51'),
@@ -2795,7 +3105,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("B4b_chi_push", 'SU_KIEN_SO_OID = ("push", "workflow_dispatch", "schedule")', 'SU_KIEN_SO_OID = ("push",)', "c55"),
     ("B5_out_tu_tim", "out = po.parse_known_args(argv)[0].out", 'out = argv[argv.index("--out") + 1] if "--out" in argv else None', "c57"),
     ("B5_json_toi_thieu", '{"schema": "wd/1", "trang_thai": "not_measured", "ly_do": "sai_doi_so"}, 2', '{"schema": "x", "trang_thai": "passed", "ly_do": "sai_doi_so"}, 2', "c57"),
-    ("B6_cli_bo_wd_run", "moi_tu, wf, a.wd_run)", "moi_tu, wf, None)", "c58"),
+    ("B6_cli_bo_wd_run", "moi_tu, wf, a.wd_run, dg_run)", "moi_tu, wf, None, dg_run)", "c58"),
     *[(f"B4_bo_so{i}", a, a.split(",")[0] + ", True)", "c55") for i, a in enumerate((
         '("repo", m[1] == repo)', '("url_path", m[3] == fp)', '("file_path", fp == r["path"])',
         '("databaseId", n.get("databaseId") == run)', '("oid_head_sha", oid == r["head_sha"])', '("oid_check_suite", cso == oid)',
@@ -2903,6 +3213,9 @@ TU_KIEM = (   # (tên, gốc, thay, ca đích, hạng mong đợi)
      "        raise AssertionError(f'doi kieu {type(e).__name__}')\n", "c03", "TIN_DUNG_GIA"),
     ("chi_them_chu_thich", "TRANG = 100\n", "TRANG = 100  # vo hai\n", "c20", "SONG_SOT"),
 )
+def _n(s):
+    return s.replace("¦", "")
+
 _XD = chr(10)   # xuống dòng dựng bằng mã: neo nhiều dòng của `DOT_BIEN_TEST` không được tự xuất hiện lần thứ hai trong tệp này
 DOT_BIEN_TEST = (   # #1322 M4: (tên, gốc, thay, TIỀN TỐ ca đích) — sửa CHÍNH tệp này để đo răng của bộ máy song song. Neo một dòng ghép
                     # từ hai mảnh vì cùng lý do; `chay_dot_bien_test` vẫn đòi neo xuất hiện ĐÚNG MỘT lần.
@@ -2919,26 +3232,137 @@ DOT_BIEN_TEST = (   # #1322 M4: (tên, gốc, thay, TIỀN TỐ ca đích) — s
     ("T19_ke_hoach_tu_ket_qua", 'ten_kh = [d[0] for _, d in ' + 'viec]', 'ten_kh = [d[0] for _, d in ' + 'viec][:0]', "c66"),
     ("T20_chay_nham_viec_gan_dung_ten", 'chay_theo_thu_tu(lambda v: v[0](' + '*v[1]), viec, n)', 'chay_theo_thu_tu(lambda v: viec[0][0](*viec[0][1]), viec, n)', "c68"),   # review lượt 6 F3d
     ("T21_ten_tu_runner_khong_tu_doi_so", '        return (ten, ' + '*ham(ten, *con_lai))', '        return (ten, *ham("v0", *con_lai))', "c68"),
+    # wp1463 (PR2): mỗi chốt K1–K5, K8 một đột biến RIÊNG trên CHÍNH tệp này. `_n` bỏ dấu `¦` để neo không tự xuất hiện lần hai.
+    ("T22_K1_co_nhe_cat_khoang_trang", _n('.get(BIEN_NHE) ¦== "1" else'), '.get(BIEN_NHE, "").strip() == "1" else', "c78"),
+    ("T23_K2_co_nhe_ro_sang_luot_du", _n('kq_db = [] if che_do ¦== "nhe" else chay_vong()'), 'kq_db = []', "c79"),
+    ("T24_K3_co_nhe_bo_tu_kiem", _n('return kq_ca, kq_db, ¦chay_tk()'), 'return kq_ca, kq_db, (chay_tk() if che_do != "nhe" else [])', "c79"),
+    ("T25_K3_co_nhe_bo_ca", _n('kq_ca = ¦chay_cac_ca()'), _n('kq_ca = ¦chay_cac_ca() if che_do != "nhe" else []'), "c79"),
+    ("T26_K4_khoi_nhe_in_dong_du", _n('db = f"DOT BIEN: {M} muc CHE DO NHE — do khi diff cham vung" ¦if che_do == "nhe" else'), 'db = f"DOT BIEN: {M}/{M} bi giet dung ly do" if che_do == "nhe" else', "c80"),
+    ("T27_K5_E_khac_rong_ep_khong_xanh", _n('any(k not in ten_db ¦for k in E)'), 'bool(E)', "c81"),
+    ("T28_K5b_bo_kiem_ten_trung_ke_hoach", _n('or len(set(ten_db)) ¦!= len(ten_db) or'), 'or', "c81"),
+    ("T29_K5c_bo_ly_do", _n('pt["ly_do"] ¦= E[t]["ly_do"]'), 'pass', "c81"),
+    ("T30_K5c_bo_nguoi_xac_nhan", _n('pt["nguoi_xac_nhan"] ¦= E[t]["nguoi_xac_nhan"]'), 'pass', "c81"),
+    ("T31_K5a_timeout_ca_nen_thanh_failed", _n('subprocess.TimeoutExpired):¦' + _XD + '        return "timed_out", None'), 'subprocess.TimeoutExpired):' + _XD + '        return "hoan_tat", "failed"', "c82"),
+    ("T32_K5a_loi_khoi_chay_ca_nen_thanh_failed", _n('if isinstance(e, OSError):¦' + _XD + '        return "infrastructure_error", None'), 'if isinstance(e, OSError):' + _XD + '        return "hoan_tat", "failed"', "c82"),
+    ("T33_K5a_bo_chay_bo_tep_ket_qua", _n('"replace"), ¦kiem_ket_qua_con(duong, ten_ca, r.returncode, phien)'), '"replace"), ("hoan_tat" if r.returncode in (0, 3, 4) else "infrastructure_error")', "c82"),
+    ("T34_K5a_bo_kiem_bo_kiem_tap_khoa", _n('is not dict ¦or set(d) != KHOA_KQ:'), 'is not dict:', "c82"),
+    ("T35_K5a_bo_kiem_nhan_bool_lam_int", _n('and type(d.get("rc")) ¦is int'), 'and isinstance(d.get("rc"), int)', "c82"),
+    ("T36_K5a_bo_kiem_bo_kiem_phien", _n('(d.get("schema"), d.get("phien"), ¦d.get("ten"), d.get("rc")) != ("ket_qua_ca.v1", phien, ten_ca, rc):'),
+     '(d.get("schema"), d.get("ten"), d.get("rc")) != ("ket_qua_ca.v1", ten_ca, rc):', "c82"),
+    ("T37_K5a_bo_kiem_bo_kiem_bo_ba", _n('(d.get("rc"), d.get("trang_thai_thuc_thi"), d.get("quan_sat_ca")) ¦not in BO_BA_KQ:'),
+     'not (d.get("trang_thai_thuc_thi") in ("hoan_tat", "timed_out", "infrastructure_error", "cancelled", "not_run") and d.get("quan_sat_ca") in ("passed", "failed", None)):', "c82"),
+    ("T38_K5a_bo_kiem_de_loi_doc_thoat_ra", _n('except (OSError, ¦ValueError, RecursionError):'), 'except (FileNotFoundError, ValueError, RecursionError):', "c82"),
+    ("T39_K5a_chay_con_tu_doc_tep", _n('"replace"), ¦kiem_ket_qua_con(duong, ten_ca, r.returncode, phien)'), '"replace"), json.loads(Path(duong).read_text(encoding="utf-8"))["trang_thai_thuc_thi"]', "c82"),
+    ("T40_K5a_chay_con_ban_test_tu_doc_tep", _n('tt = ¦kiem_ket_qua_con(duong, ten_ca, r.returncode, phien)'), 'tt = json.loads(Path(duong).read_text(encoding="utf-8"))["trang_thai_thuc_thi"]', "c82"),
+    ("T41_K5a_chi_xet_ban_goc_khi_hang_cu_HONG", _n('if tt_goc ¦!= "hoan_tat":'), 'if tt_goc != "hoan_tat" and rc_goc != 0:', "c83"),
+    ("T42_K5a_dem_bo_trang_thai_ban_goc", _n('if khoa in _NEN:¦' + _XD + '        return _NEN[khoa]'), 'if khoa in _NEN:' + _XD + '        return (*_NEN[khoa][:2], "hoan_tat")', "c83"),
+    ("T43_K5d_cu_lay_tu_tang_A3", _n('"dot_bien": [[k[0], k[1]] ¦for k in kq_db]'),
+     '"dot_bien": [[x["ten"], {"giet": "GIET", "song": "SONG_SOT", "tin_dung_gia": "TIN_DUNG_GIA"}.get(x["phan_hang_dot_bien"], "HONG")] for x in db]', "c84"),
+    ("T44_K5d_cu_can_theo_ke_hoach", _n('"dot_bien": [[k[0], k[1]] ¦for k in kq_db]'), '"dot_bien": [[t, (k or (t, "HONG"))[1]] for t, k in zip(ten_db, can(ten_db, kq_db))]', "c84"),
+    ("T45_K8_hoan_tac_de_sot_MAU_DAY_DU", _n('sau_go(BON_KHOA)¦   # vế khoẻ'), 'sau_go(("NHE", "MAU_NHE", "VUNG_THEM"))', "c86"),
+    ("T46_K8_bo_chot_troi", _n('if dong.count(x) ¦!= 1]'), 'if False]', "c86"),
+    # SPEC r15 R15-2 (PR2-C02): hai đột biến của chốt 65 536 BYTE; cả hai chết ở véc-tơ `dem(65537)` của c82 (JSON hợp lệ), không ở lỗi phân tích.
+    ("T47_R15_2_bo_kiem_bo_chot_kich_thuoc", _n('tho.decode("utf-8") ¦if len(tho) <= 65536 else "qua 65536 byte"'), 'tho.decode("utf-8")', "c82"),
+    ("T48_R15_2_bo_kiem_doc_65536_thay_65537", _n('tho = f.read(¦65537)'), 'tho = f.read(65536)', "c82"),
+)
+_NEO_DK, _BO_DK = 'TIEN_TO_CHUNG = ("ops/cai_", "ops/cong_cu")' + _XD, 'ops/ci_provenance_test.py'
+DOT_BIEN_DK = (   # wp1463 K4/K6: (tên, gốc, thay, TIỀN TỐ ca đích) — sửa BẢN SAO TẠM của `.claude/dev/ci_dang_ky_test.py` (`chay_dot_bien_dk`)
+    ("D1_K6_vung_thieu_tep_dich", 'vung = {p, p[:-len("_test.py")] + ".py", *VUNG_CHUNG', 'vung = {p, *VUNG_CHUNG', "c85"),
+    ("D2_K6_bo_bo_khoi_vung_cua_chinh_no", 'vung = {p, p[:-len("_test.py")] + ".py", *VUNG_CHUNG', 'vung = {p[:-len("_test.py")] + ".py", *VUNG_CHUNG', "c85"),
+    *[(f"D{3 + i}_K6_bo_vung_them_{Path(x).stem.replace('.', '_').replace('-', '_')}", _NEO_DK,
+       _NEO_DK + f'VUNG_THEM["{_BO_DK}"] = tuple(x for x in VUNG_THEM["{_BO_DK}"] if x != "{x}")' + _XD, "c85") for i, x in enumerate(VT_THEM)],
+    ("D10_K6_xoa_muc_NHE", _NEO_DK, _NEO_DK + f'NHE.pop("{_BO_DK}")' + _XD, "c85"),
+    ("D11_K6_xoa_muc_MAU_NHE", _NEO_DK, _NEO_DK + f'MAU_NHE.pop("{_BO_DK}")' + _XD, "c85"),
+    ("D12_K4_xoa_MAU_NHE_thi_khoi_nhe_bi_tu_choi", _NEO_DK, _NEO_DK + f'MAU_NHE.pop("{_BO_DK}")' + _XD, "c80"),
 )
 
-def chay_con(ten_ca, ma):
-    try:
-        r = subprocess.run([sys.executable, "-B", str(HERE / "ci_provenance_test.py"), "--mot-ca", ten_ca], capture_output=True,
-                           env=dict(os.environ, CI_PROVENANCE_MA=str(ma), PYTHONDONTWRITEBYTECODE="1"), timeout=300)
-    except subprocess.TimeoutExpired:   # Windows that (#997): ca nang qua han ⇒ HONG co ten, khong lam sap ca bo
-        return 124, f"QUA_HAN:{ten_ca}: tien trinh con qua 300 s"
-    return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
+# ===== wp1463 (PR2): tầng THỰC THI tách khỏi tầng quan sát bằng trường có cấu trúc (SPEC r11 mục 4), không dò chuỗi =====
+KHOA_KQ = frozenset({"schema", "phien", "ten", "rc", "trang_thai_thuc_thi", "quan_sat_ca"})
+BO_BA_KQ = frozenset({(0, "hoan_tat", "passed"), (3, "hoan_tat", "failed"), (4, "hoan_tat", "failed"), (4, "timed_out", None),
+                      (4, "infrastructure_error", None)})   # ĐÚNG năm đầu ra của bộ phân loại ghép với rc của `chay_ca`
+TUONG_DUONG_A3 = {}   # {tên: {"ly_do", "nguoi_xac_nhan"}} — RỖNG ở PR2 (c81 khẳng định); thêm mục cần packet riêng
 
-_NEN = {}   # (ca đích, sha256 bản gốc) -> (rc, ra): bản gốc chạy MỘT lần mỗi ca, không phải mỗi mục đột biến
+def doc_che_do(env=None):
+    """Mục 1: ĐÚNG chuỗi `1` ⇒ nhe; vắng và MỌI giá trị khác ⇒ day_du (fail-closed về phía chạy đủ)."""
+    return "nhe" if (os.environ if env is None else env).get(BIEN_NHE) == "1" else "day_du"
+
+def phan_loai_ngoai_le(e):
+    """Hàm THUẦN, theo KIỂU: ngoại lệ đã thoát khỏi thân ca (hoặc None) → (trang_thai_thuc_thi, quan_sat_ca)."""
+    if e is None:
+        return "hoan_tat", "passed"
+    if isinstance(e, TinHieuChotCa):
+        return "hoan_tat", "failed"
+    if isinstance(e, subprocess.TimeoutExpired):
+        return "timed_out", None
+    if isinstance(e, OSError):
+        return "infrastructure_error", None
+    return "hoan_tat", "failed"
+
+def _khong_khoa_trung(cap):
+    d = dict(cap)
+    if len(d) != len(cap):
+        raise ValueError("khoa trung")
+    return d
+
+def kiem_ket_qua_con(duong, ten_ca, rc, phien):
+    """Bộ kiểm kết quả con DÙNG CHUNG: chấp nhận ⇔ đủ sáu bước của SPEC; thiếu một ⇒ `infrastructure_error`. Không ném."""
+    try:
+        with open(duong, "rb") as f:
+            tho = f.read(65537)
+        d = json.loads(tho.decode("utf-8") if len(tho) <= 65536 else "qua 65536 byte", object_pairs_hook=_khong_khoa_trung)
+    except (OSError, ValueError, RecursionError):
+        return "infrastructure_error"
+    if type(d) is not dict or set(d) != KHOA_KQ:
+        return "infrastructure_error"
+    if not (all(type(d.get(k)) is str for k in ("schema", "phien", "ten", "trang_thai_thuc_thi")) and type(d.get("rc")) is int
+            and (d.get("quan_sat_ca") is None or type(d.get("quan_sat_ca")) is str)):
+        return "infrastructure_error"
+    if (d.get("schema"), d.get("phien"), d.get("ten"), d.get("rc")) != ("ket_qua_ca.v1", phien, ten_ca, rc):
+        return "infrastructure_error"
+    if (d.get("rc"), d.get("trang_thai_thuc_thi"), d.get("quan_sat_ca")) not in BO_BA_KQ:
+        return "infrastructure_error"
+    return d.get("trang_thai_thuc_thi")
+
+def _khoi_chay_con(argv, env):
+    return subprocess.run(argv, capture_output=True, env=env, timeout=300)
+
+def chay_con(ten_ca, ma, khoi_chay=_khoi_chay_con, dang_ky=None):
+    """Trả (rc, ra, trang_thai_thuc_thi). Mỗi lời gọi một thư mục tạm MỚI và một chuỗi phiên mới; `dang_ky` = bản registry đột biến."""
+    with tempfile.TemporaryDirectory(prefix="cip_kq_") as thu_kq:
+        duong, phien = str(Path(thu_kq) / "kq.json"), secrets.token_hex(16)
+        env = dict(os.environ, CI_PROVENANCE_MA=str(ma), PYTHONDONTWRITEBYTECODE="1", **{BIEN_KQ_CA: duong, BIEN_KQ_PHIEN: phien},
+                   **({BIEN_DANG_KY: str(dang_ky)} if dang_ky else {}))
+        try:
+            r = khoi_chay([sys.executable, "-B", str(HERE / "ci_provenance_test.py"), "--mot-ca", ten_ca], env)
+        except subprocess.TimeoutExpired:   # Windows that (#997): ca nang qua han ⇒ HONG co ten, khong lam sap ca bo
+            return 124, f"QUA_HAN:{ten_ca}: tien trinh con qua 300 s", "timed_out"
+        except OSError as e:   # base để lỗi khởi chạy làm sập cả bộ; nay là rc 125 (`phan_hang` cũ: HONG) + tầng thực thi
+            return 125, f"KHONG_KHOI_CHAY:{ten_ca}: {type(e).__name__}: {e}", "infrastructure_error"
+        return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace"), kiem_ket_qua_con(duong, ten_ca, r.returncode, phien)
+
+_NEN = {}   # (ca đích, sha256 bản gốc) -> (rc, ra, trang_thai_thuc_thi): bản gốc chạy MỘT lần mỗi ca; trạng thái ghi CÙNG mục
 
 def nen_cua(ten_ca, goc):
     khoa = (ten_ca, hashlib.sha256(goc.encode("utf-8")).hexdigest())
-    if khoa not in _NEN:
-        with tempfile.TemporaryDirectory(prefix="cip_nen_") as thu:
-            ban_goc = Path(thu) / "goc.py"
-            ban_goc.write_text(goc, encoding="utf-8")
-            _NEN[khoa] = chay_con(ten_ca, ban_goc)
+    if khoa in _NEN:
+        return _NEN[khoa]
+    with tempfile.TemporaryDirectory(prefix="cip_nen_") as thu:
+        ban_goc = Path(thu) / "goc.py"
+        ban_goc.write_text(goc, encoding="utf-8")
+        _NEN[khoa] = chay_con(ten_ca, ban_goc)
     return _NEN[khoa]
+
+def hop_thanh(kiem_truoc, loi_goi):
+    """Hàm THUẦN: trạng thái thực thi của MỘT việc từ mọi lời gọi bắt buộc `[(rc, trang_thai)]` (bản gốc, rồi đột biến nếu đã chạy).
+    Bước đầu tiên khớp quyết định; hạng cũ không bao giờ là cổng mà trạng thái bản gốc phải đi qua."""
+    if not kiem_truoc or not loi_goi:
+        return "infrastructure_error"
+    rc_goc, tt_goc = loi_goi[0]
+    if tt_goc != "hoan_tat":
+        return tt_goc
+    if rc_goc != 0 or len(loi_goi) < 2:
+        return "infrastructure_error"
+    return loi_goi[1][1]
 
 BIEN_TIEN_TRINH = "CI_PROVENANCE_TIEN_TRINH"
 
@@ -2970,7 +3394,7 @@ def lam_nong_nen(n):
     ĐỌC `_NEN` — không có hai luồng cùng tính và cùng ghi một khoá. Bản gốc đọc Ở ĐÂY (cùng cách `chay_dot_bien` đọc), không
     truyền từ `main`: đối số tính trước lời gọi nên sẽ chạy cả khi hàm bị thay (c66)."""
     goc = (HERE / "ci_provenance.py").read_text(encoding="utf-8")
-    dich = set()
+    dich = {c for muc in DOT_BIEN_DK for c in CA if c.split("_")[0] == muc[3]}
     for muc in DOT_BIEN + TU_KIEM + DOT_BIEN_TEST:
         khop = [c for c in CA if c.split("_")[0] == muc[3]]
         if len(khop) == 1:
@@ -2988,34 +3412,54 @@ def chay_vong_dot_bien(n, viec):
     lam_nong_nen(n)
     return chay_theo_thu_tu(lambda v: v[0](*v[1]), viec, n)
 
-def chay_con_ban_test(ten_ca, ban_test):
-    """#1322 M4: chạy MỘT ca trên bản sao (đã đột biến) của CHÍNH tệp test; mã sản phẩm là bản thật."""
-    try:
-        r = subprocess.run([sys.executable, "-B", str(ban_test), "--mot-ca", ten_ca], capture_output=True,
-                           env=dict(os.environ, CI_PROVENANCE_MA=str(HERE / "ci_provenance.py"), PYTHONDONTWRITEBYTECODE="1"),
-                           timeout=300)
-    except subprocess.TimeoutExpired:
-        return 124, f"QUA_HAN:{ten_ca}: tien trinh con qua 300 s"
-    return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
+def chay_con_ban_test(ten_ca, ban_test, khoi_chay=_khoi_chay_con):
+    """#1322 M4: chạy MỘT ca trên bản sao (đã đột biến) của CHÍNH tệp test; mã sản phẩm là bản thật. wp1463: như `chay_con`."""
+    with tempfile.TemporaryDirectory(prefix="cip_kq_") as thu_kq:
+        duong, phien = str(Path(thu_kq) / "kq.json"), secrets.token_hex(16)
+        try:
+            r = khoi_chay([sys.executable, "-B", str(ban_test), "--mot-ca", ten_ca],
+                          dict(os.environ, CI_PROVENANCE_MA=str(HERE / "ci_provenance.py"), PYTHONDONTWRITEBYTECODE="1",
+                               **{BIEN_KQ_CA: duong, BIEN_KQ_PHIEN: phien, BIEN_KHO: str(DANG_KY_THAT.parents[2])}))
+        except subprocess.TimeoutExpired:
+            return 124, f"QUA_HAN:{ten_ca}: tien trinh con qua 300 s", "timed_out"
+        except OSError as e:
+            return 125, f"KHONG_KHOI_CHAY:{ten_ca}: {type(e).__name__}: {e}", "infrastructure_error"
+        tt = kiem_ket_qua_con(duong, ten_ca, r.returncode, phien)
+        return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace"), tt
 
 def chay_dot_bien_test(ten, cu, moi, tien_to):
     """Như `chay_dot_bien`, nhưng đột biến sửa `ci_provenance_test.py`; cùng phân hạng `phan_hang`, cùng đòi bản gốc XANH."""
     khop = [c for c in CA if c.split("_")[0] == tien_to]
     if len(khop) != 1:
-        return "HONG", f"tiền tố ca đích {tien_to!r} phải khớp ĐÚNG MỘT ca, khớp {khop}"
+        return "HONG", f"tiền tố ca đích {tien_to!r} phải khớp ĐÚNG MỘT ca, khớp {khop}", hop_thanh(False, [])
     ten_ca = khop[0]
     goc_test = (HERE / "ci_provenance_test.py").read_text(encoding="utf-8")
     if goc_test.count(cu) != 1 or cu == moi:
-        return "HONG", f"neo phải xuất hiện đúng 1 lần trong tệp test và đột biến phải đổi mã (thấy {goc_test.count(cu)})"
-    rc, ra = nen_cua(ten_ca, (HERE / "ci_provenance.py").read_text(encoding="utf-8"))
+        return "HONG", f"neo phải xuất hiện đúng 1 lần trong tệp test và đột biến phải đổi mã (thấy {goc_test.count(cu)})", hop_thanh(False, [])
+    rc, ra, tt_goc = nen_cua(ten_ca, (HERE / "ci_provenance.py").read_text(encoding="utf-8"))
     if rc != 0:
-        return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-200:]}"
+        return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-200:]}", hop_thanh(True, [(rc, tt_goc)])
     with tempfile.TemporaryDirectory(prefix="cip_dbt_") as thu:   # bản sao test ĐỨNG CẠNH mã sản phẩm thật: ca nào đọc `HERE` cũng thấy nó
         ban = Path(thu) / "ci_provenance_test.py"
         ban.write_text(goc_test.replace(cu, moi), encoding="utf-8")
         (Path(thu) / "ci_provenance.py").write_bytes((HERE / "ci_provenance.py").read_bytes())
-        rc, ra = chay_con_ban_test(ten_ca, ban)
-        return phan_hang(rc, ra, ten_ca), ra.strip()[-200:]
+        rc, ra, tt = chay_con_ban_test(ten_ca, ban)
+        return phan_hang(rc, ra, ten_ca), ra.strip()[-200:], hop_thanh(True, [(0, tt_goc), (rc, tt)])
+
+def chay_dot_bien_dk(ten, cu, moi, tien_to):
+    """wp1463 K4/K6: như `chay_dot_bien`, nhưng đột biến sửa BẢN SAO TẠM của registry; ca đích nạp nó qua `BIEN_DANG_KY`."""
+    khop = [c for c in CA if c.split("_")[0] == tien_to]
+    goc_dk = DANG_KY_THAT.read_text(encoding="utf-8")
+    if len(khop) != 1 or goc_dk.count(cu) != 1 or cu == moi:
+        return "HONG", f"ca đích {tien_to!r} khớp {khop}; neo thấy {goc_dk.count(cu)} lần trong registry", hop_thanh(False, [])
+    rc, ra, tt_goc = nen_cua(khop[0], (HERE / "ci_provenance.py").read_text(encoding="utf-8"))
+    if rc != 0:
+        return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-200:]}", hop_thanh(True, [(rc, tt_goc)])
+    with tempfile.TemporaryDirectory(prefix="cip_dk_") as thu:
+        ban = Path(thu) / f"dk_{ten}.py"
+        ban.write_text(goc_dk.replace(cu, moi), encoding="utf-8")
+        rc, ra, tt = chay_con(khop[0], HERE / "ci_provenance.py", dang_ky=ban)
+        return phan_hang(rc, ra, khop[0]), ra.strip()[-200:], hop_thanh(True, [(0, tt_goc), (rc, tt)])
 
 def phan_hang(rc, ra, ten_ca):
     if rc == 0:
@@ -3027,29 +3471,125 @@ def phan_hang(rc, ra, ten_ca):
 def chay_dot_bien(ten, cu, moi, tien_to):
     khop = [c for c in CA if c.split("_")[0] == tien_to]
     if len(khop) != 1:
-        return "HONG", f"tiền tố ca đích {tien_to!r} phải khớp ĐÚNG MỘT ca, khớp {khop}"
+        return "HONG", f"tiền tố ca đích {tien_to!r} phải khớp ĐÚNG MỘT ca, khớp {khop}", hop_thanh(False, [])
     ten_ca = khop[0]
     goc = (HERE / "ci_provenance.py").read_text(encoding="utf-8")
     if goc.count(cu) != 1 or cu == moi:
-        return "HONG", f"neo phải xuất hiện đúng 1 lần và đột biến phải đổi mã (thấy {goc.count(cu)})"
-    rc, ra = nen_cua(ten_ca, goc)
+        return "HONG", f"neo phải xuất hiện đúng 1 lần và đột biến phải đổi mã (thấy {goc.count(cu)})", hop_thanh(False, [])
+    rc, ra, tt_goc = nen_cua(ten_ca, goc)
     if rc != 0:
-        return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-200:]}"
+        return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-200:]}", hop_thanh(True, [(rc, tt_goc)])
     with tempfile.TemporaryDirectory(prefix="cip_db_") as thu:
         ban_db = Path(thu) / f"db_{ten}.py"
         ban_db.write_text(goc.replace(cu, moi), encoding="utf-8")
-        rc, ra = chay_con(ten_ca, ban_db)
-        return phan_hang(rc, ra, ten_ca), ra.strip()[-200:]
+        rc, ra, tt = chay_con(ten_ca, ban_db)
+        return phan_hang(rc, ra, ten_ca), ra.strip()[-200:], hop_thanh(True, [(0, tt_goc), (rc, tt)])
 
-def chay_ca(ten):
-    """(rc, dòng): 0 đạt · 3 `DO:<ca>:` (chỉ `TinHieuChotCa`) · 4 lỗi vô can — KHÔNG đổi lỗi vô can thành tín hiệu chốt."""
+def chay_ca_a3(ten):
+    """(rc, dòng, trang_thai_thuc_thi, quan_sat_ca): hai phần tử đầu ĐÚNG hợp đồng cũ; cặp sau lấy trong CÙNG khối bắt ngoại lệ."""
     try:
         CA[ten]()
     except TinHieuChotCa as e:
-        return 3, f"DO:{ten}:{e}"
+        return (3, f"DO:{ten}:{e}", *phan_loai_ngoai_le(e))
     except Exception as e:
-        return 4, f"HONG:{ten}:{type(e).__name__}: {e}"
-    return 0, ""
+        return (4, f"HONG:{ten}:{type(e).__name__}: {e}", *phan_loai_ngoai_le(e))
+    return (0, "", *phan_loai_ngoai_le(None))
+
+def chay_ca(ten):
+    """(rc, dòng): 0 đạt · 3 `DO:<ca>:` (chỉ `TinHieuChotCa`) · 4 lỗi vô can — KHÔNG đổi lỗi vô can thành tín hiệu chốt."""
+    return chay_ca_a3(ten)[:2]
+
+def ghi_ket_qua_con(ten, rc, tt, qs, env=None):
+    """Con `--mot-ca`: CHỈ khi CẢ HAI biến được đặt thì ghi `ket_qua_ca.v1`; lỗi ghi bị bỏ qua (cha thấy tệp vắng)."""
+    env = os.environ if env is None else env
+    duong, phien = env.get(BIEN_KQ_CA), env.get(BIEN_KQ_PHIEN)
+    if duong is None or phien is None:
+        return
+    try:
+        Path(duong).write_text(json.dumps({"schema": "ket_qua_ca.v1", "phien": phien, "ten": ten, "rc": rc, "trang_thai_thuc_thi": tt,
+                                           "quan_sat_ca": qs}), encoding="utf-8")
+    except Exception:
+        pass
+
+def chay_tu_kiem():
+    """`TU_KIEM` theo thứ tự: [(tên, hạng cũ, trang_thai_thuc_thi)] — cùng `chay_dot_bien`, cùng hàm hợp thành."""
+    return [(ten, *chay_dot_bien(ten, cu, moi, dich)[::2]) for ten, cu, moi, dich, _mong in TU_KIEM]
+
+def chay_theo_che_do(che_do, chay_cac_ca, chay_vong, chay_tk):
+    """MỘT chỗ quyết định "chạy những gì": nhẹ CHỈ bỏ vòng đột biến (và lượt làm nóng của nó); ca và `TU_KIEM` chạy mọi chế độ."""
+    kq_ca = chay_cac_ca()
+    kq_db = [] if che_do == "nhe" else chay_vong()
+    return kq_ca, kq_db, chay_tk()
+
+def dong_ket_luan(che_do, dat, tong_ca, g, M, tk_dat, so_tk, ket_luan):
+    """Hàm THUẦN: bốn dòng cuối. Khối nhẹ và khối đủ khác nhau ở ĐÚNG dòng `DOT BIEN`."""
+    db = f"DOT BIEN: {M} muc CHE DO NHE — do khi diff cham vung" if che_do == "nhe" else f"DOT BIEN: {g}/{M} bi giet dung ly do"
+    return [f"CA: {dat}/{tong_ca} dat", db, f"TU KIEM PHAN HANG: {'DAT' if tk_dat else 'DO'} ({so_tk} dot bien)",
+            f"TONG: {'DAT' if ket_luan == 'xanh' else 'DO'}"]
+
+def _muc_hop_le(E, ten):
+    m = E.get(ten)
+    return isinstance(m, dict) and all(isinstance(m.get(k), str) and m.get(k).strip() for k in ("ly_do", "nguoi_xac_nhan"))
+
+def cong_thuc_cu(CA, DOT_BIEN, TU_KIEM, ten_kh, kq, kq_db, kq_tk, E):
+    """Công thức `ok` cũ của `main` (blob base `21b23dbc`) — ĐÚNG MỘT hàm thuần: sàn bước 3 của `tinh_ket_cuc`, các dòng cũ của
+    `main` và ca `c66` cùng gọi nó. `kq` [(tên, rc)] · `kq_db` [(tên, hạng, _)] · `kq_tk` [(tên, hạng, _)] · `TU_KIEM` [(tên, mong)].
+    Trả dict; `ok` là `ok_cu_E`: None khi tên của `kq`/`kq_tk` lệch định nghĩa (không tính được), `xau` bỏ `SONG_SOT` có mục hợp lệ trong E."""
+    dat = sum(rc == 0 for _, rc in kq)
+    du = len(set(ten_kh)) == len(ten_kh) and [t for t, _, _ in kq_db] == ten_kh   # đúng tên, đúng thứ tự, đúng số lần — không chỉ đếm
+    xau = [x for x in kq_db if x[1] != "GIET"]
+    xau_e = [x for x in xau if not (x[1] == "SONG_SOT" and _muc_hop_le(E, x[0]))]
+    mong = dict(TU_KIEM)
+    loi_tk = [f"{ten}: mong {mong.get(ten)}, duoc {h}" for ten, h, _ in kq_tk if h != mong.get(ten)]
+    ok = dat == len(CA) > 0 and len(DOT_BIEN) > 0 and du and not xau_e and not loi_tk
+    tinh_duoc = [t for t, _ in kq] == list(CA) and [t for t, _, _ in kq_tk] == [t for t, _ in TU_KIEM]
+    return {"ok": ok if tinh_duoc else None, "dat": dat, "du": du, "xau": xau, "loi_tk": loi_tk}
+
+def tinh_ket_cuc(che_do, ten_ca, ten_db, tu_kiem, kq_ca, kq_db, kq_tk, E, dot_bien_goc):
+    """Kết cục A+3 (SPEC mục 4). Kế hoạch: `ten_ca`, `ten_db`, `tu_kiem` = [(tên, hạng mong)]; `dot_bien_goc` = bảng `DOT_BIEN`.
+    Kết quả THẬT: `kq_ca` [(tên, rc, trạng thái, quan sát)] · `kq_db`, `kq_tk` [(tên, hạng cũ, trạng thái)]. Phần tử căn theo
+    kế hoạch và khối `cu` (thứ tự thật) là hai biểu diễn TÁCH RỜI: không cái nào dựng từ cái kia."""
+    def can(ke, kq):   # kết quả ĐÚNG vị trí và ĐÚNG tên, không thì None ⇒ `not_run`
+        return [kq[i] if i < len(kq) and kq[i][0] == t else None for i, t in enumerate(ke)]
+    ten_tk = [t for t, _ in tu_kiem]
+    ca = [{"ten": t, "trang_thai_thuc_thi": k[2] if k else "not_run", "quan_sat_ca": k[3] if k else None}
+          for t, k in zip(ten_ca, can(ten_ca, kq_ca))]
+    db = []
+    for t, k in (zip(ten_db, can(ten_db, kq_db)) if che_do != "nhe" else ()):
+        tt = k[2] if k else "not_run"
+        if tt == "hoan_tat" and k[1] not in ("GIET", "SONG_SOT", "TIN_DUNG_GIA"):
+            tt = "infrastructure_error"   # `hoan_tat` kéo theo hạng cũ khác HONG; lệch ⇒ đóng về phía không kết luận
+        hang = None if tt != "hoan_tat" else {"GIET": "giet", "TIN_DUNG_GIA": "tin_dung_gia",
+                                              "SONG_SOT": "equivalent_reviewed" if _muc_hop_le(E, t) else "song"}[k[1]]
+        pt = {"ten": t, "trang_thai_thuc_thi": tt, "phan_hang_dot_bien": hang}
+        if _muc_hop_le(E, t):
+            pt["ly_do"] = E[t]["ly_do"]
+            pt["nguoi_xac_nhan"] = E[t]["nguoi_xac_nhan"]
+        db.append(pt)
+    tk = [{"ten": t, "trang_thai_thuc_thi": k[2] if k else "not_run", "dung_ky_vong": (k[1] == mong) if k and k[2] == "hoan_tat" else None}
+          for (t, mong), k in zip(tu_kiem, can(ten_tk, kq_tk))]
+    cu = {"ca": [[k[0], k[1]] for k in kq_ca], "dot_bien": [[k[0], k[1]] for k in kq_db], "tu_kiem": [[k[0], k[1]] for k in kq_tk]}
+    if (any(x["quan_sat_ca"] == "failed" for x in ca) or any(x["phan_hang_dot_bien"] in ("song", "tin_dung_gia") for x in db)
+            or any(x["dung_ky_vong"] is False for x in tk) or any(x["phan_hang_dot_bien"] == "giet" and "ly_do" in x for x in db)):
+        ket = "do"
+    elif (any(x["trang_thai_thuc_thi"] != "hoan_tat" for x in ca + tk + db)
+          or len(set(ten_db)) != len(ten_db) or len(set(ten_tk)) != len(ten_tk) or any(k not in ten_db for k in E)
+          or [k[0] for k in kq_db] != (list(ten_db) if che_do != "nhe" else []) or [k[0] for k in kq_tk] != ten_tk
+          or [k[0] for k in kq_ca] != list(ten_ca) or not ten_ca or not dot_bien_goc or not ten_db or not ten_tk):
+        ket = "khong_ket_luan"
+    elif che_do != "nhe" and cong_thuc_cu(ten_ca, dot_bien_goc, tu_kiem, list(ten_db), cu["ca"], kq_db, kq_tk, E)["ok"] is not True:
+        ket = "khong_ket_luan"   # bước 3 (r12): công thức cũ là SÀN lúc chạy — `xanh` không bao giờ lỏng hơn `ok_cu_E`
+    else:
+        ket = "xanh"
+    return {"schema": "ket_cuc_a3.v1", "bo": BO, "che_do": che_do, "ke_hoach_dot_bien": len(ten_db), "ca": ca, "dot_bien": db,
+            "tu_kiem": tk, "cu": cu, "ket_luan_tong": ket}
+
+def nap_dang_ky():
+    """Bản registry cho K4/K6/K8: MÃ đọc từ bản sao đột biến nếu `BIEN_DANG_KY` đặt, `__file__` vẫn là tệp THẬT (ROOT đúng)."""
+    m = types.ModuleType("ci_dang_ky_nap")
+    m.__file__ = str(DANG_KY_THAT)
+    exec(compile(Path(os.environ.get(BIEN_DANG_KY) or DANG_KY_THAT).read_text(encoding="utf-8"), str(DANG_KY_THAT), "exec"), m.__dict__)
+    return m
 
 HAM_DONG = ("_env_chan", "doc_wf", "ghep_job", "ten_du_kien", "_gio", "ghep_buoc", "chan_buoc", "tach_buoc", "do_dau_duong")
 DOI_SO_SANH = {ast.Eq: [ast.NotEq], ast.NotEq: [ast.Eq], ast.Lt: [ast.LtE, ast.Gt], ast.LtE: [ast.Lt, ast.GtE], ast.Gt: [ast.GtE, ast.Lt],
@@ -3185,7 +3725,8 @@ def chay_dot_bien_dong(song_song):
 
 def main(argv):
     if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
-        rc, dong = chay_ca(argv[1])
+        rc, dong, tt, qs = chay_ca_a3(argv[1])
+        ghi_ket_qua_con(argv[1], rc, tt, qs)
         print(dong)
         return rc
     if argv == ["--tat-ca-ca"]:   # ca nhẹ trước, ca bảng/oracle sau; dừng ở ca ĐẦU TIÊN chết bởi `TinHieuChotCa` (đã đủ để xếp GIET)
@@ -3207,28 +3748,644 @@ def main(argv):
         print(f"CI_PROVENANCE: {e}", file=sys.stderr)
         return 2
     print(f"TIEN TRINH: {n}")
-    kq = [chay_ca(ten) for ten in CA]
-    print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
-    dat = sum(rc == 0 for rc, _ in kq)
-    print(f"CA: {dat}/{len(CA)} dat")
-    viec = [(co_ten(chay_dot_bien), d) for d in DOT_BIEN] + [(co_ten(chay_dot_bien_test), d) for d in DOT_BIEN_TEST]   # kế hoạch ĐỘC LẬP (review lượt 5 F3b/F3c)
+    che_do = doc_che_do()   # wp1463 mục 1: cờ đọc MỘT lần, chỉ ở nhánh không đối số
+    print(f"CHE DO: {che_do}")
+    viec = ([(co_ten(chay_dot_bien), d) for d in DOT_BIEN] + [(co_ten(chay_dot_bien_test), d) for d in DOT_BIEN_TEST]
+            + [(co_ten(chay_dot_bien_dk), d) for d in DOT_BIEN_DK])   # kế hoạch ĐỘC LẬP (review lượt 5 F3b/F3c)
     ten_kh = [d[0] for _, d in viec]
-    kq_db = chay_vong_dot_bien(n, list(viec))   # bản sao: hàm bị kiểm không đổi được kế hoạch của người gọi
-    du = len(set(ten_kh)) == len(ten_kh) and [t for t, _, _ in kq_db] == ten_kh   # đúng tên, đúng thứ tự, đúng số lần — không chỉ đếm
-    if not du:
+    kq_a3, kq_db_a3, kq_tk = chay_theo_che_do(che_do, lambda: [(ten, *chay_ca_a3(ten)) for ten in CA],
+                                              lambda: chay_vong_dot_bien(n, list(viec)), chay_tu_kiem)   # bản sao: hàm bị kiểm không đổi được kế hoạch của người gọi
+    kq_db = [x[:3] for x in kq_db_a3]   # danh sách CŨ, đúng hình base
+    print("".join(f"[{dong}]\n" for _, rc, dong, _, _ in kq_a3 if rc), end="")
+    kc = tinh_ket_cuc(che_do, list(CA), ten_kh, [(d[0], d[4]) for d in TU_KIEM], [(t, rc, tt, qs) for t, rc, _, tt, qs in kq_a3],
+                      [(t, h, tt) for t, h, _, tt in kq_db_a3], kq_tk, TUONG_DUONG_A3, DOT_BIEN)
+    cu = cong_thuc_cu(list(CA), DOT_BIEN, [(d[0], d[4]) for d in TU_KIEM], ten_kh, [x[:2] for x in kq_a3], kq_db, kq_tk, TUONG_DUONG_A3)
+    if not cu["du"] and che_do != "nhe":
         print(f"[DOT BIEN THIEU/LAP/DAO VIEC] ke hoach {len(ten_kh)} viec, ket qua {len(kq_db)}")
-    xau = [f"{t}: {h} {ct}" for t, h, ct in kq_db if h != "GIET"]
-    for x in xau:
-        print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
-    print(f"DOT BIEN: {sum(h == 'GIET' for _, h, _ in kq_db)}/{len(ten_kh)} bi giet dung ly do")   # tử số từ KẾT QUẢ thật (F3), mẫu số từ KẾ HOẠCH
-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
-              for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
-    for x in loi_tk:
+    for t, h, ct in cu["xau"]:
+        print(f"[DOT BIEN KHONG BI GIET DUNG] {t}: {h} {ct}")
+    for x in cu["loi_tk"]:
         print(f"[TU KIEM] {x}")
-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
-    ok = dat == len(CA) > 0 and len(DOT_BIEN) > 0 and du and not xau and not loi_tk
-    print(f"TONG: {'DAT' if ok else 'DO'}")
-    return 0 if ok else 1
+    print("KET_CUC_A3: " + json.dumps(kc, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    print("\n".join(dong_ket_luan(che_do, cu["dat"], len(CA), sum(h == "GIET" for _, h, _ in kq_db), len(ten_kh), not cu["loi_tk"],
+                                  len(TU_KIEM), kc["ket_luan_tong"])))   # tử số từ KẾT QUẢ thật (F3), mẫu số từ KẾ HOẠCH
+    return 0 if kc["ket_luan_tong"] == "xanh" else 1
+
+MO_MANH = "targeted_mutant_gate MANH 0/8: 2 muc — KHONG phai full mutant audit"
+KET_NHANH = "targeted_mutant_gate MANH 0/8: rc=0 · passed 3/3"
+KET_LOOP = "MẢNH: ca 0/16 · đột biến - · 3/3 ca · 0 lượt đột biến · carrier=có · 0s · rc=0"
+MANH_DAT = ("passed", None)
+MANH_LOI = ("failed", "marker_invalid")
+MANH_MO_HO = ("not_measured", "marker_missing_or_ambiguous")
+MANH_CHUA_DO = ("not_measured", "step_unverified")
+
+@ca
+def c87_ngu_phap_dau_manh():
+    m = nap()
+    a, b, w = MO_MANH, KET_NHANH, KET_LOOP
+    sai_so = a.replace("0/8", "1/8")
+    red = b.replace("rc=0", "rc=1")
+    rows = [
+        (1, [a, b], MANH_DAT), (1, [b], MANH_DAT), (1, [a], MANH_MO_HO),
+        (1, [a, a], MANH_MO_HO), (1, [a, sai_so, b], MANH_MO_HO),
+        (1, [b, a], MANH_MO_HO), (1, [a, b, b], MANH_MO_HO),
+        (1, [sai_so], MANH_LOI), (1, [b, sai_so], MANH_MO_HO),
+        (1, [a, w], MANH_LOI), (0, [b], MANH_LOI), (0, [a], MANH_LOI),
+        (1, [w, a, b], MANH_MO_HO), (0, [a, w], MANH_MO_HO), (0, [w], MANH_DAT),
+        (1, [a, b, "ordinary rc=1"], MANH_DAT), (1, ["##[error] failure", a, b], MANH_LOI),
+        (1, [a, red], MANH_LOI), (1, [a, b, red], MANH_LOI),
+        (0, [w.replace("Ả", "A\u0309")], MANH_MO_HO),
+    ]
+    for bad in (a.replace("2 muc", "0 muc"), a.replace("0/8", "00/8"), a.replace("—", "-")):
+        rows.append((1, [b, bad], MANH_MO_HO))
+    for i, good in enumerate((w, b)):
+        for count in ("0/0", "3/2", "03/03", "+3/+3"):
+            rows.append((i, [good.replace("3/3", count)], MANH_LOI))
+        rows.extend((i, [bad], MANH_LOI) for bad in (good + " ", good.replace("0/", "1/", 1)))
+        for token in ("rc=-1", "rc=+1", "rc=0 · rc=1", "·rc=1"):
+            rows.append((i, [good, "MẢNH: ca " + token], MANH_LOI))
+        for token in ("rc=+0", "rc=-0", "rc=00", "foo_rc=1", "rc=1;"):
+            rows.append((i, [good, "MẢNH: ca " + token], MANH_MO_HO))
+    for i, lines, expected in rows:
+        mode, _, _, _, pattern = m.MA_TRAN_MANH[i]
+        actual = m.dau_manh([T + " " + x for x in lines], mode, 0, pattern)
+        marker = (w, b)[i] if expected == MANH_DAT else None
+        bang(actual == (*expected, marker), f"{mode} {lines!r}: {actual!r}, expected {expected!r}")
+
+def fixture_manh(m):
+    checkout, script, upload = "actions/checkout@v4", "python ops/nhanh_don_duoc_test.py", "actions/upload-artifact@v4"
+    wf = {"jobs": {"gate-nhanh-manh": {"steps": [
+        {"uses": checkout}, {"name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)", "run": script,
+                             "env": {"NHANH_DON_DUOC_DICH": "0/8"}},
+        {"uses": upload}]}}}
+    van = yaml.safe_dump(wf, allow_unicode=True)
+    m.BLOB_WF_MANH = m.blob_cua(van.encode())
+    log = buoc(checkout, "[command]/usr/bin/git log -1 --format=%H", H), buoc(script), buoc(upload)
+    st = buoc_rest(log_voi(*log, nen=""), van, "gate-nhanh-manh")
+    st = [s | {"status": "completed"} for s in st]
+    j = job(7, name="gate-nhanh-manh (ubuntu-latest, 0)", run_id=5, head_sha=H, status="completed", steps=st)
+    r = {"id": 5, "run_attempt": 1, "head_sha": H, "event": "push", "status": "completed", "conclusion": "success",
+         "path": ".github/workflows/ci.yml", "check_suite_id": 9}
+    return r, j, log, van
+
+@ca
+def c88_dong_vat_ly_va_ghep_manh():
+    m = nap()
+    r, j, (co, target, upload), van = fixture_manh(m)
+    wf = yaml.safe_load(van)
+
+    def do(lines, sep="\n", checkout=co, end=upload, job=j, header=target):
+        log = sep.join([*checkout, *header, *lines, *end, ""])
+        return m.hang_manh([job], {7: log}, wf, r, m.MA_TRAN_MANH[1], 0)
+
+    def status(*args, **kwargs):
+        row = do(*args, **kwargs)
+        return row["status"], row["reason"]
+
+    good = f"{T} {KET_NHANH}"
+    error = f"{T} ##[error] failure"
+    opener, closer = (f"{T} {s}" for s in ("##[group] details", "##[endgroup]"))
+    cases = [
+        ([good], MANH_DAT), ([opener, good, closer], MANH_DAT),
+        ([opener, good], MANH_CHUA_DO), ([closer, good], MANH_CHUA_DO),
+        ([good, error], MANH_LOI), ([good, "##[error] failure"], MANH_CHUA_DO),
+        ([KET_NHANH], MANH_CHUA_DO), ([good, "##[group] details"], MANH_CHUA_DO),
+        ([good, "##[endgroup]"], MANH_CHUA_DO),
+        ([f"{T} \x1b[32m{KET_NHANH}\x1b[0m"], MANH_MO_HO),
+    ]
+    for separator in ("\r", "\u2028"):
+        cases.extend([
+            ([good + separator + "junk"], MANH_LOI),
+            ([f"{T} ordinary{separator}{good}"], MANH_MO_HO),
+            ([good, f"{T} x{separator}{T} ##[group]Run fake", error], MANH_LOI),
+            ([opener, good, f"{T} x{separator}{closer}"], MANH_CHUA_DO),
+        ])
+    for lines, expected in cases:
+        for sep in ("\n", "\r\n"):
+            actual = status(lines, sep)
+            bang(actual == expected, f"{lines!r}, {sep!r}: {actual!r} != {expected!r}")
+    bang(status([], end=[*upload, good]) == MANH_MO_HO, "completion ở bước khác")
+    bang(status([], header=[*target[:-1], good, target[-1]]) == MANH_MO_HO, "completion ở header")
+    bang(status([good], header=[*target[:-1], "##[endgroup]", target[-1]]) == MANH_CHUA_DO,
+         "endgroup thiếu timestamp trong header vẫn hỏng dù theo sau có endgroup hợp lệ")
+    bang(status([good], checkout=co[:-1] + [f"{T} {P1}"]) == ("not_measured", "checkout_unverified"), "SHA checkout sai")
+    bang(status([good], checkout=[*co, *co]) == ("not_measured", "checkout_unverified"), "checkout trùng")
+    steps = [{k: v for k, v in s.items() if k != "conclusion"} if s["number"] == 2 else s for s in j["steps"]]
+    bang(status([good], job=j | {"steps": steps}) == ("not_measured", "checkout_unverified"), "checkout thiếu kết luận REST")
+    bang(status([good], job=j | {"conclusion": "startup_failure"}) == ("failed", "job_or_step_failed"), "job startup_failure")
+    for step_status, conclusion, expected in (
+            ("completed", "success", (*MANH_DAT, 3)),
+            ("in_progress", "success", (*MANH_CHUA_DO, None)),
+            (None, "success", (*MANH_CHUA_DO, None)),
+            ("completed", None, (*MANH_CHUA_DO, None)),
+            ("completed", "startup_failure", ("failed", "job_or_step_failed", None)),
+            ("in_progress", "startup_failure", ("failed", "job_or_step_failed", None))):
+        steps = [s | {"status": step_status, "conclusion": conclusion} if s["number"] == 3 else s for s in j["steps"]]
+        row = do([good], job=j | {"steps": steps})
+        bang((row["status"], row["reason"], row["step_number"]) == expected, repr(row))
+
+@ca
+def c89_sidecar_manh_va_xuat_nguyen_tu():
+    m = nap()
+    r, j, (co, target, upload), van = fixture_manh(m)
+    lg = log_voi(co, [*target, f"{T} {KET_NHANH}"], upload, nen="")
+    with tempfile.TemporaryDirectory(prefix="cip_manh_") as thu:
+        out = Path(thu) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "1", "--out", str(out)]
+
+        def do(run=r, jobs=(j,), workflow=van, git=GIT):
+            rest = RestGia(run, jobs, {x["id"]: lg for x in jobs})
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = m.main(argv, goi=rest, git=git.get, moi_tu=CI_DANG_KY, wf=lambda *_: workflow)
+            sidecar = out / "gate-output-shards.json"
+            return rc, json.loads(sidecar.read_bytes()) if sidecar.exists() else None
+
+        rc, sidecar = do()
+        bang(rc == 0 and sidecar is not None, f"thiếu sidecar, rc={rc}")
+        expected = {"schema": "gate_output_shards/1", "run_id": 5, "attempt": 1, "head_sha": H}
+        bang({k: v for k, v in sidecar.items() if k != "rows"} == expected, f"metadata: {sidecar!r}")
+        rows = sidecar["rows"]
+        bang([(s["mode"], s["shard_index"]) for s in rows] ==
+             [("packet_loop_shard", i) for i in range(16)] + [("targeted_mutant_shard", i) for i in range(8)], "ma trận/thứ tự")
+        bang(rows[16] == {"mode": "targeted_mutant_shard", "shard_index": 0, "shard_total": 8, "job_id": 7,
+                          "step_number": 3, "checkout_sha": H, "status": "passed", "reason": None, "marker": KET_NHANH}, str(rows[16]))
+        bang(do(run={k: v for k, v in r.items() if k != "check_suite_id"}) == (0, sidecar),
+             "check suite không phải nguồn định danh shard")
+        bang(all(s["reason"] == "job_missing_or_ambiguous" and s["job_id"] is None for s in rows[:16] + rows[17:]), "hàng thiếu job")
+        for jobs, reason in [((j, j | {"id": 8}), "job_missing_or_ambiguous"),
+                             ((j | {"head_sha": P1},), "job_identity_mismatch"),
+                             ((j | {"run_id": 6},), "job_identity_mismatch")]:
+            rc, sidecar = do(jobs=jobs)
+            bang(rc == 0 and sidecar["rows"][16]["reason"] == reason, f"{reason}: {sidecar!r}")
+        for opts in ({"jobs": (j, j)}, {"workflow": van.replace("/8", "/9")}, {"git": {}},
+                     {"run": r | {"event": "pull_request", "head_sha": P1}}, {"run": r | {"status": "in_progress"}}):
+            bang(do()[1] is not None, "cần snapshot cũ trước khi đo lại")
+            rc, sidecar = do(**opts)
+            bang(rc == 0 and sidecar is None, f"sidecar cũ hoặc rc={rc} với {opts!r}")
+
+@ca
+def c90_duong_thu_packet_loop_va_provenance_cu():
+    m = nap()
+    r, _, (co, _, _), van = fixture_manh(m)
+    wf = yaml.safe_load(van)
+    script = "python .claude/dev/packet_loop_test_manh.py"
+    wf["jobs"]["gate-packet-loop-manh"] = {"steps": [
+        {"uses": "actions/checkout@v4"},
+        {"name": "packet-loop selftest", "run": script,
+         "env": {"PACKET_LOOP_MANH": "${{ matrix.manh }}/16", "PACKET_LOOP_RA": "manh/manh-${{ matrix.manh }}.json"}},
+    ]}
+    legacy = f"python {DUONG_GIA}"
+    wf["jobs"]["legacy"] = {"steps": [{"uses": "actions/checkout@v4"}, {"run": legacy}]}
+    van = yaml.safe_dump(wf, allow_unicode=True)
+    pin = m.blob_cua(van.encode())
+    logs = {7: log_voi(co, buoc(script, KET_LOOP), nen=""),
+            8: log_voi(co, buoc(legacy, "THU: 2/2 dat"), nen="")}
+    jobs = []
+    for job_id, name in ((7, "gate-packet-loop-manh (ubuntu-latest, 0)"), (8, "legacy")):
+        steps = [s | {"status": "completed"} for s in buoc_rest(logs[job_id], van, name)]
+        jobs.append(job(job_id, name=name, run_id=5, head_sha=H, status="completed", steps=steps))
+
+    spec = importlib.util.spec_from_file_location("ci_dang_ky_doi_chieu", CI_DANG_KY)
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    expected_moi = list(registry.MOI.items())
+    bang(expected_moi and list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "MOI phải giữ nguyên mục và thứ tự")
+
+    with tempfile.TemporaryDirectory(prefix="cip_manh_legacy_") as thu, moi_tam({DUONG_GIA: r"^THU: (\d+)/(\d+) dat$"}) as moi:
+        out = Path(thu) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "1", "--out", str(out)]
+
+        def do(run, pinned):
+            m.BLOB_WF_MANH = pin if pinned else "0" * 40
+            rest = RestGia(run, jobs, logs)
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = m.main(argv, goi=rest, git=GIT.get, moi_tu=moi,
+                            wf=lambda sha, path: van if (sha, path) == (H, r["path"]) else None)
+            files = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            sidecar = files.pop("gate-output-shards.json", None)
+            return (rc, buf.getvalue(), files), json.loads(sidecar) if sidecar is not None else None
+
+        control, absent = do(r, pinned=False)
+        push, sidecar = do(r, pinned=True)
+        bang(absent is None and push == control and push[0] == 0, "sidecar làm đổi bytes hoặc stdout của collector cũ")
+        bang(sidecar is not None and sidecar["rows"][0] == {
+            "mode": "packet_loop_shard", "shard_index": 0, "shard_total": 16, "job_id": 7, "step_number": 3,
+            "checkout_sha": H, "status": "passed", "reason": None, "marker": KET_LOOP,
+        }, f"collector thiếu hàng packet-loop: {sidecar!r}")
+
+        for conclusion in ("failure", "cancelled", "timed_out"):
+            failed_run = r | {"conclusion": conclusion}
+            bang(do(r, pinned=True)[1] is not None, "cần snapshot thành công trước run lỗi")
+            failed, sidecar = do(failed_run, pinned=True)
+            bang(sidecar is None and (failed, sidecar) == do(failed_run, pinned=False) and failed[0] == 0,
+                 f"push {conclusion}: sidecar hoặc đầu ra collector cũ sai")
+
+        pr = r | {"event": "pull_request", "head_sha": P1}
+        merge, sidecar = do(pr, pinned=True)
+        bang(sidecar is None and (merge, sidecar) == do(pr, pinned=False) and merge[0] == 0,
+             "PR merge tổng hợp làm đổi đầu ra collector cũ")
+        moc = yaml.safe_load(merge[2]["provenance.yaml"])["moc"]
+        bang([c["doi_chieu"] for c in moc["checkout"]] == ["head_sha_trong_parents_merge_tong_hop"] * 2,
+             "fixture phải đi qua checkout merge tổng hợp")
+        samples = [[(d["duong_dan"], d["trang_thai"]) for d in g["dau_duong"]] for g in moc["gate_output"]["jobs"]]
+        bang(samples == [[(".claude/dev/packet_loop_test_manh.py", "not_measured")], [(DUONG_GIA, "passed")]],
+             f"PR merge đổi số mẫu hoặc đưa marker shard vào MOI: {samples!r}")
+        bang(list(m.doc_moi(CI_DANG_KY)[0].items()) == expected_moi, "collector làm đổi MOI hoặc thứ tự")
+
+DG_WF = ".github/workflows/ops-danh-gia-gate.yml"
+DG_LENH = 'python3 ops/danh_gia_gate.py sinh --run "$RUN_ID" --attempt "$RUN_ATTEMPT" --out "out/danh-gia-gate-output-$RUN_ID.txt"'
+DG_CAI = "python3 -m pip install --quiet PyYAML==6.0.3"
+DG_TEN_ART = "danh-gia-gate-output-5-a2"
+DG_TEN = "danh-gia-gate-output-5.txt"
+DG_GOC = "https://api.github.com/repos/o/r"
+DG_NGUON = f"{DG_GOC}/actions/runs/77"
+DG_HEAD, DG_DAU = "a" * 40, "b" * 40
+DG_SINH, DG_PHU = b"fixture generator\n", b"fixture collector\n"
+DG_BAM = "1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a"
+
+# Mỗi hàng YAML có một phép so độc lập và biến đổi trên bản sao workflow.
+def dg_so_lenh(x):
+    return x.removesuffix("\n")
+
+
+def dg_workflow(duong, id_chot, so_lenh=dg_so_lenh):
+    if id_chot == "B.c01":
+        al = shutil.which("actionlint")
+        if not al:
+            raise RuntimeError("B.c01: KHÔNG ĐO ĐƯỢC: thiếu actionlint")
+        r = subprocess.run([al, "-shellcheck=", str(duong)], capture_output=True, timeout=120)
+        if r.returncode and b"expression" not in r.stdout + r.stderr:
+            raise RuntimeError(f"B.c01: actionlint rc={r.returncode}: {r.stdout!r} {r.stderr!r}")
+        return r.returncode == 0
+    wf = yaml.safe_load(duong.read_bytes())
+    on = wf.get("on", wf.get(True))
+    job_y = wf["jobs"]["danh-gia"]
+    buoc = job_y["steps"]
+    than = [so_lenh(b["run"]) for b in buoc if "run" in b]
+    if id_chot == "B.c13":
+        return not dg_workflow(duong, "B.c11", so_lenh)
+    i = next((i for i, b in enumerate(buoc) if so_lenh(b.get("run", "")) == DG_LENH), 0)
+    co, up = buoc[0], buoc[-1]
+    return {
+        "B.c02": lambda: wf.get("permissions") == {"contents": "read", "actions": "read"}
+        and all("permissions" not in job for job in wf["jobs"].values()),
+        "B.c03": lambda: on["workflow_run"].get("workflows") == ["gate"]
+        and yaml.safe_load((DANG_KY_THAT.parents[2] / ".github/workflows/ci.yml").read_bytes())["name"] == "gate",
+        "B.c04": lambda: on["workflow_run"].get("types") == ["completed"],
+        "B.c05": lambda: on["workflow_run"].get("branches") == ["master"],
+        "B.c06": lambda: job_y.get("if") == "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')"
+        " || github.event.workflow_run.event == 'push'",
+        "B.c07": lambda: set(on["workflow_dispatch"]["inputs"]) == {"run_id", "attempt"},
+        "B.c08": lambda: job_y.get("env") == {"RUN_ID": DG_EXPR_ID, "RUN_ATTEMPT": DG_EXPR_ATTEMPT},
+        "B.c09": lambda: i > 0 and buoc[i].get("env", {}).get("GH_TOKEN") == DG_EXPR_TOKEN
+        and all("GH_TOKEN" not in b.get("env", {}) for j, b in enumerate(buoc) if j != i),
+        "B.c10": lambda: i > 0 and so_lenh(buoc[i - 1].get("run", "")) == DG_CAI,
+        "B.c11": lambda: than.count(DG_LENH) == 1,
+        "B.c12": lambda: all("$" + "{{" not in x for x in than),
+        "B.c14": lambda: "ref" not in co.get("with", {}),
+        "B.c15": lambda: up["with"].get("name") == DG_EXPR_ART,
+        "B.c16": lambda: up["with"].get("path") == "out/" and any(
+            re.match(r'^python3 ops/danh_gia_gate.py sinh .* --out "out/', x) for x in than),
+        "B.c17": lambda: up["with"].get("retention-days") == 90,
+        "B.c18": lambda: up["with"].get("if-no-files-found") == "error",
+        "B.c19": lambda: "if" not in up,
+        "B.c41": lambda: job_y.get("runs-on") == "ubuntu-latest",
+        "B.c42": lambda: all(x.get("required") is True for x in on["workflow_dispatch"]["inputs"].values()),
+        "B.c43": lambda: all(x.get("type") == "string" for x in on["workflow_dispatch"]["inputs"].values()),
+        "B.c44": lambda: co.get("uses") == "actions/checkout@v4",
+        "B.c45": lambda: co.get("with", {}).get("persist-credentials") is False,
+        "B.c46": lambda: up.get("uses") == "actions/upload-artifact@v4",
+        "B.c51": lambda: len(buoc) == 4 and co.get("uses") == "actions/checkout@v4"
+        and up.get("uses") == "actions/upload-artifact@v4"
+        and "run" not in co and "run" not in up and than == [DG_CAI, DG_LENH],
+        "B.x01": lambda: "GH_TOKEN" not in wf.get("env", {}),
+        "B.x02": lambda: len(wf["jobs"]) == 1,
+    }[id_chot]()
+
+
+DG_EXPR_ID = "$" + "{{ github.event.workflow_run.id || inputs.run_id }}"
+DG_EXPR_ATTEMPT = "$" + "{{ github.event.workflow_run.run_attempt || inputs.attempt }}"
+DG_EXPR_TOKEN = "$" + "{{ github.token }}"
+DG_EXPR_ART = "danh-gia-gate-output-$" + "{{ env.RUN_ID }}-a$" + "{{ env.RUN_ATTEMPT }}"
+DG_YAML = {
+    "B.c02": ("permissions", {"contents": "write", "actions": "read"}),
+    "B.c03": ("on.workflow_run.workflows", ["other"]),
+    "B.c04": ("on.workflow_run.types", ["requested"]),
+    "B.c05": ("on.workflow_run.branches", XOA),
+    "B.c06": ("job.if", "github.event.workflow_run.event == 'push'"),
+    "B.c07": ("on.workflow_dispatch.inputs.extra", {"required": True, "type": "string"}),
+    "B.c08": ("job.env.RUN_ATTEMPT", DG_EXPR_ID),
+    "B.c09": ("job.steps.3.env", {"GH_TOKEN": DG_EXPR_TOKEN}),
+    "B.c10": ("job.steps.1.run", DG_CAI.split("==")[0]),
+    "B.c11": ("job.steps.2", XOA),
+    "B.c12": ("job.steps.2.run", DG_LENH + "\n# $" + "{{ github.event.workflow_run.id }}"),
+    "B.c14": ("job.steps.0.with.ref", "master"),
+    "B.c15": ("job.steps.3.with.name", DG_EXPR_ART.split("-a$")[0]),
+    "B.c16": ("job.steps.2.run", DG_LENH.replace('"out/', '"other/')),
+    "B.c17": ("job.steps.3.with.retention-days", XOA),
+    "B.c18": ("job.steps.3.with.if-no-files-found", "warn"),
+    "B.c19": ("job.steps.3.if", "always()"),
+    "B.c41": ("job.runs-on", "windows-latest"),
+    "B.c42": ("on.workflow_dispatch.inputs.attempt.required", XOA),
+    "B.c43": ("on.workflow_dispatch.inputs.attempt.type", "number"),
+    "B.c44": ("job.steps.0.uses", "actions/checkout@v3"),
+    "B.c45": ("job.steps.0.with.persist-credentials", True),
+    "B.c46": ("job.steps.3.uses", "actions/upload-artifact@v3"),
+    "B.c51": ("job.steps.0.run", "printf fixture"),
+    "B.x01": ("env", {"GH_TOKEN": DG_EXPR_TOKEN}),
+    "B.x02": ("jobs.extra", {"runs-on": "ubuntu-latest", "steps": [{"run": "printf fixture"}]}),
+}
+
+
+def dg_sua_yaml(van, duong, gia_tri):
+    d = yaml.safe_load(van)
+    d["on"] = d.pop(True) if True in d else d["on"]
+    obj = d
+    if duong.startswith("job."):
+        obj, duong = d["jobs"]["danh-gia"], duong[4:]
+    *cha, leaf = duong.split(".")
+    for k in cha:
+        obj = obj[int(k) if isinstance(obj, list) else k]
+    leaf = int(leaf) if isinstance(obj, list) else leaf
+    if gia_tri is XOA:
+        del obj[leaf]
+    else:
+        obj[leaf] = gia_tri
+    return yaml.safe_dump(d, sort_keys=False)
+
+
+def dg_bam(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def dg_fixture(m, *, nguon=None, cmp="behind", ds="one", art=None, zip_them=False,
+               ten=DG_TEN, header=None, hong=None, zip_hong=None, doi=("--dg-run", "77"), dung_lai=False):
+    opts = {"run": "5", "attempt": "2", "head": H, "bam": dg_bam(DG_SINH), "suffix": ""} | (header or {})
+    noi = (f"# Danh gia Gate output run {opts['run']} attempt {opts['attempt']} head {opts['head']}"
+           f" — luat dau hieu duong THEO BUOC (danh_gia_gate.py sha256 {opts['bam']}){opts['suffix']}\n\n"
+           "MOC_GATE_OUTPUT: failed (0/1 job co dau hieu duong)\n").encode()
+    with zipfile.ZipFile(buf := io.BytesIO(), "w") as z:
+        z.writestr(ten, noi)
+        if zip_them:
+            z.writestr("extra.txt", b"synthetic")
+    zip_byte = buf.getvalue() if zip_hong is None else zip_hong
+    source = {
+        "id": 77, "path": DG_WF, "head_sha": DG_HEAD, "head_branch": "master",
+        "event": "workflow_run", "conclusion": "success", "repository": {"full_name": "o/r"},
+    } | (nguon or {})
+    a = {"id": 912, "name": DG_TEN_ART, "expired": False, "digest": "sha256:" + dg_bam(zip_byte)} | (art or {})
+    arts = {"zero": [], "one": [a], "two": [a, a | {"id": 913}], "short": [a]}[ds]
+    paged = RestGia(source, [], {}, arts, run_id=77, hong_trang={"artifacts": "tong_doi"} if ds == "short" else {})
+    gate_run = RestGia({"id": 5, "run_attempt": 2, "event": "push", "head_sha": H,
+                        "path": ".github/workflows/ci.yml", "check_suite_id": 9}, [], {})
+    extra = {
+        DG_GOC: {"default_branch": "master"},
+        f"{DG_GOC}/git/ref/heads/master": {"ref": "refs/heads/master", "object": {"type": "commit", "sha": DG_DAU}},
+        f"{DG_GOC}/compare/{DG_DAU}...{DG_HEAD}": {"status": cmp},
+        f"{DG_GOC}/compare/master...{DG_HEAD}": {"status": "diverged"},
+        f"{DG_GOC}/git/ref/tags/master": {"ref": "refs/tags/master", "object": {"type": "commit", "sha": "c" * 40}},
+    }
+    for path, b in [("ops/danh_gia_gate.py", DG_SINH), ("ops/ci_provenance.py", DG_PHU)]:
+        for ref, v in [(DG_HEAD, b), ("master", b"other ref")]:
+            extra[f"{DG_GOC}/contents/{path}?ref={ref}"] = {"encoding": "base64", "content": base64.b64encode(v).decode()}
+    urls = []
+
+    def goi(url):
+        urls.append(url)
+        if hong and (url == DG_GOC if hong[0] == "/repos/o/r" else hong[0] in url):
+            return hong[1:]
+        if url in extra:
+            return 200, json.dumps(extra[url]).encode()
+        if url == f"{DG_GOC}/actions/artifacts/912/zip":
+            return 200, zip_byte
+        return (paged if url.startswith(DG_NGUON) else gate_run)(url)
+
+    with tempfile.TemporaryDirectory(prefix="cip_dg_") as tmp:
+        out = Path(tmp) / "out"
+        argv = ["thu", "--repo", "o/r", "--run", "5", "--attempt", "2", "--out", str(out)]
+        if dung_lai:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_cu = m.main(argv + ["--dg-run", "77"], goi=goi, git=GIT.get, moi_tu=CI_DANG_KY)
+            bang(rc_cu == 0 and (out / DG_TEN).exists(), "cần snapshot có DG trước khi thu lại")
+            urls.clear()
+        with contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()):
+            rc = m.main(argv + list(doi), goi=goi, git=GIT.get, moi_tu=CI_DANG_KY)
+        tep = _doc_cay(out) if out.exists() else {}
+    prov = yaml.safe_load(tep.get("provenance.yaml", b"{}"))
+    dg = prov.get("moc", {}).get("gate_output", {}).get("danh_gia", {})
+    return rc, stdout.getvalue(), dg, tep, noi, zip_byte, urls
+
+
+DG_AM = {
+    "B.c21": ("a:path", {"nguon": {"path": ".github/workflows/other.yml"}}, 'w.get("path") != WF_DG'),
+    "B.c22": ("a:to_tien", {"cmp": "diverged"}, 'type(so) is not dict or so.get("status") not in ("identical", "behind")'),
+    "B.c23": ("a:conclusion", {"nguon": {"conclusion": "failure"}}, 'w.get("conclusion") != "success"'),
+    "B.c24": ("a:repo", {"nguon": {"repository": {"full_name": "other/repo"}}}, 'type(kho) is not dict or kho.get("full_name") != repo'),
+    "B.c25": ("a:event_dispatch", {"nguon": {"event": "workflow_dispatch"}}, 'w.get("event") == "workflow_dispatch"'),
+    "B.c26": ("a:event", {"nguon": {"event": "schedule"}}, 'w.get("event") != "workflow_run"'),
+    "B.c27": ("a:head_branch", {"nguon": {"head_branch": "topic"}}, 'w.get("head_branch") != nhanh'),
+    "B.c28": ("b:trang", {"ds": "short"}, None),
+    "B.c29": ("b:so_luong", {"ds": "two"}, "len(arts) != 1"),
+    "B.c30": ("b:het_han", {"art": {"expired": True}}, 'art.get("expired") is not False'),
+    "B.c31": ("b:digest", {"art": {"digest": "sha256:" + "0" * 64}}, 'art.get("digest") != f"sha256:{sz}"'),
+    "B.c32": ("c:so_tep", {"zip_them": True}, "len(cac_tep) != 1"),
+    "B.c33": ("c:ten_tep", {"ten": "other.txt"}, "f.namelist() != [ten]"),
+    "B.c34": ("c:header", {"header": {"suffix": " extra"}}, None),
+    "B.c35": ("c:run", {"header": {"run": "8"}}, "m[1] != str(run)"),
+    "B.c36": ("c:attempt", {"header": {"attempt": "1"}}, "m[2] != str(attempt)"),
+    "B.c37": ("c:head", {"header": {"head": DG_HEAD}}, 'm[3] != moc_run["head_sha"]'),
+    "B.c38": ("c:bo_sinh", {"header": {"bam": "0" * 64}}, "sinh != m[4]"),
+    "B.c39": ("c:ci_provenance", {"hong": ("/contents/ops/ci_provenance.py", 404, b"")}, None),
+}
+DG_DOI_MA = {
+    "B.c20": ("tep[ten] = noi", "pass"),
+    "B.c25": ('return ko("a:event_dispatch")', 'w["event"] = "workflow_run"'),
+    "B.c28": ('return ko("b:trang")', 'return ko("b:so_luong")'),
+    "B.c33": ('if tep_zip.orig_filename != ten:\n                return ko("c:ten_tep")', 'ten = tep_zip.orig_filename'),
+    "B.c34": ("RE_DG_HEADER.fullmatch(header)", "RE_DG_HEADER.match(header)"),
+    "B.c39": ('return ko("c:ci_provenance")', 'phu = "0" * 64'),
+    "B.c40": ('return ko("a:run_rest")', 'return {"trang_thai": "passed"}'),
+    "B.c47": ('"artifact_sha256": sz,\n            "ten_tep": ten', '"artifact_sha256": "0" * 64,\n            "ten_tep": ten'),
+    "B.c48": ("hashlib.sha256(noi).hexdigest()", "hashlib.sha256(z).hexdigest()"),
+    "B.c49": ('"ops/danh_gia_gate.py", oid', '"ops/danh_gia_gate.py", "master"'),
+    "B.c50": ('"ops/ci_provenance.py", oid', '"ops/ci_provenance.py", "master"'),
+    "B.c52": ('f"{goc}/compare/{dau}...{oid}"', 'f"{goc}/compare/{nhanh}...{oid}"'),
+    "B.c53": ('f"dg_khong_hop_le:{ma}", "dg_run_id": dg_run', 'f"dg_khong_hop_le:{ma}", "dg_run_id": run'),
+    "B.c54": ('"ten_tep": ten, "sha256_tep":', '"ten_tep": "other.txt", "sha256_tep":'),
+    "B.c55": ('"passed", "dg_run_id": dg_run', '"passed", "dg_run_id": run'),
+    "B.c56": ('"artifact_id": art["id"]', '"artifact_id": 1'),
+    "B.c57": ('"ci_provenance_sha256": phu, "nguon": nguon', '"ci_provenance_sha256": phu, "nguon": f"{goc}/actions/runs/{run}"'),
+}
+
+
+def dg_ca_nhap(id_chot, m, kiem):
+    if id_chot in DG_AM or id_chot == "B.c53":
+        ids = DG_AM if id_chot == "B.c53" else [id_chot]
+        for id_am in ids:
+            ma, opts, _ = DG_AM[id_am]
+            mau = [opts, {"ds": "zero"}] if id_am == "B.c29" else [opts]
+            for fixture in mau:
+                rc, stdout, dg, tep, *_ = dg_fixture(m, **fixture)
+                kiem(rc == 0 and dg.get("trang_thai") == "not_measured"
+                     and dg.get("ly_do") == "dg_khong_hop_le:" + ma
+                     and dg.get("dg_run_id") == 77 and DG_TEN not in tep
+                     and "NOT_MEASURED: 2\n" in stdout, (id_am, rc, dg))
+        return
+    if id_chot == "B.c40":
+        for ep in ("/actions/runs/77/artifacts", "/actions/runs/77", "/repos/o/r", "/git/ref/heads/",
+                   "/compare/", "/artifacts/912/zip", "/contents/ops/danh_gia_gate.py", "/contents/ops/ci_provenance.py"):
+            for rest in [(503, b""), (200, b"[]"), (200, b"{")]:
+                rc, _, dg, tep, *_ = dg_fixture(m, hong=(ep, *rest))
+                kiem(rc == 0 and dg.get("trang_thai") == "not_measured" and DG_TEN not in tep, (ep, rc, dg))
+        rc, _, dg, tep, *_ = dg_fixture(m, zip_hong=b"synthetic invalid zip")
+        kiem(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:c:zip" and DG_TEN not in tep, dg)
+        return
+    rc, stdout, dg, tep, noi, zip_byte, urls = dg_fixture(m)
+    checks = {
+        "B.c20": rc == 0 and dg.get("trang_thai") == "passed" and tep.get(DG_TEN) == noi and "provenance.yaml" in tep
+        and "NOT_MEASURED: 1\n" in stdout,
+        "B.c47": dg.get("artifact_sha256") == dg_bam(zip_byte),
+        "B.c48": dg.get("sha256_tep") == dg_bam(noi),
+        "B.c49": dg.get("bo_sinh_sha256") == dg_bam(DG_SINH) and f"{DG_GOC}/contents/ops/danh_gia_gate.py?ref={DG_HEAD}" in urls,
+        "B.c50": dg.get("ci_provenance_sha256") == dg_bam(DG_PHU) and f"{DG_GOC}/contents/ops/ci_provenance.py?ref={DG_HEAD}" in urls,
+        "B.c52": dg.get("trang_thai") == "passed" and f"{DG_GOC}/compare/{DG_DAU}...{DG_HEAD}" in urls,
+        "B.c54": dg.get("ten_tep") == DG_TEN and tep.get(dg.get("ten_tep")) == noi,
+        "B.c55": dg.get("dg_run_id") == 77,
+        "B.c56": dg.get("artifact_id") == 912,
+        "B.c57": dg.get("nguon") == DG_NGUON,
+    }
+    kiem(checks[id_chot], dg)
+
+
+MA_TRAN = [
+    (id_chot, f"dg_ca_{id_chot[2:]}", f"dg_dot_bien_{id_chot[2:]}")
+    for id_chot in sorted(DG_YAML.keys() | DG_AM.keys() | DG_DOI_MA.keys() | {"B.c01", "B.c13"})
+]
+
+
+def dg_nap_ban(duong):
+    spec = importlib.util.spec_from_file_location("ci_provenance_dg_test", duong)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class TinHieuDG(TinHieuChotCa):
+    """Dấu hiệu gắn với ca đích của ma trận Wave B."""
+
+
+@ca
+def c91_ma_tran_danh_gia():
+    root = DANG_KY_THAT.parents[2]
+    try:
+        dac_ta = (root / "ops/specs/wp1473-r2.md").read_bytes()
+    except OSError as e:
+        raise RuntimeError("Wave B: KHÔNG ĐO ĐƯỢC: không đọc được đặc tả") from e
+    bang(dg_bam(dac_ta) == DG_BAM, "Wave B: sha256 đặc tả lệch")
+    bat_buoc = set(re.findall(r"^\| (B\.c[0-9]{2}) \|", dac_ta.decode(), re.M))
+    ids = {x for x, _, _ in MA_TRAN}
+    bo_sung = {x for x in ids if re.fullmatch(r"B\.x[0-9]{2}", x)}
+    bang(ids - bo_sung == bat_buoc and bo_sung == {"B.x01", "B.x02"}, f"Wave B lệch ma trận: {ids ^ bat_buoc ^ bo_sung}")
+    bang(len({db for _, _, db in MA_TRAN}) == len(MA_TRAN), "Wave B trùng ID đột biến")
+    wf = root / DG_WF
+    van = wf.read_text(encoding="utf-8")
+    src = MA.read_text(encoding="utf-8")
+    m = nap()
+    giet = 0
+
+    def thay_neo(van_ban, cu, moi, nhan):
+        bang(van_ban.count(cu) == 1 and cu != moi, f"{nhan}: neo phải xuất hiện đúng một lần và phép thay phải đổi văn bản")
+        return van_ban.replace(cu, moi)
+
+    with tempfile.TemporaryDirectory(prefix="cip_wave_b_") as tmp:
+        duong = Path(tmp) / "wf.yml"
+        for id_chot, ten_ca, db in MA_TRAN:
+            def kiem(ok, chi_tiet):
+                if not ok:
+                    raise TinHieuDG(ten_ca, chi_tiet)
+
+            def chay_ca_dg(ban_wf=wf, ban_ma=m, so_lenh=dg_so_lenh):
+                if id_chot in DG_YAML or id_chot in {"B.c01", "B.c13"}:
+                    kiem(dg_workflow(ban_wf, id_chot, so_lenh), id_chot)
+                else:
+                    dg_ca_nhap(id_chot, ban_ma, kiem)
+
+            args = {}
+            if id_chot == "B.c13":
+                lenh = thay_neo(DG_LENH, " --attempt", "  --attempt", id_chot)
+                duong.write_text(dg_sua_yaml(van, "job.steps.2.run", lenh), encoding="utf-8")
+                args["ban_wf"] = duong
+            chay_ca_dg(**args)
+            if id_chot in DG_YAML:
+                duong.write_text(dg_sua_yaml(van, *DG_YAML[id_chot]), encoding="utf-8")
+                args["ban_wf"] = duong
+            elif id_chot == "B.c01":
+                duong.write_text(thay_neo(van, "      - run: " + DG_CAI,
+                                          "      - run: |\n          " + DG_CAI + "\n          # $" + "{{ }}", db), encoding="utf-8")
+                args["ban_wf"] = duong
+            elif id_chot == "B.c13":
+                ban = Path(tmp) / f"{db}.py"
+                cu = inspect.getsource(dg_so_lenh)
+                ban.write_text(thay_neo(cu, 'x.removesuffix("\\n")', '" ".join(x.split())', db), encoding="utf-8")
+                args["so_lenh"] = dg_nap_ban(ban).dg_so_lenh
+            else:
+                if id_chot in DG_DOI_MA:
+                    cu, moi = DG_DOI_MA[id_chot]
+                else:
+                    ma, _, dieukien = DG_AM[id_chot]
+                    cu, moi = f'if {dieukien}:\n        return ko("{ma}")', "if False:\n        pass"
+                    if id_chot in {"B.c22", "B.c32"}:
+                        cach = " " * (4 if id_chot == "B.c22" else 8)
+                        cu = cu.replace("\n", "\n" + cach)
+                        moi = moi.replace("\n", "\n" + cach)
+                bang(src.count(cu) == 1, f"{db}: neo phải xuất hiện đúng một lần")
+                ban = Path(tmp) / f"{db}.py"
+                ban.write_text(src.replace(cu, moi), encoding="utf-8")
+                args["ban_ma"] = dg_nap_ban(ban)
+            try:
+                chay_ca_dg(**args)
+            except TinHieuDG as e:
+                bang(type(e) is TinHieuDG and e.args[0] == ten_ca, f"{db}: tín dụng giả {e!r}")
+                giet += 1
+            else:
+                bang(False, f"{db}: sống")
+        khoi = thay_neo(van, "      - run: " + DG_LENH, "      - run: |\n          " + DG_LENH, "B.c11")
+        duong.write_text(khoi, encoding="utf-8")
+        bang(yaml.safe_load(khoi)["jobs"]["danh-gia"]["steps"][2]["run"] == DG_LENH + "\n",
+             "B.c11: block scalar phải giữ đúng một xuống dòng cuối")
+        bang(dg_workflow(duong, "B.c11"), "B.c11: đối chứng block scalar")
+        job = "jobs:\n  danh-gia:\n    steps: [{run: echo ok}]\n"
+        quyen = "permissions: {contents: read, actions: read}\n"
+        doi_chung_quyen = (
+            (quyen + job, True),
+            (job, False),
+            (quyen + job + "    permissions: null\n", False),
+            (quyen + job + "    permissions: {}\n", False),
+            (quyen + job + "  other:\n    permissions: {contents: read}\n", False),
+        )
+        for mau, mong in doi_chung_quyen:
+            duong.write_text(mau, encoding="utf-8")
+            bang(dg_workflow(duong, "B.c02") is mong, f"B.c02: đối chứng quyền {mau!r}")
+    print(f"WAVE_B: required={len(bat_buoc)} supplemental={len(bo_sung)} cases={len(MA_TRAN)} "
+          f"mutants_killed={giet} controls={1 + len(doi_chung_quyen)}")
+
+
+@ca
+def c92_ingress_danh_gia():
+    m = nap()
+    for v in ("0", "-1", "01", "+1", "７", "77\n", " 77", "9" * 5000):
+        rc, _, dg, tep, *_, urls = dg_fixture(m, doi=("--dg-run", v))
+        bang((rc, dg, tep, urls) == (2, {}, {}, []), "CLI phải chặn run id sai trước REST")
+    rc, _, dg, tep, *_, urls = dg_fixture(m, doi=(), dung_lai=True)
+    bang(rc == 0 and dg == {} and DG_TEN not in tep and all(not u.startswith(DG_NGUON) for u in urls), "CLI cũ đổi đầu ra")
+    for nguon in ({"id": 78}, {"head_sha": []}, {"repository": []}):
+        rc, _, dg, tep, *_, urls = dg_fixture(m, nguon=nguon)
+        bang(rc == 0 and dg.get("trang_thai") == "not_measured" and DG_TEN not in tep
+             and all("/zip" not in u for u in urls), repr(dg))
+    nhanh = "\ud800"
+    meta = json.dumps({"default_branch": nhanh}).encode()
+    rc, _, dg, tep, *_ = dg_fixture(m, nguon={"head_branch": nhanh}, hong=("/repos/o/r", 200, meta))
+    bang(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:a:default_branch" and DG_TEN not in tep, repr(dg))
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

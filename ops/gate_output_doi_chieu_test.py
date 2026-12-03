@@ -11,6 +11,7 @@ chính bộ phân hạng.
 Ra: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (k dot bien)` · `TONG: DAT`.
 """
 import ast
+import hashlib
 import contextlib
 import importlib.util
 import io
@@ -154,7 +155,7 @@ def a101_sau_fixture_that():
 
 @ca
 def a102_ca_kho_tai_base():
-    with cay_tai(BASE, "ops/land") as goc:
+    with cay_tai(BASE, ":(glob)ops/land/**/*.yaml", ":(glob)ops/land/**/danh-gia-gate-output-*.txt") as goc:
         dem, n = {}, 0
         for p in sorted((goc / "ops/land").glob("**/danh-gia-gate-output-*.txt")):
             thu = goc / "ops/land" / p.relative_to(goc / "ops/land").parts[0]
@@ -1129,6 +1130,104 @@ def _mau_loai_unicode(cam, bo_loai=()):
     return (*mau.values(), "𐐀")
 
 
+# #1539: MIỀN của `_mau_loai_unicode` chốt bằng HẰNG chép từ đặc tả bo-sinh-bat-bien r1 (Unicode 15.1), không tính bằng chính bộ sinh — c36 và c37
+# của `land_evidence_nguon_test.py` tái dùng bộ sinh này. Năm bộ đối số mà các ca ở đây gọi: (cam, bo_loai, số phần tử, category VẮNG).
+LOAI_UNICODE = tuple("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl No Pc Pd Ps Pe Pi Pf Po Sm Sc Sk So Zs Zl Zp Cc Cf Cs Co Cn".split())
+BO_SINH_MONG = (("—", (), 31, ()), ("", ("Cs",), 30, ("Cs",)),
+                ("\n\r\v\f\x1c\x1d\x1e\x85" + chr(0x2028) + chr(0x2029) + " \t", (), 29, ("Zl", "Zp")),   # U+2028/U+2029: ký tự DUY NHẤT của Zl/Zp
+                ("", (), 31, ()), ("\r\n", ("Cs",), 30, ("Cs",)))
+
+
+def _mien_doi_so():
+    """Tập (cam, bo_loai) mà các ca `aNNN_` của tệp này THỰC gọi bộ sinh với — đọc bằng AST từ mã nguồn, ĐỘC LẬP với BO_SINH_MONG (review mã
+    lượt 3 R3-01: bỏ, lặp hay thay một bộ trong BO_SINH_MONG, hoặc cắt vòng lặp của kiem_bo_sinh, phải ĐỎ)."""
+    import ast
+    ra = set()
+    for f in ast.parse(Path(__file__).read_text(encoding="utf-8")).body:
+        if isinstance(f, ast.FunctionDef) and f.name[0] == "a" and f.name.split("_")[0] not in ("a135", "a136"):
+            for n in ast.walk(f):
+                if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_mau_loai_unicode":
+                    d = [ast.literal_eval(x) for x in (*n.args, *(k.value for k in n.keywords))]
+                    ra.add((d[0], tuple(sorted(d[1])) if len(d) > 1 else ()))
+    return ra
+
+
+_NHO_BO_SINH = {}
+
+
+def _bo_sinh_nho(f, cam, bo=()):   # nhớ đệm theo CHÍNH hàm và đối số (a136 vá hàm giả thì khoá khác, không bị che) — chỉ để nhanh
+    k = (f, cam, tuple(bo))
+    return _NHO_BO_SINH[k] if k in _NHO_BO_SINH else _NHO_BO_SINH.setdefault(k, tuple(f(cam, bo)))
+
+
+def kiem_bo_sinh(bo_sinh):
+    """Kiểm MỘT bộ sinh (tham số, để a136 đưa bộ sinh giả vào) với năm bộ đối số trên; ĐỎ ở bộ đầu tiên lệch, nêu TÊN từng mệnh đề lệch."""
+    from unicodedata import category
+    goi = []
+    for cam, bo_loai, so, vang in BO_SINH_MONG:
+        goi.append((cam, tuple(bo_loai)))
+        ra = tuple(bo_sinh(cam, bo_loai))
+        bmp = [category(c) for c in ra if ord(c) <= 0xFFFF]
+        lech = [ten for ten, dat in (("so_phan_tu", len(ra) == so), ("category_vang", sorted(set(LOAI_UNICODE) - set(bmp)) == sorted(vang)),
+                                     ("lap_category", len(bmp) == len(set(bmp))), ("thuoc_cam", not any(c in cam for c in ra)),
+                                     ("tu_0080", all(ord(c) >= 0x80 for c in ra)),
+                                     ("cuoi_ngoai_bmp", bool(ra) and ord(ra[-1]) > 0xFFFF and len(ra) - len(bmp) == 1)) if not dat]
+        bang(not lech, f"bộ sinh({cam!r}, {bo_loai!r}) lệch đặc tả: {lech}")
+    mien = sorted(_mien_doi_so())
+    bang(sorted(goi) == mien and len(mien) == 5, f"miền đối số lệch đặc tả: đã kiểm {sorted(goi)!r}, các ca dùng {mien!r}")
+
+
+@ca
+def a135_bo_sinh_dung_mien_dac_ta():
+    kiem_bo_sinh(lambda cam, bo=(): _bo_sinh_nho(_mau_loai_unicode, cam, bo))
+
+
+@ca
+def a136_a135_do_khi_bo_sinh_lech_mien():
+    """#1539 P7: chạy CHÍNH a135 với bộ sinh giả — bỏ một category, bỏ ký tự ngoài BMP, bỏ lọc `cam`, bỏ lọc `bo_loai`, và các biến thể cho từng
+    chiều sai của các mệnh đề còn lại (lặp category, đại diện ASCII, rỗng, thừa, sai vị trí, hai phía biên), mỗi bộ đối số một bộ sinh giả chỉ
+    sai tại đúng bộ ấy, và miền đối số bị bỏ / lặp / thay một bộ — mỗi biến thể phải ĐỎ ở đúng bộ đối số và đúng các mệnh đề; bộ sinh thật thì XANH."""
+    from unicodedata import category
+    from unittest.mock import patch
+    that, a135, cam_3 = _mau_loai_unicode, "a135_bo_sinh_dung_mien_dac_ta", BO_SINH_MONG[2][0]
+    goc = lambda cam, bo=(): _bo_sinh_nho(that, cam, bo)   # noqa: E731 — bộ sinh THẬT, nhớ đệm chung với a135
+    mien = sorted(_mien_doi_so())
+    bang(len(mien) == 5, f"các ca phải dùng đúng năm bộ đối số: {mien!r}")
+    rieng = [(f"chi sai o bo {k}", lambda cam, bo=(), ck=ck, bk=bk: goc(cam, bo)[:-1] if (cam, tuple(sorted(bo))) == (ck, bk) else goc(cam, bo),
+              f"({ck!r}, {bk!r}) lệch đặc tả: ['so_phan_tu', 'cuoi_ngoai_bmp']") for k, (ck, bk) in enumerate(mien)]   # R3-01: mỗi bộ một phản chứng
+    for ten, gia, dau in (*rieng,
+        ("that", that, None),
+        ("bo Mn", lambda cam, bo=(): tuple(c for c in goc(cam, bo) if category(c) != "Mn"), "('—', ()) lệch đặc tả: ['so_phan_tu', 'category_vang']"),
+        ("bo ngoai BMP", lambda cam, bo=(): goc(cam, bo)[:-1], "('—', ()) lệch đặc tả: ['so_phan_tu', 'cuoi_ngoai_bmp']"),
+        ("bo loc cam", lambda cam, bo=(): goc("", bo), f"({cam_3!r}, ()) lệch đặc tả: ['so_phan_tu', 'category_vang', 'thuoc_cam']"),
+        ("bo loc bo_loai", lambda cam, bo=(): goc(cam), "('', ('Cs',)) lệch đặc tả: ['so_phan_tu', 'category_vang']"),
+        ("Mn thanh ban sao Mc", lambda cam, bo=(): tuple(next(d for d in goc(cam, bo) if category(d) == "Mc") if category(c) == "Mn" else c
+                                                         for c in goc(cam, bo)), "('—', ()) lệch đặc tả: ['category_vang', 'lap_category']"),
+        ("Lu thanh ASCII", lambda cam, bo=(): tuple("A" if category(c) == "Lu" and ord(c) <= 0xFFFF else c for c in goc(cam, bo)),
+         "('—', ()) lệch đặc tả: ['tu_0080']"),
+        # review mã lượt 2 (R2-01, đóng bằng bảng toán tử): mỗi chiều sai của từng mệnh đề một bộ sinh giả; hai phía biên U+007F/U+0080, U+FFFF/U+10000.
+        ("rong", lambda cam, bo=(): (), "('—', ()) lệch đặc tả: ['so_phan_tu', 'category_vang', 'cuoi_ngoai_bmp']"),
+        ("thua mot ngoai BMP", lambda cam, bo=(): (*goc(cam, bo), "𐐁"), "('—', ()) lệch đặc tả: ['so_phan_tu', 'cuoi_ngoai_bmp']"),
+        ("ngoai BMP len dau, cuoi la U+FFFF thay dai dien Cn", lambda cam, bo=(): (goc(cam, bo)[-1], *(c for c in goc(cam, bo)[:-1] if category(c) != "Cn"), chr(0xFFFF)),
+         "('—', ()) lệch đặc tả: ['cuoi_ngoai_bmp']"),
+        ("Lu thanh U+007F", lambda cam, bo=(): tuple(chr(0x7F) if category(c) == "Lu" and ord(c) <= 0xFFFF else c for c in goc(cam, bo)),
+         "('—', ()) lệch đặc tả: ['category_vang', 'lap_category', 'tu_0080']"),
+        ("cuoi la U+10000", lambda cam, bo=(): (*goc(cam, bo)[:-1], chr(0x10000)), None),
+    ):
+        with patch.dict(globals(), {"_mau_loai_unicode": gia}):
+            rc, dong = chay_ca(a135)
+        bang((rc, dong) == ((0, "") if dau is None else (3, f"DO:{a135}:bộ sinh{dau}")), f"bộ sinh {ten}: rc={rc} {dong[:300]}")
+    m = BO_SINH_MONG   # R3-01: miền đối số của kiem_bo_sinh bị bỏ / lặp / thay một bộ (bộ sinh thật) phải ĐỎ; bản sao nguyên vẹn XANH
+    them = (("x", (), 31, ()),)   # bộ thứ sáu hợp lệ với bộ sinh thật: các ca và BO_SINH_MONG cùng có sáu bộ ⇒ chỉ chốt "đúng năm bộ" bắt
+    for ten, hang, mien_gia in (("ban sao nguyen ven", tuple(list(m)), None), ("bo bo 4", m[:3] + m[4:], None), ("bo bo 5", m[:-1], None),
+                                ("bo 5 thanh ban sao bo 2", m[:4] + m[1:2], None), ("thua ban sao bo 1", m + m[:1], None),
+                                ("ca dung sau bo", m + them, lambda: set(mien) | {them[0][:2]})):
+        with patch.dict(globals(), {"BO_SINH_MONG": hang, **({"_mien_doi_so": mien_gia} if mien_gia else {})}):
+            rc, dong = chay_ca(a135)
+        bang((rc, dong) == (0, "") if ten == "ban sao nguyen ven" else rc == 3 and dong.startswith(f"DO:{a135}:miền đối số lệch đặc tả: đã kiểm "),
+             f"BO_SINH_MONG {ten}: rc={rc} {dong[:300]}")
+
+
 @ca
 def a129_ten_job_lazy_qua_ho_so():
     tep_goc, prov_goc, *_ = FX["T-v3-pass"]
@@ -1190,7 +1289,7 @@ def a130_tong_ket_qua_cong_ci():
             ("mau so 0", 0, "GIET", set(), ()),
         ):
             output = io.StringIO()
-            with patch.dict(main.__globals__, {"CA": {"a": None}, "DOT_BIEN": tong_db, "TU_KIEM": (),
+            with patch.dict(main.__globals__, {"CA": {"a": None}, "chay_wave_c": lambda: 0, "DOT_BIEN": tong_db, "TU_KIEM": (),
                                                "CHI_POSIX": chi_posix,
                                                "chay_ca": lambda _: (ca_rc, "ca thu"),
                                                "chay_dot_bien": lambda *_: (mutant, "")}), \
@@ -1714,15 +1813,309 @@ def chay_ca(ten):
     return 0, ""
 
 
+
+# WP1473 r2, đợt C. Các OID là merge trên first-parent, gồm cả hai đầu đoạn.
+C_BASE = "0acf8ce863b2c539cb7f59bfcec66368140f1e55"
+C_LAND_A = "ed8303347ee82f19dd7d1d58352f35583d663029"
+C_LAND_B = "0acf8ce863b2c539cb7f59bfcec66368140f1e55"
+C_SPEC_SHA = "1b2629136a6dd30711c9c65c55158c8184d952fc8b7afd1614c11c15ae46392a"
+C_SINH = "1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f"
+C_PHU = "c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd"
+C_TEN = "danh-gia-gate-output-41.txt"
+ID_TEP = {
+    "C.c01", "C.c02", "C.c03", "C.c04", "C.c05", "C.c06", "C.c07",
+    "C.c08", "C.c09", "C.c15", "C.c16", "C.c17", "C.c23",
+}
+
+
+def mau_c(*, v4=True, run=41, skip=None, loi_k5=False):
+    """Tệp và provenance tổng hợp, mọi ID và giá trị log đều giả."""
+    head, log = "a" * 40, hashlib.sha256(b"log gia").hexdigest()
+    sinh = C_SINH if v4 else "0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf"
+    dong = [f"# Danh gia Gate output run {run} attempt 1 head {head} — fixture (danh_gia_gate.py sha256 {sinh})"]
+    names = ("gate", "gate-cong-cu-gop", "gate-ops", "gate-packet-loop", "gate-registry")
+    jobs, logs = [], {}
+    for i, nhan in enumerate(names if skip is None else names[:1], 1):
+        ten = f"{nhan} (ubuntu-latest)"
+        kl = "failure" if loi_k5 and i == 1 else "success"
+        jobs.append(dict(job_id=i, name=ten, labels=["ubuntu-latest"], conclusion=kl))
+        logs[i] = {"sha256": log}
+        dong.append(f"JOB {i} {ten} [ubuntu-latest] conclusion={kl} log_sha256={log} -> passed: gia")
+    if skip is not None:
+        jobs.append({"job_id": 2, "conclusion": "skipped"})
+        dong.extend([f"JOB 2 skipped-job: {skip}", "MOC_GATE_OUTPUT: not_measured (1/2 job co dau hieu duong)"])
+    else:
+        dong.append("MOC_GATE_OUTPUT: passed (5/5 job co dau hieu duong)")
+    byte = ("\n".join(dong) + "\n").encode()
+    go = {"jobs": jobs, "tap_jobs": {"trang_thai": "passed"}}
+    if v4:
+        go["danh_gia"] = {"trang_thai": "passed", "sha256_tep": hashlib.sha256(byte).hexdigest(),
+                         "ten_tep": f"danh-gia-gate-output-{run}.txt", "ci_provenance_sha256": C_PHU}
+    moc = {"run": {"run_id": run, "run_attempt": 1, "head_sha": head, "event": "push",
+                   "loi_khai_rest_path": ".github/workflows/ci.yml", "trang_thai": "passed"},
+           "checkout": [{"trang_thai": "passed"}], "gate_output": go}
+    return byte, {"schema": "ci_provenance/1", "attempt_yeu_cau": 1, "moc": moc, "log_day_du": logs}
+
+
+def kiem_mau_c(sua=None, **kw):
+    byte, prov = mau_c(**kw)
+    ten = C_TEN
+    if sua == "byte":
+        byte = byte.replace(b": gia\n", b": Gia\n", 1)
+    elif sua == "ten":
+        ten = "x-" + ten
+    elif sua == "K1":
+        byte = b"tieu de hong\n"
+    go = prov["moc"]["gate_output"]
+    if sua in ("thieu", "K1"):
+        del go["danh_gia"]
+    elif sua == "trang_thai":
+        go["danh_gia"]["trang_thai"] = "not_measured"
+    elif sua == "phu":
+        go["danh_gia"]["ci_provenance_sha256"] = "f" * 64
+    elif sua == "K2":
+        prov["attempt_yeu_cau"] = 2
+        del go["danh_gia"]
+    with tempfile.TemporaryDirectory(prefix="godc_v4_") as tmp:
+        thu = Path(tmp)
+        (thu / ten).write_bytes(byte)
+        (thu / "provenance.yaml").write_bytes(yaml.safe_dump(prov).encode())
+        return G().kiem_tep(thu / ten, thu)
+
+
+@ca
+def wc01_passed():
+    ky(kiem_mau_c(), "passed", [], "v4 co nguon")
+
+
+@ca
+def wc02_thieu():
+    ky(kiem_mau_c("thieu"), "not_measured", ["v4_khong_co_nguon_ci"], "thieu khoi")
+
+
+@ca
+def wc03_trang_thai():
+    ky(kiem_mau_c("trang_thai"), "not_measured", ["v4_khong_co_nguon_ci"], "trang thai khoi")
+
+
+@ca
+def wc04_byte():
+    ky(kiem_mau_c("byte"), "not_measured", ["v4_khong_co_nguon_ci"], "bam byte")
+
+
+@ca
+def wc05_ten():
+    ky(kiem_mau_c("ten"), "not_measured", ["v4_khong_co_nguon_ci"], "ten tep")
+
+
+@ca
+def wc06_phu():
+    ky(kiem_mau_c("phu"), "not_measured", ["v4_phu_thuoc_la"], "bam phu thuoc")
+
+
+@ca
+def wc07_tong_skipped():
+    ky(kiem_mau_c(skip="skipped -> not_measured (khong suy pass)"), "not_measured",
+       ["co_job_skipped"], "tong v4")
+
+
+@ca
+def wc08_dang_skipped():
+    ky(kiem_mau_c(skip="skipped (khong tinh)"), "not_measured",
+       ["dong_skip_sai_phien_ban"], "dang skipped v4")
+
+
+@ca
+def wc09_cu():
+    a101_sau_fixture_that()
+    a102_ca_kho_tai_base()
+
+
+@ca
+def wc15_doc_danh_gia():
+    from danh_gia_gate_test import BO_SINH, LOG_DAY_DU, nap, rest_day_du, sinh
+
+    src = Path(os.environ.get("WP1473_C_SINH", BO_SINH))
+    with tempfile.TemporaryDirectory(prefix="godc_sinh_") as tmp:
+        byte = sinh(nap(src, "sinh_wave_c"), Path(tmp), rest_day_du())
+    path = "ops/gate_output_doi_chieu.py"
+    source = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{C_BASE}:{path}"])
+    base = {"__name__": "doi_chieu_base"}
+    exec(compile(source, f"{C_BASE}:{path}", "exec"), base)
+    n = len(LOG_DAY_DU)
+    for doc in (base["doc_danh_gia"], G().doc_danh_gia):
+        kq, loi = doc(byte)
+        bang(not loi and kq is not None and kq["moc"] == ("passed", n, n)
+             and set(kq["jobs"]) == set(range(1, n + 1))
+             and all(j["tt"] == "passed" for j in kq["jobs"].values()), (loi, kq))
+
+
+def bam_first_parent(start, path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(ROOT), *args])
+
+    commits = git("rev-list", "--first-parent", C_BASE, "^" + start + "^1").decode().splitlines()
+    bang(bool(commits) and commits[-1] == start and commits[0] == C_BASE, (start, commits))
+    return {hashlib.sha256(git("show", f"{oid}:{path}")).hexdigest() for oid in commits}
+
+
+@ca
+def wc16_bam_sinh():
+    mong = bam_first_parent(C_LAND_A, "ops/danh_gia_gate.py")
+    bang(mong <= {h for h, v in G().BO_SINH.items() if v == "v4"}, mong)
+
+
+@ca
+def wc17_bam_phu():
+    mong = bam_first_parent(C_LAND_B, "ops/ci_provenance.py")
+    bang(mong <= G().BO_SINH_V4_PHU, mong)
+
+
+@ca
+def wc23_thu_tu():
+    ky(kiem_mau_c("thieu", loi_k5=True), "not_measured",
+       ["v4_khong_co_nguon_ci", "ket_luan_lech:1"], "gom loi K5")
+    ky(kiem_mau_c("K1"), "not_measured", ["dau_tep_sai"], "dung o K1")
+    ky(kiem_mau_c("K2"), "not_measured", ["provenance_0"], "dung o K2")
+
+
+@ca
+def wx02_v4_kiem_moi_tep():
+    ten_v4 = "danh-gia-gate-output-41.txt"
+    ten_v3 = "danh-gia-gate-output-42.txt"
+    with tempfile.TemporaryDirectory(prefix="godc_kiem_v4_") as tmp:
+        thu = Path(tmp)
+        (thu / ten_v4).write_bytes(mau_c(run=41)[0])
+        (thu / ten_v3).write_bytes(mau_c(v4=False, run=42)[0])
+        m = G()
+        bang(m.kiem_v4({"gate_output": f"passed {ten_v4}"}, thu) == [], "v4 phải đạt")
+        vp = m.kiem_v4({"gate_output": f"passed {ten_v4} {ten_v3}"}, thu)
+        bang(vp == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ten_v3}"], vp)
+
+
+MA_TRAN = [
+    ("C.c01", "wc01_passed", "wc01_bo_v4"),
+    ("C.c02", "wc02_thieu", "wc02_mac_dinh_khoi"),
+    ("C.c03", "wc03_trang_thai", "wc03_bo_trang_thai"),
+    ("C.c04", "wc04_byte", "wc04_bo_bam"),
+    ("C.c05", "wc05_ten", "wc05_bo_ten"),
+    ("C.c06", "wc06_phu", "wc06_bo_phu"),
+    ("C.c07", "wc07_tong_skipped", "wc07_bo_dem"),
+    ("C.c08", "wc08_dang_skipped", "wc08_nhan_skip_cu"),
+    ("C.c09", "wc09_cu", "wc09_kiem_ca_v3"),
+    ("C.c15", "wc15_doc_danh_gia", "wc15_doi_JOB"),
+    ("C.c16", "wc16_bam_sinh", "wc16_bo_bam_sinh"),
+    ("C.c17", "wc17_bam_phu", "wc17_bo_bam_phu"),
+    ("C.c23", "wc23_thu_tu", "wc23_dung_som"),
+    ("C.c23", "wc23_thu_tu", "wc23_truoc_K2"),
+    ("C.x02", "wx02_v4_kiem_moi_tep", "wx02_chi_tep_dau"),
+]
+
+
+def bien_doi_c():
+    v4 = 'if BO_SINH[d["bo_sinh"]] == "v4":'
+    loi = 'ly.append("v4_khong_co_nguon_ci")'
+    return (
+        ("wc01_bo_v4", f',\n           "{C_SINH}": "v4"', "", "wc01"),
+        ("wc02_mac_dinh_khoi", 'else {}\n        if not (dg',
+         'else {"trang_thai": "passed", "sha256_tep": hashlib.sha256(byte).hexdigest(), "ten_tep": tep.name,'
+         ' "ci_provenance_sha256": next(iter(BO_SINH_V4_PHU))}\n        if not (dg', "wc02"),
+        ("wc03_bo_trang_thai", 'dg.get("trang_thai") == "passed"', "True", "wc03"),
+        ("wc04_bo_bam", 'dg.get("sha256_tep") == hashlib.sha256(byte).hexdigest()', "True", "wc04"),
+        ("wc05_bo_ten", 'dg.get("ten_tep") == tep.name', "True", "wc05"),
+        ("wc06_bo_phu", "phu not in BO_SINH_V4_PHU", "False", "wc06"),
+        ("wc07_bo_dem", "len(d[\"skip\"]) if v3 else 0", 'len(d["skip"]) if v3 and BO_SINH[d["bo_sinh"]] != "v4" else 0', "wc07"),
+        ("wc08_nhan_skip_cu", 'if any(s["v3"] != v3 for s in d["skip"].values()):',
+         'if BO_SINH[d["bo_sinh"]] != "v4" and any(s["v3"] != v3 for s in d["skip"].values()):', "wc08"),
+        ("wc09_kiem_ca_v3", v4, v4.replace('== "v4"', 'in ("v3", "v4")'), "wc09"),
+        ("wx02_chi_tep_dau", "        for t in tep_danh_gia(v):\n            p = _tep_trong(thu_muc, t)",
+         "        for t in tep_danh_gia(v)[:1]:\n            p = _tep_trong(thu_muc, t)", "wx02"),
+        ("wc16_bo_bam_sinh", f',\n           "{C_SINH}": "v4"', "", "wc16"),
+        ("wc17_bo_bam_phu", f'    "{C_PHU}",\n', f'    "{"f" * 64}",\n', "wc17"),
+        ("wc23_dung_som", loi, 'return "not_measured", ["v4_khong_co_nguon_ci"]', "wc23"),
+        ("wc23_truoc_K2", '    if y is None:\n        return "not_measured", ly',
+         '    if y is None:\n        if BO_SINH[d["bo_sinh"]] == "v4":\n'
+         '            ly.append("v4_khong_co_nguon_ci")\n        return "not_measured", ly', "wc23"),
+    )
+
+
+def kiem_id_c(ma_tran, ids):
+    them = [i for i, _, _ in ma_tran if re.fullmatch(r"C\.x[0-9]{2}", i)]
+    bat_buoc = {i for i, _, _ in ma_tran if re.fullmatch(r"C\.c[0-9]{2}", i)}
+    bang(bat_buoc == ids and len(set(them)) == len(them)
+         and all(i in bat_buoc or i in them for i, _, _ in ma_tran), (bat_buoc ^ ids, them))
+    return set(them)
+
+
+def kiem_id_hai_tep():
+    path = HERE / "specs/wp1473-r2.md"
+    try:
+        spec = path.read_bytes()
+    except OSError as e:
+        raise TinHieuChotCa(f"KHÔNG ĐO ĐƯỢC đặc tả {path}: {e}") from e
+    bang(hashlib.sha256(spec).hexdigest() == C_SPEC_SHA, "băm đặc tả WP1473 r2 lệch")
+    ids = set(re.findall(r"^\| (C\.c[0-9]{2}) \|", spec.decode("utf-8"), re.M))
+    cay = ast.parse((HERE / "land_evidence_nguon_test.py").read_bytes())
+    peer = {n.targets[0].id: ast.literal_eval(n.value) for n in cay.body
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+            and n.targets[0].id in {"ID_TEP", "MA_TRAN"}}
+    ben_kia = peer["ID_TEP"]
+    bang(not ID_TEP & ben_kia and ID_TEP | ben_kia == ids, (ID_TEP & ben_kia, (ID_TEP | ben_kia) ^ ids))
+    bang(not kiem_id_c(MA_TRAN, ID_TEP) & kiem_id_c(peer["MA_TRAN"], ben_kia), "trùng ID C.xNN")
+    db = [i for table in (MA_TRAN, peer["MA_TRAN"]) for _, _, i in table]
+    bang(len(db) == len(set(db)), "trùng ID đột biến Wave C")
+
+
+def chay_wc15_db():
+    src = (HERE / "danh_gia_gate.py").read_text(encoding="utf-8")
+    neo = 'out.append(f"JOB {j[\'id\']} {j[\'name\']} ['
+    bang(src.count(neo) == 1, "neo dòng JOB của bộ sinh")
+    with tempfile.TemporaryDirectory(prefix="godc_sinh_db_") as tmp:
+        p = Path(tmp) / "danh_gia_gate.py"
+        p.write_text(src.replace(neo, neo.replace("JOB ", "JOB_V4 ")), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-B", __file__, "--mot-ca", "wc15_doc_danh_gia"],
+                           env=dict(os.environ, WP1473_C_SINH=str(p)), capture_output=True, timeout=60)
+    ra = (r.stdout + r.stderr).decode("utf-8", "replace")
+    return phan_hang(r.returncode, ra, "wc15_doc_danh_gia"), ra[-200:]
+
+
+def chay_wave_c():
+    kiem_id_hai_tep()
+    db = bien_doi_c()
+    bang({(i, ten) for i, _, _, ten in db} | {("wc15_doi_JOB", "wc15")}
+         == {(i, ten.split("_")[0]) for _, ten, i in MA_TRAN}
+         and all(ten in CA for _, ten, _ in MA_TRAN), "khai báo ma trận gate output")
+    ket_qua = [("wc15_doi_JOB", *chay_wc15_db())]
+    ket_qua += [(i, *chay_dot_bien(i, cu, moi, ten)) for i, cu, moi, ten in db]
+    return tong_wave_c(MA_TRAN, chay_ca, ket_qua)
+
+
+def tong_wave_c(ma_tran, chay, ket_qua):
+    ca = sorted({ten for _, ten, _ in ma_tran})
+    xau = [dong for ten in ca for rc, dong in [chay(ten)] if rc]
+    db_xau = [(i, loai, ct) for i, loai, ct in ket_qua if loai != "GIET"]
+    for dong in xau + db_xau:
+        print(dong)
+    print(f"WAVE C: ID {len({i for i, _, _ in ma_tran})} · CA {len(ca) - len(xau)}/{len(ca)}"
+          f" · DOT BIEN {len(ket_qua) - len(db_xau)}/{len(ket_qua)}")
+    ok = not xau and not db_xau
+    print(f"TONG: {'DAT' if ok else 'DO'}")
+    return 0 if ok else 1
+
+
 def main(argv):
+    if argv == ["--wave-c"]:
+        return chay_wave_c()
     if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
         rc, dong = chay_ca(argv[1])
         print(dong)
         return rc
     if argv:
-        print("dung: gate_output_doi_chieu_test.py [--mot-ca TEN]", file=sys.stderr)
+        print("dung: gate_output_doi_chieu_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
         return 2
-    kq = [chay_ca(ten) for ten in CA]
+    rc_c = chay_wave_c()
+    ca_c = {ten for _, ten, _ in MA_TRAN}
+    kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
     dat = sum(rc == 0 for rc, _ in kq)
     danh_sach = {ten for ten, *_ in DOT_BIEN}
@@ -1737,14 +2130,14 @@ def main(argv):
            for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
-    print(f"CA: {dat}/{len(CA)} dat")
+    print(f"CA: {dat}/{len(kq)} dat")
     print(f"DOT BIEN: {len(duoc_do) - len(xau)}/{len(duoc_do)} bi giet dung ly do")
     loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
               for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
     print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
-    ok = dat == len(CA) > 0 and len(duoc_do) > 0 and not xau and not loi_tk and not sai_khai_bao
+    ok = rc_c == 0 and dat == len(kq) > 0 and len(duoc_do) > 0 and not xau and not loi_tk and not sai_khai_bao
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1
 

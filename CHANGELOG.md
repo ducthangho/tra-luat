@@ -114,6 +114,8 @@
 - r46 (sau review offline lượt 45, đặc tả `ops/specs/llm-khoan-docx-r46.md`): lớp vòng đời bộ chạy `tl extract` chuyển sang
   packet kế nhiệm #1571 kèm miễn trừ chủ kho, runner giữ nguyên; sửa mô tả đầu dòng thô và bộ duyệt bảng `.docx`;
   hồ sơ lượt 44 ghim liên kết vào blob tại SHA đã review.
+- r48 (sau review offline lượt 46, đặc tả `ops/specs/llm-khoan-docx-r48.md`): sửa mô tả điều kiện đầu dòng thô (chữ cái hoặc
+  chữ số sau từ đầu; chữ ngoài bảng ASCII) và quy tắc duyệt bảng `.docx`; đặc tả và lease đồng bộ trần review 48.
 
 # ★ (chưa phát hành) — packet #1514 LLM-RANH-GIOI-KHOAN r1: chặn bảo thủ các lỗ ranh giới khoản còn nợ (#1512)
 

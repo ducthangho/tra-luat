@@ -575,7 +575,9 @@ def vuot_ngan_sach(van_ban):
 #   [số khoản `N.` / `N)` / `(N)`, N ≤ 4 chữ số, rồi đệm ngang tuỳ ý]  [một dấu mở `“` `"` `‘` `(` tuỳ ý]  TỪ ĐẦU
 # TỪ ĐẦU = dải chữ cái liền đầu thân, và phải (a) chứa ít nhất một chữ NGOÀI bảng placeholder ASCII (`Hồ`, `Dữ`, `Cơ` — `_nhan` chỉ
 # sinh chữ số, chữ ASCII và dấu `lvlText`, nên chữ có dấu thanh/mũ không thể là nhãn), hoặc (b) là chữ ASCII dài ≥ 2, KHÔNG phải một
-# chữ lặp (`aa`, `BB` là nhãn Word sau `z`), và — ở CẢ HAI nhánh (r38) — theo sau là ĐỆM ngang rồi một CHỮ CÁI (`Quy trình`, `Hồ sơ`). Mọi thứ khác bị chặn oan có chủ đích:
+# chữ lặp (`aa`, `BB` là nhãn Word sau `z`), và — ở CẢ HAI nhánh (r38) — theo sau là ĐỆM ngang rồi một CHỮ CÁI HOẶC CHỮ SỐ (`isalnum`, §2.40:
+# `Quy trình`, `Hồ sơ`, `Điều 3 của …`). Nhánh (a) nhận mọi chữ cái ngoài bảng ASCII trong miền ký tự nguồn (chữ Việt, chữ Latin-1 được
+# phép — r48, lượt 46 P3 `huong-dan-docx`). Mọi thứ khác bị chặn oan có chủ đích:
 # `Tp. …`, `e-mail …`, `A1 …`, `ASEAN (…)`, thân mở bằng chữ số hay dấu lạ — chặn oan rẻ hơn nhận nhầm.
 # r36 (lượt 36): bảng placeholder = ĐÚNG miền thật của `_chu_cai` (a–z, A–Z) — `đ/Đ` không bao giờ là nhãn nên thuộc nhánh (a).
 _CHU_PH = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -1165,7 +1167,8 @@ def _nhan(muc, ilvl, bo_dem):
 
 def _doan_trong(cha, trong_bang=False):
     """Duyệt khối theo THỨ TỰ tài liệu (r2, lượt 1 A1/A2): `w:p` ⇒ ("p", el, trong_bang); `w:tbl` ⇒ ("bang", …) và KHÔNG
-    đi vào ô (r7: bảng ở bất kỳ đâu chặn cả tệp — r46, lượt 45 P3 `huong-dan-docx`); `w:sdt`/`w:customXml` ⇒ đi vào nội dung; khối lạ ⇒ ("la", …) — không bỏ nội dung nào."""
+    đi vào ô (r7: bảng ở bất kỳ đâu chặn cả tệp — r46, lượt 45 P3 `huong-dan-docx`); `w:sdt`/`w:customXml` ⇒ đi vào nội dung; khối lạ ⇒ ("la", …).
+    Không khối nào bị bỏ IM LẶNG: bảng và khối lạ được phát ra để bên gọi chặn cả tệp; chỉ các đoạn NGOÀI bảng được duyệt (r48, lượt 46 P3)."""
     for el in cha:
         # r14 (lượt 13 N3): so QName ĐẦY ĐỦ — khối ngoài namespace Word (kể cả trùng tên cục bộ `p`/`sdt`/`customXml`) ⇒ khối lạ.
         ten = el.tag[len(_W):] if isinstance(el.tag, str) and el.tag.startswith(_W) else None

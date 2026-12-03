@@ -416,7 +416,7 @@ biến môi trường của environment.
   cache cũng không tới được chốt; bộ lọc markup của `tl extract` chỉ xét gạch TRỰC TIẾP trên run (chữ gạch qua style có thể còn
   trong văn bản dù `--markup-strict` cho qua) và chặn cả bản export sạch không có dấu sửa; bộ chuyển XML→chữ của nó có thể bỏ
   `w:tab`/`w:br`. Cần ranh giới và nguyên văn chắc chắn thì dùng `--tep <tệp .docx>`. Từ r36 (danh sách CHO PHÉP) đường thô chỉ nhận dòng mà đầu dòng là: số khoản `N.` / `N)` / `(N)` (tối đa 4 chữ số, có thể không
-  có), một dấu mở `“` `"` `(` tuỳ chọn (`‘` qua bước đầu dòng nhưng nguồn có `‘`/`’` vẫn bị từ chối CẢ nguồn ở chốt ngoặc/trích dẫn phía trên), rồi một TỪ TRỌN đứng trước một từ khác hoặc chữ số — từ có chữ mang dấu tiếng Việt (`Hồ sơ`, `Dữ liệu`) hoặc từ
+  có), một dấu mở `“` `"` `(` tuỳ chọn (`‘` qua bước đầu dòng nhưng nguồn có `‘`/`’` vẫn bị từ chối CẢ nguồn ở chốt ngoặc/trích dẫn phía trên), rồi một TỪ TRỌN, sau đó đệm ngang và một chữ cái hoặc chữ số (`Điều 3 của …` được nhận) — từ có ít nhất một chữ cái ngoài bảng ASCII a–z/A–Z (chữ tiếng Việt như `Hồ sơ`, `Dữ liệu`, hoặc chữ Latin-1 thuộc miền ký tự nguồn) hoặc từ
   ASCII dài ≥ 2 và không phải một chữ lặp (`Quy trình`, `Ban hành`; `aa …`, `BB …` là nhãn Word sau `z` nên bị chặn); nhãn điểm gõ tay như `đ)`, `(đ)`, `đ.` vì thế bị chặn. Mọi đầu dòng khác — `Tp. …`, `e-mail …`, `A1 …`, `1. A là …`, `ASEAN (…)`, chữ số, ký
   hiệu, dấu đầu dòng, mọi nhãn điểm — chặn CẢ nguồn: dùng `--tep <tệp .docx>`. Nhãn dính thân không có dấu phân biệt (`aHồ…`) và nhãn
   chỉ ngăn bằng khoảng trắng (`ab Hồ …`) không phân biệt được với thân — thuộc bước duyệt ranh giới. Điểm đánh số dạng `N.` / `N)` / `(N)` trùng hình

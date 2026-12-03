@@ -84,8 +84,8 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 0,
-  "limits_note": "executor 0/3; Codex source review 0/3, connector 0/2, PR Ubuntu CI 0/3",
+  "attempts_used": 1,
+  "limits_note": "executor 1/4 (lượt 1 bị chặn quyền sensitive-file, chủ kho tính 1 và +1 trần, 03-12 ~04:26Z); thay bằng g2 codex",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
     "planned:ops/specs/wp1521-r1/do/"
@@ -94,5 +94,6 @@
   "write_set_hash_rule": "sha256 của các đường dẫn write_set đã sắp xếp, nối bằng LF, kết thúc bằng LF",
   "reviewed_sha_required": "f40e2f4885c5f3425504470fcc3355bb1be33ca4",
   "spec_remeasure": "2026-12-03 trên f40e2f4: từ 695916e chỉ thêm một mục MOI ops/danh_gia_gate_test.py vào ci_dang_ky_test.py (+1 dòng); mọi neo của đặc tả r5 còn (KHE_1460 1874, quet_bien 2260, 4 ca quét biên + 3 mutant f02r3-*, _lk_som 2036, ca wp1460-hop-dong-lenh-kiem-480-va-dot-bien-249 2037, bộ tổng hợp 3987, BAM_HOP_DONG/DAU_RA_LENH_KIEM không đổi); gate-registry vẫn fetch-depth 0 + CI_DANG_KY_GOC/SU_KIEN; ci.yml, requirements.txt, hop_dong không đổi",
-  "execution_surface_note": "headless CLI `claude -p` (Claude Code), API-first per owner directive 26-11"
+  "execution_surface_note": "headless CLI `claude -p` (Claude Code), API-first per owner directive 26-11",
+  "da_bi_thay_the": "wp1521-r5-g2-codex"
 }

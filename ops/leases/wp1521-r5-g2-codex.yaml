@@ -66,7 +66,9 @@
     "PR_Ubuntu_CI": 3,
     "full_M9": 1,
     "CI_reruns": 1,
-    "Windows_CI": 0
+    "Windows_CI": 0,
+    "sensitive_files": 6,
+    "sensitive_added_lines": 900
   },
   "size": "default sensitive cap ADR-0053: <= 6 files, <= 450 added lines by git diff --numstat base H; exceed => stop before review",
   "Windows_CI_owner_waived": false,
@@ -86,8 +88,8 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 2,
-  "limits_note": "executor 2/5 đã dùng (lượt 1 Claude chặn quyền; lượt 2 Codex .git chỉ đọc); lượt 3 = Codex phương án (A); connector 0/2, PR Ubuntu CI 0/3",
+  "attempts_used": 5,
+  "limits_note": "executor 5/5 đã dùng (lượt 3 vẫn tính; lượt 5 bị restart container ~09:17Z, resume cùng phiên Codex, vẫn tính lượt 5 — owner direct ~09:23Z); trần executor giữ 5/5; trần sensitive 6 tệp/900 dòng thêm (owner direct ~09:35Z)",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
     "planned:ops/specs/wp1521-r1/do/"
@@ -115,6 +117,12 @@
           "nguon": "owner direct message in coordinator session 2026-12-03 ~05:27Z"
         }
       ]
+    },
+    "sensitive_size": {
+      "tu": "6 tệp / 450 dòng thêm (ADR-0053)",
+      "len": "6 tệp / 900 dòng thêm",
+      "ly_do": "lượt 5/5 vá theo lớp F01–F10 sau review H 65aa7f2; diff so f40e2f4 đã 449/450 khi container restart cắt ngang",
+      "nguon": "owner direct message in debt coordinator session 2026-12-03 ~09:35Z: 'Chủ kho quyết: nâng trần kích thước N2 #1521 lên gấp đôi, 6 tệp / 900 dòng thêm ... Trần executor giữ 5/5.' (also Mission r137)"
     }
   },
   "transport_note": "launcher.py run -- codex exec (standalone clone); reviewer: claude -p --permission-mode default, read-only tools"

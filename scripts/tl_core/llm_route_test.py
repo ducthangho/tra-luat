@@ -389,6 +389,9 @@ def ca_chuan_hoa_chu_la(m):
     rc, kq, nhat = chay_lenh(m, {}, {"sub": sub(m, run_sub_gia(data=co_la))}, "sub")
     bang(rc == 0, f"rc={rc} {nhat}")
     bang(kq["khai_niem"] == [dict(k, tu_noi="là") for k in DUNG["khai_niem"]], f"hai duong phai ra CUNG ket qua sau chuan hoa: {kq['khai_niem']}")
+    # #1604 lượt 7: phép so nay cũng bỏ từ nối lặp khi bản nguyên vẹn lệch ⇒ đo chuẩn hoá TRỰC TIẾP, không qua phép so.
+    _kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "dinh_nghia": "là y."}])
+    bang(_kh[0]["dinh_nghia"] == "y.", f"chuan hoa phai bo 'la' lap: {_kh}")
 
 
 def ca_tach_sai_cho(m):
@@ -2633,6 +2636,23 @@ def ca_wp1604_luot5(m):
     _la = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài\u200b liệu.")[1]
     bang(_la is not None and "khong doc an toan" in _la, f"ky tu ngoai danh sach (duong tho) phai chan: {_la!r}")
     # Lượt 6 F3: ngân sách đọc đo RIÊNG (toàn ký tự cho phép) — lý do phải là vượt trần, không phải lý do của tầng sau.
+    # Lượt 7 F1: prompt và bộ so dùng CÙNG ranh giới khi từ nối mới nằm trong thuật ngữ bọc ngoặc kép.
+    bang("NGOÀI cụm trong ngoặc kép" in m.HE_THONG_KHAI_NIEM, "prompt phai bo qua tu noi trong ngoac kep nhu bo so")
+    for _tu, _q in (("gồm", "“”"), ("bao gồm", '""')):
+        _vb = f"Điều 3.\n1. {_q[0]}Danh mục {_tu} bản sao{_q[1]} là bộ hồ sơ."
+        bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": f"Danh mục {_tu} bản sao", "tu_noi": "là", "dinh_nghia": "bộ hồ sơ."}], _vb) == []
+             and m.lech_nguyen_van([{"stt": 1, "thuat_ngu": f"{_q[0]}Danh mục", "tu_noi": _tu,
+                                     "dinh_nghia": f"bản sao{_q[1]} là bộ hồ sơ."}], _vb) == [1], f"ranh gioi trong ngoac kep: {_vb!r}")
+    # Lượt 7 F2: chữ "Là" thật ở đầu định nghĩa không bị cắt; từ nối lặp viết thường vẫn được bỏ.
+    _vb = "Điều 3.\n1. Tên tiết mục là Là ai?"
+    for _dn in ("Là ai?", "là Là ai?"):
+        _kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "Tên tiết mục", "dinh_nghia": _dn}])
+        bang(_kh[0]["dinh_nghia"] == "Là ai?" and m.lech_nguyen_van(_kh, _vb) == [], f"cat nham dau dinh nghia: {_dn!r} -> {_kh}")
+    # Lượt 7 F3: tab giữa "bao" và "gồm" vẫn là từ nối "bao gồm" (khoảng trắng bất kỳ, §2.1).
+    _vb = "Điều 3.\n1. Hồ sơ bao\tgồm tài liệu."
+    bang((m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": "bao gồm", "dinh_nghia": "tài liệu."}], _vb),
+          m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Hồ sơ bao", "tu_noi": "gồm", "dinh_nghia": "tài liệu."}], _vb)) == ([], [1]),
+         "tab giua 'bao' va 'gom' phai la tu noi 'bao gom'")
     _ns = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là " + "t" * 400_000 + ".")[1]
     bang(_ns is not None and "vuot tran" in _ns, f"vuot ngan sach phai chan dung ly do: {(_ns or '')[:120]!r}")
     # Đường cấu trúc .docx: chốt ký tự không áp lên văn bản (ranh giới từ cấu trúc), chỉ còn chốt hai vế trên khoản.
@@ -3123,6 +3143,10 @@ DOT_BIEN = [
     ("wp1604_l4_diem_kem_nhan", ('        dn_nd = "\\n".join([dong[0], *k[3]])', '        dn_nd = "\\n".join(dong)'), "ca_wp1604_luot1"),
     ("wp1604_l5_bo_nfc", ("    vb = chuan_nfc(van_ban)\n    if not vb:", "    vb = str(van_ban)\n    if not vb:"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_rong", ('    if not vb:\n        return vb, "van ban rong"', '    if False:\n        return vb, "van ban rong"'), "ca_wp1604_luot5"),
+    ("wp1604_l7_prompt_bo_ngoac_kep", ("NGOÀI ngoặc tròn VÀ NGOÀI cụm trong ", "NGOÀI ngoặc tròn (cụm trong "), "ca_wp1604_luot5"),
+    ("wp1604_l7_cat_khong_phan_biet_hoa", ('r"\\s+", k["dinh_nghia"])', 'r"\\s+", k["dinh_nghia"], re.IGNORECASE)'), "ca_wp1604_luot5"),
+    ("wp1604_l7_bao_gom_bo_tab", ("|bao\\s+gồm|gồm)", "|bao[ \\u00a0]+gồm|gồm)"), "ca_wp1604_luot5"),
+    ("wp1604_l7_bo_thu_bo_tu_noi_lap", ("                if dn != dn_nguon and tu in TU_NOI:", "                if False:"), "ca_wp1604_lop_quet"),
     ("wp1604_l6_bo_ngan_sach", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = ky_tu_ngoai_danh_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_ky_tu", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
     ("wp1604_l5_ky_tu_ca_cau_truc", ("    if khoan is None:\n        la = vuot_ngan_sach(vb)", "    if True:\n        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),

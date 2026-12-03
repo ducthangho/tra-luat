@@ -468,8 +468,8 @@ SCHEMA_KHAI_NIEM = {
 HE_THONG_KHAI_NIEM = (
     "Bạn tách các khái niệm trong điều khoản 'Giải thích từ ngữ' của văn bản quy phạm pháp luật Việt Nam. "
     "Mỗi khoản giải thích một thuật ngữ, có dạng '<thuật ngữ> <từ nối> <định nghĩa>', từ nối là 'là', 'bao gồm' "
-    "hoặc 'gồm'. Với mỗi khoản: từ nối là từ nối XUẤT HIỆN ĐẦU TIÊN NẰM NGOÀI ngoặc tròn (chữ trong "
-    "'(sau đây gọi là …)' không tính); 'thuat_ngu' là phần đứng trước nó; 'tu_noi' là chính từ nối đó ('là', "
+    "hoặc 'gồm'. Với mỗi khoản: từ nối là từ nối XUẤT HIỆN ĐẦU TIÊN NẰM NGOÀI ngoặc tròn VÀ NGOÀI cụm trong "
+    "ngoặc kép (chữ trong '(sau đây gọi là …)' hay trong thuật ngữ bọc ngoặc kép '“… gồm …”' không tính); 'thuat_ngu' là phần đứng trước nó; 'tu_noi' là chính từ nối đó ('là', "
     "'bao gồm' hoặc 'gồm', viết thường); dấu ':' hoặc ',' ngay trước từ nối và dấu ':' ngay sau từ nối không thuộc "
     "'thuat_ngu' cũng không thuộc 'dinh_nghia'; 'dinh_nghia' là phần sau từ nối, chép NGUYÊN VĂN từng ký tự (giữ dấu "
     "câu, kể cả dấu chấm cuối, giữ xuống dòng của các điểm a), b)), "
@@ -501,7 +501,9 @@ def chuan_hoa_khai_niem(khai_niem):
         tu = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"
         k["tu_noi"] = tu
         if tu in TU_NOI:
-            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"], re.IGNORECASE)
+            # #1604 r6 (lượt 7 F2): PHÂN BIỆT hoa thường như bản trước #1604 (`startswith("là ")`) — "Là ai?" là chữ thật
+            # của định nghĩa, không phải từ nối lặp; chỉ cắt đúng từ nối viết thường đã khai.
+            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"])
             if m:
                 k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()
     return khai_niem
@@ -2039,6 +2041,13 @@ def lech_nguyen_van(khai_niem, van_ban, khoan=None):
                 tu_nguon = " ".join(m.group("tu").split()).lower()
                 tu = _tu_noi_khai(k)
                 # Lượt 4 Q1 (hai vế khác rỗng) nay do `_hai_ve` bảo đảm — một chốt, dùng chung với tiền kiểm (#1604 F4).
+                # Lượt 7 F2: so bản model chép NGUYÊN VẸN trước; chỉ khi lệch mới thử bỏ từ nối lặp ở đầu (mọi hoa thường —
+                # `X: Là …` model chép kèm "Là") và nhận bản đã bỏ nếu nó khớp nguồn. "Là ai?" là chữ thật thì khớp ngay.
+                if dn != dn_nguon and tu in TU_NOI:
+                    _m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k.get("dinh_nghia", "").strip(), re.IGNORECASE)
+                    if _m and _gon(k["dinh_nghia"].strip()[_m.end():]) == dn_nguon:
+                        k["dinh_nghia"] = k["dinh_nghia"].strip()[_m.end():].lstrip()
+                        dn = dn_nguon
                 dung = (tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon
                         and tu == tu_nguon)
         if not dung:

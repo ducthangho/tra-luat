@@ -25,6 +25,9 @@
 - r6 (sau Review Rescue Checkpoint thứ ba, lượt 6, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r6.md`): thêm ca vượt
   ngân sách đo đúng lý do. Nợ đã khai mở rộng: bộ chọn Điều NFD trên đường `<số hiệu>` áp cho mọi từ nối (sửa ở packet riêng
   ngay sau #1604); nhãn gõ tay mọi dạng (chữ/số, nhiều cấp) trong điểm .docx đánh số tự động.
+- Sau cross-review Codex lượt 7 (cùng đặc tả r6): prompt bỏ qua từ nối trong cụm ngoặc kép như bộ so; chữ "Là" thật ở đầu
+  định nghĩa không còn bị cắt (chuẩn hoá phân biệt hoa thường như trước #1604; phép so chỉ thử bỏ từ nối lặp khi bản nguyên
+  vẹn lệch); khoá tab giữa "bao" và "gồm".
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

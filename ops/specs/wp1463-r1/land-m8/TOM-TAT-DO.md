@@ -1,0 +1,13 @@
+# wp1463 PR #1551 — số đo hậu merge (nguyên liệu M8, KHÔNG commit)
+- merge commit b1db69429d272cfde43681b4a9de1184c452c0f1 (tree 26b74d4e, cha 4160d07f + d84f45c1; merge-commit-cat-file.txt), merged_at 2026-11-26T15:30:37Z, merged_by ducthangho (readback-pr-1551.json).
+- §10.2.2 trên ci.yml push run 45849804620 attempt 1 (success, 39/39 job success, nhãn ubuntu-latest):
+  - run: passed — ci-provenance-45849804620/provenance.yaml moc.run (event push, head_sha b1db694).
+  - checkout: passed — 39/39 job checkout b1db694 (ci-provenance-thu.out).
+  - workflow_definition: passed — ops-do-workflow-definition.yml run 45856578218 (workflow_dispatch trên master b1db694, run_id 45849804620; success); ci_provenance.py thu --wd-run 45856578218 ⇒ WORKFLOW_DEFINITION: passed (wd-run).
+  - gate_output: passed — danh-gia-gate-output-45849804620.txt (danh_gia_gate.py v3 sha256 0ea9a5e9, chép nguyên văn tiền lệ pr1516): 39/39 job có dấu hiệu dương theo từng bước. Phản chứng phan-chung-buoc-45849804620.txt: xoá dấu hiệu gate-registry / gate-nhanh-manh / gate-cong-cu ⇒ not_measured, rc 0 cả ba. Bộ sinh chuẩn vẫn ghi gate not_measured từng job (NOT_MEASURED: 39), như tiền lệ.
+- Lease: wp1463-r17-g5-claude rút hạn 2026-11-27T17:00Z → 2026-11-26T15:50:00Z kèm thu_hoi_bang_rut_han, commit 9b8515c trên ops/wp1463-r1 (check ĐĂNG ĐƯỢC).
+- ai-dang-giu-sau-rut-han.txt (16:14:31Z, sau hạn): ls-remote 374 heads, thiếu 0, thừa 0; 4/4 đường dẫn NGƯỜI_GIỮ 0, g5 HẾT_HẠN. (Lần chạy đầu 16:14:21Z rc 12 vì nhánh master cục bộ của clone tụt 15 commit; đã `git branch -f master origin/master` rồi đo lại.)
+- Pre-merge: kiem-merge-d84f45c.txt rc 0 (đầu vào kiem-merge-dau-vao/); CI PR 45839078965 success (23 success + 1 skipped); K7 45839316331 success 11/11; Nghiệm thu 8: nghiem-thu-8-trich-log-*.txt.
+- Connector: lượt 1 (@codex review 7194865328) Failed + hết hạn mức (7194872490); lượt 2 (7195012442) sạch, 7195195913 "Reviewed commit d84f45c1b4"; lượt tự động khi chuyển Ready (ngoài ngân sách) Completed không finding, không dùng làm bằng chứng; comment tóm tắt 7194871461 bị bot sửa đè (bản Failed không còn trên GitHub). Phép thử lỗ K3 (k3-phep-thu-lo/): chỉ Failed rc 12; Failed+hết hạn mức rc 12; receipt QUA.
+- Audit chủ kho: readback-audit-7194108415.json; Windows miễn: readback-k6-7194140359.json.
+- Reviews mã luot-1..4 (verdict, PROMPT, run.json) trong reviews/.

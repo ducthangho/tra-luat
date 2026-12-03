@@ -1,0 +1,1377 @@
+{
+  "total_count": 11,
+  "jobs": [
+    {
+      "id": 139976474585,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz9_2Q",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976474585",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976474585",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T15:13:48Z",
+      "name": "dot-bien-du",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:14Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Force LF checkout (hash parity với manifest)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:26Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:26Z",
+          "completed_at": "2026-11-26T14:28:26Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:26Z",
+          "completed_at": "2026-11-26T14:28:26Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:26Z",
+          "completed_at": "2026-11-26T14:28:27Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:27Z",
+          "completed_at": "2026-11-26T14:28:27Z"
+        },
+        {
+          "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:28:27Z",
+          "completed_at": "2026-11-26T14:28:30Z"
+        },
+        {
+          "name": "cài actionlint cho G5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-26T14:28:30Z",
+          "completed_at": "2026-11-26T14:28:30Z"
+        },
+        {
+          "name": "cài shellcheck cho G5 (cài xong đo lại)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-26T14:28:30Z",
+          "completed_at": "2026-11-26T14:28:33Z"
+        },
+        {
+          "name": "cài rg cho G5 (cài xong đo lại)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-26T14:28:33Z",
+          "completed_at": "2026-11-26T14:28:37Z"
+        },
+        {
+          "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-26T14:28:37Z",
+          "completed_at": "2026-11-26T14:28:38Z"
+        },
+        {
+          "name": "cài Ruff 0.15.15 và in probe dương",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-26T14:28:38Z",
+          "completed_at": "2026-11-26T14:28:39Z"
+        },
+        {
+          "name": "test registry (phạm vi + các bộ chưa được nối)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-26T14:28:39Z",
+          "completed_at": "2026-11-26T15:13:44Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-26T15:13:44Z",
+          "completed_at": "2026-11-26T15:13:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-11-26T15:13:44Z",
+          "completed_at": "2026-11-26T15:13:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-11-26T15:13:45Z",
+          "completed_at": "2026-11-26T15:13:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976474585",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063210,
+      "runner_name": "GitHub Actions 1000063210",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475301,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-CpQ",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475301",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475301",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:57:08Z",
+      "name": "dot-bien-manh (4)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:14Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:57:04Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:57:04Z",
+          "completed_at": "2026-11-26T14:57:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:57:05Z",
+          "completed_at": "2026-11-26T14:57:05Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:57:05Z",
+          "completed_at": "2026-11-26T14:57:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:57:06Z",
+          "completed_at": "2026-11-26T14:57:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475301",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063211,
+      "runner_name": "GitHub Actions 1000063211",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475415,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-DFw",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475415",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475415",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:55:28Z",
+      "name": "dot-bien-manh (1)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:23Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:23Z",
+          "completed_at": "2026-11-26T14:28:23Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:23Z",
+          "completed_at": "2026-11-26T14:55:25Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:55:25Z",
+          "completed_at": "2026-11-26T14:55:26Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:55:26Z",
+          "completed_at": "2026-11-26T14:55:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:55:26Z",
+          "completed_at": "2026-11-26T14:55:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:55:27Z",
+          "completed_at": "2026-11-26T14:55:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475415",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063213,
+      "runner_name": "GitHub Actions 1000063213",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475438,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-DLg",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475438",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475438",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:53:51Z",
+      "name": "dot-bien-manh (5)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:17Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:17Z",
+          "completed_at": "2026-11-26T14:28:27Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:27Z",
+          "completed_at": "2026-11-26T14:28:27Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:27Z",
+          "completed_at": "2026-11-26T14:28:27Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:27Z",
+          "completed_at": "2026-11-26T14:28:29Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:29Z",
+          "completed_at": "2026-11-26T14:28:29Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:29Z",
+          "completed_at": "2026-11-26T14:53:47Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:53:47Z",
+          "completed_at": "2026-11-26T14:53:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:53:48Z",
+          "completed_at": "2026-11-26T14:53:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:53:48Z",
+          "completed_at": "2026-11-26T14:53:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:53:48Z",
+          "completed_at": "2026-11-26T14:53:48Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475438",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063214,
+      "runner_name": "GitHub Actions 1000063214",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475463,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-DRw",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475463",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475463",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:53:32Z",
+      "name": "dot-bien-manh (0)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:18Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:18Z",
+          "completed_at": "2026-11-26T14:28:32Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:32Z",
+          "completed_at": "2026-11-26T14:28:32Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:32Z",
+          "completed_at": "2026-11-26T14:28:32Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:32Z",
+          "completed_at": "2026-11-26T14:28:33Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:33Z",
+          "completed_at": "2026-11-26T14:28:34Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:34Z",
+          "completed_at": "2026-11-26T14:53:28Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:53:28Z",
+          "completed_at": "2026-11-26T14:53:29Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:53:29Z",
+          "completed_at": "2026-11-26T14:53:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:53:29Z",
+          "completed_at": "2026-11-26T14:53:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:53:29Z",
+          "completed_at": "2026-11-26T14:53:29Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475463",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063212,
+      "runner_name": "GitHub Actions 1000063212",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475534,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-Djg",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475534",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475534",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:56:51Z",
+      "name": "dot-bien-manh (3)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:14Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:56:47Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:56:47Z",
+          "completed_at": "2026-11-26T14:56:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:56:48Z",
+          "completed_at": "2026-11-26T14:56:49Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:56:49Z",
+          "completed_at": "2026-11-26T14:56:49Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:56:49Z",
+          "completed_at": "2026-11-26T14:56:49Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475534",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063215,
+      "runner_name": "GitHub Actions 1000063215",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475796,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-ElA",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475796",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475796",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:55:56Z",
+      "name": "dot-bien-manh (6)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:55:52Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:55:52Z",
+          "completed_at": "2026-11-26T14:55:53Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:55:53Z",
+          "completed_at": "2026-11-26T14:55:53Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:55:53Z",
+          "completed_at": "2026-11-26T14:55:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:55:54Z",
+          "completed_at": "2026-11-26T14:55:54Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475796",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063216,
+      "runner_name": "GitHub Actions 1000063216",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976475812,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-EpA",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976475812",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976475812",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:56:22Z",
+      "name": "dot-bien-manh (7)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:16Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:16Z",
+          "completed_at": "2026-11-26T14:28:24Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:24Z",
+          "completed_at": "2026-11-26T14:28:24Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:24Z",
+          "completed_at": "2026-11-26T14:28:24Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:24Z",
+          "completed_at": "2026-11-26T14:28:25Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:25Z",
+          "completed_at": "2026-11-26T14:28:26Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:26Z",
+          "completed_at": "2026-11-26T14:56:18Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:56:18Z",
+          "completed_at": "2026-11-26T14:56:19Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:56:19Z",
+          "completed_at": "2026-11-26T14:56:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:56:19Z",
+          "completed_at": "2026-11-26T14:56:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:56:19Z",
+          "completed_at": "2026-11-26T14:56:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976475812",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063217,
+      "runner_name": "GitHub Actions 1000063217",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139976476078,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAglz-Frg",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139976476078",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139976476078",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:28:12Z",
+      "started_at": "2026-11-26T14:28:14Z",
+      "completed_at": "2026-11-26T14:56:40Z",
+      "name": "dot-bien-manh (2)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:28:15Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:28:21Z",
+          "completed_at": "2026-11-26T14:28:22Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:28:22Z",
+          "completed_at": "2026-11-26T14:28:23Z"
+        },
+        {
+          "name": "đột biến một mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:28:23Z",
+          "completed_at": "2026-11-26T14:56:37Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:56:37Z",
+          "completed_at": "2026-11-26T14:56:38Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-26T14:56:38Z",
+          "completed_at": "2026-11-26T14:56:38Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-26T14:56:38Z",
+          "completed_at": "2026-11-26T14:56:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-26T14:56:38Z",
+          "completed_at": "2026-11-26T14:56:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139976476078",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063218,
+      "runner_name": "GitHub Actions 1000063218",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 139993256676,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAgmD-S5A",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/139993256676",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/139993256676",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T14:57:08Z",
+      "started_at": "2026-11-26T14:57:10Z",
+      "completed_at": "2026-11-26T14:57:23Z",
+      "name": "dot-bien-gop",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T14:57:10Z",
+          "completed_at": "2026-11-26T14:57:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T14:57:11Z",
+          "completed_at": "2026-11-26T14:57:16Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T14:57:16Z",
+          "completed_at": "2026-11-26T14:57:16Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T14:57:16Z",
+          "completed_at": "2026-11-26T14:57:16Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T14:57:16Z",
+          "completed_at": "2026-11-26T14:57:17Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T14:57:17Z",
+          "completed_at": "2026-11-26T14:57:17Z"
+        },
+        {
+          "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T14:57:17Z",
+          "completed_at": "2026-11-26T14:57:19Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T14:57:19Z",
+          "completed_at": "2026-11-26T14:57:20Z"
+        },
+        {
+          "name": "biên nhận mảnh phải đủ, đúng SHA sự kiện, job mảnh success (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-26T14:57:20Z",
+          "completed_at": "2026-11-26T14:57:20Z"
+        },
+        {
+          "name": "gom mảnh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-26T14:57:20Z",
+          "completed_at": "2026-11-26T14:57:20Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-26T14:57:20Z",
+          "completed_at": "2026-11-26T14:57:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-11-26T14:57:20Z",
+          "completed_at": "2026-11-26T14:57:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-11-26T14:57:21Z",
+          "completed_at": "2026-11-26T14:57:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/139993256676",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063300,
+      "runner_name": "GitHub Actions 1000063300",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 140003031694,
+      "run_id": 45839316331,
+      "workflow_name": "đột biến đủ (hằng tuần)",
+      "head_branch": "agent/wp1463-r17-g5-fable",
+      "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/45839316331",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOTNeRjc8AAAAgmNS6jg",
+      "head_sha": "d84f45c1b4a346d6c9c17da0ba9579a7d0fcc7c5",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/140003031694",
+      "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/45839316331/job/140003031694",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-26T15:13:48Z",
+      "started_at": "2026-11-26T15:13:50Z",
+      "completed_at": "2026-11-26T15:14:06Z",
+      "name": "bien-nhan-audit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-26T15:13:50Z",
+          "completed_at": "2026-11-26T15:13:51Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-26T15:13:51Z",
+          "completed_at": "2026-11-26T15:13:56Z"
+        },
+        {
+          "name": "checkout phải đúng SHA sự kiện (wp1166)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-26T15:13:56Z",
+          "completed_at": "2026-11-26T15:13:56Z"
+        },
+        {
+          "name": "dấu job (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-26T15:13:56Z",
+          "completed_at": "2026-11-26T15:13:56Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-26T15:13:56Z",
+          "completed_at": "2026-11-26T15:13:57Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-26T15:13:57Z",
+          "completed_at": "2026-11-26T15:13:57Z"
+        },
+        {
+          "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-26T15:13:57Z",
+          "completed_at": "2026-11-26T15:14:00Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-26T15:14:00Z",
+          "completed_at": "2026-11-26T15:14:01Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-26T15:14:01Z",
+          "completed_at": "2026-11-26T15:14:01Z"
+        },
+        {
+          "name": "REST của lượt (wp1460; mỗi điểm ghi .json hoặc .loi, không dừng giữa chừng)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-26T15:14:01Z",
+          "completed_at": "2026-11-26T15:14:03Z"
+        },
+        {
+          "name": "thu biên nhận audit (wp1460)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-26T15:14:03Z",
+          "completed_at": "2026-11-26T15:14:04Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-26T15:14:04Z",
+          "completed_at": "2026-11-26T15:14:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-11-26T15:14:05Z",
+          "completed_at": "2026-11-26T15:14:05Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-26T15:14:05Z",
+          "completed_at": "2026-11-26T15:14:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-26T15:14:05Z",
+          "completed_at": "2026-11-26T15:14:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/140003031694",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000063334,
+      "runner_name": "GitHub Actions 1000063334",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

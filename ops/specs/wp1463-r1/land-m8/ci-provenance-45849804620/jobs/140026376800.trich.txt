@@ -1,0 +1,9 @@
+2026-11-26T15:54:38.9912424Z Image: ubuntu-26.04
+2026-11-26T15:54:39.7476139Z ##[group]Run git config --global core.autocrlf false
+2026-11-26T15:54:39.8015107Z ##[group]Run actions/checkout@v4
+2026-11-26T15:54:44.9894298Z [command]/usr/bin/git log -1 --format=%H
+2026-11-26T15:54:44.9917104Z b1db69429d272cfde43681b4a9de1184c452c0f1
+2026-11-26T15:54:45.0105510Z ##[group]Run actions/setup-python@v5
+2026-11-26T15:54:45.1420306Z ##[group]Run python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+2026-11-26T15:54:47.0264882Z ##[group]Run actions/download-artifact@v4
+2026-11-26T15:54:47.5582426Z ##[group]Run python ops/cong_cu_test.py --gop manh

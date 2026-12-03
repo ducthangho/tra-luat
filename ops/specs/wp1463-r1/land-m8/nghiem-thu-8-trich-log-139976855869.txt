@@ -1,0 +1,3 @@
+2026-11-26T14:38:48.6718793Z CI_DANG_KY_KE_HOACH ops/ci_provenance_test.py: day_du — diff chạm .claude/dev/ci_dang_ky_test.py, ops/ci_provenance_test.py
+2026-11-26T15:04:42.2772306Z CI_DANG_KY ops/ci_provenance_test.py: ĐẠT rc=0
+log_sha256 7eb10b930c628f6b51561ef08235f9aeb9aa1fab8219d736241948bd7c762566

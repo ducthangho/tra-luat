@@ -64,7 +64,15 @@ lease_until_ghi_chu: '12h; rút hạn sau land.'
 attempts_used: 1
 attempts_limit: 2
 budget:
-  codex_review_calls: {used: 0, reserved: 1, limit: 2}
+  codex_review_calls: {used: 2, reserved: 1, limit: 3}
+nang_tran:
+- truong: budget.codex_review_calls.limit
+  tu: 2
+  len: 3
+  ai_nang: ducthangho
+  luc_utc: '2026-12-03'
+  nguyen_van: 'Nâng trần lên 3'
+  ly_do: 'lượt 2 request_changes (F1547-03); lượt 3 review bản vá 64dfb82.'
 requires_live: false
 uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA (ADR-0060 M7).'

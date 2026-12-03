@@ -1,0 +1,1409 @@
+schema_version: 1
+packet_id: wp1561
+packet_issue: 1561
+mission_issue: 1172
+mission_revision: 136
+revision: 5
+generation: 2
+lease_id: wp1561-r5-g2-codex
+predecessor_lease: wp1561-r5-g1-codex
+executor_attempt: 2
+executor_attempt_limit: 3
+spec_hash: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: cloud
+role: executor
+session_id: 01a23b2b-a89b-7961-8477-52bacd545e39
+configured_model: gpt-6-astra
+configured_reasoning_effort: xhigh
+serving_model: KHONG_DO_DUOC
+serving_reasoning_effort: KHONG_DO_DUOC
+identity_note: Provider/surface/transport theo assignment và lease. Không có biên nhận máy độc lập chứng thực model/effort
+  phục vụ.
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_sha: 30d59d3b685092b42665feb93ed54ffd77fc51ef
+head_tree: b95323e092519a5f97e7073285af0310eebff633
+start_head_sha: 30d59d3b685092b42665feb93ed54ffd77fc51ef
+start_tree: b95323e092519a5f97e7073285af0310eebff633
+tested_sha: null
+tested_working_tree_oid: d8b1f17aef0a7c9fb401095448790d7d93a23ff1
+working_tree_oid_method: Git tree SHA-1 computed in memory by replacing only ops/canh_tuoi_audit_test.py in H1; object not
+  written, not a commit
+git_anchors:
+  immutable_acceptance_baseline: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  continuation_base: 30d59d3b685092b42665feb93ed54ffd77fc51ef
+  reviewed_candidate: null
+  note: HEAD vẫn H1; kết quả được đo trên working tree H1 + diff, không gọi H1 là candidate đã test/review.
+status: needs_followup
+summary: Đã thêm UTF-8 cho hai lần read_text, thêm một ca cp1252 độc lập host và hai mutant T. Chỉ sửa test so H1. Gate đầy
+  đủ còn failed do sandbox chặn socketpair; registry và Ruff đạt.
+branch: agent/wp1561-r5-g2-codex
+review_class: sensitive
+effective_review_class: sensitive
+effective_write_set: &id001
+- ops/canh_tuoi_audit.py
+- ops/canh_tuoi_audit_test.py
+changed_paths:
+- ops/canh_tuoi_audit_test.py
+changed_paths_vs_B: *id001
+inputs:
+  spec:
+    commit: 2148ba98d420b75b3b20d349307313f9d8451ae0
+    blob: 0c38975c160078e7fec66418de9cce3c0de82e8b
+    path: ops/specs/wp1561-r1/SPEC.md
+    sha256: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+  lease:
+    commit: c3d2c3266bd5350c3489a89aae20471de109f44d
+    blob: fb9c4d8ca2318f725b2ca4c351d9b9fab9715ccc
+    path: ops/leases/wp1561-r5-g2-codex-20261203.yaml
+    sha256: 68eebc82f6557410d7df728372bb2d940838efb6716f00bb569dfa0573cf5d2f
+  review1:
+    commit: f32157bd1dcf6c496fb3e3ebebcf0146a007c77d
+    blob: 08496041fd63f7c5a02d3d8565b4bdcbdc0eadd8
+    path: ops/specs/wp1561-r1/src-reviews/luot-1/VERDICT.md
+    sha256: f4b510029ef2ecc542bf281049a56b57f945aeaa4e600e380243572915f329ee
+  prompt:
+    commit: c3d2c3266bd5350c3489a89aae20471de109f44d
+    blob: 35e49d5dfc5846ec6a4cd1da2ed7e1a7d17753a6
+    path: ops/prompts/wp1561-r5-g2-codex.txt
+    sha256: 346d63b4e6de127344f71713bf294aaf354997707ac492fd1e17f6660b7c7e77
+  authority:
+    commit: e3ca8f0fa8ab6224e815c6a463fa981df55f8178
+    blob: c2fcd3a353c17d42364fe7c087abef9dbc493d99
+    path: ops/specs/wp1172-source-plan-r4/MCR-1172-r136.md
+    sha256: b33bfcc3e51f21830cbd3b7a587e5f9102feef8b81a1c0788246a5c7b1212519
+  observed_at: '2026-12-03T09:14:17.826347+00:00'
+instruction_hashes:
+  CONTEXT.md: ecafb22fce25d4f56db6ed75f8eaf0df502910ca8e242e10e3ee8270aa2efb5c
+  AGENTS.md: 298c160fc1a7d342eb5948c251b1520be82e5518bf64425370b3c7d68a235d67
+  CLAUDE.md: 473b967397b2db9f18467a83a6d0843d1d08c68181dd86dc7ea8583835b4682d
+  SKILL.md: 31ffdbd13e8febc55b01ba737022456478680cf780ea8a6d2b0eb06160f74312
+  references/WORKING_METHOD.md: 5ec49efa185d7cd45bf7dc5f19aa15d992ade9a06389c85ae4db058a4de48517
+  docs/PROTOCOL_DA_PHIEN.md: 3453ab9b6d7d7d803c4f852a03e1179e65884230f1723a5ef1ca62a95d80e29a
+  .claude/skills/work-packet/SKILL.md: 6853f8766270de17522b041e25bb7ed1d6e1c0197caf77ebf6bfcafeeb041c71
+  .agents/skills/work-packet/SKILL.md: e3c1779e6adb06855765d5b11b132a85abac5919973d3ec2a3692a9e35aeb23c
+  ops/KE_HOACH_THI_CONG_DA_PROVIDER.md: 6fc6f2ca3198e097ff709ce376303436a022aaeb33f216d3f646c7253c27b57d
+artifacts:
+  from_H1:
+    base_sha: 30d59d3b685092b42665feb93ed54ffd77fc51ef
+    path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/out/wp1561-r5-g2.diff
+    sha256: a1dec0ea19e32b02b653e33564747adb4e899221fec7ab0670dfe3c5ff946bad
+    numstat: &id002
+    - path: ops/canh_tuoi_audit_test.py
+      added: 42
+      deleted: 2
+    files: 1
+    added: 42
+    deleted: 2
+  from_B:
+    base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+    path: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/out/wp1561-r5-g2-from-B.diff
+    sha256: d8305060b0f0ba74a94e50a4ea523e65f36e4d199c810174e260b44a1a829f38
+    numstat: &id003
+    - path: ops/canh_tuoi_audit.py
+      added: 42
+      deleted: 1
+    - path: ops/canh_tuoi_audit_test.py
+      added: 325
+      deleted: 2
+    files: 2
+    added: 367
+    deleted: 3
+file_hashes:
+  ops/canh_tuoi_audit.py:
+    sha256: 29f520c48f0319b6e2d00e2506403abdf98dd8479293a560881727c8d3278b3d
+    git_blob_oid: ad43b2b03eefea6a004128d959edddea869bd23b
+  ops/canh_tuoi_audit_test.py:
+    sha256: 4ff28555cc2ff10f52e16c68c6f4b7718a1d040b5752cff140c4cc5afcb418a9
+    git_blob_oid: beac20c9e37e336d3a40e06d7b32efc31a73a0e6
+numstat_vs_H1: *id002
+numstat_vs_B: *id003
+size:
+  added_vs_B: 367
+  deleted_vs_B: 3
+  files_vs_B: 2
+  added_limit: 450
+  file_limit: 6
+  within_limits: true
+preflight:
+  spec_hash_matches: true
+  lease_prompt_hash_matches: true
+  write_set_hash_matches: true
+  non_shallow: true
+  initial_status_short: ''
+  start_head_and_tree_match: true
+  branch_matches_lease: true
+  lease_ref: refs/remotes/origin/ops/wp1561-r1
+  lease_commit: c3d2c3266bd5350c3489a89aae20471de109f44d
+  lease_sha256: 68eebc82f6557410d7df728372bb2d940838efb6716f00bb569dfa0573cf5d2f
+  lease_expires_at: '2026-12-04T07:45:00Z'
+  authority_scope: Owner E2 fix RV1-F01 theo lớp; không thay frozen spec.
+  freshness: Chỉ Git objects/ref cục bộ và lease/assignment; không gọi GitHub thật để đo độ tươi remote.
+  end_status_short: ' M ops/canh_tuoi_audit_test.py
+
+    '
+runtime:
+  os: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+  python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+  python_executable: /usr/local/bin/python3
+  yaml: 6.0.3
+  preferred_encoding: UTF-8
+  utf8_mode: 0
+  git: git version 2.43.0
+  ruff: ruff 0.15.15
+  session_id: 01a23b2b-a89b-7961-8477-52bacd545e39
+tests:
+- name: core-abbrev-set
+  command:
+  - git
+  - config
+  - core.abbrev
+  - '7'
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:19:09.337736+00:00'
+  elapsed_seconds: 0.006714568999996118
+  rc: 255
+  log: core-abbrev-set.log
+  sha256: d2b47b3eaa3dfeee16ba78b7ed9e1d8fd1709cbd7af6c8e2a20aa5b972a76e5d
+  status: failed
+  evidence:
+  - 'error: could not lock config file .git/config: Read-only file system'
+  category: permission
+  note: Lệnh ghi rc=255 vì .git chỉ đọc. Cấu hình ĐÃ là 7 từ bootstrap; phép đọc riêng rc=0. Không đổi quyền hoặc lách sandbox.
+- name: core-abbrev-read
+  command:
+  - git
+  - config
+  - --show-origin
+  - --get
+  - core.abbrev
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:19:09.282029+00:00'
+  elapsed_seconds: 0.004828472000099282
+  rc: 0
+  log: core-abbrev-read.log
+  sha256: 7132449ba9581719acfcb14bb2c9ba729f120966f1e242dbcce1aa327360e751
+  status: passed
+  evidence:
+  - "file:.git/config\t7"
+- name: full-suite
+  command:
+  - python3
+  - ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:16:17.491846+00:00'
+  elapsed_seconds: 191.93177241000012
+  rc: 1
+  log: full-suite.log
+  sha256: 7b461ccc549ee1c1100fc6d5533ab7b5c78fb3ac7bb7c5b344c89aaf22918b97
+  status: failed
+  evidence:
+  - 'CA: 513/514 dat'
+  - '[DOT BIEN HONG] f02_nen_han: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError: [Errno
+    1] Operation not permitted'
+  - '[DOT BIEN HONG] f02_nen_han_bien: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+    [Errno 1] Operation not permitted'
+  - '[DOT BIEN HONG] f02_nen_socket: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+    [Errno 1] Operation not permitted'
+  - '[DOT BIEN HONG] f02_nen_loi: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError: [Errno
+    1] Operation not permitted'
+  - 'DOT BIEN: 348/352 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+  - 'TONG: DO'
+  category: permission
+  note: 'Không coi là pass hoặc skip. socketpair bị PermissionError: 1 ca và 4 mutant phụ thuộc HONG; cần điều phối chạy lại
+    ngoài sandbox.'
+  counts:
+    cases_passed: 513
+    cases_total: 514
+    mutants_killed: 348
+    mutants_total: 352
+    self_checks_passed: 5
+    self_checks_total: 5
+- name: full-detail
+  command:
+  - python3
+  - ops/canh_tuoi_audit_test.py
+  - --chi-tiet
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:20:29.914198+00:00'
+  elapsed_seconds: 205.60229450299994
+  rc: 1
+  log: full-detail.log
+  sha256: 38cd5c9d97eab0f58a07be7f634e7c95215aa5310b92cd9c071bbffbe850a788
+  status: failed
+  evidence:
+  - '[DOT BIEN GIET] q3_goi_lai_goi_tieu_dung: n2_nem_sau_hai_luot: goc DAT -> dot bien GIET rc=3 uot'': 0, ''_t1'': 0, ''_t2'':
+    0, ''_t3'': 0, ''t4_hop_dong'': 0, ''_t5'': 0, ''goi_tieu_dung'': 1, ''tieu_dung'': 1, ''_t7'': 0, ''_gop'': 0, ''_luot_trong'':
+    0, ''transport_dg'': 0}'
+  - '[DOT BIEN GIET] q3_goi_lai_tieu_dung: n2_nem_sau_hai_luot: goc DAT -> dot bien GIET rc=3 uot'': 0, ''_t1'': 0, ''_t2'':
+    0, ''_t3'': 0, ''t4_hop_dong'': 0, ''_t5'': 0, ''goi_tieu_dung'': 0, ''tieu_dung'': 1, ''_t7'': 0, ''_gop'': 0, ''_luot_trong'':
+    0, ''transport_dg'': 0}'
+  - '[DOT BIEN GIET] q3_goi_lai_t7: n2_nem_sau_hai_luot: goc DAT -> dot bien GIET rc=3 uot'': 0, ''_t1'': 0, ''_t2'': 0, ''_t3'':
+    0, ''t4_hop_dong'': 0, ''_t5'': 0, ''goi_tieu_dung'': 0, ''tieu_dung'': 0, ''_t7'': 1, ''_gop'': 0, ''_luot_trong'': 0,
+    ''transport_dg'': 1}'
+  - '[DOT BIEN GIET] q3_goi_lai_luot_trong: n2_nem_sau_hai_luot: goc DAT -> dot bien GIET rc=3 uot'': 0, ''_t1'': 0, ''_t2'':
+    0, ''_t3'': 0, ''t4_hop_dong'': 0, ''_t5'': 0, ''goi_tieu_dung'': 0, ''tieu_dung'': 0, ''_t7'': 0, ''_gop'': 0, ''_luot_trong'':
+    1, ''transport_dg'': 0}'
+  - '[DOT BIEN GIET] q3_goi_lai_transport_dg: n2_nem_sau_hai_luot: goc DAT -> dot bien GIET rc=3 uot'': 0, ''_t1'': 0, ''_t2'':
+    0, ''_t3'': 0, ''t4_hop_dong'': 0, ''_t5'': 0, ''goi_tieu_dung'': 0, ''tieu_dung'': 0, ''_t7'': 0, ''_gop'': 0, ''_luot_trong'':
+    0, ''transport_dg'': 1}'
+  - 'DOT BIEN: 348/352 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+  - 'TONG: DO'
+  category: permission
+  note: 'Không coi là pass hoặc skip. socketpair bị PermissionError: 1 ca và 4 mutant phụ thuộc HONG; cần điều phối chạy lại
+    ngoài sandbox.'
+  counts:
+    cases_passed: 513
+    cases_total: 514
+    mutants_killed: 348
+    mutants_total: 352
+    self_checks_passed: 5
+    self_checks_total: 5
+- name: registry
+  command:
+  - python3
+  - .claude/dev/ci_dang_ky_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:16:17.483127+00:00'
+  elapsed_seconds: 414.8067262149998
+  rc: 0
+  log: registry.log
+  sha256: bf46a8c28673c314b63c804944359eba10404829c76aa36cc9d45fe70a374a8b
+  status: passed
+  evidence:
+  - 'ĐỘT BIẾN p748-manh-gop-thieu-phan-hoach: ĐỎ đúng'
+  - 'ĐỘT BIẾN p748-manh-gop-bo-bien-manh: ĐỎ đúng'
+  - 'ĐỘT BIẾN p748-manh-gop-bo-gop-khoi-needs: ĐỎ đúng'
+  - 'ĐỘT BIẾN p643-A4-N-1: ĐỎ đúng'
+  - 'ĐỘT BIẾN p643-A4-bo-env: ĐỎ đúng'
+  - 'ĐỘT BIẾN p643-A4-hai-buoc-registry: ĐỎ đúng'
+  - 'PHẢN CHỨNG: 1677/1677 đỏ đúng'
+  - 'TỔNG: ĐẠT'
+- name: ruff-base
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - --no-cache
+  - ../out/base/ops/canh_tuoi_audit.py
+  - ../out/base/ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:19:09.290799+00:00'
+  elapsed_seconds: 0.06917385299993839
+  rc: 0
+  log: ruff-base.log
+  sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+  status: passed
+  evidence:
+  - All checks passed!
+- name: ruff-current
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - --no-cache
+  - ops/canh_tuoi_audit.py
+  - ops/canh_tuoi_audit_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:16:17.493445+00:00'
+  elapsed_seconds: 0.14127492799980246
+  rc: 0
+  log: ruff-current.log
+  sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+  status: passed
+  evidence:
+  - All checks passed!
+- name: diff-check
+  command:
+  - git
+  - diff
+  - --check
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:19:09.337977+00:00'
+  elapsed_seconds: 0.044156710999686766
+  rc: 0
+  log: diff-check.log
+  sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  status: passed
+  evidence: []
+- name: preservation
+  command:
+  - python3
+  - ../out/audit_encoding.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:19:38.901506+00:00'
+  elapsed_seconds: 0.8526736849998997
+  rc: 0
+  log: preservation.log
+  sha256: 03943282d233d3ead50b85cd4e49564c0e575cd963154dc51b23787545ee4b8a
+  status: passed
+  evidence:
+  - 84 canh_tuoi_audit_test.py 2665 source TEP_MO_DUN.read_text(encoding="utf-8")
+  - 85 canh_tuoi_audit_test.py 2667 source print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
+  - '86 canh_tuoi_audit_test.py 2669 source print(f"CA: {dat}/{len(CA)} dat")'
+  - '87 canh_tuoi_audit_test.py 2676 source print(f"[DOT BIEN {h}] {ten}: {ct}")'
+  - '88 canh_tuoi_audit_test.py 2678 source print(f"DOT BIEN: {giet}/{len(DOT_BIEN)} bi giet dung ly do")'
+  - 89 canh_tuoi_audit_test.py 2680 source print("".join(f"[TU KIEM] {x}\n" for x in loi_tk), end="")
+  - '90 canh_tuoi_audit_test.py 2681 source print(f"TU KIEM PHAN HANG: {''DAT'' if not loi_tk else ''DO''} ({len(TU_KIEM)}
+    dot bien)")'
+  - '91 canh_tuoi_audit_test.py 2683 source print(f"TONG: {''DAT'' if ok else ''DO''}")'
+- name: named-cases
+  command:
+  - python3
+  - ../out/measure_names.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:21:07.086642+00:00'
+  elapsed_seconds: 71.95048833999999
+  rc: 0
+  log: named-cases.log
+  sha256: 001d7f26410a39cba34444cec45280387a3a7e1cfb55407872494c0b39252a73
+  status: passed
+  evidence:
+  - 'HOP_DONG_B1A: hinh 120/120 · ngu nghia 118/118 · ghim 2/2 · khoi_ma khong_co_trong_cay'
+  - 'CA_BY_NAME: 513 / 514'
+  - 'HONG:n16_socket_that:PermissionError: [Errno 1] Operation not permitted'
+  - 'rv1_f01_bo_utf8_dong GIET rc=3 DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )'
+  - 'rv1_f01_bo_utf8_import GIET rc=3 DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )'
+  - 'BY_NAME_EVIDENCE_PASS: H1 512/513; new case 1/1; only socket permission unresolved; RV1-F01 2/2 GIET'
+  note: rc=0 của script thu và đối chiếu bằng chứng, không phải full suite pass; cases-by-name.json giữ ca socket failed.
+- name: artifact-gate
+  command:
+  - python3
+  - ../out/prepare_artifacts.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/repo
+  started_at: '2026-12-03T09:24:32.570196+00:00'
+  elapsed_seconds: 0.39301713600025323
+  rc: 0
+  log: artifact-gate.log
+  sha256: c1ed71ac388f3655253843af8d85cb73ae3ead6b2ae8cab058e8b195f4a47405
+  status: passed
+  evidence:
+  - 'ARTIFACTS_PASS {"from_H1": {"base_sha": "30d59d3b685092b42665feb93ed54ffd77fc51ef", "path": "/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/out/wp1561-r5-g2.diff",
+    "sha256": "a1dec0ea19e32b02b653e33564747adb4e899221fec7ab0670dfe3c5ff946bad", "numstat": [{"path": "ops/canh_tuoi_audit_test.py",
+    "added": 42, "deleted": 2}], "files": 1, "added": 42, "deleted": 2}, "from_B": {"base_sha": "f40e2f4885c5f3425504470fcc3355bb1be33ca4",
+    "path": "/tmp/claude-0/-home-user-tra-luat/eee9f03c-5e2c-51b6-91c4-1a3c4390d34b/scratchpad/ex1561-g2/out/wp1561-r5-g2-from-B.diff",
+    "sha256": "d8305060b0f0ba74a94e50a4ea523e65f36e4d199c810174e260b44a1a829f38", "numstat": [{"path": "ops/canh_tuoi_audit.py",
+    "added": 42, "deleted": 1}, {"path": "ops/canh_tuoi_audit_test.py", "added": 325, "deleted": 2}], "files": 2, "added":
+    367, "deleted": 3}}'
+  - WORKING_TREE d8b1f17aef0a7c9fb401095448790d7d93a23ff1 MOI_MATCH False SKIP_MARKERS 0
+  note: rc=0 xác nhận lưu diff/hash/numstat và phép quét; MOI.matches=false được giữ nguyên.
+- name: MOI_at_B
+  command: AST literal_eval MOI từ git show B:.claude/dev/ci_dang_ky_test.py; re.search trên full-suite.log
+  status: failed
+  rc: null
+  execution_rc: 0
+  evidence:
+    policy_commit: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+    policy_sha256: 4fc52dc1e32c225ac7d11532b817b301f0bf68d3edde00756d964c5c4e17fd1e
+    pattern: '(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung
+      ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z'
+    matches: false
+    last_lines:
+    - 'CA: 513/514 dat'
+    - '[DOT BIEN HONG] f02_nen_han: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+      [Errno 1] Operation not permitted'
+    - '[DOT BIEN HONG] f02_nen_han_bien: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+      [Errno 1] Operation not permitted'
+    - '[DOT BIEN HONG] f02_nen_socket: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+      [Errno 1] Operation not permitted'
+    - '[DOT BIEN HONG] f02_nen_loi: ca dich n16_socket_that khong DAT tren ban goc: HONG:n16_socket_that:PermissionError:
+      [Errno 1] Operation not permitted'
+    - 'DOT BIEN: 348/352 bi giet dung ly do'
+    - 'TU KIEM PHAN HANG: DAT (5 dot bien)'
+    - 'TONG: DO'
+  note: 'Số ca/mutant chưa bằng nhau; TONG: DO. Không tạo log giả đã bỏ lỗi socket.'
+- name: ruff_F_delta
+  status: passed
+  command: python3 -m ruff check --select F --no-cache trên hai tệp tại B và working tree
+  rc: 0
+  evidence:
+    version: 0.15.15
+    base_findings: 0
+    current_findings: 0
+    delta: 0
+    positive_marker: All checks passed!
+- name: no_CI_skip_markers
+  status: passed
+  command: python3 ../out/prepare_artifacts.py
+  rc: 0
+  evidence:
+    ops/canh_tuoi_audit.py: 0
+    ops/canh_tuoi_audit_test.py: 0
+    commit:30d59d3b685092b42665feb93ed54ffd77fc51ef: 0
+  positive_marker: SKIP_MARKERS 0
+- name: Windows_M3
+  status: not_run
+  command: null
+  rc: null
+  reason: Cần Windows thật không bật UTF-8 mode trên final H, sau review 2; chưa nằm trong lượt chạy Linux này.
+- name: GitHub_CI_M9
+  status: not_run
+  command: null
+  rc: null
+  reason: Không dispatch/push; chưa có final commit H.
+- name: connector
+  status: not_run
+  command: null
+  rc: null
+  reason: Không được giao gọi.
+- name: review2
+  status: not_run
+  command: null
+  rc: null
+  reason: Executor không review hoặc approve.
+- name: commit_push_merge
+  status: not_run
+  command: null
+  rc: null
+  reason: 'Option A: executor chỉ sửa working tree, không commit/push/merge.'
+skipped: []
+test_selection:
+  gate_tier: T1
+  tier_note: Chọn targeted theo write set; bao gồm full local suite của hai tệp và registry theo assignment, không phải full
+    repository/CI/M9.
+  selector_policy_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  selector_policy_sha256: 4fc52dc1e32c225ac7d11532b817b301f0bf68d3edde00756d964c5c4e17fd1e
+  tested_sha: null
+  tested_working_tree_oid: d8b1f17aef0a7c9fb401095448790d7d93a23ff1
+  selected_groups:
+  - 'ops/canh_tuoi_audit_test.py: full local suite'
+  - 'ci_dang_ky_test.py: registry selftest'
+  - Ruff F both paths vs B
+  - named cases/mutants and byte preservation
+  - RV1-F01 cp1252 child import/function
+  full_fallback_reason: null
+preservation:
+  h1_cases: 513
+  h1_mutants: 350
+  current_cases: 514
+  current_mutants: 352
+  all_old_cases_preserved: true
+  all_old_mutant_tuples_identical: true
+  self_checks_identical: true
+  production_bytes_identical_to_H1: true
+  test_reconstructed_bytes_identical_to_H1: true
+  new_cases:
+  - n17_mac_dinh_cp1252
+  new_mutants:
+  - rv1_f01_bo_utf8_dong
+  - rv1_f01_bo_utf8_import
+  observed_H1_cases_passed: 512
+  observed_H1_cases_total: 513
+  observed_H1_mutants_killed: 346
+  observed_H1_mutants_total: 350
+  new_cases_passed: 1
+  new_mutants_killed: 2
+  blocked_case: n16_socket_that
+  blocked_mutants:
+  - f02_nen_han
+  - f02_nen_han_bien
+  - f02_nen_loi
+  - f02_nen_socket
+  cases_evidence: cases-by-name.json
+  mutants_evidence: mutants-by-name.json
+io_sweep:
+  class_slug: platform-default-encoding
+  count: 92
+  fixed: 2
+  other_unsafe_found: 0
+  method: rg các dạng I/O trong cả hai tệp, AST các lời gọi và literal code của tiến trình con; đọc ngữ cảnh luồng byte/text
+    và alias io.open.
+  script: audit_encoding.py + io_verdicts.py
+  scope_note: Danh sách là lời khai executor, không phải trần review. Phép quét tên gọi không chứng minh mọi alias động; mọi
+    mục bị bỏ sót mà reviewer tìm thấy vẫn tính finding.
+  absent_categories:
+  - io.TextIOWrapper
+  - os.fdopen
+  - subprocess text=True
+  - subprocess universal_newlines=True
+  non_calls: def open ở Mo và open_gia là fixture HTTP byte stream; các chuỗi neo mutant .open tham chiếu đường HTTP đã kê,
+    không phải text file I/O.
+  sites:
+  - path: ops/canh_tuoi_audit.py
+    line: 220
+    scope: source
+    call: decode
+    source: byte.decode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-001
+  - path: ops/canh_tuoi_audit.py
+    line: 231
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(byte)
+    verdict: safe_binary
+    id: IO-002
+  - path: ops/canh_tuoi_audit.py
+    line: 231
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(io.BytesIO(byte))
+    verdict: safe_binary
+    id: IO-003
+  - path: ops/canh_tuoi_audit.py
+    line: 238
+    scope: source
+    call: open
+    source: z.open(m)
+    verdict: safe_binary
+    id: IO-004
+  - path: ops/canh_tuoi_audit.py
+    line: 240
+    scope: source
+    call: read
+    source: f.read(min(2**20, c.tran["TRAN_GIAI_NEN"] + 1 - dem))
+    verdict: safe_binary_stream
+    id: IO-005
+  - path: ops/canh_tuoi_audit.py
+    line: 275
+    scope: source
+    call: safe_load
+    source: mo_dun.safe_load(byte)
+    verdict: safe_yaml_bytes_encoding_detection_not_locale
+    id: IO-006
+  - path: ops/canh_tuoi_audit.py
+    line: 342
+    scope: source
+    call: read
+    source: luong.read(min(65536, c.tran["TRAN_GOI"] + 1 - n))
+    verdict: safe_binary_stream
+    id: IO-007
+  - path: ops/canh_tuoi_audit.py
+    line: 688
+    scope: source
+    call: open
+    source: open(duong, "rb")
+    verdict: safe_binary
+    id: IO-008
+  - path: ops/canh_tuoi_audit.py
+    line: 689
+    scope: source
+    call: read
+    source: f.read()
+    verdict: safe_binary_stream
+    id: IO-009
+  - path: ops/canh_tuoi_audit.py
+    line: 884
+    scope: source
+    call: encode
+    source: dong[0][len(TT_NT):].encode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-010
+  - path: ops/canh_tuoi_audit.py
+    line: 926
+    scope: source
+    call: encode
+    source: dong[0][len(TT_SK):].encode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-011
+  - path: ops/canh_tuoi_audit.py
+    line: 1086
+    scope: source
+    call: encode
+    source: json.dumps(than).encode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-012
+  - path: ops/canh_tuoi_audit.py
+    line: 1088
+    scope: source
+    call: open
+    source: urllib.request.build_opener(_KhongChuyenHuong).open(req, timeout=timeout)
+    verdict: safe_http_byte_stream_not_text_file
+    id: IO-013
+  - path: ops/canh_tuoi_audit.py
+    line: 1095
+    scope: source
+    call: print
+    source: print(json.dumps(bc, ensure_ascii=True, sort_keys=True))
+    verdict: safe_ascii_json
+    id: IO-014
+  - path: ops/canh_tuoi_audit.py
+    line: 1098
+    scope: source
+    call: open
+    source: open(tom_tat, "a", encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-015
+  - path: ops/canh_tuoi_audit.py
+    line: 1099
+    scope: source
+    call: write
+    source: 'f.write(f"## canh-tuoi-audit: {bc[''trang_thai'']} ({bc[''ma_chi_tiet'']})\n\n{bc[''cau_master'']}\n\nma thoat
+      {ma}; ghi: {_dumps(bc[''ghi''])}\n")'
+    verdict: safe_stream_opened_explicit_utf8
+    id: IO-016
+  - path: ops/canh_tuoi_audit_test.py
+    line: 34
+    scope: source
+    call: reconfigure
+    source: _luong.reconfigure(encoding="utf-8", errors="replace")
+    verdict: safe_explicit_utf8
+    id: IO-017
+  - path: ops/canh_tuoi_audit_test.py
+    line: 46
+    scope: source
+    call: exec_module
+    source: spec.loader.exec_module(m)
+    verdict: safe_python_source_loader_language_encoding_not_locale
+    id: IO-018
+  - path: ops/canh_tuoi_audit_test.py
+    line: 111
+    scope: source
+    call: safe_load
+    source: yaml.safe_load(tho)
+    verdict: safe_already_decoded_unicode
+    id: IO-019
+  - path: ops/canh_tuoi_audit_test.py
+    line: 142
+    scope: source
+    call: read_text
+    source: W_TEP.read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-020
+  - path: ops/canh_tuoi_audit_test.py
+    line: 205
+    scope: source
+    call: read_text
+    source: tep.read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-021
+  - path: ops/canh_tuoi_audit_test.py
+    line: 211
+    scope: source
+    call: read_bytes
+    source: (ROOT / "ops/specs/wp1460-r1/hop_dong/fixture.json").read_bytes()
+    verdict: safe_binary
+    id: IO-022
+  - path: ops/canh_tuoi_audit_test.py
+    line: 226
+    scope: source
+    call: BytesIO
+    source: io.BytesIO()
+    verdict: safe_binary
+    id: IO-023
+  - path: ops/canh_tuoi_audit_test.py
+    line: 227
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(bo, "w", nen)
+    verdict: safe_binary
+    id: IO-024
+  - path: ops/canh_tuoi_audit_test.py
+    line: 229
+    scope: source
+    call: writestr
+    source: z.writestr(zipfile.ZipInfo(ten, (2026, 1, 1, 0, 0, 0)), byte, nen)
+    verdict: safe_binary
+    id: IO-025
+  - path: ops/canh_tuoi_audit_test.py
+    line: 249
+    scope: source
+    call: encode
+    source: json.dumps(t["noi_dung"]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-026
+  - path: ops/canh_tuoi_audit_test.py
+    line: 259
+    scope: source
+    call: encode
+    source: json.dumps(bn).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-027
+  - path: ops/canh_tuoi_audit_test.py
+    line: 270
+    scope: source
+    call: read
+    source: super().read(n)
+    verdict: safe_binary_stream
+    id: IO-028
+  - path: ops/canh_tuoi_audit_test.py
+    line: 277
+    scope: source
+    call: encode
+    source: JOB_KV.encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-029
+  - path: ops/canh_tuoi_audit_test.py
+    line: 313
+    scope: source
+    call: encode
+    source: json.dumps(tra).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-030
+  - path: ops/canh_tuoi_audit_test.py
+    line: 340
+    scope: source
+    call: decode
+    source: base64.encodebytes(self.wf[x[1]]).decode()
+    verdict: safe_ascii_only_base64_and_bytes_decode_defaults_to_utf8_not_locale
+    id: IO-031
+  - path: ops/canh_tuoi_audit_test.py
+    line: 476
+    scope: source
+    call: read_bytes
+    source: (ROOT / M.DUONG_SCHEMA).read_bytes()
+    verdict: safe_binary
+    id: IO-032
+  - path: ops/canh_tuoi_audit_test.py
+    line: 478
+    scope: source
+    call: read_text
+    source: (thu / "SPEC.md").read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-033
+  - path: ops/canh_tuoi_audit_test.py
+    line: 480
+    scope: source
+    call: encode
+    source: ("\n".join(d[a + 1:d.index("```", a)]) + "\n").encode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-034
+  - path: ops/canh_tuoi_audit_test.py
+    line: 498
+    scope: source
+    call: print
+    source: print(dong)
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-035
+  - path: ops/canh_tuoi_audit_test.py
+    line: 708
+    scope: source
+    call: encode
+    source: json.dumps(lu["bn"]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-036
+  - path: ops/canh_tuoi_audit_test.py
+    line: 725
+    scope: source
+    call: encode
+    source: json.dumps(g.luot[20]["bn"]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-037
+  - path: ops/canh_tuoi_audit_test.py
+    line: 733
+    scope: source
+    call: encode
+    source: json.dumps(g.xu_ly("GET", "/actions/runs/20/artifacts", None)[1]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-038
+  - path: ops/canh_tuoi_audit_test.py
+    line: 750
+    scope: source
+    call: read_bytes
+    source: (ROOT / M.DUONG_SCHEMA).read_bytes()
+    verdict: safe_binary
+    id: IO-039
+  - path: ops/canh_tuoi_audit_test.py
+    line: 750
+    scope: source
+    call: write_bytes
+    source: (thu / M.DUONG_SCHEMA).write_bytes(sua((ROOT / M.DUONG_SCHEMA).read_bytes()))
+    verdict: safe_binary
+    id: IO-040
+  - path: ops/canh_tuoi_audit_test.py
+    line: 774
+    scope: source
+    call: encode
+    source: json.dumps(lu["bn"]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-041
+  - path: ops/canh_tuoi_audit_test.py
+    line: 865
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(dat_goi(g, lu, [("a/", b""), ("b/", b""), ("bien_nhan_audit.json", bn_byte(lu))]))
+    verdict: safe_binary
+    id: IO-042
+  - path: ops/canh_tuoi_audit_test.py
+    line: 865
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(io.BytesIO(dat_goi(g, lu, [("a/", b""), ("b/", b""), ("bien_nhan_audit.json", bn_byte(lu))])))
+    verdict: safe_binary
+    id: IO-043
+  - path: ops/canh_tuoi_audit_test.py
+    line: 866
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(g.goi[lu["arts"][0]["id"]])
+    verdict: safe_binary
+    id: IO-044
+  - path: ops/canh_tuoi_audit_test.py
+    line: 866
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(io.BytesIO(g.goi[lu["arts"][0]["id"]]))
+    verdict: safe_binary
+    id: IO-045
+  - path: ops/canh_tuoi_audit_test.py
+    line: 866
+    scope: source
+    call: read
+    source: zipfile.ZipFile(io.BytesIO(g.goi[lu["arts"][0]["id"]])).read("dau-job.json")
+    verdict: safe_binary_stream
+    id: IO-046
+  - path: ops/canh_tuoi_audit_test.py
+    line: 884
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(b)
+    verdict: safe_binary
+    id: IO-047
+  - path: ops/canh_tuoi_audit_test.py
+    line: 884
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(io.BytesIO(b))
+    verdict: safe_binary
+    id: IO-048
+  - path: ops/canh_tuoi_audit_test.py
+    line: 933
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(b)
+    verdict: safe_binary
+    id: IO-049
+  - path: ops/canh_tuoi_audit_test.py
+    line: 933
+    scope: source
+    call: ZipFile
+    source: zipfile.ZipFile(io.BytesIO(b))
+    verdict: safe_binary
+    id: IO-050
+  - path: ops/canh_tuoi_audit_test.py
+    line: 1191
+    scope: source
+    call: encode
+    source: JOB_KV.encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-051
+  - path: ops/canh_tuoi_audit_test.py
+    line: 1238
+    scope: source
+    call: encode
+    source: '("jobs:\n  dot-bien-du: {}\n" + doan).encode()'
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-052
+  - path: ops/canh_tuoi_audit_test.py
+    line: 1259
+    scope: source
+    call: encode
+    source: JOB_KV.encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-053
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2007
+    scope: source
+    call: encode
+    source: json.dumps(s.xu_ly(pt, url, than)[1]).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-054
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2015
+    scope: source
+    call: encode
+    source: json.dumps(x).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-055
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2067
+    scope: source
+    call: encode
+    source: dau.encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-056
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2160
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(byte)
+    verdict: safe_binary
+    id: IO-057
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2161
+    scope: source
+    call: read
+    source: self.than.read(n)
+    verdict: safe_binary_stream
+    id: IO-058
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2180
+    scope: source
+    call: BytesIO
+    source: io.BytesIO(b"")
+    verdict: safe_binary
+    id: IO-059
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2183
+    scope: source
+    call: BytesIO
+    source: 'io.BytesIO(b''{"message": "Not Found"}'')'
+    verdict: safe_binary
+    id: IO-060
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2189
+    scope: source
+    call: read
+    source: luong.read(4)
+    verdict: safe_binary_stream
+    id: IO-061
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2193
+    scope: source
+    call: read
+    source: luong.read()
+    verdict: safe_binary_stream
+    id: IO-062
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2215
+    scope: source
+    call: BytesIO
+    source: 'io.BytesIO(b''{"message": "x"}'')'
+    verdict: safe_binary
+    id: IO-063
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2217
+    scope: source
+    call: read
+    source: luong.read()
+    verdict: safe_binary_stream
+    id: IO-064
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2225
+    scope: source
+    call: encode
+    source: 'f"HTTP/1.1 {ma} X\r\nContent-Length: 5\r\n\r\nhello".encode()'
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-065
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2247
+    scope: source
+    call: StringIO
+    source: io.StringIO()
+    verdict: safe_in_memory_unicode_no_codec
+    id: IO-066
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2252
+    scope: source
+    call: read_text
+    source: tom_tat.read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-067
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2347
+    scope: source
+    call: read_text
+    source: TEP_MO_DUN.read_text(encoding="utf-8")
+    verdict: fixed_missing_default_now_explicit_utf8
+    id: IO-068
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2503
+    scope: source
+    call: encode
+    source: json.dumps(bc, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()
+    verdict: safe_str_encode_defaults_to_utf8_not_locale
+    id: IO-069
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2560
+    scope: source
+    call: read_text
+    source: TEP_MO_DUN.read_text(encoding="utf-8")
+    verdict: fixed_missing_default_now_explicit_utf8
+    id: IO-070
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2586
+    scope: child-code
+    call: original
+    source: original(file, mode, buffering, encoding, errors, newline, closefd, opener)
+    verdict: safe_control_explicit_encoding_argument_cp1252_for_missing_or_locale
+    id: IO-071
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2589
+    scope: child-code
+    call: open
+    source: Path(module).open()
+    verdict: safe_intentional_negative_control_forced_cp1252_asserts_codec_and_UnicodeDecodeError
+    id: IO-072
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2592
+    scope: child-code
+    call: read
+    source: f.read()
+    verdict: safe_intentional_negative_control_cp1252_stream
+    id: IO-073
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2599
+    scope: child-code
+    call: decode
+    source: Path(module).read_bytes().decode("utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-074
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2599
+    scope: child-code
+    call: read_bytes
+    source: Path(module).read_bytes()
+    verdict: safe_binary
+    id: IO-075
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2601
+    scope: child-code
+    call: print
+    source: print("CP1252_IMPORT_DONG_DAT")
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-076
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2605
+    scope: source
+    call: run
+    source: subprocess.run([sys.executable, "-B", "-c", code, str(TEP_TEST), str(ROOT), str(TEP_MO_DUN)],                        capture_output=True,
+      timeout=30, env=env)
+    verdict: safe_binary_capture_text_false_no_universal_newlines
+    id: IO-077
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2607
+    scope: source
+    call: decode
+    source: (r.stdout + r.stderr).decode("utf-8", "replace")
+    verdict: safe_explicit_utf8
+    id: IO-078
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2628
+    scope: source
+    call: run
+    source: subprocess.run([sys.executable, "-B", str(tep_test), "--mot-ca", ten_ca, str(ROOT), str(mo_dun)], capture_output=True,
+      timeout=300,                        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    verdict: safe_binary_capture_text_false_no_universal_newlines
+    id: IO-079
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2630
+    scope: source
+    call: decode
+    source: (r.stdout + r.stderr).decode("utf-8", "replace")
+    verdict: safe_explicit_utf8
+    id: IO-080
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2640
+    scope: source
+    call: read_text
+    source: nguon.read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-081
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2646
+    scope: source
+    call: write_text
+    source: ban.write_text(goc.replace(neo, thay), encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-082
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2660
+    scope: source
+    call: print
+    source: print(dong)
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-083
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2663
+    scope: source
+    call: print
+    source: 'print("dung: canh_tuoi_audit_test.py [--chi-tiet]", file=sys.stderr)'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-084
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2665
+    scope: source
+    call: read_text
+    source: TEP_MO_DUN.read_text(encoding="utf-8")
+    verdict: safe_explicit_utf8
+    id: IO-085
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2667
+    scope: source
+    call: print
+    source: print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-086
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2669
+    scope: source
+    call: print
+    source: 'print(f"CA: {dat}/{len(CA)} dat")'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-087
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2676
+    scope: source
+    call: print
+    source: 'print(f"[DOT BIEN {h}] {ten}: {ct}")'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-088
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2678
+    scope: source
+    call: print
+    source: 'print(f"DOT BIEN: {giet}/{len(DOT_BIEN)} bi giet dung ly do")'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-089
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2680
+    scope: source
+    call: print
+    source: print("".join(f"[TU KIEM] {x}\n" for x in loi_tk), end="")
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-090
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2681
+    scope: source
+    call: print
+    source: 'print(f"TU KIEM PHAN HANG: {''DAT'' if not loi_tk else ''DO''} ({len(TU_KIEM)} dot bien)")'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-091
+  - path: ops/canh_tuoi_audit_test.py
+    line: 2683
+    scope: source
+    call: print
+    source: 'print(f"TONG: {''DAT'' if ok else ''DO''}")'
+    verdict: safe_stream_reconfigured_utf8_or_ascii_child_marker
+    id: IO-092
+rv1_f01:
+- item: RV1-F01:read_in_nem_dong
+  path: ops/canh_tuoi_audit_test.py
+  line: 2347
+  fix: Thêm encoding="utf-8"; không đổi các byte còn lại của dòng.
+  case: n17_mac_dinh_cp1252
+  mutant: rv1_f01_bo_utf8_dong
+  killed: true
+  rc: 3
+  evidence_line: '[DOT BIEN GIET] rv1_f01_bo_utf8_dong: n17_mac_dinh_cp1252: goc DAT -> dot bien GIET rc=3 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'
+  evidence_location: full-detail.log:24
+  own_signal_line: 'DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )'
+  raw_evidence: "DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    \  File \"/usr/local/lib/python3.13/pathlib/_abc.py\", line 633, in read_text\n    return f.read()\n           ~~~~~~^^\n\
+    \  File \"/usr/local/lib/python3.13/encodings/cp1252.py\", line 23, in decode\n    return codecs.charmap_decode(input,self.errors,decoding_table)[0]\n\
+    \           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeDecodeError: 'charmap' codec can't decode\
+    \ byte 0x81 in position 44496: character maps to <undefined>"
+  claim: Executor khai đã sửa và đo; nhãn đóng finding do reviewer quyết định.
+- item: RV1-F01:read_at_import
+  path: ops/canh_tuoi_audit_test.py
+  line: 2560
+  fix: Thêm encoding="utf-8"; không đổi các byte còn lại của dòng.
+  case: n17_mac_dinh_cp1252
+  mutant: rv1_f01_bo_utf8_import
+  killed: true
+  rc: 3
+  evidence_line: '[DOT BIEN GIET] rv1_f01_bo_utf8_import: n17_mac_dinh_cp1252: goc DAT -> dot bien GIET rc=3 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'
+  evidence_location: full-detail.log:26
+  own_signal_line: 'DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )'
+  raw_evidence: "DO:n17_mac_dinh_cp1252:import/_nem_dong duoi cp1252: rc=1 )\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+    \  File \"/usr/local/lib/python3.13/pathlib/_abc.py\", line 633, in read_text\n    return f.read()\n           ~~~~~~^^\n\
+    \  File \"/usr/local/lib/python3.13/encodings/cp1252.py\", line 23, in decode\n    return codecs.charmap_decode(input,self.errors,decoding_table)[0]\n\
+    \           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeDecodeError: 'charmap' codec can't decode\
+    \ byte 0x81 in position 44496: character maps to <undefined>"
+  claim: Executor khai đã sửa và đo; nhãn đóng finding do reviewer quyết định.
+hint_provenance:
+- finding_id: RV1-F01
+  reviewer: claude
+  paths:
+  - ops/canh_tuoi_audit_test.py
+  da_tai_dan_xuat: true
+  source_commit: f32157bd1dcf6c496fb3e3ebebcf0146a007c77d
+  source_sha256: f4b510029ef2ecc542bf281049a56b57f945aeaa4e600e380243572915f329ee
+  note: Tái dẫn xuất hai read_text thiếu encoding theo gợi ý mô tả của review 1; tự dựng/đo ca cp1252 và hai mutant, không
+    áp patch của reviewer.
+no_real_github_calls:
+  performed: false
+  note: Không dùng gh/API/browser hoặc gọi dịch vụ GitHub; suite dùng transport fixture và monkeypatch urllib. Không có chứng
+    cứ giám sát syscall mạng độc lập.
+not_measured:
+- Windows thật/cp1258 thực tế; mô phỏng ở đây ép cp1252 bằng io.open trong child.
+- 'Socket thật và bốn mutant phụ thuộc trong sandbox: đã thử, bị PermissionError; chưa có bằng chứng pass.'
+- Full suite với MOI pass trên final committed H; hiện chưa có H mới.
+- Độ tươi remote, tổng chi tiêu dịch vụ, actual serving model/effort và xác minh độc lập identity.
+- CI/M9/connector, review 2, owner exact-H audit, push/merge/land/deploy.
+remaining_work:
+- Điều phối kiểm hai diff SHA-256, commit theo option A; executor không commit.
+- Chạy lại full suite ngoài sandbox có socketpair; yêu cầu rc0 và MOI từ B khớp với 514/514 ca, 352/352 mutant.
+- Review 2 độc lập theo lớp RV1-F01 và đối chiếu H1; nhãn finding do reviewer quyết.
+- 'Windows M3 theo lease: tuyến phải được báo trước, chạy focused trên Windows thật không bật UTF-8 mode tại final H, rồi
+  owner exact-H audit trước push.'
+open_questions: []
+next_role: reviewer
+manual_next_action: Điều phối nhận diff/hash, chuẩn bị final H và gate ngoài sandbox; giao review 2 độc lập. Các mục tiếp
+  theo giữ đúng authority/budget của lease.
+copyable_prompt: 'Mission #1172, wp1561 r5 g2, lease wp1561-r5-g2-codex. Nhận HANDOFF.yaml và diff a1dec0ea19e32b02b653e33564747adb4e899221fec7ab0670dfe3c5ff946bad
+  trên H1 30d59d3b685092b42665feb93ed54ffd77fc51ef. Điều phối phải xác minh artifact và gắn final committed H/tree trước giao
+  reviewer độc lập; prompt này không cấp lease/approval. Chỉ review lớp platform-default-encoding trong hai path của spec
+  5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae; giữ mọi stop condition và trần 3 lượt. Gate sandbox còn
+  lỗi socket, không coi là pass.'
+failure:
+  fingerprint: de83c63e69106d7d2e76cd52a5c3cc52b7f52a980eb18dcf346242acc7ff04ad
+  category: permission
+successors: []
+created_at: '2026-12-03T09:27:53.890560+00:00'
+claim_boundary: Toàn bộ kết luận sửa/đo là lời khai executor, không phải review/approval/assurance. Không gán nhãn ĐÃ VÁ THẬT.
+evidence_files:
+  H1-inventory.json:
+    sha256: 669ff111403cd302b3a01bd31b765c9615147051649fb913a66d54d70c0a7296
+    bytes: 217577
+  artifact-gate.json:
+    sha256: 246fa7aa6c0f6456e12b778941236e13dbf07e88b94f6b13a4e17509b41584c2
+    bytes: 423
+  artifact-gate.log:
+    sha256: c1ed71ac388f3655253843af8d85cb73ae3ead6b2ae8cab058e8b195f4a47405
+    bytes: 956
+  artifacts.json:
+    sha256: 1940461bf786033d9253abeb7ab3a28f7a59dd5330efc917c9bbda7f773214c2
+    bytes: 4034
+  artifacts.log:
+    sha256: c1ed71ac388f3655253843af8d85cb73ae3ead6b2ae8cab058e8b195f4a47405
+    bytes: 956
+  audit_encoding.py:
+    sha256: 32262d7b63b94c11bcdf0612b9b3587cb07f03ed18994fbebacda2179bac603b
+    bytes: 3893
+  authority.md:
+    sha256: b33bfcc3e51f21830cbd3b7a587e5f9102feef8b81a1c0788246a5c7b1212519
+    bytes: 3172
+  cases-by-name.json:
+    sha256: 6aa180e534629ea4632036bf774a369f5638b6e8e99b8db6f776cea6383b02e5
+    bytes: 49043
+  core-abbrev-read.json:
+    sha256: c3d83ff2bbb6b587cd3b55806ab9e9d968532927321110c7ecb5e29c62ffa480
+    bytes: 458
+  core-abbrev-read.log:
+    sha256: 7132449ba9581719acfcb14bb2c9ba729f120966f1e242dbcce1aa327360e751
+    bytes: 19
+  core-abbrev-set.json:
+    sha256: fe8d6ddbdef0f242eb62446c708cf16066f7d8e1acbda18fadb091eb5f21ecc0
+    bytes: 433
+  core-abbrev-set.log:
+    sha256: d2b47b3eaa3dfeee16ba78b7ed9e1d8fd1709cbd7af6c8e2a20aa5b972a76e5d
+    bytes: 69
+  current-inventory.json:
+    sha256: 487e2b87baa8a72e86fc420f69236e778e92b5194c400466b71834f48aa4c849
+    bytes: 218042
+  diff-check.json:
+    sha256: 51ab42b47d70f30ea3371fd89e3618caa76a068b4429fc064c48786e9f9e9048
+    bytes: 406
+  diff-check.log:
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    bytes: 0
+  focused-raw.json:
+    sha256: f27e214e04fe55cffe3f88afeb7434f5f29c36f3eafb1ba5a03f9fae1b99ab31
+    bytes: 1427
+  focused.json:
+    sha256: 56ef5f8bb21fd584f8d79c48af3215f03038a5480c22f8335a699e798969acbf
+    bytes: 691
+  full-detail.json:
+    sha256: 1872bc66cb732ca919cd5cdb66e2043e35b58d9058c149168107b64a5cc75bc2
+    bytes: 436
+  full-detail.log:
+    sha256: 38cd5c9d97eab0f58a07be7f634e7c95215aa5310b92cd9c071bbffbe850a788
+    bytes: 101475
+  full-suite.json:
+    sha256: f6caea342eb91eee2bc6afdf3c3b0772f3410c76a34877327af41873e9372f17
+    bytes: 416
+  full-suite.log:
+    sha256: 7b461ccc549ee1c1100fc6d5533ab7b5c78fb3ac7bb7c5b344c89aaf22918b97
+    bytes: 866
+  inputs.json:
+    sha256: f118e182749757de8a2966729969e3b8a96e33c8283e3686516c613b0b56462f
+    bytes: 1408
+  instruction-hashes.json:
+    sha256: 40fbee9a0e1f384aa66ffb6d7da70941048158751c0d88f3a5cd8b92324d4151
+    bytes: 864
+  inventory-check.json:
+    sha256: dea2bf37f33f5c9f61ccb6e5548d5fd58e5390ba5f38801d06e5c25712c70f82
+    bytes: 429
+  io-sites-raw.json:
+    sha256: d06682b62716891c92d0094fbc9874e5d602ae6ce02504332f8d95bfc9770594
+    bytes: 16095
+  io-sites.json:
+    sha256: 6b505e59af541c2981b27ac7e6df279b4eeddfa87a22557613905fafe91a13fc
+    bytes: 22352
+  io_verdicts.py:
+    sha256: db485467182b351a79708db4e33189249d05121224dd87e713d9d21bdef0b592
+    bytes: 2414
+  lease.yaml:
+    sha256: 68eebc82f6557410d7df728372bb2d940838efb6716f00bb569dfa0573cf5d2f
+    bytes: 5441
+  make_handoff.py:
+    sha256: c305181eef2a9e33b3c2ebfc868e11ae49361ce9b30709f243d3c2b35a032611
+    bytes: 12658
+  measure_names.py:
+    sha256: 4371046783c13ab80978f23ab3a380a0dc3368b6ee342311d7ff99dfe9aab268
+    bytes: 1750
+  mutants-by-name.json:
+    sha256: 17e747fd8af080d9532da2914e8fa1535ab904c5c03ad0769a0c8cdb9660905f
+    bytes: 140352
+  named-cases.json:
+    sha256: 9dc0074ad31d5ef6137a210cd63bc803a3913a17d59ee383b7e7907bca0ca0af
+    bytes: 413
+  named-cases.log:
+    sha256: 001d7f26410a39cba34444cec45280387a3a7e1cfb55407872494c0b39252a73
+    bytes: 469
+  prepare_artifacts.py:
+    sha256: 3826ea93c6ad226838e94b3b73f596bbc681f1896192e07b93fc989c799bef82
+    bytes: 4341
+  preservation.json:
+    sha256: 7c58dc6976db18e47c0976217c09382663d66aae371191e4554634c37e2d0010
+    bytes: 417
+  preservation.log:
+    sha256: 03943282d233d3ead50b85cd4e49564c0e575cd963154dc51b23787545ee4b8a
+    bytes: 7791
+  prompt.txt:
+    sha256: 346d63b4e6de127344f71713bf294aaf354997707ac492fd1e17f6660b7c7e77
+    bytes: 4739
+  registry.json:
+    sha256: c4f44e2a1fab9d0e5b2f4779799d5014eb0638b2b848b3aef3b9f91aa62fc852
+    bytes: 414
+  registry.log:
+    sha256: bf46a8c28673c314b63c804944359eba10404829c76aa36cc9d45fe70a374a8b
+    bytes: 104428
+  review1.md:
+    sha256: f4b510029ef2ecc542bf281049a56b57f945aeaa4e600e380243572915f329ee
+    bytes: 12947
+  ruff-base.json:
+    sha256: 1c58f7e70ebbbdb299e52281407ca7c726627dd91d04c7b670252c86b56a6b90
+    bytes: 547
+  ruff-base.log:
+    sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+    bytes: 19
+  ruff-current.json:
+    sha256: 0b6c4e13cb9281a756391037145f272f6a46284bb5817514eca91c3a344f6a1f
+    bytes: 529
+  ruff-current.log:
+    sha256: 82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18
+    bytes: 19
+  run_gate.py:
+    sha256: cfa69eb762ba38ea9e28da283823295376d885cc00e1036e85e5f8248470669e
+    bytes: 931
+  spec.md:
+    sha256: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+    bytes: 59724
+  verify_handoff.py:
+    sha256: b9e8b5f8ceb03edb6165bb182b96d0ff31c7b1182553c860e2af181310d2a82e
+    bytes: 3027
+  wp1561-r5-g2-from-B.diff:
+    sha256: d8305060b0f0ba74a94e50a4ea523e65f36e4d199c810174e260b44a1a829f38
+    bytes: 27863
+  wp1561-r5-g2-from-B.diff.sha256:
+    sha256: 8adcef33c21f33faaeab1cd0aa96fbf7d0bee8251cd353c483beab8d3c511d03
+    bytes: 91
+  wp1561-r5-g2.diff:
+    sha256: a1dec0ea19e32b02b653e33564747adb4e899221fec7ab0670dfe3c5ff946bad
+    bytes: 3994
+  wp1561-r5-g2.diff.sha256:
+    sha256: 4257e1d7cecfb2e3195ecac6d28fc348921f8927204e08a6d4b2945dbd12484c
+    bytes: 84

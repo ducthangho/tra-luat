@@ -22,8 +22,8 @@ executor_session: session_015GtxrckKfBJdjJN7GPHUXR
 executor_ghi_chu: 'Thi cong M1-M5 cua dac ta r4: sua cau liet ke chot cua kiem-merge va kiem-dong-wp trong bon tep tai lieu cho khop ma'
 leased_at_utc: '2026-12-03T10:32:00Z'
 heartbeat_at: '2026-12-03T10:32:00Z'
-lease_until: '2026-12-05T10:32:00Z'
-lease_expires_at_utc: '2026-12-05T10:32:00Z'
+lease_until: '2026-12-03T13:27:53Z'
+lease_expires_at_utc: '2026-12-03T13:27:53Z'
 role: executor
 provider: claude
 executor: claude
@@ -89,3 +89,13 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (Q7, human_audited); phien executor khong merge'
+budget_cuoi_ghi_chu: 'Ghi luc rut han (phien dieu phoi Claude session_015GtxrYsNDbfLo32S39f5uY). Review offline Claude truoc push: approve (same_provider, #1555 issuecomment-7378309874); review cheo Codex offline: approve run 83487c2f (PR #1605 7379787118); connector tren draft: sach (7378446060). Kich thuoc 4 tep, +9/-6.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-05T10:32:00Z'
+  han_moi_utc: '2026-12-03T13:27:53Z'
+  chi_thi: 'Audit E5 chu kho tu dang PR #1605 issuecomment-7379799145: uy quyen gom hau kiem, ghi so land, nha lease va dong WP neu hau kiem dat.'
+  ly_do: >-
+    wp1555 r4 g1 da MERGE: PR #1605 (head 639f37258d990e13f13ce88d1c9a689a5c862675) merge commit daf5a359362274c9f0502ee32e74c24529bf352e luc 2026-12-03T13:26:07Z.
+  vi_sao_khong_dung_bia_mo: 'Chua co lease ke nhiem cho write set nay luc rut.'
+  nguoi_rut: 'phien dieu phoi Claude session_015GtxrYsNDbfLo32S39f5uY'
+  nghiem_thu: 'ai-dang-giu cac duong dan write set sau han moi phai ra NGUOI_GIU 0.'

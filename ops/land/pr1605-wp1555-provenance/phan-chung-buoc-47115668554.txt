@@ -1,0 +1,13 @@
+# phan chung ops/danh_gia_gate.py v4 (sha256 1b32989c) tren run 47115668554: xoa DAU HIEU mot buoc => phai not_measured (rc 0).
+## --am-buoc 'gate (ubuntu' '== tl selftest'
+MOC_GATE_OUTPUT: not_measured (0/1 job co dau hieu duong)
+rc=0
+## --am-buoc 'gate (ubuntu' 'scripts/tl.py release-verify RELEASE_MANIFEST.json --strict --json'
+MOC_GATE_OUTPUT: not_measured (0/1 job co dau hieu duong)
+rc=0
+## --am-buoc 'gate-registry' '.claude/dev/ci_dang_ky_test.py --chay'
+MOC_GATE_OUTPUT: not_measured (0/1 job co dau hieu duong)
+rc=0
+## --am-buoc 'gate-packet-loop (' 'packet_loop_test_manh.py --gom'
+MOC_GATE_OUTPUT: not_measured (0/1 job co dau hieu duong)
+rc=0

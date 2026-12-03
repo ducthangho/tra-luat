@@ -1,0 +1,142 @@
+{
+ "author": {
+  "avatar_url": "https://avatars.githubusercontent.com/u/12748935?v=4",
+  "events_url": "https://api.github.com/users/ducthangho/events{/privacy}",
+  "followers_url": "https://api.github.com/users/ducthangho/followers",
+  "following_url": "https://api.github.com/users/ducthangho/following{/other_user}",
+  "gists_url": "https://api.github.com/users/ducthangho/gists{/gist_id}",
+  "gravatar_id": "",
+  "html_url": "https://github.com/ducthangho",
+  "id": 12748935,
+  "login": "ducthangho",
+  "node_id": "MDQ6VXNlcjEyNzQ4OTM1",
+  "organizations_url": "https://api.github.com/users/ducthangho/orgs",
+  "received_events_url": "https://api.github.com/users/ducthangho/received_events",
+  "repos_url": "https://api.github.com/users/ducthangho/repos",
+  "site_admin": false,
+  "starred_url": "https://api.github.com/users/ducthangho/starred{/owner}{/repo}",
+  "subscriptions_url": "https://api.github.com/users/ducthangho/subscriptions",
+  "type": "User",
+  "url": "https://api.github.com/users/ducthangho",
+  "user_view_type": "public"
+ },
+ "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/daf5a359362274c9f0502ee32e74c24529bf352e/comments",
+ "commit": {
+  "author": {
+   "date": "2026-12-03T13:26:06Z",
+   "email": "ducthangho@gmail.com",
+   "name": "ducthangho"
+  },
+  "comment_count": 0,
+  "committer": {
+   "date": "2026-12-03T13:26:06Z",
+   "email": "noreply@github.com",
+   "name": "GitHub"
+  },
+  "message": "wp1555 r4: tài liệu kiem-merge/kiem-dong-wp khớp chốt mã (#1605)\n\nMerge đúng 639f372 (tree 69f03362) theo audit E5 của chủ kho, PR #1605 comment 7379799145. Review chéo Codex approve (run 83487c2f); kiem-merge ĐỦ ĐIỀU KIỆN; CI xanh; P3 đặc tả miễn neo SHA (7379351086).",
+  "tree": {
+   "sha": "72809a83ce3ffe651ec2fcd35224baa54c269b74",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/72809a83ce3ffe651ec2fcd35224baa54c269b74"
+  },
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/daf5a359362274c9f0502ee32e74c24529bf352e",
+  "verification": {
+   "payload": "tree 72809a83ce3ffe651ec2fcd35224baa54c269b74\nparent 1d1b997bfbf2fc305caf06efc25312d18d7e89aa\nparent 639f37258d990e13f13ce88d1c9a689a5c862675\nauthor ducthangho <ducthangho@gmail.com> 1796304366 +0700\ncommitter GitHub <noreply@github.com> 1796304366 +0700\n\nwp1555 r4: tài liệu kiem-merge/kiem-dong-wp khớp chốt mã (#1605)\n\nMerge đúng 639f372 (tree 69f03362) theo audit E5 của chủ kho, PR #1605 comment 7379799145. Review chéo Codex approve (run 83487c2f); kiem-merge ĐỦ ĐIỀU KIỆN; CI xanh; P3 đặc tả miễn neo SHA (7379351086).",
+   "reason": "valid",
+   "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEW3uCRC1aQ7uu5UhlAAAmEEQAJdS7bmePCYY/d32kD8lJ4xc\nJgpH62SCZ5KqKJGZlrlA5G3ZRxUPvNy4IGbjWyY+xv6mMOC6ueGaFa6Ed60glFoq\n5eBdrWabbqCCKoBcruk85YbKuerYDyybXC5rneQ6UohIIdlQdbcti3gah1fBvTUh\nHgjtPnWfyKvSrJwWFNkVHsCKQhGSU0DIsaASd5Dpj9daGi2JSB0GVv0clc7VPjOe\nhhXr7Ogf0eIwpPNELmvh+Y8JEI0G+VMTabHTvkcUy+NF1lAYCT5TlDW3jAKDLfLb\nHhj+qwc2Jae5jMI6xXN3sQE5E8wL4Y0InbT8xJR4TtC23+SD8iNkp2okVH0qiz2S\nxO+l7SAsU4h1GOHaK9x6GKP+WKGhbfUHyQPpw89STwmQZnLDz10L6ExKBUxj84YB\nEfGvirCXrJggA9dyV+mg4Iwn+S87WgLFwRpbXPBe517ABpOZ8PmgOAjKZDp929NM\ncfoqekD6ow4uTEFBzXE6PrJFI4OKKtX8c4g30BHsdl3nRfJMKEhjyqlxzQE7ixRc\ndyxrPmVpB4W0Ys9NrdzLBHrBStS10y4jKH8P8WEecGDTYDwBw+QsCs0A0OVXouBp\nujhoWfVzNuu+tifsMNwiMOQdcTLcAmoAqUptanhxdj565NG//FRnt/+QVMakdzsr\nSjBW42BtcgegEB+PWOuE\n=wm0d\n-----END PGP SIGNATURE-----\n",
+   "verified": true,
+   "verified_at": "2026-12-03T13:26:06Z"
+  }
+ },
+ "committer": {
+  "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+  "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+  "followers_url": "https://api.github.com/users/web-flow/followers",
+  "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+  "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+  "gravatar_id": "",
+  "html_url": "https://github.com/web-flow",
+  "id": 19864447,
+  "login": "web-flow",
+  "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+  "organizations_url": "https://api.github.com/users/web-flow/orgs",
+  "received_events_url": "https://api.github.com/users/web-flow/received_events",
+  "repos_url": "https://api.github.com/users/web-flow/repos",
+  "site_admin": false,
+  "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+  "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+  "type": "User",
+  "url": "https://api.github.com/users/web-flow",
+  "user_view_type": "public"
+ },
+ "files": [
+  {
+   "additions": 1,
+   "blob_url": "https://github.com/ducthangho/tra-luat/blob/daf5a359362274c9f0502ee32e74c24529bf352e/.claude%2Fskills%2Fland-packets%2FSKILL.md",
+   "changes": 2,
+   "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/.claude%2Fskills%2Fland-packets%2FSKILL.md?ref=daf5a359362274c9f0502ee32e74c24529bf352e",
+   "deletions": 1,
+   "filename": ".claude/skills/land-packets/SKILL.md",
+   "patch": "@@ -61,7 +61,7 @@ Phiên Claude Code trên web nhận 403 cho GraphQL, nên `WorkflowRun.file` ph\n Cú pháp lệnh đưa cho chủ kho và cách đối chiếu: mục *\"Lệnh `gh api graphql` đưa cho chủ kho chạy\"* của `CLAUDE.md`.\n Đọc mục ấy từ `origin/master` ngay trước khi soạn lệnh — phiên mở từ trước có thể đang giữ bản cũ.\n Đường chính, không cần chủ kho: gọi `ops-do-workflow-definition.yml` (input `run_id`) qua MCP `actions_run_trigger`, rồi `python3 ops/ci_provenance.py thu ... --wd-run <id lượt ấy>` nhập artifact `workflow-definition-<run_id>` và tự tính lại blob/sha256; đường `gh api graphql` trên giữ làm dự phòng.\n-Packet áp ADR-0060: trước khi bỏ draft chạy `python3 .claude/dev/packet_loop.py kiem-merge …` (K0–K7; K7 = M9 `full_mutant_audit`: `--dot-bien-du-runs` + `--dot-bien-du-jobs` của lượt `ci-dot-bien-du.yml` đúng head, hoặc dòng `full_mutant_audit: <head> mien` của chủ kho); trước khi đóng WP chạy `kiem-dong-wp --bien-ban <YAML M8> --lease <lease cuối>` (D1–D4).\n+Packet áp ADR-0060: trước khi bỏ draft chạy `python3 .claude/dev/packet_loop.py kiem-merge …` (K0–K7 và K2b; K7 = M9 `full_mutant_audit`: `--dot-bien-du-runs` + `--dot-bien-du-jobs` của lượt `ci-dot-bien-du.yml` đúng head, hoặc dòng `full_mutant_audit: <head> mien` của chủ kho); trước khi đóng WP chạy `kiem-dong-wp --bien-ban <YAML M8> --lease <lease cuối>` (D1–D4 và D2b).\n \n ## Full ref fence và merge evidence\n ",
+   "raw_url": "https://github.com/ducthangho/tra-luat/raw/daf5a359362274c9f0502ee32e74c24529bf352e/.claude%2Fskills%2Fland-packets%2FSKILL.md",
+   "sha": "168db43fa71665e028e982a698caafeb54d0d26b",
+   "status": "modified"
+  },
+  {
+   "additions": 2,
+   "blob_url": "https://github.com/ducthangho/tra-luat/blob/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2FPROTOCOL_DA_PHIEN.md",
+   "changes": 4,
+   "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/docs%2FPROTOCOL_DA_PHIEN.md?ref=daf5a359362274c9f0502ee32e74c24529bf352e",
+   "deletions": 2,
+   "filename": "docs/PROTOCOL_DA_PHIEN.md",
+   "patch": "@@ -1595,7 +1595,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` \n | `ADR-0057` | Máy Windows local của chủ kho dùng khi online theo chỉ thị chủ kho 29-10-2026; đã chạy local thì vá lỗi local do diff trước merge; cộng thêm, không thay check bắt buộc CI; phạm vi và khoá sửa bởi `ADR-0058` | Accepted | không cổng — kỷ luật executor |\n | `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted | không cổng — kỷ luật executor |\n | `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted | không cổng — kỷ luật executor |\n-| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062` | `packet_loop.py` `kiem-merge` (K0–K7), `kiem-dong-wp` (D1–D4) |\n+| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062` | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D4 và D2b) |\n | `ADR-0061` | Không ghi được trạng thái \"credential Codex bị từ chối\": chấp nhận vĩnh viễn khả năng probe lặp khi state còn đọc được mà chưa nhớ danh tính ấy (nợ #825); cả ba lối báo lỗi ghi có lý do riêng; không dựng chỗ lưu dự phòng | Accepted | có nhắc: `launcher.py`×4 (hàm/tên nợ, chưa chứng minh cổng đọc quyết định); việc chấp nhận sống bằng kỷ luật đọc |\n | `ADR-0062` | ADR-0060 mặc định cho packet chưa merge, đóng băng ADR-0054 và chuyển ba bất biến push vào protocol | Accepted | `packet_loop.py` `kiem-merge` K1 |\n | `ADR-0063` | Nguồn spec ghim OID, human audit riêng và chuyển tiếp candidate lịch sử có owner disposition | Accepted — hiệu lực từ land trên first-parent master | `packet_loop.py` `kiem-merge` K1/K4 |\n@@ -1684,7 +1684,7 @@ Native report nằm trong log step hiện có trước tổng cuối, kèm produ\n before/after và capability facts. Windows main giữ legacy +12 pure IDs; focused\n Windows có13 IDs và một pure unit oracle riêng. Non-Linux report luôn ineligible.\n Fixture/overlay pass không thay native Linux proof, Windows proof, independent\n-review/audit, K0–K7, full Linux M9 hoặc target canary sau land.\n+review/audit, K0–K7 và K2b, full Linux M9 hoặc target canary sau land.\n \n \n <!-- WP1174 scoped consumer: implementation notes, authority remains the frozen contract. -->",
+   "raw_url": "https://github.com/ducthangho/tra-luat/raw/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2FPROTOCOL_DA_PHIEN.md",
+   "sha": "3c643c975e85aa5848e7f8b1dd3178a10a533633",
+   "status": "modified"
+  },
+  {
+   "additions": 5,
+   "blob_url": "https://github.com/ducthangho/tra-luat/blob/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2Fadr%2F0060-dieu-kien-merge-va-moc-ready.md",
+   "changes": 7,
+   "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/docs%2Fadr%2F0060-dieu-kien-merge-va-moc-ready.md?ref=daf5a359362274c9f0502ee32e74c24529bf352e",
+   "deletions": 2,
+   "filename": "docs/adr/0060-dieu-kien-merge-va-moc-ready.md",
+   "patch": "@@ -155,8 +155,11 @@ Mọi phép so của §7 giữ nguyên, chỉ đổi mỏ neo.\n \n ## Cưỡng chế — M11\n \n-**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7) và `kiem-dong-wp` (đóng WP\n-D1–D4), không đọc state. K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run\n+**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP\n+D1–D4 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời\n+khai `gate_output` dương của biên bản M8 với hiện vật tại `oid` trên remote (tệp đánh giá khi `passed`, readback miễn\n+khi `owner_waived`), chỉ chạy khi D1 đạt và `gate_output` là `passed` hoặc `owner_waived`.\n+K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run\n `ci-dot-bien-du.yml` `success` đúng head với mọi job `success` (`--dot-bien-du-runs`, `--dot-bien-du-jobs`), hoặc dòng\n `full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ sáu vị trí cổng mà §20 của protocol liệt kê bằng\n `rg -c 'ADR-0060|dieu_kien_merge' <tệp>`:",
+   "raw_url": "https://github.com/ducthangho/tra-luat/raw/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2Fadr%2F0060-dieu-kien-merge-va-moc-ready.md",
+   "sha": "a3e3f12678db34e202c335929ca60fec0b37eaf6",
+   "status": "modified"
+  },
+  {
+   "additions": 1,
+   "blob_url": "https://github.com/ducthangho/tra-luat/blob/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2Fadr%2F0068-bat-bien-protocol-va-review-theo-lop.md",
+   "changes": 2,
+   "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/docs%2Fadr%2F0068-bat-bien-protocol-va-review-theo-lop.md?ref=daf5a359362274c9f0502ee32e74c24529bf352e",
+   "deletions": 1,
+   "filename": "docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md",
+   "patch": "@@ -114,7 +114,7 @@ Cổng nằm trong `doctrine-scan`. Bộ ca của nó ở `.claude/dev/packet_lo\n - `INV-23-NGUON-SU-THAT`: không cổng nào từ chối một quyết định chỉ có trong chat, label, assignee hay board.\n - `INV-24-CONG-TAI-CHO-TRUOC-PUSH`: hook `pre-push` chỉ chạy selftest cho lần đẩy vào `refs/heads/master`, ở clone đã bật\n   `core.hooksPath`; lần đẩy ứng viên lên nhánh packet không qua cổng tại chỗ nào, và CI chạy sau khi đã đẩy.\n-- `INV-25-PUSH-THEM`: K0 đến K7 không đếm số lần push và không phân biệt bản vá CI với bản vá finding.\n+- `INV-25-PUSH-THEM`: K0 đến K7 và K2b không đếm số lần push và không phân biệt bản vá CI với bản vá finding.\n - `INV-26-NHANH-SO-SACH`: không cổng nào phân loại nhánh sổ sách với nhánh có tệp thuộc write set code.\n - `INV-27-HAI-WRITER`: không cổng nào đếm số Executor writer đang chạy.\n - `INV-28-TRAN-KICH-THUOC`: `ADR-0044` và `ADR-0053` tự ghi 0 cổng; không gì đọc `git diff --numstat` hay khối `nang_tran`.",
+   "raw_url": "https://github.com/ducthangho/tra-luat/raw/daf5a359362274c9f0502ee32e74c24529bf352e/docs%2Fadr%2F0068-bat-bien-protocol-va-review-theo-lop.md",
+   "sha": "c0b4aa26c47d671b40c393419f53db28fbad99bb",
+   "status": "modified"
+  }
+ ],
+ "html_url": "https://github.com/ducthangho/tra-luat/commit/daf5a359362274c9f0502ee32e74c24529bf352e",
+ "node_id": "C_kwDOTNeRjdoAKGRhZjVhMzU5MzYyMjc0YzlmMDUwMmVlMzJlNzRjMjQ1MjliZjM1MmU",
+ "parents": [
+  {
+   "html_url": "https://github.com/ducthangho/tra-luat/commit/1d1b997bfbf2fc305caf06efc25312d18d7e89aa",
+   "sha": "1d1b997bfbf2fc305caf06efc25312d18d7e89aa",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/1d1b997bfbf2fc305caf06efc25312d18d7e89aa"
+  },
+  {
+   "html_url": "https://github.com/ducthangho/tra-luat/commit/639f37258d990e13f13ce88d1c9a689a5c862675",
+   "sha": "639f37258d990e13f13ce88d1c9a689a5c862675",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/639f37258d990e13f13ce88d1c9a689a5c862675"
+  }
+ ],
+ "sha": "daf5a359362274c9f0502ee32e74c24529bf352e",
+ "stats": {
+  "additions": 9,
+  "deletions": 6,
+  "total": 15
+ },
+ "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/daf5a359362274c9f0502ee32e74c24529bf352e"
+}

@@ -35,5 +35,12 @@
   "max_lease_hours": 4,
   "target_hosts": [],
   "native_runs_limit_per_host": 0,
-  "inference_calls_limit_per_host": 0
+  "inference_calls_limit_per_host": 0,
+  "nang_tran": {
+    "ai_nang": "ducthangho",
+    "can_cu": "https://github.com/ducthangho/tra-luat/issues/1598#issuecomment-7383295022",
+    "tran_cu": "3 files / 300 added lines (ADR-0044)",
+    "tran_moi": "3 files / 800 added lines"
+  },
+  "spec_addendum_path": "ops/specs/wp1598-cli-size-addendum.md"
 }

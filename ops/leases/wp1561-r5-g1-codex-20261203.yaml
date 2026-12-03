@@ -97,5 +97,6 @@
     "danger_full_access"
   ],
   "attempts_used": 0,
-  "limits_note": "executor 0/3; code review 0/3; connector 0/2; PR Ubuntu CI 0/3; full_M9 0/1"
+  "limits_note": "executor 0/3; code review 0/3; connector 0/2; PR Ubuntu CI 0/3; full_M9 0/1",
+  "da_bi_thay_the": "wp1561-r5-g2-codex"
 }

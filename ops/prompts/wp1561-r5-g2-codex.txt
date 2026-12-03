@@ -1,0 +1,31 @@
+You are the EXECUTOR for work packet wp1561 (Mission #1172, Packet Issue #1561) of repository ducthangho/tra-luat, under lease wp1561-r5-g2-codex (successor of wp1561-r5-g1-codex).
+Provider: codex. Model: gpt-6-astra, reasoning effort xhigh. Surface: codex_cli (codex exec). Transport: machine/local. Environment: cloud (Linux).
+This is executor attempt 2 of 3. You are an executor only. You do not review, approve, commit, push, merge, dispatch workflows, or write GitHub comments or Issues. Write prose answers in Vietnamese.
+
+AUTHORITY AND INPUTS (identify everything by hash)
+- Packet Issue: https://github.com/ducthangho/tra-luat/issues/1561
+- Frozen spec: ops/specs/wp1561-r1/SPEC.md at 2148ba98d420b75b3b20d349307313f9d8451ae0, sha256 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae. Verify first; if it differs, STOP.
+- Code review 1/3 (approve, one P3 RV1-F01; M3 Windows required): ops/specs/wp1561-r1/src-reviews/luot-1/VERDICT.md at f32157b on branch ops/wp1561-r1.
+- Owner decision (E2, Mission coordinator session 2026-12-03 ~09:00Z): fix RV1-F01 in executor attempt 2/3, narrow, by class.
+- Lease: ops/leases/wp1561-r5-g2-codex-20261203.yaml on branch ops/wp1561-r1. Read it and obey its limits.
+- Read BEFORE working: .claude/skills/work-packet/SKILL.md, docs/PROTOCOL_DA_PHIEN.md §7/§8/§8.3/§12, CLAUDE.md, AGENTS.md.
+
+START POINT
+- Base B = f40e2f4885c5f3425504470fcc3355bb1be33ca4. Start from H1 = 30d59d3b685092b42665feb93ed54ffd77fc51ef (tree b95323e092519a5f97e7073285af0310eebff633), local branch agent/wp1561-r5-g1-codex, attempt 1, reviewed by code review 1. Verify SHA, tree, non-shallow repository and `git status --short` empty before editing. Do not restart from B.
+
+SCOPE — NARROW FIX OF RV1-F01, BY CLASS (platform-default-encoding). Nothing else.
+1. RV1-F01: ops/canh_tuoi_audit_test.py lines 2347 and 2560 call `TEP_MO_DUN.read_text()` without `encoding=`. ops/canh_tuoi_audit.py contains non-ASCII bytes (0x81, 0x8D in UTF-8 sequences), so on Windows without UTF-8 mode (cp1252/cp1258) the test file fails at import. Add `encoding="utf-8"`.
+2. Fix by class: sweep EVERY text-mode I/O in the write set (read_text, write_text, open in text mode, subprocess text=True/universal_newlines, bytes.decode() without an explicit codec, Path.open, io.TextIOWrapper) for a missing explicit encoding where platform default could apply. List every site you inspected with the verdict (safe because binary/ASCII-only/explicit; or fixed). Fix every unsafe site. Do not change behaviour on UTF-8 platforms.
+3. Add one case (or a mutant-checked case) that measures this class under a non-UTF-8 default: for example run the test module's import/the affected function in a child process with PYTHONUTF8=0, PYTHONIOENCODING unset, and a forced non-UTF-8 preferred encoding (e.g. a sitecustomize or locale override that makes locale.getpreferredencoding() return cp1252), or patch the default text encoding in-process. Removing the `encoding=` you added must turn the case RED by its own TinHieuChotCa name; register that mutant in the mutant table. The case must not depend on the host being Windows.
+4. Keep everything else byte-identical: all 513 cases and 350 mutants of H1 still present and passing/killed by name.
+
+WRITE SET (exactly two paths): ops/canh_tuoi_audit.py, ops/canh_tuoi_audit_test.py. Needing another file ⇒ STOP.
+SIZE: ≤ 6 files and ≤ 450 added lines by `git diff --numstat B` (H1 is +327). Real excess ⇒ STOP and report.
+
+GATES (command, rc, positive marker): `git config core.abbrev 7`; `python3 ops/canh_tuoi_audit_test.py` rc 0 with the last four lines matching MOI from .claude/dev/ci_dang_ky_test.py at B, equal numbers; `python3 .claude/dev/ci_dang_ky_test.py` rc 0 N/N; ruff 0.15.15 `--select F` delta vs B = 0; no CI-skip marker; no real GitHub calls. If your sandbox blocks socketpair (one known base case n16_socket_that and its 4 dependent mutants), say so explicitly and report the counts; the coordinator re-runs outside the sandbox.
+
+OUTPUT (option A: do NOT commit)
+- Leave changes uncommitted on top of H1.
+- Write `git diff H1` to out/wp1561-r5-g2.diff and its sha256, and `git diff B` to out/wp1561-r5-g2-from-B.diff and its sha256, under an out/ directory OUTSIDE the repository working tree (sibling of the repo).
+- Write out/HANDOFF.yaml per protocol §7: packet wp1561, revision 5, generation 2, lease wp1561-r5-g2-codex; B, H1, diff sha256s; numstat vs B and vs H1; gates; the I/O site list with verdicts; RV1-F01 table (item, fix, case, mutant, killed yes/no with evidence line); not measured; open questions. Your statements are claims; the reviewer decides labels.
+- Reply with the diff sha256s, numstat totals, gate summary and the handoff path.

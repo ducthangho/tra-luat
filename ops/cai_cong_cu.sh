@@ -205,10 +205,10 @@ _tl1547_thu_lai_choco() {
     echo "cai_cong_cu: '$TEN' cai loi (rc=$RC_CAI); cho ${_tl1547_s}s roi thu lai choco lan $_tl1547_k/$_tl1547_n" >&2
     sleep "$_tl1547_s" || echo "cai_cong_cu: sleep ${_tl1547_s}s loi (rc=$?) — thu lai ngay" >&2
     KENH_KQ="$TAM_CAI/kq-thu-lai-$_tl1547_k"
-    export -n KENH_KQ
-    : > "$KENH_KQ"
-    rm -f -- "$TAM_CAI/stdout"
-    _wp1404_chay_cong_thuc "$@"
+    # wp1547 F1547-03: dong khac vong apt (`;`, chu thich cuoi dong) de cac neo dot bien wp1404 van khop DUNG MOT cho.
+    export -n KENH_KQ; : > "$KENH_KQ"
+    rm -f -- "$TAM_CAI/stdout"  # wp1547
+    _wp1404_chay_cong_thuc "$@"  # wp1547
   done
 }
 export -nf _tl1547_in_stdout _tl1547_thu_lai_choco

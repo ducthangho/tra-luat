@@ -2419,6 +2419,45 @@ def ca_usage_thieu_truong(m):
     bang(m._usage_sub({"x": {}}) is None, "muc rong khong duoc thanh 4 so 0")
 
 
+def ca_wp1604_tu_noi(m):
+    """#1604: từ nối "là" | "bao gồm" | "gồm" (danh sách cho phép), từ nối SỚM NHẤT ngoài ngoặc; `tu_noi` phải khớp nguồn."""
+    vb = ("Điều 3. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n"
+          "1. Hoạt động viễn thông bao gồm đầu tư, kinh doanh dịch vụ.\n"
+          "2.\u00a0Hệ thống hạ tầng\u00a0gồm công trình giao thông (sau đây gọi là công trình).\n"
+          "3. Thiết bị là thiết bị kỹ thuật, bao gồm phần cứng.\n"
+          "4. Văn bản bao\u00a0gồm văn bản giấy.")
+    kn = [{"stt": 1, "thuat_ngu": "Hoạt động viễn thông", "tu_noi": "bao gồm", "dinh_nghia": "bao gồm đầu tư, kinh doanh dịch vụ."},
+          {"stt": 2, "thuat_ngu": "Hệ thống hạ tầng", "tu_noi": "gồm",
+           "dinh_nghia": "công trình giao thông (sau đây gọi là công trình)."},
+          {"stt": 3, "thuat_ngu": "Thiết bị", "dinh_nghia": "là thiết bị kỹ thuật, bao gồm phần cứng."},
+          {"stt": 4, "thuat_ngu": "Văn bản", "tu_noi": "bao  gồm", "dinh_nghia": "văn bản giấy."}]
+    kn = m.chuan_hoa_khai_niem(kn)
+    bang(kn[0]["dinh_nghia"] == "đầu tư, kinh doanh dịch vụ.", f"phai cat tu noi 'bao gom' dau dinh nghia: {kn[0]}")
+    bang(kn[2]["tu_noi"] == "là" and kn[3]["tu_noi"] == "bao gồm", f"tu_noi vang => 'la', khoang trang gop: {kn}")
+    lech = m.lech_nguyen_van(kn, vb)
+    bang(lech == [], f"khoan 'bao gom'/'gom' (ca NBSP) va 'la ... bao gom' phai dat: {lech}")
+    sai = [dict(x) for x in kn]
+    sai[0]["tu_noi"] = "là"
+    sai[2]["tu_noi"] = "bao gồm"
+    bang(m.lech_nguyen_van(sai, vb) == [1, 3], f"tu_noi khac nguon phai lech: {m.lech_nguyen_van(sai, vb)}")
+    vang = [dict(x) for x in kn]
+    del vang[0]["tu_noi"]
+    bang(m.lech_nguyen_van(vang, vb) == [1], "tu_noi vang tren khoan 'bao gom' phai lech (vang = 'la')")
+    # "bao gồm:" (dấu hai chấm sát từ nối, mở danh sách điểm) KHÔNG phải từ nối cấp khoản.
+    vb2 = "Điều 3.\n1. Thiết bị bao gồm: máy và công cụ."
+    kn2 = [{"stt": 1, "thuat_ngu": "Thiết bị", "tu_noi": "bao gồm", "dinh_nghia": ": máy và công cụ."}]
+    bang(m.lech_nguyen_van(kn2, vb2) == [1], "'bao gom:' khong phai tu noi cap khoan")
+    # Từ nối ngoài danh sách cho phép: giữ nguyên định nghĩa (không cắt), để bộ so chặn.
+    la = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "tu_noi": "được hiểu là", "dinh_nghia": "được hiểu là y."}])
+    bang(la[0]["dinh_nghia"] == "được hiểu là y.", f"tu noi ngoai TU_NOI khong duoc cat: {la}")
+    # Model phải khai `tu_noi`.
+    try:
+        m.kiem_schema({"khai_niem": [{"stt": 1, "thuat_ngu": "X", "dinh_nghia": "y"}]}, m.SCHEMA_KHAI_NIEM)
+        bang(False, "schema phai doi tu_noi")
+    except m.Dung:
+        pass
+
+
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
       ca_400_khac_thi_dung, ca_ket_noi_chuyen_duong, ca_sub_loi_sau_khoi_chay_thi_dung, ca_sub_go_key_va_cat_ngu_canh,
       ca_sub_sai_model_thi_dung, ca_het_duong, ca_tu_choi_thi_dung, ca_schema_sai_thi_dung,
@@ -2431,11 +2470,22 @@ CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_
       ca_bom_tieu_de, ca_sub_stop_reason_va_kieu, ca_sub_xac_thuc_tai_khoan, ca_cap_co_ranh_gioi, ca_504_uu_tien_ma,
       ca_ngoac_goi_tat, ca_tron_co_so_va_mat_so, ca_khoan_bao_gom_bi_chan, ca_auth_sai_kieu,
       ca_usage_thieu_truong, ca_ranh_gioi_luot4, ca_sau_khoi_chay_khong_chuyen, ca_nguon_mo_ho_luot8, ca_wp1514, ca_wp1514_luot2, ca_wp1514_luot3, ca_wp1514_luot4, ca_wp1514_luot5, ca_wp1514_luot6, ca_wp1514_luot7, ca_wp1514_luot9, ca_cau_truc_docx_dat, ca_cau_truc_docx_chan, ca_cau_truc_docx_bang, ca_cau_truc_docx_diem_gach,
-      ca_cau_truc_docx_abstract_id, ca_cau_truc_docx_numbering_ten_khac, ca_cau_truc_docx_rels_part_chinh]
+      ca_cau_truc_docx_abstract_id, ca_cau_truc_docx_numbering_ten_khac, ca_cau_truc_docx_rels_part_chinh,
+      ca_wp1604_tu_noi]
 
 # (tên, (chuỗi gốc, chuỗi thay), ca đích PHẢI đỏ bằng TinHieuChotCa)
 
 DOT_BIEN = [
+    # #1604: mỗi chốt từ nối một đột biến.
+    ('wp1604_bo_bao_gom', ('(là|bao\\s+gồm|gồm)', '(là|gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_bo_gom', ('(là|bao\\s+gồm|gồm)', '(là|bao\\s+gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_bao_gom_mot_dau_cach', ('(là|bao\\s+gồm|gồm)', '(là|bao gồm|gồm)'), 'ca_wp1604_tu_noi'),
+    ('wp1604_khong_so_tu_noi', (' and tu == tu_nguon', ''), 'ca_wp1604_tu_noi'),
+    ('wp1604_vang_khong_phai_la', ('tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or "là").split())', 'tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or m.group(1)).split())'), 'ca_wp1604_tu_noi'),
+    ('wp1604_khong_cat_tu_noi', ('            if m:\n                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()', '            pass'), 'ca_wp1604_tu_noi'),
+    ('wp1604_cat_ngoai_danh_sach', ('        if tu in TU_NOI:\n', '        if True:\n'), 'ca_wp1604_tu_noi'),
+    ('wp1604_schema_khong_doi_tu_noi', ('"required": ["stt", "thuat_ngu", "tu_noi", "dinh_nghia"]', '"required": ["stt", "thuat_ngu", "dinh_nghia"]'), 'ca_wp1604_tu_noi'),
+    ('wp1604_vang_khong_gop', ('        tu = " ".join(str(k.get("tu_noi") or "là").split())\n', '        tu = str(k.get("tu_noi") or "là")\n'), 'ca_wp1604_tu_noi'),
     ('wp1525_thu_hoi_khong_dong_ong', ('        buoc(f"dong ong {ten}", muc["ong"].close)', '        pass'), 'ca_r35_lop_loi'),
     # r45 (lượt 44): hợp đồng vòng đời bộ chạy extract — mỗi chốt một đột biến.
     ('wp1525_so_ong_sau_popen', [('        so["out"]["ong"], so["err"]["ong"] = p.stdout, p.stderr', '        pass'),

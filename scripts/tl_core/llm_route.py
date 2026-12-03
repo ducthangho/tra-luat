@@ -454,8 +454,8 @@ SCHEMA_KHAI_NIEM = {
             "items": {
                 "type": "object",
                 "properties": {"stt": {"type": "integer"}, "thuat_ngu": {"type": "string"},
-                               "dinh_nghia": {"type": "string"}},
-                "required": ["stt", "thuat_ngu", "dinh_nghia"],
+                               "tu_noi": {"type": "string"}, "dinh_nghia": {"type": "string"}},
+                "required": ["stt", "thuat_ngu", "tu_noi", "dinh_nghia"],
                 "additionalProperties": False,
             },
         },
@@ -466,24 +466,35 @@ SCHEMA_KHAI_NIEM = {
 
 HE_THONG_KHAI_NIEM = (
     "Bạn tách các khái niệm trong điều khoản 'Giải thích từ ngữ' của văn bản quy phạm pháp luật Việt Nam. "
-    "Mỗi khoản giải thích một thuật ngữ, có dạng '<thuật ngữ> là <định nghĩa>'. "
-    "Với mỗi khoản: 'thuat_ngu' là phần đứng trước chữ 'là' đầu tiên NẰM NGOÀI ngoặc tròn (chữ 'là' trong "
-    "'(sau đây gọi là …)' không tính); 'dinh_nghia' là phần sau chữ 'là' đó, chép NGUYÊN VĂN từng ký tự (giữ dấu "
+    "Mỗi khoản giải thích một thuật ngữ, có dạng '<thuật ngữ> <từ nối> <định nghĩa>', từ nối là 'là', 'bao gồm' "
+    "hoặc 'gồm'. Với mỗi khoản: từ nối là từ nối XUẤT HIỆN ĐẦU TIÊN NẰM NGOÀI ngoặc tròn (chữ trong "
+    "'(sau đây gọi là …)' không tính); 'thuat_ngu' là phần đứng trước nó; 'tu_noi' là chính từ nối đó ('là', "
+    "'bao gồm' hoặc 'gồm'); 'dinh_nghia' là phần sau từ nối, chép NGUYÊN VĂN từng ký tự (giữ dấu "
     "câu, kể cả dấu chấm cuối, giữ xuống dòng của các điểm a), b)), "
     "không diễn giải, không sửa chính tả. 'stt' là SỐ khoản như trong văn bản (khoản không đánh số thì đếm từ 1). "
     "Bỏ qua dòng tiêu đề Điều và câu dẫn 'Trong ..., các từ ngữ dưới đây được hiểu như sau'."
 )
 
 
+# #1604 (quyết định chủ kho 03-12-2026): DANH SÁCH CHO PHÉP từ nối định nghĩa cấp khoản — đúng ba từ, không đoán thêm.
+TU_NOI = ("là", "bao gồm", "gồm")
+
+
 def chuan_hoa_khai_niem(khai_niem):
-    """Bỏ chữ "là " thừa ở đầu định nghĩa. Đo 24-11-2026: cùng prompt, đường `api` cắt
+    """Bỏ từ nối thừa ở đầu định nghĩa. Đo 24-11-2026: cùng prompt, đường `api` cắt
     đúng sau "là" còn đường `sub` giữ "là …" — cả hai đều qua phép kiểm chuỗi con cũ,
-    nên HAI ĐƯỜNG cho HAI KẾT QUẢ mà không ai báo. Ranh giới tách do MÃ quyết, không do model."""
+    nên HAI ĐƯỜNG cho HAI KẾT QUẢ mà không ai báo. Ranh giới tách do MÃ quyết, không do model.
+    #1604: `tu_noi` vắng (kết quả lưu trước #1604) ⇒ "là"; khoảng trắng trong từ nối được gộp. Chỉ cắt đúng từ nối
+    đã khai ở đầu định nghĩa — giá trị ngoài `TU_NOI` giữ nguyên để `lech_nguyen_van` chặn."""
     for k in khai_niem:
         k["thuat_ngu"] = k["thuat_ngu"].strip()
         k["dinh_nghia"] = k["dinh_nghia"].strip()
-        if k["dinh_nghia"].startswith("là "):
-            k["dinh_nghia"] = k["dinh_nghia"][3:].lstrip()
+        tu = " ".join(str(k.get("tu_noi") or "là").split())
+        k["tu_noi"] = tu
+        if tu in TU_NOI:
+            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"])
+            if m:
+                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()
     return khai_niem
 
 
@@ -527,7 +538,9 @@ _RE_DIEM = re.compile("^(?:" + "|".join([
     rf"{_TIEN_TO_DAU}(?:\d+|{_chu_rieng(7)})(?:{_NOI}(?:\d+|{_chu_rieng(8)}))*(?=\s|[“\"‘'(]|[^\W\d_])",
     r"[-–•+]",
 ]) + r")\s*")
-_RE_LA = re.compile(r"(?:^|\s)là(?:\s|$)")
+# #1604: từ nối "là" | "bao gồm" | "gồm" (`TU_NOI`); nhóm 1 = chính từ nối. "bao gồm" đứng trước "gồm" trong phép hoặc nên
+# "X bao gồm …" khớp "bao gồm" (vị trí sớm hơn), không khớp "gồm".
+_RE_LA = re.compile(r"(?:^|\s)(là|bao\s+gồm|gồm)(?:\s|$)")
 _RE_MO_BANG_LA = re.compile(r"^là(?:\s|$)")
 # Câu dẫn của Điều "Giải thích từ ngữ" — r6 (lượt 6 F2, Review Rescue sau sáu lượt cùng lớp): DANH SÁCH CHO PHÉP NGUYÊN DÒNG.
 # Năm bản trước dò HẬU TỐ `… như sau:` rồi loại dần hình dạng xấu (từ nối X3/A1, vị trí D3, dấu `:` và chữ "là" E2) — lượt nào
@@ -1855,7 +1868,7 @@ def _quet(txt):
 
 
 def _tu_noi(txt):
-    """Match của từ nối định nghĩa "là" CẤP KHOẢN, hoặc None: chữ "là" ĐẦU TIÊN nằm NGOÀI ngoặc tròn và cụm trích
+    """Match của từ nối định nghĩa CẤP KHOẢN (#1604: `TU_NOI`, nhóm 1 = từ nối), hoặc None: từ nối ĐẦU TIÊN nằm NGOÀI ngoặc tròn và cụm trích
     dẫn (lượt 3 M1, lượt 4 Q1), ở PHẦN ĐẦU khoản — trước dòng điểm đầu tiên và không sau một dấu `:` NGOÀI ngoặc
     (lượt 4 Q1; lượt 5 R3: dấu `:` trong ngoặc lồng không tính). Phần đầu được phép xuống dòng (lượt 4 Q3)."""
     dau = []
@@ -1893,15 +1906,17 @@ def lech_nguyen_van(khai_niem, van_ban, khoan=None):
         dung = False
         if i < len(khoan) and k.get("stt") == so_cua[i]:
             # So THEO VỊ TRÍ ranh giới trong nguồn (lượt 3 M1), không so chuỗi ghép: thuật ngữ = phần trước chữ "là"
-            # đầu tiên NGOÀI ngoặc; định nghĩa = phần sau nó. Khoản không có từ nối "là" ngoài ngoặc (vd "bao gồm")
+            # đầu tiên NGOÀI ngoặc; định nghĩa = phần sau nó. Khoản không có từ nối `TU_NOI` ngoài ngoặc (#1604: "là", "bao gồm", "gồm")
             # ⇒ không xác minh được ⇒ lệch (chặn, không nhận sai).
             # #1525 r2 (lượt 1 A3): khoản từ CẤU TRÚC mang `đầu khoản` (phần tử thứ ba) — dò từ nối CHỈ ở đó, không lấy "là"
             # của một điểm có nhãn ngoài mẫu `_RE_DIEM` (`A)`, `1.`…). Đầu khoản là tiền tố của khoản nên vị trí giữ nguyên.
             m = _tu_noi(khoan[i][2] if len(khoan[i]) > 2 else khoan[i][1])
             if m:
                 tn_nguon, dn_nguon = _gon(khoan[i][1][:m.start()]), _gon(khoan[i][1][m.end():])
+                # #1604: từ nối model khai phải bằng từ nối của nguồn (vắng ⇒ "là", như kết quả lưu trước #1604).
+                tu_nguon, tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or "là").split())
                 # Lượt 4 Q1: HAI VẾ phải khác rỗng — khoản mất phần đầu (chỉ còn "là …") từng qua với thuật ngữ "".
-                dung = bool(tn_nguon and dn_nguon) and tn == tn_nguon and dn == dn_nguon
+                dung = bool(tn_nguon and dn_nguon) and tn == tn_nguon and dn == dn_nguon and tu == tu_nguon
         if not dung:
             lech.append(k.get("stt"))
     lech.extend(so_cua[len(khai_niem):])

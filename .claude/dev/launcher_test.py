@@ -11997,17 +11997,30 @@ def r1547_khong_choco_khong_apt_khong_thu_lai():
 
 @ca
 def r1547_w1_san_thu_co_lap_rg_that():
-    """W1: trên máy có `rg` thật (Windows: rg.exe trong PATH hệ thống), tên trần `rg` trong sân thử vẫn KHÔNG đạt trước
-    lượt cài: bộ chọn với một thư mục rỗng phải báo không thư mục nào chạy được, không được báo `ten tran da DAT`.
-    Chạy trên MỌI nền (không bỏ qua); thiếu bash dùng được ⇒ ĐỎ ở `_wp802_bash_env`."""
+    """W1: tên trần `rg` trong sân thử KHÔNG đạt trước lượt cài, kể cả khi máy có `rg` thật. Chạy trên mọi nền.
+    Windows có thêm ĐỐI CHỨNG DƯƠNG (Codex lượt 1 r2, F1547-02): `rg.exe` thật phải có trên máy (`rg` là công cụ BẮT
+    BUỘC của kho), và cùng sân thử mà TẮT cô lập thì tên trần PHẢI đạt — tức mối đe doạ có thật và cô lập là thứ chặn nó.
+    Thiếu `rg.exe` ⇒ ĐỎ (KHÔNG ĐO ĐƯỢC), không bỏ qua."""
     _wp802_rg_yaml()
-    with San() as s:
-        rong = s / "rong"; rong.mkdir()
-        p, gp, _shim, _ngu = _r1547_chay(s, shim_tu=99,
-                                         lenh=f"chon_thu_muc_chay_duoc rg {_r1547_sh(rong)}")
-        bang("ten tran da DAT" not in p.stderr and "khong thu muc nao co 'rg' chay duoc" in p.stderr
-             and p.returncode != 0 and gp == "",
-             f"san thu khong co lap rg that: rc={p.returncode} GITHUB_PATH={gp!r} {p.stderr[-400:]}")
+
+    def chay(bo):
+        with San() as s:
+            rong = s / "rong"; rong.mkdir()
+            q = shlex.quote
+            p, gp, _uv, _x, _t = _wp868_chay(s, lenh=f"chon_thu_muc_chay_duoc rg {_r1547_sh(rong)}", bo_rg_that=bo,
+                                             apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0')
+            return p, gp
+
+    p, gp = chay(True)
+    bang("ten tran da DAT" not in p.stderr and "khong thu muc nao co 'rg' chay duoc" in p.stderr
+         and p.returncode != 0 and gp == "",
+         f"san thu khong co lap rg that: rc={p.returncode} GITHUB_PATH={gp!r} {p.stderr[-400:]}")
+    if LA_WINDOWS:
+        bang(shutil.which("rg.exe") is not None, "KHONG DO DUOC: may Windows khong co rg.exe tren PATH (rg bat buoc)")
+        p0, _gp0 = chay(False)
+        bang("ten tran da DAT" in p0.stderr and p0.returncode == 0,
+             f"doi chung duong hong: tat co lap ma ten tran khong DAT ⇒ W1 khong do gi: rc={p0.returncode} "
+             f"{p0.stderr[-400:]}")
 
 @ca
 def r1479_kenh_rieng_tung_lan_thu_lai():
@@ -12547,7 +12560,10 @@ def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexp
     gp = s / "github_path"; gp.write_text("")
     vo, env = _wp802_bash_env()
     path_nen = env.get("PATH", "")
-    if bo_rg_that:   # wp1547 W1: `rg` thật của máy (vd rg.exe) không được làm tên trần `rg` đạt trong sân thử
+    if bo_rg_that and LA_WINDOWS:
+        # wp1547 W1: chỉ Windows. Tra PATHEXT bỏ qua `dau/rg` (không đuôi) nên `rg.exe` thật làm tên trần ĐẠT. Trên
+        # POSIX `dau/rg` hỏng đã che mọi `rg` phía sau, và lọc ở đó sẽ gỡ cả `/usr/bin` cùng các tiện ích nền mà script
+        # cần (Codex lượt 1 r2, F1547-01).
         path_nen = os.pathsep.join(_r1547_bo_thu_muc_co_rg(path_nen))
     env.update(CONG_CU_NEN="linux", CONG_CU_GOC=str(s / "goc"), GITHUB_PATH=str(gp),
                PATH=os.pathsep.join([str(dau), str(bin_), path_nen]), **(env_them or {}))

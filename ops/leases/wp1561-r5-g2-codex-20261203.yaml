@@ -100,5 +100,6 @@
   "limits_note": "executor 1/3 used (run 2336db09); code review 1/3 used (run 5efe30ba, approve, RV1-F01 P3); connector 0/2; PR Ubuntu CI 0/3; full_M9 0/1; Windows: focused real-Windows run without UTF-8 mode on final H",
   "start_from_tree": "b95323e092519a5f97e7073285af0310eebff633",
   "start_from_note": "H1 of attempt 1 (lease wp1561-r5-g1-codex), code review 1/3 approve with one P3 RV1-F01 (src-reviews/luot-1 @f32157b); local only, never pushed; base unchanged",
-  "authority_note": "Mission r136 authorises the lease and executor cap 3; the attempt-2 scope decision (~09:00Z) was relayed by the Mission coordinator session and will be recorded in the next Mission revision"
+  "authority_note": "Mission r136 authorises the lease and executor cap 3; the attempt-2 scope decision (~09:00Z) was relayed by the Mission coordinator session and will be recorded in the next Mission revision",
+  "da_bi_thay_the": "wp1561-r5-g3-codex"
 }

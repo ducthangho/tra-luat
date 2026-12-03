@@ -2446,24 +2446,62 @@ def t56c_chinh_sach_han_tien_trinh_con():
 
 @ca_tu_kiem
 def t56d_phan_hang_het_han_khong_thanh_giet():
-    """wp1599: dau het han trong dau ra cua mot luot dot bien => hang `HET_HAN`, KHONG phai `GIET` (ke ca khi ma thoat la ca DO dung ten,
-    nhu ca tu bat ngoai le roi `bang`), va dong tom tat giu dau het han o DAU thay vi duoi bi cat."""
+    """wp1599: het han => hang `HET_HAN`, KHONG phai `GIET` (ke ca khi ma thoat la ca DO dung ten, nhu ca tu bat ngoai le roi
+    `bang`). r2: dau CHI den tu kenh rieng (van ban gia trong dau ra khong tinh — F14; doi/dong stderr khong mat dau — F13); han
+    ngoai cua `chay_con` het la `HET_HAN` (F12); hang tong uu tien `HET_HAN` o bat ky ca dich nao (F12)."""
     dau = f"{DAU_HET_HAN} bash.exe 330"
-    ra_do = f"x\n{dau}\n" + "y" * 400 + "\nDO:t20zm_vong:hai vong ve goc\n"
-    bang(phan_hang(3, ra_do, "t20zm_vong") == "HET_HAN", "rc 3 dung ten ca ma co dau het han khong duoc la GIET")
-    bang(phan_hang(4, "HONG:t91:TimeoutExpired\n" + dau, "t91") == "HET_HAN", "rc 4 co dau het han phai la HET_HAN")
-    bang(phan_hang(0, dau, "t91") == "HET_HAN", "rc 0 co dau het han phai la HET_HAN")
-    bang(phan_hang(3, "DO:t20zm_vong:loi\n", "t20zm_vong") == "GIET", "khong co dau het han thi giu phan hang cu")
-    bang(phan_hang(3, f"DO:t20zm_vong:thong bao trich {dau!r}\n", "t20zm_vong") == "GIET",
-         "dau nam GIUA dong (trich trong thong bao) khong phai dau het han")
-    bang(tom_tat_dau_ra(ra_do) == [dau], f"tom tat phai giu dau het han: {tom_tat_dau_ra(ra_do)}")
+    for rc in (0, 3, 4, None):
+        bang(phan_hang(rc, "DO:t20zm_vong:x\n", "t20zm_vong", [dau]) == "HET_HAN", f"ma thoat {rc} co dau tu kenh phai la HET_HAN")
+    gia = f"DO:t20zm_vong:loi\n{dau}\nx\x0b{dau}\n"
+    bang(phan_hang(3, gia, "t20zm_vong") == "GIET", "van ban gia dau trong dau ra (ca vertical tab) khong phai dau het han")
+    bang(tom_tat_dau_ra("y" * 400 + "\nDO:x:y\n", [dau]) == [dau], "tom tat phai giu dau het han tu kenh")
     bang(tom_tat_dau_ra("a\nb\nDO:x:y\n") == ["DO:x:y"], "khong co dau thi giu dong cuoi")
+    # kenh: ghi_dau ghi vao tep kenh ke ca khi stderr hong, va khong nuot ngoai le goc
+    fd, kenh = tempfile.mkstemp(prefix="cdn_t56d_")
+    os.close(fd)
+    try:
+        def hong(*a):
+            raise OSError(9, "fd dong")
+        with mock.patch.dict(os.environ, {BIEN_KENH_HET_HAN: kenh}), mock.patch.object(os, "write", hong):
+            try:
+                ghi_dau_het_han(subprocess.TimeoutExpired(["/x/lenh-gia"], 7))
+                loi = None
+            except Exception as ex:
+                loi = type(ex).__name__
+        bang(loi is None, f"stderr hong khong duoc lam ghi_dau nem ({loi}) — phai nhuong cho ngoai le het han goc")
+        bang(Path(kenh).read_text(encoding="utf-8").splitlines() == [f"{DAU_HET_HAN} lenh-gia 7"],
+             f"dau phai vao kenh du stderr hong: {Path(kenh).read_text(encoding='utf-8')!r}")
+    finally:
+        os.unlink(kenh)
+    # chay_con: doc kenh do tien trinh con ghi; han ngoai het => dong `ngoai`
+    def run_con_ghi(argv, **kw):
+        Path(kw["env"][BIEN_KENH_HET_HAN]).write_text(dau + "\n", encoding="utf-8")
+        return subprocess.CompletedProcess(argv, 3, b"DO:x:y\n", b"")
+    def run_het_han(argv, **kw):
+        raise subprocess.TimeoutExpired(argv, kw["timeout"], output=b"dang do", stderr=b"")
+    with mock.patch.object(subprocess, "run", run_con_ghi):
+        kq = chay_con("t56_dau_do_bi_bat_tren_duong_nhanh", ROOT_THAT)
+    bang(kq[0] == 3 and kq[2] == [dau], f"chay_con phai tra dau doc tu kenh: {kq!r}")
+    with mock.patch.object(subprocess, "run", run_het_han):
+        try:
+            kq = chay_con("t56_dau_do_bi_bat_tren_duong_nhanh", ROOT_THAT)
+        except Exception as ex:
+            kq = ("chay_con nem", type(ex).__name__, [])
+    bang(kq[0] is None and len(kq[2]) == 1 and kq[2][0].startswith(f"{DAU_HET_HAN} ngoai "),
+         f"han ngoai het phai thanh dau `ngoai`: {kq!r}")
+    # harness that voi chay gia
     ten = next(iter(CA))
-    for luot, mong in (([(0, dau), (3, f"DO:{ten}:x\n")], "HONG"), ([(0, "ok"), (3, f"DO:{ten}:x\n{dau}\n")], "HET_HAN"),
+    for luot, mong in (([(0, "", [dau]), (3, f"DO:{ten}:x\n", [])], "HONG"),
+                       ([(0, "ok", []), (3, f"DO:{ten}:x\n", [dau])], "HET_HAN"),
+                       ([(0, "ok", []), (3, f"DO:{ten}:x\n{dau}\n", [])], "GIET"),
                        ([(0, "ok"), (3, f"DO:{ten}:x\n")], "GIET")):
         it = iter(luot)
         hang, ly_do = chay_mot_dot_bien("gia", (TEST, lambda vb: vb), (ten,), chay=lambda t, c, it=it: next(it))
         bang(hang == mong, f"harness: {luot!r} phai ra {mong}, duoc {hang} {ly_do}")
+    ca2 = list(CA)[:2]
+    it = iter([(0, "ok", []), (0, "ok", []), (0, "ok", []), (3, f"DO:{ca2[1]}:x\n", [dau])])
+    hang, _ = chay_mot_dot_bien("gia", (TEST, lambda vb: vb), tuple(ca2), chay=lambda t, c: next(it))
+    bang(hang == "HET_HAN", f"hang tong phai uu tien HET_HAN du ca dau SONG_SOT, duoc {hang}")
 
 
 @ca
@@ -4539,9 +4577,10 @@ def chay_ca_trong_tien_trinh(ten):
     return "DAT", ""
 
 
-def phan_hang(rc, dau_ra, ten_dich):
-    """rc của tiến trình con chạy ca đích trên bản đột biến → GIET · TIN_DUNG_GIA · SONG_SOT · HONG."""
-    if co_dau_het_han(dau_ra):
+def phan_hang(rc, dau_ra, ten_dich, het_han=()):
+    """rc của tiến trình con chạy ca đích trên bản đột biến → HET_HAN · GIET · TIN_DUNG_GIA · SONG_SOT · HONG. `het_han` CHỈ đến từ
+    kênh riêng của harness, không đọc từ văn bản đầu ra (wp1599 r2, F14)."""
+    if het_han:
         return "HET_HAN"
     if rc == 0:
         return "SONG_SOT"
@@ -4570,11 +4609,25 @@ def he_so_nen(nen):
     return 1 if nen == "Linux" else HE_SO_THOI_HAN_NEN_KHAC
 
 
+BIEN_KENH_HET_HAN = "CI_DUONG_NHANH_KENH_HET_HAN"
+
+
 def ghi_dau_het_han(e):
-    """Ghi dau het han thang vao bo mo ta stderr cua he dieu hanh (khong qua `sys.stderr` co the dang bi chuyen huong) de tien trinh cha thay ke ca khi ca tu
-    bat ngoai le. Dong dau: `DAU_HET_HAN <lenh> <giay>`."""
+    """Ghi dau het han `DAU_HET_HAN <lenh> <giay>` vao KENH RIENG ma tien trinh cha cap qua `BIEN_KENH_HET_HAN` (tep chi
+    harness doc; wp1599 r2: van ban dau ra cua ca khong gia duoc dau — F14 — va ca doi/dong stderr khong lam mat dau — F13), roi
+    in them ra stderr cua he dieu hanh de nguoi doc log thay. Ghi stderr hong thi bo qua: ngoai le het han goc van di len."""
     lenh = e.cmd[0] if isinstance(e.cmd, (list, tuple)) and e.cmd else e.cmd
-    os.write(2, f"\n{DAU_HET_HAN} {Path(str(lenh)).name} {e.timeout}\n".encode("utf-8", "replace"))
+    dong = f"{DAU_HET_HAN} {Path(str(lenh)).name} {e.timeout}"
+    kenh = os.environ.get(BIEN_KENH_HET_HAN)
+    if kenh:
+        with open(kenh, "a", encoding="utf-8") as f:
+            f.write(dong + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+    try:
+        os.write(2, f"\n{dong}\n".encode("utf-8", "replace"))
+    except OSError:
+        pass
 
 
 def _boc_han(goc, vi_tri):
@@ -4608,25 +4661,30 @@ def cai_chinh_sach_han():
             setattr(subprocess.Popen, ten, _boc_han(getattr(_GOC_POPEN, ten), vi_tri))
 
 
-def co_dau_het_han(ra):
-    """Dau het han chi tinh khi dung DAU mot dong rieng (`ghi_dau_het_han` luon xuong dong truoc). Khop chuoi con thi mot thong
-    bao `bang` co trich lai dau (vd ca tu kiem cua chinh harness) bien mot luot giet dung thanh `HET_HAN` gia."""
-    return any(d.startswith(DAU_HET_HAN + " ") for d in ra.splitlines())
-
-
-def tom_tat_dau_ra(ra):
-    """Dong tom tat cua mot luot dot bien: dau het han (neu co) dung DAU, khong bi cat; khong co thi dong cuoi cua duoi."""
-    dau = [d for d in ra.splitlines() if d.startswith(DAU_HET_HAN + " ")]
-    return dau[:1] or ra[-200:].strip().splitlines()[-1:] or [""]
+def tom_tat_dau_ra(ra, het_han=()):
+    """Dong tom tat cua mot luot dot bien: dau het han tu KENH (neu co) dung DAU, khong bi cat; khong co thi dong cuoi cua duoi."""
+    return list(het_han)[:1] or ra[-200:].strip().splitlines()[-1:] or [""]
 
 
 def chay_con(ten_ca, cay, thoi_han=120):
+    """(rc, dau ra, cac dong dau het han doc tu KENH). Han ngoai het thi rc la None va kenh co them dong `ngoai` (wp1599 r2, F12)."""
     thoi_han = THOI_HAN_CA.get(ten_ca, thoi_han)   # han Linux; nen khac do chinh sach `cai_chinh_sach_han` nhan
-    env = dict(os.environ, CI_DUONG_NHANH_CAY=str(cay), PYTHONDONTWRITEBYTECODE="1")
-    r = subprocess.run([sys.executable, "-B", str(HERE / "ci_duong_nhanh_test.py"),
-                        "--nguon-test", str(Path(cay) / "ops" / "ci_duong_nhanh_test.py"), "--mot-ca", ten_ca],
-                       capture_output=True, env=env, timeout=thoi_han)
-    return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
+    fd, kenh = tempfile.mkstemp(prefix="cdn_het_han_")
+    os.close(fd)
+    env = dict(os.environ, CI_DUONG_NHANH_CAY=str(cay), PYTHONDONTWRITEBYTECODE="1", **{BIEN_KENH_HET_HAN: kenh})
+    try:
+        try:
+            r = subprocess.run([sys.executable, "-B", str(HERE / "ci_duong_nhanh_test.py"),
+                                "--nguon-test", str(Path(cay) / "ops" / "ci_duong_nhanh_test.py"), "--mot-ca", ten_ca],
+                               capture_output=True, env=env, timeout=thoi_han)
+            rc, ra, ngoai = r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace"), []
+        except subprocess.TimeoutExpired as e:
+            rc, ra = None, ((e.stdout or b"") + (e.stderr or b"")).decode("utf-8", "replace")
+            ngoai = [f"{DAU_HET_HAN} ngoai {ten_ca} {e.timeout}"]
+        het = ngoai + [d for d in Path(kenh).read_text(encoding="utf-8", errors="replace").splitlines() if d.strip()]
+    finally:
+        os.unlink(kenh)
+    return rc, ra, het
 
 
 def dung_cay_tam(thay):
@@ -4855,7 +4913,7 @@ DOT_BIEN = [
     ("yml_doi_if_co_san_thanh_always", _yml("        if: ${{ runner.os != 'Windows' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n        run: python .github/checks/ci_phamvi_test.py\n", "        if: always()\n        run: python .github/checks/ci_phamvi_test.py\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
     ("yml_bo_if_co_san", _yml("        if: ${{ runner.os != 'Windows' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n        run: python .github/checks/ci_phamvi_test.py\n", "        run: python .github/checks/ci_phamvi_test.py\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
     ("yml_them_if_false_vao_buoc_gate_registry", _yml("      - name: test registry (phạm vi + các bộ chưa được nối)\n", "      - name: test registry (phạm vi + các bộ chưa được nối)\n        if: false\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
-    ("test_go_kiem_chung_ban_goc", _test('            if rc != 0 or co_dau_het_han' + '(ra):   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc', '            if False:\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc'), ("t97_harness_khong_cap_giet_khi_khong_co_bang_chung_duong",)),
+    ("test_go_kiem_chung_ban_goc", _test('            if rc != 0 or ' + 'het:   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc', '            if False:\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc'), ("t97_harness_khong_cap_giet_khi_khong_co_bang_chung_duong",)),
     # ---- y13: topology/dinh tuyen — moi khoa khac ngoai than run
     ("yml_gate_ops_runs_on_windows", (YML, lambda vb: thay_regex(vb, r"(\n  gate-ops:\n.*?\n    runs-on: )\$\{\{ matrix\.os \}\}", r"\1windows-latest")), ("y13_khoa_topology_cua_ci_yml_ngoai_than_run",)),
     ("yml_gate_ops_matrix_chi_windows", (YML, lambda vb: thay_regex(vb, r"(\n  gate-ops:\n.*?\n        os: )\$\{\{ fromJson\(needs\.chuan-bi\.outputs\.os\) \}\}", r"\1[windows-latest]")), ("y13_khoa_topology_cua_ci_yml_ngoai_than_run",)),
@@ -5252,10 +5310,14 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
     ("wp1599_p5_bo_chan_long", _test('if getattr(_TRONG_BOC, "sau", ' + "0):", "if False:"), _T56C),
     ("wp1599_p6_bo_ghi_dau", _test("            ghi_dau_het_han(e)\n            " + "raise\n", "            raise\n"), _T56C),
     ("wp1599_p7_nuot_het_han", _test("            ghi_dau_het_han(e)\n            " + "raise\n", "            ghi_dau_het_han(e)\n            return None\n"), _T56C),
-    ("wp1599_p9_phan_hang_bo_het_han", _test('    if co_dau_het_han(dau_ra):\n        return ' + '"HET_HAN"\n', ""), _T56D),
-    ("wp1599_p12_dau_khop_chuoi_con", _test("return any(d.startswith(DAU_HET_HAN " + '+ " ") for d in ra.splitlines())', "return DAU_HET_HAN in ra"), _T56D),
-    ("wp1599_p10_tom_tat_bo_dau", _test("return dau[:1] or " + "ra[-200:]", "return ra[-200:]"), _T56D),
-    ("wp1599_p11_ban_goc_bo_het_han", _test("if rc != 0 or co_dau_het_han" + "(ra):", "if rc != 0:"), _T56D),
+    ("wp1599_p9_phan_hang_bo_het_han", _test('    if het_han:\n        return ' + '"HET_HAN"\n', ""), _T56D),
+    ("wp1599_p12_dau_tu_van_ban", _test('    if het_han:\n        return ' + '"HET_HAN"\n', '    if het_han or any(d.startswith(DAU_HET_HAN) for d in dau_ra.splitlines()):\n        return "HET_HAN"\n'), _T56D),
+    ("wp1599_p13_han_ngoai_khong_bat", _test("        except subprocess.TimeoutExpired as e:\n            rc, ra = " + "None,", "        except ZeroDivisionError as e:\n            rc, ra = None,"), _T56D),
+    ("wp1599_p14_hang_tong_bo_uu_tien", _test('tong = "HET_HAN" if "HET_HAN" in xau ' + "else xau[0]", "tong = xau[0]"), _T56D),
+    ("wp1599_p15_bo_kenh_rieng", _test("    if kenh:\n        with open(kenh, " + '"a", encoding="utf-8") as f:', "    if False:\n        with open(kenh, \"a\", encoding=\"utf-8\") as f:"), _T56D),
+    ("wp1599_p16_nuot_loi_stderr_bo", _test("    except OSError:\n        " + "pass\n", "    except ZeroDivisionError:\n        pass\n"), _T56D),
+    ("wp1599_p10_tom_tat_bo_dau", _test("return list(het_han)[:1] or " + "ra[-200:]", "return ra[-200:]"), _T56D),
+    ("wp1599_p11_ban_goc_bo_het_han", _test("if rc != 0 or " + "het:   # wp1599", "if rc != 0:   # wp1599"), _T56D),
     # wp1448 (QUAN-SAT-G5) — dot bien RIENG cho tung chot moi cua hai dong bong (dac ta wp1448 r2, nghiem thu 3)
     ('bong_lot_vao_github_output', _ma('            print(dong, file=ra)\n', '            print(dong, file=open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") if env.get("GITHUB_OUTPUT") else ra)\n'), ("t110_dong_bong_khong_bao_gio_vao_output",)),
     ('bong_output_them_khoa_thu_sau', _ma('+ f"packet_loop={pl}\\n")\n', '+ f"packet_loop={pl}\\n" + "cong_cu=chay\\n")\n'), ("t110_dong_bong_khong_bao_gio_vao_output",)),
@@ -5339,19 +5401,23 @@ def chay_mot_dot_bien(ten, tep_va_ham, dich, chay=None):
     try:
         # điều kiện tiên quyết: ca đích XANH trên bản gốc (không thì lượt giết không quy được cho đột biến)
         for ten_ca in dich:
-            rc, ra = chay(ten_ca, goc)
-            if rc != 0 or co_dau_het_han(ra):   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien
-                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc (rc={rc}): {tom_tat_dau_ra(ra)[0]} {ra[-300:]}"
+            kq = chay(ten_ca, goc)
+            rc, ra, het = kq[0], kq[1], list(kq[2]) if len(kq) > 2 else []
+            if rc != 0 or het:   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien
+                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc (rc={rc}): {tom_tat_dau_ra(ra, het)[0]} {ra[-300:]}"
         vb = (goc / tep).read_text(encoding="utf-8")
         moi = ham(vb)
         (goc / tep).write_text(moi, encoding="utf-8")
         hang = []
         for ten_ca in dich:
-            rc, ra = chay(ten_ca, goc)
-            hang.append((ten_ca, phan_hang(rc, ra, ten_ca), tom_tat_dau_ra(ra)))
+            kq = chay(ten_ca, goc)
+            rc, ra, het = kq[0], kq[1], list(kq[2]) if len(kq) > 2 else []
+            hang.append((ten_ca, phan_hang(rc, ra, ten_ca, het), tom_tat_dau_ra(ra, het)))
         if all(h[1] == "GIET" for h in hang):
             return "GIET", ""
-        return [h[1] for h in hang if h[1] != "GIET"][0], "; ".join(f"{a}={b} {c}" for a, b, c in hang)
+        xau = [h[1] for h in hang if h[1] != "GIET"]
+        tong = "HET_HAN" if "HET_HAN" in xau else xau[0]   # wp1599 r2 (F12): het han o BAT KY ca dich nao thang hang tong
+        return tong, "; ".join(f"{a}={b} {c}" for a, b, c in hang)
     finally:
         shutil.rmtree(goc, ignore_errors=True)
 

@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 4,
+    "executor_attempts": 5,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -86,8 +86,8 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 1,
-  "limits_note": "executor 1/4 đã dùng (lượt 1 Claude bị chặn quyền); lượt 2 = Codex executor; review mã nay do Claude chỉ đọc; connector 0/2, PR Ubuntu CI 0/3",
+  "attempts_used": 2,
+  "limits_note": "executor 2/5 đã dùng (lượt 1 Claude chặn quyền; lượt 2 Codex .git chỉ đọc); lượt 3 = Codex phương án (A); connector 0/2, PR Ubuntu CI 0/3",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
     "planned:ops/specs/wp1521-r1/do/"
@@ -100,9 +100,21 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 4,
-      "ly_do": "lượt 1 (Claude Fable) bị harness chặn Edit tệp .claude/ (sensitive file), không sinh mã; chủ kho tính lượt ấy là 1 và cộng 1",
-      "nguon": "owner via Mission 2026-12-03 ~04:26Z"
+      "len": 5,
+      "lan": [
+        {
+          "tu": 3,
+          "len": 4,
+          "ly_do": "lượt 1 (Claude Fable) bị harness chặn Edit tệp .claude/ (sensitive file), không sinh mã; tính 1",
+          "nguon": "owner via Mission 2026-12-03 ~04:26Z"
+        },
+        {
+          "tu": 4,
+          "len": 5,
+          "ly_do": "lượt 2 (Codex) dừng preflight vì sandbox workspace-write gắn .git chỉ đọc, không sinh mã; tính 2. Lượt 3 theo phương án (A): Codex sửa không commit, điều phối đối chiếu sha256 git diff + tree rồi commit đúng cây với trailer tác giả Codex; không danger-full-access",
+          "nguon": "owner direct message in coordinator session 2026-12-03 ~05:27Z"
+        }
+      ]
     }
   },
   "transport_note": "launcher.py run -- codex exec (standalone clone); reviewer: claude -p --permission-mode default, read-only tools"

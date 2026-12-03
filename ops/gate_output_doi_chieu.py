@@ -2,7 +2,7 @@
 """Đối chiếu lời khai `gate_output` với tệp đánh giá và provenance — packet #1236, đặc tả `ops/specs/wp1236-r12.md` (sha256
 4589daf1…, chủ kho duyệt issuecomment-7063475061). Đợt A: module ĐỌC, chưa nối vào cổng nào (B: L8 ở `land_evidence_nguon`;
 C: D2b ở `kiem-dong-wp`). Cổng KHÔNG tự chứng minh gate đã đạt: nó chứng minh lời khai dương KHỚP một tệp
-`danh-gia-gate-output-<run>.txt` (đầu ra `danh_gia_gate.py` v1/v2/v3), và tệp ấy KHỚP provenance của đúng run (K1–K8).
+`danh-gia-gate-output-<run>.txt` (đầu ra `danh_gia_gate.py` v1–v4), và tệp ấy KHỚP provenance của đúng run (K1–K8).
 
 GIỚI HẠN (đặc tả `chua_do_duoc`): không đọc log thật — tệp đánh giá viết tay chép đúng băm log chỉ lật được `not_measured` thành
 `passed` trên job provenance đã ghi `success`; provenance và readback sửa tay được; readback không chứng minh người gõ là chủ kho;
@@ -13,6 +13,7 @@ CLI: kiem-tep <tệp> --provenance <thư mục> (rc 0 passed · 1 failed · 3 no
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -25,7 +26,11 @@ for _s in (sys.stdout, sys.stderr):
 
 BO_SINH = {"b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd": "v1",
            "539fed68fdd6bdeadb3b70b4ce998419b19afc408ba82bc4152b337d28010a24": "v2",
-           "0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf": "v3"}
+           "0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf": "v3",
+           "1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f": "v4"}
+BO_SINH_V4_PHU = {
+    "c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd",
+}
 CHECK_BAT_BUOC_TEN = ("gate (ubuntu-latest)", "gate-cong-cu-gop (ubuntu-latest)", "gate-ops (ubuntu-latest)",
                       "gate-packet-loop (ubuntu-latest)", "gate-registry (ubuntu-latest)")
 RE_DAU = re.compile(r"# Danh gia Gate output run ([0-9]+) attempt ([0-9]+) head ([0-9a-f]{40}) — .*\(danh_gia_gate\.py sha256 ([0-9a-f]{64})\)")
@@ -122,7 +127,8 @@ def kiem_tep(tep, thu_muc_provenance):
 
 
 def _kiem_tep(tep, thu_muc):
-    d, ly = doc_danh_gia(tep.read_bytes())                                                    # K1
+    byte = tep.read_bytes()
+    d, ly = doc_danh_gia(byte)                                                               # K1
     if d is None:
         return "not_measured", ly
     if d["bo_sinh"] not in BO_SINH:
@@ -135,6 +141,14 @@ def _kiem_tep(tep, thu_muc):
     if not (r.get("event") == "push" and r.get("loi_khai_rest_path") == ".github/workflows/ci.yml"):     # K3
         ly.append("khong_phai_run_land")
     go = moc.get("gate_output") if isinstance(moc.get("gate_output"), dict) else {}
+    if BO_SINH[d["bo_sinh"]] == "v4":
+        dg = go.get("danh_gia") if isinstance(go.get("danh_gia"), dict) else {}
+        if not (dg.get("trang_thai") == "passed"
+                and dg.get("sha256_tep") == hashlib.sha256(byte).hexdigest()
+                and dg.get("ten_tep") == tep.name):
+            ly.append("v4_khong_co_nguon_ci")
+        elif not isinstance(phu := dg.get("ci_provenance_sha256"), str) or phu not in BO_SINH_V4_PHU:
+            ly.append("v4_phu_thuoc_la")
     P = {}
     for q in (q for q in (go.get("jobs") if isinstance(go.get("jobs"), list) else []) if isinstance(q, dict)):
         ly += ["job_id_trung_provenance"] if q.get("job_id") in P else []
@@ -160,7 +174,7 @@ def _kiem_tep(tep, thu_muc):
             ly.append(f"ket_luan_lech:{k}")
         if not (isinstance(lg := ldd.get(k), dict) and str(lg.get("sha256")) == j["sha"]):         # K6
             ly.append(f"log_sha_lech:{k}")
-    v3 = BO_SINH[d["bo_sinh"]] == "v3"                                                        # K7
+    v3 = BO_SINH[d["bo_sinh"]] in ("v3", "v4")                                                # K7
     if any(s["v3"] != v3 for s in d["skip"].values()):
         ly.append("dong_skip_sai_phien_ban")
     tts = [j["tt"] for j in d["jobs"].values()]
@@ -294,6 +308,20 @@ def kiem_ho_so(du_lieu, thu_muc):
             hop_le = True
     if la_landed(du_lieu) and not hop_le:
         vp.append("$: landed_khong_loi_khai_gate_output")
+    return vp
+
+
+def kiem_v4(du_lieu, thu_muc):
+    """L8v4 dùng cùng lời khai, token và đường dẫn với L8, sau khi L8 đã đạt."""
+    vp = []
+    for duong, v in loi_khai(du_lieu):
+        if token(v) not in ("passed", "measured"):
+            continue
+        for t in tep_danh_gia(v):
+            p = _tep_trong(thu_muc, t)
+            d, _ = doc_danh_gia(p.read_bytes()) if p is not None else (None, [])
+            if d is None or BO_SINH.get(d["bo_sinh"]) != "v4":
+                vp.append(f"{duong}: bo_sinh_cu_sau_cutover:{t}")
     return vp
 
 

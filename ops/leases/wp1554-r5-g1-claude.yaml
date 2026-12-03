@@ -70,3 +70,5 @@ budget_ghi_chu: 'trần 10 theo dòng khai ADR-0055 hợp lệ (r5 giữ nguyên
 requires_live: false
 uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; packet chạm E5 (khai fail-closed) nên merge cần chủ kho audit đúng head.'
+da_bi_thay_the: wp1599-r1-g1-claude
+da_bi_thay_the_ghi_chu: 'packet wp1554 dừng theo điểm dừng của đặc tả r5 (#1554 issuecomment-7372156466); write set chuyển cho packet kế nhiệm wp1599 (#1599), lease wp1599-r1-g1-claude trên nhánh ops/wp1599-spec. Chủ kho duyệt băm wp1599 r1 981de869… ~08:5xZ 03-12-2026.'

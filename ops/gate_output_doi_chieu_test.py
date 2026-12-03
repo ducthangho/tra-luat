@@ -1849,6 +1849,18 @@ def w20_lstat_nem_o_ten_thuong():   # W02 (review lượt 1): lỗi `lstat` bơm
                 os.lstat = that
 
 
+@ca
+def w21_dung_muc_cli():   # W01 qua CLI `kiem-ho-so`: thư mục `<tên>-provenance` CÓ trong liệt kê cạnh hồ sơ mà nền mở nó ra thư mục provenance KHÁC (thư mục ấy đạt)
+    t = ten_tep("T-v3-pass")
+    with ho_so_tam() as thu:
+        sai, hs = thu.parent / "pr9001-sai-provenance", thu.parent / "pr9001-sai-land-evidence.yaml"
+        sai.mkdir(), (sai / t).write_bytes(b"x"), hs.write_text(f"moc_gate_output: measured — {t}\n", encoding="utf-8")
+        for seam, ly in ((contextlib.nullcontext, "danh_gia_khong_passed"), (lambda g: ntfs(g, tro={sai.name: thu.name}), "tep_danh_gia_khong_hop_le")):
+            with seam(thu.parent), contextlib.redirect_stdout(io.StringIO()) as ra:
+                rc = G().main(["kiem-ho-so", str(hs)])
+            bang(rc == 1 and f": {ly}:{t}" in ra.getvalue(), f"CLI, thu muc provenance {'duoi seam' if ly[0] == 't' else 'ngoai seam'}: rc={rc} {ra.getvalue()!r}")
+
+
 # ---------------------------------------------------------------- đột biến
 DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
     ("m1_bo_nhanh_skipped", '    if d["skip"]:\n        return "not_measured", ["co_job_skipped"]\n', "", "a115"),
@@ -2042,7 +2054,7 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
     ("w_ho_so_vong_qua_tep_trong", "if (p := _tep_trong(thu_muc, t)) is None:", "if (p := thu_muc / t if (thu_muc / t).is_file() else None) is None:", "w07"),
     ("w_ho_so_thu_muc_theo_nen", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w09"),
     ("w_ho_so_thu_muc_theo_nen_api", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w08"),
-    *((f"w_dung_muc_bo_rang_buoc_{c}", "if s and dem[s.st_dev, s.st_ino] == 1)", "if s)", c) for c in ("w13", "w14", "w15", "w16", "w17", "w18", "w19")),   # W01: MỘT phép bỏ ràng buộc, đo RIÊNG trên ca của từng đường vào
+    *((f"w_dung_muc_bo_rang_buoc_{c}", "if s and dem[s.st_dev, s.st_ino] == 1)", "if s)", c) for c in ("w13", "w14", "w15", "w16", "w17", "w18", "w19", "w21")),   # W01: MỘT phép bỏ ràng buộc, đo RIÊNG trên ca của từng đường vào
     ("w_dung_muc_walk_bo_chot", "        if not _ten(g).issuperset(thu + tep):", "        if False:", "w19"),
     ("w_module_sep_co_dinh", "is not None, sep=MODULE_SEP)]", 'is not None, sep="/")]', "w10"),
     ("w_v_bo_doi_cheo", '        dich = dich.replace("\\\\", "/")', "        pass", "w11"),

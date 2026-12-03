@@ -455,7 +455,7 @@ SCHEMA_KHAI_NIEM = {
                 "type": "object",
                 "properties": {"stt": {"type": "integer"}, "thuat_ngu": {"type": "string"},
                                "tu_noi": {"type": "string"}, "dinh_nghia": {"type": "string"}},
-                "required": ["stt", "thuat_ngu", "tu_noi", "dinh_nghia"],
+                "required": ["stt", "thuat_ngu", "dinh_nghia"],   # #1604: `tu_noi` vắng ⇒ "là" (quyết định chủ kho)
                 "additionalProperties": False,
             },
         },

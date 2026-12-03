@@ -1381,8 +1381,8 @@ def ca_cau_truc_docx_dat(m):
     _doc_hop_le(m, lam_docx(H, A, numbering=ngoai))
     # Từ nối dò CHỈ ở đầu khoản — "là" của một điểm nhãn ngoài `_RE_DIEM` (`A` — nhãn chỉ ngăn bằng khoảng trắng) không được thành từ nối cấp khoản.
     hoa = numbering(_lvl(0, "decimal", "%1.") + _lvl(1, "upperLetter", "%2"))
-    vb7, _, k7 = _doc_hop_le(m, lam_docx(H, p_docx("Thiết bị gồm", 1), p_docx("máy là công cụ.", 1, 1), numbering=hoa))
-    bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Thiết bị gồm\nA máy", "dinh_nghia": "công cụ."}], vb7, k7) == [1],
+    vb7, _, k7 = _doc_hop_le(m, lam_docx(H, p_docx("Thiết bị như sau", 1), p_docx("máy là công cụ.", 1, 1), numbering=hoa))
+    bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Thiết bị như sau\nA máy", "dinh_nghia": "công cụ."}], vb7, k7) == [1],
          "tu noi cua diem bi lay lam tu noi cap khoan")
     # Dấu nối không ngắt và tab căn lề (r7 F6) là chữ hiển thị.
     _, cap8, _ = _doc_hop_le(m, lam_docx(H, p_tho('<w:r><w:t>Hồ sơ là tài</w:t><w:noBreakHyphen/><w:t>liệu</w:t><w:ptab/>'
@@ -2450,10 +2450,15 @@ def ca_wp1604_tu_noi(m):
     # Từ nối ngoài danh sách cho phép: giữ nguyên định nghĩa (không cắt), để bộ so chặn.
     la = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "tu_noi": "được hiểu là", "dinh_nghia": "được hiểu là y."}])
     bang(la[0]["dinh_nghia"] == "được hiểu là y.", f"tu noi ngoai TU_NOI khong duoc cat: {la}")
-    # Model phải khai `tu_noi`.
+    # Schema nhận `tu_noi` (chuỗi); vắng vẫn hợp lệ (⇒ "là"), sai kiểu thì dừng.
     try:
-        m.kiem_schema({"khai_niem": [{"stt": 1, "thuat_ngu": "X", "dinh_nghia": "y"}]}, m.SCHEMA_KHAI_NIEM)
-        bang(False, "schema phai doi tu_noi")
+        m.kiem_schema({"khai_niem": [{"stt": 1, "thuat_ngu": "X", "tu_noi": "gồm", "dinh_nghia": "y"},
+                                     {"stt": 2, "thuat_ngu": "Z", "dinh_nghia": "t"}]}, m.SCHEMA_KHAI_NIEM)
+    except m.Dung as e:
+        bang(False, f"schema phai nhan tu_noi va cho phep vang: {e}")
+    try:
+        m.kiem_schema({"khai_niem": [{"stt": 1, "thuat_ngu": "X", "tu_noi": 1, "dinh_nghia": "y"}]}, m.SCHEMA_KHAI_NIEM)
+        bang(False, "tu_noi khong phai chuoi phai dung")
     except m.Dung:
         pass
 
@@ -2484,7 +2489,8 @@ DOT_BIEN = [
     ('wp1604_vang_khong_phai_la', ('tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or "là").split())', 'tu = " ".join(m.group(1).split()), " ".join(str(k.get("tu_noi") or m.group(1)).split())'), 'ca_wp1604_tu_noi'),
     ('wp1604_khong_cat_tu_noi', ('            if m:\n                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()', '            pass'), 'ca_wp1604_tu_noi'),
     ('wp1604_cat_ngoai_danh_sach', ('        if tu in TU_NOI:\n', '        if True:\n'), 'ca_wp1604_tu_noi'),
-    ('wp1604_schema_khong_doi_tu_noi', ('"required": ["stt", "thuat_ngu", "tu_noi", "dinh_nghia"]', '"required": ["stt", "thuat_ngu", "dinh_nghia"]'), 'ca_wp1604_tu_noi'),
+    ('wp1604_schema_thieu_tu_noi', ('                               "tu_noi": {"type": "string"}, "dinh_nghia"', '                               "dinh_nghia"'), 'ca_wp1604_tu_noi'),
+    ('wp1604_schema_tu_noi_khong_kieu', ('"tu_noi": {"type": "string"}', '"tu_noi": {}'), 'ca_wp1604_tu_noi'),
     ('wp1604_vang_khong_gop', ('        tu = " ".join(str(k.get("tu_noi") or "là").split())\n', '        tu = str(k.get("tu_noi") or "là")\n'), 'ca_wp1604_tu_noi'),
     ('wp1525_thu_hoi_khong_dong_ong', ('        buoc(f"dong ong {ten}", muc["ong"].close)', '        pass'), 'ca_r35_lop_loi'),
     # r45 (lượt 44): hợp đồng vòng đời bộ chạy extract — mỗi chốt một đột biến.

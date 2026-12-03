@@ -301,3 +301,5 @@ review_calls_limit: 50
 review_calls_used_truoc: 49
 inference_calls_limit: 0
 review_calls_ghi_chu: 'Tong da dung 49/49 toi r49 (loi goi 49 = review offline luot 48 tren b21a652). Chu kho 03-12-2026 sau luot 48: Sua 1 so, tran 50 - mot luot review offline cuoi tren dung head land. Lop can-tai-nguyen-doc-nguon chuyen Issue #1571 (mien tru chu kho #1525 comment 7210498899).'
+da_bi_thay_the: llm-khoan-docx-r51-g1-claude
+da_bi_thay_the_ly_do: 'Review offline luot 49 (loi goi 50, tran het); revision r51 (ops/specs/llm-khoan-docx-r51.md): va lop P3 dinh-dang-ho-so-review, nghiem thu bang audit nguoi.'

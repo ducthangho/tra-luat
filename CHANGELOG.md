@@ -119,6 +119,8 @@
 - r49 (sau review offline lượt 47, đặc tả `ops/specs/llm-khoan-docx-r49.md`): docstring bộ duyệt khối `.docx` liệt kê đủ
   các nhánh (đoạn, bảng, `w:sdt`, `w:customXml`, metadata bỏ qua, khối lạ); trần review 49.
 - r50 (sau review offline lượt 48, đặc tả `ops/specs/llm-khoan-docx-r50.md`): mục nghiệm thu ghi đúng trần review hiện hành 50.
+- r51 (sau review offline lượt 49, đặc tả `ops/specs/llm-khoan-docx-r51.md`): hồ sơ review lượt 48 bỏ dấu cách cuối dòng
+  (`git diff --check` sạch); trần review 50 đã hết, head nghiệm thu bằng audit người của chủ kho.
 
 # ★ (chưa phát hành) — packet #1514 LLM-RANH-GIOI-KHOAN r1: chặn bảo thủ các lỗ ranh giới khoản còn nợ (#1512)
 

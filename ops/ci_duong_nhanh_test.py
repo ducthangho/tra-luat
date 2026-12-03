@@ -2471,10 +2471,22 @@ def t56d_phan_hang_het_han_khong_thanh_giet():
         bang(loi is None, f"stderr hong khong duoc lam ghi_dau nem ({loi}) — phai nhuong cho ngoai le het han goc")
         bang(Path(kenh).read_text(encoding="utf-8").splitlines() == [f"{DAU_HET_HAN} lenh-gia 7"],
              f"dau phai vao kenh du stderr hong: {Path(kenh).read_text(encoding='utf-8')!r}")
+        Path(kenh).write_text("", encoding="utf-8")
+        with mock.patch.dict(os.environ, {BIEN_KENH_HET_HAN: kenh}):   # r3: ten lenh mang byte khong giai ma duoc (surrogateescape)
+            try:
+                ghi_dau_het_han(subprocess.TimeoutExpired(["/x/l\udcffenh"], 7))
+                loi = None
+            except Exception as ex:
+                loi = type(ex).__name__
+        bang(loi is None and Path(kenh).read_text(encoding="utf-8").startswith(f"{DAU_HET_HAN} l"),
+             f"ten lenh co surrogate van phai ghi dau, khong nem ({loi}): {Path(kenh).read_text(encoding='utf-8')!r}")
     finally:
         os.unlink(kenh)
     # chay_con: doc kenh do tien trinh con ghi; han ngoai het => dong `ngoai`
+    kenh_da_cap = []
+
     def run_con_ghi(argv, **kw):
+        kenh_da_cap.append(kw["env"][BIEN_KENH_HET_HAN])
         Path(kw["env"][BIEN_KENH_HET_HAN]).write_text(dau + "\n", encoding="utf-8")
         return subprocess.CompletedProcess(argv, 3, b"DO:x:y\n", b"")
     def run_het_han(argv, **kw):
@@ -2482,6 +2494,7 @@ def t56d_phan_hang_het_han_khong_thanh_giet():
     with mock.patch.object(subprocess, "run", run_con_ghi):
         kq = chay_con("t56_dau_do_bi_bat_tren_duong_nhanh", ROOT_THAT)
     bang(kq[0] == 3 and kq[2] == [dau], f"chay_con phai tra dau doc tu kenh: {kq!r}")
+    bang(len(kenh_da_cap) == 1 and not Path(kenh_da_cap[0]).exists(), f"chay_con phai xoa tep kenh sau khi doc: {kenh_da_cap}")
     with mock.patch.object(subprocess, "run", run_het_han):
         try:
             kq = chay_con("t56_dau_do_bi_bat_tren_duong_nhanh", ROOT_THAT)
@@ -4620,7 +4633,7 @@ def ghi_dau_het_han(e):
     dong = f"{DAU_HET_HAN} {Path(str(lenh)).name} {e.timeout}"
     kenh = os.environ.get(BIEN_KENH_HET_HAN)
     if kenh:
-        with open(kenh, "a", encoding="utf-8") as f:
+        with open(kenh, "a", encoding="utf-8", errors="replace") as f:   # r3: ten lenh co surrogate khong duoc nem thay het han
             f.write(dong + "\n")
             f.flush()
             os.fsync(f.fileno())
@@ -5315,6 +5328,8 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
     ("wp1599_p13_han_ngoai_khong_bat", _test("        except subprocess.TimeoutExpired as e:\n            rc, ra = " + "None,", "        except ZeroDivisionError as e:\n            rc, ra = None,"), _T56D),
     ("wp1599_p14_hang_tong_bo_uu_tien", _test('tong = "HET_HAN" if "HET_HAN" in xau ' + "else xau[0]", "tong = xau[0]"), _T56D),
     ("wp1599_p15_bo_kenh_rieng", _test("    if kenh:\n        with open(kenh, " + '"a", encoding="utf-8") as f:', "    if False:\n        with open(kenh, \"a\", encoding=\"utf-8\") as f:"), _T56D),
+    ("wp1599_p17_kenh_ma_hoa_nghiem", _test('encoding="utf-8", ' + 'errors="replace") as f:   # r3', 'encoding="utf-8") as f:   # r3'), _T56D),
+    ("wp1599_p18_bo_xoa_kenh", _test("    finally:\n        os.unlink(" + "kenh)\n    return rc, ra, het", "    finally:\n        pass\n    return rc, ra, het"), _T56D),
     ("wp1599_p16_nuot_loi_stderr_bo", _test("    except OSError:\n        " + "pass\n", "    except ZeroDivisionError:\n        pass\n"), _T56D),
     ("wp1599_p10_tom_tat_bo_dau", _test("return list(het_han)[:1] or " + "ra[-200:]", "return ra[-200:]"), _T56D),
     ("wp1599_p11_ban_goc_bo_het_han", _test("if rc != 0 or " + "het:   # wp1599", "if rc != 0:   # wp1599"), _T56D),

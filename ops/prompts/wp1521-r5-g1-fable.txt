@@ -1,0 +1,24 @@
+Bạn là EXECUTOR (Claude Fable 5.2) cho packet wp1521 (#1521, Mission #1172) của kho ducthangho/tra-luat. Trả lời bằng tiếng Việt. Bạn KHÔNG phải reviewer, KHÔNG phải điều phối.
+
+ĐỌC TRƯỚC (đọc tệp, không theo trí nhớ): CLAUDE.md; .claude/skills/work-packet/SKILL.md; docs/PROTOCOL_DA_PHIEN.md (§3.2, §4, §7, §8, §8.3, §12); docs/adr/0060-dieu-kien-merge-va-moc-ready.md (đủ M1–M12), docs/adr/0062-*.md, docs/adr/0063-*.md.
+
+CHỈ THỊ CHỦ KHO 26-11 — VÁ THEO LỚP (bắt buộc, §8.3 + ADR-0060 M2): trước khi viết mã cho mỗi chốt, tự liệt kê MỌI đường vào của lớp lỗi mà chốt ấy canh; đóng cả lớp bằng một thay đổi chung; mỗi đường một ca khoá và một đột biến riêng. Vá riêng từng biểu hiện thì phải ghi lý do cơ chế. Một lớp chỉ được khai ĐÃ VÁ khi mọi biểu hiện trong phạm vi đã đóng, không sinh biểu hiện mới cùng cơ chế, không còn phần chưa đo; thiếu quan sát, cắt acceptance, đẩy ra ngoài scope KHÔNG tính là vá. Không tự ghi nợ P3. Lớp nào lặp từ 3 lần (§12) ⇒ dừng, ghi handoff để điều phối hỏi chủ kho.
+
+NGUỒN SỰ THẬT (xác minh theo BĂM, không theo tên nhánh; lệch ⇒ DỪNG):
+- Đặc tả: ops/specs/wp1521-r1/SPEC.md tại commit 2b1b98fb3b3943e3c6c6b93ed02aaa55a65d210d, sha256 6a7ff139ad6b2987ab982c9731ea43d291dbd10d6124944c08a9c5125e937efd. Đọc bằng `git show 2b1b98fb3b3943e3c6c6b93ed02aaa55a65d210d:ops/specs/wp1521-r1/SPEC.md` rồi băm.
+- Lease: ops/leases/wp1521-r5-g1-claude.yaml trên nhánh ops/wp1521-r1 (điều phối cho commit ở lời giao việc). Đối chiếu spec_hash, write_set, base_sha, hạn.
+- Base nghiệm thu = base_sha của lease (origin/master lúc cấp lease). Bạn đứng ở nhánh agent/wp1521-r5-g1-fable tạo từ base ấy.
+
+ĐO LẠI TRƯỚC KHI CODE (đặc tả soạn trên 437257a; master đã đi tiếp qua B2 #1494 và PR2 #1463):
+- Các số dòng trong mục "Số đo" của đặc tả là số TẠI 437257a; tại base mới lệch ~8 dòng. Mọi neo khác đo được: `KHE_1460`, `quet_bien`, bốn ca `*quet-bien-de-quy-*`, ba mutant `f02r3-*`, `ca_wp1460`, bộ tổng hợp `for _t, _ok in ca_wp1460().items()`, ca `wp1460-hop-dong-lenh-kiem-480-va-dot-bien-249`, `_lk_som`, `fetch-depth: 0` và `CI_DANG_KY_GOC/SU_KIEN` của gate-registry.
+- Đo lại số đếm A/B (ca/mutant) và ánh xạ mutant→ca đích (2(f) của đặc tả: 4/3, 2/2, 2/1). Lệch với đặc tả ⇒ DỪNG, ghi vào HANDOFF, không tự sửa đặc tả.
+
+PHẠM VI: đúng write set — .claude/dev/ci_dang_ky_test.py, cộng tệp đo tuỳ chọn ops/specs/wp1521-r1/do/khe-<nền>.txt. Không tệp nào khác. Việc ngoài phạm vi ⇒ dừng, ghi handoff.
+
+CÁCH LÀM: theo đúng Hợp đồng và Nghiệm thu 1–6 của đặc tả. Mỗi chốt mới có ca riêng và đột biến riêng (bản sao tạm, tên tệp riêng, tắt bytecode, phân hạng bằng TinHieuChotCa neo tên ca; chết vì lỗi vô can = tín dụng giả). Tự liệt kê MỌI đường vào của từng lớp lỗi trước khi vá (CLAUDE.md: "vá đúng chỗ được chỉ rồi bỏ sót đường thứ ba"). Đo nền origin/master trước khi nghi bản vá: Ruff F delta = 0 (`python3 -m ruff check --select F`, ruff ghim 0.15.15); `python .claude/dev/ci_dang_ky_test.py --chay` so theo TÊN, A/B dựng trong MỘT lệnh. `git config core.abbrev 7`. Đo `git diff --numstat <base_sha>` trước khi kết thúc (trần ≤ 6 tệp / ≤ 450 dòng thêm; vượt ⇒ DỪNG, không cắt ca/đột biến).
+
+BỔ SUNG CHỦ KHO 26-11 (hậu kiểm ADR-0060 của B2): (1) không tự ghi nợ — P2 phải vá; P3 chỉ được miễn bằng comment chủ kho có dòng `mien_p3: <H> <tập>`, không phải việc của executor; (2) nghiệm thu nào chưa đo được thì ghi vào HANDOFF trong trường `nghiem_thu` với trạng thái thật (`not_measured` + lý do), không bỏ ra ngoài; (3) luật thắng tiền lệ — gặp mâu thuẫn giữa luật (đặc tả/protocol/ADR) và cách một packet trước đã làm thì theo luật và ghi lại.
+
+CẤM: push, mở PR, gọi Codex, dispatch workflow, sửa ngoài write set, viết nguyên văn dấu bỏ-qua-CI trong commit message, đọc/in bí mật.
+
+GIAO NỘP: commit(s) trên nhánh agent/wp1521-r5-g1-fable (KHÔNG push), cộng tệp HANDOFF.yaml ở NGOÀI kho (đường dẫn điều phối cho) gồm: H và tree; numstat; kết quả `--chay` N/N kèm số bỏ qua; bảng đột biến n/n với tên ca đích; Ruff delta (nền/head); danh sách tự liệt kê đường vào của từng lớp; mọi chỗ lệch đặc tả đã đo; việc còn lại.

@@ -85,6 +85,7 @@ HELP_K = "(K0–K7 và K2b, không state)"
 HELP_D = "(D1–D4 + D2b #1236, không state)"
 V2 = 'def cmd_kiem_merge_v2(a, state_dir):\n    thieu = []\n    _dk("K0 a", None, thieu)\n    _dk("K8 b", None, thieu)'
 PHU = 'def _phu_wp1610(*a):\n    a[0].append("D5 moi")'
+PHU2 = 'def _phu2_wp1610(ds):\n    ds.append("D2c moi")'
 
 
 def kdd(ly_do):
@@ -200,6 +201,12 @@ CA = [
     ("C81", "R5", "help kiem-dong-wp thiếu D2b", sua(PL, HELP_D, "(D1–D4 #1236, không state)"), hai(("R2", HD), ("R5", HD), co="`D1–D4`"), ("M77",)),
     ("C82", "R5", "protocol không còn lời khai D", sua(PRO, "D1–D4 và D2b", "các chốt D"), mot(None, PRO, "R5"), ("M78",)),
     ("C83", "R5", "protocol không còn lời khai K", lambda d: ghi(d, PRO, doc(d, PRO).replace("K0–K7 và K2b", "các chốt K")), mot(None, PRO, "R5"), ("M78",)),
+    # ---- thêm sau review lượt 3 (Q11): mệnh đề mà sai thì lọt im lặng, và dạng đã bỏ khỏi danh sách cho phép
+    ("C85", "R1", "chuyền danh sách thiếu qua hai tầng hàm", nhieu(sua(PL, D2B, "        _phu2_wp1610(thieu)\n" + D2B), them(PL, PHU2)), lech("D", "'D2c'"), ("M79",)),
+    ("C86", "R1", "chuyền danh sách thiếu bằng từ khoá", sua(PL, "        _d2b(root, bb, thieu)", "        _d2b(root, bb, thieu=thieu)"), kdd("ngoài danh sách cho phép"), ("M80",)),
+    ("C87", "R1", "danh sách thiếu làm toán hạng của not", sua(PL, D2, "        if not thieu:\n            pass\n" + D2), kdd("ngoài danh sách cho phép"), ("M81",)),
+    ("C88", "R2", "cùng một lời khai lệch hai lần trong một nguồn", moi("Thử: K0–K7 một.\n\nLại: K0–K7 hai."), hai(("R2", CA_MOI), co="`K0–K7` (2 lần)"), ("M82",)),
+    ("C89", "R4", "tệp tuỳ chọn AGENTS.md vắng", xoa("AGENTS.md"), xanh(nguon=-1), ("M83",)),
     # ---- tích hợp
     ("C84", "TH", "cây đã làm, nguyên trạng", lambda d: None, xanh(), ("M13", "M15", "M17", "M19", "M20", "M21", "M22", "M28", "M31", "M35", "M42", "M45", "M60")),
 ]
@@ -288,12 +295,12 @@ DOT_BIEN = [
     ("M12", "R1", "_dk nhãn rỗng ghi vào danh sách thiếu thì bỏ qua", db('raise KhongDo(f"{cho}: {GOM} nhãn rỗng mà ghi vào danh sách thiếu")', "pass")),
     ("M13", "R1", "_dk nhãn rỗng luôn là không đo được", db("            if n.args[0].value:\n", "            if True:\n")),
     ("M14", "R1", "nhãn phải có dấu cách theo sau", db(r'RE_NHAN_DAU = re.compile(r"([A-Z][0-9]+[a-z]?)(?: |\Z)")', 'RE_NHAN_DAU = re.compile(r"([A-Z][0-9]+[a-z]?) ")')),
-    ("M15", "R1", "không gom nhãn từ _dk", db("            if n.args[0].value:\n", "            if False:\n")),
+    ("M15", "R1", "nhãn của _dk không vào tập chốt", db("            if n.args[0].value:\n", "            if False:\n")),
     ("M16", "R1", "gom mọi chuỗi hằng mở bằng nhãn, không theo lời gọi", db("        cho = f\"{ten} dòng {getattr(n, 'lineno', '?')}\"\n",
                                                                      "        cho = f\"{ten} dòng {getattr(n, 'lineno', '?')}\"\n        if isinstance(n, ast.Constant) and isinstance(n.value, str) and (m0 := RE_NHAN_DAU.match(n.value)) and m0.group(1)[0] == chu:\n            nhan.add(m0.group(1))\n")),
     ("M17", "R1", "không gom nhãn từ append/extend", db("                _nhan(_chuoi_dau(ong.args[0]), chu, cho, nhan)\n", "")),
     ("M18", "R1", "gán danh sách thiếu bằng giá trị bất kỳ", db("    return isinstance(gt, ast.List) and not gt.elts", "    return True")),
-    ("M19", "R1", "bỏ nhánh cho phép: điều kiện (if, not)", db("if isinstance(n.ctx, ast.Load) and (isinstance(cha, (ast.If, ast.While))", "if False and (isinstance(cha, (ast.If, ast.While))")),
+    ("M19", "R1", "bỏ nhánh cho phép: điều kiện của if", db("if isinstance(n.ctx, ast.Load) and isinstance(cha, ast.If) and cha.test is n:", "if False:")),
     ("M20", "R1", "bỏ nhánh cho phép: lặp (for, comprehension)", db("if isinstance(n.ctx, ast.Load) and isinstance(cha, (ast.For, ast.comprehension)) and cha.iter is n:", "if False:")),
     ("M21", "R1", "bỏ nhánh cho phép: chuyền cho _dk", db("n in cha.args and cha.func.id == GOM:", "n in cha.args and False:")),
     ("M22", "R1", "không lần theo hàm nhận danh sách thiếu", db("                _gom(ham, cha.func.id, chu, ts[cha.args.index(n)], da_xem, nhan)\n", "")),
@@ -354,6 +361,11 @@ DOT_BIEN = [
     ("M75", "R4", "quét mọi *.md dưới docs/", db('adr.rglob("*.md")', '(root / "docs").rglob("*.md") if p != proto')),
     ("M76", "R4", "quét cả ops/", db('    ds += [root / t for t in ("CLAUDE.md"', '    ds += sorted((root / "ops").rglob("*.md"))\n    ds += [root / t for t in ("CLAUDE.md"')),
     ("M77", "R5", "bỏ R5 ở help", db('for ten in (f"{TEP_CONG}#help:{lenh}", PROTO):', "for ten in (PROTO,):")),
+    ("M79", "R1", "chỉ lần theo danh sách thiếu một tầng hàm", db("    if (ten, ds) in da_xem:\n", "    if (ten, ds) in da_xem or len(da_xem) >= 2:\n")),
+    ("M80", "R1", "chuyền danh sách thiếu bằng từ khoá thì bỏ qua", db('            raise KhongDo(f"{cho}: danh sách thiếu {ds} được dùng theo cách ngoài danh sách cho phép")', '            if isinstance(cha, ast.keyword):\n                continue\n            raise KhongDo(f"{cho}: danh sách thiếu {ds} được dùng theo cách ngoài danh sách cho phép")')),
+    ("M81", "R1", "cho phép danh sách thiếu làm toán hạng của not", db("if isinstance(n.ctx, ast.Load) and isinstance(cha, ast.If) and cha.test is n:", "if isinstance(n.ctx, ast.Load) and (isinstance(cha, ast.If) and cha.test is n or isinstance(cha, ast.UnaryOp) and isinstance(cha.op, ast.Not)):")),
+    ("M82", "R2", "dòng R2 không ghi số lần", db("`{nv}` ({so} lần) không bằng", "`{nv}` không bằng")),
+    ("M83", "R4", "tệp gốc tuỳ chọn thành bắt buộc", db('if (root / t).exists() or (root / t).is_symlink()]', "if True]")),
     ("M78", "R5", "bỏ R5 ở protocol", db('for ten in (f"{TEP_CONG}#help:{lenh}", PROTO):', 'for ten in (f"{TEP_CONG}#help:{lenh}",):')),
 ]
 
@@ -369,7 +381,7 @@ def ky_md(k):
         ds = "; ".join(f"`{luat}` tại `{nguon}`" for luat, nguon in k[1])
         return f"đúng {len(k[1])} dòng: {ds}" + (f"; stderr chứa {bt(k[2])}" if k[2] else "")
     _, a, b, d = k
-    cong = [x for x in (f"khớp K +{a}" if a else "", f"khớp D +{b}" if b else "", f"nguồn +{d}" if d else "") if x]
+    cong = [x for x in (f"khớp K +{a}" if a else "", f"khớp D +{b}" if b else "", f"nguồn {d:+d}" if d else "") if x]
     return "xanh; dòng tóm tắt " + (", ".join(cong) if cong else "bằng cây đã làm")
 
 

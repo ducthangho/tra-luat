@@ -111,7 +111,7 @@ def _gom(ham, ten, chu, ds, da_xem, nhan):
             ong = cha_cua.get(id(cha))
             if isinstance(n.ctx, ast.Store) and _gan_rong(n, cha, ong):
                 continue
-            if isinstance(n.ctx, ast.Load) and (isinstance(cha, (ast.If, ast.While)) and cha.test is n or isinstance(cha, ast.UnaryOp) and isinstance(cha.op, ast.Not)):
+            if isinstance(n.ctx, ast.Load) and isinstance(cha, ast.If) and cha.test is n:
                 continue
             if isinstance(n.ctx, ast.Load) and isinstance(cha, (ast.For, ast.comprehension)) and cha.iter is n:
                 continue

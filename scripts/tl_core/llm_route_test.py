@@ -2620,6 +2620,32 @@ def ca_wp1604_luot1(m):
             bang((m.chot_truoc_model("bất kỳ", _k) is None) == (not _thieu), f"chot truoc model lech {_lt!r} {_diem!r}")
 
 
+def ca_wp1604_luot5(m):
+    """#1604 r5 (lượt 5 F2, chủ kho chọn sau checkpoint): bước chuẩn bị văn bản trước model gom về `van_ban_truoc_model` —
+    mỗi bước có đột biến riêng chết tại đây; token từ nối trong cụm trích dẫn không được đếm."""
+    import unicodedata as _ud
+    nfd = _ud.normalize("NFD", "Hồ sơ là tài liệu.")
+    bang(nfd != "Hồ sơ là tài liệu.", "fixture NFD phai khac NFC")
+    vb, loi = m.van_ban_truoc_model("Điều 3. Giải thích từ ngữ\n1. " + nfd)
+    bang(loi is None and vb == "Điều 3. Giải thích từ ngữ\n1. Hồ sơ là tài liệu.", f"than NFD phai thanh NFC va dat: {vb!r} {loi!r}")
+    bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Hồ sơ", "dinh_nghia": "tài liệu."}], vb) == [], "van ban NFC tra ve phai so dat")
+    bang(m.van_ban_truoc_model("")[1] == "van ban rong", f"van ban rong phai chan: {m.van_ban_truoc_model('')!r}")
+    _la = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài\u200b liệu.")[1]
+    bang(_la is not None and "khong doc an toan" in _la, f"ky tu ngoai danh sach (duong tho) phai chan: {_la!r}")
+    # Đường cấu trúc .docx: chốt ký tự không áp lên văn bản (ranh giới từ cấu trúc), chỉ còn chốt hai vế trên khoản.
+    bang(m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài\u200b liệu.", [(1, "Hồ sơ là tài liệu.")])[1] is None,
+         "duong cau truc khong ap chot ky tu len van ban")
+    _k = m.van_ban_truoc_model("Điều 3.\n1. Hồ sơ là tài liệu.\n2. Tỷ số được tính bằng phép chia.")[1]
+    bang(_k is not None and "[2]" in _k, f"khoan khong tu noi phai chan truoc model: {_k!r}")
+    bang(m.so_dieu_tu_tieu_de("Đie\u0302\u0300u 3. Giải thích từ ngữ") == "3", "tieu de NFD phai doc duoc so Dieu")
+    # Lượt 5 F2 ý 2: token trong cụm trích dẫn (nháy cong lẫn thẳng) không tính vào phép đếm token duy nhất.
+    for _cau in ("Hồ sơ gồm mục mang tên “là bản chính”.", 'Hồ sơ gồm mục mang tên "là bản chính".'):
+        bang(m._dem_ung_vien(_cau) == 1, f"token trong trich dan bi dem: {_cau!r} -> {m._dem_ung_vien(_cau)}")
+        _dn = _cau[len("Hồ sơ gồm "):]
+        bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": "gồm", "dinh_nghia": _dn}], "Điều 3.\n1. " + _cau) == [],
+             f"khoan gom co 'la' trong trich dan phai dat: {_cau!r}")
+
+
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
       ca_400_khac_thi_dung, ca_ket_noi_chuyen_duong, ca_sub_loi_sau_khoi_chay_thi_dung, ca_sub_go_key_va_cat_ngu_canh,
       ca_sub_sai_model_thi_dung, ca_het_duong, ca_tu_choi_thi_dung, ca_schema_sai_thi_dung,
@@ -2633,7 +2659,7 @@ CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_
       ca_ngoac_goi_tat, ca_tron_co_so_va_mat_so, ca_khoan_bao_gom_bi_chan, ca_auth_sai_kieu,
       ca_usage_thieu_truong, ca_ranh_gioi_luot4, ca_sau_khoi_chay_khong_chuyen, ca_nguon_mo_ho_luot8, ca_wp1514, ca_wp1514_luot2, ca_wp1514_luot3, ca_wp1514_luot4, ca_wp1514_luot5, ca_wp1514_luot6, ca_wp1514_luot7, ca_wp1514_luot9, ca_cau_truc_docx_dat, ca_cau_truc_docx_chan, ca_cau_truc_docx_bang, ca_cau_truc_docx_diem_gach,
       ca_cau_truc_docx_abstract_id, ca_cau_truc_docx_numbering_ten_khac, ca_cau_truc_docx_rels_part_chinh,
-      ca_wp1604_tu_noi, ca_wp1604_lop_quet, ca_wp1604_luot1]
+      ca_wp1604_tu_noi, ca_wp1604_lop_quet, ca_wp1604_luot1, ca_wp1604_luot5]
 
 # (tên, (chuỗi gốc, chuỗi thay), ca đích PHẢI đỏ bằng TinHieuChotCa)
 
@@ -3039,8 +3065,8 @@ DOT_BIEN = [
     ("bo_hai_ve_khac_rong_luot4", ("    return (m, tn, dn) if any(c.isalnum() for c in tn) and any(c.isalnum() for c in dn_nd) else None", "    return (m, tn, dn)"),
      "ca_ranh_gioi_luot4"),
     ("tu_noi_trong_diem", ("        if dau and _RE_DIEM.match(ln.strip()):\n            break\n", ""), "ca_ranh_gioi_luot4"),
-    ("bom_khong_go", ('    dong = next((ln for ln in str(van_ban).lstrip("\\ufeff").splitlines() if ln.strip()), "")',
-                      '    dong = next((ln for ln in str(van_ban).splitlines() if ln.strip()), "")'), "ca_bom_tieu_de"),
+    ("bom_khong_go", ('    dong = next((ln for ln in chuan_nfc(van_ban).lstrip("\\ufeff").splitlines() if ln.strip()), "")',
+                      '    dong = next((ln for ln in chuan_nfc(van_ban).splitlines() if ln.strip()), "")'), "ca_bom_tieu_de"),
     ("nhan_0_token", ('    if u is None or not (u["input"] or u["output"]):\n        raise Dung(',
                       '    if False:\n        raise Dung('), "ca_sub_stop_reason_va_kieu"),
     ("usage_bu_0_khi_thieu", ('        if "inputTokens" not in v or "outputTokens" not in v:\n            return None\n', ""),
@@ -3092,6 +3118,15 @@ DOT_BIEN = [
     ("wp1604_l4_diem_doan_nhan", ("    if len(k) > 3:\n        dn_nd =", "    if False:\n        dn_nd ="), "ca_wp1604_luot1"),
     ("wp1604_l4_bo_chu_diem", ("            khoan[-1][3].append(chu)\n", ""), "ca_wp1604_luot1"),
     ("wp1604_l4_diem_kem_nhan", ('        dn_nd = "\\n".join([dong[0], *k[3]])', '        dn_nd = "\\n".join(dong)'), "ca_wp1604_luot1"),
+    ("wp1604_l5_bo_nfc", ("    vb = chuan_nfc(van_ban)\n    if not vb:", "    vb = str(van_ban)\n    if not vb:"), "ca_wp1604_luot5"),
+    ("wp1604_l5_bo_rong", ('    if not vb:\n        return vb, "van ban rong"', '    if False:\n        return vb, "van ban rong"'), "ca_wp1604_luot5"),
+    ("wp1604_l5_bo_ky_tu", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
+    ("wp1604_l5_ky_tu_ca_cau_truc", ("    if khoan is None:\n        la = vuot_ngan_sach(vb)", "    if True:\n        la = vuot_ngan_sach(vb)"), "ca_wp1604_luot5"),
+    ("wp1604_l5_bo_chot", ("    return vb, chot_truoc_model(vb, khoan)", "    return vb, None"), "ca_wp1604_luot5"),
+    ("wp1604_l5_tieu_de_khong_nfc", ('chuan_nfc(van_ban).lstrip("\\ufeff")', 'str(van_ban).lstrip("\\ufeff")'), "ca_wp1604_luot5"),
+    ("wp1604_l5_dem_trong_trich", ('    ngoai = "".join(c if not trong else " " for _, c, trong in _quet(dau))',
+                                   '    ngoai = "".join(c if not sau else " " for _, c, sau, _, _ in _quet_trang_thai(dau) if c is not None)'),
+     "ca_wp1604_luot5"),
     ("extract_loi_tra_rong", ('    if p.returncode != 0 or dau not in out:\n        raise ValueError(',
                               '    if dau not in out:\n        return "", ""\n    if False:\n        raise ValueError('),
      "ca_lay_dieu_qua_extract"),

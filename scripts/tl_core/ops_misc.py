@@ -3068,9 +3068,8 @@ def cmd_llm_khai_niem(a) -> int:
             if lr.vuot_ngan_sach(_tho):   # r36 (lượt 36): đo trên chữ GỐC (trước khi bỏ biên), cùng chốt với văn bản
                 print(f"[tl] {a.tep}: {lr.vuot_ngan_sach(_tho)} — khong goi model", file=sys.stderr)
                 return 2
-            # #1604 lượt 1 F2: NFC NGAY sau khi đo ngân sách chữ gốc, TRƯỚC khi đọc số Điều — metadata, prompt và phép so
-            # dùng CÙNG một chuỗi.
-            van_ban = lr.chuan_nfc(_tho).strip(" \t\r\n")
+            # #1604 r5 (lượt 5 F2): NFC gom về `lr.van_ban_truoc_model`; số Điều đọc qua `lr.so_dieu_tu_tieu_de` (tự NFC).
+            van_ban = _tho.strip(" \t\r\n")
         except UnicodeError as e:   # F12: tệp mã cũ ⇒ rc 2 kèm hướng dẫn, không traceback
             print(f"[tl] {a.tep} khong phai UTF-8 ({type(e).__name__}) — luu lai duoi dang UTF-8", file=sys.stderr)
             return 2
@@ -3104,15 +3103,12 @@ def cmd_llm_khai_niem(a) -> int:
             if dong.startswith("[tl] canonical:") or "DỰ THẢO" in dong or "[markup]" in dong:
                 print(dong, file=sys.stderr)
         nguon_vb = f"tl extract {so_hieu} --dieu {dieu}"
-    van_ban = lr.chuan_nfc(van_ban)   # #1604: dấu thanh tách rời ⇒ dạng dựng sẵn, TRƯỚC mọi chốt
-    if not van_ban:
-        print("[tl] van ban rong", file=sys.stderr)
+    # #1604 r5 (lượt 5 F2): NFC · rỗng · ngân sách/ký tự (r35, #1525 r18) · chốt trước model (§2.7) gom MỘT hàm của
+    # llm_route để bộ đột biến đo được; văn bản trả về là văn bản đưa model và đem so.
+    van_ban, _chan = lr.van_ban_truoc_model(van_ban, khoan_ct)
+    if _chan:
+        print(f"[tl] {_chan}", file=sys.stderr)
         return 2
-    if khoan_ct is None:
-        _la = lr.vuot_ngan_sach(van_ban) or lr.ky_tu_ngoai_danh_sach(van_ban)   # r35 (lượt 34): ngân sách đọc cũng chặn trước model
-        if _la:   # #1525 r18 (lượt 17 T2): ký tự ngoài danh sách cho phép ⇒ dừng TRƯỚC khi gọi model
-            print(f"[tl] van ban co {_la} — khong doc an toan duoc, khong goi model", file=sys.stderr)
-            return 2
     if getattr(a, "out", None) and Path(a.out).is_dir():   # lượt 2 N5: kiểm đích TRƯỚC khi tiêu token
         print(f"[tl] --out {a.out} la thu muc — can duong dan tep", file=sys.stderr)
         return 2
@@ -3129,12 +3125,6 @@ def cmd_llm_khai_niem(a) -> int:
         # Lượt 3 M5: nhật ký JSONL nối vào CHÍNH tệp `--out` ⇒ JSON đã xác minh hỏng (`Extra data`), kể cả khi rc 5
         # (byte cũ bị nối thêm). So theo đường dẫn tuyệt đối đã giải symlink VÀ theo định danh tệp nếu đã tồn tại.
         print(f"[tl] --out va --nhat-ky tro cung mot tep ({a.out}) — dung hai tep khac nhau", file=sys.stderr)
-        return 2
-    # #1604: hai kết cục CHẮC CHẮN lệch biết được TRƯỚC model ⇒ dừng rc 2 kèm lý do, không tiêu token
-    # (lượt 2 F5: logic nằm ở `lr.chot_truoc_model` để bộ đột biến của llm_route đo được).
-    _chan = lr.chot_truoc_model(van_ban, khoan_ct)
-    if _chan:
-        print(f"[tl] {_chan}", file=sys.stderr)
         return 2
     print(f"[tl] thu tu duong: {','.join(thu_tu)} ({nguon})", file=sys.stderr)
     try:

@@ -150,6 +150,10 @@ granted_by: ducthangho
 granted_on_instruction: 'chu kho 03/12 trong phien session_015GtxrZQYT3Vt8PJdXrjEKg: "Mo packet ho tro bao gom/gom"; chon tu_noi, la/bao gom/gom, tran Codex 10; gop 4 lop quet kho nen'
 recorded_by: 'phien session_015GtxrZQYT3Vt8PJdXrjEKg'
 thay_the_cho: llm-tu-noi-bao-gom-r3-g1-claude
+da_bi_thay_the: llm-tu-noi-bao-gom-r5-g1-claude
+da_bi_thay_the_ly_do: >-
+  Review Rescue Checkpoint thu hai sau Codex luot 5 (loi goi 6/10, ops/acceptance/llm-tu-noi-bao-gom/r4/review-6-codex/VERDICT.md);
+  chủ kho chọn (E3) nên đặc tả lên r5. Lease r4 còn hạn nên phải có bia mộ.
 leased_at_utc: '2026-12-03T12:28:49Z'
 heartbeat_at: '2026-12-03T12:28:49Z'
 lease_until: '2026-12-03T20:28:49Z'

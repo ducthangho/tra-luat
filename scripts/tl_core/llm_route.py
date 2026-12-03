@@ -76,7 +76,8 @@ _RE_TIEU_DE_TRON = re.compile(r"^Điều\s+\d+[a-zđ]?\s*[.:]\s*(?:Giải thích
 
 def so_dieu_tu_tieu_de(van_ban):
     """Số Điều đọc từ dòng đầu (`Điều 15. …`), hoặc None nếu dòng đầu không phải tiêu đề Điều."""
-    dong = next((ln for ln in str(van_ban).lstrip("\ufeff").splitlines() if ln.strip()), "")
+    # #1604 r5 (lượt 5 F2): NFC tại CHÍNH chỗ đọc số Điều — tiêu đề NFD (`Đie\u0302\u0300u 3.`) đọc đúng ở mọi đường gọi.
+    dong = next((ln for ln in chuan_nfc(van_ban).lstrip("\ufeff").splitlines() if ln.strip()), "")
     m = _RE_TIEU_DE_DIEU.match(dong)
     return m.group(1) if m else None
 
@@ -1992,6 +1993,21 @@ def chot_truoc_model(van_ban, khoan=None):
         return (f"khoan {thieu} khong xac dinh duoc hai ve dinh nghia (khong co tu noi 'la'/'bao gom'/'gom' o phan dau khoan "
                 "ngoai ngoac, tu noi mo ho, hoac mot ve rong) — khong xac minh nguyen van duoc, khong goi model")
     return None
+
+
+def van_ban_truoc_model(van_ban, khoan=None):
+    """#1604 r5 (lượt 5 F2, chủ kho chọn sau Review Rescue Checkpoint): MỘT hàm gom bước chuẩn bị văn bản của CLI trước model
+    — NFC, văn bản rỗng, ngân sách + ký tự ngoài danh sách (chỉ đường thô; `khoan` = khoản từ cấu trúc .docx), rồi
+    `chot_truoc_model`. Trả `(văn bản NFC, lý do chặn | None)`; prompt và phép so dùng đúng văn bản trả về. Đặt ở đây để bộ
+    đột biến của llm_route đo được từng bước (CLI chỉ còn một lời gọi)."""
+    vb = chuan_nfc(van_ban)
+    if not vb:
+        return vb, "van ban rong"
+    if khoan is None:
+        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)
+        if la:
+            return vb, f"van ban co {la} — khong doc an toan duoc, khong goi model"
+    return vb, chot_truoc_model(vb, khoan)
 
 
 def lech_nguyen_van(khai_niem, van_ban, khoan=None):

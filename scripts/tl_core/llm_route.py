@@ -490,22 +490,15 @@ def _tu_noi_khai(k):
 
 
 def chuan_hoa_khai_niem(khai_niem):
-    """Bỏ từ nối thừa ở đầu định nghĩa. Đo 24-11-2026: cùng prompt, đường `api` cắt
-    đúng sau "là" còn đường `sub` giữ "là …" — cả hai đều qua phép kiểm chuỗi con cũ,
-    nên HAI ĐƯỜNG cho HAI KẾT QUẢ mà không ai báo. Ranh giới tách do MÃ quyết, không do model.
-    #1604: `tu_noi` vắng (kết quả lưu trước #1604) ⇒ "là"; khoảng trắng trong từ nối được gộp. Chỉ cắt đúng từ nối
-    đã khai ở đầu định nghĩa — giá trị ngoài `TU_NOI` giữ nguyên để `lech_nguyen_van` chặn."""
+    """Gộp biên khoảng trắng và chuẩn hoá `tu_noi` (vắng ⇒ "là"; gộp khoảng trắng; viết thường). Đo 24-11-2026: cùng prompt,
+    đường `api` cắt đúng sau "là" còn đường `sub` giữ "là …" — HAI ĐƯỜNG cho HAI KẾT QUẢ mà không ai báo; ranh giới tách do
+    MÃ quyết, không do model. #1604 r6 (lượt 8 F1): việc bỏ từ nối lặp ở đầu định nghĩa KHÔNG làm ở đây nữa — hai lần cắt
+    nối tiếp (ở đây rồi ở phép so) từng cho `là Là tài liệu.` qua. Nay MỘT chỗ duy nhất: `lech_nguyen_van` so bản nguyên
+    vẹn, lệch thì thử bỏ ĐÚNG MỘT từ nối ở đầu và chỉ cập nhật giá trị xuất khi bản đã bỏ khớp nguồn."""
     for k in khai_niem:
         k["thuat_ngu"] = k["thuat_ngu"].strip()
         k["dinh_nghia"] = k["dinh_nghia"].strip()
-        tu = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"
-        k["tu_noi"] = tu
-        if tu in TU_NOI:
-            # #1604 r6 (lượt 7 F2): PHÂN BIỆT hoa thường như bản trước #1604 (`startswith("là ")`) — "Là ai?" là chữ thật
-            # của định nghĩa, không phải từ nối lặp; chỉ cắt đúng từ nối viết thường đã khai.
-            m = re.match(r"\s+".join(map(re.escape, tu.split())) + r"\s+", k["dinh_nghia"])
-            if m:
-                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()
+        k["tu_noi"] = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"
     return khai_niem
 
 
@@ -1956,6 +1949,13 @@ def _thuat_ngu_nhan(tn_nguon):
     return nhan
 
 
+def _chi_nhan(tn):
+    """#1604 r6 (lượt 8 F2): `tn` bọc TRỌN đúng một nhãn điểm theo ngữ pháp `_RE_DIEM` (`a.`, `(a)`, `aa.`, `a.a.`, `1.`)."""
+    s = tn.strip()
+    m = _RE_DIEM.match(s + " ")
+    return bool(s) and m is not None and m.end() >= len(s)
+
+
 def _hai_ve(k):
     """#1604 lượt 1 F4: MỘT phép xác định ranh giới dùng chung cho tiền kiểm và phép so. Khoản `k` = `(số, chữ[, đầu khoản[, chữ các điểm không nhãn]])`;
     từ nối dò ở đầu khoản (#1525 r2 A3), hai vế cắt trên TOÀN khoản. Trả `(match, thuật_ngữ, định_nghĩa)` khi có từ nối và
@@ -1965,6 +1965,8 @@ def _hai_ve(k):
     if not m:
         return None
     tn, dn = _gon(k[1][:m.start()]), _gon(k[1][m.end():])
+    if _chi_nhan(tn):
+        return None   # r6 (lượt 8 F2): vế trái CHỈ là một nhãn điểm (`a.`, `(a)`, `a.a.`) — không phải thuật ngữ
     # r4 (lượt 3 F4): nhãn điểm (Word sinh hay gõ tay) ở các DÒNG ĐIỂM — mọi dòng sau dòng đầu khoản — không phải nội dung:
     # `Hồ sơ bao gồm:` + `a) .` là vế thiếu. Phần còn lại của dòng đầu (`Hồ sơ gồm 3.`) giữ nguyên.
     # r5 (lượt 4 F1): khoản từ cấu trúc .docx mang CHỮ điểm không nhãn (phần tử thứ tư) ⇒ đo trên đó, không đoán nhãn;

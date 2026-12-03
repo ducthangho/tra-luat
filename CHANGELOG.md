@@ -28,6 +28,9 @@
 - Sau cross-review Codex lượt 7 (cùng đặc tả r6): prompt bỏ qua từ nối trong cụm ngoặc kép như bộ so; chữ "Là" thật ở đầu
   định nghĩa không còn bị cắt (chuẩn hoá phân biệt hoa thường như trước #1604; phép so chỉ thử bỏ từ nối lặp khi bản nguyên
   vẹn lệch); khoá tab giữa "bao" và "gồm".
+- Sau cross-review Codex lượt 8 (cùng đặc tả r6): bỏ từ nối lặp ở đầu định nghĩa chỉ còn MỘT chỗ (phép so) và đúng MỘT lần
+  — `là Là tài liệu.` không còn qua nhờ hai lần cắt nối tiếp, chữ thật sau `: Là` không bị cắt trước khi so; vế trái khoản
+  .docx chỉ là một nhãn điểm (`a.`, `(a)`, `a.a.`) bị chặn trước model.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

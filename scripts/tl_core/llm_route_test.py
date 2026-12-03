@@ -389,9 +389,6 @@ def ca_chuan_hoa_chu_la(m):
     rc, kq, nhat = chay_lenh(m, {}, {"sub": sub(m, run_sub_gia(data=co_la))}, "sub")
     bang(rc == 0, f"rc={rc} {nhat}")
     bang(kq["khai_niem"] == [dict(k, tu_noi="là") for k in DUNG["khai_niem"]], f"hai duong phai ra CUNG ket qua sau chuan hoa: {kq['khai_niem']}")
-    # #1604 lượt 7: phép so nay cũng bỏ từ nối lặp khi bản nguyên vẹn lệch ⇒ đo chuẩn hoá TRỰC TIẾP, không qua phép so.
-    _kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "dinh_nghia": "là y."}])
-    bang(_kh[0]["dinh_nghia"] == "y.", f"chuan hoa phai bo 'la' lap: {_kh}")
 
 
 def ca_tach_sai_cho(m):
@@ -2438,10 +2435,11 @@ def ca_wp1604_tu_noi(m):
           {"stt": 3, "thuat_ngu": "Thiết bị", "dinh_nghia": "là thiết bị kỹ thuật, bao gồm phần cứng."},
           {"stt": 4, "thuat_ngu": "Văn bản", "tu_noi": "bao  gồm", "dinh_nghia": "văn bản giấy."}]
     kn = m.chuan_hoa_khai_niem(kn)
-    bang(kn[0]["dinh_nghia"] == "đầu tư, kinh doanh dịch vụ.", f"phai cat tu noi 'bao gom' dau dinh nghia: {kn[0]}")
     bang(kn[2]["tu_noi"] == "là" and kn[3]["tu_noi"] == "bao gồm", f"tu_noi vang => 'la', khoang trang gop: {kn}")
     lech = m.lech_nguyen_van(kn, vb)
     bang(lech == [], f"khoan 'bao gom'/'gom' (ca NBSP) va 'la ... bao gom' phai dat: {lech}")
+    # #1604 r6 (lượt 8 F1): từ nối lặp ở đầu định nghĩa được bỏ ở phép so (một chỗ) — giá trị xuất là bản đã bỏ.
+    bang(kn[0]["dinh_nghia"] == "đầu tư, kinh doanh dịch vụ.", f"phai cat tu noi 'bao gom' dau dinh nghia: {kn[0]}")
     sai = [dict(x) for x in kn]
     sai[0]["tu_noi"] = "là"
     sai[2]["tu_noi"] = "bao gồm"
@@ -2454,8 +2452,9 @@ def ca_wp1604_tu_noi(m):
     kn2 = [{"stt": 1, "thuat_ngu": "Thiết bị", "tu_noi": "bao gồm", "dinh_nghia": ": máy và công cụ."}]
     bang(m.lech_nguyen_van(kn2, vb2) == [1], "dau ':' sau tu noi khong thuoc dinh nghia")
     # Từ nối ngoài danh sách cho phép: giữ nguyên định nghĩa (không cắt), để bộ so chặn.
-    la = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "tu_noi": "được hiểu là", "dinh_nghia": "được hiểu là y."}])
-    bang(la[0]["dinh_nghia"] == "được hiểu là y.", f"tu noi ngoai TU_NOI khong duoc cat: {la}")
+    la = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": "được hiểu là", "dinh_nghia": "được hiểu là tài liệu."}])
+    bang(m.lech_nguyen_van(la, "Điều 3.\n1. Hồ sơ được hiểu là tài liệu.") == [1] and la[0]["dinh_nghia"] == "được hiểu là tài liệu.",
+         f"tu noi ngoai TU_NOI khong duoc cat: {la}")
     # Schema nhận `tu_noi` (chuỗi); vắng vẫn hợp lệ (⇒ "là"), sai kiểu thì dừng.
     try:
         m.kiem_schema({"khai_niem": [{"stt": 1, "thuat_ngu": "X", "tu_noi": "gồm", "dinh_nghia": "y"},
@@ -2585,8 +2584,10 @@ def ca_wp1604_luot1(m):
               {"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": None, "dinh_nghia": "tài liệu."}):
         bang(m.lech_nguyen_van(m.chuan_hoa_khai_niem([k]), vb) == [], f"vang/null => 'la': {k}")
     # F5: chữ hoa trong tu_noi được hạ ở chuẩn hoá.
-    kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "X", "tu_noi": "BAO GỒM", "dinh_nghia": "bao gồm y."}])
-    bang(kh[0]["tu_noi"] == "bao gồm" and kh[0]["dinh_nghia"] == "y.", f"tu_noi hoa phai ha: {kh}")
+    kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": "BAO GỒM", "dinh_nghia": "bao gồm tài liệu."}])
+    bang(kh[0]["tu_noi"] == "bao gồm" and m.lech_nguyen_van(kh, "Điều 3.\n1. Hồ sơ bao gồm tài liệu.") == []
+         and kh[0]["dinh_nghia"] == "tài liệu.",
+         f"tu_noi hoa phai ha: {kh}")
     # F4: tiền kiểm đòi HAI VẾ, đúng phép của bộ so.
     bang(m.khoan_khong_tu_noi([(1, "là tài liệu."), (2, "Hồ sơ là tài liệu."), (3, "Hồ sơ gồm:")]) == [1, 3],
          "khoan thieu mot ve phai bi chi ra truoc model")
@@ -2647,7 +2648,28 @@ def ca_wp1604_luot5(m):
     _vb = "Điều 3.\n1. Tên tiết mục là Là ai?"
     for _dn in ("Là ai?", "là Là ai?"):
         _kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": "Tên tiết mục", "dinh_nghia": _dn}])
-        bang(_kh[0]["dinh_nghia"] == "Là ai?" and m.lech_nguyen_van(_kh, _vb) == [], f"cat nham dau dinh nghia: {_dn!r} -> {_kh}")
+        _l = m.lech_nguyen_van(_kh, _vb)
+        bang(_l == [] and _kh[0]["dinh_nghia"] == "Là ai?", f"cat nham dau dinh nghia: {_dn!r} -> {_l} {_kh}")
+    # Lượt 8 F1: bỏ từ nối lặp ĐÚNG MỘT lần, ở MỘT chỗ (phép so) — hai tiền tố lặp hay phần còn lại sai đều lệch; chữ thật
+    # mở đầu định nghĩa (sau `: Là`) không bị chuẩn hoá cắt trước khi so.
+    for _src, _tu, _dn, _mong in (("Hồ sơ là tài liệu.", "là", "là Là tài liệu.", [1]), ("Hồ sơ là tài liệu.", "là", "là là tài liệu.", [1]),
+                                  ("Hồ sơ gồm tài liệu.", "gồm", "gồm gồm tài liệu.", [1]),
+                                  ("Hồ sơ bao gồm tài liệu.", "bao gồm", "bao gồm Bao Gồm tài liệu.", [1]),
+                                  ("Hồ sơ là tài liệu.", "là", "là bản sao.", [1]),
+                                  ("Hồ sơ gồm tài liệu.", "gồm", "Gồm tài liệu.", []),
+                                  ("Hồ sơ bao gồm tài liệu.", "bao gồm", "BAO GỒM tài liệu.", []),
+                                  ("Tên tiết mục: Là là ai?", "là", "là ai?", [])):
+        _kh = m.chuan_hoa_khai_niem([{"stt": 1, "thuat_ngu": _src.split(":")[0].split(f" {_tu} ")[0], "tu_noi": _tu, "dinh_nghia": _dn}])
+        _l = m.lech_nguyen_van(_kh, "Điều 3.\n1. " + _src)
+        bang(_l == _mong, f"Tu noi {_tu!r}, dau dinh nghia {_dn!r}: lech {_l} != {_mong}")
+        if not _mong:
+            _xuat = "là ai?" if _src.startswith("Tên tiết mục") else "tài liệu."
+            bang(_kh[0]["dinh_nghia"] == _xuat, f"gia tri xuat sai: {_kh} != {_xuat!r}")
+    # Lượt 8 F2: vế trái của khoản .docx chỉ là một nhãn điểm gõ tay ⇒ thiếu vế (chặn trước model); thuật ngữ ngắn `A` vẫn đạt.
+    for _ve, _thieu in (("a.", [1]), ("(a)", [1]), ("aa.", [1]), ("a.a.", [1]), ("A", [])):
+        for _tu in ("gồm", "bao gồm"):
+            _, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(f"{_ve} {_tu} tài liệu.", 1)), 3)
+            bang(m.khoan_khong_tu_noi(_k) == _thieu, f"ve trai {_ve!r} {_tu!r}: {m.khoan_khong_tu_noi(_k)} != {_thieu}")
     # Lượt 7 F3: tab giữa "bao" và "gồm" vẫn là từ nối "bao gồm" (khoảng trắng bất kỳ, §2.1).
     _vb = "Điều 3.\n1. Hồ sơ bao\tgồm tài liệu."
     bang((m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Hồ sơ", "tu_noi": "bao gồm", "dinh_nghia": "tài liệu."}], _vb),
@@ -2715,8 +2737,8 @@ DOT_BIEN = [
     ('wp1604_l2_chot_bo_khoan_ct', ('    ds = khoan if khoan is not None else tach_khoan(van_ban)', '    ds = tach_khoan(van_ban)'), 'ca_wp1604_luot1'),
     ('wp1604_l1_tien_kiem_chi_tu_noi', ('    return [i + 1 for i, k in enumerate(khoan) if not _hai_ve(k)]', '    return [i + 1 for i, k in enumerate(khoan) if not _tu_noi(k[2] if len(k) > 2 else k[1])]'), 'ca_wp1604_luot1'),
     ('wp1604_l1_nhay_lung_chi_phai', ('ln[i - 1].isalpha() and ln[i + 1].isalpha()', 'ln[i + 1].isalpha()'), 'ca_wp1604_luot1'),
-    ('wp1604_khong_cat_tu_noi', ('            if m:\n                k["dinh_nghia"] = k["dinh_nghia"][m.end():].lstrip()', '            pass'), 'ca_wp1604_tu_noi'),
-    ('wp1604_cat_ngoai_danh_sach', ('        if tu in TU_NOI:\n', '        if True:\n'), 'ca_wp1604_tu_noi'),
+    ('wp1604_khong_cat_tu_noi', ('                        k["dinh_nghia"] = k["dinh_nghia"].strip()[_m.end():].lstrip()\n', ''), 'ca_wp1604_tu_noi'),
+    ('wp1604_cat_ngoai_danh_sach', ('                if dn != dn_nguon and tu in TU_NOI:', '                if dn != dn_nguon:'), 'ca_wp1604_tu_noi'),
     ('wp1604_schema_thieu_tu_noi', ('                               "tu_noi": {"type": "string"}, "dinh_nghia"', '                               "dinh_nghia"'), 'ca_wp1604_tu_noi'),
     ('wp1604_schema_tu_noi_khong_kieu', ('"tu_noi": {"type": "string"}', '"tu_noi": {}'), 'ca_wp1604_tu_noi'),
     ('wp1604_hai_cham_truoc_bo', ('(?:(?P<hc>:)[^\\S\\n]*|,[^\\S\\n]*|^|\\s)', '(?:(?P<hc>(?!)):|,[^\\S\\n]*|^|\\s)'), 'ca_wp1604_lop_quet'),
@@ -3076,7 +3098,7 @@ DOT_BIEN = [
     ("bo_kiem_schema", ('    kiem_schema(kq["data"], SCHEMA_KHAI_NIEM)\n', ""), "ca_schema_sai_thi_dung"),
     ("bo_kiem_nguyen_van", ('kq["lech"] = lech_nguyen_van(kq["khai_niem"], van_ban, khoan)', 'kq["lech"] = []'),
      "ca_lech_nguyen_van"),
-    ("bo_chuan_hoa_la", ('        if tu in TU_NOI:\n', "        if False:\n"), "ca_chuan_hoa_chu_la"),
+    ("bo_chuan_hoa_la", ("                if dn != dn_nguon and tu in TU_NOI:", "                if False:"), "ca_chuan_hoa_chu_la"),
     ("so_chuoi_con", ("(tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon", "(tn in _thuat_ngu_nhan(tn_nguon) and dn in dn_nguon"),
      "ca_dinh_nghia_bi_cat"),
     ("so_ca_nguon", ("(tn in _thuat_ngu_nhan(tn_nguon) and dn == dn_nguon", "(tn in _thuat_ngu_nhan(tn_nguon) and dn in _gon(van_ban)"),
@@ -3144,7 +3166,12 @@ DOT_BIEN = [
     ("wp1604_l5_bo_nfc", ("    vb = chuan_nfc(van_ban)\n    if not vb:", "    vb = str(van_ban)\n    if not vb:"), "ca_wp1604_luot5"),
     ("wp1604_l5_bo_rong", ('    if not vb:\n        return vb, "van ban rong"', '    if False:\n        return vb, "van ban rong"'), "ca_wp1604_luot5"),
     ("wp1604_l7_prompt_bo_ngoac_kep", ("NGOÀI ngoặc tròn VÀ NGOÀI cụm trong ", "NGOÀI ngoặc tròn (cụm trong "), "ca_wp1604_luot5"),
-    ("wp1604_l7_cat_khong_phan_biet_hoa", ('r"\\s+", k["dinh_nghia"])', 'r"\\s+", k["dinh_nghia"], re.IGNORECASE)'), "ca_wp1604_luot5"),
+    ("wp1604_l8_cat_hai_lan", ('        k["tu_noi"] = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"\n',
+                               '        k["tu_noi"] = _tu_noi_khai(k)   # "Là" sau `:` (#1604) ⇒ "là"\n'
+                               '        _c = re.match(r"\\s+".join(map(re.escape, k["tu_noi"].split())) + r"\\s+", k["dinh_nghia"], re.IGNORECASE)\n'
+                               '        k["dinh_nghia"] = k["dinh_nghia"][_c.end():] if _c else k["dinh_nghia"]\n'), "ca_wp1604_luot5"),
+    ("wp1604_l8_lap_chi_la", ("                if dn != dn_nguon and tu in TU_NOI:", '                if dn != dn_nguon and tu == "là":'), "ca_wp1604_luot5"),
+    ("wp1604_l8_bo_nhan_ve_trai", ("    if _chi_nhan(tn):\n        return None", "    if False:\n        return None"), "ca_wp1604_luot5"),
     ("wp1604_l7_bao_gom_bo_tab", ("|bao\\s+gồm|gồm)", "|bao[ \\u00a0]+gồm|gồm)"), "ca_wp1604_luot5"),
     ("wp1604_l7_bo_thu_bo_tu_noi_lap", ("                if dn != dn_nguon and tu in TU_NOI:", "                if False:"), "ca_wp1604_lop_quet"),
     ("wp1604_l6_bo_ngan_sach", ("        la = vuot_ngan_sach(vb) or ky_tu_ngoai_danh_sach(vb)", "        la = ky_tu_ngoai_danh_sach(vb)"), "ca_wp1604_luot5"),

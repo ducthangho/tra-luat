@@ -114,7 +114,7 @@ Cổng nằm trong `doctrine-scan`. Bộ ca của nó ở `.claude/dev/packet_lo
 - `INV-23-NGUON-SU-THAT`: không cổng nào từ chối một quyết định chỉ có trong chat, label, assignee hay board.
 - `INV-24-CONG-TAI-CHO-TRUOC-PUSH`: hook `pre-push` chỉ chạy selftest cho lần đẩy vào `refs/heads/master`, ở clone đã bật
   `core.hooksPath`; lần đẩy ứng viên lên nhánh packet không qua cổng tại chỗ nào, và CI chạy sau khi đã đẩy.
-- `INV-25-PUSH-THEM`: K0 đến K7 không đếm số lần push và không phân biệt bản vá CI với bản vá finding.
+- `INV-25-PUSH-THEM`: K0 đến K7 và K2b không đếm số lần push và không phân biệt bản vá CI với bản vá finding.
 - `INV-26-NHANH-SO-SACH`: không cổng nào phân loại nhánh sổ sách với nhánh có tệp thuộc write set code.
 - `INV-27-HAI-WRITER`: không cổng nào đếm số Executor writer đang chạy.
 - `INV-28-TRAN-KICH-THUOC`: `ADR-0044` và `ADR-0053` tự ghi 0 cổng; không gì đọc `git diff --numstat` hay khối `nang_tran`.

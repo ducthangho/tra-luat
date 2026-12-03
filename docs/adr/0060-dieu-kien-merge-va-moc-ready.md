@@ -155,8 +155,11 @@ Mọi phép so của §7 giữ nguyên, chỉ đổi mỏ neo.
 
 ## Cưỡng chế — M11
 
-**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7) và `kiem-dong-wp` (đóng WP
-D1–D4), không đọc state. K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
+**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP
+D1–D4 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời
+khai `gate_output` dương của biên bản M8 với hiện vật tại `oid` trên remote (tệp đánh giá khi `passed`, readback miễn
+khi `owner_waived`), chỉ chạy khi D1 đạt và `gate_output` là `passed` hoặc `owner_waived`.
+K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
 `ci-dot-bien-du.yml` `success` đúng head với mọi job `success` (`--dot-bien-du-runs`, `--dot-bien-du-jobs`), hoặc dòng
 `full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ sáu vị trí cổng mà §20 của protocol liệt kê bằng
 `rg -c 'ADR-0060|dieu_kien_merge' <tệp>`:

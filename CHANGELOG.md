@@ -13,6 +13,9 @@
 - r3 (sau cross-review Codex lượt 2, đặc tả `ops/specs/llm-tu-noi-bao-gom-r3.md`): bỏ danh sách phủ định — "gồm"/"bao gồm"
   đứng đầu mà cùng câu còn từ nối khác ngoài ngoặc ⇒ mơ hồ, dừng trước model (quét tuyến tính); dạng `: là`/`,là` không khép
   phần đầu khoản; vế chỉ có dấu câu là vế thiếu; chốt trước model gom vào `chot_truoc_model`.
+- r4 (sau Review Rescue Checkpoint lượt 3, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r4.md`): "gồm"/"bao gồm" chỉ
+  nhận khi là token từ nối duy nhất ngoài ngoặc ở phần đầu khoản (kho nền: 69/76 khoản vẫn nhận); hậu tố `là:` không khép
+  phần đầu; nhãn điểm không tính là nội dung vế phải. Nợ có sẵn (packet riêng): tiêu đề Điều NFD trên đường `<số hiệu>`.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

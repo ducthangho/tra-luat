@@ -551,9 +551,7 @@ _RE_DIEM = re.compile("^(?:" + "|".join([
 # · trước từ nối được có `:` (`Dữ liệu số: là …`, ND 47/2020) hoặc `,` (`…, gồm: …`) — dấu ấy thuộc từ nối, không thuộc thuật
 #   ngữ; "Là" viết hoa CHỈ nhận ngay sau `:` (`Thu chế độ: Là …`, ND 233/2025);
 # · sau từ nối được có `:` mở danh sách điểm (`Vũ khí quân dụng bao gồm:`, Luật 42/2024) — dấu ấy không thuộc định nghĩa.
-# #1604 lượt 2 F1/F6: khoảng trắng SAU từ nối chỉ NHÌN TỚI (không tiêu thụ) — để `finditer` còn thấy ứng viên liền sau
-# (`… bao gồm là …`); `m.end()` dừng sau từ nối (và `:` nếu có), hai vế vẫn qua `_gon`.
-_RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?=\s|$)")
+_RE_LA = re.compile(r"(?:(?P<hc>:)[^\S\n]*|,[^\S\n]*|^|\s)(?P<tu>là|(?(hc)Là|(?!))|bao\s+gồm|gồm):?(?:\s|$)")
 _RE_MO_BANG_LA = re.compile(r"^là(?:\s|$)")
 # Câu dẫn của Điều "Giải thích từ ngữ" — r6 (lượt 6 F2, Review Rescue sau sáu lượt cùng lớp): DANH SÁCH CHO PHÉP NGUYÊN DÒNG.
 # Năm bản trước dò HẬU TỐ `… như sau:` rồi loại dần hình dạng xấu (từ nối X3/A1, vị trí D3, dấu `:` và chữ "là" E2) — lượt nào
@@ -625,9 +623,9 @@ def _mo_dau_nhieu_ve(t):
     Thuật ngữ bọc nháy rồi tới từ nối (`“Hồ sơ” là …`), ngoặc chú thích sau từ đầu, gạch dính chữ được nhận. Tuyến tính."""
     m = _tu_noi(t)
     # #1604 lượt 1 F1 + lượt 2 F3: chỉ từ nối "là" ĐÚNG DẠNG CŨ (trước là khoảng trắng hoặc đầu dòng) mới khép phần đầu. Với
-    # "gồm"/"bao gồm" và với các dạng mới `X: là`, `X: Là`, `X,là` phần sau từ nối vẫn có thể mang nhãn điểm
+    # "gồm"/"bao gồm" và với các dạng mới `X: là`, `X: Là`, `X,là`, `X là:` (r4, lượt 3 F3) phần sau từ nối vẫn có thể mang nhãn điểm
     # (`Nhóm gồm a. …`, `Nhóm hồ sơ: Là a. …`), nên xét CẢ dòng: không bao giờ lỏng hơn trước #1604.
-    het = m.start() if m and m.group("tu") == "là" and m.group(0)[:1] not in ":," else len(t)
+    het = m.start() if m and m.group("tu") == "là" and m.group(0)[:1] not in ":," and not m.group(0).rstrip().endswith(":") else len(t)
     cuoi = next((k for k in range(len(t) - 1, -1, -1) if t[k].isalnum()), -1)
     nhom_dau, co_tu, sau_tt = False, False, 0
     for i, c, sau, trich, _ in _quet_trang_thai(t):
@@ -1909,31 +1907,31 @@ def _tu_noi(txt):
         dau.append(ln)
     dau = "\n".join(dau)
     vi_tri_la = {m.start(): m for m in _RE_LA.finditer(dau)}
-    dau_tien = None
     for i, c, trong in _quet(dau):
         if trong:
-            continue
-        if dau_tien is not None:
-            # #1604 lượt 2 F1 (thay danh sách phủ định của lượt 1): từ nối đầu tiên là "gồm"/"bao gồm" mà phía sau, ngoài
-            # ngoặc, còn MỘT ứng viên nữa ⇒ không phân được vai (`Hồ sơ không bao gồm bản sao là …`, `Phương án bao gồm hoặc
-            # loại trừ … là …`, `Hồ sơ gồm tài liệu là bản chính.`) ⇒ None, dừng trước model. Không đoán bằng danh sách từ.
-            if i in vi_tri_la:
-                return None
-            # Thuật ngữ không chứa ranh giới câu: ứng viên SAU `.`/`;` (kèm khoảng trắng) ngoài ngoặc thuộc câu khác của định
-            # nghĩa (`Bội chi bao gồm A và B. Bội chi … là …`) ⇒ thôi soi (quét kho nền 03-12: 9/2.370 khoản chặn oan nếu soi).
-            if c in ".;" and (i + 1 == len(dau) or dau[i + 1].isspace()):
-                return dau_tien
             continue
         # #1604: xét từ nối TRƯỚC chốt `:` — từ nối mở bằng `:` (`X: là …`) bắt đầu ĐÚNG tại dấu `:` ấy; dấu `:` không mở
         # từ nối (`X: Y là …`) vẫn chặn như lượt 4 Q1.
         if i in vi_tri_la:
-            if vi_tri_la[i].group("tu").lower() == "là":
-                return vi_tri_la[i]
-            dau_tien = vi_tri_la[i]
-            continue
+            m = vi_tri_la[i]
+            # #1604 r4 (Review Rescue Checkpoint sau lượt 3, chủ kho 03-12-2026 chọn): "gồm"/"bao gồm" CHỈ được nhận khi nó là
+            # ứng viên DUY NHẤT trong phần đầu khoản — không còn token `là`/`gồm` nào khác ngoài ngoặc, bất kể dấu câu. Không
+            # đoán phủ định hay ranh giới câu (r2, r3 đã thua ba lượt review vì đoán).
+            if m.group("tu").lower() != "là" and _dem_ung_vien(dau) != 1:
+                return None
+            return m
         if c == ":":
             return None
-    return dau_tien
+    return None
+
+
+_RE_TOKEN_TU_NOI = re.compile(r"(?<!\w)(?:là|gồm)(?!\w)", re.IGNORECASE)
+
+
+def _dem_ung_vien(dau):
+    """#1604 r4: số token `là`/`gồm` (mọi hoa thường) NGOÀI ngoặc và cụm trích dẫn trong `dau`. Tuyến tính."""
+    ngoai = "".join(c if not trong else " " for _, c, trong in _quet(dau))
+    return len(_RE_TOKEN_TU_NOI.findall(ngoai))
 
 
 _CAP_NHAY_KEP = (("\u201c", "\u201d"), ('"', '"'))
@@ -1961,7 +1959,12 @@ def _hai_ve(k):
     if not m:
         return None
     tn, dn = _gon(k[1][:m.start()]), _gon(k[1][m.end():])
-    return (m, tn, dn) if any(c.isalnum() for c in tn) and any(c.isalnum() for c in dn) else None
+    # r4 (lượt 3 F4): nhãn điểm (Word sinh hay gõ tay) ở các DÒNG ĐIỂM — mọi dòng sau dòng đầu khoản — không phải nội dung:
+    # `Hồ sơ bao gồm:` + `a) .` là vế thiếu. Phần còn lại của dòng đầu (`Hồ sơ gồm 3.`) giữ nguyên.
+    dong = k[1][m.end():].split("\n")
+    dn_nd = "\n".join([dong[0]] + [ln.strip()[_RE_DIEM.match(ln.strip()).end():] if _RE_DIEM.match(ln.strip()) else ln
+                                    for ln in dong[1:]])
+    return (m, tn, dn) if any(c.isalnum() for c in tn) and any(c.isalnum() for c in dn_nd) else None
 
 
 def khoan_khong_tu_noi(khoan):

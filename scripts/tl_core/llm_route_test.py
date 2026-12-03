@@ -388,7 +388,7 @@ def ca_chuan_hoa_chu_la(m):
         k["dinh_nghia"] = "là " + k["dinh_nghia"]
     rc, kq, nhat = chay_lenh(m, {}, {"sub": sub(m, run_sub_gia(data=co_la))}, "sub")
     bang(rc == 0, f"rc={rc} {nhat}")
-    bang(kq["khai_niem"] == DUNG["khai_niem"], f"hai duong phai ra CUNG ket qua sau chuan hoa: {kq['khai_niem']}")
+    bang(kq["khai_niem"] == [dict(k, tu_noi="là") for k in DUNG["khai_niem"]], f"hai duong phai ra CUNG ket qua sau chuan hoa: {kq['khai_niem']}")
 
 
 def ca_tach_sai_cho(m):
@@ -883,8 +883,9 @@ def ca_ranh_gioi_luot4(m):
         ("Điều 3.\n1. Thiết bị bao gồm:\na) máy là công cụ;\nb) dụng cụ.",
          kn(("Thiết bị bao gồm: a) máy", "công cụ; b) dụng cụ."))),
         # Không có dấu ":" (chỉ chốt "dừng ở dòng điểm" chặn được).
-        ("Điều 3.\n1. Thiết bị bao gồm\na) máy là công cụ;\nb) dụng cụ.",
-         kn(("Thiết bị bao gồm\na) máy", "công cụ;\nb) dụng cụ."))),
+        # #1604: "bao gồm" cuối dòng nay là từ nối hợp lệ ⇒ mẫu dùng đầu khoản KHÔNG có từ nối.
+        ("Điều 3.\n1. Thiết bị như sau\na) máy là công cụ;\nb) dụng cụ.",
+         kn(("Thiết bị như sau\na) máy", "công cụ;\nb) dụng cụ."))),
         # Dấu ":" trước "là" trên một dòng CÂN (không bị chốt nguồn mơ hồ che).
         ("Điều 3.\n1. Thiết bị gồm: máy là công cụ.", kn(("Thiết bị gồm: máy", "công cụ."))),
         ("Điều 3.\n1. Thiết bị bao gồm: a) máy là công cụ; b) dụng cụ.",
@@ -2829,7 +2830,7 @@ DOT_BIEN = [
     ("bo_kiem_schema", ('    kiem_schema(kq["data"], SCHEMA_KHAI_NIEM)\n', ""), "ca_schema_sai_thi_dung"),
     ("bo_kiem_nguyen_van", ('kq["lech"] = lech_nguyen_van(kq["khai_niem"], van_ban, khoan)', 'kq["lech"] = []'),
      "ca_lech_nguyen_van"),
-    ("bo_chuan_hoa_la", ('        if k["dinh_nghia"].startswith("là "):', "        if False:"), "ca_chuan_hoa_chu_la"),
+    ("bo_chuan_hoa_la", ('        if tu in TU_NOI:\n', "        if False:\n"), "ca_chuan_hoa_chu_la"),
     ("so_chuoi_con", ("and tn == tn_nguon and dn == dn_nguon", "and tn == tn_nguon and dn in dn_nguon"),
      "ca_dinh_nghia_bi_cat"),
     ("so_ca_nguon", ("and tn == tn_nguon and dn == dn_nguon", "and tn == tn_nguon and dn in _gon(van_ban)"),

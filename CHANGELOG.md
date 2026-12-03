@@ -34,6 +34,9 @@
 - r7 (sau cross-review Codex lượt 9, chủ kho bảo xử lý, trần nâng lên 11; đặc tả `ops/specs/llm-tu-noi-bao-gom-r7.md`):
   vế trái khoản .docx là giá trị số (`-3`, `+2`, `(1.5)`, `(1,5)`) không còn bị coi là nhãn điểm — nhãn `1.`, `(1)`, `1)` vẫn
   chặn; nháy lửng U+2019 giữa hai chữ trong tên (`O’Là`, `G’Gồm`) không còn tạo token từ nối giả khi đếm.
+- Sau cross-review Codex lượt 10 (lời gọi 11/11, cùng đặc tả r7): ngoại lệ giá trị số chỉ nhận ĐÚNG MỘT dấu thập phân —
+  nhãn nhiều cấp `(1.1.2)` lại bị chặn; `bao gồm` dính sau dấu ngoài danh sách (`)bao gồm`, `;bao gồm`) không còn bị tách ở
+  hậu tố `gồm` mà bị chặn trước model; khoá `,bao gồm` viết liền bằng ca + đột biến.
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

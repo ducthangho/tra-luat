@@ -2719,6 +2719,26 @@ def ca_wp1604_luot9(m):
     for _than in ("Danh mục gồm tài liệu, là mẫu lưu.", "Danh mục gồm tài liệu \u2019 là mẫu lưu.",
                   "Danh mục gồm tài liệu O\u2019 là mẫu.", "Danh mục gồm tài liệu \u2019là mẫu.", "Danh mục gồm tài liệu,là mẫu."):
         bang(m._dem_ung_vien(_than) == 2, f"doi chung hai token: {_than!r} -> {m._dem_ung_vien(_than)}")
+    # Lượt 10 F1: nhãn nhiều cấp `(1.1.2)` không phải giá trị số — vẫn chặn trên .docx cấp 0 qua ba từ nối; `(-1.5)` vẫn đạt.
+    for _ve, _thieu in (("(1.1.2)", [1]), ("(1.2.3.4)", [1]), ("(-1.1.2)", [1]), ("(-1.5)", [])):
+        for _tu in ("là", "gồm", "bao gồm"):
+            _, _k = m.doc_dieu_cau_truc(lam_docx(p_docx("Điều 3."), p_docx(f"{_ve} {_tu} tài liệu.", 1)), 3)
+            bang(m.khoan_khong_tu_noi(_k) == _thieu, f"ve trai {_ve!r} {_tu!r}: {m.khoan_khong_tu_noi(_k)} != {_thieu}")
+    # Lượt 10 F2: "bao gồm" dính sau dấu ngoài §2.1 không được tách ở hậu tố "gồm"; dấu được phép và "bao" tách rời vẫn đạt.
+    for _than in ("Hồ sơ (mẫu A)bao gồm: tài liệu.", "Hồ sơ;bao gồm tài liệu.", "Hồ sơ “mẫu”bao gồm tài liệu."):
+        _vb = "Điều 3.\n1. " + _than
+        bang(m.van_ban_truoc_model(_vb)[1] is not None, f"hau to 'gom' cua 'bao gom' phai chan: {_than!r}")
+        bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": _than.split("bao")[0] + "bao", "tu_noi": "gồm", "dinh_nghia": "tài liệu."}],
+                               _vb) == [1], f"tach giua cum 'bao gom' khong duoc dat: {_than!r}")
+    for _than, _tn, _tu in (("Hồ sơ (mẫu bao) gồm tài liệu.", "Hồ sơ (mẫu bao)", "gồm"), ("Hồ sơ bao, gồm tài liệu.", "Hồ sơ bao", "gồm"),
+                            ("Hồ sơ:bao gồm tài liệu.", "Hồ sơ", "bao gồm")):
+        bang(m.lech_nguyen_van([{"stt": 1, "thuat_ngu": _tn, "tu_noi": _tu, "dinh_nghia": "tài liệu."}], "Điều 3.\n1. " + _than) == [],
+             f"doi chung 'bao' tach roi / dau hop le phai dat: {_than!r}")
+    # Lượt 10 F3: `,bao gồm` viết liền — nhận đúng cụm ghép, bản tách `…,bao | gồm` lệch.
+    _vb = "Điều 3.\n1. Dữ liệu số,bao gồm: tài liệu."
+    bang((m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Dữ liệu số", "tu_noi": "bao gồm", "dinh_nghia": "tài liệu."}], _vb),
+          m.lech_nguyen_van([{"stt": 1, "thuat_ngu": "Dữ liệu số,bao", "tu_noi": "gồm", "dinh_nghia": "tài liệu."}], _vb)) == ([], [1]),
+         "',bao gom' viet lien phai la tu noi ghep")
 
 
 CA = [ca_r35_lop_loi, ca_api_dat, ca_mac_dinh_sub_truoc, ca_uu_tien_bien_tl, ca_thieu_key_chuyen_sub, ca_het_credit_402_chuyen_sub,
@@ -3201,6 +3221,9 @@ DOT_BIEN = [
                                '        _c = re.match(r"\\s+".join(map(re.escape, k["tu_noi"].split())) + r"\\s+", k["dinh_nghia"], re.IGNORECASE)\n'
                                '        k["dinh_nghia"] = k["dinh_nghia"][_c.end():] if _c else k["dinh_nghia"]\n'), "ca_wp1604_luot5"),
     ("wp1604_l8_lap_chi_la", ("                if dn != dn_nguon and tu in TU_NOI:", '                if dn != dn_nguon and tu == "là":'), "ca_wp1604_luot5"),
+    ("wp1604_l10_gia_tri_so_nhieu_cap", (r'|\([-–+]?\d+[.,]\d+\)")', r'|\([-–+]?\d+(?:[.,]\d+)+\)")'), "ca_wp1604_luot9"),
+    ("wp1604_l10_bo_hau_to_bao", ('            if m.group("tu") == "gồm" and re.search(', '            if False and re.search('), "ca_wp1604_luot9"),
+    ("wp1604_l10_phay_lien", (r"|,[^\S\n]*|^|\s)", r"|,[^\S\n]+|^|\s)"), "ca_wp1604_luot9"),
     ("wp1604_l9_gia_tri_so_la_nhan", ("    if _RE_GIA_TRI_SO.fullmatch(s):\n        return False", "    if False:\n        return False"), "ca_wp1604_luot9"),
     ("wp1604_l9_gia_tri_so_nuot_nhan", ('_RE_GIA_TRI_SO = re.compile(r"[-–+]', '_RE_GIA_TRI_SO = re.compile(r"\\(?\\d+[.)]?\\)?|[-–+]'), "ca_wp1604_luot9"),
     ("wp1604_l9_dem_bo_nhay_lung", ('("x" if c == "\\u2019" and _nhay_lung(dau, i) else c)', 'c'), "ca_wp1604_luot9"),

@@ -1918,6 +1918,10 @@ def _tu_noi(txt):
             # đoán phủ định hay ranh giới câu (r2, r3 đã thua ba lượt review vì đoán).
             if m.group("tu").lower() != "là" and _dem_ung_vien(dau) != 1:
                 return None
+            # r7 (lượt 10 F2): "gồm" ngay sau "bao" + khoảng trắng là HẬU TỐ của "bao gồm" bị loại vì dấu trước "bao" ngoài
+            # §2.1 (`)bao gồm`, `;bao gồm`, `”bao gồm`) — không tách giữa cụm, coi như không có từ nối.
+            if m.group("tu") == "gồm" and re.search(r"(?<!\w)bao\s+$", dau[:m.start("tu")], re.IGNORECASE):
+                return None
             return m
         if c == ":":
             return None
@@ -1953,8 +1957,8 @@ def _thuat_ngu_nhan(tn_nguon):
 
 # #1604 r7 (lượt 9 F1): GIÁ TRỊ số — số nguyên có dấu (`-3`), số có phần thập phân (`1.5`, `1,5`), số thập phân trong ngoặc
 # (`(1.5)`). Trùng hình dạng với ngữ pháp nhãn nhưng là thuật ngữ đã đạt trên master ⇒ GIÁ TRỊ thắng. Nhãn số thuần (`1.`, `(1)`,
-# `1)`) vẫn là nhãn: không có dấu, không có phần thập phân.
-_RE_GIA_TRI_SO = re.compile(r"[-–+]\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)+|\([-–+]?\d+(?:[.,]\d+)+\)")
+# `1)`) vẫn là nhãn: không có dấu, không có phần thập phân. r7 (lượt 10 F1): ĐÚNG MỘT dấu thập phân — `(1.1.2)` là nhãn nhiều cấp.
+_RE_GIA_TRI_SO = re.compile(r"[-–+]\d+(?:[.,]\d+)?|\d+[.,]\d+|\([-–+]?\d+[.,]\d+\)")
 
 
 def _chi_nhan(tn):

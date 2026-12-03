@@ -1,0 +1,10 @@
+F4a-do 0 ('fresh', 'khung_xanh') aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-28T19:17:00Z -> 2026-12-05T19:17:00Z [] ghi {'W0': 'vang', 'W2': 'da_gui', 'W3': 'dat', 'W5': 'da_gui', 'W6': 'dat', 'W7': 'da_gui', 'W8': 'dat'}
+ khung {"2026-12-05T19:17:00Z": {"gop": "dat", "ids": [30, 40]}, "2026-12-12T19:17:00Z": {"gop": "dat", "ids": [10, 20]}}
+ rec10 {"id": 10, "head_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "khung": "2026-12-12T19:17:00Z", "run_attempt": 1, "canh_bao": [], "moc_tuoi": null, "phan_quyet": "khong_dat", "ma": "bien_nhan_vang", "phep": {"T1": ["dat", "dat"], "T2": ["khong_dat", "bien_nhan_vang"], "T3": ["dat", "dat"], "T4": ["dat", "dat"], "T5": ["khong_danh_gia", null], "T6": ["khong_danh_gia", null], "T7": ["dat", "dat"]}}
+ sha bc 83cc63bc29386f1d5d9168957b1c088557cda789e3e3e2fb6fd4bab0852386e1 sha khung 7c758a1e501f9951
+khung_cron calls ['2026-12-12 22:17:00', '2026-12-12 22:17:00', '2026-12-05 22:17:00', '2026-12-05 22:17:00', '2026-12-13 04:17:00', '2026-12-12 22:17:00', '2026-12-12 22:17:00', '2026-12-05 22:17:00'] 21
+liet_ke seq [('liet_ke', 'ducthangho/tra-luat/actions/workflows/ci-dot-bien-', 5), ('liet_ke', 'ducthangho/tra-luat/actions/runs/10/jobs?filter=al', 9), ('liet_ke', 'ducthangho/tra-luat/actions/runs/10/artifacts?per_', 9), ('liet_ke', 'ducthangho/tra-luat/actions/runs/20/jobs?filter=al', 10), ('liet_ke', 'ducthangho/tra-luat/actions/runs/20/artifacts?per_', 10), ('liet_ke', 'ducthangho/tra-luat/actions/runs/30/jobs?filter=al', 11), ('liet_ke', 'ducthangho/tra-luat/actions/runs/30/artifacts?per_', 11), ('liet_ke', 'ducthangho/tra-luat/actions/runs/40/jobs?filter=al', 12), ('liet_ke', 'ducthangho/tra-luat/actions/runs/40/artifacts?per_', 12)]
+O1a rc 1 ('khong_do_duoc', 'danh_gia_nem') danh_gia_nem:fx.LoiTiem khung {} PATCH 2 POST 1
+O11c_khung_cron_sau_d1 rc 1 ('khong_do_duoc', 'danh_gia_nem') danh_gia_nem:fx.LoiTiem khung {} PATCH 2 POST 1
+O5do_t7_luot10 rc 1 ('khong_do_duoc', 'danh_gia_nem') danh_gia_nem:fx.LoiTiem khung {} PATCH 2 POST 1
+O2b_viet_d16 rc 0 ('fresh', 'khung_xanh') khung_xanh khung {"2026-12-05T19:17:00Z": {"gop": "dat", "luot": [{"id": 30, "head_sha": "eeeeeee PATCH 2 POST 1

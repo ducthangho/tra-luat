@@ -11885,6 +11885,36 @@ def r1479_khong_phai_apt_khong_thu_lai():
 # wp1547 (CAI-SHELLCHECK-WIN-TAT-DINH r1, ops/specs/wp1547.md §3): choco giả trong `dau/` (đầu PATH) đếm lượt, in
 # `CHOCO-LUOT-<k>` ra stdout, và chỉ từ lượt `shim_tu` mới đặt `rg` tốt vào `shim/`. `rg` trần ở `dau/` HỎNG ⇒ bộ chọn
 # chỉ DAT khi `shim/rg` có. `sleep` giả chỉ ghi đối số. Trả (process, GITHUB_PATH, thư mục shim, nhật ký sleep).
+def _r1547_bo_thu_muc_co_rg(path):
+    """wp1547 W1: bỏ mọi mục PATH có `rg` chạy được (rg, rg.exe, rg.cmd, rg.bat). Trên Windows, tra PATHEXT bỏ qua
+    `dau/rg` (không đuôi) nên `rg.exe` thật của máy làm tên trần ĐẠT và sân thử mất cô lập."""
+    giu = []
+    for muc in path.split(os.pathsep):
+        if muc and any(os.path.isfile(os.path.join(muc, "rg" + d)) for d in ("", ".exe", ".cmd", ".bat")):
+            continue
+        giu.append(muc)
+    return giu
+
+
+def _r1547_sh(duong):
+    """Đường dẫn cho dòng lệnh bash của công thức: POSIX (`/c/...`) qua `cygpath -u` trên Git-for-Windows, vì `C:` làm vỡ
+    `PATH="$d:$PATH"` của bộ chọn."""
+    if LA_WINDOWS:
+        return '"$(cygpath -u ' + shlex.quote(Path(duong).as_posix()) + ')"'
+    return shlex.quote(str(duong))
+
+
+def _r1547_mong(duong):
+    """Dòng $GITHUB_PATH bộ chọn ghi cho `duong`: nguyên văn trên POSIX, dạng `cygpath -u` trên Git-for-Windows."""
+    if not LA_WINDOWS:
+        return str(duong)
+    vo, env = _wp802_bash_env()
+    p = subprocess.run([vo, "-c", 'cygpath -u "$1"', "_", Path(duong).as_posix()], env=env, capture_output=True,
+                       text=True, timeout=60)
+    bang(p.returncode == 0 and p.stdout.strip(), f"cygpath -u hong: rc={p.returncode} {p.stderr[-200:]}")
+    return p.stdout.strip()
+
+
 def _r1547_chay(s, shim_tu, lenh=None):
     q = shlex.quote
     dem, shim, ngu = s / "choco.dem", s / "shim", s / "sleep.log"
@@ -11892,8 +11922,8 @@ def _r1547_chay(s, shim_tu, lenh=None):
     choco = (f'n=$(( $(cat {q(str(dem))} 2>/dev/null || echo 0) + 1 )); echo $n > {q(str(dem))}; echo "CHOCO-LUOT-$n"; '
              f'if [ $n -ge {shim_tu} ]; then mkdir -p {q(str(shim))}; '
              f'cp {q(str(s / "rg-tot"))} {q(str(shim / "rg"))}; chmod +x {q(str(shim / "rg"))}; fi; exit 0')
-    lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {q(str(shim))}'
-    p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh,
+    lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
+    p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
                                       env_them={"CAI_CONG_CU_CHO_GIAY": "2"},
                                       ung_vien={str(s / "dau" / "choco"): choco,
                                                 str(s / "dau" / "sleep"): f'echo "$1" >> {q(str(ngu))}'})
@@ -11917,12 +11947,10 @@ def _r1547_khoi(stderr):
 def r1547_choco_khong_shim_roi_thu_lai_duoc():
     """N1: choco thoát 0 mà lượt 1 không có shim, lượt 2 có ⇒ rc 0, DAT, đúng MỘT khối stdout (của lượt 1), $GITHUB_PATH
     đúng một dòng = shim, sleep đúng một lần (2s)."""
-    if LA_WINDOWS:
-        return "BO QUA shell POSIX"
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=2)
-        bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == str(shim) and ngu == ["2"],
+        bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
              f"choco thu lai khong cuu duoc: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
         bang(_r1547_khoi(p.stderr) == [["CHOCO-LUOT-1"]], f"khoi stdout sai: {_r1547_khoi(p.stderr)} {p.stderr[-500:]}")
         bang("CHOCO-LUOT" not in p.stdout, f"stdout trinh cai lot vao stdout script: {p.stdout[-300:]}")
@@ -11932,8 +11960,6 @@ def r1547_choco_khong_shim_roi_thu_lai_duoc():
 def r1547_choco_luon_khong_shim_het_tran():
     """N2: choco luôn thoát 0 không shim ⇒ hết 3 lần thử lại (sleep 2/4/8), rc khác 0, $GITHUB_PATH rỗng; mỗi lượt lỗi có
     đúng một khối chứa stdout CỦA CHÍNH lượt ấy (3 khối trước thử lại + 1 khối lượt cuối = 4)."""
-    if LA_WINDOWS:
-        return "BO QUA shell POSIX"
     _wp802_rg_yaml()
     with San() as s:
         p, gp, _shim, ngu = _r1547_chay(s, shim_tu=99)
@@ -11950,12 +11976,10 @@ def r1547_choco_luon_khong_shim_het_tran():
 @ca
 def r1547_choco_duoc_ngay_khong_khoi_khong_cho():
     """N3: shim có ngay lượt 1 ⇒ rc 0, không khối stdout, không sleep."""
-    if LA_WINDOWS:
-        return "BO QUA shell POSIX"
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=1)
-        bang(p.returncode == 0 and gp == str(shim) and ngu == [] and _r1547_khoi(p.stderr) == [],
+        bang(p.returncode == 0 and gp == _r1547_mong(shim) and ngu == [] and _r1547_khoi(p.stderr) == [],
              f"duoc ngay ma van cho/in: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
 
 
@@ -11963,14 +11987,27 @@ def r1547_choco_duoc_ngay_khong_khoi_khong_cho():
 def r1547_khong_choco_khong_apt_khong_thu_lai():
     """N4: công thức không có `choco install`/`apt-get install` lỗi ⇒ không thử lại, không sleep, mã cũ; vẫn đúng MỘT khối
     stdout của lượt ấy."""
-    if LA_WINDOWS:
-        return "BO QUA shell POSIX"
     _wp802_rg_yaml()
     with San() as s:
         p, gp, _shim, ngu = _r1547_chay(s, shim_tu=1, lenh="echo LUOT-DUY-NHAT; exit 7")
         bang(p.returncode == 7 and ngu == [] and "thu lai" not in p.stderr
              and _r1547_khoi(p.stderr) == [["LUOT-DUY-NHAT"]],
              f"cong thuc thuong: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
+
+
+@ca
+def r1547_w1_san_thu_co_lap_rg_that():
+    """W1: trên máy có `rg` thật (Windows: rg.exe trong PATH hệ thống), tên trần `rg` trong sân thử vẫn KHÔNG đạt trước
+    lượt cài: bộ chọn với một thư mục rỗng phải báo không thư mục nào chạy được, không được báo `ten tran da DAT`.
+    Chạy trên MỌI nền (không bỏ qua); thiếu bash dùng được ⇒ ĐỎ ở `_wp802_bash_env`."""
+    _wp802_rg_yaml()
+    with San() as s:
+        rong = s / "rong"; rong.mkdir()
+        p, gp, _shim, _ngu = _r1547_chay(s, shim_tu=99,
+                                         lenh=f"chon_thu_muc_chay_duoc rg {_r1547_sh(rong)}")
+        bang("ten tran da DAT" not in p.stderr and "khong thu muc nao co 'rg' chay duoc" in p.stderr
+             and p.returncode != 0 and gp == "",
+             f"san thu khong co lap rg that: rc={p.returncode} GITHUB_PATH={gp!r} {p.stderr[-400:]}")
 
 @ca
 def r1479_kenh_rieng_tung_lan_thu_lai():
@@ -12483,7 +12520,7 @@ def r858_selftest_editskill_thu_muc_rieng():
 
 # wp868 (CAI-TACH-KENH-KET-QUA): kết quả bộ chọn đi qua KÊNH RIÊNG, không qua stdout chung với trình cài. Ca hành vi
 # chạy NGUYÊN `rg.cai.linux` (hoặc công thức sân tạm) qua cai_cong_cu.sh, installer là stub; ca hình dạng thuần Python.
-def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None):
+def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False):
     """`rg` qua cai_cong_cu.sh trong sân tạm: `rg` HỎNG đầu PATH và ở `xau/`, `rg` tốt ở `/usr/bin` dưới `CONG_CU_GOC`.
     `apt`: thân stub `apt-get`; `lenh`: thay `rg.cai.linux` (mặc định NGUYÊN VĂN YAML đang đo); `ung_vien`: {thư mục: thân
     `rg`} thêm (khoá `dau/<tệp>` đặt tệp bất kỳ lên ĐẦU PATH); `env_them`: biến thêm. Trả (process, GITHUB_PATH, ứng
@@ -12509,8 +12546,11 @@ def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexp
         f.chmod(0o755)
     gp = s / "github_path"; gp.write_text("")
     vo, env = _wp802_bash_env()
+    path_nen = env.get("PATH", "")
+    if bo_rg_that:   # wp1547 W1: `rg` thật của máy (vd rg.exe) không được làm tên trần `rg` đạt trong sân thử
+        path_nen = os.pathsep.join(_r1547_bo_thu_muc_co_rg(path_nen))
     env.update(CONG_CU_NEN="linux", CONG_CU_GOC=str(s / "goc"), GITHUB_PATH=str(gp),
-               PATH=os.pathsep.join([str(dau), str(bin_), env.get("PATH", "")]), **(env_them or {}))
+               PATH=os.pathsep.join([str(dau), str(bin_), path_nen]), **(env_them or {}))
     if allexport == "env":
         env["SHELLOPTS"] = "allexport"
     t0 = time.monotonic()

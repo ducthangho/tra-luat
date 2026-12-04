@@ -112,3 +112,5 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'
+da_bi_thay_the: wp1553-r3-g2-codex-20261204
+da_bi_thay_the_ghi_chu: 'Doi executor sang Codex theo chu kho (#1553 issuecomment-7403741277); bia mo hai chieu cung commit voi lease g2. Executor Claude da dung o 9e1e3cb, khong commit them.'

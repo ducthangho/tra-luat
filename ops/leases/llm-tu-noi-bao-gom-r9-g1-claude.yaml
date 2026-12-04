@@ -193,9 +193,19 @@ recorded_by: 'phien session_015GtxrZQYT3Vt8PJdXrjEKg'
 thay_the_cho: llm-tu-noi-bao-gom-r8-g1-claude
 leased_at_utc: '2026-12-04T00:05:00Z'
 heartbeat_at: '2026-12-04T00:05:00Z'
-lease_until: '2026-12-04T08:05:00Z'
-lease_expires_at_utc: '2026-12-04T08:05:00Z'
+lease_until: '2026-12-04T02:00:00Z'
+lease_expires_at_utc: '2026-12-04T02:00:00Z'
 max_lease_hours: 8
 review_calls_limit: 12
 review_calls_used_truoc: 12
 inference_calls_limit: 0
+budget_cuoi_ghi_chu: 'Ghi luc rut han 2026-12-04T01:4xZ (phien session_015GtxrZQYT3Vt8PJdXrjEKg). Codex 12/12 (luot 1..12, ho so ops/acceptance/llm-tu-noi-bao-gom/r1..r8). Loi khai co neo cua phien executor.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-04T08:05:00Z'
+  han_moi_utc: '2026-12-04T02:00:00Z'
+  ly_do: >-
+    Packet #1604 da MERGE: PR #1614 (head 47929a742c782e686fe59368d3915e98dc559674) merge commit
+    6e370522487cee3327cf66e23a1f2e6ec0a19a8a, 2026-12-04T01:28:05Z. Lease khong tu chet khi land.
+  vi_sao_khong_dung_bia_mo: 'Khong co lease ke nhiem cung packet. Rut han theo tien le #1356.'
+  nguoi_rut: 'phien session_015GtxrZQYT3Vt8PJdXrjEKg'
+  nghiem_thu: 'ai-dang-giu scripts/tl_core/llm_route.py sau 2026-12-04T02:00:00Z phai ra NGUOI_GIU 0.'

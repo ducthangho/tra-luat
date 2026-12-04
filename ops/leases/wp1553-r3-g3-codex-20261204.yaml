@@ -43,13 +43,17 @@ effective_review_class: sensitive
 effective_review_class_ghi_chu: 'dac ta r3 muc 0a: sensitive; pham_vi_e cham E5 (muc 0b)'
 assurance_target: human_audited
 assurance_ghi_chu: 'Review khac ho theo tac gia commit; chu kho audit exact head truoc merge (E5)'
-reviewer: anthropic_claude
-reviewer_provider: anthropic
-reviewer_model_family: claude
-reviewer_execution_surface: claude_code
+reviewer: google_antigravity
+reviewer_provider: google
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
 reviewer_transport: machine/local
+reviewer_model: gemini-4-neon-high
 reviewer_effort: high
-reviewer_independence: 'Commit MOI do Codex viet (sau 9e1e3cb; g2 khong tao commit nao): Claude review offline doc lap, read-only tren exact head. Commit f40e2f4..9e1e3cb do Claude viet: giu reviewer Codex (lich su luot 1-4, tran 10 loi goi Codex review, da dung 4). Executor KHONG tu review.'
+reviewer_session: 419da614-e06c-47b2-a6f4-fd873df2241b
+reviewer_assignment_authority_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7417292954
+reviewer_receipt_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7417742437
+reviewer_independence: 'Owner chon AGY thay Claude cho luot 5 tren exact HEAD 9e1e3cb. Provider Google, model Gemini khac ho voi tac gia commit Claude; phien AGY moi chi doc hai diff va handoff tu checkout rieng, sandbox plan. Review source-only khoi chay truoc ban cap nhat so nay; khong khai da chay gate hay audit E5. Lich su Codex review luot 1-4 giu nguyen.'
 spec_path: ops/specs/wp1553-r3.md
 spec_ref: refs/heads/ops/wp1553-spec-r1@f0984d56162fd4269a41d5d0c2920aa6b3bc574c
 spec_source_oid: f0984d56162fd4269a41d5d0c2920aa6b3bc574c

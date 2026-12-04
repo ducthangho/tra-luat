@@ -1621,7 +1621,7 @@ def thu_lk(*lk):
 
 
 _LK_AM = {"treo": [("lk", "khong-co")], "khong_chuan_tac": [("lk", "sub/../t.txt")], "ngoai_thu_muc": [("lk", "../ngoai.txt")], "symlink_khac": [("lk2", "t.txt"), ("lk", "lk2")],
-          "thu_muc": [("lk", "sub")], "tinh_tu_goc_thay_vi_thu_muc_chua": [("sub/lk", "sub/t.txt")],
+          "thu_muc": [("lk", "sub")], "chinh_goc": [("sub/lk", "..")], "tinh_tu_goc_thay_vi_thu_muc_chua": [("sub/lk", "sub/t.txt")],   # `chinh_goc`: đích chuẩn hoá ra `.` ⇒ tra tên không có thành phần nào
           "ten_yaml_du_dich_hop_le": [("lk.yaml", "t.txt")], "ten_yaml_trong_thu_muc_con": [("sub/lk.yaml", "t.txt")]}   # K2 giữ nguyên: tên `.yaml` ⇒ `symlink` kể cả khi V cho qua
 _LK_DUONG = {"cung_thu_muc": [("lk", "t.txt")], "dich_co_gach": [("lk", "sub/t.txt")], "len_mot_cap": [("sub/lk", "../t.txt")], "hai_link_hop_le": [("lk", "t.txt"), ("sub/lk", "t.txt")]}
 _MIEN = f"owner_waived — {URL} {SHA}"

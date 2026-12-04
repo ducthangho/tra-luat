@@ -37,7 +37,17 @@ MOI_TRUONG_WINDOWS = "github-actions/windows"
 MOI_TRUONG_DA_BIET = frozenset({MOI_TRUONG_CI, MOI_TRUONG_WINDOWS})
 LAUNCHER_WORKFLOW = ROOT / ".github/workflows/launcher-windows.yml"
 CI_WORKFLOW = ROOT / ".github/workflows/ci.yml"
+WP1633 = "ops/wp1633_wire_control_test.py"
 MOI = {
+    WP1633: (
+        r"\Atest_C01_json_bytes \([^)\n]+\) \.\.\. ok\n"
+        r"test_C02_sha256 \([^)\n]+\) \.\.\. ok\n"
+        r"test_C03_base64 \([^)\n]+\) \.\.\. ok\n"
+        r"test_C04_sshsig \([^)\n]+\) \.\.\. "
+        # stdout của OpenSSH xen giữa tên ca C04 và kết quả unittest trên stderr.
+        r"(?:(?:ssh-keygen |correct stdout_match=|wrong-(?:payload|namespace) stderr_match=)[^\n]*\n)*"
+        r"ok\n\n-+\nRan 4 tests in [0-9]+(?:\.[0-9]+)?s\n\nOK\n?\Z"
+    ),
     ".claude/dev/doc_receipt_thu_hoi_test.py": r'^doc_receipt_thu_hoi tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',
     ".claude/dev/chon_reviewer_test.py": r"(?s)nền: (\d+)/(\d+) đạt.*TỔNG: ĐẠT",
     ".claude/dev/gh_readback_test.py": r"gh_readback tests: (\d+)/(\d+) ca QUA \(hong 0\)",
@@ -1309,13 +1319,15 @@ def _pid_song(pid, pgid=None, moc=None):
     return ra
 
 
-def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_doi=None):
+def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_doi=None, *, bien_tam=None):
     """M2+M3: một bộ, một subprocess, BẢN SAO env có TMPDIR/TEMP/TMP riêng; không đụng
     `os.environ`/cwd của cha. Trả `(rc, ban_in, loi_ha_tang)`; `loi_ha_tang` khác None ⇒ ĐỎ.
     #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy."""
     tam, posix, moc = pathlib.Path(tempfile.mkdtemp(prefix="bo-", dir=goc_tam)), os.name != "nt", os.urandom(8).hex()
     env = dict(os.environ, TMPDIR=str(tam), TEMP=str(tam), TMP=str(tam), **{BIEN_MOC: moc})
     env = {k: v for k, v in {**env, **(env_doi or {})}.items() if v is not None}
+    if bien_tam is not None:
+        env[bien_tam] = str(tam)
     rc, ban_in, loi, p = -1, "", None, None
     try:
         p = subprocess.Popen(argv, cwd=cwd, env=env, text=True, encoding="utf-8", errors="backslashreplace",
@@ -1349,6 +1361,13 @@ def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_
 
 
 def _chay_that(path, goc_tam=None, che_do=DAY_DU):
+    if path == WP1633:
+        parent = pathlib.Path(tempfile.gettempdir() if goc_tam is None else goc_tam)
+        if not parent.is_absolute() or parent.resolve(strict=True).is_relative_to(ROOT):
+            raise ValueError("WP1633 cần thư mục tạm tuyệt đối bên ngoài checkout")
+        keygen = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
+        return _chay_co_lap([sys.executable, "-I", "-B", path], goc_tam=parent,
+                            env_doi={"WP1633_SSH_KEYGEN": keygen}, bien_tam="WP1633_TEMP")
     return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env_theo_che_do(path, che_do))
 
 

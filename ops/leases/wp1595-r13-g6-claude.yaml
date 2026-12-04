@@ -85,3 +85,4 @@ nang_tran:
   can_cu: "MCR-1594-4 và phê duyệt 7368271829 đã cho +2200/2250 và lượt thứ sáu riêng WP1595. Chuyển base r13 giữ số và chín đường dẫn, không nâng trần. Scratch port đo +1848/-10."
   tran_cu: "R12/g5: +2200 thêm, 2250 tổng, tối đa 6 lượt Executor riêng WP1595"
   tran_moi: "Giữ nguyên trong r13/g6; hai tệp có quyền sửa hành vi, bảy tệp kế thừa theo mục D"
+da_bi_thay_the: wp1595-r14-g7-claude

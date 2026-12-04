@@ -1,0 +1,814 @@
+schema: ci_provenance/1
+nguon: GitHub REST, checkout trich tu log tung job, GraphQL workflow file, artifact
+  danh gia Gate output
+attempt_yeu_cau: 1
+moc:
+  run:
+    repo: ducthangho/tra-luat
+    run_id: 47396876480
+    run_attempt: 1
+    head_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    event: push
+    trang_thai: passed
+    loi_khai_rest_path: .github/workflows/ci.yml
+  checkout:
+  - job_id: 145264642721
+    name: chuan-bi
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829665
+    name: gate-ops (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829674
+    name: gate (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829908
+    name: gate-cong-cu (ubuntu-latest, 1)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829915
+    name: gate-cong-cu (ubuntu-latest, 7)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829917
+    name: gate-cong-cu (ubuntu-latest, 4)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829957
+    name: gate-cong-cu (ubuntu-latest, 3)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829964
+    name: gate-nhanh-manh (ubuntu-latest, 1)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829981
+    name: gate-cong-cu (ubuntu-latest, 5)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829983
+    name: gate-cong-cu (ubuntu-latest, 2)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829994
+    name: gate-nhanh-manh (ubuntu-latest, 5)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264829996
+    name: gate-nhanh-manh (ubuntu-latest, 0)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830036
+    name: gate-nhanh-manh (ubuntu-latest, 4)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830046
+    name: gate-nhanh-manh (ubuntu-latest, 2)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830051
+    name: gate-cong-cu (ubuntu-latest, 6)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830112
+    name: gate-nhanh-manh (ubuntu-latest, 6)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830171
+    name: gate-cong-cu (ubuntu-latest, 0)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830207
+    name: gate-nhanh-manh (ubuntu-latest, 7)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830221
+    name: gate-nhanh-manh (ubuntu-latest, 3)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830499
+    name: gate-packet-loop-manh (ubuntu-latest, 9)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830504
+    name: gate-packet-loop-manh (ubuntu-latest, 7)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830536
+    name: gate-packet-loop-manh (ubuntu-latest, 1)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830550
+    name: gate-packet-loop-manh (ubuntu-latest, 2)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830555
+    name: gate-packet-loop-manh (ubuntu-latest, 4)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830564
+    name: gate-packet-loop-manh (ubuntu-latest, 6)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830576
+    name: gate-packet-loop-manh (ubuntu-latest, 3)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830585
+    name: gate-packet-loop-manh (ubuntu-latest, 5)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830603
+    name: gate-packet-loop-manh (ubuntu-latest, 0)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830623
+    name: gate-packet-loop-manh (ubuntu-latest, 15)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830638
+    name: gate-packet-loop-manh (ubuntu-latest, 11)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830652
+    name: gate-packet-loop-manh (ubuntu-latest, 12)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830653
+    name: gate-packet-loop-manh (ubuntu-latest, 8)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830716
+    name: gate-packet-loop-manh (ubuntu-latest, 10)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830764
+    name: gate-packet-loop-manh (ubuntu-latest, 14)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145264830888
+    name: gate-packet-loop-manh (ubuntu-latest, 13)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145265897911
+    name: gate-nhanh-gop (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145266085054
+    name: gate-registry (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145268512085
+    name: gate-packet-loop (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 145276280110
+    name: gate-cong-cu-gop (ubuntu-latest)
+    dong_sha:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+    parents:
+    - 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+    - 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  workflow_definition:
+    trang_thai: passed
+    oid_dinh_nghia: 93a53ff220234bb0d1636807483ebdb171c763f9
+    path: .github/workflows/ci.yml
+    repository_file_url: https://github.com/ducthangho/tra-luat/blob/93a53ff220234bb0d1636807483ebdb171c763f9/.github/workflows/ci.yml
+    blob: 45f4671a5ac6ebb7cb3802add8c543589e06db04
+    sha256: 363961cf91b474feac65dba28e952747db72474821647ebdf9cbd5025821f4d9
+  gate_output:
+    jobs:
+    - job_id: 145264642721
+      name: chuan-bi
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829665
+      name: gate-ops (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829674
+      name: gate (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829908
+      name: gate-cong-cu (ubuntu-latest, 1)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829915
+      name: gate-cong-cu (ubuntu-latest, 7)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829917
+      name: gate-cong-cu (ubuntu-latest, 4)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829957
+      name: gate-cong-cu (ubuntu-latest, 3)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829964
+      name: gate-nhanh-manh (ubuntu-latest, 1)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829981
+      name: gate-cong-cu (ubuntu-latest, 5)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829983
+      name: gate-cong-cu (ubuntu-latest, 2)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829994
+      name: gate-nhanh-manh (ubuntu-latest, 5)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264829996
+      name: gate-nhanh-manh (ubuntu-latest, 0)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830036
+      name: gate-nhanh-manh (ubuntu-latest, 4)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830046
+      name: gate-nhanh-manh (ubuntu-latest, 2)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830051
+      name: gate-cong-cu (ubuntu-latest, 6)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830112
+      name: gate-nhanh-manh (ubuntu-latest, 6)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830171
+      name: gate-cong-cu (ubuntu-latest, 0)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830207
+      name: gate-nhanh-manh (ubuntu-latest, 7)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830221
+      name: gate-nhanh-manh (ubuntu-latest, 3)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830499
+      name: gate-packet-loop-manh (ubuntu-latest, 9)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830504
+      name: gate-packet-loop-manh (ubuntu-latest, 7)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830536
+      name: gate-packet-loop-manh (ubuntu-latest, 1)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830550
+      name: gate-packet-loop-manh (ubuntu-latest, 2)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830555
+      name: gate-packet-loop-manh (ubuntu-latest, 4)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830564
+      name: gate-packet-loop-manh (ubuntu-latest, 6)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830576
+      name: gate-packet-loop-manh (ubuntu-latest, 3)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830585
+      name: gate-packet-loop-manh (ubuntu-latest, 5)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830603
+      name: gate-packet-loop-manh (ubuntu-latest, 0)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830623
+      name: gate-packet-loop-manh (ubuntu-latest, 15)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830638
+      name: gate-packet-loop-manh (ubuntu-latest, 11)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830652
+      name: gate-packet-loop-manh (ubuntu-latest, 12)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830653
+      name: gate-packet-loop-manh (ubuntu-latest, 8)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830716
+      name: gate-packet-loop-manh (ubuntu-latest, 10)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830764
+      name: gate-packet-loop-manh (ubuntu-latest, 14)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145264830888
+      name: gate-packet-loop-manh (ubuntu-latest, 13)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145265897911
+      name: gate-nhanh-gop (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145266085054
+      name: gate-registry (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145268512085
+      name: gate-packet-loop (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    - job_id: 145276280110
+      name: gate-cong-cu-gop (ubuntu-latest)
+      conclusion: success
+      labels:
+      - ubuntu-latest
+      trang_thai: passed
+    tap_jobs:
+      trang_thai: passed
+      so_job: 39
+    danh_gia:
+      trang_thai: passed
+      ten_tep: danh-gia-gate-output-47396876480.txt
+      sha256_tep: ad516cbc718a87709cb50f50c6104db8995d97e639ca90d70d76ddf5227d639f
+      ci_provenance_sha256: c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd
+      artifact_id: 15879605611
+      dg_run_id: 47403550787
+log_day_du:
+  145264642721:
+    sha256: 5865fb44f2981be870b3468942ab15665cfed13f44d97c70895172a9920cdc50
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829665:
+    sha256: 26c114673344d7487c607943a72420022a8d9bf75ccaaafd4031b26eb252eb57
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829674:
+    sha256: 7e752da041ca67dbfe40b7b8b242a7ae4cc8e4718e9538a69887f1120ee88f09
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829908:
+    sha256: 443585ecdc6a58c9e815cb00921f2010693ccc813f969ea95bdb6cda2349ae22
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829915:
+    sha256: aeb44e02da762fa304b7937c54062c09be8f693100b8cd854bdea28ee5fb4903
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829917:
+    sha256: 966b0d025c8ea59cdd27b519020aa81c138a3445336b3319338d65bcccad512d
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829957:
+    sha256: c04a6217211e4253db5660b1ab9f514445e44493b1e3361e990dbf7954f55de2
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829964:
+    sha256: 832d34b060ac6db28032bef7c1154a9a909bbc3f8c72fda072d2091aa22cb450
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829981:
+    sha256: 08d4b73f929db2a21c86bfdf4ba051d78fbdef87b1e8022d61c61677ff42ead6
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829983:
+    sha256: b2ab32e99ca3ea2d55cc262b34cf089373bb4c39e6bd978b0d267e144b0278cc
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829994:
+    sha256: 3c229280b07af4efcd27c5a0dfd31251814340087d9a77c91d2d554543239134
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264829996:
+    sha256: 2ad11d395fd79068f50abf4e52dc943126001800a42c779902e28230b8a2a5ea
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830036:
+    sha256: 924907137c5da2210e92c8771168af1a99c346aad9cbe759044c629a956f7af0
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830046:
+    sha256: d0a367c6145626c524813b968d03df1c5cfb76e4599b9233137851c93e7ce251
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830051:
+    sha256: b9327f9a791f24b4833625038964a3bf91d428ae71e5e632eefa6babee314dfc
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830112:
+    sha256: 74b0eea77c4e6d79debf671eaad1b5028d043706e6129592d09e2869eedbcc3d
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830171:
+    sha256: 1da96db089803b73699385df71596a74921476089889a687c75fdd0cd4296c90
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830207:
+    sha256: 3c97060f52a8b15f4e1c866bdad155868d1b1dd5eadf111a5904fb52f8c249b8
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830221:
+    sha256: 61c2a78d43ad027234842773e04116cb3d12378af719bae5d20af3469fa71a7c
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830499:
+    sha256: e5c8edfd44410b8caa737b584ef45067659c6680bdba738c3e23420bbb17b56d
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830504:
+    sha256: 4cbc53601454ba2f01d4992a6b9804bd2841837b656e6a40b1b8f1690b24f113
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830536:
+    sha256: 46dbeb268bdc6c91f8e9389f1394bf228bc60a01b1dd1c33a774db2280922ef9
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830550:
+    sha256: 4564575d09dc4344491b394c06d619935e3ed57997a653449bfdb4a4079afc2f
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830555:
+    sha256: a0799988eb9117d4bcff4b08d8211448e89078012a7d69e4cd36bc16541b4359
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830564:
+    sha256: 15be85a4c353869a2a7eeeab3438496db9eb207b1f9ffe10269a652ef28baf81
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830576:
+    sha256: a00b80ba5f66ff595e2ccf70f1cc32270a3a69a94745850760dae65435f8ddbb
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830585:
+    sha256: 91d0ca265931154549a0d3dcd3b1d8ed2b568a6cac8bd0134d5da3dcdd884a27
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830603:
+    sha256: 9d2e309549ad2a8cf5b0432b6b3efc6657f72a1b9d7f75e1793ed697631db245
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830623:
+    sha256: c6207867c237e8f10496716d16bc85327d3099609e8a333ee90a0ca71ab18daf
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830638:
+    sha256: cf70d49134b261682a5b1a38aa3feae94167ad5da63a24b44285c6e1b783e19a
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830652:
+    sha256: 0d51cb2bf56e7a7d405fbfa91c661051b108f7fafc9376043d1fc35beaba1557
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830653:
+    sha256: 3dfb41bff348136eff47a619db36836cd9ae62cea57dd537fb884fe2f689611c
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830716:
+    sha256: 9ad68a67c1bf2ab3374eba40f33cff1da19d0a4fe046cf6947654999760671b1
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830764:
+    sha256: 479e5cd512a501b42f7833f16cf29bfe5b8aa353218eec581ade8f6511e16ff9
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145264830888:
+    sha256: 3b25f0ae5f2e974cc881d1d40929dca8e766881ea5fad466c705a5884c294420
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145265897911:
+    sha256: e3a241652e193485128de8591a062f2d781932e87047642273ded40b1b20303f
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145266085054:
+    sha256: e6e09c94d778740ed667aa893e870cab8051d56cdcc8523662af5b4d6821c6f6
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145268512085:
+    sha256: 058aba4654c5a46a471884462de8ef7da90784f7e38b6db95d335a327e76d14f
+    nguon: hash do bo danh gia Gate output ghi tu log goc
+  145276280110:
+    sha256: bb58621bececc22d41fdd9178b85e2f49575dbf5be880d2d15c98fe8eb48e6eb
+    nguon: hash do bo danh gia Gate output ghi tu log goc

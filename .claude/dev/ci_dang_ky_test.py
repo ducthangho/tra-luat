@@ -44,8 +44,12 @@ MOI = {
         r"test_C02_sha256 \([^)\n]+\) \.\.\. ok\n"
         r"test_C03_base64 \([^)\n]+\) \.\.\. ok\n"
         r"test_C04_sshsig \([^)\n]+\) \.\.\. "
-        # stdout của OpenSSH xen giữa tên ca C04 và kết quả unittest trên stderr.
-        r"(?:(?:ssh-keygen |correct stdout_match=|wrong-(?:payload|namespace) stderr_match=)[^\n]*\n)*"
+        # C04 in bằng chứng OpenSSH giữa tên ca và kết quả unittest trên stderr.
+        r"ssh-keygen executable=[^\n]+\n"
+        r"ssh-keygen keygen rc=0\nssh-keygen sign rc=0\nssh-keygen correct rc=0\n"
+        r'correct stdout_match=Good "wp1633-test" signature for fixture\n'
+        r"ssh-keygen wrong-payload rc=[1-9][0-9]*\nwrong-payload stderr_match=incorrect signature\n"
+        r"ssh-keygen wrong-namespace rc=[1-9][0-9]*\nwrong-namespace stderr_match=namespace does not match\n"
         r"ok\n\n-+\nRan 4 tests in [0-9]+(?:\.[0-9]+)?s\n\nOK\n?\Z"
     ),
     ".claude/dev/doc_receipt_thu_hoi_test.py": r'^doc_receipt_thu_hoi tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',

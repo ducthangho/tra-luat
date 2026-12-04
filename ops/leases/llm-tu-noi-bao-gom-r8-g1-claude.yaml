@@ -189,6 +189,10 @@ granted_by: ducthangho
 granted_on_instruction: 'chu kho 03/12 trong phien session_015GtxrZQYT3Vt8PJdXrjEKg: "Mo packet ho tro bao gom/gom"; chon tu_noi, la/bao gom/gom, tran Codex 10; gop 4 lop quet kho nen; r7: "Xu ly di" sau PR #1614 => nang tran len 11; r8: "Tiep di theo dung quy trinh" sau loi goi 11 => nang tran len 12'
 recorded_by: 'phien session_015GtxrZQYT3Vt8PJdXrjEKg'
 thay_the_cho: llm-tu-noi-bao-gom-r7-g1-claude
+da_bi_thay_the: llm-tu-noi-bao-gom-r9-g1-claude
+da_bi_thay_the_ly_do: >-
+  Review Rescue Checkpoint sau Codex luot 11 (loi goi 12/12, ops/acceptance/llm-tu-noi-bao-gom/r8/review-12-codex/VERDICT.md);
+  chủ kho chọn nhận d4dca55 và khai nợ nên đặc tả lên r9. Lease r8 còn hạn nên phải có bia mộ.
 leased_at_utc: '2026-12-03T22:55:00Z'
 heartbeat_at: '2026-12-03T22:55:00Z'
 lease_until: '2026-12-04T06:55:00Z'

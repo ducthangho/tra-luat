@@ -41,6 +41,9 @@
 - Sau cross-review Codex lượt 11 (lời gọi 12/12, cùng đặc tả r8): vế trái chỉ gồm chữ số và dấu nhãn mà không phải giá
   trị số là nhãn ở mọi cấp, có hay không dấu kết (`1.1.2`, `1-1-2`); chốt hậu tố `gồm` của `bao gồm` dùng đúng quy tắc của
   `_RE_LA` (chỉ `bao` thường, nháy lửng trong `O’bao` thuộc từ) nên không còn chặn nhầm tên kết bằng `Bao`/`O’bao`.
+- r9 (Review Rescue Checkpoint sau lời gọi 12/12, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r9.md`): nhận bản trên,
+  không gọi Codex thêm. Nợ đã khai: nhãn nhiều cấp lẫn chữ (`1.a`) ở vế trái vẫn được tính là thuật ngữ, và các hình dạng
+  hẹp còn lại của hai lớp "nhãn hay thuật ngữ" và "biên từ nối".
 
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 

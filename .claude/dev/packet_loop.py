@@ -3992,6 +3992,7 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
 D2B_MODULE = "ops/gate_output_doi_chieu.py"
 D2B_TEP_RE = re.compile(r"ops/land/[!-.0-~]+-provenance/(?:[!-.0-~]+/)*danh-gia-gate-output-[0-9]+\.txt")
 D2B_READBACK_RE = re.compile(r"ops/land/[!-.0-~]+-provenance(?:/[!-.0-~]+)*")
+D2B_SEP = os.sep  # dấu phân cách NỀN dùng khi ghi đích symlink xuống đĩa (H4); hằng mức module để bộ test đặt `\` trên Linux. Quyết định về symlink KHÔNG đọc nó (blob git là POSIX).
 
 
 def _d2b(root: Path, bb: dict, thieu: list) -> None:
@@ -4046,31 +4047,42 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
         mod = _nap(Path(tam), "gate_output_doi_chieu")
         # Bản bung phải ĐÚNG là cây con ấy của `oid`: cùng tên, cùng loại, cùng nội dung ở MỌI mục, kể cả thư mục (`-t`). Đối chiếu bằng cách LIỆT KÊ
         # đĩa, hai chiều: tra theo tên thì đi qua đúng phép gộp tên của nền (hoa/thường, dấu chấm cuối, tên dành riêng) nên không thấy nó. Lệch khi
-        # `.gitattributes` của `oid` ẩn tệp hay đổi byte, khi nền không tạo được symlink (tarfile chép đích) hoặc bộ lọc `data` viết lại đích của nó.
+        # `.gitattributes` của `oid` ẩn tệp hay đổi byte, khi nền không tạo được symlink (tarfile chép đích) hoặc bộ lọc `data` viết lại đích của nó (ngoài dạng H4 nhận).
         muc = {os.fsdecode(x.partition(b"\t")[2]): ("d" if x[:6] == b"040000" else "l" if x[:6] == b"120000" else "f", x.split(b"\t")[0][-40:])
                for x in filter(None, git("ls-tree", "-r", "-t", "-z", oid, "--", thu).split(b"\0"))}
         if len({unicodedata.normalize("NFC", t).casefold() for t in muc}) != len(muc):  # nền không phân biệt hoa/thường sẽ gộp hai tên (tệp HAY thư mục) làm một
             raise OSError("cây của oid có hai tên trùng nhau sau NFC + casefold")
+        # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 3.2, H1–H3): đích symlink là NỘI DUNG BLOB của mục 120000 (dữ liệu POSIX ⇒ `sep="/"`), và luật symlink — V của module,
+        # MỘT luật cho hai tầng — quyết TRƯỚC khi bung: bộ lọc `data` viết lại hay ném gì với đích (tuỳ bản Python, tuỳ nền) cũng không đổi được mã thoát.
+        tep_cay = {t for t, (k, _) in muc.items() if k == "f"}
+        tro = {t: os.fsdecode(git("cat-file", "blob", s.decode())) for t, (k, s) in muc.items() if k == "l"}
+        hop_le = lambda c: all(mod.symlink_hop_le(posixpath.dirname(t), d, c, sep="/") for t, d in tro.items())  # noqa: E731
+
+        def neo(byte):
+            if not (d := mod.doc_danh_gia(byte)[0]):
+                return []
+            bo = (("neo_run", d["run"], ci["run_id"]), ("neo_attempt", d["attempt"], ra), ("neo_head", d["head"], m_c))
+            return [k for k, x, y in bo if x != y and not (k == "neo_attempt" and "attempt_kieu" in vp)]
+        # H2 — DANH SÁCH CHO PHÉP (chủ kho, #1236 issuecomment-7180063460): symlink chỉ qua khi đích thô chuẩn tắc, không mang `\` (kể cả ở thư mục chứa link) và trùng TỪNG BYTE
+        # một tệp thường của danh mục này. Vi phạm ⇒ không bung, không gọi `kiem_tep`; neo vẫn xét, đọc tệp đánh giá từ blob của nó.
+        if passed and not hop_le(tep_cay.__contains__):
+            return vp + ["kiem_tep:not_measured:symlink"] + neo(git("cat-file", "blob", muc[dd][1].decode()))
+        if not passed and not hop_le(lambda n: True):  # H3 — nhánh miễn không có danh sách cho phép (`kiem_mien` bỏ qua symlink): V bỏ mệnh đề (c)
+            raise OSError("đích symlink của oid không chuẩn tắc")
         with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", oid, "--", thu))) as t:
             t.extractall(cay, filter="data")
         dia = {(p := Path(g, n)).relative_to(cay).as_posix(): "l" if p.is_symlink() else "d" if p.is_dir() else "f" for g, ds, fs in os.walk(cay) for n in ds + fs}
         if dia != {t: k for t, (k, _) in muc.items()}:
             raise OSError("bản bung git archive không khớp danh mục cây của oid")
-        if any(k != "d" and _d2b_blob(os.fsencode(os.readlink(cay / t)) if k == "l" else (cay / t).read_bytes()) != sha for t, (k, sha) in muc.items()):
+        # H4 — symlink trên đĩa so CHÍNH XÁC với đích blob; nền Windows (`D2B_SEP`) được ghi `/` thành `\` (sau H2/H3 đích không mang `\` và đã chuẩn tắc ⇒ phép thay đơn ánh).
+        if any(k != "d" and (os.readlink(cay / t) not in ((tro[t], tro[t].replace("/", "\\")) if D2B_SEP == "\\" else (tro[t],)) if k == "l" else _d2b_blob((cay / t).read_bytes()) != sha)
+               for t, (k, sha) in muc.items()):
             raise OSError("bản bung git archive không khớp nội dung của oid")
         if passed:
-            # DANH SÁCH CHO PHÉP (chủ kho, #1236 issuecomment-7180063460): symlink (120000) chỉ qua khi đích THÔ đã chuẩn tắc, đường dẫn đích không mang `\` (kể cả
-            # ở thư mục chứa link) và trùng TỪNG BYTE một tệp thường của danh mục này. Thư mục, gốc bản bung, bí danh (hoa/thường, NFC), `\`, đích hỏng (`a/../x` khi
-            # `a` vắng: bộ bung trước 3.12.11 giữ nguyên văn bản ấy), ngoài danh mục, symlink khác ⇒ `symlink`. Không hỏi đĩa: Windows gắn LOẠI cho symlink lúc tạo (M3, issuecomment-7170894289).
-            tep_cay = {t for t, (k, _) in muc.items() if k == "f"}
-            tro = {t: os.readlink(cay / t) for t, (k, _) in muc.items() if k == "l"}
-            xau = any("\\" in (j := posixpath.join(posixpath.dirname(t), d)) or posixpath.normpath(d) != d or posixpath.normpath(j) not in tep_cay for t, d in tro.items())
-            tt, ly = ("not_measured", ["symlink"]) if xau else mod.kiem_tep(cay / dd, cay / thu)
+            tt, ly = mod.kiem_tep(cay / dd, cay / thu)
             if tt != "passed":
                 vp.append(f"kiem_tep:{tt}:{ly[0] if ly else '-'}")
-            if d := mod.doc_danh_gia((cay / dd).read_bytes())[0]:
-                neo = (("neo_run", d["run"], ci["run_id"]), ("neo_attempt", d["attempt"], ra), ("neo_head", d["head"], m_c))
-                vp += [k for k, x, y in neo if x != y and not (k == "neo_attempt" and "attempt_kieu" in vp)]
+            vp += neo((cay / dd).read_bytes())
         else:
             vp += [f"mien:{x}" for x in mod.kiem_mien(ng["chuoi"], cay / dd, m_c)]
     if not vp:

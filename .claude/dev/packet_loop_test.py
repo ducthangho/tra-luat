@@ -9272,7 +9272,9 @@ def _rev_list_loi(script, args, sd, env=None, lenh="rev-list"):
     sys.path.insert(0, str(script.parent)), sp.loader.exec_module(m)
     that, loi, sym, tf, di = m._git_do, __import__("io").StringIO(), os.symlink, __import__("tarfile").TarFile, os.walk
     bung = tf.extractall
-    m._git_do = lambda root, *x: (lambda r: (-15, r[1]) if lenh in x[:2] else r)(that(root, *x))
+    m._git_do = lambda root, *x: (lambda r: (-15, r[1]) if lenh in x[:3] else r)(that(root, *x))  # `x[:3]`: phân biệt `cat-file blob` (H1) với `cat-file -t`
+    if lenh in ("win", "win_posix"):  # wp1553 N4: bộ bung của Windows ghi `/` của đích thành `\` (`_D2B_NEN`); `win` đặt hằng `D2B_SEP` là `\`, `win_posix` ép `/` (đối chứng, kể cả khi chạy trên Windows thật)
+        m.D2B_SEP = "\\" if lenh == "win" else "/"
     if lenh == "symlink":  # nền không tạo được symlink (Windows thiếu quyền): `tarfile` lùi về CHÉP đích
         os.symlink = lambda *a, **k: (_ for _ in ()).throw(OSError("symlink"))
     if lenh == "tep":  # mô hình Windows: symlink trỏ thư mục được tạo TRƯỚC đích là symlink loại TỆP ⇒ `os.walk` xếp nó vào tệp, không vào thư mục
@@ -9382,6 +9384,21 @@ _D2B_PROV, _D2B_RUN, _D2B_URL = "ops/land/pr1440-wp1319-provenance", 44669622916
 _D2B_TEP = f"{_D2B_PROV}/danh-gia-gate-output-{_D2B_RUN}.txt"
 
 
+def _d2b_thay1(b, cu, moi):
+    if b.count(cu) != 1:  # neo chết ⇒ AssertionError (không phải `ChotB4`) ⇒ TÍN DỤNG GIẢ, không âm thầm chạy module chưa đổi
+        raise AssertionError(f"neo module D2b phải khớp đúng một chỗ: {cu!r}")
+    return b.replace(cu, moi)
+
+
+# Module đợt A mà D2b nạp từ `origin/master` của kho tạm = module THẬT của cây làm việc. `_d2b_mmut` là đột biến CỦA MODULE đi qua D2b (luật symlink V nằm ở module từ wp1553):
+# nó sửa dòng `_d2b_mod` dưới đây trong bản sao harness (`MUTANTS_NHAM_TEST`). `_d2b_mod_win`: module trên nền Windows (X1). `_d2b_mod_k2_cu`: module KHÔNG xét symlink ngoài `.yaml`.
+_d2b_mod = lambda: (ROOT / "ops/gate_output_doi_chieu.py").read_bytes()  # noqa: E731
+_D2B_MOD_DOC = '(ROOT / "ops/gate_output_doi_chieu.py")' + ".read_bytes()"
+_d2b_mmut = lambda cu, moi, *dich: (_D2B_MOD_DOC + "  # noqa", f"_d2b_thay1({_D2B_MOD_DOC}, {cu.encode()!r}, {moi.encode()!r})  # noqa", [f"cong_d2b_{d}" for d in dich])  # noqa: E731
+_d2b_mod_win = lambda: _d2b_thay1(_d2b_mod(), b"MODULE_SEP = os.sep", b'MODULE_SEP = "\\\\"')  # noqa: E731
+_d2b_mod_k2_cu = lambda: _d2b_thay1(_d2b_mod(), b'if t.endswith(".yaml") or not symlink_hop_le(', b'if t.endswith(".yaml") or False and symlink_hop_le(')  # noqa: E731
+
+
 def _d2b_chep(w, m, thu=_D2B_PROV, run=_D2B_RUN, dich=None):
     """Chép tệp đánh giá `run` + mọi `*.yaml` của fixture THẬT `thu` vào kho tạm — đủ những gì `kiem_tep` đọc; KHÔNG chép cả thư mục (đo
     24-11-2026: pr1453 có đường dẫn 128 ký tự, cộng thư mục tạm lồng nhau là sát MAX_PATH 260 của Windows). Head của header đổi thành merge
@@ -9406,7 +9423,7 @@ def _d1106_kho(c, o=None, sau=None, day=True, module=True):
     w = goc / "w"
     _g(goc, "init", "-q", "--bare", "o.git"), _g(goc, "init", "-q", "-b", "master", "w"), _g(w, "remote", "add", "origin", "../o.git")
     if module:
-        (w / "ops").mkdir(), (w / "ops/gate_output_doi_chieu.py").write_bytes((ROOT / "ops/gate_output_doi_chieu.py").read_bytes() if module is True else module)
+        (w / "ops").mkdir(), (w / "ops/gate_output_doi_chieu.py").write_bytes(_d2b_mod() if module is True else module() if callable(module) else module)
     (w / "a").write_text("a\n", encoding="utf-8", newline="\n"), _g(w, "add", "-A"), _g(w, "commit", "-qm", "A"), _g(w, "checkout", "-qb", "pr")
     (w / "b").write_text("b\n", encoding="utf-8", newline="\n"), _g(w, "add", "-A"), _g(w, "commit", "-qm", "H"), _g(w, "checkout", "-q", "master")
     h = _g(w, "rev-parse", "pr")
@@ -9634,7 +9651,7 @@ def _d2b_cay(w, m):
     (w / "ops/land/an-provenance").mkdir(), (w / "ops/land/an-provenance/an.yaml").write_bytes(prov)  # trên cây thật: hai provenance khớp ⇒ `provenance_nhieu`
     for ten, co_yaml, rb, sym, dich in (("trong", 0, {"m": "1" * 40}, None, None), ("a!~z", 1, {"m": m}, None, None), ("lk2", 0, {"m": m, "author_association": "MEMBER"}, "p.yaml", "prov.txt"),
                                         ("an", 1, None, None, None), ("crlf", 1, {"m": m}, None, None), ("hoa", 1, None, None, None), ("tm", 1, None, None, None), ("nen", 1, None, None, None),
-                                        ("lk3", 1, {"m": m}, "p.yaml", "ci.yaml"), ("lk4", 1, None, "d", "sub"), ("lk5", 1, None, "danh-gia-gate-output-1.txt", _D2B_F), ("lk6", 1, None, "len", "../../.."), ("lk7", 1, None, "e", "sub/danh-gia-gate-output-3.txt"), ("lkl", 1, None, "c", "khong/../ci.yaml"), *((k, 1, None, *v[:2]) for k, v in {**_D2B_TC, **_D2B_TB}.items())):
+                                        ("lk3", 1, {"m": m}, "p.yaml", "ci.yaml"), ("lk4", 1, None, "d", "sub"), ("lk5", 1, None, "danh-gia-gate-output-1.txt", _D2B_F), ("lk6", 1, None, "len", "../../.."), ("lk7", 1, None, "e", "sub/danh-gia-gate-output-3.txt"), ("lkl", 1, None, "c", "khong/../ci.yaml"), ("lkn", 1, {"m": m}, "c", "sub/danh-gia-gate-output-3.txt/x"), ("lkm", 1, None, "c", "../../../../ngoai"), ("lko", 1, None, "c", "/etc/hostname"), *((k, 1, None, *v[:2]) for k, v in {**_D2B_TC, **_D2B_TB}.items())):
         thu = f"ops/land/{ten}-provenance"
         (w / thu / "sub/danh-gia-gate-output-3.txt").mkdir(parents=True, exist_ok=True), (w / thu / "sub/danh-gia-gate-output-3.txt/x").write_bytes(b"x")
         (w / thu / _D2B_F).write_bytes(tep), (w / thu / ("ci.yaml" if co_yaml else "prov.txt")).write_bytes(prov)
@@ -9649,8 +9666,8 @@ _NG = lambda **v: lambda bb, ls: bb["gate_output_nguon"].update(v)  # noqa: E731
 _D2B_KDD, _D2B_VANG = "KHÔNG ĐO ĐƯỢC: D2b ", "KHÔNG ĐO ĐƯỢC: không đọc được ops/gate_output_doi_chieu.py trên origin/master"
 _CI = lambda **v: lambda bb, ls: bb["ci_master"].update(v)  # noqa: E731
 _D2B_F, _D2B_PF, _D2B_L = _D2B_TEP.split("/")[-1], "ops/land/pr1453-wp433-provenance", lambda ten, *d: "/".join((f"ops/land/{ten}-provenance", *d))  # noqa: E731
-_D2B_KHONG_SYM, _D2B_ND, _D2B_TRUNG = (_D2B_KDD + f"OSError('{x}')" for x in (  # ba luật, ba thông điệp: danh mục · nội dung · tên trùng khoá
-    "bản bung git archive không khớp danh mục cây của oid", "bản bung git archive không khớp nội dung của oid", "cây của oid có hai tên trùng nhau sau NFC + casefold"))
+_D2B_KHONG_SYM, _D2B_ND, _D2B_TRUNG, _D2B_H3 = (_D2B_KDD + f"OSError('{x}')" for x in (  # bốn luật, bốn thông điệp: danh mục · nội dung · tên trùng khoá · đích symlink nhánh miễn (H3)
+    "bản bung git archive không khớp danh mục cây của oid", "bản bung git archive không khớp nội dung của oid", "cây của oid có hai tên trùng nhau sau NFC + casefold", "đích symlink của oid không chuẩn tắc"))
 _D2B_N, _D2B_RB = lambda c, *d: c.joinpath("ops/land/nen-provenance", *d), "readback-wp-issuecomment-7.json"  # noqa: E731
 _D2B_TC = {  # symlink NGOÀI danh sách cho phép, mỗi thư mục một lớp tên: bí danh THƯ MỤC khác hoa/thường · bí danh TỆP khác hoa/thường · dấu `\` · đích hỏng ·
     # đích ngoài thư mục provenance (có trong cây của O, không có trong bản bung) · trỏ symlink khác (`t` → `ci.yaml`) · bí danh NFD của tệp NFC
@@ -9663,7 +9680,9 @@ _D2B_TB = {} if os.sep != "/" else {  # C05: cây CÓ THẬT một tên mang `\`
 _D2B_NEN = {  # nền làm bản bung lệch cây theo cách khoá NFC + casefold KHÔNG đoán trước được (dấu chấm cuối, tên dành riêng, luồng phụ, bộ lọc viết lại đích)
     "gop": lambda c: (os.replace(_D2B_N(c, "x2", _D2B_RB), _D2B_N(c, "x1", _D2B_RB)), _D2B_N(c, "x2").rmdir(), os.symlink("x1", _D2B_N(c, "x2"), target_is_directory=True)),
     "thua": lambda c: _D2B_N(c, "thua").write_bytes(b"x"), "thieu": lambda c: _D2B_N(c, "x1/note.txt").unlink(),
-    "dich": lambda c: ((p := c / _D2B_L("lk5", "danh-gia-gate-output-1.txt")).unlink(), os.symlink("ci.yaml", p))}
+    "dich": lambda c: ((p := c / _D2B_L("lk5", "danh-gia-gate-output-1.txt")).unlink(), os.symlink("ci.yaml", p)),
+    "ngang": lambda c: ((p := c / _D2B_L("lk5", "danh-gia-gate-output-1.txt")).unlink(), os.symlink("./" + _D2B_F, p)),  # đích TƯƠNG ĐƯƠNG sau `normpath`, khác byte (m8)
+    **dict.fromkeys(("win", "win_posix"), lambda c: [(p.unlink(), os.symlink(d.replace("/", "\\"), p)) for g, ds, fs in os.walk(c) for n in ds + fs if (p := Path(g, n)).is_symlink() and "/" in (d := os.readlink(p))])}
 # Miền ký tự của MỘT thành phần đường dẫn (chủ kho, #1236 issuecomment-7134458601): dương = mọi ASCII 0x21–0x7E trừ `/`; âm = MỌI ASCII còn lại
 # (0x00–0x20, 0x7F) + ngoài ASCII (C1, NEL, NBSP, chữ có dấu, dấu tổ hợp, zero-width, U+2028/2029, vùng riêng, toàn độ, ngoài BMP).
 _D2B_DUONG = "".join(chr(i) for i in range(0x21, 0x7F) if chr(i) != "/")
@@ -9721,7 +9740,25 @@ _D2B_CA = {
         *[(f"nen_bung_symlink_thu_muc_thanh_tep[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), rc, ["kiem_tep:not_measured:symlink"] * (rc > 0), None, {"git_loi": "tep", "sym": True})
           for k, rc in (("lk4", 12), ("lk6", 12), ("lk7", 12), ("lk3", 12), ("lk5", 0))],  # `lk5`: symlink trỏ TỆP, K2 không xét (lượt trong tiến trình không bắt stdout)
         *[(f"symlink_tro_thu_muc[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), 12, ["kiem_tep:not_measured:symlink"], None, {"sym": True}) for k in ("lk6", "lk7", *_D2B_TC, *_D2B_TB)],  # `lk6`: gốc bản bung · `lk7`: đích có `/` + chuỗi `c` → `e` · `_D2B_TC`, `_D2B_TB`: Linux không coi là thư mục, vẫn bị chặn
-        *[(f"nen_giu_nguyen_dich[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), rc, ["kiem_tep:not_measured:symlink"] * (rc > 0), None, {"git_loi": "nguyen", "sym": True}) for k, rc in (("lkl", 12), ("lk5", 0))], o=_d2b_cay),  # `lkl`: `khong/../ci.yaml` hỏng mà chuẩn hoá ra tệp thường
+        *[(f"nen_giu_nguyen_dich[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), rc, ["kiem_tep:not_measured:symlink"] * (rc > 0), None, {"git_loi": "nguyen", "sym": True}) for k, rc in (("lkl", 12), ("lk5", 0))],  # `lkl`: `khong/../ci.yaml` hỏng mà chuẩn hoá ra tệp thường
+        # wp1553 r3 mục 5.2. N1: bộ bung THẬT, đích không chuẩn tắc (`lkl`: bản đã vá chuẩn hoá nó) · thoát gốc · tuyệt đối (bộ lọc ném) ⇒ V quyết TRƯỚC khi bung, rc 12 trên mọi bản Python
+        *[(f"dich_blob_khong_qua_v[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), 12, ["kiem_tep:not_measured:symlink"]) for k in ("lkl", "lkm", "lko")],
+        ("chan_som_van_xet_neo", lambda bb, ls: (_NG(tep=_D2B_L("lkl", _D2B_F))(bb, ls), _CI(run_id=_D2B_RUN + 1)(bb, ls)), 12, ["kiem_tep:not_measured:symlink", "neo_run"]),  # N2
+        # N3 (H3): nhánh miễn chặn đích vi phạm (a)/(b)/thoát gốc TRƯỚC khi bung, một thông điệp cố định, bản địa và dưới mô hình `nguyen`; link hợp lệ có `/` vẫn đạt
+        *[(f"mien_dich_vi_pham[{k},{g}]", _d2b_mien(readback_thu_muc=_D2B_L(k)), 8, [_D2B_H3], None, {"git_loi": g} if g else {}) for k, g in (("lkl", None), ("lkl", "nguyen"), ("lkm", None), ("lko", None), ("lka", None))],
+        ("mien_link_hop_le_co_gach", _d2b_mien(readback_thu_muc=_D2B_L("lkn")), 0, [], "mien", {"sym": True}), ("link_hop_le_co_gach", _NG(tep=_D2B_L("lkn", _D2B_F)), 0, [], "tep", {"sym": True}),
+        ("ngat_doc_blob_dich", _d2b_mien(readback_thu_muc=_D2B_L("lk3")), 8, [_D2B_KDD + "OSError('git cat-file')"], None, {"git_loi": "blob"}),  # H1: không đọc được blob đích ⇒ lỗi đo (nhánh miễn: không có lần đọc blob nào khác che)
+        ("nen_viet_lai_dich_tuong_duong", _NG(tep=_D2B_L("lk5", _D2B_F)), 8, [_D2B_ND], None, {"git_loi": "ngang", "sym": True}), o=_d2b_cay),  # H4 so CHÍNH XÁC, không `normpath`
+    "cong_d2b_n4_bo_bung_windows": _d2b_ca(  # N4 (BD1, H4): đích trên đĩa mang `\` thay `/` chỉ được nhận khi `D2B_SEP` là `\`; link vi phạm vẫn bị chặn trước khi bung (lượt trong tiến trình không bắt stdout)
+        ("mien_link_hop_le", _d2b_mien(readback_thu_muc=_D2B_L("lkn")), 0, [], None, {"git_loi": "win", "sym": True}),
+        ("mien_link_hop_le_nen_posix", _d2b_mien(readback_thu_muc=_D2B_L("lkn")), 8, [_D2B_ND], None, {"git_loi": "win_posix", "sym": True}),
+        *[(f"chan_truoc_khi_bung[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), 12, ["kiem_tep:not_measured:symlink"], None, {"git_loi": "win"}) for k in ("lk6", "lk7", "lkc", "lka")], o=_d2b_cay),
+    "cong_d2b_x1_hai_tang_windows": _d2b_ca(  # X1: nền Windows ở CẢ hai tầng (`D2B_SEP` và `MODULE_SEP` cùng là `\`), module THẬT của ứng viên — một luật, hai tầng cùng kết luận
+        ("link_hop_le_co_gach", _NG(tep=_D2B_L("lkn", _D2B_F)), 0, [], None, {"git_loi": "win", "sym": True}),
+        ("dich_blob_mang_cheo_nguoc", _NG(tep=_D2B_L("lka", _D2B_F)), 12, ["kiem_tep:not_measured:symlink"], None, {"git_loi": "win"}), o=_d2b_cay, module=_d2b_mod_win),
+    "cong_d2b_h2_doc_lap_voi_module": _d2b_ca(  # H2 là chốt RIÊNG của tầng D2b: module không xét symlink ngoài `.yaml` (hành vi trước wp1553) thì D2b vẫn chặn từng tên tấn công
+        ("doi_chung_link_hop_le", _NG(tep=_D2B_L("lk5", _D2B_F)), 0, [], "tep", {"sym": True}),
+        *[(f"d2b_tu_chan[{k}]", _NG(tep=_D2B_L(k, _D2B_F)), 12, ["kiem_tep:not_measured:symlink"]) for k in ("lk4", "lk6", "lk7", "lkl", "lkm", "lko", *_D2B_TC, *_D2B_TB)], o=_d2b_cay, module=_d2b_mod_k2_cu),
     "cong_d2b_c5_duong_dan": _d2b_ca(
         *_D2B_SAI(f"{_D2B_PROV}/../pr1440-wp1319-provenance/{_D2B_F}", f"{_D2B_PROV}/./{_D2B_F}", f"ops/khac/pr1440-wp1319-provenance/{_D2B_F}",
                   f"{_D2B_PROV}/danh-gia-gate-output-.txt", f"{_D2B_PROV}/danh-gia-gate-output-x.txt", f"{_D2B_PROV}/danh-gia-gate-output-١.txt",
@@ -9814,13 +9851,29 @@ MUTANTS.update({
     **{f"d2b_trung_khoa_{k}": _d2b_mut(".casefold() for t in muc}) != len(muc):", v, "c4_symlink") for k, v in (  # luật tên trùng khoá: chỉ lá · chỉ thư mục · chỉ cùng loại
         ("chi_xet_la", '.casefold() for t in muc if muc[t][0] != "d"}) != sum(k != "d" for k, _ in muc.values()):'),
         ("chi_xet_thu_muc", '.casefold() for t in muc if muc[t][0] == "d"}) != sum(k == "d" for k, _ in muc.values()):'), ("chi_cung_loai", ".casefold() + muc[t][0] for t in muc}) != len(muc):"))},
-    **{f"d2b_k2_{k}": _d2b_mut(tim, thay, "c4_symlink") for k, tim, thay in (  # danh sách cho phép của symlink: bỏ chốt · chặn hết · quên thư mục chứa link · bỏ/thu hẹp điều cấm `\` · bỏ đòi chuẩn tắc · rồi NỚI theo từng luật
-        ("tin_dia", "if xau else", "if False else"), ("moi_symlink", "if xau else", "if tro else"), ("dich_tho", "posixpath.dirname(t)", '""'),
-        ("bo_cam_cheo", '"\\\\" in (j := ', "not (j := "), ("cam_cheo_chi_dich_tho", '"\\\\" in (j := ', '"\\\\" in d or not (j := '), ("bo_chuan_tac", "posixpath.normpath(d) != d or ", ""),
-        ("cho_thu_muc", 'if k == "f"}', 'if k != "l"}'), ("cho_symlink", 'if k == "f"}', 'if k != "d"}'), ("cho_goc", 'if k == "f"}', 'if k == "f"} | {"."}'),
-        ("cho_ngoai_danh_muc", "not in tep_cay for", "in set(muc) - tep_cay for"), ("cho_cheo_nguoc", "os.readlink(cay / t) for t", 'os.readlink(cay / t).replace("\\\\", "/") for t'),
-        *[(f"cho_{k}", "posixpath.normpath(j) not in tep_cay for", f"{f}(posixpath.normpath(j)) not in {{{f}(x) for x in tep_cay}} for") for k, f in (("hoa_thuong", "str.casefold"), ("nfc", '(lambda x: unicodedata.normalize("NFC", x))'))])},
-    **{f"d2b_k2_cho_ten_{k}": _d2b_mut('if k == "f"}', f'if k == "f"}} | {{{__import__("posixpath").normpath(_D2B_L(k, v[1]))!r}}}', "c4_symlink") for k, v in _D2B_TC.items() if "\\" not in v[1]},  # nới danh sách cho đúng MỘT tên tấn công (`lka` mang `\`: điều cấm riêng chặn, xem `cho_cheo_nguoc`)
+    # wp1553 r3 R2: 19 đột biến `d2b_k2_*` của danh sách cho phép GIỮ TÊN, neo dời theo mã (bảng nối ở handoff). Điều kiện nằm trong V ⇒ đột biến module (`_d2b_mmut`); phép NỚI ở
+    # tầng D2b bị tầng module che (cùng luật) ⇒ ca đích là `h2_doc_lap_voi_module`, nơi module không xét symlink ngoài `.yaml`.
+    **{f"d2b_k2_{k}": _d2b_mut(tim, thay, "c4_symlink") for k, tim, thay in (("tin_dia", "if passed and not hop_le(", "if False and not hop_le("), ("dich_tho", "posixpath.dirname(t)", '""'),
+                                                                             ("moi_symlink", "not hop_le(tep_cay.__contains__)", "(tro or not hop_le(tep_cay.__contains__))"))},
+    **{f"d2b_k2_{k}": _d2b_mmut(cu, moi, "c4_symlink") for k, cu, moi in (("bo_cam_cheo", 'elif "\\\\" in dich or "\\\\" in thu_muc_chua:', "elif False:"), ("bo_chuan_tac", " or posixpath.normpath(dich) != dich:", ":"),
+                                                                           ("cam_cheo_chi_dich_tho", 'elif "\\\\" in dich or "\\\\" in thu_muc_chua:', 'elif "\\\\" in dich:'))},
+    **{f"d2b_k2_{k}": _d2b_mut(tim, thay, "h2_doc_lap_voi_module") for k, tim, thay in (
+        ("cho_thu_muc", 'if k == "f"}', 'if k != "l"}'), ("cho_symlink", 'if k == "f"}', 'if k != "d"}'), ("cho_goc", 'if k == "f"}', 'if k == "f"} | {"."}'), ("cho_cheo_nguoc", 'sep="/") for t, d in tro', 'sep="\\\\") for t, d in tro'),
+        ("cho_ngoai_danh_muc", "hop_le(tep_cay.__contains__)", "hop_le(lambda n: n not in set(muc) - tep_cay)"),
+        *[(f"cho_{k}", "hop_le(tep_cay.__contains__)", f"hop_le(lambda n: {f}(n) in {{{f}(x) for x in tep_cay}})") for k, f in (("hoa_thuong", "str.casefold"), ("nfc", '(lambda x: unicodedata.normalize("NFC", x))'))])},
+    **{f"d2b_k2_cho_ten_{k}": _d2b_mut('if k == "f"}', f'if k == "f"}} | {{{__import__("posixpath").normpath(_D2B_L(k, v[1]))!r}}}', "h2_doc_lap_voi_module") for k, v in _D2B_TC.items() if "\\" not in v[1]},  # nới danh sách cho đúng MỘT tên tấn công
+    # wp1553 r3 mục 5.2 và bảng mục 10 — m1…m9: mỗi đường vào một đột biến gỡ ĐÚNG chốt của nó
+    "d2b_m1_dich_tu_dia_sau_bung": _d2b_mut('        tro = {t: os.fsdecode(git("cat-file", "blob", s.decode())) for', '        with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", oid, "--", thu))) as t:\n            t.extractall(Path(tam) / "x", filter="data")\n        tro = {t: os.readlink(Path(tam) / "x" / t) for', "c4_symlink"),
+    "d2b_m2_v_sau_khi_bung": _d2b_mut("        if passed and not hop_le(tep_cay.__contains__):", '        with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", oid, "--", thu))) as t:\n            t.extractall(Path(tam) / "x", filter="data")\n        if passed and not hop_le(tep_cay.__contains__):', "c4_symlink"),
+    "d2b_m3_sep_theo_nen": _d2b_mut('sep="/") for t, d in tro', "sep=D2B_SEP) for t, d in tro", "x1_hai_tang_windows"),
+    "d2b_m4_chan_som_bo_neo": _d2b_mut(' + neo(git("cat-file", "blob", muc[dd][1].decode()))', "", "c4_symlink"),
+    "d2b_m5_bo_h3": _d2b_mut("        if not passed and not hop_le(lambda n: True):", "        if False:", "c4_symlink"),
+    "d2b_m5b_h3_chi_ab": _d2b_mmut('    if n == ".." or n.startswith("../"):', "    if False:", "c4_symlink"),
+    "d2b_m6_h4_bo_dang_cheo": _d2b_mut('if D2B_SEP == "\\\\" else (tro[t],)', "if False else (tro[t],)", "n4_bo_bung_windows", "x1_hai_tang_windows"),
+    "d2b_m7_h4_cheo_bat_ke_nen": _d2b_mut('if D2B_SEP == "\\\\" else (tro[t],)', "if True else (tro[t],)", "n4_bo_bung_windows"),
+    "d2b_m8_h4_so_normpath": _d2b_mut("(os.readlink(cay / t) not in (", "(os.path.normpath(os.readlink(cay / t)) not in (", "c4_symlink"),
+    "d2b_m9_module_sep_posix": _d2b_mmut("is not None, sep=MODULE_SEP)]", 'is not None, sep="/")]', "x1_hai_tang_windows"),
+    "d2b_h1_nuot_loi_doc_blob": _d2b_mut('git("cat-file", "blob", s.decode()))', 'git("cat-file", "blob", s.decode(), hoi=True))', "c4_symlink"),
     "d2b_thong_diep_nhieu_dong": _d2b_mut('f"KHÔNG ĐO ĐƯỢC: D2b {ex!r}")', 'f"KHÔNG ĐO ĐƯỢC: D2b {type(ex).__name__}: {ex}")', "c7_module_nem"),
     "d2b_mC12_nhan_hai_cham": _d2b_mut(' or ".." in dd.split("/"):', ":", "c5_duong_dan"),
     "d2b_nhan_mot_cham": _d2b_mut(' or "." in dd.split("/") or', " or", "c5_duong_dan"),
@@ -20676,6 +20729,7 @@ MUTANTS.update({f"inv_bo_khoa_{so}": (f'    ("{so}", ', f'    # ("{so}", ', _inv
 MUTANTS.update({"t1466_fixture_ve_trung_tinh": ("        protocol if protocol is not None else _proto_co_" + "khoa(), encoding=", "        protocol if protocol is not None else _PROTO_TRUNG_TINH, encoding=",
                                                 ["doctrine_inv_chep_doctrine_van_rc_6", "doctrine_scan_sach_xanh"])})
 MUTANTS_NHAM_TEST |= {"t1466_fixture_ve_trung_tinh"}
+MUTANTS_NHAM_TEST |= {k for k, v in MUTANTS.items() if v[0] == _D2B_MOD_DOC + "  # noqa"}  # wp1553: đột biến module đi qua D2b sửa dòng `_d2b_mod` của harness
 # G8, lớp `ca-id-chi-do-mot-gia-tri` (review mã lượt 1 trên da4e876): sáu ca `dong_inv_ngoai_*` ở trên chỉ lấy MỘT điểm của chốt ID (`INV-99`,
 # gạch đứng ASCII, dòng hiển thị), nên thu hẹp `_INV_ID_TRAN` về đúng 99 không ca nào thấy. Thêm ca và đột biến riêng cho từng vế chưa được đo:
 # 28 ID thật cùng biên 00 và 98 phải ĐỎ (hàng chục, hàng đơn vị); dạng KHÔNG phải ID trần phải XANH (số chữ số, luật hậu tố, tiền tố);

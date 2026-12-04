@@ -12,11 +12,16 @@ CLI: kiem-tep <tệp> --provenance <thư mục> (rc 0 passed · 1 failed · 3 no
      kiem-ho-so <hồ sơ>... (rc 0 sạch · 1 có vi phạm · 2 tham số sai)
 """
 import argparse
+import collections
+import contextlib
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
+import posixpath
 import re
+import stat
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -46,6 +51,7 @@ RE_KHOI_LANDED = re.compile(r"landed_[0-9]{8}")
 RE_URL = re.compile(r"https://github\.com/ducthangho/tra-luat/[A-Za-z0-9._~/%-]*?#issuecomment-([0-9]+)")
 RE_MIEN = re.compile(r"mien_gate_output: ([0-9a-f]{40}) os=([a-z0-9,.-]+) ly_do=([^ \t].*?) han=([0-9]{4}-[0-9]{2}-[0-9]{2})")
 CHU_KHO = "ducthangho"
+MODULE_SEP = os.sep   # dấu phân cách của dữ liệu do NỀN ghi xuống đĩa (đích `os.readlink`); hằng để test đặt `\` trên Linux, đối xứng `D2B_SEP` của D2b
 
 
 def doc_danh_gia(byte):
@@ -94,18 +100,65 @@ def _nem(loi):   # G01 lượt 2: lỗi duyệt thư mục KHÔNG được bỏ 
     raise loi
 
 
+def symlink_hop_le(thu_muc_chua, dich, la_tep_thuong, *, sep):
+    """V — luật symlink DÙNG CHUNG của D2b và module (`ops/specs/wp1553-r3.md` mục 3.1; danh sách cho phép của chủ kho, #1236 issuecomment-7180063460).
+    Hàm THUẦN, không đụng đĩa: link ở thư mục `thu_muc_chua` (POSIX, tương đối gốc) có đích thô `dich` chỉ qua khi đích trỏ ĐÚNG một tệp thường
+    (`la_tep_thuong(<đường dẫn POSIX tương đối gốc>)`). `sep` = dấu phân cách của NGUỒN dữ liệu, BẮT BUỘC và không đọc `os.sep`: `/` cho blob git
+    (đọc theo nền thì `sub\\x` trên Windows thành hợp lệ, đảo điều cấm (a)); `\\` cho đích mà Windows ghi xuống đĩa (Git for Windows, `tarfile` đã vá)."""
+    if sep not in ("/", "\\"):
+        raise ValueError(f"sep lạ: {sep!r}")   # không có nhánh "giá trị khác": nó bỏ cả phép đổi lẫn điều cấm (a), tức fail-open
+    if sep == "\\":
+        dich = dich.replace("\\", "/")   # Windows cấm `\` trong tên ⇒ phép đổi không mất thông tin
+    elif "\\" in dich or "\\" in thu_muc_chua:
+        return False   # (a) chống bí danh trên POSIX
+    if dich.startswith("/") or posixpath.normpath(dich) != dich:
+        return False   # (b) tuyệt đối, hoặc không chuẩn tắc
+    n = posixpath.normpath(posixpath.join(thu_muc_chua, dich))
+    if n == ".." or n.startswith("../"):
+        return False   # thoát gốc
+    return la_tep_thuong(n)   # (c)
+
+
+def _lstat(p):
+    """`lstat` của CHÍNH mục `p`, không hỏi đích. Nền không mở được tên ấy (vắng, lỗi quyền, tên nền không phân giải nguyên văn được) ⇒ None, không ném."""
+    with contextlib.suppress(OSError, ValueError):
+        return os.lstat(p)
+
+
+def _ten(thu_muc):
+    """HÀM DUY NHẤT tra tên (wp1553 r3 mục 3.3.2): tên NGUYÊN VĂN các mục của `thu_muc`, từ MỘT lần liệt kê. Người gọi so chuỗi CHÍNH XÁC với kết quả
+    này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào.
+    Trả DANH MỤC THÔ {tên: `lstat` | None}, BA trạng thái (review lượt 2 W04): tên vắng khỏi danh mục = không có · None = CÓ mà KHÔNG GẮN được với
+    đúng một mục · `lstat` = gắn được. LUẬT GẮN (phương án B, chủ kho chọn sau review lượt 3 W05): định danh của một mục là ĐÃ BIẾT khi `lstat` được
+    và `st_ino` khác 0; tên N gắn được khi và chỉ khi MỌI mục của thư mục có định danh đã biết VÀ không mục nào khác cùng (`st_dev`, `st_ino`) với N.
+    Còn MỘT mục chưa biết định danh ⇒ KHÔNG tên nào của thư mục gắn được, bất kể mục ấy tên gì; hai tên cùng định danh (Win32 mở `x.` ra `x`; hardlink
+    cùng thư mục) ⇒ cả hai None, tên khác không bị ảnh hưởng. Người gọi KHÔNG được coi None là vắng trước một phép đếm, và lấy loại mục từ CHÍNH `lstat` này."""
+    try:
+        st = dict.fromkeys(os.listdir(thu_muc))
+    except (OSError, ValueError):
+        return {}
+    st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
+    dem = collections.Counter((s.st_dev, s.st_ino) if s and s.st_ino else None for s in st.values())   # khoá None đếm các mục CHƯA BIẾT định danh
+    return {n: s if not dem[None] and dem[s.st_dev, s.st_ino] == 1 else None for n, s in st.items()}
+
+
 def chon_provenance(thu_muc, run, attempt, head):
-    """Đúng MỘT tệp `ci_provenance/1` khớp (run, attempt, head) dưới `thu_muc`; không theo symlink. Trả (dict | None, lý do)."""
+    """Đúng MỘT tệp `ci_provenance/1` khớp (run, attempt, head) dưới `thu_muc`; không theo symlink. Trả (dict | None, lý do).
+    Symlink nhận ra bằng `lstat` của CHÍNH mục, BẤT KỂ `os.walk` xếp nó vào danh sách nào (Windows gắn loại lúc tạo: link trỏ thư mục có thể nằm ở
+    danh sách TỆP, #1236 issuecomment-7170894289); không hỏi loại của đích. Tên `.yaml` ⇒ `symlink`; tên khác chỉ qua khi V cho qua."""
     import yaml
     thu_muc, ly, khop = Path(thu_muc), [], []
-    if thu_muc.is_symlink() or not thu_muc.is_dir():
-        return None, (["symlink"] if thu_muc.is_symlink() else []) + ["provenance_0"]
+    g0 = _lstat(thu_muc)   # vai GỐC (chủ kho, #1553 issuecomment-7399570316): hỏi gốc bằng CHÍNH `_lstat`. Không trả lời được ⇒ từ chối như vắng, không coi là "không phải symlink"
+    if not g0 or not stat.S_ISDIR(g0.st_mode):
+        return None, (["symlink"] if g0 and stat.S_ISLNK(g0.st_mode) else []) + ["provenance_0"]
     for goc, thu, tep in os.walk(thu_muc, followlinks=False, onerror=_nem):
-        ly += ["symlink" for t in thu if (Path(goc) / t).is_symlink()]   # followlinks=False: KHÔNG đi vào thư mục symlink
-        for p in (Path(goc) / t for t in sorted(tep) if t.endswith(".yaml")):
-            if p.is_symlink():
-                ly.append("symlink")
-                continue
+        g, m = Path(goc), _ten(goc)   # followlinks=False: KHÔNG đi vào thư mục symlink
+        if None in map(m.get, thu + tep):   # W01: `readlink` và lần đọc dưới đây đi theo TÊN ⇒ tên nào không gắn được với đúng một mục thì không đo
+            _nem(OSError(goc))
+        lk = {t for t in thu + tep if stat.S_ISLNK(m[t].st_mode)}
+        ly += ["symlink" for t in sorted(lk) if t.endswith(".yaml") or not symlink_hop_le(
+            g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]
+        for p in (g / t for t in sorted(tep) if t.endswith(".yaml") and t not in lk):
             y = yaml.safe_load(p.read_bytes().decode())   # lỗi đọc/parse ⇒ ngoại lệ lên kiem_tep ⇒ not_measured (F02 lượt 1)
             if not (isinstance(y, dict) and y.get("schema") == "ci_provenance/1"):   # F01 lượt 1: lọc kiểu/schema trước
                 continue
@@ -237,15 +290,23 @@ def la_landed(du_lieu):
 
 def _tep_trong(thu_muc, t):
     """Tệp trích `t` tương đối `thu_muc`: cấm tuyệt đối, thành phần `..`, symlink ở mọi thành phần; phải là tệp thường. `./tệp` HỢP LỆ
-    (PurePosixPath bỏ thành phần `.`; review mã r9 lượt 6 L03)."""
-    pp, p = PurePosixPath(t), Path(thu_muc)
-    if pp.is_absolute() or ".." in pp.parts or p.is_symlink():
+    (PurePosixPath bỏ thành phần `.`; review mã r9 lượt 6 L03). Mỗi thành phần phải có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha
+    (`_ten`): `X/…`, `x./…` không được nền phân giải hộ sang tệp mang tên khác."""
+    pp, p, g, s = PurePosixPath(t), Path(thu_muc), _lstat(thu_muc), None   # `g` = `lstat` của GỐC: không biết gốc là gì ⇒ không tra
+    if pp.is_absolute() or ".." in pp.parts or not g or stat.S_ISLNK(g.st_mode):
         return None
     for x in pp.parts:
-        p = p / x
-        if p.is_symlink():
+        if not (s := _ten(p).get(x)) or stat.S_ISLNK(s.st_mode):
             return None
-    return p if p.is_file() else None
+        p = p / x
+    return p if s and stat.S_ISREG(s.st_mode) else None   # `s and`: không còn thành phần nào thì KHÔNG có tệp nào "trong" gốc, kể cả khi gốc là tệp thường
+
+
+def _thu_muc_dung_ten(thu_muc):
+    """Thư mục provenance SUY từ tên hồ sơ chỉ dùng được khi tên ấy có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha; không thì trả một đường dẫn
+    mang NUL (không nền nào phân giải được) ⇒ mọi chốt phía sau xử nó như thư mục vắng."""
+    p = Path(thu_muc)
+    return p if _ten(p.parent).get(p.name) else p / "\0"
 
 
 def kiem_mien(gia_tri, thu_muc, head):
@@ -253,9 +314,10 @@ def kiem_mien(gia_tri, thu_muc, head):
     if len(urls := RE_URL.findall(gia_tri) if isinstance(gia_tri, str) else []) != 1:
         return ["url"]
     url, thu_muc = RE_URL.search(gia_tri)[0], Path(thu_muc)
-    rb = ([p for p in thu_muc.glob(f"readback-*issuecomment-{urls[0]}.json") if p.is_file() and not p.is_symlink()]
-          if not thu_muc.is_symlink() else [])   # glob trên thư mục vắng/tệp ⇒ rỗng
-    if len(rb) != 1:
+    mau, g0 = f"readback-*issuecomment-{urls[0]}.json", _lstat(thu_muc)   # khớp PHÂN BIỆT hoa/thường trên mọi nền; gốc vắng, là tệp, là symlink hay KHÔNG BIẾT là gì ⇒ rỗng
+    m = {n: s for n, s in (_ten(thu_muc) if g0 and not stat.S_ISLNK(g0.st_mode) else {}).items() if fnmatch.fnmatchcase(n, mau)}
+    rb = [thu_muc / n for n, s in m.items() if s and stat.S_ISREG(s.st_mode)]
+    if None in m.values() or len(rb) != 1:   # W04: tên KHỚP MẪU mà chưa gắn được ⇒ từ chối TRƯỚC phép đếm; không coi nó là vắng
         return ["readback"]
     try:
         d = json.loads(rb[0].read_bytes().decode())
@@ -282,7 +344,7 @@ def kiem_mien(gia_tri, thu_muc, head):
 
 def kiem_ho_so(du_lieu, thu_muc):
     """Vi phạm L8 của một hồ sơ ĐÃ NẠP; `thu_muc` = thư mục provenance của hồ sơ. Rỗng = đạt."""
-    vp, hop_le = [], False
+    vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)
     for duong, v in loi_khai(du_lieu):
         if (tk := token(v)) is None:
             vp.append(f"{duong}: dinh_dang_loi_khai")
@@ -313,7 +375,7 @@ def kiem_ho_so(du_lieu, thu_muc):
 
 def kiem_v4(du_lieu, thu_muc):
     """L8v4 dùng cùng lời khai, token và đường dẫn với L8, sau khi L8 đã đạt."""
-    vp = []
+    vp, thu_muc = [], _thu_muc_dung_ten(thu_muc)
     for duong, v in loi_khai(du_lieu):
         if token(v) not in ("passed", "measured"):
             continue

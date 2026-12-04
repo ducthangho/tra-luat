@@ -88,6 +88,9 @@ PHU = 'def _phu_wp1610(*a):\n    a[0].append("D5 moi")'
 PHU2 = 'def _phu2_wp1610(ds):\n    ds.append("D2c moi")'
 PHU3 = 'def _phu3a_wp1610(ds):\n    _phu3b_wp1610(ds)\n\n\ndef _phu3b_wp1610(ds2):\n    ds2.append("D2c moi")'
 SO = "    so = lambda v: type(v) is int and v >= 1  # noqa: E731\n"
+GAN = "    root, thieu = Path(a.root), []\n"
+# Mọi cặp yếu tố của dải (dấu nối × dấu huyền × khoảng trắng × hậu tố × chữ cái) và của liệt kê (dấu nối × dấu huyền × hậu tố × chữ cái; trộn dấu nối)
+TO_HOP = ("`D1` - `D3b`", "`D1` — `D3b`", "`D1` đến `D3b`", "`D1`/`D2b`/`D3`", "`D1` và `D2b` và `D3`", "K0, K1/K2 và K3", "K4, K5 và K6")
 
 
 def kdd(ly_do):
@@ -218,6 +221,9 @@ CA = [
     ("C95", "R1", "chuyền danh sách thiếu cho hàm lồng", sua(PL, SO, SO + '    def _them_wp1610(ds):\n        ds.append("D5 moi")\n    _them_wp1610(thieu)\n'), kdd("ngoài danh sách cho phép"), ("M89",)),
     ("C96", "R1", "_dk làm đối số của một lời gọi khác", sua(PL, DK0, DK0 + '    functools.partial(_dk, "K8 moi", k0)([])\n'), kdd("ngoài lời gọi trực tiếp"), ("M90",)),
     ("C97", "R1", "bí danh của thieu.append", sua(PL, D2, '        them = thieu.append\n        them("D5 moi")\n' + D2), kdd("ngoài danh sách cho phép"), ("M91",)),
+    # ---- thêm sau review lượt 5: dạng chữ của R1 (a) không cấm mà nguyên mẫu cấm; và mọi cặp yếu tố của R2
+    ("C98", "R2", "bảy lời khai lệch, mỗi lời khai ghép nhiều yếu tố", moi("\n\n".join(f"Thử: {x} thôi." for x in TO_HOP)), hai(*[("R2", CA_MOI)] * len(TO_HOP), co="`K0, K1/K2 và K3`"), ("M92", "M93", "M94", "M95", "M96", "M97", "M98")),
+    ("C99", "R1", "gán chuỗi thieu = phu = [] rồi phu.append", nhieu(sua(PL, GAN, "    root = Path(a.root)\n    thieu = phu = []\n"), sua(PL, D2, '        phu.append("D5 moi")\n' + D2)), kdd("ngoài danh sách cho phép"), ("M99",)),
     # ---- tích hợp
     ("C84", "TH", "cây đã làm, nguyên trạng", lambda d: None, xanh(), ("M13", "M15", "M17", "M19", "M20", "M21", "M22", "M28", "M31", "M35", "M42", "M45", "M60")),
 ]
@@ -291,6 +297,8 @@ BO2 = "\n                        "
 BO1 = "\n                    "
 # (mã, luật, mệnh đề bị gỡ, phép thay trên nguồn nguyên mẫu)
 RAISE = '            raise KhongDo(f"{cho}: danh sách thiếu {ds} được dùng theo cách ngoài danh sách cho phép")'
+VONG = "        if not a < b:\n            continue\n"
+LK = "        if truoc is not None and RE_NOI_LK.fullmatch(khoi, truoc.end(), m.start()) and truoc.group(1) == m.group(1):\n"
 DOT_BIEN = [
     ("M01", "R1", "không đo được thì trả sạch", db('print(f"chot-khop-ma: KHÔNG ĐO ĐƯỢC: {ex}", file=sys.stderr)\n        return RC_ADR', 'print(f"chot-khop-ma: sạch — {ex}")\n        return RC_OK')),
     ("M02", "R1", "thiếu add_parser hay set_defaults thì lấy mặc định", db('    if set(helps) != lenh_cong or set(fn) != lenh_cong:\n        raise KhongDo("thiếu add_parser hoặc set_defaults(fn=…) của một cổng")',
@@ -387,6 +395,14 @@ DOT_BIEN = [
     ("M89", "R1", "chuyền danh sách thiếu cho hàm không phải mức module thì bỏ qua", db(RAISE, "            if isinstance(cha, ast.Call) and isinstance(cha.func, ast.Name) and n in cha.args:\n                continue\n" + RAISE)),
     ("M90", "R1", "_dk làm đối số của một lời gọi khác thì bỏ qua", db("            if not (isinstance(cha, ast.Call) and cha.func is n):", "            if not isinstance(cha, ast.Call):")),
     ("M91", "R1", "thuộc tính append/extend của danh sách thiếu không được gọi thì bỏ qua", db(RAISE, '            if isinstance(cha, ast.Attribute) and cha.attr in ("append", "extend"):\n                continue\n' + RAISE)),
+    ("M92", "R2", "dải nối bằng `đến` không nhận đầu mút bọc dấu huyền", db(VONG, VONG + "        if 'đến' in m.group(0) and '`' in m.group(0):\n            continue\n")),
+    ("M93", "R2", "dải nối bằng `đến` không nhận đầu mút mang hậu tố", db(VONG, VONG + "        if 'đến' in m.group(0) and (sa or sb):\n            continue\n")),
+    ("M94", "R2", "liệt kê phải dùng một loại dấu nối suốt chuỗi", db(LK, LK.replace(":\n", " and (len(chuoi[-1]) < 2 or khoi[chuoi[-1][-2].end():truoc.start()].strip('` ') == khoi[truoc.end():m.start()].strip('` ')):\n"))),
+    ("M95", "R2", "dải có khoảng trắng quanh gạch không nhận dấu huyền", db(VONG, VONG + "        if ' ' in m.group(0) and '`' in m.group(0) and 'đến' not in m.group(0):\n            continue\n")),
+    ("M96", "R2", "gạch `-` và `—` chỉ nhận cho chữ K", db(VONG, VONG + "        if chu == 'D' and ('-' in m.group(0) or '—' in m.group(0)):\n            continue\n")),
+    ("M97", "R2", "liệt kê nối bằng `/` không nhận nhãn bọc dấu huyền", db(LK, LK.replace(":\n", " and not ('/' in khoi[truoc.end():m.start()] and '`' in khoi[truoc.start() - 1:m.end() + 1]):\n"))),
+    ("M98", "R2", "liệt kê của chữ D chỉ nhận dấu phẩy", db(LK, LK.replace(":\n", " and (m.group(1) == 'K' or ',' in khoi[truoc.end():m.start()]):\n"))),
+    ("M99", "R1", "gán chuỗi (nhiều đích) cho danh sách thiếu cũng nhận", db("    if isinstance(cha, ast.Assign) and cha.targets == [n]:", "    if isinstance(cha, ast.Assign) and n in cha.targets:")),
     ("M78", "R5", "bỏ R5 ở protocol", db('for ten in (f"{TEP_CONG}#help:{lenh}", PROTO):', 'for ten in (f"{TEP_CONG}#help:{lenh}",):')),
 ]
 

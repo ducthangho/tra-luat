@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 15,
+    "executor_attempts": 16,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 15,
+      "len": 16,
       "lan": [
         {
           "tu": 3,
@@ -145,6 +145,12 @@
           "len": 15,
           "ly_do": "Lượt 9 và 10 thoát lúc khởi động, stdout 0 byte, worktree H6 sạch. Tiếp tục theo phạm vi bản vá Windows đã duyệt và cách đếm ADR-0055.",
           "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đọc kỹ skill, launcher, nâng trần 15 rồi chạy"
+        },
+        {
+          "tu": 15,
+          "len": 16,
+          "ly_do": "Mở đúng một phiên executor độc lập bằng công cụ delegation tích hợp Codex, thay cho CLI Cloud bị EROFS; dùng lời gọi Codex cuối theo ADR-0055.",
+          "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Bạn là dispatcher, mở phiên executor riêng, codex astra mức high trở lên"
         }
       ]
     },
@@ -199,5 +205,12 @@
     "evidence": "Cả năm run thoát 1, stdout 0 byte, không có bằng chứng model sinh output. Trace lượt 15: CLI mở installation_id với O_RDWR|O_CREAT và nhận EROFS tại thư mục trạng thái Codex do Cloud quản lý. Worktree H6 sạch.",
     "codex_calls_used_per_handoff": 9,
     "state": "blocked_executor_startup"
+  },
+  "executor_route_next": {
+    "provider": "openai_codex",
+    "execution_surface": "codex_delegated_session",
+    "transport": "codex_collaboration",
+    "model": "gpt-6.2-astra",
+    "model_reasoning_effort": "high"
   }
 }

@@ -224,6 +224,8 @@ CA = [
     # ---- thêm sau review lượt 5: dạng chữ của R1 (a) không cấm mà nguyên mẫu cấm; và mọi cặp yếu tố của R2
     ("C98", "R2", "bảy lời khai lệch, mỗi lời khai ghép nhiều yếu tố", moi("\n\n".join(f"Thử: {x} thôi." for x in TO_HOP)), hai(*[("R2", CA_MOI)] * len(TO_HOP), co="`K0, K1/K2 và K3`"), ("M92", "M93", "M94", "M95", "M96", "M97", "M98")),
     ("C99", "R1", "gán chuỗi thieu = phu = [] rồi phu.append", nhieu(sua(PL, GAN, "    root = Path(a.root)\n    thieu = phu = []\n"), sua(PL, D2, '        phu.append("D5 moi")\n' + D2)), kdd("ngoài danh sách cho phép"), ("M99",)),
+    # ---- thêm sau review lượt 6: biểu thức gán `:=` (chữ của R1 (a) trước đó không loại, nguyên mẫu cấm)
+    ("C100", "R1", "biểu thức gán phu = (thieu := []) rồi phu.append", nhieu(sua(PL, GAN, "    root = Path(a.root)\n    phu = (thieu := [])\n"), sua(PL, D2, '        phu.append("D5 moi")\n' + D2)), kdd("ngoài danh sách cho phép"), ("M100",)),
     # ---- tích hợp
     ("C84", "TH", "cây đã làm, nguyên trạng", lambda d: None, xanh(), ("M13", "M15", "M17", "M19", "M20", "M21", "M22", "M28", "M31", "M35", "M42", "M45", "M60")),
 ]
@@ -403,6 +405,7 @@ DOT_BIEN = [
     ("M97", "R2", "liệt kê nối bằng `/` không nhận nhãn bọc dấu huyền", db(LK, LK.replace(":\n", " and not ('/' in khoi[truoc.end():m.start()] and '`' in khoi[truoc.start() - 1:m.end() + 1]):\n"))),
     ("M98", "R2", "liệt kê của chữ D chỉ nhận dấu phẩy", db(LK, LK.replace(":\n", " and (m.group(1) == 'K' or ',' in khoi[truoc.end():m.start()]):\n"))),
     ("M99", "R1", "gán chuỗi (nhiều đích) cho danh sách thiếu cũng nhận", db("    if isinstance(cha, ast.Assign) and cha.targets == [n]:", "    if isinstance(cha, ast.Assign) and n in cha.targets:")),
+    ("M100", "R1", "biểu thức gán `:=` cho danh sách thiếu cũng nhận", db("    if isinstance(cha, ast.Assign) and cha.targets == [n]:\n        gt = cha.value\n", "    if isinstance(cha, ast.NamedExpr) and cha.target is n:\n        gt = cha.value\n    elif isinstance(cha, ast.Assign) and cha.targets == [n]:\n        gt = cha.value\n")),
     ("M78", "R5", "bỏ R5 ở protocol", db('for ten in (f"{TEP_CONG}#help:{lenh}", PROTO):', 'for ten in (f"{TEP_CONG}#help:{lenh}",):')),
 ]
 

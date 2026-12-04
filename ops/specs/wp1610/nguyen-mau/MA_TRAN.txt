@@ -1,6 +1,6 @@
-# Lượt mặc định: ma_tran.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> — chạy 2026-12-04T00:48:25Z đến 2026-12-04T00:49:07Z, rc=0
+# Lượt mặc định: ma_tran.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> — chạy 2026-12-04T01:41:01Z đến 2026-12-04T01:41:47Z, rc=0
 CÂY ĐÃ LÀM: kiem-merge 9 chốt, 6 khớp; kiem-dong-wp 5 chốt, 4 khớp; 4 miễn; 84 nguồn
-NỀN: 99/99 ca đạt trên nguyên mẫu gốc
+NỀN: 100/100 ca đạt trên nguyên mẫu gốc
 M01 [R1] không đo được thì trả sạch: giết 3: C01 C02 C03
 M02 [R1] thiếu add_parser hay set_defaults thì lấy mặc định: giết 2: C04 C07
 M03 [R1] bỏ kiểm add_parser trùng: giết 1: C05
@@ -99,13 +99,14 @@ M96 [R2] gạch `-` và `—` chỉ nhận cho chữ K: giết 1: C98
 M97 [R2] liệt kê nối bằng `/` không nhận nhãn bọc dấu huyền: giết 1: C98
 M98 [R2] liệt kê của chữ D chỉ nhận dấu phẩy: giết 1: C98
 M99 [R1] gán chuỗi (nhiều đích) cho danh sách thiếu cũng nhận: giết 1: C99
+M100 [R1] biểu thức gán `:=` cho danh sách thiếu cũng nhận: giết 1: C100
 M78 [R5] bỏ R5 ở protocol: giết 2: C82 C83
-CẶP CHỈ ĐỊNH: 118/118 là lần giết thật · 99 ca · 99 đột biến · 0 lỗi
+CẶP CHỈ ĐỊNH: 119/119 là lần giết thật · 100 ca · 100 đột biến · 0 lỗi
 
-# Lượt đầy đủ: ma_tran.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> --day-du — chạy 2026-12-04T00:49:17Z đến 2026-12-04T01:02:33Z, rc=0
+# Lượt đầy đủ: ma_tran.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> --day-du — chạy 2026-12-04T01:41:53Z đến 2026-12-04T01:55:14Z, rc=0
 CÂY ĐÃ LÀM: kiem-merge 9 chốt, 6 khớp; kiem-dong-wp 5 chốt, 4 khớp; 4 miễn; 84 nguồn
-NỀN: 99/99 ca đạt trên nguyên mẫu gốc
-M01 [R1] không đo được thì trả sạch: giết 32: C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C68 C69 C70 C71 C86 C87 C95 C96 C97 C99 · chỉ định: C01 C02 C03
+NỀN: 100/100 ca đạt trên nguyên mẫu gốc
+M01 [R1] không đo được thì trả sạch: giết 33: C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C68 C69 C70 C71 C86 C87 C95 C96 C97 C99 C100 · chỉ định: C01 C02 C03
 M02 [R1] thiếu add_parser hay set_defaults thì lấy mặc định: giết 2: C04 C07 · chỉ định: C04 C07
 M03 [R1] bỏ kiểm add_parser trùng: giết 1: C05 · chỉ định: C05
 M04 [R1] help không phải chuỗi hằng thì coi là rỗng: giết 1: C06 · chỉ định: C06
@@ -117,18 +118,18 @@ M09 [R1] _dk có đối số đầu không hằng thì bỏ qua: giết 1: C11 �
 M10 [R1] chuỗi không mở bằng nhãn thì bỏ qua: giết 3: C12 C13 C14 · chỉ định: C12 C13 C14
 M11 [R1] bỏ kiểm chữ cái của nhãn: giết 1: C15 · chỉ định: C15
 M12 [R1] _dk nhãn rỗng ghi vào danh sách thiếu thì bỏ qua: giết 1: C16 · chỉ định: C16
-M13 [R1] _dk nhãn rỗng luôn là không đo được: giết 86: C10 C11 C15 C16 C17 C18 C19 C20 C21 C22 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C84 · chỉ định: C84
+M13 [R1] _dk nhãn rỗng luôn là không đo được: giết 87: C10 C11 C15 C16 C17 C18 C19 C20 C21 C22 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C100 C84 · chỉ định: C84
 M14 [R1] nhãn phải có dấu cách theo sau: giết 1: C25 · chỉ định: C25
-M15 [R1] coi mọi nhãn của _dk là rỗng: lời gọi chuyền danh sách thiếu thành không đo được: giết 89: C10 C11 C12 C13 C14 C15 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C84 · chỉ định: C24 C84
+M15 [R1] coi mọi nhãn của _dk là rỗng: lời gọi chuyền danh sách thiếu thành không đo được: giết 90: C10 C11 C12 C13 C14 C15 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C100 C84 · chỉ định: C24 C84
 M16 [R1] gom mọi chuỗi hằng mở bằng nhãn, không theo lời gọi: giết 2: C22 C29 · chỉ định: C29
 M17 [R1] không gom nhãn từ append/extend: giết 74: C13 C14 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C88 C89 C90 C91 C92 C93 C94 C98 C84 · chỉ định: C27 C84
 M18 [R1] gán danh sách thiếu bằng giá trị bất kỳ: giết 1: C17 · chỉ định: C17
 M19 [R1] bỏ nhánh cho phép: điều kiện của if: giết 81: C10 C11 C12 C13 C14 C15 C16 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C88 C89 C90 C91 C92 C93 C94 C96 C98 C84 · chỉ định: C84
 M20 [R1] bỏ nhánh cho phép: lặp (for, comprehension): giết 81: C10 C11 C12 C13 C14 C15 C16 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C88 C89 C90 C91 C92 C93 C94 C96 C98 C84 · chỉ định: C84
-M21 [R1] bỏ nhánh cho phép: chuyền cho _dk: giết 87: C10 C11 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C84 · chỉ định: C84
+M21 [R1] bỏ nhánh cho phép: chuyền cho _dk: giết 88: C10 C11 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C100 C84 · chỉ định: C84
 M22 [R1] không lần theo hàm nhận danh sách thiếu: giết 66: C14 C23 C24 C25 C26 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C85 C88 C89 C91 C92 C93 C94 C98 C84 · chỉ định: C28 C84
 M23 [R1] không lần được tham số thì bỏ qua: giết 1: C21 · chỉ định: C21
-M24 [R1] cách dùng ngoài danh sách cho phép thì bỏ qua: giết 9: C17 C18 C19 C20 C86 C87 C95 C97 C99 · chỉ định: C18 C19 C20
+M24 [R1] cách dùng ngoài danh sách cho phép thì bỏ qua: giết 10: C17 C18 C19 C20 C86 C87 C95 C97 C99 C100 · chỉ định: C18 C19 C20
 M25 [R1] dưới hai nhãn vẫn nhận: giết 1: C22 · chỉ định: C22
 M26 [R1] không vào hàm lồng: giết 2: C26 C90 · chỉ định: C26
 M27 [R2] phần kèm được mở bằng ngoặc: giết 1: C50 · chỉ định: C50
@@ -203,5 +204,6 @@ M96 [R2] gạch `-` và `—` chỉ nhận cho chữ K: giết 1: C98 · chỉ �
 M97 [R2] liệt kê nối bằng `/` không nhận nhãn bọc dấu huyền: giết 1: C98 · chỉ định: C98
 M98 [R2] liệt kê của chữ D chỉ nhận dấu phẩy: giết 1: C98 · chỉ định: C98
 M99 [R1] gán chuỗi (nhiều đích) cho danh sách thiếu cũng nhận: giết 1: C99 · chỉ định: C99
+M100 [R1] biểu thức gán `:=` cho danh sách thiếu cũng nhận: giết 1: C100 · chỉ định: C100
 M78 [R5] bỏ R5 ở protocol: giết 14: C23 C24 C25 C26 C27 C28 C29 C82 C83 C85 C90 C91 C92 C94 · chỉ định: C82 C83
-CẶP CHỈ ĐỊNH: 118/118 là lần giết thật · 99 ca · 99 đột biến · 0 lỗi
+CẶP CHỈ ĐỊNH: 119/119 là lần giết thật · 100 ca · 100 đột biến · 0 lỗi

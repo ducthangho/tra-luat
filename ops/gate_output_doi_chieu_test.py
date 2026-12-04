@@ -35,8 +35,32 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-tempfile.tempdir = tempfile.mkdtemp(prefix="godc_tam_")   # L8 bản 2, hệ quả (4): thư mục CHA của mọi thư mục tạm phải yên tĩnh; /tmp dùng chung bị tiến trình khác tạo/xoá mục giữa chừng
-__import__("atexit").register(shutil.rmtree, tempfile.tempdir, True)
+_TAM = []   # thư mục tạm RIÊNG của bộ test (L8 bản 2, hệ quả (4): thư mục CHA của mọi thư mục tạm phải yên tĩnh; /tmp dùng chung bị tiến trình khác tạo/xoá mục)
+
+
+def tam():
+    """Tạo lúc DÙNG lần đầu, KHÔNG ở lúc nạp module, và không bao giờ nằm trong một `godc_tam_*` khác: bộ test L8 nạp module này nhiều lần trong một
+    tiến trình; bản trước đặt `tempfile.tempdir` ở lúc nạp nên mỗi lần nạp lồng thêm một cấp (M3 Windows lượt 4: WinError 206, đường dẫn quá dài)."""
+    if not _TAM:
+        cu = tempfile.tempdir
+        cha, tempfile.tempdir = tempfile.gettempdir(), cu   # `gettempdir()` tự ghi `tempfile.tempdir` khi nó đang None: trả lại như cũ
+        while os.path.basename(cha).startswith("godc_tam_"):
+            cha = os.path.dirname(cha)
+        _TAM.append(tempfile.mkdtemp(prefix="godc_tam_", dir=cha))
+        __import__("atexit").register(shutil.rmtree, _TAM[0], True)
+    return _TAM[0]
+
+
+@contextlib.contextmanager
+def tam_rieng():   # CHỈ trong khối này `tempfile.tempdir` trỏ vào thư mục riêng; ra khỏi khối trả về như cũ, không rò sang bộ test khác đã nạp module này
+    cu = tempfile.tempdir
+    tempfile.tempdir = tam()
+    try:
+        yield
+    finally:
+        tempfile.tempdir = cu
+
+
 MA = Path(os.environ.get("GATE_OUTPUT_DOI_CHIEU_MA") or HERE / "gate_output_doi_chieu.py")
 BASE = "8048551a9b1eb886c126d2a1a4df0f95fb285964"   # base soạn đặc tả r9
 CHECK_TEN_CHEP_RIENG = ("gate (ubuntu-latest)", "gate-cong-cu-gop (ubuntu-latest)", "gate-ops (ubuntu-latest)",
@@ -2035,6 +2059,49 @@ def w28_listdir_loi():   # W06: thư mục THẬT, `lstat` được, mà KHÔNG 
                 bang(kq == mong, f"listdir {kieu} tai {noi}: sai o { {k: v for k, v in kq.items() if v != mong[k]} }")
 
 
+@ca
+def w29_nap_module_khong_doi_trang_thai_toan_cuc():
+    """M3 Windows lượt 4: bộ test L8 nạp module NÀY nhiều lần trong một tiến trình. Nạp không được đổi `tempfile.tempdir`; thư mục riêng không được lồng trong một
+    `godc_tam_*` khác; `tam_rieng` phải trả `tempfile.tempdir` về như cũ. `DOT_BIEN` chỉ sửa mã SẢN PHẨM, nên bốn phản chứng ở đây sửa NGUỒN của chính tệp test
+    (bản đầu = hành vi 432b8cb) và ca đòi phép đo ĐỎ trên từng bản."""
+    nguon, dau = Path(__file__).read_text(encoding="utf-8"), tempfile.tempdir
+
+    def do(ban):   # nạp `ban` 3 lần, từ hai trạng thái đầu (thư mục riêng của lượt đang chạy · None); trả tập ô SAI
+        ma, sai, rac = compile(ban, __file__, "exec"), set(), []
+        try:
+            for truoc in (dau, None):
+                for i in range(3):
+                    tempfile.tempdir = truoc
+                    mod = type(sys)(f"godc_nap_{i}")
+                    mod.__file__ = __file__
+                    exec(ma, mod.__dict__)
+                    sai |= {"nap doi tempdir"} if tempfile.tempdir != truoc else set()
+                    rac.append(tempfile.tempdir)
+                    tempfile.tempdir = truoc
+                    rieng = mod.tam()
+                    rac.append(rieng)
+                    sai |= {"tam() doi tempdir"} if tempfile.tempdir != truoc else set()
+                    sai |= {"long nhau"} if sum(x.startswith("godc_tam_") for x in Path(rieng).parts) != 1 else set()
+                    with mod.tam_rieng():
+                        sai |= {"trong khoi khong phai thu muc rieng"} if tempfile.tempdir != rieng else set()
+                    sai |= {"ra khoi khoi khong tra lai"} if tempfile.tempdir != truoc else set()
+        finally:
+            tempfile.tempdir = dau
+            for r in rac:
+                if r and r != dau and os.path.basename(r).startswith("godc_tam_"):
+                    shutil.rmtree(r, True)
+        return sai
+    bang(not do(nguon), f"nguon hien tai: {sorted(do(nguon))}")
+    td, eq = "tempfile." + "tempdir", " = "
+    for ten, cu, thay, mong in (
+            ("dat thu muc rieng luc NAP (hanh vi 432b8cb)", "_TAM" + eq + "[]", td + eq + 'tempfile.mkdtemp(prefix="godc_tam_")\n_TAM' + eq + "[]", "nap doi tempdir"),
+            ("bo chot khong long", "        while os.path.basename(cha)" + '.startswith("godc_tam_"):\n            cha = os.path.dirname(cha)\n', "", "long nhau"),
+            ("tam_rieng khong tra lai", "    finally:\n        " + td + eq + "cu\n", "    finally:\n        pass\n", "ra khoi khoi khong tra lai"),
+            ("gettempdir ro vao tempdir", "cha, " + td + eq + "tempfile.gettempdir(), cu", "cha" + eq + "tempfile.gettempdir()", "tam() doi tempdir")):
+        bang(nguon.count(cu) == 1, f"phan chung {ten!r}: neo phai xuat hien dung 1 lan, thay {nguon.count(cu)}")
+        bang(mong in do(nguon.replace(cu, thay)), f"phan chung {ten!r} khong bi bat: {sorted(do(nguon.replace(cu, thay)))}")
+
+
 # ---------------------------------------------------------------- đột biến
 DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
     ("m1_bo_nhanh_skipped", '    if d["skip"]:\n        return "not_measured", ["co_job_skipped"]\n', "", "a115"),
@@ -2313,7 +2380,8 @@ def chay_dot_bien(ten, cu, moi, tien_to):
 def chay_ca(ten):
     """(rc, dòng): 0 đạt · 3 `DO:<ca>:` (chỉ `TinHieuChotCa`) · 4 lỗi vô can — KHÔNG đổi lỗi vô can thành tín hiệu chốt."""
     try:
-        CA[ten]()
+        with tam_rieng():
+            CA[ten]()
     except TinHieuChotCa as e:
         return 3, f"DO:{ten}:{e}"
     except Exception as e:
@@ -2651,4 +2719,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    with tam_rieng():   # cả lượt chạy (đợt C, đột biến) dùng thư mục riêng; nạp module KHÔNG đụng trạng thái toàn cục
+        raise SystemExit(main(sys.argv[1:]))

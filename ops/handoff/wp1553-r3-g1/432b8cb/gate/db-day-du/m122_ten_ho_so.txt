@@ -1,0 +1,3 @@
+DO:a217_cli_tham_so_va_ma_thoat:ho so sach: rc=1 VI_PHAM /tmp/godc_tam_3tdkuide/godc_hs_3_9mxw3j/pr9001-thu-land-evidence.yaml $: landed_khong_loi_khai_gate_output
+DO /tmp/godc_tam_3tdkuide/godc_hs_3_9mxw3j/pr9001-thu-land-evidence.yaml (2 vi phạm)
+

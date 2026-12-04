@@ -1,0 +1,1 @@
+DO:a128_cli_stat:stat loi: OSError('stat unavailable'), ''

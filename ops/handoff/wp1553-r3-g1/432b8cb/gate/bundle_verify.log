@@ -1,0 +1,31 @@
+== git bundle verify (trong kho executor)
+The bundle requires this ref:
+f40e2f4885c5f3425504470fcc3355bb1be33ca4 
+The bundle uses this hash algorithm: sha1
+rc=0
+== kho MOI (bare) chi co master cua kho executor: 2c19bcffa7e7b381bede6c63d25bb561c8abc20e
+co base: commit | co ung vien truoc khi nhap: fatal: git cat-file: could not get objec
+fetch bundle rc=0
+HEAD nhanh: 432b8cbb46b19c4b754f4888263a57b62854a90d tree: b364e9b7c76ce775dc497272b9e20cbe374c94ab
+chuoi cha (commit cha):
+432b8cbb46b19c4b754f4888263a57b62854a90d a097d5a7fa137a1f0d0700750449c8cf1bd67587
+a097d5a7fa137a1f0d0700750449c8cf1bd67587 d3f6c853c35795cf50ebcdf0c9442409dfc1bd92
+d3f6c853c35795cf50ebcdf0c9442409dfc1bd92 160a6040f9dfd0a1ff3733c0d7c9a6b205bf536f
+160a6040f9dfd0a1ff3733c0d7c9a6b205bf536f b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+b866b426e8b8ac4b5c2c6bbe13460263377e29ea cef95333ae6bd15db5966f09152934c10f9d2ac3
+cef95333ae6bd15db5966f09152934c10f9d2ac3 dc6f8220c4d05b16ad5b6709067eaa8c33db30b6
+dc6f8220c4d05b16ad5b6709067eaa8c33db30b6 7991e8301d847dd0c472f154c8ef1af3988244f4
+7991e8301d847dd0c472f154c8ef1af3988244f4 90eeb26487e1e7eac5e44729657e71817eb5e358
+90eeb26487e1e7eac5e44729657e71817eb5e358 3fae4481aa599cbb1494d2d5859d19b4bfc064b6
+3fae4481aa599cbb1494d2d5859d19b4bfc064b6 4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+4ff8491cdfec97a9294a351a9c37314ba22ec0f3 f40e2f4885c5f3425504470fcc3355bb1be33ca4
+so commit: 11
+24	12	.claude/dev/packet_loop.py
+68	14	.claude/dev/packet_loop_test.py
+81	19	ops/gate_output_doi_chieu.py
+516	57	ops/gate_output_doi_chieu_test.py
+4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf  ops/gate_output_doi_chieu.py
+04a108cb18ae55ee391813e18058433b265f04c837efdeab20526a63d7d1e3eb  ops/gate_output_doi_chieu_test.py
+3e76221805cf530e983ffc80e99260c4f497814d8534627a1abeed7c1a490d76  .claude/dev/packet_loop.py
+99a19ae510462bda23802225fafefe2704395d4dc96f52581cd6d6473500acae  .claude/dev/packet_loop_test.py
+sha256 bundle: c778340b977483b453b67568940c51cffb1105dae19367a744fe77e8c3b9048f bytes: 40839

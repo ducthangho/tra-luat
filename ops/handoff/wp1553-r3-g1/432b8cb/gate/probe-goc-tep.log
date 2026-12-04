@@ -1,0 +1,48 @@
+== ab12n/uv
+KQ goc la TEP THUONG | t='' = None
+KQ goc la TEP THUONG | t='.' = None
+KQ goc la TEP THUONG | t='./' = None
+KQ goc la TEP THUONG | t='a.txt' = None
+KQ goc la TEP THUONG | t='tep.txt' = None
+KQ goc la THU MUC | t='' = None
+KQ goc la THU MUC | t='.' = None
+KQ goc la THU MUC | t='./' = None
+KQ goc la THU MUC | t='a.txt' = TRA tm/a.txt
+KQ goc la THU MUC | t='tep.txt' = None
+KQ goc la SYMLINK toi tep | t='' = None
+KQ goc la SYMLINK toi tep | t='.' = None
+KQ goc la SYMLINK toi tep | t='./' = None
+KQ goc la SYMLINK toi tep | t='a.txt' = None
+KQ goc la SYMLINK toi tep | t='tep.txt' = None
+== ab14n/uv
+KQ goc la TEP THUONG | t='' = TRA tep.txt
+KQ goc la TEP THUONG | t='.' = TRA tep.txt
+KQ goc la TEP THUONG | t='./' = TRA tep.txt
+KQ goc la TEP THUONG | t='a.txt' = None
+KQ goc la TEP THUONG | t='tep.txt' = None
+KQ goc la THU MUC | t='' = None
+KQ goc la THU MUC | t='.' = None
+KQ goc la THU MUC | t='./' = None
+KQ goc la THU MUC | t='a.txt' = TRA tm/a.txt
+KQ goc la THU MUC | t='tep.txt' = None
+KQ goc la SYMLINK toi tep | t='' = None
+KQ goc la SYMLINK toi tep | t='.' = None
+KQ goc la SYMLINK toi tep | t='./' = None
+KQ goc la SYMLINK toi tep | t='a.txt' = None
+KQ goc la SYMLINK toi tep | t='tep.txt' = None
+== ab16n/uv
+KQ goc la TEP THUONG | t='' = None
+KQ goc la TEP THUONG | t='.' = None
+KQ goc la TEP THUONG | t='./' = None
+KQ goc la TEP THUONG | t='a.txt' = None
+KQ goc la TEP THUONG | t='tep.txt' = None
+KQ goc la THU MUC | t='' = None
+KQ goc la THU MUC | t='.' = None
+KQ goc la THU MUC | t='./' = None
+KQ goc la THU MUC | t='a.txt' = TRA tm/a.txt
+KQ goc la THU MUC | t='tep.txt' = None
+KQ goc la SYMLINK toi tep | t='' = None
+KQ goc la SYMLINK toi tep | t='.' = None
+KQ goc la SYMLINK toi tep | t='./' = None
+KQ goc la SYMLINK toi tep | t='a.txt' = None
+KQ goc la SYMLINK toi tep | t='tep.txt' = None

@@ -1,0 +1,988 @@
+{
+  "reviewed_sha": "b866b426e8b8ac4b5c2c6bbe13460263377e29ea",
+  "reviewed_tree": "da301747ee95dba46c98d81f56a8c94606464143",
+  "spec_sha256": "2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852",
+  "vong": 3,
+  "packet": "wp1553",
+  "findings": [
+    {
+      "id": "W05",
+      "class_slug": "module-a-ket-luan-phu-thuoc-nen",
+      "severity": "P2",
+      "vi_tri": [
+        "ops/gate_output_doi_chieu.py:139-142",
+        "ops/gate_output_doi_chieu.py:298",
+        "ops/gate_output_doi_chieu.py:308",
+        "ops/gate_output_doi_chieu.py:317-320"
+      ],
+      "van_de": "Counter chỉ đếm những kết quả lstat đọc được: lstat lỗi bị bỏ, còn st_ino=0 được đếm dưới định danh 0 thay vì định danh thật chưa biết. Vì vậy, nếu một tên đối ứng có trong listdir nhưng chưa biết định danh, bí danh còn lại có thể được gắn nhầm là duy nhất. kiem_mien bỏ tên đối ứng không khớp mẫu nên nhận nội dung của mục khác và trả []; _thu_muc_dung_ten và _tep_trong cũng nhận tên bí danh này. Đây là biểu hiện chưa đóng của W01 từ 7991e83, vẫn tồn tại ở H, không phải TOCTOU: cây tĩnh, lỗi bơm cố định theo tên.",
+      "bang_chung": {
+        "commands": [
+          {
+            "command": "python3 -B work/probe_unknown_peer.py > work/unknown_peer.log 2>&1",
+            "rc": 0
+          },
+          {
+            "command": "python3 -B work/probe_peer_paths.py > work/peer_paths.log 2>&1",
+            "rc": 0
+          },
+          {
+            "command": "python3 -B work/probe_native_peer.py > work/native_peer.log 2>&1",
+            "rc": 0
+          }
+        ],
+        "output": [
+          "w18 nguyên gốc trên H: rc0; dưới seam hiện hữu, không lỗi: kiem_mien=[readback], cả hai tên None.",
+          "w18 + PermissionError/ValueError/ino0 tại khac: H catalog={khac:None,readback-a-issuecomment-123.json:<stat hợp lệ>}; kiem_mien=[]; chay_ca rc3 DO:w18_dung_muc_readback (TinHieuChotCa).",
+          "w14 kiem_ho_so thư mục, w15 kiem_v4 thành phần, w16 kiem_v4 thư mục: [] với PermissionError và ino0 ở tên đối ứng; các ca hiện hữu rc3.",
+          "w21 CLI: rc=0, DAT ... (0 vi phạm), ca hiện hữu rc3 khi PermissionError/ino0 tại tên thư mục đối ứng.",
+          "Đối chứng w13 vẫn từ chối qua walk: not_measured/OSError; w19 không lỗi; không gọi hai đường này là fail-open. w17 callback _tep_trong nhận bí danh, nhưng gate ngoài còn chốt walk.",
+          "Hardlink thật (dùng fixture w06 và thao tác os.link của w23), không seam ở vế nullcontext: không lỗi => [readback]; PermissionError/ino0 tại mirror không khớp mẫu => [].",
+          "Cùng lỗi có trên 7991e83. Base/4ff8491 chưa có chốt định danh nên w18 vốn fail-open; không khai W05 do ba commit lượt 3 mới sinh."
+        ],
+        "scope": "Chạy lại fixture/case và seam sẵn có; chỉ ghép lỗi nguyên thủy lstat ở tên đối ứng, không viết nội dung tấn công mới. Hardlink thật trên Linux; lỗi lstat và ino0 là bơm; bí danh là seam, chưa tái hiện W05 trên Windows thật."
+      },
+      "de_xuat": {
+        "o_dau": "_ten và hợp đồng danh mục mà bốn consumer dùng.",
+        "huong": "Dừng vòng vá theo §12, ghi xet_lai_cach_lam. Không chứng minh tính duy nhất từ tập định danh đã đọc khi còn định danh chưa biết. Cân nhắc phân biệt va chạm đã biết với lstat lỗi/định danh không được cấp; khi không đủ thông tin chứng minh độc lập thì từ chối danh mục hoặc đường tra có thể bị ảnh hưởng. Đừng chỉ thêm chốt riêng vào kiem_mien vì w14/w15/w16/w21 cùng cơ chế.",
+        "ca_khoa": "Tái dùng w14,w15,w16,w18,w21, mỗi đường chạy không lỗi rồi bơm PermissionError/ValueError/ino0 vào TÊN ĐỐI ỨNG; thêm đối chứng hardlink thật và đột biến gỡ chốt tương ứng từng đường. Giữ 18 biến thể w23–w25 và w26 đang xanh.",
+        "tac_dong": "Từ chối toàn thư mục khi có định danh chưa biết có thể chặn thêm tên không liên quan; phải phân biệt với cặp hardlink đã biết không khớp mẫu mà đối chứng w23–w25 đang cho qua. Cần cập nhật nguyên văn L8 và audit E5 theo hướng đã xét lại, không tự vá tiếp lần thứ tư."
+      }
+    }
+  ],
+  "class_table": [
+    {
+      "slug": "module-a-ket-luan-phu-thuoc-nen",
+      "finding_ids": [
+        "W05"
+      ],
+      "manifestations": [
+        "W01: chưa chứng minh được duy nhất khi tên đối ứng mất định danh",
+        "W04: đã chặn bỏ readback chưa gắn trước đếm",
+        "W05: readback, thư mục provenance API/CLI, thành phần v4"
+      ],
+      "highest_open_severity": "P2",
+      "status": "VA_MOT_PHAN",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Dừng vòng vá theo §12, ghi xet_lai_cach_lam. Không chứng minh tính duy nhất từ tập định danh đã đọc khi còn định danh chưa biết. Cân nhắc phân biệt va chạm đã biết với lstat lỗi/định danh không được cấp; khi không đủ thông tin chứng minh độc lập thì từ chối danh mục hoặc đường tra có thể bị ảnh hưởng. Đừng chỉ thêm chốt riêng vào kiem_mien vì w14/w15/w16/w21 cùng cơ chế.",
+      "closing_check": "work/paths.log: w01–w26 xanh; W04 w23–w25 mỗi đường sáu kết quả [readback], sáu đột biến riêng rc3 GIET; w26 hai đột biến GIET. Tuy nhiên work/unknown_peer.log, peer_paths.log, native_peer.log chứng minh W05 qua readback, kiem_ho_so, kiem_v4, CLI; chưa đóng toàn lớp."
+    },
+    {
+      "slug": "ca-mo-hinh-thay-do-ban-dia",
+      "finding_ids": [],
+      "manifestations": [
+        "W02: mô hình lỗi phải dùng tên thường; hai thời điểm lstat cần hai đột biến riêng."
+      ],
+      "highest_open_severity": null,
+      "status": "DA_VA_THAT",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "work/paths.log: w20 xanh trên H; w_k2_loai_nem_khi_khong_mo_duoc chết đúng lần lstat thứ 1; w_tep_trong_chua_gan_hoi_lai_nen chết đúng lần thứ 2 (passed thay symlink). Đột biến thay _loai cũ đã được nối bằng phép đo; tên thường và hardlink mới không phụ thuộc tên chỉ POSIX tạo được."
+    },
+    {
+      "slug": "ca-duong-vao-khong-doc-lap",
+      "finding_ids": [],
+      "manifestations": [
+        "W03: API và CLI phải có ca/đột biến riêng; mở rộng kiểm các đường W04."
+      ],
+      "highest_open_severity": null,
+      "status": "DA_VA_THAT",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "work/paths.log: w08 API và w09 CLI riêng, w13–w16 các đường API/v4 riêng, w21 CLI alias riêng; mỗi w23/w24/w25 có hai đột biến riêng chết đúng ca, w26 riêng. 53/53 đột biến tiền tố w_ GIET rc3 đúng ca đích. W05 là lỗi xác minh định danh cùng lớp module, không gán lại slug để đặt lại bộ đếm."
+    },
+    {
+      "slug": "archive-loc-mat-du-lieu-kiem",
+      "finding_ids": [],
+      "manifestations": [
+        "BD1–BD4: bộ bung viết lại/từ chối đích symlink; BM1 và V hai tầng."
+      ],
+      "highest_open_severity": null,
+      "status": "KHONG_DO_DUOC",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "work/d2b.log: 20/20 rc0 (gồm N4/X1, lk5); V và hai tệp .claude/dev không đổi từ lượt 2. CPython 3.13.18 đã vá data_filter, Linux. Không tự chạy Windows/Python chưa vá; giữ nhãn lượt 2, không lấy lời khai Windows hay Linux xanh làm đóng toàn lớp."
+    },
+    {
+      "slug": "seam-khong-co-rang",
+      "finding_ids": [],
+      "manifestations": [
+        "T2,T3,T5,T7,T9 phải làm base đỏ đúng; alias seam W01 và sáu biến thể W04."
+      ],
+      "highest_open_severity": null,
+      "status": "DA_VA_THAT",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "work/paths.log: test H trên source base làm w02/w03/w05/w07/w09 đỏ bằng TinHieuChotCa; source 4ff8491 làm w13–w19/w21 đỏ; source 7991e83 làm w23–w25 đỏ ở cả sáu biến thể; H xanh. Đột biến từng đường GIET. work/unknown_peer.log có đối chứng không seam đọc đúng readback không đạt trước khi vào seam; lỗi W05 là mã sản phẩm, seam đã phân biệt được."
+    },
+    {
+      "slug": "ca-windows-bo-qua-im-lang",
+      "finding_ids": [],
+      "manifestations": [
+        "BM5/T10: không bỏ qua symlink trên Windows; khôi phục skip phải đo ở Windows thật."
+      ],
+      "highest_open_severity": null,
+      "status": "KHONG_DO_DUOC",
+      "source": "Lượt 1 @4ff8491 → lượt 2 @7991e83 → lượt 3 @b866b42",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "Quét CHI_POSIX=frozenset(), nhánh os.sep chỉ ở biến thể tên không tạo được Win32; w04 hai cách tạo symlink chạy Linux xanh, không giả là Windows. Ca mới không thêm skip; phép khôi phục skip BM5 trên Windows thật chưa tự đo. Giữ nguyên nhãn lượt 2."
+    }
+  ],
+  "prior_class_status": [
+    {
+      "slug": "module-a-ket-luan-phu-thuoc-nen",
+      "status": "VA_MOT_PHAN",
+      "bang_chung": "work/paths.log: w01–w26 xanh; W04 w23–w25 mỗi đường sáu kết quả [readback], sáu đột biến riêng rc3 GIET; w26 hai đột biến GIET. Tuy nhiên work/unknown_peer.log, peer_paths.log, native_peer.log chứng minh W05 qua readback, kiem_ho_so, kiem_v4, CLI; chưa đóng toàn lớp."
+    },
+    {
+      "slug": "ca-mo-hinh-thay-do-ban-dia",
+      "status": "DA_VA_THAT",
+      "bang_chung": "work/paths.log: w20 xanh trên H; w_k2_loai_nem_khi_khong_mo_duoc chết đúng lần lstat thứ 1; w_tep_trong_chua_gan_hoi_lai_nen chết đúng lần thứ 2 (passed thay symlink). Đột biến thay _loai cũ đã được nối bằng phép đo; tên thường và hardlink mới không phụ thuộc tên chỉ POSIX tạo được."
+    },
+    {
+      "slug": "ca-duong-vao-khong-doc-lap",
+      "status": "DA_VA_THAT",
+      "bang_chung": "work/paths.log: w08 API và w09 CLI riêng, w13–w16 các đường API/v4 riêng, w21 CLI alias riêng; mỗi w23/w24/w25 có hai đột biến riêng chết đúng ca, w26 riêng. 53/53 đột biến tiền tố w_ GIET rc3 đúng ca đích. W05 là lỗi xác minh định danh cùng lớp module, không gán lại slug để đặt lại bộ đếm."
+    },
+    {
+      "slug": "archive-loc-mat-du-lieu-kiem",
+      "status": "KHONG_DO_DUOC",
+      "bang_chung": "work/d2b.log: 20/20 rc0 (gồm N4/X1, lk5); V và hai tệp .claude/dev không đổi từ lượt 2. CPython 3.13.18 đã vá data_filter, Linux. Không tự chạy Windows/Python chưa vá; giữ nhãn lượt 2, không lấy lời khai Windows hay Linux xanh làm đóng toàn lớp."
+    },
+    {
+      "slug": "seam-khong-co-rang",
+      "status": "DA_VA_THAT",
+      "bang_chung": "work/paths.log: test H trên source base làm w02/w03/w05/w07/w09 đỏ bằng TinHieuChotCa; source 4ff8491 làm w13–w19/w21 đỏ; source 7991e83 làm w23–w25 đỏ ở cả sáu biến thể; H xanh. Đột biến từng đường GIET. work/unknown_peer.log có đối chứng không seam đọc đúng readback không đạt trước khi vào seam; lỗi W05 là mã sản phẩm, seam đã phân biệt được."
+    },
+    {
+      "slug": "ca-windows-bo-qua-im-lang",
+      "status": "KHONG_DO_DUOC",
+      "bang_chung": "Quét CHI_POSIX=frozenset(), nhánh os.sep chỉ ở biến thể tên không tạo được Win32; w04 hai cách tạo symlink chạy Linux xanh, không giả là Windows. Ca mới không thêm skip; phép khôi phục skip BM5 trên Windows thật chưa tự đo. Giữ nguyên nhãn lượt 2."
+    }
+  ],
+  "verdict": "changes_requested",
+  "L8": {
+    "status": "fail_closed_bac",
+    "ly_do": "W04 đã đóng đúng các biến thể được báo, nhưng luật gắn duy nhất vẫn bỏ định danh chưa biết khỏi phép đếm Counter. Một tên không khớp mẫu có None vẫn ảnh hưởng việc gắn tên khớp mẫu; lời hứa không bao giờ coi chưa gắn là vắng và mọi hệ quả fail-closed bị W05 bác.",
+    "bang_chung": [
+      "work/paths.log",
+      "work/unknown_peer.log",
+      "work/peer_paths.log",
+      "work/native_peer.log",
+      "work/consumers.log",
+      "work/r3.result.json"
+    ],
+    "de_xuat_chu": "Không duyệt nguyên văn phương án hiện tại. Để mô tả đúng H, thay câu “tên GẮN ĐƯỢC với đúng một mục” bằng “tên có lstat thành công, st_ino khác 0 và định danh xuất hiện một lần TRONG CÁC KẾT QUẢ lstat ĐỌC ĐƯỢC; điều này chưa loại trừ bí danh của một tên có định danh chưa biết”. Thay đoạn “cả ba chỉ theo chiều từ chối / VÌ SAO FAIL-CLOSED” bằng “W04 đã chặn mục khớp mẫu có None trước chấp nhận số lượng; CHƯA xác nhận fail-closed toàn bộ vì W05. Không thể tuyên bố tên chưa gắn không khớp mẫu luôn độc lập với nhánh miễn”. Đây là chữ đính chính hiện trạng, không phải đề nghị miễn W05.",
+    "he_qua": [
+      {
+        "ten": "Cặp bí danh",
+        "ket_qua": "Từ chối khi cả hai lstat cùng định danh đã biết; W05 khi một định danh chưa biết thì bên kia được gắn lại và có thể cho qua.",
+        "ca": "w13–w19/w21, probe_peer_paths.py"
+      },
+      {
+        "ten": "Hardlink cùng thư mục",
+        "ket_qua": "Từ chối nếu định danh cả hai đọc được; hardlink thật + lỗi/ino0 ở peer không khớp mẫu cho miễn, nên tuyên bố vô điều kiện sai.",
+        "ca": "w23–w26; probe_native_peer.py"
+      },
+      {
+        "ten": "st_ino=0",
+        "ket_qua": "Tất cả mục ino0: w22 từ chối; một readback khớp mẫu ino0: w23–w25 từ chối; một tên đối ứng không khớp mẫu ino0: W05 cho qua.",
+        "ca": "work/paths.log; work/unknown_peer.log; work/peer_paths.log"
+      }
+    ],
+    "toctou": {
+      "status": "gioi_han_co_truoc",
+      "noi_dung": "Đã so source base, 7991e83 và H: không giữ descriptor/fstat qua kiểm và đọc; os.walk/listdir là hai lần liệt kê; read_bytes/readlink mở lại theo tên. H bỏ _loai/lstat lần hai nhưng vẫn giữ cửa sổ. Không có bằng chứng thay đổi lượt 3 làm tệ hơn; không mở finding TOCTOU. W05 không đổi cây và không phụ thuộc race."
+    },
+    "khoang_trong_cua_ca_hien_huu": "w23–w25 bơm lỗi/ino0 vào READBACK THỨ HAI KHỚP MẪU. W05 đổi trục: lỗi nằm ở TÊN ĐỐI ỨNG KHÔNG KHỚP MẪU, khiến readback từ chưa gắn thành gắn. Đối chứng hardlink không liên quan trong w23–w25 chỉ bao phủ va chạm đã biết, không chứng minh độc lập khi định danh của peer chưa biết."
+  },
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai",
+    "execution_surface": "Codex agent with local shell tools",
+    "transport": "machine/local",
+    "model_effort_requested": "high",
+    "model_effort_served": "KHONG_DO_DUOC (không có runtime receipt trong đầu vào)",
+    "independence": "Phiên review độc lập; không có context executor ngoài handoff đã giao; không gọi agent phụ.",
+    "sandbox_mode": "workspace-write; repo giữ chỉ đọc theo thao tác, không tuyên bố là mount read-only.",
+    "network_used": false
+  },
+  "consumer_scan": [
+    {
+      "line": 125,
+      "function": "_lstat",
+      "call": "os.lstat(p)",
+      "qua_ten": "chinh_no",
+      "ket_luan": "_lstat chỉ được _ten gọi trong module. Bắt OSError/ValueError thành None; vấn đề W05 ở việc Counter sử dụng các kết quả còn lại."
+    },
+    {
+      "line": 136,
+      "function": "_ten",
+      "call": "os.listdir(thu_muc)",
+      "qua_ten": "chinh_no",
+      "ket_luan": "Nguồn duy nhất listdir; lỗi liệt kê trả {}. Những lời khai dương bị từ chối; walk có mục sẽ thấy m.get=None và ném OSError. W05: lstat của peer không đọc được mất khỏi mẫu số kiểm duy nhất."
+    },
+    {
+      "line": 151,
+      "function": "chon_provenance",
+      "call": "thu_muc.is_symlink()",
+      "qua_ten": "khong",
+      "ket_luan": "Guard gốc pathlib có từ base; không xác minh tên nguyên văn của gốc API kiem_tep. False is_dir từ chối; is_symlink có thể nuốt FileNotFoundError. work/consumers.log: lstat gốc lỗi nhưng thư mục thật đọc được vẫn passed ở cả base/prior/H; không phải chốt mới hay bằng chứng sửa lỗi gốc."
+    },
+    {
+      "line": 151,
+      "function": "chon_provenance",
+      "call": "thu_muc.is_dir()",
+      "qua_ten": "khong",
+      "ket_luan": "Guard gốc pathlib có từ base; không xác minh tên nguyên văn của gốc API kiem_tep. False is_dir từ chối; is_symlink có thể nuốt FileNotFoundError. work/consumers.log: lstat gốc lỗi nhưng thư mục thật đọc được vẫn passed ở cả base/prior/H; không phải chốt mới hay bằng chứng sửa lỗi gốc."
+    },
+    {
+      "line": 152,
+      "function": "chon_provenance",
+      "call": "thu_muc.is_symlink()",
+      "qua_ten": "khong",
+      "ket_luan": "Lần hỏi gốc thứ hai, chỉ bổ sung lý do khi guard đã từ chối; hành vi có từ base."
+    },
+    {
+      "line": 153,
+      "function": "chon_provenance",
+      "call": "os.walk(thu_muc, followlinks=False, onerror=_nem)",
+      "qua_ten": "co_sau_walk",
+      "ket_luan": "os.walk liệt kê độc lập, sau đó từng tên thu+tep phải có stat không None trong _ten. onerror=_nem. w19/w20/w22/w26 và consumers.log từ chối; bỏ lọc trước đếm w26 bị giết. Hai lần liệt kê không nguyên tử là TOCTOU có trước."
+    },
+    {
+      "line": 159,
+      "function": "chon_provenance",
+      "call": "os.readlink(g / t)",
+      "qua_ten": "co",
+      "ket_luan": "Mọi link đã được phân loại bằng stat của _ten trước readlink; lỗi lên kiem_tep => not_measured. V tra qua _tep_trong; callback có thể nhầm định danh theo W05 nhưng chốt walk còn chặn nếu unknown nằm trong cây."
+    },
+    {
+      "line": 161,
+      "function": "chon_provenance",
+      "call": "p.read_bytes()",
+      "qua_ten": "co",
+      "ket_luan": "Tên YAML từ walk đã qua _ten; đọc/parse lỗi => not_measured. YAML không đúng schema hoặc khác bộ run/attempt/head bị lọc theo nội dung, không vì None. Đúng một provenance phải qua chốt walk."
+    },
+    {
+      "line": 182,
+      "function": "_kiem_tep",
+      "call": "tep.read_bytes()",
+      "qua_ten": "tuy_duong_vao",
+      "ket_luan": "Tệp đánh giá tham số trực tiếp API/CLI được đọc theo tên; kiem_ho_so đã đi qua _tep_trong, D2b có chốt cây/blob. Đường API trực tiếp/gốc vẫn theo nền từ base; lỗi đọc bị kiem_tep bắt thành not_measured."
+    },
+    {
+      "line": 295,
+      "function": "_tep_trong",
+      "call": "p.is_symlink()",
+      "qua_ten": "khong_voi_goc",
+      "ket_luan": "Guard is_symlink của gốc không qua _ten, có từ base; mỗi thành phần sau đó qua danh mục. W05 cho thành phần alias gắn nhầm; kiem_v4 có thể trả [], kiem_ho_so còn walk chặn ở một số cấu hình."
+    },
+    {
+      "line": 317,
+      "function": "kiem_mien",
+      "call": "thu_muc.is_symlink()",
+      "qua_ten": "co_voi_ten_khong_voi_guard_goc",
+      "ket_luan": "is_symlink gốc theo pathlib có trước. Readback lấy từ danh mục + fnmatchcase. Chặn None sau lọc mẫu đóng W04, nhưng W05: unknown peer không khớp mẫu làm readback khác gắn sai và nhận []."
+    },
+    {
+      "line": 322,
+      "function": "kiem_mien",
+      "call": "rb[0].read_bytes()",
+      "qua_ten": "co",
+      "ket_luan": "readback duy nhất kiểu regular, không None trước khi đọc; lỗi đọc/JSON => doc_readback. Không ngăn việc gắn sai ở bước _ten (W05); TOCTOU mở lại theo tên có trước."
+    },
+    {
+      "line": 383,
+      "function": "kiem_v4",
+      "call": "p.read_bytes()",
+      "qua_ten": "co",
+      "ket_luan": "Qua _thu_muc_dung_ten/_tep_trong; None => bo_sinh_cu_sau_cutover. W05 cho đường alias qua nên có thể [] (w15,w16). Ngoại lệ read_bytes không được bắt ở API v4, consumer L8 bắt; có từ base."
+    },
+    {
+      "line": 408,
+      "function": "main",
+      "call": "Path(a.tep).is_file()",
+      "qua_ten": "khong",
+      "ket_luan": "is_file/is_dir chỉ kiểm tham số CLI kiem-tep, false/lỗi => rc2; true đi tiếp K1–K8. Có từ base, không phải xác minh tên nguyên văn. Không dùng nó để khẳng định đã đóng mọi gốc pathlib."
+    },
+    {
+      "line": 408,
+      "function": "main",
+      "call": "Path(a.provenance).is_dir()",
+      "qua_ten": "khong",
+      "ket_luan": "is_file/is_dir chỉ kiểm tham số CLI kiem-tep, false/lỗi => rc2; true đi tiếp K1–K8. Có từ base, không phải xác minh tên nguyên văn. Không dùng nó để khẳng định đã đóng mọi gốc pathlib."
+    },
+    {
+      "line": 422,
+      "function": "main",
+      "call": "hs.read_bytes()",
+      "qua_ten": "khong_voi_ho_so",
+      "ket_luan": "Hồ sơ được đọc theo tên người gọi; thư mục suy ra qua _thu_muc_dung_ten trong kiem_ho_so. Đọc/parse lỗi => rc2. W05 qua thư mục suy ra được đo bằng w21 CLI rc0."
+    }
+  ],
+  "consumer_scan_summary": {
+    "direct_calls": 16,
+    "enumerators": "Một os.listdir ở _ten, một os.walk ở chon_provenance; không scandir/glob/iterdir/exists/open trực tiếp trong mã module.",
+    "four_consumers": [
+      "_tep_trong",
+      "_thu_muc_dung_ten",
+      "kiem_mien",
+      "chon_provenance"
+    ],
+    "empty_skip": "kiem_ho_so trả [] với token âm/failed không tệp hoặc hồ sơ chưa landed không có lời khai dương; không do đọc đĩa/lọc mục. Hồ sơ landed không lời khai hợp lệ => landed_khong_loi_khai_gate_output. kiem_v4 chỉ sau L8 đạt, thiếu tệp => bo_sinh_cu_sau_cutover.",
+    "counts": "Hai phép đúng-một đọc đĩa là readback và provenance; thêm phép đếm xác minh định danh Counter trong _ten chính là nơi W05 còn lọc mất bằng chứng. Phép đúng-một URL và dòng miễn là trên chuỗi/nội dung, không phải liệt kê đĩa.",
+    "evidence": [
+      "work/disk_calls.json",
+      "work/consumers.log",
+      "work/paths.log",
+      "work/peer_paths.log"
+    ]
+  },
+  "U_F": {
+    "U": [
+      "module-a-ket-luan-phu-thuoc-nen"
+    ],
+    "F": [],
+    "ratio": "0/1",
+    "percent": 0,
+    "previous_ratio": "2/3 (lượt 1 → 2)",
+    "lop_moi": [],
+    "lop_tai_mo": [],
+    "bieu_hien_moi": [
+      "W05"
+    ],
+    "chua_xac_nhan_dong": [
+      "archive-loc-mat-du-lieu-kiem",
+      "ca-windows-bo-qua-im-lang"
+    ],
+    "dem_lap": [
+      {
+        "slug": "module-a-ket-luan-phu-thuoc-nen",
+        "luot_co_finding": [
+          1,
+          2,
+          3
+        ],
+        "so_lan_trong_ba_luot": 3,
+        "ke_thua_ngoai_packet": 0
+      },
+      {
+        "slug": "ca-mo-hinh-thay-do-ban-dia",
+        "luot_co_finding": [
+          1
+        ],
+        "so_lan_trong_ba_luot": 1,
+        "ke_thua_ngoai_packet": 0
+      },
+      {
+        "slug": "ca-duong-vao-khong-doc-lap",
+        "luot_co_finding": [
+          1
+        ],
+        "so_lan_trong_ba_luot": 1,
+        "ke_thua_ngoai_packet": 0
+      },
+      {
+        "slug": "archive-loc-mat-du-lieu-kiem",
+        "luot_co_finding": [],
+        "so_lan_trong_ba_luot": 0,
+        "ke_thua_ngoai_packet": 4
+      },
+      {
+        "slug": "seam-khong-co-rang",
+        "luot_co_finding": [],
+        "so_lan_trong_ba_luot": 0,
+        "ke_thua_ngoai_packet": 0
+      },
+      {
+        "slug": "ca-windows-bo-qua-im-lang",
+        "luot_co_finding": [],
+        "so_lan_trong_ba_luot": 0,
+        "ke_thua_ngoai_packet": 0
+      }
+    ],
+    "stop_condition": "Lớp module lần 3: DỪNG vá, xét lại cách làm, ghi xet_lai_cach_lam/handoff. Không phải hai tỷ lệ liên tiếp <50% vì chuyển tiếp trước 2/3. Không đổi slug hay gọi là lớp mới."
+  },
+  "m3_windows": {
+    "classification": "required",
+    "status": "KHONG_DO_DUOC",
+    "reviewer_ran_windows": false,
+    "executor_claim_source": "handoff/ops/handoff/wp1553-r3-g1/b866b42/gate/windows/KET-QUA-WINDOWS.md",
+    "claim_consistency": "Probe Windows 3.12.10/3.13.17 W04 [readback] phù hợp mã và phép đo Linux; không bao phủ lỗi ở tên đối ứng W05. Bản giao ghi rõ là chép tay, bước 1/2 chưa xong.",
+    "missing": [
+      "Log gốc + ID từng ca/kết quả trên base và exact candidate, cùng máy/cùng lệnh; điều phối đo riêng theo PROMPT.",
+      "Phép khôi phục skip BM5 trên Windows thật; không thay bằng CHI_POSIX rỗng hoặc Linux.",
+      "Mọi tập bắt buộc chưa chạy/chưa có log, gồm d2b mutants và Windows CI; không coi not_run là passed.",
+      "W05 chưa được đo Windows thật; không được suy có/không từ sáu biến thể W04 đã báo."
+    ],
+    "does_not_replace_ci": true
+  },
+  "m9": {
+    "classification": "required",
+    "status": "not_run",
+    "reason": "Diff chạm .claude/dev/** và ops/**/*.py. Offline không gọi mạng/dispatch; thiếu run ci-dot-bien-du.yml completed/success đúng head và receipt đọc lại. Quét cục bộ không thay full_mutant_audit CI."
+  },
+  "da_do_khop": {
+    "identity": "work/identity.json: HEAD/tree/spec hash/chuỗi cha khớp; detached HEAD đúng H; worktree sạch.",
+    "write_set": "Đúng bốn tệp lease; +599/-96, 599<=700; diff lượt này hai tệp module/test.",
+    "W04": "18/18 biến thể w23–w25 [readback]; 6/6 đột biến riêng GIET bằng TinHieuChotCa đúng ca; w26 hai đột biến GIET; 53/53 w_ mutants GIET.",
+    "R3": "182 hồ sơ, base/H rc1, 302 dòng, 111 DAT/71 DO, output byte-identical. Không gọi rc1 là gate failed: tiêu chí R3 là kết quả không đổi.",
+    "land": "157 ĐẠT, 25/28 miễn trừ, 0 vi phạm, 0 KHÔNG ĐO ĐƯỢC, tổng182; rc0.",
+    "D2b": "20/20 ca, rc0.",
+    "diff_check": "rc0.",
+    "L8": "Bác toàn bộ fail-closed bởi W05; các kết quả dương riêng của W04 không bị phủ nhận.",
+    "scanner": "Base 148:147 GIET/1 SONG; prior193:190/3; H187:184/3; 0 VO_CAN/LOI_CHAY. 123 cặp base→H và144 prior→H cùng edit không GIET→khác;74 edit đổi cấu trúc có ledger chốt thay thế. Chỉ tập con hàm, không full audit."
+  },
+  "counts": {
+    "findings_open": 1,
+    "classes_open_with_finding": 1,
+    "P0": 0,
+    "P1": 0,
+    "P2": 1,
+    "P3_new": 0
+  },
+  "chua_do_duoc": [
+    "Windows thật, Python chưa vá data_filter trong reviewer offline; các lời khai Windows tách riêng.",
+    "PermissionError/ValueError và st_ino=0 đều là fault injection; chưa đo filesystem thật trả 0 hoặc lỗi quyền native.",
+    "TOCTOU descriptor/fstat và guard gốc pathlib có từ trước; không tạo finding mới.",
+    "Full packet_loop suite và full mutant CI không phải các phép chạy lại reviewer được giao; trạng thái theo handoff chưa đủ.",
+    "Không tự tạo exemption r1187 cho exact H."
+  ],
+  "ket_luan_merge": "CHƯA ĐỦ ĐIỀU KIỆN MERGE: W05 P2; L8 fail_closed_bac; M3/M9 và audit exact SHA chưa được xác minh.",
+  "tests": [
+    {
+      "name": "module",
+      "command": [
+        "python3",
+        "-B",
+        "ops/gate_output_doi_chieu_test.py"
+      ],
+      "cwd": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+      "rc": 0,
+      "seconds": 430.06,
+      "tail": "MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)\nWAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15\nTONG: DAT\nCA: 79/79 dat\nDOT BIEN: 211/211 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (2 dot bien)\nTONG: DAT\n",
+      "log": "work/module.log"
+    },
+    {
+      "name": "land_test",
+      "command": [
+        "python3",
+        "-B",
+        "ops/land_evidence_nguon_test.py"
+      ],
+      "cwd": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+      "rc": 0,
+      "seconds": 373.77,
+      "tail": "WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14\nTONG: DAT\nCA: 40/40 dat\nDOT BIEN: 145/145 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (2 dot bien)\nTONG: DAT\n",
+      "log": "work/land_test.log"
+    },
+    {
+      "name": "land",
+      "command": [
+        "python3",
+        "-B",
+        "ops/land_evidence_nguon.py",
+        "--root",
+        "."
+      ],
+      "cwd": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+      "rc": 0,
+      "seconds": 7.23,
+      "tail": "nce.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr924-wp923-land-evidence.yaml\nĐẠT ops/land/pr926-wp919-land-evidence.yaml\nĐẠT ops/land/pr930-wp752-wp763-land-evidence.yaml\n  ghi chú ops/land/pr931-wp835-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr931-wp835-land-evidence.yaml\nĐẠT ops/land/pr932-wp748-r26-land-evidence.yaml\nĐẠT ops/land/pr933-wp929-land-evidence.yaml\n  ghi chú ops/land/pr945-wp899-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr945-wp899-land-evidence.yaml\n  ghi chú ops/land/pr950-wp834-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr950-wp834-land-evidence.yaml\nĐẠT ops/land/pr957-wp748-r27-land-evidence.yaml\n  ghi chú ops/land/pr963-wp943-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr963-wp943-land-evidence.yaml\nĐẠT ops/land/pr964-wp748-r28-land-evidence.yaml\nĐẠT ops/land/pr969-wp813-land-evidence.yaml\nĐẠT ops/land/pr983-wp923-land-evidence.yaml\nĐẠT ops/land/pr990-wp981-land-evidence.yaml\nĐẠT ops/land/pr991-wp987-land-evidence.yaml\nĐẠT ops/land/pr992-wp923-r3-land-evidence.yaml\nĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml\nĐẠT ops/land/pr995-wp960-land-evidence.yaml\n  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr997-wp978-land-evidence.yaml\nland_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182\nTỔNG: ĐẠT\n",
+      "log": "work/land.log"
+    },
+    {
+      "name": "d2b",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/handoff/ops/handoff/wp1553-r3-g1/b866b42/cong_cu/chay_tap.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+        "ca",
+        "cong_d2b_"
+      ],
+      "cwd": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+      "rc": 0,
+      "seconds": 117.82,
+      "tail": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\\d'\n  '    trong_bang: list[str] = re.findall(r\"`ADR-(\\d{4})`\", than)   # đột biến\\n',\ncong_d2b_c1_passed_dat  DAT\ncong_d2b_c2_thieu_nguon  DAT\ncong_d2b_c3_attempt_kieu  DAT\ncong_d2b_c3_neo  DAT\ncong_d2b_c4_kiem_tep  DAT\ncong_d2b_c4_symlink  DAT\ncong_d2b_c5_duong_dan  DAT\ncong_d2b_c5_mien_ky_tu  DAT\ncong_d2b_c5_mode  DAT\ncong_d2b_c6_mien  DAT\ncong_d2b_c7_git_loi  DAT\ncong_d2b_c7_module_khong_nap  DAT\ncong_d2b_c7_module_nem  DAT\ncong_d2b_c7_module_vang  DAT\ncong_d2b_c9_oid  DAT\ncong_d2b_c9_oid_khong_phai_commit  DAT\ncong_d2b_h2_doc_lap_voi_module  DAT\ncong_d2b_n4_bo_bung_windows  DAT\ncong_d2b_tu_kiem_phan_hang  DAT\ncong_d2b_x1_hai_tang_windows  DAT\nTAP: 20/20 dat (yeu cau 20)\n",
+      "log": "work/d2b.log"
+    },
+    {
+      "name": "diff_check",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "f40e2f4",
+        "b866b42"
+      ],
+      "cwd": "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-3-codex/repo",
+      "rc": 0,
+      "seconds": 0.03,
+      "tail": "",
+      "log": "work/diff_check.log"
+    }
+  ],
+  "R3": {
+    "f40e2f4": {
+      "rc": 1,
+      "seconds": 10.962889194488525,
+      "files": 182,
+      "lines": 302,
+      "DAT": 111,
+      "DO": 71
+    },
+    "b866b42": {
+      "rc": 1,
+      "seconds": 11.010513305664062,
+      "files": 182,
+      "lines": 302,
+      "DAT": 111,
+      "DO": 71
+    },
+    "equal_bytes": true
+  },
+  "scanner_orchestration": {
+    "status": "completed",
+    "tool": "repo/ops/reviews/wp1236-r10-soan/quet_dot_bien.py",
+    "functions": [
+      "_lstat",
+      "_ten",
+      "_loai (historical only)",
+      "_tep_trong",
+      "_thu_muc_dung_ten",
+      "kiem_mien",
+      "chon_provenance"
+    ],
+    "inventory": {
+      "f40e2f4": 148,
+      "7991e83": 193,
+      "b866b42": 187
+    },
+    "scope": "TAP_CON, không tuyên bố HOAN_TAT/full audit. Source lấy bằng git show exact rev; historical test copy chỉ neo ROOT về repo đọc-only cùng fixtures (diff packet không đổi dữ liệu). Helper kiem_ho_so_land và các file đọc phụ được sao chép trong work/scan. H test dùng cùng phép neo ROOT.",
+    "invalid_setup": "Lần đầu base thiếu kiem_ho_so_land.py cạnh test copy, baseline rc2. Giữ setup_failed.log, đã bổ sung helper nguyên byte và chạy lại; không tính lỗi rig thành regression.",
+    "duplicate_prevented": "Sau khi prior 7991e83 hoàn tất rc0, run_scan.py đã sinh manifest H và vừa mở lượt H thứ hai. Dừng điều phối trùng bằng Ctrl-C (session15914 rc130); không dùng lượt trùng này. H hợp lệ đã chạy riêng ở session27143. Base chạy sửa rig ở session32121 rc0. Không coi rc130 điều phối là rank mutant.",
+    "harness_integrity": "work/scan_harness_integrity.json; source exact trên ba mốc, test chỉ đổi một neo ROOT, các helper nguyên byte."
+  },
+  "chinh_goc": {
+    "log": "work/chinh_goc.log",
+    "mutant": "b:_tep_trong:301:16:ve0",
+    "classification": "GIET",
+    "case": "w01_k2_link_ngoai_yaml_theo_v",
+    "rc": 3,
+    "assertion": "chinh_goc: mong not_measured/symlink, được not_measured/AttributeError"
+  },
+  "scan_step7": {
+    "status": "passed_no_regression_in_measured_subset",
+    "scope": "TAP_CON: 6 hàm H (_lstat,_ten,_tep_trong,_thu_muc_dung_ten,kiem_mien,chon_provenance); lịch sử thêm _loai đã bỏ. Không gọi là full audit/HOAN_TAT.",
+    "results": {
+      "f40e2f4": {
+        "rc": 0,
+        "count": 148,
+        "GIET": 147,
+        "SONG": 1,
+        "VO_CAN": 0,
+        "LOI_CHAY": 0,
+        "neo": {
+          "neo": {
+            "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+            "test": "2181f8042d40ebcda08c7297b47c57aec3a571cae5e4b00485c956aab3e5a017",
+            "goc": "4850c3d05d65fbe0a9d3757aea349e266d8ee515275d639bbce98f85647e99b3",
+            "manifest": "004d3f613bff4178749455238d5cd4e6af204dad2d3a7d000d261b8f3767a680",
+            "python": "3.13.18"
+          },
+          "baseline": "SONG",
+          "baseline_ca_dat": [
+            "a101_sau_fixture_that",
+            "a102_ca_kho_tai_base",
+            "a103_bo_phan_tich",
+            "a104_bo_sinh_la",
+            "a105_bam_log",
+            "a106_danh_tinh_job",
+            "a107_tap_job",
+            "a108_neo",
+            "a109_check_bat_buoc",
+            "a110_dong_tong",
+            "a111_skipped_theo_phien_ban",
+            "a112_symlink",
+            "a113_ket_luan",
+            "a114_provenance_tu_khai_du",
+            "a115_skipped_mat_passed",
+            "a117_loi_duyet_va_job_trung",
+            "a116_yaml_la_trong_thu_muc",
+            "a201_loi_khai",
+            "a202_token",
+            "a203_duong_khong_tep",
+            "a204_duong_dan",
+            "a205_duong_khop",
+            "a206_duong_lech",
+            "a207_hai_tep",
+            "a208_failed_nhat_quan",
+            "a209_mien",
+            "a128_cli_stat",
+            "a210_cli",
+            "a211_ho_so_1127",
+            "a212_landed_khong_loi_khai",
+            "a213_la_landed_khop_kiem_ho_so_land",
+            "a214_vong_tham_chieu",
+            "a118_k1_k2_quet_he_thong",
+            "a119_k3_k6_du_lieu_di_dang",
+            "a215_landed_mien_di_dang",
+            "a216_hop_le_theo_token",
+            "a217_cli_tham_so_va_ma_thoat",
+            "a120_ngu_phap_dong",
+            "a121_token_tep_khoa_landed",
+            "a122_mien_ma_tran",
+            "a123_thu_tu_va_dinh_dang",
+            "a124_token_ascii_qua_ho_so",
+            "a125_ascii_dong_danh_gia",
+            "a126_mien_ascii_qua_ho_so",
+            "a133_lop_dong_mien_qua_ho_so",
+            "a135_bo_sinh_dung_mien_dac_ta",
+            "a136_a135_do_khi_bo_sinh_lech_mien",
+            "a129_ten_job_lazy_qua_ho_so",
+            "a130_tong_ket_qua_cong_ci",
+            "a132_ascii_khoa_landed_qua_ho_so",
+            "a131_ten_tep_co_Z",
+            "a134_lop_dong_ten_tep_qua_ho_so",
+            "a127_bang_o_dong_bang",
+            "wc01_passed",
+            "wc02_thieu",
+            "wc03_trang_thai",
+            "wc04_byte",
+            "wc05_ten",
+            "wc06_phu",
+            "wc07_tong_skipped",
+            "wc08_dang_skipped",
+            "wc09_cu",
+            "wc15_doc_danh_gia",
+            "wc16_bam_sinh",
+            "wc17_bam_phu",
+            "wc23_thu_tu",
+            "wx02_v4_kiem_moi_tep"
+          ],
+          "tap_con": true
+        },
+        "log": "work/scan/f40e2f4/run.log",
+        "result": "work/scan/f40e2f4/result.json"
+      },
+      "7991e83": {
+        "rc": 0,
+        "count": 193,
+        "GIET": 190,
+        "SONG": 3,
+        "VO_CAN": 0,
+        "LOI_CHAY": 0,
+        "neo": {
+          "neo": {
+            "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+            "test": "d4377df06b2b0773e41f829df09a502724221174e3ed760eb777887c7b0130d6",
+            "goc": "d10ed59ddda45a77c655af5416531a811f21e8da684cc71a62127b108627f870",
+            "manifest": "e6041ca7807cd64227218a38d1017ebddf9678a6d29032cbe702f882cfe6ef9b",
+            "python": "3.13.18"
+          },
+          "baseline": "SONG",
+          "baseline_ca_dat": [
+            "a101_sau_fixture_that",
+            "a102_ca_kho_tai_base",
+            "a103_bo_phan_tich",
+            "a104_bo_sinh_la",
+            "a105_bam_log",
+            "a106_danh_tinh_job",
+            "a107_tap_job",
+            "a108_neo",
+            "a109_check_bat_buoc",
+            "a110_dong_tong",
+            "a111_skipped_theo_phien_ban",
+            "a112_symlink",
+            "a113_ket_luan",
+            "a114_provenance_tu_khai_du",
+            "a115_skipped_mat_passed",
+            "a117_loi_duyet_va_job_trung",
+            "a116_yaml_la_trong_thu_muc",
+            "a201_loi_khai",
+            "a202_token",
+            "a203_duong_khong_tep",
+            "a204_duong_dan",
+            "a205_duong_khop",
+            "a206_duong_lech",
+            "a207_hai_tep",
+            "a208_failed_nhat_quan",
+            "a209_mien",
+            "a128_cli_stat",
+            "a210_cli",
+            "a211_ho_so_1127",
+            "a212_landed_khong_loi_khai",
+            "a213_la_landed_khop_kiem_ho_so_land",
+            "a214_vong_tham_chieu",
+            "a118_k1_k2_quet_he_thong",
+            "a119_k3_k6_du_lieu_di_dang",
+            "a215_landed_mien_di_dang",
+            "a216_hop_le_theo_token",
+            "a217_cli_tham_so_va_ma_thoat",
+            "a120_ngu_phap_dong",
+            "a121_token_tep_khoa_landed",
+            "a122_mien_ma_tran",
+            "a123_thu_tu_va_dinh_dang",
+            "a124_token_ascii_qua_ho_so",
+            "a125_ascii_dong_danh_gia",
+            "a126_mien_ascii_qua_ho_so",
+            "a133_lop_dong_mien_qua_ho_so",
+            "a135_bo_sinh_dung_mien_dac_ta",
+            "a136_a135_do_khi_bo_sinh_lech_mien",
+            "a129_ten_job_lazy_qua_ho_so",
+            "a130_tong_ket_qua_cong_ci",
+            "a132_ascii_khoa_landed_qua_ho_so",
+            "a131_ten_tep_co_Z",
+            "a134_lop_dong_ten_tep_qua_ho_so",
+            "a127_bang_o_dong_bang",
+            "w01_k2_link_ngoai_yaml_theo_v",
+            "w02_k2_seam_walk_windows",
+            "w03_k2_khong_hoi_dich",
+            "w04_k2_windows_that",
+            "w05_mien_hoa_thuong",
+            "w06_mien_doi_chung",
+            "w07_tep_trong_ten_chinh_xac",
+            "w09_ho_so_thu_muc_ten_chinh_xac",
+            "w10_module_sep_theo_nguon_dia",
+            "w11_v_vi_tu_symlink",
+            "w12_v4_ten_chinh_xac",
+            "w08_ho_so_thu_muc_api",
+            "w13_dung_muc_kiem_ho_so_thanh_phan",
+            "w14_dung_muc_kiem_ho_so_thu_muc",
+            "w15_dung_muc_kiem_v4_thanh_phan",
+            "w16_dung_muc_kiem_v4_thu_muc",
+            "w17_dung_muc_v",
+            "w18_dung_muc_readback",
+            "w19_dung_muc_walk",
+            "w20_lstat_nem_o_ten_thuong",
+            "w21_dung_muc_cli",
+            "w22_nen_khong_cap_dinh_danh",
+            "wc01_passed",
+            "wc02_thieu",
+            "wc03_trang_thai",
+            "wc04_byte",
+            "wc05_ten",
+            "wc06_phu",
+            "wc07_tong_skipped",
+            "wc08_dang_skipped",
+            "wc09_cu",
+            "wc15_doc_danh_gia",
+            "wc16_bam_sinh",
+            "wc17_bam_phu",
+            "wc23_thu_tu",
+            "wx02_v4_kiem_moi_tep"
+          ],
+          "tap_con": true
+        },
+        "log": "work/scan/7991e83/run.log",
+        "result": "work/scan/7991e83/result.json"
+      },
+      "b866b42": {
+        "rc": 0,
+        "count": 187,
+        "GIET": 184,
+        "SONG": 3,
+        "VO_CAN": 0,
+        "LOI_CHAY": 0,
+        "neo": {
+          "neo": {
+            "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+            "test": "6fcde45cd7d155ed072bf5d90aa6832b9001951de7f7b6527d3db8ca11cdbd2f",
+            "goc": "365bd587daa8ac76dd02e2333827d2a699e128953fcb9d5a50ff1796511fb32c",
+            "manifest": "502794b9b0bdff80c247011fc2d4e7879f173bd6373a8ac31208f83d334b8c83",
+            "python": "3.13.18"
+          },
+          "baseline": "SONG",
+          "baseline_ca_dat": [
+            "a101_sau_fixture_that",
+            "a102_ca_kho_tai_base",
+            "a103_bo_phan_tich",
+            "a104_bo_sinh_la",
+            "a105_bam_log",
+            "a106_danh_tinh_job",
+            "a107_tap_job",
+            "a108_neo",
+            "a109_check_bat_buoc",
+            "a110_dong_tong",
+            "a111_skipped_theo_phien_ban",
+            "a112_symlink",
+            "a113_ket_luan",
+            "a114_provenance_tu_khai_du",
+            "a115_skipped_mat_passed",
+            "a117_loi_duyet_va_job_trung",
+            "a116_yaml_la_trong_thu_muc",
+            "a201_loi_khai",
+            "a202_token",
+            "a203_duong_khong_tep",
+            "a204_duong_dan",
+            "a205_duong_khop",
+            "a206_duong_lech",
+            "a207_hai_tep",
+            "a208_failed_nhat_quan",
+            "a209_mien",
+            "a128_cli_stat",
+            "a210_cli",
+            "a211_ho_so_1127",
+            "a212_landed_khong_loi_khai",
+            "a213_la_landed_khop_kiem_ho_so_land",
+            "a214_vong_tham_chieu",
+            "a118_k1_k2_quet_he_thong",
+            "a119_k3_k6_du_lieu_di_dang",
+            "a215_landed_mien_di_dang",
+            "a216_hop_le_theo_token",
+            "a217_cli_tham_so_va_ma_thoat",
+            "a120_ngu_phap_dong",
+            "a121_token_tep_khoa_landed",
+            "a122_mien_ma_tran",
+            "a123_thu_tu_va_dinh_dang",
+            "a124_token_ascii_qua_ho_so",
+            "a125_ascii_dong_danh_gia",
+            "a126_mien_ascii_qua_ho_so",
+            "a133_lop_dong_mien_qua_ho_so",
+            "a135_bo_sinh_dung_mien_dac_ta",
+            "a136_a135_do_khi_bo_sinh_lech_mien",
+            "a129_ten_job_lazy_qua_ho_so",
+            "a130_tong_ket_qua_cong_ci",
+            "a132_ascii_khoa_landed_qua_ho_so",
+            "a131_ten_tep_co_Z",
+            "a134_lop_dong_ten_tep_qua_ho_so",
+            "a127_bang_o_dong_bang",
+            "w01_k2_link_ngoai_yaml_theo_v",
+            "w02_k2_seam_walk_windows",
+            "w03_k2_khong_hoi_dich",
+            "w04_k2_windows_that",
+            "w05_mien_hoa_thuong",
+            "w06_mien_doi_chung",
+            "w07_tep_trong_ten_chinh_xac",
+            "w09_ho_so_thu_muc_ten_chinh_xac",
+            "w10_module_sep_theo_nguon_dia",
+            "w11_v_vi_tu_symlink",
+            "w12_v4_ten_chinh_xac",
+            "w08_ho_so_thu_muc_api",
+            "w13_dung_muc_kiem_ho_so_thanh_phan",
+            "w14_dung_muc_kiem_ho_so_thu_muc",
+            "w15_dung_muc_kiem_v4_thanh_phan",
+            "w16_dung_muc_kiem_v4_thu_muc",
+            "w17_dung_muc_v",
+            "w18_dung_muc_readback",
+            "w19_dung_muc_walk",
+            "w20_lstat_nem_o_ten_thuong",
+            "w21_dung_muc_cli",
+            "w22_nen_khong_cap_dinh_danh",
+            "w23_rb_chua_gan_kiem_mien",
+            "w24_rb_chua_gan_kiem_ho_so",
+            "w25_rb_chua_gan_cli",
+            "w26_provenance_chua_gan",
+            "wc01_passed",
+            "wc02_thieu",
+            "wc03_trang_thai",
+            "wc04_byte",
+            "wc05_ten",
+            "wc06_phu",
+            "wc07_tong_skipped",
+            "wc08_dang_skipped",
+            "wc09_cu",
+            "wc15_doc_danh_gia",
+            "wc16_bam_sinh",
+            "wc17_bam_phu",
+            "wc23_thu_tu",
+            "wx02_v4_kiem_moi_tep"
+          ],
+          "tap_con": true
+        },
+        "log": "work/scan/b866b42/run.log",
+        "result": "work/scan/b866b42/result.json"
+      }
+    },
+    "non_killed": {
+      "f40e2f4": [
+        {
+          "id": "j1:kiem_mien:278:25",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        }
+      ],
+      "7991e83": [
+        {
+          "id": "j1:kiem_mien:342:25",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        },
+        {
+          "id": "g:_thu_muc_dung_ten:312:50",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        },
+        {
+          "id": "j1:chon_provenance:163:77",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        }
+      ],
+      "b866b42": [
+        {
+          "id": "j1:kiem_mien:339:25",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        },
+        {
+          "id": "g:_thu_muc_dung_ten:308:52",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        },
+        {
+          "id": "j1:chon_provenance:159:77",
+          "phan_hang": "SONG",
+          "giet": [],
+          "hong": []
+        }
+      ]
+    },
+    "comparison_file": "work/scan_comparison.json",
+    "retired_ledger": "work/scan_retired_ledger.json",
+    "matched_counts": {
+      "f40e2f4": 123,
+      "7991e83": 144
+    },
+    "GIET_to_other": [],
+    "structural_edits": 74,
+    "structural_explanation": "74 edit không còn cùng dòng/cấu trúc (25 base,49 prior) được nối sang chốt mới; các replacement cho old GIET đều đo GIET. Đây là nối ngữ nghĩa, không giả là cùng mutant identity. NUL old SONG vẫn SONG. Các chốt _loai đã bỏ chuyển sang stat của danh mục và có ca/đột biến tương ứng.",
+    "unchanged_survivors": [
+      {
+        "head_id": "j1:kiem_mien:339:25",
+        "history": "Có từ base; base/prior/H đều SONG.",
+        "explanation": "head trong hợp đồng là SHA chuỗi hoặc None: is not None và != None tương đương trong miền ấy; không tuyên bố tương đương cho đối tượng Python tự định nghĩa __eq__."
+      },
+      {
+        "head_id": "j1:chon_provenance:159:77",
+        "history": "Site có từ 4ff8491; prior/H đều SONG.",
+        "explanation": "_tep_trong trả Path hoặc None; so is not None và != None cho cùng boolean."
+      },
+      {
+        "head_id": "g:_thu_muc_dung_ten:308:52",
+        "history": "Sentinel NUL có từ 4ff8491; prior/H đều SONG.",
+        "explanation": "Thêm ~ vẫn giữ NUL, đường dẫn vẫn không phân giải được; không mở đường nhận dữ liệu."
+      }
+    ],
+    "history_evidence": "work/history_checks.json",
+    "newly_killed": "work/chinh_goc.log: b:_tep_trong:301:16:ve0 GIET bởi w01/chinh_goc, rc3.",
+    "does_not_close_W05": true
+  },
+  "final_repository_check": {
+    "log": "work/final_repository_check.json",
+    "head_tree_unchanged": true,
+    "worktree_index_untracked_ignored_clean": true,
+    "write_set_byte_exact_HEAD": true,
+    "limit": "Snapshot sạch chứng minh trạng thái quan sát, không chứng minh lịch sử mọi syscall. Các lệnh reviewer không sửa repo; TMPDIR và bản đột biến trong work/."
+  },
+  "review_completed_at_utc": "2026-12-04T01:57:19.852799+00:00",
+  "review_status": "completed"
+}

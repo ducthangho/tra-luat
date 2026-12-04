@@ -1,0 +1,1 @@
+DO:a204_duong_dan:chot chu x/../danh-gia-gate-output-44669622916.txt: ['$.moc_gate_output: danh_gia_khong_passed:x/../danh-gia-gate-output-44669622916.txt:not_measured:TypeError']

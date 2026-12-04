@@ -1,0 +1,1 @@
+DO:w21_dung_muc_cli:CLI, thu muc provenance duoi seam: rc=0 'DAT /tmp/godc_tam_j7p53pmf/godc_hs_w4u5j1to/pr9001-sai-land-evidence.yaml (0 vi phạm)\n'

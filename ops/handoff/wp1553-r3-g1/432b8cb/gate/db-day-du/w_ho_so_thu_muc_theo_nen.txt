@@ -1,0 +1,1 @@
+DO:w09_ho_so_thu_muc_ten_chinh_xac:CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_tam_fqcng78k/godc_hs_k_uhko3t/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'

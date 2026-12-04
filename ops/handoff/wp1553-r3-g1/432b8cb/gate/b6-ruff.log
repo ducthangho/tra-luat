@@ -1,0 +1,27 @@
+# bước 6 — ruff ruff 0.15.15 · 2026-12-04T04:00:30Z · nền và ứng viên trong cùng một lệnh
+== ab16n/nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4
+ops/gate_output_doi_chieu.py F=0
+ops/gate_output_doi_chieu_test.py F=0
+.claude/dev/packet_loop.py F=3
+.claude/dev/packet_loop_test.py F=13
+== ab16n/uv HEAD=432b8cbb46b19c4b754f4888263a57b62854a90d
+ops/gate_output_doi_chieu.py F=0
+ops/gate_output_doi_chieu_test.py F=0
+.claude/dev/packet_loop.py F=3
+.claude/dev/packet_loop_test.py F=13
+== git diff --check f40e2f4885c5f3425504470fcc3355bb1be33ca4 HEAD
+rc=0
+== numstat so với base (git diff --numstat f40e2f4885c5f3425504470fcc3355bb1be33ca4 HEAD)
+24	12	.claude/dev/packet_loop.py
+68	14	.claude/dev/packet_loop_test.py
+81	19	ops/gate_output_doi_chieu.py
+516	57	ops/gate_output_doi_chieu_test.py
+tong: +689 -102, 4 tep
+== numstat so với b866b42
+15	14	ops/gate_output_doi_chieu.py
+100	17	ops/gate_output_doi_chieu_test.py
+== tên tệp đổi so với base
+.claude/dev/packet_loop.py
+.claude/dev/packet_loop_test.py
+ops/gate_output_doi_chieu.py
+ops/gate_output_doi_chieu_test.py

@@ -1,0 +1,1 @@
+DO:a119_k3_k6_du_lieu_di_dang:checkout job skipped ma failed: mong ('not_measured', ['provenance_chua_du']), được ('not_measured', ['co_job_skipped'])

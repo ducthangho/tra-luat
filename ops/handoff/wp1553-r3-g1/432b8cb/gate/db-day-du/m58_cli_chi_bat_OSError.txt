@@ -1,0 +1,5 @@
+DO:a214_vong_tham_chieu:CLI vong: rc=1 ^^^
+  File "/tmp/godc_tam_vsbm5ptj/godc_dd_x6p99zvd/db_m58_cli_chi_bat_OSError.py", line 257, in loi_khai
+    raise ValueError(f"vong_tham_chieu tại {duong}")
+ValueError: vong_tham_chieu tại $.a[0].b
+

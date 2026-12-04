@@ -1,0 +1,1 @@
+DO:a111_skipped_theo_phien_ban:v3 + dong cu: mong ('not_measured', ['dong_skip_sai_phien_ban']), được ('not_measured', ['co_job_skipped'])

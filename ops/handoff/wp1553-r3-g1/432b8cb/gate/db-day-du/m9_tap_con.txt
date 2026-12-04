@@ -1,0 +1,1 @@
+DO:a107_tap_job:xoa dong job: mong ('not_measured', ['tap_job_lech']), được ('passed', [])

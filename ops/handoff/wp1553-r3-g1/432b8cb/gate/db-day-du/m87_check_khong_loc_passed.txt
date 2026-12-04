@@ -1,0 +1,1 @@
+DO:a109_check_bat_buoc:gate-registry not_measured: mong ('not_measured', ['check_bat_buoc:gate-registry (ubuntu-latest)']), được ('not_measured', [])

@@ -1,0 +1,1 @@
+DO:a116_yaml_la_trong_thu_muc:(c) symlink canh provenance that: mong ('not_measured', ['symlink']), được ('passed', [])

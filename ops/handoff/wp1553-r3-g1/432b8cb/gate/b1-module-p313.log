@@ -1,0 +1,8 @@
+MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)
+WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15
+TONG: DAT
+CA: 80/80 dat
+DOT BIEN: 242/242 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+rc=0 giay=474 sha=432b8cbb46b19c4b754f4888263a57b62854a90d lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p313/bin/python -B ops/gate_output_doi_chieu_test.py

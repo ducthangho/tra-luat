@@ -1,0 +1,15 @@
+uv module=f94ce38f47ba6206 test=549e97410ea81512
+dc module=f94ce38f47ba6206 test=9b7407a2818c09ee
+luot 1 uv: CA TAP: 93/93 | do: 
+luot 1 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+luot 2 uv: CA TAP: 93/93 | do: 
+luot 2 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+luot 3 uv: CA TAP: 93/93 | do: 
+luot 3 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+luot 4 uv: CA TAP: 93/93 | do: 
+luot 4 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+luot 5 uv: CA TAP: 93/93 | do: 
+luot 5 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+luot 6 uv: CA TAP: 93/93 | do: 
+luot 6 dc: CA TAP: 85/93 | do: DO:a209_mien DO:a125_ascii_dong_danh_gia DO:a126_mien_ascii_qua_ho_so DO:a133_lop_dong_mien_qua_ho_so DO:a129_ten_job_lazy_qua_ho_so DO:a131_ten_tep_co_ DO:a127_bang_o_dong_bang DO:wx02_v4_kiem_moi_tep 
+XONG 2026-12-04T03:21:51Z

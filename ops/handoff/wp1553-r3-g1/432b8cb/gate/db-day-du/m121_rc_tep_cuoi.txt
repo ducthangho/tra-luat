@@ -1,0 +1,4 @@
+DO:a217_cli_tham_so_va_ma_thoat:xau roi sach: rc=0 VI_PHAM /tmp/godc_tam_y4ag0qdt/godc_hs_i679t6r4/xau-land-evidence.yaml $.moc_gate_output: duong_khong_tep_danh_gia
+DO /tmp/godc_tam_y4ag0qdt/godc_hs_i679t6r4/xau-land-evidence.yaml (1 vi phạm)
+DAT /tmp/godc_tam_y4ag0qdt/godc_hs_i679t6r4/pr9001-thu-land-evidence.yaml (0 vi phạm)
+

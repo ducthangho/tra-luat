@@ -1,0 +1,362 @@
+schema_version: 1
+packet_id: wp1553
+packet_issue: 1553
+packet_slug: SYMLINK-VA-TEN-THEO-NEN
+gop: 'gộp #1552 (MODULE-A-WINDOWS) vào #1553 theo quyết định chủ kho'
+mission_issue: 1236
+revision: 3
+generation: 1
+luot_handoff: 3
+lease_id: wp1553-r3-g1-claude-20261203
+lease_ref: 'refs/heads/ops/wp1553-r3-lease @ c0c1c04 (ops/leases/wp1553-r3-g1-claude-20261203.yaml; commit ấy ghi nang_tran_lan_2), hết hạn 2026-12-06T05:55:55Z'
+spec_path: ops/specs/wp1553-r3.md
+spec_source_oid: f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_hash: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: remote
+operating_system: Linux
+python: {P313: '3.13.18 (đã vá tarfile.data_filter)', P312: '3.12.10 (chưa vá)', pyyaml: '6.0.3'}
+role: executor
+session_id: session_015GtxrYYtiiFiyR9Hfmo4QE
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_sha: b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+head_tree: da301747ee95dba46c98d81f56a8c94606464143
+tested_sha: b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+head_sha_bang_tested_sha: true
+commits:   # không viết lại lịch sử đã review: ba commit lượt này nằm TRÊN 7991e83
+  - {sha: 4ff8491cdfec97a9294a351a9c37314ba22ec0f3, cha: f40e2f4885c5f3425504470fcc3355bb1be33ca4, noi_dung: 'ứng viên lượt 1 (đã review: changes_requested)'}
+  - {sha: 3fae4481aa599cbb1494d2d5859d19b4bfc064b6, cha: 4ff8491cdfec97a9294a351a9c37314ba22ec0f3, noi_dung: 'lượt 2: vá W01, W02, W03'}
+  - {sha: 90eeb26487e1e7eac5e44729657e71817eb5e358, cha: 3fae4481aa599cbb1494d2d5859d19b4bfc064b6, noi_dung: 'lượt 2: ca w21'}
+  - {sha: 7991e8301d847dd0c472f154c8ef1af3988244f4, cha: 90eeb26487e1e7eac5e44729657e71817eb5e358, noi_dung: 'ứng viên lượt 2 (đã review: changes_requested, W04)'}
+  - {sha: dc6f8220c4d05b16ad5b6709067eaa8c33db30b6, cha: 7991e8301d847dd0c472f154c8ef1af3988244f4, noi_dung: 'lượt 3: vá W04 — `_ten` trả danh mục ba trạng thái; bốn chỗ dùng nó quyết từ một lần lstat; ca w23–w26; neo lại các đột biến'}
+  - {sha: cef95333ae6bd15db5966f09152934c10f9d2ac3, cha: dc6f8220c4d05b16ad5b6709067eaa8c33db30b6, noi_dung: 'lượt 3: một mục `chinh_goc` trong bảng link âm của w01 (giết đột biến sống mà bộ quét ghim tìm ra trên dc6f822); chỉ tệp test, sửa một dòng'}
+  - {sha: b866b426e8b8ac4b5c2c6bbe13460263377e29ea, cha: cef95333ae6bd15db5966f09152934c10f9d2ac3, noi_dung: 'lượt 3: đột biến `w_tep_trong_chua_gan_hoi_lai_nen` (đích w20) thay cho `w_loai_bo_chot_vang` đã bỏ theo `_loai`; chỉ tệp test, +1 dòng'}
+pushed: false        # nhánh mã claude/wp1553-r3-g1 CHƯA push, CHƯA có PR (ADR-0060 M5/M12)
+bundle:
+  path: ops/handoff/wp1553-r3-g1/b866b42/wp1553-r3-b866b42.bundle
+  sha256: 728e6e4ea2f2dbb546c294e59f7034c4724f69a6bfaa62fec356763f4b0c85ab
+  bytes: 30824
+  range: f40e2f4885c5f3425504470fcc3355bb1be33ca4..refs/heads/claude/wp1553-r3-g1
+  verify: 'git bundle verify rc 0; nhập vào một kho MỚI chỉ có master của kho executor (chứa base, không chứa ứng viên) ra đúng nhánh/tree và chuỗi cha … → 7991e83 → … → 4ff8491 → f40e2f4 (gate/bundle_verify.log)'
+  dung: 'git fetch <bundle> claude/wp1553-r3-g1:claude/wp1553-r3-g1  (cần base f40e2f4 trong kho; bundle mang đủ bảy commit)'
+status: needs_followup
+next_role: reviewer
+summary: >-
+  Lượt 3 sau verdict Codex offline lượt 2 (changes_requested, một finding P2: W04, lớp `module-a-ket-luan-phu-thuoc-nen`). W04: `_ten` của lượt 2 loại
+  tên chưa gắn được TRƯỚC phép đếm readback, nên hai readback khớp mẫu mà một cái chưa gắn thành "đúng một" và nhánh miễn cho qua. Sửa chung một chỗ:
+  `_ten` trả danh mục thô {tên: lstat | None}, ba trạng thái (vắng · chưa gắn · gắn được); bốn chỗ dùng nó quyết từ CHÍNH lần lstat ấy (bỏ `_loai`,
+  không còn lstat lần hai theo tên). `kiem_mien` từ chối khi có tên khớp mẫu chưa gắn, trước phép đếm. Rà cả lớp: module có đúng hai phép đếm "đúng
+  một" đọc đĩa (readback, provenance); cả hai có ca và đột biến cho dạng "lọc rồi đếm". Hai tệp `.claude/dev` không đổi so với 4ff8491. Không đảo K2;
+  `lk5` vẫn rc 0. L8 cần chủ kho duyệt: đoạn `phuong_an_L8`.
+changed_paths:
+  - .claude/dev/packet_loop.py
+  - .claude/dev/packet_loop_test.py
+  - ops/gate_output_doi_chieu.py
+  - ops/gate_output_doi_chieu_test.py
+changed_paths_so_voi_luot_2: [ops/gate_output_doi_chieu.py, ops/gate_output_doi_chieu_test.py]
+write_set_khop_lease: true
+numstat:
+  so_voi_base: {lenh: 'git diff --numstat f40e2f4 b866b42', tep: 4, them: 599, xoa: 96, chi_tiet: 'ops/gate_output_doi_chieu.py +77 −16 · ops/gate_output_doi_chieu_test.py +430 −54 · .claude/dev/packet_loop.py +24 −12 · .claude/dev/packet_loop_test.py +68 −14', tran: '<= 4 tệp, <= 700 dòng thêm (nang_tran_lan_2, #1553 issuecomment-7395241453; lease @ c0c1c04)', con_lai_toi_tran: 101}
+  so_voi_luot_2: {lenh: 'git diff --numstat 7991e83 b866b42', tep: 2, chi_tiet: 'ops/gate_output_doi_chieu.py +18 −21 · ops/gate_output_doi_chieu_test.py +70 −22'}
+sha256_tep_tai_head:
+  ops/gate_output_doi_chieu.py: 365bd587daa8ac76dd02e2333827d2a699e128953fcb9d5a50ff1796511fb32c
+  ops/gate_output_doi_chieu_test.py: 9b7407a2818c09ee7c370688b98c4e158ba49aeff18fc953224bca46450c5d6a
+  .claude/dev/packet_loop.py: 3e76221805cf530e983ffc80e99260c4f497814d8534627a1abeed7c1a490d76
+  .claude/dev/packet_loop_test.py: 99a19ae510462bda23802225fafefe2704395d4dc96f52581cd6d6473500acae
+tran_codex: {tran: 10, executor_da_goi: 0, da_dung_theo_dieu_phoi: 2, ghi_chu: 'executor không gọi Codex; số đã dùng do điều phối đếm (lượt 1 và lượt 2)'}
+ba_moc_git:
+  immutable_acceptance_baseline: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  continuation_base: 'f40e2f4885c5f3425504470fcc3355bb1be33ca4 (generation 1)'
+  reviewed_candidate_luot_1: {head: 4ff8491cdfec97a9294a351a9c37314ba22ec0f3, tree: 5508505ee40fd8817973b6eb849b8d501c8c3991}
+  reviewed_candidate_luot_2: {head: 7991e8301d847dd0c472f154c8ef1af3988244f4, tree: aba3039d0f299504cd2ced6fea7e982f5ee7b3ea}
+  ung_vien_de_nghi_review: {head: b866b426e8b8ac4b5c2c6bbe13460263377e29ea, tree: da301747ee95dba46c98d81f56a8c94606464143, pham_vi_diff_luot_nay: '7991e83..b866b42, 2 tệp', pham_vi_diff_toan_bo: 'f40e2f4..b866b42, 4 tệp'}
+  dau_cuoi_run: 'HEAD đầu lượt vá = 7991e83; HEAD cuối = b866b42. Hai bản trung gian dc6f822 và cef9533 đã được dựng rig và chạy dở gate (dc6f822: tới khi bộ quét tập trung tìm ra một đột biến sống; cef9533: tới khi executor thấy một đột biến bị bỏ cần cái thay thế); gate ấy bị dừng, KHÔNG dùng kết quả, trừ lượt quét tập trung trên dc6f822 (khai rõ ở bước 7). Cả ba commit có CÙNG mã sản phẩm (sha256 365bd587…fb32c); hai commit sau chỉ đổi tệp test. Mọi gate ở mục `tests` chạy trên b866b42.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# VERDICT LƯỢT 2 mà lượt vá này trả lời
+# ---------------------------------------------------------------------------------------------------------------
+review_luot_2:
+  verdict: changes_requested
+  reviewed_sha: 7991e8301d847dd0c472f154c8ef1af3988244f4
+  nguon: '#1553 issuecomment-7396044344 (biên nhận + VERDICT.md, sha256 5961a202…be4a) · VERDICT.json ba phần: issuecomment-7396044888, -7396045562, -7396046203'
+  verdict_json_sha256: f193afd3d153ff361f59f26c0e52d2a4d82f57d7b3e6580dcd12d7061f08ceda
+  ban_chep: 'luot-2/VERDICT-luot2.json và luot-2/VERDICT-luot2.md (executor trích từ comment; băm khớp f193afd3…08ceda và 5961a202…be4a. Ghép ba phần JSON phải chèn MỘT LF giữa các phần và một LF cuối mới ra đúng băm: hàng rào mã của comment nuốt mất LF ở chỗ cắt) · luot-2/handoff-7991e83.yaml (handoff lượt 2, sha256 7c378969…7e54)'
+  findings: {W04: 'P2 module-a-ket-luan-phu-thuoc-nen (VA_MOT_PHAN): `_ten` bỏ readback chưa xác minh trước phép đếm duy nhất'}
+  L8: 'can_chu_kho. Quyết định chủ kho ghi hộ ở #1553 issuecomment-7396119379: duyệt NGUYÊN TẮC; duyệt cuối neo SHA sau khi W04 vá xong và review lượt 3 xác nhận mọi hệ quả fail-closed.'
+  nhan_lop_luot_2: {module-a-ket-luan-phu-thuoc-nen: VA_MOT_PHAN, ca-mo-hinh-thay-do-ban-dia: DA_VA_THAT, ca-duong-vao-khong-doc-lap: DA_VA_THAT, archive-loc-mat-du-lieu-kiem: KHONG_DO_DUOC, seam-khong-co-rang: DA_VA_THAT, ca-windows-bo-qua-im-lang: KHONG_DO_DUOC}
+
+# ---------------------------------------------------------------------------------------------------------------
+# prior_class_status — LỜI KHAI của executor cho 6 lớp của bảng lớp; nhãn chính thức do reviewer lượt 3 gắn (§8.3).
+# ---------------------------------------------------------------------------------------------------------------
+prior_class_status:
+  - slug: module-a-ket-luan-phu-thuoc-nen
+    luot_2: 'VA_MOT_PHAN (W04)'
+    executor_khai: DA_VA_THAT
+    can_cu: 'một thay đổi chung ở `_ten` (danh mục ba trạng thái) và ở cả bốn chỗ dùng nó; W04 có ba ca theo ba đường vào (w23 `kiem_mien`, w24 `kiem_ho_so`, w25 CLI), mỗi ca sáu biến thể và hai đột biến riêng; phép đếm thứ hai của module (provenance) có ca w26 và hai đột biến. Trên mã 7991e83 cả ba ca w23–w25 ĐỎ ở cả sáu biến thể (gate/ca-moi-tren-ma-cu.log). Các chốt W01 giữ nguyên: w13–w22 và đột biến của chúng vẫn đạt.'
+    gioi_han: 'Linux: hardlink thật, seam, và tên thật có dấu chấm, khoảng trắng cuối. Windows thật trên b866b42 (số đo local của executor, hai bản Python): probe NTFS exit 0 — readback thứ hai chưa gắn qua bí danh dấu chấm, khoảng trắng (tên thật tạo bằng `\\?\`), hardlink thật, lỗi lstat bơm, st_ino 0 bơm đều ra `["readback"]`; cùng probe trên 7991e83 ra `[]` ở 8 khoá (gate/windows/KET-QUA-WINDOWS.md). Bước 1 trên Windows đang chạy. Bảng `duong_vao_w04` là lời khai của executor về phạm vi đã rà, không phải trần cho reviewer.'
+  - slug: ca-mo-hinh-thay-do-ban-dia
+    luot_2: DA_VA_THAT
+    executor_khai: 'không tái mở'
+    can_cu: 'w20 giữ nguyên hai vế (lstat ném từ lần gọi 1 ⇒ `["OSError"]`; từ lần gọi 2 ⇒ `["symlink"]`), mỗi vế vẫn có một đột biến chết ĐÚNG ở đó: vế 1 `w_k2_loai_nem_khi_khong_mo_duoc` (không đổi); vế 2 `w_tep_trong_chua_gan_hoi_lai_nen` — MỚI, thay cho `w_loai_bo_chot_vang` mà reviewer lượt 2 dẫn làm căn cứ, vì hàm `_loai` không còn. Đo: đột biến mới chết ở `tu lan goi 2: mong (not_measured, [symlink]), được (passed, [])` (gate/db-chi-tiet-p313.tsv). Ca mới của lượt này dùng hardlink thật (`os.link`, có trên NTFS) và cặp tên THƯỜNG qua seam; hai cặp tên thật chỉ POSIX vẫn sau chốt `os.sep == "/"` của `_bi_danh`.'
+  - slug: ca-duong-vao-khong-doc-lap
+    luot_2: DA_VA_THAT
+    executor_khai: 'không tái mở'
+    can_cu: 'W04 có ba đường vào, mỗi đường một ca và một cặp đột biến đăng ký riêng (đích w23, w24, w25); phép đếm provenance có ca riêng w26. Bảng `duong_vao_w04` ghi assertion mà từng đột biến chết (gate/db-chi-tiet-w04-p313.tsv).'
+  - slug: archive-loc-mat-du-lieu-kiem
+    luot_2: KHONG_DO_DUOC
+    executor_khai: 'không đổi; không sinh biểu hiện mới'
+    can_cu: 'hai tệp `.claude/dev` trùng byte với 4ff8491 (sha256 ở trên); V không đổi một ký tự so với 7991e83; `cong_d2b_*` và `d2b_*` đo lại trên cef9533 vì D2b nạp module từ cây làm việc: Linux `TAP: 20/20 dat` trên P312 và P313, `DOT BIEN TAP: 79/79 giet dung` trên P313 (gate/cong_d2b/); Windows `TAP: 20/20 dat` trên 3.12.10 và 3.13.17.'
+    khong_dung_toi: 'theo chỉ thị điều phối, lượt này không sửa gì cho lớp này'
+  - slug: seam-khong-co-rang
+    luot_2: DA_VA_THAT
+    executor_khai: 'không sinh biểu hiện mới'
+    can_cu: 'seam không đổi. Các vế "bi danh" của w23–w25 dùng lại `_bi_danh` (tham số `tro`); trên mã 7991e83 chúng ĐỎ (`[]`), trên mã base đạt, trên ứng viên đạt. Ngoài seam cùng fixture cho `["readback"]` (hai readback đều gắn được) — assertion thứ hai của ca.'
+  - slug: ca-windows-bo-qua-im-lang
+    luot_2: KHONG_DO_DUOC
+    executor_khai: 'không sinh biểu hiện mới; không thêm chốt nền nào'
+    can_cu: '`CHI_POSIX` vẫn rỗng; ca mới không có nhánh bỏ qua; `os.link` thiếu trên nền nào thì ca ĐỎ (`HONG`), không bỏ qua. `_bi_danh` không đổi.'
+    khong_dung_toi: 'theo chỉ thị điều phối, lượt này không sửa gì cho lớp này'
+
+# ---------------------------------------------------------------------------------------------------------------
+# BẢNG U/F (đặc tả mục 10, §12) — executor khai; reviewer lượt 3 tính lại.
+# ---------------------------------------------------------------------------------------------------------------
+bang_U_F:
+  luot_1_sang_2: {U: [module-a-ket-luan-phu-thuoc-nen, ca-mo-hinh-thay-do-ban-dia, ca-duong-vao-khong-doc-lap], F_theo_reviewer: [ca-mo-hinh-thay-do-ban-dia, ca-duong-vao-khong-doc-lap], ty_le: '2/3 = 66,67% (số của reviewer lượt 2)'}
+  luot_2_sang_3:
+    U: [module-a-ket-luan-phu-thuoc-nen]
+    F_executor_khai: [module-a-ket-luan-phu-thuoc-nen]
+    ty_le_executor_khai: '1/1'
+    khong_tinh: 'hai lớp nhãn KHONG_DO_DUOC ở lượt 2 (`archive-loc-mat-du-lieu-kiem`, `ca-windows-bo-qua-im-lang`): executor không xếp vào U, không khai đã đóng'
+  lop_moi: []
+  lop_tai_mo: []
+  dem_lap_theo_luot: '`module-a-ket-luan-phu-thuoc-nen`: lần 1 (lượt 1, W01), lần 2 (lượt 2, W04). Theo đặc tả mục 10 và §12: lượt 3 còn biểu hiện của lớp này thì executor DỪNG vá, xét lại cách làm. Hai lớp W02, W03: lần 1, đã đóng.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# W04 — ĐƯỜNG VÀO, liệt kê TRƯỚC khi vá. Cột `chet_o` = assertion mà đột biến chết (gate/db-chi-tiet-w04-p313.tsv).
+# ---------------------------------------------------------------------------------------------------------------
+duong_vao_w04:
+  co_che: 'một tên CÓ trong liệt kê nhưng chưa gắn được với đúng một mục bị coi như VẮNG trước một phép đếm; bớt một mục làm phép đếm "đúng một" thành đạt'
+  chot_chung: '`_ten(thu_muc)` trả {tên: lstat | None}. None = có mà chưa gắn (lstat lỗi, `st_ino` 0, hoặc trùng (st_dev, st_ino) với tên khác cùng thư mục). Người gọi phân biệt None với vắng; loại mục (tệp thường, symlink) lấy từ chính lstat của danh mục.'
+  ra_consumer:
+    cach_ra: 'rg `_ten(` · `_lstat(` · `os.listdir` · `os.walk` · `glob` · `is_file()` · `is_dir()` · `is_symlink()` · `fnmatch` trong ops/gate_output_doi_chieu.py; với từng chỗ hỏi: bớt một mục thì kết luận đi về phía nào'
+    consumer:
+      - {id: 1, cho: '`kiem_mien` — phép đếm "đúng một readback"', bot_mot_muc: 'CHO QUA (W04)', sua: 'tên khớp mẫu mà None ⇒ `["readback"]` trước phép đếm', duong_vao: 'API `kiem_mien` · API `kiem_ho_so` (lời khai `owner_waived`) · CLI `kiem-ho-so` · D2b nhánh miễn (`_d2b_kiem`)'}
+      - {id: 2, cho: 'vòng `os.walk` của `chon_provenance` — phép đếm "đúng một provenance"', bot_mot_muc: 'CHO QUA nếu lọc rồi đếm; lượt 2 đã ném OSError trước khi đọc nên không hở', sua: 'giữ chốt, viết lại trên danh mục: `if None in map(m.get, thu + tep): _nem(OSError(goc))`; thêm ca và đột biến cho dạng "lọc rồi đếm"', duong_vao: '`kiem_tep` (API, CLI `kiem-tep`, `kiem_ho_so`, D2b)'}
+      - {id: 3, cho: '`_tep_trong` — hỏi "tên này có không, là tệp thường không"', bot_mot_muc: 'từ chối', sua: 'None ⇒ `None`; loại mục từ lstat của danh mục', duong_vao: '`kiem_ho_so`, `kiem_v4`, callback `la_tep_thuong` của V'}
+      - {id: 4, cho: '`_thu_muc_dung_ten` — hỏi "thư mục provenance có đúng tên này không"', bot_mot_muc: 'từ chối (thư mục coi như vắng ⇒ mọi lời khai dương ra vi phạm)', sua: 'None ⇒ như vắng', duong_vao: '`kiem_ho_so`, `kiem_v4`, CLI'}
+    khong_tim_thay: 'chỗ "vắng ⇒ miễn" hay "rỗng ⇒ passed" nào đọc đĩa trong module. Ba token không đo (`not_measured`, `skipped`, `not_run`) và `failed` không tệp đánh giá được bỏ qua mà KHÔNG nhìn đĩa.'
+    lstat_lan_hai: 'lượt 2 còn `_loai(p)`: một `lstat` THỨ HAI theo tên sau khi `_ten` đã gắn. Nếu lần hai lỗi, `_loai` trả None, tức "không phải symlink": cùng hình dạng với W04 (chưa đo được ≡ một câu trả lời). Lượt này bỏ `_loai`; ba chỗ từng gọi nó đọc `st_mode` của lstat trong danh mục.'
+  duong:
+    - {id: 1, duong: 'API `kiem_mien(gia_tri, thu_muc, head)`', ca: w23_rb_chua_gan_kiem_mien, dot_bien: 'w_rb_bo_chot_chua_gan_w23 · w_rb_coi_chua_gan_la_vang_w23', chet_o: 'kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem: cả sáu biến thể `[]`'}
+    - {id: 2, duong: 'API `kiem_ho_so` với lời khai `owner_waived` (đường L8 gọi)', ca: w24_rb_chua_gan_kiem_ho_so, dot_bien: 'w_rb_bo_chot_chua_gan_w24 · w_rb_coi_chua_gan_la_vang_w24', chet_o: 'kiem_ho_so: … cả sáu biến thể `[]`'}
+    - {id: 3, duong: 'CLI `main kiem-ho-so <hồ sơ>`', ca: w25_rb_chua_gan_cli, dot_bien: 'w_rb_bo_chot_chua_gan_w25 · w_rb_coi_chua_gan_la_vang_w25', chet_o: 'cli: … cả sáu biến thể `[]` (rc 0, `DAT`)'}
+    - {id: 4, duong: 'phép đếm provenance qua `kiem_tep`', ca: w26_provenance_chua_gan, dot_bien: 'w_walk_loc_chua_gan (vòng walk lọc bỏ tên chưa gắn rồi mới đếm) · w_dung_muc_bo_rang_buoc_w26 (bỏ ràng buộc định danh)', chet_o: "mong ('not_measured', ['OSError']), được ('passed', []) · được ('not_measured', ['provenance_nhieu'])"}
+  bien_the_cua_w23_w24_w25:
+    - 'hardlink: `os.link(readback-b, mirror)` — hardlink THẬT, không seam (đúng phép tái hiện đầu của reviewer)'
+    - "bi danh '.jsonb': cặp tên thường qua seam (`tro`), chạy trên mọi nền"
+    - "bi danh '.json.' và '.json ': tên thật có dấu chấm, khoảng trắng cuối; chỉ khi `os.sep == \"/\"` (Win32 không tạo được)"
+    - 'lstat nem: `os.lstat` ném PermissionError đúng tại readback thứ hai'
+    - 'st_ino 0: `os.lstat` trả `st_ino` 0 đúng tại readback thứ hai'
+  cach_ca_bao_do: 'ca gom kết quả của MỌI biến thể rồi mới assert một lần, nên thông điệp `DO:` in đủ sáu kết quả: một biến thể không có răng sẽ lộ ra là `["readback"]` nằm giữa các `[]`.'
+  doi_chung_trong_ca:
+    - 'một readback gắn được + cặp hardlink KHÔNG khớp mẫu (`khac`, `khac2`) ⇒ `[]`: tên chưa gắn không khớp mẫu không ảnh hưởng nhánh miễn'
+    - 'hai readback đều gắn được ⇒ `["readback"]`'
+    - 'w26: hai provenance đều gắn được ⇒ `["provenance_nhieu"]`'
+  da_xet_khong_va:
+    - {duong: 'D2b nhánh miễn (`mod.kiem_mien(…, cay / dd, …)`)', ly_do: 'đi qua đúng `kiem_mien` đã sửa. Không dựng được tên chưa gắn ở đó bằng dữ liệu git: bản bung được so HAI CHIỀU với danh mục cây của `oid` trước khi gọi (tên lệch ⇒ OSError); git không lưu hardlink. Không thêm ca D2b; hai tệp `.claude/dev` không đổi.'}
+    - {duong: 'ba phép hỏi gốc theo `pathlib`: `thu_muc.is_symlink()` (ba chỗ), `thu_muc.is_dir()` (`chon_provenance`)', ly_do: 'có từ base, không đổi ở cả ba lượt; `pathlib` nuốt lỗi và trả False. Đường dẫn gốc do người gọi đưa vào, không suy từ liệt kê. Ghi ở `chua_do_duoc`; không mở rộng phạm vi.'}
+    - {duong: 'TOCTOU giữa lúc kiểm và lúc đọc', ly_do: 'reviewer lượt 2 xếp là giới hạn có trước; điều phối chỉ thị không vá. Ghi ở `chua_do_duoc`.'}
+    - {duong: '`ops/land_evidence_nguon.py` hỏi `prov.is_dir()` theo nền', ly_do: 'ngoài write set; thư mục vắng khi có lời khai đo ⇒ `KhongDoDuoc` (không phải miễn); đường ra quyết định đi qua `kiem_ho_so`/`kiem_v4`.'}
+thay_doi_dot_bien:
+  neo_lai_vi_ma_doi: 'm23, m61, m70, m76, m80, m106, m107, w_k2_chi_danh_sach_thu_muc, w_k2_phan_loai_bang_is_dir, w_mien_quay_ve_glob, w_mien_khop_khong_phan_biet, w_mien_luon_rong, w_tep_trong_bo_ten_nguyen_van: cùng ý đột biến, chuỗi neo viết lại theo mã mới; cả 13 vẫn GIET ở đúng ca đích cũ (gate/db-chi-tiet-w04-p313.tsv)'
+  doi_y:
+    - {ten: w_dung_muc_walk_bo_chot, luot_2: 'chốt `issuperset` → `if False:`', luot_3: 'vòng walk tra từng tên theo nền thay cho danh mục (`m = {t: _lstat(…)}`)', ly_do: 'với mã mới, `if False:` không còn cho qua (dòng sau đọc `m[t].st_mode` của None và ném); đột biến mới biểu diễn đúng lỗi "đi theo tên" và làm w19 ra `passed`'}
+  bo_va_thay:
+    - {bo: w_loai_bo_chot_vang, thay_bang: w_tep_trong_chua_gan_hoi_lai_nen, ly_do: 'hàm `_loai` không còn nên chuỗi neo cũ biến mất. Đột biến cũ giữ vế "lstat ném từ lần gọi 2" của w20. Đột biến mới trên mã mới: `_tep_trong` gặp tên chưa gắn thì hỏi lại nền bằng `os.stat` (`_ten(p).get(x) or os.stat(p / x)`) ⇒ V cho qua ⇒ w20 ra `passed` ở đúng vế ấy.'}
+  them: 'w_rb_bo_chot_chua_gan_{w23,w24,w25} · w_rb_coi_chua_gan_la_vang_{w23,w24,w25} · w_walk_loc_chua_gan · w_dung_muc_bo_rang_buoc_w26 · w_tep_trong_chua_gan_hoi_lai_nen'
+  so_luong: 'DOT_BIEN: 203 → 211 (bỏ 1, thêm 9). CA: 75 → 79 (w23, w24, w25, w26). Số do bộ test tự in ở bước 1.'
+quet_cung_lop:
+  module-a-ket-luan-phu-thuoc-nen: 'mục `ra_consumer` ở trên: bốn chỗ dùng `_ten`, hai phép đếm, không có chỗ "vắng ⇒ miễn". Bộ quét ghim chạy riêng trên 187 đột biến của sáu hàm đổi (`_lstat`, `_ten`, `_tep_trong`, `_thu_muc_dung_ten`, `kiem_mien`, `chon_provenance`): xem bước 7.'
+  ca-duong-vao-khong-doc-lap: 'ba đường vào của W04 có ba ca, sáu đột biến đăng ký riêng; không ca nào của lượt này gộp hai đường vào.'
+  ca-mo-hinh-thay-do-ban-dia: 'ca mới không dựa vào tên chỉ POSIX tạo được: biến thể đầu là hardlink thật, biến thể seam đầu dùng tên thường. Mọi đột biến của W04 chết với cả sáu biến thể cùng `[]`, tức không dựa riêng vào hai vế chỉ POSIX.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# ĐIỂM LỆCH CHỮ ĐẶC TẢ. L1–L7, L9, L10: như handoff lượt 2 (luot-2/handoff-7991e83.yaml), reviewer lượt 2 không bác; chỉ ghi phần ĐỔI ở lượt này.
+# L8 là điểm duy nhất cần quyết định của chủ kho (E5): đoạn `phuong_an_L8` viết để duyệt NGUYÊN VĂN.
+# ---------------------------------------------------------------------------------------------------------------
+diem_lech_chu_dac_ta:
+  - id: L8
+    trang_thai: 'can_chu_kho (verdict lượt 2). Chủ kho đã duyệt NGUYÊN TẮC (#1553 issuecomment-7396119379); duyệt cuối neo SHA chờ review lượt 3.'
+    menh_de_dac_ta_goc: 'mục 3.3.2: "Một hàm duy nhất tra tên: liệt kê thư mục cha, trả các tên NGUYÊN VĂN. So tên là so chuỗi chính xác" · "`kiem_mien` … Giữ nguyên: chỉ nhận tệp thường không phải symlink, `len(rb) != 1 ⇒ ["readback"]`"'
+    doi_so_voi_luot_2: 'lượt 2 trả TẬP tên gắn được (tên chưa gắn biến mất); lượt 3 trả DANH MỤC mọi tên kèm trạng thái, và `kiem_mien` thêm một điều kiện từ chối đứng trước `len(rb) != 1`.'
+    phuong_an_L8: >-
+      PHƯƠNG ÁN L8 (đề nghị chủ kho duyệt nguyên văn; E5). LUẬT: hàm tra tên duy nhất `_ten(thu_muc)` của `ops/gate_output_doi_chieu.py` liệt kê thư mục MỘT
+      lần, `lstat` từng tên MỘT lần, và trả danh mục thô ba trạng thái: tên vắng khỏi danh mục là KHÔNG CÓ; tên mang kết quả `lstat` là tên GẮN ĐƯỢC với
+      đúng một mục (nền `lstat` được nó, `st_ino` khác 0, và không tên nào khác của cùng thư mục có cùng `st_dev`, `st_ino`); tên mang None là tên CÓ trong
+      liệt kê mà CHƯA GẮN ĐƯỢC. Module chỉ đọc, chỉ xét link và chỉ đếm trên tên gắn được, lấy loại mục (tệp thường, symlink) từ chính lần `lstat` ấy, và
+      KHÔNG BAO GIỜ coi tên chưa gắn là vắng: (i) vòng duyệt cây provenance gặp một tên chưa gắn ở bất kỳ thư mục nào thì cả tệp đánh giá ra `not_measured`
+      (`OSError`), kể cả khi không lời khai hay link nào nhắc tới tên ấy; (ii) thành phần đường dẫn trích từ lời khai, và thư mục `<tên>-provenance`, nếu
+      chưa gắn thì bị từ chối như tên không hợp lệ (`tep_danh_gia_khong_hop_le`, `bo_sinh_cu_sau_cutover`, hoặc thư mục coi như vắng); (iii) nhánh miễn gặp
+      một tên KHỚP MẪU `readback-*issuecomment-<id>.json` mà chưa gắn thì trả `readback` TRƯỚC phép đếm "đúng một readback"; tên chưa gắn KHÔNG khớp mẫu
+      không ảnh hưởng nhánh miễn. Không luật nào đọc hình dạng tên (không dò dấu chấm, khoảng trắng, hoa/thường); phép so chuỗi chính xác của mục 3.3.2 giữ
+      nguyên. BA HỆ QUẢ so với chữ mục 3.3.2 ("trả các tên NGUYÊN VĂN"), cả ba chỉ theo chiều từ chối: (1) CẶP BÍ DANH — khi nền mở hai tên của cùng thư mục
+      ra một mục (Win32: `x` và `x.`; hai tên chỉ khác hoa/thường), CẢ HAI tên bị từ chối, kể cả tên "tốt", vì module không có cách biết tên nào là mục
+      thật; trên Linux hai tên ấy là hai mục riêng nên vẫn dùng được, tức kết luận còn khác nhau giữa hai nền nhưng chỉ theo chiều Windows chặt hơn. (2)
+      HARDLINK — hai tên hardlink của một tệp trong CÙNG một thư mục đều bị từ chối, trên mọi nền; một cây provenance có cặp hardlink như vậy ra
+      `not_measured`. Git không lưu hardlink và bản bung `git archive` của D2b không sinh hardlink, nên hồ sơ lấy từ kho không gặp; 182 hồ sơ hiện có của
+      `ops/land` cho kết quả giống base từng byte (R3). (3) NỀN KHÔNG CẤP ĐỊNH DANH — hệ tệp trả `st_ino` 0 thì không tên nào gắn được, mọi lời khai dương ở
+      đó ra vi phạm hoặc `not_measured`. VÌ SAO FAIL-CLOSED SAU KHI VÁ W04: bản lượt 2 (`7991e83`) loại tên chưa gắn khỏi tập tên TRƯỚC khi người gọi nhìn
+      thấy, nên ở chỗ nào kết luận "đạt" dựa trên một phép đếm thì loại bớt một mục lại làm đạt (hai readback khớp mẫu, một chưa gắn ⇒ còn "đúng một" ⇒ cho
+      miễn). Bản này giữ tên chưa gắn trong danh mục với trạng thái riêng, và module chỉ có hai phép đếm "đúng một" đọc đĩa — readback của nhánh miễn và
+      provenance của vòng duyệt cây — cả hai từ chối khi thấy tên chưa gắn trước khi đếm; hai chỗ còn lại dùng `_ten` (thành phần đường dẫn, thư mục
+      provenance) chỉ hỏi "tên này có gắn được không" và trả lời "không" đều dẫn tới vi phạm. Không còn chỗ nào dùng một `lstat` lần hai theo tên để quyết
+      loại mục. CA VÀ ĐỘT BIẾN KHOÁ TỪNG HỆ QUẢ: (1) bí danh — w13–w19, w21 (tám đường vào, mỗi đường một ca) với đột biến `w_dung_muc_bo_rang_buoc_<ca>`
+      (bỏ ràng buộc định danh) và `w_dung_muc_walk_bo_chot`; nhánh miễn: w23 (`kiem_mien`), w24 (`kiem_ho_so`), w25 (CLI `kiem-ho-so`), vế "bi danh". (2)
+      hardlink — w23, w24, w25 vế "hardlink" (hardlink thật, không seam) và w26 (provenance thứ hai là hardlink ⇒ `OSError`), với đột biến
+      `w_rb_bo_chot_chua_gan_<ca>` (bỏ chốt từ chối trước phép đếm), `w_rb_coi_chua_gan_la_vang_<ca>` (quay về "chưa gắn = vắng", tức đúng lỗi W04),
+      `w_walk_loc_chua_gan` (vòng duyệt lọc bỏ tên chưa gắn rồi đếm) và `w_dung_muc_bo_rang_buoc_w26`. (3) không cấp định danh — w22 (mọi mục `st_ino` 0)
+      với `w_dung_muc_nhan_dinh_danh_0` và `w_dung_muc_bo_rang_buoc_w22`; w23, w24, w25 vế "st_ino 0" (chỉ readback thứ hai). Đối chứng dương đi kèm: một
+      readback gắn được cạnh một cặp hardlink KHÔNG khớp mẫu vẫn cho miễn (w23–w25); tên nguyên văn không có bí danh vẫn qua (w06, w07, w12); `lk5` của D2b
+      vẫn rc 0. GIỚI HẠN không thuộc phương án này: module không giữ descriptor giữa lúc kiểm và lúc đọc (TOCTOU, có từ trước), và ba phép hỏi gốc
+      (`is_symlink`, `is_dir` trên thư mục do người gọi đưa vào) vẫn theo `pathlib`.
+    do_cho_tung_he_qua:
+      bi_danh: 'w13–w19, w21 và vế "bi danh" của w23–w25: đạt trên ứng viên; đột biến tương ứng GIET (gate/db-chi-tiet-w04-p313.tsv). Tên thật trên NTFS (probe, hai bản Python): bí danh dấu chấm và khoảng trắng của readback thứ hai ⇒ `["readback"]` trên ứng viên, `[]` trên 7991e83; các cặp W01 (`x.`, `y `, `<prov>.`, `t.txt.`) vẫn bị từ chối (gate/windows/KET-QUA-WINDOWS.md)'
+      hardlink: 'w23–w25 vế "hardlink", w26: đạt; hardlink tạo bằng `os.link` thật. So base: cây provenance có một cặp hardlink thường thì base `passed`, ứng viên `not_measured/OSError` (reviewer lượt 2 đã đo trên 7991e83; hành vi ấy không đổi ở lượt này — executor đo lại: gate/he-qua-hardlink.log).'
+      khong_cap_dinh_danh: 'w22 và vế "st_ino 0" của w23–w25: đạt. Hệ tệp THẬT trả `st_ino` 0: chưa đo (chua_do_duoc).'
+      kho_that: 'R3: `kiem-ho-so` trên 182 hồ sơ của `ops/land`, base và ứng viên: xem bước 3.'
+    chi_phi: '`_ten` vẫn một `listdir` và một `lstat` cho mỗi mục; lượt này BỚT các `lstat` lần hai của `_loai`. Số đo thời gian: bước 3.'
+  - id: L9
+    trang_thai: 'giữ; phạm vi áp dụng đổi theo L8'
+    diem: '`_lstat` bắt `OSError` (mọi lớp con) và `ValueError`, trả None. Ở lượt 2 None nghĩa là "tên biến mất"; ở lượt 3 None vào danh mục như trạng thái "chưa gắn", nên lỗi `lstat` của một readback khớp mẫu làm nhánh miễn TỪ CHỐI (vế "lstat nem" của w23–w25) thay vì bị bỏ qua.'
+    dot_bien: 'w_k2_loai_nem_khi_khong_mo_duoc (thu hẹp `suppress`; chết ở vế lần gọi 1 của w20) · w_tep_trong_chua_gan_hoi_lai_nen (tên chưa gắn mà hỏi lại nền bằng `os.stat`; chết ở vế lần gọi 2 của w20 với `passed`) · w_k2_loai_theo_stat (đích w03)'
+  - id: L10
+    trang_thai: 'giữ, không thêm chốt nền'
+    diem: 'ca mới đăng ký bằng vòng lặp trên `_rb_chua_gan(goi)` (w23–w25), như w13–w16; w26 dùng `@ca`. Biến thể tên thật có dấu chấm, khoảng trắng cuối của w23–w25 đến từ `_bi_danh`, vẫn sau chốt `os.sep == "/"` đã khai ở lượt 2.'
+  - id: L11
+    trang_thai: mới
+    diem: 'một mục mới `chinh_goc` (`sub/lk` → `..`) trong bảng link âm của w01'
+    menh_de_dac_ta_goc: 'mục 3.1 (V): đích chuẩn tắc, không thoát gốc, và trỏ ĐÚNG một tệp thường'
+    ly_do: 'đích `..` từ `sub/` chuẩn hoá ra `.`: chuẩn tắc, không thoát gốc, nhưng không phải tệp thường ⇒ `symlink`. Đây là đường duy nhất tới `_tep_trong` với đường dẫn không còn thành phần nào; bộ quét ghim để sống đột biến bỏ vế `s and` ở dòng trả về cho tới khi có mục này. Không đổi hành vi: mã 7991e83 đã trả `symlink` cho hình dạng ấy (gate/ca-moi-tren-ma-cu.log: w01 với mục này đạt trên mã 7991e83); lượt này chỉ thêm ca.'
+    ca_dich: w01_k2_link_ngoai_yaml_theo_v
+    dot_bien: 'bộ quét ghim: `b:_tep_trong:301:16:ve0` SONG trên dc6f822; đo riêng bằng `chay_dot_bien`: chết ở `chinh_goc` với `[AttributeError]` thay cho `[symlink]`. Lượt quét đủ trên b866b42: bước 7 (đang chạy)'
+
+# ---------------------------------------------------------------------------------------------------------------
+# TESTS — đặc tả mục 6, trên ĐÚNG b866b42, clone thường (không worktree), core.abbrev 7. Linux: base và ứng viên dựng trong MỘT lệnh
+# (cong_cu/dung_rig.sh; gate/rig.log). `<py312>` = CPython 3.12.10 (chưa vá tarfile.data_filter) · `<py313>` = 3.13.18 trên Linux, 3.13.17 trên Windows.
+# BẢN GIAO SỚM theo yêu cầu điều phối (tin 00:34Z ngày 04-12): bước 4 và bước 7 ĐANG CHẠY, ghi `not_run`; kết quả bổ sung bằng tệp
+# `handoff-bo-sung.yaml` ở một commit mới của nhánh sổ sách, KHÔNG đổi SHA ứng viên.
+# ---------------------------------------------------------------------------------------------------------------
+tests:
+  - name: 'bước 1 — bộ test module'
+    status: passed
+    command: '<py> -B ops/gate_output_doi_chieu_test.py'
+    evidence: 'Linux P312 rc 0 và P313 rc 0: `CA: 79/79 dat` · `DOT BIEN: 211/211 bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (2 dot bien)` · `TONG: DAT`; không dòng BO QUA (gate/b1-module-p31{2,3}.log; 443 s / 437 s). Lượt 2: 75 ca / 203 đột biến; lượt 1: 64 / 190; base: 53 / 158.'
+  - name: 'bước 2 — consumer L8'
+    status: passed
+    command: '<py> -B ops/land_evidence_nguon_test.py'
+    evidence: 'Linux P312 rc 0 và P313 rc 0: `CA: 40/40 dat` · `DOT BIEN: 145/145 bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (2 dot bien)` · `TONG: DAT` (gate/b2-land-evidence-test-p31{2,3}.log)'
+  - name: 'bước 3 — land_evidence_nguon trên kho thật, cộng R3'
+    status: passed
+    command: '<py313> -B ops/land_evidence_nguon.py --root .   ·   R3: ls ops/land/*-land-evidence.yaml | sort | xargs <py313> -B ops/gate_output_doi_chieu.py kiem-ho-so (base và ứng viên)'
+    evidence: 'rc 0: `land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182` · `TỔNG: ĐẠT` (7 s). R3: 182 hồ sơ (111 `DAT`, 71 `DO`, như base), 302 dòng ở mỗi vế, `diff` rỗng (gate/b3-R3.diff 0 byte; so sau khi bỏ dòng `rc=` do driver nối thêm — dòng ấy là rc của `sed`, không phải của `kiem-ho-so`). Thời gian `kiem-ho-so` cho 182 hồ sơ: base 10 s, ứng viên 9 s (máy đang tải nặng; không phải benchmark).'
+  - name: 'bước 4 — packet_loop_test đủ, bằng bộ chạy mảnh của kho (16 mảnh ca + gom + 16 mảnh đột biến, hai bản Python)'
+    status: not_run
+    evidence: >-
+      ĐANG CHẠY từ 01:00Z trên clone ab12/uv (hai tiến trình). Tại thời điểm giao: xem gate/manh/manh.tong (bản chụp). Kết quả đủ ở `handoff-bo-sung.yaml`.
+      Đã biết trước: mảnh đột biến 8 sẽ rc 1 vì `r1187_spec_packet_type` (TÍN DỤNG GIẢ, đỏ y hệt trên base; #1619/#1621 giữ việc sửa; chủ kho đã miễn cho
+      7991e83 ở #1553 issuecomment-7395560228 — SHA mới cần miễn lại, điều phối lo).
+    da_co_tren_b866b42: 'tập D2b riêng, vì D2b nạp module từ cây làm việc: Linux P312 và P313 `TAP: 20/20 dat (yeu cau 20)` rc 0 (107 s mỗi bản); 79 đột biến `d2b_*` trên P313: `DOT BIEN TAP: 79/79 giet dung` rc 0 (326 s) — gate/cong_d2b/. `lk5` (`cong_d2b_c4_symlink / symlink_ngoai_pham_vi_k2`) nằm trong 20 ca ấy.'
+    command: '<py> -B .claude/dev/packet_loop_test_manh.py --manh i/16 --ra … · --gom <thư mục> --n 16 · --dot-bien j/16'
+  - name: 'bước 5 — ci_dang_ky_test và selftest'
+    status: passed
+    command: 'python3 -B .claude/dev/ci_dang_ky_test.py   ·   python3 scripts/tl.py --selftest'
+    evidence: 'rc 0: `PHẢN CHỨNG: 1677/1677 đỏ đúng` · `TỔNG: ĐẠT` (264 s). rc 0: `== tl selftest 1789/1789 ==` (261 s). Chạy trong clone riêng (ab12n/uv), không chung clone với các mảnh.'
+  - name: 'bước 6 — R4, diff --check, numstat'
+    status: passed
+    command: 'python3 -m ruff check --select F <tệp> (base và ứng viên) · git diff --check f40e2f4 HEAD · git diff --numstat'
+    evidence: 'ruff 0.15.15, số F base → ứng viên: 0 → 0 · 0 → 0 · 3 → 3 · 13 → 13 (delta 0). `git diff --check` rc 0. numstat so với base: 4 tệp của write set, +599 −96 (trần 700, còn 101). gate/b6-ruff.log'
+  - name: 'bước 7 — luật 9, bộ quét ghim, cặp module/test'
+    status: not_run
+    evidence: >-
+      ĐANG CHẠY từ 00:38Z (1029 đột biến, hai luồng, có điểm dừng: cong_cu/quet_tiep.py rồi lệnh `do` chính thức nhận lại hàng đã đo). Kết quả, phép đối chiếu với
+      base, 4ff8491 và 7991e83, cùng sổ cái ở `handoff-bo-sung.yaml`. ĐÃ CÓ, trên dc6f822 (mã sản phẩm trùng byte với b866b42: sha256 365bd587…fb32c): bộ quét
+      ghim chạy RIÊNG trên 187 đột biến của sáu hàm đổi (`_lstat`, `_ten`, `_tep_trong`, `_thu_muc_dung_ten`, `kiem_mien`, `chon_provenance`): 183 GIET · 4 SONG
+      · 0 VO_CAN · 0 LOI_CHAY (gate/quet-som/). Bốn SONG: (1) `j1:kiem_mien` `is not None` → `!= None` — có từ base; (2) `j1:chon_provenance` cùng dạng — có từ
+      4ff8491, reviewer lượt 2 xếp tương đương; (3) `g:_thu_muc_dung_ten` chuỗi NUL thêm `~` — có từ 4ff8491; (4) `b:_tep_trong` bỏ vế `s and` — MỚI, đã xử ở
+      cef9533 bằng mục `chinh_goc` của w01 (đo: đột biến ấy chết ở `chinh_goc` với `['AttributeError']` thay cho `['symlink']`). Tập con này do executor chọn theo
+      hàm đã sửa và chạy với tệp test của dc6f822 (trước hai commit test sau), KHÔNG thay lượt quét đủ.
+    command: 'PYTHONPATH=<gốc>/ops <py313> -B ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py ops/reviews/wp1236-r10-soan/kho_dot_bien_reviewer_luot6.jsonl --thu-muc-ra <D> --song-song 2'
+  - name: 'bước 8 — Windows local (CPython 3.12.10 và 3.13.17), số đo của EXECUTOR'
+    status: not_run
+    da_co: >-
+      DESKTOP-T9R33P2, Windows 11, ứng viên nhập từ bundle 728e6e4e… (HEAD, tree và sha256 bốn tệp write set khớp Linux). XONG trên cả hai bản: probe NTFS
+      (exit 0; W04 tái hiện trên 7991e83 ở 8 khoá, đóng trên b866b42) và `cong_d2b_*` (rc 0). ĐANG CHẠY: bước 1 và bước 2. Chi tiết và phần chưa đo:
+      gate/windows/KET-QUA-WINDOWS.md.
+    gioi_han: 'executor lấy khoá máy lúc 00:45:57Z khi KHOA.txt rỗng, TRƯỚC khi đọc được tin của điều phối (tới trễ 22 phút) rằng điều phối sẽ tự đo M3; đã báo điều phối. Không thay M3 của điều phối, không phải check run của CI.'
+  - name: 'bước 9 — Windows CI (`ci.yml` workflow_dispatch, runner_set=windows-only)'
+    status: not_run
+    evidence: 'cần ref trên GitHub; nhánh mã chưa push (M5). Lease cấm executor `workflow_dispatch`.'
+  - name: 'bước 10 — M9 full_mutant_audit (`ci-dot-bien-du.yml`)'
+    status: not_run
+    evidence: 'như bước 9.'
+test_selection:
+  gate_tier: 'theo đặc tả mục 6 (bước 1–7 chạy đủ, không chọn lọc); bước 4 bằng bộ chạy mảnh'
+  selector_policy_sha: null
+  tested_sha: b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+  selected_groups: ['bước 1', 'bước 2', 'bước 3 + R3', 'bước 5', 'bước 6', 'tập D2b riêng', 'bước 4 (đang chạy)', 'bước 7 (đang chạy)', 'bước 8 (Windows local, đang chạy)']
+  full_fallback_reason: 'không dùng selector: đặc tả liệt kê gate tường minh'
+
+do_truoc_va_sau_ban_va:
+  ca_moi_tren_ma_cu: >-
+    gate/ca-moi-tren-ma-cu.log (mã sản phẩm của base, 4ff8491, 7991e83 + tệp test của b866b42; P313; ca w01, w20, w23–w26). Mã 7991e83: w23, w24, w25 ĐỎ, cả sáu
+    biến thể `[]` = tái hiện W04; w01, w20, w26 đạt (7991e83 đã có chốt walk; mục `chinh_goc` chỉ thêm ca, không đổi hành vi). Mã base: w23–w25 ĐẠT (W04 là
+    hồi quy do bản vá W01 sinh ra, đúng như verdict); w26 đỏ vì LÝ DO khác — base trả `provenance_nhieu` (vẫn từ chối), ứng viên trả `OSError`; w01, w20 đỏ
+    như đã biết từ lượt 1. Mã 4ff8491: cả sáu ca đỏ (chưa có định danh, chưa bắt PermissionError).
+  dot_bien_chet_o_dau: 'gate/db-chi-tiet-p313.tsv (cong_cu/db_chi_tiet.py . w_ m, trên b866b42): 199/199 đột biến tiền tố `w_` và `m` GIẾT, mỗi dòng ghi assertion đã giết. Bản rút gọn cho các đột biến của lượt này: gate/db-chi-tiet-w04-p313.tsv (đo trên cef9533, cùng mã sản phẩm).'
+  he_qua_hardlink: 'gate/he-qua-hardlink.log: cây provenance thêm một hardlink thường `t-hardlink.txt` → `t.txt` (không lời khai, không link nào nhắc tới): base `("passed", [])`; 7991e83 và ứng viên `("not_measured", ["OSError"])`. `_ten` của ứng viên: hai tên ấy mang None, `prov.yaml` và `sub` mang lstat.'
+  probe_ntfs: 'gate/probe-linux-mo-hinh.log (dưới seam, Linux): ứng viên fail-closed ở mọi khoá; 7991e83 `[]` ở 9 khoá W04. Windows thật: gate/windows/.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# ĐÍNH CHÍNH lời khai trước của executor
+# ---------------------------------------------------------------------------------------------------------------
+dinh_chinh:
+  - 'Lượt 2, tin 22:54Z ngày 03-12 gửi điều phối và heartbeat #1553 issuecomment-7394881928: "11 mảnh đột biến P312 đang chạy tiếp" là SAI với mảnh 6–15. Lệnh chạy tiếp truyền danh sách việc có xuống dòng vào `bash -c`, chỉ mảnh 0 chạy, và ghi một dòng `MANH_DU_XONG` giả. Phát hiện ≈23:40Z, sửa dòng giả thành `DAU_XONG_SAI`, chạy lại mảnh 6–15 (gate-7991e83/rig.log). Lệnh dừng của executor lúc 23:54Z (khi verdict lượt 2 về) chỉ giết mảnh 7 (rc 143): vòng `xargs` của `manh.sh` không khớp mẫu `pkill` nên CHẠY TIẾP mảnh 8–15 tới 00:42Z, điều executor chỉ thấy lúc 01:1xZ khi đọc lại manh.tong. Kết quả P312 trên 7991e83 vì vậy là: mảnh 0–6 và 9–15 rc 0; mảnh 8 rc 1 với đúng một dòng ĐỎ (`r1187_spec_packet_type`, TÍN DỤNG GIẢ); mảnh 7 KHÔNG có kết quả. Bước 7 trên 7991e83 không xong (76/1035 khi dừng). Không số nào của 7991e83 được dùng cho lượt này; các mảnh chạy lố ấy có tranh CPU với gate của b866b42 tới 00:42Z.'
+  - 'Lượt 3, tin 00:31Z ngày 04-12 gửi điều phối: con số "so 7991e83: module +19 −22 · test +57 −10" ghi mà chưa đo; đã đính chính ngay bằng phép đo.'
+  - 'Lượt 3: SHA báo cho điều phối đổi hai lần trong 40 phút (cef9533 lúc 00:31Z → b866b42 lúc 00:38Z; trước đó dc6f822 chỉ dùng nội bộ). Mỗi lần do một phép đo mới (bộ quét tập trung; rà đột biến bị bỏ khi soạn handoff). Gate chạy dở trên dc6f822 và cef9533 bị dừng, không dùng.'
+  - 'Bản soạn đầu của handoff này ghi "base cũng trả `symlink` cho hình dạng `chinh_goc`": SAI, base bỏ qua mọi symlink không mang đuôi `.yaml`. Câu đúng (đã đo): 7991e83 đã trả `symlink`; lượt này chỉ thêm ca.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# CHƯA ĐO ĐƯỢC / CHƯA XONG tại thời điểm giao
+# ---------------------------------------------------------------------------------------------------------------
+chua_do_duoc:
+  - 'Bước 4 và bước 7 trên b866b42: đang chạy, bổ sung sau (không đổi SHA).'
+  - 'Windows: bước 1 và 2 đang chạy; base trên Windows do điều phối đo (vế nền M3); 79 đột biến `d2b_*`, Windows CI (bước 9), M9 (bước 10): chưa.'
+  - 'TOCTOU (giới hạn CÓ TRƯỚC, verdict lượt 2 mục L8.toctou; KHÔNG vá ở packet này theo chỉ thị điều phối): module không giữ descriptor và không đối chiếu `fstat` giữa lúc kiểm và lúc đọc. `_ten` liệt kê và `lstat`, rồi `_tep_trong` trả `Path`, người gọi mở lại bằng TÊN; `os.walk` → `_ten` → `read_bytes` cũng không nguyên tử; `os.walk` và `_ten` là HAI lần liệt kê. Cây đổi giữa chừng có thể đổi mục giữa kiểm và đọc. Lượt này bớt một bước theo tên (bỏ `lstat` lần hai của `_loai`) nhưng KHÔNG đóng cửa sổ ấy và không khai là đã thu hẹp nó: chưa có phép đo nào.'
+  - 'Ba phép hỏi gốc theo `pathlib` (`is_symlink` ở `chon_provenance`, `_tep_trong`, `kiem_mien`; `is_dir` ở `chon_provenance`) nuốt lỗi và trả False: có từ base, không đổi. Lỗi `lstat` đúng tại thư mục gốc do người gọi đưa vào: chưa đo, không có ca.'
+  - 'Hệ tệp THẬT không cấp định danh (`st_ino` 0): chỉ có ca mô phỏng (w22; vế "st_ino 0" của w23–w25; probe bơm `st_ino` 0 trên Windows thật).'
+  - '`PermissionError` THẬT ở `lstat` của một mục: chỉ có bơm lỗi (container chạy bằng root; trên Windows probe cũng bơm). Vế `ValueError` của `_lstat`: không có ca riêng.'
+  - 'Cặp tên chỉ khác HOA/THƯỜNG cùng có mặt trên NTFS (cần thư mục bật phân biệt hoa/thường): chưa dựng; trên Linux chỉ có qua seam.'
+  - 'Cặp bí danh dựng bằng tên THƯỜNG (`…jsonb` → `…json`) chỉ tồn tại dưới seam; trên Windows thật probe dùng tên thật có dấu chấm, khoảng trắng cuối tạo bằng `\\?\`.'
+  - 'Chi phí thời gian trên Windows với thư mục lớn (`ops/land` 356 mục): chưa đo riêng.'
+  - 'Junction, reparse point khác symlink, macOS, tên 8.3 của NTFS: ngoài phạm vi đặc tả (mục 11), chưa đo.'
+
+remaining_work:
+  - 'executor: bổ sung bước 4, bước 7 (đối chiếu base, 4ff8491, 7991e83; sổ cái) và kết quả Windows local vào `handoff-bo-sung.yaml` trên nhánh sổ sách; nhả khoá máy Windows khi hai luồng xong'
+  - 'review offline lượt 3 (Codex, điều phối gọi) trên đúng b866b42; lớp `module-a-ket-luan-phu-thuoc-nen` còn biểu hiện thì executor DỪNG vá (đặc tả mục 10)'
+  - 'chủ kho: duyệt `phuong_an_L8` (E5) sau review lượt 3; đăng lại miễn `r1187` cho SHA mới (điều phối trình)'
+  - 'điều phối: M3 trên Windows; sau khi review approve đúng SHA và M3 đạt: executor push `claude/wp1553-r3-g1` MỘT lần, mở PR draft'
+  - 'TRẦN: +599/700. Vượt 700 là E2: executor dừng'
+  - 'master đã đi tiếp (2c19bcf lúc 00:44Z ngày 04-12); `git diff f40e2f4 2c19bcf` trên bốn tệp write set: rỗng (đo lúc ấy). PR #1623 (wp1613) sửa `.claude/dev/packet_loop_test.py`: chủ kho quyết wp1553 land trước.'
+manual_next_action: 'Điều phối: nhập bundle (README mục "Nhập ứng viên"), kiểm commit/tree/chuỗi cha, gọi review lượt 3. Phạm vi diff của lượt này: 7991e83..b866b42 (2 tệp).'
+copyable_prompt: >-
+  Bạn là reviewer lượt 3 của packet wp1553 r3 g1 (#1553, gộp #1552), kho ducthangho/tra-luat. Ứng viên: b866b426e8b8ac4b5c2c6bbe13460263377e29ea (tree
+  da301747ee95dba46c98d81f56a8c94606464143), ba commit trên 7991e83 đã review, base f40e2f4885c5f3425504470fcc3355bb1be33ca4; giao bằng bundle ở nhánh
+  claude/handoff-wp1553-r3-b866b42, thư mục ops/handoff/wp1553-r3-g1/b866b42/ (sha256 bundle 728e6e4ea2f2dbb546c294e59f7034c4724f69a6bfaa62fec356763f4b0c85ab).
+  Đặc tả: ops/specs/wp1553-r3.md tại f0984d56162fd4269a41d5d0c2920aa6b3bc574c, sha256 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852.
+  Verdict lượt 2: VERDICT.json sha256 f193afd3d153ff361f59f26c0e52d2a4d82f57d7b3e6580dcd12d7061f08ceda (W04; L8 can_chu_kho). Gắn một trong bốn nhãn §8.3 cho
+  từng lớp; tự dựng thước kiểm, không lấy bảng `duong_vao_w04` hay `ra_consumer` của handoff làm trần; xác nhận hay bác từng hệ quả của `phuong_an_L8` là
+  fail-closed; ghi U, F, tỷ lệ. Chỉ đọc và đo; không sửa mã, không push, không merge. Prompt này là tiện ích khởi động, không phải lease hay approval.
+failure: {fingerprint: null, category: null}

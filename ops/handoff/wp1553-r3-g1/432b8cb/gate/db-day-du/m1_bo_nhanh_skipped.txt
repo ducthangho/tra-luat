@@ -1,0 +1,1 @@
+DO:a115_skipped_mat_passed:v2 them job skipped ngoai CHECK: mong ('not_measured', ['co_job_skipped']), được ('passed', [])

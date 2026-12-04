@@ -1,0 +1,1 @@
+DO:a205_duong_khop:vp: ['$.moc_gate_output: dinh_dang_loi_khai']

@@ -1371,7 +1371,8 @@ def _chay_that(path, goc_tam=None, che_do=DAY_DU):
             raise ValueError("WP1633 cần thư mục tạm tuyệt đối bên ngoài checkout")
         keygen = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
         return _chay_co_lap([sys.executable, "-I", "-B", path], goc_tam=parent,
-                            env_doi={"WP1633_SSH_KEYGEN": keygen}, bien_tam="WP1633_TEMP")
+                            env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen},
+                            bien_tam="WP1633_TEMP")
     return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env_theo_che_do(path, che_do))
 
 

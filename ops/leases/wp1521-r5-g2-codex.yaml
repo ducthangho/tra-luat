@@ -208,9 +208,11 @@
   },
   "executor_route_next": {
     "provider": "openai_codex",
-    "execution_surface": "codex_delegated_session",
-    "transport": "codex_collaboration",
+    "execution_surface": "codex_service",
+    "transport": "machine",
     "model": "gpt-6.2-astra",
-    "model_reasoning_effort": "high"
+    "model_reasoning_effort": "high",
+    "launch": "codex_collaboration",
+    "model_evidence": "requested; serving model and effort unmeasured"
   }
 }

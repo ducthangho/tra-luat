@@ -58,8 +58,8 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 16,
-    "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
+    "executor_attempts": 17,
+    "codex_calls_total_cap": "11 cho đúng lượt executor 17 theo checkpoint E2 của chủ kho; trần mặc định ADR-0055 là 10",
     "Codex_source_review": 3,
     "connector": 2,
     "draft_PR": 1,
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 16,
+      "len": 17,
       "lan": [
         {
           "tu": 3,
@@ -151,6 +151,12 @@
           "len": 16,
           "ly_do": "Mở đúng một phiên executor độc lập bằng công cụ delegation tích hợp Codex, thay cho CLI Cloud bị EROFS; dùng lời gọi Codex cuối theo ADR-0055.",
           "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Bạn là dispatcher, mở phiên executor riêng, codex astra mức high trở lên"
+        },
+        {
+          "tu": 16,
+          "len": 17,
+          "ly_do": "Vá theo lớp các finding H7 review 86189541, giữ phạm vi một tệp.",
+          "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đồng ý duyệt. Dùng Codex Astra 6 mức high để vá, agy 4.0 mức high để review"
         }
       ]
     },
@@ -159,6 +165,12 @@
       "len": "6 tệp / 900 dòng thêm",
       "ly_do": "lượt 5/5 vá theo lớp F01–F10 sau review H 65aa7f2; diff so f40e2f4 đã 449/450 khi container restart cắt ngang",
       "nguon": "owner direct message in debt coordinator session 2026-12-03 ~09:35Z: 'Chủ kho quyết: nâng trần kích thước N2 #1521 lên gấp đôi, 6 tệp / 900 dòng thêm ... Trần executor giữ 5/5.' (also Mission r137)"
+    },
+    "codex_calls": {
+      "tu": 10,
+      "len": 11,
+      "ly_do": "Chủ kho chọn thêm một lượt Codex sau báo E2 10/10; chỉ cấp cho lượt vá theo lớp.",
+      "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đồng ý duyệt. Dùng Codex Astra 6 mức high để vá, agy 4.0 mức high để review"
     }
   },
   "transport_note": "launcher.py run -- codex exec (standalone clone); reviewer: claude -p --permission-mode default, read-only tools",
@@ -224,5 +236,12 @@
     "codex_calls_used": 10,
     "executor_tests": "Linux 91/91 K5 ngoài lf-full; bộ đích 14/14, 7/7 mutant; Windows chưa chạy trên H7.",
     "push_state": "H7 cục bộ; chờ review offline, gate đúng SHA và audit chủ kho"
+  },
+  "reviewer_route_next": {
+    "provider": "google_antigravity",
+    "execution_surface": "antigravity",
+    "transport": "machine/local",
+    "requested_model": "gemini-4-neon-high",
+    "requested_effort": "high"
   }
 }

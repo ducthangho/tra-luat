@@ -2104,6 +2104,7 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
     ("w_mien_khop_khong_phan_biet", "fnmatch.fnmatchcase(n, mau)", "fnmatch.fnmatchcase(n.casefold(), mau.casefold())", "w05"),
     ("w_mien_luon_rong", "(_ten(thu_muc) if not thu_muc.is_symlink() else {})", "(_ten(thu_muc) if False else {})", "w06"),
     ("w_tep_trong_bo_ten_nguyen_van", "if not (s := _ten(p).get(x)) or", "if not (s := _lstat(p / x)) or", "w07"),
+    ("w_tep_trong_chua_gan_hoi_lai_nen", "if not (s := _ten(p).get(x)) or", "if not (s := _ten(p).get(x) or os.stat(p / x)) or", "w20"),   # vế "từ lần gọi 2" của w20: tên chưa gắn mà hỏi lại nền ⇒ V cho qua
     ("w_tep_trong_tu_choi_cham", "if pp.is_absolute() or", 'if pp.is_absolute() or t.startswith("./") or', "w07"),
     ("w_ho_so_vong_qua_tep_trong", "if (p := _tep_trong(thu_muc, t)) is None:", "if (p := thu_muc / t if (thu_muc / t).is_file() else None) is None:", "w07"),
     ("w_ho_so_thu_muc_theo_nen", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w09"),

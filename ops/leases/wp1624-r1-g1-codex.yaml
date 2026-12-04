@@ -1,0 +1,57 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1624
+packet_id: wp1624
+revision: 1
+generation: 1
+lease_id: wp1624-r1-g1-codex
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1624#issuecomment-7402469130
+recorded_by: codex_dispatcher
+recorder_is_dispatcher: true
+leased_at_utc: '2026-12-04T06:00:43Z'
+heartbeat_at: '2026-12-04T06:00:43Z'
+lease_until: '2026-12-04T14:00:43Z'
+lease_expires_at_utc: '2026-12-04T14:00:43Z'
+role: executor
+provider: openai_codex
+executor: codex
+model: gpt-6.2-astra
+model_effort: xhigh
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: local
+operating_system: Windows
+shell: PowerShell
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1624-thi-cong-r1.md
+spec_ref: refs/heads/ops/wp1624-thi-cong-r1@66f073fce2acd7806747e244eeacfbec4f58effe
+spec_source_oid: 66f073fce2acd7806747e244eeacfbec4f58effe
+spec_blob: 0dda611e7087de08a846aaba5522a53788d6dc80
+spec_hash: a0e6a4d73667979d546bd57b6fd55ce5c298fc4253a49291b83dd894758f3c7e
+spec_sha256: a0e6a4d73667979d546bd57b6fd55ce5c298fc4253a49291b83dd894758f3c7e
+prompt_path: ops/specs/wp1624-thi-cong-r1.md
+prompt_sha256_required: a0e6a4d73667979d546bd57b6fd55ce5c298fc4253a49291b83dd894758f3c7e
+branch: agent/wp1624-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+start_from_sha: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+reviewed_sha_required: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+windows: required
+write_set_hash: 2df11449589b7ff0c61d5156394da4184c2fc69737bacb6d19b09830815e56d7
+write_set_hash_scope: sorted compact UTF-8 JSON of the manually bounded paths
+closure_status: Manual exact paths. No cross-repo or production permission.
+run_minutes: 90
+write_set:
+- ops/wp1615_lease_gate.py
+- ops/wp1615_lease_gate_test.py
+- ops/specs/wp1624-local-lease-v2.md
+effective_write_set:
+- ops/wp1615_lease_gate.py
+- ops/wp1615_lease_gate_test.py
+- ops/specs/wp1624-local-lease-v2.md

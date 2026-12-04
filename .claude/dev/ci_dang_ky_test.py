@@ -37,7 +37,21 @@ MOI_TRUONG_WINDOWS = "github-actions/windows"
 MOI_TRUONG_DA_BIET = frozenset({MOI_TRUONG_CI, MOI_TRUONG_WINDOWS})
 LAUNCHER_WORKFLOW = ROOT / ".github/workflows/launcher-windows.yml"
 CI_WORKFLOW = ROOT / ".github/workflows/ci.yml"
+WP1633 = "ops/wp1633_wire_control_test.py"
 MOI = {
+    WP1633: (
+        r"\Atest_C01_json_bytes \([^)\n]+\) \.\.\. ok\n"
+        r"test_C02_sha256 \([^)\n]+\) \.\.\. ok\n"
+        r"test_C03_base64 \([^)\n]+\) \.\.\. ok\n"
+        r"test_C04_sshsig \([^)\n]+\) \.\.\. "
+        # C04 in bằng chứng OpenSSH giữa tên ca và kết quả unittest trên stderr.
+        r"ssh-keygen executable=[^\n]+\n"
+        r"ssh-keygen keygen rc=0\nssh-keygen sign rc=0\nssh-keygen correct rc=0\n"
+        r'correct stdout_match=Good "wp1633-test" signature for fixture\n'
+        r"ssh-keygen wrong-payload rc=[1-9][0-9]*\nwrong-payload stderr_match=incorrect signature\n"
+        r"ssh-keygen wrong-namespace rc=[1-9][0-9]*\nwrong-namespace stderr_match=namespace does not match\n"
+        r"ok\n\n-+\nRan 4 tests in [0-9]+(?:\.[0-9]+)?s\n\nOK\n?\Z"
+    ),
     ".claude/dev/doc_receipt_thu_hoi_test.py": r'^doc_receipt_thu_hoi tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',
     ".claude/dev/chon_reviewer_test.py": r"(?s)nền: (\d+)/(\d+) đạt.*TỔNG: ĐẠT",
     ".claude/dev/gh_readback_test.py": r"gh_readback tests: (\d+)/(\d+) ca QUA \(hong 0\)",
@@ -1309,13 +1323,16 @@ def _pid_song(pid, pgid=None, moc=None):
     return ra
 
 
-def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_doi=None):
+def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_doi=None, *, bien_tam=None):
     """M2+M3: một bộ, một subprocess, BẢN SAO env có TMPDIR/TEMP/TMP riêng; không đụng
     `os.environ`/cwd của cha. Trả `(rc, ban_in, loi_ha_tang)`; `loi_ha_tang` khác None ⇒ ĐỎ.
-    #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy."""
+    #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy.
+    `bien_tam` is an optional child-only variable set to the private temp path."""
     tam, posix, moc = pathlib.Path(tempfile.mkdtemp(prefix="bo-", dir=goc_tam)), os.name != "nt", os.urandom(8).hex()
     env = dict(os.environ, TMPDIR=str(tam), TEMP=str(tam), TMP=str(tam), **{BIEN_MOC: moc})
     env = {k: v for k, v in {**env, **(env_doi or {})}.items() if v is not None}
+    if bien_tam is not None:
+        env[bien_tam] = str(tam)
     rc, ban_in, loi, p = -1, "", None, None
     try:
         p = subprocess.Popen(argv, cwd=cwd, env=env, text=True, encoding="utf-8", errors="backslashreplace",
@@ -1349,6 +1366,17 @@ def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_
 
 
 def _chay_that(path, goc_tam=None, che_do=DAY_DU):
+    if path == WP1633:
+        parent = pathlib.Path(tempfile.gettempdir() if goc_tam is None else goc_tam)
+        if not parent.is_absolute() or parent.resolve(strict=True).is_relative_to(ROOT):
+            raise ValueError("WP1633 cần thư mục tạm tuyệt đối bên ngoài checkout")
+        keygen = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
+        # unittest dưới -I bỏ qua PYTHON_COLORS. NO_COLOR giữ đầu ra thuần văn bản
+        # (ca wp1633-unittest-color-pin-unlocked).
+        return _chay_co_lap([sys.executable, "-I", "-B", path], goc_tam=parent,
+                            env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen,
+                                     "PYTHON_COLORS": "0", "NO_COLOR": "1", "FORCE_COLOR": None},
+                            bien_tam="WP1633_TEMP")
     return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env_theo_che_do(path, che_do))
 
 
@@ -4283,6 +4311,32 @@ def phan_chung():
         return ket_qua == (0, "", None) and p.communicate.call_args.kwargs.get("timeout") == GIAY_TOI_DA_MOT_BO
     _them("p643-tran-bo-nho-hon-timeout-job", GIAY_TOI_DA_MOT_BO == 5400
           and GIAY_TOI_DA_MOT_BO < 60 * _wf0["jobs"]["gate-registry"]["timeout-minutes"] and _tran_runtime_dung())
+    def _wp1633_mau_chi_do_tien_trinh_con(bo_khoa=None):
+        from unittest.mock import Mock, patch
+        cha = {"FORCE_COLOR": "1", "PYTHON_COLORS": "1", "NO_COLOR": ""}
+        con = Mock(returncode=0, pid=1234567)
+        con.communicate.return_value = ("", None)
+        chay_that = _chay_co_lap
+
+        def _bo_khoa_mau(*args, **kwargs):
+            if kwargs.get("bien_tam") == "WP1633_TEMP":
+                kwargs["env_doi"] = {k: v for k, v in kwargs["env_doi"].items() if k != bo_khoa}
+            return chay_that(*args, **kwargs)
+
+        with patch.dict(os.environ, cha), patch.object(subprocess, "Popen", return_value=con) as mo, \
+                patch.dict(globals(), {"_pid_song": lambda *a: [], "_chay_co_lap": _bo_khoa_mau}):
+            truoc = dict(os.environ)
+            fixture = _chay_that(WP1633)
+            bo_khac = _chay_that("bo-gia.py")
+            cha_giu_nguyen = dict(os.environ) == truoc
+        env_fixture, env_khac = (call.kwargs["env"] for call in mo.call_args_list)
+        return (fixture == bo_khac == (0, "", None) and cha_giu_nguyen
+                and "FORCE_COLOR" not in env_fixture
+                and env_fixture.get("PYTHON_COLORS") == "0" and env_fixture.get("NO_COLOR") == "1"
+                and all(env_khac.get(k) == v for k, v in cha.items()))
+    _them("wp1633-unittest-color-pin-unlocked", _wp1633_mau_chi_do_tien_trinh_con())
+    for khoa_mau in ("NO_COLOR", "FORCE_COLOR", "PYTHON_COLORS"):
+        _them(f"wp1633-mau-phan-chung-{khoa_mau}", not _wp1633_mau_chi_do_tien_trinh_con(khoa_mau))
     for _k in ENV_REGISTRY:
         _them(f"p643-A4-thieu-{_k}", _hong_env(lambda b, w: b["env"].pop(_k)))
         _them(f"p643-A4-lech-{_k}", _hong_env(lambda b, w: b["env"].update({_k: b["env"][_k] + " "})))

@@ -1988,6 +1988,51 @@ def w27_an_so_o_goc():   # vai GỐC của lưới ẩn số (chủ kho, #1553 i
         bang(ino0 == dat, f"goc that co st_ino 0 (loai muc van biet): {ino0}")
         rong = {(nhan, x): G()._tep_trong(g, x) for nhan, g in (("tep thuong", thu / t), ("thu muc", thu), ("symlink", lk)) for x in ("", ".", "./")}   # không còn thành phần nào ⇒ không có tệp nào "trong" gốc
         bang(not any(rong.values()), f"goc + ten khong con thanh phan nao phai None: { {k: v for k, v in rong.items() if v} }")
+        os.symlink(thu / t, thu.parent / "lk-tep")   # W06 (review lượt 4): lý do ĐÚNG theo hình dạng gốc, không ẩn số — `symlink` chỉ khi gốc LÀ symlink
+        os.symlink(thu.parent / "khong-co", thu.parent / "lk-treo")
+        for nhan, g, ly in (("tep thuong", thu / t, []), ("vang", thu.parent / "khong-co", []), ("symlink toi tep", thu.parent / "lk-tep", ["symlink"]), ("symlink treo", thu.parent / "lk-treo", ["symlink"])):
+            kq = [khong_nem(lambda f=f: f(g)) for f in do.values()]
+            bang(kq == [["readback"], None, ("not_measured", ly + ["provenance_0"])], f"goc {nhan}, khong an so: {kq}")
+
+
+@contextlib.contextmanager
+def listdir_loi(duong, kieu):   # W06 (review lượt 4): `os.listdir` ném ĐÚNG tại `duong`; `lstat` của thư mục ấy vẫn trả lời (thư mục THẬT)
+    from unittest.mock import patch
+    that, duong = os.listdir, os.fspath(duong)
+
+    def gia(q):
+        if os.fspath(q) == duong:
+            raise getattr(__import__("builtins"), kieu)("seam")
+        return that(q)
+    with patch.object(os, "listdir", gia):
+        yield
+
+
+@ca
+def w28_listdir_loi():   # W06: thư mục THẬT, `lstat` được, mà KHÔNG liệt kê được ⇒ `_ten` trả {} (không tên nào) và mọi đường vào TỪ CHỐI đúng lý do, không ném
+    t, t41, m = ten_tep("T-v3-pass"), "danh-gia-gate-output-41.txt", G()
+    with ho_so_tam() as thu:
+        (thu / "readback-a-issuecomment-123.json").write_text(json.dumps(rb(DONG)), encoding="utf-8")
+        (thu / t41).write_bytes(mau_c(run=41)[0])
+        hs = thu.parent / "pr9001-thu-land-evidence.yaml"
+        hs.write_text(f"moc_gate_output: measured — {t}\n", encoding="utf-8")
+
+        def cli():
+            with contextlib.redirect_stdout(io.StringIO()) as ra:
+                return m.main(["kiem-ho-so", str(hs)]), f"tep_danh_gia_khong_hop_le:{t}\n" in ra.getvalue()
+        do = {"_ten": lambda: m._ten(thu) and "co ten", "_tep_trong": lambda: m._tep_trong(thu, t) and "duong dan", "kiem_mien": lambda: m.kiem_mien(_MIEN, thu, None),
+              "kiem_tep": lambda: m.kiem_tep(thu / t, thu), "kiem_ho_so": lambda: m.kiem_ho_so({"moc_gate_output": f"measured — {t}"}, thu),
+              "kiem_ho_so mien": lambda: m.kiem_ho_so({"moc_gate_output": _MIEN}, thu), "kiem_v4": lambda: m.kiem_v4({"moc_gate_output": f"measured — {t41}"}, thu), "cli": cli}
+        dat = {"_ten": "co ten", "_tep_trong": "duong dan", "kiem_mien": [], "kiem_tep": ("passed", []), "kiem_ho_so": [], "kiem_ho_so mien": [], "kiem_v4": [], "cli": (0, False)}
+        o_goc = {"_ten": {}, "_tep_trong": None, "kiem_mien": ["readback"], "kiem_tep": ("not_measured", ["OSError"]), "kiem_ho_so": [f"$.moc_gate_output: tep_danh_gia_khong_hop_le:{t}"],
+                 "kiem_ho_so mien": ["$.moc_gate_output: waiver_khong_co_can_cu:readback"], "kiem_v4": [f"$.moc_gate_output: bo_sinh_cu_sau_cutover:{t41}"], "cli": (1, True)}
+        o_cha = dict(dat, **{k: o_goc[k] for k in ("kiem_ho_so", "kiem_ho_so mien", "kiem_v4", "cli")})   # CHA không liệt kê được: chỉ các đường tra tên thư mục provenance TRONG cha bị ảnh hưởng
+        bang({k: f() for k, f in do.items()} == dat, f"doi chung duong, listdir khong loi: { {k: f() for k, f in do.items()} }")
+        for kieu in _AN_SO[:3]:
+            for noi, d, mong in (("goc provenance", thu, o_goc), ("thu muc cha", thu.parent, o_cha)):
+                with listdir_loi(d, kieu):
+                    kq = {k: khong_nem(f) for k, f in do.items()}
+                bang(kq == mong, f"listdir {kieu} tai {noi}: sai o { {k: v for k, v in kq.items() if v != mong[k]} }")
 
 
 # ---------------------------------------------------------------- đột biến
@@ -2193,6 +2238,10 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
      "    if thu_muc.is_symlink() or not thu_muc.is_dir():\n        return None, ([\"symlink\"] if thu_muc.is_symlink() else [])", "w27"),
     ("w_goc_ve_pathlib_tep_trong", "or not g or stat.S_ISLNK(g.st_mode):", "or p.is_symlink():", "w27"),
     ("w_goc_la_tep_khong_thanh_phan", "return p if s and stat.S_ISREG(s.st_mode) else None", "return p if stat.S_ISREG((s or g).st_mode) else None", "w27"),   # = mã d3f6c85: gốc là TỆP THƯỜNG, không thành phần ⇒ trả chính gốc
+    ("w_goc_ly_do_symlink_khong_hoi_loai", '(["symlink"] if g0 and stat.S_ISLNK(g0.st_mode) else [])', '(["symlink"] if g0 else [])', "w27"),   # W06: gốc là tệp thường mà mang lý do `symlink`
+    *((f"w_listdir_loi_{k}", "    except (OSError, ValueError):\n        return {}\n    st = {n:", moi + "\n    st = {n:", "w28") for k, moi in (   # W06: nhánh "không liệt kê được" của `_ten`
+        ("pass", "    except (OSError, ValueError):\n        pass"), ("tra_none", "    except (OSError, ValueError):\n        return None"),
+        ("chi_OSError", "    except OSError:\n        return {}"), ("chi_ValueError", "    except ValueError:\n        return {}"))),
     ("w_goc_ve_pathlib_mien", "(_ten(thu_muc) if g0 and not stat.S_ISLNK(g0.st_mode) else {})", "(_ten(thu_muc) if not thu_muc.is_symlink() else {})", "w27"),
     ("w_dung_muc_walk_bo_chot", "g, m = Path(goc), _ten(goc)", "g, m = Path(goc), {t: _lstat(os.path.join(goc, t)) for t in thu + tep}", "w19"),   # walk tra từng tên theo nền, không qua danh mục
     ("w_walk_loc_chua_gan", "if None in map(m.get, thu + tep):", "thu[:], tep = ([t for t in x if m.get(t)] for x in (thu, tep))\n        if False:", "w26"),

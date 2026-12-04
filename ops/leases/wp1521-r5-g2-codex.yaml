@@ -88,7 +88,7 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 15,
+  "attempts_used": 16,
   "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm; 2026-12-04: nâng trần 7→8 cho đúng P2 connector (Windows PermissionError), sau đó review hẹp lượt 5; M5 push thêm tối đa 2",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
@@ -214,5 +214,15 @@
     "model_reasoning_effort": "high",
     "launch": "codex_collaboration",
     "model_evidence": "requested; serving model and effort unmeasured"
+  },
+  "executor_handoff_16": {
+    "session": "/root/n2_executor",
+    "base": "185850436cc2aef1a88f5ebe4f52066b756f22d1",
+    "candidate": "c2398f1c8bae9d3b2f590c20649c78511dc7257a",
+    "candidate_tree": "78d00519ca2199786732a35895b47a14f36ec484",
+    "diff_sha256": "4fd98537966d092724037f39c47eb5498c341f6eafa411ca240e028df20266da",
+    "codex_calls_used": 10,
+    "executor_tests": "Linux 91/91 K5 ngoài lf-full; bộ đích 14/14, 7/7 mutant; Windows chưa chạy trên H7.",
+    "push_state": "H7 cục bộ; chờ review offline, gate đúng SHA và audit chủ kho"
   }
 }

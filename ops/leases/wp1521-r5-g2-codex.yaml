@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 8,
+    "executor_attempts": 10,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 8,
+      "len": 10,
       "lan": [
         {
           "tu": 3,
@@ -133,6 +133,12 @@
           "len": 8,
           "ly_do": "connector Codex review 6183300779 (comment 4795322032) trên H5 f670b3391c151d9aa26ae4f776639f8e941cb561: P2 — chốt ky_vong của ca wp1521-k5-tep-thanh-thu-muc chỉ nhận IsADirectoryError, Windows ném PermissionError (EACCES); ĐÃ XÁC NHẬN bằng job gate-registry (windows-latest) 144820910664 run 47265750699 (RuntimeError: ca k5/tep-thanh-thu-muc: 1: … Permission denied … f.json). ADR-0060 M1: P2 chặn merge. Lượt 8 chỉ vá đúng P2 này: nhận lỗi đọc-thư-mục theo nền, giữ phép so filename, thêm ca tiêm PermissionError trong tiến trình con + đột biến gỡ chốt; không sửa gì khác",
           "nguon": "owner direct message in debt coordinator session 2026-12-04 ~04:5xZ: 'Chủ kho xác nhận: nâng trần +1 lượt executor cho wp1521 (ADR-0053) để vá P2 review 6183300779 đã xác nhận bằng job Windows 144820910664; duyệt checkpoint push thêm thứ 2 (M5) với điều kiện gate trước push đạt trên đúng H6. Ghi lease và chạy ngay.' (also relayed by Mission)"
+        },
+        {
+          "tu": 8,
+          "len": 10,
+          "ly_do": "Tiếp tục xử lý lỗi Windows của N2 #1521 theo write set đã duyệt. Trần lời gọi Codex theo ADR-0055 và checkpoint M5 giữ theo thẩm quyền riêng.",
+          "nguon": "ducthangho, chỉ thị trực tiếp trong phiên điều phối Codex 2026-12-04: Nâng trần lên 10, làm tiếp đến khi xanh"
         }
       ]
     },

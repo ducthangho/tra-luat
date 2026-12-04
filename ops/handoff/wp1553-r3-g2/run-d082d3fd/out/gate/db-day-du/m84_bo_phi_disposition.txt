@@ -1,0 +1,1 @@
+DO:a201_loi_khai:loi_khai: ['$.a[0].gate_output', '$.b.Gate-Output', '$.moc_gate_output', '$.moc_gate_output_rc_disposition']

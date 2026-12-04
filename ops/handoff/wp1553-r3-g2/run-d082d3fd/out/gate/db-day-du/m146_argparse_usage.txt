@@ -1,0 +1,3 @@
+DO:a217_cli_tham_so_va_ma_thoat:khong doi so: rc=2 usage: db_m146_argparse_usage.py [-h] {kiem-tep,kiem-ho-so} ...
+db_m146_argparse_usage.py: error: the following arguments are required: lenh
+

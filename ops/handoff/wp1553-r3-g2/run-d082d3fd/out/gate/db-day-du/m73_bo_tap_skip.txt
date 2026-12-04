@@ -1,0 +1,1 @@
+DO:a107_tap_job:doi thanh skipped: mong ('not_measured', ['tap_job_lech', 'tap_skip_lech']), được ('not_measured', ['tap_job_lech'])

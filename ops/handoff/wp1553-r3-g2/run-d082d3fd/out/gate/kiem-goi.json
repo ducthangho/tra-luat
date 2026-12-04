@@ -1,0 +1,13 @@
+{
+  "handoff_valid": true,
+  "head": "9e1e3cba6550caf0f14eb783b553a36cca4ab2c0",
+  "working_tree_clean": true,
+  "flakiness_verified": true,
+  "permission_evidence_verified": true,
+  "stop_line_matches": true,
+  "shard_logs_stable": true,
+  "no_symlinks": true,
+  "step_4_complete": false,
+  "step_7_complete": false,
+  "ready_for_review": false
+}

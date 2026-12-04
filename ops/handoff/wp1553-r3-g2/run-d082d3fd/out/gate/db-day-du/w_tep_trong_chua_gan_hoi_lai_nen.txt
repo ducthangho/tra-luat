@@ -1,0 +1,1 @@
+DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 2: mong ('not_measured', ['symlink']), được ('passed', [])

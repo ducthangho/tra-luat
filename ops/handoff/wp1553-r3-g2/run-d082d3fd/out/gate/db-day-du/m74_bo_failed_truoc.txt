@@ -1,0 +1,1 @@
+DO:a101_sau_fixture_that:T-fail: mong ('failed', []), được ('not_measured', ['check_bat_buoc:gate (ubuntu-latest)'])

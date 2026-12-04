@@ -1,0 +1,16 @@
+/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/exec-g2/repo/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+source same-family policy required before load
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+R25_ADOPTION False False False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": false, "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION False False True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": false, "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION False True False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": false, "rc": 0, "running": true, "status": "completed_no_dispatch"}
+R25_ADOPTION False True True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": false, "rc": 0, "running": true, "status": "completed_no_dispatch"}
+R25_ADOPTION True False False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": true, "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION True False True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": true, "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION True True False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": true, "rc": 0, "running": true, "status": "completed_no_dispatch"}
+R25_ADOPTION True True True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": true, "rc": 0, "running": true, "status": "completed_no_dispatch"}
+R25_ADOPTION manual False False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": "manual", "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION manual False True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": "manual", "rc": 0, "running": false, "status": "completed_no_dispatch"}
+R25_ADOPTION manual True False {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": "manual", "rc": 0, "running": true, "status": "completed_no_dispatch"}
+R25_ADOPTION manual True True {"command": "record-review", "detail": null, "dispatch_allowed": false, "legacy": "manual", "rc": 0, "running": true, "status": "completed_no_dispatch"}

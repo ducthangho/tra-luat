@@ -1,0 +1,1 @@
+DO:w22_nen_khong_cap_dinh_danh:thu muc mot muc, st_ino 0: {'t.txt': os.stat_result(st_mode=33188, st_ino=0, st_dev=65024, st_nlink=1, st_uid=0, st_gid=0, st_size=1, st_atime=1796364998, st_mtime=1796364998, st_ctime=1796364998)}

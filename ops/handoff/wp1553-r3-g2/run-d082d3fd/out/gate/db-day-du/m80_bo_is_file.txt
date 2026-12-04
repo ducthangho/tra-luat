@@ -1,0 +1,1 @@
+DO:a204_duong_dan:danh-gia-gate-output-7.txt: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-7.txt:not_measured:IsADirectoryError']

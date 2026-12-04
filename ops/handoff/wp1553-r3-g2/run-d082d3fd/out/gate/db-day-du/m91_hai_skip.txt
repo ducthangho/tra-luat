@@ -1,0 +1,1 @@
+DO:a118_k1_k2_quet_he_thong:hai dong skip: mong ('not_measured', ['job_lap']), được ('not_measured', ['tap_skip_lech', 'dong_skip_sai_phien_ban', 'moc_lech'])

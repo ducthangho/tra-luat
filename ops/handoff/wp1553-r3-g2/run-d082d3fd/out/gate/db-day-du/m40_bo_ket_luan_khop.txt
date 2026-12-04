@@ -1,0 +1,1 @@
+DO:a113_ket_luan:lat failure thanh passed: mong ('not_measured', ['ket_luan_lech:136203672900']), được ('passed', [])

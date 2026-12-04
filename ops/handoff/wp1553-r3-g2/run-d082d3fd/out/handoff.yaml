@@ -1,0 +1,401 @@
+schema_version: 1
+packet_id: wp1553
+packet_issue: 1553
+packet_slug: SYMLINK-VA-TEN-THEO-NEN
+gop: 'gộp #1552 (MODULE-A-WINDOWS) vào #1553 theo quyết định chủ kho'
+mission_issue: 1236
+revision: 3
+generation: 2
+luot_handoff: '5 (generation 2: DỪNG do permission; không phải handoff sẵn sàng review)'
+lease_id: wp1553-r3-g2-codex-20261204
+lease_ref: refs/heads/ops/wp1553-r3-lease @ 88143f8; LEASE-g2.yaml; expires 2026-12-07T06:45:00Z
+spec_path: ops/specs/wp1553-r3.md
+spec_source_oid: f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_hash: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: remote
+operating_system: Linux
+python:
+  P313: 3.13.18 (đã vá tarfile.data_filter)
+  P312: 3.12.10 (chưa vá)
+  pyyaml: 6.0.3
+role: executor
+session_id: wp1553-r3-g2-codex-20261204
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+head_sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+head_tree: f6fc132b38ff17756d0d02f51c79f0cc7bf49db9
+tested_sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+head_sha_bang_tested_sha: true
+commits:
+- sha: 432b8cbb46b19c4b754f4888263a57b62854a90d
+  noi_dung: 'ứng viên lượt 4 (đã review: changes_requested, W06); lịch sử trước đó: luot-4/handoff-432b8cb.yaml'
+- sha: 8df967b48a541755bbe9644bd853665f78b65528
+  cha: 432b8cbb46b19c4b754f4888263a57b62854a90d
+  noi_dung: 'W06: ca w28 (`os.listdir` lỗi trên thư mục thật), bảng hình dạng gốc trong w27, năm đột biến'
+- sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+  cha: 8df967b48a541755bbe9644bd853665f78b65528
+  noi_dung: 'M3 Windows (WinError 206): bộ test không đổi `tempfile.tempdir` lúc nạp module; ca w29 với bốn phản chứng trong ca'
+pushed: false
+bundle:
+  path: ops/handoff/wp1553-r3-g1/9e1e3cb/wp1553-r3-9e1e3cb.bundle
+  sha256: 0a94ef6d068d8406ae37b10da54178d98bf2cab2ba5d2aca17e48262dd4718f7
+  bytes: 46921
+  range: f40e2f4885c5f3425504470fcc3355bb1be33ca4..refs/heads/claude/wp1553-r3-g1
+  verify: git bundle verify rc 0; nhập vào một kho bare MỚI chỉ có master của kho executor ra đúng nhánh/tree và chuỗi cha (gate/bundle_verify.log)
+  dung: git fetch <bundle> claude/wp1553-r3-g1:claude/wp1553-r3-g1  (cần base f40e2f4 trong kho; bundle mang đủ mười ba commit)
+status: blocked
+next_role: executor
+summary: 'Codex gen 2 đã xác minh đầu vào; bảo toàn mã và L8; đo chập chờn 3/3 lượt, mỗi lượt 96/96. Bước 4 dừng do sandbox không cho tạo socket: Python 3.13.18 mảnh
+  2 đạt 121/122, 3 ca native Windows bỏ qua; khác lỗi r1187 đã biết. Không sửa mã, không commit, không chạy tiếp bước 7, không push hay gọi mạng bên ngoài. Chưa đủ
+  điều kiện giao reviewer.'
+changed_paths:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- ops/gate_output_doi_chieu.py
+- ops/gate_output_doi_chieu_test.py
+changed_paths_so_voi_luot_4:
+- ops/gate_output_doi_chieu_test.py
+write_set_khop_lease: true
+numstat:
+  so_voi_base:
+    lenh: git diff --numstat f40e2f4 9e1e3cb
+    tep: 4
+    them: 809
+    xoa: 104
+    chi_tiet: ops/gate_output_doi_chieu.py +81 −19 · ops/gate_output_doi_chieu_test.py +636 −59 · .claude/dev/packet_loop.py +24 −12 · .claude/dev/packet_loop_test.py
+      +68 −14
+    tran: '<= 4 tệp, <= 1000 dòng thêm (nang_tran_lan_3, #1553 issuecomment-7399603558)'
+    con_lai_toi_tran: 191
+  so_voi_luot_4:
+    lenh: git diff --numstat 432b8cb 9e1e3cb
+    tep: 1
+    chi_tiet: 'ops/gate_output_doi_chieu_test.py +122 −4 (8df967b: +49 −0 · 9e1e3cb: +73 −4)'
+sha256_tep_tai_head:
+  ops/gate_output_doi_chieu.py: '4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf   # trùng 432b8cb'
+  ops/gate_output_doi_chieu_test.py: ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688
+  .claude/dev/packet_loop.py: 3e76221805cf530e983ffc80e99260c4f497814d8534627a1abeed7c1a490d76
+  .claude/dev/packet_loop_test.py: 99a19ae510462bda23802225fafefe2704395d4dc96f52581cd6d6473500acae
+tran_codex:
+  tran: 10
+  executor_da_goi: 0
+  da_dung_theo_dieu_phoi: 4
+  ghi_chu: executor không gọi Codex; số đã dùng do điều phối đếm (lượt 1–4)
+ba_moc_git:
+  immutable_acceptance_baseline: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+  continuation_base: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 (generation 2; LEASE-g2.yaml)
+  reviewed_candidates:
+    luot_1: 4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+    luot_2: 7991e8301d847dd0c472f154c8ef1af3988244f4
+    luot_3: b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+    luot_4: 432b8cbb46b19c4b754f4888263a57b62854a90d
+  ung_vien_de_nghi_review:
+    head: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+    tree: f6fc132b38ff17756d0d02f51c79f0cc7bf49db9
+    pham_vi_diff_luot_nay: 432b8cb..9e1e3cb, 1 tệp (tệp test), hai commit đọc riêng được
+    pham_vi_diff_toan_bo: f40e2f4..9e1e3cb, 4 tệp
+review_luot_4:
+  verdict: changes_requested
+  reviewed_sha: 432b8cbb46b19c4b754f4888263a57b62854a90d
+  nguon: '#1553 issuecomment-7402027553 (biên nhận + VERDICT.md) · 18 comment kế tiếp (VERDICT.json chia phần)'
+  verdict_json_sha256: d9529b68ce1a43379a62c677844ce041b1d9c460e62a8a1cdfb02a97a8550528
+  ban_chep: luot-4/VERDICT-luot4.json (executor ghép 18 phần theo số trong tiêu đề; sha256 khớp) · luot-4/handoff-432b8cb.yaml (sha256 39bebdb4…285a)
+  findings:
+    W06: 'P2 seam-khong-co-rang: hai đột biến của bộ quét ghim ở nhánh `except: return {}` của `_ten` bị giết trên b866b42 mà SỐNG trên 432b8cb; thêm một đột biến
+      sống mới ở lý do của `chon_provenance` khi gốc là tệp thường. Thiếu ca; không phát hiện mã cho qua sai.'
+  L8: khop_va_fail_closed (không đề xuất sửa chữ)
+  nhan_lop:
+    module-a-ket-luan-phu-thuoc-nen: DA_VA_THAT
+    ca-mo-hinh-thay-do-ban-dia: DA_VA_THAT
+    ca-duong-vao-khong-doc-lap: DA_VA_THAT
+    archive-loc-mat-du-lieu-kiem: KHONG_DO_DUOC
+    seam-khong-co-rang: VA_MOT_PHAN
+    ca-windows-bo-qua-im-lang: KHONG_DO_DUOC
+w06:
+  nguyen_nhan: 'commit vai gốc (d3f6c85) cho ba guard hỏi gốc bằng `_lstat` TRƯỚC khi liệt kê. Các ca tên sai (w09: thư mục `PR9001-THU-PROVENANCE` không tồn tại)
+    trước đây đi tới `os.listdir` của một thư mục vắng và làm nhánh `except (OSError, ValueError): return {}` của `_ten` chạy; nay chúng rẽ ra ở guard gốc. Không
+    còn ca nào tạo lỗi `listdir` SAU khi gốc đã `lstat` được.'
+  vi_sao_lot_qua_executor: 'bước 7 (bộ quét ghim, lượt quét ĐỦ) chưa chạy xong trên ứng viên nào của lượt 2, 3, 4 trước khi giao: executor giao sớm ba lượt liền với
+    bước 7 ghi `not_run`. Lượt quét đủ gần nhất đã xong trước lượt này là của 4ff8491 (lượt 1). Xem `dinh_chinh`.'
+  hanh_vi_san_pham: 'gate/probe-listdir.log (cong_cu/probe_listdir.py, trên ứng viên): `os.listdir` ném PermissionError / FileNotFoundError / ValueError / NotADirectoryError
+    tại gốc provenance ⇒ `_ten` = {}, `_tep_trong` = None, `kiem_mien` = `["readback"]`, `kiem_tep` = `("not_measured", ["OSError"])`, `kiem_ho_so` = `tep_danh_gia_khong_hop_le`
+    / `waiver_khong_co_can_cu:readback`, `kiem_v4` = `bo_sinh_cu_sau_cutover`, CLI rc 1. Tại thư mục CHA của provenance: chỉ các đường tra tên thư mục provenance
+    trong cha từ chối (`kiem_ho_so`, `kiem_v4`, CLI); bốn đường nhận thẳng thư mục vẫn đạt. Không ô nào ném, không ô nào cho qua.'
+  ca_moi:
+  - ca: w28_listdir_loi
+    do: 'thư mục THẬT, `lstat` được; bơm `os.listdir` ném đúng tại đường dẫn ấy × {PermissionError, FileNotFoundError, ValueError} × {gốc provenance, thư mục cha}
+      × 8 đường (`_ten`, `_tep_trong`, `kiem_mien`, `kiem_tep`, `kiem_ho_so` measured, `kiem_ho_so` miễn, `kiem_v4`, CLI); so NGUYÊN bảng kết quả với bảng mong (lý
+      do/rc đúng từng ô), ngoại lệ là kết quả (`khong_nem`). Đối chứng dương: không bơm ⇒ cả 8 đường đạt.'
+    dot_bien:
+    - w_listdir_loi_pass (= c2:_ten của bộ quét)
+    - w_listdir_loi_tra_none (= f:_ten của bộ quét)
+    - w_listdir_loi_chi_OSError
+    - w_listdir_loi_chi_ValueError
+    ghi_chu: 'bằng chứng giết của hai đột biến đầu là UnboundLocalError / AttributeError ở các đường API và rc 2 ở CLI: ở đây "mã không được ném" CHÍNH LÀ điều ca
+      đo (đột biến bỏ nhánh xử lý lỗi), không phải crash vô can của mã đột biến. Hai đột biến sau chết vì ngoại lệ gốc đi lên người gọi.'
+  - ca: w27_an_so_o_goc (thêm bảng)
+    do: 'hình dạng gốc KHÔNG ẩn số: {tệp thường, vắng, symlink tới tệp, symlink treo} × ba guard; đòi `["readback"]` · None · `("not_measured", ly + ["provenance_0"])`
+      với `ly` = `["symlink"]` CHỈ khi gốc là symlink.'
+    dot_bien:
+    - 'w_goc_ly_do_symlink_khong_hoi_loai (= b:chon_provenance:153:37:ve1 của bộ quét): chết ở ô "tệp thường" với `["symlink", "provenance_0"]`'
+  quet_lop:
+    yeu_cau: 'điều phối: chạy lại bộ quét ghim trên CÙNG inventory, đối chiếu các mốc trước với ứng viên; 0 đột biến GIET → hạng khác ở MỌI hàm; liệt kê SONG còn
+      lại kèm lý do.'
+    cach_noi: 'cong_cu/so_quet.py: khoá NỘI DUNG = (toán tử, tên hàm bao ngoài, các dòng bị bỏ, các dòng thêm vào) trên mã ở dạng `ast.unparse`; không theo số dòng.
+      Đột biến `kho:*` nối theo id. cong_cu/so_bon_moc.sh chạy cả bốn cặp.'
+    luot_quet_ung_vien: 'not_run ở gen 2 do permission-stop tại bước 4. Điểm dừng kế thừa được kiểm neo: 499/1029 đột biến áp dụng, 489 GIET + 10 SONG, còn 530. Manifest
+      có 1054 dòng: 1029 có src + 25 KHONG_AP_DUNG. Không gọi 1054 là số đột biến chạy; không có HOAN_TAT.'
+    doi_chieu: 'not_run: chưa có lượt quét đầy đủ của ứng viên và 7991e83. Không có bằng chứng 0 GIET→khác trên bốn mốc. Script đã chuẩn bị ở cong_cu/so_bon_moc.sh
+      và cong_cu/tong_quet_g2.py, chưa chạy.'
+    song_con_lai: '10 SONG trong PHẦN điểm dừng 499/1029: j1:_la_so:96:11, j1:_kiem_tep:185:7, k3:_kiem_tep:187:7, j1:_kiem_tep:190:7, j1:_kiem_tep:221:11, j1:kiem_mien:340:25,
+      j1:kiem_ho_so:349:11, i7:doc_danh_gia:77:16, g:_thu_muc_dung_ten:309:52, e:error:393:25. Đây không phải danh sách đủ của ứng viên; lời khai đối ứng cũ giữ trong
+      handoff nguồn, gen 2 chưa thực hiện đối chiếu đủ.'
+    chi_co_o_ung_vien_khong_GIET: 'not_measured: thiếu lượt quét đủ và bảng đối chiếu bốn mốc; không khẳng định nhóm này rỗng.'
+    so_cai_mat_neo: not_measured trên ứng viên. Sổ cái lịch sử của 432b8cb giữ nguyên trong gói handoff nguồn; không lấy thay kết quả ứng viên.
+    luot_quet_432b8cb: 'Kế thừa đã kiểm neo: 1029/1029, 996 GIET, 31 SONG, 2 VO_CAN; out/quet/432b8cb/kq.jsonl. Chưa đối chiếu với ứng viên hoàn tất.'
+    gioi_han: 'khoá nội dung không nối được đột biến nằm trên dòng đã VIẾT LẠI: chúng vào nhóm "chỉ có ở mốc" (sổ cái) và "chỉ có ở ứng viên". Sổ cái đối ứng theo
+      (toán tử, hàm), tức đối ứng THÔ. Phủ test có rơi ở một dòng viết lại hay không thì nhóm "chỉ có ở ứng viên, không GIET" mới là chỗ nhìn; nhóm ấy liệt kê đủ
+      ở trên.'
+loi_windows:
+  nguon: 'tin điều phối 05:13Z ngày 04-12 (số đo của ĐIỀU PHỐI, executor không có log gốc: C:\tl-win\session_015GtxrYsNDbfLo32S39f5uY\w1553\log-uv4\p312-b2.log):
+    DESKTOP-T9R33P2, CPython 3.12.10, 432b8cb, bước 2 `ops/land_evidence_nguon_test.py` — `CA: 38/40 dat` (HONG: c40, c12), rồi crash trong `chay_dot_bien`, rc 1;
+    `FileNotFoundError: [WinError 206] The filename or extension is too long`; đường dẫn lồng 11 cấp `godc_tam_*`.'
+  nguyen_nhan: '160a604 đặt `tempfile.tempdir = tempfile.mkdtemp(prefix="godc_tam_")` ở MỨC MODULE của tệp test. Bộ test L8 nạp tệp test này nhiều lần trong một tiến
+    trình (`nap_a`: spec_from_file_location + exec_module). Mỗi lần nạp tạo thư mục mới DƯỚI thư mục của lần trước, và `tempfile.tempdir` rò sang chính bộ test L8.
+    Windows có trần độ dài đường dẫn; Linux không, nên Linux không lộ.'
+  do_tren_linux: 'gate/probe-nap-lai.log (cong_cu/probe_nap_lai.py: nạp 12 lần đúng cách `nap_a`): 432b8cb — 12/12 lần nạp làm đổi `tempfile.tempdir`, độ sâu `godc_tam_`
+    = 12, đường dẫn 220 ký tự trước khi thêm tên tệp. Ứng viên — 0/12 lần đổi, độ sâu 0, `tempfile.tempdir` sau `chay_ca` bằng giá trị trước khi nạp.'
+  sua:
+  - '`tam()`: thư mục riêng tạo lúc DÙNG lần đầu (không ở lúc nạp); leo ra khỏi mọi thành phần `godc_tam_*` trước khi tạo (không lồng); trả `tempfile.tempdir` về
+    như cũ sau `gettempdir()` (hàm ấy tự ghi biến khi nó đang None).'
+  - '`tam_rieng()`: context manager — chỉ trong khối `tempfile.tempdir` trỏ vào thư mục riêng; ra khỏi khối trả về như cũ.'
+  - '`chay_ca` bọc từng ca trong `tam_rieng()`; lối vào `__main__` bọc cả lượt chạy. Bộ test L8 (`a.chay_ca`), bộ quét ghim (`m.chay_ca`) và `--mot-ca` đều đi qua
+    `chay_ca` (đã grep), nên mọi ca vẫn chạy trong thư mục cha yên tĩnh (hệ quả (4) của L8).'
+  ca: 'w29_nap_module_khong_doi_trang_thai_toan_cuc: nạp NGUỒN của chính tệp test 3 lần, từ hai trạng thái đầu (thư mục riêng đang dùng · None); năm ô: nạp không
+    đổi tempdir · `tam()` không đổi tempdir · không lồng · trong khối đúng thư mục riêng · ra khỏi khối trả lại.'
+  phan_chung: '`DOT_BIEN` chỉ sửa mã SẢN PHẨM, không sửa được tệp test, nên "đột biến bỏ chốt" nằm TRONG ca: bốn bản sửa nguồn tệp test, mỗi bản phải làm đúng ô của
+    nó đỏ — (1) đặt thư mục riêng lúc nạp (= hành vi 432b8cb) ⇒ "nap doi tempdir"; (2) bỏ chốt không lồng ⇒ "long nhau"; (3) `tam_rieng` không trả lại ⇒ "ra khoi
+    khoi khong tra lai"; (4) `gettempdir()` rò ⇒ "tam() doi tempdir". Neo của mỗi bản phải xuất hiện đúng một lần trong nguồn, không thì ca đỏ. Bốn phản chứng này
+    KHÔNG được bộ phân hạng của bộ test đếm như đột biến; chúng là assertion của ca.'
+  ra_trang_thai_toan_cuc: 'gate/ra-trang-thai-luc-nap.log (cong_cu/ra_trang_thai_luc_nap.py, AST: câu lệnh mức module gán thuộc tính/chỉ mục hoặc gọi trần). `ops/gate_output_doi_chieu_test.py`:
+    còn `sys.dont_write_bytecode = True` và `_s.reconfigure(...)` (có từ base). `ops/land_evidence_nguon_test.py` (ngoài write set): cùng hai câu. `.claude/dev/packet_loop_test.py`:
+    `_ep_git_co_lap(os.environ)` ở dòng 115 sửa `os.environ` lúc import (có từ base; packet này không đụng dòng ấy) và `sys.exit(main())`. Trong thân hàm của tệp
+    test module: các chỗ gán `os.walk`, `os.readlink`, `os.lstat`, `MODULE_SEP`, `tempfile.tempdir` đều nằm trong try/finally hoặc context manager.'
+  chap_chon_sau_sua: 'gate/chap-chon/: ứng viên 3/3 lượt đạt, mỗi lượt CA TAP 96/96, rc=0; đối chứng 3/3 lượt CA TAP 85/93, rc=1, cùng tám ca đỏ. Mã sản phẩm giống
+    nhau; test đối chứng từ b866b42. Lệnh: bash out/cong_cu/lap_chap_chon.sh <cwd>/chap-chon 3 <cwd>/repo/ops/gate_output_doi_chieu.py <cwd>/repo/ops/gate_output_doi_chieu_test.py.
+    Hai clone thường dựng trong một lệnh, --shared; log đầy đủ, không cắt stdout. XONG 2026-12-04T07:05:10Z. CA TAP 96 đếm toàn bộ CA của driver; gate chính báo 82
+    và chạy wave riêng, không đổi mẫu số.'
+  chua_do: 'Windows. Executor không tái hiện được trần 260 ký tự trên Linux; phép đo ở đây là độ sâu và độ dài. Hai ca c40, c12 của bộ test L8 đỏ trên Windows: executor
+    suy là cùng nguyên nhân (đường dẫn dài), CHƯA đo.'
+prior_class_status:
+- slug: module-a-ket-luan-phu-thuoc-nen
+  luot_4: DA_VA_THAT
+  executor_khai: không tái mở
+  can_cu: 'mã sản phẩm trùng byte với 432b8cb (sha256 4507d4a9…bedf); lưới `luoi_an_so` và các probe của lượt 4 chạy lại trên ứng viên: gate/probe-w05.log, gate/probe-goc-vi-sai.log,
+    gate/vi-sai-ten.log.'
+- slug: ca-mo-hinh-thay-do-ban-dia
+  luot_4: DA_VA_THAT
+  executor_khai: không tái mở
+  can_cu: ca mới w28 bơm lỗi `listdir` tại tên THƯỜNG trên thư mục thật; không dùng tên chỉ POSIX tạo được.
+- slug: ca-duong-vao-khong-doc-lap
+  luot_4: DA_VA_THAT
+  executor_khai: không tái mở
+  can_cu: w28 giữ kết quả từng đường vào ở một khoá riêng và so nguyên bảng; thông báo đỏ nêu đúng đường sai. Một ca cho tám đường vì chỗ sửa của đột biến là MỘT
+    nhánh chung trong `_ten`; reviewer có thể không đồng ý cách gộp này.
+- slug: archive-loc-mat-du-lieu-kiem
+  luot_4: KHONG_DO_DUOC
+  executor_khai: không đổi
+  can_cu: 'hai tệp `.claude/dev` trùng byte với 4ff8491; tập D2b riêng trên ứng viên: P312 và P313 `TAP: 20/20 dat (yeu cau 20)` rc 0 (155 s / 131 s); đột biến `d2b_*`
+    trên P313: `DOT BIEN TAP: 79/79 giet dung` rc 0 — gate/cong_d2b/. `lk5` nằm trong ca `cong_d2b_c4_symlink`, DAT.'
+  khong_dung_toi: theo chỉ thị điều phối
+- slug: seam-khong-co-rang
+  luot_4: VA_MOT_PHAN (W06; lần đầu lớp có finding trong packet)
+  executor_khai: DA_VA_THAT
+  can_cu: 'mục `w06`: ba đột biến reviewer nêu nay GIET ở ca đích mới; lượt quét ĐỦ của bộ quét ghim trên ứng viên đối chiếu bốn mốc — xem `w06.quet_lop`.'
+  gioi_han: lớp này nói về "kích thích không còn đi tới chốt cần bảo vệ". Bộ quét ghim chỉ sinh các toán tử của nó; một chốt mất kích thích mà không toán tử nào của
+    bộ quét chạm tới thì phép đối chiếu này không thấy.
+- slug: ca-windows-bo-qua-im-lang
+  luot_4: KHONG_DO_DUOC
+  executor_khai: không sinh biểu hiện mới
+  can_cu: '`CHI_POSIX` vẫn rỗng; w28, w29 không có nhánh bỏ qua; bảng hình dạng gốc của w27 tạo hai symlink (tới tệp, treo) bằng `os.symlink`: nền không tạo được
+    thì ca ĐỎ.'
+  khong_dung_toi: theo chỉ thị điều phối
+lop_moi:
+- slug_de_xuat: bo-test-doi-trang-thai-toan-cuc-luc-nap
+  phat_hien_boi: M3 Windows của điều phối (không phải review)
+  co_che: 'tệp test sửa trạng thái toàn cục của tiến trình ở lúc import; bộ test khác nạp nó nhiều lần nên trạng thái dồn lại. Khác sáu lớp trên: không phải lỗi sản
+    phẩm, không phải thiếu kích thích, không phải ca bị bỏ qua.'
+  executor_khai: đã vá trên Linux theo phép đo; CHƯA đo trên Windows
+bang_U_F:
+  luot_1_sang_2:
+    ty_le: 2/3 (reviewer lượt 2)
+  luot_2_sang_3:
+    ty_le: 0/1 (reviewer lượt 3)
+  luot_3_sang_4:
+    ty_le: 1/1 (reviewer lượt 4)
+  luot_4_sang_5:
+    U:
+    - seam-khong-co-rang
+    F_executor_khai:
+    - seam-khong-co-rang
+    ty_le_executor_khai: 1/1
+    khong_tinh: hai lớp KHONG_DO_DUOC; lớp mới `bo-test-doi-trang-thai-toan-cuc-luc-nap` (chưa có nhãn của reviewer)
+  dem_lap: '`seam-khong-co-rang`: lần đầu có finding ở lượt 4. `module-a-ket-luan-phu-thuoc-nen`: lượt 1, 2, 3; lượt 4 DA_VA_THAT.'
+diem_lech_chu_dac_ta:
+- id: L8
+  trang_thai: 'reviewer lượt 4: `khop_va_fail_closed`, không đề xuất sửa chữ. Chờ chủ kho duyệt NGUYÊN VĂN (E5).'
+  phuong_an_L8_khong_doi: nguyên văn ở luot-4/handoff-432b8cb.yaml, khoá `diem_lech_chu_dac_ta[0].phuong_an_L8`; sha256 của đoạn văn (UTF-8) = deaa25ddb070e8d203e2a80eb44f094a51acff9d9dc3d97eacf6923da60381e4,
+    trùng `L8_reviewed_text.sha256_utf8_text` trong VERDICT.json lượt 4. Lượt 5 không sửa mã sản phẩm nên không sửa chữ L8.
+  ghi_chu: đoạn CA VÀ ĐỘT BIẾN của L8 liệt kê ca và đột biến tại thời điểm lượt 4. Lượt 5 THÊM w28, w29, bảng hình dạng gốc của w27 và sáu tên đột biến; không ca
+    hay đột biến nào L8 nêu bị bỏ hay đổi tên.
+- id: L1–L7, L9–L11
+  trang_thai: như luot-4/handoff-432b8cb.yaml
+tests:
+- name: bước 1 — bộ test module
+  status: passed
+  command: <py> -B ops/gate_output_doi_chieu_test.py
+  evidence: 'P312 rc 0 và P313 rc 0: `CA: 82/82 dat` · `DOT BIEN: 247/247 bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (2 dot bien)` · `TONG: DAT`; 0 dòng BO QUA
+    (gate/b1-module-p31{2,3}.log; 484 s / 490 s). Lượt 4: 80 ca / 242 đột biến.'
+- name: bước 2 — consumer L8
+  status: passed
+  command: <py> -B ops/land_evidence_nguon_test.py
+  evidence: 'P312 rc 0 và P313 rc 0: `CA: 40/40 dat` · `DOT BIEN: 145/145 bi giet dung ly do` · `TONG: DAT` (gate/b2-land-evidence-test-p31{2,3}.log; 546 s / 508
+    s). Đây là bộ test ĐỎ trên Windows ở 432b8cb; trên Linux nó xanh ở cả hai SHA.'
+- name: bước 3 — land_evidence_nguon trên kho thật, cộng R3
+  status: passed
+  command: '<py313> -B ops/land_evidence_nguon.py --root .   ·   R3: ls ops/land/*-land-evidence.yaml | sort | xargs <py313> -B ops/gate_output_doi_chieu.py kiem-ho-so
+    (base và ứng viên)'
+  evidence: 'rc 0: `land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182` · `TỔNG: ĐẠT`. R3: 182 hồ sơ (111 `DAT`, 71
+    `DO`), 302 dòng mỗi vế, `diff` rỗng (gate/b3-R3.diff 0 byte).'
+- name: bước 4 — packet_loop_test đủ, bằng bộ chạy mảnh của kho (16 mảnh ca + gom + 16 mảnh đột biến, hai bản Python)
+  status: failed
+  evidence: 'G2: 2/66 việc có biên nhận hoàn tất, đều trên P313: mảnh 1 nền 43/43, rc=0; mảnh 2 nền 121/122, BỎ QUA 3 native Windows, rc=1. Ca cong_b4_vc_trong_han_tuong
+    chết lúc socket.__init__ với PermissionError errno 1 Operation not permitted. MẢNH 125/125 là số ca được gọi, KHÔNG phải số đạt. Mảnh 0 và 3 đang chạy lúc dừng,
+    không có tổng; 62 việc khác chưa bắt đầu. P312, gom và các mảnh đột biến chưa chạy. Driver bị ngắt bằng Ctrl-C, rc=130. Đây là blocker quyền riêng, không phải
+    miễn trừ r1187. Log: gate/manh/manh.tong; gate/manh/repo-p313/manh-2.log; gate/dung-tien-trinh.json.'
+  da_co: 'tập D2b riêng trên ứng viên: P312 và P313 `TAP: 20/20 dat (yeu cau 20)` rc 0 (155 s / 131 s); đột biến `d2b_*` trên P313: `DOT BIEN TAP: 79/79 giet dung`
+    rc 0 — gate/cong_d2b/. `lk5` nằm trong ca `cong_d2b_c4_symlink`, DAT.'
+  command: <py> -B .claude/dev/packet_loop_test_manh.py --manh i/16 --ra … · --gom <thư mục> --n 16 · --dot-bien j/16
+- name: bước 5 — ci_dang_ky_test và selftest
+  status: passed
+  command: python3 -B .claude/dev/ci_dang_ky_test.py   ·   python3 scripts/tl.py --selftest
+  evidence: 'rc 0: `PHẢN CHỨNG: 1677/1677 đỏ đúng` · `TỔNG: ĐẠT` (301 s). rc 0: `== tl selftest 1789/1789 ==` (279 s).'
+- name: bước 6 — R4, diff --check, numstat
+  status: passed
+  command: python3 -m ruff check --select F <tệp> (base và ứng viên) · git diff --check f40e2f4 HEAD · git diff --numstat
+  evidence: 'ruff 0.15.15 (`python3 -m ruff`), số F base → ứng viên: 0 → 0 · 0 → 0 · 3 → 3 · 13 → 13 (delta 0). `git diff --check` rc 0. numstat so với base: 4 tệp
+    của write set, +809 −104 (trần 1000, còn 191). gate/b6-ruff.log'
+- name: bước 7 — luật 9, bộ quét ghim, cặp module/test (lượt quét ĐỦ)
+  status: not_run
+  command: PYTHONPATH=<gốc>/ops <py313> -B ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py ops/reviews/wp1236-r10-soan/kho_dot_bien_reviewer_luot6.jsonl
+    --thu-muc-ra <D> --song-song 2
+  evidence: 'Gen 2 chưa chạy do dừng tại bước 4 theo thứ tự được giao. Điểm dừng kế thừa, đã kiểm neo: ứng viên 499/1029 (489 GIET, 10 SONG; còn 530); 7991e83 110/1035
+    (107 GIET, 3 SONG; còn 925). Chưa có kết quả đủ hoặc bảng đối chiếu bốn mốc. gate/kiem-neo-ke-thua.json; quet/<sha>/TRANG_THAI.json.'
+- name: bước 8 — Windows local (CPython 3.12.10 và 3.13.17)
+  status: not_run
+  evidence: 'Điều phối chạy M3. Ứng viên này CHƯA chạy trên Windows. Số của điều phối trên 432b8cb (CPython 3.12.10; mã sản phẩm trùng byte với ứng viên): bước 1
+    rc 0 (CA 80/80, DOT BIEN 242/242, 0 BO QUA); cong_d2b TAP 20/20; probe NTFS rc 0, b866b42 tái hiện fail-open ở 12 khoá W05 trên NTFS thật; probe_goc_vi_sai 79/385,
+    0 mới nhận; bước 2 ĐỎ (mục `loi_windows`). Các số ấy là của điều phối, executor chép từ tin 05:13Z, không có log gốc.'
+- name: bước 9 — Windows CI (`ci.yml` workflow_dispatch, runner_set=windows-only)
+  status: not_run
+  evidence: cần ref trên GitHub; nhánh mã chưa push (M5). Lease cấm executor `workflow_dispatch`.
+- name: bước 10 — M9 full_mutant_audit (`ci-dot-bien-du.yml`)
+  status: not_run
+  evidence: như bước 9.
+test_selection:
+  gate_tier: theo đặc tả mục 6 (bước 1–7, không chọn lọc); bước 4 bằng bộ chạy mảnh
+  selector_policy_sha: null
+  tested_sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+  selected_groups:
+  - bước 1 (kế thừa đúng SHA)
+  - bước 2 (kế thừa đúng SHA)
+  - bước 3 + R3 (kế thừa đúng SHA)
+  - bước 4 (failed/partial, permission)
+  - bước 5 (kế thừa đúng SHA)
+  - bước 6 (kế thừa; final diff check rc=0)
+  - bước 7 (not_run ở gen 2)
+  - chập chờn (3/3 × 96/96)
+  full_fallback_reason: 'không dùng selector: đặc tả liệt kê gate tường minh'
+do_truoc_va_sau_ban_va:
+  ca_moi_tren_ma_cu: 'W06 là thiếu ca trên mã ĐÚNG, nên "ca mới đỏ trên mã cũ" không áp dụng cho w28 và bảng của w27; răng của chúng đo bằng đột biến (gate/db-day-du-p313.tsv:
+    `DOT BIEN TAP: 235/235`, năm đột biến mới của W06 đều GIET). w29: bốn phản chứng trong ca; và gate/probe-nap-lai.log đo thẳng hành vi 432b8cb.'
+  lap_lai_probe_luot_4: 'trên ứng viên (mã sản phẩm không đổi): gate/probe-w05.log · probe-goc.log · probe-goc-vi-sai.log · probe-goc-tep.log · probe-vai-khac.log
+    · probe-ngoai-le-khac.log · vi-sai-ten.log · he-qua-hardlink.log · probe-linux-mo-hinh.log · ca-moi-tren-ma-cu.log. probe W05: 0/21 trên ứng viên, 18/21 trên
+    b866b42. Vi sai vai gốc: 79/385 ô khác, 0 ô mới nhận, hai bản Python. Vi sai `_ten`: 0 thư mục khác trên 400.'
+dinh_chinh:
+- 'CÂU SAI trong handoff lượt 4 (handoff.yaml sha256 39bebdb4…285a, bước 7): "Lượt quét đủ gần nhất đã XONG là của 7991e83 (lượt 2)". Đo lại thư mục gate ngày 04-12
+  ≈05:10Z: dòng HOAN_TAT của bộ quét ghim chỉ có ở base (gate-a0fa6fd/quet-nen) và ở 4ff8491 (lượt 1). Lượt quét của 7991e83 dừng ở 77/1029, của b866b42 ở 811/1029,
+  của 432b8cb chưa xong lúc giao. Executor viết câu ấy theo trí nhớ, không mở thư mục kết quả.'
+- 'Hệ quả của điều trên: từ lượt 2 tới lượt 4 KHÔNG ứng viên nào có bước 7 chạy xong trước khi giao. Ba handoff ấy ghi đúng `not_run` cho bước 7, nhưng hứa bổ sung
+  và không lượt nào bổ sung (ứng viên bị thay trước khi lượt quét xong). W06 nằm đúng trong vùng một lượt quét đủ sẽ thấy: executor chạy nốt lượt quét của 432b8cb
+  sau verdict và nó ra đúng ba đột biến sống reviewer nêu.'
+- 160a604 (lượt 4) đưa vào một lỗi chỉ lộ trên Windows (mục `loi_windows`). Phép đo "6 lượt dưới tiến trình khuấy /tmp" của handoff lượt 4 chạy `ca_module.py` — một
+  lần nạp, một tiến trình — nên không thể thấy việc nạp lại.
+- 'Tin executor gửi điều phối 05:13Z ghi "commit sau khi lượt quét 432b8cb xong": executor đã commit 8df967b TRƯỚC khi lượt quét ấy xong (05:17Z, theo yêu cầu của
+  hook dừng phiên về thay đổi chưa commit), rồi mới đối chiếu khi lượt quét xong lúc 05:46Z. Lượt quét không lộ thêm đột biến sống nào nên không cần commit thứ ba.'
+chua_do_duoc:
+- sandbox từ chối tạo socket ở bước 4 (cong_b4_vc_trong_han_tuong, PermissionError errno 1); bước 4 và bước 7 chưa hoàn tất
+- 'Windows local và Windows CI trên ứng viên: not_run bởi gen 2; M9 not_run; điều phối phụ trách.'
+- 'r1187: gen 2 chưa tới mảnh đột biến 8; không tự xác nhận miễn cho SHA này.'
+- 'Lỗi `os.listdir` THẬT (không bơm) trên một thư mục `lstat` được: chưa dựng (container chạy root nên quyền không chặn được; trên Windows chưa thử).'
+- 'w28 bơm `os.listdir`. `os.walk` của `chon_provenance` dùng `os.scandir`, không qua `listdir`: lỗi `scandir` đi đường `onerror=_nem` có từ base, lượt này không
+  thêm ca cho nó.'
+- 'Các mục chưa đo của lượt 4 giữ nguyên (luot-4/handoff-432b8cb.yaml, `chua_do_duoc`): mọi ẩn số của lưới là bơm; TOCTOU; tổ tiên của gốc; bộ trích lời khai cắt
+  ở `:` và `\`; V ở tầng D2b với đích có ổ đĩa; cặp tên khác hoa/thường trên NTFS; junction/reparse/macOS/8.3.'
+remaining_work:
+- Điều phối cấp môi trường chạy được test socket loopback, đúng lease/generation còn hạn; không nới hoặc mock ca để đi qua sandbox hiện tại.
+- 'Executor kế: chạy đủ bước 4 hai Python; lưu mọi N/N và ca bỏ qua; giữ lỗi r1187 riêng và để điều phối xử lý miễn đúng SHA.'
+- Trước bước 7 và trước nhận checkpoint, kiểm lại quet-moi; dùng cong_cu/quet_g2.py sau khi bước 4 hoàn tất. Tiếp điểm dừng ứng viên và 7991e83, đối chiếu bốn mốc,
+  liệt kê toàn bộ không-GIET. Script chuẩn bị chưa chạy; chỉ nhận điểm dừng neo khớp.
+- Chỉ thêm ca vào ops/gate_output_doi_chieu_test.py nếu quét cho đột biến sống không tương đương; commit nối lịch sử đúng trailer, rồi chạy lại bước 1–7; đổi mã sản
+  phẩm hoặc vượt +1000 thì dừng.
+- 'Sau khi đủ: hoàn tất handoff reviewer, review độc lập theo họ tác giả; điều phối đo Windows, xử lý L8/miễn r1187, push/PR/CI theo authority.'
+manual_next_action: Điều phối nhận hồ sơ DUNG.md và log permission, chuyển phần còn lại sang môi trường có năng lực socket loopback; không giao reviewer từ hồ sơ
+  này.
+copyable_prompt: Executor tiếp nối wp1553 r3 generation 2 dưới lease wp1553-r3-g2-codex-20261204 còn hạn (kiểm authority trước khi chạy). HEAD 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0,
+  tree f6fc132b38ff17756d0d02f51c79f0cc7bf49db9. Đọc PROMPT.md, out/DUNG.md và out/handoff.yaml. Mã không đổi. Chập chờn đã xong 3/3 × 96/96; bước 4 dở vì sandbox
+  từ chối socket, không phải lỗi r1187. Cần môi trường đủ năng lực, chạy đủ bước 4 rồi bước 7 và đối chiếu bốn mốc. Không chạy lại gate đã xong nếu SHA không đổi.
+  Bảo toàn lớp, L8, K2, trần 4 tệp/+1000; không mạng bên ngoài, không push/comment, không tự review. Prompt này không tự cấp lease.
+failure:
+  fingerprint: 0f538d7a340fcfec211a9ae8915982b40f13ff15aaa117d3344be631cdc1b72f
+  category: permission
+executor: Codex gen 2
+luot_codex_g2:
+  status: blocked
+  code_commits: []
+  preflight: gate/preflight.json
+  hash_and_checkpoint_audit: gate/kiem-neo-ke-thua.json
+  inherited_evidence: gate/ke-thua-g1.json; gate/kiem-log-ke-thua.json
+  path_correction: venv31210/bin/python thay cho venv3121/bin/python ghi nhầm trong PROMPT.md
+  commands:
+  - command: bash out/cong_cu/lap_chap_chon.sh <cwd>/chap-chon 3 <cwd>/repo/ops/gate_output_doi_chieu.py <cwd>/repo/ops/gate_output_doi_chieu_test.py
+    log: gate/chap-chon-driver.log; gate/chap-chon/
+  - command: bash out/cong_cu/chay_b4_g2.sh
+    log: gate/b4-driver-g2.log; gate/manh/
+  completed:
+  - Kiểm hash prompt bàn giao, handoff và SPEC; head/tree/branch/write set/trần khớp.
+  - Xác minh CPython 3.12.10 và 3.13.18, PyYAML 6.0.3; sửa lỗi đường dẫn venv trong script sao chép.
+  - Kiểm neo sáu bộ quét bàn giao; kiểm dấu dương và rc của gate kế thừa.
+  - 'Đo chập chờn: ứng viên 3/3 × 96/96; đối chứng 3/3 × 85/93.'
+  - Khởi chạy bước 4 với tối đa hai tiến trình; dừng vì PermissionError tạo socket.
+  - Bảo toàn L8, sáu prior_class_status, lớp đề xuất trong lop_moi và bang_U_F; SHA không đổi.
+  stop:
+    reason: sandbox từ chối tạo socket ở bước 4 (cong_b4_vc_trong_han_tuong, PermissionError errno 1); bước 4 và bước 7 chưa hoàn tất
+    protocol: 'docs/PROTOCOL_DA_PHIEN.md §12: permission stop condition; AGENTS.md §5/§6: evidence thiếu không là pass'
+    log: gate/manh/repo-p313/manh-2.log
+    driver_exit_code: 130
+  unexecuted:
+  - bước 4 còn lại
+  - bước 7 tiếp điểm dừng
+  - đối chiếu bốn mốc
+  - review
+  deviations:
+  - PROMPT.md ghi venv3121 nhưng đường đúng là venv31210; đã đo đúng CPython 3.12.10.
+  - Script gốc lọc/cắt log chập chờn; bản sao G2 giữ stdout đầy đủ và rc thật riêng.
+  - Checkpoint ứng viên 499/1029 áp dụng, không phải 498/1054; checkpoint 7991e83 110/1035, không phải 101 hoặc 111/1029.
+  - next_role giữ executor thay reviewer vì trạng thái blocked và gate chưa đủ; không kích hoạt review từ handoff dở.
+  - Không có bundle mới vì không có commit mới.
+  no_network_policy: Không gọi GitHub, không push/comment, không doctor/chuan-bi (có thể truy cập mạng/secrets); lỗi socket phát sinh từ ca loopback trong suite được
+    giao.

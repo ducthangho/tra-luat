@@ -1,0 +1,2 @@
+DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': PermissionError('seam'), '_tep_trong': PermissionError('seam'), 'kiem_mien': PermissionError('seam'), 'kiem_tep': ('not_measured', ['PermissionError']), 'kiem_ho_so': PermissionError('seam'), 'kiem_ho_so mien': PermissionError('seam'), 'kiem_v4': PermissionError('seam'), 'cli': (2, False)}
+LỖI THAM SỐ: /tmp/godc_tam_7jwu6023/godc_hs_2y2857cs/pr9001-thu-land-evidence.yaml: không đọc được (PermissionError)

@@ -1,0 +1,3 @@
+DO:a210_cli:kiem-tep T-skip: rc=0 -55d0-b59d-64da54a7c886/scratchpad/ab18n/uv/ops/land/pr1344-wp1343-provenance/danh-gia-gate-output-43969906464.txt co_job_skipped
+GIỚI HẠN: không đọc log thật; tệp đánh giá và provenance sửa tay được
+

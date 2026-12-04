@@ -1,0 +1,1 @@
+DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])

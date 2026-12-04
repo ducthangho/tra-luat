@@ -1,0 +1,10 @@
+MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)
+DO:a209_mien:(j) kiem_ho_so hop le
+DO:a125_ascii_dong_danh_gia:ho so run '\x00': ['$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-10.txt']
+DO:a126_mien_ascii_qua_ho_so:ho so mien 'https://github.com/ducthangho/tra-luat/issues/1236#issuecomment-123', 'mien_gate_output: d8cf2ab57f9f25a93cefedcebfb315826b6b78fe os=ubuntu-latest ly_do=job huy theo chi thi han=2026-12-31': ['$.gate_output: waiver_khong_co_can_cu:readback']
+DO:a133_lop_dong_mien_qua_ho_so:ho so mien 'https://github.com/ducthangho/tra-luat/issu%s/1236#issuecomment-123', 'mien_gate_output: d8cf2ab57f9f25a93cefedcebfb315826b6b78fe os=ubuntu-latest ly_do=job huy theo chi thi han=2026-12-31': ['$.gate_output: waiver_khong_co_can_cu:readback']
+DO:a129_ten_job_lazy_qua_ho_so:ho so lazy 'JOB 136067207297 chuan-bi [ubuntu-latest] conclusion=success log_sha256=8a1f1604423c3b97d60b9846d63e36e710bfd6735bd42389067b86e3e4d0fdba -> passed: [ops/ci_duong_nhanh.py] che_do=day_du': ['$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt']
+DO:a131_ten_tep_co_Z:ho so co tep trong Z
+DO:a127_bang_o_dong_bang:schema:H1: ho so ['tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt'], mong ['danh_gia_khong_passed:not_measured:provenance_0']
+DO:wx02_v4_kiem_moi_tep:v4 phải đạt
+CA TAP: 85/93

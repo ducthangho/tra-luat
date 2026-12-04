@@ -1,0 +1,2 @@
+DO:w28_listdir_loi:listdir ValueError tai goc provenance: sai o {'_ten': ValueError('seam'), '_tep_trong': ValueError('seam'), 'kiem_mien': ValueError('seam'), 'kiem_tep': ('not_measured', ['ValueError']), 'kiem_ho_so': ValueError('seam'), 'kiem_ho_so mien': ValueError('seam'), 'kiem_v4': ValueError('seam'), 'cli': (2, False)}
+LỖI THAM SỐ: /tmp/godc_tam_5_vxv79u/godc_hs_r_ki7jpc/pr9001-thu-land-evidence.yaml: không đọc được (ValueError)

@@ -1,0 +1,1 @@
+DO:w27_an_so_o_goc:goc tep thuong, khong an so: [['readback'], None, ('not_measured', ['symlink', 'provenance_0'])]

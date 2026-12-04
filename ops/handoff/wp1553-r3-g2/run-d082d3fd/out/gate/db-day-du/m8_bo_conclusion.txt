@@ -1,0 +1,1 @@
+DO:a106_danh_tinh_job:doi conclusion: mong ('not_measured', ['job_lech:136203672900']), được ('failed', [])

@@ -1,0 +1,1 @@
+DO:a110_dong_tong:failed (39/39: mong ('not_measured', ['moc_lech']), được ('passed', [])

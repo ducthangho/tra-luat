@@ -1,0 +1,65 @@
+{
+  "sha7": "7991e83",
+  "checkpoint_source": "handoff/ops/handoff/wp1553-r3-g1/9e1e3cb/quet/7991e83/diem-dung.jsonl",
+  "anchor": {
+    "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+    "test": "2eec5f29806131679b859d75ce58337bd48a0ab75b19c7ebd53180b4e2ca8042",
+    "goc": "d10ed59ddda45a77c655af5416531a811f21e8da684cc71a62127b108627f870",
+    "manifest": "8fc6f745587991b2ba2f1b88e2651401e5a237fb70c8b34fdd8d0816c42b830d",
+    "python": "3.13.18",
+    "kho": "6777b1d4fa59f8a2cdca9603bbf86338d440b6656076a0809c55a8c60954a3cd"
+  },
+  "anchor_validated_at": "gate/kiem-neo-ke-thua.json",
+  "manifest_rows": 1057,
+  "applicable_mutants": 1035,
+  "not_applicable": 22,
+  "completed_in_inherited_checkpoint": 110,
+  "remaining": 925,
+  "counts": {
+    "GIET": 107,
+    "SONG": 3
+  },
+  "completed_by_g2": 0,
+  "full_scan_complete": false,
+  "non_killed_partial": [
+    {
+      "id": "j1:_la_so:96:11",
+      "rc": 0,
+      "giet": [],
+      "hong": [],
+      "dat": 89,
+      "assertion": "",
+      "phan_hang": "SONG",
+      "stderr_cuoi": "",
+      "op": "j1",
+      "dong": 96,
+      "sha256": "48c34a1cbf596b3e258a6a41d90aca5c5eb1609a8fd23108b717e1275f271fd8"
+    },
+    {
+      "id": "j1:_kiem_tep:188:7",
+      "rc": 0,
+      "giet": [],
+      "hong": [],
+      "dat": 89,
+      "assertion": "",
+      "phan_hang": "SONG",
+      "stderr_cuoi": "",
+      "op": "j1",
+      "dong": 188,
+      "sha256": "1633dfb568b51541ef2f640b29c79fddc8cf80e27fdfb9b6cc560dd3038b724d"
+    },
+    {
+      "id": "k3:_kiem_tep:190:7",
+      "rc": 0,
+      "giet": [],
+      "hong": [],
+      "dat": 89,
+      "assertion": "",
+      "phan_hang": "SONG",
+      "stderr_cuoi": "",
+      "op": "k3",
+      "dong": 190,
+      "sha256": "036f4a1890811b08720e7773043d00ee544216a9d9171e3c0a56ec941202107b"
+    }
+  ]
+}

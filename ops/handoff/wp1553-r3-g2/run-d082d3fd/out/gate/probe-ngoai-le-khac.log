@@ -1,0 +1,8 @@
+python 3.12.10 | doi chung khong bom: {'kiem_mien': [], 'kiem_tep': ['passed', []], 'kiem_ho_so': [], '_tep_trong': 'DUONG DAN'}
+KQ RuntimeError tai ten ngoai cuoc trong goc: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}
+KQ RuntimeError tai ten duoc hoi: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}
+KQ RuntimeError tai chinh goc: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}
+python 3.13.18 | doi chung khong bom: {'kiem_mien': [], 'kiem_tep': ['passed', []], 'kiem_ho_so': [], '_tep_trong': 'DUONG DAN'}
+KQ RuntimeError tai ten ngoai cuoc trong goc: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}
+KQ RuntimeError tai ten duoc hoi: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}
+KQ RuntimeError tai chinh goc: {'kiem_mien': 'NEM RuntimeError', 'kiem_tep': ['not_measured', ['RuntimeError']], 'kiem_ho_so': 'NEM RuntimeError', '_tep_trong': 'NEM RuntimeError'}

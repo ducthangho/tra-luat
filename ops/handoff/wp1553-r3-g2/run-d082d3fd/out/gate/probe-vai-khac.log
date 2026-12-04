@@ -1,0 +1,41 @@
+python 3.13.18
+doi chung, loi khai ten tran: []
+-- 1. loi khai (qua bo trich RE_TEP_DG: chi nhan [A-Za-z0-9_./-]) --
+  tuyet doi            trich=['/danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  tuyet doi that       trich=['<goc>/danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  len cha              trich=['../pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  len cha giua chung   trich=['x/../danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  o dia, gach xuoi     trich=['/danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  o dia, gach nguoc    trich=['danh-gia-gate-output-44669622916.txt'] => []
+  UNC                  trich=['//srv/share/danh-gia-gate-output-44669622916.txt'] => ['tep_danh_gia_khong_hop_le']
+  tien to nguyen van   trich=['danh-gia-gate-output-44669622916.txt'] => []
+  luong phu            trich=['danh-gia-gate-output-44669622916.txt'] => []
+  o dia tuong doi      trich=['danh-gia-gate-output-44669622916.txt'] => []
+  cham dau             trich=['./danh-gia-gate-output-44669622916.txt'] => []
+  hai gach             trich=['.//danh-gia-gate-output-44669622916.txt'] => []
+  gach cuoi            trich=['danh-gia-gate-output-44669622916.txt'] => []
+-- 2. _tep_trong goi thang (None = tu choi) --
+  'C:/x'                                        => None
+  'C:'                                          => None
+  '..'                                          => None
+  '/'                                           => None
+  '.'                                           => None
+  ''                                            => None
+  'x/..'                                        => None
+  'a\\b'                                        => None
+  '\\\\?\\C:\\x'                                => None
+  'danh-gia-gate-output-44669622916.txt:stream' => None
+  './danh-gia-gate-output-44669622916.txt'      => DUONG DAN
+-- 3. thu muc provenance do nguoi goi dua vao kiem_ho_so --
+  <prov>/..                 => ['tep_danh_gia_khong_hop_le']
+  <prov>/.                  => []
+  <prov>/ (gach cuoi)       => []
+  <cha>/../<cha>/<prov>     => []
+-- 4. V voi dich co o dia / tien to Windows; menh de (c) = _tep_trong cua module --
+  dich 'C:\\x'                sep='\\': (a)(b)=True ca V=False | sep='/': (a)(b)=False ca V=False
+  dich 'C:/x'                 sep='\\': (a)(b)=True ca V=False | sep='/': (a)(b)=True ca V=False
+  dich '\\\\srv\\share\\x'    sep='\\': (a)(b)=False ca V=False | sep='/': (a)(b)=False ca V=False
+  dich '\\\\?\\C:\\x'         sep='\\': (a)(b)=False ca V=False | sep='/': (a)(b)=False ca V=False
+  dich '/abs'                 sep='\\': (a)(b)=False ca V=False | sep='/': (a)(b)=False ca V=False
+  dich '..\\..\\x'            sep='\\': (a)(b)=False ca V=False | sep='/': (a)(b)=False ca V=False
+  dich 'sub\\..\\x'           sep='\\': (a)(b)=False ca V=False | sep='/': (a)(b)=False ca V=False

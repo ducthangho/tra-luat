@@ -1,0 +1,1 @@
+DO:a215_landed_mien_di_dang:thu muc ho so la symlink: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-44669622916.txt:not_measured:symlink,provenance_0']

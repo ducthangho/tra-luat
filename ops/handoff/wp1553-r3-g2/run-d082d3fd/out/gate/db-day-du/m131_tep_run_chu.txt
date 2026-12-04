@@ -1,0 +1,1 @@
+DO:a121_token_tep_khoa_landed:tep_danh_gia('danh-gia-gate-output-1a.txt') = ['danh-gia-gate-output-1a.txt']

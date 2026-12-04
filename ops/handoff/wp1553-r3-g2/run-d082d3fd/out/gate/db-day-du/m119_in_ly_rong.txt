@@ -1,0 +1,1 @@
+DO:a217_cli_tham_so_va_ma_thoat:dong ket qua: 'passed /tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/ab18n/uv/ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt \nGIỚI HẠN: không đọc log thật; tệp đánh giá và provenance sửa tay được\n'

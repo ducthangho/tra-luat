@@ -1,0 +1,115 @@
+[
+  {
+    "file": "b1-module-p312.log",
+    "found": [
+      "CA: 82/82 dat",
+      "DOT BIEN: 247/247 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT",
+      "TONG: DAT"
+    ],
+    "required": [
+      "CA: 82/82 dat",
+      "DOT BIEN: 247/247 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT",
+      "TONG: DAT"
+    ],
+    "receipt": [
+      "rc=0 giay=484 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p312/bin/python -B ops/gate_output_doi_chieu_test.py"
+    ],
+    "passed": true
+  },
+  {
+    "file": "b1-module-p313.log",
+    "found": [
+      "CA: 82/82 dat",
+      "DOT BIEN: 247/247 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT",
+      "TONG: DAT"
+    ],
+    "required": [
+      "CA: 82/82 dat",
+      "DOT BIEN: 247/247 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT",
+      "TONG: DAT"
+    ],
+    "receipt": [
+      "rc=0 giay=490 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p313/bin/python -B ops/gate_output_doi_chieu_test.py"
+    ],
+    "passed": true
+  },
+  {
+    "file": "b2-land-evidence-test-p312.log",
+    "found": [
+      "CA: 40/40 dat",
+      "DOT BIEN: 145/145 bi giet dung ly do",
+      "TONG: DAT"
+    ],
+    "required": [
+      "CA: 40/40 dat",
+      "DOT BIEN: 145/145 bi giet dung ly do",
+      "TONG: DAT"
+    ],
+    "receipt": [
+      "rc=0 giay=546 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p312/bin/python -B ops/land_evidence_nguon_test.py"
+    ],
+    "passed": true
+  },
+  {
+    "file": "b2-land-evidence-test-p313.log",
+    "found": [
+      "CA: 40/40 dat",
+      "DOT BIEN: 145/145 bi giet dung ly do",
+      "TONG: DAT"
+    ],
+    "required": [
+      "CA: 40/40 dat",
+      "DOT BIEN: 145/145 bi giet dung ly do",
+      "TONG: DAT"
+    ],
+    "receipt": [
+      "rc=0 giay=508 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p313/bin/python -B ops/land_evidence_nguon_test.py"
+    ],
+    "passed": true
+  },
+  {
+    "file": "b3-land-evidence-nguon.log",
+    "found": [
+      "TỔNG: ĐẠT"
+    ],
+    "required": [
+      "TỔNG: ĐẠT"
+    ],
+    "receipt": [
+      "rc=0 giay=7 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=/tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/venv-p313/bin/python -B ops/land_evidence_nguon.py --root ."
+    ],
+    "passed": true
+  },
+  {
+    "file": "b5-ci-dang-ky.log",
+    "found": [
+      "1677/1677",
+      "TỔNG: ĐẠT"
+    ],
+    "required": [
+      "1677/1677",
+      "TỔNG: ĐẠT"
+    ],
+    "receipt": [
+      "rc=0 giay=301 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=python3 -B .claude/dev/ci_dang_ky_test.py"
+    ],
+    "passed": true
+  },
+  {
+    "file": "b5-selftest.log",
+    "found": [
+      "1789/1789"
+    ],
+    "required": [
+      "1789/1789"
+    ],
+    "receipt": [
+      "rc=0 giay=279 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=python3 scripts/tl.py --selftest"
+    ],
+    "passed": true
+  }
+]

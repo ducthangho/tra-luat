@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-04T07:11:13.951440+00:00",
+  "session_id": 72442,
+  "action": "write_stdin Ctrl-C after permission failure in shard 2",
+  "exit_code": 130,
+  "reason": "PermissionError Errno 1 Operation not permitted in socket.__init__; test cong_b4_vc_trong_han_tuong",
+  "new_scan_started": false,
+  "remote_actions": false
+}

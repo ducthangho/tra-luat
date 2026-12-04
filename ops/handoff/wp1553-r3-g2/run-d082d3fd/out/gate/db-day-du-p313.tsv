@@ -1,0 +1,237 @@
+m1_bo_nhanh_skipped	a115	GIET	0	122	v2 them job skipped ngoai CHECK: mong ('not_measured', ['co_job_skipped']), được ('passed', [])
+m2_bo_K6	a105	GIET	0	103	log_sha_lech: mong ('not_measured', ['log_sha_lech:136067289201']), được ('passed', [])
+m3_nhan_dong_la	a103	GIET	0	85	dong_la: mong ('not_measured', ['dong_la']), được ('passed', [])
+m4_nhan_tong_thu_hai	a103	GIET	0	85	moc_lap: mong ('not_measured', ['moc_lap']), được ('passed', [])
+m5_bo_job_lap	a103	GIET	0	85	job_lap: mong ('not_measured', ['job_lap']), được ('passed', [])
+m6_bo_BO_SINH	a104	GIET	1	105	bo_sinh_la: mong ('not_measured', ['bo_sinh_la']), được ('not_measured', ['KeyError'])
+m7_bo_labels	a106	GIET	0	103	doi labels: mong ('not_measured', ['job_lech:136067289244']), được ('passed', [])
+m8_bo_conclusion	a106	GIET	0	107	doi conclusion: mong ('not_measured', ['job_lech:136203672900']), được ('failed', [])
+m9_tap_con	a107	GIET	0	90	xoa dong job: mong ('not_measured', ['tap_job_lech']), được ('passed', [])
+m10_bo_attempt	a108	GIET	0	85	(a) attempt: mong ('not_measured', ['provenance_0']), được ('passed', [])
+m11_bo_dung_mot	a108	GIET	0	100	(b) hai ban cung bo ba: mong ('not_measured', ['provenance_nhieu']), được ('passed', [])
+m12_bo_K3	a108	GIET	0	84	(c): mong ('not_measured', ['khong_phai_run_land']), được ('passed', [])
+m13_so_bang	a108	GIET	0	77	(e): mong ('not_measured', ['provenance_0']), được ('passed', [])
+m14_bot_check	a109	GIET	0	133	bo gate-registry: mong ('not_measured', ['check_bat_buoc:gate-registry (ubuntu-latest)']), được ('passed', [])
+m15_bo_K7	a110	GIET	0	78	v2: mong ('not_measured', ['moc_lech']), được ('passed', [])
+m16_skip_moi_dang	a111	GIET	0	138	v3 + dong cu: mong ('not_measured', ['dong_skip_sai_phien_ban']), được ('not_measured', ['co_job_skipped'])
+m17_theo_symlink	a112	GIET	0	115	symlink tep: mong ('not_measured', ['symlink', 'provenance_0']), được ('not_measured', ['symlink'])
+m18_khong_chuan_hoa	a201	GIET	0	29	loi_khai: []
+m19_bo_phi_loi_khai	a201	GIET	0	183	loi_khai: ['$.a[0].gate_output', '$.b.Gate-Output', '$.gate_output_nguon', '$.gate_output_nguon_va_gioi_han', '$.moc_gate_output', '$.moc_gate_output_rc_disposition']
+m20_bo_lookahead	a202	GIET	0	93	token: ['measured', 'passed', 'failed', None, 'measured', 'passed', None, None]
+m21_duong_khong_can_tep	a203	GIET	0	30	vp: []
+m22_bo_cham_cham	a204	GIET	1	179	chot chu x/../danh-gia-gate-output-44669622916.txt: ['$.moc_gate_output: danh_gia_khong_passed:x/../danh-gia-gate-output-44669622916.txt:not_measured:TypeError']
+m23_bo_symlink_thanh_phan	a204	GIET	0	164	lk/danh-gia-gate-output-44669622916.txt: ['$.moc_gate_output: danh_gia_khong_passed:lk/danh-gia-gate-output-44669622916.txt:not_measured:symlink']
+m24_measured_khong_duong	a205	GIET	0	64	vp: ['$.moc_gate_output: dinh_dang_loi_khai']
+m25_nhan_failed_cho_duong	a206	GIET	0	28	T-fail []
+m26_chi_tep_dau	a207	GIET	0	22	vp: []
+m27_bo_failed_khop	a208	GIET	0	51	failed tren tep passed: []
+m28_bo_html_url	a209	GIET	0	43	(h) mong ['html_url'], được []
+m29_bo_association	a209	GIET	0	42	(b) mong ['tac_gia'], được []
+m30_bo_login	a209	GIET	0	42	(c) mong ['tac_gia'], được []
+m31_nhan_nhieu_dong	a209	GIET	0	44	(d) mong ['dong_mien'], được []
+m32_nhan_khong_dong	a209	GIET	0	44	(e) mong ['dong_mien'], được []
+m33_bo_han	a209	GIET	0	38	(f) mong ['han'], được []
+m34_bo_os	a209	GIET	0	37	(g) mong ['os'], được []
+m35_bo_sha	a209	GIET	0	38	(i) mong ['sha'], được []
+m36_cli_rc0	a210	GIET	0	163	kiem-tep T-skip: rc=0 -55d0-b59d-64da54a7c886/scratchpad/ab18n/uv/ops/land/pr1344-wp1343-provenance/danh-gia-gate-output-43969906464.txt co_job_skipped
+m37_khong_prov_lay_dong_tong	a102	GIET	0	95	cả kho tại base: 66 tệp {'not_measured': 5, 'passed': 50, 'failed': 11}
+m38_cam_moi_cr	a103	GIET	0	114	xuong_dong_tron: mong ('not_measured', ['xuong_dong_tron']), được ('not_measured', ['cr_le'])
+m39_nhan_ten_tom	a211	GIET	0	196	#1127 @7f22121: ['$.post_merge_checks[0].moc_gate_output: danh_gia_khong_passed:ci/gate-output-41356691133.txt:not_measured:dau_tep_sai', '$: landed_khong_loi_khai_gate_output']
+m40_bo_ket_luan_khop	a113	GIET	0	117	lat failure thanh passed: mong ('not_measured', ['ket_luan_lech:136203672900']), được ('passed', [])
+m41_bo_ve_a	a114	GIET	0	101	(a): mong ('not_measured', ['provenance_chua_du']), được ('passed', [])
+m42_bo_ve_b	a114	GIET	0	101	(b): mong ('not_measured', ['provenance_chua_du']), được ('passed', [])
+m43_bo_ve_c	a114	GIET	0	101	(c): mong ('not_measured', ['provenance_chua_du']), được ('passed', [])
+m44_bo_luat_landed	a212	GIET	0	88	(a) mong ['$: landed_khong_loi_khai_gate_output'], được []
+m45_bo_cr_le	a103	GIET	0	81	cr_le: mong ('not_measured', ['cr_le']), được ('passed', [])
+m46_nhan_tron	a103	GIET	0	101	xuong_dong_tron: mong ('not_measured', ['xuong_dong_tron']), được ('passed', [])
+m47_bo_dang_goc	a212	GIET	0	88	(b) mong ['$: landed_khong_loi_khai_gate_output'], được []
+m48_bo_dang_khoi	a212	GIET	0	88	(c) mong ['$: landed_khong_loi_khai_gate_output'], được []
+m49_duong_vi_pham_van_hop_le	a212	GIET	0	180	(d) mong ['$.moc_gate_output: duong_khong_tep_danh_gia', '$: landed_khong_loi_khai_gate_output'], được ['$.moc_gate_output: duong_khong_tep_danh_gia']
+m50_cho_checkout_rong	a114	GIET	0	101	(d): mong ('not_measured', ['provenance_chua_du']), được ('passed', [])
+m51_bo_head	a108	GIET	0	82	(g) head: mong ('not_measured', ['provenance_0']), được ('passed', [])
+m52_bo_schema	a108	GIET	0	84	(h) schema: mong ('not_measured', ['provenance_0']), được ('passed', [])
+m53_bo_goi_kiem_mien	a209	GIET	0	38	(j) kiem_ho_so MEMBER: []
+m54_yaml_khong_mapping	a116	GIET	1	107	(a) YAML list: mong ('passed', []), được ('not_measured', ['AttributeError'])
+m55_nuot_yaml_hong	a116	GIET	0	104	(b) YAML hong: mong ('not_measured', ['ParserError']), được ('passed', [])
+m56_xoa_ly_do_symlink	a116	GIET	0	119	(c) symlink canh provenance that: mong ('not_measured', ['symlink']), được ('passed', [])
+m57_bo_chot_vong	a214	GIET	0	94	loi_khai tren vong: RecursionError('maximum recursion depth exceeded')
+m59_nuot_loi_duyet	a117	GIET	0	109	G01 loi duyet: mong ('not_measured', ['PermissionError']), được ('passed', [])
+m60_bo_job_trung_prov	a117	GIET	0	120	G02 job_id trung: mong ('not_measured', ['job_id_trung_provenance']), được ('passed', [])
+m61_nhan_nhieu_readback	a209	GIET	0	42	(k) hai readback (G02 luot 2)
+m62_bo_so_tong_job	a110	GIET	0	89	passed (39/40: mong ('not_measured', ['moc_lech']), được ('passed', [])
+m63_bo_so_trang_thai_tong	a110	GIET	0	89	failed (39/39: mong ('not_measured', ['moc_lech']), được ('passed', [])
+m64_bo_ve_hai_ket_luan	a113	GIET	0	144	failure ma not_measured: mong ('not_measured', ['ket_luan_lech:136203672900', 'moc_lech']), được ('not_measured', ['moc_lech'])
+m65_cli_khong_bat_stat	a128	GIET	0	58	stat loi: OSError('stat unavailable'), ''
+m66_bo_utf8	a103	GIET	0	116	khong_phai_utf8: mong ('not_measured', ['khong_phai_utf8']), được ('not_measured', ['dong_la'])
+m67_dau_tep_63_hex	a103	GIET	0	111	dau_tep_sai: mong ('not_measured', ['dau_tep_sai']), được ('not_measured', ['bo_sinh_la'])
+m68_bo_thieu_moc	a103	GIET	1	105	thieu_moc: mong ('not_measured', ['thieu_moc']), được ('not_measured', ['KeyError'])
+m69_bo_job_lap_skip	a103	GIET	0	146	job_lap : mong ('not_measured', ['job_lap']), được ('not_measured', ['tap_skip_lech', 'dong_skip_sai_phien_ban', 'moc_lech'])
+m70_bo_ly_do_symlink_thu_muc	a116	GIET	0	110	(d) symlink thu muc con: mong ('not_measured', ['symlink']), được ('passed', [])
+m71_goc_symlink	a116	GIET	0	151	(e) thu muc provenance la symlink: mong ('not_measured', ['symlink', 'provenance_0']), được ('not_measured', ['symlink'])
+m72_checkout_skip_ngoai_job_skip	a114	GIET	0	101	(e): mong ('not_measured', ['provenance_chua_du']), được ('passed', [])
+m73_bo_tap_skip	a107	GIET	0	132	doi thanh skipped: mong ('not_measured', ['tap_job_lech', 'tap_skip_lech']), được ('not_measured', ['tap_job_lech'])
+m74_bo_failed_truoc	a101	GIET	0	116	T-fail: mong ('failed', []), được ('not_measured', ['check_bat_buoc:gate (ubuntu-latest)'])
+m75_nhieu_url	a209	GIET	0	20	hai URL
+m76_readback_symlink	a209	GIET	0	33	(l) readback symlink
+m77_readback_hong_thanh_dat	a209	GIET	0	26	(m) JSON hong
+m78_bo_nhanh_head	a209	GIET	0	26	head bang SHA
+m79_nhan_tuyet_doi	a204	GIET	0	203	chot chu /tep-ton-tai/danh-gia-gate-output-44669622916.txt: ['$.moc_gate_output: danh_gia_khong_passed:/tep-ton-tai/danh-gia-gate-output-44669622916.txt:not_measured:FileNotFoundError']
+m80_bo_is_file	a204	GIET	0	148	danh-gia-gate-output-7.txt: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-7.txt:not_measured:IsADirectoryError']
+m81_bo_dinh_dang	a203	GIET	0	33	dinh dang
+m82_token_am_la_hop_le	a212	GIET	0	88	(e) mong ['$: landed_khong_loi_khai_gate_output'], được []
+m83_bo_phi_gioi_han	a201	GIET	0	124	loi_khai: ['$.a[0].gate_output', '$.b.Gate-Output', '$.gate_output_nguon_va_gioi_han', '$.moc_gate_output']
+m84_bo_phi_disposition	a201	GIET	0	125	loi_khai: ['$.a[0].gate_output', '$.b.Gate-Output', '$.moc_gate_output', '$.moc_gate_output_rc_disposition']
+m85_dau_tep_match	a103	GIET	0	94	dau_tep_sai : mong ('not_measured', ['dau_tep_sai']), được ('passed', [])
+m86_tong_match	a103	GIET	0	101	dong_la : mong ('not_measured', ['dong_la']), được ('not_measured', ['moc_lap'])
+m87_check_khong_loc_passed	a109	GIET	0	149	gate-registry not_measured: mong ('not_measured', ['check_bat_buoc:gate-registry (ubuntu-latest)']), được ('not_measured', [])
+m88_skip_cu_match	a103	GIET	0	147	dong_la  : mong ('not_measured', ['dong_la']), được ('not_measured', ['tap_skip_lech', 'dong_skip_sai_phien_ban', 'moc_lech'])
+m89_bo_dong_2	a118	GIET	0	91	dong 2: mong ('not_measured', ['dong_la']), được ('passed', [])
+m90_job_sau_skip	a118	GIET	0	157	skip roi JOB: mong ('not_measured', ['job_lap']), được ('not_measured', ['tap_skip_lech', 'dong_skip_sai_phien_ban', 'moc_lech'])
+m91_hai_skip	a118	GIET	0	158	hai dong skip: mong ('not_measured', ['job_lap']), được ('not_measured', ['tap_skip_lech', 'dong_skip_sai_phien_ban', 'moc_lech'])
+m92_prov_vang	a118	GIET	0	127	thu muc vang: mong ('not_measured', ['provenance_0']), được ('not_measured', ['FileNotFoundError'])
+m93_theo_symlink_thu_muc	a118	GIET	0	148	khong di vao thu muc symlink: mong ('not_measured', ['symlink']), được ('not_measured', ['symlink', 'provenance_nhieu'])
+m94_run_khong_mapping	a118	GIET	1	133	provenance khac co run khong phai mapping: mong ('passed', []), được ('not_measured', ['AttributeError'])
+m95_job_khong_mapping	a119	GIET	1	127	job provenance khong phai mapping: mong ('passed', []), được ('not_measured', ['AttributeError'])
+m96_tap_jobs_khong_mapping	a119	GIET	1	134	tap_jobs chuoi: mong ('not_measured', ['provenance_chua_du']), được ('not_measured', ['AttributeError'])
+m97_checkout_khong_list	a119	GIET	1	126	checkout so: mong ('not_measured', ['provenance_chua_du']), được ('not_measured', ['TypeError'])
+m98_checkout_khong_mapping	a119	GIET	1	134	checkout chuoi: mong ('not_measured', ['provenance_chua_du']), được ('not_measured', ['AttributeError'])
+m99_checkout_skip_moi_trang_thai	a119	GIET	0	150	checkout job skipped ma failed: mong ('not_measured', ['provenance_chua_du']), được ('not_measured', ['co_job_skipped'])
+m100_labels_none	a119	GIET	1	129	labels None: mong ('not_measured', ['job_lech:136067207297']), được ('not_measured', ['TypeError'])
+m101_khong_job_la_passed	a119	GIET	0	329	0 job: mong ('not_measured', ['check_bat_buoc:gate (ubuntu-latest)', 'check_bat_buoc:gate-cong-cu-gop (ubuntu-latest)', 'check_bat_buoc:gate-ops (ubuntu-latest)', 'check_bat_buoc:gate-packet-loop (ubu
+m102_landed_khong_mapping	a215	GIET	0	47	la_landed tren list
+m103_khoa_khong_chuoi	a215	GIET	0	66	la_landed khoa so / khoi khong mapping
+m104_khoi_khong_mapping	a215	GIET	0	66	la_landed khoa so / khoi khong mapping
+m105_goc_ho_so_symlink	a215	GIET	0	169	thu muc ho so la symlink: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-44669622916.txt:not_measured:symlink,provenance_0']
+m106_readback_thu_muc	a215	GIET	0	47	readback la thu muc
+m107_goc_readback_symlink	a215	GIET	0	55	thu muc readback la symlink
+m108_readback_khong_mapping	a215	GIET	1	97	readback list: AttributeError("'list' object has no attribute 'get'")
+m109_user_khong_mapping	a215	GIET	1	102	readback user chuoi: AttributeError("'str' object has no attribute 'get'")
+m110_failed_tinh_hop_le	a216	GIET	0	50	landed chi co failed: []
+m111_hop_le_nguoc	a216	GIET	0	47	landed + duong hop le
+m112_landed_bo_hop_le	a216	GIET	0	47	landed + duong hop le
+m113_vp_ly_rong	a206	GIET	0	115	T-fail ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-44711337223.txt:failed:']
+m114_subparser_khong_bat_buoc	a217	GIET	0	74	khong doi so: rc=1 .py", line 420, in main
+m115_provenance_khong_bat_buoc	a217	GIET	0	58	thieu --provenance: rc=1 .
+m116_systemexit_rc0	a217	GIET	0	106	khong doi so: rc=0 LỖI THAM SỐ: the following arguments are required: lenh
+m117_help_rc1	a217	GIET	0	81	--help: rc=1 đánh giá và provenance (wp1236 r10).
+m118_prov_vang_cli	a217	GIET	0	133	provenance vang: rc=3 land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt provenance_0
+m119_in_ly_rong	a217	GIET	0	290	dong ket qua: 'passed /tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/ab18n/uv/ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt \nGIỚI HẠN: khôn
+m120_rc_khoi_1	a217	GIET	0	134	ho so sach: rc=1 DAT /tmp/godc_tam_ssxu77iy/godc_hs_rak3x217/pr9001-thu-land-evidence.yaml (0 vi phạm)
+m121_rc_tep_cuoi	a217	GIET	0	165	xau roi sach: rc=0 VI_PHAM /tmp/godc_tam_tinn22qf/godc_hs__z66x_kh/xau-land-evidence.yaml $.moc_gate_output: duong_khong_tep_danh_gia
+m122_ten_ho_so	a217	GIET	0	163	ho so sach: rc=1 VI_PHAM /tmp/godc_tam_w3b77qe8/godc_hs_ngz_6yeq/pr9001-thu-land-evidence.yaml $: landed_khong_loi_khai_gate_output
+m124_in_bo_ly_do	a217	GIET	0	235	dong ket qua co ly do: ['not_measured /tmp/claude-0/-home-user-tra-luat/dfca6e7b-d319-55d0-b59d-64da54a7c886/scratchpad/ab18n/uv/ops/land/pr1344-wp1343-provenance/danh-gia-gate-output-43969906464.txt 
+m123_nhan_do_dat	a217	GIET	0	165	xau roi sach: rc=1 VI_PHAM /tmp/godc_tam_06navyy5/godc_hs__h85s7sk/xau-land-evidence.yaml $.moc_gate_output: duong_khong_tep_danh_gia
+m125_dau_head_khong_hex	a120	GIET	0	151	dau 5 'gggggggggggggggggggggggggggggggggggggggg': mong ('not_measured', ['dau_tep_sai']), được ('not_measured', ['provenance_0'])
+m126_job_labels_ngoac	a120	GIET	0	140	job '\\[([^\\]]*)\\]'->'[\\1]x]': mong ('not_measured', ['dong_la']), được ('not_measured', ['job_lech:136067289289'])
+m127_skip_v3_khop_dau	a120	GIET	0	122	skip v3 '': mong ('not_measured', ['dong_la']), được ('not_measured', ['tap_skip_lech', 'moc_lech'])
+m128_moc_so_rong	a120	GIET	0	122	moc '\\(39/': mong ('not_measured', ['dong_la', 'thieu_moc']), được ('not_measured', ['ValueError'])
+m129_token_bo_gach_dai	a121	GIET	0	63	token: moi dau phan cach cho phep
+m130_token_search	a121	GIET	0	70	token: khop tu DAU chuoi, dung tap TOKEN
+m131_tep_run_chu	a121	GIET	0	107	tep_danh_gia('danh-gia-gate-output-1a.txt') = ['danh-gia-gate-output-1a.txt']
+m132_khoa_bo_so	a121	GIET	0	60	loi_khai({'gate2output': 'x'})
+m133_phi_chuoi_con	a121	GIET	0	68	loi_khai({'gate_output_nguon_x': 'y'})
+m134_landed_truthy	a121	GIET	0	54	la_landed({'landed': 1})
+m135_khoi_landed_khop_dau	a121	GIET	0	79	la_landed({'landed_202611201': {'landed': True}})
+m136_mien_bo_strip	a122	GIET	0	81	mien (dau dong co khoang trang): mong [], duoc ['dong_mien']
+m137_mien_khop_dau	a122	GIET	0	66	mien (duoi thua): mong ['dong_mien'], duoc []
+m138_mien_os_bo_so	a122	GIET	0	65	mien (nhieu os): mong [], duoc ['dong_mien']
+m139_url_khong_bat_buoc	a122	GIET	0	60	mien (khong url): mong ['url'], duoc []
+m140_head_truthy	a122	GIET	0	60	mien (head rong): mong ['sha'], duoc []
+m141_doi_os_sha	a122	GIET	0	67	mien (os truoc sha): mong ['os'], duoc ['sha']
+m142_cr_sau_dau_tep	a123	GIET	0	121	cr_le truoc dau_tep: mong ('not_measured', ['cr_le']), được ('not_measured', ['dau_tep_sai'])
+m143_skip_truoc_failed	a123	GIET	0	119	failed truoc co_job_skipped: mong ('failed', []), được ('not_measured', ['co_job_skipped'])
+m144_labels_noi_sai	a123	GIET	0	117	labels hai phan tu: mong ('passed', []), được ('not_measured', ['job_lech:136067289163'])
+m145_ly_do_noi_sai	a123	GIET	0	168	ly do noi: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-44669622916.txt:not_measured:log_sha_lech:136067289163;moc_lech']
+m146_argparse_usage	a217	GIET	0	114	khong doi so: rc=2 usage: db_m146_argparse_usage.py [-h] {kiem-tep,kiem-ho-so} ...
+m58_cli_chi_bat_OSError	a214	GIET	0	60	CLI vong: rc=1 ~~~~~~~~^^^^^^^^^^^^^
+w_k2_khoi_phuc_chi_yaml	w01	GIET	0	94	treo: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_yaml_theo_v	w01	GIET	0	113	ten_yaml_du_dich_hop_le: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_loai_nem_khi_khong_mo_duoc	w20	GIET	0	162	lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('not_measured', ['FileNotFoundError'])
+w_k2_chan_moi_symlink	w01	GIET	0	102	cung_thu_muc: mong ('passed', []), được ('not_measured', ['symlink'])
+w_k2_quen_thu_muc_chua	w01	GIET	0	122	tinh_tu_goc_thay_vi_thu_muc_chua: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_tra_dich_theo_nen	w01	GIET	0	102	symlink_khac: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_chi_danh_sach_thu_muc	w02	GIET	0	120	symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_phan_loai_bang_is_dir	w03	GIET	0	136	khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('not_measured', ['PermissionError'])
+w_k2_loai_theo_stat	w03	GIET	0	128	khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('not_measured', ['OSError'])
+w_mien_quay_ve_glob	w05	GIET	0	66	READBACK-duyet-issuecomment-123.json (ntfs)
+w_mien_khop_khong_phan_biet	w05	GIET	0	73	READBACK-duyet-issuecomment-123.json (nullcontext)
+w_mien_luon_rong	w06	GIET	0	55	readback chu thuong (nullcontext)
+w_tep_trong_bo_ten_nguyen_van	w07	GIET	0	115	_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+w_tep_trong_chua_gan_hoi_lai_nen	w20	GIET	0	137	lstat cua t.txt nem FileNotFoundError tu lan goi 2: mong ('not_measured', ['symlink']), được ('passed', [])
+w_tep_trong_tu_choi_cham	w07	GIET	0	119	_tep_trong tu choi ten nguyen van './danh-gia-gate-output-44669622916.txt' (nullcontext)
+w_ho_so_vong_qua_tep_trong	w07	GIET	0	93	kiem_ho_so 'X/danh-gia-gate-output-44669622916.txt' (ntfs): []
+w_ho_so_thu_muc_theo_nen	w09	GIET	0	152	CLI PR9001-thu (ntfs): rc=0 'DAT /tmp/godc_tam_cxfbj40_/godc_hs_5nlfflq8/PR9001-thu-land-evidence.yaml (0 vi phạm)\n'
+w_ho_so_thu_muc_theo_nen_api	w08	GIET	0	44	API measured (ntfs)
+w_dung_muc_bo_rang_buoc_w13	w13	GIET	0	72	kiem_ho_so 'xb' duoi seam 'xb': []
+w_dung_muc_bo_rang_buoc_w14	w14	GIET	0	109	kiem_ho_so 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+w_dung_muc_bo_rang_buoc_w15	w15	GIET	0	66	kiem_v4 'xb' duoi seam 'xb': []
+w_dung_muc_bo_rang_buoc_w16	w16	GIET	0	103	kiem_v4 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+w_dung_muc_bo_rang_buoc_w17	w17	GIET	0	70	la_tep_thuong cua V nhan ten khong gan duoc 't.txtb'
+w_dung_muc_bo_rang_buoc_w18	w18	GIET	0	76	duoi seam: ten khop khong gan duoc voi dung mot muc
+w_dung_muc_bo_rang_buoc_w19	w19	GIET	0	96	duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+w_dung_muc_bo_rang_buoc_w21	w21	GIET	0	149	CLI, thu muc provenance duoi seam: rc=0 'DAT /tmp/godc_tam_6irn8c8h/godc_hs_x8_tqj0r/pr9001-sai-land-evidence.yaml (0 vi phạm)\n'
+w_dung_muc_bo_rang_buoc_w26	w26	GIET	0	151	provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('not_measured', ['provenance_nhieu'])
+w_dung_muc_nhan_dinh_danh_0	w22	GIET	0	228	thu muc mot muc, st_ino 0: {'t.txt': os.stat_result(st_mode=33188, st_ino=0, st_dev=65024, st_nlink=1, st_uid=0, st_gid=0, st_size=1, st_atime=1796364998, st_mtime=1796364998, st_ctime=1796364998)}
+w_an_so_chi_loai_chinh_no_w13	w13	GIET	0	1246	kiem_ho_so, cap 'xb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): ['$.moc_gate_output: danh_gia_khong_passed:xb/danh-gia-gate-output-44669622916.txt:not_measured:OSError'], 
+w_an_so_dung_thu_mot_w13	w13	GIET	0	1246	kiem_ho_so, cap 'xb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): ['$.moc_gate_output: danh_gia_khong_passed:xb/danh-gia-gate-output-44669622916.txt:not_measured:OSError'], 
+w_an_so_ino_0_la_dinh_danh_w13	w13	GIET	0	196	kiem_ho_so, cap 'xb': an so lam mot ten qua hoac doi ly do: {('st_ino 0', 'hoi'): [], ('st_ino 0', 'doi ung'): [], ('st_ino 0', 'ngoai cuoc, khong seam'): []}
+w_an_so_chi_loai_chinh_no_w14	w14	GIET	0	443	kiem_ho_so, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung')
+w_an_so_dung_thu_mot_w14	w14	GIET	0	443	kiem_ho_so, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung')
+w_an_so_ino_0_la_dinh_danh_w14	w14	GIET	0	213	kiem_ho_so, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('st_ino 0', 'hoi'): [], ('st_ino 0', 'doi ung'): [], ('st_ino 0', 'ngoai cuoc, khong seam'): []}
+w_an_so_chi_loai_chinh_no_w15	w15	GIET	0	420	kiem_v4, cap 'xb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung'): [], ('FileNotFoundErr
+w_an_so_dung_thu_mot_w15	w15	GIET	0	420	kiem_v4, cap 'xb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung'): [], ('FileNotFoundErr
+w_an_so_ino_0_la_dinh_danh_w15	w15	GIET	0	190	kiem_v4, cap 'xb': an so lam mot ten qua hoac doi ly do: {('st_ino 0', 'hoi'): [], ('st_ino 0', 'doi ung'): [], ('st_ino 0', 'ngoai cuoc, khong seam'): []}
+w_an_so_chi_loai_chinh_no_w16	w16	GIET	0	437	kiem_v4, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung'): [
+w_an_so_dung_thu_mot_w16	w16	GIET	0	437	kiem_v4, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('PermissionError', 'doi ung'): [], ('PermissionError', 'ngoai cuoc, khong seam'): [], ('FileNotFoundError', 'doi ung'): [
+w_an_so_ino_0_la_dinh_danh_w16	w16	GIET	0	207	kiem_v4, cap 'pr9001-thu-provenanceb': an so lam mot ten qua hoac doi ly do: {('st_ino 0', 'hoi'): [], ('st_ino 0', 'doi ung'): [], ('st_ino 0', 'ngoai cuoc, khong seam'): []}
+w_an_so_chi_loai_chinh_no_w18	w18	GIET	0	649	an so lam readback bi danh duoc cho mien: {('PermissionError', 'readback-a-issuecomment-123.json'): ['readback'], ('PermissionError', 'khac'): [], ('PermissionError', 'ngoai-cuoc'): ['readback'], ('Fi
+w_an_so_dung_thu_mot_w18	w18	GIET	0	649	an so lam readback bi danh duoc cho mien: {('PermissionError', 'readback-a-issuecomment-123.json'): ['readback'], ('PermissionError', 'khac'): [], ('PermissionError', 'ngoai-cuoc'): ['readback'], ('Fi
+w_an_so_ino_0_la_dinh_danh_w18	w18	GIET	0	669	an so lam readback bi danh duoc cho mien: {('PermissionError', 'readback-a-issuecomment-123.json'): ['readback'], ('PermissionError', 'khac'): ['readback'], ('PermissionError', 'ngoai-cuoc'): ['readba
+w_an_so_ino_0_la_dinh_danh_w19	w19	GIET	0	130	an so st_ino 0 o ten ngoai cuoc 't.txtb', khong seam: mong ('not_measured', ['OSError']), được ('passed', [])
+w_an_so_chi_loai_chinh_no_w21	w21	GIET	0	773	CLI: an so lam ho so dat hoac doi ly do: {('PermissionError', 'hoi'): (1, True), ('PermissionError', 'doi ung'): (0, False), ('PermissionError', 'ngoai cuoc'): (1, True), ('PermissionError', 'ngoai cu
+w_an_so_dung_thu_mot_w21	w21	GIET	0	773	CLI: an so lam ho so dat hoac doi ly do: {('PermissionError', 'hoi'): (1, True), ('PermissionError', 'doi ung'): (0, False), ('PermissionError', 'ngoai cuoc'): (1, True), ('PermissionError', 'ngoai cu
+w_an_so_ino_0_la_dinh_danh_w21	w21	GIET	0	768	CLI: an so lam ho so dat hoac doi ly do: {('PermissionError', 'hoi'): (1, True), ('PermissionError', 'doi ung'): (1, True), ('PermissionError', 'ngoai cuoc'): (1, True), ('PermissionError', 'ngoai cuo
+w_an_so_chi_loai_chinh_no_w23	w23	GIET	0	1080	kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so PermissionE
+w_an_so_dung_thu_mot_w23	w23	GIET	0	1080	kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so PermissionE
+w_an_so_ino_0_la_dinh_danh_w23	w23	GIET	0	1140	kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so P
+w_an_so_chi_loai_chinh_no_w24	w24	GIET	0	1082	kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so Permission
+w_an_so_dung_thu_mot_w24	w24	GIET	0	1082	kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so Permission
+w_an_so_ino_0_la_dinh_danh_w24	w24	GIET	0	1142	kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so 
+w_an_so_chi_loai_chinh_no_w25	w25	GIET	0	1068	cli: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so PermissionError o
+w_an_so_dung_thu_mot_w25	w25	GIET	0	1068	cli: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': [], 'an so PermissionError o
+w_an_so_ino_0_la_dinh_danh_w25	w25	GIET	0	1128	cli: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so Permiss
+w_goc_ve_pathlib_provenance	w27	GIET	0	484	an so o goc lam mot guard cho qua hoac doi ly do: {('kiem_tep', 'PermissionError', 'goc symlink'): ('not_measured', ['PermissionError']), ('kiem_tep', 'PermissionError', 'goc that'): ('not_measured', 
+w_goc_ve_pathlib_tep_trong	w27	GIET	0	464	an so o goc lam mot guard cho qua hoac doi ly do: {('_tep_trong', 'PermissionError', 'goc symlink'): PermissionError(13, 'seam'), ('_tep_trong', 'PermissionError', 'goc that'): PermissionError(13, 'se
+w_goc_la_tep_khong_thanh_phan	w27	GIET	0	467	goc + ten khong con thanh phan nao phai None: {('tep thuong', ''): PosixPath('/tmp/godc_tam_owcyz5u4/godc_hs_3ihg_z2f/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'), ('tep thuong', '.'):
+w_goc_ly_do_symlink_khong_hoi_loai	w27	GIET	0	115	goc tep thuong, khong an so: [['readback'], None, ('not_measured', ['symlink', 'provenance_0'])]
+w_listdir_loi_pass	w28	GIET	8	796	listdir PermissionError tai goc provenance: sai o {'_ten': UnboundLocalError("cannot access local variable 'st' where it is not associated with a value"), '_tep_trong': UnboundLocalError("cannot acces
+w_listdir_loi_tra_none	w28	GIET	7	527	listdir PermissionError tai goc provenance: sai o {'_ten': None, '_tep_trong': AttributeError("'NoneType' object has no attribute 'get'"), 'kiem_mien': AttributeError("'NoneType' object has no attribu
+w_listdir_loi_chi_OSError	w28	GIET	1	328	listdir ValueError tai goc provenance: sai o {'_ten': ValueError('seam'), '_tep_trong': ValueError('seam'), 'kiem_mien': ValueError('seam'), 'kiem_tep': ('not_measured', ['ValueError']), 'kiem_ho_so':
+w_listdir_loi_chi_ValueError	w28	GIET	1	368	listdir PermissionError tai goc provenance: sai o {'_ten': PermissionError('seam'), '_tep_trong': PermissionError('seam'), 'kiem_mien': PermissionError('seam'), 'kiem_tep': ('not_measured', ['Permissi
+w_goc_ve_pathlib_mien	w27	GIET	0	422	an so o goc lam mot guard cho qua hoac doi ly do: {('kiem_mien', 'PermissionError', 'goc symlink'): PermissionError(13, 'seam'), ('kiem_mien', 'PermissionError', 'goc that'): PermissionError(13, 'seam
+w_dung_muc_walk_bo_chot	w19	GIET	0	96	duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+w_walk_loc_chua_gan	w26	GIET	0	127	provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('passed', [])
+w_rb_bo_chot_chua_gan_w23	w23	GIET	0	1120	kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so P
+w_rb_coi_chua_gan_la_vang_w23	w23	GIET	0	1120	kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so P
+w_rb_bo_chot_chua_gan_w24	w24	GIET	0	1122	kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so 
+w_rb_coi_chua_gan_la_vang_w24	w24	GIET	0	1122	kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so 
+w_rb_bo_chot_chua_gan_w25	w25	GIET	0	1108	cli: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so Permiss
+w_rb_coi_chua_gan_la_vang_w25	w25	GIET	0	1108	cli: readback thu hai chua gan ma bi bo khoi phep dem, hoac an so lam nhanh mien cho qua: {'readback duy nhat co hardlink': ['readback'], 'an so PermissionError o mirror': ['readback'], 'an so Permiss
+w_module_sep_co_dinh	w10	GIET	0	135	dich doc tu dia la sub\t.txt, MODULE_SEP='\\': mong ('passed', []), được ('not_measured', ['symlink'])
+w_v_bo_doi_cheo	w11	GIET	0	50	V sep \ doi cheo: mong True
+w_v_doi_vo_dieu_kien	w11	GIET	0	58	V sep / cam cheo o dich: mong False
+w_v_sep_mac_dinh	w11	GIET	1	84	goi V thieu sep phai TypeError: sep khong co gia tri mac dinh
+w_v_bo_chot_sep_la	w11	GIET	0	75	sep la '' phai nem ValueError neu dung gia tri: True
+w_v_bo_cam_cheo_dich	w11	GIET	0	58	V sep / cam cheo o dich: mong False
+w_v_bo_cam_cheo_thu_muc_chua	w11	GIET	0	66	V sep / cam cheo o thu muc chua: mong False
+w_v_bo_tuyet_doi	w11	GIET	0	46	V tuyet doi: mong False
+w_v_bo_chuan_tac	w11	GIET	0	52	V khong chuan tac: mong False
+w_v_thoat_goc_chi_hai_cham	w11	GIET	0	46	V thoat goc: mong False
+w_v_thoat_goc_chi_tien_to	w11	GIET	0	57	V thoat goc ra dung ..: mong False
+w_v_thoat_goc_tien_to_rong	w11	GIET	0	61	V ten bat dau bang hai cham: mong True
+w_v_bo_c	w11	GIET	0	62	V (c) khong phai tep thuong: mong False
+w_v_quen_thu_muc_chua	w11	GIET	0	47	V len toi goc: mong True
+w_v4_vong_qua_tep_trong	w12	GIET	0	76	v4 thanh phan 'X/danh-gia-gate-output-41.txt' (ntfs)
+w_v4_thu_muc_theo_nen	w12	GIET	0	61	v4 thu muc khac hoa/thuong (ntfs): []
+DOT BIEN TAP: 235/235
+rc=0 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=<p313> -B cong_cu/db_day_du.py . <thư mục ra> w_ m

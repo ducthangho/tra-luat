@@ -1,0 +1,50 @@
+[
+  {
+    "side": "uv",
+    "iteration": 1,
+    "rc": "rc=0",
+    "summary": [
+      "CA TAP: 96/96"
+    ]
+  },
+  {
+    "side": "dc",
+    "iteration": 1,
+    "rc": "rc=1",
+    "summary": [
+      "CA TAP: 85/93"
+    ]
+  },
+  {
+    "side": "uv",
+    "iteration": 2,
+    "rc": "rc=0",
+    "summary": [
+      "CA TAP: 96/96"
+    ]
+  },
+  {
+    "side": "dc",
+    "iteration": 2,
+    "rc": "rc=1",
+    "summary": [
+      "CA TAP: 85/93"
+    ]
+  },
+  {
+    "side": "uv",
+    "iteration": 3,
+    "rc": "rc=0",
+    "summary": [
+      "CA TAP: 96/96"
+    ]
+  },
+  {
+    "side": "dc",
+    "iteration": 3,
+    "rc": "rc=1",
+    "summary": [
+      "CA TAP: 85/93"
+    ]
+  }
+]

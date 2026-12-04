@@ -1,0 +1,1 @@
+DO:a123_thu_tu_va_dinh_dang:labels hai phan tu: mong ('passed', []), được ('not_measured', ['job_lech:136067289163'])

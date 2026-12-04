@@ -1,0 +1,206 @@
+{
+  "source": "inherited generation 1, exact HEAD 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0",
+  "audited": 235,
+  "classification_counts": {
+    "GIET": 235
+  },
+  "crash_flagged": [
+    {
+      "mutation": "m6_bo_BO_SINH",
+      "case": "a104",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 105,
+      "log": "gate/db-day-du/m6_bo_BO_SINH.txt"
+    },
+    {
+      "mutation": "m22_bo_cham_cham",
+      "case": "a204",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 179,
+      "log": "gate/db-day-du/m22_bo_cham_cham.txt"
+    },
+    {
+      "mutation": "m54_yaml_khong_mapping",
+      "case": "a116",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 107,
+      "log": "gate/db-day-du/m54_yaml_khong_mapping.txt"
+    },
+    {
+      "mutation": "m68_bo_thieu_moc",
+      "case": "a103",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 105,
+      "log": "gate/db-day-du/m68_bo_thieu_moc.txt"
+    },
+    {
+      "mutation": "m94_run_khong_mapping",
+      "case": "a118",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 133,
+      "log": "gate/db-day-du/m94_run_khong_mapping.txt"
+    },
+    {
+      "mutation": "m95_job_khong_mapping",
+      "case": "a119",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 127,
+      "log": "gate/db-day-du/m95_job_khong_mapping.txt"
+    },
+    {
+      "mutation": "m96_tap_jobs_khong_mapping",
+      "case": "a119",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 134,
+      "log": "gate/db-day-du/m96_tap_jobs_khong_mapping.txt"
+    },
+    {
+      "mutation": "m97_checkout_khong_list",
+      "case": "a119",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 126,
+      "log": "gate/db-day-du/m97_checkout_khong_list.txt"
+    },
+    {
+      "mutation": "m98_checkout_khong_mapping",
+      "case": "a119",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 134,
+      "log": "gate/db-day-du/m98_checkout_khong_mapping.txt"
+    },
+    {
+      "mutation": "m100_labels_none",
+      "case": "a119",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 129,
+      "log": "gate/db-day-du/m100_labels_none.txt"
+    },
+    {
+      "mutation": "m108_readback_khong_mapping",
+      "case": "a215",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 97,
+      "log": "gate/db-day-du/m108_readback_khong_mapping.txt"
+    },
+    {
+      "mutation": "m109_user_khong_mapping",
+      "case": "a215",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 102,
+      "log": "gate/db-day-du/m109_user_khong_mapping.txt"
+    },
+    {
+      "mutation": "w_listdir_loi_pass",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 8,
+      "assertion_length": 796,
+      "log": "gate/db-day-du/w_listdir_loi_pass.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), '_tep_trong': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_mien': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_tep': ('not_measured', ['UnboundLocalError']), 'kiem_ho_so': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_ho_so mien': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_v4': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_exk_wpvi/godc_hs_o9dwpzz5/pr9001-thu-land-evidence.yaml: không đọc được (UnboundLocalError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_tra_none",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 7,
+      "assertion_length": 527,
+      "log": "gate/db-day-du/w_listdir_loi_tra_none.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': None, '_tep_trong': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'kiem_mien': AttributeError(\"'NoneType' object has no attribute 'items'\"), 'kiem_tep': ('not_measured', ['AttributeError']), 'kiem_ho_so': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'kiem_ho_so mien': AttributeError(\"'NoneType' object has no attribute 'items'\"), 'kiem_v4': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_6kcy0ux7/godc_hs_xtowg4bn/pr9001-thu-land-evidence.yaml: không đọc được (AttributeError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_chi_OSError",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 328,
+      "log": "gate/db-day-du/w_listdir_loi_chi_OSError.txt",
+      "full_output": "DO:w28_listdir_loi:listdir ValueError tai goc provenance: sai o {'_ten': ValueError('seam'), '_tep_trong': ValueError('seam'), 'kiem_mien': ValueError('seam'), 'kiem_tep': ('not_measured', ['ValueError']), 'kiem_ho_so': ValueError('seam'), 'kiem_ho_so mien': ValueError('seam'), 'kiem_v4': ValueError('seam'), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_5_vxv79u/godc_hs_r_ki7jpc/pr9001-thu-land-evidence.yaml: không đọc được (ValueError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_chi_ValueError",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 368,
+      "log": "gate/db-day-du/w_listdir_loi_chi_ValueError.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': PermissionError('seam'), '_tep_trong': PermissionError('seam'), 'kiem_mien': PermissionError('seam'), 'kiem_tep': ('not_measured', ['PermissionError']), 'kiem_ho_so': PermissionError('seam'), 'kiem_ho_so mien': PermissionError('seam'), 'kiem_v4': PermissionError('seam'), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_7jwu6023/godc_hs_2y2857cs/pr9001-thu-land-evidence.yaml: không đọc được (PermissionError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_v_sep_mac_dinh",
+      "case": "w11",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 84,
+      "log": "gate/db-day-du/w_v_sep_mac_dinh.txt"
+    }
+  ],
+  "w06_full_evidence": [
+    {
+      "mutation": "w_goc_ly_do_symlink_khong_hoi_loai",
+      "case": "w27",
+      "class": "GIET",
+      "crash_markers": 0,
+      "assertion_length": 115,
+      "log": "gate/db-day-du/w_goc_ly_do_symlink_khong_hoi_loai.txt",
+      "full_output": "DO:w27_an_so_o_goc:goc tep thuong, khong an so: [['readback'], None, ('not_measured', ['symlink', 'provenance_0'])]\n",
+      "reason": "w27 requires the root-type-specific reason; regular file must not be reported as symlink."
+    },
+    {
+      "mutation": "w_listdir_loi_pass",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 8,
+      "assertion_length": 796,
+      "log": "gate/db-day-du/w_listdir_loi_pass.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), '_tep_trong': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_mien': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_tep': ('not_measured', ['UnboundLocalError']), 'kiem_ho_so': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_ho_so mien': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'kiem_v4': UnboundLocalError(\"cannot access local variable 'st' where it is not associated with a value\"), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_exk_wpvi/godc_hs_o9dwpzz5/pr9001-thu-land-evidence.yaml: không đọc được (UnboundLocalError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_tra_none",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 7,
+      "assertion_length": 527,
+      "log": "gate/db-day-du/w_listdir_loi_tra_none.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': None, '_tep_trong': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'kiem_mien': AttributeError(\"'NoneType' object has no attribute 'items'\"), 'kiem_tep': ('not_measured', ['AttributeError']), 'kiem_ho_so': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'kiem_ho_so mien': AttributeError(\"'NoneType' object has no attribute 'items'\"), 'kiem_v4': AttributeError(\"'NoneType' object has no attribute 'get'\"), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_6kcy0ux7/godc_hs_xtowg4bn/pr9001-thu-land-evidence.yaml: không đọc được (AttributeError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_chi_OSError",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 328,
+      "log": "gate/db-day-du/w_listdir_loi_chi_OSError.txt",
+      "full_output": "DO:w28_listdir_loi:listdir ValueError tai goc provenance: sai o {'_ten': ValueError('seam'), '_tep_trong': ValueError('seam'), 'kiem_mien': ValueError('seam'), 'kiem_tep': ('not_measured', ['ValueError']), 'kiem_ho_so': ValueError('seam'), 'kiem_ho_so mien': ValueError('seam'), 'kiem_v4': ValueError('seam'), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_5_vxv79u/godc_hs_r_ki7jpc/pr9001-thu-land-evidence.yaml: không đọc được (ValueError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    },
+    {
+      "mutation": "w_listdir_loi_chi_ValueError",
+      "case": "w28",
+      "class": "GIET",
+      "crash_markers": 1,
+      "assertion_length": 368,
+      "log": "gate/db-day-du/w_listdir_loi_chi_ValueError.txt",
+      "full_output": "DO:w28_listdir_loi:listdir PermissionError tai goc provenance: sai o {'_ten': PermissionError('seam'), '_tep_trong': PermissionError('seam'), 'kiem_mien': PermissionError('seam'), 'kiem_tep': ('not_measured', ['PermissionError']), 'kiem_ho_so': PermissionError('seam'), 'kiem_ho_so mien': PermissionError('seam'), 'kiem_v4': PermissionError('seam'), 'cli': (2, False)}\nLỖI THAM SỐ: /tmp/godc_tam_7jwu6023/godc_hs_2y2857cs/pr9001-thu-land-evidence.yaml: không đọc được (PermissionError)\n",
+      "reason": "w28 requires the complete API result table and no uncaught exception after listdir raises; the missing handler is the property being tested."
+    }
+  ],
+  "limitation": "Crash regex is a diagnostic, not a classification. Existing m* evidence is preserved; W06 exceptions are the explicitly tested failure handling. No claim that every exception marker is unrelated."
+}

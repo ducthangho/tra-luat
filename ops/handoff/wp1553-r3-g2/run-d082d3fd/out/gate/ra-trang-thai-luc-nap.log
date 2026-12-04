@@ -1,0 +1,14 @@
+== ops/gate_output_doi_chieu_test.py: 5 câu lệnh mức module có thể đụng trạng thái ngoài module
+  31	GAN	sys.dont_write_bytecode = True
+  34	GOI	_s.reconfigure(encoding='utf-8', errors='backslashreplace')
+== .claude/dev/packet_loop_test.py: 286 câu lệnh mức module có thể đụng trạng thái ngoài module
+  115	GOI	_ep_git_co_lap(os.environ)
+  12418	GAN	MUTANTS['m1174_trust_git_env_' + _selector.lower()] = (_ENV1174_ANCHOR, 'return {k: v for k, v in os.environ.items() if k == "' + _selector + '" or (k
+  12422	GAN	MUTANTS['m1174_trust_git_env_' + _artifact.replace('/', '_').replace('-', '_')] = ('not os.path.lexists(root / ".git" / name), "untrusted Git view: " 
+  12428	GAN	MUTANTS['m1174_trust_git_env_shallow'] = (['not os.path.lexists(root / ".git" / name), "untrusted Git view: " + name', '_git_do(root, "rev-parse", "--
+  14076	GAN	MUTANTS['m1174_trust_git_env'] = (_ENV1174_ANCHOR, 'return os.environ.copy()', ['wp1174_admission_candidate_root'])
+  14202	GAN	MUTANTS['m1174_transport_orphan'] = ('try:os.killpg(child.pid,signal.SIGKILL)\n            except ProcessLookupError:pass', 'try:\n                if 
+  20767	GOI	sys.exit(main())
+== ops/land_evidence_nguon_test.py: 2 câu lệnh mức module có thể đụng trạng thái ngoài module
+  28	GAN	sys.dont_write_bytecode = True
+  31	GOI	_s.reconfigure(encoding='utf-8', errors='backslashreplace')

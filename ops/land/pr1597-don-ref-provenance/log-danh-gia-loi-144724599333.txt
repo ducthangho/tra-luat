@@ -1,0 +1,3 @@
+2026-12-04T00:49:13.5412325Z     raise LoiRest(ma, url)
+2026-12-04T00:49:13.5412819Z ci_provenance.LoiRest: REST 502 https://api.github.com/repos/ducthangho/tra-luat/actions/runs/47236944597/attempts/1/jobs?per_page=100&page=1
+2026-12-04T00:49:13.5563131Z ##[error]Process completed with exit code 1.

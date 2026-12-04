@@ -128,18 +128,18 @@ def _lstat(p):
 def _ten(thu_muc):
     """HÀM DUY NHẤT tra tên (wp1553 r3 mục 3.3.2): tên NGUYÊN VĂN các mục của `thu_muc`, từ MỘT lần liệt kê. Người gọi so chuỗi CHÍNH XÁC với kết quả
     này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào.
-    Trả DANH MỤC THÔ {tên: `lstat` | None}, BA trạng thái (review lượt 2 W04): tên vắng khỏi danh mục = không có · None = CÓ mà CHƯA GẮN được với
-    đúng một mục · `lstat` = gắn được (W01: nền `lstat` được nó VÀ không tên nào khác của thư mục được nền đưa tới cùng mục `st_dev`, `st_ino`). Win32
-    mở `x.` ra mục `x`: có cả hai thì CẢ HAI là None, không đoán tên nào thật; hai tên hardlink cùng thư mục và nền không cấp định danh (`st_ino` 0)
-    cũng None. Người gọi KHÔNG được coi None là vắng trước một phép đếm, và lấy loại mục từ CHÍNH `lstat` này (không `lstat` lần hai theo tên)."""
+    Trả DANH MỤC THÔ {tên: `lstat` | None}, BA trạng thái (review lượt 2 W04): tên vắng khỏi danh mục = không có · None = CÓ mà KHÔNG GẮN được với
+    đúng một mục · `lstat` = gắn được. LUẬT GẮN (phương án B, chủ kho chọn sau review lượt 3 W05): định danh của một mục là ĐÃ BIẾT khi `lstat` được
+    và `st_ino` khác 0; tên N gắn được khi và chỉ khi MỌI mục của thư mục có định danh đã biết VÀ không mục nào khác cùng (`st_dev`, `st_ino`) với N.
+    Còn MỘT mục chưa biết định danh ⇒ KHÔNG tên nào của thư mục gắn được, bất kể mục ấy tên gì; hai tên cùng định danh (Win32 mở `x.` ra `x`; hardlink
+    cùng thư mục) ⇒ cả hai None, tên khác không bị ảnh hưởng. Người gọi KHÔNG được coi None là vắng trước một phép đếm, và lấy loại mục từ CHÍNH `lstat` này."""
     try:
         st = dict.fromkeys(os.listdir(thu_muc))
     except (OSError, ValueError):
         return {}
     st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
-    dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values() if s)
-    gan = frozenset(n for n, s in st.items() if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)
-    return {n: s if n in gan else None for n, s in st.items()}
+    dem = collections.Counter((s.st_dev, s.st_ino) if s and s.st_ino else None for s in st.values())   # khoá None đếm các mục CHƯA BIẾT định danh
+    return {n: s if not dem[None] and dem[s.st_dev, s.st_ino] == 1 else None for n, s in st.items()}
 
 
 def chon_provenance(thu_muc, run, attempt, head):

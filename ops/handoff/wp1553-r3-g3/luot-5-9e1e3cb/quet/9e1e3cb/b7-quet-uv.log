@@ -1,0 +1,58 @@
+HOI_QUY 127 · AP_DUNG 102 · KHONG_AP_DUNG 25
+KHONG_AP_DUNG kho:delete_return_214 neo xuat hien 4 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:delete_return_227 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:delete_return_97 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:identity_72_67 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:producer_version_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_97_23 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_97_70 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_complete_102_26 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:reason_complete_99_15 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_any_run neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_no_boundary neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:ref_txt_wild neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_0 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_1 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:set_remove_BO_SINH_2 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_40 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_44 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_45 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_46 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_58 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_59 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_delimiter_8212 neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+KHONG_AP_DUNG kho:token_no_whitespace neo xuat hien 0 lan — ledger: phai co dot bien thay the + ca dich, hoac chung minh chot da bo
+SONG j1:_la_so:96:11 
+SONG j1:_kiem_tep:185:7 
+SONG k3:_kiem_tep:187:7 
+SONG j1:_kiem_tep:190:7 
+SONG j1:_kiem_tep:221:11 
+SONG j1:kiem_mien:340:25 
+SONG j1:kiem_ho_so:349:11 
+SONG i7:doc_danh_gia:77:16 
+SONG g:_thu_muc_dung_ten:309:52 
+SONG e:error:393:25 
+SONG k3:_kiem_tep:203:75 
+SONG j1:kiem_ho_so:363:19 
+SONG j1:kiem_v4:384:51 
+SONG j1:kiem_v4:385:15 
+SONG j1:doc_danh_gia:83:43 
+VO_CAN g:kiem_v4:385:42 HONG w12_v4_ten_chinh_xac HONG:w12_v4_ten_chinh_xac:KeyError: 'bo_sinh~'
+SONG j1:chon_provenance:160:77 
+SONG h2:BO_SINH 
+SONG h2:BO_SINH_V4_PHU 
+SONG h2:PHI_LOI_KHAI 
+SONG h2:TOKEN 
+SONG i4:RE_TOKEN:luong_tu@13 +→* 
+SONG kho:identity_126_7 
+SONG kho:identity_131_7 
+SONG kho:identity_154_11 
+SONG kho:identity_262_25 
+SONG kho:identity_271_11 
+SONG kho:identity_285_19 
+SONG kho:identity_85_11 
+TONG 1029 · GIET 1000 · SONG_SACH 28 · CHI_LOI_VO_CAN 1 · LOI_CHAY 0
+HOAN_TAT neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf", "kho": "6777b1d4fa59f8a2cdca9603bbf86338d440b6656076a0809c55a8c60954a3cd", "manifest": "a16fc28ea33fd59782843fdd4874136759c30aa26a144af57ec95064d31fa83b", "python": "3.13.18", "test": "ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688"}
+rc=0 giay=95 sha=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 lenh=quet_dot_bien.py do … --song-song 2 (hàng đã đo nhận lại qua resume của công cụ; xem b7-quet-tiep.log)

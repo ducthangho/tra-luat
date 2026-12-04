@@ -1,0 +1,11 @@
+# base: 1029 đột biến · {'GIET': 996, 'SONG': 31, 'VO_CAN': 2}
+# head: 1029 đột biến · {'GIET': 1000, 'SONG': 28, 'VO_CAN': 1}
+# khoá nội dung: base 1014 (trùng khoá 9) · head 1014 (trùng khoá 9)
+DOI_HANG	SONG -> GIET	['b:chon_provenance:153:37:ve1'] -> ['b:chon_provenance:153:37:ve1']	["b", "chon_provenance", ["        return (None, (['symlink'] if g0 and stat.S_ISLNK(g0.st_mode) else []) + ['provenance_0'])"], ["        return (None, (['symlink'] if g0 else []) + ['provenance_0'])
+DOI_HANG	VO_CAN -> GIET	['b:kiem_v4:385:15:ve0'] -> ['b:kiem_v4:385:15:ve0']	["b", "kiem_v4", ["            if d is None or BO_SINH.get(d['bo_sinh']) != 'v4':"], ["            if BO_SINH.get(d['bo_sinh']) != 'v4':"]]
+DOI_HANG	SONG -> GIET	['c2:_ten:139:8'] -> ['c2:_ten:139:8']	["c2", "_ten", ["        return {}"], ["        pass"]]
+DOI_HANG	SONG -> GIET	['f:_ten:139:8'] -> ['f:_ten:139:8']	["f", "_ten", ["        return {}"], ["        return None"]]
+# nối được 1014 khoá: {('GIET', 'GIET'): 996, ('SONG', 'GIET'): 3, ('VO_CAN', 'GIET'): 1, ('SONG', 'SONG'): 28, ('VO_CAN', 'VO_CAN'): 1}
+# CHI_BASE (không còn đối ứng ở head): 0 · {}
+# CHI_HEAD (mã mới hoặc viết lại): 0 · {}
+# sổ cái: 0 đột biến chỉ có ở base · 0 khoá không có đối ứng cùng toán tử cùng hàm ở head

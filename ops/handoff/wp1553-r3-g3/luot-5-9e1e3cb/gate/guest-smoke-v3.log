@@ -1,0 +1,21 @@
+Loading, please wait...
+Starting systemd-udevd version 257.13-1~deb13u1
+Begin: Loading essential drivers ... done.
+Begin: Running /scripts/init-premount ... done.
+Begin: Mounting root file system ... Begin: Running /scripts/local-top ... done.
+Begin: Running /scripts/local-premount ... done.
+Warning: fsck not present, so skipping root file system
+done.
+Begin: Running /scripts/local-bottom ... done.
+Begin: Running /scripts/init-bottom ... done.
+FILESYSTEM ext2/ext3 /tmp
+FILESYSTEM ext2/ext3 /workspace/scratch/wp1553-g2.u7oxOp
+NATIVE MOUNT / ext4
+3.12.10 6.0.3 ctypes and loopback 1/1
+3.13.18 6.0.3 ctypes and loopback 1/1
+WP1553 guest preflight passed
+WP1553_GUEST_EXIT=0
+[   18.536083] sysrq: Power Off
+[   18.544556] reboot: Power down
+[   18.546355] I/O error, dev vda, sector 294616 op 0x0:(READ) flags 0x80700 phys_seg 4 prio class 2
+[   18.547337] I/O error, dev vda, sector 294616 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2

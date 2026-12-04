@@ -1,0 +1,2 @@
+{"p312": {"ca_dat": 1864, "ca_ap_dung": 1864, "ca_goi": 1902, "ca_bo_qua": 38, "dot_bien_luot": 2071, "dot_bien_giet": 2129, "dot_bien_do": 1, "dot_bien_bo_qua": 1, "dot_bien_ke_hoach": 2131, "dot_bien_da_xep": 2131}, "p313": {"ca_dat": 1864, "ca_ap_dung": 1864, "ca_goi": 1902, "ca_bo_qua": 38, "dot_bien_luot": 2071, "dot_bien_giet": 2129, "dot_bien_do": 1, "dot_bien_bo_qua": 1, "dot_bien_ke_hoach": 2131, "dot_bien_da_xep": 2131}}
+66/66 việc hoàn tất; không có lỗi ngoài ngoại lệ r1187_spec_packet_type đã biết.

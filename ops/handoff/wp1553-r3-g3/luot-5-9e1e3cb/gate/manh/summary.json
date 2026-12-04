@@ -1,0 +1,347 @@
+{
+  "jobs": 66,
+  "head_sha": "9e1e3cba6550caf0f14eb783b553a36cca4ab2c0",
+  "p312": {
+    "counts": {
+      "ca_dat": 1864,
+      "ca_ap_dung": 1864,
+      "ca_goi": 1902,
+      "ca_bo_qua": 38,
+      "dot_bien_luot": 2071,
+      "dot_bien_giet": 2129,
+      "dot_bien_do": 1,
+      "dot_bien_bo_qua": 1,
+      "dot_bien_ke_hoach": 2131,
+      "dot_bien_da_xep": 2131
+    },
+    "native_skips": [
+      [
+        "wp1342_native_lock_names",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_drift",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_cha_chet_sau_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_create",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_boot_stable",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_cha_chet_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_boot_failclosed",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_query_loi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_refuse",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_symlink",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_breakaway_tuong_minh",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_read",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_held",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_breakaway_ngam",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_volume_junction",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_bindings",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_abi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_long",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "luong_canonical_chay_that",
+        "chỉ đo lệnh pwsh trên Windows"
+      ],
+      [
+        "wp1342_native_swap_ancestor",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_thuan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_metadata_drift",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_han",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_noinherit",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_ok",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_mo_coi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_symlink_file",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_hardlink",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_treo_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_acl",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_khong_ke_thua",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_lock_exclusive",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_fingerprint",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_loi_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_lock_noinherit",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_nonfile",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_loi_sau_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ]
+    ],
+    "mutation_skips": [
+      "luong_canonical_chay_that_dao_os_name"
+    ]
+  },
+  "p313": {
+    "counts": {
+      "ca_dat": 1864,
+      "ca_ap_dung": 1864,
+      "ca_goi": 1902,
+      "ca_bo_qua": 38,
+      "dot_bien_luot": 2071,
+      "dot_bien_giet": 2129,
+      "dot_bien_do": 1,
+      "dot_bien_bo_qua": 1,
+      "dot_bien_ke_hoach": 2131,
+      "dot_bien_da_xep": 2131
+    },
+    "native_skips": [
+      [
+        "wp1342_native_lock_names",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_drift",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_cha_chet_sau_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_create",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_boot_stable",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_cha_chet_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_boot_failclosed",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_query_loi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_refuse",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_symlink",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_breakaway_tuong_minh",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_read",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_update_held",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_breakaway_ngam",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_volume_junction",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_persist_bindings",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_abi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_long",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "luong_canonical_chay_that",
+        "chỉ đo lệnh pwsh trên Windows"
+      ],
+      [
+        "wp1342_native_swap_ancestor",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_thuan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_metadata_drift",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_han",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_noinherit",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_ok",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_mo_coi",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_symlink_file",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_hardlink",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_treo_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_acl",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_khong_ke_thua",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_lock_exclusive",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_fingerprint",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_loi_truoc_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_lock_noinherit",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_seed_nonfile",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ],
+      [
+        "wp1342_native_job_loi_sau_gan",
+        "ca native Windows (kernel32) — nền Linux không đo, KHÔNG tính đạt"
+      ]
+    ],
+    "mutation_skips": [
+      "luong_canonical_chay_that_dao_os_name"
+    ]
+  },
+  "errors": []
+}

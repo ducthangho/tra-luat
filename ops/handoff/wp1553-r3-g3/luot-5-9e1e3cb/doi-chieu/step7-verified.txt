@@ -1,0 +1,6 @@
+{"moc": "f40e2f4", "khoa_noi": 899, "giet_sang_khac": [], "so_luong_lech": [], "chi_o_ung_vien_khong_tuong_duong": [], "sổ_cái_mất_neo": "# sổ cái: 46 đột biến chỉ có ở base · 0 khoá không có đối ứng cùng toán tử cùng hàm ở head"}
+{"moc": "4ff8491", "khoa_noi": 950, "giet_sang_khac": [], "so_luong_lech": [], "chi_o_ung_vien_khong_tuong_duong": [], "sổ_cái_mất_neo": "# sổ cái: 57 đột biến chỉ có ở base · 8 khoá không có đối ứng cùng toán tử cùng hàm ở head"}
+{"moc": "7991e83", "khoa_noi": 952, "giet_sang_khac": [], "so_luong_lech": [], "chi_o_ung_vien_khong_tuong_duong": [], "sổ_cái_mất_neo": "# sổ cái: 68 đột biến chỉ có ở base · 9 khoá không có đối ứng cùng toán tử cùng hàm ở head"}
+{"moc": "b866b42", "khoa_noi": 979, "giet_sang_khac": [], "so_luong_lech": [], "chi_o_ung_vien_khong_tuong_duong": [], "sổ_cái_mất_neo": "# sổ cái: 35 đột biến chỉ có ở base · 0 khoá không có đối ứng cùng toán tử cùng hàm ở head"}
+{"moc": "432b8cb", "khoa_noi": 1014, "giet_sang_khac": [], "so_luong_lech": [], "chi_o_ung_vien_khong_tuong_duong": [], "sổ_cái_mất_neo": "# sổ cái: 0 đột biến chỉ có ở base · 0 khoá không có đối ứng cùng toán tử cùng hàm ở head"}
+Đối chiếu 5/5 mốc, sổ đột biến không GIET 29/29.

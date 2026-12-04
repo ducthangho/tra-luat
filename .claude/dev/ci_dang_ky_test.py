@@ -1326,7 +1326,8 @@ def _pid_song(pid, pgid=None, moc=None):
 def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_doi=None, *, bien_tam=None):
     """M2+M3: một bộ, một subprocess, BẢN SAO env có TMPDIR/TEMP/TMP riêng; không đụng
     `os.environ`/cwd của cha. Trả `(rc, ban_in, loi_ha_tang)`; `loi_ha_tang` khác None ⇒ ĐỎ.
-    #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy."""
+    #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy.
+    `bien_tam` is an optional child-only variable set to the private temp path."""
     tam, posix, moc = pathlib.Path(tempfile.mkdtemp(prefix="bo-", dir=goc_tam)), os.name != "nt", os.urandom(8).hex()
     env = dict(os.environ, TMPDIR=str(tam), TEMP=str(tam), TMP=str(tam), **{BIEN_MOC: moc})
     env = {k: v for k, v in {**env, **(env_doi or {})}.items() if v is not None}
@@ -1371,7 +1372,8 @@ def _chay_that(path, goc_tam=None, che_do=DAY_DU):
             raise ValueError("WP1633 cần thư mục tạm tuyệt đối bên ngoài checkout")
         keygen = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
         return _chay_co_lap([sys.executable, "-I", "-B", path], goc_tam=parent,
-                            env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen},
+                            env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen,
+                                     "PYTHON_COLORS": "0", "NO_COLOR": "1", "FORCE_COLOR": None},
                             bien_tam="WP1633_TEMP")
     return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env_theo_che_do(path, che_do))
 

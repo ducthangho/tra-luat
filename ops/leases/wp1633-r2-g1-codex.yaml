@@ -52,3 +52,4 @@ write_set:
 effective_write_set:
 - ops/wp1633_wire_control_test.py
 windows_machine: ASUS-LAPTOP
+da_bi_thay_the: wp1633-r3-g2-codex

@@ -2187,7 +2187,7 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
     ("w_dung_muc_nhan_dinh_danh_0", "if s and s.st_ino else None for s", "if s else None for s", "w22"),
     *((f"w_an_so_{k}_{c}", cu, moi, c) for c in ("w13", "w14", "w15", "w16", "w18", "w19", "w21", "w23", "w24", "w25") for k, cu, moi in (   # W05, đăng ký RIÊNG từng đường vào
         ("chi_loai_chinh_no", "s if not dem[None] and dem[", "s if s and s.st_ino and dem["),   # ẩn số chỉ loại chính tên mang nó (= mã b866b42)
-        ("dung_thu_mot", "s if not dem[None] and dem[", "s if dem[None] < 2 and dem["),   # dung thứ MỘT mục chưa biết định danh
+        ("dung_thu_mot", "s if not dem[None] and dem[", "s if s and s.st_ino and dem[None] < 2 and dem["),   # dung thứ MỘT mục chưa biết định danh (mục ấy vẫn None: không để đột biến chết vì crash)
         ("ino_0_la_dinh_danh", "if s and s.st_ino else None for s", "if s else None for s")) if c != "w19" or k[0] == "i"),   # w19: vòng walk tự đòi mọi tên gắn được, chỉ đột biến thứ ba đổi được kết luận
     ("w_goc_ve_pathlib_provenance", "    if not g0 or not stat.S_ISDIR(g0.st_mode):\n        return None, ([\"symlink\"] if g0 and stat.S_ISLNK(g0.st_mode) else [])",   # vai gốc: ba guard quay về `pathlib`, mỗi chỗ một đột biến
      "    if thu_muc.is_symlink() or not thu_muc.is_dir():\n        return None, ([\"symlink\"] if thu_muc.is_symlink() else [])", "w27"),

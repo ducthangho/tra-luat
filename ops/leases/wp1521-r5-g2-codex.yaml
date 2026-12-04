@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 10,
+    "executor_attempts": 15,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -88,7 +88,7 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 6,
+  "attempts_used": 10,
   "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm; 2026-12-04: nâng trần 7→8 cho đúng P2 connector (Windows PermissionError), sau đó review hẹp lượt 5; M5 push thêm tối đa 2",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 10,
+      "len": 15,
       "lan": [
         {
           "tu": 3,
@@ -139,6 +139,12 @@
           "len": 10,
           "ly_do": "Tiếp tục xử lý lỗi Windows của N2 #1521 theo write set đã duyệt. Trần lời gọi Codex theo ADR-0055 và checkpoint M5 giữ theo thẩm quyền riêng.",
           "nguon": "ducthangho, chỉ thị trực tiếp trong phiên điều phối Codex 2026-12-04: Nâng trần lên 10, làm tiếp đến khi xanh"
+        },
+        {
+          "tu": 10,
+          "len": 15,
+          "ly_do": "Lượt 9 và 10 thoát lúc khởi động, stdout 0 byte, worktree H6 sạch. Tiếp tục theo phạm vi bản vá Windows đã duyệt và cách đếm ADR-0055.",
+          "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đọc kỹ skill, launcher, nâng trần 15 rồi chạy"
         }
       ]
     },

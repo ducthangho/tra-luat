@@ -2065,7 +2065,7 @@ K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", 
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport", "unsafe-duyet-loi", "unsafe-stat-loi")
-K5_1521 += tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
+K5_1521 += ("ten-fixture-windows",) + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
 
 
 def ca_wp1521():
@@ -2263,8 +2263,54 @@ def tao_symlink_1521(p, dich, thu_muc=False):
         raise
 
 
+def ten_fixture_windows_1521():
+    """Kiểm các literal ở vị trí đường dẫn của fixture K5, kể cả hai bảng chọn theo chỉ số."""
+    import ast
+    import inspect
+
+    def chuoi(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            yield n.value
+        elif isinstance(n, ast.IfExp):
+            if ast.unparse(n.test) != "os.name != 'nt'":
+                yield from chuoi(n.body)
+            yield from chuoi(n.orelse)
+        elif isinstance(n, ast.Subscript):
+            yield from chuoi(n.value)
+        elif isinstance(n, ast.Dict):
+            for v in n.values: yield from chuoi(v)
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "split":
+            yield from chuoi(n.func.value)  # dấu phân cách của git rev:path không phải tên tệp
+        else:
+            for con in ast.iter_child_nodes(n):
+                yield from chuoi(con)
+
+    def duong_dan(n):
+        if isinstance(n, ast.Assign) and any(isinstance(v, ast.Name) and v.id in {"tm", "hd", "co_dinh", "q", "p"} for v in n.targets):
+            return [n.value]
+        if isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name) and n.target.id == "tm":
+            return [n.value]
+        if isinstance(n, ast.For) and isinstance(n.target, ast.Name) and n.target.id == "p":
+            return [n.iter]
+        if isinstance(n, ast.BinOp) and (isinstance(n.op, ast.Div) or
+                (isinstance(n.op, ast.Add) and isinstance(n.left, ast.Name) and n.left.id == "tm")):
+            return [n.right]
+        if isinstance(n, ast.Call):
+            if isinstance(n.func, ast.Attribute) and n.func.attr in {"Path", "with_name"}: return n.args
+            if isinstance(n.func, ast.Name) and n.func.id == "ghi": return n.args[:1]
+        return []
+
+    cay = ast.parse(inspect.getsource(thu_k5_1521))
+    ten = {phan for n in ast.walk(cay) for d in duong_dan(n) for s in chuoi(d)
+           for phan in re.split(r"[/\\]", s) if phan not in ("", ".", "..")}
+    thiet_bi = re.compile(r"(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", re.I | re.ASCII)
+    return bool(ten) and all(
+        ":" not in x and not x.endswith((" ", ".")) and not thiet_bi.fullmatch(x.split(".", 1)[0].rstrip(" ")) for x in ten)
+
+
 def thu_k5_1521(t):
     global _DOC_1460, _DUYET_1460, _LSTAT_1460
+    if t == "ten-fixture-windows": return ten_fixture_windows_1521()
     if t.startswith("doc-thu-muc-"):
         # Chạy SAU con_1521 nạp module: tiêm đúng lần đọc thư mục f.json, kể cả trên Linux.
         loai, doc, da_nem = t.removeprefix("doc-thu-muc-"), _DOC_1460, []
@@ -2347,19 +2393,19 @@ def thu_k5_1521(t):
         for p in (*co_dinh, hd, "ngoai"): ghi(p)
         if t == "thu-muc-khac": ghi("ops/specs/wp1460-r1/hop_dong/f.json")
         if t in ("symlink-0", "symlink-1"): shutil.copytree(k / (tm if t == "symlink-0" else "ops/specs/wp1460-r1"), k / "dich")
-        if t == "goc-mode-4": ghi(tm + "/con")
+        if t == "goc-mode-4": ghi(tm + "/nhanh")
         git("init", "-q"); goc = commit(); dau = goc
         if t in tuple("goc-mode-" + str(i) for i in range(13)):
-            q = (hd, *co_dinh, tm + "/con", tm, "ops/specs/wp1460-r1", "ops/specs", "ops", ".claude", ".claude/dev", ".github", ".github/workflows")[int(t.split("-")[-1])]
+            q = (hd, *co_dinh, tm + "/nhanh", tm, "ops/specs/wp1460-r1", "ops/specs", "ops", ".claude", ".claude/dev", ".github", ".github/workflows")[int(t.split("-")[-1])]
             blob = git("rev-parse", goc + ":" + hd)
             git("rm", "-r", "--cached", "--ignore-unmatch", q)
             git("update-index", "--add", "--cacheinfo", "120000," + blob + "," + q)
             git("commit", "-qm", "fixture mode"); goc = git("rev-parse", "HEAD"); dau = goc
         if t == "goc-executable":
             git("update-index", "--chmod=+x", hd); git("commit", "-qm", "fixture executable"); goc = git("rev-parse", "HEAD"); dau = goc
-        if t == "symlink-4": (k / tm / "con").mkdir()
+        if t == "symlink-4": (k / tm / "nhanh").mkdir()
         if t.startswith("symlink-"):
-            vi = int(t.split("-")[1]); q = k / (tm, "ops/specs/wp1460-r1", "ops/specs", "ops", tm + "/con", hd, *co_dinh, ".claude", ".claude/dev", ".github", ".github/workflows", ".", ".", tm + "/treo")[vi]
+            vi = int(t.split("-")[1]); q = k / (tm, "ops/specs/wp1460-r1", "ops/specs", "ops", tm + "/nhanh", hd, *co_dinh, ".claude", ".claude/dev", ".github", ".github/workflows", ".", ".", tm + "/treo")[vi]
             if vi in (13, 14):
                 q = pathlib.Path(td, "alias"); tao_symlink_1521(q, k if vi == 13 else pathlib.Path(td), True); k = q if vi == 13 else q / "kho"
             else:
@@ -2409,7 +2455,7 @@ def thu_k5_1521(t):
         if t == "duong-cha": tm += "/../hop_dong"
         if t == "duong-ngoai": tm = str(pathlib.Path(td, "hop_dong")); pathlib.Path(tm).mkdir(); pathlib.Path(tm, "f").write_bytes(b"x")
         thu_muc = k / tm
-        if t == "kho-cha": (k / "con").mkdir(); k = k / "con" / ".."  # thu_muc KHÔNG chứa .., chỉ kho chứa
+        if t == "kho-cha": (k / "nhanh").mkdir(); k = k / "nhanh" / ".."  # thu_muc KHÔNG chứa .., chỉ kho chứa
         spy, log = pathlib.Path(td, "spy.py"), pathlib.Path(td, "argv.jsonl")
         full = DAU_RA_LENH_KIEM.encode(); lines = full.splitlines(keepends=True); thuong = lines[0] + lines[-1]
         spy.write_text("import sys,json,pathlib\na=sys.argv[1:]\nwith open(" + repr(str(log)) + ", 'a') as f: f.write(json.dumps(a)+'\\n')\nb=" + repr(full) + " if '--dot-bien' in a else " + repr(thuong)
@@ -3304,6 +3350,7 @@ DOT_BIEN_WP1460 += [("wp1521-loi-goc-" + t, ((cu, 'pass'),), "wp1521-k3-" + t, "
 DOT_BIEN_WP1460 += [("wp1521-mien-RecursionError-truc-" + x, (('ten.startswith("wp1460-con-khong-vo-") and type(e) is RecursionError', 'type(e) is RecursionError'),), "wp1521-loi-RecursionError-truc-" + x, "GIET") for x in ("dau-job", "bien-nhan-xanh")]
 
 DOT_BIEN_WP1460 += [
+    ("wp1521-ten-fixture-windows", (('ghi(tm + "/nhanh")', 'ghi(tm + "/con")'),), "wp1521-k5-ten-fixture-windows", "GIET"),
     ("wp1521-cache-loi-chia-se", (('    M._NHO_1460.update(_NHO_1460)', '    M._NHO_1460.update(_NHO_1460); M._LOI_KHE_1460.update(_LOI_KHE_1460)'),), "wp1521-k3-cache-ban-sao", "GIET"),
     ("wp1521-symlink-thieu-transport", (('{bao} {err[-120:]}', '{err[-120:]}'),), "wp1521-k5-symlink-thieu-transport", "GIET"),
     ("wp1521-nem-loi-chung", (('if not chap_nhan(e): raise e', 'if False: raise e'),), "wp1521-loi-k5-ngoai", "GIET"),

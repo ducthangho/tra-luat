@@ -86,6 +86,8 @@ HELP_D = "(D1–D4 + D2b #1236, không state)"
 V2 = 'def cmd_kiem_merge_v2(a, state_dir):\n    thieu = []\n    _dk("K0 a", None, thieu)\n    _dk("K8 b", None, thieu)'
 PHU = 'def _phu_wp1610(*a):\n    a[0].append("D5 moi")'
 PHU2 = 'def _phu2_wp1610(ds):\n    ds.append("D2c moi")'
+PHU3 = 'def _phu3a_wp1610(ds):\n    _phu3b_wp1610(ds)\n\n\ndef _phu3b_wp1610(ds2):\n    ds2.append("D2c moi")'
+SO = "    so = lambda v: type(v) is int and v >= 1  # noqa: E731\n"
 
 
 def kdd(ly_do):
@@ -207,6 +209,15 @@ CA = [
     ("C87", "R1", "danh sách thiếu làm toán hạng của not", sua(PL, D2, "        if not thieu:\n            pass\n" + D2), kdd("ngoài danh sách cho phép"), ("M81",)),
     ("C88", "R2", "cùng một lời khai lệch hai lần trong một nguồn", moi("Thử: K0–K7 một.\n\nLại: K0–K7 hai."), hai(("R2", CA_MOI), co="`K0–K7` (2 lần)"), ("M82",)),
     ("C89", "R4", "tệp tuỳ chọn AGENTS.md vắng", xoa("AGENTS.md"), xanh(nguon=-1), ("M83",)),
+    # ---- thêm sau review lượt 4: tám dạng mà một bản thi công nới danh sách cho phép của R1 (hay bỏ bọc dấu huyền) thì lọt im lặng
+    ("C90", "R1", "thieu.append trong hàm lồng của cổng D", sua(PL, SO, SO + '    def _them_wp1610():\n        thieu.append("D5 moi")\n'), lech("D", "'D5'"), ("M84",)),
+    ("C91", "R1", "_dk có nhãn trong hàm được lần theo (_d2b)", sua(PL, D2B, '        _dk("D2c moi", None, thieu)\n' + D2B), lech("D", "'D2c'"), ("M85",)),
+    ("C92", "R1", "_dk có nhãn, ghi vào danh sách khác", sua(PL, DK0, DK0 + '    _dk("K8 moi", k0, kq_wp1610 := [])\n'), lech("K", "'K8'"), ("M86",)),
+    ("C93", "R2", "liệt kê có nhãn bọc dấu huyền", moi("Thử: `K0`, `K1`, `K2`, `K3`."), mot("`K0`, `K1`, `K2`, `K3`"), ("M87",)),
+    ("C94", "R1", "chuyền danh sách thiếu qua ba tầng hàm", nhieu(sua(PL, D2B, "        _phu3a_wp1610(thieu)\n" + D2B), them(PL, PHU3)), lech("D", "'D2c'"), ("M88",)),
+    ("C95", "R1", "chuyền danh sách thiếu cho hàm lồng", sua(PL, SO, SO + '    def _them_wp1610(ds):\n        ds.append("D5 moi")\n    _them_wp1610(thieu)\n'), kdd("ngoài danh sách cho phép"), ("M89",)),
+    ("C96", "R1", "_dk làm đối số của một lời gọi khác", sua(PL, DK0, DK0 + '    functools.partial(_dk, "K8 moi", k0)([])\n'), kdd("ngoài lời gọi trực tiếp"), ("M90",)),
+    ("C97", "R1", "bí danh của thieu.append", sua(PL, D2, '        them = thieu.append\n        them("D5 moi")\n' + D2), kdd("ngoài danh sách cho phép"), ("M91",)),
     # ---- tích hợp
     ("C84", "TH", "cây đã làm, nguyên trạng", lambda d: None, xanh(), ("M13", "M15", "M17", "M19", "M20", "M21", "M22", "M28", "M31", "M35", "M42", "M45", "M60")),
 ]
@@ -279,6 +290,7 @@ def db(*cap):
 BO2 = "\n                        "
 BO1 = "\n                    "
 # (mã, luật, mệnh đề bị gỡ, phép thay trên nguồn nguyên mẫu)
+RAISE = '            raise KhongDo(f"{cho}: danh sách thiếu {ds} được dùng theo cách ngoài danh sách cho phép")'
 DOT_BIEN = [
     ("M01", "R1", "không đo được thì trả sạch", db('print(f"chot-khop-ma: KHÔNG ĐO ĐƯỢC: {ex}", file=sys.stderr)\n        return RC_ADR', 'print(f"chot-khop-ma: sạch — {ex}")\n        return RC_OK')),
     ("M02", "R1", "thiếu add_parser hay set_defaults thì lấy mặc định", db('    if set(helps) != lenh_cong or set(fn) != lenh_cong:\n        raise KhongDo("thiếu add_parser hoặc set_defaults(fn=…) của một cổng")',
@@ -295,7 +307,7 @@ DOT_BIEN = [
     ("M12", "R1", "_dk nhãn rỗng ghi vào danh sách thiếu thì bỏ qua", db('raise KhongDo(f"{cho}: {GOM} nhãn rỗng mà ghi vào danh sách thiếu")', "pass")),
     ("M13", "R1", "_dk nhãn rỗng luôn là không đo được", db("            if n.args[0].value:\n", "            if True:\n")),
     ("M14", "R1", "nhãn phải có dấu cách theo sau", db(r'RE_NHAN_DAU = re.compile(r"([A-Z][0-9]+[a-z]?)(?: |\Z)")', 'RE_NHAN_DAU = re.compile(r"([A-Z][0-9]+[a-z]?) ")')),
-    ("M15", "R1", "nhãn của _dk không vào tập chốt", db("            if n.args[0].value:\n", "            if False:\n")),
+    ("M15", "R1", "coi mọi nhãn của _dk là rỗng: lời gọi chuyền danh sách thiếu thành không đo được", db("            if n.args[0].value:\n", "            if False:\n")),
     ("M16", "R1", "gom mọi chuỗi hằng mở bằng nhãn, không theo lời gọi", db("        cho = f\"{ten} dòng {getattr(n, 'lineno', '?')}\"\n",
                                                                      "        cho = f\"{ten} dòng {getattr(n, 'lineno', '?')}\"\n        if isinstance(n, ast.Constant) and isinstance(n.value, str) and (m0 := RE_NHAN_DAU.match(n.value)) and m0.group(1)[0] == chu:\n            nhan.add(m0.group(1))\n")),
     ("M17", "R1", "không gom nhãn từ append/extend", db("                _nhan(_chuoi_dau(ong.args[0]), chu, cho, nhan)\n", "")),
@@ -366,6 +378,15 @@ DOT_BIEN = [
     ("M81", "R1", "cho phép danh sách thiếu làm toán hạng của not", db("if isinstance(n.ctx, ast.Load) and isinstance(cha, ast.If) and cha.test is n:", "if isinstance(n.ctx, ast.Load) and (isinstance(cha, ast.If) and cha.test is n or isinstance(cha, ast.UnaryOp) and isinstance(cha.op, ast.Not)):")),
     ("M82", "R2", "dòng R2 không ghi số lần", db("`{nv}` ({so} lần) không bằng", "`{nv}` không bằng")),
     ("M83", "R4", "tệp gốc tuỳ chọn thành bắt buộc", db('if (root / t).exists() or (root / t).is_symlink()]', "if True]")),
+    ("M84", "R1", "bỏ qua danh sách thiếu nằm trong hàm lồng", db("    cha_cua = {id(n): c for n, c in nut}\n", "    cha_cua = {id(n): c for n, c in nut}\n    nong = {id(x) for x, _ in _duyet(ham[ten], vao_ham_long=False)}\n",
+                                                               "        elif isinstance(n, ast.Name) and n.id == ds:\n", "        elif isinstance(n, ast.Name) and n.id == ds and id(n) in nong:\n")),
+    ("M85", "R1", "chỉ gom _dk trong hàm cổng, bỏ qua _dk trong hàm được lần theo", db("isinstance(n.func, ast.Name) and n.func.id == GOM:", 'isinstance(n.func, ast.Name) and n.func.id == GOM and ten.startswith("cmd_"):')),
+    ("M86", "R1", "nhãn của _dk chỉ tính khi lời gọi chuyền danh sách thiếu", db("            if n.args[0].value:\n", "            if n.args[0].value and any(isinstance(x, ast.Name) and x.id == ds for x in n.args):\n")),
+    ("M87", "R2", "liệt kê không nhận nhãn bọc dấu huyền", db('RE_NHAN = re.compile(rf"{TRAI}{BOC}([KD])([0-9]+)([a-z]?){BOC}{PHAI}")', 'RE_NHAN = re.compile(rf"{TRAI}([KD])([0-9]+)([a-z]?){PHAI}")')),
+    ("M88", "R1", "chỉ lần theo danh sách thiếu hai tầng hàm", db("    if (ten, ds) in da_xem:\n", "    if (ten, ds) in da_xem or len(da_xem) >= 3:\n")),
+    ("M89", "R1", "chuyền danh sách thiếu cho hàm không phải mức module thì bỏ qua", db(RAISE, "            if isinstance(cha, ast.Call) and isinstance(cha.func, ast.Name) and n in cha.args:\n                continue\n" + RAISE)),
+    ("M90", "R1", "_dk làm đối số của một lời gọi khác thì bỏ qua", db("            if not (isinstance(cha, ast.Call) and cha.func is n):", "            if not isinstance(cha, ast.Call):")),
+    ("M91", "R1", "thuộc tính append/extend của danh sách thiếu không được gọi thì bỏ qua", db(RAISE, '            if isinstance(cha, ast.Attribute) and cha.attr in ("append", "extend"):\n                continue\n' + RAISE)),
     ("M78", "R5", "bỏ R5 ở protocol", db('for ten in (f"{TEP_CONG}#help:{lenh}", PROTO):', 'for ten in (f"{TEP_CONG}#help:{lenh}",):')),
 ]
 

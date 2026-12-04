@@ -1,0 +1,27 @@
+$ sha256sum wp1553-r3-b866b42.bundle  (30824 byte)
+728e6e4ea2f2dbb546c294e59f7034c4724f69a6bfaa62fec356763f4b0c85ab  -
+$ git bundle verify (trong kho executor)
+wp1553-r3-b866b42.bundle is okay
+The bundle contains this ref:
+b866b426e8b8ac4b5c2c6bbe13460263377e29ea refs/heads/claude/wp1553-r3-g1
+The bundle requires this ref:
+f40e2f4885c5f3425504470fcc3355bb1be33ca4 
+The bundle uses this hash algorithm: sha1
+rc=0
+$ nhập vào kho MỚI chỉ có master của kho executor (9e8e638: chứa base, KHÔNG chứa ứng viên), lưu ở refs/heads/nen
+truoc khi nhap: cat-file b866b42 => fatal: git cat-file: could not get object info
+base la to tien cua nen: co
+rc fetch=0
+$ git rev-parse nhánh, tree, ~3 (7991e83), ~6 (4ff8491), ~7 (base)
+b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+da301747ee95dba46c98d81f56a8c94606464143
+7991e8301d847dd0c472f154c8ef1af3988244f4
+4ff8491cdfec97a9294a351a9c37314ba22ec0f3
+f40e2f4885c5f3425504470fcc3355bb1be33ca4
+b866b426e cef95333a wp1553 r3: đột biến riêng cho vế "lstat lỗi từ lần gọi 2" của w20
+cef95333a dc6f8220c wp1553 r3: ca `chinh_goc` — đích symlink chuẩn hoá ra chính gốc
+dc6f8220c 7991e8301 wp1553 r3: vá W04 — danh mục tên ba trạng thái, không coi tên chưa gắn là v
+7991e8301 90eeb2648 fix(gate-output): wp1553 r3 — nền không cấp định danh (st_ino 0) thì không tê
+90eeb2648 3fae4481a test(gate-output): wp1553 r3 — W01 qua CLI kiem-ho-so có ca và lượt đột biến r
+3fae4481a 4ff8491cd fix(gate-output): wp1553 r3 — review lượt 1: gắn tên với đúng mục, tách ca 
+4ff8491cd f40e2f488 wp1553 r3 g1: một luật symlink (V) cho D2b và module đợt A, quyết định không

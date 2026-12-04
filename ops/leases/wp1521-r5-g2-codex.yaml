@@ -167,9 +167,18 @@
     {
       "push": "them_2",
       "tu": "f670b3391c151d9aa26ae4f776639f8e941cb561",
-      "den": "H6 (chưa có)",
+      "den": "185850436cc2aef1a88f5ebe4f52066b756f22d1",
       "dieu_kien": "gate trước push đạt trên đúng H6 + review hẹp approve + audit exact-H6 của chủ kho đã đọc lại",
       "nguon": "owner direct message in debt coordinator session 2026-12-04 (cùng câu với nang_tran lượt 8)"
+    },
+    {
+      "push": "them_3",
+      "tu": "185850436cc2aef1a88f5ebe4f52066b756f22d1",
+      "den": null,
+      "trang_thai": "duyet_chua_dung",
+      "ly_do": "Ngoại lệ M5 riêng cho PR #1607 để vá fixture Windows K5.",
+      "dieu_kien": "Review offline approve, gate trước push đạt và audit exact-head do chủ kho đăng được đọc lại, cùng neo đúng SHA mới.",
+      "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Tôi duyệt ngoại lệ,  làm theo quy trình"
     }
   ]
 }

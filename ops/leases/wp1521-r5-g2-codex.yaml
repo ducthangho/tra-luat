@@ -88,7 +88,7 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 10,
+  "attempts_used": 15,
   "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm; 2026-12-04: nâng trần 7→8 cho đúng P2 connector (Windows PermissionError), sau đó review hẹp lượt 5; M5 push thêm tối đa 2",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
@@ -186,5 +186,18 @@
       "dieu_kien": "Review offline approve, gate trước push đạt và audit exact-head do chủ kho đăng được đọc lại, cùng neo đúng SHA mới.",
       "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Tôi duyệt ngoại lệ,  làm theo quy trình"
     }
-  ]
+  ],
+  "executor_startup_block": {
+    "head": "185850436cc2aef1a88f5ebe4f52066b756f22d1",
+    "attempts": {
+      "11": "1851d9e0",
+      "12": "3944518d",
+      "13": "39307ab0",
+      "14": "0803ed4d",
+      "15": "a36074c6"
+    },
+    "evidence": "Cả năm run thoát 1, stdout 0 byte, không có bằng chứng model sinh output. Trace lượt 15: CLI mở installation_id với O_RDWR|O_CREAT và nhận EROFS tại thư mục trạng thái Codex do Cloud quản lý. Worktree H6 sạch.",
+    "codex_calls_used_per_handoff": 9,
+    "state": "blocked_executor_startup"
+  }
 }

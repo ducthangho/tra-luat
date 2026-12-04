@@ -84,8 +84,9 @@ post_merge_checks:
       measured — luot ops-danh-gia-gate 47243058890 attempt 1 DO: REST 502 o actions/runs/47238393726/attempts/1/jobs?per_page=100
       (log-danh-gia-loi-144738349611.txt); phien do tai cho cung luc: per_page=100/10 deu 502, per_page=1 chi 3/39 trang 502, nhieu job tra
       0 buoc — GitHub suy giam, khong phai gate. Khi API hoi phuc: rerun-failed-jobs -> attempt 2 success. Luot do khac 47238764135 cung
-      502 nhung la cua ci.yml run 47236944597 (KHONG phai merge nay; log-danh-gia-loi-144724599333.txt). Hai check run "danh-gia" failure
-      con tren 4f19106 trong readback-checkruns-merge-4f19106.json la hai luot ay.
+      502 nhung la cua ci.yml run 47236944597 (KHONG phai merge nay; log-danh-gia-loi-144724599333.txt). readback-checkruns-merge-4f19106.json (doc SAU
+      rerun) co hai check run "danh-gia": 144745113149 success (attempt 2 cua 47243058890) va 144724599333 failure (47238764135, run khac);
+      job attempt 1 do 144738349611 chi con trong readback-jobs-47243058890.json (filter=all).
   - name: 'Nghiem thu doc lap tren merge (Linux, phien land)'
     sha: 4f19106e7f160853860cf12989c748c2a06f4eaf
     conclusion: success

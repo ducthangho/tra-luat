@@ -13,8 +13,9 @@ Mỗi gốc chạy trong MỘT tiến trình con riêng (module và bộ test c�
   exit 4  probe hỏng (ngoại lệ ngoài dự kiến)
 Gốc thứ hai (4ff8491) chỉ để đối chiếu: in `TAI_HIEN_W01 <có|không>` và danh sách khoá fail-open của nó; không đổi exit code.
 """
-import contextlib, importlib.util, json, os, platform, shutil, subprocess, sys, tempfile, traceback
+import contextlib, importlib.util, inspect, json, os, platform, shutil, subprocess, sys, tempfile, traceback
 from pathlib import Path
+from unittest.mock import patch
 
 for _s in (sys.stdout, sys.stderr):
     _s.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -121,20 +122,34 @@ def mot(goc, mo_hinh):
             with seam(rbd):
                 kq["readback: kiem_mien (ten khop DUNG, ban co dau cham SAI)"] = thu(lambda: m.kiem_mien(T._MIEN, Path(rbd), None))
             os.remove(don.pop())
-            # ---- W04 (review lượt 2): HAI readback khớp mẫu, cái thứ hai chưa gắn được ⇒ phải vẫn là ["readback"]; [] = cho miễn nhầm
-            ten_b = "readback-b-issuecomment-123.json"
+            # ---- W04 (review lượt 2): HAI readback khớp mẫu, cái thứ hai chưa gắn được ⇒ phải vẫn là ["readback"]; [] = cho miễn nhầm. Sáu biến thể như ca w23–w25.
+            ten_b, mien = "readback-b-issuecomment-123.json", lambda: thu(lambda: m.kiem_mien(T._MIEN, Path(rbd), None))  # noqa: E731
             Path(nguyen_van(rbd, ten_b)).write_text(json.dumps(T.rb(T.DONG)), encoding="utf-8")
             with seam(rbd):
-                kq["W04 doi chung: hai readback deu gan duoc"] = thu(lambda: m.kiem_mien(T._MIEN, Path(rbd), None))
-            Path(nguyen_van(rbd, ten_b + ".")).write_text("x", encoding="utf-8")
-            don.append(nguyen_van(rbd, ten_b + "."))
-            kq["liet_ke_co_ca_hai['readback-b….json.']"] = {ten_b, ten_b + "."} <= set(os.listdir(rbd))
-            with seam(rbd):
-                kq["W04: kiem_mien, readback thu hai co bi danh dau cham"] = thu(lambda: m.kiem_mien(T._MIEN, Path(rbd), None))
-                kq["W04: kiem_ho_so, readback thu hai co bi danh dau cham"] = thu(lambda: m.kiem_ho_so({"moc_gate_output": T._MIEN}, Path(rbd)))
-            os.remove(don.pop())
+                kq["W04 doi chung: hai readback deu gan duoc"] = mien()
+            for duoi, nhan in ((".", "dau cham"), (" ", "khoang trang")):   # tên THẬT; trên Windows tạo bằng tiền tố \\?\
+                Path(nguyen_van(rbd, ten_b + duoi)).write_text("x", encoding="utf-8")
+                don.append(nguyen_van(rbd, ten_b + duoi))
+                kq[f"liet_ke_co_ca_hai['readback-b….json' + {duoi!r}]"] = {ten_b, ten_b + duoi} <= set(os.listdir(rbd))
+                with seam(rbd):
+                    kq[f"W04: kiem_mien, readback thu hai co bi danh {nhan}"] = mien()
+                    kq[f"W04: kiem_ho_so, readback thu hai co bi danh {nhan}"] = thu(lambda: m.kiem_ho_so({"moc_gate_output": T._MIEN}, Path(rbd)))
+                os.remove(don.pop())
+            if mo_hinh and "tro" in inspect.signature(T.ntfs).parameters:   # cặp tên THƯỜNG chỉ dựng được qua seam `tro`
+                (Path(rbd) / (ten_b + "b")).write_text("x", encoding="utf-8")
+                with T.ntfs(rbd, tro={ten_b + "b": ten_b}):
+                    kq["W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro)"] = mien()
+                os.remove(Path(rbd) / (ten_b + "b"))
+            else:
+                kq["W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro)"] = "KHONG_AP_DUNG: chi dung duoc duoi --mo-hinh"
+            that, db = os.lstat, os.path.join(Path(rbd), ten_b)
+            for nhan, gia in (("lstat nem PermissionError", lambda q: (_ for _ in ()).throw(PermissionError(13, "probe", q))),
+                              ("st_ino 0", lambda q: os.stat_result((that(q)[0], 0, *that(q)[2:10])))):
+                with patch.object(os, "lstat", lambda q, *x, **k: gia(q) if os.fspath(q) == db else that(q, *x, **k)):
+                    kq[f"W04: kiem_mien, readback thu hai {nhan} (bom tai dung ten ay)"] = mien()
             kq["W04: tao hardlink"] = thu(lambda: (os.link(os.path.join(rbd, ten_b), os.path.join(rbd, "mirror")), "ok")[1])
-            kq["W04: kiem_mien, readback thu hai co hardlink (khong seam)"] = thu(lambda: m.kiem_mien(T._MIEN, Path(rbd), None))
+            kq["W04: kiem_mien, readback thu hai co hardlink (khong seam)"] = mien()
+            kq["W04: kiem_ho_so, readback thu hai co hardlink (khong seam)"] = thu(lambda: m.kiem_ho_so({"moc_gate_output": T._MIEN}, Path(rbd)))
     finally:
         for p in reversed(don):
             with contextlib.suppress(OSError):
@@ -145,8 +160,9 @@ def mot(goc, mo_hinh):
 # khoá → giá trị FAIL-OPEN (module cho qua nhờ đọc hộ mục khác). Mọi giá trị khác dưới bí danh là fail-closed.
 FAIL_OPEN = {"kiem_ho_so thanh phan 'x.'": [], "kiem_v4 thanh phan 'x.'": [], "kiem_ho_so thu muc <prov>.": [], "kiem_v4 thu muc <prov>.": [],
              "V: kiem_tep, link → 't.txt.' (thư mục)": ["passed", []],
-             "W04: kiem_mien, readback thu hai co bi danh dau cham": [], "W04: kiem_ho_so, readback thu hai co bi danh dau cham": [],
-             "W04: kiem_mien, readback thu hai co hardlink (khong seam)": []}
+             **{f"W04: {g}, readback thu hai co {b}": [] for g in ("kiem_mien", "kiem_ho_so") for b in ("bi danh dau cham", "bi danh khoang trang", "hardlink (khong seam)")},
+             "W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro)": [],
+             "W04: kiem_mien, readback thu hai lstat nem PermissionError (bom tai dung ten ay)": [], "W04: kiem_mien, readback thu hai st_ino 0 (bom tai dung ten ay)": []}
 
 
 def main():

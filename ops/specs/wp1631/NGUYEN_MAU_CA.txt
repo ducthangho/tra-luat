@@ -1,0 +1,52 @@
+# nguyen_mau_ca.py --kho <clone> --nen 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3 · bat dau 2026-12-04T08:21:12Z
+cong_so_g01: đạt
+cong_so_g02: đạt
+cong_so_g03: đạt
+cong_so_g04: đạt
+cong_so_g05: đạt
+cong_so_g06: đạt
+cong_so_g07: đạt
+cong_so_g08: đạt
+cong_so_g09: đạt
+cong_so_g10: đạt
+cong_so_g11: đạt
+cong_so_g12: đạt
+cong_so_g13: đạt
+cong_so_g14: đạt
+cong_so_g15: đạt
+cong_so_g16: đạt
+cong_so_g17: đạt
+cong_so_g18: đạt
+cong_so_g19: đạt
+cong_so_g20: đạt
+cong_so_g21: đạt
+cong_so_tu_kiem_phan_hang: đạt
+S01 kiem-merge không gọi `dong()`: g09=GIET g10=GIET g12=GIET
+S02 kiem-dong-wp không gọi `dong()`: g02=GIET g07=GIET g13=GIET g20=GIET
+S03 `dong()` thấy sổ lệch mà không dừng: g09=GIET g10=GIET g12=GIET g13=GIET
+S04 `dong()` so tập hợp, không đếm số lần: g12=GIET
+S05 `dong()` chỉ đòi sổ nằm trong bản kê: g10=GIET g13=GIET
+S06 `dong()` chỉ đòi bản kê nằm trong sổ: g09=GIET
+S07 `append` không kiểm nhãn của dòng thiếu: g15=GIET g16=GIET
+S08 `extend` không đi qua `append`: g16=GIET
+S09 `_dk` không ghi nhãn vào sổ: g01=GIET g03=GIET g04=GIET g05=GIET
+S10 K5 bị bỏ qua mà không ghi sổ: g03=GIET
+S11 K6 bị bỏ qua mà không ghi sổ: g04=GIET
+S12 K2b bị bỏ qua mà không ghi sổ: g05=GIET
+S13 D2, D3, D4, D2b bị bỏ qua mà không ghi sổ: g06=GIET
+S14 D1 không ghi sổ: g02=GIET g06=GIET g07=GIET g08=GIET
+S15 D2, D3, D4 không ghi sổ: g02=GIET g07=GIET g08=GIET
+S16 D2b không ghi sổ: g02=GIET g07=GIET g08=GIET
+S17 cổng dừng `rc` khác 8 khi sổ lệch: g09=GIET g13=GIET
+S18 `append` từ chối cả dòng mang nhãn đã đăng ký: g03=GIET g04=GIET g05=GIET g06=GIET g07=GIET g08=GIET
+S19 bỏ qua mà không đòi dòng thiếu của chốt tiền đề: g11=GIET g14=GIET g17=GIET g18=GIET g19=GIET
+S20 bỏ qua chỉ đòi CÓ dòng thiếu, không đòi đúng nhãn tiền đề: g21=GIET
+S21 `dong()` không kiểm lại nhãn của các dòng thiếu: g20=GIET
+S22 dòng `D2b ĐẠT` ra stdout ngay, không qua bộ đệm: g13=GIET
+S23 `dong()` in bộ đệm trước khi kiểm sổ: g13=GIET
+S24 `dong()` không in bộ đệm: g02=GIET g07=GIET
+S25 cổng dừng sai mã kèm lý do giả: g16=GIET
+S26 kiem-merge không in dòng kết quả: g01=GIET
+ĐỐI CHỨNG bỏ `cong_so_` khỏi dòng phân hạng: ca tự kiểm ĐỎ · ChotB4: ('cong_so_tu_kiem_phan_hang', 'fixture: phân hạng GIET, đòi TIN_DUNG_GIA')
+CA MỚI: 22 · CẶP: 57 · GIET 57 · 0 lỗi
+# rc=0 · ket thuc 2026-12-04T08:21:44Z

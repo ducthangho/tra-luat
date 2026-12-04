@@ -1,0 +1,101 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1553
+packet_id: wp1553
+packet_slug: SYMLINK-VA-TEN-THEO-NEN
+mission_issue: 1236
+mission_id: gh-1236
+mission_ghi_chu: 'Packet gop #1552 (MODULE-A-WINDOWS) vao #1553 (D2B-PY313-TARFILE); generation 3 chuyen executor Codex tu run CLI d082d3fd (container dieu phoi) sang mot phien Codex cloud'
+revision: 3
+generation: 3
+lease_id: wp1553-r3-g3-codex-20261204
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'KHONG khai bia mo: g1 (wp1553-r3-g1-claude-20261203) va g2 (wp1553-r3-g2-codex-20261204) da HET HAN tu 2026-12-04T08:59:48Z do rut han (ops/wp1553-r3-lease @ 245278226df1b7116fec6079d9f706a0b3a2bab0, #1553 issuecomment-7406692250, -7406886231); write-set exclusion da nha (ai-dang-giu NGUOI_GIU 0). Sua tep lease da chet chi them tep chet vao tap quet cua workflow (rc=8), khong mua them gi'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7407606383
+authority_url: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7407606383
+authority_ghi_chu: 'Chu kho yeu cau truc tiep trong phien executor g1 (session_015GtxrYYtiiFiyR9Hfmo4QE): ~08:40Z chuyen phan con lai cua luot 5 tu run Codex d082d3fd sang phien Codex dang cho (Codex cloud); ~09:36Z, sau khi duoc bao lenh dung 7406692250 (chi ap cho cac phien thuoc dispatcher #1236), chon tiep tuc va dua dinh danh phien. Ghi ho tai 7407606383. Quyet dinh truoc giu nguyen: dac ta r3 (E5, 7198218179), phuong an B (7399301159), vai goc (7399570316), tran 1000 (7399603558), executor Codex (7403741277)'
+authority_caveat: 'Ghi ho quyet dinh chu kho (ADR-0067) qua app claude; ten tac gia comment khong chung minh ai quyet'
+recorded_by: claude_code_session_015GtxrYYtiiFiyR9Hfmo4QE
+recorder_is_dispatcher: false
+recorder_ghi_chu: 'Executor g1 (da bi thay the, da het han) ghi lease nay THEO YEU CAU TRUC TIEP cua chu kho; khong viet ma cua packet tu 9e1e3cb; khong tu cap viec cho minh. Lease nay KHONG thuoc dispatcher #1236 (phien dieu phoi session_015GtxrYsNDbfLo32S39f5uY da dung wp1553 theo 7406692250)'
+executor_session: 'codex://threads/6b12634a-ad38-83ec-8822-7002fb92009c?hostId=durable'
+executor_ghi_chu: 'Lam not luot 5 tu bang chung da co, KHONG quet lai tu dau. DA XONG: (a) buoc 7 ung vien 9e1e3cb (quet du, HOAN_TAT, GIET 1000/1029, GIET->khac 0 so base/4ff8491/b866b42/432b8cb) tai claude/handoff-wp1553-r3-9e1e3cb @ 8510a6b7cc3802a98def69ed97543148660d1626, quet/BO_SUNG_BUOC7.md; (b) do chap chon 3/3 (run d082d3fd); (c) M3 Windows tren 9e1e3cb, CPython 3.12.10 va 3.13.17 (dieu phoi, #1553 issuecomment-7406886231). DO DANG: moc 7991e83 cua buoc 7, diem dung 923/1035 tai claude/handoff-wp1553-r3-9e1e3cb @ a0a432a8b6bbdb58f367ec9b018ff5f267b75485 (quet/7991e83/diem-dung.jsonl, sha256 45c529a8f07c58d39792163b31b65e850b0c057271af01c9fda6ddf8903c13f4); buoc 4 2/66 (run d082d3fd, claude/handoff-wp1553-r3-g2-codex-run1 @ 9394faeb29eca91eecc73d125ff86100244007fd, ops/handoff/wp1553-r3-g2/run-d082d3fd/). CON LAI: xong moc 7991e83 va doi chieu bon moc; buoc 4 du; hoan tat handoff luot 5. Prompt khoi dong: ops/handoff/wp1553-r3-g1/9e1e3cb/PROMPT-EXECUTOR-KE.md (sha256 e17dc008dbfa3216c1fbcfc3c5ba72957179410653bf38ef4eec9409eed9f5e6). Chi them ca vao tep test module neu buoc 7 con dot bien song khong tuong duong; moi commit moi => chay lai buoc 1-7 VA M3 Windows tren SHA moi'
+moi_truong_yeu_cau: 'Buoc 4 can tao socket loopback (ca cong_b4_vc_trong_han_tuong); run d082d3fd dung vi sandbox workspace-write chan socket. Moi truong khong cho socket loopback => DUNG va bao, khong noi sandbox, khong sua test de ne'
+leased_at_utc: '2026-12-04T09:38:00Z'
+heartbeat_at: '2026-12-04T09:38:00Z'
+lease_until: '2026-12-07T09:38:00Z'
+lease_expires_at_utc: '2026-12-07T09:38:00Z'
+role: executor
+provider: openai_codex
+executor: openai_codex
+model_ghi_chu: 'Chu kho chua khai model/effort cua phien nhan luc cap; lease khong doan. Phien nhan tu ghi model va effort do duoc vao bien nhan cua no truoc khi chay'
+model_family: openai
+execution_surface: codex_service
+transport: machine
+transport_ghi_chu: 'Phien Codex cloud (dich vu Codex cua OpenAI), dinh danh codex://threads/6b12634a-ad38-83ec-8822-7002fb92009c?hostId=durable, workspace /workspace; ops/lease_publish.py chi nhan codex_service voi transport machine'
+environment: remote
+operating_system: Linux
+shell: bash
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'dac ta r3 muc 0a: sensitive; pham_vi_e cham E5 (muc 0b)'
+assurance_target: human_audited
+assurance_ghi_chu: 'Review khac ho theo tac gia commit; chu kho audit exact head truoc merge (E5)'
+reviewer: anthropic_claude
+reviewer_provider: anthropic
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+reviewer_effort: high
+reviewer_independence: 'Commit MOI do Codex viet (sau 9e1e3cb; g2 khong tao commit nao): Claude review offline doc lap, read-only tren exact head. Commit f40e2f4..9e1e3cb do Claude viet: giu reviewer Codex (lich su luot 1-4, tran 10 loi goi Codex review, da dung 4). Executor KHONG tu review.'
+spec_path: ops/specs/wp1553-r3.md
+spec_ref: refs/heads/ops/wp1553-spec-r1@f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_source_oid: f0984d56162fd4269a41d5d0c2920aa6b3bc574c
+spec_blob: 59f2ce9d3de95feb1c25aa48fa62192ff2e43c1d
+spec_hash: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+spec_sha256: 2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852
+spec_ref_ghi_chu: 'dac ta tren nhanh ops/wp1553-spec-r1 (PR #1558); ghim OID40'
+branch: claude/wp1553-r3-g1
+branch_ownership: exclusive
+branch_ghi_chu: 'Giu ten nhanh ma cua g1 vi ung vien nam tren do (chua push); executor g2 tiep noi lich su, khong viet lai'
+target_branch_neu_land: master
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+start_from_sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+start_from_tree: f6fc132b38ff17756d0d02f51c79f0cc7bf49db9
+start_from_bundle_sha256: 0a94ef6d068d8406ae37b10da54178d98bf2cab2ba5d2aca17e48262dd4718f7
+reviewed_sha_required: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+reviewed_sha_ghi_chu: 'Diem khoi dau g2 (nhu tien le g2 wp1236-a). Review gan nhat: Codex luot 4 tren 432b8cb (changes_requested, W06); 9e1e3cb CHUA review'
+write_set:
+- ops/gate_output_doi_chieu.py
+- ops/gate_output_doi_chieu_test.py
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: 30da745e92d85d2cb43479343b054dbc93278b5b45ab5a468ad668dbe4108875
+write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
+write_set_ghi_chu: 'Giong g1. Luot 5 chi nen dung ops/gate_output_doi_chieu_test.py; doi ma san pham thi DUNG va hoi chu kho'
+closure_status: 'ai-dang-giu tren clone moi 09:38:56Z 04-12 (434/434 nhanh, tap ten khop ls-remote, master 764b59d): ca 4 tep NGUOI_GIU 0 (g1, g2 het han tu 08:59:48Z)'
+tran_kich_thuoc: '<= 4 tep / <= 1000 dong them (nang_tran lan 3, #1553 issuecomment-7399603558), do git diff --numstat <base>...<head>; hien 9e1e3cb +809; vuot => DUNG truoc review (E2)'
+tran_loi_goi_codex: '10 loi goi Codex REVIEW (ADR-0055); da dung 4 (luot 1-4). Loi goi Codex EXECUTOR khong tinh vao tran review; ghi rieng trong run.json'
+windows: 'ADR-0060 M3 required. Da DAT tren 9e1e3cb (dieu phoi, DESKTOP-T9R33P2, 3.12.10 va 3.13.17; #1553 issuecomment-7406886231). Moi commit moi sau 9e1e3cb => M3 phai do lai tren SHA moi truoc khi push nhanh ma. Executor khong dung may Windows'
+coordination_paths:
+- ops/leases/wp1553-r3-g3-codex-20261204.yaml
+- ops/leases/wp1553-r3-g2-codex-20261204.yaml
+- ops/leases/wp1553-r3-g1-claude-20261203.yaml
+run_minutes: 4320
+heartbeat_required_minutes: 360
+review_sla_minutes: 240
+prohibited_actions:
+- LIVE
+- edit_real_credential
+- self_review
+- self_approve
+- merge
+- land
+- push_truoc_review_approve
+- write_outside_effective_write_set
+- workflow_dispatch
+- sua_ci_yml
+- doi_chu_L8
+land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'

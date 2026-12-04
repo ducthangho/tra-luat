@@ -1,0 +1,14 @@
+merge: 93a53ff220234bb0d1636807483ebdb171c763f9
+parents:
+- 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527
+- 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+workflow_blob: 45f4671a5ac6ebb7cb3802add8c543589e06db04
+workflow_sha256: 363961cf91b474feac65dba28e952747db72474821647ebdf9cbd5025821f4d9
+gate_output:
+  producer_run: 47403550787
+  artifact_id: 15879605611
+  artifact_zip_sha256: f7269d1a1beaec2fc523f6c88cbd33cfc53608e04666a97eab75fface8fd2a50
+  marker: passed (39/39)
+windows_launcher_owner_waiver: https://github.com/ducthangho/tra-luat/pull/1638#issuecomment-7420963512
+windows_launcher_same_failures_on_parent: https://github.com/ducthangho/tra-luat/pull/1638#issuecomment-7421020702

@@ -1,0 +1,12 @@
+{
+  "id": 47396876480,
+  "run_attempt": 1,
+  "head_sha": "93a53ff220234bb0d1636807483ebdb171c763f9",
+  "status": "completed",
+  "conclusion": "success",
+  "event": "push",
+  "check_suite_id": 128173210672,
+  "path": ".github/workflows/ci.yml",
+  "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/47396876480",
+  "updated_at": "2026-12-04T18:59:32Z"
+}

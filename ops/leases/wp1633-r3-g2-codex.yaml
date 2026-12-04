@@ -11,8 +11,8 @@ recorded_by: codex_dispatcher
 recorder_is_dispatcher: true
 leased_at_utc: '2026-12-04T11:05:38Z'
 heartbeat_at: '2026-12-04T11:05:38Z'
-lease_until: '2026-12-04T19:05:38Z'
-lease_expires_at_utc: '2026-12-04T19:05:38Z'
+lease_until: '2026-12-04T18:25:45Z'
+lease_expires_at_utc: '2026-12-04T18:25:45Z'
 role: executor
 provider: openai_codex
 executor: codex
@@ -56,3 +56,8 @@ effective_write_set:
 windows_machine: DESKTOP-T9R33P2
 thay_the_cho:
 - wp1633-r2-g1-codex
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-04T19:05:38Z'
+  han_moi_utc: '2026-12-04T18:25:45Z'
+  chi_thi: 'Chu kho yeu cau rut lease sau merge, theo M7 va bien nhan https://github.com/ducthangho/tra-luat/pull/1636#issuecomment-7418434554'
+  ly_do: 'PR 1636 da merge tai 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527; CI master 47383443842 success, hai ca fixture Windows co mien dung pham vi tai issuecomment-7420214673.'

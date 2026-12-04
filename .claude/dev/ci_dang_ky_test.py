@@ -1371,7 +1371,8 @@ def _chay_that(path, goc_tam=None, che_do=DAY_DU):
         if not parent.is_absolute() or parent.resolve(strict=True).is_relative_to(ROOT):
             raise ValueError("WP1633 cần thư mục tạm tuyệt đối bên ngoài checkout")
         keygen = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
-        # WP1633: -I có thể bỏ qua PYTHON_COLORS; ghim NO_COLOR cho đầu ra registry.
+        # unittest dưới -I bỏ qua PYTHON_COLORS. NO_COLOR giữ đầu ra thuần văn bản
+        # (ca wp1633-unittest-color-pin-unlocked).
         return _chay_co_lap([sys.executable, "-I", "-B", path], goc_tam=parent,
                             env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen,
                                      "PYTHON_COLORS": "0", "NO_COLOR": "1", "FORCE_COLOR": None},
@@ -4310,13 +4311,20 @@ def phan_chung():
         return ket_qua == (0, "", None) and p.communicate.call_args.kwargs.get("timeout") == GIAY_TOI_DA_MOT_BO
     _them("p643-tran-bo-nho-hon-timeout-job", GIAY_TOI_DA_MOT_BO == 5400
           and GIAY_TOI_DA_MOT_BO < 60 * _wf0["jobs"]["gate-registry"]["timeout-minutes"] and _tran_runtime_dung())
-    def _wp1633_mau_chi_do_tien_trinh_con():
+    def _wp1633_mau_chi_do_tien_trinh_con(bo_khoa=None):
         from unittest.mock import Mock, patch
         cha = {"FORCE_COLOR": "1", "PYTHON_COLORS": "1", "NO_COLOR": ""}
         con = Mock(returncode=0, pid=1234567)
         con.communicate.return_value = ("", None)
+        chay_that = _chay_co_lap
+
+        def _bo_khoa_mau(*args, **kwargs):
+            if kwargs.get("bien_tam") == "WP1633_TEMP":
+                kwargs["env_doi"] = {k: v for k, v in kwargs["env_doi"].items() if k != bo_khoa}
+            return chay_that(*args, **kwargs)
+
         with patch.dict(os.environ, cha), patch.object(subprocess, "Popen", return_value=con) as mo, \
-                patch.dict(globals(), {"_pid_song": lambda *a: []}):
+                patch.dict(globals(), {"_pid_song": lambda *a: [], "_chay_co_lap": _bo_khoa_mau}):
             truoc = dict(os.environ)
             fixture = _chay_that(WP1633)
             bo_khac = _chay_that("bo-gia.py")
@@ -4327,6 +4335,8 @@ def phan_chung():
                 and env_fixture.get("PYTHON_COLORS") == "0" and env_fixture.get("NO_COLOR") == "1"
                 and all(env_khac.get(k) == v for k, v in cha.items()))
     _them("wp1633-unittest-color-pin-unlocked", _wp1633_mau_chi_do_tien_trinh_con())
+    for khoa_mau in ("NO_COLOR", "FORCE_COLOR", "PYTHON_COLORS"):
+        _them(f"wp1633-mau-phan-chung-{khoa_mau}", not _wp1633_mau_chi_do_tien_trinh_con(khoa_mau))
     for _k in ENV_REGISTRY:
         _them(f"p643-A4-thieu-{_k}", _hong_env(lambda b, w: b["env"].pop(_k)))
         _them(f"p643-A4-lech-{_k}", _hong_env(lambda b, w: b["env"].update({_k: b["env"][_k] + " "})))

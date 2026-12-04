@@ -4,11 +4,12 @@
 Dùng: nguyen_mau_ca.py --kho <clone không shallow> --nen <commit nền> --tam <thư mục tạm CHƯA tồn tại>
 Dựng clone của nền, áp `ban_ke.patch`, nạp `packet_loop_test.py` của nền, rồi:
   1. thêm tiền tố `cong_so_` vào bộ phân hạng chặt của `chay_suite` (đúng một dòng, như M2 đòi);
-  2. đăng ký mỗi tình huống của `ma_tran_cong.py` thành một ca `cong_so_gNN`: ca dựng bản bị làm hỏng (nếu có) cạnh script đang chạy,
-     gọi fixture CLI, rồi chấm bằng hợp đồng của tình huống. Kết cục SẬP ⇒ ném `CliSapDo`; lệch hợp đồng ⇒ ném `ChotB4(<tên ca>, …)`;
+  2. đăng ký mỗi tình huống của `ma_tran_cong.py` thành một ca `cong_so_gNN`: ca dựng bản bị làm hỏng (nếu có) dưới thư mục riêng
+     của lượt ca, rồi chấm bằng đúng hàm `cham` của `ma_tran_cong.py`. Kết cục SẬP ⇒ ném `CliSapDo`; lệch hợp đồng ⇒ ném
+     `ChotB4(<tên ca>, …)`;
   3. đăng ký ca `cong_so_tu_kiem_phan_hang`: bốn biến thể của mã cổng chạy ca `cong_so_g01` và phải được phân hạng đúng
      (sập ⇒ TIN_DUNG_GIA; fixture lỗi ⇒ TIN_DUNG_GIA; S09 ⇒ GIET; `SystemExit(1)` im lặng ⇒ TIN_DUNG_GIA);
-  4. chạy mọi ca mới trên bản đã áp (phải đạt), rồi chạy từng đột biến S01–S26 với các ca đích của nó và phân hạng bằng
+  4. chạy mọi ca mới trên bản đã áp (phải đạt), rồi chạy từng đột biến S01–S38 với các ca đích của nó và phân hạng bằng
      `_phan_loai_giet` (mọi cặp phải là GIET);
   5. đối chứng: nạp lại `chay_suite` nguyên văn (không có `cong_so_`) và chạy ca tự kiểm — nó phải ĐỎ.
 Thoát: 0 khi mọi ca mới đạt và mọi cặp là GIET; 1 khi không; 2 khi không dựng được.
@@ -74,14 +75,10 @@ def main():
 
         def ca(c):
             s = c.script if th[2] is M.giu else ban_canh(c, ten, th[2](c.script.read_text(encoding="utf-8")))
-            (c.tmp / ten).mkdir(parents=True, exist_ok=True)
-            rc, o, e = th[4](T, T.Ctx(s, c.tmp / ten))
-            sap, rc, ra, thieu, ly = M.ket_cuc(T, rc, o, e)
-            mo_ta = f"rc={rc}; stdout={ra}; thieu={thieu}; lý do={ly[:160]!r}"
-            if sap:
+            kq, mo_ta = M.cham(T, th, s, c.tmp / ten)
+            if kq == "sap":
                 raise T.CliSapDo(f"{ten} SẬP: {mo_ta}")
-            dung = (rc, ra, thieu, ly) == (8, [], [], th[5]) if th[3] == "rc8" else (rc, ra, thieu) == (0 if th[3] == "dat" else 12, *th[5])
-            if not dung:
+            if kq != "dat":
                 raise T.ChotB4(ten, mo_ta)
         return ten, ca
 
@@ -128,7 +125,9 @@ def main():
     dem = {}
     for ma, mo_ta, f, dich in M.DOT_BIEN:
         ten_dich = {f"cong_so_{g.lower()}" for g in dich}
-        kq = T.chay_suite(*ban(f(goc)), chi_chay=ten_dich)
+        script, tmp = ban(f(goc))
+        kq = T.chay_suite(script, tmp, chi_chay=ten_dich)
+        shutil.rmtree(script.parent, ignore_errors=True)  # xoá ngay kẻo đầy đĩa
         hang = {n: T._phan_loai_giet(kq[n]) for n in sorted(ten_dich)}
         for n, h in hang.items():
             dem[h] = dem.get(h, 0) + 1

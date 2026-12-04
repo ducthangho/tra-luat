@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
-"""Ma trận của PHẦN SỔ CHỐT trong mã cổng (wp1631 r2, bản kê nhãn). Bảng 9a, 9b và 9c của đặc tả sinh từ tệp này (`--bang`).
+"""Ma trận của PHẦN SỔ CHỐT trong mã cổng (wp1631 r3, bản kê nhãn). Bảng 9a, 9b và 9c của đặc tả sinh từ tệp này (`--bang`).
 
 Dùng: ma_tran_cong.py --kho <clone không shallow> --nen <commit nền> --tam <thư mục tạm CHƯA tồn tại>
       ma_tran_cong.py --kho <clone> --nen <H> --tam <tạm> --da-ap     H đã mang phần sổ: chỉ kiểm `git apply -R --check ban_ke.patch`
       ma_tran_cong.py --bang
-Dựng một clone của nền, áp `ban_ke.patch` lên `.claude/dev/packet_loop.py`, rồi chạy các TÌNH HUỐNG bằng chính fixture CLI của
-`packet_loop_test.py` tại nền (`_c1106`, `_d1106` dựng kho git thật và gọi lệnh thật). Mỗi tình huống là một lời gọi CLI, chấm bằng
-MỘT hợp đồng đủ bốn vế, so bằng nhau tuyệt đối (không tìm chuỗi con):
-  rc       mã thoát;
-  stdout   danh sách LOẠI của từng dòng stdout, theo thứ tự (`MERGE`, `DONG`, `D2B_DAT`, `LAN_G5`; dòng khác giữ nguyên văn);
-  thieu    danh sách nhãn của các dòng `  THIẾU  ` trên stderr, theo thứ tự;
-  ly_do    dòng không rỗng CUỐI CÙNG của stderr, nguyên văn (chỉ chấm với tình huống `rc8`).
-Ba loại tình huống:
-  dat    đối chứng dương: rc 0, đúng các dòng stdout, không dòng THIẾU;
-  thieu  đối chứng âm có sẵn: rc 12, đúng tập nhãn THIẾU, đúng các dòng stdout;
-  rc8    mã cổng bị làm hỏng có chủ đích (phép làm hỏng áp SAU bản vá): rc 8, stdout RỖNG, không dòng THIẾU, đúng dòng lý do.
-Kết cục SẬP (banner traceback trên stdout/stderr, hoặc rc ngoài {0, 2, 8, 12}) KHÔNG phải một lần đổi màu: cặp ấy là lỗi của bộ đo.
-Mỗi đột biến gỡ một mệnh đề của phần sổ; mọi tình huống chỉ định cho nó phải đổi màu (không sập). Cặp (đột biến, tình huống) được in
-là CÔ LẬP khi đột biến ấy để MỌI tình huống đối chứng (`dat`, `thieu`) ngoài danh sách đích của nó vẫn đạt.
-Các BIẾN THỂ GIỚI HẠN (bảng 9c) là những phép làm hỏng mà sổ chốt KHÔNG bắt, khai trước cùng lý do; bộ đo chạy chúng trên mọi tình
-huống và in tình huống nào đổi màu. Chúng không tính vào mã thoát: chúng là lời khai giới hạn có thể chạy được, không phải đích.
-Thoát: 0 khi mọi tình huống đạt trên bản đã áp, mọi cặp chỉ định đổi màu không sập, mọi tình huống có đột biến chỉ định và không cặp nào
-lỗi mỏ neo; 1 khi không; 2 khi không dựng được.
+Dựng một clone của nền, áp `ban_ke.patch` lên `.claude/dev/packet_loop.py`, rồi chạy các TÌNH HUỐNG bằng chính fixture của
+`packet_loop_test.py` tại nền. Hàm `cham` là hợp đồng chấm của mọi tình huống; `nguyen_mau_ca.py` và các ca mới của packet dùng
+đúng hàm ấy. Bốn loại tình huống:
+  dat    đối chứng dương, một lời gọi CLI: rc 0, stdout và stderr đúng TỪNG DÒNG như cột hợp đồng;
+  thieu  đối chứng âm có sẵn, một lời gọi CLI: rc 12, stdout và stderr đúng từng dòng;
+  rc8    mã cổng bị làm hỏng có chủ đích (phép làm hỏng áp SAU bản vá), một lời gọi CLI: rc 8, stdout rỗng, stderr đúng MỘT dòng lý do;
+  trong  nạp `packet_loop.py` đang thử vào tiến trình và gọi thẳng phần sổ; kết quả là một chuỗi, phải bằng cột hợp đồng.
+Với ba loại CLI, mọi dòng stdout và stderr được giữ, kể cả dòng rỗng (chỉ bỏ phần rỗng sau ký tự xuống dòng cuối). Trong cột hợp
+đồng, bốn ký hiệu được thay bằng dòng đúng nguyên văn tính từ ngữ cảnh mà fixture vừa dựng: `MERGE` = `ĐỦ ĐIỀU KIỆN MERGE trên <head>`;
+`DONG` = `ĐÓNG ĐƯỢC WP <packet> — merge <merge_commit>`; `D2B_DAT` = `D2b ĐẠT <tep>@<oid>`; `D2B_MIEN` = `D2b ĐẠT mien <thư mục>@<oid>`.
+Dòng stderr mở bằng `  THIẾU  ` được so bằng `THIẾU <nhãn>`; mọi dòng khác so nguyên văn.
+Kết cục SẬP (banner traceback, rc ngoài {0, 2, 8, 12}, hay ngoại lệ ngoài dự kiến ở loại `trong`) KHÔNG phải một lần đổi màu.
+Mỗi đột biến gỡ một mệnh đề; mọi tình huống chỉ định cho nó phải đổi màu (không sập), và MỌI tình huống đối chứng (`dat`, `thieu`,
+`trong`) ngoài danh sách đích của nó phải vẫn đạt; không thì là LỖI.
+Các BIẾN THỂ GIỚI HẠN (bảng 9c) là những phép làm hỏng mà sổ KHÔNG bắt, khai trước cùng lý do; bộ đo chạy chúng trên mọi tình
+huống và in tình huống nào đổi màu. Chúng không tính vào mã thoát.
+Thoát: 0 khi mọi tình huống đạt trên bản đã áp, mọi cặp chỉ định đổi màu không sập, mọi đột biến giữ nguyên các đối chứng ngoài
+đích, mọi tình huống có đột biến chỉ định và không có lỗi mỏ neo; 1 khi không; 2 khi không dựng được.
 """
 import argparse
-import re
+import importlib.util
+import io
+import shutil
 import subprocess
 import sys
 import warnings
@@ -41,17 +43,23 @@ KE_K_TEXT = '"K7", "K2b"), "kiem-dong-wp"'
 KE_D_TEXT = '("D1", "D2", "D3", "D4", "D2b")}'
 GOI_D2B = "        _d2b(root, bb, thieu)\n"
 DONG_M = "    thieu.dong()\n    for x in ra:\n"
+IN_RA = "    thieu.dong()\n    for x in ra:\n        print(x)\n"
 DONG_D = '    thieu.dong()\n    if thieu:\n        for x in thieu:\n            print(f"  THIẾU  {x}", file=sys.stderr)\n        _die(RC_GATE, "CHƯA ĐÓNG ĐƯỢC WP'
 SO_SANH = "        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n"
 KIEM_NHAN = "        if _nhan_dong(dong) not in CHOT_CONG[self.lenh]:\n"
 TIEN_DE = "        if (chua := [n for n in nhan if n not in self.so]) and tien_de not in map(_nhan_dong, self):\n"
 KIEM_LAI = "        if la := [d for d in self if _nhan_dong(d) not in CHOT_CONG[self.lenh]]:\n"
-IN_DEM = "        sys.stdout.write(self.dem.getvalue())\n"
+IN_DEM = ('        if van := self.dem.getvalue():\n            print(van, end="")  # `print`, không `sys.stdout.write`: fd1 đóng thì `sys.stdout` là None '
+          'và `print` bỏ qua như trên nền\n')
 DOI_DEM = "    cu, sys.stdout = sys.stdout, thieu.dem"
+GHI_DK = "    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch\n"
 DONG_D2 = '        thieu.append("D2 chưa land:'
 DONG_D2_DU = "D2 chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt"
 K5_DK = '    if not any(x.startswith("K3") for x in thieu):\n'
 K6_DK = "    if spec is not None:\n"
+BANNER_M = '    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {h}")\n'
+BANNER_D = "    print(f\"ĐÓNG ĐƯỢC WP {bb['packet']} — merge {bb['merge_commit']}\")\n"
+LAN_G5_DO = "LAN_G5 che_do_thuc_chay=khac buoc=tu_kiem lop=chua_tinh master=- ket_qua=do"
 
 
 def db(*cap):
@@ -80,40 +88,106 @@ def ly_bo(lenh, chua, tien_de):
     return f"{lenh}: bỏ qua {chua} mà không có dòng thiếu {tien_de}"
 
 
-def merge(**kw):
-    return lambda T, c: T._c1106(c, **kw)
+def merge(doi=None):
+    """Fixture `_c1106`; ghi lại head của ứng viên vào ngữ cảnh để dựng dòng `MERGE` đúng nguyên văn."""
+    def fx(T, c, ng):
+        def bo(x, w, h):
+            if h:
+                ng["h"] = h
+            if doi:
+                doi(T, x, w, h)
+        return T._c1106(c, doi=bo)
+    return fx
 
 
-def dong_wp(**kw):
-    return lambda T, c: T._d1106(c, **kw)
+def dong_wp(doi=None):
+    """Fixture `_d1106`; ghi lại biên bản SAU khi `doi` sửa, để dựng `DONG`, `D2B_DAT`, `D2B_MIEN` đúng nguyên văn."""
+    def fx(T, c, ng):
+        def bo(bb, ls):
+            if doi:
+                doi(T, bb, ls)
+            ng["bb"] = {k: (dict(v) if isinstance(v, dict) else v) for k, v in bb.items()}
+        return T._d1106(c, doi=bo)
+    return fx
 
 
-LANDED_F = {"doi": lambda bb, ls: bb.update(landed=False)}
-D2B_VP = {"doi": lambda bb, ls: bb.pop("gate_output_nguon")}
+K1_DO = lambda T, x, w, h: h and x.update(lease={"spec_hash": "0" * 64})  # noqa: E731
+K2_DO = lambda T, x, w, h: h and x["jobs"][0].update(conclusion="failure")  # noqa: E731
+K3_DO = lambda T, x, w, h: h and x["review_comments"].append(  # noqa: E731
+    {"id": 12, "user": {"login": T._CN834}, "body": "![P1 Badge] bug", "commit_id": h, "pull_request_url": f"{T._API834}pulls/55"})
+K4_DO = lambda T, x, w, h: h and x["run"].update(head="0" * 40)  # noqa: E731
+G5_THIEU = lambda T, x, w, h: h and x.update(manh=[])  # noqa: E731 — bỏ chứng cứ G5 ⇒ K2b đỏ và in một dòng LAN_G5
+D1_DO = lambda T, bb, ls: bb.update(generation=True)  # noqa: E731
+D2_DO = lambda T, bb, ls: bb.update(landed=False)  # noqa: E731
+D2B_VP = lambda T, bb, ls: bb.pop("gate_output_nguon")  # noqa: E731
+D2B_MIEN = lambda T, bb, ls: T._d2b_mien()(bb, ls)  # noqa: E731
 
 
-def merge_k3_do(T, c):
-    """Fixture của ca `cong_c_k3_p1`: một góp ý P1 của connector trên đúng head."""
-    return T._c1106(c, doi=lambda x, w, h: h and x["review_comments"].append(
-        {"id": 12, "user": {"login": T._CN834}, "body": "![P1 Badge] bug", "commit_id": h, "pull_request_url": f"{T._API834}pulls/55"}))
+def nap(script):
+    """Nạp `packet_loop.py` đang thử thành một module riêng (tên theo đường dẫn: hai bản không dùng chung một module)."""
+    sp = importlib.util.spec_from_file_location(f"pl_{abs(hash(str(script)))}", script)
+    m = importlib.util.module_from_spec(sp)
+    sys.path.insert(0, str(script.parent))
+    try:
+        sp.loader.exec_module(m)
+    finally:
+        sys.path.remove(str(script.parent))
+    return m
 
 
-K1_DO = {"doi": lambda x, w, h: h and x.update(lease={"spec_hash": "0" * 64})}
-K2_DO = {"doi": lambda x, w, h: h and x["jobs"][0].update(conclusion="failure")}
-K4_DO = {"doi": lambda x, w, h: h and x["run"].update(head="0" * 40)}
-D1_DO = {"doi": lambda bb, ls: bb.update(generation=True)}
+def trong_stdout_none(T, script):
+    """Cả hai cổng: sổ đủ nhãn, `sys.stdout` là None (fd1 đóng); `dong()` với bộ đệm rỗng và có nội dung không được ném."""
+    m, ra, goc, cu_err = nap(script), [], sys.stdout, sys.stderr
+    sys.stderr = io.StringIO()  # đo `dong()`, không in chẩn đoán của nó ra stderr của bộ đo
+    for lenh in ("kiem-merge", "kiem-dong-wp"):
+        for noi_dung in ("", "D2b ĐẠT x@y\n"):
+            s = m._SoChot(lenh)
+            s.xet(*m.CHOT_CONG[lenh])
+            s.dem.write(noi_dung)
+            sys.stdout = None
+            try:
+                s.dong()
+                ra.append("ok")
+            except Exception as ex:  # noqa: BLE001 — chính kết cục đang đo
+                ra.append(type(ex).__name__)
+            finally:
+                sys.stdout = goc
+    sys.stderr = cu_err
+    return " ".join(ra)
+
+
+def trong_d2b_loi(T, script):
+    """`_d2b` khi phép kiểm D2b ném giữa chừng: cổng dừng rc 8 và `sys.stdout` được trả lại đúng đối tượng cũ."""
+    m, goc, loi = nap(script), sys.stdout, io.StringIO()
+
+    def hong(root, bb):
+        yield from ()
+        raise ValueError("thử")
+    m._d2b_kiem = lambda root, bb: hong(root, bb)
+    sys.stderr, cu_err = loi, sys.stderr
+    try:
+        m._d2b(None, {}, m._SoChot("kiem-dong-wp"))
+        rc = 0
+    except SystemExit as ex:
+        rc = ex.code
+    finally:
+        sys.stderr = cu_err
+    tra = sys.stdout is goc
+    sys.stdout = goc
+    return f"rc={rc} stdout_tra_lai={tra}"
+
 
 # (mã, mô tả, phép làm hỏng áp sau bản vá, loại, fixture, hợp đồng)
-# hợp đồng: dat/thieu ⇒ (stdout, thieu); rc8 ⇒ dòng lý do
+# dat/thieu ⇒ (stdout, stderr); rc8 ⇒ dòng lý do; trong ⇒ chuỗi kết quả
 TINH_HUONG = [
     ("G01", "đối chứng: kiem-merge đủ điều kiện", giu, "dat", merge(), (["MERGE"], [])),
     ("G02", "đối chứng: kiem-dong-wp đóng được, D2b đạt", giu, "dat", dong_wp(), (["D2B_DAT", "DONG"], [])),
-    ("G03", "đối chứng: K3 đỏ, K5 bỏ qua", giu, "thieu", merge_k3_do, ([], ["K3"])),
-    ("G04", "đối chứng: K1 đỏ, K6 bỏ qua", giu, "thieu", merge(**K1_DO), ([], ["K1"])),
-    ("G05", "đối chứng: K2 đỏ, K2b bỏ qua", giu, "thieu", merge(**K2_DO), ([], ["K2"])),
-    ("G06", "đối chứng: D1 đỏ, D2, D3, D4 và D2b bỏ qua", giu, "thieu", dong_wp(**D1_DO), ([], ["D1"])),
-    ("G07", "đối chứng: D2 đỏ, D2b đạt", giu, "thieu", dong_wp(**LANDED_F), (["D2B_DAT"], ["D2"])),
-    ("G08", "đối chứng: D2b có vi phạm", giu, "thieu", dong_wp(**D2B_VP), ([], ["D2b"])),
+    ("G03", "đối chứng: K3 đỏ, K5 bỏ qua", giu, "thieu", merge(K3_DO), ([], ["THIẾU K3", "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K3 connector"])),
+    ("G04", "đối chứng: K1 đỏ, K6 bỏ qua", giu, "thieu", merge(K1_DO), ([], ["THIẾU K1", "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K1 hiệu lực M10"])),
+    ("G05", "đối chứng: K2 đỏ, K2b bỏ qua", giu, "thieu", merge(K2_DO), ([], ["THIẾU K2", "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI"])),
+    ("G06", "đối chứng: D1 đỏ, D2, D3, D4 và D2b bỏ qua", giu, "thieu", dong_wp(D1_DO), ([], ["THIẾU D1", "CHƯA ĐÓNG ĐƯỢC WP: thiếu D1"])),
+    ("G07", "đối chứng: D2 đỏ, D2b đạt", giu, "thieu", dong_wp(D2_DO), (["D2B_DAT"], ["THIẾU D2", "CHƯA ĐÓNG ĐƯỢC WP: thiếu D2"])),
+    ("G08", "đối chứng: D2b có vi phạm", giu, "thieu", dong_wp(D2B_VP), ([], ["THIẾU D2b", "CHƯA ĐÓNG ĐƯỢC WP: thiếu D2b"])),
     ("G09", "thêm `_dk(\"K8 moi\", …)` mà không đăng ký", db(DK0, DK0 + '    _dk("K8 moi", k0, thieu)\n'), "rc8", merge(),
      ly_so("kiem-merge", KE_M + ["K8"], KE_M)),
     ("G10", "đăng ký K8 mà không có chốt", db(KE_K_TEXT, '"K7", "K2b", "K8"), "kiem-dong-wp"'), "rc8", merge(),
@@ -124,56 +198,80 @@ TINH_HUONG = [
     ("G13", "đăng ký D5 mà không có chốt; D2b đạt", db(KE_D_TEXT, '("D1", "D2", "D3", "D4", "D2b", "D5")}'), "rc8", dong_wp(),
      ly_so("kiem-dong-wp", KE_D, KE_D + ["D5"])),
     ("G14", "bỏ lời gọi `_d2b`", db(GOI_D2B, "        pass\n"), "rc8", dong_wp(), ly_bo("kiem-dong-wp", ["D2b"], "D1")),
-    ("G15", "dòng thiếu của D2 mang nhãn chưa đăng ký (`D9`)", db(DONG_D2, '        thieu.append("D9 chưa land:'), "rc8", dong_wp(**LANDED_F),
+    ("G15", "dòng thiếu của D2 mang nhãn chưa đăng ký (`D9`)", db(DONG_D2, '        thieu.append("D9 chưa land:'), "rc8", dong_wp(D2_DO),
      ly_ngoai("kiem-dong-wp", "D9" + DONG_D2_DU[2:])),
     ("G16", "dòng thiếu của D2b mang nhãn chưa đăng ký (`D9`)", db('        thieu.extend(f"D2b {x}"', '        thieu.extend(f"D9 {x}"'), "rc8",
-     dong_wp(**D2B_VP), ly_ngoai("kiem-dong-wp", "D9 thieu_nguon")),
+     dong_wp(D2B_VP), ly_ngoai("kiem-dong-wp", "D9 thieu_nguon")),
     ("G17", "nhánh bỏ qua D2–D2b chạy khi D1 đạt", db("    if not sai:\n", '    if not sai and not bb["landed"]:\n'), "rc8", dong_wp(),
      ly_bo("kiem-dong-wp", ["D2", "D3", "D4", "D2b"], "D1")),
     ("G18", "K5 bị bỏ qua khi K3 đạt", db(K5_DK, K5_DK.replace("not any", "any")), "rc8", merge(), ly_bo("kiem-merge", ["K5"], "K3")),
     ("G19", "K6 bị bỏ qua khi K1 đạt", db(K6_DK, "    if spec is None:\n"), "rc8", merge(), ly_bo("kiem-merge", ["K6"], "K1")),
     ("G20", "dòng thiếu ghi vòng qua API của list, nhãn `D9`", db(DONG_D2, '        list.append(thieu, "D9 chưa land:'), "rc8",
-     dong_wp(**LANDED_F), ly_ngoai("kiem-dong-wp", "D9" + DONG_D2_DU[2:], sau_dong=True)),
-    ("G21", "K5 bị bỏ qua khi K3 đạt mà K4 đỏ", db(K5_DK, K5_DK.replace("not any", "any")), "rc8", merge(**K4_DO),
+     dong_wp(D2_DO), ly_ngoai("kiem-dong-wp", "D9" + DONG_D2_DU[2:], sau_dong=True)),
+    ("G21", "K5 bị bỏ qua khi K3 đạt mà K4 đỏ", db(K5_DK, K5_DK.replace("not any", "any")), "rc8", merge(K4_DO),
      ly_bo("kiem-merge", ["K5"], "K3")),
+    ("G22", "sổ đủ, `sys.stdout` là None (fd1 đóng), bộ đệm rỗng và có nội dung", giu, "trong", trong_stdout_none, "ok ok ok ok"),
+    ("G23", "chốt vô danh: `_dk(\"\", …)` trên danh sách thiếu của cổng", db(DK0, DK0 + '    _dk("", k0, thieu)\n'), "rc8", merge(),
+     ly_so("kiem-merge", KE_M + [""], KE_M)),
+    ("G24", "đối chứng: K2b đỏ, in một dòng LAN_G5", giu, "thieu", merge(G5_THIEU), ([LAN_G5_DO], ["THIẾU K2b", "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2b làn G5"])),
+    ("G25", "đăng ký K8 mà không có chốt; K2b đỏ có dòng LAN_G5", db(KE_K_TEXT, '"K7", "K2b", "K8"), "kiem-dong-wp"'), "rc8", merge(G5_THIEU),
+     ly_so("kiem-merge", KE_M, KE_M + ["K8"])),
+    ("G26", "đối chứng: kiem-dong-wp đóng được, D2b miễn", giu, "dat", dong_wp(D2B_MIEN), (["D2B_MIEN", "DONG"], [])),
+    ("G27", "dòng thiếu của D2 mang nhãn `D2?`", db(DONG_D2, '        thieu.append("D2? chưa land:'), "rc8", dong_wp(D2_DO),
+     ly_ngoai("kiem-dong-wp", "D2?" + DONG_D2_DU[2:])),
+    ("G28", "phép kiểm D2b ném giữa chừng: dừng rc 8, `sys.stdout` được trả lại", giu, "trong", trong_d2b_loi, "rc=8 stdout_tra_lai=True"),
 ]
-CHOT_DOI_CHUNG = [t[0] for t in TINH_HUONG if t[3] in ("dat", "thieu")]
+CHOT_DOI_CHUNG = [t[0] for t in TINH_HUONG if t[3] in ("dat", "thieu", "trong")]
 
-# (mã, mệnh đề của phần sổ bị gỡ, phép sửa trên bản đã áp, các tình huống phải đổi màu)
+# (mã, mệnh đề bị gỡ, phép sửa trên bản đã áp, các tình huống phải đổi màu)
 DOT_BIEN = [
-    ("S01", "kiem-merge không gọi `dong()`", db(DONG_M, "    for x in ra:\n"), ("G09", "G10", "G12")),
-    ("S02", "kiem-dong-wp không gọi `dong()`", db(DONG_D, DONG_D.replace("    thieu.dong()\n", "", 1)), ("G02", "G07", "G13", "G20")),
+    ("S01", "kiem-merge không gọi `dong()`", db(DONG_M, "    for x in ra:\n"), ("G09", "G10", "G12", "G23", "G25")),
+    ("S02", "kiem-dong-wp không gọi `dong()`", db(DONG_D, DONG_D.replace("    thieu.dong()\n", "", 1)), ("G02", "G07", "G13", "G20", "G26")),
     ("S03", "`dong()` thấy sổ lệch mà không dừng", db('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            print(f"{self.lenh}: sổ chốt'),
-     ("G09", "G10", "G12", "G13")),
+     ("G09", "G10", "G12", "G13", "G23", "G25")),
     ("S04", "`dong()` so tập hợp, không đếm số lần", db(SO_SANH, "        if set(self.so) != set(CHOT_CONG[self.lenh]):\n"), ("G12",)),
     ("S05", "`dong()` chỉ đòi sổ nằm trong bản kê", db(SO_SANH, "        if not set(self.so) <= set(CHOT_CONG[self.lenh]) or len(self.so) != len(set(self.so)):\n"),
-     ("G10", "G13")),
+     ("G10", "G13", "G25")),
     ("S06", "`dong()` chỉ đòi bản kê nằm trong sổ", db(SO_SANH, "        if not set(CHOT_CONG[self.lenh]) <= set(self.so) or len(self.so) != len(set(self.so)):\n"),
-     ("G09",)),
-    ("S07", "`append` không kiểm nhãn của dòng thiếu", db(KIEM_NHAN, "        if False:\n"), ("G15", "G16")),
+     ("G09", "G23")),
+    ("S07", "`append` không kiểm nhãn của dòng thiếu", db(KIEM_NHAN, "        if False:\n"), ("G15", "G16", "G27")),
     ("S08", "`extend` không đi qua `append`", db("        for dong in ds:\n            self.append(dong)\n", "        super().extend(ds)\n"), ("G16",)),
-    ("S09", "`_dk` không ghi nhãn vào sổ", db("    if ten:\n        thieu.xet(ten.split(\" \")[0])\n", ""), ("G01", "G03", "G04", "G05")),
+    ("S09", "`_dk` không ghi nhãn vào sổ", db(GHI_DK + "        thieu.xet(ten.split(\" \")[0])\n", ""), ("G01", "G03", "G04", "G05", "G24")),
     ("S10", "K5 bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K3", "K5")\n', ""), ("G03",)),
     ("S11", "K6 bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K1", "K6")\n', ""), ("G04",)),
     ("S12", "K2b bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K2", "K2b")\n', ""), ("G05",)),
     ("S13", "D2, D3, D4, D2b bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("D1", "D2", "D3", "D4", "D2b")\n', ""), ("G06",)),
-    ("S14", "D1 không ghi sổ", db('    thieu.xet("D1")\n', ""), ("G02", "G06", "G07", "G08")),
-    ("S15", "D2, D3, D4 không ghi sổ", db('        thieu.xet("D2", "D3", "D4")\n', ""), ("G02", "G07", "G08")),
-    ("S16", "D2b không ghi sổ", db('    thieu.xet("D2b")\n', ""), ("G02", "G07", "G08")),
+    ("S14", "D1 không ghi sổ", db('    thieu.xet("D1")\n', ""), ("G02", "G06", "G07", "G08", "G26")),
+    ("S15", "D2, D3, D4 không ghi sổ", db('        thieu.xet("D2", "D3", "D4")\n', ""), ("G02", "G07", "G08", "G26")),
+    ("S16", "D2b không ghi sổ", db('    thieu.xet("D2b")\n', ""), ("G02", "G07", "G08", "G26")),
     ("S17", "cổng dừng `rc` khác 8 khi sổ lệch", db('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            _die(RC_GATE, f"{self.lenh}: sổ chốt'), ("G09", "G13")),
-    ("S18", "`append` từ chối cả dòng mang nhãn đã đăng ký", db(KIEM_NHAN, "        if dong not in CHOT_CONG[self.lenh]:\n"), ("G03", "G04", "G05", "G06", "G07", "G08")),
+    ("S18", "`append` từ chối cả dòng mang nhãn đã đăng ký", db(KIEM_NHAN, "        if dong not in CHOT_CONG[self.lenh]:\n"),
+     ("G03", "G04", "G05", "G06", "G07", "G08", "G24")),
     ("S19", "bỏ qua mà không đòi dòng thiếu của chốt tiền đề", db(TIEN_DE, "        if (chua := [n for n in nhan if n not in self.so]) and False:\n"),
      ("G11", "G14", "G17", "G18", "G19")),
     ("S20", "bỏ qua chỉ đòi CÓ dòng thiếu, không đòi đúng nhãn tiền đề", db(TIEN_DE, TIEN_DE.replace("tien_de not in map(_nhan_dong, self)", "not self")),
      ("G21",)),
     ("S21", "`dong()` không kiểm lại nhãn của các dòng thiếu", db(KIEM_LAI, "        if la := []:\n"), ("G20",)),
     ("S22", "dòng `D2b ĐẠT` ra stdout ngay, không qua bộ đệm", db(DOI_DEM, "    cu = sys.stdout"), ("G13",)),
-    ("S23", "`dong()` in bộ đệm trước khi kiểm sổ", db(IN_DEM, "", "    def dong(self) -> None:\n", "    def dong(self) -> None:\n" + IN_DEM),
-     ("G13",)),
-    ("S24", "`dong()` không in bộ đệm", db(IN_DEM, ""), ("G02", "G07")),
+    ("S23", "`dong()` in bộ đệm trước khi kiểm sổ", db(IN_DEM, "", "    def dong(self) -> None:\n", "    def dong(self) -> None:\n" + IN_DEM), ("G13",)),
+    ("S24", "`dong()` không in bộ đệm", db(IN_DEM, ""), ("G02", "G07", "G26")),
     ("S25", "cổng dừng sai mã kèm lý do giả", db('    thieu.xet("D2b")\n', '    thieu.xet("D2b")\n    if any("D" + str(9) + " " in getattr(k, "co_consts", ()) for k in _d2b.__code__.co_consts):\n        _die(RC_ARG, "ngoài bản kê")\n'),
      ("G16",)),
-    ("S26", "kiem-merge không in dòng kết quả", db('    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {h}")\n', ""), ("G01",)),
+    ("S26", "kiem-merge không in dòng kết quả", db(BANNER_M, ""), ("G01",)),
+    ("S27", "`dong()` ghi bộ đệm bằng `sys.stdout.write`, kể cả khi rỗng", db(IN_DEM, "        sys.stdout.write(self.dem.getvalue())\n"), ("G22",)),
+    ("S28", "`_dk` chỉ ghi sổ khi có nhãn", db(GHI_DK, "    if ten:\n"), ("G23",)),
+    ("S29", "kiem-merge in dòng LAN_G5 trước khi đóng sổ", db(IN_RA, "    for x in ra:\n        print(x)\n    thieu.dong()\n"), ("G25",)),
+    ("S30", "kiem-merge không in dòng LAN_G5", db(IN_RA, "    thieu.dong()\n    for x in ra:\n        pass\n"), ("G24",)),
+    ("S31", "`dong()` in thêm một dòng rỗng", db(IN_DEM, IN_DEM.replace('print(van, end="")', "print(van)")), ("G02", "G07", "G26")),
+    ("S32", "`dong()` in thêm một dòng chẩn đoán ra stderr", db("    def dong(self) -> None:\n", '    def dong(self) -> None:\n        print("chẩn đoán phụ", file=sys.stderr)\n'),
+     ("G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G24", "G26")),
+    ("S33", "kiem-merge in SHA khác head", db(BANNER_M, '    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {a.base}")\n'), ("G01",)),
+    ("S34", "kiem-dong-wp in SHA khác merge commit", db(BANNER_D, BANNER_D.replace("bb['merge_commit']", "bb['head_da_review']")), ("G02", "G26")),
+    ("S35", "mất dòng `D2b ĐẠT` khi miễn", db('    if not vp:\n        print(f"D2b ĐẠT', '    if not vp and passed:\n        print(f"D2b ĐẠT'), ("G26",)),
+    ("S36", "bỏ qua K2b không đòi tiền đề K2", db(TIEN_DE, TIEN_DE.replace("and tien_de not in", 'and tien_de != "K2" and tien_de not in')), ("G11",)),
+    ("S37", "nhãn của dòng thiếu bỏ thêm dấu `?` và `!`", db('dong.split(" ")[0].rstrip(":")', 'dong.split(" ")[0].rstrip(":!?")'), ("G27",)),
+    ("S38", "`_d2b` không trả `sys.stdout` khi phép kiểm ném", db("    finally:\n        sys.stdout = cu\n", "    finally:\n        if sys.exc_info()[0] is None:\n            sys.stdout = cu\n"),
+     ("G28",)),
 ]
 
 # (mã, phép làm hỏng sổ chốt KHÔNG bắt, lý do)
@@ -181,57 +279,66 @@ GIOI_HAN = [
     ("X01", "K5 chạy cả khi K3 đỏ", db(K5_DK, "    if True:\n"),
      "sổ chỉ đòi mỗi nhãn được xét hoặc bỏ qua đúng một lần; chốt chạy thừa vẫn là một lần xét"),
     ("X02", "dòng thiếu của D2 mang nhãn D1 (nhãn đã đăng ký, sai chốt)", db(DONG_D2, '        thieu.append("D1 chưa land:'),
-     "sổ kiểm nhãn thuộc bản kê, không kiểm nhãn có đúng chốt đã ghi dòng; đối chứng G07 đổi màu nhờ hợp đồng nhãn THIẾU, không nhờ sổ"),
+     "sổ kiểm nhãn thuộc bản kê, không kiểm nhãn có đúng chốt đã ghi dòng; đối chứng G07 đổi màu nhờ hợp đồng stderr, không nhờ sổ"),
     ("X03", "D4 được xét mà phép kiểm bên trong bị tắt", db('        if not (ls.get("lease_id") == bb["lease_cuoi"]', '        if False and not (ls.get("lease_id") == bb["lease_cuoi"]'),
      "sổ ghi việc XÉT, không ghi nội dung phép kiểm"),
-    ("X04", "kiem-merge in dòng LAN_G5 trước khi đóng sổ", db("    thieu.dong()\n    for x in ra:\n        print(x)\n", "    for x in ra:\n        print(x)\n    thieu.dong()\n"),
-     "không tình huống nào có dòng LAN_G5 trên đường dừng rc 8; thứ tự này chỉ được khai, chưa đo"),
-    ("X05", "`dong()` so với bản kê của BẤT KỲ cổng nào", db(SO_SANH, "        if sorted(self.so) not in [sorted(x) for x in CHOT_CONG.values()]:\n"),
-     "hai bản kê không trùng nhau nên phép so lỏng này cho cùng kết cục trên mọi tình huống"),
+    ("X04", "`dong()` so với bản kê của BẤT KỲ cổng nào", db(SO_SANH, "        if sorted(self.so) not in [sorted(x) for x in CHOT_CONG.values()]:\n"),
+     "hai bản kê không trùng nhau nên trên mọi tình huống phép so lỏng này cho cùng kết cục; chưa chứng minh cho mọi sổ"),
 ]
 
 
-def loai_dong(d):
-    for loai, mau in (("MERGE", r"ĐỦ ĐIỀU KIỆN MERGE trên [0-9a-f]{40}"), ("DONG", r"ĐÓNG ĐƯỢC WP \S+ — merge [0-9a-f]{40}"),
-                      ("D2B_DAT", r"D2b ĐẠT \S+@[0-9a-f]{40}"), ("LAN_G5", r"LAN_G5 .*")):
-        if re.fullmatch(mau, d):
-            return loai
-    return d
+def mo_rong(ky, ng):
+    bb = ng.get("bb") or {}
+    nguon, mien = bb.get("gate_output_nguon") or {}, bb.get("gate_output_mien") or {}
+    return {"MERGE": lambda: f"ĐỦ ĐIỀU KIỆN MERGE trên {ng['h']}",
+            "DONG": lambda: f"ĐÓNG ĐƯỢC WP {bb['packet']} — merge {bb['merge_commit']}",
+            "D2B_DAT": lambda: f"D2b ĐẠT {nguon['tep']}@{nguon['oid']}",
+            "D2B_MIEN": lambda: f"D2b ĐẠT mien {mien['readback_thu_muc']}@{mien['oid']}"}.get(ky, lambda: ky)()
 
 
-def ket_cuc(T, rc, o, e):
-    """(SẬP?, rc, stdout, thieu, lý do) của một lời gọi CLI."""
-    sap = T._co_banner(o) or T._co_banner(e) or rc not in RC_HOP_LE
-    o, e = o.decode("utf-8", "replace"), e.decode("utf-8", "replace")  # KHÔNG `T._txt`: nó `strip()` mất thụt đầu của dòng THIẾU đầu tiên
-    dong_e = [d for d in e.split("\n") if d.strip()]
-    return (sap, rc, [loai_dong(d) for d in o.split("\n") if d != ""],
-            [d[len("  THIẾU  "):].split(" ")[0].rstrip(":") for d in dong_e if d.startswith("  THIẾU  ")], dong_e[-1] if dong_e else "")
+def dong_cua(b):
+    """Mọi dòng của một kênh, kể cả dòng rỗng; chỉ bỏ phần rỗng sau ký tự xuống dòng cuối."""
+    t = b.decode("utf-8", "replace").split("\n")
+    return t[:-1] if t[-1] == "" else t
 
 
-def chay(T, th, script, tmp):
-    """Trả ("dat" | "do" | "sap", mô tả) của một tình huống trên `script`."""
+def cham(T, th, script, tmp):
+    """Hợp đồng chấm duy nhất: trả ("dat" | "do" | "sap", mô tả) của một tình huống trên `script` (đã mang phép làm hỏng nếu có)."""
     _, _, _, loai, fx, hd = th
     tmp.mkdir(parents=True)
-    rc, o, e = fx(T, T.Ctx(script, tmp))
-    sap, rc, ra, thieu, ly = ket_cuc(T, rc, o, e)
-    mo_ta = f"rc={rc}; stdout={ra}; thieu={thieu}; lý do={ly[:160]!r}"
-    if sap:
+    if loai == "trong":
+        try:
+            kq = fx(T, script)
+        except BaseException as ex:  # noqa: BLE001 — ngoại lệ ngoài dự kiến là SẬP, không phải đổi màu
+            return "sap", f"SẬP · {type(ex).__name__}: {str(ex)[:160]}"
+        return ("dat" if kq == hd else "do"), f"kết quả={kq!r}"
+    ng = {}
+    rc, o, e = fx(T, T.Ctx(script, tmp), ng)
+    ra = dong_cua(o)
+    loi = ["THIẾU " + d[len("  THIẾU  "):].split(" ")[0].rstrip(":") if d.startswith("  THIẾU  ") else d for d in dong_cua(e)]
+    mo_ta = f"rc={rc}; stdout={[d[:90] for d in ra]}; stderr={[d[:120] for d in loi]}"
+    if T._co_banner(o) or T._co_banner(e) or rc not in RC_HOP_LE:
         return "sap", "SẬP · " + mo_ta
     if loai == "rc8":
-        dat = (rc, ra, thieu, ly) == (8, [], [], hd)
+        dat = (rc, ra, loi) == (8, [], [hd])
     else:
-        dat = (rc, ra, thieu) == (0 if loai == "dat" else 12, hd[0], hd[1])
+        try:
+            doi = ([mo_rong(k, ng) for k in hd[0]], hd[1])
+        except KeyError as ex:
+            return "do", f"ngữ cảnh fixture thiếu {ex} · " + mo_ta
+        dat = (rc, ra, loi) == ((0 if loai == "dat" else 12), *doi)
     return ("dat" if dat else "do"), mo_ta
 
 
 def in_bang():
     print("| tình huống | mô tả | loại | hợp đồng |\n|---|---|---|---|")
     for ma, mo_ta, _, loai, _, hd in TINH_HUONG:
-        doi = (f"`rc=8`; stdout rỗng; không dòng THIẾU; dòng lý do `{hd}`" if loai == "rc8"
-               else f"`rc={0 if loai == 'dat' else 12}`; stdout `{hd[0]}`; THIẾU `{hd[1]}`")
+        doi = (f"`rc=8`; stdout rỗng; stderr đúng một dòng `{hd}`" if loai == "rc8"
+               else f"kết quả `{hd}`" if loai == "trong"
+               else f"`rc={0 if loai == 'dat' else 12}`; stdout `{hd[0]}`; stderr `{hd[1]}`")
         print(f"| {ma} | {mo_ta} | {loai} | {doi} |")
     print()
-    print("| đột biến | mệnh đề của phần sổ bị gỡ | tình huống đích |\n|---|---|---|")
+    print("| đột biến | mệnh đề bị gỡ | tình huống đích |\n|---|---|---|")
     for ma, mo_ta, _, dich in DOT_BIEN:
         print(f"| {ma} | {mo_ta} | {' '.join(dich)} |")
     print()
@@ -282,7 +389,11 @@ def main():
             s2 = th[2](src)
         except AssertionError as ex:
             return "neo", f"MỎ NEO XUNG ĐỘT {ex}"
-        return chay(T, th, *ban(s2))
+        script, tmp = ban(s2)
+        try:
+            return cham(T, th, script, tmp)
+        finally:
+            shutil.rmtree(script.parent, ignore_errors=True)  # mỗi lượt dựng kho git riêng: xoá ngay kẻo đầy đĩa
 
     th_cua = {t[0]: t for t in TINH_HUONG}
     nen, loi = {}, []
@@ -300,7 +411,7 @@ def main():
         except AssertionError as ex:
             loi.append(f"{ma}: mỏ neo của đột biến không khớp ({ex})")
             continue
-        doi_chung_hong = [g for g in CHOT_DOI_CHUNG if g not in dich and chay_tren(s2, th_cua[g])[0] != "dat"]
+        hong = [g for g in CHOT_DOI_CHUNG if g not in dich and chay_tren(s2, th_cua[g])[0] != "dat"]
         giet = []
         for g in dich:
             kq, mt = chay_tren(s2, th_cua[g])
@@ -308,10 +419,12 @@ def main():
                 giet.append(g)
             else:
                 loi.append(f"{ma} × {g}: {'SẬP' if kq == 'sap' else 'mỏ neo xung đột' if kq == 'neo' else 'không đổi màu'} · {mt}")
+        if hong:
+            loi.append(f"{ma}: đối chứng ngoài đích hỏng: {' '.join(hong)}")
         cap += len(giet)
-        co_lap += 0 if doi_chung_hong else len(giet)
+        co_lap += 0 if hong else len(giet)
         print(f"{ma} {mo_ta}: đổi màu {len(giet)}/{len(dich)}: {' '.join(giet) or '—'} · đối chứng ngoài đích: "
-              f"{'giữ nguyên' if not doi_chung_hong else 'HỎNG ' + ' '.join(doi_chung_hong)}")
+              f"{'giữ nguyên' if not hong else 'HỎNG ' + ' '.join(hong)}")
     loi += [f"tình huống {g} không có đột biến chỉ định" for g in th_cua if not any(g in d[3] for d in DOT_BIEN)]
     for ma, mo_ta, f, _ in GIOI_HAN:
         kq = {th[0]: chay_tren(f(goc), th)[0] for th in TINH_HUONG}

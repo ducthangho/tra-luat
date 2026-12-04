@@ -11,7 +11,9 @@ Dựng clone của nền, áp `ban_ke.patch`, nạp `packet_loop_test.py` của 
      (sập ⇒ TIN_DUNG_GIA; fixture lỗi ⇒ TIN_DUNG_GIA; S09 ⇒ GIET; `SystemExit(1)` im lặng ⇒ TIN_DUNG_GIA);
   4. chạy mọi ca mới trên bản đã áp (phải đạt), rồi chạy từng đột biến S01–S38 với các ca đích của nó và phân hạng bằng
      `_phan_loai_giet` (mọi cặp phải là GIET);
-  5. đối chứng: nạp lại `chay_suite` nguyên văn (không có `cong_so_`) và chạy ca tự kiểm — nó phải ĐỎ.
+  5. chạy các ca loại `trong` trên đúng `packet_loop.py` của cây kho với ghi bytecode BẬT: ảnh chụp `_snapshot1174` của cây kho
+     trước và sau phải bằng nhau (không `.pyc` nào sinh trong cây);
+  6. đối chứng: nạp lại `chay_suite` nguyên văn (không có `cong_so_`) và chạy ca tự kiểm — nó phải ĐỎ.
 Thoát: 0 khi mọi ca mới đạt và mọi cặp là GIET; 1 khi không; 2 khi không dựng được.
 """
 import argparse
@@ -74,7 +76,8 @@ def main():
         ten = f"cong_so_{th[0].lower()}"
 
         def ca(c):
-            s = c.script if th[2] is M.giu else ban_canh(c, ten, th[2](c.script.read_text(encoding="utf-8")))
+            # loại `trong` nạp mã vào tiến trình: LUÔN nạp bản sao trong `c.tmp`, không bao giờ nạp tệp trong cây kho (`.pyc`, snapshot wp1174)
+            s = c.script if th[2] is M.giu and th[3] != "trong" else ban_canh(c, ten, th[2](c.script.read_text(encoding="utf-8")))
             kq, mo_ta = M.cham(T, th, s, c.tmp / ten)
             if kq == "sap":
                 raise T.CliSapDo(f"{ten} SẬP: {mo_ta}")
@@ -134,6 +137,16 @@ def main():
             if h != "GIET":
                 loi.append(f"{ma} × {n}: {h} · {str(kq[n])[:200]}")
         print(f"{ma} {mo_ta}: {' '.join(f'{n[8:]}={h}' for n, h in hang.items())}")
+    trong = {f"cong_so_{t[0].lower()}" for t in M.TINH_HUONG if t[3] == "trong"}
+    cu_bc, sys.dont_write_bytecode = sys.dont_write_bytecode, False  # như `python packet_loop_test.py` không `-B`
+    truoc = T._snapshot1174(T.ROOT)
+    kq = T.chay_suite(kho / ".claude/dev/packet_loop.py", tam / "pyc", chi_chay=trong)
+    sau = T._snapshot1174(T.ROOT)
+    sys.dont_write_bytecode = cu_bc
+    print(f"CA TRONG TRÊN SCRIPT CỦA CÂY KHO, ghi bytecode BẬT: {sum(v is None for v in kq.values())}/{len(trong)} đạt · "
+          f"ảnh chụp _snapshot1174 trước/sau {'bằng nhau' if truoc == sau else 'KHÁC NHAU'}")
+    if truoc != sau or any(v is not None for v in kq.values()):
+        loi.append("ca loại `trong` làm đổi cây kho hoặc không đạt khi chạy trên script của cây kho")
     exec(van[i:j], vars(T))  # đối chứng: bộ phân hạng KHÔNG có `cong_so_` ⇒ ca tự kiểm phải đỏ, không thì nó không đo dòng M2 thêm vào
     kq = T.chay_suite(*ban(goc), chi_chay={"cong_so_tu_kiem_phan_hang"})["cong_so_tu_kiem_phan_hang"]
     print(f"ĐỐI CHỨNG bỏ `cong_so_` khỏi dòng phân hạng: ca tự kiểm {'ĐỎ · ' + str(kq)[:160] if kq is not None else 'VẪN ĐẠT'}")

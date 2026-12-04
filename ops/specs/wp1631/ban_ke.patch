@@ -1,8 +1,8 @@
 diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
-index 0294d13..204304d 100644
+index 0294d13..fedf3dd 100644
 --- a/.claude/dev/packet_loop.py
 +++ b/.claude/dev/packet_loop.py
-@@ -3404,8 +3404,54 @@ def _yaml_cay(b: bytes):
+@@ -3404,8 +3404,52 @@ def _yaml_cay(b: bytes):
          raise ValueError(f"YAML hỏng: {type(ex).__name__}") from None
  
  
@@ -16,12 +16,12 @@ index 0294d13..204304d 100644
 +
 +
 +class _SoChot(list):
-+    """Danh sách thiếu của một cổng kèm sổ nhãn đã xét; dòng thiếu phải mở bằng một nhãn của bản kê. Đầu ra stdout của chốt đi qua
-+    `dem` và chỉ được in sau khi sổ đóng (`dong`), để cổng dừng vì sổ lệch không để lại dòng ĐẠT nào."""
++    """Danh sách thiếu của một cổng kèm sổ nhãn đã xét; dòng thiếu phải mở bằng một nhãn của bản kê. Sổ KHÔNG giữ lại đầu ra của chốt
++    (#1631 Q2): mọi lệnh in giữ đúng chỗ như trước, nên một dòng `D2b ĐẠT` có thể đã ra stdout trước khi sổ lệch làm cổng dừng rc 8."""
 +
 +    def __init__(self, lenh: str):
 +        super().__init__()
-+        self.lenh, self.so, self.dem = lenh, [], io.StringIO()
++        self.lenh, self.so = lenh, []
 +
 +    def xet(self, *nhan: str) -> None:
 +        self.so.extend(nhan)
@@ -46,18 +46,16 @@ index 0294d13..204304d 100644
 +            _die(RC_STATE, f"{self.lenh}: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: {str(la[0])[:80]!r}")
 +        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):
 +            _die(RC_STATE, f"{self.lenh}: sổ chốt {sorted(self.so)} khác bản kê {sorted(CHOT_CONG[self.lenh])}")
-+        if van := self.dem.getvalue():
-+            print(van, end="")  # `print`, không `sys.stdout.write`: fd1 đóng thì `sys.stdout` là None và `print` bỏ qua như trên nền
 +
 +
  def _dk(ten: str, fn, thieu: list):
      """Chạy một điều kiện; `_die` bên trong (vd `_kiem_ci`) bị bắt thành một dòng thiếu thay vì kết thúc lệnh."""
 +    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch
-+        thieu.xet(ten.split(" ")[0])
++        thieu.xet(_nhan_dong(ten))
      loi = io.StringIO()
      try:
          with contextlib.redirect_stderr(loi), contextlib.redirect_stdout(io.StringIO()):
-@@ -3845,7 +3891,7 @@ def _b4_cong_tac(lop: str, repo: str) -> tuple:
+@@ -3845,7 +3889,7 @@ def _b4_cong_tac(lop: str, repo: str) -> tuple:
  def cmd_kiem_merge(a, state_dir: Path) -> int:
      if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)):
          _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho")
@@ -66,7 +64,7 @@ index 0294d13..204304d 100644
      try:  # đầu vào YAML hỏng là lỗi ĐỐI SỐ, không phải một điều kiện đỏ
          lease = _yaml_cay(Path(a.lease).read_bytes())
      except (OSError, ValueError, UnicodeDecodeError) as ex:
-@@ -3945,8 +3991,10 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
+@@ -3945,8 +3989,10 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
      _dk("K4 review offline", k4, thieu)
      if not any(x.startswith("K3") for x in thieu):
          _dk("K5 P3", k5, thieu)
@@ -77,7 +75,7 @@ index 0294d13..204304d 100644
      ra = []  # dòng chẩn đoán K2b (mục 9): in ra stdout THẬT sau `_dk`, vì `_dk` nuốt stdout của điều kiện
  
      def k2b():  # #1462 B4 mục 4: `du` ⇒ ĐẠT im lặng (B-2); còn lại dừng ở bước đầu khớp, mọi nhánh không đo được ⇒ ĐỎ (B-5)
-@@ -3976,6 +4024,8 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
+@@ -3976,6 +4022,8 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
      _dk("K7 full_mutant_audit", k7, thieu)
      if not any(x.startswith("K2 CI") for x in thieu):
          _dk("K2b làn G5", k2b, thieu)
@@ -86,22 +84,16 @@ index 0294d13..204304d 100644
      for x in ra:
          print(x)
      if thieu:
-@@ -3998,10 +4048,14 @@ def _d2b(root: Path, bb: dict, thieu: list) -> None:
+@@ -3998,6 +4046,8 @@ def _d2b(root: Path, bb: dict, thieu: list) -> None:
      """Thêm vào `thieu` mỗi vi phạm một dòng `D2b <lý do>` (tên CỐ ĐỊNH); đạt thì in đúng một dòng `D2b ĐẠT …`. `gate_output` ngoài
      `passed`/`owner_waived` ⇒ không chạy. Lỗi đo (module không nạp được, git lỗi, dữ liệu ném) ⇒ `_die(RC_STATE)`: không traceback, không
      gộp vào vi phạm."""
-+    thieu.xet("D2b")
-+    cu, sys.stdout = sys.stdout, thieu.dem  # #1631: dòng `D2b ĐẠT` chỉ ra stdout khi sổ đóng
++    if isinstance(thieu, _SoChot):
++        thieu.xet("D2b")
      try:
          thieu.extend(f"D2b {x}" for x in _d2b_kiem(root, bb))
      except Exception as ex:
-         _die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: D2b {ex!r}")  # repr: thông điệp của ngoại lệ không tách được dòng
-+    finally:
-+        sys.stdout = cu
- 
- 
- def _d2b_blob(b: bytes) -> bytes:
-@@ -4079,7 +4133,7 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
+@@ -4079,7 +4129,7 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
  
  
  def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
@@ -110,7 +102,7 @@ index 0294d13..204304d 100644
      hex64, url = re.compile(r"[0-9a-f]{64}\Z"), re.compile(r"https://github\.com/\S+\Z")
      so = lambda v: type(v) is int and v >= 1  # noqa: E731
      try:
-@@ -4095,12 +4149,14 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
+@@ -4095,12 +4145,14 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
              "ci_master": lambda v: isinstance(v, dict) and so(v.get("run_id")) and chuoi(v.get("conclusion")),
              "nghiem_thu": lambda v: isinstance(v, dict) and bool(v), "lease_cuoi": chuoi, "landed": lambda v: type(v) is bool,
              "moc_10_2_2": lambda v: isinstance(v, dict) and sorted(v) == sorted(MOC_10_2_2)}
@@ -125,7 +117,7 @@ index 0294d13..204304d 100644
          m, hh = bb["merge_commit"], bb["head_da_review"]
          g = lambda *x: (lambda r: r[1].decode().split() if r[0] == 0 else ["<git lỗi>"])(_git_do(root, *x))  # noqa: E731 — rc ≠ 0 ⇒ không khớp
          if (g("rev-parse", f"{m}^2") != [hh] or g("rev-parse", f"{hh}^{{tree}}") != [bb["tree_h"]] or g("rev-parse", f"{m}^{{tree}}") != [bb["tree_m"]]
-@@ -4114,6 +4170,8 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
+@@ -4114,6 +4166,8 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
                  and type(ls.get("generation")) is int and het):
              thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
          _d2b(root, bb, thieu)

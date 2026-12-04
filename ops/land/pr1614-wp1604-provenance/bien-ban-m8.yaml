@@ -1,0 +1,37 @@
+# Bien ban M8 (ADR-0060) dong WP #1604 llm-tu-noi-bao-gom r9 — kiem bang packet_loop.py kiem-dong-wp
+# Nhan nguon tung muc: ops/land/pr1614-wp1604-land-evidence.yaml. Bon moc §10.2.2 run 47243711682 measured passed
+# (wd-run 47251446121; gate output 39/39 bang danh_gia_gate.py).
+packet: llm-tu-noi-bao-gom
+revision: 9
+generation: 1
+spec_hash: a269bf33521caa980eb066a88e7deed620a847c614b01c4397f0d21166429870
+head_da_review: 47929a742c782e686fe59368d3915e98dc559674
+tree_h: ee6bc5e6d6e65dd102e4457f35ddc7ce64bd39b6
+review:
+  offline: 'Codex CLI 12/12 loi goi (ops/acceptance/llm-tu-noi-bao-gom/r1..r8); luot cuoi 12 tren 77a8ea3 REQUEST_CHANGES F1 P2 F2 P2, va o d4dca55; chu kho chon nhan d4dca55 + khai no §3 r9, khong goi luot 13 (Review Rescue Checkpoint).'
+  connector: 'readback-pr1614-comments.json: 7396365893 codex-review-state:v1 completed, has_any_findings false, commit 47929a7.'
+windows:
+  phan_loai: not_measured
+  nguon: 'Ma thuan Python xu ly chuoi (llm_route.py), khong goi API rieng nen; khong do native Windows.'
+duyet_chu_kho: https://github.com/ducthangho/tra-luat/pull/1614
+duyet_chu_kho_ghi_chu: 'readback-pr-1614.json: merged_by ducthangho, merged_at 2026-12-04T01:28:05Z (chu kho tu merge); quyet dinh nhan d4dca55 qua AskUserQuestion trong phien (loi khai).'
+merge_commit: 6e370522487cee3327cf66e23a1f2e6ec0a19a8a
+tree_m: dcea6304e353c75f57bb6592ef7fad1fedbb810f
+ci_master:
+  run_id: 47243711682
+  run_attempt: 1
+  conclusion: success
+  ghi_chu: 'ci.yml push master 39/39 job success, 39/39 co dau hieu duong.'
+gate_output_nguon:
+  oid: 786e7fb62fe4492bde48e3c4a005f965c7d9e6e2
+  tep: ops/land/pr1614-wp1604-provenance/danh-gia-gate-output-47243711682.txt
+nghiem_thu:
+  ca_va_dot_bien: passed  # llm_route_test 69/69 ca, 369/369 dot bien giet (loi khai executor, do lai gian tiep: gate tren merge xanh)
+  gate_master: passed     # danh-gia-gate-output-47243711682.txt 39/39
+lease_cuoi: llm-tu-noi-bao-gom-r9-g1-claude
+landed: true
+moc_10_2_2:
+  run: passed
+  checkout: passed
+  workflow_definition: passed
+  gate_output: passed

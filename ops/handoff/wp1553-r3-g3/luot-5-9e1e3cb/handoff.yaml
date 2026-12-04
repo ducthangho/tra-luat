@@ -288,8 +288,8 @@ diem_lech_chu_dac_ta:
   phuong_an_L8_khong_doi: nguyên văn ở luot-4/handoff-432b8cb.yaml, khoá `diem_lech_chu_dac_ta[0].phuong_an_L8`; sha256 của đoạn văn (UTF-8) =
     deaa25ddb070e8d203e2a80eb44f094a51acff9d9dc3d97eacf6923da60381e4, trùng `L8_reviewed_text.sha256_utf8_text` trong VERDICT.json lượt 4. Lượt
     5 không sửa mã sản phẩm nên không sửa chữ L8.
-  ghi_chu: đoạn CA VÀ ĐỘT BIẾN của L8 liệt kê ca và đột biến tại thời điểm lượt 4. Lượt 5 THÊM w28, w29, bảng hình dạng gốc của w27 và sáu tên
-    đột biến; không ca hay đột biến nào L8 nêu bị bỏ hay đổi tên.
+  ghi_chu: đoạn CA VÀ ĐỘT BIẾN của L8 liệt kê ca và đột biến tại thời điểm lượt 4. Lượt 5 THÊM w28, w29, bảng hình dạng gốc của w27 và năm tên
+    đột biến DOT_BIEN; không ca hay đột biến nào L8 nêu bị bỏ hay đổi tên.
 - id: L1–L7, L9–L11
   trang_thai: như luot-4/handoff-432b8cb.yaml
 tests:
@@ -479,3 +479,16 @@ luot_codex_g3:
     chia_viec: WSL chạy mảnh nền 0 và mảnh đột biến 5 cho cả hai Python trên clone riêng, tuần tự. Lượt đầu nền 0 Python 3.13.18 ở nice 10 đạt
       108/109; chạy lại ở nice 0 với timeout gốc đạt 109/109. Hai mảnh đột biến 5 chạy ở nice 0. Cloud chạy 15 mảnh còn lại mỗi pha và gom kết
       quả.
+
+p3_sau_review_agy:
+  reviewed_sha: 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0
+  review: https://github.com/ducthangho/tra-luat/issues/1553#issuecomment-7417742437
+  F1:
+    trang_thai: ghi_no_theo_chi_thi_chu_kho
+    noi_dung: w29 gọi lại phép đo để dựng thông báo chẩn đoán.
+  F2:
+    trang_thai: ghi_no_theo_chi_thi_chu_kho
+    noi_dung: tam chưa chuẩn hóa một số dạng đường dẫn có dấu phân cách cuối hoặc thư mục con dưới godc_tam_.
+  F3:
+    trang_thai: da_dinh_chinh_ho_so
+    noi_dung: Lượt 5 thêm năm đột biến DOT_BIEN. Bốn phản chứng nội bộ w29 được đếm riêng.

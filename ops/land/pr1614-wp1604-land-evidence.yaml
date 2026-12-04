@@ -48,7 +48,7 @@ pre_merge_checks:
     sha: 47929a742c782e686fe59368d3915e98dc559674
     conclusion: sach
     nguon: [readback-pr1614-comments.json]
-    ghi_chu: 'measured — comment 7396365893 codex-review-state:v1 completed, has_any_findings false, commit 47929a7 (trigger: Draft marked ready).'
+    ghi_chu: 'measured — readback-pr1614-comments.json: comment 7396365893 codex-review-state:v1 completed, has_any_findings false, commit 47929a7 (trigger: Draft marked ready).'
   - name: 'Cross-review Codex CLI (12 loi goi)'
     sha: 77a8ea3
     conclusion: request_changes
@@ -70,7 +70,7 @@ post_merge_checks:
     run_attempt: 1
     sha: 6e370522487cee3327cf66e23a1f2e6ec0a19a8a
     conclusion: success
-    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-run-47243711682.json, readback-jobs-47243711682.json, readback-runs-merge-6e37052.json, danh-gia-gate-output-47243711682.txt, wd/wd-47243711682.json, wd/readback-run-47251446121.json, wd/readback-jobs-47251446121.json]
+    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-run-47243711682.json, readback-jobs-47243711682.json, readback-runs-merge-6e37052.json, ci/danh-gia-gate-output-47243711682.txt, wd/wd-47243711682.json, wd/readback-run-47251446121.json, wd/readback-jobs-47251446121.json]
     moc_run: 'measured — ci-provenance-thu.log RUN: passed (run_attempt 1); readback-run-47243711682.json: event push, head_sha 6e37052, success.'
     moc_checkout: 'measured — ci-provenance-thu.log: 39/39 job checkout passed 6e370522487cee3327cf66e23a1f2e6ec0a19a8a.'
     moc_workflow_definition: >-
@@ -78,14 +78,14 @@ post_merge_checks:
       tu phien nay qua REST 02:25Z); wd/wd-47243711682.json: path .github/workflows/ci.yml, check_suite_commit 6e37052, blob a1db88d9
       (= git rev-parse 6e37052:.github/workflows/ci.yml), sha256 d1201a76…82f5, loi_graphql [].
     moc_gate_output: >-
-      measured — danh-gia-gate-output-47243711682.txt (danh_gia_gate.py chep tu ho so #1503): MOC_GATE_OUTPUT passed 39/39 job co dau hieu
-      duong, gom gate-registry `ci_dang_ky_test.py --chay` TỔNG: ĐẠT. ci/provenance.yaml tu ghi gate_output not_measured (ban chat
-      ci_provenance.py); moc passed dua tren tep danh gia rieng, D2b cua kiem-dong-wp DAT tren oid 786e7fb.
+      measured — ci/danh-gia-gate-output-47243711682.txt (bo sinh v4 ops/danh_gia_gate.py sha256 1b32989c, sinh boi lượt
+      ops-danh-gia-gate.yml 47251221749, artifact 15801720702, nhap bang ci_provenance.py thu --dg-run): MOC_GATE_OUTPUT passed 39/39 job co
+      dau hieu duong, gom gate-registry `ci_dang_ky_test.py --chay` TỔNG: ĐẠT. ci/provenance.yaml moc.gate_output.danh_gia passed.
 bookkeeping:
   - {item: 'rut han lease llm-tu-noi-bao-gom-r9-g1-claude', ket_qua: 'xem lease.thu_hoi_cuoi'}
   - {item: 'ban ghi M8 (ADR-0060)', ket_qua: 'measured — bien-ban-m8.yaml + kiem-dong-wp-m8.txt: lan 1 rc 0 "ĐÓNG ĐƯỢC WP llm-tu-noi-bao-gom".'}
   - {item: 'dong Issue #1604', ket_qua: 'not_measured — readback-issue-1604.json con open luc thu; dong ngay sau khi day ho so nay.'}
-  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'measured — job gate tren merge xanh (release-verify nam trong buoc gate).'}
+  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'measured — ci/danh-gia-gate-output-47243711682.txt: job gate (ubuntu-latest) passed, co dau hieu release-verify.'}
   - {item: 'deploy Package', ket_qua: 'thuat_lai — cong RIENG, KHONG nam trong packet, CHUA chay.'}
 # ---- het truong chuan
 packet_id: llm-tu-noi-bao-gom
@@ -102,7 +102,7 @@ recorded_by: claude-session session_015GtxrZQYT3Vt8PJdXrjEKg (executor + land op
 spec:
   path: ops/specs/llm-tu-noi-bao-gom-r9.md
   sha256: a269bf33521caa980eb066a88e7deed620a847c614b01c4397f0d21166429870
-  nguon: 'measured — sha256sum tren cay 6e37052 = lease r9 spec_hash.'
+  nguon: 'measured — spec-r9-sha256.txt: sha256 cua 6e37052:ops/specs/llm-tu-noi-bao-gom-r9.md = lease r9 spec_hash.'
 
 lease:
   lease_id: llm-tu-noi-bao-gom-r9-g1-claude

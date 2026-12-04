@@ -2581,6 +2581,16 @@ moc:
       digest: sha256:f44ebff0f21bb8d63954fa0e87fffbd8e7b1fb9cd052a878d099370a3f4722aa
       size_in_bytes: 2468
       expired: false
+    danh_gia:
+      trang_thai: passed
+      dg_run_id: 47251221749
+      artifact_id: 15801720702
+      artifact_sha256: 28e57e715840af9b041446d4637c65f0d66cf13e559e5c0325a8cc86400f5b47
+      ten_tep: danh-gia-gate-output-47243711682.txt
+      sha256_tep: 6fd5a54de19416d938b4214ff67e94f2360d41b8e1cff858cc7ccd33e053d35e
+      bo_sinh_sha256: 1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f
+      ci_provenance_sha256: c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd
+      nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/47251221749
   workflow_definition:
     trang_thai: passed
     path: .github/workflows/ci.yml

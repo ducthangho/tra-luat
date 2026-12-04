@@ -924,10 +924,10 @@ def ca_giu(ten, tran, luot_mong, gop_mong, sua=lambda g: None, **nt):
         g = dat_than(gh(), nt_cu(da_bao=sk(KDD, "het_tai_nguyen_danh_gia"), **nt))
         sua(g)
         ma, bc, nk = luot_wd(g, tran={"TRAN_GIAI_NEN_TONG": tran(g)})
-        lu = {x["id"]: (x["phan_quyet"], x["ma"], "".join({DAT: "d", KDD: "k"}.get(v[0], "-") for _, v in sorted(x["phep"].items())))
+        lu = {x["id"]: (x["phan_quyet"], x["ma"], tuple((t, v[0]) for t, v in sorted(x["phep"].items())))
               for k in bc["khung"].values() for x in k["luot"]}
         mong(((S(bc), bc["sha_audit"], bc["dong_den"] == bc["dong_den_truoc"], bc["nghia_vu"], dem(nk, "PATCH"), ma), lu, [k["gop"] for _, k in sorted(bc["khung"].items())]),
-             (S1_TN, luot_mong, gop_mong), ten)
+             (S1_TN, {i: (pq, ma, tuple(("T" + str(j), {"d": DAT, "k": KDD, "-": "khong_danh_gia"}[v]) for j, v in enumerate(pc, 1))) for i, (pq, ma, pc) in luot_mong.items()}, gop_mong), ten)
     ca(chay, "n2_can_tn_" + ten)
 
 def tong_tru_1(g): return sum(i.file_size for b in g.goi.values() for i in zipfile.ZipFile(io.BytesIO(b)).infolist()) - 1
@@ -2289,6 +2289,329 @@ TU_KIEM = (   # (ten, chuoi neo, chuoi thay, ca dich, hang MONG)
     ("tk_tuong_duong_viii", "max(dong_den0, khung_dau" + " - BAY_NGAY)", "dong_den0", "n4_r_khung_cu", "SONG", "M"),
 )
 
+# ---- wp1561 r5: oracle độc lập; mỗi điểm có tên ca, mốc tiêm và bộ đếm lời gọi ----
+class LoiTiem2(Exception):
+    """Lỗi thứ hai ở bộ dựng bằng chứng L9."""
+
+_NEM_CUA = ('_phan_luot', '_t1', '_t2', '_t3', 't4_hop_dong', '_t5', 'goi_tieu_dung', 'tieu_dung', '_t7', '_gop', '_luot_trong', 'transport_dg')
+# row: tên, hàm, lần gọi, fixture, id đang chạy, neo line (hoặc caller viet).
+_NEM_CA = {
+ 'O1a': ('sau_hai_luot', '_phan_luot', 3, 'a', 0, ''),
+ 'O1b': ('sau_hai_luot_b', '_phan_luot', 3, 'b', 0, ''),
+ 'O2a': ('khong_xanh', '_phan_luot', 3, 'a', 0, ''),
+ 'O2b': ('muon', 'viet', 1, 'a', 0, 'caller:dat = [x for x in kq'),
+ 'O2c': ('muon_nghia_vu', '_danh_gia', 1, 'b', 0, 'kq.update(trang_thai=s, ma=ma)'),
+ 'O2d': ('muon_sha', '_danh_gia', 1, 'a', 0, 'kq.update(trang_thai=s, ma=ma)'),
+ 'O3a': ('trong_gop_1', '_gop', 1, 'a', 0, ''),
+ 'O3b': ('trong_gop_2', '_gop', 2, 'a', 0, ''),
+ 'O3c': ('sau_gop_truoc_khung', 'viet', 1, 'a', 0, 'caller:kq["khung"][viet(k)]'),
+ 'O4': ('sau_khung', '_da_dong', 1, 'b', 0, ''),
+ 'O5-k1': ('giua_luot_k1', '_t2', 1, 'a', 10, ''),
+ 'O5-T1': ('giua_luot_T1', '_t2', 1, 'a', 20, ''),
+ 'O5-T2': ('giua_luot_T2', '_t3', 1, 'a', 20, ''),
+ 'O5-T3': ('giua_luot_T3', '_t5', 1, 'a', 20, ''),
+ 'O5-T5': ('giua_luot_T5', 'goi_tieu_dung', 1, 'a', 20, ''),
+ 'O5-at0': ('truoc_gan_attempt', '_phan_luot', 1, 'a', 20, 'ra["run_attempt"] = run["run_attempt"]'),
+ 'O5-at2': ('sau_gan_attempt', '_phan_luot', 1, 'a', 20, 'chua_xong = run["status"]'),
+ 'O5-do': ('giua_luot_do', '_t7', 1, 'd', 10, ''),
+ 'O7': ('dung_lai', '_phan_luot', 3, 'a', 0, ''),
+ 'O8a': ('dung_lai_ghi_loi', '_phan_luot', 3, 'a', 0, ''),
+ 'O8b': ('d14', '_phan_luot', 3, 'a', 0, ''),
+ 'O11a': ('truoc_e_t4', 't4_hop_dong', 1, 'a', 0, ''),
+ 'O11b': ('truoc_e_d1', '_liet_ke', 1, 'a', 0, ''),
+ 'O11c': ('sau_d1_truoc_e', 'khung_cron', 1, 'a', 0, 'caller:kc = {r["id"]'),
+ 'L1-first': ('luot_dau', '_phan_luot', 1, 'a', 0, ''),
+ 'L1-init': ('dung_luot', '_luot_trong', 2, 'a', 0, ''),
+ 'L4-t1': ('t1', '_t1', 1, 'a', 20, ''),
+ 'L3-loop': ('vong_dong_den', '_da_dong', 4, 'b', 0, ''),
+ 'L3-S': ('luat_s', '_danh_gia', 1, 'a', 0, 'gF, gP = gop[F], gop[P]'),
+ 'SP5-F02': ('can_tn_gop', '_gop', 1, 'c', 0, ''),
+}
+_NEM_DO = {}
+
+def _nem_fixture(kind):
+    g, kw = gh('vang', 'vang'), {}
+    for rid, k in ((10, F0), (20, F0), (30, P0), (40, P0)):
+        them(g, rid, k, 'do' if kind == 'd' and rid == 10 else 'dat', att=2 if rid == 20 else 1)
+    dd = next(s['gia_tri'] for c in json.loads(F_BYTE)['ca'] for s in c.get('sua') or [] if s['duong'] == '/dinh_danh_definition' and isinstance(s.get('gia_tri'), dict) and s['gia_tri'].get('trang_thai') == 'not_measured')
+    g.luot[20]['bn']['dinh_danh_definition'] = copy.deepcopy(dd)
+    dat_goi(g, g.luot[20], [('bien_nhan_audit.json', bn_byte(g.luot[20]))])
+    if kind == 'b':
+        kw = dict(khung_dau=viet(P0 - TD(days=14)), dong_tay={viet(P0 - TD(days=7)): 'dong thu cong'})
+    if kind == 'c':
+        g = dat_than(gh(), nt_cu(da_bao=sk(KDD, 'het_tai_nguyen_danh_gia')))
+        kw = dict(tran={'TRAN_GIAI_NEN_TONG': len(bn_byte(g.luot[10])) - 1})
+    return g, kw
+
+def _nem_dong(fn, neo):
+    lines = TEP_MO_DUN.read_text(encoding="utf-8").splitlines()
+    start = next(i for i, s in enumerate(lines) if s.startswith('def ' + fn + '('))
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith('def ')), len(lines))
+    hits = [i + 1 for i in range(start, end) if neo in lines[i]]
+    bang(len(hits) == 1, f'neo {fn}/{neo}: {hits}')
+    return hits[0]
+
+def _nem_chay(row):
+    _, fn, nth, kind, rid, neo = _NEM_CA[row]
+    g0, kw0 = _nem_fixture(kind)
+    _, nen, _ = luot_wd(g0, **kw0)
+    g, kw = _nem_fixture(kind)
+    if row == 'O8a':
+        g.loi(CMU, (403, {}), pt='POST')
+    dem_cua, saved, snap = dict.fromkeys(_NEM_CUA, 0), {}, {}
+    fired, matches, ctx, helper = False, 0, None, 0
+    line = _nem_dong('_danh_gia' if neo.startswith('caller:') else fn, neo.removeprefix('caller:')) if neo else None
+    def stack(f):
+        while f:
+            if f.f_code.co_filename == M.__file__:
+                yield f
+            f = f.f_back
+    def profile(f, event, arg):
+        nonlocal ctx
+        if event != 'call':
+            return
+        name = f.f_code.co_name if f.f_code.co_filename == M.__file__ else None
+        if name == '_danh_gia' and 'c' in f.f_locals:
+            ctx = f.f_locals['c']
+        if f.f_code == type(g).__call__.__code__ and ctx is not None and ctx.pha_dg:
+            name = 'transport_dg'
+        if name in dem_cua:
+            saved[name] = True
+            if fired:
+                dem_cua[name] += 1
+    def trace(f, event, arg):
+        nonlocal fired, matches
+        if fired or f.f_code.co_filename != M.__file__:
+            return trace
+        frames = list(stack(f))
+        if f.f_code.co_name != fn or event != ('line' if neo and not neo.startswith('caller:') else 'call'):
+            return trace
+        if rid and not any(q.f_code.co_name == '_phan_luot' and q.f_locals.get('d1', {}).get('id') == rid for q in frames):
+            return trace
+        if line and not (any(q.f_code.co_name == '_danh_gia' and q.f_lineno == line for q in frames[1:]) if neo.startswith('caller:') else f.f_lineno == line):
+            return trace
+        if row == 'O11b' and 'ci-dot-bien-du.yml/runs' not in f.f_locals.get('url', ''):
+            return trace
+        matches += 1
+        if matches == nth:
+            for q in frames:
+                snap[q.f_code.co_name] = {k: copy.deepcopy(v) for k, v in q.f_locals.items() if k in ('pc', 'ra', 'gop', 'kq', 'luot', 'E')}
+            fired = True  # profile phụ thuộc mốc ném này; không phụ thuộc kết quả tiêm/JSON.
+            if row == 'O8b':
+                g.t = ctx.han + 1
+            raise LoiTiem(row)
+        return trace
+    def loi2(original):
+        def nem(*a):
+            nonlocal helper
+            helper += 1
+            raise LoiTiem2(row)
+        return nem
+    old_trace, old_profile = sys.gettrace(), sys.getprofile()
+    try:
+        with contextlib.ExitStack() as cm:
+            if row in ('O7', 'O8a'):
+                cm.enter_context(thay_ten('_giu_bang_chung', loi2))
+            sys.setprofile(profile)
+            sys.settrace(trace)
+            try:
+                rc, bc, nk = luot_wd(g, **kw)
+            except (LoiTiem, LoiTiem2) as e:
+                bang(False, 'ngoai le lan: ' + type(e).__name__)
+    finally:
+        sys.settrace(old_trace)
+        sys.setprofile(old_profile)
+    _NEM_DO[row] = dict(fired=fired, matches=matches, helper=helper, counters=dem_cua, snapshot=snap, report=bc, rc=rc, line=line)
+    bang(fired and matches == nth, 'diem tiem phai ban dung mot lan')
+    if row in ('O7', 'O8a'):
+        mong(helper, 1, 'LoiTiem2 thuc su duoc nem')
+    if row == 'O2b':
+        mong(snap['_danh_gia']['kq']['dong_den'], viet(P0), 'truoc reset watermark')
+    if row == 'O2c':
+        mong(snap['_danh_gia']['kq']['nghia_vu'], [{'khung': viet(P0 - TD(days=14)), 'gop': 'vang'}], 'truoc reset nghia vu')
+    if row == 'O2d':
+        mong(snap['_danh_gia']['kq']['sha_audit'], 'e' * 40, 'truoc reset SHA')
+    if row == 'O3c':
+        mong((snap['_danh_gia']['gop'], snap['_danh_gia']['kq']['khung']), ({P0: DAT}, {}), 'gop da tra, chua gan khung')
+    if row in ('O5-at0', 'O5-at2'):
+        mong(snap['_phan_luot']['ra']['run_attempt'], None if row == 'O5-at0' else 2, 'bien attempt')
+    G = 'danh_gia_nem:' + MA_TIEM
+    kh = copy.deepcopy(nen['khung'])
+    all_done = row in ('O2b', 'O2c', 'O2d', 'O3a', 'O3b', 'O3c', 'O4', 'L3-loop', 'L3-S')
+    done = {10, 20, 30, 40} if all_done else {10, 20} if row in ('O1a', 'O1b', 'O2a', 'O7', 'O8a', 'O8b') else {10} if rid == 20 or row in ('L1-init', 'SP5-F02') else set()
+    step = {'O5-k1': 'T1', 'O5-at0': 'T1', 'O5-at2': 'T1', 'O5-do': 'T3'}.get(row, row[3:] if row.startswith('O5-T') else None)
+    for k, v in kh.items():
+        if v['gop'] == 'dong_tay':
+            continue
+        if row not in ('O2b', 'O2c', 'O2d', 'O4', 'L3-loop', 'L3-S') and not (row in ('O3b', 'O3c') and k == viet(P0)):
+            v['gop'] = KDD
+        for i, n in enumerate(v['luot']):
+            if n['id'] in done:
+                continue
+            pc = {t: ['khong_danh_gia', None] for t in ('T1', 'T2', 'T3', 'T5', 'T6', 'T7')}
+            pc['T4'] = [DAT, DAT]
+            x = {t: n[t] for t in ('id', 'head_sha', 'khung')}
+            x.update(run_attempt=None, canh_bao=[], moc_tuoi=None, phan_quyet=KDD, ma=G, phep=pc)
+            if step and n['id'] == rid:
+                for t in ('T1', 'T2', 'T3', 'T5')[:('T1', 'T2', 'T3', 'T5').index(step) + 1]:
+                    pc[t] = n['phep'][t]
+                x['run_attempt'] = None if row == 'O5-at0' else n['run_attempt']
+            v['luot'][i] = x
+    if row.startswith('O11') or row in ('O7', 'O8a'):
+        kh = {}
+    ma = 'het_ngan_sach_danh_gia' if row == 'O8b' else G
+    marker = f'dung_lai_nem:{LoiTiem2.__module__}.{LoiTiem2.__qualname__}' if row in ('O7', 'O8a') else 'giu_luot'
+    ghi = {'W0': 'vang', 'W2': 'da_gui', 'W3': 'dat', 'W5': 'da_gui', 'W6': 'dat', 'W7': 'da_gui', 'W8': 'dat'}
+    if row == 'O8a':
+        ghi = {'W0': 'vang', 'W2': 'da_gui', 'W3': 'dat', 'W5': 'chua_xac_nhan'}
+        bang(not any('/issues/comments/' in q['url'] for q in nk), 'khong doc lai POST loi')
+    if row == 'SP5-F02':
+        ghi['W0'] = 'moi'
+    mong((bc['trang_thai'], bc['ma_ly_do'], bc['ma_chi_tiet'], bc['sha_audit'], bc['dong_den'], bc['nghia_vu'], bc.get('luoi_an_toan'), bc['khung']),
+         (KDD, ma.split(':')[0], ma, None, nen['dong_den_truoc'], [], marker, kh), 'bao cao luoi')
+    mong((rc, bc['ghi'], dem(nk, 'PATCH'), dem(nk, 'POST')), (3 if row == 'O8a' else 1, ghi, 1 if row == 'O8a' else 2, 1), 'writer')
+    for q in nk:
+        if q['pt'] == 'PATCH':
+            bang('luoi_an_toan' not in q['than']['body'], 'nhip tim khong mang luoi')
+    mong(dem_cua, dict.fromkeys(_NEM_CUA, 0), 'Q3 goi sau no')
+
+for _row, _cfg in _NEM_CA.items():
+    ca(lambda row=_row: _nem_chay(row), 'n2_nem_' + _cfg[0])
+
+@ca
+def n2_d14_thuong():
+    g, kw = _nem_fixture('a')
+    _, nen, _ = luot_wd(g, **kw)
+    g, kw = _nem_fixture('a')
+    line, old = _nem_dong('chay', '# d99'), sys.gettrace()
+    def trace(f, event, arg):
+        if f.f_code.co_filename == M.__file__ and event == 'line' and f.f_lineno == line:
+            g.t = f.f_locals['c'].han + 1
+        return trace
+    try:
+        sys.settrace(trace)
+        rc, bc, _ = luot_wd(g, **kw)
+    finally:
+        sys.settrace(old)
+    mong((rc, bc['ma_chi_tiet'], bc['khung'], 'luoi_an_toan' in bc), (1, 'het_ngan_sach_danh_gia', nen['khung'], False))
+
+@ca
+def n2_thuong_khong_doi():
+    for kind, code, h in [('a', 0, 'cd3b8ea399c6205d6e57c6b52b574fe848d952a7c0b39de73e12849426e81b5e'), ('b', 1, '838a95290c186000d1dd190a0dba1eef7210e2de0d684857510bb3032091f281'), ('d', 0, '83cc63bc29386f1d5d9168957b1c088557cda789e3e3e2fb6fd4bab0852386e1')]:
+        g, kw = _nem_fixture(kind)
+        rc, bc, _ = luot_wd(g, **kw)
+        mong((rc, sha256(json.dumps(bc, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode())), (code, h), 'normal byte parity')
+    _, rc, bc, _ = mot(khung_dau=viet(P0 - TD(days=49)))
+    mong((rc, bc['ma_chi_tiet'], 'luoi_an_toan' in bc), (1, 'qua_nhieu_khung_can_soat', False))
+    _nem_chay('O1a')  # cả hai PATCH; hậu kiểm còn kiểm round-trip schema nhịp tim
+
+# Các mutant sửa mã sản phẩm trên bản sao do harness quản lý; không phát lại JSON.
+def _nem_db(ten, cu, moi, rows):
+    targets = tuple('n2_nem_' + _NEM_CA[r][0] if r in _NEM_CA else r for r in rows.split())
+    tho(ten, cu, moi, *targets)
+
+_NEM_TRA = '    return khung\n'
+_NEM_GOI = '            kq["khung"] = _giu_bang_chung(c.tien_do, kq["ma"])'
+_NEM_GOP = 'td["gop"].get(k, KHONG_DO_DUOC)'
+_NEM_TK = 'O5-T1 O5-T2 O5-T3 O5-T5'
+for _ten, _rows in [('l1_khung_rong', 'O1a'), ('l2_khung_rong', 'O3a'), ('l3_khung_rong', 'O4'), ('l1_mat_luot_dau', 'L1-first'), ('l1_mat_dung_luot', 'L1-init'), ('l4_mat_t1', 'L4-t1'), ('l3_mat_vong_dong_den', 'L3-loop'), ('l3_mat_luat_s', 'L3-S')]:
+    _nem_db(_ten, _NEM_TRA, '    return {}\n', _rows)
+for _ten, _code, _rows in [
+ ('l1_bo_luot_cuoi', 'for v in khung.values():\n        if v.get("luot"): v["luot"].pop()', 'O1a'),
+ ('l1_doi_attempt', 'for x in luot.values(): x["run_attempt"] = 1', 'O1a'),
+ ('l1_bo_c10', 'for x in luot.values(): x["canh_bao"] = []; x.pop("dinh_danh_definition", None)', 'O1a'),
+ ('l1_bo_dong_tay', 'khung = {k: v for k, v in khung.items() if v["gop"] != "dong_tay"}', 'O1b'),
+ ('l1_bo_khung_rong', 'khung = {k: v for k, v in khung.items() if v.get("luot", True)}', 'O1b'),
+ ('l1_rong_vang', 'for v in khung.values():\n        if v.get("luot") == []: v["gop"] = "vang"', 'O1b'),
+ ('l3_xoa_phep', 'for x in luot.values(): x["phep"] = {}', 'O4')]:
+    _nem_db(_ten, _NEM_TRA, '    ' + _code + '\n' + _NEM_TRA, _rows)
+_nem_db('l1_chua_chay_khong_dat', 'pc = {t: ["khong_danh_gia", None]', 'pc = {t: ["khong_dat", None]', 'O1a')
+_nem_db('t4_khong_danh_gia', 'pc["T4"] = [DAT, DAT]', 'pc["T4"] = ["khong_danh_gia", None]', 'O1a')
+_nem_db('l1_gop_bia_dat', _NEM_GOP, 'td["gop"].get(k, DAT if any(x["phan_quyet"] == DAT and x["khung"] == viet(k) for x in luot.values()) else KHONG_DO_DUOC)', 'O1a')
+_nem_db('l2_gop_moi_khung_kdd', _NEM_GOP, 'KHONG_DO_DUOC', 'O2b O3b O3c O4')
+_nem_db('l2_chi_chup_khung', _NEM_GOP, 'td["kq"]["khung"].get(viet(k), {}).get("gop", KHONG_DO_DUOC)', 'O3c')
+_nem_db('l2_goi_lai_gop', _NEM_GOP, '_gop([x["phan_quyet"] for x in luot.values() if x["khung"] == viet(k)])', 'O3a')
+for _ten, _code, _row in [
+ ('l1_ra_fresh', 'kq["trang_thai"] = "fresh"', 'O2a'),
+ ('l1_chon_sha', 'kq["sha_audit"] = next(x["head_sha"] for x in c.tien_do["xong"].values() if x["phan_quyet"] == DAT)', 'O2a'),
+ ('l1_tien_dong_den', 'kq["dong_den"] = kq["P"]', 'O2a'),
+ ('l3_giu_dong_den_muon', 'kq["dong_den"] = c.tien_do["kq"]["dong_den"]', 'O2b'),
+ ('l3_giu_nghia_vu_muon', 'kq["nghia_vu"] = c.tien_do["kq"]["nghia_vu"]', 'O2c'),
+ ('l3_giu_sha_muon', 'kq["sha_audit"] = c.tien_do["kq"]["sha_audit"]', 'O2d')]:
+    _nem_db(_ten, _NEM_GOI, '            ' + _code + '\n' + _NEM_GOI, _row)
+_nem_db('l4_bo_luot_dang_chay', _NEM_TRA, '    for v in khung.values():\n        if \"luot\" in v: v[\"luot\"] = [x for x in v[\"luot\"] if x[\"id\"] != td[\"dang\"][1][\"id\"]]\n' + _NEM_TRA, 'O5-k1')
+_nem_db('l4_bo_attempt', 'x["run_attempt"] = ra["run_attempt"]', 'x["run_attempt"] = None', 'O5-k1 O5-at2')
+_nem_db('l4_suy_attempt_tu_k', 'x["run_attempt"] = ra["run_attempt"]', 'x["run_attempt"] = ra["run_attempt"] or r["run_attempt"]', 'O5-at0')
+_nem_db('l4_ghi_cuoi_ham', 'c.tien_do["dang"] = (pc, ra)', 'c.tien_do["dang"] = (dict(pc), dict(ra))', 'O5-k1 ' + _NEM_TK + ' O5-at0 O5-at2')
+_nem_db('l4_xoa_phep_da_do', '        luot[rid] = x\n', '        if ra.get("id") == rid:\n            pc[next(t for t in ("T5", "T3", "T2", "T1") if pc[t][0] != "khong_danh_gia")] = ["khong_danh_gia", None]\n        luot[rid] = x\n', _NEM_TK + ' O5-do')
+_nem_db('l4_phep_sau_thanh_dat', '        luot[rid] = x\n', '        if ra.get("id") == rid:\n            pc[next(t for t in ("T1", "T2", "T3", "T5", "T6", "T7") if pc[t][0] == "khong_danh_gia")] = [DAT, DAT]\n        luot[rid] = x\n', _NEM_TK)
+_nem_db('l4_phep_do_thanh_dat', 'pc[t] = list(da[t])', 'pc[t] = [DAT, DAT]', 'O5-do')
+_nem_db('l4_ap_lai_phan_quyet_completed', '        luot[rid] = x\n', '        if any(p[0] == KHONG_DAT for p in pc.values()):\n            x["phan_quyet"], x["ma"] = next(p for p in pc.values() if p[0] == KHONG_DAT)\n        luot[rid] = x\n', 'O5-do')
+_nem_db('l9_go_khoi_bat', 'except Exception as loi_dung:', 'except ZeroDivisionError as loi_dung:', 'O7')
+_nem_db('l9_tron_ma_goc', 'kq["luoi_an_toan"] = _ma_nem("dung_lai", loi_dung)', 'kq["luoi_an_toan"] = _ma_nem("dung_lai", loi_dung); kq["ma"] = _ma_nem("danh_gia", loi_dung)', 'O7')
+_nem_db('l9_marker_giu_luot', '_ma_nem("dung_lai", loi_dung)', '"giu_luot"', 'O7')
+_nem_db('l9_nuot_loi_ghi', '3 if loi_ghi else 0', '1 if loi_ghi else 0', 'O8a')
+_nem_db('l9_d14_xoa_khung', 'if c.can_dg:  # d14', 'if c.can_dg:  # d14\n        kq["khung"] = {}', 'O8b')
+_nem_db('c1_marker_vang', 'kq["luoi_an_toan"] = "giu_luot"', 'pass', 'O11a O11b')
+_nem_db('moi_luon_ghi_luoi', '    if "luoi_an_toan" in kq:\n        bc["luoi_an_toan"] = kq["luoi_an_toan"]', '    bc["luoi_an_toan"] = kq.get("luoi_an_toan", "giu_luot")', 'n2_d14_thuong n2_thuong_khong_doi')
+_nem_db('nhip_mang_luoi', '"schema": "b2_nhip_tim.v1", "luc":', '"luoi_an_toan": kq.get("luoi_an_toan"), "schema": "b2_nhip_tim.v1", "luc":', 'n2_thuong_khong_doi')
+_nem_db('rv5_khong_danh_gia_thanh_khong_dat', '("khong_danh_gia", None))', '("khong_dat", None))', 'n2_can_tn_chua_danh_gia')
+_nem_db('sp5_dung_bu_la_da_do', '    gop = c.tien_do["gop"]', '    c.tien_do["xong"].update(luot)\n    gop = c.tien_do["gop"]', 'SP5-F02')
+_nem_src = TEP_MO_DUN.read_text(encoding="utf-8")
+_nem_db('c1_bia_luot_tu_d1', _nem_src, _nem_src.replace('    kc = {r["id"]:', '    c.tien_do["d1"] = d1\n    kc = {r["id"]:').replace('if "E" not in td:\n        return {}', 'if "E" not in td:\n        return {"D1": {"gop": KHONG_DO_DUOC, "luot": td.get("d1", [])}}'), 'O11c')
+# Q3: gọi lại cửa thật, bỏ kết quả, phục hồi tiến độ để JSON không đổi; bộ đếm vẫn thấy việc lặp.
+for _fn in _NEM_CUA:
+    if _fn == '_gop':
+        continue
+    _target = 'c.transport' if _fn == 'transport_dg' else _fn
+    _prefix = '' if _fn == 'transport_dg' else '    global ' + _fn + '\n'
+    _wrapper = ('_dg_truoc = _danh_gia\ndef _danh_gia(*args):\n' + _prefix + '    import copy\n    c = args[0]\n    original = ' + _target + '\n    saved = []\n'
+                '    def spy(*a, **kw):\n        saved[:] = [a, kw]\n        return original(*a, **kw)\n    ' + _target + ' = spy\n'
+                '    try:\n        return _dg_truoc(*args)\n    except Exception:\n        td = copy.deepcopy(c.tien_do)\n        try:\n            original(*saved[0], **saved[1])\n'
+                '        except Exception:\n            pass\n        c.tien_do = td\n        raise\n    finally:\n        ' + _target + ' = original\n\n')
+    _name = 'q3_goi_lai_' + _fn.lstrip('_')
+    _nem_db(_name, 'def _giu_bang_chung(', _wrapper + 'def _giu_bang_chung(', 'O1a')
+
+# RV1-F01: ép mặc định I/O thành cp1252 trong tiến trình riêng, kể cả trên Linux.
+@ca
+def n17_mac_dinh_cp1252():
+    code = '''
+import io, os, runpy, sys
+from pathlib import Path
+assert sys.flags.utf8_mode == 0 and "PYTHONIOENCODING" not in os.environ
+original = io.open
+def forced(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None):
+    if "b" not in mode and encoding in (None, "locale"):
+        encoding = "cp1252"
+    return original(file, mode, buffering, encoding, errors, newline, closefd, opener)
+io.open = forced
+test, root, module = sys.argv[1:]
+with Path(module).open() as f:
+    assert f.encoding == "cp1252"
+    try:
+        f.read()
+    except UnicodeDecodeError:
+        pass
+    else:
+        raise AssertionError("negative cp1252 control")
+sys.argv = [test, "--mot-ca", "n17_mac_dinh_cp1252", root, module]
+loaded = runpy.run_path(test, run_name="encoding_probe")
+assert loaded["_nem_src"] == Path(module).read_bytes().decode("utf-8")
+assert loaded["_nem_dong"]("_danh_gia", "gF, gP = gop[F], gop[P]") > 0
+print("CP1252_IMPORT_DONG_DAT")
+'''
+    env = dict(os.environ, PYTHONUTF8="0", PYTHONDONTWRITEBYTECODE="1")
+    env.pop("PYTHONIOENCODING", None)
+    r = subprocess.run([sys.executable, "-B", "-c", code, str(TEP_TEST), str(ROOT), str(TEP_MO_DUN)],
+                       capture_output=True, timeout=30, env=env)
+    ra = (r.stdout + r.stderr).decode("utf-8", "replace")
+    bang(r.returncode == 0 and b"CP1252_IMPORT_DONG_DAT" in r.stdout.splitlines(),
+         f"import/_nem_dong duoi cp1252: rc={r.returncode} {ra[-500:]}")
+
+for _ten, _dau, _duoi in (("dong", "    lines = ", ".splitlines()"), ("import", "_nem_src = ", "")):
+    _neo = _dau + 'TEP_MO_DUN.' + 'read_text(encoding="utf-8")' + _duoi
+    DOT_BIEN.append(("rv1_f01_bo_utf8_" + _ten, "T", _neo, _neo.replace('encoding="utf-8"', ''), ("n17_mac_dinh_cp1252",)))
+
 def chay_ca(ten):
     """(rc, dong): 0 dat · 3 `DO:<ca>:` (chi `TinHieuChotCa` mang DUNG ten ca nay) · 4 loi vo can hoac tin hieu cua ca KHAC."""
     _SO_LUOT.clear()
@@ -2302,8 +2625,9 @@ def chay_ca(ten):
     return 0, ""
 
 def chay_con(tep_test, ten_ca, mo_dun):
+    # RV2-F01: import đột biến không phụ thuộc locale host; n17 tự ép lại cp1252 ở con riêng.
     r = subprocess.run([sys.executable, "-B", str(tep_test), "--mot-ca", ten_ca, str(ROOT), str(mo_dun)], capture_output=True, timeout=300,
-                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1"))
     return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").strip()
 
 def phan_hang(rc, ra, ten_ca):

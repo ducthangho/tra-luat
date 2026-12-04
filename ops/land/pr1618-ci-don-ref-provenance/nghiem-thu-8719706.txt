@@ -1,0 +1,13 @@
+nghiem thu tai 8719706e8a7c03a263aa60c6196b3771923ad907 core.abbrev=7 2026-12-04T03:29:17Z
+13	0	.github/workflows/ci.yml
+7	2	ops/ci_duong_nhanh_test.py
+.github/workflows/ci.yml merge=45f4671a5ac6ebb7cb3802add8c543589e06db04 head=45f4671a5ac6ebb7cb3802add8c543589e06db04
+ops/ci_duong_nhanh_test.py merge=6d736490479a8d211564ee1e4b8b22d23fd08cc4 head=6d736490479a8d211564ee1e4b8b22d23fd08cc4
+diff --check rc=0
+ci_duong_nhanh_test rc=1 | TONG: DO
+don_ref: 164/164 đạt (chốt + bước làm)
+actionlint ci.yml rc=0
+doctrine-scan: sạch — đã quét 12 tệp, 0 chỗ chép doctrine
+adr-song: sạch — 67 ADR trên đĩa, 67 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])
+release-verify --strict: ok True expected None checked None package_hash_match True
+doi chung: cha 146a3c1 cung clone, cung lenh: CA: 131/132 dat · 1 do · 0 hong DOT BIEN: 522/527 bi giet dung ly do TONG: DO  — cung 1 ca t56 + cung 5 dot bien wp1113_* => delta 0, do san theo moi truong (doc-claims-check strict rc 2 trong clone)

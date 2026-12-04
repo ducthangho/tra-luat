@@ -1,0 +1,124 @@
+# HO SO LAND — PR #1618 (ci.yml: buoc "don-ref selftest (chot xoa ref)" trong gate-ops chay ops/don_ref_chot_test.sh). KHONG phai
+#   packet: khong Issue, khong lease, khong dac ta — de xuat (3) chu kho dong y trong phien sau land #1597. Khuon:
+#   ops/land/pr1597-don-ref-land-evidence.yaml.
+# Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7; moc gate §10.2.2.
+#
+# TRANG THAI: merged (8719706), landed TRUE tren CHINH merge SHA. ci.yml push master 47251508334 tren 8719706: bon moc §10.2.2 measured
+#   passed (run, checkout 39/39, gate output 39/39 bang bo sinh cua CI, Workflow definition qua wd-run 47259457354). Buoc moi CHAY that
+#   tren master: gate-ops 144768257435 "don_ref: 164/164 dat".
+# UY QUYEN: comment 7398929906 dang HO chu kho qua app claude — loi_khai_co_neo, khong phai measured.
+# NHAN: measured / loi_khai_co_neo / thuat_lai / not_measured.
+# Readback tho: ops/land/pr1618-ci-don-ref-provenance/ (SHA256SUMS kem). REST GET qua proxy phien, 2026-12-04T02:2xZ–03:3xZ.
+
+schema_version: 1
+# ---- TRUONG CHUAN PROTOCOL §7
+provider: claude
+role: land_operator
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+session_id: https://claude.ai/code/session_015GtxrYtDZMPmeAnyXrUZC9
+input_packet_generations: []
+input_packet_ghi_chu: >-
+  Khong co packet: buoc CI la de xuat (3) cua phien nay sau #1597, chu kho dong y ("Dong y voi cac de xuat"). Executor va land operator
+  la cung phien Claude nay.
+authorized_head_sha: 5bc7e5505e2dcbe51ac0d5e3d41e27a4d627b179
+approver: ducthangho
+authorization_url: https://github.com/ducthangho/tra-luat/pull/1618#issuecomment-7398929906
+authorization_ghi_chu: >-
+  loi_khai_co_neo — readback-uy-quyen-7398929906.json: user ducthangho, author_association OWNER, performed_via_github_app claude.
+  Than: duyet merge dung SHA 5bc7e55 sau Codex review sach va CI bat buoc xanh, uy quyen gom hau kiem va don nhanh; ghi ro Claude dang ho
+  theo loi chu kho trong phien "Toi dong y cho PR #1618". Ten tac gia la danh tinh token nen khong chung minh ai quyet. Lenh land sau do
+  trong phien: "Sau khi merge thi land, dong, don ra."
+ngoai_le_windows: >-
+  not_required — buoc moi co if runner.os == 'Linux' va chi chay bash; ops/ci_duong_nhanh_test.py chi doi bang dang ky. Khong chay Windows.
+land_operator: 'measured — readback-pr-1618.json: merged_at 2026-12-04T02:25:47Z, merge_commit_sha 8719706, state closed.'
+merge_method: merge
+merge_commit: 8719706e8a7c03a263aa60c6196b3771923ad907
+merge_commit_tree: 5c75254adbd6c156bb08543a25be47d7b0d2deef
+merge_commit_parents: [146a3c1c152350606a54a354ec43b29235389582, 5bc7e5505e2dcbe51ac0d5e3d41e27a4d627b179]
+merge_ghi_chu: >-
+  measured — readback-commit-8719706.json + nghiem-thu-8719706.txt: cha thu nhat 146a3c1 (master truoc, merge #1626), cha thu hai 5bc7e55;
+  blob hai tep tai merge BANG tai head (ci.yml 45f4671, ci_duong_nhanh_test.py 6d73649); numstat +13/-0 va +7/-2.
+pre_merge_checks:
+  - name: 'CI PR tren head cuoi'
+    sha: 5bc7e5505e2dcbe51ac0d5e3d41e27a4d627b179
+    conclusion: success
+    nguon: [readback-runs-head-5bc7e55.json, readback-checkruns-head-5bc7e55.json]
+    ghi_chu: >-
+      measured — readback-runs-head-5bc7e55.json: ci.yml pull_request 47226431533 success, lease-pr 47226431391 success; ops-thu-hoi-admission
+      startup_failure (loi chung toan kho). readback-checkruns-head-5bc7e55.json: 41 check run, 40 success, 1 skipped ("mo"), 0 failure.
+  - name: 'Codex connector tren PR #1618'
+    sha: 5bc7e5505e2dcbe51ac0d5e3d41e27a4d627b179
+    conclusion: 'completed, khong finding'
+    nguon: [readback-comments-1618.json]
+    ghi_chu: >-
+      measured — readback-comments-1618.json: 7397037476 (connector, codex-review-state commit_sha 5bc7e55, has_any_findings false,
+      status completed), truoc merge 02:25:47Z. ccr/review_threads rong.
+post_merge_checks:
+  - name: 'ci.yml push master tren DUNG merge SHA'
+    run_id: 47251508334
+    run_attempt: 1
+    sha: 8719706e8a7c03a263aa60c6196b3771923ad907
+    conclusion: success
+    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-runs-merge-8719706.json, readback-checkruns-merge-8719706.json, ci/danh-gia-gate-output-47251508334.txt, readback-run-47256517939.json, readback-jobs-47256517939.json, readback-run-47259457354.json, readback-jobs-47259457354.json]
+    moc_run: 'measured — ci/provenance.yaml moc.run passed: event push, head_sha 8719706, run_attempt 1 (ci-provenance-thu.log RUN: passed).'
+    moc_checkout: 'measured — ci-provenance-thu.log: 39/39 job checkout passed 8719706e8a7c03a263aa60c6196b3771923ad907.'
+    moc_workflow_definition: >-
+      measured — ci-provenance-thu.log WORKFLOW_DEFINITION: passed (wd-run) (ops/ci_provenance.py thu --wd-run 47259457354, luot
+      ops-do-workflow-definition.yml dispatch tu phien nay); ci/provenance.yaml workflow_definition: path .github/workflows/ci.yml, oid
+      8719706, blob 45f4671a (= git rev-parse 8719706:.github/workflows/ci.yml, do tai cho), sha256 363961cf…
+    moc_gate_output: >-
+      measured — ci/danh-gia-gate-output-47251508334.txt (bo sinh ops/danh_gia_gate.py sha256 1b32989c): 39/39 job "-> passed". ci/provenance.yaml
+      moc.gate_output.danh_gia trang_thai passed, dg_run_id 47256517939, artifact_id 15803854839, sha256_tep 8265fd1e… khop tep.
+      Truong gate cua tung job = not_measured nhu tien le pr1605/pr1597; moc dua tren khoi danh_gia. readback-checkruns-merge-8719706.json
+      doc sau cung: 44 check run, 44 success.
+  - name: 'Buoc moi chay that tren master'
+    sha: 8719706e8a7c03a263aa60c6196b3771923ad907
+    conclusion: success
+    nguon: [log-gate-ops-don-ref-144768257435.txt]
+    ghi_chu: >-
+      measured — log-gate-ops-don-ref-144768257435.txt (job gate-ops 144768257435 cua run 47251508334): buoc "don-ref selftest (chot xoa ref)" success; log co dong
+      "don_ref: 164/164 dat (chot + buoc lam)".
+  - name: 'Nghiem thu doc lap tren merge (Linux, phien land)'
+    sha: 8719706e8a7c03a263aa60c6196b3771923ad907
+    conclusion: success
+    nguon: [nghiem-thu-8719706.txt, ci-duong-nhanh-test-8719706.log, ci-duong-nhanh-test-cha-146a3c1.log]
+    ghi_chu: >-
+      measured — clone sach tai 8719706, core.abbrev 7: git diff --check rc 0; don_ref 164/164; actionlint tren .github/workflows/ci.yml rc 0;
+      doctrine-scan sach (12 tep); adr-song 67/67; release-verify --strict ok True, package_hash_match True. ci_duong_nhanh_test tai cho
+      TONG DO (131/132, 522/527) — Y HET tren cha 146a3c1 cung clone cung lenh: cung ca t56 (doc-claims-check strict rc 2 trong clone)
+      va cung 5 dot bien wp1113_* => delta 0, do san theo moi truong; tren CI cung ca nay DAT (gate-ops cua run 47251508334 success).
+bookkeeping:
+  - {item: 'lease', ket_qua: 'not_applicable — khong co lease (khong phai packet).'}
+  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'not_applicable — hai tep (.github/, ops/) khong nam trong manifest; release-verify --strict ok tren merge.'}
+  - item: 'don nhanh claude/ci-don-ref-test'
+    ket_qua: >-
+      measured — ops-don-ref.yml thu kho 47251530573 (log-don-ref-47251530573.txt: "0 commit ngoai master", THU KHO) roi lam that
+      47251610794 (log-don-ref-47251610794.txt: "- [deleted]", doc lai "khong con (cho 0s)"); ls-remote-sau-don.txt 0 dong.
+  - {item: 'dong PR #1618', ket_qua: 'measured — state closed, merged (readback-pr-1618.json).'}
+  - {item: 'phat hanh', ket_qua: 'not_applicable — khong bump VERSION.'}
+# ---- het truong chuan
+pham_vi_land: >-
+  2 tep, +20/-2: .github/workflows/ci.yml (buoc don-ref selftest trong gate-ops, Linux, bo qua o duong nhanh; dong echo DUONG_NHANH),
+  ops/ci_duong_nhanh_test.py (dang ky buoc vao UY_NHIEM, allowlist if, KHUNG_BUOC, RUN_BUOC_PACKET; noi rong neo dot bien
+  yml_buoc_cgroup_mat_dieu_kien_nen).
+environment: cloud
+operating_system: linux
+recorded_by: claude-session session_015GtxrYtDZMPmeAnyXrUZC9 (executor + land PR #1618).
+
+trang_thai_packet:
+  merged: true
+  landed: true
+  landed_dieu_kien: >-
+    PROTOCOL §10.2.4 ap cho viec khong-packet — (1) gate: run 47251508334 tren CHINH 8719706 bon moc measured passed. (2) lease: khong co.
+    (3) bookkeeping: ho so nay + don nhanh. (4) review neo 5bc7e55: Codex connector khong finding. (5) uy quyen: comment dang ho
+    7398929906 (loi_khai_co_neo). (6) muc tieu: buoc moi chay that tren master, 164/164.
+  canh_bao_cho_chu_kho: >-
+    (i) Uy quyen la comment Claude dang ho. (ii) ci_duong_nhanh_test do t56 khi chay trong clone cuc bo (doc-claims-check) — do san, CI dat.
+    (iii) ops-danh-gia-gate khong thu lai khi REST 5xx.
+
+khong_do_duoc:
+  - 'Ai bam merge (merged_by la danh tinh token).'
+  - 'Ai quyet uy quyen: comment 7398929906 dang qua app claude, danh tinh tac gia la token.'
+  - 'Model/effort thuc phuc vu cua luot Codex connector.'

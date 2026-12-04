@@ -1,0 +1,49 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1619
+packet_id: wp1619
+revision: 1
+generation: 1
+lease_id: wp1619-r1-g1-codex-20261204
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7421618581
+authority_url: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7421618581
+recorded_by: wp1619-codex-20261204T191708Z
+role: executor
+provider: codex
+executor: codex
+model_family: openai
+execution_surface_ghi_chu: Cloud Linux verified; client surface codex_cli/codex_desktop
+  not measured.
+transport: machine
+environment: cloud
+operating_system: Linux
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+reviewer_evidence_ghi_chu: Requested review route; measure actual reviewer identity
+  during the independent run.
+reviewer_assignment_authority_url: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7419159144
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+branch: agent/wp1619-g1-codex
+target_branch_neu_land: master
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_path: ops/specs/wp1619.md
+spec_ref: refs/heads/ops/wp1619-spec-r1@c096d8d69f098a4cb061c3194e9c27ab79733cb6
+spec_sha256_required: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
+spec_hash: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
+leased_at_utc: '2026-12-04T19:17:08Z'
+heartbeat_at: '2026-12-04T19:17:08Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-07T19:17:08Z'
+lease_expires_at_utc: '2026-12-07T19:17:08Z'
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+windows: required

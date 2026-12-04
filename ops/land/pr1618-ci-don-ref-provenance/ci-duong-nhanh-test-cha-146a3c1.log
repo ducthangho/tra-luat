@@ -1,0 +1,68 @@
+DUONG_NHANH: khong ghi duoc GITHUB_OUTPUT (IsADirectoryError) - DO
+dung: ci_duong_nhanh.py [kiem-re]
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3640: SyntaxWarning: invalid escape sequence '\s'
+<unknown>:5783: SyntaxWarning: invalid escape sequence '\d'
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+CẢNH BÁO: lease sau 2026-08-21 vẫn dùng schema_version < 2; chốt lớp review chưa áp dụng
+[DO] t56_dau_do_bi_bat_tren_duong_nhanh: doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+/tmp/claude-0/-home-user-tra-luat/d1add1f8-97be-539b-b3eb-27bff72a5974/scratchpad/nt146/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+CA: 131/132 dat · 1 do · 0 hong
+DOT BIEN: 522/527 bi giet dung ly do
+KIEM KE: ca hanh_vi=97 + cau_truc_yaml=17 + so_dang_ky=3 + tu_kiem=15 = 132 · dot bien .claude/dev/ci_dang_ky_test.py=2 + .claude/dev/packet_loop_test_manh.py=11 + .github/workflows/ci.yml=87 + .github/workflows/launcher-windows.yml=1 + ops/ci_duong_nhanh.py=307 + ops/ci_duong_nhanh_test.py=106 + ops/lease_publish.py=3 + ops/specs/wp1448-r2/do/thu_thap.py=10 = 527
+[DOT BIEN KHONG BI GIET DUNG] wp1113_dau_do_bo_t26: HONG ca dich t56_dau_do_bi_bat_tren_duong_nhanh khong xanh tren ban goc (rc=3): DO:t56_dau_do_bi_bat_tren_duong_nhanh:doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+
+[DOT BIEN KHONG BI GIET DUNG] wp1113_dau_do_bo_land: HONG ca dich t56_dau_do_bi_bat_tren_duong_nhanh khong xanh tren ban goc (rc=3): DO:t56_dau_do_bi_bat_tren_duong_nhanh:doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+
+[DOT BIEN KHONG BI GIET DUNG] wp1113_xoa_trich_tat: HONG ca dich t56_dau_do_bi_bat_tren_duong_nhanh khong xanh tren ban goc (rc=3): DO:t56_dau_do_bi_bat_tren_duong_nhanh:doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+
+[DOT BIEN KHONG BI GIET DUNG] wp1113_harness_bo_validator: HONG ca dich t56_dau_do_bi_bat_tren_duong_nhanh khong xanh tren ban goc (rc=3): DO:t56_dau_do_bi_bat_tren_duong_nhanh:doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+
+[DOT BIEN KHONG BI GIET DUNG] wp1113_dau_do_eol_che_do: HONG ca dich t56_dau_do_bi_bat_tren_duong_nhanh khong xanh tren ban goc (rc=3): DO:t56_dau_do_bi_bat_tren_duong_nhanh:doi chung phai DAT: {'doc-claims-check strict': 2, 'eol-policy survey': 0, 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)': 0}
+
+TU KIEM PHAN HANG: DAT (5 mau rc, 3 dot bien that)
+TONG: DO

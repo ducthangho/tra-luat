@@ -24,8 +24,8 @@ executor_ghi_chu: 'Lam not luot 5 tu bang chung da co, KHONG quet lai tu dau. DA
 moi_truong_yeu_cau: 'Buoc 4 can tao socket loopback (ca cong_b4_vc_trong_han_tuong); run d082d3fd dung vi sandbox workspace-write chan socket. Moi truong khong cho socket loopback => DUNG va bao, khong noi sandbox, khong sua test de ne'
 leased_at_utc: '2026-12-04T09:38:00Z'
 heartbeat_at: '2026-12-04T09:38:00Z'
-lease_until: '2026-12-07T09:38:00Z'
-lease_expires_at_utc: '2026-12-07T09:38:00Z'
+lease_until: '2026-12-04T19:05:31Z'
+lease_expires_at_utc: '2026-12-04T19:05:31Z'
 role: executor
 provider: openai_codex
 executor: openai_codex
@@ -103,3 +103,12 @@ prohibited_actions:
 - sua_ci_yml
 - doi_chu_L8
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-07T09:38:00Z'
+  han_moi_utc: '2026-12-04T19:05:31Z'
+  chi_thi: Chủ kho yêu cầu ghi sổ land, nhả lease và dọn dẹp sau CI hậu merge.
+  ly_do: 'PR #1638 đã merge vào master; CI master 39/39 và D2b đạt.'
+  merge_commit: 93a53ff220234bb0d1636807483ebdb171c763f9
+  ci_master_url: https://github.com/ducthangho/tra-luat/actions/runs/47396876480
+  provenance_oid: 039428f321cd7a960d7c9fa7df69f4aab8f24757
+  nguoi_rut: Codex executor g3 theo chỉ thị chủ kho

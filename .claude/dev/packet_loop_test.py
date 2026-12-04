@@ -18298,6 +18298,14 @@ CASES += [("wp1315_adopted_pending_valid", _pending_valid1315),
           ("wp1315_pending_exhausted_budget", _pending_budget1315),
           ("wp1315_ordinary_record_lease_whitelist", _ordinary_whitelist1315),
           ("wp1315_pending_target_proof", _pending_target1315)]
+# v1613 (run 47140816752 + A/B 47227990292, windows-latest): 13 ca nay goi duong native WP1174 von chi nhan Linux
+# (`packet_loop.py` chot "unsupported native operating system") nen DO tren Windows du ma dung — do tai cho tren
+# Windows 11: dung 13 ca nay DO, `wp1350_nang_tran_attempts_legacy` DAT. Nen khac khong chay chung va cac dot bien
+# nham chung, nhu tien le wp1422.
+_WP1303_LINUX_CASES |= {"wp1315_" + n for n in ("adopted_pending_valid", "adopted_pending_historical",
+    "adopted_pending_rejections", "pending_intermediate_no_dispatch", "pending_postimage_exact", "pending_exhausted_budget",
+    "ordinary_record_lease_whitelist", "pending_target_proof", "pending_unflagged_readers", "pending_predecessor_closure",
+    "pending_unused_reservation")} | {"wp1350_nang_tran_attempts_scoped", "wp1350_nang_tran_attempts_rejections"}
 
 CASES += [("wp1315_pending_unflagged_readers", _pending_readers1315),
           ("wp1315_pending_predecessor_closure", _pending_closure1315),

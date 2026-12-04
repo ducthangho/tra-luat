@@ -1,0 +1,8 @@
+DO:a217_cli_tham_so_va_ma_thoat:--help: rc=1 đánh giá và provenance (wp1236 r10).
+
+positional arguments:
+  {kiem-tep,kiem-ho-so}
+
+options:
+  -h, --help            show this help message and exit
+

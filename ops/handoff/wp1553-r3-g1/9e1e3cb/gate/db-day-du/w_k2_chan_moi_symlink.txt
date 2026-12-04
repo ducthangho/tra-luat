@@ -1,0 +1,1 @@
+DO:w01_k2_link_ngoai_yaml_theo_v:cung_thu_muc: mong ('passed', []), được ('not_measured', ['symlink'])

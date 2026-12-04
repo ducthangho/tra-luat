@@ -1,0 +1,1 @@
+DO:a105_bam_log:log_sha_lech: mong ('not_measured', ['log_sha_lech:136067289201']), được ('passed', [])

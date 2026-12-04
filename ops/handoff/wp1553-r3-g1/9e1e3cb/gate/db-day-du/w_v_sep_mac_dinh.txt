@@ -1,0 +1,1 @@
+DO:w11_v_vi_tu_symlink:goi V thieu sep phai TypeError: sep khong co gia tri mac dinh

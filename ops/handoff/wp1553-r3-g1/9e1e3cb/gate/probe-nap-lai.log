@@ -1,0 +1,21 @@
+python 3.13.18 | goc uv | tempfile.tempdir truoc khi nap: None
+  sau lan nap 1: tempdir doi=True · do sau godc_tam_=1 · do dai=22
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: False
+  sau lan nap 12: tempdir doi=True · do sau godc_tam_=12 · do dai=220
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: False
+KQ so lan nap lam doi tempdir: 12/12 · do sau lon nhat: 12 · do dai lon nhat: 220 · 80 ky tu duoi cung them vao se la 300 (MAX_PATH 260)
+exit=1
+python 3.13.18 | goc uv | tempfile.tempdir truoc khi nap: None
+  sau lan nap 1: tempdir doi=False · do sau godc_tam_=0 · do dai=0
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: True
+  sau lan nap 12: tempdir doi=False · do sau godc_tam_=0 · do dai=0
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: True
+KQ so lan nap lam doi tempdir: 0/12 · do sau lon nhat: 0 · do dai lon nhat: 0 · 80 ky tu duoi cung them vao se la 80 (MAX_PATH 260)
+exit=0
+python 3.12.10 | goc uv | tempfile.tempdir truoc khi nap: None
+  sau lan nap 1: tempdir doi=False · do sau godc_tam_=0 · do dai=0
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: True
+  sau lan nap 12: tempdir doi=False · do sau godc_tam_=0 · do dai=0
+    chay_ca a209_mien rc=0 · tempdir sau ca == truoc khi nap: True
+KQ so lan nap lam doi tempdir: 0/12 · do sau lon nhat: 0 · do dai lon nhat: 0 · 80 ky tu duoi cung them vao se la 80 (MAX_PATH 260)
+exit=0

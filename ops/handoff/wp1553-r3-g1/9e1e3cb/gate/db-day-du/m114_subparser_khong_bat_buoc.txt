@@ -1,0 +1,5 @@
+DO:a217_cli_tham_so_va_ma_thoat:khong doi so: rc=1 .py", line 420, in main
+    for hs in map(Path, a.ho_so):
+                        ^^^^^^^
+AttributeError: 'Namespace' object has no attribute 'ho_so'
+

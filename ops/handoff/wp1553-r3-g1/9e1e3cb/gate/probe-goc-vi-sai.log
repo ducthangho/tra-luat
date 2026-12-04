@@ -1,0 +1,344 @@
+#### venv-p312: b866b42 -> 9e1e3cb
+python 3.12.10 | cu = ab12n/uv | moi = ab18n/uv
+KHAC thu muc that | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc that | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC tep thuong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC tep thuong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc con rong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc con rong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi tep | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi tep | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink treo | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink treo | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC vang | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC vang | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC 79 / 385 | MOI NHAN 0 | CU NHAN, MOI TU CHOI 16
+O NHAN o ban moi: ["thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | kiem_ho_so | khong", "thu muc that | kiem_mien | khong", "thu muc that | kiem_mien | st_ino 0", "thu muc that | kiem_tep | khong", "thu muc that | kiem_tep | st_ino 0"]
+#### venv-p312: b866b42 -> d3f6c85
+python 3.12.10 | cu = ab12n/uv | moi = ab14n/uv
+KHAC thu muc that | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc that | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC tep thuong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC tep thuong | _tep_trong '' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '.' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '.' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong './' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc con rong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc con rong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi tep | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi tep | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink treo | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink treo | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC vang | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC vang | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC 85 / 385 | MOI NHAN 6 | CU NHAN, MOI TU CHOI 16
+O NHAN o ban moi: ["tep thuong | _tep_trong '' | khong", "tep thuong | _tep_trong '' | st_ino 0", "tep thuong | _tep_trong '.' | khong", "tep thuong | _tep_trong '.' | st_ino 0", "tep thuong | _tep_trong './' | khong", "tep thuong | _tep_trong './' | st_ino 0", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | kiem_ho_so | khong", "thu muc that | kiem_mien | khong", "thu muc that | kiem_mien | st_ino 0", "thu muc that | kiem_tep | khong", "thu muc that | kiem_tep | st_ino 0"]
+#### venv-p313: b866b42 -> 9e1e3cb
+python 3.13.18 | cu = ab12n/uv | moi = ab18n/uv
+KHAC thu muc that | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc that | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC tep thuong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC tep thuong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc con rong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc con rong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi tep | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi tep | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink treo | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink treo | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC vang | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC vang | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC 79 / 385 | MOI NHAN 0 | CU NHAN, MOI TU CHOI 16
+O NHAN o ban moi: ["thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | kiem_ho_so | khong", "thu muc that | kiem_mien | khong", "thu muc that | kiem_mien | st_ino 0", "thu muc that | kiem_tep | khong", "thu muc that | kiem_tep | st_ino 0"]
+#### venv-p313: b866b42 -> d3f6c85
+python 3.13.18 | cu = ab12n/uv | moi = ab14n/uv
+KHAC thu muc that | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc that | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC thu muc that | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc that | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC thu muc that | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc that | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC tep thuong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC tep thuong | _tep_trong '' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '.' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong '.' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong './' | khong: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './' | st_ino 0: cu=null -> moi="DUONG_DAN:pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt"   <== MOI NHAN
+KHAC tep thuong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC tep thuong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC thu muc con rong | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC thu muc con rong | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC thu muc con rong | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | FileNotFoundError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_mien | ValueError: cu=[] -> moi=["readback"]
+KHAC symlink toi thu muc | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | FileNotFoundError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | kiem_tep | ValueError: cu=["passed", []] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi thu muc | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | FileNotFoundError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong './danh-gia-gate-output-44669622916.txt' | ValueError: cu="DUONG_DAN:lk-thu-muc/danh-gia-gate-output-44669622916.txt" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi thu muc | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink toi tep | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink toi tep | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink toi tep | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC symlink treo | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC symlink treo | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC symlink treo | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | kiem_mien | PermissionError: cu="NEM PermissionError" -> moi=["readback"]
+KHAC vang | kiem_tep | PermissionError: cu=["not_measured", ["PermissionError"]] -> moi=["not_measured", ["provenance_0"]]
+KHAC vang | _tep_trong '' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong '.' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong './danh-gia-gate-output-44669622916.txt' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'sub' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC vang | _tep_trong 'khong-co' | PermissionError: cu="NEM PermissionError" -> moi=null
+KHAC 85 / 385 | MOI NHAN 6 | CU NHAN, MOI TU CHOI 16
+O NHAN o ban moi: ["tep thuong | _tep_trong '' | khong", "tep thuong | _tep_trong '' | st_ino 0", "tep thuong | _tep_trong '.' | khong", "tep thuong | _tep_trong '.' | st_ino 0", "tep thuong | _tep_trong './' | khong", "tep thuong | _tep_trong './' | st_ino 0", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong './danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | khong", "thu muc that | _tep_trong 'danh-gia-gate-output-44669622916.txt' | st_ino 0", "thu muc that | kiem_ho_so | khong", "thu muc that | kiem_mien | khong", "thu muc that | kiem_mien | st_ino 0", "thu muc that | kiem_tep | khong", "thu muc that | kiem_tep | st_ino 0"]

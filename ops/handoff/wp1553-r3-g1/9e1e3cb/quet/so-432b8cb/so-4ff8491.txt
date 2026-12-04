@@ -1,0 +1,126 @@
+# base: 1022 đột biến · {'GIET': 991, 'SONG': 29, 'VO_CAN': 2}
+# head: 1029 đột biến · {'GIET': 996, 'SONG': 31, 'VO_CAN': 2}
+# khoá nội dung: base 1007 (trùng khoá 9) · head 1014 (trùng khoá 9)
+DOI_HANG	SONG -> GIET	['g:kiem_v4:369:38'] -> ['g:kiem_v4:380:38']	["g", "kiem_v4", ["        if token(v) not in ('passed', 'measured'):"], ["        if token(v) not in ('passed', 'measured~'):"]]
+# nối được 950 khoá: {('GIET', 'GIET'): 935, ('VO_CAN', 'VO_CAN'): 2, ('SONG', 'SONG'): 27, ('SONG', 'GIET'): 1}
+# CHI_BASE (không còn đối ứng ở head): 57 · {'GIET': 56, 'SONG': 1}
+CHI_BASE	GIET	a:_tep_trong:289:11	["a", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if not x not in _ten(p) or _loai(p / x) == 'l':"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a:_tep_trong:289:31	["a", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if x not in _ten(p) or not _loai(p / x) == 'l':"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a:_tep_trong:286:27	["a", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if pp.is_absolute() or not '..' in pp.parts or p.is_symlink():"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a:_tep_trong:292:16	["a", "_tep_trong", ["    return p if _loai(p) == 'f' else None"], ["    return p if not _loai(p) == 'f' else None"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a:_thu_muc_dung_ten:299:16	["a", "_thu_muc_dung_ten", ["    return p if p.name in _ten(p.parent) else p / '\\x00'"], ["    return p if not p.name in _ten(p.parent) else p / '\\x00'"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a:kiem_mien:309:7	["a", "kiem_mien", ["    if len(rb) != 1:"], ["    if not len(rb) != 1:"]]	giet=['a209_mien']
+CHI_BASE	GIET	a:kiem_mien:307:118	["a", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a209_mien']
+CHI_BASE	GIET	a2:_loai:135:11	["a2", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    return 'l' if not stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"]]	giet=['a101_sau_fixture_that']
+CHI_BASE	GIET	a2:_loai:135:39	["a2", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    return 'l' if stat.S_ISLNK(m) else 'f' if not stat.S_ISREG(m) else None"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a2:_tep_trong:289:8	["a2", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if not (x not in _ten(p) or _loai(p / x) == 'l'):"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a2:_tep_trong:286:4	["a2", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if not (pp.is_absolute() or '..' in pp.parts or p.is_symlink()):"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	a2:chon_provenance:0:0:if0	["a2", "chon_provenance", ["        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"], ["        lk = {t for t in thu + tep if not _loai(g / t) == 'l'}"]]	giet=['a101_sau_fixture_that']
+CHI_BASE	GIET	a2:chon_provenance:0:0:bo_if0	["a2", "chon_provenance", ["        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"], ["        lk = {t for t in thu + tep}"]]	giet=['a101_sau_fixture_that']
+CHI_BASE	GIET	a2:chon_provenance:145:22	["a2", "chon_provenance", ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0'])"], ["        return (None, (['symlink'] if not thu_muc.is_symlink() else []) + ['provenance_0'])"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	a2:chon_provenance:144:4	["a2", "chon_provenance", ["    if thu_muc.is_symlink() or not thu_muc.is_dir():"], ["    if not (thu_muc.is_symlink() or not thu_muc.is_dir()):"]]	giet=['a101_sau_fixture_that']
+CHI_BASE	GIET	a2:kiem_mien:307:10	["a2", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n f	giet=['a209_mien']
+CHI_BASE	GIET	a2:kiem_mien:0:0:if0#1	["a2", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n f	giet=['a209_mien']
+CHI_BASE	GIET	a2:kiem_mien:0:0:bo_if0#1	["a2", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n f	giet=['a209_mien']
+CHI_BASE	GIET	b:_tep_trong:289:11:ve0	["b", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if _loai(p / x) == 'l':"]]	giet=['w01_k2_link_ngoai_yaml_theo_v']
+CHI_BASE	GIET	b:_tep_trong:289:11:ve1	["b", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if x not in _ten(p):"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	b:_tep_trong:286:7:ve0	["b", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if '..' in pp.parts or p.is_symlink():"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	b:_tep_trong:286:7:ve2	["b", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if pp.is_absolute() or '..' in pp.parts:"]]	giet=['a215_landed_mien_di_dang']
+CHI_BASE	GIET	b:_tep_trong:286:7:ve1	["b", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if pp.is_absolute() or p.is_symlink():"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	b:chon_provenance:144:7:ve0	["b", "chon_provenance", ["    if thu_muc.is_symlink() or not thu_muc.is_dir():"], ["    if not thu_muc.is_dir():"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	b:chon_provenance:144:7:ve1	["b", "chon_provenance", ["    if thu_muc.is_symlink() or not thu_muc.is_dir():"], ["    if thu_muc.is_symlink():"]]	giet=['a118_k1_k2_quet_he_thong']
+CHI_BASE	GIET	b:kiem_mien:307:49:ve0	["b", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a133_lop_dong_mien_qua_ho_so']
+CHI_BASE	GIET	b:kiem_mien:307:49:ve1	["b", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a209_mien']
+CHI_BASE	GIET	c2:_loai:134:8	["c2", "_loai", ["        return None"], ["        pass"]]	giet=['w01_k2_link_ngoai_yaml_theo_v']
+CHI_BASE	GIET	c2:_loai:135:4	["c2", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    pass"]]	giet=['a112_symlink']
+CHI_BASE	GIET	c2:_ten:126:8	["c2", "_ten", ["        return frozenset()"], ["        pass"]]	giet=['w09_ho_so_thu_muc_ten_chinh_xac']
+CHI_BASE	GIET	c2:_ten:124:8	["c2", "_ten", ["        return frozenset(os.listdir(thu_muc))"], ["        pass"]]	giet=['a210_cli']
+CHI_BASE	GIET	c2:_tep_trong:292:4	["c2", "_tep_trong", ["    return p if _loai(p) == 'f' else None"], ["    pass"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	c2:_thu_muc_dung_ten:299:4	["c2", "_thu_muc_dung_ten", ["    return p if p.name in _ten(p.parent) else p / '\\x00'"], ["    pass"]]	giet=['a217_cli_tham_so_va_ma_thoat']
+CHI_BASE	GIET	c2:chon_provenance:145:8	["c2", "chon_provenance", ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0'])"], ["        pass"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	e:kiem_mien:309:18	["e", "kiem_mien", ["    if len(rb) != 1:"], ["    if len(rb) != 2:"]]	giet=['a209_mien']
+CHI_BASE	GIET	e:kiem_mien:307:103	["e", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a122_mien_ma_tran']
+CHI_BASE	GIET	f:_loai:135:4	["f", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    return None"]]	giet=['a112_symlink']
+CHI_BASE	GIET	f:_ten:126:8	["f", "_ten", ["        return frozenset()"], ["        return None"]]	giet=['w09_ho_so_thu_muc_ten_chinh_xac']
+CHI_BASE	GIET	f:_ten:124:8	["f", "_ten", ["        return frozenset(os.listdir(thu_muc))"], ["        return None"]]	giet=['a210_cli']
+CHI_BASE	GIET	f:_tep_trong:292:4	["f", "_tep_trong", ["    return p if _loai(p) == 'f' else None"], ["    return None"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	f:_thu_muc_dung_ten:299:4	["f", "_thu_muc_dung_ten", ["    return p if p.name in _ten(p.parent) else p / '\\x00'"], ["    return None"]]	giet=['a217_cli_tham_so_va_ma_thoat']
+CHI_BASE	GIET	f:chon_provenance:145:8	["f", "chon_provenance", ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0'])"], ["        return None"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	g:_loai:135:39	["g", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    return 'l' if stat.S_ISLNK(m) else 'f~' if stat.S_ISREG(m) else None"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	g:_loai:135:11	["g", "_loai", ["    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"], ["    return 'l~' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"]]	giet=['a112_symlink']
+CHI_BASE	GIET	g:_tep_trong:289:47	["g", "_tep_trong", ["        if x not in _ten(p) or _loai(p / x) == 'l':"], ["        if x not in _ten(p) or _loai(p / x) == 'l~':"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	g:_tep_trong:286:27	["g", "_tep_trong", ["    if pp.is_absolute() or '..' in pp.parts or p.is_symlink():"], ["    if pp.is_absolute() or '..~' in pp.parts or p.is_symlink():"]]	giet=['a204_duong_dan']
+CHI_BASE	GIET	g:_tep_trong:292:28	["g", "_tep_trong", ["    return p if _loai(p) == 'f' else None"], ["    return p if _loai(p) == 'f~' else None"]]	giet=['a204_duong_dan']
+CHI_BASE	SONG	g:_thu_muc_dung_ten:299:50	["g", "_thu_muc_dung_ten", ["    return p if p.name in _ten(p.parent) else p / '\\x00'"], ["    return p if p.name in _ten(p.parent) else p / '\\x00~'"]]	giet=[]
+CHI_BASE	GIET	g:chon_provenance:148:54	["g", "chon_provenance", ["        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"], ["        lk = {t for t in thu + tep if _loai(g / t) == 'l~'}"]]	giet=['a112_symlink']
+CHI_BASE	GIET	g:chon_provenance:145:70	["g", "chon_provenance", ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0'])"], ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0~'])"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	g:chon_provenance:145:23	["g", "chon_provenance", ["        return (None, (['symlink'] if thu_muc.is_symlink() else []) + ['provenance_0'])"], ["        return (None, (['symlink~'] if thu_muc.is_symlink() else []) + ['provenance_0'])"]]	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	g:kiem_mien:307:140	["g", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a209_mien']
+CHI_BASE	GIET	g:kiem_mien:307:106	["g", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a209_mien']
+CHI_BASE	GIET	g:kiem_mien:307:74	["g", "kiem_mien", ["    rb = [thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f'readback-*issuecomment-{urls[0]}.json') and _loai(thu_muc / n) == 'f'] if not thu_muc.is_symlink() else []"], ["    rb = [thu_muc / n fo	giet=['a209_mien']
+CHI_BASE	GIET	kho:delete_return_97	kho:delete_return_97	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	kho:reason_97_23	kho:reason_97_23	giet=['a116_yaml_la_trong_thu_muc']
+CHI_BASE	GIET	kho:reason_97_70	kho:reason_97_70	giet=['a116_yaml_la_trong_thu_muc']
+# CHI_HEAD (mã mới hoặc viết lại): 64 · {'GIET': 60, 'SONG': 4}
+CHI_HEAD	SONG	b:chon_provenance:153:37:ve1	["b", "chon_provenance", ["        return (None, (['symlink'] if g0 and stat.S_ISLNK(g0.st_mode) else []) + ['provenance_0'])"], ["        return (None, (['symlink'] if g0 else []) + ['provenance_0'])"]]	giet=[]
+CHI_HEAD	SONG	c2:_ten:139:8	["c2", "_ten", ["        return {}"], ["        pass"]]	giet=[]
+CHI_HEAD	SONG	f:_ten:139:8	["f", "_ten", ["        return {}"], ["        return None"]]	giet=[]
+CHI_HEAD	SONG	g:_thu_muc_dung_ten:309:52	["g", "_thu_muc_dung_ten", ["    return p if _ten(p.parent).get(p.name) else p / '\\x00'"], ["    return p if _ten(p.parent).get(p.name) else p / '\\x00~'"]]	giet=[]
+SO_CAI	a:_tep_trong:289:11	GIET	ham=_tep_trong	op=a	doi_ung_head=a:_tep_trong:296:27=GIET
+SO_CAI	a:_tep_trong:289:31	GIET	ham=_tep_trong	op=a	doi_ung_head=a:_tep_trong:296:27=GIET
+SO_CAI	a:_tep_trong:286:27	GIET	ham=_tep_trong	op=a	doi_ung_head=a:_tep_trong:296:27=GIET
+SO_CAI	a:_tep_trong:292:16	GIET	ham=_tep_trong	op=a	doi_ung_head=a:_tep_trong:296:27=GIET
+SO_CAI	a:_thu_muc_dung_ten:299:16	GIET	ham=_thu_muc_dung_ten	op=a	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	a:kiem_mien:309:7	GIET	ham=kiem_mien	op=a	doi_ung_head=a:kiem_mien:320:29=GIET a:kiem_mien:320:7=GIET
+SO_CAI	a:kiem_mien:307:118	GIET	ham=kiem_mien	op=a	doi_ung_head=a:kiem_mien:320:29=GIET a:kiem_mien:320:7=GIET
+SO_CAI	a2:_loai:135:11	GIET	ham=_loai	op=a2	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	a2:_loai:135:39	GIET	ham=_loai	op=a2	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	a2:_tep_trong:289:8	GIET	ham=_tep_trong	op=a2	doi_ung_head=a2:_tep_trong:296:4=GIET a2:_tep_trong:299:8=GIET a2:_tep_trong:302:11=GIET
+SO_CAI	a2:_tep_trong:286:4	GIET	ham=_tep_trong	op=a2	doi_ung_head=a2:_tep_trong:296:4=GIET a2:_tep_trong:299:8=GIET a2:_tep_trong:302:11=GIET
+SO_CAI	a2:chon_provenance:0:0:if0	GIET	ham=chon_provenance	op=a2	doi_ung_head=a2:chon_provenance:0:0:bo_if0=GIET a2:chon_provenance:0:0:if0=GIET a2:chon_provenance:152:4=GIET a2:chon_provenance:153:22=GIET
+SO_CAI	a2:chon_provenance:0:0:bo_if0	GIET	ham=chon_provenance	op=a2	doi_ung_head=a2:chon_provenance:0:0:bo_if0=GIET a2:chon_provenance:0:0:if0=GIET a2:chon_provenance:152:4=GIET a2:chon_provenance:153:22=GIET
+SO_CAI	a2:chon_provenance:145:22	GIET	ham=chon_provenance	op=a2	doi_ung_head=a2:chon_provenance:0:0:bo_if0=GIET a2:chon_provenance:0:0:if0=GIET a2:chon_provenance:152:4=GIET a2:chon_provenance:153:22=GIET
+SO_CAI	a2:chon_provenance:144:4	GIET	ham=chon_provenance	op=a2	doi_ung_head=a2:chon_provenance:0:0:bo_if0=GIET a2:chon_provenance:0:0:if0=GIET a2:chon_provenance:152:4=GIET a2:chon_provenance:153:22=GIET
+SO_CAI	a2:kiem_mien:307:10	GIET	ham=kiem_mien	op=a2	doi_ung_head=a2:kiem_mien:0:0:bo_if0#1=GIET a2:kiem_mien:0:0:bo_if0=GIET a2:kiem_mien:0:0:if0#1=GIET a2:kiem_mien:0:0:if0=GIET a2:kiem_mien:318:27=GIET a2:kiem_mien:320:4=GIET
+SO_CAI	a2:kiem_mien:0:0:if0#1	GIET	ham=kiem_mien	op=a2	doi_ung_head=a2:kiem_mien:0:0:bo_if0#1=GIET a2:kiem_mien:0:0:bo_if0=GIET a2:kiem_mien:0:0:if0#1=GIET a2:kiem_mien:0:0:if0=GIET a2:kiem_mien:318:27=GIET a2:kiem_mien:320:4=GIET
+SO_CAI	a2:kiem_mien:0:0:bo_if0#1	GIET	ham=kiem_mien	op=a2	doi_ung_head=a2:kiem_mien:0:0:bo_if0#1=GIET a2:kiem_mien:0:0:bo_if0=GIET a2:kiem_mien:0:0:if0#1=GIET a2:kiem_mien:0:0:if0=GIET a2:kiem_mien:318:27=GIET a2:kiem_mien:320:4=GIET
+SO_CAI	b:_tep_trong:289:11:ve0	GIET	ham=_tep_trong	op=b	doi_ung_head=b:_tep_trong:296:7:ve0=GIET b:_tep_trong:296:7:ve1=GIET b:_tep_trong:296:7:ve2=GIET b:_tep_trong:296:7:ve3=GIET b:_tep_trong:299:11:ve0=GIET b:_tep_trong:299:11:ve1=GIET b:_tep_trong:302:16:ve0=GIET b:_tep_trong:302:16:ve1=GIET
+SO_CAI	b:_tep_trong:289:11:ve1	GIET	ham=_tep_trong	op=b	doi_ung_head=b:_tep_trong:296:7:ve0=GIET b:_tep_trong:296:7:ve1=GIET b:_tep_trong:296:7:ve2=GIET b:_tep_trong:296:7:ve3=GIET b:_tep_trong:299:11:ve0=GIET b:_tep_trong:299:11:ve1=GIET b:_tep_trong:302:16:ve0=GIET b:_tep_trong:302:16:ve1=GIET
+SO_CAI	b:_tep_trong:286:7:ve0	GIET	ham=_tep_trong	op=b	doi_ung_head=b:_tep_trong:296:7:ve0=GIET b:_tep_trong:296:7:ve1=GIET b:_tep_trong:296:7:ve2=GIET b:_tep_trong:296:7:ve3=GIET b:_tep_trong:299:11:ve0=GIET b:_tep_trong:299:11:ve1=GIET b:_tep_trong:302:16:ve0=GIET b:_tep_trong:302:16:ve1=GIET
+SO_CAI	b:_tep_trong:286:7:ve2	GIET	ham=_tep_trong	op=b	doi_ung_head=b:_tep_trong:296:7:ve0=GIET b:_tep_trong:296:7:ve1=GIET b:_tep_trong:296:7:ve2=GIET b:_tep_trong:296:7:ve3=GIET b:_tep_trong:299:11:ve0=GIET b:_tep_trong:299:11:ve1=GIET b:_tep_trong:302:16:ve0=GIET b:_tep_trong:302:16:ve1=GIET
+SO_CAI	b:_tep_trong:286:7:ve1	GIET	ham=_tep_trong	op=b	doi_ung_head=b:_tep_trong:296:7:ve0=GIET b:_tep_trong:296:7:ve1=GIET b:_tep_trong:296:7:ve2=GIET b:_tep_trong:296:7:ve3=GIET b:_tep_trong:299:11:ve0=GIET b:_tep_trong:299:11:ve1=GIET b:_tep_trong:302:16:ve0=GIET b:_tep_trong:302:16:ve1=GIET
+SO_CAI	b:chon_provenance:144:7:ve0	GIET	ham=chon_provenance	op=b	doi_ung_head=b:chon_provenance:152:7:ve0=GIET b:chon_provenance:152:7:ve1=GIET b:chon_provenance:153:37:ve0=GIET b:chon_provenance:153:37:ve1=SONG
+SO_CAI	b:chon_provenance:144:7:ve1	GIET	ham=chon_provenance	op=b	doi_ung_head=b:chon_provenance:152:7:ve0=GIET b:chon_provenance:152:7:ve1=GIET b:chon_provenance:153:37:ve0=GIET b:chon_provenance:153:37:ve1=SONG
+SO_CAI	b:kiem_mien:307:49:ve0	GIET	ham=kiem_mien	op=b	doi_ung_head=b:kiem_mien:318:44:ve0=GIET b:kiem_mien:318:44:ve1=GIET b:kiem_mien:319:47:ve0=GIET b:kiem_mien:319:47:ve1=GIET b:kiem_mien:320:7:ve0=GIET b:kiem_mien:320:7:ve1=GIET
+SO_CAI	b:kiem_mien:307:49:ve1	GIET	ham=kiem_mien	op=b	doi_ung_head=b:kiem_mien:318:44:ve0=GIET b:kiem_mien:318:44:ve1=GIET b:kiem_mien:319:47:ve0=GIET b:kiem_mien:319:47:ve1=GIET b:kiem_mien:320:7:ve0=GIET b:kiem_mien:320:7:ve1=GIET
+SO_CAI	c2:_loai:134:8	GIET	ham=_loai	op=c2	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	c2:_loai:135:4	GIET	ham=_loai	op=c2	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	c2:_ten:126:8	GIET	ham=_ten	op=c2	doi_ung_head=c2:_ten:139:8=SONG c2:_ten:142:4=GIET
+SO_CAI	c2:_ten:124:8	GIET	ham=_ten	op=c2	doi_ung_head=c2:_ten:139:8=SONG c2:_ten:142:4=GIET
+SO_CAI	c2:_tep_trong:292:4	GIET	ham=_tep_trong	op=c2	doi_ung_head=c2:_tep_trong:302:4=GIET
+SO_CAI	c2:_thu_muc_dung_ten:299:4	GIET	ham=_thu_muc_dung_ten	op=c2	doi_ung_head=c2:_thu_muc_dung_ten:309:4=GIET
+SO_CAI	c2:chon_provenance:145:8	GIET	ham=chon_provenance	op=c2	doi_ung_head=c2:chon_provenance:153:8=GIET
+SO_CAI	e:kiem_mien:309:18	GIET	ham=kiem_mien	op=e	doi_ung_head=e:kiem_mien:317:45=GIET e:kiem_mien:320:40=GIET
+SO_CAI	e:kiem_mien:307:103	GIET	ham=kiem_mien	op=e	doi_ung_head=e:kiem_mien:317:45=GIET e:kiem_mien:320:40=GIET
+SO_CAI	f:_loai:135:4	GIET	ham=_loai	op=f	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	f:_ten:126:8	GIET	ham=_ten	op=f	doi_ung_head=f:_ten:139:8=SONG f:_ten:142:4=GIET
+SO_CAI	f:_ten:124:8	GIET	ham=_ten	op=f	doi_ung_head=f:_ten:139:8=SONG f:_ten:142:4=GIET
+SO_CAI	f:_tep_trong:292:4	GIET	ham=_tep_trong	op=f	doi_ung_head=f:_tep_trong:302:4=GIET
+SO_CAI	f:_thu_muc_dung_ten:299:4	GIET	ham=_thu_muc_dung_ten	op=f	doi_ung_head=f:_thu_muc_dung_ten:309:4=GIET
+SO_CAI	f:chon_provenance:145:8	GIET	ham=chon_provenance	op=f	doi_ung_head=f:chon_provenance:153:8=GIET
+SO_CAI	g:_loai:135:39	GIET	ham=_loai	op=g	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	g:_loai:135:11	GIET	ham=_loai	op=g	doi_ung_head=KHONG_CO_CUNG_OP_CUNG_HAM
+SO_CAI	g:_tep_trong:289:47	GIET	ham=_tep_trong	op=g	doi_ung_head=g:_tep_trong:296:27=GIET
+SO_CAI	g:_tep_trong:286:27	GIET	ham=_tep_trong	op=g	doi_ung_head=g:_tep_trong:296:27=GIET
+SO_CAI	g:_tep_trong:292:28	GIET	ham=_tep_trong	op=g	doi_ung_head=g:_tep_trong:296:27=GIET
+SO_CAI	g:_thu_muc_dung_ten:299:50	SONG	ham=_thu_muc_dung_ten	op=g	doi_ung_head=g:_thu_muc_dung_ten:309:52=SONG
+SO_CAI	g:chon_provenance:148:54	GIET	ham=chon_provenance	op=g	doi_ung_head=g:chon_provenance:153:23=GIET g:chon_provenance:153:81=GIET
+SO_CAI	g:chon_provenance:145:70	GIET	ham=chon_provenance	op=g	doi_ung_head=g:chon_provenance:153:23=GIET g:chon_provenance:153:81=GIET
+SO_CAI	g:chon_provenance:145:23	GIET	ham=chon_provenance	op=g	doi_ung_head=g:chon_provenance:153:23=GIET g:chon_provenance:153:81=GIET
+SO_CAI	g:kiem_mien:307:140	GIET	ham=kiem_mien	op=g	doi_ung_head=g:kiem_mien:317:16=GIET g:kiem_mien:317:48=GIET
+SO_CAI	g:kiem_mien:307:106	GIET	ham=kiem_mien	op=g	doi_ung_head=g:kiem_mien:317:16=GIET g:kiem_mien:317:48=GIET
+SO_CAI	g:kiem_mien:307:74	GIET	ham=kiem_mien	op=g	doi_ung_head=g:kiem_mien:317:16=GIET g:kiem_mien:317:48=GIET
+SO_CAI	kho:delete_return_97	GIET	ham=None	op=None	doi_ung_head=GHI_TAY
+SO_CAI	kho:reason_97_23	GIET	ham=None	op=None	doi_ung_head=GHI_TAY
+SO_CAI	kho:reason_97_70	GIET	ham=None	op=None	doi_ung_head=GHI_TAY
+# sổ cái: 57 đột biến chỉ có ở base · 8 khoá không có đối ứng cùng toán tử cùng hàm ở head

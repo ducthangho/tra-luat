@@ -1,0 +1,4 @@
+DO:a217_cli_tham_so_va_ma_thoat:thieu --provenance: rc=1 .
+        f"not {type(path).__name__!r}")
+TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'
+

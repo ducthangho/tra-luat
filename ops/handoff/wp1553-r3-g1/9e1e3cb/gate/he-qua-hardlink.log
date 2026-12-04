@@ -1,0 +1,4 @@
+cay provenance khong hardlink: ('passed', [])
+them hardlink thuong t-hardlink.txt -> t.txt (khong loi khai, khong link nao nhac toi): ('not_measured', ['OSError'])
+_ten(p): {'prov.yaml': 'lstat', 'sub': 'lstat', 't-hardlink.txt': None, 't.txt': None}
+_tep_trong(p, 't.txt'): None | _tep_trong(p, 'sub/t.txt'): duong dan

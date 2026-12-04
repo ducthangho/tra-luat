@@ -1,0 +1,1 @@
+DO:a106_danh_tinh_job:doi labels: mong ('not_measured', ['job_lech:136067289244']), được ('passed', [])

@@ -1,0 +1,1 @@
+DO:a116_yaml_la_trong_thu_muc:(a) YAML list: mong ('passed', []), được ('not_measured', ['AttributeError'])

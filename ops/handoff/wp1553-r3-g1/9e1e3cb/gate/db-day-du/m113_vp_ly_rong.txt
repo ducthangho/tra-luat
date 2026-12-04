@@ -1,0 +1,1 @@
+DO:a206_duong_lech:T-fail ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-44711337223.txt:failed:']

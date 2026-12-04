@@ -1,0 +1,1 @@
+DO:w10_module_sep_theo_nguon_dia:dich doc tu dia la sub\t.txt, MODULE_SEP='\\': mong ('passed', []), được ('not_measured', ['symlink'])

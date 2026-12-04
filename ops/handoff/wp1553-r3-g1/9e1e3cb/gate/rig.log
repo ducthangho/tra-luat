@@ -1,0 +1,6 @@
+ab18/uv HEAD=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 tree=f6fc132b38ff17756d0d02f51c79f0cc7bf49db9 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=6927936f1016e4f3d3aba566ddabea46abe3d02d shallow=false .git=thu_muc sach=0 abbrev=7 refs=469
+ab18n/uv HEAD=9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 tree=f6fc132b38ff17756d0d02f51c79f0cc7bf49db9 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=6927936f1016e4f3d3aba566ddabea46abe3d02d shallow=false .git=thu_muc sach=0 abbrev=7 refs=469
+ab18n/nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4 tree=b4b2e0e8f80e1c40c38082316d8554ece93b0cc1 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=6927936f1016e4f3d3aba566ddabea46abe3d02d shallow=false .git=thu_muc sach=0 abbrev=7 refs=469
+2026-12-04T05:23:44Z
+2026-12-04T05:23:44Z KHOI CHAY chay_b7.sh ab18 (buoc 7, hai luong) truoc; lan nhanh sau khi luot quet 432b8cb xong; buoc 4 sau cung.
+2026-12-04T05:46:59Z KHOI CHAY lan nhanh (gate.sh ab18n nhanh) + chay not luot quet b866b42 (2 luong); luot quet ung vien dang chay tu 05:23Z

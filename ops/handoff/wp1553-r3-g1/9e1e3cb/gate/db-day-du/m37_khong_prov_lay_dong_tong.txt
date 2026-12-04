@@ -1,0 +1,1 @@
+DO:a102_ca_kho_tai_base:cả kho tại base: 66 tệp {'not_measured': 5, 'passed': 50, 'failed': 11}

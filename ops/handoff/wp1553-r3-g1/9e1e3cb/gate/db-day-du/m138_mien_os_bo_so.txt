@@ -1,0 +1,1 @@
+DO:a122_mien_ma_tran:mien (nhieu os): mong [], duoc ['dong_mien']

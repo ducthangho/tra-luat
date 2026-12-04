@@ -1,0 +1,1 @@
+DO:a211_ho_so_1127:#1127 @7f22121: ['$.post_merge_checks[0].moc_gate_output: danh_gia_khong_passed:ci/gate-output-41356691133.txt:not_measured:dau_tep_sai', '$: landed_khong_loi_khai_gate_output']

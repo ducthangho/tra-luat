@@ -1986,6 +1986,8 @@ def w27_an_so_o_goc():   # vai GỐC của lưới ẩn số (chủ kho, #1553 i
         bang(not xau, f"an so o goc lam mot guard cho qua hoac doi ly do: {xau}")
         ino0 = _voi_an_so(contextlib.nullcontext(), thu, "st_ino 0", lambda: [f(thu) for f in do.values()])   # ở gốc chỉ hỏi LOẠI mục, không suy tính duy nhất ⇒ `st_ino` 0 không phải ẩn số
         bang(ino0 == dat, f"goc that co st_ino 0 (loai muc van biet): {ino0}")
+        rong = {(nhan, x): G()._tep_trong(g, x) for nhan, g in (("tep thuong", thu / t), ("thu muc", thu), ("symlink", lk)) for x in ("", ".", "./")}   # không còn thành phần nào ⇒ không có tệp nào "trong" gốc
+        bang(not any(rong.values()), f"goc + ten khong con thanh phan nao phai None: { {k: v for k, v in rong.items() if v} }")
 
 
 # ---------------------------------------------------------------- đột biến
@@ -2077,7 +2079,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m77_readback_hong_thanh_dat", '        return ["doc_readback"]', "        return []", "a209"),
     ("m78_bo_nhanh_head", "    if (m[1] != head) if head is not None else (m[1] not in gia_tri):", "    if m[1] not in gia_tri:", "a209"),
     ("m79_nhan_tuyet_doi", 'if pp.is_absolute() or ".." in pp.parts', 'if ".." in pp.parts', "a204"),
-    ("m80_bo_is_file", "    return p if stat.S_ISREG(s.st_mode) else None", "    return p", "a204"),
+    ("m80_bo_is_file", "    return p if s and stat.S_ISREG(s.st_mode) else None", "    return p", "a204"),
     ("m81_bo_dinh_dang", '            vp.append(f"{duong}: dinh_dang_loi_khai")\n            continue', "            continue", "a203"),
     ("m82_token_am_la_hop_le", '        if tk in ("not_measured", "skipped", "not_run"):\n            continue\n',
      '        if tk in ("not_measured", "skipped", "not_run"):\n            hop_le = True\n            continue\n', "a212"),
@@ -2103,7 +2105,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m102_landed_khong_mapping", "    if not isinstance(du_lieu, dict):\n        return False", "    if not isinstance(du_lieu, dict):\n        return True", "a215"),
     ("m103_khoa_khong_chuoi", "any(isinstance(k, str) and RE_KHOI_LANDED", "any(RE_KHOI_LANDED", "a215"),
     ("m104_khoi_khong_mapping", "RE_KHOI_LANDED.fullmatch(k) and isinstance(v, dict) and v.get", "RE_KHOI_LANDED.fullmatch(k) and v.get", "a215"),
-    ("m105_goc_ho_so_symlink", '".." in pp.parts or not s or stat.S_ISLNK(s.st_mode):', '".." in pp.parts or not s:', "a215"),
+    ("m105_goc_ho_so_symlink", '".." in pp.parts or not g or stat.S_ISLNK(g.st_mode):', '".." in pp.parts or not g:', "a215"),
     ("m106_readback_thu_muc", "if s and stat.S_ISREG(s.st_mode)]", "if s and not stat.S_ISLNK(s.st_mode)]", "a215"),
     ("m107_goc_readback_symlink", "(_ten(thu_muc) if g0 and not stat.S_ISLNK(g0.st_mode) else {})", "(_ten(thu_muc) if True else {})", "a215"),
     ("m108_readback_khong_mapping", 'if not isinstance(d, dict) or d.get("html_url")', 'if d.get("html_url")', "a215"),
@@ -2189,7 +2191,8 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
         ("ino_0_la_dinh_danh", "if s and s.st_ino else None for s", "if s else None for s")) if c != "w19" or k[0] == "i"),   # w19: vòng walk tự đòi mọi tên gắn được, chỉ đột biến thứ ba đổi được kết luận
     ("w_goc_ve_pathlib_provenance", "    if not g0 or not stat.S_ISDIR(g0.st_mode):\n        return None, ([\"symlink\"] if g0 and stat.S_ISLNK(g0.st_mode) else [])",   # vai gốc: ba guard quay về `pathlib`, mỗi chỗ một đột biến
      "    if thu_muc.is_symlink() or not thu_muc.is_dir():\n        return None, ([\"symlink\"] if thu_muc.is_symlink() else [])", "w27"),
-    ("w_goc_ve_pathlib_tep_trong", "or not s or stat.S_ISLNK(s.st_mode):", "or p.is_symlink():", "w27"),
+    ("w_goc_ve_pathlib_tep_trong", "or not g or stat.S_ISLNK(g.st_mode):", "or p.is_symlink():", "w27"),
+    ("w_goc_la_tep_khong_thanh_phan", "return p if s and stat.S_ISREG(s.st_mode) else None", "return p if stat.S_ISREG((s or g).st_mode) else None", "w27"),   # = mã d3f6c85: gốc là TỆP THƯỜNG, không thành phần ⇒ trả chính gốc
     ("w_goc_ve_pathlib_mien", "(_ten(thu_muc) if g0 and not stat.S_ISLNK(g0.st_mode) else {})", "(_ten(thu_muc) if not thu_muc.is_symlink() else {})", "w27"),
     ("w_dung_muc_walk_bo_chot", "g, m = Path(goc), _ten(goc)", "g, m = Path(goc), {t: _lstat(os.path.join(goc, t)) for t in thu + tep}", "w19"),   # walk tra từng tên theo nền, không qua danh mục
     ("w_walk_loc_chua_gan", "if None in map(m.get, thu + tep):", "thu[:], tep = ([t for t in x if m.get(t)] for x in (thu, tep))\n        if False:", "w26"),

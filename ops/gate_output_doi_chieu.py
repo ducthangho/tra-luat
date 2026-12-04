@@ -292,14 +292,14 @@ def _tep_trong(thu_muc, t):
     """Tệp trích `t` tương đối `thu_muc`: cấm tuyệt đối, thành phần `..`, symlink ở mọi thành phần; phải là tệp thường. `./tệp` HỢP LỆ
     (PurePosixPath bỏ thành phần `.`; review mã r9 lượt 6 L03). Mỗi thành phần phải có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha
     (`_ten`): `X/…`, `x./…` không được nền phân giải hộ sang tệp mang tên khác."""
-    pp, p, s = PurePosixPath(t), Path(thu_muc), _lstat(thu_muc)   # `s` khởi đầu = `lstat` của GỐC: không biết gốc là gì ⇒ không tra
-    if pp.is_absolute() or ".." in pp.parts or not s or stat.S_ISLNK(s.st_mode):
+    pp, p, g, s = PurePosixPath(t), Path(thu_muc), _lstat(thu_muc), None   # `g` = `lstat` của GỐC: không biết gốc là gì ⇒ không tra
+    if pp.is_absolute() or ".." in pp.parts or not g or stat.S_ISLNK(g.st_mode):
         return None
     for x in pp.parts:
         if not (s := _ten(p).get(x)) or stat.S_ISLNK(s.st_mode):
             return None
         p = p / x
-    return p if stat.S_ISREG(s.st_mode) else None
+    return p if s and stat.S_ISREG(s.st_mode) else None   # `s and`: không còn thành phần nào thì KHÔNG có tệp nào "trong" gốc, kể cả khi gốc là tệp thường
 
 
 def _thu_muc_dung_ten(thu_muc):

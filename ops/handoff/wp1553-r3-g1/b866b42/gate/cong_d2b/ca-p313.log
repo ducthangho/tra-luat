@@ -1,0 +1,24 @@
+<S>/ab12/uv/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+cong_d2b_c1_passed_dat  DAT
+cong_d2b_c2_thieu_nguon  DAT
+cong_d2b_c3_attempt_kieu  DAT
+cong_d2b_c3_neo  DAT
+cong_d2b_c4_kiem_tep  DAT
+cong_d2b_c4_symlink  DAT
+cong_d2b_c5_duong_dan  DAT
+cong_d2b_c5_mien_ky_tu  DAT
+cong_d2b_c5_mode  DAT
+cong_d2b_c6_mien  DAT
+cong_d2b_c7_git_loi  DAT
+cong_d2b_c7_module_khong_nap  DAT
+cong_d2b_c7_module_nem  DAT
+cong_d2b_c7_module_vang  DAT
+cong_d2b_c9_oid  DAT
+cong_d2b_c9_oid_khong_phai_commit  DAT
+cong_d2b_h2_doc_lap_voi_module  DAT
+cong_d2b_n4_bo_bung_windows  DAT
+cong_d2b_tu_kiem_phan_hang  DAT
+cong_d2b_x1_hai_tang_windows  DAT
+TAP: 20/20 dat (yeu cau 20)
+rc=0 giay=107 sha=b866b426e8b8ac4b5c2c6bbe13460263377e29ea lenh=<p313> -B cong_cu/chay_tap.py . ca cong_d2b_

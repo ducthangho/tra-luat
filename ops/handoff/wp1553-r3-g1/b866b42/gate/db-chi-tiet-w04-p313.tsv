@@ -1,0 +1,40 @@
+m23_bo_symlink_thanh_phan	a204	GIET	DO:a204_duong_dan:lk/danh-gia-gate-output-44669622916.txt: ['$.moc_gate_output: danh_gia_khong_passed:lk/danh-gia-gate-output-44669622916.txt:not_measured:symlink']
+m61_nhan_nhieu_readback	a209	GIET	DO:a209_mien:(k) hai readback (G02 luot 2)
+m70_bo_ly_do_symlink_thu_muc	a116	GIET	DO:a116_yaml_la_trong_thu_muc:(d) symlink thu muc con: mong ('not_measured', ['symlink']), được ('passed', [])
+m76_readback_symlink	a209	GIET	DO:a209_mien:(l) readback symlink
+m80_bo_is_file	a204	GIET	DO:a204_duong_dan:danh-gia-gate-output-7.txt: ['$.moc_gate_output: danh_gia_khong_passed:danh-gia-gate-output-7.txt:not_measured:IsADirectoryError']
+m106_readback_thu_muc	a215	GIET	DO:a215_landed_mien_di_dang:readback la thu muc
+m107_goc_readback_symlink	a215	GIET	DO:a215_landed_mien_di_dang:thu muc readback la symlink
+w_k2_khoi_phuc_chi_yaml	w01	GIET	DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_yaml_theo_v	w01	GIET	DO:w01_k2_link_ngoai_yaml_theo_v:ten_yaml_du_dich_hop_le: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_loai_nem_khi_khong_mo_duoc	w20	GIET	DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('not_measured', ['FileNotFoundError'])
+w_k2_chan_moi_symlink	w01	GIET	DO:w01_k2_link_ngoai_yaml_theo_v:cung_thu_muc: mong ('passed', []), được ('not_measured', ['symlink'])
+w_k2_quen_thu_muc_chua	w01	GIET	DO:w01_k2_link_ngoai_yaml_theo_v:tinh_tu_goc_thay_vi_thu_muc_chua: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_tra_dich_theo_nen	w01	GIET	DO:w01_k2_link_ngoai_yaml_theo_v:symlink_khac: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_chi_danh_sach_thu_muc	w02	GIET	DO:w02_k2_seam_walk_windows:symlink thu muc nam o danh sach tep: mong ('not_measured', ['symlink']), được ('passed', [])
+w_k2_phan_loai_bang_is_dir	w03	GIET	DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('not_measured', ['PermissionError'])
+w_k2_loai_theo_stat	w03	GIET	DO:w03_k2_khong_hoi_dich:khong hoi dich ('lkdir', 'sub'): mong ('not_measured', ['symlink']), được ('not_measured', ['OSError'])
+w_mien_quay_ve_glob	w05	GIET	DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (ntfs)
+w_mien_khop_khong_phan_biet	w05	GIET	DO:w05_mien_hoa_thuong:READBACK-duyet-issuecomment-123.json (nullcontext)
+w_mien_luon_rong	w06	GIET	DO:w06_mien_doi_chung:readback chu thuong (nullcontext)
+w_tep_trong_bo_ten_nguyen_van	w07	GIET	DO:w07_tep_trong_ten_chinh_xac:_tep_trong nhan ten khong nguyen van 'X/danh-gia-gate-output-44669622916.txt' (ntfs)
+w_dung_muc_bo_rang_buoc_w13	w13	GIET	DO:w13_dung_muc_kiem_ho_so_thanh_phan:kiem_ho_so 'xb' duoi seam 'xb': []
+w_dung_muc_bo_rang_buoc_w14	w14	GIET	DO:w14_dung_muc_kiem_ho_so_thu_muc:kiem_ho_so 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+w_dung_muc_bo_rang_buoc_w15	w15	GIET	DO:w15_dung_muc_kiem_v4_thanh_phan:kiem_v4 'xb' duoi seam 'xb': []
+w_dung_muc_bo_rang_buoc_w16	w16	GIET	DO:w16_dung_muc_kiem_v4_thu_muc:kiem_v4 'pr9001-thu-provenanceb' duoi seam 'pr9001-thu-provenanceb': []
+w_dung_muc_bo_rang_buoc_w17	w17	GIET	DO:w17_dung_muc_v:la_tep_thuong cua V nhan ten khong gan duoc 't.txtb'
+w_dung_muc_bo_rang_buoc_w18	w18	GIET	DO:w18_dung_muc_readback:duoi seam: ten khop khong gan duoc voi dung mot muc
+w_dung_muc_bo_rang_buoc_w19	w19	GIET	DO:w19_dung_muc_walk:duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+w_dung_muc_bo_rang_buoc_w21	w21	GIET	DO:w21_dung_muc_cli:CLI, thu muc provenance duoi seam: rc=0 'DAT /tmp/godc_hs_3vqe7_yn/pr9001-sai-land-evidence.yaml (0 vi phạm)\n'
+w_dung_muc_bo_rang_buoc_w22	w22	GIET	nh:thu muc mot muc, st_ino 0: {'t.txt': os.stat_result(st_mode=33188, st_ino=0, st_dev=65024, st_nlink=1, st_uid=0, st_gid=0, st_size=1, st_atime=1796344498, st_mtime=1796344498, st_ctime=1796344498)}
+w_dung_muc_bo_rang_buoc_w26	w26	GIET	DO:w26_provenance_chua_gan:provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('not_measured', ['provenance_nhieu'])
+w_dung_muc_nhan_dinh_danh_0	w22	GIET	nh:thu muc mot muc, st_ino 0: {'t.txt': os.stat_result(st_mode=33188, st_ino=0, st_dev=65024, st_nlink=1, st_uid=0, st_gid=0, st_size=1, st_atime=1796344500, st_mtime=1796344500, st_ctime=1796344500)}
+w_dung_muc_walk_bo_chot	w19	GIET	DO:w19_dung_muc_walk:duoi seam 't.txtb': mong ('not_measured', ['OSError']), được ('passed', [])
+w_walk_loc_chua_gan	w26	GIET	DO:w26_provenance_chua_gan:provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('passed', [])
+w_rb_bo_chot_chua_gan_w23	w23	GIET	hua_gan_kiem_mien:kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+w_rb_coi_chua_gan_la_vang_w23	w23	GIET	hua_gan_kiem_mien:kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+w_rb_bo_chot_chua_gan_w24	w24	GIET	a_gan_kiem_ho_so:kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+w_rb_coi_chua_gan_la_vang_w24	w24	GIET	a_gan_kiem_ho_so:kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+w_rb_bo_chot_chua_gan_w25	w25	GIET	DO:w25_rb_chua_gan_cli:cli: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+w_rb_coi_chua_gan_la_vang_w25	w25	GIET	DO:w25_rb_chua_gan_cli:cli: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+DOT BIEN TAP: 39/39

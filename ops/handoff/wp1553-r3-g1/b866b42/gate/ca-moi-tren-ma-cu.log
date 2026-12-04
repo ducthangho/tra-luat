@@ -1,0 +1,19 @@
+== mã sản phẩm f40e2f4 (git archive f40e2f4 ops) + tệp test của b866b42 (sha256 9b7407a2818c09ee…), <py313> ca_module.py <gốc> w01 w20 w23 w24 w25 w26
+DO:w01_k2_link_ngoai_yaml_theo_v:treo: mong ('not_measured', ['symlink']), được ('passed', [])
+DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('passed', [])
+DO:w26_provenance_chua_gan:provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('not_measured', ['provenance_nhieu'])
+CA TAP: 3/6
+== mã sản phẩm 4ff8491 (git archive 4ff8491 ops) + tệp test của b866b42 (sha256 9b7407a2818c09ee…), <py313> ca_module.py <gốc> w01 w20 w23 w24 w25 w26
+LỖI THAM SỐ: /tmp/godc_rb_11kta1am/pr9001-thu-land-evidence.yaml: không đọc được (PermissionError)
+DO:w01_k2_link_ngoai_yaml_theo_v:dich co trong liet ke ma nen khong mo duoc (seam): mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+DO:w20_lstat_nem_o_ten_thuong:lstat cua t.txt nem FileNotFoundError tu lan goi 1: mong ('not_measured', ['OSError']), được ('not_measured', ['symlink'])
+HONG:w23_rb_chua_gan_kiem_mien:PermissionError: [Errno 13] seam: PosixPath('/tmp/godc_rb_qzosxbha/pr9001-thu-provenance/readback-b-issuecomment-123.json')
+HONG:w24_rb_chua_gan_kiem_ho_so:PermissionError: [Errno 13] seam: PosixPath('/tmp/godc_rb_k6pta8gp/pr9001-thu-provenance/readback-b-issuecomment-123.json')
+DO:w25_rb_chua_gan_cli:cli: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': ['readback'], "bi danh '.jsonb'": ['readback'], "bi danh '.json.'": ['readback'], "bi danh '.json '": ['readback'], 'lstat nem': [2, ''], 'st_ino 0': ['readback']}
+DO:w26_provenance_chua_gan:provenance thu hai chua gan (hardlink that): mong ('not_measured', ['OSError']), được ('not_measured', ['provenance_nhieu'])
+CA TAP: 0/6
+== mã sản phẩm 7991e83 (git archive 7991e83 ops) + tệp test của b866b42 (sha256 9b7407a2818c09ee…), <py313> ca_module.py <gốc> w01 w20 w23 w24 w25 w26
+DO:w23_rb_chua_gan_kiem_mien:kiem_mien: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+DO:w24_rb_chua_gan_kiem_ho_so:kiem_ho_so: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+DO:w25_rb_chua_gan_cli:cli: readback thu hai chua gan ma bi bo khoi phep dem: {'hardlink': [], "bi danh '.jsonb'": [], "bi danh '.json.'": [], "bi danh '.json '": [], 'lstat nem': [], 'st_ino 0': []}
+CA TAP: 3/6

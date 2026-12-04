@@ -1,0 +1,7 @@
+ab12/uv HEAD=b866b426e8b8ac4b5c2c6bbe13460263377e29ea tree=da301747ee95dba46c98d81f56a8c94606464143 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=9e8e6384cf5edd2d2601149834d9e04c0cd50bcd shallow=false .git=thu_muc sach=0 abbrev=7 refs=467
+ab12n/uv HEAD=b866b426e8b8ac4b5c2c6bbe13460263377e29ea tree=da301747ee95dba46c98d81f56a8c94606464143 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=9e8e6384cf5edd2d2601149834d9e04c0cd50bcd shallow=false .git=thu_muc sach=0 abbrev=7 refs=467
+ab12n/nen HEAD=f40e2f4885c5f3425504470fcc3355bb1be33ca4 tree=b4b2e0e8f80e1c40c38082316d8554ece93b0cc1 origin/master=f40e2f4885c5f3425504470fcc3355bb1be33ca4 goc/master=9e8e6384cf5edd2d2601149834d9e04c0cd50bcd shallow=false .git=thu_muc sach=0 abbrev=7 refs=467
+2026-12-04T00:38:08Z
+2026-12-04T00:38:11Z KHOI CHAY chay_l3.sh ab12 (nhanh ‖ buoc 7 hai luong, roi buoc 4 hai tien trinh). ab12/uv: buoc 4 va 7; ab12n/uv: buoc 1,2,3,5,6 + R3; ab12n/nen: R3.
+GHI CHÚ (01:15Z): các mảnh đột biến P312 của LƯỢT 2 (clone ab9/uv, 7991e83) chạy lố tới 00:42:20Z vì lệnh dừng lúc 23:54Z không giết vòng xargs của manh.sh; chúng tranh CPU với gate của b866b42 trong 00:38Z–00:42Z. Không ảnh hưởng tính đúng: khác clone, chỉ đọc.
+Các lượt đo phụ chạy cùng lúc trên b866b42: cong_d2b (ab12/uv, nice 5), db_chi_tiet (ab12n/uv, nice 10), probe, he_qua_hardlink.

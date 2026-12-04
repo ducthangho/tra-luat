@@ -1,0 +1,14 @@
+== mã sản phẩm f40e2f4 + tệp test của b866b42
+cay provenance khong hardlink: ('passed', [])
+them hardlink thuong t-hardlink.txt -> t.txt (khong loi khai, khong link nao nhac toi): ('passed', [])
+(ma nay chua co _ten)
+== mã sản phẩm 7991e83 + tệp test của b866b42
+cay provenance khong hardlink: ('passed', [])
+them hardlink thuong t-hardlink.txt -> t.txt (khong loi khai, khong link nao nhac toi): ('not_measured', ['OSError'])
+_ten(p): ['prov.yaml', 'sub']
+_tep_trong(p, 't.txt'): None | _tep_trong(p, 'sub/t.txt'): duong dan
+== ứng viên b866b42 (clone ab12n/uv)
+cay provenance khong hardlink: ('passed', [])
+them hardlink thuong t-hardlink.txt -> t.txt (khong loi khai, khong link nao nhac toi): ('not_measured', ['OSError'])
+_ten(p): {'prov.yaml': 'lstat', 'sub': 'lstat', 't-hardlink.txt': None, 't.txt': None}
+_tep_trong(p, 't.txt'): None | _tep_trong(p, 'sub/t.txt'): duong dan

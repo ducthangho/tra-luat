@@ -1,0 +1,117 @@
+# probe_bi_danh_ntfs · python 3.13.18 · Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39 · os.name=posix · mo_hinh=True
+
+== gốc ab12n/uv · HEAD b866b426e8b8 · rc tiến trình con 0
+KQ b866b426e8b8 liet_ke_co_ca_hai['x.'] = true
+KQ b866b426e8b8 lstat_theo_ten['x'] = [65024, 870329, "0o40755"]
+KQ b866b426e8b8 lstat_theo_ten['x.'] = [65024, 893094, "0o40755"]
+KQ b866b426e8b8 lstat_nguyen_van['x.'] = [65024, 893094, "0o40755"]
+KQ b866b426e8b8 nen_coi_la_bi_danh['x.'] = true
+KQ b866b426e8b8 liet_ke_co_ca_hai['y '] = true
+KQ b866b426e8b8 lstat_theo_ten['y'] = [65024, 901149, "0o40755"]
+KQ b866b426e8b8 lstat_theo_ten['y '] = [65024, 917718, "0o40755"]
+KQ b866b426e8b8 lstat_nguyen_van['y '] = [65024, 917718, "0o40755"]
+KQ b866b426e8b8 nen_coi_la_bi_danh['y '] = true
+KQ b866b426e8b8 liet_ke_co_ca_hai['pr9001-thu-provenance.'] = true
+KQ b866b426e8b8 lstat_theo_ten['pr9001-thu-provenance'] = [65024, 788751, "0o40755"]
+KQ b866b426e8b8 lstat_theo_ten['pr9001-thu-provenance.'] = [65024, 934731, "0o40755"]
+KQ b866b426e8b8 lstat_nguyen_van['pr9001-thu-provenance.'] = [65024, 934731, "0o40755"]
+KQ b866b426e8b8 nen_coi_la_bi_danh['pr9001-thu-provenance.'] = true
+KQ b866b426e8b8 _ten(prov) ∩ {x, x., y, 'y '} = []
+KQ b866b426e8b8 _ten(cha) ∩ {prov, prov.} = []
+KQ b866b426e8b8 _tep_trong('x.'/…) = null
+KQ b866b426e8b8 _tep_trong('x'/…) = null
+KQ b866b426e8b8 _tep_trong('y '/…) = null
+KQ b866b426e8b8 _tep_trong('y'/…) = null
+KQ b866b426e8b8 kiem_ho_so thanh phan 'x.' = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:x./danh-gia-gate-output-44669622916.txt"]
+KQ b866b426e8b8 kiem_v4 thanh phan 'x.' = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:x./danh-gia-gate-output-41.txt"]
+KQ b866b426e8b8 kiem_ho_so thanh phan 'x' = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:x/danh-gia-gate-output-44669622916.txt"]
+KQ b866b426e8b8 kiem_v4 thanh phan 'x' = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:x/danh-gia-gate-output-41.txt"]
+KQ b866b426e8b8 kiem_ho_so thu muc <prov>. = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ b866b426e8b8 kiem_v4 thu muc <prov>. = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ b866b426e8b8 kiem_ho_so thu muc <prov> = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ b866b426e8b8 kiem_v4 thu muc <prov> = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ b866b426e8b8 tao_symlink = "ok"
+KQ b866b426e8b8 readlink(lk2 → 'sub/t.txt') = "sub/t.txt"
+KQ b866b426e8b8 MODULE_SEP = "/"
+KQ b866b426e8b8 nen_coi_la_bi_danh['t.txt.'] = true
+KQ b866b426e8b8 V: kiem_tep, link → 't.txt.' (thư mục) = ["not_measured", ["OSError"]]
+KQ b866b426e8b8 liet_ke_co_ca_hai['readback….json.'] = true
+KQ b866b426e8b8 readback: kiem_mien (ten khop DUNG, ban co dau cham SAI) = ["readback"]
+KQ b866b426e8b8 W04 doi chung: hai readback deu gan duoc = ["readback"]
+KQ b866b426e8b8 liet_ke_co_ca_hai['readback-b….json' + '.'] = true
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai co bi danh dau cham = ["readback"]
+KQ b866b426e8b8 W04: kiem_ho_so, readback thu hai co bi danh dau cham = ["$.moc_gate_output: waiver_khong_co_can_cu:readback"]
+KQ b866b426e8b8 liet_ke_co_ca_hai['readback-b….json' + ' '] = true
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai co bi danh khoang trang = ["readback"]
+KQ b866b426e8b8 W04: kiem_ho_so, readback thu hai co bi danh khoang trang = ["$.moc_gate_output: waiver_khong_co_can_cu:readback"]
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro) = ["readback"]
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai lstat nem PermissionError (bom tai dung ten ay) = ["readback"]
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai st_ino 0 (bom tai dung ten ay) = ["readback"]
+KQ b866b426e8b8 W04: tao hardlink = "ok"
+KQ b866b426e8b8 W04: kiem_mien, readback thu hai co hardlink (khong seam) = ["readback"]
+KQ b866b426e8b8 W04: kiem_ho_so, readback thu hai co hardlink (khong seam) = ["$.moc_gate_output: waiver_khong_co_can_cu:readback"]
+
+== gốc l3/ma-7991e83 · HEAD ? · rc tiến trình con 0
+KQ ? liet_ke_co_ca_hai['x.'] = true
+KQ ? lstat_theo_ten['x'] = [65024, 917718, "0o40755"]
+KQ ? lstat_theo_ten['x.'] = [65024, 934731, "0o40755"]
+KQ ? lstat_nguyen_van['x.'] = [65024, 934731, "0o40755"]
+KQ ? nen_coi_la_bi_danh['x.'] = true
+KQ ? liet_ke_co_ca_hai['y '] = true
+KQ ? lstat_theo_ten['y'] = [65024, 943264, "0o40755"]
+KQ ? lstat_theo_ten['y '] = [65024, 951545, "0o40755"]
+KQ ? lstat_nguyen_van['y '] = [65024, 951545, "0o40755"]
+KQ ? nen_coi_la_bi_danh['y '] = true
+KQ ? liet_ke_co_ca_hai['pr9001-thu-provenance.'] = true
+KQ ? lstat_theo_ten['pr9001-thu-provenance'] = [65024, 788751, "0o40775"]
+KQ ? lstat_theo_ten['pr9001-thu-provenance.'] = [65024, 974943, "0o40755"]
+KQ ? lstat_nguyen_van['pr9001-thu-provenance.'] = [65024, 974943, "0o40755"]
+KQ ? nen_coi_la_bi_danh['pr9001-thu-provenance.'] = true
+KQ ? _ten(prov) ∩ {x, x., y, 'y '} = []
+KQ ? _ten(cha) ∩ {prov, prov.} = []
+KQ ? _tep_trong('x.'/…) = null
+KQ ? _tep_trong('x'/…) = null
+KQ ? _tep_trong('y '/…) = null
+KQ ? _tep_trong('y'/…) = null
+KQ ? kiem_ho_so thanh phan 'x.' = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:x./danh-gia-gate-output-44669622916.txt"]
+KQ ? kiem_v4 thanh phan 'x.' = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:x./danh-gia-gate-output-41.txt"]
+KQ ? kiem_ho_so thanh phan 'x' = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:x/danh-gia-gate-output-44669622916.txt"]
+KQ ? kiem_v4 thanh phan 'x' = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:x/danh-gia-gate-output-41.txt"]
+KQ ? kiem_ho_so thu muc <prov>. = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ ? kiem_v4 thu muc <prov>. = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ ? kiem_ho_so thu muc <prov> = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ ? kiem_v4 thu muc <prov> = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ ? tao_symlink = "ok"
+KQ ? readlink(lk2 → 'sub/t.txt') = "sub/t.txt"
+KQ ? MODULE_SEP = "/"
+KQ ? nen_coi_la_bi_danh['t.txt.'] = true
+KQ ? V: kiem_tep, link → 't.txt.' (thư mục) = ["not_measured", ["OSError"]]
+KQ ? liet_ke_co_ca_hai['readback….json.'] = true
+KQ ? readback: kiem_mien (ten khop DUNG, ban co dau cham SAI) = ["readback"]
+KQ ? W04 doi chung: hai readback deu gan duoc = ["readback"]
+KQ ? liet_ke_co_ca_hai['readback-b….json' + '.'] = true
+KQ ? W04: kiem_mien, readback thu hai co bi danh dau cham = []
+KQ ? W04: kiem_ho_so, readback thu hai co bi danh dau cham = []
+KQ ? liet_ke_co_ca_hai['readback-b….json' + ' '] = true
+KQ ? W04: kiem_mien, readback thu hai co bi danh khoang trang = []
+KQ ? W04: kiem_ho_so, readback thu hai co bi danh khoang trang = []
+KQ ? W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro) = []
+KQ ? W04: kiem_mien, readback thu hai lstat nem PermissionError (bom tai dung ten ay) = []
+KQ ? W04: kiem_mien, readback thu hai st_ino 0 (bom tai dung ten ay) = []
+KQ ? W04: tao hardlink = "ok"
+KQ ? W04: kiem_mien, readback thu hai co hardlink (khong seam) = []
+KQ ? W04: kiem_ho_so, readback thu hai co hardlink (khong seam) = []
+FAIL_OPEN ? W04: kiem_mien, readback thu hai co bi danh dau cham
+FAIL_OPEN ? W04: kiem_mien, readback thu hai co bi danh khoang trang
+FAIL_OPEN ? W04: kiem_mien, readback thu hai co hardlink (khong seam)
+FAIL_OPEN ? W04: kiem_ho_so, readback thu hai co bi danh dau cham
+FAIL_OPEN ? W04: kiem_ho_so, readback thu hai co bi danh khoang trang
+FAIL_OPEN ? W04: kiem_ho_so, readback thu hai co hardlink (khong seam)
+FAIL_OPEN ? W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro)
+FAIL_OPEN ? W04: kiem_mien, readback thu hai lstat nem PermissionError (bom tai dung ten ay)
+FAIL_OPEN ? W04: kiem_mien, readback thu hai st_ino 0 (bom tai dung ten ay)
+
+TAI_HIEN fail-open (W01/W04) trên gốc thứ hai: có · khoá fail-open: ['W04: kiem_mien, readback thu hai co bi danh dau cham', 'W04: kiem_mien, readback thu hai co bi danh khoang trang', 'W04: kiem_mien, readback thu hai co hardlink (khong seam)', 'W04: kiem_ho_so, readback thu hai co bi danh dau cham', 'W04: kiem_ho_so, readback thu hai co bi danh khoang trang', 'W04: kiem_ho_so, readback thu hai co hardlink (khong seam)', 'W04: kiem_mien, readback thu hai co bi danh ten thuong (seam tro)', 'W04: kiem_mien, readback thu hai lstat nem PermissionError (bom tai dung ten ay)', 'W04: kiem_mien, readback thu hai st_ino 0 (bom tai dung ten ay)']
+
+KET_QUA: DAT — dưới bí danh, mọi phép đo trên ứng viên fail-closed (exit 0)
+exit=0 lenh=<py313> -B cong_cu/probe_bi_danh_ntfs.py ab12n/uv l3/ma-7991e83 --mo-hinh  (gốc thứ hai = git archive 7991e83 ops + tệp test của b866b42)

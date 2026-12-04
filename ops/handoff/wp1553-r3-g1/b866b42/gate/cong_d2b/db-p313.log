@@ -1,0 +1,93 @@
+<S>/ab12/uv/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_mC1_khong_chay  GIET  {'cong_d2b_c1_passed_dat': 'GIET'}
+d2b_chay_moi_gia_tri  GIET  {'cong_d2b_c1_passed_dat': 'GIET'}
+d2b_doc_cay_lam_viec  GIET  {'cong_d2b_c1_passed_dat': 'GIET'}
+d2b_mC2_thieu_nguon_bo_qua  GIET  {'cong_d2b_c2_thieu_nguon': 'GIET'}
+d2b_bo_dang_oid  GIET  {'cong_d2b_c2_thieu_nguon': 'GIET'}
+d2b_mC10_attempt_khong_int  GIET  {'cong_d2b_c3_attempt_kieu': 'GIET'}
+d2b_attempt_bo_duong  GIET  {'cong_d2b_c3_attempt_kieu': 'GIET'}
+d2b_neo_attempt_ban_kem  GIET  {'cong_d2b_c3_attempt_kieu': 'GIET'}
+d2b_attempt_ca_mien  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mC3_bo_neo_run  GIET  {'cong_d2b_c3_neo': 'GIET'}
+d2b_mC9_bo_neo_attempt  GIET  {'cong_d2b_c3_neo': 'GIET'}
+d2b_mC4_bo_neo_head  GIET  {'cong_d2b_c3_neo': 'GIET'}
+d2b_mC5_nhan_moi_trang_thai  GIET  {'cong_d2b_c4_kiem_tep': 'GIET'}
+d2b_loc_mat_symlink  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_tin_ban_bung  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_danh_muc_chi_chieu_git  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_danh_muc_chi_chieu_dia  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_tin_ban_chep_cua_symlink  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_danh_muc_bo_thu_muc  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_bo_bam_blob  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_bo_dich_symlink  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_gop_ten_khac_hoa_thuong  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_trung_khoa_chi_xet_la  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_trung_khoa_chi_xet_thu_muc  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_trung_khoa_chi_cung_loai  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_k2_tin_dia  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_k2_dich_tho  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_k2_moi_symlink  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+/tmp/plt_tap_bnh6b5rv/mut_c285442a78dd17c9/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_k2_bo_cam_cheo  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+/tmp/plt_tap_bnh6b5rv/mut_b3e1d8da684d8439/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_k2_bo_chuan_tac  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+/tmp/plt_tap_bnh6b5rv/mut_f26e636b6c7426b1/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_k2_cam_cheo_chi_dich_tho  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_k2_cho_thu_muc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_symlink  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_goc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_cheo_nguoc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ngoai_danh_muc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_hoa_thuong  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_nfc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lk8  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lk9  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lkb  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lkc  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lkd  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_k2_cho_ten_lke  GIET  {'cong_d2b_h2_doc_lap_voi_module': 'GIET'}
+d2b_m1_dich_tu_dia_sau_bung  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_m2_v_sau_khi_bung  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_m3_sep_theo_nen  GIET  {'cong_d2b_x1_hai_tang_windows': 'GIET'}
+d2b_m4_chan_som_bo_neo  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_m5_bo_h3  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+/tmp/plt_tap_bnh6b5rv/mut_18db1a569036c967/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_m5b_h3_chi_ab  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_m6_h4_bo_dang_cheo  GIET  {'cong_d2b_n4_bo_bung_windows': 'GIET', 'cong_d2b_x1_hai_tang_windows': 'GIET'}
+d2b_m7_h4_cheo_bat_ke_nen  GIET  {'cong_d2b_n4_bo_bung_windows': 'GIET'}
+d2b_m8_h4_so_normpath  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+/tmp/plt_tap_bnh6b5rv/mut_ad75d63c70806df6/packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+d2b_m9_module_sep_posix  GIET  {'cong_d2b_x1_hai_tang_windows': 'GIET'}
+d2b_h1_nuot_loi_doc_blob  GIET  {'cong_d2b_c4_symlink': 'GIET'}
+d2b_thong_diep_nhieu_dong  GIET  {'cong_d2b_c7_module_nem': 'GIET'}
+d2b_mC12_nhan_hai_cham  GIET  {'cong_d2b_c5_duong_dan': 'GIET'}
+d2b_nhan_mot_cham  GIET  {'cong_d2b_c5_duong_dan': 'GIET'}
+d2b_mC6_ops_bat_ky  GIET  {'cong_d2b_c5_duong_dan': 'GIET'}
+d2b_readback_ops_bat_ky  GIET  {'cong_d2b_c5_duong_dan': 'GIET'}
+d2b_mien_ky_tu_noi_tep_1  GIET  {'cong_d2b_c5_mien_ky_tu': 'GIET'}
+d2b_mien_ky_tu_noi_tep_2  GIET  {'cong_d2b_c5_mien_ky_tu': 'GIET'}
+d2b_mien_ky_tu_noi_readback_1  GIET  {'cong_d2b_c5_mien_ky_tu': 'GIET'}
+d2b_mien_ky_tu_noi_readback_2  GIET  {'cong_d2b_c5_mien_ky_tu': 'GIET'}
+d2b_duong_dan_sau_git  GIET  {'cong_d2b_c9_oid': 'GIET'}
+d2b_duong_dan_khop_dau  GIET  {'cong_d2b_c5_duong_dan': 'GIET'}
+d2b_mC11_bo_mode  GIET  {'cong_d2b_c5_mode': 'GIET'}
+d2b_mien_nhan_tep  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mC7_mien_thuan_loi_khai  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mien_head_none  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mien_thu_muc_goc  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mC14_in_dat_khi_vi_pham  GIET  {'cong_d2b_c6_mien': 'GIET'}
+d2b_mC8_gop_rc_12  GIET  {'cong_d2b_c7_module_vang': 'GIET'}
+d2b_nuot_loi_do  GIET  {'cong_d2b_c7_module_nem': 'GIET'}
+d2b_bo_rc_git_hoi  GIET  {'cong_d2b_c7_git_loi': 'GIET', 'cong_d2b_c9_oid_khong_phai_commit': 'GIET'}
+d2b_bo_rc_git_do  GIET  {'cong_d2b_c7_git_loi': 'GIET'}
+d2b_mC13_bo_remote  GIET  {'cong_d2b_c9_oid': 'GIET'}
+d2b_remote_bat_ky  GIET  {'cong_d2b_c9_oid': 'GIET'}
+d2b_bo_loai_commit  GIET  {'cong_d2b_c9_oid_khong_phai_commit': 'GIET'}
+DOT BIEN TAP: 79/79 giet dung
+rc=0 giay=326 sha=b866b426e8b8ac4b5c2c6bbe13460263377e29ea lenh=<p313> -B cong_cu/chay_tap.py . db d2b_

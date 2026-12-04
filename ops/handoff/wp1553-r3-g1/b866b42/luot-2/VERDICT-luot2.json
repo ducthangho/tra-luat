@@ -1,0 +1,2922 @@
+{
+  "reviewed_sha": "7991e8301d847dd0c472f154c8ef1af3988244f4",
+  "reviewed_tree": "aba3039d0f299504cd2ced6fea7e982f5ee7b3ea",
+  "spec_sha256": "2e83c11bfabe33880f750d3efa80cacda949868ce226000198a13461c09c3852",
+  "vong": 2,
+  "packet": "wp1553",
+  "findings": [
+    {
+      "id": "W04",
+      "class_slug": "module-a-ket-luan-phu-thuoc-nen",
+      "severity": "P2",
+      "vi_tri": [
+        "ops/gate_output_doi_chieu.py:138-140",
+        "ops/gate_output_doi_chieu.py:320-323"
+      ],
+      "van_de": "Tập tên đã lọc mất thông tin về mục không gắn được trước phép đếm readback. Với hai readback đúng mẫu, nếu readback thứ hai có bí danh/hardlink, lỗi lstat hoặc st_ino=0, _ten bỏ nó; len(rb) từ 2 thành 1 và kiem_mien/kiem_ho_so trả [] (cho miễn). Đây là biểu hiện mới do bản vá W01 sinh ra, nên lớp chưa đóng; không phải mọi hệ quả L8 đều fail-closed.",
+      "bang_chung": {
+        "command": "python3 -B work/probe_readback.py",
+        "rc": 0,
+        "log": "work/logs/probe_readback.log",
+        "outputs": [
+          "base/prior, hardlink: kiem_mien=[readback], kiem_ho_so=[waiver_khong_co_can_cu:readback]",
+          "head, hardlink/PermissionError/ino0/alias_seam: kiem_mien=[], kiem_ho_so=[]",
+          "Ca có sẵn w06, chỉ thay thao tác tạo b bằng thêm hardlink mirror: base DAT; prior DAT; head TinHieuChotCa: hai readback (nullcontext)",
+          "W06 + _bi_danh hiện hữu: 3 kiểu alias (tên thường, dấu chấm, khoảng trắng) đều base/prior native=[readback],seam=[readback]; H native=[readback],seam=[]."
+        ],
+        "additional_command": "python3 -B work/probe_alias_cardinality.py",
+        "additional_rc": 0,
+        "additional_log": "work/logs/probe_alias_cardinality.log",
+        "scope": "Fixture/test/seam có sẵn; không sửa repo, không cần nội dung tấn công mới. Hardlink là phép đo native POSIX; dấu chấm/khoảng trắng là POSIX + seam, không khai là đã tự chạy Windows."
+      },
+      "de_xuat": "Không đồng nhất tên chưa đo được với tên không tồn tại trước phép đếm duy nhất. Giữ danh mục thô cùng trạng thái/định danh từng mục; kiem_mien phải từ chối khi có tên khớp mẫu chưa xác minh hoặc mơ hồ, rồi mới kiểm đúng một readback. Quét mọi consumer của _ten; thêm biến thể w06 có một readback hợp lệ và một readback bị loại, mỗi API/CLI một ca và đột biến riêng. Không bỏ chốt định danh W01."
+    }
+  ],
+  "class_table": [
+    {
+      "slug": "module-a-ket-luan-phu-thuoc-nen",
+      "finding_ids": [
+        "W04"
+      ],
+      "manifestations": [
+        "Bí danh nền làm loại readback thứ hai: POSIX từ chối, seam NTFS cho miễn.",
+        "Hardlink thật làm loại readback thứ hai trước phép đếm.",
+        "PermissionError lstat của readback thứ hai bị coi là vắng.",
+        "st_ino=0 của readback thứ hai bị coi là vắng."
+      ],
+      "highest_open_severity": "P2",
+      "source": "Lượt 1 W01 @4ff8491; lượt 2 @7991e83",
+      "common_fix": "Không đồng nhất tên chưa đo được với tên không tồn tại trước phép đếm duy nhất. Giữ danh mục thô cùng trạng thái/định danh từng mục; kiem_mien phải từ chối khi có tên khớp mẫu chưa xác minh hoặc mơ hồ, rồi mới kiểm đúng một readback. Quét mọi consumer của _ten; thêm biến thể w06 có một readback hợp lệ và một readback bị loại, mỗi API/CLI một ca và đột biến riêng. Không bỏ chốt định danh W01.",
+      "closing_check": "Hai readback không được biến thành miễn hợp lệ sau lọc; đo native hardlink, seam alias và lỗi từng mục; giữ xanh w13–w22 và giết đúng ca đích."
+    },
+    {
+      "slug": "ca-mo-hinh-thay-do-ban-dia",
+      "finding_ids": [],
+      "manifestations": [
+        "logs/module_mutants.log: w_k2_loai_nem_khi_khong_mo_duoc GIET bởi DO:w20... lần 1, w_loai_bo_chot_vang GIET bởi DO:w20... lần 2. Tên t.txt thường, không phụ thuộc thao tác tạo u. của POSIX. logs/probe_cases.log: w20 H rc0. Quét các nhánh os.sep còn lại: đều có đối chứng/đột biến ở tên thường trước."
+      ],
+      "highest_open_severity": null,
+      "source": "Lượt 1 @4ff8491 và lượt 2 @7991e83",
+      "status": "DA_VA_THAT",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "logs/module_mutants.log: w_k2_loai_nem_khi_khong_mo_duoc GIET bởi DO:w20... lần 1, w_loai_bo_chot_vang GIET bởi DO:w20... lần 2. Tên t.txt thường, không phụ thuộc thao tác tạo u. của POSIX. logs/probe_cases.log: w20 H rc0. Quét các nhánh os.sep còn lại: đều có đối chứng/đột biến ở tên thường trước."
+    },
+    {
+      "slug": "ca-duong-vao-khong-doc-lap",
+      "finding_ids": [],
+      "manifestations": [
+        "logs/module_mutants.log: w_ho_so_thu_muc_theo_nen→w09 GIET ở CLI; w_ho_so_thu_muc_theo_nen_api→w08 GIET ở API measured; w_dung_muc_bo_rang_buoc_w21→w21 GIET ở CLI alias. w13/w14 API và w15/w16 v4 có lượt mutant riêng. logs/probe_cases.log: w08,w09,w21 H rc0."
+      ],
+      "highest_open_severity": null,
+      "source": "Lượt 1 @4ff8491 và lượt 2 @7991e83",
+      "status": "DA_VA_THAT",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "logs/module_mutants.log: w_ho_so_thu_muc_theo_nen→w09 GIET ở CLI; w_ho_so_thu_muc_theo_nen_api→w08 GIET ở API measured; w_dung_muc_bo_rang_buoc_w21→w21 GIET ở CLI alias. w13/w14 API và w15/w16 v4 có lượt mutant riêng. logs/probe_cases.log: w08,w09,w21 H rc0."
+    },
+    {
+      "slug": "archive-loc-mat-du-lieu-kiem",
+      "finding_ids": [],
+      "manifestations": [
+        "Không thấy tái mở: logs/d2b.log 20/20 rc0 gồm N4/X1; .claude/dev/packet_loop{,_test}.py không đổi so 4ff8491; w01–w04/w10/w11 xanh và đột biến module giết đúng. Chưa tự đo được P312 chưa vá (logs/interpreters.log chỉ 3.12.3 đã vá), Windows gốc chỉ có lời khai chép tay. Không dùng tổng Linux xanh để tuyên bố đóng mọi đường/nền."
+      ],
+      "highest_open_severity": null,
+      "source": "Lượt 1 @4ff8491 và lượt 2 @7991e83",
+      "status": "KHONG_DO_DUOC",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "Không thấy tái mở: logs/d2b.log 20/20 rc0 gồm N4/X1; .claude/dev/packet_loop{,_test}.py không đổi so 4ff8491; w01–w04/w10/w11 xanh và đột biến module giết đúng. Chưa tự đo được P312 chưa vá (logs/interpreters.log chỉ 3.12.3 đã vá), Windows gốc chỉ có lời khai chép tay. Không dùng tổng Linux xanh để tuyên bố đóng mọi đường/nền."
+    },
+    {
+      "slug": "seam-khong-co-rang",
+      "finding_ids": [],
+      "manifestations": [
+        "logs/probe_cases.log: cùng test H, source base làm w02,w03,w05,w07,w09 rc3 DO đúng TinHieuChotCa; source prior làm w13–w19,w21 đỏ đúng; source H toàn w01–w22 rc0. logs/module_mutants.log có 45/45 GIET đúng ca đích. Không thấy seam làm mất răng sau diff vá."
+      ],
+      "highest_open_severity": null,
+      "source": "Lượt 1 @4ff8491 và lượt 2 @7991e83",
+      "status": "DA_VA_THAT",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "logs/probe_cases.log: cùng test H, source base làm w02,w03,w05,w07,w09 rc3 DO đúng TinHieuChotCa; source prior làm w13–w19,w21 đỏ đúng; source H toàn w01–w22 rc0. logs/module_mutants.log có 45/45 GIET đúng ca đích. Không thấy seam làm mất răng sau diff vá."
+    },
+    {
+      "slug": "ca-windows-bo-qua-im-lang",
+      "finding_ids": [],
+      "manifestations": [
+        "Quét source H: CHI_POSIX=frozenset(); ca symlink không có skip Windows; chỉ w01 backslash và _bi_danh dấu chấm/khoảng trắng thật giữ nhánh os.sep có lý do, luôn có vế tên thường. Tự chạy w04 hai kiểu symlink trên Linux rc0; log module mutants 45/45. Windows executor khai 75/75,203/203,không BO QUA nhưng không có phép khôi phục skip riêng trên Windows để tự xác nhận; không khai mô hình là Windows thật."
+      ],
+      "highest_open_severity": null,
+      "source": "Lượt 1 @4ff8491 và lượt 2 @7991e83",
+      "status": "KHONG_DO_DUOC",
+      "common_fix": "Giữ cách vá/chốt hiện hành; không có finding mới đã chứng minh trong lớp này.",
+      "closing_check": "Quét source H: CHI_POSIX=frozenset(); ca symlink không có skip Windows; chỉ w01 backslash và _bi_danh dấu chấm/khoảng trắng thật giữ nhánh os.sep có lý do, luôn có vế tên thường. Tự chạy w04 hai kiểu symlink trên Linux rc0; log module mutants 45/45. Windows executor khai 75/75,203/203,không BO QUA nhưng không có phép khôi phục skip riêng trên Windows để tự xác nhận; không khai mô hình là Windows thật."
+    }
+  ],
+  "prior_class_status": [
+    {
+      "slug": "module-a-ket-luan-phu-thuoc-nen",
+      "status": "VA_MOT_PHAN",
+      "bang_chung": "w13–w19/w21/w22 xanh và các đột biến riêng bị giết (logs/module_mutants.log); nhưng probe_readback.py tái hiện W04 qua native hardlink, alias seam, lstat lỗi và ino0, trả [] ở H."
+    },
+    {
+      "slug": "ca-mo-hinh-thay-do-ban-dia",
+      "status": "DA_VA_THAT",
+      "bang_chung": "logs/module_mutants.log: w_k2_loai_nem_khi_khong_mo_duoc GIET bởi DO:w20... lần 1, w_loai_bo_chot_vang GIET bởi DO:w20... lần 2. Tên t.txt thường, không phụ thuộc thao tác tạo u. của POSIX. logs/probe_cases.log: w20 H rc0. Quét các nhánh os.sep còn lại: đều có đối chứng/đột biến ở tên thường trước."
+    },
+    {
+      "slug": "ca-duong-vao-khong-doc-lap",
+      "status": "DA_VA_THAT",
+      "bang_chung": "logs/module_mutants.log: w_ho_so_thu_muc_theo_nen→w09 GIET ở CLI; w_ho_so_thu_muc_theo_nen_api→w08 GIET ở API measured; w_dung_muc_bo_rang_buoc_w21→w21 GIET ở CLI alias. w13/w14 API và w15/w16 v4 có lượt mutant riêng. logs/probe_cases.log: w08,w09,w21 H rc0."
+    },
+    {
+      "slug": "archive-loc-mat-du-lieu-kiem",
+      "status": "KHONG_DO_DUOC",
+      "bang_chung": "Không thấy tái mở: logs/d2b.log 20/20 rc0 gồm N4/X1; .claude/dev/packet_loop{,_test}.py không đổi so 4ff8491; w01–w04/w10/w11 xanh và đột biến module giết đúng. Chưa tự đo được P312 chưa vá (logs/interpreters.log chỉ 3.12.3 đã vá), Windows gốc chỉ có lời khai chép tay. Không dùng tổng Linux xanh để tuyên bố đóng mọi đường/nền."
+    },
+    {
+      "slug": "seam-khong-co-rang",
+      "status": "DA_VA_THAT",
+      "bang_chung": "logs/probe_cases.log: cùng test H, source base làm w02,w03,w05,w07,w09 rc3 DO đúng TinHieuChotCa; source prior làm w13–w19,w21 đỏ đúng; source H toàn w01–w22 rc0. logs/module_mutants.log có 45/45 GIET đúng ca đích. Không thấy seam làm mất răng sau diff vá."
+    },
+    {
+      "slug": "ca-windows-bo-qua-im-lang",
+      "status": "KHONG_DO_DUOC",
+      "bang_chung": "Quét source H: CHI_POSIX=frozenset(); ca symlink không có skip Windows; chỉ w01 backslash và _bi_danh dấu chấm/khoảng trắng thật giữ nhánh os.sep có lý do, luôn có vế tên thường. Tự chạy w04 hai kiểu symlink trên Linux rc0; log module mutants 45/45. Windows executor khai 75/75,203/203,không BO QUA nhưng không có phép khôi phục skip riêng trên Windows để tự xác nhận; không khai mô hình là Windows thật."
+    }
+  ],
+  "verdict": "changes_requested",
+  "L8": {
+    "status": "can_chu_kho",
+    "ly_do": "L8 thay hợp đồng mục 3.3.2 từ liệt kê tên nguyên văn thành tập lọc theo định danh; loại cả tên tốt trong cặp bí danh và mọi hardlink cùng thư mục. Mục 3/5 không cho phép tự đổi tập đó; hardlink không thuộc ngoại lệ mục 11, hệ tệp st_ino=0 không phải ngoại lệ đã chốt ở mục 14. E5 của spec/hash r3 không tự duyệt thiết kế mới. Đồng thời W04 bác lời khai mọi thay đổi đều fail-closed; cần sửa lỗi trước khi trình phương án cụ thể.",
+    "bang_chung": [
+      "work/logs/probe_readback.log",
+      "work/logs/probe_cases.log"
+    ],
+    "toctou": "Không đóng: _ten chỉ trả tên, bỏ stat identity; _tep_trong lstat lại rồi trả Path; kiem_tep/kiem_v4/kiem_mien mở sau đó, không giữ descriptor hay fstat đối chiếu. os.walk→_ten→_loai→read_bytes cũng không nguyên tử. Cây thay đổi đồng thời có thể đổi mục giữa kiểm và đọc. Đây là giới hạn có trước, được xác định từ mã; không dựng nội dung tấn công và không tự coi là finding mới của lượt này. Chốt mới phát hiện bí danh ở cây tĩnh, không đủ để khẳng định cửa sổ thời gian nhỏ đi. API kiem_v4 còn có thể ném OSError tại read_bytes sau kiểm nếu cây đổi; caller land_evidence_nguon bắt thành KhongDoDuoc. Đường đó có trước lượt2.",
+    "chi_phi": {
+      "r3": {
+        "base_seconds": 13.216,
+        "head_seconds": 13.504,
+        "files": 182,
+        "same_output": true
+      },
+      "land_scan_head_seconds": 10.18,
+      "ab_same_data": [
+        {
+          "label": "base",
+          "rc": 0,
+          "seconds": 9.444
+        },
+        {
+          "label": "head",
+          "rc": 0,
+          "seconds": 10.069
+        }
+      ],
+      "method": "perf_inject.py: cả hai dùng cùng repo/ và consumer không đổi; monkeypatch Path.read_bytes chỉ để l8 nạp module base thay H ở vế base. Hai vế rc0. Không sửa source.",
+      "invalid_attempt": "performance.py --root work/base rc1 vì cây hỗ trợ symlink làm L1 coi đường nguồn thoát gốc; đó là lỗi rig, loại khỏi so sánh. logs/perf_land_base.log được giữ, không ghi là hồi quy.",
+      "conclusion": "Không thấy chậm bất thường ở 182 hồ sơ: R3 +0.288s (~2.2%); land cùng dữ liệu 9.444s→10.069s (~6.6%), máy có test khác chạy đồng thời. Đây không phải benchmark ổn định/Windows; _ten mỗi lần O(số mục thư mục), không cache, độ phức tạp tăng với số lần tra."
+    }
+  },
+  "review_status": "complete",
+  "U_F": {
+    "U": [
+      "module-a-ket-luan-phu-thuoc-nen",
+      "ca-mo-hinh-thay-do-ban-dia",
+      "ca-duong-vao-khong-doc-lap"
+    ],
+    "F": [
+      "ca-mo-hinh-thay-do-ban-dia",
+      "ca-duong-vao-khong-doc-lap"
+    ],
+    "ratio": "2/3",
+    "percent": 66.6666666667,
+    "lop_moi": [],
+    "lop_tai_mo": [],
+    "bieu_hien_moi": [
+      "W04"
+    ],
+    "chua_xac_nhan_dong": [
+      "archive-loc-mat-du-lieu-kiem",
+      "ca-windows-bo-qua-im-lang"
+    ],
+    "ghi_chu": "Lượt đầu chuyển tiếp: không có hai chuyển tiếp liên tiếp dưới 50%. Hai lớp KHONG_DO_DUOC không bị gọi là tái mở khi chưa có lỗi đo được."
+  },
+  "m3_windows": {
+    "classification": "required",
+    "status": "not_measured",
+    "executor_claim": "Windows 11 DESKTOP-T9R33P2: Python 3.12.10/3.13.17, 75/75 ca, 203/203 đột biến module; 40/40,145/145 consumer; D2b20/20; probe alias thực bằng \\\\?\\ tái hiện4ff8491 và từ chối7991e83.",
+    "source": "handoff/ops/handoff/wp1553-r3-g1/7991e83/gate/windows/KET-QUA-WINDOWS.md",
+    "code_consistency": "Những cặp inode được khai khớp việc Counter loại cả hai; w20/w22 có tên thường, cấu trúc stat_result phù hợp và có đột biến riêng. Probe đọc sub/t.txt không mâu thuẫn MODULE_SEP=backslash: V vẫn giữ dấu /; không buộc readlink mọi cách tạo phải dùng backslash.",
+    "missing": [
+      "Bản log gốc/ID từng ca để đối chiếu; chỉ có bản chép tay và băm do executor khai.",
+      "Base Windows chưa chạy đủ cùng ứng viên theo M3(a), điều phối đo riêng.",
+      "Windows CI đúng head chưa chạy.",
+      "Phép phục hồi skip ở BM5 trên Windows không có chứng cứ độc lập."
+    ],
+    "does_not_replace_ci": true,
+    "reviewer_ran_windows": false
+  },
+  "m9": {
+    "classification": "required",
+    "status": "not_run",
+    "reason": "Diff chạm .claude/dev/** và ops/**/*.py. Không có run completed/success của ci-dot-bien-du.yml trên exact head trong bundle; offline không gọi mạng/dispatch. Quét cục bộ không thay M9."
+  },
+  "scope_sweep": [
+    {
+      "scope": "Toàn ops/gate_output_doi_chieu.py",
+      "result": "_ten:4 consumer trực tiếp: chon_provenance, _tep_trong, _thu_muc_dung_ten, kiem_mien (hai nơi gọi qua các API). chon_provenance giữ danh sách os.walk và đối chiếu superset nên không âm thầm mất mục. _tep_trong kiểm thành phần bắt buộc; _thu_muc_dung_ten kiểm tên bắt buộc. kiem_mien đếm danh sách lọc và không giữ cờ không đo được: W04."
+    },
+    {
+      "scope": "Mở/stat chưa qua _ten",
+      "result": "_kiem_tep đọc trực tiếp tệp do caller cung cấp (186); chon_provenance stat root do caller cung cấp (155), mỗi mục con đi qua _ten (159). kiem_mien stat root (321) rồi đọc rb (325); kiem_v4 đọc Path sau _tep_trong (386). main stat kiem-tep (411), đọc chính hồ sơ do caller chỉ định (425). Những đường trực tiếp đã có từ base và ngoài BM2–BM4 theo r3; không tuyên bố đã được gắn descriptor/kháng race."
+    },
+    {
+      "scope": "Ca nền",
+      "result": "CHI_POSIX rỗng. w01 tên chứa backslash là ngoại lệ đã khai; u. đổi kỳ vọng theo os.sep, răng lỗi lstat chuyển sang w20 tên t.txt. _bi_danh luôn có cặp tên thường; cặp dấu chấm/khoảng trắng chỉ POSIX có lý do. 45 mutant w_ tự chạy chết ở ca/tên thường; w04 chạy hai kiểu symlink nhưng trên Linux không xác minh được loại symlink của Windows."
+    },
+    {
+      "scope": "Ca nhiều đường vào",
+      "result": "W03 sửa bằng IDw08API/w09CLI/w21CLIalias; w13–w16 API/v4 × thành phần/thư mục độc lập. w12 vẫn có hai assert trong một ca cho hai chốt v4, nhưng hai mutant khác nhau và mỗi cái tới assert đích của nó; không có đường API/CLI bị assert trước che. Ca w06 thiếu biến thể số lượng sau lọc nên không bắt W04."
+    },
+    {
+      "scope": "D2b",
+      "result": "H1/H2/H3 dùng blob với sep=/ trước extract; H4 so đúng hai dạng, không normpath. Hai file .claude/dev không thay ở diff lượt2; module thay đổi được đo qua cong_d2b và X1. Git archive không sinh hardlink từ cây Git; không gộp W04 vào lớp archive."
+    }
+  ],
+  "counts": {
+    "classes_reviewed": 6,
+    "classes_open": 1,
+    "findings_open": 1,
+    "P0": 0,
+    "P1": 0,
+    "P2": 1,
+    "P3": 0,
+    "manifestations_open": 4
+  },
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai",
+    "execution_surface": "codex_cli",
+    "transport": "machine/local",
+    "model_identity": "Model phục vụ cụ thể chưa xác minh từ run.json; không suy từ tài khoản hoặc stdout.",
+    "assignment_effort": "high",
+    "independence": "Phiên review độc lập, không phải executor; đọc bundle offline.",
+    "permissions": "Không sửa repo/, không mạng/commit/push; scripts, source copies, mutants, tempfile/logs chỉ work/.",
+    "sandbox": "workspace-write do môi trường cung cấp; read-only của repo còn là kỷ luật phiên, không tự khai sandbox read-only toàn filesystem.",
+    "execution_surface_source": "Theo assignment offline/launcher trong PROMPT và môi trường shell hiện tại; chưa có receipt run.json độc lập trong bundle để xác minh model phục vụ."
+  },
+  "da_do_khop": {
+    "identity": "work/identity.json: HEAD/tree/4 cha/spec băm khớp; write set4, +550/-92.",
+    "r3": "work/r3_summary.json:182,302 dòng,rc1/1,byte_equal=true.",
+    "mutant_w02_w03": "work/logs/module_mutants.log:45/45 đúng ca; source H baseline xanh từng ca.",
+    "seam_negative": "work/logs/probe_cases.log:5 ca seam base rc3; alias trên prior đỏ; H22/22 ca w01–w22 xanh.",
+    "r1187": "logs/r1187_base.log và r1187_head.log: rc1 cả hai, TIN_DUNG_GIA/CliSapDo,0/1. Không hồi quy; không tự đổi bước4 thành passed.",
+    "ruff": "work/ruff_summary.json",
+    "d2b_mutants": "logs/d2b_mutants.log:rc0,79/79 giết đúng ca đích và đối chứng.",
+    "target_signals": "logs/target_signals.log:5/5 mutant W02/W03,baseline_rc0 và mutant_rc3,DO đúngID ca."
+  },
+  "chua_do_duoc": [
+    "P312 chưa vá không có cài sẵn: uv --offline chỉ thấy3.12.3/3.13.18/3.11.18;3.12.3 và3.13.18 data_filter đều chuẩn hóa khong/../ci.yaml thànhci.yaml; không tải mạng.",
+    "Windows thật/Windows CI/full_mutant_audit không chạy bởi reviewer; xem m3_windows,m9.",
+    "Không chạy toàn bộ packet_loop_test/selftest/ci_dang_ky_test trong lượt này; đọc lời khai executor và tự đo tập được prompt yêu cầu.",
+    "Toàn bộ bộ quét ghim bước7 chưa được tự chạy: chỉ đo các hàm diff lượt2 thay; không gọi tập con là HOAN_TAT hay M9.",
+    "Junction/reparse point/macOS ngoài scope; filesystem thật không cấp inode và Windows performance chưa đo."
+  ],
+  "scanner_orchestration": "scan_changed.py hoàn thành base rc0 và prior rc0, sau đó dừng bằng Ctrl-C (process rc130) trước lượt H trùng. Vế H chạy riêng bằng scan_head.py, cùng công cụ/test/manifest, bốn worker. Không coi rc130 là lỗi test hay pass; kết quả từng vế nằm trong summary.json/kq.jsonl.",
+  "retired_ledger": "work/retired_ledger.json",
+  "scan_step7": {
+    "status": "passed_in_measured_scope",
+    "command": [
+      "python3 -B work/scan_changed.py",
+      "python3 -B work/scan_head.py",
+      "python3 -B work/scan_pinned.py",
+      "python3 -B work/compare_scans.py"
+    ],
+    "functions": [
+      "_lstat",
+      "_ten",
+      "_loai",
+      "chon_provenance"
+    ],
+    "ast_results": {
+      "base": {
+        "rc": 0,
+        "seconds": 324.58065519600007,
+        "count": 56
+      },
+      "prior": {
+        "rc": 0,
+        "seconds": 792.3560169,
+        "count": 76
+      },
+      "head": {
+        "rc": 0,
+        "seconds": 641.5365965440001,
+        "count": 89
+      }
+    },
+    "comparison": {
+      "scope": [
+        "_lstat",
+        "_ten",
+        "_loai",
+        "chon_provenance"
+      ],
+      "head_counts": {
+        "GIET": 88,
+        "SONG": 1
+      },
+      "comparisons": {
+        "base": {
+          "before_counts": {
+            "GIET": 56
+          },
+          "common_keys": 45,
+          "regressions": [],
+          "retired": [
+            {
+              "key": [
+                "c",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in thu if (Path(goc) / t).is_symlink()]"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c:chon_provenance:104:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a116_yaml_la_trong_thu_muc"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "c"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "            if p.is_symlink():"
+                ],
+                [
+                  "            if not p.is_symlink():"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:106:12",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in thu if (Path(goc) / t).is_symlink()]"
+                ],
+                [
+                  "        ly += ['symlink~' for t in thu if (Path(goc) / t).is_symlink()]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:104:15",
+                  "grade": "GIET",
+                  "kill": [
+                    "a116_yaml_la_trong_thu_muc"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in thu if (Path(goc) / t).is_symlink()]"
+                ],
+                [
+                  "        ly += ['symlink' for t in thu if not (Path(goc) / t).is_symlink()]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in thu if (Path(goc) / t).is_symlink()]"
+                ],
+                [
+                  "        ly += ['symlink' for t in thu]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:bo_if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.endswith('.yaml')):"
+                ],
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if not t.endswith('.yaml')):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.endswith('.yaml')):"
+                ],
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep)):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:bo_if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c",
+                "chon_provenance",
+                [
+                  "                ly.append('symlink')"
+                ],
+                [
+                  "                pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c:chon_provenance:107:16",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "c"
+                }
+              ]
+            },
+            {
+              "key": [
+                "k2",
+                "chon_provenance",
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.endswith('.yaml')):"
+                ],
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.startswith('.yaml')):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "k2:chon_provenance:105:56",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "k2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.endswith('.yaml')):"
+                ],
+                [
+                  "        for p in (Path(goc) / t for t in sorted(tep) if t.endswith('.yaml~')):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:105:67",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "                ly.append('symlink')"
+                ],
+                [
+                  "                ly.append('symlink~')"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:107:26",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            }
+          ],
+          "new": [
+            {
+              "key": [
+                "c2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_ten:140:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_ten:140:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_loai:146:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_loai:146:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_lstat",
+                [
+                  "        return os.lstat(p)"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_lstat:125:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_lstat",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_lstat",
+                [
+                  "        return os.lstat(p)"
+                ],
+                [
+                  "        return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_lstat:125:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_lstat",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return 'l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_loai:146:11:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w20_lstat_nem_o_ten_thuong"
+                  ],
+                  "function": "_loai",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_loai:146:11:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        if not _ten(g).issuperset(thu + tep):"
+                ],
+                [
+                  "        if not not _ten(g).issuperset(thu + tep):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:159:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c:chon_provenance:162:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "c"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_ten",
+                [
+                  "        return frozenset()"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_ten:137:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "w09_ho_so_thu_muc_ten_chinh_xac"
+                  ],
+                  "function": "_ten",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_ten",
+                [
+                  "        return frozenset()"
+                ],
+                [
+                  "        return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_ten:137:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "w09_ho_so_thu_muc_ten_chinh_xac"
+                  ],
+                  "function": "_ten",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if not stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:146:18",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if s))"
+                ],
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if not s))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if s))"
+                ],
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values()))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:bo_if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if not (s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1))))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items()))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:bo_if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l~' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:146:18",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if not stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:146:54",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"
+                ],
+                [
+                  "        lk = {t for t in thu + tep if not _loai(g / t) == 'l'}"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"
+                ],
+                [
+                  "        lk = {t for t in thu + tep}"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:bo_if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink~' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:162:15",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if not (t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP))]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:bo_if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if not (t.endswith('.yaml') and t not in lk)):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:if0#2",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep)):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:0:0:bo_if0#2",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s.st_ino and dem[s.st_dev, s.st_ino] == 1))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and dem[s.st_dev, s.st_ino] == 1))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "w22_nen_khong_cap_dinh_danh"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve2",
+                  "grade": "GIET",
+                  "kill": [
+                    "w13_dung_muc_kiem_ho_so_thanh_phan"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f~' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:146:54",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:chon_provenance:162:48:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml')]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:chon_provenance:162:48:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a116_yaml_la_trong_thu_muc"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if t not in lk):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:chon_provenance:164:48:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml')):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:chon_provenance:164:48:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (not dem[s.st_dev, s.st_ino] == 1)))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a:_ten:140:68",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        lk = {t for t in thu + tep if _loai(g / t) == 'l'}"
+                ],
+                [
+                  "        lk = {t for t in thu + tep if _loai(g / t) == 'l~'}"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:161:54",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "k2",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.startswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "k2:chon_provenance:162:48",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "k2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "k2",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.startswith('.yaml') and t not in lk):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "k2:chon_provenance:164:48",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "k2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and (not t not in lk)):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a:chon_provenance:164:72",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a"
+                }
+              ]
+            },
+            {
+              "key": [
+                "e",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 2)))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "e:_ten:140:95",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "e"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml~') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:162:59",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "chon_provenance",
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):"
+                ],
+                [
+                  "        for p in (g / t for t in sorted(tep) if t.endswith('.yaml~') and t not in lk):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:chon_provenance:164:59",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: not _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a:chon_provenance:163:77",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a"
+                }
+              ]
+            },
+            {
+              "key": [
+                "j1",
+                "chon_provenance",
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]"
+                ],
+                [
+                  "        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) != None, sep=MODULE_SEP)]"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "j1:chon_provenance:163:77",
+                  "grade": "SONG",
+                  "kill": [],
+                  "function": "chon_provenance",
+                  "op": "j1"
+                }
+              ]
+            }
+          ]
+        },
+        "prior": {
+          "before_counts": {
+            "GIET": 75,
+            "SONG": 1
+          },
+          "common_keys": 67,
+          "regressions": [],
+          "retired": [
+            {
+              "key": [
+                "c2",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_loai:135:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_loai:135:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_ten",
+                [
+                  "        return frozenset(os.listdir(thu_muc))"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_ten:124:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a210_cli"
+                  ],
+                  "function": "_ten",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_ten",
+                [
+                  "        return frozenset(os.listdir(thu_muc))"
+                ],
+                [
+                  "        return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_ten:124:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a210_cli"
+                  ],
+                  "function": "_ten",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    return 'l' if not stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:135:11",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_loai",
+                [
+                  "        return None"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_loai:134:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_loai",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    return 'l~' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:135:11",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if not stat.S_ISREG(m) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:135:39",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else None"
+                ],
+                [
+                  "    return 'l' if stat.S_ISLNK(m) else 'f~' if stat.S_ISREG(m) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:135:39",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            }
+          ],
+          "new": [
+            {
+              "key": [
+                "c2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_ten:140:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_ten:140:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_loai:146:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_loai:146:4",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "c2",
+                "_lstat",
+                [
+                  "        return os.lstat(p)"
+                ],
+                [
+                  "        pass"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "c2:_lstat:125:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_lstat",
+                  "op": "c2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "f",
+                "_lstat",
+                [
+                  "        return os.lstat(p)"
+                ],
+                [
+                  "        return None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "f:_lstat:125:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_lstat",
+                  "op": "f"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return 'l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_loai:146:11:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w20_lstat_nem_o_ten_thuong"
+                  ],
+                  "function": "_loai",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_loai:146:11:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "chon_provenance",
+                [
+                  "        if not _ten(g).issuperset(thu + tep):"
+                ],
+                [
+                  "        if not not _ten(g).issuperset(thu + tep):"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:chon_provenance:159:8",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "chon_provenance",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if not stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:146:18",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if s))"
+                ],
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if not s))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values() if s))"
+                ],
+                [
+                  "    dem = collections.Counter(((s.st_dev, s.st_ino) for s in st.values()))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:bo_if0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if not (s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1))))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items()))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_ten:0:0:bo_if0#1",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l~' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:146:18",
+                  "grade": "GIET",
+                  "kill": [
+                    "a112_symlink"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a2",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if not stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a2:_loai:146:54",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "a2"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s.st_ino and dem[s.st_dev, s.st_ino] == 1))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve0",
+                  "grade": "GIET",
+                  "kill": [
+                    "w01_k2_link_ngoai_yaml_theo_v"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and dem[s.st_dev, s.st_ino] == 1))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve1",
+                  "grade": "GIET",
+                  "kill": [
+                    "w22_nen_khong_cap_dinh_danh"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "b",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "b:_ten:140:49:ve2",
+                  "grade": "GIET",
+                  "kill": [
+                    "w13_dung_muc_kiem_ho_so_thanh_phan"
+                  ],
+                  "function": "_ten",
+                  "op": "b"
+                }
+              ]
+            },
+            {
+              "key": [
+                "g",
+                "_loai",
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else None)"
+                ],
+                [
+                  "    return s and ('l' if stat.S_ISLNK(s.st_mode) else 'f~' if stat.S_ISREG(s.st_mode) else None)"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "g:_loai:146:54",
+                  "grade": "GIET",
+                  "kill": [
+                    "a204_duong_dan"
+                  ],
+                  "function": "_loai",
+                  "op": "g"
+                }
+              ]
+            },
+            {
+              "key": [
+                "a",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (not dem[s.st_dev, s.st_ino] == 1)))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "a:_ten:140:68",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "a"
+                }
+              ]
+            },
+            {
+              "key": [
+                "e",
+                "_ten",
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 1)))"
+                ],
+                [
+                  "    return frozenset((n for n, s in st.items() if s and s.st_ino and (dem[s.st_dev, s.st_ino] == 2)))"
+                ]
+              ],
+              "results": [
+                {
+                  "id": "e:_ten:140:95",
+                  "grade": "GIET",
+                  "kill": [
+                    "a101_sau_fixture_that"
+                  ],
+                  "function": "_ten",
+                  "op": "e"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "pinned_results": "work/logs/pinned_results.jsonl",
+    "pinned_inventory": "work/pinned_inventory.json",
+    "scope_note": "Tập con của bộ quét ghim: mọi đột biến AST trong bốn hàm đã đổi, cộng mọi đột biến kho ghim áp dụng có đổi các hàm ấy. Không phải toàn bộ bộ quét, không thay M9.",
+    "retired_pinned_ledger": [
+      {
+        "ids": [
+          "kho:reason_complete_102_26",
+          "kho:reason_complete_99_15"
+        ],
+        "reason": "Hai chỗ append/listcomp lý do symlink của base được hợp thành listcomp ở chon_provenance (H162). Neo cũ mất từ lượt1, không mới mất ở lượt2. Thay bằng AST g:chon_provenance tại chuỗi symlink và các mutant w_k2_* đíchw01/w02/w03, đều giết; không ghi KHONG_AP_DUNG thành GIET."
+      }
+    ],
+    "pinned_counts": {
+      "base": {
+        "GIET": 8
+      },
+      "prior": {
+        "GIET": 6
+      },
+      "head": {
+        "GIET": 6
+      }
+    },
+    "retired_ast_ledger": "Các mục retired ở comparison giữ nguyên id, op, source diff và ca giết. Chon_provenance base: hai nhánh xử lý symlink thay bằng chung V + một listcomp (đã từ lượt1); đối ứng mọi op/điều kiện hiện hành nằm trong toàn inventory H và w01–w04/w10/w11 cùng mutant riêng. _ten lượt1: return liệt kê → lstat/count/filter, đối ứng c2/f ở cả return của _ten, và w13–w22. _loai lượt1: phần lstat/except chuyển sang _lstat; đối ứng c2/f của _lstat/_loai, a2/b của _loai, w20 suppress/None, w03 stat-theo-link. Không lấy sự biến mất của một neo làm bằng chứng giết.",
+    "known_survivor": {
+      "prior": "j1:chon_provenance:150:77",
+      "head": "j1:chon_provenance:163:77",
+      "grade": "SONG ở cả hai",
+      "reason": "Chỉ đổi _tep_trong(...) is not None thành != None. _tep_trong trả pathlib.Path hoặc None; trong miền ấy hai phép tương đương. Không phải đột biến GIET bị sống lại."
+    },
+    "ast_counts": {
+      "base": {
+        "GIET": 56
+      },
+      "prior": {
+        "GIET": 75,
+        "SONG": 1
+      },
+      "head": {
+        "GIET": 88,
+        "SONG": 1
+      }
+    }
+  },
+  "tests": [
+    {
+      "name": "d2b",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/handoff/ops/handoff/wp1553-r3-g1/7991e83/cong_cu/chay_tap.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/repo",
+        "ca",
+        "cong_d2b_"
+      ],
+      "rc": 0,
+      "seconds": 99.77,
+      "log": "work/logs/d2b.log",
+      "status": "passed"
+    },
+    {
+      "name": "d2b_mutants",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/handoff/ops/handoff/wp1553-r3-g1/7991e83/cong_cu/chay_tap.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/repo",
+        "db",
+        "d2b_"
+      ],
+      "rc": 0,
+      "seconds": 506.008,
+      "status": "passed"
+    },
+    {
+      "name": "diff_check",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "f40e2f4",
+        "7991e83"
+      ],
+      "rc": 0,
+      "seconds": 0.04,
+      "log": "work/logs/diff_check.log",
+      "status": "passed"
+    },
+    {
+      "name": "land_scan",
+      "command": [
+        "python3",
+        "-B",
+        "ops/land_evidence_nguon.py",
+        "--root",
+        "."
+      ],
+      "rc": 0,
+      "seconds": 10.18,
+      "log": "work/logs/land_scan.log",
+      "status": "passed"
+    },
+    {
+      "name": "land_test",
+      "command": [
+        "python3",
+        "-B",
+        "ops/land_evidence_nguon_test.py"
+      ],
+      "rc": 0,
+      "seconds": 445.42,
+      "log": "work/logs/land_test.log",
+      "status": "passed"
+    },
+    {
+      "name": "module",
+      "command": [
+        "python3",
+        "-B",
+        "ops/gate_output_doi_chieu_test.py"
+      ],
+      "rc": 0,
+      "seconds": 502.04,
+      "log": "work/logs/module.log",
+      "status": "passed"
+    },
+    {
+      "name": "module_mutants",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/handoff/ops/handoff/wp1553-r3-g1/7991e83/cong_cu/db_chi_tiet.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/repo",
+        "w_"
+      ],
+      "rc": 0,
+      "seconds": 49.89,
+      "log": "work/logs/module_mutants.log",
+      "status": "passed"
+    },
+    {
+      "name": "probe_cases",
+      "command": [
+        "python3",
+        "-B",
+        "work/probe_cases.py"
+      ],
+      "rc": 0,
+      "log": "work/logs/probe_cases.log",
+      "status": "passed"
+    },
+    {
+      "name": "probe_readback",
+      "command": [
+        "python3",
+        "-B",
+        "work/probe_readback.py"
+      ],
+      "rc": 0,
+      "log": "work/logs/probe_readback.log",
+      "status": "passed"
+    },
+    {
+      "name": "r1187_base",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/handoff/ops/handoff/wp1553-r3-g1/7991e83/cong_cu/chay_tap.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/work/base",
+        "db",
+        "r1187_spec_packet_type"
+      ],
+      "rc": 1,
+      "seconds": 6.957,
+      "status": "failed"
+    },
+    {
+      "name": "r1187_head",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/handoff/ops/handoff/wp1553-r3-g1/7991e83/cong_cu/chay_tap.py",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/repo",
+        "db",
+        "r1187_spec_packet_type"
+      ],
+      "rc": 1,
+      "seconds": 4.169,
+      "status": "failed"
+    },
+    {
+      "name": "r3_base",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/review/w1553-2-codex/work/base/ops/gate_output_doi_chieu.py",
+        "kiem-ho-so",
+        "ops/land/plat-x8-land-evidence.yaml",
+        "ops/land/pr1013-land-evidence-l7-r2-land-evidence.yaml",
+        "ops/land/pr1022-windows-local-r1-land-evidence.yaml",
+        "ops/land/pr1023-wp1009-r4-land-evidence.yaml",
+        "ops/land/pr1029-windows-local-r2-land-evidence.yaml",
+        "ops/land/pr1040-wp1021-land-evidence.yaml",
+        "ops/land/pr1041-wp1037-land-evidence.yaml",
+        "ops/land/pr1042-pr1068-cloud-setup-p2-spec-land-evidence.yaml",
+        "ops/land/pr1046-wp1030-r6-land-evidence.yaml",
+        "ops/land/pr1047-wp1045-land-evidence.yaml",
+        "ops/land/pr1048-claude-md-powershell-land-evidence.yaml",
+        "ops/land/pr1051-wp1006-t27-land-evidence.yaml",
+        "ops/land/pr1055-wp1052-land-evidence.yaml",
+        "ops/land/pr1063-wp1038-r1-land-evidence.yaml",
+        "ops/land/pr1064-windows-local-r3-land-evidence.yaml",
+        "ops/land/pr1065-vm-cap-nhat-cong-cu-land-evidence.yaml",
+        "ops/land/pr1073-wp1039-r1-land-evidence.yaml",
+        "ops/land/pr1080-wp1077-land-evidence.yaml",
+        "ops/land/pr1095-pr1101-cloud-setup-p3-p3b-spec-land-evidence.yaml",
+        "ops/land/pr1097-wp1078-land-evidence.yaml",
+        "ops/land/pr1100-wp1089-r2-land-evidence.yaml",
+        "ops/land/pr1109-spec-ci-lan-luu-tru-land-evidence.yaml",
+        "ops/land/pr1115-wp1079-land-evidence.yaml",
+        "ops/land/pr1118-ghi-so-bo-sung-1065-land-evidence.yaml",
+        "ops/land/pr1127-wp1120-land-evidence.yaml",
+        "ops/land/pr1128-wp1113-land-evidence.yaml",
+        "ops/land/pr1130-wp1122-land-evidence.yaml",
+        "ops/land/pr1137-wp1134-land-evidence.yaml",
+        "ops/land/pr1138-wp825-land-evidence.yaml",
+        "ops/land/pr1141-wp1132-land-evidence.yaml",
+        "ops/land/pr1142-wp1117-land-evidence.yaml",
+        "ops/land/pr1155-wp1143-land-evidence.yaml",
+        "ops/land/pr1192-wp1147-land-evidence.yaml",
+        "ops/land/pr1193-wp1189-land-evidence.yaml",
+        "ops/land/pr1197-wp1099-land-evidence.yaml",
+        "ops/land/pr1198-wp1195-land-evidence.yaml",
+        "ops/land/pr1229-wp1223-land-evidence.yaml",
+        "ops/land/pr1230-wp1224-land-evidence.yaml",
+        "ops/land/pr1231-wp1105-land-evidence.yaml",
+        "ops/land/pr1242-wp1237-land-evidence.yaml",
+        "ops/land/pr1249-wp1240-land-evidence.yaml",
+        "ops/land/pr1258-wp1221-land-evidence.yaml",
+        "ops/land/pr1267-wp1252-land-evidence.yaml",
+        "ops/land/pr1270-wp1179-land-evidence.yaml",
+        "ops/land/pr1277-wp1272-land-evidence.yaml",
+        "ops/land/pr1310-wp1288-land-evidence.yaml",
+        "ops/land/pr1312-giam-hoi-p1-land-evidence.yaml",
+        "ops/land/pr1317-giam-hoi-p2-land-evidence.yaml",
+        "ops/land/pr1323-wp1265-land-evidence.yaml",
+        "ops/land/pr1328-wp1266-land-evidence.yaml",
+        "ops/land/pr1338-wp1331-land-evidence.yaml",
+        "ops/land/pr1340-wp1315-land-evidence.yaml",
+        "ops/land/pr1341-wp1335-land-evidence.yaml",
+        "ops/land/pr1344-wp1343-land-evidence.yaml",
+        "ops/land/pr1347-wp1345-land-evidence.yaml",
+        "ops/land/pr1348-wp1336-land-evidence.yaml",
+        "ops/land/pr1352-wp1350-land-evidence.yaml",
+        "ops/land/pr1354-wp1353-land-evidence.yaml",
+        "ops/land/pr1358-wp1356-land-evidence.yaml",
+        "ops/land/pr1362-wp1361-land-evidence.yaml",
+        "ops/land/pr1363-wp1342-land-evidence.yaml",
+        "ops/land/pr1366-wp1365-land-evidence.yaml",
+        "ops/land/pr1367-wp1334-land-evidence.yaml",
+        "ops/land/pr1372-wp1371-land-evidence.yaml",
+        "ops/land/pr1376-wp1375-land-evidence.yaml",
+        "ops/land/pr1378-wp1319-land-evidence.yaml",
+        "ops/land/pr1379-wp1326-land-evidence.yaml",
+        "ops/land/pr1382-wp1313-land-evidence.yaml",
+        "ops/land/pr1384-wp1342-land-evidence.yaml",
+        "ops/land/pr1386-wp646-land-evidence.yaml",
+        "ops/land/pr1388-wp387-land-evidence.yaml",
+        "ops/land/pr1390-wp1342-land-evidence.yaml",
+        "ops/land/pr1392-wp1389-land-evidence.yaml",
+        "ops/land/pr1394-wp433-land-evidence.yaml",
+        "ops/land/pr1406-wp1404-land-evidence.yaml",
+        "ops/land/pr1407-wp1342-land-evidence.yaml",
+        "ops/land/pr1414-wp387-land-evidence.yaml",
+        "ops/land/pr1415-wp433-land-evidence.yaml",
+        "ops/land/pr1420-wp1342-land-evidence.yaml",
+        "ops/land/pr1421-wp433-land-evidence.yaml",
+        "ops/land/pr1425-wp433-land-evidence.yaml",
+        "ops/land/pr1431-wp433-land-evidence.yaml",
+        "ops/land/pr1441-wp433-land-evidence.yaml",
+        "ops/land/pr1453-wp433-land-evidence.yaml",
+        "ops/land/pr1467-wp1322-land-evidence.yaml",
+        "ops/land/pr1485-wp433-land-evidence.yaml",
+        "ops/land/pr1490-wp433-land-evidence.yaml",
+        "ops/land/pr1492-wp1448-land-evidence.yaml",
+        "ops/land/pr1502-wp1236-a-land-evidence.yaml",
+        "ops/land/pr1503-r380-land-evidence.yaml",
+        "ops/land/pr1510-r1509-acl-codex-land-evidence.yaml",
+        "ops/land/pr1516-wp1460-land-evidence.yaml",
+        "ops/land/pr1526-wp1236-b-land-evidence.yaml",
+        "ops/land/pr1536-wp1494-land-evidence.yaml",
+        "ops/land/pr1543-wp1236-c-land-evidence.yaml",
+        "ops/land/pr1565-bo-sinh-bat-bien-land-evidence.yaml",
+        "ops/land/pr468-hoso-4-packet-land-evidence.yaml",
+        "ops/land/pr477-dung-goi-review-land-evidence.yaml",
+        "ops/land/pr478-land-evidence.yaml",
+        "ops/land/pr480-land-evidence.yaml",
+        "ops/land/pr487-land-evidence.yaml",
+        "ops/land/pr489-land-evidence.yaml",
+        "ops/land/pr491-r358-ghi-so-land-evidence.yaml",
+        "ops/land/pr493-land-evidence.yaml",
+        "ops/land/pr554-wp541-land-evidence.yaml",
+        "ops/land/pr594-wp578-land-evidence.yaml",
+        "ops/land/pr621-skill-bai-hoc-land-evidence.yaml",
+        "ops/land/pr631-doctrine-rest-land-evidence.yaml",
+        "ops/land/pr666-wp650-land-evidence.yaml",
+        "ops/land/pr672-wp574-land-evidence.yaml",
+        "ops/land/pr679-wp678-land-evidence.yaml",
+        "ops/land/pr680-wp676-land-evidence.yaml",
+        "ops/land/pr684-wp677-land-evidence.yaml",
+        "ops/land/pr689-wp677-land-evidence.yaml",
+        "ops/land/pr696-wp668-land-evidence.yaml",
+        "ops/land/pr701-wp687-land-evidence.yaml",
+        "ops/land/pr703-wp674-land-evidence.yaml",
+        "ops/land/pr707-wp705-land-evidence.yaml",
+        "ops/land/pr714-wp710-land-evidence.yaml",
+        "ops/land/pr718-wp678-land-evidence.yaml",
+        "ops/land/pr721-wp698-land-evidence.yaml",
+        "ops/land/pr732-wp685-land-evidence.yaml",
+        "ops/land/pr759-no-p3-ho-so-land-evidence.yaml",
+        "ops/land/pr765-wp743-land-evidence.yaml",
+        "ops/land/pr772-wp766-land-evidence.yaml",
+        "ops/land/pr778-wp773-land-evidence.yaml",
+        "ops/land/pr779-wp775-land-evidence.yaml",
+        "ops/land/pr791-wp782-land-evidence.yaml",
+        "ops/land/pr792-wp484-land-evidence.yaml",
+        "ops/land/pr793-wp784-land-evidence.yaml",
+        "ops/land/pr800-wp794-land-evidence.yaml",
+        "ops/land/pr801-wp795-land-evidence.yaml",
+        "ops/land/pr818-wp788-land-evidence.yaml",
+        "ops/land/pr823-wp802-land-evidence.yaml",
+        "ops/land/pr832-wp831-land-evidence.yaml",
+        "ops/land/pr836-wp812-land-evidence.yaml",
+        "ops/land/pr838-wp671-land-evidence.yaml",
+        "ops/land/pr846-wp845-land-evidence.yaml",
+        "ops/land/pr848-wp744-land-evidence.yaml",
+        "ops/land/pr849-wp748-land-evidence.yaml",
+        "ops/land/pr851-wp822-land-evidence.yaml",
+        "ops/land/pr862-wp748-r21-land-evidence.yaml",
+        "ops/land/pr864-wp858-land-evidence.yaml",
+        "ops/land/pr866-wp856-land-evidence.yaml",
+        "ops/land/pr869-wp748-r22-land-evidence.yaml",
+        "ops/land/pr870-claude-md-bai-hoc-c-land-evidence.yaml",
+        "ops/land/pr872-wp871-land-evidence.yaml",
+        "ops/land/pr873-wp868-land-evidence.yaml",
+        "ops/land/pr877-wp854-land-evidence.yaml",
+        "ops/land/pr880-wp878-land-evidence.yaml",
+        "ops/land/pr881-wp852-land-evidence.yaml",
+        "ops/land/pr882-wp748-r23-land-evidence.yaml",
+        "ops/land/pr883-wp879-land-evidence.yaml",
+        "ops/land/pr888-wp886-land-evidence.yaml",
+        "ops/land/pr889-claude-md-bai-hoc-c-land-evidence.yaml",
+        "ops/land/pr894-wp748-r24-land-evidence.yaml",
+        "ops/land/pr895-wp892-land-evidence.yaml",
+        "ops/land/pr896-claude-md-bai-hoc-c-tro-nguon-land-evidence.yaml",
+        "ops/land/pr907-wp906-land-evidence.yaml",
+        "ops/land/pr908-no-p3-spec-r4-land-evidence.yaml",
+        "ops/land/pr909-wp748-r25-land-evidence.yaml",
+        "ops/land/pr913-wp910-land-evidence.yaml",
+        "ops/land/pr917-wp910-land-evidence.yaml",
+        "ops/land/pr924-wp923-land-evidence.yaml",
+        "ops/land/pr926-wp919-land-evidence.yaml",
+        "ops/land/pr930-wp752-wp763-land-evidence.yaml",
+        "ops/land/pr931-wp835-land-evidence.yaml",
+        "ops/land/pr932-wp748-r26-land-evidence.yaml",
+        "ops/land/pr933-wp929-land-evidence.yaml",
+        "ops/land/pr945-wp899-land-evidence.yaml",
+        "ops/land/pr950-wp834-land-evidence.yaml",
+        "ops/land/pr957-wp748-r27-land-evidence.yaml",
+        "ops/land/pr963-wp943-land-evidence.yaml",
+        "ops/land/pr964-wp748-r28-land-evidence.yaml",
+        "ops/land/pr969-wp813-land-evidence.yaml",
+        "ops/land/pr983-wp923-land-evidence.yaml",
+        "ops/land/pr990-wp981-land-evidence.yaml",
+        "ops/land/pr991-wp987-land-evidence.yaml",
+        "ops/land/pr992-wp923-r3-land-evidence.yaml",
+        "ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml",
+        "ops/land/pr995-wp960-land-evidence.yaml",
+        "ops/land/pr997-wp978-land-evidence.yaml"
+      ],
+      "rc": 1,
+      "seconds": 13.216,
+      "status": "failed"
+    },
+    {
+      "name": "r3_head",
+      "command": [
+        "python3",
+        "-B",
+        "ops/gate_output_doi_chieu.py",
+        "kiem-ho-so",
+        "ops/land/plat-x8-land-evidence.yaml",
+        "ops/land/pr1013-land-evidence-l7-r2-land-evidence.yaml",
+        "ops/land/pr1022-windows-local-r1-land-evidence.yaml",
+        "ops/land/pr1023-wp1009-r4-land-evidence.yaml",
+        "ops/land/pr1029-windows-local-r2-land-evidence.yaml",
+        "ops/land/pr1040-wp1021-land-evidence.yaml",
+        "ops/land/pr1041-wp1037-land-evidence.yaml",
+        "ops/land/pr1042-pr1068-cloud-setup-p2-spec-land-evidence.yaml",
+        "ops/land/pr1046-wp1030-r6-land-evidence.yaml",
+        "ops/land/pr1047-wp1045-land-evidence.yaml",
+        "ops/land/pr1048-claude-md-powershell-land-evidence.yaml",
+        "ops/land/pr1051-wp1006-t27-land-evidence.yaml",
+        "ops/land/pr1055-wp1052-land-evidence.yaml",
+        "ops/land/pr1063-wp1038-r1-land-evidence.yaml",
+        "ops/land/pr1064-windows-local-r3-land-evidence.yaml",
+        "ops/land/pr1065-vm-cap-nhat-cong-cu-land-evidence.yaml",
+        "ops/land/pr1073-wp1039-r1-land-evidence.yaml",
+        "ops/land/pr1080-wp1077-land-evidence.yaml",
+        "ops/land/pr1095-pr1101-cloud-setup-p3-p3b-spec-land-evidence.yaml",
+        "ops/land/pr1097-wp1078-land-evidence.yaml",
+        "ops/land/pr1100-wp1089-r2-land-evidence.yaml",
+        "ops/land/pr1109-spec-ci-lan-luu-tru-land-evidence.yaml",
+        "ops/land/pr1115-wp1079-land-evidence.yaml",
+        "ops/land/pr1118-ghi-so-bo-sung-1065-land-evidence.yaml",
+        "ops/land/pr1127-wp1120-land-evidence.yaml",
+        "ops/land/pr1128-wp1113-land-evidence.yaml",
+        "ops/land/pr1130-wp1122-land-evidence.yaml",
+        "ops/land/pr1137-wp1134-land-evidence.yaml",
+        "ops/land/pr1138-wp825-land-evidence.yaml",
+        "ops/land/pr1141-wp1132-land-evidence.yaml",
+        "ops/land/pr1142-wp1117-land-evidence.yaml",
+        "ops/land/pr1155-wp1143-land-evidence.yaml",
+        "ops/land/pr1192-wp1147-land-evidence.yaml",
+        "ops/land/pr1193-wp1189-land-evidence.yaml",
+        "ops/land/pr1197-wp1099-land-evidence.yaml",
+        "ops/land/pr1198-wp1195-land-evidence.yaml",
+        "ops/land/pr1229-wp1223-land-evidence.yaml",
+        "ops/land/pr1230-wp1224-land-evidence.yaml",
+        "ops/land/pr1231-wp1105-land-evidence.yaml",
+        "ops/land/pr1242-wp1237-land-evidence.yaml",
+        "ops/land/pr1249-wp1240-land-evidence.yaml",
+        "ops/land/pr1258-wp1221-land-evidence.yaml",
+        "ops/land/pr1267-wp1252-land-evidence.yaml",
+        "ops/land/pr1270-wp1179-land-evidence.yaml",
+        "ops/land/pr1277-wp1272-land-evidence.yaml",
+        "ops/land/pr1310-wp1288-land-evidence.yaml",
+        "ops/land/pr1312-giam-hoi-p1-land-evidence.yaml",
+        "ops/land/pr1317-giam-hoi-p2-land-evidence.yaml",
+        "ops/land/pr1323-wp1265-land-evidence.yaml",
+        "ops/land/pr1328-wp1266-land-evidence.yaml",
+        "ops/land/pr1338-wp1331-land-evidence.yaml",
+        "ops/land/pr1340-wp1315-land-evidence.yaml",
+        "ops/land/pr1341-wp1335-land-evidence.yaml",
+        "ops/land/pr1344-wp1343-land-evidence.yaml",
+        "ops/land/pr1347-wp1345-land-evidence.yaml",
+        "ops/land/pr1348-wp1336-land-evidence.yaml",
+        "ops/land/pr1352-wp1350-land-evidence.yaml",
+        "ops/land/pr1354-wp1353-land-evidence.yaml",
+        "ops/land/pr1358-wp1356-land-evidence.yaml",
+        "ops/land/pr1362-wp1361-land-evidence.yaml",
+        "ops/land/pr1363-wp1342-land-evidence.yaml",
+        "ops/land/pr1366-wp1365-land-evidence.yaml",
+        "ops/land/pr1367-wp1334-land-evidence.yaml",
+        "ops/land/pr1372-wp1371-land-evidence.yaml",
+        "ops/land/pr1376-wp1375-land-evidence.yaml",
+        "ops/land/pr1378-wp1319-land-evidence.yaml",
+        "ops/land/pr1379-wp1326-land-evidence.yaml",
+        "ops/land/pr1382-wp1313-land-evidence.yaml",
+        "ops/land/pr1384-wp1342-land-evidence.yaml",
+        "ops/land/pr1386-wp646-land-evidence.yaml",
+        "ops/land/pr1388-wp387-land-evidence.yaml",
+        "ops/land/pr1390-wp1342-land-evidence.yaml",
+        "ops/land/pr1392-wp1389-land-evidence.yaml",
+        "ops/land/pr1394-wp433-land-evidence.yaml",
+        "ops/land/pr1406-wp1404-land-evidence.yaml",
+        "ops/land/pr1407-wp1342-land-evidence.yaml",
+        "ops/land/pr1414-wp387-land-evidence.yaml",
+        "ops/land/pr1415-wp433-land-evidence.yaml",
+        "ops/land/pr1420-wp1342-land-evidence.yaml",
+        "ops/land/pr1421-wp433-land-evidence.yaml",
+        "ops/land/pr1425-wp433-land-evidence.yaml",
+        "ops/land/pr1431-wp433-land-evidence.yaml",
+        "ops/land/pr1441-wp433-land-evidence.yaml",
+        "ops/land/pr1453-wp433-land-evidence.yaml",
+        "ops/land/pr1467-wp1322-land-evidence.yaml",
+        "ops/land/pr1485-wp433-land-evidence.yaml",
+        "ops/land/pr1490-wp433-land-evidence.yaml",
+        "ops/land/pr1492-wp1448-land-evidence.yaml",
+        "ops/land/pr1502-wp1236-a-land-evidence.yaml",
+        "ops/land/pr1503-r380-land-evidence.yaml",
+        "ops/land/pr1510-r1509-acl-codex-land-evidence.yaml",
+        "ops/land/pr1516-wp1460-land-evidence.yaml",
+        "ops/land/pr1526-wp1236-b-land-evidence.yaml",
+        "ops/land/pr1536-wp1494-land-evidence.yaml",
+        "ops/land/pr1543-wp1236-c-land-evidence.yaml",
+        "ops/land/pr1565-bo-sinh-bat-bien-land-evidence.yaml",
+        "ops/land/pr468-hoso-4-packet-land-evidence.yaml",
+        "ops/land/pr477-dung-goi-review-land-evidence.yaml",
+        "ops/land/pr478-land-evidence.yaml",
+        "ops/land/pr480-land-evidence.yaml",
+        "ops/land/pr487-land-evidence.yaml",
+        "ops/land/pr489-land-evidence.yaml",
+        "ops/land/pr491-r358-ghi-so-land-evidence.yaml",
+        "ops/land/pr493-land-evidence.yaml",
+        "ops/land/pr554-wp541-land-evidence.yaml",
+        "ops/land/pr594-wp578-land-evidence.yaml",
+        "ops/land/pr621-skill-bai-hoc-land-evidence.yaml",
+        "ops/land/pr631-doctrine-rest-land-evidence.yaml",
+        "ops/land/pr666-wp650-land-evidence.yaml",
+        "ops/land/pr672-wp574-land-evidence.yaml",
+        "ops/land/pr679-wp678-land-evidence.yaml",
+        "ops/land/pr680-wp676-land-evidence.yaml",
+        "ops/land/pr684-wp677-land-evidence.yaml",
+        "ops/land/pr689-wp677-land-evidence.yaml",
+        "ops/land/pr696-wp668-land-evidence.yaml",
+        "ops/land/pr701-wp687-land-evidence.yaml",
+        "ops/land/pr703-wp674-land-evidence.yaml",
+        "ops/land/pr707-wp705-land-evidence.yaml",
+        "ops/land/pr714-wp710-land-evidence.yaml",
+        "ops/land/pr718-wp678-land-evidence.yaml",
+        "ops/land/pr721-wp698-land-evidence.yaml",
+        "ops/land/pr732-wp685-land-evidence.yaml",
+        "ops/land/pr759-no-p3-ho-so-land-evidence.yaml",
+        "ops/land/pr765-wp743-land-evidence.yaml",
+        "ops/land/pr772-wp766-land-evidence.yaml",
+        "ops/land/pr778-wp773-land-evidence.yaml",
+        "ops/land/pr779-wp775-land-evidence.yaml",
+        "ops/land/pr791-wp782-land-evidence.yaml",
+        "ops/land/pr792-wp484-land-evidence.yaml",
+        "ops/land/pr793-wp784-land-evidence.yaml",
+        "ops/land/pr800-wp794-land-evidence.yaml",
+        "ops/land/pr801-wp795-land-evidence.yaml",
+        "ops/land/pr818-wp788-land-evidence.yaml",
+        "ops/land/pr823-wp802-land-evidence.yaml",
+        "ops/land/pr832-wp831-land-evidence.yaml",
+        "ops/land/pr836-wp812-land-evidence.yaml",
+        "ops/land/pr838-wp671-land-evidence.yaml",
+        "ops/land/pr846-wp845-land-evidence.yaml",
+        "ops/land/pr848-wp744-land-evidence.yaml",
+        "ops/land/pr849-wp748-land-evidence.yaml",
+        "ops/land/pr851-wp822-land-evidence.yaml",
+        "ops/land/pr862-wp748-r21-land-evidence.yaml",
+        "ops/land/pr864-wp858-land-evidence.yaml",
+        "ops/land/pr866-wp856-land-evidence.yaml",
+        "ops/land/pr869-wp748-r22-land-evidence.yaml",
+        "ops/land/pr870-claude-md-bai-hoc-c-land-evidence.yaml",
+        "ops/land/pr872-wp871-land-evidence.yaml",
+        "ops/land/pr873-wp868-land-evidence.yaml",
+        "ops/land/pr877-wp854-land-evidence.yaml",
+        "ops/land/pr880-wp878-land-evidence.yaml",
+        "ops/land/pr881-wp852-land-evidence.yaml",
+        "ops/land/pr882-wp748-r23-land-evidence.yaml",
+        "ops/land/pr883-wp879-land-evidence.yaml",
+        "ops/land/pr888-wp886-land-evidence.yaml",
+        "ops/land/pr889-claude-md-bai-hoc-c-land-evidence.yaml",
+        "ops/land/pr894-wp748-r24-land-evidence.yaml",
+        "ops/land/pr895-wp892-land-evidence.yaml",
+        "ops/land/pr896-claude-md-bai-hoc-c-tro-nguon-land-evidence.yaml",
+        "ops/land/pr907-wp906-land-evidence.yaml",
+        "ops/land/pr908-no-p3-spec-r4-land-evidence.yaml",
+        "ops/land/pr909-wp748-r25-land-evidence.yaml",
+        "ops/land/pr913-wp910-land-evidence.yaml",
+        "ops/land/pr917-wp910-land-evidence.yaml",
+        "ops/land/pr924-wp923-land-evidence.yaml",
+        "ops/land/pr926-wp919-land-evidence.yaml",
+        "ops/land/pr930-wp752-wp763-land-evidence.yaml",
+        "ops/land/pr931-wp835-land-evidence.yaml",
+        "ops/land/pr932-wp748-r26-land-evidence.yaml",
+        "ops/land/pr933-wp929-land-evidence.yaml",
+        "ops/land/pr945-wp899-land-evidence.yaml",
+        "ops/land/pr950-wp834-land-evidence.yaml",
+        "ops/land/pr957-wp748-r27-land-evidence.yaml",
+        "ops/land/pr963-wp943-land-evidence.yaml",
+        "ops/land/pr964-wp748-r28-land-evidence.yaml",
+        "ops/land/pr969-wp813-land-evidence.yaml",
+        "ops/land/pr983-wp923-land-evidence.yaml",
+        "ops/land/pr990-wp981-land-evidence.yaml",
+        "ops/land/pr991-wp987-land-evidence.yaml",
+        "ops/land/pr992-wp923-r3-land-evidence.yaml",
+        "ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml",
+        "ops/land/pr995-wp960-land-evidence.yaml",
+        "ops/land/pr997-wp978-land-evidence.yaml"
+      ],
+      "rc": 1,
+      "seconds": 13.504,
+      "status": "failed"
+    }
+  ],
+  "ket_luan_merge": "CHƯA ĐỦ ĐIỀU KIỆN MERGE: W04 P2; L8 cần chốt thiết kế; M3/Windows CI và M9 chưa đủ bằng chứng; bước4 r1187 đỏ sẵn chưa có quyết định xử lý. +550/550: sửa làm tăng dòng cần E2.",
+  "final_repository_check": {
+    "head": "7991e8301d847dd0c472f154c8ef1af3988244f4",
+    "tree": "aba3039d0f299504cd2ced6fea7e982f5ee7b3ea",
+    "status_porcelain": "",
+    "untracked": [],
+    "ignored": [],
+    "tracked_byte_changes": [],
+    "git_diff": "",
+    "git_index_diff": "",
+    "limits": "Snapshot không chứng minh lịch sử chưa từng ghi rồi hoàn nguyên. Initial tracked hash snapshot được lấy sau khi khởi động các test read-only; status ban đầu rỗng. Không tự khẳng định có initial hash toàn .git/ignored."
+  },
+  "review_completed_at_utc": "2026-12-03T23:47:00.852934+00:00"
+}

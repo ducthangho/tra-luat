@@ -88,7 +88,7 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 16,
+  "attempts_used": 17,
   "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm; 2026-12-04: nâng trần 7→8 cho đúng P2 connector (Windows PermissionError), sau đó review hẹp lượt 5; M5 push thêm tối đa 2",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
@@ -243,5 +243,15 @@
     "transport": "machine/local",
     "requested_model": "gemini-4-neon-high",
     "requested_effort": "high"
+  },
+  "executor_handoff_17": {
+    "session": "/root/n2_executor17",
+    "base": "c2398f1c8bae9d3b2f590c20649c78511dc7257a",
+    "candidate": "53bddde34763ff9a42c12f48af892196520fa079",
+    "candidate_tree": "f763cabe47a987ea0ec9b20eded72224dfe84a51",
+    "diff_sha256": "c773acd4b2800054aea13010c69c263605006c871f479bcedd7a7419ebf0df7e",
+    "codex_calls_used": 11,
+    "executor_tests": "Linux K5 92/92 gồm lf-full, 22/22 mutant đích, 7/7 đối chứng J01 TIN_DUNG_GIA; F09, I01, I02 mở.",
+    "push_state": "Ứng viên H8 cục bộ, chờ review độc lập, gate exact SHA và audit chủ kho."
   }
 }

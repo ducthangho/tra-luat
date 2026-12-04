@@ -5,8 +5,11 @@ The wrapper pins absolute external paths in WP1633_SSH_KEYGEN and WP1633_TEMP.
 
 import sys
 
-if __name__ == "__main__" and not (sys.flags.isolated and sys.flags.dont_write_bytecode):
-    raise SystemExit("WP1633 requires python -I -B")
+if __name__ == "__main__":
+    if len(sys.argv) != 1:
+        raise SystemExit("WP1633 accepts no script arguments")
+    if not (sys.flags.isolated and sys.flags.dont_write_bytecode):
+        raise SystemExit("WP1633 requires python -I -B")
 
 import base64
 import binascii
@@ -14,9 +17,32 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
+
+
+# Copy only fixed OpenSSH diagnostics and fixture names from the captured streams.
+# Paths, key blobs, fingerprints and arbitrary child output are never safe to echo.
+_SAFE_DIAGNOSTIC = re.compile(
+    r'(?:Saving key "fixture" failed: |Load key "fixture": '
+    r"|Signature verification failed: |Couldn't verify signature: )?"
+    r"(?:permission denied|no such file or directory|invalid format|bad permissions"
+    r"|incorrect passphrase|error in libcrypto|invalid argument|operation not permitted"
+    r"|unknown option|unsupported algorithm|invalid key length|unknown key type"
+    r"|incorrect signature|namespace does not match|could not verify signature\.|signing failed"
+    r'|Good "wp1633-test" signature for fixture)',
+    re.ASCII | re.IGNORECASE,
+)
+
+
+def _diagnostic_excerpt(data):
+    if not data:
+        return "<empty>"
+    decoded = data[:2048].decode("utf-8", errors="replace")
+    excerpt = " | ".join(match.group() for match in _SAFE_DIAGNOSTIC.finditer(decoded))[:256]
+    return f"{len(data)} bytes, {excerpt or '<withheld>'}"
 
 
 class WireControls(unittest.TestCase):
@@ -91,32 +117,43 @@ class WireControls(unittest.TestCase):
                 print(f"ssh-keygen {step} rc={result.returncode}", flush=True)
                 return result
 
+            def check(condition, result, message):
+                if not condition:
+                    self.fail(f"{message} (rc={result.returncode}, "
+                              f"stdout={_diagnostic_excerpt(result.stdout)}, "
+                              f"stderr={_diagnostic_excerpt(result.stderr)})")
+
             generated = run(
                 "keygen", "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", "fixture"
             )
-            self.assertEqual(generated.returncode, 0, "disposable key generation failed")
+            check(generated.returncode == 0, generated, "disposable key generation failed")
             (root / "allowed").write_bytes(b"fixture " + (root / "fixture.pub").read_bytes())
 
             payload = b'{"test":"wp1633"}'
             namespace = "wp1633-test"
             (root / "payload").write_bytes(payload)
             signed = run("sign", "-Y", "sign", "-f", "fixture", "-n", namespace, "payload")
-            self.assertEqual(signed.returncode, 0, "fixture signing failed")
+            check(signed.returncode == 0, signed, "fixture signing failed")
 
             verify = ("-Y", "verify", "-f", "allowed", "-I", "fixture", "-s", "payload.sig")
             accepted = run("correct", *verify, "-n", namespace, payload=payload)
-            self.assertEqual(accepted.returncode, 0, "valid signature rejected")
+            check(accepted.returncode == 0, accepted, "valid signature rejected")
             positive = b'Good "wp1633-test" signature for fixture '
-            self.assertTrue(positive in accepted.stdout, "missing positive signature diagnostic")
+            check(positive in accepted.stdout, accepted, "missing positive signature diagnostic")
             print(f"correct stdout_match={positive.decode('ascii').rstrip()}", flush=True)
+            namespace_mismatch = b"namespace does not match"
             for label, ns, data, reason in (
                 ("wrong-payload", namespace, b"other", b"incorrect signature"),
-                ("wrong-namespace", "other-test", payload, b"namespace does not match"),
+                ("wrong-namespace", "other-test", payload, namespace_mismatch),
             ):
                 with self.subTest(control=label):
                     rejected = run(label, *verify, "-n", ns, payload=data)
-                    self.assertGreater(rejected.returncode, 0, "expected signature rejection")
-                    self.assertTrue(reason in rejected.stderr.lower(), f"missing {label} diagnostic")
+                    stderr = rejected.stderr.lower()
+                    check(rejected.returncode > 0, rejected, "expected signature rejection")
+                    check(reason in stderr, rejected, f"missing {label} diagnostic")
+                    if label == "wrong-payload":
+                        check(namespace_mismatch not in stderr, rejected,
+                              "wrong-payload verification also reported a namespace mismatch")
                     print(f"{label} stderr_match={reason.decode('ascii')}", flush=True)
 
 

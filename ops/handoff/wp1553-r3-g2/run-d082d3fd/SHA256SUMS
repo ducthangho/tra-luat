@@ -1,0 +1,6 @@
+af6c60b9c777537728c6fc3e186c14779c854e33edbbc7f0f81b6cdc7ba018fc  ./PROMPT-codex-g2.md
+c3017226f5275ffd9eca226820f1fffbbe6440a8a2453c8f0db02581eb4ce971  ./README.md
+a45f18d694c66dd94c435a58a8e654ef6aa076e65a719e3fee6a6f94aa567531  ./run/checkpoint.json
+40cf13c7576aacdac38acb254ee9a1e2c7b3f60a36382cae5289ef0e64a35b69  ./run/run.json
+1aa26269eb1cc57f86b235a03cda53c004edb5b1e9fc99d4da4f00843293d721  ./run/stderr.log
+f7405dd3ddd7978ce0e7ba8d2c14edbb08123c7de6d5cba9da71ac75b07415fc  ./run/stdout.log

@@ -1,0 +1,3 @@
+Đã đọc toàn bộ và thực hiện theo PROMPT.md. Đo chập chờn đạt **3/3 lượt × 96/96**; không có commit mới. Hồ sơ dừng đã lưu trong [TOM_TAT.md](/tmp/claude-0/-home-user-tra-luat/6c4ac791-21bc-5b0f-932d-b09a8580dddc/scratchpad/exec-g2/out/TOM_TAT.md), kèm handoff, log và SHA256 đã kiểm đủ **376 tệp**.
+
+DUNG: sandbox từ chối tạo socket ở bước 4 (cong_b4_vc_trong_han_tuong, PermissionError errno 1); bước 4 và bước 7 chưa hoàn tất

@@ -485,9 +485,9 @@ def a204_duong_dan():
         for ref in (f"x/../{t}", "danh-gia-gate-output-1.txt", "danh-gia-gate-output-7.txt", f"lk/{t}"):
             vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
             bang(vp == [f"$.moc_gate_output: tep_danh_gia_khong_hop_le:{ref}"], f"{ref}: {vp}")
-        moi_ten = type("MoiTen", (), {"__contains__": lambda self, x: True})()   # mọi phép tra đĩa nói CÓ ⇒ chỉ còn chốt CHỮ (`..`, tuyệt đối) đứng chặn
+        moi_ten = type("MoiTen", (), {"get": lambda self, x, _s=os.lstat(thu / t): _s})()   # mọi phép tra đĩa nói CÓ, là tệp thường ⇒ chỉ còn chốt CHỮ (`..`, tuyệt đối) đứng chặn
         for ref in (f"x/../{t}", f"/tep-ton-tai/{t}"):
-            with patch.object(G(), "_ten", lambda p: moi_ten), patch.object(G(), "_loai", lambda p: "f"):
+            with patch.object(G(), "_ten", lambda p: moi_ten):
                 vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
             bang(vp == [f"$.moc_gate_output: tep_danh_gia_khong_hop_le:{ref}"], f"chot chu {ref}: {vp}")
 
@@ -1840,7 +1840,7 @@ def w20_lstat_nem_o_ten_thuong():   # W02 (review lượt 1): lỗi `lstat` bơm
     with thu_lk(("lk", "t.txt")) as (tep, p):
         ky(G().kiem_tep(tep, p), "passed", [], "doi chung duong: chua bom loi")
         that, dich = os.lstat, os.path.join(p, "t.txt")
-        for tu, mong in ((1, "OSError"), (2, "symlink")):   # ném từ lần gọi thứ `tu` trên ĐÚNG tên ấy. 1: nền không mở được tên ⇒ không gắn được. 2: mục mất SAU khi đã gắn ⇒ `_loai` coi là vắng, V từ chối
+        for tu, mong in ((1, "OSError"), (2, "symlink")):   # ném từ lần gọi thứ `tu` trên ĐÚNG tên ấy. 1: nền không mở được tên ⇒ không gắn được. 2: mục mất SAU khi vòng walk đã gắn ⇒ lần liệt kê của V không gắn được nó, V từ chối
             dem = []
             os.lstat = lambda q, *a, **k: G()._nem(FileNotFoundError(2, "seam", dich)) if os.fspath(q) == dich and (dem.append(0) or len(dem) >= tu) else that(q, *a, **k)
             try:
@@ -1868,8 +1868,52 @@ def w22_nen_khong_cap_dinh_danh():   # hệ quả của W01: nền trả `st_ino
     with thu_lk() as (tep, p):
         ky(G().kiem_tep(tep, p), "passed", [], "doi chung duong: nen co dinh danh")
         with patch.object(os, "lstat", lambda q, *a, **k: os.stat_result((that(q, *a, **k)[0], 0, *that(q, *a, **k)[2:10]))):
-            bang(G()._ten(p / "sub") == frozenset(), f"thu muc mot muc, st_ino 0: {G()._ten(p / 'sub')}")
+            bang(G()._ten(p / "sub") == {"t.txt": None}, f"thu muc mot muc, st_ino 0: {G()._ten(p / 'sub')}")
             ky(G().kiem_tep(tep, p), "not_measured", ["OSError"], "st_ino 0 cho moi muc")
+
+
+def _rb_chua_gan(goi):   # W04 (review lượt 2): HAI readback khớp mẫu, cái thứ hai CÓ trong liệt kê mà chưa gắn được với đúng một mục ⇒ vẫn `readback`. Bỏ nó rồi đếm ra "đúng một" là cho miễn nhầm
+    from unittest.mock import patch
+    a, b = (f"readback-{x}-issuecomment-123.json" for x in "ab")
+    with tempfile.TemporaryDirectory(prefix="godc_rb_") as goc:
+        thu, hs, that, kq = Path(goc) / "pr9001-thu-provenance", Path(goc) / "pr9001-thu-land-evidence.yaml", os.lstat, {}
+        thu.mkdir(), hs.write_text(f"moc_gate_output: {_MIEN}\n", encoding="utf-8"), (thu / a).write_text(json.dumps(rb(DONG)), encoding="utf-8")
+
+        def do():   # lý do trượt của nhánh miễn qua ĐÚNG đường vào `goi`; [] = cho miễn
+            if goi != "cli":
+                return [x.rpartition(":")[2] for x in getattr(G(), goi)(*((_MIEN, thu, None) if goi == "kiem_mien" else ({"moc_gate_output": _MIEN}, thu)))]
+            with contextlib.redirect_stdout(io.StringIO()) as ra:
+                rc = G().main(["kiem-ho-so", str(hs)])
+            return [] if rc == 0 else ["readback"] if rc == 1 and "waiver_khong_co_can_cu:readback\n" in ra.getvalue() else [rc, ra.getvalue()]
+        (thu / "khac").write_bytes(b"x"), os.link(thu / "khac", thu / "khac2")
+        bang(do() == [], f"{goi}: doi chung duong — mot readback gan duoc, cap ten chua gan KHONG khop mau khong anh huong: {do()}")
+        (thu / b).write_text(json.dumps(rb(DONG)), encoding="utf-8")
+        bang(do() == ["readback"], f"{goi}: hai readback deu gan duoc: {do()}")
+        os.link(thu / b, thu / "mirror")   # hardlink THẬT, mọi nền: `b` và `mirror` cùng (st_dev, st_ino)
+        kq["hardlink"] = do()
+        os.unlink(thu / "mirror")
+        for sai, seam in _bi_danh(b):
+            (thu / sai).write_bytes(b"x")
+            with seam(thu):
+                kq[f"bi danh {sai[-6:]!r}"] = do()
+            os.unlink(thu / sai)
+        for nhan, gia in (("lstat nem", lambda q: G()._nem(PermissionError(13, "seam", q))), ("st_ino 0", lambda q: os.stat_result((that(q)[0], 0, *that(q)[2:10])))):
+            with patch.object(os, "lstat", lambda q, *x, **k: gia(q) if os.fspath(q) == os.path.join(thu, b) else that(q, *x, **k)):
+                kq[nhan] = do()
+        bang(set(map(tuple, kq.values())) == {("readback",)}, f"{goi}: readback thu hai chua gan ma bi bo khoi phep dem: {kq}")
+
+
+for _i, _g in enumerate(("kiem_mien", "kiem_ho_so", "cli"), 23):
+    CA[f"w{_i}_rb_chua_gan_{_g}"] = lambda g=_g: _rb_chua_gan(g)
+
+
+@ca
+def w26_provenance_chua_gan():   # W04 ở phép đếm THỨ HAI của module ("đúng MỘT provenance", vòng walk): bản thứ hai chưa gắn được ⇒ không đo. Lọc nó đi rồi đếm ra "đúng một" là `passed` nhầm
+    with thu_lk() as (tep, p):
+        shutil.copy(p / "prov.yaml", p / "sub" / "prov2.yaml")
+        ky(G().kiem_tep(tep, p), "not_measured", ["provenance_nhieu"], "hai provenance deu gan duoc")
+        os.link(p / "sub" / "prov2.yaml", p / "sub" / "mirror")
+        ky(G().kiem_tep(tep, p), "not_measured", ["OSError"], "provenance thu hai chua gan (hardlink that)")
 
 
 # ---------------------------------------------------------------- đột biến
@@ -1897,7 +1941,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m21_duong_khong_can_tep", '            if tk in ("passed", "measured") and not teps:\n                vp.append(f"{duong}: duong_khong_tep_danh_gia")\n',
      "", "a203"),
     ("m22_bo_cham_cham", '".." in pp.parts', "False", "a204"),
-    ("m23_bo_symlink_thanh_phan", ' or _loai(p / x) == "l":', ":", "a204"),
+    ("m23_bo_symlink_thanh_phan", " or stat.S_ISLNK(s.st_mode):", ":", "a204"),
     ("m24_measured_khong_duong", 'TOKEN = frozenset({"passed", "measured",', 'TOKEN = frozenset({"passed",', "a205"),
     ("m25_nhan_failed_cho_duong", "                if tt != can:", '                if tt not in (can, "failed"):', "a206"),
     ("m26_chi_tep_dau", "            for t in teps:", "            for t in teps[:1]:", "a207"),
@@ -1942,7 +1986,7 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m57_bo_chot_vong", '    if id(doc) in _dang:\n        raise ValueError(f"vong_tham_chieu tại {duong}")\n', "", "a214"),
     ("m59_nuot_loi_duyet", "os.walk(thu_muc, followlinks=False, onerror=_nem)", "os.walk(thu_muc, followlinks=False)", "a117"),
     ("m60_bo_job_trung_prov", '        ly += ["job_id_trung_provenance"] if q.get("job_id") in P else []\n', "", "a117"),
-    ("m61_nhan_nhieu_readback", "    if len(rb) != 1:\n        return [\"readback\"]", "    if not rb:\n        return [\"readback\"]", "a209"),
+    ("m61_nhan_nhieu_readback", " or len(rb) != 1:", " or not rb:", "a209"),
     ("m62_bo_so_tong_job", '    if d["moc"] != (moc_tu, so_pass, n):', '    if d["moc"][:2] != (moc_tu, so_pass):', "a110"),
     ("m63_bo_so_trang_thai_tong", '    if d["moc"] != (moc_tu, so_pass, n):', '    if d["moc"][1:] != (so_pass, n):', "a110"),
     ("m64_bo_ve_hai_ket_luan", 'if j["conclusion"] != "success" and j["tt"] != "failed":', 'if j["tt"] == "passed" and j["conclusion"] != "success":', "a113"),
@@ -1951,17 +1995,17 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m67_dau_tep_63_hex", 'sha256 ([0-9a-f]{64})\\)")', 'sha256 ([0-9a-f]{63,64})\\)")', "a103"),
     ("m68_bo_thieu_moc", '    if so_moc == 0:\n        ly.append("thieu_moc")\n', "    if False:\n        pass\n", "a103"),
     ("m69_bo_job_lap_skip", '            ly += ["job_lap"] if int(s[1]) in kq["jobs"] or int(s[1]) in kq["skip"] else []\n', "", "a103"),
-    ("m70_bo_ly_do_symlink_thu_muc", "for t in thu + tep if _loai", "for t in tep if _loai", "a116"),
+    ("m70_bo_ly_do_symlink_thu_muc", "for t in thu + tep if stat", "for t in tep if stat", "a116"),
     ("m71_goc_symlink", "    if thu_muc.is_symlink() or not thu_muc.is_dir():\n        return None, (", "    if not thu_muc.is_dir():\n        return None, (", "a116"),
     ("m72_checkout_skip_ngoai_job_skip", ' and c.get("job_id") in skip_p', "", "a114"),
     ("m73_bo_tap_skip", '    if set(d["skip"]) != skip_p:\n        ly.append("tap_skip_lech")\n', "", "a107"),
     ("m74_bo_failed_truoc", '        return "failed", []\n', "        pass\n", "a101"),
     ("m75_nhieu_url", "if isinstance(gia_tri, str) else []) != 1:", "if isinstance(gia_tri, str) else []) < 1:", "a209"),
-    ("m76_readback_symlink", '_loai(thu_muc / n) == "f"]', '_loai(thu_muc / n) in ("f", "l")]', "a209"),
+    ("m76_readback_symlink", "if s and stat.S_ISREG(s.st_mode)]", "if s and (stat.S_ISREG(s.st_mode) or stat.S_ISLNK(s.st_mode))]", "a209"),
     ("m77_readback_hong_thanh_dat", '        return ["doc_readback"]', "        return []", "a209"),
     ("m78_bo_nhanh_head", "    if (m[1] != head) if head is not None else (m[1] not in gia_tri):", "    if m[1] not in gia_tri:", "a209"),
     ("m79_nhan_tuyet_doi", 'if pp.is_absolute() or ".." in pp.parts', 'if ".." in pp.parts', "a204"),
-    ("m80_bo_is_file", '    return p if _loai(p) == "f" else None', "    return p", "a204"),
+    ("m80_bo_is_file", "    return p if s and stat.S_ISREG(s.st_mode) else None", "    return p", "a204"),
     ("m81_bo_dinh_dang", '            vp.append(f"{duong}: dinh_dang_loi_khai")\n            continue', "            continue", "a203"),
     ("m82_token_am_la_hop_le", '        if tk in ("not_measured", "skipped", "not_run"):\n            continue\n',
      '        if tk in ("not_measured", "skipped", "not_run"):\n            hop_le = True\n            continue\n', "a212"),
@@ -1988,8 +2032,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ("m103_khoa_khong_chuoi", "any(isinstance(k, str) and RE_KHOI_LANDED", "any(RE_KHOI_LANDED", "a215"),
     ("m104_khoi_khong_mapping", "RE_KHOI_LANDED.fullmatch(k) and isinstance(v, dict) and v.get", "RE_KHOI_LANDED.fullmatch(k) and v.get", "a215"),
     ("m105_goc_ho_so_symlink", '".." in pp.parts or p.is_symlink():', '".." in pp.parts:', "a215"),
-    ("m106_readback_thu_muc", '_loai(thu_muc / n) == "f"]', '_loai(thu_muc / n) != "l"]', "a215"),
-    ("m107_goc_readback_symlink", "          if not thu_muc.is_symlink() else [])", "          if True else [])", "a215"),
+    ("m106_readback_thu_muc", "if s and stat.S_ISREG(s.st_mode)]", "if s and not stat.S_ISLNK(s.st_mode)]", "a215"),
+    ("m107_goc_readback_symlink", "(_ten(thu_muc) if not thu_muc.is_symlink() else {})", "(_ten(thu_muc) if True else {})", "a215"),
     ("m108_readback_khong_mapping", 'if not isinstance(d, dict) or d.get("html_url")', 'if d.get("html_url")', "a215"),
     ("m109_user_khong_mapping", 'if not (isinstance(d.get("user"), dict) and d["user"]', 'if not (d["user"]', "a215"),
     ("m110_failed_tinh_hop_le", '        if tk != "failed" and len(vp) == truoc:', "        if len(vp) == truoc:", "a216"),
@@ -2049,25 +2093,28 @@ DOT_BIEN += (   # wp1553 r3 (`ops/specs/wp1553-r3.md` mục 5.1, bảng mục 10
     ("w_k2_khoi_phuc_chi_yaml", 'if t.endswith(".yaml") or not symlink_hop_le(', 'if t.endswith(".yaml") or t in thu and not symlink_hop_le(', "w01"),
     ("w_k2_yaml_theo_v", 'if t.endswith(".yaml") or not symlink_hop_le(', "if not symlink_hop_le(", "w01"),
     ("w_k2_loai_nem_khi_khong_mo_duoc", "    with contextlib.suppress(OSError, ValueError):", "    with contextlib.suppress(ValueError):", "w20"),
-    ("w_loai_bo_chot_vang", "    return s and (", "    return (", "w20"),
     ("w_k2_chan_moi_symlink", 'if t.endswith(".yaml") or not symlink_hop_le(', "if True or not symlink_hop_le(", "w01"),
     ("w_k2_quen_thu_muc_chua", "g.relative_to(thu_muc).as_posix(), os.readlink", '"", os.readlink', "w01"),
     ("w_k2_tra_dich_theo_nen", "lambda n: _tep_trong(thu_muc, n) is not None, sep=", "lambda n: (thu_muc / n).is_file(), sep=", "w01"),
-    ("w_k2_chi_danh_sach_thu_muc", "for t in thu + tep if _loai", "for t in thu if _loai", "w02"),
-    ("w_k2_phan_loai_bang_is_dir", 'if _loai(g / t) == "l"}', 'if not (g / t).is_dir() and _loai(g / t) == "l"}', "w03"),
+    ("w_k2_chi_danh_sach_thu_muc", "for t in thu + tep if stat", "for t in thu if stat", "w02"),
+    ("w_k2_phan_loai_bang_is_dir", "if stat.S_ISLNK(m[t].st_mode)}", "if not (g / t).is_dir() and stat.S_ISLNK(m[t].st_mode)}", "w03"),
     ("w_k2_loai_theo_stat", "        return os.lstat(p)", "        return os.stat(p)", "w03"),
-    ("w_mien_quay_ve_glob", '[thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f"readback-*issuecomment-{urls[0]}.json") and',
-     '[thu_muc / n for n in (q.name for q in thu_muc.glob(f"readback-*issuecomment-{urls[0]}.json")) if', "w05"),
-    ("w_mien_khop_khong_phan_biet", 'fnmatch.fnmatchcase(n, f"readback', 'fnmatch.fnmatchcase(n.casefold(), f"readback', "w05"),
-    ("w_mien_luon_rong", "          if not thu_muc.is_symlink() else [])", "          if False else [])", "w06"),
-    ("w_tep_trong_bo_ten_nguyen_van", 'if x not in _ten(p) or _loai(p / x) == "l":', 'if _loai(p / x) is None or _loai(p / x) == "l":', "w07"),
+    ("w_mien_quay_ve_glob", "(_ten(thu_muc) if not thu_muc.is_symlink() else {}).items() if fnmatch.fnmatchcase(n, mau)}",
+     "((q.name, _lstat(q)) for q in thu_muc.glob(mau))}", "w05"),
+    ("w_mien_khop_khong_phan_biet", "fnmatch.fnmatchcase(n, mau)", "fnmatch.fnmatchcase(n.casefold(), mau.casefold())", "w05"),
+    ("w_mien_luon_rong", "(_ten(thu_muc) if not thu_muc.is_symlink() else {})", "(_ten(thu_muc) if False else {})", "w06"),
+    ("w_tep_trong_bo_ten_nguyen_van", "if not (s := _ten(p).get(x)) or", "if not (s := _lstat(p / x)) or", "w07"),
     ("w_tep_trong_tu_choi_cham", "if pp.is_absolute() or", 'if pp.is_absolute() or t.startswith("./") or', "w07"),
     ("w_ho_so_vong_qua_tep_trong", "if (p := _tep_trong(thu_muc, t)) is None:", "if (p := thu_muc / t if (thu_muc / t).is_file() else None) is None:", "w07"),
     ("w_ho_so_thu_muc_theo_nen", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w09"),
     ("w_ho_so_thu_muc_theo_nen_api", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w08"),
-    *((f"w_dung_muc_bo_rang_buoc_{c}", "if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)", "if s)", c) for c in ("w13", "w14", "w15", "w16", "w17", "w18", "w19", "w21", "w22")),   # W01: MỘT phép bỏ ràng buộc, đo RIÊNG trên ca của từng đường vào
+    *((f"w_dung_muc_bo_rang_buoc_{c}", "if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)", "if s)", c) for c in ("w13", "w14", "w15", "w16", "w17", "w18", "w19", "w21", "w22", "w26")),   # W01: MỘT phép bỏ ràng buộc, đo RIÊNG trên ca của từng đường vào
     ("w_dung_muc_nhan_dinh_danh_0", "if s and s.st_ino and dem[", "if s and dem[", "w22"),
-    ("w_dung_muc_walk_bo_chot", "        if not _ten(g).issuperset(thu + tep):", "        if False:", "w19"),
+    ("w_dung_muc_walk_bo_chot", "g, m = Path(goc), _ten(goc)", "g, m = Path(goc), {t: _lstat(os.path.join(goc, t)) for t in thu + tep}", "w19"),   # walk tra từng tên theo nền, không qua danh mục
+    ("w_walk_loc_chua_gan", "if None in map(m.get, thu + tep):", "thu[:], tep = ([t for t in x if m.get(t)] for x in (thu, tep))\n        if False:", "w26"),
+    *((f"w_rb_{k}_{c}", cu, moi, c) for c in ("w23", "w24", "w25") for k, cu, moi in (   # W04: hai cách quay về "chưa gắn = vắng", đo RIÊNG trên ca của từng đường vào
+        ("bo_chot_chua_gan", "    if None in m.values() or len(rb) != 1:", "    if len(rb) != 1:"),
+        ("coi_chua_gan_la_vang", "    return {n: s if n in gan else None for n, s in st.items()}", "    return {n: s for n, s in st.items() if n in gan}"))),
     ("w_module_sep_co_dinh", "is not None, sep=MODULE_SEP)]", 'is not None, sep="/")]', "w10"),
     ("w_v_bo_doi_cheo", '        dich = dich.replace("\\\\", "/")', "        pass", "w11"),
     ("w_v_doi_vo_dieu_kien", '    if sep == "\\\\":\n', "    if True:\n", "w11"),

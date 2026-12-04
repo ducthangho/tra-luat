@@ -128,22 +128,18 @@ def _lstat(p):
 def _ten(thu_muc):
     """HÀM DUY NHẤT tra tên (wp1553 r3 mục 3.3.2): tên NGUYÊN VĂN các mục của `thu_muc`, từ MỘT lần liệt kê. Người gọi so chuỗi CHÍNH XÁC với kết quả
     này thay vì để hệ tệp tự phân giải một tên (Windows: hoa/thường, dấu chấm hay khoảng trắng cuối). Không liệt kê được ⇒ không có tên nào.
-    CHỈ trả tên GẮN với đúng một mục (review lượt 1 W01): nền `lstat` được nó VÀ không tên nào khác của thư mục được nền đưa tới cùng mục (`st_dev`,
-    `st_ino`). Win32 mở `x.` ra mục `x`: có cả hai thì loại CẢ HAI, không đoán tên nào thật. Không so chữ, không chuẩn hoá. Hệ quả: hai tên hardlink
-    cùng một tệp trong một thư mục cũng bị loại; nền không cấp định danh (`st_ino` 0) thì không tên nào gắn được (đều fail-closed)."""
+    Trả DANH MỤC THÔ {tên: `lstat` | None}, BA trạng thái (review lượt 2 W04): tên vắng khỏi danh mục = không có · None = CÓ mà CHƯA GẮN được với
+    đúng một mục · `lstat` = gắn được (W01: nền `lstat` được nó VÀ không tên nào khác của thư mục được nền đưa tới cùng mục `st_dev`, `st_ino`). Win32
+    mở `x.` ra mục `x`: có cả hai thì CẢ HAI là None, không đoán tên nào thật; hai tên hardlink cùng thư mục và nền không cấp định danh (`st_ino` 0)
+    cũng None. Người gọi KHÔNG được coi None là vắng trước một phép đếm, và lấy loại mục từ CHÍNH `lstat` này (không `lstat` lần hai theo tên)."""
     try:
         st = dict.fromkeys(os.listdir(thu_muc))
     except (OSError, ValueError):
-        return frozenset()
+        return {}
     st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
     dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values() if s)
-    return frozenset(n for n, s in st.items() if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)
-
-
-def _loai(p):
-    """Loại của CHÍNH mục `p` theo `lstat`, không hỏi đích: `l` symlink · `f` tệp thường · None vắng hoặc loại khác."""
-    s = _lstat(p)
-    return s and ("l" if stat.S_ISLNK(s.st_mode) else "f" if stat.S_ISREG(s.st_mode) else None)
+    gan = frozenset(n for n, s in st.items() if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)
+    return {n: s if n in gan else None for n, s in st.items()}
 
 
 def chon_provenance(thu_muc, run, attempt, head):
@@ -155,10 +151,10 @@ def chon_provenance(thu_muc, run, attempt, head):
     if thu_muc.is_symlink() or not thu_muc.is_dir():
         return None, (["symlink"] if thu_muc.is_symlink() else []) + ["provenance_0"]
     for goc, thu, tep in os.walk(thu_muc, followlinks=False, onerror=_nem):
-        g = Path(goc)   # followlinks=False: KHÔNG đi vào thư mục symlink
-        if not _ten(g).issuperset(thu + tep):   # W01: `lstat`, `readlink` và lần đọc dưới đây đi theo TÊN ⇒ tên nào không gắn được với đúng một mục thì không đo
+        g, m = Path(goc), _ten(goc)   # followlinks=False: KHÔNG đi vào thư mục symlink
+        if None in map(m.get, thu + tep):   # W01: `readlink` và lần đọc dưới đây đi theo TÊN ⇒ tên nào không gắn được với đúng một mục thì không đo
             _nem(OSError(goc))
-        lk = {t for t in thu + tep if _loai(g / t) == "l"}
+        lk = {t for t in thu + tep if stat.S_ISLNK(m[t].st_mode)}
         ly += ["symlink" for t in sorted(lk) if t.endswith(".yaml") or not symlink_hop_le(
             g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]
         for p in (g / t for t in sorted(tep) if t.endswith(".yaml") and t not in lk):
@@ -295,21 +291,21 @@ def _tep_trong(thu_muc, t):
     """Tệp trích `t` tương đối `thu_muc`: cấm tuyệt đối, thành phần `..`, symlink ở mọi thành phần; phải là tệp thường. `./tệp` HỢP LỆ
     (PurePosixPath bỏ thành phần `.`; review mã r9 lượt 6 L03). Mỗi thành phần phải có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha
     (`_ten`): `X/…`, `x./…` không được nền phân giải hộ sang tệp mang tên khác."""
-    pp, p = PurePosixPath(t), Path(thu_muc)
+    pp, p, s = PurePosixPath(t), Path(thu_muc), None
     if pp.is_absolute() or ".." in pp.parts or p.is_symlink():
         return None
     for x in pp.parts:
-        if x not in _ten(p) or _loai(p / x) == "l":
+        if not (s := _ten(p).get(x)) or stat.S_ISLNK(s.st_mode):
             return None
         p = p / x
-    return p if _loai(p) == "f" else None
+    return p if s and stat.S_ISREG(s.st_mode) else None
 
 
 def _thu_muc_dung_ten(thu_muc):
     """Thư mục provenance SUY từ tên hồ sơ chỉ dùng được khi tên ấy có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha; không thì trả một đường dẫn
     mang NUL (không nền nào phân giải được) ⇒ mọi chốt phía sau xử nó như thư mục vắng."""
     p = Path(thu_muc)
-    return p if p.name in _ten(p.parent) else p / "\0"
+    return p if _ten(p.parent).get(p.name) else p / "\0"
 
 
 def kiem_mien(gia_tri, thu_muc, head):
@@ -317,9 +313,10 @@ def kiem_mien(gia_tri, thu_muc, head):
     if len(urls := RE_URL.findall(gia_tri) if isinstance(gia_tri, str) else []) != 1:
         return ["url"]
     url, thu_muc = RE_URL.search(gia_tri)[0], Path(thu_muc)
-    rb = ([thu_muc / n for n in _ten(thu_muc) if fnmatch.fnmatchcase(n, f"readback-*issuecomment-{urls[0]}.json") and _loai(thu_muc / n) == "f"]
-          if not thu_muc.is_symlink() else [])   # tên từ `_ten`, khớp PHÂN BIỆT hoa/thường trên mọi nền; thư mục vắng/tệp ⇒ rỗng
-    if len(rb) != 1:
+    mau = f"readback-*issuecomment-{urls[0]}.json"   # khớp PHÂN BIỆT hoa/thường trên mọi nền; thư mục vắng/tệp ⇒ rỗng
+    m = {n: s for n, s in (_ten(thu_muc) if not thu_muc.is_symlink() else {}).items() if fnmatch.fnmatchcase(n, mau)}
+    rb = [thu_muc / n for n, s in m.items() if s and stat.S_ISREG(s.st_mode)]
+    if None in m.values() or len(rb) != 1:   # W04: tên KHỚP MẪU mà chưa gắn được ⇒ từ chối TRƯỚC phép đếm; không coi nó là vắng
         return ["readback"]
     try:
         d = json.loads(rb[0].read_bytes().decode())

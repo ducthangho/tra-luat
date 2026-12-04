@@ -23,8 +23,8 @@ executor_session: 'phien Claude cloud moi do dieu phoi tao (create_session) sau 
 executor_ghi_chu: 'Vi tu V dung chung + D2b H1-H5 trong .claude/dev/packet_loop.py, module trong ops/gate_output_doi_chieu.py; ca theo muc 5 dac ta r3'
 leased_at_utc: '2026-12-03T05:55:55Z'
 heartbeat_at: '2026-12-03T05:55:55Z'
-lease_until: '2026-12-06T05:55:55Z'
-lease_expires_at_utc: '2026-12-06T05:55:55Z'
+lease_until: '2026-12-04T08:59:48Z'
+lease_expires_at_utc: '2026-12-04T08:59:48Z'
 role: executor
 provider: claude
 executor: claude
@@ -114,3 +114,11 @@ prohibited_actions:
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'
 da_bi_thay_the: wp1553-r3-g2-codex-20261204
 da_bi_thay_the_ghi_chu: 'Doi executor sang Codex theo chu kho (#1553 issuecomment-7403741277); bia mo hai chieu cung commit voi lease g2. Executor Claude da dung o 9e1e3cb, khong commit them.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-06T05:55:55Z'
+  han_moi_utc: '2026-12-04T08:59:48Z'
+  chi_thi: 'Chu kho trong phien dieu phoi 04-12 ~08:58Z, nguyen van: "Cho dung va rut lease cac phien wp1553 thuoc dispatcher nay"; ghi ho #1553 issuecomment-7406692250.'
+  ly_do: 'DUNG packet theo lenh chu kho, KHONG phai land. Ung vien 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 chua push, chua review du. lease g1 da bi thay the boi g2 tu 06:45Z 04-12 (bia mo hai chieu); rut han de khong con lease nao cua wp1553 song.'
+  vi_sao_khong_dung_bia_mo: 'Chua co lease ke nhiem cho write set nay luc rut.'
+  nguoi_rut: 'phien dieu phoi Claude session_015GtxrYsNDbfLo32S39f5uY'
+  nghiem_thu: 'ai-dang-giu cac duong dan write set sau han moi phai ra NGUOI_GIU 0.'

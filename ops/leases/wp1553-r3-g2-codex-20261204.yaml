@@ -24,8 +24,8 @@ executor_session: 'Codex CLI do phien dieu phoi goi qua .claude/dev/launcher.py 
 executor_ghi_chu: 'Lam not luot 5 theo PROMPT-EXECUTOR-KE.md (sha256 e17dc008dbfa3216c1fbcfc3c5ba72957179410653bf38ef4eec9409eed9f5e6, nhanh claude/handoff-wp1553-r3-9e1e3cb @ a7a110a): buoc 7 day du + doi chieu bon moc, buoc 4, do lai chap chon, hoan tat handoff luot 5. Chi them ca vao tep test module neu buoc 7 con dot bien song khong tuong duong'
 leased_at_utc: '2026-12-04T06:45:00Z'
 heartbeat_at: '2026-12-04T06:45:00Z'
-lease_until: '2026-12-07T06:45:00Z'
-lease_expires_at_utc: '2026-12-07T06:45:00Z'
+lease_until: '2026-12-04T08:59:48Z'
+lease_expires_at_utc: '2026-12-04T08:59:48Z'
 role: executor
 provider: openai_codex
 executor: openai_codex
@@ -99,3 +99,11 @@ prohibited_actions:
 - sua_ci_yml
 - doi_chu_L8
 land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (E5); dieu phoi merge khi kiem-merge rc=0'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-07T06:45:00Z'
+  han_moi_utc: '2026-12-04T08:59:48Z'
+  chi_thi: 'Chu kho trong phien dieu phoi 04-12 ~08:58Z, nguyen van: "Cho dung va rut lease cac phien wp1553 thuoc dispatcher nay"; ghi ho #1553 issuecomment-7406692250.'
+  ly_do: 'DUNG packet theo lenh chu kho, KHONG phai land. Ung vien 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0 chua push, chua review du. run Codex d082d3fd tu dung 07:15Z (sandbox chan socket o buoc 4); khong commit nao sau 9e1e3cb.'
+  vi_sao_khong_dung_bia_mo: 'Chua co lease ke nhiem cho write set nay luc rut.'
+  nguoi_rut: 'phien dieu phoi Claude session_015GtxrYsNDbfLo32S39f5uY'
+  nghiem_thu: 'ai-dang-giu cac duong dan write set sau han moi phai ra NGUOI_GIU 0.'

@@ -1,3 +1,50 @@
+# ★ (chưa phát hành) — packet #1604 LLM-TU-NOI-BAO-GOM r1: từ nối "bao gồm"/"gồm" và các dạng gặp trong kho nền
+
+Đặc tả `ops/specs/llm-tu-noi-bao-gom-r1.md`, lease `ops/leases/llm-tu-noi-bao-gom-r1-g1-claude.yaml`. Không bump VERSION.
+- `tl llm-khai-niem` nhận từ nối định nghĩa `là`, `bao gồm`, `gồm` (từ nối sớm nhất ngoài ngoặc); mỗi khái niệm có trường
+  `tu_noi` (kết quả cũ không có ⇒ `"là"`).
+- Nhận `X: là …`, `X: Là …`, `X bao gồm: …`, `X, gồm: …`; thuật ngữ bọc trọn trong một cặp ngoặc kép; câu dẫn biến thể (thiếu
+  dấu phẩy, "một số", "văn bản này", "luật này"); dấu thanh tách rời (chuẩn hoá NFC); nháy lửng `’` giữa hai chữ.
+- Khoản không có từ nối, hoặc ranh giới khoản không xác định được ⇒ rc 2 TRƯỚC khi gọi model (trước đây gọi model rồi rc 5).
+- Căn cứ: quét 558 văn bản kho nền (222 có Điều giải thích từ ngữ, 2.371 khoản) không gọi model.
+- r2 (sau cross-review Codex lượt 1, đặc tả `ops/specs/llm-tu-noi-bao-gom-r2.md`): "không/chưa (bao) gồm" là phủ định trong
+  thuật ngữ, không phải từ nối; phần đầu khoản đường thô chỉ khép tại "là"; `tu_noi` rỗng khai tường minh bị lệch (không thành
+  "là"); tiền kiểm đòi hai vế khác rỗng (cùng hàm với phép so); đường `.txt` chuẩn hoá NFC trước khi đọc số Điều.
+- r3 (sau cross-review Codex lượt 2, đặc tả `ops/specs/llm-tu-noi-bao-gom-r3.md`): bỏ danh sách phủ định — "gồm"/"bao gồm"
+  đứng đầu mà cùng câu còn từ nối khác ngoài ngoặc ⇒ mơ hồ, dừng trước model (quét tuyến tính); dạng `: là`/`,là` không khép
+  phần đầu khoản; vế chỉ có dấu câu là vế thiếu; chốt trước model gom vào `chot_truoc_model`.
+- r4 (sau Review Rescue Checkpoint lượt 3, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r4.md`): "gồm"/"bao gồm" chỉ
+  nhận khi là token từ nối duy nhất ngoài ngoặc ở phần đầu khoản (kho nền: 69/76 khoản vẫn nhận); hậu tố `là:` không khép
+  phần đầu; nhãn điểm không tính là nội dung vế phải. Nợ có sẵn (packet riêng): tiêu đề Điều NFD trên đường `<số hiệu>`.
+- Sau cross-review Codex lượt 4 (cùng đặc tả r4): khoản .docx đo vế phải trên chữ điểm đọc từ cấu trúc, không đoán ngược nhãn
+  bằng mẫu — nhãn `%2`/`%1%2)` cộng điểm toàn dấu câu nay bị chặn, điểm chỉ có giá trị `1.5.` không còn bị chặn oan; thêm ca
+  selftest đường `<số hiệu>` thân NFD (bỏ dòng NFC của đường này ⇒ ca đỏ, đã đo trên bản sao).
+- r5 (sau Review Rescue Checkpoint thứ hai, lượt 5, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r5.md`): NFC, văn bản
+  rỗng, ngân sách/ký tự và chốt trước model gom một hàm `llm_route.van_ban_truoc_model`; số Điều đọc từ tiêu đề tự NFC; token
+  từ nối trong cụm trích dẫn không được đếm (có ca khoá). Nợ đã khai: nhãn gõ tay dạng chữ trong điểm .docx đánh số tự động.
+- r6 (sau Review Rescue Checkpoint thứ ba, lượt 6, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r6.md`): thêm ca vượt
+  ngân sách đo đúng lý do. Nợ đã khai mở rộng: bộ chọn Điều NFD trên đường `<số hiệu>` áp cho mọi từ nối (sửa ở packet riêng
+  ngay sau #1604); nhãn gõ tay mọi dạng (chữ/số, nhiều cấp) trong điểm .docx đánh số tự động.
+- Sau cross-review Codex lượt 7 (cùng đặc tả r6): prompt bỏ qua từ nối trong cụm ngoặc kép như bộ so; chữ "Là" thật ở đầu
+  định nghĩa không còn bị cắt (chuẩn hoá phân biệt hoa thường như trước #1604; phép so chỉ thử bỏ từ nối lặp khi bản nguyên
+  vẹn lệch); khoá tab giữa "bao" và "gồm".
+- Sau cross-review Codex lượt 8 (cùng đặc tả r6): bỏ từ nối lặp ở đầu định nghĩa chỉ còn MỘT chỗ (phép so) và đúng MỘT lần
+  — `là Là tài liệu.` không còn qua nhờ hai lần cắt nối tiếp, chữ thật sau `: Là` không bị cắt trước khi so; vế trái khoản
+  .docx chỉ là một nhãn điểm (`a.`, `(a)`, `a.a.`) bị chặn trước model.
+- r7 (sau cross-review Codex lượt 9, chủ kho bảo xử lý, trần nâng lên 11; đặc tả `ops/specs/llm-tu-noi-bao-gom-r7.md`):
+  vế trái khoản .docx là giá trị số (`-3`, `+2`, `(1.5)`, `(1,5)`) không còn bị coi là nhãn điểm — nhãn `1.`, `(1)`, `1)` vẫn
+  chặn; nháy lửng U+2019 giữa hai chữ trong tên (`O’Là`, `G’Gồm`) không còn tạo token từ nối giả khi đếm.
+- Sau cross-review Codex lượt 10 (lời gọi 11/11, cùng đặc tả r7): ngoại lệ giá trị số chỉ nhận ĐÚNG MỘT dấu thập phân —
+  nhãn nhiều cấp `(1.1.2)` lại bị chặn; `bao gồm` dính sau dấu ngoài danh sách (`)bao gồm`, `;bao gồm`) không còn bị tách ở
+  hậu tố `gồm` mà bị chặn trước model; khoá `,bao gồm` viết liền bằng ca + đột biến.
+  Đặc tả lên r8 (`ops/specs/llm-tu-noi-bao-gom-r8.md`): chủ kho nâng trần thêm một lời gọi Codex xác nhận (12).
+- Sau cross-review Codex lượt 11 (lời gọi 12/12, cùng đặc tả r8): vế trái chỉ gồm chữ số và dấu nhãn mà không phải giá
+  trị số là nhãn ở mọi cấp, có hay không dấu kết (`1.1.2`, `1-1-2`); chốt hậu tố `gồm` của `bao gồm` dùng đúng quy tắc của
+  `_RE_LA` (chỉ `bao` thường, nháy lửng trong `O’bao` thuộc từ) nên không còn chặn nhầm tên kết bằng `Bao`/`O’bao`.
+- r9 (Review Rescue Checkpoint sau lời gọi 12/12, chủ kho chọn; đặc tả `ops/specs/llm-tu-noi-bao-gom-r9.md`): nhận bản trên,
+  không gọi Codex thêm. Nợ đã khai: nhãn nhiều cấp lẫn chữ (`1.a`) ở vế trái vẫn được tính là thuật ngữ, và các hình dạng
+  hẹp còn lại của hai lớp "nhãn hay thuật ngữ" và "biên từ nối".
+
 # ★ (chưa phát hành) — packet #1525 LLM-KHOAN-DOCX r1: ranh giới khoản từ cấu trúc danh sách .docx
 
 Đặc tả `ops/specs/llm-khoan-docx-r1.md`, lease `ops/leases/llm-khoan-docx-r1-g1-claude.yaml`. Không bump VERSION.

@@ -6,9 +6,9 @@
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
   "file_count": 187,
-  "total_bytes": 9584707,
-  "package_hash": "5efeb4b53660aa207d54e1312ed41b58a91db8ff2d471dd20c6569d4d8396f41",
-  "content_hash": "5efeb4b53660aa207d54e1312ed41b58a91db8ff2d471dd20c6569d4d8396f41",
+  "total_bytes": 9611378,
+  "package_hash": "31423e7b910fa5d4f32245c3d6e75aed55ab71739925acbafc52d54fa30fe444",
+  "content_hash": "31423e7b910fa5d4f32245c3d6e75aed55ab71739925acbafc52d54fa30fe444",
   "required_missing": [],
   "files": [
     {
@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size": 1144571,
-      "sha256": "e7e0d06c55941238286d5c70573ec811ef8350928eee6e3056df80ae37b12a9a"
+      "size": 1150944,
+      "sha256": "322c5067fb6a0d64b073859b5765ce9cd2d8c99a8fb24dd3a9506ae0ce4da7bb"
     },
     {
       "path": "CONTEXT.md",
@@ -793,8 +793,8 @@
     },
     {
       "path": "scripts/tl_core/llm_route.py",
-      "size": 134524,
-      "sha256": "a6f73f6f6f733682836da7e9d9724244458e85869cd4ef379cdf2c12f6745d20"
+      "size": 148204,
+      "sha256": "bb2facd47b93a59bd842b28b12235e196c431cfa36bb9cc0c3b5911d59b2ac44"
     },
     {
       "path": "scripts/tl_core/lookup_ops.py",
@@ -818,8 +818,8 @@
     },
     {
       "path": "scripts/tl_core/ops_misc.py",
-      "size": 198212,
-      "sha256": "86e62aaa383324599fbb78486567eb5bba153d7ec2861bc5d6c81a298dc2652f"
+      "size": 198242,
+      "sha256": "c91b043b323363dc194ba80b2dc38efe2c05352a5fccffad66aab6ad192fb2a5"
     },
     {
       "path": "scripts/tl_core/profile_env.py",
@@ -888,8 +888,8 @@
     },
     {
       "path": "scripts/tl_selftest.py",
-      "size": 2296570,
-      "sha256": "07a6f8bf7bdd21a8086795878004f1b285098a96abbaba99bb2bea1e615e9659"
+      "size": 2303158,
+      "sha256": "b0e79cf76226c106b9428ee00f8ded6e7385042113128293bb9d6a95bb067cc6"
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",

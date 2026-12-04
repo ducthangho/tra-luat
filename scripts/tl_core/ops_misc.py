@@ -3068,6 +3068,7 @@ def cmd_llm_khai_niem(a) -> int:
             if lr.vuot_ngan_sach(_tho):   # r36 (lượt 36): đo trên chữ GỐC (trước khi bỏ biên), cùng chốt với văn bản
                 print(f"[tl] {a.tep}: {lr.vuot_ngan_sach(_tho)} — khong goi model", file=sys.stderr)
                 return 2
+            # #1604 r5 (lượt 5 F2): NFC gom về `lr.van_ban_truoc_model`; số Điều đọc qua `lr.so_dieu_tu_tieu_de` (tự NFC).
             van_ban = _tho.strip(" \t\r\n")
         except UnicodeError as e:   # F12: tệp mã cũ ⇒ rc 2 kèm hướng dẫn, không traceback
             print(f"[tl] {a.tep} khong phai UTF-8 ({type(e).__name__}) — luu lai duoi dang UTF-8", file=sys.stderr)
@@ -3102,14 +3103,12 @@ def cmd_llm_khai_niem(a) -> int:
             if dong.startswith("[tl] canonical:") or "DỰ THẢO" in dong or "[markup]" in dong:
                 print(dong, file=sys.stderr)
         nguon_vb = f"tl extract {so_hieu} --dieu {dieu}"
-    if not van_ban:
-        print("[tl] van ban rong", file=sys.stderr)
+    # #1604 r5 (lượt 5 F2): NFC · rỗng · ngân sách/ký tự (r35, #1525 r18) · chốt trước model (§2.7) gom MỘT hàm của
+    # llm_route để bộ đột biến đo được; văn bản trả về là văn bản đưa model và đem so.
+    van_ban, _chan = lr.van_ban_truoc_model(van_ban, khoan_ct)
+    if _chan:
+        print(f"[tl] {_chan}", file=sys.stderr)
         return 2
-    if khoan_ct is None:
-        _la = lr.vuot_ngan_sach(van_ban) or lr.ky_tu_ngoai_danh_sach(van_ban)   # r35 (lượt 34): ngân sách đọc cũng chặn trước model
-        if _la:   # #1525 r18 (lượt 17 T2): ký tự ngoài danh sách cho phép ⇒ dừng TRƯỚC khi gọi model
-            print(f"[tl] van ban co {_la} — khong doc an toan duoc, khong goi model", file=sys.stderr)
-            return 2
     if getattr(a, "out", None) and Path(a.out).is_dir():   # lượt 2 N5: kiểm đích TRƯỚC khi tiêu token
         print(f"[tl] --out {a.out} la thu muc — can duong dan tep", file=sys.stderr)
         return 2

@@ -1,0 +1,123 @@
+# HO SO LAND — PR #1609 (wp1561 r5 g3, Packet Issue #1561, Mission #1172): loi OOS-01 canh-tuoi-audit.
+# Khuon: ops/land/pr1618-ci-don-ref-land-evidence.yaml. Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7; moc gate §10.2.2; ADR-0060 M7/M8/M9.
+#
+# TRANG THAI: merged (764b59d), landed TRUE tren CHINH merge SHA. ci.yml push master 47265068063 attempt 1 tren 764b59d: 39/39 job success,
+#   bon moc §10.2.2 measured passed (run, checkout 39/39, workflow definition qua wd-run 47270364619, gate output qua danh-gia 47269879357).
+# NHAN: measured / loi_khai_co_neo / thuat_lai / not_measured.
+# Readback tho: ops/land/pr1609-wp1561-provenance/ (SHA256SUMS kem). REST GET qua proxy phien, 2026-12-04T04:5xZ–05:1xZ.
+
+schema_version: 1
+# ---- TRUONG CHUAN PROTOCOL §7
+provider: claude
+role: land_operator
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+session_id: https://claude.ai/code/session_015Gtxrc7FyN7pfoD4bfrbsW
+packet: wp1561
+revision: 5
+generation: 3
+lease_cuoi: wp1561-r5-g3-codex
+spec_path: ops/specs/wp1561-r1/SPEC.md
+spec_ref: refs/heads/ops/wp1561-r1@2148ba98d420b75b3b20d349307313f9d8451ae0
+spec_hash: 5d8afb45d77a75a456287685d9ec3c8434187ba99135f6b649b624033b4c4eae
+base_sha: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+authorized_head_sha: 13e928640ed67a62c38ce8fabd185108a419d76f
+authorized_head_tree: 38b1d1524c3ce3027e6299f31b3e180d9178496f
+approver: ducthangho
+authorization_url: https://github.com/ducthangho/tra-luat/pull/1609#issuecomment-7383705114
+authorization_ghi_chu: >-
+  measured — kiem-merge/audit.json: comment 7383705114 cua ducthangho (OWNER), schema human_exact_head_audit.v1, reviewed_sha 13e9286,
+  reviewed_tree 38b1d152, spec_sha256 5d8afb45, verdict approve, open_findings []. Dong `windows: 13e9286… mien` o comment 7395016688
+  (kiem-merge/chu-kho.json). Chu kho tu bo draft (04:00Z) va tu bam merge (04:14:14Z).
+kiem_merge: >-
+  measured — kiem-merge/kiem-merge.out: rc 0, "ĐỦ ĐIỀU KIỆN MERGE trên 13e928640ed67a62c38ce8fabd185108a419d76f" (2026-12-03T23:46Z),
+  ma cong packet_loop.py tu origin/master (sha256 4493266d…); dau vao va SHA256SUMS trong kiem-merge/.
+review:
+  dac_ta: 'spec r5 hash 5d8afb45, 5 luot review dac ta (ops/specs/wp1561-r1/reviews/luot-1..5), chu kho duyet hash (Mission r136 @e3ca8f0).'
+  ma_luot_1: 'Claude chi doc, H1 30d59d3: approve, RV1-F01 P3 (read_text thieu encoding) — sua o executor lan 2 (H2 86e966f).'
+  ma_luot_2: 'Claude chi doc, H2 86e966f: changes_requested, RV2-F01 P2 (phan hang dot bien phu thuoc ma hoa host) — sua o executor lan 3 (H3 13e9286).'
+  ma_luot_3: 'Claude chi doc, H3 13e9286: approve; RV2-F01 va RV1-F01 DA SUA DUNG LOP, co phan chung; khong finding moi.'
+  connector: >-
+    measured — readback-comments-1609.json: luot goi 7394838588 → 7394905239 "Didn't find any major issues", Reviewed commit 13e928640e;
+    luot tu dong khi bo draft (7394843937, 04:01→04:12Z) codex-review-state commit_sha 13e9286 has_any_findings false status completed.
+    0 review, 0 review comment.
+  p3_mo: []
+windows:
+  ket_luan: 'mien (dong chu kho 7395016688) sau luot Windows tap trung that tren H3'
+  bang_chung: >-
+    measured — ops/specs/wp1561-r1/src-reviews/windows/ (commit 7af8b4d/2447bc5): may tra-luat-win, Windows Server 2022, Python 3.12.10,
+    utf8_mode=0, cp1252, chcp 437: canh_tuoi_audit_test 514/514, 352/352, TONG DAT. Registry .claude/dev/ci_dang_ky_test.py do san, log
+    trung tung byte voi B (delta 0) ⇒ no NO-CI-DANG-KY-SUBPROCESS-ENCODING, ngoai #1561.
+ci_pr:
+  - {name: 'ci.yml pull_request tren 13e9286', run_id: 47222084856, conclusion: success, nguon: kiem-merge/runs.json}
+  - {name: 'ci-dot-bien-du.yml (M9) tren 13e9286', run_id: 47222944170, conclusion: success, nguon: 'kiem-merge/db-runs.json, kiem-merge/db-jobs.json (11/11)'}
+land_operator: 'measured — readback-pr-1609.json: merged true, merged_at 2026-12-04T04:14:14Z, merged_by ducthangho, merge_commit_sha 764b59d.'
+merge_method: merge
+merge_commit: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+merge_commit_tree: 39d9d889a6b0d93085dff94b50bd342eadd5bcec
+merge_commit_parents: [6927936f1016e4f3d3aba566ddabea46abe3d02d, 13e928640ed67a62c38ce8fabd185108a419d76f]
+merge_ghi_chu: >-
+  measured — readback-commit-764b59d.json + git tai cho: cha thu hai = H3 13e9286; blob tai M BANG tai H: ops/canh_tuoi_audit.py ad43b2b,
+  ops/canh_tuoi_audit_test.py 9e1d526; numstat M^1..M +42/-1 va +327/-3 (2 tep); M nam tren first-parent origin/master.
+post_merge_checks:
+  - name: 'ci.yml push master tren DUNG merge SHA'
+    run_id: 47265068063
+    run_attempt: 1
+    sha: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+    conclusion: success
+    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-runs-merge-764b59d.json, ci/danh-gia-gate-output-47265068063.txt, readback-run-47269879357.json, readback-jobs-47269879357.json, readback-run-47270364619.json, readback-jobs-47270364619.json]
+    moc_run: 'measured — ci-provenance-thu.log "RUN: passed (run_attempt 1, yeu cau 1)"; event push, head_sha 764b59d.'
+    moc_checkout: 'measured — ci-provenance-thu.log: 39/39 job "checkout=passed 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3".'
+    moc_workflow_definition: >-
+      measured — ci-provenance-thu.log "WORKFLOW_DEFINITION: passed (wd-run)": ops/ci_provenance.py thu --wd-run 47270364619 (luot
+      ops-do-workflow-definition.yml dispatch tu phien nay, ref master, run_id 47265068063, success).
+    moc_gate_output: >-
+      measured — ci/danh-gia-gate-output-47265068063.txt (bo sinh ops/danh_gia_gate.py sha256 1b32989c): 39/39 job "-> passed";
+      provenance.yaml moc.gate_output.danh_gia trang_thai passed, dg_run_id 47269879357, artifact_id 15810732925, sha256_tep df8333c7….
+      Truong gate cua tung job = not_measured nhu tien le pr1618 (NOT_MEASURED: 39); moc dua tren khoi danh_gia.
+  - name: 'Suite cua packet chay that tren master'
+    sha: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3
+    conclusion: success
+    nguon: [log-gate-registry-canh-tuoi-144814548286.txt]
+    ghi_chu: >-
+      measured — job gate-registry 144814548286 cua run 47265068063: "CA: 514/514 dat", "DOT BIEN: 352/352 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT (5 dot bien)", "TONG: DAT", "CI_DANG_KY ops/canh_tuoi_audit_test.py: ĐẠT rc=0"; "PHẢN CHỨNG: 1677/1677 đỏ đúng".
+ngoai_pham_vi:
+  - name: 'ci.yml workflow_dispatch 47265753806 tren 764b59d (Windows), do ducthangho goi 04:19Z'
+    ket_qua: >-
+      measured luc doc readback-checkruns-merge-764b59d.json (~05:0xZ): dang chay, 7 manh gate-packet-loop-manh (windows-latest) failure
+      (0,2,3,5,9,14,15). Ca DO trong log la WP1174 (vd wp1174_admission_valid "journal Packet path", wp1315_pending_exhausted_budget
+      "unsupported native operating system"), khong co ca canh_tuoi. Diff #1609 chi cham ops/canh_tuoi_audit*.py. Cung ho manh Windows ay
+      failure o 47140816752 (claude/wp1547-r2 bc625b4) va 47265750699 (agent/wp1521-r5-g2-codex f670b33) ⇒ do san theo nen Windows.
+      Delta tren cha 6927936 cung nen: not_measured. Khong phai run bat buoc (ma tran push master = ubuntu); khong chay lai.
+nghiem_thu:
+  ci_master_push: passed
+  bon_moc_10_2_2: passed
+  blob_m_bang_h: passed
+  suite_canh_tuoi_tren_master: passed
+  windows_h3: owner_waived
+bookkeeping:
+  - {item: 'lease', ket_qua: 'wp1561-r5-g3-codex lease_until 2026-12-04T07:45:00Z, de het han tu nhien (sua tep lease tren ops/** lam workflow dang lease do rc=8); khong ghi gi them sau merge.'}
+  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'not_applicable — hai tep ops/ khong nam trong manifest.'}
+  - {item: 'dong PR #1609', ket_qua: 'measured — state closed, merged (readback-pr-1609.json).'}
+  - {item: 'no tach ra', ket_qua: 'NO-1561-ANH-CHUP-TIEN-DO (successor, L5–L8) va NO-CI-DANG-KY-SUBPROCESS-ENCODING — Mission dang ky.'}
+  - {item: 'phat hanh', ket_qua: 'not_applicable — khong bump VERSION.'}
+# ---- het truong chuan
+pham_vi_land: '2 tep, +369/-4: ops/canh_tuoi_audit.py, ops/canh_tuoi_audit_test.py.'
+environment: cloud
+operating_system: linux
+recorded_by: claude-session session_015Gtxrc7FyN7pfoD4bfrbsW (dieu phoi packet wp1561 + land PR #1609).
+
+trang_thai_packet:
+  merged: true
+  landed: true
+  landed_dieu_kien: >-
+    (1) gate: run push 47265068063 tren CHINH 764b59d, bon moc measured passed. (2) review neo 13e9286: 3 luot ma (approve cuoi),
+    connector 2 luot khong finding, audit chu kho open_findings []. (3) kiem-merge rc 0. (4) Windows: luot that tren H3 dat, chu kho mien.
+    (5) duyet: chu kho bo draft + merge. (6) muc tieu: suite 514/514, 352/352 chay that tren master.
+
+khong_do_duoc:
+  - 'Ai bam merge ngoai danh tinh token (merged_by ducthangho).'
+  - 'Model/effort thuc phuc vu cua luot Codex connector.'
+  - 'Delta cua 7 manh Windows do tren cha 6927936 cung nen.'

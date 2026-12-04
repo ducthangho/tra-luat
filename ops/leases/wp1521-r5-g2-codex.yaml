@@ -58,7 +58,7 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 7,
+    "executor_attempts": 8,
     "codex_calls_total_cap": "10 (ADR-0055 line in spec); Mission cap: source review 3 + connector 2",
     "Codex_source_review": 3,
     "connector": 2,
@@ -89,7 +89,7 @@
     "ruleset_change"
   ],
   "attempts_used": 6,
-  "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm",
+  "limits_note": "executor 5/6 đã dùng (lượt 3 vẫn tính; lượt 5 resume sau restart container vẫn tính 5); lượt 6 vá G01–G04 sau review lượt 2 rồi review lượt 3, còn P0–P2 thì dừng hẳn; trần sensitive 6 tệp/900 dòng thêm; 2026-12-04: nâng trần 7→8 cho đúng P2 connector (Windows PermissionError), sau đó review hẹp lượt 5; M5 push thêm tối đa 2",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py",
     "planned:ops/specs/wp1521-r1/do/"
@@ -102,7 +102,7 @@
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 7,
+      "len": 8,
       "lan": [
         {
           "tu": 3,
@@ -127,6 +127,12 @@
           "len": 7,
           "ly_do": "review Claude lượt 3 trên H3 ff390141 request_changes: H01 P2 kill-signal-from-swallowed-exception (tái diễn lần 3, §12) + H02 P3; ADR-0060 M1: P2 chặn merge, không miễn được. Lượt 7: Codex tự liệt kê mọi chỗ chuyển hạng/ngoại lệ thành bool/GIẾT, mỗi chỗ một mutant riêng, vá cả H02 nếu trong write set; sau đó review hẹp lượt 4, còn P0–P2 thì dừng hẳn, không nâng trần nữa",
           "nguon": "owner decision 13:08Z relayed by Mission, confirmed by owner direct answer in debt coordinator session 2026-12-03 ~13:40Z: 'Xác nhận lượt 7'"
+        },
+        {
+          "tu": 7,
+          "len": 8,
+          "ly_do": "connector Codex review 6183300779 (comment 4795322032) trên H5 f670b3391c151d9aa26ae4f776639f8e941cb561: P2 — chốt ky_vong của ca wp1521-k5-tep-thanh-thu-muc chỉ nhận IsADirectoryError, Windows ném PermissionError (EACCES); ĐÃ XÁC NHẬN bằng job gate-registry (windows-latest) 144820910664 run 47265750699 (RuntimeError: ca k5/tep-thanh-thu-muc: 1: … Permission denied … f.json). ADR-0060 M1: P2 chặn merge. Lượt 8 chỉ vá đúng P2 này: nhận lỗi đọc-thư-mục theo nền, giữ phép so filename, thêm ca tiêm PermissionError trong tiến trình con + đột biến gỡ chốt; không sửa gì khác",
+          "nguon": "owner direct message in debt coordinator session 2026-12-04 ~04:5xZ: 'Chủ kho xác nhận: nâng trần +1 lượt executor cho wp1521 (ADR-0053) để vá P2 review 6183300779 đã xác nhận bằng job Windows 144820910664; duyệt checkpoint push thêm thứ 2 (M5) với điều kiện gate trước push đạt trên đúng H6. Ghi lease và chạy ngay.' (also relayed by Mission)"
         }
       ]
     },
@@ -137,5 +143,27 @@
       "nguon": "owner direct message in debt coordinator session 2026-12-03 ~09:35Z: 'Chủ kho quyết: nâng trần kích thước N2 #1521 lên gấp đôi, 6 tệp / 900 dòng thêm ... Trần executor giữ 5/5.' (also Mission r137)"
     }
   },
-  "transport_note": "launcher.py run -- codex exec (standalone clone); reviewer: claude -p --permission-mode default, read-only tools"
+  "transport_note": "launcher.py run -- codex exec (standalone clone); reviewer: claude -p --permission-mode default, read-only tools",
+  "m5_push_checkpoints": [
+    {
+      "push": "chinh",
+      "tu": null,
+      "den": "ff390141ca95132bdf26dfbf307281f194cb2b33",
+      "ghi_chu": "đẩy trước approve offline — vi phạm M5 của điều phối, đã báo chủ kho"
+    },
+    {
+      "push": "them_1",
+      "tu": "ff390141ca95132bdf26dfbf307281f194cb2b33",
+      "den": "f670b3391c151d9aa26ae4f776639f8e941cb561",
+      "luc": "2026-12-04T04:15:59Z",
+      "nguon": "owner direct answer 2026-12-03 ~13:40Z 'Giữ #1607 … lần push thêm 1'; review lượt 4 approve; audit exact-H5 comment 7395112897"
+    },
+    {
+      "push": "them_2",
+      "tu": "f670b3391c151d9aa26ae4f776639f8e941cb561",
+      "den": "H6 (chưa có)",
+      "dieu_kien": "gate trước push đạt trên đúng H6 + review hẹp approve + audit exact-H6 của chủ kho đã đọc lại",
+      "nguon": "owner direct message in debt coordinator session 2026-12-04 (cùng câu với nang_tran lượt 8)"
+    }
+  ]
 }

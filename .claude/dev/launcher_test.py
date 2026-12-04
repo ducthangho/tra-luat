@@ -11881,6 +11881,147 @@ def r1479_khong_phai_apt_khong_thu_lai():
              f"cong thuc khong phai apt van thu lai: rc={p.returncode} apt={log} sleep={ngu}")
 
 
+
+# wp1547 (CAI-SHELLCHECK-WIN-TAT-DINH r1, ops/specs/wp1547.md §3): choco giả trong `dau/` (đầu PATH) đếm lượt, in
+# `CHOCO-LUOT-<k>` ra stdout, và chỉ từ lượt `shim_tu` mới đặt `rg` tốt vào `shim/`. `rg` trần ở `dau/` HỎNG ⇒ bộ chọn
+# chỉ DAT khi `shim/rg` có. `sleep` giả chỉ ghi đối số. Trả (process, GITHUB_PATH, thư mục shim, nhật ký sleep).
+def _r1547_bo_thu_muc_co_rg(path):
+    """wp1547 W1: bỏ mọi mục PATH có `rg` chạy được (rg, rg.exe, rg.cmd, rg.bat). Trên Windows, tra PATHEXT bỏ qua
+    `dau/rg` (không đuôi) nên `rg.exe` thật của máy làm tên trần ĐẠT và sân thử mất cô lập."""
+    giu = []
+    for muc in path.split(os.pathsep):
+        if muc and any(os.path.isfile(os.path.join(muc, "rg" + d)) for d in ("", ".exe", ".cmd", ".bat")):
+            continue
+        giu.append(muc)
+    return giu
+
+
+def _r1547_sh(duong):
+    """Đường dẫn cho dòng lệnh bash của công thức: POSIX (`/c/...`) qua `cygpath -u` trên Git-for-Windows, vì `C:` làm vỡ
+    `PATH="$d:$PATH"` của bộ chọn."""
+    if LA_WINDOWS:
+        return '"$(cygpath -u ' + shlex.quote(Path(duong).as_posix()) + ')"'
+    return shlex.quote(str(duong))
+
+
+def _r1547_mong(duong):
+    """Dòng $GITHUB_PATH bộ chọn ghi cho `duong`: nguyên văn trên POSIX, dạng `cygpath -u` trên Git-for-Windows."""
+    if not LA_WINDOWS:
+        return str(duong)
+    vo, env = _wp802_bash_env()
+    p = subprocess.run([vo, "-c", 'cygpath -u "$1"', "_", Path(duong).as_posix()], env=env, capture_output=True,
+                       text=True, timeout=60)
+    bang(p.returncode == 0 and p.stdout.strip(), f"cygpath -u hong: rc={p.returncode} {p.stderr[-200:]}")
+    return p.stdout.strip()
+
+
+def _r1547_chay(s, shim_tu, lenh=None):
+    q = shlex.quote
+    dem, shim, ngu = s / "choco.dem", s / "shim", s / "sleep.log"
+    (s / "rg-tot").write_text("#!/bin/sh\necho 'ripgrep 14.1.0'\n")
+    choco = (f'n=$(( $(cat {q(str(dem))} 2>/dev/null || echo 0) + 1 )); echo $n > {q(str(dem))}; echo "CHOCO-LUOT-$n"; '
+             f'if [ $n -ge {shim_tu} ]; then mkdir -p {q(str(shim))}; '
+             f'cp {q(str(s / "rg-tot"))} {q(str(shim / "rg"))}; chmod +x {q(str(shim / "rg"))}; fi; exit 0')
+    lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
+    p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
+                                      env_them={"CAI_CONG_CU_CHO_GIAY": "2"},
+                                      ung_vien={str(s / "dau" / "choco"): choco,
+                                                str(s / "dau" / "sleep"): f'echo "$1" >> {q(str(ngu))}'})
+    return p, gp, shim, (ngu.read_text().split() if ngu.exists() else [])
+
+
+def _r1547_khoi(stderr):
+    """Các khối B1 trong stderr, mỗi khối là danh sách dòng giữa hai mốc."""
+    khoi, dang = [], None
+    for d in stderr.splitlines():
+        if d.startswith("cai_cong_cu: --- stdout trinh cai ("):
+            dang = []
+        elif d == "cai_cong_cu: --- het stdout ---" and dang is not None:
+            khoi.append(dang); dang = None
+        elif dang is not None:
+            dang.append(d)
+    return khoi
+
+
+@ca
+def r1547_choco_khong_shim_roi_thu_lai_duoc():
+    """N1: choco thoát 0 mà lượt 1 không có shim, lượt 2 có ⇒ rc 0, DAT, đúng MỘT khối stdout (của lượt 1), $GITHUB_PATH
+    đúng một dòng = shim, sleep đúng một lần (2s)."""
+    _wp802_rg_yaml()
+    with San() as s:
+        p, gp, shim, ngu = _r1547_chay(s, shim_tu=2)
+        bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
+             f"choco thu lai khong cuu duoc: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
+        bang(_r1547_khoi(p.stderr) == [["CHOCO-LUOT-1"]], f"khoi stdout sai: {_r1547_khoi(p.stderr)} {p.stderr[-500:]}")
+        bang("CHOCO-LUOT" not in p.stdout, f"stdout trinh cai lot vao stdout script: {p.stdout[-300:]}")
+
+
+@ca
+def r1547_choco_luon_khong_shim_het_tran():
+    """N2: choco luôn thoát 0 không shim ⇒ hết 3 lần thử lại (sleep 2/4/8), rc khác 0, $GITHUB_PATH rỗng; mỗi lượt lỗi có
+    đúng một khối chứa stdout CỦA CHÍNH lượt ấy (3 khối trước thử lại + 1 khối lượt cuối = 4)."""
+    _wp802_rg_yaml()
+    with San() as s:
+        p, gp, _shim, ngu = _r1547_chay(s, shim_tu=99)
+        bang(p.returncode != 0 and gp == "" and ngu == ["2", "4", "8"],
+             f"het tran sai: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
+        bang(_r1547_khoi(p.stderr) == [[f"CHOCO-LUOT-{k}"] for k in (1, 2, 3, 4)],
+             f"khoi stdout phai la cua tung luot: {_r1547_khoi(p.stderr)}")
+        bang([d.split("lan ")[-1] for d in p.stderr.splitlines() if "thu lai choco lan " in d] == ["1/3", "2/3", "3/3"],
+             f"dong bao thu lai choco sai: {p.stderr[-500:]}")
+        bang("apt-get update" not in p.stderr and not (s / "apt.log").exists(),
+             f"choco ma goi apt-get: {p.stderr[-500:]}")
+
+
+@ca
+def r1547_choco_duoc_ngay_khong_khoi_khong_cho():
+    """N3: shim có ngay lượt 1 ⇒ rc 0, không khối stdout, không sleep."""
+    _wp802_rg_yaml()
+    with San() as s:
+        p, gp, shim, ngu = _r1547_chay(s, shim_tu=1)
+        bang(p.returncode == 0 and gp == _r1547_mong(shim) and ngu == [] and _r1547_khoi(p.stderr) == [],
+             f"duoc ngay ma van cho/in: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
+
+
+@ca
+def r1547_khong_choco_khong_apt_khong_thu_lai():
+    """N4: công thức không có `choco install`/`apt-get install` lỗi ⇒ không thử lại, không sleep, mã cũ; vẫn đúng MỘT khối
+    stdout của lượt ấy."""
+    _wp802_rg_yaml()
+    with San() as s:
+        p, gp, _shim, ngu = _r1547_chay(s, shim_tu=1, lenh="echo LUOT-DUY-NHAT; exit 7")
+        bang(p.returncode == 7 and ngu == [] and "thu lai" not in p.stderr
+             and _r1547_khoi(p.stderr) == [["LUOT-DUY-NHAT"]],
+             f"cong thuc thuong: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
+
+
+@ca
+def r1547_w1_san_thu_co_lap_rg_that():
+    """W1: tên trần `rg` trong sân thử KHÔNG đạt trước lượt cài, kể cả khi máy có `rg` thật. Chạy trên mọi nền.
+    Windows có thêm ĐỐI CHỨNG DƯƠNG (Codex lượt 1 r2, F1547-02): `rg.exe` thật phải có trên máy (`rg` là công cụ BẮT
+    BUỘC của kho), và cùng sân thử mà TẮT cô lập thì tên trần PHẢI đạt — tức mối đe doạ có thật và cô lập là thứ chặn nó.
+    Thiếu `rg.exe` ⇒ ĐỎ (KHÔNG ĐO ĐƯỢC), không bỏ qua."""
+    _wp802_rg_yaml()
+
+    def chay(bo):
+        with San() as s:
+            rong = s / "rong"; rong.mkdir()
+            q = shlex.quote
+            p, gp, _uv, _x, _t = _wp868_chay(s, lenh=f"chon_thu_muc_chay_duoc rg {_r1547_sh(rong)}", bo_rg_that=bo,
+                                             apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0')
+            return p, gp
+
+    p, gp = chay(True)
+    bang("ten tran da DAT" not in p.stderr and "khong thu muc nao co 'rg' chay duoc" in p.stderr
+         and p.returncode != 0 and gp == "",
+         f"san thu khong co lap rg that: rc={p.returncode} GITHUB_PATH={gp!r} {p.stderr[-400:]}")
+    if LA_WINDOWS:
+        bang(shutil.which("rg.exe") is not None, "KHONG DO DUOC: may Windows khong co rg.exe tren PATH (rg bat buoc)")
+        p0, _gp0 = chay(False)
+        bang("ten tran da DAT" in p0.stderr and p0.returncode == 0,
+             f"doi chung duong hong: tat co lap ma ten tran khong DAT ⇒ W1 khong do gi: rc={p0.returncode} "
+             f"{p0.stderr[-400:]}")
+
 @ca
 def r1479_kenh_rieng_tung_lan_thu_lai():
     """Lần cài thứ 2 để tiến trình nền gọi bộ chọn và ghi KÊNH của nó SAU khi lần thứ 3 đã in thư mục tốt ⇒ vẫn chọn thư mục
@@ -12392,7 +12533,7 @@ def r858_selftest_editskill_thu_muc_rieng():
 
 # wp868 (CAI-TACH-KENH-KET-QUA): kết quả bộ chọn đi qua KÊNH RIÊNG, không qua stdout chung với trình cài. Ca hành vi
 # chạy NGUYÊN `rg.cai.linux` (hoặc công thức sân tạm) qua cai_cong_cu.sh, installer là stub; ca hình dạng thuần Python.
-def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None):
+def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False):
     """`rg` qua cai_cong_cu.sh trong sân tạm: `rg` HỎNG đầu PATH và ở `xau/`, `rg` tốt ở `/usr/bin` dưới `CONG_CU_GOC`.
     `apt`: thân stub `apt-get`; `lenh`: thay `rg.cai.linux` (mặc định NGUYÊN VĂN YAML đang đo); `ung_vien`: {thư mục: thân
     `rg`} thêm (khoá `dau/<tệp>` đặt tệp bất kỳ lên ĐẦU PATH); `env_them`: biến thêm. Trả (process, GITHUB_PATH, ứng
@@ -12418,8 +12559,14 @@ def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexp
         f.chmod(0o755)
     gp = s / "github_path"; gp.write_text("")
     vo, env = _wp802_bash_env()
+    path_nen = env.get("PATH", "")
+    if bo_rg_that and LA_WINDOWS:
+        # wp1547 W1: chỉ Windows. Tra PATHEXT bỏ qua `dau/rg` (không đuôi) nên `rg.exe` thật làm tên trần ĐẠT. Trên
+        # POSIX `dau/rg` hỏng đã che mọi `rg` phía sau, và lọc ở đó sẽ gỡ cả `/usr/bin` cùng các tiện ích nền mà script
+        # cần (Codex lượt 1 r2, F1547-01).
+        path_nen = os.pathsep.join(_r1547_bo_thu_muc_co_rg(path_nen))
     env.update(CONG_CU_NEN="linux", CONG_CU_GOC=str(s / "goc"), GITHUB_PATH=str(gp),
-               PATH=os.pathsep.join([str(dau), str(bin_), env.get("PATH", "")]), **(env_them or {}))
+               PATH=os.pathsep.join([str(dau), str(bin_), path_nen]), **(env_them or {}))
     if allexport == "env":
         env["SHELLOPTS"] = "allexport"
     t0 = time.monotonic()
@@ -18470,6 +18617,17 @@ DOT_BIEN_HOOK = [
     # wp1479: lớp gọi mới cũng phải chuyển "$@" xuống (cùng chốt Codex wp1404 lượt 3).
     ("wp1479_mat_tham_so_vong", ('      _tl1479_thu_lai_apt "$@" ;;\n', '      _tl1479_thu_lai_apt ;;\n'),
      ["r1404_thu_lai_chot_chi_tiet"], "cai_sh"),
+    # wp1547 (ops/specs/wp1547.md §3): bốn đột biến bắt buộc.
+    ('wp1547_bo_thu_lai_choco', ('    *"choco install"*)\n', '    *"KHONG_BAO_GIO_KHOP_CHOCO"*)\n'),
+     ['r1547_choco_khong_shim_roi_thu_lai_duoc', 'r1547_choco_luon_khong_shim_het_tran'], "cai_sh"),
+    ('wp1547_bo_in_stdout', ('  tail -n 200 -- "$TAM_CAI/stdout" >&2 2>/dev/null ||', '  : ||'),
+     ['r1547_choco_khong_shim_roi_thu_lai_duoc', 'r1547_choco_luon_khong_shim_het_tran', 'r1547_khong_choco_khong_apt_khong_thu_lai'], "cai_sh"),
+    ('wp1547_in_stdout_sai_luot', ('    _tl1547_in_stdout\n    echo "cai_cong_cu: \'$TEN\' cai loi (rc=$RC_CAI); cho ${_tl1547_s}s roi thu lai choco lan $_tl1547_k/$_tl1547_n" >&2\n    sleep "$_tl1547_s" || echo "cai_cong_cu: sleep ${_tl1547_s}s loi (rc=$?) — thu lai ngay" >&2\n    KENH_KQ="$TAM_CAI/kq-thu-lai-$_tl1547_k"\n    # wp1547 F1547-03: dong khac vong apt (`;`, chu thich cuoi dong) de cac neo dot bien wp1404 van khop DUNG MOT cho.\n    export -n KENH_KQ; : > "$KENH_KQ"\n    rm -f -- "$TAM_CAI/stdout"  # wp1547\n    _wp1404_chay_cong_thuc "$@"  # wp1547\n', '    echo "cai_cong_cu: \'$TEN\' cai loi (rc=$RC_CAI); cho ${_tl1547_s}s roi thu lai choco lan $_tl1547_k/$_tl1547_n" >&2\n    sleep "$_tl1547_s" || echo "cai_cong_cu: sleep ${_tl1547_s}s loi (rc=$?) — thu lai ngay" >&2\n    KENH_KQ="$TAM_CAI/kq-thu-lai-$_tl1547_k"\n    # wp1547 F1547-03: dong khac vong apt (`;`, chu thich cuoi dong) de cac neo dot bien wp1404 van khop DUNG MOT cho.\n    export -n KENH_KQ; : > "$KENH_KQ"\n    rm -f -- "$TAM_CAI/stdout"  # wp1547\n    _wp1404_chay_cong_thuc "$@"  # wp1547\n    _tl1547_in_stdout\n'),
+     ['r1547_choco_khong_shim_roi_thu_lai_duoc', 'r1547_choco_luon_khong_shim_het_tran'], "cai_sh"),
+    ("wp1547_choco_goi_apt_giu_thong_bao", ('    KENH_KQ="$TAM_CAI/kq-thu-lai-$_tl1547_k"\n', '    apt-get update -qq >&2 || true\n    KENH_KQ="$TAM_CAI/kq-thu-lai-$_tl1547_k"\n'),
+     ["r1547_choco_luon_khong_shim_het_tran"], "cai_sh"),
+    ('wp1547_choco_chay_apt_update', ('      _tl1547_thu_lai_choco "$@" ;;\n', '      _tl1479_thu_lai_apt "$@" ;;\n'),
+     ['r1547_choco_luon_khong_shim_het_tran'], "cai_sh"),
     ("wp1404_sh_tran_update_loi_dung", ('*) apt-get update -qq >&2 || echo "cai_cong_cu: apt-get update loi (bo qua, van thu lai)" >&2 ;;',
                                         '*) apt-get update -qq >&2 ;;'),
      ["r1404_thu_lai_chot_chi_tiet"], "cai_sh"),

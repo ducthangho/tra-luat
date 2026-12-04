@@ -1,0 +1,12 @@
+# WP1633 r3 — Wire control fixture CI registration
+
+dieu_kien_merge: ADR-0060@36d7c5dcdcbbb27176b75135125b9009f9fe0587
+windows: required
+
+This revision fixes PR #1635 gate-ops run 47317846711 job 144989482326. The live test inventory rejected ops/wp1633_wire_control_test.py as unregistered and caused dk_go_muc_da_noi to fail baseline validation. Preserve r2's four fixture cases, fixture bytes and Desktop owner-authorized M3 comparator. Keep #1624 and #1615 outside this revision.
+
+Canonical base: 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3, tree 39d9d889a6b0d93085dff94b50bd342eadd5bcec. Start from pushed r2 checkpoint ddbbc13d7352107a66f18cf583251627bf00da38, tree cc9a7222d06013f595728f7e3973e5d9752e421f. R3 effective write set is the cumulative fixture and registry paths: ops/wp1633_wire_control_test.py and .claude/dev/ci_dang_ky_test.py. Implementation delta from the pushed checkpoint must touch only .claude/dev/ci_dang_ky_test.py. No workflow, service, credential, admission policy, or real profile changes.
+
+Add the fixture to the executable registry (MOI). Invoke its existing direct entry point with python -I -B, no extra arguments, a bounded private external temp path, and an explicit absolute platform OpenSSH executable. Use the existing registry isolation and cleanup mechanism. Do not weaken the fixture's executable pin, guardrails, or the registry's positive-evidence checks. Require positive results for C01–C04, a complete four-case run and successful subprocess exit. Missing tool, invalid temp, failed case or missing ID must stay red. Restrict dispatch changes to this exact entry; existing registry paths keep their invocation and evidence semantics.
+
+Use one isolated Windows Codex Astra XHigh executor. Reproduce the registry failure at ddbbc13 and verify the same check accepts the amended exact head. Exercise the registered runner and missing or incomplete evidence before push; run the full pre-push selftest and M3 C01–C04 with the same frozen external scripts on the exact base and candidate on Desktop. Review amended exact head by Claude Opus 5.5 High and Antigravity Gemini 4 Hydrogen High, preserving prior ADR-0068 class history. M9 must run on the new SHA after any push. If lease rules disallow a revision and generation update on the existing code branch, use the canonical successor branch and link the draft predecessor under protocol. Preserve prior evidence without counting its exact-head approvals or execution for the new SHA.

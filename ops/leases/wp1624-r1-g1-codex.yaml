@@ -55,3 +55,4 @@ effective_write_set:
 - ops/wp1615_lease_gate.py
 - ops/wp1615_lease_gate_test.py
 - ops/specs/wp1624-local-lease-v2.md
+da_bi_thay_the: wp1624-r2-g2-codex

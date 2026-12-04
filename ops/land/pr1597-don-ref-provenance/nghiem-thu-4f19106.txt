@@ -1,0 +1,10 @@
+nghiem thu tai 4f19106e7f160853860cf12989c748c2a06f4eaf core.abbrev=7 2026-12-04T00:44:57Z
+diff --check rc=0
+doctrine-scan: sạch — đã quét 12 tệp, 0 chỗ chép doctrine
+doctrine-scan rc=0
+adr-song: sạch — 67 ADR trên đĩa, 67 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])
+adr-song rc=0
+don_ref: 164/164 đạt (chốt + bước làm)
+don_ref rc=0
+actionlint(shellcheck 0.9.0) ops-don-ref.yml rc=1: dung 1 finding, la SC1003:info o buoc chot (cung finding tren master f40e2f4 do 03-12)
+release-verify --strict: ok True, expected 187 = checked 187, failed 0, extra 0, package_hash_match True

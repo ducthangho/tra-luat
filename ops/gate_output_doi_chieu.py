@@ -148,8 +148,9 @@ def chon_provenance(thu_muc, run, attempt, head):
     danh sách TỆP, #1236 issuecomment-7170894289); không hỏi loại của đích. Tên `.yaml` ⇒ `symlink`; tên khác chỉ qua khi V cho qua."""
     import yaml
     thu_muc, ly, khop = Path(thu_muc), [], []
-    if thu_muc.is_symlink() or not thu_muc.is_dir():
-        return None, (["symlink"] if thu_muc.is_symlink() else []) + ["provenance_0"]
+    g0 = _lstat(thu_muc)   # vai GỐC (chủ kho, #1553 issuecomment-7399570316): hỏi gốc bằng CHÍNH `_lstat`. Không trả lời được ⇒ từ chối như vắng, không coi là "không phải symlink"
+    if not g0 or not stat.S_ISDIR(g0.st_mode):
+        return None, (["symlink"] if g0 and stat.S_ISLNK(g0.st_mode) else []) + ["provenance_0"]
     for goc, thu, tep in os.walk(thu_muc, followlinks=False, onerror=_nem):
         g, m = Path(goc), _ten(goc)   # followlinks=False: KHÔNG đi vào thư mục symlink
         if None in map(m.get, thu + tep):   # W01: `readlink` và lần đọc dưới đây đi theo TÊN ⇒ tên nào không gắn được với đúng một mục thì không đo
@@ -291,14 +292,14 @@ def _tep_trong(thu_muc, t):
     """Tệp trích `t` tương đối `thu_muc`: cấm tuyệt đối, thành phần `..`, symlink ở mọi thành phần; phải là tệp thường. `./tệp` HỢP LỆ
     (PurePosixPath bỏ thành phần `.`; review mã r9 lượt 6 L03). Mỗi thành phần phải có NGUYÊN VĂN trong danh sách liệt kê của thư mục cha
     (`_ten`): `X/…`, `x./…` không được nền phân giải hộ sang tệp mang tên khác."""
-    pp, p, s = PurePosixPath(t), Path(thu_muc), None
-    if pp.is_absolute() or ".." in pp.parts or p.is_symlink():
+    pp, p, s = PurePosixPath(t), Path(thu_muc), _lstat(thu_muc)   # `s` khởi đầu = `lstat` của GỐC: không biết gốc là gì ⇒ không tra
+    if pp.is_absolute() or ".." in pp.parts or not s or stat.S_ISLNK(s.st_mode):
         return None
     for x in pp.parts:
         if not (s := _ten(p).get(x)) or stat.S_ISLNK(s.st_mode):
             return None
         p = p / x
-    return p if s and stat.S_ISREG(s.st_mode) else None
+    return p if stat.S_ISREG(s.st_mode) else None
 
 
 def _thu_muc_dung_ten(thu_muc):
@@ -313,8 +314,8 @@ def kiem_mien(gia_tri, thu_muc, head):
     if len(urls := RE_URL.findall(gia_tri) if isinstance(gia_tri, str) else []) != 1:
         return ["url"]
     url, thu_muc = RE_URL.search(gia_tri)[0], Path(thu_muc)
-    mau = f"readback-*issuecomment-{urls[0]}.json"   # khớp PHÂN BIỆT hoa/thường trên mọi nền; thư mục vắng/tệp ⇒ rỗng
-    m = {n: s for n, s in (_ten(thu_muc) if not thu_muc.is_symlink() else {}).items() if fnmatch.fnmatchcase(n, mau)}
+    mau, g0 = f"readback-*issuecomment-{urls[0]}.json", _lstat(thu_muc)   # khớp PHÂN BIỆT hoa/thường trên mọi nền; gốc vắng, là tệp, là symlink hay KHÔNG BIẾT là gì ⇒ rỗng
+    m = {n: s for n, s in (_ten(thu_muc) if g0 and not stat.S_ISLNK(g0.st_mode) else {}).items() if fnmatch.fnmatchcase(n, mau)}
     rb = [thu_muc / n for n, s in m.items() if s and stat.S_ISREG(s.st_mode)]
     if None in m.values() or len(rb) != 1:   # W04: tên KHỚP MẪU mà chưa gắn được ⇒ từ chối TRƯỚC phép đếm; không coi nó là vắng
         return ["readback"]

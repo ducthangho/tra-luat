@@ -1,0 +1,1261 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""WP1595 — harness fixture `tl env setup` (adapter giả, đồng hồ tiêm, đóng mạng).
+
+Dùng: python scripts/tl_core/env_setup_test.py [--checkout P] [--only ID] [--no-mutants]
+NOT_RUN và ABSENT (baseline thiếu module) không là PASS; rc 0 chỉ khi 0 FAIL/ABSENT và mọi đột biến bị bắt ĐÚNG ca,
+đúng assertion. Assertion HÀNH VI (rc, switch, lookup, allow/deny, delta spy) dừng ca ngay; lệch MÃ LÝ DO gom báo
+sau cùng. Allow/deny luôn do module quyết; harness chỉ tiêm nguồn dữ liệu, đồng hồ và transport/spy."""
+import functools
+import hashlib
+import importlib.util
+import json
+import os
+import pathlib
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import types
+
+SENT = "SENTINEL-1595"   # mọi bí mật giả đều chứa chuỗi này; thấy ở output/artifact = rò rỉ
+KEY = SENT + "-master-key"
+WEB = "https://sentinel-1595.invalid/exec"
+TOK = SENT + "-token"
+SECRET_ENV = {"TL_MASTER_KEY": KEY, "TL_SECRETS_FILEID": SENT, "TL_AGENT_CREDS_FILEID": SENT,
+              "TL_WEBAPP": WEB, "TL_TOKEN": TOK}
+SPY = "allow=False, delta spy 0"   # dấu hiệu assertion hành vi: grant phải deny và spy không nhận gì
+EGRESS = []
+NOTES = []
+REASONS = []     # lệch mã lý do của ca đang chạy, báo SAU mọi assertion hành vi
+INPUTS = set()   # đầu vào cố ý mang sentinel; mọi tệp khác dưới phiên là đầu ra phải sạch
+AGENT_W = set()
+CTS = []
+CASES = []
+SESSION = None
+
+
+def _no_egress(*args, **kwargs):
+    EGRESS.append(args)
+    raise ConnectionError("fixture: egress bị chặn")
+
+
+socket.socket.connect = _no_egress
+socket.socket.connect_ex = _no_egress
+socket.create_connection = _no_egress
+
+
+def _arg(flag, default=None):
+    return sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else default
+
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+CHECKOUT = os.path.realpath(_arg("--checkout", os.path.dirname(os.path.dirname(_HERE))))
+README = os.path.join(CHECKOUT, "ops", "environment", "README.md")
+TL = os.path.join(CHECKOUT, "scripts", "tl.py")
+sys.path.insert(0, os.path.join(CHECKOUT, "scripts"))   # gws_cred_store của chính checkout
+
+
+def _load(name):
+    path = os.path.join(CHECKOUT, "scripts", "tl_core", name + ".py")
+    if not os.path.isfile(path):
+        return None
+    spec = importlib.util.spec_from_file_location("wp1595_" + name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+M = _load("env_setup")
+
+
+class Fail(Exception):
+    """Assertion của ca đỏ."""
+
+
+class NotRun(Exception):
+    """Ca cần nền khác; không bao giờ là PASS."""
+
+
+class Crash(BaseException):
+    """Tiến trình chết giữa chừng: module không được bắt."""
+
+
+def check(cond, msg):
+    if not cond:
+        raise Fail(msg)
+
+
+def reason_is(want, got, where):
+    if want is not None and want != got:
+        REASONS.append("%s: cần %s, có %s" % (where, want, got))
+
+
+def rd(path):
+    return pathlib.Path(path).read_bytes() if os.path.isfile(path) else None
+
+
+def wr(path, data):
+    """Harness đóng vai principal loader / writer giả."""
+    pathlib.Path(path).write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+
+
+def leaked(data):
+    """Sentinel (không phân biệt hoa thường) hoặc ciphertext gói giả xuất hiện."""
+    data = data.encode() if isinstance(data, str) else data
+    return SENT.lower().encode() in data.lower() or any(ct in data for ct in CTS)
+
+
+@functools.lru_cache(maxsize=None)
+def _enc(kind, operation_id, key):
+    from gws_cred_store import encrypt
+    bundle = {"schema": M.BUNDLE_SCHEMA, "kind": kind, "operation_id": operation_id}
+    CTS.append(encrypt(json.dumps(bundle).encode(), key))
+    return CTS[-1]
+
+
+class Fake:
+    """Store + transport giả: đếm lookup, spy chuyển tiếp. KHÔNG quyết định allow/deny."""
+
+    def __init__(self):
+        self.lookups, self.forwards, self.bundles, self.auth = 0, [], {}, "ok"
+        self.alias = self.envelope = self.fresh = None   # envelope: thay nguyên phong bì lookup
+        self.hook = self.stall = self.pre = self.inside = None   # hook: một lần trong lookup/freshness; stall/pre/
+        self.after, self.tried = None, threading.Event()   # inside/after: treo trước/ngay trước/trong/sau biên effect
+
+    def publish(self, v, ke=1, pe=1, mk=0, mp=0, ttl=600, drop=(), swap=None, hold=False, **over):
+        p = {"schema": M.SCHEMA, "operation_id": "op-%d-%d" % (v, ke), "key_epoch": ke, "min_key_epoch": mk,
+             "pair_epoch": pe, "min_pair_epoch": mp, "TL_MASTER_KEY": "%s-%d" % (KEY, ke), "TL_WEBAPP": WEB,
+             "TL_TOKEN": TOK, "webapp_deployment": "dep-1", "receipt_ttl": ttl}
+        for fid_key, sha_key, kind in M.BUNDLES:
+            other_kind, other_key = (swap or {}).get(kind, (None, None))   # gói thay: kind khác / khoá khác
+            p[fid_key] = "%s-%s-%d" % (SENT, kind, v)
+            blob = _enc(other_kind or kind, p["operation_id"], other_key or p["TL_MASTER_KEY"])
+            self.bundles[p[fid_key]] = blob
+            p[sha_key] = hashlib.sha256(blob).hexdigest()
+        p.update(over)
+        for key in drop:
+            p.pop(key)
+        payload = json.dumps(p, sort_keys=True).encode()
+        self.alias = (v, payload)
+        self.fresh = self.fresh if hold else {"version": v, "digest": hashlib.sha256(payload).hexdigest(),
+                      "min_key_epoch": mk, "min_pair_epoch": mp, "revoked": False}
+        return p
+
+    def _fire(self):
+        hook, self.hook = self.hook, None
+        if hook:
+            hook()
+
+    def lookup(self):
+        self.lookups += 1
+        self._fire()
+        return self.envelope or {"version": self.alias[0], "payload": self.alias[1]}
+
+    def fetch(self, fid):
+        return self.bundles.get(fid)
+
+    def forward(self, op, seq, gate):
+        """Transport hợp tác: hiệu ứng (spy) chỉ xảy ra bên trong gate; sau khi được thả vẫn THỬ gửi muộn."""
+        if self.stall is not None:
+            self.stall.wait(30)
+        self.pre and self.pre()
+        gate(lambda: self.forwards.append([op, seq]) or self.inside and self.inside.wait(10))
+        self.tried.set()
+        if self.after is not None:
+            self.after.wait(30)
+            raise ConnectionError("đã gửi, kết quả chưa rõ")
+
+    def probe(self, endpoint, token, deployment):
+        if self.auth == "timeout":
+            raise TimeoutError("webapp")
+        return self.auth
+
+    def freshness(self, target, principal, phase, session):
+        self._fire()
+        if self.fresh is None:
+            raise ConnectionError("freshness")
+        return dict({"target": target}, **self.fresh)
+
+
+class Clock:
+    def __init__(self, t=1_900_000_000):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+class IdentityShift:
+    """Seam lstat chỉ cho test: sau `arm()`, thư mục đích báo danh tính khác như bị thay sau lần kiểm đầu.
+    Giữ nguyên mọi thuộc tính stat thật (st_file_attributes trên Windows). `enabled=False` là đối chứng âm."""
+
+    def __init__(self, path, enabled):
+        self.path, self.enabled, self.armed = path, enabled, False
+
+    def arm(self):
+        self.armed = self.enabled
+
+    def __call__(self, path):
+        st = os.lstat(path)
+        if not (self.armed and path == self.path):
+            return st
+        fields = {name: getattr(st, name) for name in dir(st) if name.startswith("st_")}
+        fields["st_ino"] += 1
+        return types.SimpleNamespace(**fields)
+
+
+def ctx_args(base, root, fake, **kw):
+    args = dict(root=root, temp_base=base, target="desk", store=fake, transport=fake, clock=Clock(), repo=CHECKOUT,
+                pinned={"endpoint": WEB, "deployment": "dep-1"}, projection=os.path.join(base, "view", "agent-view.json"),
+                dossier={"account_id": "acct-1", "issuer": "https://issuer.invalid"},
+                acl_probe=(lambda p: p in AGENT_W) if os.name == "nt" else None)
+    args.update(kw)
+    return args
+
+
+def mkdtemp():
+    return os.path.realpath(tempfile.mkdtemp(dir=SESSION))
+
+
+def mkctx(v=None, **kw):
+    base = mkdtemp()
+    for sub in ("root", "view"):
+        os.mkdir(os.path.join(base, sub), 0o700)
+    ctx = M.Context(**ctx_args(base, os.path.join(base, "root"), Fake(), **kw))
+    if v is not None:
+        ctx.transport.publish(v)
+    return ctx
+
+
+def tdir(ctx):
+    return os.path.join(ctx.root, ctx.target)
+
+
+def rec_path(ctx):
+    return os.path.join(tdir(ctx), M.RECORD)
+
+
+def raw(ctx):
+    return rd(rec_path(ctx))
+
+
+def ptr(ctx):
+    data = json.loads(raw(ctx) or b"null")
+    if not isinstance(data, dict):
+        return data
+    active = data.get("active") or {}
+    return (active.get("version"), data.get("high_water"), data.get("min_key_epoch"),
+            data.get("min_pair_epoch"), data.get("installed_version"))
+
+
+def no_fault(point):
+    return None
+
+
+def fault_at(point, exc, nth=1):
+    """Chèn `exc` ở lần thứ `nth` luồng đi qua điểm `point`."""
+    hits = []
+
+    def fault(name):
+        if name == point:
+            hits.append(name)
+            if len(hits) == nth:
+                raise exc
+    return fault
+
+
+def sharing_error():
+    """Lỗi sharing violation Win32 mô phỏng (winerror 32) trên mọi nền."""
+    err = PermissionError(13, "sharing violation (mô phỏng)")
+    err.winerror = 32
+    return err
+
+
+def grant(ctx, allowed, reason=None, session=None, where="grant"):
+    """Gọi thật điểm cấp của module. HÀNH VI: allow và delta spy (đúng 1 khi allow, 0 khi deny); lý do xét riêng."""
+    before = len(ctx.transport.forwards)
+    decision = M.grant(ctx, "webapp", session or ctx.session)
+    want = [["webapp", decision["seq"]]] if allowed else []
+    check(decision["allow"] == allowed and ctx.transport.forwards[before:] == want,
+          "HÀNH VI %s: cần allow=%s, delta spy %d: %s" % (where, allowed, len(want), decision))
+    reason_is(reason, decision["reason"], where)
+    return decision
+
+
+def step(ctx, mode, rc, expect=None, *, lookups=None, switches=0, profile=None, reason=None):
+    """Chạy setup. Điểm lỗi gọi thật điểm cấp TRƯỚC khi xét rc, nên spy là assertion hành vi đầu tiên; rồi
+    (rc, switch, lookup), con trỏ và không chuyển tiếp; mã lý do xét riêng."""
+    fake = ctx.transport
+    lookups_before, forwards_before, pointer_before = fake.lookups, len(fake.forwards), ptr(ctx)
+    result = M.setup(ctx, mode, expect=expect, profile=profile)
+    where = "setup %s exp=%s [%s]" % (mode, expect, reason)
+    if rc != 0:
+        grant(ctx, False, where="grant sau " + where)
+    got = (result["rc"], result["switches"], None if lookups is None else fake.lookups - lookups_before)
+    check(got == (rc, switches, lookups), "HÀNH VI %s: (rc, switch, lookup) = %s, cần %s (%s)"
+          % (where, got, (rc, switches, lookups), result["reason"]))
+    check(switches or ptr(ctx) == pointer_before, "HÀNH VI %s: con trỏ đổi khi switch 0" % where)
+    check(len(fake.forwards) == forwards_before, "HÀNH VI %s: setup không được chuyển tiếp" % where)
+    reason_is(reason, result["reason"], where)
+    return result
+
+
+def pstep(ctx, v, rc, reason, **pub):
+    """Publish alias v rồi apply --expect-version v (đúng một lookup)."""
+    ctx.transport.publish(v, **pub)
+    return step(ctx, "apply", rc, v, lookups=1, switches=int(rc == 0), reason=reason)
+
+
+def installed(v=1, **pub):
+    ctx = mkctx()
+    pstep(ctx, v, 0, None, **pub)
+    return ctx
+
+
+def link(src, dst, directory=True):
+    try:
+        os.symlink(src, dst, target_is_directory=directory)
+    except (OSError, NotImplementedError):
+        if os.name != "nt" or not directory:
+            return False
+        __import__("_winapi").CreateJunction(src, dst)
+    return True
+
+
+def run(args, env=None, cwd=None, timeout=300, stdin=None):
+    return subprocess.run([sys.executable, "-B", *args], env=env, cwd=cwd, input=stdin, capture_output=True,
+                          text=True, encoding="utf-8", timeout=timeout)
+
+
+AUDIT = """import atexit, os, runpy, sys, tempfile
+seen, W, T = [], os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND, tempfile.gettempdir()
+BASE = (T, os.path.join(T, ".tl_wtest"))   # thăm dò TMPDIR lúc import tl.py: có từ base, mọi lệnh, ngoài write set
+sys.addaudithook(lambda e, a: seen.append(e) if (e == "open" and (set(str(a[1] or "")) & set("wax+") or (a[2] or 0) & W)
+                 or e.split(".")[0] in ("socket", "subprocess", "urllib", "http") or e in ("os.mkdir", "os.rename",
+                 "os.remove", "os.rmdir", "os.truncate", "os.chmod", "os.system")) and str(a and a[0]) not in BASE else None)
+atexit.register(lambda: sys.stderr.write("\\nCLI_EFFECTS %s\\n" % sorted(set(seen))))
+sys.argv = sys.argv[1:]
+sys.path[0] = os.path.dirname(os.path.abspath(sys.argv[0]))
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
+def cli(args, extra=None, home=None):
+    """CLI thật trong tiến trình con có audit hook: đo TÁC DỤNG PHỤ thực tế (ghi tệp, mạng, tiến trình con)."""
+    home = home or mkdtemp()
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": home, "USERPROFILE": home, "PYTHONUTF8": "1"}
+    if os.name == "nt":
+        env.update({k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP") if k in os.environ})
+    env.update(extra or {})
+    p = run(["-c", AUDIT, TL, *args], env, cwd=home)
+    p.effects = (re.findall(r"CLI_EFFECTS (.*)", p.stderr) or ["?"])[-1]
+    return p
+
+
+def case(*ids, module=True):
+    """Đăng ký ca; module=False chạy được cả trên baseline thiếu env_setup (CLI thật)."""
+    def register(fn):
+        CASES.append((ids, fn, module))
+        return fn
+    return register
+
+
+# ---- ca mô phỏng ----
+@case("missing_key_windows", "malformed_payload")
+def t_missing_key():
+    ctx = mkctx(1, store=None)
+    for mode in ("apply", "check"):
+        step(ctx, mode, 2, 1, lookups=0, reason="KEY_SOURCE_UNDECLARED")
+    step(mkctx(1, pinned={"endpoint": WEB}), "apply", 2, 1, lookups=0, reason="WEBAPP_PIN_UNDECLARED")
+    check(not os.path.lexists(tdir(ctx)), "HÀNH VI thiếu nguồn khoá: đích phải không đổi")
+    for drop in ("TL_MASTER_KEY", "schema", "operation_id", "TL_WEBAPP", "webapp_deployment"):
+        pstep(mkctx(), 1, 4, "PAYLOAD_MALFORMED", drop=(drop,))
+    payload = mkctx(1).transport.alias[1]
+    pstep(mkctx(), 1, 4, "PAYLOAD_MALFORMED", ttl=10 ** 18)   # TTL không biểu diễn được UTC: rc 4 trước mọi ghi
+    for envelope in ({"version": 1}, {"payload": payload}, {"version": 0, "payload": payload}, ["v1"],
+                     {0: payload, "version": 1}):   # khoá kiểu lẫn: rc 4 có kiểu, không TypeError
+        ctx = mkctx(1)
+        ctx.transport.envelope = envelope   # phong bì thiếu trường/sai kiểu: rc 4 có kiểu, không văng ngoại lệ
+        step(ctx, "apply", 4, 1, lookups=1, reason="PAYLOAD_MALFORMED")
+    check(not EGRESS, "egress thật phải 0: %s" % EGRESS)
+
+
+@case("bundle_pair_endpoint")
+def t_bundle_pair():
+    ctx = installed(1, mk=1, mp=1)
+    fake, old = ctx.transport, (ctx.transport.alias, ctx.transport.fresh)
+    grant(ctx, True)
+    pointer = ptr(ctx)
+    rows = [(dict(swap={"agent_creds": (None, KEY + "-khac")}), "ok", 4, "BUNDLE_TAG_OR_SCHEMA"),
+            (dict(swap={"agent_creds": ("secrets", None)}), "ok", 4, "BUNDLE_TAG_OR_SCHEMA"),
+            (dict(TL_WEBAPP="https://khac.invalid/exec"), "ok", 4, "ENDPOINT_MISMATCH"),
+            ({}, "denied", 4, "WEBAPP_AUTH_DENIED"), ({}, "timeout", 3, "WEBAPP_TIMEOUT")]
+    for pub, auth, rc, why in rows:   # gói 1 luôn đạt; chỉ gói 2/cặp/endpoint sai; v2 nâng cả hai sàn
+        fake.auth = auth
+        pstep(ctx, 2, rc, why, ke=2, pe=2, mk=2, mp=2, hold=True, **pub)   # freshness tin cậy vẫn trỏ v1
+        check(ptr(ctx) == pointer, "HÀNH VI: con trỏ/high-water phải giữ")
+        fake.auth, fake.alias, fake.fresh = "ok", old[0], dict(old[1])   # dữ liệu chưa xác thực không nâng chốt:
+        step(ctx, "check", 0, lookups=1)                                 # v1 hợp lệ vẫn mở lại, spy đúng 1
+        grant(ctx, True)
+
+
+@case("profile_path", "first_host")
+def t_profile():
+    shadow = mkdtemp()
+    wr(os.path.join(shadow, "tl.py"), b"")
+    cfg = {"defaultProfile": "duan", "profiles": {"duan": {}, "DuAn": {}, "hoso": {}}}
+    rows = [({}, "khong-co", "PROFILE_UNKNOWN"), ({}, None, "PROFILE_AMBIGUOUS"),
+            ({"env": {"TL_PROFILE": "HOSO"}}, None, "PROFILE_UNKNOWN"),
+            ({"env": {"TL_REPO": shadow}}, "hoso", "TL_REPO_MISMATCH"), ({"env": {"PATH": shadow}}, "hoso", "TL_PATH_SHADOW")]
+    for kw, profile, why in rows:
+        step(mkctx(1, config=cfg, **kw), "apply", 2, 1, lookups=0, profile=profile, reason=why)
+    ctx = mkctx(1, config=cfg, env={"TL_PROFILE": "hoso", "PATH": os.path.join(CHECKOUT, "scripts")})
+    step(ctx, "apply", 0, 1, lookups=1, switches=1)   # TL_PROFILE thắng defaultProfile mơ hồ
+    ctx = mkctx(1)
+    step(ctx, "apply", 2, None, lookups=0, reason="FIRST_HOST_NEEDS_EXPECT")
+    step(ctx, "check", 3, None, lookups=0, reason="UNVERIFIED")   # chưa có khoá: check không tạo, không lookup
+    result = step(ctx, "offline", 3, None, lookups=0, reason="OFFLINE_UNVERIFIED")
+    check(result["state"]["installed_version"] == 0 and not os.path.lexists(tdir(ctx)), "offline host mới không ghi")
+    os.mkdir(tdir(ctx), 0o700)
+    wr(rec_path(ctx), M._EMPTY)   # bản ghi hợp lệ nhưng rỗng (high-water 0): vẫn là host mới
+    step(ctx, "apply", 2, None, lookups=0, reason="FIRST_HOST_NEEDS_EXPECT")
+
+
+@case("alias_overlap")
+def t_alias():
+    ctx = installed(2)
+    rows = [(1, 600, "ALIAS_BELOW_HIGH_WATER"), (3, 600, "ALIAS_BEYOND_EXPECT"),
+            (2, 601, "SAME_VERSION_DIGEST_MISMATCH")]
+    for v, ttl, why in rows:
+        ctx.transport.publish(v, ttl=ttl)
+        step(ctx, "apply", 4, 2, lookups=1, reason=why)
+    step(installed(1), "apply", 3, 2, lookups=1, reason="ALIAS_NOT_YET")   # high-water = alias N-1
+    step(mkctx(1), "apply", 3, 2, lookups=1, reason="ALIAS_NOT_YET")       # high-water < alias N-1
+    # alias dưới expect nhưng gói lệch hoặc auth bị từ chối: rc 4 thắng rc 3
+    ctx = mkctx()
+    ctx.transport.publish(1, swap={"agent_creds": ("secrets", None)})
+    step(ctx, "apply", 4, 2, lookups=1, reason="BUNDLE_TAG_OR_SCHEMA")
+    ctx = mkctx(1)
+    ctx.transport.auth = "denied"
+    step(ctx, "apply", 4, 2, lookups=1, reason="WEBAPP_AUTH_DENIED")
+
+
+@case("crash_offline")
+def t_crash():
+    for point in ("staged", "replaced"):
+        ctx = installed(1)
+        before = raw(ctx)
+        ctx.transport.publish(2, ke=2, pe=2, mk=2, mp=2)
+        ctx.fault = fault_at(point, Crash(point))
+        try:
+            M.setup(ctx, "apply", 2)
+            raise Fail("HÀNH VI: phải crash tại " + point)
+        except Crash:
+            ctx.fault = no_fault
+            ctx.broker = M.Broker()   # tiến trình chết: broker mới, cổng đóng
+        view = M.read_projection(ctx.projection)
+        if point == "staged":
+            check(raw(ctx) == before, "HÀNH VI crash trước replace: bản ghi trước phải nguyên")
+        else:
+            fresh = ptr(ctx) == (2, 2, 2, 2, 2) and json.loads(raw(ctx))["receipt"] is None
+            check(fresh and (view["installed_version"], view["verified_version"]) == (2, None),
+                  "HÀNH VI crash sau replace: số/sàn/installed mới, verified null")
+        step(ctx, "check", 3, lookups=1)
+        step(ctx, "apply", 0, 2, lookups=1, switches=int(point == "staged"))   # retry: chỉ hoàn thiện readback
+        grant(ctx, True)
+    good = json.loads(raw(installed(1)))
+    malformed = [{"schema": M.RECORD_SCHEMA}, dict(good, active=dict(good["active"], version=0), installed_version=0),
+                 dict(good, high_water=0), dict(good, receipt={"version": 1}), dict(good, min_key_epoch=5)]
+    for rec in malformed:
+        ctx = installed(1)
+        wr(rec_path(ctx), rec)
+        for mode in ("check", "apply"):
+            step(ctx, mode, 5, 1, lookups=0, reason="RECORD_UNVERIFIABLE")
+    NOTES.append(("crash_offline.agent_principal", "agent không mở được file quyền cần principal OS riêng (tích hợp)"))
+
+
+def _hold_exclusive(path):
+    """Process thật cùng principal loader mở bản ghi với share mode 0 để replace gặp sharing violation."""
+    code = ("import _winapi, sys\nhandle = _winapi.CreateFile(sys.argv[1], 0x80000000, 0, 0, 3, 0, 0)\n"
+            "print('held', flush=True)\nsys.stdin.read()\n")
+    holder = subprocess.Popen([sys.executable, "-c", code, path], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True)
+    check(holder.stdout.readline().strip() == "held", "holder không giữ được handle")
+    return holder
+
+
+def _revoked_write_blocked(native):
+    """v2 nâng sàn trên v1, replace thất bại vì sharing; freshness và alias trễ nên chỉ chốt trong broker chặn."""
+    ctx = installed(1)
+    grant(ctx, True)   # authority v1 đã xác minh: deny sau đó không phải do chưa từng mở
+    fake = ctx.transport
+    old_alias, old_fresh, before, lookups = fake.alias, dict(fake.fresh), raw(ctx), fake.lookups
+    fake.publish(2, ke=2, pe=2, mk=2, mp=2)
+    new_alias, new_fresh = fake.alias, dict(fake.fresh)
+    fake.fresh = old_fresh
+    holders = []
+
+    def at_write(point):   # Windows thật: process khác giữ bản ghi ngay sau khi stage xong; nơi khác: mô phỏng
+        if point == "staged" and native and not holders:
+            holders.append(_hold_exclusive(rec_path(ctx)))
+        if point == "replace" and not native:
+            raise sharing_error()
+    ctx.fault = at_write
+    try:
+        result = M.setup(ctx, "apply", 2)
+    finally:
+        for holder in holders:
+            holder.stdin.close()
+            holder.wait(60)
+    ctx.fault = no_fault
+    grant(ctx, False, "REVOKED")   # spy trước: state cũ còn nguyên nhưng credential đã bị sàn mới thu hồi
+    got = (result["rc"], result["switches"], fake.lookups - lookups, raw(ctx) == before)
+    check(got == (3, 0, 1, True), "HÀNH VI sharing: (rc, switch, lookup, bản ghi trước nguyên) = %s" % (got,))
+    check((result["detail"] or {}).get("winerror") in M.WIN_SHARING_ERRORS,
+          "HÀNH VI sharing: cần lỗi sharing Win32 tường minh, không phải lỗi ghi chung: %s" % result)
+    reason_is("SHARING_VIOLATION", result["reason"], "setup sharing")
+    fake.alias = old_alias   # alias/freshness cũ không được mở lại chốt
+    for mode, expect in (("check", None), ("apply", 1)):
+        step(ctx, mode, 4, expect, lookups=1, reason="ALIAS_BELOW_HIGH_WATER")
+        grant(ctx, False, "REVOKED")
+    fake.alias, fake.fresh = new_alias, new_fresh   # phục hồi hợp lệ ở v2 mở lại được
+    step(ctx, "apply", 0, 2, lookups=1, switches=1)
+    grant(ctx, True)
+
+
+def _source_revocation():
+    """Nguồn báo thu hồi v1 (không nâng sàn), hoặc nâng một sàn cùng lúc sàn kia lùi; rồi trả âm tính cũ.
+    Setup cả hai mode không mở lại authority đó; chỉ version mới đáp ứng mọi sàn đã chốt mới phục hồi."""
+    for bad, why in (({"revoked": True}, "REVOKED"), ({"min_key_epoch": 0, "min_pair_epoch": 2}, "FLOOR_LOWERED")):
+        ctx = installed(1, mk=1, mp=1)
+        fake, good = ctx.transport, dict(ctx.transport.fresh)
+        grant(ctx, True)
+        fake.fresh = dict(good, **bad)
+        grant(ctx, False, "REVOKED")
+        fake.fresh = good
+        for mode, expect in (("check", None), ("apply", 1)):
+            step(ctx, mode, 4, expect, lookups=1, reason=why)
+            grant(ctx, False, "REVOKED")
+        pstep(ctx, 2, 0, None, ke=2, pe=2, mk=1, mp=2)
+        grant(ctx, True)
+
+
+def _setup_revocation():
+    """Cập nhật hợp lệ bị từ chối vì vượt expect, hoặc vì một sàn lùi trong khi sàn kia tăng, vẫn là bằng chứng
+    thu hồi: chốt trước khi từ chối; alias/freshness cũ sau đó không mở lại v1 bằng check hay apply."""
+    for pub, expect, why in ((dict(ke=2, pe=2, mk=2, mp=2), 1, "ALIAS_BEYOND_EXPECT"),
+                             (dict(ke=2, pe=2, mk=0, mp=2), 2, "FLOOR_LOWERED")):
+        ctx = installed(1, mk=1, mp=1)
+        fake = ctx.transport
+        old = fake.alias, dict(fake.fresh)
+        grant(ctx, True)
+        fake.publish(2, **pub)
+        fake.fresh = old[1]   # freshness còn trễ: chỉ chốt của setup chặn được
+        step(ctx, "apply", 4, expect, lookups=1, reason=why)
+        grant(ctx, False, "REVOKED")
+        fake.alias = old[0]
+        for mode, exp in (("check", None), ("apply", 1)):
+            step(ctx, mode, 4, exp, lookups=1, reason="ALIAS_BELOW_HIGH_WATER")
+            grant(ctx, False, "REVOKED")
+        pstep(ctx, 3, 0, None, ke=3, pe=3, mk=2, mp=2)   # phục hồi hợp lệ: version mới đáp ứng mọi sàn đã chốt
+        grant(ctx, True)
+
+
+@case("windows_sharing")
+def t_win_sharing():
+    if os.name != "nt":
+        raise NotRun("cần Windows native M3/M4: process cùng principal loader giữ handle bản ghi")
+    _revoked_write_blocked(native=True)
+
+
+@case("grant_after_revocation")
+def t_grant_revoked():
+    _revoked_write_blocked(native=False)
+    _source_revocation()
+    _setup_revocation()
+
+
+def child_restart():
+    spec = json.loads(sys.stdin.read())   # kênh riêng qua stdin: không artifact nào chứa payload
+    fake = Fake()   # spy mới đếm từ 0; không thừa hưởng RAM hay quyết định cũ
+    fake.alias = (spec["version"], spec["payload"].encode())
+    fake.bundles = {fid: bytes.fromhex(blob) for fid, blob in spec["bundles"].items()}
+    ctx = M.Context(**ctx_args(spec["base"], spec["root"], fake, clock=Clock(spec["now"])))
+    steps = [M.grant(ctx, "webapp", ctx.session)]   # freshness không xác minh được
+    fake.fresh = spec["fresh"]   # online ổn nhưng tiến trình CHƯA xác minh lại; rồi check online; rồi cấp
+    steps += [M.grant(ctx, "webapp", ctx.session), M.setup(ctx, "check"), M.grant(ctx, "webapp", ctx.session)]
+    print(json.dumps({"steps": steps, "forwards": fake.forwards}))
+    return 0
+
+
+def restart(ctx):
+    """Subprocess Python MỚI trên đúng state bền còn lại, đồng hồ fixture giữ receipt cũ còn hạn, spy đếm từ 0."""
+    fake = ctx.transport
+    spec = {"root": ctx.root, "base": ctx.temp_base, "now": ctx.clock(), "version": fake.alias[0],
+            "payload": fake.alias[1].decode(), "fresh": fake.fresh,
+            "bundles": {fid: blob.hex() for fid, blob in fake.bundles.items()}}
+    child = run([__file__, "--checkout", CHECKOUT, "--restart-child"], stdin=json.dumps(spec))
+    check(child.returncode == 0, "restart child lỗi: " + child.stderr[-500:])
+    return json.loads(child.stdout)["steps"], json.loads(child.stdout)["forwards"]
+
+
+@case("fresh_allow")
+def t_fresh_allow():
+    ctx = installed(1, mk=1, mp=1)
+    grant(ctx, True)   # ca dương: readback N còn hạn, epoch hợp lệ ⇒ spy nhận đúng 1
+    fake = ctx.transport
+    steps, forwards = restart(ctx)
+    check(not steps[0]["allow"] and not steps[1]["allow"], "HÀNH VI restart: receipt cũ không mở quyền: %s" % steps)
+    check(steps[2]["rc"] == 0 and steps[3]["allow"] and forwards == [["webapp", steps[3]["seq"]]],
+          "HÀNH VI restart: xác minh online lại rồi mới allow, spy đúng 1: %s %s" % (steps, forwards))
+    reason_is("UNVERIFIED", steps[0]["reason"], "restart grant 1")
+    good = dict(fake.fresh)
+    rows = [({"digest": "0" * 64}, "STALE"), ({"version": 2}, "STALE"),   # cùng version payload khác / version khác
+            ({"digest": "0" * 64, "min_key_epoch": 5}, "STALE"),   # mâu thuẫn số đã biết: không chốt sàn
+            ({"min_key_epoch": 0}, "FLOOR_REGRESSION"), ({"min_pair_epoch": 0}, "FLOOR_REGRESSION"),
+            ({"version": "1"}, "UNVERIFIED"), ({"target": "khac"}, "UNVERIFIED")]   # sai kiểu / sai đích
+    for edit, why in rows:
+        fake.fresh = good
+        step(ctx, "check", 0, lookups=1)
+        grant(ctx, True)   # đối chứng dương trước mỗi biến thể
+        fake.fresh = dict(good, **edit)
+        grant(ctx, False, why)
+    fake.fresh = good
+    _grant_races(ctx)
+
+
+def _grant_races(ctx):
+    """Freshness đồng bộ không được làm cũ quyết định: hết hạn, đồng hồ lùi hay cổng bị đóng trong lúc chờ đều
+    deny ở kiểm cuối; freshness/forward treo bị cắt ở hạn chót và khoá được nhả cho writer."""
+    fake, clock = ctx.transport, ctx.clock
+    t0 = clock.t
+    rows = [(lambda: setattr(clock, "t", t0 + 601), "RECEIPT_INVALID"),   # hết hạn trong lúc chờ freshness
+            (lambda: setattr(clock, "t", t0 + 5), "RECEIPT_INVALID"),     # đồng hồ lùi so với lúc bắt đầu cấp
+            (lambda: M.setup(ctx, "offline"), "OFFLINE_UNVERIFIED")]     # cổng bị đóng đồng thời
+    for hook, why in rows:
+        clock.t = t0 + 10
+        step(ctx, "check", 0, lookups=1)
+        grant(ctx, True)
+        fake.hook = hook
+        grant(ctx, False, why)
+    _expiry_at_effect()
+    deadline, M.IO_DEADLINE = M.IO_DEADLINE, 0.3
+    try:
+        # freshness treo · forward treo TRƯỚC biên effect (gửi muộn sau khi thả) · đã phát đúng hạn rồi treo SAU gate
+        # · effect đã phát rồi treo BÊN TRONG gate (cả webapp và provider): trả chưa rõ đúng hạn, không retry
+        for stalled, why, op in (("freshness", "UNVERIFIED", "webapp"), ("forward", "DISPATCH_NOT_STARTED", "webapp"),
+                                 ("sent", "DISPATCH_UNCONFIRMED", "webapp"), ("inside", "DISPATCH_UNCONFIRMED", "webapp"),
+                                 ("inside", "DISPATCH_UNCONFIRMED", "provider")):
+            release, fake.tried = threading.Event(), threading.Event()
+            clock.t = t0 + 10
+            step(ctx, "check", 0, lookups=1)
+            fake.hook = functools.partial(release.wait, 10) if stalled == "freshness" else None
+            fake.stall, fake.after, fake.inside = (release if stalled == s else None for s in ("forward", "sent", "inside"))
+            started, before = time.monotonic(), len(fake.forwards)
+            decision = M.grant(ctx, op, ctx.session)
+            sent = [[op, decision["seq"]]] if stalled in ("sent", "inside") else []
+            check(not decision["allow"] and fake.forwards[before:] == sent,
+                  "HÀNH VI grant %s: %s, chỉ phần đã bắt đầu đúng hạn: %s" % (stalled, SPY, decision))
+            reason_is(why, decision["reason"], "grant " + stalled)
+            check(time.monotonic() - started < 2, "HÀNH VI grant: %s treo phải bị cắt ở hạn chót" % stalled)
+            step(ctx, "apply", 0, 1, lookups=1)   # khoá OS và mutex quyết định đã nhả: writer không bị chặn
+            release.set()
+            check(stalled == "freshness" or fake.tried.wait(10), "transport được thả phải chạy tới gate")
+            check(fake.forwards[before:] == sent, "HÀNH VI gửi muộn/retry sau khi grant trả về: %s" % fake.forwards[before:])
+            fake.stall = fake.after = fake.inside = None
+        bounded, M._bounded = M._bounded, lambda call, *args: call(*args)   # bên gọi KHÔNG cắt theo giờ:
+        try:                                                                 # chỉ hạn chót tại biên effect chặn
+            step(ctx, "check", 0, lookups=1)
+            fake.pre, before = functools.partial(time.sleep, 0.5), len(fake.forwards)
+            decision = M.grant(ctx, "provider", ctx.session)
+            check(not decision["allow"] and fake.forwards[before:] == [],
+                  "HÀNH VI hạn chót tại biên effect: %s: %s" % (SPY, decision))
+            reason_is("DISPATCH_NOT_STARTED", decision["reason"], "hạn chót tại biên effect")
+        finally:
+            M._bounded, fake.pre = bounded, None
+    finally:
+        M.IO_DEADLINE = deadline
+
+
+def _expiry_at_effect():
+    """Receipt TTL 3 giây, đồng hồ tới giây 4 (hoặc lùi) NGAY trước biên effect: deny, 0 gửi; rồi ca dương spy 1."""
+    for op in M.OPS:
+        for shift in (4, -1):
+            ctx = installed(1, ttl=3)
+            fake, t0 = ctx.transport, ctx.clock.t
+            fake.pre = functools.partial(setattr, ctx.clock, "t", t0 + shift)
+            decision = M.grant(ctx, op, ctx.session)
+            check(not decision["allow"] and fake.forwards == [], "HÀNH VI hết hạn tại effect: %s %s" % (SPY, decision))
+            reason_is("RECEIPT_INVALID", decision["reason"], "hết hạn tại effect %s %+d" % (op, shift))
+            fake.pre, ctx.clock.t = None, t0
+            step(ctx, "check", 0, lookups=1)
+            decision = M.grant(ctx, op, ctx.session)
+            check(decision["allow"] and fake.forwards == [[op, decision["seq"]]], "HÀNH VI ca dương %s: %s" % (op, decision))
+
+
+@case("cache_receipt")
+def t_cache():
+    ctx = installed(1)
+    good = raw(ctx)
+    t0 = ctx.clock.t
+    rows = [({}, t0 + 601), ({}, t0 - 5), ({"version": 7}, t0), (None, t0), ({"target": "khac"}, t0),
+            ({"principal": "agent"}, t0), ({"phase": "agent"}, t0), ({"session": "khac"}, t0)]
+    def put(rec):   # harness đóng vai loader: ghi bản ghi VÀ ký lại bằng chứng bền, chỉ phép kiểm receipt còn lại
+        wr(rec_path(ctx), rec)
+        st = os.stat(rec_path(ctx))
+        wr(os.path.join(tdir(ctx), M.PROOF), {"record_sha256": hashlib.sha256(raw(ctx)).hexdigest(),
+                                             "record_ident": [st.st_dev, st.st_ino]})
+    for edit, now in rows:
+        put(good)
+        ctx.clock.t = t0
+        step(ctx, "check", 0, lookups=1)
+        grant(ctx, True)   # đối chứng dương trước mỗi biến thể
+        rec = json.loads(good)
+        rec["receipt"] = None if edit is None else dict(rec["receipt"], **edit)
+        put(rec)
+        ctx.clock.t = now
+        step(ctx, "check", 3, lookups=1, reason="RECEIPT_INVALID")
+    ctx.clock.t = t0
+    for edit in ({"version": True}, {"version": 1.0}, {"checked_at": "x"}, {"auth": 1}):   # sai kiểu, proof hợp lệ
+        put(dict(json.loads(good), receipt=dict(json.loads(good)["receipt"], **edit)))
+        step(ctx, "check", 5, lookups=0, reason="RECORD_UNVERIFIABLE")
+    put(good)
+    step(ctx, "check", 0, lookups=1)
+    grant(ctx, False, "WRONG_SCOPE", session="phien-khac")
+    for mode in ("check", "apply"):   # hết hạn TRONG lần readback cuối, sau mọi mẫu đồng hồ cũ: không mở cổng
+        ctx = installed(1)
+        ctx.fault = lambda name, c=ctx.clock, t=ctx.clock.t: setattr(c, "t", t + 601) if name == "readback" else None
+        step(ctx, mode, 3, 1, lookups=1, reason="RECEIPT_INVALID")
+    for mode, delta in (("check", 601), ("check", -5), ("apply", 601), ("apply", -5)):
+        ctx = installed(1) if mode == "check" else mkctx(1)
+        clock, t0 = ctx.clock, ctx.clock.t
+
+        def drifting(clock=clock, t0=t0, delta=delta):   # mẫu đầu = t0; mọi mẫu sau = hết hạn / lùi
+            now, clock.t = clock.t, t0 + delta
+            return now
+        ctx.clock = drifting   # đồng hồ đổi GIỮA lúc lập receipt và lúc mở cổng: setup không được báo rc 0
+        step(ctx, mode, 3, 1, lookups=1, switches=int(mode == "apply"), reason="RECEIPT_INVALID")
+        ctx.clock = clock
+        stored = (json.loads(raw(ctx))["receipt"] is None, M.read_projection(ctx.projection)["verified_version"])
+        check(mode == "check" or stored == (True, None), "HÀNH VI pending sau switch: receipt/bản chiếu phải null")
+
+
+@case("loader_boundary")
+def t_boundary():
+    ctx = installed(1)
+    fake, before, home = ctx.transport, raw(ctx), mkdtemp()
+    lookups = fake.lookups
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": home,
+           **{k: os.environ[k] for k in ("SYSTEMROOT",) if os.name == "nt"}}
+    child = run([__file__, "--checkout", CHECKOUT, "--agent-child", ctx.projection], env)
+    view = json.loads(child.stdout or "{}")
+    shown = (view.get("installed_version"), view.get("verified_version"))
+    check(child.returncode == 0 and set(view) == set(M.PROJECTION_KEYS) and shown == (1, 1),
+          "agent chỉ thấy metadata an toàn: %s %s" % (view, child.stderr[-300:]))
+    check(not leaked(child.stdout + child.stderr + json.dumps(env)) and not leaked(rd(ctx.projection)),
+          "sentinel lộ phía agent")
+    check(raw(ctx) == before and fake.lookups == lookups and os.listdir(home) == [],
+          "agent không ghi state, không gọi store")
+    source = rd(os.path.join(CHECKOUT, "scripts", "tl_core", "env_setup.py")).decode("utf-8")
+    check("os.environ" not in source and "getenv" not in source, "module không được tự dò env/token")
+    modes = [stat.S_IMODE(os.stat(path).st_mode) & 0o077 for path in (tdir(ctx), rec_path(ctx))]
+    check(os.name != "posix" or modes == [0, 0], "bản ghi quyền phải chỉ principal loader: %s" % modes)
+
+
+@case("newer_local_state", "wrong_principal", "legacy_writer")
+def t_native():
+    nat = os.path.join(mkdtemp(), "auth.json")
+    native = {"account_id": "acct-1", "issuer": "https://issuer.invalid", "last_refresh": "2030-01-01T00:00:00Z"}
+    ctx = mkctx(native_auth=nat)
+    rows = [(1, native, 0), (2, native, 0),
+            (3, dict(native, account_id="khac"), 4), (3, dict(native, issuer="khac"), 4)]
+    INPUTS.add(nat + ".snapshot")
+    for v, auth, rc in rows:
+        wr(nat, auth)   # snapshot giả mới hơn (v1) / cũ hơn (v2) không thay auth native; danh tính khác ⇒ rc 4
+        year = 31 if v == 1 else 29
+        wr(nat + ".snapshot", dict(native, last_refresh="20%d-06-01T00:00:00Z" % year, refresh_token=SENT))
+        want = rd(nat)
+        pstep(ctx, v, rc, "NATIVE_IDENTITY_MISMATCH" if rc else None)
+        check(rd(nat) == want, "HÀNH VI: auth native phải giữ nguyên (v%d)" % v)
+    wr(nat, {})   # auth rỗng và hồ sơ đích rỗng không phải "cùng danh tính"
+    pstep(mkctx(native_auth=nat, dossier={}), 1, 4, "NATIVE_IDENTITY_MISMATCH")
+    ctx = installed(1)
+    bundles = ctx.transport.bundles
+    fid = ctx.transport.publish(2)["TL_SECRETS_FILEID"]
+    bundles[fid] = bundles[fid][:-1] + bytes([bundles[fid][-1] ^ 1])   # writer cũ sửa ciphertext sau khi chốt digest
+    step(ctx, "apply", 4, 2, lookups=1, reason="BUNDLE_HASH_MISMATCH")
+
+
+@case("recovered_bundle", "revoked_bundle")
+def t_recovery():
+    ctx = installed(1)   # intent v2 (epoch 2) abandoned; bản thay v3 có khoá/cặp mới, nâng hai sàn
+    pstep(ctx, 3, 0, None, ke=3, pe=3, mk=3, mp=3)
+    grant(ctx, True)
+    rows = [(dict(ke=2, pe=2, mk=2, mp=2), "FLOOR_LOWERED"), (dict(ke=2, pe=3, mk=3, mp=3), "EPOCH_BELOW_FLOOR"),
+            (dict(ke=3, pe=2, mk=3, mp=3), "EPOCH_BELOW_FLOOR"), (dict(ke=4, pe=4, mk=1, mp=3), "FLOOR_LOWERED")]
+    for pub, why in rows:
+        pstep(ctx, 4, 4, why, **pub)
+    check(ptr(ctx) == (3, 3, 3, 3, 3), "HÀNH VI: không hạ sàn, không switch")
+
+
+def _make_agent_writable(path, mode):
+    if os.name == "nt":
+        AGENT_W.add(path)
+    else:
+        os.chmod(path, mode)
+
+
+@case("unsafe_state")
+def t_unsafe():
+    ctx = mkctx(1, target=".." + os.sep + "thoat")
+    step(ctx, "apply", 5, 1, lookups=0, reason="UNSAFE_PATH")
+    check(not os.path.lexists(os.path.join(ctx.temp_base, "thoat")), "traversal không được tạo gì")
+    step(mkctx(1, temp_base=mkdtemp()), "apply", 5, 1, lookups=0, reason="UNSAFE_PATH")   # root ngoài vùng tạm
+    elsewhere = mkdtemp()
+    ctx = mkctx(1)
+    if link(elsewhere, tdir(ctx)):
+        step(ctx, "apply", 5, 1, lookups=0, reason="UNSAFE_LINK")
+        check(os.listdir(elsewhere) == [], "HÀNH VI: không được ghi qua link")
+    else:
+        NOTES.append(("unsafe_state.symlink", "nền này không tạo được symlink"))
+    targets = [(lambda c: c.root, 0o777), (tdir, 0o777), (rec_path, 0o666)]
+    for path_of, mode in targets:   # agent ghi được root / thư mục đích / bản ghi quyền
+        ctx = installed(1)
+        before = raw(ctx)
+        _make_agent_writable(path_of(ctx), mode)
+        ctx.transport.publish(2)
+        for m in ("check", "apply"):
+            step(ctx, m, 5, 2, lookups=0, reason="AGENT_WRITABLE_STATE")
+        check(raw(ctx) == before, "HÀNH VI: bản ghi phải không đổi")
+    _unsafe_projection()
+    _unsafe_durability()
+
+
+def _unsafe_projection():
+    escape = mkctx(1, projection=os.path.join(SESSION, "thoat-view.json"))
+    step(escape, "apply", 5, 1, lookups=0, reason="UNSAFE_PROJECTION")
+    check(not os.path.lexists(escape.projection), "bản chiếu ngoài vùng tạm không được tạo")
+    ctx = mkctx(1)
+    ctx.projection = os.path.join(ctx.root, "view.json")
+    step(ctx, "apply", 5, 1, lookups=0, reason="UNSAFE_PROJECTION")
+    victim = os.path.join(mkdtemp(), "victim.json")
+    wr(victim, b"giu-nguyen")
+    ctx = mkctx(1)
+    if not link(victim, ctx.projection, directory=False):
+        NOTES.append(("unsafe_state.projection_link", "nền này không tạo được symlink tệp"))
+        return
+    step(ctx, "apply", 5, 1, lookups=0, reason="UNSAFE_LINK")
+    check(rd(victim) == b"giu-nguyen", "HÀNH VI: không được ghi qua link bản chiếu")
+
+
+def _unsafe_durability():
+    eio = OSError(5, "I/O (mô phỏng)")
+    ctx = mkctx(1)   # lần cài đầu: barrier mục đích trong root lỗi ⇒ rc 5 trước khoá/lookup; retry flush LẠI root
+    ctx.fault = fault_at("sync-root", eio)
+    step(ctx, "apply", 5, 1, lookups=0, reason="DURABILITY_UNVERIFIED")
+    ctx.fault = (hits := []).append
+    step(ctx, "apply", 0, 1, lookups=1, switches=1)
+    check(hits.count("sync-root") == 1, "HÀNH VI sync-root: retry phải flush lại mục đích trong root: %s" % hits)
+    # (điểm, lần thứ, switch đã xảy ra, lookup, rc check ngay sau): flush thư mục trước khoá · flush stage ·
+    # barrier sau replace version (receipt null) · barrier sau replace receipt (receipt đầy đủ đã thấy được)
+    rows = [("sync-dir", 1, 0, 0, 3), ("sync-file", 1, 0, 1, 3), ("sync-dir", 2, 1, 1, 3), ("sync-dir", 3, 1, 1, 5)]
+    for point, nth, switched, lookups, check_rc in rows:
+        ctx = installed(1)
+        ctx.transport.publish(2)
+        ctx.fault = fault_at(point, eio, nth)
+        step(ctx, "apply", 5, 2, lookups=lookups, switches=switched, reason="DURABILITY_UNVERIFIED")
+        ctx.fault = no_fault
+        step(ctx, "check", check_rc, lookups=1, reason="DURABILITY_UNVERIFIED" if check_rc == 5 else None)
+        steps, forwards = restart(ctx)   # tiến trình mới thấy receipt còn hạn nhưng thiếu bằng chứng barrier
+        check(not any(s.get("allow") for s in steps) and steps[2]["rc"] == check_rc and forwards == [],
+              "HÀNH VI restart sau lỗi barrier %s#%d: %s %s" % (point, nth, steps, forwards))
+        result = step(ctx, "apply", 0, 2, lookups=1, switches=1 - switched)   # retry hoàn thiện, không switch lại
+        check(result.get("durability") == "fsync-dir", "HÀNH VI: VERIFIED cần flush thư mục thật: %s" % result)
+        grant(ctx, True)
+    pin = M._Dir(mkdtemp())
+    os.close(pin.fd)   # handle thư mục đã mất: chính primitive flush thật phải lỗi ⇒ rc 5, không nhánh giả lập
+    try:
+        M._flush_dir(mkctx(), pin)
+        raise Fail("HÀNH VI: primitive flush thật phải lỗi khi handle thư mục mất")
+    except M._Stop as stop:
+        check(stop.rc == 5, "HÀNH VI: primitive flush thật lỗi phải rc 5")
+    ctx = installed(1)
+    ctx.transport.publish(2)
+    ctx.fault = fault_at("replace", PermissionError(13, "không phải sharing"))
+    step(ctx, "apply", 5, 2, lookups=1, reason="STATE_WRITE_FAILED")
+    ctx.fault = no_fault
+    original = M._os_write
+    try:
+        for writer, rc, why in ((lambda fd, data: os.write(fd, data[:1]), 0, None),   # ghi ngắn: lặp tới đủ
+                                (lambda fd, data: 0, 5, "DURABILITY_UNVERIFIED")):
+            M._os_write = writer
+            step(mkctx(1), "apply", rc, 1, lookups=1, switches=int(rc == 0), reason=why)
+    finally:
+        M._os_write = original
+
+
+def _swap(directory, kind, elsewhere, blocked):
+    """Chuyển thư mục đã kiểm đi, đặt thư mục mới (hoặc link) vào đường cũ; Windows chặn đổi tên thư mục đang ghim."""
+    try:
+        os.rename(directory, directory + ".cu")
+    except PermissionError:
+        blocked.append(directory)
+        return
+    if kind == "dir":
+        os.mkdir(directory, 0o700)
+    else:
+        link(elsewhere, directory)
+
+
+@case("write_path_race")
+def t_race():
+    for enabled in (False, True):   # seam danh tính tất định trên mọi nền; False là đối chứng âm
+        ctx = installed(1)
+        before = raw(ctx)
+        ctx.lstat = shift = IdentityShift(tdir(ctx), enabled)
+        ctx.transport.publish(2)
+        ctx.transport.hook = shift.arm   # đổi danh tính ĐÚNG lúc lookup, sau lần kiểm đầu
+        step(ctx, "apply", 5 if enabled else 0, 2, lookups=1, switches=int(not enabled),
+             reason="WRITE_PATH_CHANGED" if enabled else None)
+        check(not enabled or raw(ctx) == before and sorted(os.listdir(tdir(ctx))) == sorted([M.RECORD, M.LOCK_NAME,
+              M.PROOF]), "HÀNH VI: đích đổi danh tính: không ghi stage/bản ghi")
+    for victim in (M.LOCK_NAME, M.RECORD):   # thay tệp (cùng byte, khác danh tính) giữa kiểm lại và mở handle
+        ctx = installed(1)
+        path = os.path.join(tdir(ctx), victim)
+
+        def substitute(name, path=path):
+            if name == "lock-open":
+                wr(path + ".moi", rd(path))
+                os.chmod(path + ".moi", 0o600)
+                os.replace(path + ".moi", path)
+        ctx.fault = substitute
+        grant(ctx, False, "WRITE_PATH_CHANGED", where="grant thay %s" % victim)
+        ctx.transport.publish(2)
+        step(ctx, "apply", 5, 2, lookups=0, reason="WRITE_PATH_CHANGED")
+    ctx = installed(1)   # bản ghi bị thay (cùng byte) SAU kiểm lại cuối, trước lần mở readback: handle phải khớp mốc
+    ctx.fault = lambda n, p=rec_path(ctx): n == "readback" and (wr(p + ".moi", rd(p)), os.replace(p + ".moi", p))
+    step(ctx, "check", 5, lookups=1, reason="WRITE_PATH_CHANGED")
+    _race_create_stage_lock()
+    for point, kind in (("lookup", "dir"), ("lookup", "link"), ("replace", "dir"), ("projection", "dir")):
+        ctx = installed(1)   # đổi đường thật ở ba ranh giới: trong lookup, stage→replace, bản chiếu
+        directory = os.path.dirname(ctx.projection) if point == "projection" else tdir(ctx)
+        elsewhere, blocked, before = mkdtemp(), [], raw(ctx)
+        swap = functools.partial(_swap, directory, kind, elsewhere, blocked)
+        ctx.transport.publish(2)
+        if point == "lookup":
+            ctx.transport.hook = swap
+        else:
+            ctx.fault = lambda name, point=point: swap() if name == point else None
+        result = M.setup(ctx, "apply", 2)
+        ctx.fault = no_fault
+        if blocked:   # Windows: thư mục đang ghim không đổi tên được, ghi vẫn vào đúng thư mục đã kiểm
+            check(os.name == "nt" and (result["rc"], result["switches"]) == (0, 1), "HÀNH VI ghim: %s" % result)
+            continue
+        grant(ctx, False)
+        check((result["rc"], result["switches"]) == (5, int(point == "projection")),
+              "HÀNH VI đổi đường tại %s/%s phải rc 5: %s" % (point, kind, result))
+        reason_is("UNSAFE_LINK" if kind == "link" else "WRITE_PATH_CHANGED", result["reason"], "đổi đường " + point)
+        check(os.listdir(elsewhere) == [] and (kind == "link" or os.listdir(directory) == []),
+              "HÀNH VI: không được ghi vào đích mới (%s)" % point)
+        moved = os.listdir(directory + ".cu")
+        check(not [n for n in moved if n.startswith(M.STAGE_PREFIX)], "HÀNH VI: stage phải dọn qua thư mục đã ghim")
+        check(point == "projection" or rd(os.path.join(directory + ".cu", M.RECORD)) == before,
+              "HÀNH VI: bản ghi cũ phải nguyên (%s)" % point)
+
+
+def _race_create_stage_lock():
+    """(1) root/khoá đổi ngay sau khi tạo · (2) stage bị thay (cùng byte) ở biên replace · (3) khoá đổi SAU khi giữ."""
+    for victim in ("root", M.LOCK_NAME):
+        ctx = mkctx(1)
+        shift = ctx.lstat = IdentityShift(ctx.root if victim == "root" else os.path.join(tdir(ctx), victim), True)
+        ctx.fault = lambda name, shift=shift: shift.arm() if name == "created" else None
+        step(ctx, "apply", 5, 1, lookups=0, reason="WRITE_PATH_CHANGED")
+        check(not os.path.lexists(rec_path(ctx)), "HÀNH VI tạo đích/khoá bị thay: không ghi bản ghi (%s)" % victim)
+    ctx = installed(1)
+    before, foreign = raw(ctx), []
+
+    def swap_stage(name):
+        if name == "replace" and not foreign:
+            path = os.path.join(tdir(ctx), [n for n in os.listdir(tdir(ctx)) if n.startswith(M.STAGE_PREFIX)][0])
+            wr(path + ".moi", rd(path))
+            os.replace(path + ".moi", path)
+            foreign.append(path)
+    ctx.transport.publish(2)
+    ctx.fault = swap_stage
+    result = M.setup(ctx, "apply", 2)
+    ctx.fault = no_fault
+    grant(ctx, False)
+    check((result["rc"], result["switches"], raw(ctx) == before) == (5, 0, True), "HÀNH VI stage bị thay: %s" % result)
+    check(os.path.lexists(foreign[0]), "HÀNH VI stage bị thay: không xoá tệp không do lần này tạo")
+    ctx = installed(1)
+    shift = ctx.lstat = IdentityShift(os.path.join(tdir(ctx), M.LOCK_NAME), True)
+    ctx.fault = lambda name: shift.arm() if name == "locked" else None
+    grant(ctx, False, "WRITE_PATH_CHANGED", where="grant khoá bị thay sau khi giữ")
+    shift.armed = False
+    ctx.transport.publish(2)
+    step(ctx, "apply", 5, 2, lookups=0, reason="WRITE_PATH_CHANGED")
+
+
+@case("competing_apply")
+def t_compete():
+    a = installed(1)
+    fake = a.transport
+    b = M.Context(**ctx_args(a.temp_base, a.root, fake, clock=a.clock))
+    step(b, "check", 0, lookups=1)
+    grant(b, True)   # đối chứng: B có authority đã xác minh trước tranh chấp
+    seen = {}
+
+    def b_runs(with_grant):   # ép lịch: B chạy khi A giữ khoá (A đang lookup, hoặc grant của A đang chờ freshness)
+        lookups, forwards = fake.lookups, len(fake.forwards)
+        seen.update(check=M.setup(b, "check"), check_lookups=fake.lookups - lookups)
+        got = (seen["check"]["rc"], seen["check"]["reason"], seen["check_lookups"])
+        check(got == (3, "LOCK_BUSY", 0), "HÀNH VI check B gặp writer bận: rc 3, lookup 0: %s" % (got,))
+        seen.update(setup=M.setup(b, "apply", 2), lookups=fake.lookups - lookups)
+        if with_grant:
+            seen.update(grant=M.grant(b, "webapp", b.session), forwards=len(fake.forwards) - forwards)
+    fake.publish(2)
+    fake.hook = functools.partial(b_runs, True)
+    lookups = fake.lookups
+    result_a = M.setup(a, "apply", 2)
+    got = (seen["setup"]["rc"], seen["setup"]["reason"], seen["setup"]["switches"], seen["lookups"])
+    check(got == (3, "LOCK_BUSY", 0, 0), "writer B phải rc 3, lookup 0, switch 0: %s" % seen)
+    check(not seen["grant"]["allow"] and seen["forwards"] == 0, "khoá bận: deny, delta spy 0: %s" % seen)
+    got = (result_a["rc"], result_a["switches"], fake.lookups - lookups)
+    check(got == (0, 1, 1), "writer A phải switch đúng một lần: %s" % (got,))
+    before = raw(a)
+    step(b, "apply", 0, 2, lookups=1, switches=0)
+    check(raw(a) == before, "retry cùng version: B không ghi lần hai")
+    seen.clear()
+    fake.hook = functools.partial(b_runs, False)   # writer chen vào giữa kiểm và dispatch của grant
+    grant(a, True)
+    got = (seen["setup"]["rc"], seen["setup"]["reason"], seen["lookups"])
+    check(got == (3, "LOCK_BUSY", 0), "grant giữ khoá tới dispatch: %s" % seen)
+
+
+# ---- ca CLI thật: chạy được cả trên baseline ----
+@case("lazy_route", module=False)
+def t_lazy():
+    home = mkdtemp()
+    p = cli(["env", "setup", "--offline", "--config", os.path.join(home, "vang.json")], home=home)
+    reason = json.loads(p.stdout or "{}").get("reason")
+    check(p.returncode == 3 and reason == "OFFLINE_UNVERIFIED", "route lười: %s %s" % (p.returncode, p.stderr[-300:]))
+    p = cli(["env", "setup", "--help"])
+    check(p.returncode == 0 and all(x in p.stdout for x in ("--apply", "--offline", "--expect-version")),
+          "help thiếu cờ: %s" % p.stderr[-300:])
+
+
+@case("flag_conflict", module=False)
+def t_flags():
+    p = cli(["env", "setup", "--offline", "--apply"])
+    check(p.returncode == 2 and not p.stdout.strip() and "not allowed with argument" in p.stderr,
+          "--offline --apply phải rc 2 ở parser: %s %s" % (p.returncode, p.stderr[-200:]))
+
+
+@case("registry_metadata", module=False)
+def t_registry():
+    reg = _load("command_registry")
+    meta = reg.NESTED_COMMAND_META.get("env setup") or {}
+    got = (meta.get("risk"), meta.get("read_only"), meta.get("write_scope"), meta.get("supports_dry_run"))
+    check(got == ("medium", False, "local", True), "tuple sai: %s" % meta)
+    summary = reg.registry_summary()["commands"].get("env setup") or {}
+    check(summary.get("read_only") is False and summary.get("write_scope") == "local"
+          and "env" not in reg.COMMAND_META, "inventory: %s" % summary)
+    check(M is not None, "env_setup vắng mặt: không đo được check chỉ đọc")
+    ctx = installed(1)
+
+    def tree():   # cả vùng tạm (đích, root, bản chiếu): danh tính, mtime thư mục (tạo-rồi-xoá tạm thời) và byte
+        paths = [p for d, _, names in os.walk(ctx.temp_base) for p in [d] + [os.path.join(d, n) for n in names]]
+        return {p: (os.lstat(p).st_ino, os.lstat(p).st_mtime_ns, rd(p)) for p in paths}
+    before = tree()
+    step(ctx, "check", 0, lookups=1)   # check chứng minh RIÊNG là chỉ đọc, kể cả tác dụng phụ tạm thời
+    check(tree() == before, "check phải chỉ đọc: có tác dụng phụ trên đĩa")
+
+
+@case("docs_examples", module=False)
+def t_docs():
+    text = rd(README).decode("utf-8")
+    block = re.search(r"<!-- env-setup-examples:start -->\n(.*?)<!-- env-setup-examples:end -->", text, re.S)
+    check(block and "E4" in text and all("| %d |" % rc in text for rc in (0, 2, 3, 4, 5)),
+          "README thiếu ví dụ/mã lỗi/E4")
+    lines = [ln for ln in block.group(1).splitlines() if ln.strip() and not ln.startswith("```")]
+    check(len(lines) >= 4, "README cần ít nhất 4 ví dụ")
+    pattern = r"python scripts/tl\.py env setup((?: --[a-z-]+(?: \d+)?)*)  # rc (\d)(?: ([A-Z_]+))?"
+    for line in lines:
+        example = re.fullmatch(pattern, line)
+        check(example, "ví dụ ngoài `env setup` (LIVE/in bí mật?): " + line)
+        p = cli(["env", "setup", *example.group(1).split()], SECRET_ENV)
+        check(p.returncode == int(example.group(2)) and not leaked(p.stdout + p.stderr), "ví dụ lệch output: " + line)
+        check(not example.group(3) or json.loads(p.stdout)["reason"] == example.group(3), "ví dụ lệch lý do: " + line)
+
+
+@case("log_sentinel", "fake_adapter_scope", module=False)
+def t_cli_scope():
+    rows = [(["--offline"], 3), ([], 5), (["--apply", "--expect-version", "3"], 5),
+            (["--offline", "--apply"], 2), (["--expect-version", "x"], 2), (["--expect-version", "0"], 2)]
+    for args, rc in rows:
+        home = mkdtemp()
+        p = cli(["env", "setup", *args], SECRET_ENV, home)
+        check(p.effects == "[]", "%s: CLI side effect thực tế (ghi/mạng/tiến trình): %s" % (args, p.effects))
+        out = json.loads(p.stdout or '{"lookups": 0, "switches": 0, "writes": 0}')
+        counters = (out["lookups"], out["switches"], out["writes"])
+        check(p.returncode == rc and counters == (0, 0, 0), "%s: rc %s %s" % (args, p.returncode, p.stderr[-200:]))
+        check(rc == 2 or out.get("mode"), "%s: thiếu JSON env_setup" % args)
+        check(not leaked(p.stdout + p.stderr) and os.listdir(home) == [], "%s: lộ sentinel hoặc có ghi" % args)
+    control = os.path.join(mkdtemp(), "input-control.txt")
+    wr(control, SENT.encode())
+    INPUTS.add(control)
+    for directory, dirs, names in os.walk(SESSION):   # mọi artifact của phiên, kể cả auth native giả
+        dirs[:] = [d for d in dirs if d != "mutant"]
+        for path in (os.path.join(directory, name) for name in names):
+            is_input = path in INPUTS
+            check(leaked(rd(path) or b"") == is_input, ("đầu vào cố ý phải mang sentinel (máy quét thấy được): "
+                                                         if is_input else "artifact lộ sentinel: ") + path)
+    check(not EGRESS, "egress thật phải 0")
+
+
+# ---- đột biến độc lập: chỉ "killed" khi đỏ ĐÚNG ca và đúng assertion ----
+ES = "scripts/tl_core/env_setup.py"
+RM = "ops/environment/README.md"
+END = "<!-- env-setup-examples:end -->"
+MUTANTS = [   # (ca, tệp, chuỗi gốc xuất hiện đúng MỘT lần, chuỗi thay, dấu hiệu assertion)
+    ("lazy_route", "scripts/tl.py", '    "env",   # WP1595', "    # đột biến eager-load:", "route lười"),
+    ("flag_conflict", "scripts/tl_core/cli.py", "eg = ep.add_mutually_exclusive_group()", "eg = ep", "--offline --apply"),
+    ("registry_metadata", "scripts/tl_core/command_registry.py", '"env setup":          _m("medium", False,',
+     '"env setup":          _m("medium", True,', "tuple sai"),
+    ("unsafe_state", ES, "_need(not _agent_writable(", "_need(True or _agent_writable(", "AGENT_WRITABLE_STATE"),
+    ("unsafe_state", ES, 'if detail["winerror"] in WIN_SHARING_ERRORS:', "if True:", "STATE_WRITE_FAILED"),
+    ("unsafe_state", ES, "os.fsync(pin.fd)", "pass", "primitive flush thật"),
+    ("write_path_race", ES, "_need(now == self.ident and pinned,", "_need(True,", "WRITE_PATH_CHANGED"),
+    ("write_path_race", ES, "if expect is not None and _ident(os.fstat(fd)) != expect:", "if False:", "None [WRITE_PATH"),
+    ("grant_after_revocation", ES, "broker.observe(version, digest, p)", "pass", SPY),
+    ("windows_sharing", ES, "broker.observe(version, digest, p)", "pass", SPY),   # Linux: not_run; Windows: native
+    ("grant_after_revocation", ES, "broker.observe(version, digest, p)",
+     "expect is not None and version > expect or broker.observe(version, digest, p)", SPY),
+    ("bundle_pair_endpoint", ES, "    p = _payload(raw, now)\n",   # chốt sàn TRƯỚC khi xác thực nguồn (g6)
+     "    p = _payload(raw, now)\n    broker.observe(version, digest, p)\n", "(rc, switch, lookup)"),
+    ("unsafe_state", ES, '_need(_proven(paths), 5, "DURABILITY_UNVERIFIED")', "pass",
+     "check exp=None [DURABILITY_UNVERIFIED]"),
+    ("unsafe_state", ES, '_flush_dir(ctx, paths.pins[paths.root], "sync-root")', "None",
+     "exp=1 [DURABILITY_UNVERIFIED]"),
+    ("cache_receipt", ES, "now >= started and _receipt_ok(ctx, rec, now)", "True", "[RECEIPT_INVALID]: (rc"),
+    ("fresh_allow", ES, "now >= started and _receipt_ok(ctx, rec, now)", "True", SPY),
+    ("fresh_allow", ES, "else _final(self.ctx, self.rec, self.started, True) or", "else None or",
+     "HÀNH VI hết hạn tại effect"),
+    ("fresh_allow", ES, "                return False\n        effect()", "                return False\n"
+     "            effect()", "phải bị cắt ở hạn chót"),
+    ("fresh_allow", ES, "late = time.monotonic() >= self.deadline", "late = False", "hạn chót tại biên effect"),
+    ("cache_receipt", ES, "if reason and wrote:", "if False:", "pending sau switch"),
+    ("cache_receipt", ES, ' or not _is_int(receipt["version"], 1)', "", "[RECORD_UNVERIFIABLE]"),
+    ("fresh_allow", ES, 'evidence["digest"] != known["digest"]', "False", "(rc, switch, lookup)"),
+    ("write_path_race", ES, 'ctx.fault("locked")\n        paths.recheck(ctx)', 'ctx.fault("locked")', SPY),
+    ("write_path_race", ES, "_need(pin.ident(name) == staged,", "_need(True,", "stage bị thay"),
+    ("write_path_race", ES, "if pin.ident(name) == staged:", "if True:", "stage bị thay"),
+    ("competing_apply", ES, "lock = _lock(ctx, paths)\n", 'lock = _lock(ctx, paths) if mode == "apply" else None\n',
+     "check B gặp writer bận"),
+    ("registry_metadata", ES, '        _need(same, 3, "UPDATE_PENDING")\n',
+     '        _need(same, 3, "UPDATE_PENDING")\n        _prove(ctx, paths, rec)\n', "chỉ đọc"),
+    ("fake_adapter_scope", ES, "    print(json.dumps({\"schema\": \"env_setup.v1\"",
+     "    __import__(\"socket\").socket().close()\n    print(json.dumps({\"schema\": \"env_setup.v1\"", "side effect"),
+    ("grant_after_revocation", ES, '(active["version"], active["digest"]) in self.revoked', "False", SPY),
+    ("grant_after_revocation", ES, 'broker.observe(evidence["version"], evidence["digest"], evid', "pass  # (", SPY),
+    ("fresh_allow", ES, 'need_open and ctx.broker.authority != rec["active"]', "False", "HÀNH VI restart"),
+    ("fresh_allow", ES, "worker.join(IO_DEADLINE)", "worker.join()", SPY),
+    ("fresh_allow", ES, 'if (evidence["version"], evidence["digest"]) !=', 'if False and (evidence["version"], 0) !=', SPY),
+    ("fresh_allow", ES, "if regressed:", "if False:", SPY),
+    ("cache_receipt", ES, "tuple(receipt[key] for key in RECEIPT_SCOPE) == scope", "True", SPY),
+    ("profile_path", ES, 'expect is not None or rec["high_water"] > 0', "True", SPY),
+    ("wrong_principal", ES, "found == expected and all(map(_is_text, expected))", "found == expected", SPY),
+    ("competing_apply", ES, "lock = _lock(ctx, paths)\n",
+     "lock = _lock(ctx, paths)\n        _unlock(lock)\n        lock = None\n", "B gặp writer bận"),
+    ("competing_apply", ES, "lock = _lock(ctx, paths)   # giữ tới", "lock = None   # giữ tới", "B gặp writer bận"),
+    ("docs_examples", RM, END, "python scripts/tl.py bootstrap --env code  # rc 0\n" + END, "ví dụ ngoài"),
+    ("docs_examples", RM, END, 'echo "$TL_MASTER_KEY"  # rc 0\n' + END, "ví dụ ngoài"),
+]
+
+
+def run_mutants():
+    tree = os.path.join(SESSION, "mutant")
+    shutil.copytree(os.path.join(CHECKOUT, "scripts"), os.path.join(tree, "scripts"),
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(os.path.dirname(README), os.path.join(tree, os.path.dirname(RM)))
+
+    def child(*only):
+        return run([__file__, "--checkout", tree, "--no-mutants", *only], timeout=1800)
+    verdicts = []
+    if child().returncode != 0:   # đối chứng: bản sao CHƯA đột biến phải xanh
+        print("MUTANT control: CONTROL_FAILED", flush=True)
+        verdicts.append("CONTROL_FAILED")
+    for case_id, rel, old, new, marker in MUTANTS:
+        path = os.path.join(tree, rel)
+        original = rd(path)
+        verdict, why = "ANCHOR_MISSING", ""
+        if original.count(old.encode()) == 1:
+            wr(path, original.replace(old.encode(), new.encode()))
+            p = child("--only", case_id)
+            wr(path, original)
+            fails = [ln for ln in p.stdout.splitlines() if ln.startswith("FAIL %s:" % case_id)]
+            why = (fails[0] if fails else "")[:160]
+            attributed = "killed" if any(marker in ln for ln in fails) else "MISATTRIBUTED"
+            verdict = {3: "not_run", 0: "SURVIVED"}.get(p.returncode, attributed)
+        print("MUTANT %s %s %r: %s %s" % (case_id, rel, new.strip()[:40], verdict, why), flush=True)
+        verdicts.append(verdict)
+    return verdicts
+
+
+def _run_case(fn, needs_module):
+    del REASONS[:]
+    if needs_module and M is None:   # baseline: hành vi mới chưa có — tách khỏi ca chạy được mà đỏ
+        return "ABSENT", "scripts/tl_core/env_setup.py vắng mặt (baseline, không phải pass)"
+    try:
+        fn()
+        check(not REASONS, "MÃ LÝ DO lệch (%d): %s" % (len(REASONS), "; ".join(REASONS[:3])))
+        return "PASS", ""
+    except NotRun as e:
+        return "NOT_RUN", str(e)
+    except Exception as e:   # noqa: BLE001 — mọi lỗi của ca là FAIL có tên
+        return "FAIL", "%s: %s" % (type(e).__name__, e)
+
+
+def main():
+    global SESSION
+    if "--restart-child" in sys.argv:
+        return child_restart()
+    if "--agent-child" in sys.argv:
+        print(json.dumps(M.read_projection(_arg("--agent-child")), sort_keys=True))
+        return 0
+    SESSION = os.path.realpath(tempfile.mkdtemp(prefix="wp1595-fixture-"))
+    only = _arg("--only")
+    counts = {"PASS": 0, "FAIL": 0, "ABSENT": 0, "NOT_RUN": 0}
+    mutants = []
+    try:
+        for ids, fn, needs_module in CASES:
+            if only and only not in ids:
+                continue
+            status, msg = _run_case(fn, needs_module)
+            for case_id in ids:
+                counts[status] += 1
+                print(status, case_id + (": " + msg if msg else ""), flush=True)
+        for name, why in NOTES:
+            counts["NOT_RUN"] += 1
+            print("NOT_RUN %s: %s" % (name, why))
+        if not (only or "--no-mutants" in sys.argv or M is None):
+            mutants = run_mutants()
+    finally:
+        shutil.rmtree(SESSION, ignore_errors=True)
+    bad = [v for v in mutants if v not in ("killed", "not_run")]
+    print("== env_setup fixture: pass %d, fail %d, absent %d, not_run %d; mutants killed %d/%d, survived/invalid %d =="
+          % (counts["PASS"], counts["FAIL"], counts["ABSENT"], counts["NOT_RUN"], mutants.count("killed"),
+             len(MUTANTS) if mutants else 0, len(bad)))
+    if counts["FAIL"] or counts["ABSENT"] or bad:
+        return 1
+    return 3 if only and not counts["PASS"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

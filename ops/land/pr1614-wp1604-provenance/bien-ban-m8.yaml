@@ -1,6 +1,6 @@
 # Bien ban M8 (ADR-0060) dong WP #1604 llm-tu-noi-bao-gom r9 — kiem bang packet_loop.py kiem-dong-wp
 # Nhan nguon tung muc: ops/land/pr1614-wp1604-land-evidence.yaml. Bon moc §10.2.2 run 47243711682 measured passed
-# (wd-run 47251446121; gate output 39/39 bang danh_gia_gate.py).
+# (wd-run 47251446121; gate output 39/39 bang bo sinh v4, ops-danh-gia-gate 47251221749).
 packet: llm-tu-noi-bao-gom
 revision: 9
 generation: 1
@@ -23,8 +23,8 @@ ci_master:
   conclusion: success
   ghi_chu: 'ci.yml push master 39/39 job success, 39/39 co dau hieu duong.'
 gate_output_nguon:
-  oid: 786e7fb62fe4492bde48e3c4a005f965c7d9e6e2
-  tep: ops/land/pr1614-wp1604-provenance/danh-gia-gate-output-47243711682.txt
+  oid: 8ba0ae3f72f4f7f7278fa2e3f2e9c2e1d8aa8bb3
+  tep: ops/land/pr1614-wp1604-provenance/ci/danh-gia-gate-output-47243711682.txt
 nghiem_thu:
   ca_va_dot_bien: passed  # llm_route_test 69/69 ca, 369/369 dot bien giet (loi khai executor, do lai gian tiep: gate tren merge xanh)
   gate_master: passed     # danh-gia-gate-output-47243711682.txt 39/39

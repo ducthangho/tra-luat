@@ -2,7 +2,7 @@
 #   ops/land/pr1358-wp1356-land-evidence.yaml. Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7; moc gate §10.2.2.
 #
 # TRANG THAI: merged (6e37052), landed TRUE tren CHINH merge SHA. ci.yml push master 47243711682: bon moc §10.2.2 measured passed
-#   (run, checkout 39/39, workflow definition qua wd-run 47251446121, gate output 39/39). M8 kiem-dong-wp lan 1 rc 0.
+#   (run, checkout 39/39, workflow definition qua wd-run 47251446121, gate output 39/39). M8 kiem-dong-wp lan 2 rc 0.
 # NO DA KHAI (khong phai loi an): §3 r9 cua dac ta — nhan nhieu cap tron (`1.a`...) va cac hinh dang hep con lai cua hai lop
 #   `tien-kiem-tu-noi-thieu-ve` / `ranh-gioi-tu-noi`; bo chon NFD so hieu Dieu la packet rieng (chua mo).
 # NHAN: measured / loi_khai_co_neo / thuat_lai / not_measured.
@@ -83,7 +83,7 @@ post_merge_checks:
       dau hieu duong, gom gate-registry `ci_dang_ky_test.py --chay` TỔNG: ĐẠT. ci/provenance.yaml moc.gate_output.danh_gia passed.
 bookkeeping:
   - {item: 'rut han lease llm-tu-noi-bao-gom-r9-g1-claude', ket_qua: 'xem lease.thu_hoi_cuoi'}
-  - {item: 'ban ghi M8 (ADR-0060)', ket_qua: 'measured — bien-ban-m8.yaml + kiem-dong-wp-m8.txt: lan 1 rc 0 "ĐÓNG ĐƯỢC WP llm-tu-noi-bao-gom".'}
+  - {item: 'ban ghi M8 (ADR-0060)', ket_qua: 'measured — bien-ban-m8.yaml + kiem-dong-wp-m8.txt: lan 2 rc 0 "ĐÓNG ĐƯỢC WP llm-tu-noi-bao-gom", D2b DAT tren tep v4 @8ba0ae3 (lan 1 dung ban sinh cu).'}
   - {item: 'dong Issue #1604', ket_qua: 'not_measured — readback-issue-1604.json con open luc thu; dong ngay sau khi day ho so nay.'}
   - {item: 'RELEASE_MANIFEST.json', ket_qua: 'measured — ci/danh-gia-gate-output-47243711682.txt: job gate (ubuntu-latest) passed, co dau hieu release-verify.'}
   - {item: 'deploy Package', ket_qua: 'thuat_lai — cong RIENG, KHONG nam trong packet, CHUA chay.'}

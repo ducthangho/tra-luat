@@ -1,0 +1,16 @@
+--- xl/H/ops/gate_output_doi_chieu.py	2026-12-04 00:38:01.000000000 +0000
++++ xl/B/ops/gate_output_doi_chieu.py	2026-12-04 02:28:11.418747177 +0000
+@@ -137,9 +137,10 @@
+     except (OSError, ValueError):
+         return {}
+     st = {n: _lstat(os.path.join(thu_muc, n)) for n in st}
+-    dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values() if s)
+-    gan = frozenset(n for n, s in st.items() if s and s.st_ino and dem[s.st_dev, s.st_ino] == 1)
+-    return {n: s if n in gan else None for n, s in st.items()}
++    if not all(s and s.st_ino for s in st.values()):   # còn mục CHƯA BIẾT định danh ⇒ không chứng minh được tên nào là duy nhất
++        return dict.fromkeys(st)
++    dem = collections.Counter((s.st_dev, s.st_ino) for s in st.values())
++    return {n: s if dem[s.st_dev, s.st_ino] == 1 else None for n, s in st.items()}
+ 
+ 
+ def chon_provenance(thu_muc, run, attempt, head):

@@ -1,0 +1,9 @@
+== H, TMPDIR rieng (thu muc cha yen tinh)
+CA TAP: 8/8
+== B, TMPDIR rieng (thu muc cha yen tinh)
+CA TAP: 8/8
+== A, TMPDIR rieng (thu muc cha yen tinh)
+DO:w23_rb_chua_gan_kiem_mien:kiem_mien: doi chung duong — mot readback gan duoc, cap ten chua gan KHONG khop mau khong anh huong: ['readback']
+DO:w24_rb_chua_gan_kiem_ho_so:kiem_ho_so: doi chung duong — mot readback gan duoc, cap ten chua gan KHONG khop mau khong anh huong: ['readback']
+DO:w25_rb_chua_gan_cli:cli: doi chung duong — mot readback gan duoc, cap ten chua gan KHONG khop mau khong anh huong: ['readback']
+CA TAP: 5/8

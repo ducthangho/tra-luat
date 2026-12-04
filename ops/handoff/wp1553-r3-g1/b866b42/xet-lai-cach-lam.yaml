@@ -1,0 +1,114 @@
+# wp1553 r3 g1 — XÉT LẠI CÁCH LÀM sau verdict lượt 3 (W05). Executor DỪNG vá: không commit nào sau b866b42, không đổi SHA.
+# Mọi số dưới đây đo bằng BẢN MẪU NGOÀI KHO (thư mục scratchpad, không thuộc nhánh mã); bản mẫu chỉ sửa hàm `_ten`, tệp test giữ nguyên của b866b42.
+schema_version: 1
+packet_id: wp1553
+loai: xet_lai_cach_lam
+thoi_diem_utc: '2026-12-04T02:45Z'
+executor: session_015GtxrYYtiiFiyR9Hfmo4QE
+ung_vien_dang_xet: b866b426e8b8ac4b5c2c6bbe13460263377e29ea
+verdict_luot_3: {nguon: '#1553 issuecomment-7398432689 · -7398433176', verdict_json_sha256: bd174073c6df50e5e558ab4eaf392ad9cc197cebf406283a4bd40e77a2661ac1, finding: 'W05 P2 module-a-ket-luan-phu-thuoc-nen', L8: fail_closed_bac}
+dem_lap: 'lớp `module-a-ket-luan-phu-thuoc-nen`: finding ở cả ba lượt (W01, W04, W05) ⇒ đặc tả mục 10 và §12: dừng vá, xét lại'
+
+# ---------------------------------------------------------------------------------------------------------------
+# 1. NGUYÊN NHÂN GỐC CHUNG
+# ---------------------------------------------------------------------------------------------------------------
+nguyen_nhan_goc: >-
+  "Tên N là của đúng một mục" là mệnh đề về MỌI mục của thư mục, nhưng ở cả ba lượt mã chỉ kiểm nó trên phần ĐÃ ĐO ĐƯỢC và gộp phần "chưa đo được" vào
+  nhánh cho qua.
+kiem_tung_luot:
+  W01: '4ff8491 không đo định danh nào: tin rằng tên có trong liệt kê thì nền mở đúng mục ấy. "Chưa đo" = toàn bộ.'
+  W04: '7991e83 đo định danh, nhưng tên chưa gắn bị BỎ khỏi tập tên trước phép đếm readback: "chưa gắn" gộp vào "vắng".'
+  W05: 'b866b42 giữ tên chưa gắn trong danh mục, nhưng `Counter` chỉ đếm định danh của các `lstat` đọc được và đếm `st_ino` 0 như một định danh: "chưa biết định danh" gộp vào "không trùng với ai".'
+vi_sao_ba_lan_ra_soat_cua_executor_khong_thay: >-
+  Lượt 2 và 3 executor rà theo CHỖ DÙNG `_ten` (bốn consumer) và bơm ẩn số vào TÊN ĐƯỢC HỎI. Không lần nào rà chính phép suy "duy nhất" bên trong `_ten`, và không
+  lần nào bơm ẩn số vào TÊN ĐỐI ỨNG. Trục thiếu là (loại ẩn số) × (vai của tên: được hỏi / đối ứng), không phải thêm consumer.
+tu_tai_hien_W05:
+  cong_cu: 'cong_cu/probe_w05.py (fixture và seam của bộ test; bơm `os.lstat` tại đúng đường dẫn của tên đối ứng; cây tĩnh)'
+  ket_qua_tren_b866b42: '18/21 ô có bơm CHO QUA: readback bí danh (seam) 3/3 · readback + hardlink thật 3/3 · `kiem_v4` thành phần 3/3 · `kiem_ho_so` và `kiem_v4` thư mục provenance 6/6 · CLI 3/3 (`rc=0 DAT`). `kiem_ho_so` thành phần 0/3: chốt walk còn chặn (đúng như reviewer ghi cho w13).'
+  log: xet-lai/probe-w05.log
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2. PHƯƠNG ÁN
+# ---------------------------------------------------------------------------------------------------------------
+gia_dinh_chung: ['(g1) bí danh chỉ cần xét giữa các tên CÓ trong một lần liệt kê thư mục', '(g2) hai tên được nền mở ra cùng một mục thì `lstat` của chúng cho cùng (st_dev, st_ino), và ngược lại', '(g3) cây tĩnh trong lúc kiểm (TOCTOU là giới hạn có trước, ngoài phạm vi)']
+phuong_an:
+  - id: B
+    ten: 'danh mục đầy đủ; va chạm đã biết chỉ loại các tên va chạm'
+    luat: 'Trong một thư mục, tên N gắn được khi và chỉ khi MỌI mục của liệt kê đều có định danh đã biết (`lstat` được, `st_ino` khác 0) và không mục nào khác có cùng định danh với N.'
+    lap_luan_dong: >-
+      Gọi id(M) ∈ {định danh} ∪ {⊥}. gắn(N) ⟺ ∀M: id(M) ≠ ⊥ và (M ≠ N ⇒ id(M) ≠ id(N)). Nếu gắn(N) thì mọi định danh đã biết và id(N) khác tất cả, nên theo (g2)
+      không tên nào khác được nền mở ra mục của N. Còn MỘT ⊥ bất kỳ thì vế ∀ sai với mọi N: không tên nào gắn được. Luật không hỏi ⊥ đến từ đâu (ngoại lệ kiểu
+      gì, `st_ino` 0) và không hỏi tên mang ⊥ có khớp mẫu hay không, nên không còn ô (ẩn số × vai tên) nào rơi vào nhánh cho qua. Định danh trùng: các tên trùng
+      không gắn; tên khác vẫn gắn vì định danh của chúng đã được so với MỌI mục.
+    do_tren_ban_mau: 'probe_w05: 0/21 ô cho qua. R3 `kiem-ho-so` 182 hồ sơ: 302 dòng, giống b866b42 từng byte. `land_evidence_nguon --root .`: 157 ĐẠT · 25/28 miễn · 0 vi phạm · TỔNG ĐẠT. Bộ ca hiện có (93 ca, cùng rig với bản gốc): thêm 4 ca đỏ so với bản gốc khi thư mục cha là /tmp DÙNG CHUNG (xem `gia`); 0 ca đỏ thêm khi TMPDIR riêng.'
+    gia:
+      - 'GIỮ ba hệ quả của L8: cặp bí danh loại cả tên "tốt"; cặp hardlink cùng thư mục bị loại; nền không cấp định danh thì không tên nào dùng được.'
+      - 'MỚI — một mục chưa biết định danh làm CẢ thư mục không dùng được. Đo trên NTFS thật (probe_dinh_danh, 3.12.10 và 3.13.17): tên có dấu chấm hoặc khoảng trắng cuối mà KHÔNG có tên đối ứng (`chi-cham.`, `y `) ⇒ `lstat` ném FileNotFoundError ⇒ thư mục chứa nó bị chặn trên Windows, không bị chặn trên Linux. Cây `b866b42`: 0 tên như vậy (git ls-tree toàn kho). Tệp đang bị tiến trình khác mở độc quyền: `lstat` VẪN trả `st_ino` khác 0 (đo) ⇒ không bị chặn.'
+      - 'MỚI — nhạy với thư mục cha đang bị ghi. `_thu_muc_dung_ten` liệt kê thư mục CHA của thư mục provenance; cha là /tmp dùng chung (2831 mục, các gate khác đang tạo/xoá) thì một mục biến mất giữa liệt kê và `lstat` làm hỏng lần tra. Đo: 4 ca cũ (a125, a126, a127, a133) đỏ trong một lượt, a209 trong lượt khác; cùng các ca 8/8 đạt khi TMPDIR riêng. Thư mục cha thật khi dùng là `ops/land` của một checkout. Cần sửa giàn test (thư mục tạm riêng cho cả bộ, ước +3 dòng) và ghi giới hạn này vào L8.'
+    uoc_dong: 'module +4 −3; test ≈ +40 (giàn tạm riêng 3; bơm ẩn số vào tên đối ứng ở w14, w15, w16, w18, w21 ≈ 20; hardlink thật + ẩn số ở `mirror` ≈ 6; đột biến ≈ 6; ô đối chứng ≈ 5). Tổng ≈ 643/700.'
+    ca_va_dot_bien: 'ca: tái dùng w14, w15, w16, w18, w21, mỗi đường chạy không bơm rồi bơm PermissionError / ValueError / st_ino 0 vào TÊN ĐỐI ỨNG; hardlink thật với ẩn số ở `mirror`; giữ 18 biến thể w23–w25 và w26. Đột biến, đăng ký riêng từng đường: (i) bỏ vế "mọi mục đã biết" (quay về b866b42); (ii) coi `st_ino` 0 là định danh; (iii) chỉ đòi định danh của tên được hỏi. Đối chứng giữ nguyên: cặp hardlink ĐÃ BIẾT không khớp mẫu không chặn readback (w23–w25).'
+  - id: A
+    ten: 'danh mục đầy đủ và không va chạm; bất thường nào cũng chặn cả thư mục'
+    luat: 'Một thư mục chỉ dùng được khi mọi mục của nó có định danh đã biết và các định danh đôi một khác nhau; không thì KHÔNG tên nào của nó gắn được.'
+    lap_luan_dong: 'như B (điều kiện của A kéo theo điều kiện của B cho mọi N). Luật ngắn hơn: không còn khái niệm "tên va chạm" riêng.'
+    do_tren_ban_mau: 'probe_w05: 0/21. R3 và land_evidence_nguon: như B (giống từng byte). Bộ ca hiện có: như B, cộng 3 ca đỏ THEO THIẾT KẾ (w23, w24, w25: ô đối chứng "cặp hardlink không khớp mẫu không ảnh hưởng" đảo thành từ chối).'
+    gia:
+      - 'mọi giá của B'
+      - 'THÊM — một cặp hardlink không liên quan chặn MỌI tên trong thư mục ấy, trên mọi nền (ở B chỉ hai tên của cặp bị loại). Reviewer lượt 3 đã cảnh báo đúng điểm này.'
+    uoc_dong: 'module +3 −3; test ≈ +40 và đổi kỳ vọng ô đối chứng của w23–w25. Tổng ≈ 642/700.'
+    ca_va_dot_bien: 'như B; thêm đột biến "va chạm chỉ loại tên va chạm" (tức B) phải làm ô hardlink không liên quan đỏ.'
+  - id: C
+    ten: 'tự nhất quán theo TỪNG TÊN, không suy từ tên đối ứng'
+    luat: 'Tên N dùng được khi và chỉ khi mục mà nền mở qua đường dẫn thường của N và mục mang đúng tên N trên đĩa (mở qua đường dẫn nguyên văn, Windows: tiền tố `\\?\`) có cùng định danh đã biết.'
+    lap_luan_dong: 'Quyết định về N chỉ dùng hai phép đo của CHÍNH N; ẩn số ở tên khác không tham gia, nên không có tập định danh nào để thiếu. Một trong hai phép đo lỗi hoặc `st_ino` 0 ⇒ từ chối N. Thêm một giả định về nền: đường dẫn nguyên văn mở đúng mục mang tên ấy.'
+    do_duoc: 'NTFS thật (probe_dinh_danh, 3.12.10 và 3.13.17, cùng hình dạng): `lstat("x.")` = định danh của `x`, `lstat` nguyên văn của `x.` = định danh KHÁC (3.13.17: …167090 so với …877747) ⇒ phát hiện được bí danh từ riêng tên ấy. `realpath(strict)` của `x.` trả `x`. Hai tên hardlink: mỗi tên tự nhất quán (không bị loại). CHƯA ĐO: vế tên tốt (`x` thường và nguyên văn bằng nhau), đường dẫn UNC, đường dẫn tương đối, đường dẫn dài; chưa có bản mẫu, chưa có mô hình seam.'
+    gia:
+      - 'BỎ được hai hệ quả L8 (tên "tốt" và hardlink không còn bị loại) và không nhạy với thư mục đang bị ghi.'
+      - 'Mã sản phẩm có nhánh riêng cho Windows mà CI Linux không chạy thật; seam phải mô hình thêm đường dẫn nguyên văn; trên POSIX phép kiểm là rỗng (POSIX không có lớp chuẩn hoá tên).'
+      - 'Là đổi thiết kế so với mục 3.3.2 lẫn L8 (E3), thêm ẩn số mới về nền; rủi ro sinh finding lượt 4 cao hơn A/B.'
+    uoc_dong: 'ước thô, chưa có bản mẫu: module ≈ +15, test ≈ +45 ⇒ ≈ 660–680/700, sát trần.'
+    ca_va_dot_bien: 'ca: như B nhưng kỳ vọng tên "tốt" và hardlink ĐẠT; đột biến: bỏ phép so nguyên văn; coi lỗi phép đo nguyên văn là bằng nhau.'
+
+# ---------------------------------------------------------------------------------------------------------------
+# 3. KHUYẾN NGHỊ
+# ---------------------------------------------------------------------------------------------------------------
+khuyen_nghi: B
+ly_do:
+  - 'Lập luận đóng ngắn nhất dựa trên đúng ba giả định đã dùng từ lượt 2; không thêm ẩn số về nền (C thêm).'
+  - 'Thay đổi nhỏ nhất và đã đo: bản mẫu 0/21 trên probe_w05, kho thật giống từng byte.'
+  - 'Giữ ô đối chứng mà reviewer lượt 3 nhắc (va chạm ĐÃ BIẾT không liên quan không chặn nhánh miễn); A đảo ô ấy.'
+  - 'Giá mới của B (thư mục cha đang bị ghi; tên đuôi chấm đơn độc trên Windows) đều theo chiều từ chối và đã có số; phải ghi vào L8 để chủ kho duyệt cùng.'
+khong_khuyen_nghi_C_luc_nay: 'C sạch hơn về ngữ nghĩa nhưng mới đo một nửa, sát trần, và là đổi thiết kế. Nếu chủ kho muốn bỏ hai hệ quả "tên tốt" và "hardlink" thì C đáng một packet riêng có đặc tả riêng, sau khi lớp này đã đóng bằng B.'
+cau_hoi_cho_chu_kho:
+  - {ma: E3/E5, hoi: 'Chọn A, B hay C (khuyến nghị B)?'}
+  - {ma: E5, hoi: 'Duyệt nguyên văn `phuong_an_L8_moi` dưới đây (viết cho B)?'}
+  - {ma: E2, hoi: 'B ước ≈ 643/700: trong trần. C sát trần: nếu chọn C có thể cần nang_tran.'}
+phuong_an_L8_moi: >-
+  PHƯƠNG ÁN L8 — bản 2, cho phương án B (đề nghị chủ kho duyệt nguyên văn; E5; thay bản trong handoff lượt 3 đã bị review lượt 3 bác). LUẬT: hàm tra tên duy nhất
+  `_ten(thu_muc)` của `ops/gate_output_doi_chieu.py` liệt kê thư mục MỘT lần và `lstat` từng tên MỘT lần. Định danh của một mục là ĐÃ BIẾT khi `lstat` thành công
+  và `st_ino` khác 0. Tên N GẮN ĐƯỢC khi và chỉ khi MỌI mục của thư mục có định danh đã biết VÀ không mục nào khác có cùng (`st_dev`, `st_ino`) với N. Hệ quả trực
+  tiếp: thư mục còn dù chỉ MỘT mục chưa biết định danh thì KHÔNG tên nào của thư mục ấy gắn được, bất kể mục ấy tên gì và có được ai hỏi tới hay không; hai tên
+  cùng định danh thì cả hai không gắn được, các tên còn lại không bị ảnh hưởng. Module chỉ đọc, chỉ xét link và chỉ đếm trên tên gắn được, lấy loại mục từ chính lần
+  `lstat` ấy, và không coi tên không gắn được là vắng: (i) vòng duyệt cây provenance gặp một tên không gắn được ở bất kỳ thư mục nào thì tệp đánh giá ra
+  `not_measured` (`OSError`); (ii) thành phần đường dẫn của lời khai, và thư mục `<tên>-provenance`, không gắn được thì bị từ chối như tên không hợp lệ; (iii)
+  nhánh miễn gặp một tên khớp mẫu `readback-*issuecomment-<id>.json` không gắn được thì trả `readback` trước phép đếm "đúng một readback". Không luật nào đọc hình
+  dạng tên. BỐN HỆ QUẢ so với chữ mục 3.3.2, tất cả theo chiều từ chối: (1) CẶP BÍ DANH — nền mở hai tên của cùng thư mục ra một mục (Win32: `x` và `x.`) thì CẢ
+  HAI bị từ chối, kể cả tên "tốt". (2) HARDLINK — hai tên hardlink của một tệp trong cùng thư mục đều bị từ chối, trên mọi nền; các tên khác của thư mục vẫn dùng
+  được. (3) NỀN KHÔNG CẤP ĐỊNH DANH (`st_ino` 0) — không tên nào dùng được. (4) MỘT MỤC KHÔNG ĐỌC ĐƯỢC ĐỊNH DANH CHẶN CẢ THƯ MỤC — ví dụ đã đo trên NTFS: một tên có
+  dấu chấm hoặc khoảng trắng cuối mà không có tên đối ứng (Win32 không mở được); hoặc một mục bị xoá giữa lúc liệt kê và lúc `lstat` trong thư mục đang có tiến
+  trình khác ghi. Thư mục hồ sơ `ops/land` của một checkout không thuộc hai trường hợp ấy (0 tên như vậy trong cây hiện tại; 182 hồ sơ cho kết quả giống base từng
+  byte), nhưng thư mục tạm dùng chung thì có. VÌ SAO FAIL-CLOSED: "N là của đúng một mục" là mệnh đề về mọi mục của thư mục; luật chỉ khẳng định nó khi định danh
+  của MỌI mục đã biết và đã được so với N, và từ chối trong mọi trường hợp còn lại. Luật không phân biệt ẩn số theo nguyên nhân (ngoại lệ kiểu gì, `st_ino` 0)
+  hay theo tên mang ẩn số (được hỏi hay đối ứng, khớp mẫu hay không), nên không có tổ hợp nào của chúng dẫn tới chấp nhận. GIẢ ĐỊNH của lập luận: bí danh chỉ xảy
+  ra giữa các tên có trong cùng một lần liệt kê; hai tên cùng mục thì cùng (`st_dev`, `st_ino`); cây không đổi trong lúc kiểm. GIỚI HẠN không thuộc phương án:
+  TOCTOU giữa lúc kiểm và lúc đọc (có trước); các phép hỏi gốc `is_symlink`/`is_dir` theo `pathlib` trên thư mục do người gọi đưa vào (có trước). CA VÀ ĐỘT
+  BIẾN sẽ khoá từng hệ quả (viết khi được duyệt): (1) w13–w19, w21 và vế "bí danh" của w23–w25; (2) vế "hardlink" của w23–w25, w26, cộng ô đối chứng "cặp hardlink
+  không khớp mẫu không chặn readback"; (3) w22 và vế "st_ino 0"; (4) MỚI — bơm PermissionError, ValueError, `st_ino` 0 vào TÊN ĐỐI ỨNG trên từng đường vào (readback,
+  thành phần, thư mục provenance qua `kiem_ho_so`, `kiem_v4` và CLI) và hardlink thật có ẩn số ở tên kia, với ba đột biến đăng ký riêng từng đường: bỏ vế "mọi mục
+  đã biết"; coi `st_ino` 0 là một định danh; chỉ đòi định danh của tên được hỏi.
+bang_chung: ['xet-lai/probe-w05.log (b866b42, bản mẫu A, bản mẫu B)', 'xet-lai/ban-mau-A.diff · xet-lai/ban-mau-B.diff (chỉ hàm `_ten`)', 'xet-lai/ca-H.log · ca-A.log · ca-B.log (93 ca, cùng rig không có .git: 9 ca đỏ vì rig ở cả ba, so tập đỏ)', 'xet-lai/ca-tmp-rieng.log', 'xet-lai/R3-A.diff · R3-B.diff (0 byte)', 'xet-lai/probe-dinh-danh-windows.txt (hai bản Python; chép tay; log gốc và băm ở C:\tl-win\session_015GtxrYYtiiFiyR9Hfmo4QE\log3 và bam-log3.json)', 'cong_cu/probe_w05.py']
+gioi_han_cua_ban_xet_lai_nay:
+  - 'Bản mẫu chỉ là phép đo; chưa có ca và đột biến mới nào được viết hay chạy.'
+  - 'Số "4 ca đỏ thêm" phụ thuộc tải máy lúc đo (gate của b866b42 đang chạy song song); lượt khác cho tập ca khác (a209). Cơ chế thì đã xác nhận bằng TMPDIR riêng.'
+  - 'W05 và hai bản mẫu chưa đo trên Windows thật (khoá máy đã nhả lúc 02:27Z); ẩn số ở đó vẫn phải bơm.'
+  - 'Số ước dòng là ước, chưa có diff test.'

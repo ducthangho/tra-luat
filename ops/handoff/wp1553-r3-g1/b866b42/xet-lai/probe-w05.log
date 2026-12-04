@@ -1,0 +1,96 @@
+
+== gốc <S>/xl/H · rc tiến trình con 0
+KQ readback bi danh (seam) | ngoai seam, khong bom = ["dong_mien"]
+KQ readback bi danh (seam): kiem_mien | khong = ["readback"]
+KQ readback bi danh (seam): kiem_mien | PermissionError = []   <== CHO QUA
+KQ readback bi danh (seam): kiem_mien | ValueError = []   <== CHO QUA
+KQ readback bi danh (seam): kiem_mien | st_ino 0 = []   <== CHO QUA
+KQ readback + hardlink that `mirror`: kiem_mien | khong = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | PermissionError = []   <== CHO QUA
+KQ readback + hardlink that `mirror`: kiem_mien | ValueError = []   <== CHO QUA
+KQ readback + hardlink that `mirror`: kiem_mien | st_ino 0 = []   <== CHO QUA
+KQ thanh phan: kiem_ho_so qua 'xb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | PermissionError = ["$.moc_gate_output: danh_gia_khong_passed:xb/danh-gia-gate-output-44669622916.txt:not_measured:OSError"]
+KQ thanh phan: kiem_v4 qua 'xb' | PermissionError = []   <== CHO QUA
+KQ thanh phan: kiem_ho_so qua 'xb' | ValueError = ["$.moc_gate_output: danh_gia_khong_passed:xb/danh-gia-gate-output-44669622916.txt:not_measured:OSError"]
+KQ thanh phan: kiem_v4 qua 'xb' | ValueError = []   <== CHO QUA
+KQ thanh phan: kiem_ho_so qua 'xb' | st_ino 0 = ["$.moc_gate_output: danh_gia_khong_passed:xb/danh-gia-gate-output-44669622916.txt:not_measured:OSError"]
+KQ thanh phan: kiem_v4 qua 'xb' | st_ino 0 = []   <== CHO QUA
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | PermissionError = []   <== CHO QUA
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | PermissionError = []   <== CHO QUA
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | ValueError = []   <== CHO QUA
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | ValueError = []   <== CHO QUA
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | st_ino 0 = []   <== CHO QUA
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | st_ino 0 = []   <== CHO QUA
+KQ thu muc provenance: CLI kiem-ho-so | khong = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | PermissionError = "rc=0 DAT"   <== CHO QUA
+KQ thu muc provenance: CLI kiem-ho-so | ValueError = "rc=0 DAT"   <== CHO QUA
+KQ thu muc provenance: CLI kiem-ho-so | st_ino 0 = "rc=0 DAT"   <== CHO QUA
+MO 18 / 21
+
+== gốc <S>/xl/A · rc tiến trình con 0
+KQ readback bi danh (seam) | ngoai seam, khong bom = ["dong_mien"]
+KQ readback bi danh (seam): kiem_mien | khong = ["readback"]
+KQ readback bi danh (seam): kiem_mien | PermissionError = ["readback"]
+KQ readback bi danh (seam): kiem_mien | ValueError = ["readback"]
+KQ readback bi danh (seam): kiem_mien | st_ino 0 = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | khong = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | PermissionError = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | ValueError = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | st_ino 0 = ["readback"]
+KQ thanh phan: kiem_ho_so qua 'xb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | PermissionError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | PermissionError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | ValueError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | ValueError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | st_ino 0 = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | st_ino 0 = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | PermissionError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | PermissionError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | ValueError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | ValueError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | st_ino 0 = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | st_ino 0 = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: CLI kiem-ho-so | khong = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | PermissionError = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | ValueError = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | st_ino 0 = "rc=1 DO"
+MO 0 / 21
+
+== gốc <S>/xl/B · rc tiến trình con 0
+KQ readback bi danh (seam) | ngoai seam, khong bom = ["dong_mien"]
+KQ readback bi danh (seam): kiem_mien | khong = ["readback"]
+KQ readback bi danh (seam): kiem_mien | PermissionError = ["readback"]
+KQ readback bi danh (seam): kiem_mien | ValueError = ["readback"]
+KQ readback bi danh (seam): kiem_mien | st_ino 0 = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | khong = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | PermissionError = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | ValueError = ["readback"]
+KQ readback + hardlink that `mirror`: kiem_mien | st_ino 0 = ["readback"]
+KQ thanh phan: kiem_ho_so qua 'xb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | PermissionError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | PermissionError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | ValueError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | ValueError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thanh phan: kiem_ho_so qua 'xb' | st_ino 0 = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:xb/danh-gia-gate-output-44669622916.txt"]
+KQ thanh phan: kiem_v4 qua 'xb' | st_ino 0 = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:xb/danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | khong = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | PermissionError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | PermissionError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | ValueError = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | ValueError = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: kiem_ho_so qua 'pr9001-thu-provenanceb' | st_ino 0 = ["$.moc_gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt"]
+KQ thu muc provenance: kiem_v4 qua 'pr9001-thu-provenanceb' | st_ino 0 = ["$.moc_gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"]
+KQ thu muc provenance: CLI kiem-ho-so | khong = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | PermissionError = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | ValueError = "rc=1 DO"
+KQ thu muc provenance: CLI kiem-ho-so | st_ino 0 = "rc=1 DO"
+MO 0 / 21

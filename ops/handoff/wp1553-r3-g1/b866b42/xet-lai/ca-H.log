@@ -1,0 +1,13 @@
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+DO:a102_ca_kho_tai_base:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+HONG:a109_check_bat_buoc:FileNotFoundError: [Errno 2] No such file or directory: '<S>/xl/H/.claude/dev/packet_loop.py'
+DO:a211_ho_so_1127:git archive bb47274 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+DO:a213_la_landed_khop_kiem_ho_so_land:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+HONG:a130_tong_ket_qua_cong_ci:FileNotFoundError: [Errno 2] No such file or directory: '<S>/xl/H/.claude/dev/ci_dang_ky_test.py'
+DO:wc09_cu:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+HONG:wc15_doc_danh_gia:CalledProcessError: Command '['git', '-C', '<S>/xl/H', 'show', '0acf8ce863b2c539cb7f59bfcec66368140f1e55:ops/gate_output_doi_chieu.py']' returned non-zero exit status 128.
+HONG:wc16_bam_sinh:CalledProcessError: Command '['git', '-C', '<S>/xl/H', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^ed8303347ee82f19dd7d1d58352f35583d663029^1']' returned non-zero exit status 128.
+HONG:wc17_bam_phu:CalledProcessError: Command '['git', '-C', '<S>/xl/H', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^0acf8ce863b2c539cb7f59bfcec66368140f1e55^1']' returned non-zero exit status 128.
+CA TAP: 84/93

@@ -1,0 +1,26 @@
+# probe_dinh_danh.py trên DESKTOP-T9R33P2 (Windows-11-10.0.26300-SP0), 02:2xZ ngày 04-12, dưới khoá ADR-0057 của executor. BẢN CHÉP TAY từ đầu ra
+# Desktop Commander; log gốc: C:\tl-win\session_015GtxrYYtiiFiyR9Hfmo4QE\log3\probe-dinh-danh-venv31{2,3}.log (sha256 8fd4d86a…7720 · 568831f8…760b theo bam-log3.json).
+# Thư mục tạm có: x, x. (tạo bằng \\?\), "y " (không có y), chi-cham. (không có chi-cham), a, a-hardlink (os.link), khoa.
+
+== CPython 3.13.17
+listdir = ["a", "a-hardlink", "chi-cham.", "khoa", "x", "x.", "y "]
+lstat['x'] = ino 3096224745167090                 realpath_strict['x'] = "x"
+lstat['x.'] = ino 3096224745167090                realpath_strict['x.'] = "x"
+lstat_nguyen_van['x.'] = ino 3377699721877747
+lstat['y '] = FileNotFoundError (winerror 2)      realpath_strict['y '] = FileNotFoundError
+lstat['chi-cham.'] = FileNotFoundError            realpath_strict['chi-cham.'] = FileNotFoundError
+lstat_nguyen_van['chi-cham.'] = ino 3940649675299061
+lstat['a'] = ino 3096224745167094, nlink 2        realpath_strict['a'] = "a"
+lstat['a-hardlink'] = ino 3096224745167094, nlink 2   realpath_strict['a-hardlink'] = "a-hardlink"
+lstat['khoa'] = ino 3659174698588407
+tiến trình khác mở 'khoa' độc quyền (CreateFileW, dwShareMode 0), handle hợp lệ:
+  lstat['khoa'] = ino 3659174698588407 (vẫn đọc được)   realpath_strict = "khoa"   đọc nội dung = PermissionError (errno 13)
+
+== CPython 3.12.10 (cùng hình dạng, số inode khác vì thư mục tạm khác)
+lstat['x'] = ino 3377699721877745                 realpath_strict['x'] = "x"
+lstat['x.'] = ino 3377699721877745                realpath_strict['x.'] = "x"
+lstat_nguyen_van['x.'] = ino 2814749768456434
+lstat['y '] = FileNotFoundError                   lstat['chi-cham.'] = FileNotFoundError
+lstat_nguyen_van['chi-cham.'] = ino 2814749768456436
+lstat['a'] = lstat['a-hardlink'] = ino 3659174698588405, nlink 2;  realpath_strict trả đúng tên được hỏi cho cả hai
+lstat['khoa'] khi bị mở độc quyền = ino 2814749768456438 (vẫn đọc được);  đọc nội dung = PermissionError

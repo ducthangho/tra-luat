@@ -1,0 +1,17 @@
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+DO:a102_ca_kho_tai_base:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+HONG:a109_check_bat_buoc:FileNotFoundError: [Errno 2] No such file or directory: '<S>/xl/B/.claude/dev/packet_loop.py'
+DO:a211_ho_so_1127:git archive bb47274 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+DO:a213_la_landed_khop_kiem_ho_so_land:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+DO:a125_ascii_dong_danh_gia:ho so run '.': ['$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-10.txt']
+DO:a126_mien_ascii_qua_ho_so:ho so mien 'https://github.com/ducthangho/tra-luat/issues/1236#issuecomment-123', 'mien_gate_output: d8cf2ab57f9f25a93cefedcebfb315826b6b78fe os=ubuntu-latest ly_do=ªjob huy theo chi thi han=2026-12-31': ['$.gate_output: waiver_khong_co_can_cu:readback']
+DO:a133_lop_dong_mien_qua_ho_so:ho so mien 'https://github.com/ducthangho/tra-luat/issues/1236#issuecomment-123', 'mien_gate_output: \x168cf2ab57f9f25a93cefedcebfb315826b6b78fe os=ubuntu-latest ly_do=job huy theo chi thi han=2026-12-31': ['$.gate_output: waiver_khong_co_can_cu:readback']
+HONG:a130_tong_ket_qua_cong_ci:FileNotFoundError: [Errno 2] No such file or directory: '<S>/xl/B/.claude/dev/ci_dang_ky_test.py'
+DO:a127_bang_o_dong_bang:run.head_sha:H2: ho so ['tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt'], mong ['danh_gia_khong_passed:not_measured:provenance_0']
+DO:wc09_cu:git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\n'
+HONG:wc15_doc_danh_gia:CalledProcessError: Command '['git', '-C', '<S>/xl/B', 'show', '0acf8ce863b2c539cb7f59bfcec66368140f1e55:ops/gate_output_doi_chieu.py']' returned non-zero exit status 128.
+HONG:wc16_bam_sinh:CalledProcessError: Command '['git', '-C', '<S>/xl/B', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^ed8303347ee82f19dd7d1d58352f35583d663029^1']' returned non-zero exit status 128.
+HONG:wc17_bam_phu:CalledProcessError: Command '['git', '-C', '<S>/xl/B', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^0acf8ce863b2c539cb7f59bfcec66368140f1e55^1']' returned non-zero exit status 128.
+CA TAP: 80/93

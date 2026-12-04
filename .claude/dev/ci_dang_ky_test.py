@@ -5,6 +5,7 @@ import base64
 import concurrent.futures
 import contextlib
 import datetime
+import errno
 import hashlib
 import importlib.util
 import io
@@ -2064,6 +2065,7 @@ K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", 
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport", "unsafe-duyet-loi", "unsafe-stat-loi")
+K5_1521 += tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
 
 
 def ca_wp1521():
@@ -2263,6 +2265,25 @@ def tao_symlink_1521(p, dich, thu_muc=False):
 
 def thu_k5_1521(t):
     global _DOC_1460, _DUYET_1460, _LSTAT_1460
+    if t.startswith("doc-thu-muc-"):
+        # Chạy SAU con_1521 nạp module: tiêm đúng lần đọc thư mục f.json, kể cả trên Linux.
+        loai, doc, da_nem = t.removeprefix("doc-thu-muc-"), _DOC_1460, []
+        def doc_thu_muc(p):
+            if p.name != "f.json" or not p.is_dir(): return doc(p)
+            lop, ma = (IsADirectoryError, errno.EISDIR) if loai.startswith("posix") else (PermissionError, errno.EACCES)
+            if loai == "errno-khac": ma = errno.EPERM
+            if loai == "oserror": lop, ma = OSError, errno.EIO
+            e = lop(ma, "doc thu muc gia", str(p.with_name("khac.json") if loai.endswith("duong-khac") else p))
+            da_nem.append(e)
+            raise e
+        try:
+            _DOC_1460 = doc_thu_muc
+            try: ok = thu_k5_1521("tep-thanh-thu-muc")
+            except OSError as e:
+                if len(da_nem) != 1 or e is not da_nem[0]: raise
+                return loai not in ("windows", "posix")
+            return ok and len(da_nem) == 1 and loai in ("windows", "posix")
+        finally: _DOC_1460 = doc
     if t.startswith("unsafe-"):
         cu = (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
         with va_api_1521(shutil, "_use_fd_functions", False):
@@ -2414,7 +2435,8 @@ def thu_k5_1521(t):
             if t in ("duong-cha", "duong-ngoai", "kho-cha") and type(x) is ValueError and x.args == ("đường ra ngoài kho",): return True
             if t in ("xoa", "literal", "symlink-15") and type(x) is FileNotFoundError:
                 return x.filename == str(k / (tm + "/treo" if t == "symlink-15" else hd))
-            if t == "tep-thanh-thu-muc" and type(x) is IsADirectoryError: return x.filename == str(k / hd)
+            if t == "tep-thanh-thu-muc" and (type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES)):
+                return x.filename == str(k / hd)
             msg = {"git-nem": "git", "doc-loi": "doc", "duyet-loi": "duyet", "stat-loi": "stat", "git-rc": "git cat-file: mã thoát 1",
                    "ls-tree-rc": "git --literal-pathspecs: mã thoát 1", "nong": "git cat-file: mã thoát 128", "goc-tree": "git cat-file: mã thoát 128",
                    "them": "git cat-file: mã thoát 128", "rename-merge": "git cat-file: mã thoát 128", "duong-ngoai": "git --literal-pathspecs: mã thoát 128"}.get(t)
@@ -3294,6 +3316,13 @@ DOT_BIEN_WP1460 += [
     ("wp1521-api-stat-toan-cuc", (('if t == "stat-loi": _LSTAT_1460 =', 'if t == "stat-loi": pathlib.Path.lstat ='),
         ('_LSTAT_1460(q).st_mode', 'q.lstat().st_mode')), "wp1521-k5-unsafe-stat-loi", "GIET"),
 ] + [("wp1521-api-khong-tra-" + t, (('_DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat', 'pass'),), "wp1521-k5-unsafe-" + t, "GIET") for t in ("duyet-loi", "stat-loi")]
+
+# Lượt 8: lỗi đọc thư mục Windows; mỗi chốt bị gỡ phải ĐỎ đúng tên, không lấy lỗi vô can làm GIẾT.
+DOT_BIEN_WP1460 += [("wp1521-doc-thu-muc-" + n, ((cu, moi),), "wp1521-k5-doc-thu-muc-" + ca, "GIET") for n, cu, moi, ca in [
+    ("chi-posix", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'type(x) is IsADirectoryError', "windows"),
+    ("oserror-chung", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'isinstance(x, OSError)', "oserror"),
+    ("bo-errno", 'type(x) is PermissionError and x.errno == errno.EACCES', 'type(x) is PermissionError', "errno-khac"),
+] + [("bo-filename-" + t, 'return x.filename == str(k / hd)', 'return True', t + "-duong-khac") for t in ("windows", "posix")]]
 
 META_VO_CAN_1521 = [("meta-" + n, ((cu, moi),), "wp1521-" + n) for n, _, dich in LOI_VO_CAN_1521 for cu, moi in [
     ('        k = pathlib.Path(td, "kho"); k.mkdir()', '        raise KeyError("vo can")\n        k = pathlib.Path(td, "kho"); k.mkdir()') if n.startswith("loi-k5") else

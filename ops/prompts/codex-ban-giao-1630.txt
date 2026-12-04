@@ -1,0 +1,29 @@
+Bạn là Codex, nhận việc trong kho ducthangho/tra-luat theo quyết định của chủ kho (04-12-2026): xử lý Issue #1630 — nợ NO-CI-DANG-KY-SUBPROCESS-ENCODING (.claude/dev/ci_dang_ky_test.py sập trên Windows khi không bật UTF-8 mode). Trả lời bằng tiếng Việt.
+
+ĐỌC TRƯỚC KHI LÀM
+- CLAUDE.md, AGENTS.md, docs/PROTOCOL_DA_PHIEN.md (§3.2, §4, §7, §8.3, §12), docs/adr/0060-dieu-kien-merge-va-moc-ready.md, .claude/skills/soan-spec/SKILL.md.
+- Thân Issue #1630 (đủ triệu chứng và bằng chứng).
+- Gói bàn giao: ops/specs/wp1561-r1/ban-giao-codex-20261204.md trên nhánh ops/wp1561-r1 (mục "Việc 2").
+- Hiện vật đo Windows: ops/specs/wp1561-r1/src-reviews/windows/ trên ops/wp1561-r1 (README.md, H3-registry.log, B-registry.log, SHA256SUMS; commit 2447bc5, .gitattributes `* -text` giữ nguyên byte).
+- Tiền lệ vá cùng lớp: wp1561 (PR #1609, merge 764b59d) — review mã lượt 2 và 3 ở ops/specs/wp1561-r1/src-reviews/luot-2, luot-3: cách dựng locale cp1258 thật bằng localedef vào LOCPATH riêng, và bài học RV2-F01 (vá xong phải đo cả phân hạng đột biến dưới locale không UTF-8).
+
+HIỆN TRẠNG ĐÃ ĐO
+- Máy tra-luat-win, Windows Server 2022, Python 3.12.10, utf8_mode=0, cp1252, chcp 437: `python .claude/dev/ci_dang_ky_test.py` sập ở phan_chung, ca p661-M4-main-do-truoc-khi-chay. Tiến trình con chế độ văn bản không đặt encoding ⇒ UnicodeDecodeError 'charmap' … 0x90 ⇒ _r.stdout None ⇒ TypeError. rc 1.
+- Đỏ sẵn, delta 0: log trên B f40e2f4 trùng từng byte với log trên H3 (sha256 b112f6268e43ff9ea0e1a521cb804edc43e3a35835180940defa098699df1075).
+- CI không thấy vì ci.yml chạy registry với PYTHONUTF8=1.
+
+THẨM QUYỀN VÀ ĐIỂM DỪNG
+- Chưa có đặc tả, chưa có lease. Bạn KHÔNG sửa mã khi chưa có lease còn hiệu lực đăng trên #1630 (protocol §4; prompt này không phải lease, §7).
+- Bước 1 (được làm ngay, chỉ đọc + soạn): rà MỌI điểm sinh tiến trình con chế độ văn bản trong .claude/dev/ci_dang_ky_test.py (subprocess.run/Popen/check_output với text=True/universal_newlines/encoding vắng; decode() không codec; os.system). Lập bảng điểm + phán. Soạn ops/specs/<packet-id>.md đóng băng (packet_id do bạn đề xuất, ví dụ wp1630): executor codex, reviewer claude chỉ đọc, base = origin/master lúc đo; vá THEO LỚP (đặt encoding="utf-8" tường minh hoặc ép PYTHONUTF8=1 cho con — nêu lựa chọn và lý do); ca đo dưới locale không UTF-8 thật (localedef cp1252/cp1258, PYTHONUTF8/PYTHONIOENCODING gỡ, ghi utf8_mode và locale.getencoding() trong chính lượt); mỗi chốt một đột biến gỡ nó phải làm ca ĐỎ đúng tên; phân hạng đột biến không được phụ thuộc mã hoá host. Write set, kích thước (ADR-0053: ≤ 6 tệp, ≤ 450 dòng thêm), cổng, tiêu chí xong (lượt Windows thật utf8_mode=0 bắt buộc; M9 full_mutant_audit bắt buộc vì chạm .claude/dev/**). Tính sha256; đề xuất lease trên #1630. DỪNG, chờ chủ kho duyệt hash và đăng lease.
+- Bước 2 (chỉ sau khi lease đã đăng): làm trên nhánh agent/<packet-id>-r1-g1-codex rẽ từ base của đặc tả.
+
+CỔNG (lệnh, rc, dấu hiệu dương — không tin rc=0 trần)
+- python .claude/dev/ci_dang_ky_test.py: rc 0, N/N hai số bằng nhau — cả dưới UTF-8 lẫn dưới locale cp1258 thật.
+- Phản chứng: trên BẢN SAO, gỡ bản vá ⇒ dưới locale cp1258 phải ĐỎ đúng tên ca.
+- python3 -m ruff check --select F (ruff 0.15.15): delta so base = 0.
+- Windows thật: máy tra-luat-win (ADR-0058/0059, khoá C:\tl-win\KHOA.txt) hoặc ci.yml workflow_dispatch runner_set=windows-only với PYTHONUTF8 gỡ; ghi utf8_mode=0 trong lượt.
+- Không viết chuỗi bỏ-qua-CI trong commit; không gọi GraphQL; không merge, không approve.
+
+ĐẦU RA
+- Bước 1: bảng điểm sinh tiến trình con + phán, đường dẫn + sha256 đặc tả, nội dung đề xuất lease, KHÔNG ĐO ĐƯỢC.
+- Bước 2: HANDOFF.yaml theo §7 (packet, revision, generation, lease, base, head, diff sha256, numstat, cổng kèm dòng dương, đo locale, phản chứng, bảng đột biến, KHÔNG ĐO ĐƯỢC). Lời bạn khai là LỜI KHAI; reviewer quyết nhãn.

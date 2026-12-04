@@ -1,0 +1,29 @@
+Bạn là Codex, nhận việc trong kho ducthangho/tra-luat theo quyết định của chủ kho (04-12-2026): xử lý Issue #1544 — hai ca wp1174_admission_valid / wp1174_admission_wrong_scope đỏ trên windows-latest ("journal Packet path"). Trả lời bằng tiếng Việt.
+
+ĐỌC TRƯỚC KHI LÀM
+- CLAUDE.md, AGENTS.md, docs/PROTOCOL_DA_PHIEN.md (§3.2, §4, §7, §8.3, §12), docs/adr/0060-dieu-kien-merge-va-moc-ready.md.
+- Gói bàn giao: ops/specs/wp1561-r1/ban-giao-codex-20261204.md trên nhánh ops/wp1561-r1 (mục "Việc 1").
+- Issue #1544 và hai comment của nó (đề xuất lease r1, duyệt r1).
+- Đặc tả r1: ops/specs/wp1544.md tại refs/heads/ops/wp1544-spec@b3f132d14c9162438c57c575ae2478690f1b3fd2, sha256 7c9fe280b2d22a2350d6f79ab173b3762f298e112607fd23a38e51ce5f929f56. Kiểm băm trước; lệch thì DỪNG.
+- Bản làm cũ (chưa review, chưa PR): nhánh agent/wp1544-r1-g1-claude @ 72d547399bc84234dc3b0c98143eb719f3e4fce7, base cũ 1a7c524. Chỉ là tham chiếu, phải tự đo lại.
+
+HIỆN TRẠNG ĐÃ ĐO (04-12)
+- Vẫn đỏ trên master 764b59d: run ci.yml workflow_dispatch 47265753806, mảnh gate-packet-loop-manh (windows-latest, 0) "ĐỎ wp1174_admission_valid: valid fixture rejected: WP1174 UNKNOWN: journal Packet path". Cùng họ mảnh đỏ ở 47140816752 và 47265750699.
+- Mảnh 14 có thêm "ĐỎ wp1315_pending_exhausted_budget: … unsupported native operating system" — NGOÀI đặc tả r1.
+- Nguyên nhân r1 đã đo: fixture _a1174 trộn c.tmp.resolve() với c.tmp chưa resolve; TEMP runner Windows dạng 8.3. Chốt sản phẩm packet_loop.py đúng, không sửa.
+
+THẨM QUYỀN VÀ ĐIỂM DỪNG
+- Lease r1 (executor claude) đã hết hạn từ 26-11. Bạn KHÔNG sửa mã khi chưa có lease còn hiệu lực đăng trên #1544 (protocol §4; prompt này không phải lease, §7).
+- Bước 1 (được làm ngay, chỉ đọc + soạn): đo lại trên master hiện tại; soạn ops/specs/wp1544-r2.md (không sửa đè r1): executor codex, reviewer claude chỉ đọc, base = origin/master lúc đo, phạm vi M1–M3 của r1 + quyết định rõ về wp1315_pending_exhausted_budget (gộp kèm bằng chứng cùng gốc, hoặc tách nợ riêng). Write set, kích thước (ADR-0053: ≤ 6 tệp, ≤ 450 dòng thêm), cổng, tiêu chí xong (lượt Windows thật bắt buộc; M9 full_mutant_audit bắt buộc vì chạm .claude/dev/**). Tính sha256; đề xuất lease r2 trên #1544. DỪNG, chờ chủ kho duyệt hash và đăng lease.
+- Bước 2 (chỉ sau khi lease r2 đã đăng): làm trên nhánh agent/wp1544-r2-g1-codex rẽ từ base của đặc tả. Mỗi fix một ca rXX_ + đột biến giết đúng tên. Không đổi .claude/dev/packet_loop.py trừ khi đặc tả r2 cho phép.
+
+CỔNG (lệnh, rc, dấu hiệu dương — không tin rc=0 trần)
+- python .claude/dev/packet_loop_test.py: N/N, hai số bằng nhau; delta so origin/master = 0 ca đỏ mới trên Ubuntu.
+- python .claude/dev/ci_dang_ky_test.py: rc 0, N/N.
+- python3 -m ruff check --select F (ruff 0.15.15): delta so base = 0.
+- Windows thật: ci.yml workflow_dispatch runner_set=windows-only trên đúng head (đọc nhãn job + runner_id), hoặc máy tra-luat-win theo ADR-0058/0059. Hai ca đích + ca r1544 không BỎ QUA. Đột biến M3 giết đúng ca trên Windows.
+- Không viết chuỗi bỏ-qua-CI trong commit; không gọi GraphQL; không merge, không approve.
+
+ĐẦU RA
+- Bước 1: đường dẫn + sha256 đặc tả r2, nội dung đề xuất lease, danh sách KHÔNG ĐO ĐƯỢC.
+- Bước 2: HANDOFF.yaml theo §7 (packet, revision, generation, lease, base, head, diff sha256, numstat, cổng kèm dòng dương, bảng đột biến, KHÔNG ĐO ĐƯỢC). Lời bạn khai là LỜI KHAI; reviewer quyết nhãn.

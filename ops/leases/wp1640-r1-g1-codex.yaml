@@ -1,0 +1,80 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1640
+packet_id: wp1640
+revision: 1
+generation: 1
+lease_id: wp1640-r1-g1-codex
+role: executor
+provider: codex
+executor: codex
+model: gpt-6.2-astra
+model_effort: xhigh
+model_family: openai
+execution_surface: codex_service
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+reviewer_model: gemini-4-hydrogen-high
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+granted_by: ducthangho
+granted_on_instruction: 'Owner direct in this Codex session: publish #1640 lease via
+  protocol and start implementation. Antigravity is the only model reviewer.'
+authority_url: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7430245181
+spec_approval_url: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7440633317
+recorded_by: codex_dispatcher
+recorder_is_executor: false
+spec_ref: refs/heads/ops/wp1640-spec-r1@524a3f1eae0608c02a97639d25a57d5d3eb5ee92
+spec_path: ops/specs/wp1640-r1.md
+spec_source_oid: 524a3f1eae0608c02a97639d25a57d5d3eb5ee92
+spec_tree: ada8637022f4794e0d461976fc12bae9b92c79fa
+spec_blob: 7b95a7853ae9efe67cb308a42e4c1b92fd30721b
+spec_hash: 1474c0d9e1b1394ac2386e998272da079752fb5a2b9fbae0af64f94e9d21d977
+spec_sha256_required: 1474c0d9e1b1394ac2386e998272da079752fb5a2b9fbae0af64f94e9d21d977
+prompt_path: ops/specs/wp1640-r1.md
+prompt_sha256_required: 1474c0d9e1b1394ac2386e998272da079752fb5a2b9fbae0af64f94e9d21d977
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+branch: agent/wp1640-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+write_set: &id001
+- ops/fixtures/wp1640/reference/wp1615_lease_wire.py
+- ops/fixtures/wp1640/suite.py
+- ops/fixtures/wp1640/specs/wp1624-local-lease-v2.md
+- ops/fixtures/wp1640/run.py
+effective_write_set: *id001
+write_set_hash: bc77857a90477b7a04d6aef7ce70c55037777204f81484493fd1c66eea8b8df2
+write_set_hash_rule: sorted exact paths, UTF-8, LF separated and final LF
+holder_scan: 449 heads scanned RC0 all four paths; sole additional head is WP1595
+  reviewer lease with empty write set
+leased_at_utc: '2026-12-05T16:48:58Z'
+lease_until: '2026-12-05T22:48:58Z'
+lease_expires_at_utc: '2026-12-05T22:48:58Z'
+windows: required
+windows_machine: DESKTOP-T9R33P2
+requires_live: false
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7430245181
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 4
+    dong_them: 1200
+prohibited_actions:
+- LIVE
+- write_outside_effective_write_set
+- push_by_executor
+- self_review
+- self_approve
+- merge_by_executor
+handoff_to: Tra Luat dispatcher in this session; report exact commitment and Windows
+  receipts on Issue 1640

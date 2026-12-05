@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1640
+packet_id: wp1640
+revision: 2
+generation: 2
+lease_id: wp1640-r2-g2-codex
+role: executor
+provider: codex
+executor: codex
+model: gpt-6.2-astra
+model_effort: xhigh
+model_family: openai
+execution_surface: codex_service
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+reviewer_model: gemini-4-hydrogen-high
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+granted_by: ducthangho
+granted_on_instruction: 'Owner approved defensive r2, publish lease and begin implementation.'
+authority_url: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7443147999
+spec_approval_url: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7444208140
+recorded_by: codex_dispatcher
+recorder_is_executor: false
+spec_ref: refs/heads/ops/wp1640-spec-r2@faded680e6520327d8f3638fd813a5ea3ecbd482
+spec_path: ops/specs/wp1640-r2.md
+spec_source_oid: faded680e6520327d8f3638fd813a5ea3ecbd482
+spec_tree: 9c525a4fe07a44783f1ffc495c9c88a389ba9523
+spec_blob: dba6483470350c687e6a306f77f90ee24a9db953
+spec_hash: b6be2a610a40f0339cc2b5a37bc4b1edcd91b263fc6aa94aa7593631a6cd46ad
+spec_sha256_required: b6be2a610a40f0339cc2b5a37bc4b1edcd91b263fc6aa94aa7593631a6cd46ad
+prompt_path: ops/specs/wp1640-r2.md
+prompt_sha256_required: b6be2a610a40f0339cc2b5a37bc4b1edcd91b263fc6aa94aa7593631a6cd46ad
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+branch: agent/wp1640-r2-g2-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+write_set: &id001
+- ops/fixtures/wp1640/reference/wp1615_lease_wire.py
+- ops/fixtures/wp1640/suite.py
+- ops/fixtures/wp1640/specs/wp1624-local-lease-v2.md
+- ops/fixtures/wp1640/run.py
+effective_write_set: *id001
+write_set_hash: bc77857a90477b7a04d6aef7ce70c55037777204f81484493fd1c66eea8b8df2
+write_set_hash_rule: sorted exact paths, UTF-8, LF separated and final LF
+holder_scan: 454 GitHub heads reconciled (453 direct scans and one exact lease-tree match); all four paths without holders after r1 retirement 01c9912f7173b144fe4a2b386f423f28025c9fdc.
+leased_at_utc: '2026-12-05T20:07:45Z'
+lease_until: '2026-12-06T02:07:45Z'
+lease_expires_at_utc: '2026-12-06T02:07:45Z'
+windows: required
+windows_machine: DESKTOP-T9R33P2
+requires_live: false
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1640#issuecomment-7430245181
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 4
+    dong_them: 1200
+prohibited_actions:
+- LIVE
+- write_outside_effective_write_set
+- push_by_executor
+- self_review
+- self_approve
+- merge_by_executor
+handoff_to: Tra Luat dispatcher in this session; report exact commitment and Windows
+  receipts on Issue 1640

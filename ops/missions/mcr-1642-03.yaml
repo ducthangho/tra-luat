@@ -25,11 +25,11 @@ decision_url: null
 supersedes_revision: 5
 proposed_revision: 6
 old_plan_hash: 9b7f22944bc185d1edfbf7853d4cb3594030a8a7cc21fa9528c332b53d37098c
-new_plan_hash: 3b911d15edf8b07c58786d83df72f97a27f9d15c450d4371fd03151be32f33b2
+new_plan_hash: 66280b0e77a213c2e4c04415bb6abe94c3e84031b6c99f855834daa5ad277caf
 approved_budget_and_single_attempt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7446288897
 focused_testing_decision: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446138802
 affected_spec_hashes:
-  wp1643: c46100e6c753458adf6a682f33b31da462b75d3643e56b387e78a021eac54426
+  wp1643: 1c32b56b82ae2cd7469431dab2e7fd7165efe8265c8ff2452099f7b794426ad2
 unchanged_packet_hashes:
   wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
   wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab

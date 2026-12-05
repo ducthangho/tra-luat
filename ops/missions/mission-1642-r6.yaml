@@ -65,7 +65,7 @@ packet_plan:
   - .github/workflows/ci.yml
   - .claude/dev/ci_dang_ky_test.py
   spec_path: ops/specs/wp1643-r6.md
-  spec_hash: c46100e6c753458adf6a682f33b31da462b75d3643e56b387e78a021eac54426
+  spec_hash: 1c32b56b82ae2cd7469431dab2e7fd7165efe8265c8ff2452099f7b794426ad2
   executor_model_family: gemini
   executor_execution_surface: antigravity
   executor_transport: machine/local
@@ -242,4 +242,4 @@ transition_wp1643_g4:
   - authorize only the single upstream generation, verified real CLI against isolated fake with loss/restart/concurrency, no hidden retry
   - six fresh holder reads and verified single bot receipt
   production_checks: only focused P1/P2/G5/A4 on new SHA; do not trigger full suites or merge lacking gate disposition
-plan_hash: 3b911d15edf8b07c58786d83df72f97a27f9d15c450d4371fd03151be32f33b2
+plan_hash: 66280b0e77a213c2e4c04415bb6abe94c3e84031b6c99f855834daa5ad277caf

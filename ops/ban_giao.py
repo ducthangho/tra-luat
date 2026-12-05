@@ -1,0 +1,254 @@
+"""Durable handoff envelopes shared by direct delivery and GitHub Issue comments."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+
+MARKER = '<!-- tra-luat/handoff/v2 '
+ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}')
+REPO = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+')
+ROLES = ('dispatcher', 'executor', 'reviewer')
+
+
+class HandoffError(ValueError):
+    pass
+
+
+class ConflictingFacts(HandoffError):
+    def __init__(self, observations):
+        self.observations = observations
+        super().__init__('conflict: authorized Issue facts disagree')
+
+
+def require(ok, reason):
+    if not ok:
+        raise HandoffError(reason)
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8')
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def identifier(value):
+    return isinstance(value, str) and ID.fullmatch(value) is not None
+
+
+def positive(value):
+    return type(value) is int and value > 0
+
+
+def freeze(path, data):
+    """Publish immutable bytes without a partially visible file or clobber on retry."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        tmp = Path(output.name)
+        try:
+            output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        except BaseException:
+            output.close()
+            tmp.unlink()
+            raise
+    try:
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            require(path.read_bytes() == data, 'conflict: immutable record differs')
+        if os.name == 'posix':
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+    finally:
+        tmp.unlink()
+
+
+def pack(header, body):
+    require(set(header) == {'repo', 'issue', 'event_id', 'to', 'work_id'}, 'invalid envelope header')
+    require(isinstance(header['repo'], str) and REPO.fullmatch(header['repo']) and positive(header['issue']), 'invalid Issue address')
+    require(header['to'] in ROLES and all(identifier(header[k]) for k in ('event_id', 'work_id')), 'invalid role, work or event')
+    return MARKER + canonical(header).decode() + ' -->\n' + body
+
+
+def unpack(wire):
+    first, sep, body = wire.partition('\n')
+    require(sep and first.startswith(MARKER) and first.endswith(' -->'), 'invalid envelope marker')
+    header = json.loads(first[len(MARKER):-4])
+    require(wire == pack(header, body), 'invalid envelope encoding')
+    return header, body
+
+
+def receipt(wire):
+    header, _ = unpack(wire)
+    return {**header, 'sha256': digest(wire.encode())}
+
+
+def gh_api(endpoint, *, data=None, method=None):
+    args = ['gh', 'api', endpoint]
+    if data is not None:
+        args += ['--method', method or 'POST', '--input', '-']
+    result = subprocess.run(args, input=canonical(data) if data is not None else None,
+                            capture_output=True, timeout=60)
+    require(result.returncode == 0, f'delivery_unknown: gh api rc={result.returncode}')
+    return json.loads(result.stdout)
+
+
+class Issue:
+    def __init__(self, repo, issue, actors, api=gh_api):
+        require(isinstance(repo, str) and REPO.fullmatch(repo) and positive(issue) and actors, 'invalid Issue configuration')
+        self.repo, self.issue, self.actors, self.api = repo, issue, set(actors), api
+        self.base = f'repos/{repo}/issues'
+
+    def fetch(self, object_id):
+        require(positive(object_id), 'invalid GitHub object ID')
+        obj = self.api(f'{self.base}/comments/{object_id}')
+        require(obj['id'] == object_id and obj['issue_url'] == f'https://api.github.com/{self.base}/{self.issue}', 'wrong Issue or object')
+        require(obj['user']['login'] in self.actors, 'conflict: unauthorized GitHub actor')
+        require(obj.get('created_at') and obj['created_at'] == obj['updated_at'], 'conflict: edited fact')
+        wire = obj['body']
+        info = receipt(wire)
+        require((info['repo'], info['issue']) == (self.repo, self.issue), 'wrong envelope address')
+        return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}
+
+    def scan(self, event=None, *, role=None, work=None):
+        page, observed = 1, {}
+        while True:
+            rows = self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}')
+            require(isinstance(rows, list), 'delivery_unknown: invalid listing')
+            for row in rows:
+                wire = row['body']
+                if not wire.startswith(MARKER):
+                    continue
+                try:
+                    header, _ = unpack(wire)
+                except (ValueError, TypeError, KeyError):
+                    if row['user']['login'] in self.actors:
+                        raise HandoffError('conflict: malformed authorized envelope') from None
+                    continue
+                if ((event is None or header['event_id'] == event) and (role is None or header['to'] == role)
+                        and (work is None or header['work_id'] == work)):
+                    oid = row['id']
+                    require(observed.setdefault(oid, wire) == wire, 'conflict: listing changed')
+            if len(rows) < 100:
+                return observed
+            page += 1
+
+    def inbox(self, role, work=None):
+        before = self.scan(role=role, work=work)
+        require(before == self.scan(role=role, work=work), 'delivery_unknown: Issue changed while reading')
+        events = {}
+        for oid, listed in sorted(before.items()):
+            wire, fact = self.fetch(oid)
+            require(wire == listed, 'conflict: fact changed during readback')
+            previous = events.setdefault(fact['event_id'], fact)
+            require(previous['sha256'] == fact['sha256'], 'conflict: Issue copies differ')
+        return list(events.values())
+
+    def reconcile(self, event, expected=None, known=None):
+        require(identifier(event), 'invalid event ID')
+        before = self.scan(event)
+        require(before == self.scan(event), 'delivery_unknown: Issue changed while reading')
+        if known is not None:
+            require(known in before, 'delivery_unknown: previously observed fact missing')
+        found, observations = None, []
+        for oid, listed in sorted(before.items()):
+            wire, fact = self.fetch(oid)
+            require(wire == listed, 'conflict: fact changed during readback')
+            observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
+            if found and found[0] != wire:
+                raise ConflictingFacts(observations)
+            if found is None or oid == known:
+                found = (wire, fact)
+        if found and expected is not None:
+            require(expected == found[0], 'conflict: expected event bytes differ')
+        return found
+
+    def post(self, wire, known=None):
+        header, _ = unpack(wire)
+        require((header['repo'], header['issue']) == (self.repo, self.issue), 'wrong delivery address')
+        found = self.reconcile(header['event_id'], wire, known)
+        if found:
+            return found[1]
+        posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
+        return self.reconcile(header['event_id'], wire, posted['id'])[1]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest='cmd', required=True)
+    prepare = sub.add_parser('prepare')
+    for name in ('repo', 'event-id', 'work-id', 'body', 'out'):
+        prepare.add_argument('--' + name, required=True)
+    prepare.add_argument('--issue', type=int, required=True)
+    prepare.add_argument('--to', choices=ROLES, required=True)
+    receive = sub.add_parser('receive', help='persist a direct envelope before ACK')
+    receive.add_argument('--envelope', required=True)
+    receive.add_argument('--inbox', required=True)
+    for name in ('post', 'reconcile', 'inbox'):
+        cmd = sub.add_parser(name)
+        cmd.add_argument('--repo', required=True)
+        cmd.add_argument('--issue', type=int, required=True)
+        cmd.add_argument('--actor', action='append', required=True)
+        if name == 'inbox':
+            cmd.add_argument('--to', choices=ROLES, required=True)
+            cmd.add_argument('--work-id')
+            continue
+        cmd.add_argument('--receipt', required=True, type=Path)
+        if name == 'post':
+            cmd.add_argument('--envelope', required=True)
+        else:
+            cmd.add_argument('--event-id', required=True)
+            cmd.add_argument('--out', required=True)
+    a = p.parse_args()
+    if a.cmd == 'prepare':
+        header = {k: getattr(a, k) for k in ('repo', 'issue', 'event_id', 'work_id', 'to')}
+        wire = pack(header, Path(a.body).read_bytes().decode())
+        freeze(a.out, wire.encode())
+        return receipt(wire)
+    if a.cmd == 'receive':
+        wire = Path(a.envelope).read_bytes().decode()
+        info = receipt(wire)
+        key = [info[k] for k in ('repo', 'issue', 'event_id')]
+        path = Path(a.inbox) / digest(canonical(key))
+        try:
+            freeze(path, wire.encode())
+        except HandoffError:
+            freeze(path.with_suffix('.conflict.' + info['sha256']), wire.encode())
+            raise
+        return {**info, 'status': 'received'}
+    target = Issue(a.repo, a.issue, a.actor)
+    if a.cmd == 'inbox':
+        return target.inbox(a.to, a.work_id)
+    old = json.loads(a.receipt.read_bytes()) if a.receipt.exists() else {}
+    if a.cmd == 'post':
+        wire = Path(a.envelope).read_bytes().decode()
+        fact = target.post(wire, old.get('id'))
+    else:
+        found = target.reconcile(a.event_id, known=old.get('id'))
+        require(found, 'delivery_unknown: no verified Issue fact')
+        wire, fact = found
+        if old:
+            require(old == fact, 'conflict: previous receipt differs')
+        freeze(a.out, wire.encode())
+    freeze(a.receipt, canonical(fact))
+    return fact
+
+
+if __name__ == '__main__':
+    try:
+        print(json.dumps(main(), ensure_ascii=False))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        sys.exit(f'handoff: {exc}')

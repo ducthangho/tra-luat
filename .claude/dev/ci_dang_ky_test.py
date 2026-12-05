@@ -99,7 +99,7 @@ DA_NOI = {
     ".claude/dev/idiom_py_test.py", ".claude/dev/launcher_test.py",
     ".claude/dev/packet_loop_test.py", ".githooks/eol_policy_test.py",
     ".githooks/pre_push_test.py", ".github/checks/ci_phamvi_test.py",
-    "ops/bien_nhan_v2_test.py",
+    "ops/bien_nhan_v2_test.py", "ops/ban_giao_test.py",
     "ops/ci_duong_nhanh_test.py",
     "ops/kiem_lease_pr_test.py",   # #1445 r1: goi truc tiep tu .github/workflows/lease-pr.yml
     "ops/cong_cu_test.py", "ops/lease_publish_test.py",

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "event": "mission_revision_5_installed",
+  "mission_issue": 1642,
+  "runtime": "trien_khai_r2",
+  "recorded_utc": "2026-12-05T20:27:39Z",
+  "mcr_sha256": "73721efb5cb4f36f8e335ff363fae9a5bcdc3e008d8f8baf49a2c5984ea3b364",
+  "mcr_source_commit": "8bc04d29f4b517130b836f5b16580dc85b4c98c0",
+  "mcr_decision_url": "https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7444828877",
+  "superseded_plan_hash": "7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea",
+  "last_consumed_event_id": 7444828877,
+  "prev_event_hash": "0cf8df7a51156cfede22ab8aa53b71958f60c825b7c3b86e1c85a0a9de61338d",
+  "post_state": {
+    "mission": 1642,
+    "revision": 5,
+    "plan_hash": "9b7f22944bc185d1edfbf7853d4cb3594030a8a7cc21fa9528c332b53d37098c",
+    "status": "paused_verifying_receipts",
+    "packets": [
+      {
+        "packet_issue": 1643,
+        "revision": 5,
+        "generation": 3,
+        "spec_hash": "02e04be4ddde19c7a4289106cb2fd3656e9d41c40606a16b156f089ff7c3ae70",
+        "state": "paused_verifying_receipts",
+        "base": "93a53ff220234bb0d1636807483ebdb171c763f9",
+        "start_from_sha": "861ae4c7094eb13d3cc260cda3afb8707fe3f206",
+        "prior_attempts_used": 2,
+        "next_attempt": 3,
+        "prior_checkpoint_id": 7444682787,
+        "prior_dispatch_receipt": 7440229974,
+        "prior_proofs_apply_to_sha": "861ae4c7094eb13d3cc260cda3afb8707fe3f206"
+      },
+      {
+        "packet_issue": 1644,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9",
+        "state": "planned_waiting_for_integrated_predecessor"
+      },
+      {
+        "packet_issue": 1645,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab",
+        "state": "planned_waiting_for_integrated_predecessor"
+      },
+      {
+        "packet_issue": 1646,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c",
+        "state": "planned_waiting_for_integrated_predecessor"
+      },
+      {
+        "packet_issue": 1647,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1",
+        "state": "planned_waiting_for_integrated_predecessor"
+      }
+    ],
+    "executor_requests_conservative": 10,
+    "executor_limit": 19,
+    "all_invocations_limit": 35,
+    "active_lease_for_wp1643": null,
+    "withdrawn_lease": "wp1643-r3-g1-claude",
+    "withdrawn_expiry_utc": "2026-12-05T13:59:13Z",
+    "affected_packet_grants": [],
+    "claude_requests": 6,
+    "agy_generation_requests": 4,
+    "agy_retries_observed": 0,
+    "agy_regular_budget_used": 2,
+    "shared_contingency_used": 2,
+    "shared_contingency_left": 1,
+    "future_four_packets_regular_reserved": 8,
+    "latest_wp1643_handoff": 7440229974,
+    "approved_mcr": "mcr-1642-02",
+    "approved_mcr_sha256": "73721efb5cb4f36f8e335ff363fae9a5bcdc3e008d8f8baf49a2c5984ea3b364",
+    "decision_receipt": 7444828877
+  },
+  "state_hash": "04668246109958d4225c627e2f334d2da1495c19b739b599ead3e40e1afb3045",
+  "source_checkpoint_url": "https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7444682787",
+  "event_hash": "326bdcdb1acd12b103c8c3b81256cda0790e17f89e93b262b4623c77828414da"
+}

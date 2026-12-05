@@ -2309,8 +2309,8 @@ def duong_fixture_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
     return {k: ten_duong_k5_1521(x, t == "literal" and not windows) for k, x in ds.items()}
 
 
-def bao_ten_sai_k5_1521(p, x):
-    print(f"K5 Windows: invalid component {x!a} in {p!a}", file=sys.stderr)
+def bao_ten_sai_k5_1521(p, x, noi="Windows"):
+    print(f"K5 {noi}: invalid component {x!a} in {p!a}", file=sys.stderr)
     return False
 
 
@@ -2433,18 +2433,19 @@ def thu_k5_1521(t):
         env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
         def git(*a): return subprocess.run(["git", "-c", "commit.gpgsign=false", *a], cwd=k, env=env, capture_output=True, check=True).stdout.decode().strip()
         def ghi(p, b=b"a\nb\nc\nd\ne\nf\n"):
-            q = k / ten_duong_k5_1521(p, t == "literal" and os.name != "nt"); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(b)
+            x = thanh_phan_sai_k5_1521(p, t == "literal" and os.name != "nt")
+            if x is not None: return bao_ten_sai_k5_1521(p, x, noi="ghi")
+            q = k / p
+            q.parent.mkdir(parents=True, exist_ok=True)
+            q.write_bytes(b)
+            return True
         def commit():
             git("add", "-A"); git("commit", "-qm", "fixture"); return git("rev-parse", "HEAD")
         tm, hd = duong["tm"], duong["hd"]
-        for key in ("ma", "ci", "requirements", "hd", "ngoai"): ghi(duong[key])
-        if t == "thu-muc-khac": ghi(duong["hd_goc"])
+        if not all(ghi(duong[key]) for key in ("ma", "ci", "requirements", "hd", "ngoai")): return False
+        if t == "thu-muc-khac" and not ghi(duong["hd_goc"]): return False
         if t in ("symlink-0", "symlink-1"): shutil.copytree(k / duong[t], k / duong["dich"])
-        if t == "goc-mode-4":
-            p = duong["nhanh_tm"]
-            x = thanh_phan_sai_k5_1521(p)
-            if x is not None: return bao_ten_sai_k5_1521(p, x)
-            ghi(p)
+        if t == "goc-mode-4" and not ghi(duong["nhanh_tm"]): return False
         git("init", "-q"); goc = commit(); dau = goc
         if t in tuple("goc-mode-" + str(i) for i in range(13)):
             q = duong[t]
@@ -2465,11 +2466,14 @@ def thu_k5_1521(t):
                 tao_symlink_1521(q, dest, folder or vi == 15)
         if t in ("ma", "ci", "requirements", "hop-dong", "thu-muc-khac", "them", "ngoai", "push"):
             p = duong[{"them": "moi", "push": "ngoai", "hop-dong": "hd", "thu-muc-khac": "hd"}.get(t, t)]
-            ghi(p, b"doi"); dau = commit()
+            if not ghi(p, b"doi"): return False
+            dau = commit()
         if t in ("xoa", "literal"): (k / hd).unlink(); dau = commit()
         if t == "rename-merge":
             git("checkout", "-qb", "doi-ten"); git("mv", duong["ngoai"], duong["doi_ten"]); dau = commit()
-            git("checkout", "-qb", "sua", goc); ghi(duong["ngoai"], b"a\nb\nc\nd\ne\nmoi\n"); commit()
+            git("checkout", "-qb", "sua", goc)
+            if not ghi(duong["ngoai"], b"a\nb\nc\nd\ne\nmoi\n"): return False
+            commit()
             git("merge", "--no-edit", "doi-ten")
             if (k / duong["doi_ten"]).read_bytes() != b"a\nb\nc\nd\ne\nmoi\n": return False
         if t.startswith("criss"):
@@ -2478,14 +2482,15 @@ def thu_k5_1521(t):
             c = git("commit-tree", tree, "-p", a, "-p", b, "-m", "c")
             d = git("commit-tree", tree, "-p", b, "-p", a, "-m", "d")
             if len(git("merge-base", "--all", c, d).splitlines()) != 2: return False
-            if t != "criss-trung": ghi(hd, b"doi")
+            if t != "criss-trung" and not ghi(hd, b"doi"): return False
             git("add", "-A"); ps = (c, d) if t != "criss-1" else (d, c)
             h = git("commit-tree", git("write-tree"), "-p", ps[0], "-p", ps[1], "-m", "hop"); git("reset", "--hard", h); dau = c
         if t == "nong":
-            ghi(duong["ngoai"], b"doi"); commit(); dest = pathlib.Path(td, duong["nong"])
+            if not ghi(duong["ngoai"], b"doi"): return False
+            commit(); dest = pathlib.Path(td, duong["nong"])
             git("clone", "--depth", "1", k.as_uri(), str(dest)); k = dest
             if subprocess.run(["git", "-C", str(k), "cat-file", "-e", goc], capture_output=True).returncode == 0: return False
-        if t == "working-tree": ghi(hd, b"doi")
+        if t == "working-tree" and not ghi(hd, b"doi"): return False
         if t == "tep-thanh-thu-muc": (k / hd).unlink(); (k / hd).mkdir()
         e = {BIEN_SU_KIEN: "push" if t == "push" else "pull_request", BIEN_GOC: goc, BIEN_DAU: dau}
         if t in ("vang", "schedule", "workflow_dispatch", "su-kien-la"): e[BIEN_SU_KIEN] = "" if t == "vang" else t
@@ -3430,7 +3435,8 @@ DOT_BIEN_WP1460 += [("wp1521-ten-fixture-" + n, ((cu, moi),), "wp1521-k5-" + ca,
     ("bo-kiem-bang", 'return {k: ten_duong_k5_1521(x, ' + 't == "literal" and not windows) for k, x in ds.items()}', 'return ds', "ten-fixture-windows"),
     ("bang-git", 'goc_mode = (hd, *co_dinh, ' + 'nhanh, tm,', 'goc_mode = (hd, *co_dinh, "ngoai", tm,', "goc-mode-4"),
     ("bang-symlink", 'symlink = (tm, *cha_hd, ' + 'nhanh, hd,', 'symlink = (tm, *cha_hd, "ngoai", hd,', "symlink-4"),
-    ("ghi", 'p = duong["nhanh_tm"]' + '\n            x =', 'p = tm + "/" + "".join(("co", "n"))\n            x =', "goc-mode-4"),
+    ("ghi", 'if t == "goc-mode-4" and not ' + 'ghi(duong["nhanh_tm"])',
+     'if t == "goc-mode-4" and not ghi(tm + "/" + "".join(("co", "n")))', "goc-mode-4"),
 ]]
 # H01: giữ một tầng meta hữu hạn, dùng CHUNG quy tắc nhận hạng của ca_loi_1521.
 DOT_BIEN_WP1460 += [

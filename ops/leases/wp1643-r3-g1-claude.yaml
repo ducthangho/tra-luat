@@ -1,0 +1,71 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 3
+plan_hash: 2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684
+packet_issue: 1643
+packet_id: wp1643
+revision: 3
+generation: 1
+lease_id: wp1643-r3-g1-claude
+thay_the_cho: []
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+executor_session_id: 60b33178-0b54-4d0c-8f1d-2ce74c9afe79
+model_request: opus
+effort_request: max
+reviewer: human
+assurance_target: human_audited
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g1-claude
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-plan-r3@60c90c34260ca7f279cc9f6104e082a4dac903b0
+spec_path: ops/specs/wp1643-r3.md
+spec_hash: 81999b68b4774f3cbecd6887f13eb87c2b6caf829407117d1d2a0dfc65e8f2e8
+prompt_path: ops/specs/wp1643-r3.md
+prompt_sha256_required: 81999b68b4774f3cbecd6887f13eb87c2b6caf829407117d1d2a0dfc65e8f2e8
+write_set: &id001
+- .agents/skills/work-packet/SKILL.md
+- .claude/dev/ci_dang_ky_test.py
+- .claude/skills/work-packet/SKILL.md
+- .github/workflows/ci.yml
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+effective_write_set: *id001
+write_set_hash: 7330366450530a97234bdbb74462187eadfbb9b96490f620ab1451a53c7876fb
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7438283110
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7438312097
+leased_at_utc: '2026-12-05T12:55:53Z'
+heartbeat_at: '2026-12-05T12:55:53Z'
+lease_until: '2026-12-05T18:55:53Z'
+lease_expires_at_utc: '2026-12-05T18:55:53Z'
+heartbeat_required_minutes: 360
+access: read-write
+max_run_minutes: 90
+packet_attempt: 1
+mission_budget:
+  executor_calls_limit: 8
+  review_calls_reserved: 12
+  coordination_audit_limit: 4
+acceptance_criteria:
+- A1 durable storage before ACK, byte exact after restart with positive/negative evidence.
+- A2 lost POST ACK, page two recovery, retry same event/digest creates one authoritative fact.
+- A3 actor, object, location, unchanged body, duplicate/conflict and preserved bytes.
+- A4 execute Bash and PowerShell adapter examples on designated platforms, parity and canonical CI on Linux/Windows.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand
+  back offline to Dispatcher before any push.
+excluded: Lease applies only to the Executor stage of wp1643. Review/land/LIVE require their own authority.

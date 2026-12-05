@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "event": "mission_revision_installed",
+  "mission_issue": 1642,
+  "recorded_utc": "2026-12-05T14:00:41Z",
+  "source": "single-writer Dispatcher",
+  "mcr_decision_url": "https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7439193246",
+  "mcr_sha256": "44e45304e4a7ea4c24eda64a1e0534f1bbe0f4be328ef6e3cb7d4d944860925a",
+  "mcr_source_commit": "918ae9f3686184874088f677613c52c33df0ea64",
+  "superseded_plan_hash": "2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684",
+  "last_consumed_event_id": 7439193246,
+  "prev_event_hash": "9a30b437f4595296289a1ade33094e019246b1a6dcd7bf7f8f29526420ad7dba",
+  "post_state": {
+    "mission": 1642,
+    "revision": 4,
+    "plan_hash": "7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea",
+    "status": "paused_verifying_receipts",
+    "packets": [
+      {
+        "packet_issue": 1643,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "b9ce409e4f39896ef2dbf609e1c81620ad5d03b38b5a37964bef7ca5d8398ebd",
+        "state": "paused_verifying_receipts"
+      },
+      {
+        "packet_issue": 1644,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9",
+        "state": "paused_verifying_receipts"
+      },
+      {
+        "packet_issue": 1645,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab",
+        "state": "paused_verifying_receipts"
+      },
+      {
+        "packet_issue": 1646,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c",
+        "state": "paused_verifying_receipts"
+      },
+      {
+        "packet_issue": 1647,
+        "revision": 4,
+        "generation": 2,
+        "spec_hash": "3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1",
+        "state": "paused_verifying_receipts"
+      }
+    ],
+    "executor_requests_conservative": 6,
+    "executor_limit": 18,
+    "all_invocations_limit": 34,
+    "active_lease_for_wp1643": null,
+    "withdrawn_lease": "wp1643-r3-g1-claude",
+    "withdrawn_expiry_utc": "2026-12-05T13:59:13Z",
+    "affected_packet_grants": []
+  },
+  "state_hash": "b7cc98af2b387ef43e2938993fc46b9984e874f3f3577eb68b315458933f6a3b",
+  "authority_boundary": "No new executor assigned until the revoked prior lease and six zero-holder results have been read back. Other product packets depend on their integrated predecessors.",
+  "event_hash": "bfde47953d72d41c0d41629e8ff4b7373faaecbe3b517bc7806e7bb89d5715b0"
+}

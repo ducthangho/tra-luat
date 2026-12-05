@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "event": "mission_state_recovered_from_durable_facts",
+  "mission_issue": 1642,
+  "observed_at_utc": "2026-12-05T14:00:41Z",
+  "prev_event_hash": null,
+  "recovery_scope": "Initial hash checkpoint for the recovered segment. Historic public decision, lease, journal and terminal receipt linked in post_state. Earlier history is not represented as an existing hash chain.",
+  "post_state": {
+    "mission": 1642,
+    "revision": 3,
+    "plan_hash": "2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684",
+    "packets": [
+      {
+        "packet_issue": 1643,
+        "revision": 3,
+        "generation": 1,
+        "spec_hash": "81999b68b4774f3cbecd6887f13eb87c2b6caf829407117d1d2a0dfc65e8f2e8",
+        "state": "paused_before_change"
+      },
+      {
+        "packet_issue": 1644,
+        "revision": 3,
+        "generation": 1,
+        "spec_hash": "3e2887782ec809a2d3bb84d6796cbdc1ab6c9b4144b44a839a06d3669d8c4b23",
+        "state": "paused_before_change"
+      },
+      {
+        "packet_issue": 1645,
+        "revision": 3,
+        "generation": 1,
+        "spec_hash": "28297f875d983a8f9fbc3d937458fa3da7992a9f7e88e369f78c901b83967414",
+        "state": "paused_before_change"
+      },
+      {
+        "packet_issue": 1646,
+        "revision": 3,
+        "generation": 1,
+        "spec_hash": "6d51cb21f8ff102bb33007b114262dad65c9bcceb623d1a43818462c22f0d532",
+        "state": "paused_before_change"
+      },
+      {
+        "packet_issue": 1647,
+        "revision": 3,
+        "generation": 1,
+        "spec_hash": "434921c36780658979548d2b4270d511547c900270128d65340210528eb4ac1f",
+        "state": "paused_before_change"
+      }
+    ],
+    "executor_requests_conservative": 6,
+    "receipts": [
+      "https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7438283110",
+      "https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7438481191",
+      "https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7439104280"
+    ],
+    "live_lease_at_checkpoint": "wp1643-r3-g1-claude"
+  },
+  "state_hash": "4764e56d52bb5334e8ffe905d9d7cc656a798d1d60dc72af0232b0428b662232",
+  "event_hash": "9a30b437f4595296289a1ade33094e019246b1a6dcd7bf7f8f29526420ad7dba"
+}

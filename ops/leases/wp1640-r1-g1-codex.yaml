@@ -55,8 +55,8 @@ write_set_hash_rule: sorted exact paths, UTF-8, LF separated and final LF
 holder_scan: 449 heads scanned RC0 all four paths; sole additional head is WP1595
   reviewer lease with empty write set
 leased_at_utc: '2026-12-05T16:48:58Z'
-lease_until: '2026-12-05T22:48:58Z'
-lease_expires_at_utc: '2026-12-05T22:48:58Z'
+lease_until: '2026-12-05T19:58:42Z'
+lease_expires_at_utc: '2026-12-05T19:58:42Z'
 windows: required
 windows_machine: DESKTOP-T9R33P2
 requires_live: false

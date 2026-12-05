@@ -31,8 +31,8 @@
   "spec_path": "ops/specs/wp1521-r1/SPEC.md",
   "spec_hash": "6a7ff139ad6b2987ab982c9731ea43d291dbd10d6124944c08a9c5125e937efd",
   "spec_sha256_required": "6a7ff139ad6b2987ab982c9731ea43d291dbd10d6124944c08a9c5125e937efd",
-  "prompt_path": "ops/prompts/wp1521-r5-g3-codex.txt",
-  "prompt_sha256_required": "b3587e73ec2187acc09bc2ca44a6fcfba5544c249e60e7d2fbdea20bf9a50a25",
+  "prompt_path": "ops/prompts/wp1521-r5-g3-codex-luot19.txt",
+  "prompt_sha256_required": "79093916337e9c37cd9b4adc025f0b8fa6768a4026370dbaf5c948d42dd67ccb",
   "write_set": [
     ".claude/dev/ci_dang_ky_test.py"
   ],
@@ -41,7 +41,7 @@
   "branch_ownership": "exclusive",
   "target_branch_neu_land": "master",
   "base_sha": "f40e2f4885c5f3425504470fcc3355bb1be33ca4",
-  "start_from_sha": "53bddde34763ff9a42c12f48af892196520fa079",
+  "start_from_sha": "d6099ffc1fce3a25453a7a51a94d9a0e1f83ea2f",
   "granted_by": "ducthangho",
   "granted_on_instruction": "Chủ kho duyệt cấp lease kế nhiệm #1521 từ H8 53bddde34763ff9a42c12f48af892196520fa079, nâng trần executor từ 17 lên 18 và trần lời gọi Codex từ 11 lên 12, đúng một lượt để vá 1 P1 và 2 P2 trong .claude/dev/ci_dang_ky_test.py. Reviewer Antigravity gemini-4-neon-high, chỉ đọc.",
   "authority_url": "https://github.com/ducthangho/tra-luat/issues/1172#issuecomment-7157910374",
@@ -57,8 +57,8 @@
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {
-    "executor_attempts": 18,
-    "codex_calls_total_cap": 12,
+    "executor_attempts": 19,
+    "codex_calls_total_cap": 13,
     "Codex_source_review": 3,
     "connector": 2,
     "draft_PR": 1,
@@ -87,19 +87,19 @@
     "push_before_owner_exact_head_audit",
     "ruleset_change"
   ],
-  "attempts_used": 17,
-  "limits_note": "17 lượt và 11 lời gọi đã dùng. G3 thêm đúng 1 lượt executor và 1 lời gọi Codex. Kế thừa lịch sử P3, M5 và bộ đếm CI; không cấp quyền push mới.",
+  "attempts_used": 18,
+  "limits_note": "18 lượt executor, 12 lời gọi đã dùng; thêm đúng một lượt để vá P2 xác định trên H9. Không gia hạn lease hoặc cấp quyền push.",
   "effective_write_set": [
     ".claude/dev/ci_dang_ky_test.py"
   ],
   "write_set_hash": "101b7cb32ad7093336597cb5a1a6810723e63982543b077f067fb103167f8a9d",
   "write_set_hash_rule": "sha256 của các đường dẫn write_set đã sắp xếp, nối bằng LF, kết thúc bằng LF",
-  "reviewed_sha_required": "53bddde34763ff9a42c12f48af892196520fa079",
+  "reviewed_sha_required": "d6099ffc1fce3a25453a7a51a94d9a0e1f83ea2f",
   "spec_remeasure": "2026-12-03 trên f40e2f4: từ 695916e chỉ thêm một mục MOI ops/danh_gia_gate_test.py vào ci_dang_ky_test.py (+1 dòng); mọi neo của đặc tả r5 còn (KHE_1460 1874, quet_bien 2260, 4 ca quét biên + 3 mutant f02r3-*, _lk_som 2036, ca wp1460-hop-dong-lenh-kiem-480-va-dot-bien-249 2037, bộ tổng hợp 3987, BAM_HOP_DONG/DAU_RA_LENH_KIEM không đổi); gate-registry vẫn fetch-depth 0 + CI_DANG_KY_GOC/SU_KIEN; ci.yml, requirements.txt, hop_dong không đổi",
   "nang_tran": {
     "executor_attempts": {
       "tu": 3,
-      "len": 18,
+      "len": 19,
       "lan": [
         {
           "tu": 3,
@@ -160,6 +160,12 @@
           "len": 18,
           "ly_do": "1 P1 và 2 P2 trên H8",
           "nguon": "Chủ kho duyệt cấp lease kế nhiệm #1521 từ H8 53bddde34763ff9a42c12f48af892196520fa079, nâng trần executor từ 17 lên 18 và trần lời gọi Codex từ 11 lên 12, đúng một lượt để vá 1 P1 và 2 P2 trong .claude/dev/ci_dang_ky_test.py. Reviewer Antigravity gemini-4-neon-high, chỉ đọc."
+        },
+        {
+          "tu": 18,
+          "len": 19,
+          "ly_do": "P2 tautological-ghi-mutant-bypass trên H9, đúng một lượt",
+          "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối #1172 ngày 05-12-2026: Nâng trần đi"
         }
       ]
     },
@@ -170,16 +176,24 @@
       "nguon": "owner direct message in debt coordinator session 2026-12-03 ~09:35Z: 'Chủ kho quyết: nâng trần kích thước N2 #1521 lên gấp đôi, 6 tệp / 900 dòng thêm ... Trần executor giữ 5/5.' (also Mission r137)"
     },
     "codex_calls": {
-      "tu": 11,
-      "len": 12,
-      "ly_do": "Đúng lượt executor 18",
-      "nguon": "Chủ kho duyệt cấp lease kế nhiệm #1521 từ H8 53bddde34763ff9a42c12f48af892196520fa079, nâng trần executor từ 17 lên 18 và trần lời gọi Codex từ 11 lên 12, đúng một lượt để vá 1 P1 và 2 P2 trong .claude/dev/ci_dang_ky_test.py. Reviewer Antigravity gemini-4-neon-high, chỉ đọc.",
+      "tu": 12,
+      "len": 13,
+      "ly_do": "P2 tautological-ghi-mutant-bypass trên H9, đúng một lượt",
+      "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối #1172 ngày 05-12-2026: Nâng trần đi",
       "lich_su": [
         {
-          "tu": 10,
-          "len": 11,
-          "ly_do": "Chủ kho chọn thêm một lượt Codex sau báo E2 10/10; chỉ cấp cho lượt vá theo lớp.",
-          "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đồng ý duyệt. Dùng Codex Astra 6 mức high để vá, agy 4.0 mức high để review"
+          "tu": 11,
+          "len": 12,
+          "ly_do": "Đúng lượt executor 18",
+          "nguon": "Chủ kho duyệt cấp lease kế nhiệm #1521 từ H8 53bddde34763ff9a42c12f48af892196520fa079, nâng trần executor từ 17 lên 18 và trần lời gọi Codex từ 11 lên 12, đúng một lượt để vá 1 P1 và 2 P2 trong .claude/dev/ci_dang_ky_test.py. Reviewer Antigravity gemini-4-neon-high, chỉ đọc.",
+          "lich_su": [
+            {
+              "tu": 10,
+              "len": 11,
+              "ly_do": "Chủ kho chọn thêm một lượt Codex sau báo E2 10/10; chỉ cấp cho lượt vá theo lớp.",
+              "nguon": "ducthangho, chỉ thị trực tiếp phiên điều phối Codex 2026-12-04: Đồng ý duyệt. Dùng Codex Astra 6 mức high để vá, agy 4.0 mức high để review"
+            }
+          ]
         }
       ]
     }
@@ -249,7 +263,20 @@
     "executor_tests": "Linux K5 92/92 gồm lf-full, 22/22 mutant đích, 7/7 đối chứng J01 TIN_DUNG_GIA; F09, I01, I02 mở.",
     "push_state": "Ứng viên H8 cục bộ, chờ review độc lập, gate exact SHA và audit chủ kho."
   },
-  "continuation_tree": "f763cabe47a987ea0ec9b20eded72224dfe84a51",
+  "continuation_tree": "5b1d91770c325affcc523857e276ca090bfa7ea3",
   "model_reasoning_effort": "high",
-  "codex_calls_used": 11
+  "codex_calls_used": 12,
+  "executor_handoff_18": {
+    "base": "53bddde34763ff9a42c12f48af892196520fa079",
+    "candidate": "d6099ffc1fce3a25453a7a51a94d9a0e1f83ea2f",
+    "candidate_tree": "5b1d91770c325affcc523857e276ca090bfa7ea3",
+    "candidate_diff_sha256": "fc9fa38b4ab1632c3d8bde1054e4fab4da316f450c9cf8b8f25edcb2837767e8",
+    "codex_calls_used": 12,
+    "prompt_path": "ops/prompts/wp1521-r5-g3-codex.txt",
+    "prompt_sha256": "b3587e73ec2187acc09bc2ca44a6fcfba5544c249e60e7d2fbdea20bf9a50a25",
+    "review_run_id": "d0ca04f0714842819fbe98c178daa7e6",
+    "review_verdict_sha256": "46eb867db955aabdf0a288431e3300c71bc026ed6fb601ec811150b4dd44d961",
+    "review_verdict": "request_changes",
+    "p2": "tautological-ghi-mutant-bypass"
+  }
 }

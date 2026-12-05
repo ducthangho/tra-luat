@@ -1,0 +1,15 @@
+# WP1521 r5/g3 — lượt executor 19, lời gọi Codex 13
+
+Đọc lại lease g3 công bố và kiểm hạn trước khi sửa. Continuation đúng H9 d6099ffc1fce3a25453a7a51a94d9a0e1f83ea2f,
+tree 5b1d91770c325affcc523857e276ca090bfa7ea3. Dùng bundle điều phối; xác minh head/tree và worktree sạch.
+Nền nghiệm thu bất biến f40e2f4885c5f3425504470fcc3355bb1be33ca4. Đặc tả r5 và trần 900 dòng thêm kế thừa.
+
+Chỉ vá P2 tautological-ghi-mutant-bypass trong .claude/dev/ci_dang_ky_test.py.
+Đọc verdict Antigravity d0ca04f0, SHA-256 46eb867db955aabdf0a288431e3300c71bc026ed6fb601ec811150b4dd44d961, mục 3.1. Phản chứng phải chứng minh
+mutant thực sự đi qua ghi() và đường kiểm đúng bị thử. Đòi kết quả đối chứng không GIET
+khi chỉ còn chốt đứng trước, và GIET đúng ca đích khi lỗi được quan sát tại đường ghi.
+Giữ chốt phân biệt ngoại lệ vô can của P1 và các biên POSIX đã vá; chạy lại các ca đích tương ứng.
+Chạy tự kiểm, ca đích và phản chứng qua tiến trình con, Ruff F, diff --check.
+Bàn giao patch nhị phân, băm diff, tree, numstat từ nền, lệnh/rc/dấu hiệu dương, phần chưa đo.
+Giữ P3 trong sổ finding. Executor không commit, push, dispatch, review hoặc approve.
+Dừng sau đúng một lượt. Antigravity gemini-4-neon-high tiếp tục review độc lập chỉ đọc.

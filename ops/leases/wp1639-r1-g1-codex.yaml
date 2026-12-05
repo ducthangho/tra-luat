@@ -71,3 +71,4 @@ prohibited_actions:
 - merge_by_executor
 handoff_to: 'tra-luat | Dispatcher Mission #1172, báo trên Issue #1639 hoặc chuyển
   checkpoint cho dispatcher'
+da_bi_thay_the: wp1639-r1-g2-codex

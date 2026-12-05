@@ -771,6 +771,8 @@ jobs:
       # va do chinh la bai hoc `ops/kiem_trang_quyet_dinh.sh` con dang no.
       - name: bien-nhan v2 selftest
         run: python ops/bien_nhan_v2_test.py
+      - name: handoff r2 – transport
+        run: python ops/ban_giao_test.py
       # CỔNG ĐĂNG LEASE — cùng doctrine với hai bước ngay trên: guard không nối vào
       # đường TỰ ĐỘNG thì guard chỉ là tài liệu (bài học r225).
       #

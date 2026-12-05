@@ -248,6 +248,12 @@ if readback["id"] != comment_id or actual != body:
 print("COMMENT_READBACK", comment_id, hashlib.sha256(body).hexdigest())
 ```
 
+Với gói r2, lưu body dạng tệp UTF-8 rồi dùng cùng envelope cho đường trực tiếp (`receive --envelope <file> --inbox <dir>`) và Issue (`post`/`reconcile`).
+```bash
+"$PY" "$ROOT/ops/ban_giao.py" prepare --repo "$REPO" --issue "$ISSUE" --to dispatcher --event-id "$EVENT" --work-id "$WORK" --body "$BODY" --out "$OUT/envelope" || exit 1
+"$PY" "$ROOT/ops/ban_giao.py" post --repo "$REPO" --issue "$ISSUE" --actor "$PUBLISHER" --envelope "$OUT/envelope" --receipt "$OUT/receipt.json"
+```
+
 ## Đọc log CI
 
 ```bash

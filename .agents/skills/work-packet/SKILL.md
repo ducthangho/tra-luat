@@ -98,6 +98,13 @@ scratch bằng `& $Py $PostScript $IssueNumber $BodyFile $Scratch`. Authority/ha
 Full ref delta: adapter [land-packets](../land-packets/SKILL.md). CI query và nullable provenance:
 adapter [cross-review](../cross-review/SKILL.md).
 
+Với gói r2, dùng cùng tệp envelope ở hai kênh. Authority/handoff theo §7/§13.
+```powershell
+& $Py "$Root/ops/ban_giao.py" prepare --repo $Repo --issue $Issue --to dispatcher --event-id $EventId --work-id $WorkId --body $BodyFile --out $Envelope
+if ($LASTEXITCODE -ne 0) { throw "prepare failed" }
+& $Py "$Root/ops/ban_giao.py" post --repo $Repo --issue $Issue --actor $Publisher --envelope $Envelope --receipt $ReceiptFile
+```
+
 ## Ca symlink Windows native
 
 **Đã đo** (WP748 g11, Windows 11, Python 3.13.1, head `0daeb47`, 15-10-2026): 12 ca `t20n`

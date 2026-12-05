@@ -1,0 +1,32 @@
+schema_version: 1
+change_request_id: mcr-1642-02
+mission_issue: 1642
+requested_by: Dispatcher, theo chỉ thị của chủ kho ducthangho
+reason: 'Connector trên #1652 xác nhận P1/P2. CI G5 xác nhận gọi bash trực tiếp. 8/18 lượt còn lại đã bảo lưu cho bốn packet kế tiếp.'
+proposed_changes:
+- Thêm đúng một lượt AGY cho wp1643; trần 19 Executor / 35 toàn Mission, AGY tối đa 13. Giữ 8 lượt Executor cho wp1644–wp1647.
+- wp1643 kế nhiệm r5/g3 ở attempt 3; áp các phép kiểm P1/P2/G5, giữ 6 tệp và trần 450 dòng thêm so với B, nhánh và PR riêng. Thẩm quyền LIVE/merge
+  không thay đổi.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: increased
+risk_reason: Thêm một invocation hữu hạn; giữ điều kiện sensitive và human audit/review độc lập trên SHA mới.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 4
+proposed_revision: 5
+old_plan_hash: 7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea
+new_plan_hash: ac4df99a20efe1ac12b485049121ffd43c8c200d7fe94c72e61505639bae13c1
+owner_budget_decision: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7444400941
+affected_spec_hashes:
+  wp1643: dd9055c67920d833870101a8967d016dda0c6056d87a17055167a5bb56eab063
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+installation: Sau quyết định human đích danh MCR, ghi event đổi r4 sang r5, readback toàn bộ hashes; xử lý lease r4/g2, freeze spec r5 sau review
+  và kiểm lại cả sáu holder khi grant; phát đúng một AGY.

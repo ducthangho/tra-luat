@@ -1,0 +1,39 @@
+schema_version: 1
+change_request_id: mcr-1642-03
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2 theo quyết định chủ kho
+reason: Attempt 3 của WP1643 dừng sau hai lần gọi model, thiếu bản vá và thiếu ngân sách bảo lưu. Chủ kho cho phép attempt 4 / 22 Executor, yêu
+  cầu chỉ kiểm tập trung.
+proposed_changes:
+- 'Chỉ #1643 chuyển r6/g4; attempt tối đa 4 riêng packet này. Bốn packet khác tối đa 3, còn nguyên write set, dependency và generation.'
+- Giữ native Antigravity/Gemini/machine-local, chế độ API key chính thức qua endpoint Gemini-compatible có chốt trước khi chuyển một request cho
+  work order. Không tái sử dụng phiên signed-in, không gọi provider trong preflight.
+- Nâng trần Executor lên 22; cho phép đúng 1 model request mới, giữ 8 cho bốn packet sau, vận hành tối đa 37 toàn Mission; không sử dụng ghế đếm
+  danh nghĩa còn lại.
+- 'Riêng lượt vá này đo P1/P2/G5/A4 trên đúng SHA. Không phát full M3/CI/M9/selftest; phân biệt owner-waived và kết quả measured; giữ mọi điều kiện
+  công bố/merge và lịch sử #1652.'
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: increased
+risk_reason: Bổ sung một attempt và cấu hình đường gửi được kiểm soát. Giữ cùng 6 tệp, trần +450, 1 writer, human audit; tắt phát khi điều kiện
+  thực chưa đạt.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 5
+proposed_revision: 6
+old_plan_hash: 9b7f22944bc185d1edfbf7853d4cb3594030a8a7cc21fa9528c332b53d37098c
+new_plan_hash: 3b911d15edf8b07c58786d83df72f97a27f9d15c450d4371fd03151be32f33b2
+approved_budget_and_single_attempt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7446288897
+focused_testing_decision: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446138802
+affected_spec_hashes:
+  wp1643: c46100e6c753458adf6a682f33b31da462b75d3643e56b387e78a021eac54426
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+installation: Khi có quyết định cho đúng hồ sơ MCR, cài revision/thu hồi bất kỳ lease bị ảnh hưởng và GET/holder theo §3.1.1. Khi đủ route, credential,
+  audit, freeze, các holder và bot receipt, chỉ phát một yêu cầu mới cho attempt 4. Không cần xin lại trần 22 hoặc quyền cho attempt 4.

@@ -2065,7 +2065,7 @@ K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", 
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport", "unsafe-duyet-loi", "unsafe-stat-loi")
-K5_1521 += ("ten-fixture-windows",) + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
+K5_1521 += ("ten-fixture-windows", "doc-thu-muc-khong-tiem") + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
 
 
 def ca_wp1521():
@@ -2268,7 +2268,7 @@ class TenFixtureWindows1521(ValueError):
     """args = (đường tương đối, thành phần sai). Chỉ tín hiệu này làm ca kiểm tên đỏ."""
 
 
-def ten_duong_k5_1521(p, literal_posix=False):
+def thanh_phan_sai_k5_1521(p, literal_posix=False):
     """Đường Git dùng / trên cả hai nền. Chỉ ca literal POSIX dùng pathspec có dấu : ở gốc."""
     for i, x in enumerate(p.split("/")):
         if x in (".", "..") or (literal_posix and i == 0 and x == ":(literal)hop_dong"):
@@ -2276,11 +2276,17 @@ def ten_duong_k5_1521(p, literal_posix=False):
         goc = x.partition(".")[0].rstrip(" ")
         if (not x or x.endswith((" ", ".")) or any(c in '<>:"|?*\\' or ord(c) < 32 for c in x)
                 or re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]", goc, re.I | re.ASCII)):
-            raise TenFixtureWindows1521(p, x)
+            return x
+    return None
+
+
+def ten_duong_k5_1521(p, literal_posix=False):
+    x = thanh_phan_sai_k5_1521(p, literal_posix)
+    if x is not None: raise TenFixtureWindows1521(p, x)
     return p
 
 
-def duong_fixture_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
+def bang_duong_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
     """Một bảng đường tương đối cho cả kiểm tĩnh và fixture thật; gốc thư mục tạm do OS cấp."""
     if t == "thu-muc-khac": tm = "ops/specs/khac/hop_dong"
     if t == "literal": tm = "hop_dong[xy]" if windows else ":(literal)hop_dong"
@@ -2295,45 +2301,71 @@ def duong_fixture_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
               doi_ten=tm + "/renamed.json", treo=tm + "/treo", tm_cha=tm + "/../hop_dong", hd_goc="ops/specs/wp1460-r1/hop_dong/f.json")
     ds.update((f"goc-mode-{i}", x) for i, x in enumerate(goc_mode))
     ds.update((f"symlink-{i}", x) for i, x in enumerate(symlink))
+    return ds
+
+
+def duong_fixture_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
+    ds = bang_duong_k5_1521(t, windows, tm)
     return {k: ten_duong_k5_1521(x, t == "literal" and not windows) for k, x in ds.items()}
+
+
+def bao_ten_sai_k5_1521(p, x):
+    print(f"K5 Windows: invalid component {x!a} in {p!a}", file=sys.stderr)
+    return False
 
 
 def ten_fixture_windows_1521():
     for t in K5_1521:
-        duong_fixture_k5_1521(t, windows=True)
-    literal = duong_fixture_k5_1521("literal", windows=False)
-    if literal["tm"] != ":(literal)hop_dong": return False
-    for x in ("", ":(literal)hop_dong", "CON", "prn.TxT", "Aux .a", "nul", "COM0", "Lpt9.log", "com¹", "LPT².x", "COM³", "CONIN$", "conout$.txt",
-              "cuoi ", "cuoi.", *("a" + c + "b" for c in '<>:"|?*\\'), *("a" + chr(i) + "b" for i in range(32))):
-        p = "cha/" + x + "/tep"
-        try: duong_fixture_k5_1521("ngoai", windows=True, tm=p)
+        for p in bang_duong_k5_1521(t, windows=True).values():
+            x = thanh_phan_sai_k5_1521(p)
+            if x is not None: return bao_ten_sai_k5_1521(p, x)
+    literal = ":(literal)hop_dong"
+    try: ten_duong_k5_1521(literal, literal_posix=True)
+    except TenFixtureWindows1521 as e:
+        if type(e) is not TenFixtureWindows1521 or e.args != (literal, literal): raise
+        return bao_ten_sai_k5_1521(*e.args)
+    if duong_fixture_k5_1521("literal", windows=False)["tm"] != literal: return False
+    cam = ("", literal, "CON", "prn.TxT", "Aux .a", "nul", "COM0", "Lpt9.log", "com¹", "LPT².x", "COM³", "CONIN$", "conout$.txt",
+           "cuoi ", "cuoi.", *("a" + c + "b" for c in '<>:"|?*\\'), *("a" + chr(i) + "b" for i in range(32)))
+    thu = [(lambda p=p: duong_fixture_k5_1521("ngoai", windows=True, tm=p), p, x) for x in cam for p in (f"cha/{x}/tep",)]
+    thu += [(lambda windows=windows: duong_fixture_k5_1521("ngoai", windows, tm=literal), literal, literal)
+            for windows in (True, False)]
+    con = f"cha/{literal}/tep"
+    thu.append((lambda: ten_duong_k5_1521(con, literal_posix=True), con, literal))
+    for chay, p, x in thu:
+        try: chay()
         except TenFixtureWindows1521 as e:
-            if e.args != (p, x): raise
+            if type(e) is not TenFixtureWindows1521 or e.args != (p, x): raise
         else:
             print(f"K5 Windows: accepted {x!a} in {p!a}", file=sys.stderr)
             return False
-    for p in ("dung/.github", "CONifer", "com10", "lpt9x.txt", "nhanh/../hop_dong", "hop_dong[xy]"):
-        ten_duong_k5_1521(p)
+    for p in ("dung/.github", "CONifer", "com10", "lpt9x.txt", "./nhanh/../hop_dong", "hop_dong[xy]"):
+        try: ten_duong_k5_1521(p)
+        except TenFixtureWindows1521 as e:
+            if type(e) is not TenFixtureWindows1521 or e.args not in ((p, "."), (p, "..")): raise
+            return bao_ten_sai_k5_1521(*e.args)
     return True
 
 
 def thu_k5_1521(t):
-    try: return chay_k5_1521(t)
-    except TenFixtureWindows1521 as e:
-        p, x = e.args
-        print(f"K5 Windows: invalid component {x!a} in {p!a}", file=sys.stderr)
-        return False
-
-
-def chay_k5_1521(t):
     global _DOC_1460, _DUYET_1460, _LSTAT_1460
     if t == "ten-fixture-windows": return ten_fixture_windows_1521()
     duong = duong_fixture_k5_1521(t, windows=os.name == "nt")
+    if t == "doc-thu-muc-khong-tiem":
+        doc = _DOC_1460
+        def doc_nen(p):
+            if p.name == pathlib.PurePosixPath(duong["hd"]).name and p.is_dir():
+                raise IsADirectoryError(errno.EISDIR, "doc thu muc nen", str(p))
+            return doc(p)
+        try:
+            _DOC_1460 = doc_nen
+            return thu_k5_1521("tep-thanh-thu-muc") and not thu_k5_1521("doc-thu-muc-posix-khong-tiem")
+        finally: _DOC_1460 = doc
     if t.startswith("doc-thu-muc-"):
         # Chạy SAU con_1521 nạp module: tiêm đúng lần đọc thư mục f.json, kể cả trên Linux.
         loai, doc, da_nem = t.removeprefix("doc-thu-muc-"), _DOC_1460, []
         def doc_thu_muc(p):
-            if p.name != pathlib.PurePosixPath(duong["hd"]).name or not p.is_dir(): return doc(p)
+            if loai == "posix-khong-tiem" or p.name != pathlib.PurePosixPath(duong["hd"]).name or not p.is_dir(): return doc(p)
             lop, ma = (IsADirectoryError, errno.EISDIR) if loai.startswith("posix") else (PermissionError, errno.EACCES)
             if loai == "errno-khac": ma = errno.EPERM
             if loai == "oserror": lop, ma = OSError, errno.EIO
@@ -2346,7 +2378,7 @@ def chay_k5_1521(t):
             except OSError as e:
                 if len(da_nem) != 1 or e is not da_nem[0]: raise
                 return loai not in ("windows", "posix")
-            return ok and len(da_nem) == 1 and loai in ("windows", "posix")
+            return ok and len(da_nem) == 1 and loai in ("windows", "posix", "posix-khong-tiem")
         finally: _DOC_1460 = doc
     if t.startswith("unsafe-"):
         cu = (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
@@ -2408,7 +2440,11 @@ def chay_k5_1521(t):
         for key in ("ma", "ci", "requirements", "hd", "ngoai"): ghi(duong[key])
         if t == "thu-muc-khac": ghi(duong["hd_goc"])
         if t in ("symlink-0", "symlink-1"): shutil.copytree(k / duong[t], k / duong["dich"])
-        if t == "goc-mode-4": ghi(duong["nhanh_tm"])
+        if t == "goc-mode-4":
+            p = duong["nhanh_tm"]
+            x = thanh_phan_sai_k5_1521(p)
+            if x is not None: return bao_ten_sai_k5_1521(p, x)
+            ghi(p)
         git("init", "-q"); goc = commit(); dau = goc
         if t in tuple("goc-mode-" + str(i) for i in range(13)):
             q = duong[t]
@@ -3373,15 +3409,28 @@ DOT_BIEN_WP1460 += [
 
 # Mỗi cơ chế dùng cùng đường với fixture thật; các neo ghép literal để bảng không tự khớp.
 DOT_BIEN_WP1460 += [("wp1521-ten-fixture-" + n, ((cu, moi),), "wp1521-k5-" + ca, "GIET") for n, cu, moi, ca in [
+    ("rong", "if (not x or " + "x.endswith", "if (x.endswith", "ten-fixture-windows"),
+    ("tach-duoi", 'goc = x.partition(".")[0]' + '.rstrip(" ")', 'goc = x.rstrip(" ")', "ten-fixture-windows"),
+    ("lach-trang", 'x.partition(".")[0]' + '.rstrip(" ")', 'x.partition(".")[0]', "ten-fixture-windows"),
+    ("chu-thuong", 'goc, re.I | ' + 're.ASCII', 'goc, re.ASCII', "ten-fixture-windows"),
+    ("conin", r"|CONIN" + r"\$|", "|", "ten-fixture-windows"),
+    ("conout", r"|CONOUT" + r"\$|", "|", "ten-fixture-windows"),
+    ("so-khong", "[0-9" + "¹²³]", "[1-9¹²³]", "ten-fixture-windows"),
+    ("so-mu", "[0-9" + "¹²³]", "[0-9]", "ten-fixture-windows"),
+    ("cham", 'if x in (".", "..") or ' + '(literal_posix', 'if x == ".." or (literal_posix', "ten-fixture-windows"),
+    ("hai-cham", 'if x in (".", "..") or ' + '(literal_posix', 'if x == "." or (literal_posix', "ten-fixture-windows"),
     ("ky-tu", "any(c in " + repr('<>:"|?*\\'), "any(False", "ten-fixture-windows"),
     ("dieu-khien", "or ord(c)" + " < 32", "or False", "ten-fixture-windows"),
     ("duoi", 'or x.endswith(' + '(" ", "."))', "or False", "ten-fixture-windows"),
     ("thiet-bi", 'or re.fullmatch(r"CON|' + 'PRN|AUX', 'or re.fullmatch(r"PRN|AUX', "ten-fixture-windows"),
     ("literal-posix", 'literal_posix and i == 0' + ' and x ==', 'False and x ==', "ten-fixture-windows"),
+    ("literal-posix-sai-nen", 'literal_posix and ' + 'i == 0 and x ==', 'i == 0 and x ==', "ten-fixture-windows"),
+    ("literal-posix-sai-vi-tri", 'literal_posix and ' + 'i == 0 and x ==', 'literal_posix and x ==', "ten-fixture-windows"),
+    ("literal-posix-sai-ca", 'ten_duong_k5_1521(x, t == "literal" and ' + 'not windows)', 'ten_duong_k5_1521(x, not windows)', "ten-fixture-windows"),
     ("bo-kiem-bang", 'return {k: ten_duong_k5_1521(x, ' + 't == "literal" and not windows) for k, x in ds.items()}', 'return ds', "ten-fixture-windows"),
-    ("bang-git", 'goc_mode = (hd, *co_dinh, ' + 'nhanh, tm,', 'goc_mode = (hd, *co_dinh, tm + "/CON", tm,', "goc-mode-4"),
-    ("bang-symlink", 'symlink = (tm, *cha_hd, ' + 'nhanh, hd,', 'symlink = (tm, *cha_hd, tm + "/a?b", hd,', "symlink-4"),
-    ("ghi", 'if t == "goc-mode-4": ' + 'ghi(duong["nhanh_tm"])', 'if t == "goc-mode-4": ghi("/".join((tm, "co" + "n")))', "goc-mode-4"),
+    ("bang-git", 'goc_mode = (hd, *co_dinh, ' + 'nhanh, tm,', 'goc_mode = (hd, *co_dinh, "ngoai", tm,', "goc-mode-4"),
+    ("bang-symlink", 'symlink = (tm, *cha_hd, ' + 'nhanh, hd,', 'symlink = (tm, *cha_hd, "ngoai", hd,', "symlink-4"),
+    ("ghi", 'p = duong["nhanh_tm"]' + '\n            x =', 'p = tm + "/" + "".join(("co", "n"))\n            x =', "goc-mode-4"),
 ]]
 # H01: giữ một tầng meta hữu hạn, dùng CHUNG quy tắc nhận hạng của ca_loi_1521.
 DOT_BIEN_WP1460 += [
@@ -3392,6 +3441,8 @@ DOT_BIEN_WP1460 += [
 ] + [("wp1521-api-khong-tra-" + t, (('_DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat', 'pass'),), "wp1521-k5-unsafe-" + t, "GIET") for t in ("duyet-loi", "stat-loi")]
 
 # Lượt 8: lỗi đọc thư mục Windows; mỗi chốt bị gỡ phải ĐỎ đúng tên, không lấy lỗi vô can làm GIẾT.
+DOT_BIEN_WP1460 += [("wp1521-doc-thu-muc-bo-dem-nhan", (('return ok and len(da_nem) == ' + '1 and loai in',
+    'return ok and loai in'),), "wp1521-k5-doc-thu-muc-khong-tiem", "GIET")]
 DOT_BIEN_WP1460 += [("wp1521-doc-thu-muc-" + n, ((cu, moi),), "wp1521-k5-doc-thu-muc-" + ca, "GIET") for n, cu, moi, ca in [
     ("chi-posix", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'type(x) is IsADirectoryError', "windows"),
     ("oserror-chung", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'isinstance(x, OSError)', "oserror"),
@@ -3424,7 +3475,21 @@ DOT_BIEN_WP1460 += [("wp1521-" + n, ((cu, moi),), "wp1521-" + ca, "GIET") for n,
 LOI_DOC_THU_MUC_1521 = [("loi-doc-thu-muc-" + t, (('da_nem.append(e)\n            ' + 'raise e', 'da_nem.append(e)\n            raise OSError("vo can")'),), "wp1521-k5-doc-thu-muc-" + t) for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror")]
 LOI_DOC_THU_MUC_1521 += [("loi-doc-thu-muc-so-lan", (('da_nem.append(e)\n            ' + 'raise e',
     'e.filename = "vo can"\n            da_nem.extend((e, e))\n            raise e'),), "wp1521-k5-doc-thu-muc-oserror")]
-LOI_VO_CAN_1521 += LOI_DOC_THU_MUC_1521
+LOI_TEN_FIXTURE_1521 = [
+    ("loi-ten-fixture-sai-doi-so", (('        try: chay()' + '\n        except TenFixtureWindows1521 as e:',
+      '        try: raise TenFixtureWindows1521("unrelated", "vo can")\n        except TenFixtureWindows1521 as e:'),),
+     "wp1521-k5-ten-fixture-windows"),
+    ("loi-ten-fixture-sai-lop", (('        try: chay()' + '\n        except TenFixtureWindows1521 as e:',
+      '        try: raise type("vo can", (TenFixtureWindows1521,), {})(p, x)\n        except TenFixtureWindows1521 as e:'),),
+     "wp1521-k5-ten-fixture-windows"),
+]
+LOI_VO_CAN_1521 += LOI_DOC_THU_MUC_1521 + LOI_TEN_FIXTURE_1521
+META_VO_CAN_1521 += [("meta-" + n, (('    k = ca_wp1460(ten)[ten]',
+    f'    if ten == {dich!r}: raise KeyError("vo can")\n    k = ca_wp1460(ten)[ten]'),), "wp1521-" + n)
+    for n, _, dich in LOI_DOC_THU_MUC_1521 + LOI_TEN_FIXTURE_1521]
+DOT_BIEN_WP1460 += [("wp1521-giu-" + n, (('            if type(e) is not TenFixtureWindows1521 or e.args != ' + '(p, x): raise',
+    '            if type(e) is not TenFixtureWindows1521: raise' if n.endswith("doi-so") else '            if e.args != (p, x): raise'),),
+    "wp1521-" + n, "GIET") for n, _, _ in LOI_TEN_FIXTURE_1521]
 DOT_BIEN_WP1460 += [("wp1521-giu-" + n, (('if len(da_nem) != 1 or e is not ' + 'da_nem[0]: raise',
     'if e is not da_nem[0]: raise' if n.endswith('so-lan') else 'if len(da_nem) != 1: raise'),),
                      "wp1521-" + n, "GIET") for n, _, _ in LOI_DOC_THU_MUC_1521]

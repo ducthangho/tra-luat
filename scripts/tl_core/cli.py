@@ -184,6 +184,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("transport-info", help="GĐ4: in ma trận định tuyến transport (A–E × 3-env) + trạng thái gws")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=tlg.cmd_transport_info)
+    # WP1595 r9: `env setup` — check chỉ đọc · --apply ghi local · --offline loại trừ --apply (argparse rc 2).
+    p = sub.add_parser("env", help="(WP1595) môi trường tra-luat từ một nguồn chuẩn")
+    esub = p.add_subparsers(dest="esub")
+    ep = esub.add_parser("setup", help="kiểm chỉ đọc; --apply nạp; chưa có adapter: --offline rc 3, check/--apply rc 5")
+    eg = ep.add_mutually_exclusive_group()
+    eg.add_argument("--apply", action="store_true", help="nạp version mới, ghi local dưới khoá OS")
+    eg.add_argument("--offline", action="store_true", help="chỉ đọc trạng thái local, chưa xác minh (rc 3)")
+    ep.add_argument("--expect-version", dest="expect_version", type=int, help="version N phải nhận (enrol/đọc lại theo đợt)")
+    ep.set_defaults(fn=cmd_env_setup)
 
 
     p = sub.add_parser("profile-files", help="liệt kê file trong manifest profile (lọc row-kind/NLM/corpus/name)")

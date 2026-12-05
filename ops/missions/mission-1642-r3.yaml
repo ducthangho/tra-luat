@@ -1,0 +1,164 @@
+schema_version: 1
+mission_id: gh-1642
+revision: 3
+status: proposed
+supersedes_revision: 2
+change_request: Sửa topology trước grant theo request_changes vòng 2; §5/ADR-0027 quy định một land PR cho mỗi Mission.
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+objective: 'Triển khai hạ tầng bàn giao và cổng quyền có opt-in trên master, để trống registry khi land. Bàn giao từ #1642 sang #1650 đăng ký rồi #1651
+  chạy thử đúng một subject #1649.'
+acceptance_criteria:
+- '#1643–#1647 lần lượt qua exact-head review, gate và vào mission/1642/integration. Mỗi packet so diff với predecessor tích hợp thực.'
+- Linux/Windows xác nhận thứ tự truyền trực tiếp rồi Issue và Issue rồi trực tiếp, 2 delivery / 1 assignment / 1 new take / 1 verdict cho mỗi slot
+  của phép thử mô phỏng Claude 429 → Codex.
+- 'Land Operator đưa đúng một land PR từ integration lên master sau khi đủ ADR-0060/0067. Đọc lại OID canonical, CI hậu merge, sổ từng packet và registry
+  rỗng. Phạm vi hoàn tất của #1642 là phần hạ tầng; trạng thái LIVE ghi riêng ở #1650/#1651.'
+risk: sensitive
+requires_live: false
+envelope:
+  max_packets: 5
+  max_successor_depth: 4
+  max_attempts_per_packet: 3
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 24
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    unit: model_invocation
+    executor_max: 8
+    claude_executor_reserved: 8
+    codex_executor_max: 0
+    independent_review_reserved: 12
+    coordination_and_audit_max: 4
+    charge_every_actual_call: true
+packet_plan:
+- packet_id: wp1643
+  packet_issue: 1643
+  lot: A
+  objective: Trao đổi handoff qua kênh trực tiếp và Packet Issue
+  dependency_issues: []
+  target_spec_revision: 3
+  packet_generation: 1
+  review_class: sensitive
+  executor: claude
+  environment: cloud
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/ban_giao.py
+  - ops/ban_giao_test.py
+  - .claude/skills/work-packet/SKILL.md
+  - .agents/skills/work-packet/SKILL.md
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1643-r3.md
+  spec_hash: 81999b68b4774f3cbecd6887f13eb87c2b6caf829407117d1d2a0dfc65e8f2e8
+- packet_id: wp1644
+  packet_issue: 1644
+  lot: B1
+  objective: Khôi phục bundle và bằng chứng từ kho của bên nhận
+  dependency_issues:
+  - 1643
+  target_spec_revision: 3
+  packet_generation: 1
+  review_class: sensitive
+  executor: claude
+  environment: cloud
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1644-r3.md
+  spec_hash: 3e2887782ec809a2d3bb84d6796cbdc1ab6c9b4144b44a839a06d3669d8c4b23
+- packet_id: wp1645
+  packet_issue: 1645
+  lot: B2
+  objective: Ghim quyền kế nhiệm và thu hồi phiên cũ tại một ref
+  dependency_issues:
+  - 1644
+  target_spec_revision: 3
+  packet_generation: 1
+  review_class: sensitive
+  executor: claude
+  environment: cloud
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/lease_publish.py
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - ops/handoff/r2-registry.json
+  spec_path: ops/specs/wp1645-r3.md
+  spec_hash: 28297f875d983a8f9fbc3d937458fa3da7992a9f7e88e369f78c901b83967414
+- packet_id: wp1646
+  packet_issue: 1646
+  lot: B3
+  objective: Giao một lượt review và nhận kết quả theo role epoch
+  dependency_issues:
+  - 1645
+  target_spec_revision: 3
+  packet_generation: 1
+  review_class: sensitive
+  executor: claude
+  environment: cloud
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1646-r3.md
+  spec_hash: 6d51cb21f8ff102bb33007b114262dad65c9bcceb623d1a43818462c22f0d532
+- packet_id: wp1647
+  packet_issue: 1647
+  lot: B4
+  objective: Nối cổng legacy, K4 và kiểm thử đầu cuối khi đổi provider
+  dependency_issues:
+  - 1646
+  target_spec_revision: 3
+  packet_generation: 1
+  review_class: sensitive
+  executor: claude
+  environment: cloud
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - .claude/dev/packet_loop.py
+  - docs/PROTOCOL_DA_PHIEN.md
+  - docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1647-r3.md
+  spec_hash: 434921c36780658979548d2b4270d511547c900270128d65340210528eb4ac1f
+handoff_evidence:
+  candidate: 11db160baf910802b4916f409861caccbb2b69fd
+  tree: 773bdc776f39f6364a2b08f59540314d600388c8
+  bundle_sha256: 37276d3b24387446a62961f52b41e434a68fed0caf1940340936c8c080475981
+  linux_log_sha256: f25db8cdac44a571957715bb0e2f676ad9a1d51ef5b39a958d226ffb5a4660f7
+  windows_log_sha256: bcd9c2f337c8a189e2b5e1209f4ae5c4ba1e658dfd6bb6c204da3c3d29a2fcff
+  limits: Số đo trước khi tách packet. GitHub REST và quota 429 mô phỏng. Không phải verdict hoặc acceptance của các packet thật.
+plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sort_keys=True, separators=(comma,colon), ensure_ascii=False)
+routing: 'Cả năm packet dùng Claude Code opus/max làm Executor mặc định. Dành 8 lượt Executor cho Claude, 0 cho Codex trong Mission này; 12 lượt review
+  và 4 lượt điều phối/audit, trần tổng 24. Kết quả gọi thật tính cả retry. Khi hết quota/thiếu reviewer dừng và ghi E2. 429/Codex trong phép thử này
+  là tín hiệu mô phỏng. Ngoại lệ Codex thật chỉ xem xét trong lease của wp1649, Mission #1651.'
+assurance: Sensitive cần Codex cross_approved đáp ứng điều kiện hoặc human_audited. Khi dùng mã prototype do Codex viết rồi tích hợp qua Claude, giữ
+  provenance và chọn human_audited trên exact SHA. Mọi E5 vẫn cần chủ kho audit và duyệt đúng SHA. Nếu thiếu gate thì dừng. Human/readback hoặc native
+  model phải có biên nhận thật.
+activation: 'Theo ADR-0027, mỗi Mission một integration và một land PR. Trong #1642, successor chờ predecessor integrated, không chờ master. Land Operator
+  promote một lần từ mission/1642/integration; chốt master canonical cùng hậu kiểm trước khi bắt đầu Mission đăng ký #1650 hoặc cấp lease thật cho
+  subject. Hồ sơ chuẩn bị hai Mission nối tiếp ở ops/missions/lo-trinh-1642-canary.md.'
+successor_missions:
+- issue: 1650
+  packet_issue: 1648
+  purpose: Đăng ký chính xác lease metadata của wp1649 trên master. Một integration/land PR riêng.
+  required_master: 'OID thực của promotion #1642'
+- issue: 1651
+  packet_issue: 1649
+  purpose: Chạy đúng một canary và land probe vô hại sau khi đã đăng ký. Một integration/land PR riêng.
+  required_master: 'Cấp lease metadata sau promotion #1642. Product run cần GET canonical registration của #1650.'
+successor_roadmap_sha256: 605e64c79947f72d1d16aa234417bf3e6d44fd2d6d67faf305bbe713c19f6fb5
+plan_hash: 2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684

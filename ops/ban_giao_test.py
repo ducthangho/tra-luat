@@ -97,10 +97,15 @@ class TransportTests(unittest.TestCase):
     def test_a3_auth_integrity_and_conflict_evidence(self):
         self.remote.post(self.wire)
         second = self.remote.post(self.wire)
-        self.remote.post(pack({**self.header, 'to': 'executor', 'event_id': 'other'}, 'work'))
+        self.remote.post(pack({**self.header, 'to': 'executor', 'event_id': 'other'}, 'work'), actor='stranger')
         self.assertEqual(self.target.post(self.wire)['id'], 1)
         self.assertEqual([f['event_id'] for f in self.target.inbox('dispatcher', 'W')], ['E1'])
         original = copy.deepcopy(second)
+        for field, alt in (('work_id', 'W2'), ('to', 'reviewer')):
+            with self.subTest(routing_conflict=field):
+                self.remote.rows[2] = {**original, 'body': pack({**self.header, field: alt}, self.wire.split('\n', 1)[1])}
+                with self.assertRaises(HandoffError):
+                    self.target.inbox('dispatcher', 'W')
         for key, bad in [('id', 99), ('user', {'login': 'other'}),
                          ('issue_url', 'https://api.github.com/repos/other/repo/issues/42'),
                          ('updated_at', 'later'), ('body', pack({**self.header, 'repo': 'other/repo'}, 'x'))]:
@@ -130,7 +135,7 @@ class TransportTests(unittest.TestCase):
         sh_doc = (repo/'.claude/skills/work-packet/SKILL.md').read_text(encoding='utf-8')
         ps_doc = (repo/'.agents/skills/work-packet/SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('MANUAL_SUCCESSOR_HANDOFF_D0.md', sh_doc + ps_doc)
-        bash_cmd = next(l.strip() for l in sh_doc.splitlines() if 'ops/ban_giao.py' in l and ' prepare ' in l)
+        bash_lines = [l.strip() for l in sh_doc.splitlines() if 'ops/ban_giao.py' in l]
         ps_cmd = next(l.strip() for l in ps_doc.splitlines() if 'ops/ban_giao.py' in l and ' prepare ' in l)
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
@@ -148,7 +153,10 @@ class TransportTests(unittest.TestCase):
             else:
                 env = {**os.environ, 'PY': sys.executable, 'ROOT': str(repo), 'REPO': self.remote.repo,
                        'ISSUE': '42', 'EVENT': 'E1', 'WORK': 'W', 'BODY': str(body), 'OUT': str(out_dir)}
-                res = subprocess.run(['bash', '-euo', 'pipefail', '-c', bash_cmd], env=env, capture_output=True)
+                res = subprocess.run(['bash', '-euo', 'pipefail', '-c', bash_lines[0]], env=env, capture_output=True)
+                stub = 'stub() { [ "$2" = prepare ] && return 2; echo POSTED; }\n'
+                fail = subprocess.run(['bash', '-c', stub + '\n'.join(bash_lines)], env={**env, 'PY': 'stub', 'PUBLISHER': 'bot'}, capture_output=True)
+                self.assertTrue(fail.returncode != 0 and b'POSTED' not in fail.stdout)
             self.assertEqual(res.returncode, 0, res.stderr)
             rec = json.loads(res.stdout)
             self.assertEqual((rec['sha256'], (out_dir/'envelope').read_bytes()), (digest(self.wire.encode()), self.wire.encode()))

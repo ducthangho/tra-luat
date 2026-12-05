@@ -151,10 +151,9 @@ class Issue:
         require(before == self.scan(role=role, work=work), 'delivery_unknown: Issue changed while reading')
         events = {}
         for oid, listed in sorted(before.items()):
-            wire, fact = self.fetch(oid)
-            require(wire == listed, 'conflict: fact changed during readback')
-            previous = events.setdefault(fact['event_id'], fact)
-            require(previous['sha256'] == fact['sha256'], 'conflict: Issue copies differ')
+            event_id = unpack(listed)[0]['event_id']
+            if event_id not in events:
+                events[event_id] = self.reconcile(event_id, expected=listed, known=oid)[1]
         return list(events.values())
 
     def reconcile(self, event, expected=None, known=None):

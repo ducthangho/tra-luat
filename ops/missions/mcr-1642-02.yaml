@@ -2,11 +2,14 @@ schema_version: 1
 change_request_id: mcr-1642-02
 mission_issue: 1642
 requested_by: Dispatcher, theo chỉ thị của chủ kho ducthangho
-reason: 'Connector trên #1652 xác nhận P1/P2. CI G5 xác nhận gọi bash trực tiếp. 8/18 lượt còn lại đã bảo lưu cho bốn packet kế tiếp.'
+reason: 'Connector trên #1652 xác nhận P1/P2. CI G5 xác nhận gọi bash trực tiếp và job gate-ops xác nhận step đăng ký suite A4 phá topology. 8/18
+  lượt còn lại đã bảo lưu cho bốn packet kế tiếp.'
 proposed_changes:
 - Thêm đúng một lượt AGY cho wp1643; trần 19 Executor / 35 toàn Mission, AGY tối đa 13. Giữ 8 lượt Executor cho wp1644–wp1647.
-- wp1643 kế nhiệm r5/g3 ở attempt 3; áp các phép kiểm P1/P2/G5, giữ 6 tệp và trần 450 dòng thêm so với B, nhánh và PR riêng. Thẩm quyền LIVE/merge
-  không thay đổi.
+- wp1643 kế nhiệm r5/g3 ở attempt 3; áp phép kiểm P1/P2/G5 và topology đăng ký A4 trong cùng write set, giữ 6 tệp và trần 450 dòng thêm so với
+  B, nhánh và PR riêng. Thẩm quyền LIVE/merge không thay đổi.
+validation_schedule: Trong vòng sửa chỉ đo bề mặt P1/P2/G5 và topology đăng ký A4. Sau khi chốt head mới, chạy đúng một cặp M3 full trên B và
+  SHA mới cùng máy đủ năng lực + Linux §12(a) + CI/M9. Không chạy lại full cho head cũ.
 affected_packets:
 - wp1643
 landed_work_impact: none
@@ -19,10 +22,10 @@ decision_url: null
 supersedes_revision: 4
 proposed_revision: 5
 old_plan_hash: 7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea
-new_plan_hash: ac4df99a20efe1ac12b485049121ffd43c8c200d7fe94c72e61505639bae13c1
+new_plan_hash: 9b7f22944bc185d1edfbf7853d4cb3594030a8a7cc21fa9528c332b53d37098c
 owner_budget_decision: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7444400941
 affected_spec_hashes:
-  wp1643: dd9055c67920d833870101a8967d016dda0c6056d87a17055167a5bb56eab063
+  wp1643: 02e04be4ddde19c7a4289106cb2fd3656e9d41c40606a16b156f089ff7c3ae70
 unchanged_packet_hashes:
   wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
   wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab

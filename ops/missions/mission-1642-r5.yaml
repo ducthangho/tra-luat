@@ -58,7 +58,7 @@ packet_plan:
   - .github/workflows/ci.yml
   - .claude/dev/ci_dang_ky_test.py
   spec_path: ops/specs/wp1643-r5.md
-  spec_hash: dd9055c67920d833870101a8967d016dda0c6056d87a17055167a5bb56eab063
+  spec_hash: 02e04be4ddde19c7a4289106cb2fd3656e9d41c40606a16b156f089ff7c3ae70
   executor_model_family: gemini
   executor_execution_surface: antigravity
   executor_transport: machine/local
@@ -206,10 +206,13 @@ transition_wp1643_g3:
   windows_result: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7444253183
   review: https://github.com/ducthangho/tra-luat/pull/1652#pullrequestreview-6205559535
   g5: https://github.com/ducthangho/tra-luat/actions/runs/47561572723/job/145803915076
+  a4_ci_topology: https://github.com/ducthangho/tra-luat/actions/runs/47561572723/job/145803915043
   previous_generation_expiry: '2026-12-05T20:07:25Z'
   previous_attempts: 2
   next_attempt: 3
+  windows_acceptance: After affected-only testing during development, run one full Windows M3 pair on the original baseline and the FINAL NEW
+    candidate in the same command and on the same capable host. Never replay full M3 on the previous 861ae4c.
   next_work_order: wp1643-r5-g3-agy-a3
   new_pr_policy: 'New reviewed candidate branch and replacement draft after exact-head offline approval, with predecessor cross-link; retain #1652
     and its evidence.'
-plan_hash: ac4df99a20efe1ac12b485049121ffd43c8c200d7fe94c72e61505639bae13c1
+plan_hash: 9b7f22944bc185d1edfbf7853d4cb3594030a8a7cc21fa9528c332b53d37098c

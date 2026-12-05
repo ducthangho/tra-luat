@@ -1,0 +1,73 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1639
+packet_id: wp1639
+revision: 1
+generation: 1
+lease_id: wp1639-r1-g1-codex
+role: executor
+provider: codex
+executor: codex
+executor_session: /root/wp1639_launcher
+executor_session_basis: https://github.com/ducthangho/tra-luat/issues/1639#issuecomment-7421484889
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+granted_by: ducthangho
+granted_on_instruction: 'Chỉ thị trực tiếp trong phiên dispatcher ngày 05-12-2026:
+  WP1639 trước WP1488; cấp lease và ghi biên nhận trên #1639 sau review độc lập, freeze
+  và tiền kiểm.'
+authority_url: https://github.com/ducthangho/tra-luat/issues/1639#issuecomment-7430581313
+spec_approval_url: https://github.com/ducthangho/tra-luat/issues/1639#issuecomment-7430720065
+recorded_by: codex_dispatcher
+recorder_is_executor: false
+spec_ref: refs/heads/ops/wp1639-spec-r1@52a0bb226c51e16baa4431ef88a7fca05b01874a
+spec_path: ops/specs/wp1639-r1.md
+spec_source_oid: 52a0bb226c51e16baa4431ef88a7fca05b01874a
+spec_tree: ebaefd94ac5f2e9f011b9db545eb0e9884b05dd0
+spec_blob: 0f15fa6dafb5fa5bcea2ecd9e15247013eb896e2
+spec_hash: 1002145f4fd2ad7d2e13285f67cf5c9ad43edf3f20c1d925326157fb579624a1
+spec_sha256_required: 1002145f4fd2ad7d2e13285f67cf5c9ad43edf3f20c1d925326157fb579624a1
+prompt_path: ops/specs/wp1639-r1.md
+prompt_sha256_required: 1002145f4fd2ad7d2e13285f67cf5c9ad43edf3f20c1d925326157fb579624a1
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+branch: agent/wp1639-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+write_set:
+- .claude/dev/launcher_test.py
+effective_write_set:
+- .claude/dev/launcher_test.py
+write_set_hash: 60fdb69c76381b10705ed6795d2bafb0173e348d0bca3ff887c11d8a20624b2b
+write_set_hash_rule: đường dẫn exact sắp xếp, UTF-8, phân cách LF và kết thúc LF
+holder_scan: '2026-12-05T03:00:52Z, 442 head remote, thiếu 0 ref, ai-dang-giu rc 0,
+  NGƯỜI_GIỮ 0; PR #1572 tạm giữ.'
+leased_at_utc: '2026-12-05T03:01:35Z'
+lease_until: '2026-12-05T09:01:35Z'
+lease_expires_at_utc: '2026-12-05T09:01:35Z'
+heartbeat_at: null
+heartbeat_required_minutes: 360
+attempts_used: 0
+windows: required
+full_mutant_audit: required
+requires_live: false
+prohibited_actions:
+- LIVE
+- write_outside_effective_write_set
+- push_by_executor
+- self_review
+- self_approve
+- merge_by_executor
+handoff_to: 'tra-luat | Dispatcher Mission #1172, báo trên Issue #1639 hoặc chuyển
+  checkpoint cho dispatcher'

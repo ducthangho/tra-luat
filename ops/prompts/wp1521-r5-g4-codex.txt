@@ -1,0 +1,9 @@
+# WP1521 r5/g4 · Executor
+
+Nguồn quyền: https://github.com/ducthangho/tra-luat/issues/1521#issuecomment-7445629360. Chỉ bắt đầu sau khi đọc được biên nhận GitHub Actions và ai-dang-giu xác nhận lease g4 giữ độc quyền đường dẫn. Lượt executor 20, lời gọi Codex 14, một lượt vá theo phạm vi chủ kho duyệt. H10 có 884 dòng thêm so với nền; xác minh tổng không vượt trần 900 dòng.
+
+- Base nghiệm thu giữ `f40e2f4885c5f3425504470fcc3355bb1be33ca4`. Điểm bắt đầu `65ea52263ba7fb5b9854ed2f7112240b6ac85e25`, tree `0e59101fb3905e10401d2a5cbcec8fc525e74f53`. H10 đã có trên #1607. Bundle đi kèm cần H6. Trước thao tác kiểm SHA-256 và exact HEAD/tree.
+- Spec r5 `2b1b98fb3b3943e3c6c6b93ed02aaa55a65d210d:ops/specs/wp1521-r1/SPEC.md`, SHA-256 `6a7ff139ad6b2987ab982c9731ea43d291dbd10d6124944c08a9c5125e937efd`. Phạm vi ghi duy nhất `.claude/dev/ci_dang_ky_test.py`. Check trần kích thước khi nhận lease.
+- Vá hẹp matcher của ca fixture Windows `symlink-15`: official mutant bỏ đúng chốt symlink, đọc dangling directory symlink `hop_dong/treo` gây `PermissionError: [Errno 13]` 3/3. Chỉ chấp nhận dạng lỗi đã xác nhận với đúng nền, ca, đường dẫn và bằng chứng fixture có đích thực sự vắng. Giữ lan truyền lỗi quyền ngoài mong đợi, nhãn `SONG` và chốt hành vi sản phẩm.
+- Chạy ca dương và official mutant trên Windows, có đối chứng từ chối lỗi quyền vô can, cùng POSIX và các cổng của đặc tả. Giữ log theo tên, rc, stderr đầy đủ, HEAD/tree/diff SHA-256. Trả bundle ứng viên cho dispatcher. Không tự push/merge, không dùng LIVE.
+- Các mục còn mở của H10 chuyển sang phiên kế nhiệm. #1607 giữ draft để đối chiếu. Audit, review và điều kiện CI của SHA mới được kiểm lại theo chính quy trình.

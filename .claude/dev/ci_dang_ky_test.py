@@ -2537,6 +2537,16 @@ def thu_k5_1521(t):
             if t in ("duong-cha", "duong-ngoai", "kho-cha") and type(x) is ValueError and x.args == ("đường ra ngoài kho",): return True
             if t in ("xoa", "literal", "symlink-15") and type(x) is FileNotFoundError:
                 return x.filename == str(k / (duong["treo"] if t == "symlink-15" else hd))
+            if t == "symlink-15" and os.name == "nt" and type(x) is PermissionError and x.errno == errno.EACCES:
+                link = k / duong["treo"]
+                if x.filename != str(link) or not link.is_symlink(): return False
+                if not link.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY: return False
+                if pathlib.Path(str(link.readlink()).removeprefix("\\\\?\\")) != dest: return False
+                try:
+                    dest.lstat()
+                except FileNotFoundError:
+                    return True
+                return False
             if t == "tep-thanh-thu-muc" and (type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES)):
                 return x.filename == str(k / hd)
             msg = {"git-nem": "git", "doc-loi": "doc", "duyet-loi": "duyet", "stat-loi": "stat", "git-rc": "git cat-file: mã thoát 1",

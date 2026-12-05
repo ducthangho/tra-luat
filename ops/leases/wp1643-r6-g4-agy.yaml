@@ -50,8 +50,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446743241
 leased_at_utc: '2026-12-05T23:23:10Z'
 heartbeat_at: '2026-12-05T23:23:10Z'
-lease_until: '2026-12-06T05:23:10Z'
-lease_expires_at_utc: '2026-12-06T05:23:10Z'
+lease_until: '2026-12-05T23:40:04Z'
+lease_expires_at_utc: '2026-12-05T23:40:04Z'
 heartbeat_required_minutes: 360
 access: read-write
 max_run_minutes: 90

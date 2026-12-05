@@ -1,0 +1,21 @@
+# Executor wp1521 r5/g3 — lượt duy nhất 18, lời gọi Codex 12
+
+Chỉ bắt đầu sau khi lease wp1521-r5-g3-codex đã công bố và được đọc lại.
+Checkout sạch đúng H8 53bddde34763ff9a42c12f48af892196520fa079, tree f763cabe47a987ea0ec9b20eded72224dfe84a51. Dùng nhánh cục bộ agent/wp1521-r5-g3-codex từ nguyên H8.
+Nền nghiệm thu bất biến f40e2f4885c5f3425504470fcc3355bb1be33ca4. Đặc tả 2b1b98fb3b3943e3c6c6b93ed02aaa55a65d210d:ops/specs/wp1521-r1/SPEC.md,
+SHA-256 6a7ff139ad6b2987ab982c9731ea43d291dbd10d6124944c08a9c5125e937efd. Chỉ sửa .claude/dev/ci_dang_ky_test.py.
+
+Đọc verdict H8 từ gói bàn giao, SHA-256 eebc6b25105adff0fc130d80618ae4478e52f0e4e7e34b5d9c13cb2346abc87c.
+Vá đúng 3 finding:
+- P1 kill-signal-swallowed-ten-fixture-windows. Giữ phân biệt ca fixture hợp lệ thất bại và ngoại lệ ngoài kỳ vọng,
+  kiểm qua tiến trình con rằng sai đối số cho TIN_DUNG_GIA, đồng thời giữ tín hiệu GIET cho đúng lỗi.
+- P2 posix-literal-exception-untested-negative-bounds. Kiểm cả các điều kiện âm của ngoại lệ POSIX và phản chứng theo tên.
+- P2 mutation-coverage-and-isolation-gaps. Bổ sung ca và mutant theo các nhánh thiếu trong mục 3.3 verdict,
+  chứng minh từng mutant cô lập được đúng ca, giữ đối xứng meta-guard và kiểm neo.
+
+Chạy tự kiểm, các ca đích và phản chứng qua tiến trình con, Ruff F, diff --check.
+Bàn giao lệnh, rc, dấu hiệu dương, tên ca/mutant, SHA-256 diff nhị phân H8 tới ứng viên, numstat so nền,
+và các phần chưa đo. Giữ trần 6 tệp/900 dòng thêm, effective write set chỉ một tệp.
+P3 còn mở giữ trong sổ finding. Lượt này không có quyền vá ngoài ba finding.
+Executor không commit, push, dispatch workflow, review hoặc approve. Một lượt duy nhất. Nếu không sạch, dừng.
+Reviewer Antigravity gemini-4-neon-high độc lập chỉ đọc. M5, audit chủ kho và quyền merge theo điều kiện hiện hành.

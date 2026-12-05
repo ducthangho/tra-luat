@@ -1,0 +1,153 @@
+schema_version: 1
+mission_id: gh-1642
+revision: 1
+status: proposed
+supersedes_revision: null
+change_request: null
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+objective: Bàn giao giữa các phiên độc lập qua hai đường với một lượt review, kể cả lúc đổi provider trong cùng generation của packet được đăng ký.
+acceptance_criteria:
+- Mỗi packet sản phẩm có phê chuẩn cần thiết, independent review trên exact SHA, CI và sổ land theo protocol.
+- Hai nền Linux và Windows chạy lại đúng hai thứ tự truyền, đếm một assignment, một lần nhận việc mới và một verdict cho mỗi slot hợp lệ.
+- Thử thật trong đúng một Packet Issue, một writer được bảo vệ tại ref, bytes hiện vật đọc từ máy độc lập. Đo trạng thái thu hồi, lưu biên nhận có thể kiểm
+  lại và kết thúc quyền canary.
+risk: sensitive
+requires_live: true
+envelope:
+  max_packets: 6
+  max_successor_depth: 5
+  max_attempts_per_packet: 3
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 30
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets: {}
+packet_plan:
+- packet_id: wp1643
+  packet_issue: 1643
+  lot: A
+  objective: Trao đổi handoff qua kênh trực tiếp và Packet Issue
+  dependency_issues: []
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - ops/ban_giao.py
+  - ops/ban_giao_test.py
+  - .claude/skills/work-packet/SKILL.md
+  - .agents/skills/work-packet/SKILL.md
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1643-r1.md
+  spec_hash: 6d5224f98dfd21316855fb1ca8ad1ad3e26203aa84e1009e0385b397e18a1850
+- packet_id: wp1644
+  packet_issue: 1644
+  lot: B1
+  objective: Khôi phục bundle và bằng chứng từ kho của bên nhận
+  dependency_issues:
+  - 1643
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1644-r1.md
+  spec_hash: f6f5cdfbc52c736d8a599b4fbd64c1fdda1aad1dac97cfefdf0c116e3a9a0280
+- packet_id: wp1645
+  packet_issue: 1645
+  lot: B2
+  objective: Ghim quyền kế nhiệm và thu hồi phiên cũ tại một ref
+  dependency_issues:
+  - 1644
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - ops/lease_publish.py
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - ops/handoff/r2-registry.json
+  spec_path: ops/specs/wp1645-r1.md
+  spec_hash: 3ddc2d16dc0f30490467c1800a07899f831eb35d61b2e69990f1a5dbbcb1a63b
+- packet_id: wp1646
+  packet_issue: 1646
+  lot: B3
+  objective: Giao một lượt review và nhận kết quả theo role epoch
+  dependency_issues:
+  - 1645
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1646-r1.md
+  spec_hash: ebfdcaa979f09b8f1ea81743ddd1a4b676ffdbc7b8ded92243648e05486aeff7
+- packet_id: wp1647
+  packet_issue: 1647
+  lot: B4
+  objective: Nối cổng legacy, K4 và kiểm thử đầu cuối khi đổi provider
+  dependency_issues:
+  - 1646
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - .claude/dev/packet_loop.py
+  - docs/PROTOCOL_DA_PHIEN.md
+  - docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1647-r1.md
+  spec_hash: 66bb42d43c0974b8238442ce7d319085eeb158e29036294d802a83476efbc299
+- packet_id: wp1648
+  packet_issue: 1648
+  lot: C
+  objective: Canary GitHub trên một packet mới và đóng quyền sau đo
+  dependency_issues:
+  - 1647
+  target_spec_revision: 1
+  packet_generation: 1
+  review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: claude_independent_session
+  assurance_target: cross_approved
+  write_set:
+  - ops/handoff/r2-registry.json
+  spec_path: ops/specs/wp1648-r1.md
+  spec_hash: 056da442963d0a7df06b51d61cfce04c4b15166301bd2242883be852175dfe19
+handoff_evidence:
+  candidate: 11db160baf910802b4916f409861caccbb2b69fd
+  tree: 773bdc776f39f6364a2b08f59540314d600388c8
+  bundle_sha256: 37276d3b24387446a62961f52b41e434a68fed0caf1940340936c8c080475981
+  linux_log_sha256: f25db8cdac44a571957715bb0e2f676ad9a1d51ef5b39a958d226ffb5a4660f7
+  windows_log_sha256: bcd9c2f337c8a189e2b5e1209f4ae5c4ba1e658dfd6bb6c204da3c3d29a2fcff
+  limits: Số đo trước khi tách packet. GitHub REST và quota 429 mô phỏng. Không phải verdict hoặc acceptance của các packet thật.
+plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sort_keys=True, separators=(comma,colon), ensure_ascii=False)
+plan_hash: b7a2c7c5b8d88c2e08cfa9b2cfb3e322c9120acfc0f71bd2dd0de472635ec532

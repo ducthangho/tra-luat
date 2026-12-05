@@ -1,0 +1,40 @@
+schema_version: 1
+change_request_id: mcr-1642-01
+mission_issue: 1642
+requested_by: ducthangho (chỉ thị trong phiên điều phối, Dispatcher ghi hộ đúng nguyên văn lên Mission Issue)
+reason: Claude đã dùng 6 request bảo thủ, 5 phản hồi, hai lần hết trần 128000 output tokens, chưa sinh patch. Còn 2/8 cho 5 packet. Chủ kho yêu cầu chuyển
+  sang Antigravity và chấp nhận tăng trần cần thiết.
+proposed_changes:
+- Cả 5 packet từ Claude/Cloud sang google_antigravity, local Windows, machine/local, Gemini. Giữ actor người review là human và phạm vi code như r3.
+- Executor max 8 → 18 (6 lịch sử và 12 mới cho AGY). Tổng model invocation 24 → 34, giữ 12 review và 4 điều phối/audit. Sàn 11; trong 12 lượt mới gồm 2
+  mỗi packet và 2 dự phòng chung. Không tăng các trần CI, phút máy, wall time, số reviewer và độ song song.
+- 'wp1643: giữ nguyên bằng chứng cũ, refresh holder, xử lý lease r3/g1 qua thu hồi/xác minh hoặc expiry rồi mới cấp thêm lease r4/g2; không dùng cơ chế
+  chuyển cùng generation của ứng viên chưa land. wp1644–1647 chưa có lease, mở revision/generation mới và lần lượt chạy sau integrated. Kết quả điều phối/metadata
+  không thay bằng chứng sản phẩm.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: increased
+risk_reason: Phát sinh ngân sách hữu hạn và thay môi trường ghi. Giữ ngưỡng sensitive, khóa Windows/kiểm tải, human audit, CI, không thêm quyền merge/LIVE.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 3
+proposed_revision: 4
+old_plan_hash: 2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684
+new_plan_hash: 7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea
+owner_decisions_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7439115323
+terminal_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7439104280
+affected_spec_hashes:
+  wp1643: b9ce409e4f39896ef2dbf609e1c81620ad5d03b38b5a37964bef7ca5d8398ebd
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+installation: Human durable decision for this exact MCR and r4 plan_hash. Single writer event installs revision with old/new hashes and new generations
+  under §3.1.1, readbacks required. Phase stays paused on failure. Application to a new executor lease must cite actual authority for that grant.

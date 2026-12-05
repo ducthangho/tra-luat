@@ -1,0 +1,202 @@
+schema_version: 1
+mission_id: gh-1642
+revision: 4
+status: proposed
+supersedes_revision: 3
+change_request: mcr-1642-01
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+objective: 'Triển khai hạ tầng bàn giao và cổng quyền có opt-in trên master, để trống registry khi land. Bàn giao từ #1642 sang #1650 đăng ký rồi #1651
+  chạy thử đúng một subject #1649.'
+acceptance_criteria:
+- '#1643–#1647 lần lượt qua exact-head review, gate và vào mission/1642/integration. Mỗi packet so diff với predecessor tích hợp thực.'
+- Linux/Windows xác nhận thứ tự truyền trực tiếp rồi Issue và Issue rồi trực tiếp, 2 delivery / 1 assignment / 1 new take / 1 verdict cho mỗi slot của phép
+  thử mô phỏng Claude 429 → Codex.
+- 'Land Operator đưa đúng một land PR từ integration lên master sau khi đủ ADR-0060/0067. Đọc lại OID canonical, CI hậu merge, sổ từng packet và registry
+  rỗng. Phạm vi hoàn tất của #1642 là phần hạ tầng; trạng thái LIVE ghi riêng ở #1650/#1651.'
+risk: sensitive
+requires_live: false
+envelope:
+  max_packets: 5
+  max_successor_depth: 4
+  max_attempts_per_packet: 3
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 34
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    unit: model_invocation
+    executor_max: 18
+    claude_executor_used_conservative: 6
+    claude_executor_new_max: 0
+    codex_executor_max: 0
+    antigravity_executor_max: 12
+    antigravity_initial_and_verification_pool: 10
+    antigravity_shared_retry_pool: 2
+    independent_review_reserved: 12
+    coordination_and_audit_max: 4
+    charge_every_actual_call: true
+packet_plan:
+- packet_id: wp1643
+  packet_issue: 1643
+  lot: A
+  objective: Trao đổi handoff qua kênh trực tiếp và Packet Issue
+  dependency_issues: []
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/ban_giao.py
+  - ops/ban_giao_test.py
+  - .claude/skills/work-packet/SKILL.md
+  - .agents/skills/work-packet/SKILL.md
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1643-r4.md
+  spec_hash: b9ce409e4f39896ef2dbf609e1c81620ad5d03b38b5a37964bef7ca5d8398ebd
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1644
+  packet_issue: 1644
+  lot: B1
+  objective: Khôi phục bundle và bằng chứng từ kho của bên nhận
+  dependency_issues:
+  - 1643
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1644-r4.md
+  spec_hash: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1645
+  packet_issue: 1645
+  lot: B2
+  objective: Ghim quyền kế nhiệm và thu hồi phiên cũ tại một ref
+  dependency_issues:
+  - 1644
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/lease_publish.py
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - ops/handoff/r2-registry.json
+  spec_path: ops/specs/wp1645-r4.md
+  spec_hash: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1646
+  packet_issue: 1646
+  lot: B3
+  objective: Giao một lượt review và nhận kết quả theo role epoch
+  dependency_issues:
+  - 1645
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1646-r4.md
+  spec_hash: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1647
+  packet_issue: 1647
+  lot: B4
+  objective: Nối cổng legacy, K4 và kiểm thử đầu cuối khi đổi provider
+  dependency_issues:
+  - 1646
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - .claude/dev/packet_loop.py
+  - docs/PROTOCOL_DA_PHIEN.md
+  - docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1647-r4.md
+  spec_hash: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+handoff_evidence:
+  candidate: 11db160baf910802b4916f409861caccbb2b69fd
+  tree: 773bdc776f39f6364a2b08f59540314d600388c8
+  bundle_sha256: 37276d3b24387446a62961f52b41e434a68fed0caf1940340936c8c080475981
+  linux_log_sha256: f25db8cdac44a571957715bb0e2f676ad9a1d51ef5b39a958d226ffb5a4660f7
+  windows_log_sha256: bcd9c2f337c8a189e2b5e1209f4ae5c4ba1e658dfd6bb6c204da3c3d29a2fcff
+  limits: Số đo trước khi tách packet. GitHub REST và quota 429 mô phỏng. Không phải verdict hoặc acceptance của các packet thật.
+plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sort_keys=True, separators=(comma,colon), ensure_ascii=False)
+routing: Từ wp1643 lượt kế tới wp1647, Executor là google_antigravity, họ dự kiến Gemini. CLI 1.5.25 trên Windows local qua machine/local có agy models
+  rc=0 cho gemini-4-neon-medium (đo 05-12-2026). Chỉ cấp cho đúng runtime và cùng một writer cho mỗi packet, đếm mọi chuyến tới model gồm cả retry tự động.
+  Giữ đủ quota review. Lưu riêng từng request đã phát và phản hồi đã quan sát ở journal. Giữ nguyên mốc 6 đã phát của Claude, có 5 phản hồi. Không thêm
+  lượt Claude/Codex Executor. 429 trong test đầu cuối vẫn mô phỏng Claude → Codex theo acceptance sản phẩm.
+assurance: Human Reviewer/audit trên exact candidate SHA, không trùng Executor. Giữ yêu cầu independent review, human readback, Windows và CI như r3. E5
+  vẫn cần audit và duyệt của chủ kho. Đo actual provider/surface và served-family từng lượt nếu có, ghi mức bằng chứng do_may/khai_co_audit/khong_do_duoc
+  thật. Tên --model và kết quả liệt kê models chỉ xác minh capability, không tự chứng minh served family.
+activation: 'Theo ADR-0027, mỗi Mission một integration và một land PR. Trong #1642, successor chờ predecessor integrated, không chờ master. Land Operator
+  promote một lần từ mission/1642/integration; chốt master canonical cùng hậu kiểm trước khi bắt đầu Mission đăng ký #1650 hoặc cấp lease thật cho subject.
+  Hồ sơ chuẩn bị hai Mission nối tiếp ở ops/missions/lo-trinh-1642-canary.md.'
+successor_missions:
+- issue: 1650
+  packet_issue: 1648
+  purpose: Đăng ký chính xác lease metadata của wp1649 trên master. Một integration/land PR riêng.
+  required_master: 'OID thực của promotion #1642'
+- issue: 1651
+  packet_issue: 1649
+  purpose: Chạy đúng một canary và land probe vô hại sau khi đã đăng ký. Một integration/land PR riêng.
+  required_master: 'Cấp lease metadata sau promotion #1642. Product run cần GET canonical registration của #1650.'
+successor_roadmap_sha256: 605e64c79947f72d1d16aa234417bf3e6d44fd2d6d67faf305bbe713c19f6fb5
+budget_control: Tối thiểu 11 = 6 đã phát + 1 lượt × 5 packet còn lại. Trần đề xuất 18 = 6 đã phát + 2 × 5 lượt AGY (thi công, xác minh/khắc phục theo nhu
+  cầu) + 2 lượt dự phòng chia sẻ. Dự phòng chỉ dùng sau checkpoint nêu công việc cần thiết và lượt còn lại. Giữ nguyên số attempt và mọi bộ đếm khi cấp
+  lại; không cộng trần như thể bắt đầu Mission mới. Dự trù request trước mỗi lần chạy, dừng nếu không xác minh được số đã dùng hoặc có thể dùng vượt bảo
+  lưu, đặc biệt khi CLI tự tiếp tục. Cổng đã duyệt về ngân sách review/audit, CI và phút máy không thay đổi.
+transition_evidence:
+  r3_plan_hash: 2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684
+  authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7439115323
+  lease_wp1643_r3_g1: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7438462839
+  terminal: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7439104280
+  sanitized_receipt_sha256: 75dd90c7e6f0fcbf3db2e1738c93ec4682e592f035f53dfc0b6142b609399b8f
+  checkout_head: 93a53ff220234bb0d1636807483ebdb171c763f9
+  worktree_clean: true
+  old_generation_expiry_utc: '2026-12-05T18:55:53Z'
+plan_hash: 7c47fa4ac770ef971540023c5d7ab9d128de4c72b1d217b010d05e0a2b4c25ea

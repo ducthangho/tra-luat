@@ -154,12 +154,17 @@ class TransportTests(unittest.TestCase):
             self.assertEqual((rec['sha256'], (out_dir/'envelope').read_bytes()), (digest(self.wire.encode()), self.wire.encode()))
             ack = self._run(root, 'receive', '--envelope', out_dir/'envelope', '--inbox', inbox)
             self.assertEqual((ack['status'], ack['sha256']), ('received', rec['sha256']))
-        ci = '\n'.join(l for l in (repo/'.github/workflows/ci.yml').read_text(encoding='utf-8').splitlines() if not l.lstrip().startswith('#'))
-        reg = (repo/'.claude/dev/ci_dang_ky_test.py').read_text(encoding='utf-8')
-        for token in ('&& \'["ubuntu-latest","windows-latest"]\'', 'matrix:\n        os: ${{ fromJson(needs.chuan-bi.outputs.os) }}\n    runs-on: ${{ matrix.os }}',
-                      'run: python ops/ban_giao_test.py'):
-            self.assertIn(token, ci)
-        self.assertIn('"ops/ban_giao_test.py"', reg)
+        lines = [l for l in (repo/'.github/workflows/ci.yml').read_text(encoding='utf-8').splitlines()
+                 if l.strip() and not l.lstrip().startswith('#')]
+        def job_block(name):
+            start = next(i for i, l in enumerate(lines) if l.split('#', 1)[0].rstrip() == f'  {name}:')
+            end = next((i for i in range(start + 1, len(lines)) if not lines[i].startswith('   ')), len(lines))
+            return '\n'.join(lines[start:end])
+        self.assertIn('&& \'["ubuntu-latest","windows-latest"]\'', job_block('chuan-bi'))
+        gate_ops = job_block('gate-ops')
+        self.assertIn('matrix:\n        os: ${{ fromJson(needs.chuan-bi.outputs.os) }}\n    runs-on: ${{ matrix.os }}', gate_ops)
+        self.assertIn('run: python ops/ban_giao_test.py', gate_ops)
+        self.assertIn('"ops/ban_giao_test.py"', (repo/'.claude/dev/ci_dang_ky_test.py').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,98 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 6
+plan_hash: 66280b0e77a213c2e4c04415bb6abe94c3e84031b6c99f855834daa5ad277caf
+packet_issue: 1643
+packet_id: wp1643
+revision: 6
+generation: 4
+lease_id: wp1643-r6-g4-agy
+thay_the_cho:
+- wp1643-r5-g3-agy
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-neon-medium
+reviewer: human
+assurance_target: human_audited
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g4-agy
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+reviewed_sha_required: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-03@0cd391ef9d11d47416360ffc88374c6885c8119b
+spec_path: ops/specs/wp1643-r6.md
+spec_hash: 1c32b56b82ae2cd7469431dab2e7fd7165efe8265c8ff2452099f7b794426ad2
+prompt_path: ops/specs/wp1643-r6.md
+prompt_sha256_required: 1c32b56b82ae2cd7469431dab2e7fd7165efe8265c8ff2452099f7b794426ad2
+write_set: &id001
+- .agents/skills/work-packet/SKILL.md
+- .claude/dev/ci_dang_ky_test.py
+- .claude/skills/work-packet/SKILL.md
+- .github/workflows/ci.yml
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+effective_write_set: *id001
+write_set_hash: 7330366450530a97234bdbb74462187eadfbb9b96490f620ab1451a53c7876fb
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7446671924
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446743241
+leased_at_utc: '2026-12-05T23:23:10Z'
+heartbeat_at: '2026-12-05T23:23:10Z'
+lease_until: '2026-12-06T05:23:10Z'
+lease_expires_at_utc: '2026-12-06T05:23:10Z'
+heartbeat_required_minutes: 360
+access: read-write
+max_run_minutes: 90
+packet_attempt: 4
+mission_budget:
+  executor_calls_limit: 22
+  total_agent_invocations_limit: 37
+  already_issued_before_order: 12
+  maximum_new_agy_model_requests: 1
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 12
+  coordination_and_audit_max: 4
+  stop_before_additional_request: true
+  max_cloud_minutes: 360
+acceptance_criteria:
+- A1 durable storage before ACK, byte exact after restart with positive/negative evidence.
+- A2 lost POST ACK, page two recovery, retry same event/digest creates one authoritative fact.
+- A3 actor, object, location, unchanged body, duplicate/conflict and preserved bytes.
+- A4 execute Bash and PowerShell adapter examples on designated platforms, parity and canonical CI on Linux/Windows.
+- 'P1: use one durable inbox for both receive paths. Test both orders across restart, exact replay, wrong route/body conflict and preservation
+  of both pieces of evidence.'
+- 'P2: on POSIX, sync each introduced directory before successful ACK. Inject a sync failure, then retry. Preserve stated native Windows behavior.'
+- 'G5: resolve Bash using ops/bash_nen.py::tim_bash(), exercise missing Bash, and run the repository tool gate and its test shard.'
+- 'A4: run the transport tests inside an existing canonical CI step under both operating systems. Preserve both exit statuses and run the five
+  topology and registry checks.'
+- Use focused r6 tests only. Do not schedule full CI, selftest, M3 or M9 or submit a PR that triggers those workflows. A new head requires its
+  own evidence.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back offline
+  to Dispatcher before any push.
+excluded: Lease applies only to the Executor stage of wp1643. Review/land/LIVE require their own authority.
+executor_work_order_id: wp1643-r6-g4-agy-a4
+executor_session_evidence: Native session identifier and model/usage evidence to be recorded on execution.
+previous_attempts: 3
+maximum_attempts_per_packet: 4
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7445196513
+previous_lease_disposition: g3 was revoked when r6 installed; all six effective paths empty before publication
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7446722269
+completion: One native AGY order, one provider generation maximum, then hand off the authored changes plus focused measurements on their exact
+  SHA.
+work_order_prompt_sha256: 414037dbd3d9cf5a973662034daf4a32fad845ac31982fddd9ab2952fc73de3d
+upstream_model: gemini-4-neon
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7447430032
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7447525195
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446295792

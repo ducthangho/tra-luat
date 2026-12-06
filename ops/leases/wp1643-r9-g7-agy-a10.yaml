@@ -45,8 +45,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456513994
 leased_at_utc: '2026-12-06T11:26:24Z'
 heartbeat_at: '2026-12-06T11:26:24Z'
-lease_until: '2026-12-06T17:26:24Z'
-lease_expires_at_utc: '2026-12-06T17:26:24Z'
+lease_until: '2026-12-06T11:51:41Z'
+lease_expires_at_utc: '2026-12-06T11:51:41Z'
 heartbeat_required_minutes: 360
 access: read-write
 max_run_minutes: 90
@@ -109,3 +109,4 @@ work_order_bootstrap: Native AGY to Google background Interactions; use durable 
 independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455988727
 thay_the_cho:
 - wp1643-r8-g6-agy-a9
+terminal_artifact: 5bb53005ac67393a0b8d271acd23c020e802ddc8

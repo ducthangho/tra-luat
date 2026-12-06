@@ -45,8 +45,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453574637
 leased_at_utc: '2026-12-06T09:42:49Z'
 heartbeat_at: '2026-12-06T09:42:49Z'
-lease_until: '2026-12-06T15:42:49Z'
-lease_expires_at_utc: '2026-12-06T15:42:49Z'
+lease_until: '2026-12-06T10:18:15Z'
+lease_expires_at_utc: '2026-12-06T10:18:15Z'
 heartbeat_required_minutes: 360
 access: read-write
 max_run_minutes: 90
@@ -109,3 +109,4 @@ later_publication_assurance: human_audited
 work_order_bootstrap: Apply a native source edit to the first remaining workflow finding before further reads; continue from actual
   Reviewer findings
 independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455312902
+closed_with_candidate: 373ea5223911c6446be854286c24e4344c4a483f

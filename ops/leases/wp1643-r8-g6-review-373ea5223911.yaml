@@ -1,0 +1,101 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 8
+plan_hash: 476709947351c876807141b8aa23d0302ffc6a32b06018f4c6ec21f4cce366df
+packet_issue: 1643
+packet_id: wp1643
+revision: 8
+generation: 6
+lease_id: wp1643-r8-g6-review-373ea5223911
+role: reviewer
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-hydrogen-medium
+reviewer: google_antigravity
+assurance_target: same_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g6-agy
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 373ea5223911c6446be854286c24e4344c4a483f
+reviewed_sha_required: 373ea5223911c6446be854286c24e4344c4a483f
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-05@60be0af0c1f7d036fd028e3c47358d065ef70c24
+spec_path: ops/specs/wp1643-r8.md
+spec_hash: 9513476f4bab2e1e4af6b3be85bb2c91ade7790aade8d3715fa3986f1e9757a3
+prompt_path: ops/specs/wp1643-r8.md
+prompt_sha256_required: 9513476f4bab2e1e4af6b3be85bb2c91ade7790aade8d3715fa3986f1e9757a3
+write_set: []
+effective_write_set: []
+write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453557582
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453574637
+leased_at_utc: '2026-12-06T10:18:15Z'
+heartbeat_at: '2026-12-06T10:18:15Z'
+lease_until: '2026-12-06T16:18:15Z'
+lease_expires_at_utc: '2026-12-06T16:18:15Z'
+heartbeat_required_minutes: 360
+access: read-only
+max_run_minutes: 90
+packet_attempt: 8
+mission_budget:
+  executor_calls_limit: 52
+  total_agent_invocations_limit: 88
+  already_issued_before_order: 24
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 32
+  coordination_and_audit_max: 4
+  stop_before_additional_request: false
+  max_cloud_minutes: 360
+  antigravity_executor_max: 46
+  review_requests_in_new_cycle: 20
+  request_counting: 'one debit per actual provider generation, shared pool across all #1643 r8 work orders'
+  maximum_new_review_requests: 10
+acceptance_criteria:
+- A1 durable storage before ACK, byte exact after restart with positive/negative evidence.
+- A2 lost POST ACK, page two recovery, retry same event/digest creates one authoritative fact.
+- A3 actor, object, location, unchanged body, duplicate/conflict and preserved bytes.
+- A4 execute Bash and PowerShell adapter examples on designated platforms, parity and canonical CI on Linux/Windows.
+- 'P1: use one durable inbox for both receive paths. Test both orders across restart, exact replay, wrong route/body conflict and
+  preservation of both pieces of evidence.'
+- 'P2: on POSIX, sync each introduced directory before successful ACK. Inject a sync failure, then retry. Preserve stated native Windows
+  behavior.'
+- 'G5: resolve Bash using ops/bash_nen.py::tim_bash(), exercise missing Bash, and run the repository tool gate and its test shard.'
+- 'A4: run the transport tests inside an existing canonical CI step under both operating systems. Preserve both exit statuses and
+  run the five topology and registry checks.'
+- Focused r8 tests for all four findings on exact SHA, separate read-only AI review; human audit remains a publication gate.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back
+  offline to Dispatcher before any push.
+excluded: Technical review only; no branch writes, product publication, land or merge.
+previous_attempts: 7
+maximum_attempts_per_packet: 15
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7454690442
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453574205
+completion: Independent fresh native read-only Antigravity Hydrogen review on exact SHA; return approve, changes_requested or blocked
+  with durable finding evidence.
+work_order_prompt_sha256: ad9cdd48a729e8ba6766666a49440ab3451573ef986910e62f51428afe39d100
+upstream_model: gemini-4-hydrogen
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453557582
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7454317530
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453557582
+later_publication_assurance: human_audited
+independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455312902
+executor_model_family: gemini
+executor_execution_surface: antigravity
+executor_transport: machine/local
+writer_lease: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455422173
+reviewer_session_evidence: Fresh head-specific Hydrogen process in a detached read-only snapshot; native work order and usage to be
+  recorded
+reviewed_tree: c3b9c88d9b68243ed2951bfc06057a862f3164d2
+reviewer_work_order_id: wp1643-r8-g6-review-373ea5223911
+review_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455756449

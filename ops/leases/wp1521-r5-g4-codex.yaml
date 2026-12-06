@@ -52,8 +52,8 @@
   "recorded_by": "Codex Dispatcher Mission #1172, theo câu duyệt trực tiếp của chủ kho",
   "recorder_is_executor": false,
   "leased_at_utc": "2026-12-05T23:40:33Z",
-  "lease_until": "2026-12-06T05:40:33Z",
-  "lease_expires_at_utc": "2026-12-06T05:40:33Z",
+  "lease_until": "2026-12-06T05:13:30Z",
+  "lease_expires_at_utc": "2026-12-06T05:13:30Z",
   "heartbeat_required_minutes": 360,
   "heartbeat_at": null,
   "limits": {

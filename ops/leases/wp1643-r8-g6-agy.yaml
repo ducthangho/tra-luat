@@ -104,4 +104,6 @@ nang_tran:
   tran_moi: 6 tệp và +580 dòng từ B, gồm test, chỉ cho
   decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453557582
 reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
 later_publication_assurance: human_audited

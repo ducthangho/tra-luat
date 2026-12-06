@@ -59,13 +59,13 @@ packet_plan:
   executor: google_antigravity
   environment: local
   reviewer: google_antigravity
-  assurance_target: human_audited
+  assurance_target: same_provider_approved
   write_set:
   - ops/ban_giao.py
   - ops/ban_giao_test.py
   - .github/workflows/ci.yml
   spec_path: ops/specs/wp1643-r8.md
-  spec_hash: 7009b64836a47b9d6847d26fc78c1f23f1aab557da489963da606ce9de2a86f9
+  spec_hash: 9513476f4bab2e1e4af6b3be85bb2c91ade7790aade8d3715fa3986f1e9757a3
   executor_model_family: gemini
   executor_execution_surface: antigravity
   executor_transport: machine/local
@@ -77,7 +77,8 @@ packet_plan:
   reviewer_transport: machine/local
   reviewer_requested_model: gemini-4-hydrogen-medium
   reviewer_upstream_model: gemini-4-hydrogen
-  technical_review_assurance: same_provider_independent_read_only
+  technical_review_assurance: same_provider_approved
+  publication_assurance_target: human_audited
   publication_audit: separate human audit on exact SHA for sensitive packet
 - packet_id: wp1644
   packet_issue: 1644
@@ -185,8 +186,9 @@ plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sor
 routing: WP1643 uses native AGY/Gemini Neon with edit tools. A separate read-only native AGY/Gemini Hydrogen role reviews exact SHA
   without access to executor session. Same-provider independent technical review; preserve later human-audited publication gate. Other
   packets unchanged.
-assurance: WP1643 technical loop runs until independent approve on tested exact SHA, or a concrete protocol stop. Reviewer may return
-  changes_requested or unknown. No full CI/M3/M9 or merge in this phase; actual code audit/land conditions remain distinct.
+assurance: 'WP1643 technical loop runs until independent approve on tested exact SHA, or a concrete protocol stop. Valid verdicts:
+  approve, changes_requested, blocked. Unknown is a transport state, never a verdict. No full CI/M3/M9 or merge in this phase; actual
+  code audit/land conditions remain distinct.'
 activation: 'Theo ADR-0027, mỗi Mission một integration và một land PR. Trong #1642, successor chờ predecessor integrated, không chờ
   master. Land Operator promote một lần từ mission/1642/integration; chốt master canonical cùng hậu kiểm trước khi bắt đầu Mission
   đăng ký #1650 hoặc cấp lease thật cho subject. Hồ sơ chuẩn bị hai Mission nối tiếp ở ops/missions/lo-trinh-1642-canary.md.'
@@ -284,4 +286,4 @@ transition_wp1643_g6:
   cost_cadence: one receipt per actual upstream generation and one rollup per repair or review run, available for owner two-week decision
   retained_conditions: 3 writable paths from H, cumulative 6/+580 from B, 8 budget slots protected, 90 min/run, focused tests, no
     permission to publish/land
-plan_hash: e9de3b6f2f232ef66c749f4a1d0ef5c80e5c4c75e7a959e040449fc760666fc7
+plan_hash: 476709947351c876807141b8aa23d0302ffc6a32b06018f4c6ec21f4cce366df

@@ -1,0 +1,35 @@
+schema_version: 1
+change_request_id: mcr-1642-04
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: G4 đã terminal, consumes slot 13, MAX_TOKENS và 0 byte output áp được. Giữ phạm vi P1/P2/G5/A4 do chủ kho xác nhận.
+proposed_changes:
+- 'Chỉ #1643 đổi sang r7/g5/a5. Thu hẹp 3 tệp được viết trên H, giữ nguyên registry và hai bản hướng dẫn đã có ở H.'
+- Xin ngoại lệ ADR-0053 hiệu lực cho đúng packet, tổng 6 tệp và +580 từ base thay cho +450, 448 dòng đã có.
+- Một lượt AGY native qua adapter xây lại body tối thiểu, thinking LOW, không tools, tối đa 4.500 input và 8.192 output; xin quyền một
+  generation thu phí mới.
+- Trần Executor 22 đã có. Tăng trần AGY 15 lên 16, tổng 37 lên 38 để giữ nguyên đủ 12 review và 4 điều phối, 8 Executor dự trù.
+- Tiếp tục kiểm tập trung của chủ kho cho bốn lỗi, human audit riêng cho exact SHA, không thay quyền công bố hoặc quy trình toàn repo.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: increased
+risk_reason: Tăng một attempt, một AGY, và ngoại lệ số dòng cục bộ; giảm worktree write set xuống ba. Một writer, một request có khóa
+  bền và trần output thực.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 6
+proposed_revision: 7
+old_plan_hash: 66280b0e77a213c2e4c04415bb6abe94c3e84031b6c99f855834daa5ad277caf
+new_plan_hash: 17a45ed2d12efd999396d6ecbf444ddac7008281883961995a460291071a7aac
+affected_spec_hashes:
+  wp1643: cd34e86037b2b9edbd2385d5b66cd4a4d24a202eee8a8d1555eb7a3902a97677
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+installation: Chờ quyết định chính danh MCR r7, ngoại lệ kích thước và một lượt trả phí mới; cài revision và kiểm GET, freeze, holder,
+  bot và grant. Đo native→fake trên đúng wire, ghi băm và kiểm quota/gates trước gửi thật.

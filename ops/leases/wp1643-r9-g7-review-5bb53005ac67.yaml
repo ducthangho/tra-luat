@@ -42,8 +42,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456513994
 leased_at_utc: '2026-12-06T12:13:21Z'
 heartbeat_at: '2026-12-06T12:13:21Z'
-lease_until: '2026-12-06T18:13:21Z'
-lease_expires_at_utc: '2026-12-06T18:13:21Z'
+lease_until: '2026-12-06T12:32:47Z'
+lease_expires_at_utc: '2026-12-06T12:32:47Z'
 heartbeat_required_minutes: 360
 access: read-only
 max_run_minutes: 90
@@ -102,3 +102,4 @@ reviewer_session_evidence: Fresh head-specific native Hydrogen, separate read-on
 reviewed_tree: 28ce5f05db19ab9868acb759e87fdda2d3edc3dd
 reviewer_work_order_id: wp1643-r9-g7-review-5bb53005ac67
 review_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7457197234
+terminal_artifact: 8d49f246ba713fa923f9cf125f61532e6a8674c50d7c26f3207693f63a9abcd1

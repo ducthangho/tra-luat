@@ -2065,7 +2065,7 @@ K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", 
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport", "unsafe-duyet-loi", "unsafe-stat-loi")
-K5_1521 += ("ten-fixture-windows", "doc-thu-muc-khong-tiem") + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
+K5_1521 += ("loi-link-treo", "ten-fixture-windows", "doc-thu-muc-khong-tiem") + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
 
 
 def ca_wp1521():
@@ -2347,8 +2347,9 @@ def ten_fixture_windows_1521():
     return True
 
 
-def thu_k5_1521(t):
+def thu_k5_1521(t, thu_loi_link=False):
     global _DOC_1460, _DUYET_1460, _LSTAT_1460
+    if t == "loi-link-treo": return thu_k5_1521("symlink-15", thu_loi_link=True)
     if t == "ten-fixture-windows": return ten_fixture_windows_1521()
     duong = duong_fixture_k5_1521(t, windows=os.name == "nt")
     if t == "doc-thu-muc-khong-tiem":
@@ -2387,40 +2388,33 @@ def thu_k5_1521(t):
         return ok and cu == (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
     if t == "symlink-thieu-transport":
         msg = "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink"
-        cu = subprocess.run
-        try:
-            subprocess.run = lambda *a, **kw: subprocess.CompletedProcess(a, 1, b"", (msg + "\n" + "trace\n" * 100 + "PermissionError: quyen").encode())
+        def run(*a, **kw): return subprocess.CompletedProcess(a, 1, b"", (msg + "\n" + "trace\n" * 100 + "PermissionError: quyen").encode())
+        with va_api_1521(subprocess, "run", run):
             try: con_1521("k5", "symlink-0")
             except RuntimeError as e:
                 if not str(e).startswith("ca k5/symlink-0: 1:") or not str(e).endswith("PermissionError: quyen"): raise
                 return msg in str(e)
             return False
-        finally: subprocess.run = cu
     if t.startswith("symlink-thieu-"):
         with tempfile.TemporaryDirectory(prefix="wp1521-nang-luc-") as td:
             e = PermissionError("quyen") if t.endswith("quyen") else NotImplementedError("nen")
-            cu, err, thay = pathlib.Path.symlink_to, io.StringIO(), None
-            try:
-                pathlib.Path.symlink_to = None if t.endswith("api") else lambda *a, **kw: (_ for _ in ()).throw(e)
+            err, thay = io.StringIO(), None
+            with va_api_1521(pathlib.Path, "symlink_to", None if t.endswith("api") else lambda *a, **kw: (_ for _ in ()).throw(e)):
                 try:
                     with contextlib.redirect_stderr(err): tao_symlink_1521(pathlib.Path(td, duong["alias"]), td, True)
                 except (OSError, NotImplementedError) as x:
                     if x is not e and not (t.endswith("api") and type(x) is NotImplementedError and x.args == ("Path.symlink_to không có",)): raise
                     thay = x
-            finally: pathlib.Path.symlink_to = cu
             return thay is not None and "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink" in err.getvalue()
     if t.startswith("tmp-symlink-"):
         with tempfile.TemporaryDirectory(prefix="wp1521-tmp-") as td:
             td = pathlib.Path(td).resolve(); alias = td / duong["alias"]; dich = td / duong["dich"]; dich.mkdir()
             tao_symlink_1521(alias, dich, True)
-            cu = tempfile.tempdir
-            try:
-                tempfile.tempdir = str(alias)
+            with va_api_1521(tempfile, "tempdir", str(alias)):
                 try: return thu_k5_1521(t.removeprefix("tmp-symlink-"))
                 except OSError as e:
                     if type(e) is not OSError or e.args != ("symlink",): raise
                     return False  # chính ca này canh TMPDIR có symlink không gây từ chối
-            finally: tempfile.tempdir = cu
     if t.startswith("lf-"):
         with tempfile.TemporaryDirectory(prefix="wp1521-lf-") as td:
             spy = pathlib.Path(td, duong["crlf.py"])
@@ -2532,20 +2526,17 @@ def thu_k5_1521(t):
         for proc in ps: proc.wait(timeout=60)
         argv = [json.loads(x) for x in log.read_text().splitlines()]
         skip = t in ("ngoai", "push", "criss-trung", "fixture-byte", "fixture-crlf", "fixture-rc", "som-bo", "goc-executable")
-        def ky_vong(x):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
+        def ky_vong(x, windows=os.name == "nt", link=k / duong["treo"]):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
             if t.startswith("symlink-") and type(x) is OSError and x.args == ("symlink",): return True
             if t in ("duong-cha", "duong-ngoai", "kho-cha") and type(x) is ValueError and x.args == ("đường ra ngoài kho",): return True
             if t in ("xoa", "literal", "symlink-15") and type(x) is FileNotFoundError:
                 return x.filename == str(k / (duong["treo"] if t == "symlink-15" else hd))
-            if t == "symlink-15" and os.name == "nt" and type(x) is PermissionError and x.errno == errno.EACCES:
-                link = k / duong["treo"]
+            if t == "symlink-15" and windows and type(x) is PermissionError and x.errno == errno.EACCES:
                 if x.filename != str(link) or not link.is_symlink(): return False
                 if not link.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY: return False
                 if pathlib.Path(str(link.readlink()).removeprefix("\\\\?\\")) != dest: return False
-                try:
-                    dest.lstat()
-                except FileNotFoundError:
-                    return True
+                try: dest.lstat()
+                except FileNotFoundError: return True
                 return False
             if t == "tep-thanh-thu-muc" and (type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES)):
                 return x.filename == str(k / hd)
@@ -2554,6 +2545,16 @@ def thu_k5_1521(t):
                    "them": "git cat-file: mã thoát 128", "rename-merge": "git cat-file: mã thoát 128", "duong-ngoai": "git --literal-pathspecs: mã thoát 128"}.get(t)
             return msg is not None and type(x) is OSError and x.args == (msg,)
         nem_loi_1460(loi, ky_vong)
+        if thu_loi_link:
+            from unittest.mock import Mock
+            def nhan(*, windows=True, lop=PermissionError, ma=errno.EACCES, dung_ten=True, symlink=True, thu_muc=True, dich=dest):
+                link = Mock(**{"is_symlink.return_value": symlink, "readlink.return_value": dich,
+                               "lstat.return_value.st_file_attributes": stat.FILE_ATTRIBUTE_DIRECTORY if thu_muc else stat.FILE_ATTRIBUTE_NORMAL})
+                return ky_vong(lop(ma, "treo", str(link) if dung_ten else str(k)), windows, link)
+            if not nhan() or any((nhan(windows=False), nhan(lop=IsADirectoryError), nhan(ma=errno.EPERM), nhan(dung_ten=False),
+                                  nhan(symlink=False), nhan(thu_muc=False), nhan(dich=k))): return False
+            dest.mkdir()
+            return not nhan()
         return (r[0] is (not t.startswith("fixture-")) and (r[1] is BO_QUA_1460 if skip else r[1] is (not t.startswith("full-")))
                 and sorted("--dot-bien" in x for x in argv) == ([False] if skip else [False, True])
                 and out.getvalue() == (f"BỎ QUA wp1460-hop-dong-lenh-kiem-dot-bien: 4 tệp đầu vào trùng byte GỐC {goc[:7]}\n" if skip else ""))
@@ -3462,8 +3463,13 @@ DOT_BIEN_WP1460 += [("wp1521-doc-thu-muc-bo-dem-nhan", (('return ok and len(da_n
 DOT_BIEN_WP1460 += [("wp1521-doc-thu-muc-" + n, ((cu, moi),), "wp1521-k5-doc-thu-muc-" + ca, "GIET") for n, cu, moi, ca in [
     ("chi-posix", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'type(x) is IsADirectoryError', "windows"),
     ("oserror-chung", '(type(x) is IsADirectoryError or (type(x) is PermissionError and x.errno == errno.EACCES))', 'isinstance(x, OSError)', "oserror"),
-    ("bo-errno", 'type(x) is PermissionError and x.errno == errno.EACCES', 'type(x) is PermissionError', "errno-khac"),
+    ("bo-errno", '(type(x) is PermissionError and x.errno == errno.EACCES))', '(type(x) is PermissionError))', "errno-khac"),
 ] + [("bo-filename-" + t, 'return x.filename == str(k / hd)', 'return True', t + "-duong-khac") for t in ("windows", "posix")]]
+DOT_BIEN_WP1460 += [("wp1521-link-treo-" + n, ((cu, moi),), "wp1521-k5-loi-link-treo", "GIET") for n, cu, moi in [
+    ("nen", 'and windows and type(x)', 'and type(x)'), ("lop", 'and type(x) is PermissionError and x.errno', 'and x.errno'),
+    ("errno", 'x.errno == errno.EACCES:', 'True:'), ("ten", 'x.filename != str(link) or ', ''), ("link", ' or not link.is_symlink()', ''),
+    ("thu-muc", 'if not link.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY:', 'if False:'),
+    ("dich", ' != dest: return False', ' != dest: return True'), ("con-dich", 'try: dest.lstat()', 'try: raise FileNotFoundError')]]
 
 META_VO_CAN_1521 = [("meta-" + n, ((cu, moi),), "wp1521-" + n) for n, _, dich in LOI_VO_CAN_1521 for cu, moi in [
     ('        k = pathlib.Path(td, duong["kho"]); k.mkdir()', '        raise KeyError("vo can")\n        k = pathlib.Path(td, duong["kho"]); k.mkdir()') if n.startswith("loi-k5") else

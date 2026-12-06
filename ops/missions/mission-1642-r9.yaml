@@ -65,7 +65,7 @@ packet_plan:
   - ops/ban_giao_test.py
   - .github/workflows/ci.yml
   spec_path: ops/specs/wp1643-r9.md
-  spec_hash: fe1e8679873daa78fb2f865a28bafc6c540fff5377fd4be9231bd71a2f7df81a
+  spec_hash: 3227df56416978a00fe21106654616af7f509c34638c3823d6f1062a86e65c05
   executor_model_family: gemini
   executor_execution_surface: antigravity
   executor_transport: machine/local
@@ -299,4 +299,4 @@ transition_wp1643_g7:
   attempts_already_used: 9
   route: Native AGY over the usual proxy, background Gemini Interactions on designated application; durable ID before polling, scoped
     deletion after verified archival. No publishing, merge, full CI or increase of existing budget.
-plan_hash: 6fc895757028046f7c7b11464a16f63f7b1366e8a11a75cef811d46dfb007225
+plan_hash: 2129302e4b7e824088309cac4791d57c459b275735a3d7599094d5d38700f80d

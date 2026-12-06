@@ -47,6 +47,14 @@ def positive(value):
     return type(value) is int and value > 0
 
 
+def _fsync_path(target):
+    fd = os.open(target, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def freeze(path, data):
     """Publish immutable bytes without a partially visible file or clobber on retry."""
     path = Path(path)
@@ -66,14 +74,17 @@ def freeze(path, data):
             os.link(tmp, path)
         except FileExistsError:
             require(path.read_bytes() == data, 'conflict: immutable record differs')
-        if os.name == 'posix':
-            directory = os.open(path.parent, os.O_RDONLY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
-    finally:
         tmp.unlink()
+        if os.name == 'posix':
+            full = path.resolve()
+            _fsync_path(full)
+            dev = os.stat(full.parent).st_dev
+            for directory in (full.parent, *full.parent.parents):
+                if os.stat(directory).st_dev != dev:
+                    break
+                _fsync_path(directory)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def pack(header, body):

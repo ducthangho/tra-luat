@@ -107,6 +107,23 @@ def receipt(wire):
     return {**header, 'sha256': digest(wire.encode())}
 
 
+def record_path(store, repo, issue, event_id):
+    return Path(store) / digest(canonical([repo, issue, event_id]))
+
+
+def persist(store, wire):
+    info = receipt(wire)
+    path = record_path(store, info['repo'], info['issue'], info['event_id'])
+    data = wire.encode()
+    try:
+        freeze(path, data)
+    except HandoffError:
+        freeze(path.with_suffix('.conflict.' + info['sha256']), data)
+        raise
+    require(not any(path.parent.glob(path.name + '.conflict.*')), 'conflict: immutable record conflicted')
+    return info
+
+
 def gh_api(endpoint, *, data=None, method=None):
     args = ['gh', 'api', endpoint]
     if data is not None:
@@ -118,10 +135,15 @@ def gh_api(endpoint, *, data=None, method=None):
 
 
 class Issue:
-    def __init__(self, repo, issue, actors, api=gh_api):
+    def __init__(self, repo, issue, actors, api=None, store=None):
         require(isinstance(repo, str) and REPO.fullmatch(repo) and positive(issue) and actors, 'invalid Issue configuration')
-        self.repo, self.issue, self.actors, self.api = repo, issue, set(actors), api
+        self.repo, self.issue, self.actors, self.api = repo, issue, set(actors), gh_api if api is None else api
+        self.store = Path(store) if store is not None else None
         self.base = f'repos/{repo}/issues'
+
+    def _store(self, store):
+        chosen = self.store if store is None else store
+        return Path(chosen) if chosen is not None else None
 
     def fetch(self, object_id):
         require(positive(object_id), 'invalid GitHub object ID')
@@ -134,7 +156,7 @@ class Issue:
         require((info['repo'], info['issue']) == (self.repo, self.issue), 'wrong envelope address')
         return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}
 
-    def scan(self, event=None, *, role=None, work=None):
+    def scan(self, event=None, *, role=None, work=None, store=None):
         page, observed = 1, {}
         while True:
             rows = self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}')
@@ -149,26 +171,34 @@ class Issue:
                     if row['user']['login'] in self.actors:
                         raise HandoffError('conflict: malformed authorized envelope') from None
                     continue
-                if ((event is None or header['event_id'] == event) and (role is None or header['to'] == role)
-                        and (work is None or header['work_id'] == work)):
+                matched = ((event is None or header['event_id'] == event)
+                           and (role is None or header['to'] == role)
+                           and (work is None or header['work_id'] == work))
+                if (not matched and event is None and store is not None
+                        and (header['repo'], header['issue']) == (self.repo, self.issue)):
+                    matched = (row['user']['login'] in self.actors
+                               or record_path(store, self.repo, self.issue, header['event_id']).exists())
+                if matched:
                     oid = row['id']
                     require(observed.setdefault(oid, wire) == wire, 'conflict: listing changed')
             if len(rows) < 100:
                 return observed
             page += 1
 
-    def inbox(self, role, work=None):
-        before = self.scan(role=role, work=work)
-        require(before == self.scan(role=role, work=work), 'delivery_unknown: Issue changed while reading')
+    def inbox(self, role, work=None, *, store=None):
+        store = self._store(store)
+        before = self.scan(role=role, work=work, store=store)
+        require(before == self.scan(role=role, work=work, store=store), 'delivery_unknown: Issue changed while reading')
         events = {}
         for oid, listed in sorted(before.items()):
             event_id = unpack(listed)[0]['event_id']
             if event_id not in events:
-                events[event_id] = self.reconcile(event_id, expected=listed, known=oid)[1]
-        return list(events.values())
+                events[event_id] = self.reconcile(event_id, expected=listed, known=oid, store=store)[1]
+        return [f for f in events.values() if f['to'] == role and (work is None or f['work_id'] == work)]
 
-    def reconcile(self, event, expected=None, known=None):
+    def reconcile(self, event, expected=None, known=None, *, store=None):
         require(identifier(event), 'invalid event ID')
+        store = self._store(store)
         before = self.scan(event)
         require(before == self.scan(event), 'delivery_unknown: Issue changed while reading')
         if known is not None:
@@ -179,11 +209,19 @@ class Issue:
             require(wire == listed, 'conflict: fact changed during readback')
             observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
             if found and found[0] != wire:
+                if store is not None:
+                    for obs in observations:
+                        try:
+                            persist(store, obs['wire'])
+                        except HandoffError:
+                            pass
                 raise ConflictingFacts(observations)
             if found is None or oid == known:
                 found = (wire, fact)
         if found and expected is not None:
             require(expected == found[0], 'conflict: expected event bytes differ')
+        if found and store is not None:
+            persist(store, found[0])
         return found
 
     def post(self, wire, known=None):
@@ -215,6 +253,7 @@ def main():
         if name == 'inbox':
             cmd.add_argument('--to', choices=ROLES, required=True)
             cmd.add_argument('--work-id')
+            cmd.add_argument('--inbox', type=Path)
             continue
         cmd.add_argument('--receipt', required=True, type=Path)
         if name == 'post':
@@ -222,6 +261,7 @@ def main():
         else:
             cmd.add_argument('--event-id', required=True)
             cmd.add_argument('--out', required=True)
+            cmd.add_argument('--inbox', type=Path)
     a = p.parse_args()
     if a.cmd == 'prepare':
         header = {k: getattr(a, k) for k in ('repo', 'issue', 'event_id', 'work_id', 'to')}
@@ -230,16 +270,8 @@ def main():
         return receipt(wire)
     if a.cmd == 'receive':
         wire = Path(a.envelope).read_bytes().decode()
-        info = receipt(wire)
-        key = [info[k] for k in ('repo', 'issue', 'event_id')]
-        path = Path(a.inbox) / digest(canonical(key))
-        try:
-            freeze(path, wire.encode())
-        except HandoffError:
-            freeze(path.with_suffix('.conflict.' + info['sha256']), wire.encode())
-            raise
-        return {**info, 'status': 'received'}
-    target = Issue(a.repo, a.issue, a.actor)
+        return {**persist(a.inbox, wire), 'status': 'received'}
+    target = Issue(a.repo, a.issue, a.actor, store=getattr(a, 'inbox', None))
     if a.cmd == 'inbox':
         return target.inbox(a.to, a.work_id)
     old = json.loads(a.receipt.read_bytes()) if a.receipt.exists() else {}

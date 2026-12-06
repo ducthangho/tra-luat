@@ -3,6 +3,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import ban_giao
 import bash_nen
 from ban_giao import HandoffError, Issue, canonical, digest, pack
 
@@ -56,6 +58,13 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(res.returncode == 0, success, res.stderr)
         return json.loads(res.stdout) if success else None
 
+    def _cli(self, remote, *args, success=True):
+        with mock.patch.object(ban_giao, 'gh_api', remote.api), mock.patch.object(sys, 'argv', ['ban_giao.py', *map(str, args)]):
+            if success:
+                return ban_giao.main()
+            with self.assertRaises(HandoffError):
+                ban_giao.main()
+
     def _require_bash(self):
         bash, diag = bash_nen.tim_bash()
         if not bash or not Path(bash).is_file():
@@ -94,6 +103,11 @@ class TransportTests(unittest.TestCase):
             self.assertEqual((digest(raw), raw), (prepared['sha256'], self.wire.encode()))
             body.write_bytes(b'changed')
             self._run(root, *args, success=False)
+            if os.name == 'posix':
+                synced, orig = [], ban_giao._fsync_path
+                with mock.patch.object(ban_giao, '_fsync_path', side_effect=lambda p: (synced.append(Path(p)), orig(p))):
+                    ban_giao.freeze(root/'a'/'b'/'rec', b'ok')
+                self.assertTrue({(root/'a'/'b'/'rec').resolve(), (root/'a'/'b').resolve(), (root/'a').resolve()} <= set(synced))
 
     def test_a2_lost_ack_and_page_two(self):
         for _ in range(102):
@@ -144,6 +158,31 @@ class TransportTests(unittest.TestCase):
             self._run(root, 'receive', '--envelope', bad, '--inbox', inbox, success=False)
             self.assertEqual({digest(p.read_bytes()) for p in inbox.iterdir()},
                              {digest(self.wire.encode()), digest(self.wire.encode() + b'x')})
+        body_text = self.wire.split('\n', 1)[1]
+        variants = {'same': self.wire, 'payload': self.wire + 'x',
+                    'work': pack({**self.header, 'work_id': 'W2'}, body_text),
+                    'role': pack({**self.header, 'to': 'reviewer'}, body_text)}
+        for kind, other in variants.items():
+            same = kind == 'same'
+            for order in ('direct/inbox', 'inbox/direct', 'direct/reconcile', 'reconcile/direct'):
+                with self.subTest(p1=f'{order}:{kind}'), tempfile.TemporaryDirectory() as name:
+                    root, rem = Path(name), Comments()
+                    env, inbox = root/'env', root/'inbox'
+                    rem.post(other if order.startswith('direct/') else self.wire)
+                    env.write_bytes((self.wire if order.startswith('direct/') else other).encode())
+                    issue_args = (['inbox', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--to', 'dispatcher', '--work-id', 'W', '--inbox', inbox]
+                                  if 'inbox' in order else
+                                  ['reconcile', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--event-id', 'E1', '--out', root/'out', '--receipt', root/'rcpt.json', '--inbox', inbox])
+                    if order.startswith('direct/'):
+                        self._run(root, 'receive', '--envelope', env, '--inbox', inbox)
+                        res = self._cli(rem, *issue_args, success=same)
+                    else:
+                        res = self._cli(rem, *issue_args, success=True)
+                        self._run(root, 'receive', '--envelope', env, '--inbox', inbox, success=same)
+                    if same and 'inbox' in order:
+                        self.assertEqual([f['event_id'] for f in res], ['E1'])
+                    want = {digest(self.wire.encode())} if same else {digest(self.wire.encode()), digest(other.encode())}
+                    self.assertEqual({digest(p.read_bytes()) for p in inbox.iterdir()}, want)
 
     def test_a4_skill_adapters_and_ci_registration(self):
         repo = SCRIPT.parent.parent
@@ -151,7 +190,11 @@ class TransportTests(unittest.TestCase):
         ps_doc = (repo/'.agents/skills/work-packet/SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('MANUAL_SUCCESSOR_HANDOFF_D0.md', sh_doc + ps_doc)
         bash_lines = [l.strip() for l in sh_doc.splitlines() if 'ops/ban_giao.py' in l]
-        ps_cmd = next(l.strip() for l in ps_doc.splitlines() if 'ops/ban_giao.py' in l and ' prepare ' in l)
+        ps_lines = ps_doc.splitlines()
+        ps_i = next(i for i, l in enumerate(ps_lines) if 'ops/ban_giao.py' in l and ' prepare ' in l)
+        ps_end = next(i for i in range(ps_i + 1, len(ps_lines)) if ps_lines[i].strip() == '```')
+        ps_block = [l.strip() for l in ps_lines[ps_i:ps_end] if l.strip()]
+        self.assertTrue(len(ps_block) >= 3 and 'LASTEXITCODE' in '\n'.join(ps_block))
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             body, out_dir, inbox = root/'body', root/'out', root/'inbox'
@@ -160,11 +203,16 @@ class TransportTests(unittest.TestCase):
                 shell = shutil.which('pwsh') or shutil.which('powershell')
                 self.assertIsNotNone(shell)
                 env = {**os.environ, 'TL_PY': sys.executable, 'TL_ROOT': str(repo), 'TL_REPO': self.remote.repo,
-                       'TL_ISSUE': '42', 'TL_EVENT': 'E1', 'TL_WORK': 'W', 'TL_BODY': str(body), 'TL_ENV': str(out_dir/'envelope')}
-                cmd = ("$ErrorActionPreference='Stop'; $Py=$env:TL_PY; $Root=$env:TL_ROOT; $Repo=$env:TL_REPO; "
-                       "$Issue=$env:TL_ISSUE; $EventId=$env:TL_EVENT; $WorkId=$env:TL_WORK; $BodyFile=$env:TL_BODY; "
-                       f"$Envelope=$env:TL_ENV; {ps_cmd}")
-                res = subprocess.run([shell, '-NoProfile', '-Command', cmd], env=env, capture_output=True)
+                       'TL_ISSUE': '42', 'TL_EVENT': 'E1', 'TL_WORK': 'W', 'TL_BODY': str(body),
+                       'TL_ENV': str(out_dir/'envelope'), 'TL_RCPT': str(out_dir/'receipt.json')}
+                setup = ("$Py=$env:TL_PY; $Root=$env:TL_ROOT; $Repo=$env:TL_REPO; $Issue=$env:TL_ISSUE; "
+                         "$EventId=$env:TL_EVENT; $WorkId=$env:TL_WORK; $BodyFile=$env:TL_BODY; "
+                         "$Envelope=$env:TL_ENV; $Publisher='bot'; $ReceiptFile=$env:TL_RCPT; ")
+                res = subprocess.run([shell, '-NoProfile', '-Command', "$ErrorActionPreference='Stop'; " + setup + ps_block[0]], env=env, capture_output=True)
+                stub = root/'stub.cmd'
+                stub.write_bytes(b'@echo off\r\nif "%~2"=="prepare" exit /b 2\r\necho POSTED\r\n')
+                fail = subprocess.run([shell, '-NoProfile', '-Command', setup + '; '.join(ps_block)], env={**env, 'TL_PY': str(stub)}, capture_output=True)
+                self.assertTrue(fail.returncode != 0 and b'POSTED' not in fail.stdout, (fail.returncode, fail.stdout, fail.stderr))
             else:
                 env = {**os.environ, 'PY': sys.executable, 'ROOT': str(repo), 'REPO': self.remote.repo,
                        'ISSUE': '42', 'EVENT': 'E1', 'WORK': 'W', 'BODY': str(body), 'OUT': str(out_dir)}
@@ -186,7 +234,19 @@ class TransportTests(unittest.TestCase):
         self.assertIn('&& \'["ubuntu-latest","windows-latest"]\'', job_block('chuan-bi'))
         gate_ops = job_block('gate-ops')
         self.assertIn('matrix:\n        os: ${{ fromJson(needs.chuan-bi.outputs.os) }}\n    runs-on: ${{ matrix.os }}', gate_ops)
-        self.assertIn('run: python ops/ban_giao_test.py', gate_ops)
+        gate_lines = gate_ops.splitlines()
+        step_i = next(i for i, l in enumerate(gate_lines) if l.strip() == '- name: bien-nhan v2 selftest')
+        selftest = gate_lines[step_i + 1].strip()
+        self.assertTrue(selftest.startswith('run: ') and 'ops/bien_nhan_v2_test.py' in selftest and 'ops/ban_giao_test.py' in selftest, selftest)
+        argv = shlex.split(selftest[5:])
+        self.assertEqual(argv[:2], ['python', '-c'])
+        with tempfile.TemporaryDirectory() as name:
+            ops_dir = Path(name)/'ops'
+            ops_dir.mkdir()
+            for r1, r2, want in ((7, 0, 7), (0, 9, 9), (0, 0, 0)):
+                (ops_dir/'bien_nhan_v2_test.py').write_text(f'import sys; sys.exit({r1})\n', encoding='utf-8')
+                (ops_dir/'ban_giao_test.py').write_text(f'import sys; sys.exit({r2})\n', encoding='utf-8')
+                self.assertEqual(subprocess.run([sys.executable, *argv[1:]], cwd=name).returncode, want)
         self.assertIn('"ops/ban_giao_test.py"', (repo/'.claude/dev/ci_dang_ky_test.py').read_text(encoding='utf-8'))
 
 

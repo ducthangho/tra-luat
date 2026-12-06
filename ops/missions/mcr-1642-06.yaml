@@ -1,0 +1,39 @@
+schema_version: 1
+change_request_id: mcr-1642-06
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: Repeated disconnect before any response to synchronous model calls. A new storage and transport boundary requires explicit
+  review and owner decision.
+proposed_changes:
+- For WP1643 only, convert the native tool loop to background Interactions using the same models, project, proxy and three writable
+  files. Authorize provider-side storage of the scoped prompt, code, tool arguments/results and response. Recover known interaction
+  IDs with GET and remove the captured IDs individually after archival.
+- Guard model create, native tool delivery and cleanup independently across crashes. Counters and previous unknowns carry forward;
+  do not refresh token or request quotas.
+- Keep exact-head independent review, four focused acceptance groups on both OS and the original cumulative diff exception. No full
+  CI or permission to merge.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: increased
+risk_reason: Temporary provider storage and possible retention under project policy if create loses its ID or deletion cannot be confirmed.
+  Limit delivery to the approved scope and record local evidence.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 8
+proposed_revision: 9
+old_plan_hash: 476709947351c876807141b8aa23d0302ffc6a32b06018f4c6ec21f4cce366df
+new_plan_hash: 931c45a1546825da16327d1fdbe870bc59a1b68ce101bc69917ffdf94f61548d
+affected_spec_hashes:
+  wp1643: 4b532382012b87d7c3dfc297477d73ad40e4f2ed563cb32788c35c3413feb789
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+prior_incident: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456211483
+decision_direction: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456400895
+installation: On exact MCR approval record a Mission event, invalidate the old grant if still present, freeze the new spec with offline
+  review, scan holders, verify bot receipt, then allow a new role-specific native run.

@@ -43,12 +43,16 @@ reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
 branch: agent/wp1640-r2-g2-codex
 branch_ownership: exclusive
 target_branch_neu_land: master
-write_set: &id001
+write_set:
 - ops/fixtures/wp1640/reference/wp1615_lease_wire.py
 - ops/fixtures/wp1640/suite.py
 - ops/fixtures/wp1640/specs/wp1624-local-lease-v2.md
 - ops/fixtures/wp1640/run.py
-effective_write_set: *id001
+effective_write_set:
+- ops/fixtures/wp1640/reference/wp1615_lease_wire.py
+- ops/fixtures/wp1640/suite.py
+- ops/fixtures/wp1640/specs/wp1624-local-lease-v2.md
+- ops/fixtures/wp1640/run.py
 write_set_hash: bc77857a90477b7a04d6aef7ce70c55037777204f81484493fd1c66eea8b8df2
 write_set_hash_rule: sorted exact paths, UTF-8, LF separated and final LF
 holder_scan: 454 GitHub heads reconciled (453 direct scans and one exact lease-tree match); all four paths without holders after r1 retirement 01c9912f7173b144fe4a2b386f423f28025c9fdc.

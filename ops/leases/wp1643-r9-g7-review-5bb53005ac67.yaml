@@ -1,0 +1,104 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 9
+plan_hash: 2129302e4b7e824088309cac4791d57c459b275735a3d7599094d5d38700f80d
+packet_issue: 1643
+packet_id: wp1643
+revision: 9
+generation: 7
+lease_id: wp1643-r9-g7-review-5bb53005ac67
+role: reviewer
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-hydrogen-medium
+reviewer: google_antigravity
+assurance_target: same_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g7-agy
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+reviewed_sha_required: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-06@106fe3076687c3cf239b04fe5b0b6917e92f12eb
+spec_path: ops/specs/wp1643-r9.md
+spec_hash: 3227df56416978a00fe21106654616af7f509c34638c3823d6f1062a86e65c05
+prompt_path: ops/specs/wp1643-r9.md
+prompt_sha256_required: 3227df56416978a00fe21106654616af7f509c34638c3823d6f1062a86e65c05
+write_set: []
+effective_write_set: []
+write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7456498437
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456513994
+leased_at_utc: '2026-12-06T12:13:21Z'
+heartbeat_at: '2026-12-06T12:13:21Z'
+lease_until: '2026-12-06T18:13:21Z'
+lease_expires_at_utc: '2026-12-06T18:13:21Z'
+heartbeat_required_minutes: 360
+access: read-only
+max_run_minutes: 90
+packet_attempt: 10
+mission_budget:
+  executor_calls_limit: 52
+  total_agent_invocations_limit: 88
+  already_issued_before_order: 35
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 32
+  coordination_and_audit_max: 4
+  stop_before_additional_request: false
+  max_cloud_minutes: 360
+  antigravity_executor_max: 46
+  review_requests_in_new_cycle: 20
+  request_counting: one debit per actual background model create, including unknown; GET and DELETE do not debit
+  maximum_new_review_requests: 8
+acceptance_criteria:
+- A1 durable storage before ACK, byte exact after restart with positive/negative evidence.
+- A2 lost POST ACK, page two recovery, retry same event/digest creates one authoritative fact.
+- A3 actor, object, location, unchanged body, duplicate/conflict and preserved bytes.
+- A4 execute Bash and PowerShell adapter examples on designated platforms, parity and canonical CI on Linux/Windows.
+- 'P1: use one durable inbox for both receive paths. Test both orders across restart, exact replay, wrong route/body conflict and
+  preservation of both pieces of evidence.'
+- 'P2: on POSIX, sync each introduced directory before successful ACK. Inject a sync failure, then retry. Preserve stated native Windows
+  behavior.'
+- 'G5: resolve Bash using ops/bash_nen.py::tim_bash(), exercise missing Bash, and run the repository tool gate and its test shard.'
+- 'A4: run the transport tests inside an existing canonical CI step under both operating systems. Preserve both exit statuses and
+  run the five topology and registry checks.'
+- Focused r9 P1/P2/G5/A4 tests on exact SHA and separate independent technical review.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back
+  offline to Dispatcher before any push.
+excluded: Read-only technical review. No push or publication.
+previous_attempts: 9
+maximum_attempts_per_packet: 15
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456211483
+previous_lease_disposition: A9 closed without edits; no prior holder, verified same reviewed candidate and corrected stopped cursor.
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7456513469
+completion: Independent exact-SHA technical review. Review paid counter and role scope separate, subsequent human publication gate
+  unchanged.
+work_order_prompt_sha256: 69f532be28419bfc3ae3ff4da3e7f955974ab3822c9fa3c7df299ab348397e13
+upstream_model: gemini-4-hydrogen
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7456498437
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456588520
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7456498437
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+later_publication_assurance: human_audited
+independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455988727
+executor_model_family: gemini
+executor_execution_surface: antigravity
+executor_transport: machine/local
+writer_lease: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456720173
+reviewer_session_evidence: Fresh head-specific native Hydrogen, separate read-only snapshot and background root interaction.
+reviewed_tree: 28ce5f05db19ab9868acb759e87fdda2d3edc3dd
+reviewer_work_order_id: wp1643-r9-g7-review-5bb53005ac67
+review_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7457197234

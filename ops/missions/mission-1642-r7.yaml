@@ -62,11 +62,11 @@ packet_plan:
   - ops/ban_giao_test.py
   - .github/workflows/ci.yml
   spec_path: ops/specs/wp1643-r7.md
-  spec_hash: cd34e86037b2b9edbd2385d5b66cd4a4d24a202eee8a8d1555eb7a3902a97677
+  spec_hash: f094d9527713f8e8e61fc8b37da448c914a4288350456599f254f15d61f5de74
   executor_model_family: gemini
   executor_execution_surface: antigravity
   executor_transport: machine/local
-  requested_model: gemini-4-neon-low
+  requested_model: gemini-4-neon-medium
   upstream_model: gemini-4-neon
   attempt_limit: 5
 - packet_id: wp1644
@@ -255,4 +255,4 @@ transition_wp1643_g5:
   independent_review_target: human_audited offline, exact new candidate
   new_pr_policy: 'keep source commit private until exact review and authorization; preserve #1652; no automatic heavy suite during focused-only
     work'
-plan_hash: 17a45ed2d12efd999396d6ecbf444ddac7008281883961995a460291071a7aac
+plan_hash: 3197444c71943592108dd75213bc5d68711f0c87e7bfc03b86547bc5b343f6b2

@@ -8,7 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+import bash_nen
 from ban_giao import HandoffError, Issue, canonical, digest, pack
 
 SCRIPT = Path(__file__).with_name('ban_giao.py').resolve()
@@ -53,6 +55,19 @@ class TransportTests(unittest.TestCase):
         res = subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], cwd=root, capture_output=True)
         self.assertEqual(res.returncode == 0, success, res.stderr)
         return json.loads(res.stdout) if success else None
+
+    def _require_bash(self):
+        bash, diag = bash_nen.tim_bash()
+        if not bash or not Path(bash).is_file():
+            self.fail(f'capable bash unavailable: {diag}')
+        return bash
+
+    def _run_bash(self, args, **kw):
+        bash = self._require_bash()
+        try:
+            return subprocess.run([bash, *args], **kw)
+        except OSError as exc:
+            self.fail(f'bash failed to start ({bash}): {exc}')
 
     def test_a1_durable_before_ack(self):
         with tempfile.TemporaryDirectory() as name:
@@ -153,9 +168,9 @@ class TransportTests(unittest.TestCase):
             else:
                 env = {**os.environ, 'PY': sys.executable, 'ROOT': str(repo), 'REPO': self.remote.repo,
                        'ISSUE': '42', 'EVENT': 'E1', 'WORK': 'W', 'BODY': str(body), 'OUT': str(out_dir)}
-                res = subprocess.run(['bash', '-euo', 'pipefail', '-c', bash_lines[0]], env=env, capture_output=True)
+                res = self._run_bash(['-euo', 'pipefail', '-c', bash_lines[0]], env=env, capture_output=True)
                 stub = 'stub() { [ "$2" = prepare ] && return 2; echo POSTED; }\n'
-                fail = subprocess.run(['bash', '-c', stub + '\n'.join(bash_lines)], env={**env, 'PY': 'stub', 'PUBLISHER': 'bot'}, capture_output=True)
+                fail = self._run_bash(['-c', stub + '\n'.join(bash_lines)], env={**env, 'PY': 'stub', 'PUBLISHER': 'bot'}, capture_output=True)
                 self.assertTrue(fail.returncode != 0 and b'POSTED' not in fail.stdout)
             self.assertEqual(res.returncode, 0, res.stderr)
             rec = json.loads(res.stdout)

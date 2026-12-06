@@ -40,8 +40,8 @@ spec_hash: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
 leased_at_utc: '2026-12-04T19:17:08Z'
 heartbeat_at: '2026-12-04T19:17:08Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-07T19:17:08Z'
-lease_expires_at_utc: '2026-12-07T19:17:08Z'
+lease_until: '2026-12-06T10:06:51Z'
+lease_expires_at_utc: '2026-12-06T10:06:51Z'
 write_set:
 - .claude/dev/packet_loop.py
 - .claude/dev/packet_loop_test.py

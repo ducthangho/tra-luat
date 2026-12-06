@@ -1,0 +1,105 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 7
+plan_hash: 3197444c71943592108dd75213bc5d68711f0c87e7bfc03b86547bc5b343f6b2
+packet_issue: 1643
+packet_id: wp1643
+revision: 7
+generation: 5
+lease_id: wp1643-r7-g5-agy
+thay_the_cho:
+- wp1643-r6-g4-agy
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-neon-medium
+reviewer: human
+assurance_target: human_audited
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g5-agy
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+reviewed_sha_required: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-04@f0a5465a278ba7676b7b66ee82854844d997975d
+spec_path: ops/specs/wp1643-r7.md
+spec_hash: f094d9527713f8e8e61fc8b37da448c914a4288350456599f254f15d61f5de74
+prompt_path: ops/specs/wp1643-r7.md
+prompt_sha256_required: f094d9527713f8e8e61fc8b37da448c914a4288350456599f254f15d61f5de74
+write_set: &id001
+- .github/workflows/ci.yml
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+effective_write_set: *id001
+write_set_hash: 858796e05fa002f4ef42820a947763f84308bda1bdfa389363b6fe346b997a26
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7452956009
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7452999430
+leased_at_utc: '2026-12-06T06:31:03Z'
+heartbeat_at: '2026-12-06T06:31:03Z'
+lease_until: '2026-12-06T12:31:03Z'
+lease_expires_at_utc: '2026-12-06T12:31:03Z'
+heartbeat_required_minutes: 360
+access: read-write
+max_run_minutes: 90
+packet_attempt: 5
+mission_budget:
+  executor_calls_limit: 22
+  total_agent_invocations_limit: 38
+  already_issued_before_order: 13
+  maximum_new_agy_model_requests: 1
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 12
+  coordination_and_audit_max: 4
+  stop_before_additional_request: true
+  max_cloud_minutes: 360
+  antigravity_executor_max: 16
+acceptance_criteria:
+- A1 durable storage before ACK, byte exact after restart with positive/negative evidence.
+- A2 lost POST ACK, page two recovery, retry same event/digest creates one authoritative fact.
+- A3 actor, object, location, unchanged body, duplicate/conflict and preserved bytes.
+- A4 execute Bash and PowerShell adapter examples on designated platforms, parity and canonical CI on Linux/Windows.
+- 'P1: use one durable inbox for both receive paths. Test both orders across restart, exact replay, wrong route/body conflict and
+  preservation of both pieces of evidence.'
+- 'P2: on POSIX, sync each introduced directory before successful ACK. Inject a sync failure, then retry. Preserve stated native Windows
+  behavior.'
+- 'G5: resolve Bash using ops/bash_nen.py::tim_bash(), exercise missing Bash, and run the repository tool gate and its test shard.'
+- 'A4: run the transport tests inside an existing canonical CI step under both operating systems. Preserve both exit statuses and
+  run the five topology and registry checks.'
+- Use only focused r7 tests P1/P2/G5/A4 on exact SHA; preserve independent human audit and no full workflow triggering.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back
+  offline to Dispatcher before any push.
+excluded: Lease applies only to the Executor stage of wp1643. Review/land/LIVE require their own authority.
+executor_work_order_id: wp1643-r7-g5-agy-a5
+executor_session_evidence: Native session identifier and model/usage evidence to be recorded on execution.
+previous_attempts: 4
+maximum_attempts_per_packet: 5
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7447874491
+previous_lease_disposition: g4 was closed before r7 installation; three r7 paths independently checked
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7452999000
+completion: One native AGY order, one provider generation maximum, then hand off the authored changes plus focused measurements on
+  their exact SHA.
+work_order_prompt_sha256: 006a9991634712db99fbb6fed7ed92498bda8f959a3becd6bb08870d4732c63a
+upstream_model: gemini-4-neon
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7452956009
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453023519
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7452956009
+work_order_outbound_sha256: 245ef8e29eae6608f3d13f3fc6fa72913fbe2d952ccc0291f6b3d2e11186b72f
+nang_tran:
+  ai_nang: ducthangho (đề nghị, có hiệu lực sau quyết định đích danh)
+  can_cu: B→H có 6 tệp, +448/-1. P1/P2 buộc sửa cả hai kênh và test qua phiên mới. G5/A4 cần test cả hai môi trường. Chia PR chồng
+    nhau trên cùng handoff sẽ bỏ hở cùng một điều kiện nhận việc. Phân bổ dự kiến thêm tối đa 44 dòng cơ chế lưu, 76 dòng kiểm thử
+    và 12 dòng wiring, đã tính từ nền; giữ trần 6 tệp.
+  tran_cu: 6 tệp, +450 so với B, gồm test
+  tran_moi: 6 tệp, +580 so với B, gồm test, riêng
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7452956009

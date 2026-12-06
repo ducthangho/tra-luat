@@ -21,8 +21,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024379936
@@ -30,8 +32,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024379952
@@ -39,8 +43,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380106
@@ -48,8 +54,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380116
@@ -57,8 +65,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380123
@@ -66,8 +76,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380134
@@ -75,8 +87,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380140
@@ -84,8 +98,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380173
@@ -93,8 +109,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380183
@@ -102,8 +120,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380188
@@ -111,8 +131,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380255
@@ -120,8 +142,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380259
@@ -129,8 +153,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380268
@@ -138,8 +164,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380273
@@ -147,8 +175,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380280
@@ -156,8 +186,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380305
@@ -165,8 +197,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380325
@@ -174,8 +208,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380326
@@ -183,8 +219,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380329
@@ -192,8 +230,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380350
@@ -201,8 +241,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380365
@@ -210,8 +252,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380373
@@ -219,8 +263,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380383
@@ -228,8 +274,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380402
@@ -237,8 +285,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380414
@@ -246,8 +296,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380421
@@ -255,8 +307,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380435
@@ -264,8 +318,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380441
@@ -273,8 +329,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380462
@@ -282,8 +340,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380464
@@ -291,8 +351,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380468
@@ -300,8 +362,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380473
@@ -309,8 +373,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380493
@@ -318,8 +384,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024380502
@@ -327,8 +395,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024814129
@@ -336,8 +406,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146024927940
@@ -345,8 +417,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146026176173
@@ -354,8 +428,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   - job_id: 146030779693
@@ -363,8 +439,10 @@ moc:
     dong_sha:
     - 0587d3c5656ab32fd494bb92cd9d0db3a1475193
     sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
-    parents: not_measured
-    tree: not_measured
+    parents:
+    - 93a53ff220234bb0d1636807483ebdb171c763f9
+    - dee0111f8a3380488c13dcf969d416948e78412b
+    tree: d31f1cbc41ba2b639fea179f0c0d5c1e7205b430
     trang_thai: passed
     doi_chieu: sha_bang_head_sha
   gate_output:
@@ -389,16 +467,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python3 ops/ci_duong_nhanh.py
+        duong_dan: ops/ci_duong_nhanh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 2
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 1
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024379936
       name: gate-ops (ubuntu-latest)
@@ -449,16 +530,23 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/ci_duong_nhanh_test.py
+        duong_dan: ops/ci_duong_nhanh_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python ops/bien_nhan_v2_test.py
+        duong_dan: ops/bien_nhan_v2_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 12
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 10
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024379952
       name: gate (ubuntu-latest)
@@ -546,16 +634,39 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/codex_cred_test.py
+        duong_dan: .claude/dev/codex_cred_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .claude/dev/idiom_py_test.py
+        duong_dan: .claude/dev/idiom_py_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .githooks/eol_policy_test.py
+        duong_dan: .githooks/eol_policy_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .githooks/pre_push_test.py
+        duong_dan: .githooks/pre_push_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python scripts/tl_core/command_registry_test.py
+        duong_dan: scripts/tl_core/command_registry_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .github/checks/ci_phamvi_test.py
+        duong_dan: .github/checks/ci_phamvi_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 30
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 27
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380106
       name: gate-nhanh-manh (ubuntu-latest, 2)
@@ -587,16 +698,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380116
       name: gate-nhanh-manh (ubuntu-latest, 5)
@@ -628,16 +742,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380123
       name: gate-nhanh-manh (ubuntu-latest, 3)
@@ -669,16 +786,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380134
       name: gate-nhanh-manh (ubuntu-latest, 0)
@@ -710,16 +830,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380140
       name: gate-nhanh-manh (ubuntu-latest, 1)
@@ -751,16 +874,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380173
       name: gate-cong-cu (ubuntu-latest, 1)
@@ -801,13 +927,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380183
       name: gate-cong-cu (ubuntu-latest, 7)
@@ -848,13 +973,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380188
       name: gate-nhanh-manh (ubuntu-latest, 6)
@@ -886,16 +1010,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380255
       name: gate-cong-cu (ubuntu-latest, 3)
@@ -936,13 +1063,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380259
       name: gate-cong-cu (ubuntu-latest, 6)
@@ -983,13 +1109,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380268
       name: gate-cong-cu (ubuntu-latest, 4)
@@ -1030,13 +1155,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380273
       name: gate-cong-cu (ubuntu-latest, 2)
@@ -1077,13 +1201,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380280
       name: gate-nhanh-manh (ubuntu-latest, 7)
@@ -1115,16 +1238,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380305
       name: gate-cong-cu (ubuntu-latest, 0)
@@ -1165,13 +1291,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380325
       name: gate-nhanh-manh (ubuntu-latest, 4)
@@ -1203,16 +1328,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380326
       name: gate-packet-loop-manh (ubuntu-latest, 1)
@@ -1253,16 +1381,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380329
       name: gate-cong-cu (ubuntu-latest, 5)
@@ -1303,13 +1434,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 9
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380350
       name: gate-packet-loop-manh (ubuntu-latest, 4)
@@ -1350,16 +1480,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380365
       name: gate-packet-loop-manh (ubuntu-latest, 0)
@@ -1400,16 +1533,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380373
       name: gate-packet-loop-manh (ubuntu-latest, 6)
@@ -1450,16 +1586,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380383
       name: gate-packet-loop-manh (ubuntu-latest, 9)
@@ -1500,16 +1639,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380402
       name: gate-packet-loop-manh (ubuntu-latest, 13)
@@ -1550,16 +1692,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380414
       name: gate-packet-loop-manh (ubuntu-latest, 2)
@@ -1600,16 +1745,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380421
       name: gate-packet-loop-manh (ubuntu-latest, 3)
@@ -1650,16 +1798,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380435
       name: gate-packet-loop-manh (ubuntu-latest, 5)
@@ -1700,16 +1851,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380441
       name: gate-packet-loop-manh (ubuntu-latest, 15)
@@ -1750,16 +1904,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380462
       name: gate-packet-loop-manh (ubuntu-latest, 10)
@@ -1800,16 +1957,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380464
       name: gate-packet-loop-manh (ubuntu-latest, 12)
@@ -1850,16 +2010,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380468
       name: gate-packet-loop-manh (ubuntu-latest, 7)
@@ -1900,16 +2063,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380473
       name: gate-packet-loop-manh (ubuntu-latest, 14)
@@ -1950,16 +2116,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380493
       name: gate-packet-loop-manh (ubuntu-latest, 11)
@@ -2000,16 +2169,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024380502
       name: gate-packet-loop-manh (ubuntu-latest, 8)
@@ -2050,16 +2222,19 @@ moc:
       - name: Complete job
         conclusion: success
       image: ubuntu-26.04
-      dau_duong: []
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024814129
       name: gate-nhanh-gop (ubuntu-latest)
@@ -2096,13 +2271,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146024927940
       name: gate-registry (ubuntu-latest)
@@ -2148,13 +2322,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 10
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 8
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146026176173
       name: gate-packet-loop (ubuntu-latest)
@@ -2187,13 +2360,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 5
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     - job_id: 146030779693
       name: gate-cong-cu-gop (ubuntu-latest)
@@ -2228,13 +2400,12 @@ moc:
       dau_duong: []
       thieu: []
       ghep_buoc:
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        trang_thai: passed
         so_buoc: 6
       kich_ban:
-        buoc_xac_thuc: 0
-        trang_thai: not_measured
-        ly_do: workflow_tai_sha_khong_doc_duoc
+        buoc_xac_thuc: 3
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
       trang_thai: not_measured
     tap_jobs:
       trang_thai: passed
@@ -2412,6 +2583,16 @@ moc:
       digest: sha256:29f1f6032c8409e0d4446f4f3e8f4b6c59fbd482eabf7e1fbb28d0a693b00129
       size_in_bytes: 1622
       expired: false
+    danh_gia:
+      trang_thai: passed
+      dg_run_id: 47634067825
+      artifact_id: 15980174465
+      artifact_sha256: 612fcce29e577e1a29b312ffa6661ad77e681c0283520390fc0323e4c942c8d9
+      ten_tep: danh-gia-gate-output-47631316842.txt
+      sha256_tep: acc1edb392aa1d3bbe3744c4927844581511c82403bc52eec51c0afc7261aa5f
+      bo_sinh_sha256: 1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f
+      ci_provenance_sha256: c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd
+      nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/47634067825
   workflow_definition:
     trang_thai: passed
     path: .github/workflows/ci.yml

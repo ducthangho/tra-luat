@@ -98,5 +98,6 @@
   "transport_note": "Codex service executor; Antigravity reviewer độc lập chỉ đọc",
   "continuation_tree": "0e59101fb3905e10401d2a5cbcec8fc525e74f53",
   "model_reasoning_effort": "high",
-  "codex_calls_used": 13
+  "codex_calls_used": 13,
+  "da_bi_thay_the": "wp1521-r5-g5-codex"
 }

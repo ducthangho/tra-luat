@@ -1,0 +1,7 @@
+# WP1521 r5/g5 · Executor 21 · Codex 15
+
+Bắt đầu khi có bản chiếu GitHub Actions và lượt quét trả đúng một holder G5. Dùng đúng H11 71a42eb6ef8dd4283eb3f051e6b77aec44676d7d, tree d1a650a03f710415970dae4747aa413c966dda61; nền nghiệm thu f40e2f4885c5f3425504470fcc3355bb1be33ca4. Bundle H11 và biên nhận Agy đã xác minh ở /workspace/shared/wp1521/g4/H11/.
+
+Chủ kho duyệt đúng một lượt sửa P1 và P2 trong .claude/dev/ci_dang_ky_test.py. P1: giữ điều kiện của bộ kiểm, bảo đảm neo của wp1521-doc-thu-muc-bo-errno khớp đúng một điểm và ca đột biến áp được. P2: bổ sung phép tự kiểm có thể phân biệt hành vi đúng với sai của nhánh Windows symlink-15, giữ POSIX và lỗi quyền ngoài fixture. Ưu tiên dùng lại các ca/cơ chế có sẵn. Bằng chứng tập trung cần liệt kê ca theo tên, lệnh, rc, kết quả đối chứng và giới hạn nền. Không xử lý P3 trong lượt này.
+
+Không vượt trần 900 dòng thêm so với nền; H11 đang 894 dòng. Nếu không đóng được hai finding trong write set và trần hiện hữu, dừng ở checkpoint và báo dispatcher. Giữ exact HEAD/tree, diff SHA-256 và bundle cho review Antigravity độc lập. Không push, merge, gọi LIVE hay tự miễn cổng.

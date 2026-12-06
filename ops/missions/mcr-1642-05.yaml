@@ -1,0 +1,41 @@
+schema_version: 1
+change_request_id: mcr-1642-05
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: Owner orders actual AI edit/review until approve, no application token cap in either role. Prior r7 used its one generation
+  entirely on reasoning without an edit.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: increased
+risk_reason: More actual tool-enabled model turns per packet, with independent read-only technical review, tracked costs, native sandbox,
+  scoped tool filtering, and preserved later publication gate.
+proposed_changes:
+- Replace one-shot response projector by native tool-enabled worktree patch and fresh independent exact-head read-only review. Allow
+  changes-requested repair cycles with dedup and role separation.
+- Remove application input/output/reasoning token limits and previous per-generation price gate in both roles; record every real usage
+  and service tier. Default provider limits still apply.
+- Reserve 30 new Executor and 20 reviewer calls across cycles, 52 Executor / 46 AGY Executor / 88 Mission. Protect 8 future calls
+  and retain previous 12 review plus 4 coordination. Only already used are counted.
+- Maintain scoped cumulative size exception 6 files/+580, three writable files from H. Keep focused Linux/Windows tests and human
+  publication assurance separate from AI review.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 7
+proposed_revision: 8
+old_plan_hash: 3197444c71943592108dd75213bc5d68711f0c87e7bfc03b86547bc5b343f6b2
+new_plan_hash: e9de3b6f2f232ef66c749f4a1d0ef5c80e5c4c75e7a959e040449fc760666fc7
+affected_spec_hashes:
+  wp1643: 7009b64836a47b9d6847d26fc78c1f23f1aab557da489963da606ce9de2a86f9
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+owner_direction: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453380305
+previous_terminal: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453189178
+installation: On exact owner approval, install r8, verify closed g5, freeze, scope and reviewer permissions, publish lease by existing
+  gate. No prior key or lease reuse. Each work order may use multiple paid model requests under this cycle authorization; do not ask
+  again per verdict.

@@ -47,8 +47,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453574637
 leased_at_utc: '2026-12-06T08:22:04Z'
 heartbeat_at: '2026-12-06T08:22:04Z'
-lease_until: '2026-12-06T14:22:04Z'
-lease_expires_at_utc: '2026-12-06T14:22:04Z'
+lease_until: '2026-12-06T08:59:41Z'
+lease_expires_at_utc: '2026-12-06T08:59:41Z'
 heartbeat_required_minutes: 360
 access: read-write
 max_run_minutes: 90
@@ -108,3 +108,4 @@ reviewer_execution_surface: antigravity
 reviewer_transport: machine/local
 later_publication_assurance: human_audited
 work_order_bootstrap: begin with independent P2 edit_file on clean H; use stable native transport and focused tests
+closed_with_candidate: 435448886d45da154fc833ec4d2207fb725e3abb

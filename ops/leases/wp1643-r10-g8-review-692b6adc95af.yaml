@@ -42,8 +42,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7478966331
 leased_at_utc: '2026-12-07T10:43:00Z'
 heartbeat_at: '2026-12-07T10:43:00Z'
-lease_until: '2026-12-07T16:43:00Z'
-lease_expires_at_utc: '2026-12-07T16:43:00Z'
+lease_until: '2026-12-07T11:06:06Z'
+lease_expires_at_utc: '2026-12-07T11:06:06Z'
 heartbeat_required_minutes: 360
 access: read-only
 max_run_minutes: 90
@@ -103,3 +103,4 @@ nang_tran:
   decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
 work_order_bootstrap: Independent native AGY read-only review of exact r10 candidate, up to four remaining provider requests.
 executor_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479460970
+terminal_artifact: 5317af291f800ced5b6ed6f28ec9e4d3a87ab0c8be153fe6c0dcdefb77136f33

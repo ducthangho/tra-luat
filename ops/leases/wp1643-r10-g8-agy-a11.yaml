@@ -1,0 +1,99 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 10
+plan_hash: dfd051a037c7521f6b153f6cbfcb8659dcb4886ad85ba61ed8cc49e03e079ccd
+packet_issue: 1643
+packet_id: wp1643
+revision: 10
+generation: 8
+lease_id: wp1643-r10-g8-agy-a11
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-neon-medium
+reviewer: google_antigravity
+assurance_target: same_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g8-agy
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+reviewed_sha_required: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-07@db2001243140f49ede9e392fb3f7a2acd51452cb
+spec_path: ops/specs/wp1643-r10.md
+spec_hash: fc83bf45afc8f44a4e9025d25b4f07088d1d838eb5bcdb529fdaa25cd5ab069a
+prompt_path: ops/specs/wp1643-r10.md
+prompt_sha256_required: fc83bf45afc8f44a4e9025d25b4f07088d1d838eb5bcdb529fdaa25cd5ab069a
+write_set: &id001
+- .claude/skills/work-packet/SKILL.md
+effective_write_set: *id001
+write_set_hash: 97e0f376eb8e057bf9c9a3c0d987029eda655764bd895a50a023282dd0fed5fe
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7478966331
+leased_at_utc: '2026-12-07T10:27:45Z'
+heartbeat_at: '2026-12-07T10:27:45Z'
+lease_until: '2026-12-07T16:27:45Z'
+lease_expires_at_utc: '2026-12-07T16:27:45Z'
+heartbeat_required_minutes: 360
+access: read-write
+max_run_minutes: 90
+packet_attempt: 11
+mission_budget:
+  executor_calls_limit: 53
+  total_agent_invocations_limit: 88
+  already_issued_before_order: 44
+  maximum_new_agy_model_requests: 1
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 31
+  coordination_and_audit_max: 4
+  stop_before_additional_request: true
+  max_cloud_minutes: 360
+  antigravity_executor_max: 47
+  review_requests_in_new_cycle: 19
+  request_counting: one debit per actual background model create, including unknown; GET and DELETE do not debit
+acceptance_criteria:
+- Require exactly one added line in the approved SKILL.md relative to 5bb53005 and hash the resulting Git bytes.
+- Run idiom_py_test.py on the resulting commit on Linux and Windows; retain exit codes, independently measured cases and mutation
+  counts.
+- Read-only independent approval on that exact commit before separate publication gates.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back
+  offline to Dispatcher before any push.
+excluded: Lease applies only to the Executor stage of wp1643. Review/land/LIVE require their own authority.
+executor_work_order_id: wp1643-r10-g8-agy-a11
+executor_session_evidence: Native session identifier and model/usage evidence to be recorded on execution.
+previous_attempts: 10
+maximum_attempts_per_packet: 15
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7457454129
+previous_lease_disposition: The previous holder is terminal. Prior review and human publication apply to 5bb53005 only.
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478963564
+completion: Native worktree changes, focused tests, separate read-only AI review on exact SHA. Close or handoff authority before next
+  repair cycle.
+work_order_prompt_sha256: 7b48e73877fd927851d7d1bcbbc63f4b5939634696471de20109a0121b18c640
+upstream_model: gemini-4-neon
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479089232
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: MCR-1642-07 continues the existing size exception for the inherited six-file packet. The new change has exactly one added
+    line in one file.
+  tran_cu: 6 files/+450 from B
+  tran_moi: 6 files/+580 from B including tests, only WP1643
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+later_publication_assurance: human_audited
+work_order_bootstrap: One native edit_file response, exact byte verification and persisted local tool ACK; no second provider create.
+independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7457454129

@@ -1,0 +1,109 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 11
+plan_hash: 4cf0d5e3f902846ea79810d341ff420869732342c7061b361cbca1eb2ccb741f
+packet_issue: 1643
+packet_id: wp1643
+revision: 11
+generation: 9
+lease_id: wp1643-r11-g9-review-692b6adc95af
+role: reviewer
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+model_request: gemini-4-hydrogen-medium
+reviewer: google_antigravity
+assurance_target: same_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1643-g9-review
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 692b6adc95affda515b3b502c63bc02fd6be3d31
+reviewed_sha_required: 692b6adc95affda515b3b502c63bc02fd6be3d31
+immutable_acceptance_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-08@249944b5893eb71095db3079aed3eefd8b014d0f
+spec_path: ops/specs/wp1643-r11.md
+spec_hash: 760b2e090bb13c24cca29ae6b7fbf62e87093c49375fa5c12c5d8b7d14e25c94
+prompt_path: ops/specs/wp1643-r11.md
+prompt_sha256_required: 760b2e090bb13c24cca29ae6b7fbf62e87093c49375fa5c12c5d8b7d14e25c94
+write_set: &id001 []
+effective_write_set: *id001
+write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Codex Dispatcher trien_khai_r2
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7486656395
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7486727973
+leased_at_utc: '2026-12-07T15:26:18Z'
+heartbeat_at: '2026-12-07T15:26:18Z'
+lease_until: '2026-12-07T17:26:18Z'
+lease_expires_at_utc: '2026-12-07T17:26:18Z'
+heartbeat_required_minutes: 360
+access: read-only
+max_run_minutes: 90
+packet_attempt: 11
+mission_budget:
+  executor_calls_limit: 53
+  total_agent_invocations_limit: 89
+  already_issued_before_order: 45
+  remaining_future_four_reserved: 8
+  independent_review_reserved: 32
+  coordination_and_audit_max: 4
+  stop_before_additional_request: false
+  max_cloud_minutes: 360
+  antigravity_executor_max: 47
+  review_requests_in_new_cycle: 20
+  request_counting: one debit per actual background model create, including unknown; GET and DELETE do not debit
+  maximum_new_review_requests: 1
+acceptance_criteria:
+- Require exactly one added line in the approved SKILL.md relative to 5bb53005 and hash the resulting Git bytes.
+- Run idiom_py_test.py on the resulting commit on Linux and Windows; retain exit codes, independently measured cases and mutation
+  counts.
+- Read-only independent approval on that exact commit before separate publication gates.
+handoff: Provide exact candidate head/tree, changed paths/numstat, commands/rc, measured tests/mutations, unresolved gates; hand back
+  offline to Dispatcher before any push.
+excluded: Read-only technical review. No push or publication.
+previous_attempts: 10
+maximum_attempts_per_packet: 15
+prior_executor_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456211483
+previous_lease_disposition: R10 reviewer closed without verdict. One distinct text-only final request for the existing candidate.
+mission_revision_installed_receipt: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7486724342
+completion: Independent exact-SHA technical review. Review paid counter and role scope separate, subsequent human publication gate
+  unchanged.
+work_order_prompt_sha256: 2651836ce6e37053fca3c5f069f0f263198e508ed0a634aa92f35ff5ed214c82
+upstream_model: gemini-4-hydrogen
+provider_cost_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7486656395
+provider_preflight: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7486849268
+budget_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7486656395
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+later_publication_assurance: human_audited
+independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455988727
+executor_model_family: gemini
+executor_execution_surface: antigravity
+executor_transport: machine/local
+writer_lease: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479318049
+reviewer_session_evidence: Fresh head-specific native Hydrogen, separate read-only snapshot and background root interaction.
+reviewed_tree: 8514b139808a421db7c05c964744bd39312a9a94
+reviewer_work_order_id: wp1643-r11-g9-review-692b6adc95af
+review_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479460970
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: MCR-1642-07 continues the existing size exception for the inherited six-file packet. The new change has exactly one added
+    line in one file.
+  tran_cu: 6 files/+450 from B
+  tran_moi: 6 files/+580 from B including tests, only WP1643
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7478900467
+work_order_bootstrap: Antigravity native read-only final review using exactly one Interactions create with preloaded verified evidence
+  and no tools. No repair authority.
+executor_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479460970
+review_budget:
+  maximum_new_model_requests: 1
+  future_executor_reserved: 8

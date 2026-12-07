@@ -1,0 +1,9 @@
+name: Registry journal
+description: Start the job-scoped checkpoint writer and publish its verification key
+inputs:
+  token:
+    description: Read-only token for the previous attempt's job metadata and log
+    required: true
+runs:
+  using: node20
+  main: index.cjs

@@ -1,0 +1,34 @@
+schema_version: 1
+change_request_id: mcr-1642-08
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: Successful one-line candidate and both focused gates already measured. All four technical review requests ended
+  with read calls, without a verdict.
+proposed_changes:
+- For WP1643 only, add exactly one paid Hydrogen technical-review request for the existing candidate; final-answer request
+  has no declared tools.
+- Supply verified evidence, including three final requested source reads, before generation. Accept any evidence-based
+  verdict, including blocked.
+- Leave all Executor limits, eight future slots, other packets, prior evidence, publication and merge gates unchanged.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: unchanged
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 10
+proposed_revision: 11
+old_plan_hash: dfd051a037c7521f6b153f6cbfcb8659dcb4886ad85ba61ed8cc49e03e079ccd
+new_plan_hash: 4cf0d5e3f902846ea79810d341ff420869732342c7061b361cbca1eb2ccb741f
+affected_spec_hashes:
+  wp1643: 760b2e090bb13c24cca29ae6b7fbf62e87093c49375fa5c12c5d8b7d14e25c94
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+source_evidence: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7480031512
+installation: Exact owner approval and fresh read-only bot lease after prior holder release. One paid request only; stop
+  on inconclusive, no publication.

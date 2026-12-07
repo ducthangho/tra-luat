@@ -1,0 +1,51 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1657
+packet_id: WP1634-C
+mission_issue: 1634
+revision: 3
+generation: 1
+lease_id: wp1657-wp1634-c-r3-g1-executor
+role: executor
+provider: codex
+executor: codex
+execution_surface: codex_service
+transport: machine
+model_family: openai
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: human_audited
+reviewer: human
+review_gate: Target only. No reviewer verdict or audit granted. A cross-family reviewer
+  needs a separate authorized, zero-new-cost review lease.
+access: read-write
+granted_by: ducthangho
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7492172062
+recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
+leased_at_utc: '2026-12-07T18:37:50Z'
+heartbeat_at: '2026-12-07T18:37:50Z'
+lease_until: '2026-12-08T00:37:50Z'
+lease_expires_at_utc: '2026-12-08T00:37:50Z'
+branch: agent/wp1634-c-r3
+branch_ownership: exclusive
+base_sha: 5714273f5ba6bb4cc9b6f91e4926eda4aa718117
+start_from_sha: 5714273f5ba6bb4cc9b6f91e4926eda4aa718117
+reviewed_sha_required: 4fd259b0ffbfcd42337aea127d26bdad9961aab0
+spec_path: ops/specs/wp1634-r3.md
+spec_source_oid: a9524655fe6e5a6953172e038bde37b7926bffe9
+spec_ref: refs/heads/ops/wp1634-r3-leases
+spec_blob: ddc5305a9650f8c2a155eb71d1f0efba9d17462e
+spec_hash: 8e54acd61b4fd37eea442d5f1a0ba9161a63a9f103f3c32d06774195766f26a8
+spec_sha256: 8e54acd61b4fd37eea442d5f1a0ba9161a63a9f103f3c32d06774195766f26a8
+prompt_path: ops/specs/wp1634-r3.md
+prompt_sha256_required: 8e54acd61b4fd37eea442d5f1a0ba9161a63a9f103f3c32d06774195766f26a8
+write_set:
+- .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/ci_dang_ky_test.py
+- .github/actions/registry-journal/test.cjs
+- .github/workflows/ci.yml
+write_set_hash: 06a449fd796153a59283a9ef36b362ea28b776d4777c0d25ca8b1e54c333cddb
+holder_checked_at: '2026-12-07T18:36:42.141961+00:00'
+holder_heads: 463
+merge_authorized: false
+paid_model_calls_limit: 0

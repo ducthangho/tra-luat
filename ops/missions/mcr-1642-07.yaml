@@ -1,0 +1,35 @@
+schema_version: 1
+change_request_id: mcr-1642-07
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: CI idiom-ba-ten found exactly one shell snippet in an inherited, published WP1643 documentation file. The prior
+  three-path work order has closed.
+proposed_changes:
+- Use exactly one document and one added line, pinned to the reproduced target bytes.
+- Reclassify one unused review allocation for the required native AGY Executor request without changing total 88 or the
+  eight successor slots. Exact-head independent review uses the remaining review pool.
+- Retain r9 provider, privacy, retention/deletion, token accounting and old evidence. Run only idiom-ba-ten on Linux and
+  Windows locally; publication and merge gates remain separate.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: unchanged
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 9
+proposed_revision: 10
+old_plan_hash: 2129302e4b7e824088309cac4791d57c459b275735a3d7599094d5d38700f80d
+new_plan_hash: dfd051a037c7521f6b153f6cbfcb8659dcb4886ad85ba61ed8cc49e03e079ccd
+affected_spec_hashes:
+  wp1643: fc83bf45afc8f44a4e9025d25b4f07088d1d838eb5bcdb529fdaa25cd5ab069a
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+direction_evidence: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7478752688
+installation: After exact approval, append and read back the install event, recheck all write holders, obtain independent
+  spec review/freeze and fresh bot grant before work. Do not dispatch any paid request on the strength of the previous
+  approval.

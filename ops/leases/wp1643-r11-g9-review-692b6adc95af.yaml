@@ -42,8 +42,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7486727973
 leased_at_utc: '2026-12-07T15:26:18Z'
 heartbeat_at: '2026-12-07T15:26:18Z'
-lease_until: '2026-12-07T17:26:18Z'
-lease_expires_at_utc: '2026-12-07T17:26:18Z'
+lease_until: '2026-12-07T15:38:23Z'
+lease_expires_at_utc: '2026-12-07T15:38:23Z'
 heartbeat_required_minutes: 360
 access: read-only
 max_run_minutes: 90
@@ -107,3 +107,4 @@ executor_handoff: https://github.com/ducthangho/tra-luat/issues/1643#issuecommen
 review_budget:
   maximum_new_model_requests: 1
   future_executor_reserved: 8
+terminal_artifact: 4cdf46581b3c963faa4cda31b6973a9265057ae3a50cf30118a84879f4f70d96

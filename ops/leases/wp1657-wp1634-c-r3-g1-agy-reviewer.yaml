@@ -1,0 +1,54 @@
+schema_version: 2
+packet_issue: 1657
+packet_id: WP1634-C
+mission_issue: 1634
+revision: 3
+generation: 1
+spec_path: ops/specs/wp1634-r3.md
+spec_source_oid: a9524655fe6e5a6953172e038bde37b7926bffe9
+spec_hash: 8e54acd61b4fd37eea442d5f1a0ba9161a63a9f103f3c32d06774195766f26a8
+prompt_path: ops/specs/wp1634-r3.md
+prompt_sha256_required: 8e54acd61b4fd37eea442d5f1a0ba9161a63a9f103f3c32d06774195766f26a8
+base_sha: 5714273f5ba6bb4cc9b6f91e4926eda4aa718117
+reviewed_sha_required: 4fd259b0ffbfcd42337aea127d26bdad9961aab0
+review_class: sensitive
+effective_review_class: sensitive
+granted_by: ducthangho
+event: review_lease_granted
+lease_id: wp1657-wp1634-c-r3-g1-agy-reviewer
+role: reviewer
+provider: google_antigravity
+reviewer: google_antigravity
+model_family: claude
+requested_model: claude-opus-5-5-high
+execution_surface: antigravity
+transport: machine/local
+executor: codex
+executor_model_family: openai
+executor_execution_surface: codex_service
+executor_transport: machine
+assurance_target: cross_approved
+access: read-only
+write_set: []
+branch_ownership: none
+work_order_id: wp1634-r3-agy-claude-4-heads
+all_orders_model_calls_limit: 1
+additional_ai_cost_limit: 0
+source_package_sha256: 64ac6313cf73e314d298c5c083bb2a2f4dbba81c05f320a45cbd6606acd1a853
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634
+grant_evidence_body_sha256: cdd69c103c6852525a1de1eb2ca85fc58ee2352e72f1bde939935fb51e1c9853
+handoff_issue: https://github.com/ducthangho/tra-luat/issues/1657
+handoff_body_sha256: f0b670f814d1f6e46e18894843f97c8189034a46540e65dd764754ac5744150b
+recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
+leased_at_utc: '2026-12-07T19:04:00Z'
+lease_expires_at_utc: '2026-12-08T00:37:50Z'
+prohibited_actions:
+- edit_product_code
+- push
+- merge
+- launch_hosted_probe
+- spend_additional_ai_budget
+annex:
+  reviewed_sha_required: d2e7a887f18815226569df612d91f7e8aa584bb6
+  base_sha: 4fd259b0ffbfcd42337aea127d26bdad9961aab0
+  separate_verdict: true

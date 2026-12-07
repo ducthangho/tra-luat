@@ -3753,8 +3753,15 @@ def main(argv):
     viec = ([(co_ten(chay_dot_bien), d) for d in DOT_BIEN] + [(co_ten(chay_dot_bien_test), d) for d in DOT_BIEN_TEST]
             + [(co_ten(chay_dot_bien_dk), d) for d in DOT_BIEN_DK])   # kế hoạch ĐỘC LẬP (review lượt 5 F3b/F3c)
     ten_kh = [d[0] for _, d in viec]
-    kq_a3, kq_db_a3, kq_tk = chay_theo_che_do(che_do, lambda: [(ten, *chay_ca_a3(ten)) for ten in CA],
-                                              lambda: chay_vong_dot_bien(n, list(viec)), chay_tu_kiem)   # bản sao: hàm bị kiểm không đổi được kế hoạch của người gọi
+    if os.environ.pop("WP1634_NATIVE", "") == "1":
+        from registry_journal import Client, native_results
+        journal = Client.from_env()
+        os.environ.pop("WP1634_ENDPOINT")
+        os.environ.pop("WP1634_SESSION")
+        kq_a3, kq_db_a3, kq_tk = native_results(sys.modules[__name__], che_do, n, journal)
+    else:
+        kq_a3, kq_db_a3, kq_tk = chay_theo_che_do(che_do, lambda: [(ten, *chay_ca_a3(ten)) for ten in CA],
+                                                  lambda: chay_vong_dot_bien(n, list(viec)), chay_tu_kiem)   # bản sao: hàm bị kiểm không đổi được kế hoạch của người gọi
     kq_db = [x[:3] for x in kq_db_a3]   # danh sách CŨ, đúng hình base
     print("".join(f"[{dong}]\n" for _, rc, dong, _, _ in kq_a3 if rc), end="")
     kc = tinh_ket_cuc(che_do, list(CA), ten_kh, [(d[0], d[4]) for d in TU_KIEM], [(t, rc, tt, qs) for t, rc, _, tt, qs in kq_a3],

@@ -43,8 +43,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issue
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7478966331
 leased_at_utc: '2026-12-07T10:27:45Z'
 heartbeat_at: '2026-12-07T10:27:45Z'
-lease_until: '2026-12-07T16:27:45Z'
-lease_expires_at_utc: '2026-12-07T16:27:45Z'
+lease_until: '2026-12-07T10:41:04Z'
+lease_expires_at_utc: '2026-12-07T10:41:04Z'
 heartbeat_required_minutes: 360
 access: read-write
 max_run_minutes: 90
@@ -97,3 +97,4 @@ reviewer_transport: machine/local
 later_publication_assurance: human_audited
 work_order_bootstrap: One native edit_file response, exact byte verification and persisted local tool ACK; no second provider create.
 independent_reviewer_verdict: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7457454129
+terminal_artifact: 692b6adc95affda515b3b502c63bc02fd6be3d31

@@ -1,0 +1,131 @@
+mission_issue: 1634
+revision: 6
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+sequence:
+- A
+- B
+- C
+packets:
+  A:
+    packet_id: wp1655
+    issue: 1655
+    prior_alias: WP1634-A
+    depends_on: []
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1655-close-classes-r5.md
+    spec_sha256: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+    head: 12b315d2b0737e9bd7bf13226096f56e007d11c2
+    tree: 00a94c91fdfbba8cf7a1ca03f6123ecffeadfdf1
+    write_set:
+    - .github/actions/registry-journal/action.yml
+    - .github/actions/registry-journal/index.cjs
+    revision: 5
+    generation: 3
+  B:
+    packet_id: wp1656
+    issue: 1656
+    prior_alias: WP1634-B
+    depends_on:
+    - wp1655
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1656-close-classes-r6.md
+    spec_sha256: e3ad4839eb7e1fbfe54f3ff7df26ec305e25f1b48f5dd79dea46b1b56c1cc030
+    head: db545b3aabf472bb7ae007cba7119c2a9b0f05ff
+    tree: 49ef131713bf37403d68311fa3d8bd6f74b4d6fb
+    write_set:
+    - ops/ci_provenance_test.py
+    - ops/registry_journal.py
+    - ops/cloud_agent_creds_test.py
+    revision: 6
+    generation: 5
+  C:
+    packet_id: wp1657
+    issue: 1657
+    prior_alias: WP1634-C
+    depends_on:
+    - wp1656
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1657-close-classes-r6.md
+    spec_sha256: 0a3f4b99002501c4e091bfdcaad4d6bc4ca00f420549d2c830c98f79883ca1bb
+    head: c5919a5419ccf25e56250d6413797589571bfd1f
+    tree: cea2a24de019b4690451b93b2afe79b948a44fe0
+    write_set:
+    - .claude/dev/chay-cong-windows_test.ps1
+    - .claude/dev/ci_dang_ky_test.py
+    - .github/actions/registry-journal/test.cjs
+    - .github/workflows/ci.yml
+    - ops/ci_duong_nhanh_test.py
+    revision: 6
+    generation: 9
+source_holding_ref: refs/heads/ops/wp1634-readiness-spec
+existing_writer_leases_at_start: 0
+new_ai_usd: 0
+no_p3_waiver: true
+allow_public_merge: false
+allow_rollout: false
+posture: Private rehearsal of descendants permitted. No formal integration of a dependent before predecessor acceptance/integration under protocol
+  section 5. Refresh descendant parent and tree once before exact-head certification. No force push. Retain prior reviews and public history.
+circuit_breaker: A/B connector reported exhausted. Do not send to the old heads. Only actual receipt after quota reset on the final exact head
+  counts; no top-up. C old connector does not cover changed H.
+ledger: No generation resets repository call limits, reviews remaining, same-failure or previously spent. Before each billable/metered work order
+  verify included quota/no extra USD and packet counters. On E2 stop only the affected operation.
+schema_version: 1
+mission_id: gh-1634
+supersedes_revision: 5
+change_request: mcr-1634-06
+objective: Close every current and new P0/P1/P2/P3 across the three packets, prepare merge according to the repository rules, with no merge/rollout.
+acceptance_criteria:
+- All fourteen original findings accounted for with one previous stable slug each and every sibling checked.
+- Independent review on final exact heads, zero open P0/P1/P2/P3. No waived P3.
+- Each packet satisfies applicable M3/M9, M5, M6, exact K3/K4, CI provenance and K0–K7/K2b, plus its integration dependencies before ready.
+risk: sensitive
+requires_live: false
+previous:
+  mission_issue: 1634
+  revision: 5
+  latest_spec_commit: d78b36b571391e303461172e0da241970b542cb0
+  decision: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7522173494
+  prior_plan_hash: null
+  note: Previous r5 bound three spec blobs through its exact commit and ZIP. No canonical r5 plan-hash field is in the readback; do not manufacture
+    a prior approved plan hash. The new full projection is separately hashed.
+envelope:
+  max_packets: 3
+  max_successor_depth: 5
+  max_attempts_per_packet: 3
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 30
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    new_ai_cost_usd: 0
+    paid_topups: 0
+    reserved_for_other_missions: 0
+    codex_review_call_ceiling_per_packet: ADR-0055 (10), counting established history; extra effort tied to convergence under section 12
+    review_surface: AGY native Claude, included quota only
+    hosted_canary_additional_dispatch: 0
+envelope_interpretation: '§3.1 defaults act only as outer limits when no stricter earlier grant exists. Not a fresh allocation: carry all past
+  consumption and apply the lower of the prior binding and each stated limit. If no usable balance is demonstrable, no call and an E2 decision
+  only for the affected operation. No extra authority to purchase, rerun a canary or charge other missions. Existing scheduled/automatic CI is
+  tracked under the repository CI definitions.'
+policy: 'Keep the written dependency gate: B writer after A integrated, C writer after B integrated. Read-only/off-checkout rehearsal may be performed
+  early. Owner has not authorized merging a public PR, even to integration. At the first real merge stop and report the exact eligible head; do
+  not create a disconnected replacement lane.'
+spec_commit_ref: refs/heads/ops/wp1634-close-classes-spec
+plan_hash: 960181ce51e55ea3336db71ee8b8613a8e02894a3e0804385c9999c503a86cc9

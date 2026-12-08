@@ -23,8 +23,8 @@ grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-
 recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
 leased_at_utc: '2026-12-08T18:18:02Z'
 heartbeat_at: '2026-12-08T18:18:02Z'
-lease_until: '2026-12-08T19:48:02Z'
-lease_expires_at_utc: '2026-12-08T19:48:02Z'
+lease_until: '2026-12-08T18:38:35Z'
+lease_expires_at_utc: '2026-12-08T18:38:35Z'
 branch: agent/wp1634-a-r3
 branch_ownership: exclusive
 base_sha: a9524655fe6e5a6953172e038bde37b7926bffe9
@@ -59,5 +59,7 @@ reviewer_execution_surface: antigravity
 reviewer_transport: machine/local
 default_branch_merge_authorized: false
 private_worktree_only: true
-scope: The two A files in write_set. Stop before remote code publication. One remaining END-evidence class, preserve three
-  closures. Attempt 3 of 3.
+scope: The two A files in write_set. Stop before remote code publication. One remaining END-evidence class, preserve three closures. Attempt 3
+  of 3.
+closed_at_utc: '2026-12-08T18:38:35Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7527149640

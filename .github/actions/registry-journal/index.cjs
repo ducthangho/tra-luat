@@ -291,9 +291,10 @@ class Journal {
         return {reuse:null};
       } catch (error) { this.active.delete(unit.key); throw error; }
     }
-    // Keep a typed failure and its output digest when the sidecar cannot be verified.
-    if (result && !safeResult(result) && result.grade!==unit.expected && Number.isSafeInteger(result.rc) &&
-        typeof result.native==='string' && result.native.length<=65536 && sha(result.native)===result.sidecar_sha256) {
+    // Auxiliary evidence can be discarded only for a declared non-green with both fields present.
+    if (op === 'end' && result && typeof result==='object' && result.grade!==unit.expected &&
+        Object.hasOwn(result,'native') && Object.hasOwn(result,'sidecar_sha256') &&
+        (result.native!==null || result.sidecar_sha256!==null) && !safeResult(result)) {
       result={...result,native:null,sidecar_sha256:null};
     }
     if (op !== 'end' || this.active.get(unit.key) !== JSON.stringify(unit) || !safeResult(result)) throw Error('invalid terminal event');

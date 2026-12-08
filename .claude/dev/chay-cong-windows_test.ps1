@@ -419,6 +419,8 @@ for j, job in d["jobs"].items():
     v = job.get("timeout-minutes") if isinstance(job, dict) else None
     if type(v) is int and v > 0:
         tran.append(v)
+    elif j == "gate-registry" and v == "${{ matrix.os == 'windows-latest' && 180 || 150 }}":
+        tran.append(180)
     elif type(v) is str and v == BIEU_THUC_WINDOWS_240:
         tran.append(240)
     else:
@@ -453,6 +455,8 @@ print(max(tran))
         @{ ten = 'nguyen-150'; v = '150'; phut = 150 },
         @{ ten = 'nguyen-240'; v = '240'; phut = 240 },
         @{ ten = 'bieu-thuc-dong-bang'; v = $bt; phut = 240 },
+        @{ ten = 'registry-180'; job = 'gate-registry'; v = '${{ matrix.os == ''windows-latest'' && 180 || 150 }}'; phut = 180 },
+        @{ ten = '180-sai-job'; v = '${{ matrix.os == ''windows-latest'' && 180 || 150 }}'; phut = $null },
         @{ ten = 'float-240.0'; v = '240.0'; phut = $null },
         @{ ten = 'bool-true'; v = 'true'; phut = $null },
         @{ ten = 'chuoi-so-240'; v = '"240"'; phut = $null },
@@ -464,7 +468,8 @@ print(max(tran))
     )
     foreach ($b in $bienThe) {
         $tep = Join-Path $d ("ci-" + $b.ten + ".yml")
-        Set-Content -LiteralPath $tep -Encoding utf8NoBOM -Value ("jobs:`n  gate-x:`n    timeout-minutes: " + $b.v + "`n  gate-y:`n    timeout-minutes: 10`n")
+        $job = if ($b.ContainsKey('job')) { $b.job } else { 'gate-x' }
+        Set-Content -LiteralPath $tep -Encoding utf8NoBOM -Value ("jobs:`n  ${job}:`n    timeout-minutes: " + $b.v + "`n  gate-y:`n    timeout-minutes: 10`n")
         $r = & $DocTran $tep
         if ($null -eq $b.phut) {
             if ($r -is [int]) { throw "bien the $($b.ten) phai bi TU CHOI, lai doc ra $r phut" }

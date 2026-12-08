@@ -1056,7 +1056,10 @@ jobs:
       matrix:
         os: ${{ fromJson(needs.chuan-bi.outputs.os) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 180 || 150 }}
+    permissions:
+      actions: read
+      contents: read
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: "1"
@@ -1083,6 +1086,8 @@ jobs:
           echo "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6 vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua cài Ruff 0.15.15 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua Registry journal selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua Registry journal vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua test registry (phạm vi + các bộ chưa được nối) vi diff chi gom ops/{land,leases,reviews,specs}/**"
       # Vì sao cài trước phép test đầu tiên (G5/T6): xem job `gate`.
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
@@ -1114,9 +1119,21 @@ jobs:
       # ops/reviews/** là hiện vật review bất biến, không phải mã sống để CI chạy.
       # #643 (CI-REGISTRY-DOT-BIEN-THEO-DIFF): N=2; ba biến sự kiện/diff cho kế hoạch chế độ (vòng đột biến
       # `nhanh_don_duoc` chỉ chạy khi diff chạm vùng của nó). Qua `env:`, KHÔNG nội suy vào `run`; chốt M4 so từng chữ.
+      - name: Registry journal selftest
+        if: ${{ (matrix.os != 'windows-latest' || vars.WP1634_JOURNAL_ENABLED == '1') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        run: node .github/actions/registry-journal/test.cjs
+      - name: Registry journal
+        if: ${{ vars.WP1634_JOURNAL_ENABLED == '1' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        uses: ./.github/actions/registry-journal
+        with:
+          token: ${{ github.token }}
+        env:
+          WP1634_MATRIX: ${{ matrix.os }}
+          WP1634_RUNNER_ENVIRONMENT: ${{ runner.environment }}
       - name: test registry (phạm vi + các bộ chưa được nối)
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         env:
+          WP1634_REQUIRED: ${{ vars.WP1634_JOURNAL_ENABLED == '1' && '1' || '0' }}
           CI_DANG_KY_WORKERS: "2"
           CI_DANG_KY_SU_KIEN: ${{ github.event_name }}
           CI_DANG_KY_GOC: ${{ github.event.pull_request.base.sha || github.event.before }}

@@ -166,16 +166,21 @@ class Journal {
     Object.assign(this,{cache,scope,attempt,signing,previous});
     this.active = new Map();
     this.requests = new Map();
+    this.timestamps = new Map();
     this.finished = new Map();
     this.planning = new Set();
     this.plans = new Map();
   }
   key(a, unit, phase) { return 'wp1634-v1-' + this.scope + '-' + a + '-' + unit.key + '-' + phase; }
-  async event(a, unit, phase, result, inherited) {
-    const record = {scope:this.scope,attempt:a,at:new Date().toISOString(),unit,phase,result,inherited};
-    const body = JSON.stringify(record);
-    const sig = crypto.sign(null,Buffer.from(body),this.signing).toString('base64');
-    await this.cache.put(this.key(a,unit,phase),JSON.stringify({body,sig}));
+  async write(key, record) {
+    // A retry after a lost ACK must produce identical signed bytes for the immutable key.
+    if (!this.timestamps.has(key)) this.timestamps.set(key,new Date().toISOString());
+    const body=JSON.stringify({...record,at:this.timestamps.get(key)});
+    const sig=crypto.sign(null,Buffer.from(body),this.signing).toString('base64');
+    await this.cache.put(key,JSON.stringify({body,sig}));
+  }
+  event(a, unit, phase, result, inherited) {
+    return this.write(this.key(a,unit,phase),{scope:this.scope,attempt:a,unit,phase,result,inherited});
   }
   async read(unit) {
     if (unit.kind === 'suite' && unit.name === 'ops/ci_provenance_test.py') return null;
@@ -227,23 +232,21 @@ class Journal {
     await this.manifest('carry',[...carry.values()].sort((x,y)=>x.unit.key.localeCompare(y.unit.key)));
     this.carry=carry;
   }
-  async manifest(kind, inventory) {
-    const body = JSON.stringify({scope:this.scope, attempt:this.attempt, at:new Date().toISOString(), kind, inventory});
-    const sig = crypto.sign(null,Buffer.from(body),this.signing).toString('base64');
-    await this.cache.put('wp1634-v1-' + this.scope + '-' + this.attempt + '-' + kind,JSON.stringify({body,sig}));
+  manifest(kind, inventory) {
+    const key='wp1634-v1-' + this.scope + '-' + this.attempt + '-' + kind;
+    return this.write(key,{scope:this.scope,attempt:this.attempt,kind,inventory});
   }
   handle(data) {
     const id = data.request_id;
     if (!/^[a-f0-9]{32}$/.test(id)) throw Error('invalid request id');
     const digest = sha(JSON.stringify(data));
-    const previous = this.requests.get(id);
-    if (previous) {
-      if (previous.digest !== digest) throw Error('request collision');
-      return previous.promise;
+    const request = this.requests.get(id) || {digest};
+    if (request.digest !== digest) throw Error('request collision');
+    if (!request.promise) {
+      request.promise=this.process(data).catch(error=>{request.promise=null; throw error;});
+      this.requests.set(id,request);
     }
-    const promise = this.process(data);
-    this.requests.set(id,{digest,promise});
-    return promise;
+    return request.promise;
   }
   async process({op,unit,result,kind,units}) {
     if (!this.carry) throw Error('remote carry not confirmed');
@@ -257,7 +260,8 @@ class Journal {
         if (units.some(u=>u.kind==='CA' || !names.has(u.kind+'/'+u.name))) throw Error('unknown mutation dependency');
       }
       this.planning.add(kind);
-      await this.manifest(kind, units);
+      try { await this.manifest(kind, units); }
+      catch (error) { this.planning.delete(kind); throw error; }
       if (kind === 'adjustments') {
         const superseded=new Set(units.map(u=>u.kind+'/'+u.name));
         for (const [key,raw] of this.plans.get('native')) {
@@ -273,16 +277,24 @@ class Journal {
       throw Error('unit outside submitted inventory');
     if (op === 'begin') {
       if (this.active.has(unit.key) || this.finished.has(unit.key)) throw Error('unit has already been dispatched');
-      this.active.set(unit.key,JSON.stringify(unit));
-      const prior = await this.read(unit);
-      if (prior) {
-        await this.event(this.attempt,unit,'end',prior.result,prior.source);
-        this.finished.set(unit.key,true);
-        this.active.delete(unit.key);
-        return {reuse:prior.result,source_attempt:prior.source};
-      }
-      await this.event(this.attempt,unit,'start',null,null);
-      return {reuse:null};
+      this.active.set(unit.key,null);
+      try {
+        const prior = await this.read(unit);
+        if (prior) {
+          await this.event(this.attempt,unit,'end',prior.result,prior.source);
+          this.finished.set(unit.key,true);
+          this.active.delete(unit.key);
+          return {reuse:prior.result,source_attempt:prior.source};
+        }
+        await this.event(this.attempt,unit,'start',null,null);
+        this.active.set(unit.key,JSON.stringify(unit));
+        return {reuse:null};
+      } catch (error) { this.active.delete(unit.key); throw error; }
+    }
+    // Keep a typed failure and its output digest when the sidecar cannot be verified.
+    if (result && !safeResult(result) && result.grade!==unit.expected && Number.isSafeInteger(result.rc) &&
+        typeof result.native==='string' && result.native.length<=65536 && sha(result.native)===result.sidecar_sha256) {
+      result={...result,native:null,sidecar_sha256:null};
     }
     if (op !== 'end' || this.active.get(unit.key) !== JSON.stringify(unit) || !safeResult(result)) throw Error('invalid terminal event');
     await this.event(this.attempt,unit,'end',result,null);
@@ -309,17 +321,38 @@ async function signedRecord(...args) { return (await recordState(...args)).doc ?
 async function inspect(cache, scope, attempt, issuer) {
   const root='wp1634-v1-'+scope+'-'+attempt+'-';
   const manifests={}, rows=[];
-  for (const kind of ['identity','suite','native','adjustments']) {
+  for (const kind of ['identity','suite','native','adjustments','carry']) {
     const doc=await signedRecord(cache,root+kind,issuer,scope,attempt,maxInventory);
     manifests[kind]=doc?.kind === kind ? doc.inventory : null;
   }
-  const declared=new Map();
-  for (const u of [...(manifests.suite || []), ...(manifests.native || []), ...(manifests.adjustments || [])])
-    declared.set(u.kind+'/'+u.name,u);
-  for (const u of declared.values()) {
+  const declared=new Map(), replaced=new Map(), carried=new Map();
+  for (const entry of (manifests.carry||[])) {
+    if (entry && validUnit(entry.unit) && isGreen(entry.unit,entry.result) &&
+        Number.isSafeInteger(entry.source) && entry.source>0 && entry.source<attempt) {
+      carried.set(entry.unit.key,entry);
+    }
+  }
+  for (const u of [...(manifests.suite || []), ...(manifests.native || []), ...(manifests.adjustments || [])]) {
     if (!validUnit(u)) throw Error('invalid unit in signed inventory');
-    const end=await signedRecord(cache,root+u.key+'-end',issuer,scope,attempt);
-    const start=await signedRecord(cache,root+u.key+'-start',issuer,scope,attempt);
+    const name=u.kind+'/'+u.name;
+    const old=declared.get(name);
+    if (old && old.key!==u.key) replaced.set(old.key,old);
+    declared.set(name,u);
+  }
+  for (const {unit} of carried.values()) {
+    const name=unit.kind+'/'+unit.name, current=declared.get(name);
+    if (!current) declared.set(name,unit);
+    else if (current.key!==unit.key) replaced.set(unit.key,unit);
+  }
+  for (const u of declared.values()) {
+    const endState=await recordState(cache,root+u.key+'-end',issuer,scope,attempt);
+    const startState=await recordState(cache,root+u.key+'-start',issuer,scope,attempt);
+    const end=endState.doc,start=startState.doc;
+    const entry=carried.get(u.key);
+    if (entry && JSON.stringify(entry.unit)===JSON.stringify(u) && endState.absent && startState.absent) {
+      rows.push({unit:u,status:'carried',result:null,start:null,end:null,source_attempt:entry.source});
+      continue;
+    }
     const same = (r,phase) => r?.phase === phase && JSON.stringify(r.unit) === JSON.stringify(u);
     const result=same(end,'end') && safeResult(end.result) ? end.result : null;
     const status=result ? (isGreen(u,result) ? (end.inherited ? 'reused' : 'passed') :
@@ -327,7 +360,8 @@ async function inspect(cache, scope, attempt, issuer) {
     rows.push({unit:u, status, result, start:same(start,'start')?start.at:null, end:result?end.at:null,
       source_attempt:result?end.inherited:null});
   }
-  return {scope,attempt,manifests:{identity:manifests.identity,suite:manifests.suite?.length??null,native:manifests.native?.length??null},rows};
+  for (const u of replaced.values()) rows.push({unit:u,status:'superseded',result:null,start:null,end:null,source_attempt:null});
+  return {scope,attempt,manifests:{identity:manifests.identity,suite:manifests.suite?.length??null,native:manifests.native?.length??null,adjustments:manifests.adjustments?.length??null,carry:manifests.carry?.length??null},rows};
 }
 
 async function serve() {
@@ -384,7 +418,7 @@ async function main() {
   child.unref();
   console.log('::add-mask::'+info.secret);
   console.log('WP1634_ISSUER '+info.scope+' '+info.attempt+' '+info.publicKey);
-  fs.appendFileSync(process.env.GITHUB_ENV,'WP1634_ENDPOINT='+info.port+'\nWP1634_SESSION='+info.secret+'\n');
+  fs.appendFileSync(process.env.GITHUB_OUTPUT,'endpoint='+info.port+'\nsession='+info.secret+'\n');
 }
 if (require.main === module) main().catch(() => {console.error('Registry journal startup failed'); process.exitCode=1;});
 module.exports={Cache, Journal, previousIssuer, isGreen, safeResult, inspect, ver};

@@ -4,6 +4,11 @@ inputs:
   token:
     description: Read-only token for the previous attempt's job metadata and log
     required: true
+outputs:
+  endpoint:
+    description: Job-local registry listener endpoint for the registry step
+  session:
+    description: Masked session value for the registry step
 runs:
   using: node20
   main: index.cjs

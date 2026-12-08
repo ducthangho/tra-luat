@@ -16,8 +16,8 @@ review_class: sensitive
 effective_review_class: sensitive
 assurance_target: human_audited
 reviewer: human
-review_gate: Target only. No reviewer verdict or audit granted. A cross-family reviewer
-  needs a separate authorized, zero-new-cost review lease.
+review_gate: Target only. No reviewer verdict or audit granted. A cross-family reviewer needs a separate authorized, zero-new-cost
+  review lease.
 access: read-write
 granted_by: ducthangho
 grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7492172062
@@ -47,3 +47,4 @@ holder_checked_at: '2026-12-07T18:36:42.141961+00:00'
 holder_heads: 463
 merge_authorized: false
 paid_model_calls_limit: 0
+da_bi_thay_the: wp1655-wp1634-a-r5-g3-executor

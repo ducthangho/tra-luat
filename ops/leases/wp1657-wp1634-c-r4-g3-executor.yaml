@@ -75,3 +75,4 @@ product_write_set:
 - .github/actions/registry-journal/test.cjs
 - .github/workflows/ci.yml
 - ops/ci_duong_nhanh_test.py
+da_bi_thay_the: wp1657-wp1634-c-r4-g6-executor

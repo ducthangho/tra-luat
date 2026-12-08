@@ -23,8 +23,8 @@ grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-
 recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
 leased_at_utc: '2026-12-08T10:53:26Z'
 heartbeat_at: '2026-12-08T10:53:26Z'
-lease_until: '2026-12-08T12:53:26Z'
-lease_expires_at_utc: '2026-12-08T12:53:26Z'
+lease_until: '2026-12-08T12:20:29Z'
+lease_expires_at_utc: '2026-12-08T12:20:29Z'
 branch: local/wp1634-c-windows-skip-integration
 branch_ownership: exclusive
 base_sha: 9f784ca579cd0aeb7d9b0501b3e9c5b34e48daba
@@ -56,3 +56,5 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7
 source_package_sha256: e1ef87e46153a2527c7631a2df9585f213ac31e03038de1a8287df8f4d3450bd
 additional_ai_cost_limit: 0
 publish_product_authorized: false
+closed_at_utc: '2026-12-08T12:20:29Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7516716663

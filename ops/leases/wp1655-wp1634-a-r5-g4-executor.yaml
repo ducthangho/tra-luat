@@ -1,0 +1,63 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1655
+packet_id: wp1655
+mission_issue: 1634
+revision: 5
+generation: 4
+lease_id: wp1655-wp1634-a-r5-g4-executor
+role: executor
+provider: codex
+executor: codex
+execution_surface: codex_service
+transport: machine
+model_family: openai
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+reviewer: google_antigravity
+review_gate: Separate read-only exact-head AGY K4 and required human E5 gate remain outstanding.
+access: read-write
+granted_by: ducthangho
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7524543105
+recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
+leased_at_utc: '2026-12-08T18:18:02Z'
+heartbeat_at: '2026-12-08T18:18:02Z'
+lease_until: '2026-12-08T19:48:02Z'
+lease_expires_at_utc: '2026-12-08T19:48:02Z'
+branch: agent/wp1634-a-r3
+branch_ownership: exclusive
+base_sha: a9524655fe6e5a6953172e038bde37b7926bffe9
+start_from_sha: 765b1c685e578a23e1f05b9f9326645ab7a73601
+reviewed_sha_required: 765b1c685e578a23e1f05b9f9326645ab7a73601
+spec_path: ops/specs/wp1655-close-classes-r5.md
+spec_source_oid: 05fc03cf702f08a82ec398beba504a2deb3ee330
+spec_ref: refs/heads/ops/wp1634-close-classes-spec@05fc03cf702f08a82ec398beba504a2deb3ee330
+spec_blob: 16bf359a500a963ad0ab8823f7aa8a2643eea388
+spec_hash: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+spec_sha256: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+prompt_path: ops/specs/wp1655-close-classes-r5.md
+prompt_sha256_required: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+write_set:
+- .github/actions/registry-journal/action.yml
+- .github/actions/registry-journal/index.cjs
+write_set_hash: 891c090546b4e7c5e19199396799279f7d637a6371a84f7c92c4c54ef3b348a6
+holder_checked_at: '2026-12-08T18:16:41.088763+00:00'
+holder_heads: 478
+merge_authorized: false
+paid_model_calls_limit: 0
+prior_alias: WP1634-A
+thay_the_cho: wp1655-wp1634-a-r5-g3-executor
+work_order_id: wp1655-r5-g4-fix-765b1c685e57
+grant_evidence_body_sha256: b8f5e81c500b46615e8e7fa7d99c01f66b5a9f981b610fd2f8df30951e4adf59
+handoff_issue: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7526564663
+handoff_body_sha256: ca08192af807ce6f977976dd18bcecbf74af3bbcc364d2219783499a0f89aa8a
+reviewed_tree_required: 75519bd2fb716ca26f09a864a3abaa72f8c0538b
+holder_fence_sha256: d2835f8409c595e0c6be2b50b13225cd324b564a623994060374c56d83864d25
+reviewer_model_family: claude
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+default_branch_merge_authorized: false
+private_worktree_only: true
+scope: The two A files in write_set. Stop before remote code publication. One remaining END-evidence class, preserve three
+  closures. Attempt 3 of 3.

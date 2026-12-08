@@ -62,3 +62,4 @@ private_worktree_only: true
 scope: The two A files in write_set. Stop before remote code publication. Four historical A findings.
 closed_at_utc: '2026-12-08T17:23:49Z'
 closure_evidence: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7525081978
+da_bi_thay_the: wp1655-wp1634-a-r5-g4-executor

@@ -41,7 +41,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7
 handoff_body_sha256: f5cbc20dfb6f8082b478bf8562f1bd0784aebce2746ef6bdb2686e82ceaf3bca
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-08T17:23:49Z'
-lease_expires_at_utc: '2026-12-08T18:53:49Z'
+lease_expires_at_utc: '2026-12-08T18:15:30Z'
 prohibited_actions:
 - edit_product_code
 - push
@@ -58,3 +58,5 @@ spec_ref: refs/heads/ops/wp1634-close-classes-spec@05fc03cf702f08a82ec398beba504
 private_prompt_sha256: f72b04abfb7b18326af935ac7b3576ed46d3add0324054c1db370ff5b6d22298
 scope: One independent code-level read-only review on the sealed A head under ADR-0060 and ADR-0068, with no additional AI cost.
 prior_alias: WP1634-A
+closed_at_utc: '2026-12-08T18:15:30Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7526509811

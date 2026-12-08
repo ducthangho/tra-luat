@@ -41,7 +41,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7
 handoff_body_sha256: 5d169c8520bed5f7f47c8d06043939543f06cf331534c862fb4a0292f925d233
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-08T15:49:42Z'
-lease_expires_at_utc: '2026-12-08T17:49:42Z'
+lease_expires_at_utc: '2026-12-08T16:16:19Z'
 prohibited_actions:
 - edit_product_code
 - push
@@ -57,3 +57,5 @@ spec_blob: 9edd226441a8dc9dcb87ac7cc178bb335f31b1e3
 spec_ref: refs/heads/ops/wp1634-readiness-spec@d78b36b571391e303461172e0da241970b542cb0
 private_prompt_sha256: 610589c4f6edd6a4b89e310860ec2b5c3bcba75a1e299bc3b355816abd43953f
 scope: One independent exact-head K4 review for WP1634-A. No product writes.
+closed_at_utc: '2026-12-08T16:16:19Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7523145512

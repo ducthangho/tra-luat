@@ -41,7 +41,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7
 handoff_body_sha256: 8f35d0ada637de88f1e8cac1b9108d1c00007844245c4374301af966c9e0940a
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-08T15:49:42Z'
-lease_expires_at_utc: '2026-12-08T17:49:42Z'
+lease_expires_at_utc: '2026-12-08T16:16:19Z'
 prohibited_actions:
 - edit_product_code
 - push
@@ -57,3 +57,5 @@ canonical_admission_base: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
 reviewed_tree_required: cea2a24de019b4690451b93b2afe79b948a44fe0
 spec_sha256_required: 7d932fb00b775f40684123e81cb27be6e17b2cc1c5e2de50034e3b7bba10731d
 private_prompt_sha256: dc5c88a79a42062e7d34b60e2ce8792ff52eba88f31a99a2b0b10c76c1c04c60
+closed_at_utc: '2026-12-08T16:16:19Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7523145511

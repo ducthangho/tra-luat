@@ -114,6 +114,13 @@ _SUITE_SKIP = re.compile(
 
 
 _DEFERRED_BY_SUITE = {
+    "ops/canh_tuoi_audit_test.py": re.compile(
+        r"^HOP_DONG_B1A: hinh \d+/\d+ · ngu nghia \d+/\d+ · ghim \d+/\d+ · khoi_ma khong_co_trong_cay$", re.M
+    ),
+    "ops/cloud_agent_creds_test.py": re.compile(
+        r"^\[BO QUA (?:[a-h]|p3[abcs]|pd)\d+_\w+: [^\r\n]+\]$", re.M
+    ),
+    "ops/gate_output_doi_chieu_test.py": re.compile(r"^BO QUA chi-POSIX: \w+(?:, \w+)*$", re.M),
     ".claude/hooks/pretooluse_guard_test.py": re.compile(
         r"^TONG: CA \d+/\d+ dat · DOT BIEN [1-9]\d* muc KHONG DO TREN WINDOWS\b", re.M
     ),

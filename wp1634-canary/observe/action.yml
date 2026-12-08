@@ -1,0 +1,9 @@
+name: Inspect prior unit receipts
+description: Validate first-attempt records with the job-scoped Results token
+inputs:
+  token:
+    description: Read-only Actions metadata and job logs
+    required: true
+runs:
+  using: node20
+  main: index.cjs

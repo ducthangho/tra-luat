@@ -1,0 +1,77 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1657
+packet_id: WP1634-C
+mission_issue: 1634
+revision: 4
+generation: 3
+lease_id: wp1657-wp1634-c-r4-g3-executor
+role: executor
+provider: codex
+executor: codex
+execution_surface: codex_service
+transport: machine
+model_family: openai
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+reviewer: google_antigravity
+review_gate: Independent review at each exact head. Owner E5 audit and promotion measured separately.
+access: read-write
+granted_by: ducthangho
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7500979746
+recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
+leased_at_utc: '2026-12-08T01:32:55Z'
+heartbeat_at: '2026-12-08T01:32:55Z'
+lease_until: '2026-12-08T06:41:39Z'
+lease_expires_at_utc: '2026-12-08T06:41:39Z'
+branch: agent/wp1634-c-r4
+branch_ownership: exclusive
+base_sha: 7cb48c4c45ec7a8d0242b8ba3b16c56208341ea9
+start_from_sha: 7cb48c4c45ec7a8d0242b8ba3b16c56208341ea9
+reviewed_sha_required: 8f4930344554bdfe04029b0c4b3c491f6cf846d9
+spec_path: ops/specs/wp1634-r4.md
+spec_source_oid: ff1b0dfca14235689f96ac8e5a83d25f9a109e8c
+spec_ref: refs/heads/ops/wp1634-r3-leases
+spec_blob: 98118533dd55d6e71a4d266167447b8e9d38d790
+spec_hash: 71bf59c7a1ca4ae36a190cb5ca0903fe556b1170b4c86d04de8bba2c5cad29ab
+spec_sha256: 71bf59c7a1ca4ae36a190cb5ca0903fe556b1170b4c86d04de8bba2c5cad29ab
+prompt_path: ops/specs/wp1634-r4.md
+prompt_sha256_required: 71bf59c7a1ca4ae36a190cb5ca0903fe556b1170b4c86d04de8bba2c5cad29ab
+write_set:
+- .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/ci_dang_ky_test.py
+- .github/actions/registry-journal/test.cjs
+- .github/workflows/ci.yml
+- ops/ci_duong_nhanh_test.py
+- wp1634-canary/latency.cjs
+- wp1634-canary/observe/action.yml
+- wp1634-canary/observe/index.cjs
+- wp1634-canary/run.py
+write_set_hash: cbd05041c249517f5b7a8c0b5a034770164ea717c8c82acf2631287600df9581
+holder_checked_at: '2026-12-08T01:21:46.166970+00:00'
+holder_heads: 467
+merge_authorized: false
+paid_model_calls_limit: 0
+thay_the_cho: wp1657-wp1634-c-r4-g2-executor
+reviewer_model_family: claude
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+annex:
+  head_sha: 91efac5ecda55fa2139daf5728bcada151d64845
+  base_sha: 8f4930344554bdfe04029b0c4b3c491f6cf846d9
+  branch: agent/wp1634-canary-r4
+  write_set:
+  - .github/workflows/ci.yml
+  - wp1634-canary/latency.cjs
+  - wp1634-canary/observe/action.yml
+  - wp1634-canary/observe/index.cjs
+  - wp1634-canary/run.py
+  separate_review: true
+  hosted_authorized: false
+product_write_set:
+- .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/ci_dang_ky_test.py
+- .github/actions/registry-journal/test.cjs
+- .github/workflows/ci.yml
+- ops/ci_duong_nhanh_test.py

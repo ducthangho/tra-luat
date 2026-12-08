@@ -1,0 +1,37 @@
+schema_version: 1
+change_request_id: mcr-1634-07
+mission_issue: 1634
+requested_by: Dispatcher proposes conditional E2 after counting cross-revision product attempts
+reason: B has three distinct product attempts and C five. The r6 maximum is three and a new generation does not reset it. A reached
+  zero open classes on its third attempt and receives no new writer.
+proposed_changes:
+- 'Narrow exception on cumulative product attempts: A remains 3, B moves to 4, C to 6. Use the named ceilings under a common maximum
+  of six. A B lease requires actual integration of A; a C lease requires actual integration of B.'
+- Allow up to seven specifically named invocations on top of the previous gross bound 30 (outer maximum 37). Reserve only two
+  Codex writers, two native AGY technical reviews and up to three GitHub Code Reviews on new final heads if eligible. Additional
+  AI spend is zero. Stop at the first depleted limit.
+- Confirm the existing provider roles, exact source spec hashes, write sets, code-size and safety limits. No changes to product
+  specifications, approval of merges, activation, paid quota or hosted experiments. Caller actions use public metadata only after
+  a durable exact decision.
+affected_packets:
+- 1656
+- 1657
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 6
+authority_class: E2
+plan_hash_sha256: e386a8abfe0424ce440131ad73f25224284acc4081211e049016bad44ce701d3
+source_plan_hash_sha256: 960181ce51e55ea3336db71ee8b8613a8e02894a3e0804385c9999c503a86cc9
+plan_hash_encoding: UTF-8 canonical JSON sorted compact keys plus LF after excluding the top-level plan_hash from the parsed mission
+  YAML. Compare the independently recomputed result with mission.plan_hash and MCR.plan_hash_sha256.
+source_specifications:
+  A: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+  B: e3ad4839eb7e1fbfe54f3ff7df26ec305e25f1b48f5dd79dea46b1b56c1cc030
+  C: 0a3f4b99002501c4e091bfdcaad4d6bc4ca00f420549d2c830c98f79883ca1bb
+install: After an exact durable owner decision atomically install and GET the plan, recheck live holders and active decisions.
+  Use fresh generations for B and C at actual eligibility; retain the existing frozen product specifications and completed A receipts.
+  Fresh base/tree and scope readback before each lease. Until then keep affected packet writers paused.

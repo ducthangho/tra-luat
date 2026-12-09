@@ -1123,6 +1123,7 @@ jobs:
         if: ${{ (matrix.os != 'windows-latest' || vars.WP1634_JOURNAL_ENABLED == '1') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: node .github/actions/registry-journal/test.cjs
       - name: Registry journal
+        id: registry_journal
         if: ${{ vars.WP1634_JOURNAL_ENABLED == '1' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         uses: ./.github/actions/registry-journal
         with:
@@ -1133,6 +1134,8 @@ jobs:
       - name: test registry (phạm vi + các bộ chưa được nối)
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         env:
+          WP1634_ENDPOINT: ${{ steps.registry_journal.outputs.endpoint }}
+          WP1634_SESSION: ${{ steps.registry_journal.outputs.session }}
           WP1634_REQUIRED: ${{ vars.WP1634_JOURNAL_ENABLED == '1' && '1' || '0' }}
           CI_DANG_KY_WORKERS: "2"
           CI_DANG_KY_SU_KIEN: ${{ github.event_name }}

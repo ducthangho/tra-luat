@@ -60,13 +60,16 @@ async function serving(j,run) {
   await once(server,'listening');
   try { return await run(server.address().port); } finally { server.close(); }
 }
-const runScript=(journal,script,...args)=>serving(journal,port=>execFile('python',['-B','-X','utf8','-c',script,String(port),...args]));
+const runScript=(journal,script,...args)=>serving(journal,port=>execFile('python',['-B','-X','utf8','-c',script,String(port),...args],{maxBuffer:4*1024*1024}));
 
-const exercise=String.raw`
-import os, subprocess, sys, time
+const registrySetup=String.raw`import sys
 sys.path.insert(0, 'ops')
+from registry_journal import Client, native_results, observed_skip
+journal=Client(sys.argv[1], 'fixture')
+`;
+const exercise=registrySetup+String.raw`
+import os, subprocess, time
 import ci_provenance_test as m
-from registry_journal import Client, native_results
 names=['A1_xoa_co_attempt','F05_sai_doi_so_mat_dong_dem']
 m.CA={k:v for k,v in m.CA.items() if k.startswith('c01_')}
 m.DOT_BIEN=[r for name in names for r in m.DOT_BIEN if r[0]==name]
@@ -75,12 +78,11 @@ assert len(m.CA)==1 and len(m.DOT_BIEN)==2
 native=m._khoi_chay_con
 def interrupt(argv,env):
     if 'db_'+names[-1]+'.py' in env['CI_PROVENANCE_MA']:
-        p=subprocess.Popen(argv,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        p=subprocess.Popen(argv,env=env)
         print("CUT_AFTER_NATIVE_LAUNCH",p.pid,flush=True)
         time.sleep(60)
     return native(argv,env)
 if sys.argv[2]=='kill': m._khoi_chay_con=interrupt
-journal=Client(sys.argv[1],'fixture')
 ca,mut,_=native_results(m,'day_du',1,journal)
 assert ca[0][1:2]==(0,) and [(r[0],r[1]) for r in mut]==[(n,'GIET') for n in names],(ca,mut)
 print('NATIVE_OK',len(ca),len(mut))
@@ -90,22 +92,26 @@ test('native child killed after remote START resumes only F05 under a new proces
   const {attempt,report}=fixture(t);
   await serving(await attempt(1),async port=>{
     const child=require('node:child_process').spawn('python',['-B','-u','-c',exercise,String(port),'kill'],{detached:true});
-    let output='';
-    child.stdout.on('data',chunk=>{
-      output+=chunk;
-      if (output.includes('CUT_AFTER_NATIVE_LAUNCH')) process.kill(-child.pid,'SIGKILL');
+    const marker='CUT_AFTER_NATIVE_LAUNCH';
+    let tail='', diagnostic='';
+    child.stderr.setEncoding('utf8').on('data',chunk=>{ diagnostic=(diagnostic+chunk).slice(-4096); });
+    child.stdout.setEncoding('utf8').on('data',chunk=>{
+      if (tail===null) return;
+      const text=tail+chunk;
+      tail=text.includes(marker) ? null : text.slice(1-marker.length);
+      if (tail===null) process.kill(-child.pid,'SIGKILL');
     });
-    assert.deepEqual(await once(child,'exit'),[null,'SIGKILL']);
+    const status=await once(child,'close');
+    assert.deepEqual([tail===null,...status],[true,null,'SIGKILL'],diagnostic);
   });
   const stopped=await report(1);
-  assert.deepEqual(stopped.rows.map(r=>r.status),['passed','passed','unfinished']);
-  assert.deepEqual(stopped.rows.map(r=>r.result?.rc??null),[0,3,null]);
+  const outcomes=report=>report.rows.map(row=>[row.status,row.result?.rc??null]);
+  assert.deepEqual(outcomes(stopped),[['passed',0],['passed',3],['unfinished',null]]);
   const {stdout}=await runScript(await attempt(2),exercise,'resume');
   assert.equal((stdout.match(/WP1634_REUSE/g)||[]).length,2,stdout);
   assert.match(stdout,/NATIVE_OK 1 2/);
   const recovered=await report(2);
-  assert.deepEqual(recovered.rows.map(r=>r.status),['reused','reused','passed']);
-  assert.deepEqual(recovered.rows.map(r=>r.result.rc),[0,3,3]);
+  assert.deepEqual(outcomes(recovered),[['reused',0],['reused',3],['passed',3]]);
   console.log(JSON.stringify({previous:stopped.rows.map(r=>[r.unit.name,r.status,r.result?.rc??null]),resume:recovered.rows.map(r=>[r.unit.name,r.status,r.result.rc])}));
 });
 
@@ -147,10 +153,9 @@ test('Results v2 acknowledges immutable identical bytes after a lost finalize re
     const p=new URL(url).pathname;
     if (p==='/blob' && opts.method==='PUT') {data=opts.body; return new Response(null,{status:201});}
     if (p==='/blob') return new Response(data);
-    const reply=x=>Response.json(x);
-    if (p.endsWith('/CreateCacheEntry')) return reply({ok:!saved,signed_upload_url:'https://objects.example/blob'});
+    if (p.endsWith('/CreateCacheEntry')) return Response.json({ok:!saved,signed_upload_url:'https://objects.example/blob'});
     if (p.endsWith('/FinalizeCacheEntryUpload')) {saved=true;throw Error('lost network response');}
-    if (p.endsWith('/GetCacheEntryDownloadURL')) return reply({ok:saved,matched_key:foreign?'wrong':'exact',signed_download_url:'https://objects.example/blob'});
+    if (p.endsWith('/GetCacheEntryDownloadURL')) return Response.json({ok:saved,matched_key:foreign?'wrong':'exact',signed_download_url:'https://objects.example/blob'});
     throw Error('unexpected request');
   });
   const cache=new Cache('https://results-receiver.actions.githubusercontent.com','fixture');
@@ -200,11 +205,9 @@ test('a third attempt retains an unvisited green from attempt one and a newer re
 
 test('all native engines grade fresh mutations using a reused baseline with unavailable stdout', {timeout:60000},async t=>{
   const {attempt,report}=fixture(t);
-  const script=String.raw`
-import sys
-sys.path.insert(0, 'ops')
+  const script=registrySetup+String.raw`
 import ci_provenance_test as m
-from registry_journal import Client, native_results, observed_skip
+from unittest import TestCase
 m.DOT_BIEN=m.DOT_BIEN[:1]
 m.DOT_BIEN_TEST=m.DOT_BIEN_TEST[:1]
 m.DOT_BIEN_DK=m.DOT_BIEN_DK[:1]
@@ -212,14 +215,12 @@ prefix={row[3] for rows in [m.DOT_BIEN,m.DOT_BIEN_TEST,m.DOT_BIEN_DK,m.TU_KIEM] 
 m.CA={name:fn for name,fn in m.CA.items() if name.split('_')[0] in prefix}
 first=sys.argv[2]=='first'
 if first: m.DOT_BIEN=m.DOT_BIEN_TEST=m.DOT_BIEN_DK=m.TU_KIEM=[]
-ca,db,controls=native_results(m,'day_du',2,Client(sys.argv[1],'fixture'))
+ca,db,controls=native_results(m,'day_du',2,journal)
 assert all(rc==0 for _,rc,_,_,_ in ca)
 if not first:
     assert [r[1] for r in db]==['GIET']*3 and [r[1] for r in controls]==['TIN_DUNG_GIA','SONG_SOT']
     for _,_,stdout,_,_ in ca:
-        try: stdout.strip()
-        except RuntimeError: pass
-        else: raise AssertionError('reused stdout silently accepted')
+        with TestCase().assertRaises(RuntimeError): stdout.strip()
 assert observed_skip('BO QUA c72 symlink', 'c72_fixture') and not observed_skip('SKIP: illustrative diagnostic', 'c72_fixture')
 assert observed_skip('OK (skipped=2)') and not observed_skip('printed an example: 3 skipped in old logs')
 for suite,marker in [('.claude/hooks/pretooluse_guard_test.py','TONG: CA 8/8 dat · DOT BIEN 7 muc KHONG DO TREN WINDOWS — do tren ubuntu-latest'),
@@ -229,6 +230,7 @@ for suite,marker in [('.claude/hooks/pretooluse_guard_test.py','TONG: CA 8/8 dat
   await runScript(await attempt(1),script,'first');
   await runScript(await attempt(2),script,'resume');
   const result=await report(2);
+  assert.equal(result.rows.length,10);
   assert.equal(result.rows.filter(r=>r.unit.kind==='CA'&&r.status==='reused'&&r.source_attempt===1).length,5);
   assert.deepEqual(result.rows.filter(r=>r.unit.kind!=='CA').map(r=>[r.unit.kind,r.status,r.result.rc]),[
     ['DOT_BIEN','passed',3],['DOT_BIEN_TEST','passed',3],['DOT_BIEN_DK','passed',3],['TU_KIEM','passed',4],['TU_KIEM','passed',0]]);
@@ -236,13 +238,10 @@ for suite,marker in [('.claude/hooks/pretooluse_guard_test.py','TONG: CA 8/8 dat
 
 test('registry --chay verdict stays in the command step; replay, expiry and remote failure have distinct evidence', {timeout:30000},async t=>{
   const {attempt,report}=fixture(t);
-  const outer=String.raw`
-import sys,runpy,time,contextlib,io
-sys.path.insert(0,'ops')
-from registry_journal import Client
+  const outer=registrySetup+String.raw`
+import runpy,time,contextlib,io
 from danh_gia_gate import danh_gia
 r=runpy.run_path('.claude/dev/ci_dang_ky_test.py')
-journal=Client(sys.argv[1],'fixture')
 mode=sys.argv[2]; calls=[]; timing={}
 def one(path):
     calls.append(path)
@@ -269,7 +268,7 @@ print('OUTER',mode,calls,red,status)
   const u=unit('unacknowledged');await submit(j,{op:'plan',kind:'native',units:[u]});
   await submit(j,{op:'begin',unit:u});j.cache.put=async()=>{throw Error('provider unavailable');};
   await assert.rejects(submit(j,{op:'end',unit:u,result:positive}),/provider unavailable/);
-  assert.equal((await report(3)).rows[0].status,'unfinished');
+  assert.deepEqual((await report(3)).rows.filter(r=>r.unit.key===u.key).map(r=>[r.status,r.result]),[['unfinished',null]]);
 });
 
 test('registry retries suite-specific Windows skips and reuses complete signed receipts',{timeout:120000},async t=>{
@@ -283,10 +282,8 @@ test('registry retries suite-specific Windows skips and reuses complete signed r
   const complete=[[canh,pins+'3/3'],[cloud,'CA: 66/66 dat'],[gate,'WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15'],
                   [cloud,'[BO QUA a11_missing_reason: ]'],[gate,'BO QUA chi-POSIX: '],[cloud,'']];
   for (const [suite,line] of new Map(markers)) complete.push([suite,'example: '+line],[suite===gate?cloud:gate,line]);
-  const script=String.raw`
-import json, runpy, sys
-sys.path.insert(0,'ops')
-from registry_journal import Client, observed_skip
+  const script=registrySetup+String.raw`
+import json, runpy
 r=runpy.run_path('.claude/dev/ci_dang_ky_test.py')
 suite,line,partial,attempt=json.loads(sys.argv[2])
 assert observed_skip(line,suite=suite)==partial, (suite,line)
@@ -296,16 +293,16 @@ def measure(path):
     totals={'ops/canh_tuoi_audit_test.py': (514,352,5), 'ops/gate_output_doi_chieu_test.py': (82,247,2)}
     cases,mutants,checks=totals.get(path, (55,108,9) if partial else (66,144,9))
     return 0,f'{line}\nCA: {cases}/{cases} dat\nDOT BIEN: {mutants}/{mutants} bi giet dung ly do\nTU KIEM PHAN HANG: DAT ({checks} dot bien)\nTONG: DAT\n'
-red=r['chay_moi'](moi={suite:r['MOI'][suite]},cach_ly={},chay_mot=measure,journal=Client(sys.argv[1],'fixture'))
+red=r['chay_moi'](moi={suite:r['MOI'][suite]},cach_ly={},chay_mot=measure,journal=journal)
 assert red==0 and calls==([suite] if attempt==1 or partial else []), (suite,line,attempt,red,calls)
 `;
   for (const [suite,line,partial=false] of [...markers.map(([s,m])=>[s,m,true]),...complete]) {
     const {attempt,report}=fixture(t);
     for (const n of [1,2]) {
       await runScript(await attempt(n),script,JSON.stringify([suite,line,partial,n]));
-      const [row]=(await report(n)).rows;
-      assert.deepEqual([row.unit.name,row.result.grade,row.result.skip,row.source_attempt],
-        [suite,'passed',partial,n===2 && !partial ? 1 : null],line);
+      const rows=(await report(n)).rows.map(r=>[r.unit.name,r.status,r.result.state,r.result.rc,r.result.grade,r.result.skip,r.source_attempt]);
+      const status=partial ? 'skipped' : n===2 ? 'reused' : 'passed';
+      assert.deepEqual(rows,[[suite,status,'hoan_tat',0,'passed',partial,n===2 && !partial ? 1 : null]],line);
     }
   }
 });

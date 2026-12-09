@@ -843,7 +843,7 @@ VUNG_CHUNG = (".github/workflows/ci.yml", "requirements.txt", "ops/registry_jour
               ".github/actions/registry-journal/test.cjs")
 JOURNAL_ACTION = "./.github/actions/registry-journal"
 JOURNAL_SELFTEST = {"name": "Registry journal selftest", "if": "${{ (matrix.os != 'windows-latest' || vars.WP1634_JOURNAL_ENABLED == '1') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", "run": "node .github/actions/registry-journal/test.cjs"}
-JOURNAL_STEP = {"name": "Registry journal", "if": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", "uses": JOURNAL_ACTION, "with": {"token": "${{ github.token }}"},
+JOURNAL_STEP = {"name": "Registry journal", "id": "registry_journal", "if": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", "uses": JOURNAL_ACTION, "with": {"token": "${{ github.token }}"},
                 "env": {"WP1634_MATRIX": "${{ matrix.os }}", "WP1634_RUNNER_ENVIRONMENT": "${{ runner.environment }}"}}
 REGISTRY_TIMEOUT = "${{ matrix.os == 'windows-latest' && 180 || 150 }}"
 
@@ -873,7 +873,7 @@ LENH_REGISTRY = frozenset({JOURNAL_ACTION, JOURNAL_SELFTEST["run"], "git config 
                            "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.15.15",
                            "ruff --version", "python .claude/dev/ci_dang_ky_test.py --chay"})
 # wp1113: gan `if:` duong nhanh + buoc liet ke buoc bo (rà vung: chi echo dung mau, xem _bo_che_do_job).
-BAM_GATE_REGISTRY = "454f077b5cff25932235d8eb9544eba513f51b69ed825042d51fa7336a07792e"
+BAM_GATE_REGISTRY = "5a51c42a11b7e59e43609706492774162774a26d268b8dadc868c3bfeedb8337"
 # WP748 r16: hai job nay la `targeted_mutant_gate` (NHANH_DON_DUOC_DICH, gom `--gop-dich`, tran 30 phut).
 # #910 pha B (PR #917, a7da463): tran job manh 30 -> 150; job gom van 10.
 # wp1113: hai job mang `if:` duong nhanh o buoc + buoc liet ke / gom KHONG DO.
@@ -884,7 +884,8 @@ GOC_TAI_LIEU = frozenset({"AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md"
 def _cham_vung(x, vung):
     return x in vung or x.startswith(TIEN_TO_CHUNG) or ("/" not in x and x not in GOC_TAI_LIEU)
 DAY_DU, CHE_DO_NHE, BIEN_SU_KIEN, BIEN_GOC, BIEN_DAU = "day_du", "nhe", "CI_DANG_KY_SU_KIEN", "CI_DANG_KY_GOC", "CI_DANG_KY_DAU"
-ENV_REGISTRY = {"WP1634_REQUIRED": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && '1' || '0' }}", BIEN_WORKERS: "2", BIEN_SU_KIEN: "${{ github.event_name }}",
+ENV_REGISTRY = {"WP1634_ENDPOINT": "${{ steps.registry_journal.outputs.endpoint }}",
+                "WP1634_SESSION": "${{ steps.registry_journal.outputs.session }}", "WP1634_REQUIRED": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && '1' || '0' }}", BIEN_WORKERS: "2", BIEN_SU_KIEN: "${{ github.event_name }}",
                 BIEN_GOC: "${{ github.event.pull_request.base.sha || github.event.before }}",
                 BIEN_DAU: "${{ github.event.pull_request.head.sha || github.sha }}",
                 "CI_DANG_KY_DOT_BIEN_MANH": "ops/nhanh_don_duoc_test.py",
@@ -1428,23 +1429,21 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
         journal.plan("suite", [journal.unit("suite", p, suite_inputs(p, mau)) for p, mau in ds])
 
     def classify(path, mau, che_do, rc, ban_in):
-        diagnostic = None
         ok = rc == 0 and any(bang_chung_xanh(ban_in, m)
                              for m in mau_theo_nen(path, mau, la_windows)
                              + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else []))
         # #647: Windows không chạy đột biến của bộ có trong `MOI_WINDOWS` ⇒ không đòi dòng đủ ở đó.
         if (ok and che_do == DAY_DU and path in MAU_DAY_DU and not (la_windows and path in MOI_WINDOWS)
                 and not bang_chung_xanh(ban_in, MAU_DAY_DU[path])):
-            diagnostic = (f"CI_DANG_KY {path}: chế độ đủ mà THIẾU dòng MUTANT dương")
-            ok = False
+            return False, f"CI_DANG_KY {path}: chế độ đủ mà THIẾU dòng MUTANT dương"
         # #651 M1: nhẹ mà in dòng ĐỦ (bất kể số, cả Windows) ⇒ vòng đột biến vẫn chạy ⇒ ĐỎ.
         if ok and che_do == CHE_DO_NHE and path in MAU_NHE and re.search(MAU_DAY_DU[path], ban_in, re.M):
-            diagnostic = (f"CI_DANG_KY {path}: chế độ nhẹ mà VẪN in dòng đột biến ĐỦ — cờ nhẹ không có tác dụng")
-            ok = False
-        return ok, diagnostic
+            return False, f"CI_DANG_KY {path}: chế độ nhẹ mà VẪN in dòng đột biến ĐỦ — cờ nhẹ không có tác dụng"
+        return ok, None
 
     def _mot(path, mau):
         bd = dong_ho()
+        rc, ban_in, loi = -1, "", None
         che_do = (kh or {}).get(path, (DAY_DU,))[0]
         try:
             started = time.monotonic()
@@ -1463,7 +1462,8 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
                 journal.finish_suite(unit, rc, ban_in, loi, grade, started)
             return rc, ban_in, loi, bd, dong_ho(), ok, diagnostic, None
         except Exception as e:
-            return -1, "", f"ngoại lệ worker {type(e).__name__}: {e}", bd, dong_ho(), False, None, None
+            reason = f"ngoại lệ worker {type(e).__name__}: {e}"
+            return rc, ban_in, f"{loi}; {reason}" if loi else reason, bd, dong_ho(), False, None, None
 
     ex, muc = concurrent.futures.ThreadPoolExecutor(max_workers=so_worker), []
     tuong_lai = [ex.submit(_mot, path, mau) for path, mau in ds]

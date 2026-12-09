@@ -1,0 +1,32 @@
+schema_version: 1
+change_request_id: mcr-1634-14
+mission_issue: 1634
+supersedes_revision: 13
+source_plan_hash_sha256: a3a4e32b8235d38732ab214d26bdf98af78cb2bba046cf77a167aaa782efb0b7
+plan_hash_sha256: 2457b7515224e51532d69e6920e8721c69e79b849fdb2c4b3ca4e5bd7295310f
+reason: Direct owner selection of native Claude Code for exact private C, replacing an unissued Antigravity assignment.
+affected_packets:
+- 1657
+proposed_changes:
+- new_writer_orders: 0
+  source_order: wp1657-r8-g11-fix-f7f41a9198ce
+  supersedes_unsent_order: wp1634-prepare-k4-c-e5d738647f85
+  order: wp1657-r9-g12-opus55-decision-e5d738647f85
+  head: e5d738647f8566453322a47c7dc56486a9bc96d9
+  tree: 2a8fb0171756fc80903831cded194a3fcab43a4f
+  provider: claude
+  surface: claude_code
+  model: claude-opus-5-5
+  slots: 1
+  max_native_turns: 1
+  read_only: true
+  funding: executed only with a verified zero-incremental-cost path or separate, exact owner decision for this one order
+new_agent_slots: 0
+new_paid_topups: 0
+public_product_changes: false
+authority_source: Owner direction in chat. Record the separate named funding decision before any potentially billable
+  action.
+annexes:
+  ops/specs/wp1657-claude-code-review-r9.md: 7a38c7dd0ff19d4a758fd3918edf1254cf9d5541bc261d56a04228227c659a26
+rollback: When no verified terminal outcome is available, preserve the existing candidate, evidence and an unspent or
+  actual claim; never dispatch both providers.

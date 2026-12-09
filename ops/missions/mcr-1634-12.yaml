@@ -1,0 +1,56 @@
+schema_version: 1
+change_request_id: mcr-1634-12
+mission_issue: 1634
+requested_by: Dispatcher on direct owner instruction
+reason: No unallocated B writer or independent Codex reviewer under the current named budget. Two slots are necessary
+  to preserve all four existing reservations.
+proposed_changes:
+- max_agent_invocations:
+  - 37
+  - 39
+  post_r7_named_max:
+  - 7
+  - 9
+  new_paid_USD: 0
+  scope:
+    base_head: 92ab29945d037d2924c9b8154b44c807115107b2
+    base_tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+    write_set:
+    - ops/registry_journal.py
+    writer:
+      role: executor
+      provider: codex
+      model: gpt-6.2-sol
+      reasoning_effort: high
+      max_orders: 1
+    reviewer:
+      role: reviewer
+      provider: codex
+      model: gpt-6.2-astra
+      reasoning_effort: ultra
+      separate_session: true
+      read_only: true
+      max_orders: 1
+      assurance: same_provider_technical_only
+    max_incremental_cost_usd: 0
+    gating_AGY_repin: One existing AGY B slot only, no earlier than 2026-12-15T01:50:00Z. Publish minimal binding to
+      exact verified direct successor after fresh Codex technical approval, all findings closed, tree/write set and private
+      bundle checked. Otherwise preserve reservation, do not dispatch speculatively. New inputs require fresh exact AGY
+      verdict before C.
+    new_scope_publication: only proposed metadata, lease manifests and minimal receipts
+    max_additional_paid_calls: 0
+affected_packets:
+- 1656
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 11
+source_plan_hash_sha256: d7972c1048f55e41ac332edf743340f5d827b2bf11237f79cf6e51aab1241a79
+plan_hash_sha256: e656cce76fe9e56960f97c3279f45500d5969d8dafa09768cbd17e846c735c2f
+annex:
+  path: ops/specs/wp1656-codex-successor-r11.md
+  sha256: 6b0dd5f12b21932477679cdf4958208471cc81805e1badb9d75f43f577e74fa3
+rollback: Retain packets, private parent and evidence. No automatic review or spend.

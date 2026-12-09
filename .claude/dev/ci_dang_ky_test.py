@@ -3,6 +3,7 @@
 import argparse
 import base64
 import concurrent.futures
+import copy
 import contextlib
 import datetime
 import hashlib
@@ -530,7 +531,7 @@ MAU_DONG_DUONG_NHANH = re.compile(r'echo "(?:DUONG_NHANH: bo qua .+ vi diff chi 
 def _bo_che_do_job(job):
     """Ban sao `job` khong con lop duong nhanh: bo buoc `DUONG_NHANH - …` (chi gom dong echo dung mau, khong thi GIU de
     chot khac do) va bo `if:` == IF_DUONG_NHANH. Dung de so voi workflow khong co `chuan-bi` (ci-dot-bien-du)."""
-    job = json.loads(json.dumps(job or {}))
+    job = copy.deepcopy(job or {})
     giu = []
     for b in job.get("steps") or []:
         if (str(b.get("name", "")).startswith("DUONG_NHANH - ") and isinstance(b.get("run"), str)
@@ -837,7 +838,18 @@ MAU_NHE = {_PTG: _DONG_NHE_HOOK, _SGD: _DONG_NHE_HOOK,
            "ops/ci_provenance_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: [1-9]\d* muc CHE DO NHE — do khi diff cham vung\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z"}
 # #651 M2: `ci_dang_ky_test.py` ra khỏi vùng (bộ chọn tự canh bằng `phan_chung` mọi lượt); `.github/**` → riêng `ci.yml`.
 # Phần chốt nới ra được bù bằng lượt ĐỦ hằng tuần `ci-dot-bien-du.yml` (chốt `loi_workflow_dot_bien_du`).
-VUNG_CHUNG = (".github/workflows/ci.yml", "requirements.txt")
+VUNG_CHUNG = (".github/workflows/ci.yml", "requirements.txt", "ops/registry_journal.py",
+              ".github/actions/registry-journal/action.yml", ".github/actions/registry-journal/index.cjs",
+              ".github/actions/registry-journal/test.cjs")
+JOURNAL_ACTION = "./.github/actions/registry-journal"
+JOURNAL_SELFTEST = {"name": "Registry journal selftest", "if": "${{ (matrix.os != 'windows-latest' || vars.WP1634_JOURNAL_ENABLED == '1') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", "run": "node .github/actions/registry-journal/test.cjs"}
+JOURNAL_STEP = {"name": "Registry journal", "if": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", "uses": JOURNAL_ACTION, "with": {"token": "${{ github.token }}"},
+                "env": {"WP1634_MATRIX": "${{ matrix.os }}", "WP1634_RUNNER_ENVIRONMENT": "${{ runner.environment }}"}}
+REGISTRY_TIMEOUT = "${{ matrix.os == 'windows-latest' && 180 || 150 }}"
+
+def ubuntu_registry_timeout(job):
+    value = job.get("timeout-minutes")
+    return 150 if value == REGISTRY_TIMEOUT else value
 # Tệp/tiền tố NGOÀI cặp bộ/đích. `_PTG`: mutant chạy lại `t15`/`t33` ⇒ `--kiem-bang` ⇒ `tl.py tool-inventory` + `--help`;
 # audit hook `open` (d4a84ef): 32 tệp, TẤT CẢ dưới `scripts/` ⇒ tiền tố cả lớp. Đó là kiểm kê `--kiem-bang`, KHÔNG phải
 # toàn vòng: `t11` chạy `ruff check .` (~264 tệp, Codex lượt 4) — NGOÀI VÙNG CÓ CHỦ ĐÍCH; ca nền chạy mọi lượt, lượt tuần bù.
@@ -854,14 +866,14 @@ TIEN_TO_THEM = {_PTG: ("scripts/",)}
 # ghi GITHUB_PATH ⇒ đổi cách tìm git/tar); `cai_cong_cu.sh` đọc `ops/cong_cu.yaml`. Chốt `loi_vung_thiet_lap` dẫn
 # xuất từ ci.yml để một bước cài MỚI mà quên vùng thì ĐỎ. Tài liệu gốc: danh sách CHO PHÉP, tệp gốc lạ vẫn ⇒ ĐỦ.
 TIEN_TO_CHUNG = ("ops/cai_", "ops/cong_cu")
-LENH_REGISTRY = frozenset({"git config --global core.autocrlf false", "git config --global core.eol lf",
+LENH_REGISTRY = frozenset({JOURNAL_ACTION, JOURNAL_SELFTEST["run"], "git config --global core.autocrlf false", "git config --global core.eol lf",
                            "git config --global core.abbrev 7", "actions/checkout@v4", "actions/setup-python@v5",
                            "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
                            "bash ops/cai_cong_cu.sh shellcheck", "bash ops/cai_cong_cu.sh rg",
                            "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.15.15",
                            "ruff --version", "python .claude/dev/ci_dang_ky_test.py --chay"})
 # wp1113: gan `if:` duong nhanh + buoc liet ke buoc bo (rà vung: chi echo dung mau, xem _bo_che_do_job).
-BAM_GATE_REGISTRY = "3a7d54b26d667dab3d3dbc10cb98eb6697d42e12e903b65252736b55ab90abe2"
+BAM_GATE_REGISTRY = "454f077b5cff25932235d8eb9544eba513f51b69ed825042d51fa7336a07792e"
 # WP748 r16: hai job nay la `targeted_mutant_gate` (NHANH_DON_DUOC_DICH, gom `--gop-dich`, tran 30 phut).
 # #910 pha B (PR #917, a7da463): tran job manh 30 -> 150; job gom van 10.
 # wp1113: hai job mang `if:` duong nhanh o buoc + buoc liet ke / gom KHONG DO.
@@ -872,7 +884,7 @@ GOC_TAI_LIEU = frozenset({"AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md"
 def _cham_vung(x, vung):
     return x in vung or x.startswith(TIEN_TO_CHUNG) or ("/" not in x and x not in GOC_TAI_LIEU)
 DAY_DU, CHE_DO_NHE, BIEN_SU_KIEN, BIEN_GOC, BIEN_DAU = "day_du", "nhe", "CI_DANG_KY_SU_KIEN", "CI_DANG_KY_GOC", "CI_DANG_KY_DAU"
-ENV_REGISTRY = {BIEN_WORKERS: "2", BIEN_SU_KIEN: "${{ github.event_name }}",
+ENV_REGISTRY = {"WP1634_REQUIRED": "${{ vars.WP1634_JOURNAL_ENABLED == '1' && '1' || '0' }}", BIEN_WORKERS: "2", BIEN_SU_KIEN: "${{ github.event_name }}",
                 BIEN_GOC: "${{ github.event.pull_request.base.sha || github.event.before }}",
                 BIEN_DAU: "${{ github.event.pull_request.head.sha || github.sha }}",
                 "CI_DANG_KY_DOT_BIEN_MANH": "ops/nhanh_don_duoc_test.py",
@@ -1253,6 +1265,9 @@ def loi_workflow_dot_bien_du(data, ci):
     if set(jobs) != set(KHOA_DAU) or not isinstance(jobs[JOB_DU], dict):
         return loi + [f"phải đúng bốn job {sorted(KHOA_DAU)}, thấy {sorted(map(str, jobs))}"]
     job = jobs[JOB_DU]
+    if goc.get("timeout-minutes") == REGISTRY_TIMEOUT:
+        goc["timeout-minutes"] = ubuntu_registry_timeout(goc)
+    goc["steps"] = [step for step in goc.get("steps", []) if step not in (JOURNAL_STEP, JOURNAL_SELFTEST)]
     if set(job) != {"runs-on", "timeout-minutes", "env", "steps"} or job["runs-on"] != "ubuntu-latest":
         loi.append(f"job: khoá {sorted(job)} / runs-on {job.get('runs-on')!r} ngoài danh sách cho phép")
     loi += [f"job: {k} lệch gate-registry" for k in ("timeout-minutes", "env") if not _bang_kieu(job.get(k), goc.get(k))]
@@ -1330,6 +1345,8 @@ def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_
     `bien_tam` is an optional child-only variable set to the private temp path."""
     tam, posix, moc = pathlib.Path(tempfile.mkdtemp(prefix="bo-", dir=goc_tam)), os.name != "nt", os.urandom(8).hex()
     env = dict(os.environ, TMPDIR=str(tam), TEMP=str(tam), TMP=str(tam), **{BIEN_MOC: moc})
+    for key in ("WP1634_REQUIRED", "WP1634_NATIVE", "WP1634_ENDPOINT", "WP1634_SESSION"):
+        env.pop(key, None)
     env = {k: v for k, v in {**env, **(env_doi or {})}.items() if v is not None}
     if bien_tam is not None:
         env[bien_tam] = str(tam)
@@ -1377,12 +1394,16 @@ def _chay_that(path, goc_tam=None, che_do=DAY_DU):
                             env_doi={**env_theo_che_do(path, che_do), "WP1633_SSH_KEYGEN": keygen,
                                      "PYTHON_COLORS": "0", "NO_COLOR": "1", "FORCE_COLOR": None},
                             bien_tam="WP1633_TEMP")
-    return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env_theo_che_do(path, che_do))
+    env = env_theo_che_do(path, che_do)
+    if path == "ops/ci_provenance_test.py" and os.environ.get("WP1634_REQUIRED") == "1":
+        env.update(WP1634_NATIVE="1", WP1634_ENDPOINT=os.environ["WP1634_ENDPOINT"],
+                   WP1634_SESSION=os.environ["WP1634_SESSION"])
+    return _chay_co_lap([sys.executable, path], goc_tam=goc_tam, env_doi=env)
 
 
 def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
              doc_moi_truong=moi_truong_hien_tai, doc_trong_ci=trong_ci,
-             doc_nen_windows=nen_la_windows, so_worker=1, dong_ho=_gio_utc, bao_cao=None, kh=None):
+             doc_nen_windows=nen_la_windows, so_worker=1, dong_ho=_gio_utc, bao_cao=None, kh=None, journal=None):
     """Năm tham số sau là ĐƯỜNG NỐI ĐỂ ĐO, không phải cấu hình: phản chứng phải gọi
     được chính hàm này với bộ chạy giả, nếu không tầng tiêu thụ lại không ai canh.
 
@@ -1399,19 +1420,61 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
     la_windows = doc_nen_windows()
     ds = list(moi.items())
 
-    def _mot(path):
+    def suite_inputs(path, mau):
+        return [(kh or {}).get(path, (DAY_DU,))[0], mau, la_windows, hien_tai, so_worker,
+                GIAY_TOI_DA_MOT_BO, cach_ly.get(path)]
+
+    if journal:
+        journal.plan("suite", [journal.unit("suite", p, suite_inputs(p, mau)) for p, mau in ds])
+
+    def classify(path, mau, che_do, rc, ban_in):
+        diagnostic = None
+        ok = rc == 0 and any(bang_chung_xanh(ban_in, m)
+                             for m in mau_theo_nen(path, mau, la_windows)
+                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else []))
+        # #647: Windows không chạy đột biến của bộ có trong `MOI_WINDOWS` ⇒ không đòi dòng đủ ở đó.
+        if (ok and che_do == DAY_DU and path in MAU_DAY_DU and not (la_windows and path in MOI_WINDOWS)
+                and not bang_chung_xanh(ban_in, MAU_DAY_DU[path])):
+            diagnostic = (f"CI_DANG_KY {path}: chế độ đủ mà THIẾU dòng MUTANT dương")
+            ok = False
+        # #651 M1: nhẹ mà in dòng ĐỦ (bất kể số, cả Windows) ⇒ vòng đột biến vẫn chạy ⇒ ĐỎ.
+        if ok and che_do == CHE_DO_NHE and path in MAU_NHE and re.search(MAU_DAY_DU[path], ban_in, re.M):
+            diagnostic = (f"CI_DANG_KY {path}: chế độ nhẹ mà VẪN in dòng đột biến ĐỦ — cờ nhẹ không có tác dụng")
+            ok = False
+        return ok, diagnostic
+
+    def _mot(path, mau):
         bd = dong_ho()
+        che_do = (kh or {}).get(path, (DAY_DU,))[0]
         try:
+            started = time.monotonic()
+            if journal:
+                unit, prior = journal.begin("suite", path, suite_inputs(path, mau))
+                if prior is not None:
+                    source = prior.get("source_attempt")
+                    if (type(source) is not int or source < 1 or type(prior.get("rc")) is not int or prior["rc"] != 0
+                            or prior.get("grade") != "passed" or prior.get("skip") is not False or prior.get("state") != "hoan_tat"):
+                        raise ValueError("registry journal supplied an invalid inherited suite receipt")
+                    return 0, "", None, bd, dong_ho(), True, None, source
             rc, ban_in, loi = (tuple(chay_mot(path)) + (None,))[:3]
+            ok, diagnostic = classify(path, mau, che_do, rc, ban_in)
+            if journal:
+                grade = "quarantined" if path in cach_ly else ("passed" if ok and loi is None else "failed")
+                journal.finish_suite(unit, rc, ban_in, loi, grade, started)
+            return rc, ban_in, loi, bd, dong_ho(), ok, diagnostic, None
         except Exception as e:
-            rc, ban_in, loi = -1, "", f"ngoại lệ worker {type(e).__name__}: {e}"
-        return rc, ban_in, loi, bd, dong_ho()
+            return -1, "", f"ngoại lệ worker {type(e).__name__}: {e}", bd, dong_ho(), False, None, None
 
     ex, muc = concurrent.futures.ThreadPoolExecutor(max_workers=so_worker), []
-    tuong_lai = [ex.submit(_mot, path) for path, _ in ds]
+    tuong_lai = [ex.submit(_mot, path, mau) for path, mau in ds]
     for (path, mau), tl in zip(ds, tuong_lai):
-        rc, ban_in, loi, bd, kt = tl.result()
+        rc, ban_in, loi, bd, kt, ok, diagnostic, inherited = tl.result()
         che_do = (kh or {}).get(path, (DAY_DU,))[0]
+        if inherited is not None:
+            muc.append({"duong_dan": path, "rc": rc, "che_do": che_do, "ke_thua_attempt": inherited,
+                        "giay": None, "bat_dau_utc": None, "ket_thuc_utc": None})
+            print(f"CI_DANG_KY {path}: KẾ THỪA attempt {inherited}, rc={rc}")
+            continue
         muc.append({"duong_dan": path, "rc": rc, "giay": round((kt - bd).total_seconds(), 3),
                     "bat_dau_utc": _iso(bd), "ket_thuc_utc": _iso(kt), "che_do": che_do})
         print(ban_in, end="")
@@ -1419,18 +1482,8 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
             print(f"CI_DANG_KY {path}: ĐỎ — LỖI HẠ TẦNG: {loi}, rc={rc}")
             do += 1
             continue
-        ok = rc == 0 and any(bang_chung_xanh(ban_in, m)
-                             for m in mau_theo_nen(path, mau, la_windows)
-                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else []))
-        # #647: Windows không chạy đột biến của bộ có trong `MOI_WINDOWS` ⇒ không đòi dòng đủ ở đó.
-        if (ok and che_do == DAY_DU and path in MAU_DAY_DU and not (la_windows and path in MOI_WINDOWS)
-                and not bang_chung_xanh(ban_in, MAU_DAY_DU[path])):
-            print(f"CI_DANG_KY {path}: chế độ đủ mà THIẾU dòng MUTANT dương")
-            ok = False
-        # #651 M1: nhẹ mà in dòng ĐỦ (bất kể số, cả Windows) ⇒ vòng đột biến vẫn chạy ⇒ ĐỎ.
-        if ok and che_do == CHE_DO_NHE and path in MAU_NHE and re.search(MAU_DAY_DU[path], ban_in, re.M):
-            print(f"CI_DANG_KY {path}: chế độ nhẹ mà VẪN in dòng đột biến ĐỦ — cờ nhẹ không có tác dụng")
-            ok = False
+        if diagnostic:
+            print(diagnostic)
         if path in cach_ly:
             no = cach_ly[path]
             chap_nhan = cach_ly_chap_nhan(ok, no["moi_truong"], hien_tai)
@@ -1465,6 +1518,12 @@ def loi_json_thoi_gian(js, moi=MOI):
         return ["thiếu bo/N/so_lop_*"]
     loi = [] if sorted(m.get("duong_dan") for m in bo) == sorted(moi) else ["mục không khớp một-một với MOI"]
     for m in bo:
+        if "ke_thua_attempt" in m:
+            if (type(m["ke_thua_attempt"]) is not int or m["ke_thua_attempt"] < 1
+                    or type(m.get("rc")) is not int or m["rc"] != 0
+                    or any(k not in m or m[k] is not None for k in ("giay", "bat_dau_utc", "ket_thuc_utc"))):
+                loi.append(f"nguồn hoặc thời gian kế thừa sai: {m.get('duong_dan')}")
+            continue
         mo = [m.get(k) for k in ("bat_dau_utc", "ket_thuc_utc")]
         # WP748 r19 (cung lop Codex P2 o nhanh_don_duoc_test) — NaN/Infinity qua duoc `< 0`; int KHONG goi isfinite (OverflowError).
         g = m.get("giay")
@@ -1531,6 +1590,8 @@ G5_OS = "${{ fromJson(needs.chuan-bi.outputs.os) }}"
 
 def _loi_thuc_thi_g5(j, v, buoc):
     """Lỗi ngữ nghĩa thực thi của job G5 `j` trên các bước `buoc` (từ đầu tới HẾT bước G5; job mới: mọi bước)."""
+    if j == "gate-registry" and v.get("permissions") == {"actions": "read", "contents": "read"}:
+        v = {k: val for k, val in v.items() if k != "permissions"}
     _if_duoc = {"if"} if j in (JOB_G5_GOP, JOB_G5_MANH, "gate-registry", "gate-packet-loop-manh") else set()
     loi = [f"{j}: khoá job ngoài danh sách cho phép: {sorted(set(v) - G5_KHOA_JOB - _if_duoc)}"] \
         if set(v) - G5_KHOA_JOB - _if_duoc else []
@@ -3937,7 +3998,7 @@ def phan_chung():
                    ("manh-timeout-float", lambda w, j: _j(w, JOB_MANH).update({"timeout-minutes": 360.0})),
                    ("du-fetch-depth-false", lambda w, j: j["steps"][1]["with"].update({"fetch-depth": False})),
                    # #705 F4: SUY từ ci.yml — hằng tay trôi khỏi trần thật thì ca thắng nhờ GIÁ TRỊ, thôi đo KIỂU.
-                   ("du-timeout-float", lambda w, j: j.update({"timeout-minutes": float(_wf0["jobs"]["gate-registry"]["timeout-minutes"])})),
+                   ("du-timeout-float", lambda w, j: j.update({"timeout-minutes": float(ubuntu_registry_timeout(_wf0["jobs"]["gate-registry"]))})),
                    ("env-reg-thieu-manh", lambda w, j: _buoc_reg(j)["env"].pop(BIEN_MANH)),
                    ("env-reg-thua", lambda w, j: _buoc_reg(j)["env"].update(X="1"))):
         _them("p661-M5-" + _t + "-do", _hong_du(_f))
@@ -4300,7 +4361,7 @@ def phan_chung():
     # #651 M2: bộ chọn `ci_dang_ky_test.py` được miễn có chủ đích (tự canh bằng `phan_chung`; lượt đủ hằng tuần bù).
     _them("p643-lenh-registry-deu-trong-vung", all(_cham_vung(t, set(VUNG_CHUNG)) for x in LENH_REGISTRY
                                                    for t in x.split() if "/" in t and "@" not in t
-                                                   and t != ".claude/dev/ci_dang_ky_test.py"))
+                                                   and t not in (".claude/dev/ci_dang_ky_test.py", JOURNAL_ACTION)))
     # #705: đo trần tới communicate qua đường runtime, không chỉ giá trị hằng.
     def _tran_runtime_dung():
         from unittest.mock import Mock, patch
@@ -4310,7 +4371,7 @@ def phan_chung():
             ket_qua = _chay_that("bo-gia.py")
         return ket_qua == (0, "", None) and p.communicate.call_args.kwargs.get("timeout") == GIAY_TOI_DA_MOT_BO
     _them("p643-tran-bo-nho-hon-timeout-job", GIAY_TOI_DA_MOT_BO == 5400
-          and GIAY_TOI_DA_MOT_BO < 60 * _wf0["jobs"]["gate-registry"]["timeout-minutes"] and _tran_runtime_dung())
+          and GIAY_TOI_DA_MOT_BO < 60 * ubuntu_registry_timeout(_wf0["jobs"]["gate-registry"]) and _tran_runtime_dung())
     def _wp1633_mau_chi_do_tien_trinh_con(bo_khoa=None):
         from unittest.mock import Mock, patch
         cha = {"FORCE_COLOR": "1", "PYTHON_COLORS": "1", "NO_COLOR": ""}
@@ -4434,7 +4495,15 @@ def main():
     if ns.chay:
         bc, kh = {}, ke_hoach(doc_diff(), manh=manh)
         for p, (cd, ly) in kh.items(): print(f"CI_DANG_KY_KE_HOACH {p}: {cd} — {ly}")
-        ok = chay_moi(so_worker=so_worker, bao_cao=bc, kh=kh,
+        journal = None
+        if os.environ.get("WP1634_REQUIRED") == "1":
+            sys.path.insert(0, str(ROOT / "ops"))
+            from registry_journal import Client
+            if not all(os.environ.get(k) for k in ("WP1634_ENDPOINT", "WP1634_SESSION")):
+                print("ĐỎ: registry journal required but endpoint or session is missing")
+                return 1
+            journal = Client.from_env()
+        ok = chay_moi(so_worker=so_worker, bao_cao=bc, kh=kh, journal=journal,
                       chay_mot=lambda p: _chay_that(p, che_do=kh.get(p, (DAY_DU,))[0])) == 0 and ok
         print("CI_DANG_KY_THOI_GIAN " + json.dumps(bc, ensure_ascii=False))
         loi_js = loi_json_thoi_gian(bc)

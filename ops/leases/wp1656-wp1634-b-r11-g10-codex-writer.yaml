@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1656
+packet_id: wp1656
+mission_issue: 1634
+revision: 11
+generation: 10
+lease_id: wp1656-wp1634-b-r11-g10-codex-writer
+role: executor
+provider: codex
+executor: codex
+execution_surface: codex_service
+transport: machine
+model_family: openai
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: same_provider_approved
+reviewer: codex
+review_gate: Technical review within the OpenAI family only. Independent AGY cross-gate required before C.
+access: read-write
+granted_by: ducthangho
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7542170429
+recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
+leased_at_utc: '2026-12-09T06:15:14Z'
+heartbeat_at: '2026-12-09T06:15:14Z'
+lease_until: '2026-12-09T07:45:14Z'
+lease_expires_at_utc: '2026-12-09T07:45:14Z'
+branch: local/wp1656-b-r11-g10
+branch_ownership: exclusive
+base_sha: d3a998af428cd7c6355eeb4c0013f0ef63aae132
+start_from_sha: 92ab29945d037d2924c9b8154b44c807115107b2
+reviewed_sha_required: 92ab29945d037d2924c9b8154b44c807115107b2
+spec_path: ops/specs/wp1656-codex-successor-r11.md
+spec_source_oid: e15880f8b94fb12fa87153425b3ce6b347944216
+spec_ref: refs/heads/ops/wp1634-close-classes-spec@e15880f8b94fb12fa87153425b3ce6b347944216
+spec_blob: cf9a702c2c7c1e0fb4dec24b6017b611d1360703
+spec_hash: 6b0dd5f12b21932477679cdf4958208471cc81805e1badb9d75f43f577e74fa3
+spec_sha256: 6b0dd5f12b21932477679cdf4958208471cc81805e1badb9d75f43f577e74fa3
+prompt_path: ops/specs/wp1656-codex-successor-r11.md
+prompt_sha256_required: 6b0dd5f12b21932477679cdf4958208471cc81805e1badb9d75f43f577e74fa3
+write_set:
+- ops/registry_journal.py
+write_set_hash: 95bdc9e46fc0d36629c6c9efa19d9507b54ff45ede3a109dde9a20dc9111e3b2
+holder_checked_at: '2026-12-09T06:11:47.424449+00:00'
+holder_heads: 480
+merge_authorized: false
+paid_model_calls_limit: 0
+thay_the_cho: wp1656-wp1634-b-r7-g6-executor
+work_order_id: wp1656-r11-g10-codex-repair-92ab29945d03
+grant_evidence_body_sha256: f593b20c6b04ea79334f796ebffb9f9c9181e90cb0b55a5d86abdcf02b779939
+handoff_body_sha256: b2a2b26f33e5ae3a2c51491256d9b18aa5af60188c20802494ea196e96f6e043
+handoff_issue: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7542219757
+additional_ai_cost_limit: 0
+publish_product_authorized: false
+prior_alias: WP1634-B
+reviewed_tree_required: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+private_worktree_only: true
+role_exception:
+  authorized_by: ducthangho
+  authority: section 2 / ADR-0045
+  decision: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7542170429
+  human_readback_before_land: true
+holder_fence_sha256: ee0146290d0ce57c1f604378af570c5d93d8cfa4556af2ac2589c0233edbc068
+scope: One scoped writer work order; existing AGY/cross-provider gate remains separate.
+spec_sha256_required: 6b0dd5f12b21932477679cdf4958208471cc81805e1badb9d75f43f577e74fa3
+executor_model_family: openai
+executor_execution_surface: codex_service
+executor_transport: machine
+requested_model: gpt-6.2-sol
+reasoning_effort: high
+all_orders_model_calls_limit: 1
+prohibited_actions:
+- publish_product
+- merge
+- rollout
+- invoke_paid_model
+- open_C
+- additional_Codex_review_order

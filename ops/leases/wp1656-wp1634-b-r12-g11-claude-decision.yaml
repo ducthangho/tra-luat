@@ -1,0 +1,70 @@
+schema_version: 2
+packet_issue: 1656
+packet_id: wp1656
+mission_issue: 1634
+revision: 12
+generation: 11
+spec_path: ops/specs/wp1656-producer-opus-r12.md
+spec_source_oid: 797bb332f479bc0895295540342528dbfcb4d243
+spec_hash: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+prompt_path: ops/specs/wp1656-producer-opus-r12.md
+prompt_sha256_required: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+base_sha: d3a998af428cd7c6355eeb4c0013f0ef63aae132
+reviewed_sha_required: eab24cffa344473228e4a1da4ecfab454adce270
+review_class: sensitive
+effective_review_class: sensitive
+granted_by: ducthangho
+event: review_lease_granted
+lease_id: wp1656-wp1634-b-r12-g11-claude-decision
+role: reviewer
+provider: claude
+reviewer: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+executor: codex
+executor_model_family: openai
+executor_execution_surface: codex_service
+executor_transport: machine
+assurance_target: cross_approved
+access: read-only
+write_set: []
+branch_ownership: none
+work_order_id: wp1656-r12-g11-opus55-decision-eab24cffa344
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7551085857
+grant_evidence_body_sha256: 7a2e2a6d7bf51e8f05e037da43f67818969e4f8ffdc7a42286fab005d5d09a4d
+handoff_issue: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7551112524
+handoff_body_sha256: 2ab83d006b7be9894c35839b0711f99ce62376e106ed461aacf040a826d67ff2
+recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
+leased_at_utc: '2026-12-09T12:33:48Z'
+lease_expires_at_utc: '2026-12-09T14:03:48Z'
+spec_ref: refs/heads/ops/wp1634-close-classes-spec@797bb332f479bc0895295540342528dbfcb4d243
+spec_blob: a9bb87e68306218867ff45d086e9a77688a6c0e2
+spec_sha256: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+scope: Read only exact owner-selected existing B input. Source was previously produced by Codex in private; no new product
+  writer order or retrospective Sol lease.
+thay_the_cho: wp1656-wp1634-b-r11-g10-codex-reviewer
+canonical_admission_base: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+reviewed_tree_required: c4d4a8c05113a04c12a8f9848dde6d5ea86e0075
+spec_sha256_required: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+prior_alias: WP1634-B
+branch: local/wp1656-r12-g11-owner-input
+heartbeat_at: '2026-12-09T12:33:48Z'
+lease_until: '2026-12-09T14:03:48Z'
+start_from_sha: eab24cffa344473228e4a1da4ecfab454adce270
+write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+publish_product_authorized: false
+merge_authorized: false
+private_worktree_only: true
+review_gate: Technical cross-provider B-to-C decision only; no public integration or land.
+requested_model: claude-opus-5-5
+all_orders_model_calls_limit: 1
+funding_rule: Require a verified included-only path or a separate explicit owner grant for potential extra usage on this one
+  order before dispatch.
+prohibited_actions:
+- model_fallback
+- second_B_review
+- automatic_repeat
+- public_product
+- merge
+- rollout

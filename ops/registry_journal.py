@@ -122,8 +122,8 @@ _SUITE_SKIP = re.compile(
 )
 
 
-_MUTATION_NAME = r"[A-Za-z0-9_][\w.-]*"
-_MUTATION_LIST = rf"{_MUTATION_NAME}(?:, {_MUTATION_NAME})*"
+# Both suites join free-form display names. Require a nonblank payload on the marker line.
+_MUTATION_LIST = r"[^\S\r\n]*\S[^\r\n]*"
 _DEFERRED_BY_SUITE = {
     "ops/canh_tuoi_audit_test.py": re.compile(
         r"^HOP_DONG_B1A: hinh \d+/\d+ · ngu nghia \d+/\d+ · ghim \d+/\d+ · khoi_ma khong_co_trong_cay$",

@@ -39,7 +39,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7
 handoff_body_sha256: b1ba92e0aa91cedfb5393d08c991aaff9d2d65e2fd242a3cd71341d8482e5f68
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-09T04:58:15Z'
-lease_expires_at_utc: '2026-12-09T06:28:15Z'
+lease_expires_at_utc: '2026-12-09T05:11:29Z'
 prohibited_actions:
 - edit_product_code
 - push
@@ -57,7 +57,7 @@ spec_sha256_required: 17980767504072e046ca72c0620bb532ff65cb0ec7d4828d30190638ec
 prior_alias: WP1634-B
 branch: local/wp1656-private-r9-g8
 heartbeat_at: '2026-12-09T04:58:15Z'
-lease_until: '2026-12-09T06:28:15Z'
+lease_until: '2026-12-09T05:11:29Z'
 start_from_sha: 697eb7e2920b6b9400ac0392ad6bb0810ec89ee9
 write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
 paid_model_calls_limit: 0
@@ -67,3 +67,6 @@ private_worktree_only: true
 private_prompt_sha256: 3d07abf926fb4554a0bb30d35aad88d8585326ffeb3bcf701fa54d3ecaf45402
 source_package_sha256: 06df62a2aa723f8bdfbacdc3ef7f3e71bf850caaf77ecf5ee91b0af79dc3a202
 all_orders_model_calls_limit: 1
+da_bi_thay_the: wp1656-wp1634-b-r10-g9-claude-reviewer
+closed_at_utc: '2026-12-09T05:11:29Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7541076723

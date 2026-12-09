@@ -1392,7 +1392,10 @@ def main(argv):
     tk += [("ca_khac_ca_dich", "TIN_DUNG_GIA", phan_hang(3, "DO:a1_thieu_khoa_khong_goi_tl:x", "a2_loc_dong_agent_cua_bootstrap")),
            ("assertion_tran", "TIN_DUNG_GIA", phan_hang(4, "HONG:b9_luat_chon_nen:AssertionError: lỗi", "b9_luat_chon_nen"))]
     xau = [f"{ten}: {h} {ct}" for ten, h, ct in db if h not in ("GIET", "BO_QUA")]
-    n_db = sum(h != "BO_QUA" for _, h, _ in db)
+    bo_qua = [ten for ten, hang, _ in db if hang == "BO_QUA"]
+    if bo_qua:
+        print("BO QUA DOT BIEN: " + ", ".join(bo_qua))
+    n_db = len(db) - len(bo_qua)
     loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, mong, h in tk if h != mong]
     print(f"CA: {dat}/{tong} dat\n" + "".join(f"[DOT BIEN KHONG BI GIET DUNG] {x}\n" for x in xau) + f"DOT BIEN: {n_db - len(xau)}/{n_db} bi giet dung ly do")
     print("".join(f"[TU KIEM] {x}\n" for x in loi_tk) + f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tk)} dot bien)")

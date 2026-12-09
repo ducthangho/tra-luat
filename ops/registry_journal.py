@@ -1,4 +1,5 @@
-"""Opt-in checkpoint client for gate-registry. Only typed outcomes and digests leave the runner."""
+"""Opt-in checkpoint client for gate-registry. Stores typed outcomes and digests of the output and sidecar.
+The verified ASCII native sidecar, bounded to 65,536 bytes, accompanies its digest when present."""
 
 import functools
 import hashlib
@@ -41,6 +42,14 @@ def identity():
             .strip()
         )
 
+    def git_option(key):
+        try:
+            return command("git", "config", "--get", key)
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 1 or error.output != b"":
+                raise
+            return None
+
     inputs = {
         k: env.get(k)
         for k in (
@@ -72,8 +81,7 @@ def identity():
     ):
         inputs[tool] = command(tool, option)
     inputs["git_options"] = [
-        command("git", "config", "--get", k)
-        for k in ("core.autocrlf", "core.eol", "core.abbrev")
+        git_option(k) for k in ("core.autocrlf", "core.eol", "core.abbrev")
     ]
     inputs["command"] = ["python", ".claude/dev/ci_dang_ky_test.py", "--chay"]
     checkout = command("git", "rev-parse", "HEAD")
@@ -100,6 +108,7 @@ def identity():
         "workflow_blob": command("git", "rev-parse", "HEAD:.github/workflows/ci.yml"),
         "inputs": inputs,
         "reusable": all(inputs.values())
+        and all(inputs["git_options"])
         and inputs["WP1634_RUNNER_ENVIRONMENT"] == "github-hosted",
     }
 
@@ -113,14 +122,20 @@ _SUITE_SKIP = re.compile(
 )
 
 
+_MUTATION_NAME = r"[A-Za-z0-9_][\w.-]*"
+_MUTATION_LIST = rf"{_MUTATION_NAME}(?:, {_MUTATION_NAME})*"
 _DEFERRED_BY_SUITE = {
     "ops/canh_tuoi_audit_test.py": re.compile(
-        r"^HOP_DONG_B1A: hinh \d+/\d+ · ngu nghia \d+/\d+ · ghim \d+/\d+ · khoi_ma khong_co_trong_cay$", re.M
+        r"^HOP_DONG_B1A: hinh \d+/\d+ · ngu nghia \d+/\d+ · ghim \d+/\d+ · khoi_ma khong_co_trong_cay$",
+        re.M,
     ),
     "ops/cloud_agent_creds_test.py": re.compile(
-        r"^\[BO QUA (?:[a-h]|p3[abcs]|pd)\d+_\w+: [^\r\n]+\]$", re.M
+        rf"^(?:\[BO QUA [a-z][a-z0-9]*\d+_\w+: \S[^\r\n]*\]|BO QUA DOT BIEN: {_MUTATION_LIST})$",
+        re.M,
     ),
-    "ops/gate_output_doi_chieu_test.py": re.compile(r"^BO QUA chi-POSIX: \w+(?:, \w+)*$", re.M),
+    "ops/gate_output_doi_chieu_test.py": re.compile(
+        rf"^BO QUA chi-POSIX: {_MUTATION_LIST}$", re.M
+    ),
     ".claude/hooks/pretooluse_guard_test.py": re.compile(
         r"^TONG: CA \d+/\d+ dat · DOT BIEN [1-9]\d* muc KHONG DO TREN WINDOWS\b", re.M
     ),
@@ -131,6 +146,7 @@ _DEFERRED_BY_SUITE = {
 
 
 def observed_skip(text, case=None, *, suite=None):
+    text = text.replace("\r\n", "\n")
     if case is None:
         marker = _DEFERRED_BY_SUITE.get(suite)
         return bool(_SUITE_SKIP.search(text) or (marker and marker.search(text)))
@@ -206,40 +222,23 @@ class Client:
             raise RuntimeError("unconfirmed remote inventory")
 
     def finish_suite(self, unit, rc, output, error, grade, started):
-        state = (
-            "hoan_tat"
-            if error is None
-            else (
+        state = "hoan_tat"
+        if error is not None:
+            state = (
                 "timed_out" if error.startswith("hết giờ ") else "infrastructure_error"
             )
-        )
-        self.finish(
-            unit,
-            rc,
-            state,
-            grade,
-            observed_skip(output, suite=unit["name"]),
-            started,
-            output,
-        )
+        skip = observed_skip(output, suite=unit["name"])
+        self.finish(unit, rc, state, grade, skip, started, output)
 
     def begin(self, kind, name, inputs, expected="passed"):
         unit = self.unit(kind, name, inputs, expected)
         reply = self.request({"op": "begin", "unit": unit})
-        if reply["reuse"] is not None:
-            print(
-                "WP1634_REUSE",
-                kind,
-                name,
-                "attempt",
-                reply["source_attempt"],
-                flush=True,
-            )
-        return unit, (
-            dict(reply["reuse"], source_attempt=reply["source_attempt"])
-            if reply["reuse"] is not None
-            else None
-        )
+        prior = reply["reuse"]
+        if prior is None:
+            return unit, None
+        source = reply["source_attempt"]
+        print("WP1634_REUSE", kind, name, "attempt", source, flush=True)
+        return unit, dict(prior, source_attempt=source)
 
     def finish(self, unit, rc, state, grade, skip, started, output, sidecar=None):
         safe = {
@@ -343,7 +342,7 @@ def native_results(m, mode, workers, journal):
             seen.output = b""
             rc, output, state = m.chay_con(name, subject)
             _, grade, side = seen.call
-            skip = observed_skip(output, name)
+            skip = observed_skip(seen.output.decode("utf8", "replace"), name)
             if skip:
                 skipped_originals.add(name)
             journal.finish(

@@ -1,0 +1,58 @@
+schema_version: 1
+change_request_id: mcr-1634-13
+mission_issue: 1634
+source_plan_hash_sha256: e656cce76fe9e56960f97c3279f45500d5969d8dafa09768cbd17e846c735c2f
+plan_hash_sha256: a3a4e32b8235d38732ab214d26bdf98af78cb2bba046cf77a167aaa782efb0b7
+supersedes_revision: 12
+replaces_uninstalled_proposal: be1cb7dd0f29ee53e571703e667dafbf8bcdf460
+requested_by: Dispatcher on direct owner instruction after review of a private source-side trial
+reason: 'Replace pending B final review with one native Claude Code Opus 5.5. Retain exactly three C reservations. No
+  new B writer or extra work order: the Dispatcher is handed immutable existing source bytes selected by the owner. The
+  scope exception covers a fourth cumulative source file in the private snapshot, with +450 unchanged.'
+proposed_changes:
+- mission_agent_limit:
+  - 39
+  - 39
+  named_limit_after_r7:
+  - 9
+  - 9
+  additional_paid_automatic: 0
+  scope:
+    work_order: wp1656-r12-g11-opus55-decision-eab24cffa344
+    parent: b69421df7b8526b309e020d7325da858542a378b
+    head: eab24cffa344473228e4a1da4ecfab454adce270
+    tree: c4d4a8c05113a04c12a8f9848dde6d5ea86e0075
+    input_producer_paths:
+    - ops/cloud_agent_creds_test.py
+    - ops/gate_output_doi_chieu_test.py
+    effective_B_write_set: []
+    candidate_presentation: 6
+    cumulative_files_max: 4
+    cumulative_additions_max: 450
+    author_provenance: Existing private Codex-produced trial selected by owner. No retrospective Sol writer lease; Dispatcher
+      only pins existing bytes.
+    max_new_writers: 0
+    reviewer_provider: claude
+    reviewer_model: claude-opus-5-5
+    reviewer_surface: claude_code
+    reviewer_family: claude
+    max_native_turns: 1
+    max_AGY_B: 0
+    max_Astra_B: 0
+    release_C_on: private status accepted only after exact Opus B approve and six classes all closed without other findings
+    funding: included only unless owner expressly opts in to extra usage for this one exact work order and a durable receipt
+      is attached; no account settings changes
+  C_work_order_budget_added: 0
+affected_packets:
+- 1656
+- 1657
+landed_work_impact: none
+risk_change: sensitive unchanged
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+annexes:
+  ops/specs/wp1656-producer-opus-r12.md: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+  ops/specs/wp1657-claude-predecessor-r8.md: 4fa87925edad3acb101600e7d016ab963f605cfb18216d08d63e155e7c3b8afc
+rollback: Keep r12 product and evidence, no inference, C unopened. No public product ref, merge or rollout.

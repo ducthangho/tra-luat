@@ -1,0 +1,31 @@
+schema_version: 1
+change_request_id: mcr-1634-09
+mission_issue: 1634
+authority_class: E2/E5
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 8
+source_plan_hash_sha256: 4669af2e80a874913bb1d45173c19648cd194eac6f8850e354c149fa516f1416
+plan_hash_sha256: 12e59be1df77d323497b58cf0ce39ff194e0d40570cb19b243c1dbef328f4521
+affected_packets:
+- 1656
+reason: Independent B review terminated with HTTP 429 before any response or billable tokens, leaving C dependent on the same
+  reviewed head.
+reference: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7539225066
+limits:
+  outer_mission_ceiling: 37
+  named_r7_invocations: 7
+  additional_usd: 0
+  extra_writers: 0
+  extra_reviews_total_over_r7: 0
+  reclassified_slots: one unused B GitHub Code Review slot to one AGY B technical review after the announced quota window;
+    A/C K3 slots held, C native slot preserved
+spec:
+  path: ops/specs/wp1656-quota-recovery-r8.md
+  sha256: 5ed890e4065405e8b0bbe495c2c1dd338ed034a1350abf4a561cec3230f28cf3
+earliest_new_order: '2026-12-15T01:50:00Z'
+scope: Only a new native read-only order/claim after a new explicit owner decision and real bot lease on exact B. Preserve
+  the previous quota incident and evidence; reuse tests and product bundle; follow existing private B→C protocol. No automatic
+  recurrence, account switch, paid upgrade, public product push, merge or rollout.

@@ -1,0 +1,7 @@
+# WP1656 r8 · một review kỹ thuật sau sự cố quota trên đúng bản B
+
+Đề xuất cho B riêng ở commit `92ab29945d037d2924c9b8154b44c807115107b2`, tree `1d6ef38ccdc46743da71e0dae1c091d35821e28b`. Kế thừa toàn bộ sáu class_slug, phương pháp đối chứng và cổng công bố ở [đặc tả r7](https://github.com/ducthangho/tra-luat/blob/63797880edb2b21be1511815be118b2f24df142f/ops/specs/wp1656-private-phase-r7.md), SHA-256 `079654967504820b636ed7dd0edde0ac41a78f7b126073238fcc32ac2cf676d2`.
+
+Quyền đề xuất chỉ gồm **một review chỉ đọc** của Antigravity Claude bằng quota đã bao gồm trên cùng tài khoản và máy đã được phép. Sự cố trước là HTTP 429, phản hồi rỗng và mọi bộ đếm token bằng 0. Kết quả kỹ thuật r7 và ledger lượt đã tiêu được giữ nguyên. Lúc sớm nhất để bắt đầu lượt kế là 2026-12-15 01:50 UTC. Đăng ký work order mới, entitlement/route đã cho phép, chốt head/tree và băm nguồn, preflight quyền/holder, quét claim, rồi cấp lease r8/g7 mới không có tệp được ghi. Có thể dựng lại riêng wrapper và nonce theo mã mới của lượt. Bằng chứng, bản vá và tiêu chí review giữ nguyên. Chỉ gửi một lần. Nếu dịch vụ tiếp tục báo hết quota thì ghi receipt và dừng. Áp dụng giữ nguyên lệnh dừng tra Usage/K3; không mua gói, đổi tài khoản hay đổi nhà cung cấp.
+
+Phản biện xác nhận từng lớp trong bảng sáu lớp và nêu finding mới. Khi B đạt approve và sáu lớp đã đóng, pha C dùng đúng hai lượt còn nguyên của r8 (Codex sửa và AGY đọc). Ranh giới công bố, merge và rollout tiếp tục theo phê duyệt hiện hành.

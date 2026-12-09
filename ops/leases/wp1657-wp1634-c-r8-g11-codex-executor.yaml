@@ -69,3 +69,5 @@ role_exception:
   human_readback_before_land: true
 holder_fence_sha256: ef79887e7f2307bac7886cf8d2de366cb64162afbee77fd115d28d0017258f39
 scope: One private Codex writer on the C spec. Public product updates prohibited.
+closed_at_utc: '2026-12-09T14:33:04Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7554387861

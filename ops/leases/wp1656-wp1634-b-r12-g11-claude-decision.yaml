@@ -37,7 +37,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7
 handoff_body_sha256: 2ab83d006b7be9894c35839b0711f99ce62376e106ed461aacf040a826d67ff2
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-09T12:33:48Z'
-lease_expires_at_utc: '2026-12-09T14:03:48Z'
+lease_expires_at_utc: '2026-12-09T12:48:25Z'
 spec_ref: refs/heads/ops/wp1634-close-classes-spec@797bb332f479bc0895295540342528dbfcb4d243
 spec_blob: a9bb87e68306218867ff45d086e9a77688a6c0e2
 spec_sha256: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
@@ -50,7 +50,7 @@ spec_sha256_required: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda
 prior_alias: WP1634-B
 branch: local/wp1656-r12-g11-owner-input
 heartbeat_at: '2026-12-09T12:33:48Z'
-lease_until: '2026-12-09T14:03:48Z'
+lease_until: '2026-12-09T12:48:25Z'
 start_from_sha: eab24cffa344473228e4a1da4ecfab454adce270
 write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
 publish_product_authorized: false
@@ -68,3 +68,5 @@ prohibited_actions:
 - public_product
 - merge
 - rollout
+closed_at_utc: '2026-12-09T12:48:25Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7551494667

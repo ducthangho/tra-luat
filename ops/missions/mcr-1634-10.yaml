@@ -1,0 +1,37 @@
+schema_version: 1
+change_request_id: mcr-1634-10
+mission_issue: 1634
+requested_by: Dispatcher following a direct instruction from the project owner
+reason: The owner named an immediate supplemental Claude Code advisory on B. R9 has no named Claude Code slot and no discretionary
+  post-install slots.
+source_instruction: Bây giờ bạn hãy gửi bản B đó sang cho CloudCode đi, Opus 5.5 xem review ra sao
+proposed_changes:
+- Reclassify exactly one unused K3/A slot as one read-only native Claude Code Opus 5.5 advisory on the exact B commit. Preserve
+  the separate AGY B slot after its cooldown, both C slots and one K3/C slot.
+- No increase to the outer limit of 37 or seven named post-r7 calls. Extra spend stays zero. The owner approval sought is limited
+  to this slot transfer, public metadata and corresponding read-only grants; product code remains private.
+affected_packets:
+- 1655
+- 1656
+landed_work_impact: none
+risk_change: none
+authority_class: E2/E5
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 9
+source_plan_hash_sha256: 12e59be1df77d323497b58cf0ce39ff194e0d40570cb19b243c1dbef328f4521
+plan_hash_sha256: d668ee7fe2052f19d5d3936288852ad68a3eb2829b608ba7e28b3075bb40f3ce
+annex:
+  path: ops/specs/wp1656-claude-code-advisory-r9.md
+  sha256: 17980767504072e046ca72c0620bb532ff65cb0ec7d4828d30190638ecbfbf59
+earliest_AGY_review: '2026-12-15T01:50:00Z'
+claude_advisory_target:
+  head: 92ab29945d037d2924c9b8154b44c807115107b2
+  tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+  model: claude-opus-5-5
+  surface: claude_code
+  extra_usd: 0
+rollback: If funding verification, lease or model availability fail, do not send. Record the concrete blocker. Do not open a second
+  advisory or consume a C slot.

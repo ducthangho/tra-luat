@@ -1,0 +1,40 @@
+schema_version: 1
+change_request_id: mcr-1634-11
+mission_issue: 1634
+requested_by: Dispatcher recording the owner’s explicit answer to the question below
+reason: Authorizes possible subscription overage for one already assigned review; no new request slot.
+proposed_changes:
+- work_order: wp1656-r9-g8-claude-advisory-92ab29945d03
+  head: 92ab29945d037d2924c9b8154b44c807115107b2
+  tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+  model: claude-opus-5-5
+  surface: claude_code
+  role: advisory_reviewer
+  write_set: []
+  prompt_sha256: 3d07abf926fb4554a0bb30d35aad88d8585326ffeb3bcf701fa54d3ecaf45402
+  native_review_requests: 1
+  total_cap: 37
+  additional_cost_allowed_for_this_one_request: true
+  automatic_repeat: false
+  billing_setting_changes: false
+  pause_other_Claude_Code_until_at_least_utc: '2026-12-09T08:00:00Z'
+  disposition_does_not_admit_C: true
+affected_packets:
+- 1656
+landed_work_impact: none
+risk_change: increased
+decision: approved
+decision_source: human
+approved_by: ducthangho
+decision_url: null
+decision_record: 'The Dispatcher records the exact question and response durably in Mission #1634 before installation. Verify
+  that receipt by its OID and document SHA.'
+owner_question: Bạn có cho phép phát sinh phí ngoài gói cho riêng lượt review B này không?
+owner_answer: Ờ có
+supersedes_revision: 10
+source_plan_hash_sha256: d668ee7fe2052f19d5d3936288852ad68a3eb2829b608ba7e28b3075bb40f3ce
+plan_hash_sha256: d7972c1048f55e41ac332edf743340f5d827b2bf11237f79cf6e51aab1241a79
+annex:
+  path: ops/specs/wp1656-claude-code-funding-r10.md
+  sha256: 79966a59969d2280646e275f09b613e7babe4d29425029e70b81a7d2c470f396
+remaining_slots_unchanged: true

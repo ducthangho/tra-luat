@@ -39,7 +39,7 @@ handoff_issue: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7
 handoff_body_sha256: f327e4e397eb957949870a00a2a9638b0d8d9ce07051bb0bf8981921d3fd7e1b
 recorded_by: Codex recording the Dispatcher assignment made on the repository owner’s instruction
 leased_at_utc: '2026-12-09T15:12:39Z'
-lease_expires_at_utc: '2026-12-09T16:42:39Z'
+lease_expires_at_utc: '2026-12-09T15:24:40Z'
 spec_ref: refs/heads/ops/wp1634-close-classes-spec@c75227d4c31e896f7bb0f42be38b2cda11c6d063
 spec_blob: 077e1368654a721ed6f44f3dbfcb64ad3bdce0f2
 spec_sha256: 7a38c7dd0ff19d4a758fd3918edf1254cf9d5541bc261d56a04228227c659a26
@@ -52,7 +52,7 @@ review_gate: Technical exact-head C review. No public product actions.
 branch: local/wp1657-private-r8-g11
 start_from_sha: e5d738647f8566453322a47c7dc56486a9bc96d9
 heartbeat_at: '2026-12-09T15:12:39Z'
-lease_until: '2026-12-09T16:42:39Z'
+lease_until: '2026-12-09T15:24:40Z'
 prohibited_actions:
 - model_fallback
 - second_C_review
@@ -60,3 +60,5 @@ prohibited_actions:
 - public_product
 - merge
 - rollout
+closed_at_utc: '2026-12-09T15:24:40Z'
+closure_evidence: https://github.com/ducthangho/tra-luat/issues/1657#issuecomment-7556049672

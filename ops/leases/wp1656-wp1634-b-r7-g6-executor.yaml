@@ -1,0 +1,69 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1656
+packet_id: wp1656
+mission_issue: 1634
+revision: 7
+generation: 6
+lease_id: wp1656-wp1634-b-r7-g6-executor
+role: executor
+provider: codex
+executor: codex
+execution_surface: codex_service
+transport: machine
+model_family: openai
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+reviewer: google_antigravity
+review_gate: Independent exact-head verdict on private candidate. Existing draft refs and rollout remain pinned.
+access: read-write
+granted_by: ducthangho
+grant_evidence: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7538241784
+recorded_by: Codex, recording the explicitly authorized Dispatcher decision for WP1634
+leased_at_utc: '2026-12-09T02:36:51Z'
+heartbeat_at: '2026-12-09T02:36:51Z'
+lease_until: '2026-12-09T04:06:51Z'
+lease_expires_at_utc: '2026-12-09T04:06:51Z'
+branch: local/wp1656-private-r7-g6
+branch_ownership: exclusive
+base_sha: d3a998af428cd7c6355eeb4c0013f0ef63aae132
+start_from_sha: 697eb7e2920b6b9400ac0392ad6bb0810ec89ee9
+reviewed_sha_required: 697eb7e2920b6b9400ac0392ad6bb0810ec89ee9
+spec_path: ops/specs/wp1656-private-phase-r7.md
+spec_source_oid: 63797880edb2b21be1511815be118b2f24df142f
+spec_ref: refs/heads/ops/wp1634-close-classes-spec@63797880edb2b21be1511815be118b2f24df142f
+spec_blob: aaa72c2178212256a37ad62cce21060a3cc79eb1
+spec_hash: 079654967504820b636ed7dd0edde0ac41a78f7b126073238fcc32ac2cf676d2
+spec_sha256: 079654967504820b636ed7dd0edde0ac41a78f7b126073238fcc32ac2cf676d2
+prompt_path: ops/specs/wp1656-private-phase-r7.md
+prompt_sha256_required: 079654967504820b636ed7dd0edde0ac41a78f7b126073238fcc32ac2cf676d2
+write_set:
+- ops/ci_provenance_test.py
+- ops/cloud_agent_creds_test.py
+- ops/registry_journal.py
+write_set_hash: e22628d963077df6b49266f977f07233a5be26a7c2df29a37d322aa792c0b619
+holder_checked_at: '2026-12-09T02:33:22.869595+00:00'
+holder_heads: 478
+merge_authorized: false
+paid_model_calls_limit: 0
+thay_the_cho: wp1656-wp1634-b-r4-g3-executor
+reviewer_model_family: claude
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+work_order_id: wp1656-r7-g6-fix-697eb7e2920b
+grant_evidence_body_sha256: 960a0d0ac8751f7a56c45521d8c9d25c3792a9590f6e3805b4c7f1b78b59e936
+handoff_body_sha256: 84db9bdf2598f0ffe5af6d6d0ee581fbc82556e023a6b7730c61c93dc7f77ae9
+handoff_issue: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7538287472
+additional_ai_cost_limit: 0
+publish_product_authorized: false
+prior_alias: WP1634-B
+reviewed_tree_required: ebe7faa8168db4731759ae612f6045e456eb14de
+private_worktree_only: true
+role_exception:
+  authorized_by: ducthangho
+  authority: section 2 / ADR-0045
+  decision: https://github.com/ducthangho/tra-luat/issues/1634#issuecomment-7538241784
+  human_readback_before_land: true
+holder_fence_sha256: d2b20330a2c24b5d021738bd595f75ac276379f5014defe3bf0d473ed9d3b3c5
+scope: One private Codex writer on the B spec. Public product updates prohibited.

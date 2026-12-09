@@ -1394,7 +1394,8 @@ def main(argv):
     xau = [f"{ten}: {h} {ct}" for ten, h, ct in db if h not in ("GIET", "BO_QUA")]
     bo_qua = [ten for ten, hang, _ in db if hang == "BO_QUA"]
     if bo_qua:
-        print("BO QUA DOT BIEN: " + ", ".join(bo_qua))
+        nhan = (ten if ten.strip() and ten.isprintable() else repr(ten) for ten in bo_qua)
+        print("BO QUA DOT BIEN: " + ", ".join(nhan))
     n_db = len(db) - len(bo_qua)
     loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, mong, h in tk if h != mong]
     print(f"CA: {dat}/{tong} dat\n" + "".join(f"[DOT BIEN KHONG BI GIET DUNG] {x}\n" for x in xau) + f"DOT BIEN: {n_db - len(xau)}/{n_db} bi giet dung ly do")

@@ -2700,7 +2700,8 @@ def main(argv):
         print(f"[DOT BIEN CHI POSIX KHONG TON TAI] {sorted(sai_khai_bao)}")
     duoc_do = DOT_BIEN
     if os.name != "posix" and CHI_POSIX:
-        print(f"BO QUA chi-POSIX: {', '.join(sorted(CHI_POSIX))}")
+        nhan = (ten if ten.strip() and ten.isprintable() else repr(ten) for ten in sorted(CHI_POSIX))
+        print("BO QUA chi-POSIX: " + ", ".join(nhan))
         duoc_do = [db for db in DOT_BIEN if db[0] not in CHI_POSIX]
     xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in duoc_do
            for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]

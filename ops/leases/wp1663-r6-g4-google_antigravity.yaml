@@ -72,3 +72,4 @@ nang_tran:
     SHA. Bổ sung phản chứng vào registry và đo lại trên đúng SHA ứng viên.
   tran_cu: "ADR-0053, tối đa 6 tệp và 450 dòng thêm"
   tran_moi: "WP1663 r6, đúng ba tệp, tối đa 1850 dòng thêm"
+da_bi_thay_the: wp1663-r7-g5-codex

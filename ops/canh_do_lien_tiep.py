@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""wp1622 — kênh báo khi workflow lịch không chặn merge đỏ hai lượt liền. Đặc tả: ops/specs/wp1622.md r8 (nhánh
-ops/wp1622-spec-r1, sha256 81ee8f9c…ee64b). Đối soát theo mức (Q2 của chủ kho): đọc MỘT danh sách Issue canh mở; đọc được
+"""wp1622 — kênh báo khi workflow lịch không chặn merge đỏ hai lượt liền. Đặc tả: ops/specs/wp1622.md r12 (nhánh
+ops/wp1622-spec-r1, sha256 0c733061…43395). Đối soát theo mức (Q2 của chủ kho): đọc MỘT danh sách Issue canh mở; đọc được
 thì với từng workflow canh đọc trang đầu (≤ 100) lượt chạy trên master và chọn L1/L2 theo Q-D2; đọc Issue hỏng thì cả ba
 workflow `khong_do_duoc`, không đọc lượt. Quyết theo Q-D4, ghi theo Q-D7, in mỗi workflow đúng một dòng JSON (Q-D10).
 Hằng nằm trong mã (I3 của wp1494): không biến môi trường hay tham số nào đổi kho, danh sách canh hay ngưỡng."""

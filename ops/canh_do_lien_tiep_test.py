@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wp1622 — phản chứng của ops/canh_do_lien_tiep.py và .github/workflows/canh-do-lien-tiep.yml (đặc tả r8, mục 10).
+"""wp1622 — phản chứng của ops/canh_do_lien_tiep.py và .github/workflows/canh-do-lien-tiep.yml (đặc tả r12, mục 10).
 Kỳ vọng là HẰNG CỦA TEST, không lấy từ mã đang kiểm. Đồ giả GitHub GIỮ TRẠNG THÁI, ghi nhật ký và ghi vi phạm đích ghi;
 mọi lượt đều qua oracle chung (đúng 3 dòng JSON, đúng thứ tự W, đúng kiểu). Ca đỏ bằng TinHieuChotCa mang tên ca. Đột biến
 chạy trên BẢN SAO TẠM, mỗi đột biến một tiến trình con chỉ chạy ca đích; con ghi kết quả vào TỆP RIÊNG sau khi ca chạy xong; GIẾT
@@ -25,6 +25,8 @@ class TinHieuChotCa(AssertionError):
     def __init__(self, ca, msg):
         super().__init__(f"{ca}: {msg}")
         self.ca = ca
+class LoiTiem(RuntimeError):  # lỗi do ĐỒ GIẢ tiêm: danh tính riêng, mã đang kiểm không tạo ra được đúng đối tượng này
+    pass
 def chot(ca, dk, msg=""):
     if not dk:
         raise TinHieuChotCa(ca, msg)
@@ -42,14 +44,16 @@ def _la_canh_mo(x):
     return x["state"] == "open" and x["user"].get("login") == BOT and x["user"].get("type") == "Bot" and "pull_request" not in x \
         and any(x["title"].startswith(TT + w + " ") for w in WS)
 class Gia:
-    """Đồ giả GitHub giữ trạng thái. `loi[(pt, duong)]` = phản hồi ép (mã, có dấu, thân) dùng trước; mã "raise" ném lỗi.
-    `lech`: "body"/"title" làm lệch Issue mới; "cm_body" làm lệch thân comment đọc lại; "so"/"so_cm" trả số Issue/id comment
-    kiểu float khi GET đọc lại."""
+    """Đồ giả GitHub giữ trạng thái. `loi[(pt, duong)]` = phản hồi ép (mã, có dấu, thân) dùng trước; mã "raise" ném LoiTiem
+    và ghi lần ném THỰC TẾ vào `nem`. `lech`: "body"/"title" làm lệch Issue mới; "cm_body" làm lệch thân comment đọc lại;
+    "so"/"so_cm" trả số Issue/id comment kiểu float, "state" trả Issue còn `open`, khi GET đọc lại. `doc`: mỗi lần GHI một phần
+    tử (đường GET đọc lại, ID) do ĐỒ GIẢ cấp, hay None khi phản hồi ghi không cho đối tượng hợp lệ (mọi phản hồi ÉP cho ghi)."""
     def __init__(s, luot=None, issue=(), loi=None, lech=None, thua=None, so_patch=None, cm_issue=None):
-        s.luot, s.issue, s.loi, s.lech, s.nk, s.cm = luot or {}, [dict(x) for x in issue], loi or {}, lech, [], {}
+        s.luot, s.issue, s.loi, s.lech, s.nk, s.cm, s.doc, s.nem = luot or {}, [dict(x) for x in issue], loi or {}, lech, [], {}, [], []
         s.thua, s.so_patch, s.cm_issue = thua, so_patch, cm_issue
     def __call__(s, pt, url, than=None):
         s.nk.append((pt, url, than))
+        s.doc += [None] * (pt != "GET")
         if not url.startswith(GOC):
             return 404, {"X-GitHub-Request-Id": "x"}, b"{}"
         d = url[len(GOC):]
@@ -57,10 +61,12 @@ class Gia:
         if q:
             m, dau, b = q.pop(0)
             if m == "raise":
-                raise RuntimeError("gia")
+                s.nem.append((pt, url))
+                raise LoiTiem("gia")
             return m, ({"X-GitHub-Request-Id": "x"} if dau else {}), b
         return s._dung(pt, d, than)
-    def _ok(s, x, ma=200):
+    def _ok(s, x, ma=200, dl=None):
+        s.doc[-1:] = [dl] if dl else s.doc[-1:]
         return ma, {"X-GitHub-Request-Id": "x"}, json.dumps(x).encode()
     def _dung(s, pt, d, than):
         if d.startswith("actions/workflows/"):
@@ -74,7 +80,7 @@ class Gia:
             s.issue.append(dict(IS(n), title=than["title"], body=than["body"]))
             if s.lech in ("body", "title"):
                 s.issue[-1][s.lech] += "x"
-            return s._ok(s.issue[-1], 201)
+            return s._ok(s.issue[-1], 201, (f"issues/{n}", n))
         p = d.split("/")
         if p[1] == "comments":
             c = s.cm[int(p[2])]
@@ -85,11 +91,11 @@ class Gia:
         if pt == "POST":
             k = 500 + len(s.cm)
             s.cm[k] = {"id": k, "body": than["body"], "issue_url": GOC + f"issues/{s.cm_issue or x['number']}"}
-            return s._ok(s.cm[k], 201)
+            return s._ok(s.cm[k], 201, (f"issues/comments/{k}", k))
         if pt == "PATCH":
             x.update(than)
-            return s._ok(dict(x, number=s.so_patch or x["number"]))
-        return s._ok(dict(x, number=float(x["number"])) if s.lech == "so" else x)
+            return s._ok(dict(x, number=s.so_patch or x["number"]), dl=None if s.so_patch else (d, x["number"]))
+        return s._ok(dict(x, number=float(x["number"])) if s.lech == "so" else dict(x, state="open") if s.lech == "state" else x)
     def ghi(s):
         return [(p, u[len(GOC):], b) for p, u, b in s.nk if p != "GET"]
     def get(s, url):
@@ -102,8 +108,6 @@ def _anh_mong(ds):  # Q-D2 viết lại độc lập: lượt lịch, mới nh�
     while s and s[0].get("status") != "completed":
         s.pop(0)
     return [None if r is None else {k: r.get(k) for k in K6} for r in (s + [None, None])[:2]]
-def _doc_lai(r):
-    return GOC + (f"issues/comments/{r['doi_tuong']}" if r["url"].endswith("/comments") else f"issues/{r['doi_tuong']}")
 def _so_lan(hd, pt, u):
     """Số lần gọi mong đợi của một yêu cầu theo kế hoạch lỗi ép `hd` (tiêu thụ hàng đợi): GET thử lại tối đa 3 lần khi
     hết giờ hay 500–599; ghi đúng 1 lần."""
@@ -113,47 +117,50 @@ def _so_lan(hd, pt, u):
         m = q.pop(0)[0] if q else 200
         if pt != "GET" or n == 3 or not (m is None or (type(m) is int and 500 <= m <= 599)):
             return n
-def chay(g, ca="?", cho_loi=None):
-    """Oracle ĐÓNG, mọi ca kể cả ca ép lỗi: đúng 3 dòng/thứ tự W/kiểu; lỗi bất ngờ khác LOẠI với lỗi đã tiêm `cho_loi` =
-    (phương thức, URL, tên lớp) là LỖI GIÀN; lỗi đã tiêm phải hiện đúng ở MỘT bản ghi của đúng yêu cầu ấy; L1/L2, issue_mo và trang_day đúng giá trị theo fixture; ghi chỉ tới
-    đích thuộc M(W) và khớp từng dòng nhật ký; rc theo luật; nhật ký (phương thức, URL) ĐÚNG chuỗi I, rồi mỗi W: R, các ghi kèm
-    GET đọc lại — mỗi yêu cầu lặp đúng số lần mà kế hoạch lỗi ép quy định."""
-    hd = {k: list(v) for k, v in g.loi.items()}
+def chay(g, ca="?", hong=()):
+    """Oracle ĐÓNG, mọi ca kể cả ca ép lỗi; kỳ vọng dựng từ FIXTURE, không từ dòng JSON đang kiểm. `hong` do ca khai: "I" = ảnh
+    Issue không đọc được, hay các W mà trang lượt không đọc được. Đúng 3 dòng/thứ tự W/kiểu. Lỗi bất ngờ phân theo NGUỒN SỰ
+    KIỆN: nhiều hơn số lần đồ giả THỰC SỰ ném, hay khác lớp LoiTiem ⇒ LỖI GIÀN (không phải tín hiệu); lần ném thật phải hiện ở
+    đúng bản ghi của đúng yêu cầu ấy. L1/L2, issue_mo, trang_day đúng giá trị fixture; mỗi ghi là đúng một cặp (phương thức,
+    đích) của Q-D8 với n thuộc M(W) và khớp từng dòng nhật ký; `doi_tuong` và GET đọc lại theo ID do đồ giả cấp (`g.doc`); rc
+    theo luật; nhật ký ĐÚNG chuỗi I, rồi mỗi W: R, các ghi kèm GET đọc lại — mỗi yêu cầu lặp đúng số lần kế hoạch lỗi ép quy định."""
+    hd, I = {k: list(v) for k, v in g.loi.items()}, hong != "I"
     m0 = {w: [x["number"] for x in g.issue + ([g.thua] if g.thua else []) if _la_canh_mo(x) and x["title"].startswith(TT + w + " ")] for w in WS}
-    n0, out = len(g.nk), io.StringIO()
+    n0, nd, nn, out = len(g.nk), len(g.doc), len(g.nem), io.StringIO()
     rc = C.main({"GH_TOKEN": "t"}, g, out)
-    nk, ds = [(p, u) for p, u, _ in g.nk[n0:]], [json.loads(x) for x in out.getvalue().splitlines()]
+    nk, ds, doc, nem = [(p, u) for p, u, _ in g.nk[n0:]], [json.loads(x) for x in out.getvalue().splitlines()], g.doc[nd:], g.nem[nn:]
     chot(ca, [d.get("workflow") for d in ds] == list(WS), ("dong", ds))
     for d in ds:
         chot(ca, set(d) == {"workflow", "quyet_dinh", "ma", "trang_day", "L1", "L2", "issue_mo", "ghi"}
              and type(d["trang_day"]) is bool and d["quyet_dinh"] in ("canh_bao", "hoi_phuc", "khong_lam_gi", "khong_do_duoc")
              and all(r is None or set(r) == set(K6) for r in (d["L1"], d["L2"])), ("kieu", d))
-    lbn = [x for d in ds for x in [d["ma"]] + [r.get("ket_qua", "") for r in d["ghi"]] if "loi_bat_ngo" in x]
-    if any(not cho_loi or not x.endswith(":" + cho_loi[2]) for x in lbn):  # khác LOẠI lỗi đã tiêm: lỗi giàn, không phải tín hiệu
-        raise RuntimeError(("loi_bat_ngo", ds))
-    chot(ca, all("loi_bat_ngo" not in d["ma"] for d in ds) and [(r["phuong_thuc"], r["url"]) for d in ds for r in d["ghi"]
-         if "loi_bat_ngo" in r["ket_qua"]] == ([cho_loi[:2]] if cho_loi else []), ("loi_tiem_sai_cho", ds))
-    doc_I = any(u.startswith(GOC + "actions/") for _, u in nk)
+    gh = [r for d in ds for r in d["ghi"]]
+    lbn = [x for x in [d["ma"] for d in ds] + [r.get("ket_qua", "") for r in gh] if "loi_bat_ngo" in x]
+    if len(lbn) > len(nem) or any(not x.endswith(":LoiTiem") for x in lbn):  # không do đồ giả ném: lỗi giàn, không phải tín hiệu
+        raise RuntimeError(("loi_bat_ngo", ds, nem))
+    chot(ca, all("loi_bat_ngo" not in d["ma"] for d in ds) and [(r["phuong_thuc"], r["url"]) for r in gh if "loi_bat_ngo" in r["ket_qua"]] == nem, ("loi_tiem_sai_cho", ds))
     for d in ds:
         w = d["workflow"]
-        ok = {GOC + "issues"} | {GOC + f"issues/{n}{h}" for n in m0[w] for h in ("", "/comments")}
-        day = len(g.luot.get(w, [])) >= 100 and not (d["quyet_dinh"] == "khong_do_duoc" and d["ma"] != "trang_day")
-        chot(ca, d["issue_mo"] == (m0[w] if doc_I else []) and d["trang_day"] is day and ((d["quyet_dinh"] == "khong_do_duoc" and d["L1"] is None)
-             or _jd([d["L1"], d["L2"]]) == _jd(_anh_mong(g.luot.get(w, [])))), ("anh", d, m0[w]))
-        chot(ca, all(set(r) == {"phuong_thuc", "url", "doi_tuong", "ket_qua"} and r["url"] in ok and (r["doi_tuong"] is None or (
-             type(r["doi_tuong"]) is int and r["doi_tuong"] > 0)) and (r["ket_qua"] in ("khop", "lech") or r["ket_qua"].startswith("hong:"))
-             for r in d["ghi"]), ("ghi", d["ghi"], m0[w]))
-    chot(ca, [x for x in nk if x[0] != "GET"] == [(r["phuong_thuc"], r["url"]) for d in ds for r in d["ghi"]], ("nhat_ky_ghi", nk))
-    chot(ca, rc == (2 if any(r["ket_qua"] != "khop" for d in ds for r in d["ghi"]) else 1 if any(
+        R = I and w not in hong
+        ok = {("POST", GOC + "issues")} | {(p, GOC + f"issues/{n}{h}") for n in m0[w] for p, h in (("POST", "/comments"), ("PATCH", ""))}
+        chot(ca, d["issue_mo"] == (m0[w] if I else []) and d["trang_day"] is (R and len(g.luot.get(w, [])) >= 100)
+             and _jd([d["L1"], d["L2"]]) == _jd(_anh_mong(g.luot.get(w, [])) if R else [None, None])
+             and (R or (d["quyet_dinh"] == "khong_do_duoc" and not d["ghi"])), ("anh", d, m0[w]))
+        chot(ca, all(set(r) == {"phuong_thuc", "url", "doi_tuong", "ket_qua"} and (r["phuong_thuc"], r["url"]) in ok
+             and (r["ket_qua"] in ("khop", "lech") or r["ket_qua"].startswith("hong:")) for r in d["ghi"]), ("ghi", d["ghi"], m0[w]))
+    chot(ca, [x for x in nk if x[0] != "GET"] == [(r["phuong_thuc"], r["url"]) for r in gh], ("nhat_ky_ghi", nk))
+    chot(ca, [r["doi_tuong"] for r in gh] == [x and x[1] for x in doc], ("doi_tuong", gh, doc))
+    chot(ca, rc == (2 if any(r["ket_qua"] != "khop" for r in gh) else 1 if any(
          d["quyet_dinh"] == "khong_do_duoc" or d["ma"] == "nhieu_issue_mo" for d in ds) else 0), ("rc", rc))
-    kv = [("GET", URL_I)] + ([x for d in ds for x in [("GET", URL_R(d["workflow"]))] + [y for r in d["ghi"] for y in
-          [(r["phuong_thuc"], r["url"])] + ([("GET", _doc_lai(r))] if r["doi_tuong"] is not None else [])]] if doc_I else [])
+    it = iter(doc)
+    kv = [("GET", URL_I)] + ([y for d in ds for y in [("GET", URL_R(d["workflow"]))] + [z for r in d["ghi"] for x in [next(it)] for z in
+          [(r["phuong_thuc"], r["url"])] + ([("GET", GOC + x[0])] if x else [])]] if I else [])
     chot(ca, nk == [y for x in kv for y in [x] * _so_lan(hd, *x)], ("nhat_ky", nk, kv))
-    chot(ca, doc_I or (len({d["ma"] for d in ds}) == 1 and all(d["quyet_dinh"] == "khong_do_duoc" for d in ds)), ("anh_I_hong", ds))
+    chot(ca, I or (len({d["ma"] for d in ds}) == 1 and all(d["quyet_dinh"] == "khong_do_duoc" for d in ds)), ("anh_I_hong", ds))
     return rc, {d["workflow"]: d for d in ds}
-def chay1(ca, luot, issue=(), **k):
+def chay1(ca, luot, issue=(), hong=(), **k):
     g = Gia({W0: luot}, issue, **k)
-    rc, j = chay(g, ca)
+    rc, j = chay(g, ca, hong)
     return g, rc, j[W0]
 def gx(g):
     return [(p, d) for p, d, _ in g.ghi()]
@@ -169,6 +176,14 @@ def ca_than_issue():
 def ca_mot_do():
     g, rc, j = chay1("mot_do", D("d", "x"))
     chot("mot_do", rc == 0 and not g.ghi() and j["ma"] == "mot_do", j)
+def ca_it_hon_hai_luot():
+    for luot in ([], [dict(L("d", 9), event="workflow_dispatch")], D("d")):  # trang ngắn: không L1, hay L1 đỏ không L2
+        g, rc, j = chay1("it_hon_hai_luot", luot)
+        chot("it_hon_hai_luot", rc == 0 and not g.ghi() and (j["quyet_dinh"], j["ma"]) == ("khong_lam_gi", "it_hon_hai_luot"), j)
+def ca_tu_canh():  # W thứ ba là chính workflow canh: lượt đang chạy bị bỏ, dispatch không tính, hai lượt lịch đỏ ⇒ cảnh báo
+    g = Gia({W2: [L("c", 4, W2), dict(L("x", 3, W2), event="workflow_dispatch")] + D("d", "d", w=W2)})
+    rc, j = chay(g, "tu_canh")
+    chot("tu_canh", rc == 0 and j[W2]["quyet_dinh"] == "canh_bao" and gx(g) == [("POST", "issues")], j[W2])
 def ca_xanh_khong_issue():
     g, rc, j = chay1("xanh_khong_issue", D("x", "d", "d"))
     chot("xanh_khong_issue", rc == 0 and not g.ghi() and j["ma"] == "xanh", j)
@@ -184,7 +199,7 @@ def ca_pr_va_user():
         chot("pr_va_user", j["issue_mo"] == [] and gx(g) == [("POST", "issues")], (th, j))
 def ca_issue_sai_danh_tinh():
     for iss in ([IS(7), IS(7)], [IS(7), IS(7, w=W1)], [IS(0)], [IS(-3)], [IS(True)], [dict(IS(7), number=None)]):
-        g, rc, j = chay1("issue_sai_danh_tinh", D("x", "d"), iss)
+        g, rc, j = chay1("issue_sai_danh_tinh", D("x", "d"), iss, "I")
         chot("issue_sai_danh_tinh", rc == 1 and j["ma"] == "issue_sai_danh_tinh" and not g.ghi(), (iss, j))
 def ca_chay_lai():
     g = Gia({W0: D("d", "d")})
@@ -216,10 +231,10 @@ def _map(loader, node):  # khoá bool chỉ được là chữ `on` (thành "on"
     if len(dict.fromkeys(ks)) != len(ks):
         raise ValueError("khoa_trung:" + ",".join(sorted({str(k) for k in ks if ks.count(k) > 1})))
     return {k: loader.construct_object(v, deep=True) for k, (_, v) in zip(ks, node.value)}
-def _bool(loader, node):  # giá trị bool chỉ nhận chữ true/false (YAML 1.1 coi no/yes/off là bool, GitHub thì không)
-    if node.value not in ("true", "false"):
+def _bool(loader, node):  # Q-D11: chỉ literal bool YAML 1.2 (true/True/TRUE/false/False/FALSE); yes/no/on/off của YAML 1.1 ⇒ sai
+    if node.value not in ("true", "True", "TRUE", "false", "False", "FALSE"):
         raise ValueError("bool_khong_chuan:" + node.value)
-    return node.value == "true"
+    return node.value.lower() == "true"
 _TaiTrung.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _map)
 _TaiTrung.add_constructor(_BOOL, _bool)
 def _y(p=ROOT / WF):
@@ -256,29 +271,33 @@ def kiem_hinh(p=ROOT / WF):
     if type(y) is dict and type(y.get("name")) is str:  # Q-D11 ghim TẬP khoá mức tệp, không ghim giá trị `name`
         y["name"] = MONG["name"]
     return _khac(y, MONG)
-def _chuan(p):
-    """Văn bản CHUẨN của workflow: dump cấu trúc đã parse, job duy nhất đổi tên `job`. Đột biến YAML và fixture neo vào
-    văn bản này nên không phụ thuộc cách trình bày tệp thật (`on:`/`"on":`/`'on':`, tên job, block scalar)."""
-    y = _y(p)
-    y["jobs"] = {"job": next(iter(y["jobs"].values()))}
-    return yaml.safe_dump(y, sort_keys=False, allow_unicode=True, width=10**6)
-def ca_hinh_yaml():
+def _chuan():
+    """Văn bản CỐ ĐỊNH của một workflow đúng Q-D11: dump của HẰNG `MONG` (job tên `job`), KHÔNG đọc tệp workflow. Đột biến YAML
+    của bảng và fixture tự kiểm sửa VĂN BẢN này, nên literal viết ra là literal được đo, và không gì phụ thuộc cách trình bày tệp thật."""
+    return yaml.safe_dump(dict(MONG, jobs={"job": MONG["jobs"]["*"]}), sort_keys=False, allow_unicode=True, width=10**6)
+def ca_hinh_yaml():  # CHỈ chốt tệp đang có trong cây: hình Q-D11, và không workflow nào khác mang tiền tố Issue canh (N4, Q-D6 (b))
     chot("hinh_yaml", kiem_hinh() == [], kiem_hinh())
-    c, rn = _chuan(ROOT / WF), "run: python3 ops/canh_do_lien_tiep.py"
+    khac = sorted(p.name for p in (ROOT / ".github/workflows").glob("*.yml") if p.name != pathlib.Path(WF).name and TT.strip() in p.read_text(encoding="utf-8"))
+    chot("hinh_yaml", not khac, ("tien_to_o_workflow_khac", khac))
+def ca_hinh_yaml_fixture():
+    """Tự kiểm bộ validator trên fixture dương/âm CỐ ĐỊNH (không dựng từ tệp workflow: tệp ấy là thứ bị đột biến)."""
+    c, rn, cip, pc = _chuan(), "run: python3 ops/canh_do_lien_tiep.py", "cancel-in-progress: false", "persist-credentials: false"
     y = yaml.safe_load(c)
     y["jobs"]["job"]["steps"] = dict(enumerate(y["jobs"]["job"]["steps"]))
     st = yaml.safe_dump(y, sort_keys=False, allow_unicode=True)
     with tempfile.TemporaryDirectory() as td:
-        for moi, mong in ((c, []), (c.replace("'on':", '"on":'), []), (c.replace("'on':", "on:"), []), (c.replace("name: canh-do-lien-tiep", "name: X"), []),
-                          (c.replace("  job:\n", "  observer:\n"), []), (c.replace(rn, "run: |\n        python3 ops/canh_do_lien_tiep.py"), []),
-                          (c.replace(rn, "run: |+\n        python3 ops/canh_do_lien_tiep.py\n"), ["tep.jobs.*.steps[1].run"]),
-                          (c.replace("  job:\n", "  1:\n"), ["job_id:1"]), (c.replace("cancel-in-progress: false", "cancel-in-progress: no"), ["bool_khong_chuan:no"]),
-                          (c.replace("      env:\n", "      env:\n        X: y\n      env:\n"), ["khoa_trung:env"]),
+        for moi, mong in ((c, []), (c.replace("'on':", '"on":'), []), (c.replace("'on':", "on:"), []), (c.replace("name: canh-do-lien-tiep", "name: Canh lich"), []),
+                          (c.replace("  job:\n", "  observer:\n").replace("'on':", '"on":'), []), (c.replace(rn, "run: |\n        python3 ops/canh_do_lien_tiep.py"), []),
+                          (c.replace(cip, "cancel-in-progress: False").replace(pc, "persist-credentials: FALSE"), []), (c.replace(pc, "persist-credentials: False"), []),
+                          (c.replace(cip, "cancel-in-progress: TRUE"), ["tep.concurrency.cancel-in-progress"]), (c.replace(pc, "persist-credentials: 0"), ["tep.jobs.*.steps[0].with.persist-credentials"]),
+                          (c.replace(rn, "run: |+\n        python3 ops/canh_do_lien_tiep.py\n"), ["tep.jobs.*.steps[1].run"]), (c.replace(rn, "run: python3 ops/canh_tuoi_audit.py"), ["tep.jobs.*.steps[1].run"]),
+                          (c.replace("  job:\n", "  1:\n"), ["job_id:1"]), (c.replace(cip, "cancel-in-progress: no"), ["bool_khong_chuan:no"]),
+                          (c.replace(pc, "persist-credentials: off"), ["bool_khong_chuan:off"]), (c.replace("      env:\n", "      env:\n        X: y\n      env:\n"), ["khoa_trung:env"]),
                           (c.replace("'on':", "true:"), ["khoa_bool:true"]), (c + 'true: 1\n"on": 2\n', ["khoa_bool:true"]),
                           (c.replace("'on':", '"on": 1\non:'), ["khoa_trung:on"]), (c.split("\njobs:")[0] + "\njobs: [1]\n", ["tep.jobs"]),
                           (st, ["tep.jobs.*.steps"])):
             (pathlib.Path(td) / "w.yml").write_text(moi, encoding="utf-8")
-            chot("hinh_yaml", kiem_hinh(pathlib.Path(td) / "w.yml") == mong, (mong, kiem_hinh(pathlib.Path(td) / "w.yml"), moi))
+            chot("hinh_yaml_fixture", kiem_hinh(pathlib.Path(td) / "w.yml") == mong, (mong, kiem_hinh(pathlib.Path(td) / "w.yml"), moi))
 def ca_cli_that():
     chot("cli_that", kiem_hinh() == [], kiem_hinh())  # chỉ chạy lệnh đã qua đúng bộ xác thực Q-D11
     buoc = next(iter(_y()["jobs"].values()))["steps"][1]
@@ -304,16 +323,16 @@ def ca_dispatch_xen():
     g, rc, j = chay1("dispatch_xen", r)
     chot("dispatch_xen", j["quyet_dinh"] == "canh_bao", j)
 def ca_hinh_sai():
-    for k, v in (("path", W1), ("head_branch", "main"), ("run_number", True), ("event", 1), ("status", None), ("conclusion", 5)):
+    for k, v in (("path", W1), ("path", None), ("head_branch", "main"), ("run_number", True), ("event", 1), ("status", None), ("conclusion", 5)):
         r = D("d", "d")
         r[1][k] = v
         for r2 in (r, D("d", "d") + [{**L("x", 9), "event": "workflow_dispatch", k: v}]):  # kiểm hình cả lượt không phải lịch
-            g, rc, j = chay1("hinh_sai", r2)
+            g, rc, j = chay1("hinh_sai", r2, hong=(W0,))
             chot("hinh_sai", j["quyet_dinh"] == "khong_do_duoc" and j["ma"] == "hinh_sai" and rc == 1, (k, j))
 def ca_trung_run_number():
     r = D("x", "d", "d")
     r[0]["run_number"] = 2
-    g, rc, j = chay1("trung_run_number", r, [IS(7)])
+    g, rc, j = chay1("trung_run_number", r, [IS(7)], (W0,))
     chot("trung_run_number", j["ma"] == "trung_run_number" and not g.ghi(), j)
 def ca_trang_day():
     for r in (D("d") + [dict(L("x", 100 + i), event="push") for i in range(99)], [dict(L("x", 100 + i), event="push") for i in range(100)]):
@@ -332,19 +351,20 @@ def ca_thieu_id():
         r[2]["id"] = gt
         if gt is _VANG:
             del r[2]["id"]
-        g, rc, j = chay1("thieu_id", r)
+        g, rc, j = chay1("thieu_id", r, hong=(W0,))
         chot("thieu_id", j["quyet_dinh"] == "khong_do_duoc" and not g.ghi(), (gt, j))
 def ca_huy_va_qua_gio():
-    for luot in (D("cancelled", "timed_out"), D("neutral", "skipped"), D("action_required", "stale")):
+    for luot in (D("cancelled", "timed_out"), D("neutral", "skipped"), D("action_required", "stale"), D("SUCCESS", "d"), D("startup_failure", "d")):
         g, rc, j = chay1("huy_va_qua_gio", luot)
         chot("huy_va_qua_gio", len(g.ghi()) == 1, j)
 def ca_null_la_do():
-    g, rc, j = chay1("null_la_do", D("null", "d"))
-    chot("null_la_do", len(g.ghi()) == 1, j)
+    for luot in (D("null", "d"), D("d", "null")):  # null ở L1 hay ở L2 đã chốt đều là đỏ; nhật ký do oracle chung đếm
+        g, rc, j = chay1("null_la_do", luot)
+        chot("null_la_do", rc == 0 and gx(g) == [("POST", "issues")], j)
 def ca_thieu_khoa():
     r = D("d", "d", "d")
     del r[2]["conclusion"]
-    g, rc, j = chay1("thieu_khoa", r)
+    g, rc, j = chay1("thieu_khoa", r, hong=(W0,))
     chot("thieu_khoa", j["quyet_dinh"] == "khong_do_duoc" and not g.ghi(), j)
 def ca_thu_tu():
     r = D("x", "d", "d")
@@ -364,34 +384,39 @@ def ca_hoi_phuc_hai_issue():
         g, rc, j = chay1("hoi_phuc_hai_issue", luot, [IS(n) for n in ns])
         chot("hoi_phuc_hai_issue", gx(g) == [x for n in ns for x in (("POST", f"issues/{n}/comments"), ("PATCH", f"issues/{n}"))] and rc == 0, g.ghi())
 def ca_comment_hong():
-    g, rc, j = chay1("comment_hong", D("x", "d"), [IS(7)], loi={("POST", "issues/7/comments"): [(500, True, b"{}")]})
-    chot("comment_hong", rc == 2 and [x[0] for x in g.ghi()] == ["POST"], g.ghi())
+    for ns in ((7,), (7, 8)):  # comment của Issue CUỐI hỏng ⇒ không PATCH Issue ấy; Issue trước vẫn được đóng
+        g, rc, j = chay1("comment_hong", D("x", "d"), [IS(n) for n in ns], loi={("POST", f"issues/{ns[-1]}/comments"): [(500, True, b"{}")]})
+        chot("comment_hong", rc == 2 and gx(g) == [x for n in ns[:-1] for x in (("POST", f"issues/{n}/comments"), ("PATCH", f"issues/{n}"))]
+             + [("POST", f"issues/{ns[-1]}/comments")], g.ghi())
 def ca_comment_sai_issue():
-    for k in ({"cm_issue": 8}, {"lech": "so_cm"}, {"lech": "cm_body"}):
+    for k, kq in (({"cm_issue": 8}, "lech"), ({"lech": "so_cm"}, "lech"), ({"lech": "cm_body"}, "lech"),
+                  ({"loi": {("GET", "issues/comments/500"): [(200, False, b"{}")]}}, "hong:khong_dau_github")):  # GET đọc lại comment thiếu dấu
         g, rc, j = chay1("comment_sai_issue", D("x", "d"), [IS(7)], **k)
-        chot("comment_sai_issue", rc == 2 and gx(g) == [("POST", "issues/7/comments")] and j["ghi"][0]["ket_qua"] == "lech", (k, j))
+        chot("comment_sai_issue", rc == 2 and gx(g) == [("POST", "issues/7/comments")] and j["ghi"][0]["ket_qua"] == kq, (k, j))
 def ca_patch_so_khac():
     g, rc, j = chay1("patch_so_khac", D("x", "d"), [IS(7), IS(8, w=W1, state="closed")], so_patch=8)
     chot("patch_so_khac", rc == 2 and j["ghi"][-1]["ket_qua"].startswith("hong") and g.get(GOC + "issues/8") == 0, j["ghi"])
 def ca_patch_hong_roi_lam_lai():
-    g = Gia({W0: D("x", "d")}, [IS(7)], loi={("PATCH", "issues/7"): [(500, True, b"{}")]})
-    rc1, _ = chay(g, "patch_hong_roi_lam_lai")
-    rc2, _ = chay(g, "patch_hong_roi_lam_lai")
-    chot("patch_hong_roi_lam_lai", rc1 == 2 and rc2 == 0 and [x[0] for x in g.ghi()] == ["POST", "PATCH", "POST", "PATCH"], g.ghi())
-def _loi1(ca, k, m, dau=True, b=b"[]", n=1, luot=None):
-    return chay1(ca, luot or D("d", "d"), loi={k: [(m, dau, b)] * n})
+    for m in (500, None):  # 5xx hay HẾT GIỜ ở PATCH: gửi đúng MỘT lần, lượt sau comment lại rồi đóng
+        g = Gia({W0: D("x", "d")}, [IS(7)], loi={("PATCH", "issues/7"): [(m, True, b"{}")]})
+        rc1, _ = chay(g, "patch_hong_roi_lam_lai")
+        rc2, _ = chay(g, "patch_hong_roi_lam_lai")
+        chot("patch_hong_roi_lam_lai", rc1 == 2 and rc2 == 0 and [x[0] for x in g.ghi()] == ["POST", "PATCH", "POST", "PATCH"], (m, g.ghi()))
+def _loi1(ca, k, m, dau=True, b=b"[]", n=1, hong=()):
+    return chay1(ca, D("d", "d"), hong=hong, loi={k: [(m, dau, b)] * n})
 def ca_khong_dau():
-    g, rc, j = _loi1("khong_dau", ("GET", "issues"), 200, dau=False)
+    g, rc, j = _loi1("khong_dau", ("GET", "issues"), 200, dau=False, hong="I")
     chot("khong_dau", rc == 1 and g.get(URL_I) == 1 and g.get(URL_R(W0)) == 0 and not g.ghi(), (rc, j))
 def ca_http_403():
-    g, rc, j = _loi1("http_403", ("GET", "issues"), 403)
-    chot("http_403", rc == 1 and g.get(URL_I) == 1 and not g.ghi(), j)
+    for m, b, ma in ((403, b"[]", "http:403"), (200, b"{}", "json_sai_kieu")):  # 200 mà I là object, không phải danh sách
+        g, rc, j = _loi1("http_403", ("GET", "issues"), m, b=b, hong="I")
+        chot("http_403", rc == 1 and g.get(URL_I) == 1 and not g.ghi() and j["ma"] == ma, j)
 def ca_json_sai_kieu():
     for b, ma in ((b"[]", "json_sai_kieu"), (b'{"workflow_runs": NaN}', "json_hong"), (b"[" * 5000, "json_hong")):
-        g, rc, j = _loi1("json_sai_kieu", ("GET", f"actions/workflows/{W0.rsplit('/', 1)[1]}/runs"), 200, b=b)
+        g, rc, j = _loi1("json_sai_kieu", ("GET", f"actions/workflows/{W0.rsplit('/', 1)[1]}/runs"), 200, b=b, hong=(W0,))
         chot("json_sai_kieu", rc == 1 and j["ma"] == ma and g.get(URL_R(W0)) == 1 and not g.ghi(), (b[:20], j))
 def ca_chuyen_huong():
-    g, rc, j = chay1("chuyen_huong", D("d", "d"), loi={("GET", "issues"): [(302, True, b"")]})
+    g, rc, j = chay1("chuyen_huong", D("d", "d"), hong="I", loi={("GET", "issues"): [(302, True, b"")]})
     chot("chuyen_huong", rc == 1 and all(u.startswith(GOC) for _, u, _ in g.nk) and g.get(URL_I) == 1, g.nk)
 def ca_transport_that():
     """Transport thật với máy chủ cục bộ: 302 trả về nguyên mã, không đi theo; 500 trả mã; thân đứt vẫn giữ mã HTTP."""
@@ -420,7 +445,7 @@ def ca_transport_that():
     sv.server_close()
     chot("transport_that", kq == [302, 500, 200, 404] and dem == ["/a", "/b", "/c", "/d"], (kq, dem))
 def ca_get_500_ba_lan():
-    g, rc, j = _loi1("get_500_ba_lan", ("GET", "issues"), 500, n=5)
+    g, rc, j = _loi1("get_500_ba_lan", ("GET", "issues"), 500, n=5, hong="I")
     chot("get_500_ba_lan", rc == 1 and g.get(URL_I) == 3, g.nk)
 def ca_get_500_roi_200():
     for m in (500, 503, 599):
@@ -433,11 +458,11 @@ def ca_het_gio_roi_200():
          and gx(g) == [("POST", "issues")] and g.get(GOC + "issues/101") == 1, g.nk)
 def ca_loi_ket_noi_khong_thu_lai():
     for m in (0, 600):
-        g, rc, j = _loi1("loi_ket_noi_khong_thu_lai", ("GET", "issues"), m, n=3)
+        g, rc, j = _loi1("loi_ket_noi_khong_thu_lai", ("GET", "issues"), m, n=3, hong="I")
         chot("loi_ket_noi_khong_thu_lai", rc == 1 and g.get(URL_I) == 1, (m, g.nk))
 def ca_issue_trang_day():
     g = Gia({W0: D("d", "d")}, [IS(i, title="khác") for i in range(1, 101)])
-    rc, j = chay(g, "issue_trang_day")
+    rc, j = chay(g, "issue_trang_day", "I")
     chot("issue_trang_day", rc == 1 and not g.ghi() and all(d["ma"] == "issue_trang_day" for d in j.values()), j)
 def ca_post_500():
     for k, m, dau, b, kq in ((("POST", "issues"), 500, True, b"{}", "hong:http:500"), (("POST", "issues"), 201, False, b'{"number": 101}', "hong:khong_dau_github"),
@@ -453,23 +478,24 @@ def ca_doc_lai_lech():
     for lech in ("body", "title", "so"):
         g, rc, j = chay1("doc_lai_lech", D("d", "d"), lech=lech)
         chot("doc_lai_lech", rc == 2 and j["ghi"][0]["ket_qua"] == "lech" and g.get(GOC + "issues/101") == 1, (lech, j))
-    g, rc, j = chay1("doc_lai_lech", D("x", "d"), [IS(7)], lech="so")  # PATCH đọc lại số 7.0
-    chot("doc_lai_lech", rc == 2 and [r["ket_qua"] for r in j["ghi"]] == ["khop", "lech"], j)
+    for lech in ("so", "state"):  # PATCH đọc lại số 7.0, hay `state` còn open — ở CẢ hai Issue
+        g, rc, j = chay1("doc_lai_lech", D("x", "d"), [IS(7), IS(8)], lech=lech)
+        chot("doc_lai_lech", rc == 2 and [r["ket_qua"] for r in j["ghi"]] == ["khop", "lech"] * 2, (lech, j))
 def ca_loi_sau_ghi():
     g = Gia({W0: D("x", "d")}, [IS(7), IS(8)], loi={("PATCH", "issues/8"): [("raise", True, b"")]})
-    rc, j = chay(g, "loi_sau_ghi", cho_loi=("PATCH", GOC + "issues/8", "RuntimeError"))
+    rc, j = chay(g, "loi_sau_ghi")
     k = [r["ket_qua"] for r in j[W0]["ghi"]]
-    chot("loi_sau_ghi", rc == 2 and k == ["khop", "khop", "khop", "hong:loi_bat_ngo:RuntimeError"] and g.issue[0]["state"] == "closed", k)
+    chot("loi_sau_ghi", rc == 2 and k == ["khop", "khop", "khop", "hong:loi_bat_ngo:LoiTiem"] and g.issue[0]["state"] == "closed", k)
 def _hai_w(loi):
     return Gia({W0: D("d", "d", w=W0), W1: D("d", "d", w=W1)}, loi=loi)
 def ca_mot_w_hong():
     g = _hai_w({("GET", f"actions/workflows/{W0.rsplit('/', 1)[1]}/runs"): [(403, True, b"{}")]})
-    rc, j = chay(g, "mot_w_hong")
+    rc, j = chay(g, "mot_w_hong", (W0,))
     chot("mot_w_hong", rc == 1 and j[W1]["quyet_dinh"] == "canh_bao" and j[W1]["ghi"][0]["ket_qua"] == "khop", j)
 def ca_hong_ca_hai():
-    for loi in ({("GET", f"actions/workflows/{W0.rsplit('/', 1)[1]}/runs"): [(403, True, b"{}")], ("POST", "issues"): [(500, True, b"{}")]},
-                {("POST", "issues"): [(500, True, b"{}")], ("GET", f"actions/workflows/{W1.rsplit('/', 1)[1]}/runs"): [(403, True, b"{}")]}):
-        rc, j = chay(_hai_w(loi), "hong_ca_hai")
+    for w, loi in ((W0, {("GET", f"actions/workflows/{W0.rsplit('/', 1)[1]}/runs"): [(403, True, b"{}")], ("POST", "issues"): [(500, True, b"{}")]}),
+                   (W1, {("POST", "issues"): [(500, True, b"{}")], ("GET", f"actions/workflows/{W1.rsplit('/', 1)[1]}/runs"): [(403, True, b"{}")]})):
+        rc, j = chay(_hai_w(loi), "hong_ca_hai", (w,))
         chot("hong_ca_hai", rc == 2, (rc, loi))
 def ca_dich_tu_tieu_de():
     g, rc, j = chay1("dich_tu_tieu_de", D("x", "d"), [IS(7, title=f"{TT}{W0} #9")])
@@ -561,7 +587,7 @@ DOT_BIEN = [
     M1("dong_thua", "hai_do", P, "    return rc\n\nif __name__", "    print(json.dumps(d), file=out)\n    return rc\n\nif __name__"),
     M1("dich_tu_title", "dich_tu_tieu_de", P, "M[w].append(x[\"number\"])", "M[w].append(int(x['title'].split('#')[-1]) if '#' in x['title'] else x['number'])"),
     M1("doi_danh_sach", "hai_do", P, '".github/workflows/canh-tuoi-audit.yml",', '".github/workflows/ci.yml",'),
-    # Đột biến YAML (N4) neo vào VĂN BẢN CHUẨN `_chuan` (runner tự dựng), không vào cách trình bày tệp thật.
+    # Đột biến YAML (N4) sửa VĂN BẢN CỐ ĐỊNH `_chuan()` (runner tự dựng), không sửa và không neo vào tệp thật.
     M1("them_dispatch", "hinh_yaml", Y, "'on':\n  schedule:", "'on':\n  workflow_dispatch: null\n  schedule:"),
     M1("doi_cron", "hinh_yaml", Y, "cron: 23 */3 * * *", "cron: 23 */6 * * *"),
     M1("xoa_timeout", "hinh_yaml", Y, "    timeout-minutes: 10\n", ""),
@@ -603,6 +629,24 @@ DOT_BIEN = [
     M1("doc_lai_than_gui", "comment_sai_issue", P, "all(doc.get(k) == v for k, v in kiem.items())", "all(dict(doc, **kiem).get(k) == v for k, v in kiem.items())"),
     M1("path_chi_lich", "hinh_sai", P, ' and r.get("path") == w', ' and (r.get("event") != "schedule" or r.get("path") == w)'),
     M1("mot_chan_hai", "hong_ca_hai", P, 'if any(g["ket_qua"] != "khop" for g in d["ghi"]):', 'if rc != 1 and any(g["ket_qua"] != "khop" for g in d["ghi"]):'),
+    # N9a(1): "đòi ba lượt đỏ" đúng nghĩa A12 (đổi ĐIỀU KIỆN cảnh báo, giữ ảnh L1/L2) và 14 biến thể A của review mã lượt 4.
+    ("doi_ba_do", "hai_do", [(P, "        L1, L2, day = chon(doc_luot(t, w))", "        ds = doc_luot(t, w)\n        L1, L2, day = chon(ds)"), (P, '    d["quyet_dinh"], d["ma"] = quyet(L1, L2, day, M)\n',
+     '    d["quyet_dinh"], d["ma"] = quyet(L1, L2, day, M)\n    L3 = ([r for r in sorted((r for r in ds if r["event"] == "schedule"), key=lambda r: -r["run_number"]) if L2 and r["run_number"] < L2["run_number"]] + [None])[0]\n'
+     '    if d["quyet_dinh"] == "canh_bao" and not (L3 and L3["status"] == "completed" and not _xanh(L3)):\n        d["quyet_dinh"], d["ma"] = "khong_lam_gi", "mot_do"\n')]),
+    M1("A02_SUCCESS_hoa_la_xanh", "huy_va_qua_gio", P, 'return r["conclusion"] == "success"', 'return r["conclusion"] in ("success", "SUCCESS")'),
+    M1("A03_bo_ma_it_hon_hai_luot", "it_hon_hai_luot", P, "    if L1 is None or (not _xanh(L1) and L2 is None):", '    if L1 is None and not day:\n        return "khong_lam_gi", ""\n    if L1 is None or (not _xanh(L1) and L2 is None):'),
+    M1("A04_patch_bo_so_state", "doc_lai_lech", P, '        rec["ket_qua"] = "khop" if dung', '        if pt == "PATCH":\n            kiem = {}\n        rec["ket_qua"] = "khop" if dung'),
+    M1("A05_thu_lai_patch_het_gio", "patch_hong_roi_lam_lai", P, "        if ma is not HET_GIO and not", '        if pt == "PATCH" and ma is HET_GIO:\n            t(pt, GOC_API + duong, than)\n        if ma is not HET_GIO and not'),
+    M1("A09_tien_to_o_yaml_khac", "hinh_yaml", ".github/workflows/zz-khac.yml", "name: khac\n", "name: khac\n# [canh-do-lien-tiep] x\n"),
+    M1("A10_mien_dau_doc_lai_comment", "comment_sai_issue", P, "    if not any(k.lower()", '    if pt == "GET" and duong.startswith("issues/comments/"):\n        hd = {**hd, "X-GitHub-Request-Id": "x"}\n    if not any(k.lower()'),
+    M1("A11_startup_failure_khong_do", "huy_va_qua_gio", P, "    if L1 is None or (not _xanh(L1) and L2 is None):", '    if L1 and L2 and L1["conclusion"] == "startup_failure" and L2["status"] == "completed" and not M:\n        return "khong_lam_gi", "mot_do"\n    if L1 is None or (not _xanh(L1) and L2 is None):'),
+    M1("A13_I_khong_kiem_kieu", "http_403", P, "    if not isinstance(x, kieu):", '    if not isinstance(x, kieu) and not (pt == "GET" and duong == URL_ISSUE):'),
+    M1("A16_ep_closed_issue_thu_hai", "doc_lai_lech", P, '        k = "id" if la_cm else "number"\n', '        k = "id" if la_cm else "number"\n        if pt == "PATCH" and n == 8:\n            doc["state"] = "closed"\n'),
+    M1("A17_patch_issue_hai_du_comment_hong", "comment_hong", P, 'if c["ket_qua"] == "khop":', 'if c["ket_qua"] == "khop" or n == 8:'),
+    M1("A18_path_vang", "hinh_sai", P, 'r.get("path") == w', '(r.get("path") == w or not r.get("path"))'),
+    M1("A19_doc_lai_R_khi_L2_null", "null_la_do", P, 'd["ghi"].append(ghi(t, "POST", "issues", than, than))', 'd["ghi"].append(ghi(t, "POST", "issues", than, than))\n        if L2["conclusion"] is None:\n            doc_luot(t, w)'),
+    M1("A21_bo_du_lieu_W_thu_ba", "tu_canh", P, "    return ds\n\ndef chon(ds):", "    return [] if w == DANH_SACH_CANH[-1] else ds\n\ndef chon(ds):"),
+    M1("A22_bo_doc_lai_comment_thu_hai", "hoi_phuc_hai_issue", P, '        rec["doi_tuong"] = oid\n', '        if la_cm and n == 8:\n            rec["ket_qua"] = "khop"\n            return rec\n        rec["doi_tuong"] = oid\n'),
     M1("xoa_moi", "dang_ky", ".claude/dev/ci_dang_ky_test.py", '    "ops/canh_do_lien_tiep_test.py":', '    "ops/khong_co_test.py":'),
 ]
 _XP = (P, 'd["ghi"].append(ghi(t, "POST", "issues", than, than))', "pass")  # đột biến giết thật, dùng làm nền cho tự kiểm
@@ -616,6 +660,10 @@ TU_KIEM = [  # (ten, ca, [(tep, cu, moi)], ket qua mong doi)
     ("attr_transport", "transport_that", [(P, "            ma, hd = r.code, dict(r.headers or {})\n", "            ma, hd = r.code, dict(r.headers or {})\n            json.khong_co\n")], "GIA"),
     ("attr_loi_sau_ghi", "loi_sau_ghi", [(P, '        rec["doi_tuong"] = oid\n', '        rec["doi_tuong"] = oid\n        json.khong_co\n')], "GIA"),
     ("attr_boc_loi_sau_ghi", "loi_sau_ghi", [(P, '        rec["doi_tuong"] = oid\n', '        rec["doi_tuong"] = oid\n        try:\n            json.khong_co\n        except Exception as e:\n            raise AssertionError(str(e))\n')], "GIA"),
+    # N9a(3): lỗi CÙNG TÊN LỚP với lỗi tiêm nhưng không do đồ giả ném — sai thao tác (A14), bọc từ lớp khác (A15), trước lần gọi ép lỗi (A20).
+    ("A14_cung_lop_sai_thao_tac", "loi_sau_ghi", [(P, '        rec["doi_tuong"] = oid\n', '        rec["doi_tuong"] = oid\n        if pt == "PATCH" and n == 7:\n            raise type("LoiTiem", (RuntimeError,), {})("x")\n')], "GIA"),
+    ("A15_boc_tu_lop_khac", "loi_sau_ghi", [(P, '        rec["doi_tuong"] = oid\n', '        rec["doi_tuong"] = oid\n        if pt == "PATCH" and n == 7:\n            try:\n                json.khong_co\n            except AttributeError as e:\n                raise type("LoiTiem", (RuntimeError,), {})("x") from e\n')], "GIA"),
+    ("A20_truoc_lan_goi_ep_loi", "loi_sau_ghi", [(P, "        x = _goi(t, pt, duong, dict, than)", '        if pt == "PATCH" and n == 8:\n            raise type("LoiTiem", (RuntimeError,), {})("x")\n        x = _goi(t, pt, duong, dict, than)')], "GIA"),
     ("sai_ca", "mot_do", [(T, " " * 4 + 'chot("mot_do", rc', " " * 4 + 'chot("hai_do", rc'), (P, '    if _xanh(L2):\n        return "khong_lam_gi", "mot_do"\n', "")], "GIA"),
     ("thoat_9", "hai_do", [(T, " " * 4 + 'pathlib.Path(tep).write_text(kq, encoding="utf-8")\n', " " * 4 + 'pathlib.Path(tep).write_text(kq, encoding="utf-8")\n' + " " * 4 + "sys.exit(9)\n"), _XP], "GIA"),
     ("song", "hai_do", [(P, "# lưới an toàn: lỗi bất ngờ", "# lưới an toàn — lỗi bất ngờ")], "SONG"),  # đối chứng no-op thật
@@ -628,13 +676,10 @@ def chay_dot_bien(ca, sua):
             shutil.copy(ROOT / r, g / r)
         for p in (ROOT / ".github/workflows").glob("*.yml"):
             shutil.copy(p, g / ".github/workflows" / p.name)
-        if any(tep == Y for tep, _, _ in sua):  # đột biến YAML áp trên văn bản CHUẨN, không neo cách trình bày tệp thật
-            try:
-                (g / Y).write_text(_chuan(ROOT / Y), encoding="utf-8")
-            except Exception:  # tệp thật không dựng được văn bản chuẩn: hinh_yaml đã đỏ, đột biến không neo được
-                return "NEO_HONG"
+        if any(tep == Y for tep, _, _ in sua):  # đột biến YAML sửa văn bản CỐ ĐỊNH `_chuan()`, không sửa tệp thật
+            (g / Y).write_text(_chuan(), encoding="utf-8")
         for tep, cu, moi in sua:
-            s = (g / tep).read_text(encoding="utf-8")
+            s = (g / tep).read_text(encoding="utf-8") if (g / tep).exists() else cu  # tệp chưa có: coi như tệp mới chứa đúng `cu`
             if s.count(cu) != 1:
                 return "NEO_HONG"
             (g / tep).write_text(s.replace(cu, moi), encoding="utf-8")

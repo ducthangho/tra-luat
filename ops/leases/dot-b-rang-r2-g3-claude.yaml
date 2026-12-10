@@ -7,6 +7,8 @@ revision: 2
 generation: 3
 lease_id: dot-b-rang-r2-g3-claude
 thay_the_cho: []
+da_bi_thay_the: dot-b-rang-r2-g4-claude
+da_bi_thay_the_ghi_chu: 'Chu kho chon errata dac ta r2 + lease g4 (issuecomment-7604643323); cung head e972cc0, khong doi ma.'
 thay_the_cho_ghi_chu: 'Lease g2 (dot-b-rang-r2-g2-codex) het han 2026-12-05T10:00:00Z nen KHONG viet bia mo vao no; ai-dang-giu ops/land_evidence_nguon_test.py NGUOI_GIU 0 luc 2026-12-10T14:23Z tren clone day du (thieu 0 ref so ls-remote).'
 granted_by: ducthangho
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1570#issuecomment-7589205688

@@ -67,7 +67,7 @@ write_set_hash: 23b3fcc59ee2171ce5bdded03954f1397e4ee84b4255ad87149461f50b582605
 write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
 write_set_ghi_chu: 'Dung bon tep cua muc 6 dac ta r8. Base = origin/master luc cap. Dac ta neo dong 677/680 cua ci_dang_ky_test.py tren 9e8e638; tren base nay dong bao "test song chua dang ky" o 694 (do 2026-12-09) — executor do lai tren base.'
 closure_status: 'Da quet ai-dang-giu NGUOI_GIU 0 tren ca bon tep (481 nhanh, tap ten khop ls-remote) truoc khi dang'
-tran_kich_thuoc: '<= 6 tep / <= 450 dong them (ADR-0053@8ab1007, dong khai dau dac ta r8); do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
+tran_kich_thuoc: '<= 4 tep / <= 800 dong them (nang_tran theo Q9, ghi duoi); do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
 tran_loi_goi_codex: '10 loi goi Codex review (ADR-0055@d2e3052d, dong khai dau dac ta). Da quan sat 9 loi goi co dau ra tren PR dac ta #1625; ADR-0055 dem theo PR nen PR ma bat dau lai tu 0. Dem TRUOC moi loi goi.'
 windows: 'dac ta r8 khai windows: required. ADR-0060 M3 => Windows LOCAL tren may chu kho qua Desktop Commander (ADR-0057/58/59), cong them Windows CI; khong Online qua han => E2'
 mutant_audit: 'ADR-0060 M9 full_mutant_audit bat buoc (diff cham .claude/dev/**, ops/**/*.py, .github/workflows/**); workflow_dispatch ci-dot-bien-du tren exact SHA do chu kho hoac dieu phoi bam, executor KHONG dispatch'
@@ -89,3 +89,10 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho duyet SHA cu the truoc merge (E5); khong tu merge'
+nang_tran:
+  tran_cu: '<= 6 tep / <= 450 dong them'
+  tran_moi: '<= 4 tep / <= 800 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7579060758
+  can_cu: 'ung vien cuc bo e24ac4e (base 0587d3c) do 684 dong them tren 4 tep; chu kho: "Quy 9 theo khuyen nghi"; 116 dong du phong cho vong va theo review'
+  ghi_chu: 'Vuot 800 thi DUNG (E2), khong tu nang.'

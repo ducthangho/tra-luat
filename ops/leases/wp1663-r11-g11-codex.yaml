@@ -95,3 +95,4 @@ nang_tran:
     Giữ phạm vi của lớp manifest-validation trên 13569ad.
   tran_cu: 6 tệp, tối đa 450 dòng thêm theo ADR-0053
   tran_moi: WP1663 r11, đúng ba tệp, tối đa 2500 dòng thêm
+da_bi_thay_the: wp1663-r12-g12-codex

@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index c5c5344..f100942 100644
+index c5c5344..9eee5c6 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -9253,7 +9253,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
@@ -11,14 +11,14 @@ index c5c5344..f100942 100644
                  ket[ten] = (str if type(ex) is ChotB4 and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                  continue
              if ten.startswith("wp1174_"):
-@@ -20763,5 +20763,276 @@ MUTANTS.update({
+@@ -20763,5 +20763,281 @@ MUTANTS.update({
  })
  
  
 +
-+# --- wp1631 (#1631, `ops/specs/wp1631.md` r9): sổ chốt hai cổng `kiem-merge`/`kiem-dong-wp`. Mỗi ca `cong_so_<gNN>` chạy CLI qua `_c1106`/`_d1106` trên
++# --- wp1631 (#1631, `ops/specs/wp1631.md` r10): sổ chốt hai cổng `kiem-merge`/`kiem-dong-wp`. Mỗi ca `cong_so_<gNN>` chạy CLI qua `_c1106`/`_d1106` trên
 +# `c.script`, hay trên bản sao đã đổi đúng các chỗ của hàng (mỗi chỗ khớp ĐÚNG MỘT lần), rồi so (rc, mọi dòng stdout, mọi dòng stderr, NGUYÊN VĂN kể cả lý do)
-+# với kỳ vọng; «h» «m12» «tep» «oid» «mdir» «moid» «merge» lấy từ ngữ cảnh fixture vừa dựng. Lệch ⇒ `ChotB4(<tên ca>)`; banner hay rc ngoài {0, 8, 12} (kể cả `rc=2` của lỗi dựng hay đầu vào) ⇒ `CliSapDo`;
++# với kỳ vọng; «h» «m12» «tep» «oid» «mdir» «moid» «merge» lấy từ ngữ cảnh fixture vừa dựng. Lệch ⇒ `ChotB4(<tên ca>)`; banner hay rc ngoài {0, 8, 12} (kể cả `rc=2` của lỗi dựng hay đầu vào), hay dòng `KHÔNG ĐO ĐƯỢC:` mà hàng không mong ⇒ `CliSapDo`;
 +# mỏ neo, ngữ cảnh fixture hỏng hay `BoQua` không do `OSError` (ở BẤT KỲ đâu trong ca, `_so_boc`) ⇒ `AssertionError` (tín dụng giả). GIẾT chỉ nói ca đích lệch kỳ vọng, không nói lệch VÌ ĐÂU.
 +_SO_DOI = {
 +    "k1": lambda x, w, h: h and x.update(lease={"spec_hash": "0" * 64}),
@@ -102,6 +102,7 @@ index c5c5344..f100942 100644
 +_SO_MAU = {"«h»": lambda ng, bb: ng["h"], "«m12»": lambda ng, bb: ng["m"][:12], "«tep»": lambda ng, bb: bb["gate_output_nguon"]["tep"],
 +           "«oid»": lambda ng, bb: bb["gate_output_nguon"]["oid"], "«mdir»": lambda ng, bb: bb["gate_output_mien"]["readback_thu_muc"],
 +           "«moid»": lambda ng, bb: bb["gate_output_mien"]["oid"], "«merge»": lambda ng, bb: bb["merge_commit"]}
++_SO_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"}  # Q10: CLI con không thừa hưởng autocrlf
 +_SO_HONG = {}  # script (đường dẫn) → hàm ném: CHỈ ca tự kiểm đặt, CHỈ cho bản sao riêng của nó ⇒ không ca nào khác thấy
 +
 +
@@ -126,11 +127,13 @@ index c5c5344..f100942 100644
 +        if hong := _SO_HONG.get(c.script):
 +            hong()
 +        if kieu == "M":
-+            rc, o, e = _c1106(c, doi=lambda x, w, h: (h and ng.update(h=h, m=_g(w, "rev-parse", "origin/master")), f and f(x, w, h)), **kw)
++            rc, o, e = _c1106(c, doi=lambda x, w, h: (h and ng.update(h=h, m=_g(w, "rev-parse", "origin/master")), f and f(x, w, h)), env=_SO_ENV, **kw)
 +        else:
-+            rc, o, e = _d1106(c, doi=lambda bb, ls: (f and f(bb, ls), ng.update(bb={k: dict(v) if isinstance(v, dict) else v for k, v in bb.items()})), **kw)
++            rc, o, e = _d1106(c, doi=lambda bb, ls: (f and f(bb, ls), ng.update(bb={k: dict(v) if isinstance(v, dict) else v for k, v in bb.items()})), env=_SO_ENV, **kw)
 +        if _co_banner(o) or _co_banner(e) or rc not in (0, 8, 12):
 +            raise CliSapDo(f"so_chot SẬP: rc={rc}; stderr={_txt(e)[-300:]!r}")
++        if not any(x.startswith("KHÔNG ĐO ĐƯỢC:") for x in loi) and any(x.startswith("KHÔNG ĐO ĐƯỢC:") for x in _txt(e).splitlines()):
++            raise CliSapDo(f"so_chot: phép đo của cổng hỏng ngoài kỳ vọng (lỗi giàn hay fixture): {_txt(e)[-300:]!r}")
 +        bb = ng.get("bb", {})
 +
 +        def dung(s):
@@ -169,12 +172,13 @@ index c5c5344..f100942 100644
 +
 +def _so_tu_kiem(c):
 +    """Tự kiểm nhánh `cong_so_` của bộ phân hạng trên ca `cong_so_g01`: CLI sập, dựng fixture ném, thoát im lặng, `BoQua` không do `OSError` ⇒ TÍN DỤNG GIẢ;
-+    `BoQua` do `OSError` ⇒ BỎ QUA; thoát `rc=2` ⇒ TÍN DỤNG GIẢ; lỗi gắn vào bản sao khác ⇒ SỐNG; đột biến thật `so_chot_s09` ⇒ GIẾT. Lỗi dựng fixture chỉ gắn vào bản sao riêng của từng biến thể (`_SO_HONG`)."""
++    `BoQua` do `OSError` ⇒ BỎ QUA; thoát `rc=2` ⇒ TÍN DỤNG GIẢ; dòng `KHÔNG ĐO ĐƯỢC:` không mong đợi ⇒ TÍN DỤNG GIẢ; lỗi gắn vào bản sao khác ⇒ SỐNG; đột biến thật `so_chot_s09` ⇒ GIẾT. Lỗi dựng fixture chỉ gắn vào bản sao riêng của từng biến thể (`_SO_HONG`)."""
 +    dich, tim = "cong_so_g01", "def cmd_kiem_merge(a, state_dir: Path) -> int:\n"
 +    for kieu, cap, hong, mong in (("sap", (tim, tim + "    raise RuntimeError('so')\n"), None, "TIN_DUNG_GIA"),
 +                                  ("dung", (tim, tim), lambda: (_ for _ in ()).throw(OSError("dựng fixture")), "TIN_DUNG_GIA"),
 +                                  ("im", (tim, tim + "    raise SystemExit(1)\n"), None, "TIN_DUNG_GIA"),
 +                                  ("rc2", (tim, tim + "    raise SystemExit(2)\n"), None, "TIN_DUNG_GIA"),
++                                  ("kdd", (tim, tim + "    _die(RC_STATE, 'KHÔNG ĐO ĐƯỢC: giả')\n"), None, "TIN_DUNG_GIA"),
 +                                  ("boqua", (tim, tim), _so_bo_qua(False), "TIN_DUNG_GIA"), ("boqua_os", (tim, tim), _so_bo_qua(True), "BO_QUA"),
 +                                  ("khac", (tim, tim), lambda: (_ for _ in ()).throw(OSError("dựng fixture")), "SONG"), ("that", MUTANTS["so_chot_s09"][:2], None, "GIET")):
 +        goc = c.script.read_text(encoding="utf-8")
@@ -215,8 +219,8 @@ index c5c5344..f100942 100644
 +    "so_chot_s02": ('    thieu.dong()\n    if thieu:\n        for x in thieu:\n            print(f"  THIẾU  {x}", file=sys.stderr)\n        _die(RC_GATE, "CHƯA ĐÓNG ĐƯỢC WP', '    if thieu:\n        for x in thieu:\n            print(f"  THIẾU  {x}", file=sys.stderr)\n        _die(RC_GATE, "CHƯA ĐÓNG ĐƯỢC WP', ['cong_so_g13', 'cong_so_g20']),  # kiem-dong-wp không gọi `dong()`
 +    "so_chot_s03": ('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            print(f"{self.lenh}: sổ chốt', ['cong_so_g09', 'cong_so_g10', 'cong_so_g12', 'cong_so_g13', 'cong_so_g23', 'cong_so_g25']),  # `dong()` thấy sổ lệch mà không dừng
 +    "so_chot_s04": ('        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n', '        if set(self.so) != set(CHOT_CONG[self.lenh]):\n', ['cong_so_g12']),  # `dong()` so tập hợp, không đếm số lần
-+    "so_chot_s05": ('        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n', '        if not set(self.so) <= set(CHOT_CONG[self.lenh]) or len(self.so) != len(set(self.so)):\n', ['cong_so_g10', 'cong_so_g13', 'cong_so_g25']),  # `dong()` chỉ đòi sổ nằm trong bản kê
-+    "so_chot_s06": ('        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n', '        if not set(CHOT_CONG[self.lenh]) <= set(self.so) or len(self.so) != len(set(self.so)):\n', ['cong_so_g09', 'cong_so_g23']),  # `dong()` chỉ đòi bản kê nằm trong sổ
++    "so_chot_s05": ('        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n', '        if not set(self.so) <= set(CHOT_CONG[self.lenh]) or len(self.so) != len(set(self.so)):\n', ['cong_so_g10', 'cong_so_g13', 'cong_so_g25']),  # `dong()` chỉ đòi sổ nằm trong bản kê và không trùng (bỏ đòi đủ nhãn)
++    "so_chot_s06": ('        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n', '        if not set(CHOT_CONG[self.lenh]) <= set(self.so) or len(self.so) != len(set(self.so)):\n', ['cong_so_g09', 'cong_so_g23']),  # `dong()` chỉ đòi bản kê nằm trong sổ và không trùng (bỏ cấm nhãn thừa)
 +    "so_chot_s07": ('        if _nhan_dong(dong) not in CHOT_CONG[self.lenh]:\n', '        if False:\n', ['cong_so_g15', 'cong_so_g16', 'cong_so_g27']),  # `append` không kiểm nhãn của dòng thiếu
 +    "so_chot_s08": ('        for dong in ds:\n            self.append(dong)\n', '        super().extend(ds)\n', ['cong_so_g16']),  # `extend` không đi qua `append`
 +    "so_chot_s09": ('    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch\n        thieu.xet(_nhan_dong(ten))\n', '', ['cong_so_g01', 'cong_so_g33', 'cong_so_g03', 'cong_so_g04', 'cong_so_g05', 'cong_so_g24']),  # `_dk` không ghi nhãn vào sổ
@@ -228,13 +232,13 @@ index c5c5344..f100942 100644
 +    "so_chot_s15": ('        thieu.xet("D2", "D3", "D4")\n', '', ['cong_so_g02', 'cong_so_g07', 'cong_so_g08', 'cong_so_g26']),  # D2, D3, D4 không ghi sổ
 +    "so_chot_s16": ('    if isinstance(thieu, _SoChot):\n        thieu.xet("D2b")\n', '', ['cong_so_g02', 'cong_so_g07', 'cong_so_g08', 'cong_so_g26']),  # D2b không ghi sổ
 +    "so_chot_s17": ('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            _die(RC_GATE, f"{self.lenh}: sổ chốt', ['cong_so_g09', 'cong_so_g13']),  # cổng dừng `rc` khác 8 khi sổ lệch
-+    "so_chot_s18": ('        if _nhan_dong(dong) not in CHOT_CONG[self.lenh]:\n', '        if dong not in CHOT_CONG[self.lenh]:\n', ['cong_so_g03', 'cong_so_g04', 'cong_so_g05', 'cong_so_g06', 'cong_so_g07', 'cong_so_g08', 'cong_so_g24']),  # `append` từ chối cả dòng mang nhãn đã đăng ký
++    "so_chot_s18": ('        if _nhan_dong(dong) not in CHOT_CONG[self.lenh]:\n', '        if dong not in CHOT_CONG[self.lenh]:\n', ['cong_so_g03', 'cong_so_g04', 'cong_so_g05', 'cong_so_g06', 'cong_so_g07', 'cong_so_g08', 'cong_so_g24']),  # `append` so CẢ dòng với bản kê thay vì nhãn của dòng: từ chối dòng có mô tả, chỉ nhận dòng đúng bằng một nhãn
 +    "so_chot_s19": ('        if (chua := [n for n in nhan if n not in self.so]) and tien_de not in map(_nhan_dong, self):\n', '        if (chua := [n for n in nhan if n not in self.so]) and False:\n', ['cong_so_g11', 'cong_so_g14', 'cong_so_g17', 'cong_so_g18', 'cong_so_g19']),  # bỏ qua mà không đòi dòng thiếu của chốt tiền đề
 +    "so_chot_s20": ('        if (chua := [n for n in nhan if n not in self.so]) and tien_de not in map(_nhan_dong, self):\n', '        if (chua := [n for n in nhan if n not in self.so]) and not self:\n', ['cong_so_g21']),  # bỏ qua chỉ đòi CÓ dòng thiếu, không đòi đúng nhãn tiền đề
 +    "so_chot_s21": ('        if la := [d for d in self if _nhan_dong(d) not in CHOT_CONG[self.lenh]]:\n', '        if la := []:\n', ['cong_so_g20']),  # `dong()` không kiểm lại nhãn của các dòng thiếu
 +    "so_chot_s22": ('            _die(RC_STATE, f"{self.lenh}: dòng thiếu mang nhãn ngoài bản kê: {str(dong)[:80]!r}")', '            _die(RC_GATE, f"{self.lenh}: dòng thiếu mang nhãn ngoài bản kê: {str(dong)[:80]!r}")', ['cong_so_g15', 'cong_so_g16', 'cong_so_g27', 'cong_so_g37', 'cong_so_g40', 'cong_so_g48', 'cong_so_g51', 'cong_so_g52']),  # `append` dừng bằng mã 12 thay vì 8 khi nhãn ngoài bản kê
 +    "so_chot_s23": ('    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {h}")\n', '', ['cong_so_g01', 'cong_so_g33']),  # kiem-merge không in dòng kết quả
-+    "so_chot_s24": ('    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch\n', '    if ten:\n', ['cong_so_g23']),  # `_dk` chỉ ghi sổ khi có nhãn
++    "so_chot_s24": ('    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch\n', '    if ten:\n', ['cong_so_g23']),  # `_dk` ghi sổ khi tên khác rỗng thay vì khi danh sách là `_SoChot` (bỏ phép kiểm kiểu)
 +    "so_chot_s25": ('    thieu.dong()\n    for x in ra:\n        print(x)\n', '    for x in ra:\n        print(x)\n    thieu.dong()\n', ['cong_so_g25']),  # kiem-merge in dòng LAN_G5 trước khi đóng sổ
 +    "so_chot_s26": ('    thieu.dong()\n    for x in ra:\n        print(x)\n', '    thieu.dong()\n    for x in ra:\n        pass\n', ['cong_so_g24']),  # kiem-merge không in dòng LAN_G5
 +    "so_chot_s27": ('    def dong(self) -> None:\n', '    def dong(self) -> None:\n        print("chẩn đoán phụ", file=sys.stderr)\n', ['cong_so_g01', 'cong_so_g33', 'cong_so_g02', 'cong_so_g03', 'cong_so_g04', 'cong_so_g05', 'cong_so_g06', 'cong_so_g07', 'cong_so_g08', 'cong_so_g24', 'cong_so_g26']),  # `dong()` in thêm một dòng chẩn đoán ra stderr
@@ -250,7 +254,7 @@ index c5c5344..f100942 100644
 +    "so_chot_e02": ('dong.split(" ")[0].rstrip(":")', 'dong.lstrip(" ").split(" ")[0].rstrip(":")', ['cong_so_g40']),  # `_nhan_dong` bỏ dấu cách đầu dòng
 +    "so_chot_e03": ('    def dong(self) -> None:\n', '    def dong(self) -> None:\n        if any(_nhan_dong(d) == "D3" for d in self):\n            return\n', ['cong_so_g41']),  # `dong()` không đóng sổ khi có dòng thiếu D3
 +    "so_chot_e04": ('    if isinstance(thieu, _SoChot):\n        thieu.xet("D2b")\n', '    if isinstance(thieu, _SoChot) and bb["moc_10_2_2"]["gate_output"] in DAT_MOC:\n        thieu.xet("D2b")\n', ['cong_so_g42']),  # `_d2b` chỉ ghi sổ D2b khi gate_output đạt
-+    "so_chot_e05": ('def _dk(ten: str, fn, thieu: list):\n', 'def _dk(ten: str, fn, thieu: list):\n    if ten.startswith("K7 ") and len(thieu) >= 2:\n        return fn()\n', ['cong_so_g43']),  # `_dk` bỏ ghi sổ K7 khi đã có hai dòng thiếu
++    "so_chot_e05": ('def _dk(ten: str, fn, thieu: list):\n', 'def _dk(ten: str, fn, thieu: list):\n    if ten.startswith("K7 ") and len(thieu) >= 2:\n        return fn()\n', ['cong_so_g43']),  # `_dk` với nhãn mở bằng `K7 ` khi đã có ít nhất hai dòng thiếu: gọi thẳng `fn()`, bỏ cả ghi sổ lẫn phần bọc của `_dk`
 +    "so_chot_e06": ('    thieu.xet("D1")\n', '    if bb["revision"] == 1:\n        thieu.xet("D1")\n', ['cong_so_g44']),  # chỉ ghi sổ D1 ở revision 1
 +    "so_chot_e07": ('        thieu.xet("D2", "D3", "D4")\n', '        if bb["ci_master"]["conclusion"] == "success":\n            thieu.xet("D2", "D3", "D4")\n', ['cong_so_g45']),  # chỉ ghi sổ D2/D3/D4 khi CI master xanh
 +    "so_chot_e08": (' and tien_de not in map(_nhan_dong, self):', ' and (not self or tien_de != _nhan_dong(self[-1])):', ['cong_so_g43']),  # `bo_qua` chỉ dò tiền đề ở dòng thiếu cuối
@@ -281,9 +285,10 @@ index c5c5344..f100942 100644
 +    "so_chot_bo_boqua": ('            if isinstance(ex.__cause__, OSError):\n                raise\n            raise AssertionError(f"so_chot: BỎ QUA',
 +                         '            raise\n            raise AssertionError(f"so_chot: BỎ QUA', ["cong_so_tu_kiem_phan_hang"]),
 +    "so_chot_nhan_rc2": ('rc not in (0, ' + '8, 12)', 'rc not in (0, 2, 8, 12)', ["cong_so_tu_kiem_phan_hang"]),
++    "so_chot_nhan_kdd": ('        if not any(x.startswith("KHÔNG ĐO ĐƯỢC:") for x in ' + 'loi) and any(', '        if False and any(', ["cong_so_tu_kiem_phan_hang"]),
 +    "so_chot_hong_toan_cuc": ('        if hong := _SO_HONG.get(c.script):\n', '        if hong := next(iter(_SO_HONG.values()), None):\n', ["cong_so_tu_kiem_phan_hang"]),
 +})
-+MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {"so_chot_bo_tien_to", "so_chot_bo_crlf", "so_chot_bo_boqua", "so_chot_nhan_rc2", "so_chot_hong_toan_cuc"}
++MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {"so_chot_bo_tien_to", "so_chot_bo_crlf", "so_chot_bo_boqua", "so_chot_nhan_rc2", "so_chot_nhan_kdd", "so_chot_hong_toan_cuc"}
 +
 +
  if __name__ == "__main__":

@@ -95,3 +95,4 @@ nang_tran:
     riêng sẽ mất phép đo tích hợp ba lớp.
   tran_cu: ADR-0053, tối đa 6 tệp và 450 dòng thêm
   tran_moi: WP1663 r8, đúng ba tệp, tối đa 2050 dòng thêm
+da_bi_thay_the: wp1663-r8-g8-codex

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nguyên mẫu các ca MỚI của wp1631 r2 (M2 của đặc tả) trong đúng bộ chạy của `packet_loop_test.py`, để đo cách PHÂN HẠNG lần giết.
+"""Nguyên mẫu các ca MỚI của wp1631 r5 (M2 của đặc tả) trong đúng bộ chạy của `packet_loop_test.py`, để đo cách PHÂN HẠNG lần giết.
 
 Dùng: nguyen_mau_ca.py --kho <clone không shallow> --nen <commit nền> --tam <thư mục tạm CHƯA tồn tại>
 Dựng clone của nền, áp `ban_ke.patch`, nạp `packet_loop_test.py` của nền, rồi:
@@ -7,13 +7,15 @@ Dựng clone của nền, áp `ban_ke.patch`, nạp `packet_loop_test.py` của 
   2. đăng ký mỗi tình huống của `ma_tran_cong.py` thành một ca `cong_so_gNN`: ca dựng bản bị làm hỏng (nếu có) dưới thư mục riêng
      của lượt ca, rồi chấm bằng đúng hàm `cham` của `ma_tran_cong.py`. Kết cục SẬP ⇒ ném `CliSapDo`; lệch hợp đồng ⇒ ném
      `ChotB4(<tên ca>, …)`;
-  3. đăng ký ca `cong_so_tu_kiem_phan_hang`: bốn biến thể của mã cổng chạy ca `cong_so_g01` và phải được phân hạng đúng
-     (sập ⇒ TIN_DUNG_GIA; fixture lỗi ⇒ TIN_DUNG_GIA; S09 ⇒ GIET; `SystemExit(1)` im lặng ⇒ TIN_DUNG_GIA);
-  4. chạy mọi ca mới trên bản đã áp (phải đạt), rồi chạy từng đột biến S01–S38 với các ca đích của nó và phân hạng bằng
+  3. đăng ký ca `cong_so_tu_kiem_phan_hang`: năm biến thể của mã cổng, mỗi biến thể chạy một ca, phải được phân hạng đúng
+     (trên `cong_so_g01`: sập ⇒ TIN_DUNG_GIA; fixture lỗi ⇒ TIN_DUNG_GIA; S09 ⇒ GIET; `SystemExit(1)` im lặng ⇒ TIN_DUNG_GIA;
+     trên `cong_so_g32`, loại `trong`: `RuntimeError` trong `_SoChot.dong` ⇒ TIN_DUNG_GIA);
+  4. chạy mọi ca mới trên bản đã áp (phải đạt), rồi chạy từng đột biến S01–S50 với các ca đích của nó và phân hạng bằng
      `_phan_loai_giet` (mọi cặp phải là GIET);
   5. chạy các ca loại `trong` trên đúng `packet_loop.py` của cây kho với ghi bytecode BẬT: ảnh chụp `_snapshot1174` của cây kho
      trước và sau phải bằng nhau (không `.pyc` nào sinh trong cây);
-  6. đối chứng: nạp lại `chay_suite` nguyên văn (không có `cong_so_`) và chạy ca tự kiểm — nó phải ĐỎ.
+  6. đối chứng: nạp lại `chay_suite` nguyên văn (không có `cong_so_`) và chạy ca tự kiểm — nó phải ĐỎ. Bước này đo bộ phân hạng,
+     KHÔNG đo đường nạp tệp test đã đột biến của `_legacy_main()` (không qua `sys.modules`); đường ấy do N3 và `kiem_n2_n3.py` đo.
 Thoát: 0 khi mọi ca mới đạt và mọi cặp là GIET; 1 khi không; 2 khi không dựng được.
 """
 import argparse
@@ -88,22 +90,24 @@ def main():
     moi = [ca_cua(th) for th in M.TINH_HUONG]
     s09 = next(d[2] for d in M.DOT_BIEN if d[0] == "S09")
     dau = "def cmd_kiem_merge(a, state_dir: Path) -> int:\n"
+    dau_dong = "    def dong(self) -> None:\n"
 
     def tu_kiem(c):
-        bien = (("sap", M.db(dau, dau + '    raise RuntimeError("tự kiểm")\n'), False, "TIN_DUNG_GIA"),
-                ("fixture", M.giu, True, "TIN_DUNG_GIA"),
-                ("s09", s09, False, "GIET"),
-                ("im_lang", M.db(dau, dau + "    raise SystemExit(1)\n"), False, "TIN_DUNG_GIA"))
-        for nhan, f, hong, doi in bien:
+        bien = (("sap", M.db(dau, dau + '    raise RuntimeError("tự kiểm")\n'), False, "TIN_DUNG_GIA", "cong_so_g01"),
+                ("fixture", M.giu, True, "TIN_DUNG_GIA", "cong_so_g01"),
+                ("s09", s09, False, "GIET", "cong_so_g01"),
+                ("im_lang", M.db(dau, dau + "    raise SystemExit(1)\n"), False, "TIN_DUNG_GIA", "cong_so_g01"),
+                ("sap_trong", M.db(dau_dong, dau_dong + '        raise RuntimeError("tự kiểm")\n'), False, "TIN_DUNG_GIA", "cong_so_g32"))
+        for nhan, f, hong, doi, ca_thu in bien:
             s = ban_canh(c, f"tu-kiem-{nhan}", f(c.script.read_text(encoding="utf-8")))
             goc = T._c1106
             if hong:
                 T._c1106 = lambda *x, **k: (_ for _ in ()).throw(OSError("dựng fixture hỏng"))
             try:
-                kq = T.chay_suite(s, c.tmp / f"tu-kiem-{nhan}-chay", chi_chay={"cong_so_g01"})
+                kq = T.chay_suite(s, c.tmp / f"tu-kiem-{nhan}-chay", chi_chay={ca_thu})
             finally:
                 T._c1106 = goc
-            if (duoc := T._phan_loai_giet(kq["cong_so_g01"])) != doi:
+            if (duoc := T._phan_loai_giet(kq[ca_thu])) != doi:
                 raise T.ChotB4("cong_so_tu_kiem_phan_hang", f"{nhan}: phân hạng {duoc}, đòi {doi}")
 
     moi.append(("cong_so_tu_kiem_phan_hang", tu_kiem))

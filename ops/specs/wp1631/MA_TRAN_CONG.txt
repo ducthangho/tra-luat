@@ -1,46 +1,50 @@
-# ma_tran_cong.py --kho <clone> --nen 764b59dbbc8b311b395c5ff5ef9720783cc4b6f3 · bat dau 2026-12-04T12:09:10Z
-G01 [dat] đối chứng: kiem-merge đủ điều kiện: đạt · rc=0; stdout=['ĐỦ ĐIỀU KIỆN MERGE trên fd7884baec0fc26c94be09c06517aae899235e61']; stderr=[]
-G02 [dat] đối chứng: kiem-dong-wp đóng được, D2b đạt: đạt · rc=0; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@ed340bdbefe', 'ĐÓNG ĐƯỢC WP P — merge ac10a31dd3cbd09255f692732a43d345fc70c4f2']; stderr=[]
+# ma_tran_cong.py --kho <clone> --nen 0587d3c5656ab32fd494bb92cd9d0db3a1475193 · bat dau 2026-12-10T07:55:24Z
+G01 [dat] đối chứng: kiem-merge đủ điều kiện: đạt · rc=0; stdout=['ĐỦ ĐIỀU KIỆN MERGE trên a02a01a05b2420fba2cd71bc54a8035cfff1835c']; stderr=[]
+G02 [dat] đối chứng: kiem-dong-wp đóng được, D2b đạt: đạt · rc=0; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@e90451ac849', 'ĐÓNG ĐƯỢC WP P — merge 9f0d2b7cf06ee4202cfbe2e718c58b06d4b8c25b']; stderr=[]
 G03 [thieu] đối chứng: K3 đỏ, K5 bỏ qua: đạt · rc=12; stdout=[]; stderr=['THIẾU K3', 'CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K3 connector']
 G04 [thieu] đối chứng: K1 đỏ, K6 bỏ qua: đạt · rc=12; stdout=[]; stderr=['THIẾU K1', 'CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K1 hiệu lực M10']
 G05 [thieu] đối chứng: K2 đỏ, K2b bỏ qua: đạt · rc=12; stdout=[]; stderr=['THIẾU K2', 'CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI']
 G06 [thieu] đối chứng: D1 đỏ, D2, D3, D4 và D2b bỏ qua: đạt · rc=12; stdout=[]; stderr=['THIẾU D1', 'CHƯA ĐÓNG ĐƯỢC WP: thiếu D1']
-G07 [thieu] đối chứng: D2 đỏ, D2b đạt: đạt · rc=12; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@773ea803669']; stderr=['THIẾU D2', 'CHƯA ĐÓNG ĐƯỢC WP: thiếu D2']
+G07 [thieu] đối chứng: D2 đỏ, D2b đạt: đạt · rc=12; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@07c22bf37eb']; stderr=['THIẾU D2', 'CHƯA ĐÓNG ĐƯỢC WP: thiếu D2']
 G08 [thieu] đối chứng: D2b có vi phạm: đạt · rc=12; stdout=[]; stderr=['THIẾU D2b', 'CHƯA ĐÓNG ĐƯỢC WP: thiếu D2b']
 G09 [rc8] thêm `_dk("K8 moi", …)` mà không đăng ký: đạt · rc=8; stdout=[]; stderr=["kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'] khác bản kê ['K0', 'K1', 'K2', 'K2b', "]
 G10 [rc8] đăng ký K8 mà không có chốt: đạt · rc=8; stdout=[]; stderr=["kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', "]
 G11 [rc8] lời gọi K2b nằm trong hàm lồng không ai gọi: đạt · rc=8; stdout=[]; stderr=["kiem-merge: bỏ qua ['K2b'] mà không có dòng thiếu K2"]
 G12 [rc8] chốt K0 chạy hai lần: đạt · rc=8; stdout=[]; stderr=["kiem-merge: sổ chốt ['K0', 'K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', "]
-G13 [rc8] đăng ký D5 mà không có chốt; D2b đạt (dòng `D2b ĐẠT` đã in trước khi sổ dừng: giới hạn G11): đạt · rc=8; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@27b3a5552db']; stderr=["kiem-dong-wp: sổ chốt ['D1', 'D2', 'D2b', 'D3', 'D4'] khác bản kê ['D1', 'D2', 'D2b', 'D3', 'D4', 'D5']"]
+G13 [rc8] đăng ký D5 mà không có chốt; D2b đạt (dòng `D2b ĐẠT` đã in trước khi sổ dừng: giới hạn G11): đạt · rc=8; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@a9815332569']; stderr=["kiem-dong-wp: sổ chốt ['D1', 'D2', 'D2b', 'D3', 'D4'] khác bản kê ['D1', 'D2', 'D2b', 'D3', 'D4', 'D5']"]
 G14 [rc8] bỏ lời gọi `_d2b`: đạt · rc=8; stdout=[]; stderr=["kiem-dong-wp: bỏ qua ['D2b'] mà không có dòng thiếu D1"]
 G15 [rc8] dòng thiếu của D2 mang nhãn chưa đăng ký (`D9`): đạt · rc=8; stdout=[]; stderr=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'D9 chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt'"]
 G16 [rc8] dòng thiếu của D2b mang nhãn chưa đăng ký (`D9`): đạt · rc=8; stdout=[]; stderr=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'D9 thieu_nguon'"]
 G17 [rc8] nhánh bỏ qua D2–D2b chạy khi D1 đạt: đạt · rc=8; stdout=[]; stderr=["kiem-dong-wp: bỏ qua ['D2', 'D3', 'D4', 'D2b'] mà không có dòng thiếu D1"]
 G18 [rc8] K5 bị bỏ qua khi K3 đạt: đạt · rc=8; stdout=[]; stderr=["kiem-merge: bỏ qua ['K5'] mà không có dòng thiếu K3"]
 G19 [rc8] K6 bị bỏ qua khi K1 đạt: đạt · rc=8; stdout=[]; stderr=["kiem-merge: bỏ qua ['K6'] mà không có dòng thiếu K1"]
-G20 [rc8] dòng thiếu ghi vòng qua API của list, nhãn `D9`: đạt · rc=8; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@6bfe5e27f14']; stderr=["kiem-dong-wp: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: 'D9 chưa land: landed, bốn mốc, nghiệm thu và CI master phải"]
+G20 [rc8] dòng thiếu ghi vòng qua API của list, nhãn `D9`: đạt · rc=8; stdout=['D2b ĐẠT ops/land/pr1440-wp1319-provenance/danh-gia-gate-output-44669622916.txt@5ed08ad6982']; stderr=["kiem-dong-wp: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: 'D9 chưa land: landed, bốn mốc, nghiệm thu và CI master phải"]
 G21 [rc8] K5 bị bỏ qua khi K3 đạt mà K4 đỏ: đạt · rc=8; stdout=[]; stderr=["kiem-merge: bỏ qua ['K5'] mà không có dòng thiếu K3"]
-G22 [trong] `_d2b` nhận một `list` thường, phép kiểm D2b không vi phạm: đạt · kết quả='ok []'
+G22 [trong] `_d2b` nhận một `list` thường, phép kiểm D2b không vi phạm: đạt · kết quả='rc=ok; out=[]; err=[] | []'
 G23 [rc8] chốt vô danh: `_dk("", …)` trên danh sách thiếu của cổng: đạt · rc=8; stdout=[]; stderr=["kiem-merge: sổ chốt ['', 'K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K"]
 G24 [thieu] đối chứng: K2b đỏ, in một dòng LAN_G5: đạt · rc=12; stdout=['LAN_G5 che_do_thuc_chay=khac buoc=tu_kiem lop=chua_tinh master=- ket_qua=do']; stderr=['THIẾU K2b', 'CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2b làn G5']
 G25 [rc8] đăng ký K8 mà không có chốt; K2b đỏ có dòng LAN_G5: đạt · rc=8; stdout=[]; stderr=["kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', "]
-G26 [dat] đối chứng: kiem-dong-wp đóng được, D2b miễn: đạt · rc=0; stdout=['D2b ĐẠT mien ops/land/pr1440-wp1319-provenance@336eff91598e3970d655e847b3d6bdaaad291eb1', 'ĐÓNG ĐƯỢC WP P — merge ea2f92cabffc602d535cb627832452a44dd703af']; stderr=[]
+G26 [dat] đối chứng: kiem-dong-wp đóng được, D2b miễn: đạt · rc=0; stdout=['D2b ĐẠT mien ops/land/pr1440-wp1319-provenance@788c438d0c30beca0705f774fe51320bd1d34b76', 'ĐÓNG ĐƯỢC WP P — merge 6b6e08d198a01ab5f507000df349c5ff20f36fac']; stderr=[]
 G27 [rc8] dòng thiếu của D2 mang nhãn `D2?`: đạt · rc=8; stdout=[]; stderr=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'D2? chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt'"]
-G28 [trong] phép kiểm D2b ném giữa chừng: dừng rc 8, đúng dòng lý do của nền: đạt · kết quả="rc=8 | KHÔNG ĐO ĐƯỢC: D2b ValueError('thử')"
-G29 [trong] hợp đồng của `_nhan_dong`: đạt · kết quả="None | None | 'K1' | 'K1' | ':D2' | 'D2\\tx' | 'D2\\nx' | 'K2b' | ''"
-G30 [trong] thông báo nhãn ngoài bản kê: cắt 80 ký tự, báo phần tử đầu: đạt · kết quả="8: kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'D9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' || 8: kiem-dong-wp: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: 'D9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
-G31 [trong] `bo_qua` đòi đúng nhãn tiền đề, không nhận tiền tố: đạt · kết quả="8: kiem-merge: bỏ qua ['K6'] mà không có dòng thiếu K2"
-G32 [trong] nhãn của cổng kia; thứ tự hai bước của `dong()`: đạt · kết quả="8: kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'K1 hiệu lực M10: đỏ' || 8: kiem-merge: sổ chốt ['D1', 'D2', 'D2b', 'D3', 'D4'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] || 8: kiem-merge: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: 'D9 x'"
-BẢN ĐÃ ÁP: 32/32 tình huống đạt
+G28 [trong] phép kiểm D2b ném giữa chừng: dừng rc 8, đúng dòng lý do của nền, stdout rỗng: đạt · kết quả='rc=8; out=[]; err=["KHÔNG ĐO ĐƯỢC: D2b ValueError(\'thử\')"]'
+G29 [trong] hợp đồng của `_nhan_dong`: đạt · kết quả="None | None | 'K1' | 'K1' | 'K1' | ':D2' | 'D2\\tx' | 'D2\\nx' | 'K2b' | ''"
+G30 [trong] thông báo nhãn ngoài bản kê: cắt 80 ký tự, báo phần tử đầu: đạt · kết quả='rc=8; out=[]; err=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: \'D9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\'"] || rc=8; out=[]; err=["kiem-dong-wp: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: \'D9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\'"]'
+G31 [trong] `bo_qua` đòi đúng nhãn tiền đề, không nhận tiền tố: đạt · kết quả='rc=8; out=[]; err=["kiem-merge: bỏ qua [\'K6\'] mà không có dòng thiếu K2"]'
+G32 [trong] nhãn của cổng kia; thứ tự hai bước của `dong()`: đạt · kết quả='rc=8; out=[]; err=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: \'K1 hiệu lực M10: đỏ\'"] || rc=8; out=[]; err=["kiem-merge: sổ chốt [\'D1\', \'D2\', \'D2b\', \'D3\', \'D4\'] khác bản kê [\'K0\', \'K1\', \'K2\', \'K2b\', \'K3\', \'K4\', \'K5\', \'K6\', \'K7\']"] || rc=8; out=[]; err=["kiem-merge: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: \'D9 x\'"]'
+G33 [dat] `_dk` với tên mà phần trước dấu cách có `:` ở cuối: đạt · rc=0; stdout=['ĐỦ ĐIỀU KIỆN MERGE trên 4e51737119cb416479f72bb3d9eeaad739537e99']; stderr=[]
+G34 [trong] tiền đề đỏ mà chốt con đã được xét: `bo_qua` không ghi lại nhãn: đạt · kết quả="rc=ok; out=[]; err=[] | ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K6', 'K7', 'K5']"
+G35 [trong] `xet` nhận một nhãn hai lần trong một lời gọi: đạt · kết quả='rc=8; out=[]; err=["kiem-dong-wp: sổ chốt [\'D1\', \'D1\', \'D2\', \'D2b\', \'D3\', \'D4\'] khác bản kê [\'D1\', \'D2\', \'D2b\', \'D3\', \'D4\']"]'
+G36 [trong] dòng thiếu không phải `str`: đạt · kết quả='rc=8; out=[]; err=["kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: \'12345\'"] || rc=8; out=[]; err=["kiem-dong-wp: sổ đóng có dòng thiếu mang nhãn ngoài bản kê: \'12345\'"]'
+BẢN ĐÃ ÁP: 36/36 tình huống đạt
 S01 kiem-merge không gọi `dong()`: đổi màu 5/5: G09 G10 G12 G23 G25 · đối chứng ngoài đích: giữ nguyên
 S02 kiem-dong-wp không gọi `dong()`: đổi màu 2/2: G13 G20 · đối chứng ngoài đích: giữ nguyên
-S03 `dong()` thấy sổ lệch mà không dừng: đổi màu 7/7: G09 G10 G12 G13 G23 G25 G32 · đối chứng ngoài đích: giữ nguyên
-S04 `dong()` so tập hợp, không đếm số lần: đổi màu 1/1: G12 · đối chứng ngoài đích: giữ nguyên
+S03 `dong()` thấy sổ lệch mà không dừng: đổi màu 8/8: G09 G10 G12 G13 G23 G25 G32 G35 · đối chứng ngoài đích: giữ nguyên
+S04 `dong()` so tập hợp, không đếm số lần: đổi màu 2/2: G12 G35 · đối chứng ngoài đích: giữ nguyên
 S05 `dong()` chỉ đòi sổ nằm trong bản kê: đổi màu 3/3: G10 G13 G25 · đối chứng ngoài đích: giữ nguyên
 S06 `dong()` chỉ đòi bản kê nằm trong sổ: đổi màu 2/2: G09 G23 · đối chứng ngoài đích: giữ nguyên
-S07 `append` không kiểm nhãn của dòng thiếu: đổi màu 5/5: G15 G16 G27 G30 G32 · đối chứng ngoài đích: giữ nguyên
+S07 `append` không kiểm nhãn của dòng thiếu: đổi màu 6/6: G15 G16 G27 G30 G32 G36 · đối chứng ngoài đích: giữ nguyên
 S08 `extend` không đi qua `append`: đổi màu 1/1: G16 · đối chứng ngoài đích: giữ nguyên
-S09 `_dk` không ghi nhãn vào sổ: đổi màu 5/5: G01 G03 G04 G05 G24 · đối chứng ngoài đích: giữ nguyên
+S09 `_dk` không ghi nhãn vào sổ: đổi màu 6/6: G01 G33 G03 G04 G05 G24 · đối chứng ngoài đích: giữ nguyên
 S10 K5 bị bỏ qua mà không ghi sổ: đổi màu 1/1: G03 · đối chứng ngoài đích: giữ nguyên
 S11 K6 bị bỏ qua mà không ghi sổ: đổi màu 1/1: G04 · đối chứng ngoài đích: giữ nguyên
 S12 K2b bị bỏ qua mà không ghi sổ: đổi màu 1/1: G05 · đối chứng ngoài đích: giữ nguyên
@@ -48,23 +52,23 @@ S13 D2, D3, D4, D2b bị bỏ qua mà không ghi sổ: đổi màu 1/1: G06 · �
 S14 D1 không ghi sổ: đổi màu 5/5: G02 G06 G07 G08 G26 · đối chứng ngoài đích: giữ nguyên
 S15 D2, D3, D4 không ghi sổ: đổi màu 4/4: G02 G07 G08 G26 · đối chứng ngoài đích: giữ nguyên
 S16 D2b không ghi sổ: đổi màu 4/4: G02 G07 G08 G26 · đối chứng ngoài đích: giữ nguyên
-S17 cổng dừng `rc` khác 8 khi sổ lệch: đổi màu 3/3: G09 G13 G32 · đối chứng ngoài đích: giữ nguyên
+S17 cổng dừng `rc` khác 8 khi sổ lệch: đổi màu 4/4: G09 G13 G32 G35 · đối chứng ngoài đích: giữ nguyên
 S18 `append` từ chối cả dòng mang nhãn đã đăng ký: đổi màu 7/7: G03 G04 G05 G06 G07 G08 G24 · đối chứng ngoài đích: giữ nguyên
 S19 bỏ qua mà không đòi dòng thiếu của chốt tiền đề: đổi màu 6/6: G11 G14 G17 G18 G19 G31 · đối chứng ngoài đích: giữ nguyên
 S20 bỏ qua chỉ đòi CÓ dòng thiếu, không đòi đúng nhãn tiền đề: đổi màu 2/2: G21 G31 · đối chứng ngoài đích: giữ nguyên
-S21 `dong()` không kiểm lại nhãn của các dòng thiếu: đổi màu 3/3: G20 G30 G32 · đối chứng ngoài đích: giữ nguyên
+S21 `dong()` không kiểm lại nhãn của các dòng thiếu: đổi màu 4/4: G20 G30 G32 G36 · đối chứng ngoài đích: giữ nguyên
 S22 cổng dừng sai mã kèm lý do giả: đổi màu 1/1: G16 · đối chứng ngoài đích: giữ nguyên
-S23 kiem-merge không in dòng kết quả: đổi màu 1/1: G01 · đối chứng ngoài đích: giữ nguyên
+S23 kiem-merge không in dòng kết quả: đổi màu 2/2: G01 G33 · đối chứng ngoài đích: giữ nguyên
 S24 `_dk` chỉ ghi sổ khi có nhãn: đổi màu 1/1: G23 · đối chứng ngoài đích: giữ nguyên
 S25 kiem-merge in dòng LAN_G5 trước khi đóng sổ: đổi màu 1/1: G25 · đối chứng ngoài đích: giữ nguyên
 S26 kiem-merge không in dòng LAN_G5: đổi màu 1/1: G24 · đối chứng ngoài đích: giữ nguyên
-S27 `dong()` in thêm một dòng chẩn đoán ra stderr: đổi màu 12/12: G01 G02 G03 G04 G05 G06 G07 G08 G24 G26 G30 G32 · đối chứng ngoài đích: giữ nguyên
-S28 kiem-merge in SHA khác head: đổi màu 1/1: G01 · đối chứng ngoài đích: giữ nguyên
+S27 `dong()` in thêm một dòng chẩn đoán ra stderr: đổi màu 16/16: G01 G33 G02 G03 G04 G05 G06 G07 G08 G24 G26 G30 G32 G34 G35 G36 · đối chứng ngoài đích: giữ nguyên
+S28 kiem-merge in SHA khác head: đổi màu 2/2: G01 G33 · đối chứng ngoài đích: giữ nguyên
 S29 kiem-dong-wp in SHA khác merge commit: đổi màu 2/2: G02 G26 · đối chứng ngoài đích: giữ nguyên
 S30 mất dòng `D2b ĐẠT` khi miễn: đổi màu 1/1: G26 · đối chứng ngoài đích: giữ nguyên
 S31 bỏ qua K2b không đòi tiền đề K2: đổi màu 2/2: G11 G31 · đối chứng ngoài đích: giữ nguyên
 S32 nhãn của dòng thiếu bỏ thêm dấu `?` và `!`: đổi màu 1/1: G27 · đối chứng ngoài đích: giữ nguyên
-S33 `_d2b` ghi sổ không kiểm kiểu của danh sách: đổi màu 1/1: G22 · đối chứng ngoài đích: giữ nguyên
+S33 `_d2b` ghi lên danh sách thường một dòng thay cho sổ: đổi màu 1/1: G22 · đối chứng ngoài đích: giữ nguyên
 S34 `_d2b` đổi dòng lý do khi phép kiểm ném: đổi màu 1/1: G28 · đối chứng ngoài đích: giữ nguyên
 S35 `append` bỏ cắt 80 ký tự: đổi màu 1/1: G30 · đối chứng ngoài đích: giữ nguyên
 S36 `dong()` báo phần tử lạ cuối cùng: đổi màu 1/1: G30 · đối chứng ngoài đích: giữ nguyên
@@ -76,8 +80,17 @@ S41 `append` nhận nhãn của cả hai cổng: đổi màu 1/1: G32 · đối 
 S42 `dong()` kiểm sổ trước, nhãn dòng sau: đổi màu 1/1: G32 · đối chứng ngoài đích: giữ nguyên
 S43 `dong()` so với bản kê của BẤT KỲ cổng nào: đổi màu 1/1: G32 · đối chứng ngoài đích: giữ nguyên
 S44 `dong()` bỏ cắt 80 ký tự: đổi màu 1/1: G30 · đối chứng ngoài đích: giữ nguyên
+S45 `_dk` ghi phần trước dấu cách mà không bỏ `:`: đổi màu 1/1: G33 · đối chứng ngoài đích: giữ nguyên
+S46 `bo_qua` ghi lại nhãn đã xét khi tiền đề đỏ: đổi màu 1/1: G34 · đối chứng ngoài đích: giữ nguyên
+S47 `xet` bỏ nhãn trùng trong một lời gọi: đổi màu 1/1: G35 · đối chứng ngoài đích: giữ nguyên
+S48 `_nhan_dong` chỉ bỏ MỘT dấu `:` ở cuối: đổi màu 1/1: G29 · đối chứng ngoài đích: giữ nguyên
+S49 `_d2b` in một dòng `D2b ĐẠT` giả ra stdout khi phép kiểm ném: đổi màu 1/1: G28 · đối chứng ngoài đích: giữ nguyên
+S50 `_d2b` ghi lý do kèm dòng trống, khoảng trắng thừa, thiếu xuống dòng cuối: đổi màu 1/1: G28 · đối chứng ngoài đích: giữ nguyên
 GIỚI HẠN X01 K5 chạy cả khi K3 đỏ: đổi màu: không có · mỏ neo xung đột: G18 G21 · sập: không có
 GIỚI HẠN X02 dòng thiếu của D2 mang nhãn D1 (nhãn đã đăng ký, sai chốt): đổi màu: G07 · mỏ neo xung đột: G15 G20 G27 · sập: không có
 GIỚI HẠN X03 D4 được xét mà phép kiểm bên trong bị tắt: đổi màu: không có · mỏ neo xung đột: không có · sập: không có
-CẶP CHỈ ĐỊNH: 105/105 đổi màu · 105 cặp cô lập · 32 tình huống · 44 đột biến · 3 biến thể giới hạn · 0 lỗi
-# rc=0 · ket thuc 2026-12-04T12:12:55Z
+GIỚI HẠN X04 mô tả của K2 đổi khác `CI`: điều kiện `startswith("K2 CI")` của K2b không còn khớp, K2b chạy thừa khi K2 đỏ: đổi màu: G05 · mỏ neo xung đột: không có · sập: không có
+GIỚI HẠN X05 thông báo nhãn ngoài bản kê bỏ `str(…)`: phần tử không phải `str` làm cổng sập thay vì dừng rc 8: đổi màu: không có · mỏ neo xung đột: không có · sập: G36
+GIỚI HẠN X06 `_d2b` ghi sổ mà không kiểm kiểu của danh sách: danh sách thường làm `_d2b` sập: đổi màu: không có · mỏ neo xung đột: không có · sập: G22
+CẶP CHỈ ĐỊNH: 123/123 đổi màu · 123 cặp cô lập · 36 tình huống · 50 đột biến · 6 biến thể giới hạn · 0 lỗi
+# rc=0 · ket thuc 2026-12-10T08:01:45Z

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ma trận của PHẦN SỔ CHỐT trong mã cổng (wp1631 r3, bản kê nhãn). Bảng 9a, 9b và 9c của đặc tả sinh từ tệp này (`--bang`).
+"""Ma trận của PHẦN SỔ CHỐT trong mã cổng (wp1631 r5, bản kê nhãn). Bảng 9a, 9b và 9c của đặc tả sinh từ tệp này (`--bang`).
 
 Dùng: ma_tran_cong.py --kho <clone không shallow> --nen <commit nền> --tam <thư mục tạm CHƯA tồn tại>
       ma_tran_cong.py --kho <clone> --nen <H> --tam <tạm> --da-ap     H đã mang phần sổ: chỉ kiểm `git apply -R --check ban_ke.patch`
@@ -9,21 +9,27 @@ Dựng một clone của nền, áp `ban_ke.patch` lên `.claude/dev/packet_loop
 đúng hàm ấy. Bốn loại tình huống:
   dat    đối chứng dương, một lời gọi CLI: rc 0, stdout và stderr đúng TỪNG DÒNG như cột hợp đồng;
   thieu  đối chứng âm có sẵn, một lời gọi CLI: rc 12, stdout và stderr đúng từng dòng;
-  rc8    mã cổng bị làm hỏng có chủ đích (phép làm hỏng áp SAU bản vá), một lời gọi CLI: rc 8, stdout rỗng, stderr đúng MỘT dòng lý do;
-  trong  nạp `packet_loop.py` đang thử vào tiến trình và gọi thẳng phần sổ; kết quả là một chuỗi, phải bằng cột hợp đồng.
+  rc8    mã cổng bị làm hỏng có chủ đích (phép làm hỏng áp SAU bản vá), một lời gọi CLI: rc 8, stdout đúng từng dòng như cột hợp
+         đồng (rỗng, trừ dòng `D2b ĐẠT` đã in trước lúc sổ dừng: giới hạn G11 của đặc tả), stderr đúng MỘT dòng lý do;
+  trong  nạp `packet_loop.py` đang thử vào tiến trình và gọi thẳng phần sổ; kết quả là một chuỗi, phải bằng cột hợp đồng. Mỗi lời
+         gọi đi qua `goi`: chỉ `SystemExit` được thu thành mã thoát; stdout và stderr được thu bằng `dong_cua` như ba loại CLI;
+         mọi ngoại lệ khác thoát ra `cham` và là SẬP.
 Với ba loại CLI, mọi dòng stdout và stderr được giữ, kể cả dòng rỗng (chỉ bỏ phần rỗng sau ký tự xuống dòng cuối). Trong cột hợp
 đồng, bốn ký hiệu được thay bằng dòng đúng nguyên văn tính từ ngữ cảnh mà fixture vừa dựng: `MERGE` = `ĐỦ ĐIỀU KIỆN MERGE trên <head>`;
 `DONG` = `ĐÓNG ĐƯỢC WP <packet> — merge <merge_commit>`; `D2B_DAT` = `D2b ĐẠT <tep>@<oid>`; `D2B_MIEN` = `D2b ĐẠT mien <thư mục>@<oid>`.
 Dòng stderr mở bằng `  THIẾU  ` được so bằng `THIẾU <nhãn>`; mọi dòng khác so nguyên văn.
-Kết cục SẬP (banner traceback, rc ngoài {0, 2, 8, 12}, hay ngoại lệ ngoài dự kiến ở loại `trong`) KHÔNG phải một lần đổi màu.
+Kết cục SẬP (banner traceback, rc ngoài {0, 2, 8, 12}, hay ngoại lệ thoát khỏi hàm của loại `trong`) KHÔNG phải một lần đổi màu.
 Mỗi đột biến gỡ một mệnh đề; mọi tình huống chỉ định cho nó phải đổi màu (không sập), và MỌI tình huống đối chứng (`dat`, `thieu`,
 `trong`) ngoài danh sách đích của nó phải vẫn đạt; không thì là LỖI.
 Các BIẾN THỂ GIỚI HẠN (bảng 9c) là những phép làm hỏng mà sổ KHÔNG bắt, khai trước cùng lý do; bộ đo chạy chúng trên mọi tình
 huống và in tình huống nào đổi màu. Chúng không tính vào mã thoát.
+Tự kiểm (`kiem_mo_ta`): mọi dấu `wp1631 r<N>` trong docstring của tệp này và của `nguyen_mau_ca.py` phải là `REVISION`, và mọi
+dải `S01–S<NN>` phải kết thúc ở số đột biến thật; lệch là LỖI, cả ở chế độ `--bang`.
 Thoát: 0 khi mọi tình huống đạt trên bản đã áp, mọi cặp chỉ định đổi màu không sập, mọi đột biến giữ nguyên các đối chứng ngoài
 đích, mọi tình huống có đột biến chỉ định và không có lỗi mỏ neo; 1 khi không; 2 khi không dựng được.
 """
 import argparse
+import re
 import importlib.util
 import io
 import shutil
@@ -32,6 +38,7 @@ import sys
 import warnings
 from pathlib import Path
 
+REVISION = 5  # revision của đặc tả mà tệp này thuộc về; `kiem_mo_ta` đối chiếu docstring với nó
 BAN_KE_PATCH = Path(__file__).resolve().parent / "ban_ke.patch"
 PL = ".claude/dev/packet_loop.py"
 RC_HOP_LE = (0, 2, 8, 12)
@@ -49,6 +56,7 @@ SO_SANH = "        if sorted(self.so) != sorted(CHOT_CONG[self.lenh]):\n"
 KIEM_NHAN = "        if _nhan_dong(dong) not in CHOT_CONG[self.lenh]:\n"
 TIEN_DE = "        if (chua := [n for n in nhan if n not in self.so]) and tien_de not in map(_nhan_dong, self):\n"
 KIEM_LAI = "        if la := [d for d in self if _nhan_dong(d) not in CHOT_CONG[self.lenh]]:\n"
+D2B_DIE = '_die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: D2b {ex!r}")'
 GHI_DK = "    if isinstance(thieu, _SoChot):  # cả nhãn rỗng: một chốt vô danh trên danh sách thiếu của cổng làm sổ lệch\n"
 XET_D2B = '    if isinstance(thieu, _SoChot):\n        thieu.xet("D2b")\n'
 
@@ -69,6 +77,7 @@ def db(*cap):
             assert s.count(a) == 1, (a[:60], s.count(a))
             s = s.replace(a, b)
         return s
+    f.cap = cap  # `kiem_n2_n3.py` đối chiếu cặp (tìm, thay) của `MUTANTS` với đúng các cặp này
     return f
 
 
@@ -139,19 +148,23 @@ def nap(script):
 
 
 def goi(fn):
-    """Gọi `fn()` trong tiến trình; trả (mã thoát hay "ok", stderr đã thu). Luồng chuẩn luôn được trả lại trong `finally`."""
-    cu_out, cu_err, loi = sys.stdout, sys.stderr, io.StringIO()
-    sys.stdout, sys.stderr = io.StringIO(), loi
+    """Gọi `fn()` trong tiến trình; trả chuỗi `rc=<mã thoát hay ok>; out=[…]; err=[…]`, hai kênh thu bằng `dong_cua` như loại CLI.
+    Chỉ `SystemExit` được thu: mọi ngoại lệ khác thoát ra `cham` và là SẬP. Luồng chuẩn luôn được trả lại trong `finally`."""
+    cu_out, cu_err, ra, loi = sys.stdout, sys.stderr, io.StringIO(), io.StringIO()
+    sys.stdout, sys.stderr = ra, loi
     try:
         fn()
         ma = "ok"
     except SystemExit as ex:
         ma = ex.code
-    except Exception as ex:  # noqa: BLE001 — ngoại lệ là chính kết cục đang đo
-        ma = f"ném {type(ex).__name__}"
     finally:
         sys.stdout, sys.stderr = cu_out, cu_err
-    return ma, loi.getvalue().strip()
+    return f"rc={ma}; out={dong_cua(ra.getvalue().encode())}; err={dong_cua(loi.getvalue().encode())}"
+
+
+def kq(ma, out=(), err=()):
+    """Chuỗi kết quả mà `goi` trả khi mã thoát là `ma` và hai kênh có đúng các dòng `out`, `err` (mỗi dòng kết thúc bằng xuống dòng)."""
+    return f"rc={ma}; out={list(out)}; err={list(err)}"
 
 
 def trong_d2b_list(T, script):
@@ -159,7 +172,7 @@ def trong_d2b_list(T, script):
     m = nap(script)
     m._d2b_kiem = lambda root, bb: []
     ra = []
-    return f"{goi(lambda: m._d2b(None, {}, ra))[0]} {ra}"
+    return f"{goi(lambda: m._d2b(None, {}, ra))} | {ra}"
 
 
 def trong_d2b_loi(T, script):
@@ -170,20 +183,13 @@ def trong_d2b_loi(T, script):
         yield from ()
         raise ValueError("thử")
     m._d2b_kiem = lambda root, bb: hong(root, bb)
-    ma, loi = goi(lambda: m._d2b(None, {}, m._SoChot("kiem-dong-wp")))
-    return f"rc={ma} | {loi}"
+    return goi(lambda: m._d2b(None, {}, m._SoChot("kiem-dong-wp")))
 
 
 def trong_nhan(T, script):
     """Hợp đồng của `_nhan_dong` (8.1): phần trước dấu cách ĐẦU TIÊN, bỏ `:` ở CUỐI; `None` khi không phải `str`."""
     m = nap(script)
-    ra = []
-    for x in (None, 5, "K1: x", "K1 x", ":D2 x", "D2\tx", "D2\nx", "K2b làn G5", ""):
-        try:
-            ra.append(repr(m._nhan_dong(x)))
-        except Exception as ex:  # noqa: BLE001 — ngoại lệ là chính kết cục đang đo
-            ra.append(f"ném {type(ex).__name__}")
-    return " | ".join(ra)
+    return " | ".join(repr(m._nhan_dong(x)) for x in (None, 5, "K1: x", "K1:: x", "K1 x", ":D2 x", "D2\tx", "D2\nx", "K2b làn G5", ""))
 
 
 def trong_cat(T, script):
@@ -197,7 +203,7 @@ def trong_cat(T, script):
     list.append(s2, dai)
     list.append(s2, "D8 sau")
     ra.append(goi(s2.dong))
-    return " || ".join(f"{a}: {b}" for a, b in ra)
+    return " || ".join(ra)
 
 
 def trong_bo_qua(T, script):
@@ -206,7 +212,7 @@ def trong_bo_qua(T, script):
     s = m._SoChot("kiem-merge")
     s.xet("K2b")
     list.append(s, "K2b làn G5: đỏ")  # dựng bằng API của list: tình huống đo `bo_qua`, không đo `append`
-    return "{}: {}".format(*goi(lambda: s.bo_qua("K2", "K6")))
+    return goi(lambda: s.bo_qua("K2", "K6"))
 
 
 def trong_cheo_cong(T, script):
@@ -221,7 +227,35 @@ def trong_cheo_cong(T, script):
     s3 = m._SoChot("kiem-merge")
     list.append(s3, "D9 x")
     ra.append(goi(s3.dong))
-    return " || ".join(f"{a}: {b}" for a, b in ra)
+    return " || ".join(ra)
+
+
+def trong_bo_qua_da_xet(T, script):
+    """Chốt con đã được xét dù tiền đề đỏ (như X01): `bo_qua` không ghi lại nhãn đã có, nên sổ vẫn đóng được."""
+    m = nap(script)
+    s = m._SoChot("kiem-merge")
+    s.xet("K0", "K1", "K2", "K2b", "K3", "K4", "K6", "K7")
+    list.append(s, "K3 connector: đỏ")
+    s.xet("K5")
+    s.bo_qua("K3", "K5")
+    return f"{goi(s.dong)} | {s.so}"
+
+
+def trong_khong_str(T, script):
+    """Phần tử không phải `str`: `append` và `dong()` dừng rc 8 với thông báo của `str(phần tử)`, không sập."""
+    m = nap(script)
+    s, s2 = m._SoChot("kiem-dong-wp"), m._SoChot("kiem-dong-wp")
+    s2.xet(*m.CHOT_CONG["kiem-dong-wp"])
+    list.append(s2, 12345)
+    return f"{goi(lambda: s.append(12345))} || {goi(s2.dong)}"
+
+
+def trong_xet_trung(T, script):
+    """`xet` đếm mọi nhãn nó nhận, kể cả nhãn trùng trong MỘT lời gọi: sổ có D1 hai lần thì `dong()` dừng."""
+    m = nap(script)
+    s = m._SoChot("kiem-dong-wp")
+    s.xet("D1", "D1", "D2", "D3", "D4", "D2b")
+    return goi(s.dong)
 
 
 # (mã, mô tả, phép làm hỏng áp sau bản vá, loại, fixture, hợp đồng)
@@ -257,7 +291,7 @@ TINH_HUONG = [
      dong_wp(D2_DO), (["D2B_DAT"], ly_ngoai("kiem-dong-wp", "D9" + DONG_D2_DU[2:], sau_dong=True))),
     ("G21", "K5 bị bỏ qua khi K3 đạt mà K4 đỏ", db(K5_DK, K5_DK.replace("not any", "any")), "rc8", merge(K4_DO),
      ([], ly_bo("kiem-merge", ["K5"], "K3"))),
-    ("G22", "`_d2b` nhận một `list` thường, phép kiểm D2b không vi phạm", giu, "trong", trong_d2b_list, "ok []"),
+    ("G22", "`_d2b` nhận một `list` thường, phép kiểm D2b không vi phạm", giu, "trong", trong_d2b_list, f"{kq('ok')} | []"),
     ("G23", "chốt vô danh: `_dk(\"\", …)` trên danh sách thiếu của cổng", db(DK0, DK0 + '    _dk("", k0, thieu)\n'), "rc8", merge(),
      ([], ly_so("kiem-merge", KE_M + [""], KE_M))),
     ("G24", "đối chứng: K2b đỏ, in một dòng LAN_G5", giu, "thieu", merge(G5_THIEU), ([LAN_G5_DO], ["THIẾU K2b", "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2b làn G5"])),
@@ -266,14 +300,22 @@ TINH_HUONG = [
     ("G26", "đối chứng: kiem-dong-wp đóng được, D2b miễn", giu, "dat", dong_wp(D2B_MIEN), (["D2B_MIEN", "DONG"], [])),
     ("G27", "dòng thiếu của D2 mang nhãn `D2?`", db(DONG_D2, '        thieu.append("D2? chưa land:'), "rc8", dong_wp(D2_DO),
      ([], ly_ngoai("kiem-dong-wp", "D2?" + DONG_D2_DU[2:]))),
-    ("G28", "phép kiểm D2b ném giữa chừng: dừng rc 8, đúng dòng lý do của nền", giu, "trong", trong_d2b_loi, "rc=8 | KHÔNG ĐO ĐƯỢC: D2b ValueError('thử')"),
+    ("G28", "phép kiểm D2b ném giữa chừng: dừng rc 8, đúng dòng lý do của nền, stdout rỗng", giu, "trong", trong_d2b_loi,
+     kq(8, err=["KHÔNG ĐO ĐƯỢC: D2b ValueError('thử')"])),
     ("G29", "hợp đồng của `_nhan_dong`", giu, "trong", trong_nhan,
-     "None | None | 'K1' | 'K1' | ':D2' | 'D2\\tx' | 'D2\\nx' | 'K2b' | ''"),
+     "None | None | 'K1' | 'K1' | 'K1' | ':D2' | 'D2\\tx' | 'D2\\nx' | 'K2b' | ''"),
     ("G30", "thông báo nhãn ngoài bản kê: cắt 80 ký tự, báo phần tử đầu", giu, "trong", trong_cat,
-     f"8: {ly_ngoai('kiem-dong-wp', DAI)} || 8: {ly_ngoai('kiem-dong-wp', DAI, sau_dong=True)}"),
-    ("G31", "`bo_qua` đòi đúng nhãn tiền đề, không nhận tiền tố", giu, "trong", trong_bo_qua, "8: " + ly_bo("kiem-merge", ["K6"], "K2")),
+     f"{kq(8, err=[ly_ngoai('kiem-dong-wp', DAI)])} || {kq(8, err=[ly_ngoai('kiem-dong-wp', DAI, sau_dong=True)])}"),
+    ("G31", "`bo_qua` đòi đúng nhãn tiền đề, không nhận tiền tố", giu, "trong", trong_bo_qua, kq(8, err=[ly_bo("kiem-merge", ["K6"], "K2")])),
     ("G32", "nhãn của cổng kia; thứ tự hai bước của `dong()`", giu, "trong", trong_cheo_cong,
-     f"8: {ly_ngoai('kiem-dong-wp', 'K1 hiệu lực M10: đỏ')} || 8: {ly_so('kiem-merge', KE_D, KE_M)} || 8: {ly_ngoai('kiem-merge', 'D9 x', sau_dong=True)}"),
+     f"{kq(8, err=[ly_ngoai('kiem-dong-wp', 'K1 hiệu lực M10: đỏ')])} || {kq(8, err=[ly_so('kiem-merge', KE_D, KE_M)])} || "
+     f"{kq(8, err=[ly_ngoai('kiem-merge', 'D9 x', sau_dong=True)])}"),
+    ("G33", "`_dk` với tên mà phần trước dấu cách có `:` ở cuối", db(DK0, '    _dk("K0: đầu vào neo", k0, thieu)\n'), "dat", merge(), (["MERGE"], [])),
+    ("G34", "tiền đề đỏ mà chốt con đã được xét: `bo_qua` không ghi lại nhãn", giu, "trong", trong_bo_qua_da_xet,
+     f"{kq('ok')} | {['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K6', 'K7', 'K5']}"),
+    ("G35", "`xet` nhận một nhãn hai lần trong một lời gọi", giu, "trong", trong_xet_trung, kq(8, err=[ly_so("kiem-dong-wp", KE_D + ["D1"], KE_D)])),
+    ("G36", "dòng thiếu không phải `str`", giu, "trong", trong_khong_str,
+     f"{kq(8, err=[ly_ngoai('kiem-dong-wp', '12345')])} || {kq(8, err=[ly_ngoai('kiem-dong-wp', '12345', sau_dong=True)])}"),
 ]
 CHOT_DOI_CHUNG = [t[0] for t in TINH_HUONG if t[3] in ("dat", "thieu", "trong")]
 
@@ -282,15 +324,15 @@ _DOT_BIEN = [
     ("kiem-merge không gọi `dong()`", db(DONG_M, "    for x in ra:\n"), ("G09", "G10", "G12", "G23", "G25")),
     ("kiem-dong-wp không gọi `dong()`", db(DONG_D, DONG_D.replace("    thieu.dong()\n", "", 1)), ("G13", "G20")),
     ("`dong()` thấy sổ lệch mà không dừng", db('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            print(f"{self.lenh}: sổ chốt'),
-     ("G09", "G10", "G12", "G13", "G23", "G25", "G32")),
-    ("`dong()` so tập hợp, không đếm số lần", db(SO_SANH, "        if set(self.so) != set(CHOT_CONG[self.lenh]):\n"), ("G12",)),
+     ("G09", "G10", "G12", "G13", "G23", "G25", "G32", "G35")),
+    ("`dong()` so tập hợp, không đếm số lần", db(SO_SANH, "        if set(self.so) != set(CHOT_CONG[self.lenh]):\n"), ("G12", "G35")),
     ("`dong()` chỉ đòi sổ nằm trong bản kê", db(SO_SANH, "        if not set(self.so) <= set(CHOT_CONG[self.lenh]) or len(self.so) != len(set(self.so)):\n"),
      ("G10", "G13", "G25")),
     ("`dong()` chỉ đòi bản kê nằm trong sổ", db(SO_SANH, "        if not set(CHOT_CONG[self.lenh]) <= set(self.so) or len(self.so) != len(set(self.so)):\n"),
      ("G09", "G23")),
-    ("`append` không kiểm nhãn của dòng thiếu", db(KIEM_NHAN, "        if False:\n"), ("G15", "G16", "G27", "G30", "G32")),
+    ("`append` không kiểm nhãn của dòng thiếu", db(KIEM_NHAN, "        if False:\n"), ("G15", "G16", "G27", "G30", "G32", "G36")),
     ("`extend` không đi qua `append`", db("        for dong in ds:\n            self.append(dong)\n", "        super().extend(ds)\n"), ("G16",)),
-    ("`_dk` không ghi nhãn vào sổ", db(GHI_DK + "        thieu.xet(_nhan_dong(ten))\n", ""), ("G01", "G03", "G04", "G05", "G24")),
+    ("`_dk` không ghi nhãn vào sổ", db(GHI_DK + "        thieu.xet(_nhan_dong(ten))\n", ""), ("G01", "G33", "G03", "G04", "G05", "G24")),
     ("K5 bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K3", "K5")\n', ""), ("G03",)),
     ("K6 bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K1", "K6")\n', ""), ("G04",)),
     ("K2b bị bỏ qua mà không ghi sổ", db('    thieu.bo_qua("K2", "K2b")\n', ""), ("G05",)),
@@ -298,35 +340,36 @@ _DOT_BIEN = [
     ("D1 không ghi sổ", db('    thieu.xet("D1")\n', ""), ("G02", "G06", "G07", "G08", "G26")),
     ("D2, D3, D4 không ghi sổ", db('        thieu.xet("D2", "D3", "D4")\n', ""), ("G02", "G07", "G08", "G26")),
     ("D2b không ghi sổ", db(XET_D2B, ""), ("G02", "G07", "G08", "G26")),
-    ("cổng dừng `rc` khác 8 khi sổ lệch", db('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            _die(RC_GATE, f"{self.lenh}: sổ chốt'), ("G09", "G13", "G32")),
+    ("cổng dừng `rc` khác 8 khi sổ lệch", db('            _die(RC_STATE, f"{self.lenh}: sổ chốt', '            _die(RC_GATE, f"{self.lenh}: sổ chốt'), ("G09", "G13", "G32", "G35")),
     ("`append` từ chối cả dòng mang nhãn đã đăng ký", db(KIEM_NHAN, "        if dong not in CHOT_CONG[self.lenh]:\n"),
      ("G03", "G04", "G05", "G06", "G07", "G08", "G24")),
     ("bỏ qua mà không đòi dòng thiếu của chốt tiền đề", db(TIEN_DE, "        if (chua := [n for n in nhan if n not in self.so]) and False:\n"),
      ("G11", "G14", "G17", "G18", "G19", "G31")),
     ("bỏ qua chỉ đòi CÓ dòng thiếu, không đòi đúng nhãn tiền đề", db(TIEN_DE, TIEN_DE.replace("tien_de not in map(_nhan_dong, self)", "not self")),
      ("G21", "G31")),
-    ("`dong()` không kiểm lại nhãn của các dòng thiếu", db(KIEM_LAI, "        if la := []:\n"), ("G20", "G30", "G32")),
+    ("`dong()` không kiểm lại nhãn của các dòng thiếu", db(KIEM_LAI, "        if la := []:\n"), ("G20", "G30", "G32", "G36")),
     ("cổng dừng sai mã kèm lý do giả", db(XET_D2B, XET_D2B + '    if any("D" + str(9) + " " in getattr(k, "co_consts", ()) for k in _d2b.__code__.co_consts):\n        _die(RC_ARG, "ngoài bản kê")\n'),
      ("G16",)),
-    ("kiem-merge không in dòng kết quả", db(BANNER_M, ""), ("G01",)),
+    ("kiem-merge không in dòng kết quả", db(BANNER_M, ""), ("G01", "G33",)),
     ("`_dk` chỉ ghi sổ khi có nhãn", db(GHI_DK, "    if ten:\n"), ("G23",)),
     ("kiem-merge in dòng LAN_G5 trước khi đóng sổ", db(IN_RA, "    for x in ra:\n        print(x)\n    thieu.dong()\n"), ("G25",)),
     ("kiem-merge không in dòng LAN_G5", db(IN_RA, "    thieu.dong()\n    for x in ra:\n        pass\n"), ("G24",)),
     ("`dong()` in thêm một dòng chẩn đoán ra stderr", db("    def dong(self) -> None:\n", '    def dong(self) -> None:\n        print("chẩn đoán phụ", file=sys.stderr)\n'),
-     ("G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G24", "G26", "G30", "G32")),
-    ("kiem-merge in SHA khác head", db(BANNER_M, '    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {a.base}")\n'), ("G01",)),
+     ("G01", "G33", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G24", "G26", "G30", "G32", "G34", "G35", "G36")),
+    ("kiem-merge in SHA khác head", db(BANNER_M, '    print(f"ĐỦ ĐIỀU KIỆN MERGE trên {a.base}")\n'), ("G01", "G33",)),
     ("kiem-dong-wp in SHA khác merge commit", db(BANNER_D, BANNER_D.replace("bb['merge_commit']", "bb['head_da_review']")), ("G02", "G26")),
     ("mất dòng `D2b ĐẠT` khi miễn", db('    if not vp:\n        print(f"D2b ĐẠT', '    if not vp and passed:\n        print(f"D2b ĐẠT'), ("G26",)),
     ("bỏ qua K2b không đòi tiền đề K2", db(TIEN_DE, TIEN_DE.replace("and tien_de not in", 'and tien_de != "K2" and tien_de not in')), ("G11", "G31")),
     ("nhãn của dòng thiếu bỏ thêm dấu `?` và `!`", db('dong.split(" ")[0].rstrip(":")', 'dong.split(" ")[0].rstrip(":!?")'), ("G27",)),
-    ("`_d2b` ghi sổ không kiểm kiểu của danh sách", db(XET_D2B, '    thieu.xet("D2b")\n'), ("G22",)),
+    ("`_d2b` ghi lên danh sách thường một dòng thay cho sổ", db(XET_D2B, '    getattr(thieu, "xet", lambda *n: thieu.append("D2b chưa xét"))("D2b")\n'),
+     ("G22",)),
     ("`_d2b` đổi dòng lý do khi phép kiểm ném", db('_die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: D2b {ex!r}")', '_die(RC_STATE, f"KHÔNG ĐO ĐƯỢC: D2b {ex}")'), ("G28",)),
     ("`append` bỏ cắt 80 ký tự", db('_die(RC_STATE, f"{self.lenh}: dòng thiếu mang nhãn ngoài bản kê: {str(dong)[:80]!r}")',
                                     '_die(RC_STATE, f"{self.lenh}: dòng thiếu mang nhãn ngoài bản kê: {str(dong)!r}")'), ("G30",)),
     ("`dong()` báo phần tử lạ cuối cùng", db("{str(la[0])[:80]!r}", "{str(la[-1])[:80]!r}"), ("G30",)),
     ("`_nhan_dong` ép mọi thứ về `str`", db('return dong.split(" ")[0].rstrip(":") if isinstance(dong, str) else None', 'return str(dong).split(" ")[0].rstrip(":")'), ("G29",)),
     ("`_nhan_dong` cắt `:` ở cả hai đầu", db('dong.split(" ")[0].rstrip(":")', 'dong.split(" ")[0].strip(":")'), ("G29",)),
-    ("`_nhan_dong` tách theo mọi khoảng trắng", db('dong.split(" ")[0].rstrip(":")', 'dong.split()[0].rstrip(":") if dong.split() else ""'), ("G29",)),
+    ("`_nhan_dong` tách theo mọi khoảng trắng", db('dong.split(" ")[0].rstrip(":")', '(dong.split() or [""])[0].rstrip(":")'), ("G29",)),
     ("`bo_qua` nhận nhãn có tiền tố là tiền đề", db(TIEN_DE, "        if (chua := [n for n in nhan if n not in self.so]) and not any(str(d).startswith(tien_de) for d in self):\n"),
      ("G31",)),
     ("`append` nhận nhãn của cả hai cổng", db(KIEM_NHAN, "        if _nhan_dong(dong) not in sum(CHOT_CONG.values(), ()):\n"), ("G32",)),
@@ -335,6 +378,14 @@ _DOT_BIEN = [
      ("G32",)),
     ("`dong()` so với bản kê của BẤT KỲ cổng nào", db(SO_SANH, "        if sorted(self.so) not in [sorted(x) for x in CHOT_CONG.values()]:\n"), ("G32",)),
     ("`dong()` bỏ cắt 80 ký tự", db("{str(la[0])[:80]!r}", "{str(la[0])!r}"), ("G30",)),
+    ("`_dk` ghi phần trước dấu cách mà không bỏ `:`", db("        thieu.xet(_nhan_dong(ten))\n", '        thieu.xet(ten.split(" ")[0])\n'), ("G33",)),
+    ("`bo_qua` ghi lại nhãn đã xét khi tiền đề đỏ", db("        self.so.extend(chua)\n", "        self.so.extend(nhan if tien_de in map(_nhan_dong, self) else chua)\n"),
+     ("G34",)),
+    ("`xet` bỏ nhãn trùng trong một lời gọi", db("        self.so.extend(nhan)\n", "        self.so.extend(dict.fromkeys(nhan))\n"), ("G35",)),
+    ("`_nhan_dong` chỉ bỏ MỘT dấu `:` ở cuối", db('dong.split(" ")[0].rstrip(":")', 'dong.split(" ")[0].removesuffix(":")'), ("G29",)),
+    ("`_d2b` in một dòng `D2b ĐẠT` giả ra stdout khi phép kiểm ném", db(D2B_DIE, 'print("D2b ĐẠT giả") or ' + D2B_DIE), ("G28",)),
+    ("`_d2b` ghi lý do kèm dòng trống, khoảng trắng thừa, thiếu xuống dòng cuối",
+     db(D2B_DIE, '(sys.stderr.write(f"\\n\\n   KHÔNG ĐO ĐƯỢC: D2b {ex!r}   "), sys.exit(RC_STATE))'), ("G28",)),
 ]
 DOT_BIEN = [(f"S{i:02d}", *x) for i, x in enumerate(_DOT_BIEN, 1)]
 
@@ -346,6 +397,15 @@ GIOI_HAN = [
      "sổ kiểm nhãn thuộc bản kê, không kiểm nhãn có đúng chốt đã ghi dòng; đối chứng G07 đổi màu nhờ hợp đồng stderr, không nhờ sổ"),
     ("X03", "D4 được xét mà phép kiểm bên trong bị tắt", db('        if not (ls.get("lease_id") == bb["lease_cuoi"]', '        if False and not (ls.get("lease_id") == bb["lease_cuoi"]'),
      "sổ ghi việc XÉT, không ghi nội dung phép kiểm"),
+    ("X04", "mô tả của K2 đổi khác `CI`: điều kiện `startswith(\"K2 CI\")` của K2b không còn khớp, K2b chạy thừa khi K2 đỏ",
+     db('_dk("K2 CI",', '_dk("K2 kiem-ci",'),
+     "giống X01: chốt chạy thừa vẫn là một lần xét; điều kiện chạy của K2b là mã nền đọc cả phần mô tả, không đọc nhãn (giới hạn G12)"),
+    ("X05", "thông báo nhãn ngoài bản kê bỏ `str(…)`: phần tử không phải `str` làm cổng sập thay vì dừng rc 8",
+     db("{str(dong)[:80]!r}", "{dong[:80]!r}", "{str(la[0])[:80]!r}", "{la[0][:80]!r}"),
+     "sập là TÍN DỤNG GIẢ theo luật phân hạng (mục 8.3), nên không đột biến nào giết được phép làm hỏng chỉ đổi dừng sạch thành sập; "
+     "G36 sập dưới biến thể này. Cổng vẫn chặn (rc 1). Không đường nào của nền ghi phần tử không phải `str`"),
+    ("X06", "`_d2b` ghi sổ mà không kiểm kiểu của danh sách: danh sách thường làm `_d2b` sập", db(XET_D2B, '    thieu.xet("D2b")\n'),
+     "như X05: chỉ đổi đường chạy sạch thành sập (G22 sập dưới biến thể này); `_d2b` chỉ có một nơi gọi và nơi ấy truyền sổ"),
 ]
 
 
@@ -410,12 +470,28 @@ def in_bang():
         print(f"| {ma} | {mo_ta} | {ly} |")
 
 
+def kiem_mo_ta():
+    """Docstring của tệp này và của `nguyen_mau_ca.py` không được trôi khỏi revision và số đột biến thật (lớp `so-do-troi`)."""
+    loi = []
+    for tep in (Path(__file__).resolve(), Path(__file__).resolve().parent / "nguyen_mau_ca.py"):
+        van = tep.read_text(encoding="utf-8")
+        mo_ta = van.split('"""')[1] if van.count('"""') >= 2 else ""
+        loi += [f"{tep.name}: docstring ghi `wp1631 r{x}`, revision là {REVISION}" for x in re.findall(r"wp1631 r(\d+)", mo_ta) if int(x) != REVISION]
+        loi += [f"{tep.name}: docstring ghi `S01–S{x}`, có {len(DOT_BIEN)} đột biến" for x in re.findall(r"S01–S(\d+)", mo_ta) if int(x) != len(DOT_BIEN)]
+        if f"wp1631 r{REVISION}" not in mo_ta:
+            loi.append(f"{tep.name}: docstring không ghi `wp1631 r{REVISION}`")
+    return loi
+
+
 def main():
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
+    loi_mo_ta = kiem_mo_ta()
     if sys.argv[1:] == ["--bang"]:
         in_bang()
-        return 0
+        for x in loi_mo_ta:
+            print(f"LỖI: {x}", file=sys.stderr)
+        return 1 if loi_mo_ta else 0
     ap = argparse.ArgumentParser()
     for x in ("--kho", "--nen", "--tam"):
         ap.add_argument(x, required=True)
@@ -459,7 +535,7 @@ def main():
             shutil.rmtree(script.parent, ignore_errors=True)  # mỗi lượt dựng kho git riêng: xoá ngay kẻo đầy đĩa
 
     th_cua = {t[0]: t for t in TINH_HUONG}
-    nen, loi = {}, []
+    nen, loi = {}, list(loi_mo_ta)
     for th in TINH_HUONG:
         kq, mo_ta = chay_tren(goc, th)
         nen[th[0]] = kq == "dat"

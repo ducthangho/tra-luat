@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
-index 0294d13..fedf3dd 100644
+index e996c1b..dc14db4 100644
 --- a/.claude/dev/packet_loop.py
 +++ b/.claude/dev/packet_loop.py
 @@ -3404,8 +3404,52 @@ def _yaml_cay(b: bytes):
@@ -84,7 +84,7 @@ index 0294d13..fedf3dd 100644
      for x in ra:
          print(x)
      if thieu:
-@@ -3998,6 +4046,8 @@ def _d2b(root: Path, bb: dict, thieu: list) -> None:
+@@ -3999,6 +4047,8 @@ def _d2b(root: Path, bb: dict, thieu: list) -> None:
      """Thêm vào `thieu` mỗi vi phạm một dòng `D2b <lý do>` (tên CỐ ĐỊNH); đạt thì in đúng một dòng `D2b ĐẠT …`. `gate_output` ngoài
      `passed`/`owner_waived` ⇒ không chạy. Lỗi đo (module không nạp được, git lỗi, dữ liệu ném) ⇒ `_die(RC_STATE)`: không traceback, không
      gộp vào vi phạm."""
@@ -93,7 +93,7 @@ index 0294d13..fedf3dd 100644
      try:
          thieu.extend(f"D2b {x}" for x in _d2b_kiem(root, bb))
      except Exception as ex:
-@@ -4079,7 +4129,7 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
+@@ -4091,7 +4141,7 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
  
  
  def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
@@ -102,7 +102,7 @@ index 0294d13..fedf3dd 100644
      hex64, url = re.compile(r"[0-9a-f]{64}\Z"), re.compile(r"https://github\.com/\S+\Z")
      so = lambda v: type(v) is int and v >= 1  # noqa: E731
      try:
-@@ -4095,12 +4145,14 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
+@@ -4107,12 +4157,14 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
              "ci_master": lambda v: isinstance(v, dict) and so(v.get("run_id")) and chuoi(v.get("conclusion")),
              "nghiem_thu": lambda v: isinstance(v, dict) and bool(v), "lease_cuoi": chuoi, "landed": lambda v: type(v) is bool,
              "moc_10_2_2": lambda v: isinstance(v, dict) and sorted(v) == sorted(MOC_10_2_2)}
@@ -117,7 +117,7 @@ index 0294d13..fedf3dd 100644
          m, hh = bb["merge_commit"], bb["head_da_review"]
          g = lambda *x: (lambda r: r[1].decode().split() if r[0] == 0 else ["<git lỗi>"])(_git_do(root, *x))  # noqa: E731 — rc ≠ 0 ⇒ không khớp
          if (g("rev-parse", f"{m}^2") != [hh] or g("rev-parse", f"{hh}^{{tree}}") != [bb["tree_h"]] or g("rev-parse", f"{m}^{{tree}}") != [bb["tree_m"]]
-@@ -4114,6 +4166,8 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
+@@ -4126,6 +4178,8 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
                  and type(ls.get("generation")) is int and het):
              thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
          _d2b(root, bb, thieu)

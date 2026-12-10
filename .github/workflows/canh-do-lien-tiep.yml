@@ -1,0 +1,26 @@
+name: canh-do-lien-tiep
+# wp1622 (ops/specs/wp1622.md r8, Q2 của chủ kho): đối soát theo mức. Mỗi lượt đọc một danh sách Issue canh mở; đọc được
+# thì với từng workflow trong DANH_SACH_CANH đọc trang đầu lượt chạy trên master và chọn L1/L2 theo Q-D2. Đỏ hai lượt lịch
+# liền mà chưa có Issue mở thì mở một; xanh mà có Issue mở thì comment hồi phục rồi đóng. KHÔNG chặn merge của workflow
+# được canh. Hình tệp bị khoá ở ops/canh_do_lien_tiep_test.py.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+permissions:
+  actions: read
+  contents: read
+  issues: write
+concurrency:
+  group: canh-do-lien-tiep
+  cancel-in-progress: false
+jobs:
+  canh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 ops/canh_do_lien_tiep.py
+        env:
+          GH_TOKEN: ${{ github.token }}

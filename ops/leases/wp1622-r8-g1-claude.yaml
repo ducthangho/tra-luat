@@ -110,3 +110,5 @@ nang_tran_lan_3:
   can_cu_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7583041579
   can_cu: 'ung vien cuc bo bb543ea do 863 dong them; review ma luot 3 con 3 lop P2 giàn test lap ca ba luot; xet_lai_cach_lam issuecomment-7582235080 doi cach va, uoc +60-110 dong; chu kho: "Q11 theo khuyen nghi"'
   ghi_chu: 'Vuot 1000 thi DUNG (E2), khong tu nang. Luot 4 con lop F05/F06/F07 thi DUNG, hoi E1.'
+da_bi_thay_the: wp1622-r12-g1-claude
+da_bi_thay_the_ghi_chu: 'Thu hoi som (con han): dac ta doi sang r12 (Q13) va executor doi sang phien moi Fable 5.2 (Q15), issuecomment-7588593106.'

@@ -1,0 +1,119 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1622
+packet_id: wp1622
+packet_slug: KENH-BAO-DOT-BIEN-DEM
+revision: 12
+generation: 1
+lease_id: wp1622-r12-g1-claude
+thay_the_cho: [wp1622-r8-g1-claude]
+thay_the_cho_ghi_chu: 'Thay lease r8 g1 (con han toi 2026-12-12T17:04:50Z): dac ta doi sang r12 (Q13) va executor doi sang phien moi, model claude-fable-5-2 (Q15). Lease cu mang da_bi_thay_the (bia mo hai chieu). ai-dang-giu tren ca bon tep chi ra NGUOI_GIU 1 la chinh wp1622-r8-g1-claude (do 2026-12-10T14:09:04Z, tap ten ref khop ls-remote).'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7588593106
+authority_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7588593106
+authority_ghi_chu: 'Chu kho duyet bam dac ta r12 (Q13, E5) va chon executor Fable 5.2 trong phien moi (Q15, E5), cung comment 7588593106; Q13 hieu luc khi CI PR #1625 tren 614a4ec xanh (do 2026-12-10T14:09:04Z: 40 success, 1 skipped). Dac ta cham E5 nen khong dung uy quyen thuong truc.'
+authority_caveat: 'Ghi ho quyet dinh chu kho (ADR-0067) qua app claude; loi chu kho trong phien session_015GtxrcKMVkVLP2PtEbWHCQ'
+recorded_by: claude_code_session_015GtxrcKMVkVLP2PtEbWHCQ
+recorder_is_dispatcher: false
+recorder_ghi_chu: 'Phien dieu phoi (executor cu toi 68282ea) ghi lease cho executor moi; phien dieu phoi KHONG sua ma, KHONG review, KHONG approve, KHONG merge'
+executor_session: session_015GtxrZcW2ZvE8LmYbsxTL7
+leased_at_utc: '2026-12-10T14:09:04Z'
+heartbeat_at: '2026-12-10T14:09:04Z'
+lease_until: '2026-12-13T14:09:04Z'
+lease_expires_at_utc: '2026-12-13T14:09:04Z'
+role: executor
+provider: claude
+executor: claude
+model: claude-fable-5-2
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+transport_ghi_chu: 'claude_code chi khai machine/local (packet_loop); phien thuc thi la container cloud remote Linux'
+environment: remote
+operating_system: Linux
+shell: bash
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'dac ta r8 muc 5: workflow moi cap GITHUB_TOKEN issues: write; pham_vi_e cham E5 (muc 13)'
+assurance_target: cross_approved
+assurance_ghi_chu: 'Codex review offline doc lap theo lop (§8.3, ADR-0060 M2) tren exact head; connector review dung commit truoc bo draft'
+reviewer: openai_codex
+reviewer_provider: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+reviewer_independence: 'Codex CLI read-only tren ban sao rieng o exact head; executor KHONG tu review'
+reviewer_ghi_chu: 'Do 2026-12-10: codex trong phien dieu phoi DUNG_DUOC (bon luot review ma offline da chay). Phien executor moi phai do lai bang launcher doctor/chuan-bi truoc luot review; khong khoi phuc duoc la E2.'
+spec_path: ops/specs/wp1622.md
+spec_ref: refs/heads/ops/wp1622-spec-r1@614a4ec856f3e6e8d0397d5a1ec32adea9c08dd8
+spec_source_oid: 614a4ec856f3e6e8d0397d5a1ec32adea9c08dd8
+spec_blob: 9700c4a76847d801c7fc394d9764d1d1c388c0ea
+spec_hash: 0c73306173bfcc3b702f531770f9edd0d4bc845f338b87b9116eece400a43395
+spec_sha256: 0c73306173bfcc3b702f531770f9edd0d4bc845f338b87b9116eece400a43395
+spec_ref_ghi_chu: 'dac ta nam tren nhanh ops/wp1622-spec-r1 (PR #1625), chua vao master; ghim OID40. Dinh danh tep la BAM, khong phai ten nhanh'
+branch: claude/wp1622-r12-g1
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+start_from_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+reviewed_sha_required: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+write_set:
+- .github/workflows/canh-do-lien-tiep.yml
+- ops/canh_do_lien_tiep.py
+- ops/canh_do_lien_tiep_test.py
+- .claude/dev/ci_dang_ky_test.py
+write_set_hash: 23b3fcc59ee2171ce5bdded03954f1397e4ee84b4255ad87149461f50b582605
+write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
+write_set_ghi_chu: 'Dung bon tep cua muc 6 dac ta r8. Base = origin/master luc cap. Dac ta neo dong 677/680 cua ci_dang_ky_test.py tren 9e8e638; tren base nay dong bao "test song chua dang ky" o 694 (do 2026-12-09) — executor do lai tren base.'
+closure_status: 'Da quet ai-dang-giu NGUOI_GIU 0 tren ca bon tep (481 nhanh, tap ten khop ls-remote) truoc khi dang'
+tran_kich_thuoc: '<= 4 tep / <= 1000 dong them (nang_tran_lan_3 theo Q11, ghi duoi); do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
+tran_loi_goi_codex: '10 loi goi Codex review tren PR ma (ADR-0055@d2e3052d, dong khai dau dac ta); DA DUNG 4 (review ma offline luot 1-4 tren #1622). Dem TRUOC moi loi goi. PR dac ta #1625 dem rieng, da cham tran 12 (Q14).'
+windows: 'dac ta r8 khai windows: required. ADR-0060 M3 => Windows LOCAL tren may chu kho qua Desktop Commander (ADR-0057/58/59), cong them Windows CI; khong Online qua han => E2'
+mutant_audit: 'ADR-0060 M9 full_mutant_audit bat buoc (diff cham .claude/dev/**, ops/**/*.py, .github/workflows/**); workflow_dispatch ci-dot-bien-du tren exact SHA do chu kho hoac dieu phoi bam, executor KHONG dispatch'
+landed_ghi_chu: 'N13 Gate output chua do duoc toi khi #1627 land (Q5, Q6); wp1622 khong the landed truoc do'
+coordination_paths:
+- ops/leases/wp1622-r8-g1-claude.yaml
+run_minutes: 4320
+heartbeat_required_minutes: 360
+review_sla_minutes: 240
+prohibited_actions:
+- LIVE
+- edit_real_credential
+- self_review
+- self_approve
+- merge
+- land
+- push_truoc_review_approve
+- write_outside_effective_write_set
+- workflow_dispatch
+- sua_ci_yml
+land_authority_note: 'chu kho duyet SHA cu the truoc merge (E5); khong tu merge'
+nang_tran:
+  tran_cu: '<= 6 tep / <= 450 dong them'
+  tran_moi: '<= 4 tep / <= 800 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7579060758
+  can_cu: 'ung vien cuc bo e24ac4e (base 0587d3c) do 684 dong them tren 4 tep; chu kho: "Quy 9 theo khuyen nghi"; 116 dong du phong cho vong va theo review'
+  ghi_chu: 'Vuot 800 thi DUNG (E2), khong tu nang.'
+nang_tran_lan_2:
+  tran_cu: '<= 4 tep / <= 800 dong them'
+  tran_moi: '<= 4 tep / <= 900 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7581347461
+  can_cu: 'ung vien cuc bo 3a39c06 do 774 dong them; cross-review ma luot 2 con 6 lop P2, reviewer uoc +37-74 dong; chu kho: "Q10 theo khuyen nghi"'
+  ghi_chu: 'Vuot 900 thi DUNG (E2), khong tu nang.'
+nang_tran_lan_3:
+  tran_cu: '<= 4 tep / <= 900 dong them'
+  tran_moi: '<= 4 tep / <= 1000 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7583041579
+  can_cu: 'ung vien cuc bo bb543ea do 863 dong them; review ma luot 3 con 3 lop P2 giàn test lap ca ba luot; xet_lai_cach_lam issuecomment-7582235080 doi cach va, uoc +60-110 dong; chu kho: "Q11 theo khuyen nghi"'
+  ghi_chu: 'Vuot 1000 thi DUNG (E2), khong tu nang. Luot 4 con lop F05/F06/F07 thi DUNG, hoi E1.'
+ung_vien_xuat_phat:
+  sha: 68282ea305a2116c748581ecc6c562b385987c40
+  tree: bfdc098c3dd34da5c52eb55d33cd01d057f1569d
+  dong_them: 935
+  chuyen_giao_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7588663292
+  diff_sha256: 2184361d55810181307bf8943f952fe7e42b7f1211dc1336ba639bbbb42f827b
+  ghi_chu: 'Chua push (cam push truoc review approve); chuyen qua comment, kiem bam truoc khi ap. Handoff: issuecomment-7588635205.'

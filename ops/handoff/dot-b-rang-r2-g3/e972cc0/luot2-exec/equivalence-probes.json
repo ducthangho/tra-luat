@@ -1,0 +1,139 @@
+{
+  "unicode_Nd_count": 680,
+  "rows": [
+    {
+      "id": "c2:phan_giai:227:4",
+      "checks": 32,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: return None cuối phan_giai thành pass; rơi khỏi thân cũng trả None, mọi nhánh trả Path giữ nguyên."
+    },
+    {
+      "id": "j1:kiem_ho_so:358:7",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: pmc lấy từ SafeLoader và đã qua duyet: dict/list/str/int/float/bool/None/date/datetime; không kiểu hợp lệ nào so bằng None ngoài None. is not và != cho cùng nhánh."
+    },
+    {
+      "id": "j1:kiem_ho_so:360:11",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: merged_at chỉ trả datetime có timezone hoặc None; datetime không so bằng None. is None và == None tương đương trên miền này."
+    },
+    {
+      "id": "b:kiem_ho_so:384:15:ve0",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: bam thuộc str hex/None từ MIEN_TRU_L7. Khi None, hexdigest str == None luôn False; bỏ vế bam is not None không đổi mien. byte đã đọc hợp lệ nên tính hash thêm không đổi ngoại lệ."
+    },
+    {
+      "id": "j1:kiem_ho_so:385:11",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: bam là str hex hoặc None, không lớp tùy biến __eq__; is not None và != None tương đương."
+    },
+    {
+      "id": "j1:l8:487:11",
+      "checks": 27,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "ID mới r2, đã đọc nhánh L8v4: bam_mien_v4 lấy từ MIEN_TRU_V4, chỉ str hex hoặc None. is not None và != None cho cùng ghi chú; không dùng lập luận theo số dòng r1."
+    },
+    {
+      "id": "j1:main:553:11",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại main r2: MIEN_TRU_CUTOVER.get trả str hoặc None; so is not None và != None trùng nhau, các bộ đếm/nhánh miễn giữ nguyên."
+    },
+    {
+      "id": "g:token_nguon:196:29",
+      "checks": 710,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại RE_DAI r2: dải A-Za-z0-9_./{}*- không chứa ~. Vì vậy m.group(0) không có ~; rstrip('.') và rstrip('.~') trả cùng chuỗi trên mọi token sinh được."
+    },
+    {
+      "id": "b:token_nguon:197:30:ve0",
+      "checks": 710,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại comprehension r2: khi t rỗng, t.endswith('/') False và RE_DUOI_NGUON.search(t) không khớp; bỏ t and không nhận thêm phần tử. Khi t khác rỗng hai biểu thức trùng."
+    },
+    {
+      "id": "j1:merged_at:268:11",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: v là giá trị json.loads (dict/list/str/int/float/bool/None), hoặc None khi không phải dict. Không kiểu nào so bằng None ngoài None; is/== cùng kết quả."
+    },
+    {
+      "id": "j1:nap_yaml:310:46",
+      "checks": 32,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2 và PyYAML 6.0.3: goc là ScalarNode/MappingNode/SequenceNode hoặc None; các lớp Node không định nghĩa __eq__. is not None và != None tương đương."
+    },
+    {
+      "id": "j1:kiem_ho_so:384:15",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: bam là str hex/None từ MIEN_TRU_L7; is not None và != None tương đương trên tập kiểu này."
+    },
+    {
+      "id": "j1:nap_yaml:300:35",
+      "checks": 32,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: get_single_node trả Node chuẩn PyYAML hoặc None; Node và các lớp con không ghi đè __eq__, nên is not None và != None tạo cùng ngan."
+    },
+    {
+      "id": "j1:kiem_ho_so:345:86",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại phan_giai r2: p là pathlib.Path hoặc None. Path.__eq__(None) không coi là bằng; is None và == None cùng nhánh lỗi L2."
+    },
+    {
+      "id": "j1:kiem_ho_so:346:15",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: p vẫn là Path/None trong cùng tep_ng; không lớp tùy biến __eq__. Thay is None bằng == None không đổi chốt continue."
+    },
+    {
+      "id": "g:kiem_ho_so:349:46",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: chỉ đổi tên codec utf-8 thành utf-8~; codecs.lookup ở Python 3.13 chuẩn hóa về cùng codec utf-8, giữ cùng errors='replace', nên bytes hợp lệ/lỗi đều cho cùng kết quả."
+    },
+    {
+      "id": "g:merged_at:265:48",
+      "checks": 25,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: Path.read_text encoding utf-8~ resolve về cùng codec utf-8; errors mặc định không đổi. Cùng bytes cho cùng text hoặc UnicodeDecodeError."
+    },
+    {
+      "id": "i6:RE_SO_POS:lookaround@14 bo",
+      "checks": 30738,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: nhánh tỷ số kết thúc bằng chữ số + tham lam; không có phần tiếp theo ép backtrack. Ký tự sau trận đã không là chữ số, nên lookahead (?!digit) thừa."
+    },
+    {
+      "id": "i6:RE_SO_POS:lookaround@46 bo",
+      "checks": 30738,
+      "different": 0,
+      "channels": "return value, exception type AND message, stdout, stderr; main return value is rc",
+      "rationale": "Đọc lại r2: nhánh hong kết thúc bằng chữ số + tham lam, không có phần theo sau ép backtrack; ký tự sau trận không thể là chữ số. Bỏ lookahead cuối không đổi findall."
+    }
+  ],
+  "scope": "Support, not proof of universal equivalence. Proof and concrete call domain in equivalence-rationale.json."
+}

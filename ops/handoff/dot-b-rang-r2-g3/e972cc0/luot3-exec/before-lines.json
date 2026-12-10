@@ -1,0 +1,1146 @@
+{
+  "source_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1",
+  "mode": "expression measurements; failed path assertion recorded, not propagated",
+  "events": [
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:last_line",
+      "line": 186,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "entry": "db_cli:before_summary",
+      "line": 179,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "entry": "c43:first_line_path",
+      "line": 298,
+      "passed": false,
+      "detail": "duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_zzcjfztg/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_zzcjfztg/kho/ops/land\r\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 0\r\nTỔNG: KHÔNG ĐO ĐƯỢC\r\n"
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "entry": "c43:summary_line",
+      "line": 301,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "entry": "c43:summary_line",
+      "line": 301,
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "entry": "c43:missing_yaml_lines",
+      "line": 306,
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "calls": [
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c41_truong_cau_truc_va_cli",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 0,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c42_bien_mau_va_readback",
+      "kind": "module",
+      "rc": 1,
+      "stdout_crlf": 4,
+      "stdout_lf": 4,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "kind": "module",
+      "rc": 2,
+      "stdout_crlf": 3,
+      "stdout_lf": 3,
+      "stderr_bytes": 0
+    },
+    {
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "kind": "missing_yaml",
+      "rc": 2,
+      "stdout_crlf": 2,
+      "stdout_lf": 2,
+      "stderr_bytes": 0
+    }
+  ],
+  "summary": {
+    "c43:first_line_path": {
+      "passed": 0,
+      "total": 1
+    },
+    "c43:missing_yaml_lines": {
+      "passed": 1,
+      "total": 1
+    },
+    "c43:summary_line": {
+      "passed": 2,
+      "total": 2
+    },
+    "db_cli:before_summary": {
+      "passed": 48,
+      "total": 48
+    },
+    "db_cli:last_line": {
+      "passed": 48,
+      "total": 48
+    }
+  }
+}

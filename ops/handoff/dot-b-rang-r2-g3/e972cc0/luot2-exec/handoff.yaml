@@ -1,0 +1,951 @@
+schema_version: 1
+packet_id: dot-b-rang
+packet_issue: 1570
+revision: 2
+generation: 2
+spec_hash: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+lease_id: dot-b-rang-r2-g2-codex
+review_class: sensitive
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+role: executor
+session_id: a86d360b
+identity_source: Assignment prompt.snapshot và môi trường thực thi Codex CLI; không ghi tên model theo chỉ thị.
+base_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+head_sha: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+head_tree: d6a04bda28d73478e18ceb5f01b0df26bbdfcacf
+head_parent: 24d624aa0e043119f8998031c6e70a76e8274b28
+status: needs_followup
+summary: Đã vá ba lớp và phát hiện thêm cửa findall(pos). TONG GIET 129 · TUONG_DUONG 21 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH
+  0 · cong 187
+changed_paths:
+- ops/land_evidence_nguon_test.py
+candidate:
+  committed: false
+  test_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+  test_blob: c91b07bd00a42ee83cfd1bd47c352d5b320a8201
+  candidate_tree_computed_without_writing_git: fe042ca36185249800c4befacfcdaf9c6825ba13
+  patch: candidate.patch
+  patch_sha256: 04fdd3b96cfd9c80778c37862a83288477c2f91af7b4f8959edaccb01e3fc5c2
+  rework_patch: rework.patch
+  rework_patch_sha256: deaf0384ba95490f4a03844faa7ea831087787a2421f6d0d6a71ebc18d29621c
+  working_diff_numstat: "169\t0\tops/land_evidence_nguon_test.py"
+  head_is_previous_candidate: true
+  commit_message: COMMIT_MSG.txt
+  git_write_failure:
+    command:
+    - git
+    - add
+    - --
+    - ops/land_evidence_nguon_test.py
+    exit_code: 128
+    evidence: superseded-92f59cb9/commit-stage.log
+    stderr: 'Unable to create .git/index.lock: Read-only file system'
+  note: Không có commit mới. Không gọi HEAD cũ là SHA đã test; mọi gate neo bytes cuối. Điều phối commit đúng bytes lên HEAD
+    hiện tại, đối chiếu tree tính trước rồi mới review.
+environment:
+  python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+  platform: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+  yaml: 6.0.3
+process_environment:
+  PYTHONPATH: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/repo/ops
+  PYTHONDONTWRITEBYTECODE: '1'
+  TMPDIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp
+  RUFF_CACHE_DIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/ruff-cache
+  core.abbrev: 7 via GIT_CONFIG_COUNT
+  repository_is_shallow: false
+ruff_cache_followup:
+  status: passed
+  exit_code: 0
+  evidence: '5.5.log + ruff-base.log: All checks passed! hai vế; delta F=0; cache ngoài repo.'
+tests:
+- name: '5.1'
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 492.7548587322235
+  evidence: 'WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14
+
+    TONG: DAT
+
+    CA: 44/44 dat
+
+    DOT BIEN: 145/145 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.1.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: '5.2'
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 438.4481167793274
+  evidence: 'MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)
+
+    WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15
+
+    TONG: DAT
+
+    CA: 53/53 dat
+
+    DOT BIEN: 158/158 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.2.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: '5.3'
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  status: passed
+  exit_code: 0
+  wall_seconds: 14.302503108978271
+  evidence: 'land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182
+
+    TỔNG: ĐẠT'
+  log: 5.3.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: '5.5'
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.13046550750732422
+  evidence: All checks passed!
+  log: 5.5.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: ruff-base
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ../ra/base-test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.1052408218383789
+  evidence: All checks passed!
+  log: ruff-base.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: '5.6'
+  command:
+  - git
+  - diff
+  - --check
+  - 24d624aa0e043119f8998031c6e70a76e8274b28
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.17000722885131836
+  evidence: "git diff --check base: rc 0; 169\t0\tops/land_evidence_nguon_test.py; chỉ write set, trong trần 420."
+  log: 5.6.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: inventory187
+  command:
+  - python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - chay
+  - ../ra/manifest-187.jsonl
+  - ops/land_evidence_nguon_test.py
+  - --ra
+  - ../ra/kq-187.jsonl
+  - --song-song
+  - '4'
+  - --goc
+  - ops/land_evidence_nguon.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 2247.46847987175
+  evidence: 'TONG 187 · GIET 129 · SONG_SACH 58 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0
+
+    TAP_CON neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691",
+    "manifest": "bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8", "python": "3.13.18", "test": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"}'
+  log: inventory187.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: phan-chung-rework
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/phan_chung_rework.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 6.183152675628662
+  evidence: "b:_la_nguon:212:39:ve0 original 0 \n\nb:_la_nguon:212:39:ve0 mutant 3 DO:c44_ham_tra_ve_va_l8_tuy_chon:nguon\
+    \ tep voi ho so duoi tep\n\ng:kiem_ho_so:335:59 original 0 \n\ng:kiem_ho_so:335:59 mutant 3 DO:c41_truong_cau_truc_va_cli:truong\
+    \ danh sach nguon rong\n\ni6:RE_SO_POS:lookaround@0 bo original 0 \n\ni6:RE_SO_POS:lookaround@0 bo mutant 3 DO:c42_bien_mau_va_readback:bien\
+    \ so positive khi bat dau giua day: '11/1'\n\ng:main:551:20 original 0 \n\ng:main:551:20 mutant 3 DO:c43_dem_cli_va_thieu_yaml:thieu\
+    \ truong {'vang.yaml'}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpa\n\
+    g:main:572:67 original 0 \n\ng:main:572:67 mutant 3 DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/len_cay_rz54up_z/kho/ops/land':\
+    \ KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-l\nF3-symlink original 0 \nF3-symlink test-regression 3 DO:c43_dem_cli_va_thieu_yaml:duong\
+    \ CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/lien_ket/len_cay_1mn1csvi/kho/ops/land':\
+    \ KHÔNG ĐO ĐƯỢC: không thấy \nF3-space original 0 \nF3-space test-regression 3 DO:c43_dem_cli_va_thieu_yaml:thieu truong\
+    \ {'/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/co cach/len_cay_b8bkto_e/kho/ops/land'}:\
+    \ KHÔNG ĐO ĐƯỢC: không thấy hồ \nPHAN CHUNG REWORK: 14/14"
+  log: phan-chung-rework.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: c43-symlink
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/c43_duong_tam.py
+  - .
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/repo/../ra/tmp/lien_ket
+  status: passed
+  exit_code: 0
+  wall_seconds: 1.1452229022979736
+  evidence: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/that):\
+    \ rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/repo/../ra/tmp/lien_ket):\
+    \ rc=0"
+  log: c43-symlink.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: c43-space
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/c43_duong_tam.py
+  - .
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/repo/../ra/tmp/co cach
+  status: passed
+  exit_code: 0
+  wall_seconds: 1.2466435432434082
+  evidence: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/co\
+    \ cach): rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/repo/../ra/tmp/co\
+    \ cach): rc=0"
+  log: c43-space.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: cli-phan-biet
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/cli_phan_biet.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 1.8884069919586182
+  evidence: "=== g:_thoi_diem:249:62 · pre_merge_checks (YAML) mốc chữ số Ả Rập · KHAC=True\n  goc   rc 2 | KHÔNG ĐO ĐƯỢC\
+    \ ops/land/pr9001-thu-land-evidence.yaml: mốc '٢٠٢٦-10-16T03:04Z' sai: Invalid isoformat string: '٢٠٢٦-10-16T03:04+00:00'\
+    \ | stderr ''\n  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '٢٠٢٦-10-16T03:04Z' sai: Invalid\
+    \ isoformat string: '٢٠٢٦-10-16T03:04Z' | stderr ''\n=== g:_thoi_diem:249:62 · readback merged_at chữ số toàn chiều rộng\
+    \ · KHAC=True\n  goc   rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '２０２６-10-16T02:58:26Z' sai: Invalid\
+    \ isoformat string: '２０２６-10-16T02:58:26+00:00' | stderr ''\n  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml:\
+    \ mốc '２０２６-10-16T02:58:26Z' sai: Invalid isoformat string: '２０２６-10-16T02:58:26Z' | stderr ''\n=== g:_thoi_diem:249:62\
+    \ · đối chứng ASCII · KHAC=False\n  goc   rc 1 | ĐỎ ops/land/pr9001-thu-land-evidence.yaml: 1 vi phạm | stderr ''\n  dbien\
+    \ rc 1 | ĐỎ ops/land/pr9001-thu-land-evidence.yaml: 1 vi phạm | stderr ''\n=== g:merged_at:265:48 · readback UTF-8 hỏng\
+    \ · KHAC=False\n  goc   rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: readback-pr-9001.json: UnicodeDecodeError:\
+    \ 'utf-8' codec can't decode byte 0xff in position 15: invalid start byte | stderr ''\n  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml:\
+    \ readback-pr-9001.json: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 15: invalid start byte |\
+    \ stderr ''"
+  log: cli-phan-biet.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: diagnostics
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/diagnostics.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 2.121134042739868
+  evidence: 'DIAGNOSTIC PAIRS: 38/38; same rc/stderr, changed stdout'
+  log: diagnostics.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: equivalence
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/equivalence_probes.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 11.86562967300415
+  evidence: 'c2:phan_giai:227:4 32 equal
+
+    j1:kiem_ho_so:358:7 25 equal
+
+    j1:kiem_ho_so:360:11 25 equal
+
+    b:kiem_ho_so:384:15:ve0 25 equal
+
+    j1:kiem_ho_so:385:11 25 equal
+
+    j1:l8:487:11 27 equal
+
+    j1:main:553:11 25 equal
+
+    g:token_nguon:196:29 710 equal
+
+    b:token_nguon:197:30:ve0 710 equal
+
+    j1:merged_at:268:11 25 equal
+
+    j1:nap_yaml:310:46 32 equal
+
+    j1:kiem_ho_so:384:15 25 equal
+
+    j1:nap_yaml:300:35 32 equal
+
+    j1:kiem_ho_so:345:86 25 equal
+
+    j1:kiem_ho_so:346:15 25 equal
+
+    g:kiem_ho_so:349:46 25 equal
+
+    g:merged_at:265:48 25 equal
+
+    i6:RE_SO_POS:lookaround@14 bo 30738 equal
+
+    i6:RE_SO_POS:lookaround@46 bo 30738 equal
+
+    EQUIVALENCE: 19/19 IDs, 63294 comparisons; 0 differences'
+  log: equivalence.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: r402-pairs
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/r402_pairs.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.9488692283630371
+  evidence: "P1 3 0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F\nP2 3 0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii:\
+    \ phai du 128 gia tri U+0000..U+007F\nP3 3 0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia\
+    \ tri U+0000..U+007F\nP4 0 648 \nR4-02: 4/4"
+  log: r402-pairs.log
+  scope: working-tree bytes sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+- name: §4 thời gian ba cặp
+  status: passed
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/timing.py
+  exit_code: 0
+  evidence:
+    samples:
+    - pair: 1
+      side: base
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-base
+      exit_code: 0
+      wall_seconds: 514.030385649
+      test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+      log: timing-1-base.log
+    - pair: 1
+      side: candidate
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-candidate
+      exit_code: 0
+      wall_seconds: 431.5917179170001
+      test_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+      log: timing-1-candidate.log
+    - pair: 2
+      side: candidate
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-candidate
+      exit_code: 0
+      wall_seconds: 415.0162509820002
+      test_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+      log: timing-2-candidate.log
+    - pair: 2
+      side: base
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-base
+      exit_code: 0
+      wall_seconds: 404.6756889020003
+      test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+      log: timing-2-base.log
+    - pair: 3
+      side: base
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-base
+      exit_code: 0
+      wall_seconds: 411.06575637199967
+      test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+      log: timing-3-base.log
+    - pair: 3
+      side: candidate
+      command:
+      - python3
+      - -B
+      - ops/land_evidence_nguon_test.py
+      cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/timing-candidate
+      exit_code: 0
+      wall_seconds: 353.7959066019994
+      test_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+      log: timing-3-candidate.log
+    deltas_seconds:
+    - -82.43866773199989
+    - 10.340562079999927
+    - -57.26984977000029
+    median_delta_seconds: -57.26984977000029
+    max_delta_seconds: 10.340562079999927
+    passed: true
+  log: timing.log
+  setup: timing-setup.json
+- name: §5.4 selftest
+  status: not_run
+  evidence: Định nghĩa xong của lượt rework giao bước 1,2,3,5,6; điều phối đo selftest trên SHA đã commit.
+- name: §5.7 luật 9 đủ 695 base/head
+  status: not_run
+  evidence: Prompt cấm executor chạy đủ 695. Không chứng nhận 508 GIET của base ngoài tập 187; điều phối đo độc lập.
+- name: Windows local §5.1–3, ADR-0060 M3
+  status: not_run
+  evidence: Container Linux; Windows 8.3 chưa đo, không suy từ symlink Linux.
+- name: CI exact SHA và ci-dot-bien-du.yml
+  status: not_run
+  evidence: Không push/API/workflow_dispatch; điều phối thực hiện sau commit/review.
+test_selection:
+  gate_tier: T2
+  selector_policy_sha: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+  tested_sha: null
+  checkout_sha: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+  tested_file_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+  selected_groups:
+  - '5.1'
+  - '5.2'
+  - '5.3'
+  - '5.5'
+  - '5.6'
+  - inventory187
+  - R4-02
+  - F1–F4
+  - equivalence-19
+  - outside-contract-37
+  - timing-3-pairs
+  full_fallback_reason: Fallback .git read-only của prompt; final bytes đo trực tiếp, chưa có candidate commit.
+inventory:
+  manifest_parent_sha256: a4ed8c0ef485c295387268ce1a7b3c38cb6f309ae1717eb77a0292e088210452
+  manifest_subset_sha256: bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8
+  scanner_sha256: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+  empty_regression_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  module_sha256: 47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691
+  base_classes:
+    SONG: 172
+    VO_CAN: 15
+  head_snapshot_classes:
+    SONG: 58
+    GIET: 129
+    VO_CAN: 0
+    LOI_CHAY: 0
+  dispositions:
+    counts:
+      TUONG_DUONG: 21
+      GIET: 129
+      NGOAI_HOP_DONG: 37
+    total: 187
+    summary: TONG GIET 129 · TUONG_DUONG 21 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+  prior_candidate_kills_preserved: 126/126 trong tập 187 vẫn GIET; không suy ra 508 ID base ngoài tập này
+  equivalence_proofs: direct-call-domains.json + equivalence-rationale.json + equivalence-probes.json; 19 ID còn lại, 63.294
+    so sánh; hai ID ngoại lệ chủ kho tách riêng
+  owner_exceptions:
+  - d:map_khong_trung:285:39
+  - d:map_khong_trung:288:48
+  owner_authority: https://github.com/ducthangho/tra-luat/issues/1570#issuecomment-7369346576
+  outside_contract_evidence: 'outside-contract.json: mỗi ID có dòng trước/sau, 93 consumer rows riêng với phần đổi/bất biến;
+    bảng TSV chứa toàn bộ lý do mỗi consumer ở chính hàng ID'
+  consumer_search:
+    command:
+    - rg
+    - -n
+    - --hidden
+    - -g
+    - '!.git/**'
+    - -g
+    - '!.codex/**'
+    - -g
+    - '!.aws/**'
+    - -g
+    - '!*.enc'
+    - -g
+    - '!*token*'
+    - -g
+    - '!*cookie*'
+    - -g
+    - '!credentials*'
+    - land_evidence_nguon|land-evidence-nguon
+    - .
+    rc: 0
+    stderr: ''
+    sha256: 7b41e40587188379800948d030049254ebe527bea07a2bc677998f2b101be3a8
+    lines: 2329
+    scope: whole tracked/nonignored repo, including hidden callers, excluding forbidden secret-name paths
+  no_pending_module_defect_identified: true
+remaining_work:
+- Điều phối commit đúng bytes 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1 trên 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+  bằng COMMIT_MSG.txt; kiểm candidate tree fe042ca36185249800c4befacfcdaf9c6825ba13.
+- Review độc lập lượt tiếp theo trên exact SHA mới; Executor chưa review/approve.
+- '§5.4 selftest: Định nghĩa xong của lượt rework giao bước 1,2,3,5,6; điều phối đo selftest trên SHA đã commit.'
+- '§5.7 luật 9 đủ 695 base/head: Prompt cấm executor chạy đủ 695. Không chứng nhận 508 GIET của base ngoài tập 187; điều phối
+  đo độc lập.'
+- 'Windows local §5.1–3, ADR-0060 M3: Container Linux; Windows 8.3 chưa đo, không suy từ symlink Linux.'
+- 'CI exact SHA và ci-dot-bien-du.yml: Không push/API/workflow_dispatch; điều phối thực hiện sau commit/review.'
+- Audit/M6/M7/land do điều phối theo authority riêng.
+lech_chi_thi:
+- Fallback commit do .git chỉ đọc được prompt cho phép.
+- Spec authoritative của lượt là ../dau-vao/dot-b-rang-r2.md, hash khớp prompt/lease. git show nguồn spec OID/path trong lease
+  trả rc128; không fetch/API theo lệnh cấm; không thay nguồn đã được prompt chỉ định.
+- Timing dùng hai clone đầy đủ object store (is-shallow=false), sparse loại đường tên secret theo lệnh cấm. Danh sách loại
+  trong timing-setup.json; tất cả ca chạy đủ, không skipped.
+superseded_evidence: 'superseded-058dba40/, superseded-92f59cb9/, superseded-234f03f3/: lượt trung gian bị ngắt rc130 hoặc
+  đo bytes cũ, không làm bằng chứng pass của bytes cuối.'
+next_role: reviewer
+manual_next_action: Điều phối commit đúng bytes/tree, chạy phần còn thiếu và gọi reviewer độc lập theo lease; không dùng verdict
+  cũ cho SHA mới.
+copyable_prompt: 'Tiếp packet dot-b-rang #1570 r2 g2, lease dot-b-rang-r2-g2-codex. Handoff executor ở ../ra/handoff.yaml;
+  kiểm sha256 test 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1, commit trên 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+  theo fallback read-only, tree dự kiến fe042ca36185249800c4befacfcdaf9c6825ba13. Sau đó reviewer độc lập theo lease đọc spec
+  hash 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470, review exact SHA mới và ba lớp F1–F4; không sửa checkout
+  được review. Phần chưa đo liệt kê trong remaining_work.'
+failure:
+  fingerprint: git-index-lock-read-only
+  category: sandbox_read_only_git_allowed_fallback
+successors: []
+lop_va_duong_vao:
+  tuong-duong-co-dau-vao-phan-biet:
+    scope: 22 ID; exclude exactly two owner exceptions
+    entries:
+    - c2:phan_giai:227:4
+    - j1:kiem_ho_so:358:7
+    - j1:kiem_ho_so:360:11
+    - b:kiem_ho_so:384:15:ve0
+    - j1:kiem_ho_so:385:11
+    - j1:l8:487:11
+    - j1:main:553:11
+    - g:token_nguon:196:29
+    - b:token_nguon:197:30:ve0
+    - b:_la_nguon:212:39:ve0
+    - j1:merged_at:268:11
+    - j1:nap_yaml:310:46
+    - j1:kiem_ho_so:384:15
+    - g:_thoi_diem:249:62
+    - j1:nap_yaml:300:35
+    - j1:kiem_ho_so:345:86
+    - j1:kiem_ho_so:346:15
+    - g:kiem_ho_so:349:46
+    - g:merged_at:265:48
+    - i6:RE_SO_POS:lookaround@0 bo
+    - i6:RE_SO_POS:lookaround@14 bo
+    - i6:RE_SO_POS:lookaround@46 bo
+    call_domains: main CLI; token_nguon(str), _la_nguon(Path,str,Path,Path) including nonexistent tep; phan_giai; nap_yaml
+      standard PyYAML; l8 parsed YAML; RE_SO_POS.findall(str) as called by test.
+    enumerated_before_code_changes: true
+    before_evidence: lop-truoc-khi-sua.yaml
+    entries_final:
+    - id: c2:phan_giai:227:4
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID c2:phan_giai:227:4
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:358:7
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:358:7
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:360:11
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:360:11
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: b:kiem_ho_so:384:15:ve0
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID b:kiem_ho_so:384:15:ve0
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:385:11
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:385:11
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:l8:487:11
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:l8:487:11
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:main:553:11
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:main:553:11
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:token_nguon:196:29
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID g:token_nguon:196:29
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: b:token_nguon:197:30:ve0
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID b:token_nguon:197:30:ve0
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: b:_la_nguon:212:39:ve0
+      status: GIET
+      evidence: bang-ton-kho.tsv ID b:_la_nguon:212:39:ve0
+      counterexample: DO:c44_ham_tra_ve_va_l8_tuy_chon:nguon tep voi ho so duoi tep
+    - id: j1:merged_at:268:11
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:merged_at:268:11
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:nap_yaml:310:46
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:nap_yaml:310:46
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:384:15
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:384:15
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:_thoi_diem:249:62
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:_thoi_diem:249:62
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:nap_yaml:300:35
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:nap_yaml:300:35
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:345:86
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:345:86
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: j1:kiem_ho_so:346:15
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID j1:kiem_ho_so:346:15
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:349:46
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:349:46
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:merged_at:265:48
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID g:merged_at:265:48
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: i6:RE_SO_POS:lookaround@0 bo
+      status: GIET
+      evidence: bang-ton-kho.tsv ID i6:RE_SO_POS:lookaround@0 bo
+      counterexample: 'DO:c42_bien_mau_va_readback:bien so positive khi bat dau giua day: ''11/1'''
+    - id: i6:RE_SO_POS:lookaround@14 bo
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID i6:RE_SO_POS:lookaround@14 bo
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: i6:RE_SO_POS:lookaround@46 bo
+      status: TUONG_DUONG
+      evidence: bang-ton-kho.tsv ID i6:RE_SO_POS:lookaround@46 bo
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    additional_entry_before_edit: 'additional-entry-before-edit.json: findall(str,pos,endpos); i6 @0 bị giết; @14/@46 đo cả
+      cửa sổ quét'
+  ky-vong-duong-dan-khong-chinh-tac:
+    entries:
+    - 'c43 --root empty scan: str(goc / ops/land), db_tu whitespace split'
+    - 'c43 --tep vang.yaml: relative path token'
+    - 'c44 phan_giai *.txt: Path comparison pv/a.txt, no absolute stdout'
+    - 'c44 _la_nguon/_trong_goc: booleans only'
+    - 'c41/c42 db_cli: relative YAML/file tokens only'
+    all_absolute_output_expectations:
+    - c43 --root empty scan
+    enumerated_before_code_changes: true
+    before_evidence: lop-truoc-khi-sua.yaml
+    entries_final:
+    - entry: c43 empty scan absolute path
+      case: c43_dem_cli_va_thieu_yaml
+      positive: c43-symlink.log + c43-space.log
+      counterexample: 'phan-chung-rework.json F3-symlink, F3-space và g:main:572:67: rc3 DO:c43'
+    - entry: c43 --tep vang.yaml relative path
+      case: c43_dem_cli_va_thieu_yaml
+      positive: phan-chung-rework.json original
+      counterexample: 'g:main:551:20: rc3 DO:c43; giữ db_tu cho trường này'
+    - entry: c44 Path equality / source booleans
+      absolute_output_expectation: false
+      evidence: c44 trên baseline scanner 56/56; f:_la_nguon:210:8, e:phan_giai:222:28 và _trong_goc trong bảng 187
+    - entry: c41/c42 relative YAML/file tokens
+      absolute_output_expectation: false
+      evidence: c41/c42 trên baseline scanner; g:duyet:239:66 và g:duyet:239:70 trong bảng 187
+  phan-hang-ngoai-hop-dong-khong-du-bang-chung:
+    entries:
+    - g:main:533:45
+    - g:main:535:59
+    - g:duyet:235:69
+    - g:merged_at:274:65
+    - g:kiem_ho_so:328:96
+    - g:kiem_ho_so:345:45
+    - g:_thoi_diem:252:39
+    - g:merged_at:271:40
+    - g:merged_at:271:87
+    - g:nap_yaml:304:37
+    - g:nap_yaml:307:37
+    - g:kiem_ho_so:320:58
+    - g:kiem_ho_so:335:72
+    - g:kiem_ho_so:342:30
+    - g:kiem_ho_so:373:24
+    - g:kiem_ho_so:386:23
+    - g:kiem_ho_so:387:28
+    - g:kiem_ho_so:389:24
+    - g:kiem_ho_so:400:62
+    - g:main:541:16
+    - g:merged_at:267:60
+    - g:kiem_ho_so:351:32
+    - g:kiem_ho_so:356:56
+    - g:kiem_ho_so:379:84
+    - g:kiem_ho_so:391:51
+    - g:kiem_ho_so:393:51
+    - g:main:551:66
+    - g:kiem_ho_so:335:59
+    - k1:kiem_ho_so:335:79
+    - g:kiem_ho_so:404:31
+    - e:kiem_ho_so:335:90
+    - g:kiem_ho_so:378:43
+    - e:kiem_ho_so:389:114
+    - e:kiem_ho_so:379:93
+    - e:kiem_ho_so:391:122
+    - e:kiem_ho_so:393:132
+    - e:kiem_ho_so:378:121
+    required_scan: labels; rc; paths; YAML keys; counts; structured field values including empty token list
+    enumerated_before_code_changes: true
+    before_evidence: lop-truoc-khi-sua.yaml
+    entries_final:
+    - id: g:main:533:45
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:main:533:45
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:main:535:59
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:main:535:59
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:duyet:235:69
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:duyet:235:69
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:merged_at:274:65
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:merged_at:274:65
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:328:96
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:328:96
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:345:45
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:345:45
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:_thoi_diem:252:39
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:_thoi_diem:252:39
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:merged_at:271:40
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:merged_at:271:40
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:merged_at:271:87
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:merged_at:271:87
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:nap_yaml:304:37
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:nap_yaml:304:37
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:nap_yaml:307:37
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:nap_yaml:307:37
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:320:58
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:320:58
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:335:72
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:335:72
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:342:30
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:342:30
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:373:24
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:373:24
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:386:23
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:386:23
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:387:28
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:387:28
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:389:24
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:389:24
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:400:62
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:400:62
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:main:541:16
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:main:541:16
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:merged_at:267:60
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:merged_at:267:60
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:351:32
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:351:32
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:356:56
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:356:56
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:379:84
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:379:84
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:391:51
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:391:51
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:393:51
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:393:51
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:main:551:66
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:main:551:66
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:335:59
+      status: GIET
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:335:59
+      counterexample: DO:c41_truong_cau_truc_va_cli:truong danh sach nguon rong
+    - id: k1:kiem_ho_so:335:79
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID k1:kiem_ho_so:335:79
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:404:31
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:404:31
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:335:90
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:335:90
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: g:kiem_ho_so:378:43
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID g:kiem_ho_so:378:43
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:389:114
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:389:114
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:379:93
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:379:93
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:391:122
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:391:122
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:393:132
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:393:132
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+    - id: e:kiem_ho_so:378:121
+      status: NGOAI_HOP_DONG
+      evidence: bang-ton-kho.tsv ID e:kiem_ho_so:378:121
+      counterexample: equivalence-probes.json / diagnostic-pairs.jsonl + lập luận từng ID
+tra_loi_review1:
+  F1:
+    class_slug: tuong-duong-co-dau-vao-phan-biet
+    status: da_sua_phan_hang_cho_reviewer_xac_nhan
+    action: g:_thoi_diem:249:62 chuyển TUONG_DUONG sang NGOAI_HOP_DONG; (a)(b)(c) riêng cho ID trong bảng và outside-contract.json
+    closure: 'CLI YAML Nd Ả Rập và readback Nd toàn chiều rộng: KHAC=True; ASCII KHAC=False; rc tương ứng 2/2, 2/2 và 1/1'
+    evidence:
+    - cli-phan-biet.log
+    - diagnostic-pairs.jsonl
+    - outside-contract.json
+  F2:
+    class_slug: tuong-duong-co-dau-vao-phan-biet
+    status: da_va_cho_reviewer_xac_nhan
+    action: c44 gọi trực tiếp _la_nguon(f,"a.txt",goc,f/"x.yaml"), đòi True; không thu hẹp miền gọi
+    closure: b:_la_nguon:212:39:ve0 GIET, rc3 DO:c44_ham_tra_ve_va_l8_tuy_chon:nguon tep voi ho so duoi tep
+    evidence:
+    - phan-chung-rework.json
+    - kq-187.jsonl
+  F3:
+    class_slug: ky-vong-duong-dan-khong-chinh-tac
+    status: da_va_linux_cho_reviewer_va_windows
+    action: 'Kỳ vọng abs dựng từ goc.resolve(), so nguyên đường ở cuối dòng với ranh giới khoảng trắng; relative vang.yaml
+      giữ db_tu. partition xử lý stdout rỗng bằng chốt thay vì IndexError. Đã rà mọi kỳ vọng abs trong c41–c44: chỉ c43.'
+    closure: Hai bản chép c43_duong_tam.py đều rc0; gỡ resolve và tách đường có dấu cách đều rc3 DO:c43; hai đột biến thêm
+      ~ trước path đều GIET
+    evidence:
+    - c43-symlink.log
+    - c43-space.log
+    - phan-chung-rework.json
+  F4:
+    class_slug: phan-hang-ngoai-hop-dong-khong-du-bang-chung
+    status: da_va_cho_reviewer_xac_nhan
+    action: 'c41 kiểm giá trị rỗng của (token: …) bằng hằng không có; rà 37 hàng cũ, chuyển đúng 335:59 sang GIET. 36 hàng
+      còn lại mô tả phần đổi và mỗi consumer theo từng ID.'
+    closure: g:kiem_ho_so:335:59 GIET, rc3 DO:c41_truong_cau_truc_va_cli:truong danh sach nguon rong
+    evidence:
+    - phan-chung-rework.json
+    - kq-187.jsonl
+    - outside-contract.json
+hint_provenance:
+- finding_id: F1
+  reviewer: claude
+  paths:
+  - ../ra/bang-ton-kho.tsv
+  da_tai_dan_xuat: true
+  evidence: Tái dẫn xuất trên cây thật; các phép đóng và script đã đo trong ../ra, không áp patch mù.
+- finding_id: F2
+  reviewer: claude
+  paths:
+  - ops/land_evidence_nguon_test.py
+  da_tai_dan_xuat: true
+  evidence: Tái dẫn xuất trên cây thật; các phép đóng và script đã đo trong ../ra, không áp patch mù.
+- finding_id: F3
+  reviewer: claude
+  paths:
+  - ops/land_evidence_nguon_test.py
+  da_tai_dan_xuat: true
+  evidence: Tái dẫn xuất trên cây thật; các phép đóng và script đã đo trong ../ra, không áp patch mù.
+- finding_id: F4
+  reviewer: claude
+  paths:
+  - ops/land_evidence_nguon_test.py
+  da_tai_dan_xuat: true
+  evidence: Tái dẫn xuất trên cây thật; các phép đóng và script đã đo trong ../ra, không áp patch mù.
+additional_distinguishing_input:
+  id: i6:RE_SO_POS:lookaround@0 bo
+  action: c42 chốt findall trên ASCII/Nd khi pos=1; bảng chuyển TUONG_DUONG → GIET
+  evidence: phan-chung-rework.json + kq-187.jsonl
+spec_and_base_identity:
+  immutable_acceptance_baseline: 24d624aa0e043119f8998031c6e70a76e8274b28
+  continuation_base: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+  reviewed_candidate_previous: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+  new_reviewed_candidate: null
+  authoritative_spec_path: ../dau-vao/dot-b-rang-r2.md
+  source_hash_verified: true
+  source_git_lookup: preflight-source.json
+  preflight: preflight.json

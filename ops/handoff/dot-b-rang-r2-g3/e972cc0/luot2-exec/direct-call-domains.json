@@ -1,0 +1,11 @@
+{
+  "scope": "Bổ sung chi tiết caller trong quá trình duyệt lại lập luận; không sửa snapshot liệt kê ID trước khi vá",
+  "calls": {
+    "kiem_ho_so": "c13,c18,c25,c29: Path, bytes, Path, PyYAML module; bytes độc lập với tệp, không giả thiết tep đọc được",
+    "nap_yaml": "PyYAML chuẩn và bytes dựng trong fixture",
+    "l8": "Path, bytes, dữ liệu YAML đã parse, Path, Path; kiem_v4 bool",
+    "phan_giai": "token str, các Path; cả nguồn/tep vắng được xét",
+    "_la_nguon": "Path,str,Path,Path; tep không tồn tại và tep dưới file là miền hợp lệ",
+    "RE_SO_POS.findall": "str và pos/endpos số nguyên; xét Unicode Nd, đầu/cuối cửa sổ"
+  }
+}

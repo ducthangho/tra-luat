@@ -1,0 +1,77 @@
+{
+  "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072",
+  "results": [
+    {
+      "mode": "original",
+      "entry": "db_cli:last_line",
+      "case": "c41_truong_cau_truc_va_cli",
+      "expected_rc": 0,
+      "case_rc": 0,
+      "diagnostic": "",
+      "touched": 0
+    },
+    {
+      "mode": "last_line",
+      "entry": "db_cli:last_line",
+      "case": "c41_truong_cau_truc_va_cli",
+      "expected_rc": 3,
+      "case_rc": 3,
+      "diagnostic": "DO:c41_truong_cau_truc_va_cli:CLI rc=1: ĐỎ ops/land/pr9001-thu-land-evidence.yaml: 1 vi phạm\n  L1 $.x[0]: lời khai đo không có token nguồn phân giải được (token: that-lac.json) — 'measured — that-lac.json'\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 1 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: SAI\n b''",
+      "touched": 1
+    },
+    {
+      "mode": "summary_token_good",
+      "entry": "db_cli:before_summary",
+      "case": "probe_summary_boundary",
+      "expected_rc": 0,
+      "case_rc": 0,
+      "diagnostic": "",
+      "touched": 1
+    },
+    {
+      "mode": "summary_token_bad",
+      "entry": "db_cli:before_summary",
+      "case": "probe_summary_boundary",
+      "expected_rc": 3,
+      "case_rc": 3,
+      "diagnostic": "DO:probe_summary_boundary:thieu truong {'CHO_DO'}: khong co truong",
+      "touched": 1
+    },
+    {
+      "mode": "original",
+      "entry": "c43:summary_line/c43:missing_yaml_lines",
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "expected_rc": 0,
+      "case_rc": 0,
+      "diagnostic": "",
+      "touched": 0
+    },
+    {
+      "mode": "summary_count",
+      "entry": "c43:summary_line",
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "expected_rc": 3,
+      "case_rc": 3,
+      "diagnostic": "DO:c43_dem_cli_va_thieu_yaml:dem CLI []: 2 KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_gcan5bky/kho/ops/land\nland_evidence_nguon: 9 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 0\nTỔNG: KHÔNG ĐO ĐƯỢC\n b''",
+      "touched": 1
+    },
+    {
+      "mode": "yaml_line_count",
+      "entry": "c43:missing_yaml_lines",
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "expected_rc": 3,
+      "case_rc": 3,
+      "diagnostic": "DO:c43_dem_cli_va_thieu_yaml:thieu yaml: 2 them dong\nKHÔNG ĐO ĐƯỢC: thiếu PyYAML (import of yaml halted; None in sys.modules)\nTỔNG: KHÔNG ĐO ĐƯỢC\n b''",
+      "touched": 1
+    },
+    {
+      "mode": "yaml_last_line",
+      "entry": "c43:missing_yaml_lines",
+      "case": "c43_dem_cli_va_thieu_yaml",
+      "expected_rc": 3,
+      "case_rc": 3,
+      "diagnostic": "DO:c43_dem_cli_va_thieu_yaml:thieu yaml: 2 KHÔNG ĐO ĐƯỢC: thiếu PyYAML (import of yaml halted; None in sys.modules)\nTỔNG: SAI\n b''",
+      "touched": 1
+    }
+  ]
+}

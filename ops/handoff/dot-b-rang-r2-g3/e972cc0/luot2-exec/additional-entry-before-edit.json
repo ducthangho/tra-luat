@@ -1,0 +1,14 @@
+{
+  "id": "i6:RE_SO_POS:lookaround@0 bo",
+  "class": "tuong-duong-co-dau-vao-phan-biet",
+  "entry": "RE_SO_POS.findall(str, pos), partial scan starting inside Nd digit run",
+  "input": [
+    "11/1",
+    1
+  ],
+  "base": [],
+  "mutant": [
+    "1/1"
+  ],
+  "planned_case": "c42_bien_mau_va_readback"
+}

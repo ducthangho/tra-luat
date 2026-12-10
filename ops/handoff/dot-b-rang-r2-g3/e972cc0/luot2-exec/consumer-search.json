@@ -1,0 +1,28 @@
+{
+  "command": [
+    "rg",
+    "-n",
+    "--hidden",
+    "-g",
+    "!.git/**",
+    "-g",
+    "!.codex/**",
+    "-g",
+    "!.aws/**",
+    "-g",
+    "!*.enc",
+    "-g",
+    "!*token*",
+    "-g",
+    "!*cookie*",
+    "-g",
+    "!credentials*",
+    "land_evidence_nguon|land-evidence-nguon",
+    "."
+  ],
+  "rc": 0,
+  "stderr": "",
+  "sha256": "7b41e40587188379800948d030049254ebe527bea07a2bc677998f2b101be3a8",
+  "lines": 2329,
+  "scope": "whole tracked/nonignored repo, including hidden callers, excluding forbidden secret-name paths"
+}

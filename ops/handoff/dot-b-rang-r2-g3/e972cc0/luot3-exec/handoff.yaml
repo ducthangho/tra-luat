@@ -1,0 +1,942 @@
+schema_version: 1
+packet_id: dot-b-rang
+packet_issue: 1570
+revision: 2
+generation: 2
+spec_hash: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+lease_id: dot-b-rang-r2-g2-codex
+review_class: sensitive
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+role: executor
+session_id: 5cfe990a
+identity_source: prompt.snapshot giao Executor qua Codex CLI; tool shell thực tế Linux/bash, transport machine. Không
+  suy danh tính từ tài khoản đăng GitHub.
+base_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+head_sha: 257b06f31778a5eaebc989a825fca386bfccfa85
+head_tree: fe042ca36185249800c4befacfcdaf9c6825ba13
+head_parent: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+status: needs_followup
+summary: Đã chuẩn hoá CRLF tại ba nguồn stdout, giữ chốt đường chính tắc và ranh giới; phép đóng Linux đạt. TONG GIET
+  129 · TUONG_DUONG 21 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+changed_paths:
+- ops/land_evidence_nguon_test.py
+candidate:
+  committed: false
+  test_sha256: c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  test_blob: 60a21633980b04c01cb8a5d07b1326708ed88c61
+  candidate_tree_computed_without_writing_git: af40b0e5bdc83071a84ff5b9f6de2576eba5f2bc
+  patch: candidate.patch
+  patch_sha256: 485ca1ad1e40b5e0b40b7e8fbf2856433e6e8830022a01ca8c46dcf6ee7a6892
+  rework_patch: rework.patch
+  rework_patch_sha256: c14f5c2c55027bd40e50e9d0a4246ca6b3b9d18381ca19dec6bbba9f355d4b5d
+  working_diff_numstat: "169\t0\tops/land_evidence_nguon_test.py"
+  head_is_previous_candidate: true
+  commit_message: COMMIT_MSG.txt
+  git_write_failure:
+    command:
+    - git
+    - add
+    - --
+    - ops/land_evidence_nguon_test.py
+    exit_code: 128
+    evidence: commit-stage.log
+    stderr: 'Unable to create .git/index.lock: Read-only file system'
+  note: Không có commit mới. HEAD/tree là nền; candidate đo bằng bytes working tree và tree tính thuần, không ghi Git.
+    Điều phối commit lên 257b06f31778a5eaebc989a825fca386bfccfa85 và đối chiếu hash/tree.
+environment:
+  python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+  platform: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+  yaml: 6.0.3
+process_environment:
+  PYTHONPATH: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/repo/ops
+  PYTHONDONTWRITEBYTECODE: '1'
+  TMPDIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  RUFF_CACHE_DIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/ruff-cache
+  core.abbrev: 7
+  repository_is_shallow: false
+  heavy_commands: Chạy tuần tự trong run; bộ quét --song-song 4 theo prompt.
+ruff_cache_followup:
+  status: passed
+  exit_code: 0
+  evidence: 5.5.log + ruff-base.log; --no-cache; All checks passed! hai vế, delta F=0.
+tests:
+- name: c43-lf-that
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - lf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.3155999183654785
+  evidence: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+  log: c43-lf-that.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-lf-lien_ket
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - lf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.31574583053588867
+  evidence: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+  log: c43-lf-lien_ket.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-lf-co_cach
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - lf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.3157844543457031
+  evidence: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+  log: c43-lf-co_cach.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-crlf-that
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.31574130058288574
+  evidence: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+  log: c43-crlf-that.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-crlf-lien_ket
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.31575703620910645
+  evidence: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+  log: c43-crlf-lien_ket.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-crlf-co_cach
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.36583971977233887
+  evidence: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+  log: c43-crlf-co_cach.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-path-lien_ket
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_duong_tam.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/repo
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.5165951251983643
+  evidence: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that):\
+    \ rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket):\
+    \ rc=0"
+  log: c43-path-lien_ket.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: c43-path-co_cach
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_duong_tam.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/repo
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.4664318561553955
+  evidence: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co\
+    \ cach): rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co\
+    \ cach): rc=0"
+  log: c43-path-co_cach.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: crlf-c41
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c41_truong_cau_truc_va_cli
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 2.6735117435455322
+  evidence: c41_truong_cau_truc_va_cli · newline=crlf · loi goi module boc=37 · rc=0 ''
+  log: crlf-c41.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: crlf-c42
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c42_bien_mau_va_readback
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.9676742553710938
+  evidence: c42_bien_mau_va_readback · newline=crlf · loi goi module boc=12 · rc=0 ''
+  log: crlf-c42.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: crlf-c43
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.31567859649658203
+  evidence: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+  log: crlf-c43.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: crlf-c44
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c44_ham_tra_ve_va_l8_tuy_chon
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.16534638404846191
+  evidence: c44_ham_tra_ve_va_l8_tuy_chon · newline=crlf · loi goi module boc=0 · rc=0 ''
+  log: crlf-c44.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 0
+- name: after-lines
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/line_probes.py
+  - ops/land_evidence_nguon_test.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/after-lines.json
+  status: passed
+  exit_code: 0
+  wall_seconds: 3.425553321838379
+  evidence: 'c43:first_line_path: 1/1 under CRLF
+
+    c43:missing_yaml_lines: 1/1 under CRLF
+
+    c43:summary_line: 2/2 under CRLF
+
+    db_cli:before_summary: 48/48 under CRLF
+
+    db_cli:last_line: 48/48 under CRLF
+
+    CRLF child stdout verified 52 / 52 including missing_yaml'
+  log: after-lines.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: g-main-572-67-lf
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - lf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.1652994155883789
+  evidence: 'c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=1 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:duong
+    CLI: thieu ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land'':
+    KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land\nland_e"'
+  log: g-main-572-67-lf.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 3
+  environment_override:
+    LAND_EVIDENCE_NGUON_MA: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-572-67.py
+- name: g-main-572-67-crlf
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.21534156799316406
+  evidence: 'c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=1 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:duong
+    CLI: thieu ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land'':
+    KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land\nland_e"'
+  log: g-main-572-67-crlf.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 3
+  environment_override:
+    LAND_EVIDENCE_NGUON_MA: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-572-67.py
+- name: g-main-551-20-lf
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - lf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.26587891578674316
+  evidence: 'c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:thieu
+    truong {''vang.yaml''}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_9n6dxbri/kho/vang.yaml''\nland_evidence_nguon:
+    0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: KHÔNG ĐO ĐƯỢC\n"'
+  log: g-main-551-20-lf.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 3
+  environment_override:
+    LAND_EVIDENCE_NGUON_MA: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-551-20.py
+- name: g-main-551-20-crlf
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py
+  - ops/land_evidence_nguon_test.py
+  - c43_dem_cli_va_thieu_yaml
+  - crlf
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.2652876377105713
+  evidence: 'c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:thieu
+    truong {''vang.yaml''}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_vu0ajq6e/kho/vang.yaml''\nland_evidence_nguon:
+    0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: KHÔNG ĐO ĐƯỢC\n"'
+  log: g-main-551-20-crlf.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  case_exit_code: 3
+  environment_override:
+    LAND_EVIDENCE_NGUON_MA: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-551-20.py
+- name: '5.5'
+  command:
+  - /usr/local/bin/python3
+  - -m
+  - ruff
+  - check
+  - --no-cache
+  - --select
+  - F
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.06471467018127441
+  evidence: All checks passed!
+  log: 5.5.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: ruff-base
+  command:
+  - /usr/local/bin/python3
+  - -m
+  - ruff
+  - check
+  - --no-cache
+  - --select
+  - F
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/base-test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.0648183822631836
+  evidence: All checks passed!
+  log: ruff-base.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: '5.6'
+  command:
+  - git
+  - diff
+  - --check
+  - 24d624aa0e043119f8998031c6e70a76e8274b28
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.017583847045898438
+  evidence: "git diff --check base: rc 0, stdout rỗng; numstat 169\t0\tops/land_evidence_nguon_test.py; write set 1/1."
+  log: 5.6.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: numstat
+  command:
+  - git
+  - diff
+  - --numstat
+  - 24d624aa0e043119f8998031c6e70a76e8274b28
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.03312516212463379
+  evidence: "169\t0\tops/land_evidence_nguon_test.py"
+  log: numstat.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: '5.1'
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 343.18899369239807
+  evidence: 'WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14
+
+    TONG: DAT
+
+    CA: 44/44 dat
+
+    DOT BIEN: 145/145 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.1.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: '5.2'
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 334.08013558387756
+  evidence: 'MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)
+
+    WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15
+
+    TONG: DAT
+
+    CA: 53/53 dat
+
+    DOT BIEN: 158/158 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.2.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: '5.3'
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  status: passed
+  exit_code: 0
+  wall_seconds: 8.396937608718872
+  evidence: 'land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182
+
+    TỔNG: ĐẠT'
+  log: 5.3.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: inventory187
+  command:
+  - /usr/local/bin/python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - chay
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/manifest-187.jsonl
+  - ops/land_evidence_nguon_test.py
+  - --ra
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/kq-187.jsonl
+  - --song-song
+  - '4'
+  - --goc
+  - ops/land_evidence_nguon.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 1569.555298089981
+  evidence: 'TONG 187 · GIET 129 · SONG_SACH 58 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0
+
+    TAP_CON neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691",
+    "manifest": "bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8", "python": "3.13.18", "test": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"}
+
+    baseline 56/56; inventory 187/187; GIET 129/129 DO, 0 HONG'
+  log: inventory187.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: line-counterexamples
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/line_counterexamples.py
+  status: passed
+  exit_code: 0
+  evidence: "original: rc=0 \nlast_line: rc=3 DO:c41_truong_cau_truc_va_cli:CLI rc=1: ĐỎ ops/land/pr9001-thu-land-evidence.yaml:\
+    \ 1 vi phạm\n  L1 $.x[0]: lời khai đo không có token nguồn phân giải được (token: that-lac.json) — 'measured — that-lac.\n\
+    summary_token_good: rc=0 \nsummary_token_bad: rc=3 DO:probe_summary_boundary:thieu truong {'CHO_DO'}: khong co truong\n\
+    original: rc=0 \nsummary_count: rc=3 DO:c43_dem_cli_va_thieu_yaml:dem CLI []: 2 KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml\
+    \ nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/ex\nyaml_line_count:\
+    \ rc=3 DO:c43_dem_cli_va_thieu_yaml:thieu yaml: 2 them dong\nKHÔNG ĐO ĐƯỢC: thiếu PyYAML (import of yaml halted;\
+    \ None in sys.modules)\nTỔNG: KHÔNG ĐO ĐƯỢC\n b''\nyaml_last_line: rc=3 DO:c43_dem_cli_va_thieu_yaml:thieu yaml:\
+    \ 2 KHÔNG ĐO ĐƯỢC: thiếu PyYAML (import of yaml halted; None in sys.modules)\nTỔNG: SAI\n b''\nDOI_CHUNG_DONG: 8/8\
+    \ dung ky vong; CRLF that tu tien trinh con\n"
+  log: line-counterexamples.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: r402-pairs
+  command:
+  - python3
+  - -B
+  - ../ra/scripts/r402_pairs.py
+  status: passed
+  exit_code: 0
+  evidence: "P1 rc=3 cells=0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F\n\
+    P2 rc=3 cells=0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F\nP3\
+    \ rc=3 cells=0 DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F\nP4 rc=0\
+    \ cells=648 \nR4_02: 4/4 dung ky vong\n"
+  log: r402-pairs.log
+  scope: working-tree test bytes sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+- name: §5.4 selftest
+  status: not_run
+  evidence: Định nghĩa xong giao §5 bước 1,2,3,5,6. Điều phối chạy selftest trên SHA đã commit.
+- name: §5.7 luật 9 đủ 695 base/head
+  status: not_run
+  evidence: Prompt cấm chạy đủ 695. Chỉ đo 187 tồn kho, không chứng nhận 508 GIET ngoài tập ấy.
+- name: §4 timing ba cặp base/head
+  status: not_run
+  evidence: Không đo lại trên bytes CRLF mới; timing lượt trước chỉ là lịch sử, không dùng làm pass cho bytes này.
+- name: Windows local §5.1–3, ADR-0060 M3
+  status: not_run
+  evidence: Container Linux; CRLF là mô phỏng thật TextIOWrapper trong child Python, không thay Windows native/8.3/NTFS.
+- name: CI exact SHA và ci-dot-bien-du.yml
+  status: not_run
+  evidence: Không push/API/dispatch; điều phối thực hiện sau commit và review.
+test_selection:
+  gate_tier: T2
+  selector_policy_sha: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+  tested_sha: null
+  checkout_sha: 257b06f31778a5eaebc989a825fca386bfccfa85
+  tested_file_sha256: c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+  selected_groups:
+  - '5.1'
+  - '5.2'
+  - '5.3'
+  - '5.5'
+  - '5.6'
+  - inventory187
+  - F5 CRLF/path matrix
+  - line counterexamples
+  - R4-02 P1-P4
+  full_fallback_reason: Theo phạm vi Định nghĩa xong của prompt; .git read-only cho phép bàn giao bytes. Chưa có candidate
+    commit/full worker gate.
+inventory:
+  manifest_parent_sha256: a4ed8c0ef485c295387268ce1a7b3c38cb6f309ae1717eb77a0292e088210452
+  manifest_subset_sha256: bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8
+  scanner_sha256: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+  empty_regression_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  module_sha256: 47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691
+  base_classes:
+    SONG: 172
+    VO_CAN: 15
+  head_snapshot_classes:
+    GIET: 129
+    SONG: 58
+    VO_CAN: 0
+    LOI_CHAY: 0
+  dispositions:
+    counts:
+      TUONG_DUONG: 21
+      GIET: 129
+      NGOAI_HOP_DONG: 37
+    total: 187
+    summary: TONG GIET 129 · TUONG_DUONG 21 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+  prior_candidate_kills_preserved: 129/129 của 257b06f vẫn GIET; 187/187 hạng scanner không đổi; không suy ra tập 508
+    ngoài tồn kho.
+  equivalence_proofs: Lập luận từng ID kế thừa ../dau-vao/ra-luot2/bang-ton-kho.tsv, được review2 mục 4–6 chấp nhận;
+    không chạy lại vét cạn trong run này. Scanner mới xác nhận SONG, không tự chứng minh tương đương.
+  owner_exceptions:
+  - d:map_khong_trung:285:39
+  - d:map_khong_trung:288:48
+  owner_authority: https://github.com/ducthangho/tra-luat/issues/1570#issuecomment-7369346576
+  outside_contract_evidence: Mỗi hàng NGOAI_HOP_DONG giữ nguyên đủ before/after và 93 consumer từ ../dau-vao/ra-luot2/bang-ton-kho.tsv;
+    ../dau-vao/ra-luot2/outside-contract.json; review2 đã kiểm. Không sửa module hay phát hiện module sai mới.
+  consumer_search:
+    command:
+    - rg
+    - -n
+    - --hidden
+    - -g
+    - '!.git/**'
+    - -g
+    - '!.codex/**'
+    - -g
+    - '!.aws/**'
+    - -g
+    - '!*.enc'
+    - -g
+    - '!*token*'
+    - -g
+    - '!*cookie*'
+    - -g
+    - '!credentials*'
+    - land_evidence_nguon|land-evidence-nguon
+    - .
+    rc: 0
+    stderr: ''
+    sha256: 7b41e40587188379800948d030049254ebe527bea07a2bc677998f2b101be3a8
+    lines: 2329
+    scope: Kế thừa phép tìm ở run trước, chưa chạy lại trong run này; bằng chứng và giới hạn tại ../dau-vao/ra-luot2/handoff.yaml
+      và review2/VERDICT.md.
+  no_pending_module_defect_identified: true
+remaining_work:
+- Điều phối commit đúng bytes/tree lên 257b06f31778a5eaebc989a825fca386bfccfa85 (Git read-only), rồi gọi reviewer độc
+  lập.
+- '§5.4 selftest: Định nghĩa xong giao §5 bước 1,2,3,5,6. Điều phối chạy selftest trên SHA đã commit.'
+- '§5.7 luật 9 đủ 695 base/head: Prompt cấm chạy đủ 695. Chỉ đo 187 tồn kho, không chứng nhận 508 GIET ngoài tập ấy.'
+- '§4 timing ba cặp base/head: Không đo lại trên bytes CRLF mới; timing lượt trước chỉ là lịch sử, không dùng làm pass
+  cho bytes này.'
+- 'Windows local §5.1–3, ADR-0060 M3: Container Linux; CRLF là mô phỏng thật TextIOWrapper trong child Python, không
+  thay Windows native/8.3/NTFS.'
+- 'CI exact SHA và ci-dot-bien-du.yml: Không push/API/dispatch; điều phối thực hiện sau commit và review.'
+- Audit/M6/M7/land thuộc điều phối và authority riêng.
+lech_chi_thi:
+- Fallback commit do .git read-only đã được prompt cho phép.
+- Nguồn spec được prompt chỉ định là ../dau-vao/dot-b-rang-r2.md; sha256 khớp. git show OID trong lease rc128 (object/path
+  không có ở clone); không thay nguồn local authoritative bằng giả định về GitHub.
+- Không chạy API/remote/head CI verification vì prompt cấm; không tuyên bố accepted/merge-ready.
+superseded_evidence: ../dau-vao/ra-luot2 là evidence 257b06f; chỉ kế thừa rationale/phân hạng/lịch sử. before-* đo trước
+  bản vá; final-checks.json đo bytes cuối. setup-note.txt ghi lỗi dựng manifest được chặn trước chạy gate.
+next_role: reviewer
+manual_next_action: Điều phối commit đúng bytes/tree theo COMMIT_MSG.txt, bổ sung phép đo còn thiếu và review độc lập
+  exact SHA; không dùng verdict cũ để approve SHA mới.
+copyable_prompt: 'Tiếp packet dot-b-rang #1570 r2 g2 lease dot-b-rang-r2-g2-codex; đọc ../ra/handoff.yaml. Candidate
+  chưa commit do .git read-only; test sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072; tree af40b0e5bdc83071a84ff5b9f6de2576eba5f2bc.
+  Commit trên 257b06f31778a5eaebc989a825fca386bfccfa85 rồi review độc lập. Không push/land từ handoff này.'
+failure:
+  fingerprint: 67173039d05524316f375a1f00b727d10174b17c0da9e19ca7f45b109a98d7e8
+  category: permission
+  evidence: commit-stage.log; fallback trong prompt đã áp, không bypass
+successors: []
+lop_va_duong_vao:
+  ky-vong-duong-dan-khong-chinh-tac:
+    source: review2/VERDICT.md F5 trên 257b06f31778a5eaebc989a825fca386bfccfa85; nối F3 review1 cùng slug
+    enumerated_before_code_changes: true
+    before_evidence: lop-truoc-khi-sua.yaml + before-lines.json + before-checks.json
+    review2_before_edit:
+      scope: All added lines c41-c44 and db_cli relative to 24d624aa0e043119f8998031c6e70a76e8274b28
+      before_sha256: 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1
+      enumerated_before_code_changes: true
+      timestamp: '2026-12-03T14:18:14.381309+00:00'
+      entries:
+      - entry: db_cli:last_line
+        line: 186
+        expression: ra.splitlines()[-1:] == [TỔNG label]
+        callers: &id001
+        - c41
+        - c42
+        stream: stdout
+        crlf_before: &id002
+          passed: 48
+          total: 48
+      - entry: db_cli:before_summary
+        line: 188
+        expression: db_tu(ra.split("\nland_evidence_nguon:", 1)[0], *truong)
+        callers: &id003
+        - c41
+        - c42
+        stream: stdout
+        crlf_before: &id004
+          passed: 48
+          total: 48
+      - entry: c43:first_line_path
+        line: 298
+        expression: ra.partition("\n")[0].endswith(" " + duong)
+        callers: &id005
+        - c43
+        stream: stdout
+        crlf_before: &id006
+          passed: 0
+          total: 1
+      - entry: c43:summary_line
+        line: 300
+        expression: next(x for x in ra.splitlines() if x.startswith("land_evidence_nguon:")); six integers == mong
+        callers: &id007
+        - c43
+        stream: stdout
+        crlf_before: &id008
+          passed: 2
+          total: 2
+      - entry: c43:missing_yaml_lines
+        line: 306
+        expression: 'len(ra.splitlines()) == 2 and ra.splitlines()[-1:] == [TỔNG: KHÔNG ĐO ĐƯỢC]'
+        callers: &id009
+        - c43
+        stream: stdout
+        crlf_before: &id010
+          passed: 1
+          total: 1
+      other_comparisons: 'c41 token fields split at (token: / ) / comma and substring checks; db_tu splits arbitrary
+        whitespace; no line-position dependency. All stderr checks only emptiness; stderr repr diagnostic only. c44 has
+        no subprocess calls: cay writes fixture bytes, and c44 compares direct function values only; CRLF wrapper reports
+        zero wrapped calls. c39 output is redirect_stdout in process, not subprocess stdout.'
+      measurement_evidence:
+      - before-checks.json
+      - before-lines.json
+    fix: Chuẩn hoá CRLF thành LF tại ba phép decode stdout (db_cli, c43 scan/--tep, c43 thiếu YAML) trước mọi phép so
+      dòng. Giữ goc.resolve(), endswith(" " + duong), trường đường --tep và kiểm stderr rỗng.
+    entries_final:
+    - entry: db_cli:last_line
+      line: 186
+      expression: ra.splitlines()[-1:] == [TỔNG label]
+      callers: *id001
+      stream: stdout
+      crlf_before: *id002
+      crlf_after:
+        passed: 48
+        total: 48
+      negative_control: last_line
+      evidence: after-lines.json; line-counterexamples.json; kq-187.jsonl cho đường tuyệt đối
+    - entry: db_cli:before_summary
+      line: 188
+      expression: db_tu(ra.split("\nland_evidence_nguon:", 1)[0], *truong)
+      callers: *id003
+      stream: stdout
+      crlf_before: *id004
+      crlf_after:
+        passed: 48
+        total: 48
+      negative_control: summary_token_bad
+      evidence: after-lines.json; line-counterexamples.json; kq-187.jsonl cho đường tuyệt đối
+    - entry: c43:first_line_path
+      line: 298
+      expression: ra.partition("\n")[0].endswith(" " + duong)
+      callers: *id005
+      stream: stdout
+      crlf_before: *id006
+      crlf_after:
+        passed: 1
+        total: 1
+      negative_control: g:main:572:67 / LF+CRLF
+      evidence: after-lines.json; line-counterexamples.json; kq-187.jsonl cho đường tuyệt đối
+    - entry: c43:summary_line
+      line: 300
+      expression: next(x for x in ra.splitlines() if x.startswith("land_evidence_nguon:")); six integers == mong
+      callers: *id007
+      stream: stdout
+      crlf_before: *id008
+      crlf_after:
+        passed: 2
+        total: 2
+      negative_control: summary_count
+      evidence: after-lines.json; line-counterexamples.json; kq-187.jsonl cho đường tuyệt đối
+    - entry: c43:missing_yaml_lines
+      line: 306
+      expression: 'len(ra.splitlines()) == 2 and ra.splitlines()[-1:] == [TỔNG: KHÔNG ĐO ĐƯỢC]'
+      callers: *id009
+      stream: stdout
+      crlf_before: *id010
+      crlf_after:
+        passed: 1
+        total: 1
+      negative_control: yaml_line_count + yaml_last_line
+      evidence: after-lines.json; line-counterexamples.json; kq-187.jsonl cho đường tuyệt đối
+    windows_status: not_run; cần Windows M3 độc lập; không tự tuyên bố lớp đã đóng toàn bộ
+    additional_path: 'c43 --tep vang.yaml: g:main:551:20 GIET; LF/CRLF rc3 DO:c43, case good rc0.'
+    closure_outputs:
+      c43-lf-that: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+      c43-lf-lien_ket: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+      c43-lf-co_cach: c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''
+      c43-crlf-that: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+      c43-crlf-lien_ket: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+      c43-crlf-co_cach: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+      c43-path-lien_ket: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that):\
+        \ rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket):\
+        \ rc=0"
+      c43-path-co_cach: "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co\
+        \ cach): rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co\
+        \ cach): rc=0"
+      crlf-c41: c41_truong_cau_truc_va_cli · newline=crlf · loi goi module boc=37 · rc=0 ''
+      crlf-c42: c42_bien_mau_va_readback · newline=crlf · loi goi module boc=12 · rc=0 ''
+      crlf-c43: c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''
+      crlf-c44: c44_ham_tra_ve_va_l8_tuy_chon · newline=crlf · loi goi module boc=0 · rc=0 ''
+      after-lines: 'c43:first_line_path: 1/1 under CRLF
+
+        c43:missing_yaml_lines: 1/1 under CRLF
+
+        c43:summary_line: 2/2 under CRLF
+
+        db_cli:before_summary: 48/48 under CRLF
+
+        db_cli:last_line: 48/48 under CRLF
+
+        CRLF child stdout verified 52 / 52 including missing_yaml'
+      g-main-572-67-lf: 'c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=1 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:duong
+        CLI: thieu ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land'':
+        KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land\nland_e"'
+      g-main-572-67-crlf: 'c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=1 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:duong
+        CLI: thieu ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land'':
+        KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land\nland_e"'
+      g-main-551-20-lf: 'c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:thieu
+        truong {''vang.yaml''}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_9n6dxbri/kho/vang.yaml''\nland_evidence_nguon:
+        0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: KHÔNG ĐO ĐƯỢC\n"'
+      g-main-551-20-crlf: 'c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=3 "DO:c43_dem_cli_va_thieu_yaml:thieu
+        truong {''vang.yaml''}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_vu0ajq6e/kho/vang.yaml''\nland_evidence_nguon:
+        0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: KHÔNG ĐO ĐƯỢC\n"'
+    scanner_closure:
+      g:main:572:67:
+        id: g:main:572:67
+        rc: 0
+        giet:
+        - c43_dem_cli_va_thieu_yaml
+        hong: []
+        dat: 2
+        assertion: 'DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_2f6oyak0/kho/ops/land'':
+          KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab'
+        phan_hang: GIET
+        stderr_cuoi: ''
+        op: g
+        dong: 572
+        sha256: f70b7800a76bd1eb34370a0e597bf4dd0576e4870aca011d4e3ec8a3d596c342
+      g:main:551:20:
+        id: g:main:551:20
+        rc: 0
+        giet:
+        - c43_dem_cli_va_thieu_yaml
+        hong: []
+        dat: 2
+        assertion: 'DO:c43_dem_cli_va_thieu_yaml:thieu truong {''vang.yaml''}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError:
+          [Errno 2] No such file or directory: ''/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_fgv7vzmq/kho/vang.yaml''
+          land_evidence_ngu'
+        phan_hang: GIET
+        stderr_cuoi: ''
+        op: g
+        dong: 551
+        sha256: 113b0b5b08928dae2d2a1fb89dd19355852254be8a19bb2b267366bc301001a4
+  tuong-duong-co-dau-vao-phan-biet:
+    source: ../dau-vao/ra-luot2/handoff.yaml + ../dau-vao/review2/VERDICT.md §5.4
+    entries:
+    - c2:phan_giai:227:4
+    - j1:kiem_ho_so:358:7
+    - j1:kiem_ho_so:360:11
+    - b:kiem_ho_so:384:15:ve0
+    - j1:kiem_ho_so:385:11
+    - j1:l8:487:11
+    - j1:main:553:11
+    - g:token_nguon:196:29
+    - b:token_nguon:197:30:ve0
+    - b:_la_nguon:212:39:ve0
+    - j1:merged_at:268:11
+    - j1:nap_yaml:310:46
+    - j1:kiem_ho_so:384:15
+    - g:_thoi_diem:249:62
+    - j1:nap_yaml:300:35
+    - j1:kiem_ho_so:345:86
+    - j1:kiem_ho_so:346:15
+    - g:kiem_ho_so:349:46
+    - g:merged_at:265:48
+    - i6:RE_SO_POS:lookaround@0 bo
+    - i6:RE_SO_POS:lookaround@14 bo
+    - i6:RE_SO_POS:lookaround@46 bo
+    call_domains: main CLI; token_nguon(str), _la_nguon(Path,str,Path,Path) including nonexistent tep; phan_giai; nap_yaml
+      standard PyYAML; l8 parsed YAML; RE_SO_POS.findall(str, pos, endpos) as called by test.
+    note: Sửa đúng mô tả miền; không đổi hạng. @0 GIET, @14/@46 TUONG_DUONG; lập luận kế thừa và reviewer2 kiểm cả cửa
+      sổ pos/endpos.
+  phan-hang-ngoai-hop-dong-khong-du-bang-chung:
+    source: ../dau-vao/review2/VERDICT.md §1,2,6; ../dau-vao/ra-luot2/bang-ton-kho.tsv
+    note: F4 đã đóng theo review2; g:kiem_ho_so:335:59 tiếp tục GIET trong 187 ID. 37 NGOAI_HOP_DONG giữ nguyên lập luận/consumer;
+      không có phân hạng mới.
+tra_loi_review1:
+  source: ../dau-vao/review2/VERDICT.md §1
+  F1: Đã đóng theo reviewer2; giữ NGOAI_HOP_DONG, không đo lại thông điệp lỗi trong run này.
+  F2: Đã đóng theo reviewer2; scanner final vẫn GIET.
+  F3: Symlink/dấu cách và F5 CRLF mô phỏng đều xanh; Windows native còn chưa đo.
+  F4: Đã đóng theo reviewer2; scanner final vẫn GIET.
+hint_provenance:
+- finding_id: F5
+  reviewer: claude
+  source: ../dau-vao/review2/VERDICT.md và scripts/c43_crlf.py,c43_duong_tam.py
+  paths:
+  - ops/land_evidence_nguon_test.py
+  da_tai_dan_xuat: true
+  note: Tái hiện trước vá; chọn chuẩn hoá ở ba điểm decode, đo lại ma trận và phản chứng; không chép patch thử rstrip
+    của reviewer.
+additional_distinguishing_input:
+  source: ../dau-vao/ra-luot2/handoff.yaml; review2 §5.4
+  note: Không có đầu vào phân biệt/module defect mới trong run. Giữ findall(str,pos,endpos) và bảng cũ, scanner đo lại
+    đủ187.
+spec_and_base_identity:
+  authoritative_spec: ../dau-vao/dot-b-rang-r2.md theo prompt.snapshot
+  spec_sha256: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+  immutable_acceptance_baseline: 24d624aa0e043119f8998031c6e70a76e8274b28
+  continuation_base: 257b06f31778a5eaebc989a825fca386bfccfa85
+  reviewed_candidate: Chưa có commit mới; bytes c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072 và tree
+    af40b0e5bdc83071a84ff5b9f6de2576eba5f2bc
+  input_hash_validation: 34/34 khớp ../dau-vao.sha256; preflight.json
+  git_spec_probe:
+    rc: 128
+    stdout_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    stderr: 'fatal: path ''ops/specs/dot-b-rang-r2.md'' does not exist in ''decf46703d247441cba3ef86faa0b21ec17ddb5e''
+
+      '
+tra_loi_review2:
+  F5:
+    class_slug: ky-vong-duong-dan-khong-chinh-tac
+    viec_da_lam: Kiểm kê trước sửa 5 đường so dòng, đo CRLF từng đường; sửa 3 nguồn stdout. Không sửa module/scanner.
+    phep_dong:
+      inventory: 187/187 unique IDs; dispositions sum 187; unchanged classification 187/187
+      baseline: 56/56
+      kills: 129/129 DO signals; 0 HONG
+      previous_kills_preserved: 129/129
+      path_mutants: 2/2 GIET in pinned scanner; 4/4 DO under LF/CRLF
+      matrix: 6/6
+      line_paths: 5/5 CRLF
+      negative_line_controls: 8/8
+      R4-02: 4/4
+      old_case_names_and_order: 52/52
+      write_set: 1/1; +169 -0; cap 420
+    bang_chung:
+    - before-checks.json
+    - before-lines.json
+    - after-lines.json
+    - line-counterexamples.json
+    - final-checks.json
+    - kq-187.jsonl
+    scanner_outputs: 'TONG 187 · GIET 129 · SONG_SACH 58 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0
+
+      TAP_CON neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691",
+      "manifest": "bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8", "python": "3.13.18", "test": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"}'
+    chua_do: Windows native M3; chưa tự review/approve.
+  5.4_call_domains: Đã sửa thành RE_SO_POS.findall(str, pos, endpos) trong lop_va_duong_vao.

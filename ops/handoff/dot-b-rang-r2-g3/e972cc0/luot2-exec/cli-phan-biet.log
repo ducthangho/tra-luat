@@ -1,0 +1,12 @@
+=== g:_thoi_diem:249:62 · pre_merge_checks (YAML) mốc chữ số Ả Rập · KHAC=True
+  goc   rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '٢٠٢٦-10-16T03:04Z' sai: Invalid isoformat string: '٢٠٢٦-10-16T03:04+00:00' | stderr ''
+  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '٢٠٢٦-10-16T03:04Z' sai: Invalid isoformat string: '٢٠٢٦-10-16T03:04Z' | stderr ''
+=== g:_thoi_diem:249:62 · readback merged_at chữ số toàn chiều rộng · KHAC=True
+  goc   rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '２０２６-10-16T02:58:26Z' sai: Invalid isoformat string: '２０２６-10-16T02:58:26+00:00' | stderr ''
+  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: mốc '２０２６-10-16T02:58:26Z' sai: Invalid isoformat string: '２０２６-10-16T02:58:26Z' | stderr ''
+=== g:_thoi_diem:249:62 · đối chứng ASCII · KHAC=False
+  goc   rc 1 | ĐỎ ops/land/pr9001-thu-land-evidence.yaml: 1 vi phạm | stderr ''
+  dbien rc 1 | ĐỎ ops/land/pr9001-thu-land-evidence.yaml: 1 vi phạm | stderr ''
+=== g:merged_at:265:48 · readback UTF-8 hỏng · KHAC=False
+  goc   rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: readback-pr-9001.json: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 15: invalid start byte | stderr ''
+  dbien rc 2 | KHÔNG ĐO ĐƯỢC ops/land/pr9001-thu-land-evidence.yaml: readback-pr-9001.json: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 15: invalid start byte | stderr ''

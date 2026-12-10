@@ -1,0 +1,470 @@
+[
+  {
+    "name": "c43-lf-that",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "lf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.3155999183654785,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-lf-that.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-lf-lien_ket",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "lf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.31574583053588867,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-lf-lien_ket.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-lf-co_cach",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "lf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.3157844543457031,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-lf-co_cach.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-crlf-that",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.31574130058288574,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-crlf-that.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-crlf-lien_ket",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.31575703620910645,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-crlf-lien_ket.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-crlf-co_cach",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.36583971977233887,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "c43-crlf-co_cach.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-path-lien_ket",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_duong_tam.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/repo",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.5165951251983643,
+    "output": "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that): rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/lien_ket): rc=0 \n",
+    "log": "c43-path-lien_ket.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "c43-path-co_cach",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_duong_tam.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/repo",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.4664318561553955,
+    "output": "tam chinh tac (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach): rc=0 \ntam qua symlink (/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/co cach): rc=0 \n",
+    "log": "c43-path-co_cach.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "crlf-c41",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c41_truong_cau_truc_va_cli",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 2.6735117435455322,
+    "output": "c41_truong_cau_truc_va_cli · newline=crlf · loi goi module boc=37 · rc=0 ''\n",
+    "log": "crlf-c41.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "crlf-c42",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c42_bien_mau_va_readback",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.9676742553710938,
+    "output": "c42_bien_mau_va_readback · newline=crlf · loi goi module boc=12 · rc=0 ''\n",
+    "log": "crlf-c42.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "crlf-c43",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.31567859649658203,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=0 ''\n",
+    "log": "crlf-c43.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "crlf-c44",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c44_ham_tra_ve_va_l8_tuy_chon",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.16534638404846191,
+    "output": "c44_ham_tra_ve_va_l8_tuy_chon · newline=crlf · loi goi module boc=0 · rc=0 ''\n",
+    "log": "crlf-c44.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "after-lines",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/line_probes.py",
+      "ops/land_evidence_nguon_test.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/after-lines.json"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 3.425553321838379,
+    "output": "c43:first_line_path: 1/1 under CRLF\nc43:missing_yaml_lines: 1/1 under CRLF\nc43:summary_line: 2/2 under CRLF\ndb_cli:before_summary: 48/48 under CRLF\ndb_cli:last_line: 48/48 under CRLF\nCRLF child stdout verified 52 / 52 including missing_yaml\n",
+    "log": "after-lines.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "g-main-572-67-lf",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "lf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {
+      "LAND_EVIDENCE_NGUON_MA": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-572-67.py"
+    },
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.1652994155883789,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=1 · rc=3 \"DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_mvxw9tev/kho/ops/land\\nland_e\"\n",
+    "log": "g-main-572-67-lf.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "g-main-572-67-crlf",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {
+      "LAND_EVIDENCE_NGUON_MA": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-572-67.py"
+    },
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.21534156799316406,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=1 · rc=3 \"DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_rzchvq02/kho/ops/land\\nland_e\"\n",
+    "log": "g-main-572-67-crlf.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "g-main-551-20-lf",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "lf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {
+      "LAND_EVIDENCE_NGUON_MA": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-551-20.py"
+    },
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.26587891578674316,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=lf · loi goi module boc=2 · rc=3 \"DO:c43_dem_cli_va_thieu_yaml:thieu truong {'vang.yaml'}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_9n6dxbri/kho/vang.yaml'\\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\\nTỔNG: KHÔNG ĐO ĐƯỢC\\n\"\n",
+    "log": "g-main-551-20-lf.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "g-main-551-20-crlf",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "ops/land_evidence_nguon_test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "environment_override": {
+      "LAND_EVIDENCE_NGUON_MA": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/mutant-g-main-551-20.py"
+    },
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.2652876377105713,
+    "output": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=2 · rc=3 \"DO:c43_dem_cli_va_thieu_yaml:thieu truong {'vang.yaml'}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_vu0ajq6e/kho/vang.yaml'\\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\\nTỔNG: KHÔNG ĐO ĐƯỢC\\n\"\n",
+    "log": "g-main-551-20-crlf.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "5.5",
+    "command": [
+      "/usr/local/bin/python3",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "F",
+      "ops/land_evidence_nguon_test.py"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.06471467018127441,
+    "output": "All checks passed!\n",
+    "log": "5.5.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "ruff-base",
+    "command": [
+      "/usr/local/bin/python3",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "F",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/base-test.py"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.0648183822631836,
+    "output": "All checks passed!\n",
+    "log": "ruff-base.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "5.6",
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "24d624aa0e043119f8998031c6e70a76e8274b28"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.017583847045898438,
+    "output": "",
+    "log": "5.6.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "numstat",
+    "command": [
+      "git",
+      "diff",
+      "--numstat",
+      "24d624aa0e043119f8998031c6e70a76e8274b28"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 0.03312516212463379,
+    "output": "169\t0\tops/land_evidence_nguon_test.py\n",
+    "log": "numstat.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "5.1",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "ops/land_evidence_nguon_test.py"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 343.18899369239807,
+    "output": "WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14\nTONG: DAT\nCA: 44/44 dat\nDOT BIEN: 145/145 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (2 dot bien)\nTONG: DAT\n",
+    "log": "5.1.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "5.2",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "ops/gate_output_doi_chieu_test.py"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 334.08013558387756,
+    "output": "MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)\nWAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15\nTONG: DAT\nCA: 53/53 dat\nDOT BIEN: 158/158 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (2 dot bien)\nTONG: DAT\n",
+    "log": "5.2.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "5.3",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "ops/land_evidence_nguon.py",
+      "--root",
+      "."
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 8.396937608718872,
+    "output": "MIỄN TRỪ ops/land/plat-x8-land-evidence.yaml (băm khớp ảnh chụp cutover)\nĐẠT ops/land/pr1013-land-evidence-l7-r2-land-evidence.yaml\nĐẠT ops/land/pr1022-windows-local-r1-land-evidence.yaml\n  ghi chú ops/land/pr1023-wp1009-r4-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1023-wp1009-r4-land-evidence.yaml\n  ghi chú ops/land/pr1029-windows-local-r2-land-evidence.yaml: L7 $.assurance_bo_sung_20261030.reviewer_assurance_81: khai DAT lồng bị bỏ qua — khối $.assurance_81 cấp gốc là nguồn duy nhất\n  ghi chú ops/land/pr1029-windows-local-r2-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1029-windows-local-r2-land-evidence.yaml\n  ghi chú ops/land/pr1040-wp1021-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1040-wp1021-land-evidence.yaml\nĐẠT ops/land/pr1041-wp1037-land-evidence.yaml\n  ghi chú ops/land/pr1042-pr1068-cloud-setup-p2-spec-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1042-pr1068-cloud-setup-p2-spec-land-evidence.yaml\n  ghi chú ops/land/pr1046-wp1030-r6-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1046-wp1030-r6-land-evidence.yaml\nĐẠT ops/land/pr1047-wp1045-land-evidence.yaml\n  ghi chú ops/land/pr1048-claude-md-powershell-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1048-claude-md-powershell-land-evidence.yaml\n  ghi chú ops/land/pr1051-wp1006-t27-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1051-wp1006-t27-land-evidence.yaml\n  ghi chú ops/land/pr1055-wp1052-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1055-wp1052-land-evidence.yaml\n  ghi chú ops/land/pr1063-wp1038-r1-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1063-wp1038-r1-land-evidence.yaml\n  ghi chú ops/land/pr1064-windows-local-r3-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1064-windows-local-r3-land-evidence.yaml\n  ghi chú ops/land/pr1065-vm-cap-nhat-cong-cu-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1065-vm-cap-nhat-cong-cu-land-evidence.yaml\n  ghi chú ops/land/pr1073-wp1039-r1-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1073-wp1039-r1-land-evidence.yaml\n  ghi chú ops/land/pr1080-wp1077-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1080-wp1077-land-evidence.yaml\n  ghi chú ops/land/pr1095-pr1101-cloud-setup-p3-p3b-spec-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1095-pr1101-cloud-setup-p3-p3b-spec-land-evidence.yaml\n  ghi chú ops/land/pr1097-wp1078-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1097-wp1078-land-evidence.yaml\n  ghi chú ops/land/pr1100-wp1089-r2-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1100-wp1089-r2-land-evidence.yaml\nĐẠT ops/land/pr1109-spec-ci-lan-luu-tru-land-evidence.yaml\n  ghi chú ops/land/pr1115-wp1079-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1115-wp1079-land-evidence.yaml\n  ghi chú ops/land/pr1118-ghi-so-bo-sung-1065-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1118-ghi-so-bo-sung-1065-land-evidence.yaml\n  ghi chú ops/land/pr1127-wp1120-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1127-wp1120-land-evidence.yaml\n  ghi chú ops/land/pr1128-wp1113-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1128-wp1113-land-evidence.yaml\n  ghi chú ops/land/pr1130-wp1122-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1130-wp1122-land-evidence.yaml\n  ghi chú ops/land/pr1137-wp1134-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1137-wp1134-land-evidence.yaml\n  ghi chú ops/land/pr1138-wp825-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1138-wp825-land-evidence.yaml\n  ghi chú ops/land/pr1141-wp1132-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1141-wp1132-land-evidence.yaml\n  ghi chú ops/land/pr1142-wp1117-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1142-wp1117-land-evidence.yaml\n  ghi chú ops/land/pr1155-wp1143-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1155-wp1143-land-evidence.yaml\n  ghi chú ops/land/pr1192-wp1147-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1192-wp1147-land-evidence.yaml\n  ghi chú ops/land/pr1193-wp1189-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1193-wp1189-land-evidence.yaml\n  ghi chú ops/land/pr1197-wp1099-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1197-wp1099-land-evidence.yaml\n  ghi chú ops/land/pr1198-wp1195-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1198-wp1195-land-evidence.yaml\n  ghi chú ops/land/pr1229-wp1223-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1229-wp1223-land-evidence.yaml\n  ghi chú ops/land/pr1230-wp1224-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1230-wp1224-land-evidence.yaml\n  ghi chú ops/land/pr1231-wp1105-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1231-wp1105-land-evidence.yaml\n  ghi chú ops/land/pr1242-wp1237-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1242-wp1237-land-evidence.yaml\n  ghi chú ops/land/pr1249-wp1240-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1249-wp1240-land-evidence.yaml\n  ghi chú ops/land/pr1258-wp1221-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1258-wp1221-land-evidence.yaml\n  ghi chú ops/land/pr1267-wp1252-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1267-wp1252-land-evidence.yaml\n  ghi chú ops/land/pr1270-wp1179-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1270-wp1179-land-evidence.yaml\n  ghi chú ops/land/pr1277-wp1272-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1277-wp1272-land-evidence.yaml\n  ghi chú ops/land/pr1310-wp1288-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1310-wp1288-land-evidence.yaml\n  ghi chú ops/land/pr1312-giam-hoi-p1-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1312-giam-hoi-p1-land-evidence.yaml\n  ghi chú ops/land/pr1317-giam-hoi-p2-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1317-giam-hoi-p2-land-evidence.yaml\n  ghi chú ops/land/pr1323-wp1265-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1323-wp1265-land-evidence.yaml\n  ghi chú ops/land/pr1328-wp1266-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1328-wp1266-land-evidence.yaml\n  ghi chú ops/land/pr1338-wp1331-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1338-wp1331-land-evidence.yaml\n  ghi chú ops/land/pr1340-wp1315-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1340-wp1315-land-evidence.yaml\n  ghi chú ops/land/pr1341-wp1335-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1341-wp1335-land-evidence.yaml\n  ghi chú ops/land/pr1344-wp1343-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1344-wp1343-land-evidence.yaml\n  ghi chú ops/land/pr1347-wp1345-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1347-wp1345-land-evidence.yaml\n  ghi chú ops/land/pr1348-wp1336-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1348-wp1336-land-evidence.yaml\n  ghi chú ops/land/pr1352-wp1350-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1352-wp1350-land-evidence.yaml\n  ghi chú ops/land/pr1354-wp1353-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1354-wp1353-land-evidence.yaml\n  ghi chú ops/land/pr1358-wp1356-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1358-wp1356-land-evidence.yaml\n  ghi chú ops/land/pr1362-wp1361-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1362-wp1361-land-evidence.yaml\n  ghi chú ops/land/pr1363-wp1342-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1363-wp1342-land-evidence.yaml\n  ghi chú ops/land/pr1366-wp1365-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1366-wp1365-land-evidence.yaml\n  ghi chú ops/land/pr1367-wp1334-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1367-wp1334-land-evidence.yaml\n  ghi chú ops/land/pr1372-wp1371-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1372-wp1371-land-evidence.yaml\n  ghi chú ops/land/pr1376-wp1375-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1376-wp1375-land-evidence.yaml\n  ghi chú ops/land/pr1378-wp1319-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1378-wp1319-land-evidence.yaml\n  ghi chú ops/land/pr1379-wp1326-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1379-wp1326-land-evidence.yaml\n  ghi chú ops/land/pr1382-wp1313-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1382-wp1313-land-evidence.yaml\n  ghi chú ops/land/pr1384-wp1342-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1384-wp1342-land-evidence.yaml\n  ghi chú ops/land/pr1386-wp646-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1386-wp646-land-evidence.yaml\n  ghi chú ops/land/pr1388-wp387-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1388-wp387-land-evidence.yaml\n  ghi chú ops/land/pr1390-wp1342-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1390-wp1342-land-evidence.yaml\n  ghi chú ops/land/pr1392-wp1389-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1392-wp1389-land-evidence.yaml\n  ghi chú ops/land/pr1394-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1394-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1406-wp1404-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1406-wp1404-land-evidence.yaml\n  ghi chú ops/land/pr1407-wp1342-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1407-wp1342-land-evidence.yaml\n  ghi chú ops/land/pr1414-wp387-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1414-wp387-land-evidence.yaml\n  ghi chú ops/land/pr1415-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1415-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1420-wp1342-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1420-wp1342-land-evidence.yaml\n  ghi chú ops/land/pr1421-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1421-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1425-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1425-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1431-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1431-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1441-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1441-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1453-wp433-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr1453-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1467-wp1322-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1467-wp1322-land-evidence.yaml\n  ghi chú ops/land/pr1485-wp433-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1485-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1490-wp433-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1490-wp433-land-evidence.yaml\n  ghi chú ops/land/pr1492-wp1448-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1492-wp1448-land-evidence.yaml\n  ghi chú ops/land/pr1502-wp1236-a-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1502-wp1236-a-land-evidence.yaml\n  ghi chú ops/land/pr1503-r380-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1503-r380-land-evidence.yaml\n  ghi chú ops/land/pr1510-r1509-acl-codex-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1510-r1509-acl-codex-land-evidence.yaml\n  ghi chú ops/land/pr1516-wp1460-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1516-wp1460-land-evidence.yaml\n  ghi chú ops/land/pr1526-wp1236-b-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1526-wp1236-b-land-evidence.yaml\n  ghi chú ops/land/pr1536-wp1494-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1536-wp1494-land-evidence.yaml\n  ghi chú ops/land/pr1543-wp1236-c-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1543-wp1236-c-land-evidence.yaml\n  ghi chú ops/land/pr1565-bo-sinh-bat-bien-land-evidence.yaml: L8v4 miễn trừ (băm khớp ảnh chụp base đợt C)\nĐẠT ops/land/pr1565-bo-sinh-bat-bien-land-evidence.yaml\nMIỄN TRỪ ops/land/pr468-hoso-4-packet-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr477-dung-goi-review-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr478-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr480-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr487-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr489-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMẤT MIỄN TRỪ ops/land/pr491-r358-ghi-so-land-evidence.yaml: băm lệch ảnh chụp cutover — kiểm đủ luật\n  ghi chú ops/land/pr491-r358-ghi-so-land-evidence.yaml: L3 không áp dụng: provenance không có readback PR mang merged_at\nĐẠT ops/land/pr491-r358-ghi-so-land-evidence.yaml\nMIỄN TRỪ ops/land/pr493-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr554-wp541-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr594-wp578-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr621-skill-bai-hoc-land-evidence.yaml (băm khớp ảnh chụp cutover)\n  ghi chú ops/land/pr631-doctrine-rest-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr631-doctrine-rest-land-evidence.yaml\nMIỄN TRỪ ops/land/pr666-wp650-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMẤT MIỄN TRỪ ops/land/pr672-wp574-land-evidence.yaml: băm lệch ảnh chụp cutover — kiểm đủ luật\n  ghi chú ops/land/pr672-wp574-land-evidence.yaml: L3 không áp dụng: provenance không có readback PR mang merged_at\nĐẠT ops/land/pr672-wp574-land-evidence.yaml\nMẤT MIỄN TRỪ ops/land/pr679-wp678-land-evidence.yaml: băm lệch ảnh chụp cutover — kiểm đủ luật\n  ghi chú ops/land/pr679-wp678-land-evidence.yaml: L3 không áp dụng: provenance không có readback PR mang merged_at\n  ghi chú ops/land/pr679-wp678-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr679-wp678-land-evidence.yaml\nMIỄN TRỪ ops/land/pr680-wp676-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr684-wp677-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr689-wp677-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr696-wp668-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr701-wp687-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr703-wp674-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr707-wp705-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr714-wp710-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr718-wp678-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr721-wp698-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr732-wp685-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr759-no-p3-ho-so-land-evidence.yaml (băm khớp ảnh chụp cutover)\nMIỄN TRỪ ops/land/pr765-wp743-land-evidence.yaml (băm khớp ảnh chụp cutover)\nĐẠT ops/land/pr772-wp766-land-evidence.yaml\n  ghi chú ops/land/pr778-wp773-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr778-wp773-land-evidence.yaml\nĐẠT ops/land/pr779-wp775-land-evidence.yaml\n  ghi chú ops/land/pr791-wp782-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr791-wp782-land-evidence.yaml\nĐẠT ops/land/pr792-wp484-land-evidence.yaml\n  ghi chú ops/land/pr793-wp784-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr793-wp784-land-evidence.yaml\nĐẠT ops/land/pr800-wp794-land-evidence.yaml\nĐẠT ops/land/pr801-wp795-land-evidence.yaml\nĐẠT ops/land/pr818-wp788-land-evidence.yaml\nĐẠT ops/land/pr823-wp802-land-evidence.yaml\nĐẠT ops/land/pr832-wp831-land-evidence.yaml\nĐẠT ops/land/pr836-wp812-land-evidence.yaml\nĐẠT ops/land/pr838-wp671-land-evidence.yaml\nĐẠT ops/land/pr846-wp845-land-evidence.yaml\nĐẠT ops/land/pr848-wp744-land-evidence.yaml\nĐẠT ops/land/pr849-wp748-land-evidence.yaml\nĐẠT ops/land/pr851-wp822-land-evidence.yaml\nĐẠT ops/land/pr862-wp748-r21-land-evidence.yaml\n  ghi chú ops/land/pr864-wp858-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr864-wp858-land-evidence.yaml\nĐẠT ops/land/pr866-wp856-land-evidence.yaml\nĐẠT ops/land/pr869-wp748-r22-land-evidence.yaml\n  ghi chú ops/land/pr870-claude-md-bai-hoc-c-land-evidence.yaml: L7 $.cap_nhat_20261026.reviewer_assurance_81: khai DAT lồng bị bỏ qua — khối $.assurance_81 cấp gốc là nguồn duy nhất\n  ghi chú ops/land/pr870-claude-md-bai-hoc-c-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr870-claude-md-bai-hoc-c-land-evidence.yaml\nĐẠT ops/land/pr872-wp871-land-evidence.yaml\nĐẠT ops/land/pr873-wp868-land-evidence.yaml\nĐẠT ops/land/pr877-wp854-land-evidence.yaml\nĐẠT ops/land/pr880-wp878-land-evidence.yaml\n  ghi chú ops/land/pr881-wp852-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr881-wp852-land-evidence.yaml\nĐẠT ops/land/pr882-wp748-r23-land-evidence.yaml\nĐẠT ops/land/pr883-wp879-land-evidence.yaml\nĐẠT ops/land/pr888-wp886-land-evidence.yaml\n  ghi chú ops/land/pr889-claude-md-bai-hoc-c-land-evidence.yaml: L7 $.cap_nhat_20261026.reviewer_assurance_81: khai DAT lồng bị bỏ qua — khối $.assurance_81 cấp gốc là nguồn duy nhất\n  ghi chú ops/land/pr889-claude-md-bai-hoc-c-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr889-claude-md-bai-hoc-c-land-evidence.yaml\nĐẠT ops/land/pr894-wp748-r24-land-evidence.yaml\nĐẠT ops/land/pr895-wp892-land-evidence.yaml\n  ghi chú ops/land/pr896-claude-md-bai-hoc-c-tro-nguon-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr896-claude-md-bai-hoc-c-tro-nguon-land-evidence.yaml\nĐẠT ops/land/pr907-wp906-land-evidence.yaml\nĐẠT ops/land/pr908-no-p3-spec-r4-land-evidence.yaml\nĐẠT ops/land/pr909-wp748-r25-land-evidence.yaml\nĐẠT ops/land/pr913-wp910-land-evidence.yaml\nĐẠT ops/land/pr917-wp910-land-evidence.yaml\n  ghi chú ops/land/pr924-wp923-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr924-wp923-land-evidence.yaml\nĐẠT ops/land/pr926-wp919-land-evidence.yaml\nĐẠT ops/land/pr930-wp752-wp763-land-evidence.yaml\n  ghi chú ops/land/pr931-wp835-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr931-wp835-land-evidence.yaml\nĐẠT ops/land/pr932-wp748-r26-land-evidence.yaml\nĐẠT ops/land/pr933-wp929-land-evidence.yaml\n  ghi chú ops/land/pr945-wp899-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr945-wp899-land-evidence.yaml\n  ghi chú ops/land/pr950-wp834-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr950-wp834-land-evidence.yaml\nĐẠT ops/land/pr957-wp748-r27-land-evidence.yaml\n  ghi chú ops/land/pr963-wp943-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr963-wp943-land-evidence.yaml\nĐẠT ops/land/pr964-wp748-r28-land-evidence.yaml\nĐẠT ops/land/pr969-wp813-land-evidence.yaml\nĐẠT ops/land/pr983-wp923-land-evidence.yaml\nĐẠT ops/land/pr990-wp981-land-evidence.yaml\nĐẠT ops/land/pr991-wp987-land-evidence.yaml\nĐẠT ops/land/pr992-wp923-r3-land-evidence.yaml\nĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml\nĐẠT ops/land/pr995-wp960-land-evidence.yaml\n  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)\nĐẠT ops/land/pr997-wp978-land-evidence.yaml\nland_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182\nTỔNG: ĐẠT\n",
+    "log": "5.3.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  },
+  {
+    "name": "inventory187",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "ops/reviews/wp1236-r10-soan/quet_dot_bien.py",
+      "chay",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/manifest-187.jsonl",
+      "ops/land_evidence_nguon_test.py",
+      "--ra",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/kq-187.jsonl",
+      "--song-song",
+      "4",
+      "--goc",
+      "ops/land_evidence_nguon.py"
+    ],
+    "environment_override": {},
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 1569.555298089981,
+    "output": "SONG c2:phan_giai:227:4 \nSONG j1:kiem_ho_so:358:7 \nSONG d:map_khong_trung:285:39 \nSONG j1:kiem_ho_so:360:11 \nSONG b:kiem_ho_so:384:15:ve0 \nSONG j1:kiem_ho_so:385:11 \nSONG j1:l8:487:11 \nSONG j1:main:553:11 \nSONG g:token_nguon:196:29 \nSONG b:token_nguon:197:30:ve0 \nSONG j1:merged_at:268:11 \nSONG j1:nap_yaml:310:46 \nSONG j1:kiem_ho_so:384:15 \nSONG g:main:533:45 \nSONG g:main:535:59 \nSONG g:duyet:235:69 \nSONG g:_thoi_diem:249:62 \nSONG g:merged_at:274:65 \nSONG j1:nap_yaml:300:35 \nSONG g:kiem_ho_so:328:96 \nSONG g:kiem_ho_so:345:45 \nSONG g:_thoi_diem:252:39 \nSONG g:merged_at:271:40 \nSONG g:merged_at:271:87 \nSONG d:map_khong_trung:288:48 \nSONG g:nap_yaml:304:37 \nSONG g:nap_yaml:307:37 \nSONG g:kiem_ho_so:320:58 \nSONG g:kiem_ho_so:335:72 \nSONG g:kiem_ho_so:342:30 \nSONG j1:kiem_ho_so:345:86 \nSONG j1:kiem_ho_so:346:15 \nSONG g:kiem_ho_so:349:46 \nSONG g:kiem_ho_so:373:24 \nSONG g:kiem_ho_so:386:23 \nSONG g:kiem_ho_so:387:28 \nSONG g:kiem_ho_so:389:24 \nSONG g:kiem_ho_so:400:62 \nSONG g:main:541:16 \nSONG g:merged_at:267:60 \nSONG g:kiem_ho_so:351:32 \nSONG g:kiem_ho_so:356:56 \nSONG g:kiem_ho_so:379:84 \nSONG g:kiem_ho_so:391:51 \nSONG g:kiem_ho_so:393:51 \nSONG g:main:551:66 \nSONG g:merged_at:265:48 \nSONG k1:kiem_ho_so:335:79 \nSONG g:kiem_ho_so:404:31 \nSONG e:kiem_ho_so:335:90 \nSONG g:kiem_ho_so:378:43 \nSONG e:kiem_ho_so:389:114 \nSONG e:kiem_ho_so:379:93 \nSONG e:kiem_ho_so:391:122 \nSONG e:kiem_ho_so:393:132 \nSONG e:kiem_ho_so:378:121 \nSONG i6:RE_SO_POS:lookaround@14 bo \nSONG i6:RE_SO_POS:lookaround@46 bo \nTONG 187 · GIET 129 · SONG_SACH 58 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0\nTAP_CON neo={\"cong_cu\": \"1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c\", \"goc\": \"47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691\", \"manifest\": \"bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8\", \"python\": \"3.13.18\", \"test\": \"c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072\"}\n",
+    "log": "inventory187.log",
+    "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072"
+  }
+]

@@ -1,0 +1,85 @@
+[
+  {
+    "name": "before-c41",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-test.py",
+      "c41_truong_cau_truc_va_cli",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 2.588927984237671,
+    "stdout": "c41_truong_cau_truc_va_cli · newline=crlf · loi goi module boc=37 · rc=0 ''\n",
+    "stderr": "",
+    "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"
+  },
+  {
+    "name": "before-c42",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-test.py",
+      "c42_bien_mau_va_readback",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 1.0917582511901855,
+    "stdout": "c42_bien_mau_va_readback · newline=crlf · loi goi module boc=12 · rc=0 ''\n",
+    "stderr": "",
+    "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"
+  },
+  {
+    "name": "before-c43",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-test.py",
+      "c43_dem_cli_va_thieu_yaml",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 0.21610808372497559,
+    "stdout": "c43_dem_cli_va_thieu_yaml · newline=crlf · loi goi module boc=1 · rc=3 \"DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_l9x59crc/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that/len_cay_l9x59crc/kho/ops/land\\r\\nland_e\"\n",
+    "stderr": "",
+    "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"
+  },
+  {
+    "name": "before-c44",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/c43_crlf.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-test.py",
+      "c44_ham_tra_ve_va_l8_tuy_chon",
+      "crlf",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/tmp/that"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 0.17615866661071777,
+    "stdout": "c44_ham_tra_ve_va_l8_tuy_chon · newline=crlf · loi goi module boc=0 · rc=0 ''\n",
+    "stderr": "",
+    "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"
+  },
+  {
+    "name": "before-lines",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/scripts/line_probes.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-test.py",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec4/ra/before-lines.json"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 3.4829959869384766,
+    "stdout": "c43:first_line_path: 0/1 under CRLF\nc43:missing_yaml_lines: 1/1 under CRLF\nc43:summary_line: 2/2 under CRLF\ndb_cli:before_summary: 48/48 under CRLF\ndb_cli:last_line: 48/48 under CRLF\nCRLF child stdout verified 52 / 52 including missing_yaml\n",
+    "stderr": "",
+    "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1"
+  }
+]

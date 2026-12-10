@@ -1,0 +1,1 @@
+Chuẩn hoá CRLF trước khi kiểm các dòng stdout của CLI

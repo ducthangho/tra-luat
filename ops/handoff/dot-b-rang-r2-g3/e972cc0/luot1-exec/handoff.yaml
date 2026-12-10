@@ -1,0 +1,374 @@
+schema_version: 1
+packet_id: dot-b-rang
+packet_issue: 1570
+revision: 2
+generation: 2
+spec_hash: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+lease_id: dot-b-rang-r2-g2-codex
+review_class: sensitive
+provider: openai_codex
+model_family: null
+execution_surface: codex_cli
+transport: machine
+role: executor
+session_id: 442db2efed174c32bd281aa65c02498f
+identity_source: launcher receipt, các trường provider/execution_surface/transport/run_id; không ghi tên model theo chỉ thị
+base_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+head_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+head_tree: 23a2ac6ad30e16acd36058367738ada9244782b5
+head_parent: f40e2f4885c5f3425504470fcc3355bb1be33ca4
+status: needs_followup
+summary: Đã chốt tập 128 ASCII độc lập ở c37 và phản chứng P1–P4 trong c39; thêm c41–c44 kiểm nhãn/trường cấu trúc, regex,
+  rc CLI, readback và L8v4. TONG GIET 126 · TUONG_DUONG 24 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+changed_paths:
+- ops/land_evidence_nguon_test.py
+candidate:
+  committed: false
+  test_sha256: a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+  patch: candidate.patch
+  patch_sha256: a75e6e9e4206b1b8313cd5ed75d01204deaeea90a0d28ec6becb08f597e70b2b
+  working_diff_numstat: "162\t0\tops/land_evidence_nguon_test.py"
+  head_is_unchanged_base: true
+  commit_message: COMMIT_MSG.txt
+  git_write_failure:
+    command: git fetch ../dau-vao/dot-b-rang-6e5750e.bundle claude/dot-b-rang-r1-g1
+    exit_code: 255
+    stderr: 'error: cannot open ''.git/FETCH_HEAD'': Read-only file system'
+  note: Không cherry-pick được generation 1; không tìm đường vòng ghi .git. Thay đổi mới đang ở working tree. Hai clone timing
+    chỉ phục vụ phép đo, không commit hay vận chuyển refs.
+environment:
+  python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+  python_executable: /usr/local/bin/python3
+  platform: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+  yaml: 6.0.3
+process_environment:
+  PYTHONPATH: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/repo/ops
+  PYTHONDONTWRITEBYTECODE: '1'
+  TMPDIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/tmp
+  core.abbrev: 7 qua GIT_CONFIG_COUNT ở gate; config 7 trong mỗi clone timing
+  repository_is_shallow: 'false'
+ruff_cache_followup:
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/land_evidence_nguon_test.py
+  environment:
+    RUFF_CACHE_DIR: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/ruff-cache
+  exit_code: 0
+  stdout: 'All checks passed!
+
+    '
+  stderr: ''
+  repo_cache_remaining: false
+tests:
+- name: '5.1'
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 402.124
+  evidence: 'WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14
+
+    TONG: DAT
+
+    CA: 44/44 dat
+
+    DOT BIEN: 145/145 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.1.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: '5.2'
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 396.372
+  evidence: 'MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)
+
+    WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15
+
+    TONG: DAT
+
+    CA: 53/53 dat
+
+    DOT BIEN: 158/158 bi giet dung ly do
+
+    TU KIEM PHAN HANG: DAT (2 dot bien)
+
+    TONG: DAT'
+  log: 5.2.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: '5.3'
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  status: passed
+  exit_code: 0
+  wall_seconds: 9.794
+  evidence: 'land_evidence_nguon: 157 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 182
+
+    TỔNG: ĐẠT'
+  log: 5.3.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: '5.5'
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/land_evidence_nguon_test.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.047
+  evidence: 'All checks passed!
+
+    Base: All checks passed!; rc 0; delta F = 0 (ruff-base-result.json).'
+  log: 5.5.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: '5.6'
+  command:
+  - git
+  - diff
+  - --check
+  status: passed
+  exit_code: 0
+  wall_seconds: 0.035
+  evidence: "git diff --check: rc 0, stdout rỗng.\n162\t0\tops/land_evidence_nguon_test.py\nĐây là diff working tree; base...HEAD\
+    \ rỗng vì chưa commit."
+  log: 5.6.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: inventory187
+  command:
+  - python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - chay
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/manifest-187.jsonl
+  - ops/land_evidence_nguon_test.py
+  - --ra
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/kq-187.jsonl
+  - --song-song
+  - '4'
+  - --goc
+  - ops/land_evidence_nguon.py
+  status: passed
+  exit_code: 0
+  wall_seconds: 1858.999
+  evidence: "SONG c2:phan_giai:227:4 \nSONG j1:kiem_ho_so:358:7 \nSONG d:map_khong_trung:285:39 \nSONG j1:kiem_ho_so:360:11\
+    \ \nSONG b:kiem_ho_so:384:15:ve0 \nSONG j1:kiem_ho_so:385:11 \nSONG j1:l8:487:11 \nSONG j1:main:553:11 \nSONG g:token_nguon:196:29\
+    \ \nSONG b:token_nguon:197:30:ve0 \nSONG b:_la_nguon:212:39:ve0 \nSONG j1:merged_at:268:11 \nSONG j1:nap_yaml:310:46 \n\
+    SONG j1:kiem_ho_so:384:15 \nSONG g:main:533:45 \nSONG g:main:535:59 \nSONG g:duyet:235:69 \nSONG g:_thoi_diem:249:62 \n\
+    SONG g:merged_at:274:65 \nSONG j1:nap_yaml:300:35 \nSONG g:kiem_ho_so:328:96 \nSONG g:kiem_ho_so:345:45 \nSONG g:_thoi_diem:252:39\
+    \ \nSONG g:merged_at:271:40 \nSONG g:merged_at:271:87 \nSONG d:map_khong_trung:288:48 \nSONG g:nap_yaml:304:37 \nSONG\
+    \ g:nap_yaml:307:37 \nSONG g:kiem_ho_so:320:58 \nSONG g:kiem_ho_so:335:72 \nSONG g:kiem_ho_so:342:30 \nSONG j1:kiem_ho_so:345:86\
+    \ \nSONG j1:kiem_ho_so:346:15 \nSONG g:kiem_ho_so:349:46 \nSONG g:kiem_ho_so:373:24 \nSONG g:kiem_ho_so:386:23 \nSONG\
+    \ g:kiem_ho_so:387:28 \nSONG g:kiem_ho_so:389:24 \nSONG g:kiem_ho_so:400:62 \nSONG g:main:541:16 \nSONG g:merged_at:267:60\
+    \ \nSONG g:kiem_ho_so:351:32 \nSONG g:kiem_ho_so:356:56 \nSONG g:kiem_ho_so:379:84 \nSONG g:kiem_ho_so:391:51 \nSONG g:kiem_ho_so:393:51\
+    \ \nSONG g:main:551:66 \nSONG g:merged_at:265:48 \nSONG g:kiem_ho_so:335:59 \nSONG k1:kiem_ho_so:335:79 \nSONG g:kiem_ho_so:404:31\
+    \ \nSONG e:kiem_ho_so:335:90 \nSONG g:kiem_ho_so:378:43 \nSONG e:kiem_ho_so:389:114 \nSONG e:kiem_ho_so:379:93 \nSONG\
+    \ e:kiem_ho_so:391:122 \nSONG e:kiem_ho_so:393:132 \nSONG e:kiem_ho_so:378:121 \nSONG i6:RE_SO_POS:lookaround@0 bo \n\
+    SONG i6:RE_SO_POS:lookaround@14 bo \nSONG i6:RE_SO_POS:lookaround@46 bo \nTONG 187 · GIET 126 · SONG_SACH 61 · CHI_LOI_VO_CAN\
+    \ 0 · LOI_CHAY 0\nTAP_CON neo={\"cong_cu\": \"1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c\", \"goc\"\
+    : \"47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691\", \"manifest\": \"bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8\"\
+    , \"python\": \"3.13.18\", \"test\": \"a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f\"}"
+  log: inventory187.log
+  scope: uncommitted working-file snapshot a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+- name: R4-02 P1–P4
+  status: passed
+  exit_code: 0
+  evidence: 'P1/P2/P3: rc 3, DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii:, 0 ô. P4: rc 0, 648 ô. Cùng đường nap_sua,
+    neo đúng một lần.'
+  log: phan-chung-r4.json
+- name: '§4 thời gian: ba cặp xen kẽ, cùng Linux, hai clone đầy đủ dựng trong một lệnh'
+  status: passed
+  evidence:
+    deltas_seconds:
+    - 4.960618019104004
+    - -13.04106092453003
+    - 8.124467849731445
+    median_delta_seconds: 4.960618019104004
+    max_delta_seconds: 8.124467849731445
+    within_threshold: true
+    scope: same-host full clones built together; candidate file snapshot is uncommitted because original .git is read-only
+  samples:
+  - pair: 1
+    side: base
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-base
+    exit_code: 0
+    wall_seconds: 361.82689809799194
+    test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+  - pair: 1
+    side: candidate
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-candidate
+    exit_code: 0
+    wall_seconds: 366.78751611709595
+    test_sha256: a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+  - pair: 2
+    side: candidate
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-candidate
+    exit_code: 0
+    wall_seconds: 358.4139084815979
+    test_sha256: a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+  - pair: 2
+    side: base
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-base
+    exit_code: 0
+    wall_seconds: 371.45496940612793
+    test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+  - pair: 3
+    side: base
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-base
+    exit_code: 0
+    wall_seconds: 356.3377640247345
+    test_sha256: f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29
+  - pair: 3
+    side: candidate
+    command:
+    - python3
+    - -B
+    - ops/land_evidence_nguon_test.py
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec2/ra/timing-candidate
+    exit_code: 0
+    wall_seconds: 364.46223187446594
+    test_sha256: a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+  logs: timing-{1,2,3}-{base,candidate}.log
+  setup: timing-setup.json
+- name: §5.8 bảng 187 ID
+  status: passed
+  evidence: TONG GIET 126 · TUONG_DUONG 24 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+  log: bang-ton-kho.tsv
+- name: §5.4 python scripts/tl.py --selftest
+  status: not_run
+  evidence: Định nghĩa xong của prompt.snapshot chỉ giao executor bước 1,2,3,5,6 và manifest con 187. Bước 4 còn cần điều
+    phối đo trên SHA đã commit.
+- name: §5.7 luật 9 đủ 695, hai vế độc lập; 508 GIET base không hồi quy
+  status: not_run
+  evidence: Prompt cấm executor chạy đủ 695; điều phối đo lại độc lập. Lượt này chỉ quét đủ manifest con 187, không chứng
+    nhận 508 ID ngoài tồn kho.
+- name: Windows local ADR-0060 M3
+  status: not_run
+  evidence: Chưa đo Windows; điều phối phân loại M3 theo diff và chạy base/head khi required.
+- name: ci-dot-bien-du.yml ADR-0060 M9 và CI exact SHA
+  status: not_run
+  evidence: Chưa có commit mới/push; điều phối gọi trên SHA ứng viên.
+test_selection:
+  gate_tier: T2
+  selector_policy_sha: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+  tested_sha: null
+  checkout_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+  tested_file_sha256: a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f
+  selected_groups:
+  - dac_ta_5.1
+  - dac_ta_5.2
+  - dac_ta_5.3
+  - dac_ta_5.5
+  - dac_ta_5.6
+  - ton_kho_187
+  - R4-02
+  - thoi_gian_3_cap
+  full_fallback_reason: 'Sandbox .git read-only: evidence neo exact byte snapshot, chưa phải bằng chứng cho commit mới.'
+inventory:
+  manifest_parent_sha256: a4ed8c0ef485c295387268ce1a7b3c38cb6f309ae1717eb77a0292e088210452
+  manifest_subset_sha256: bbf7e232638cffd98d74cc4b94a29cc087f55714c358d27f5cd437a616a1e6e8
+  scanner_sha256: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+  empty_regression_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  module_sha256: 47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691
+  base_classes:
+    SONG: 172
+    VO_CAN: 15
+  head_snapshot_classes:
+    GIET: 126
+    SONG: 61
+    VO_CAN: 0
+    LOI_CHAY: 0
+  dispositions:
+    counts:
+      TUONG_DUONG: 24
+      GIET: 126
+      NGOAI_HOP_DONG: 37
+    total: 187
+    summary: TONG GIET 126 · TUONG_DUONG 24 · NGOAI_HOP_DONG 37 · CHO_QUYET_DINH 0 · cong 187
+    scanner_counts:
+      SONG: 61
+      GIET: 126
+  baseline_identity: 'preflight.json: năm blob không đổi từ f40e2f4 tới base thi công'
+  equivalence_proofs: 'equivalence-rationale.json: từng ID đã đọc lại trên r2; equivalence-probes.json chỉ là phép thử hỗ
+    trợ, không thay chứng minh'
+  owner_exceptions:
+  - d:map_khong_trung:285:39
+  - d:map_khong_trung:288:48
+  owner_authority: https://github.com/ducthangho/tra-luat/issues/1570#issuecomment-7369346576
+  outside_contract_evidence: Mỗi dòng NGOAI_HOP_DONG ở bang-ton-kho.tsv ghi output trước/sau, nối diagnostic-pairs.jsonl và
+    bang-consumer.tsv (từng consumer, lý do không đọc phần đổi). Hai ID đổi tên khóa merged_at/thuc_thi đã thêm ca và được
+    GIET; không xếp ngoài hợp đồng.
+  consumer_search:
+    command: rg -n --hidden -g '!.git/**' -g '!.codex/**' -g '!*.enc' -g '!*token*' -g '!*cookie*' -g '!credentials*' 'land_evidence_nguon|land-evidence-nguon'
+      .
+    exit_code: 0
+    matched_lines: 2329
+    matched_files: 791
+    code_paths: 91
+    raw_search_sha256: d7de7f4eab9c4031b75c1cce1b3aad6e19c8763d2868ba35aadcecfbaa147951
+    retained: bang-consumer.tsv lists every matching code path, plus required protocol/workflows; raw archival prose not retained
+    limitations: Literal reference search cannot prove absence of a dynamically constructed import or arbitrary external consumer;
+      no such consumer identified in inspected current callers.
+  no_pending_module_defect_identified: true
+remaining_work:
+- Điều phối commit đúng bytes test có băm a5f50954… bằng COMMIT_MSG.txt, ghi SHA/tree mới và kiểm cây sạch; mọi admission/review
+  phải neo SHA mới.
+- Đo §5.4 selftest và §5.7 đầy đủ 695 trên base/head độc lập, kiểm không GIET→hạng khác.
+- Review offline độc lập, chỉ đọc, đúng provider theo Packet; executor chưa review/approve.
+- Windows local theo ADR-0060 M3 và ci-dot-bien-du.yml/CI exact SHA do điều phối thực hiện.
+- Audit uỷ quyền, M6/M7 và thao tác land theo authority của điều phối/chủ kho.
+lech_chi_thi:
+- 'Fallback được prompt cho phép: .git read-only, không tạo commit/cây sạch. HEAD/tree ở trên vẫn là base, tests đo working-file
+  snapshot; không gọi đây là SHA ứng viên đã commit.'
+- Số dòng +162/−0 là diff working tree; git diff base...HEAD hiện rỗng. Điều phối phải đo lại committed diff sau khi commit.
+- Ruff tự tạo cache bỏ qua bởi Git tại .ruff_cache trong lượt đầu. Cache do lượt này tạo đã chuyển ra ../ra/ruff-cache; không
+  còn output ngoài write set trong repo. Phép Ruff cuối dùng RUFF_CACHE_DIR=../ra/ruff-cache.
+superseded_evidence: 'superseded-f3b2e042/: lượt gate cũ trước hai chốt khóa YAML; inventory cũ bị ngắt rc 130. Không dùng
+  để chứng nhận snapshot cuối. probe-new.jsonl là T0 hỗ trợ trong lúc phát triển, không phải số nghiệm thu.'
+next_role: coordinator
+manual_next_action: Kiểm băm file/patch, commit đúng cây bằng COMMIT_MSG.txt trong môi trường được ghi .git, ghi SHA/tree,
+  rồi gọi reviewer độc lập và các gate còn thiếu.
+copyable_prompt: null
+failure:
+  fingerprint: git-fetch-read-only-FETCH_HEAD
+  category: sandbox_read_only_git_allowed_fallback
+successors: []

@@ -1,0 +1,138 @@
+{
+  "none_comparison": [
+    {
+      "type": "NoneType",
+      "is_none": true,
+      "eq_none": true,
+      "same": true
+    },
+    {
+      "type": "dict",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "list",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "str",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "int",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "int",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "float",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "float",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "bool",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "bool",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "date",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "datetime",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "PosixPath",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "ScalarNode",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "MappingNode",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    },
+    {
+      "type": "SequenceNode",
+      "is_none": false,
+      "eq_none": false,
+      "same": true
+    }
+  ],
+  "yaml_node_eq": {
+    "Node": false,
+    "ScalarNode": false,
+    "MappingNode": false,
+    "SequenceNode": false
+  },
+  "codec": {
+    "original": "utf-8",
+    "mutant": "utf-8",
+    "same_object": true
+  },
+  "iso": [
+    {
+      "s": "2026-10-16T03:04Z",
+      "equal": true
+    },
+    {
+      "s": "2026-10-16t03:04:05.123z",
+      "equal": true
+    },
+    {
+      "s": "2026-10-16 03:04+02:00",
+      "equal": true
+    },
+    {
+      "s": "2026-10-16T03:04",
+      "equal": true
+    }
+  ],
+  "lookarounds": {
+    "samples": 7817,
+    "equal": [
+      true,
+      true,
+      true
+    ]
+  },
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+}

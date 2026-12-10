@@ -1,0 +1,33 @@
+{
+  "test_sha256": "c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072",
+  "results": [
+    {
+      "label": "P1",
+      "case": "c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong",
+      "case_rc": 3,
+      "cells": 0,
+      "diagnostic": "DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F"
+    },
+    {
+      "label": "P2",
+      "case": "c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong",
+      "case_rc": 3,
+      "cells": 0,
+      "diagnostic": "DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F"
+    },
+    {
+      "label": "P3",
+      "case": "c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong",
+      "case_rc": 3,
+      "cells": 0,
+      "diagnostic": "DO:c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong:mien_ascii: phai du 128 gia tri U+0000..U+007F"
+    },
+    {
+      "label": "P4",
+      "case": "c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong",
+      "case_rc": 0,
+      "cells": 648,
+      "diagnostic": ""
+    }
+  ]
+}

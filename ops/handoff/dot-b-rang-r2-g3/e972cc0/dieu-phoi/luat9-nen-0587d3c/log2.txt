@@ -1,0 +1,69 @@
+SONG g:kiem_ho_so:328:69 
+SONG g:kiem_ho_so:328:96 
+SONG g:kiem_ho_so:345:17 
+SONG g:kiem_ho_so:345:23 
+SONG g:kiem_ho_so:345:45 
+VO_CAN b:kiem_ho_so:345:86:ve0 HONG c01_l1_luot1_mergeable_clean_khong_nguon HONG:c01_l1_luot1_mergeable_clean_khong_nguon:AttributeError: 'NoneType' o
+SONG b:kiem_ho_so:345:86:ve1 
+VO_CAN b:kiem_ho_so:346:15:ve0 HONG c01_l1_luot1_mergeable_clean_khong_nguon HONG:c01_l1_luot1_mergeable_clean_khong_nguon:AttributeError: 'NoneType' o
+SONG b:kiem_ho_so:346:15:ve1 
+SONG a2:kiem_ho_so:353:29 
+SONG g:kiem_ho_so:361:23 
+SONG a2:kiem_ho_so:363:56 
+SONG e:main:550:17 
+SONG g:main:572:16 
+SONG g:main:572:67 
+VO_CAN e:phan_giai:222:28 HONG c02_l1_glob_va_thu_muc HONG:c02_l1_glob_va_thu_muc:IndexError: list index out of range
+SONG g:_thoi_diem:252:28 
+SONG g:_thoi_diem:252:39 
+SONG a2:merged_at:0:0:bo_if0 
+SONG g:merged_at:271:40 
+SONG g:merged_at:271:87 
+SONG d:map_khong_trung:288:48 
+SONG g:nap_yaml:304:37 
+SONG g:nap_yaml:307:37 
+SONG g:kiem_ho_so:320:28 
+SONG g:kiem_ho_so:320:58 
+SONG a2:kiem_ho_so:329:29 
+SONG g:kiem_ho_so:334:30 
+SONG g:kiem_ho_so:335:72 
+SONG g:kiem_ho_so:342:24 
+SONG g:kiem_ho_so:342:30 
+SONG j1:kiem_ho_so:345:86 
+SONG j1:kiem_ho_so:346:15 
+SONG g:kiem_ho_so:349:46 
+SONG g:kiem_ho_so:349:55 
+SONG k2:kiem_ho_so:353:81 
+SONG g:kiem_ho_so:373:24 
+SONG g:kiem_ho_so:386:23 
+SONG g:kiem_ho_so:387:28 
+SONG g:kiem_ho_so:389:24 
+SONG g:kiem_ho_so:400:62 
+SONG g:main:541:16 
+SONG g:main:541:56 
+SONG g:main:575:34 
+SONG g:duyet:241:22 
+SONG i7:merged_at:261:54 
+SONG g:merged_at:267:40 
+SONG g:merged_at:267:60 
+SONG g:kiem_ho_so:329:29 
+SONG a2:kiem_ho_so:335:34 
+SONG b:kiem_ho_so:341:29:ve0 
+SONG b:kiem_ho_so:341:29:ve1 
+SONG g:kiem_ho_so:351:32 
+SONG g:kiem_ho_so:353:95 
+SONG g:kiem_ho_so:356:28 
+SONG g:kiem_ho_so:356:34 
+SONG g:kiem_ho_so:356:56 
+SONG g:kiem_ho_so:365:40 
+SONG g:kiem_ho_so:365:62 
+SONG b:kiem_ho_so:377:24:ve0 
+SONG g:kiem_ho_so:379:21 
+SONG g:kiem_ho_so:379:27 
+SONG g:kiem_ho_so:379:84 
+SONG g:kiem_ho_so:391:51 
+SONG g:kiem_ho_so:393:51 
+VO_CAN b:kiem_ho_so:394:48:ve0 HONG c17_l7_khai_dat_phai_do_thuc_thi HONG:c17_l7_khai_dat_phai_do_thuc_thi:KeyError: 'model'
+SONG g:main:551:20 
+TONG 139 · GIET 72 · SONG_SACH 63 · CHI_LOI_VO_CAN 4 · LOI_CHAY 0
+TAP_CON neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691", "manifest": "13f820f2aedea72e6e8396f26de1ffe39240efd0e084648ebdb23e6290ce0826", "python": "3.13.18", "test": "f4731a60d875132ca70eaaa676cf21be7175f91c331baccaec27c4fabba4ef29"}

@@ -1,0 +1,81 @@
+candidate_sha: 51a8a1bc196d813c6cebe10c75dd886ccbec2a29
+at: '2026-12-03T12:51:56.389689+00:00'
+lop_va_duong_vao:
+  tuong-duong-co-dau-vao-phan-biet:
+    scope: 22 ID; exclude exactly two owner exceptions
+    entries:
+    - c2:phan_giai:227:4
+    - j1:kiem_ho_so:358:7
+    - j1:kiem_ho_so:360:11
+    - b:kiem_ho_so:384:15:ve0
+    - j1:kiem_ho_so:385:11
+    - j1:l8:487:11
+    - j1:main:553:11
+    - g:token_nguon:196:29
+    - b:token_nguon:197:30:ve0
+    - b:_la_nguon:212:39:ve0
+    - j1:merged_at:268:11
+    - j1:nap_yaml:310:46
+    - j1:kiem_ho_so:384:15
+    - g:_thoi_diem:249:62
+    - j1:nap_yaml:300:35
+    - j1:kiem_ho_so:345:86
+    - j1:kiem_ho_so:346:15
+    - g:kiem_ho_so:349:46
+    - g:merged_at:265:48
+    - i6:RE_SO_POS:lookaround@0 bo
+    - i6:RE_SO_POS:lookaround@14 bo
+    - i6:RE_SO_POS:lookaround@46 bo
+    call_domains: main CLI; token_nguon(str), _la_nguon(Path,str,Path,Path) including
+      nonexistent tep; phan_giai; nap_yaml standard PyYAML; l8 parsed YAML; RE_SO_POS.findall(str)
+      as called by test.
+  ky-vong-duong-dan-khong-chinh-tac:
+    entries:
+    - 'c43 --root empty scan: str(goc / ops/land), db_tu whitespace split'
+    - 'c43 --tep vang.yaml: relative path token'
+    - 'c44 phan_giai *.txt: Path comparison pv/a.txt, no absolute stdout'
+    - 'c44 _la_nguon/_trong_goc: booleans only'
+    - 'c41/c42 db_cli: relative YAML/file tokens only'
+    all_absolute_output_expectations:
+    - c43 --root empty scan
+  phan-hang-ngoai-hop-dong-khong-du-bang-chung:
+    entries:
+    - g:main:533:45
+    - g:main:535:59
+    - g:duyet:235:69
+    - g:merged_at:274:65
+    - g:kiem_ho_so:328:96
+    - g:kiem_ho_so:345:45
+    - g:_thoi_diem:252:39
+    - g:merged_at:271:40
+    - g:merged_at:271:87
+    - g:nap_yaml:304:37
+    - g:nap_yaml:307:37
+    - g:kiem_ho_so:320:58
+    - g:kiem_ho_so:335:72
+    - g:kiem_ho_so:342:30
+    - g:kiem_ho_so:373:24
+    - g:kiem_ho_so:386:23
+    - g:kiem_ho_so:387:28
+    - g:kiem_ho_so:389:24
+    - g:kiem_ho_so:400:62
+    - g:main:541:16
+    - g:merged_at:267:60
+    - g:kiem_ho_so:351:32
+    - g:kiem_ho_so:356:56
+    - g:kiem_ho_so:379:84
+    - g:kiem_ho_so:391:51
+    - g:kiem_ho_so:393:51
+    - g:main:551:66
+    - g:kiem_ho_so:335:59
+    - k1:kiem_ho_so:335:79
+    - g:kiem_ho_so:404:31
+    - e:kiem_ho_so:335:90
+    - g:kiem_ho_so:378:43
+    - e:kiem_ho_so:389:114
+    - e:kiem_ho_so:379:93
+    - e:kiem_ho_so:391:122
+    - e:kiem_ho_so:393:132
+    - e:kiem_ho_so:378:121
+    required_scan: labels; rc; paths; YAML keys; counts; structured field values including
+      empty token list

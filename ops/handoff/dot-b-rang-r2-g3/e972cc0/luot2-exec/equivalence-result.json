@@ -1,0 +1,13 @@
+{
+  "name": "equivalence",
+  "command": [
+    "python3",
+    "-B",
+    "../ra/scripts/equivalence_probes.py"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 11.86562967300415,
+  "test_sha256": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1",
+  "test_sha256_after": "86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1",
+  "log": "equivalence.log"
+}

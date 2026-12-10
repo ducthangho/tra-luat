@@ -1,0 +1,100 @@
+[
+  {
+    "id": "b:_la_nguon:212:39:ve0",
+    "case": "c44_ham_tra_ve_va_l8_tuy_chon",
+    "variant": "original",
+    "rc": 0,
+    "output": "\n"
+  },
+  {
+    "id": "b:_la_nguon:212:39:ve0",
+    "case": "c44_ham_tra_ve_va_l8_tuy_chon",
+    "variant": "mutant",
+    "rc": 3,
+    "output": "DO:c44_ham_tra_ve_va_l8_tuy_chon:nguon tep voi ho so duoi tep\n"
+  },
+  {
+    "id": "g:kiem_ho_so:335:59",
+    "case": "c41_truong_cau_truc_va_cli",
+    "variant": "original",
+    "rc": 0,
+    "output": "\n"
+  },
+  {
+    "id": "g:kiem_ho_so:335:59",
+    "case": "c41_truong_cau_truc_va_cli",
+    "variant": "mutant",
+    "rc": 3,
+    "output": "DO:c41_truong_cau_truc_va_cli:truong danh sach nguon rong\n"
+  },
+  {
+    "id": "i6:RE_SO_POS:lookaround@0 bo",
+    "case": "c42_bien_mau_va_readback",
+    "variant": "original",
+    "rc": 0,
+    "output": "\n"
+  },
+  {
+    "id": "i6:RE_SO_POS:lookaround@0 bo",
+    "case": "c42_bien_mau_va_readback",
+    "variant": "mutant",
+    "rc": 3,
+    "output": "DO:c42_bien_mau_va_readback:bien so positive khi bat dau giua day: '11/1'\n"
+  },
+  {
+    "id": "g:main:551:20",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "original",
+    "rc": 0,
+    "output": "\n"
+  },
+  {
+    "id": "g:main:551:20",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "mutant",
+    "rc": 3,
+    "output": "DO:c43_dem_cli_va_thieu_yaml:thieu truong {'vang.yaml'}: KHÔNG ĐO ĐƯỢC ~vang.yaml: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/len_cay_ylb7ba6c/kho/vang.yaml'\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 1\nTỔNG: KHÔNG ĐO ĐƯỢC\n\n"
+  },
+  {
+    "id": "g:main:572:67",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "original",
+    "rc": 0,
+    "output": "\n"
+  },
+  {
+    "id": "g:main:572:67",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "mutant",
+    "rc": 3,
+    "output": "DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/len_cay_rz54up_z/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới ~/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/len_cay_rz54up_z/kho/ops/land\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 0\nTỔNG: KHÔNG ĐO ĐƯỢC\n\n"
+  },
+  {
+    "id": "F3-symlink",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "original",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "id": "F3-symlink",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "test-regression",
+    "rc": 3,
+    "output": "DO:c43_dem_cli_va_thieu_yaml:duong CLI: thieu '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/lien_ket/len_cay_1mn1csvi/kho/ops/land': KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/that/len_cay_1mn1csvi/kho/ops/land\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 0\nTỔNG: KHÔNG ĐO ĐƯỢC\n"
+  },
+  {
+    "id": "F3-space",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "original",
+    "rc": 0,
+    "output": ""
+  },
+  {
+    "id": "F3-space",
+    "case": "c43_dem_cli_va_thieu_yaml",
+    "variant": "test-regression",
+    "rc": 3,
+    "output": "DO:c43_dem_cli_va_thieu_yaml:thieu truong {'/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/co cach/len_cay_b8bkto_e/kho/ops/land'}: KHÔNG ĐO ĐƯỢC: không thấy hồ sơ *-land-evidence.yaml nào dưới /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/review1570/exec3/ra/tmp/co cach/len_cay_b8bkto_e/kho/ops/land\nland_evidence_nguon: 0 ĐẠT · 0/0 miễn trừ (băm khớp) · 0 vi phạm · 1 KHÔNG ĐO ĐƯỢC · tổng 0\nTỔNG: KHÔNG ĐO ĐƯỢC\n"
+  }
+]

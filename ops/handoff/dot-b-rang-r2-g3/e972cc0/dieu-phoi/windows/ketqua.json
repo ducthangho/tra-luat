@@ -1,0 +1,139 @@
+{
+ "phien": "session_015Gtxraj8uybNKhrrYZSKtB",
+ "may": "DESKTOP-T9R33P2",
+ "python": "3.12.10",
+ "python_exe": "C:\\Program Files\\Python312\\python.exe",
+ "tmp": "C:\\Users\\ThangHD\\AppData\\Local\\Temp",
+ "bat_dau": "2026-12-10T14:35:08Z",
+ "ve": {
+  "nen": {
+   "head": "0587d3c5656ab32fd494bb92cd9d0db3a1475193",
+   "tree": "d31f1cbc41ba2b639fea179f0c0d5c1e7205b430",
+   "ban_truoc": 0,
+   "ban_sau": 0
+  },
+  "ung": {
+   "head": "e972cc04361c02c586a50448b5c9ddb763ade537",
+   "tree": "f69103a3b9c0191da019a5633f68f24e8f6ee2d5",
+   "ban_truoc": 0,
+   "ban_sau": 0
+  }
+ },
+ "luot": [
+  {
+   "bo": "land_evidence_nguon_test",
+   "ve": "nen",
+   "lenh": "python -u -B ops/land_evidence_nguon_test.py",
+   "rc": 0,
+   "giay": 706.2,
+   "bat_dau": "2026-12-10T14:35:08Z",
+   "ket_thuc": "2026-12-10T14:46:54Z",
+   "duoi_log": [
+    "WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14",
+    "TONG: DAT",
+    "CA: 40/40 dat",
+    "DOT BIEN: 145/145 bi giet dung ly do",
+    "TU KIEM PHAN HANG: DAT (2 dot bien)",
+    "TONG: DAT"
+   ],
+   "khoa": "nhip tim 2026-12-10T14:46:54Z"
+  },
+  {
+   "bo": "land_evidence_nguon_test",
+   "ve": "ung",
+   "lenh": "python -u -B ops/land_evidence_nguon_test.py",
+   "rc": 0,
+   "giay": 663.9,
+   "bat_dau": "2026-12-10T14:46:54Z",
+   "ket_thuc": "2026-12-10T14:57:58Z",
+   "duoi_log": [
+    "WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14",
+    "TONG: DAT",
+    "CA: 44/44 dat",
+    "DOT BIEN: 145/145 bi giet dung ly do",
+    "TU KIEM PHAN HANG: DAT (2 dot bien)",
+    "TONG: DAT"
+   ],
+   "khoa": "nhip tim 2026-12-10T14:57:58Z"
+  },
+  {
+   "bo": "gate_output_doi_chieu_test",
+   "ve": "nen",
+   "lenh": "python -u -B ops/gate_output_doi_chieu_test.py",
+   "rc": 0,
+   "giay": 711.4,
+   "bat_dau": "2026-12-10T14:57:58Z",
+   "ket_thuc": "2026-12-10T15:09:49Z",
+   "duoi_log": [
+    "MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)",
+    "WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15",
+    "TONG: DAT",
+    "CA: 82/82 dat",
+    "DOT BIEN: 247/247 bi giet dung ly do",
+    "TU KIEM PHAN HANG: DAT (2 dot bien)",
+    "TONG: DAT"
+   ],
+   "khoa": "nhip tim 2026-12-10T15:09:49Z"
+  },
+  {
+   "bo": "gate_output_doi_chieu_test",
+   "ve": "ung",
+   "lenh": "python -u -B ops/gate_output_doi_chieu_test.py",
+   "rc": 0,
+   "giay": 724.0,
+   "bat_dau": "2026-12-10T15:09:49Z",
+   "ket_thuc": "2026-12-10T15:21:53Z",
+   "duoi_log": [
+    "MOC_GATE_OUTPUT: passed (11/11 job co dau hieu duong)",
+    "WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15",
+    "TONG: DAT",
+    "CA: 82/82 dat",
+    "DOT BIEN: 247/247 bi giet dung ly do",
+    "TU KIEM PHAN HANG: DAT (2 dot bien)",
+    "TONG: DAT"
+   ],
+   "khoa": "nhip tim 2026-12-10T15:21:53Z"
+  },
+  {
+   "bo": "land_evidence_nguon",
+   "ve": "nen",
+   "lenh": "python -u -B ops/land_evidence_nguon.py --root .",
+   "rc": 0,
+   "giay": 35.4,
+   "bat_dau": "2026-12-10T15:21:53Z",
+   "ket_thuc": "2026-12-10T15:22:29Z",
+   "duoi_log": [
+    "ĐẠT ops/land/pr991-wp987-land-evidence.yaml",
+    "ĐẠT ops/land/pr992-wp923-r3-land-evidence.yaml",
+    "ĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml",
+    "ĐẠT ops/land/pr995-wp960-land-evidence.yaml",
+    "  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)",
+    "ĐẠT ops/land/pr997-wp978-land-evidence.yaml",
+    "land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186",
+    "TỔNG: ĐẠT"
+   ],
+   "khoa": "nhip tim 2026-12-10T15:22:29Z"
+  },
+  {
+   "bo": "land_evidence_nguon",
+   "ve": "ung",
+   "lenh": "python -u -B ops/land_evidence_nguon.py --root .",
+   "rc": 0,
+   "giay": 28.0,
+   "bat_dau": "2026-12-10T15:22:29Z",
+   "ket_thuc": "2026-12-10T15:22:57Z",
+   "duoi_log": [
+    "ĐẠT ops/land/pr991-wp987-land-evidence.yaml",
+    "ĐẠT ops/land/pr992-wp923-r3-land-evidence.yaml",
+    "ĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml",
+    "ĐẠT ops/land/pr995-wp960-land-evidence.yaml",
+    "  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)",
+    "ĐẠT ops/land/pr997-wp978-land-evidence.yaml",
+    "land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186",
+    "TỔNG: ĐẠT"
+   ],
+   "khoa": "nhip tim 2026-12-10T15:22:57Z"
+  }
+ ],
+ "ket_thuc": "2026-12-10T15:22:57Z"
+}

@@ -1,0 +1,35 @@
+2026-12-10T14:33:25Z 5.1 nen rc=0
+2026-12-10T14:39:48Z 5.2 nen rc=0
+2026-12-10T14:39:57Z 5.3 nen rc=0
+2026-12-10T14:39:57Z 5.5 nen rc=0
+2026-12-10T14:45:09Z 5.1 sau rc=0
+2026-12-10T14:52:06Z 5.2 sau rc=0
+2026-12-10T14:52:15Z 5.3 sau rc=0
+2026-12-10T14:52:15Z 5.5 sau rc=0
+2026-12-10T14:56:38Z luat9 sau khuc 0 rc=0
+2026-12-10T15:06:08Z luat9 sau khuc 1 rc=0
+2026-12-10T15:17:20Z TIEP CHUOI (chuoi2) sau khoi dong lai phien
+2026-12-10T15:32:58Z luat9 sau khuc 2 phan 0 rc=0
+2026-12-10T15:39:14Z luat9 sau khuc 2 phan 1 rc=0
+2026-12-10T15:44:59Z luat9 sau khuc 2 phan 2 rc=0
+2026-12-10T15:50:38Z luat9 sau khuc 3 phan 0 rc=0
+2026-12-10T15:53:15Z luat9 sau khuc 3 phan 1 rc=0
+2026-12-10T15:56:58Z luat9 sau khuc 3 phan 2 rc=0
+2026-12-10T16:00:46Z luat9 sau khuc 4 phan 0 rc=0
+2026-12-10T16:03:55Z luat9 sau khuc 4 phan 1 rc=0
+2026-12-10T16:06:25Z luat9 sau khuc 4 phan 2 rc=0
+2026-12-10T16:10:04Z luat9 nen khuc 0 phan 0 rc=0
+2026-12-10T16:14:03Z luat9 nen khuc 0 phan 1 rc=0
+2026-12-10T16:18:45Z luat9 nen khuc 0 phan 2 rc=0
+2026-12-10T16:25:40Z luat9 nen khuc 1 phan 0 rc=0
+2026-12-10T16:29:15Z luat9 nen khuc 1 phan 1 rc=0
+2026-12-10T16:35:34Z luat9 nen khuc 1 phan 2 rc=0
+2026-12-10T16:45:17Z luat9 nen khuc 2 phan 0 rc=124
+2026-12-10T17:10:48Z luat9 nen khuc 2 (nguyen khuc) rc=0
+2026-12-10T17:22:47Z luat9 nen khuc 3 (nguyen khuc) rc=0
+2026-12-10T17:40:11Z luat9 nen khuc 4 (nguyen khuc) rc=0
+NEN-XONG
+2026-12-10T18:06:19Z thoi gian rc=0
+2026-12-10T18:11:11Z selftest nen rc=0
+2026-12-10T18:16:05Z selftest sau rc=0
+TG-ST-XONG

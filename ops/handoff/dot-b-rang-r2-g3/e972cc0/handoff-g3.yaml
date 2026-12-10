@@ -1,0 +1,54 @@
+schema_version: 1
+packet_id: dot-b-rang
+packet_issue: 1570
+revision: 2
+generation: 3
+lease_id: dot-b-rang-r2-g3-claude
+spec_hash: 698c93fd436db1a2f1109727cd080e5bab4f7cd856c58496f227cc0ca618a470
+role: dieu_phoi
+recorded_by: claude_code_session_015Gtxraj8uybNKhrrYZSKtB
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+head_sha: e972cc04361c02c586a50448b5c9ddb763ade537
+head_tree: f69103a3b9c0191da019a5633f68f24e8f6ee2d5
+branch: claude/dot-b-rang-r2-g3
+pr: 1665
+test_sha256: c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+nguon_goc_ma: 'Executor generation 2 la Codex (codex exec qua launcher.py run; ba luot). Generation 3 chi rebase co hoc 6e16e0f (base 24d624a) len 0587d3c: range-diff ba commit "=", patch-id trung, bytes test khong doi.'
+bundle: {tep: dot-b-rang-e972cc0.bundle, pham_vi: '0587d3c..e972cc0', sha256: a21cd902195a5591fb1794a05762c65d1a717fdbf7d16bd10926f05f34632f30}
+review:
+  - {luot: 1, sha: 51a8a1b, ket_luan: request_changes, verdict_sha256: 354e47a91778204b57fde2259fd5c730a03483b4347447de7192f7a9ea396b6d}
+  - {luot: 2, sha: 257b06f, ket_luan: request_changes, verdict_sha256: 54cc7cbdc9f2e6bda2fd8c5e1f98b90fa43f6cb0491292671891ff7836b657a5}
+  - {luot: 3, sha: 6e16e0f, ket_luan: approve, verdict_sha256: e831a2eb8d254c084d0678090e823e44b28d0a538940c087c6a200d08ff8556e}
+  - {luot: 4, sha: e972cc0, ket_luan: approve, verdict_sha256: b6054e4a6902def13b1db8e116023962248213caa8734c34e93ffff5cc3de32d}
+connector_m6: 'chatgpt-codex-connector issuecomment-7590741529 "Reviewed commit: e972cc0436", khong finding'
+do_dieu_phoi:
+  moi_truong: 'Linux, Python 3.13.18, clone day du (is-shallow false), core.abbrev 7; nen va head dung trong cung mot lenh'
+  buoc_5_1: {nen: 'rc 0 · CA 40/40 · DOT BIEN 145/145 · TONG: DAT', head: 'rc 0 · CA 44/44 · DOT BIEN 145/145 · TONG: DAT'}
+  buoc_5_2: {nen: 'rc 0 · CA 82/82 · DOT BIEN 247/247 · TONG: DAT', head: 'rc 0 · CA 82/82 · DOT BIEN 247/247 · TONG: DAT'}
+  buoc_5_3: {nen: 'rc 0 · 161 ĐẠT · 0 vi phạm · TỔNG: ĐẠT', head: 'rc 0 · 161 ĐẠT · 0 vi phạm · TỔNG: ĐẠT'}
+  buoc_5_4_selftest: {nen: '== tl selftest 1792/1792 ==', head: '== tl selftest 1792/1792 =='}
+  buoc_5_5_ruff: {nen: 'All checks passed!', head: 'All checks passed!', delta: 0}
+  buoc_5_6: 'git diff --check rc 0; numstat 169 0 ops/land_evidence_nguon_test.py (tran 420)'
+  buoc_5_7_luat9:
+    manifest_sha256: a4ed8c0ef485c295387268ce1a7b3c38cb6f309ae1717eb77a0292e088210452
+    bo_quet_sha256: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+    module_sha256: 47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691
+    cap_a_tren_base_moi: {module_sha256_12: 4507d4a9bedf, test_sha256_12: ddff3b959142}
+    nen_0587d3c: 'GIET 508 · SONG 172 · VO_CAN 15 · LOI_CHAY 0; trung tung ID voi nen cu f40e2f4'
+    head_e972cc0: 'GIET 637 · SONG 58 · LOI_CHAY 0; trung tung ID va ca giet voi head cu 6e16e0f'
+    chuyen_hang: 'GIET->GIET 508 · SONG->GIET 114 · VO_CAN->GIET 15 · SONG->SONG 58 · GIET->khac 0'
+    ban_vs_bang_187: '58 SONG = dung 58 hang khong-GIET (21 TUONG_DUONG + 37 NGOAI_HOP_DONG); lech 0 hai chieu'
+    ghi_chu: 'Mot so khuc chia ba phan (m<k>.p<n>) vi container bi thu hoi khi luot ket thuc; ghep cac phan ra dung manifest. Tep --ra moi tao, khong tai dung ket qua cu (neo bo quet khong bam cap A — review luot 4 muc 7.1).'
+  buoc_4_thoi_gian: 'ba cap xen ke, may ranh (tai ~1,0): delta -4,259 / +3,631 / +10,098 s; trung vi +3,631; max +10,098; rc 0 x6 — DAT'
+  windows_m3:
+    may: DESKTOP-T9R33P2
+    python: 3.12.10
+    ketqua_sha256: 7309160ae27b2c0652abbf80237ce0d554a401b913b9aa6456b4bbc9f19c1eb1
+    ket_qua: 'XONG TRON VEN 2026-12-10T15:22:57Z; nen 0587d3c va ung e972cc0 cay sach truoc/sau; 6/6 luot rc 0 (B: CA 40/40, 44/44, DOT BIEN 145/145; A: CA 82/82, DOT BIEN 247/247; land_evidence_nguon TỔNG: ĐẠT)'
+    khoa: 'C:\tl-win\KHOA.txt giu 14:29:26Z, nha 15:50:47Z'
+  ci_head: 'check-runs 35 success, 2 skipped, 0 do; thu-hoi (pull_request_target) startup_failure la loi chung cua moi PR gan day, khong rieng PR nay'
+  m9_ci_dot_bien_du: 'run 48575859801 workflow_dispatch tren e972cc0: completed success'
+su_co_ghi_nhan:
+  - 'Container bi thu hoi khi luot tra loi ket thuc (15:16Z, 15:27Z): chuoi do nen bi giet; chay tiep tu khuc chua co ket qua, khuc da xong giu nguyen.'
+  - 'Luc 15:01Z phien dieu phoi lo xoa /dev/null trong container ~1 phut roi tao lai (c 1 3); khuc luat 9 dang chay luc do (head khuc 1) so lai trung 139/139 hang va ca giet voi luot truoc.'
+con_lai: [audit_uy_quyen_ADR-0067, kiem-merge, chu_kho_duyet_M7_neo_e972cc0]

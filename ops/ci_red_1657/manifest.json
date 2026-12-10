@@ -1,0 +1,21 @@
+{
+  "original_run": 48339793817,
+  "head": "c2f8b18a9d98da434d84da36d441cb76b2394618",
+  "native_linux": [
+    "wp1315_adopted_pending_historical",
+    "wp1315_adopted_pending_rejections",
+    "wp1315_adopted_pending_valid",
+    "wp1315_ordinary_record_lease_whitelist",
+    "wp1315_pending_exhausted_budget",
+    "wp1315_pending_intermediate_no_dispatch",
+    "wp1315_pending_postimage_exact",
+    "wp1315_pending_predecessor_closure",
+    "wp1315_pending_target_proof",
+    "wp1315_pending_unflagged_readers",
+    "wp1315_pending_unused_reservation",
+    "wp1350_nang_tran_attempts_rejections",
+    "wp1350_nang_tran_attempts_scoped"
+  ],
+  "selected_count": 251,
+  "selected_sha256": "0d84f89f4e7141b80084c2945f0072cadbd35dec3bc79c6f35c7013f9c79e07d"
+}

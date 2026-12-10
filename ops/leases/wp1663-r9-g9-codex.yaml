@@ -94,3 +94,4 @@ nang_tran:
     manifest-validation trên bb99ea9 sau Astra f0cc879a. Handoff stdout SHA-256 72927f80eb7af2399e8b46880bbdb5e13e3bc2f8e980a768d9b4fdfb91f2d000.
   tran_cu: 6 tệp, tối đa 450 dòng thêm theo ADR-0053
   tran_moi: WP1663 r9, đúng ba tệp, tối đa 2150 dòng thêm
+da_bi_thay_the: wp1663-r10-g10-codex

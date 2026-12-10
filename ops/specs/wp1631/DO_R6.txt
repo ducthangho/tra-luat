@@ -1,0 +1,78 @@
+# do_r6.py --kho <clone> --nen 0587d3c5656ab32fd494bb92cd9d0db3a1475193 · bat dau 2026-12-10T10:37:48Z
+NUMSTAT: 56 2 .claude/dev/packet_loop.py · 152 1 .claude/dev/packet_loop_test.py
+BLOB: .claude/dev/packet_loop.py dc14db46a3986622b1932725be427b5d808364b9 · .claude/dev/packet_loop_test.py 92a9762b98ce423f61133af4bf941f3dbc3ccbb9
+CA cong_so_*: 30/30 đạt · đứng cuối CASES: có
+GIỚI HẠN S33 `_d2b` ghi lên danh sách thường một dòng thay cho sổ: ca cong_so_* đỏ: không có
+GIỚI HẠN S34 `_d2b` đổi dòng lý do khi phép kiểm ném: ca cong_so_* đỏ: không có
+GIỚI HẠN S35 `append` bỏ cắt 80 ký tự: ca cong_so_* đỏ: không có
+GIỚI HẠN S36 `dong()` báo phần tử lạ cuối cùng: ca cong_so_* đỏ: không có
+GIỚI HẠN S37 `_nhan_dong` ép mọi thứ về `str`: ca cong_so_* đỏ: không có
+GIỚI HẠN S38 `_nhan_dong` cắt `:` ở cả hai đầu: ca cong_so_* đỏ: không có
+GIỚI HẠN S39 `_nhan_dong` tách theo mọi khoảng trắng: ca cong_so_* đỏ: không có
+GIỚI HẠN S40 `bo_qua` nhận nhãn có tiền tố là tiền đề: ca cong_so_* đỏ: không có
+GIỚI HẠN S42 `dong()` kiểm sổ trước, nhãn dòng sau: ca cong_so_* đỏ: không có
+GIỚI HẠN S43 `dong()` so với bản kê của BẤT KỲ cổng nào: ca cong_so_* đỏ: không có
+GIỚI HẠN S44 `dong()` bỏ cắt 80 ký tự: ca cong_so_* đỏ: không có
+GIỚI HẠN S46 `bo_qua` ghi lại nhãn đã xét khi tiền đề đỏ: ca cong_so_* đỏ: không có
+GIỚI HẠN S47 `xet` bỏ nhãn trùng trong một lời gọi: ca cong_so_* đỏ: không có
+GIỚI HẠN S48 `_nhan_dong` chỉ bỏ MỘT dấu `:` ở cuối: ca cong_so_* đỏ: không có
+GIỚI HẠN S49 `_d2b` in một dòng `D2b ĐẠT` giả ra stdout khi phép kiểm ném: ca cong_so_* đỏ: không có
+GIỚI HẠN S51 `_d2b` ghi lý do kèm dòng trống, khoảng trắng thừa, thiếu xuống dòng cuối: ca cong_so_* đỏ: không có
+nền: 0/0 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  78/78 lớp lách đều có ca bắt-oan (33 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+  ok  so_chot_s01 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s02 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s03 → giết 6 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s04 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s05 → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s06 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s07 → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s08 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s09 → giết 6 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s10 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s11 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s12 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s13 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s14 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s15 → giết 4 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s16 → giết 4 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s17 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s18 → giết 7 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s19 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s20 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s21 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s22 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s23 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s24 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s25 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s26 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s27 → giết 11 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s28 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s29 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s30 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s31 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s32 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s41 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s45 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s50 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_bo_tien_to → giết 1 ca đích · 3 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  78 lớp lách đều có đột biến giết · 41 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 1934
+  đột biến         : 2167
+  lớp lách         : 78
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
+
+TỔNG: ĐẠT
+VÒNG ĐỘT BIẾN so_chot_*: rc=0 · 35 lượt · 62s
+TỔNG do_r6: 0 lỗi
+# rc=0 · ket thuc 2026-12-10T10:43:09Z

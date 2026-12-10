@@ -1,9 +1,9 @@
-NUMSTAT: 56 2 .claude/dev/packet_loop.py · 246 1 .claude/dev/packet_loop_test.py
-BLOB: .claude/dev/packet_loop.py dc14db46a3986622b1932725be427b5d808364b9 · .claude/dev/packet_loop_test.py aa722f766f72557f11955cceadeb5cca3efb2632
-CA cong_so_*: 51/51 đạt · đứng cuối CASES: có
-TRÊN NỀN, ca sổ khớp (rc 0/12): 18/18 đạt
-TRÊN NỀN, ca đạt: g01 g02 g03 g04 g05 g06 g07 g08 g24 g26 g33 g42 g43 g44 g45 g46 g47 g56 g58
-TRÊN NỀN, ca đỏ: g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g23 g25 g27 g37 g38 g39 g40 g41 g48 g49 g50 g51 g52 g53 g54 g55 g57
+NUMSTAT: 56 2 .claude/dev/packet_loop.py · 270 1 .claude/dev/packet_loop_test.py
+BLOB: .claude/dev/packet_loop.py dc14db46a3986622b1932725be427b5d808364b9 · .claude/dev/packet_loop_test.py a84d4b17bdd45bd3bbc3004deef9723d57e643f7
+CA cong_so_*: 57/57 đạt · đứng cuối CASES: có
+TRÊN NỀN, ca sổ khớp (rc 0/12): 23/23 đạt
+TRÊN NỀN, ca đạt: g01 g02 g03 g04 g05 g06 g07 g08 g24 g26 g33 g42 g43 g44 g45 g46 g47 g56 g58 g59 g60 g61 g62 g63
+TRÊN NỀN, ca đỏ: g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g23 g25 g27 g37 g38 g39 g40 g41 g48 g49 g50 g51 g52 g53 g54 g55 g57 g64
 CHƯA ĐO S33 `_d2b` ghi lên danh sách thường một dòng thay cho sổ: ca cong_so_* đỏ: không có
 CHƯA ĐO S37 `_nhan_dong` ép mọi thứ về `str`: ca cong_so_* đỏ: không có
 nền: 0/0 đạt · BỎ QUA: 0
@@ -70,6 +70,12 @@ tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác h
   ok  so_chot_s48 → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  so_chot_s49 → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  so_chot_s51 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x01 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x02 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x03 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x04 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x05 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x06 → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  so_chot_bo_tien_to → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  so_chot_bo_crlf → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  so_chot_bo_boqua → giết 1 ca đích · 3 đối chứng khác họ còn sống
@@ -79,13 +85,13 @@ AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
   ok  78 lớp lách đều có đột biến giết · 41 đột biến PHỐI HỢP · 0 ngoại lệ
 
 SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
-  ca               : 1955
-  đột biến         : 2193
+  ca               : 1961
+  đột biến         : 2199
   lớp lách         : 78
   ca bắt-oan       : 35
   ngoại lệ AC 18   : 0
 WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
 
 TỔNG: ĐẠT
-VÒNG ĐỘT BIẾN so_chot_*: rc=0 · 58 lượt · 100s
-TỔNG do_r7: 0 lỗi
+VÒNG ĐỘT BIẾN so_chot_*: rc=0 · 64 lượt · 103s
+TỔNG do_r8: 0 lỗi

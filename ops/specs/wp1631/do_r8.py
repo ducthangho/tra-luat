@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bằng chứng lúc soạn của wp1631 r7. KHÔNG phải hợp đồng nghiệm thu: hợp đồng là hai bản vá `ban_ke.patch` và
+"""Bằng chứng lúc soạn của wp1631 r8. KHÔNG phải hợp đồng nghiệm thu: hợp đồng là hai bản vá `ban_ke.patch` và
 `ban_ke_test.patch`, áp nguyên văn (mục 8 của đặc tả); tệp này chỉ cho người đọc tái lập các số đo của mục 3.
 
-Dùng: do_r7.py --kho <clone không shallow, có refs/remotes/origin/master> --nen <commit nền> --tam <thư mục CHƯA tồn tại>
+Dùng: do_r8.py --kho <clone không shallow, có refs/remotes/origin/master> --nen <commit nền> --tam <thư mục CHƯA tồn tại>
   1. clone `--kho` vào `--tam`, checkout `--nen`, `git apply` hai bản vá; in `git diff --numstat` và blob hai tệp;
   2. chạy mọi ca `cong_so_*` của tệp test đã áp bằng `chay_suite` (phải đạt hết, và đứng cuối `CASES`);
   2b. chạy lại các ca `cong_so_g*` trên `packet_loop.py` của NỀN (chưa áp `ban_ke.patch`): mọi ca có `rc` mong đợi 0 hay 12 (sổ khớp)
@@ -94,7 +94,7 @@ def main():
     loi += [f"vòng đột biến rc={rc}"] if rc else []
     for x in loi:
         print(f"LỖI: {x}")
-    print(f"TỔNG do_r7: {len(loi)} lỗi")
+    print(f"TỔNG do_r8: {len(loi)} lỗi")
     return 0 if not loi else 1
 
 

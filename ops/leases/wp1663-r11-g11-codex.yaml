@@ -1,0 +1,97 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1663
+packet_id: wp1663
+revision: 11
+generation: 11
+lease_id: wp1663-r11-g11-codex
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7587924456
+recorded_by: codex_dispatcher
+recorder_is_dispatcher: true
+leased_at_utc: '2026-12-10T13:46:22Z'
+heartbeat_at: '2026-12-10T13:46:22Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-10T21:46:22Z'
+lease_expires_at_utc: '2026-12-10T21:46:22Z'
+role: executor
+provider: openai_codex
+executor: codex
+model: gpt-6.2-sol
+model_effort: high
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+environment: local
+operating_system: Windows
+shell: PowerShell
+reviewer: anthropic_claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1663-thi-cong-r11.md
+spec_ref: refs/heads/ops/wp1663-spec-r11@695cba917025755aa64f6430f4398204ad8b6187
+spec_source_oid: 695cba917025755aa64f6430f4398204ad8b6187
+spec_blob: 11d9ca2e262d302dde0f89ef11130298cc5211cf
+spec_hash: 73b75142e7d1a8d3a9bfb17cb0b47cf19e800c8c45c295e3c1e1109284d4adab
+spec_sha256_required: 73b75142e7d1a8d3a9bfb17cb0b47cf19e800c8c45c295e3c1e1109284d4adab
+prompt_path: ops/specs/wp1663-thi-cong-r11.md
+prompt_sha256_required: 73b75142e7d1a8d3a9bfb17cb0b47cf19e800c8c45c295e3c1e1109284d4adab
+branch: agent/wp1663-g11-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+start_from_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+reviewed_sha_required: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+windows: required
+write_set_hash: 508593c6a53f1a0fbab3c69f237310e148460162a419cde58014fd25fc8518bb
+write_set_hash_scope: sorted compact UTF-8 JSON of the exact three paths
+run_minutes: 90
+write_set: &id001
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+windows_machine: DESKTOP-T9R33P2
+thay_the_cho: wp1663-r10-g10-codex
+reviewer_independence: Fresh checkout, read-only offline Claude Code review before
+  first code push
+interim_reviewer:
+  provider: openai_codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  role: independent_same_provider_advisory
+ngoai_le_ADR_0045:
+  ap_dung: true
+  vi_sao_can: Owner directs continuation for sensitive WP1663 r11/g11 under cap-only
+    amendment
+  authority: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7587924456
+  direction_authority: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7587924456
+  packet: wp1663
+  revision: 11
+  generation: 11
+  executor: codex
+  review_class: sensitive
+  base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+  spec_hash: 73b75142e7d1a8d3a9bfb17cb0b47cf19e800c8c45c295e3c1e1109284d4adab
+  write_set: *id001
+  ba_dieu_kien_ADR_0045:
+    chu_kho_chi_dinh_tuong_minh_trong_lease: true
+    reviewer_khac_nen: anthropic_claude / claude_code / machine/local
+    human_readback_truoc_land: required_pending_on_exact_candidate
+nang_tran:
+  ai_nang: 'Chủ kho ducthangho theo chỉ thị nâng trần khi cần, Issue #1663 comment
+    7581408382'
+  can_cu: Ngoại lệ r10 dùng ba tệp và 2.350 dòng thêm. Writer g10 e0a02c2d đo nháp
+    2.423 dòng thêm, gồm 19 dòng đối chứng mới. Giữ toàn bộ test cũ vẫn 2.404 dòng.
+    Nháp diff SHA-256 52244c6cfa4a70156f11c42130d0d80bd12031ff28ad4f3adfe731dcfd8926c2.
+    Giữ phạm vi của lớp manifest-validation trên 13569ad.
+  tran_cu: 6 tệp, tối đa 450 dòng thêm theo ADR-0053
+  tran_moi: WP1663 r11, đúng ba tệp, tối đa 2500 dòng thêm

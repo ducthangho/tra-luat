@@ -107,3 +107,4 @@ nang_tran:
     gói qua hai nền, đo theo diff từ nền.
   tran_cu: 6 tệp, tối đa 450 dòng thêm theo ADR-0053
   tran_moi: WP1663 r12, tối đa 9 tệp đã liệt kê, 3500 dòng thêm
+da_bi_thay_the: wp1663-r13-g13-codex

@@ -1,0 +1,441 @@
+mission_issue: 1634
+revision: 15
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+sequence:
+- A
+- B
+- C
+packets:
+  A:
+    packet_id: wp1655
+    issue: 1655
+    prior_alias: WP1634-A
+    depends_on: []
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1655-close-classes-r5.md
+    spec_sha256: 2ee72bda75fe3b3d566c66a13c87e96d8b0802970c1c1a056dc2fa4aceb6bb75
+    head: 12b315d2b0737e9bd7bf13226096f56e007d11c2
+    tree: 00a94c91fdfbba8cf7a1ca03f6123ecffeadfdf1
+    write_set:
+    - .github/actions/registry-journal/action.yml
+    - .github/actions/registry-journal/index.cjs
+    revision: 5
+    generation: 3
+  B:
+    packet_id: wp1656
+    issue: 1656
+    prior_alias: WP1634-B
+    depends_on: []
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: claude
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1656-producer-opus-r12.md
+    spec_sha256: e16cf22ffca26e0f804aa145a1b47a73882b4fb20e993f334a2d9f5eda9c368e
+    head: db545b3aabf472bb7ae007cba7119c2a9b0f05ff
+    tree: 49ef131713bf37403d68311fa3d8bd6f74b4d6fb
+    write_set: []
+    revision: 12
+    generation: 11
+    public_integration_depends_on:
+    - wp1655
+  C:
+    packet_id: wp1657
+    issue: 1657
+    prior_alias: WP1634-C
+    depends_on: []
+    executor: codex
+    environment: cloud
+    risk: sensitive
+    review_class: sensitive
+    reviewer: claude
+    reviewer_model_family: claude
+    spec_path: ops/specs/wp1657-claude-code-review-r9.md
+    spec_sha256: 7a38c7dd0ff19d4a758fd3918edf1254cf9d5541bc261d56a04228227c659a26
+    head: e5d738647f8566453322a47c7dc56486a9bc96d9
+    tree: 2a8fb0171756fc80903831cded194a3fcab43a4f
+    write_set:
+    - .claude/dev/chay-cong-windows_test.ps1
+    - .claude/dev/ci_dang_ky_test.py
+    - .github/actions/registry-journal/test.cjs
+    - .github/workflows/ci.yml
+    - ops/ci_duong_nhanh_test.py
+    revision: 9
+    generation: 12
+    public_integration_depends_on:
+    - wp1656
+    reviewer_execution_surface: claude_code
+source_holding_ref: refs/heads/ops/wp1634-readiness-spec
+existing_writer_leases_at_start: 0
+new_ai_usd: 0
+no_p3_waiver: true
+allow_public_merge: false
+allow_rollout: false
+posture: Private source-repair phase only. No change to the public integration order or merge gates.
+circuit_breaker: No Codex Usage lookup or optional Github K3 request here. Use only the one authorized native Claude
+  Code C read-only decision; prior B technical closure remains valid. No fallback or automatic repeat.
+ledger: No generation resets repository call limits, reviews remaining, same-failure or previously spent. Before each
+  billable/metered work order verify included quota/no extra USD and packet counters. On E2 stop only the affected operation.
+schema_version: 1
+mission_id: gh-1634
+supersedes_revision: 14
+change_request: MCR-1634-15
+objective: Close every current and new P0/P1/P2/P3 across the three packets, prepare merge according to the repository
+  rules, with no merge/rollout.
+acceptance_criteria:
+- All fourteen original findings accounted for with one previous stable slug each and every sibling checked.
+- Independent review on final exact heads, zero open P0/P1/P2/P3. No waived P3.
+- Each packet satisfies applicable M3/M9, M5, M6, exact K3/K4, CI provenance and K0–K7/K2b, plus its integration dependencies
+  before ready.
+risk: sensitive
+requires_live: false
+previous:
+  revision: 14
+  latest_spec_commit: c75227d4c31e896f7bb0f42be38b2cda11c6d063
+  prior_plan_hash: 2457b7515224e51532d69e6920e8721c69e79b849fdb2c4b3ca4e5bd7295310f
+  decision: existing canonical C review and CI receipt retained
+  closed:
+  - C technical review at e5d738647f8566453322a47c7dc56486a9bc96d9
+envelope:
+  max_packets: 3
+  max_successor_depth: 5
+  max_attempts_per_packet: 6
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 39
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    new_ai_cost_usd: 0
+    paid_topups: 0
+    reserved_for_other_missions: 0
+    codex_review_call_ceiling_per_packet: ADR-0055 (10), counting established history; extra effort tied to convergence
+      under section 12
+    review_surface: Native Claude Code Opus 5.5 on strict one-turn read-only B and C assignments. Retire unsent C AGY
+      order. No concurrent AGY or automatic second call.
+    hosted_canary_additional_dispatch: 0
+envelope_interpretation: Carry all receipts across revisions. Authoritative limit for each packet is the lower of the
+  common six and its named ceiling. Only the named E2 increases below supersede a stricter r6 limit. All other r6 conditions
+  and lower grants continue, including same-failure, risk, writer concurrency, provider funding, reviewer independence
+  and code-size limits.
+policy: For the formal private repair phase only, replace prerequisite integration by an exact accepted source snapshot.
+  B takes the approved A commit. C takes the independent AGY-approved private B commit. Publication, integration and
+  land retain all acceptance, namespace and dependency gates. Under this grant product code stays private.
+spec_commit_ref: refs/heads/ops/wp1634-close-classes-spec
+plan_hash: 89f585ff81c9275da6f49c7c453d47101f11d8915ced5b397a5b04be35c306e0
+packet_attempt_ceilings:
+  wp1655: 3
+  wp1656: 4
+  wp1657: 6
+conditional_budget:
+  used_product_attempts:
+    wp1655: 3
+    wp1656: 3
+    wp1657: 5
+  additional_product_attempts:
+    wp1655: 0
+    wp1656: 1
+    wp1657: 1
+  paid_topups_or_new_spend_usd: 0
+  post_install_named_invocations_max: 9
+  ordinary_r6_capacity_extended_for_other_calls: 0
+  additional_work_if_dependency_and_current_quota_verified:
+    Codex_product:
+      wp1656: 2
+      wp1657: 1
+    AGY_native_Claude_independent:
+      wp1656: 1
+      wp1657: 0
+    GitHub_Codex_K3_final_head_only:
+      wp1655: 0
+      wp1656: 0
+      wp1657: 1
+    Claude_Code_native_Opus_5_5_advisory:
+      wp1656: 1
+    Codex_same_provider_advisory:
+      wp1656: 1
+    Claude_Code_native_Opus_5_5_decision:
+      wp1656: 1
+      wp1657: 1
+  accounting: Debit 11 product attempts and reserve 12 distinct AGY orders across packets including the last two A orders.
+    Three prior @codex requests were consumed as dispatches. One resulted in an actual review on old C. A and B returned
+    quota errors without a model result, and are not counted as completed inferences per section 12. Product, independent
+    native review and completed connector subtotal = 11+12+1 = 24. The two separate known planning advisories on f4215369
+    and 05fc03cf are outside this subtotal. Other planning or historical usage is not inferred zero. Reserve at most
+    the seven named invocations after installation. Hard gross bound 37 = the existing 30 plus seven. Enforce the lower
+    of the gross bound, seven post-install slots and the individual named slots. Preserve prior usage and reconcile before
+    granting, without treating the gross bound as free capacity for general work. De-duplicate multi-head orders. Keep
+    metered GitHub review calls, dispatched commands and validated rounds in separate fields; never reset any ledger.
+    If the live ledger reveals more used, reconcile before grant and stop at the lower binding limit.
+  stop_conditions:
+  - If a named work order is spent without a class-clean result, preserve partial evidence and stop the affected grant.
+  - Block B without the pinned A approval; block C without the durable exact B approval and the private seed checks.
+    Keep all three public draft product refs unchanged. Wait at any public transition.
+  - No additional repair attempt, automatic retry, public merge, land, rollout, waived finding or charge is authorized.
+  packet_roles: The owner-directed Codex sensitive writer and independent Claude reviewer remain as in exact r6. Each
+    new writer lease records the explicit section 2/ADR-0045 exception and qualified human readback before land. This
+    change authorizes two named writer attempts only. It does not create an autonomous reallocation of provider budgets.
+  r9_checkpoint:
+    starting_snapshot_of_r7_install_is_preserved_above: true
+    r7_named_spent:
+      Codex_B_product: 1
+      AGY_B_quota_terminal: 1
+    product_attempts_now:
+      wp1655: 3
+      wp1656: 4
+      wp1657: 5
+    r7_named_remaining_if_owner_approves:
+      AGY_B_after_quota: 1
+      Codex_C: 1
+      AGY_C: 1
+      held_K3_A: 1
+      held_K3_C: 1
+    windows_and_linux_reuse: No product bytes or tests change for the next B reviewer.
+  r10_checkpoint:
+    carried_spent: 2
+    remaining:
+      Claude_Code_B_now: 1
+      AGY_B_after_quota: 1
+      Codex_C: 1
+      AGY_C: 1
+      K3_C_held: 1
+    K3_A_remaining: 0
+    unchanged_cap: 37
+    paid_additional_usd: 0
+  current_named_paid_exception:
+    work_order: wp1656-r9-g8-claude-advisory-92ab29945d03
+    head: 92ab29945d037d2924c9b8154b44c807115107b2
+    tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+    model: claude-opus-5-5
+    surface: claude_code
+    role: advisory_reviewer
+    write_set: []
+    prompt_sha256: 3d07abf926fb4554a0bb30d35aad88d8585326ffeb3bcf701fa54d3ecaf45402
+    native_review_requests: 1
+    total_cap: 37
+    additional_cost_allowed_for_this_one_request: true
+    automatic_repeat: false
+    billing_setting_changes: false
+    pause_other_Claude_Code_until_at_least_utc: '2026-12-09T08:00:00Z'
+    disposition_does_not_admit_C: true
+  r11_checkpoint:
+    expired_or_superseded_unsent_g8: 1
+    same_advisory_replacement_work_order: wp1656-r9-g8-claude-advisory-92ab29945d03
+    native_new_advisory_claimed_at_cutover: false
+    post_install_named_invocations_max: 7
+    remaining_including_same_B_advisory: 5
+    unchanged_outer_cap: 37
+    cost_rule: 'All inherited zero-additional-USD terms have one express, named override: exactly the existing native
+      Claude Code B work order in current_named_paid_exception. No monetary ceiling was specified for that single request.
+      No new service or plan modification.'
+  r12_checkpoint:
+    previous_lowered_funding_exception_consumed: 1
+    completed_named_after_r7: 3
+    named_outer_after_r7: 9
+    preserved_remaining:
+    - AGY_B_one_reserved
+    - Codex_C
+    - AGY_C
+    - K3_C_held
+    added:
+    - Codex_B_writer
+    - Codex_B_independent_reviewer
+    product_attempt_B: 5
+    public_PRs_unchanged: true
+  r13_checkpoint:
+    r12_terminal: https://github.com/ducthangho/tra-luat/issues/1656#issuecomment-7542868311
+    checkpoint: ADR-0068 Q1.7, previous class progress ledger carried forward
+    named_used_after_r7: 5
+    new_Codex_B_writer: 0
+    reallocated_existing_AGY_B_to_native_Claude_B: 1
+    remaining_after_these_B_orders:
+    - Codex_C
+    - AGY_C
+    - K3_C
+    no_replacement_Astra_B: true
+    no_new_C_budget: true
+    B_presentation_max: 6
+  r14_checkpoint:
+    technical_B: closed_6_of_6
+    C_writer: terminal
+    C_AGY_review_dispatches_at_transition: 0
+    C_native_read_only_order: wp1657-r9-g12-opus55-decision-e5d738647f85
+    one_reallocated_slot: true
+    new_writer: 0
+    max_calls: 39
+    slot_K3_C_held: 1
+    funding: one separate explicit named decision required for possible incremental spend; no automatic new spend
+private_phase:
+  input_predecessor:
+    wp1656:
+      approved_head: d3a998af428cd7c6355eeb4c0013f0ef63aae132
+      review: https://github.com/ducthangho/tra-luat/issues/1655#issuecomment-7527735037
+      historical_product_head: db545b3aabf472bb7ae007cba7119c2a9b0f05ff
+      private_seed: 697eb7e2920b6b9400ac0392ad6bb0810ec89ee9
+      seed_tree: ebe7faa8168db4731759ae612f6045e456eb14de
+    wp1657:
+      approved_head: exact B head accepted under b_source_correction_with_opus
+      historical_product_head: c5919a5419ccf25e56250d6413797589571bfd1f
+      recipe: assert merge-base B_approved C_historical == historical B, then git merge-tree --write-tree B_approved
+        C_historical, save unique clean tree, bind both parents and test inputs before C writer lease
+  public_integration_requires:
+    wp1656:
+    - wp1655
+    wp1657:
+    - wp1656
+  worker_limit: 1
+  github_k3_slots_held_unused: 1
+  scope: Owner-selected immutable B input -> one native Claude Code B decision -> Codex C -> independent AGY C. Private
+    source only. Public integration order and merge gates unchanged.
+  b_native_claude_advisory:
+    when: immediately after successor lease confirmation
+    packet_revision: 10
+    generation: 9
+    source_head: 92ab29945d037d2924c9b8154b44c807115107b2
+    source_tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+    model: claude-opus-5-5
+    max_orders: 1
+    write_set: []
+    max_new_usd: null
+    no_fallback: true
+    technical_only: true
+    annex: ops/specs/wp1656-claude-code-funding-r10.md
+    annex_sha256: 79966a59969d2280646e275f09b613e7babe4d29425029e70b81a7d2c470f396
+    C_may_start_from_this_verdict: false
+    native_review_requests: 1
+    owner_authorized_extra_usage_for_work_order: wp1656-r9-g8-claude-advisory-92ab29945d03
+  b_post_advisory_repair:
+    base_head: 92ab29945d037d2924c9b8154b44c807115107b2
+    base_tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+    write_set:
+    - ops/registry_journal.py
+    writer:
+      role: executor
+      provider: codex
+      model: gpt-6.2-sol
+      reasoning_effort: high
+      max_orders: 1
+    reviewer:
+      role: reviewer
+      provider: codex
+      model: gpt-6.2-astra
+      reasoning_effort: ultra
+      separate_session: true
+      read_only: true
+      max_orders: 1
+      assurance: same_provider_technical_only
+    max_incremental_cost_usd: 0
+    gating_AGY_repin: One existing AGY B slot only, no earlier than 2026-12-15T01:50:00Z. Publish minimal binding to
+      exact verified direct successor after fresh Codex technical approval, all findings closed, tree/write set and private
+      bundle checked. Otherwise preserve reservation, do not dispatch speculatively. New inputs require fresh exact AGY
+      verdict before C.
+    new_scope_publication: only proposed metadata, lease manifests and minimal receipts
+    max_additional_paid_calls: 0
+    disposition: historical and exhausted; no AGY rebind
+  b_source_correction_with_opus:
+    work_order: wp1656-r12-g11-opus55-decision-eab24cffa344
+    parent: b69421df7b8526b309e020d7325da858542a378b
+    head: eab24cffa344473228e4a1da4ecfab454adce270
+    tree: c4d4a8c05113a04c12a8f9848dde6d5ea86e0075
+    input_producer_paths:
+    - ops/cloud_agent_creds_test.py
+    - ops/gate_output_doi_chieu_test.py
+    effective_B_write_set: []
+    candidate_presentation: 6
+    cumulative_files_max: 4
+    cumulative_additions_max: 450
+    author_provenance: Existing private Codex-produced trial selected by owner. No retrospective Sol writer lease; Dispatcher
+      only pins existing bytes.
+    max_new_writers: 0
+    reviewer_provider: claude
+    reviewer_model: claude-opus-5-5
+    reviewer_surface: claude_code
+    reviewer_family: claude
+    max_native_turns: 1
+    max_AGY_B: 0
+    max_Astra_B: 0
+    release_C_on: private status accepted only after exact Opus B approve and six classes all closed without other findings
+    funding: included only unless owner expressly opts in to extra usage for this one exact work order and a durable
+      receipt is attached; no account settings changes
+  previous_b_recovery_archive:
+    head: 92ab29945d037d2924c9b8154b44c807115107b2
+    tree: 1d6ef38ccdc46743da71e0dae1c091d35821e28b
+    not_before: '2026-12-15T01:50:00Z'
+    previous_order: wp1634-prepare-k4-b-92ab29945d03
+    previous_disposition: terminal, no verdict; counted
+    material_source_bundle_sha256: fa64a39b123d911e8154fe9e655700a179cf96226db9fdd9b671271d594c3994
+    writer_slots_added: 0
+    new_read_only_invocations: 1
+    maximum_incremental_usd: 0
+    on_nonapprove_or_service_error: stop, preserve original findings and response
+    k3_B_future: unfunded by this envelope; a real K3 gate remains required for readiness if applicable
+    generation_after_advisory: 10
+    precedence: Same existing AGY slot and earliest 2026-12-15T01:50Z; next applicable generation after the advisory
+      is closed. Its six-class closure is mandatory for C.
+    disposition: superseded, no remaining B AGY order
+  c_native_claude_decision:
+    new_writer_orders: 0
+    source_order: wp1657-r8-g11-fix-f7f41a9198ce
+    supersedes_unsent_order: wp1634-prepare-k4-c-e5d738647f85
+    order: wp1657-r9-g12-opus55-decision-e5d738647f85
+    head: e5d738647f8566453322a47c7dc56486a9bc96d9
+    tree: 2a8fb0171756fc80903831cded194a3fcab43a4f
+    provider: claude
+    surface: claude_code
+    model: claude-opus-5-5
+    slots: 1
+    max_native_turns: 1
+    read_only: true
+    funding: executed only with a verified zero-incremental-cost path or separate, exact owner decision for this one
+      order
+ci_red_followup:
+  type: post_review_ci_corrective_observation
+  packet: 1657
+  predecessor: e5d738647f8566453322a47c7dc56486a9bc96d9
+  product_head: c2f8b18a9d98da434d84da36d441cb76b2394618
+  product_tree: 9d1db904769c9ded71a8bd24327ce60b0394a1d7
+  source_packets:
+    launcher: 1639
+    packet_loop: 1613
+    pr_packet_loop: 1623
+  product_paths:
+  - ops/cai_actionlint.sh
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  - ops/ci_provenance_test.py
+  diagnostic_head: f4eeb86077ee0a58c07c4be2f75aa2f85587470c
+  diagnostic_tree: 129acd3ee1e4afcaf069f9579df72e30fbf8ff09
+  diagnostic_paths:
+  - .github/workflows/ci.yml
+  - ops/ci_red_1657/measure.py
+  - ops/ci_red_1657/observe-native.py
+  - ops/ci_red_1657/manifest.json
+  annex: ops/specs/wp1657-ci-do-r1.md
+  annex_sha256: 402ebab444ea2786c59124d77c970c654f2336aff0cba379bed33a8f9b54cf37
+  public_ref: refs/heads/agent/wp1657-ci-red-only-r1
+  technology: One workflow_dispatch ci.yml on the dedicated diagnostic ref, one standard windows-latest job, attempt
+    1, 180 minutes maximum
+  funding:
+    new_ai_calls: 0
+    new_ai_fees_usd: 0
+    new_manual_workflow_dispatches: 1
+    reruns: 0
+  preflight: require correct public source, available paths after WP1663, independent human audit at both OIDs and §12(a);
+    a disposition is not fabricated from proposal acceptance
+  out_of_scope:
+  - updates to existing CI ref or PR refs
+  - merge
+  - land
+  - M9
+  - all-registry
+  - general CI
+  - rollout
+  - billing changes

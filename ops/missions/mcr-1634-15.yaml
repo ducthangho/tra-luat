@@ -1,0 +1,66 @@
+schema_version: 1
+change_request_id: mcr-1634-15
+mission_issue: 1634
+supersedes_revision: 14
+source_plan_hash_sha256: 2457b7515224e51532d69e6920e8721c69e79b849fdb2c4b3ca4e5bd7295310f
+plan_hash_sha256: 89f585ff81c9275da6f49c7c453d47101f11d8915ced5b397a5b04be35c306e0
+affected_packets:
+- 1657
+requested_by: dispatcher
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+reason: The owner selected red CI on approved C. R14 does not grant source publication for the private corrections or
+  a new scoped hosted driver.
+proposed_changes:
+- type: post_review_ci_corrective_observation
+  packet: 1657
+  predecessor: e5d738647f8566453322a47c7dc56486a9bc96d9
+  product_head: c2f8b18a9d98da434d84da36d441cb76b2394618
+  product_tree: 9d1db904769c9ded71a8bd24327ce60b0394a1d7
+  source_packets:
+    launcher: 1639
+    packet_loop: 1613
+    pr_packet_loop: 1623
+  product_paths:
+  - ops/cai_actionlint.sh
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  - ops/ci_provenance_test.py
+  diagnostic_head: f4eeb86077ee0a58c07c4be2f75aa2f85587470c
+  diagnostic_tree: 129acd3ee1e4afcaf069f9579df72e30fbf8ff09
+  diagnostic_paths:
+  - .github/workflows/ci.yml
+  - ops/ci_red_1657/measure.py
+  - ops/ci_red_1657/observe-native.py
+  - ops/ci_red_1657/manifest.json
+  annex: ops/specs/wp1657-ci-do-r1.md
+  annex_sha256: 402ebab444ea2786c59124d77c970c654f2336aff0cba379bed33a8f9b54cf37
+  public_ref: refs/heads/agent/wp1657-ci-red-only-r1
+  technology: One workflow_dispatch ci.yml on the dedicated diagnostic ref, one standard windows-latest job, attempt
+    1, 180 minutes maximum
+  funding:
+    new_ai_calls: 0
+    new_ai_fees_usd: 0
+    new_manual_workflow_dispatches: 1
+    reruns: 0
+  preflight: require correct public source, available paths after WP1663, independent human audit at both OIDs and §12(a);
+    a disposition is not fabricated from proposal acceptance
+  out_of_scope:
+  - updates to existing CI ref or PR refs
+  - merge
+  - land
+  - M9
+  - all-registry
+  - general CI
+  - rollout
+  - billing changes
+new_agent_slots: 0
+landed_work_impact: none
+risk_change: increased
+annexes:
+- path: ops/specs/wp1657-ci-do-r1.md
+  sha256: 402ebab444ea2786c59124d77c970c654f2336aff0cba379bed33a8f9b54cf37
+rollback: retain public C and all existing PRs; without the dedicated diagnostic ref/workflow_dispatch no hosted measurement
+  is made

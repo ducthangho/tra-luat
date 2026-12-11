@@ -20,8 +20,8 @@ executor_session: 'phien dieu phoi session_015Gtxraj8uybNKhrrYZSKtB, container L
 executor_ghi_chu: 'Khong viet ma; head giu nguyen e972cc04361c02c586a50448b5c9ddb763ade537, test sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072. Viec cua g4: mot luot review xac nhan + kiem-merge + land theo M7.'
 leased_at_utc: '2026-12-11T00:30:00Z'
 heartbeat_at: '2026-12-11T00:30:00Z'
-lease_until: '2026-12-13T00:30:00Z'
-lease_expires_at_utc: '2026-12-13T00:30:00Z'
+lease_until: '2026-12-11T01:08:00Z'
+lease_expires_at_utc: '2026-12-11T01:08:00Z'
 max_lease_hours: 48
 role: executor
 provider: claude
@@ -87,3 +87,13 @@ prohibited_actions:
 - sua_ci_yml
 prohibited_ghi_chu: 'workflow_dispatch chi cho ci-dot-bien-du.yml (ADR-0060 M9) va ops-don-ref thu kho theo vai dieu phoi; merge/land chi sau kiem-merge rc=0 + audit uy quyen + chu kho duyet M7 neo dung SHA'
 land_authority_note: 'audit uy quyen ADR-0067 tren exact head truoc merge; dieu phoi merge khi kiem-merge rc=0 va chu kho duyet M7 neo dung SHA'
+
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-13T00:30:00Z'
+  han_moi_utc: '2026-12-11T01:08:00Z'
+  chi_thi: 'Lan duyet M7 cua chu kho (ghi ho) issues/1570#issuecomment-7605094597: gom merge, thu bang chung hau merge, ghi so, nha lease, dong WP.'
+  ly_do: >-
+    Packet dot-b-rang r2 (#1570) da MERGE: PR #1665 (head e972cc04361c02c586a50448b5c9ddb763ade537) merge commit 5fbf6db913338ea02f50a6222e8cc1ab926e3b80 luc 2026-12-11T00:18Z; CI master 48680327600 tren 5fbf6db success, bon moc §10.2.2 passed (wd-run 48685062146, dg-run 48684977941).
+  vi_sao_khong_dung_bia_mo: 'Chua co lease ke nhiem cho write set nay luc rut.'
+  nguoi_rut: 'phien dieu phoi Claude session_015Gtxraj8uybNKhrrYZSKtB'
+  nghiem_thu: 'ai-dang-giu duong dan write set sau han moi phai ra NGUOI_GIU 0.'

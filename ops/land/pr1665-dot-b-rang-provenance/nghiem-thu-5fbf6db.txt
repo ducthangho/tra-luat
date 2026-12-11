@@ -1,0 +1,23 @@
+# nghiem thu doc lap tren merge 5fbf6db — 2026-12-11T00:19:29Z
+HEAD 5fbf6db913338ea02f50a6222e8cc1ab926e3b80 TREE f69103a3b9c0191da019a5633f68f24e8f6ee2d5 shallow=false python=Python 3.13.18
+blob land_evidence_nguon_test.py 60a21633980b04c01cb8a5d07b1326708ed88c61 / e972cc0 60a21633980b04c01cb8a5d07b1326708ed88c61
+sha256 land_evidence_nguon_test.py c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072
+numstat 5fbf6db^1..5fbf6db:
+169	0	ops/land_evidence_nguon_test.py
+diff --check rc=0
+== ops/land_evidence_nguon.py --root .
+ĐẠT ops/land/pr997-wp978-land-evidence.yaml
+land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186
+TỔNG: ĐẠT
+rc=0
+== ops/land_evidence_nguon_test.py
+TONG: DAT
+CA: 44/44 dat
+DOT BIEN: 145/145 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+rc=0
+== release-verify --strict
+rc=0
+ok True expected 187 checked 187 failed [] extra [] package_hash_match True
+# xong 2026-12-11T00:25:14Z

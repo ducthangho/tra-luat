@@ -1,0 +1,248 @@
+[
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/a59bbce46f7fe275108e03f2cda6ac5c014168ba/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-03T11:44:23Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-10T14:27:50Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "message": "Chốt danh tính ASCII và bổ sung ca phân biệt tồn kho đột biến cổng nguồn\n\nKiểm đủ 128 giá trị ASCII trong c37, kèm phản chứng P1–P4 trong bộ nhớ.\nThêm ca cho trường đầu ra có cấu trúc, biên mẫu, mã thoát CLI và cổng L8v4.\n\nExecutor: codex exec qua launcher.py run (run 442db2ef); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "9af347e5609c02fbcd1232c4aee762a7e6522994",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/9af347e5609c02fbcd1232c4aee762a7e6522994"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/a59bbce46f7fe275108e03f2cda6ac5c014168ba",
+   "verification": {
+    "payload": "tree 9af347e5609c02fbcd1232c4aee762a7e6522994\nparent 0587d3c5656ab32fd494bb92cd9d0db3a1475193\nauthor Claude <noreply@anthropic.com> 1796298263 +0000\ncommitter Claude <noreply@anthropic.com> 1796912870 +0000\n\nChốt danh tính ASCII và bổ sung ca phân biệt tồn kho đột biến cổng nguồn\n\nKiểm đủ 128 giá trị ASCII trong c37, kèm phản chứng P1–P4 trong bộ nhớ.\nThêm ca cho trường đầu ra có cấu trúc, biên mẫu, mã thoát CLI và cổng L8v4.\n\nExecutor: codex exec qua launcher.py run (run 442db2ef); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 a5f50954976ca3e145effaa2af196ab814afa61599030003e14e3bfc85b4d62f.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "valid",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJNFzoOD\n/jC0OBGnrHOrK8QKsJRjZmnKN7daA6AunMy5L4HM0NPMr09NNUVjxtCuvvpZ1qpmtFnMF8nEQ2yH\nfQ8=\n-----END SSH SIGNATURE-----",
+    "verified": true,
+    "verified_at": "2026-12-10T15:02:29Z"
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/a59bbce46f7fe275108e03f2cda6ac5c014168ba",
+  "node_id": "C_kwDOTNeRjdoAKGE1OWJiY2U0NmY3ZmUyNzUxMDhlMDNmMmNkYTZhYzVjMDE0MTY4YmE",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/0587d3c5656ab32fd494bb92cd9d0db3a1475193",
+    "sha": "0587d3c5656ab32fd494bb92cd9d0db3a1475193",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/0587d3c5656ab32fd494bb92cd9d0db3a1475193"
+   }
+  ],
+  "sha": "a59bbce46f7fe275108e03f2cda6ac5c014168ba",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/a59bbce46f7fe275108e03f2cda6ac5c014168ba"
+ },
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/c1d8f0329811276e3412625356e13b68610278d8/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-03T13:53:04Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-10T14:27:50Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "message": "Chốt miền gọi trực tiếp và sửa kỳ vọng đường dẫn trong bộ test nguồn land\n\nRework sau review mã lượt 1/4 (F1–F4). Executor: codex exec qua launcher.py run; sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "aeef2963727ccf61a05fe0b1ef7911a8f27c05aa",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/aeef2963727ccf61a05fe0b1ef7911a8f27c05aa"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/c1d8f0329811276e3412625356e13b68610278d8",
+   "verification": {
+    "payload": "tree aeef2963727ccf61a05fe0b1ef7911a8f27c05aa\nparent a59bbce46f7fe275108e03f2cda6ac5c014168ba\nauthor Claude <noreply@anthropic.com> 1796305984 +0000\ncommitter Claude <noreply@anthropic.com> 1796912870 +0000\n\nChốt miền gọi trực tiếp và sửa kỳ vọng đường dẫn trong bộ test nguồn land\n\nRework sau review mã lượt 1/4 (F1–F4). Executor: codex exec qua launcher.py run; sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 86f77cba52695a1f4d5b166e669121eb5047443f06bff590a3f3b18599a79ef1.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "valid",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQNHdFpkV\nzLExeohAzwxBm5jKkQ/MBb2n2zf5N0AMkrOEEiA4B4XyxqZ7n9NTx7APCJm6YR9SoRmQZSUc7gqR\nWAI=\n-----END SSH SIGNATURE-----",
+    "verified": true,
+    "verified_at": "2026-12-10T15:02:29Z"
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/c1d8f0329811276e3412625356e13b68610278d8",
+  "node_id": "C_kwDOTNeRjdoAKGMxZDhmMDMyOTgxMTI3NmUzNDEyNjI1MzU2ZTEzYjY4NjEwMjc4ZDg",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/a59bbce46f7fe275108e03f2cda6ac5c014168ba",
+    "sha": "a59bbce46f7fe275108e03f2cda6ac5c014168ba",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/a59bbce46f7fe275108e03f2cda6ac5c014168ba"
+   }
+  ],
+  "sha": "c1d8f0329811276e3412625356e13b68610278d8",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/c1d8f0329811276e3412625356e13b68610278d8"
+ },
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/e972cc04361c02c586a50448b5c9ddb763ade537/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-03T14:59:17Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-10T14:27:50Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "message": "Chuẩn hoá CRLF trước khi kiểm các dòng stdout của CLI\n\nRework 2 sau review mã lượt 2/4 (F5). Executor: codex exec qua launcher.py run; sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "f69103a3b9c0191da019a5633f68f24e8f6ee2d5",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/f69103a3b9c0191da019a5633f68f24e8f6ee2d5"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/e972cc04361c02c586a50448b5c9ddb763ade537",
+   "verification": {
+    "payload": "tree f69103a3b9c0191da019a5633f68f24e8f6ee2d5\nparent c1d8f0329811276e3412625356e13b68610278d8\nauthor Claude <noreply@anthropic.com> 1796309957 +0000\ncommitter Claude <noreply@anthropic.com> 1796912870 +0000\n\nChuẩn hoá CRLF trước khi kiểm các dòng stdout của CLI\n\nRework 2 sau review mã lượt 2/4 (F5). Executor: codex exec qua launcher.py run; sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 c99d9627e2824d193685a90c38145cb208fbd90a6a513caa6301792822f69072.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "valid",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKSlY+Rw\n5VQnDwak2QxYrQCBhcCcbiLNCIwuslb5uHxzLrpDQmDxNUsRc8a0b2m/QnV2iFD+LokLajxwCAOV\nIwU=\n-----END SSH SIGNATURE-----",
+    "verified": true,
+    "verified_at": "2026-12-10T15:02:29Z"
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/e972cc04361c02c586a50448b5c9ddb763ade537",
+  "node_id": "C_kwDOTNeRjdoAKGU5NzJjYzA0MzYxYzAyYzU4NmE1MDQ0OGI1YzlkZGI3NjNhZGU1Mzc",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/c1d8f0329811276e3412625356e13b68610278d8",
+    "sha": "c1d8f0329811276e3412625356e13b68610278d8",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/c1d8f0329811276e3412625356e13b68610278d8"
+   }
+  ],
+  "sha": "e972cc04361c02c586a50448b5c9ddb763ade537",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/e972cc04361c02c586a50448b5c9ddb763ade537"
+ }
+]

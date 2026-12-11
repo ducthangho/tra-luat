@@ -1,0 +1,106 @@
+{
+ "author": {
+  "avatar_url": "https://avatars.githubusercontent.com/u/12748935?v=4",
+  "events_url": "https://api.github.com/users/ducthangho/events{/privacy}",
+  "followers_url": "https://api.github.com/users/ducthangho/followers",
+  "following_url": "https://api.github.com/users/ducthangho/following{/other_user}",
+  "gists_url": "https://api.github.com/users/ducthangho/gists{/gist_id}",
+  "gravatar_id": "",
+  "html_url": "https://github.com/ducthangho",
+  "id": 12748935,
+  "login": "ducthangho",
+  "node_id": "MDQ6VXNlcjEyNzQ4OTM1",
+  "organizations_url": "https://api.github.com/users/ducthangho/orgs",
+  "received_events_url": "https://api.github.com/users/ducthangho/received_events",
+  "repos_url": "https://api.github.com/users/ducthangho/repos",
+  "site_admin": false,
+  "starred_url": "https://api.github.com/users/ducthangho/starred{/owner}{/repo}",
+  "subscriptions_url": "https://api.github.com/users/ducthangho/subscriptions",
+  "type": "User",
+  "url": "https://api.github.com/users/ducthangho",
+  "user_view_type": "public"
+ },
+ "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/5fbf6db913338ea02f50a6222e8cc1ab926e3b80/comments",
+ "commit": {
+  "author": {
+   "date": "2026-12-11T00:17:59Z",
+   "email": "ducthangho@gmail.com",
+   "name": "ducthangho"
+  },
+  "comment_count": 0,
+  "committer": {
+   "date": "2026-12-11T00:17:59Z",
+   "email": "noreply@github.com",
+   "name": "GitHub"
+  },
+  "message": "Merge PR #1665: dot-b-rang r2 — chốt danh tính ASCII và phân hạng 187 đột biến cặp B (#1570)\n\nTrả nợ dot-b-rang (#1570). Chỉ tệp test ops/land_evidence_nguon_test.py\n(+169 −0); module sản phẩm không đổi. Head e972cc0 trên base 0587d3c,\nlease g4 (errata đặc tả r2), review offline lượt 3-5 approve, connector\nkhông finding, audit uỷ quyền delegated_audited, luật 9 đủ 695 hai vế\n0 GIET tụt hạng, Windows 6/6, kiem-merge K0-K7 rc 0, chủ kho duyệt merge\n#1570 issuecomment-7605094597.",
+  "tree": {
+   "sha": "f69103a3b9c0191da019a5633f68f24e8f6ee2d5",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/f69103a3b9c0191da019a5633f68f24e8f6ee2d5"
+  },
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+  "verification": {
+   "payload": "tree f69103a3b9c0191da019a5633f68f24e8f6ee2d5\nparent 0587d3c5656ab32fd494bb92cd9d0db3a1475193\nparent e972cc04361c02c586a50448b5c9ddb763ade537\nauthor ducthangho <ducthangho@gmail.com> 1796948279 +0700\ncommitter GitHub <noreply@github.com> 1796948279 +0700\n\nMerge PR #1665: dot-b-rang r2 — chốt danh tính ASCII và phân hạng 187 đột biến cặp B (#1570)\n\nTrả nợ dot-b-rang (#1570). Chỉ tệp test ops/land_evidence_nguon_test.py\n(+169 −0); module sản phẩm không đổi. Head e972cc0 trên base 0587d3c,\nlease g4 (errata đặc tả r2), review offline lượt 3-5 approve, connector\nkhông finding, audit uỷ quyền delegated_audited, luật 9 đủ 695 hai vế\n0 GIET tụt hạng, Windows 6/6, kiem-merge K0-K7 rc 0, chủ kho duyệt merge\n#1570 issuecomment-7605094597.",
+   "reason": "valid",
+   "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrG0E3CRC1aQ7uu5UhlAAAeNgQAIbQN8YEiY//tMn4WLeCRZFw\nX9FpGcwJgGpZNcXtrRbcdH+5hEUnsvXanUD4Waa9p52BBIt0KDguUdwEatAw5Tni\n22CpRdm1p7JpX34dQ0j/lG3iD1+A0Kh+UN47d4KQhw3KciLVLdTbpD9XP1eV7s8v\nehHPx7f6RYyQsJOjnZLcKc5vjaSbdn3UIq6FehgRnEQu4xURYyh6kabhFhMmdXdV\nHx8yv1yOj8E8bpdhgJRP4/ZWZRg12irNOziTVqb8fwCN6cd6adJTGTT6vyp/Zw2z\nT7vQdtVJPvjjmwAfVTDJ2ZFOoyFnCJMhF1Pm6A4In1ry7Jng7Jo+UR/vQNZxKYaq\nNLPPNuR7qfBY9VzqvY90rEqDRYvTOnUMs+oWXFVd5NdqRs2nJP5IzGM8Hy3/rl67\n6QdQWEByxLHJB+7CrGMEHFNPxLWksQKImZKCPJ+xc/pLNhItqCKlRIYgZvvQzsL4\nlZQQTqDqx9eyHevXUCNK68tpIP6kAQz3V3DRaMzav0svZYawUUBAJNrSc4MNtko4\n6T+FIqIJyVfmUMaKfT7TdRnAj0HYcmwSlVNRclApqilrXlqorXgC02LOJzlfJe88\n36FRYjbDqIHof381fb8P8qjSZILpQBijNqjCDEA0TZ9ov6BA5SXCJlpOWK9jfkEE\nE+oRy7euZep2ULOnqRrL\n=nJnx\n-----END PGP SIGNATURE-----\n",
+   "verified": true,
+   "verified_at": "2026-12-11T00:17:59Z"
+  }
+ },
+ "committer": {
+  "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+  "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+  "followers_url": "https://api.github.com/users/web-flow/followers",
+  "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+  "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+  "gravatar_id": "",
+  "html_url": "https://github.com/web-flow",
+  "id": 19864447,
+  "login": "web-flow",
+  "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+  "organizations_url": "https://api.github.com/users/web-flow/orgs",
+  "received_events_url": "https://api.github.com/users/web-flow/received_events",
+  "repos_url": "https://api.github.com/users/web-flow/repos",
+  "site_admin": false,
+  "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+  "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+  "type": "User",
+  "url": "https://api.github.com/users/web-flow",
+  "user_view_type": "public"
+ },
+ "files": [
+  {
+   "additions": 169,
+   "blob_url": "https://github.com/ducthangho/tra-luat/blob/5fbf6db913338ea02f50a6222e8cc1ab926e3b80/ops%2Fland_evidence_nguon_test.py",
+   "changes": 169,
+   "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/ops%2Fland_evidence_nguon_test.py?ref=5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+   "deletions": 0,
+   "filename": "ops/land_evidence_nguon_test.py",
+   "patch": "@@ -172,6 +172,162 @@ def ky(ho_so, prov, mong, ly_do, chua=\"\"):\n     bang(rc == mong and chua in ra, f\"{ly_do}: mong rc={mong}, được {rc} {ra[-300:]}\")\n \n \n+\n+def db_tu(ra, *mong):\n+    \"\"\"Chỉ so trường/nhãn rời; không đóng băng câu chẩn đoán tự do.\"\"\"\n+    tu = {x.strip(\",:()'\\\"\") for x in ra.split()}\n+    bang(set(mong) <= tu, f\"thieu truong {set(mong) - tu}: {ra}\")\n+\n+\n+def db_cli(hs, pv, mong, *truong, ten=TEN):\n+    with cay(hs, pv, ten=ten) as goc:\n+        r = subprocess.run([sys.executable, \"-B\", str(MA), \"--root\", str(goc)], capture_output=True, timeout=30)\n+    ra = r.stdout.decode(\"utf-8\", \"replace\").replace(\"\\r\\n\", \"\\n\")\n+    bang(r.returncode == mong and not r.stderr and ra.splitlines()[-1:] ==\n+         [\"TỔNG: \" + (\"ĐẠT\", \"ĐỎ\", \"KHÔNG ĐO ĐƯỢC\")[mong]], f\"CLI rc={r.returncode}: {ra} {r.stderr!r}\")\n+    db_tu(ra.split(\"\\nland_evidence_nguon:\", 1)[0], *truong)\n+    return ra\n+\n+\n+@ca\n+def c41_truong_cau_truc_va_cli():\n+    \"\"\"L1–L7: đường dẫn, khoá và số là hợp đồng; CLI phải đóng lỗi đầu vào bằng rc 1/2.\"\"\"\n+    db_cli('x: [\"measured — that-lac.json\"]', {}, 1, \"L1\", \"$.x[0]\")\n+    ra = db_cli('x: \"measured — a.json b.txt\"', {}, 1, \"a.json\", \"b.txt\")\n+    bang(ra.split(\"(token: \", 1)[-1].split(\")\", 1)[0].split(\", \") == [\"a.json\", \"b.txt\"], \"truong danh sach nguon\")\n+    ra = db_cli('x: \"measured — khong\"', {}, 1, \"L1\", \"$.x\")\n+    bang(ra.split(\"(token: \", 1)[-1].split(\")\", 1)[0] == \"không có\", \"truong danh sach nguon rong\")\n+    db_cli('x: !!set {a: null}', {}, 2, \"set\", \"$.x\")\n+    db_cli('x: [', {}, 2, \"ParserError\")\n+    db_cli('x: 1\\nx: 2', {}, 2, \"ConstructorError\", \"x\")\n+    db_cli('pre_merge_checks: [\"2026-99-16T03:00:00Z\"]', {\"readback-pr-9001.json\": RB_PR}, 2, \"2026-99-16T03:00:00Z\")\n+    db_cli('pre_merge_checks: []', {\"readback-pr-9001.json\": \"{\"}, 2, \"JSONDecodeError\")\n+    db_cli('pre_merge_checks: []', {}, 0, \"L3\", \"merged_at\")\n+    db_cli('x: {reviewer_assurance_81: DAT}', {}, 1, \"L7\", \"$.x.reviewer_assurance_81\", \"$.assurance_81\", \"thuc_thi\")\n+    db_cli('x: {positive: \"1/1\"}', {}, 1, \"L2\", \"$.x\")\n+    for ds in ([], [7], [\"\"], [None]):\n+        db_cli(json.dumps({\"x\": {\"positive\": \"1/1\", \"nguon_positive\": ds}}), {}, 1, \"L2\", \"$.x\")\n+    ra = db_cli('x: {positive: \"1/1\", nguon_positive: [\"\", \"\"]}', {}, 1, \"L2\", \"$.x\")\n+    bang(f\"ĐỎ ops/land/{TEN}: 1 \" in ra, \"mot mapping nguon sai kieu: dung mot vi pham\")\n+    for nguon in (\"vang.txt\", \"thu/\"):\n+        db_cli(json.dumps({\"x\": {\"positive\": \"1/1\", \"nguon_positive\": nguon}}), {\"thu/a.txt\": \"1/1\"}, 1,\n+               \"L2\", \"$.x\", nguon)\n+    db_cli('x: {positive: \"1/1\", nguon_positive: a.txt}', {\"a.txt\": b\"\\xff 1/1\"}, 0)\n+    db_cli('x: {positive: \"1/1\", nguon_positive: a.txt}', {\"a.txt\": \"\"}, 1, \"L2\", \"$.x\", \"1/1\")\n+    db_cli('x: {positive: \"1/1\"}', None, 2, PROV + \"/\", \"0\", \"positive\")\n+    db_cli('x: \"measured — a.txt\"', None, 2, PROV + \"/\", \"1\")\n+    pv = {\"readback-pr-9001.json\": RB_PR}\n+    for pmc in ([{\"x\": \"2026-10-16T03:00:00Z\"}], {\"x\": \"2026-10-16T03:00:00Z\"}, \"2026-10-16T03:00:00Z\"):\n+        db_cli(json.dumps({\"pre_merge_checks\": pmc}), pv, 1, \"L3\", \"2026-10-16T03:00:00Z\", \"2026-10-16T02:58:26Z\")\n+    db_cli('pre_merge_checks: [{x: \"2026-10-16T03:00:00Z\"}]', pv, 1, \"$.pre_merge_checks[0].x\")\n+    for moc in (\"2026-10-16T03:00:00\", \"2026-10-16T03:00:00+00:00\", \"2026-10-16T04:00:00+02:00\"):\n+        db_cli(\"pre_merge_checks: [\" + moc + \"]\", pv, 0 if \"+02\" in moc else 1)\n+    db_cli('trang_thai_packet: {landed: 1}', {}, 1, \"L6\", \"$.trang_thai_packet.landed\")\n+    db_cli('trang_thai_packet: {landed: true}\\npost_merge_checks: 7\\nbookkeeping: [{}]', {}, 1, \"L6\", \"$.post_merge_checks\")\n+    ra = db_cli('trang_thai_packet: {landed: true}\\npost_merge_checks: [{x: CHO_DIEN}]\\nbookkeeping: [{}]', {}, 1,\n+                \"L6\", \"$.post_merge_checks[0].x\")\n+    db_tu(ra.split(\"—\", 1)[0], \"CHO_DIEN\")\n+    for thuc in ({}, {\"sandbox_mode\": 7}, {\"sandbox_mode\": \"measured a.txt\", \"model\": 7},\n+                 {\"sandbox_mode\": \"measured a.txt\"}):\n+        db_cli(json.dumps({\"assurance_81\": {\"reviewer_assurance_81\": \"DAT\", \"thuc_thi\": thuc}}), {\"a.txt\": \"x\"},\n+               0 if thuc == {\"sandbox_mode\": \"measured a.txt\"} else 1)\n+    with cay('x: \"measured — *.txt\"', {\"a.txt\": \"x\"}) as goc:\n+        r = subprocess.run([sys.executable, \"-B\", str(MA), \"--root\", str(goc)], capture_output=True, timeout=30)\n+        bang(r.returncode == 0 and not r.stderr, f\"mot nguon glob: {r.returncode} {r.stderr!r}\")\n+\n+\n+@ca\n+def c42_bien_mau_va_readback():\n+    \"\"\"Các hằng kỳ vọng lấy từ ngữ pháp L1/L2/L3, không dùng regex sản phẩm tính kỳ vọng.\"\"\"\n+    m = nap()\n+    for nhan in (\"measured\", \"not_measured\"):\n+        for dau in (\"—\", \"-\", \":\", \" \"):\n+            mau = m.RE_KHAI_DO if nhan == \"measured\" else m.RE_KHAI_KHONG_DO\n+            bang(mau.match(nhan + dau + \"a.txt\") is not None, f\"nhan {nhan}{dau}\")\n+    for van, mong in ((\"a.sh a.txt.\", [\"a.sh\", \"a.txt\"]), (\"axsh xjson /...\", [\"/\"]), (\"abc\", [])):\n+        bang(m.token_nguon(van) == mong, f\"token nguon {van!r}\")\n+    for van, mong in ((\"/1\", []), (\"hong \", []), (\"hong 12!\", [\"hong 12\"]),\n+                      (\"Ahong 1\", []), (\"ahong 1\", []), (\"0hong 1\", []), (\"_hong 1\", [])):\n+        bang(m.RE_SO_POS.findall(van) == mong, f\"so positive {van!r}\")\n+    for van in (\"11/1\", \"١١/١\"):\n+        bang(m.RE_SO_POS.findall(van, 1) == [], f\"bien so positive khi bat dau giua day: {van!r}\")\n+    for sep in (\"T\", \"t\", \" \"):\n+        for mui in (\"Z\", \"z\", \"+00:00\", \"-0230\", \"\"):\n+            van = \"2026-10-16\" + sep + \"03:04:05.123\" + mui\n+            bang(m.RE_MOC.fullmatch(van) is not None, f\"moc dung {van!r}\")\n+    for van in (\"-10-16T03:04Z\", \"2026--16T03:04Z\", \"2026-10-T03:04Z\", \"2026-10-16T:04Z\",\n+                \"2026-10-16T03:04:05.Z\", \"2026-10-16T03:04+00:\", \"2026-10-16T03:04+:00\",\n+                \"202x-10-16T03:04Z\", \"2026-1x-16T03:04Z\", \"2026-10-1xT03:04Z\", \"2026-10-16T0x:04Z\",\n+                \"2026-10-16X03:04Z\", \"2026-10-16T03:04Q\", \"2026-10-16T03:04x00:00\",\n+                \"2026-10-16T03:04:05x1Z\", \"2026-10-16T03:04:05.xZ\", \"2026-10-16T03:04+x0:00\",\n+                \"2026-10-16T03:04+00:x0\"):\n+        bang(m.RE_MOC.fullmatch(van) is None, f\"moc sai {van!r}\")\n+    for van, mong in ((\"2026-10-16T03:041\", []), (\"2026-10-16T03:04!\", [\"2026-10-16T03:04\"]),\n+                      (\"2026-10-16T03:04:05.123!\", [\"2026-10-16T03:04:05.123\"])):\n+        bang(m.RE_MOC.findall(van) == mong, f\"bien moc {van!r}\")\n+    bang(m._chuan_hoa_81(\" chua  dat \") == \"CHUA_DAT\", \"chuan hoa L7\")\n+    for nd, mong in (({}, 2), ({\"merged_at\": 7}, 2), ({\"merged_at\": \"2026-10-16T02:58:26Z!\"}, 2)):\n+        db_cli('pre_merge_checks: []', {\"readback-pr-9001.json\": json.dumps(nd)}, mong)\n+    db_cli('pre_merge_checks: []', {\"readback-pr-2.json\": \"{}\"}, 0, ten=\"khac-land-evidence.yaml\")\n+    for moc in (\"2026-W42-5T02:58:26Z\", \"2026-10-16T02:58:26+00:00:30\"):\n+        db_cli('pre_merge_checks: []', {\"readback-pr-9001.json\": json.dumps({\"merged_at\": moc})}, 2)\n+    db_cli('pre_merge_checks: [\"2026-10-16T03:00:00Z\"]',\n+           {\"readback-pr-9001.json\": RB_PR.replace(\"02:58:26Z\", \"04:00:00+02:00\")}, 1, \"L3\")\n+    db_cli('pre_merge_checks: []', {\"readback-pr-9001.json\": RB_PR, \"readback-pr-2.json\": RB_PR.replace(\"02:58\", \"01:58\")},\n+           2, \"2\", ten=\"xpr9001-thu-land-evidence.yaml\")\n+    db_cli('pre_merge_checks: []', {\"readback-pr-1.json.json\": \"{\", \"readback-pr-x.json\": \"{\"}, 0,\n+           ten=\"khac-land-evidence.yaml\")\n+    for pos, nd, mong in ((\"hong 1\", \"xhong 1\", 1), (\"1/1\", \"x1/1\", 0), (\"hong 1\", \"hong 12\", 1)):\n+        db_cli(json.dumps({\"positive\": pos, \"nguon_positive\": \"a.txt\"}), {\"a.txt\": nd}, mong)\n+\n+\n+@ca\n+def c43_dem_cli_va_thieu_yaml():\n+    \"\"\"Đếm đúng hồ sơ lỗi/không có hồ sơ; đường ImportError phải có nhãn kết luận và rc 2.\"\"\"\n+    import re\n+    with cay(\"x: 1\", {}) as goc:\n+        tep = goc / \"ops/land\" / TEN\n+        tep.unlink()\n+        for them, mong in (([], (0, 0, 0, 0, 1, 0)), ([\"--tep\", \"vang.yaml\"], (0, 0, 0, 0, 1, 1))):\n+            r = subprocess.run([sys.executable, \"-B\", str(MA), \"--root\", str(goc), *them], capture_output=True, timeout=30)\n+            ra = r.stdout.decode(\"utf-8\").replace(\"\\r\\n\", \"\\n\")\n+            if them:\n+                db_tu(ra, \"vang.yaml\", \"FileNotFoundError\")\n+            else:\n+                duong = str(goc.resolve() / \"ops/land\")\n+                bang(ra.partition(\"\\n\")[0].endswith(\" \" + duong), f\"duong CLI: thieu {duong!r}: {ra}\")\n+                db_tu(ra, \"*-land-evidence.yaml\")\n+            dong = next((x for x in ra.splitlines() if x.startswith(\"land_evidence_nguon:\")), \"\")\n+            bang(r.returncode == 2 and not r.stderr and tuple(map(int, re.findall(r\"\\d+\", dong))) == mong,\n+                 f\"dem CLI {them}: {r.returncode} {ra} {r.stderr!r}\")\n+    r = subprocess.run([sys.executable, \"-B\", \"-c\", \"import sys,runpy; p=sys.argv[1]; sys.argv=[p]; \"\n+                        \"sys.modules['yaml']=None; runpy.run_path(p,run_name='__main__')\", str(MA)], capture_output=True, timeout=30)\n+    ra = r.stdout.decode(\"utf-8\").replace(\"\\r\\n\", \"\\n\")\n+    bang(r.returncode == 2 and not r.stderr and len(ra.splitlines()) == 2 and ra.splitlines()[-1:] == [\"TỔNG: KHÔNG ĐO ĐƯỢC\"],\n+         f\"thieu yaml: {r.returncode} {ra} {r.stderr!r}\")\n+\n+\n+@ca\n+def c44_ham_tra_ve_va_l8_tuy_chon():\n+    \"\"\"Đối chứng hàm trả về và cổng v4 tắt/bật, không sửa sản phẩm.\"\"\"\n+    m = nap()\n+    bang(m.L7_KHOA_TUY_CHON == (\"model\", \"effort\") and m.L7_MUC_DAT == (\"DAT\", \"ĐẠT\"), \"mien L7 dong bang\")\n+    with cay(\"x: 1\", {\"a.txt\": \"1/1\", \"b.txt\": \"2/2\"}) as goc:\n+        tep, pv = goc / \"ops/land\" / TEN, goc / \"ops/land\" / PROV\n+        bang(m.phan_giai(\"*.txt\", goc, pv, tep) == pv / \"a.txt\", \"thu tu nguon glob\")\n+        bang(m._la_nguon(pv / \"vang\", \"vang\", goc, tep) is False, \"nguon vang\")\n+        f = pv / \"a.txt\"\n+        bang(m._la_nguon(f, \"a.txt\", goc, f / \"x.yaml\") is True, \"nguon tep voi ho so duoi tep\")\n+        bang(m._trong_goc(goc.parent, goc) is False, \"ngoai goc\")\n+        bang(list(m.duyet({\"x\": [\"y\"]})) == [(\"$\", {\"x\": [\"y\"]}), (\"$.x<khoa>\", \"x\"),\n+                                             (\"$.x\", [\"y\"]), (\"$.x[0]\", \"y\")], \"duong dan duyet\")\n+    cam = \"def kiem_ho_so(d, t):\\n    return []\\ndef kiem_v4(d, t):\\n    return ['$.x: thu_v4']\\n\"\n+    with cay(\"x: 1\", {}, doi_chieu=cam) as goc:\n+        tep, pv = goc / \"ops/land\" / TEN, goc / \"ops/land\" / PROV\n+        bang(m.l8(tep, b\"x: 1\", {\"x\": 1}, pv, goc) == ([], []), \"L8 mac dinh khong v4\")\n+        bang(m.l8(tep, b\"x: 1\", {\"x\": 1}, pv, goc, kiem_v4=True) == ([\"L8v4 $.x: thu_v4\"], []), \"L8 bat v4\")\n+\n+\n @ca\n def c01_l1_luot1_mergeable_clean_khong_nguon():\n     p = {\"readback-pr-9001.json\": RB_PR}\n@@ -979,6 +1135,7 @@ def c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong():\n     # Ba mệnh đề độc lập: `lech` rỗng ⇒ phần bộ sinh có đúng 29 ký tự BMP (ký tự ASCII lọt vào cũng bị đếm theo category của nó); thêm\n     # tổng 158 ⇒ đúng một ngoài BMP; thêm đôi một khác nhau ⇒ không ký tự ASCII nào (kể cả CR, LF) nằm ở phần bộ sinh.\n     ngoai = vu_tru[128:]\n+    bang(set(vu_tru[:128]) == {chr(i) for i in range(128)}, \"mien_ascii: phai du 128 gia tri U+0000..U+007F\")\n     bmp = [unicodedata.category(c) for c in ngoai if ord(c) <= 0xFFFF]\n     lech = [loai for loai in LOAI if bmp.count(loai) != (loai != \"Cs\")]\n     bang(len(vu_tru) == 158 and len(set(vu_tru)) == 158 and not lech,\n@@ -1048,6 +1205,18 @@ def doi(cu, moi):   # đổi đại diện BMP của category `cu`: `moi` là m\n             pass\n         bang(False, f\"nap_sua nhận neo không xuất hiện đúng một lần: {neo_sai!r}\")\n     ten_b, o_roi = \"land_evidence_nguon_test.py\", '(\"nhan\", \"\", ' + 'dung),'   # neo ghép hai mảnh: chính dòng này không được trùng neo\n+    # R4-02 P1–P4: đổi danh tính, giữ 158 giá trị/648 ô; chỉ chốt ASCII được phép bắt.\n+    neo_ascii = \"vu_tru = [*map(chr, \" + \"range(128)),\"\n+    for ten, moi, mong in ((\"P1\", \"vu_tru = [chr(129), *map(chr, range(1, 128)),\", 3),\n+                           (\"P2\", \"vu_tru = [*map(chr, range(127)), chr(129),\", 3),\n+                           (\"P3\", \"vu_tru = [*(chr(129) if i == 65 else chr(i) for i in range(128)),\", 3),\n+                           (\"P4\", neo_ascii, 0)):\n+        mod = nap_sua(ten_b, neo_ascii, moi)\n+        del o[:]\n+        with mock.patch.dict(mod.CA[c37].__globals__, {\"nap_a\": lambda _: a, \"ky8\": lambda *x, **k: o.append(1)}):\n+            rc, dong = mod.chay_ca(c37)\n+        bang(rc == mong and len(o) == (648 if mong == 0 else 0) and\n+             (dong == \"\" if mong == 0 else dong.startswith(f\"DO:{c37}:mien_ascii:\")), f\"{ten}: rc={rc}, o={len(o)}, {dong}\")\n     for ten, mod, gia, dau, so_o in [(\"nguyên vẹn\", None, goc, None, 648), *((t, None, g, d, 0 if d else 648) for t, g, d in bien),\n                                      (\"bản sao nguyên vẹn\", nap_sua(ten_b, o_roi, o_roi), goc, None, 648),\n                                      (\"c37 mất một ô rời\", nap_sua(ten_b, o_roi, \"\"), goc, \"số ô lệch đặc tả: 647 (đúng 648)\", 0),   # hai chiều của chốt 648",
+   "raw_url": "https://github.com/ducthangho/tra-luat/raw/5fbf6db913338ea02f50a6222e8cc1ab926e3b80/ops%2Fland_evidence_nguon_test.py",
+   "sha": "60a21633980b04c01cb8a5d07b1326708ed88c61",
+   "status": "modified"
+  }
+ ],
+ "html_url": "https://github.com/ducthangho/tra-luat/commit/5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+ "node_id": "C_kwDOTNeRjdoAKDVmYmY2ZGI5MTMzMzhlYTAyZjUwYTYyMjJlOGNjMWFiOTI2ZTNiODA",
+ "parents": [
+  {
+   "html_url": "https://github.com/ducthangho/tra-luat/commit/0587d3c5656ab32fd494bb92cd9d0db3a1475193",
+   "sha": "0587d3c5656ab32fd494bb92cd9d0db3a1475193",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/0587d3c5656ab32fd494bb92cd9d0db3a1475193"
+  },
+  {
+   "html_url": "https://github.com/ducthangho/tra-luat/commit/e972cc04361c02c586a50448b5c9ddb763ade537",
+   "sha": "e972cc04361c02c586a50448b5c9ddb763ade537",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/e972cc04361c02c586a50448b5c9ddb763ade537"
+  }
+ ],
+ "sha": "5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+ "stats": {
+  "additions": 169,
+  "deletions": 0,
+  "total": 169
+ },
+ "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/5fbf6db913338ea02f50a6222e8cc1ab926e3b80"
+}

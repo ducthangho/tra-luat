@@ -1,0 +1,17 @@
+# ai-dang-giu sau rut han lease dot-b-rang-r2-g4-claude — 2026-12-11T01:09:01Z, clone moi, fetch '+refs/heads/*:refs/heads/*', HEAD master 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+may chu 492 nhanh (ten+SHA) · cuc bo 492 · may chu co ma cuc bo thieu/lech: 0 · cuc bo thua: 0
+## ops/land_evidence_nguon_test.py
+PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau origin/<cùng tên> sẽ bị CHẶN
+HẾT_HẠN	wp773-r1-g1-claude-20261016	refs/heads/agent/proxima-asus-proxy-docs-draft:ops/leases/wp773-r1-g1-claude-20261016.yaml
+HẾT_HẠN	wp773-r1-g1x-claude-20261018	refs/heads/agent/proxima-asus-proxy-docs-draft:ops/leases/wp773-r1-g1x-claude-20261018.yaml
+HẾT_HẠN	bo-sinh-bat-bien-r1-g1-claude	refs/heads/ops/bo-sinh-bat-bien-lease:ops/leases/bo-sinh-bat-bien-r1-g1-claude.yaml
+HẾT_HẠN	dot-b-rang-r1-g1-claude	refs/heads/ops/dot-b-rang-lease:ops/leases/dot-b-rang-r1-g1-claude.yaml
+CÒN_HẠN · ĐÃ_BỊ_THAY_THẾ	dot-b-rang-r2-g3-claude	refs/heads/ops/dot-b-rang-r2-g3-lease:ops/leases/dot-b-rang-r2-g3-claude.yaml
+HẾT_HẠN	dot-b-rang-r2-g4-claude	refs/heads/ops/dot-b-rang-r2-g3-lease:ops/leases/dot-b-rang-r2-g4-claude.yaml
+HẾT_HẠN	dot-b-rang-r2-g2-codex	refs/heads/ops/dot-b-rang-r2-lease:ops/leases/dot-b-rang-r2-g2-codex.yaml
+HẾT_HẠN	wp1236-b-r12-g1-claude-20261124	refs/heads/ops/wp1236-bc-lease:ops/leases/wp1236-b-r12-g1-claude-20261124.yaml
+HẾT_HẠN	wp1240-r1-g1-claude	refs/heads/ops/wp1240-r1-g1-lease:ops/leases/wp1240-r1-g1-claude.yaml
+HẾT_HẠN	wp1473-c-r2-g1-codex	refs/heads/ops/wp1473-c-r2-g1-lease:ops/leases/wp1473-c-r2-g1-codex.yaml
+HẾT_HẠN	land-evidence-l7-r1-g1-claude-remote-20261027	refs/heads/ops/wp748-r28-l7-lease:ops/leases/land-evidence-l7-r1-g1-claude-remote-20261027.yaml
+NGƯỜI_GIỮ 0: không có
+rc=0

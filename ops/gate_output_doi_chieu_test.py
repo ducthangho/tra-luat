@@ -1154,6 +1154,34 @@ BO_SINH_MONG = (("—", (), 31, ()), ("", ("Cs",), 30, ("Cs",)),
                 ("\n\r\v\f\x1c\x1d\x1e\x85" + chr(0x2028) + chr(0x2029) + " \t", (), 29, ("Zl", "Zp")),   # U+2028/U+2029: ký tự DUY NHẤT của Zl/Zp
                 ("", (), 31, ()), ("\r\n", ("Cs",), 30, ("Cs",)))
 
+# #1569 r2 §1.1: chép từ đặc tả, KHÔNG suy từ ba nguồn đang được kiểm.
+BO_DOI_SO_DAC_TA = ((chr(0x2014), ()), ("", ("Cs",)),
+                   ("\n\r\v\f\x1c\x1d\x1e\x85" + chr(0x2028) + chr(0x2029) + " \t", ()),
+                   ("", ()), ("\r\n", ("Cs",)))
+
+
+def _hang_doi_so_doc_lap():
+    """Chỉ cho literal, tuple, nối chuỗi và chr(số); không cho đọc tên/nguồn đang kiểm (Q3)."""
+    def gia_tri(n):
+        if isinstance(n, ast.Constant):
+            return n.value
+        if isinstance(n, ast.Tuple):
+            return tuple(gia_tri(x) for x in n.elts)
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            return gia_tri(n.left) + gia_tri(n.right)
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "chr"
+                and len(n.args) == 1 and not n.keywords and isinstance(n.args[0], ast.Constant)
+                and type(n.args[0].value) is int):
+            return chr(n.args[0].value)
+        raise ValueError("hằng đối số đọc nguồn động")
+    try:
+        cay = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+        gan = [n for n in ast.walk(cay) if isinstance(n, ast.Assign)
+               and any(isinstance(t, ast.Name) and t.id == "BO_DOI_SO_DAC_TA" for t in n.targets)]
+        return len(gan) == 1 and gia_tri(gan[0].value) == BO_DOI_SO_DAC_TA
+    except (ValueError, TypeError, SyntaxError, OSError):
+        return False
+
 
 def _mien_doi_so():
     """Tập (cam, bo_loai) mà các ca `aNNN_` của tệp này THỰC gọi bộ sinh với — đọc bằng AST từ mã nguồn, ĐỘC LẬP với BO_SINH_MONG (review mã
@@ -1165,7 +1193,7 @@ def _mien_doi_so():
             for n in ast.walk(f):
                 if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_mau_loai_unicode":
                     d = [ast.literal_eval(x) for x in (*n.args, *(k.value for k in n.keywords))]
-                    ra.add((d[0], tuple(sorted(d[1])) if len(d) > 1 else ()))
+                    ra.add((d[0], tuple(sorted(set(d[1]))) if len(d) > 1 else ()))
     return ra
 
 
@@ -1182,7 +1210,7 @@ def kiem_bo_sinh(bo_sinh):
     from unicodedata import category
     goi = []
     for cam, bo_loai, so, vang in BO_SINH_MONG:
-        goi.append((cam, tuple(bo_loai)))
+        goi.append((cam, tuple(sorted(set(bo_loai)))))
         ra = tuple(bo_sinh(cam, bo_loai))
         bmp = [category(c) for c in ra if ord(c) <= 0xFFFF]
         lech = [ten for ten, dat in (("so_phan_tu", len(ra) == so), ("category_vang", sorted(set(LOAI_UNICODE) - set(bmp)) == sorted(vang)),
@@ -1191,7 +1219,11 @@ def kiem_bo_sinh(bo_sinh):
                                      ("cuoi_ngoai_bmp", bool(ra) and ord(ra[-1]) > 0xFFFF and len(ra) - len(bmp) == 1)) if not dat]
         bang(not lech, f"bộ sinh({cam!r}, {bo_loai!r}) lệch đặc tả: {lech}")
     mien = sorted(_mien_doi_so())
-    bang(sorted(goi) == mien and len(mien) == 5, f"miền đối số lệch đặc tả: đã kiểm {sorted(goi)!r}, các ca dùng {mien!r}")
+    mong = [(c, tuple(sorted(set(b)))) for c, b, *_ in BO_SINH_MONG]
+    dac_ta = {(c, tuple(sorted(set(b)))) for c, b in BO_DOI_SO_DAC_TA}
+    bang(_hang_doi_so_doc_lap() and len(BO_DOI_SO_DAC_TA) == len(dac_ta) == 5
+         and len(goi) == len(mong) == len(mien) == 5 and set(goi) == set(mong) == set(mien) == dac_ta,
+         f"miền đối số lệch đặc tả: đã kiểm {sorted(goi)!r}, các ca dùng {mien!r}")
 
 
 @ca
@@ -1243,6 +1275,93 @@ def a136_a135_do_khi_bo_sinh_lech_mien():
             rc, dong = chay_ca(a135)
         bang((rc, dong) == (0, "") if ten == "ban sao nguyen ven" else rc == 3 and dong.startswith(f"DO:{a135}:miền đối số lệch đặc tả: đã kiểm "),
              f"BO_SINH_MONG {ten}: rc={rc} {dong[:300]}")
+
+
+@ca
+def a137_danh_tinh_doi_so_neo_dac_ta():
+    """Q1–Q4: sửa bản nguồn TRONG BỘ NHỚ; cùng đường nạp/chạy a135, đòi rc và tín hiệu đúng ca."""
+    from unittest.mock import patch
+    src = Path(__file__).read_text(encoding="utf-8")
+    cay = ast.parse(src)
+    gan = {n.targets[0].id: n for n in cay.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+    dich = "a135_bo_sinh_dung_mien_dac_ta"
+
+    def thay(s, cu, moi):
+        bang(s.count(cu) == 1, "Q: neo phải duy nhất")
+        return s.replace(cu, moi)
+
+    def doi_ca(s, bo, moi):
+        # Neo cả hàm: bộ rỗng có nhiều caller, mỗi caller được sửa riêng, không bỏ sót.
+        for f in cay.body:
+            if not isinstance(f, ast.FunctionDef) or not re.match(r"a[0-9]+_", f.name):
+                continue
+            cu = ast.get_source_segment(src, f)
+            moi_f = cu
+            for n in ast.walk(f):
+                if not isinstance(n, ast.Call) or getattr(n.func, "id", None) != "_mau_loai_unicode":
+                    continue
+                d = [ast.literal_eval(x) for x in (*n.args, *(k.value for k in n.keywords))]
+                if (d[0], tuple(sorted(set(d[1]))) if len(d) > 1 else ()) == bo:
+                    moi_f = thay(moi_f, ast.get_source_segment(src, n), moi)
+            if moi_f != cu:
+                s = thay(s, cu, moi_f)
+        return s
+
+    hang = ast.get_source_segment(src, gan["BO_SINH_MONG"])
+    doc_lap = ast.get_source_segment(src, gan["BO_DOI_SO_DAC_TA"])
+    bien = [("Q4", src, True)]
+    for i, (cam, bo, so, vang) in enumerate(BO_SINH_MONG):
+        moi = cam + "x"   # ASCII không đổi miền Unicode; chỉ danh tính lệch.
+        m = list(BO_SINH_MONG)
+        m[i] = (moi, bo, so, vang)
+        s = thay(src, hang, "BO_SINH_MONG = " + ascii(tuple(m)))
+        bien.append((f"Q1-{i + 1}", doi_ca(s, (cam, bo), f"_mau_loai_unicode({ascii(moi)}, {ascii(bo)})"), False))
+    s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:3] + BO_SINH_MONG[4:]))
+    bien.append(("Q2-bo", doi_ca(s, ("", ()), "()"), False))
+    s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG + (("x", (), 31, ()),)))
+    bien.append(("Q2-them", s + '\n@ca\ndef a998_bo_thu_sau():\n    _mau_loai_unicode("x")\n', False))
+    for ten, bieu_thuc in (
+            ("MONG", "tuple((c, b) for c, b, *_ in BO_SINH_MONG)"),
+            ("AST", "tuple(sorted(_mien_doi_so()))"),
+            ("goi", "tuple((c, b) for c, b, *_ in BO_SINH_MONG if _bo_sinh_nho(_mau_loai_unicode, c, b))")):
+        # Gán sau định nghĩa hàm để mọi nguồn động thực sự tồn tại: lỗi đích, không NameError.
+        s = thay(src, doc_lap, "pass  # Q3: hằng bị suy ra") + "\nBO_DOI_SO_DAC_TA = " + bieu_thuc + "\n"
+        bien.append(("Q3-" + ten, s, False))
+    doc_that = Path.read_text
+    for ten, s, xanh in bien:
+        def doc(p, *a, **k):
+            return s if p == Path(__file__) else doc_that(p, *a, **k)
+        ns = {"__name__": "phan_chung_doi_so", "__file__": __file__}
+        with patch.object(Path, "read_text", doc):
+            exec(compile(s, __file__, "exec"), ns)
+            ns.update(_mau_loai_unicode=_mau_loai_unicode, _NHO_BO_SINH=_NHO_BO_SINH)
+            rc, dong = ns["chay_ca"](dich)
+        bang((rc, dong) == (0, "") if xanh else rc == 3 and dong.startswith(f"DO:{dich}:miền đối số lệch đặc tả:"),
+             f"{ten}: rc={rc} {dong[:300]}")
+
+
+@ca
+def a138_v4_khoa_bo_sinh_va_phu_thuoc():
+    """L8v4 phải nhận v4 hợp lệ, trả nhãn cho bản cũ; phụ thuộc phải đúng TOÀN BỘ băm."""
+    with tempfile.TemporaryDirectory(prefix="godc_r2_") as tmp:
+        thu = Path(tmp)
+        tep, prov = thu / C_TEN, thu / "provenance.yaml"
+        for v4 in (True, False):
+            byte, p = mau_c(v4=v4)
+            tep.write_bytes(byte)
+            try:
+                ra = G().kiem_v4({"gate_output": "passed " + C_TEN}, thu)
+            except KeyError as e:
+                # Chỉ lỗi khoá trên dữ liệu đã được parser nhận: nghĩa vụ này cấm KeyError.
+                bang(False, f"L8v4 không được lỗi khoá trên đánh giá hợp lệ: {e.args!r}")
+            bang(ra == ([] if v4 else [f"$.gate_output: bo_sinh_cu_sau_cutover:{C_TEN}"]), f"L8v4 v4={v4}: {ra}")
+        byte, p = mau_c()
+        tep.write_bytes(byte)
+        for phu in (C_PHU, "~them~", "prefix" + C_PHU, C_PHU + "suffix"):
+            p["moc"]["gate_output"]["danh_gia"]["ci_provenance_sha256"] = phu
+            prov.write_text(yaml.safe_dump(p), encoding="utf-8")
+            ky(G().kiem_tep(tep, thu), "passed" if phu == C_PHU else "not_measured",
+               [] if phu == C_PHU else ["v4_phu_thuoc_la"], f"phụ thuộc {phu!r}")
 
 
 @ca

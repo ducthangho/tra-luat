@@ -172,6 +172,162 @@ def ky(ho_so, prov, mong, ly_do, chua=""):
     bang(rc == mong and chua in ra, f"{ly_do}: mong rc={mong}, được {rc} {ra[-300:]}")
 
 
+
+def db_tu(ra, *mong):
+    """Chỉ so trường/nhãn rời; không đóng băng câu chẩn đoán tự do."""
+    tu = {x.strip(",:()'\"") for x in ra.split()}
+    bang(set(mong) <= tu, f"thieu truong {set(mong) - tu}: {ra}")
+
+
+def db_cli(hs, pv, mong, *truong, ten=TEN):
+    with cay(hs, pv, ten=ten) as goc:
+        r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc)], capture_output=True, timeout=30)
+    ra = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    bang(r.returncode == mong and not r.stderr and ra.splitlines()[-1:] ==
+         ["TỔNG: " + ("ĐẠT", "ĐỎ", "KHÔNG ĐO ĐƯỢC")[mong]], f"CLI rc={r.returncode}: {ra} {r.stderr!r}")
+    db_tu(ra.split("\nland_evidence_nguon:", 1)[0], *truong)
+    return ra
+
+
+@ca
+def c41_truong_cau_truc_va_cli():
+    """L1–L7: đường dẫn, khoá và số là hợp đồng; CLI phải đóng lỗi đầu vào bằng rc 1/2."""
+    db_cli('x: ["measured — that-lac.json"]', {}, 1, "L1", "$.x[0]")
+    ra = db_cli('x: "measured — a.json b.txt"', {}, 1, "a.json", "b.txt")
+    bang(ra.split("(token: ", 1)[-1].split(")", 1)[0].split(", ") == ["a.json", "b.txt"], "truong danh sach nguon")
+    ra = db_cli('x: "measured — khong"', {}, 1, "L1", "$.x")
+    bang(ra.split("(token: ", 1)[-1].split(")", 1)[0] == "không có", "truong danh sach nguon rong")
+    db_cli('x: !!set {a: null}', {}, 2, "set", "$.x")
+    db_cli('x: [', {}, 2, "ParserError")
+    db_cli('x: 1\nx: 2', {}, 2, "ConstructorError", "x")
+    db_cli('pre_merge_checks: ["2026-99-16T03:00:00Z"]', {"readback-pr-9001.json": RB_PR}, 2, "2026-99-16T03:00:00Z")
+    db_cli('pre_merge_checks: []', {"readback-pr-9001.json": "{"}, 2, "JSONDecodeError")
+    db_cli('pre_merge_checks: []', {}, 0, "L3", "merged_at")
+    db_cli('x: {reviewer_assurance_81: DAT}', {}, 1, "L7", "$.x.reviewer_assurance_81", "$.assurance_81", "thuc_thi")
+    db_cli('x: {positive: "1/1"}', {}, 1, "L2", "$.x")
+    for ds in ([], [7], [""], [None]):
+        db_cli(json.dumps({"x": {"positive": "1/1", "nguon_positive": ds}}), {}, 1, "L2", "$.x")
+    ra = db_cli('x: {positive: "1/1", nguon_positive: ["", ""]}', {}, 1, "L2", "$.x")
+    bang(f"ĐỎ ops/land/{TEN}: 1 " in ra, "mot mapping nguon sai kieu: dung mot vi pham")
+    for nguon in ("vang.txt", "thu/"):
+        db_cli(json.dumps({"x": {"positive": "1/1", "nguon_positive": nguon}}), {"thu/a.txt": "1/1"}, 1,
+               "L2", "$.x", nguon)
+    db_cli('x: {positive: "1/1", nguon_positive: a.txt}', {"a.txt": b"\xff 1/1"}, 0)
+    db_cli('x: {positive: "1/1", nguon_positive: a.txt}', {"a.txt": ""}, 1, "L2", "$.x", "1/1")
+    db_cli('x: {positive: "1/1"}', None, 2, PROV + "/", "0", "positive")
+    db_cli('x: "measured — a.txt"', None, 2, PROV + "/", "1")
+    pv = {"readback-pr-9001.json": RB_PR}
+    for pmc in ([{"x": "2026-10-16T03:00:00Z"}], {"x": "2026-10-16T03:00:00Z"}, "2026-10-16T03:00:00Z"):
+        db_cli(json.dumps({"pre_merge_checks": pmc}), pv, 1, "L3", "2026-10-16T03:00:00Z", "2026-10-16T02:58:26Z")
+    db_cli('pre_merge_checks: [{x: "2026-10-16T03:00:00Z"}]', pv, 1, "$.pre_merge_checks[0].x")
+    for moc in ("2026-10-16T03:00:00", "2026-10-16T03:00:00+00:00", "2026-10-16T04:00:00+02:00"):
+        db_cli("pre_merge_checks: [" + moc + "]", pv, 0 if "+02" in moc else 1)
+    db_cli('trang_thai_packet: {landed: 1}', {}, 1, "L6", "$.trang_thai_packet.landed")
+    db_cli('trang_thai_packet: {landed: true}\npost_merge_checks: 7\nbookkeeping: [{}]', {}, 1, "L6", "$.post_merge_checks")
+    ra = db_cli('trang_thai_packet: {landed: true}\npost_merge_checks: [{x: CHO_DIEN}]\nbookkeeping: [{}]', {}, 1,
+                "L6", "$.post_merge_checks[0].x")
+    db_tu(ra.split("—", 1)[0], "CHO_DIEN")
+    for thuc in ({}, {"sandbox_mode": 7}, {"sandbox_mode": "measured a.txt", "model": 7},
+                 {"sandbox_mode": "measured a.txt"}):
+        db_cli(json.dumps({"assurance_81": {"reviewer_assurance_81": "DAT", "thuc_thi": thuc}}), {"a.txt": "x"},
+               0 if thuc == {"sandbox_mode": "measured a.txt"} else 1)
+    with cay('x: "measured — *.txt"', {"a.txt": "x"}) as goc:
+        r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc)], capture_output=True, timeout=30)
+        bang(r.returncode == 0 and not r.stderr, f"mot nguon glob: {r.returncode} {r.stderr!r}")
+
+
+@ca
+def c42_bien_mau_va_readback():
+    """Các hằng kỳ vọng lấy từ ngữ pháp L1/L2/L3, không dùng regex sản phẩm tính kỳ vọng."""
+    m = nap()
+    for nhan in ("measured", "not_measured"):
+        for dau in ("—", "-", ":", " "):
+            mau = m.RE_KHAI_DO if nhan == "measured" else m.RE_KHAI_KHONG_DO
+            bang(mau.match(nhan + dau + "a.txt") is not None, f"nhan {nhan}{dau}")
+    for van, mong in (("a.sh a.txt.", ["a.sh", "a.txt"]), ("axsh xjson /...", ["/"]), ("abc", [])):
+        bang(m.token_nguon(van) == mong, f"token nguon {van!r}")
+    for van, mong in (("/1", []), ("hong ", []), ("hong 12!", ["hong 12"]),
+                      ("Ahong 1", []), ("ahong 1", []), ("0hong 1", []), ("_hong 1", [])):
+        bang(m.RE_SO_POS.findall(van) == mong, f"so positive {van!r}")
+    for van in ("11/1", "١١/١"):
+        bang(m.RE_SO_POS.findall(van, 1) == [], f"bien so positive khi bat dau giua day: {van!r}")
+    for sep in ("T", "t", " "):
+        for mui in ("Z", "z", "+00:00", "-0230", ""):
+            van = "2026-10-16" + sep + "03:04:05.123" + mui
+            bang(m.RE_MOC.fullmatch(van) is not None, f"moc dung {van!r}")
+    for van in ("-10-16T03:04Z", "2026--16T03:04Z", "2026-10-T03:04Z", "2026-10-16T:04Z",
+                "2026-10-16T03:04:05.Z", "2026-10-16T03:04+00:", "2026-10-16T03:04+:00",
+                "202x-10-16T03:04Z", "2026-1x-16T03:04Z", "2026-10-1xT03:04Z", "2026-10-16T0x:04Z",
+                "2026-10-16X03:04Z", "2026-10-16T03:04Q", "2026-10-16T03:04x00:00",
+                "2026-10-16T03:04:05x1Z", "2026-10-16T03:04:05.xZ", "2026-10-16T03:04+x0:00",
+                "2026-10-16T03:04+00:x0"):
+        bang(m.RE_MOC.fullmatch(van) is None, f"moc sai {van!r}")
+    for van, mong in (("2026-10-16T03:041", []), ("2026-10-16T03:04!", ["2026-10-16T03:04"]),
+                      ("2026-10-16T03:04:05.123!", ["2026-10-16T03:04:05.123"])):
+        bang(m.RE_MOC.findall(van) == mong, f"bien moc {van!r}")
+    bang(m._chuan_hoa_81(" chua  dat ") == "CHUA_DAT", "chuan hoa L7")
+    for nd, mong in (({}, 2), ({"merged_at": 7}, 2), ({"merged_at": "2026-10-16T02:58:26Z!"}, 2)):
+        db_cli('pre_merge_checks: []', {"readback-pr-9001.json": json.dumps(nd)}, mong)
+    db_cli('pre_merge_checks: []', {"readback-pr-2.json": "{}"}, 0, ten="khac-land-evidence.yaml")
+    for moc in ("2026-W42-5T02:58:26Z", "2026-10-16T02:58:26+00:00:30"):
+        db_cli('pre_merge_checks: []', {"readback-pr-9001.json": json.dumps({"merged_at": moc})}, 2)
+    db_cli('pre_merge_checks: ["2026-10-16T03:00:00Z"]',
+           {"readback-pr-9001.json": RB_PR.replace("02:58:26Z", "04:00:00+02:00")}, 1, "L3")
+    db_cli('pre_merge_checks: []', {"readback-pr-9001.json": RB_PR, "readback-pr-2.json": RB_PR.replace("02:58", "01:58")},
+           2, "2", ten="xpr9001-thu-land-evidence.yaml")
+    db_cli('pre_merge_checks: []', {"readback-pr-1.json.json": "{", "readback-pr-x.json": "{"}, 0,
+           ten="khac-land-evidence.yaml")
+    for pos, nd, mong in (("hong 1", "xhong 1", 1), ("1/1", "x1/1", 0), ("hong 1", "hong 12", 1)):
+        db_cli(json.dumps({"positive": pos, "nguon_positive": "a.txt"}), {"a.txt": nd}, mong)
+
+
+@ca
+def c43_dem_cli_va_thieu_yaml():
+    """Đếm đúng hồ sơ lỗi/không có hồ sơ; đường ImportError phải có nhãn kết luận và rc 2."""
+    import re
+    with cay("x: 1", {}) as goc:
+        tep = goc / "ops/land" / TEN
+        tep.unlink()
+        for them, mong in (([], (0, 0, 0, 0, 1, 0)), (["--tep", "vang.yaml"], (0, 0, 0, 0, 1, 1))):
+            r = subprocess.run([sys.executable, "-B", str(MA), "--root", str(goc), *them], capture_output=True, timeout=30)
+            ra = r.stdout.decode("utf-8").replace("\r\n", "\n")
+            if them:
+                db_tu(ra, "vang.yaml", "FileNotFoundError")
+            else:
+                duong = str(goc.resolve() / "ops/land")
+                bang(ra.partition("\n")[0].endswith(" " + duong), f"duong CLI: thieu {duong!r}: {ra}")
+                db_tu(ra, "*-land-evidence.yaml")
+            dong = next((x for x in ra.splitlines() if x.startswith("land_evidence_nguon:")), "")
+            bang(r.returncode == 2 and not r.stderr and tuple(map(int, re.findall(r"\d+", dong))) == mong,
+                 f"dem CLI {them}: {r.returncode} {ra} {r.stderr!r}")
+    r = subprocess.run([sys.executable, "-B", "-c", "import sys,runpy; p=sys.argv[1]; sys.argv=[p]; "
+                        "sys.modules['yaml']=None; runpy.run_path(p,run_name='__main__')", str(MA)], capture_output=True, timeout=30)
+    ra = r.stdout.decode("utf-8").replace("\r\n", "\n")
+    bang(r.returncode == 2 and not r.stderr and len(ra.splitlines()) == 2 and ra.splitlines()[-1:] == ["TỔNG: KHÔNG ĐO ĐƯỢC"],
+         f"thieu yaml: {r.returncode} {ra} {r.stderr!r}")
+
+
+@ca
+def c44_ham_tra_ve_va_l8_tuy_chon():
+    """Đối chứng hàm trả về và cổng v4 tắt/bật, không sửa sản phẩm."""
+    m = nap()
+    bang(m.L7_KHOA_TUY_CHON == ("model", "effort") and m.L7_MUC_DAT == ("DAT", "ĐẠT"), "mien L7 dong bang")
+    with cay("x: 1", {"a.txt": "1/1", "b.txt": "2/2"}) as goc:
+        tep, pv = goc / "ops/land" / TEN, goc / "ops/land" / PROV
+        bang(m.phan_giai("*.txt", goc, pv, tep) == pv / "a.txt", "thu tu nguon glob")
+        bang(m._la_nguon(pv / "vang", "vang", goc, tep) is False, "nguon vang")
+        f = pv / "a.txt"
+        bang(m._la_nguon(f, "a.txt", goc, f / "x.yaml") is True, "nguon tep voi ho so duoi tep")
+        bang(m._trong_goc(goc.parent, goc) is False, "ngoai goc")
+        bang(list(m.duyet({"x": ["y"]})) == [("$", {"x": ["y"]}), ("$.x<khoa>", "x"),
+                                             ("$.x", ["y"]), ("$.x[0]", "y")], "duong dan duyet")
+    cam = "def kiem_ho_so(d, t):\n    return []\ndef kiem_v4(d, t):\n    return ['$.x: thu_v4']\n"
+    with cay("x: 1", {}, doi_chieu=cam) as goc:
+        tep, pv = goc / "ops/land" / TEN, goc / "ops/land" / PROV
+        bang(m.l8(tep, b"x: 1", {"x": 1}, pv, goc) == ([], []), "L8 mac dinh khong v4")
+        bang(m.l8(tep, b"x: 1", {"x": 1}, pv, goc, kiem_v4=True) == (["L8v4 $.x: thu_v4"], []), "L8 bat v4")
+
+
 @ca
 def c01_l1_luot1_mergeable_clean_khong_nguon():
     p = {"readback-pr-9001.json": RB_PR}
@@ -979,6 +1135,7 @@ def c37_l8_van_ban_tu_do_tep_danh_gia_qua_cong():
     # Ba mệnh đề độc lập: `lech` rỗng ⇒ phần bộ sinh có đúng 29 ký tự BMP (ký tự ASCII lọt vào cũng bị đếm theo category của nó); thêm
     # tổng 158 ⇒ đúng một ngoài BMP; thêm đôi một khác nhau ⇒ không ký tự ASCII nào (kể cả CR, LF) nằm ở phần bộ sinh.
     ngoai = vu_tru[128:]
+    bang(set(vu_tru[:128]) == {chr(i) for i in range(128)}, "mien_ascii: phai du 128 gia tri U+0000..U+007F")
     bmp = [unicodedata.category(c) for c in ngoai if ord(c) <= 0xFFFF]
     lech = [loai for loai in LOAI if bmp.count(loai) != (loai != "Cs")]
     bang(len(vu_tru) == 158 and len(set(vu_tru)) == 158 and not lech,
@@ -1048,6 +1205,18 @@ def c39_c37_do_khi_bo_sinh_lech_mien():
             pass
         bang(False, f"nap_sua nhận neo không xuất hiện đúng một lần: {neo_sai!r}")
     ten_b, o_roi = "land_evidence_nguon_test.py", '("nhan", "", ' + 'dung),'   # neo ghép hai mảnh: chính dòng này không được trùng neo
+    # R4-02 P1–P4: đổi danh tính, giữ 158 giá trị/648 ô; chỉ chốt ASCII được phép bắt.
+    neo_ascii = "vu_tru = [*map(chr, " + "range(128)),"
+    for ten, moi, mong in (("P1", "vu_tru = [chr(129), *map(chr, range(1, 128)),", 3),
+                           ("P2", "vu_tru = [*map(chr, range(127)), chr(129),", 3),
+                           ("P3", "vu_tru = [*(chr(129) if i == 65 else chr(i) for i in range(128)),", 3),
+                           ("P4", neo_ascii, 0)):
+        mod = nap_sua(ten_b, neo_ascii, moi)
+        del o[:]
+        with mock.patch.dict(mod.CA[c37].__globals__, {"nap_a": lambda _: a, "ky8": lambda *x, **k: o.append(1)}):
+            rc, dong = mod.chay_ca(c37)
+        bang(rc == mong and len(o) == (648 if mong == 0 else 0) and
+             (dong == "" if mong == 0 else dong.startswith(f"DO:{c37}:mien_ascii:")), f"{ten}: rc={rc}, o={len(o)}, {dong}")
     for ten, mod, gia, dau, so_o in [("nguyên vẹn", None, goc, None, 648), *((t, None, g, d, 0 if d else 648) for t, g, d in bien),
                                      ("bản sao nguyên vẹn", nap_sua(ten_b, o_roi, o_roi), goc, None, 648),
                                      ("c37 mất một ô rời", nap_sua(ten_b, o_roi, ""), goc, "số ô lệch đặc tả: 647 (đúng 648)", 0),   # hai chiều của chốt 648

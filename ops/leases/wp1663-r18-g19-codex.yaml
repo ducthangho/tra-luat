@@ -1,0 +1,116 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1663
+packet_id: wp1663
+revision: 18
+generation: 19
+lease_id: wp1663-r18-g19-codex
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7617932255
+recorded_by: codex_dispatcher
+recorder_is_dispatcher: true
+leased_at_utc: '2026-12-11T10:51:10Z'
+heartbeat_at: '2026-12-11T10:51:10Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-11T18:51:10Z'
+lease_expires_at_utc: '2026-12-11T18:51:10Z'
+role: executor
+provider: openai_codex
+executor: codex
+model: gpt-6.2-sol
+model_effort: high
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+environment: local
+operating_system: Windows
+shell: PowerShell
+reviewer: anthropic_claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1663-thi-cong-r18.md
+spec_ref: refs/heads/ops/wp1663-spec-r18@e438fcf6ebbc49caa0b5b7dc8b14142cc747e205
+spec_source_oid: e438fcf6ebbc49caa0b5b7dc8b14142cc747e205
+spec_blob: 494f0af02cc84df284ba89347793a7c83f76102e
+spec_hash: f488a6eb9d52cabd685ad22a9d337f2ed5a3b092acb34fa8d485d15c526268dc
+spec_sha256_required: f488a6eb9d52cabd685ad22a9d337f2ed5a3b092acb34fa8d485d15c526268dc
+prompt_path: ops/specs/wp1663-thi-cong-r18.md
+prompt_sha256_required: f488a6eb9d52cabd685ad22a9d337f2ed5a3b092acb34fa8d485d15c526268dc
+branch: agent/wp1663-g19-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+start_from_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+reviewed_sha_required: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+windows: required
+write_set_hash: 649d61606ad15337e664ecfafeb279c9d2c280bea28f5ac6d8890200ab46a8d7
+write_set_hash_scope: sorted compact UTF-8 JSON of the twelve declared paths, including
+  planned markers
+run_minutes: 90
+write_set: &id001
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- planned:.claude/dev/packet_loop_markdown.py
+- planned:.claude/dev/packet_loop_markdown_html.mjs
+- planned:.claude/dev/packet_loop_markdown_lock.json
+- planned:.claude/dev/packet_loop_markdown_stage.py
+- .github/workflows/ci.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/ci_duong_nhanh_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+effective_write_set:
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- .claude/dev/packet_loop_markdown.py
+- .claude/dev/packet_loop_markdown_html.mjs
+- .claude/dev/packet_loop_markdown_lock.json
+- .claude/dev/packet_loop_markdown_stage.py
+- .github/workflows/ci.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/ci_duong_nhanh_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+windows_machine: DESKTOP-T9R33P2
+thay_the_cho: wp1663-r17-g18-codex
+reviewer_independence: Fresh checkout, read-only offline Claude Code review before
+  first code push
+interim_reviewer:
+  provider: openai_codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  role: independent_same_provider_advisory
+ngoai_le_ADR_0045:
+  ap_dung: true
+  vi_sao_can: Owner-approved E5 WP1663 r18 Windows acceptance on isolated Desktop
+  authority: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7617932255
+  direction_authority: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7617932255
+  packet: wp1663
+  revision: 18
+  generation: 19
+  executor: codex
+  review_class: sensitive
+  base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+  spec_hash: f488a6eb9d52cabd685ad22a9d337f2ed5a3b092acb34fa8d485d15c526268dc
+  write_set: *id001
+  ba_dieu_kien_ADR_0045:
+    chu_kho_chi_dinh_tuong_minh_trong_lease: true
+    reviewer_khac_nen: anthropic_claude / claude_code / machine/local
+    human_readback_truoc_land: required_pending_on_exact_candidate
+nang_tran:
+  ai_nang: 'Chủ kho ducthangho duyệt SHA-256 của đề nghị E2 trên #1663'
+  tran_cu: r17, 12 đường dẫn và 4200 dòng thêm
+  tran_moi: r18, 12 đường dẫn và 4500 dòng thêm
+  can_cu: Lượt g18 c80ff5ab6f014e27abae594a7aabad99 đo bản sửa rộng hơn ở 4373 dòng
+    thêm và 95 dòng xóa, vượt 173 dòng. SHA-256 patch do writer ghi trong stdout của
+    launcher là 690862c51303267c8a8eb4324037968c6004648d8800289ec8cd27222025b17d.
+    Bản đúng 4200 dòng vẫn còn các finding G16-W2, G16-W3, G16-W5, G17-W7 và G17-D1.
+    127 dòng dự phòng dành cho bằng chứng hoặc chỉnh sửa cùng cơ chế trong hai tệp
+    PowerShell đã nêu.

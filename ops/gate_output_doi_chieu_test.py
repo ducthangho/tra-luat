@@ -1267,7 +1267,7 @@ def a136_a135_do_khi_bo_sinh_lech_mien():
             rc, dong = chay_ca(a135)
         bang((rc, dong) == ((0, "") if dau is None else (3, f"DO:{a135}:bộ sinh{dau}")), f"bộ sinh {ten}: rc={rc} {dong[:300]}")
     m = BO_SINH_MONG   # R3-01: miền đối số của kiem_bo_sinh bị bỏ / lặp / thay một bộ (bộ sinh thật) phải ĐỎ; bản sao nguyên vẹn XANH
-    them = (("x", (), 31, ()),)   # bộ thứ sáu hợp lệ với bộ sinh thật: các ca và BO_SINH_MONG cùng có sáu bộ ⇒ chỉ chốt "đúng năm bộ" bắt
+    them = (("x", (), 31, ()),)   # bộ thứ sáu hợp lệ với bộ sinh thật; cả số lượng lẫn neo đặc tả đều từ chối miền sáu bộ
     for ten, hang, mien_gia in (("ban sao nguyen ven", tuple(list(m)), None), ("bo bo 4", m[:3] + m[4:], None), ("bo bo 5", m[:-1], None),
                                 ("bo 5 thanh ban sao bo 2", m[:4] + m[1:2], None), ("thua ban sao bo 1", m + m[:1], None),
                                 ("ca dung sau bo", m + them, lambda: set(mien) | {them[0][:2]})):
@@ -1325,6 +1325,11 @@ def a137_danh_tinh_doi_so_neo_dac_ta():
                          + '\nglobals()["BO_DOI_SO_DAC_TA"] = tuple((c, b) for c, b, *_ in BO_SINH_MONG)\n', False))
     bien.append(("Q3-hai-gan", src + "\n" + doc_lap + "\n", False))
     bien.append(("Q6-lap-dac-ta", thay(src, doc_lap, "BO_DOI_SO_DAC_TA = " + ascii(BO_DOI_SO_DAC_TA + BO_DOI_SO_DAC_TA[:1])), False))
+    s = thay(thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:4] + BO_SINH_MONG[1:2])),   # năm phần tử thô, bốn bộ phân biệt, ba nguồn cùng theo
+             doc_lap, "BO_DOI_SO_DAC_TA = " + ascii(BO_DOI_SO_DAC_TA[:4] + BO_DOI_SO_DAC_TA[1:2]))
+    bien.append(("Q7-trung-bo", doi_ca(s, BO_DOI_SO_DAC_TA[4], f"_mau_loai_unicode({ascii(BO_DOI_SO_DAC_TA[1][0])}, {ascii(BO_DOI_SO_DAC_TA[1][1])})"), False))
+    bien.append(("Q3-ham-la", thay(src, doc_lap, "def _lay(n):\n    return BO_SINH_MONG[0][0]\n\n\n"   # cùng giá trị, nhưng hàm khác chr đọc nguồn đang kiểm
+                                   + thay(doc_lap, "chr(0x2014)", "_lay(0x2014)")), False))
     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:3] + BO_SINH_MONG[4:]))
     bien.append(("Q2-bo", doi_ca(s, ("", ()), "()"), False))
     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG + (("x", (), 31, ()),)))

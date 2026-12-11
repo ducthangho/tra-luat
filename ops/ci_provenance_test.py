@@ -3206,47 +3206,56 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
      _F2W_BAC_CHO_CHUNG + "\ndef don_thu_muc" + _F2W_DON_VA_GHI + _F2W_GIAO_DICH, "c77"),
     ("F2w_N12_ngan_sach_chung_doi_ten_va_don", _F2W_NEO,
      _F2W_DEM_DOI_TEN + "\ndef don_thu_muc" + _F2W_DON_CHUNG + _F2W_GIAO_DICH, "c77"),
-    # wp1627 (đặc tả r5, bảng đột biến mục 10 + các mục thêm theo review mã): chốt và giá trị phải giết từng mục ở `VH_DAU_GIET`
-    ('VH_M1_bo_bien_post', 'or than(d) in (BIEN_POST, BIEN_DON):', 'or than(d) == BIEN_DON:', 'c93'),
+    # wp1627 (đặc tả r6, mục 10): chốt và giá trị phải giết từng mục ở `VH_DAU_GIET`
+    ('VH_M1_bo_bien_post', 'if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):', 'if than(d).startswith("##[group]Run ") or than(d) == BIEN_DON:', 'c93'),
     ('VH_M1c_tep_chi_khi_co_payload', '        tep[TEP_VH] = pl   # D1', '        if pl:\n            tep[TEP_VH] = pl   # D1', 'c94'),
     ('VH_M1d_bo_ghi_thua_lf', 'ghi_tep(tam / ten, byte)', 'ghi_tep(tam / ten, byte + b"\\n" if ten == TEP_VH and byte else byte)', 'c93'),
+    ('VH_M1e_bo_bien_buoc_ke', 'if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):', 'if than(d) in (BIEN_POST, BIEN_DON):', 'c111'),
+    ('VH_M1f_so_dong_sai', '"so_dong": len(pt),', '"so_dong": len(pt) + 1,', 'c93'),
     ('VH_M2_chuan_hoa_khoang_trang', 'and ys and m["buoc"] == jy["steps"][ys[0]]]', 'and ys and m["buoc"] == jy["steps"][ys[0]] | {"run": " ".join(str(jy["steps"][ys[0]].get("run")).split())}]', 'c94'),
     ('VH_M2b_bo_so_duong_dan_wf', 'if m["path"] == path and m["job"] == khoa and ys', 'if m["job"] == khoa and ys', 'c94'),
     ('VH_M2c_ket_luan_truoc_danh_sach', '    s, muc = st[0], [m for m in BUOC_VAN_HANH', '    if st[0].get("conclusion") not in ("success", "skipped"):\n        return ra("failed", "buoc_khong_success")\n    s, muc = st[0], [m for m in BUOC_VAN_HANH', 'c94'),
     ('VH_M3a_so_tap_khoa_env', 'and ys and m["buoc"] == jy["steps"][ys[0]]]', 'and ys and set(m["buoc"]) == set(jy["steps"][ys[0]]) and set(m["buoc"]["env"]) == set(jy["steps"][ys[0]]["env"])]', 'c95'),
     ('VH_M3b_bo_so_header', 'hd = [than(d) for d in dong[a + 1:z] if "\\x1b[36;1m" not in d]', 'hd = list(muc["header"])', 'c95'),
-    ('VH_M4_ghep_hong_tu_ghep', '    if ghep is None:\n        return ra("not_measured", gh.get("ly_do"))', '    if ghep is None:\n        ghep = [(khoa, 0), (khoa, i)]', 'c96'),
+    ('VH_M4a_bo_cong_ghep_dinh_vi', '    if ghep is None or (khoa, i) not in ghep:\n        return gh.get("ly_do") or "buoc_khong_ghep_duoc", b"", []', '    if ghep is None:\n        ghep = [(khoa, 0), (khoa, i)]', 'c108'),
+    ('VH_M4b_bo_ghep_tren_nhom_da_cat', '    gh, ghep = ghep_buoc(job, sinh, wf2, "workflow_tai_sha_khong_doc_duoc")\n', '', 'c107'),
     ('VH_M5_bo_cua_so_payload', 'if not (dau_gio and cuoi_gio and all(', 'if False and not (dau_gio and cuoi_gio and all(', 'c97'),
-    ('VH_M6_cat_o_nhom_bat_ky', 'if than(d).startswith("##[group]Run ") or than(d) in', 'if than(d).startswith("##[group]") or than(d) in', 'c98'),
+    ('VH_M6_cat_o_nhom_bat_ky', 'if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):', 'if than(d).startswith("##[group]") or than(d) in (BIEN_POST, BIEN_DON):', 'c98'),
     ('VH_M7_bo_dem_bien', 'if than_ds.count(BIEN_POST) != sum(', 'if False and than_ds.count(BIEN_POST) != sum(', 'c99'),
     ('VH_M8a_bo_skipped', 'if s.get("conclusion") == "skipped":\n        return ra("skipped")', 'if False:\n        return ra("skipped")', 'c100'),
-    ('VH_M8b_bo_chot_buoc', 'if s.get("conclusion") != "success":   # D4', 'if False:   # D4', 'c100'),
-    ('VH_M8b2_chot_buoc_sau_ghep', '        return ra("failed", "buoc_khong_success")\n    if ghep is None:\n        return ra("not_measured", gh.get("ly_do"))', '        pass\n    if ghep is None:\n        return ra("not_measured", gh.get("ly_do"))\n    if s.get("conclusion") != "success":\n        return ra("failed", "buoc_khong_success")', 'c100'),
-    ('VH_M8c_bo_chot_job', '    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', '    if False:\n        return None', 'c100'),
-    ('VH_M8c2_job_chua_ket_luan_la_failed', '"failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success"', '"failed", "job_khong_success"', 'c100'),
+    ('VH_M8b_bo_chot_buoc', 'if s.get("conclusion") != "success":   # (2)', 'if False:   # (2)', 'c100'),
+    ('VH_M8b2_chot_buoc_sau_log', 'if s.get("conclusion") != "success":   # (2)', 'if s.get("conclusion") != "success" and not _vh_log(job, dong, wf2, xanh, khoa, i, s, muc, dict(kq))[0]:   # (2)', 'c100'),
+    ('VH_M8c_bo_chot_job_loi', '    if job.get("conclusion") in LOI_JOB:   # (3)', '    if False:   # (3)', 'c100'),
+    ('VH_M8c2_bo_chot_job_chua_ket_luan', '    if job.get("conclusion") != "success":\n        return ra("not_measured", "job_khong_success", byte)', '    if False:\n        return None', 'c100'),
+    ('VH_M8c3_job_loi_sau_log', '    if job.get("conclusion") in LOI_JOB:   # (3)', '    if job.get("conclusion") in LOI_JOB and not hong:   # (3)', 'c100'),
     ('VH_M8d_bo_chot_status', 'if s.get("status") != "completed":', 'if False:', 'c100'),
     ('VH_M8e_skipped_khong_dem', '[{"skipped": "not_measured"}.get(v := g["buoc_van_hanh"]["trang_thai"], v)]', '[g["buoc_van_hanh"]["trang_thai"]]', 'c100'),
+    ('VH_M8f_not_measured_khong_dem', '[{"skipped": "not_measured"}.get(v := g["buoc_van_hanh"]["trang_thai"], v)]', '[{"skipped": "not_measured", "not_measured": "passed"}.get(v := g["buoc_van_hanh"]["trang_thai"], v)]', 'c100'),
     ('VH_M9_lay_buoc_dau', 'if len(st) != 1 or len(ys) > 1:', 'if not st:', 'c101'),
     ('VH_M10_bo_so_attempt', 'and wd_them["run_attempt_luc_do"] != attempt', 'and False', 'c102'),
     ('VH_M10b_ly_do_chi_khi_du', '"ly_do_bo": "wd_khac_attempt" if lech else None}', '"ly_do_bo": "wd_khac_attempt" if lech and du else None}', 'c102'),
-    ('VH_M11_khong_doc_trang_thai', 'if dau[0]["trang_thai"] == "failed":\n        return ra("failed", "thieu_dau_duong", byte)', 'if False:\n        return ra("failed", "thieu_dau_duong", byte)', 'c103'),
+    ('VH_M11_khong_doc_trang_thai', 'if dau[0]["trang_thai"] == "failed":   # (5)', 'if False:   # (5)', 'c103'),
     ('VH_M11b_payload_rong_mot_lf', 'byte = "".join(x + "\\n" for x in pt).encode()', 'byte = ("\\n".join(pt) + "\\n").encode()', 'c103'),
-    ('VH_M11c_suy_rc_chi_khi_passed', '    kq["rc_suy_tu_conclusion"] = 0   # ngữ cảnh', '    kq["rc_suy_tu_conclusion"] = 0 if dau[0]["trang_thai"] == "passed" else None   # ngữ cảnh', 'c103'),
+    ('VH_M11c_suy_rc_chi_khi_passed', '    if xac_thuc:   # bước REST', '    if xac_thuc and dau[0]["trang_thai"] == "passed":   # bước REST', 'c103'),
+    ('VH_M11d_suy_rc_phu_thuoc_job', '    if xac_thuc:   # bước REST', '    if xac_thuc and job.get("conclusion") == "success":   # bước REST', 'c100'),
     ('VH_M12a_luon_ghi_khoi', '    if van_hanh:   # wp1627 D7', '    van_hanh = van_hanh or ("canh", "x")\n    if van_hanh:   # wp1627 D7', 'c104'),
     ('VH_M12b_nhan_co_le', 'if (a.job_van_hanh is None) != (a.buoc_van_hanh is None) or "" in (a.job_van_hanh, a.buoc_van_hanh):', 'if "" in (a.job_van_hanh, a.buoc_van_hanh):', 'c104'),
+    ('VH_M12c_cli_ghi_them_vao_provenance', '    try:\n        ghi_nguyen_tu(a.out, tep)', '    try:\n        tep["provenance.yaml"] += b"# x\\n"\n        ghi_nguyen_tu(a.out, tep)', 'c104'),
     ('VH_M17a_bo_khoa_KHOA_BUOC', 'and ys and m["buoc"] == jy["steps"][ys[0]]]', 'and ys and m["buoc"] == {x: v for x, v in jy["steps"][ys[0]].items() if x == "run" or x not in KHOA_BUOC}]', 'c105'),
     ('VH_M17b_chi_chan_truthy', 'and ys and m["buoc"] == jy["steps"][ys[0]]]', 'and ys and m["buoc"] == {x: v for x, v in jy["steps"][ys[0]].items() if x != "continue-on-error"} and not jy["steps"][ys[0]].get("continue-on-error")]', 'c105'),
-    ('VH_M18_tu_phan_tu_ghep', 'dau, _ = do_dau_duong([b | {"phan": pt}], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])', 'dau = [{"trang_thai": "passed"}]', 'c106'),
+    ('VH_M18_tu_phan_khong_qua_song_sinh', 'return None, byte, do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]', 'return None, byte, [{"trang_thai": "passed"}]', 'c106'),
     ('VH_M18b_suy_rc_khi_chua_xac_thuc', '"payload": None, "dong_khop": [], "rc_suy_tu_conclusion": None}', '"payload": None, "dong_khop": [], "rc_suy_tu_conclusion": 0}', 'c106'),
-    ('VH_M19a_khong_goi_song_sinh', 'dau, _ = do_dau_duong([b | {"phan": pt}], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])', 'dau = [{"trang_thai": "passed"}]', 'c108'),
-    ('VH_M19b_bo_qua_ket_qua', '    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', '    dau = [{"trang_thai": "passed"}]\n    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', 'c108'),
-    ('VH_M19c_truyen_wf_goc', 'xanh, wf2, [ghep[n]])', 'xanh, wf, [ghep[n]])', 'c107'),
-    ('VH_M19d_goi_lai_sau_tu_choi', '    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', '    if not dau or dau[0]["trang_thai"] == "failed":\n        dau, _ = do_dau_duong([b | {"phan": pt}], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])\n    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', 'c108'),
-    ('VH_M19e_goi_lai_MOI_rong', '    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', '    if not dau:\n        do_dau_duong([b | {"phan": pt}], {}, xanh, wf2, [ghep[n]])\n    if job.get("conclusion") != "success":\n        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)', 'c108'),
-    ('VH_M19f_ghep_tren_wf_goc', 'gh, ghep = ghep_buoc(job, buoc, wf2, "workflow_tai_sha_khong_doc_duoc")', 'gh, ghep = ghep_buoc(job, buoc, wf, "workflow_tai_sha_khong_doc_duoc")', 'c107'),
+    ('VH_M19a_khong_goi_song_sinh', 'return None, byte, do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]', 'return None, byte, [{"trang_thai": "passed"}]', 'c108'),
+    ('VH_M19b_bo_qua_ket_qua', '    xac_thuc = hong is None and len(dau) == 1 and dau[0]["trang_thai"] in ("passed", "failed")', '    dau = [{"trang_thai": "passed"}] if hong is None else dau\n    xac_thuc = hong is None and len(dau) == 1 and dau[0]["trang_thai"] in ("passed", "failed")', 'c108'),
+    ('VH_M19c_song_sinh_con_env', '{x: v for x, v in y.items() if x != "env"} if c == i else y', 'y', 'c107'),
+    ('VH_M19d_goi_lai_sau_tu_choi', 'return None, byte, do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]', 'dau = do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]\n    if not dau or dau[0]["trang_thai"] == "failed":\n        dau = do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]\n    return None, byte, dau', 'c108'),
+    ('VH_M19e_goi_lai_MOI_rong', 'return None, byte, do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]', 'dau = do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]\n    if not dau:\n        do_dau_duong([sinh[n]], {}, xanh, wf2, [ghep[n]])\n    return None, byte, dau', 'c108'),
+    ('VH_M19f_do_tren_nhom_chua_cat', '    sinh = [b | {"phan": pt} if c == n else b for c, b in enumerate(buoc)]', '    sinh = list(buoc)', 'c107'),
     ('VH_M20_steps_sai_dang_la_dat', '    if type(job.get("steps")) is not list:   # REST sai dạng không được làm vỡ cả lượt thu\n        return ra("not_measured", "steps_rest_sai_dang")', '    if type(job.get("steps")) is not list:   # REST sai dạng không được làm vỡ cả lượt thu\n        return ra("passed", "steps_rest_sai_dang")', 'c109'),
     ('VH_M20b_hinh_buoc_thieu_khoa', 'dict.fromkeys(("number", "started_at", "completed_at", "conclusion")) | {"name": ten}', '{"name": ten}', 'c109'),
-    ('VH_M20c_ket_luan_truoc_hinh_rest', '    if ghep is None and gh.get("ly_do") in ("steps_rest_sai_dang", "d_job_yaml_khong_duy_nhat"):', '    if False:', 'c109'),
+    ('VH_M20c_ket_luan_truoc_nhat_quan', '    if lech := _vh_nhat_quan(job, wf2):', '    if lech := None:', 'c109'),
+    ('VH_M20d_nhat_quan_khong_do_so_nhom', '        if gh.get("ly_do") != "a_so_nhom_khac_so_buoc_rest_chay":\n            break', '        break', 'c112'),
+    ('VH_M20e_nhat_quan_hoi_log_that', '    if lech := _vh_nhat_quan(job, wf2):', '    if lech := (lambda g: None if g in (None, "a_so_nhom_khac_so_buoc_rest_chay", "c_gio_header_ngoai_cua_so") else g)(ghep_buoc(job, tach_buoc(dong), wf2, "")[0].get("ly_do")):', 'c112'),
     ('VH_M21a_nhan_job_ma_tran', 'not (type(ct) is dict and "matrix" not in ct)', 'type(ct) is not dict', 'c109'),
     ('VH_M21b_nhan_ten_bieu_thuc', 'or "${{" in str(jy.get("name", "")) or', 'or', 'c109'),
     ('VH_M21c_chan_moi_strategy', 'not (type(ct) is dict and "matrix" not in ct)', 'True', 'c109'),
@@ -4445,8 +4454,8 @@ def c92_ingress_danh_gia():
     rc, _, dg, tep, *_ = dg_fixture(m, nguon={"head_branch": nhanh}, hong=("/repos/o/r", 200, meta))
     bang(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:a:default_branch" and DG_TEN not in tep, repr(dg))
 
-# ---- wp1627 (đặc tả `ops/specs/wp1627.md` r5): Gate output cho MỘT bước vận hành chỉ định (N1–N12, N17–N19) ----
-# Lớp `dot-bien-bi-chot-khac-che` (bốn lượt review): mọi chốt đi qua `vh_chot`, thông điệp KẾT THÚC bằng `| thuc=<giá trị đo> [thẻ]`.
+# ---- wp1627 (đặc tả `ops/specs/wp1627.md` r6): Gate output cho MỘT bước vận hành chỉ định (N1–N12, N17–N19) ----
+# Lớp `dot-bien-bi-chot-khac-che` (năm lượt review): mọi chốt đi qua `vh_chot`, thông điệp KẾT THÚC bằng `| thuc=<giá trị đo> [thẻ]`.
 # `VH_DAU_GIET` ghi cho từng đột biến `VH_*` cả THẺ của chốt phải giết nó lẫn GIÁ TRỊ nó phải làm lộ ra; `--vh-dau-giet` so cả hai
 # (thẻ cuối, không phải `in`). Giết đúng thẻ mà sai giá trị = chết vì chốt khác trên đường đi = bị che.
 VH_WF, VH_RUN, VH_TEP = ".github/workflows/canh-do-lien-tiep.yml", "python3 ops/canh_do_lien_tiep.py", "buoc-van-hanh.payload.txt"
@@ -4472,19 +4481,24 @@ def vh_nhom(run=VH_RUN, in_lai=None, header=VH_HEADER, pl=VH_JSON, gh=9, gp=12, 
             + ([f"{vh_g(gh)} ##[endgroup]"] if dong else []) + [f"{vh_g(gp)} {x}" for x in pl])
 
 def vh(nhom=None, buoc_yaml=None, buoc_rest=None, jk=None, job_yaml=None, doi=None, sua=None, attempt=1, khoa="canh", ten_job=None,
-       wf_path=VH_WF, ten=None, bo_khoa_buoc=()):
+       wf_path=VH_WF, ten=None, bo_khoa_buoc=(), buoc_sau=False, dao_so=False):
     """`thu` trên fixture hình B3/B4: nhóm `actions/checkout` (bước REST 2) rồi (các) bước vận hành (từ 3), Post, dọn. `byte` đọc TỪ ĐĨA."""
     nhom = [vh_nhom()] if nhom is None else nhom
     ys = [{"run": VH_RUN, "env": dict(VH_ENV)}] * max(len(nhom), 1) if buoc_yaml is None else buoc_yaml
-    w = yaml.safe_dump({"jobs": {khoa: {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}] + ys} | (job_yaml or {})}})
+    sau_y, sau_l = ([{"run": "echo sau"}], [buoc("echo sau", "xong")]) if buoc_sau else ([], [])
+    sau_l = [[d.replace(T, vh_g(13)) for d in n] for n in sau_l]
+    w = yaml.safe_dump({"jobs": {khoa: {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}] + ys + sau_y} | (job_yaml or {})}})
     co = [f"{vh_g(4)} ##[group]Run actions/checkout@v4", f"{vh_g(4)} with:", f"{vh_g(4)} ##[endgroup]", f"{vh_g(5)} Syncing repository"]
-    lg = LINUX_KHONG_SETUP + "".join(d + "\n" for n in [co] + nhom for d in n) + "".join(
+    lg = LINUX_KHONG_SETUP + "".join(d + "\n" for n in [co] + nhom + sau_l for d in n) + "".join(
         f"{vh_g(14)} {x}\n" for x in ("Post job cleanup.", "Cleaning up orphan processes"))
     g = lambda s: f"2026-12-11T09:32:{s:02d}Z"
     def b(ten_b, so, a, z, **them):
         return {"name": ten_b, "number": so, "status": "completed", "conclusion": "success", "started_at": g(a), "completed_at": g(z)} | them
     dich = [{k: v for k, v in b("Run " + y["run"], 3 + c, 9, 14, **(buoc_rest or {})).items() if k not in bo_khoa_buoc} for c, y in enumerate(ys)]
-    st = [b("Set up job", 1, 3, 4), b("Run actions/checkout@v4", 2, 4, 9)] + dich + [b("Post Run actions/checkout@v4", 9, 14, 14), b("Complete job", 10, 14, 14)]
+    sau_r = [b("Run echo sau", 3 + len(ys), 9, 14)] if buoc_sau else []
+    if dao_so:   # R3-F2: REST đảo số của bước đích và bước kế ⇒ thứ tự REST mâu thuẫn thứ tự YAML
+        dich[0]["number"], sau_r[0]["number"] = sau_r[0]["number"], dich[0]["number"]
+    st = [b("Set up job", 1, 3, 4), b("Run actions/checkout@v4", 2, 4, 9)] + dich + sau_r + [b("Post Run actions/checkout@v4", 9, 14, 14), b("Complete job", 10, 14, 14)]
     tep, dia = {}, {}
     def sua_ca(m):
         goc = m.ghi_nguyen_tu
@@ -4492,14 +4506,15 @@ def vh(nhom=None, buoc_yaml=None, buoc_rest=None, jk=None, job_yaml=None, doi=No
             tep.update(x)
             goc(out, x)
             dia["byte"] = (Path(out) / VH_TEP).read_bytes() if (Path(out) / VH_TEP).exists() else None
+            dia["tep"] = sorted(x.relative_to(out).as_posix() for x in Path(out).rglob("*") if x.is_file())
+            dia["bam"] = hashlib.sha256((Path(out) / "provenance.yaml").read_bytes()).hexdigest()
         m.ghi_nguyen_tu = ghi
         if sua:
             sua(m)
     doi = ("--job-van-hanh", khoa, "--buoc-van-hanh", ten or "Run " + ys[0]["run"]) if doi is None else doi
     rc, out, prov, _ = chay([(job(1, name=ten_job or khoa, run_id=5, run_attempt=attempt, steps=st) | (jk or {}), lg)],
                             run={"path": wf_path, "run_attempt": attempt}, attempt=attempt, wf={(H, wf_path): w}, sua=sua_ca, doi=doi)
-    bam = re.search(r"^provenance\.yaml sha256 ([0-9a-f]{64})$", out, re.M)
-    return VH_KQ(rc, out, prov and prov["moc"]["gate_output"].get("buoc_van_hanh"), sorted(tep), bam and bam[1], dia.get("byte"))
+    return VH_KQ(rc, out, prov and prov["moc"]["gate_output"].get("buoc_van_hanh"), dia.get("tep", []), dia.get("bam"), dia.get("byte"))   # tep/bam/byte: TỪ ĐĨA
 
 def vh_tt(*a, **k):
     kq = vh(*a, **k).kq
@@ -4509,46 +4524,55 @@ def vh_buoc(**them):
     return [{"run": VH_RUN, "env": dict(VH_ENV)} | them]
 
 VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `repr` giá trị nó phải làm lộ ra ở chốt ấy)
-    'VH_M1_bo_bien_post': ('c93.2', '4'),
+    'VH_M1_bo_bien_post': ('c93.2', '(4, 184)'),
     'VH_M1c_tep_chi_khi_co_payload': ('c94.3', 'None'),
-    'VH_M1d_bo_ghi_thua_lf': ('c93.3', repr(len(VH_BYTE) + 1)),
+    'VH_M1d_bo_ghi_thua_lf': ('c93.3', '167'),
+    'VH_M1e_bo_bien_buoc_ke': ('c111.1', "('passed', 8, 243)"),
+    'VH_M1f_so_dong_sai': ('c93.2', '(4, 166)'),
     'VH_M2_chuan_hoa_khoang_trang': ('c94.1', "('passed', None)"),
     'VH_M2b_bo_so_duong_dan_wf': ('c94.4', "('passed', None)"),
     'VH_M2c_ket_luan_truoc_danh_sach': ('c94.5.0', "(12, 'failed', 'buoc_khong_success')"),
     'VH_M3a_so_tap_khoa_env': ('c95.1.1', "('passed', None)"),
     'VH_M3b_bo_so_header': ('c95.2.0', "('passed', None)"),
-    'VH_M4_ghep_hong_tu_ghep': ('c96.1', "('passed', None)"),
+    'VH_M4a_bo_cong_ghep_dinh_vi': ('c108.3.0', "(('passed', None), 2, 3)"),
+    'VH_M4b_bo_ghep_tren_nhom_da_cat': ('c107.1', "(2, 2, [False, True], [False, True], [False, False], 1, True, True, [('canh', 1)])"),
     'VH_M5_bo_cua_so_payload': ('c97.1', "('passed', None)"),
     'VH_M6_cat_o_nhom_bat_ky': ('c98.1', "('passed', 1)"),
     'VH_M7_bo_dem_bien': ('c99.1', "('passed', None)"),
     'VH_M8a_bo_skipped': ('c100.1', "(12, 'failed', 'buoc_khong_success')"),
     'VH_M8b_bo_chot_buoc': ('c100.3', "(0, 'passed', None)"),
-    'VH_M8b2_chot_buoc_sau_ghep': ('c100.4', "(0, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay')"),
-    'VH_M8c_bo_chot_job': ('c100.5', "(12, 'passed', None)"),   # rc 12 do mốc job của đường cũ; khối thì `passed`
-    'VH_M8c2_job_chua_ket_luan_la_failed': ('c100.6', "('failed', 'job_khong_success')"),
+    'VH_M8b2_chot_buoc_sau_log': ('c100.4', "(0, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay')"),
+    'VH_M8c_bo_chot_job_loi': ('c100.5', "(12, 'not_measured', 'job_khong_success', 0)"),
+    'VH_M8c2_bo_chot_job_chua_ket_luan': ('c100.6', "('passed', None)"),
+    'VH_M8c3_job_loi_sau_log': ('c100.8', "(12, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay', None)"),
     'VH_M8d_bo_chot_status': ('c100.7', "('failed', 'buoc_khong_success')"),
     'VH_M8e_skipped_khong_dem': ('c100.2', '0'),
+    'VH_M8f_not_measured_khong_dem': ('c100.9', '0'),
     'VH_M9_lay_buoc_dau': ('c101.1', "('passed', None)"),
     'VH_M10_bo_so_attempt': ('c102.1', "('passed', 'passed', True, None)"),
     'VH_M10b_ly_do_chi_khi_du': ('c102.4', "('failed', 'passed', False, None)"),
     'VH_M11_khong_doc_trang_thai': ('c103.1', "(0, 'passed', None, 0)"),
     'VH_M11b_payload_rong_mot_lf': ('c103.2', "b'\\n'"),
     'VH_M11c_suy_rc_chi_khi_passed': ('c103.1', "(12, 'failed', 'thieu_dau_duong', None)"),
+    'VH_M11d_suy_rc_phu_thuoc_job': ('c100.5', "(12, 'failed', 'job_khong_success', None)"),
     'VH_M12a_luon_ghi_khoi': ('c104.1', '(False, False, False)'),
     'VH_M12b_nhan_co_le': ('c104.2.0', '0'),
+    'VH_M12c_cli_ghi_them_vao_provenance': ('c104.1', '(True, True, False)'),
     'VH_M17a_bo_khoa_KHOA_BUOC': ('c105.1.0', "('passed', None)"),
     'VH_M17b_chi_chan_truthy': ('c105.1.1', "('passed', None)"),
-    'VH_M18_tu_phan_tu_ghep': ('c106.1.0', "'passed'"),
+    'VH_M18_tu_phan_khong_qua_song_sinh': ('c106.1.0', "'passed'"),
     'VH_M18b_suy_rc_khi_chua_xac_thuc': ('c106.2.0', '0'),
-    'VH_M19a_khong_goi_song_sinh': ('c108.1', "(('passed', None), (1, 2))"),
-    'VH_M19b_bo_qua_ket_qua': ('c108.2.0', "('passed', None)"),
-    'VH_M19c_truyen_wf_goc': ('c107.1', '(2, 2, [False, False], [False, True])'),
-    'VH_M19d_goi_lai_sau_tu_choi': ('c108.3.0', '(3, 2, [False, True, True], [False, True])'),
-    'VH_M19e_goi_lai_MOI_rong': ('c108.3.0', '(3, 2, [False, True, True], [False, True])'),
-    'VH_M19f_ghep_tren_wf_goc': ('c107.1', '(2, 2, [False, True], [False, False])'),
+    'VH_M19a_khong_goi_song_sinh': ('c108.1.0', "('passed', None)"),
+    'VH_M19b_bo_qua_ket_qua': ('c108.1.0', "('passed', None)"),
+    'VH_M19c_song_sinh_con_env': ('c107.1', "(2, 3, [False, False], [False, False, False], [False, False, True], 1, True, True, [('canh', 1)])"),
+    'VH_M19d_goi_lai_sau_tu_choi': ('c108.2.0', "(3, 3, [False, True, True], [False, True, True], [False, False, True], 1, True, True, [('canh', 1)])"),
+    'VH_M19e_goi_lai_MOI_rong': ('c108.2.0', "(3, 3, [False, True, True], [False, True, True], [False, False, True], 1, True, False, [('canh', 1)])"),
+    'VH_M19f_do_tren_nhom_chua_cat': ('c107.1', "(2, 3, [False, True], [False, True, True], [False, False, False], 1, False, True, [('canh', 1)])"),
     'VH_M20_steps_sai_dang_la_dat': ('c109.1.0', "(0, 'passed', 'steps_rest_sai_dang', True)"),
     'VH_M20b_hinh_buoc_thieu_khoa': ('c109.1.0', "(0, 'not_measured', 'steps_rest_sai_dang', False)"),
-    'VH_M20c_ket_luan_truoc_hinh_rest': ('c109.2', "(12, 'failed', 'buoc_khong_success')"),
+    'VH_M20c_ket_luan_truoc_nhat_quan': ('c109.2', "(12, 'failed', 'buoc_khong_success')"),
+    'VH_M20d_nhat_quan_khong_do_so_nhom': ('c112.1.0', "(0, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay')"),
+    'VH_M20e_nhat_quan_hoi_log_that': ('c112.1.2', "(12, 'failed', 'buoc_khong_success')"),
     'VH_M21a_nhan_job_ma_tran': ('c109.3', "('passed', None)"),
     'VH_M21b_nhan_ten_bieu_thuc': ('c109.5', "('passed', None)"),
     'VH_M21c_chan_moi_strategy': ('c109.6', "('not_measured', 'job_ma_tran_hoac_ten_bieu_thuc')"),
@@ -4564,7 +4588,7 @@ def c93_vh_duong():   # N1
     vh_chot(r.rc == 0 and r.kq["trang_thai"] == "passed" and r.kq["dong_khop"] == list(VH_JSON) and set(r.kq) == VH_KHOA
             and set(r.kq["buoc"]) == VH_BUOC5, "c93.1", "N1 passed, hình khối đủ khoá", (r.rc, r.kq["trang_thai"], r.kq["ly_do"]))
     vh_chot(r.kq["payload"] == {"tep": VH_TEP, "sha256": hashlib.sha256(VH_BYTE).hexdigest(), "so_dong": 3, "so_nhom_con": 0},
-            "c93.2", "N1 payload 3 dòng không nuốt teardown", r.kq["payload"]["so_dong"])
+            "c93.2", "N1 payload 3 dòng không nuốt teardown", (r.kq["payload"]["so_dong"], r.byte and len(r.byte)))
     vh_chot(r.byte == VH_BYTE, "c93.3", "N1 byte tệp ĐỌC TỪ ĐĨA phải bằng payload", r.byte and len(r.byte))
     vh_chot("BUOC_VAN_HANH: passed run=5 attempt=1 job=1 buoc=3 du_bon_moc=false\n" in r.out and r.kq["rc_suy_tu_conclusion"] == 0
             and r.kq["bon_moc"] == {"run": "passed", "checkout": "passed", "workflow_definition": "not_measured", "gate_output": "passed"}
@@ -4640,11 +4664,16 @@ def c100_vh_ket_luan():   # N8
     r = vh([], buoc_yaml=vh_buoc(), buoc_rest={"conclusion": "failure"})
     vh_chot((r.rc, r.kq["trang_thai"]) == (12, "failed"), "c100.4", "N8(b') bước failure mà log thiếu nhóm vẫn failed", (r.rc, r.kq["trang_thai"], r.kq["ly_do"]))
     r = vh(jk={"conclusion": "failure"})
-    vh_chot((r.rc, r.kq["trang_thai"], r.kq["ly_do"]) == (12, "failed", "job_khong_success"), "c100.5", "N8(c) job failure", (r.rc, r.kq["trang_thai"], r.kq["ly_do"]))
+    thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
+    vh_chot(thuc == (12, "failed", "job_khong_success", 0), "c100.5", "N8(c) job failure; lời suy rc của BƯỚC vẫn có (R3-F4)", thuc)
+    r = vh([], buoc_yaml=vh_buoc(), jk={"conclusion": "failure"})
+    thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
+    vh_chot(thuc == (12, "failed", "job_khong_success", None), "c100.8", "N8(c'') job failure mà log thiếu nhóm vẫn failed (R3-F3)", thuc)
     kq = vh_tt(jk={"conclusion": None})
     vh_chot(kq == ("not_measured", "job_khong_success"), "c100.6", "N8(c') job chưa có kết luận", kq)
-    kq = vh_tt(buoc_rest={"status": "in_progress", "conclusion": None})
-    vh_chot(kq == ("not_measured", "buoc_chua_xong"), "c100.7", "N8(d) bước chưa xong", kq)
+    r = vh(buoc_rest={"status": "in_progress", "conclusion": None})
+    vh_chot((r.kq["trang_thai"], r.kq["ly_do"]) == ("not_measured", "buoc_chua_xong"), "c100.7", "N8(d) bước chưa xong", (r.kq["trang_thai"], r.kq["ly_do"]))
+    vh_chot(vh_dem(r.out) == nen + 1, "c100.9", "N8(d) not_measured cộng 1 vào NOT_MEASURED (D8)", vh_dem(r.out) - nen)
 
 @ca
 def c101_vh_buoc_khong_duy_nhat():   # N9
@@ -4697,7 +4726,7 @@ VH_TEP_NEN = ["jobs.json", "jobs/1.trich.txt", "provenance.yaml", "run.json"]
 def c104_vh_khong_co_khong_doi():   # N12
     r = vh(doi=())
     vh_chot(r.rc == 0 and r.kq is None and "BUOC_VAN_HANH" not in r.out and r.tep == VH_TEP_NEN and r.bam == VH_BAM_KHONG_CO,
-            "c104.1", "N12 không cờ ⇒ đầu ra byte-bằng trước packet", (r.kq is None, r.tep == VH_TEP_NEN, r.bam == VH_BAM_KHONG_CO))
+            "c104.1", "N12 không cờ ⇒ `provenance.yaml` và tập tệp TRÊN ĐĨA byte-bằng trước packet", (r.kq is None, r.tep == VH_TEP_NEN, r.bam == VH_BAM_KHONG_CO))
     for k, doi in enumerate((("--job-van-hanh", "canh"), ("--buoc-van-hanh", "Run " + VH_RUN), ("--job-van-hanh", "", "--buoc-van-hanh", "x"))):
         r = vh(doi=doi)
         vh_chot(r.rc == 2 and r.kq is None and r.tep == [] and "NOT_MEASURED: 4" in r.out, f"c104.2.{k}", f"N12 cờ lẻ {doi} ⇒ rc 2", r.rc)
@@ -4717,53 +4746,63 @@ def c106_vh_header_chua_xac_thuc():   # N18
         vh_chot(kq["trang_thai"] == "not_measured", f"c106.1.{k}", f"N18 {ten}: header chưa xác thực", kq["trang_thai"])
         vh_chot(kq["rc_suy_tu_conclusion"] is None, f"c106.2.{k}", f"N18 {ten}: chưa xác thực thì không phát lời suy rc", kq["rc_suy_tu_conclusion"])
 
-def vh_boc(gia_do=None, gia_ghep=None):
-    """Bọc CẢ HAI hàm của đường cũ, ghi MỌI lời gọi kèm đối số. Lời gọi của đường MỚI nhận ra bằng workflow truyền vào (bước đích
-    của nó không có `env`, hoặc — với `do_dau_duong` — chỉ một nhóm). `gia_*` thay kết quả lời gọi của đường mới. Trả (sua, sổ)."""
+VH_MOI_SINH = {"ops/canh_do_lien_tiep.py": r'^\{.*"quyet_dinh": "[a-z_]+".*\}$'}
+
+def vh_boc(gia_do=None, gia_ghep=None, ghep_thu=None):
+    """Bọc CẢ HAI hàm của đường cũ, ghi MỌI lời gọi THẬT kèm đối số (lời gọi dò nhất quán của `_vh_nhat_quan` dùng nhóm giả không có
+    `lenh`: đi thẳng, không ghi). Lời gọi của đường MỚI nhận ra bằng workflow (bước đích không `env`). `gia_do` thay kết quả lời gọi
+    đo song sinh; `gia_ghep` thay kết quả lời gọi ghép THẬT thứ `ghep_thu` của đường mới (0 = định vị, 1 = trên nhóm đã cắt)."""
     so = {"do": [], "ghep": []}
     def sua(m):
         do, ghep = m.do_dau_duong, m.ghep_buoc
-        def boc_do(buoc, moi, xanh, wf, gh):
-            so["do"].append((buoc, moi, wf, gh))
-            return gia_do if gia_do is not None and len(buoc) == 1 else do(buoc, moi, xanh, wf, gh)
-        def boc_ghep(job_, buoc, wf, ly_do):
-            so["ghep"].append(wf)
+        def boc_do(buoc_, moi, xanh, wf, gh):
+            so["do"].append((buoc_, moi, wf, gh))
+            return gia_do if gia_do is not None and len(buoc_) == 1 else do(buoc_, moi, xanh, wf, gh)
+        def boc_ghep(job_, buoc_, wf, ly_do):
+            if not all("lenh" in x for x in buoc_) or not buoc_:
+                return ghep(job_, buoc_, wf, ly_do)
             moi_ = wf is not None and "env" not in wf["jobs"]["canh"]["steps"][1]
-            return gia_ghep if gia_ghep is not None and moi_ else ghep(job_, buoc, wf, ly_do)
+            thu_ = sum(1 for w, _ in so["ghep"] if "env" not in w["jobs"]["canh"]["steps"][1])
+            so["ghep"].append((wf, buoc_[1]["phan"] == list(VH_JSON)))
+            return gia_ghep if gia_ghep is not None and moi_ and thu_ == ghep_thu else ghep(job_, buoc_, wf, ly_do)
         m.do_dau_duong, m.ghep_buoc = boc_do, boc_ghep
     return sua, so
 
 VH_SINH = [{"uses": "actions/checkout@v4"}, {"run": VH_RUN}]
 
-def vh_hinh(so):   # (số lời gọi do_dau_duong, số lời gọi ghep_buoc, lời gọi nào của TỪNG hàm mang workflow song sinh, hình lời gọi đo cuối)
+def vh_hinh(so):
+    """(số lời gọi đo, số lời gọi ghép thật, lời gọi đo nào mang workflow song sinh, lời gọi ghép nào mang workflow song sinh, lời gọi
+    ghép nào thấy nhóm đích ĐÃ CẮT, số nhóm của lời gọi đo cuối, payload của nó đã cắt, `MOI` của nó đúng mục, ghép truyền cho nó)."""
     b, moi, wf, gh = so["do"][-1]
     return (len(so["do"]), len(so["ghep"]), [w["jobs"]["canh"]["steps"] == VH_SINH for _, _, w, _ in so["do"]],
-            [w["jobs"]["canh"]["steps"] == VH_SINH for w in so["ghep"]], len(b), b[0]["phan"] == list(VH_JSON), sorted(moi), gh)
+            [w["jobs"]["canh"]["steps"] == VH_SINH for w, _ in so["ghep"]], [c for _, c in so["ghep"]],
+            len(b), b[0]["phan"] == list(VH_JSON), moi == VH_MOI_SINH, gh)
 
-VH_HINH_DUNG = (2, 2, [False, True], [False, True], 1, True, ["ops/canh_do_lien_tiep.py"], [("canh", 1)])
+VH_HINH_DUNG = (2, 3, [False, True], [False, True, True], [False, False, True], 1, True, True, [("canh", 1)])
 
 @ca
 def c107_vh_song_sinh_dau_vao():   # N19: đầu vào của CẢ HAI hàm đường cũ là SONG SINH — bản bọc trả `passed` CỐ ĐỊNH nên chỉ phép so đầu vào đỏ được
     muc = {"lenh": VH_RUN, "duong_dan": "ops/canh_do_lien_tiep.py", "trang_thai": "passed", "dong_khop": [VH_JSON[0]]}
     sua, so = vh_boc(gia_do=([muc], 1))
     vh(sua=sua)
-    vh_chot(vh_hinh(so) == VH_HINH_DUNG, "c107.1", "N19 hai hàm đường cũ, mỗi hàm đúng MỘT lời gọi song sinh, một nhóm, payload đã cắt", vh_hinh(so)[:4])
+    vh_chot(vh_hinh(so) == VH_HINH_DUNG, "c107.1", "N19 chuỗi ghép → đo của đường mới chạy trên song sinh, nhóm đích đã cắt", vh_hinh(so))
 
 @ca
 def c108_vh_tiem_tu_choi():   # N19: tiêm từ chối vào đường cũ ⇒ khối từ chối, KHÔNG gọi lại, đầu vào vẫn là song sinh ở TỪNG lượt
-    sua, so = vh_boc()
-    kq = vh_tt(sua=sua)
-    vh_chot(kq == ("passed", None) and vh_hinh(so) == VH_HINH_DUNG, "c108.1", "N19 đối chứng không tiêm", (kq, vh_hinh(so)[:2]))
     muc = {"lenh": VH_RUN, "duong_dan": "ops/canh_do_lien_tiep.py", "trang_thai": "failed", "dong_khop": []}
     for k, (gia, cho) in enumerate(((([], 0), ("not_measured", "song_sinh_khong_dat")), (([muc], 1), ("failed", "thieu_dau_duong")))):
         sua, so = vh_boc(gia_do=gia)
         kq = vh_tt(sua=sua)
-        vh_chot(kq == cho, f"c108.2.{k}", "N19 tiêm từ chối vào `do_dau_duong`", kq)
-        vh_chot(vh_hinh(so) == VH_HINH_DUNG, f"c108.3.{k}", "N19 sau khi bị từ chối: không gọi lại, đầu vào vẫn song sinh", vh_hinh(so)[:4])
-    sua, so = vh_boc(gia_ghep=({"trang_thai": "not_measured", "ly_do": "tiem", "so_buoc": 0}, None))
+        vh_chot(kq == cho, f"c108.1.{k}", "N19 tiêm từ chối vào `do_dau_duong`", kq)
+        vh_chot(vh_hinh(so) == VH_HINH_DUNG, f"c108.2.{k}", "N19 sau khi bị từ chối: không gọi lại, đầu vào vẫn song sinh", vh_hinh(so))
+    for k in (0, 1):   # tiêm vào lời gọi ghép định vị (0) rồi lời gọi ghép trên nhóm đã cắt (1): cả hai đều là cổng
+        sua, so = vh_boc(gia_ghep=({"trang_thai": "not_measured", "ly_do": "tiem", "so_buoc": 0}, None), ghep_thu=k)
+        kq = vh_tt(sua=sua)
+        vh_chot(kq == ("not_measured", "tiem") and (len(so["do"]), len(so["ghep"])) == (1, 2 + k), f"c108.3.{k}",
+                "N19 tiêm ghép hỏng ⇒ từ chối với lý do của ghép, không gọi đo song sinh", (kq, len(so["do"]), len(so["ghep"])))
+    sua, so = vh_boc()
     kq = vh_tt(sua=sua)
-    vh_chot(kq == ("not_measured", "tiem") and (len(so["do"]), len(so["ghep"])) == (1, 2), "c108.4",
-            "N19 tiêm ghép hỏng ⇒ từ chối với lý do của ghép, không gọi đo song sinh", (kq, len(so["do"]), len(so["ghep"])))
+    vh_chot(kq == ("passed", None) and vh_hinh(so) == VH_HINH_DUNG, "c108.4", "N19 đối chứng không tiêm", (kq, vh_hinh(so)[:2]))
 
 @ca
 def c109_vh_rest_va_job_ngoai_pham_vi():   # lượt review mã 1 F3, F4; lượt 2 R2-F1, R2-F4, R2-F8
@@ -4801,6 +4840,22 @@ def c110_vh_bo_duy_nhat():   # lượt review mã 2 R2-F6: job phải thuộc Đ
     kq = vh(sua=lech, attempt=2).kq
     thuc = (kq["trang_thai"], kq["ly_do"], kq["du_bon_moc"])
     vh_chot(thuc == ("not_measured", "job_khac_run_hoac_attempt", False), "c110.3", "job khai attempt 1 trong lượt thu attempt 2", thuc)
+
+@ca
+def c111_vh_bien_buoc_ke():   # lượt review mã 3 R3-F5: biên (i) của D5 trên workflow có bước thường KẾ TIẾP hợp lệ
+    r = vh(buoc_sau=True)
+    thuc = (r.kq["trang_thai"], r.kq["payload"] and r.kq["payload"]["so_dong"], r.byte and len(r.byte))
+    vh_chot(thuc == ("passed", 3, len(VH_BYTE)) and r.byte == VH_BYTE, "c111.1", "payload dừng TRƯỚC header của bước kế tiếp", thuc)
+
+@ca
+def c112_vh_rest_dao_thu_tu():   # lượt review mã 3 R3-F2: REST mâu thuẫn thứ tự YAML ⇒ chưa định danh, kết luận REST chưa dùng được
+    for k, (rest, nhom) in enumerate((({}, None), ({"conclusion": "failure"}, None), ({"conclusion": "failure"}, []))):
+        r = vh(nhom, buoc_yaml=vh_buoc(), buoc_rest=rest, buoc_sau=True, dao_so=True)
+        thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"])
+        vh_chot(thuc == (0, "not_measured", "b_ten_buoc_lech"), f"c112.1.{k}", f"REST đảo số, bước {rest or 'success'}, log {'thiếu nhóm' if nhom == [] else 'đủ'}", thuc)
+    r = vh([], buoc_yaml=vh_buoc(), buoc_rest={"conclusion": "failure"}, buoc_sau=True)
+    thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"])
+    vh_chot(thuc == (12, "failed", "buoc_khong_success"), "c112.2", "đối chứng: REST nhất quán, bước failure, log thiếu nhóm ⇒ vẫn failed", thuc)
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

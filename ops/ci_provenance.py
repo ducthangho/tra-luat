@@ -409,11 +409,59 @@ def khoi_van_hanh(khoa, ten, job_id=None):
     return {"job_id": job_id, "job_khoa": khoa, "buoc": dict.fromkeys(("number", "started_at", "completed_at", "conclusion")) | {"name": ten},
             "payload": None, "dong_khop": [], "rc_suy_tu_conclusion": None}
 
+def _vh_nhat_quan(job, wf2):
+    """REST↔YAML có nhất quán không, KHÔNG cần log: hỏi chính `ghep_buoc` bằng nhóm GIẢ (không giờ) với số nhóm tăng dần tới khi nó
+    hết từ chối vì số nhóm. Qua được các vế hình REST, job, số bước và TÊN ⇒ dừng ở vế giờ (nhóm giả không có giờ) hoặc đạt
+    (không bước `run`). Trả lý do của đường cũ khi KHÔNG nhất quán, None khi nhất quán."""
+    gh = {}
+    for so in range(len(job["steps"]) + 1):
+        gh = ghep_buoc(job, [{"gio": None}] * so, wf2, "workflow_tai_sha_khong_doc_duoc")[0]
+        if gh.get("ly_do") != "a_so_nhom_khac_so_buoc_rest_chay":
+            break
+    return None if gh.get("trang_thai") == "passed" or gh.get("ly_do") == "c_gio_header_ngoai_cua_so" else gh.get("ly_do")
+
+def _vh_log(job, dong, wf2, xanh, khoa, i, s, muc, kq):
+    """Bằng chứng LOG của bước đích: (lý do hỏng | None, byte payload, kết quả đường cũ trên song sinh). Ghi `kq["payload"]` khi cắt được."""
+    buoc = tach_buoc(dong)
+    gh, ghep = ghep_buoc(job, buoc, wf2, "workflow_tai_sha_khong_doc_duoc")
+    if ghep is None or (khoa, i) not in ghep:
+        return gh.get("ly_do") or "buoc_khong_ghep_duoc", b"", []
+    n = ghep.index((khoa, i))
+    # vị trí header và `##[endgroup]` của nhóm n trong `dong`: CÙNG vị từ mở/đóng nhóm với `tach_buoc` (hàm ấy không bị sửa — D0 r5)
+    a = [x for x, d in enumerate(dong) if than(d).startswith("##[group]Run ")][n]
+    z = next((x for x in range(a + 1, len(dong)) if than(dong[x]) == "##[endgroup]"), len(dong))
+    hd = [than(d) for d in dong[a + 1:z] if "\x1b[36;1m" not in d]
+    if len(hd) != len(muc["header"]) or not all(h.startswith(e) if e.endswith(": ") else h == e for h, e in zip(hd, muc["header"])):
+        return "che_do_khong_xac_dinh", b"", []
+    than_ds = [than(d) for d in dong]
+    if than_ds.count(BIEN_POST) != sum(1 for x in job["steps"] if type(x) is dict and str(x.get("name")).startswith("Post ")
+                                       and x.get("conclusion") != "skipped") or than_ds.count(BIEN_DON) != 1:
+        return "bien_teardown_khong_khop", b"", []
+    pl = []
+    for d in dong[z + 1:]:
+        if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):
+            break
+        pl.append(d)
+    if not all(RE_DONG.fullmatch(d) for d in pl):
+        return "payload_dong_khong_timestamp", b"", []
+    dau_gio, cuoi_gio = _gio(s.get("started_at")), _gio(s.get("completed_at"))
+    if not (dau_gio and cuoi_gio and all((g := _gio(d[:19] + "Z")) and dau_gio <= g <= cuoi_gio for d in pl)):
+        return "payload_ngoai_cua_so", b"", []
+    pt = [than(d) for d in pl]
+    byte = "".join(x + "\n" for x in pt).encode()
+    kq["payload"] = {"tep": TEP_VH, "sha256": hashlib.sha256(byte).hexdigest(), "so_dong": len(pt),
+                     "so_nhom_con": sum(1 for x in pt if x.startswith("##[group]"))}
+    sinh = [b | {"phan": pt} if c == n else b for c, b in enumerate(buoc)]   # D0: CẢ chuỗi ghép → đo chạy trên nhóm đích đã cắt biên
+    gh, ghep = ghep_buoc(job, sinh, wf2, "workflow_tai_sha_khong_doc_duoc")
+    if ghep is None or ghep[n:n + 1] != [(khoa, i)]:
+        return gh.get("ly_do") or "buoc_khong_ghep_duoc", byte, []
+    return None, byte, do_dau_duong([sinh[n]], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])[0]
+
 def do_buoc_van_hanh(path, job, dong, wf, xanh, khoa, ten):
-    """wp1627 D0–D6: (khối, byte payload). KHÔNG có bộ chốt riêng cho header/in lại/ghép: khối chỉ `passed` khi bước YAML bằng
-    TRỌN một mục `BUOC_VAN_HANH` VÀ đường cũ (`ghep_buoc` → `do_dau_duong`) trả đúng một mục `passed` trên đầu vào SONG SINH
-    (bước đích bỏ `env`, `MOI` chỉ có script của mục, phần log của nhóm = payload đã cắt biên). Thứ tự (review mã lượt 2 R2-F1):
-    hình REST → định danh YAML + danh sách cho phép → kết luận REST của bước → ghép log → header → payload → song sinh."""
+    """wp1627 D0–D9: (khối, byte payload). KHÔNG có bộ chốt riêng cho header/in lại/ghép: khối chỉ `passed` khi bước YAML bằng TRỌN
+    một mục `BUOC_VAN_HANH` VÀ đường cũ (`ghep_buoc` → `do_dau_duong`) trả đúng một mục `passed` trên đầu vào SONG SINH (bước đích bỏ
+    `env`, `MOI` chỉ có script của mục, phần log của nhóm = payload đã cắt biên). TÍNH DỮ KIỆN RỒI PHÁN theo bảng ưu tiên D9:
+    (1) định danh từ REST + YAML, không cần log → (2) kết luận REST của bước → (3) job lỗi → (4) bằng chứng log → (5) dấu dương."""
     kq = khoi_van_hanh(khoa, ten, job.get("id"))
     def ra(tt, ly_do=None, pl=b"", **them):
         return kq | {"trang_thai": tt, "ly_do": ly_do} | them, pl
@@ -434,55 +482,30 @@ def do_buoc_van_hanh(path, job, dong, wf, xanh, khoa, ten):
     muc, i = muc[0], ys[0]
     wf2 = wf | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [{x: v for x, v in y.items() if x != "env"} if c == i else y
                                                              for c, y in enumerate(jy["steps"])]}}}
-    buoc = tach_buoc(dong)
-    gh, ghep = ghep_buoc(job, buoc, wf2, "workflow_tai_sha_khong_doc_duoc")
-    if ghep is None and gh.get("ly_do") in ("steps_rest_sai_dang", "d_job_yaml_khong_duy_nhat"):   # hình REST/job hỏng: chưa định danh được bước
-        return ra("not_measured", gh["ly_do"])
+    if lech := _vh_nhat_quan(job, wf2):   # (1) REST và YAML mâu thuẫn ⇒ chưa định danh được bước, mọi kết luận REST chưa dùng được
+        return ra("not_measured", lech)
     kq["buoc"] = {x: s.get(x) for x in ("number", "name", "started_at", "completed_at", "conclusion")}
     if s.get("status") != "completed":
         return ra("not_measured", "buoc_chua_xong")
     if s.get("conclusion") == "skipped":
         return ra("skipped")
-    if s.get("conclusion") != "success":   # D4: lỗi bước theo REST là `failed` kể cả khi log không ghép được
+    if s.get("conclusion") != "success":   # (2) lỗi bước theo REST là `failed` kể cả khi log không ghép được
         return ra("failed", "buoc_khong_success")
-    if ghep is None:
-        return ra("not_measured", gh.get("ly_do"))
-    if (khoa, i) not in ghep:
-        return ra("not_measured", "buoc_khong_ghep_duoc")
-    n = ghep.index((khoa, i))
-    # vị trí header và `##[endgroup]` của nhóm n trong `dong`: CÙNG vị từ mở/đóng nhóm với `tach_buoc` (hàm ấy không bị sửa — D0 r5)
-    b, a = buoc[n], [x for x, d in enumerate(dong) if than(d).startswith("##[group]Run ")][n]
-    z = next((x for x in range(a + 1, len(dong)) if than(dong[x]) == "##[endgroup]"), len(dong))
-    hd = [than(d) for d in dong[a + 1:z] if "\x1b[36;1m" not in d]
-    if len(hd) != len(muc["header"]) or not all(h.startswith(e) if e.endswith(": ") else h == e for h, e in zip(hd, muc["header"])):
-        return ra("not_measured", "che_do_khong_xac_dinh")
-    than_ds = [than(d) for d in dong]
-    if than_ds.count(BIEN_POST) != sum(1 for x in job["steps"] if type(x) is dict and str(x.get("name")).startswith("Post ")
-                                       and x.get("conclusion") != "skipped") or than_ds.count(BIEN_DON) != 1:
-        return ra("not_measured", "bien_teardown_khong_khop")
-    pl = []
-    for d in dong[z + 1:]:
-        if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):
-            break
-        pl.append(d)
-    if not all(RE_DONG.fullmatch(d) for d in pl):
-        return ra("not_measured", "payload_dong_khong_timestamp")
-    dau_gio, cuoi_gio = _gio(s.get("started_at")), _gio(s.get("completed_at"))
-    if not (dau_gio and cuoi_gio and all((g := _gio(d[:19] + "Z")) and dau_gio <= g <= cuoi_gio for d in pl)):
-        return ra("not_measured", "payload_ngoai_cua_so")
-    pt = [than(d) for d in pl]
-    byte = "".join(x + "\n" for x in pt).encode()
-    kq["payload"] = {"tep": TEP_VH, "sha256": hashlib.sha256(byte).hexdigest(), "so_dong": len(pt),
-                     "so_nhom_con": sum(1 for x in pt if x.startswith("##[group]"))}
-    dau, _ = do_dau_duong([b | {"phan": pt}], {muc["script"]: muc["dau_duong"]}, xanh, wf2, [ghep[n]])
+    hong, byte, dau = _vh_log(job, dong, wf2, xanh, khoa, i, s, muc, kq)
+    xac_thuc = hong is None and len(dau) == 1 and dau[0]["trang_thai"] in ("passed", "failed")
+    if xac_thuc:   # bước REST `success` trong ngữ cảnh đã xác thực (D3, header, đường cũ nhận lời gọi): độc lập với job và với dấu dương
+        kq["rc_suy_tu_conclusion"] = 0
+    if job.get("conclusion") in LOI_JOB:   # (3) job lỗi là `failed` kể cả khi log của bước không ghép được
+        return ra("failed", "job_khong_success", byte)
+    if hong:   # (4)
+        return ra("not_measured", hong, byte)
     if job.get("conclusion") != "success":
-        return ra("failed" if job.get("conclusion") in LOI_JOB else "not_measured", "job_khong_success", byte)
-    if len(dau) != 1 or dau[0]["trang_thai"] not in ("passed", "failed"):
+        return ra("not_measured", "job_khong_success", byte)
+    if not xac_thuc:
         return ra("not_measured", (dau[0].get("ly_do") if len(dau) == 1 else None) or "song_sinh_khong_dat", byte)
-    kq["rc_suy_tu_conclusion"] = 0   # ngữ cảnh đã xác thực (D3, header, đường cũ nhận lời gọi) và bước REST `success`; độc lập với dấu dương
-    if dau[0]["trang_thai"] == "failed":
+    if dau[0]["trang_thai"] == "failed":   # (5)
         return ra("failed", "thieu_dau_duong", byte)
-    return ra("passed", None, byte, dong_khop=[x for x in pt if re.fullmatch(muc["dau_duong"], x)])
+    return ra("passed", None, byte, dong_khop=[x for x in byte.decode().splitlines() if re.fullmatch(muc["dau_duong"], x)])
 
 def dong_vat_ly(van):
     """Bỏ đúng CR thuộc CRLF. Giữ mọi ký tự khác và CR cuối nếu không có LF."""

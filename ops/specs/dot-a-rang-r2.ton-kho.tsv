@@ -1,0 +1,32 @@
+# ton kho cap A r2: dot bien KHONG GIET tren 5fbf6db (luat 9 lenh do, quet_dot_bien.py sha256 1b3e4a9e0a4608b9..., goc 4507d4a99fc57013..., test ddff3b959142460d..., kho 191225cac93a5bec..., manifest 2e11a528093de5c6...)
+# cot: id<TAB>phan_hang<TAB>toan_tu<TAB>dong<TAB>sha256_nguon_dot_bien<TAB>id_r1_tuong_ung (cung toan tu va ham, hoac cung id kho; "moi" neu khong co)
+e:error:393:25	SONG	e	393	f966e6acdde32a0b0d0df3c7f7609cc2dacc5ee0836c726f500813c2171d6cc5	e:error:303:25
+g:_thu_muc_dung_ten:309:52	SONG	g	309	e9eb644377f1388b0e7eabcdf9bc7eb2ef9718853a0b3599940b2f593de7ff61	moi
+g:kiem_v4:385:42	VO_CAN	g	385	e07eba09452a51b841bb58531c55701a14a948cedd41bb2cd35060da01c4c680	moi
+h2:BO_SINH	SONG	h2	32	cf6dc24372fe7160cbf5e358f0718b3a7e868c1ba83b5c8a6d55c59e046ef62e	h2:BO_SINH
+h2:BO_SINH_V4_PHU	SONG	h2	36	5df078fd74119ab7dbc8f55e35e190c6b1f377e52fc43afb441196e49165aecc	moi
+h2:PHI_LOI_KHAI	SONG	h2	46	99f7a5137f2a5346c4020e854ef4940e4128661efa911b3d1fcf7c57cb5cee18	h2:PHI_LOI_KHAI
+h2:TOKEN	SONG	h2	47	d7efe8349f9db24a11d45b11a980c32012600b0365350f1a1a151e926d7a3d68	h2:TOKEN
+i4:RE_TOKEN:luong_tu@13 +→*	SONG	i4	48	d2d264ba9fc493dfce05fbebebf3ec3eae46905d04757e150ee52e89887cbd48	i4:RE_TOKEN:luong_tu@13 +→*
+i7:doc_danh_gia:77:16	SONG	i7	77	f2fffe2af61a069226ec9490f1964251062390f257074d6add4cde9bc5f5b771	i7:doc_danh_gia:66:16
+j1:_kiem_tep:185:7	SONG	j1	185	6f34bcb0cdc0709083a7d3f013ab1018896eb39c124848a6298c7fe2ce359d05	j1:_kiem_tep:126:7
+j1:_kiem_tep:190:7	SONG	j1	190	be8af062c19be6a4c9a92014b719436cb38048ad1f4b31ecc1957e634b13ef8d	j1:_kiem_tep:131:7
+j1:_kiem_tep:221:11	SONG	j1	221	d854afca97957ece13c7e1e8240469c4d837ed1de3304b45afe40a76d7d3b0c5	j1:_kiem_tep:154:11
+j1:_la_so:96:11	SONG	j1	96	1d83bbcfc183b2205ad7581a13753522e0560e22a086ced98b0c8f7f321f4bfe	j1:_la_so:85:11
+j1:chon_provenance:160:77	SONG	j1	160	a2f3d98c85124e6434fc050e76108f22309cad2ab213a8df04a21b6129f18885	moi
+j1:doc_danh_gia:83:43	SONG	j1	83	ce6a19f301e540f99abee88bf15bebab037d90c841eedfdffd97708989d5e2c4	j1:doc_danh_gia:72:43
+j1:kiem_ho_so:349:11	SONG	j1	349	e1d7be7817e43e038201f1f0e5115233971547f1a7bcb3242f91f28969087daa	j1:kiem_ho_so:273:11
+j1:kiem_ho_so:363:19	SONG	j1	363	8c6ae8ec873a86a32b64dbe3e0486137aff9f0d284b458d9da46b855389f237e	j1:kiem_ho_so:287:19
+j1:kiem_mien:340:25	SONG	j1	340	9a36aad71209223a82d46328ab3537dead79018529b0c8538c81b9ae019fdbda	j1:kiem_mien:264:25
+j1:kiem_v4:384:51	SONG	j1	384	183d8012298fe1fd1469e312a131eff1209e45b286f633f9605060683d7b0aac	moi
+j1:kiem_v4:385:15	SONG	j1	385	f5e001d04bf305e329363442408ff5ea8a5e54d7aefdf6081e27fc55c7d3f189	moi
+k3:_kiem_tep:187:7	SONG	k3	187	19da4a37a96eaee401c64db2585990a16c0625d82505833038a595a0b4e75d40	k3:_kiem_tep:128:7
+k3:_kiem_tep:203:75	SONG	k3	203	fbe51a60376da9aa364c14d78330a3c1a4b039657413c2953c92f8ccc44d2659	moi
+kho:identity_126_7	SONG	kho	None	6f34bcb0cdc0709083a7d3f013ab1018896eb39c124848a6298c7fe2ce359d05	kho:identity_126_7
+kho:identity_131_7	SONG	kho	None	be8af062c19be6a4c9a92014b719436cb38048ad1f4b31ecc1957e634b13ef8d	kho:identity_131_7
+kho:identity_154_11	SONG	kho	None	d854afca97957ece13c7e1e8240469c4d837ed1de3304b45afe40a76d7d3b0c5	kho:identity_154_11
+kho:identity_262_25	SONG	kho	None	9a36aad71209223a82d46328ab3537dead79018529b0c8538c81b9ae019fdbda	kho:identity_262_25
+kho:identity_271_11	SONG	kho	None	e1d7be7817e43e038201f1f0e5115233971547f1a7bcb3242f91f28969087daa	kho:identity_271_11
+kho:identity_285_19	SONG	kho	None	8c6ae8ec873a86a32b64dbe3e0486137aff9f0d284b458d9da46b855389f237e	kho:identity_285_19
+kho:identity_85_11	SONG	kho	None	1d83bbcfc183b2205ad7581a13753522e0560e22a086ced98b0c8f7f321f4bfe	kho:identity_85_11
+kho:r11_consumer_ascii_conclusion	SONG	kho	None	afba8c5a5b75771f87a5528455ea94754a897f01e6b550dd1661e932479efedd	kho:r11_consumer_ascii_conclusion

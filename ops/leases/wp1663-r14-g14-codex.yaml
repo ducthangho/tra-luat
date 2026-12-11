@@ -113,3 +113,4 @@ nang_tran:
     --numstat từ nền bất biến trước khi đóng gói.
   tran_cu: 6 tệp, tối đa 450 dòng thêm theo ADR-0053
   tran_moi: WP1663 r14, tối đa 12 tệp đã liệt kê, 3500 dòng thêm
+da_bi_thay_the: wp1663-r15-g15-codex

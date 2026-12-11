@@ -1174,12 +1174,12 @@ def _hang_doi_so_doc_lap():
                 and type(n.args[0].value) is int):
             return chr(n.args[0].value)
         raise ValueError("hằng đối số đọc nguồn động")
+    cay = ast.parse(Path(__file__).read_text(encoding="utf-8"))   # lỗi đọc/parse là vô can, không phải hằng suy ra
+    gan = [n for n in ast.walk(cay) if isinstance(n, ast.Assign)
+           and any(isinstance(t, ast.Name) and t.id == "BO_DOI_SO_DAC_TA" for t in n.targets)]
     try:
-        cay = ast.parse(Path(__file__).read_text(encoding="utf-8"))
-        gan = [n for n in ast.walk(cay) if isinstance(n, ast.Assign)
-               and any(isinstance(t, ast.Name) and t.id == "BO_DOI_SO_DAC_TA" for t in n.targets)]
         return len(gan) == 1 and gia_tri(gan[0].value) == BO_DOI_SO_DAC_TA
-    except (ValueError, TypeError, SyntaxError, OSError):
+    except (ValueError, TypeError):
         return False
 
 
@@ -1292,8 +1292,9 @@ def a137_danh_tinh_doi_so_neo_dac_ta():
 
     def doi_ca(s, bo, moi):
         # Neo cả hàm: bộ rỗng có nhiều caller, mỗi caller được sửa riêng, không bỏ sót.
+        da_sua = 0
         for f in cay.body:
-            if not isinstance(f, ast.FunctionDef) or not re.match(r"a[0-9]+_", f.name):
+            if not isinstance(f, ast.FunctionDef) or f.name[0] != "a" or f.name.split("_")[0] in ("a135", "a136"):
                 continue
             cu = ast.get_source_segment(src, f)
             moi_f = cu
@@ -1303,8 +1304,10 @@ def a137_danh_tinh_doi_so_neo_dac_ta():
                 d = [ast.literal_eval(x) for x in (*n.args, *(k.value for k in n.keywords))]
                 if (d[0], tuple(sorted(set(d[1]))) if len(d) > 1 else ()) == bo:
                     moi_f = thay(moi_f, ast.get_source_segment(src, n), moi)
+                    da_sua += 1
             if moi_f != cu:
                 s = thay(s, cu, moi_f)
+        bang(da_sua > 0, f"Q: không lời gọi nào của bộ {bo!r} được sửa")
         return s
 
     hang = ast.get_source_segment(src, gan["BO_SINH_MONG"])
@@ -1316,6 +1319,12 @@ def a137_danh_tinh_doi_so_neo_dac_ta():
         m[i] = (moi, bo, so, vang)
         s = thay(src, hang, "BO_SINH_MONG = " + ascii(tuple(m)))
         bien.append((f"Q1-{i + 1}", doi_ca(s, (cam, bo), f"_mau_loai_unicode({ascii(moi)}, {ascii(bo)})"), False))
+        bien.append((f"Q5-{i + 1}", doi_ca(src, (cam, bo), f"_mau_loai_unicode({ascii(moi)}, {ascii(bo)})"), False))   # chỉ AST lệch
+        if i == 0:   # literal nguyên, runtime bị gán lại, cả hai nguồn đang kiểm cùng lệch
+            bien.append(("Q3-gan-lai", doi_ca(s, (cam, bo), f"_mau_loai_unicode({ascii(moi)}, {ascii(bo)})")
+                         + '\nglobals()["BO_DOI_SO_DAC_TA"] = tuple((c, b) for c, b, *_ in BO_SINH_MONG)\n', False))
+    bien.append(("Q3-hai-gan", src + "\n" + doc_lap + "\n", False))
+    bien.append(("Q6-lap-dac-ta", thay(src, doc_lap, "BO_DOI_SO_DAC_TA = " + ascii(BO_DOI_SO_DAC_TA + BO_DOI_SO_DAC_TA[:1])), False))
     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:3] + BO_SINH_MONG[4:]))
     bien.append(("Q2-bo", doi_ca(s, ("", ()), "()"), False))
     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG + (("x", (), 31, ()),)))
@@ -1349,8 +1358,9 @@ def a138_v4_khoa_bo_sinh_va_phu_thuoc():
         for v4 in (True, False):
             byte, p = mau_c(v4=v4)
             tep.write_bytes(byte)
+            m = G()   # lỗi nạp module là vô can; chỉ kiem_v4 trên dữ liệu hợp lệ bị cấm ném KeyError
             try:
-                ra = G().kiem_v4({"gate_output": "passed " + C_TEN}, thu)
+                ra = m.kiem_v4({"gate_output": "passed " + C_TEN}, thu)
             except KeyError as e:
                 # Chỉ lỗi khoá trên dữ liệu đã được parser nhận: nghĩa vụ này cấm KeyError.
                 bang(False, f"L8v4 không được lỗi khoá trên đánh giá hợp lệ: {e.args!r}")

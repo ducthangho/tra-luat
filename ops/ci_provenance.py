@@ -409,6 +409,11 @@ class _ChuoiNguyenVan(str):
 
 yaml.SafeDumper.add_representer(_ChuoiNguyenVan, lambda d, v: d.represent_scalar("tag:yaml.org,2002:str", str(v), style='"'))
 
+def _vh_dong(x):
+    """Dòng khớp để ghi YAML: chuỗi nháy kép; dòng mang byte ngoài UTF-8 ⇒ byte (`!!binary`), bộ nạp YAML nào cũng đọc được (R9-F1)."""
+    b = x.encode("utf-8", "surrogateescape")
+    return _ChuoiNguyenVan(x) if b.decode("utf-8", "replace") == x else b
+
 def khoi_van_hanh(khoa, ten, job_id=None):
     """Hình khối CỐ ĐỊNH ở mọi trạng thái (D7 r5): khoá vắng dữ liệu mang None / []."""
     return {"job_id": job_id, "job_khoa": khoa, "buoc": dict.fromkeys(("number", "started_at", "completed_at", "conclusion")) | {"name": ten},
@@ -510,7 +515,7 @@ def do_buoc_van_hanh(path, job, dong, wf, xanh, khoa, ten):
         return ra("not_measured", (dau[0].get("ly_do") if len(dau) == 1 else None) or "song_sinh_khong_dat", byte)
     if dau[0]["trang_thai"] == "failed":   # (5)
         return ra("failed", "thieu_dau_duong", byte)
-    return ra("passed", None, byte, dong_khop=[_ChuoiNguyenVan(x) for x in RE_ANSI.sub("", byte.decode("utf-8", "surrogateescape")).split("\n")[:-1] if re.fullmatch(muc["dau_duong"], x)])
+    return ra("passed", None, byte, dong_khop=[_vh_dong(x) for x in RE_ANSI.sub("", byte.decode("utf-8", "surrogateescape")).split("\n")[:-1] if re.fullmatch(muc["dau_duong"], x)])
 
 def dong_vat_ly(van):
     """Bỏ đúng CR thuộc CRLF. Giữ mọi ký tự khác và CR cuối nếu không có LF."""

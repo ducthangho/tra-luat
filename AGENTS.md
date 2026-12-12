@@ -5,6 +5,8 @@
 
 ## 1. Đọc trước khi làm việc
 
+Làm packet (đặc tả, vá, review, land): đọc `docs/THE_VONG_VA_REVIEW.md` trước, rồi mới tới danh sách dưới.
+
 Theo thứ tự:
 
 1. `CONTEXT.md` — từ vựng chung.

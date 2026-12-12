@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1685",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5f4545da6cf05845dd61bd3a3cba4c200f2dc8d500f8e1788b37117adcdef820",
+  "luc": "2026-12-12T18:27:09Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "fd94f4c7c8c548a38354955d675d9667",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

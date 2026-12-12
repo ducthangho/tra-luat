@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1683",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "a03488ff412ab4f48fa9970ebfdd344fbe3d6f3a15444b55fbc976c7d2d75019",
+  "luc": "2026-12-12T15:47:23Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1684#discussion_r4899258109",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "4899258109",
+      "class_slug": "nghiem-thu-chua-khoa-hop-dong-byte-khong-git",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-chua-khoa-hop-dong-byte-khong-git",
+      "finding_ids": [
+        "4899258109"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

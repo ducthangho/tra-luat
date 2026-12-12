@@ -3303,6 +3303,8 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('VH_M3f_header_toan_bang', 'h.startswith(e) if e.endswith(": ") else h == e for', 'h == e for', 'c95'),
     ('VH_M1i_bam_payload_rong', '"sha256": hashlib.sha256(byte).hexdigest(), "so_dong": len(pt)', '"sha256": hashlib.sha256(b"").hexdigest(), "so_dong": len(pt)', 'c93'),
     ('VH_M1j_ten_tep_payload_khac', 'kq["payload"] = {"tep": TEP_VH,', 'kq["payload"] = {"tep": "other.txt",', 'c93'),
+    ('VH_M9c_yaml_hai_buoc_cung_ten', 'if len(st) != 1 or len(ys) > 1:', 'if len(st) != 1 or len(ys) > 2:', 'c101'),   # tự quét sau lượt 8
+    ('VH_M2d_allowlist_bo_chi_can_path', 'if not any(m["path"] == r.get("path") and m["job"] == van_hanh[0] for', 'if not any(m["path"] == r.get("path") or m["job"] == van_hanh[0] for', 'c94'),
     ('VH_M3c_song_sinh_bo_env_workflow', '    wf2 = wf | {"jobs": wf["jobs"] | {khoa:', '    wf2 = {x: v for x, v in wf.items() if x != "env"} | {"jobs": wf["jobs"] | {khoa:', 'c95'),
 )
 TU_KIEM = (   # (tên, gốc, thay, ca đích, hạng mong đợi)
@@ -4668,6 +4670,8 @@ VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `rep
     'VH_M3f_header_toan_bang': ('c95.6', "('not_measured', 'che_do_khong_xac_dinh')"),
     'VH_M1i_bam_payload_rong': ('c93.2', "({'tep': 'buoc-van-hanh.payload.txt', 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'so_dong': 3, 'so_nhom_con': 0}, 166)"),
     'VH_M1j_ten_tep_payload_khac': ('c93.2', "({'tep': 'other.txt', 'sha256': '3f7207dba8f4c1ac34140190371cac05d17c7536a4a09068faec44a76b80ba90', 'so_dong': 3, 'so_nhom_con': 0}, 166)"),
+    'VH_M9c_yaml_hai_buoc_cung_ten': ('c101.3', "('not_measured', 'b_ten_buoc_lech')"),
+    'VH_M2d_allowlist_bo_chi_can_path': ('c94.6', "('not_measured', 'job_khac_run_hoac_attempt')"),
     'VH_M3c_song_sinh_bo_env_workflow': ('c95.4', "('passed', None)"),
 }
 
@@ -4695,6 +4699,8 @@ def c94_vh_ngoai_danh_sach():   # N2
     vh_chot(r.byte == b"", "c94.3", "N2 có cờ thì luôn có tệp trên đĩa, không đo được ⇒ 0 byte", r.byte)
     kq = vh_tt(wf_path=".github/workflows/khac.yml")
     vh_chot(kq == VH_NGOAI, "c94.4", "N2 workflow khác đường dẫn", kq)
+    kq = vh_tt(khoa="khac", jk={"run_id": 6})   # tự quét sau lượt 8: path trong danh sách, job ngoài, bộ không khớp ⇒ lý do vẫn là allowlist
+    vh_chot(kq == VH_NGOAI, "c94.6", "N2 job ngoài danh sách thắng lý do của bộ", kq)
     for k, kw in enumerate(({"khoa": "canh2"}, {"wf_path": ".github/workflows/khac.yml"}, {"buoc_yaml": vh_buoc(**{"if": "always()"})})):
         r = vh(buoc_rest={"conclusion": "failure"}, **kw)   # R2-F1: kết luận REST không được vượt danh sách cho phép
         vh_chot((r.rc, r.kq["trang_thai"], r.kq["ly_do"]) == (0,) + VH_NGOAI, f"c94.5.{k}", f"N2 bước NGOÀI danh sách mà failure {kw}",
@@ -4824,6 +4830,11 @@ def c100_vh_ket_luan():   # N8
 def c101_vh_buoc_khong_duy_nhat():   # N9
     kq = vh_tt([vh_nhom(), vh_nhom()])
     vh_chot(kq == ("not_measured", "buoc_khong_duy_nhat"), "c101.1", "N9 hai bước cùng tên", kq)
+    kq = vh_tt(ten="Run khong co")   # tự quét sau lượt 8: từng VẾ của điều kiện duy nhất — REST không có bước mang tên
+    vh_chot(kq == ("not_measured", "buoc_khong_duy_nhat"), "c101.2", "N9 không bước REST nào mang tên chỉ định", kq)
+    kq = vh_tt([vh_nhom(), vh_nhom(run="echo x", header=VH_HEADER[:1], pl=("x",))],   # REST một, YAML hai bước cùng tên dự kiến
+               buoc_yaml=vh_buoc() + [{"name": "Run " + VH_RUN, "run": "echo x"}])
+    vh_chot(kq == ("not_measured", "buoc_khong_duy_nhat"), "c101.3", "N9 YAML hai bước cùng tên dự kiến, REST một", kq)
 
 def vh_wd(luc_do, attempt, wd=True, **kw):   # mượn giàn artifact của `thu_wd`: thay `chay` trong lúc gọi để fixture là bước vận hành
     hop, goc = {}, globals()["chay"]

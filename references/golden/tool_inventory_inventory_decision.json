@@ -43,6 +43,7 @@
     "drive-parity",
     "drive-push",
     "edit-skill",
+    "env",
     "exists",
     "external-ingest",
     "extract",
@@ -676,6 +677,16 @@
         "read_only": false,
         "requires_confirm": false,
         "risk": "low",
+        "supports_dry_run": true,
+        "workflow_task": null,
+        "write_scope": "local"
+      },
+      "env setup": {
+        "generated": false,
+        "idempotency_contract": null,
+        "read_only": false,
+        "requires_confirm": false,
+        "risk": "medium",
         "supports_dry_run": true,
         "workflow_task": null,
         "write_scope": "local"
@@ -2264,9 +2275,9 @@
     "counts": {
       "generated_parsers": 156,
       "high_risk": 29,
-      "nested": 9,
-      "total": 201,
-      "write_commands": 108
+      "nested": 10,
+      "total": 202,
+      "write_commands": 109
     },
     "schema": "command_registry.v1"
   },

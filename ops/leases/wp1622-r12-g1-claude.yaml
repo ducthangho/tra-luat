@@ -19,8 +19,8 @@ recorder_ghi_chu: 'Phien dieu phoi (executor cu toi 68282ea) ghi lease cho execu
 executor_session: session_015GtxrZcW2ZvE8LmYbsxTL7
 leased_at_utc: '2026-12-10T14:09:04Z'
 heartbeat_at: '2026-12-10T14:09:04Z'
-lease_until: '2026-12-13T14:09:04Z'
-lease_expires_at_utc: '2026-12-13T14:09:04Z'
+lease_until: '2026-12-12T15:15:35Z'
+lease_expires_at_utc: '2026-12-12T15:15:35Z'
 role: executor
 provider: claude
 executor: claude
@@ -117,3 +117,6 @@ ung_vien_xuat_phat:
   chuyen_giao_url: https://github.com/ducthangho/tra-luat/issues/1622#issuecomment-7588663292
   diff_sha256: 2184361d55810181307bf8943f952fe7e42b7f1211dc1336ba639bbbb42f827b
   ghi_chu: 'Chua push (cam push truoc review approve); chuyen qua comment, kiem bam truoc khi ap. Handoff: issuecomment-7588635205.'
+withdrawn_at_utc: '2026-12-12T15:15:35Z'
+withdrawn_by: 'phien session_015GtxrZcW2ZvE8LmYbsxTL7 (executor cu cua wp1622, lam land theo loi chu kho)'
+withdrawn_reason: 'wp1622 da merge (PR #1670, a9b3c3d); bon moc §10.2.2 va N13 do xong sau khi wp1627 merge (32fda8a). Chu kho 2026-12-12: "land ghi so land, root lease, don rac don nhanh". Han goc 2026-12-13T14:09:04Z rut ve 2026-12-12T15:15:35Z; ghi luc 2026-12-12T15:03:35Z. Khong doi spec_hash, write_set hay dieu cam.'

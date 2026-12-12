@@ -19,8 +19,8 @@ recorder_ghi_chu: 'Phien executor tu ghi lease theo loi chu kho ("cap lease roi 
 executor_session: session_015GtxrZCgKfxHYynpDrR8E2
 leased_at_utc: '2026-12-12T00:29:15Z'
 heartbeat_at: '2026-12-12T00:29:15Z'
-lease_until: '2026-12-14T15:06:00Z'
-lease_expires_at_utc: '2026-12-14T15:06:00Z'
+lease_until: '2026-12-12T15:37:07Z'
+lease_expires_at_utc: '2026-12-12T15:37:07Z'
 role: executor
 provider: claude
 executor: claude
@@ -115,3 +115,6 @@ nang_tran_loi_goi_codex:
   ghi_chu: 'Cung quyet dinh: mien CI Windows cho PR #1679; executor duoc dispatch ci-dot-bien-du.yml MOT lan tren exact ref (ngoai le cua workflow_dispatch). P3 luot 10 duoc mien tren exact SHA 0f459c0: issuecomment-7652472710.'
 coordination_paths:
 - ops/leases/wp1627-r5-g2-claude.yaml
+withdrawn_at_utc: '2026-12-12T15:37:07Z'
+withdrawn_by: 'phien session_015GtxrZcW2ZvE8LmYbsxTL7 (lam land theo loi chu kho; khong phai executor cua wp1627)'
+withdrawn_reason: 'wp1627 da merge (PR #1679, merge 32fda8a; dac ta PR #1672, merge d4da932); executor da dung. Chu kho 2026-12-12: "land ghi so land, root lease, don rac don nhanh". Rut som de packet noi tiep wp1680 (cung tep ops/ci_provenance_test.py) dang duoc lease. Han goc 2026-12-14T15:06:00Z rut ve 2026-12-12T15:37:07Z; ghi luc 2026-12-12T15:31:07Z. Khong doi spec_hash, write_set hay dieu cam.'

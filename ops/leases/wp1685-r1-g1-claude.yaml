@@ -39,7 +39,7 @@ spec_source_oid: 8700c7f82c461970b84566a5228fa88398c3d352
 spec_blob: b504d30a0d8de79333b24a3fe724fadbea2d4838
 spec_hash: 74dab442db0258a8b6a05dd22f1ec4c8e4d173ae1c4fa9919846c137a995e891
 spec_sha256_required: 74dab442db0258a8b6a05dd22f1ec4c8e4d173ae1c4fa9919846c137a995e891
-prompt_path: ops/specs/wp1685.md
+prompt_path: ops/prompts/wp1685-r1-74dab442.md
 prompt_sha256_required: 74dab442db0258a8b6a05dd22f1ec4c8e4d173ae1c4fa9919846c137a995e891
 branch: agent/wp1685-g1-claude
 branch_ownership: exclusive

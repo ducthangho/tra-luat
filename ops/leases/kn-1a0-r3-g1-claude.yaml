@@ -1,0 +1,90 @@
+# LEASE — KN-1A0 revision 3 / generation 1 — land ADR-0069 dừng sớm vòng vá
+# GHI HỘ theo quyết định chủ kho, chép nguyên văn ở granted_on_instruction_nguyen_van.
+
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1677
+packet_id: KN-1A0
+packet_slug: KN-1A0
+revision: 3
+generation: 1
+lease_id: kn-1a0-r3-g1-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1677#issuecomment-7651716308
+granted_on_instruction_nguyen_van: >-
+  'Duyệt băm a4251c99, 2e2e526d, 4b72a83b, 7dc70f9f, 25f1957b, be44dc28, 87c148e8' (2026-12-12 11:29:28Z)
+  rồi 'Rồi bạn làm luôn hộ mình cái đấy đi.' (12:32:01Z) trả lời câu 'Phần tiếp theo là anh mở Issue và lấy
+  lease, theo thứ tự KN-1A0, 1A1, 1A4a, 1A4b, 1A2, 1A3.'
+authority_caveat: >-
+  Comment neo do phiên Claude đăng bằng tài khoản chủ kho, chép lời chủ kho trong chat Claude Duet; yếu hơn comment
+  chủ kho tự viết (#566, ADR-0067 mục Comment ghi hộ). Lời chủ kho chỉ cho mở Issue và lấy lease; thi công chờ
+  chủ kho đồng ý riêng.
+recorded_by: claude-session
+recorder_is_dispatcher: false
+leased_at_utc: '2026-12-12T12:39:41Z'
+heartbeat_at: '2026-12-12T12:39:41Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-12T18:39:41Z'
+lease_expires_at_utc: '2026-12-12T18:39:41Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+environment: cloud
+push_qua_may: DESKTOP-T9R33P2
+push_qua_may_ghi_chu: >-
+  Phiên chạy trong container cloud, thao tác git và gh qua máy chủ kho bằng tài khoản chủ kho; container không có
+  quyền ghi GitHub.
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+reviewer_model: gpt-6-astra
+reviewer_model_effort: max
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/KN-1A0-r3.md
+spec_ref: refs/heads/ops/kn-1a0-spec-r3@ae38ea6e9e6e448e70db88dd24158be2fb540e43
+spec_source_oid: ae38ea6e9e6e448e70db88dd24158be2fb540e43
+spec_blob: 0474982a49710151de29c2e8dd0c093bf56a6a04
+spec_hash: 2e2e526de279765a9cb76c92257913869d86f6c91a646a20e53d2d4ba50c8aa8
+spec_sha256_required: 2e2e526de279765a9cb76c92257913869d86f6c91a646a20e53d2d4ba50c8aa8
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/1677#issuecomment-7651716308
+ban_nhap_adr_path: ops/specs/KN-1A0-ADR-0069-nhap.md
+ban_nhap_adr_sha256: a4251c995ef951ab088ae0f9ab067cfa55d9904c332d5688bdfbaa00c5698b43
+prompt_path: ops/specs/KN-1A0-r3.md
+prompt_sha256_required: 2e2e526de279765a9cb76c92257913869d86f6c91a646a20e53d2d4ba50c8aa8
+branch: agent/kn-1a0-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: a9b3c3d5a4806c40d0deb7fce4f5d8eb37c4d701
+start_from_sha: a9b3c3d5a4806c40d0deb7fce4f5d8eb37c4d701
+reviewed_sha_required: a9b3c3d5a4806c40d0deb7fce4f5d8eb37c4d701
+so_adr_trong_luc_lay_lease: '0069 chưa có trên mọi nhánh origin (đo 2026-12-12T12:39:41Z)'
+windows: not_required
+windows_ghi_chu: 'Đặc tả mục 12: không mã; mọi tệp của diff là *.md, theo bước 3 của ADR-0060 M3.'
+write_set:
+- .claude/skills/soan-spec/SKILL.md
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0069-dung-som-vong-va.md
+write_set_hash: 793d8f798d8d559bdb8b61c018696a911b991b6943fe7233ab3e11142feacb63
+write_set_hash_cach_tinh: sha256 của các đường dẫn đã sắp xếp LC_ALL=C, nối bằng LF, có LF cuối, utf-8.
+attempts_limit: 1
+budget:
+  codex_review_calls: 10
+  code_push: 1
+budget_ghi_chu: 'codex_review_calls theo dòng khai tran_loi_goi_codex ADR-0055 của đặc tả; code_push theo ADR-0060 M5.'
+uy_quyen_merge: false
+cam_tuyet_doi:
+- Không sửa đặc tả, không sửa bản nháp ADR; không sửa tệp ngoài write set
+- Không bỏ draft, không merge, không bật auto-merge, không land
+- Không force-push
+dieu_kien_dung:
+- 'Chưa có lời chủ kho đồng ý thi công: KHÔNG thi công.'
+- 'Chạm đường ngoài write set: DỪNG.'
+- 'Vượt 450 dòng: dừng trước review, tách theo đặc tả mục 11.'
+- 'Push code đã dùng 1 lần: lần thêm cần checkpoint chủ kho (ADR-0060 M5).'
+- 'Hết hạn lease: ngừng ghi, handoff §7.'

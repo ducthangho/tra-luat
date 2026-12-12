@@ -19,19 +19,27 @@ Chạy: `python .claude/dev/packet_loop_test.py`
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unicodedata
+from copy import deepcopy
 from pathlib import Path
+from ssl import SSLEOFError, SSLWantReadError
+from threading import Event, Thread
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from launcher import ky_ban_ghi_luot
 
@@ -171,8 +179,8 @@ def anh_doctor_ky(sd, **doi) -> str:
     return str(f)
 
 
-def run(script: Path, args, state_dir=None, env_extra=None):
-    cmd = [sys.executable, str(script)]
+def run(script: Path, args, state_dir=None, env_extra=None, *, bootstrap=()):
+    cmd = [sys.executable, *bootstrap, str(script)]
     if state_dir is not None:
         cmd += ["--state-dir", str(state_dir)]
     cmd += [str(x) for x in args]
@@ -3981,7 +3989,8 @@ MUTANTS = {
         "            if False:\n",
         ["trich_xuat_74a_chong_nhieu"]),
     "bien_nhan_bo_nhanh_valueerror": (
-        "        except ValueError:\n", "        except RuntimeError:\n",
+        "        except ValueError:\n            return (40, 64)\n        if not cung_goc:",
+        "        except RuntimeError:\n            return (40, 64)\n        if not cung_goc:",
         ["bien_nhan_git_gia_duong_dan_nul_giu_fallback"]),
     "bien_nhan_valueerror_tai_indexing_phai_noi": (
         "        dong_dau = ket_qua[0]\n", '        raise ValueError("injected-indexing")\n',
@@ -9266,10 +9275,37 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
 
 # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
 # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
+def _c1106_ref_fixture(m):
+    git = m._git_do
+
+    def local(root, *args, **kwargs):
+        if args[:2] == ("ls-remote", "origin"):
+            args = ("ls-remote", str(root.parent / "o.git"), *args[2:])
+        return git(root, *args, **kwargs)
+
+    m._git_do = local
+    m._k6_transport = lambda root, _endpoint, ref: m._k6_git(root, "ls-remote", str(root.parent / "o.git"), ref)
+
+
+_C1106_LOAD = __import__("inspect").getsource(_c1106_ref_fixture) + '''
+import importlib.util, os, sys
+def load(script):
+    sys.path.insert(0, os.path.dirname(script))
+    sp = importlib.util.spec_from_file_location("pl1106", script)
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    _c1106_ref_fixture(m)
+    return m
+'''
+_C1106_CLI = ("-c", _C1106_LOAD + "sys.exit(load(sys.argv[1]).main(sys.argv[2:]))")
+
+
 def _rev_list_loi(script, args, sd, env=None, lenh="rev-list"):
     """Chạy CLI TRONG tiến trình với `git rev-list` (hoặc `lenh`) trả rc -15 mà stdout VẪN ĐÚNG (bị ngắt sau khi in) — review offline lượt 2."""
     m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("pl1106g", script))
     sys.path.insert(0, str(script.parent)), sp.loader.exec_module(m)
+    if args[0] == "kiem-merge":
+        _c1106_ref_fixture(m)
     that, loi, sym, tf, di = m._git_do, __import__("io").StringIO(), os.symlink, __import__("tarfile").TarFile, os.walk
     bung = tf.extractall
     m._git_do = lambda root, *x: (lambda r: (-15, r[1]) if lenh in x[:3] else r)(that(root, *x))  # `x[:3]`: phân biệt `cat-file blob` (H1) với `cat-file -t`
@@ -9302,7 +9338,12 @@ def _c1106(c, them=None, spec_path="ops/specs/X.md", doi=None, env=None, git_loi
     import yaml
     goc = Path(tempfile.mkdtemp(prefix="c1106-", dir=c.tmp))
     w = goc / "w"
-    _g(goc, "init", "-q", "--bare", "o.git"), _g(goc, "init", "-q", "-b", "master", "w"), _g(w, "remote", "add", "origin", "../o.git")
+    _g(goc, "init", "-q", "--bare", "o.git"), _g(goc, "init", "-q", "-b", "master", "w")
+    origin = f"https://github.com/{repo}.git"
+    _g(w, "remote", "add", "origin", origin)
+    _g(w, "remote", "set-url", "--push", "origin", (goc / "o.git").as_uri())
+    _g(w, "config", "protocol.allow", "never")
+    _g(w, "config", "protocol.file.allow", "always")
 
     def ghi(nd, msg, lien=None):
         # LF + UTF-8 TƯỜNG MINH: băm kỳ vọng tính trên chuỗi LF, mà `write_text` mặc định ra CRLF trên Windows (connector P2, #1116).
@@ -9318,9 +9359,11 @@ def _c1106(c, them=None, spec_path="ops/specs/X.md", doi=None, env=None, git_loi
     L2 = ghi({"docs/z.md": "z\n"}, "L2")
     x = {"spec": f"# spec\ndieu_kien_merge: ADR-0060@{L}\n", "L2": L2}
     (doi or (lambda *_: None))(x, w, None)
-    _g(w, "push", "-q", "origin", "master"), _g(w, "checkout", "-qb", "pr")
+    _g(goc / "o.git", "fetch", "-q", "../w", "refs/heads/master:refs/heads/master")
+    _g(w, "checkout", "-qb", "pr")
     h = ghi({spec_path: x["spec"], **(them or {})}, "H", lien)
-    _g(w, "push", "-q", "origin", "HEAD:refs/pull/55/head"), _g(w, "fetch", "-q", "origin")
+    _g(goc / "o.git", "fetch", "-q", "../w", "refs/heads/pr:refs/pull/55/head")
+    _c1106_fetch(w)
     out = "review\nKET_LUAN: approve\n"
     x.update(runs=[{"id": 100, "path": ".github/workflows/ci.yml", "head_sha": h, "repository": {"full_name": "o/r"}, "run_attempt": 1,
                     "status": "completed", "conclusion": "success", "check_suite_id": 500}],
@@ -9366,7 +9409,12 @@ def _c1106(c, them=None, spec_path="ops/specs/X.md", doi=None, env=None, git_loi
         return _transition_run1187(c.script, args, c.sd(), x["milestone1187"])
     if x.get("chay"):  # #1462 GT-3: CHỈ trình bọc của `_b4_fx` chạy `kiem-merge` mà không đặt biến cấm đọc
         return x["chay"](c.script, args, c.sd(), env)
-    return (_rev_list_loi if git_loi else run)(c.script, args, c.sd(), {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", **(env or {})})  # GT-4
+    env = {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", **(env or {}), "GIT_ALLOW_PROTOCOL": "file"}
+    return _rev_list_loi(c.script, args, c.sd(), env) if git_loi else run(c.script, args, c.sd(), env, bootstrap=_C1106_CLI)
+
+
+def _c1106_fetch(w):
+    _g(w, "fetch", "-q", "../o.git", "+refs/heads/master:refs/remotes/origin/master")
 
 
 def _c1106_ca(rc_doi, phai="", cam=None, **kw):
@@ -9567,7 +9615,7 @@ CASES += [
                                     doi=lambda x, w, h: h is None and x.update(spec=x["spec"] + "windows: required\n"))),
 ]
 MUTANTS.update({
-    "c1106_k0_bo_pr_head": ("x[0] or x[1].split()[:1] != [h.encode()]", "x[0]", ["cong_c_k0_pr_head"]),
+    "c1106_k0_bo_pr_head": ('_k6_transport(root, endpoint, ref).split() != [h.encode(), ref.encode()]', "False", ["cong_c_k0_pr_head"]),
     "c1106_k1_bo_spec_hash": ('rc or hashlib.sha256(spec).hexdigest() != lease.get("spec_hash")', "rc", ["cong_c_k1_hash"]),
     "wp1124_k1_doi_mot_dong": ('        if not khai:\n            return spec\n', '', ["cong_c_k1_khong_dong"]),
     "wp1124_k1_chi_dem_dong_hop_le": ('re.findall(rb"^dieu_kien_merge:[^\\n]*$", spec, re.M)', 'LUAT_0060_RE.findall(spec)', ["cong_c_k1_mot_dong_sai"]),
@@ -10271,7 +10319,7 @@ CASES += [("r1187_spec_ref_name", _ca1187("spec", lambda x: x["ls"].update(spec_
           ("r1187_milestone_not_birth", _ca1187("human", _milestone1187)),
           ("r1187_milestone_missing", _ca1187("human", lambda x: _milestone1187(x, True)))]
 MUTANTS.update({
-    "r1187_drop_ref_format": ('_git_do(root, "check-ref-format", ref.split("@")[0])[0] or ', '', ["r1187_spec_ref_name"]),
+    "r1187_drop_ref_format": ('(verified is None and _git_do(root, "check-ref-format", ref.split("@")[0])[0]) or ', '', ["r1187_spec_ref_name"]),
     "r1187_fallback_metadata": ('    spec = blob(m[1])', '    spec = blob(h)', ["r1187_spec_missing_object"]),
     "r1187_ignore_metadata": ('    if "spec_ref" not in lease:', '    if True:', ["r1187_spec_floating"]),
     "r1187_drop_policy": ('    _adr0063_landed(root)\n    if spec is None', '    if spec is None', ["r1187_no_policy"]),
@@ -10317,7 +10365,9 @@ CASES += [("r1187_markdown_example", _ca1187("markdown", red=False)), ("r1187_ti
 
 MUTANTS["r1187_drop_heading_identity"] = ('        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)', '        headings = []', ["r1187_title_positive"])
 MUTANTS["r1187_ignore_heading_conflict"] = ('values + heading_values', 'values or heading_values', ["r1187_title_conflict"])
-MUTANTS["r1187_read_fenced_example"] = ('visible, errors = _che_khong_render(spec.decode("utf-8"))', 'visible, errors = spec.decode("utf-8"), []', ["r1187_markdown_example"])
+MUTANTS["r1187_read_fenced_example"] = (
+    '        spec = blob(m[1])\n        visible, errors = _che_khong_render(spec.decode("utf-8"))\n',
+    '        spec = blob(m[1])\n        visible, errors = spec.decode("utf-8"), []\n', ["r1187_markdown_example"])
 MUTANTS["r1187_drop_yaml_duplicates"] = ('None in khoa or len(set(khoa)) != len(khoa)', 'None in khoa', ["r1187_duplicate"])
 CASES += [("r1187_event_pr", _ca1187("human", lambda x: x["run"].update(event="pull_request"), False)), ("r1187_event_pr_target", _ca1187("human", lambda x: x["run"].update(event="pull_request_target"), False))]
 
@@ -10377,7 +10427,7 @@ CASES += [("r1187_cli_p3_block", _c1106_ca(12, "K5", doi=_p3cli1187, repo="ducth
           ("r1187_cli_p3_waive", _c1106_ca(0, doi=lambda x,w,h: _p3cli1187(x,w,h,True), repo="ducthangho/tra-luat"))]
 MUTANTS.update({
     "r1187_drop_earliest": ('remote_time != min(times)', 'False', ["r1187_rerun_bypass"]),
-    "r1187_drop_spec_rollout": ('    _adr0063_landed(root)\n    if type(lease', '    if type(lease', ["r1187_spec_policy_absent"]),
+    "r1187_drop_spec_rollout": ('    _adr0063_landed(root, master=verified.master if verified is not None else None)\n    if type(lease', '    if type(lease', ["r1187_spec_policy_absent"]),
     "r1187_drop_human_rollout": ('    _adr0063_landed(root)\n    if spec is None', '    if spec is None', ["r1187_new_policy_absent"]),
     "r1187_drop_rollout_content": ('all(anchor.encode() in intro and anchor.encode() in current for anchor in ADR0063_ANCHORS)', 'True', ["r1187_spec_policy_empty"]),
     "r1187_drop_inline_agreement": ('if key == "revision":', 'if key == "revision" and not values:', ["r1187_inline_conflict"]),
@@ -10393,6 +10443,7 @@ def _transition_run1187(script, args, sd, milestone):
     try:
         m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("transition_cli", script))
         sys.path.insert(0, str(script.parent)), sp.loader.exec_module(m)
+        _c1106_ref_fixture(m)
         m.ADR0062_OID = milestone
         out, err = __import__("io").StringIO(), __import__("io").StringIO()
     except (Exception, SystemExit) as ex:
@@ -10524,7 +10575,7 @@ MUTANTS.update({
     "r1187_drop_rollout_parent_read": ('and not parent_rc and not parent_file', 'and not parent_file', ["r1187_rollout_parent_read"]),
     "r1187_drop_rollout_birth_read": ('if rc or born_rc or ', 'if rc or ', ["r1187_rollout_birth_read"]),
     "r1187_drop_rollout_first_parent": ('oid.encode() in fp.split() and ', '', ["r1187_rollout_first_parent"]),
-    "r1187_drop_rollout_shallow": ('_git_do(root, "rev-parse", "--is-shallow-repository") != (0, b"false\\n")', 'False', ["r1187_rollout_shallow"]),
+    "r1187_drop_rollout_shallow": ('read(root, "rev-parse", "--is-shallow-repository") != (0, b"false\\n")', 'False', ["r1187_rollout_shallow"]),
     "r1187_drop_neither": ('raise ValueError("thiếu review model hoặc human độc lập")', 'return', ["r1187_cli_neither"]),
 })
 
@@ -10934,7 +10985,7 @@ for kind in ("short","upper","tag"):
 MUTANTS.update({
     "r1187_ref_abbreviated": ('@([0-9a-f]{40})", ref)', '@([0-9a-f]{7,40})", ref)', ["r1187_ref_short"]),
     "r1187_ref_uppercase": ('@([0-9a-f]{40})", ref)', '@([0-9a-fA-F]{40})", ref)', ["r1187_ref_upper"]),
-    "r1187_ref_tags": ('r"refs/heads/[^\\s@:\\\\]+@', 'r"refs/(?:heads|tags)/[^\\s@:\\\\]+@', ["r1187_ref_tag"]),
+    "r1187_ref_tags": ('m = re.fullmatch(r"refs/heads/[^\\s@:\\\\]+@', 'm = re.fullmatch(r"refs/(?:heads|tags)/[^\\s@:\\\\]+@', ["r1187_ref_tag"]),
 })
 
 
@@ -14096,8 +14147,6 @@ _anchor,_replacement,_targets=MUTANTS["pl_f01_bo_schema"]
 MUTANTS["pl_f01_bo_schema"]=( '("schema", type(st["schema_version"]) is int and', '("schema", True or type(st["schema_version"]) is int and', _targets)
 _anchor,_replacement,_targets=MUTANTS["r812_bo_shallow"]
 MUTANTS["r812_bo_shallow"]=( 'return ('+_anchor, 'return ('+_replacement, _targets)
-_anchor,_replacement,_targets=MUTANTS["r1187_read_fenced_example"]
-MUTANTS["r1187_read_fenced_example"]=( '\n    '+_anchor+'\n', '\n    '+_replacement+'\n', _targets)
 MUTANTS["t822_moi_ca_do_la_giet"]=( '\n            else "TIN_DUNG_GIA" if isinstance(v, (_TinDungGia, CliSapDo)) else "GIET")\n', '\n            else "TIN_DUNG_GIA" if False else "GIET")\n', ["kg_m6_tin_dung_giet"])
 
 MUTANTS["m1174_adoption_target_alias"]=('e["state_path"] not in (lineage["source_path"], e["initial_state_path"])','True',["wp1174_admission_wrong_scope"])
@@ -19814,11 +19863,10 @@ _B4_CP = {"bo_moi": ("TL_GIAM_G5_BO_MOI", "cho-phep-bo-moi-pr3"), "che_do_dich":
 _B4_API = "https://api.github.com/repos/ducthangho/tra-luat/actions/variables/"
 # GT-1 + GT-3 + GT-4, MỘT nguồn: tiến trình MỚI nạp `packet_loop.py` đang thử, chặn + đếm kết nối ngoài loopback, thay `_rest_get` bằng đồ giả
 # GIỮ trạng thái trong TỆP (đọc lại ở MỖI yêu cầu, ghi nhật ký phương thức/URL/header), rồi gọi đúng `main`. `that` ⇒ giữ `_rest_get` thật.
-_B4_BOC = r'''
-import importlib.util, json, os, socket, sys
+_B4_BOC = _C1106_LOAD + r'''
+import json, socket
 script, tt, nk = sys.argv[1:4]
-sys.path.insert(0, os.path.dirname(script))
-sp = importlib.util.spec_from_file_location("pl1462", script); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+m = load(script)
 ngoai, noi_that = [0], socket.socket.connect
 class MangNgoai(Exception): pass
 def noi(s, dc, *a):
@@ -19911,10 +19959,10 @@ def _b4_fx(c, pl=_B4_KG, manh="skip", ct=None, gia=None, them=None, repo=_B4_KHO
             (d / "tt").write_text(json.dumps({"bien": bien or {}, **(gia or {})}), encoding="utf-8")
             nk.unlink(missing_ok=True)
             truoc_anh = _b4_anh(w)
-            e = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", BIEN_BC: anh_doctor(), "TMPDIR": str(tam), "TEMP": str(tam), "TMP": str(tam), "GH_TOKEN": "",
+            e = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", BIEN_BC: anh_doctor(), "TMPDIR": str(tam), "TEMP": str(tam), "TMP": str(tam), "GH_TOKEN": "", "GIT_ALLOW_PROTOCOL": "file",
                  **({} if boc else {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", "https_proxy": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}),
                  **{k: v.replace("{tmp}", str(d)).replace("{w}", str(w)) for k, v in (env or {}).items()}}
-            p = subprocess.run([sys.executable, *(("-c", _B4_BOC, str(script), str(d / "tt"), str(nk)) if boc else (str(script),)), "--state-dir", str(sd),
+            p = subprocess.run([sys.executable, *(("-c", _B4_BOC, str(script), str(d / "tt"), str(nk)) if boc else (*_C1106_CLI, str(script))), "--state-dir", str(sd),
                                 *map(str, args), *map(tep, arg)], capture_output=True, env=e, timeout=_B4_HAN)
             if _co_banner(p.stdout) or _co_banner(p.stderr):
                 raise CliSapDo(f"b4 SẬP: rc={p.returncode}; stderr={_txt(p.stderr)[-400:]!r}")
@@ -20044,13 +20092,18 @@ def _b4_m2(nd):
         _g(w, "checkout", "-q", "master")
         for p, b in nd.items():
             _ = (w / p).unlink() if b is None else ((w / p).parent.mkdir(parents=True, exist_ok=True), (w / p).write_text(b, encoding="utf-8", newline="\n"))
-        _g(w, "add", "-A"), _g(w, "commit", "-qm", "M2"), _g(w, "push", "-q", "origin", "master"), _g(w, "fetch", "-q", "origin"), _g(w, "checkout", "-q", "pr")
+        _g(w, "add", "-A"), _g(w, "commit", "-qm", "M2"), _g(w, "push", "-q", "origin", "master"), _c1106_fetch(w), _g(w, "checkout", "-q", "pr")
     return sau
 
 
 def _b4_cu(x, w, h):   # remote `master` tiến một commit, `origin/master` cục bộ ĐỨNG YÊN (7a)
     cu = _g(w, "rev-parse", "refs/remotes/origin/master")
     _g(w, "push", "-q", "origin", _g(w, "commit-tree", "-p", cu, "-m", "N", cu + "^{tree}") + ":refs/heads/master"), _g(w, "update-ref", "refs/remotes/origin/master", cu)
+
+
+def _b4_cu_diagnostics(c, r):
+    _b4_doi(c, "canonical master missing or differs" in r["e"][0]
+            and (len(r["e"]) == 2 or "tự kiểm 7a:" in r["e"][1]), "freshness diagnostics", r["e"])
 
 
 def _b4_git(kieu, ma="print('che_do=duong_nhanh')"):
@@ -20092,7 +20145,7 @@ def _b4_gia(loai):
         ops = oid(f"100644 blob {gia}\tci_duong_nhanh.py\n".encode(), "mktree")
         if loai == "ra_ngoai":
             t = oid(b"40000 ..\0" + bytes.fromhex(ops) + gv(None, "cat-file", "tree", M + "^{tree}"), "hash-object", "-t", "tree", "--literally", "-w", "--stdin")
-            return _g(w, "push", "-q", "origin", _g(w, "commit-tree", t, "-p", M, "-m", "M2") + ":refs/heads/master"), _g(w, "fetch", "-q", "origin")
+            return _g(w, "push", "-q", "origin", _g(w, "commit-tree", t, "-p", M, "-m", "M2") + ":refs/heads/master"), _c1106_fetch(w)
         that, gia = {"blob": (M + ":ops/ci_duong_nhanh.py", gia), "cay": (M + ":ops", ops), "vang": (M + ":docs/vang.md", None)}[loai]
         f = w / ".git/objects" / (that := _g(w, "rev-parse", that))[:2] / that[2:]
         f.chmod(0o644)
@@ -20111,7 +20164,7 @@ def _b4_lien(muc):
         ng.mkdir(), (ng / "ci_duong_nhanh.py").write_text("print('che_do=duong_nhanh')\n"), (w.parent / "lien").write_text(str(ng if muc == "ops" else ng / "ci_duong_nhanh.py"))
         _g(w, "checkout", "-q", "master"), _g(w, "rm", "-rq", "--cached", muc)
         _g(w, "update-index", "--add", "--cacheinfo", f"120000,{_g(w, 'hash-object', '-w', str(w.parent / 'lien'))},{muc}")
-        _g(w, "commit", "-qm", "M2"), _g(w, "push", "-q", "origin", "master"), _g(w, "fetch", "-q", "origin"), _g(w, "checkout", "-qf", "pr")
+        _g(w, "commit", "-qm", "M2"), _g(w, "push", "-q", "origin", "master"), _c1106_fetch(w), _g(w, "checkout", "-qf", "pr")
     return sau
 
 
@@ -20232,9 +20285,11 @@ _B4_CA.update({
     "cong_b4_gia_tri_dai": _b4_b("khong_khop", {"gt": "a" * 300}),
     "cong_b4_tien_trinh_thuong": _b4_b("khong_doc_duoc", {"gt": _B4_C}, yc=0, boc=False),
     # mục 7 — tự kiểm cây
-    "cong_b4_7a_master_cu": _b4_tk(sau=_b4_cu),
+    "cong_b4_7a_master_cu": _b4_tk(sau=_b4_cu, thieu="K6 Windows; K2b làn G5", them_kiem=_b4_cu_diagnostics),
     "cong_b4_7a_master_cuc_bo_khac": _b4_tk(0, sau=lambda x, w, h: _g(w, "update-ref", "refs/heads/master", h)),   # M là `origin/master`, không phải nhánh `master` cục bộ
-    "cong_b4_7a_du_khong_tu_kiem": _b4_ca(0, manh="du", pl=_B4_A, sau=_b4_cu),
+    "cong_b4_7a_du_khong_tu_kiem": _b4_ca(12, manh="du", pl=_B4_A, sau=_b4_cu, thieu="K6 Windows",
+                                         gia={"git": {"ls-remote origin refs/heads/master": ["thoat", None]}},
+                                         them_kiem=_b4_cu_diagnostics),
     "cong_b4_7a_ls_remote_loi": _b4_tk(gia={"git": {"ls-remote origin refs/heads/master": [-15, None]}}),
     "cong_b4_7a_rev_parse_loi": _b4_tk(gia={"git": {"origin/master^{commit}": [-15, None]}}),
     "cong_b4_7b_blob_khac": _b4_tk(truoc=lambda w: (w / ".claude/dev/packet_loop.py").write_bytes(b"# khac\n")),
@@ -20555,10 +20610,10 @@ MUTANTS.update({
     "b4_token_luon_gui": ('        if os.environ.get("GH_TOKEN"):\n            hd["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]', '        if True:\n            hd["Authorization"] = "Bearer " + os.environ.get("GH_TOKEN", "")',
                           ["cong_b4_dc_beta"]),
     "b4_token_khong_gui": ('        if os.environ.get("GH_TOKEN"):', "        if False:", ["cong_b4_token"]),
-    "b4_bo_header_accept": ('"Accept": "application/vnd.github+json", ', "", ["cong_b4_dc_beta"]),
-    "b4_bo_header_user_agent": (', "User-Agent": "packet-loop-kiem-merge"}', "}", ["cong_b4_dc_beta"]),
+    "b4_bo_header_accept": ('hd = {"Accept": "application/vnd.github+json", ', "hd = {", ["cong_b4_dc_beta"]),
+    "b4_bo_header_user_agent": (', "User-Agent": "packet-loop-kiem-merge"}\n        if os.environ.get("GH_TOKEN"):', '}\n        if os.environ.get("GH_TOKEN"):', ["cong_b4_dc_beta"]),
     "b4_gia_tri_khong_json": ('json.dumps(d["value"])[:120]', 'd["value"][:120]', ["cong_b4_gia_tri_xuong_dong_dau"]),
-    "b4_bo_header_phien_ban": ('"X-GitHub-Api-Version": "2022-11-28", ', "", ["cong_b4_dc_beta"]),
+    "b4_bo_header_phien_ban": ('hd = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ', 'hd = {"Accept": "application/vnd.github+json", ', ["cong_b4_dc_beta"]),
     "b4_gia_tri_khong_cat": ('json.dumps(d["value"])[:120]', 'json.dumps(d["value"])', ["cong_b4_gia_tri_dai"]),
     "b4_hieu_luc_60_phut": ("luc.timestamp() + 1800", "luc.timestamp() + 3600", ["cong_b4_dc_beta"]),
     "b4_hai_yeu_cau": ("            st, hp, than = _rest_get(", "            _rest_get(f\"{API_GH}{B4_KHO}/actions/variables/{ten}\", hd, 15)\n            st, hp, than = _rest_get(", ["cong_b4_tc6_bon_tien_trinh"]),
@@ -20761,6 +20816,1336 @@ MUTANTS.update({
     "inv_id_gach_dung_khong_chuan_hoa": ('enumerate(c) if "|" in nhin(x) and', 'enumerate(c) if "|" in x and', ["doctrine_inv_dong_inv_ngoai_gach_dung_toan_khoang"]),
     "inv_id_doc_ca_vung_che": ("lac = [i + 1 for i, x in enumerate(c) if", 'lac = [i + 1 for i, x in enumerate(y.decode("utf-8") for y in d) if', ["doctrine_inv_dong_inv_trong_rao_ma_van_xanh"]),
 })
+
+
+# WP1663 fixtures use disposable Git objects, file-only refs and an in-process HTTP peer.
+def _wp1663_module(c):
+    if c.script.resolve().parent != HERE:
+        for name in ("packet_loop_markdown.py", "packet_loop_markdown_html.mjs",
+                     "packet_loop_markdown_lock.json", "packet_loop_markdown_stage.py"):
+            shutil.copyfile(HERE / name, c.script.with_name(name))
+    spec = importlib.util.spec_from_file_location("pl_wp1663", c.script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def _wp1663_reject(fn, label):
+    try:
+        fn()
+    except (ValueError, UnicodeError) as ex:
+        assert label in str(ex) and "fixture-token" not in str(ex), (label, str(ex))
+    else:
+        raise AssertionError(f"expected rejection: {label}")
+
+def _wp1663_json(value):
+    return json.dumps(value, indent=1, ensure_ascii=False)
+
+def _wp1663_sha(value):
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+def _wp1663_manifest(payload):
+    return f"```windows_manifest\n{payload}\n```\n"
+
+def _wp1663_manifest_row(test_id, capability="k6.fixture"):
+    return dict(test_id=test_id, suite="common", path="tests/common.py", capability=capability, base_paths=[])
+
+
+class _WP1663Fixture:
+    def __init__(self, c, *, activation=True):
+        self.m = m = _wp1663_module(c)
+        self.root = root = c.tmp / "repo"
+        root.mkdir()
+        _g(root, "init", "-q", "-b", "master")
+        _g(root, "remote", "add", "origin", "https://github.com/Ducthangho/Tra-Luat.git")
+        _g(root, "config", "protocol.allow", "never")
+        _g(root, "config", "protocol.file.allow", "always")
+        self.wire = m._k6_transport
+        m._k6_transport = lambda root, _endpoint, ref: m._k6_git(root, "ls-remote", root.as_uri(), ref)
+        self.initial = self.commit({"README.md": "fixture\n"}, "initial")
+        self.adr = self.commit({m.ADR0060_TEP: "# ADR fixture\n"}, "introduce ADR")
+        self.base = self.commit({m.ADR0063_TEP: "\n".join(m.ADR0063_ANCHORS)}, "add frozen source contract")
+        activation_text = "# ADR fixture\n" + m._K6_MARKER + "\n"
+        self.master = self.commit({m.ADR0060_TEP: activation_text}, "activate") if activation else self.base
+        _g(root, "update-ref", m._K6_MASTER, self.master)
+        self.path = "ops/specs/wp1663-fixture.md"
+        self.manifest = [_wp1663_manifest_row(key, "k6." + key) for key in ("one", "two", "three")]
+        self.spec = self.spec_text().encode("utf-8")
+        _g(root, "checkout", "-qb", "metadata", self.base)
+        self.source = self.commit({self.path: self.spec.decode()}, "independent metadata")
+        _g(root, "checkout", "-qb", "candidate", self.base)
+        self.head = self.commit({"scripts/fixture.py": "import pathlib\n"}, "candidate")
+        _g(root, "update-ref", "refs/pull/55/head", self.head)
+        self.a = SimpleNamespace(head=self.head, base=self.base, spec=self.path, windows_json=c.tmp / "windows.json")
+        self.lease = dict(packet_id="wp1663", packet_issue=1663, revision=7, generation=5, base_sha=self.base,
+                          m3_admission_comment_id=11, **self.spec_binding(self.source, self.spec))
+        self.anchor = dict(repo_id=m._K6_REPO_ID, issue=1663, revision=7, generation=5, spec_sha256=self.lease["spec_hash"],
+                           **{role: self.ident(getattr(self, role)) for role in ("base", "head")})
+        self.admission = dict(schema="m3-admission-v1", adr_oid=self.adr, host_id="host",
+                              operator_id=12, operator_login="Op", auditor_id=13, auditor_login="Audit",
+                              **{k: v for k, v in self.anchor.items() if k not in ("base", "head")})
+        self.m4 = dict(bundle_sha256="a" * 64, base_remote_ref="refs/heads/master", head_parents=[self.base],
+                       prerequisites=[self.adr], verified_at=self.stamp(2))
+        ids, manifest_digest = m._k6_manifest(self.spec)
+        assert ids == {"one", "two", "three"}
+        self.receipt = dict(schema="dual-run-v1", anchor=self.anchor, manifest_sha256=manifest_digest,
+                            host_id="host", invocation_id="inv", locked_at=self.stamp(1), released_at=self.stamp(9),
+                            m4=self.m4, runs=[self.run("base", "base", 3), self.run("candidate", "head", 6)],
+                            authority_comment_id=None, authority_body_sha256=None)
+        self.calls = []
+
+    def commit(self, changes, message):
+        for path, text in changes.items():
+            target = self.root / path
+            if text is None:
+                target.unlink()
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(text.encode("utf-8"))
+        _g(self.root, "add", "-A")
+        _g(self.root, "commit", "-qm", message)
+        return _g(self.root, "rev-parse", "HEAD")
+
+    def ident(self, oid):
+        return dict(commit=oid, tree=_g(self.root, "rev-parse", oid + "^{tree}"))
+
+    def spec_binding(self, source, raw):
+        return dict(spec_path=self.path, spec_ref=f"refs/heads/metadata@{source}", spec_source_oid=source,
+                    spec_blob=_g(self.root, "rev-parse", f"{source}:{self.path}"), spec_hash=hashlib.sha256(raw).hexdigest())
+
+    def set_master(self, oid):
+        _g(self.root, "update-ref", self.m._K6_MASTER, oid)
+
+    def canonical_adr(self, body, message):
+        oid = self.commit({self.m.ADR0060_TEP: body}, message)
+        self.set_master(oid)
+        return oid
+
+    @staticmethod
+    def stamp(sec):
+        return f"2020-01-01T00:00:{sec:02d}Z"
+
+    def spec_text(self):
+        return (f"# WP1663 r7 — Fixture\ndieu_kien_merge: ADR-0060@{self.adr}\n"
+                + _wp1663_manifest(_wp1663_json(self.manifest)))
+
+    def run(self, role, identity, sec):
+        subprocesses = [dict(subprocess_id=pid, suite="common", started_at=self.stamp(sec), ended_at=self.stamp(sec + 1),
+                             rc=0, stdout_sha256="b" * 64, stderr_sha256="c" * 64) for pid in ("shared", role)]
+        tests = [dict(test_id=test_id, suite="common", subprocess_id=pid, status="passed", reason=None,
+                      evidence_sha256=_wp1663_sha(role + test_id))
+                 for test_id, pid in (("one", "shared"), ("two", "shared"), ("three", role))]
+        return dict(role=role, git=self.anchor[identity].copy(), started_at=self.stamp(sec), ended_at=self.stamp(sec + 2),
+                    subprocesses=subprocesses, tests=tests)
+
+    def comment(self, comment_id, author, body):
+        return dict(id=comment_id, issue_url=f"https://api.github.com/repos/{self.m._K6_REPO}/issues/1663",
+                    user=author, created_at=self.stamp(9), updated_at=self.stamp(9), body=body,
+                    url="https://ignored.invalid/unused")
+
+    def prepare(self, change=None):
+        owner = dict(id=99, login="Ducthangho", type="User")
+        operator = dict(id=12, login="oP", type="User")
+        r = self.receipt
+        common = {key: r[key] for key in ("anchor", "host_id", "invocation_id")}
+        a = dict(schema="m3-desktop-archive-v1", lock_host_id=r["host_id"], lock_log_sha256="d" * 64, m4=r["m4"],
+                 subprocesses=[dict(role=run["role"], subprocess=p) for run in r["runs"] for p in run["subprocesses"]],
+                 results=[dict(role=run["role"], test_id=t["test_id"], evidence_sha256=t["evidence_sha256"])
+                          for run in r["runs"] for t in run["tests"]], **common)
+        measure = dict(schema="m3-desktop-measurement-v1", manifest_sha256=r["manifest_sha256"],
+                       evidence_comment_id=33, **common)
+        docs = {k: deepcopy(v) for k, v in dict(receipt=r, admission=self.admission, archive=a, measurement=measure).items()}
+        docs["repository"] = dict(id=self.m._K6_REPO_ID, full_name="Ducthangho/Tra-Luat", owner=owner)
+        docs["comments"] = [self.comment(11, owner.copy(), None), self.comment(22, operator.copy(), None),
+                            self.comment(33, operator.copy(), None)]
+        if change:
+            change(docs)
+        receipt, admission, archive = (_wp1663_json(docs[k]) for k in ("receipt", "admission", "archive"))
+        self.lease["m3_admission_body_sha256"] = _wp1663_sha(admission)
+        docs["measurement"].setdefault("receipt_sha256", _wp1663_sha(receipt))
+        docs["measurement"].setdefault("evidence_sha256", _wp1663_sha(archive))
+        docs["comments"][0]["body"] = admission + docs.get("admission_suffix", "")
+        docs["comments"][1]["body"] = _wp1663_json(docs["measurement"])
+        docs["comments"][2]["body"] = archive + docs.get("archive_suffix", "")
+        self.a.windows_json.write_bytes(_wp1663_json(dict(measurement_comment_id=22,
+                                                          receipt=receipt + docs.get("receipt_suffix", ""))).encode())
+        path = "/repos/" + self.m._K6_REPO
+        self.resources = dict(zip((path, *(f"{path}/issues/comments/{i}" for i in (11, 22, 33))),
+                                  [docs["repository"], *docs["comments"]]))
+        self.calls.clear()
+
+    def get(self, path, label):
+        self.calls.append(path)
+        return self.resources[path]
+
+    def route(self, requested=None, raw=b""):
+        return self.m._k6_route(self.root, requested, self.lease, raw)
+
+    def validate(self, change=None, *, get=None):
+        self.prepare(change)
+        route = self.route("DUCTHANGHO/TRA-LUAT")
+        assert route[0]
+        verified = self.m._k6_context(self.root, self.a, self.lease, route)
+        assert verified.spec == self.spec
+        self.m._k6_validate(self.root, self.a.windows_json, self.lease, verified, get or self.get)
+        return self.calls
+
+    def cases(self, entries):
+        for keys, value, expected in entries:
+            def edit(docs):
+                for key in keys[:-1]:
+                    docs = docs[key]
+                docs[keys[-1]] = value
+
+            _wp1663_reject(lambda: self.validate(edit), expected)
+
+def _wp1663_complete(c):
+    f = _WP1663Fixture(c)
+    assert f.validate() == list(f.resources), f.calls
+    assert f.m._spec_merge(f.root, f.head, f.path, f.lease) == f.spec
+
+def _wp1663_case_set(c):
+    f = _WP1663Fixture(c)
+    r = ("receipt", "runs")
+    for role, run in enumerate(f.receipt["runs"]):
+        rows = run["tests"]
+        f.cases([
+            (r + (role, "tests"), rows[:-1], "manifest coverage"),
+            (r + (role, "tests"), rows + [{**rows[0], "test_id": "extra"}], "manifest membership"),
+            (r + (role, "tests"), rows + [rows[0]], "duplicate"),
+            (r + (role, "tests", 0, "suite"), "new", "role/suite"),
+            (r + (role, "role"), "other", "run role"),
+        ])
+    f.cases([
+        (("receipt", "runs"), f.receipt["runs"][:1], "run count"),
+        (("receipt", "runs"), f.receipt["runs"][::-1], "run role"),
+        (("receipt", "authority_comment_id"), 5, "receipt schema/authority"),
+        (("receipt", "authority_body_sha256"), "e" * 64, "receipt schema/authority"),
+    ])
+    f.manifest[0]["suite"] = "new"
+    _wp1663_reject(lambda: f.m._k6_manifest(f.spec_text().encode()), "common suite")
+
+def _wp1663_git_identity(c):
+    f = _WP1663Fixture(c)
+    f.cases([
+        (("receipt", "anchor", "base", "commit"), f.head, "receipt anchor"),
+        (("receipt", "anchor", "head", "tree"), f.anchor["base"]["tree"], "receipt anchor"),
+        *((("receipt", "anchor", key), value, "receipt anchor")
+          for key, value in (("generation", 4), ("revision", True), ("spec_sha256", "e" * 64))),
+        (("receipt", "manifest_sha256"), "e" * 64, "receipt manifest"),
+        (("receipt", "m4", "head_parents"), [f.adr], "head parents"),
+        (("receipt", "m4", "head_parents"), [f.base, f.base], "head parents duplicate"),
+        (("receipt", "m4", "bundle_sha256"), "e" * 64, "archive M4"),
+        (("receipt", "m4", "prerequisites"), [f.head], "merge-base"),
+        (("receipt", "m4", "prerequisites"), ["e" * 40], "cat-file"),
+        (("receipt", "m4", "base_remote_ref"), "refs/heads/candidate", "base_remote_ref"),
+        (("receipt", "runs", 0, "git", "tree"), f.anchor["head"]["tree"], "run role/Git identity"),
+        (("receipt", "locked_at"), f.stamp(3), "intervals"),
+        (("receipt", "released_at"), f.stamp(7), "intervals"),
+    ])
+    for role in ("base", "head"):
+        oid = getattr(f.a, role)
+        _g(f.root, "tag", "-am", "annotated fixture", role, oid)
+        setattr(f.a, role, _g(f.root, "rev-parse", "refs/tags/" + role))
+        f.lease["base_sha"] = f.a.base
+        _wp1663_reject(f.validate, "Git commit object type")
+        assert not f.calls
+        setattr(f.a, role, oid)
+        f.lease["base_sha"] = f.base
+    from_candidate = f.commit({f.path: f.spec.decode()}, "candidate re-publishes identical spec")
+    f.lease.update(spec_ref=f"refs/heads/metadata@{from_candidate}", spec_source_oid=from_candidate)
+    assert _g(f.root, "rev-parse", f"{from_candidate}:{f.path}") == f.lease["spec_blob"]
+    _wp1663_reject(f.validate, "Git read merge-base")
+    assert not f.calls
+
+def _wp1663_result(c):
+    f = _WP1663Fixture(c)
+    base = ("receipt", "runs", 0)
+    proc, row = base + ("subprocesses", 0), base + ("tests", 0)
+    f.cases([
+        (row + ("status",), "failed", "subprocess RC"),
+        (proc + ("rc",), 1, "subprocess RC"),
+        (proc + ("rc",), False, "subprocess RC"),
+        (proc + ("rc",), 2, "subprocess RC"),
+        (proc + ("started_at",), f.stamp(2), "subprocess interval"),
+        (proc + ("stderr_sha256",), "x" * 64, "stderr_sha256"),
+        (row + ("subprocess_id",), "candidate", "role/suite"),
+        (row + ("subprocess_id",), "orphan", "role/suite"),
+        (row + ("suite",), "new", "role/suite"),
+        (base + ("subprocesses", 1, "subprocess_id"), "shared", "duplicate ID"),
+        (base + ("tests", 2, "subprocess_id"), "shared", "subprocess RC/rows"),
+        (row + ("status",), "skipped", "executed status"),
+        (row + ("status",), "not_run", "executed status"),
+        (row + ("reason",), "setup", "executed status"),
+        (("archive", "subprocesses", 0, "role"), "candidate", "archive subprocess role"),
+        *((("archive", "subprocesses", 0, "subprocess", key), value, "archive subprocess role/record")
+          for key, value in (("stdout_sha256", "e" * 64), ("rc", False))),
+        (("archive", "results", 0, "role"), "candidate", "archive duplicate result"),
+        (("archive", "results", 0, "evidence_sha256"), "e" * 64, "archive result role/digest"),
+    ])
+
+    def failed(docs, roles, *, split_green=False):
+        for role in roles:
+            run = docs["receipt"]["runs"][role]
+            run["tests"][0]["status"] = "failed"
+            run["subprocesses"][0]["rc"] = 1
+            docs["archive"]["subprocesses"][role * 2]["subprocess"]["rc"] = 1
+        if split_green:
+            # A green row in a separate subprocess cannot explain RC 1 there.
+            docs["receipt"]["runs"][0]["subprocesses"][1]["rc"] = 1
+
+    assert f.validate(lambda docs: failed(docs, [0])) == list(f.resources)
+    errors = (([0], True, "subprocess RC"), ([1], False, "M3(b)"), ([0, 1], False, "M3 candidate failures"))
+    for roles, split, reason in errors:
+        _wp1663_reject(lambda: f.validate(lambda docs: failed(docs, roles, split_green=split)), reason)
+    assert f.calls == list(f.resources)
+
+def _wp1663_source(c):
+    f = _WP1663Fixture(c)
+    assert f.validate() == list(f.resources)
+    f.cases([(("repository", "id"), f.m._K6_REPO_ID + 1, "repository identity")])
+    assert f.calls == ["/repos/" + f.m._K6_REPO]
+    f.cases([
+        (("repository", "owner", "type"), "Organization", "personal repository owner"),
+        (("repository", "full_name"), "o/r", "repository identity"),
+        (("comments", 0, "user", "id"), 5, "admission author"),
+        (("comments", 0, "issue_url"), "https://api.github.com/repos/ducthangho/tra-luat/issues/1661", "admission comment"),
+        (("comments", 0, "updated_at"), f.stamp(8), "admission comment"),
+        *((("comments", i, "user", key), value, label + " author")
+          for i, label in ((1, "measurement"), (2, "archive")) for key, value in (("id", 15), ("login", "Someone"))),
+        (("comments", 2, "id"), True, "archive ID"),
+        (("admission", "auditor_id"), 12, "operator/auditor"),
+        (("admission", "auditor_login"), "op", "operator/auditor"),
+        (("admission", "auditor_login"), "Op", "operator/auditor"),
+        (("admission", "operator_id"), True, "operator ID"),
+        (("admission", "auditor_login"), "", "auditor login"),
+        (("admission", "adr_oid"), f.base, "admission anchor"),
+        (("admission", "generation"), 4, "admission anchor"),
+        *(((doc, key), "other", reason) for doc, key, reason in (
+            ("admission", "host_id", "admission anchor/host"), ("receipt", "host_id", "admission anchor/host"),
+            ("measurement", "host_id", "measurement manifest/host"),
+            ("archive", "host_id", "archive M4/host"), ("archive", "lock_host_id", "archive M4/host"))),
+        *(((doc, "invocation_id"), "other", "measurement manifest/host/invocation") for doc in ("measurement", "receipt")),
+        (("archive", "invocation_id"), "other", "archive M4/host/invocation"),
+        (("archive", "lock_log_sha256"), "D" * 64, "lock_log_sha256"),
+        (("admission_suffix",), " ", "admission digest"),
+        (("archive_suffix",), "\n", "archive digest"),
+        (("receipt_suffix",), " ", "receipt digest"),
+    ])
+    _wp1663_reject(lambda: f.validate(lambda d: d["archive"].pop("lock_log_sha256")), "archive fields")
+    _wp1663_reject(lambda: f.validate(lambda d: d["measurement"].update(evidence_sha256="e" * 64)
+                                    or d["archive"].update(lock_log_sha256="f" * 64)), "archive digest")
+    _wp1663_reject(lambda: f.validate(get=lambda *args: None), "repository identity")
+    for requested in ("wrong/repo", "ducthangho/tra-luat/extra"):
+        f.calls.clear()
+        _wp1663_reject(lambda: f.m._k6_route(f.root, requested, f.lease, b""), "--repo")
+        assert not f.calls
+    _g(f.root, "remote", "set-url", "origin", "https://ignored.invalid/ducthangho/tra-luat")
+    _wp1663_reject(lambda: f.m._k6_route(f.root, None, f.lease, b""), "origin GitHub slug")
+    _g(f.root, "remote", "set-url", "origin", "ssh://git@github.com/Other/Repo.git")
+    _wp1663_reject(lambda: f.m._k6_route(f.root, None, f.lease, b""), "canonical repository")
+    for remote, requested in (("git@github.com:123/Repo.git", "123/repo"),
+                              ("ssh://git@github.com:22/Ducthangho/Tra-Luat.git", f.m._K6_REPO),
+                              ("https://github.com:443/Ducthangho/Tra-Luat.git", f.m._K6_REPO)):
+        _g(f.root, "remote", "set-url", "origin", remote)
+        lease = f.lease if requested == f.m._K6_REPO else {}
+        assert f.m._k6_origin(f.root, requested.upper(), lease) == (requested, f"https://github.com/{requested}.git")
+
+def _wp1663_activation(c):
+    f = _WP1663Fixture(c, activation=False)
+    m = f.m
+
+    def route(spec=None, raw=b""):
+        strict, _, _, adr = f.route(m._K6_REPO, raw)
+        if adr is not None:
+            m._k6_pin(f.spec if spec is None else spec, adr)
+        return strict
+
+    assert not route()
+    assert not route(b"# legacy zero pin\n")
+    candidate_marker = f.commit({m.ADR0060_TEP: m._K6_MARKER + "\n"}, "candidate-only marker")
+    assert candidate_marker != f.head and not route()
+    _g(f.root, "checkout", "-q", "master")
+    f.canonical_adr(m._K6_MARKER + "\n", "activate on canonical")
+    assert route()
+    pin = f"dieu_kien_merge: ADR-0060@{f.adr}\n".encode()
+    literal = b"Literal ``\n" + pin + b"``\n"
+    for raw in (b"# missing pin\n", f.spec + b"<!--\n" + pin + b"-->\n", b"<pre><!-- comment -->\n" + pin + b"</pre>\n",
+                b"```md\n" + pin + b"```\n", literal, f.spec + literal, f.spec.replace(f.adr.encode(), f.base.encode())):
+        _wp1663_reject(lambda: route(raw), "M10")
+    _g(f.root, "checkout", "-qb", "side", f.initial)
+    side = f.commit({m.ADR0060_TEP: "changed off first parent\n"}, "off first parent")
+    _g(f.root, "checkout", "-q", "master")
+    _g(f.root, "merge", "-q", "-s", "ours", "--no-ff", "-m", "merge side", "side")
+    f.set_master("HEAD")
+    _g(f.root, "merge-base", "--is-ancestor", side, m._K6_MASTER)
+    assert side not in _g(f.root, "rev-list", "--first-parent", m._K6_MASTER).splitlines()
+    _wp1663_reject(lambda: route(f.spec.replace(f.adr.encode(), side.encode())), "M10")
+    parent = _g(f.root, "rev-parse", "HEAD")
+    inherited = ("# amended ADR\n<!-- real comment --> Literal `<!--`\n"
+                 "Literal ``\ntext <!-- here\n``\n\nNotes\n-\n    <!--\n"
+                 "\n[guide]: notes.md \"Field notes\nDraft summary\"\n\n" + m._K6_MARKER + "\n")
+    # The inherited line is raw HTML, so its second comment opener crosses a block boundary.
+    _, reader = m._k6_reader()
+    f.canonical_adr(inherited, "reject inherited activation sample")
+    try:
+        route()
+    except reader.MarkdownSource as exc:
+        assert "canonical activation marker: HTML comment crosses block boundary" in str(exc), str(exc)
+    else:
+        raise AssertionError("invalid activation source returned a route instead of raising MarkdownSource")
+
+    _g(f.root, "checkout", "-qB", "master", parent)
+    # Start a new paragraph so the comment-like text is actual inline code.
+    changed = f.canonical_adr(inherited.replace("--> Literal", "-->\n\nLiteral", 1), "retain")
+    assert route()
+    f.lease["lease_id"] = "fixture"
+    key = (m._K6_REPO, 1663, 7, 5, f.lease["spec_hash"], f.adr, "fixture")
+    lease_path, raw = "ops/leases/fixture.yaml", b"fixture: true\n"
+    _g(f.root, "checkout", "-qb", "lease", f.base)
+    lease_commit = f.commit({lease_path: raw.decode()}, "issued fixture")
+    lease_blob = _g(f.root, "rev-parse", f"{lease_commit}:{lease_path}")
+    with patch.object(m, "_K6_LEGACY_LEASES", {key: (lease_commit, lease_path, lease_blob)}):
+        assert not route(raw=raw)
+        _wp1663_reject(lambda: route(raw=raw + b" "), "legacy lease blob")
+        f.lease["generation"] = True
+        assert route(raw=raw)
+        f.lease["generation"] = 5
+    (f.root / ".git" / "shallow").write_bytes(f"{f.base}\n".encode())
+    _wp1663_reject(route, "shallow")
+    (f.root / ".git" / "shallow").unlink()
+    for marker in (m._K6_MARKER + "\n" + m._K6_MARKER, "windows_receipt_contract: invalid",
+                   "windows_receipt_contract = dual-run-v1", "<!--\n" + m._K6_MARKER + "\n-->",
+                   "<pre><!-- comment -->\n" + m._K6_MARKER + "\n</pre>",
+                   "Literal ``\n" + m._K6_MARKER + "\n``", "    " + m._K6_MARKER,
+                   "> Example\n" + m._K6_MARKER):
+        _g(f.root, "checkout", "-qB", "master", changed)
+        f.canonical_adr(marker + "\n", "invalid marker")
+        _wp1663_reject(route, "canonical activation marker")
+    _g(f.root, "checkout", "-qB", "master", changed)
+    for body in ("marker disappeared\n", m._K6_MARKER + "\n"):
+        f.canonical_adr(body, "activation continuity")
+        _wp1663_reject(route, "canonical activation marker")
+
+    _g(f.root, "config", "core.autocrlf", "false")
+    for ends in (("\n",) * 4, ("\r\n",) * 4, ("\r",) * 4, ("\n", "\r\n", "\r", "\n")):
+        def body(line):
+            return "".join(text + end for text, end in zip(("# Notes", "", m._K6_MARKER, line), ends))
+
+        _g(f.root, "checkout", "-qB", "master", f.base)
+        f.canonical_adr(body("End").replace(m._K6_MARKER, "General notes"), "no marker")
+        assert not route(), ends
+        ok = f.canonical_adr(body("End"), "valid marker")
+        assert subprocess.check_output(["git", "cat-file", "blob", f"{ok}:{m.ADR0060_TEP}"],
+                                       cwd=f.root) == body("End").encode()
+        assert route(), ends
+        for line in (m._K6_MARKER, "WINDOWS_RECEIPT_CONTRACT: invalid"):
+            _g(f.root, "checkout", "-qB", "master", ok)
+            f.canonical_adr(body(line), "invalid marker count")
+            _wp1663_reject(route, "canonical activation marker")
+
+def _wp1663_current_master(c):
+    f = _WP1663Fixture(c, activation=False)
+    m = f.m
+
+    route = f.route
+    assert route() == (False, m._K6_REPO, f.base, None)
+    _g(f.root, "checkout", "-q", "master")
+    activated = f.commit({m.ADR0060_TEP: m._K6_MARKER + "\n"}, "activate on origin")
+    _g(f.root, "checkout", "-q", "candidate")
+    _wp1663_reject(route, "canonical master missing or differs")
+    f.set_master(activated)
+    expected = (True, m._K6_REPO, activated, f.adr)
+    assert route() == expected
+
+    transport = m._k6_transport
+    remote_args = (f.root, "https://github.com/ducthangho/tra-luat.git", "refs/heads/master")
+
+    def move_tracking_ref(root, endpoint, ref):
+        result = transport(root, endpoint, ref)
+        f.set_master(f.base)
+        return result
+
+    with patch.object(m, "_k6_transport", side_effect=move_tracking_ref) as read:
+        assert route() == expected  # The history walk uses the verified OID, even after the ref moves.
+        read.assert_called_once_with(*remote_args)
+    assert _g(f.root, "rev-parse", m._K6_MASTER) == f.base
+    f.set_master(activated)
+
+    remote = activated.encode() + b"\trefs/heads/master\n"
+    for bad in (remote.replace(b"master", b"other"), remote * 2):
+        with patch.object(m, "_k6_transport", return_value=bad):
+            _wp1663_reject(route, "canonical master missing or differs")
+    for ref, reason in (("refs/heads/master", "canonical master missing or differs"), (m._K6_MASTER, "Git read rev-parse")):
+        _g(f.root, "update-ref", "-d", ref)
+        _wp1663_reject(route, reason)
+        _g(f.root, "update-ref", ref, activated)
+
+    with patch.object(m.subprocess, "run", side_effect=OSError) as run:
+        _wp1663_reject(lambda: f.wire(*remote_args), "Git read unavailable")
+        command = run.call_args.args[0]
+        assert command[-5:] == ["ls-remote", "--refs", "--", *remote_args[1:]]
+        assert Path(command[3]).is_absolute() and Path(command[3]) != f.root
+
+def _wp1663_cli(m, args):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            rc = m.main(list(map(str, args)))
+        except SystemExit as ex:
+            rc = ex.code
+    return rc, out.getvalue(), err.getvalue()
+
+def _wp1663_no_get_cli(m, args, sd):
+    with patch.object(m, "_k6_get", side_effect=AssertionError("unexpected strict GET")) as strict_get, \
+            patch.object(m, "_rest_get", side_effect=AssertionError("unexpected REST GET")) as rest_get:
+        _c1106_ref_fixture(m)
+        rc, out, err = _wp1663_cli(m, ["--state-dir", sd, *args])
+    strict_get.assert_not_called()
+    rest_get.assert_not_called()
+    return rc, out.encode(), err.encode()
+
+def _wp1663_legacy(c):
+    m = _wp1663_module(c)
+    for with_m9 in (True, False):
+        def edit(x, _root, head):
+            if head is None:
+                x["spec"] = "# Legacy spec with zero M10 declarations\n"
+                return
+            x["win"] = dict(sha=head, os="Windows", tests=[dict(id=i, ket_qua="passed") for i in ("t237", "t35", "t37", "t38")])
+            if not with_m9:
+                x["ddr"] = None
+            x["chay"] = lambda _script, args, sd, _env: _wp1663_no_get_cli(m, args, sd)
+
+        _c1106_ca(0 if with_m9 else 12, "" if with_m9 else "K7 full_mutant_audit", them=_DEV,
+                  doi=edit, cam="THIẾU  K1", repo=m._K6_REPO)(c)
+
+    f = _WP1663Fixture(c, activation=False)
+    f.lease["spec_ref"] = "refs/heads/ops/synthetic-lease"
+    _wp1663_reject(lambda: f.m._spec_merge(f.root, f.head, f.path, f.lease), "spec_ref phải ghim OID40")
+
+def _wp1663_legacy_pin_syntax(c):
+    m = _wp1663_module(c)
+    path = "ops/specs/X.md"
+    variants = (
+        *((raw, "M10 ADR first-parent pin") for raw in (
+            "> {pin}\n", "- {pin}\n", "<!-- {pin} -->\n", "dieu_kien_merge : malformed\n")),
+        *((raw, "Markdown unclosed fence/comment") for raw in ("<!-- unfinished block\n", "```md\nunfinished example\n")),
+    )
+    for extra, reason in variants:
+        for activated in (False, True):
+            def edit(x, root, head):
+                if head is None:
+                    x["spec"] += extra.format(pin=x["spec"].splitlines()[-1])
+                    if activated:
+                        (root / m.ADR0060_TEP).write_bytes((m._K6_MARKER + "\n").encode())
+                        (root / path).parent.mkdir(parents=True)
+                        (root / path).write_bytes(x["spec"].encode())
+                        _g(root, "add", "--", path)
+                        _g(root, "commit", "-qam", "activate with independent fixture metadata")
+                        x["source"] = _g(root, "rev-parse", "HEAD")
+                    return
+                if activated:
+                    oid = x["source"]
+                    x["lease"].update(base_sha=x.get("base", x["L2"]),
+                                      spec_ref=f"refs/heads/master@{oid}", spec_source_oid=oid,
+                                      spec_path=path, spec_blob=_g(root, "rev-parse", f"{oid}:{path}"))
+                x["win"] = dict(sha=head, os="Windows", tests=[dict(id="one", ket_qua="passed")])
+                x["chay"] = lambda _script, args, sd, _env: _wp1663_no_get_cli(m, args, sd)
+
+            code, out, err = _c1106(c, them=_DEV, spec_path=path, doi=edit, repo=m._K6_REPO)
+            diagnostics = _txt(err)
+            if activated:
+                assert code == 12 and "K6 Windows" in diagnostics and reason in diagnostics, (extra, diagnostics)
+                assert "THIẾU  K1" not in diagnostics, (extra, diagnostics)
+            else:
+                assert code == 0 and not err and "ĐỦ ĐIỀU KIỆN MERGE trên " in _txt(out), (extra, diagnostics)
+
+def _wp1663_manifest_comments(c):
+    m = _wp1663_module(c)
+
+    raw_visible, raw_hidden = (_wp1663_json([_wp1663_manifest_row(i)]) for i in ("visible", "hidden"))
+    visible, hidden_block = (_wp1663_manifest(raw).encode() for raw in (raw_visible, raw_hidden))
+    expected = {"visible"}, _wp1663_sha(raw_visible)
+    pin_oid = "1" * 40
+    pin = f"dieu_kien_merge: ADR-0060@{pin_oid}\n".encode()
+    for literal in (b"Literal `` `<!--` `` before <!-- real comment\n--> and `<!--`\n",
+                    b"Literal `` with `\n<synthetic:label>\ntext <!-- here\nend ``\n", b"    <!--\n", b"\t<!--\n",
+                    b'<div title="<!-- is an opener">Example</div>\n\n', b'Text <span title="<!--">note</span>\n',
+                    b'Section\n-\n    <!-- sample\n\n', b'<div title="sample\n\n" > Separate prose.\n\n',
+                    b'<div>\n<textarea>Example <!-- text</textarea>\n<pre><!-- Annotation -->Sample</pre>\n</div>\n\n',
+                    b'[outline]: notes.md "Chapter\nDraft summary\nFinal section"\n\n',
+                    b'<math><annotation-xml encoding="text/html"><textarea>Note <!-- sample</textarea>'
+                    b'</annotation-xml></math>\n\n',
+                    b'<svg><title><![CDATA[Plan A > Plan B]]></title></svg>\n\n'):
+        _wp1663_reject(lambda: m._k6_manifest(literal), "manifest block")
+        assert m._k6_manifest(literal + visible) == expected
+        m._k6_pin(literal + pin, pin_oid)
+    _wp1663_reject(lambda: m._k6_pin(b"Field notes\n", pin_oid), "M10")
+    quoted = m._k6_markdown(b"> Field notes\nMore context\n")
+    assert not m._k6_visible(quoted, "More context")
+    m._k6_pin(b"# Heading `\n" + pin + b"`\n", pin_oid)
+    for opening, closing in ((b"<!--\n--><!--\n", b"-->\n"), (b"<!--\n-->    <!-- closed --> <!--\n", b"-->\n"),
+                             (b"<pre><!--\n--><!-- closed -->\n", b"</pre>\n"),
+                             (b"<div><!-- closed -->\n", b"\n")):
+        hidden = opening + hidden_block + closing
+        _wp1663_reject(lambda: m._k6_manifest(hidden), "manifest block")
+        assert m._k6_manifest(hidden + visible) == m._k6_manifest(visible + hidden) == expected
+    assert m._k6_manifest(visible.replace(b"\n", b"\r\n")) == (
+        {"visible"}, hashlib.sha256(raw_visible.replace("\n", "\r\n").encode()).hexdigest())
+
+def _wp1663_markdown_positions(c):
+    m = _wp1663_module(c)
+    for raw, hidden, shown in (
+        (b'[Outline](notes(v2).md "Chapter\r\nDraft text\r\ncontinued") and prose\r\n', "Draft text", "Outline"),
+        (b'[Outline](<notes/overview.md> "Chapter\nDraft text\ncontinued") and prose\n', "Draft text", "and prose"),
+        (b'[outline]: <notes/overview.md> "Chapter\nDraft text\ncontinued"\nVisible note\n', "Draft text", "Visible note"),
+        (b'[Outline](notes.md extra text) and prose\n', "", "extra text"),
+        (b'Outline](notes.md "Chapter\nDraft text\ncontinued") and prose\n', "", "Draft text"),
+        (b'[Outline](notes.md "Chapter\n\nIndependent paragraph\n', "", "Independent paragraph"),
+        (b'- Item\n\n  Visible note\n\n      Sample text\n\n', "Sample text", "Visible note"),
+    ):
+        markdown = m._k6_markdown(raw)
+        parts = [p for row in markdown.rows for p in row]
+        assert shown in " ".join(p.text for p in parts), (raw, parts)
+        if hidden:
+            assert hidden not in " ".join(p.text for p in parts), (raw, parts)
+        for part in parts:
+            if part.exact:
+                assert raw[slice(*part.span)].decode() == part.text
+
+    raw = b"First &NewLine;Second<br>Third\nFourth\n"
+    display = m._k6_markdown(raw).rows
+    assert ["".join(p.text for p in row) for row in display] == ["First ", "Second", "Third", "Fourth"]
+    for row in display[2:]:
+        assert raw[slice(*row[0].span)].decode() == row[0].text
+
+    def doc_diff(_root, *args):
+        assert args == ("diff", "--raw", "--no-renames", "-z", "base", "head")
+        return 0, b":100644 100644 1111111 2222222 M\0docs/notes.md\0"
+
+    def classify(raw):
+        return m._phan_loai_windows(c.tmp, "base", "head", raw, git=doc_diff)
+
+    for value in (b"required", b"**required**", b"_required_", b"`required`", b"[required](notes.md)"):
+        assert classify(b"- Notes\n\n  **windows:** " + value + b"\n") == "required"
+    assert classify(b"-\n\n     **windows:** required\n") == "not_required"
+    assert classify(b"Build notes.<br>**Windows:** required\n") == "required"
+    assert classify(b"Windows: `required` theo ADR-0060 M3\n") == "required"
+    for raw in (b"windows: **not_required**\n", b"`windows:` _not_required_\n",
+                b"`windows: required` is an example in the guide.\n",
+                b"`windows: required`. Example from the guide.\n",
+                "Windows: **không bắt buộc**. Documentation only.\n".encode(),
+                b"Windows: `not_required` (documentation only)\n",
+                b'[guide]: notes.md "Field notes\nDraft summary"\nSee [guide].\n'):
+        assert classify(raw) == "not_required"
+    for value in (b"", b"pending", b"`under review`", b"<!-- see notes -->",
+                  b"`not_required (draft)`", b"not_required pending review"):
+        _wp1663_reject(lambda: classify(b"windows: " + value + b"\n"), "no visible value")
+    _wp1663_reject(lambda: classify(b"<div>\n<pre><!-- unfinished note\n</pre>\n"), "HTML comment crosses")
+
+def _wp1663_typed_metadata(c):
+    m = _wp1663_module(c)
+    def display(raw):
+        return "".join(part.text for parts in m._k6_markdown(raw).rows for part in parts)
+
+    refs = b"\n\n[guide]: notes.md\n"
+    assert display(b"Notes: [Outline][Guide] ![Diagram][guide]" + refs) == "Notes: Outline "
+    assert display(b"Notes: [Outline][Guide] ![Diagram][guide]\n") == "Notes: [Outline][Guide] ![Diagram][guide]"
+    assert display(b"Notes: `*draft* &amp;` and *draft* &amp;\n") == "Notes: *draft* &amp; and draft &"
+    reference = b"Read [Outline][Field \\\nNotes] ![Sketch][Field \\\nNotes]\n\n[Field \\\nNotes]: notes.md\n\n"
+    assert display(reference) == "Read Outline "
+    for source, expected in (("<svg><title><!-- note -->Outline</title></svg>", "Outline"),
+                             ("<svg><g><![CDATA[Outline > <!-- sample -->]]></g></svg>", "Outline > <!-- sample -->"),
+                             ("""<math><annotation-xml title='Example: encoding="text/html"'>"""
+                              "<title><!-- note -->Outline</title></annotation-xml></math>", "Outline"),
+                             ('<math><annotation-xml encoding="text/html">'
+                              '<title><!-- note -->Outline</title></annotation-xml></math>', ""),
+                             ("<textarea><!-- note -->Outline</textarea>", "")):
+        assert display(source.encode()) == expected, (source, display(source.encode()))
+
+    pin = "1" * 40
+    m._k6_pin(reference + f"dieu_kien_merge: ADR-0060@{pin}\n".encode(), pin)
+    _wp1663_reject(lambda: m._k6_pin(reference + b"dieu_kien_merge: pending\n", pin), "M10")
+    for text, activation in ((m._K6_MARKER + "\n", "sample"), ("# Field notes\n", None),
+                             ("windows_receipt_contract: pending\n", "invalid")):
+        grafts = os.fsencode(c.tmp / "fixture-grafts")
+        raw = reference + text.encode()
+        blob = _wp1663_blob_entry(m, raw)
+        replies = (b"false\n", grafts, b"sample\n", b"sample\n", blob, b"", raw, b"blob\n")
+        with patch.object(m, "_k6_git", side_effect=replies) as read:
+            if activation == "invalid":
+                _wp1663_reject(lambda: m._k6_history(c.tmp, "sample"), "canonical activation marker")
+                assert read.call_count == len(replies) - 1
+            else:
+                assert m._k6_history(c.tmp, "sample") == ("sample", activation)
+                assert read.call_count == len(replies)
+
+    path = "ops/specs/sample.md"
+    lease = dict(spec_path=path, spec_ref=f"refs/heads/sample@{pin}", packet_id="demo", revision=2)
+    with patch.object(m, "_adr0063_landed"), patch.object(m, "_k6_git", return_value=b""):
+        def identity(text):
+            spec = text.encode()
+            verified = SimpleNamespace(spec=spec, markdown=m._k6_markdown(spec), master=pin, head=pin)
+            return m._spec_merge(c.tmp, pin, path, lease, verified=verified)
+        assert identity("# demo r2 - Draft\n# Notes `examples r3`\n")
+        assert identity("- packet_id: demo; revision: 2; label: `Draft`\n")
+        for note in ("**revision:** 2", "`revision`: 2", "Notes &NewLine;Draft copy.\nrevision: pending"):
+            _wp1663_reject(lambda: identity("# demo r2 - Draft\n\n" + note + "\n"), "identity declaration")
+
+
+def _wp1663_blob_entry(m, raw):
+    return b"100644 blob " + m._d2b_blob(raw) + b"\t" + m.ADR0060_TEP.encode() + b"\n"
+
+
+def _wp1663_position_consumers(c):
+    m = _wp1663_module(c)
+    pin = "1" * 40
+    line = f"dieu_kien_merge: ADR-0060@{pin}\n".encode()
+    reference = b'See <local:outline> and [handbook][notes].\n\n[notes]: plan.md "Workshop\n%sClosing"\n\n'
+    inline_title = b'[Workshop](plan.md "Outline\n%sClosing")\n'
+    _wp1663_reject(lambda: m._k6_pin(reference % line, pin), "M10")
+    _wp1663_reject(lambda: m._k6_pin(inline_title % line, pin), "M10")
+    _wp1663_reject(lambda: m._k6_pin(reference % line + line, pin), "M10")
+    assert m._k6_pin(reference % b"Outline\n" + line, pin) is None
+    assert m._k6_pin(b"See <local:notes>.\n" + line, pin) is None
+
+    marker = m._K6_MARKER.encode() + b"\n"
+    grafts = os.fsencode(c.tmp / "fixture-grafts")
+
+    def history(*blobs):
+        commits = [b"first", b"later", b"last"][:len(blobs)]
+        replies = [b"false\n", grafts, b"\n".join(commits), b"\n".join(reversed(commits))]
+        for i, raw in enumerate(blobs):
+            replies.append(_wp1663_blob_entry(m, raw))
+            if i == 0:
+                replies.append(b"")
+            replies.append(raw)
+        replies.append(b"blob\n")
+        with patch.object(m, "_k6_git", side_effect=replies):
+            return m._k6_history(c.tmp, "canonical", cache={})
+
+    assert history(b"# Notes\n", marker) == ("first", "later")
+    _wp1663_reject(lambda: history(reference % marker, marker), "canonical activation marker")
+    _wp1663_reject(lambda: history(inline_title % marker, marker), "canonical activation marker")
+    _wp1663_reject(lambda: history(marker, b"# Notes\n"), "canonical activation marker")
+    _wp1663_reject(lambda: history(marker, b"# Notes\n", marker), "canonical activation marker")
+    with patch.object(m, "_k6_markdown", side_effect=AssertionError("legacy loaded parser")):
+        assert history(b"# Notes\n", b"# Current notes\n") == ("first", None)
+
+    def git(_root, *args):
+        assert args == ("diff", "--raw", "--no-renames", "-z", "base", "head")
+        return 0, b":100644 100644 1111111 2222222 M\0docs/notes.md\0"
+
+    def windows(raw):
+        return m._phan_loai_windows(c.tmp, "base", "head", raw.encode(), git=git)
+
+    for shown in ("<p>Notes</p>Windows: required\n", "Notes<br>Windows: required\n",
+                  "<hr>Windows: required\n", "[Windows: required][Field\tnotes]\n\n[Field notes]: plan.md\n",
+                  "<svg><foreignObject><div><p>Notes</p>Windows: required</div></foreignObject></svg>\n",
+                  "<table><tr><td>Windows: required</td></tr></table>\n",
+                  '<math><annotation-xml><textarea>Windows: required</textarea></annotation-xml></math>\n'):
+        assert windows(shown) == "required", shown
+    for example in ("`Windows` `:` `required`—an example.\n", "[Windows: required][Field\u200bnotes]\n\n[Field notes]: plan.md\n",
+                    (reference % b"Windows: required\n").decode(),
+                    '<math><annotation-xml encoding="text/html"><textarea>Windows: required</textarea></annotation-xml></math>\n'):
+        assert windows(example) == "not_required", example
+    for use, definition, expected in (
+        ("Field\u00a0notes", "Field notes", "not_required"),
+        ("Field notes", "Field\u00a0notes", "not_required"),
+        ("Field\u00a0notes", "Field\u00a0notes", "required"),
+        ("Field notes", "Field notes", "required"),
+        ("Field\tnotes", "Field\r\nnotes", "required"),
+        ("Straße", "STRASSE", "required"),
+    ):
+        spec = f"[Windows: required][{use}]\n\n[{definition}]: plan.md\n"
+        assert windows(spec) == expected, (use, definition)
+
+    first = ("[Windows: required][STRASSE]\n\n"
+             "[Straße]: first-plan.md\n[STRASSE]: revised-plan.md\n")
+    stage, adapter = m._k6_reader()
+    if stage.STAGE_ID_ENV in os.environ:  # Granted run: this real child, after the module's own Git isolation above, must still read the pinned checkout's commit and tree without any machine-wide trust.
+        seen = subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "HEAD", "HEAD^{tree}"], capture_output=True, text=True, check=False)
+        assert seen.returncode == 0 and len(seen.stdout.split()) == 2, seen.stderr
+    with stage.session(Path(os.environ[stage.STAGE_ENV]), os.environ.get(stage.STAGE_ID_ENV)) as (root, comrak, _, _, fds):  # The held session of analyze(), with the same explicit binding.
+        ast = adapter.ast_xml(adapter.invoke([comrak, *adapter.COMRAK], first.encode(), root, fds=fds))
+    assert [link.get("destination") for link in ast.iter(adapter.XML_NS + "link")] == ["first-plan.md"]
+    assert windows(first) == "required"
+
+    path = "ops/specs/sample.md"
+    lease = dict(spec_path=path, spec_ref=f"refs/heads/sample@{pin}", packet_id="demo", revision=2)
+
+    def identity(tail):
+        spec = ("# demo r2 - Draft\n\n" + tail).encode()
+        view = SimpleNamespace(spec=spec, markdown=m._k6_markdown(spec), master=pin, head=pin)
+        with patch.object(m, "_adr0063_landed"), patch.object(m, "_k6_git", return_value=b""):
+            return m._spec_merge(c.tmp, pin, path, lease, verified=view)
+
+    assert identity("- packet_id: demo; revision: 2; label: `Draft`\n")
+    assert identity("`revision` `:` `3` is an example.\n")
+    _wp1663_reject(lambda: identity("demo\nr2 - Draft notes\n======\n"), "spec identity H1")
+    for bad in ("- packet_id: demo; revision: 2; note and **revision:** 2\n",
+                "1.revision: 2\n", "-revision: 2\n", "- revision:2\n"):
+        _wp1663_reject(lambda: identity(bad), "spec identity declaration")
+
+
+def _wp1663_provisioning(c):
+    copied = c.tmp / "copied script"
+    copied.mkdir()
+    source = copied / "packet_loop.py"
+    shutil.copyfile(c.script, source)
+    m = _wp1663_module(SimpleNamespace(script=source))
+    stage, adapter = m._k6_reader()
+    assert Path(adapter.__file__).parent == copied
+    release = "https://github.com/ducthangho/tra-luat/releases/download/wp1663-comrak-r13/"
+    for system, asset, sha in (
+        ("Linux", "comrak-1.4.0-wp1663-linux-x64",
+         "da0b01c93e6cf714f3ce7724b75a2f883d046549e95381de9385485c287b2983"),
+        ("Windows", "comrak-1.4.0-wp1663-windows-x64.exe",
+         "3369e8ad6d6cb3153c6e149c5994f1506cc152b1d61ccd50267c3742d3e025e8"),
+    ):
+        with patch.object(stage.platform, "system", return_value=system):
+            comrak = stage.pins()[1]["comrak"]
+            assert (comrak["url"], comrak["sha256"], stage.artifact_name("comrak", comrak)) == (
+                release + asset, sha, asset)
+    provenance = json.loads(stage.LOCK.read_bytes())["comrak_source"]
+    assert provenance["patch_sha256"] == "10e2611570112bc4e66b2e36edf75562011f262ffb9e859814d55f56486e5f01"
+    good = _wp1663_manifest(_wp1663_json([_wp1663_manifest_row("one")])).encode()
+    assert m._k6_manifest(good)[0] == {"one"}  # Reaches Comrak and Parse5 with staged dependencies.
+    root = Path(os.environ[stage.STAGE_ENV])
+    with patch.dict(os.environ, {stage.STAGE_ENV: str(c.tmp / "missing stage")}):
+        _wp1663_reject(lambda: m._k6_manifest(good), "Markdown setup")
+    altered = c.tmp / "altered stage"
+    shutil.copytree(root, altered)
+    with patch.dict(os.environ, {stage.STAGE_ENV: str(altered), stage.STAGE_ID_ENV: ""}):
+        _wp1663_reject(lambda: m._k6_manifest(good), "identity mismatch")  # An empty wrapper binding is never a canonical call.
+        del os.environ[stage.STAGE_ID_ENV]  # Canonical caller of the copy: the inventory and package-hash controls keep their meaning.
+        (altered / "inventory.json").write_bytes(b"{}")
+        _wp1663_reject(lambda: m._k6_manifest(good), "inventory mismatch")
+        shutil.copyfile(root / "inventory.json", altered / "inventory.json")
+        (altered / "node_modules" / "parse5" / "package.json").write_bytes(b'{"version":"0.0.0-fixture"}')
+        _wp1663_reject(lambda: m._k6_manifest(good), "hash mismatch: parse5 package tree")
+    files = c.tmp / "fixture artifacts"
+    files.mkdir()
+    runtime = stage.pins()[1]["comrak"]
+    (files / stage.artifact_name("comrak", runtime)).write_bytes(b"ordinary fixture data")
+    _wp1663_reject(lambda: stage.stage(files, c.tmp / "bad input"), "artifact hash mismatch")
+    with patch.dict(os.environ, {"NODE_OPTIONS": "fixture-only", "GH_TOKEN": "fixture-token"}):
+        child = "import os; assert not {'NODE_OPTIONS','NODE_PATH','GH_TOKEN'} & os.environ.keys()"
+        assert adapter.invoke([sys.executable, "-I", "-c", child], b"", c.tmp) == b""
+    for label, statement, deadline in (
+        ("timeout", "import time; time.sleep(5)", 0.2),
+        ("stdout limit", "import sys; sys.stdout.buffer.write(b'x' * (16*1024**2+1))", 10),
+        ("stderr limit", "import sys; sys.stderr.buffer.write(b'x' * (64*1024+1))", 10),
+    ):
+        _wp1663_reject(lambda: adapter.invoke([sys.executable, "-I", "-c", statement], b"", c.tmp,
+                                              timeout=deadline), label)
+    _wp1663_reject(lambda: adapter.ast_xml(b"<document/>"), "Comrak XML declaration")
+    _wp1663_reject(lambda: m._k6_manifest(b"\xff"), "invalid UTF-8")
+    _wp1663_reject(lambda: m._k6_manifest(b"x" * (1024**2 + 1)), "1 MiB input limit")
+
+
+def _wp1663_node_archive(c):
+    import tarfile
+
+    stage, _ = _wp1663_module(c)._k6_reader()
+    prefix = "node-v24.19.0-linux-x64"
+    files = {"bin/node": b"Node fixture", "LICENSE": b"License fixture"}
+
+    def archive(extras=(), *, selected=files):
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode="w:xz") as stream:
+            for name, payload in (selected | {"README.md": b"Release notes"}).items():
+                info = tarfile.TarInfo(f"{prefix}/{name}")
+                info.size = len(payload)
+                stream.addfile(info, io.BytesIO(payload))
+            for name, kind in extras:
+                info = tarfile.TarInfo(f"{prefix}/{name}")
+                info.type = kind
+                if info.issym() or info.islnk():
+                    info.linkname = f"{prefix}/README.md"
+                stream.addfile(info)
+        return data.getvalue()
+
+    metadata = [(f"bin/{label}", tarfile.SYMTYPE) for label in ("corepack", "npm", "npx")]
+    npm_modules = "lib/node_modules/npm/node_modules"
+    scope = f"{npm_modules}/@npmcli"
+    scoped_metadata = [(scope, tarfile.DIRTYPE), (f"{scope}/arborist/README.md", tarfile.REGTYPE)]
+    extract = tarfile.TarFile.extractfile
+
+    def extract_selected(stream, member):
+        assert member.isfile() and member.name.removeprefix(prefix + "/") in files
+        return extract(stream, member)
+
+    with patch.object(tarfile.TarFile, "extractfile", extract_selected):
+        assert stage.node_files(archive(metadata + scoped_metadata), prefix) == files
+    for ignored in (metadata, scoped_metadata):
+        data = archive(ignored)
+        _wp1663_reject(lambda: list(stage.members(data, prefix, files.__contains__)), "archive member")
+    for name in ("lib/node_modules/@npmcli", f"{scope}/@helpers", f"{npm_modules}/@npm.cli"):
+        _wp1663_reject(lambda: stage.node_files(archive([(name, tarfile.DIRTYPE)]), prefix), "archive member")
+    for extra in (("bin/manual", tarfile.SYMTYPE), ("bin/npm", tarfile.LNKTYPE),
+                  ("README.md", tarfile.REGTYPE)):
+        _wp1663_reject(lambda: stage.node_files(archive([extra]), prefix), "archive member")
+    for extra in (("license", tarfile.REGTYPE), ("LICENSE", tarfile.DIRTYPE)):
+        data = archive([extra], selected={"bin/node": files["bin/node"]})
+        _wp1663_reject(lambda: stage.node_files(data, prefix), "regular files bin/node and LICENSE")
+    # The three regular entries bring the inventories to 5,779 and 6,001 members.
+    docs = [(f"docs/section-{i}", tarfile.DIRTYPE) for i in range(5998)]
+    data = archive(docs[:5776])
+    assert stage.node_files(data, prefix) == files
+    _wp1663_reject(lambda: list(stage.members(data, prefix, files.__contains__)), "archive member")
+    _wp1663_reject(lambda: stage.node_files(archive(docs), prefix), "archive member")
+
+
+def _wp1663_json_and_time(c):
+    m = _wp1663_module(c)
+    for raw in (b'{"x":{"y":1,"y":2}}', b'{"x": NaN}', b'{}{}', b'{"x":"\xff"}'):
+        _wp1663_reject(lambda: m._k6_json(raw, "fixture"), "JSON/UTF-8")
+    _wp1663_reject(lambda: m._k6_raw("\ud800", "fixture"), "UTF-8")
+    _wp1663_reject(lambda: m._k6_object({"extra": 0}, "required", "fixture"), "fields")
+    for stamp in ("2016-12-31T12:00:60Z", "2016-12-30T23:59:60Z", "2026-12-31T23:59:60Z",
+                  "2000-01-01T00:00:00+00:00", "2020-02-30T00:00:00Z", "2020-01-01T00:00:00.Z"):
+        _wp1663_reject(lambda: m._k6_time(stamp), "UTC" if "02-30" not in stamp else "range")
+    stamps = ["2016-12-31T23:59:59.9999999999999999Z", "2016-12-31T23:59:60Z",
+              "2016-12-31T23:59:60.0000000000000011Z", "2016-12-31T23:59:60.0000000000000012Z",
+              "2017-01-01T00:00:00Z"]
+    times = list(map(m._k6_time, stamps))
+    assert all(a < b for a, b in zip(times, times[1:])) and m._k6_time(stamps[1][:-1] + ".000Z") == times[1]
+
+    def manifest(rows):
+        return _wp1663_manifest(_wp1663_json(rows)).encode()
+    row = _wp1663_manifest_row("one")
+    good = manifest([row])
+    assert m._k6_manifest(good) == ({"one"}, _wp1663_sha(_wp1663_json([row])))
+    assert m._k6_manifest(b"<!--\n```\n-->\n" + good)[0] == {"one"}
+    for hidden in (b"<!--\n" + good + b"-->\n", b"<pre>\n" + good + b"</pre>\n",
+                   b"````md\n" + good + b"````\n", good + good):
+        _wp1663_reject(lambda: m._k6_manifest(hidden), "manifest block")
+    _wp1663_reject(lambda: m._k6_manifest(b"<div>\n<!--\n\n" + good + b"-->\n"), "HTML comment crosses block boundary")
+    many = [{**row, "test_id": str(i)} for i in range(4097)]
+    assert len(m._k6_manifest(manifest(many[:-1]))[0]) == 4096
+    _wp1663_reject(lambda: m._k6_manifest(manifest(many)), "manifest count")
+    for path in ("/root", "C:drive", "dir/name:stream", "a\\b", "a//b", "a/../b", "a/./b"):
+        _wp1663_reject(lambda: m._k6_manifest(manifest([{**row, "path": path}])), "manifest path")
+    for rows, reason in (([{**row, "extra": True}], "fields"), ([{**row, "base_paths": ["other"]}], "base_paths"),
+                         ([row, row], "duplicate")):
+        _wp1663_reject(lambda: m._k6_manifest(manifest(rows)), reason)
+
+def _wp1663_pause(started, release):
+    started.set()
+    assert release is None or release.wait(3)
+
+
+class _WP1663Peer:
+    def __init__(self, wire, eof="close_notify"):
+        self.wire, self.eof, self.at = wire, eof, 0
+        self.certified_host = None
+        self.connected = self.closed = self.stream_closed = 0
+        self.sent = []
+        self.read_started, self.close_started = Event(), Event()
+        self.socket_finished, self.stream_finished, self.tls_started = Event(), Event(), Event()
+        self.release_read, self.release_close, self.release_tls = None, None, None
+        self.chunk_size = 8192
+
+    def connect(self, address):
+        assert address == ("192.0.2.1", 443)
+        self.connected += 1
+
+    def setsockopt(self, *_args):
+        pass
+
+    def wrap_socket(self, sock, *, server_hostname, suppress_ragged_eofs):
+        assert sock is self and not suppress_ragged_eofs and server_hostname == "api.github.com"
+        self.certified_host = server_hostname
+        _wp1663_pause(self.tls_started, self.release_tls)
+        return self
+
+    def sendall(self, request):
+        assert self.certified_host == "api.github.com"
+        self.sent.append(request)
+
+    def settimeout(self, sec):
+        assert sec > 0
+
+    def setblocking(self, value):
+        assert value is False
+
+    def recv(self, size):
+        if self.at < len(self.wire):
+            return self.read(size)
+        raise SSLWantReadError
+
+    def read(self, size):
+        if self.at >= len(self.wire):
+            _wp1663_pause(self.read_started, self.release_read)
+            if self.eof == "ragged":
+                raise SSLEOFError("offline abrupt TLS EOF")
+            if self.eof == "open":
+                raise AssertionError("read waited past the framed body")
+            if self.eof == "error":
+                raise OSError("secret fixture-token")
+            return b""
+        data = self.wire[self.at:self.at + min(size, self.chunk_size)]
+        self.at += len(data)
+        return data
+
+    def makefile(self, mode, *, buffering):
+        assert mode == "rb" and buffering == 0
+        stream = SimpleNamespace(closed=False, read=self.read)
+
+        def close_stream():
+            if not stream.closed:
+                self.stream_closed += 1
+                stream.closed = True
+                _wp1663_pause(self.close_started, self.release_close)
+                self.stream_finished.set()
+
+        stream.close = close_stream
+        return stream
+
+    def close(self):
+        self.closed += 1
+        if not self.sent:
+            _wp1663_pause(self.close_started, self.release_close)
+        self.socket_finished.set()
+
+
+@contextlib.contextmanager
+def _wp1663_transport(m, peers, *, before_resolve=None):
+    queue, sock = iter(peers), m.socket
+    address = (sock.AF_INET, sock.SOCK_STREAM, sock.IPPROTO_TCP, "", ("192.0.2.1", 443))
+
+    def resolve(host, port, *, type):
+        assert (host, port, type) == ("api.github.com", 443, sock.SOCK_STREAM)
+        if before_resolve:
+            before_resolve()
+        return [address, address]
+
+    ssl_context = SimpleNamespace(wrap_socket=lambda peer, **kw: peer.wrap_socket(peer, **kw),
+                                  set_alpn_protocols=lambda _: None, post_handshake_auth=None)
+    with patch.dict(os.environ, {"GH_TOKEN": "fixture-token"}), \
+         patch.object(m.ssl, "_create_default_https_context", return_value=ssl_context), \
+         patch.object(sock, "getaddrinfo", side_effect=resolve), \
+         patch.object(sock, "socket", side_effect=lambda *_: next(queue)) as sockets:
+        yield sockets
+
+def _wp1663_wire(body, headers=None, *, status=b"200 OK"):
+    if headers is None:
+        headers = b"Content-Length: " + str(len(body)).encode() + b"\r\n"
+    return b"HTTP/1.1 " + status + b"\r\n" + headers + b"\r\n" + body
+
+def _wp1663_http_case(m, wire, *, eof="close_notify", expect=None, decoded_bytes=None, excess_buffer=True):
+    peer = _WP1663Peer(wire, eof)
+    if not excess_buffer:
+        peer.chunk_size = 1  # excess then exists only at the immediate nonblocking read
+    path = "/repos/" + m._K6_REPO
+    with _wp1663_transport(m, [peer]), patch.object(m, "_k6_json", wraps=m._k6_json) as parser:
+        if expect:
+            _wp1663_reject(lambda: m._k6_get(path, "fixture"), expect)
+        else:
+            assert m._k6_get(path, "fixture") == {}
+        if decoded_bytes is None:
+            parser.assert_not_called()
+        else:
+            parser.assert_called_once_with(decoded_bytes, "fixture")
+    assert peer.connected == peer.closed == peer.stream_closed == len(peer.sent) == 1
+    request = peer.sent[0]
+    assert request.startswith(b"GET " + path.encode() + b" HTTP/1.1\r\n")
+    assert b"\r\nAuthorization: Bearer fixture-token\r\n" in request
+    assert b"\r\nAccept-Encoding: identity\r\n" in request
+
+def _wp1663_http_lengths(c):
+    m = _wp1663_module(c)
+    body = b"{}".ljust(m._K6_MAX_BODY)
+    for valid in (body, b"{}"):
+        _wp1663_http_case(m, _wp1663_wire(valid), eof="open", decoded_bytes=valid)
+    _wp1663_http_case(m, _wp1663_wire(body + b" "), expect="body limit")
+    _wp1663_http_case(m, _wp1663_wire(b"{}", b"Content-Length: 3\r\n"), expect="incomplete body")
+    for buffered in (True, False):
+        _wp1663_http_case(m, _wp1663_wire(b"{} ", b"Content-Length: 2\r\n"), expect="excess body", excess_buffer=buffered)
+    for lengths in (b"2\r\nContent-Length: 3", b"2\r\nContent-Length: 2", b"+2", b"2, 2", b"0x2"):
+        _wp1663_http_case(m, _wp1663_wire(b"{}", b"Content-Length: " + lengths + b"\r\n"), expect="Content-Length")
+    _wp1663_http_case(m, _wp1663_wire(b"{}", b"Content-Length: 2\r\nContent-Encoding: gzip\r\n"),
+                      expect="content encoding")
+
+def _wp1663_http_close(c):
+    m = _wp1663_module(c)
+    body = b"{}" + b" " * (m._K6_MAX_BODY - 2)
+    _wp1663_http_case(m, _wp1663_wire(body, b""), decoded_bytes=body)
+    _wp1663_http_case(m, _wp1663_wire(body, b""), eof="ragged", expect="TLS framing EOF")
+    _wp1663_http_case(m, _wp1663_wire(body + b" ", b""), expect="body limit")
+    _wp1663_http_case(m, _wp1663_wire(b"{}", b""), eof="error", expect="HTTP transport")
+    _wp1663_http_case(m, _wp1663_wire(b"\xff"), expect="JSON/UTF-8", decoded_bytes=b"\xff")
+
+def _wp1663_http_chunks(c):
+    m = _wp1663_module(c)
+    headers = b"Transfer-Encoding: chunked\r\n"
+    good = b'1;ext="quoted value"\r\n{\r\n1\r\n}\r\n0\r\nX-Proof: yes\r\n\r\n'
+    _wp1663_http_case(m, _wp1663_wire(good, headers), eof="open", decoded_bytes=b"{}")
+    body = b"{}" + b" " * (m._K6_MAX_BODY - 2)
+    prefix = f"{len(body):x}\r\n".encode() + body + b"\r\n"
+    _wp1663_http_case(m, _wp1663_wire(prefix + b"0\r\n\r\n", headers), eof="open", decoded_bytes=body)
+    _wp1663_http_case(m, _wp1663_wire(prefix + b"1\r\n \r\n0\r\n\r\n", headers), expect="body limit")
+    for wire, reason in (
+        (b"+2\r\n{}\r\n0\r\n\r\n", "chunk framing"),
+        (b"2\r\n{}\n\n0\r\n\r\n", "chunk delimiter"),
+        (b"2\r\n{}\r\n", "incomplete framing"),
+        (b"2\r\n{}\r\n0\r\nX-bad\r\n\r\n", "trailer framing"),
+        (b"2\r\n{}\r\n0\r\nContent-Length: 2\r\n\r\n", "forbidden trailer"),
+        (b"2\r\n{}\r\n0\r\nX-Proof: yes\r\n", "incomplete framing"),
+        (good + b"x", "excess body"),
+        (f"{m._K6_MAX_BODY + 1:x}\r\n".encode(), "body limit"),
+    ):
+        _wp1663_http_case(m, _wp1663_wire(wire, headers), expect=reason)
+    _wp1663_http_case(m, _wp1663_wire(good, headers + b"Content-Length: 2\r\n"), expect="transfer encoding")
+    _wp1663_http_case(m, _wp1663_wire(good, b"Transfer-Encoding: gzip, chunked\r\n"), expect="transfer encoding")
+
+def _wp1663_http_redirect(c):
+    f = _WP1663Fixture(c)
+    f.prepare()
+    peers = [_WP1663Peer(_wp1663_wire(_wp1663_json(value).encode())) for value in f.resources.values()]
+    with _wp1663_transport(f.m, peers):
+        f.validate(get=f.m._k6_get)
+    routes = [p.sent[0].split(b" ")[1].decode() for p in peers]
+    assert routes == list(f.resources) and all(p.connected == p.closed == p.stream_closed == 1 for p in peers)
+    for location in (b"https://api.github.com/repos/fixture-token", b"https://elsewhere.invalid/fixture-token"):
+        headers = b"Location: " + location + b"\r\n"
+        peer = _WP1663Peer(_wp1663_wire(b"", headers, status=b"302 Found"))
+        later = _WP1663Peer(_wp1663_wire(b"{}"))
+        with _wp1663_transport(f.m, [peer, later]):
+            _wp1663_reject(lambda: f.validate(get=f.m._k6_get), "repository HTTP status 302")
+        assert len(peer.sent) == 1 and not later.connected
+
+def _wp1663_http_deadline(c):
+    m = _wp1663_module(c)
+    start = m._thread.start_new_thread
+    for mode in ("attached", "detached", "setup", "resolve", "fallback"):
+        headers = b"Content-Length: 4\r\n"
+        if mode == "detached":
+            headers += b"Connection: close\r\n"
+        peer = _WP1663Peer(_wp1663_wire(b"{}", headers))
+        peer.release_read, peer.release_close = Event(), Event()
+        if mode in ("setup", "resolve", "fallback"):
+            peer.release_tls = Event()
+        release_io = peer.release_tls or peer.release_read
+        calls = []
+        fake = SimpleNamespace(now=40.0)
+        done = Event()
+
+        def hold_tcp():
+            _wp1663_pause(peer.tls_started, peer.release_tls)
+
+        def fail_connect(_):
+            hold_tcp()
+            raise OSError("first fixture address unreachable")
+
+        if mode == "fallback":
+            peer.connect = fail_connect
+
+        def caller():
+            try:
+                m._k6_get("/repos/" + m._K6_REPO, "fixture")
+            except ValueError as ex:
+                calls.append(str(ex))
+
+        thread = Thread(target=caller, daemon=True)
+        with _wp1663_transport(m, [peer], before_resolve=hold_tcp if mode == "resolve" else None) as sockets, \
+             patch.object(m, "time", SimpleNamespace(monotonic=lambda: fake.now)), patch.object(m, "_K6_GET_SECONDS", 0.3), \
+             patch.object(m._thread, "start_new_thread", side_effect=lambda work, args: start(lambda: (work(*args), done.set()), ())):
+            try:
+                thread.start()
+                assert (peer.tls_started if peer.release_tls else peer.read_started).wait(2)
+                assert peer.closed == int(mode == "detached")
+                fake.now += 1
+                thread.join(2)
+                assert not thread.is_alive() and calls == ["dual-run-v1: fixture HTTP deadline"], calls
+                release_io.set()
+                if mode != "resolve":
+                    assert peer.close_started.wait(2) and not peer.release_close.is_set()
+            finally:
+                for event in (release_io, peer.release_read, peer.release_close):
+                    event.set()
+            assert done.wait(2) and sockets.call_count == int(mode != "resolve")
+            assert len(peer.sent) == int(peer.release_tls is None)
+            assert mode == "resolve" or peer.socket_finished.is_set()
+            assert peer.release_tls or peer.stream_finished.is_set()
+
+def _wp1663_strict_entry(c):
+    f = _WP1663Fixture(c)
+    m = f.m
+    f.prepare()
+    lease_file = c.tmp / "lease.json"
+    lease_file.write_bytes(_wp1663_json(f.lease).encode())
+    args = ["--state-dir", str(c.sd()), "kiem-merge", "--root", str(f.root),
+            "--head", f.head, "--base", f.base, "--spec", f.path, "--lease", str(lease_file),
+            "--pr", "55", "--windows-json", str(f.a.windows_json)]
+    for flag in ("--workflow-runs", "--workflow-jobs", "--check-runs", "--connector"):
+        args += [flag, str(c.tmp / "outside-K0-K1-K6")]
+
+    actual_check = m._dk
+
+    def check_scope(label, check, missing):
+        if label.startswith(("K0 ", "K1 ", "K6 ")):
+            return actual_check(label, check, missing)
+
+    def entry():
+        with patch.object(m, "_dk", check_scope), patch.object(m, "_k6_get", f.get), \
+             patch.object(m, "_rest_get", side_effect=AssertionError("unexpected REST")) as rest:
+            code, _, diagnostics = _wp1663_cli(m, args)
+        rest.assert_not_called()
+        return code, diagnostics
+
+    def reject(*reasons):
+        code, diagnostics = entry()
+        assert code == 12 and all(reason in diagnostics for reason in reasons) and not f.calls, diagnostics
+
+    git = m._git_do
+    def ambient(root, *args):
+        if args[:2] == ("diff", "--raw"):
+            return 0, b":000000 100644 0000000 1111111 A\0docs/fixture.md\0"
+        return (0, b"") if args[:2] == ("diff", "-U0") else git(root, *args)
+
+    run = m.subprocess.run
+    ref_oids = {"refs/pull/55/head": f.head, "refs/heads/master": f.master}
+    inherited = dict(GIT_EXEC_PATH="fixture", GIT_ASKPASS="fixture", SSH_ASKPASS="fixture",
+                     GIT_SSL_NO_VERIFY="1", GIT_SSL_CAINFO="fixture", GH_TOKEN="fixture")
+
+    def ref_wire(command, **kwargs):
+        if command[-5:-4] != ["ls-remote"]:
+            return run(command, **kwargs)
+        ref = command[-1]
+        assert command[-5:] == ["ls-remote", "--refs", "--", "https://github.com/ducthangho/tra-luat.git", ref]
+        assert command[4:-5] == ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+                                 "-c", "http.sslVerify=true", "-c", "http.followRedirects=false"]
+        env = kwargs["env"]
+        assert not inherited.keys() & env.keys()
+        assert env["GIT_CONFIG_GLOBAL"] == env["GIT_CONFIG_SYSTEM"] == os.devnull
+        assert env["GIT_CEILING_DIRECTORIES"] == str(Path(command[3]).parent)
+        return m.subprocess.CompletedProcess(command, 0, f"{ref_oids[ref]}\t{ref}\n".encode())
+
+    for url in ("https://github.com/Ducthangho/Tra-Luat.git", "https://github.com:443/Ducthangho/Tra-Luat.git",
+                "git@github.com:Ducthangho/Tra-Luat.git", "ssh://git@github.com:22/Ducthangho/Tra-Luat.git"):
+        _g(f.root, "remote", "set-url", "origin", url)
+        with patch.object(m, "_git_do", ambient), patch.object(m, "_k6_transport", wraps=f.wire) as refs, \
+             patch.object(m.subprocess, "run", side_effect=ref_wire), patch.dict(os.environ, inherited):
+            assert m._phan_loai_windows(f.root, f.base, f.head, f.spec) == "not_required"
+            assert entry() == (0, ""), "strict entry uses verified paths and changed lines"
+            assert [call.args[-1] for call in refs.call_args_list] == list(ref_oids)
+        assert f.calls == list(f.resources)
+        f.calls.clear()
+    verified_git = m._k6_git
+    with patch.object(m, "_k6_transport", wraps=m._k6_transport) as refs, patch.object(
+        m, "_k6_git", side_effect=lambda root, *cmd: f.root.as_uri().encode() + b"\n"
+        if cmd == ("remote", "get-url", "origin") else verified_git(root, *cmd),
+    ):
+        code, diagnostics = entry()
+        assert code == 12 and diagnostics.count("effective origin GitHub endpoint") == 2 and not f.calls, diagnostics
+        refs.assert_not_called()
+    f.a.windows_json.write_bytes(_wp1663_json(
+        dict(sha=f.head, os="Windows", tests=[dict(id="one", ket_qua="passed")])
+    ).encode())
+    f.set_master(f.base)
+    reject("K6 Windows", "canonical master missing or differs")
+    f.set_master(f.master)
+    reject("K6 Windows", "envelope fields")  # A valid legacy payload never substitutes for strict failure.
+    def doc_head(copy):
+        _g(f.root, "checkout", "-q", "--detach", f.base)
+        changes = {"docs/fixture.md": "documentation\n"}
+        if copy is not None:
+            changes[f.path] = copy.decode()
+        head = f.commit(changes, "exempt documentation")
+        _g(f.root, "update-ref", "refs/pull/55/head", head)
+        args[args.index("--head") + 1] = head
+        return head
+
+    def ambient_copy(root, *cmd):
+        if cmd == ("ls-tree", "-r", args[args.index("--head") + 1], "--", f.path):
+            return 0, b""  # The ambient view always reports absence.
+        return git(root, *cmd)
+
+    with patch.object(m, "_git_do", side_effect=ambient_copy):
+        doc_head(None)
+        assert entry() == (0, "") and not f.calls, "strict exemption without candidate spec"
+        doc_head(f.spec + b"\n")
+        reject("K1", "hai nguồn spec khác bytes")
+        docs = doc_head(f.spec)
+        assert entry() == (0, "") and not f.calls, "strict exemption with identical candidate spec"
+    args[args.index("--base") + 1] = f.adr
+    reject("K6 Windows", "lease base")  # Still an ancestor of both head and master.
+    args[args.index("--base") + 1] = f.base
+
+    transport = m._k6_transport
+
+    def move_master(root, endpoint, ref):
+        result = transport(root, endpoint, ref)
+        if ref == "refs/heads/master":
+            f.set_master(f.adr)  # ADR-0063 is absent there.
+        return result
+
+    with patch.object(m, "_k6_transport", side_effect=move_master):
+        assert entry() == (0, "") and not f.calls, "K1 rollout uses the verified master"
+    assert _g(f.root, "rev-parse", m._K6_MASTER) == f.adr
+    f.set_master(f.master)
+    assert _g(f.root, "rev-parse", f"{docs}:{f.path}") == f.lease["spec_blob"]
+    lease_file.write_bytes(_wp1663_json(dict(f.lease, spec_source_oid=docs, spec_ref=f"refs/heads/metadata@{docs}")).encode())
+    reject("K6 Windows", "Git read merge-base")
+
+    doc_head(None)
+    controls = (
+        ("  revision: 7\n", "spec identity declaration sai grammar"),
+        ("#\twp1663 r7 — Notes\n", "spec identity H1 sai grammar"),
+        ("WP1663\nr7 — Draft notes\n======\n", "spec identity H1 sai grammar"),
+        ("+ revision: 7\n", "spec identity declaration sai grammar"),
+        ("<!-- note --> revision: 7\n", "spec identity declaration sai grammar"),
+        ("revision: 7 <!-- visible declaration -->\n", "spec identity declaration sai grammar"),
+        ("revision: 8\n", "spec revision không khớp lease"),
+        ("    revision: 8\nLiteral ``\nrevision: 8\n``\n<!--\nrevision: 8\n-->\n", None),
+        ("windows: required\n", "envelope fields"),
+        ("<span>Build notes</span>\nwindows: required\n", "envelope fields"),
+        ("- Build notes\nwindows: required\n", "envelope fields"),
+        ("1. Build notes\n2. windows: required\n", "envelope fields"),
+        ("Notes `\n-\nwindows: required\n", "envelope fields"),
+        ("# Notes about <!-- syntax\nwindows: required\n", "envelope fields"),
+        ("> Documentation example\nwindows: required\n", None),
+        ("    windows: required\nLiteral ``\nwindows: required\n``\n"
+         "<!--\nwindows: required\n-->\n```md\nwindows: required\n```\n", None),
+    )
+    specs = [(f.spec + suffix.encode(), reason) for suffix, reason in controls]
+    specs.append((f.spec.replace(b"Fixture\n", b"`Fixture` ###\n", 1) + b"\n- packet_id: wp1663; revision: 7; label: `Draft`\n", None))
+    for spec, reason in specs:
+        _g(f.root, "checkout", "-q", "--detach", f.source)
+        source = f.commit({f.path: spec.decode()}, "independent classified spec")
+        lease = dict(f.lease, **f.spec_binding(source, spec))
+        lease_file.write_bytes(_wp1663_json(lease).encode())
+        if reason:
+            reject(reason)
+        else:
+            assert entry() == (0, "") and not f.calls, spec
+    args.extend(["--repo", "wrong/repo"])
+    reject("differs from origin")
+    for path, body, expected in (("scripts/plain.py", "++pathlib\n", "required"),
+                                 ("scripts/plain.py", "pass\n", "unknown"),
+                                 ("scripts/pathlib.py", "pass\n", "unknown")):
+        _g(f.root, "checkout", "-q", "--detach", f.base)
+        head = f.commit({"scripts/first.py": "pass\n", path: body}, "classify content")
+        assert m._phan_loai_windows(f.root, f.base, head, f.spec, git=m._k6_diff) == expected
+        assert m._phan_loai_windows(f.root, f.base, head, f.spec) == "unknown"
+
+
+CASES += [(f"wp1663_k6_{name}", case) for name, case in (
+    ("strict_complete", _wp1663_complete), ("strict_case_set", _wp1663_case_set),
+    ("strict_git_identity", _wp1663_git_identity), ("strict_result", _wp1663_result),
+    ("strict_source", _wp1663_source), ("strict_activation", _wp1663_activation),
+    ("legacy_compatible", _wp1663_legacy), ("strict_size_and_json", _wp1663_json_and_time),
+    ("http_content_length", _wp1663_http_lengths), ("http_close_delimited", _wp1663_http_close),
+    ("http_chunked", _wp1663_http_chunks), ("http_redirect", _wp1663_http_redirect),
+    ("http_deadline", _wp1663_http_deadline), ("strict_entry", _wp1663_strict_entry),
+    ("current_master", _wp1663_current_master), ("legacy_pin_syntax", _wp1663_legacy_pin_syntax),
+    ("manifest_comment_reopen", _wp1663_manifest_comments),
+    ("markdown_positions", _wp1663_markdown_positions), ("typed_metadata", _wp1663_typed_metadata),
+    ("position_consumers", _wp1663_position_consumers), ("parser_provisioning", _wp1663_provisioning),
+    ("node_archive", _wp1663_node_archive),
+)]
 
 
 if __name__ == "__main__":

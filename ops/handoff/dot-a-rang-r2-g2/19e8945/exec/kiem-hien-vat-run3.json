@@ -1,0 +1,106 @@
+[
+  {
+    "step": "diff-check",
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "5fbf6db"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "step": "numstat",
+    "command": [
+      "git",
+      "diff",
+      "--numstat",
+      "5fbf6db"
+    ],
+    "rc": 0,
+    "stdout": "122\t3\tops/gate_output_doi_chieu_test.py\n",
+    "stderr": ""
+  },
+  {
+    "step": "ruff-head",
+    "command": [
+      "python3",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "F",
+      "ops/gate_output_doi_chieu_test.py"
+    ],
+    "rc": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "step": "ruff-base",
+    "command": [
+      "python3",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "F",
+      "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/gate_output_doi_chieu_test.base.py"
+    ],
+    "rc": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "step": "readback-1-test-A.log",
+    "status": "passed",
+    "sha256": "b6b2c41f34c374979eeef895ea93818e2fac54b901b0ed25623f63650863dca8",
+    "positive": [
+      "CA: 84/84 dat",
+      "DOT BIEN: 247/247 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT \\(2 dot bien\\)",
+      "TONG: DAT"
+    ]
+  },
+  {
+    "step": "readback-2-test-B.log",
+    "status": "passed",
+    "sha256": "888492225cdc23ae78da92ca7f3bb144bcc8c5ede7726e214150b17762fe2b99",
+    "positive": [
+      "CA: 44/44 dat",
+      "DOT BIEN: 145/145 bi giet dung ly do",
+      "TU KIEM PHAN HANG: DAT \\(2 dot bien\\)",
+      "TONG: DAT"
+    ]
+  },
+  {
+    "step": "readback-3-nguon.log",
+    "status": "passed",
+    "sha256": "8f93199799bc2f1bd56724baa5f6c0bdc51e081583932df1a0b3c8c90a335902",
+    "positive": [
+      "TỔNG: ĐẠT"
+    ]
+  },
+  {
+    "step": "coordinator-nen.selftest.log",
+    "status": "passed",
+    "sha256": "6d2ef4b40366f3c0838f044fa4ec8730915e8a1087a41c3bdeae10d91f7c1e21",
+    "positive": "== tl selftest 1792/1792 ==",
+    "independently_executed_in_this_run": false,
+    "rc": null,
+    "rc_note": "Prompt supplies success marker; raw child rc not stored in log"
+  },
+  {
+    "step": "coordinator-sau.selftest.log",
+    "status": "passed",
+    "sha256": "6b8c72d7c9e1f38fe79c690d1f8f806fbe4404aff124b83ceeb7fb6983f5de58",
+    "positive": "== tl selftest 1792/1792 ==",
+    "independently_executed_in_this_run": false,
+    "rc": null,
+    "rc_note": "Prompt supplies success marker; raw child rc not stored in log"
+  }
+]

@@ -1,0 +1,479 @@
+schema_version: 1
+packet: dot-a-rang
+packet_id: dot-a-rang
+revision: 2
+generation: 2
+role: executor
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+session_id: 274801c9db4d4289a4dcc70d48f79c61
+identity_source: ../run-rw1/274801c9/run.json
+model: KHONG_DO_DUOC
+effort: KHONG_DO_DUOC
+sandbox: workspace-write; approval never; repository .git read-only
+status: needs_followup
+executor_work: rework1 complete on frozen uncommitted bytes; selftest delegated per
+  prompt
+base_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+head_sha: 3db701f19296928b4ba28bc0291e6fe5d6acfeae
+head_tree: 925bb7162956d23cd307b6e24fd2040b748f9281
+candidate_sha: null
+working_tree_hash: 311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c
+working_tree_hash_method: Git SHA-1 tree computed without writing index or object
+  store
+test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+test_blob_oid: 02261ea86a786cc866c1f0a3487140e7ebd5e8ce
+spec_hash: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+spec_source_oid: a1738521ede9591fc01021d64d4e76723249c0b9
+lease_id: dot-a-rang-r2-g2-codex
+authority_evidence: authority-rw1.json
+rework_authority: https://github.com/ducthangho/tra-luat/issues/1569#issuecomment-7616877407
+immutable_acceptance_baseline: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+continuation_base: 3db701f19296928b4ba28bc0291e6fe5d6acfeae
+reviewed_candidate: 3db701f19296928b4ba28bc0291e6fe5d6acfeae
+reviewed_candidate_note: Ứng viên lượt review1 request_changes; không phải bytes rework1
+  đã đo
+changed_paths:
+- ops/gate_output_doi_chieu_test.py
+numstat: "132\t3\tops/gate_output_doi_chieu_test.py"
+patch: dot-a-rang-final.patch
+patch_sha256: 28e77e63ae3c7758109085e18c045f1e475a93fbaa47a63746fc217cc0dc5fe8
+commit_message: COMMIT_MSG.txt
+tests: &id001
+- step: rw1-1-A
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 449.76074314200014
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-1-A.log
+  positive_evidence:
+  - 'TONG: DAT'
+  - 'CA: 84/84 dat'
+  - 'DOT BIEN: 247/247 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: rw1-2-B
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 360.989929673
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-2-B.log
+  positive_evidence:
+  - 'TONG: DAT'
+  - 'CA: 44/44 dat'
+  - 'DOT BIEN: 145/145 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: rw1-3-nguon
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 9.796597108000242
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-3-nguon.log
+  positive_evidence:
+  - ĐẠT ops/land/pr995-wp960-land-evidence.yaml
+  - '  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh
+    chụp base đợt B)'
+  - ĐẠT ops/land/pr997-wp978-land-evidence.yaml
+  - 'land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG
+    ĐO ĐƯỢC · tổng 186'
+  - 'TỔNG: ĐẠT'
+- step: rw1-4-selftest
+  status: not_run
+  rc: null
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  reason: 'prompt.snapshot: không chạy trong sandbox; điều phối đo trên bytes mới
+    ngoài sandbox. Kết quả 1792/1792 cũ chỉ thuộc 76bc4629, không dùng làm pass cho
+    rework1.'
+- step: rw1-5-ruff
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/gate_output_doi_chieu_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 0.029001341999901342
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-5-ruff.log
+  positive_evidence:
+  - All checks passed!
+- step: rw1-6-diff-check
+  command:
+  - git
+  - diff
+  - --check
+  - 5fbf6db
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 0.023953824999807694
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-6-diff-check.log
+  positive_evidence: []
+- step: rw1-6-numstat
+  command:
+  - git
+  - diff
+  - --numstat
+  - 5fbf6db
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 0.020880541000224184
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-6-numstat.log
+  positive_evidence:
+  - "132\t3\tops/gate_output_doi_chieu_test.py"
+- step: rw1-8-base
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-timing-base
+  rc: 0
+  status: passed
+  seconds: 485.1093007669997
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-8-base.log
+  positive_evidence:
+  - 'TONG: DAT'
+  - 'CA: 82/82 dat'
+  - 'DOT BIEN: 247/247 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: rw1-8-head
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-timing-head
+  rc: 0
+  status: passed
+  seconds: 509.72627682300026
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-8-head.log
+  positive_evidence:
+  - 'TONG: DAT'
+  - 'CA: 84/84 dat'
+  - 'DOT BIEN: 247/247 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: rw1-8-timing
+  status: passed
+  rc: 0
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  base: 485.1093007669997
+  head: 509.72627682300026
+  delta: 24.616976056000567
+  samples: 1
+  order: &id002
+  - base
+  - head
+  authority: prompt.snapshot cho một cặp base/head
+- step: rw1-7-luat9
+  command:
+  - python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - do
+  - ops/gate_output_doi_chieu.py
+  - ops/gate_output_doi_chieu_test.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/spec/dot-a-rang-r2.kho-A.jsonl
+  - --thu-muc-ra
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head-rw1
+  - --song-song
+  - '4'
+  cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo
+  rc: 0
+  status: passed
+  seconds: 6006.1364016
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  measured_test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1-7-luat9.log
+  positive_evidence:
+  - 'SONG kho:identity_285_19 '
+  - 'SONG kho:identity_85_11 '
+  - 'SONG kho:r11_consumer_ascii_conclusion '
+  - TONG 1062 · GIET 1035 · SONG_SACH 27 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0
+  - 'HOAN_TAT neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+    "goc": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf", "kho":
+    "191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740", "manifest":
+    "2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9", "python":
+    "3.13.18", "test": "7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162"}'
+rework1:
+  test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+  numstat: "132\t3\tops/gate_output_doi_chieu_test.py"
+  steps: *id001
+  classes:
+  - class_slug: nghiem-thu-khong-co-lap-chot-dich
+    findings:
+    - F1.1
+    - F1.2
+    - F1.3
+    paths:
+    - A1
+    - A2
+    - A3
+    - A4
+    - A5
+    - A6
+    - A7
+    - A8
+    - A9
+    - A10
+    - A11
+    - A12
+    - A13
+    - A14
+    - A15
+    - A16
+    - A17
+    - A18
+    executor_result: Các phép đóng đã đạt; chờ reviewer độc lập xác nhận
+  - class_slug: vo-can-doi-thanh-tin-hieu-chot
+    findings:
+    - F2.1
+    - F2.2
+    paths:
+    - B1
+    - B2
+    - B3
+    - B4
+    - B5
+    - B6
+    executor_result: Các phép đóng đã đạt; chờ reviewer độc lập xác nhận
+  inventory: rework1-lop.md
+  counterexamples: rework1-phan-chung.json
+  counterexample_log: rework1-phan-chung.txt
+  counterexample_script: rework1-do-phan-chung.py
+  counterexample_counts:
+    '0': 5
+    '3': 41
+    '4': 16
+  q: rework1-Q.json
+  law9:
+    base: &id003
+      cong_cu: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+      test: ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688
+      goc: 4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf
+      manifest: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+      python: 3.13.18
+      kho: 191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740
+    head: &id004
+      cong_cu: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+      test: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+      goc: 4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf
+      manifest: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+      python: 3.13.18
+      kho: 191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740
+    counts: &id005
+      GIET: 1035
+      SONG: 27
+    transitions: &id006
+      GIET -> GIET: 1032
+      SONG -> SONG: 27
+      SONG -> GIET: 2
+      VO_CAN -> GIET: 1
+    regressions: 0
+    inventory:
+      GIET: 3
+      TUONG_DUONG: 27
+      pending: 0
+  timing:
+    step: rw1-8-timing
+    status: passed
+    rc: 0
+    test_sha256: 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162
+    base: 485.1093007669997
+    head: 509.72627682300026
+    delta: 24.616976056000567
+    samples: 1
+    order: *id002
+    authority: prompt.snapshot cho một cặp base/head
+  previous_handoff: handoff-before-rework1.yaml
+hint_provenance:
+- finding_id: F1.1/F1.2/F1.3/F2.1/F2.2
+  reviewer: claude
+  source: review1/goi-y-r1.patch
+  source_sha256: a973a546e50e9e095d053a08596bd70936b384fcfe2ab9debf5eedb3eae2199b
+  paths:
+  - ops/gate_output_doi_chieu_test.py
+  hunks:
+  - Q5, Q3-gan-lai, doi_ca count/filter, G outside try, narrow exceptions
+  da_tai_dan_xuat: true
+  additional_changes: Q3-hai-gan, Q6-lap-dac-ta và chuyển đọc/parse ra ngoài try để
+    cả ValueError/TypeError vô can ra rc4
+equivalence:
+  status: retained
+  count: 27
+  scope: caller thực của kho r2; không mọi đối tượng Python tuỳ ý
+  evidence:
+  - bang-30-id.md
+  - lap-luan-r2.json
+  - tuong-duong-r2.json
+  - tuong-duong-doi-chung-r2.json
+  - sentinel-r2.json
+  - proof-types-r2.json
+  - callers-r2-run3.txt
+  reason: Module và caller không đổi; luật 9 mới xác nhận cùng 27 SONG
+selftest:
+  status: not_run
+  reason: prompt.snapshot cấm chạy trong sandbox, điều phối đo ngoài sandbox
+  historical_evidence:
+    sandbox_status: failed
+    sandbox_rc: 1
+    base: 1776/1792
+    head: 1776/1792
+    delta: 0
+    coordinator_reported_status: passed
+    coordinator_base: 1792/1792
+    coordinator_head: 1792/1792
+    coordinator_raw_rc: null
+    coordinator_source: selftest-dieu-phoi/nen.selftest.log and sau.selftest.log;
+      supplied prompt run3
+    disposition: Continue per explicit run3 instruction; preserve failed sandbox status
+  historical_scope: 76bc4629…; không phải pass của bytes rework1
+limits:
+- Windows required theo review1; not_run tại đây, điều phối thực hiện tập trung.
+- GitHub CI not_run; executor không được gọi workflow.
+- Selftest bytes mới not_run, thuộc phiên điều phối ngoài sandbox.
+- Admission trên candidate đã commit not_measured; chưa có commit rework1.
+- 66 KHONG_AP_DUNG ngoài phạm vi packet.
+- 62 phản chứng hữu hạn không thay review độc lập; mục bỏ sót vẫn là finding.
+- Model/effort phục vụ và mã thoát cuối launcher không đo được từ lượt đang chạy.
+remaining_work:
+- Điều phối kiểm sha256, commit đúng bytes rồi neo exact SHA/tree.
+- Điều phối đo selftest ngoài sandbox và các gate trên SHA mới.
+- Reviewer Claude độc lập xác nhận hai lớp và review trên SHA mới; hiện đã dùng 1/4
+  lời gọi.
+- Điều phối xử lý Windows/CI/audit/approval theo authority riêng.
+next_role: reviewer
+manual_next_action: Kiểm hash, commit hộ đúng bytes, đo ngoài sandbox và gọi review
+  độc lập.
+copyable_prompt: 'Packet dot-a-rang r2 g2 #1569 rework1: kiểm test sha256 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162,
+  commit hộ đúng một tệp ops/gate_output_doi_chieu_test.py, ghi exact SHA/tree, đo
+  selftest ngoài sandbox và các gate của đặc tả; reviewer Claude session mới chỉ đọc
+  diff từ 5fbf6db913338ea02f50a6222e8cc1ab926e3b80, xác minh F1.1–F2.2 cùng rework1-lop.md/rework1-phan-chung.txt;
+  không dùng verdict cũ cho SHA mới.'
+committed: false
+pushed: false
+pr_opened: false
+workflow_dispatched: false
+bundle_created: false
+created_at: '2026-12-11T12:21:10.442551+00:00'
+law9:
+  base: *id003
+  head: *id004
+  counts: *id005
+  transitions: *id006
+  regressions: 0
+  inventory_disposition:
+    TUONG_DUONG: 27
+    GIET: 3
+  pending_decision: 0
+findings:
+- finding_id: F1.1
+  executor_result: Đã sửa và đo phản chứng; chờ reviewer độc lập xác nhận
+  evidence: rework1-phan-chung.txt
+- finding_id: F1.2
+  executor_result: Đã sửa và đo phản chứng; chờ reviewer độc lập xác nhận
+  evidence: rework1-phan-chung.txt
+- finding_id: F1.3
+  executor_result: Đã sửa và đo phản chứng; chờ reviewer độc lập xác nhận
+  evidence: rework1-phan-chung.txt
+- finding_id: F2.1
+  executor_result: Đã sửa và đo phản chứng; chờ reviewer độc lập xác nhận
+  evidence: rework1-phan-chung.txt
+- finding_id: F2.2
+  executor_result: Đã sửa và đo phản chứng; chờ reviewer độc lập xác nhận
+  evidence: rework1-phan-chung.txt
+artifacts:
+- path: dot-a-rang-final.patch
+  sha256: 28e77e63ae3c7758109085e18c045f1e475a93fbaa47a63746fc217cc0dc5fe8
+  size: 10156
+- path: COMMIT_MSG.txt
+  sha256: bbd5eca63138375a1d119a2a6b2cc79bba2f8e6fb175eaaf6895082b2e34943c
+  size: 848
+- path: bang-30-id.md
+  sha256: b33b0bd5f92b533f792f3476c3b6ae17b104a4df31e94b33cdd39c9f10fb366a
+  size: 17483
+- path: bang-nghia-vu.md
+  sha256: d1a88f924eeb4d093dd74182e4226fa2adc81052bf6a9cd364df64c4ada7f6bc
+  size: 2897
+- path: authority-rw1.json
+  sha256: db9a4927e4d156ffc9f47ccbaf6561dd1ae3ab31f1ee2096f124cb75063993f5
+  size: 245244
+- path: rework1-preflight.json
+  sha256: 08f9eaa9f8647f572c80b55a3bf25ad6368440b3be375e7c66270dd3cbf55d03
+  size: 552
+- path: rework1-lop.md
+  sha256: 0bef6aa8a42f4aca4fca1f19c0cd8acbc3ad75fe9eebd0e26498cc6cfa60c7db
+  size: 6261
+- path: rework1-phan-chung.txt
+  sha256: 3186a12627c34b43a5282d1cdd9b4950b3e26154bd0d516c474d793148bc6fba
+  size: 35576
+- path: rework1-phan-chung.json
+  sha256: bb0ce500c9b3ee4547d6a656a55fa4e9070f11c78b720234b2245b1923a58c5b
+  size: 34962
+- path: rework1-do-phan-chung.py
+  sha256: a6195f54e9e1bef1a1582ca29bdf8f2b1fe587083bba4a7acd7d5fdfb5c6e489
+  size: 7907
+- path: rework1-Q.json
+  sha256: f7318934c0c3021dc548764bc21bec6a7b5725f9a5ebceb9537f6db9c9231185
+  size: 7656
+- path: rework1-do-Q.py
+  sha256: 68c8f7762eeabe159451cc9175ab3876d15f37ab2d75fa3c3c74c6784d544ecc
+  size: 1103
+- path: rework1-nghiem-thu.txt
+  sha256: 816884e299f849e248b66a0f73beb7b0a09e9108585525358a013c01beaddfeb
+  size: 41570
+- path: rework1-nghiem-thu.json
+  sha256: ccabb5980f9b40bbb65c6a9c41049e8188b5b0f53fdcd09eaba7a8d6f2ac7f47
+  size: 42240
+- path: rework1-nghiem-thu.py
+  sha256: 787b3a00235880bb9509212c984f449c0f877d7fa2a35b872aab31595069c512
+  size: 3962
+- path: rework1-chuyen-hang.json
+  sha256: ff93134652aaafb7046260d260760133d55a20e6135c02038321569798983be9
+  size: 280037
+- path: rework1-chuyen-hang.tsv
+  sha256: 840df49b5659530221d281974e0ab8bf714b11f00373327707be6dcdb0cb9e9b
+  size: 54055
+- path: dau-head-rw1/kq.jsonl
+  sha256: 3febba93362675dfc21e9039ac09b9062a9ffdfca46bda95fa9f3321a11e4b52
+  size: 403678
+- path: dau-head-rw1/tat_ca.jsonl
+  sha256: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+  size: 24566032

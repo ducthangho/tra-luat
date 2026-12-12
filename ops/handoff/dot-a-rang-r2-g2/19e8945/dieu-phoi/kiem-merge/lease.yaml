@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1569
+packet_id: dot-a-rang
+packet_slug: DOT-A-RANG
+revision: 2
+generation: 2
+lease_id: dot-a-rang-r2-g2-codex
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'Lease g1 (dot-a-rang-r1-g1-claude) het han 2026-11-29T02:25:00Z nen KHONG viet bia mo vao no; ai-dang-giu NGUOI_GIU 0 cho ca hai tep cap A luc 2026-12-11T01:4xZ (clone moi, 484/484 nhanh).'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1569#issuecomment-7607700193
+authority_url: https://github.com/ducthangho/tra-luat/issues/1569#issuecomment-7607700193
+authority_ghi_chu: 'Chu kho go "Tiep tuc #1569 di" va chon executor Codex, reviewer Claude, dua ung vien bed77bf lam tu lieu (ghi ho ADR-0067)'
+authority_caveat: 'Ghi ho quyet dinh chu kho qua app claude; loi chu kho trong phien session_015Gtxraj8uybNKhrrYZSKtB'
+recorded_by: claude_code_session_015Gtxraj8uybNKhrrYZSKtB
+recorder_is_dispatcher: true
+recorder_ghi_chu: 'Phien dieu phoi cua packet nay: soan dac ta, cap lease, goi executor Codex va reviewer Claude; KHONG viet ma cua packet.'
+executor_session: 'codex exec do phien dieu phoi goi qua launcher.py run trong container Linux cua phien dieu phoi; run.json ghi vao handoff'
+executor_ghi_chu: 'R4-01 (hang nam bo doi so doc lap) va phan hang 30 dot bien khong bi giet cua cap A tren master sau wp1553 r3'
+leased_at_utc: '2026-12-11T03:35:00Z'
+heartbeat_at: '2026-12-11T03:35:00Z'
+lease_until: '2026-12-13T03:35:00Z'
+lease_expires_at_utc: '2026-12-13T03:35:00Z'
+max_lease_hours: 48
+role: executor
+provider: openai_codex
+executor: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+environment: remote
+operating_system: Linux
+shell: bash
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'tep la bo test cua module cong land dot A; pham_vi_e khai E1-E5 khong (chi sua tep test)'
+assurance_target: delegated_audited
+assurance_ghi_chu: 'Review Claude offline doc lap, khac provider voi executor (§8.3); audit uy quyen ADR-0067 truoc merge; thay cham E4/E5 thi hoi chu kho'
+reviewer: claude
+reviewer_provider: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+reviewer_independence: 'Claude CLI tien trinh moi do phien dieu phoi goi qua launcher.py run, chi doc tren exact head; executor KHONG tu review'
+spec_path: ops/specs/dot-a-rang-r2.md
+spec_ref: refs/heads/ops/dot-a-rang-r2-lease@a1738521ede9591fc01021d64d4e76723249c0b9
+spec_source_oid: a1738521ede9591fc01021d64d4e76723249c0b9
+spec_blob: b99bbc268d64b5c5feeffea17f56c1729093349f
+spec_hash: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+spec_sha256: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+spec_ref_ghi_chu: 'dac ta nam tren nhanh ops/dot-a-rang-r2-lease, chua vao master; thu dinh danh tep la BAM, khong phai ten nhanh'
+branch: codex/dot-a-rang-r2-g2
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+start_from_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+reviewed_sha_required: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+write_set:
+- ops/gate_output_doi_chieu_test.py
+write_set_hash: 334410eaf9b8185c5fc3bd9de24e32146a93276a5687b377cf961f0fd9129e92
+write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
+write_set_ghi_chu: 'Dung mot tep test theo muc 7 cua dac ta; khong sua module san pham'
+closure_status: 'Da quet ai-dang-giu NGUOI_GIU 0 truoc khi dang'
+tran_kich_thuoc: '<= 1 tep / <= 300 dong them, do git diff --numstat 5fbf6db...<head>; vuot => DUNG truoc review (E2)'
+tran_loi_goi_codex: '0 loi goi Codex review (executor la Codex); tran review cua packet 4 loi goi reviewer Claude, luot bi cat van tinh; cham tran ma chua approve => dung, hoi E2'
+review_calls_limit: 4
+inference_calls_limit: 0
+windows: 'ADR-0060 M3 phan loai khi review ma theo dong them that; neu required => Windows LOCAL tap trung do phien dieu phoi chay tren base va head'
+coordination_paths:
+- ops/leases/dot-a-rang-r2-g2-codex.yaml
+- ops/specs/dot-a-rang-r2.md
+- ops/specs/dot-a-rang-r2.ton-kho.tsv
+- ops/specs/dot-a-rang-r2.kho-A.jsonl
+run_minutes: 2880
+heartbeat_required_minutes: 360
+review_sla_minutes: 240
+prohibited_actions:
+- LIVE
+- edit_real_credential
+- self_review
+- self_approve
+- merge
+- land
+- push_truoc_review_approve
+- write_outside_effective_write_set
+- workflow_dispatch
+- sua_ci_yml
+land_authority_note: 'audit uy quyen ADR-0067 tren exact head truoc merge; dieu phoi merge khi kiem-merge rc=0 va chu kho duyet M7 neo dung SHA'

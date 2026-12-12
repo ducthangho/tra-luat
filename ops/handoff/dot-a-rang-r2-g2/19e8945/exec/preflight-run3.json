@@ -1,0 +1,8 @@
+{
+  "time": "2026-12-11T04:26:46.859891+00:00",
+  "authority": "authority-run3.json",
+  "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+  "apply_rc": 0,
+  "status": " M ops/gate_output_doi_chieu_test.py\n",
+  "numstat": "122\t3\tops/gate_output_doi_chieu_test.py\n"
+}

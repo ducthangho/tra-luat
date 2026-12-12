@@ -1,0 +1,10 @@
+2026-12-12T00:58:49.8304131Z lay khoa
+2026-12-12T00:58:53.5013127Z nen head=5fbf6db913338ea02f50a6222e8cc1ab926e3b80 sach=0
+2026-12-12T01:12:27.7419567Z nen A rc=0 giay=814.2 :: WAVE C: ID 14 ┬╖ CA 14/14 ┬╖ DOT BIEN 15/15 | TONG: DAT | CA: 82/82 dat | DOT BIEN: 247/247 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT
+2026-12-12T01:24:20.3826721Z nen B rc=0 giay=712.6 :: WAVE C: ID 12 ┬╖ CA 12/12 ┬╖ DOT BIEN 14/14 | TONG: DAT | CA: 44/44 dat | DOT BIEN: 145/145 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT
+2026-12-12T01:24:32.2598287Z nen nguon rc=0 giay=11.2 :: ─Éß║áT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml | ─Éß║áT ops/land/pr995-wp960-land-evidence.yaml |   ghi ch├║ ops/land/pr997-wp978-land-evidence.yaml: L8 miß╗àn trß╗½ (b─âm khß╗¢p ß║únh chß╗Ñp base ─æß╗út B) | ─Éß║áT ops/land/pr997-wp978-land-evidence.yaml | land_evidence_nguon: 161 ─Éß║áT ┬╖ 25/28 miß╗àn trß╗½ (b─âm khß╗¢p) ┬╖ 0 vi phß║ím ┬╖ 0 KH├öNG ─ÉO ─É╞»ß╗óC ┬╖ tß╗òng 186 | Tß╗öNG: ─Éß║áT
+2026-12-12T01:24:33.6224805Z sau head=19e8945af39dd76c15d8f90ef898fd5ba3559fb0 sach=0
+2026-12-12T01:36:47.9671536Z sau A rc=0 giay=734.3 :: WAVE C: ID 14 ┬╖ CA 14/14 ┬╖ DOT BIEN 15/15 | TONG: DAT | CA: 84/84 dat | DOT BIEN: 247/247 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT
+2026-12-12T01:48:13.2546491Z sau B rc=0 giay=685.3 :: WAVE C: ID 12 ┬╖ CA 12/12 ┬╖ DOT BIEN 14/14 | TONG: DAT | CA: 44/44 dat | DOT BIEN: 145/145 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT
+2026-12-12T01:48:23.2990947Z sau nguon rc=0 giay=10 :: ─Éß║áT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml | ─Éß║áT ops/land/pr995-wp960-land-evidence.yaml |   ghi ch├║ ops/land/pr997-wp978-land-evidence.yaml: L8 miß╗àn trß╗½ (b─âm khß╗¢p ß║únh chß╗Ñp base ─æß╗út B) | ─Éß║áT ops/land/pr997-wp978-land-evidence.yaml | land_evidence_nguon: 161 ─Éß║áT ┬╖ 25/28 miß╗àn trß╗½ (b─âm khß╗¢p) ┬╖ 0 vi phß║ím ┬╖ 0 KH├öNG ─ÉO ─É╞»ß╗óC ┬╖ tß╗òng 186 | Tß╗öNG: ─Éß║áT
+2026-12-12T01:48:24.0939075Z nha khoa; XONG

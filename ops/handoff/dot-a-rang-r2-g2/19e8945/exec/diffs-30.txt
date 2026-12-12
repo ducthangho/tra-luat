@@ -1,0 +1,269 @@
+j1:_la_so:96:11
+--- 
++++ 
+@@ -84,3 +84,3 @@
+ def _la_so(x):
+-    return type(x) is int
++    return type(x) == int
+ 
+
+j1:_kiem_tep:185:7
+--- 
++++ 
+@@ -164,3 +164,3 @@
+     d, ly = doc_danh_gia(byte)
+-    if d is None:
++    if d == None:
+         return ('not_measured', ly)
+
+k3:_kiem_tep:187:7
+--- 
++++ 
+@@ -166,3 +166,3 @@
+         return ('not_measured', ly)
+-    if d['bo_sinh'] not in BO_SINH:
++    if not any((_p_ in d['bo_sinh'] for _p_ in BO_SINH)):
+         return ('not_measured', ['bo_sinh_la'])
+
+j1:_kiem_tep:190:7
+--- 
++++ 
+@@ -169,3 +169,3 @@
+     y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+-    if y is None:
++    if y == None:
+         return ('not_measured', ly)
+
+j1:_kiem_tep:221:11
+--- 
++++ 
+@@ -195,3 +195,3 @@
+     for k, j in sorted(d['jobs'].items()):
+-        if (q := P.get(k)) is None:
++        if (q := P.get(k)) == None:
+             continue
+
+j1:kiem_mien:340:25
+--- 
++++ 
+@@ -304,3 +304,3 @@
+         return ['os']
+-    if m[1] != head if head is not None else m[1] not in gia_tri:
++    if m[1] != head if head != None else m[1] not in gia_tri:
+         return ['sha']
+
+j1:kiem_ho_so:349:11
+--- 
++++ 
+@@ -312,3 +312,3 @@
+     for duong, v in loi_khai(du_lieu):
+-        if (tk := token(v)) is None:
++        if (tk := token(v)) == None:
+             vp.append(f'{duong}: dinh_dang_loi_khai')
+
+i7:doc_danh_gia:77:16
+--- 
++++ 
+@@ -66,3 +66,3 @@
+             continue
+-        if (j := RE_JOB.fullmatch(d)):
++        if (j := RE_JOB.match(d)):
+             if int(j[1]) in kq['jobs'] or int(j[1]) in kq['skip']:
+
+g:_thu_muc_dung_ten:309:52
+--- 
++++ 
+@@ -274,3 +274,3 @@
+     p = Path(thu_muc)
+-    return p if _ten(p.parent).get(p.name) else p / '\x00'
++    return p if _ten(p.parent).get(p.name) else p / '\x00~'
+ 
+
+e:error:393:25
+--- 
++++ 
+@@ -355,3 +355,3 @@
+         print(f'LỖI THAM SỐ: {message}', file=sys.stderr)
+-        raise SystemExit(2)
++        raise SystemExit(3)
+ 
+
+k3:_kiem_tep:203:75
+--- 
++++ 
+@@ -180,3 +180,3 @@
+             ly.append('v4_khong_co_nguon_ci')
+-        elif not isinstance((phu := dg.get('ci_provenance_sha256')), str) or phu not in BO_SINH_V4_PHU:
++        elif not isinstance((phu := dg.get('ci_provenance_sha256')), str) or not any((_p_ in phu for _p_ in BO_SINH_V4_PHU)):
+             ly.append('v4_phu_thuoc_la')
+
+j1:kiem_ho_so:363:19
+--- 
++++ 
+@@ -326,3 +326,3 @@
+             for t in teps:
+-                if (p := _tep_trong(thu_muc, t)) is None:
++                if (p := _tep_trong(thu_muc, t)) == None:
+                     vp.append(f'{duong}: tep_danh_gia_khong_hop_le:{t}')
+
+j1:kiem_v4:384:51
+--- 
++++ 
+@@ -346,3 +346,3 @@
+             p = _tep_trong(thu_muc, t)
+-            d, _ = doc_danh_gia(p.read_bytes()) if p is not None else (None, [])
++            d, _ = doc_danh_gia(p.read_bytes()) if p != None else (None, [])
+             if d is None or BO_SINH.get(d['bo_sinh']) != 'v4':
+
+j1:kiem_v4:385:15
+--- 
++++ 
+@@ -347,3 +347,3 @@
+             d, _ = doc_danh_gia(p.read_bytes()) if p is not None else (None, [])
+-            if d is None or BO_SINH.get(d['bo_sinh']) != 'v4':
++            if d == None or BO_SINH.get(d['bo_sinh']) != 'v4':
+                 vp.append(f'{duong}: bo_sinh_cu_sau_cutover:{t}')
+
+j1:doc_danh_gia:83:43
+--- 
++++ 
+@@ -72,3 +72,3 @@
+             ly += ['job_lap'] if int(s[1]) in kq['jobs'] or int(s[1]) in kq['skip'] else []
+-            kq['skip'][int(s[1])] = {'v3': s.re is RE_SKIP_V3}
++            kq['skip'][int(s[1])] = {'v3': s.re == RE_SKIP_V3}
+         elif (mm := RE_MOC.fullmatch(d)):
+
+g:kiem_v4:385:42
+--- 
++++ 
+@@ -347,3 +347,3 @@
+             d, _ = doc_danh_gia(p.read_bytes()) if p is not None else (None, [])
+-            if d is None or BO_SINH.get(d['bo_sinh']) != 'v4':
++            if d is None or BO_SINH.get(d['bo_sinh~']) != 'v4':
+                 vp.append(f'{duong}: bo_sinh_cu_sau_cutover:{t}')
+
+j1:chon_provenance:160:77
+--- 
++++ 
+@@ -142,3 +142,3 @@
+         lk = {t for t in thu + tep if stat.S_ISLNK(m[t].st_mode)}
+-        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) is not None, sep=MODULE_SEP)]
++        ly += ['symlink' for t in sorted(lk) if t.endswith('.yaml') or not symlink_hop_le(g.relative_to(thu_muc).as_posix(), os.readlink(g / t), lambda n: _tep_trong(thu_muc, n) != None, sep=MODULE_SEP)]
+         for p in (g / t for t in sorted(tep) if t.endswith('.yaml') and t not in lk):
+
+h2:BO_SINH
+--- 
++++ 
+@@ -28,3 +28,3 @@
+         _s.reconfigure(encoding='utf-8', errors='backslashreplace')
+-BO_SINH = {'b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd': 'v1', '539fed68fdd6bdeadb3b70b4ce998419b19afc408ba82bc4152b337d28010a24': 'v2', '0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf': 'v3', '1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f': 'v4'}
++BO_SINH = {'b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd': 'v1', '539fed68fdd6bdeadb3b70b4ce998419b19afc408ba82bc4152b337d28010a24': 'v2', '0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf': 'v3', '1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f': 'v4', '~them~': 'v1'}
+ BO_SINH_V4_PHU = {'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd'}
+
+h2:BO_SINH_V4_PHU
+--- 
++++ 
+@@ -29,3 +29,3 @@
+ BO_SINH = {'b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd': 'v1', '539fed68fdd6bdeadb3b70b4ce998419b19afc408ba82bc4152b337d28010a24': 'v2', '0ea9a5e9b5a663ea6050a934b6116b1d8fcc51b23207510fe9cd056342058faf': 'v3', '1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f': 'v4'}
+-BO_SINH_V4_PHU = {'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd'}
++BO_SINH_V4_PHU = {'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd', '~them~'}
+ CHECK_BAT_BUOC_TEN = ('gate (ubuntu-latest)', 'gate-cong-cu-gop (ubuntu-latest)', 'gate-ops (ubuntu-latest)', 'gate-packet-loop (ubuntu-latest)', 'gate-registry (ubuntu-latest)')
+
+h2:PHI_LOI_KHAI
+--- 
++++ 
+@@ -36,3 +36,3 @@
+ RE_MOC = re.compile('MOC_GATE_OUTPUT: (passed|failed|not_measured) \\(([0-9]+)/([0-9]+) job co dau hieu duong\\)')
+-PHI_LOI_KHAI = frozenset({'gateoutputnguon', 'gateoutputnguonvagioihan', 'mocgateoutputrcdisposition'})
++PHI_LOI_KHAI = frozenset({'gateoutputnguon', 'gateoutputnguonvagioihan', 'mocgateoutputrcdisposition', '~them~'})
+ TOKEN = frozenset({'passed', 'measured', 'not_measured', 'failed', 'skipped', 'not_run', 'owner_waived'})
+
+h2:TOKEN
+--- 
++++ 
+@@ -37,3 +37,3 @@
+ PHI_LOI_KHAI = frozenset({'gateoutputnguon', 'gateoutputnguonvagioihan', 'mocgateoutputrcdisposition'})
+-TOKEN = frozenset({'passed', 'measured', 'not_measured', 'failed', 'skipped', 'not_run', 'owner_waived'})
++TOKEN = frozenset({'passed', 'measured', 'not_measured', 'failed', 'skipped', 'not_run', 'owner_waived', '~them~'})
+ RE_TOKEN = re.compile('[ \\t]*([a-z_]+)(?=$|[ \\t—\\-:(,.;])')
+
+i4:RE_TOKEN:luong_tu@13 +→*
+--- 
++++ 
+@@ -38,3 +38,3 @@
+ TOKEN = frozenset({'passed', 'measured', 'not_measured', 'failed', 'skipped', 'not_run', 'owner_waived'})
+-RE_TOKEN = re.compile('[ \\t]*([a-z_]+)(?=$|[ \\t—\\-:(,.;])')
++RE_TOKEN = re.compile('[ \\t]*([a-z_]*)(?=$|[ \\t—\\-:(,.;])')
+ RE_TEP_DG = re.compile('[A-Za-z0-9_./-]*danh-gia-gate-output-[0-9]+\\.txt')
+
+kho:identity_126_7
+--- 
++++ 
+@@ -164,3 +164,3 @@
+     d, ly = doc_danh_gia(byte)
+-    if d is None:
++    if d == None:
+         return ('not_measured', ly)
+
+kho:identity_131_7
+--- 
++++ 
+@@ -169,3 +169,3 @@
+     y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+-    if y is None:
++    if y == None:
+         return ('not_measured', ly)
+
+kho:identity_154_11
+--- 
++++ 
+@@ -195,3 +195,3 @@
+     for k, j in sorted(d['jobs'].items()):
+-        if (q := P.get(k)) is None:
++        if (q := P.get(k)) == None:
+             continue
+
+kho:identity_262_25
+--- 
++++ 
+@@ -304,3 +304,3 @@
+         return ['os']
+-    if m[1] != head if head is not None else m[1] not in gia_tri:
++    if m[1] != head if head != None else m[1] not in gia_tri:
+         return ['sha']
+
+kho:identity_271_11
+--- 
++++ 
+@@ -312,3 +312,3 @@
+     for duong, v in loi_khai(du_lieu):
+-        if (tk := token(v)) is None:
++        if (tk := token(v)) == None:
+             vp.append(f'{duong}: dinh_dang_loi_khai')
+
+kho:identity_285_19
+--- 
++++ 
+@@ -326,3 +326,3 @@
+             for t in teps:
+-                if (p := _tep_trong(thu_muc, t)) is None:
++                if (p := _tep_trong(thu_muc, t)) == None:
+                     vp.append(f'{duong}: tep_danh_gia_khong_hop_le:{t}')
+
+kho:identity_85_11
+--- 
++++ 
+@@ -84,3 +84,3 @@
+ def _la_so(x):
+-    return type(x) is int
++    return type(x) == int
+ 
+
+kho:r11_consumer_ascii_conclusion
+--- 
++++ 
+@@ -197,3 +197,3 @@
+             continue
+-        if q.get('name') != j['name'] or q.get('conclusion') != j['conclusion'] or ','.join(q.get('labels') or []) != j['labels']:
++        if q.get('name') != j['name'] or (q.get('conclusion') != j['conclusion'] or not j['conclusion'].isascii()) or ','.join(q.get('labels') or []) != j['labels']:
+             ly.append(f'job_lech:{k}')

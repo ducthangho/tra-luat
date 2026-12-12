@@ -1,0 +1,352 @@
+schema_version: 1
+packet: dot-a-rang
+packet_id: wp1569
+packet_issue: 1569
+revision: 2
+generation: 2
+lease_id: dot-a-rang-r2-g2-codex
+spec_hash: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+spec_source_oid: a1738521ede9591fc01021d64d4e76723249c0b9
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+model_identity: Exact model/effort serving this run not independently measured
+session_id: 3d8623c1
+role: executor
+status: blocked
+reason: Selftest bắt buộc không đạt N/N; cần điều phối xử lý gate/môi trường ngoài
+  phạm vi một tệp test, không tự sửa ngoài write set.
+stop_source: 'AGENTS.md §6: gate thiếu bằng chứng dương; protocol §12 stop condition.
+  Không sửa các module/selftest ngoài write set.'
+base_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+head_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+tree: f69103a3b9c0191da019a5633f68f24e8f6ee2d5
+candidate_sha: null
+tested_sha: null
+test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+working_tree_patch_sha256: b0c0f1a3689871387225c5496e1ca70f7049ef064455e05cc955f960cb2f436e
+numstat: "122\t3\tops/gate_output_doi_chieu_test.py"
+changed_paths:
+- ops/gate_output_doi_chieu_test.py
+commits: []
+tests:
+- step: 1-test-A
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  rc: 0
+  seconds: 423.6249408721924
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/1-test-A.log
+  status: passed
+  positive_evidence:
+  - 'WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15'
+  - 'TONG: DAT'
+  - 'CA: 84/84 dat'
+  - 'DOT BIEN: 247/247 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: 2-test-B
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  rc: 0
+  seconds: 325.14018082618713
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/2-test-B.log
+  status: passed
+  positive_evidence:
+  - 'WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14'
+  - 'TONG: DAT'
+  - 'CA: 44/44 dat'
+  - 'DOT BIEN: 145/145 bi giet dung ly do'
+  - 'TU KIEM PHAN HANG: DAT (2 dot bien)'
+  - 'TONG: DAT'
+- step: 3-nguon
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  rc: 0
+  seconds: 8.759988784790039
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/3-nguon.log
+  status: passed
+  positive_evidence:
+  - ĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml
+  - ĐẠT ops/land/pr995-wp960-land-evidence.yaml
+  - '  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh
+    chụp base đợt B)'
+  - ĐẠT ops/land/pr997-wp978-land-evidence.yaml
+  - 'land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG
+    ĐO ĐƯỢC · tổng 186'
+  - 'TỔNG: ĐẠT'
+- &id001
+  step: 4-selftest
+  command:
+  - python3
+  - scripts/tl.py
+  - --selftest
+  rc: 1
+  seconds: 283.8885655403137
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest.log
+  status: failed
+  positive_evidence:
+  - '  [OK] r1525_llm_khai_niem_tep_docx_cau_truc'
+  - '  [OK] r1604_llm_khai_niem_tu_noi_va_chot_truoc_model'
+  - '  [OK] r1604_llm_khai_niem_so_hieu_nfc'
+  - '  [OK] r380_llm_khai_niem_bien_dau_vao'
+  - '  [OK] wp42_complete_runtime_test_ids_unique'
+  - == tl selftest 1776/1792 ==
+- step: 5-ruff-head
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/gate_output_doi_chieu_test.py
+  rc: 0
+  seconds: 0.041867733001708984
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/5-ruff-head.log
+  status: passed
+  positive_evidence:
+  - All checks passed!
+- step: 6-diff-check
+  command:
+  - git
+  - diff
+  - --check
+  - 5fbf6db
+  rc: 0
+  seconds: 0.01978778839111328
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/6-diff-check.log
+  status: passed
+  positive_evidence: []
+- step: 6-numstat
+  command:
+  - git
+  - diff
+  - --numstat
+  - 5fbf6db
+  rc: 0
+  seconds: 0.019238710403442383
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/6-numstat.log
+  status: passed
+  positive_evidence:
+  - "122\t3\tops/gate_output_doi_chieu_test.py"
+- step: 7-luat9
+  command:
+  - python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - do
+  - ops/gate_output_doi_chieu.py
+  - ops/gate_output_doi_chieu_test.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/spec/dot-a-rang-r2.kho-A.jsonl
+  - --thu-muc-ra
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head
+  - --song-song
+  - '4'
+  rc: null
+  status: not_run
+  reason: Selftest bắt buộc không đạt N/N; cần điều phối xử lý gate/môi trường ngoài
+    phạm vi một tệp test, không tự sửa ngoài write set.
+- step: 8-thoi-gian
+  command: python3 -B ../ra/chay-bo-sung.py (ba cặp base/head xen kẽ)
+  rc: null
+  status: not_run
+  reason: Selftest bắt buộc không đạt N/N; cần điều phối xử lý gate/môi trường ngoài
+    phạm vi một tệp test, không tự sửa ngoài write set.
+selftest_comparison:
+  base:
+    command:
+    - python3
+    - scripts/tl.py
+    - --selftest
+    cwd: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-base
+    rc: 1
+    seconds: 287.0773277282715
+    test_sha256: ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688
+  head: *id001
+  base_failed_ids:
+  - r973_bootstrap_khong_kiem_khoa
+  - r973_bootstrap_ba_trang_thai
+  - r973_bootstrap_require_agent_creds
+  - r973_bootstrap_giu_auth_json_moi_hon
+  - r973_bootstrap_last_refresh_hong_khong_pha
+  - r973_bootstrap_auth_json_nguyen_tu
+  - r973_bootstrap_sai_dinh_dang_khong_nap
+  - r973_bootstrap_khong_export_khong_ghi_gemini
+  - r226_nguong_l2_troi_theo_abbrev_va_ci_ghim
+  - r268_l2_trichotomy_theo_trang_thai_object
+  - wp433_gws_cred_dich_ngoai_kho
+  - wp433_gws_cred_dich_ngoai_kho_b
+  - wp433_gws_cred_no
+  - wp433_gws_cred_win_reparse
+  - wp433_nlm_gws_dich_ngoai_kho
+  - wp727_tl_gws_refresh
+  head_failed_ids:
+  - r973_bootstrap_khong_kiem_khoa
+  - r973_bootstrap_ba_trang_thai
+  - r973_bootstrap_require_agent_creds
+  - r973_bootstrap_giu_auth_json_moi_hon
+  - r973_bootstrap_last_refresh_hong_khong_pha
+  - r973_bootstrap_auth_json_nguyen_tu
+  - r973_bootstrap_sai_dinh_dang_khong_nap
+  - r973_bootstrap_khong_export_khong_ghi_gemini
+  - r226_nguong_l2_troi_theo_abbrev_va_ci_ghim
+  - r268_l2_trichotomy_theo_trang_thai_object
+  - wp433_gws_cred_dich_ngoai_kho
+  - wp433_gws_cred_dich_ngoai_kho_b
+  - wp433_gws_cred_no
+  - wp433_gws_cred_win_reparse
+  - wp433_nlm_gws_dich_ngoai_kho
+  - wp727_tl_gws_refresh
+  added_failures: []
+  removed_failures: []
+  base_summary: == tl selftest 1776/1792 ==
+  head_summary: == tl selftest 1776/1792 ==
+inventory:
+  total: 30
+  confirmed_head_GIET: 0
+  completed_TUONG_DUONG: 0
+  targeted_kill_receipts: 3
+  draft_equivalence_arguments: 27
+  acceptance_pending: 30
+regression_status: not_run
+performance:
+  status: not_run
+  head_single_seconds: 423.6249408721924
+  paired_samples: []
+environment:
+  os: Linux
+  python: 3.13.18
+  core_abbrev: 7
+  shallow: false
+  sandbox: workspace-write; original .git read-only; /tmp/.git empty ancestor present
+artifacts:
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/COMMIT_MSG.txt
+  sha256: 6ff8f5f3c1c249233997ace8d61202e950cbaff9d08b16101fedd3f3a4df000c
+  size: 395
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/bang-30-id.md
+  sha256: 7aa720f9c79e3e373860c30f5bdae00e31f69fc091b033b4719442cbffae4f69
+  size: 18329
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/bang-nghia-vu.md
+  sha256: 596951ad9451cd096a4e84698e0a4506c60a5faba3660d5b9b7b52e96e3bb138
+  size: 2422
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dot-a-rang-final.patch
+  sha256: b0c0f1a3689871387225c5496e1ca70f7049ef064455e05cc955f960cb2f436e
+  size: 9152
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/nghiem-thu.txt
+  sha256: d4067a3b5634967cfda271696bbdb64840862c7f988960e3d676094282d1b5a7
+  size: 5812
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/nghiem-thu.jsonl
+  sha256: b6383ea14d41ff532e94802f82ac8dad655a41538eadf282ae3ca132250c1fec
+  size: 2333
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/selftest-delta.json
+  sha256: 36307b002612aed6cd94ec4d725b9ccc14cd20655e1bddff4fba0caf28265079
+  size: 2242
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest-base.json
+  sha256: 847f3a34ce06d76c7c1f6d34716baac4c2b290e94a26146e5765ac793c0cfb7a
+  size: 325
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest-base.log
+  sha256: ff8fae260aaf01bca7ccc4b5d060811f4608dda2fdf8c5d319b8ad4c14ed6e4d
+  size: 92206
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest.log
+  sha256: 418e486683bba4390f8aaa7dbb777558d720a222a6eee5de42ec82a85d07add7
+  size: 92206
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/selftest-environment-probe.json
+  sha256: 109eda52c302c3efc3dada5cee1cd41bd37eaebd49a13dbaf091edef54faf2d8
+  size: 318
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/preflight.json
+  sha256: 3c241097005b1f2844072ea133c278b5636165484a30ab0a303180eb36f4064d
+  size: 2465
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/phan-chung.json
+  sha256: d637e870b96f1ceb9654d8ed35f39a38727a2fc9a35fcbd965b0d0509d1ba077
+  size: 6202
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-phan-chung.py
+  sha256: 8bc9fe4a540d82e8880e76c8ad76eb5c74c3d121b70d9b402780d1d3ec93de2c
+  size: 1623
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-tuong-duong-r2.py
+  sha256: 461e6789397f4d96bea5d1ce5229beeb23495a08097a9bfc21040eabe0c438af
+  size: 8760
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-sentinel-r2.py
+  sha256: 1299e44606d00fbc7701698f0286d7e88e9426f9533e7a45ffd7c1582fd80480
+  size: 1887
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/sentinel-r2.json
+  sha256: 80990a239f90fa34de138f8ebf0cdc1dc971e929e2ec4a6b53391de4b8599e29
+  size: 69987
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-kieu-r2.py
+  sha256: 572da68eabc76006f8d3a7b6853a7bb3ac81c3fdf1572ff605f932d8a12eded0
+  size: 990
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/proof-types-r2.json
+  sha256: 5de025765341391ce82ad5e428957add1960bb9d7fe6d41e64017d0f76cd0295
+  size: 2536
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/lap-luan-r2.json
+  sha256: ade47a24fa09cdb63e541099093a6c9b969603a7a0fe29e2ddc60369288ba428
+  size: 8723
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/doi-so-base-repr.txt
+  sha256: 163a39930fb93af314af51c7665e86968cb834fdc3029805d071a4a66d7955c3
+  size: 438
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/manifest-30.jsonl
+  sha256: 5136ecd565bfc6681a09d8825f6a2ff8cd9e617d76f9abb7179812d60ada8a23
+  size: 694150
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/tat-ca-base-reconstructed.jsonl
+  sha256: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+  size: 24566032
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/callers-r2.txt
+  sha256: 20be824198a8a8cb96b37253af52073fe31a3971c29b59787f98e4b6c18e116b
+  size: 17303
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/diffs-30.txt
+  sha256: fd84a840966b998ab3cf64d75da6d18bedfd929aac3ecc25a969916909366d97
+  size: 9140
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/clone-pair.json
+  sha256: 95931f5affe6a3c7c2bab1b67702f8df0a4f6c6ce9c4a17a64112a3cc9f3ddfd
+  size: 2521
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/chay-nghiem-thu.py
+  sha256: 9449e98b9afc0f97e080fcc7d980c9d2b5af1a64058161664945bf0bda5f7eb2
+  size: 1617
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/chay-bo-sung.py
+  sha256: 16071b57a6d39bc29d79d956239b62ed87c9e694882853a21d87809fea4d9b19
+  size: 2944
+commit_message: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/COMMIT_MSG.txt
+next_role: executor
+manual_next_action: Điều phối xử lý gate selftest/môi trường; tái giao run nếu authority
+  còn hiệu lực. Giữ đúng bytes test/patch, không review như ứng viên đã nghiệm thu.
+remaining_work:
+- Selftest đạt N/N trong môi trường hợp lệ; giữ kết quả đỏ của run này.
+- Chạy luật 9 do đầy đủ trên final working bytes, so đủ 1062 ID và 0 GIET tụt hạng.
+- Chạy script đo tương đương/đối chứng, hoàn tất bảng 30 ID và bảng chuyển hạng.
+- Ba cặp thời gian base/head xen kẽ, rồi handoff hoàn tất.
+- Điều phối commit hộ đúng bytes và đo lại trên SHA; reviewer Claude độc lập; CI/Windows
+  theo packet.
+copyable_prompt: Nối tiếp dot-a-rang r2/g2 từ /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/handoff.yaml;
+  HEAD nền 5fbf6db913338ea02f50a6222e8cc1ab926e3b80; test working tree sha256 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304;
+  diff +122/-3. A/B/source/ruff/diff đã đạt; selftest đỏ, xem selftest-delta.json.
+  Xử lý môi trường bằng authority phù hợp trước khi tiếp tục. Không sửa ngoài ops/gate_output_doi_chieu_test.py,
+  không commit/push/PR/merge/workflow. Hoàn tất remaining_work và đo exact bytes cuối.
+failure:
+  category: content
+  fingerprint: tl-selftest-16-failures-under-tmp-git
+hint_provenance_note: Áp lại bản vá của chính Executor generation này, xác minh sha256;
+  đọc lại module/caller r2 trước khi dùng lập luận/script g1. Không áp patch reviewer.
+limitations:
+- Chưa hoàn tất packet; không có candidate SHA đã nghiệm thu.
+- Delta selftest bằng 0 nếu đo được không thay nghĩa vụ N/N.
+- Probe /tmp/.git chỉ xác nhận guard thấy tổ tiên này, chưa chứng minh nguyên nhân
+  toàn bộ 16 lỗi.
+- Không có phân hạng luật 9 head, không có kết quả không tụt hạng, chưa có ba cặp
+  thời gian.
+- 27 lập luận tương đương vẫn là dự thảo chưa có phép đo biểu thức đầy đủ.
+timestamp_utc: '2026-12-11T04:15:33.209946+00:00'

@@ -1,0 +1,12 @@
+2026-12-12T00:42:34.0220182Z lay khoa
+2026-12-12T00:42:37.9751841Z nen head=5fbf6db913338ea02f50a6222e8cc1ab926e3b80 sach=0
+2026-12-12T00:55:29.3430660Z LOI: Get-FileHash : The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At C:\tl-win\w1569-015Gtxraj8.ps1:45 char:124
++ ... = $rc; giay = $giay; duoi = $duoi; log_sha256 = (Get-FileHash -Algori ...
++                                                      ~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Get-FileHash:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+2026-12-12T00:55:29.3606761Z nha khoa; XONG

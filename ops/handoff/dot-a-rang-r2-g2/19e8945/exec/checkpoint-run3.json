@@ -1,0 +1,16 @@
+{
+  "packet": "dot-a-rang",
+  "revision": 2,
+  "generation": 2,
+  "run": "9aba7bbc",
+  "utc": "2026-12-11T05:57:36.061566+00:00",
+  "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+  "law9_rc": 0,
+  "law9_status": "HOAN_TAT",
+  "counts": {
+    "GIET": 1035,
+    "SONG": 27
+  },
+  "baseline_cases": 98,
+  "next": "Complete equivalent-expression measurement and timing; then run python3 -B ../ra/hoan-tat-run3.py; do not commit."
+}

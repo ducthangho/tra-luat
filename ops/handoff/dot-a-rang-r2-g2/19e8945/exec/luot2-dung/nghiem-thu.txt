@@ -1,0 +1,150 @@
+Test sha256 cuối: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+HEAD nền: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+Tree nền: f69103a3b9c0191da019a5633f68f24e8f6ee2d5
+Provider openai_codex / execution_surface codex_cli / transport machine
+Working tree chưa commit theo chỉ thị.
+
+python3 -B ops/gate_output_doi_chieu_test.py
+status=passed; rc=0
+WAVE C: ID 14 · CA 14/14 · DOT BIEN 15/15
+TONG: DAT
+CA: 84/84 dat
+DOT BIEN: 247/247 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+
+
+python3 -B ops/land_evidence_nguon_test.py
+status=passed; rc=0
+WAVE C: ID 12 · CA 12/12 · DOT BIEN 14/14
+TONG: DAT
+CA: 44/44 dat
+DOT BIEN: 145/145 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+
+
+python3 -B ops/land_evidence_nguon.py --root .
+status=passed; rc=0
+ĐẠT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml
+ĐẠT ops/land/pr995-wp960-land-evidence.yaml
+  ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)
+ĐẠT ops/land/pr997-wp978-land-evidence.yaml
+land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186
+TỔNG: ĐẠT
+
+
+python3 scripts/tl.py --selftest
+status=failed; rc=1
+  [OK] r1525_llm_khai_niem_tep_docx_cau_truc
+  [OK] r1604_llm_khai_niem_tu_noi_va_chot_truoc_model
+  [OK] r1604_llm_khai_niem_so_hieu_nfc
+  [OK] r380_llm_khai_niem_bien_dau_vao
+  [OK] wp42_complete_runtime_test_ids_unique
+== tl selftest 1776/1792 ==
+
+
+python3 -m ruff check --select F ops/gate_output_doi_chieu_test.py
+status=passed; rc=0
+All checks passed!
+
+
+git diff --check 5fbf6db
+status=passed; rc=0
+
+
+git diff --numstat 5fbf6db
+status=passed; rc=0
+122	3	ops/gate_output_doi_chieu_test.py
+
+
+python3 -B ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/spec/dot-a-rang-r2.kho-A.jsonl --thu-muc-ra /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head --song-song 4
+status=not_run; rc=None
+Selftest bắt buộc không đạt N/N; cần điều phối xử lý gate/môi trường ngoài phạm vi một tệp test, không tự sửa ngoài write set.
+
+python3 -B ../ra/chay-bo-sung.py (ba cặp base/head xen kẽ)
+status=not_run; rc=None
+Selftest bắt buộc không đạt N/N; cần điều phối xử lý gate/môi trường ngoài phạm vi một tệp test, không tự sửa ngoài write set.
+
+Đối chiếu selftest với base:
+{
+  "base": {
+    "command": [
+      "python3",
+      "scripts/tl.py",
+      "--selftest"
+    ],
+    "cwd": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-base",
+    "rc": 1,
+    "seconds": 287.0773277282715,
+    "test_sha256": "ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688"
+  },
+  "head": {
+    "step": "4-selftest",
+    "command": [
+      "python3",
+      "scripts/tl.py",
+      "--selftest"
+    ],
+    "rc": 1,
+    "seconds": 283.8885655403137,
+    "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+    "log": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest.log",
+    "status": "failed",
+    "positive_evidence": [
+      "  [OK] r1525_llm_khai_niem_tep_docx_cau_truc",
+      "  [OK] r1604_llm_khai_niem_tu_noi_va_chot_truoc_model",
+      "  [OK] r1604_llm_khai_niem_so_hieu_nfc",
+      "  [OK] r380_llm_khai_niem_bien_dau_vao",
+      "  [OK] wp42_complete_runtime_test_ids_unique",
+      "== tl selftest 1776/1792 =="
+    ]
+  },
+  "base_failed_ids": [
+    "r973_bootstrap_khong_kiem_khoa",
+    "r973_bootstrap_ba_trang_thai",
+    "r973_bootstrap_require_agent_creds",
+    "r973_bootstrap_giu_auth_json_moi_hon",
+    "r973_bootstrap_last_refresh_hong_khong_pha",
+    "r973_bootstrap_auth_json_nguyen_tu",
+    "r973_bootstrap_sai_dinh_dang_khong_nap",
+    "r973_bootstrap_khong_export_khong_ghi_gemini",
+    "r226_nguong_l2_troi_theo_abbrev_va_ci_ghim",
+    "r268_l2_trichotomy_theo_trang_thai_object",
+    "wp433_gws_cred_dich_ngoai_kho",
+    "wp433_gws_cred_dich_ngoai_kho_b",
+    "wp433_gws_cred_no",
+    "wp433_gws_cred_win_reparse",
+    "wp433_nlm_gws_dich_ngoai_kho",
+    "wp727_tl_gws_refresh"
+  ],
+  "head_failed_ids": [
+    "r973_bootstrap_khong_kiem_khoa",
+    "r973_bootstrap_ba_trang_thai",
+    "r973_bootstrap_require_agent_creds",
+    "r973_bootstrap_giu_auth_json_moi_hon",
+    "r973_bootstrap_last_refresh_hong_khong_pha",
+    "r973_bootstrap_auth_json_nguyen_tu",
+    "r973_bootstrap_sai_dinh_dang_khong_nap",
+    "r973_bootstrap_khong_export_khong_ghi_gemini",
+    "r226_nguong_l2_troi_theo_abbrev_va_ci_ghim",
+    "r268_l2_trichotomy_theo_trang_thai_object",
+    "wp433_gws_cred_dich_ngoai_kho",
+    "wp433_gws_cred_dich_ngoai_kho_b",
+    "wp433_gws_cred_no",
+    "wp433_gws_cred_win_reparse",
+    "wp433_nlm_gws_dich_ngoai_kho",
+    "wp727_tl_gws_refresh"
+  ],
+  "added_failures": [],
+  "removed_failures": [],
+  "base_summary": "== tl selftest 1776/1792 ==",
+  "head_summary": "== tl selftest 1776/1792 =="
+}
+
+Ruff base/head đều rc 0; delta 0.
+Bước 6 dùng working tree so base; base...HEAD rỗng do không commit, không phải diff cần nghiệm thu.
+Các phản chứng riêng: python3 -B ../ra/do-phan-chung.py rc 0; 11/11 Q variants đúng tín hiệu; control a138 rc0, 3 mutants rc3.
+python3 -B ../ra/do-sentinel-r2.py rc0: 160/160 cặp; python3 -B ../ra/do-kieu-r2.py rc0: 13/13 kiểu và 4/4 Path.
+do-tuong-duong-r2.py: chỉ xác minh mọi neo duy nhất và compile, chưa thực thi; không nhận kết luận phép đo.
+CI, Windows, review, commit, push, PR, workflow: not_run.

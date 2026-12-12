@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/tl.py",
+    "--selftest"
+  ],
+  "cwd": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-base",
+  "rc": 1,
+  "seconds": 287.0773277282715,
+  "test_sha256": "ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688"
+}

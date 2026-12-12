@@ -1,0 +1,54 @@
+[
+  {
+    "id": "control",
+    "command": [
+      "python3",
+      "-B",
+      "ops/gate_output_doi_chieu_test.py",
+      "--mot-ca",
+      "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+    ],
+    "rc": 0,
+    "stdout": "\n",
+    "stderr": ""
+  },
+  {
+    "id": "k3:_kiem_tep:203:75",
+    "command": [
+      "python3",
+      "-B",
+      "ops/gate_output_doi_chieu_test.py",
+      "--mot-ca",
+      "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+    ],
+    "rc": 3,
+    "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'prefixc1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+    "stderr": ""
+  },
+  {
+    "id": "g:kiem_v4:385:42",
+    "command": [
+      "python3",
+      "-B",
+      "ops/gate_output_doi_chieu_test.py",
+      "--mot-ca",
+      "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+    ],
+    "rc": 3,
+    "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:L8v4 không được lỗi khoá trên đánh giá hợp lệ: ('bo_sinh~',)\n",
+    "stderr": ""
+  },
+  {
+    "id": "h2:BO_SINH_V4_PHU",
+    "command": [
+      "python3",
+      "-B",
+      "ops/gate_output_doi_chieu_test.py",
+      "--mot-ca",
+      "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+    ],
+    "rc": 3,
+    "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc '~them~': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+    "stderr": ""
+  }
+]

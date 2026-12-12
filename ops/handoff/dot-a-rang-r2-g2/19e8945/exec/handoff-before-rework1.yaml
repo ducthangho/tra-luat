@@ -1,0 +1,372 @@
+schema_version: 1
+packet: dot-a-rang
+packet_id: dot-a-rang
+revision: 2
+generation: 2
+role: executor
+provider: openai_codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+session_id: 9aba7bbc474a4a78bc2545e30155564e
+model: KHONG_DO_DUOC
+effort: KHONG_DO_DUOC
+identity_source: ../run3/9aba7bbc/run.json
+sandbox: workspace-write; approval never; repository .git read-only
+status: needs_followup
+executor_work: complete on frozen uncommitted bytes
+base_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+head_sha: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+head_tree: f69103a3b9c0191da019a5633f68f24e8f6ee2d5
+candidate_sha: null
+working_tree_hash: 925bb7162956d23cd307b6e24fd2040b748f9281
+working_tree_hash_method: Git SHA-1 tree computed from HEAD trees with sole test blob
+  replacement; no objects/index written
+test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+test_blob_oid: c0dabdb923246f5a1dc732e796e7349c987a575e
+spec_hash: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+spec_source_oid: a1738521ede9591fc01021d64d4e76723249c0b9
+lease_id: dot-a-rang-r2-g2-codex
+authority_evidence: authority-run3.json
+immutable_acceptance_baseline: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+continuation_base: 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+reviewed_candidate: null
+changed_paths:
+- ops/gate_output_doi_chieu_test.py
+numstat: "122\t3\tops/gate_output_doi_chieu_test.py"
+patch: dot-a-rang-final.patch
+patch_sha256: b0c0f1a3689871387225c5496e1ca70f7049ef064455e05cc955f960cb2f436e
+commit_message: COMMIT_MSG.txt
+tests:
+- step: 1-test-A
+  command:
+  - python3
+  - -B
+  - ops/gate_output_doi_chieu_test.py
+  rc: 0
+  seconds: 423.6249408721924
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/1-test-A.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 2-test-B
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon_test.py
+  rc: 0
+  seconds: 325.14018082618713
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/2-test-B.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 3-nguon
+  command:
+  - python3
+  - -B
+  - ops/land_evidence_nguon.py
+  - --root
+  - .
+  rc: 0
+  seconds: 8.759988784790039
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/3-nguon.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 4-selftest
+  command:
+  - python3
+  - scripts/tl.py
+  - --selftest
+  rc: 1
+  seconds: 283.8885655403137
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest.log
+  status: failed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 5-ruff-head
+  command:
+  - python3
+  - -m
+  - ruff
+  - check
+  - --select
+  - F
+  - ops/gate_output_doi_chieu_test.py
+  rc: 0
+  seconds: 0.041867733001708984
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/5-ruff-head.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 6-diff-check
+  command:
+  - git
+  - diff
+  - --check
+  - 5fbf6db
+  rc: 0
+  seconds: 0.01978778839111328
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/6-diff-check.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 6-numstat
+  command:
+  - git
+  - diff
+  - --numstat
+  - 5fbf6db
+  rc: 0
+  seconds: 0.019238710403442383
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/6-numstat.log
+  status: passed
+  evidence_origin: run2 3d8623c1; reused exact bytes as authorized in prompt
+- step: 7-luat9
+  command:
+  - python3
+  - -B
+  - ops/reviews/wp1236-r10-soan/quet_dot_bien.py
+  - do
+  - ops/gate_output_doi_chieu.py
+  - ops/gate_output_doi_chieu_test.py
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/spec/dot-a-rang-r2.kho-A.jsonl
+  - --thu-muc-ra
+  - /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head
+  - --song-song
+  - '4'
+  rc: 0
+  seconds: 5389.672341585159
+  test_sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+  log: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/7-luat9.log
+  run: 9aba7bbc
+  status: passed
+  positive: HOAN_TAT; 1062 IDs; 0 LOI_CHAY; 0 regressions
+- step: 8-timing
+  status: passed
+  command: python3 -B ../ra/chay-bo-sung.py (after law9)
+  rc: 0
+  evidence: timing-result.json
+  samples:
+  - pair: 1
+    order:
+    - base
+    - head
+    base: 424.8994062869988
+    head: 429.8503348920003
+    delta: 4.950928605001536
+  - pair: 2
+    order:
+    - head
+    - base
+    base: 427.36409268100033
+    head: 418.26905436999914
+    delta: -9.09503831100119
+  - pair: 3
+    order:
+    - base
+    - head
+    base: 427.81657049500063
+    head: 439.2346264299995
+    delta: 11.418055934998847
+  median_delta: 4.950928605001536
+  max_delta: 11.418055934998847
+law9:
+  base:
+    cong_cu: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+    test: ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688
+    goc: 4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf
+    manifest: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+    python: 3.13.18
+    kho: 191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740
+  head:
+    cong_cu: 1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c
+    test: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+    goc: 4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf
+    manifest: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+    python: 3.13.18
+    kho: 191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740
+  counts:
+    GIET: 1035
+    SONG: 27
+  transitions:
+    GIET -> GIET: 1032
+    SONG -> SONG: 27
+    SONG -> GIET: 2
+    VO_CAN -> GIET: 1
+  regressions: 0
+  inventory_disposition:
+    TUONG_DUONG: 27
+    GIET: 3
+  pending_decision: 0
+equivalence:
+  status: passed
+  evidence:
+  - bang-30-id.md
+  - lap-luan-r2.json
+  - tuong-duong-r2.json
+  - tuong-duong-doi-chung-r2.json
+  - sentinel-r2.json
+  - proof-types-r2.json
+  - callers-r2-run3.txt
+  counterexample_control:
+  - 10
+  - 1
+selftest:
+  sandbox_status: failed
+  sandbox_rc: 1
+  base: 1776/1792
+  head: 1776/1792
+  delta: 0
+  coordinator_reported_status: passed
+  coordinator_base: 1792/1792
+  coordinator_head: 1792/1792
+  coordinator_raw_rc: null
+  coordinator_source: selftest-dieu-phoi/nen.selftest.log and sau.selftest.log; supplied
+    prompt run3
+  disposition: Continue per explicit run3 instruction; preserve failed sandbox status
+limits:
+- Windows native not_run; coordinator/reviewer determines required lane.
+- Full GitHub CI not_run; workflow dispatch forbidden to this executor.
+- Local admission on committed candidate not_measured; coordinator commits identical
+  bytes then measures exact SHA.
+- 66 KHONG_AP_DUNG regression anchors out of scope, retained in dau-head/hoi_quy.jsonl.
+- Finite executable probes supplement proofs over actual caller/type domains; no claim
+  of exhaustive arbitrary Python object space.
+- Serving model/effort and final launcher rc are not measurable from inside active
+  run.
+findings: []
+remaining_work:
+- Coordinator commits exact test bytes after sha256 readback, then remeasures gates
+  on that SHA.
+- Independent Claude review is dispatched by coordinator.
+- Coordinator handles required CI/Windows and later approval/land.
+next_role: reviewer
+manual_next_action: Commit exact bytes, measure on resulting SHA, dispatch independent
+  Claude reviewer. Do not change test bytes while retaining this evidence.
+copyable_prompt: 'Packet dot-a-rang r2 g2 #1569: verify test sha256 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304,
+  commit unchanged sole file ops/gate_output_doi_chieu_test.py, record full SHA/tree,
+  remeasure acceptance, then independent Claude read-only review of diff from 5fbf6db913338ea02f50a6222e8cc1ab926e3b80;
+  spec/lease in authority-run3.json; no executor self-review.'
+committed: false
+pushed: false
+pr_opened: false
+workflow_dispatched: false
+bundle_created: false
+created_at: '2026-12-11T06:42:26.491616+00:00'
+artifacts:
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dot-a-rang-final.patch
+  size: 9152
+  sha256: b0c0f1a3689871387225c5496e1ca70f7049ef064455e05cc955f960cb2f436e
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/COMMIT_MSG.txt
+  size: 395
+  sha256: 6ff8f5f3c1c249233997ace8d61202e950cbaff9d08b16101fedd3f3a4df000c
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/bang-30-id.md
+  size: 17054
+  sha256: 600773f776ed2b5da81b619754cdeb719fddb0abfa4e9f9d06e5a0c38edbd0bb
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/bang-nghia-vu.md
+  size: 2409
+  sha256: 3a12bc30911f89790befa1c112b6c45dd69d64376c837b1ef93cd082bb04de4a
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/nghiem-thu.txt
+  size: 3593
+  sha256: bc977d4fafd25becb45026ab446f4d9078ac59d2cac1f3ba703771949f184862
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/nghiem-thu.jsonl
+  size: 3042
+  sha256: 28a71c976badc494e2c03cf04c030d47aa22041e4e284884cccee43e8e3ad001
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/chuyen-hang-1062.json
+  size: 280037
+  sha256: 98b46da4445c664aa1bd1d18209bc0dd7fa83708a63847a345fbbc6f81d36248
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/chuyen-hang-1062.tsv
+  size: 54055
+  sha256: 840df49b5659530221d281974e0ab8bf714b11f00373327707be6dcdb0cb9e9b
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head/kq.jsonl
+  size: 403678
+  sha256: 0ad90917ca8fc155bf2d4d4c0946954be7a825aca5e0d312f275db844b923039
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head/tat_ca.jsonl
+  size: 24566032
+  sha256: 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head/hoi_quy.jsonl
+  size: 3154136
+  sha256: 0b70478eee3af67f8fb4ec8757050efa5c15a445d4fe5a08c0f5898eba9f1e9b
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/7-luat9.log
+  size: 10139
+  sha256: b7800151f6a71818250c321cecd6b138e5acf7d8f8811e15cad22299b17f3da1
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/tuong-duong-r2.json
+  size: 1994
+  sha256: 9c04ba3d8c241f1145e5e45c274b58f264ec8a42fcb96c99d35c40e7782e6d9a
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/tuong-duong-doi-chung-r2.json
+  size: 1794
+  sha256: 2560b11e170357a6b92ed67e7d071fb6f98ad5c4b8427836e8a16dfb22570f2b
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/proof-types-r2.json
+  size: 2536
+  sha256: 5de025765341391ce82ad5e428957add1960bb9d7fe6d41e64017d0f76cd0295
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/sentinel-r2.json
+  size: 69987
+  sha256: 80990a239f90fa34de138f8ebf0cdc1dc971e929e2ec4a6b53391de4b8599e29
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/phan-chung.json
+  size: 6202
+  sha256: d637e870b96f1ceb9654d8ed35f39a38727a2fc9a35fcbd965b0d0509d1ba077
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-result.json
+  size: 756
+  sha256: 08e3f2832dd495d849855c9f246f851d13efaea6a0c4290087553e61f97e2743
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-samples.json
+  size: 505
+  sha256: 7e701bf36be483990308d10c439c16c7b9d7c0789d8a1253f90b9ee9d70cdfd8
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/bo-sung.jsonl
+  size: 7291
+  sha256: 332e3c2454ea0cd46358f8daec87ca58457e3fcb6de068aff7e920505a8c17f7
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/tail-run3.jsonl
+  size: 1675
+  sha256: 7eedd49b890ac52ab9c013da45c4d87cc2ecad29dd470b15168cb2caffa5f02f
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/authority-run3.json
+  size: 21368
+  sha256: 9e841b21ea1f3539f422aca2ff78ee0848d3a36b8f3c12174aac31f2212c4616
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/preflight-run3.json
+  size: 303
+  sha256: 859760ffb50beb6bd784ebd1e0860d052b14fdf38e72be496a69d78c57d03337
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/kiem-hien-vat-run3.json
+  size: 2551
+  sha256: f438ae121e85e94640ac7d3023efb798da8e14fc73ca27c3d7571d4dcc656ee8
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-tuong-duong-r2.py
+  size: 8760
+  sha256: 461e6789397f4d96bea5d1ce5229beeb23495a08097a9bfc21040eabe0c438af
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-sentinel-r2.py
+  size: 1887
+  sha256: 1299e44606d00fbc7701698f0286d7e88e9426f9533e7a45ffd7c1582fd80480
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-kieu-r2.py
+  size: 990
+  sha256: 572da68eabc76006f8d3a7b6853a7bb3ac81c3fdf1572ff605f932d8a12eded0
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/do-phan-chung.py
+  size: 1623
+  sha256: 8bc9fe4a540d82e8880e76c8ad76eb5c74c3d121b70d9b402780d1d3ec93de2c
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/chay-bo-sung.py
+  size: 2944
+  sha256: 16071b57a6d39bc29d79d956239b62ed87c9e694882853a21d87809fea4d9b19
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/tiep-run3.py
+  size: 1126
+  sha256: 328c0b952388e785473f4e0b43cf0441c4b7e73937ae17b69a0024cb970d78ea
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/sau-luat9-run3.py
+  size: 1307
+  sha256: 0cdbabdcaf12c7c7f980feb4ca9e79781357f641c65a4e5964868b6240214f2f
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/hoan-tat-run3.py
+  size: 17642
+  sha256: 54d8bcd9e9dd0c1e1ce9aa3e5c2b5cc7792cc58c0a14e05c3491c8ff6002a7ad
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/doi-so-base-repr-run3.txt
+  size: 348
+  sha256: 744951cf1c38abd91926de2a140be6efbdcc76c9ca084269431dcaca57f55da4
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/callers-r2-run3.txt
+  size: 48191
+  sha256: b416450e2b24a75bf0ca760edf33e352688a9f37e6cb1d5837344d4fd26b5f54
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/lap-luan-r2.json
+  size: 8642
+  sha256: 081e57817795882009846cc836b6ef1a20af1a0d2a8d0314d5ce3b7ab5110102
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/selftest-delta.json
+  size: 2242
+  sha256: 36307b002612aed6cd94ec4d725b9ccc14cd20655e1bddff4fba0caf28265079
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/selftest-dieu-phoi/nen.selftest.log
+  size: 82659
+  sha256: 6d2ef4b40366f3c0838f044fa4ec8730915e8a1087a41c3bdeae10d91f7c1e21
+- path: /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/selftest-dieu-phoi/sau.selftest.log
+  size: 82533
+  sha256: 6b8c72d7c9e1f38fe79c690d1f8f806fbe4404aff124b83ceeb7fb6983f5de58

@@ -1,0 +1,105 @@
+Packet dot-a-rang r2 g2; test_sha256=76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+BASE=5fbf6db913338ea02f50a6222e8cc1ab926e3b80; HEAD remains base; candidate uncommitted; working_tree=925bb7162956d23cd307b6e24fd2040b748f9281
+Provider openai_codex / codex_cli / machine; Linux Python 3.13.18; core.abbrev=7; full clone.
+Steps 1–4 retained from run2 on identical bytes, authorized by run3 prompt.
+
+1-test-A
+command: python3 -B ops/gate_output_doi_chieu_test.py
+rc=0 status=passed
+TONG: DAT
+CA: 84/84 dat
+DOT BIEN: 247/247 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+
+2-test-B
+command: python3 -B ops/land_evidence_nguon_test.py
+rc=0 status=passed
+TONG: DAT
+CA: 44/44 dat
+DOT BIEN: 145/145 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+
+3-nguon
+command: python3 -B ops/land_evidence_nguon.py --root .
+rc=0 status=passed
+TỔNG: ĐẠT
+
+4-selftest
+command: python3 scripts/tl.py --selftest
+rc=1 status=failed
+== tl selftest 1776/1792 ==
+
+5-ruff-head
+command: python3 -m ruff check --select F ops/gate_output_doi_chieu_test.py
+rc=0 status=passed
+All checks passed!
+
+6-diff-check
+command: git diff --check 5fbf6db
+rc=0 status=passed
+
+
+6-numstat
+command: git diff --numstat 5fbf6db
+rc=0 status=passed
+122	3	ops/gate_output_doi_chieu_test.py
+
+
+7-luat9
+command: python3 -B ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/spec/dot-a-rang-r2.kho-A.jsonl --thu-muc-ra /tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/dau-head --song-song 4
+rc=0 status=passed
+TONG 1062 · GIET 1035 · SONG_SACH 27 · CHI_LOI_VO_CAN 0 · LOI_CHAY 0
+HOAN_TAT neo={"cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c", "goc": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf", "kho": "191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740", "manifest": "2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9", "python": "3.13.18", "test": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304"}
+
+8-timing
+command: python3 -B ../ra/chay-bo-sung.py (after law9)
+rc=0 status=passed
+
+Selftest coordinator: base=1792/1792, head=1792/1792; logs checked; raw process rc unavailable in supplied logs. Sandbox remains failed 1776/1792 rc=1 both sides, 16 same IDs, delta=0. Run3 explicitly instructs continuation.
+
+numstat: 122	3	ops/gate_output_doi_chieu_test.py
+law9 transitions: {('GIET', 'GIET'): 1032, ('SONG', 'SONG'): 27, ('SONG', 'GIET'): 2, ('VO_CAN', 'GIET'): 1}
+GIET regressions=0; inventory 3 GIET + 27 TUONG_DUONG + 0 pending = 30
+
+{
+  "rows": [
+    {
+      "pair": 1,
+      "order": [
+        "base",
+        "head"
+      ],
+      "base": 424.8994062869988,
+      "head": 429.8503348920003,
+      "delta": 4.950928605001536
+    },
+    {
+      "pair": 2,
+      "order": [
+        "head",
+        "base"
+      ],
+      "base": 427.36409268100033,
+      "head": 418.26905436999914,
+      "delta": -9.09503831100119
+    },
+    {
+      "pair": 3,
+      "order": [
+        "base",
+        "head"
+      ],
+      "base": 427.81657049500063,
+      "head": 439.2346264299995,
+      "delta": 11.418055934998847
+    }
+  ],
+  "median_delta": 4.950928605001536,
+  "max_delta": 11.418055934998847,
+  "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+  "passed": true
+}
+
+Per-command probe receipts: tail-run3.jsonl, bo-sung.jsonl, kiem-hien-vat-run3.json.

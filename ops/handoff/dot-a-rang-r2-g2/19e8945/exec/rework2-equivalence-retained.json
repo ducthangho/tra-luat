@@ -1,0 +1,25 @@
+{
+  "reason": "Chỉ tệp test A đổi; module/caller thực đã lập luận r2 giữ đúng bytes base. Giữ 27 lập luận và phép vi sai đã đo; luật 9 trên test mới đo riêng.",
+  "rows": [
+    {
+      "path": "ops/gate_output_doi_chieu.py",
+      "sha256": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf",
+      "equal_to_base": true
+    },
+    {
+      "path": "ops/land_evidence_nguon.py",
+      "sha256": "47db3cf8a776940356bc3497b7f44c1b9d3f573918bf47d8f104fe41852d6691",
+      "equal_to_base": true
+    },
+    {
+      "path": ".claude/dev/packet_loop.py",
+      "sha256": "3e76221805cf530e983ffc80e99260c4f497814d8534627a1abeed7c1a490d76",
+      "equal_to_base": true
+    },
+    {
+      "path": "ops/danh_gia_gate_test.py",
+      "sha256": "1e64593dfe7a616cfc6839831c898ab98f2108a9110a5b67dab0ba31d52c245c",
+      "equal_to_base": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "time": "2026-12-11T10:07:17.885719+00:00",
+  "head": "3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+  "tree": "925bb7162956d23cd307b6e24fd2040b748f9281",
+  "authority": "authority-rw1.json",
+  "rework_authority_comment": 7616877407,
+  "lease_until": "2026-12-13T03:35:00Z",
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "transport": "machine",
+  "review_class": "sensitive",
+  "write_set": [
+    "ops/gate_output_doi_chieu_test.py"
+  ],
+  "inventory_sha256": "e865cc2257bcafbd6bfc033d751ff7d433aabe03b949a04f7dc5363d877be622"
+}

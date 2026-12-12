@@ -1,0 +1,9 @@
+khuc 0 rc=0 01:11:03
+khuc 1 rc=0 01:53:28
+khuc 2 rc=0 02:06:17
+khuc 3 rc=0 02:16:32
+khuc 4 rc=0 02:25:59
+khuc 5 rc=0 02:34:44
+khuc 6 rc=0 02:46:20
+khuc 7 rc=0 03:01:35
+chuoi xong 03:42:27

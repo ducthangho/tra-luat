@@ -1,0 +1,997 @@
+{
+  "test_sha256": "7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162",
+  "rows": [
+    {
+      "id": "control/a135_bo_sinh_dung_mien_dac_ta",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/0/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.8672885509995467
+    },
+    {
+      "id": "control/a136_a135_do_khi_bo_sinh_lech_mien",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/1/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.7265626059997885
+    },
+    {
+      "id": "control/a137_danh_tinh_doi_so_neo_dac_ta",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/2/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 5.8953640440004165
+    },
+    {
+      "id": "control/a138_v4_khoa_bo_sinh_va_phu_thuoc",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/3/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.14562195300004532
+    },
+    {
+      "id": "A1-bo-AST",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/4/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q5-1: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.312178858000152
+    },
+    {
+      "id": "A1-bo-AST-va-len",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/5/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q5-1: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.1934740499991676
+    },
+    {
+      "id": "A2-bo-neo",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/6/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q1-1: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.9859898009999597
+    },
+    {
+      "id": "A3-bo-kiem-hang",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/7/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q3-gan-lai: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.1450908779997917
+    },
+    {
+      "id": "A7-bo-len-hang",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/8/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q6-lap-dac-ta: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 4.475458998999784
+    },
+    {
+      "id": "A8-bo-cap-tap-goi-mong",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/9/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:BO_SINH_MONG bo 5 thanh ban sao bo 2: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.5733478689999174
+    },
+    {
+      "id": "A9-bo-cap-len-goi-mong",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/10/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:BO_SINH_MONG thua ban sao bo 1: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.6123864319997665
+    },
+    {
+      "id": "A4-bo-so-runtime",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/11/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q3-gan-lai: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.481502740999531
+    },
+    {
+      "id": "A5-bo-so-phep-gan",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/12/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q3-hai-gan: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 4.342087749999337
+    },
+    {
+      "id": "A6-cho-doc-dong",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/13/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q3-MONG: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 4.840146884000205
+    },
+    {
+      "id": "A11-so_phan_tu",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/14/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh chi sai o bo 0: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:bộ sinh('', ()) lệch đặc tả: ['cuoi_ngoai_bmp']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.9189868779994868
+    },
+    {
+      "id": "A11-category_vang",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/15/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh bo Mn: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:bộ sinh('—', ()) lệch đặc tả: ['so_phan_tu']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.1921145709993652
+    },
+    {
+      "id": "A11-lap_category",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/16/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh Mn thanh ban sao Mc: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:bộ sinh('—', ()) lệch đặc tả: ['category_vang']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.0960856960000456
+    },
+    {
+      "id": "A11-thuoc_cam",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/17/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh bo loc cam: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:bộ sinh('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()) lệch đặc tả: ['so_phan_tu', 'category_vang']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.0615011330000925
+    },
+    {
+      "id": "A11-tu_0080",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/18/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh Lu thanh ASCII: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.102248230999976
+    },
+    {
+      "id": "A11-cuoi_ngoai_bmp",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/19/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a136_a135_do_khi_bo_sinh_lech_mien"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a136_a135_do_khi_bo_sinh_lech_mien:bộ sinh chi sai o bo 0: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:bộ sinh('', ()) lệch đặc tả: ['so_phan_tu']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.6553576449996399
+    },
+    {
+      "id": "A12-neo-vang",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/20/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q: neo phải duy nhất\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.19938978000027419
+    },
+    {
+      "id": "A12-neo-lap",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/21/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q: neo phải duy nhất\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.20940717600024072
+    },
+    {
+      "id": "A13-doi-ca-khong-sua",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/22/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q: không lời gọi nào của bộ ('—', ()) được sửa\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.2751047829997333
+    },
+    {
+      "id": "A14-caller-khong-so",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/23/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 7.234475543999906
+    },
+    {
+      "id": "A14-lui-bo-loc-cu",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/24/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q: không lời gọi nào của bộ ('—', ()) được sửa\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.3578830040005414
+    },
+    {
+      "id": "A15-am-rc0",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/25/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q1-1: rc=0 \n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.865680820000307
+    },
+    {
+      "id": "A15-am-rc4",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/26/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q1-1: rc=4 HONG:vo_can\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.087186696999197
+    },
+    {
+      "id": "A15-sai-ca",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/27/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q1-1: rc=3 DO:ca_khac:miền đối số lệch đặc tả:\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.2876396559995555
+    },
+    {
+      "id": "A15-sai-menh-de",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/28/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q1-1: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:loi_khac\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 2.3336883110005147
+    },
+    {
+      "id": "A15-duong-rc3",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/29/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q4: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:x\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.4116184889999204
+    },
+    {
+      "id": "A15-duong-co-output",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/30/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q4: rc=0 thua\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.098815678000392
+    },
+    {
+      "id": "A16-v4-True",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/31/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:L8v4 v4=True: ['sai']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11605719700037298
+    },
+    {
+      "id": "A16-v4-False",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/32/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:L8v4 v4=False: ['sai']\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.12912474499989912
+    },
+    {
+      "id": "A17-A18/g:kiem_v4:385:42",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/33/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:L8v4 không được lỗi khoá trên đánh giá hợp lệ: ('bo_sinh~',)\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11143992400047864
+    },
+    {
+      "id": "A17-A18/h2:BO_SINH_V4_PHU",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/34/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc '~them~': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.10867429199970502
+    },
+    {
+      "id": "A17-A18/k3:_kiem_tep:203:75",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/35/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'prefixc1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.17747587600024417
+    },
+    {
+      "id": "A18-C_PHU-trang-thai",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/36/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('passed', []), được ('sai', [])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.14593323899953248
+    },
+    {
+      "id": "A18-C_PHU-ly-do",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/37/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('passed', []), được ('passed', ['sai'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11244274399996357
+    },
+    {
+      "id": "A18-\"~them~\"-trang-thai",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/38/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc '~them~': mong ('not_measured', ['v4_phu_thuoc_la']), được ('sai', ['v4_phu_thuoc_la'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.12477919800039672
+    },
+    {
+      "id": "A18-\"~them~\"-ly-do",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/39/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc '~them~': mong ('not_measured', ['v4_phu_thuoc_la']), được ('not_measured', ['sai'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.15239165000002686
+    },
+    {
+      "id": "A18-\"prefix\" + C_PHU-trang-thai",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/40/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'prefixc1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('not_measured', ['v4_phu_thuoc_la']), được ('sai', ['v4_phu_thuoc_la'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.1252034420003838
+    },
+    {
+      "id": "A18-\"prefix\" + C_PHU-ly-do",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/41/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'prefixc1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('not_measured', ['v4_phu_thuoc_la']), được ('not_measured', ['sai'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.13311037699986628
+    },
+    {
+      "id": "A18-C_PHU + \"suffix\"-trang-thai",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/42/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfdsuffix': mong ('not_measured', ['v4_phu_thuoc_la']), được ('sai', ['v4_phu_thuoc_la'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.13508370100043976
+    },
+    {
+      "id": "A18-C_PHU + \"suffix\"-ly-do",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/43/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfdsuffix': mong ('not_measured', ['v4_phu_thuoc_la']), được ('not_measured', ['sai'])\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.12087444799999503
+    },
+    {
+      "id": "B1-import-KeyError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/44/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a138_v4_khoa_bo_sinh_va_phu_thuoc:KeyError: 'nap module'\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11090310300005513
+    },
+    {
+      "id": "B2-doc-OSError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/45/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:OSError: doc loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.7685791780004365
+    },
+    {
+      "id": "B2-doc-ValueError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/46/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:ValueError: doc loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.828851418999875
+    },
+    {
+      "id": "B2-doc-TypeError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/47/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:TypeError: doc loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.7608259590006128
+    },
+    {
+      "id": "B2-doc-UnicodeDecodeError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/48/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:UnicodeDecodeError: 'utf-8' codec can't decode byte 0x78 in position 0: doc loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.8927431620004427
+    },
+    {
+      "id": "B3-parse-SyntaxError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/49/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:SyntaxError: parse loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.8737303879997853
+    },
+    {
+      "id": "B3-parse-TypeError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/50/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:TypeError: parse loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.9652168889997483
+    },
+    {
+      "id": "B3-parse-ValueError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/51/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:ValueError: parse loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.8818293100002847
+    },
+    {
+      "id": "B4-literal-OSError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/52/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:OSError: literal vo can\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.8272840319996249
+    },
+    {
+      "id": "B4-literal-SyntaxError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/53/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a135_bo_sinh_dung_mien_dac_ta:SyntaxError: literal vo can\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.9535541149998608
+    },
+    {
+      "id": "B4-literal-tu-choi-ValueError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/54/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.7883769239997491
+    },
+    {
+      "id": "B4-literal-tu-choi-TypeError",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/55/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a135_bo_sinh_dung_mien_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.7575120339997738
+    },
+    {
+      "id": "B5-doc",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/56/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a137_danh_tinh_doi_so_neo_dac_ta:OSError: setup loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.18299037600081647
+    },
+    {
+      "id": "B5-compile",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/57/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a137_danh_tinh_doi_so_neo_dac_ta:OSError: setup loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.1184538110001085
+    },
+    {
+      "id": "B6-fixture",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/58/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a138_v4_khoa_bo_sinh_va_phu_thuoc:KeyError: 'fixture loi'\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.12065590499969403
+    },
+    {
+      "id": "B6-ghi-tep",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/59/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a138_v4_khoa_bo_sinh_va_phu_thuoc:OSError: ghi loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11102245399979438
+    },
+    {
+      "id": "B6-ghi-prov",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/60/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a138_v4_khoa_bo_sinh_va_phu_thuoc:OSError: ghi prov loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.11214029299935646
+    },
+    {
+      "id": "B6-kiem-tep",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw1_proof_sng5qr5i/61/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 4,
+      "expected": 4,
+      "stdout": "HONG:a138_v4_khoa_bo_sinh_va_phu_thuoc:KeyError: 'kiem tep loi'\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 0.13710766399981367
+    }
+  ]
+}

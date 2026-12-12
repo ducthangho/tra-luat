@@ -1,0 +1,1063 @@
+id	base	head	ca_giet
+l:module:57:0:body4	GIET	GIET	a123_thu_tu_va_dinh_dang
+l:module:182:0:body2	GIET	GIET	a103_bo_phan_tich
+l:module:182:0:body25	GIET	GIET	a106_danh_tinh_job
+l:module:182:0:body26	GIET	GIET	a123_thu_tu_va_dinh_dang
+l:module:312:0:body8	GIET	GIET	a215_landed_mien_di_dang
+l:module:312:0:body14	GIET	GIET	a122_mien_ma_tran
+a2:doc_danh_gia:64:4	GIET	GIET	a101_sau_fixture_that
+a2:doc_danh_gia:68:4	GIET	GIET	a101_sau_fixture_that
+a2:doc_danh_gia:70:4	GIET	GIET	a101_sau_fixture_that
+c2:doc_danh_gia:92:4	GIET	GIET	a101_sau_fixture_that
+f:doc_danh_gia:92:4	GIET	GIET	a101_sau_fixture_that
+c2:_la_so:96:4	GIET	GIET	a101_sau_fixture_that
+f:_la_so:96:4	GIET	GIET	a101_sau_fixture_that
+a2:symlink_hop_le:114:4	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+a2:symlink_hop_le:117:4	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+c2:symlink_hop_le:119:4	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+f:symlink_hop_le:119:4	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+c2:_ten:142:4	GIET	GIET	a101_sau_fixture_that
+f:_ten:142:4	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:152:4	GIET	GIET	a101_sau_fixture_that
+c2:chon_provenance:171:4	GIET	GIET	a101_sau_fixture_that
+f:chon_provenance:171:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:194:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:210:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:231:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:238:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:240:4	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:242:4	GIET	GIET	a101_sau_fixture_that
+c2:_kiem_tep:246:4	GIET	GIET	a101_sau_fixture_that
+f:_kiem_tep:246:4	GIET	GIET	a101_sau_fixture_that
+c2:_chuan:250:4	GIET	GIET	a210_cli
+f:_chuan:250:4	GIET	GIET	a210_cli
+c2:loi_khai:266:4	GIET	GIET	a210_cli
+f:loi_khai:266:4	GIET	GIET	a210_cli
+c2:token:271:4	GIET	GIET	a202_token
+f:token:271:4	GIET	GIET	a202_token
+c2:tep_danh_gia:275:4	GIET	GIET	a210_cli
+f:tep_danh_gia:275:4	GIET	GIET	a210_cli
+a2:la_landed:281:4	GIET	GIET	a212_landed_khong_loi_khai
+c2:la_landed:287:4	GIET	GIET	a212_landed_khong_loi_khai
+f:la_landed:287:4	GIET	GIET	a212_landed_khong_loi_khai
+a2:_tep_trong:296:4	GIET	GIET	a204_duong_dan
+c2:_tep_trong:302:4	GIET	GIET	a204_duong_dan
+f:_tep_trong:302:4	GIET	GIET	a204_duong_dan
+c2:_thu_muc_dung_ten:309:4	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+f:_thu_muc_dung_ten:309:4	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+a2:kiem_mien:320:4	GIET	GIET	a209_mien
+a2:kiem_mien:326:4	GIET	GIET	a209_mien
+a2:kiem_mien:328:4	GIET	GIET	a209_mien
+a2:kiem_mien:340:4	GIET	GIET	a209_mien
+c2:kiem_mien:342:4	GIET	GIET	a209_mien
+f:kiem_mien:342:4	GIET	GIET	a209_mien
+a2:kiem_ho_so:371:4	GIET	GIET	a203_duong_khong_tep
+c2:kiem_ho_so:373:4	GIET	GIET	a203_duong_khong_tep
+f:kiem_ho_so:373:4	GIET	GIET	a203_duong_khong_tep
+c2:kiem_v4:387:4	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+f:kiem_v4:387:4	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+c2:main:429:4	GIET	GIET	a210_cli
+f:main:429:4	GIET	GIET	a210_cli
+a2:doc_danh_gia:65:8	GIET	GIET	a102_ca_kho_tai_base
+c2:doc_danh_gia:69:8	GIET	GIET	a103_bo_phan_tich
+f:doc_danh_gia:69:8	GIET	GIET	a103_bo_phan_tich
+c2:doc_danh_gia:71:8	GIET	GIET	a103_bo_phan_tich
+f:doc_danh_gia:71:8	GIET	GIET	a103_bo_phan_tich
+a2:doc_danh_gia:77:8	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:88:7	GIET	GIET	a101_sau_fixture_that
+c:doc_danh_gia:89:8	GIET	GIET	a103_bo_phan_tich
+a:_la_so:96:11	GIET	GIET	a101_sau_fixture_that
+j1:_la_so:96:11	SONG	SONG	
+a:symlink_hop_le:108:7	GIET	GIET	a116_yaml_la_trong_thu_muc
+a:symlink_hop_le:110:7	GIET	GIET	w10_module_sep_theo_nguon_dia
+a2:symlink_hop_le:112:4	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:symlink_hop_le:114:7:ve0	GIET	GIET	w11_v_vi_tu_symlink
+b:symlink_hop_le:114:7:ve1	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+c2:symlink_hop_le:115:8	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+f:symlink_hop_le:115:8	GIET	GIET	w11_v_vi_tu_symlink
+b:symlink_hop_le:117:7:ve0	GIET	GIET	w11_v_vi_tu_symlink
+b:symlink_hop_le:117:7:ve1	GIET	GIET	w11_v_vi_tu_symlink
+c2:symlink_hop_le:118:8	GIET	GIET	w11_v_vi_tu_symlink
+f:symlink_hop_le:118:8	GIET	GIET	w11_v_vi_tu_symlink
+c2:_lstat:125:8	GIET	GIET	a101_sau_fixture_that
+f:_lstat:125:8	GIET	GIET	a101_sau_fixture_that
+b:chon_provenance:152:7:ve0	GIET	GIET	a118_k1_k2_quet_he_thong
+b:chon_provenance:152:7:ve1	GIET	GIET	a116_yaml_la_trong_thu_muc
+c2:chon_provenance:153:8	GIET	GIET	a116_yaml_la_trong_thu_muc
+f:chon_provenance:153:8	GIET	GIET	a116_yaml_la_trong_thu_muc
+c:chon_provenance:159:8	GIET	GIET	a112_symlink
+a:chon_provenance:169:7	GIET	GIET	a101_sau_fixture_that
+c2:chon_provenance:170:8	GIET	GIET	a101_sau_fixture_that
+f:chon_provenance:170:8	GIET	GIET	a101_sau_fixture_that
+c2:kiem_tep:177:8	GIET	GIET	a101_sau_fixture_that
+f:kiem_tep:177:8	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:185:7	GIET	GIET	a101_sau_fixture_that
+j1:_kiem_tep:185:7	SONG	SONG	
+c2:_kiem_tep:186:8	GIET	GIET	a103_bo_phan_tich
+f:_kiem_tep:186:8	GIET	GIET	a103_bo_phan_tich
+a:_kiem_tep:187:7	GIET	GIET	a101_sau_fixture_that
+k3:_kiem_tep:187:7	SONG	SONG	
+c2:_kiem_tep:188:8	GIET	GIET	a104_bo_sinh_la
+f:_kiem_tep:188:8	GIET	GIET	a104_bo_sinh_la
+a:_kiem_tep:190:7	GIET	GIET	a101_sau_fixture_that
+j1:_kiem_tep:190:7	SONG	SONG	
+c2:_kiem_tep:191:8	GIET	GIET	a101_sau_fixture_that
+f:_kiem_tep:191:8	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:195:8	GIET	GIET	a108_neo
+a2:_kiem_tep:196:9	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:197:7	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:199:8	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+c:_kiem_tep:207:8	GIET	GIET	a117_loi_duyet_va_job_trung
+c:_kiem_tep:214:8	GIET	GIET	a114_provenance_tu_khai_du
+a:_kiem_tep:215:7	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:216:8	GIET	GIET	a107_tap_job
+a:_kiem_tep:217:7	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:218:8	GIET	GIET	a107_tap_job
+a2:_kiem_tep:219:10	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:223:8	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:226:8	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:228:8	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:230:9	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:232:8	GIET	GIET	a111_skipped_theo_phien_ban
+a2:_kiem_tep:235:13	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:236:7	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:237:8	GIET	GIET	a110_dong_tong
+c2:_kiem_tep:239:8	GIET	GIET	a105_bam_log
+f:_kiem_tep:239:8	GIET	GIET	a105_bam_log
+c2:_kiem_tep:241:8	GIET	GIET	a101_sau_fixture_that
+f:_kiem_tep:241:8	GIET	GIET	a101_sau_fixture_that
+c2:_kiem_tep:243:8	GIET	GIET	a101_sau_fixture_that
+f:_kiem_tep:243:8	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:246:11	GIET	GIET	a101_sau_fixture_that
+g:loi_khai:253:24	GIET	GIET	a201_loi_khai
+a:loi_khai:256:7	GIET	GIET	a210_cli
+a2:loi_khai:259:17	GIET	GIET	a201_loi_khai
+a2:loi_khai:261:8	GIET	GIET	a201_loi_khai
+c:loi_khai:265:8	GIET	GIET	a201_loi_khai
+a2:token:270:8	GIET	GIET	a202_token
+a2:token:271:11	GIET	GIET	a202_token
+a2:tep_danh_gia:275:11	GIET	GIET	a204_duong_dan
+c2:la_landed:282:8	GIET	GIET	a215_landed_mien_di_dang
+f:la_landed:282:8	GIET	GIET	a215_landed_mien_di_dang
+a:la_landed:283:7	GIET	GIET	a210_cli
+b:la_landed:287:11:ve0	GIET	GIET	a212_landed_khong_loi_khai
+b:la_landed:287:11:ve1	GIET	GIET	a212_landed_khong_loi_khai
+b:_tep_trong:296:7:ve0	GIET	GIET	a204_duong_dan
+b:_tep_trong:296:7:ve1	GIET	GIET	a204_duong_dan
+b:_tep_trong:296:7:ve2	GIET	GIET	w09_ho_so_thu_muc_ten_chinh_xac
+b:_tep_trong:296:7:ve3	GIET	GIET	a215_landed_mien_di_dang
+c2:_tep_trong:297:8	GIET	GIET	a204_duong_dan
+a2:_tep_trong:299:8	GIET	GIET	a204_duong_dan
+a2:_tep_trong:302:11	GIET	GIET	a204_duong_dan
+a2:_thu_muc_dung_ten:309:11	GIET	GIET	a204_duong_dan
+a:kiem_mien:314:7	GIET	GIET	a209_mien
+c2:kiem_mien:315:8	GIET	GIET	a209_mien
+f:kiem_mien:315:8	GIET	GIET	a209_mien
+b:kiem_mien:320:7:ve0	GIET	GIET	w23_rb_chua_gan_kiem_mien
+b:kiem_mien:320:7:ve1	GIET	GIET	a209_mien
+c2:kiem_mien:321:8	GIET	GIET	a209_mien
+f:kiem_mien:321:8	GIET	GIET	a209_mien
+b:kiem_mien:326:7:ve0	GIET	GIET	a215_landed_mien_di_dang
+b:kiem_mien:326:7:ve1	GIET	GIET	a209_mien
+c2:kiem_mien:327:8	GIET	GIET	a209_mien
+f:kiem_mien:327:8	GIET	GIET	a209_mien
+c2:kiem_mien:329:8	GIET	GIET	a209_mien
+f:kiem_mien:329:8	GIET	GIET	a209_mien
+a:kiem_mien:331:7	GIET	GIET	a209_mien
+c2:kiem_mien:332:8	GIET	GIET	a209_mien
+f:kiem_mien:332:8	GIET	GIET	a209_mien
+a:kiem_mien:338:7	GIET	GIET	a209_mien
+c2:kiem_mien:339:8	GIET	GIET	a209_mien
+f:kiem_mien:339:8	GIET	GIET	a209_mien
+c2:kiem_mien:341:8	GIET	GIET	a209_mien
+f:kiem_mien:341:8	GIET	GIET	a209_mien
+a2:kiem_ho_so:369:8	GIET	GIET	a212_landed_khong_loi_khai
+b:kiem_ho_so:371:7:ve0	GIET	GIET	a203_duong_khong_tep
+b:kiem_ho_so:371:7:ve1	GIET	GIET	a216_hop_le_theo_token
+c:kiem_ho_so:372:8	GIET	GIET	a212_landed_khong_loi_khai
+a:main:407:7	GIET	GIET	a128_cli_stat
+a2:main:412:8	GIET	GIET	a128_cli_stat
+c2:main:417:8	GIET	GIET	a210_cli
+f:main:417:8	GIET	GIET	a210_cli
+e:main:419:9	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+c2:doc_danh_gia:62:8	GIET	GIET	a103_bo_phan_tich
+f:doc_danh_gia:62:8	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:63:59	GIET	GIET	a101_sau_fixture_that
+c2:doc_danh_gia:66:12	GIET	GIET	a103_bo_phan_tich
+f:doc_danh_gia:66:12	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:72:10	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:72:28	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:72:50	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:72:64	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:72:81	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:72:93	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:73:21	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:75:11	GIET	GIET	a101_sau_fixture_that
+a2:doc_danh_gia:78:12	GIET	GIET	a101_sau_fixture_that
+a2:doc_danh_gia:81:8	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:88:17	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:90:9	GIET	GIET	a101_sau_fixture_that
+c:doc_danh_gia:91:8	GIET	GIET	a103_bo_phan_tich
+a2:doc_danh_gia:92:12	GIET	GIET	a101_sau_fixture_that
+g:symlink_hop_le:110:14	GIET	GIET	w10_module_sep_theo_nguon_dia
+b:symlink_hop_le:112:9:ve0	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:symlink_hop_le:112:9:ve1	GIET	GIET	w11_v_vi_tu_symlink
+c2:symlink_hop_le:113:8	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+f:symlink_hop_le:113:8	GIET	GIET	w11_v_vi_tu_symlink
+k2:symlink_hop_le:114:7	GIET	GIET	w11_v_vi_tu_symlink
+a:symlink_hop_le:114:31	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+d:symlink_hop_le:115:15	GIET	GIET	a116_yaml_la_trong_thu_muc
+a:symlink_hop_le:117:7	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+k2:symlink_hop_le:117:20	GIET	GIET	w11_v_vi_tu_symlink
+d:symlink_hop_le:118:15	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+c2:_ten:139:8	GIET	GIET	w27_an_so_o_goc
+f:_ten:139:8	GIET	GIET	w27_an_so_o_goc
+a2:_ten:142:15	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:156:11	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:163:12	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:166:12	GIET	GIET	a101_sau_fixture_that
+e:chon_provenance:169:20	GIET	GIET	a101_sau_fixture_that
+c2:kiem_tep:179:8	GIET	GIET	a117_loi_duyet_va_job_trung
+f:kiem_tep:179:8	GIET	GIET	a117_loi_duyet_va_job_trung
+g:_kiem_tep:192:12	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:193:12	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:194:12:ve0	GIET	GIET	a108_neo
+b:_kiem_tep:194:12:ve1	GIET	GIET	a108_neo
+g:_kiem_tep:197:32	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a2:_kiem_tep:198:13	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+c:_kiem_tep:202:12	GIET	GIET	wc02_thieu
+a2:_kiem_tep:203:8	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a2:_kiem_tep:0:0:if0	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:bo_if0	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:210:12:ve0	GIET	GIET	a114_provenance_tu_khai_du
+b:_kiem_tep:210:12:ve1	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:210:12:ve2	GIET	GIET	a114_provenance_tu_khai_du
+b:_kiem_tep:210:12:ve3	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:210:12:ve4	GIET	GIET	a114_provenance_tu_khai_du
+b:_kiem_tep:210:12:ve5	GIET	GIET	a114_provenance_tu_khai_du
+a:_kiem_tep:221:11	GIET	GIET	a105_bam_log
+j1:_kiem_tep:221:11	SONG	SONG	
+b:_kiem_tep:223:12:ve0	GIET	GIET	a106_danh_tinh_job
+b:_kiem_tep:223:12:ve1	GIET	GIET	a106_danh_tinh_job
+b:_kiem_tep:223:12:ve2	GIET	GIET	a106_danh_tinh_job
+c:_kiem_tep:225:12	GIET	GIET	a106_danh_tinh_job
+b:_kiem_tep:226:11:ve0	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:226:11:ve1	GIET	GIET	a101_sau_fixture_that
+c:_kiem_tep:227:12	GIET	GIET	a113_ket_luan
+c:_kiem_tep:229:12	GIET	GIET	a105_bam_log
+b:_kiem_tep:235:25:ve0	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:235:25:ve1	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:235:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:242:9	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:if0#1	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:bo_if0#1	GIET	GIET	a109_check_bat_buoc
+a2:_kiem_tep:0:0:if0#2	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:bo_if0#2	GIET	GIET	a101_sau_fixture_that
+a2:loi_khai:258:21	GIET	GIET	a214_vong_tham_chieu
+a2:loi_khai:259:59	GIET	GIET	a210_cli
+a2:loi_khai:260:12	GIET	GIET	a201_loi_khai
+a2:loi_khai:263:12	GIET	GIET	a201_loi_khai
+i7:token:270:8	GIET	GIET	a121_token_tep_khoa_landed
+b:token:271:19:ve0	GIET	GIET	a202_token
+b:token:271:19:ve1	GIET	GIET	a202_token
+d:la_landed:282:15	GIET	GIET	a215_landed_mien_di_dang
+g:la_landed:283:7	GIET	GIET	a212_landed_khong_loi_khai
+a2:la_landed:284:12	GIET	GIET	a212_landed_khong_loi_khai
+a:la_landed:287:11	GIET	GIET	a203_duong_khong_tep
+j1:la_landed:287:11	GIET	GIET	a121_token_tep_khoa_landed
+j2:la_landed:287:11	GIET	GIET	a121_token_tep_khoa_landed
+a:_tep_trong:296:27	GIET	GIET	a204_duong_dan
+b:_tep_trong:299:11:ve0	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+b:_tep_trong:299:11:ve1	GIET	GIET	a204_duong_dan
+c2:_tep_trong:300:12	GIET	GIET	a204_duong_dan
+b:_tep_trong:302:16:ve0	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:_tep_trong:302:16:ve1	GIET	GIET	a204_duong_dan
+e:kiem_mien:314:83	GIET	GIET	a209_mien
+a2:kiem_mien:0:0:if0	GIET	GIET	a209_mien
+a2:kiem_mien:0:0:bo_if0	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+a2:kiem_mien:0:0:if0#1	GIET	GIET	a209_mien
+a2:kiem_mien:0:0:bo_if0#1	GIET	GIET	a209_mien
+a:kiem_mien:320:7	GIET	GIET	a209_mien
+a:kiem_mien:320:29	GIET	GIET	a209_mien
+c2:kiem_mien:325:8	GIET	GIET	a209_mien
+f:kiem_mien:325:8	GIET	GIET	a209_mien
+a:kiem_mien:326:34	GIET	GIET	a209_mien
+b:kiem_mien:328:12:ve0	GIET	GIET	a215_landed_mien_di_dang
+b:kiem_mien:328:12:ve1	GIET	GIET	a209_mien
+b:kiem_mien:328:12:ve2	GIET	GIET	a209_mien
+a2:kiem_mien:0:0:if0#2	GIET	GIET	a122_mien_ma_tran
+a2:kiem_mien:0:0:bo_if0#2	GIET	GIET	a209_mien
+e:kiem_mien:331:20	GIET	GIET	a209_mien
+e:kiem_mien:333:13	GIET	GIET	a122_mien_ma_tran
+c2:kiem_mien:337:8	GIET	GIET	a209_mien
+f:kiem_mien:337:8	GIET	GIET	a209_mien
+g:kiem_mien:338:7	GIET	GIET	a209_mien
+a:kiem_mien:340:25	GIET	GIET	a209_mien
+j1:kiem_mien:340:25	SONG	SONG	
+a:kiem_mien:340:8	GIET	GIET	a209_mien
+a:kiem_mien:340:48	GIET	GIET	a209_mien
+d:kiem_ho_so:347:30	GIET	GIET	a212_landed_khong_loi_khai
+a:kiem_ho_so:349:11	GIET	GIET	a203_duong_khong_tep
+j1:kiem_ho_so:349:11	SONG	SONG	
+c:kiem_ho_so:350:12	GIET	GIET	a203_duong_khong_tep
+a:kiem_ho_so:352:11	GIET	GIET	a203_duong_khong_tep
+a:kiem_ho_so:355:11	GIET	GIET	a203_duong_khong_tep
+c:kiem_ho_so:356:12	GIET	GIET	a209_mien
+a2:kiem_ho_so:359:12	GIET	GIET	a203_duong_khong_tep
+b:kiem_ho_so:369:11:ve0	GIET	GIET	a216_hop_le_theo_token
+b:kiem_ho_so:369:11:ve1	GIET	GIET	a212_landed_khong_loi_khai
+a:kiem_v4:380:11	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a2:kiem_v4:385:12	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:main:399:23	GIET	GIET	a210_cli
+g:main:400:20	GIET	GIET	a128_cli_stat
+g:main:401:20	GIET	GIET	a210_cli
+g:main:402:45	GIET	GIET	a210_cli
+c2:main:406:8	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+f:main:406:8	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:407:17	GIET	GIET	a128_cli_stat
+c2:main:414:12	GIET	GIET	a128_cli_stat
+f:main:414:12	GIET	GIET	a128_cli_stat
+a2:main:421:14	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+b:main:428:13:ve0	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+b:main:428:13:ve1	GIET	GIET	a210_cli
+a2:doc_danh_gia:63:12	GIET	GIET	a102_ca_kho_tai_base
+k2:doc_danh_gia:64:11	GIET	GIET	a103_bo_phan_tich
+a:doc_danh_gia:68:11	GIET	GIET	a101_sau_fixture_that
+i7:doc_danh_gia:70:17	GIET	GIET	a103_bo_phan_tich
+e:doc_danh_gia:72:60	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:72:77	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:74:18	GIET	GIET	a118_k1_k2_quet_he_thong
+i7:doc_danh_gia:77:16	SONG	SONG	
+b:doc_danh_gia:78:15:ve0	GIET	GIET	a103_bo_phan_tich
+b:doc_danh_gia:78:15:ve1	GIET	GIET	a118_k1_k2_quet_he_thong
+c:doc_danh_gia:79:16	GIET	GIET	a103_bo_phan_tich
+c:doc_danh_gia:82:12	GIET	GIET	a103_bo_phan_tich
+a2:doc_danh_gia:84:8	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:89:18	GIET	GIET	a103_bo_phan_tich
+e:doc_danh_gia:90:18	GIET	GIET	a103_bo_phan_tich
+g:symlink_hop_le:108:19	GIET	GIET	a116_yaml_la_trong_thu_muc
+g:symlink_hop_le:108:24	GIET	GIET	w10_module_sep_theo_nguon_dia
+g:symlink_hop_le:111:28	GIET	GIET	w10_module_sep_theo_nguon_dia
+g:symlink_hop_le:111:34	GIET	GIET	w10_module_sep_theo_nguon_dia
+a:symlink_hop_le:112:9	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+a:symlink_hop_le:112:25	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+d:symlink_hop_le:113:15	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+g:symlink_hop_le:114:23	GIET	GIET	w11_v_vi_tu_symlink
+g:symlink_hop_le:117:12	GIET	GIET	w11_v_vi_tu_symlink
+g:symlink_hop_le:117:33	GIET	GIET	w11_v_vi_tu_symlink
+a2:_ten:141:30	GIET	GIET	a101_sau_fixture_that
+b:_ten:142:20:ve0	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:_ten:142:20:ve1	GIET	GIET	w13_dung_muc_kiem_ho_so_thanh_phan
+d:chon_provenance:154:54	GIET	GIET	a118_k1_k2_quet_he_thong
+a2:chon_provenance:0:0:if0	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:0:0:bo_if0	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:159:15	GIET	GIET	a112_symlink
+a2:chon_provenance:0:0:if0#1	GIET	GIET	a112_symlink
+a2:chon_provenance:0:0:bo_if0#1	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+a2:chon_provenance:0:0:if0#2	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:0:0:bo_if0#2	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:165:16	GIET	GIET	a101_sau_fixture_that
+b:chon_provenance:166:16:ve0	GIET	GIET	a118_k1_k2_quet_he_thong
+b:chon_provenance:166:16:ve1	GIET	GIET	a108_neo
+b:chon_provenance:166:16:ve2	GIET	GIET	a101_sau_fixture_that
+b:chon_provenance:166:16:ve3	GIET	GIET	a108_neo
+b:chon_provenance:166:16:ve4	GIET	GIET	a108_neo
+b:chon_provenance:166:16:ve5	GIET	GIET	a108_neo
+c:chon_provenance:168:16	GIET	GIET	a101_sau_fixture_that
+e:chon_provenance:171:16	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:186:15	GIET	GIET	a103_bo_phan_tich
+g:_kiem_tep:187:9	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:188:15	GIET	GIET	a104_bo_sinh_la
+g:_kiem_tep:189:39	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:189:49	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:189:63	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:191:15	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:194:12	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:194:41	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:195:18	GIET	GIET	a108_neo
+g:_kiem_tep:196:17	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:199:16:ve0	GIET	GIET	wc03_trang_thai
+b:_kiem_tep:199:16:ve1	GIET	GIET	wc04_byte
+b:_kiem_tep:199:16:ve2	GIET	GIET	wc05_ten
+b:_kiem_tep:203:13:ve0	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+b:_kiem_tep:203:13:ve1	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+c:_kiem_tep:204:12	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a2:_kiem_tep:206:26	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:207:45	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:if0#3	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:0:0:bo_if0#3	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:209:92	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:209:112	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:210:12	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:210:73	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:214:18	GIET	GIET	a114_provenance_tu_khai_du
+g:_kiem_tep:216:18	GIET	GIET	a107_tap_job
+g:_kiem_tep:218:18	GIET	GIET	a107_tap_job
+g:_kiem_tep:219:16	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:223:12	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:223:42	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:224:19	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:226:11	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:226:44	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:228:16:ve0	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:228:16:ve1	GIET	GIET	a105_bam_log
+g:_kiem_tep:230:35	GIET	GIET	a107_tap_job
+g:_kiem_tep:230:41	GIET	GIET	wc07_tong_skipped
+a:_kiem_tep:231:11	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:232:18	GIET	GIET	a111_skipped_theo_phien_ban
+g:_kiem_tep:233:13	GIET	GIET	a101_sau_fixture_that
+a2:_kiem_tep:234:29	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:234:69	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:235:31	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:235:62	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:235:50	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:235:83	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:236:9	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:237:18	GIET	GIET	a110_dong_tong
+g:_kiem_tep:239:15	GIET	GIET	a105_bam_log
+a:_kiem_tep:240:11	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:241:15	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:243:15	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:244:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:245:15	GIET	GIET	a109_check_bat_buoc
+g:_kiem_tep:246:12	GIET	GIET	a109_check_bat_buoc
+a2:_chuan:0:0:if0	GIET	GIET	a201_loi_khai
+a2:_chuan:0:0:bo_if0	GIET	GIET	a201_loi_khai
+b:loi_khai:263:15:ve0	GIET	GIET	a201_loi_khai
+b:loi_khai:263:15:ve1	GIET	GIET	a201_loi_khai
+c:loi_khai:264:16	GIET	GIET	a201_loi_khai
+k1:token:270:23	GIET	GIET	a202_token
+a:token:271:25	GIET	GIET	a202_token
+k3:token:271:25	GIET	GIET	a202_token
+e:token:271:13	GIET	GIET	a202_token
+g:la_landed:286:24	GIET	GIET	a212_landed_khong_loi_khai
+d:la_landed:287:16	GIET	GIET	a212_landed_khong_loi_khai
+g:_tep_trong:296:27	GIET	GIET	a204_duong_dan
+g:_thu_muc_dung_ten:309:52	SONG	SONG	
+g:kiem_mien:315:16	GIET	GIET	a209_mien
+e:kiem_mien:316:42	GIET	GIET	a209_mien
+g:kiem_mien:317:16	GIET	GIET	a209_mien
+g:kiem_mien:317:48	GIET	GIET	a209_mien
+b:kiem_mien:319:47:ve0	GIET	GIET	w25_rb_chua_gan_cli
+b:kiem_mien:319:47:ve1	GIET	GIET	a209_mien
+e:kiem_mien:320:40	GIET	GIET	a209_mien
+g:kiem_mien:321:16	GIET	GIET	a209_mien
+g:kiem_mien:327:16	GIET	GIET	a209_mien
+a:kiem_mien:328:48	GIET	GIET	a209_mien
+a:kiem_mien:328:86	GIET	GIET	a209_mien
+g:kiem_mien:329:16	GIET	GIET	a209_mien
+g:kiem_mien:332:16	GIET	GIET	a209_mien
+g:kiem_mien:338:41	GIET	GIET	a122_mien_ma_tran
+g:kiem_mien:339:16	GIET	GIET	a209_mien
+g:kiem_mien:341:16	GIET	GIET	a209_mien
+g:kiem_ho_so:355:17	GIET	GIET	a209_mien
+b:kiem_ho_so:359:15:ve0	GIET	GIET	a208_failed_nhat_quan
+b:kiem_ho_so:359:15:ve1	GIET	GIET	a204_duong_dan
+c:kiem_ho_so:360:16	GIET	GIET	a203_duong_khong_tep
+a:kiem_ho_so:369:11	GIET	GIET	a216_hop_le_theo_token
+a:kiem_ho_so:369:30	GIET	GIET	a212_landed_khong_loi_khai
+d:kiem_ho_so:370:21	GIET	GIET	a216_hop_le_theo_token
+g:kiem_ho_so:372:18	GIET	GIET	a212_landed_khong_loi_khai
+b:kiem_v4:385:15:ve0	GIET	GIET	w28_listdir_loi
+b:kiem_v4:385:15:ve1	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+c:kiem_v4:386:16	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+e:error:393:25	SONG	SONG	
+g:main:397:29	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:398:32	GIET	GIET	a128_cli_stat
+d:main:398:49	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+d:main:401:45	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:402:60	GIET	GIET	a128_cli_stat
+a2:main:406:15	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+b:main:409:19:ve0	GIET	GIET	a128_cli_stat
+b:main:409:19:ve1	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+e:main:414:19	GIET	GIET	a128_cli_stat
+e:main:417:50	GIET	GIET	a210_cli
+k2:main:421:55	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+c2:main:426:12	GIET	GIET	a210_cli
+f:main:426:12	GIET	GIET	a210_cli
+a2:main:428:20	GIET	GIET	a210_cli
+k2:doc_danh_gia:63:24	GIET	GIET	a102_ca_kho_tai_base
+g:doc_danh_gia:64:22	GIET	GIET	a102_ca_kho_tai_base
+g:doc_danh_gia:68:11	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:69:22	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:71:22	GIET	GIET	a103_bo_phan_tich
+e:doc_danh_gia:72:23	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:72:45	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:78:15	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:78:42	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:80:37	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:80:51	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:80:67	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:80:87	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:80:100	GIET	GIET	a101_sau_fixture_that
+b:doc_danh_gia:81:19:ve0	GIET	GIET	a101_sau_fixture_that
+b:doc_danh_gia:81:19:ve1	GIET	GIET	a107_tap_job
+a2:doc_danh_gia:82:18	GIET	GIET	a101_sau_fixture_that
+c:doc_danh_gia:87:12	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:91:18	GIET	GIET	a103_bo_phan_tich
+g:symlink_hop_le:109:27	GIET	GIET	w11_v_vi_tu_symlink
+g:symlink_hop_le:112:9	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+g:symlink_hop_le:112:25	GIET	GIET	w11_v_vi_tu_symlink
+b:_ten:141:54:ve0	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:_ten:141:54:ve1	GIET	GIET	w13_dung_muc_kiem_ho_so_thanh_phan
+a:_ten:142:38	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:153:22	GIET	GIET	a116_yaml_la_trong_thu_muc
+b:chon_provenance:159:48:ve0	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+b:chon_provenance:159:48:ve1	GIET	GIET	a116_yaml_la_trong_thu_muc
+b:chon_provenance:161:48:ve0	GIET	GIET	a101_sau_fixture_that
+b:chon_provenance:161:48:ve1	GIET	GIET	a112_symlink
+b:chon_provenance:163:20:ve0	GIET	GIET	a116_yaml_la_trong_thu_muc
+b:chon_provenance:163:20:ve1	GIET	GIET	a108_neo
+a:chon_provenance:166:68	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:167:61	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:167:101	GIET	GIET	a101_sau_fixture_that
+g:kiem_tep:179:15	GIET	GIET	a117_loi_duyet_va_job_trung
+g:_kiem_tep:188:32	GIET	GIET	a104_bo_sinh_la
+g:_kiem_tep:194:30	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:194:72	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:196:54	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:197:17	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:198:20	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a:_kiem_tep:199:16	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a:_kiem_tep:200:20	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+a:_kiem_tep:201:20	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:202:22	GIET	GIET	wc02_thieu
+a:_kiem_tep:203:75	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+k3:_kiem_tep:203:75	SONG	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:207:15	GIET	GIET	a117_loi_duyet_va_job_trung
+g:_kiem_tep:208:16	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:210:35	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:210:97	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:215:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:217:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:219:50	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:226:30	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:226:55	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:228:55	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:230:19	GIET	GIET	a101_sau_fixture_that
+e:_kiem_tep:234:55	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:235:62	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:240:22	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:243:32	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:244:63	GIET	GIET	a101_sau_fixture_that
+k1:_chuan:250:30	GIET	GIET	a201_loi_khai
+k2:_chuan:250:51	GIET	GIET	a121_token_tep_khoa_landed
+g:loi_khai:257:27	GIET	GIET	a214_vong_tham_chieu
+g:loi_khai:260:21	GIET	GIET	a201_loi_khai
+g:loi_khai:260:66	GIET	GIET	a201_loi_khai
+g:loi_khai:260:70	GIET	GIET	a201_loi_khai
+a:loi_khai:263:15	GIET	GIET	a201_loi_khai
+a:loi_khai:263:37	GIET	GIET	a201_loi_khai
+k3:loi_khai:263:37	GIET	GIET	a121_token_tep_khoa_landed
+g:la_landed:284:45	GIET	GIET	a212_landed_khong_loi_khai
+b:la_landed:287:28:ve0	GIET	GIET	a215_landed_mien_di_dang
+b:la_landed:287:28:ve1	GIET	GIET	a213_la_landed_khop_kiem_ho_so_land
+b:la_landed:287:28:ve2	GIET	GIET	a215_landed_mien_di_dang
+b:la_landed:287:28:ve3	GIET	GIET	a213_la_landed_khop_kiem_ho_so_land
+a2:kiem_mien:314:19	GIET	GIET	a209_mien
+g:kiem_mien:325:16	GIET	GIET	a209_mien
+g:kiem_mien:326:40	GIET	GIET	a209_mien
+g:kiem_mien:328:117	GIET	GIET	a209_mien
+i7:kiem_mien:330:64	GIET	GIET	a122_mien_ma_tran
+e:kiem_mien:335:38	GIET	GIET	a122_mien_ma_tran
+g:kiem_mien:337:16	GIET	GIET	a209_mien
+e:kiem_mien:340:10	GIET	GIET	a209_mien
+e:kiem_mien:340:50	GIET	GIET	a209_mien
+g:kiem_ho_so:352:18	GIET	GIET	a212_landed_khong_loi_khai
+g:kiem_ho_so:352:34	GIET	GIET	a212_landed_khong_loi_khai
+g:kiem_ho_so:352:45	GIET	GIET	a212_landed_khong_loi_khai
+a:kiem_ho_so:359:15	GIET	GIET	a203_duong_khong_tep
+a:kiem_ho_so:361:30	GIET	GIET	a204_duong_dan
+g:kiem_ho_so:361:18	GIET	GIET	a208_failed_nhat_quan
+g:kiem_ho_so:361:50	GIET	GIET	a204_duong_dan
+a:kiem_ho_so:363:19	GIET	GIET	a204_duong_dan
+j1:kiem_ho_so:363:19	SONG	SONG	
+c:kiem_ho_so:364:20	GIET	GIET	a204_duong_dan
+a:kiem_ho_so:367:19	GIET	GIET	a204_duong_dan
+c:kiem_ho_so:368:20	GIET	GIET	a206_duong_lech
+g:kiem_ho_so:369:17	GIET	GIET	a216_hop_le_theo_token
+g:kiem_v4:380:28	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:kiem_v4:380:38	GIET	GIET	w15_dung_muc_kiem_v4_thanh_phan
+a:kiem_v4:384:51	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+j1:kiem_v4:384:51	SONG	SONG	
+a:kiem_v4:385:15	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+j1:kiem_v4:385:15	SONG	SONG	
+a:kiem_v4:385:28	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:error:392:16	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:402:18	GIET	GIET	a210_cli
+e:main:406:15	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+e:main:406:32	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+d:main:411:19	GIET	GIET	a128_cli_stat
+g:main:413:18	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:416:20	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:416:28	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:416:50	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:421:72	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+e:main:426:19	GIET	GIET	a210_cli
+e:main:428:20	GIET	GIET	a210_cli
+e:main:428:33	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:doc_danh_gia:62:22	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:63:37	GIET	GIET	a102_ca_kho_tai_base
+k2:doc_danh_gia:65:19	GIET	GIET	a102_ca_kho_tai_base
+g:doc_danh_gia:66:26	GIET	GIET	a103_bo_phan_tich
+e:doc_danh_gia:70:39	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:79:26	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:80:15	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:47	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:63	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:83	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:96	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:108	GIET	GIET	a101_sau_fixture_that
+i7:doc_danh_gia:81:19	GIET	GIET	a103_bo_phan_tich
+i7:doc_danh_gia:81:46	GIET	GIET	a120_ngu_phap_dong
+b:doc_danh_gia:82:33:ve0	GIET	GIET	a103_bo_phan_tich
+b:doc_danh_gia:82:33:ve1	GIET	GIET	a118_k1_k2_quet_he_thong
+g:doc_danh_gia:83:37	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:83:43	GIET	GIET	a101_sau_fixture_that
+j1:doc_danh_gia:83:43	SONG	SONG	
+i7:doc_danh_gia:84:19	GIET	GIET	a103_bo_phan_tich
+e:_ten:142:65	GIET	GIET	a101_sau_fixture_that
+b:chon_provenance:153:37:ve0	GIET	GIET	a118_k1_k2_quet_he_thong
+b:chon_provenance:153:37:ve1	GIET	GIET	w27_an_so_o_goc
+g:chon_provenance:153:81	GIET	GIET	a116_yaml_la_trong_thu_muc
+k2:chon_provenance:159:48	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+k2:chon_provenance:161:48	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:161:72	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:163:44	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:165:29	GIET	GIET	a101_sau_fixture_that
+a2:chon_provenance:170:40	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:194:18	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:194:47	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:198:53	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:199:40	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:204:22	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:206:33	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:207:51	GIET	GIET	a117_loi_duyet_va_job_trung
+g:_kiem_tep:209:72	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:210:18	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:210:80	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:212:20:ve0	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:212:20:ve1	GIET	GIET	a114_provenance_tu_khai_du
+g:_kiem_tep:220:25	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:223:18	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:223:31	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:223:48	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:223:67	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:224:28:ve0	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:224:28:ve1	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+g:_kiem_tep:224:56	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:225:24	GIET	GIET	a106_danh_tinh_job
+g:_kiem_tep:226:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:226:46	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:227:24	GIET	GIET	a113_ket_luan
+g:_kiem_tep:229:24	GIET	GIET	a105_bam_log
+g:_kiem_tep:231:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:240:13	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:244:54	GIET	GIET	a101_sau_fixture_that
+g:loi_khai:263:15	GIET	GIET	a201_loi_khai
+e:token:271:27	GIET	GIET	a202_token
+g:la_landed:284:77	GIET	GIET	a121_token_tep_khoa_landed
+i7:la_landed:287:51	GIET	GIET	a121_token_tep_khoa_landed
+a:la_landed:287:107	GIET	GIET	a212_landed_khong_loi_khai
+j1:la_landed:287:107	GIET	GIET	a121_token_tep_khoa_landed
+j2:la_landed:287:107	GIET	GIET	a121_token_tep_khoa_landed
+e:kiem_mien:317:45	GIET	GIET	a122_mien_ma_tran
+a2:kiem_mien:318:27	GIET	GIET	a209_mien
+g:kiem_mien:328:29	GIET	GIET	a209_mien
+g:kiem_mien:328:62	GIET	GIET	a209_mien
+g:kiem_mien:328:92	GIET	GIET	a209_mien
+k1:kiem_mien:330:82	GIET	GIET	a122_mien_ma_tran
+e:kiem_mien:338:32	GIET	GIET	a209_mien
+g:kiem_ho_so:350:31	GIET	GIET	a203_duong_khong_tep
+g:kiem_ho_so:356:28	GIET	GIET	a209_mien
+g:kiem_ho_so:361:36	GIET	GIET	a208_failed_nhat_quan
+g:kiem_v4:385:57	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+b:main:416:30:ve0	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+b:main:416:30:ve1	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:417:16	GIET	GIET	a210_cli
+g:main:417:29	GIET	GIET	a210_cli
+e:main:417:26	GIET	GIET	a210_cli
+e:main:417:39	GIET	GIET	a210_cli
+g:main:427:84	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:427:89	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:427:100	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:doc_danh_gia:65:30	GIET	GIET	a102_ca_kho_tai_base
+e:doc_danh_gia:67:20	GIET	GIET	a102_ca_kho_tai_base
+g:doc_danh_gia:78:31	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:78:58	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:80:29	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:82:33	GIET	GIET	a101_sau_fixture_that
+a:doc_danh_gia:82:60	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:82:19	GIET	GIET	a103_bo_phan_tich
+g:doc_danh_gia:83:15	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:87:22	GIET	GIET	a103_bo_phan_tich
+g:chon_provenance:153:23	GIET	GIET	a116_yaml_la_trong_thu_muc
+g:chon_provenance:159:59	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+g:chon_provenance:161:59	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:163:63	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:165:56	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:166:53	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:166:74	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:167:37	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:167:67	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:167:107	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:170:40	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:170:72	GIET	GIET	a108_neo
+g:_kiem_tep:199:23	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:200:27	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:201:27	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:206:62	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:209:55	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:212:45:ve0	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:212:45:ve1	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:224:19	GIET	GIET	a123_thu_tu_va_dinh_dang
+g:_kiem_tep:228:82	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:233:30	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:234:35	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:244:32	GIET	GIET	a101_sau_fixture_that
+g:la_landed:284:20	GIET	GIET	a121_token_tep_khoa_landed
+d:la_landed:287:126	GIET	GIET	a212_landed_khong_loi_khai
+b:kiem_mien:318:44:ve0	GIET	GIET	w27_an_so_o_goc
+b:kiem_mien:318:44:ve1	GIET	GIET	a215_landed_mien_di_dang
+g:kiem_ho_so:359:22	GIET	GIET	a123_thu_tu_va_dinh_dang
+g:kiem_ho_so:359:32	GIET	GIET	a203_duong_khong_tep
+g:kiem_ho_so:360:35	GIET	GIET	a203_duong_khong_tep
+g:kiem_v4:386:35	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:main:416:46	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:423:89	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:425:20	GIET	GIET	a214_vong_tham_chieu
+g:main:425:41	GIET	GIET	a214_vong_tham_chieu
+g:main:425:85	GIET	GIET	a214_vong_tham_chieu
+a2:main:427:62	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+e:doc_danh_gia:63:18	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:78:21	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:78:48	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:83:29	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:85:23	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:85:41	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:163:50	GIET	GIET	a101_sau_fixture_that
+g:chon_provenance:165:18	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:212:45	GIET	GIET	a101_sau_fixture_that
+b:_kiem_tep:213:49:ve0	GIET	GIET	a119_k3_k6_du_lieu_di_dang
+b:_kiem_tep:213:49:ve1	GIET	GIET	a114_provenance_tu_khai_du
+g:_kiem_tep:224:34	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:228:66	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:231:36	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:240:42	GIET	GIET	a101_sau_fixture_that
+g:la_landed:287:113	GIET	GIET	a212_landed_khong_loi_khai
+g:kiem_mien:328:50	GIET	GIET	a122_mien_ma_tran
+g:kiem_mien:330:33	GIET	GIET	a209_mien
+g:kiem_ho_so:364:39	GIET	GIET	a204_duong_dan
+g:kiem_ho_so:368:39	GIET	GIET	a206_duong_lech
+g:kiem_ho_so:368:61	GIET	GIET	a207_hai_tep
+g:kiem_ho_so:368:65	GIET	GIET	a206_duong_lech
+g:kiem_ho_so:368:70	GIET	GIET	a206_duong_lech
+g:kiem_v4:385:42	VO_CAN	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:main:421:28	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:427:24	GIET	GIET	a123_thu_tu_va_dinh_dang
+g:main:427:36	GIET	GIET	a123_thu_tu_va_dinh_dang
+g:main:427:40	GIET	GIET	a123_thu_tu_va_dinh_dang
+g:main:427:62	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:main:427:78	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+g:doc_danh_gia:82:49	GIET	GIET	a101_sau_fixture_that
+g:doc_danh_gia:82:76	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:85:48	GIET	GIET	a101_sau_fixture_that
+a:chon_provenance:160:77	GIET	GIET	w01_k2_link_ngoai_yaml_theo_v
+j1:chon_provenance:160:77	SONG	SONG	
+g:_kiem_tep:203:42	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+g:_kiem_tep:212:68	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:213:49	GIET	GIET	a101_sau_fixture_that
+a:_kiem_tep:213:86	GIET	GIET	a101_sau_fixture_that
+e:kiem_mien:323:26	GIET	GIET	a209_mien
+b:kiem_ho_so:368:72:ve0	GIET	GIET	a206_duong_lech
+b:kiem_ho_so:368:72:ve1	GIET	GIET	a206_duong_lech
+g:main:416:30	GIET	GIET	a123_thu_tu_va_dinh_dang
+e:doc_danh_gia:82:39	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:82:66	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:85:59	GIET	GIET	a101_sau_fixture_that
+e:doc_danh_gia:85:71	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:212:51	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:213:72	GIET	GIET	a101_sau_fixture_that
+g:kiem_ho_so:368:88	GIET	GIET	a206_duong_lech
+g:_kiem_tep:213:55	GIET	GIET	a101_sau_fixture_that
+g:_kiem_tep:213:92	GIET	GIET	a101_sau_fixture_that
+g:kiem_ho_so:368:72	GIET	GIET	a123_thu_tu_va_dinh_dang
+h1:BO_SINH:0	GIET	GIET	a101_sau_fixture_that
+h1:BO_SINH:1	GIET	GIET	a101_sau_fixture_that
+h1:BO_SINH:2	GIET	GIET	a101_sau_fixture_that
+h1:BO_SINH:3	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+h2:BO_SINH	SONG	SONG	
+h1:BO_SINH_V4_PHU:0	GIET	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+h2:BO_SINH_V4_PHU	SONG	GIET	a138_v4_khoa_bo_sinh_va_phu_thuoc
+h1:CHECK_BAT_BUOC_TEN:0	GIET	GIET	a109_check_bat_buoc
+h1:CHECK_BAT_BUOC_TEN:1	GIET	GIET	a109_check_bat_buoc
+h1:CHECK_BAT_BUOC_TEN:2	GIET	GIET	a109_check_bat_buoc
+h1:CHECK_BAT_BUOC_TEN:3	GIET	GIET	a109_check_bat_buoc
+h1:CHECK_BAT_BUOC_TEN:4	GIET	GIET	a109_check_bat_buoc
+h2:CHECK_BAT_BUOC_TEN	GIET	GIET	a101_sau_fixture_that
+h1:PHI_LOI_KHAI:0	GIET	GIET	a201_loi_khai
+h1:PHI_LOI_KHAI:1	GIET	GIET	a201_loi_khai
+h1:PHI_LOI_KHAI:2	GIET	GIET	a201_loi_khai
+h2:PHI_LOI_KHAI	SONG	SONG	
+h1:TOKEN:0	GIET	GIET	a202_token
+h1:TOKEN:1	GIET	GIET	a202_token
+h1:TOKEN:2	GIET	GIET	a212_landed_khong_loi_khai
+h1:TOKEN:3	GIET	GIET	a202_token
+h1:TOKEN:4	GIET	GIET	a212_landed_khong_loi_khai
+h1:TOKEN:5	GIET	GIET	a212_landed_khong_loi_khai
+h1:TOKEN:6	GIET	GIET	a209_mien
+h2:TOKEN	SONG	SONG	
+i2:RE_DAU:lop@28 thanh .	GIET	GIET	a120_ngu_phap_dong
+i2:RE_DAU:lop@45 thanh .	GIET	GIET	a120_ngu_phap_dong
+i1:RE_DAU:lop@59 bo '0-9'	GIET	GIET	a101_sau_fixture_that
+i1:RE_DAU:lop@59 bo 'a-f'	GIET	GIET	a101_sau_fixture_that
+i2:RE_DAU:lop@59 thanh .	GIET	GIET	a120_ngu_phap_dong
+i1:RE_DAU:lop@105 bo '0-9'	GIET	GIET	a101_sau_fixture_that
+i1:RE_DAU:lop@105 bo 'a-f'	GIET	GIET	a101_sau_fixture_that
+i2:RE_DAU:lop@105 thanh .	GIET	GIET	a120_ngu_phap_dong
+i4:RE_DAU:luong_tu@33 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_DAU:luong_tu@50 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_DAU:luong_tu@67 {40}→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_DAU:luong_tu@113 {64}→*	GIET	GIET	a103_bo_phan_tich
+i5:RE_DAU:escape@77 \(→.	GIET	GIET	a120_ngu_phap_dong
+i5:RE_DAU:escape@92 \.→.	GIET	GIET	a120_ngu_phap_dong
+i5:RE_DAU:escape@118 \)→.	GIET	GIET	a120_ngu_phap_dong
+i2:RE_JOB:lop@5 thanh .	GIET	GIET	a101_sau_fixture_that
+i1:RE_JOB:lop@22 bo '^'	GIET	GIET	a101_sau_fixture_that
+i1:RE_JOB:lop@22 bo '\\]'	GIET	GIET	a101_sau_fixture_that
+i2:RE_JOB:lop@22 thanh .	GIET	GIET	a120_ngu_phap_dong
+i1:RE_JOB:lop@44 bo 'a-z'	GIET	GIET	a101_sau_fixture_that
+i1:RE_JOB:lop@44 bo '_'	GIET	GIET	a125_ascii_dong_danh_gia
+i2:RE_JOB:lop@44 thanh .	GIET	GIET	a120_ngu_phap_dong
+i1:RE_JOB:lop@65 bo '0-9'	GIET	GIET	a101_sau_fixture_that
+i1:RE_JOB:lop@65 bo 'a-f'	GIET	GIET	a101_sau_fixture_that
+i2:RE_JOB:lop@65 thanh .	GIET	GIET	a120_ngu_phap_dong
+i3:RE_JOB:nhanh@82 bo 'passed'	GIET	GIET	a101_sau_fixture_that
+i3:RE_JOB:nhanh@82 bo 'failed'	GIET	GIET	a101_sau_fixture_that
+i3:RE_JOB:nhanh@82 bo 'not_measured'	GIET	GIET	a101_sau_fixture_that
+i4:RE_JOB:luong_tu@10 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_JOB:luong_tu@15 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_JOB:luong_tu@50 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_JOB:luong_tu@73 {64}→*	GIET	GIET	a120_ngu_phap_dong
+i5:RE_JOB:escape@19 \[→.	GIET	GIET	a101_sau_fixture_that
+i5:RE_JOB:escape@24 \]→.	GIET	GIET	a106_danh_tinh_job
+i5:RE_JOB:escape@29 \]→.	GIET	GIET	a120_ngu_phap_dong
+i2:RE_SKIP_CU:lop@5 thanh .	GIET	GIET	a103_bo_phan_tich
+i4:RE_SKIP_CU:luong_tu@10 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_SKIP_CU:luong_tu@15 +→*	GIET	GIET	a120_ngu_phap_dong
+i5:RE_SKIP_CU:escape@28 \(→.	GIET	GIET	a120_ngu_phap_dong
+i5:RE_SKIP_CU:escape@40 \)→.	GIET	GIET	a120_ngu_phap_dong
+i2:RE_SKIP_V3:lop@5 thanh .	GIET	GIET	a107_tap_job
+i4:RE_SKIP_V3:luong_tu@10 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_SKIP_V3:luong_tu@15 +→*	GIET	GIET	a120_ngu_phap_dong
+i5:RE_SKIP_V3:escape@44 \(→.	GIET	GIET	a120_ngu_phap_dong
+i5:RE_SKIP_V3:escape@60 \)→.	GIET	GIET	a120_ngu_phap_dong
+i2:RE_MOC:lop@49 thanh .	GIET	GIET	a120_ngu_phap_dong
+i2:RE_MOC:lop@58 thanh .	GIET	GIET	a120_ngu_phap_dong
+i3:RE_MOC:nhanh@17 bo 'passed'	GIET	GIET	a101_sau_fixture_that
+i3:RE_MOC:nhanh@17 bo 'failed'	GIET	GIET	a101_sau_fixture_that
+i3:RE_MOC:nhanh@17 bo 'not_measured'	GIET	GIET	a101_sau_fixture_that
+i4:RE_MOC:luong_tu@54 +→*	GIET	GIET	a120_ngu_phap_dong
+i4:RE_MOC:luong_tu@63 +→*	GIET	GIET	a120_ngu_phap_dong
+i5:RE_MOC:escape@46 \(→.	GIET	GIET	a120_ngu_phap_dong
+i5:RE_MOC:escape@87 \)→.	GIET	GIET	a120_ngu_phap_dong
+i1:RE_TOKEN:lop@0 bo ' '	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@0 bo '\\t'	GIET	GIET	a124_token_ascii_qua_ho_so
+i2:RE_TOKEN:lop@0 thanh .	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@7 bo 'a-z'	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@7 bo '_'	GIET	GIET	a209_mien
+i2:RE_TOKEN:lop@7 thanh .	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@20 bo ' '	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@20 bo '\\t'	GIET	GIET	a124_token_ascii_qua_ho_so
+i1:RE_TOKEN:lop@20 bo '—'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TOKEN:lop@20 bo '\\-'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TOKEN:lop@20 bo ':'	GIET	GIET	a202_token
+i1:RE_TOKEN:lop@20 bo '('	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TOKEN:lop@20 bo ','	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TOKEN:lop@20 bo '.'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TOKEN:lop@20 bo ';'	GIET	GIET	a121_token_tep_khoa_landed
+i2:RE_TOKEN:lop@20 thanh .	GIET	GIET	a202_token
+i4:RE_TOKEN:luong_tu@13 +→*	SONG	SONG	
+i6:RE_TOKEN:lookaround@15 bo	GIET	GIET	a202_token
+i1:RE_TEP_DG:lop@0 bo 'A-Z'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TEP_DG:lop@0 bo 'a-z'	GIET	GIET	a204_duong_dan
+i1:RE_TEP_DG:lop@0 bo '0-9'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TEP_DG:lop@0 bo '_'	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_TEP_DG:lop@0 bo '.'	GIET	GIET	a204_duong_dan
+i1:RE_TEP_DG:lop@0 bo '/'	GIET	GIET	a204_duong_dan
+i1:RE_TEP_DG:lop@0 bo '-'	GIET	GIET	a204_duong_dan
+i2:RE_TEP_DG:lop@0 thanh .	GIET	GIET	a204_duong_dan
+i2:RE_TEP_DG:lop@37 thanh .	GIET	GIET	a207_hai_tep
+i4:RE_TEP_DG:luong_tu@42 +→*	GIET	GIET	a121_token_tep_khoa_landed
+i5:RE_TEP_DG:escape@43 \.→.	GIET	GIET	a121_token_tep_khoa_landed
+i2:RE_KHOI_LANDED:lop@7 thanh .	GIET	GIET	a121_token_tep_khoa_landed
+i4:RE_KHOI_LANDED:luong_tu@12 {8}→*	GIET	GIET	a121_token_tep_khoa_landed
+i1:RE_URL:lop@40 bo 'A-Z'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i1:RE_URL:lop@40 bo 'a-z'	GIET	GIET	a209_mien
+i1:RE_URL:lop@40 bo '0-9'	GIET	GIET	a209_mien
+i1:RE_URL:lop@40 bo '.'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i1:RE_URL:lop@40 bo '_'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i1:RE_URL:lop@40 bo '~'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i1:RE_URL:lop@40 bo '/'	GIET	GIET	a209_mien
+i1:RE_URL:lop@40 bo '%'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i1:RE_URL:lop@40 bo '-'	GIET	GIET	a133_lop_dong_mien_qua_ho_so
+i2:RE_URL:lop@40 thanh .	GIET	GIET	a126_mien_ascii_qua_ho_so
+i2:RE_URL:lop@74 thanh .	GIET	GIET	a209_mien
+i4:RE_URL:luong_tu@79 +→*	GIET	GIET	a122_mien_ma_tran
+i5:RE_URL:escape@14 \.→.	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@19 bo '0-9'	GIET	GIET	a209_mien
+i1:RE_MIEN:lop@19 bo 'a-f'	GIET	GIET	a209_mien
+i2:RE_MIEN:lop@19 thanh .	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@37 bo 'a-z'	GIET	GIET	a209_mien
+i1:RE_MIEN:lop@37 bo '0-9'	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@37 bo ','	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@37 bo '.'	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@37 bo '-'	GIET	GIET	a209_mien
+i2:RE_MIEN:lop@37 thanh .	GIET	GIET	a122_mien_ma_tran
+i1:RE_MIEN:lop@58 bo '^'	GIET	GIET	a209_mien
+i1:RE_MIEN:lop@58 bo ' '	GIET	GIET	a126_mien_ascii_qua_ho_so
+i1:RE_MIEN:lop@58 bo '\\t'	GIET	GIET	a126_mien_ascii_qua_ho_so
+i2:RE_MIEN:lop@58 thanh .	GIET	GIET	a126_mien_ascii_qua_ho_so
+i2:RE_MIEN:lop@74 thanh .	GIET	GIET	a122_mien_ma_tran
+i2:RE_MIEN:lop@83 thanh .	GIET	GIET	a122_mien_ma_tran
+i2:RE_MIEN:lop@92 thanh .	GIET	GIET	a122_mien_ma_tran
+i4:RE_MIEN:luong_tu@27 {40}→*	GIET	GIET	a122_mien_ma_tran
+i4:RE_MIEN:luong_tu@48 +→*	GIET	GIET	a122_mien_ma_tran
+i4:RE_MIEN:luong_tu@79 {4}→*	GIET	GIET	a122_mien_ma_tran
+i4:RE_MIEN:luong_tu@88 {2}→*	GIET	GIET	a122_mien_ma_tran
+i4:RE_MIEN:luong_tu@97 {2}→*	GIET	GIET	a122_mien_ma_tran
+kho:delete_return_112	GIET	GIET	a101_sau_fixture_that
+kho:delete_return_127	GIET	GIET	a103_bo_phan_tich
+kho:delete_return_129	GIET	GIET	a104_bo_sinh_la
+kho:delete_return_132	GIET	GIET	a101_sau_fixture_that
+kho:delete_return_171	GIET	GIET	a105_bam_log
+kho:delete_return_173	GIET	GIET	a101_sau_fixture_that
+kho:delete_return_175	GIET	GIET	a101_sau_fixture_that
+kho:delete_return_231	GIET	GIET	a204_duong_dan
+kho:delete_return_238	GIET	GIET	a209_mien
+kho:delete_return_243	GIET	GIET	a209_mien
+kho:delete_return_249	GIET	GIET	a209_mien
+kho:delete_return_251	GIET	GIET	a209_mien
+kho:delete_return_254	GIET	GIET	a209_mien
+kho:delete_return_261	GIET	GIET	a209_mien
+kho:delete_return_263	GIET	GIET	a209_mien
+kho:delete_return_316	GIET	GIET	a128_cli_stat
+kho:delete_return_319	GIET	GIET	a210_cli
+kho:delete_return_55	GIET	GIET	a103_bo_phan_tich
+kho:delete_return_58	GIET	GIET	a103_bo_phan_tich
+kho:delete_return_60	GIET	GIET	a103_bo_phan_tich
+kho:identity_126_7	SONG	SONG	
+kho:identity_131_7	SONG	SONG	
+kho:identity_154_11	SONG	SONG	
+kho:identity_219_107	GIET	GIET	a121_token_tep_khoa_landed
+kho:identity_219_11	GIET	GIET	a121_token_tep_khoa_landed
+kho:identity_262_25	SONG	SONG	
+kho:identity_271_11	SONG	SONG	
+kho:identity_285_19	SONG	SONG	
+kho:identity_85_11	SONG	SONG	
+kho:key_alpha_only	GIET	GIET	a121_token_tep_khoa_landed
+kho:key_no_casefold	GIET	GIET	a201_loi_khai
+kho:landed_partial	GIET	GIET	a121_token_tep_khoa_landed
+kho:phi_skip_descendants	GIET	GIET	a121_token_tep_khoa_landed
+kho:phi_substring	GIET	GIET	a121_token_tep_khoa_landed
+kho:reason_129_32	GIET	GIET	a104_bo_sinh_la
+kho:reason_140_15	GIET	GIET	a117_loi_duyet_va_job_trung
+kho:reason_158_24	GIET	GIET	a106_danh_tinh_job
+kho:reason_160_24	GIET	GIET	a113_ket_luan
+kho:reason_162_24	GIET	GIET	a105_bam_log
+kho:reason_175_32	GIET	GIET	a101_sau_fixture_that
+kho:reason_177_15	GIET	GIET	a109_check_bat_buoc
+kho:reason_238_16	GIET	GIET	a209_mien
+kho:reason_243_16	GIET	GIET	a209_mien
+kho:reason_247_16	GIET	GIET	a209_mien
+kho:reason_249_16	GIET	GIET	a209_mien
+kho:reason_251_16	GIET	GIET	a209_mien
+kho:reason_254_16	GIET	GIET	a209_mien
+kho:reason_259_16	GIET	GIET	a209_mien
+kho:reason_261_16	GIET	GIET	a209_mien
+kho:reason_263_16	GIET	GIET	a209_mien
+kho:reason_51_22	GIET	GIET	a103_bo_phan_tich
+kho:reason_55_26	GIET	GIET	a103_bo_phan_tich
+kho:reason_58_22	GIET	GIET	a103_bo_phan_tich
+kho:reason_60_22	GIET	GIET	a103_bo_phan_tich
+kho:reason_71_19	GIET	GIET	a103_bo_phan_tich
+kho:reason_claim_failed	GIET	GIET	a206_duong_lech
+kho:reason_complete_112_40	GIET	GIET	a101_sau_fixture_that
+kho:reason_complete_112_72	GIET	GIET	a108_neo
+kho:reason_complete_136_18	GIET	GIET	a108_neo
+kho:reason_complete_147_18	GIET	GIET	a114_provenance_tu_khai_du
+kho:reason_complete_149_18	GIET	GIET	a107_tap_job
+kho:reason_complete_151_18	GIET	GIET	a107_tap_job
+kho:reason_complete_165_18	GIET	GIET	a111_skipped_theo_phien_ban
+kho:reason_complete_169_18	GIET	GIET	a110_dong_tong
+kho:reason_complete_272_31	GIET	GIET	a203_duong_khong_tep
+kho:reason_complete_278_28	GIET	GIET	a209_mien
+kho:reason_complete_282_35	GIET	GIET	a203_duong_khong_tep
+kho:reason_complete_286_39	GIET	GIET	a204_duong_dan
+kho:reason_complete_290_39	GIET	GIET	a206_duong_lech
+kho:reason_complete_294_18	GIET	GIET	a212_landed_khong_loi_khai
+kho:reason_complete_68_26	GIET	GIET	a103_bo_phan_tich
+kho:reason_complete_76_22	GIET	GIET	a103_bo_phan_tich
+kho:reason_complete_78_18	GIET	GIET	a103_bo_phan_tich
+kho:reason_complete_80_18	GIET	GIET	a103_bo_phan_tich
+kho:reason_waiver	GIET	GIET	a209_mien
+kho:set_remove_CHECK_BAT_BUOC_TEN_0	GIET	GIET	a109_check_bat_buoc
+kho:set_remove_CHECK_BAT_BUOC_TEN_1	GIET	GIET	a109_check_bat_buoc
+kho:set_remove_CHECK_BAT_BUOC_TEN_2	GIET	GIET	a109_check_bat_buoc
+kho:set_remove_CHECK_BAT_BUOC_TEN_3	GIET	GIET	a109_check_bat_buoc
+kho:set_remove_CHECK_BAT_BUOC_TEN_4	GIET	GIET	a109_check_bat_buoc
+kho:set_remove_PHI_LOI_KHAI_0	GIET	GIET	a201_loi_khai
+kho:set_remove_PHI_LOI_KHAI_1	GIET	GIET	a201_loi_khai
+kho:set_remove_PHI_LOI_KHAI_2	GIET	GIET	a201_loi_khai
+kho:set_remove_TOKEN_0	GIET	GIET	a202_token
+kho:set_remove_TOKEN_1	GIET	GIET	a202_token
+kho:set_remove_TOKEN_2	GIET	GIET	a212_landed_khong_loi_khai
+kho:set_remove_TOKEN_3	GIET	GIET	a202_token
+kho:set_remove_TOKEN_4	GIET	GIET	a212_landed_khong_loi_khai
+kho:set_remove_TOKEN_5	GIET	GIET	a212_landed_khong_loi_khai
+kho:set_remove_TOKEN_6	GIET	GIET	a209_mien
+kho:skip_v3_partial	GIET	GIET	a120_ngu_phap_dong
+kho:token_expand	GIET	GIET	a121_token_tep_khoa_landed
+kho:token_no_casefold	GIET	GIET	a202_token
+kho:url_zero_indexerror	GIET	GIET	a122_mien_ma_tran
+kho:url_zero_optional	GIET	GIET	a122_mien_ma_tran
+kho:waiver_head_truthy	GIET	GIET	a122_mien_ma_tran
+kho:waiver_no_strip	GIET	GIET	a122_mien_ma_tran
+kho:waiver_order_author_url	GIET	GIET	a122_mien_ma_tran
+kho:waiver_order_line_author	GIET	GIET	a122_mien_ma_tran
+kho:waiver_order_os_date	GIET	GIET	a122_mien_ma_tran
+kho:waiver_order_os_sha	GIET	GIET	a122_mien_ma_tran
+kho:waiver_partial	GIET	GIET	a122_mien_ma_tran
+kho:r7_event_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_workflow_strip	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_schema_strip	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_name_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_labels_order	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_labels_dedup	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_run_status_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_author_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_association_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r7_url_dedup	GIET	GIET	a209_mien
+kho:r7_consumer_delimiter	GIET	GIET	a124_token_ascii_qua_ho_so
+kho:r7_cli_limit_prefix	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+kho:r7_cli_fallback_stem	GIET	GIET	a217_cli_tham_so_va_ma_thoat
+kho:r8_schema_nfkc	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_event_nfkc	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_head_nfkc	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_name_nfkc	GIET	GIET	a129_ten_job_lazy_qua_ho_so
+kho:r8_log_sha_nfkc	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_name_nfc	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_checkout_skipped_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_skip_partition_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_required_name_casefold	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_os_substring	GIET	GIET	a127_bang_o_dong_bang
+kho:r8_required_name_prefix	GIET	GIET	a127_bang_o_dong_bang
+kho:r9b_event_tab	GIET	GIET	a108_neo
+kho:r9b_name_inner_spaces	GIET	GIET	a106_danh_tinh_job
+kho:r9b_schema_case_control	GIET	GIET	a127_bang_o_dong_bang
+kho:r9b_log_nfkc_control	GIET	GIET	a127_bang_o_dong_bang
+kho:r10_no_header_fullmatch	GIET	GIET	a103_bo_phan_tich
+kho:r10_consumer_ignores_measured	GIET	GIET	a203_duong_khong_tep
+kho:r10_schema_whitespace	GIET	GIET	a127_bang_o_dong_bang
+kho:r11_consumer_ascii_conclusion	SONG	SONG	
+kho:r11_event_casefold	GIET	GIET	a127_bang_o_dong_bang

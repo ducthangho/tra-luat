@@ -1,0 +1,1 @@
+{"rc": 0, "command": ["python3", "-m", "ruff", "check", "--no-cache", "--select", "F", "../ra/gate_output_doi_chieu_test.base.py"], "stdout": "All checks passed!\n", "stderr": ""}

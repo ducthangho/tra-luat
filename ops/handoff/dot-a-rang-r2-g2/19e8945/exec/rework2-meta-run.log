@@ -1,0 +1,39 @@
+A12-vang co_chot 0 PASS
+A12-vang go_chot 3 PASS
+A12-lap co_chot 0 PASS
+A12-lap go_chot 3 PASS
+A13 co_chot 0 PASS
+A13 go_chot 3 PASS
+A13-va-neo co_chot 0 PASS
+A13-va-neo go_chot 3 PASS
+A15-duong-rc co_chot 0 PASS
+A15-duong-rc go_chot 3 PASS
+A15-duong-output co_chot 0 PASS
+A15-duong-output go_chot 3 PASS
+A15-am-rc co_chot 0 PASS
+A15-am-rc go_chot 3 PASS
+A15-am-dau co_chot 0 PASS
+A15-am-dau go_chot 3 PASS
+A16-True co_chot 0 PASS
+A16-True go_chot 3 PASS
+A16-False co_chot 0 PASS
+A16-False go_chot 3 PASS
+A17 co_chot 0 PASS
+A17 go_chot 3 PASS
+A18-C_PHU-trang-thai co_chot 0 PASS
+A18-C_PHU-trang-thai go_chot 3 PASS
+A18-C_PHU-ly-do co_chot 0 PASS
+A18-C_PHU-ly-do go_chot 3 PASS
+A18-"~them~"-trang-thai co_chot 0 PASS
+A18-"~them~"-trang-thai go_chot 3 PASS
+A18-"~them~"-ly-do co_chot 0 PASS
+A18-"~them~"-ly-do go_chot 3 PASS
+A18-"prefix" + C_PHU-trang-thai co_chot 0 PASS
+A18-"prefix" + C_PHU-trang-thai go_chot 3 PASS
+A18-"prefix" + C_PHU-ly-do co_chot 0 PASS
+A18-"prefix" + C_PHU-ly-do go_chot 3 PASS
+A18-C_PHU + "suffix"-trang-thai co_chot 0 PASS
+A18-C_PHU + "suffix"-trang-thai go_chot 3 PASS
+A18-C_PHU + "suffix"-ly-do co_chot 0 PASS
+A18-C_PHU + "suffix"-ly-do go_chot 3 PASS
+META 38 / 38

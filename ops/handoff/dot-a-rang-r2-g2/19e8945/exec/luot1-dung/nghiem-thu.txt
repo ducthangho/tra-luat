@@ -1,0 +1,43 @@
+NGHIỆM THU CHƯA HOÀN TẤT
+Không tạo được commit: sandbox gắn .git chỉ đọc; git add và git commit rc 128 (Read-only file system). Protocol §12 yêu cầu handoff rồi dừng khi lỗi quyền.
+HEAD vẫn là base 5fbf6db913338ea02f50a6222e8cc1ab926e3b80
+Working-tree test sha256: 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304
+
+1. python3 -B ops/gate_output_doi_chieu_test.py
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+2. python3 -B ops/land_evidence_nguon_test.py
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+3. python3 -B ops/land_evidence_nguon.py --root .
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+4. python3 scripts/tl.py --selftest
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+5. python3 -m ruff check --select F ops/gate_output_doi_chieu_test.py (so base)
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+6. git diff --check 5fbf6db HEAD; git diff --numstat 5fbf6db...HEAD
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+7. PYTHONPATH=<repo>/ops python3 -B ops/reviews/wp1236-r10-soan/quet_dot_bien.py do ops/gate_output_doi_chieu.py ops/gate_output_doi_chieu_test.py <ra>/spec/dot-a-rang-r2.kho-A.jsonl --thu-muc-ra <ra>/dau-head --song-song 4
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+8. Ba cặp thời gian base/head cùng máy, xen kẽ thứ tự
+status=not_run; rc=null; bằng chứng dương: chưa có. Chưa có SHA ứng viên; dừng vì lỗi quyền trước nghiệm thu exact HEAD.
+
+KIỂM TRA RIÊNG ĐÃ CHẠY TRƯỚC KHI DỪNG (working tree, không phải exact candidate HEAD)
+python3 -B ops/gate_output_doi_chieu_test.py --mot-ca a137_danh_tinh_doi_so_neo_dac_ta
+rc=0; status=passed; stdout='\n'; Chế độ một ca: rc 0 là hoàn tất ca; không có marker tổng suite.
+python3 -B ops/gate_output_doi_chieu_test.py --mot-ca a138_v4_khoa_bo_sinh_va_phu_thuoc
+rc=0; status=passed; stdout='\n'; Chế độ một ca: rc 0 là hoàn tất ca; không có marker tổng suite.
+python3 -B ops/gate_output_doi_chieu_test.py --mot-ca a136_a135_do_khi_bo_sinh_lech_mien
+rc=0; status=passed; stdout='\n'; Chế độ một ca: rc 0 là hoàn tất ca; không có marker tổng suite.
+python3 -m ruff check --no-cache --select F ops/gate_output_doi_chieu_test.py
+rc=0; status=passed; stdout='All checks passed!\n'; Chỉ lint working tree; chưa đo delta baseline.
+git diff --check
+rc=0; status=passed; stdout=''; Kiểm khoảng trắng working tree; không phải nghiệm thu candidate commit.
+Ba phản chứng module: a138-phan-chung.json; control rc=0, ba mutant rc=3 + DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:.
+git diff --numstat: 122 thêm / 3 xoá / đúng một tệp; phạm vi base...HEAD vẫn rỗng.
+git add rc=128; git commit rc=128; không push, PR, workflow hay bundle.

@@ -1,0 +1,19 @@
+{
+  "status": "executor_rework2_complete",
+  "test_sha256": "5eea54e393e6574447ed203f8aeffb5e5935f20b98b43ed89dfbd1793b7e80b8",
+  "head_sha": "9277180ad04c98657c7a945e0f599ebb8e21d87f",
+  "head_tree": "311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c",
+  "working_tree_hash": "c507cc7a0bdf5306b2645f20c68eaff618832e9b",
+  "handoff_sha256": "9add7852b7ff43f43d4895b82410c6bab48494e6e5c5fefea7b28dba47f79e2c",
+  "artifact_count": 28,
+  "patch_sha256": "dc754f8f2d8c1bd66337f0c6607bfcd065c4b776b734418efe91757bc8b25b75",
+  "law9": {
+    "GIET": 1035,
+    "SONG": 27
+  },
+  "counterexamples": 153,
+  "Q": 21,
+  "selftest": "not_run per prompt; coordinator outside sandbox",
+  "time": "2026-12-11T15:39:58.986895+00:00",
+  "counterexample_process_executions": 157
+}

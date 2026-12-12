@@ -1,0 +1,49 @@
+{
+  "time": "2026-12-11T10:14:19.023258+00:00",
+  "status": "executor_complete_uncommitted",
+  "test_sha256": "7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162",
+  "counterexamples": "62/62",
+  "Q": "19/19",
+  "runner": "rework1-nghiem-thu.py",
+  "finalizer": "rework1-ban-giao.py",
+  "acceptance_exit_code": 0,
+  "law9": {
+    "base": {
+      "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+      "test": "ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688",
+      "goc": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf",
+      "manifest": "2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9",
+      "python": "3.13.18",
+      "kho": "191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740"
+    },
+    "head": {
+      "cong_cu": "1b3e4a9e0a4608b9fd6c62e1de99bf509cfd8cb96bedb4d956bac681fc1b9c0c",
+      "test": "7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162",
+      "goc": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf",
+      "manifest": "2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9",
+      "python": "3.13.18",
+      "kho": "191225cac93a5bec155cc9116911022b334df5d7b6f0bf6094632973b82af740"
+    },
+    "counts": {
+      "GIET": 1035,
+      "SONG": 27
+    },
+    "transitions": {
+      "GIET -> GIET": 1032,
+      "SONG -> SONG": 27,
+      "SONG -> GIET": 2,
+      "VO_CAN -> GIET": 1
+    },
+    "regressions": 0,
+    "inventory_disposition": {
+      "TUONG_DUONG": 27,
+      "GIET": 3
+    },
+    "pending_decision": 0
+  },
+  "head_sha": "3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+  "working_tree_hash": "311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c",
+  "handoff": "handoff.yaml",
+  "handoff_sha256": "3b716c46c0576064e542aa91cce7bc3d25acf95e26d5639d03ea2fe852a5fd91",
+  "updated_at": "2026-12-11T12:21:37.500215+00:00"
+}

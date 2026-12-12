@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-12-11T03:43:59.388448+00:00",
+  "checks": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "rc": 0,
+      "stdout": "5fbf6db913338ea02f50a6222e8cc1ab926e3b80\nf69103a3b9c0191da019a5633f68f24e8f6ee2d5\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "rc": 0,
+      "stdout": " M ops/gate_output_doi_chieu_test.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--numstat"
+      ],
+      "rc": 0,
+      "stdout": "122\t3\tops/gate_output_doi_chieu_test.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--numstat",
+        "5fbf6db...HEAD"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "patch_sha256": "b0c0f1a3689871387225c5496e1ca70f7049ef064455e05cc955f960cb2f436e",
+  "test_working_tree_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+  "permission_failure": {
+    "commands": [
+      "git add ops/gate_output_doi_chieu_test.py",
+      "git commit -m 'Chốt độc lập năm bộ đối số và bắt đột biến L8v4'"
+    ],
+    "rc": [
+      128,
+      128
+    ],
+    "stderr": "fatal: Unable to create '/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo/.git/index.lock': Read-only file system"
+  }
+}

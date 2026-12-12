@@ -1,0 +1,103 @@
+{
+  "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+  "q": [
+    {
+      "passed": true,
+      "signal": "Q4: rc=0 "
+    },
+    {
+      "passed": true,
+      "signal": "Q1-1: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—x', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—x', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q1-2: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q1-3: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\tx', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\tx', ()), ('\\r\\n', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q1-4: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x', ()), ('—', ())], các ca dùng [('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x', ()), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q1-5: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\nx', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\nx', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q2-bo: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q2-them: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x', ()), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('x"
+    },
+    {
+      "passed": true,
+      "signal": "Q3-MONG: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q3-AST: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]"
+    },
+    {
+      "passed": true,
+      "signal": "Q3-goi: rc=3 DO:a135_bo_sinh_dung_mien_dac_ta:miền đối số lệch đặc tả: đã kiểm [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())], các ca dùng [('', ()), ('', ('Cs',)), ('\\n\\r\\x0b\\x0c\\x1c\\x1d\\x1e\\x85\\u2028\\u2029 \\t', ()), ('\\r\\n', ('Cs',)), ('—', ())]"
+    }
+  ],
+  "a138": [
+    {
+      "id": "baseline",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo/ops/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "id": "g:kiem_v4:385:42",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo/ops/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:L8v4 không được lỗi khoá trên đánh giá hợp lệ: ('bo_sinh~',)\n",
+      "stderr": ""
+    },
+    {
+      "id": "h2:BO_SINH_V4_PHU",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo/ops/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc '~them~': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+      "stderr": ""
+    },
+    {
+      "id": "k3:_kiem_tep:203:75",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/repo/ops/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a138_v4_khoa_bo_sinh_va_phu_thuoc"
+      ],
+      "rc": 3,
+      "stdout": "DO:a138_v4_khoa_bo_sinh_va_phu_thuoc:phụ thuộc 'prefixc1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd': mong ('not_measured', ['v4_phu_thuoc_la']), được ('passed', [])\n",
+      "stderr": ""
+    }
+  ]
+}

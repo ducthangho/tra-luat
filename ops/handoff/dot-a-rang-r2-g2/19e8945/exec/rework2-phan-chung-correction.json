@@ -1,0 +1,69 @@
+{
+  "test_sha256": "5eea54e393e6574447ed203f8aeffb5e5935f20b98b43ed89dfbd1793b7e80b8",
+  "rows": [
+    {
+      "id": "A20-go-BinOp",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw2_proof_vamuge05/0/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q4: rc=4 HONG:a135_bo_sinh_dung_mien_dac_ta:AttributeError: 'Call' object has no attribute 'op'\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.9647592370019993
+    },
+    {
+      "id": "A20-go-Call",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw2_proof_vamuge05/1/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 6.257818475998647
+    },
+    {
+      "id": "A20-go-Constant-doi-so",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw2_proof_vamuge05/2/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 0,
+      "expected": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 6.3123930229994585
+    },
+    {
+      "id": "B5-doc-gia",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/rw2_proof_vamuge05/3/gate_output_doi_chieu_test.py",
+        "--mot-ca",
+        "a137_danh_tinh_doi_so_neo_dac_ta"
+      ],
+      "rc": 3,
+      "expected": 3,
+      "stdout": "DO:a137_danh_tinh_doi_so_neo_dac_ta:Q4: rc=4 HONG:a135_bo_sinh_dung_mien_dac_ta:OSError: doc gia loi\n",
+      "stderr": "",
+      "passed": true,
+      "seconds": 1.7851303259994893
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+nen 5fbf6db: 1062 {'GIET': 1032, 'SONG': 29, 'VO_CAN': 1}
+head 19e8945: 1062 {'GIET': 1035, 'SONG': 27}
+trung id head: 0 tap id bang nhau: True sha mutant khop: 1062 / 1062
+chuyen hang: {'GIET->GIET': 1032, 'SONG->SONG': 27, 'SONG->GIET': 2, 'VO_CAN->GIET': 1}
+ha hang GIET->khac: 0
+LOI_CHAY head: 0
+doi g:kiem_v4:385:42 VO_CAN -> GIET ['a138_v4_khoa_bo_sinh_va_phu_thuoc']
+doi h2:BO_SINH_V4_PHU SONG -> GIET ['a138_v4_khoa_bo_sinh_va_phu_thuoc']
+doi k3:_kiem_tep:203:75 SONG -> GIET ['a138_v4_khoa_bo_sinh_va_phu_thuoc']

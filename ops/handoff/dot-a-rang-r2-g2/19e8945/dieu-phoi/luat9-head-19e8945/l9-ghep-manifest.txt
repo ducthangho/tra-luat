@@ -1,0 +1,4 @@
+tat_ca sha256 2e11a528093de5c6ff1d69f283128c9bd0481def52bb5b3298c5aaf691ddf6b9 dong 1128
+ghep khuc: dong 1062 trung 0 = tat_ca loc theo thu tu: True
+dong tat_ca khong vao khuc: 66 khoa: [('id', 'kind', 'ly_do', 'op', 'trang_thai')]
+mau: [('kho:delete_return_214', 'KHONG_AP_DUNG'), ('kho:delete_return_227', 'KHONG_AP_DUNG'), ('kho:delete_return_97', 'KHONG_AP_DUNG')]

@@ -1,0 +1,5 @@
+('—', (), 31, ()) codepoints=['0x2014']
+('', ('Cs',), 30, ('Cs',)) codepoints=[]
+('\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029 \t', (), 29, ('Zl', 'Zp')) codepoints=['0xa', '0xd', '0xb', '0xc', '0x1c', '0x1d', '0x1e', '0x85', '0x2028', '0x2029', '0x20', '0x9']
+('', (), 31, ()) codepoints=[]
+('\r\n', ('Cs',), 30, ('Cs',)) codepoints=['0xd', '0xa']

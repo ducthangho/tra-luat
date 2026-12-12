@@ -1,0 +1,8 @@
+{
+  "command": "AST-load unchanged _trong_kho_git from scripts/tl_gws.py; call on fresh temporary path/cx",
+  "rc": 0,
+  "ancestor_git_exists": true,
+  "ancestor_git_entries": [],
+  "guard_result": "/tmp",
+  "scope": "Only guard behavior; no credential read/write; does not establish cause of every failed selftest"
+}

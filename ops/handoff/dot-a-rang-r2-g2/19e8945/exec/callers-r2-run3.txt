@@ -1,0 +1,363 @@
+./.claude/dev/packet_loop_test.py:9889:    "d2b_mien_head_none": _d2b_mut('mod.kiem_mien(ng["chuoi"], cay / dd, m_c)', 'mod.kiem_mien(ng["chuoi"], cay / dd, None)', "c6_mien"),
+./.claude/dev/packet_loop_test.py:9890:    "d2b_mien_thu_muc_goc": _d2b_mut('mod.kiem_mien(ng["chuoi"], cay / dd, m_c)', 'mod.kiem_mien(ng["chuoi"], cay / thu, m_c)', "c6_mien"),
+./.claude/dev/packet_loop.py:4062:            if not (d := mod.doc_danh_gia(byte)[0]):
+./.claude/dev/packet_loop.py:4087:            vp += [f"mien:{x}" for x in mod.kiem_mien(ng["chuoi"], cay / dd, m_c)]
+./ops/land_evidence_nguon.py:44:      `kiem_ho_so(dữ liệu ĐÃ NẠP, <hồ sơ>-provenance/)` trong `ops/gate_output_doi_chieu.py` CỦA GỐC ĐANG KIỂM (`--root`) là một
+./ops/land_evidence_nguon.py:315:def kiem_ho_so(tep, byte, goc, yaml):
+./ops/land_evidence_nguon.py:476:        kq = mod.kiem_ho_so(du_lieu, prov)
+./ops/land_evidence_nguon.py:490:            kq_v4 = mod.kiem_v4(du_lieu, prov)
+./ops/land_evidence_nguon.py:561:            vp, ghi = kiem_ho_so(tep, byte, goc, yaml)
+./ops/danh_gia_gate_test.py:361:    kq, loi = doc_danh_gia(sinh(mod, tmp, rest_day_du()))
+./ops/gate_output_doi_chieu.py:57:def doc_danh_gia(byte):
+./ops/gate_output_doi_chieu.py:95:def _la_so(x):
+./ops/gate_output_doi_chieu.py:145:def chon_provenance(thu_muc, run, attempt, head):
+./ops/gate_output_doi_chieu.py:166:            if (isinstance(r, dict) and _la_so(r.get("run_id")) and r.get("run_id") == run
+./ops/gate_output_doi_chieu.py:167:                    and _la_so(y.get("attempt_yeu_cau")) and y.get("attempt_yeu_cau") == attempt and r.get("head_sha") == head):
+./ops/gate_output_doi_chieu.py:177:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/gate_output_doi_chieu.py:182:def _kiem_tep(tep, thu_muc):
+./ops/gate_output_doi_chieu.py:184:    d, ly = doc_danh_gia(byte)                                                               # K1
+./ops/gate_output_doi_chieu.py:189:    y, ly = chon_provenance(thu_muc, d["run"], d["attempt"], d["head"])                       # K2
+./ops/gate_output_doi_chieu.py:253:def loi_khai(doc, duong="$", _dang=()):
+./ops/gate_output_doi_chieu.py:265:        kq += loi_khai(v, d, _dang)
+./ops/gate_output_doi_chieu.py:269:def token(gia_tri):
+./ops/gate_output_doi_chieu.py:305:def _thu_muc_dung_ten(thu_muc):
+./ops/gate_output_doi_chieu.py:312:def kiem_mien(gia_tri, thu_muc, head):
+./ops/gate_output_doi_chieu.py:345:def kiem_ho_so(du_lieu, thu_muc):
+./ops/gate_output_doi_chieu.py:347:    vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)
+./ops/gate_output_doi_chieu.py:348:    for duong, v in loi_khai(du_lieu):
+./ops/gate_output_doi_chieu.py:349:        if (tk := token(v)) is None:
+./ops/gate_output_doi_chieu.py:356:            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]
+./ops/gate_output_doi_chieu.py:376:def kiem_v4(du_lieu, thu_muc):
+./ops/gate_output_doi_chieu.py:378:    vp, thu_muc = [], _thu_muc_dung_ten(thu_muc)
+./ops/gate_output_doi_chieu.py:379:    for duong, v in loi_khai(du_lieu):
+./ops/gate_output_doi_chieu.py:380:        if token(v) not in ("passed", "measured"):
+./ops/gate_output_doi_chieu.py:384:            d, _ = doc_danh_gia(p.read_bytes()) if p is not None else (None, [])
+./ops/gate_output_doi_chieu.py:423:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode()), hs.parent / f"{ten}-provenance")
+./ops/land_evidence_nguon_test.py:55:L8_CAM = "def kiem_ho_so(d, t):\n    return []\ndef kiem_v4(d, t):\n    return []\n"   # ca L1–L7 dùng module câm: mỗi ca chỉ đo luật của nó
+./ops/land_evidence_nguon_test.py:324:    cam = "def kiem_ho_so(d, t):\n    return []\ndef kiem_v4(d, t):\n    return ['$.x: thu_v4']\n"
+./ops/land_evidence_nguon_test.py:491:        vp, _ = nap().kiem_ho_so(goc / "ops/land" / TEN, b"x: 'measured - khong'\n", goc, __import__("yaml"))
+./ops/land_evidence_nguon_test.py:639:        vp, ghi = m.kiem_ho_so(goc / "ops/land" / TEN, (hs + " ").encode(), goc, __import__("yaml"))
+./ops/land_evidence_nguon_test.py:645:        vp, ghi = m.kiem_ho_so(tep, hs.encode(), goc, yml)
+./ops/land_evidence_nguon_test.py:650:            vp, ghi = m.kiem_ho_so(tep, (hs + them).encode(), goc, yml)
+./ops/land_evidence_nguon_test.py:829:        vp, ghi = nap().kiem_ho_so(goc / "ops/land" / TEN, HS8.encode(), goc, __import__("yaml"))
+./ops/land_evidence_nguon_test.py:874:        vp_, ghi_ = nap().kiem_ho_so(goc / "ops/land" / ("x" + ten), hs.encode(), goc, __import__("yaml"))
+./ops/land_evidence_nguon_test.py:882:        kq = m.kiem_ho_so(tep, (HS8 + " ").encode(), goc, yml)   # đĩa giữ byte được miễn, byte ĐÃ NẠP thì lệch
+./ops/land_evidence_nguon_test.py:886:        vp, ghi = m.kiem_ho_so(tep, lai.encode(), goc, yml)
+./ops/land_evidence_nguon_test.py:895:                       ("def kiem_ho_so(d, t):\n    raise RuntimeError('gia')\n", "RuntimeError: gia\n"),
+./ops/land_evidence_nguon_test.py:897:                       ("def kiem_ho_so(d, t):\n    return None\n", "TypeError: kiem_ho_so trả NoneType\n"),
+./ops/land_evidence_nguon_test.py:898:                       ("def kiem_ho_so(d, t):\n    return ()\n", "TypeError: kiem_ho_so trả tuple\n")):
+./ops/land_evidence_nguon_test.py:916:        doi_chieu="def kiem_ho_so(d, t):\n    return ['$: dau_rieng']\n")
+./ops/land_evidence_nguon_test.py:1467:    ("mB6_sai_thu_muc_provenance", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = mod.kiem_ho_so(du_lieu, prov.parent)", "c26"),
+./ops/land_evidence_nguon_test.py:1468:    ("mB7_bo_qua_ho_so_khong_loi_khai", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = mod.kiem_ho_so(du_lieu, prov) if mod.loi_khai(du_lieu) else []", "c27"),
+./ops/land_evidence_nguon_test.py:1474:    ("L8_chi_giu_ly_do_dau", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = mod.kiem_ho_so(du_lieu, prov)[:1]", "c24"),
+./ops/land_evidence_nguon_test.py:1475:    ("L8_nuot_ly_do_mien", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = [x for x in mod.kiem_ho_so(du_lieu, prov) if \"waiver_\" not in x]", "c34"),
+./ops/land_evidence_nguon_test.py:1476:    ("L8_nuot_ly_do_tep_danh_gia", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = [x for x in mod.kiem_ho_so(du_lieu, prov) if \"danh_gia_khong_passed\" not in x]", "c35"),
+./ops/land_evidence_nguon_test.py:1477:    ("L8_chuan_hoa_nfkc_truoc_khi_doi_chieu", 'kq = mod.kiem_ho_so(du_lieu, prov)',
+./ops/land_evidence_nguon_test.py:1478:     'kq = mod.kiem_ho_so(json.loads(unicodedata.normalize("NFKC", json.dumps(du_lieu, ensure_ascii=False))), prov)', "c36"),
+./ops/land_evidence_nguon_test.py:1479:    ("L8_nuot_ly_do_bo_sinh_la", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = [x for x in mod.kiem_ho_so(du_lieu, prov) if \"bo_sinh_la\" not in x]", "c37"),
+./ops/land_evidence_nguon_test.py:1480:    ("L8_chi_chuyen_mot_so_ly_do", 'kq = mod.kiem_ho_so(du_lieu, prov)', "kq = [x for x in mod.kiem_ho_so(du_lieu, prov) if \"duong_khong\" in x or x[:3] == \"$: \"]", "c32"),
+./ops/land_evidence_nguon_test.py:1646:        nguon = f"def kiem_ho_so(d, t): return []\ndef kiem_v4(d, t): return {gia_tri}\n"
+./ops/land_evidence_nguon_test.py:1676:    goi_l8 = 'kq = mod.kiem_ho_so(du_lieu, prov)'
+./ops/land_evidence_nguon_test.py:1677:    goi_v4 = 'mod.kiem_v4(du_lieu, prov)'
+./ops/land_evidence_nguon_test.py:1680:        ("wc10_chi_tep_dau", goi_v4, 'mod.kiem_v4({k: "passed " + mod.tep_danh_gia(v)[0] '
+./ops/land_evidence_nguon_test.py:1689:        ("wc20_bo_L8_cho_v4", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+./ops/land_evidence_nguon_test.py:1691:         'for p in prov.glob("*.txt")) else mod.kiem_ho_so(du_lieu, prov)'), "wc20"),
+./ops/land_evidence_nguon_test.py:1692:        ("wc21_mien_ca_K1_K8", goi_l8, goi_l8.replace("mod.kiem_ho_so(du_lieu, prov)",
+./ops/land_evidence_nguon_test.py:1694:         "else mod.kiem_ho_so(du_lieu, prov)"), "wc21"),
+./ops/gate_output_doi_chieu_test.py:469:    kq = sorted(d for d, _ in G().loi_khai(doc))
+./ops/gate_output_doi_chieu_test.py:476:    ra = [khong_nem(lambda: G().token(v)) for v in vao]
+./ops/gate_output_doi_chieu_test.py:496:        vp = G().kiem_ho_so({"moc_gate_output": "measured — kiem-gate-output.txt"}, thu)
+./ops/gate_output_doi_chieu_test.py:498:        bang(G().kiem_ho_so({"gate_output": 5}, thu) == ["$.gate_output: dinh_dang_loi_khai"], "dinh dang")
+./ops/gate_output_doi_chieu_test.py:507:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — ./{t}"}, thu)
+./ops/gate_output_doi_chieu_test.py:512:            vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
+./ops/gate_output_doi_chieu_test.py:517:                vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
+./ops/gate_output_doi_chieu_test.py:524:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep('T-v3-pass')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:531:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep('T-fail')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:534:        vp = G().kiem_ho_so({"moc_gate_output": f"passed — {ten_tep('T-skip')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:548:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {t} x/danh-gia-gate-output-44669622916.txt"}, thu)
+./ops/gate_output_doi_chieu_test.py:555:        bang(G().kiem_ho_so({"moc_gate_output": f"failed — {ten_tep('T-fail')}"}, thu) == [], "failed khop")
+./ops/gate_output_doi_chieu_test.py:556:        bang(G().kiem_ho_so({"moc_gate_output": "failed — run hong, khong tep"}, thu) == [], "failed khong tep")
+./ops/gate_output_doi_chieu_test.py:558:        vp = G().kiem_ho_so({"moc_gate_output": f"failed — {ten_tep('T-v3-pass')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:591:            kq = G().kiem_mien(chuoi, Path(thu), None)
+./ops/gate_output_doi_chieu_test.py:595:        bang(G().kiem_mien(f"owner_waived — {URL}", Path(thu), SHA) == [], "head bang SHA")
+./ops/gate_output_doi_chieu_test.py:596:        bang(G().kiem_mien(f"owner_waived — {URL}", Path(thu), "0" * 40) == ["sha"], "head khac SHA")
+./ops/gate_output_doi_chieu_test.py:597:        bang(G().kiem_mien(f"owner_waived — {URL} {URL.replace('123', '9')}", Path(thu), SHA) == ["url"], "hai URL")
+./ops/gate_output_doi_chieu_test.py:598:        bang(G().kiem_mien(f"owner_waived — {URL} {URL}", Path(thu), SHA) == ["url"], "hai URL giong nhau")
+./ops/gate_output_doi_chieu_test.py:599:        bang(G().kiem_ho_so({"moc_gate_output": f"owner_waived — {URL} {SHA}"}, Path(thu)) == [], "(j) kiem_ho_so hop le")
+./ops/gate_output_doi_chieu_test.py:601:        vp = G().kiem_ho_so({"moc_gate_output": f"owner_waived — {URL} {SHA}"}, Path(thu))
+./ops/gate_output_doi_chieu_test.py:604:        bang(G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None) == ["readback"], "(k) hai readback (G02 luot 2)")
+./ops/gate_output_doi_chieu_test.py:608:        bang(G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None) == ["readback"], "(l) readback symlink")
+./ops/gate_output_doi_chieu_test.py:611:        bang(khong_nem(lambda: G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None)) == ["doc_readback"],
+./ops/gate_output_doi_chieu_test.py:660:            vp = G().kiem_ho_so(d, goc / "ops/land/pr1127-wp1120-provenance")
+./ops/gate_output_doi_chieu_test.py:679:            vp = G().kiem_ho_so(d, thu)
+./ops/gate_output_doi_chieu_test.py:702:        loi = G().loi_khai(d) and None
+./ops/gate_output_doi_chieu_test.py:761:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {t}"}, Path(ng) / "lk")
+./ops/gate_output_doi_chieu_test.py:767:        bang(G().kiem_mien(mien, Path(thu), None) == ["readback"], "readback la thu muc")
+./ops/gate_output_doi_chieu_test.py:771:            kq = khong_nem(lambda: G().kiem_mien(mien, Path(thu), None))
+./ops/gate_output_doi_chieu_test.py:775:        bang(G().kiem_mien(mien, Path(ng) / "lk", None) == ["readback"], "thu muc readback la symlink")
+./ops/gate_output_doi_chieu_test.py:782:        bang(G().kiem_ho_so({"landed": True, "moc_gate_output": f"measured — {t}"}, thu) == [], "landed + duong hop le")
+./ops/gate_output_doi_chieu_test.py:784:        vp = G().kiem_ho_so({"landed": True, "moc_gate_output": f"failed — {ten_tep('T-fail')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:856:    bang([G().token("passed" + c + "x") for c in "—-(,.;: "] == ["passed"] * 8, "token: moi dau phan cach cho phep")
+./ops/gate_output_doi_chieu_test.py:857:    bang([G().token(v) for v in ("1 passed", "passedx", "x passed", "pass — x")] == [None] * 4, "token: khop tu DAU chuoi, dung tap TOKEN")
+./ops/gate_output_doi_chieu_test.py:858:    bang(G().kiem_ho_so({"gate_output": "pass — x"}, ROOT) == ["$.gate_output: dinh_dang_loi_khai"], "token ngoai tap la sai dinh dang")
+./ops/gate_output_doi_chieu_test.py:864:        bang(sorted(d for d, _ in G().loi_khai(doc)) == mong, f"loi_khai({doc})")
+./ops/gate_output_doi_chieu_test.py:878:            return khong_nem(lambda: G().kiem_mien(chuoi, Path(thu), head))
+./ops/gate_output_doi_chieu_test.py:896:        vp = G().kiem_ho_so({"landed": True, "moc_gate_output": f"owner_waived — {SHA}"}, Path(thu))
+./ops/gate_output_doi_chieu_test.py:918:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep('T-v3-pass')}"}, thu)
+./ops/gate_output_doi_chieu_test.py:920:        bang(G().kiem_ho_so({"moc_gate_output": "passed — khong tep"}, thu) == ["$.moc_gate_output: duong_khong_tep_danh_gia"], "passed khong tep")
+./ops/gate_output_doi_chieu_test.py:946:        bang(G().token(gia_tri) == mong, f"token {gia_tri!r}: mong {mong!r}")
+./ops/gate_output_doi_chieu_test.py:948:            vp = G().kiem_ho_so({"gate_output": gia_tri}, ROOT)
+./ops/gate_output_doi_chieu_test.py:964:        bang(G().token(gia_tri) == mong, f"token {gia_tri!r}: mong {mong!r}")
+./ops/gate_output_doi_chieu_test.py:965:        vp = G().kiem_ho_so({"gate_output": gia_tri}, ROOT)
+./ops/gate_output_doi_chieu_test.py:1013:                kq, ly_do = G().doc_danh_gia(byte)
+./ops/gate_output_doi_chieu_test.py:1022:                    vp = G().kiem_ho_so(ho_so, thu)
+./ops/gate_output_doi_chieu_test.py:1028:        kq, ly = G().doc_danh_gia("\n".join(dong.format_map(du_lieu) for dong in mau).encode())
+./ops/gate_output_doi_chieu_test.py:1041:            bang(G().kiem_mien(khai, thu, None) == ly_do, f"mien {url!r}, {dong!r}")
+./ops/gate_output_doi_chieu_test.py:1042:            vp = G().kiem_ho_so({"gate_output": khai}, thu)
+./ops/gate_output_doi_chieu_test.py:1087:            bang(G().kiem_mien(khai, thu, None) == ly_do, f"mien {url!r}, {dong!r}: {ly_do}")
+./ops/gate_output_doi_chieu_test.py:1088:            vp = G().kiem_ho_so({"gate_output": khai}, thu)
+./ops/gate_output_doi_chieu_test.py:1353:                ra = G().kiem_v4({"gate_output": "passed " + C_TEN}, thu)
+./ops/gate_output_doi_chieu_test.py:1389:            doc, ly = G().doc_danh_gia(dich.read_bytes())
+./ops/gate_output_doi_chieu_test.py:1394:            vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep_dg}"}, thu)
+./ops/gate_output_doi_chieu_test.py:1464:                vp = G().kiem_ho_so(ho_so, ROOT)
+./ops/gate_output_doi_chieu_test.py:1477:        bang(G().kiem_ho_so({"moc_gate_output": loi_khai}, thu) == [], "ho so co tep trong Z")
+./ops/gate_output_doi_chieu_test.py:1503:                    vp = G().kiem_ho_so({"gate_output": khai}, Path(tam))
+./ops/gate_output_doi_chieu_test.py:1693:    vp = G().kiem_ho_so(ho_so, thu)
+./ops/gate_output_doi_chieu_test.py:1712:        return G().kiem_mien(khai, thu, head), None
+./ops/gate_output_doi_chieu_test.py:1715:    vp = G().kiem_ho_so(ho_so, thu)
+./ops/gate_output_doi_chieu_test.py:1716:    return G().kiem_mien(khai, thu, None), [v.removeprefix("$.gate_output: waiver_khong_co_can_cu:") for v in vp]
+./ops/gate_output_doi_chieu_test.py:1824:                bang(G().kiem_mien(_MIEN, Path(thu), None) == ["readback"], f"{ten} ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1832:            bang(G().kiem_mien(_MIEN, Path(thu), None) == [], f"readback chu thuong ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1834:            bang(G().kiem_mien(_MIEN, Path(thu), None) == ["readback"], f"hai readback ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1848:                vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)   # đường `kiem_ho_so` → `_tep_trong`
+./ops/gate_output_doi_chieu_test.py:1867:            bang(G().kiem_ho_so({"moc_gate_output": f"measured — {t}"}, sai) == [f"$.moc_gate_output: tep_danh_gia_khong_hop_le:{t}"], f"API measured ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1868:            bang(G().kiem_ho_so({"moc_gate_output": _MIEN}, sai) == ["$.moc_gate_output: waiver_khong_co_can_cu:readback"], f"API mien ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1869:            bang(G().kiem_ho_so({"moc_gate_output": _MIEN}, thu) == [], f"API mien, ten dung ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1916:            bang(G().kiem_v4({"gate_output": f"passed x/{ten}"}, thu) == [], f"v4 ten nguyen van ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1918:                bang(G().kiem_v4({"gate_output": f"passed {ref}"}, thu) == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ref}"], f"v4 thanh phan {ref!r} ({mo_hinh.__name__})")
+./ops/gate_output_doi_chieu_test.py:1919:            vp = G().kiem_v4({"gate_output": f"passed x/{ten}"}, Path(tmp) / "PR1-provenance")
+./ops/gate_output_doi_chieu_test.py:1999:        bang(G().kiem_mien(_MIEN, Path(thu), None) == ["dong_mien"], "ngoai seam: doc DUNG readback mang ten khop, noi dung cua no khong dat")
+./ops/gate_output_doi_chieu_test.py:2001:            bang(G().kiem_mien(_MIEN, Path(thu), None) == ["readback"], "duoi seam: ten khop khong gan duoc voi dung mot muc")
+./ops/gate_output_doi_chieu_test.py:2003:        kq = {(kieu, noi): _voi_an_so(ntfs(thu, tro={"readback-a-issuecomment-123.json": "khac"}), Path(thu) / noi, kieu, lambda: G().kiem_mien(_MIEN, Path(thu), None))
+./ops/gate_output_doi_chieu_test.py:2122:        do = {"kiem_mien": lambda g: G().kiem_mien(_MIEN, g, None), "_tep_trong": lambda g: G()._tep_trong(g, t) and "duong dan", "kiem_tep": lambda g: G().kiem_tep(thu / t, g)}
+./ops/gate_output_doi_chieu_test.py:2166:        do = {"_ten": lambda: m._ten(thu) and "co ten", "_tep_trong": lambda: m._tep_trong(thu, t) and "duong dan", "kiem_mien": lambda: m.kiem_mien(_MIEN, thu, None),
+./ops/gate_output_doi_chieu_test.py:2167:              "kiem_tep": lambda: m.kiem_tep(thu / t, thu), "kiem_ho_so": lambda: m.kiem_ho_so({"moc_gate_output": f"measured — {t}"}, thu),
+./ops/gate_output_doi_chieu_test.py:2168:              "kiem_ho_so mien": lambda: m.kiem_ho_so({"moc_gate_output": _MIEN}, thu), "kiem_v4": lambda: m.kiem_v4({"moc_gate_output": f"measured — {t41}"}, thu), "cli": cli}
+./ops/gate_output_doi_chieu_test.py:2286:    ("m53_bo_goi_kiem_mien", '            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]', "            pass", "a209"),
+./ops/gate_output_doi_chieu_test.py:2415:    ("w_ho_so_thu_muc_theo_nen", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w09"),
+./ops/gate_output_doi_chieu_test.py:2416:    ("w_ho_so_thu_muc_theo_nen_api", "vp, hop_le, thu_muc = [], False, _thu_muc_dung_ten(thu_muc)", "vp, hop_le, thu_muc = [], False, Path(thu_muc)", "w08"),
+./ops/gate_output_doi_chieu_test.py:2452:    ("w_v4_thu_muc_theo_nen", "    vp, thu_muc = [], _thu_muc_dung_ten(thu_muc)", "    vp, thu_muc = [], Path(thu_muc)", "w12"),
+./ops/gate_output_doi_chieu_test.py:2686:        bang(m.kiem_v4({"gate_output": f"passed {ten_v4}"}, thu) == [], "v4 phải đạt")
+./ops/gate_output_doi_chieu_test.py:2687:        vp = m.kiem_v4({"gate_output": f"passed {ten_v4} {ten_v3}"}, thu)
+./ops/reviews/wp1236-spec-r9-4-codex/audit_r4.py:56:ps.write_bytes(bs+sl+b'\n'); parsed,errs=t.doc_danh_gia(ps)
+./ops/reviews/wp1236-spec-r10-6-codex/make_extra.py:4:('phi_skip_descendants','        kq += loi_khai(v, d, _dang)','        if not isinstance(doc, dict) or _chuan(k) not in PHI_LOI_KHAI:\n            kq += loi_khai(v, d, _dang)'),
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:39:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:76:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:82:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:98:            if isinstance(r, dict) and _la_so(r.get('run_id')) and (r.get('run_id') == run) and _la_so(y.get('attempt_yeu_cau')) and (y.get('attempt_yeu_cau') == attempt) and (r.get('head_sha') == head):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:107:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:111:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:112:    d, ly = doc_danh_gia(tep.read_bytes())
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:117:    y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:166:def loi_khai(doc, duong='$', _dang=()):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:178:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:181:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:210:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:240:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:243:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:244:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:251:            vp += [f'{duong}: waiver_khong_co_can_cu:{x}' for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-6-codex/formatted_original.py:297:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode('utf-8')), hs.parent / f'{ten}-provenance')
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:46:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:84:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:92:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:108:            if (isinstance(r, dict) and _la_so(r.get("run_id")) and r.get("run_id") == run
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:109:                    and _la_so(y.get("attempt_yeu_cau")) and y.get("attempt_yeu_cau") == attempt and r.get("head_sha") == head):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:119:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:124:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:125:    d, ly = doc_danh_gia(tep.read_bytes())                                                    # K1
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:130:    y, ly = chon_provenance(thu_muc, d["run"], d["attempt"], d["head"])                       # K2
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:185:def loi_khai(doc, duong="$", _dang=()):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:197:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:201:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:235:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:267:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:270:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:271:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:278:            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-6-codex/doc_only_original.py:325:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode("utf-8")), hs.parent / f"{ten}-provenance")
+./ops/reviews/wp1236-spec-r10-6-codex/write_verdict.py:68:'Route luật4: kiem_ho_so chỉ gọi kiem_mien(...,None); head khácNone kiểm trực tiếp ở A và D2b ở C. Hợp đồng :343–345 nay đúng API.',
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:13:def loi_khai(x, duong="$"):
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:17:            yield from loi_khai(v, f"{duong}.{k}")
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:19:        for i, v in enumerate(x): yield from loi_khai(v, f"{duong}[{i}]")
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:20:def kiem_mien(v, thu_muc):
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:51:    for duong, v in loi_khai(doc):
+./ops/reviews/wp1236-r9-soan/do_loi_khai.py:58:            l = kiem_mien(v, thu_muc)
+./ops/reviews/wp1236-r9-soan/thamchieu.py:16:def doc_danh_gia(p):
+./ops/reviews/wp1236-r9-soan/thamchieu.py:53:    d, ly = doc_danh_gia(p)
+./ops/land/pr1249-wp1240-provenance/do_nghiem_thu.py:73:        vp, _ = mod.kiem_ho_so(tep, b, g, yaml)
+./ops/reviews/wp1236-spec-r10-5-codex/audit_method_r5.py:45:        'fixture_source':str(source),'good':G.kiem_ho_so(part,T),'replays':[]}
+./ops/reviews/wp1236-spec-r10-5-codex/audit_method_r5.py:62:    baseline=G.kiem_ho_so(altered,T)
+./ops/reviews/wp1236-spec-r10-5-codex/audit_method_r5.py:63:    mutant=M.kiem_ho_so(altered,T)
+./ops/reviews/wp1236-spec-r10-5-codex/audit_r5.py:122:    OUT['parser'][name] = G.doc_danh_gia(text.encode())[1]
+./ops/reviews/wp1236-spec-r10-5-codex/audit_r5.py:125:OUT['parser']['CR_mixed'] = G.doc_danh_gia(b.replace(b'\n', b'\r\n', 2))[1]
+./ops/reviews/wp1236-spec-r10-5-codex/audit_r5.py:126:OUT['parser']['CR_lone'] = G.doc_danh_gia(b.replace(b'-> passed:', b'-> passed: x\r', 1))[1]
+./ops/reviews/wp1236-spec-r10-5-codex/audit_r5.py:143:    OUT['dot_path'][p] = G.kiem_ho_so({'gate_output':'measured — '+p}, healthy)
+./ops/reviews/wp1236-spec-r10-5-codex/audit_r5.py:151:    for path,val in G.loi_khai(doc):
+./ops/reviews/wp1236-spec-r10-5-codex/write_verdict.py:21:   'Luật 4 :331–333 đòi miền head có/không kèm đường đi qua kiem_ho_so. Nhưng hợp đồng :113–141 chỉ cho kiem_ho_so(du_lieu,thu_muc) và head=None ở hồ sơ; head khác None đi qua D2b :182–183. Đo AST c2d606b: đúng một call kiem_mien(v, thu_muc, None), không có đầu vào head. Không thể dùng consumer này để kiểm nhánh head khác None mà vẫn giữ API A. Cần ma trận theo đúng consumer/đợt, gồm None, chuỗi rỗng và SHA cho helper, cùng D2b cho nhánh neo merge_commit.',
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:39:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:76:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:82:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:98:            if isinstance(r, dict) and _la_so(r.get('run_id')) and (r.get('run_id') == run) and _la_so(y.get('attempt_yeu_cau')) and (y.get('attempt_yeu_cau') == attempt) and (r.get('head_sha') == head):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:107:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:111:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:112:    d, ly = doc_danh_gia(tep.read_bytes())
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:117:    y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:166:def loi_khai(doc, duong='$', _dang=()):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:178:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:181:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:210:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:240:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:243:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:244:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:251:            vp += [f'{duong}: waiver_khong_co_can_cu:{x}' for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-8-codex/renamed_local.py:297:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode('utf-8')), hs.parent / f'{ten}-provenance')
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:46:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:84:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:92:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:108:            if (isinstance(r, dict) and _la_so(r.get("run_id")) and r.get("run_id") == run
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:109:                    and _la_so(y.get("attempt_yeu_cau")) and y.get("attempt_yeu_cau") == attempt and r.get("head_sha") == head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:119:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:124:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:125:    d, ly = doc_danh_gia(tep.read_bytes())                                                    # K1
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:130:    y, ly = chon_provenance(thu_muc, d["run"], d["attempt"], d["head"])                       # K2
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:185:def loi_khai(doc, duong="$", _dang=()):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:197:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:201:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:235:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:267:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:270:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:271:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:278:            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:325:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode("utf-8")), hs.parent / f"{ten}-provenance")
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:382:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:420:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:428:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:444:            if (isinstance(r, dict) and _la_so(r.get("run_id")) and r.get("run_id") == run
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:445:                    and _la_so(y.get("attempt_yeu_cau")) and y.get("attempt_yeu_cau") == attempt and r.get("head_sha") == head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:455:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:460:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:461:    d, ly = doc_danh_gia(tep.read_bytes())                                                    # K1
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:466:    y, ly = chon_provenance(thu_muc, d["run"], d["attempt"], d["head"])                       # K2
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:521:def loi_khai(doc, duong="$", _dang=()):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:533:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:537:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:571:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:603:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:606:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:607:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:614:            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-8-codex/duplicate_anchors.py:661:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode("utf-8")), hs.parent / f"{ten}-provenance")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:440:    kq = sorted(d for d, _ in G().loi_khai(doc))
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:447:    ra = [G().token(v) for v in vao]
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:467:        vp = G().kiem_ho_so({"moc_gate_output": "measured — kiem-gate-output.txt"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:469:        bang(G().kiem_ho_so({"gate_output": 5}, thu) == ["$.gate_output: dinh_dang_loi_khai"], "dinh dang")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:483:            vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:486:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ref}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:493:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep('T-v3-pass')}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:500:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {ten_tep('T-fail')}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:503:        vp = G().kiem_ho_so({"moc_gate_output": f"passed — {ten_tep('T-skip')}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:517:        vp = G().kiem_ho_so({"moc_gate_output": f"measured — {t} x/danh-gia-gate-output-44669622916.txt"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:524:        bang(G().kiem_ho_so({"moc_gate_output": f"failed — {ten_tep('T-fail')}"}, thu) == [], "failed khop")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:525:        bang(G().kiem_ho_so({"moc_gate_output": "failed — run hong, khong tep"}, thu) == [], "failed khong tep")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:527:        vp = G().kiem_ho_so({"moc_gate_output": f"failed — {ten_tep('T-v3-pass')}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:560:            kq = G().kiem_mien(chuoi, Path(thu), None)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:564:        bang(G().kiem_mien(f"owner_waived — {URL}", Path(thu), SHA) == [], "head bang SHA")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:565:        bang(G().kiem_mien(f"owner_waived — {URL}", Path(thu), "0" * 40) == ["sha"], "head khac SHA")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:566:        bang(G().kiem_mien(f"owner_waived — {URL} {URL.replace('123', '9')}", Path(thu), SHA) == ["url"], "hai URL")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:567:        bang(G().kiem_ho_so({"moc_gate_output": f"owner_waived — {URL} {SHA}"}, Path(thu)) == [], "(j) kiem_ho_so hop le")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:569:        vp = G().kiem_ho_so({"moc_gate_output": f"owner_waived — {URL} {SHA}"}, Path(thu))
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:572:        bang(G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None) == ["readback"], "(k) hai readback (G02 luot 2)")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:577:            bang(G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None) == ["readback"], "(l) readback symlink")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:580:        bang(G().kiem_mien(f"owner_waived — {URL} {SHA}", Path(thu), None) == ["doc_readback"], "(m) JSON hong")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:616:            vp = G().kiem_ho_so(d, goc / "ops/land/pr1127-wp1120-provenance")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:635:            vp = G().kiem_ho_so(d, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:658:        loi = G().loi_khai(d) and None
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:719:            vp = G().kiem_ho_so({"moc_gate_output": f"measured — {t}"}, Path(ng) / "lk")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:725:        bang(G().kiem_mien(mien, Path(thu), None) == ["readback"], "readback la thu muc")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:729:            kq = khong_nem(lambda: G().kiem_mien(mien, Path(thu), None))
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:734:            bang(G().kiem_mien(mien, Path(ng) / "lk", None) == ["readback"], "thu muc readback la symlink")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:741:        bang(G().kiem_ho_so({"landed": True, "moc_gate_output": f"measured — {t}"}, thu) == [], "landed + duong hop le")
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:743:        vp = G().kiem_ho_so({"landed": True, "moc_gate_output": f"failed — {ten_tep('T-fail')}"}, thu)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu_test.py:831:    ("m53_bo_goi_kiem_mien", '            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]', "            pass", "a209"),
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:41:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:78:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:84:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:100:            if isinstance(r, dict) and _la_so(r.get('run_id')) and (r.get('run_id') == run) and _la_so(y.get('attempt_yeu_cau')) and (y.get('attempt_yeu_cau') == attempt) and (r.get('head_sha') == head):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:109:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:113:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:114:    d, ly = doc_danh_gia(tep.read_bytes())
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:119:    y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:168:def loi_khai(doc, duong='$', _dang=()):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:180:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:183:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:212:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:242:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:245:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:246:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:253:            vp += [f'{duong}: waiver_khong_co_can_cu:{x}' for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-8-codex/reformatted.py:299:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode('utf-8')), hs.parent / f'{ten}-provenance')
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:46:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:84:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:92:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:108:            if (isinstance(r, dict) and _la_so(r.get("run_id")) and r.get("run_id") == run
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:109:                    and _la_so(y.get("attempt_yeu_cau")) and y.get("attempt_yeu_cau") == attempt and r.get("head_sha") == head):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:119:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:124:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:125:    d, ly = doc_danh_gia(tep.read_bytes())                                                    # K1
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:130:    y, ly = chon_provenance(thu_muc, d["run"], d["attempt"], d["head"])                       # K2
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:185:def loi_khai(doc, duong="$", _dang=()):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:197:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:201:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:235:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:267:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:270:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:271:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:278:            vp += [f"{duong}: waiver_khong_co_can_cu:{x}" for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-8-codex/gate_output_doi_chieu.py:325:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode("utf-8")), hs.parent / f"{ten}-provenance")
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:39:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:76:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:82:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:98:            if isinstance(r, dict) and _la_so(r.get('run_id')) and (r.get('run_id') == run) and _la_so(y.get('attempt_yeu_cau')) and (y.get('attempt_yeu_cau') == attempt) and (r.get('head_sha') == head):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:107:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:111:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:112:    d, ly = doc_danh_gia(tep.read_bytes())
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:117:    y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:166:def loi_khai(doc, duong='$', _dang=()):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:178:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:181:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:210:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:240:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:243:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:244:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:251:            vp += [f'{duong}: waiver_khong_co_can_cu:{x}' for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-7-codex/renamed_local.py:297:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode('utf-8')), hs.parent / f'{ten}-provenance')
+./ops/reviews/wp1236-spec-r10-7-codex/write_report.py:57:v['consumer_adapter_assessment']={'law4':'Route ngữnghĩa đãđúng: A helper+kiem_ho_so(headNone); headkhácNone qua kiem_mien ởA,D2bởC;L8ởB. Ca hai lỗi giữ thứtựwaiver; grammar file đi qua consumer chứ không chỉhelper.','current_interfaces':'TestA cóCA/chay_ca vàGATE_OUTPUT_DOI_CHIEU_MA. B hiệncóCA/chay_ca nhưng đọcLAND_EVIDENCE_NGUON_MA (:31); C đọcCANONICAL/CASES (:39,3046). Bộquétchỉ setGATE_OUTPUT_DOI_CHIEU_MA và importCA/chay_ca.','required_before_code_approval':'Test trongwrite set B/C phải nốiadapter và chứngminh mutant thựcđược nạpquaL8/D2b, bằng smoke cùngca dương/âm/target. Chưa cómãmới đểchứngnhận; khácgiao thứcharness cũ không tựlà findingđặctảmới. Không suy baseline xanh là mutant đãnạp.'}
+./ops/reviews/wp1236-spec-r10-7-codex/render_and_validate.py:26:Luật 4 định tuyến đúng: A qua helper và `kiem_ho_so(head=None)`; head khác None qua `kiem_mien` ở A và D2b ở C; L8 ở B. Adapter test B/C vẫn phải được chứng minh khi có mã mới. Luật 5 đã thêm ledger hữu ích: đổi tên biến cục bộ làm hai cặp KHONG_AP_DUNG, không xoá nghĩa vụ thay thế. Danh sách tương đương của head cũ không tự chuyển sang head mới; lỗi vô can không cấp tín dụng luật 1/5. Đây là nghĩa vụ review ngữ nghĩa, chưa được runner cưỡng chế đủ.
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:41:def doc_danh_gia(byte):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:78:def _la_so(x):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:84:def chon_provenance(thu_muc, run, attempt, head):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:100:            if isinstance(r, dict) and _la_so(r.get('run_id')) and (r.get('run_id') == run) and _la_so(y.get('attempt_yeu_cau')) and (y.get('attempt_yeu_cau') == attempt) and (r.get('head_sha') == head):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:109:        return _kiem_tep(Path(tep), Path(thu_muc_provenance))
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:113:def _kiem_tep(tep, thu_muc):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:114:    d, ly = doc_danh_gia(tep.read_bytes())
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:119:    y, ly = chon_provenance(thu_muc, d['run'], d['attempt'], d['head'])
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:168:def loi_khai(doc, duong='$', _dang=()):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:180:        kq += loi_khai(v, d, _dang)
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:183:def token(gia_tri):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:212:def kiem_mien(gia_tri, thu_muc, head):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:242:def kiem_ho_so(du_lieu, thu_muc):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:245:    for duong, v in loi_khai(du_lieu):
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:246:        if (tk := token(v)) is None:
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:253:            vp += [f'{duong}: waiver_khong_co_can_cu:{x}' for x in kiem_mien(v, thu_muc, None)]
+./ops/reviews/wp1236-spec-r10-7-codex/formatted_source.py:299:            vp = kiem_ho_so(yaml.safe_load(hs.read_bytes().decode('utf-8')), hs.parent / f'{ten}-provenance')

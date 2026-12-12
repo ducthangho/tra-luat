@@ -1,0 +1,92 @@
+{
+  "time": "2026-12-11T13:30:52.717317+00:00",
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "transport": "machine",
+  "review_class": "sensitive",
+  "spec_sha256": "6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719",
+  "spec_source": "GitHub fetch exact a1738521ede9591fc01021d64d4e76723249c0b9/ops/specs/dot-a-rang-r2.md; object absent locally (git show rc128), remote readback bytes equal frozen local copy",
+  "lease_id": "dot-a-rang-r2-g2-codex",
+  "lease_until": "2026-12-13T03:35:00Z",
+  "write_set": [
+    "ops/gate_output_doi_chieu_test.py"
+  ],
+  "authority": "authority-rw2.json",
+  "rework_comment": 7621943344,
+  "checks": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}",
+        "--is-shallow-repository"
+      ],
+      "rc": 0,
+      "stdout": "9277180ad04c98657c7a945e0f599ebb8e21d87f\n311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c\nfalse\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "rc": 0,
+      "stdout": "codex/dot-a-rang-r2-g2\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "--get",
+        "core.abbrev"
+      ],
+      "rc": 0,
+      "stdout": "7\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--name-only",
+        "5fbf6db"
+      ],
+      "rc": 0,
+      "stdout": "ops/gate_output_doi_chieu_test.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "rc": 0,
+      "stdout": " M ops/gate_output_doi_chieu_test.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "--version"
+      ],
+      "rc": 0,
+      "stdout": "Python 3.13.18\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "rc": 0,
+      "stdout": "git version 2.43.0\n",
+      "stderr": ""
+    }
+  ],
+  "inventory_before_edit_sha256": "881aec4981e6d422ca3b99ec4bb19432cae4576c70d9bf0ada2fc89863abd2cd"
+}

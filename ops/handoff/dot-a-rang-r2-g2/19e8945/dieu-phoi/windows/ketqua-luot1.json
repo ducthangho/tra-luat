@@ -1,0 +1,12 @@
+{
+    "may":  "DESKTOP-T9R33P2",
+    "bat_dau":  "2026-12-12T00:22:13.9803170Z",
+    "python":  "Python 3.12.10",
+    "tai_ngoai":  [
+                      "22864 2026-12-03T12:08:32.5092590Z \"C:\\Program Files\\Python312\\python.exe\" .githooks/eol_policy.py --all --json"
+                  ],
+    "luot":  [
+
+             ],
+    "xong":  "2026-12-12T00:39:40.0528833Z"
+}

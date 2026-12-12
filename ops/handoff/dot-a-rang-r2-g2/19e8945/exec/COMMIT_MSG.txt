@@ -1,0 +1,12 @@
+test: bổ sung phản chứng cho số bộ phân biệt và hàm dựng hằng
+
+Đóng F1.4 bằng Q7-trung-bo: hằng có năm phần tử thô nhưng chỉ bốn
+bộ đối số phân biệt, cả ba nguồn cùng theo. Gỡ cả hai phép đếm tập
+phải làm a137 đỏ, trong khi gỡ riêng một vế giữ chốt tương đương.
+
+Đóng F1.5 bằng Q3-ham-la: hàm khác chr đọc BO_SINH_MONG và trả
+cùng giá trị. Gỡ điều kiện tên chr phải làm a137 đỏ đúng tín hiệu.
+
+Sửa chú thích về bộ thứ sáu để phản ánh cả chốt số lượng và neo
+đặc tả. Giữ các phản chứng lượt trước, hợp đồng đầu ra và write set
+đúng một tệp; lưu phép gỡ chốt, lỗi vô can và nghiệm thu rework 2.

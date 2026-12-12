@@ -1,0 +1,65 @@
+{
+  "base": {
+    "command": [
+      "python3",
+      "scripts/tl.py",
+      "--selftest"
+    ],
+    "cwd": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/timing-base",
+    "rc": 1,
+    "seconds": 287.0773277282715,
+    "test_sha256": "ddff3b959142460da22b52451f03918acd4b9e72d1016aeb43f9e52975134688"
+  },
+  "head": {
+    "step": "4-selftest",
+    "command": [
+      "python3",
+      "scripts/tl.py",
+      "--selftest"
+    ],
+    "rc": 1,
+    "seconds": 283.8885655403137,
+    "test_sha256": "76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304",
+    "log": "/tmp/claude-0/-home-user-tra-luat/cb39e949-45ab-5475-a00b-c971889891ff/scratchpad/r1569/exec1/ra/4-selftest.log"
+  },
+  "base_failed_ids": [
+    "r973_bootstrap_khong_kiem_khoa",
+    "r973_bootstrap_ba_trang_thai",
+    "r973_bootstrap_require_agent_creds",
+    "r973_bootstrap_giu_auth_json_moi_hon",
+    "r973_bootstrap_last_refresh_hong_khong_pha",
+    "r973_bootstrap_auth_json_nguyen_tu",
+    "r973_bootstrap_sai_dinh_dang_khong_nap",
+    "r973_bootstrap_khong_export_khong_ghi_gemini",
+    "r226_nguong_l2_troi_theo_abbrev_va_ci_ghim",
+    "r268_l2_trichotomy_theo_trang_thai_object",
+    "wp433_gws_cred_dich_ngoai_kho",
+    "wp433_gws_cred_dich_ngoai_kho_b",
+    "wp433_gws_cred_no",
+    "wp433_gws_cred_win_reparse",
+    "wp433_nlm_gws_dich_ngoai_kho",
+    "wp727_tl_gws_refresh"
+  ],
+  "head_failed_ids": [
+    "r973_bootstrap_khong_kiem_khoa",
+    "r973_bootstrap_ba_trang_thai",
+    "r973_bootstrap_require_agent_creds",
+    "r973_bootstrap_giu_auth_json_moi_hon",
+    "r973_bootstrap_last_refresh_hong_khong_pha",
+    "r973_bootstrap_auth_json_nguyen_tu",
+    "r973_bootstrap_sai_dinh_dang_khong_nap",
+    "r973_bootstrap_khong_export_khong_ghi_gemini",
+    "r226_nguong_l2_troi_theo_abbrev_va_ci_ghim",
+    "r268_l2_trichotomy_theo_trang_thai_object",
+    "wp433_gws_cred_dich_ngoai_kho",
+    "wp433_gws_cred_dich_ngoai_kho_b",
+    "wp433_gws_cred_no",
+    "wp433_gws_cred_win_reparse",
+    "wp433_nlm_gws_dich_ngoai_kho",
+    "wp727_tl_gws_refresh"
+  ],
+  "added_failures": [],
+  "removed_failures": [],
+  "base_summary": "== tl selftest 1776/1792 ==",
+  "head_summary": "== tl selftest 1776/1792 =="
+}

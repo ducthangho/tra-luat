@@ -1,0 +1,183 @@
+{
+ "stdout_cuoi": "CA_XAU []\nCA_TONG 1\n",
+ "rc_con": 0,
+ "dem": {
+  "doi_chung": [
+   10,
+   1
+  ],
+  "i7_66": [
+   325,
+   0
+  ],
+  "j1_126": [
+   13,
+   0
+  ],
+  "j1_72": [
+   1,
+   0
+  ],
+  "k3_128": [
+   1,
+   0
+  ],
+  "h2_BO_SINH": [
+   1,
+   0
+  ],
+  "j1_85": [
+   2,
+   0
+  ],
+  "j1_131": [
+   1,
+   0
+  ],
+  "j1_154": [
+   39,
+   0
+  ],
+  "r11": [
+   39,
+   0
+  ]
+ },
+ "vang": [
+  "h2_PHI",
+  "i4",
+  "h2_TOKEN",
+  "j1_264",
+  "j1_273",
+  "j1_287",
+  "j1_160",
+  "j1_384",
+  "j1_385"
+ ],
+ "lech": {
+  "doi_chung": [
+   10,
+   1
+  ]
+ },
+ "exit": [
+  {
+   "argv": [],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "--x"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-tep"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-tep",
+    "a"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-tep",
+    "a",
+    "--provenance"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-ho-so"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "la"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-tep",
+    "a",
+    "--provenance",
+    "b",
+    "--x"
+   ],
+   "rc": [
+    2,
+    2
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "-h"
+   ],
+   "rc": [
+    0,
+    0
+   ],
+   "out_khop": true,
+   "err_khop": true
+  },
+  {
+   "argv": [
+    "kiem-tep",
+    "-h"
+   ],
+   "rc": [
+    0,
+    0
+   ],
+   "out_khop": true,
+   "err_khop": true
+  }
+ ],
+ "exit_lech": [],
+ "ok": true
+}

@@ -1,0 +1,27 @@
+# nghiem thu dieu phoi tren 19e8945af39dd76c15d8f90ef898fd5ba3559fb0 tree c507cc7a0bdf5306b2645f20c68eaff618832e9b — 2026-12-12T00:21:06Z
+test sha256 5eea54e393e6574447ed203f8aeffb5e5935f20b98b43ed89dfbd1793b7e80b8
+== 1 gate_output_doi_chieu_test
+CA: 84/84 dat
+DOT BIEN: 247/247 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+rc=0
+== 2 land_evidence_nguon_test
+CA: 44/44 dat
+DOT BIEN: 145/145 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (2 dot bien)
+TONG: DAT
+rc=0
+== 3 land_evidence_nguon --root .
+land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186
+TỔNG: ĐẠT
+rc=0
+== 4 selftest
+== tl selftest 1792/1792 ==
+== 5 ruff F
+head: All checks passed!
+base: All checks passed!
+== 6 diff
+diff --check rc=0
+138	4	ops/gate_output_doi_chieu_test.py
+# xong 2026-12-12T00:41:19Z

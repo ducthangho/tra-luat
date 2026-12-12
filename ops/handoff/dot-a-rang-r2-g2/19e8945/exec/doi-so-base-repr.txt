@@ -1,0 +1,5 @@
+1: '—'; codepoints=['0x2014']; bo_loai=(); so=31; vang=()
+2: ''; codepoints=[]; bo_loai=('Cs',); so=30; vang=('Cs',)
+3: '\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029 \t'; codepoints=['0xa', '0xd', '0xb', '0xc', '0x1c', '0x1d', '0x1e', '0x85', '0x2028', '0x2029', '0x20', '0x9']; bo_loai=(); so=29; vang=('Zl', 'Zp')
+4: ''; codepoints=[]; bo_loai=(); so=31; vang=()
+5: '\r\n'; codepoints=['0xd', '0xa']; bo_loai=('Cs',); so=30; vang=('Cs',)

@@ -1,0 +1,3207 @@
+{
+  "module_sha256": "4507d4a99fc57013cd7a31c44d2b227fa31edfcdf8b575cd9390f66bf586bedf",
+  "count": 160,
+  "mismatch": 0,
+  "rows": [
+    {
+      "path": "missing",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "file",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "link",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "missing\u0000",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir/nope",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "dir.",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "passed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "measured danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: bo_sinh_cu_sau_cutover:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: tep_danh_gia_khong_hop_le:danh-gia-gate-output-41.txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "failed danh-gia-gate-output-41.txt",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "not_measured",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "not_measured",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback",
+            "$: landed_khong_loi_khai_gate_output"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": true,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_ho_so",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ],
+        [
+          "return",
+          [
+            "$.gate_output: waiver_khong_co_can_cu:readback"
+          ]
+        ]
+      ]
+    },
+    {
+      "path": "DIR",
+      "claim": "owner_waived https://github.com/ducthangho/tra-luat/issues/1#issuecomment-123",
+      "landed": false,
+      "consumer": "kiem_v4",
+      "equal": true,
+      "outputs": [
+        [
+          "return",
+          []
+        ],
+        [
+          "return",
+          []
+        ]
+      ]
+    }
+  ]
+}

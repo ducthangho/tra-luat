@@ -1,0 +1,5 @@
+Đã sửa đúng một tệp (+122/−3 dòng); các ca kiểm tra riêng đã xanh. Chưa commit hoặc nghiệm thu đầy đủ vì `.git` chỉ đọc.
+
+Đã lưu [handoff và kết quả đo](../ra/handoff.yaml), cùng [bản vá](../ra/dot-a-rang-working-tree.patch).
+
+KET_QUA: dung ly_do=Không thể commit vì .git nằm trên hệ tệp chỉ đọc; git add và git commit đều trả rc 128.

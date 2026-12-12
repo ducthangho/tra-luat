@@ -1,0 +1,69 @@
+{
+    "may":  "DESKTOP-T9R33P2",
+    "bat_dau":  "2026-12-12T00:58:49.8007467Z",
+    "python":  "Python 3.12.10",
+    "tai_ngoai":  [
+                      "22864 2026-12-03T12:08:32.5092590Z \"C:\\Program Files\\Python312\\python.exe\" .githooks/eol_policy.py --all --json",
+                      "18588 2026-12-12T00:30:18.8480260Z \"C:\\Program Files\\Python312\\python.exe\" -B F:\\wp1641-desktop\\wp1663-r19-g20\\executor\\.claude\\dev\\launcher.py run --workspace F:\\wp1641-desktop\\wp1663-r19-g20\\executor --expected-repo ducthangho/tra-luat --expected-root-commit 394e93468fc8d84ec20938e6df8fb7ab72b2cc37 --expected-head 5974ec82dea6ee4dbaeaee18683078db0cb1f21a --require-clean --chup-workspace --prompt-file C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\writer-r20-g22.md --expected-prompt-sha256 88f77982c01e491e24b471db90cf1ebcb9897d918a57e18189d09a3b537c3c22 --deadline-utc 2026-12-12T01:28:18Z --run-root C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\claude-authoring-runs --name wp1663-r20-g22-claude-authoring --giu-ban-chup --agent claude -- \"C:\\Program Files\\Python312\\python.exe\" -I -B C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\claude-authoring-driver.py C:\\Users\\ThangHD\\AppData\\Roaming\\npm\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe {PROMPT_FILE} C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\authoring F:\\wp1641-desktop\\wp1663-r19-g20\\writer-input F:\\wp1641-desktop\\wp1663-r20-g21 F:\\wp1641-desktop\\wp1663-r19-g20\\trust-pty\\no-mcp.json",
+                      "12044 2026-12-12T00:33:06.3135020Z \"C:\\Program Files\\Python312\\python.exe\" -I -B C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\claude-authoring-driver.py C:\\Users\\ThangHD\\AppData\\Roaming\\npm\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\claude-authoring-runs\\f5d7fefe\\prompt.snapshot C:\\Users\\ThangHD\\tl-work\\wp1663-r20-g22\\authoring F:\\wp1641-desktop\\wp1663-r19-g20\\writer-input F:\\wp1641-desktop\\wp1663-r20-g21 F:\\wp1641-desktop\\wp1663-r19-g20\\trust-pty\\no-mcp.json"
+                  ],
+    "luot":  [
+                 {
+                     "ve":  "nen",
+                     "sha":  "5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+                     "bo":  "A",
+                     "rc":  0,
+                     "giay":  814.2,
+                     "duoi":  "WAVE C: ID 14 ┬╖ CA 14/14 ┬╖ DOT BIEN 15/15 | TONG: DAT | CA: 82/82 dat | DOT BIEN: 247/247 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT",
+                     "log_sha256":  "352b3f8cdd5472ff408e6d8725a6474af6b4b31dcaf9ca072d35bbe046ac7ee2"
+                 },
+                 {
+                     "ve":  "nen",
+                     "sha":  "5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+                     "bo":  "B",
+                     "rc":  0,
+                     "giay":  712.6,
+                     "duoi":  "WAVE C: ID 12 ┬╖ CA 12/12 ┬╖ DOT BIEN 14/14 | TONG: DAT | CA: 44/44 dat | DOT BIEN: 145/145 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT",
+                     "log_sha256":  "a0917494e4e591c805950aa1aa785478224a24947211b1d02073e2459b8025bf"
+                 },
+                 {
+                     "ve":  "nen",
+                     "sha":  "5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+                     "bo":  "nguon",
+                     "rc":  0,
+                     "giay":  11.2,
+                     "duoi":  "─Éß║áT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml | ─Éß║áT ops/land/pr995-wp960-land-evidence.yaml |   ghi ch├║ ops/land/pr997-wp978-land-evidence.yaml: L8 miß╗àn trß╗½ (b─âm khß╗¢p ß║únh chß╗Ñp base ─æß╗út B) | ─Éß║áT ops/land/pr997-wp978-land-evidence.yaml | land_evidence_nguon: 161 ─Éß║áT ┬╖ 25/28 miß╗àn trß╗½ (b─âm khß╗¢p) ┬╖ 0 vi phß║ím ┬╖ 0 KH├öNG ─ÉO ─É╞»ß╗óC ┬╖ tß╗òng 186 | Tß╗öNG: ─Éß║áT",
+                     "log_sha256":  "f9f2de51d7b4ee4b6e3a6bb0873c02e5c8e6b39e8ef40d6e6f6f3164f3b6cd8a"
+                 },
+                 {
+                     "ve":  "sau",
+                     "sha":  "19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+                     "bo":  "A",
+                     "rc":  0,
+                     "giay":  734.3,
+                     "duoi":  "WAVE C: ID 14 ┬╖ CA 14/14 ┬╖ DOT BIEN 15/15 | TONG: DAT | CA: 84/84 dat | DOT BIEN: 247/247 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT",
+                     "log_sha256":  "62b24407893b4f06c90d1186a6fa2c0a09c80d1384366b599d4334abcb9ba921"
+                 },
+                 {
+                     "ve":  "sau",
+                     "sha":  "19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+                     "bo":  "B",
+                     "rc":  0,
+                     "giay":  685.3,
+                     "duoi":  "WAVE C: ID 12 ┬╖ CA 12/12 ┬╖ DOT BIEN 14/14 | TONG: DAT | CA: 44/44 dat | DOT BIEN: 145/145 bi giet dung ly do | TU KIEM PHAN HANG: DAT (2 dot bien) | TONG: DAT",
+                     "log_sha256":  "a0917494e4e591c805950aa1aa785478224a24947211b1d02073e2459b8025bf"
+                 },
+                 {
+                     "ve":  "sau",
+                     "sha":  "19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+                     "bo":  "nguon",
+                     "rc":  0,
+                     "giay":  10,
+                     "duoi":  "─Éß║áT ops/land/pr994-land-81-ha-cap-r2-land-evidence.yaml | ─Éß║áT ops/land/pr995-wp960-land-evidence.yaml |   ghi ch├║ ops/land/pr997-wp978-land-evidence.yaml: L8 miß╗àn trß╗½ (b─âm khß╗¢p ß║únh chß╗Ñp base ─æß╗út B) | ─Éß║áT ops/land/pr997-wp978-land-evidence.yaml | land_evidence_nguon: 161 ─Éß║áT ┬╖ 25/28 miß╗àn trß╗½ (b─âm khß╗¢p) ┬╖ 0 vi phß║ím ┬╖ 0 KH├öNG ─ÉO ─É╞»ß╗óC ┬╖ tß╗òng 186 | Tß╗öNG: ─Éß║áT",
+                     "log_sha256":  "f9f2de51d7b4ee4b6e3a6bb0873c02e5c8e6b39e8ef40d6e6f6f3164f3b6cd8a"
+                 }
+             ],
+    "sach_sau_nen":  0,
+    "sach_sau_sau":  0,
+    "xong":  "2026-12-12T01:48:23.9703111Z"
+}

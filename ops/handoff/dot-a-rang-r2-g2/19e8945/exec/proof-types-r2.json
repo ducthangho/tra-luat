@@ -1,0 +1,126 @@
+{
+  "samples": [
+    {
+      "yaml": "null",
+      "type": "builtins.NoneType",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "true",
+      "type": "builtins.bool",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "1",
+      "type": "builtins.int",
+      "metaclass": "type",
+      "is_int": true,
+      "equal_int": true
+    },
+    {
+      "yaml": "1.5",
+      "type": "builtins.float",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "abc",
+      "type": "builtins.str",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "!!binary YQ==",
+      "type": "builtins.bytes",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "[a, b]",
+      "type": "builtins.list",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "{a: b}",
+      "type": "builtins.dict",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "!!set {a: null}",
+      "type": "builtins.set",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "2020-01-01",
+      "type": "datetime.date",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "2020-01-01T00:00:00Z",
+      "type": "datetime.datetime",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "!!omap [{a: b}]",
+      "type": "builtins.list",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    },
+    {
+      "yaml": "!!pairs [{a: b}]",
+      "type": "builtins.list",
+      "metaclass": "type",
+      "is_int": false,
+      "equal_int": false
+    }
+  ],
+  "paths": [
+    {
+      "type": "NoneType",
+      "identity": true,
+      "equality": true,
+      "nonidentity": false,
+      "inequality": false
+    },
+    {
+      "type": "PosixPath",
+      "identity": false,
+      "equality": false,
+      "nonidentity": true,
+      "inequality": true
+    },
+    {
+      "type": "PurePosixPath",
+      "identity": false,
+      "equality": false,
+      "nonidentity": true,
+      "inequality": true
+    },
+    {
+      "type": "PureWindowsPath",
+      "identity": false,
+      "equality": false,
+      "nonidentity": true,
+      "inequality": true
+    }
+  ],
+  "passed": true
+}

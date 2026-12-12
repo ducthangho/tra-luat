@@ -1,0 +1,18 @@
+# GỢI Ý của reviewer lượt 2 cho F1.4 và F1.5 — CHƯA chạy trên cây thật; executor tự áp, tự đo, tự chịu trách nhiệm commit.
+# Nền: 9277180ad04c98657c7a945e0f599ebb8e21d87f. Đã thử trên bản sao tạm: xem V/out/kiem/tn_goi_y.log.
+diff --git a/ops/gate_output_doi_chieu_test.py b/ops/gate_output_doi_chieu_test.py
+index 02261ea..252cb22 100644
+--- a/ops/gate_output_doi_chieu_test.py
++++ b/ops/gate_output_doi_chieu_test.py
+@@ -1325,6 +1325,11 @@ def a137_danh_tinh_doi_so_neo_dac_ta():
+                          + '\nglobals()["BO_DOI_SO_DAC_TA"] = tuple((c, b) for c, b, *_ in BO_SINH_MONG)\n', False))
+     bien.append(("Q3-hai-gan", src + "\n" + doc_lap + "\n", False))
+     bien.append(("Q6-lap-dac-ta", thay(src, doc_lap, "BO_DOI_SO_DAC_TA = " + ascii(BO_DOI_SO_DAC_TA + BO_DOI_SO_DAC_TA[:1])), False))
++    s = thay(thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:4] + BO_SINH_MONG[1:2])),   # năm phần tử thô, BỐN bộ phân biệt, ba nguồn cùng theo
++             doc_lap, "BO_DOI_SO_DAC_TA = " + ascii(BO_DOI_SO_DAC_TA[:4] + BO_DOI_SO_DAC_TA[1:2]))
++    bien.append(("Q7-trung-bo", doi_ca(s, BO_DOI_SO_DAC_TA[4], f"_mau_loai_unicode({ascii(BO_DOI_SO_DAC_TA[1][0])}, {ascii(BO_DOI_SO_DAC_TA[1][1])})"), False))
++    bien.append(("Q3-ham-la", thay(src, doc_lap, "def _lay(n):\n    return BO_SINH_MONG[0][0]\n\n\n"   # literal gọi hàm KHÁC chr, hàm ấy đọc nguồn đang kiểm
++                                   + thay(doc_lap, "chr(0x2014)", "_lay(0x2014)")), False))
+     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG[:3] + BO_SINH_MONG[4:]))
+     bien.append(("Q2-bo", doi_ca(s, ("", ()), "()"), False))
+     s = thay(src, hang, "BO_SINH_MONG = " + ascii(BO_SINH_MONG + (("x", (), 31, ()),)))

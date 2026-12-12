@@ -1182,6 +1182,12 @@ jobs:
       - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6 #637)
         shell: bash
         run: python ops/cong_cu.py kiem-tra --json
+      - name: Chuẩn bị parser packet-loop từ artifact đã ghim
+        shell: bash
+        run: |
+          python .claude/dev/packet_loop_markdown_stage.py fetch-ci "$RUNNER_TEMP/packet-loop-parser-artifacts"
+          python .claude/dev/packet_loop_markdown_stage.py stage "$RUNNER_TEMP/packet-loop-parser-artifacts" "$RUNNER_TEMP/packet-loop-parser-stage"
+          echo "PACKET_LOOP_MARKDOWN_STAGE=$RUNNER_TEMP/packet-loop-parser-stage" >> "$GITHUB_ENV"
       - name: packet-loop selftest
         shell: bash
         env:

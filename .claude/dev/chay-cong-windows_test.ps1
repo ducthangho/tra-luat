@@ -150,7 +150,8 @@
 # đó, và một `actionlint[.exe]` (tên của NỀN NÀY) chưa theo dõi mà installer không ghi (lượt trước) vẫn qua tới lượt installer thành
 # công kế tiếp.
 [CmdletBinding()]
-param([string]$Script)
+param([string]$Script, [AllowNull()][AllowEmptyCollection()][AllowEmptyString()][string[]]$ChiCa)
+$CoChon = $PSBoundParameters.ContainsKey('ChiCa')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -177,6 +178,10 @@ if a and a[0] == "release-bundle":
 sys.exit(0)
 '@
 
+# Chỉ dọn vùng do bộ ca tạo. Không dùng đường dẫn đọc từ stdout làm đích xóa.
+$TamCa = Join-Path ([IO.Path]::GetTempPath()) ('ccw-run-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $TamCa | Out-Null
+$env:TEMP = $TamCa; $env:TMP = $TamCa; $env:TMPDIR = $TamCa
 $script:Rac = @()
 # KÍN với config git của MÁY CHẠY: `ci.yml` đặt `core.autocrlf/eol/abbrev` bằng `--global` ở cả ba job gate, nên khi ghi
 # `--local` trượt (t4) giá trị CÓ HIỆU LỰC vẫn đúng và script chạy tiếp ⇒ t4 ĐỎ oan đúng nơi bộ này sẽ được nối (đo:
@@ -185,6 +190,8 @@ $script:Rac = @()
 $GitRong = Join-Path ([IO.Path]::GetTempPath()) ('ccw-' + [guid]::NewGuid().ToString('N').Substring(0, 10) + '.gitconfig')
 Set-Content -LiteralPath $GitRong -Value '' -Encoding utf8NoBOM
 $script:Rac += $GitRong
+$script:ParserArtifacts = Join-Path ([IO.Path]::GetTempPath()) ('ccw-parser ' + [guid]::NewGuid().ToString('N'))
+$script:Rac += $script:ParserArtifacts
 $env:GIT_CONFIG_GLOBAL = $GitRong; $env:GIT_CONFIG_NOSYSTEM = '1'
 $env:GIT_CONFIG_COUNT = $null; $env:GIT_CONFIG_PARAMETERS = $null
 # …và KÍN với biến git trỏ KHO KHÁC: hook `pre-commit` của `git commit -a` xuất `GIT_INDEX_FILE` TUYỆT ĐỐI, khi ấy
@@ -210,6 +217,34 @@ function Dung-Kho { param([string]$Scr = $Script)
         New-Item -ItemType Directory -Force -Path (Join-Path $k $t) | Out-Null
     }
     Copy-Item -LiteralPath $Scr -Destination (Join-Path $k '.claude/dev/chay-cong-windows.ps1')
+    foreach ($f in 'packet_loop_markdown_stage.py', 'packet_loop_markdown_html.mjs', 'packet_loop_parser_runner.py', 'packet_loop_parser_runner_test.py') {
+        $tep = Join-Path $GocKho ".claude/dev/$f"
+        if (Test-Path -LiteralPath $tep) { Copy-Item -LiteralPath $tep -Destination (Join-Path $k '.claude/dev') }
+    }
+    if (Test-Path -LiteralPath (Join-Path $k '.claude/dev/packet_loop_markdown_stage.py')) {
+        $py = Tim-PyYaml; $pd = $py.Dau
+        $ma = @'
+import gzip, io, json, sys, tarfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import packet_loop_markdown_stage as s
+a = Path(sys.argv[2]); a.mkdir(exist_ok=True)
+def pin(name, payload):
+    (a / name).write_bytes(payload)
+    return dict(url='https://fixture.invalid/' + name, sha256=s.digest(payload))
+runtime = {n: pin(n, n.encode()) for n in ('comrak', 'node')}
+packages = {}
+for n in ('parse5', 'entities'):
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode='w') as tar:
+        f = tarfile.TarInfo('package/package.json'); f.size = 2
+        tar.addfile(f, io.BytesIO(b'{}'))
+    packages[n] = dict(pin(n + '.tgz', gzip.compress(data.getvalue(), mtime=0)), tree_sha256=s.digest(s.canonical({'package.json': s.digest(b'{}')})))
+s.LOCK.write_text(json.dumps(dict(runtime=dict.fromkeys(('Windows-x64', 'Linux-x64'), runtime), packages=packages)))
+'@
+        & $py.Ten @pd -B -c $ma (Join-Path $k '.claude/dev') $script:ParserArtifacts
+        if ($LASTEXITCODE -ne 0) { throw "không tạo được fixture parser: rc=$LASTEXITCODE" }
+    }
     Copy-Item -LiteralPath (Join-Path $GocKho 'ops/bash_nen.py') -Destination (Join-Path $k 'ops/bash_nen.py')
     Copy-Item -LiteralPath (Join-Path $GocKho '.gitignore') -Destination (Join-Path $k '.gitignore')
     foreach ($f in 'ops/lease_publish_test.py', 'ops/cong_cu.py', 'ops/cong_cu_test.py', 'ops/nhanh_don_duoc_test.py',
@@ -227,6 +262,7 @@ function Dung-Kho { param([string]$Scr = $Script)
     Set-Content -LiteralPath (Join-Path $k 'scripts/tl.py') -Value $TlStub -Encoding utf8NoBOM
     Set-Content -LiteralPath (Join-Path $k 'ops/chay_lease_publish_test.sh') -Value "exit `${STUB_RC_LEASE:-0}" -Encoding utf8NoBOM
     Set-Content -LiteralPath (Join-Path $k 'ops/environment/update-linux.sh') -Value "exit `${STUB_RC_UPDATE_LINUX:-0}" -Encoding utf8NoBOM
+    Set-Content -LiteralPath (Join-Path $k 'ops/don_ref_chot_test.sh') -Value 'exit 0' -Encoding utf8NoBOM
     Set-Content -LiteralPath (Join-Path $k 'scripts/don-nhanh_test.ps1') -Value 'exit 0' -Encoding utf8NoBOM
     & git -C $k init -q
     & git -C $k add -A
@@ -238,7 +274,10 @@ function Dung-Kho { param([string]$Scr = $Script)
 # `$null` trần bị bộ gắn đối số đổi thành `''` và .NET 9+ để biến CÓ MẶT/RỖNG (đo Windows pwsh 7.6.10/.NET 10: `GIT_CONFIG=''`
 # sau t13 ⇒ git `empty string is not a valid path`). `''` và giá trị khác giữ nguyên. Cùng lớp: dòng xoá biến git ở trên. t31 khoá.
 function Chay {
-    param([string]$Kho, [string[]]$Doi = @(), [hashtable]$Env = @{})
+    param([string]$Kho, [string[]]$Doi = @(), [hashtable]$Env = @{}, [switch]$KhongArtifact)
+    if (-not $KhongArtifact -and '-PacketLoopArtifactDir' -notin $Doi -and (Test-Path -LiteralPath $script:ParserArtifacts)) {
+        $Doi += @('-PacketLoopArtifactDir', $script:ParserArtifacts)
+    }
     $cu = @{}
     foreach ($n in $Env.Keys) { $cu[$n] = [Environment]::GetEnvironmentVariable($n); [Environment]::SetEnvironmentVariable($n, $(if ($null -eq $Env[$n]) { [NullString]::Value } else { $Env[$n] })) }
     try {
@@ -264,7 +303,16 @@ function Tim-PyYaml {
 }
 
 $script:KetQua = @()
+$YeuCau = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$script:CaDaChay = [Collections.Generic.HashSet[string]]::new($YeuCau.Comparer)
+if ($CoChon) {
+    if (-not $ChiCa) { $ChiCa = @('') }
+    foreach ($ma in $ChiCa) { [void]$YeuCau.Add([string]$ma) }
+}
 function Ca { param([string]$Ten, [scriptblock]$Than)
+    $ma = ($Ten -split ' ', 2)[0]
+    if ($CoChon -and -not $YeuCau.Contains($ma)) { return }
+    [void]$script:CaDaChay.Add($ma)
     try { & $Than; $script:KetQua += "DAT  $Ten" }
     catch { $script:KetQua += "DO   $Ten — $($_.Exception.Message)" } }
 
@@ -1340,9 +1388,10 @@ for j, v in sorted((d.get('jobs') or {}).items()):
 # job gom chỉ còn Force LF + checkout + setup-python, `timeout-minutes: 10` (t9 canh trần). Đổi LỆNH: `packet-loop selftest` chạy
 # `packet_loop_test_manh.py` (mảnh, sổ ca − `CA_DAI`, không đột biến) thay `packet_loop_test.py`; bước MỚI `gom manh packet-loop (so TAP
 # ca; wp1343)` = `packet_loop_test_manh.py --gom manh --n 16`. Gương: script giữ `packet_loop_test.py` TRỌN + dòng `THAY BẰNG` nêu tên hai bước.
+# WP1663 r14: 6ffdab185 thêm don-ref chỉ Linux; bước parser dùng artifact nạp trước và stage production trước selftest trọn.
 $DauVanCi = @{ '<workflow>' = '44136fa355b3'; 'gate' = '63dc12af15ef'; 'gate-cong-cu' = '3d82f41a1eb5'; 'gate-cong-cu-gop' = 'ade3f0565731'
                'gate-nhanh-gop' = '3d6daa7c4f6c'; 'gate-nhanh-manh' = 'ac39ba6c783c'
-               'gate-ops' = '3382603e4cb1'; 'gate-packet-loop' = '67a508fb841f'; 'gate-packet-loop-manh' = 'c386d4cf83f3'
+               'gate-ops' = '23ab765cb2b8'; 'gate-packet-loop' = '67a508fb841f'; 'gate-packet-loop-manh' = '7ac25a233100'
                'gate-registry' = '25db60055731' }
 # Trả về các hàng "tên :: đích đuôi" của ci.yml mà script KHÔNG gương và KHÔNG khai tên, cộng các job có dấu vân lệch bảng ghim
 # (`$DauVan`; $null = chỉ bộ so từng dòng — t34 dùng để đo răng riêng từng chốt). Rỗng = gương đủ.
@@ -1648,7 +1697,7 @@ $CongDayDu = @('cong_cu kiem-tra', 'cong_cu_test', 'lease-publish selftest', 'pa
                'py_compile', 'codex credential selftest', 'bien-nhan v2 selftest', 'idiom-ba-ten selftest', 'eol-policy selftest', 'pre-push selftest',
                'gate lifecycle selftest', 'eol-policy survey', 'bundled-fragment check', 'gen_instructions selftest', 'command-registry unit',
                'tl selftest', 'workflow-audit strict', 'golden-test', 'doc-claims-check strict', 'determinism-audit strict', 'ci-phamvi guard',
-               'ci-phamvi selftest', 'release-check full', 'release-verify strict', 'tl_boot smoke', 'update-linux selftest', 'nhanh_don_duoc_test',
+               'ci-phamvi selftest', 'release-check full', 'release-verify strict', 'tl_boot smoke', 'update-linux selftest', 'don-ref selftest (chốt xoá ref)', 'nhanh_don_duoc_test',
                'release-bundle a', 'release-bundle b', 'release-bundle tất định')
 # Chạy script `$Scr` trên kho giả với đối số `$DoiMuc`; trả về cổng THIẾU so với `$Bang` và cổng THỪA (in ra mà bảng không khai).
 function Tim-CongLech { param([string]$Scr, [string[]]$DoiMuc, [string[]]$Bang)
@@ -1657,7 +1706,7 @@ function Tim-CongLech { param([string]$Scr, [string[]]$DoiMuc, [string[]]$Bang)
     $co = @(foreach ($d in ($a.ra -split "`n")) { if ($d -cmatch '^  ([^ ].*?) +rc=[^ ]* +') { $Matches[1] } })
     if ($co.Count -eq 0) { throw "KHONG DO DUOC: khong doc duoc dong cong nao trong output (rc_script=$($a.rc))" }
     $can = @($Bang | Where-Object { (-not $IsWindows -or ($_ -cne 'don-nhanh selftest (ps1)' -and $_ -cne 'ci-phamvi selftest')) -and
-                                    ($IsLinux -or $_ -cne 'update-linux selftest') })
+                                    ($IsLinux -or $_ -cnotin ('update-linux selftest', 'don-ref selftest (chốt xoá ref)')) })
     return @{ thieu = @($can | Where-Object { $co -cnotcontains $_ }); thua = @($co | Where-Object { $can -cnotcontains $_ }) }
 }
 Ca 't35 script CHAY du cac cong (ten cong in ra khop bang ghim, khong chi co mat trong van ban)' {
@@ -1678,7 +1727,7 @@ Ca 't35 script CHAY du cac cong (ten cong in ra khop bang ghim, khong chi co mat
     $vong = "(?m)^([ \t]*)(Chay-Py[ \t]+'{0}'[ \t][^\r\n]*)$"
     $dot = [ordered]@{
         'cong golden-test boc trong if false (day-du)' = @{ Luot = 'day-du'; Mau = ($vong -f 'golden-test'); Thay = '${1}if ($$false) { ${2} }'; Thieu = 'golden-test' }
-        'cong packet-loop chi con o day-du (nhanh)'    = @{ Luot = 'nhanh'; Mau = ($vong -f 'packet-loop selftest'); Thay = '${1}if ($$Muc -eq ''day-du'') { ${2} }'; Thieu = 'packet-loop selftest' }
+        'cong packet-loop chi con o day-du (nhanh)'    = @{ Luot = 'nhanh'; Mau = (($vong -replace 'Chay-Py', 'Chay-PacketLoop') -f 'packet-loop selftest'); Thay = '${1}if ($$Muc -eq ''day-du'') { ${2} }'; Thieu = 'packet-loop selftest' }
         'cong golden-test doi ten (day-du)'            = @{ Luot = 'day-du'; Mau = "(?m)^([ \t]*Chay-Py[ \t]+)'golden-test'"; Thay = '${1}''golden-test2'''; Thieu = 'golden-test'; Thua = 'golden-test2' }
         'cong moi chua khai bang (day-du)'             = @{ Luot = 'day-du'; Mau = ($vong -f 'golden-test'); Thay = ('${1}${2}' + "`n" + '${1}Chay-Py ''cong-moi'' @(''ops/cong_cu.py'', ''kiem-tra'')'); Thua = 'cong-moi' }
         'muc mac dinh doi sang day-du'                 = @{ Luot = 'mac dinh'; Mau = '(\[string\]\$Muc = )''nhanh'''; Thay = '${1}''day-du'''; Thua = 'golden-test' }
@@ -1719,7 +1768,360 @@ Ca 't36 dist chua theo doi la symlink ra ngoai kho => rc=2, khong ghi/xoa gi o d
     }
 }
 
-foreach ($d in $script:Rac) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
+Ca 't37 stage production: checkout gia bi tu choi truoc moi hieu ung o ca ba muc; nguon ghim bat bien cua lab voi pin that: du/thieu/hong, child, rc, env va don stage' {
+    $k = Dung-Kho; $py = Tim-PyYaml; $pd = $py.Dau
+    $ngoai = Split-Path -Parent $k; $raStub = Join-Path $ngoai 'caller-output'; $null = New-Item -ItemType Directory -Force -Path $raStub # The stub's only output: a synthetic directory of its own, outside the checkout. A refused run must leave it empty.
+    $dau = Join-Path $raStub 'child.txt'
+    Set-Content -LiteralPath (Join-Path $k '.claude/dev/packet_loop_test.py') -Encoding utf8NoBOM -Value @'
+import hashlib, os, sys
+from pathlib import Path
+assert not sys.argv[1:]
+stage = Path(os.environ['PACKET_LOOP_MARKDOWN_STAGE']).resolve(strict=True)
+assert stage.parent != Path(os.environ['STUB_AMBIENT']).parent
+assert not stage.is_relative_to(Path.cwd())
+inv = (stage / 'inventory.json').read_bytes()
+Path(os.environ['STUB_CHILD']).write_text(str(stage) + '\n' + hashlib.sha256(inv).hexdigest())
+sys.exit(int(os.environ['STUB_PL_RC']))
+'@
+    Set-Content -LiteralPath (Join-Path $k '.claude/dev/ci_dang_ky_test.py') -Encoding utf8NoBOM `
+        -Value "import os; assert 'PACKET_LOOP_MARKDOWN_STAGE' not in os.environ"
+    & git -C $k -c user.email=t@t -c user.name=t commit -qam stub # A clean checkout with a commit of its own that no operator approved: it must be refused for what it is, not for a stray change.
+    $ambient = Join-Path $ngoai 'giu-nguyen'
+    Set-Content -LiteralPath $ambient -Value 'cu'
+    $moiTruong = @{ PACKET_LOOP_MARKDOWN_STAGE = $ambient; STUB_AMBIENT = $ambient; STUB_CHILD = $dau; STUB_PL_RC = '0' }
+    foreach ($muc in '', 'nhanh', 'day-du') { # The fabricated checkout, at every level: refused by the runner's admission before any effect. No receipt, no verdict on any profile, no child, nothing in the stub's directory, the ambient binding untouched; the other gates are still measured.
+        $a = Chay $k (@('-PacketLoopArtifactDir', $script:ParserArtifacts) + @(if ($muc) { '-Muc', $muc })) $moiTruong
+        if ($a.rc -ne 4 -or $a.ra -notmatch '(?m)^  parser admission: backend_unqualified — ' -or $a.ra -match 'biên nhận parser:|parser receipt|parser profile:' -or
+            $a.ra -notmatch 'registry test +rc=0' -or (Get-ChildItem -LiteralPath $raStub -Force) -or (Get-Content -LiteralPath $ambient) -cne 'cu') {
+            throw "checkout giả không bị từ chối trước mọi hiệu ứng ở mức '$muc' (rc=$($a.rc))`n$($a.ra)"
+        }
+    }
+    $labT = if ($IsWindows) { Join-Path ([IO.Path]::GetPathRoot([Environment]::SystemDirectory)) 'ProgramData/tra-luat/wp1663/launch.json' } else { '/var/lib/tra-luat/wp1663/launch.json' } # The place the runner itself fixes. Nothing here writes it or stands in for it.
+    $pinned = if (Test-Path -LiteralPath $labT) { (Get-Content -Raw -LiteralPath $labT | ConvertFrom-Json -AsHashtable)['artifacts'] }
+    if (-not $pinned -or -not (Test-Path -LiteralPath $pinned)) { throw "KHONG DO DUOC: phần checkout giả đã đo đủ ở ba mức, nhưng phần nguồn ghim cần lab do operator đặt ($labT, khoá 'artifacts' trỏ tới bốn artifact đã ghim) — không tạo thay thế, không tính là đạt" }
+    $nguon = { (@(& git -C $GocKho rev-parse HEAD 'HEAD^{tree}') + @(& git -C $GocKho status --porcelain)) -join '|' } # The pinned source as Git shows it: commit, tree and every tracked or untracked change.
+    $truoc = & $nguon
+    $lock = (Get-FileHash -LiteralPath (Join-Path $GocKho '.claude/dev/packet_loop_markdown_lock.json')).Hash.ToLowerInvariant()
+    foreach ($loai in 'thieu', 'hong') {
+        $dich = Join-Path $ngoai $loai
+        Copy-Item -LiteralPath $pinned -Destination $dich -Recurse
+        $node = (Get-ChildItem -LiteralPath $dich -File | Sort-Object Name)[0].FullName # One pinned artifact, whichever sorts first: removed, or replaced by other bytes.
+        if ($loai -eq 'thieu') { Remove-Item -LiteralPath $node } else { Set-Content -LiteralPath $node -Value 'sai hash' }
+    }
+    foreach ($loai in 'du', 'thieu', 'hong') { # The real wrapper, launcher, stager and child on the operator's pinned source, with the real pinned artifacts. Each later row is admitted only because the caller confirmed the row before it.
+        $artifact = if ($loai -eq 'du') { $pinned } else { Join-Path $ngoai $loai }
+        $a = Chay $GocKho @('-ChiPacketLoop', '-PacketLoopArtifactDir', $artifact) $moiTruong
+        if ($a.ra -notmatch '(?m)^  biên nhận parser: ([^\r\n]+)') { throw "thiếu biên nhận $loai (rc=$($a.rc))`n$($a.ra)" }
+        $receipt = $Matches[1]
+        if ($receipt.StartsWith($GocKho + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'biên nhận nằm trong checkout' }
+        $seen = & $py.Ten @pd -I -B (Join-Path $GocKho '.claude/dev/packet_loop_parser_runner.py') read $receipt | ConvertFrom-Json # Caller readback after the wrapper and its launcher have exited: the announced name must still be the object the launcher verified.
+        if (-not $seen -or $a.ra -notmatch "(?m)^  parser receipt verified: $($seen.id) $($seen.sha256)\s*$") { throw "biên nhận đọc lại sau wrapper không phải đối tượng launcher đã xác minh ở $loai`n$($a.ra)" }
+        if ($a.ra -notmatch '(?m)^  parser receipt delivered: ([a-f0-9]+)\s*$') { throw "launcher không giao byte biên nhận sau quan sát cuối ở $loai`n$($a.ra)" }
+        $bytes = [Convert]::FromHexString($Matches[1])
+        if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ne $seen.sha256) { throw "byte launcher giao không khớp băm đã xác minh ở $loai" }
+        $r = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json # The record is consumed from the bytes the launcher delivered: its reader role read them through one open while the keeper still held the object. The readback above only confirms that the announced name still is that object after exit.
+        $rc = if ($loai -eq 'du') { 0 } else { 1 }
+        if ($a.rc -ne $rc -or $a.ra -match 'parser caller:' -or -not $r.cleanup -or (Test-Path -LiteralPath $r.stage) -or (Get-Content -LiteralPath $ambient) -cne 'cu') {
+            throw "rc, xác nhận của caller, cleanup hoặc môi trường lệch ở $loai (rc=$($a.rc))`n$($a.ra)"
+        }
+        if ($loai -eq 'du') {
+            if ($r.disposition -ne 'ĐẠT' -or -not $r.child.drained -or -not $r.child.started -or -not $r.child.exited -or $r.child.rc -ne 0 -or
+                $r.stage_rc -ne 0 -or $r.lock_sha256 -cne $lock) { throw 'biên nhận thành công lệch trên nguồn ghim' }
+        } elseif ($r.child.started -or $null -ne $r.child.rc -or $r.stage_rc -ne 2 -or $r.error -notmatch 'Markdown setup:') { throw "không chặn selftest ở $loai" }
+    }
+    $a = Chay $GocKho @('-ChiPacketLoop') -Env $moiTruong -KhongArtifact
+    if ($a.rc -ne 1 -or $a.ra -notmatch 'cần -PacketLoopArtifactDir tuyệt đối ngoài checkout') { throw "thiếu tham số vẫn chạy selftest hoặc báo sai trạng thái (rc=$($a.rc))" }
+    if ((& $nguon) -cne $truoc) { throw 'nguồn ghim đã đổi qua các lượt chạy: HEAD, tree hoặc status khác lúc đầu' }
+}
+Ca 't38 parser: deadline, disposition, ownership, publication, recovery' {
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($Script, [ref]$null, [ref]$null)
+    $defs = $ast.EndBlock.Statements | Where-Object {
+        $_ -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+            ($_.Name -like '*Parser*' -or $_.Name -in 'Chay-PacketLoop','Noi','Trong-Checkout','DuongDan-That')
+    }
+    . ([scriptblock]::Create($defs.Extent.Text -join "`n"))
+    Nap-ParserNative
+    if (-not $IsWindows -and -not [ParserGate.PacketLoopPath]::Stop($null, [int]::MaxValue - 1)) { throw 'ESRCH sau khi nhóm đã thoát phải là đã gửi' }
+    $pyT = Tim-PyYaml; $pdT = $pyT.Dau; $devDir = Split-Path -Parent $Script; $ParserGrant = 'fixture' # Injected outcomes: a mock grant, and the launcher replaced by an adapter that publishes through the real runner lifecycle (fixture entry) in the run directory.
+    $ra = @(& $pyT.Ten @pdT -B (Join-Path $devDir 'packet_loop_parser_runner_test.py') 2>&1)
+    if ($LASTEXITCODE -ne 0) { throw "ca fixture của runner (admission, grant, lifecycle native) rc=$LASTEXITCODE`n$($ra -join "`n")" }
+    $canDen = if ($IsWindows) { 68 } else { 61 } # Every runner case must have been reached, not only none red: 16/20 refusals, 2 admission checks, the deadline bound, 4 provisional-settlement and confirmation checks, the restart, 26 breach rows, 3 requalification checks, late settlement and late confirmation, grant, 8 native custody rounds and 3 native rights checks (Windows) and the 23-case lifecycle matrix as one.
+    if (-not ($ra -match "^0 red \[\]; reached $canDen cases$") -or -not ($ra -match '^ok  native lifecycle matrix')) { throw "ca fixture của runner không tới đủ $canDen ca hoặc thiếu ma trận lifecycle native`n$($ra -join "`n")" }
+    function Nhan-BackendParser { if ($row['unqualified']) { $row.unqualified } else { @{ region = $row['region'] ?? $vung.id } } } # Mock claim: refused with the row's reason, or a grant that names a region by object ID (the row's temporary directory, unless the row names another object).
+    function Goi-RunnerParser { param($Request, $Ms)
+        if ($Request.op -eq 'stage') { [void][IO.Directory]::CreateDirectory($Request.path); $made = Mo-ThuMucParser $Request.path; $made.handle.Dispose(); return @{ identity = $made.id } }
+        if ($Request.op -eq 'seal') { $mock.sealed = $Request.ledger; if ($collision -eq 'seal-throws') { throw 'fixture: custodian did not answer' } # Fixture custodian: it seals the ledger the mock stager reported. Five controls: no typed answer, a zero tag, a Boolean tag, an unrelated well-formed digest, and a request that fails.
+            return $(switch ($collision) { 'seal-untyped' { @{} } 'seal-zero' { @{ custody = 0; identity = $Request.identity; members = 0; inventory = $mock.sealed } } 'seal-boolean' { @{ custody = $true; identity = $Request.identity; members = 3; inventory = $mock.sealed } } 'seal-other' { @{ custody = 'sealed'; identity = $Request.identity; members = 3; inventory = 'd' * 64 } } default { @{ custody = 'sealed'; identity = $Request.identity; members = 3; inventory = $mock.sealed } } }) }
+        if ($Request.op -eq 'release') { if ($collision -eq 'cleanup') { throw 'fixture: custodian refused' }; (Mo-ThuMucParser $r.stage $Request.identity).handle.Dispose() # It proves the issued object, then removes exactly that inventory and the root, never recursively: an unowned member would stay and make the root removal fail.
+            foreach ($name in 'node_modules/p/x.js', 'node_modules/p', 'node_modules', '') { $path = Join-Path $r.stage $name; if ([IO.File]::Exists($path)) { [IO.File]::Delete($path) } elseif ([IO.Directory]::Exists($path)) { [IO.Directory]::Delete($path) } }; return @{ custody = 'gone'; inventory = $mock['sealed'] } }
+        if ($Request.op -ne 'publish') { return @{} }
+        $once = @($pdT) + @('-I', '-B', (Join-Path $devDir 'packet_loop_parser_runner.py'), 'qualify-fixture', $runDir, '--once', '--cutoff', ([double]$Request.cutoff).ToString('R', [cultureinfo]::InvariantCulture)) + @(if ($row['readback']) { '--tamper', $row.readback }) + @(if ($row['lifecycle']) { '--case', $row.lifecycle }) # The real lifecycle under the very cutoff this wrapper named, on the shared OS counter. Mocked observations: other ID, other digest, lost and late confirmation. `lifecycle` rows run a case of the native matrix, holds included, under that same cutoff.
+        $seen = [Text.Encoding]::UTF8.GetString([Convert]::FromHexString($Request.data)) | & $pyT.Ten @once | ConvertFrom-Json -AsHashtable
+        $mock.cutoff = $seen['cutoff'] -eq $Request.cutoff # One clock: the lifecycle decided under exactly the wrapper's C and fixed none of its own.
+        $mock.lifecycle = "$($seen['outcome'])/$($seen['held'] -join ',')" # What the lifecycle concluded, and which holds its witness saw ended only by the forced stop.
+        if ($seen['shown']) { $seen.shown } else { throw 'fixture: publication was not confirmed; the lifecycle revoked or refused it' }
+    }
+    function Chay-WorkerParser { param($Path, $Leaf, $CleanupMs, $Trace, $Region)
+        $deadline = [Diagnostics.Stopwatch]::GetTimestamp() + 10 * [Diagnostics.Stopwatch]::Frequency
+        $Trace.reason = 'completed'
+        $Trace.cleanup_reason = $row['cleanup']
+        $Trace.stopped = -not $Trace.cleanup_reason
+        if ($Trace.cleanup_reason) { $Trace.worker_pid = 123; $Trace.worker_created_utc = '2000-01-01T00:00:00Z' }
+        if ($row['preparation'] -and $row.preparation -ne 'completed') { $Trace.reason = $row.preparation; return }
+        try { $location = ChuanBi-Parser $Path $Leaf $deadline $Region }
+        catch [UnauthorizedAccessException] { $Trace.reason = 'receipt_location'; return }
+        catch { $Trace.reason = 'receipt_location_error'; return }
+        if ($kind -eq 'close_preparation') { $mock.ms = 1000 }
+        return $location
+    }
+    function Dung-CayParser { param($Process, $Job, $CleanupMs, $Trace)
+        if ($Process.State -eq 'natural_exit_race') { $Process.HasExited = $true }
+        if (-not $Process.HasExited) {
+            $Trace.stop_requested_tick = 1
+            $Process.Mock.waits.Add((& $CleanupMs))
+            $Process.HasExited = $Process.State -ne 'live'
+        }
+        $Trace.stopped = $Process.HasExited -and $Process.State -notin 'root_only','descendant','unknown_tree'
+        if (-not $Trace.stopped) { $Trace.cleanup_reason = 'preparation_cleanup_unconfirmed' }
+    }
+    function BatDau-Parser { param($Start, $ConMs)
+        $mock.launches.Add($phase)
+        $state = if ($phase -eq $target) { $kind } else { 'completed' }
+        if ($state -eq 'start_failed') { throw 'fixture start failure' }
+        $mock.ms += 70
+        $bound = if ($phase -ne 'child') { -not (Test-Path Env:PACKET_LOOP_MARKDOWN_STAGE) -and -not (Test-Path Env:PACKET_LOOP_MARKDOWN_STAGE_ID) } # Present-but-empty leaks too. Only the child dereferences its owner.
+            else { $env:PACKET_LOOP_MARKDOWN_STAGE -ceq $r.stage -and $r['stage_seal'] -and $env:PACKET_LOOP_MARKDOWN_STAGE_ID -ceq "$($stageOwner.id)|$($r.stage)|$($r.stage_seal)" } # Object, path and the sealed custody record: the explicit binding both parser consumers pass on.
+        if (-not $bound) { throw 'fixture env leaked or stage identity not issued' }
+        if ($phase -eq 'stager') { [void][IO.Directory]::CreateDirectory("$($r.stage)/node_modules/p"); [IO.File]::WriteAllText("$($r.stage)/node_modules/p/x.js", 'staged') }
+        if ($phase -eq 'setup' -and $collision -eq 'run-swap') {
+            [IO.Directory]::Move($runDir, "$runDir-old")
+            [void][IO.Directory]::CreateDirectory($runDir)
+            [IO.File]::WriteAllText((Join-Path $runDir 'untouched'), 'prior')
+        }
+        if ($phase -eq 'child') {
+            switch ($collision) {
+                temp { [IO.File]::WriteAllText((Join-Path $runDir 'receipt.tmp'), 'prior') }
+                file { [IO.File]::WriteAllText((Join-Path $runDir 'receipt.json'), 'prior') }
+                directory { [void][IO.Directory]::CreateDirectory((Join-Path $runDir 'receipt.json')); [IO.File]::WriteAllText((Join-Path $runDir 'receipt.json/marker'), 'prior') }
+                { $_ -like 'stage-*' } { # Windows: the wrapper's pin must refuse the rename. POSIX: the swap happens and cleanup must refuse it.
+                    try { [IO.Directory]::Move($r.stage, "$runDir/stage-old") } catch { if (-not $IsWindows) { throw }; $mock.pinned = $true; break }
+                    if ($collision -eq 'stage-swap') { [void][IO.Directory]::CreateDirectory($r.stage) }
+                    elseif ($collision -eq 'stage-link') { New-Item -ItemType $linkType -Path $r.stage -Target $NhatKy | Out-Null } }
+            }
+        }
+        $out = switch ($phase) {
+            setup { ConvertTo-Json -Compress -InputObject @{ source = $PacketLoopArtifactDir } }
+            stager { $held = Mo-ThuMucParser $r.stage; $held.handle.Dispose(); "Markdown stage verified: lock $('a' * 64), inventory $('b' * 64), identity $(if ($collision -eq 'stager-identity') { '00' } else { $held.id }), custody $('c' * 64)" }
+            child { 'fixture selftest' }
+        }
+        if ($state -eq 'verification_failed' -and $collision -ne 'stager-identity' -and $collision -notlike 'seal-*') { $out = 'fixture invalid evidence or pin' }
+        if ($state -eq 'output_unreadable') { [IO.File]::Delete($Start.RedirectStandardOutput) }
+        else { [IO.File]::WriteAllText($Start.RedirectStandardOutput, $out) }
+        [IO.File]::WriteAllText($Start.RedirectStandardError, '')
+        $p = [pscustomobject]@{ HasExited = $state -notin 'execution_timeout','live','stopped_pipe','root_only','natural_exit_race'
+            ExitCode = $cases[$state][2]; State = $state; Mock = $mock }
+        $p | Add-Member ScriptMethod WaitForExit {
+            param($ms)
+            $this.Mock.waits.Add($ms); $this.Mock.ms += 100
+            if ($this.State -match '^late_|execution_timeout|live|stopped_pipe|root_only|natural_exit_race') { $this.Mock.ms = 1001 }
+            $this.HasExited
+        }
+        $p | Add-Member ScriptMethod Dispose {}
+        $task = [pscustomobject]@{ Complete = $state -notmatch '^drain_|stopped_pipe'; Mock = $mock }
+        $task | Add-Member ScriptMethod Wait { param($ms) $this.Mock.drains.Add($ms); $this.Complete }
+        $marker = if ($phase -eq $target -and $row.ContainsKey('witness_rc')) {
+            $path = Join-Path $runDir '.tree-fixture'
+            [IO.File]::WriteAllText("$path.rc", [string]$row.witness_rc)
+            $path
+        }
+        @{ Process = $p; Drain = $task; Job = $null; Owner = @{}; Streams = @(); Marker = $marker }
+    }
+    $Goc = Join-Path $TamCa 'repo'; $NhatKy = Join-Path $TamCa 'repo-sibling'; $alias = Join-Path $TamCa 'alias'
+    New-Item -ItemType Directory -Path $Goc, $NhatKy | Out-Null
+    $linkType = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
+    New-Item -ItemType $linkType -Path $alias -Target $Goc | Out-Null
+    $vung = Mo-ThuMucParser $NhatKy # The object the mock grant names as the run region: the rows' ordinary temporary directory.
+    $vung.handle.Dispose()
+    $HanGiay = 1; $ChiTiet = $false; $PacketLoopArtifactDir = $NhatKy; $py = @{ Interpreter = 'fixture' }
+    $pathComparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+    $cafe = Join-Path $TamCa 'café'; $softPath = Join-Path $TamCa ("re$([char]0xAD)o")
+    if ((Trong-Checkout $NhatKy $Goc) -or (Trong-Checkout $Goc.ToUpperInvariant() $Goc) -ne $IsWindows -or
+        (Trong-Checkout (Join-Path $softPath 'notes') (Join-Path $TamCa 'reo')) -or
+        (Trong-Checkout (Join-Path ($cafe.Normalize([Text.NormalizationForm]::FormD)) 'notes') $cafe)) { throw 'so đường dẫn sai' }
+    $phases = 'setup','stager','child'; $u = 'KHÔNG ĐO ĐƯỢC'; $red = 'ĐỎ'
+    $cases = [ordered]@{
+        deadline_before_start = @($u, 'deadline_before_start', $null)
+        start_failed = @($u, 'start_failed', $null)
+        exit_code_unavailable = @($u, 'exit_code_unavailable', $null)
+        execution_timeout = @($u, 'execution_timeout', 7)
+        nonzero_exit = @($red, 'nonzero_exit', 7)
+        late_nonzero = @($red, 'deadline_expired', 7)
+        natural_exit_race = @($red, 'deadline_expired', 7)
+        late_zero = @($u, 'deadline_expired', 0)
+        drain_zero = @($u, 'output_drain_incomplete', 0)
+        drain_nonzero = @($red, 'output_drain_incomplete', 7)
+        output_unreadable = @($u, 'output_unreadable', 0)
+        verification_failed = @($red, 'verification_failed', 0)
+    }
+    $rows = @(foreach ($phase in $phases) {
+        foreach ($name in $cases.Keys) { if ($phase -ne 'child' -or $name -ne 'verification_failed') { @{ phase = $phase; kind = $name } } }
+    })
+    foreach ($name in 'stopped_pipe','root_only') { $cases[$name] = $cases.execution_timeout }
+    foreach ($name in 'descendant','unknown_tree') { $cases[$name] = @($u, 'tree_exit_unconfirmed', 0) }
+    $cases.live = @($u, 'execution_timeout', $null); $cases.completed = @('ĐẠT', 'completed', 0)
+    $cases.close_preparation = @($u, 'preparation_timeout', $null)
+    $rows += @{ phase = 'setup'; kind = 'close_preparation' }, @{ phase = 'stager'; kind = 'live' }, @{ phase = 'stager'; kind = 'root_only' },
+        @{ phase = 'child'; kind = 'deadline_before_start'; collision = 'cleanup' }, @{ phase = 'child'; kind = 'drain_zero'; collision = 'temp' }
+    $rows += @{ phase = 'setup'; kind = 'completed'; collision = 'run-swap' }, @{ phase = 'stager'; kind = 'verification_failed'; collision = 'stager-identity' }, @{ phase = 'stager'; kind = 'verification_failed'; collision = 'seal-untyped' }, @{ phase = 'stager'; kind = 'verification_failed'; collision = 'seal-zero' }, @{ phase = 'child'; kind = 'completed'; unqualified = 'fixture: no grant' }
+    $rows += foreach ($name in 'seal-boolean','seal-other','seal-throws') { @{ phase = 'stager'; kind = 'verification_failed'; collision = $name } } # A Boolean custody tag, a well-formed digest that is not the stager's ledger, and a seal request that fails: each keeps the stage and starts no child.
+    $rows += foreach ($name in 'id','digest','lost','late') { @{ phase = 'child'; kind = 'completed'; readback = $name } } # Equal bytes on another ID, same ID with another digest, lost and late confirmation.
+    $rows += foreach ($name in 'file','directory','stage-swap','stage-missing','stage-link','') { @{ phase = 'child'; kind = 'completed'; collision = $name } }
+    $rows += foreach ($name in 'live','stopped_pipe','root_only','descendant','unknown_tree') { @{ phase = 'child'; kind = $name } }
+    $rows += @{ phase = 'child'; kind = 'execution_timeout'; witness_rc = '' },
+        @{ phase = 'child'; kind = 'execution_timeout'; witness_rc = '19' }
+    $rows += foreach ($work in 'completed','receipt_location','receipt_location_error','preparation_timeout') {
+        foreach ($cleanup in $null,'preparation_cleanup_failed','preparation_cleanup_unconfirmed') {
+            @{ phase = 'child'; kind = 'completed'; preparation = $work; cleanup = $cleanup }
+        }
+    }
+    $rows += @{ phase = 'setup'; kind = 'completed'; temp = $alias; reject = 'receipt_location' },
+        @{ phase = 'setup'; kind = 'completed'; temp = $Goc; reject = 'receipt_location' },
+        @{ phase = 'setup'; kind = 'completed'; temp = (Join-Path $TamCa 'absent'); reject = 'receipt_location_error' }
+    $rows += @{ phase = 'setup'; kind = 'completed'; region = '00'; reject = 'receipt_location_error' } # A grant that names another object than the directory the worker would write in: nothing is made.
+    $rows += @{ phase = 'child'; kind = 'completed'; lifecycle = 'self-release'; seen = 'published/' }, @{ phase = 'child'; kind = 'completed'; lifecycle = 'compound-in-window'; seen = 'recovered/publisher.ack' }, @{ phase = 'child'; kind = 'completed'; lifecycle = 'compound-800'; seen = 'unconfirmed/publisher.ack' } # Native holds through the wrapper's own cutoff: one that ends by itself and publishes; a withheld acknowledgment with further holds that still fit C-250 ms and is revoked; and one that does not fit and stays unconfirmed. Neither of the last two leaves a receipt.
+    $binding = 'PACKET_LOOP_MARKDOWN_STAGE', 'PACKET_LOOP_MARKDOWN_STAGE_ID'; $oldStage = @{} # The run starts with both scrubbed, as the script does.
+    foreach ($name in $binding) { $oldStage[$name] = [Environment]::GetEnvironmentVariable($name); [Environment]::SetEnvironmentVariable($name, [NullString]::Value) }
+    try {
+        foreach ($row in $rows) {
+            $target = $row.phase; $kind = $row.kind; $collision = $row['collision']
+            $env:TEMP = $env:TMP = $env:TMPDIR = if ($row['temp']) { $row.temp } else { $NhatKy }
+            $KetQua = [Collections.ArrayList]::new()
+            $mock = @{ ms = 100; waits = [Collections.Generic.List[int]]::new(); drains = [Collections.Generic.List[int]]::new()
+                launches = [Collections.Generic.List[string]]::new() }
+            $clock = { if ($runDir -and $kind -eq 'deadline_before_start' -and $phase -eq $target -and $phase -notin $mock.launches) { 1000 } else { $mock.ms } }
+            $old = @(Get-ChildItem -LiteralPath $NhatKy -Directory | ForEach-Object Name)
+            $console = (Chay-PacketLoop 'packet-loop selftest' @('fixture-selftest') -DocMs $clock 6>&1) -join "`n"
+            $new = @(Get-ChildItem -LiteralPath $NhatKy -Directory | Where-Object Name -notin $old)
+            $status, $reason, $rc = $cases[$kind]
+            if ($row['witness_rc']) { $status = $red; $rc = [int]$row.witness_rc }
+            $step = $KetQua[0]; $trace = $step.Preparation
+            $count = [array]::IndexOf($phases, $target) + 1 - [int]($kind -eq 'deadline_before_start')
+            $work = if ($row['reject']) { $row.reject } elseif ($row['preparation']) { $row.preparation } elseif ($row['unqualified']) { $null } else { 'completed' } # A refused claim starts no worker: no preparation is ever decided.
+            $cleanup = $row['cleanup']; $preparationFailed = $work -ne 'completed' -or $cleanup -or $kind -eq 'close_preparation' -or $row['unqualified']
+            $blocked = $collision -in 'temp','file','directory','run-swap' -or $row['readback'] -or ($row['seen'] -and $row.seen -notlike 'published/*')
+            $kept = $target -ne 'setup' -and $kind -match 'stopped_pipe|root_only|live|descendant|unknown_tree|^drain_'; $pinned = $IsWindows -and $collision -like 'stage-*'
+            $gateStatus, $gateReason = $status, $reason
+            if ($preparationFailed) {
+                $count = 0; $rc = $null
+                $gateStatus = if ($work -like 'receipt_location*' -or $cleanup -eq 'preparation_cleanup_failed') { $red } else { $u }
+                $gateReason = if ($cleanup -eq 'preparation_cleanup_failed' -or ($work -eq 'completed' -and $cleanup)) { $cleanup }
+                    elseif ($row['unqualified']) { 'backend_unqualified' } elseif ($work -eq 'completed') { 'deadline_before_start' } else { $work }
+            } elseif ($blocked -or ($collision -and -not $pinned)) { # An owned stage must disappear on both OSes. Only a swapped POSIX stage is refused.
+                $gateStatus = $red; $gateReason = if ($blocked) { 'receipt_write_failed' } else { 'cleanup_failed' }
+                if ($collision -eq 'run-swap') { $count = 1; $rc = $null }
+            }
+            $case = "$target/$kind/$collision$($row['readback'])$($row['unqualified'])$($row['region'])$($row['lifecycle'])/$work/$cleanup"
+            if ($row.ContainsKey('witness_rc')) { $case += "/witness='$($row.witness_rc)'" }
+            $textRc = if ($gateStatus -eq $u -or $null -eq $rc) { '-' } else { $rc }
+            if (($mock.launches -join ',') -ne (($phases | Select-Object -First $count) -join ',') -or
+                $KetQua.Count -ne 1 -or $step.Rc -ne $rc -or $step.TrangThai -ne $gateStatus -or $step.Reason -ne $gateReason -or
+                $console -notmatch "packet-loop selftest +rc=$textRc  $gateStatus — $gateReason" -or
+                $trace.reason -ne $work -or $trace.cleanup_reason -ne $cleanup -or -not $console.Contains(($trace | ConvertTo-Json -Compress))) { throw "$case gate/console mismatch: $console" }
+            $finals = @($new | Get-ChildItem -Force -Filter 'receipt.json')
+            if ($mock['cutoff'] -eq $false -or ($row['seen'] -and $mock['lifecycle'] -cne $row.seen)) { throw "$case lifecycle did not decide under the wrapper's own cutoff, or concluded '$($mock['lifecycle'])'" }
+            if ($row['region'] -and $new) { throw "$case made a run directory although the grant names another region object" }
+            if ($preparationFailed -or $blocked) {
+                if (($finals -and $collision -notin 'file','directory') -or $console -match 'biên nhận parser:' -or
+                    ($collision -ne 'temp' -and ($new | Get-ChildItem -Force -Filter 'receipt.tmp'))) { throw "$case final or temporary receipt survived failure" }
+                if ($row['unqualified'] -and ($trace.admission -cne $row.unqualified -or $new -or $null -ne $trace.reason)) { throw "$case acted before its claim was admitted: a directory or a worker decision exists" }
+                if ($cleanup -and ($trace.stopped -ne $false -or -not $trace.worker_pid -or -not $trace.worker_created_utc -or
+                    ($work -eq 'completed') -ne [bool]$trace.verified_directory -or $trace.leaf -notmatch '^packet-loop-[a-f0-9]{32}$')) { throw "$case lost recovery evidence" }
+                if ($kind -eq 'close_preparation' -and ($trace.phase_gate -cne 'deadline_before_start' -or -not $trace.phase_gate_tick)) { throw "$case overwrote the preparation decision" }
+                if ($row['reject'] -and (Get-ChildItem -LiteralPath $Goc -Force)) { throw "$case wrote inside checkout" }
+                if ($collision -in 'file','directory','temp') { # A preclaimed artifact stays at its original name with its bytes. Nothing is moved aside.
+                    $prior = @($new | Get-ChildItem -Force -Filter $(if ($collision -eq 'temp') { 'receipt.tmp' } else { 'receipt.json' }))
+                    if ($prior.Count -ne 1 -or ($new | Get-ChildItem -Force -Filter 'receipt-conflict-*') -or
+                        [IO.File]::ReadAllText($(if ($collision -eq 'directory') { Join-Path $prior[0].FullName 'marker' } else { $prior[0].FullName })) -cne 'prior') { throw "$case lost conflict data" }
+                }
+                if ($collision -eq 'run-swap' -and ($new.Count -ne 2 -or
+                    [IO.File]::ReadAllText((Join-Path $trace.verified_directory 'untouched')) -cne 'prior')) { throw "$case touched a replaced invocation" }
+            } else {
+                if ($finals.Count -ne 1) { throw "$case expected one final receipt" }
+                $receipt = Get-Content -Raw -LiteralPath $finals[0].FullName | ConvertFrom-Json -AsHashtable
+                $phaseResult = $receipt[$target]
+                $expectedCleanup = if ($collision -and -not $pinned) { 'failed' } elseif ($kept) { 'retained_in_use' } else { 'removed_or_absent' }
+                if ($receipt.preparation.leaf -cne $finals[0].Directory.Name -or $receipt.disposition -ne $gateStatus -or ($new | Get-ChildItem -Force -Filter 'receipt.tmp') -or
+                    ($receipt.preparation.phases_started -join ',') -cne (($mock.launches | Where-Object { $_ -ne $target -or $kind -ne 'start_failed' }) -join ',') -or
+                    $receipt.reason -ne $gateReason -or $receipt.cleanup_status -ne $expectedCleanup -or $phaseResult.rc -ne $rc -or
+                    ($kept -and -not (Test-Path -LiteralPath $receipt.stage)) -or ($receipt.cleanup -and (Test-Path -LiteralPath $receipt.stage)) -or
+                    $phaseResult.disposition -ne $status -or $phaseResult.reason -ne $reason -or
+                    $phaseResult.started -ne ($kind -notin 'deadline_before_start','start_failed') -or
+                    $phaseResult.stop_requested -ne ($kind -in 'execution_timeout','live','stopped_pipe','root_only') -or
+                    ($kind -in 'execution_timeout','stopped_pipe' -and ($phaseResult.drained -ne ($kind -eq 'execution_timeout') -or $mock.drains[-1] -le 0))) { throw "$case receipt mismatch" }
+                if ($collision -like 'stage-*' -and ($pinned -ne [bool]$mock['pinned'] -or $pinned -eq (Test-Path -LiteralPath "$($trace.verified_directory)/stage-old") -or
+                    ($collision -ne 'stage-missing' -and -not $pinned) -ne (Test-Path -LiteralPath $receipt.stage))) { throw "$case stage was not pinned, or cleanup touched a replacement" }
+                if (($collision -eq 'stager-identity' -or $collision -like 'seal-*') -and (-not (Test-Path -LiteralPath "$($receipt.stage)/node_modules/p/x.js") -or 'child' -in $mock.launches)) { throw "$case removed a stage the stager did not prove or the custodian did not seal, or started the child on it" }
+                if ($kind -eq 'completed' -and (($mock.waits -join ',') -ne '830,660,490' -or ($mock.drains -join ',') -ne '730,560,390')) { throw "$case millisecond budgets $($mock.waits) / $($mock.drains)" }
+                if ($kind -match '^late_' -and $mock.drains[-1] -ne 0) { throw "$case waited past the work deadline" }
+                if ($phaseResult.stop_requested -and ($mock.waits[-1] -le 0 -or $mock.waits[-1] -gt 10000)) { throw "$case cleanup budget" }
+            }
+            Write-Host "  $case phases=$count reason=$gateReason"
+        }
+    } finally {
+        $env:TEMP = $env:TMP = $env:TMPDIR = $TamCa
+        foreach ($name in $binding) { if ($null -ne $oldStage[$name]) { [Environment]::SetEnvironmentVariable($name, $oldStage[$name]) } else { [Environment]::SetEnvironmentVariable($name, [NullString]::Value) } }
+    }
+}
+
+Ca 't39 bộ chọn: fixture thân ca giả, danh mục và logic chọn thật' {
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($PSCommandPath, [ref]$null, [ref]$null)
+    $logic = $ast.EndBlock.Statements | Where-Object {
+        $_.Extent.Text -match '(?s)^(?:\$CoChon =|\$YeuCau =|\$script:KetQua =|\$script:CaDaChay =|function Ca |Ca |if \(\$CoChon|\$script:KetQua \||\$dat =|Write-Host \("chay-cong-windows:|if \(\$dat |exit 0)'
+    }
+    $ids = @()
+    $body = foreach ($stmt in $logic) {
+        $txt = $stmt.Extent.Text
+        if ($txt -match "^Ca '(t\d+) ") {
+            $ids += $Matches[1]
+            "Ca '$($Matches[1]) fixture' { 'EXEC $($Matches[1])' }"
+        } else { $txt }
+    }
+    $selector = (@($ast.ParamBlock.Extent.Text) + $body) -join "`n"
+    $decomposed = 'café'.Normalize([Text.NormalizationForm]::FormD)
+    $ignorable = "t$([char]0xAD)9"
+    $fixture = Join-Path $TamCa 'selector.ps1'
+    foreach ($row in @(
+        @{ args = "@{ChiCa=@('T9','t9','t11')}"; ran = 't9,t11'; miss = ''; rc = 0 },
+        @{ args = "@{ChiCa=@('$decomposed','T11')}"; unicode = $true; ran = 't11'; miss = "[$decomposed]"; rc = 1 },
+        @{ args = "@{ChiCa=@('CAFÉ','T11')}"; unicode = $true; ran = 'café,t11'; miss = ''; rc = 0 },
+        @{ args = "@{ChiCa=@('t11','unknown')}"; ran = 't11'; miss = '[unknown]'; rc = 1 },
+        @{ args = "@{ChiCa=@('$ignorable')}"; ran = ''; miss = "[$ignorable]"; rc = 1 },
+        @{ args = "@{ChiCa=@('$ignorable','T11')}"; ran = 't11'; miss = "[$ignorable]"; rc = 1 },
+        @{ args = "@{ChiCa=@('unknown')}"; ran = ''; miss = '[unknown]'; rc = 1 },
+        @{ args = '@{ChiCa=@()}'; ran = ''; miss = '[]'; rc = 1 },
+        @{ args = '@{ChiCa=$null}'; ran = ''; miss = '[]'; rc = 1 },
+        @{ args = '@{ChiCa=@($null,"t9")}'; ran = 't9'; miss = '[]'; rc = 1 },
+        @{ args = "@{ChiCa=@('t9','')}"; ran = 't9'; miss = '[]'; rc = 1 },
+        @{ args = '@{}'; ran = ($ids -join ','); miss = ''; rc = 0 }
+    )) {
+        $code = if ($row['unicode']) { $selector.Replace("Ca 't9 fixture' { 'EXEC t9' }", "Ca 'café fixture' { 'EXEC café' }") } else { $selector }
+        $command = '[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $a=' + $row.args + '; & {' + $code + '} @a; exit $LASTEXITCODE'
+        Set-Content -LiteralPath $fixture -Value $command -Encoding utf8NoBOM
+        $ra = Doc-Utf8 { & $PwshExe -NoProfile -File $fixture }
+        $rc = $LASTEXITCODE
+        $ran = @($ra | ForEach-Object { if ($_ -match '^DAT +(\w+) fixture$') { $Matches[1] } }) -join ','
+        $executed = ($ra -cmatch '^EXEC ' -creplace '^EXEC ') -join ','
+        $bad = @($ra -match '^DO\s+')
+        if ($rc -ne $row.rc -or $ran -cne $row.ran -or $executed -cne $ran -or $bad.Count -ne [bool]$row.miss -or
+            ($row.miss -and -not $bad[0].Contains($row.miss))) { throw "$($row.args): rc=$rc, ran=$ran, errors=$bad" }
+    }
+}
+
+foreach ($d in ($script:Rac + $TamCa)) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
+if ($CoChon) {
+    foreach ($ma in $YeuCau) { if (-not $script:CaDaChay.Contains($ma)) { $script:KetQua += "DO   [$ma] — ID yêu cầu không được chạy" } }
+    foreach ($ma in $script:CaDaChay) { if (-not $YeuCau.Contains($ma)) { $script:KetQua += "DO   [$ma] — ID chạy ngoài yêu cầu" } }
+}
 $script:KetQua | ForEach-Object { Write-Host $_ }
 $dat = @($script:KetQua | Where-Object { $_ -like 'DAT *' }).Count
 Write-Host ("chay-cong-windows: {0}/{1} dat" -f $dat, $script:KetQua.Count)

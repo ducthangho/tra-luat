@@ -659,9 +659,12 @@ def thu(repo, run, attempt, goi, git, moi_tu=CI_DANG_KY, wf=git_blob, wd_run=Non
     if wd_run is not None:
         prov["moc"]["workflow_definition"] = nhap_wd(goi, repo, run, r, wd_run, wd_them)
     if van_hanh:   # wp1627 D7: MỘT bộ (lượt, attempt, job, bước) và trạng thái bốn mốc trên CHÍNH bộ ấy
-        khop_bo = len(ung_vh) == 1 and jobs["du"] and (ung_vh[0][0].get("run_id"), ung_vh[0][0].get("run_attempt")) == (run, attempt)
+        trung = [j for j in jobs["jobs"] if ghep_job(j.get("name"), ung_vh[0][2]) == van_hanh[0]] if len(ung_vh) == 1 else []   # R4-F2: duy nhất trên CẢ danh sách
+        nguon = ung_vh[0][0] if len(trung) == 1 else {}
+        khop_bo = len(trung) == 1 and jobs["du"] and _so(nguon.get("run_id"), 1) and _so(nguon.get("run_attempt"), 1) and (
+            nguon["run_id"], nguon["run_attempt"]) == (run, attempt)
         ly_do = ("khong_co_trong_BUOC_VAN_HANH" if not any(m["path"] == r.get("path") and m["job"] == van_hanh[0] for m in BUOC_VAN_HANH)
-                 else "job_khong_xac_dinh" if len(ung_vh) != 1 else "tap_jobs_khong_du" if not jobs["du"] else "job_khac_run_hoac_attempt")
+                 else "job_khong_xac_dinh" if len(trung) != 1 else "tap_jobs_khong_du" if not jobs["du"] else "job_khac_run_hoac_attempt")
         vh, pl = do_buoc_van_hanh(r.get("path"), *ung_vh[0][:3], xanh, *van_hanh) if khop_bo else (
             khoi_van_hanh(*van_hanh) | {"trang_thai": "not_measured", "ly_do": ly_do}, b"")
         bon = {"run": moc_run["trang_thai"], "checkout": ung_vh[0][3] if khop_bo else "not_measured",

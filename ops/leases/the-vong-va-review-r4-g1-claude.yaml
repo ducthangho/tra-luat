@@ -1,0 +1,86 @@
+# LEASE — THE-VONG-VA-REVIEW revision 4 / generation 1 — tái sinh RELEASE_MANIFEST.json sau merge r3
+# GHI HỘ theo quyết định chủ kho, chép nguyên văn ở granted_on_instruction_nguyen_van.
+
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1675
+packet_id: THE-VONG-VA-REVIEW
+packet_slug: THE-VONG-VA-REVIEW
+revision: 4
+generation: 1
+lease_id: the-vong-va-review-r4-g1-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1675#issuecomment-7655068941
+granted_on_instruction_nguyen_van: >-
+  'PR tái sinh manifest' (2026-12-12 15:39:04Z) rồi 'Duyệt băm a3c308f2' (15:53:11Z) cho câu hỏi duyệt băm
+  đặc tả r4 kèm kế hoạch: ghi lease, dựng commit, cho Codex review một lần, push và mở PR draft, đăng
+  '@codex review' bằng tài khoản chủ kho, rồi dừng chờ chủ kho duyệt merge.
+authority_caveat: >-
+  Comment neo do phiên Claude đăng bằng tài khoản chủ kho, chép lời chủ kho trong chat Claude Duet; yếu hơn comment
+  chủ kho tự viết (#566, ADR-0067 mục Comment ghi hộ).
+recorded_by: claude-session
+recorder_is_dispatcher: false
+leased_at_utc: '2026-12-12T15:59:12Z'
+heartbeat_at: '2026-12-12T15:59:12Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-12T21:59:12Z'
+lease_expires_at_utc: '2026-12-12T21:59:12Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model: claude-opus-5-5
+model_family: claude
+execution_surface: claude_code
+environment: cloud
+push_qua_may: DESKTOP-T9R33P2
+push_qua_may_ghi_chu: >-
+  Ứng viên dựng và đo trên máy chủ kho bằng gh của tài khoản chủ kho, do phiên Claude điều khiển từ xa;
+  container cloud không có quyền ghi GitHub.
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+reviewer_model: gpt-6-astra
+reviewer_model_effort: max
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/THE-VONG-VA-REVIEW-r4.md
+spec_ref: refs/heads/ops/the-vong-va-review-spec-r4@7f2c884d2d63dd3b65e91d1dfda6a7cd52142962
+spec_source_oid: 7f2c884d2d63dd3b65e91d1dfda6a7cd52142962
+spec_blob: f76a204bb904ea9242ba596a28346c51071f9220
+spec_hash: a3c308f2d1202316eb40eba764c6d2f8cdd728a9dfc94640e897c47f0ed31914
+spec_sha256_required: a3c308f2d1202316eb40eba764c6d2f8cdd728a9dfc94640e897c47f0ed31914
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/1675#issuecomment-7655068941
+prompt_path: ops/specs/THE-VONG-VA-REVIEW-r4.md
+prompt_sha256_required: a3c308f2d1202316eb40eba764c6d2f8cdd728a9dfc94640e897c47f0ed31914
+branch: agent/the-vong-va-review-r4-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6ee8920afd98c1b3474f2f1dff893236079cabfb
+start_from_sha: 6ee8920afd98c1b3474f2f1dff893236079cabfb
+reviewed_sha_required: 6ee8920afd98c1b3474f2f1dff893236079cabfb
+windows: unknown
+windows_ghi_chu: >-
+  Đặc tả mục 8: tệp *.json ngoài vùng miễn nên ADR-0060 M3 rơi vào bước 4; đề xuất not_required vì tệp dữ liệu
+  sinh tất định, reviewer chốt. R2 và R3 vẫn đo trên Windows.
+write_set:
+  - RELEASE_MANIFEST.json
+write_set_hash: 6fe3b77143afde8b4ec6b7bff98341d92e5a16ac1dea8777a73a69b55460f872
+write_set_hash_cach_tinh: sha256 của các đường dẫn đã sắp xếp LC_ALL=C, nối bằng LF, có LF cuối, utf-8.
+attempts_limit: 1
+budget:
+  codex_review_calls: 1
+  code_push: 1
+uy_quyen_merge: false
+cam_tuyet_doi:
+  - Không sửa đặc tả; không sửa tệp ngoài write set; không sửa tay RELEASE_MANIFEST.json
+  - Không bỏ draft, không merge, không bật auto-merge, không land
+  - Không force-push
+dieu_kien_dung:
+  - 'Chạm đường ngoài write set: DỪNG.'
+  - 'Review offline chưa approve sau 1 lời gọi Codex: DỪNG, báo chủ kho (E2).'
+  - 'Push code đã dùng 1 lần: lần thêm cần checkpoint chủ kho (ADR-0060 M5).'
+  - 'Master đổi tệp nằm trong manifest trước khi merge: DỪNG, báo chủ kho (đặc tả mục 12).'
+  - 'Hết hạn lease: ngừng ghi, handoff §7.'

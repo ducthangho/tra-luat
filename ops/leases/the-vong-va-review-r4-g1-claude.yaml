@@ -23,8 +23,11 @@ recorder_is_dispatcher: false
 leased_at_utc: '2026-12-12T15:59:12Z'
 heartbeat_at: '2026-12-12T15:59:12Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-12T21:59:12Z'
-lease_expires_at_utc: '2026-12-12T21:59:12Z'
+lease_until: '2026-12-12T18:45:35Z'
+lease_expires_at_utc: '2026-12-12T18:45:35Z'
+withdrawn_at_utc: '2026-12-12T18:45:35Z'
+withdrawn_by: 'phien Claude (Claude Duet) lam executor r4 va land theo loi chu kho'
+withdrawn_reason: 'THE-VONG-VA-REVIEW r4 da merge (PR #1686, merge cabcfff; CI master run 49005222658 success, buoc verify manifest xanh); r3 da merge truoc do (PR #1676, merge 6ee8920). Chu kho 2026-12-12: duyet merge 221ad94 va dan don nhanh, don rac sau khi xong. Rut som de dong so. Han goc 2026-12-12T21:59:12Z rut ve 2026-12-12T18:45:35Z; ghi luc 2026-12-12T18:43:35Z. Khong doi spec_hash, write_set hay dieu cam.'
 role: executor
 provider: anthropic_claude
 executor: claude

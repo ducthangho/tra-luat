@@ -94,3 +94,5 @@ nang_tran:
   ghi_chu: 'Vuot 700 thi DUNG (E2), khong tu nang.'
 coordination_paths:
 - ops/leases/wp1627-r4-g1-claude.yaml
+da_bi_thay_the: wp1627-r7-g3-claude
+da_bi_thay_the_ghi_chu: 'Thu hoi som (con han): dac ta doi sang r7 theo quyet dinh chu kho, issuecomment-7640050397.'

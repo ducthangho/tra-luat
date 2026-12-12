@@ -173,6 +173,9 @@ Trước vòng 1, tự đo và ĐƯA SỐ vào câu hỏi, đừng bắt ngườ
   Giá trị sau `@` luôn là OID 40 ký tự của commit LAND ADR trên nhánh mặc định, không phải một commit
   bất kỳ có chứa ADR (base của packet chứa ADR mà không phải commit land). ADR nào đang hiệu lực thì
   hỏi bảng định tuyến ADR của `docs/PROTOCOL_DA_PHIEN.md`;
+- dòng khai dừng sớm: **mọi đặc tả mới có thêm dòng** `tran_dung_som: ADR-0069`, đứng riêng một dòng ở
+  đầu tệp, dưới các dòng khai trần khác. Dòng này chỉ hạ trần nên không mang OID. Trần, đường ra và luật
+  lớp lặp ở `docs/adr/0069-dung-som-vong-va.md`; skill này không chép con số;
 - write set dự kiến có giao với packet nào đang mở không;
 - base dự kiến có phải tổ tiên của nhánh mặc định không;
 - lớp review theo đường dẫn bị chạm (`docs/PROTOCOL_DA_PHIEN.md` §8), fail-closed khi không rõ.
@@ -193,7 +196,7 @@ một buổi.
 | `ngoai_pham_vi` | thứ CỐ Ý không làm, kèm lý do |
 | `muc_tieu` | mỗi mục một dòng, đánh số, mỗi dòng chiếu vào một đường dẫn ở `write_set` (L2) |
 | `nghiem_thu` | mỗi mục tiêu ≥1 tiêu chí, mỗi tiêu chí nêu phép đo làm nó ĐỎ (L3) |
-| `tran_*` | dòng khai trần ở đầu tệp theo mục 3; mặc định có dòng của `ADR-0055` |
+| `tran_*` | dòng khai trần ở đầu tệp theo mục 3; mặc định có dòng của `ADR-0055` và dòng của `ADR-0069` |
 | `luat_dung` | điểm dừng của protocol hay ADR dẫn bằng tên, và mã E1–E3 theo L7; không có ngân sách mềm |
 | `pham_vi_e` | chạm E4, chạm E5 hay không chạm, theo L7; không rõ thì khai là chạm |
 | `hinh_dang_ke_thua` | chép từ biên nhận tiền nhiệm; không phải packet khắc phục thì ghi `khong_ap_dung` (L4) |

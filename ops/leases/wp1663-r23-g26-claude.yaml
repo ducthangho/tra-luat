@@ -1,0 +1,109 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1663
+packet_id: wp1663
+revision: 23
+generation: 26
+lease_id: wp1663-r23-g26-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7653753351
+recorded_by: codex_dispatcher
+recorder_is_dispatcher: true
+leased_at_utc: '2026-12-12T15:01:58Z'
+heartbeat_at: '2026-12-12T15:01:58Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-12T23:01:58Z'
+lease_expires_at_utc: '2026-12-12T23:01:58Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model: claude-fable-5-2
+model_effort: high
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: local
+operating_system: Windows
+shell: PowerShell
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1663-thi-cong-r23.md
+spec_ref: refs/heads/ops/wp1663-spec-r23@439e987c3e12b18e656bd67f72d229e02636d552
+spec_source_oid: 439e987c3e12b18e656bd67f72d229e02636d552
+spec_blob: 83b63eca01905cf508b32a2fa93a77494af6c5cf
+spec_hash: 7c6e6c7c983789ddfa5ca18a18805f801dc7dd2a0b11db56e202755ca2315492
+spec_sha256_required: 7c6e6c7c983789ddfa5ca18a18805f801dc7dd2a0b11db56e202755ca2315492
+prompt_path: ops/specs/wp1663-thi-cong-r23.md
+prompt_sha256_required: 7c6e6c7c983789ddfa5ca18a18805f801dc7dd2a0b11db56e202755ca2315492
+branch: agent/wp1663-g26-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+start_from_sha: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+reviewed_sha_required: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+windows: required
+write_set_hash: 24a7537841fda1b747791bc2b7340e490194269624bffdf64832e0589c5b658d
+write_set_hash_scope: sorted compact UTF-8 JSON of the fourteen declared paths, including
+  planned markers
+run_minutes: 90
+write_set:
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- planned:.claude/dev/packet_loop_markdown.py
+- planned:.claude/dev/packet_loop_markdown_html.mjs
+- planned:.claude/dev/packet_loop_markdown_lock.json
+- planned:.claude/dev/packet_loop_markdown_stage.py
+- .github/workflows/ci.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/ci_duong_nhanh_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+- planned:.claude/dev/packet_loop_parser_runner.py
+- planned:.claude/dev/packet_loop_parser_runner_test.py
+effective_write_set:
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- .claude/dev/packet_loop_markdown.py
+- .claude/dev/packet_loop_markdown_html.mjs
+- .claude/dev/packet_loop_markdown_lock.json
+- .claude/dev/packet_loop_markdown_stage.py
+- .github/workflows/ci.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/ci_duong_nhanh_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+windows_machine: DESKTOP-T9R33P2
+thay_the_cho: wp1663-r22-g25-claude
+reviewer_independence: Fresh read-only Astra context, Git checkout and exact candidate evidence.
+  Fresh Claude advisory outside executor context.
+interim_reviewer:
+  provider: anthropic_claude
+  model: claude-opus-5-5
+  effort: high
+  role: independent_same_provider_advisory
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1663#issuecomment-7651920498
+  tran_cu: 26 verdict mã hợp lệ, 21 lời gọi Codex review mã
+  tran_moi: 30 verdict mã hợp lệ, 24 lời gọi Codex review mã
+reviewer_model: gpt-6.2-astra
+reviewer_model_effort: xhigh
+added_cap: 5400
+replay_input_sha: 934704417d91290be4b1ea3c746d9657721b357a
+replay_input_tree: e4eed9710385abcadea1879cb7a9dfb1c42869f4
+replay_input_bundle_sha256: 99346c941acc508b38ed38d4799d5e5c1c2e8eb22018a17428a0cefebca33aa2
+human_audit_before_land: required_pending_on_exact_candidate
+previous_reviewed_sha: 934704417d91290be4b1ea3c746d9657721b357a
+previous_reviewed_tree: e4eed9710385abcadea1879cb7a9dfb1c42869f4
+previous_reviewed_bundle_sha256: 99346c941acc508b38ed38d4799d5e5c1c2e8eb22018a17428a0cefebca33aa2
+previous_review_verdict_sha256: c559b82ae43ad12fffe55c580e182c334fc0b5e988c49af6259e056744f72f0c

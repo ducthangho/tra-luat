@@ -8,8 +8,8 @@ vì văn bản không kiểm được còn tiến trình thì kiểm được.
 
 Ranh giới: KHÔNG chạm remote (không `git push`, không `gh`, không đọc secrets).
 Nó giữ state cục bộ và phát VĂN BẢN comment; phiên Claude mới là bên đăng.
-Ngoại lệ DUY NHẤT (#1462 B4): `kiem-merge` K2b gửi lời GET CHỈ ĐỌC một biến công tắc qua REST,
-kèm `GH_TOKEN` nếu biến ấy khác rỗng (không in giá trị); không lời gọi nào tạo, sửa hay xoá gì.
+Ngoại lệ REST chỉ đọc của `kiem-merge`: K2b đọc biến công tắc (#1462 B4).
+K6 dual-run-v1 (#1663) đọc repository và comment theo ID sau activation trên canonical.
 
 Mã thoát
     0  ok
@@ -28,6 +28,7 @@ liên tiếp chứng minh là sai từ thiết kế — chi tiết ở phần ch
 
 from __future__ import annotations
 
+import _thread
 import argparse
 import contextlib
 import contextvars
@@ -36,6 +37,7 @@ import hashlib
 import heapq
 import hmac
 import html
+import http.client
 import importlib.util
 import io
 import json
@@ -45,10 +47,13 @@ import posixpath
 import re
 import secrets
 import shutil
+import socket
+import ssl
 import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import unicodedata
 from collections import namedtuple
@@ -3416,9 +3421,9 @@ def _dk(ten: str, fn, thieu: list):
         thieu.append(f"{ten}: KHÔNG ĐO ĐƯỢC ({type(ex).__name__}: {ex})"[:400])
 
 
-def _diff_raw(root: Path, b: str, h: str) -> list:
+def _diff_raw(root: Path, b: str, h: str, *, git=None) -> list:
     """`git diff --raw --no-renames -z B..H` ⇒ [(mode, đường dẫn)]; git lỗi ⇒ ValueError (KHÔNG ĐO ĐƯỢC, không phải "không chạm")."""
-    rc, raw = _git_do(root, "diff", "--raw", "--no-renames", "-z", b, h)
+    rc, raw = (git or _git_do)(root, "diff", "--raw", "--no-renames", "-z", b, h)
     if rc:
         raise ValueError("không đo được diff base..head")
     t = raw.decode("utf-8", "surrogateescape").split("\0")
@@ -3430,21 +3435,29 @@ def _cham_m9(root: Path, b: str, h: str) -> bool:
     return any(p.startswith((".claude/dev/", ".github/workflows/")) or (p.startswith("ops/") and p.endswith(".py")) for _, p in _diff_raw(root, b, h))
 
 
-def _phan_loai_windows(root: Path, b: str, h: str, spec: bytes) -> str:
+def _phan_loai_windows(root: Path, b: str, h: str, spec: bytes, *, git=None, markdown=None) -> str:
     """ADR-0060 M3, đúng thứ tự, dừng ở bước đầu khớp."""
-    tep = _diff_raw(root, b, h)
+    tep = _diff_raw(root, b, h, git=git)
     if not tep:
         raise ValueError("không đo được diff base..head")
     duoi = lambda p: PurePosixPath(p).suffix.lower()  # noqa: E731
     if all(p.startswith(("ops/reviews/", "ops/land/")) and m == "100644" and (duoi(p) in DUOI_THU_DONG or PurePosixPath(p).name == "SHA256SUMS") for m, p in tep):
         return "not_required"
     ma = [p for _, p in tep if duoi(p) in (".py", ".ps1", ".sh", ".yml")]
-    rc, d = _git_do(root, "diff", "-U0", b, h, "--", *ma) if ma else (0, b"")
+    rc, d = (git or _git_do)(root, "diff", "-U0", b, h, "--", *ma) if ma else (0, b"")
     if rc:
         raise ValueError("không đo được dòng thêm (git diff -U0)")
-    them = [x for x in d.decode("utf-8", "replace").splitlines() if x.startswith("+") and not x.startswith("+++")]
+    if git is None:
+        them = [x for x in d.decode("utf-8", "replace").splitlines() if x.startswith("+") and not x.startswith("+++")]
+        declared = re.search(rb"^windows: required$", spec, re.M)
+    else:
+        patches = re.split(r"(?m)^diff --git ", d.decode("utf-8", "replace"))
+        them = [line for patch in patches for line in patch.partition("\n@@ ")[2].split("\n")
+                if line.startswith("+")]
+        markdown = markdown if markdown is not None else _k6_markdown(spec)
+        declared = "required" in tuple(_k6_windows_values(markdown))
     if (any(duoi(p) in (".ps1", ".cmd", ".bat", ".sh") or p.startswith(("scripts/deploy-", ".claude/dev/", ".github/workflows/")) for _, p in tep)
-            or any(k in x for x in them for k in WIN_TU_KHOA) or re.search(rb"^windows: required$", spec, re.M)):
+            or any(k in x for x in them for k in WIN_TU_KHOA) or declared):
         return "required"
     if all(duoi(p) == ".md" or (p.startswith(("docs/", "ops/land/", "ops/reviews/", "ops/specs/")) and duoi(p) not in DUOI_MA) for _, p in tep):
         return "not_required"
@@ -3469,24 +3482,28 @@ ADR0063_TEP = "docs/adr/0063-merge-spec-ref-va-human-audit.md"
 ADR0063_ANCHORS = ("spec_ref", "spec_sha256_required", "human_exact_head_audit.v1", "human_audit_transition.v1", "M5/M12", "first-parent", "2026-11-04T08:36:24Z", "K0/K2/K3/K5/K6/K7", "thời hạn review")
 
 
-def _adr0063_landed(root):
+def _adr0063_landed(root, *, master=None):
     """Use committed first-parent introduction, with readable complete history."""
-    master = "refs/remotes/origin/master"
-    rc, fp = _git_do(root, "rev-list", "--first-parent", master)
-    born_rc, born = _git_do(root, "log", "--first-parent", "--diff-merges=first-parent", "--no-patch", "--no-renames", "--diff-filter=A", "--format=%H", master, "--", ADR0063_TEP)
-    if rc or born_rc or _git_do(root, "rev-parse", "--is-shallow-repository") != (0, b"false\n"):
+    if master is None:
+        master, read = "refs/remotes/origin/master", _git_do
+    else:
+        def read(root, *args):
+            return 0, _k6_git(root, *args)
+    rc, fp = read(root, "rev-list", "--first-parent", master)
+    born_rc, born = read(root, "log", "--first-parent", "--diff-merges=first-parent", "--no-patch", "--no-renames", "--diff-filter=A", "--format=%H", master, "--", ADR0063_TEP)
+    if rc or born_rc or read(root, "rev-parse", "--is-shallow-repository") != (0, b"false\n"):
         raise ValueError("ADR0063 first-parent history không đo được")
     for oid in born.decode().split():
-        parent_rc, parent_file = _git_do(root, "ls-tree", "-r", f"{oid}^1", "--", ADR0063_TEP)
-        intro_rc, intro = _git_do(root, "show", f"{oid}:{ADR0063_TEP}")
-        current_rc, current = _git_do(root, "show", f"{master}:{ADR0063_TEP}")
+        parent_rc, parent_file = read(root, "ls-tree", "-r", f"{oid}^1", "--", ADR0063_TEP)
+        intro_rc, intro = read(root, "show", f"{oid}:{ADR0063_TEP}")
+        current_rc, current = read(root, "show", f"{master}:{ADR0063_TEP}")
         if (oid.encode() in fp.split() and not parent_rc and not parent_file and not intro_rc and not current_rc
                 and all(anchor.encode() in intro and anchor.encode() in current for anchor in ADR0063_ANCHORS)):
             return
     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
 
 
-def _spec_merge(root, h, path, lease):
+def _spec_merge(root, h, path, lease, *, verified=None):
     def blob(oid):
         rc, spec = _git_do(root, "show", f"{oid}:{path}")
         if rc or hashlib.sha256(spec).hexdigest() != lease.get("spec_hash"):
@@ -3494,35 +3511,43 @@ def _spec_merge(root, h, path, lease):
         return spec
     if "spec_ref" not in lease:
         return blob(h)
-    _adr0063_landed(root)
+    _adr0063_landed(root, master=verified.master if verified is not None else None)
     if type(lease.get("packet_id")) is not str or not lease["packet_id"] or type(lease.get("revision")) is not int or lease["revision"] < 1:
         raise ValueError("spec lease packet_id/revision sai kiểu")
     if "spec_sha256_required" in lease and lease["spec_sha256_required"] != lease["spec_hash"]:
         raise ValueError("spec_sha256_required khác spec_hash")
     ref = lease["spec_ref"]
     m = re.fullmatch(r"refs/heads/[^\s@:\\]+@([0-9a-f]{40})", ref) if isinstance(ref, str) else None
-    if not m or _git_do(root, "check-ref-format", ref.split("@")[0])[0] or lease.get("spec_path") != path or not path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
+    if not m or (verified is None and _git_do(root, "check-ref-format", ref.split("@")[0])[0]) or lease.get("spec_path") != path or not path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
         raise ValueError("spec_ref phải ghim OID40 và spec_path đúng nguồn")
-    spec = blob(m[1])
-    visible, errors = _che_khong_render(spec.decode("utf-8"))
-    if errors: raise ValueError("spec Markdown không đóng rào/comment")
-    declaration = r'''(?:- )?(?:packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?|revision: [1-9][0-9]*)'''
-    inline = r'''- packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?; revision: [1-9][0-9]*;(?: [^\r\n]*\S)?'''
-    heading = r"# [A-Za-z0-9_-]+ r[1-9][0-9]* (?:—|–|-) \S(?:.*\S)?"
+    inline_prefix = r"""- packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?; revision: [1-9][0-9]*;"""
+    if verified is None:
+        spec = blob(m[1])
+        visible, errors = _che_khong_render(spec.decode("utf-8"))
+        if errors: raise ValueError("spec Markdown không đóng rào/comment")
+    else:
+        spec, markdown = verified.spec, verified.markdown
+    declaration = r"""(?:- )?(?:packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?|revision: [1-9][0-9]*)"""
+    inline = inline_prefix + r"(?: [^\r\n]*\S)?"
+    heading = r"# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) \S(?:.*\S)?"
     if b"\r" in spec:
         raise ValueError("spec identity cần LF")
-    for line in visible.split("\n"):
-        if re.match(r"(?i)\s*(?:-\s*)?(?:packet_id|revision)\s*:", line) and not (re.fullmatch(declaration, line) or re.fullmatch(inline, line)):
-            raise ValueError("spec identity declaration sai grammar")
-        if len(re.findall(r"(?i)\b(?:packet_id|revision)\s*:", line)) > 2 and re.fullmatch(inline, line):
-            raise ValueError("spec identity declaration lặp trong inline")
-        if re.match(r"(?i)\s*# .* r[0-9]\S*", line) and not re.fullmatch(heading, line):
-            raise ValueError("spec identity H1 sai grammar")
+    if verified is None:
+        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+        for line in visible.split("\n"):
+            if re.match(r"(?i)\s*(?:-\s*)?(?:packet_id|revision)\s*:", line) and not (re.fullmatch(declaration, line) or re.fullmatch(inline, line)):
+                raise ValueError("spec identity declaration sai grammar")
+            if len(re.findall(r"(?i)\b(?:packet_id|revision)\s*:", line)) > 2 and re.fullmatch(inline, line):
+                raise ValueError("spec identity declaration lặp trong inline")
+            if re.match(r"(?i)\s*# .* r[0-9]\S*", line) and not re.fullmatch(heading, line):
+                raise ValueError("spec identity H1 sai grammar")
+    else:
+        headings, rows = _k6_identity(markdown, heading, declaration, inline_prefix, inline)
+        visible = "\n".join(rows)
     for key in ("packet_id", "revision"):
         values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\n]+)", visible)
         if key == "revision":
             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
-        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
         if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
@@ -3531,6 +3556,12 @@ def _spec_merge(root, h, path, lease):
         values = list(dict.fromkeys(values + heading_values))
         if values != [str(lease.get(key))]:
             raise ValueError(f"spec {key} không khớp lease")
+    if verified is not None:
+        h = verified.head
+        if (_k6_git(root, "ls-tree", "--full-tree", h, "--", path) and
+                _k6_git(root, "cat-file", "blob", f"{h}:{path}") != spec):
+            raise ValueError("hai nguồn spec khác bytes")
+        return spec
     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
     if present_rc:
         raise ValueError("spec H presence không đo được")
@@ -3842,25 +3873,896 @@ def _b4_cong_tac(lop: str, repo: str) -> tuple:
     return tt, dong + ([f"HIEU_LUC den={datetime.fromtimestamp(luc.timestamp() + 1800, timezone.utc).strftime(fmt)}"] if tt == "khop" else [])
 
 
+# WP1663: K6 dual-run-v1. Canonical history alone selects the receipt contract.
+_K6_MASTER = "refs/remotes/origin/master"
+_K6_REPO, _K6_REPO_ID = "ducthangho/tra-luat", 1289195917
+_K6_MARKER = "windows_receipt_contract: dual-run-v1"
+_K6_ACTIVATION_CONTEXT = "canonical activation marker"
+_K6_PIN_CONTEXT = "M10 ADR first-parent pin"
+# Activation must supply the closed mapping: lease tuple -> (commit, path, blob).
+_K6_LEGACY_LEASES = {}
+_K6_MAX_BODY, _K6_GET_SECONDS = 1_048_576, 10
+_K6_NAME = r"[A-Za-z0-9_.-]+"
+_K6_HEX = r"[0-9a-f]{64}"
+_K6_OID = r"[0-9a-f]{40}"
+_K6_ROLES = ("base", "candidate")
+
+def _k6_require(ok, label):
+    if not ok:
+        raise ValueError("dual-run-v1: " + label)
+
+def _k6_text(value, pattern, label):
+    _k6_require(type(value) is str and re.fullmatch(pattern, value), label)
+    return value
+
+def _k6_id(value, label):
+    _k6_require(type(value) is int and value > 0, label)
+    return value
+
+def _k6_object(value, fields, label):
+    _k6_require(type(value) is dict and value.keys() == set(fields.split()), label + " fields")
+    return value
+
+def _k6_json(raw, label):
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_cam_khoa_trung,
+                          parse_constant=_cam_hang_ngoai_json)
+    except (ValueError, RecursionError):
+        raise ValueError("dual-run-v1: " + label + " JSON/UTF-8") from None
+
+def _k6_raw(value, label):
+    _k6_require(type(value) is str, label + " string")
+    try:
+        return value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("dual-run-v1: " + label + " UTF-8") from None
+
+
+# Positive leap seconds through the frozen history in IERS Leap_Second.dat
+# https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat (dates below are insertion days).
+_K6_LEAP_DAYS = frozenset("""
+    1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31
+    1977-12-31 1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30
+    1985-06-30 1987-12-31 1989-12-31 1990-12-31 1992-06-30 1993-06-30
+    1994-06-30 1995-12-31 1997-06-30 1998-12-31 2005-12-31 2008-12-31
+    2012-06-30 2015-06-30 2016-12-31
+""".split())
+_K6_UTC = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:([0-9]{2})(?:\.([0-9]+))?Z"
+
+def _k6_time(value):
+    m = re.fullmatch(_K6_UTC, _k6_text(value, _K6_UTC, "UTC RFC3339 Z"))
+    leap = m[1] == "60"
+    _k6_require(not leap or (value[:10] in _K6_LEAP_DAYS and value[11:16] == "23:59"),
+                "UTC leap second")
+    whole = datetime.fromisoformat(value[:17] + ("59" if leap else m[1]))
+    # Lexical order of fractional digits is numeric after stripping trailing zeros.
+    return whole, leap, (m[2] or "").rstrip("0")
+
+
+@functools.lru_cache(maxsize=1)
+def _k6_reader():
+    # Bind both imports to the verifier checkout, away from ambient lookup.
+    here = Path(__file__).resolve().parent
+    modules = []
+    for name in ("packet_loop_markdown_stage", "packet_loop_markdown"):
+        source = here / (name + ".py")
+        if source.resolve() != source:
+            raise ValueError("Markdown setup: parser source path")
+        spec = importlib.util.spec_from_file_location(name, source)
+        module = importlib.util.module_from_spec(spec)
+        exec(compile(source.read_bytes(), str(source), "exec"), module.__dict__)
+        modules.append(module)
+    return modules
+
+
+def _k6_markdown(raw, *, oid=None, cache=None, context=None):
+    # Import only for strict declarations. Pre-activation never needs a toolchain.
+    prefix = f"dual-run-v1: {context}: " if context else ""
+    try:
+        stage_tools, reader = _k6_reader()
+    except (ImportError, OSError) as exc:
+        raise ValueError(f"{prefix}Markdown setup: parser adapter unavailable") from exc
+    except ValueError as exc:
+        if not prefix:
+            raise
+        raise ValueError(f"{prefix}{exc}") from exc
+    try:
+        return reader.analyze(raw, stage_tools=stage_tools, oid=oid, cache=cache)
+    except (reader.MarkdownSetup, reader.MarkdownParser, reader.MarkdownSource) as exc:
+        if not prefix:
+            raise
+        raise type(exc)(f"{prefix}{exc}") from exc
+
+
+_K6_FIELD = re.compile(r"(?i)^\s*(?P<key>windows)\s*:")
+_K6_IDENTITY = re.compile(r"(?i)^\s*(?:(?:[-+*]|[0-9]+[.)])\s*)?(?P<key>packet_id|revision)\s*:")
+_K6_IDENTITY_KEY = re.compile(r"\b(?:packet_id|revision)\s*:", re.IGNORECASE)
+
+
+def _k6_region(parts, start, end):
+    """Project a displayed region onto all contributing source fragments."""
+    for part in parts:
+        if end <= 0:
+            return
+        size = len(part.text)
+        left, right = max(start, 0), min(end, size)
+        if left < right:
+            span = part.span
+            if part.exact:
+                offset = span[0]
+                span = (offset + len(part.text[:left].encode()), offset + len(part.text[:right].encode()))
+            yield part._replace(span=span, text=part.text[left:right])
+        start, end = start - size, end - size
+
+
+def _k6_exact_region(parts, start, end):
+    fragments = tuple(_k6_region(parts, start, end))
+    if (fragments and all(p.exact and p.kind in ("text", "html") for p in fragments)
+            and all(a.span[1] == b.span[0] for a, b in zip(fragments, fragments[1:]))):
+        return fragments[0].span[0], fragments[-1].span[1]
+    return None
+
+
+def _k6_literal_declaration(parts, field, shown):
+    def literal(begin, end):
+        return all(p.kind == "literal" for p in _k6_region(parts, begin, end) if p.text.strip())
+
+    if not literal(field.start("key"), field.end()):
+        return False
+    # A code example can span adjacent code nodes, with a prose annotation after it.
+    value = re.match(r"\s*([\w-]+(?: [\w-]+)?)", shown[field.end():])
+    if not value:
+        return not shown[field.end():].strip()
+    begin = field.end() + value.start(1)
+    first = re.match(r"[\w-]+", value[1])[0]
+    return literal(begin, begin + len(first))
+
+
+def _k6_identity(markdown, heading, declaration, inline_prefix, inline):
+    headings, rows, declared = [], [], set()
+    for node in markdown.headings:
+        def words(n):
+            if n.kind == "text":
+                return n.text
+            if n.kind in ("linebreak", "softbreak"):
+                return " "
+            return "".join(words(child) for child in n.children)
+
+        if not re.match(r"(?i).+?\s+r\s*[+-]?\d", words(node).strip()):
+            continue
+        source = markdown.source
+        raw = source.line(source.row(node.span[0])).decode()
+        identity = re.fullmatch(heading, re.sub(r" +#+$", "", raw))
+        _k6_require(identity and source.row(node.span[0]) == source.row(node.span[1] - 1),
+                    "spec identity H1 sai grammar")
+        headings.append(identity.groups())
+
+    for parts in markdown.rows:
+        shown = "".join(p.text for p in parts)
+        field = _K6_IDENTITY.match(shown)
+        if not field or _k6_literal_declaration(parts, field, shown):
+            continue
+        name = _k6_exact_region(parts, *field.span("key"))
+        _k6_require(name, "spec identity declaration sai grammar (source)")
+        source = markdown.source
+        row = source.row(name[0])
+        raw = source.line(row).decode()
+        prefix = re.match(inline_prefix, raw)
+        physical = prefix if prefix and re.fullmatch(inline, raw) else re.fullmatch(declaration, raw)
+        _k6_require(physical and name[0] == source.starts[row] + (2 if raw.startswith("- ") else 0),
+                    "spec identity declaration sai grammar")
+        authority = physical[0].removeprefix("- ")
+        prefix_end = field.start("key") + len(authority)
+        _k6_require(shown[field.start("key"):prefix_end] == authority
+                    and _k6_exact_region(parts, field.start("key"), prefix_end) == (name[0], name[0] + len(authority.encode())),
+                    "spec identity declaration sai grammar")
+        suffix = "".join(p.text if p.kind != "literal" else " " * len(p.text)
+                         for p in _k6_region(parts, prefix_end, len(shown)))
+        keys = {"packet_id", "revision"} if prefix else {field["key"].lower()}
+        _k6_require(not _K6_IDENTITY_KEY.search(suffix) and not (declared & keys),
+                    "spec identity declaration lặp")
+        if not prefix:
+            _k6_require(not suffix.strip(), "spec identity declaration sai grammar")
+        declared.update(keys)
+        rows.append(raw)
+    return headings, rows
+
+
+def _k6_visible(markdown, exact):
+    matches = []
+    raw = exact.encode()
+    for parts in markdown.rows:
+        shown = "".join(p.text for p in parts)
+        if shown.strip(" \t") != exact:
+            continue
+        start = len(shown) - len(shown.lstrip(" \t"))
+        span = _k6_exact_region(parts, start, start + len(exact))
+        if span and markdown.source.line(markdown.source.row(span[0])) == raw:
+            matches.append(exact)
+    return matches
+
+
+_K6_WINDOWS_VALUES = ("required", "not_required", "không bắt buộc")
+_K6_WINDOWS_VALUE = re.compile(r"(?i)[ \t]*(" + "|".join(_K6_WINDOWS_VALUES) + ")")
+_K6_WINDOWS_NOTE = re.compile(r"(?i)\.(?:[ \t]+.+)?|[ \t]+(?:\(.+\)|theo[ \t]+.+)")
+
+
+def _k6_windows_values(markdown):
+    for parts in markdown.rows:
+        shown = "".join(part.text for part in parts)
+        field = _K6_FIELD.match(shown)
+        if not field or _k6_literal_declaration(parts, field, shown):
+            continue
+        text = shown[field.end():].rstrip(" \t")
+        value = _K6_WINDOWS_VALUE.match(text)
+        if value:
+            end = field.end() + value.end()
+            deciding = _k6_region(parts, field.start("key"), end)
+            _k6_require(all(p.kind != "uncertain" for p in deciding), "Windows declaration lacks source position")
+            suffix = text[value.end():]
+            note_at = len(shown.rstrip(" \t")) - len(suffix.lstrip(" \t"))
+            if not suffix or (_K6_WINDOWS_NOTE.fullmatch(suffix)
+                              and next(_k6_region(parts, note_at, len(shown))).kind != "literal"):
+                yield value[1].casefold()
+                continue
+        raise ValueError("Windows declaration has no visible value recognized by M3")
+
+
+def _k6_manifest(spec, *, markdown=None):
+    markdown = markdown if markdown is not None else _k6_markdown(spec)
+    payloads = markdown.manifests
+    _k6_require(len(payloads) == 1, "windows_manifest block")
+    raw = payloads[0]
+    manifest = _k6_json(raw, "manifest")
+    _k6_require(type(manifest) is list and 0 < len(manifest) <= 4096, "manifest count")
+    ids = set()
+    for row in manifest:
+        _k6_object(row, "test_id suite path capability base_paths", "manifest row")
+        test_id = _k6_text(row["test_id"], _K6_NAME, "manifest test_id")
+        _k6_text(row["capability"], _K6_NAME, "manifest capability")
+        path = _k6_text(row["path"], r"[^:\\\x00-\x1f\x7f]+", "manifest path")
+        _k6_raw(path, "manifest path")
+        _k6_require(all(p not in ("", ".", "..") for p in path.split("/")), "manifest path")
+        _k6_require(row["suite"] == "common" and row["base_paths"] == [], "manifest common suite/base_paths")
+        _k6_require(test_id not in ids, "manifest duplicate test_id")
+        ids.add(test_id)
+    return ids, hashlib.sha256(raw).hexdigest()
+
+
+def _k6_git(root, *args, transport=False):
+    # Object reads stay local, including in a partial clone. The remote ref check
+    # is read-only. Ignore replacements and environment-selected repositories.
+    env = _1174_git_env()
+    env.pop("GH_TOKEN", None)
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    options = ["--literal-pathspecs"] if args[0] == "diff" else []
+    if args[0] == "diff":
+        for key in ("GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS", "GIT_DIFF_OPTS"):
+            env.pop(key, None)
+    if transport:
+        for key in ("GIT_EXEC_PATH", "GIT_ASKPASS", "SSH_ASKPASS", "GIT_SSL_NO_VERIFY",
+                    "GIT_SSL_CAINFO", "GIT_SSL_CAPATH", "SSL_CERT_FILE", "SSL_CERT_DIR", "CURL_CA_BUNDLE"):
+            env.pop(key, None)
+        env.update(GIT_CONFIG_SYSTEM=os.devnull, GIT_CONFIG_GLOBAL=os.devnull,
+                   GIT_CEILING_DIRECTORIES=str(Path(root).parent), GIT_TERMINAL_PROMPT="0")
+        options = ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+                   "-c", "http.sslVerify=true", "-c", "http.followRedirects=false"]
+    else:
+        env.update({key: val for key, val in os.environ.items() if key.startswith("GIT_CONFIG_")})
+    try:
+        result = subprocess.run(
+            ["git", "--no-replace-objects", "-C", str(root), *options, *args], timeout=30,
+            env=env, stdin=subprocess.DEVNULL, capture_output=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise ValueError("dual-run-v1: Git read unavailable") from None
+    _k6_require(result.returncode == 0, "Git read " + args[0])
+    return result.stdout
+
+def _k6_slug(url, label):
+    prefix = r"(?i:https://github\.com(?::443)?/|ssh://git@github\.com(?::22)?/|git@github\.com:)"
+    origin = re.fullmatch(rf"{prefix}({_K6_NAME}/{_K6_NAME})", url)
+    _k6_require(origin, label)
+    return _k6_text(origin[1].lower().removesuffix(".git"), rf"{_K6_NAME}/{_K6_NAME}", label)
+
+def _k6_repo(root, requested):
+    raw = _k6_git(root, "config", "--local", "--get-all", "remote.origin.url").decode("ascii").removesuffix("\n")
+    slug = _k6_slug(raw, "origin GitHub slug")
+    if requested is not None:
+        _k6_require(_k6_text(requested, rf"{_K6_NAME}/{_K6_NAME}", "--repo slug").lower() == slug,
+                    "--repo differs from origin")
+    return slug
+
+def _k6_origin(root, requested, lease):
+    repo = _k6_repo(root, requested)
+    if lease.get("packet_issue") == 1663 or lease.get("packet_id") == "wp1663":
+        _k6_require(repo == _K6_REPO, "canonical repository")
+    url = _k6_git(root, "remote", "get-url", "origin").decode("ascii").removesuffix("\n")
+    _k6_require(_k6_slug(url, "effective origin GitHub endpoint") == repo, "effective origin differs from repository")
+    return repo, f"https://github.com/{repo}.git"
+
+def _k6_transport(root, endpoint, ref):
+    # A fresh non-repository directory prevents a second URL rewrite at read time.
+    with tempfile.TemporaryDirectory(prefix="k6-ref-") as directory:
+        return _k6_git(Path(directory).resolve(), "ls-remote", "--refs", "--", endpoint, ref, transport=True)
+
+def _k6_local_master(root):
+    master = _k6_git(root, "rev-parse", "--verify", _K6_MASTER).strip().decode("ascii")
+    return _k6_commit_oid(root, master)
+
+
+def _k6_history(root, master, *, cache=None):
+    _k6_require(_k6_git(root, "rev-parse", "--is-shallow-repository") == b"false\n",
+                "shallow first-parent history")
+    grafts = _k6_git(root, "rev-parse", "--path-format=absolute", "--git-path", "info/grafts")
+    _k6_require(not os.path.lexists(os.fsdecode(grafts).rstrip("\n")), "grafted first-parent history")
+    fp = set(_k6_git(root, "rev-list", "--first-parent", master).decode("ascii").split())
+    changes = _k6_git(root, "log", "--first-parent", "--full-history", "--diff-merges=first-parent",
+                      "--format=%H", "--no-patch", master, "--", ADR0060_TEP).decode("ascii").split()
+    introduced, activation = None, None
+    marker_key = re.compile(rb"\bwindows_receipt_contract\b", re.I)
+    for oid in reversed(changes):
+        _k6_require(oid in fp, "ADR first-parent history")
+        entry = _k6_git(root, "ls-tree", oid, "--", ADR0060_TEP)
+        if not entry and introduced is None:  # TREESAME merge before introduction.
+            continue
+        _k6_require(entry.startswith(b"100644 blob "), "ADR blob missing or invalid")
+        if introduced is None:
+            _k6_require(not _k6_git(root, "ls-tree", oid + "^1", "--", ADR0060_TEP),
+                        "ADR introduction parent")
+            introduced = oid
+        blob = re.fullmatch(rb"100644 blob ([0-9a-f]{40})\t" + re.escape(ADR0060_TEP.encode()) + rb"\n", entry)
+        _k6_require(blob, "ADR blob identity")
+        raw = _k6_git(root, "cat-file", "blob", blob[1].decode())
+        markers = visible = 0
+        if marker_key.search(raw):
+            markdown = _k6_markdown(raw, oid=blob[1].decode(), cache=cache, context=_K6_ACTIVATION_CONTEXT)
+            _, reader = _k6_reader()
+            markers = sum(bool(marker_key.search(line)) for line in reader.LINE_END.split(raw))
+            visible = len(_k6_visible(markdown, _K6_MARKER))
+        _k6_require(markers == visible == 1 or markers == 0 and activation is None, _K6_ACTIVATION_CONTEXT)
+        if markers:
+            activation = activation or oid
+    _k6_require(introduced is not None and _k6_git(root, "cat-file", "-t", f"{master}:{ADR0060_TEP}") == b"blob\n",
+                "ADR canonical history")
+    return introduced, activation
+
+def _k6_pin(spec, introduced, *, markdown=None):
+    # Count raw declarations even in examples, comments, quotes and list items.
+    raw_pin = rb"(?im)^[ \t]*(?:<!--[ \t]*|>[ \t]*|[-+*][ \t]+|[0-9]+[.)][ \t]+)*dieu_kien_merge[ \t]*:"
+    if markdown is None:
+        markdown = _k6_markdown(spec, context=_K6_PIN_CONTEXT)
+    visible = _k6_visible(markdown, f"dieu_kien_merge: ADR-0060@{introduced}")
+    _k6_require(len(re.findall(raw_pin, spec)) == len(visible) == 1, _K6_PIN_CONTEXT)
+
+def _k6_route(root, requested, lease, lease_raw, *, anchors=None, cache=None):
+    (repo, endpoint), master = anchors or (_k6_origin(root, requested, lease), _k6_local_master(root))
+    # Keep the verified OID for all later reads even if the tracking ref moves.
+    remote = _k6_transport(root, endpoint, "refs/heads/master")
+    _k6_require(remote.split() == [master.encode(), b"refs/heads/master"],
+                "canonical master missing or differs from local origin/master")
+    introduced, activation = _k6_history(root, master, cache=cache)
+    if activation is None:
+        return False, repo, master, None
+    key = (repo, lease.get("packet_issue"), lease.get("revision"), lease.get("generation"),
+           lease.get("spec_hash"), introduced, lease.get("lease_id"))
+    if (tuple(map(type, key[1:])) == (int, int, int, str, str, str)
+            and (pinned := _K6_LEGACY_LEASES.get(key))):
+        oid, path, blob = pinned
+        ref = f"{oid}:{path}"
+        _k6_require(_k6_git(root, "rev-parse", "--verify", ref).strip() == blob.encode()
+                    and _k6_git(root, "cat-file", "blob", ref) == lease_raw, "legacy lease blob")
+        return False, repo, master, introduced
+    return True, repo, master, introduced
+
+def _k6_verified_spec(root, master, head, path, lease, adr, *, cache=None):
+    _k6_text(path, r"ops/specs/[A-Za-z0-9_./-]+", "spec_path")
+    _k6_require(all(p not in ("", ".", "..") for p in path.split("/")), "spec_path")
+    oid = _k6_text(lease.get("spec_source_oid"), _K6_OID, "spec_source_oid")
+    blob = _k6_text(lease.get("spec_blob"), _K6_OID, "spec_blob")
+    ref = _k6_text(lease.get("spec_ref"), r"refs/heads/[^\s@:\\]+@" + _K6_OID, "spec_ref")
+    _k6_require(ref.endswith("@" + oid) and lease.get("spec_path") == path, "spec ref/path")
+    _k6_git(root, "check-ref-format", ref.split("@")[0])
+    _k6_require(_k6_git(root, "cat-file", "-t", oid) == b"commit\n", "spec source commit")
+    common = _k6_git(root, "merge-base", "--all", oid, head).decode("ascii").split()
+    _k6_require(common, "spec source ancestry")
+    for ancestor in common:
+        _k6_git(root, "merge-base", "--is-ancestor", ancestor, master)
+    source = f"{oid}:{path}"
+    spec = _k6_git(root, "cat-file", "blob", source)
+    _k6_require(_k6_git(root, "rev-parse", "--verify", source).strip() == blob.encode()
+                and hashlib.sha256(spec).hexdigest() == lease.get("spec_hash"), "spec source blob/hash")
+    markdown = _k6_markdown(spec, oid=blob, cache=cache, context=_K6_PIN_CONTEXT)
+    _k6_pin(spec, adr, markdown=markdown)
+    return spec, markdown
+
+
+_K6Context = namedtuple("_K6Context", "repo master base head adr spec markdown")
+
+def _k6_context(root, a, lease, route, *, cache=None):
+    _, repo, master, adr = route
+    _k6_require(repo == _K6_REPO, "canonical repository")
+    _k6_require(lease.get("base_sha") == a.base, "lease base")
+    spec, markdown = _k6_verified_spec(root, master, a.head, a.spec, lease, adr, cache=cache)
+    return _K6Context(repo, master, a.base, a.head, adr, spec, markdown)
+
+def _k6_commit_oid(root, oid):
+    _k6_text(oid, _K6_OID, "Git commit")
+    _k6_require(_k6_git(root, "cat-file", "-t", oid) == b"commit\n", "Git commit object type")
+    return oid
+
+def _k6_git_identity(root, oid):
+    raw = _k6_git(root, "cat-file", "commit", _k6_commit_oid(root, oid))
+    headers = raw.split(b"\n\n", 1)[0].split(b"\n")
+    tree = _k6_text(headers[0].removeprefix(b"tree ").decode("ascii"), _K6_OID, "Git tree")
+    _k6_require(_k6_git(root, "cat-file", "-t", tree) == b"tree\n", "Git tree object")
+    parents = [line[7:].decode("ascii") for line in headers if line.startswith(b"parent ")]
+    return {"commit": oid, "tree": tree}, parents
+
+def _k6_oids(values, label):
+    _k6_require(type(values) is list, label)
+    oids = [_k6_text(value, _K6_OID, label) for value in values]
+    _k6_require(len(set(oids)) == len(oids), label + " duplicate")
+    return oids
+
+def _k6_m4(root, base, head, master, m4):
+    _k6_object(m4, "bundle_sha256 base_remote_ref head_parents prerequisites verified_at", "M4")
+    _k6_text(m4["bundle_sha256"], _K6_HEX, "M4 bundle_sha256")
+    _k6_require(m4["base_remote_ref"] == "refs/heads/master", "M4 base_remote_ref")
+    base_git, _ = _k6_git_identity(root, base)
+    head_git, parents = _k6_git_identity(root, head)
+    _k6_git(root, "merge-base", "--is-ancestor", base, master)
+    _k6_require(base != head, "M4 base = candidate")
+    _k6_git(root, "merge-base", "--is-ancestor", base, head)
+    _k6_require(_k6_oids(m4["head_parents"], "M4 head parents") == parents, "M4 head parents")
+    for oid in parents:
+        _k6_require(_k6_git(root, "cat-file", "-t", oid) == b"commit\n", "M4 parent object")
+    for oid in _k6_oids(m4["prerequisites"], "M4 prerequisites"):
+        _k6_require(_k6_git(root, "cat-file", "-t", oid) == b"commit\n", "M4 prerequisite object")
+        _k6_git(root, "merge-base", "--is-ancestor", oid, base)
+    return base_git, head_git
+
+def _k6_diff(root, command, *args):
+    return 0, _k6_git(root, command, "--no-ext-diff", "--no-textconv", "--no-color",
+                      "--no-renames", "--no-relative", "--ignore-submodules=none", "--text",
+                      "--output-indicator-new=+", "--output-indicator-old=-", "--output-indicator-context= ", *args)
+
+def _k6_run(run, role, git, ids):
+    _k6_object(run, "role git started_at ended_at subprocesses tests", "run")
+    _k6_require(run["role"] == role and run["git"] == git, "run role/Git identity")
+    start, end = _k6_time(run["started_at"]), _k6_time(run["ended_at"])
+    _k6_require(start <= end and type(run["subprocesses"]) is list and type(run["tests"]) is list,
+                "run interval/rows")
+    processes, rows, failed = {}, {}, set()
+    for process in run["subprocesses"]:
+        _k6_object(process, "subprocess_id suite started_at ended_at rc stdout_sha256 stderr_sha256", "subprocess")
+        pid = _k6_text(process["subprocess_id"], _K6_NAME, "subprocess ID")
+        _k6_require(pid not in processes and process["suite"] == "common", "subprocess duplicate ID/suite")
+        _k6_require(start <= _k6_time(process["started_at"]) <= _k6_time(process["ended_at"]) <= end,
+                    "subprocess interval")
+        for key in ("stdout_sha256", "stderr_sha256"):
+            _k6_text(process[key], _K6_HEX, "subprocess " + key)
+        processes[pid] = (process["rc"], [])
+    for row in run["tests"]:
+        _k6_object(row, "test_id suite subprocess_id status reason evidence_sha256", "test")
+        test_id = _k6_text(row["test_id"], _K6_NAME, "test ID")
+        pid = _k6_text(row["subprocess_id"], _K6_NAME, "test subprocess ID")
+        _k6_require(test_id in ids and test_id not in rows, "test manifest membership/duplicate")
+        _k6_require(pid in processes and row["suite"] == "common", "test subprocess role/suite")
+        _k6_require(row["status"] in ("passed", "failed") and row["reason"] is None, "test executed status/reason")
+        rows[test_id] = _k6_text(row["evidence_sha256"], _K6_HEX, "test evidence_sha256")
+        processes[pid][1].append(row["status"])
+        if row["status"] == "failed":
+            failed.add(test_id)
+    _k6_require(rows.keys() == ids, "test manifest coverage")
+    for rc, group in processes.values():
+        _k6_require(group and type(rc) is int and rc == int("failed" in group), "subprocess RC/rows")
+    return start, end, rows, failed
+
+def _k6_comment(get, repo, comment_id, issue, actor, label):
+    _k6_id(comment_id, label + " comment ID")
+    comment = get(f"/repos/{repo}/issues/comments/{comment_id}", label)
+    _k6_require(type(comment) is dict and _k6_id(comment.get("id"), label + " ID") == comment_id
+                and comment.get("issue_url") == f"https://api.github.com/repos/{repo}/issues/{issue}"
+                and comment.get("created_at") == comment.get("updated_at"), label + " comment metadata")
+    _k6_time(comment.get("created_at"))
+    author = comment.get("user")
+    _k6_require(type(author) is dict and author.get("type") == "User"
+                and _k6_id(author.get("id"), label + " author ID") == actor[0]
+                and _k6_text(author.get("login"), _K6_NAME, label + " author login").lower() == actor[1],
+                label + " author")
+    return _k6_raw(comment.get("body"), label + " body")
+
+def _k6_bound_json(raw, digest, label):
+    _k6_require(hashlib.sha256(raw).hexdigest() == _k6_text(digest, _K6_HEX, label + " digest"),
+                label + " digest")
+    return _k6_json(raw, label)
+
+
+def _k6_validate(root, windows_json, lease, verified, get):
+    repo, master, base, head, adr, spec, markdown = verified
+    issue, revision, generation = [_k6_id(lease.get(k), "lease " + k)
+                                    for k in ("packet_issue", "revision", "generation")]
+    spec_hash = _k6_text(lease.get("spec_hash"), _K6_HEX, "lease spec_hash")
+    ids, manifest_digest = _k6_manifest(spec, markdown=markdown)
+    _k6_require(windows_json, "missing --windows-json")
+    envelope = _k6_json(Path(windows_json).read_bytes(), "envelope")
+    _k6_object(envelope, "measurement_comment_id receipt", "envelope")
+    measurement_id = _k6_id(envelope["measurement_comment_id"], "measurement ID")
+    receipt_raw = _k6_raw(envelope["receipt"], "receipt")
+    receipt = _k6_object(_k6_json(receipt_raw, "receipt"), "schema anchor manifest_sha256 host_id invocation_id "
+                         "locked_at released_at m4 runs authority_comment_id authority_body_sha256", "receipt")
+    _k6_require(receipt["schema"] == "dual-run-v1" and receipt["authority_comment_id"] is None
+                and receipt["authority_body_sha256"] is None, "receipt schema/authority")
+    base_git, head_git = _k6_m4(root, base, head, master, receipt["m4"])
+    anchor = dict(repo_id=_K6_REPO_ID, issue=issue, revision=revision, generation=generation,
+                  spec_sha256=spec_hash, base=base_git, head=head_git)
+    host = _k6_text(receipt["host_id"], _K6_NAME, "receipt host")
+    invocation = _k6_text(receipt["invocation_id"], _K6_NAME, "receipt invocation")
+    hashes = dict(manifest_sha256=manifest_digest, host_id=host, invocation_id=invocation)
+    _k6_require(all(receipt[k] == v for k, v in hashes.items()), "receipt manifest/host/invocation")
+    _k6_anchor(receipt["anchor"], anchor, "receipt")
+    runs = receipt["runs"]
+    _k6_require(type(runs) is list and len(runs) == 2, "run count")
+    bs, be, base_rows, base_red = _k6_run(runs[0], "base", base_git, ids)
+    hs, he, head_rows, head_red = _k6_run(runs[1], "candidate", head_git, ids)
+    _k6_require(_k6_time(receipt["locked_at"]) <= _k6_time(receipt["m4"]["verified_at"]) <= bs <= be <= hs
+                <= he <= _k6_time(receipt["released_at"]), "lock/M4/run intervals")
+
+    repository = get(f"/repos/{repo}", "repository")
+    _k6_require(type(repository) is dict and _k6_id(repository.get("id"), "repository ID") == _K6_REPO_ID
+                and _k6_text(repository.get("full_name"), rf"{_K6_NAME}/{_K6_NAME}", "repository slug").lower() == repo,
+                "repository identity")
+    owner = repository.get("owner")
+    _k6_require(type(owner) is dict and owner.get("type") == "User"
+                and _k6_text(owner.get("login"), _K6_NAME, "owner login").lower() == CHU_KHO, "personal repository owner")
+    owner_actor = (_k6_id(owner.get("id"), "owner ID"), CHU_KHO)
+    admission_raw = _k6_comment(get, repo, lease.get("m3_admission_comment_id"), issue, owner_actor, "admission")
+    admission = _k6_bound_json(admission_raw, lease.get("m3_admission_body_sha256"), "admission")
+    scope = {k: anchor[k] for k in ("repo_id", "issue", "revision", "generation", "spec_sha256")}
+    _k6_object(admission, "schema repo_id issue revision generation spec_sha256 adr_oid operator_id operator_login "
+               "auditor_id auditor_login host_id", "admission")
+    _k6_require(admission["schema"] == "m3-admission-v1" and admission["adr_oid"] == adr
+                and admission["host_id"] == host and _k6_equal_fields(admission, scope), "admission anchor/host")
+    operator, auditor = [(_k6_id(admission[role + "_id"], role + " ID"),
+                          _k6_text(admission[role + "_login"], _K6_NAME, role + " login").lower())
+                         for role in ("operator", "auditor")]
+    _k6_require(operator[0] != auditor[0] and operator[1] != auditor[1], "operator/auditor separation")
+    measurement_raw = _k6_comment(get, repo, measurement_id, issue, operator, "measurement")
+    measurement = _k6_object(_k6_json(measurement_raw, "measurement"), "schema anchor manifest_sha256 host_id "
+                             "invocation_id receipt_sha256 evidence_comment_id evidence_sha256", "measurement")
+    _k6_anchor(measurement["anchor"], anchor, "measurement")
+    _k6_require(measurement["schema"] == "m3-desktop-measurement-v1" and _k6_equal_fields(measurement, hashes)
+                and measurement["receipt_sha256"] == hashlib.sha256(receipt_raw).hexdigest(),
+                "measurement manifest/host/invocation/receipt digest")
+    archive_raw = _k6_comment(get, repo, measurement["evidence_comment_id"], issue, operator, "archive")
+    archive = _k6_bound_json(archive_raw, measurement["evidence_sha256"], "archive")
+    _k6_archive(archive, anchor, receipt, dict(zip(_K6_ROLES, (base_rows, head_rows))))
+    _k6_require(head_red <= base_red, "M3(b) new candidate failures")
+    _k6_require(not head_red, "M3 candidate failures require independent decision")
+
+def _k6_equal_fields(value, expected):
+    return all(type(value.get(k)) is type(v) and value[k] == v for k, v in expected.items())
+
+def _k6_anchor(value, anchor, label):
+    _k6_require(type(value) is dict and value.keys() == anchor.keys() and _k6_equal_fields(value, anchor),
+                label + " anchor")
+
+def _k6_archive(archive, anchor, receipt, rows):
+    _k6_object(archive, "schema anchor host_id invocation_id lock_host_id lock_log_sha256 m4 subprocesses results", "archive")
+    _k6_anchor(archive["anchor"], anchor, "archive")
+    _k6_require(archive["schema"] == "m3-desktop-archive-v1" and archive["host_id"] == receipt["host_id"]
+                and archive["lock_host_id"] == receipt["host_id"]
+                and archive["invocation_id"] == receipt["invocation_id"] and archive["m4"] == receipt["m4"],
+                "archive M4/host/invocation")
+    _k6_text(archive["lock_log_sha256"], _K6_HEX, "archive lock_log_sha256")
+    expected = [(run["role"], p) for run in receipt["runs"] for p in run["subprocesses"]]
+    subprocesses = archive["subprocesses"]
+    _k6_require(type(subprocesses) is list and len(subprocesses) == len(expected), "archive subprocess count")
+    for record, (role, process) in zip(subprocesses, expected):
+        _k6_object(record, "role subprocess", "archive subprocess")
+        other = record["subprocess"]
+        _k6_require(record["role"] == role and type(other) is dict and other.keys() == process.keys()
+                    and _k6_equal_fields(other, process), "archive subprocess role/record")
+    results = archive["results"]
+    _k6_require(type(results) is list, "archive results")
+    indexed = {}
+    for record in results:
+        _k6_object(record, "role test_id evidence_sha256", "archive result")
+        role = _k6_text(record["role"], r"base|candidate", "archive result role")
+        test_id = _k6_text(record["test_id"], _K6_NAME, "archive test ID")
+        key = role, test_id
+        _k6_require(key not in indexed, "archive duplicate result")
+        indexed[key] = _k6_text(record["evidence_sha256"], _K6_HEX, "archive result digest")
+    _k6_require(indexed == {(role, test_id): digest for role, tests in rows.items()
+                           for test_id, digest in tests.items()}, "archive result role/digest")
+
+
+_K6_HTTP_TOKEN = rb"[!#$%&'*+.^_`|~0-9A-Za-z-]+"
+_K6_HTTP_HEADER = re.compile(rb"(" + _K6_HTTP_TOKEN + rb"):[ \t]*([\t\x20-\x7e\x80-\xff]*)\r\n")
+_K6_HTTP_QUOTED = rb'"(?:[\t !#-\[\]-~\x80-\xff]|\\[\t \x21-\x7e\x80-\xff])*"'
+_K6_CHUNK_LINE = re.compile(rb"([0-9A-Fa-f]+)(?:[ \t]*;[ \t]*" + _K6_HTTP_TOKEN
+                            + rb"(?:[ \t]*=[ \t]*(?:" + _K6_HTTP_TOKEN + rb"|" + _K6_HTTP_QUOTED + rb"))?)*\r\n")
+_K6_TRAILER_FORBIDDEN = frozenset(b"content-length transfer-encoding content-encoding content-type content-range "
+                                  b"trailer host connection upgrade authorization proxy-authorization "
+                                  b"www-authenticate proxy-authenticate cookie set-cookie "
+                                  b"cache-control expires date location retry-after vary".split())
+
+
+class _K6HTTPError(ValueError):
+    """Fixed diagnostic, safe to return from the transport worker."""
+
+
+def _k6_http_require(ok, label):
+    if not ok:
+        raise _K6HTTPError(label)
+
+
+class _K6Response:
+    """Read each framing boundary once, before decoding the identity body."""
+    def __init__(self, sock, remaining, *, method):
+        self.sock = sock
+        self.remaining = remaining
+        self.stream = sock.makefile("rb", buffering=0)
+        self.buffer = bytearray()
+
+    def isclosed(self):
+        return self.stream.closed
+
+    def close(self):
+        self.stream.close()
+
+    def _receive(self, size):
+        self.sock.settimeout(self.remaining())
+        return self.stream.read(size)
+
+    def _line(self):
+        while (end := self.buffer.find(b"\n")) < 0:
+            _k6_http_require(len(self.buffer) < 8192, "HTTP line limit")
+            chunk = self._receive(8192 - len(self.buffer))
+            _k6_http_require(chunk, "HTTP incomplete framing")
+            self.buffer.extend(chunk)
+        return self._read(end + 1)
+
+    def _headers(self, *, trailers=False):
+        headers = {}
+        size = 0
+        while (line := self._line()) != b"\r\n":
+            size += len(line)
+            field = _K6_HTTP_HEADER.fullmatch(line)
+            _k6_http_require(field and size <= 65536, "HTTP header/trailer framing")
+            key, value = field[1].lower(), field[2].strip(b" \t")
+            _k6_http_require(not trailers or key not in _K6_TRAILER_FORBIDDEN, "HTTP forbidden trailer")
+            headers.setdefault(key, []).append(value)
+        return headers
+
+    def begin(self):
+        status = re.fullmatch(rb"HTTP/1\.[01] ([0-9]{3}) [\t\x20-\x7e\x80-\xff]*\r\n", self._line())
+        _k6_http_require(status, "HTTP status framing")
+        _k6_http_require(status[1] == b"200", f"HTTP status {status[1].decode('ascii')}")
+        headers = self._headers()
+        lengths = headers.get(b"content-length", [])
+        codings = [v.lower() for v in headers.get(b"transfer-encoding", [])]
+        encodings = [v.lower() for v in headers.get(b"content-encoding", [b"identity"])]
+        _k6_http_require(encodings == [b"identity"], "HTTP content encoding")
+        _k6_http_require(not codings or (codings == [b"chunked"] and not lengths
+                         and not status[0].startswith(b"HTTP/1.0")), "HTTP transfer encoding/framing")
+        self.chunked = bool(codings)
+        self.length = None
+        if lengths:
+            _k6_http_require(len(lengths) == 1 and re.fullmatch(rb"[0-9]+", lengths[0]), "HTTP Content-Length")
+            length = lengths[0].lstrip(b"0") or b"0"
+            _k6_http_require(len(length) <= len(str(_K6_MAX_BODY)) and int(length) <= _K6_MAX_BODY,
+                             "HTTP body limit")
+            self.length = int(length)
+        connection = {token.strip().lower() for value in headers.get(b"connection", []) for token in value.split(b",")}
+        self.will_close = (b"close" in connection or (not self.chunked and self.length is None)
+                           or (status[0].startswith(b"HTTP/1.0") and b"keep-alive" not in connection))
+
+    def _read(self, size):
+        if self.buffer:
+            chunk = bytes(self.buffer[:size])
+            del self.buffer[:size]
+            return chunk
+        return self._receive(size)
+
+    def _exact(self, size, body):
+        _k6_http_require(size <= _K6_MAX_BODY - len(body), "HTTP body limit")
+        while size:
+            chunk = self._read(min(8192, size))
+            _k6_http_require(chunk, "HTTP incomplete body")
+            body.extend(chunk)
+            size -= len(chunk)
+
+    def _check_end(self):
+        # Buffered plaintext is observable now. A nonblocking TLS read also
+        # checks bytes already available without waiting for a persistent peer.
+        _k6_http_require(not self.buffer, "HTTP excess body bytes")
+        self.sock.setblocking(False)
+        try:
+            extra = self.sock.recv(1)
+        except (ssl.SSLWantReadError, ssl.SSLWantWriteError, BlockingIOError, ssl.SSLEOFError, ConnectionResetError):
+            extra = b""
+        _k6_http_require(not extra, "HTTP excess body bytes")
+
+    def read_body(self):
+        body = bytearray()
+        if self.chunked:
+            while True:
+                chunk_line = _K6_CHUNK_LINE.fullmatch(self._line())
+                _k6_http_require(chunk_line, "HTTP chunk framing")
+                digits = chunk_line[1].lstrip(b"0") or b"0"
+                _k6_http_require(len(digits) <= len(f"{_K6_MAX_BODY:x}"), "HTTP body limit")
+                size = int(digits, 16)
+                if not size:
+                    self._headers(trailers=True)
+                    break
+                self._exact(size, body)
+                delimiter = bytearray()
+                self._exact(2, delimiter)
+                _k6_http_require(delimiter == b"\r\n", "HTTP chunk delimiter")
+        elif self.length is not None:
+            self._exact(self.length, body)
+        else:
+            # With suppress_ragged_eofs=False only a TLS close_notify gives EOF.
+            while chunk := self._read(min(8192, _K6_MAX_BODY + 1 - len(body))):
+                _k6_http_require(len(chunk) <= _K6_MAX_BODY - len(body), "HTTP body limit")
+                body.extend(chunk)
+            return bytes(body)
+        self._check_end()
+        return bytes(body)
+
+
+class _K6HTTPS(http.client.HTTPSConnection):
+    def __init__(self, remaining):
+        super().__init__("api.github.com", port=443, timeout=remaining())
+        self.auto_open = 0
+        self.remaining = remaining
+        self._create_connection = self._connect_tcp
+        self.response_class = functools.partial(_K6Response, remaining=remaining)
+
+    def _connect_tcp(self, address, _timeout, source_address):
+        addresses = socket.getaddrinfo(*address, type=socket.SOCK_STREAM)
+        error = OSError("no TCP address")
+        for family, kind, proto, _, peer in addresses:
+            self.remaining()
+            sock = None
+            try:
+                sock = socket.socket(family, kind, proto)
+                if source_address is not None:
+                    sock.bind(source_address)
+                sock.settimeout(self.remaining())
+                self.remaining()
+                sock.connect(peer)
+                return sock
+            except OSError as ex:
+                error = ex
+                if sock is not None:
+                    sock.close()
+        self.remaining()
+        raise error
+
+    def connect(self):
+        self.timeout = self.remaining()
+        http.client.HTTPConnection.connect(self)
+        self.sock.settimeout(self.remaining())
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host, suppress_ragged_eofs=False)
+
+    def send(self, data):
+        self.sock.settimeout(self.remaining())
+        self.remaining()
+        self.sock.sendall(data)
+
+
+def _k6_get(path, label):
+    _k6_require(re.fullmatch(rf"/repos/{_K6_REPO}(?:/issues/comments/[1-9][0-9]*)?", path), "canonical HTTP path")
+    deadline = time.monotonic() + _K6_GET_SECONDS
+    cancelled, finished = threading.Event(), threading.Event()
+    result = []
+
+    def remaining():
+        left = deadline - time.monotonic()
+        if left <= 0 or cancelled.is_set():
+            raise TimeoutError
+        return left
+
+    def close(resource, kind):
+        try:
+            resource.close()
+        except Exception:
+            result[:] = [(False, f"HTTP {kind} cleanup")]
+
+    def read():
+        with contextlib.ExitStack() as cleanup:
+            cleanup.callback(finished.set)
+            try:
+                remaining()
+                token = os.environ.get("GH_TOKEN")
+                _k6_http_require(token and re.fullmatch(r"[!-~]+", token), "HTTP GH_TOKEN")
+                connection = _K6HTTPS(remaining)
+                cleanup.callback(close, connection, "connection")
+                connection.connect()
+                remaining()  # TLS setup may return after the caller has cancelled.
+                connection.request("GET", path, headers={"Authorization": "Bearer " + token,
+                                   "Accept": "application/vnd.github+json", "Accept-Encoding": "identity",
+                                   "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "packet-loop-kiem-merge"})
+                connection.sock.settimeout(remaining())
+                response = connection.getresponse()
+                cleanup.callback(close, response, "response")
+                body = response.read_body()
+                remaining()
+                try:
+                    decoded = _k6_json(body, label)
+                except ValueError:
+                    raise _K6HTTPError("HTTP JSON/UTF-8") from None
+                result.append((True, decoded))
+            except TimeoutError:
+                result.append((False, "HTTP deadline"))
+            except ssl.SSLEOFError:
+                result.append((False, "HTTP TLS framing EOF"))
+            except _K6HTTPError as ex:
+                result.append((False, str(ex)))
+            except Exception:
+                # Transport/decoder exceptions may include caller or peer data.
+                result.append((False, "HTTP transport"))
+
+    try:
+        # The primitive does not wait for the worker to finish bootstrapping.
+        _thread.start_new_thread(read, ())
+    except (RuntimeError, OSError):
+        raise ValueError(f"dual-run-v1: {label} HTTP worker startup") from None
+    if not finished.wait(max(0, deadline - time.monotonic())) or time.monotonic() >= deadline:
+        cancelled.set()
+        raise ValueError(f"dual-run-v1: {label} HTTP deadline")
+    ok, value = result[0] if result else (False, "HTTP worker")
+    if not ok:
+        raise ValueError(f"dual-run-v1: {label} {value}")
+    return value
+
+
 def cmd_kiem_merge(a, state_dir: Path) -> int:
-    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)):
+    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base))
+            and (a.repo is None or re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo))):
         _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho")
     root, h, thieu, p3 = Path(a.root), a.head, [], []
     try:  # đầu vào YAML hỏng là lỗi ĐỐI SỐ, không phải một điều kiện đỏ
-        lease = _yaml_cay(Path(a.lease).read_bytes())
+        lease_raw = Path(a.lease).read_bytes()
+        lease = _yaml_cay(lease_raw)
     except (OSError, ValueError, UnicodeDecodeError) as ex:
         _die(RC_ARG, f"không đọc được --lease: {ex}")
     if not isinstance(lease, dict):
         _die(RC_ARG, "--lease phải là mapping")
+    if a.repo is None:
+        try:
+            a.repo = _k6_repo(root, None)
+        except ValueError as ex:
+            _die(RC_ARG, str(ex))
+    else:
+        a.repo = a.repo.lower()
+
+    @functools.cache
+    def k6_anchors():
+        return _k6_origin(root, a.repo, lease), _k6_local_master(root)
 
     def k0():
-        if a.base == h or _git_do(root, "merge-base", "--is-ancestor", a.base, h)[0] or _git_do(root, "merge-base", "--is-ancestor", a.base, "refs/remotes/origin/master")[0]:
+        (_, endpoint), master = k6_anchors()
+        for oid in (a.base, h):
+            _k6_commit_oid(root, oid)
+        if a.base == h:
             _die(RC_GATE, "base không phải tổ tiên của head và của origin/master, hoặc base = head")
-        x = _git_do(root, "ls-remote", "origin", f"refs/pull/{a.pr}/head")
-        if x[0] or x[1].split()[:1] != [h.encode()]:
+        for descendant in (h, master):
+            _k6_git(root, "merge-base", "--is-ancestor", a.base, descendant)
+        ref = f"refs/pull/{a.pr}/head"
+        if _k6_transport(root, endpoint, ref).split() != [h.encode(), ref.encode()]:
             _die(RC_GATE, f"PR head hiện hành ≠ {h}")
 
+    def strict_spec():
+        _k6_require(not any(line.startswith("K0") for line in thieu), "K0 input anchors")
+        return _k6_context(root, a, lease, route, cache=markdown_cache)
+
     def k1():
+        if route and route[0]:
+            return _spec_merge(root, h, a.spec, lease, verified=verified) if verified is not None else None
         spec = _spec_merge(root, h, a.spec, lease)
         khai = re.findall(rb"^dieu_kien_merge:[^\n]*$", spec, re.M)
         if not khai:
@@ -3868,8 +4770,8 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         oid_khop = LUAT_0060_RE.fullmatch(khai[0]) if len(khai) == 1 else None
         oid = oid_khop.group(1).decode() if oid_khop else None
         if not (oid and _git_do(root, *("rev-parse", "--is-shallow-repository")) == (0, b"false\n")
-                and _git_do(root, "cat-file", "-e", f"{oid}:{ADR0060_TEP}")[0] == 0 and _git_do(root, "cat-file", "-e", f"{oid}^1:{ADR0060_TEP}")[0] != 0
-                and (fp := _git_do(root, "rev-list", "--first-parent", "refs/remotes/origin/master"))[0] == 0 and oid.encode() in fp[1].split()):
+                and (fp := _git_do(root, "rev-list", "--first-parent", "refs/remotes/origin/master"))[0] == 0 and oid.encode() in fp[1].split()
+                and _git_do(root, "cat-file", "-e", f"{oid}:{ADR0060_TEP}")[0] == 0 and _git_do(root, "cat-file", "-e", f"{oid}^1:{ADR0060_TEP}")[0] != 0):
             _die(RC_GATE, f"K1: {len(khai)} dòng khai dieu_kien_merge; cần 0 hoặc đúng 1 dòng hợp lệ với OID land ADR-0060 trên first-parent master")
         return spec
 
@@ -3898,7 +4800,14 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
             _die(RC_GATE, f"P3 còn mở {sorted(mo)} chưa có đúng một dòng `mien_p3: {h} …` của chủ kho phủ ĐÚNG tập ấy")
 
     def k6(spec):
-        loai = _phan_loai_windows(root, a.base, h, spec)
+        strict, _, _, adr = route
+        if not strict and adr is not None:
+            _k6_pin(spec, adr)  # The frozen lease still requires M10.
+        loai = (_phan_loai_windows(root, verified.base, verified.head, verified.spec,
+                                  git=_k6_diff, markdown=verified.markdown) if strict else
+                _phan_loai_windows(root, a.base, h, spec))
+        if strict and loai == "required":
+            return _k6_validate(root, a.windows_json, lease, verified, _k6_get)
         dong = _dong_chu_kho(a.chu_kho_comment) if loai != "not_required" else []
         if loai == "unknown" and f"windows: {h} not_required" not in dong:
             _die(RC_GATE, "Windows `unknown` chưa được chủ kho chốt")
@@ -3939,13 +4848,16 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         _die(RC_GATE, f"không run `{DOT_BIEN_DU_TEP}` nào success tại {h} với mọi job (đúng run_id + run_attempt) success")
 
     _dk("K0 đầu vào neo", k0, thieu)
+    markdown_cache = {}
+    route = _dk("K6 Windows", lambda: _k6_route(root, a.repo, lease, lease_raw, anchors=k6_anchors(), cache=markdown_cache), thieu)
+    verified = _dk("K6 Windows", strict_spec, thieu) if route and route[0] else None
     spec = _dk("K1 hiệu lực M10", k1, thieu)
     _dk("K2 CI", lambda: _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir), thieu)
     p3 += (_dk("K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h), thieu) or ([], None))[0]
     _dk("K4 review offline", k4, thieu)
     if not any(x.startswith("K3") for x in thieu):
         _dk("K5 P3", k5, thieu)
-    if spec is not None:
+    if spec is not None and route is not None:
         _dk("K6 Windows", lambda: k6(spec), thieu)
     ra = []  # dòng chẩn đoán K2b (mục 9): in ra stdout THẬT sau `_dk`, vì `_dk` nuốt stdout của điều kiện
 
@@ -7608,14 +8520,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     q = sub.add_parser("kiem-merge", help="#1106 ADR-0060: đủ điều kiện bỏ draft/merge trên head H? (K0–K7, không state)")
     for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--offline-run-json", "--offline-stdout"):
-        q.add_argument(x, required=x not in ("--root", "--offline-run-json", "--offline-stdout"), default="." if x == "--root" else None)
+        q.add_argument(x, required=x not in ("--root", "--repo", "--offline-run-json", "--offline-stdout"), default="." if x == "--root" else None)
     for x in ("--human-audit-comment", "--human-transition-comment", "--human-remote-run"):
         q.add_argument(x, help="ADR-0063: raw API owner audit/transition comment hoặc run readback")
     q.add_argument("--pr", type=int, required=True)
     q.add_argument("--workflow-jobs", required=True, action="append")
     q.add_argument("--p3-offline", action="append", help="khoá P3 còn mở từ review offline; lặp")
     q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")
-    q.add_argument("--windows-json", help="{sha, os: Windows, tests: [{id, ket_qua}]} của lượt ứng viên")
+    q.add_argument("--windows-json", help="biên nhận Windows legacy hoặc envelope dual-run-v1 theo ADR-0060 đã land")
     q.add_argument("--dot-bien-du-runs", help="#1120 K7: readback trang `actions/workflows/ci-dot-bien-du.yml/runs?head_sha=H`")
     q.add_argument("--dot-bien-du-jobs", action="append", help="#1120 K7: readback trang `actions/runs/<id>/jobs`; lặp")
     q.add_argument("--siet-g5-du", action="store_true", help="#1462 K2b: đòi G5 đủ trên đúng H, tắt (α) lẫn (β); chỉ siết")

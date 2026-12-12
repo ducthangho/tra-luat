@@ -65,7 +65,7 @@ write_set_hash: 7e13bbe22a90719aadb9b5e1ac993b13eb043caddb81229b9f8c209d7af293eb
 write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
 write_set_ghi_chu: 'Dung hai tep cua muc 6 dac ta r7 (khong doi tu r4). Base = origin/master luc cap lease dau.'
 closure_status: 'ai-dang-giu tren ca hai tep chi ra NGUOI_GIU 1 = wp1627-r5-g2-claude (lease bi thay)'
-tran_kich_thuoc: '<= 6 tep / <= 850 dong them (nang_tran_lan_2, ghi duoi; truoc do 700 theo H2); do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
+tran_kich_thuoc: '<= 6 tep / <= 900 dong them (nang_tran_lan_3, ghi duoi; truoc do 850, 700); do git diff --numstat <base>...<head>; vuot => DUNG truoc review (E2)'
 tran_loi_goi_codex: '10 loi goi Codex review tren PR ma (ADR-0055@d2e3052d, dong khai dau dac ta); DA DUNG 4 (review ma offline luot 1-4; luot 4 dang chay tren 7187faf luc ghi lease). Dem TRUOC moi loi goi. PR dac ta #1672 dem rieng: da dung 7.'
 windows: 'dac ta r7 khong khai windows:. Review ma luot 1, 2, 3 deu chot not_required; reviewer luot sau chot lai tren head moi.'
 mutant_audit: 'ADR-0060 M9 full_mutant_audit bat buoc (diff cham ops/**/*.py); workflow_dispatch ci-dot-bien-du tren exact SHA do chu kho hoac dieu phoi bam, executor KHONG dispatch'
@@ -99,5 +99,12 @@ nang_tran_lan_2:
   can_cu_url: https://github.com/ducthangho/tra-luat/issues/1627#issuecomment-7640346058
   can_cu: 'ung vien cuc bo sau ban va luot review ma 6 do 722 dong them tren 2 tep (git diff --numstat a9b3c3d); chu kho: "Neu cham tran thi nang len 850 dong"'
   ghi_chu: 'Vuot 850 thi DUNG (E2), khong tu nang.'
+nang_tran_lan_3:
+  tran_cu: '<= 6 tep / <= 850 dong them'
+  tran_moi: '<= 6 tep / <= 900 dong them'
+  ai_nang: ducthangho
+  can_cu_url: https://github.com/ducthangho/tra-luat/issues/1627#issuecomment-7643726345
+  can_cu: 'ung vien cuc bo 17c82e9 do 815 dong them; verdict luot review ma 9 uoc 42-66 dong de dong R9-F1..F5; chu kho (qua phien dieu phoi, co Allow): "cho phep nang tran kich thuoc goi wp1627 vuot 850 dong de dong cac finding luot 9"'
+  ghi_chu: 'Chu kho khong neu con so; 900 la muc executor tu buoc. Vuot 900 thi DUNG (E2), khong tu nang.'
 coordination_paths:
 - ops/leases/wp1627-r5-g2-claude.yaml

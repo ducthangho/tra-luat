@@ -1,0 +1,2762 @@
+schema: ci_provenance/1
+cong_cu: ops/ci_provenance.py
+nguon: REST
+attempt_yeu_cau: 2
+moc:
+  run:
+    repo: ducthangho/tra-luat
+    run_id: 48987807684
+    run_attempt: 2
+    event: push
+    head_sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    loi_khai_rest_path: .github/workflows/ci.yml
+    check_suite_id: 132435278923
+    nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/48987807684
+    thieu: []
+    lech: []
+    trang_thai: passed
+  checkout:
+  - job_id: 150699647562
+    name: chuan-bi
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783571
+    name: gate-ops (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783600
+    name: gate (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783674
+    name: gate-cong-cu (ubuntu-latest, 2)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783683
+    name: gate-cong-cu (ubuntu-latest, 5)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783690
+    name: gate-cong-cu (ubuntu-latest, 1)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783714
+    name: gate-nhanh-manh (ubuntu-latest, 0)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783745
+    name: gate-cong-cu (ubuntu-latest, 4)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783750
+    name: gate-nhanh-manh (ubuntu-latest, 3)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783753
+    name: gate-cong-cu (ubuntu-latest, 3)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783764
+    name: gate-cong-cu (ubuntu-latest, 0)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783766
+    name: gate-cong-cu (ubuntu-latest, 6)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783801
+    name: gate-nhanh-manh (ubuntu-latest, 6)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783809
+    name: gate-nhanh-manh (ubuntu-latest, 7)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783810
+    name: gate-nhanh-manh (ubuntu-latest, 1)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783837
+    name: gate-nhanh-manh (ubuntu-latest, 4)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783869
+    name: gate-cong-cu (ubuntu-latest, 7)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783914
+    name: gate-nhanh-manh (ubuntu-latest, 2)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783917
+    name: gate-packet-loop-manh (ubuntu-latest, 2)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783941
+    name: gate-nhanh-manh (ubuntu-latest, 5)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783951
+    name: gate-packet-loop-manh (ubuntu-latest, 6)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783976
+    name: gate-packet-loop-manh (ubuntu-latest, 0)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783979
+    name: gate-packet-loop-manh (ubuntu-latest, 1)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699783991
+    name: gate-packet-loop-manh (ubuntu-latest, 7)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784010
+    name: gate-packet-loop-manh (ubuntu-latest, 5)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784012
+    name: gate-packet-loop-manh (ubuntu-latest, 3)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784014
+    name: gate-packet-loop-manh (ubuntu-latest, 9)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784017
+    name: gate-packet-loop-manh (ubuntu-latest, 15)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784021
+    name: gate-packet-loop-manh (ubuntu-latest, 10)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784026
+    name: gate-packet-loop-manh (ubuntu-latest, 8)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784041
+    name: gate-packet-loop-manh (ubuntu-latest, 12)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784054
+    name: gate-packet-loop-manh (ubuntu-latest, 4)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784067
+    name: gate-packet-loop-manh (ubuntu-latest, 13)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784076
+    name: gate-packet-loop-manh (ubuntu-latest, 14)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150699784085
+    name: gate-packet-loop-manh (ubuntu-latest, 11)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150700313618
+    name: gate-nhanh-gop (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150700423149
+    name: gate-registry (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150702194100
+    name: gate-packet-loop (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  - job_id: 150707402558
+    name: gate-cong-cu-gop (ubuntu-latest)
+    dong_sha:
+    - 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    sha: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    parents:
+    - 1252b0c46eaf08d4062f166482ea7eb81307dd9c
+    - 24c08662935c32524d03a72de7e69ee179ec60c7
+    tree: 2b17b590fc12a3fbab71f971bdc320532dd5eb2a
+    trang_thai: passed
+    doi_chieu: sha_bang_head_sha
+  gate_output:
+    jobs:
+    - job_id: 150699647562
+      name: chuan-bi
+      check_run_id: '150699647562'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070987
+      runner_name: GitHub Actions 1000070987
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: phan loai diff (duong nhanh ho so)
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python3 ops/ci_duong_nhanh.py
+        duong_dan: ops/ci_duong_nhanh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 2
+      kich_ban:
+        buoc_xac_thuc: 1
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783571
+      name: gate-ops (ubuntu-latest)
+      check_run_id: '150699783571'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071000
+      runner_name: GitHub Actions 1000071000
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-ops)
+        conclusion: skipped
+      - name: DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff
+          --check, lease check)
+        conclusion: skipped
+      - name: ci-duong-nhanh selftest (phan loai diff + khoa cau truc if)
+        conclusion: success
+      - name: bien-nhan v2 selftest
+        conclusion: success
+      - name: lease-publish selftest (đo lại setup sau G5)
+        conclusion: success
+      - name: don-ref selftest (chốt xoá ref)
+        conclusion: success
+      - name: don-nhanh selftest (chốt xoá nhánh)
+        conclusion: success
+      - name: bo ca gate chay TRONG cgroup duoc uy quyen (Linux)
+        conclusion: success
+      - name: gate lifecycle selftest (nen khong co cgroup)
+        conclusion: skipped
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/ci_duong_nhanh_test.py
+        duong_dan: ops/ci_duong_nhanh_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python ops/bien_nhan_v2_test.py
+        duong_dan: ops/bien_nhan_v2_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 12
+      kich_ban:
+        buoc_xac_thuc: 10
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783600
+      name: gate (ubuntu-latest)
+      check_run_id: '150699783600'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070988
+      runner_name: GitHub Actions 1000070988
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 kiem ban ke cong cu + T1..T8 (packet
+        conclusion: success
+      - name: cài Ruff 0.15.15 và in probe dương
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate)
+        conclusion: skipped
+      - name: PR head contains required EOL base
+        conclusion: skipped
+      - name: py_compile
+        conclusion: success
+      - name: 'codex credential selftest (packet #300)'
+        conclusion: success
+      - name: idiom-ba-ten selftest
+        conclusion: success
+      - name: eol-policy selftest
+        conclusion: success
+      - name: pre-push selftest
+        conclusion: success
+      - name: eol-policy survey
+        conclusion: success
+      - name: bundled-fragment check (topology gói)
+        conclusion: success
+      - name: gen_instructions selftest
+        conclusion: success
+      - name: command-registry unit test (AG-T0-03)
+        conclusion: success
+      - name: tl selftest (luot PR — khong sinh bang chung)
+        conclusion: skipped
+      - name: tl selftest (co bang chung exact-identity)
+        conclusion: success
+      - name: tai len gate-evidence
+        conclusion: success
+      - name: workflow-audit strict
+        conclusion: success
+      - name: golden-test
+        conclusion: success
+      - name: doc-claims-check strict
+        conclusion: success
+      - name: determinism-audit strict
+        conclusion: success
+      - name: ci-phamvi guard (bang phu thuoc khop ma)
+        conclusion: success
+      - name: ci-phamvi selftest (phan chung — cong co rang)
+        conclusion: success
+      - name: release-check full
+        conclusion: success
+      - name: release-verify strict (lane LAND — manifest committed)
+        conclusion: success
+      - name: release-verify strict (lane WORKER — manifest TẠM ngoài repo)
+        conclusion: skipped
+      - name: release-bundle x2 cùng SHA-256
+        conclusion: success
+      - name: tl_boot smoke
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/codex_cred_test.py
+        duong_dan: .claude/dev/codex_cred_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .claude/dev/idiom_py_test.py
+        duong_dan: .claude/dev/idiom_py_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .githooks/eol_policy_test.py
+        duong_dan: .githooks/eol_policy_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .githooks/pre_push_test.py
+        duong_dan: .githooks/pre_push_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python scripts/tl_core/command_registry_test.py
+        duong_dan: scripts/tl_core/command_registry_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      - lenh: python .github/checks/ci_phamvi_test.py
+        duong_dan: .github/checks/ci_phamvi_test.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 30
+      kich_ban:
+        buoc_xac_thuc: 27
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783674
+      name: gate-cong-cu (ubuntu-latest, 2)
+      check_run_id: '150699783674'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070990
+      runner_name: GitHub Actions 1000070990
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783683
+      name: gate-cong-cu (ubuntu-latest, 5)
+      check_run_id: '150699783683'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070991
+      runner_name: GitHub Actions 1000070991
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783690
+      name: gate-cong-cu (ubuntu-latest, 1)
+      check_run_id: '150699783690'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070992
+      runner_name: GitHub Actions 1000070992
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783714
+      name: gate-nhanh-manh (ubuntu-latest, 0)
+      check_run_id: '150699783714'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070993
+      runner_name: GitHub Actions 1000070993
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783745
+      name: gate-cong-cu (ubuntu-latest, 4)
+      check_run_id: '150699783745'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070997
+      runner_name: GitHub Actions 1000070997
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783750
+      name: gate-nhanh-manh (ubuntu-latest, 3)
+      check_run_id: '150699783750'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070989
+      runner_name: GitHub Actions 1000070989
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783753
+      name: gate-cong-cu (ubuntu-latest, 3)
+      check_run_id: '150699783753'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070994
+      runner_name: GitHub Actions 1000070994
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783764
+      name: gate-cong-cu (ubuntu-latest, 0)
+      check_run_id: '150699783764'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070996
+      runner_name: GitHub Actions 1000070996
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783766
+      name: gate-cong-cu (ubuntu-latest, 6)
+      check_run_id: '150699783766'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070995
+      runner_name: GitHub Actions 1000070995
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783801
+      name: gate-nhanh-manh (ubuntu-latest, 6)
+      check_run_id: '150699783801'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070999
+      runner_name: GitHub Actions 1000070999
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783809
+      name: gate-nhanh-manh (ubuntu-latest, 7)
+      check_run_id: '150699783809'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071002
+      runner_name: GitHub Actions 1000071002
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783810
+      name: gate-nhanh-manh (ubuntu-latest, 1)
+      check_run_id: '150699783810'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000070998
+      runner_name: GitHub Actions 1000070998
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783837
+      name: gate-nhanh-manh (ubuntu-latest, 4)
+      check_run_id: '150699783837'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071001
+      runner_name: GitHub Actions 1000071001
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783869
+      name: gate-cong-cu (ubuntu-latest, 7)
+      check_run_id: '150699783869'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071007
+      runner_name: GitHub Actions 1000071007
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 9
+      kich_ban:
+        buoc_xac_thuc: 6
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783914
+      name: gate-nhanh-manh (ubuntu-latest, 2)
+      check_run_id: '150699783914'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071005
+      runner_name: GitHub Actions 1000071005
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783917
+      name: gate-packet-loop-manh (ubuntu-latest, 2)
+      check_run_id: '150699783917'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071019
+      runner_name: GitHub Actions 1000071019
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783941
+      name: gate-nhanh-manh (ubuntu-latest, 5)
+      check_run_id: '150699783941'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071006
+      runner_name: GitHub Actions 1000071006
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)
+        conclusion: skipped
+      - name: chạy mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python ops/nhanh_don_duoc_test.py
+        duong_dan: ops/nhanh_don_duoc_test.py
+        trang_thai: not_measured
+        ly_do: che_do_khong_xac_dinh
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783951
+      name: gate-packet-loop-manh (ubuntu-latest, 6)
+      check_run_id: '150699783951'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071009
+      runner_name: GitHub Actions 1000071009
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783976
+      name: gate-packet-loop-manh (ubuntu-latest, 0)
+      check_run_id: '150699783976'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071017
+      runner_name: GitHub Actions 1000071017
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783979
+      name: gate-packet-loop-manh (ubuntu-latest, 1)
+      check_run_id: '150699783979'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071011
+      runner_name: GitHub Actions 1000071011
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699783991
+      name: gate-packet-loop-manh (ubuntu-latest, 7)
+      check_run_id: '150699783991'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071003
+      runner_name: GitHub Actions 1000071003
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784010
+      name: gate-packet-loop-manh (ubuntu-latest, 5)
+      check_run_id: '150699784010'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071012
+      runner_name: GitHub Actions 1000071012
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784012
+      name: gate-packet-loop-manh (ubuntu-latest, 3)
+      check_run_id: '150699784012'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071013
+      runner_name: GitHub Actions 1000071013
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784014
+      name: gate-packet-loop-manh (ubuntu-latest, 9)
+      check_run_id: '150699784014'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071016
+      runner_name: GitHub Actions 1000071016
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784017
+      name: gate-packet-loop-manh (ubuntu-latest, 15)
+      check_run_id: '150699784017'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071014
+      runner_name: GitHub Actions 1000071014
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784021
+      name: gate-packet-loop-manh (ubuntu-latest, 10)
+      check_run_id: '150699784021'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071004
+      runner_name: GitHub Actions 1000071004
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784026
+      name: gate-packet-loop-manh (ubuntu-latest, 8)
+      check_run_id: '150699784026'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071018
+      runner_name: GitHub Actions 1000071018
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784041
+      name: gate-packet-loop-manh (ubuntu-latest, 12)
+      check_run_id: '150699784041'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071008
+      runner_name: GitHub Actions 1000071008
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784054
+      name: gate-packet-loop-manh (ubuntu-latest, 4)
+      check_run_id: '150699784054'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071020
+      runner_name: GitHub Actions 1000071020
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784067
+      name: gate-packet-loop-manh (ubuntu-latest, 13)
+      check_run_id: '150699784067'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071021
+      runner_name: GitHub Actions 1000071021
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784076
+      name: gate-packet-loop-manh (ubuntu-latest, 14)
+      check_run_id: '150699784076'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071015
+      runner_name: GitHub Actions 1000071015
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150699784085
+      name: gate-packet-loop-manh (ubuntu-latest, 11)
+      check_run_id: '150699784085'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071010
+      runner_name: GitHub Actions 1000071010
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: packet-loop selftest
+        conclusion: success
+      - name: Run actions/upload-artifact@v4
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong:
+      - lenh: python .claude/dev/packet_loop_test_manh.py
+        duong_dan: .claude/dev/packet_loop_test_manh.py
+        trang_thai: not_measured
+        ly_do: khong_co_trong_MOI
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 7
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150700313618
+      name: gate-nhanh-gop (ubuntu-latest)
+      check_run_id: '150700313618'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071022
+      runner_name: GitHub Actions 1000071022
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - gom KHONG DO (job gate-nhanh-gop)
+        conclusion: skipped
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-gop)
+        conclusion: skipped
+      - name: Run actions/download-artifact@v4
+        conclusion: success
+      - name: gộp mảnh nhanh_don_duoc (targeted_mutant_gate)
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150700423149
+      name: gate-registry (ubuntu-latest)
+      check_run_id: '150700423149'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071023
+      runner_name: GitHub Actions 1000071023
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: DUONG_NHANH - liet ke buoc bo qua (job gate-registry)
+        conclusion: skipped
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: cài actionlint cho G5
+        conclusion: success
+      - name: cài shellcheck cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: cài rg cho G5 (cài xong đo lại)
+        conclusion: success
+      - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot
+          M6
+        conclusion: success
+      - name: cài Ruff 0.15.15 và in probe dương
+        conclusion: success
+      - name: test registry (phạm vi + các bộ chưa được nối)
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 10
+      kich_ban:
+        buoc_xac_thuc: 8
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150702194100
+      name: gate-packet-loop (ubuntu-latest)
+      check_run_id: '150702194100'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071024
+      runner_name: GitHub Actions 1000071024
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: Run actions/download-artifact@v4
+        conclusion: success
+      - name: gom manh packet-loop (so TAP ca; wp1343)
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 5
+      kich_ban:
+        buoc_xac_thuc: 2
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    - job_id: 150707402558
+      name: gate-cong-cu-gop (ubuntu-latest)
+      check_run_id: '150707402558'
+      labels:
+      - ubuntu-latest
+      runner_id: 1000071049
+      runner_name: GitHub Actions 1000071049
+      conclusion: success
+      buoc:
+      - name: Set up job
+        conclusion: success
+      - name: Force LF checkout (hash parity với manifest)
+        conclusion: success
+      - name: Run actions/checkout@v4
+        conclusion: success
+      - name: Run actions/setup-python@v5
+        conclusion: success
+      - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
+        conclusion: success
+      - name: Run actions/download-artifact@v4
+        conclusion: success
+      - name: G5 gom manh ban kinh dot bien (#668)
+        conclusion: success
+      - name: Post Run actions/setup-python@v5
+        conclusion: success
+      - name: Post Run actions/checkout@v4
+        conclusion: success
+      - name: Complete job
+        conclusion: success
+      image: ubuntu-26.04
+      dau_duong: []
+      thieu: []
+      ghep_buoc:
+        trang_thai: passed
+        so_buoc: 6
+      kich_ban:
+        buoc_xac_thuc: 3
+        trang_thai: passed
+        nguon: run_tai_sha_checkout
+      trang_thai: not_measured
+    tap_jobs:
+      trang_thai: passed
+      total_count: 39
+      so_id: 39
+      truong_sai: []
+    tap_artifacts:
+      trang_thai: passed
+      total_count: 33
+      so_id: 33
+      truong_sai: []
+    artifacts:
+    - id: 16627145050
+      name: gate-cong-cu-manh-ubuntu-latest-5
+      digest: sha256:f261cb41e23dec52983b067c2d403b236c4977e669cc9d8b86f9972539e6d813
+      size_in_bytes: 28271
+      expired: false
+    - id: 16626916487
+      name: gate-cong-cu-manh-ubuntu-latest-1
+      digest: sha256:946bcb8924780a8ecba1b34538f05c328dbf45feb2a3ce9a1c47246e0585681d
+      size_in_bytes: 24735
+      expired: false
+    - id: 16626641723
+      name: gate-cong-cu-manh-ubuntu-latest-6
+      digest: sha256:6addf1266554094cf267e3c5380bfb11927a7b98ad58d3077368b42c14e8ca0b
+      size_in_bytes: 17102
+      expired: false
+    - id: 16626513247
+      name: gate-cong-cu-manh-ubuntu-latest-4
+      digest: sha256:139307c9f4db466f2f76efb5d5148ab0f68837bdd7b7e38b9417fa66cbc17e6b
+      size_in_bytes: 26605
+      expired: false
+    - id: 16626155397
+      name: gate-packet-loop-manh-ubuntu-latest-10
+      digest: sha256:1b6522387b240ed9f543289d0fbc15aa149412154372acd86603c995c058bb8c
+      size_in_bytes: 1552
+      expired: false
+    - id: 16626117037
+      name: gate-packet-loop-manh-ubuntu-latest-7
+      digest: sha256:2a3a32be0c50a6aae16ad00d0d74c40439eff16469193449efc14e89cd2cda8e
+      size_in_bytes: 1612
+      expired: false
+    - id: 16626116511
+      name: gate-packet-loop-manh-ubuntu-latest-8
+      digest: sha256:94510b04850e2ee1d8f1703f86268f1fd975aded282665a462d5bb4fd115dd41
+      size_in_bytes: 1583
+      expired: false
+    - id: 16626065453
+      name: gate-packet-loop-manh-ubuntu-latest-15
+      digest: sha256:8aa96503c35952d83bde5dff3707d4d428cb271fbfd62fcaa585fdc38523241c
+      size_in_bytes: 1636
+      expired: false
+    - id: 16626058314
+      name: gate-cong-cu-manh-ubuntu-latest-2
+      digest: sha256:db55e952df79135bac756eb4618bcc493bac940e9bf4c7ad07f4812b560b6184
+      size_in_bytes: 16354
+      expired: false
+    - id: 16626035798
+      name: gate-packet-loop-manh-ubuntu-latest-0
+      digest: sha256:f1f292e0ae69f0fb7583493184dd3ff382af35bbc2077d2a5476da0ca4fcbe1c
+      size_in_bytes: 1115
+      expired: false
+    - id: 16625990882
+      name: gate-packet-loop-manh-ubuntu-latest-9
+      digest: sha256:daca39f662ef68561b35493492d43875bce7ff463e7d62b733bf63d2b15744b3
+      size_in_bytes: 1598
+      expired: false
+    - id: 16625915464
+      name: gate-nhanh-ubuntu-latest-4
+      digest: sha256:e401b2c30e63bbf3d0d9567967a2ab1dd02c74cbce23f6e6e5eb6c3541669312
+      size_in_bytes: 2356
+      expired: false
+    - id: 16625878911
+      name: gate-evidence-ubuntu-latest-2
+      digest: sha256:e561bc16bbf9537335132ce07314b954a6eb90d671ea7bee8814ee803ca62383
+      size_in_bytes: 25562
+      expired: false
+    - id: 16625826384
+      name: gate-packet-loop-manh-ubuntu-latest-2
+      digest: sha256:dec6a1ca0195ba69dba72b3a1584d755e0e9d9fcdb738792e5c45d0a3527df19
+      size_in_bytes: 1663
+      expired: false
+    - id: 16625814782
+      name: gate-cong-cu-manh-ubuntu-latest-7
+      digest: sha256:7ec82591e3a10c45d752e3b1667730a56552896687c5feaeae7a544bdd887b9c
+      size_in_bytes: 23034
+      expired: false
+    - id: 16625807010
+      name: gate-packet-loop-manh-ubuntu-latest-11
+      digest: sha256:a50bc7530bf5c7bf57a22451c266f72d6f7d5eda8219ecd196d3a78a1443a22c
+      size_in_bytes: 1630
+      expired: false
+    - id: 16625774484
+      name: gate-cong-cu-manh-ubuntu-latest-3
+      digest: sha256:d346cd88ac12f52434dfc6f808a8d853d213a5926b31280f871c28abbd1ae220
+      size_in_bytes: 24844
+      expired: false
+    - id: 16625726801
+      name: gate-nhanh-ubuntu-latest-2
+      digest: sha256:0ff5290ab111304453260719b3e7ffa6653e81637ee32b4860a270f2e0851fa3
+      size_in_bytes: 2354
+      expired: false
+    - id: 16625724885
+      name: gate-cong-cu-manh-ubuntu-latest-0
+      digest: sha256:4540cd754c3851d1d1ea33a213726e39fba468a91f55d61928254998a93ad601
+      size_in_bytes: 21256
+      expired: false
+    - id: 16625663331
+      name: gate-nhanh-ubuntu-latest-1
+      digest: sha256:23bf3adb09c3100a9fd359535fd0dca4ff53940480a276fe40491ca041d8cad0
+      size_in_bytes: 2470
+      expired: false
+    - id: 16625653905
+      name: gate-packet-loop-manh-ubuntu-latest-14
+      digest: sha256:9fd5db7832b7a32f11e270d1d2f922309ed4b40efac7bfc88ed3ddfc453c5719
+      size_in_bytes: 1619
+      expired: false
+    - id: 16625653716
+      name: gate-packet-loop-manh-ubuntu-latest-12
+      digest: sha256:b9e7360224a8a4cadf0e1edb53e20a9732281d581c68827a673ab23e332c572e
+      size_in_bytes: 1561
+      expired: false
+    - id: 16625643861
+      name: gate-packet-loop-manh-ubuntu-latest-13
+      digest: sha256:0233a11607bfaa00e57e378294b6e7a5de379db26836596d1db0fa92c434473b
+      size_in_bytes: 1559
+      expired: false
+    - id: 16625583874
+      name: gate-nhanh-ubuntu-latest-7
+      digest: sha256:372eb53cc90ee8f7950cc4f04c66813ec1a3379ede1968cd66437de9400e5eae
+      size_in_bytes: 2483
+      expired: false
+    - id: 16625514418
+      name: gate-packet-loop-manh-ubuntu-latest-3
+      digest: sha256:c6533db16390de21c2b51e59d058171c5b87cb00a0ca4010aa523f57c5a71874
+      size_in_bytes: 1640
+      expired: false
+    - id: 16625504233
+      name: gate-nhanh-ubuntu-latest-3
+      digest: sha256:2c7ee271d4eee03d01182b9313be17206e26d92779807e7c80dda0d053c00574
+      size_in_bytes: 2432
+      expired: false
+    - id: 16625483351
+      name: gate-packet-loop-manh-ubuntu-latest-6
+      digest: sha256:dd160465b23dc426fc757aacd2feec5fc43fd81843c1cc423f42d8eedbe47965
+      size_in_bytes: 1622
+      expired: false
+    - id: 16625438478
+      name: gate-nhanh-ubuntu-latest-6
+      digest: sha256:69862118b4cefdd38ec45462741bbe3b751bed083017b9188aee4a10c2953fed
+      size_in_bytes: 2429
+      expired: false
+    - id: 16625367903
+      name: gate-nhanh-ubuntu-latest-0
+      digest: sha256:ebd1f4e46b4f2500306ba44cb6b9c876d0b1ff2bb49da8fadae7def9da968c1b
+      size_in_bytes: 2307
+      expired: false
+    - id: 16625199681
+      name: gate-packet-loop-manh-ubuntu-latest-1
+      digest: sha256:912f8a372ff52dc01ec6fd0cb33e15485fbb15249e6464f1915c581a90f365ff
+      size_in_bytes: 573
+      expired: false
+    - id: 16625119575
+      name: gate-nhanh-ubuntu-latest-5
+      digest: sha256:d0f13b49da051facdfcf70b2f542ef6887637f1b3c560fdb0b0cc086df3282a8
+      size_in_bytes: 2528
+      expired: false
+    - id: 16625083915
+      name: gate-packet-loop-manh-ubuntu-latest-4
+      digest: sha256:d13c738208ab4ad6498c736b35f0ef1d444768eb866171a2db4a06dc66e38492
+      size_in_bytes: 1652
+      expired: false
+    - id: 16625048806
+      name: gate-packet-loop-manh-ubuntu-latest-5
+      digest: sha256:56458a9c8893cc2efc0d53c12d30318caf42f62760b61725857dfa5e2d81efcb
+      size_in_bytes: 1650
+      expired: false
+    danh_gia:
+      trang_thai: passed
+      dg_run_id: 48998789686
+      artifact_id: 16626114678
+      artifact_sha256: dc03934a9ed3064484d7e529e310d98595088c314551e4241a4ffef9027bfd61
+      ten_tep: danh-gia-gate-output-48987807684.txt
+      sha256_tep: 476d8b5111f844e524bacbdfab26094c003a08eaf724197e06764242de58a9e8
+      bo_sinh_sha256: 1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f
+      ci_provenance_sha256: 7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac
+      nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/48998789686
+  workflow_definition:
+    trang_thai: passed
+    path: .github/workflows/ci.yml
+    oid: 60a72f992ee292e342ffd7bf76a5f8b734a21903
+    blob: 45f4671a5ac6ebb7cb3802add8c543589e06db04
+    sha256: 363961cf91b474feac65dba28e952747db72474821647ebdf9cbd5025821f4d9
+    wd_run_id: 48999542051
+    artifact_id: 16627495948
+    artifact_sha256: 67ae8f4b8c2d039c0c65e35530c80d3168dff8f0b4d1621ec10872d490ac67dc
+    nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/48999542051
+log_day_du:
+  150699647562:
+    sha256: 39f77148d1b9a1b664624cb03211489b79f79ee312837896303db2642cd73cb4
+    bytes: 160718
+    trich: jobs/150699647562.trich.txt
+  150699783571:
+    sha256: 36e59ee666611d85ffcc6783bfde5eda12228d32b037a9b444b946bb632648c8
+    bytes: 571577
+    trich: jobs/150699783571.trich.txt
+  150699783600:
+    sha256: 7612b48b159b226084eb92d101965cf7b2f476199784a6d575045d65784d8705
+    bytes: 761142
+    trich: jobs/150699783600.trich.txt
+  150699783674:
+    sha256: 3b075fbb4f6352fc50f544be72d20d026a18898a2e906e2ece9ebcc054845ab4
+    bytes: 209740
+    trich: jobs/150699783674.trich.txt
+  150699783683:
+    sha256: e19c29d073529e46925602e278eabc3257c55621e0be07dcfa8adf1b6aede1ba
+    bytes: 207949
+    trich: jobs/150699783683.trich.txt
+  150699783690:
+    sha256: 0c36c78ff6f8266db2b2b4cf1ac73283b04f81c71c20d2b2e8403c79d2c700f6
+    bytes: 209785
+    trich: jobs/150699783690.trich.txt
+  150699783714:
+    sha256: 854845cdbea996f6e8a60ad15d54d22a82d1a33e02510049ee03b185afb412bc
+    bytes: 171717
+    trich: jobs/150699783714.trich.txt
+  150699783745:
+    sha256: eee3a386c80c06c90beb8a87cde5887b58085c9f7a6d863daec7b34f1f9cb706
+    bytes: 209301
+    trich: jobs/150699783745.trich.txt
+  150699783750:
+    sha256: e0a6a616fe53d5092f9f7b70e86b5774ef222e3b28c0755a868708445eebf80f
+    bytes: 172073
+    trich: jobs/150699783750.trich.txt
+  150699783753:
+    sha256: c642e6dea895e3a0194f316b8f9cd3a9d0cddb2843d90ae1871370d92b03f7b2
+    bytes: 207541
+    trich: jobs/150699783753.trich.txt
+  150699783764:
+    sha256: a188f193955b8fcd27f65cf170fe488cc168b557fad21d747c9c23edf4b24255
+    bytes: 207755
+    trich: jobs/150699783764.trich.txt
+  150699783766:
+    sha256: 67ef81a9823adfa551e44e72dfc3ac516f070de220b23282e857425a8b47b5d4
+    bytes: 208953
+    trich: jobs/150699783766.trich.txt
+  150699783801:
+    sha256: f523e71f556e8399522fa2d655e65947951e8966ae306a10bfaeb38ba6f876ac
+    bytes: 173437
+    trich: jobs/150699783801.trich.txt
+  150699783809:
+    sha256: 3574e5e1ffa3943f5c8800a6c03b8e5ddb2e6b183e1f58f2b4849b20f96baad3
+    bytes: 172969
+    trich: jobs/150699783809.trich.txt
+  150699783810:
+    sha256: 378028f7316313bb1a32e8078a01bbd6e8131978082e4d72246d046c9c8fbbc7
+    bytes: 172961
+    trich: jobs/150699783810.trich.txt
+  150699783837:
+    sha256: abfe00d00594e9e2ad17ff73f5eaff8eb48a4c78a80192b7e350aa523b603410
+    bytes: 171899
+    trich: jobs/150699783837.trich.txt
+  150699783869:
+    sha256: 1bba41a76c2b9ff01b12e2c16900652f41285edc19c3236e1f120a62dd2adad2
+    bytes: 207865
+    trich: jobs/150699783869.trich.txt
+  150699783914:
+    sha256: e82c7a0a6b3b297f1853e61630a09110827a2526928edbcf46700b3bec23fc61
+    bytes: 171350
+    trich: jobs/150699783914.trich.txt
+  150699783917:
+    sha256: 54d93eba6035c5403ecd17615374e791152b12eca5ee6ce4578dba62fa8085e4
+    bytes: 176842
+    trich: jobs/150699783917.trich.txt
+  150699783941:
+    sha256: dfcc09ad6b439cbca807c0667706b05fb978ab9f00cae34f3f1e8fc09092167f
+    bytes: 174062
+    trich: jobs/150699783941.trich.txt
+  150699783951:
+    sha256: 8450d158a11770d4d7539ab9fef8456aebe57e1c77483844e8d65c3f13846cdf
+    bytes: 177976
+    trich: jobs/150699783951.trich.txt
+  150699783976:
+    sha256: f5484f9eba4ed6f6f040126d0060f5926f0555747ca0053dc7d6864550300b84
+    bytes: 195446
+    trich: jobs/150699783976.trich.txt
+  150699783979:
+    sha256: 42d168cfa4c7b5d6b915d7cdbb18931eab549d63438c0bf96af5e99de47f856b
+    bytes: 175735
+    trich: jobs/150699783979.trich.txt
+  150699783991:
+    sha256: fbcb2a4f840859c6b0f1a59c999c30e2254fd855d5deb02b9dae332be2c6b6bb
+    bytes: 178173
+    trich: jobs/150699783991.trich.txt
+  150699784010:
+    sha256: c4d50cdb036ae9fea28cf35462e971514f060bc7c1b00a1ff89440914c5a3a15
+    bytes: 178549
+    trich: jobs/150699784010.trich.txt
+  150699784012:
+    sha256: 9b975ea7cbc8b679edcefc0a8f621cb63a0e951933253613a4098b4aa0be96b2
+    bytes: 177179
+    trich: jobs/150699784012.trich.txt
+  150699784014:
+    sha256: e04c9304fac36a9defa42debe1be5f2037b565fcba0d6f424fe98cf67008d9bf
+    bytes: 176136
+    trich: jobs/150699784014.trich.txt
+  150699784017:
+    sha256: 60e49f16f0698a42faf72782b21d443e230d112438bc41dcdc77be5767610b66
+    bytes: 178249
+    trich: jobs/150699784017.trich.txt
+  150699784021:
+    sha256: fc3acccdd6181c037d69f5f91e03358e2532c90529a82d6a539a7811a526a9d7
+    bytes: 176041
+    trich: jobs/150699784021.trich.txt
+  150699784026:
+    sha256: 8ed59a492c5e7f552f8d99556d1c7b1786371bb69dc510ca3a8830687bdee832
+    bytes: 176967
+    trich: jobs/150699784026.trich.txt
+  150699784041:
+    sha256: fdf4ed36aedd93fb6b9f1cf33fb0fd7dad7aea058eaf50d3539a285eae46aedd
+    bytes: 176194
+    trich: jobs/150699784041.trich.txt
+  150699784054:
+    sha256: 954e1e3a5d06b3bc280549190a6277aa6999080c858874b47d9f0c813a71064e
+    bytes: 177177
+    trich: jobs/150699784054.trich.txt
+  150699784067:
+    sha256: 1cc6975cb7bb6f798337a7655f10cc260e4c8680e062f4808ccfd477ca90fe6f
+    bytes: 176282
+    trich: jobs/150699784067.trich.txt
+  150699784076:
+    sha256: bbca763980a1189d979e89bf89f45c88116b292e8790f769957f6ec92fc7f35d
+    bytes: 178119
+    trich: jobs/150699784076.trich.txt
+  150699784085:
+    sha256: fdc75878e90650fad14448d71953fe535ebea0ba51a2cb797d9abb21323a617c
+    bytes: 178165
+    trich: jobs/150699784085.trich.txt
+  150700313618:
+    sha256: c1e473778e22997b04322f25e02b358fb4fc42b49c0a0abd8f4a3c757584fc4a
+    bytes: 167861
+    trich: jobs/150700313618.trich.txt
+  150700423149:
+    sha256: b6613cb55659ae2a1a507d5e272955e15b70bd5ed8f9478781689ce58be2ad93
+    bytes: 373208
+    trich: jobs/150700423149.trich.txt
+  150702194100:
+    sha256: ad3b8ce783e44b14421a23c5a3f050907ee48de6844280afc0cf30d6ad0b34a2
+    bytes: 30994
+    trich: jobs/150702194100.trich.txt
+  150707402558:
+    sha256: bbd3826327b1db1cee7ce2590492e96b83d14080b5bc23445bcb0fca38fa0afd
+    bytes: 100435
+    trich: jobs/150707402558.trich.txt

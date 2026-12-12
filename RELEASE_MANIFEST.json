@@ -6,9 +6,9 @@
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
   "file_count": 187,
-  "total_bytes": 9611378,
-  "package_hash": "31423e7b910fa5d4f32245c3d6e75aed55ab71739925acbafc52d54fa30fe444",
-  "content_hash": "31423e7b910fa5d4f32245c3d6e75aed55ab71739925acbafc52d54fa30fe444",
+  "total_bytes": 9611509,
+  "package_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
+  "content_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
   "required_missing": [],
   "files": [
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": "AGENTS.md",
-      "size": 5997,
-      "sha256": "298c160fc1a7d342eb5948c251b1520be82e5518bf64425370b3c7d68a235d67"
+      "size": 6128,
+      "sha256": "3ec44b8290b5c99e21b52c0beba1c14a586d909bc3f394a967f862db2f268631"
     },
     {
       "path": "CHANGELOG.md",

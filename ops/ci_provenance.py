@@ -453,7 +453,7 @@ def _vh_log(job, dong, wf2, xanh, khoa, i, s, muc, kq):
     if not (dau_gio and cuoi_gio and all((g := _gio(d[:19] + "Z")) and dau_gio <= g <= cuoi_gio for d in pl)):
         return "payload_ngoai_cua_so", b"", []
     pt = [than(d) for d in pl]
-    byte = "".join((m[2] if (m := RE_DONG.match(d)) else d) + "\n" for d in pl).encode()   # D5: thân NGUYÊN VĂN (giữ mã màu); `pt` chỉ để phân loại và đo
+    byte = "".join((m[2] if (m := RE_DONG.match(d)) else d) + "\n" for d in pl).encode("utf-8", "surrogateescape")   # D5: thân NGUYÊN VĂN (giữ mã màu); `pt` chỉ để phân loại và đo
     kq["payload"] = {"tep": TEP_VH, "sha256": hashlib.sha256(byte).hexdigest(), "so_dong": len(pt),
                      "so_nhom_con": sum(1 for x in pt if x.startswith("##[group]"))}
     sinh = [b | {"phan": pt} if c == n else b for c, b in enumerate(buoc)]   # D0: CẢ chuỗi ghép → đo chạy trên nhóm đích đã cắt biên
@@ -510,7 +510,7 @@ def do_buoc_van_hanh(path, job, dong, wf, xanh, khoa, ten):
         return ra("not_measured", (dau[0].get("ly_do") if len(dau) == 1 else None) or "song_sinh_khong_dat", byte)
     if dau[0]["trang_thai"] == "failed":   # (5)
         return ra("failed", "thieu_dau_duong", byte)
-    return ra("passed", None, byte, dong_khop=[_ChuoiNguyenVan(x) for x in RE_ANSI.sub("", byte.decode()).split("\n")[:-1] if re.fullmatch(muc["dau_duong"], x)])
+    return ra("passed", None, byte, dong_khop=[_ChuoiNguyenVan(x) for x in RE_ANSI.sub("", byte.decode("utf-8", "surrogateescape")).split("\n")[:-1] if re.fullmatch(muc["dau_duong"], x)])
 
 def dong_vat_ly(van):
     """Bỏ đúng CR thuộc CRLF. Giữ mọi ký tự khác và CR cuối nếu không có LF."""
@@ -648,7 +648,7 @@ def thu(repo, run, attempt, goi, git, moi_tu=CI_DANG_KY, wf=git_blob, wd_run=Non
         g = moc_gate(j, dong, moi, xanh, wfd, "sha_checkout_chua_do" if not sha else "workflow_tai_sha_khong_doc_duoc")
         gate.append(g)
         if van_hanh and wfd and ghep_job(j.get("name"), wfd) == van_hanh[0]:
-            dv = dong_vat_ly(van_log)   # R6-F1: dòng VẬT LÝ (LF/CRLF); `splitlines()` còn cắt ở U+0085/U+2028/U+2029 nằm TRONG một dòng JSON
+            dv = dong_vat_ly(byte.decode("utf-8", "surrogateescape"))   # R8-F1: giải mã KHẢ NGHỊCH, byte ngoài UTF-8 không bị thay; R6-F1: dòng VẬT LÝ (LF/CRLF); `splitlines()` còn cắt ở U+0085/U+2028/U+2029 nằm TRONG một dòng JSON
             ung_vh.append((j, dv[:-1] if dv[-1] == "" else dv, wfd, co[-1]["trang_thai"]))
         khop = {k for x in g.get("dau_duong", []) for k in x.get("dong_khop", [])}
         trich = [d for i, d in enumerate(dong) if than(d).startswith(("##[group]Run ", "Image: ")) or than(d) in khop

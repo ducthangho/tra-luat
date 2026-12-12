@@ -3270,6 +3270,13 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('VH_M22d_job_trung_khoa_chi_dem_co_checkout', 'trung = [j for j in jobs["jobs"] if ghep_job(j.get("name"), ung_vh[0][2]) == van_hanh[0]] if len(ung_vh) == 1 else []', 'trung = [x[0] for x in ung_vh]', 'c110'),
     ('VH_M22e_run_id_khong_kiem_kieu', '_so(nguon.get("run_id"), 1) and _so(nguon.get("run_attempt"), 1) and (', '_so(nguon.get("run_attempt"), 1) and (', 'c110'),
     ('VH_M22f_run_attempt_khong_kiem_kieu', '_so(nguon.get("run_id"), 1) and _so(nguon.get("run_attempt"), 1) and (', '_so(nguon.get("run_id"), 1) and (', 'c110'),
+    ('VH_M1g_bo_bien_don', 'if than(d).startswith("##[group]Run ") or than(d) in (BIEN_POST, BIEN_DON):', 'if than(d).startswith("##[group]Run ") or than(d) == BIEN_POST:', 'c113'),
+    ('VH_M1h_mat_dong_cuoi_khi_het_log', '    for d in dong[z + 1:]:', '    for d in dong[z + 1:-1]:', 'c113'),
+    ('VH_M5b_timestamp_chi_can_gio', 'if not all(RE_DONG.fullmatch(d) for d in pl):', 'if not all(_gio(d[:19] + "Z") for d in pl):', 'c97'),
+    ('VH_M8g_bac3_truoc_bac2', '    if s.get("status") != "completed":', '    if job.get("conclusion") in LOI_JOB:\n        return ra("failed", "job_khong_success")\n    if s.get("status") != "completed":', 'c114'),
+    ('VH_M8h_bac6_truoc_bac5', '    if job.get("conclusion") != "success":\n        return ra("not_measured", "job_khong_success", byte)', '    if xac_thuc and dau[0]["trang_thai"] == "failed" and job.get("conclusion") not in LOI_JOB:\n        return ra("failed", "thieu_dau_duong", byte)\n    if job.get("conclusion") != "success":\n        return ra("not_measured", "job_khong_success", byte)', 'c114'),
+    ('VH_M19h_song_sinh_bo_defaults_job', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: {k: v for k, v in jy.items() if k != "defaults"} | {"steps": [', 'c114'),
+    ('VH_M19i_song_sinh_bo_defaults_wf', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'wf2 = {k: v for k, v in wf.items() if k != "defaults"} | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'c114'),
 )
 TU_KIEM = (   # (tên, gốc, thay, ca đích, hạng mong đợi)
     ("vo_can_AttributeError_qua_except_doi_kieu", "def than(dong):\n",
@@ -4462,7 +4469,7 @@ def c92_ingress_danh_gia():
     bang(rc == 0 and dg.get("ly_do") == "dg_khong_hop_le:a:default_branch" and DG_TEN not in tep, repr(dg))
 
 # ---- wp1627 (đặc tả `ops/specs/wp1627.md` r7): Gate output cho MỘT bước vận hành chỉ định (N1–N12, N17–N19) ----
-# Lớp `dot-bien-bi-chot-khac-che` (sáu lượt review): mọi chốt đi qua `vh_chot`, thông điệp KẾT THÚC bằng `| thuc=<giá trị đo> [thẻ]`.
+# Lớp `dot-bien-bi-chot-khac-che` (sáu lượt review; lượt 5 xác nhận 63/63 phân biệt được): mọi chốt đi qua `vh_chot`, thông điệp KẾT THÚC bằng `| thuc=<giá trị đo> [thẻ]`.
 # `VH_DAU_GIET` ghi cho từng đột biến `VH_*` cả THẺ của chốt phải giết nó lẫn GIÁ TRỊ nó phải làm lộ ra; `--vh-dau-giet` so cả hai
 # (thẻ cuối, không phải `in`). Giết đúng thẻ mà sai giá trị = chết vì chốt khác trên đường đi = bị che.
 VH_WF, VH_RUN, VH_TEP = ".github/workflows/canh-do-lien-tiep.yml", "python3 ops/canh_do_lien_tiep.py", "buoc-van-hanh.payload.txt"
@@ -4488,16 +4495,16 @@ def vh_nhom(run=VH_RUN, in_lai=None, header=VH_HEADER, pl=VH_JSON, gh=9, gp=12, 
             + ([f"{vh_g(gh)} ##[endgroup]"] if dong else []) + [f"{vh_g(gp)} {x}" for x in pl])
 
 def vh(nhom=None, buoc_yaml=None, buoc_rest=None, jk=None, job_yaml=None, doi=None, sua=None, attempt=1, khoa="canh", ten_job=None,
-       wf_path=VH_WF, ten=None, bo_khoa_buoc=(), buoc_sau=False, dao_so=False, so_don=1, job2=None):
+       wf_path=VH_WF, ten=None, bo_khoa_buoc=(), buoc_sau=False, dao_so=False, so_don=1, job2=None, post=True, don_truoc=False, wf_them=None):
     """`thu` trên fixture hình B3/B4: nhóm `actions/checkout` (bước REST 2) rồi (các) bước vận hành (từ 3), Post, dọn. `byte` đọc TỪ ĐĨA."""
     nhom = [vh_nhom()] if nhom is None else nhom
     ys = [{"run": VH_RUN, "env": dict(VH_ENV)}] * max(len(nhom), 1) if buoc_yaml is None else buoc_yaml
     sau_y, sau_l = ([{"run": "echo sau"}], [buoc("echo sau", "xong")]) if buoc_sau else ([], [])
     sau_l = [[d.replace(T, vh_g(13)) for d in n] for n in sau_l]
-    w = yaml.safe_dump({"jobs": {khoa: {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}] + ys + sau_y} | (job_yaml or {})}})
+    w = yaml.safe_dump({"jobs": {khoa: {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}] + ys + sau_y} | (job_yaml or {})}} | (wf_them or {}))
     co = [f"{vh_g(4)} ##[group]Run actions/checkout@v4", f"{vh_g(4)} with:", f"{vh_g(4)} ##[endgroup]", f"{vh_g(5)} Syncing repository"]
-    lg = LINUX_KHONG_SETUP + "".join(d + "\n" for n in [co] + nhom + sau_l for d in n) + "".join(
-        f"{vh_g(14)} {x}\n" for x in ("Post job cleanup.",) + ("Cleaning up orphan processes",) * so_don)
+    duoi = [f"{vh_g(14)} {x}" for x in ("Post job cleanup.",) * post + ("Cleaning up orphan processes",) * so_don]
+    lg = LINUX_KHONG_SETUP + "".join(d + "\n" for n in [co] + [duoi] * don_truoc + nhom + sau_l + [duoi] * (not don_truoc) for d in n)
     g = lambda s: f"2026-12-11T09:32:{s:02d}Z"
     def b(ten_b, so, a, z, **them):
         return {"name": ten_b, "number": so, "status": "completed", "conclusion": "success", "started_at": g(a), "completed_at": g(z)} | them
@@ -4505,7 +4512,7 @@ def vh(nhom=None, buoc_yaml=None, buoc_rest=None, jk=None, job_yaml=None, doi=No
     sau_r = [b("Run echo sau", 3 + len(ys), 9, 14)] if buoc_sau else []
     if dao_so:   # R3-F2: REST đảo số của bước đích và bước kế ⇒ thứ tự REST mâu thuẫn thứ tự YAML
         dich[0]["number"], sau_r[0]["number"] = sau_r[0]["number"], dich[0]["number"]
-    st = [b("Set up job", 1, 3, 4), b("Run actions/checkout@v4", 2, 4, 9)] + dich + sau_r + [b("Post Run actions/checkout@v4", 9, 14, 14), b("Complete job", 10, 14, 14)]
+    st = [b("Set up job", 1, 3, 4), b("Run actions/checkout@v4", 2, 4, 9)] + dich + sau_r + [b("Post Run actions/checkout@v4", 9, 14, 14)] * post + [b("Complete job", 10, 14, 14)]
     tep, dia = {}, {}
     def sua_ca(m):
         goc = m.ghi_nguyen_tu
@@ -4595,6 +4602,13 @@ VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `rep
     'VH_M22d_job_trung_khoa_chi_dem_co_checkout': ('c110.4.0', "('passed', None, 'passed')"),
     'VH_M22e_run_id_khong_kiem_kieu': ('c110.1.2', "('passed', None, 'passed', True)"),
     'VH_M22f_run_attempt_khong_kiem_kieu': ('c110.1.3', "('passed', None, 'passed', True)"),
+    'VH_M1g_bo_bien_don': ('c113.1.0', "('passed', 4, 195)"),
+    'VH_M1h_mat_dong_cuoi_khi_het_log': ('c113.1.1', "('passed', 2, 112)"),
+    'VH_M5b_timestamp_chi_can_gio': ('c97.3', "('passed', None)"),
+    'VH_M8g_bac3_truoc_bac2': ('c114.1.0', "(12, 'failed', 'job_khong_success', None)"),
+    'VH_M8h_bac6_truoc_bac5': ('c114.1.2', "(12, 'failed', 'thieu_dau_duong', 0)"),
+    'VH_M19h_song_sinh_bo_defaults_job': ('c114.2.0', "('passed', None, 0)"),
+    'VH_M19i_song_sinh_bo_defaults_wf': ('c114.2.1', "('passed', None, 0)"),
 }
 
 @ca
@@ -4646,6 +4660,8 @@ def c96_vh_header_ngoai_cua_so():   # N4
 def c97_vh_payload_ngoai_cua_so():   # N5
     kq = vh_tt([vh_nhom() + [f"{vh_g(16)} {VH_JSON[0]}"]])
     vh_chot(kq == ("not_measured", "payload_ngoai_cua_so"), "c97.1", "N5 dòng payload sau completed_at", kq)
+    kq = vh_tt([vh_nhom() + [f"2026-12-11T09:32:12 {VH_JSON[0]}"]])   # R5-F1: đủ 19 ký tự giờ nhưng thiếu hậu tố `.…Z`
+    vh_chot(kq == ("not_measured", "payload_dong_khong_timestamp"), "c97.3", "N5 dòng payload có giờ nhưng sai dạng timestamp", kq)
     kq = vh_tt([vh_nhom() + ["khong co timestamp"]])
     vh_chot(kq == ("not_measured", "payload_dong_khong_timestamp"), "c97.2", "N5 dòng payload không timestamp", kq)
 
@@ -4878,6 +4894,26 @@ def c111_vh_bien_buoc_ke():   # lượt review mã 3 R3-F5: biên (i) của D5 t
     r = vh(buoc_sau=True)
     thuc = (r.kq["trang_thai"], r.kq["payload"] and r.kq["payload"]["so_dong"], r.byte and len(r.byte))
     vh_chot(thuc == ("passed", 3, len(VH_BYTE)) and r.byte == VH_BYTE, "c111.1", "payload dừng TRƯỚC header của bước kế tiếp", thuc)
+
+@ca
+def c113_vh_bien_don_va_het_log():   # lượt review mã 5 R5-F1: biên (iii) dòng dọn tiến trình và (iv) hết log
+    for k, kw in enumerate(({"post": False}, {"post": False, "don_truoc": True})):
+        r = vh(**kw)
+        thuc = (r.kq["trang_thai"], r.kq["payload"] and r.kq["payload"]["so_dong"], r.byte and len(r.byte))
+        vh_chot(thuc == ("passed", 3, len(VH_BYTE)), f"c113.1.{k}", f"payload dừng đúng biên {kw}", thuc)
+
+@ca
+def c114_vh_uu_tien_va_defaults():   # lượt review mã 5 R5-F2 (bậc 2 thắng 3, 5 thắng 6), R5-F3 (`defaults` hai cấp)
+    for k, (rest, jk, pl, cho) in enumerate((({"conclusion": "failure"}, {"conclusion": "failure"}, VH_JSON, (12, "failed", "buoc_khong_success", None)),
+                                             ({"conclusion": "skipped"}, {"conclusion": "failure"}, VH_JSON, (12, "skipped", None, None)),
+                                             ({}, {"conclusion": None}, ("{}",), (0, "not_measured", "job_khong_success", 0)))):
+        r = vh([vh_nhom(pl=pl)], buoc_rest=rest, jk=jk)
+        thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
+        vh_chot(thuc == cho, f"c114.1.{k}", f"D9 hai bậc cùng hỏng: bước {rest}, job {jk}", thuc)
+    for k, kw in enumerate(({"job_yaml": {"defaults": {"run": {"shell": "bash"}}}}, {"wf_them": {"defaults": {"run": {"shell": "bash"}}}})):
+        r = vh(**kw)
+        thuc = (r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
+        vh_chot(thuc == ("not_measured", "che_do_khong_xac_dinh", None), f"c114.2.{k}", f"`defaults` {list(kw)[0]} đổi chế độ", thuc)
 
 @ca
 def c112_vh_rest_dao_thu_tu():   # lượt review mã 3 R3-F2: REST mâu thuẫn thứ tự YAML ⇒ chưa định danh, kết luận REST chưa dùng được

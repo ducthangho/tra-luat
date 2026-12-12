@@ -404,6 +404,11 @@ def moc_gate(job, dong, moi, xanh, wf=None, ly_do_wf=""):
         return r | {"trang_thai": "failed"}
     return r | {"trang_thai": "not_measured" if thieu or "passed" not in tt else "passed"}
 
+class _ChuoiNguyenVan(str):
+    """Chuỗi ghi vào YAML ở dạng nháy kép: PyYAML chọn nháy đơn cho chuỗi có U+0085/U+2028/U+2029 rồi lúc đọc gập chúng thành dấu cách."""
+
+yaml.SafeDumper.add_representer(_ChuoiNguyenVan, lambda d, v: d.represent_scalar("tag:yaml.org,2002:str", str(v), style='"'))
+
 def khoi_van_hanh(khoa, ten, job_id=None):
     """Hình khối CỐ ĐỊNH ở mọi trạng thái (D7 r5): khoá vắng dữ liệu mang None / []."""
     return {"job_id": job_id, "job_khoa": khoa, "buoc": dict.fromkeys(("number", "started_at", "completed_at", "conclusion")) | {"name": ten},
@@ -505,7 +510,7 @@ def do_buoc_van_hanh(path, job, dong, wf, xanh, khoa, ten):
         return ra("not_measured", (dau[0].get("ly_do") if len(dau) == 1 else None) or "song_sinh_khong_dat", byte)
     if dau[0]["trang_thai"] == "failed":   # (5)
         return ra("failed", "thieu_dau_duong", byte)
-    return ra("passed", None, byte, dong_khop=[x for x in byte.decode().splitlines() if re.fullmatch(muc["dau_duong"], x)])
+    return ra("passed", None, byte, dong_khop=[_ChuoiNguyenVan(x) for x in byte.decode().split("\n")[:-1] if re.fullmatch(muc["dau_duong"], x)])
 
 def dong_vat_ly(van):
     """Bỏ đúng CR thuộc CRLF. Giữ mọi ký tự khác và CR cuối nếu không có LF."""
@@ -643,7 +648,8 @@ def thu(repo, run, attempt, goi, git, moi_tu=CI_DANG_KY, wf=git_blob, wd_run=Non
         g = moc_gate(j, dong, moi, xanh, wfd, "sha_checkout_chua_do" if not sha else "workflow_tai_sha_khong_doc_duoc")
         gate.append(g)
         if van_hanh and wfd and ghep_job(j.get("name"), wfd) == van_hanh[0]:
-            ung_vh.append((j, dong, wfd, co[-1]["trang_thai"]))
+            dv = dong_vat_ly(van_log)   # R6-F1: dòng VẬT LÝ (LF/CRLF); `splitlines()` còn cắt ở U+0085/U+2028/U+2029 nằm TRONG một dòng JSON
+            ung_vh.append((j, dv[:-1] if dv[-1] == "" else dv, wfd, co[-1]["trang_thai"]))
         khop = {k for x in g.get("dau_duong", []) for k in x.get("dong_khop", [])}
         trich = [d for i, d in enumerate(dong) if than(d).startswith(("##[group]Run ", "Image: ")) or than(d) in khop
                  or RE_SHA.match(d) or (i + 1 < len(dong) and RE_SHA.match(dong[i + 1]))]

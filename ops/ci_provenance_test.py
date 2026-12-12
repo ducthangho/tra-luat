@@ -3277,6 +3277,13 @@ DOT_BIEN = (   # (tên, chuỗi gốc, chuỗi thay, TIỀN TỐ ca đích). Chu
     ('VH_M8h_bac6_truoc_bac5', '    if job.get("conclusion") != "success":\n        return ra("not_measured", "job_khong_success", byte)', '    if xac_thuc and dau[0]["trang_thai"] == "failed" and job.get("conclusion") not in LOI_JOB:\n        return ra("failed", "thieu_dau_duong", byte)\n    if job.get("conclusion") != "success":\n        return ra("not_measured", "job_khong_success", byte)', 'c114'),
     ('VH_M19h_song_sinh_bo_defaults_job', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: {k: v for k, v in jy.items() if k != "defaults"} | {"steps": [', 'c114'),
     ('VH_M19i_song_sinh_bo_defaults_wf', 'wf2 = wf | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'wf2 = {k: v for k, v in wf.items() if k != "defaults"} | {"jobs": wf["jobs"] | {khoa: jy | {"steps": [', 'c114'),
+    ('VH_M5c_thu_tach_dong_unicode', 'ung_vh.append((j, dv[:-1] if dv[-1] == "" else dv, wfd,', 'ung_vh.append((j, dong, wfd,', 'c98'),
+    ('VH_M5d_dong_khop_tach_dong_unicode', 'byte.decode().split("\\n")[:-1] if re.fullmatch', 'byte.decode().splitlines() if re.fullmatch', 'c98'),
+    ('VH_M6b_dong_khop_khong_loc', '[:-1] if re.fullmatch(muc["dau_duong"], x)])', '[:-1]])', 'c98'),
+    ('VH_M8i_conclusion_failure_vuot_status', 'if s.get("status") != "completed":', 'if s.get("status") != "completed" and s.get("conclusion") != "failure":', 'c100'),
+    ('VH_M8j_conclusion_skipped_vuot_status', 'if s.get("status") != "completed":', 'if s.get("status") != "completed" and s.get("conclusion") != "skipped":', 'c100'),
+    ('VH_M11f_suy_rc_bo_job_cancelled', '    if xac_thuc:   # bước REST', '    if xac_thuc and job.get("conclusion") != "cancelled":   # bước REST', 'c100'),
+    ('VH_M5e_dong_khop_yaml_gap_dong', 'dong_khop=[_ChuoiNguyenVan(x) for x in', 'dong_khop=[x for x in', 'c98'),
 )
 TU_KIEM = (   # (tên, gốc, thay, ca đích, hạng mong đợi)
     ("vo_can_AttributeError_qua_except_doi_kieu", "def than(dong):\n",
@@ -4552,12 +4559,12 @@ VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `rep
     'VH_M4a_bo_cong_ghep_dinh_vi': ('c108.2.0', "(('passed', None), 2, 3)"),
     'VH_M4b_bo_ghep_tren_nhom_da_cat': ('c107.1', "(2, 2, [False, True], [False, True], [False, False], 1, True, True, [('canh', 1)], [True, True, True])"),
     'VH_M5_bo_cua_so_payload': ('c97.1', "('passed', None)"),
-    'VH_M6_cat_o_nhom_bat_ky': ('c98.1', "('passed', 1)"),
+    'VH_M6_cat_o_nhom_bat_ky': ('c98.1', "('passed', 1, 1)"),
     'VH_M7_bo_dem_bien': ('c99.1', "('passed', None)"),
     'VH_M8a_bo_skipped': ('c100.1', "(12, 'failed', 'buoc_khong_success')"),
     'VH_M8b_bo_chot_buoc': ('c100.3', "(0, 'passed', None)"),
     'VH_M8b2_chot_buoc_sau_log': ('c100.4', "(0, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay')"),
-    'VH_M8c_bo_chot_job_loi': ('c100.5', "(12, 'not_measured', 'job_khong_success', 0)"),
+    'VH_M8c_bo_chot_job_loi': ('c100.5.0', "(12, 'not_measured', 'job_khong_success', 0)"),
     'VH_M8c2_bo_chot_job_chua_ket_luan': ('c100.6', "(0, 'passed', None, 0)"),
     'VH_M8c3_job_loi_sau_log': ('c100.8', "(12, 'not_measured', 'a_so_nhom_khac_so_buoc_rest_chay', None)"),
     'VH_M8d_bo_chot_status': ('c100.7', "('failed', 'buoc_khong_success')"),
@@ -4569,7 +4576,7 @@ VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `rep
     'VH_M11_khong_doc_trang_thai': ('c103.1', "(0, 'passed', None, 0)"),
     'VH_M11b_payload_rong_mot_lf': ('c103.2', "b'\\n'"),
     'VH_M11c_suy_rc_chi_khi_passed': ('c103.1', "(12, 'failed', 'thieu_dau_duong', None)"),
-    'VH_M11d_suy_rc_phu_thuoc_job': ('c100.5', "(12, 'failed', 'job_khong_success', None)"),
+    'VH_M11d_suy_rc_phu_thuoc_job': ('c100.5.0', "(12, 'failed', 'job_khong_success', None)"),
     'VH_M12a_luon_ghi_khoi': ('c104.1', '(False, False, False)'),
     'VH_M12b_nhan_co_le': ('c104.2.0', '0'),
     'VH_M12c_cli_ghi_them_vao_provenance': ('c104.1', '(True, True, False)'),
@@ -4609,6 +4616,13 @@ VH_DAU_GIET = {   # tên đột biến → (thẻ chốt phải giết nó, `rep
     'VH_M8h_bac6_truoc_bac5': ('c114.1.2', "(12, 'failed', 'thieu_dau_duong', 0)"),
     'VH_M19h_song_sinh_bo_defaults_job': ('c114.2.0', "('passed', None, 0)"),
     'VH_M19i_song_sinh_bo_defaults_wf': ('c114.2.1', "('passed', None, 0)"),
+    'VH_M5c_thu_tach_dong_unicode': ('c98.3.0', "('not_measured', 'payload_dong_khong_timestamp', False, False)"),
+    'VH_M5d_dong_khop_tach_dong_unicode': ('c98.3.0', "('passed', None, True, False)"),
+    'VH_M6b_dong_khop_khong_loc': ('c98.1', "('passed', 6, 6)"),
+    'VH_M8i_conclusion_failure_vuot_status': ('c100.11.0', "(12, 'failed', 'buoc_khong_success')"),
+    'VH_M8j_conclusion_skipped_vuot_status': ('c100.11.1', "(0, 'skipped', None)"),
+    'VH_M11f_suy_rc_bo_job_cancelled': ('c100.5.1', "(12, 'failed', 'job_khong_success', None)"),
+    'VH_M5e_dong_khop_yaml_gap_dong': ('c98.3.0', "('passed', None, True, False)"),
 }
 
 @ca
@@ -4670,8 +4684,14 @@ def c98_vh_nhom_con():   # N6
     pl = (VH_JSON[0], "##[group]chi tiet", "x", "##[endgroup]", VH_JSON[1], VH_JSON[2])
     r = vh([vh_nhom(pl=pl)])
     vh_chot(r.kq["trang_thai"] == "passed" and r.kq["payload"]["so_dong"] == 6 and r.kq["payload"]["so_nhom_con"] == 1
-            and r.byte == "".join(x + "\n" for x in pl).encode(), "c98.1", "N6 nhóm con không cắt vùng",
-            (r.kq["trang_thai"], r.kq["payload"] and r.kq["payload"]["so_dong"]))
+            and r.byte == "".join(x + "\n" for x in pl).encode() and r.kq["dong_khop"] == list(VH_JSON), "c98.1",
+            "N6 nhóm con không cắt vùng; `dong_khop` chỉ gồm dòng khớp dấu dương (R6-F2)",
+            (r.kq["trang_thai"], r.kq["payload"] and r.kq["payload"]["so_dong"], len(r.kq["dong_khop"])))
+    for k, ky_tu in enumerate((chr(0x85), chr(0x2028), chr(0x2029))):   # R6-F1: ký tự tách dòng Unicode TRONG một dòng JSON
+        dong = json.dumps(json.loads(VH_JSON[0]) | {"ma": "một" + ky_tu + "hai"}, ensure_ascii=False)
+        r = vh([vh_nhom(pl=(dong,))])
+        thuc = (r.kq["trang_thai"], r.kq["ly_do"], r.byte == (dong + "\n").encode(), r.kq["dong_khop"] == [dong])
+        vh_chot(thuc == ("passed", None, True, True), f"c98.3.{k}", f"N6 U+{ord(ky_tu):04X} trong dòng JSON không tách dòng", thuc)
     kq = vh_tt([vh_nhom(pl=(VH_JSON[0], "##[group]Run y", VH_JSON[1]))])
     vh_chot(kq == ("not_measured", "a_so_nhom_khac_so_buoc_rest_chay"), "c98.2", "N6 `##[group]Run` giả trong payload", kq)
 
@@ -4698,9 +4718,10 @@ def c100_vh_ket_luan():   # N8
             "c100.3", "N8(b) bước failure, job success", (r.rc, r.kq["trang_thai"], r.kq["ly_do"]))
     r = vh([], buoc_yaml=vh_buoc(), buoc_rest={"conclusion": "failure"})
     vh_chot((r.rc, r.kq["trang_thai"]) == (12, "failed"), "c100.4", "N8(b') bước failure mà log thiếu nhóm vẫn failed", (r.rc, r.kq["trang_thai"], r.kq["ly_do"]))
-    r = vh(jk={"conclusion": "failure"})
-    thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
-    vh_chot(thuc == (12, "failed", "job_khong_success", 0), "c100.5", "N8(c) job failure; lời suy rc của BƯỚC vẫn có (R3-F4)", thuc)
+    for k, loi in enumerate(("failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale")):   # R6-F4: trọn `LOI_JOB`
+        r = vh(jk={"conclusion": loi})
+        thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
+        vh_chot(thuc == (12, "failed", "job_khong_success", 0), f"c100.5.{k}", f"N8(c) job {loi}; lời suy rc của BƯỚC vẫn có", thuc)
     r = vh([], buoc_yaml=vh_buoc(), jk={"conclusion": "failure"})
     thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"], r.kq["rc_suy_tu_conclusion"])
     vh_chot(thuc == (12, "failed", "job_khong_success", None), "c100.8", "N8(c'') job failure mà log thiếu nhóm vẫn failed (R3-F3)", thuc)
@@ -4713,6 +4734,10 @@ def c100_vh_ket_luan():   # N8
     r = vh(buoc_rest={"status": "in_progress", "conclusion": None})
     vh_chot((r.kq["trang_thai"], r.kq["ly_do"]) == ("not_measured", "buoc_chua_xong"), "c100.7", "N8(d) bước chưa xong", (r.kq["trang_thai"], r.kq["ly_do"]))
     vh_chot(vh_dem(r.out) == nen + 1, "c100.9", "N8(d) not_measured cộng 1 vào NOT_MEASURED (D8)", vh_dem(r.out) - nen)
+    for k, kl in enumerate(("failure", "skipped")):   # R6-F3: trong bậc 2, `status` chưa xong thắng `conclusion`
+        r = vh(buoc_rest={"status": "in_progress", "conclusion": kl})
+        thuc = (r.rc, r.kq["trang_thai"], r.kq["ly_do"])
+        vh_chot(thuc == (0, "not_measured", "buoc_chua_xong"), f"c100.11.{k}", f"N8(d) bước chưa xong mà conclusion {kl}", thuc)
 
 @ca
 def c101_vh_buoc_khong_duy_nhat():   # N9

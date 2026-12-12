@@ -66,6 +66,7 @@ FAST = "needs.chuan-bi.outputs.che_do != 'duong_nhanh'"
 NHANH = "needs.chuan-bi.outputs.che_do == 'duong_nhanh'"
 DUOI_LOG = "vi diff chi gom ops/{land,leases,reviews,specs}/**"
 BAT_BUOC = ("gate", "gate-ops", "gate-packet-loop")
+BUOC_STAGE_PACKET_LOOP = "Chuẩn bị parser packet-loop từ artifact đã ghim"
 N_MANH_PACKET_LOOP, DUONG_MANH = 16, ".claude/dev/packet_loop_test_manh.py"   # wp1343: LUAT cua bo test, khong doc tu ci.yml
 # wp1113 (dac ta CI-LAN-LUU-TRU r1, A7): LUAT la danh sach CHO PHEP, khong phai danh sach bo. Trong sau job duoi, buoc NGOAI
 # tap nay (va ngoai cac buoc chi chay o duong nhanh) phai mang `if:` co ve FAST noi `&&` o muc ngoai cung. Buoc moi them vao
@@ -2829,6 +2830,7 @@ KHUNG_BUOC = {
         ('cài shellcheck cho G5 (cài xong đo lại)', {'shell': 'bash'}),
         ('cài rg cho G5 (cài xong đo lại)', {'shell': 'bash'}),
         ('G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6', {'shell': 'bash'}),
+        (BUOC_STAGE_PACKET_LOOP, {'shell': 'bash'}),
         ('packet-loop selftest', {'shell': 'bash', 'env': {'PACKET_LOOP_MANH': '${{ matrix.manh }}/%d' % N_MANH_PACKET_LOOP, 'PACKET_LOOP_RA': 'manh/manh-${{ matrix.manh }}.json'}}),
         ('actions/upload-artifact@v4', {'uses': 'actions/upload-artifact@v4', 'with': {'name': 'gate-packet-loop-manh-${{ matrix.os }}-${{ matrix.manh }}', 'path': 'manh/manh-${{ matrix.manh }}.json', 'if-no-files-found': 'error'}}),
     ],
@@ -2894,6 +2896,12 @@ def y13_khoa_topology_cua_ci_yml_ngoai_than_run():
         thuc = [(b.get("name") or b.get("uses"), {k: v for k, v in b.items() if k not in ("run", "name")}) for b in cau.get("steps") or []]
         bang(thuc == KHUNG_BUOC[j], f"{j}: danh sach/thu tu/khoa cua buoc lech khung; buoc dau tien lech: "
              f"{next((i for i, (a, b2) in enumerate(zip(thuc, KHUNG_BUOC[j])) if a != b2), min(len(thuc), len(KHUNG_BUOC[j])))}")
+    bang(tim_buoc(wf, 'gate-packet-loop-manh', BUOC_STAGE_PACKET_LOOP).get('run') == (
+        'python .claude/dev/packet_loop_markdown_stage.py fetch-ci "$RUNNER_TEMP/packet-loop-parser-artifacts"\n'
+        'python .claude/dev/packet_loop_markdown_stage.py stage "$RUNNER_TEMP/packet-loop-parser-artifacts" '
+        '"$RUNNER_TEMP/packet-loop-parser-stage"\n'
+        'echo "PACKET_LOOP_MARKDOWN_STAGE=$RUNNER_TEMP/packet-loop-parser-stage" >> "$GITHUB_ENV"\n'
+    ), "gate-packet-loop-manh: than run cua buoc staging lech nguyen van da khoa")
 
 
 # LUAT (luot 5, lop chot-yaml): THAN `run:` cua MOI buoc DO PACKET NAY THEM duoc khoa NGUYEN VAN. Truoc do y09 chi doi dong goi test

@@ -1,0 +1,54 @@
+{
+  "comrak_source": {
+    "provenance": "internal build from patched upstream source",
+    "upstream_repository": "https://github.com/kivikakk/comrak",
+    "upstream_tag": "v1.4.0",
+    "source_archive_sha256": "3987c0f16bd07f5dc1aaf7744f8a2190e2320892070dcd03f2c130dc51fc7129",
+    "patch": "comrak-wp1663-reference-normalization.patch",
+    "patch_sha256": "10e2611570112bc4e66b2e36edf75562011f262ffb9e859814d55f56486e5f01",
+    "cargo_lock_sha256": "31ae72dbf5372ec2c77ab237e13170084b3a12a2bbd94d204efe8bd0bf9c5d27"
+  },
+  "packages": {
+    "parse5": {
+      "version": "7.3.0", "license": "MIT",
+      "url": "https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz",
+      "sha256": "9316ca7af41da9e85071b62b9605aa0a6aaeb0463f833c29e7a331e7898f0420",
+      "tree_sha256": "e23f0ed0c3f34d04a90f6376f77cf910e1929ecb8d40fbdfcc17aadf51eec24f"
+    },
+    "entities": {
+      "version": "6.0.1", "license": "BSD-2-Clause",
+      "url": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",
+      "sha256": "a4de957ab0852f6c91eae59a6000ced5a25a04f0b6e1c3062fbad732a6b5479d",
+      "tree_sha256": "14724f1ed0b5e4e4f6170da86fee98cbc0436fd84764339ca62e8248cf17c3c7"
+    }
+  },
+  "runtime": {
+    "Linux-x64": {
+      "comrak": {
+        "version": "1.4.0", "license": "BSD-2-Clause",
+        "target": "x86_64-unknown-linux-musl",
+        "url": "https://github.com/ducthangho/tra-luat/releases/download/wp1663-comrak-r13/comrak-1.4.0-wp1663-linux-x64",
+        "sha256": "da0b01c93e6cf714f3ce7724b75a2f883d046549e95381de9385485c287b2983"
+      },
+      "node": {
+        "version": "24.19.0", "license": "MIT and bundled notices",
+        "url": "https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz",
+        "sha256": "14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647",
+        "executable_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+      }
+    },
+    "Windows-x64": {
+      "comrak": {
+        "version": "1.4.0", "license": "BSD-2-Clause",
+        "target": "x86_64-pc-windows-gnu",
+        "url": "https://github.com/ducthangho/tra-luat/releases/download/wp1663-comrak-r13/comrak-1.4.0-wp1663-windows-x64.exe",
+        "sha256": "3369e8ad6d6cb3153c6e149c5994f1506cc152b1d61ccd50267c3742d3e025e8"
+      },
+      "node": {
+        "version": "24.19.0", "license": "MIT and bundled notices",
+        "url": "https://nodejs.org/dist/v24.19.0/win-x64/node.exe",
+        "sha256": "3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237"
+      }
+    }
+  }
+}

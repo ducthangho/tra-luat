@@ -63,6 +63,31 @@ theo `ADR-0057`/`0058`/`0059` (khoá, kiểm tải, cô lập, sổ đo). Lượ
 - (b) tập test ID đỏ trên ứng viên nằm trong tập đỏ trên nền.
 - (c) ca đỏ thuộc tệp trong write set ⇒ chủ kho quyết.
 
+**Chuẩn bị biên nhận Windows theo từng ID (WP1663).** K6 giữ đường kiểm hiện hành cho tới thay đổi activation
+được duyệt riêng. M3(a) vẫn yêu cầu đo trọn tập bắt buộc trên cả nền và ứng viên trong cùng lệnh Windows.
+Selftest ngoại tuyến của validator chuẩn bị chỉ đo hợp đồng, không cấp biên nhận Windows.
+
+- Hợp đồng `dual-run-v1` dùng chung với #1641 ghim manifest trong blob spec đã xác thực, chạy role `base` rồi
+  `candidate` trên cùng máy, invocation và khóa. M4 phải được xác minh trước khi đo. Mỗi role có đúng tập ID
+  `common`. RC từng subprocess phải khớp các hàng thuộc role và subprocess đó. Bản ghi giữ nguyên digest theo
+  từng cặp role và test ID. Hai trường authority của receipt phải là null.
+- Admission do chủ kho cá nhân canonical xác nhận operator, auditor độc lập và host. Measurement và archive
+  do operator công bố. K6 strict chỉ đọc repo và ba comment theo ID qua HTTPS canonical, kiểm metadata
+  và băm nguyên byte UTF-8 sau giải mã. Mỗi GET có hạn 10 giây và trần 1 MiB body identity. K6 kiểm khóa qua
+  host, invocation và digest được archive ràng buộc. Auditor M8 đối chiếu thêm bytes log gốc.
+- Activation riêng duyệt mốc first-parent và đóng tập legacy theo tuple và raw blob của lease canonical.
+  M10 xác minh ADR trên lịch sử canonical đầy đủ. Dòng marker hợp lệ đầu tiên trong ADR đã land chọn mốc
+  chuyển. Mọi trạng thái ADR sau mốc phải giữ marker đó. Candidate không chọn route. Sau mốc, legacy chỉ áp
+  cho lease thuộc tập đóng. Lỗi strict chặn. Kiểm tác nghiệp dùng validator từ canonical đã xác thực.
+- Toolchain chuẩn bị ghim Comrak 1.4.0, Parse5 7.3.0, entities 6.0.1 và Node 24.19.0 cho Linux và Windows x64.
+  Stage kiểm băm artifact cục bộ ở cây riêng ngoài checkout. Cổng kiểm lại inventory và chạy parser ngoại tuyến.
+  Strict dùng cùng vị trí byte nguồn cho manifest, M10, activation, K1 và khai báo Windows. Phân loại dòng thêm
+  vẫn đọc hunk Git đã xác minh. Trước activation, lịch sử ADR canonical không mang marker đủ điều kiện xét legacy
+  sau khi đọc hết lịch sử và kiểm Git. Blob có marker đòi parser hợp lệ. Quyền activation cần quyết định riêng.
+- Strict kiểm M3(a) và M3(b), sau đó chặn nếu ứng viên còn ca đỏ. K6 giữ kết quả thô để chủ kho xét
+  M3(c) độc lập trên exact head. Extension cho suite mới, activation và danh sách lease grandfather
+  thuộc các lượt duyệt riêng. J4 và các điều kiện audit tiếp tục áp dụng.
+
 Máy không `Online` trong `list_devices`: hết hạn báo thì báo chủ kho; hết hạn chờ thì packet sang `blocked` (hai hạn
 ở mục *Tham số*). Không tự miễn. Với packet áp ADR này, điều này thay câu "máy offline thì vế này không áp" của
 `ADR-0057` §2.

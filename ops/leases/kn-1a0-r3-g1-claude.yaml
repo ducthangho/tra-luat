@@ -24,8 +24,8 @@ recorder_is_dispatcher: false
 leased_at_utc: '2026-12-12T12:39:41Z'
 heartbeat_at: '2026-12-12T12:39:41Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-12T18:39:41Z'
-lease_expires_at_utc: '2026-12-12T18:39:41Z'
+lease_until: '2026-12-12T16:57:31Z'
+lease_expires_at_utc: '2026-12-12T16:57:31Z'
 role: executor
 provider: anthropic_claude
 executor: claude

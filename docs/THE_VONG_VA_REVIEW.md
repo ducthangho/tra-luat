@@ -5,7 +5,7 @@ Luật nằm ở `docs/PROTOCOL_DA_PHIEN.md` và ADR ghi cạnh từng bước; 
 Thẻ không chép con số trần nào: số chỉ ở nguồn. Đọc lại thẻ sau mỗi lần nén ngữ cảnh.
 
 ## A. ADR dễ quên nhất, vì cổng của chúng chỉ chặn lúc merge hoặc chưa có cổng
-- `ADR-0060`: điều kiện merge, push một lần chính, giữ draft. Mặc định cho mọi packet chưa merge (`ADR-0062` N1).
+- `ADR-0060`: điều kiện merge, push theo M5, giữ draft. Mặc định cho mọi packet chưa merge (`ADR-0062` N1).
 - `ADR-0068`: review theo lớp cho MỌI lượt review, kể cả review đặc tả và kế hoạch.
 - `ADR-0067`: chỉ hỏi chủ kho ở E1 tới E5; việc khác tự quyết và ghi sổ `uy_quyen_quyet_dinh.v1`.
 - `ADR-0055` (cùng `ADR-0052`): trần lời gọi Codex do dòng khai của đặc tả chọn; đếm TRƯỚC mỗi lời gọi.
@@ -30,8 +30,8 @@ hết quota 0024; hết lượt Codex hay chạm trần vòng 0037; đảo vai 0
    kể cả lượt approve. Nguồn: `ADR-0068` Q1, PROTOCOL §8.3.
 8. Từ lượt hai: mục `ĐỐI CHIẾU LƯỢT TRƯỚC` xếp TỪNG finding cũ vào đúng bốn nhãn của PROTOCOL §8, có bằng chứng
    reviewer tự đo, rồi mới kết luận.
-9. Vá theo lớp, không vá từng biểu hiện. Trong vòng vá chạy gate nhắm đích; evidence đầy đủ chỉ tái dùng khi mọi
-   identity khớp. Nguồn: `ADR-0068` Q1 mục 5, PROTOCOL §10.1.
+9. Vá theo lớp; vá riêng từng biểu hiện chỉ khi verdict ghi lý do cơ chế. Trong vòng vá chạy gate nhắm đích; evidence
+   đầy đủ chỉ tái dùng khi mọi identity khớp. Nguồn: `ADR-0068` Q1 mục 5, PROTOCOL §8.3, §10.1.
 10. Tiếp tục hay dừng: xét ĐỦ các điều kiện dừng và các trần độc lập của PROTOCOL §12, trần nào chạm trước thì
     thắng. Lượt Codex sau lượt đầu phải có lý do (`ADR-0052`). Đổi revision hay cắt phạm vi không xoá lịch sử lớp.
 11. Một lớp xuất hiện ở ba lượt review khác nhau: DỪNG vá, xét lại cách làm, ghi sổ `loai: xet_lai_cach_lam`.
@@ -45,9 +45,9 @@ hết quota 0024; hết lượt Codex hay chạm trần vòng 0037; đảo vai 0
 14. Severity và P3 còn mở: `ADR-0060` M1, đọc cùng mục *Thay những gì* của `ADR-0067`.
 15. Windows: phân loại theo ĐÚNG THỨ TỰ các bước của `ADR-0060` M3, dừng ở bước đầu tiên khớp. Bước `required`
     xét TRƯỚC bước miễn tài liệu, nên đừng miễn chỉ vì tệp nằm trong `docs/`. `full_mutant_audit`: M9.
-16. Duyệt merge: chủ kho duyệt một lần neo SHA (M7). Tự merge chỉ khi hàng *Duyệt merge* trong bảng chuyển tiếp
+16. Duyệt merge: chủ kho duyệt neo đúng SHA (M7). Tự merge chỉ khi hàng *Duyệt merge* trong bảng chuyển tiếp
     của `ADR-0067` đã có hiệu lực và đủ QĐ3, QĐ4; chưa thì không tự merge.
-17. Máy kiểm: `python .claude/dev/packet_loop.py kiem-merge` trước merge, `kiem-dong-wp` trước khi đóng WP.
+17. Máy kiểm: `python .claude/dev/packet_loop.py kiem-merge` trước merge, `kiem-dong-wp` trước khi đóng WP (`ADR-0060` M11).
 18. Sau merge: bản ghi hoàn tất đủ trường của `ADR-0060` M8 lên Issue, đọc lại khớp, CI master, nhả lease.
     Bản ghi ấy là điểm cuối: không review, không mở PR cho nó.
 

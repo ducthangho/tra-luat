@@ -11915,15 +11915,19 @@ def _r1547_mong(duong):
     return p.stdout.strip()
 
 
-def _r1547_chay(s, shim_tu, lenh=None, che_sleep=False):
+def _r1547_chay(s, shim_tu, lenh=None, che_sleep=False, sleep_tep=False):
     """wp1674 M1: `sleep` giả là HÀM export (`BASH_FUNC_sleep%%`), không phải tệp `dau/sleep`: `Git\\bin\\bash.exe`
     (git-wrapper) chèn `/ucrt64/bin:/usr/bin` lên ĐẦU PATH nên `/usr/bin/sleep` thật che tệp giả (CI Windows đỏ từ
     04-12-2026, `sleep=[]`). Hàm thắng mọi mục PATH. `che_sleep`: đặt một `sleep` KHÁC (không ghi nhật ký, thoát 0)
-    TRƯỚC `dau/` — mô phỏng wrapper trên mọi nền (ca `r1674_*`)."""
+    TRƯỚC `dau/` — mô phỏng wrapper trên mọi nền (ca `r1674_*`). `sleep_tep`: CHỈ cho vế đối chứng của ca ấy — dùng
+    fixture cũ (tệp `dau/sleep`, không hàm) để đo rằng thư mục che thật sự đứng trước `dau/`."""
     q = shlex.quote
     dem, shim, ngu = s / "choco.dem", s / "shim", s / "sleep.log"
-    env_r = {"CAI_CONG_CU_CHO_GIAY": "2"}
-    env_r["BASH_FUNC_sleep%%"] = f'() {{ echo "$1" >> {q(str(ngu))}; }}'
+    env_r, uv = {"CAI_CONG_CU_CHO_GIAY": "2"}, {}
+    if sleep_tep:
+        uv[str(s / "dau" / "sleep")] = f'echo "$1" >> {q(str(ngu))}'
+    else:
+        env_r["BASH_FUNC_sleep%%"] = f'() {{ echo "$1" >> {q(str(ngu))}; }}'
     che = []
     if che_sleep:
         che = [s / "che"]; che[0].mkdir()
@@ -11934,7 +11938,7 @@ def _r1547_chay(s, shim_tu, lenh=None, che_sleep=False):
              f'cp {q(str(s / "rg-tot"))} {q(str(shim / "rg"))}; chmod +x {q(str(shim / "rg"))}; fi; exit 0')
     lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
     p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
-                                      env_them=env_r, path_truoc=che, ung_vien={str(s / "dau" / "choco"): choco})
+                                      env_them=env_r, path_truoc=che, ung_vien={str(s / "dau" / "choco"): choco, **uv})
     return p, gp, shim, (ngu.read_text().split() if ngu.exists() else [])
 
 
@@ -12007,11 +12011,16 @@ def r1547_khong_choco_khong_apt_khong_thu_lai():
 def r1674_sleep_gia_khong_bi_path_che():
     """wp1674 M2: một `sleep` KHÁC đứng TRƯỚC `dau/` trên PATH (như git-wrapper chèn `/usr/bin`) không được che `sleep`
     giả ⇒ cùng hành vi N1 của r1547: rc 0, DAT, $GITHUB_PATH = shim, nhật ký sleep = ["2"]. Chạy mọi nền. ĐỎ trên nền
-    2253fd2 (fixture tệp `dau/sleep`) với `sleep=[]`."""
+    2253fd2 (fixture tệp `dau/sleep`) với `sleep=[]`. Đối chứng (Codex lượt mã 1, F2): cùng thư mục che với fixture
+    TỆP cũ PHẢI ra `sleep=[]` — tức thư mục che thật sự đứng trước `dau/`; bỏ hay đảo `path_truoc` thì vế này đỏ."""
     _wp802_rg_yaml()
     with San() as s:
+        p, _gp, _shim, ngu = _r1547_chay(s, shim_tu=2, che_sleep=True, sleep_tep=True)
+        bang((s / "dau" / "sleep").is_file() and ngu == [],
+             f"KHONG DO DUOC: sleep che khong dung truoc dau/ (fixture tep khong bi che): rc={p.returncode} "
+             f"sleep={ngu} {p.stderr[-300:]}")
+    with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=2, che_sleep=True)
-        bang((s / "che" / "sleep").is_file(), "KHONG DO DUOC: khong dung duoc sleep che")
         bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
              f"sleep gia bi PATH che: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
 
@@ -19043,7 +19052,7 @@ DOT_BIEN_HARNESS = [
     ("wp1336_oracle_bool_bang_so", ('if isinstance(a, bool) or isinstance(b, bool): return a is b', 'pass'), ["r1336_oracle_stdlib_khop_ngu_nghia_validator_that"]),
     ("wp1336_oracle_integer_bo_so_thuc", ('(isinstance(x, int) or (isinstance(x, float) and x.is_integer()))', 'isinstance(x, int)'), ["r1336_oracle_stdlib_khop_ngu_nghia_validator_that"]),
     # wp1674 M3: gỡ hàm `sleep` giả ⇒ `sleep` thật chạy, nhật ký rỗng; không còn tệp `dau/sleep` song song để đỡ.
-    ("wp1674_bo_ham_sleep", ('    env_r["BASH_FUNC_sleep%%"] = ', '    env_r["R1674_KHONG_HAM_SLEEP"] = '),
+    ("wp1674_bo_ham_sleep", ('        env_r["BASH_FUNC_sleep%%"] = ', '        env_r["R1674_KHONG_HAM_SLEEP"] = '),
      ["r1674_sleep_gia_khong_bi_path_che", "r1547_choco_khong_shim_roi_thu_lai_duoc",
       "r1547_choco_luon_khong_shim_het_tran"]),
 ]
@@ -19309,7 +19318,9 @@ def _dung_cay_harness(goc_cay, ma_test, ma_launcher):
     shutil.copy2(Path(__file__).with_name(RUNNER_TEN), dev / RUNNER_TEN)
     shutil.copytree(LAUNCHER.parents[1] / "hooks", goc_cay / ".claude" / "hooks")
     (goc_cay / "ops").mkdir()
-    shutil.copy2(LAUNCHER.parents[2] / "ops" / "bash_nen.py", goc_cay / "ops")
+    # wp1674 (Codex lượt mã 1, F1): ca đích chạy `_wp868_chay` cần đủ bộ cài của nó, không chỉ `bash_nen.py`.
+    for ten in ("bash_nen.py", "cong_cu.py", "cong_cu.yaml", "cai_cong_cu.sh"):
+        shutil.copy2(LAUNCHER.parents[2] / "ops" / ten, goc_cay / "ops")
     return dev
 
 

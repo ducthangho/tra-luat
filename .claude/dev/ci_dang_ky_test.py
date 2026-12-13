@@ -2295,7 +2295,7 @@ def bang_duong_k5_1521(t, windows, tm="ops/specs/wp1460-r1/hop_dong"):
     cha_co_dinh = (".claude", ".claude/dev", ".github", ".github/workflows")
     goc_mode = (hd, *co_dinh, nhanh, tm, *cha_hd, *cha_co_dinh)
     symlink = (tm, *cha_hd, nhanh, hd, *co_dinh, *cha_co_dinh, ".", ".", tm + "/treo")
-    ds = {x: x for x in ("alias", "dich", "kho", "ngoai", "nong", "nhanh", "..", "hop_dong", "f", "khac.json", "crlf.py", "spy.py", "argv.jsonl")}
+    ds = {x: x for x in ("alias", "dich", "kho", "ngoai", "nong", "nhanh", "..", "hop_dong", "f", "khac.json", "crlf.py", "spy.py", "argv")}
     ds.update(tm=tm, hd=hd, nhanh_tm=nhanh, ma=co_dinh[0], ci=co_dinh[1], requirements=co_dinh[2], moi=tm + "/moi",
               doi_ten=tm + "/renamed.json", treo=tm + "/treo", tm_cha=tm + "/../hop_dong", hd_goc="ops/specs/wp1460-r1/hop_dong/f.json")
     ds.update((f"goc-mode-{i}", x) for i, x in enumerate(goc_mode))
@@ -2507,9 +2507,9 @@ def thu_k5_1521(t, thu_loi_link=False):
         if t == "duong-ngoai": tm = str(pathlib.Path(td, duong["hop_dong"])); pathlib.Path(tm).mkdir(); pathlib.Path(tm, duong["f"]).write_bytes(b"x")
         thu_muc = k / tm
         if t == "kho-cha": (k / duong["nhanh"]).mkdir(); k = k / duong["nhanh"] / duong[".."]  # thu_muc KHÔNG chứa .., chỉ kho chứa
-        spy, log = pathlib.Path(td, duong["spy.py"]), pathlib.Path(td, duong["argv.jsonl"])
+        spy, log = pathlib.Path(td, duong["spy.py"]), pathlib.Path(tempfile.mkdtemp(prefix=duong["argv"], dir=td))
         full = DAU_RA_LENH_KIEM.encode(); lines = full.splitlines(keepends=True); thuong = lines[0] + lines[-1]
-        spy.write_text("import sys,json,pathlib\na=sys.argv[1:]\nwith open(" + repr(str(log)) + ", 'a') as f: f.write(json.dumps(a)+'\\n')\nb=" + repr(full) + " if '--dot-bien' in a else " + repr(thuong)
+        spy.write_text("import sys,json,tempfile\na=sys.argv[1:]\nwith tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', delete=False, dir=" + ascii(str(log)) + ") as f: json.dump(a, f)\nb=" + repr(full) + " if '--dot-bien' in a else " + repr(thuong)
                        + "\nt=" + repr(t) + "\nbad=(t.startswith('full-') == ('--dot-bien' in a))\nsys.stdout.buffer.write(b.replace(b'\\n',b'\\r\\n') if bad and t.endswith('crlf') else b[:-1]+b'X' if bad and t.endswith('byte') else b)\nsys.exit(7 if bad and t in ('fixture-rc', 'full-rc') else 0)\n", encoding="utf-8")
         out, ps, popen, loi = io.StringIO(), [], subprocess.Popen, []
         def mo(*a, **kw):
@@ -2520,12 +2520,12 @@ def thu_k5_1521(t, thu_loi_link=False):
             if t == "duyet-loi": _DUYET_1460 = lambda *a, onerror=None, **kw: onerror(OSError("duyet")) if onerror else iter(())
             if t == "stat-loi": _LSTAT_1460 = lambda *a: (_ for _ in ()).throw(OSError("stat"))
             with contextlib.redirect_stdout(out):
-                ds = ca_lenh_kiem_1460(e, k, thu_muc, (sys.executable, str(spy)), chay, som=t.startswith("som-"), loi=loi, popen=mo)
-                r = [f() for f in ds.values()]
-        finally:
-            _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
+                r = [f() for f in ca_lenh_kiem_1460(e, k, thu_muc, (sys.executable, str(spy)), chay, som=t.startswith("som-"), loi=loi, popen=mo).values()]
+        finally: _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
         for proc in ps: proc.wait(timeout=60)
-        argv = [json.loads(x) for x in log.read_text().splitlines()]
+        argv = [json.loads(p.read_text(encoding="utf-8")) for p in log.iterdir()]
+        if sorted(argv, key=repr) != sorted((p.args[2:] for p in ps), key=repr): return False
+        if not all(a[:3] == ["-B", "-c", BOOT_LF_1460] and a[4:] in ([str(thu_muc)], [str(thu_muc), "--dot-bien"]) and pathlib.Path(a[3]).name == "lenh_kiem_hop_dong.py" for a in argv): return False
         skip = t in ("ngoai", "push", "criss-trung", "fixture-byte", "fixture-crlf", "fixture-rc", "som-bo", "goc-executable")
         def ky_vong(x, windows=os.name == "nt", link=k / duong["treo"]):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
             if t.startswith("symlink-") and type(x) is OSError and x.args == ("symlink",): return True
@@ -2556,7 +2556,7 @@ def thu_k5_1521(t, thu_loi_link=False):
             dest.mkdir()
             return not nhan()
         return (r[0] is (not t.startswith("fixture-")) and (r[1] is BO_QUA_1460 if skip else r[1] is (not t.startswith("full-")))
-                and sorted("--dot-bien" in x for x in argv) == ([False] if skip else [False, True])
+                and sorted(a[5:] for a in argv) == ([[]] if skip else [[], ["--dot-bien"]])
                 and out.getvalue() == (f"BỎ QUA wp1460-hop-dong-lenh-kiem-dot-bien: 4 tệp đầu vào trùng byte GỐC {goc[:7]}\n" if skip else ""))
 
 

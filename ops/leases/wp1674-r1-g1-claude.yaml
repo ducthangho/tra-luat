@@ -32,10 +32,10 @@ transport_ghi_chu: 'claude_code chi khai machine/local (packet_loop); phien thuc
 environment: remote
 operating_system: Linux
 shell: bash
-risk: normal
-review_class: normal
-effective_review_class: normal
-effective_review_class_ghi_chu: 'dac ta r1 muc 6: chi fixture test, khong quyen, khong workflow'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'Dac ta r1 muc 6 va Q7 ghi normal; cong lease_publish.py check tinh lop sensitive cho write set .claude/dev/** (CHAN [10] khi khai normal, do 2026-12-13T15:27Z). Lay lop CHAT HON cua cong: van Codex review theo lop, tran 150 dong cua dac ta van giu (chat hon tran sensitive ADR-0053).'
 assurance_target: cross_approved
 assurance_ghi_chu: 'Codex review offline doc lap theo lop (§8.3, ADR-0060 M2, ADR-0068 Q1) tren exact head; connector review dung commit truoc bo draft'
 reviewer: openai_codex

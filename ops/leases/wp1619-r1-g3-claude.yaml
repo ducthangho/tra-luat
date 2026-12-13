@@ -26,8 +26,8 @@ recorder_is_dispatcher: false
 leased_at_utc: '2026-12-13T03:24:30Z'
 heartbeat_at: '2026-12-13T03:24:30Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-13T15:24:30Z'
-lease_expires_at_utc: '2026-12-13T15:24:30Z'
+lease_until: '2026-12-13T04:51:33Z'
+lease_expires_at_utc: '2026-12-13T04:51:33Z'
 role: executor
 provider: anthropic_claude
 executor: claude
@@ -96,3 +96,13 @@ dieu_kien_dung:
 thay_the_cho: wp1619-r1-g2-claude
 han_12_gio_ly_do: 'Đo Windows M3 tuần tự khoảng 5 giờ 40 phút (lần g1), máy Windows bận tới khoảng 05:00Z; cộng Codex review và CI.'
 budget_ghi_chu_g3: 'Ngân sách đếm theo PR của packet, không cấp mới: lượt Codex và lần đẩy đã dùng dưới g2 trừ vào đây.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-13T15:24:30Z'
+  han_moi_utc: '2026-12-13T04:51:33Z'
+  chi_thi: 'https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7666011225'
+  chi_thi_nguyen_van: 'Chủ kho trên cuộc gọi thoại 2026-12-13T04:31:34Z: "hay là thôi mình chỉ kể thu hồi lease ừm, và nhả file thôi còn cứ để cho các cái phiên kia chạy đo tiếp"; xác nhận "đúng rồi" lúc 04:32:18Z cho câu hỏi thu hồi g3 và nhả hai tệp packet_loop.'
+  ly_do: 'Nhả write set theo lời chủ kho để gói khác (KN-1A1) có thể xin lease; KHÔNG phải land. Ứng viên 839cf9c chưa đẩy, chưa review. Phép đo Windows của phiên thi công vẫn chạy; đẩy kết quả cần lease mới.'
+  vi_sao_khong_dung_bia_mo: 'Không có lease kế nhiệm cho write set này lúc rút.'
+  vi_sao_han_moi_sau_push: 'Hạn mới đặt khoảng 15 phút sau lúc dựng commit để ops-publish-lease.yml còn thấy lease sống (tiền lệ d2e53fc).'
+  nguoi_rut: 'phiên Claude cấp lease wp1619 (thread của phiên điều phối)'
+  nghiem_thu: 'ai-dang-giu hai đường dẫn write set sau hạn mới phải ra NGƯỜI_GIỮ 0.'

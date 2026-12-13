@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1683",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "255a84157fc01c887472a6d509cba09cd2ca3442",
+  "luc": "2026-12-13T04:28:27Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "ops/reviews/wp1683-ma-2-codex/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "R2-F1",
+      "class_slug": "chu-thich-khoi-phuc-vuot-bao-dam",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khoi-phuc-moi-truong-thieu-khi-loi-ghi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chu-thich-khoi-phuc-vuot-bao-dam",
+      "finding_ids": [
+        "R2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "R1-F1",
+      "class_slug": "khoi-phuc-moi-truong-thieu-khi-loi-ghi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy lại nguyên đoạn Python luot-1/VERDICT.md dòng 44–70 trên fd16ac6 và 255a841. Mỗi wx05 có lỗi trả rc 4. Trên 255a841, lỗi đặt từng biến để lệch 0/3 biến cả ba lần, wc17 đều rc 0. Lỗi trả từng biến chỉ còn chính biến bị từ chối. Sau lỗi đặt GIT_DIR, m37 đổi từ HONG trên ca gốc rc 4 sang GIET đúng a102 với rc gốc 0, đột biến 3. Đo thêm 135 ca thường/lỗi băm, 324 lỗi ghi đơn và 8 lỗi trả nhiều biến, không bỏ qua biến khác. R2-F1 chỉ liên quan đến chú thích ở dòng 2635."
+    }
+  ]
+}

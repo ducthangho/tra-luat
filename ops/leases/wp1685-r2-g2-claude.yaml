@@ -118,3 +118,4 @@ editable_from_replay:
 - .claude/dev/packet_loop_markdown.py
 - .claude/dev/packet_loop_test.py
 design_review: https://github.com/ducthangho/tra-luat/issues/1685#issuecomment-7657442902
+da_bi_thay_the: wp1685-r2-g3-claude

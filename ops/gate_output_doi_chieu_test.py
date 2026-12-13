@@ -2569,6 +2569,81 @@ def wx02_v4_kiem_moi_tep():
         bang(vp == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ten_v3}"], vp)
 
 
+# wp1683 (đặc tả r2, sha256 1473abec…): băm tệp ĐƯỢC GHIM trên cây đang chạy phải thuộc danh sách cho phép, để lần đổi
+# collector hay bộ sinh sau ĐỎ trước merge (lớp `allowlist-ghim-bam-tep-khac-khong-canh-head`).
+C_PHU_HEAD = "7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac"   # ops/ci_provenance.py tại 32fda8a
+
+
+def bam_byte(p):
+    """M4: sha256 của BYTE trên đĩa — không lớp văn bản (EOL), không git, không tiến trình con. Không đọc được ⇒ ĐỎ."""
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    except OSError as e:
+        raise TinHieuChotCa(f"KHÔNG ĐO ĐƯỢC {p}: {e}") from e
+
+
+def _thuoc_phu(m, h):
+    return h in m.BO_SINH_V4_PHU
+
+
+def _thuoc_sinh_v4(m, h):
+    return m.BO_SINH.get(h) == "v4"
+
+
+TEP_GHIM = (("ci_provenance.py", _thuoc_phu), ("danh_gia_gate.py", _thuoc_sinh_v4))
+
+
+def _tra_bien(k, v):
+    if v is None:
+        os.environ.pop(k, None)
+    else:
+        os.environ[k] = v
+
+
+@ca
+def wx03_bam_phu_head():
+    h = bam_byte(ROOT / "ops" / "ci_provenance.py")
+    bang(_thuoc_phu(G(), h), f"sha256 ops/ci_provenance.py = {h} không thuộc BO_SINH_V4_PHU: đổi collector thì thêm băm")
+
+
+@ca
+def wx04_bam_sinh_head():
+    h = bam_byte(ROOT / "ops" / "danh_gia_gate.py")
+    bang(_thuoc_sinh_v4(G(), h), f"sha256 ops/danh_gia_gate.py = {h} không là khoá v4 của BO_SINH: đổi bộ sinh thì thêm băm")
+
+
+@ca
+def wx05_bam_byte_nguyen_trang():
+    """Tự kiểm hợp đồng M4 của `bam_byte` trên ma trận LF/CRLF, trong thư mục tạm không `.git`, PATH rỗng, GIT_DIR trỏ chỗ không có."""
+    m = G()
+    goc_tam = Path(tam()).resolve()
+    for ten, thuoc in TEP_GHIM:
+        try:
+            lf = (ROOT / "ops" / ten).read_bytes()
+        except OSError as e:
+            raise TinHieuChotCa(f"KHÔNG ĐO ĐƯỢC fixture {ten}: {e}") from e
+        bang(b"\n" in lf and b"\r" not in lf, f"fixture {ten} không phải LF thuần")
+        crlf = lf.replace(b"\n", b"\r\n")
+        with tam_rieng(), tempfile.TemporaryDirectory(prefix="godc_bam_") as tmp:
+            t = Path(tmp).resolve()
+            bang(goc_tam in (t, *t.parents), f"thư mục tạm {t} nằm ngoài gốc tạm {goc_tam}")
+            duong = [t, *[d for d in t.parents if d == goc_tam or goc_tam in d.parents]]
+            bang(not any((d / ".git").exists() for d in duong), f"có .git trên đường {t} → {goc_tam}")
+            (t / "lf").write_bytes(lf)
+            (t / "crlf").write_bytes(crlf)
+            # R1-F1 (review mã lượt 1): đăng ký trả TỪNG biến TRƯỚC lần ghi của nó; ExitStack thử MỌI lệnh trả đã đăng ký kể cả
+            # khi một lệnh ghi hay lệnh trả khác ném lỗi. Giới hạn (R2-F1): lệnh trả nào bị hệ thống từ chối thì chính biến ấy
+            # có thể còn sai; khi đó ca ném lỗi (HONG), không xanh, và môi trường của tiến trình không còn đáng tin.
+            with contextlib.ExitStack() as tra:
+                for k, v in (("PATH", ""), ("GIT_DIR", str(t / "khong-co" / ".git")), ("GIT_WORK_TREE", str(t / "khong-co"))):
+                    tra.callback(_tra_bien, k, os.environ.get(k))
+                    os.environ[k] = v
+                h_lf, h_crlf = bam_byte(t / "lf"), bam_byte(t / "crlf")
+        bang(h_lf == hashlib.sha256(lf).hexdigest() and thuoc(m, h_lf), f"{ten}: bản LF phải ra băm byte và thuộc danh sách")
+        bang(h_crlf == hashlib.sha256(crlf).hexdigest() and h_crlf != h_lf and not thuoc(m, h_crlf),
+             f"{ten}: bản CRLF phải ra băm byte của chính nó, khác LF, không thuộc danh sách")
+
+
 MA_TRAN = [
     ("C.c01", "wc01_passed", "wc01_bo_v4"),
     ("C.c02", "wc02_thieu", "wc02_mac_dinh_khoi"),
@@ -2585,6 +2660,8 @@ MA_TRAN = [
     ("C.c23", "wc23_thu_tu", "wc23_dung_som"),
     ("C.c23", "wc23_thu_tu", "wc23_truoc_K2"),
     ("C.x02", "wx02_v4_kiem_moi_tep", "wx02_chi_tep_dau"),
+    ("C.x03", "wx03_bam_phu_head", "wx03_bo_bam_head"),
+    ("C.x04", "wx04_bam_sinh_head", "wx04_bo_bam_sinh_head"),
 ]
 
 
@@ -2612,6 +2689,8 @@ def bien_doi_c():
         ("wc23_truoc_K2", '    if y is None:\n        return "not_measured", ly',
          '    if y is None:\n        if BO_SINH[d["bo_sinh"]] == "v4":\n'
          '            ly.append("v4_khong_co_nguon_ci")\n        return "not_measured", ly', "wc23"),
+        ("wx03_bo_bam_head", f'    "{C_PHU_HEAD}",', f'    "{"e" * 64}",', "wx03"),
+        ("wx04_bo_bam_sinh_head", f'"{C_SINH}": "v4"', f'"{"d" * 64}": "v4"', "wx04"),
     )
 
 

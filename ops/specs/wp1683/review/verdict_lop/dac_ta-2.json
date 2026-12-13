@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1683",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "1473abec446b329e5984ed0e48e76e17e3862384e66010d0a6377d9d9c86584b",
+  "luc": "2026-12-12T15:50:51Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1684#issuecomment-7654881989",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-chua-khoa-hop-dong-byte-khong-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "4899258109",
+      "class_slug": "nghiem-thu-chua-khoa-hop-dong-byte-khong-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 viet lai M4 thanh hop dong ham doc chung read_bytes, them T4/N10 (ma tran LF/CRLF x khong .git, PATH rong) va N11 (dot bien tay read_text().encode() va goi git phai lam wx05 do); connector sach tren a132550680 (Reviewed commit: a132550680)"
+    }
+  ]
+}

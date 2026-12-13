@@ -3524,7 +3524,8 @@ def _spec_merge(root, h, path, lease):
             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
+        # v1.36.71 (#1619) — kiểm kiểu trước khi nhận alias WP1500.
+        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
             alias = lease[key].upper()
             heading_values = [lease[key] if value == alias else value for value in heading_values]

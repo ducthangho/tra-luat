@@ -25,8 +25,8 @@ recorder_is_dispatcher: false
 leased_at_utc: '2026-12-13T14:37:40Z'
 heartbeat_at: '2026-12-13T14:37:40Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-13T22:37:40Z'
-lease_expires_at_utc: '2026-12-13T22:37:40Z'
+lease_until: '2026-12-13T15:28:06Z'
+lease_expires_at_utc: '2026-12-13T15:28:06Z'
 role: executor
 provider: anthropic_claude
 executor: claude
@@ -104,3 +104,13 @@ pham_vi_g4: >-
 han_8_gio_ly_do: 'Đo N6 Windows tuần tự khoảng 5 giờ 40 phút (lần g1), cộng CI, M9 và review; nhả sớm khi xong.'
 budget_da_dung: 'codex_review_calls 1/10 (lượt 1, issuecomment-7665608755); code_push 0/1 (chưa có nhánh agent/wp1619-g* nào trên GitHub lúc cấp).'
 budget_ghi_chu_g4: 'Ngân sách đếm theo PR của packet, không cấp mới: phần đã dùng dưới g2/g3 trừ vào đây.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-13T22:37:40Z'
+  han_moi_utc: '2026-12-13T15:28:06Z'
+  chi_thi: 'https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7667357291'
+  chi_thi_ghi_chu: 'Nhả sớm theo điều khoản pham_vi_g4 của chính lease này (quyết định chủ kho ở issuecomment-7667357291: đẩy một lần, PR draft, CI, M9 rồi nhả). Phiên điều phối yêu cầu nhả lúc 2026-12-13T15:09Z; không có lời chủ kho mới cho lần nhả này.'
+  ly_do: 'Ứng viên 839cf9ca1ce3b1057a453ad860dc633ff33ca6b5 đã đẩy đúng một lần (PR draft #1702, một commit, code_push 1/1); Codex lượt 2 approve (issuecomment-7674716419); CI và M9 chạy trên SHA đã đẩy không cần ghi write set. Không phải land. Sửa thêm cần lease mới và checkpoint chủ kho (ADR-0060 M5).'
+  vi_sao_khong_dung_bia_mo: 'Không có lease kế nhiệm cho write set này lúc rút; lượt sau là #1685 rồi #1687 (#1685 issuecomment-7666268374).'
+  vi_sao_han_moi_sau_push: 'Hạn mới đặt khoảng 15 phút sau lúc dựng commit để ops-publish-lease.yml còn thấy lease sống (tiền lệ d2e53fc).'
+  nguoi_rut: 'phiên Claude cấp lease wp1619 (thread của phiên điều phối)'
+  nghiem_thu: 'ai-dang-giu hai đường dẫn write set sau hạn mới phải ra NGƯỜI_GIỮ 0.'

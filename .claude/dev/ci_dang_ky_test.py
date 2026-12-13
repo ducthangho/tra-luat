@@ -865,7 +865,7 @@ LENH_REGISTRY = frozenset({"git config --global core.autocrlf false", "git confi
                            "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.15.15",
                            "ruff --version", "python .claude/dev/ci_dang_ky_test.py --chay"})
 # wp1113: gan `if:` duong nhanh + buoc liet ke buoc bo (rà vung: chi echo dung mau, xem _bo_che_do_job).
-BAM_GATE_REGISTRY = "3a7d54b26d667dab3d3dbc10cb98eb6697d42e12e903b65252736b55ab90abe2"
+BAM_GATE_REGISTRY = "3941f6c4db57f0a1712d78ceeed189d490077551ea26f39375393061532e67f8"
 # WP748 r16: hai job nay la `targeted_mutant_gate` (NHANH_DON_DUOC_DICH, gom `--gop-dich`, tran 30 phut).
 # #910 pha B (PR #917, a7da463): tran job manh 30 -> 150; job gom van 10.
 # wp1113: hai job mang `if:` duong nhanh o buoc + buoc liet ke / gom KHONG DO.
@@ -1239,8 +1239,8 @@ def kiem_bien_nhan_du(thu_muc_tho, ra, run_id, sha, ket_qua_manh):
 
 
 def loi_workflow_dot_bien_du(data, ci):
-    """#651 M4: lượt ĐỦ hằng tuần. Danh sách CHO PHÉP ở mọi tầng; bước so BẰNG ĐÚNG `gate-registry` của `ci.yml` (trích từ
-    CHÍNH hai tệp, không chép) trừ `env` bước registry = chỉ `CI_DANG_KY_WORKERS` ⇒ vắng biến diff ⇒ `ke_hoach` ĐỦ."""
+    """#651 M4: lượt ĐỦ hằng tuần. Danh sách CHO PHÉP ở mọi tầng; bước so với gate-registry của ci.yml (trích từ
+    CHÍNH hai tệp, không chép) trừ ghim patch Python riêng CI và env bước registry = chỉ `CI_DANG_KY_WORKERS` ⇒ vắng biến diff ⇒ `ke_hoach` ĐỦ."""
     d, loi = data or {}, []
     if set(map(str, d)) - {"name", "on", "True", "permissions", "concurrency", "jobs"} or d.get("name") != TEN_WF_DU:
         loi.append(f"khoá cấp workflow ngoài danh sách cho phép: {sorted(map(str, d))}")
@@ -1256,6 +1256,11 @@ def loi_workflow_dot_bien_du(data, ci):
     jobs, goc = d.get("jobs") or {}, _bo_che_do_job((((ci or {}).get("jobs") or {}).get("gate-registry") or {}))
     if set(jobs) != set(KHOA_DAU) or not isinstance(jobs[JOB_DU], dict):
         return loi + [f"phải đúng bốn job {sorted(KHOA_DAU)}, thấy {sorted(map(str, jobs))}"]
+    # WP1606 F09: chỉ registry ghim patch. Dựng hình tuần từ bản sao, không sửa CI hay nới các trường khác.
+    python = [b for b in goc.get("steps", []) if b.get("uses") == "actions/setup-python@v5"]
+    if len(python) != 1 or python[0].get("with") != PY_REGISTRY_1606:
+        return loi + ["gate-registry phải ghim đúng một Python 3.12.16"]
+    python[0]["with"] = {"python-version": "3.12"}
     job = jobs[JOB_DU]
     if set(job) != {"runs-on", "timeout-minutes", "env", "steps"} or job["runs-on"] != "ubuntu-latest":
         loi.append(f"job: khoá {sorted(job)} / runs-on {job.get('runs-on')!r} ngoài danh sách cho phép")
@@ -1529,6 +1534,7 @@ def _dong_lenh(b): return [b.get("uses")] * ("uses" in b) + [x.strip(" \t") for 
 G5_JOB_ENV = {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 G5_KHOA_JOB = frozenset({"needs", "strategy", "runs-on", "timeout-minutes", "env", "steps"})
 G5_KHOA_BUOC = frozenset({"name", "run", "shell", "env", "uses", "with"})
+PY_REGISTRY_1606 = {"python-version": "3.12.16"}
 G5_WITH = {"actions/checkout@v4": ({}, {"fetch-depth": 0}), "actions/setup-python@v5": ({"python-version": "3.12"},)}
 G5_OS = "${{ fromJson(needs.chuan-bi.outputs.os) }}"
 
@@ -1542,6 +1548,11 @@ def _loi_thuc_thi_g5(j, v, buoc):
     if v.get("env") != G5_JOB_ENV or v.get("runs-on") != "${{ matrix.os }}" or set(st) != {"fail-fast", "matrix"} \
             or st.get("fail-fast") is not False or (st.get("matrix") or {}).get("os") != G5_OS:
         loi.append(f"{j}: env/runs-on/strategy cấp job lệch hình dạng ghim")
+    ghep = G5_WITH
+    if j == "gate-registry":
+        ghep = G5_WITH | {"actions/setup-python@v5": (PY_REGISTRY_1606,)}
+        if sum(b.get("uses") == "actions/setup-python@v5" for b in buoc) != 1:
+            loi.append("gate-registry phải có đúng một bước setup-python trước G5")
     for b in buoc:
         ten = b.get("name") or b.get("uses")
         # #668 F10 (Codex lượt 4, P1 — lần thứ BA của lớp này): GitHub nội suy `${{ }}` trên TOÀN thân `run` trước khi
@@ -1554,7 +1565,7 @@ def _loi_thuc_thi_g5(j, v, buoc):
         khoa = G5_KHOA_BUOC | ({"if"} if b == G5_TAI_LEN else set())   # wp879: `if` CHỈ ở đúng bước tải lên đã ghim
         if set(b) - khoa or b.get("shell", "bash") != "bash":
             loi.append(f"{j}: bước {ten!r} có khoá/shell ngoài danh sách cho phép: {sorted(set(b) - khoa)} shell={b.get('shell')!r}")
-        elif "uses" in b and b.get("with", {}) not in G5_WITH.get(b["uses"], (b.get("with", {}),)):
+        elif "uses" in b and b.get("with", {}) not in ghep.get(b["uses"], (b.get("with", {}),)):
             loi.append(f"{j}: bước {ten!r} có `with` lệch ghim: {b.get('with')}")
         elif "env" in b and not re.search(r"(?<![A-Za-z0-9_])cong_cu", str(b.get("run", ""))) and set(b["env"]) != {"AL_VER"}:
             loi.append(f"{j}: bước thiết lập {ten!r} có env ngoài AL_VER: {sorted(b['env'])}")
@@ -2091,11 +2102,11 @@ def _buoc_chay(steps, hong):
 
 
 # wp1521: ca cô lập; spy chỉ thay lệnh kiểm/runner, quyết định/tổng hợp/Git/bytes là mã thật.
-K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", "bo-dau", "bo-xanh", "nem", "thieu", "con-ma5", "cha-ma5", "do-mot-lan", "quet-nem", "do-nem", "cache-ban-sao", "dich-bo", "bool-bo", "do-iterator", "do-dich", "do-boc", "hainguon", "hang-dung", "hang-sai", "hang-ngoai", "hang-dau", "hang-dai", "json-ngoai")
+K3_1521 = ("co-khe", "khong-khe", "bo-hai", "rc-sai", "schema-sai", "khai-sai", "bo-dau", "bo-xanh", "nem", "thieu", "con-ma5", "cha-ma5", "do-mot-lan", "quet-nem", "do-nem", "cache-ban-sao", "dich-bo", "bool-bo", "do-iterator", "do-dich", "do-boc", "hainguon", "hang-dung", "hang-sai", "hang-ngoai", "hang-dau", "hang-neo", "hang-dai", "json-ngoai")
 K5_1521 = ("ngoai", "push", "ma", "hop-dong", "ci", "requirements", "them", "xoa", "thu-muc-khac", "rename-merge", "nong",
            "criss-0", "criss-1", "criss-trung", "vang", "schedule", "workflow_dispatch", "su-kien-la", "goc-0", "goc-ngan", "goc-hoa", "goc-tree",
            "git-rc", "git-nem", "ls-tree-rc", "doc-loi", "duyet-loi", "fixture-byte", "fixture-crlf", "fixture-rc", "full-byte", "full-rc", "som-bo", "som-du", "working-tree", "tep-thanh-thu-muc", "literal", "duong-cha", "duong-ngoai", "kho-cha", "stat-loi", "lf-fixture", "lf-full", "lf-byte") + tuple("symlink-" + str(i) for i in range(16)) + tuple("goc-mode-" + str(i) for i in range(13)) + ("goc-mode-160000", "goc-mode-040000", "goc-mode-100600", "goc-executable", "tmp-symlink-ngoai", "tmp-symlink-push", "symlink-thieu-api", "symlink-thieu-nen", "symlink-thieu-quyen", "symlink-thieu-transport", "unsafe-duyet-loi", "unsafe-stat-loi")
-K5_1521 += ("loi-link-treo", "ten-fixture-windows", "doc-thu-muc-khong-tiem") + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
+K5_1521 += ("api-1606", "ten-1606", "stderr-1606", "loi-link-treo", "ten-fixture-windows", "doc-thu-muc-khong-tiem") + tuple("doc-thu-muc-" + t for t in ("windows", "posix", "windows-duong-khac", "posix-duong-khac", "errno-khac", "oserror"))
 
 
 def ca_wp1521():
@@ -2129,7 +2140,11 @@ def con_1521(k, t):
         raise RuntimeError(f"ca {k}/{t}: {r.returncode}: {bao} {err[-120:]}")
     kq = json.loads(r.stdout)
     if type(kq) is not bool: raise RuntimeError(f"kết quả ca {k}/{t} ngoài bool: {kq!r}")
-    if not kq and r.stderr: print(r.stderr.decode("utf-8", "replace").rstrip(), file=sys.stderr)
+    if r.stderr:
+        if not kq and _CHO_1606 is not None and _CHO_1606[0] == f"wp1521-{k}-{t}":
+            _CHO_1606[1].append(r.stderr)
+        else:
+            sys.stderr.write(r.stderr.decode("utf-8", "backslashreplace"))
     return kq
 
 
@@ -2155,7 +2170,10 @@ def thu_k3_1521(t):
             hang = phan_hang_dot_bien(lambda _: (_ for _ in ()).throw(e), "ca", TinHieuChotCa)
             return dung_hang_1521(hang, lambda h: h == f"TIN_DUNG_GIA (KeyError: {e})", (f"TIN_DUNG_GIA (KeyError: {e})"[:200],))
         try:
-            if t == "hang-dau":
+            if t == "hang-neo":
+                hang = "KHONG_AP_DUOC"
+                r = ca_loi_1521("thieu-neo", (("\x00", ""),), "ca")
+            elif t == "hang-dau":
                 globals()["dot_bien_wp1460"] = lambda ms: [("n", "ca", "TIN_DUNG_GIA", hang)]
                 r = ca_loi_1521("khac", (), "ca")
             else: r = dung_hang_1521(hang, lambda h: t == "hang-dung")
@@ -2348,12 +2366,16 @@ def ten_fixture_windows_1521():
         for p in bang_duong_k5_1521(t, windows=True).values():
             x = thanh_phan_sai_k5_1521(p)
             if x is not None: return bao_ten_sai_k5_1521(p, x)
+    kiem = ten_duong_k5_1521
+    def duong_tot(p, posix=False):
+        try: return kiem(p, posix)
+        except TenFixtureWindows1521 as e:
+            if type(e) is not TenFixtureWindows1521 or len(e.args) != 2 or e.args[0] != p or e.args[1] not in p.split("/"): raise
+            return bao_ten_sai_k5_1521(*e.args)
     literal = ":(literal)hop_dong"
-    try: ten_duong_k5_1521(literal, literal_posix=True)
-    except TenFixtureWindows1521 as e:
-        if type(e) is not TenFixtureWindows1521 or e.args != (literal, literal): raise
-        return bao_ten_sai_k5_1521(*e.args)
-    if duong_fixture_k5_1521("literal", windows=False)["tm"] != literal: return False
+    if duong_tot(literal, True) != literal: return False
+    with va_api_1521(globals(), "ten_duong_k5_1521", duong_tot):
+        if duong_fixture_k5_1521("literal", windows=False) != bang_duong_k5_1521("literal", False): return False
     cam = ("", literal, "CON", "prn.TxT", "Aux .a", "nul", "COM0", "Lpt9.log", "com¹", "LPT².x", "COM³", "CONIN$", "conout$.txt",
            "cuoi ", "cuoi.", *("a" + c + "b" for c in '<>:"|?*\\'), *("a" + chr(i) + "b" for i in range(32)))
     thu = [(lambda p=p: duong_fixture_k5_1521("ngoai", windows=True, tm=p), p, x) for x in cam for p in (f"cha/{x}/tep",)]
@@ -2369,15 +2391,106 @@ def ten_fixture_windows_1521():
             print(f"K5 Windows: accepted {x!a} in {p!a}", file=sys.stderr)
             return False
     for p in ("dung/.github", "CONifer", "com10", "lpt9x.txt", "./nhanh/../hop_dong", "hop_dong[xy]"):
-        try: ten_duong_k5_1521(p)
-        except TenFixtureWindows1521 as e:
-            if type(e) is not TenFixtureWindows1521 or e.args not in ((p, "."), (p, "..")): raise
-            return bao_ten_sai_k5_1521(*e.args)
+        if duong_tot(p) != p: return False
     return True
 
 
+def thu_ten_1606():
+    kiem = ten_duong_k5_1521
+    class Con(TenFixtureWindows1521): pass
+    for p in ("CONifer", "dung/.github", "./nhanh/../hop_dong", ":(literal)hop_dong", ":(literal)hop_dong/f.json"):
+        x = p.split("/")[-1]
+        for e in (TenFixtureWindows1521(p, x), TenFixtureWindows1521(p, "sai"), TenFixtureWindows1521("sai", x),
+                  Con(p, x), KeyError(p)):
+            def tiem(q, literal_posix=False):
+                if q == p and (not q.startswith(":") or literal_posix): raise e
+                return kiem(q, literal_posix)
+            doi = type(e) is TenFixtureWindows1521 and e.args == (p, x)
+            with va_api_1521(globals(), "ten_duong_k5_1521", tiem), contextlib.redirect_stderr(io.StringIO()) as err:
+                try: ok = ten_fixture_windows_1521()
+                except Exception as loi:
+                    if loi is not e: raise
+                    if doi: return False
+                else:
+                    if not doi or ok is not False or not err.getvalue(): return False
+    return True
+
+
+def cung_dich_1606(a, b):
+    """So từ vựng hai đường tuyệt đối Windows, không resolve symlink đang treo."""
+    def chuan(p):
+        s = str(p).replace("/", "\\")
+        if s[:8].upper() == "\\\\?\\UNC\\":
+            s = "\\\\" + s[8:]
+        elif s.startswith("\\\\?\\"):
+            s = s[4:]
+            if not re.match(r"[a-zA-Z]:\\", s): return None
+        if s.startswith(("\\\\.\\", "\\\\?\\")): return None
+        q = pathlib.PureWindowsPath(s)
+        return q if q.is_absolute() and (q.drive.startswith("\\\\") or re.fullmatch("[a-zA-Z]:", q.drive)) else None
+    x = chuan(a)
+    return x is not None and x == chuan(b)
+
+
+def thu_dich_1606():
+    for x, y in [(r"C:\Tmp\đích", r"\\?\c:\tmp\đích"), (r"\\may\o\đích", r"\\?\UNC\MAY\o\đích")]:
+        if not all(cung_dich_1606(a, b) for a in (x, y) for b in (x, y)): return False
+        for z in (x + ".khac", r"UNC\may\o\đích", r"\\.\C:\Tmp\đích", r"\\may\khac\đích", r"D:\tmp\đích"):
+            if cung_dich_1606(y, z) or cung_dich_1606(z, y): return False
+    return not any(cung_dich_1606(z, z) for z in (r"UNC\may\o\đích", r"\\.\C:\Tmp\đích", r"\\?\GLOBALROOT\Tmp", r"C:Tmp\đích"))
+
+
+def api_1606():
+    return os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460
+
+
+def nguyen_api_1606(cu):
+    return all(a is b for a, b in zip(cu, api_1606(), strict=True))
+
+
+def tiem_api_1606(t, quyet, ro):
+    # ca_lenh_kiem_1460 dọn thư mục ngay trong dat(), nên chỉ tiêm đúng quanh phép quyết định.
+    def thu(*a, **kw):
+        global _DOC_1460, _DUYET_1460, _LSTAT_1460
+        cu = api_1606()
+        doc, duyet, lstat = cu[3:]
+        try:
+            if t == "doc-loi": _DOC_1460 = lambda p: (_ for _ in ()).throw(OSError("doc"))
+            if t == "duyet-loi": _DUYET_1460 = lambda *a, onerror=None, **kw: onerror(OSError("duyet")) if onerror else iter(())
+            if t == "stat-loi": _LSTAT_1460 = lambda *a: (_ for _ in ()).throw(OSError("stat"))
+            return quyet(*a, **kw)
+        finally:
+            _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
+            if not nguyen_api_1606(cu):
+                os.walk, pathlib.Path.lstat, subprocess.Popen = cu[:3]
+                ro.append(t)
+    return thu
+
+
+def thu_api_1606():
+    cu, e, ro = api_1606(), KeyError("ngoài phép đo"), []
+    def ro_va_nem():
+        os.walk, pathlib.Path.lstat, subprocess.Popen = (Mock() for _ in range(3))
+        raise e
+    with patch.object(os, "walk", os.walk), patch.object(pathlib.Path, "lstat", pathlib.Path.lstat), patch.object(subprocess, "Popen", subprocess.Popen):
+        try: tiem_api_1606("doc-loi", ro_va_nem, ro)()
+        except KeyError as x:
+            if x is not e: raise
+            if ro != ["doc-loi"] or not nguyen_api_1606(cu): return False
+        else: return False
+        quyet = bo_qua_dot_bien_1460
+        def ro_va_tra(*a, **kw):
+            kq = quyet(*a, **kw)
+            os.walk = Mock(wraps=os.walk)
+            return kq
+        with va_api_1521(globals(), "bo_qua_dot_bien_1460", ro_va_tra):
+            return thu_k5_1521("ngoai") is False and nguyen_api_1606(cu)
+
+
 def thu_k5_1521(t, thu_loi_link=False):
-    global _DOC_1460, _DUYET_1460, _LSTAT_1460
+    if t == "api-1606": return thu_api_1606()
+    if t == "ten-1606": return thu_ten_1606()
+    if t == "stderr-1606": return thu_stderr_1606()
     if t == "loi-link-treo": return thu_k5_1521("symlink-15", thu_loi_link=True)
     if t == "ten-fixture-windows": return ten_fixture_windows_1521()
     duong = duong_fixture_k5_1521(t, windows=os.name == "nt")
@@ -2406,12 +2519,12 @@ def thu_k5_1521(t, thu_loi_link=False):
                 return loai not in ("windows", "posix")
             return ok and len(da_nem) == 1 and loai in ("windows", "posix", "posix-khong-tiem")
     if t.startswith("unsafe-"):
-        cu = (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
+        cu = api_1606()
         don = Mock(wraps=shutil._rmtree_unsafe)
         hook = {"_rmtree_impl": don} if hasattr(shutil, "_rmtree_impl") else {"_use_fd_functions": False, "_rmtree_unsafe": don}
         with patch.multiple(shutil, **hook):
             ok = thu_k5_1521(t.removeprefix("unsafe-"))
-        return ok and don.called and cu == (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
+        return ok and don.called and nguyen_api_1606(cu)
     if t == "symlink-thieu-transport":
         msg = "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink"
         def run(*a, **kw): return subprocess.CompletedProcess(a, 1, b"", (msg + "\n" + "trace\n" * 100 + "PermissionError: quyen").encode())
@@ -2537,20 +2650,16 @@ def thu_k5_1521(t, thu_loi_link=False):
         out, ps, popen, loi = io.StringIO(), [], subprocess.Popen, []
         def mo(*a, **kw):
             p = children.enter_context(popen(*a, **kw)); ps.append(p); return p
-        doc, duyet, lstat = _DOC_1460, _DUYET_1460, _LSTAT_1460
+        ro = []
         try:
-            if t == "doc-loi": _DOC_1460 = lambda p: (_ for _ in ()).throw(OSError("doc"))
-            if t == "duyet-loi": _DUYET_1460 = lambda *a, onerror=None, **kw: onerror(OSError("duyet")) if onerror else iter(())
-            if t == "stat-loi": _LSTAT_1460 = lambda *a: (_ for _ in ()).throw(OSError("stat"))
-            with contextlib.redirect_stdout(out):
+            with va_api_1521(globals(), "bo_qua_dot_bien_1460", tiem_api_1606(t, bo_qua_dot_bien_1460, ro)), contextlib.redirect_stdout(out):
                 r = [f() for f in ca_lenh_kiem_1460(e, k, thu_muc, (sys.executable, str(spy)), chay, som=t.startswith("som-"), loi=loi, popen=mo).values()]
         finally:
-            _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
             for proc in ps:
                 try: proc.wait(timeout=60)
                 except subprocess.TimeoutExpired as e: proc.kill(); proc.wait(); loi.append(e)
         skip = t in ("ngoai", "push", "criss-trung", "fixture-byte", "fixture-crlf", "fixture-rc", "som-bo", "goc-executable")
-        def ky_vong(x, windows=os.name == "nt", link=k / duong["treo"]):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
+        def ky_vong(x, windows=os.name == "nt", link=k / duong["treo"], dich_that=dest if t == "symlink-15" else None):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
             if t.startswith("symlink-") and type(x) is OSError and x.args == ("symlink",): return True
             if t in ("duong-cha", "duong-ngoai", "kho-cha") and type(x) is ValueError and x.args == ("đường ra ngoài kho",): return True
             if t in ("xoa", "literal", "symlink-15") and type(x) is FileNotFoundError:
@@ -2558,7 +2667,7 @@ def thu_k5_1521(t, thu_loi_link=False):
             if t == "symlink-15" and windows and type(x) is PermissionError and x.errno == errno.EACCES:
                 if x.filename != str(link) or not link.is_symlink(): return False
                 if not link.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY: return False
-                if pathlib.Path(str(link.readlink()).removeprefix("\\\\?\\")) != dest: return False
+                if not cung_dich_1606(link.readlink(), dich_that): return False
                 try: dest.lstat()
                 except FileNotFoundError: return True
                 return False
@@ -2574,13 +2683,16 @@ def thu_k5_1521(t, thu_loi_link=False):
             if sorted(argv, key=repr) != sorted((p.args[2:] for p in ps), key=repr): raise RuntimeError("Nhật ký spy K5 không khớp các tiến trình đã mở")
             modes = sorted(a[5:] for a in argv)
             if sys.exc_info()[1] in loi and modes != ([[]] if r[1] is BO_QUA_1460 else [[], ["--dot-bien"]]): raise RuntimeError("Sai số lượt spy K5 khi có lỗi")
+        if ro: return False
         if modes != ([[]] if skip else [[], ["--dot-bien"]]): return False
         if not all(a[:3] == ["-B", "-c", BOOT_LF_1460] and a[4:5] == [str(thu_muc)] and pathlib.Path(a[3]).name == "lenh_kiem_hop_dong.py" for a in argv): return False
         if thu_loi_link:
             def nhan(*, windows=True, lop=PermissionError, ma=errno.EACCES, dung_ten=True, symlink=True, thu_muc=True, dich=dest):
-                link = Mock(**{"is_symlink.return_value": symlink, "readlink.return_value": dich,
+                # POSIX mô phỏng riêng tên Win32, vẫn lstat trên đích thật.
+                def win(p): return p if os.name == "nt" else "C:" + str(p)
+                link = Mock(**{"is_symlink.return_value": symlink, "readlink.return_value": win(dich),
                                "lstat.return_value.st_file_attributes": stat.FILE_ATTRIBUTE_DIRECTORY if thu_muc else stat.FILE_ATTRIBUTE_NORMAL})
-                return ky_vong(lop(ma, "treo", str(link) if dung_ten else str(k)), windows, link)
+                return ky_vong(lop(ma, "treo", str(link) if dung_ten else str(k)), windows, link, win(dest))
             if not nhan() or any((nhan(windows=False), nhan(lop=IsADirectoryError), nhan(ma=errno.EPERM), nhan(dung_ten=False),
                                   nhan(symlink=False), nhan(thu_muc=False), nhan(dich=k))): return False
             dest.mkdir()
@@ -2614,6 +2726,21 @@ def ca_wp1460(chi=None):
     def _vd(w, ten): return next(i for i, b in enumerate(_bt(w, ten)) if _la_checkout(b)) + 2  # vị trí bước dấu
     def _doi(w, a, b, ten=JOB_THU): _bt(w, ten)[a], _bt(w, ten)[b] = _bt(w, ten)[b], _bt(w, ten)[a]
     def _buoc_reg(j): return next(b for b in j["steps"] if "ci_dang_ky_test.py --chay" in str(b.get("run", "")))
+    def ghim_python():
+        if loi_g5_workflow(wf0) or loi_workflow_dot_bien_du(wd0, wf0): return False
+        for phien_ban in ("3.12", "3.12.15"):
+            ci = json.loads(json.dumps(wf0))
+            b, = [b for b in _bt(ci, "gate-registry") if b.get("uses") == "actions/setup-python@v5"]
+            b["with"]["python-version"] = phien_ban
+            if not loi_g5_workflow(ci) or not loi_workflow_dot_bien_du(wd0, ci) or bam_gate_registry(ci) == BAM_GATE_REGISTRY: return False
+        for j in KHOA_DAU:
+            w = ban()
+            b, = [b for b in _bt(w, j) if b.get("uses") == "actions/setup-python@v5"]
+            b["with"]["python-version"] = "3.12.16"
+            if not loi_workflow_dot_bien_du(w, wf0): return False
+        return True
+    them("wp1606-ghim-python", ghim_python)
+    them("wp1606-dich", thu_dich_1606)
     them("wp1460-yaml-that-dat", lambda: not loi_workflow_dot_bien_du(wd0, wf0) and not hong_du(lambda w, j: None))
     them("wp1460-yaml-that-job-thu-11-buoc-if-dung", lambda: wd0["jobs"][JOB_THU].get("if") == "always()" and [b.get("if") for b in _bt(wd0)]
          == [None] * 6 + ["always()"] * 5 and all("${{" not in _bt(wd0, _n)[_vd(wd0, _n)]["run"] for _n in KHOA_DAU))
@@ -3186,6 +3313,63 @@ def nap_ban_sao(nguon, thu_muc, ten):
     return M
 
 
+# Chỉ tạm giữ stderr của đúng ca đỏ trong module bản sao; stderr khác đi thẳng như thường.
+_CHO_1606 = None
+
+
+def chan_doan_1606(ten):
+    n = ten.removeprefix("wp1521-ten-fixture-")
+    literal = ":(literal)hop_dong"
+    if n in ("windows", "ghi"):
+        return f"K5 {'ghi' if n == 'ghi' else 'Windows'}: invalid component 'con' in 'ops/specs/wp1460-r1/hop_dong/con'"
+    if n in ("cham", "hai-cham", "literal-posix"):
+        x = {"cham": ".", "hai-cham": "..", "literal-posix": literal}[n]
+        return f"K5 Windows: invalid component {x!a} in {x!a}"
+    x = {"rong": "", "bo-kiem-bang": "", "tach-duoi": "prn.TxT", "chu-thuong": "prn.TxT", "lach-trang": "Aux .a",
+         "conin": "CONIN$", "conout": "conout$.txt", "so-khong": "COM0", "so-mu": "com¹", "ky-tu": literal,
+         "dieu-khien": "a\x00b", "duoi": "cuoi ", "thiet-bi": "CON", "literal-posix-sai-vi-tri": literal,
+         "literal-posix-sai-nen": literal, "literal-posix-sai-ca": literal}.get(n)
+    if x is None: return None
+    p = literal if n in ("literal-posix-sai-nen", "literal-posix-sai-ca") else f"cha/{x}/tep"
+    return f"K5 Windows: accepted {x!a} in {p!a}"
+
+
+def phan_hang_1606(M, ten, sua, ca, mong):
+    hang, cho = None, []
+    if ten.startswith("wp1521-ten-fixture-") and mong == "GIET" and (ten, sua, ca, mong) in DOT_BIEN_WP1460:
+        M._CHO_1606 = (ca, cho)
+    try:
+        hang = phan_hang_dot_bien(M.chay_ca_dich, ca, M.TinHieuChotCa)
+        return hang
+    finally:
+        M._CHO_1606 = None
+        if cho:
+            dung = chan_doan_1606(ten)
+            if hang != "GIET" or not dung or len(cho) != 1 or cho[0] not in [(dung + e).encode() for e in ("\n", "\r\n")]:
+                sys.stderr.write(b"".join(cho).decode("utf-8", "backslashreplace"))
+
+
+def thu_stderr_1606():
+    ten, sua, ca, mong = next(r for r in DOT_BIEN_WP1460 if r[0] == "wp1521-ten-fixture-ghi")
+    dung = "K5 ghi: invalid component 'con' in 'ops/specs/wp1460-r1/hop_dong/con'\n"
+    for hang, msg, thay in (("GIET", dung, sua), ("GIET", dung + "ngoài\n", sua), ("GIET", dung, ()),
+                            ("SONG", dung, sua), ("TIN_DUNG_GIA", dung, sua)):
+        def chay(t):
+            with va_api_1521(globals(), "_CHO_1606", m._CHO_1606):
+                if con_1521("k5", "goc-mode-4"): return
+            if hang == "GIET": raise TinHieuChotCa(t)
+            if hang == "TIN_DUNG_GIA": raise KeyError("khác")
+        m = Mock(chay_ca_dich=chay, TinHieuChotCa=TinHieuChotCa, _CHO_1606=None)
+        def run(*a, **kw): return subprocess.CompletedProcess(a, 0, b"false", msg.encode())
+        with va_api_1521(subprocess, "run", run):
+            with contextlib.redirect_stderr(io.StringIO()) as thuong:
+                if con_1521("k5", "goc-mode-4") or thuong.getvalue() != msg: return False
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                kq = phan_hang_1606(m, ten, thay, ca, mong)
+        if kq.split()[0] != hang or err.getvalue() != ("" if hang == "GIET" and msg == dung and thay == sua else msg): return False
+    return True
+
+
 def dot_bien_wp1460(bang=None):
     """Chạy bảng đột biến. Trả [(tên, ca đích, hạng mong đợi, hạng đo được)]; `KHONG_AP_DUOC` khi văn bản cũ không xuất hiện ĐÚNG MỘT lần."""
     dau, moc, duoi = pathlib.Path(__file__).read_text(encoding="utf-8").partition("\nDOT_BIEN_WP1460 = [")
@@ -3203,7 +3387,7 @@ def dot_bien_wp1460(bang=None):
             except Exception as e:  # noqa: BLE001 — bản sao không nạp được là lỗi vô can, KHÔNG phải giết
                 ra.append((ten, ca, mong, f"TIN_DUNG_GIA (nạp: {type(e).__name__})"))
                 continue
-            ra.append((ten, ca, mong, phan_hang_dot_bien(M.chay_ca_dich, ca, M.TinHieuChotCa)))
+            ra.append((ten, ca, mong, phan_hang_1606(M, ten, sua, ca, mong)))
     return ra
 
 
@@ -3481,7 +3665,7 @@ DOT_BIEN_WP1460 += [("wp1521-ten-fixture-" + n, ((cu, moi),), "wp1521-k5-" + ca,
 # H01: giữ một tầng meta hữu hạn, dùng CHUNG quy tắc nhận hạng của ca_loi_1521.
 DOT_BIEN_WP1460 += [
     ("wp1521-api-walk-toan-cuc", (('if t == "duyet-loi": _DUYET_1460 =', 'if t == "duyet-loi": os.walk ='),
-        ('for d, ds, fs in _DUYET_1460(k / tm,', 'for d, ds, fs in os.walk(k / tm,')), "wp1521-k5-unsafe-duyet-loi", "TIN_DUNG_GIA"),
+        ('for d, ds, fs in _DUYET_1460(k / tm,', 'for d, ds, fs in os.walk(k / tm,')), "wp1521-k5-unsafe-duyet-loi", "GIET"),
     ("wp1521-api-stat-toan-cuc", (('if t == "stat-loi": _LSTAT_1460 =', 'if t == "stat-loi": pathlib.Path.lstat ='),
         ('_LSTAT_1460(q).st_mode', 'q.lstat().st_mode')), "wp1521-k5-unsafe-stat-loi", "GIET"),
 ] + [("wp1521-api-khong-tra-" + t, (('_DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat', 'pass'),), "wp1521-k5-unsafe-" + t, "GIET") for t in ("duyet-loi", "stat-loi")]
@@ -3498,7 +3682,7 @@ DOT_BIEN_WP1460 += [("wp1521-link-treo-" + n, ((cu, moi),), "wp1521-k5-loi-link-
     ("nen", 'and windows and type(x)', 'and type(x)'), ("lop", 'and type(x) is PermissionError and x.errno', 'and x.errno'),
     ("errno", 'x.errno == errno.EACCES:', 'True:'), ("ten", 'x.filename != str(link) or ', ''), ("link", ' or not link.is_symlink()', ''),
     ("thu-muc", 'if not link.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY:', 'if False:'),
-    ("dich", ' != dest: return False', ' != dest: return True'), ("con-dich", 'try: dest.lstat()', 'try: raise FileNotFoundError')]]
+    ("dich", 'if not cung_dich_1606(link.readlink(), dich_that): return False', 'if False: return False'), ("con-dich", 'try: dest.lstat()', 'try: raise FileNotFoundError')]]
 
 META_VO_CAN_1521 = [("meta-" + n, ((cu, moi),), "wp1521-" + n) for n, _, dich in LOI_VO_CAN_1521 for cu, moi in [
     ('        k = pathlib.Path(td, duong["kho"]); k.mkdir()', '        raise KeyError("vo can")\n        k = pathlib.Path(td, duong["kho"]); k.mkdir()') if n.startswith("loi-k5") else
@@ -3549,6 +3733,24 @@ DOT_BIEN_WP1460 += [("wp1521-meta-" + t, ((cu, moi),), "wp1521-meta-" + t, "GIET
     ("bool-bo", '            nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))', '            pass'),
     ("chuoi", '        nem_loi_1460([e], lambda x: type(x) is EpBoolBoQua1460 and x.args == ("BO_QUA_1460",))\n        return False', '        pass\n        return False'),
 ]]
+
+DOT_BIEN_WP1460 += [("wp1606-" + n, ((cu, moi),), dich, "GIET") for n, cu, moi, dich in [
+    ("hang-neo", 'if hang in sai: return False', 'if hang in sai or hang == "KHONG_AP_DUOC": return False', "wp1521-k3-hang-neo"),
+    ("api-tra", 'os.walk, pathlib.Path.lstat, subprocess.Popen = cu[:3]', 'pass', "wp1521-k5-api-1606"),
+    ("api-ro", 'if ro: return False', 'if False: return False', "wp1521-k5-api-1606"),
+    ("ghim", 'ghep = G5_WITH | {"actions/setup-python@v5": (PY_REGISTRY_1606,)}', 'ghep = G5_WITH', "wp1606-ghim-python"),
+    ("tuan", 'python[0]["with"] = {"python-version": "3.12"}', 'pass', "wp1606-ghim-python"),
+    ("ten-lop", 'type(e) is not TenFixtureWindows1521 or len(e.args)', 'len(e.args)', "wp1521-k5-ten-1606"),
+    ("ten-duong", 'e.args[0] != p or e.args[1] not in', 'e.args[1] not in', "wp1521-k5-ten-1606"),
+    ("ten-phan", 'or e.args[1] not in p.split("/")', '', "wp1521-k5-ten-1606"),
+    ("stderr-dich", 'and (ten, sua, ca, mong) in DOT_BIEN_WP1460:', ':', "wp1521-k5-stderr-1606"),
+    ("stderr-hang", 'if hang != "GIET" or not dung', 'if not dung', "wp1521-k5-stderr-1606"),
+    ("stderr-ngoai", 'or cho[0] not in', 'or False and cho[0] not in', "wp1521-k5-stderr-1606"),
+    ("unc", 's = "\\\\\\\\" + s[8:]', 's = s[4:]', "wp1606-dich"),
+    ("dich", 'x is not None and x == chuan(b)', 'x is not None and x == pathlib.PureWindowsPath(b)', "wp1606-dich"),
+    ("thiet-bi", 'x is not None and x == chuan(b)', 'x == chuan(b)', "wp1606-dich"),
+]]
+
 
 LENH_KIEM_HOP_DONG = r'''"""Lenh kiem hop dong bien_nhan_audit.v1 (wp1460 B1a). python3 -B <tep> <thu muc hop_dong> [--dot-bien]"""
 import copy, datetime, json, re, sys

@@ -1074,7 +1074,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.16"
       - name: DUONG_NHANH - liet ke buoc bo qua (job gate-registry)
         if: ${{ needs.chuan-bi.outputs.che_do == 'duong_nhanh' }}
         run: |

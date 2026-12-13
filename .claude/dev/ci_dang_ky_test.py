@@ -2107,10 +2107,11 @@ def con_1521(k, t):
 @contextlib.contextmanager
 def va_api_1521(obj, ten, moi):
     """Spy chỉ sống quanh lời gọi đang thử; luôn trả API trước khi dọn fixture ngoài."""
-    cu = getattr(obj, ten)
-    setattr(obj, ten, moi)
+    doc, ghi = (dict.__getitem__, dict.__setitem__) if isinstance(obj, dict) else (getattr, setattr)
+    cu = doc(obj, ten)
+    ghi(obj, ten, moi)
     try: yield
-    finally: setattr(obj, ten, cu)
+    finally: ghi(obj, ten, cu)
 
 
 def thu_k3_1521(t):
@@ -2354,13 +2355,10 @@ def thu_k5_1521(t, thu_loi_link=False):
     if t == "doc-thu-muc-khong-tiem":
         doc = _DOC_1460
         def doc_nen(p):
-            if p.name == pathlib.PurePosixPath(duong["hd"]).name and p.is_dir():
-                raise IsADirectoryError(errno.EISDIR, "doc thu muc nen", str(p))
+            if p.name == pathlib.PurePosixPath(duong["hd"]).name and p.is_dir(): raise IsADirectoryError(errno.EISDIR, "doc thu muc nen", str(p))
             return doc(p)
-        try:
-            _DOC_1460 = doc_nen
+        with va_api_1521(globals(), "_DOC_1460", doc_nen):
             return thu_k5_1521("tep-thanh-thu-muc") and not thu_k5_1521("doc-thu-muc-posix-khong-tiem")
-        finally: _DOC_1460 = doc
     if t.startswith("doc-thu-muc-"):
         # Chạy SAU con_1521 nạp module: tiêm đúng lần đọc thư mục f.json, kể cả trên Linux.
         loai, doc, da_nem = t.removeprefix("doc-thu-muc-"), _DOC_1460, []
@@ -2372,14 +2370,12 @@ def thu_k5_1521(t, thu_loi_link=False):
             e = lop(ma, "doc thu muc gia", str(p.with_name(duong["khac.json"]) if loai.endswith("duong-khac") else p))
             da_nem.append(e)
             raise e
-        try:
-            _DOC_1460 = doc_thu_muc
+        with va_api_1521(globals(), "_DOC_1460", doc_thu_muc):
             try: ok = thu_k5_1521("tep-thanh-thu-muc")
             except OSError as e:
                 if len(da_nem) != 1 or e is not da_nem[0]: raise
                 return loai not in ("windows", "posix")
             return ok and len(da_nem) == 1 and loai in ("windows", "posix", "posix-khong-tiem")
-        finally: _DOC_1460 = doc
     if t.startswith("unsafe-"):
         cu = (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
         don = Mock(wraps=shutil._rmtree_unsafe)
@@ -2422,7 +2418,7 @@ def thu_k5_1521(t, thu_loi_link=False):
             spy.write_text('import sys\nsys.stdout.reconfigure(newline="\\r\\n")\nc = sys.argv[3]; sys.argv = ["-c", *sys.argv[4:]]\n' + ('try: exec(c)\nfinally: print("X", end="")' if t == "lf-byte" else 'exec(c)'), encoding="utf-8")
             ds = ca_lenh_kiem_1460(env={}, py=(sys.executable, str(spy)))
             return ds["wp1460-hop-dong-lenh-kiem-" + ("dot-bien" if t == "lf-full" else "fixture")]() is (t != "lf-byte")
-    with tempfile.TemporaryDirectory(prefix="wp1521-k5-") as td:
+    with tempfile.TemporaryDirectory(prefix="wp1521-k5-") as td, contextlib.ExitStack() as children:
         td = os.path.realpath(td)
         k = pathlib.Path(td, duong["kho"]); k.mkdir()
         env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
@@ -2432,8 +2428,7 @@ def thu_k5_1521(t, thu_loi_link=False):
             if x is not None: return bao_ten_sai_k5_1521(p, x, noi="ghi")
             q = k / p
             q.parent.mkdir(parents=True, exist_ok=True)
-            q.write_bytes(b)
-            return True
+            return q.write_bytes(b) == len(b)
         def commit():
             git("add", "-A"); git("commit", "-qm", "fixture"); return git("rev-parse", "HEAD")
         tm, hd = duong["tm"], duong["hd"]
@@ -2508,12 +2503,11 @@ def thu_k5_1521(t, thu_loi_link=False):
         thu_muc = k / tm
         if t == "kho-cha": (k / duong["nhanh"]).mkdir(); k = k / duong["nhanh"] / duong[".."]  # thu_muc KHÔNG chứa .., chỉ kho chứa
         spy, log = pathlib.Path(td, duong["spy.py"]), pathlib.Path(tempfile.mkdtemp(prefix=duong["argv"], dir=td))
-        full = DAU_RA_LENH_KIEM.encode(); lines = full.splitlines(keepends=True); thuong = lines[0] + lines[-1]
-        spy.write_text("import sys,json,tempfile\na=sys.argv[1:]\nwith tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', delete=False, dir=" + ascii(str(log)) + ") as f: json.dump(a, f)\nb=" + repr(full) + " if '--dot-bien' in a else " + repr(thuong)
+        spy.write_text("import sys,json,tempfile\na=sys.argv[1:]\nwith tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', delete=False, dir=" + ascii(str(log)) + ") as f: json.dump(a, f)\nb=" + repr(DAU_RA_LENH_KIEM.encode()) + "\nif '--dot-bien' not in a: first, *_, last = b.splitlines(keepends=True); b = first + last"
                        + "\nt=" + repr(t) + "\nbad=(t.startswith('full-') == ('--dot-bien' in a))\nsys.stdout.buffer.write(b.replace(b'\\n',b'\\r\\n') if bad and t.endswith('crlf') else b[:-1]+b'X' if bad and t.endswith('byte') else b)\nsys.exit(7 if bad and t in ('fixture-rc', 'full-rc') else 0)\n", encoding="utf-8")
         out, ps, popen, loi = io.StringIO(), [], subprocess.Popen, []
         def mo(*a, **kw):
-            p = popen(*a, **kw); ps.append(p); return p
+            p = children.enter_context(popen(*a, **kw)); ps.append(p); return p
         doc, duyet, lstat = _DOC_1460, _DUYET_1460, _LSTAT_1460
         try:
             if t == "doc-loi": _DOC_1460 = lambda p: (_ for _ in ()).throw(OSError("doc"))
@@ -2521,11 +2515,11 @@ def thu_k5_1521(t, thu_loi_link=False):
             if t == "stat-loi": _LSTAT_1460 = lambda *a: (_ for _ in ()).throw(OSError("stat"))
             with contextlib.redirect_stdout(out):
                 r = [f() for f in ca_lenh_kiem_1460(e, k, thu_muc, (sys.executable, str(spy)), chay, som=t.startswith("som-"), loi=loi, popen=mo).values()]
-        finally: _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
-        for proc in ps: proc.wait(timeout=60)
-        argv = [json.loads(p.read_text(encoding="utf-8")) for p in log.iterdir()]
-        if sorted(argv, key=repr) != sorted((p.args[2:] for p in ps), key=repr): return False
-        if not all(a[:3] == ["-B", "-c", BOOT_LF_1460] and a[4:] in ([str(thu_muc)], [str(thu_muc), "--dot-bien"]) and pathlib.Path(a[3]).name == "lenh_kiem_hop_dong.py" for a in argv): return False
+        finally:
+            _DOC_1460, _DUYET_1460, _LSTAT_1460 = doc, duyet, lstat
+            for proc in ps:
+                try: proc.wait(timeout=60)
+                except subprocess.TimeoutExpired as e: proc.kill(); proc.wait(); loi.append(e)
         skip = t in ("ngoai", "push", "criss-trung", "fixture-byte", "fixture-crlf", "fixture-rc", "som-bo", "goc-executable")
         def ky_vong(x, windows=os.name == "nt", link=k / duong["treo"]):  # chỉ phân biệt lỗi kỳ vọng; khẳng định bên dưới đo QUYẾT ĐỊNH, không đo lời lỗi
             if t.startswith("symlink-") and type(x) is OSError and x.args == ("symlink",): return True
@@ -2545,7 +2539,14 @@ def thu_k5_1521(t, thu_loi_link=False):
                    "ls-tree-rc": "git --literal-pathspecs: mã thoát 1", "nong": "git cat-file: mã thoát 128", "goc-tree": "git cat-file: mã thoát 128",
                    "them": "git cat-file: mã thoát 128", "rename-merge": "git cat-file: mã thoát 128", "duong-ngoai": "git --literal-pathspecs: mã thoát 128"}.get(t)
             return msg is not None and type(x) is OSError and x.args == (msg,)
-        nem_loi_1460(loi, ky_vong)
+        try: nem_loi_1460(loi, ky_vong)
+        finally:
+            argv = [json.loads(p.read_text(encoding="utf-8")) for p in log.iterdir()]
+            if sorted(argv, key=repr) != sorted((p.args[2:] for p in ps), key=repr): raise RuntimeError("Nhật ký spy K5 không khớp các tiến trình đã mở")
+            modes = sorted(a[5:] for a in argv)
+            if sys.exc_info()[1] in loi and modes != ([[]] if r[1] is BO_QUA_1460 else [[], ["--dot-bien"]]): raise RuntimeError("Sai số lượt spy K5 khi có lỗi")
+        if modes != ([[]] if skip else [[], ["--dot-bien"]]): return False
+        if not all(a[:3] == ["-B", "-c", BOOT_LF_1460] and a[4:5] == [str(thu_muc)] and pathlib.Path(a[3]).name == "lenh_kiem_hop_dong.py" for a in argv): return False
         if thu_loi_link:
             def nhan(*, windows=True, lop=PermissionError, ma=errno.EACCES, dung_ten=True, symlink=True, thu_muc=True, dich=dest):
                 link = Mock(**{"is_symlink.return_value": symlink, "readlink.return_value": dich,
@@ -2556,7 +2557,6 @@ def thu_k5_1521(t, thu_loi_link=False):
             dest.mkdir()
             return not nhan()
         return (r[0] is (not t.startswith("fixture-")) and (r[1] is BO_QUA_1460 if skip else r[1] is (not t.startswith("full-")))
-                and sorted(a[5:] for a in argv) == ([[]] if skip else [[], ["--dot-bien"]])
                 and out.getvalue() == (f"BỎ QUA wp1460-hop-dong-lenh-kiem-dot-bien: 4 tệp đầu vào trùng byte GỐC {goc[:7]}\n" if skip else ""))
 
 

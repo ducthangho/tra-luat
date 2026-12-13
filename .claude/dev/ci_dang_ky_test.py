@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 import time
+from unittest.mock import Mock, call, patch
 
 import yaml
 
@@ -2174,23 +2175,21 @@ def thu_k3_1521(t):
         nem_loi_1460(_LOI_KHE_1460.get(a, ()), lambda x: x is e)  # do-nem
         return _LOI_KHE_1460.get(a) == [e] and r == dict(tran=0, dat_het=False, so_do_sau=0, loi="ValueError")
     if t in ("do-mot-lan", "quet-nem", "do-iterator", "do-dich", "do-boc"):
-        ca_wp1460(lambda _: False)
         if t == "quet-nem":
             import jsonschema
-            cu = jsonschema.Draft202012Validator.is_valid
-            e = ValueError("do")
-            loi = []
+            ca_wp1460(lambda _: False)
+            cu, e, loi = jsonschema.Draft202012Validator.is_valid, ValueError("do"), []
             r = _KHE_DO["quet"][a](lambda thu, w: (_ for _ in ()).throw(e), loi_goc=loi)
             nem_loi_1460(loi, lambda x: x is e)  # quet-nem
             return loi == [e] and r["loi"] == "ValueError" and r["so_do_sau"] == 0 and jsonschema.Draft202012Validator.is_valid is cu
-        goi = []
-        _KHE_DO["quet"] = {x: lambda x=x, **kw: goi.append(x) or dict(tran=1, dat_het=True, so_do_sau=43, loi=None) for x in (a, b)}
+        goi, dat = [], dict(tran=1, dat_het=True, so_do_sau=43, loi=None)
         if t in ("do-dich", "do-boc"):
-            cu = do_khe_1460; do_khe_1460 = lambda chi=None: goi.extend(_KHE_DO["quet"] if chi is None else chi) or cu(chi)
+            do_khe_1460, KHONG_KHE_1460 = Mock(return_value={a: dat, b: dat}), frozenset()
+            ten = "wp1460-" + ("con-khong-vo-" if t == "do-boc" else "") + "thu-quet-bien-de-quy-" + a
             run = subprocess.run
             with va_api_1521(subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 0) if CON_1460 in argv else run(argv, **kw)):
-                ca_wp1460("wp1460-" + ("con-khong-vo-" if t == "do-boc" else "") + "thu-quet-bien-de-quy-" + a)
-            return goi == [a]
+                return ca_wp1460(ten)[ten] is True and do_khe_1460.call_args_list == [call([a])]
+        _KHE_DO["quet"] = {x: lambda x=x, **kw: goi.append(x) or dat.copy() for x in (a, b)}
         return do_khe_1460(iter((a, b)) if t == "do-iterator" else None) == do_khe_1460() and sorted(goi) == [b, a]
     if t in ("con-ma5", "cha-ma5"):
         cmd = CON_1460.replace("try:", "M.ca_wp1460 = lambda t: {t: M.BO_QUA_1460}\ntry:")
@@ -2383,9 +2382,11 @@ def thu_k5_1521(t, thu_loi_link=False):
         finally: _DOC_1460 = doc
     if t.startswith("unsafe-"):
         cu = (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
-        with va_api_1521(shutil, "_use_fd_functions", False):
+        don = Mock(wraps=shutil._rmtree_unsafe)
+        hook = {"_rmtree_impl": don} if hasattr(shutil, "_rmtree_impl") else {"_use_fd_functions": False, "_rmtree_unsafe": don}
+        with patch.multiple(shutil, **hook):
             ok = thu_k5_1521(t.removeprefix("unsafe-"))
-        return ok and cu == (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
+        return ok and don.called and cu == (os.walk, pathlib.Path.lstat, subprocess.Popen, _DOC_1460, _DUYET_1460, _LSTAT_1460)
     if t == "symlink-thieu-transport":
         msg = "ĐỎ: ca tự kiểm cần quyền/nền hỗ trợ tạo symlink"
         def run(*a, **kw): return subprocess.CompletedProcess(a, 1, b"", (msg + "\n" + "trace\n" * 100 + "PermissionError: quyen").encode())
@@ -2546,7 +2547,6 @@ def thu_k5_1521(t, thu_loi_link=False):
             return msg is not None and type(x) is OSError and x.args == (msg,)
         nem_loi_1460(loi, ky_vong)
         if thu_loi_link:
-            from unittest.mock import Mock
             def nhan(*, windows=True, lop=PermissionError, ma=errno.EACCES, dung_ten=True, symlink=True, thu_muc=True, dich=dest):
                 link = Mock(**{"is_symlink.return_value": symlink, "readlink.return_value": dich,
                                "lstat.return_value.st_file_attributes": stat.FILE_ATTRIBUTE_DIRECTORY if thu_muc else stat.FILE_ATTRIBUTE_NORMAL})

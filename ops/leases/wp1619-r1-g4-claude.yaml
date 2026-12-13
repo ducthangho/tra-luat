@@ -1,0 +1,106 @@
+# LEASE — wp1619 revision 1 / generation 4 (cấp mới sau khi g3 bị thu hồi bằng rút hạn) — chốt kiểu dòng alias WP1500 trong _spec_merge
+# GHI HỘ theo quyết định chủ kho, chép nguyên văn ở granted_on_instruction_nguyen_van.
+
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1619
+packet_id: wp1619
+packet_slug: wp1619
+revision: 1
+generation: 4
+lease_id: wp1619-r1-g4-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7674217459
+granted_on_instruction_nguyen_van: >-
+  Chủ kho trên cuộc gọi thoại (máy nhận dạng giọng nói chép lại) 2026-12-13T14:28:25Z: 'mình đồng ý cấp lease';
+  14:28:35Z: 'sau khi cấp lease thì cho thi công và review ngay'.
+dieu_kien_cap_g4: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7667357291
+dieu_kien_cap_g2: https://github.com/ducthangho/tra-luat/issues/1619#issuecomment-7651702098
+authority_caveat: >-
+  Comment neo do phiên Claude đăng bằng tài khoản chủ kho, chép lời chủ kho nói trên cuộc gọi trong Claude Duet; yếu hơn
+  comment chủ kho tự viết (#566, ADR-0067 mục Comment ghi hộ). Lời đồng ý thi công trước đó ở issuecomment-7664770583.
+kiem_nguoi_giu_truoc_khi_cap: 'ai-dang-giu: NGƯỜI_GIỮ 0 cho cả hai tệp, đo 2026-12-13T14:34:46Z sau fetch đủ 523 nhánh, tập tên nhánh khớp ls-remote; g3 thu hồi bằng rút hạn 04:51:33Z, wp1685-r2-g3-claude hết hạn 12:56:21Z'
+recorded_by: claude-session
+recorder_is_dispatcher: false
+leased_at_utc: '2026-12-13T14:37:40Z'
+heartbeat_at: '2026-12-13T14:37:40Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-13T22:37:40Z'
+lease_expires_at_utc: '2026-12-13T22:37:40Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+environment: cloud
+push_qua_may: DESKTOP-T9R33P2
+push_qua_may_ghi_chu: >-
+  Lease ghi qua máy chủ kho bằng tài khoản chủ kho; container cloud của phiên ghi lease không có quyền ghi GitHub.
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+reviewer_model: gpt-6-astra
+reviewer_model_effort: max
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/wp1619.md
+spec_ref: refs/heads/ops/wp1619-spec-r1@c096d8d69f098a4cb061c3194e9c27ab79733cb6
+spec_source_oid: c096d8d69f098a4cb061c3194e9c27ab79733cb6
+spec_blob: 83c2dd2cc6fe49f36626f797b5e2edf26798449b
+spec_hash: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
+spec_sha256_required: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
+prompt_path: ops/specs/wp1619.md
+prompt_sha256_required: 537688a0a1908e1bc0bf749b702951a0b011ead12a5414efa2a8deb87383a34f
+branch: agent/wp1619-g4-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92
+start_from_sha: cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92
+reviewed_sha_required: cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92
+ung_vien_mang_diff_cua: 9f3f199e611459762a9f873d3ffaecf30f35e931
+ung_vien_ghi_chu: >-
+  Không dùng lại bundle 9f3f199 làm ứng viên. Dựng ứng viên mới trên base_sha, mang đúng diff của 9f3f199; chạy lại
+  mọi cổng (gồm Windows M3, M9 full_mutant_audit) và review trên SHA mới (issuecomment-7651702098).
+ung_vien_tiep_tuc: 839cf9ca1ce3b1057a453ad860dc633ff33ca6b5
+ung_vien_tiep_tuc_ghi_chu: >-
+  Ứng viên dựng trên base_sha, Codex lượt 1 approve (issuecomment-7665608755); N1–N5 đã đo trên tree của nó
+  (issuecomment-7667210268, issuecomment-7670507235). Master đã đi tới 2253fd244 nhưng không commit nào chạm hai tệp
+  write set hay đặc tả kể từ base_sha (đo lúc cấp), nên base và baseline nghiệm thu giữ nguyên (§3.2.1).
+windows: required
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+write_set_hash_cach_tinh: sha256 của JSON gọn (separators ',' ':') danh sách đường dẫn đã sắp xếp, utf-8; giống lease g1.
+attempts_limit: 1
+budget:
+  codex_review_calls: 10
+  code_push: 1
+budget_ghi_chu: 'codex_review_calls theo dòng khai tran_loi_goi_codex ADR-0055 của đặc tả; code_push theo ADR-0060 M5.'
+uy_quyen_merge: false
+cam_tuyet_doi:
+- Không sửa đặc tả; không sửa tệp ngoài write set
+- Không bỏ draft, không merge, không bật auto-merge, không land
+- Không force-push
+dieu_kien_dung:
+- 'Chưa có lời chủ kho đồng ý thi công: KHÔNG thi công.'
+- 'Chạm đường ngoài write set: DỪNG.'
+- 'Bản vá đổi thiết kế hay write set so với diff của 9f3f199: DỪNG, ra revision đặc tả mới.'
+- 'Vượt trần sensitive của ADR-0053 (6 tệp / 450 dòng thêm): DỪNG trước review.'
+- 'Push code đã dùng 1 lần: lần thêm cần checkpoint chủ kho (ADR-0060 M5).'
+- 'Hết hạn lease: ngừng ghi, handoff §7.'
+thay_the_cho: []
+thay_the_cho_ghi_chu: >-
+  KHÔNG khai bia mộ: g3 (wp1619-r1-g3-claude) đã bị thu hồi bằng rút hạn, hết hạn 2026-12-13T04:51:33Z
+  (issuecomment-7666011225), write-set exclusion đã nhả; sửa tệp lease chết chỉ đưa tệp hết hạn vào tập quét của
+  workflow đăng lease (tiền lệ 612a4b8f0 wp1599).
+pham_vi_g4: >-
+  Theo issuecomment-7667357291 và lời chủ kho 14:28Z: đẩy MỘT lần ứng viên 839cf9ca1ce3, mở PR draft, chạy CI, M9
+  full_mutant_audit, đo N6 Windows và review. Xong việc thì nhả lease (rút hạn) để #1685 rồi #1687 đi tiếp theo
+  #1685 issuecomment-7666268374. Không merge, không land khi chưa có lần duyệt neo SHA của chủ kho (ADR-0060 M7).
+han_8_gio_ly_do: 'Đo N6 Windows tuần tự khoảng 5 giờ 40 phút (lần g1), cộng CI, M9 và review; nhả sớm khi xong.'
+budget_da_dung: 'codex_review_calls 1/10 (lượt 1, issuecomment-7665608755); code_push 0/1 (chưa có nhánh agent/wp1619-g* nào trên GitHub lúc cấp).'
+budget_ghi_chu_g4: 'Ngân sách đếm theo PR của packet, không cấp mới: phần đã dùng dưới g2/g3 trừ vào đây.'

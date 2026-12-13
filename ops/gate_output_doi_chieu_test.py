@@ -2593,6 +2593,13 @@ def _thuoc_sinh_v4(m, h):
 TEP_GHIM = (("ci_provenance.py", _thuoc_phu), ("danh_gia_gate.py", _thuoc_sinh_v4))
 
 
+def _tra_bien(k, v):
+    if v is None:
+        os.environ.pop(k, None)
+    else:
+        os.environ[k] = v
+
+
 @ca
 def wx03_bam_phu_head():
     h = bam_byte(ROOT / "ops" / "ci_provenance.py")
@@ -2624,16 +2631,13 @@ def wx05_bam_byte_nguyen_trang():
             bang(not any((d / ".git").exists() for d in duong), f"có .git trên đường {t} → {goc_tam}")
             (t / "lf").write_bytes(lf)
             (t / "crlf").write_bytes(crlf)
-            cu = {k: os.environ.get(k) for k in ("PATH", "GIT_DIR", "GIT_WORK_TREE")}
-            os.environ.update(PATH="", GIT_DIR=str(t / "khong-co" / ".git"), GIT_WORK_TREE=str(t / "khong-co"))
-            try:
+            # R1-F1 (review mã lượt 1): đăng ký trả TỪNG biến TRƯỚC lần ghi của nó; ExitStack chạy mọi lệnh trả kể cả khi một
+            # lệnh ghi hay lệnh trả khác ném lỗi, nên không biến nào bị bỏ lại sai sau ca này.
+            with contextlib.ExitStack() as tra:
+                for k, v in (("PATH", ""), ("GIT_DIR", str(t / "khong-co" / ".git")), ("GIT_WORK_TREE", str(t / "khong-co"))):
+                    tra.callback(_tra_bien, k, os.environ.get(k))
+                    os.environ[k] = v
                 h_lf, h_crlf = bam_byte(t / "lf"), bam_byte(t / "crlf")
-            finally:
-                for k, v in cu.items():
-                    if v is None:
-                        os.environ.pop(k, None)
-                    else:
-                        os.environ[k] = v
         bang(h_lf == hashlib.sha256(lf).hexdigest() and thuoc(m, h_lf), f"{ten}: bản LF phải ra băm byte và thuộc danh sách")
         bang(h_crlf == hashlib.sha256(crlf).hexdigest() and h_crlf != h_lf and not thuoc(m, h_crlf),
              f"{ten}: bản CRLF phải ra băm byte của chính nó, khác LF, không thuộc danh sách")

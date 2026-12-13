@@ -19,8 +19,11 @@ recorder_ghi_chu: 'Phien executor tu ghi lease theo loi chu kho ("Duyet bam r2, 
 executor_session: session_015GtxrZCgKfxHYynpDrR8E2
 leased_at_utc: '2026-12-12T15:37:46Z'
 heartbeat_at: '2026-12-12T15:37:46Z'
-lease_until: '2026-12-15T15:00:00Z'
-lease_expires_at_utc: '2026-12-15T15:00:00Z'
+lease_until: '2026-12-13T01:40:02Z'
+lease_expires_at_utc: '2026-12-13T01:40:02Z'
+withdrawn_at_utc: '2026-12-13T01:40:02Z'
+withdrawn_by: 'executor session_015GtxrZCgKfxHYynpDrR8E2 (chinh executor cua wp1680)'
+withdrawn_reason: 'wp1680 dung cung theo ADR-0069 Q4 sau review ma luot 3 (blocked; issuecomment-7663699652): hai lop toi lan xuat hien thu nam va hai chuyen tiep hoi tu lien tiep duoi 50%. Theo Q3 packet dung, khong review moi, khong merge; nhanh claude/wp1680-r2-g1 chua tung push. Rut som de packet ke nhiem duoc lease cung tep. Han goc 2026-12-15T15:00:00Z rut ve 2026-12-13T01:40:02Z; ghi luc 2026-12-13T01:34:02Z. Khong doi spec_hash, write_set hay dieu cam.'
 role: executor
 provider: claude
 executor: claude

@@ -1,0 +1,13 @@
+Đã hoàn tất review mã lượt 4 trên commit `0a61ccbe182aaf2436cec66f827d96feaea785ed`.
+
+- R2-F1 **ĐÃ VÁ THẬT**. Không còn finding P0–P3.
+- AST không đổi so với lượt 3. Ruff F delta bằng 0.
+- Wave C, 83/83 ca và 247/247 đột biến đều đạt.
+- Windows M3 `required`, chưa chạy. N9 chưa đo.
+
+Đã ghi đúng hai tệp trong `out/` và giữ nguyên kho nguồn.
+
+- [VERDICT.md](out/VERDICT.md)
+- [ma-4.json](out/ma-4.json)
+
+**KET_LUAN: approve**

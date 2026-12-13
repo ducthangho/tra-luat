@@ -1,0 +1,115 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1689",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "6ca06bf17ddd74f291d365b0be0c12cb3f108146",
+  "luc": "2026-12-13T03:41:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt-6"
+  },
+  "nguon": "VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "WP1689-R1-F1",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F2",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F3",
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F4",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F5",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F6",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F7",
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F8",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1689-R1-F9",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1689-R1-F1",
+        "WP1689-R1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "finding_ids": [
+        "WP1689-R1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1689-R1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [
+        "WP1689-R1-F5",
+        "WP1689-R1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "finding_ids": [
+        "WP1689-R1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [
+        "WP1689-R1-F8",
+        "WP1689-R1-F9"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -2633,7 +2633,7 @@ def wx05_bam_byte_nguyen_trang():
             (t / "crlf").write_bytes(crlf)
             # R1-F1 (review mã lượt 1): đăng ký trả TỪNG biến TRƯỚC lần ghi của nó; ExitStack thử MỌI lệnh trả đã đăng ký kể cả
             # khi một lệnh ghi hay lệnh trả khác ném lỗi. Giới hạn (R2-F1): lệnh trả nào bị hệ thống từ chối thì chính biến ấy
-            # còn sai; khi đó ca ném lỗi (HONG), không xanh, và môi trường của tiến trình không còn đáng tin.
+            # có thể còn sai; khi đó ca ném lỗi (HONG), không xanh, và môi trường của tiến trình không còn đáng tin.
             with contextlib.ExitStack() as tra:
                 for k, v in (("PATH", ""), ("GIT_DIR", str(t / "khong-co" / ".git")), ("GIT_WORK_TREE", str(t / "khong-co"))):
                     tra.callback(_tra_bien, k, os.environ.get(k))

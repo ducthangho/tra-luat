@@ -44,7 +44,7 @@
   "base_sha": "2253fd24430a05c8f20499d69305940494c8cb2f",
   "start_from_sha": "2253fd24430a05c8f20499d69305940494c8cb2f",
   "granted_by": "ducthangho",
-  "granted_on_instruction": "Đồng ý, làm ngay đi. Đúng theo quy trình. Tuân thủ adr0060, adr0062, adr0068",
+  "granted_on_instruction": "https://github.com/ducthangho/tra-luat/issues/1606#issuecomment-7676380566",
   "authority_url": "https://github.com/ducthangho/tra-luat/issues/1606#issuecomment-7676380566",
   "admission_url": "https://github.com/ducthangho/tra-luat/issues/1606#issuecomment-7676380566",
   "owner_spec_approval": "https://github.com/ducthangho/tra-luat/issues/1606#issuecomment-7676380566",
@@ -95,5 +95,6 @@
   "write_set_hash_rule": "sha256 của các đường dẫn write_set đã sắp xếp, nối bằng LF, kết thúc bằng LF",
   "transport_note": "Codex service executor; Antigravity reviewer độc lập chỉ đọc",
   "codex_calls_used": 1,
-  "reviewed_sha_required": "2253fd24430a05c8f20499d69305940494c8cb2f"
+  "reviewed_sha_required": "2253fd24430a05c8f20499d69305940494c8cb2f",
+  "owner_instruction_verbatim": "Đồng ý, làm ngay đi. Đúng theo quy trình. Tuân thủ adr0060, adr0062, adr0068"
 }

@@ -1,0 +1,46 @@
+schema_version: 1
+change_request_id: mcr-1642-09
+mission_issue: 1642
+supersedes_revision: 11
+proposed_revision: 12
+decision: pending_exact_material
+approved_envelope_sha256: 4a4cf1fae16e7d903e10459e13d2e1b1733c18b6ec2ec5f32601c8c6a4cfcfd2
+owner_envelope_decision: Đồng ý
+registered_issue: https://github.com/ducthangho/tra-luat/issues/1693
+old_plan_hash: 4cf0d5e3f902846ea79810d341ff420869732342c7061b361cbca1eb2ccb741f
+new_plan_hash: c4862f6bdefd2e32c324a7bb231a2215047d61e2e9bbdda66079fb29a968570f
+reason: Insert the approved CI-only predecessor without extending the six-file WP1643 product scope. Freeze real Issue ID
+  and derived material after review.
+affected_packets:
+- wp1693
+- wp1643
+affected_spec_hashes:
+  wp1693: 9b66d6b6dbc341b76b39284be5d7812239e922f05a73651708d18635bb02985c
+  wp1643: 54753c99a85086a3c4b4389cb76c4641dc3e3ef75d6c5c214d84cafc3cf845d9
+unchanged_packet_hashes:
+  wp1644: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  wp1645: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  wp1646: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  wp1647: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+envelope_delta:
+  max_packets:
+  - 5
+  - 6
+  max_successor_depth:
+  - 4
+  - 5
+  executor:
+  - 53
+  - 54
+  review:
+  - 32
+  - 33
+  coordination:
+  - 4
+  - 4
+  all:
+  - 89
+  - 91
+  future_executor_reserved: 8
+execution: No operational grant or publication from this private material; only after freeze, live holder check and receipt.
+  No merge, land or rollout.

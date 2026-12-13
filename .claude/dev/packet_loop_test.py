@@ -10920,6 +10920,37 @@ MUTANTS.update({
 })
 
 
+# #1619: the later alias must not mask the existing type guard with a crash.
+def _r1619_go_chot_kieu_khong_sap(c: Ctx):
+    before, after, _ = MUTANTS["r1187_spec_packet_type"]
+    source = c.script.read_bytes()
+    assert source.count(before.encode()) == 1, "r1187 type guard must have one anchor"
+    with tempfile.TemporaryDirectory(prefix="r1619-", dir=c.tmp) as folder:
+        script = Path(folder) / "pl1619.py"
+        script.write_bytes(source.replace(before.encode(), after.encode(), 1))
+        Path(importlib.util.cache_from_source(str(script))).unlink(missing_ok=True)
+        old_bytecode, old_path = sys.dont_write_bytecode, sys.path[:]
+        sys.dont_write_bytecode = True
+        importlib.invalidate_caches()
+        try:
+            m, repo, args, lease, _, expected, _ = _setup1187(
+                Ctx(script, c.tmp), "spec", lambda ctx: _packet_type1187(ctx, "spec", 42),
+            )
+            actual = m._spec_merge(repo, args.head, "ops/specs/X.md", lease)
+        finally:
+            sys.dont_write_bytecode = old_bytecode
+            sys.path[:] = old_path
+        assert actual == expected, "spec bytes changed after removing the test-only type guard"
+
+
+CASES.append(("r1619_go_chot_kieu_khong_sap", _r1619_go_chot_kieu_khong_sap))
+MUTANTS["r1619_alias_bo_kieu"] = (
+    'key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key])',
+    'key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key])',
+    ["r1619_go_chot_kieu_khong_sap"],
+)
+
+
 def _ref_form1187(x, kind):
     branch, oid = x["ls"]["spec_ref"].split("@")
     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

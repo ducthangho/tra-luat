@@ -19,8 +19,11 @@ recorder_ghi_chu: 'Phien executor tu ghi lease theo loi chu kho; nguoi cap la ch
 executor_session: session_015GtxrZLX6kapqVuph5gZeM
 leased_at_utc: '2026-12-13T03:42:15Z'
 heartbeat_at: '2026-12-13T03:42:15Z'
-lease_until: '2026-12-15T03:45:00Z'
-lease_expires_at_utc: '2026-12-15T03:45:00Z'
+lease_until: '2026-12-13T10:09:31Z'
+lease_expires_at_utc: '2026-12-13T10:09:31Z'
+withdrawn_at_utc: '2026-12-13T10:09:31Z'
+withdrawn_by: 'executor session_015GtxrZLX6kapqVuph5gZeM (chinh executor cua wp1683)'
+withdrawn_reason: 'wp1683 da merge (PR #1692, merge ed9b3d2, chu kho duyet M7 issuecomment-7668321593); CI master 49090774642 success 39/39. Rut som de nha write set sau land. Han goc 2026-12-15T03:45:00Z rut ve 2026-12-13T10:09:31Z; ghi luc 2026-12-13T10:03:31Z. Khong doi spec_hash, write_set hay dieu cam.'
 role: executor
 provider: claude
 executor: claude

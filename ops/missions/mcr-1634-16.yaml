@@ -1,0 +1,19 @@
+schema_version: 1
+change_request_id: mcr-1634-16
+mission_issue: 1634
+supersedes_revision: 15
+proposed_revision: 16
+previous_plan_hash: 89f585ff81c9275da6f49c7c453d47101f11d8915ced5b397a5b04be35c306e0
+new_plan_hash: 34e6dc2df895279b27d294a02c6faf27d66b9fd24461e0e409fddd1c278981ae
+affected_packet: wp1657
+affected_spec_sha256: b79eb36a80ca588733cec37addd95ebe67a55f2bd9b95361a8a5137e58c01d7b
+predecessor: e5d738647f8566453322a47c7dc56486a9bc96d9
+head: c2f8b18a9d98da434d84da36d441cb76b2394618
+driver_excluded: f4eeb86077ee0a58c07c4be2f75aa2f85587470c
+generation:
+- 12
+- 13
+old_pr: 1662
+owner_procedural_decision: Đồng ý
+scope: One successor-code primary push only after evidence gates. Exact material changed scope from diagnostic to product
+  only. No additional writer or hosted dispatch. Closed PR readback confirmed.

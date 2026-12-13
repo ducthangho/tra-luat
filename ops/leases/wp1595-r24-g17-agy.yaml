@@ -69,3 +69,4 @@ allow_live: false
 thay_the_cho:
 - wp1595-r22-g16-codex-review-asus
 quota_exception_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7667028923
+da_bi_thay_the: wp1595-r25-g18-agy

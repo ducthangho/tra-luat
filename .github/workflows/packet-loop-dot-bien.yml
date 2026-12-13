@@ -38,6 +38,12 @@ jobs:
         run: |
           python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
           bash ops/cai_cong_cu.sh rg
+      - name: Chuẩn bị parser packet-loop từ artifact đã ghim
+        shell: bash
+        run: |
+          python .claude/dev/packet_loop_markdown_stage.py fetch-ci "$RUNNER_TEMP/packet-loop-parser-artifacts"
+          python .claude/dev/packet_loop_markdown_stage.py stage "$RUNNER_TEMP/packet-loop-parser-artifacts" "$RUNNER_TEMP/packet-loop-parser-stage"
+          echo "PACKET_LOOP_MARKDOWN_STAGE=$RUNNER_TEMP/packet-loop-parser-stage" >> "$GITHUB_ENV"
       - name: packet-loop bảng đột biến (mảnh)
         shell: bash
         env:

@@ -1,0 +1,81 @@
+schema_version: 2
+packet_issue: 1595
+packet_id: wp1595
+mission_issue: 1594
+mission_revision: 17
+mission_plan_hash: 34782604baccb19afed0cbc9bb8def8205a59a7f01fdc72efeea9036ad805dfb
+mission_install_event_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7667738004
+revision: 25
+generation: 18
+assurance_target: cross_approved
+review_class: sensitive
+effective_review_class: sensitive
+base_sha: 276ce99c2cb3778e6008c390f592aed75018a147
+base_tree: e97ff14081d852df26bd03592eacda0a3039efa6
+spec_path: ops/specs/wp1595-r25.md
+spec_ref: refs/heads/ops/wp1595-spec-r25@5cf6f632d8b98b30a20f001ea1a3a79a58c16056
+spec_hash: b6d0c43e2798ba55a1d7185bfda9485ad4843a34d963225e4946cc882211aa39
+spec_sha256_required: b6d0c43e2798ba55a1d7185bfda9485ad4843a34d963225e4946cc882211aa39
+spec_freeze_url: https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7667736357
+authority_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7667667580
+granted_by: ducthangho
+recorded_by: codex_dispatcher
+heartbeat_required_minutes: 360
+allow_push: false
+allow_merge: false
+allow_live: false
+event: review_lease_granted
+lease_id: wp1595-r25-g18-codex-review-asus
+role: reviewer
+provider: codex
+reviewer: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+executor: google_antigravity
+executor_model_family: gemini
+executor_execution_surface: antigravity
+executor_transport: machine/local
+environment: local
+device: ASUS-LAPTOP
+operating_system: Windows
+access: read-only
+branch: agent/wp1595-g18-agy
+branch_ownership: none
+reviewed_sha_required: 1ab3da2afbd08a3ace7df2dbaaa55acd819e23c4
+reviewed_tree_required: da5b0829c45abaca9106d83bae9f04ea18b77e8d
+candidate_bundle_sha256: b3bc84b77db84f1594f48c27b7a11410d92714877238f6c1c34202ba2d14a810
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7668381574
+historical_executor_lease_receipt: https://github.com/ducthangho/tra-luat/issues/1595#issuecomment-7667847167
+prompt_path: ops/prompts/wp1595-r25-g18-codex-review-asus.md
+prompt_sha256_required: 3f0b0b28f4f7aee5cac995ddc3f47acd9a9147a7d504b3e47fd38de588076fe6
+write_set: []
+effective_write_set: []
+review_invocations: 1
+max_run_minutes: 60
+leased_at_utc: '2026-12-13T07:42:58Z'
+lease_expires_at_utc: '2026-12-13T10:42:58Z'
+lease_until: '2026-12-13T10:42:58Z'
+heartbeat_at: '2026-12-13T07:42:58Z'
+thay_the_cho:
+- wp1595-r25-g18-agy
+mission_plan_approval_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7667667580
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: "7667667580. git diff --numstat B g16 \u0111o 9 t\u1EC7p +2305/-10, ri\xEA\
+    ng test +1395/-0. F4a/b v\xE0 G4 ph\u1EA3i c\xF9ng ki\u1EC3m tr\xEAn m\u1ED9t\
+    \ harness v\xE0 m\u1ED9t H v\u1EDBi 53+5 neo, t\xE1ch s\u1EBD kh\xF4ng nghi\u1EC7\
+    m thu \u0111\u01B0\u1EE3c c\u1EB7p m\xE3 v\xE0 fixture. G17 \u01B0\u1EDBc t\xED\
+    nh th\xEAm 68\u201396 d\xF2ng, c\xF2n 0 d\u01B0\u1EDBi tr\u1EA7n tr\u01B0\u1EDB\
+    c +2305/2350."
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 9
+    dong_them: 2405
+    tong_thay_doi: 2450
+quota_exception_url: https://github.com/ducthangho/tra-luat/issues/1594#issuecomment-7667667580

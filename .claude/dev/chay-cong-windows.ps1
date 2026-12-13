@@ -93,10 +93,17 @@
 .PARAMETER AlVer
     Bản ghim của `actionlint`. Mặc định `1.7.7` — đúng bản mà `ci.yml` ghim.
 
+.PARAMETER PacketLoopArtifactDir
+    Thư mục tuyệt đối ngoài checkout, nạp trước bốn artifact đúng pin của nền trong packet_loop_markdown_lock.json.
+    Cổng packet-loop cần thư mục này ở mọi mức. Biên nhận staging nằm trong thư mục tạm riêng ngoài checkout.
+
+.PARAMETER ChiPacketLoop
+    Chỉ chạy cổng packet-loop, qua cùng đường chuẩn bị, chạy và tổng kết.
+
 .EXAMPLE
-    pwsh -NoProfile -File .\.claude\dev\chay-cong-windows.ps1 -CaiCongCu
+    pwsh -NoProfile -File .\.claude\dev\chay-cong-windows.ps1 -CaiCongCu -PacketLoopArtifactDir C:\scratch\parser-artifacts
 .EXAMPLE
-    pwsh -NoProfile -File .\.claude\dev\chay-cong-windows.ps1 -Muc day-du -ChiTiet
+    pwsh -NoProfile -File .\.claude\dev\chay-cong-windows.ps1 -Muc day-du -ChiTiet -PacketLoopArtifactDir C:\scratch\parser-artifacts
 .NOTES
     Gọi bằng `pwsh -File` (tiến trình RIÊNG). Script đổi cwd, PATH, PYTHON* (xoá HẾT rồi đặt bốn biến), AL_*, GIT_CONFIG, xoá
     khoá `env:` của bước cổng, biến git cục bộ của kho, BASH_ENV và BASH_FUNC_* (danh sách ở đầu script) rồi ĐẶT `CI_DANG_KY_*` (kể cả GOC/DAU là SHA lúc chạy), và [Console]::OutputEncoding của tiến
@@ -112,7 +119,10 @@ param(
     [switch]$ChiTiet,
     [ValidateRange(1, 86400)]
     [int]$HanGiay = 14400,
-    [string]$AlVer = '1.7.7'
+    [string]$AlVer = '1.7.7',
+    [string]$PacketLoopArtifactDir,
+    [switch]$ChiPacketLoop,
+    [string]$ParserGrant # Chỉ launcher `packet_loop_parser_runner.py run` truyền: "<kênh>|<nonce>" của grant một lần cho đúng tiến trình này.
 )
 
 Set-StrictMode -Version Latest
@@ -179,7 +189,7 @@ foreach ($n in 'AL_VER', 'PR_HEAD_SHA', 'EOL_BASE_SHA', 'CONG_CU_TEST_BAN_KINH',
                'NHANH_DON_DUOC_LAN_THU', 'NHANH_DON_DUOC_TU_KIEM_NONCE', 'NHANH_DON_DUOC_TU_KIEM_FILE',
                'CI_DUONG_NHANH_SU_KIEN', 'CI_DUONG_NHANH_GOC',
                'CI_DUONG_NHANH_DAU', 'CI_DUONG_NHANH_MERGE', 'CI_DUONG_NHANH_CHE_DO',
-               'PACKET_LOOP_MANH', 'PACKET_LOOP_RA', 'PACKET_LOOP', 'KQ_MANH') {
+               'PACKET_LOOP_MANH', 'PACKET_LOOP_RA', 'PACKET_LOOP', 'KQ_MANH', 'PACKET_LOOP_MARKDOWN_STAGE', 'PACKET_LOOP_MARKDOWN_STAGE_ID') {
     [Environment]::SetEnvironmentVariable($n, [NullString]::Value)
 }
 # Biến git CỤC BỘ CỦA KHO (đúng tập `git rev-parse --local-env-vars` in ra, trừ `GIT_CONFIG*` — nếp git đọc giá trị CÓ HIỆU LỰC, t13)
@@ -255,9 +265,9 @@ function Tim-Python {
             $d = $u.Dau
             # CHỨNG MINH là Python bằng ĐẦU RA, không bằng rc: một shim thoát 0 cho mọi lời gọi
             # qua được `-c "import sys"` rồi làm MỌI cổng Python "ĐẠT" mà không chạy gì (đã đo).
-            $ra = @(& $exe @d -c "import sys; print('TLPY=%d.%d.%d' % sys.version_info[:3])" 2>$null)
+            $ra = @(& $exe @d -c "import sys; print('TLPY=%d.%d.%d' % sys.version_info[:3]); print(sys.executable)" 2>$null)
             if ($LASTEXITCODE -eq 0 -and @($ra -match '^TLPY=3\.\d+\.\d+$').Count -gt 0) {
-                return [pscustomobject]@{ Ten = $exe; Dau = $u.Dau }
+                return [pscustomobject]@{ Ten = $exe; Dau = $u.Dau; Interpreter = $ra[-1] }
             }
         }
     }
@@ -284,8 +294,8 @@ function Tim-Bash {
     if ($d -and (Test-Path -LiteralPath $d -PathType Leaf)) { return $d }
     return $null
 }
-$Bash = Tim-Bash
-if ($Bash) { Noi "bash   : $Bash" } else { Canh 'ops/bash_nen.py không tìm được bash LÀM ĐƯỢC VIỆC — các cổng chạy qua bash sẽ bị BỎ QUA (đếm là KHÔNG ĐO ĐƯỢC, không phải ĐẠT).' }
+$Bash = if (-not $ChiPacketLoop -or $CaiCongCu) { Tim-Bash }
+if ($Bash) { Noi "bash   : $Bash" } elseif (-not $ChiPacketLoop) { Canh 'ops/bash_nen.py không tìm được bash LÀM ĐƯỢC VIỆC — các cổng chạy qua bash sẽ bị BỎ QUA (đếm là KHÔNG ĐO ĐƯỢC, không phải ĐẠT).' }
 
 $Pwsh = (Get-Command pwsh -ErrorAction SilentlyContinue)
 if (-not $Pwsh) { Canh 'không có pwsh 7 — `don-nhanh_test.ps1` sẽ chạy bằng PowerShell hiện hành.' }
@@ -428,11 +438,110 @@ $env:AL_DICH = $AlDich
 # vừa nằm trong `_RELEASE_EXCLUDE_DIRS` vừa bị `.gitignore` — cùng chỗ bước bundle x2 ghi zip.
 # Tạo SAU hai chốt `dist` ở trên, không trước: `dist` THEO DÕI là dữ liệu của nhánh, `New-Item` qua nó là ghi vào chỗ nhánh
 # chọn RỒI mới bị từ chối (đo trên eba9b1d: symlink `dist` theo dõi sang `tools` ⇒ `tools/cong-windows` mọc ra, rồi rc=2).
-$NhatKy = Join-Path $Goc (Join-Path 'dist' 'cong-windows')
-New-Item -ItemType Directory -Force -Path $NhatKy | Out-Null
+$NhatKy = if ($ParserGrant) { Join-Path ([IO.Path]::GetTempPath()) 'cong-windows' } else { Join-Path $Goc (Join-Path 'dist' 'cong-windows') } # Lượt được cấp grant chỉ ghi trong vùng launcher cấp, không ghi checkout.
+if (-not $ParserGrant) { New-Item -ItemType Directory -Force -Path $NhatKy | Out-Null } # Lượt được cấp grant chỉ tạo nó sau khi claim được nhận (Chay-PacketLoop): trước đó wrapper không để lại gì.
 
 # ───────────────────────────── bộ chạy ─────────────────────────────
 $KetQua = New-Object System.Collections.ArrayList
+$script:ParserStartupPending = $false
+
+function BatDau-Parser { param([hashtable]$Start, [scriptblock]$ConMs, [switch]$Isolated)
+    $info = [Diagnostics.ProcessStartInfo]::new($Start.FilePath)
+    $info.UseShellExecute = $false; $info.CreateNoWindow = $true; $info.WorkingDirectory = $Start.WorkingDirectory
+    $info.RedirectStandardOutput = $info.RedirectStandardError = $true
+    $info.RedirectStandardInput = $true
+    $info.StandardInputEncoding = $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+    if ($Isolated) {
+        foreach ($arg in $Start.ArgumentList) { $info.ArgumentList.Add($arg) }
+        Giu-ParserFixture 'before-launch'
+        Kiem-HanParser
+        return [Diagnostics.Process]::Start($info)
+    }
+    # No phase code runs before the latch and, on Unix, setsid. The Windows Job includes the launcher.
+    $code = @'
+import os, subprocess, sys
+marker, *argv = sys.argv[1:]
+if marker:
+    import ctypes, signal, threading, time
+    os.setsid()
+    if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0):  # PR_SET_CHILD_SUBREAPER
+        sys.exit(2)
+    def confirm():
+        with open(marker, 'xb'):
+            pass
+    def stop(*_):
+        while True:
+            try:
+                os.waitpid(-1, os.WNOHANG)
+            except ChildProcessError:
+                confirm()
+                os._exit(1)
+            with open(f'/proc/self/task/{os.getpid()}/children') as children:
+                for pid in map(int, children.read().split()):
+                    try:
+                        fd = os.pidfd_open(pid)
+                        try:
+                            os.waitid(os.P_PIDFD, fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                            signal.pidfd_send_signal(fd, signal.SIGKILL)
+                        finally:
+                            os.close(fd)
+                    except (ChildProcessError, ProcessLookupError):
+                        pass
+            time.sleep(.005)
+    signal.signal(signal.SIGTERM, stop)
+    def watch():
+        # A daemon blocked in buffered I/O can abort Python during shutdown.
+        if os.read(0, 1) == b'!':
+            os.kill(os.getpid(), signal.SIGTERM)
+# Read the latch from the same raw pipe so it cannot buffer the stop byte.
+if os.read(0, 1) != b'1':
+    sys.exit(2)
+if marker:
+    threading.Thread(target=watch, daemon=True).start()
+rc = subprocess.call([sys.executable, *argv], stdin=subprocess.DEVNULL)
+if marker:
+    # The phase can fail naturally while this supervisor is still reaping adopted children.
+    with open(marker + '.rc', 'x', encoding='ascii') as witness:
+        witness.write(str(rc))
+    try:
+        while True:
+            os.waitpid(-1, 0)
+    except ChildProcessError:
+        confirm()
+sys.exit(rc)
+'@
+    $marker = if (-not $IsWindows) { "/proc/$PID/fd/$($runOwner.handle.DangerousGetHandle())/.tree-$([guid]::NewGuid().ToString('N'))" }
+    foreach ($arg in @('-I','-S','-B','-c',$code,[string]$marker) + $Start.ArgumentList) { $info.ArgumentList.Add($arg) }
+    $logs = [Collections.Generic.List[IO.FileStream]]::new()
+    $p = $job = $null
+    try {
+        if ($IsWindows) { $job = [ParserGate.PacketLoopPath]::NewJob() }
+        foreach ($path in $Start.RedirectStandardOutput, $Start.RedirectStandardError) {
+            $logs.Add([IO.File]::Create($path, 4096, [IO.FileOptions]::Asynchronous))
+        }
+        if ((& $ConMs) -le 0) { throw [TimeoutException]::new() }
+        $p = [Diagnostics.Process]::Start($info)
+        $owner = Giu-CayParser $p $job
+        $pipes = $p.StandardOutput, $p.StandardError
+        $drain = try { [Threading.Tasks.Task]::WhenAll([Threading.Tasks.Task[]]@(
+            $pipes[0].BaseStream.CopyToAsync($logs[0]), $pipes[1].BaseStream.CopyToAsync($logs[1]))) }
+        catch { [Threading.Tasks.Task]::FromException($_.Exception) }
+        while (-not $IsWindows -and -not $p.HasExited -and [ParserGate.PacketLoopPath]::getpgid($p.Id) -ne $p.Id) {
+            if ((& $ConMs) -le 0) { throw [TimeoutException]::new() }
+            [Threading.Thread]::Sleep(1)
+        }
+        if ((& $ConMs) -le 0) { throw [TimeoutException]::new() }
+        $p.StandardInput.AutoFlush = $true
+        $p.StandardInput.Write('1')
+        @{ Process = $p; Drain = $drain; Job = $job; Owner = $owner; Marker = $marker
+            Streams = @($p.StandardInput) + $pipes + $logs.ToArray() }
+    } catch {
+        if ($job) { $job.Dispose() }
+        if ($p) { try { $p.Kill() } catch { }; $p.Dispose() } # Latch remains closed.
+        foreach ($log in $logs) { $log.Dispose() }
+        throw
+    }
+}
 
 function Chay-Cong {
     <#
@@ -487,7 +596,7 @@ function Chay-Cong {
     # Giữ handle NGAY: trên Windows, Start-Process chuyển hướng bằng CreateProcess rồi trả `Process` KHÔNG giữ handle, nên
     # sau khi tiến trình thoát `ExitCode`/`WaitForExitAsync` có thể không đọc được (lỗi đã biết; KHÔNG ĐO ĐƯỢC ở Linux).
     try { $null = $tt.Handle } catch { }
-    $xong = $tt.WaitForExit($Han * 1000)
+    $xong = try { $tt.WaitForExit($Han * 1000) -or $tt.HasExited } catch { $false }
 
     if (-not $xong) {
         try { $tt.Kill($true) } catch { try { $tt.Kill() } catch { } }
@@ -503,7 +612,7 @@ function Chay-Cong {
     # (`StartInfo.RedirectStandardOutput=True`): một tiến trình CHÁU còn giữ ống làm nó chờ tới khi cháu chết,
     # vượt `-HanGiay` (đo: cổng thoát sau 0,1 s, cháu ngủ 40 s ⇒ chờ 42 s với HanGiay 5 rồi ĐẠT; cháu sống lâu ⇒
     # treo vô hạn). Xả luồng CÓ HẠN bằng phần hạn còn lại; quá hạn ⇒ cây tiến trình của cổng CHƯA xong ⇒ KHÔNG ĐO ĐƯỢC.
-    $rc = $tt.ExitCode
+    $rc = try { $tt.ExitCode } catch { $null }
     $conMs = [math]::Max(1000, [int]($Han * 1000 - ((Get-Date) - $t0).TotalMilliseconds))
     $xa = $false
     try { $xa = $tt.WaitForExitAsync([Threading.CancellationToken]::None).Wait($conMs) } catch { $xa = $false }
@@ -535,6 +644,64 @@ function Chay-Cong {
     [void]$KetQua.Add([pscustomobject]@{ Ten = $Ten; Rc = $rc; TrangThai = $tt2; NhatKy = $fOut })
 }
 
+function Chay-PhaParser { param($phase, $DoiSo, $Child, $ConMs, $CleanupMs)
+    $reason = 'start_failed'
+    $log = Join-Path $NhatKy (('packet-loop selftest ' + $phase -replace '[^\w\.-]', '_') + '.out')
+    $rc = $parser = $naturalRc = $null; $exited = $false
+    try {
+        if ((& $ConMs) -le 0) { throw [TimeoutException]::new() }
+        if ($phase -eq 'child') { $env:PACKET_LOOP_MARKDOWN_STAGE = $r.stage; $env:PACKET_LOOP_MARKDOWN_STAGE_ID = "$($stageOwner.id)|$($r.stage)|$($r['stage_seal'])" } # The explicit binding both parser consumers pass on: the issued object, its path, and the custody record the custodian sealed.
+        $parser = BatDau-Parser @{ FilePath = $py.Interpreter; ArgumentList = $DoiSo; WorkingDirectory = $Goc
+            RedirectStandardOutput = $log; RedirectStandardError = [IO.Path]::ChangeExtension($log, '.err') } $ConMs
+    } catch [TimeoutException] { $reason = 'deadline_before_start' }
+    catch { $Child.error = $_.Exception.Message }
+    finally {
+        if ($phase -eq 'child') { foreach ($name in 'PACKET_LOOP_MARKDOWN_STAGE', 'PACKET_LOOP_MARKDOWN_STAGE_ID') { [Environment]::SetEnvironmentVariable($name, [NullString]::Value) } }
+    }
+
+    if ($parser) {
+        $Child.started = $true
+        $p = $parser.Process
+        $exited = try { $p.WaitForExit([math]::Max(0, (& $ConMs))) -or $p.HasExited } catch { $false }
+        $rc = if ($exited) { try { $p.ExitCode } catch {} }
+        # Sample the phase's own RC before sending any stop request to its supervisor.
+        $naturalRc = if ($parser['Marker']) {
+            # The supervisor may have created the witness but not written its RC yet.
+            $witnessRc = 0
+            try { if ([int]::TryParse([IO.File]::ReadAllText($parser.Marker + '.rc'), [ref]$witnessRc)) { $witnessRc } }
+            catch {}
+        }
+        $cleanupWatch = [Diagnostics.Stopwatch]::StartNew()
+        Dung-CayParser $p $parser.Job $CleanupMs $Child $parser['Marker'] $ConMs
+        $Child.exited = try { $p.HasExited } catch { $false }
+        $Child.stop_requested = [bool]$Child['stop_requested_tick']
+        if (-not $exited -and $Child.exited) {
+            $rc = try { $p.ExitCode } catch {}
+            $exited = -not $Child.stop_requested
+        }
+        $drainMs = if ($Child.stop_requested) { & $CleanupMs } else { [math]::Max(0, (& $ConMs)) }
+        $Child.drained = try { $parser.Drain.Wait($drainMs) } catch { $false }
+        foreach ($s in $parser.Streams) { try { $s.Dispose() } catch { $Child.drained = $false } }
+        if ($parser.Job) { $parser.Job.Dispose() }
+        $p.Dispose()
+        foreach ($key in $parser.Owner.Keys) { $Child[$key] = $parser.Owner[$key] }
+        if ($Child.stop_requested) { $Child.owner_cleanup_ms = $cleanupWatch.ElapsedMilliseconds }
+        if ($null -ne $naturalRc) { $rc = $naturalRc }
+        $Child.rc = $rc
+        $reason = if (-not $exited) { 'execution_timeout' } elseif ($null -eq $rc) { 'exit_code_unavailable' }
+            elseif (-not $Child.drained) { 'output_drain_incomplete' } elseif ((& $ConMs) -le 0) { 'deadline_expired' }
+            elseif ($rc -ne 0) { 'nonzero_exit' } elseif (-not $Child.stopped) { 'tree_exit_unconfirmed' }
+            else {
+                try { foreach ($f in $log, [IO.Path]::ChangeExtension($log, '.err')) { [IO.File]::OpenRead($f).Dispose() }; 'completed' }
+                catch { 'output_unreadable' }
+            }
+    }
+    $status = if (($exited -or $null -ne $naturalRc) -and $rc -and $rc -ne 0) { 'ĐỎ' }
+        elseif ($reason -eq 'completed') { 'ĐẠT' } else { 'KHÔNG ĐO ĐƯỢC' }
+    if ($Child['cleanup_reason'] -eq 'preparation_cleanup_failed') { $status = 'ĐỎ' }
+    [pscustomobject]@{ Ten = ''; Rc = $rc; TrangThai = $status; NhatKy = $log; Reason = $reason }
+}
+
 function Chay-Py { param([string]$Ten, [string[]]$DoiSo)
     Chay-Cong -Ten $Ten -Tep $PyTen -DoiSo ($PyDau + $DoiSo) }
 
@@ -542,9 +709,587 @@ function Chay-Bash { param([string]$Ten, [string[]]$DoiSo)
     if ($Bash) { Chay-Cong -Ten $Ten -Tep $Bash -DoiSo $DoiSo }
     else { Chay-Cong -Ten $Ten -Tep '' -DoiSo @() -BoQua -LyDoBoQua 'không có bash.exe' } }
 
+function Trong-Checkout { param([string]$Path, [string]$Checkout)
+    $prefix = $Checkout.TrimEnd([IO.Path]::DirectorySeparatorChar)
+    [string]::Equals($Path.TrimEnd([IO.Path]::DirectorySeparatorChar), $prefix, $pathComparison) -or
+        $Path.StartsWith($prefix + [IO.Path]::DirectorySeparatorChar, $pathComparison)
+}
+
+function DuongDan-That { param([string]$Path)
+    Kiem-HanParser
+    if ($Leaf -and $Path -ceq $checkout) { Giu-ParserFixture 'resolve' }
+    Kiem-HanParser
+    [ParserGate.PacketLoopPath]::Resolve($Path, $IsWindows)
+}
+
+function Tao-ThuMucParser { param([string]$Path, $Parent)
+    $descriptor = $null
+    if ($IsWindows) {
+        $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
+        # DACL protected; only the current SID has inheritable full access.
+        $acl = [Security.AccessControl.RawSecurityDescriptor]::new("D:P(A;OICI;FA;;;$sid)")
+        $descriptor = [byte[]]::new($acl.BinaryLength)
+        $acl.GetBinaryForm($descriptor, 0)
+    }
+    Kiem-HanParser
+    Giu-ParserFixture 'create'
+    Kiem-HanParser
+    [ParserGate.PacketLoopPath]::CreatePrivate($Path, $descriptor, $IsWindows, $Parent)
+}
+
+function Nap-ParserNative {
+    if (-not ('ParserGate.PacketLoopPath' -as [type])) {
+        Add-Type -Name PacketLoopPath -Namespace ParserGate -ErrorAction Stop -MemberDefinition @'
+[DllImport("libc", SetLastError = true)] public static extern int setsid();
+[DllImport("libc")] public static extern int getpgid(int pid);
+[DllImport("libc", SetLastError = true)] private static extern int kill(int pid, int signal);
+[StructLayout(LayoutKind.Sequential)] private struct BasicLimit {
+    internal long PerProcessTime, PerJobTime;
+    internal uint Flags;
+    internal UIntPtr MinWorkingSet, MaxWorkingSet;
+    internal uint ActiveLimit;
+    internal UIntPtr Affinity;
+    internal uint Priority, Scheduling;
+}
+[StructLayout(LayoutKind.Sequential)] private struct ExtendedLimit {
+    internal BasicLimit Basic;
+    internal ulong ReadOps, WriteOps, OtherOps, ReadBytes, WriteBytes, OtherBytes;
+    internal UIntPtr ProcessMemory, JobMemory, PeakProcessMemory, PeakJobMemory;
+}
+[StructLayout(LayoutKind.Sequential)] private struct Accounting {
+    internal long User, Kernel, PeriodUser, PeriodKernel;
+    internal uint Faults, Total, Active, Terminated;
+}
+[DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)]
+private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateJobObject(IntPtr sa, string name);
+[DllImport("kernel32", SetLastError = true)] private static extern bool SetInformationJobObject(SafeHandle job, int cls, ref ExtendedLimit data, int size);
+[DllImport("kernel32", SetLastError = true)] private static extern bool QueryInformationJobObject(SafeHandle job, int cls, out Accounting data, int size, IntPtr length);
+[DllImport("kernel32", SetLastError = true)] public static extern bool AssignProcessToJobObject(SafeHandle job, SafeHandle process);
+[DllImport("kernel32", SetLastError = true)] private static extern bool TerminateJobObject(SafeHandle job, uint rc);
+public static SafeHandle NewJob() {
+    var job = CreateJobObject(IntPtr.Zero, null);
+    var limits = new ExtendedLimit();
+    limits.Basic.Flags = 0x2000; // Kill on last handle close.
+    if (!job.IsInvalid && SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf<ExtendedLimit>())) return job;
+    var error = new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    job.Dispose();
+    throw error;
+}
+public static int Active(SafeHandle job, int pid) {
+    if (job != null) return QueryInformationJobObject(job, 1, out var data, Marshal.SizeOf<Accounting>(), IntPtr.Zero) ? (int)data.Active : -1;
+    return kill(-pid, 0) == 0 ? 1 : Marshal.GetLastWin32Error() == 3 ? 0 : -1; // ESRCH
+}
+public static bool Stop(SafeHandle job, int pid) => job != null ? TerminateJobObject(job, 1) : kill(-pid, 9) == 0 || Marshal.GetLastWin32Error() == 3; // ESRCH: the group already exited.
+[DllImport("libc")] private static extern IntPtr realpath([MarshalAs(UnmanagedType.LPUTF8Str)] string path, IntPtr output);
+[DllImport("libc")] private static extern void free(IntPtr path);
+[DllImport("libc")] private static extern int mkdirat(SafeHandle parent, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, uint mode);
+[DllImport("libc")] private static extern int openat(SafeHandle parent, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int flags);
+[DllImport("libc")] private static extern uint geteuid();
+[DllImport("kernel32", CharSet = CharSet.Unicode)] private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(
+    string path, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+[DllImport("kernel32", CharSet = CharSet.Unicode)] private static extern uint GetFinalPathNameByHandle(
+    Microsoft.Win32.SafeHandles.SafeFileHandle file, System.Text.StringBuilder path, uint size, uint flags);
+[DllImport("kernel32", SetLastError = true)]
+private static extern bool GetFileInformationByHandleEx(SafeHandle file, int cls, byte[] data, uint size);
+[DllImport("libc", SetLastError = true)] private static extern int open([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
+[DllImport("libc", SetLastError = true)] private static extern int statx(SafeHandle fd, string path, int flags, uint mask, byte[] data);
+public static Microsoft.Win32.SafeHandles.SafeFileHandle Directory(string path, bool windows, uint access, bool file = false) {
+    // Preserve the missing-path exception for callers while validating the actual open handle below.
+    _ = System.IO.File.GetAttributes(path);
+    var handle = windows ? CreateFile(path, access, access == 0 ? 7u : file ? 1u : 3u, IntPtr.Zero, 3, 0x02200000, IntPtr.Zero) // Share checks need data access; a held handle denies rename/delete. A file keeper shares read only.
+        : new Microsoft.Win32.SafeHandles.SafeFileHandle(new IntPtr(open(path, 0xb0000)), true); // CLOEXEC | NOFOLLOW | DIRECTORY on Linux
+    if (!handle.IsInvalid) {
+        if (!windows) return handle;
+        var data = new byte[8]; // FILE_ATTRIBUTE_TAG_INFO
+        if (GetFileInformationByHandleEx(handle, 9, data, 8) && (BitConverter.ToUInt32(data) & 0x410) == (file ? 0u : 0x10u))
+            return handle; // Directory (or the requested ordinary file), with no reparse point.
+    }
+    handle.Dispose();
+    throw new System.IO.IOException("cannot open ordinary directory");
+}
+public static string Identity(SafeHandle handle, bool windows) {
+    var data = new byte[windows ? 24 : 256]; // FILE_ID_INFO or Linux statx
+    if (windows && GetFileInformationByHandleEx(handle, 18, data, 24)) return Convert.ToHexString(data);
+    if (!windows && statx(handle, "", 0x1000, 0x100, data) == 0 && (BitConverter.ToUInt32(data) & 0x100) != 0)
+        return Convert.ToHexString(data, 136, 8) + Convert.ToHexString(data, 32, 8); // device and inode
+    throw new System.IO.IOException("cannot identify directory");
+}
+[StructLayout(LayoutKind.Sequential)] private struct SecurityAttributes {
+    internal int Length;
+    internal IntPtr Descriptor;
+    internal int Inherit;
+}
+[DllImport("kernel32", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode)] private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateHeld(
+    string path, uint access, uint share, ref SecurityAttributes security, uint disposition, uint flags, IntPtr template);
+public static string Resolve(string path, bool windows) {
+    if (!windows) {
+        IntPtr resolved = realpath(path, IntPtr.Zero);
+        if (resolved == IntPtr.Zero) throw new System.IO.IOException("realpath failed");
+        try { return Marshal.PtrToStringUTF8(resolved); }
+        finally { free(resolved); }
+    }
+    using (var file = CreateFile(path, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero)) { // OPEN_EXISTING, BACKUP_SEMANTICS
+        var resolved = new System.Text.StringBuilder(32768);
+        uint length = file.IsInvalid ? 0 : GetFinalPathNameByHandle(file, resolved, (uint)resolved.Capacity, 0);
+        if (resolved.ToString().StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException("receipt paths must be on a local drive");
+        if (length < 7 || length >= resolved.Capacity || resolved[5] != ':' || resolved[6] != '\\')
+            throw new System.IO.IOException("cannot resolve a local drive path");
+        return resolved.ToString(4, (int)length - 4); // Strip the Win32 extended path prefix.
+    }
+}
+public static Microsoft.Win32.SafeHandles.SafeFileHandle CreatePrivate(string path, byte[] descriptor, bool windows, SafeHandle parent) {
+    // Returns a reference to the created object. Windows: from the creating call itself, so no name is opened again to learn what was made.
+    // POSIX has no such call: the directory is made and then opened through the held parent, and only when the OS shows that parent as this principal's alone to write, so nothing else can put another object at the name in between. Otherwise nothing is made.
+    if (!windows) {
+        var data = new byte[256]; // statx of the held parent, asked for type, mode and owner: the owner is at byte 20, the mode at byte 28.
+        if (statx(parent, "", 0x1000, 0xb, data) == 0 && BitConverter.ToUInt32(data, 20) == geteuid() && (BitConverter.ToUInt16(data, 28) & 18) == 0 && mkdirat(parent, System.IO.Path.GetFileName(path), 448) == 0)
+            return new Microsoft.Win32.SafeHandles.SafeFileHandle(new IntPtr(openat(parent, System.IO.Path.GetFileName(path), 0xb0000)), true); // 0700, then CLOEXEC | NOFOLLOW | DIRECTORY
+    } else { // A null descriptor inherits the protected owner-only DACL of the run directory.
+        var pinned = GCHandle.Alloc(descriptor ?? new byte[1], GCHandleType.Pinned);
+        try {
+            var security = new SecurityAttributes { Length = Marshal.SizeOf<SecurityAttributes>(), Descriptor = descriptor == null ? IntPtr.Zero : pinned.AddrOfPinnedObject() };
+            var made = CreateHeld(path, 0x80, 7, ref security, 1, 0x03200010, IntPtr.Zero); // CREATE_NEW of a directory: FILE_ATTRIBUTE_DIRECTORY with backup and POSIX semantics
+            if (!made.IsInvalid) return made;
+        } finally { pinned.Free(); }
+    }
+    throw new System.IO.IOException("private directory creation failed");
+}
+'@
+    }
+}
+
+function Giu-ParserFixture { param([string]$Point, [int]$ProcessId = $PID)
+    $pipe = $env:TL_PACKET_PARSER_HOLD
+    if ($pipe -cnotmatch "^wp1663-[a-f0-9]{32}-$Point$") { return }
+    $client = [IO.Pipes.NamedPipeClientStream]::new('.', $pipe, [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::Asynchronous)
+    try {
+        $client.Connect(2000)
+        $identity = [BitConverter]::GetBytes($ProcessId)
+        $client.Write($identity, 0, $identity.Length)
+        $client.Flush()
+        $read = $client.ReadAsync([byte[]]::new(1), 0, 1)
+        if (-not $read.Wait(30000) -or $read.Result -ne 1) { try { $client.WriteByte(0x45) } catch {}; throw 'fixture hold ended without release' } # 'E': self-expiry; revocation closes silently.
+    } finally { $client.Dispose() }
+}
+
+function Kiem-HanParser {
+    if ([Diagnostics.Stopwatch]::GetTimestamp() -ge $Deadline) { throw [TimeoutException]::new() }
+}
+
+function Mo-ThuMucParser { param($Path, $Identity, [switch]$Pin)
+    $handle = [ParserGate.PacketLoopPath]::Directory($Path, $IsWindows, $(if ($Pin) { 0x81 } else { 0 }), $false)
+    try {
+        $id = [ParserGate.PacketLoopPath]::Identity($handle, $IsWindows)
+        $comparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+        if (($Identity -and $id -cne $Identity) -or ($Pin -and
+            -not [string]::Equals([ParserGate.PacketLoopPath]::Resolve($Path, $IsWindows), $Path, $comparison))) {
+            throw "định danh thư mục đã đổi: $Path"
+        }
+        @{ handle = $handle; id = $id; path = $(if ($IsWindows) { $Path } else { "/proc/self/fd/$($handle.DangerousGetHandle())" }) }
+    } catch { $handle.Dispose(); throw }
+}
+
+function ChuanBi-Parser { param($Goc, $Leaf, $Deadline, $Region)
+    Kiem-HanParser
+    $pathComparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+    $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+    $checkout = [IO.Path]::GetFullPath($Goc)
+    if ((Trong-Checkout $temp $checkout) -or ($IsWindows -and $temp -notmatch '^[a-z]:\\')) { throw [UnauthorizedAccessException]::new('thư mục tạm parser phải nằm ngoài checkout, trên ổ cục bộ') }
+    $root = DuongDan-That $checkout
+    $parent = DuongDan-That $temp
+    if (Trong-Checkout $parent $root) { throw [UnauthorizedAccessException]::new('đích tạm parser phải nằm ngoài checkout') }
+    $candidate = [IO.Path]::Combine($parent, $Leaf)
+    $over = Mo-ThuMucParser $parent ($Region ?? 'chưa được cấp') # The region the accepted claim named, proven by object ID and held from before the creation until the run's own reference is proven: the run directory is made in that very object (POSIX: through this held reference) or not at all. Without a granted region nothing matches, and nothing is made.
+    $made = try { Tao-ThuMucParser $candidate $over.handle } catch { $over.handle.Dispose(); throw } # Held from the creating call until the run's own reference has proven to be that very object.
+    try {
+        $actual = DuongDan-That $candidate
+        if (-not [string]::Equals($actual, $candidate, $pathComparison) -or (Trong-Checkout $actual $root)) { throw [UnauthorizedAccessException]::new('đích biên nhận parser đã đổi') }
+        Kiem-HanParser
+        $dir = Mo-ThuMucParser $actual ([ParserGate.PacketLoopPath]::Identity($made, $IsWindows))
+    } finally { $made.Dispose(); $over.handle.Dispose() }
+    @{ leaf = $Leaf; root = $root; directory = $actual; identity = $dir.id; owner = $dir }
+}
+
+function Vang-TenParser { param($Path) # Only a definite lookup miss is absence. Access, sharing and pending-delete errors are inconclusive.
+    try { $null = [IO.File]::GetAttributes($Path); $false } catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] { $true } catch { $false }
+}
+function Goi-RunnerParser { param($Request, [int]$Ms = 15000) # One bounded request to the launcher over its channel. A late or missing reply is a failure, never a wait. One absolute deadline covers the write and every read: an older reply never re-arms it.
+    $c = $script:ParserChannel; $Request.seq = ++$c.seq; $line = [Text.Encoding]::UTF8.GetBytes(($Request | ConvertTo-Json -Compress) + "`n")
+    $until = [Diagnostics.Stopwatch]::GetTimestamp() + [long]($Ms * ([Diagnostics.Stopwatch]::Frequency / 1000.0))
+    $left = { [int][math]::Max(0, [math]::Floor(($until - [Diagnostics.Stopwatch]::GetTimestamp()) * 1000 / [Diagnostics.Stopwatch]::Frequency)) }
+    if (-not ($c.stream.WriteAsync($line, 0, $line.Length).Wait((& $left)) -and $c.stream.FlushAsync().Wait((& $left)))) { throw "launcher không nhận '$($Request.op)' trong $Ms ms" }
+    do {
+        if (-not $c.pending) { $c.pending = $c.reader.ReadLineAsync() }
+        if (-not $c.pending.Wait((& $left))) { throw "launcher không trả lời '$($Request.op)' trong $Ms ms" }
+        $reply = "$($c.pending.Result)" | ConvertFrom-Json -AsHashtable; $c.pending = $null
+    } while ($reply -and $reply['seq'] -ne $Request.seq) # An older reply is dropped, never used.
+    if (-not $reply -or $reply['error']) { throw "launcher từ chối '$($Request.op)': $(if ($reply) { $reply.error } else { 'kênh đã đóng' })" } else { $reply }
+}
+function Nhan-BackendParser { # Admission inside the run, before any effect of it: claim the launcher's single grant, then let the OS confirm principal and time. Returns the grant, whose region the worker must prove before it makes anything; or the text that says why this run may not act.
+    try {
+        $name, $nonce = $ParserGrant -split '\|'; $me = "$PID" # WSL2: the run UID plus the PID and mount namespaces the provisioner created for this run.
+        if ($IsWindows) { $stream = [IO.Pipes.NamedPipeServerStream]::new($name, 'InOut', 1, 'Message', 'Asynchronous') # This process runs lowered and cannot write to an object the launcher makes: it serves the one instance of the pipe under the name the launcher chose, the launcher connects and asks the OS which process serves the end it reached.
+            if (-not $stream.WaitForConnectionAsync().Wait(5000)) { throw 'launcher không nối vào kênh trong 5000 ms' } } else {
+            $socket = [Net.Sockets.Socket]::new('Unix', 'Stream', 'Unspecified'); $socket.Connect([Net.Sockets.UnixDomainSocketEndPoint]::new($name)); $stream = [Net.Sockets.NetworkStream]::new($socket, $true)
+            $me = ((([IO.File]::ReadAllLines('/proc/self/status') -match '^Uid:')[0] -split '\s+')[1], [IO.FileInfo]::new('/proc/self/ns/pid').LinkTarget, [IO.FileInfo]::new('/proc/self/ns/mnt').LinkTarget) -join '|' }
+        $script:ParserChannel = @{ stream = $stream; reader = [IO.StreamReader]::new($stream); seq = 0; pending = $null }; $grant = Goi-RunnerParser @{ op = 'hello'; nonce = $nonce } # The launcher starts and measures its roles only once it has accepted this claim, and answers when they are ready. The grant names the object the launcher created and holds for this run by its ID, not by volume prefix or name; WSL2 also learns the provisioner's own stage path here.
+        if ($grant.principal -cne $me) { "grant thuộc principal khác: $($grant.principal) ≠ $me" }
+        elseif ([Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency -ge $grant.expires) { 'grant đã hết hạn' } else { $grant }
+    } catch { "không nhận được grant của launcher: $($_.Exception.Message)" }
+}
+
+function Giu-CayParser { param($Process, $Job)
+    $handle = $Process.SafeHandle
+    if ($Job -and -not [ParserGate.PacketLoopPath]::AssignProcessToJobObject($Job, $handle)) {
+        throw 'không gắn được tiến trình vào Job Object'
+    }
+    @{ worker_pid = $Process.Id; worker_created_utc = $Process.StartTime.ToUniversalTime().ToString('o') }
+}
+
+function Dem-CayParser { param($Process, $Job)
+    if ($Job -or -not $IsWindows) { [ParserGate.PacketLoopPath]::Active($Job, $Process.Id) } else { 0 }
+}
+
+function Dung-CayParser { param($Process, $Job, $CleanupMs, $Trace, $Marker, $ConMs)
+    $sent = $true
+    try {
+        if ($Job -and $ConMs -and $Process.HasExited) {
+            while ((Dem-CayParser $Process $Job) -gt 0 -and ($con = & $ConMs) -gt 0) {
+                [Threading.Thread]::Sleep([math]::Min(10, $con))
+            }
+        }
+        if (-not $Process.HasExited -or (Dem-CayParser $Process $Job) -ne 0) {
+            $Trace.stop_requested_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+            $limit = & $CleanupMs
+            if ($Marker -and -not $Process.HasExited) {
+                $Trace.stop_action = 'reap_owned_descendants'
+                $Process.StandardInput.Write('!')
+            } elseif ($Job -or (-not $IsWindows -and -not $Process.HasExited -and
+                [ParserGate.PacketLoopPath]::getpgid($Process.Id) -eq $Process.Id)) {
+                $Trace.stop_action = if ($Job) { 'terminate_job' } else { 'kill_process_group' }
+                $sent = [ParserGate.PacketLoopPath]::Stop($Job, $Process.Id)
+            } elseif (-not $Process.HasExited) {
+                $Trace.stop_action = 'kill_before_isolation'
+                $Process.Kill()
+            }
+            $null = $Process.WaitForExit([math]::Min($limit, (& $CleanupMs)))
+            while ($sent -and (Dem-CayParser $Process $Job) -gt 0 -and (& $CleanupMs) -gt 0) { [Threading.Thread]::Sleep(1) }
+        }
+        if ($Process.HasExited -and (Dem-CayParser $Process $Job) -eq 0 -and (-not $Marker -or [IO.File]::Exists($Marker))) {
+            $Trace.stopped = $true; $Trace.stop_observed_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+        }
+        if (-not $Trace['stopped']) { $Trace.cleanup_reason = if ($sent) { 'preparation_cleanup_unconfirmed' } else { 'preparation_cleanup_failed' } } # Confirmed stop wins.
+    } catch { $Trace.cleanup_reason = 'preparation_cleanup_unconfirmed'; $Trace.cleanup_error = $_.Exception.Message }
+}
+
+function Chay-WorkerParser { param($Path, $Leaf, $CleanupMs, $Trace, $Region)
+    $task = $pending = $null
+    $state = [hashtable]::Synchronized(@{ canceled = $false; owned = $null; result = $null })
+    $deadline = $Trace.start_tick + [long]($Trace.budget_ms * ([Diagnostics.Stopwatch]::Frequency / 1000.0))
+    $Trace.reason = 'receipt_location_error'
+    try {
+        Kiem-HanParser
+        $common = 'Nap-ParserNative', 'Kiem-HanParser', 'Mo-ThuMucParser', 'Giu-ParserFixture'
+        $worker = $common + 'ChuanBi-Parser', 'Trong-Checkout', 'DuongDan-That', 'Tao-ThuMucParser' # The bounded worker only prepares the run directory. Removing a stage belongs to the launcher's custodian, by held object and never by name.
+        $source = { param($Names) (Get-Item -LiteralPath ($Names | ForEach-Object { "function:$_" })).ScriptBlock.Ast.Extent.Text -join "`n" }
+        $work = (& $source $worker) + "`n" + @'
+$ErrorActionPreference = 'Stop'
+if (-not ($line = [Console]::ReadLine())) { exit 2 }
+$request = $line | ConvertFrom-Json -AsHashtable
+Nap-ParserNative
+if (-not $IsWindows -and [ParserGate.PacketLoopPath]::setsid() -ne $PID) { exit 2 }
+$result = try {
+    Giu-ParserFixture 'handshake'
+    ChuanBi-Parser $request.path $request.arg $request.deadline $request.region
+}
+catch [TimeoutException] { @{ reason = 'preparation_timeout' } }
+catch [UnauthorizedAccessException] { @{ reason = 'receipt_location'; error = $_.Exception.Message } }
+catch { @{ reason = 'receipt_location_error'; error = $_.Exception.Message } }
+$owner = $result['owner']
+$result.Remove('owner')
+[Console]::WriteLine(($result | ConvertTo-Json -Compress))
+if ($owner) { try { $null = [Console]::ReadLine() } finally { $owner.handle.Dispose() } }
+'@
+        $request = @{ path = $Path; arg = $Leaf; deadline = $deadline; region = $Region } | ConvertTo-Json -Compress
+        $task = [powershell]::Create().AddScript({
+            param($State, $Leaf, $Deadline, $Program, $Request, $Source)
+            [Threading.Thread]::CurrentThread.IsBackground = $true
+            $ErrorActionPreference = 'Stop'
+            . ([scriptblock]::Create($Source))
+            Giu-ParserFixture 'initialize'
+            Nap-ParserNative
+            $job = if ($IsWindows) { [ParserGate.PacketLoopPath]::NewJob() }
+            $State.initialized_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+            $process = $location = $null
+            $handedOff = $false
+            try {
+                $State.launch_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+                Kiem-HanParser
+                $boot = @'
+[Console]::InputEncoding = [Console]::OutputEncoding = [Text.Encoding]::UTF8
+. ([scriptblock]::Create([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String([Console]::ReadLine()))))
+'@ # All the source a worker gets on its command line. It fixes both encodings before anything is read, since setting one later would drop what the reader had already buffered, then takes the worker program as one line from the standard input this supervisor alone holds and runs it in its own scope. The program carries every function the worker needs, the native binding included, and as an argument it is longer than Windows lets a command line be (32,767 characters): the start itself failed. The pipe has no such limit and reaches only the process started here.
+                $process = BatDau-Parser @{
+                    FilePath = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+                    WorkingDirectory = [IO.Path]::GetPathRoot([Environment]::SystemDirectory + [IO.Path]::DirectorySeparatorChar)
+                    ArgumentList = @('-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($boot)))
+                } -Isolated
+                $owner = Giu-CayParser $process $job
+                [Threading.Monitor]::Enter($State.SyncRoot)
+                try {
+                    if ($State.canceled) { return }
+                    $State.owned = @{ process = $process; job = $job; info = $owner }
+                    $handedOff = $true
+                } finally { [Threading.Monitor]::Exit($State.SyncRoot) }
+                Giu-ParserFixture 'launch' $process.Id
+                $State.launched_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+                $process.StandardInput.AutoFlush = $true
+                $null = $process.StandardError.ReadToEndAsync()
+                Kiem-HanParser
+                $process.StandardInput.WriteLine($Program) # The program, to the process this runspace started and owns, after the same deadline check as the request and before it. A worker that is stopped before this line has received nothing it could run.
+                $process.StandardInput.WriteLine($Request)
+                $State.worker_released = $true
+                $result = $process.StandardOutput.ReadLine() | ConvertFrom-Json -AsHashtable
+                if (-not $result) { throw 'thiếu kết quả worker' }
+                if ($Leaf -and -not $result.Contains('reason')) {
+                    if ($result.leaf -cne $Leaf -or [IO.Path]::GetFileName($result.directory) -cne $Leaf) { throw 'sai invocation' }
+                    $location = Mo-ThuMucParser $result.directory $result.identity -Pin # Windows: nobody else may rename or delete the run directory.
+                    $process.StandardInput.WriteLine('verified')
+                }
+                $process.WaitForExit()
+                if ($process.ExitCode -ne 0) { throw "worker rc=$($process.ExitCode)" }
+                Kiem-HanParser
+                [Threading.Monitor]::Enter($State.SyncRoot)
+                try {
+                    if ($State.canceled) { return }
+                    if ($location) { $result.owner = $location; $location = $null }
+                    $State.result = $result
+                } finally { [Threading.Monitor]::Exit($State.SyncRoot) }
+            } finally {
+                if ($location) { $location.handle.Dispose() }
+                if (-not $handedOff) {
+                    if ($job) { $job.Dispose() }
+                    if ($process) { $process.StandardInput.Dispose(); $process.Dispose() } # No work was released.
+                }
+            }
+        }).AddArgument($state).AddArgument($Leaf).AddArgument($deadline).AddArgument(
+            [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($work))).AddArgument($request).AddArgument(
+            (& $source ($common + 'BatDau-Parser' + 'Giu-CayParser')))
+        $pending = $task.BeginInvoke()
+        $ready = $pending.AsyncWaitHandle
+        # No native binding is needed on this thread to decide on time.
+        while (-not $pending.IsCompleted) {
+            $now = [Diagnostics.Stopwatch]::GetTimestamp()
+            if ($now -ge $deadline) { $Trace.decision_tick = $now; throw [TimeoutException]::new() }
+            $ms = [int][math]::Floor(($deadline - $now) * 1000 / [Diagnostics.Stopwatch]::Frequency)
+            if ($ms -gt 80) { $null = $ready.WaitOne([math]::Min(100, $ms - 80)) }
+        }
+        $Trace.decision_tick = $now = [Diagnostics.Stopwatch]::GetTimestamp() # The first preparation decision is final.
+        if ($now -ge $deadline) { throw [TimeoutException]::new() }
+        $null = $task.EndInvoke($pending)
+        $Trace.reason = if ($state.result.Contains('reason')) { $state.result.reason } else { 'completed' }
+        $Trace.error = $state.result['error']
+    } catch {
+        if (-not $Trace['decision_tick']) { $Trace.decision_tick = [Diagnostics.Stopwatch]::GetTimestamp() } # One tick decides the reason.
+        if ($Trace.decision_tick -ge $deadline) { $Trace.reason = 'preparation_timeout' }
+        $Trace.error = $_.Exception.Message
+    } finally {
+        if ($Trace.reason -ne 'completed') { $null = & $CleanupMs $Trace.decision_tick } # Anchor the absolute cleanup cutoff at the failed decision.
+        $don = [Diagnostics.Stopwatch]::StartNew()
+        [Threading.Monitor]::Enter($state.SyncRoot)
+        try { $state.canceled = $true }
+        finally { [Threading.Monitor]::Exit($state.SyncRoot) }
+        foreach ($key in 'initialized_tick', 'launch_tick', 'launched_tick') { $Trace[$key] = [long]$state[$key] }
+        $Trace.worker_released = [bool]$state['worker_released']
+        if ($owned = $state.owned) {
+            foreach ($key in $owned.info.Keys) { $Trace[$key] = $owned.info[$key] }
+            Dung-CayParser $owned.process $owned.job $CleanupMs $Trace
+            if ($owned.job) { $owned.job.Dispose() }
+            $owned.process.Dispose()
+        } elseif ($pending -and -not $pending.IsCompleted) {
+            $Trace.stop_action = 'close_start_latch'; $Trace.supervisor_pid = $PID; $Trace.supervisor_created_utc = [Diagnostics.Process]::GetCurrentProcess().StartTime.ToUniversalTime().ToString('o')
+            $Trace.cleanup_reason = 'preparation_cleanup_unconfirmed'
+        }
+        if ($Leaf) { Noi "  parser decision tick: $($Trace.decision_tick) $($Trace.reason)" } # Console output cannot delay the stop.
+        if ($task -and (-not $pending -or $pending.IsCompleted)) { $task.Dispose() }
+        elseif ($pending -and -not $state['launched_tick']) { $script:ParserStartupPending = $true }
+        $Trace.cleanup_ms = $don.ElapsedMilliseconds
+        $Trace.cleanup_end_tick = [Diagnostics.Stopwatch]::GetTimestamp()
+    }
+    if ($Trace.reason -eq 'completed') { $state.result }
+    elseif ($state.result -and $state.result['owner']) { $state.result.owner.handle.Dispose() }
+}
+
+function Chay-PacketLoop {
+    param([string]$Ten, [string[]]$DoiSo, [scriptblock]$DocMs = {
+        [Math]::Floor(([Diagnostics.Stopwatch]::GetTimestamp() - $startTick) * 1000 / [Diagnostics.Stopwatch]::Frequency)
+    })
+    if (-not $ParserGrant) { # Without a grant this process is only the launcher's caller: the pinned runner admits, provisions and supervises the gate in a wrapper it starts itself, or says why this runner may not.
+        Chay-Cong -Ten $Ten -Tep $py.Interpreter -Han ($HanGiay + 60) -DoiSo (@('-I', '-B', '.claude/dev/packet_loop_parser_runner.py', 'run', '-HanGiay', $HanGiay) + @(if ($PacketLoopArtifactDir) { '-PacketLoopArtifactDir', "`"$PacketLoopArtifactDir`"" }) + @(if ($ChiTiet) { '-ChiTiet' }))
+        $step = $KetQua[$KetQua.Count - 1]; if ($step.Rc -eq 4) { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC' } # rc 4: refused before any effect (backend_unqualified), or the granted gate could not measure.
+        $shown = "$(if ($step.NhatKy) { Get-Content -Raw -LiteralPath $step.NhatKy -ErrorAction SilentlyContinue })" -match '(?m)^  parser profile: settling — \w+; cutoff ([0-9.]+); run ([a-f0-9]{32})\s*$'
+        $left = if ($shown) { [int][math]::Min(30, [math]::Floor([double]$Matches[1] - [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency)) } else { 0 } # Whole seconds between now, after the launcher's actual exit, and the launcher's own C on the same OS counter. The confirmation is stopped when they are spent; without one whole second it is not asked and the profile stays blocked.
+        if ($timely = $left -ge 1) { # A healthy lifecycle is only provisional, whatever the gate's own rc. The runner's `confirm`, a process of its own, must get the registry lock the launcher held to its end, and returns the profile only while that run's cutoff has not passed.
+            Chay-Cong -Ten '  packet-loop confirm' -Tep $py.Interpreter -Han $left -DoiSo @('-I', '-B', '.claude/dev/packet_loop_parser_runner.py', 'confirm', $Matches[2])
+            $timely = $KetQua[$KetQua.Count - 1].Rc -eq 0
+            $KetQua.RemoveAt($KetQua.Count - 1) # The confirmation decides the caller's one gate row; it is not a gate of its own, and its printed row is indented under that gate.
+        }
+        if ($step.Rc -eq 0 -and -not $timely) { $step.TrangThai = 'ĐỎ'; Noi '  parser caller: launcher báo đạt nhưng không nêu cutoff và run, chỉ thoát thật sau cutoff ấy, hoặc run không được xác nhận trước cutoff — profile vẫn bị chặn tới khi requalify, không tính là đạt' }
+        if ($step.NhatKy) { Get-Content -LiteralPath $step.NhatKy -ErrorAction SilentlyContinue | Where-Object { $_ -match '^  (packet-loop selftest|parser |biên nhận parser:|    \| )' } | ForEach-Object { Noi $_ } }; return
+    }
+    $startTick = [Diagnostics.Stopwatch]::GetTimestamp()
+    $hanMs = $HanGiay * 1000
+    $conMs = { $hanMs - (& $DocMs) }
+    $r = [ordered]@{ deadline_ms = $hanMs; owner_cleanup_limit_ms = 10000; artifacts = $PacketLoopArtifactDir
+        stage = $null; lock_sha256 = $null; inventory_sha256 = $null; error = $null }
+    $phases = 'setup', 'stager', 'child'
+    foreach ($phase in $phases) {
+        $r[$phase] = @{ started = $false; exited = $false; stopped = $false; drained = $false; rc = $null; stop_requested = $false
+            owner_cleanup_ms = 0; disposition = $null; reason = 'not_run' }
+    }
+
+    $phase = 'setup'
+    $runDir = $runOwner = $stageOwner = $location = $null
+    $pathComparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+    $step = [pscustomobject]@{ Ten = $Ten; Rc = $null; TrangThai = 'ĐỎ'; NhatKy = ''; Reason = 'receipt_location' }
+    $leaf = 'packet-loop-' + [guid]::NewGuid().ToString('N')
+    $trace = [ordered]@{ leaf = $leaf; verified_directory = $null; start_tick = $startTick
+        frequency = [Diagnostics.Stopwatch]::Frequency; budget_ms = $hanMs; reason = $null; cleanup_reason = $null
+        stopped = $null; cleanup_ms = 0 }
+    $r.preparation = $trace
+    # One absolute cutoff C from the first revocation decision. Stop, drain and stage work end by C-3000, the last start of publication. It is confirmed by C-1000, or revoked and observed absent by C-250.
+    $cleanup = @{ cutoff = $null; tick = [Diagnostics.Stopwatch]::Frequency / 1000.0; trace = $trace } # Callers shadow $trace.
+    $cleanupMs = { param($At, $Reserve = 3000) if ($null -eq $cleanup.cutoff) {
+            $cleanup.trace.cleanup_cutoff_tick = $cleanup.cutoff = ($At ?? [Diagnostics.Stopwatch]::GetTimestamp()) + [long]($r.owner_cleanup_limit_ms * $cleanup.tick) }
+        [int][math]::Max(0, [math]::Floor(($cleanup.cutoff - [Diagnostics.Stopwatch]::GetTimestamp()) / $cleanup.tick) - $Reserve) }
+    try {
+        $grant = Nhan-BackendParser # The single claim comes first: an unqualified runner is refused before any directory, worker, phase, stage or publication of this run exists.
+        if ($grant -is [string]) { $trace.admission = $grant } else { $location = Chay-WorkerParser $Goc $leaf $cleanupMs $trace $grant.region }
+        if ($location) { $runOwner = $location.owner }
+        if ($trace.reason -eq 'completed') {
+            $trace.verified_directory = $location.directory; $trace.directory_identity = $location.identity
+            $location.stage = $grant['stage']
+            $null = New-Item -ItemType Directory -Force -Path $NhatKy # The run's log directory, inside the granted region and only now: nothing of this wrapper existed there before its claim was accepted.
+            if ((& $conMs) -le 0) { $trace.phase_gate = 'deadline_before_start'; $trace.phase_gate_tick = [Diagnostics.Stopwatch]::GetTimestamp() } # Keep the decision; record later exhaustion apart.
+        }
+        if ($trace.reason -ne 'completed' -or $trace.cleanup_reason -or $trace['phase_gate'] -or $trace['admission']) {
+            $step.Reason = if ($trace.cleanup_reason -eq 'preparation_cleanup_failed') { $trace.cleanup_reason }
+                elseif ($trace.reason -in 'receipt_location', 'receipt_location_error', 'preparation_timeout') { $trace.reason }
+                elseif ($trace.cleanup_reason) { $trace.cleanup_reason } elseif ($trace['admission']) { 'backend_unqualified' } elseif ($trace['phase_gate']) { $trace.phase_gate } else { $trace.reason }
+            if ($step.Reason -in 'preparation_timeout', 'preparation_cleanup_unconfirmed', 'deadline_before_start', 'backend_unqualified') { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC' }
+            throw "chuẩn bị biên nhận: $($trace['error']) $($trace['admission'])"
+        }
+        $root = $location.root; $runDir = $location.directory
+        $r.stage = if ($location['stage']) { $r.stage_mount = $true; $location.stage } else { [IO.Path]::Combine($runDir, 'stage') } # A provisioner that mounts the stage in its own directory named that path with the grant: a stage op that fails half-way is then still looked up where it was made.
+        $source = if ($PacketLoopArtifactDir) { $PacketLoopArtifactDir } else { '.' }
+        if ([IO.Path]::IsPathFullyQualified($source) -and (Trong-Checkout ([IO.Path]::GetFullPath($source)) $Goc)) { $source = '.' }
+        $ma = 'import json, sys; from pathlib import Path; p = Path(sys.argv[1]); print(json.dumps(dict(source=str(p.resolve()) if p.is_absolute() else None)))'
+        $argsSetup = @('-I', '-S', '-B', '-c', $ma, $source)
+        foreach ($phase in $phases) {
+            if ($phase -ne 'setup') {
+                $step = [pscustomobject]@{ Ten = $Ten; Rc = $null; TrangThai = 'ĐỎ'; NhatKy = ''; Reason = 'verification_failed' }
+                (Mo-ThuMucParser $runDir $runOwner.id -Pin).handle.Dispose()
+                if ($phase -eq 'child') { (Mo-ThuMucParser $r.stage $stageOwner.id -Pin).handle.Dispose() }
+                else { # The provisioner creates the stage (WSL2: mounts it in its own directory), keeps it referenced and issues the identity this open must find. Windows also pins it here.
+                    $issued = Goi-RunnerParser @{ op = 'stage'; path = $r.stage; parent = $runOwner.id }; if (-not $issued['identity']) { throw 'provisioner không cấp định danh stage' }
+                    $held = Mo-ThuMucParser $r.stage $issued.identity -Pin
+                    if ([IO.Directory]::GetFileSystemEntries($held.path)) { $held.handle.Dispose(); throw 'stage vừa tạo đã có dữ liệu lạ' }
+                    $stageOwner = $held; $r.stage_identity = $held.id
+                }
+            }
+            $argsPhase = switch ($phase) { setup { $argsSetup } stager { $argsStage + @($r.stage, '--stage-identity', $stageOwner.id) } child { $DoiSo } }
+            $step = Chay-PhaParser $phase $argsPhase $r[$phase] $conMs $cleanupMs
+            if ($step.TrangThai -eq 'ĐẠT' -and $phase -ne 'child') {
+                $logs = $step.NhatKy, ([IO.Path]::ChangeExtension($step.NhatKy, '.err'))
+                try { $out = (Get-Content -LiteralPath $logs -TotalCount 2 -ErrorAction Stop) -join "`n" }
+                catch { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC'; $step.Reason = 'output_unreadable'; throw }
+                if ((& $conMs) -le 0) { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC'; $step.Reason = 'deadline_expired'; break }
+                $step.TrangThai = 'ĐỎ'; $step.Reason = 'verification_failed'
+                if ($phase -eq 'setup') {
+                    $data = $out | ConvertFrom-Json -AsHashtable -ErrorAction Stop
+                    $path = if ($data -is [Collections.IDictionary] -and $data.Count -eq 1) { $data['source'] }
+                    if ($path -isnot [string] -or -not [IO.Path]::IsPathFullyQualified($path) -or
+                        (Trong-Checkout $path $root)) { throw 'cần -PacketLoopArtifactDir tuyệt đối ngoài checkout' }
+                    $r.artifacts = $path
+                    $argsStage = @('-B', '.claude/dev/packet_loop_markdown_stage.py', 'stage', $path) # The stage path follows once the provisioner has issued it.
+                } else {
+                    if ($out -cnotmatch '\AMarkdown stage verified: lock ([a-f0-9]{64}), inventory ([a-f0-9]{64}), identity ([A-F0-9]+), custody ([a-f0-9]{64})\r?\n?\z') {
+                        throw 'thiếu bằng chứng xác minh stage hoặc pin'
+                    }
+                    $r.lock_sha256 = $Matches[1]; $r.inventory_sha256 = $Matches[2]; $r.stage_ledger = $Matches[4] # The writer's own record of every member it created: relative path, object ID and content hash.
+                    if ($Matches[3] -cne $r['stage_identity']) { $r.stage_identity_error = 'stager báo đối tượng khác stage đã cấp'; throw $r.stage_identity_error } # Retain, do not clean.
+                    $sealed = try { Goi-RunnerParser @{ op = 'seal'; identity = $stageOwner.id; ledger = $r.stage_ledger } } catch { $r.stage_identity_error = "provisioner không niêm được stage: $($_.Exception.Message)"; throw $r.stage_identity_error } # Write authority over the staged members ends here, before either parser start: WSL2 remounts read-only, Windows holds every member deny-write. The custodian seals only when what it finds itself, recursively, equals the writer's ledger. A request that fails or is refused marks the stage retained before any cleanup path.
+                    if ($sealed['custody'] -isnot [string] -or $sealed.custody -cne 'sealed' -or $sealed['identity'] -isnot [string] -or $sealed.identity -cne $stageOwner.id -or ($sealed['members'] -isnot [long] -and $sealed['members'] -isnot [int]) -or $sealed.members -lt 1 -or $sealed['inventory'] -isnot [string] -or $sealed.inventory -cne $r.stage_ledger) { $r.stage_identity_error = 'provisioner không xác nhận đã niêm đúng stage đã cấp'; throw $r.stage_identity_error } else { $r.stage_seal = $sealed.inventory } # Only a positive answer of the right type in every field, for this very object and this very ledger, starts the child; anything else keeps the stage as it is.
+                }
+                $step.TrangThai = 'ĐẠT'; $step.Reason = 'completed'
+            }
+            if ($step.TrangThai -ne 'ĐẠT') {
+                if ($phase -eq 'stager' -and $r.stager.drained -and (Get-Content -LiteralPath $step.NhatKy -TotalCount 1 -ErrorAction SilentlyContinue) -cmatch '\AMarkdown stage partial: custody ([a-f0-9]{64})\z') { $r.stage_ledger = $Matches[1] } # A stager that failed half-way still says what it did create. The custodian undoes exactly that at release when it finds nothing else, and retains everything otherwise.
+                $detail = if ($phase -eq 'stager' -and $r.stager.drained -and $step.Rc -ne 0) {
+                    Get-Content -LiteralPath ([IO.Path]::ChangeExtension($step.NhatKy, '.err')) -Tail 1 -ErrorAction SilentlyContinue
+                }
+                throw "$phase/$($step.Reason) $detail"
+            }
+            $r[$phase].disposition = $step.TrangThai; $r[$phase].reason = $step.Reason
+        }
+    } catch { $r.error = $_.Exception.Message }
+    $r[$phase].disposition = $step.TrangThai; $r[$phase].reason = $step.Reason
+    $r.setup_rc = $r.setup.rc; $r.stage_rc = $r.stager.rc
+    $r.work_elapsed_ms = [math]::Max(0, (& $DocMs) - $trace.cleanup_ms - $r[$phase].owner_cleanup_ms)
+    $trace.phases_started = @($phases | Where-Object { $r[$_].started })
+
+    $r.cleanup = $true; $r.cleanup_status = 'removed_or_absent'
+    if ($runDir) {
+        try {
+            $active = [bool](($r.stager, $r.child) | Where-Object { $_.started -and (-not $_.stopped -or -not $_.drained) })
+            if ($active) { $r.cleanup = $false; $r.cleanup_status = 'retained_in_use' }
+            elseif ($r['stage_identity_error']) { throw $r.stage_identity_error }
+            if ($r.cleanup -and $stageOwner) {
+                $stageTrace = $r.stage_cleanup = @{ reason = $null; start_tick = [Diagnostics.Stopwatch]::GetTimestamp(); budget_ms = & $cleanupMs } # The cutoff already holds back publication and tail.
+                if ($IsWindows) { $shared = Mo-ThuMucParser $r.stage $stageOwner.id; $stageOwner.handle.Dispose(); $stageOwner = $shared } # Trade the pin for a delete-sharing reference: custody stays continuous while the launcher's keeper takes the root over and disposes what it holds. POSIX keeps holding.
+                elseif ($r['stage_mount']) { $stageOwner.handle.Dispose() } # A provisioner mount cannot detach while this reference is open; the provisioner itself still holds the object.
+                try { Giu-ParserFixture 'stage-cleanup' # The r19 hold at the custodian's release, inside the cleanup cutoff that is already running.
+                    $released = Goi-RunnerParser @{ op = 'release'; identity = $stageOwner.id; ledger = $r['stage_ledger']; cutoff = $cleanup.cutoff / [Diagnostics.Stopwatch]::Frequency } (& $cleanupMs) # The custodian alone ends its custody, inside the one cutoff this request names and by C-3000. It removes only what it finds equal to what it sealed (or, when no seal preceded, to the ledger a failed stager left; with neither, only a truly empty stage): a mount is detached, the Windows keeper disposes those members and then the root by handle. Otherwise it refuses and everything is retained. Nothing here removes a stage by name.
+                    if ($released['custody'] -isnot [string] -or $released.custody -cne 'gone' -or $released['inventory'] -cne $r['stage_seal']) { throw 'provisioner không xác nhận đã gỡ đúng inventory đã niêm' }; $stageTrace.reason = 'completed' } # What was removed is what was sealed before both parser starts (no digest on either side when no seal preceded).
+                finally { $stageTrace.elapsed_ms = [math]::Floor(1000 * ([Diagnostics.Stopwatch]::GetTimestamp() - $stageTrace.start_tick) / $trace.frequency); $stageOwner.handle.Dispose() }
+            }
+            if ($r.cleanup -and -not (Vang-TenParser $r.stage)) { # Removal counts only once the name is observed absent, also for a stage created but never acquired, and at the provisioner's own path when it made the stage there.
+                $r.cleanup = $false; $r.cleanup_status = 'retained_unconfirmed'; $r.recovery_artifact = $r.stage
+                if ($step.TrangThai -ne 'ĐỎ') { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC'; $step.Reason = 'cleanup_unconfirmed' }
+            }
+        } catch {
+            $r.cleanup = $false; $r.cleanup_status = 'failed'
+            $step.TrangThai = 'ĐỎ'; $step.Reason = 'cleanup_failed'
+            $r.error = "$($r.error) Dọn stage: $($_.Exception.Message)"
+        }
+        $r.disposition = $step.TrangThai; $r.reason = $step.Reason
+        try { # Publication belongs to the launcher's supervised roles: this thread sends the record with the one cutoff and waits no longer than that cutoff.
+            (Mo-ThuMucParser $runDir $runOwner.id -Pin).handle.Dispose(); $left = & $cleanupMs $null 0; $data = [Convert]::ToHexString([Text.Encoding]::UTF8.GetBytes(($r | ConvertTo-Json -Depth 5 -ErrorAction Stop) + "`n"))
+            $null = Goi-RunnerParser @{ op = 'publish'; data = $data; cutoff = $cleanup.cutoff / [Diagnostics.Stopwatch]::Frequency } $left # Confirmed here, announced by the launcher alone: the name and the very bytes reach the caller only after the final independent observation, while the keeper still protects them.
+        } catch {
+            $step.TrangThai = 'ĐỎ'; $step.Reason = 'receipt_write_failed'
+            $r.error = "$($r.error) Ghi biên nhận: $($_.Exception.Message)".Trim()
+        }
+    } else { try { $null = Goi-RunnerParser @{ op = 'abandon'; cutoff = $cleanup.cutoff / [Diagnostics.Stopwatch]::Frequency } 2000 } catch { } } # Nothing will be published: say so, or the launcher records a silent exit. A cutoff that a failed preparation already fixed goes with it, so the launcher holds the actual exit against the same C.
+    if ($stageOwner) { $stageOwner.handle.Dispose() }
+    if ($runOwner) { $runOwner.handle.Dispose() }
+    $step.Ten = $Ten
+    $step | Add-Member -NotePropertyName Preparation -NotePropertyValue $trace
+    [void]$KetQua.Add($step)
+    $rcText = if ($null -eq $step.Rc -or $step.TrangThai -eq 'KHÔNG ĐO ĐƯỢC') { '-' } else { $step.Rc }
+    Noi ("  {0,-42} rc={1}  {2} — {3} {4}" -f $Ten, $rcText, $step.TrangThai, $step.Reason, $r.error)
+    Noi ('  parser preparation: ' + ($trace | ConvertTo-Json -Compress))
+    if ($step.NhatKy -and ($ChiTiet -or $step.TrangThai -eq 'ĐỎ')) {
+        Get-Content -LiteralPath $step.NhatKy, ([IO.Path]::ChangeExtension($step.NhatKy, '.err')) -Tail 40 -ErrorAction SilentlyContinue |
+            ForEach-Object { Noi "      | $_" }
+    }
+}
+
 # ───────────────────────────── bảng cổng ─────────────────────────────
 Tieu ('cổng — mức ' + $Muc)
 
+if (-not $ChiPacketLoop) {
 Chay-Py   'cong_cu kiem-tra'        @('ops/cong_cu.py', 'kiem-tra', '--json')
 Chay-Py   'cong_cu_test'            @('ops/cong_cu_test.py')
 # Wrapper lease (`ops/`, ngoài write set) chọn Python THEO TÊN — `python`, rồi `python3`, rồi `py -3` — trên PATH của phiên gọi, KHÔNG
@@ -559,7 +1304,10 @@ if ($Bash) {
 }
 if (-not $Bash -or $PyLeaseDung) { Chay-Bash 'lease-publish selftest'  @('ops/chay_lease_publish_test.sh') }
 else { Chay-Cong -Ten 'lease-publish selftest' -Tep '' -DoiSo @() -BoQua -LyDoBoQua 'Python mà wrapper chọn THEO TÊN (python → python3 → py -3) không chứng minh được là Python' }
-Chay-Py   'packet-loop selftest'    @('.claude/dev/packet_loop_test.py')
+}
+Noi '  THAY BẰNG "Chuẩn bị parser packet-loop từ artifact đã ghim": fetch-ci bằng bốn artifact đã nạp trước; chạy stage production và cấp đường dẫn riêng cho selftest.'
+Chay-PacketLoop 'packet-loop selftest' @('.claude/dev/packet_loop_test.py')
+if (-not $ChiPacketLoop) {
 # Bước `test registry` của master khai `env:` (`CI_DANG_KY_WORKERS: "2"` + sự kiện/GOC/DAU). Vắng ⇒ `doc_diff` KHÔNG ĐO ĐƯỢC ⇒ kế
 # hoạch ĐỦ cho cả ba vòng đột biến, `nhanh_don_duoc` không chia mảnh — lượt PR THƯỜNG của CI giao khối việc ấy cho lượt tuần + 4 job
 # mảnh, nhưng job `gate-registry` (105 phút trên 8b59185) VẪN chạy nó khi diff không đo được hoặc chạm vùng chung (`workflow_dispatch` — đường chắc
@@ -633,6 +1381,8 @@ if ($Muc -eq 'day-du') {
     # chỉ Linux; ngoài Linux in `KHÔNG CHẠY`. Bộ selftest tự đòi Ubuntu thật — Linux khác thì ĐỎ thật, không đếm là ĐẠT.
     if ($IsLinux) { Chay-Bash 'update-linux selftest' @('ops/environment/update-linux.sh', '--selftest') }
     else { Noi '  KHÔNG CHẠY ngoài Linux (ci.yml gác RUNNER_OS = Linux trong bước lease-publish): "update-linux selftest" — ops/environment/update-linux.sh --selftest.' }
+    if ($IsLinux) { Chay-Bash 'don-ref selftest (chốt xoá ref)' @('ops/don_ref_chot_test.sh') }
+    else { Noi '  KHÔNG CHẠY ngoài Linux (runner.os == ''Linux''): "don-ref selftest (chốt xoá ref)".' }
     # Job `gate-nhanh-manh` (8 mảnh `targeted_mutant_gate`, env `NHANH_DON_DUOC_DICH=k/8`) + `gate-nhanh-gop` (`--gop-dich manh`)
     # (master từ f7b76c3, WP748): script KHÔNG dựng mảnh + artifact mà chạy `ops/nhanh_don_duoc_test.py` TRỌN một lượt (không biến
     # `NHANH_DON_DUOC_DICH*` lẫn biến rút gọn `NHANH_DON_DUOC_CHI_TU_KIEM`/`_KHONG_DOT_BIEN` — đã xoá ở đầu script), như `cong_cu_test` thay cho mảnh + gom của `gate-cong-cu`. Lượt trọn mạnh hơn mảnh
@@ -690,6 +1440,7 @@ if ($Muc -eq 'day-du') {
     Noi 'THAY BẰNG MỘT LƯỢT (master từ 26090fd): "packet-loop selftest" (mảnh) + "gom manh packet-loop (so TAP ca; wp1343)" — không có mảnh để gom; cổng packet-loop selftest chạy .claude/dev/packet_loop_test.py TRỌN (đủ ca, gồm cả CA_DAI và bảng đột biến mà CI đẩy sang workflow đêm packet-loop-dot-bien) thay cho 16 mảnh + gom.'
 }
 
+}
 # ───────────────────────────── tổng kết ─────────────────────────────
 Tieu 'tổng kết'
 $do   = @($KetQua | Where-Object { $_.TrangThai -eq 'ĐỎ' })
@@ -705,6 +1456,12 @@ Noi '  BA TRẠNG THÁI, không hai: ĐẠT / ĐỎ / KHÔNG ĐO ĐƯỢC (gồm
 Noi '  Một cổng không chạy được'
 Noi '  KHÔNG phải một cổng đã đạt — script này không bao giờ đếm nó là xanh.'
 
-if ($do.Count -gt 0)    { exit 1 }
-if ($khong.Count -gt 0) { exit 4 }   # rc riêng: phân biệt "có cổng đỏ" với "có cổng không đo được"
-exit 0
+if ($ChiPacketLoop) { Noi "  parser final tick: $([Diagnostics.Stopwatch]::GetTimestamp())" }
+$rc = if ($do.Count) { 1 } elseif ($khong.Count) { 4 } else { 0 }
+if ($script:ParserStartupPending) {
+    $argv = [Environment]::GetCommandLineArgs()
+    $fileArg = [array]::FindIndex($argv, [Predicate[string]]{ param($arg) $arg -match '^-f(?:i(?:le?)?)?$' }) # pwsh accepts -f, -fi, -fil and -file.
+    # A standalone wrapper must exit without joining a blocked startup pipeline.
+    if ($fileArg -ge 0 -and [IO.Path]::GetFullPath($argv[$fileArg + 1]) -eq $PSCommandPath) { [Environment]::Exit($rc) }
+}
+exit $rc

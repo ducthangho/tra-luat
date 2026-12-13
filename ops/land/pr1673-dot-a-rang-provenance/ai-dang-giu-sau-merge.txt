@@ -1,0 +1,19 @@
+# ai-dang-giu sau merge PR #1673 (lease dot-a-rang-r2-g2-codex da het han 2026-12-13T03:35:00Z, khong rut han) — 2026-12-13T13:52:16Z, clone moi, fetch '+refs/heads/*:refs/heads/*', HEAD master 9ced44f49c220ca8ea6584fbed55ad31eb5e4ecd
+may chu 523 nhanh (ten+SHA) · cuc bo 523 · may chu co ma cuc bo thieu/lech: 0 · cuc bo thua: 0
+## ops/gate_output_doi_chieu_test.py
+PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau origin/<cùng tên> sẽ bị CHẶN
+HẾT_HẠN	dot-a-rang-r1-g1-claude	refs/heads/ops/dot-a-rang-lease:ops/leases/dot-a-rang-r1-g1-claude.yaml
+HẾT_HẠN	dot-a-rang-r2-g2-codex	refs/heads/ops/dot-a-rang-r2-lease:ops/leases/dot-a-rang-r2-g2-codex.yaml
+HẾT_HẠN	wp1236-a1-r7-g1-claude-remote-20261106	refs/heads/ops/wp1236-a1-r7-g1-lease:ops/leases/wp1236-a1-r7-g1-claude-remote-20261106.yaml
+HẾT_HẠN	wp1236-a-r10-g1-claude-20261121	refs/heads/ops/wp1236-r10-a-lease:ops/leases/wp1236-a-r10-g1-claude-20261121.yaml
+HẾT_HẠN	wp1236-a-r11-g1-claude-20261121	refs/heads/ops/wp1236-r10-a-lease:ops/leases/wp1236-a-r11-g1-claude-20261121.yaml
+HẾT_HẠN	wp1236-a-r12-g1-claude-20261121	refs/heads/ops/wp1236-r10-a-lease:ops/leases/wp1236-a-r12-g1-claude-20261121.yaml
+HẾT_HẠN	wp1236-a-r12-g2-codex-20261122	refs/heads/ops/wp1236-r10-a-lease:ops/leases/wp1236-a-r12-g2-codex-20261122.yaml
+HẾT_HẠN	wp1236-a-r9-g1-claude-20261120	refs/heads/ops/wp1236-r9-a-lease:ops/leases/wp1236-a-r9-g1-claude-20261120.yaml
+HẾT_HẠN	wp1473-c-r2-g1-codex	refs/heads/ops/wp1473-c-r2-g1-lease:ops/leases/wp1473-c-r2-g1-codex.yaml
+HẾT_HẠN	wp1553-r3-g1-claude-20261203	refs/heads/ops/wp1553-r3-lease:ops/leases/wp1553-r3-g1-claude-20261203.yaml
+HẾT_HẠN	wp1553-r3-g2-codex-20261204	refs/heads/ops/wp1553-r3-lease:ops/leases/wp1553-r3-g2-codex-20261204.yaml
+HẾT_HẠN	wp1553-r3-g3-codex-20261204	refs/heads/ops/wp1553-r3-lease:ops/leases/wp1553-r3-g3-codex-20261204.yaml
+HẾT_HẠN	wp1683-r2-g1-claude	refs/heads/ops/wp1683-lease:ops/leases/wp1683-r2-g1-claude.yaml
+NGƯỜI_GIỮ 0: không có
+rc=0

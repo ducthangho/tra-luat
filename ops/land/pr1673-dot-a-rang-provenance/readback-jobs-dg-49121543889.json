@@ -1,0 +1,89 @@
+{
+ "jobs": [
+  {
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/151103762549",
+   "completed_at": "2026-12-13T14:28:12Z",
+   "conclusion": "success",
+   "created_at": "2026-12-13T14:27:47Z",
+   "head_branch": "master",
+   "head_sha": "bbf8a43ca99e24828a1e53891ec3033effe8d17b",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/49121543889/job/151103762549",
+   "id": 151103762549,
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "name": "danh-gia",
+   "node_id": "CR_kwDOTNeRjc8AAAAjLnxwdQ",
+   "run_attempt": 1,
+   "run_id": 49121543889,
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/49121543889",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions",
+   "runner_id": 1000071750,
+   "runner_name": "GitHub Actions 1000071750",
+   "started_at": "2026-12-13T14:27:48Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-13T14:27:49Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-13T14:27:49Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:27:55Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v4",
+     "number": 2,
+     "started_at": "2026-12-13T14:27:49Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:27:57Z",
+     "conclusion": "success",
+     "name": "Run python3 -m pip install --quiet PyYAML==6.0.3",
+     "number": 3,
+     "started_at": "2026-12-13T14:27:55Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:28:10Z",
+     "conclusion": "success",
+     "name": "Run python3 ops/danh_gia_gate.py sinh --run \"$RUN_ID\" --attempt \"$RUN_ATTEMPT\" --out \"out/danh-gia-gate-output-$RUN_ID.txt\"",
+     "number": 4,
+     "started_at": "2026-12-13T14:27:57Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:28:11Z",
+     "conclusion": "success",
+     "name": "Run actions/upload-artifact@v4",
+     "number": 5,
+     "started_at": "2026-12-13T14:28:10Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:28:11Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v4",
+     "number": 10,
+     "started_at": "2026-12-13T14:28:11Z",
+     "status": "completed"
+    },
+    {
+     "completed_at": "2026-12-13T14:28:11Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 11,
+     "started_at": "2026-12-13T14:28:11Z",
+     "status": "completed"
+    }
+   ],
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/151103762549",
+   "workflow_name": "ops-danh-gia-gate"
+  }
+ ],
+ "total_count": 1
+}

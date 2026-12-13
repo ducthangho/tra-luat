@@ -1,0 +1,8 @@
+dot-a-rang r2 g2 (#1569): chot danh tinh nam bo doi so doc lap (R4-01) va giet 3 dot bien ton kho cap A.
+
+Head 19e8945af39dd76c15d8f90ef898fd5ba3559fb0; review offline luot 3 approve; audit uy quyen delegated_audited dat (PR #1673 issuecomment-7643981952); kiem-merge K0-K7 rc 0; M7 chu kho neo dung head (issuecomment-7673115914, xac nhan lai trong phien dieu phoi 13-12).
+
+Master drift (PROTOCOL §5.1): BASE 5fbf6db913338ea02f50a6222e8cc1ab926e3b80, DRIFT 173 tep den ed1b7169a307. Da doi chieu sau kich hoat: trung #2 (write set ops/gate_output_doi_chieu_test.py), #3 (RELEASE_MANIFEST.json), #5 (module ops/gate_output_doi_chieu.py, wp1683), #6 (.github/workflows/canh-do-lien-tiep.yml); khong trung #1, #4. Vi trung nen KHONG dung ngoai le merge thang: gate da chay lai tren cay ghep 8fac5de (ed1b716 + 19e8945): gate_output_doi_chieu_test CA 85/85, DOT BIEN 247/247, TONG DAT; land_evidence_nguon_test CA 44/44, DOT BIEN 145/145; land_evidence_nguon 161 DAT 0 vi pham; release-verify strict ok 187/187; tat ca rc 0. Kich hoat #6 do bang CI hau merge tren master. Luat 9 tren cay ghep chua do.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB

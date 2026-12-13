@@ -1,0 +1,248 @@
+[
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/3db701f19296928b4ba28bc0291e6fe5d6acfeae/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-11T06:52:25Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-11T06:52:25Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "message": "Chốt độc lập năm bộ đối số và bắt đột biến cổng đối chiếu\n\nRàng AST, BO_SINH_MONG và lời gọi bộ sinh với năm bộ đối số chép từ đặc tả.\nThêm phản chứng đổi đồng thời danh tính, bỏ/thêm bộ và dựng hằng từ nguồn động.\nBắt lỗi khoá bo_sinh của L8v4 và đòi băm phụ thuộc khớp toàn bộ chuỗi.\n\nExecutor: codex exec qua launcher.py run (run 9aba7bbc); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "925bb7162956d23cd307b6e24fd2040b748f9281",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/925bb7162956d23cd307b6e24fd2040b748f9281"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+   "verification": {
+    "payload": "tree 925bb7162956d23cd307b6e24fd2040b748f9281\nparent 5fbf6db913338ea02f50a6222e8cc1ab926e3b80\nauthor Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1796971945 +0000\ncommitter Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1796971945 +0000\n\nChốt độc lập năm bộ đối số và bắt đột biến cổng đối chiếu\n\nRàng AST, BO_SINH_MONG và lời gọi bộ sinh với năm bộ đối số chép từ đặc tả.\nThêm phản chứng đổi đồng thời danh tính, bỏ/thêm bộ và dựng hằng từ nguồn động.\nBắt lỗi khoá bo_sinh của L8v4 và đòi băm phụ thuộc khớp toàn bộ chuỗi.\n\nExecutor: codex exec qua launcher.py run (run 9aba7bbc); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 76bc46298b9e452f0bb487fa515070fb6b2f57d962028c5d9748622c960c7304.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "unverified_email",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJLIsWGe\n4eWeeLqEgmZcz+Qj6qbusnLeaajYkZ0aDTgezPbwwyZ8LpMIxFHvxTZJyNvSINqQ0OZy1W5bJyDU\nPQk=\n-----END SSH SIGNATURE-----",
+    "verified": false,
+    "verified_at": null
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+  "node_id": "C_kwDOTNeRjdoAKDNkYjcwMWYxOTI5NjkyOGI0YmEyOGJjMDI5MWU2ZmU1ZDZhY2ZlYWU",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+    "sha": "5fbf6db913338ea02f50a6222e8cc1ab926e3b80",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/5fbf6db913338ea02f50a6222e8cc1ab926e3b80"
+   }
+  ],
+  "sha": "3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/3db701f19296928b4ba28bc0291e6fe5d6acfeae"
+ },
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/9277180ad04c98657c7a945e0f599ebb8e21d87f/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-11T12:28:10Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-11T12:28:10Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "message": "test: khép hai lớp phản chứng bộ đối số và lỗi vô can\n\nF1.1: thêm năm biến thể chỉ lời gọi AST lệch để gỡ chốt AST làm a137 đỏ.\nF1.2: giữ literal rồi ghi đè runtime, gán hai literal và lặp phần tử đặc tả\nđể kiểm riêng so runtime, số phép gán và độ dài hằng.\nF1.3: doi_ca dùng cùng miền tên với _mien_doi_so và đòi đã sửa lời gọi.\n\nF2.1: nạp module ngoài try của a138; chỉ KeyError khi kiem_v4 xử lý dữ liệu\nhợp lệ mới thành tín hiệu chốt. F2.2: đưa đọc/parse nguồn ra ngoài try,\nchỉ bắt ValueError/TypeError của phép đánh giá literal.\n\nGiữ Q1–Q4, ba đột biến GIET và 27 kết luận TUONG_DUONG trong miền caller\nthực; bằng chứng rework1 ghi riêng từng chốt và từng lỗi vô can.\n\nRework 1 sau review mã lượt 1/4. Executor: codex exec qua launcher.py run (run 274801c9); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/9277180ad04c98657c7a945e0f599ebb8e21d87f",
+   "verification": {
+    "payload": "tree 311b1aa8e9f7b981fb84836cb1ae0764e0d9db4c\nparent 3db701f19296928b4ba28bc0291e6fe5d6acfeae\nauthor Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1796992090 +0000\ncommitter Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1796992090 +0000\n\ntest: khép hai lớp phản chứng bộ đối số và lỗi vô can\n\nF1.1: thêm năm biến thể chỉ lời gọi AST lệch để gỡ chốt AST làm a137 đỏ.\nF1.2: giữ literal rồi ghi đè runtime, gán hai literal và lặp phần tử đặc tả\nđể kiểm riêng so runtime, số phép gán và độ dài hằng.\nF1.3: doi_ca dùng cùng miền tên với _mien_doi_so và đòi đã sửa lời gọi.\n\nF2.1: nạp module ngoài try của a138; chỉ KeyError khi kiem_v4 xử lý dữ liệu\nhợp lệ mới thành tín hiệu chốt. F2.2: đưa đọc/parse nguồn ra ngoài try,\nchỉ bắt ValueError/TypeError của phép đánh giá literal.\n\nGiữ Q1–Q4, ba đột biến GIET và 27 kết luận TUONG_DUONG trong miền caller\nthực; bằng chứng rework1 ghi riêng từng chốt và từng lỗi vô can.\n\nRework 1 sau review mã lượt 1/4. Executor: codex exec qua launcher.py run (run 274801c9); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 7f19881f36256207258c32d8bb4111d9ebfae1f22a2912af987e93338801a162.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "unverified_email",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFryruBb\n3nSgzcdTUhbSjuznPlO9tniPB5UPHty9HYZdg65Kj84faqhZGuIGGycPEQSJo065LvWljnE61kzf\nMQI=\n-----END SSH SIGNATURE-----",
+    "verified": false,
+    "verified_at": null
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/9277180ad04c98657c7a945e0f599ebb8e21d87f",
+  "node_id": "C_kwDOTNeRjdoAKDkyNzcxODBhZDA0Yzk4NjU3YzdhOTQ1ZTBmNTk5ZWJiOGUyMWQ4N2Y",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+    "sha": "3db701f19296928b4ba28bc0291e6fe5d6acfeae",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/3db701f19296928b4ba28bc0291e6fe5d6acfeae"
+   }
+  ],
+  "sha": "9277180ad04c98657c7a945e0f599ebb8e21d87f",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/9277180ad04c98657c7a945e0f599ebb8e21d87f"
+ },
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/19e8945af39dd76c15d8f90ef898fd5ba3559fb0/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-11T15:48:11Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-11T15:48:11Z",
+    "email": "noreply@openai.com",
+    "name": "Codex executor (dot-a-rang r2 g2)"
+   },
+   "message": "test: bổ sung phản chứng cho số bộ phân biệt và hàm dựng hằng\n\nĐóng F1.4 bằng Q7-trung-bo: hằng có năm phần tử thô nhưng chỉ bốn\nbộ đối số phân biệt, cả ba nguồn cùng theo. Gỡ cả hai phép đếm tập\nphải làm a137 đỏ, trong khi gỡ riêng một vế giữ chốt tương đương.\n\nĐóng F1.5 bằng Q3-ham-la: hàm khác chr đọc BO_SINH_MONG và trả\ncùng giá trị. Gỡ điều kiện tên chr phải làm a137 đỏ đúng tín hiệu.\n\nSửa chú thích về bộ thứ sáu để phản ánh cả chốt số lượng và neo\nđặc tả. Giữ các phản chứng lượt trước, hợp đồng đầu ra và write set\nđúng một tệp; lưu phép gỡ chốt, lỗi vô can và nghiệm thu rework 2.\n\nRework 2 sau review mã lượt 2/4. Executor: codex exec qua launcher.py run (run 3c9db330); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 5eea54e393e6574447ed203f8aeffb5e5935f20b98b43ed89dfbd1793b7e80b8.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB",
+   "tree": {
+    "sha": "c507cc7a0bdf5306b2645f20c68eaff618832e9b",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/c507cc7a0bdf5306b2645f20c68eaff618832e9b"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+   "verification": {
+    "payload": "tree c507cc7a0bdf5306b2645f20c68eaff618832e9b\nparent 9277180ad04c98657c7a945e0f599ebb8e21d87f\nauthor Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1797004091 +0000\ncommitter Codex executor (dot-a-rang r2 g2) <noreply@openai.com> 1797004091 +0000\n\ntest: bổ sung phản chứng cho số bộ phân biệt và hàm dựng hằng\n\nĐóng F1.4 bằng Q7-trung-bo: hằng có năm phần tử thô nhưng chỉ bốn\nbộ đối số phân biệt, cả ba nguồn cùng theo. Gỡ cả hai phép đếm tập\nphải làm a137 đỏ, trong khi gỡ riêng một vế giữ chốt tương đương.\n\nĐóng F1.5 bằng Q3-ham-la: hàm khác chr đọc BO_SINH_MONG và trả\ncùng giá trị. Gỡ điều kiện tên chr phải làm a137 đỏ đúng tín hiệu.\n\nSửa chú thích về bộ thứ sáu để phản ánh cả chốt số lượng và neo\nđặc tả. Giữ các phản chứng lượt trước, hợp đồng đầu ra và write set\nđúng một tệp; lưu phép gỡ chốt, lỗi vô can và nghiệm thu rework 2.\n\nRework 2 sau review mã lượt 2/4. Executor: codex exec qua launcher.py run (run 3c9db330); sandbox chỉ đọc .git nên phiên điều phối commit hộ đúng bytes test sha256 5eea54e393e6574447ed203f8aeffb5e5935f20b98b43ed89dfbd1793b7e80b8.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB\n",
+    "reason": "unverified_email",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQM0cBAWs\n8ljd0d4B+UxhZiw6Fb1x8ejLMoZJZX0hkO8Xo9dI5Ei71alvZz1FYETuwAYv2txpV10b7vbmZTwU\nsgc=\n-----END SSH SIGNATURE-----",
+    "verified": false,
+    "verified_at": null
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4",
+   "events_url": "https://api.github.com/users/codex/events{/privacy}",
+   "followers_url": "https://api.github.com/users/codex/followers",
+   "following_url": "https://api.github.com/users/codex/following{/other_user}",
+   "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/codex",
+   "id": 267193182,
+   "login": "codex",
+   "node_id": "U_kgDOD-0LXg",
+   "organizations_url": "https://api.github.com/users/codex/orgs",
+   "received_events_url": "https://api.github.com/users/codex/received_events",
+   "repos_url": "https://api.github.com/users/codex/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/codex",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+  "node_id": "C_kwDOTNeRjdoAKDE5ZTg5NDVhZjM5ZGQ3NmMxNWQ4ZjkwZWY4OThmZDViYTM1NTlmYjA",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/9277180ad04c98657c7a945e0f599ebb8e21d87f",
+    "sha": "9277180ad04c98657c7a945e0f599ebb8e21d87f",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/9277180ad04c98657c7a945e0f599ebb8e21d87f"
+   }
+  ],
+  "sha": "19e8945af39dd76c15d8f90ef898fd5ba3559fb0",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/19e8945af39dd76c15d8f90ef898fd5ba3559fb0"
+ }
+]

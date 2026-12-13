@@ -1,0 +1,212 @@
+# HO SO LAND — packet #1569 DOT-A-RANG (chot danh tinh nam bo doi so doc lap R4-01 va giet 3 dot bien ton kho cap A cua
+#   ops/gate_output_doi_chieu.py), revision 2, generation 2 (executor Codex), lease dot-a-rang-r2-g2-codex, qua PR #1673.
+#   Khuon: ops/land/pr1665-dot-b-rang-land-evidence.yaml (nhanh claude/land-pr1665-dot-b-rang @ bfd0f48).
+# Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7; moc gate §10.2.2; master drift §5.1.
+#
+# TRANG THAI: merged (9ced44f), landed TRUE tren CHINH merge SHA. ci.yml push master 49117749372 tren 9ced44f: bon moc §10.2.2 measured
+#   passed (run, checkout 39/39, gate output 39/39 qua dg-run 49121543889, Workflow definition qua wd-run 49123506416).
+# UY QUYEN: M7 chu kho GHI HO tren PR #1673 issuecomment-7673115914 (duyet 19e8945, ghi ro "khong phai lenh merge"), roi chu kho
+#   CHON trong hop cau hoi cua phien dieu phoi "Bo draft va merge 19e8945" (lua chon co mo ta: CI master, ho so land M8, kiem-dong-wp, don nhanh).
+# NHAN: measured / loi_khai_co_neo / thuat_lai / not_measured.
+# Readback tho: ops/land/pr1673-dot-a-rang-provenance/ (SHA256SUMS kem). REST GET qua proxy phien bang GITHUB_PAT, 2026-12-13T15:0xZ.
+
+schema_version: 1
+# ---- TRUONG CHUAN PROTOCOL §7
+provider: claude
+role: land_operator
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+session_id: https://claude.ai/code/session_015Gtxraj8uybNKhrrYZSKtB
+input_packet_generations:
+  - packet_issue: 1569
+    packet_id: dot-a-rang
+    revision: 2
+    generation: 2
+    lease_id: dot-a-rang-r2-g2-codex
+    ghi_chu: >-
+      r1 g1: executor Claude (dot-a-rang-r1-g1-claude), khong land. r2 g2: executor Codex viet ma tren base 5fbf6db, ba commit 3db701f,
+      9277180, 19e8945. Review ma do reviewer Claude tien trinh moi, phien dieu phoi goi qua launcher.py run (3/4 loi goi: request_changes,
+      request_changes, approve tren 19e8945). Audit uy quyen ADR-0067 qd 3 boi phien moi session_015GtxrYcRHjh58Hod4zy8bq.
+authorized_head_sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+approver: ducthangho
+authorization_url: https://github.com/ducthangho/tra-luat/pull/1673#issuecomment-7673115914
+authorization_ghi_chu: >-
+  loi_khai_co_neo — readback-duyet-m7-7673115914.json: user ducthangho, author_association OWNER, performed_via_github_app
+  chatgpt-codex-connector, created_at 2026-12-13T13:25:28Z. Ban GHI HO cau chu kho trong cuoc goi ChatGPT ("dong y duyet M bay"), neo
+  19e8945, va tu ghi "khong phai lenh bo draft, merge, land hay thay doi lease". Lenh merge: chu kho chon "Bo draft va merge 19e8945
+  (Recommended)" trong hop cau hoi cua phien dieu phoi (khoang 13:49Z), sau khi duoc bao lease g2 het han va master drift cham write set.
+  Merge: readback-pr-1673.json merged_at 2026-12-13T13:50:57Z, merge_commit_sha 9ced44f (REST PUT pulls/1673/merge voi sha 19e8945).
+  CAVEAT #566: ai bam merge khong do duoc (merged_by la danh tinh token); ten tac gia comment khong chung minh ai quyet.
+ngoai_le_windows: >-
+  khong mien — M3 required. Windows LOCAL DESKTOP-T9R33P2 xanh tren 19e8945 (kiem-merge/windows.json; bien nhan
+  readback-verdict-luot3-7641630336.json va readback-ban-giao-7643675057.json). Windows CI khong chay tren PR.
+land_operator: 'measured — readback-pr-1673.json: merged_at 2026-12-13T13:50:57Z, merge_commit_sha 9ced44f, state closed, merged true.'
+merge_method: merge
+merge_commit: 9ced44f49c220ca8ea6584fbed55ad31eb5e4ecd
+merge_commit_tree: 86cc7d04c6d37580ee0df2f1bd9f686c6804428f
+merge_commit_parents: [ed1b7169a307b8eb6da00be359888c5638533f7c, 19e8945af39dd76c15d8f90ef898fd5ba3559fb0]
+merge_ghi_chu: >-
+  measured — readback-commit-9ced44f.json + nghiem-thu-9ced44f.txt: cha thu nhat ed1b716 (master luc merge), cha thu hai 19e8945; tree
+  merge 86cc7d0 = tree cay ghep da do truoc merge (8fac5de cuc bo). numstat 9ced44f^1..9ced44f: 1 tep, +138/-4 (<= 300). git diff
+  --check rc 0. Thong diep merge (merge-msg.txt) ghi BASE, DRIFT va sau kich hoat §5.1. Rao ref day du truoc thao tac KHONG luu (chi doc
+  lai head PR 19e8945, master ed1b716, draft, mergeable_state clean ngay truoc merge) — xem khong_do_duoc.
+master_drift_5_1: >-
+  measured — BASE 5fbf6db, DRIFT 173 tep toi ed1b716. Trung kich hoat #2 (write set ops/gate_output_doi_chieu_test.py, wp1683 +79 dong),
+  #3 (RELEASE_MANIFEST.json), #5 (module ops/gate_output_doi_chieu.py, wp1683 them phan tu BO_SINH_V4_PHU), #6
+  (.github/workflows/canh-do-lien-tiep.yml); khong trung #1, #4. Vi trung nen gate chay lai tren cay ghep truoc merge
+  (gate-cay-ghep/ket-qua.txt, release-verify.json) va CI hau merge tren master (bon moc duoi).
+pre_merge_checks:
+  - name: 'CI PR tren head cuoi'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [readback-runs-head-19e8945.json, readback-checkruns-head-19e8945.json, kiem-merge/check-runs.json]
+    ghi_chu: >-
+      measured — readback-checkruns-head-19e8945.json: 36 check run, 35 success, 1 skipped, 0 failure. Workflow thu-hoi
+      (pull_request_target) startup_failure la loi chung cua kho, khong rieng PR nay (audit uy quyen dong 8).
+  - name: 'M9 full_mutant_audit tren head'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [readback-run-m9-48907944090.json, readback-jobs-m9-48907944090.json]
+    ghi_chu: 'measured — readback-run-m9-48907944090.json: ci-dot-bien-du.yml workflow_dispatch 48907944090 success tren 19e8945; readback-jobs-m9-48907944090.json 11/11 job success.'
+  - name: 'Review ma offline (§8.3) — reviewer Claude, luot 3'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: approve
+    nguon: [kiem-merge/offline-run.json, kiem-merge/offline-stdout.log, review/VERDICT-luot3.md, review/VERDICT-luot1.md, review/VERDICT-luot2.md]
+    ghi_chu: >-
+      measured — review/VERDICT-luot3.md sha256 adaa587b…78d9, dong dau `VERDICT: approve · reviewed_sha: 19e8945…` (nhanh
+      ops/dot-a-rang-r2-lease @ 478f3d4). Luot 1 (3db701f) va luot 2 (9277180) request_changes. 3/4 loi goi, khong vuot tran.
+  - name: 'Codex connector tren PR #1673'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: 'completed, khong finding'
+    nguon: [readback-connector-7640397930.json, readback-pr1673-comments.json, readback-pr1673-reviews.json, readback-pr1673-review-comments.json]
+    ghi_chu: >-
+      measured — readback-connector-7640397930.json: `Reviewed commit: 19e8945af3`, "Didn't find any major issues" TRUOC merge.
+      Bo draft (13:50:25Z) kich hoat luot review lai tren CUNG 19e8945, con chay luc merge (13:50:57Z); summary 7640373955 sau do
+      (updated_at 13:56:45Z, trong readback-pr1673-comments.json) ghi completed, has_any_findings false. reviews va review-comments rong.
+  - name: 'Audit uy quyen ADR-0067 qd 3 (delegated_audited)'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: dat
+    nguon: [readback-audit-uy-quyen-7643981952.json, readback-so-audit-7673143361.json]
+    ghi_chu: >-
+      measured — readback-audit-uy-quyen-7643981952.json: phien moi session_015GtxrYcRHjh58Hod4zy8bq, chi doc: ket_luan dat, assurance
+      delegated_audited, E1-E5 khong, 0 phat hien chan, 5 khong chan (N1 = §6.1 VERDICT luot 3, auditor doc Q3 theo gia tri).
+  - name: 'kiem-merge K0-K7 cua dieu phoi'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [kiem-merge/kiem-merge.txt, kiem-merge/lenh.sh]
+    ghi_chu: >-
+      measured — kiem-merge/kiem-merge.txt: "ĐỦ ĐIỀU KIỆN MERGE trên 19e8945…" rc 0 (packet_loop.py tai master a9b3c3d); ve am bo
+      --dot-bien-du-* rc 12 thieu K7, bo --windows-json rc 12 thieu K6. Dau vao day du trong kiem-merge/.
+  - name: 'Windows local M3 (ADR-0060)'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [kiem-merge/windows.json, readback-ban-giao-7643675057.json]
+    ghi_chu: >-
+      loi_khai_co_neo — DESKTOP-T9R33P2, Python 3.12.10, nen 5fbf6db va ung 19e8945 cung lenh, 6/6 luot rc 0: bo A CA 82/82 -> 84/84,
+      DOT BIEN 247/247; bo B CA 44/44, DOT BIEN 145/145; land_evidence_nguon 161 DAT. ketqua.json tren nhanh
+      claude/handoff-dot-a-rang-19e8945 @ c1ac4dc (dieu-phoi/windows/). May co tai ngoai nen thoi gian Windows chi tham khao.
+  - name: 'Luat 9 cap A (dac ta §5 buoc 7) tren head, du 1062'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [readback-ban-giao-7643675057.json]
+    ghi_chu: >-
+      loi_khai_co_neo — phien dieu phoi do hai ve (manifest 2e11a528…): nen 5fbf6db GIET 1032 · SONG 29 · VO_CAN 1; head 19e8945 GIET
+      1035 · SONG 27; 0 GIET tut hang; 0 LOI_CHAY; 3 ID dich (g:kiem_v4:385:42, h2:BO_SINH_V4_PHU, k3:_kiem_tep:203:75) GIET boi a138.
+      Hien vat tren claude/handoff-dot-a-rang-19e8945 @ c1ac4dc (dieu-phoi/luat9-*), audit uy quyen tu tinh lai.
+  - name: 'Thoi gian (dac ta §4)'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [readback-ban-giao-7643675057.json]
+    ghi_chu: 'loi_khai_co_neo — 3 cap xen ke cung may Linux: delta +3.8 / -4.1 / +27.4 s, trung vi 3.8 s (<= 60), lon nhat 27.4 s (<= 120), 6/6 rc 0.'
+  - name: 'Gate chay lai tren cay ghep truoc merge (§5.1, kich hoat #2 #3 #5)'
+    sha: 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+    conclusion: success
+    nguon: [gate-cay-ghep/ket-qua.txt, gate-cay-ghep/release-verify.json, gate-cay-ghep/chay.sh]
+    ghi_chu: >-
+      measured — gate-cay-ghep/ket-qua.txt + gate-cay-ghep/release-verify.json, cay ghep tree 86cc7d0 (= tree merge 9ced44f): gate_output_doi_chieu_test CA 85/85, DOT BIEN 247/247, TONG DAT;
+      land_evidence_nguon_test CA 44/44, DOT BIEN 145/145; land_evidence_nguon 161 DAT 0 vi pham; release-verify --strict ok 187/187;
+      tat ca rc 0.
+post_merge_checks:
+  - name: 'ci.yml push master tren DUNG merge SHA'
+    run_id: 49117749372
+    run_attempt: 1
+    sha: 9ced44f49c220ca8ea6584fbed55ad31eb5e4ecd
+    conclusion: success
+    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-run-49117749372.json, readback-jobs-49117749372.json, readback-runs-merge-9ced44f.json, readback-checkruns-merge-9ced44f.json, ci/danh-gia-gate-output-49117749372.txt, readback-run-dg-49121543889.json, readback-jobs-dg-49121543889.json, readback-run-wd-49123506416.json, readback-jobs-wd-49123506416.json]
+    moc_run: 'measured — ci/provenance.yaml moc.run passed: event push, head_sha 9ced44f, run_attempt 1 (ci-provenance-thu.log RUN: passed).'
+    moc_checkout: 'measured — ci-provenance-thu.log: 39/39 job checkout passed 9ced44f; ci/provenance.yaml tree 86cc7d0, parents ed1b716 + 19e8945; readback-jobs: 39/39 success.'
+    moc_workflow_definition: >-
+      measured — ci-provenance-thu.log WORKFLOW_DEFINITION: passed (wd-run) (ops/ci_provenance.py thu --wd-run 49123506416, luot
+      ops-do-workflow-definition.yml dispatch tu phien nay, ref master, success); ci/provenance.yaml workflow_definition: path
+      .github/workflows/ci.yml, oid 9ced44f, blob 45f4671a (= git rev-parse 9ced44f:.github/workflows/ci.yml, do tai cho), sha256 363961cf…
+      (= sha256 git show, do tai cho).
+    moc_gate_output: >-
+      measured — ci/danh-gia-gate-output-49117749372.txt (danh_gia_gate.py sha256 1b32989c): MOC_GATE_OUTPUT passed, 39/39 job co dau hieu
+      duong (gom tl selftest 1792/1792). dg_run_id 49121543889 (ops-danh-gia-gate.yml tu dong theo workflow_run, success, artifact
+      danh-gia-gate-output-49117749372-a1). Truong gate tung job = not_measured nhu tien le pr1665. readback-checkruns-merge-9ced44f.json:
+      39 check run, 39 success.
+  - name: 'Nghiem thu doc lap tren merge (Linux, phien land)'
+    sha: 9ced44f49c220ca8ea6584fbed55ad31eb5e4ecd
+    conclusion: success
+    nguon: [nghiem-thu-9ced44f.txt]
+    ghi_chu: >-
+      measured — nghiem-thu-9ced44f.txt: tree merge = tree cay ghep da chay gate; numstat 1 tep +138/-4; diff --check rc 0; module
+      ops/gate_output_doi_chieu.py tai merge = tai ed1b716 (a538db55); sha256 tep test tai merge 5aafd0b3…
+bookkeeping:
+  - {item: 'lease dot-a-rang-r2-g2-codex', ket_qua: 'xem lease.thu_hoi_cuoi'}
+  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'not_applicable — tep write set khong nam trong manifest; release-verify --strict 187/187 tren cay ghep.'}
+  - {item: 'ban ghi M8 tren #1569', ket_qua: 'not_measured — dang sau ho so nay.'}
+  - {item: 'dong Issue #1569', ket_qua: 'not_measured — sau ban ghi M8 va kiem-dong-wp.'}
+  - {item: 'nhanh codex/dot-a-rang-r2-g2, claude/handoff-dot-a-rang-19e8945, ops/dot-a-rang-r2-lease', ket_qua: 'not_measured — don qua ops-don-ref, gan tag luu-tru truoc.'}
+  - {item: 'phat hanh', ket_qua: 'not_applicable — packet nay khong bump VERSION.'}
+# ---- het truong chuan
+packet_id: dot-a-rang
+packet_issue: 1569
+packet_ten: DOT-A-RANG
+revision: 2
+generation: 2
+pham_vi_land: >-
+  1 tep, +138/-4: ops/gate_output_doi_chieu_test.py (hang nam bo doi so doc lap R4-01 va ca doi ca ba nguon; ca a138 giet 3 dot bien ton
+  kho). Module san pham ops/gate_output_doi_chieu.py khong doi trong PR.
+environment: cloud
+operating_system: linux
+recorded_by: claude-session session_015Gtxraj8uybNKhrrYZSKtB (phien dieu phoi + land cua packet #1569).
+
+spec:
+  path: ops/specs/dot-a-rang-r2.md
+  sha256: 6a91b6c29cf42599626cae72dcbb20c973df5546ce5e60890d62a9957518a719
+  nguon: >-
+    measured — dac-ta-dot-a-rang-r2.md (git show tren nhanh ops/dot-a-rang-r2-lease): sha256 6a91b6c2…a719 = lease spec_hash
+    (kiem-merge/lease.yaml). Dac ta nam tren nhanh lease, chua vao master.
+
+lease:
+  lease_id: dot-a-rang-r2-g2-codex
+  path: ops/leases/dot-a-rang-r2-g2-codex.yaml (nhanh ops/dot-a-rang-r2-lease @ 478f3d4; ban sao kiem-merge/lease.yaml)
+  write_set_so_tep: 1
+  thu_hoi_cuoi: >-
+    HET HAN tu nhien 2026-12-13T03:35:00Z, TRUOC merge; khong rut han, khong ghi bia mo (lease da chet). Lease chi la quyen thi cong;
+    merge dua tren M7 chu kho va lenh merge cua chu kho trong phien. ai-dang-giu-sau-merge.txt (clone moi 13:52:16Z, may chu 523 = cuc bo
+    523 ca ten lan SHA): ops/gate_output_doi_chieu_test.py NGUOI_GIU 0, rc 0.
+  diff_do: 'measured — nghiem-thu-9ced44f.txt numstat 9ced44f^1..9ced44f: 1 tep, +138 (<= 300 dong them, <= 1 tep).'
+
+trang_thai_packet:
+  merged: true
+  landed: true
+  landed_dieu_kien: >-
+    PROTOCOL §10.2.4 — (1) gate: run 49117749372 tren CHINH 9ced44f bon moc run/checkout/gate_output/workflow_definition measured passed.
+    (2) lease: het han, NGUOI_GIU 0 cho write set. (3) bookkeeping: ho so nay (M8 tren #1569 dang sau). (4) review neo 19e8945: luot 3
+    approve + connector khong finding truoc merge + kiem-merge K0-K7 rc 0 + audit uy quyen delegated_audited dat. (5) uy quyen: M7 ghi ho
+    7673115914 + lenh merge cua chu kho trong phien. (6) muc tieu: luat 9 khong GIET tut hang, 3 ID dich GIET; gate chay lai tren cay ghep.
+    (7) tran: 1/1 tep, 138/300 dong.
+  canh_bao_cho_chu_kho: >-
+    (i) M7 do phien agent khac ghi ho qua app chatgpt-codex-connector; lenh merge la mot nut bam trong hop cau hoi. (ii) Lease g2 het han
+    truoc merge. (iii) Luat 9 tren cay ghep (module da them phan tu BO_SINH_V4_PHU o wp1683) CHUA do. (iv) Windows local la loi khai co neo.
+    (v) Ba sai lech quy trinh tu khai tren #1569 issuecomment-7641630336 (Q1.7 checkpoint, M5, M12).
+
+khong_do_duoc:
+  - 'Ai bam merge (merged_by la danh tinh token).'
+  - 'Ai go cau duyet M7 ghi ho (ghi ho qua app).'
+  - 'Rao ref day du (moi ref ten+OID) ngay truoc merge: chi doc lai head PR, master, draft, mergeable_state.'
+  - 'Luat 9 cap A tren cay ghep 86cc7d0.'
+  - 'Log goc Windows local ngoai ketqua.json va log trong goi ban giao.'

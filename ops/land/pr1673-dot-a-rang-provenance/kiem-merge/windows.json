@@ -1,0 +1,7 @@
+{"sha": "19e8945af39dd76c15d8f90ef898fd5ba3559fb0", "os": "Windows", "may": "DESKTOP-T9R33P2", "bien_nhan": "https://github.com/ducthangho/tra-luat/issues/1569#issuecomment-7641630336",
+ "ghi_chu": "ADR-0060 M3 required; Windows LOCAL do phien dieu phoi chay ca nen 5fbf6db lan ung 19e8945 (Python 3.12.10), 6 luot deu rc 0, cay sach sau moi ve; tap do nen = tap do ung = rong. May co tai ngoai (phien wp1663) nen thoi gian Windows chi de tham khao.",
+ "tests": [
+  {"id": "ops/gate_output_doi_chieu_test.py (CA 84/84, DOT BIEN 247/247)", "ket_qua": "passed"},
+  {"id": "ops/land_evidence_nguon_test.py (CA 44/44, DOT BIEN 145/145)", "ket_qua": "passed"},
+  {"id": "ops/land_evidence_nguon.py --root . (161 DAT, 0 vi pham)", "ket_qua": "passed"}
+ ]}

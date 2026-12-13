@@ -1,0 +1,17 @@
+# nghiem thu doc lap tren merge 9ced44f (PR #1673) — phien dieu phoi session_015Gtxraj8uybNKhrrYZSKtB, 2026-12-13T13:55:40Z, Python 3.13.18, core.abbrev 7
+merge: 9ced44f49c220ca8ea6584fbed55ad31eb5e4ecd tree=86cc7d04c6d37580ee0df2f1bd9f686c6804428f parents=ed1b7169a307b8eb6da00be359888c5638533f7c 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+cay ghep da do truoc merge (git merge --no-ff origin/master ed1b716 + 19e8945, commit cuc bo 8fac5de): tree 86cc7d04c6d37580ee0df2f1bd9f686c6804428f
+tree merge == tree cay ghep: CO
+numstat 9ced44f^1..9ced44f:
+138	4	ops/gate_output_doi_chieu_test.py
+diff --check rc=0
+blob tep tai merge: 0372333a48bb1e2cabc1a7b3e5121da1225f3801 · tai head 19e8945: 8e53181ce90ca20bf2a4c9d01d0c0162d102f83f · tai ed1b716: 19c1ad64dbaba5d69377efd329dc50f2a62280db
+sha256 tep tai merge: 5aafd0b3ba6bcf3308be9848fe831b996d4d47f4223b6a05b2a0090b0c724751
+module ops/gate_output_doi_chieu.py: merge a538db554d83993dc228b804b309ea9fef055acd == ed1b716 a538db554d83993dc228b804b309ea9fef055acd
+## gate chay tren cay ghep 8fac5de (= tree merge), truoc merge:
+ops/gate_output_doi_chieu_test.py rc=0 giay=355 | CA: 85/85 dat|DOT BIEN: 247/247 bi giet dung ly do|TU KIEM PHAN HANG: DAT (2 dot bien)|TONG: DAT|
+ops/land_evidence_nguon_test.py rc=0 giay=265 | CA: 44/44 dat|DOT BIEN: 145/145 bi giet dung ly do|TU KIEM PHAN HANG: DAT (2 dot bien)|TONG: DAT|
+ops/land_evidence_nguon.py --root . rc=0 giay=8 |   ghi chú ops/land/pr997-wp978-land-evidence.yaml: L8 miễn trừ (băm khớp ảnh chụp base đợt B)|ĐẠT ops/land/pr997-wp978-land-evidence.yaml|land_evidence_nguon: 161 ĐẠT · 25/28 miễn trừ (băm khớp) · 0 vi phạm · 0 KHÔNG ĐO ĐƯỢC · tổng 186|TỔNG: ĐẠT|
+XONG
+## release-verify --strict tren cay ghep:
+{'ok': True, 'expected_file_count': 187, 'checked_file_count': 187, 'failed': [], 'package_hash_match': True}

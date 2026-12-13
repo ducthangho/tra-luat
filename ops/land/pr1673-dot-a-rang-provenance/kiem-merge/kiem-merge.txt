@@ -1,0 +1,9 @@
+ĐỦ ĐIỀU KIỆN MERGE trên 19e8945af39dd76c15d8f90ef898fd5ba3559fb0
+duong rc=0
+  THIẾU  K7 full_mutant_audit: diff chạm vùng M9 mà thiếu --dot-bien-du-runs/--dot-bien-du-jobs và dòng miễn `full_mutant_audit: H mien` của chủ kho
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K7 full_mutant_audit
+am bo K7 rc=12
+  THIẾU  K6 Windows: Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K6 Windows
+am bo windows rc=12
+goc: a9b3c3d5a4806c40d0deb7fce4f5d8eb37c4d701

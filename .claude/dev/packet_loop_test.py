@@ -1792,6 +1792,10 @@ def _kich_ban_in(c: Ctx, codepage: str):
     # #770: `kiem-gate` in "gate XANH trên …" lúc THÀNH CÔNG — chốt PHỦ dưới đã bắt nó.
     cr = c.tmp / f"cp{codepage}-check-runs.json"
     cr.write_text(json.dumps({"total_count": 1, "check_runs": [_kg_run(1, name="cổng-đủ")]}), encoding="utf-8")
+    # #1687: `kiem-verdict` in "kiem-verdict HỢP LỆ …" lúc THÀNH CÔNG — cần biên nhận lượt 1 hợp lệ
+    # (dùng lại `_kv`), đầu vào JSON UTF-8; thiếu tệp thì chỉ đo nhầm đường thất bại (stderr).
+    kv = c.tmp / f"cp{codepage}-kiem-verdict.json"
+    kv.write_bytes(json.dumps(_kv(1), ensure_ascii=False).encode("utf-8"))
 
     buoc = [
         (["where"], None),
@@ -1829,6 +1833,7 @@ def _kich_ban_in(c: Ctx, codepage: str):
         (["bien-nhan", "--root", r_bn, "--packet", "249"], None),
         (["kiem-gate", "--head", _KG_HEAD, "--check-runs", cr, "--bat-buoc", "cổng-đủ",
           "--check-suite", _KG_SUITE], None),
+        (["kiem-verdict", kv], None),
         # #338: cả hai lệnh in tiếng Việt CÓ DẤU lúc thành công. `ghi-uy-quyen` in "đã ghi
         # KHAI BÁO…", `doi-chieu-uy-quyen` in "CÓ khai báo"/"KHÔNG khai báo". Console máy
         # Việt là cp1258, nên thiếu phủ ở đây là để nguyên đúng cái bẫy mà chốt này sinh ra
@@ -20791,6 +20796,126 @@ MUTANTS.update({
     "inv_id_tien_to_tuy_chon": _inv_tran("INV-?[0-9]{2}(?![0-9A-Za-z-])", _inv_khong_id("tien_to")),
     "inv_id_gach_dung_khong_chuan_hoa": ('enumerate(c) if "|" in nhin(x) and', 'enumerate(c) if "|" in x and', ["doctrine_inv_dong_inv_ngoai_gach_dung_toan_khoang"]),
     "inv_id_doc_ca_vung_che": ("lac = [i + 1 for i, x in enumerate(c) if", 'lac = [i + 1 for i, x in enumerate(y.decode("utf-8") for y in d) if', ["doctrine_inv_dong_inv_trong_rao_ma_van_xanh"]),
+})
+
+
+# --- #1687 KN-1A1 (ADR-0069 Q5): `kiem-verdict` qua CLI thật. Mỗi ca âm đổi ĐÚNG một yếu tố so với nền dương cùng lượt và đòi rc + lý do.
+# Hai ca âm tiền nhiệm (`truoc_va_ho_thieu_finding`, `truoc_lop_dong_du`) kiểm lượt 3 với tiền nhiệm lượt 2 chỉ sai NỘI TẠI.
+_KV_N, _KV_VANG = __import__("itertools").count(), object()
+
+
+def _kv(luot, ket="changes_requested", fs=(("F1", "lop-a", "P1"),), dc=(), them_lop=(), **doi):
+    """Bản ghi verdict_lop.v1 hợp lệ nội tại; `bang_lop` dựng từ `fs` (mở) và lớp của `dc` không còn finding (đóng)."""
+    lop = {}
+    for i, s, m in fs:
+        lop.setdefault(s, []).append((i, m))
+    dong = [s for s in dict.fromkeys(x[1] for x in dc) if s not in lop] + list(them_lop)
+    d = {"schema": "verdict_lop.v1", "packet_id": "KN-1A1", "loai": "ma", "luot": luot, "doi_tuong": "a" * 40,
+         "luc": f"2026-12-14T10:{luot:02d}:00Z", "reviewer": {"provider": "codex", "model_family": "openai"},
+         "nguon": f"ops/reviews/kn-1a1-ma-{luot}.md", "ket_luan": ket,
+         "findings": [{"id": i, "class_slug": s, "muc": m} for i, s, m in fs],
+         "bang_lop": [{"class_slug": s, "finding_ids": [i for i, _ in v], "trang_thai": "mo", "muc_cao_nhat_con_mo": min(m for _, m in v)}
+                      for s, v in lop.items()] + [{"class_slug": s, "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None} for s in dong],
+         "doi_chieu": [{"finding_id_truoc": i, "class_slug": s, "nhan": n, "bang_chung": f"đo lại {i}"} for i, s, n in dc]}
+    d.update(doi)
+    return d
+
+
+def _kv_sua(d, f):
+    f(d)
+    return d
+
+
+_KV_T1 = lambda **doi: _kv(1, fs=(("F1", "lop-a", "P1"), ("F2", "lop-b", "P2")), **doi)  # noqa: E731
+_KV_DC2 = (("F1", "lop-a", "ĐÃ VÁ THẬT"), ("F2", "lop-b", unicodedata.normalize("NFD", "VÁ HỜ")))  # nhãn NFD: so ở dạng NFC
+_KV_H2 = lambda **doi: _kv(**{"luot": 2, "ket": "approve", "fs": (("F2", "lop-b", "P3"), ("F3", "lop-c", "P3")), "dc": _KV_DC2, **doi})  # noqa: E731
+_KV_T2 = lambda dc=(("F1", "lop-a", "ĐÃ VÁ THẬT"),), **doi: _kv(2, fs=(("F2", "lop-b", "P2"),), dc=dc, **doi)  # noqa: E731
+_KV_H3 = _kv(3, fs=(("F2", "lop-b", "P2"),), dc=(("F2", "lop-b", "CHƯA VÁ"),))
+
+
+def _kv_ca(rc, ly_do, hien, truoc):
+    def ca(c: Ctx):
+        args = ["kiem-verdict"]
+        for co, x in (("", hien), ("--truoc", truoc)):
+            if x is None:
+                continue
+            tep = c.tmp / f"kv1687-{next(_KV_N)}.json"
+            if x is not _KV_VANG:
+                tep.write_bytes(x if type(x) is bytes else json.dumps(x, ensure_ascii=False).encode("utf-8"))
+            args += [co, tep] if co else [tep]
+        ma, o, e = run(c.script, args)
+        if rc:
+            _doi_ly_do(rc, ma, e, ly_do, "kiem-verdict phải ĐỎ đúng lý do")
+            return
+        _doi(0, ma, e, "biên nhận hợp lệ phải XANH")
+        if "kiem-verdict HỢP LỆ" not in _txt(o):
+            raise AssertionError(f"rc=0 nhưng thiếu dòng HỢP LỆ: {_txt(o)!r}")
+    return ca
+
+
+_KV_LOP_HT = "lượt hiện tại: bang_lop phải đúng tập lớp"
+_KV_CA = {
+    # dương và ranh giới ba kết luận
+    "luot1_hop_le": (0, "", _kv(1), None),
+    "hai_luot_hop_le": (0, "", _KV_H2(), _KV_T1()),
+    "luot3_hop_le": (0, "", _KV_H3, _KV_T2()),
+    "approve_p3_hop_le": (0, "", _kv(1, ket="approve", fs=(("F1", "lop-a", "P3"),)), None),
+    "approve_rong_hop_le": (0, "", _kv(1, ket="approve", fs=()), None),
+    "blocked_rong_hop_le": (0, "", _kv(1, ket="blocked", fs=()), None),
+    "blocked_p0_hop_le": (0, "", _kv(1, ket="blocked", fs=(("F1", "lop-a", "P0"),)), None),
+    "approve_con_p2": (12, "approve mà còn lớp mở", _kv(1, ket="approve", fs=(("F1", "lop-a", "P3"), ("F2", "lop-b", "P2"))), None),
+    "cr_khong_lop_mo": (12, "changes_requested mà không có lớp mở", _kv(1, fs=()), None),
+    "ket_luan_ngoai_mien": (12, "ket_luan ngoài miền", _kv(1, ket="rejected"), None),
+    # trường và JSON
+    "reviewer_thieu_truong": (12, "reviewer phải đúng", {**_kv(1), "reviewer": {"provider": "codex"}}, None),
+    "reviewer_rong": (12, "reviewer phải đúng", {**_kv(1), "reviewer": {"provider": " ", "model_family": "openai"}}, None),
+    "khoa_thua": (12, "tập khoá phải đúng", {**_kv(1), "ghi_chu": "x"}, None),
+    "luot_bool": (12, "luot phải là số nguyên", {**_kv(1), "luot": True}, None),
+    "doi_tuong_sai": (12, "doi_tuong sai", {**_kv(1), "doi_tuong": "a" * 64}, None),
+    "luc_giay_60": (12, "luc không phải thời điểm có thật", {**_kv(1), "luc": "2026-12-14T10:00:60Z"}, None),
+    "nguon_rong": (12, "nguon phải có nội dung", {**_kv(1), "nguon": ""}, None),
+    "finding_trung_id": (12, "findings: id trùng", _kv(1, fs=(("F1", "lop-a", "P1"), ("F1", "lop-b", "P2"))), None),
+    "slug_sai": (12, "findings: id/class_slug/muc sai", _kv(1, fs=(("F1", "Lop_A", "P1"),)), None),
+    "muc_sai": (12, "findings: id/class_slug/muc sai", _kv(1, fs=(("F1", "lop-a", "P4"),)), None),
+    "bang_lop_ids_sai": (12, "finding_ids phải đúng tập id", _kv_sua(_kv(1), lambda d: d["bang_lop"][0].update(finding_ids=[])), None),
+    "bang_lop_muc_sai": (12, "trang_thai/mức phải là", _kv_sua(_kv(1), lambda d: d["bang_lop"][0].update(muc_cao_nhat_con_mo="P2")), None),
+    "luot1_doi_chieu": (12, "doi_chieu phải rỗng ở luot 1", _kv(1, dc=(("F0", "lop-a", "CHƯA VÁ"),)), None),
+    "json_hong": (12, "KHÔNG ĐO ĐƯỢC", b"{", None),
+    "khoa_trung": (12, "KHÔNG ĐO ĐƯỢC", b'{"schema": "verdict_lop.v1", "schema": "verdict_lop.v1"}', None),
+    "nan": (12, "KHÔNG ĐO ĐƯỢC", b'{"luot": NaN}', None),
+    "khong_utf8": (12, "KHÔNG ĐO ĐƯỢC", b"\xff\xfe{}", None),
+    "tep_vang": (12, "KHÔNG ĐO ĐƯỢC", _KV_VANG, None),
+    "thieu_tep": (12, "thiếu TEP", None, None),
+    # lượt và định danh
+    "thieu_truoc": (12, "cần --truoc", _KV_H2(), None),
+    "luot1_co_truoc": (12, "lượt 1 không nhận --truoc", _kv(1), _KV_T1()),
+    "luot1_truoc_json_null": (12, "lượt 1 không nhận --truoc", _kv(1), b"null"),
+    "truoc_json_hong": (12, "KHÔNG ĐO ĐƯỢC", _KV_H2(), b"{"),
+    "luot_khong_lien_ke": (12, "không phải lượt ngay trước", _KV_H2(luot=3), _KV_T1()),
+    "packet_khac": (12, "tiền nhiệm khác packet_id/loai", _KV_H2(), _KV_T1(packet_id="KN-1A2")),
+    "loai_khac": (12, "tiền nhiệm khác packet_id/loai", _KV_H2(), _KV_T1(loai="dac_ta", doi_tuong="b" * 64)),
+    "luc_khong_som_hon": (12, "không sớm hơn", _KV_H2(), _KV_T1(luc="2026-12-14T10:02:00Z")),
+    # tập lớp và đối chiếu
+    "doi_chieu_thieu": (12, "phủ mỗi finding của tiền nhiệm", _KV_H2(dc=_KV_DC2[1:]), _KV_T1()),
+    "doi_chieu_sai_slug": (12, "phủ mỗi finding của tiền nhiệm", _KV_H2(dc=(("F1", "lop-z", "ĐÃ VÁ THẬT"), _KV_DC2[1])), _KV_T1()),
+    "nhan_sai": (12, "doi_chieu: trường/nhãn/bằng chứng sai", _KV_H2(dc=(("F1", "lop-a", "ĐÃ VÁ"), _KV_DC2[1])), _KV_T1()),
+    "mang_sang_thieu": (12, "lượt hiện tại: finding mang sang", _KV_H2(fs=(("F3", "lop-c", "P3"),)), _KV_T1()),
+    "lop_thieu_mo_truoc": (12, _KV_LOP_HT, _kv_sua(_KV_H2(), lambda d: d["bang_lop"].pop()), _KV_T1()),
+    "lop_du": (12, _KV_LOP_HT, _KV_H2(them_lop=("lop-x",)), _KV_T1()),
+    # tiền nhiệm chỉ sai nội tại
+    "truoc_luot1_doi_chieu": (12, "tiền nhiệm: doi_chieu phải rỗng", _KV_H2(), _KV_T1(dc=(("F0", "lop-a", "CHƯA VÁ"),))),
+    "truoc_va_ho_thieu_finding": (12, "tiền nhiệm: finding mang sang", _KV_H3, _KV_T2(dc=(("F1", "lop-a", "VÁ HỜ"),))),
+    "truoc_lop_dong_du": (12, "tiền nhiệm: bang_lop phải đúng tập lớp", _KV_H3, _KV_T2(them_lop=("lop-du",))),
+}
+CASES += [(f"kv1687_{t}", _kv_ca(*v)) for t, v in _KV_CA.items()]
+MUTANTS.update({
+    "kv1687_bo_dang_ky": ('    q = sub.add_parser("kiem-verdict",', '    q = sub.add_parser("kiem-verdict-bo",', [f"kv1687_{t}" for t in _KV_CA]),
+    "kv1687_bo_mang_sang": ("    _vl_can(not mang_sang, ", "    _vl_can(True, ", ["kv1687_truoc_va_ho_thieu_finding", "kv1687_mang_sang_thieu"]),
+    "kv1687_lop_chi_bao_ham": ('{x["class_slug"] for x in bl} == set(lop) | ', '{x["class_slug"] for x in bl} >= set(lop) | ', ["kv1687_truoc_lop_dong_du"]),
+    "kv1687_bo_approve": ('all(m == "P3" for m in mo)', "True", ["kv1687_approve_con_p2"]),
+    "kv1687_bo_bat_buoc_truoc": ("_vl_can(co_truoc, ", "_vl_can(True, ", ["kv1687_thieu_truoc"]),
+    "kv1687_bo_cam_truoc_luot1": ("_vl_can(not co_truoc, ", "_vl_can(True, ", ["kv1687_luot1_co_truoc", "kv1687_luot1_truoc_json_null"]),
+    "kv1687_truoc_theo_noi_dung": ("    co_truoc = a.truoc is not None", "    co_truoc = a.truoc is not None and _doc_json(a.truoc, RC_GATE)[0] is not None", ["kv1687_luot1_truoc_json_null"]),
 })
 
 

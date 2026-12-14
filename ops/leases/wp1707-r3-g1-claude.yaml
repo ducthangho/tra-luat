@@ -1,0 +1,65 @@
+# Prepared for the authorized publisher. No lease has been published.
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1707
+packet_id: wp1685-so-khoe
+revision: 3
+generation: 1
+lease_id: wp1707-r3-g1-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1707#issuecomment-7701652691
+lease_until: '2026-12-14T19:51:56Z'
+lease_expires_at_utc: '2026-12-14T19:51:56Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: human_audited
+spec_path: ops/specs/wp1685-so-khoe-r3.md
+spec_hash: 056451317d14d66467377cc0f799c84e3f09d6f26122701a3f812c036b0ddab7
+spec_sha256_required: 056451317d14d66467377cc0f799c84e3f09d6f26122701a3f812c036b0ddab7
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/1707#issuecomment-7697525344
+prompt_path: ops/specs/wp1685-so-khoe-r3.md
+prompt_sha256_required: 056451317d14d66467377cc0f799c84e3f09d6f26122701a3f812c036b0ddab7
+branch: agent/wp1707-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 040977f53cc74143f69998045664394dd01996bb
+start_from_sha: 040977f53cc74143f69998045664394dd01996bb
+start_from_tree: 93ede2d8893852cb2aa5372572615faa190c6517
+reviewed_sha_required: 040977f53cc74143f69998045664394dd01996bb
+windows: required
+write_set: &id001
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+effective_write_set: *id001
+budget:
+  executor_calls_mission: 6
+  codex_review_calls: 5
+  code_push: 1
+uy_quyen_merge: false
+contributor_scopes:
+  x-a:
+    executor: google_antigravity
+    local_only: true
+    write_set: *id001
+  x-b:
+    executor: claude
+    local_only: true
+    write_set: *id001
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: "git diff --numstat 0587d3c5 040977f5: 14 tệp, +5800/-98. Diff đo từ baseline nên mang toàn bộ phần thi công chưa approve của wp1685; runner, stage và markdown là tệp mới, không lát nào land riêng được (đính chính 7670738247). Dự toán wp1685-so-khoe r2 mức cao +8970 từ baseline."
+  tran_cu: "6 tệp, +450 dòng (ADR-0053)"
+  tran_moi: "14 tệp, +9200 dòng từ baseline 0587d3c5"

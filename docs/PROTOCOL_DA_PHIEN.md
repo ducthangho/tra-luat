@@ -131,7 +131,7 @@ envelope:
   max_run_minutes: 90
   same_failure_limit: 2
   max_parallel_workers: 2
-  max_agent_invocations: 30
+  max_agent_invocations: 50
   max_cloud_minutes: 360
   max_inbox_backlog: 100
   provider_budgets: {}
@@ -146,6 +146,33 @@ Trạng thái mission: `proposed`, `running`, `paused`, `blocked`, `awaiting_lan
 trong outcome/envelope đã duyệt được nối bằng event bền mà không tự tạo Mission revision; đổi phase graph,
 dependency chuẩn hoặc constraint material vẫn cần MCR. Label chỉ phản chiếu state; revision/plan hash và event
 journal mới là căn cứ.
+
+**Kích hoạt Mission.** Quyết định bền của chủ kho duyệt và yêu cầu bắt đầu đúng Mission, revision và `plan_hash`
+ủy quyền cho Dispatcher đưa lệnh start đã lưu trong inbox vào bộ xử lý canonical duy nhất của reconciler theo §3.3.
+Trigger GitHub, khi khả dụng, tự đánh thức bộ xử lý đó khi có lệnh hợp lệ, không ghi state hay thực thi transition
+riêng. Chỉ bộ xử lý đó chuyển `proposed → running`, dùng chung cửa kiểm thẩm quyền theo §11
+và ADR-0023, khóa ghi duy nhất, journal và cơ chế khôi phục cho mọi cách gọi. Nếu bộ xử lý chưa có hoặc không dùng
+được, Dispatcher giữ lệnh đã duyệt trong inbox và báo lỗi hạ tầng. Quyền start không bao gồm quyền sửa hoặc triển
+khai bộ xử lý (§11, điểm 4). Dispatcher chỉ khôi phục bản canonical trong phạm vi thẩm quyền sẵn có. Trong lúc chờ,
+Dispatcher giữ nguyên state và chưa cấp lease. Chủ kho chỉ cần duyệt start một lần cho đúng revision và `plan_hash`.
+
+Trước POST, Dispatcher tạo và lưu bền ID lệnh start ổn định cho đúng lần đề nghị và quyết định duyệt của chủ kho, ghi
+ID cùng liên kết quyết định vào lệnh bền trong inbox. ID này có trước ID đối tượng GitHub. Nếu POST timeout hoặc
+chưa nhận xác nhận xử lý, chỉ tra lệnh theo ID ổn định và liên kết quyết định đó, rồi đọc lại biên nhận và state
+của đúng lệnh. Chỉ gọi thủ công cùng bộ xử lý canonical với ID gốc sau khi đọc lại đúng fact bền trong inbox, xác
+minh lệnh chưa tiêu thụ và Mission vẫn `proposed`. Nếu biên nhận và state `running` khớp đúng lệnh, dùng kết quả đã
+ghi. Khi chưa đọc được hoặc kết quả mơ hồ, chưa cấp lease. Chỉ thử gửi lại cùng ID qua kênh có bảo đảm khử trùng,
+không tạo ID khác hay xin duyệt lại.
+
+Dưới cơ chế ghi duy nhất đó, đọc lại journal theo ID lệnh start và ID event nếu đã biết. Chỉ ghi event mới nếu lệnh
+chưa được tiêu thụ, state vẫn là `proposed` đúng revision và `plan_hash`, và đã xác định kết quả mọi lần ghi trước.
+Trước khi chuyển sang `running`, xác thực người ra quyết định được liên kết theo §11 và ADR-0067, phân biệt với
+bot hoặc người đăng hộ, rồi kiểm quyết định còn hiệu lực và còn trong cửa sổ kích hoạt theo kế hoạch hiện hành.
+State event của start là biên nhận chính thức: dẫn lệnh và quyết định duyệt, ghi đúng người thực hiện, thời điểm và
+đường thủ công hay tự động. Nếu event đã ghi bền nhưng projection chưa cập nhật, retry dùng lại event và dựng lại
+projection từ checkpoint/chuỗi journal hiện hành theo §3.3, không ghi transition mới hay đặt lại mỏ neo thời gian.
+Lệnh đã đăng chỉ là đầu vào. Chỉ xét cấp lease theo §4 sau khi đọc lại event và projection, xác nhận biên nhận khớp
+đúng lệnh start và state hiện hành là `running` do lệnh đó, đúng revision, `plan_hash` và cửa sổ chạy đã duyệt.
 
 #### 3.1.1 Mission Change Request
 
@@ -484,6 +511,13 @@ Windows trực tuyến. Controller Python chạy bằng Scheduled Task dưới t
 Claude/Codex là giao diện can thiệp tùy chọn, không phải control plane và không hoạt động thay local host khi host
 tắt.
 
+Trước khi gọi phiên thi công, Dispatcher kiểm khả năng đọc đúng đặc tả theo `spec_hash` và sửa trong effective
+write set của lease dưới chính danh tính và quyền hiệu lực của Executor, trên runner, sandbox, checkout và cấu hình
+thực dùng, không lấy shell đặc quyền của Dispatcher làm bằng chứng và phải kiểm lại khi các điều kiện này đổi.
+Nếu kiểm không đạt, Dispatcher xác định và xử lý lỗi cụ thể trước khi gọi, không mở rộng quyền đã cấp. Chỉ ghi đã
+bắt đầu viết khi có bằng chứng về thay đổi do chính lượt thi công đó tạo ra (thao tác sửa thành công hoặc diff) và
+mọi đường dẫn thay đổi đều thuộc effective write set. `rc=0` hay nhà cung cấp xác nhận đã nhận lệnh đều chưa đủ.
+
 GitHub Agentic Workflows (`gh-aw`) có thể được thử nghiệm như một implementation của provider adapter vì hỗ trợ
 worker Codex/Claude, sandbox và safe outputs. Nó không được giữ projection, chọn transition, tự phê duyệt hoặc
 thay reconciler. Khi còn public preview, workflow Markdown phải compile thành lock file được pin/review; token và
@@ -663,9 +697,30 @@ Packet cloud hợp lệ chạy ngay; packet local tự chạy khi host lên. H�
 `blocked`, quyền LIVE hoặc land/deploy.
 
 Với handoff Executor `status: done` HOẶC tổ hợp `status: needs_followup` VÀ `next_role: reviewer`, reconciler phải
-đọc lại exact SHA ứng viên cục bộ, handoff và bundle theo ADR-0060 M12. Trước push, reconciler so đồng thời mission revision, Packet revision/spec hash, generation, lease, `head_sha`,
-`tested_sha`, changed paths và gate policy với ứng viên cục bộ. Chỉ khi tất cả khớp, nó mới ghi transition `running → reviewing` idempotent rồi dispatch một Reviewer mới,
-context/worktree độc lập và read-only mặc định. Sau push, reconciler đọc PR head, đối chiếu với SHA đã được review và vô hiệu hóa verdict/CI/authorization nếu head lệch.
+đọc lại exact SHA ứng viên cục bộ, handoff và bundle theo ADR-0060 M12. Trước push, reconciler so đồng thời mission
+revision, Packet revision/spec hash, generation, lease, `head_sha`, `tested_sha`, changed paths và gate policy với ứng
+viên cục bộ. Chỉ khi tất cả khớp, nó mới ghi transition `running → reviewing` idempotent. Nếu cần lời gọi mới, phải
+qua tiền kiểm §12 rồi mới dispatch một Reviewer có context/worktree độc lập và read-only mặc định. Sau push, reconciler
+đọc PR head, đối chiếu với SHA đã được review và vô hiệu hóa verdict/CI/authorization nếu head lệch.
+
+Dispatcher được tiếp nhận verdict độc lập đã có dù người khác khởi chạy. Reviewer xuất verdict gốc. Dispatcher kiểm
+nguồn, exact head SHA (review mã) hoặc exact hash của đặc tả/kế hoạch, tính độc lập, phạm vi, mức review thực hiện,
+danh tính và thời điểm thực tế, biên nhận theo hợp đồng review áp dụng (§8.1 với review mã), đối chiếu lượt liền
+trước khi §8 yêu cầu và bản ghi theo ADR-0069 Q5 khi áp dụng. Chỉ dùng lại kết quả khi đã xác minh đúng lượt, đặc tả,
+generation và chính sách hiện hành, kể cả thẩm quyền lúc chạy. Dispatcher ghi biên nhận và hạch toán lượt thực tế
+đúng một lần, dẫn verdict gốc và ghi đúng ai khởi chạy, ai thực hiện theo bằng chứng. Verdict `approve` được tiếp nhận
+không tự đóng finding còn mở. Finding chỉ đóng theo quy tắc đối chiếu và nghiệm thu đang áp dụng.
+Giữ assurance thực tế và lịch sử bộ đếm, không gọi lại chỉ vì khác người khởi chạy. Thiếu bằng chứng thì lấy bổ sung
+từ Reviewer. Chỉ xét gọi lại vì thiếu bằng chứng khi vẫn có điều kiện thiết yếu không thể xác minh, và phải qua tiền
+kiểm §12. Nếu cổng hiện hành chưa nhận được biên nhận, ghi rõ chỗ vướng. Thẩm định lượt đã diễn ra không tạo attempt
+hay lời gọi giả, cấp quyền hồi tố hoặc thêm bước phê duyệt.
+
+Nên ghi tên phiên và mô hình được chọn nếu có. Phân biệt cấu hình yêu cầu (`requested`) với mô hình thực sự phục vụ
+(`served`) đã xác minh, ghi rõ nguồn và mức căn cứ cho lời khai. Nếu công cụ không cho xác minh model ID phục vụ, ghi
+`KHONG_DO_DUOC` theo ADR-0065, không đoán hay gọi lại chỉ vì thiếu ID. Khi điều khoản áp dụng đòi khác họ model hoặc
+một cấu hình cụ thể, xác minh đúng mức điều khoản đó đòi theo §8 và §8.1. Bề mặt đa mô hình tự nó không chứng minh
+họ model. Các căn cứ nhận dạng phiên, verdict và audit bắt buộc vẫn theo hợp đồng review áp dụng.
+
 Executor không tự tạo review có thẩm quyền; nếu chưa có automation, nó chỉ xuất prompt thủ
 công nói trên và dừng. Reviewer `changes_requested` tạo finding có stable ID; reconciler trả đúng Packet/generation
 về executor/rework, còn commit mới luôn làm verdict/CI/authorization của head cũ hết hiệu lực.
@@ -1189,9 +1244,9 @@ tiếp hay handoff. Phiên chỉ hỏi chủ kho khi rơi vào E1 hay E3 của `
 
 Mặc định: 3 attempt/packet, 90 phút/run cho cả Executor và Reviewer, cùng failure fingerprint nội dung hai lần thì
 blocked, tối đa 20 packet,
-độ sâu kế nhiệm 5, hai worker song song, 30 agent invocation và 360 cloud minute. Các trần độc lập và trần chạm
-trước thắng: 20 packet là guard cấu trúc, không hứa đủ invocation cho 20 × 3 attempt cùng reviewer. Trước khi cấp
-lease/review, dispatcher ước tính `used / reserved / limit` cho packet đã biết dưới review policy hiện tại; phần
+độ sâu kế nhiệm 5, hai worker song song, `max_agent_invocations` theo §3.1 và 360 cloud minute. Các trần độc lập
+và trần chạm trước thắng: 20 packet là guard cấu trúc, không hứa đủ invocation cho 20 × 3 attempt cùng reviewer.
+Trước khi cấp lease/review, dispatcher ước tính `used / reserved / limit` cho packet đã biết dưới review policy hiện tại; phần
 còn lại không đủ thì `paused: budget_infeasible` với phép tính hiển thị. Provider phải có hard quota ngày và
 tháng; 80% cảnh báo, 100% pause. Không tự đổi provider để lách budget.
 

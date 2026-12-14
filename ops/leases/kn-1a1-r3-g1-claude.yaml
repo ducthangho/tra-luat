@@ -1,0 +1,75 @@
+# Quyết định chủ kho — ghi hộ. Lease executor KN-1A1 R3 / G1.
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1687
+packet_id: KN-1A1
+packet_slug: KN-1A1
+revision: 3
+generation: 1
+lease_id: kn-1a1-r3-g1-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1687#issuecomment-7696221146
+granted_on_instruction_nguyen_van: >-
+  Cấp quyền, cấp lease đi cho thi công đi. Làm đầy đủ tất cả các bước theo quy trình, rồi báo lại. Đấy là với 1687.
+recorded_by: codex-dispatcher
+recorder_is_dispatcher: true
+leased_at_utc: '2026-12-14T11:39:39Z'
+heartbeat_at: '2026-12-14T11:39:39Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-14T17:39:39Z'
+lease_expires_at_utc: '2026-12-14T17:39:39Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+runner_thread_id: 6b1fd40c-e01c-83ec-9098-688d15e8f098
+runner_name: 'tra-luat | Executor Claude Cloud #1687'
+runner_environment_config: tra-luat
+runner_repository_id: github-1289195917
+runner_host: Codex Cloud Linux x86_64
+runner_auth_method: api_key
+runner_launcher_version: 1.6.2
+runner_launcher_blob: edf7d4604188a21de6ed07285be252dd97f74600
+runner_claude_code_version: 2.1.346
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: cross_approved
+spec_path: ops/specs/KN-1A1-r3.md
+spec_ref: refs/heads/ops/kn-1a1-spec-r3@1f624af2f299ef953e627986a9f34f46e69e366a
+spec_source_oid: 1f624af2f299ef953e627986a9f34f46e69e366a
+spec_blob: 5e85538deb8ad809f3080edede592de147e11c3b
+spec_hash: 0223aca38f5ed9b45be7e05abee9247e59f9e301d32b14316a05c2948ec2070d
+spec_sha256_required: 0223aca38f5ed9b45be7e05abee9247e59f9e301d32b14316a05c2948ec2070d
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/1687#issuecomment-7696168698
+prompt_path: ops/specs/KN-1A1-r3.md
+prompt_sha256_required: 0223aca38f5ed9b45be7e05abee9247e59f9e301d32b14316a05c2948ec2070d
+branch: agent/wp1687-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 4e9c47a1f094215efbc8882d0930ede64fb3ea28
+start_from_sha: 4e9c47a1f094215efbc8882d0930ede64fb3ea28
+start_from_tree: 1f10c06b8cc7774927078b044d6967307b205288
+reviewed_sha_required: 4e9c47a1f094215efbc8882d0930ede64fb3ea28
+windows: required
+windows_ghi_chu: 'ADR-0060 M3 yêu cầu Windows vì write set chạm .claude/dev/**.'
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: 134e67f810afd51e67417a120564d63613be165ad815e4b6f120840b693e718a
+budget:
+  codex_review_calls: 10
+  code_push: 1
+uy_quyen_merge: false
+cam_tuyet_doi:
+- Giữ #1687 trước #1695 trên hai tệp trùng theo quyết định của chủ kho.
+- Chỉ ghi trong worktree riêng và hai tệp của write set sau khi đọc lại lease.
+- Không sửa đặc tả, workflow hay quyền cấp lease. Không bỏ nháp, auto-merge, merge hoặc land.
+- Hết hạn lease thì ngừng ghi và bàn giao.

@@ -135,7 +135,7 @@ def settled(admitted, evidence, late=0.0, confirm=None):
     """Settle on the lab's clock 0.2 s before the evidence's own cutoff, or `late` seconds later: the records were stamped by an earlier lifecycle, and the ledger holds `quyet_luc` against that same cutoff. Returns "settling", "suspended" (the unhealthy branch) or the refusal text."""
     admitted.site.clock.t = (evidence.get("cutoff") or 0.0) - 0.2 + late
     try:
-        state = admitted.so.settle(admitted.run_id, evidence)
+        state = admitted.so.settle(admitted.run_id, evidence, evidence.get("cutoff"))  # Mocked: the H the stamping lifecycle fixed is the cutoff it exported; a record without one has no fixed H.
         return "settling" if state[0] == "settling" else "suspended"
     except (runner.Refused, runner.Late, OSError) as exc:
         return f"{type(exc).__name__}: {exc}"
@@ -457,10 +457,11 @@ class Lab:
     def admit(self, run, t=10.0):
         self.clock.t = t
         return self.ledger().admit(run, self.C, self.D, self.fs.boot)
-    def settle(self, run, t=30.0, E=None):
+    def settle(self, run, t=30.0, E=None, H=None, digest_E=None):
+        """`settle` with the cutoff this lab's lifecycle fixed (`self.H`, unless the case names another), handed in apart from the evidence it binds."""
         luc = float(self.find(run, "inflight").data["luc"])
         self.clock.t = t
-        return self.ledger().settle(run, E if E is not None else self.evidence(run, luc))
+        return self.ledger().settle(run, E if E is not None else self.evidence(run, luc), self.H if H is None else H, digest_E)
     def confirm(self, run, t=31.0):
         self.clock.t = t
         return self.ledger().confirm(run, self.C)
@@ -697,9 +698,17 @@ def _():
     target = named(lab.max_seq() + 1)
     lab.fs.hooks[("read", target)] = lambda fs, name: setattr(lab.clock, "t", 99.995)
     lab.fs.hooks[("mark", target)] = lambda fs, name: setattr(lab.clock, "t", 100.005)
+    start = len(lab.fs.log)
     lab.chot(R1, t=99.99)
+    lab.fs.hooks.clear()  # The two clock moves belong to the write of `ben` only: `xac` reads `ben` back while it checks the prefix, and a hook left armed would pull the clock back before H.
     need(lab.last().torn is None and runner.role_of(lab.last().data) == "ben", "ben không có dấu")
+    trail = [entry for entry in lab.fs.log[start:] if entry[0] == "clock" or (entry[1] == target and entry[0] in ("read", "mark"))]
+    gate = [trail[index + 1][2] for index, entry in enumerate(trail[:-1]) if entry[0] == "read" and trail[index + 1][0] == "clock"]
+    need(gate == [99.995] and lab.clock.t == 100.005, f"phép so trước dấu của ben không ở 99,995 s hay dấu không xong ở 100,005 s: {gate}, {lab.clock.t}")
+    xac_name, start = named(lab.max_seq() + 1), len(lab.fs.log)
     failed = refusal(lab.xac, R1, t=100.006)
+    xac_gate = [entry[2] for entry in lab.fs.log[start:] if entry[0] == "clock"]
+    need(xac_gate and xac_gate[-1] >= lab.H and not any(op[0] == "mark" for op in ops(lab.fs, xac_name, start)), f"cửa trước dấu của xac không thấy qua H hay xac có lời gọi đặt dấu: {xac_gate}")
     need(failed and lab.entry(lab.max_seq() - 1).torn and runner.role_of(lab.last().data) == "muon", f"xac: {failed}; {lab.roles()}")
     need(lab.verdict() != "khoe", "admission khỏe")
 def blocked(lab, why=""):
@@ -760,9 +769,21 @@ def _():
     lab.fs.hooks[("read", target)] = lambda fs, name: setattr(lab.clock, "t", 99.995)
     lab.fs.hooks[("mark", target)] = lambda fs, name: setattr(lab.clock, "t", 100.005)
     die_at(lab, "marked", lab.max_seq() + 1)
-    with contextlib.suppress(Died):
+    start, died = len(lab.fs.log), False
+    try:
         lab.xac(R1, t=99.99)
-    need(runner.role_of(lab.last().data) == "xac:W" and lab.last().torn is None, f"G4: {lab.roles()}")
+    except Died:
+        died = True
+    lab.fs.hooks.clear()  # The death belongs to the `xac` process only: the restart below is a new process that reads the disk, and no clock move or death of the old one may follow it there.
+    lab.fs.handles.clear()  # The process is gone: its handles closed with it.
+    need(died, "tiến trình xac không chết ở điểm định trước")
+    seen = lab.fs.log[start:]
+    marked_at = next((index for index, entry in enumerate(seen) if entry[:2] == ("mark", target)), None)
+    gate = [entry[2] for entry in seen[:marked_at] if entry[0] == "clock"] if marked_at is not None else []
+    need(marked_at is not None and gate and gate[-1] == 99.995 and lab.clock.t == 100.005, f"G4: phép so trước dấu không đạt ở 99,995 s hay dấu không xong ở 100,005 s: {gate}, {lab.clock.t}")
+    need(not any(entry[0] == "clock" for entry in seen[marked_at:]), "G4: tiến trình đã đọc sau_dau trước khi chết")
+    need(lab.fs.objs[target].marked and runner.role_of(lab.last().data) == "xac:W" and lab.last().torn is None, f"G4: xac không bền có dấu: {lab.roles()}")
+    need("xong" not in lab.roles() and lab.max_seq() == int(target[:12]), f"G4: có xong hay mục sau xac: {lab.roles()}")
     blocked(lab, "chưa chứng nhận")
 @case("tc-xac-loi-tam-dung-dat")
 def _():
@@ -803,17 +824,24 @@ def _():
     need(failed and "chưa chứng nhận" in failed, f"phản chứng 3.1: {failed}")
 @case("tc-ket-thieu-dau")
 def _():
-    dead = Lab().to(R1, "xac")
-    die_at(dead, "mark", dead.max_seq() + 1)
-    with contextlib.suppress(Died):
-        dead.ket(R1)
-    need(dead.last().torn == "thiếu dấu cam kết", "G11 chết trước dấu")
-    blocked(dead, "thiếu dấu")
-    unread = Lab().to(R1, "xac")
-    unread.fs.mark_noop = True
-    failed = refusal(unread.ket, R1)
-    need(failed and "thiếu dấu" in failed and unread.last().torn, f"G11 đọc lại: {failed}")
-    blocked(unread, "thiếu dấu")
+    for platform in ("posix", "windows"):  # POSIX: the missing mark is also a missing `+i`, and admission must name the entry torn for that reason, not a protection failure. Windows: no flag stands in for the mark.
+        dead = Lab(platform).to(R1, "xac")
+        target = dead.max_seq() + 1
+        die_at(dead, "mark", target)
+        with contextlib.suppress(Died):
+            dead.ket(R1)
+        dead.fs.hooks.clear()  # Restart: the death belongs to the old process.
+        need(dead.max_seq() == target and runner.role_of(json.loads(bytes(dead.fs.objs[named(target)].data))) == "ket", f"{platform}: không có tên ket đủ byte")
+        need(dead.last().torn == "thiếu dấu cam kết", f"{platform}: G11 chết trước dấu: {dead.last().torn}")
+        blocked(dead, f"mục {target} rách: thiếu dấu cam kết")
+        unread = Lab(platform).to(R1, "xac")
+        unread.fs.mark_noop = True
+        failed = refusal(unread.ket, R1)
+        need(failed and "thiếu dấu" in failed and unread.last().torn == "thiếu dấu cam kết", f"{platform}: G11 đọc lại: {failed}")
+        blocked(unread, f"mục {target} rách: thiếu dấu cam kết")
+        sealed = Lab(platform).to(R1)  # Control: the same run with `ket` marked is healthy.
+        need(runner.role_of(sealed.last().data) == "ket", f"{platform}: đối chứng không có ket")
+        healthy(sealed)
 @case("tc-ket-co-dau")
 def _():
     for late in (45.0, 100.5):
@@ -1010,7 +1038,7 @@ def E_variants(lab):
         "E.run_id": (edit(lambda E: E.update(run_id=R3)), None),
         "E.profile": (edit(lambda E: E.update(profile="khac")), None),
         "E.deadline": (edit(lambda E: E.update(deadline=lab.C - lab.D + 1)), None),
-        "E.cutoff": (base(), dict(H="99.000000")),
+        "E.cutoff": (edit(lambda E: E.update(cutoff=lab.H - 1.0)), None),  # The evidence names another cutoff than the H the lifecycle fixed (lab.H), which is handed to `settle` and stored on its own.
         "quyet_luc": (base(), dict(quyet_luc="100.500000")),
         "E.exit_at": (edit(lambda E: E.update(exit_at=9.0)), None),
         "E.wrapper": (edit(lambda E: E.update(wrapper="keeper")), None),
@@ -1023,15 +1051,22 @@ def E_variants(lab):
 @case("tc-E-binding")
 def _():
     probe = Lab()
+    control = Lab().to(R1, "inflight")  # Positive control of the settle phase: the unbroken evidence under the H the lifecycle fixed settles, with H and digest_E as handed in.
+    state = control.settle(R1)
+    need(state[0] == "settling" and state[1]["H"] == mark(control.H) and state[1]["E"]["cutoff"] == control.H and state[1]["digest_E"] == runner.digest(state[1]["E"]) and control.roles()[-1] == "settling", f"đối chứng pha settle: {state}")
+    hand = Lab().to(R1, "inflight")  # Positive control of the read path: the same entry built by hand passes table E; admission stops only because the run is not certified.
+    E = hand.evidence(R1)
+    hand.forge("settling", R1, E=E, digest_E=runner.digest(E), H=mark(hand.H), quyet_luc="30.000000")
+    blocked(hand, "chưa chứng nhận")
     for row, (E, stored) in E_variants(probe).items():
         if row in ("E.wrapper", "E.exit_at", "mốc quan sát ngoài"):
             need(runner.judge(E) == "idle", f"{row}: judge không còn trả idle, phản chứng 3.2 mất tiền đề")
-        if stored is None or row == "quyet_luc":
-            lab = Lab().to(R1, "inflight")
-            state = lab.settle(R1, t=100.5 if row == "quyet_luc" else 30.0, E=E)
-            need(state[0] == "khong-khoe" and "settling" not in lab.roles(), f"{row}: pha settle thêm settling: {state}")
+        lab = Lab().to(R1, "inflight")  # Every row at the settle phase too, the cutoff and digest rows included: H is the lab's fixed H, never the value under test, and a wrong digest is the one handed in with the evidence.
+        state = lab.settle(R1, t=100.5 if row == "quyet_luc" else 30.0, E=E, digest_E=(stored or {}).get("digest_E"))
+        want = "published" if row == "E.outcome" else row.rstrip(" [")  # `judge` itself refuses a label it does not give, before table E.
+        need(state[0] == "khong-khoe" and want in str(state[1]) and "settling" not in lab.roles() and lab.roles()[-1] == "suspended", f"{row}: pha settle: {state}; {lab.roles()}")
         lab = Lab().to(R1, "inflight")
-        fields = dict(E=E, digest_E=runner.digest(E), H=mark(E["cutoff"]), quyet_luc="30.000000")
+        fields = dict(E=E, digest_E=runner.digest(E), H=mark(lab.H), quyet_luc="30.000000")
         fields.update(stored or {})
         lab.forge("settling", R1, **fields)
         blocked(lab, row.rstrip(" ["))
@@ -1052,7 +1087,7 @@ def _():
     need(lab.settle(R2)[0] == "settling", "settle của r2 không thêm settling")
     other = Lab().to(R1).to(R3, "inflight")
     before = other.max_seq()
-    need(refusal(other.ledger().settle, R2, other.evidence(R2)) and other.max_seq() == before, "settle nhận inflight của run khác")
+    need(refusal(other.ledger().settle, R2, other.evidence(R2), other.H) and other.max_seq() == before, "settle nhận inflight của run khác")
 @case("tc-pha-confirm-hien-hanh")
 def _():
     lab = Lab().to(R1).to(R2, "settling")
@@ -1540,13 +1575,29 @@ def _():
     failed = refusal(lab.admit, R2)
     need(failed and "inflight" in failed, f"{failed}")
 def binding(mutate, why):
-    """One settling entry wrong in one way: refused on all five paths, `confirm`, `chot`, `xac`, `ket` and admission, without adding an entry."""
-    paths = (("settling", lambda lab: lab.confirm(R1)), ("available", lambda lab: lab.chot(R1)), ("ben", lambda lab: lab.ledger().xac(R1, lab.C, {})), ("xac", lambda lab: lab.ledger().ket(R1, lab.C, {})), ("ket", None))
-    for upto, command in paths:
+    """One settling entry wrong in one way: refused on all five paths, `confirm`, `chot`, `xac`, `ket` and admission, without adding an entry. Every argument of a command is set up from the real run before the mutation, as W would have observed it (the `settling` line in `moc`, the receipts); only the `available` named by `chot` is read after it, by number, so that the one wrong thing is the mutated `settling` and the fixture never has to find that run again by the field the mutation changed."""
+    def prepared(lab, upto):
+        if upto == "settling":
+            return lambda: lab.confirm(R1)
+        if upto == "available":
+            moc, seq = lab.moc(R1), lab.find(R1, "available").seq
+            return lambda: lab.ledger().chot(R1, lab.C, seq, runner.digest(lab.entry(seq).raw), moc)
+        if upto == "ben":
+            slip = lab.slip(R1)
+            return lambda: lab.ledger().xac(R1, lab.C, slip)
+        if upto == "xac":
+            slip = lab.slip_end(R1)
+            return lambda: lab.ledger().ket(R1, lab.C, slip)
+        return None
+    for upto in ("settling", "available", "ben", "xac", "ket"):
         lab = Lab().to(R1, upto)
+        command = prepared(lab, upto)
+        if command is not None:  # Positive control on an untouched twin: the same prepared command goes through.
+            twin = Lab().to(R1, upto)
+            need(refusal(prepared(twin, upto)) is None, f"{upto}: đối chứng dương bị từ chối")
         lab.rebuild(lab.find(R1, "settling").seq, mutate)
         before = lab.max_seq()
-        failed = blocked(lab) if command is None else refusal(command, lab)
+        failed = blocked(lab) if command is None else refusal(command)
         need(failed and why in failed and lab.max_seq() == before, f"{upto}: {failed}")
 @case("tc-settling-digest-sai")
 def _():

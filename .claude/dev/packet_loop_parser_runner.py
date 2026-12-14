@@ -560,7 +560,8 @@ class So:
             return "thư mục sổ thiếu cờ +a"
         for seq in [seq for seq in self.names() if seq > pin["incident"]]:
             if not fs.flags(f"{seq:012d}.json") & FS_IMMUTABLE_FL:
-                return f"mục {seq} thiếu cờ +i"
+                entry = self.entry(seq)  # On POSIX `+i` is the commit mark itself: an entry that is torn by its own reading (no mark, short bytes, wrong schema) is named torn, with that reason (G11); only a whole, marked entry that lacks the flag is a protection failure. Both refuse.
+                return f"mục {seq} rách: {entry.torn}" if entry.torn else f"mục {seq} thiếu cờ +i"
         probe = f"do-{pin['the_he']}-{os.urandom(16).hex()}"
         for step, args in (("create", (probe,)), ("seal", (probe,))):
             if fs.probe(step, *args):
@@ -687,8 +688,8 @@ class So:
         if not self.clock() < H:
             raise Late(f"qua H {chain.cur[1].data['H']} trước khi thêm")
         return H
-    def settle(self, run, evidence):
-        """`run`, after supervision: `settling` only for a healthy outcome whose evidence is bound to this run (table E), written before H with `quyet_luc` read here; otherwise `suspended`. Returns ("settling", data) or ("khong-khoe", reason)."""
+    def settle(self, run, evidence, H=None, digest_E=None):
+        """`run`, after supervision: `settling` only for a healthy outcome whose evidence is bound to this run (table E), written before H with `quyet_luc` read here; otherwise `suspended`. `H` is the cutoff the lifecycle fixed once, at the first cutoff request (R3 section 2 point 3), handed in on its own and never read from the evidence it binds: `E.cutoff` is checked against it here exactly as on every later read, and without a fixed H nothing is healthy. `digest_E` is the digest taken when the evidence was finalised (by default here); the prefix predicate recomputes it before anything is written. Returns ("settling", data) or ("khong-khoe", reason)."""
         with self.fs.lock():
             pin, pinned = self.pin()
             chain = self.chain(pin, pinned)
@@ -696,9 +697,14 @@ class So:
             if isinstance(state, str):
                 raise Refused(state)
             run_fields, decided, outcome = {field: chain.cur[0].data[field] for field in RUNF}, self.clock(), evidence.get("outcome")
-            reason = None if outcome in HEALTHY and judge(evidence) == outcome and evidence.get("cutoff") is not None else str(outcome)
+            if outcome not in HEALTHY or judge(evidence) != outcome:
+                reason = str(outcome)
+            elif isinstance(H, bool) or not isinstance(H, (int, float)) or us(H) is None:
+                reason = f"{outcome}; không có cutoff H đã chốt"
+            else:
+                reason = None
             if reason is None:
-                data = self.draft(chain, pin, pinned, "settling", **run_fields, E=evidence, digest_E=digest(evidence), H=mark(evidence["cutoff"]), quyet_luc=mark(decided))
+                data = self.draft(chain, pin, pinned, "settling", **run_fields, E=evidence, digest_E=digest(evidence) if digest_E is None else digest_E, H=mark(H), quyet_luc=mark(decided))
                 try:
                     self.checked(chain, pin, pinned, data)
                 except Refused as exc:
@@ -1476,7 +1482,7 @@ def cleanup_limit(cutoff, exited, deadline):
 def wrapper_argv(config, channel_name, nonce, deadline, forward):
     """The wrapper's argv. `-HanRun` carries C − D with six decimals: the wrapper's own cleanup cutoff never passes it."""
     return [config["pwsh"], "-NoProfile", "-File", str(HERE / BUILD[1]), "-ChiPacketLoop", "-ParserGrant", f"{channel_name}|{nonce}", "-HanRun", mark(deadline), *forward]
-def supervise(config, run_id, key, forward, deadline, guard=()):
+def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
     """Effects start here, after the inflight marker, in this order: the publication directory and the run region, each held from the call that made it; the channel; the wrapper; its single claim; and only then the roles, the stage, publication and the final observation. Nothing gets a deadline of its own: every limit below is `deadline`, fixed at admission, or the one cutoff inside it. The evidence it returns names this run, profile and deadline and carries the wrapper's observed exit."""
     store = Path(config["store"]).resolve() / f"packet-loop-{run_id}"  # The parent name under which the stage module recognises a stage issued for a run (WSL2: <store>/packet-loop-<run ID>/stage).
     work, held = store / "work", created(store)
@@ -1533,6 +1539,8 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
             abandoned, reply = op == "abandon", {} if op == "abandon" else dict(error="unknown or repeated request")
         line = json.dumps(dict(reply, seq=request.get("seq"))).encode() + b"\n"
         bounded(cutoff or deadline, lambda: channel.write(line))  # A wrapper that stopped reading cannot keep this loop from its own limit.
+    if fixed is not None:  # The one cutoff H as fixed at the first request, handed to the ledger on its own: `settle` binds the evidence's cutoff to it and never reads H from the evidence.
+        fixed["H"] = cutoff
     exited, code = now(), wrapper.process.returncode if WINDOWS else wrapper.signs.get("exit")  # The wrapper's actual exit as this controller observed it, on the one clock: the predicate holds it against C too.
     result = cycle.finish(cleanup_limit(cutoff, exited, deadline), cutoff, exit_at=exited, run_id=run_id, profile=key, deadline=deadline, wrapper="wrapper" if WINDOWS else custodian)  # Cleanup under H, or without a cutoff request under the 10 s ceiling from the observed exit, never past C − D; the evidence keeps H or None. `wrapper`: the holder whose stop record stands for the wrapper's whole group.
     silent = result["outcome"] == "idle" and grant["claims"] and not abandoned  # A claimed grant that ends without a publication or an explicit abandon left no verdict.
@@ -1565,10 +1573,10 @@ def admission(qualification, C, run_id, fs=None, clock=None):
     key = so_key(seen)
     so = So(fs or NativeFs(approved / f"so-{key}"), key, clock, snapshot=(pin_bytes, pinned))
     return (so, C, D, so.admit(run_id, C, D, so.fs.boot_id())[2])
-def settle_run(so, run_id, evidence, code):
-    """`settling` with its line, or the unhealthy branch: no `settling`, a `suspended`, RC 5."""
+def settle_run(so, run_id, evidence, code, H=None, digest_E=None):
+    """`settling` with its line, or the unhealthy branch: no `settling`, a `suspended`, RC 5. `H`: the cutoff the lifecycle fixed, never taken from the evidence; without one the run is not healthy."""
     try:
-        state = so.settle(run_id, evidence)
+        state = so.settle(run_id, evidence, H, digest_E)
     except Exception as exc:
         print(f"  parser profile: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
         return 1
@@ -1591,11 +1599,14 @@ def run(forward, launch=None, C=None, run_id=None, fs=None, clock=None):
         return 1
     config, approved, pinned = qualification[0], qualification[3], qualification[2]
     print(f"  parser admission: run {run_id}; C {inflight['C']}; D {inflight['D']}; profile {so.key}; approval {pinned}", flush=True)
-    outcome, code, evidence = "unconfirmed", 1, {}
+    outcome, code, evidence, fixed = "unconfirmed", 1, {}, {}
     try:
-        outcome, code, evidence = supervise(config, run_id, so.key, forward, C - D, [approved, *(approved / name for name in ("record.json", "digest")), so.fs.path, *([HERE.parents[1]] if WINDOWS else [])])  # Guarded against every lowered role, each object on its own: the authority directory, both pin files and the ledger directory, and on Windows the pinned checkout.
+        outcome, code, evidence = supervise(config, run_id, so.key, forward, C - D, [approved, *(approved / name for name in ("record.json", "digest")), so.fs.path, *([HERE.parents[1]] if WINDOWS else [])], fixed=fixed)  # Guarded against every lowered role, each object on its own: the authority directory, both pin files and the ledger directory, and on Windows the pinned checkout.
     finally:
-        rc = settle_run(so, run_id, dict(evidence, outcome=outcome) if evidence else dict(outcome=outcome), code)
+        final, taken = dict(evidence, outcome=outcome) if evidence else dict(outcome=outcome), None
+        with contextlib.suppress(TypeError, ValueError):  # Evidence that cannot be digested is refused inside `settle_run`, where the same serialisation fails again under its own report.
+            taken = digest(final)
+        rc = settle_run(so, run_id, final, code, fixed.get("H"), taken)  # H as the lifecycle fixed it, apart from the evidence that must name it; the digest of the evidence as finalised here.
     return rc
 def ledger(launch=None, fs=None, clock=None):
     """Pin and profile proven again, and the ledger with the qualified snapshot."""

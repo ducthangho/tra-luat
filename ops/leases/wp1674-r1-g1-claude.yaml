@@ -84,3 +84,5 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho duyet SHA cu the truoc merge (E5); khong tu merge'
+da_bi_thay_the: wp1674-r2-g1-claude
+da_bi_thay_the_ghi_chu: 'Thu hoi som (con han): dac ta doi sang r2 (Q9, issuecomment-7684383702), chi sua ba OID khai ADR.'

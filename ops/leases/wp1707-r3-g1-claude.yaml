@@ -63,3 +63,4 @@ nang_tran:
   can_cu: "git diff --numstat 0587d3c5 040977f5: 14 tệp, +5800/-98. Diff đo từ baseline nên mang toàn bộ phần thi công chưa approve của wp1685; runner, stage và markdown là tệp mới, không lát nào land riêng được (đính chính 7670738247). Dự toán wp1685-so-khoe r2 mức cao +8970 từ baseline."
   tran_cu: "6 tệp, +450 dòng (ADR-0053)"
   tran_moi: "14 tệp, +9200 dòng từ baseline 0587d3c5"
+da_bi_thay_the: wp1707-r3-g2-claude

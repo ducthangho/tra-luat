@@ -122,7 +122,8 @@ param(
     [string]$AlVer = '1.7.7',
     [string]$PacketLoopArtifactDir,
     [switch]$ChiPacketLoop,
-    [string]$ParserGrant # Chỉ launcher `packet_loop_parser_runner.py run` truyền: "<kênh>|<nonce>" của grant một lần cho đúng tiến trình này.
+    [string]$ParserGrant, # Chỉ launcher `packet_loop_parser_runner.py run` truyền: "<kênh>|<nonce>" của grant một lần cho đúng tiến trình này.
+    [string]$HanRun # Chỉ launcher truyền cùng -ParserGrant: hạn run C − D (giây trên counter chung, 6 chữ số thập phân). Cutoff wrapper gửi đi không bao giờ vượt nó.
 )
 
 Set-StrictMode -Version Latest
@@ -553,7 +554,8 @@ function Chay-Cong {
       KHÔNG ĐO ĐƯỢC đội lốt "đang chạy".
     #>
     param([string]$Ten, [string]$Tep, [string[]]$DoiSo,
-          [int]$Han = 0, [switch]$BoQua, [string]$LyDoBoQua)
+          [int]$Han = 0, [switch]$BoQua, [string]$LyDoBoQua,
+          [double]$HanTuyetDoi = 0) # R3 mục 2 điểm 7: hạn tuyệt đối trên counter chung (giây). Có nó thì chờ thoát và chờ xả chỉ lấy phần còn lại, không sàn 1 giây; phần còn lại ≤ 0 thì không chờ.
 
     if ($BoQua) {
         Write-Host ("  {0,-42} BỎ QUA — {1}" -f $Ten, $LyDoBoQua) -ForegroundColor Yellow
@@ -596,14 +598,19 @@ function Chay-Cong {
     # Giữ handle NGAY: trên Windows, Start-Process chuyển hướng bằng CreateProcess rồi trả `Process` KHÔNG giữ handle, nên
     # sau khi tiến trình thoát `ExitCode`/`WaitForExitAsync` có thể không đọc được (lỗi đã biết; KHÔNG ĐO ĐƯỢC ở Linux).
     try { $null = $tt.Handle } catch { }
-    $xong = try { $tt.WaitForExit($Han * 1000) -or $tt.HasExited } catch { $false }
+    $conLai = { if ($HanTuyetDoi -gt 0) { [int][math]::Max(0, [math]::Min([int]::MaxValue, [math]::Floor(($HanTuyetDoi - (Doc-Gio)) * 1000))) } } # Phần còn lại tới hạn tuyệt đối, ms; $null khi không có hạn ấy.
+    $choMs = & $conLai
+    $xong = try { $tt.WaitForExit($(if ($null -ne $choMs) { $choMs } else { $Han * 1000 })) -or $tt.HasExited } catch { $false }
 
     if (-not $xong) {
         try { $tt.Kill($true) } catch { try { $tt.Kill() } catch { } }
         # "Đã gọi lệnh giết" ≠ "đã chết" (CLAUDE.md, tách 124/125): KIỂM LẠI.
         $chet = $false
-        try { $chet = $tt.WaitForExit(10000) -and $tt.HasExited } catch { $chet = $false }
-        $nhanGiet = if ($chet) { 'ĐÃ GIẾT' } else { 'GIẾT KHÔNG ĐƯỢC — tiến trình CÒN SỐNG, cổng sau có thể bị nhiễu' }
+        if ($HanTuyetDoi -gt 0) { $nhanGiet = 'ĐÃ YÊU CẦU GIẾT — hạn tuyệt đối không chờ kiểm; kiểm lại là việc nền' } # R3 mục 2 điểm 7: không lần chờ nào kéo qua hạn.
+        else {
+            try { $chet = $tt.WaitForExit(10000) -and $tt.HasExited } catch { $chet = $false }
+            $nhanGiet = if ($chet) { 'ĐÃ GIẾT' } else { 'GIẾT KHÔNG ĐƯỢC — tiến trình CÒN SỐNG, cổng sau có thể bị nhiễu' }
+        }
         Write-Host ("  {0,-42} TREO  > {1}s — {2}" -f $Ten, $Han, $nhanGiet) -ForegroundColor Yellow
         [void]$KetQua.Add([pscustomobject]@{ Ten = $Ten; Rc = $null; TrangThai = 'KHÔNG ĐO ĐƯỢC'; NhatKy = $fOut })
         return
@@ -613,7 +620,7 @@ function Chay-Cong {
     # vượt `-HanGiay` (đo: cổng thoát sau 0,1 s, cháu ngủ 40 s ⇒ chờ 42 s với HanGiay 5 rồi ĐẠT; cháu sống lâu ⇒
     # treo vô hạn). Xả luồng CÓ HẠN bằng phần hạn còn lại; quá hạn ⇒ cây tiến trình của cổng CHƯA xong ⇒ KHÔNG ĐO ĐƯỢC.
     $rc = try { $tt.ExitCode } catch { $null }
-    $conMs = [math]::Max(1000, [int]($Han * 1000 - ((Get-Date) - $t0).TotalMilliseconds))
+    $conMs = if ($HanTuyetDoi -gt 0) { & $conLai } else { [math]::Max(1000, [int]($Han * 1000 - ((Get-Date) - $t0).TotalMilliseconds)) } # Hạn tuyệt đối: không sàn 1 giây.
     $xa = $false
     try { $xa = $tt.WaitForExitAsync([Threading.CancellationToken]::None).Wait($conMs) } catch { $xa = $false }
     if (-not $xa) {
@@ -1121,22 +1128,220 @@ if ($owner) { try { $null = [Console]::ReadLine() } finally { $owner.handle.Disp
     elseif ($state.result -and $state.result['owner']) { $state.result.owner.handle.Dispose() }
 }
 
+# ---- Bên gọi của sổ khỏe (R3 mục 2–3). Một nguồn thời gian; mọi lần chờ lấy phần còn lại tới hạn tuyệt đối; dọn và `tam-dung` là việc nền.
+function Doc-Gio { [Diagnostics.Stopwatch]::GetTimestamp() / [double][Diagnostics.Stopwatch]::Frequency } # Giây trên counter chung mà `time.perf_counter()` của runner đọc. Nguồn thời gian duy nhất của chuỗi; H thay hàm này trong phạm vi ca.
+function Moc6 { param([double]$Giay) $Giay.ToString('F6', [cultureinfo]::InvariantCulture) } # Một mốc như runner ghi: 6 chữ số thập phân.
+function Us6 { param($Moc) # Microgiây nguyên của một mốc: chuỗi đúng 6 chữ số thập phân, hay số hữu hạn viết lại thành chuỗi ấy. $null cho mốc thiếu, sai kiểu, NaN, vô cực hay tràn: mọi phép so mốc đi qua đây.
+    if ($Moc -is [double] -or $Moc -is [int] -or $Moc -is [long]) { if ([double]::IsFinite([double]$Moc) -and $Moc -ge 0 -and $Moc -lt 1e12) { $Moc = Moc6 $Moc } else { return $null } }
+    if ($Moc -is [string] -and $Moc -cmatch '^\d{1,12}\.\d{6}$') { [long]($Moc -replace '\.', '') }
+}
+function Tinh-CutoffDon { param([long]$At, [int]$LimitMs, [string]$HanRun, [double]$Freq = [Diagnostics.Stopwatch]::Frequency)
+    # Cutoff dọn wrapper gửi đi, theo tick: min(lần thu hồi đầu + owner_cleanup_limit_ms, HanRun) (R3 mục 2 điểm 6). HanRun không đọc được thì không còn thời gian dọn nào: fail-closed.
+    $cutoff = $At + [long]($LimitMs * $Freq / 1000.0)
+    if ($HanRun) {
+        $han = 0.0
+        if (-not [double]::TryParse($HanRun, [Globalization.NumberStyles]::Float, [cultureinfo]::InvariantCulture, [ref]$han) -or -not [double]::IsFinite($han)) { return [long]$At }
+        $cutoff = [math]::Min($cutoff, [long][math]::Floor($han * $Freq))
+    }
+    [long]$cutoff
+}
+function Doc-DongParser { param([string]$Text)
+    # Record cấu trúc của một dòng `parser`: lệnh, token loại (kèm outcome sau ` — `), rồi từng cặp `khóa giá trị` theo thứ tự. Token loại tách khỏi mọi trường còn lại, nên mỗi giá trị được kiểm độc lập (t80, t81). Dòng không theo grammar ấy là $null; khóa trùng hay đoạn sai dạng làm `hop_le` sai.
+    $t = $Text.Trim()
+    if ($t -cnotmatch '^parser ([\w-]+): (.+)$') { return $null }
+    $rec = [ordered]@{ lenh = $Matches[1]; loai = $null; outcome = $null; truong = [ordered]@{}; dong = $t; hop_le = $true; tick = $null }
+    $body = $Matches[2]
+    if ($rec.lenh -ceq 'admission' -and $body -cmatch '^backend_unqualified — (.+)$') { $rec.loai = 'backend_unqualified'; $rec.outcome = $Matches[1]; return $rec } # The refusal's message is free text.
+    $parts = @($body -split '; ')
+    if ($rec.lenh -ceq 'admission' -and $parts[0] -cmatch '^run \S+$') { $rec.loai = 'admission' } # The admitted line has no kind token of its own: every segment is a field.
+    elseif ($parts[0] -cmatch '^([\w-]+)(?: — (.+))?$') { $rec.loai = $Matches[1]; $rec.outcome = $Matches[2]; $parts = @($parts | Select-Object -Skip 1) }
+    else { $rec.hop_le = $false; return $rec }
+    foreach ($part in $parts) {
+        if ($part -cmatch '^(\w+) (\S+)$' -and -not $rec.truong.Contains($Matches[1])) { $rec.truong[$Matches[1]] = $Matches[2] } else { $rec.hop_le = $false }
+    }
+    $rec
+}
+function Goi-LenhParser { param([string]$Ten, [string[]]$DoiSo, [double]$HanTuyetDoi)
+    # Một lệnh của runner, chờ không quá hạn tuyệt đối (R3 mục 2 điểm 7): không sàn 1 giây, phần còn lại ≤ 0 thì không chờ. Đọc stdout và stderr từng dòng khi dòng tới, ghi tick đọc; thấy thoát và xả xong cũng ghi tick. Tới hạn thì yêu cầu dừng cây và trả ngay: kiểm đã giết không chặn phán quyết.
+    $o = [ordered]@{ ten = $Ten; doi_so = $DoiSo; tick_khoi = (Doc-Gio); lines = [Collections.Generic.List[object]]::new(); rc = $null; exited = $false; xa = $false
+        tick_thoat = $null; tick_xa = $null; loi = $null; giet = $false }
+    if ($HanTuyetDoi - $o.tick_khoi -le 0) { $o.loi = 'deadline_before_start'; return $o }
+    $si = [Diagnostics.ProcessStartInfo]::new($py.Interpreter)
+    foreach ($a in @('-I', '-B', '.claude/dev/packet_loop_parser_runner.py') + $DoiSo) { $si.ArgumentList.Add([string]$a) }
+    $si.WorkingDirectory = $Goc; $si.UseShellExecute = $false
+    $si.RedirectStandardOutput = $true; $si.RedirectStandardError = $true
+    $si.StandardOutputEncoding = [Text.UTF8Encoding]::new($false); $si.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
+    try { $p = [Diagnostics.Process]::Start($si) } catch { $o.loi = $_.Exception.Message; return $o }
+    try {
+        $readers = $p.StandardOutput, $p.StandardError; $names = 'out', 'err'
+        $pending = [object[]]@($readers[0].ReadLineAsync(), $readers[1].ReadLineAsync()); $open = [bool[]]@($true, $true)
+        while ($true) {
+            $moved = $false
+            for ($i = 0; $i -lt 2; $i++) {
+                while ($open[$i] -and $pending[$i].IsCompleted) {
+                    $moved = $true
+                    $line = try { $pending[$i].GetAwaiter().GetResult() } catch { $null }
+                    if ($null -eq $line) { $open[$i] = $false }
+                    else { $o.lines.Add([pscustomobject]@{ luong = $names[$i]; text = $line; tick = (Doc-Gio) }); $pending[$i] = $readers[$i].ReadLineAsync() }
+                }
+            }
+            if (-not $o.exited -and $p.HasExited) { $o.tick_thoat = Doc-Gio; $o.exited = $true; $o.rc = try { $p.ExitCode } catch { $null } }
+            if ($o.exited -and -not ($open[0] -or $open[1])) { $o.tick_xa = Doc-Gio; $o.xa = $true; break }
+            $left = $HanTuyetDoi - (Doc-Gio)
+            if ($left -le 0) { break }
+            if ($moved) { continue }
+            $ms = [int][math]::Max(1, [math]::Min(50, [math]::Ceiling($left * 1000)))
+            $live = [Threading.Tasks.Task[]]@(for ($i = 0; $i -lt 2; $i++) { if ($open[$i]) { $pending[$i] } })
+            if ($live.Count) { $null = [Threading.Tasks.Task]::WaitAny($live, $ms) } else { $null = $p.WaitForExit($ms) }
+        }
+        if (-not $o.xa) { $o.giet = $true; try { $p.Kill($true) } catch { try { $p.Kill() } catch { } } } # Requested, not awaited.
+    } finally { if ($o.xa) { $p.Dispose() } }
+    $o
+}
+function Goi-NenParser { param([string]$Ten, [string[]]$DoiSo)
+    # Việc nền (R3 mục 2 điểm 7, mục 3 bước 7): khởi rồi không chờ. Kết quả vào nhật ký riêng và không đổi phán quyết đã in.
+    if ([WildcardPattern]::ContainsWildcardCharacters($py.Interpreter)) { return 'khong-khoi: wildcard trong đường dẫn Python' }
+    $log = Join-Path $NhatKy ((('packet-loop ' + $Ten) -replace '[^\w\.-]', '_') + '.out')
+    try {
+        $null = Start-Process -FilePath $py.Interpreter -ArgumentList (@('-I', '-B', '.claude/dev/packet_loop_parser_runner.py') + $DoiSo) -WorkingDirectory $Goc -NoNewWindow -PassThru `
+            -RedirectStandardOutput $log -RedirectStandardError ([IO.Path]::ChangeExtension($log, '.err')) -ErrorAction Stop
+        "khoi-nen $log"
+    } catch { "khong-khoi: $($_.Exception.Message)" }
+}
+function Chay-ChuoiParser { param([double]$HanGiayRun, [string[]]$Them = @())
+    <#
+      R3 mục 3. W định C tuyệt đối và run trước khi khởi runner, truyền nguyên giá trị, không truyền D. Quan sát mọi dòng trước H, dựng
+      biên nhận chỉ sau khi lệnh đã thoát và xả xong, rồi gọi `ket` đúng một lần. Trước `ket`: lỗi nào cũng ĐỎ, `tam-dung` chạy nền nếu
+      `run` đã được nhận và chưa tự báo `khong-khoe`. Sau `ket`: chỉ ĐẠT hay KHÔNG ĐO ĐƯỢC, không `tam-dung`; sổ quyết admission kế.
+    #>
+    $C = (Doc-Gio) + $HanGiayRun
+    $kq = [ordered]@{ C = (Moc6 $C); run = (-join ([Security.Cryptography.RandomNumberGenerator]::GetBytes(16) | ForEach-Object { $_.ToString('x2') }))
+        trang_thai = 'ĐỎ'; ly_do = $null; han = $C; H = $null; ket = $false; goi = [Collections.Generic.List[string]]::new()
+        nen = [Collections.Generic.List[string]]::new(); nhat_ky = [Collections.Generic.List[string]]::new(); dong = [Collections.Generic.List[string]]::new() }
+    $Cs = $kq.C; $run = $kq.run; $Cu = Us6 $Cs
+    $goi = { param([string]$ten, [string[]]$doiSo, [double]$han)
+        $kq.goi.Add($ten)
+        $o = Goi-LenhParser $ten $doiSo $han
+        $kq.nhat_ky.Add("tick $(Moc6 $o.tick_khoi) $ten khởi; hạn $(Moc6 $han)")
+        foreach ($l in $o.lines) { $kq.nhat_ky.Add("tick $(Moc6 $l.tick) $ten đọc $($l.luong): $($l.text)"); $kq.dong.Add($l.text) }
+        if ($o.exited) { $kq.nhat_ky.Add("tick $(Moc6 $o.tick_thoat) $ten thoát rc=$($o.rc)") }
+        if ($o.xa) { $kq.nhat_ky.Add("tick $(Moc6 $o.tick_xa) $ten xả xong") }
+        if ($o.loi) { $kq.nhat_ky.Add("$ten không khởi: $($o.loi)") }
+        if ($o.giet) { $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) $ten tới hạn: đã yêu cầu dừng cây; kiểm đã giết là việc nền") }
+        $o
+    }
+    $mot = { param($o, [string]$lenh) # Đúng một dòng `parser <lenh>:` trên stdout của lệnh, kèm tick đọc. Thiếu hay nhiều hơn một: $null.
+        $hit = @($o.lines | Where-Object { $_.luong -eq 'out' -and $_.text -cmatch "^\s*parser $lenh`: " })
+        if ($hit.Count -eq 1) { $rec = Doc-DongParser $hit[0].text; if ($rec) { $rec.tick = $hit[0].tick; $rec } }
+    }
+    $xong = { param($o, [long]$Han) $o.exited -and $null -ne $o.rc -and $o.rc -eq 0 -and $o.xa -and (Us6 (Moc6 $o.tick_xa)) -lt $Han } # rc 0, thoát và xả xong, trước hạn.
+    $kipDong = { param($rec, [long]$Han) $rec -and $rec.hop_le -and (Us6 (Moc6 $rec.tick)) -lt $Han }
+    $do = { param([string]$why, [bool]$tam)
+        $kq.trang_thai = 'ĐỎ'; $kq.ly_do = $why
+        $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) phán quyết ĐỎ — $why")
+        if ($tam) { $kq.nen.Add('tam-dung'); $kq.nhat_ky.Add("tam-dung --run $run (nền): $(Goi-NenParser 'tam-dung' @('tam-dung', '--run', $run))") }
+        $kq
+    }
+    $phieu = { param($o, $rec, [double]$dung, [long]$Hu) # Biên nhận của một lệnh (bảng mốc W-receipt): dựng sau khi thấy thoát và xả xong.
+        [ordered]@{ rc = [int]$o.rc; xa = $true; dong = $rec.dong; tick_doc = (Moc6 $rec.tick); tick_thoat = (Moc6 $o.tick_thoat); tick_xa = (Moc6 $o.tick_xa)
+            tick_dung = (Moc6 $dung); con_ms = [long][math]::Floor(($Hu - (Us6 (Moc6 $rec.tick))) / 1000) }
+    }
+
+    # 1. run --C --run: admission, rồi settling (hay khong-khoe, hay từ chối).
+    $o = & $goi 'run' (@('run', '--C', $Cs, '--run', $run) + $Them) $C
+    $tu = & $mot $o 'admission'
+    if ($tu -and $tu.loai -ceq 'backend_unqualified') {
+        if ($o.exited -and $o.rc -eq 4 -and $o.xa -and (Us6 (Moc6 $o.tick_xa)) -lt $Cu) { $kq.trang_thai = 'KHÔNG ĐO ĐƯỢC'; $kq.ly_do = 'backend_unqualified'; return $kq }
+        return (& $do 'backend_unqualified_khong_tron' $false)
+    }
+    if ($o.loi) { return (& $do 'run_khong_khoi' $false) } # Nothing started: nothing to suspend.
+    if (-not $tu) { return (& $do 'admission_thieu' $true) } # Started, but no admission line seen in time: whether an inflight exists is unknown, so the run is suspended in the background.
+    if ($tu.loai -cne 'admission') { return (& $do 'admission' $false) } # An admission refused by the runner itself: no inflight exists.
+    $st = & $mot $o 'profile'
+    $tam = -not ($st -and $st.loai -ceq 'khong-khoe' -and $st.truong['run'] -ceq $run) # The runner has already suspended the run itself.
+    if (-not $st) { return (& $do 'settling_thieu' $tam) }
+    if ($st.loai -cne 'settling') { return (& $do $(if ($st.loai -ceq 'khong-khoe' -and $st.hop_le -and @($st.truong.Keys).Count -eq 1) { 'khong_khoe' } else { 'line_kind' }) $tam) }
+    $a = $tu.truong; $s = $st.truong
+    $Du = Us6 $s['D']; $Hu = Us6 $s['H']; $Qu = Us6 $s['quyet_luc']; $doc = Us6 (Moc6 $st.tick)
+    $fine = $tu.hop_le -and $st.hop_le -and ((@($a.Keys) -join ',') -ceq 'run,C,D,profile,approval') -and ((@($s.Keys) -join ',') -ceq 'C,D,run,H,quyet_luc') -and
+        $a['run'] -ceq $run -and $a['C'] -ceq $Cs -and $s['run'] -ceq $run -and $s['C'] -ceq $Cs -and $s['D'] -ceq $a['D'] -and
+        $st.outcome -cmatch '^[a-z]+$' -and $st.outcome -cne 'unconfirmed' -and $null -ne $Du -and $null -ne $Hu -and $null -ne $Qu -and $Du -gt 0 -and
+        $Hu -le ($Cu - $Du) -and ($Cu - $Du) -lt $Cu -and $Qu -le $doc -and $doc -lt $Hu # W-settle, phần của W: quyet_luc ≤ tick đọc dòng settling < H.
+    if (-not $fine) { return (& $do 'settling_lech' $tam) }
+    if ((Us6 (Moc6 (Doc-Gio))) -ge $Hu) { $kq.nhat_ky.Add('kiểm hai dòng xong ở H hay muộn hơn: giữ hạn C, không bảo đảm khoảng dự trữ D'); return (& $do 'H_qua_truoc_chap_nhan' $tam) }
+    $Hd = [double]::Parse($s['H'], [cultureinfo]::InvariantCulture); $kq.han = $Hd; $kq.H = $s['H'] # H/D chấp nhận trước H: mọi lần chờ kế tiếp dừng ở H.
+    $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) chấp nhận H $($s['H']), D $($s['D'])")
+    if (-not (& $xong $o $Hu)) { return (& $do 'run_rc_hay_xa' $tam) }
+
+    # 2. confirm.
+    $o2 = & $goi 'confirm' @('confirm', '--C', $Cs, '--run', $run) $Hd
+    $cf = & $mot $o2 'confirm'
+    if (-not (& $xong $o2 $Hu) -or -not (& $kipDong $cf $Hu)) { return (& $do 'confirm' $tam) }
+    if ($cf.loai -cne 'available') { return (& $do 'line_kind' $tam) }
+    $f = $cf.truong
+    if ((@($f.Keys) -join ',') -cne 'run,C,H,seq,sha256,profile,approval' -or $f['run'] -cne $run -or $f['C'] -cne $Cs -or $f['H'] -cne $s['H'] -or $f['seq'] -cnotmatch '^\d{1,12}$' -or
+        $f['sha256'] -cnotmatch '^[0-9a-f]{64}$' -or $f['profile'] -cne $a['profile'] -or $f['approval'] -cne $a['approval']) { return (& $do 'confirm_lech' $tam) }
+    $n = [long]$f['seq']
+
+    # 3. chot, mang các mốc đã quan sát: nguyên dòng settling và tick đọc nó.
+    $moc = [ordered]@{ settling = $st.dong; tick_doc = (Moc6 $st.tick) } | ConvertTo-Json -Compress
+    $mocSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.UTF8Encoding]::new($false).GetBytes($moc))).ToLowerInvariant()
+    $o3 = & $goi 'chot' @('chot', '--C', $Cs, '--run', $run, '--seq', "$n", '--sha', $f['sha256'], '--moc', $moc) $Hd
+    $ch = & $mot $o3 'chot'
+    if (-not (& $xong $o3 $Hu) -or -not (& $kipDong $ch $Hu)) { return (& $do 'chot' $tam) }
+    if ($ch.loai -cne 'ben') { return (& $do 'line_kind' $tam) }
+    $g = $ch.truong
+    if ((@($g.Keys) -join ',') -cne 'run,C,H,seq,sha256,id,moc' -or $g['run'] -cne $run -or $g['C'] -cne $Cs -or $g['H'] -cne $s['H'] -or $g['seq'] -cne "$($n + 1)" -or $g['moc'] -cne $mocSha) { return (& $do 'chot_lech' $tam) }
+
+    # 4. bien_nhan, chỉ sau `chot đạt`.
+    $dung = Doc-Gio
+    $bn = [ordered]@{ run_id = $run; C = $Cs; H = $s['H']; moc = $mocSha; chot = (& $phieu $o3 $ch $dung $Hu) }
+    $kq.nhat_ky.Add("tick $(Moc6 $dung) dựng bien_nhan")
+    if ((Us6 (Moc6 $dung)) -ge $Hu -or $bn.chot.con_ms -le 0) { return (& $do 'bien_nhan_qua_H' $tam) }
+
+    # 5. xac (kèm xong do runner thêm).
+    $o4 = & $goi 'xac' @('xac', '--C', $Cs, '--run', $run, '--bien-nhan', ($bn | ConvertTo-Json -Compress -Depth 5)) $Hd
+    $xc = & $mot $o4 'xac'
+    if (-not (& $xong $o4 $Hu) -or -not (& $kipDong $xc $Hu)) { return (& $do 'xac' $tam) }
+    if ($xc.loai -cne 'xong') { return (& $do 'line_kind' $tam) }
+    $x = $xc.truong; $sau = Us6 $x['sau_dau']
+    if ((@($x.Keys) -join ',') -cne 'run,C,H,seq,muc,xong,sau_dau' -or $x['run'] -cne $run -or $x['C'] -cne $Cs -or $x['H'] -cne $s['H'] -or
+        $x['seq'] -cne "$($n + 2)" -or $x['muc'] -cne "$($n + 1)" -or $x['xong'] -cne "$($n + 3)" -or $null -eq $sau -or $sau -ge $Hu) { return (& $do 'xac_lech' $tam) }
+
+    # 6. bien_nhan_cuoi, rồi quyết định ghi kết thúc: `ket` đúng một lần, chờ tới C.
+    $dung = Doc-Gio
+    $bnc = [ordered]@{ run_id = $run; C = $Cs; H = $s['H']; xac = (& $phieu $o4 $xc $dung $Hu) }
+    $kq.nhat_ky.Add("tick $(Moc6 $dung) dựng bien_nhan_cuoi")
+    if ((Us6 (Moc6 $dung)) -ge $Hu -or $bnc.xac.con_ms -le 0) { return (& $do 'bien_nhan_cuoi_qua_H' $tam) }
+    $kq.ket = $true; $kq.han = $C
+    $o5 = & $goi 'ket' @('ket', '--C', $Cs, '--run', $run, '--bien-nhan-cuoi', ($bnc | ConvertTo-Json -Compress -Depth 5)) $C
+
+    # 7. Sau `ket`: ĐẠT hay KHÔNG ĐO ĐƯỢC; không `tam-dung`.
+    $kt = & $mot $o5 'ket'
+    $k = if ($kt) { $kt.truong }
+    if ((& $xong $o5 $Cu) -and (& $kipDong $kt $Cu) -and $kt.loai -ceq 'dat' -and (@($k.Keys) -join ',') -ceq 'run,C,H,seq,xong' -and $k['run'] -ceq $run -and $k['C'] -ceq $Cs -and
+        $k['H'] -ceq $s['H'] -and $k['seq'] -ceq "$($n + 4)" -and $k['xong'] -ceq "$($n + 3)") { $kq.trang_thai = 'ĐẠT'; $kq.ly_do = 'ket' }
+    else { $kq.trang_thai = 'KHÔNG ĐO ĐƯỢC'; $kq.ly_do = 'ket chua ro; so quyet' }
+    $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) phán quyết $($kq.trang_thai) — $($kq.ly_do)")
+    $kq
+}
+
 function Chay-PacketLoop {
     param([string]$Ten, [string[]]$DoiSo, [scriptblock]$DocMs = {
         [Math]::Floor(([Diagnostics.Stopwatch]::GetTimestamp() - $startTick) * 1000 / [Diagnostics.Stopwatch]::Frequency)
-    })
-    if (-not $ParserGrant) { # Without a grant this process is only the launcher's caller: the pinned runner admits, provisions and supervises the gate in a wrapper it starts itself, or says why this runner may not.
-        Chay-Cong -Ten $Ten -Tep $py.Interpreter -Han ($HanGiay + 60) -DoiSo (@('-I', '-B', '.claude/dev/packet_loop_parser_runner.py', 'run', '-HanGiay', $HanGiay) + @(if ($PacketLoopArtifactDir) { '-PacketLoopArtifactDir', "`"$PacketLoopArtifactDir`"" }) + @(if ($ChiTiet) { '-ChiTiet' }))
-        $step = $KetQua[$KetQua.Count - 1]; if ($step.Rc -eq 4) { $step.TrangThai = 'KHÔNG ĐO ĐƯỢC' } # rc 4: refused before any effect (backend_unqualified), or the granted gate could not measure.
-        $shown = "$(if ($step.NhatKy) { Get-Content -Raw -LiteralPath $step.NhatKy -ErrorAction SilentlyContinue })" -match '(?m)^  parser profile: settling — \w+; cutoff ([0-9.]+); run ([a-f0-9]{32})\s*$'
-        $left = if ($shown) { [int][math]::Min(30, [math]::Floor([double]$Matches[1] - [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency)) } else { 0 } # Whole seconds between now, after the launcher's actual exit, and the launcher's own C on the same OS counter. The confirmation is stopped when they are spent; without one whole second it is not asked and the profile stays blocked.
-        if ($timely = $left -ge 1) { # A healthy lifecycle is only provisional, whatever the gate's own rc. The runner's `confirm`, a process of its own, must get the registry lock the launcher held to its end, and returns the profile only while that run's cutoff has not passed.
-            Chay-Cong -Ten '  packet-loop confirm' -Tep $py.Interpreter -Han $left -DoiSo @('-I', '-B', '.claude/dev/packet_loop_parser_runner.py', 'confirm', $Matches[2])
-            $timely = $KetQua[$KetQua.Count - 1].Rc -eq 0
-            $KetQua.RemoveAt($KetQua.Count - 1) # The confirmation decides the caller's one gate row; it is not a gate of its own, and its printed row is indented under that gate.
-        }
-        if ($step.Rc -eq 0 -and -not $timely) { $step.TrangThai = 'ĐỎ'; Noi '  parser caller: launcher báo đạt nhưng không nêu cutoff và run, chỉ thoát thật sau cutoff ấy, hoặc run không được xác nhận trước cutoff — profile vẫn bị chặn tới khi requalify, không tính là đạt' }
-        if ($step.NhatKy) { Get-Content -LiteralPath $step.NhatKy -ErrorAction SilentlyContinue | Where-Object { $_ -match '^  (packet-loop selftest|parser |biên nhận parser:|    \| )' } | ForEach-Object { Noi $_ } }; return
+    }, [string]$HanRun)
+    if (-not $ParserGrant) { # Without a grant this process is only the launcher's caller. R3 mục 3: W định C và run, gọi chuỗi run → confirm → chot → xac → ket của runner, đọc dòng của từng lệnh khi dòng tới; W không đọc sổ. Sổ, không phải phán quyết này, quyết admission kế.
+        $kq = Chay-ChuoiParser $HanGiay (@('-HanGiay', "$HanGiay") + @(if ($PacketLoopArtifactDir) { '-PacketLoopArtifactDir', $PacketLoopArtifactDir }) + @(if ($ChiTiet) { '-ChiTiet' }))
+        $log = Join-Path $NhatKy 'packet-loop caller.log'
+        try { [IO.File]::WriteAllLines($log, [string[]]$kq.nhat_ky) } catch { $log = '' } # Tick của mọi quan sát: khởi lệnh, đọc dòng, thoát, xả, dựng biên nhận.
+        $rc = switch ($kq.trang_thai) { 'ĐẠT' { 0 } 'KHÔNG ĐO ĐƯỢC' { 4 } default { 1 } }
+        $step = [pscustomobject]@{ Ten = $Ten; Rc = $rc; TrangThai = $kq.trang_thai; NhatKy = $log; Reason = $kq.ly_do }
+        $mau = switch ($kq.trang_thai) { 'ĐẠT' { 'Green' } 'ĐỎ' { 'Red' } default { 'Yellow' } }
+        Write-Host ("  {0,-42} rc={1,-4} {2} — {3}" -f $Ten, $rc, $kq.trang_thai, $kq.ly_do) -ForegroundColor $mau
+        foreach ($line in $kq.dong) { if ($line -match '^  (packet-loop selftest|parser |biên nhận parser:|    \| )') { Noi $line } } # The receipt lines of the granted gate, as the launcher printed them.
+        Noi "  parser caller: $($kq.trang_thai) — $($kq.ly_do); run $($kq.run); C $($kq.C); H $($kq.H)"
+        if ($ChiTiet -or $kq.trang_thai -ne 'ĐẠT') { foreach ($line in $kq.nhat_ky) { Noi "      | $line" } }
+        [void]$KetQua.Add($step); return
     }
     $startTick = [Diagnostics.Stopwatch]::GetTimestamp()
     $hanMs = $HanGiay * 1000
@@ -1160,8 +1365,9 @@ function Chay-PacketLoop {
     $r.preparation = $trace
     # One absolute cutoff C from the first revocation decision. Stop, drain and stage work end by C-3000, the last start of publication. It is confirmed by C-1000, or revoked and observed absent by C-250.
     $cleanup = @{ cutoff = $null; tick = [Diagnostics.Stopwatch]::Frequency / 1000.0; trace = $trace } # Callers shadow $trace.
+    $hanRunDon = if ($PSBoundParameters.ContainsKey('HanRun')) { $HanRun } else { $script:HanRun } # R3 mục 2 điểm 6: hạn run C − D của launcher chặn cutoff gửi đi.
     $cleanupMs = { param($At, $Reserve = 3000) if ($null -eq $cleanup.cutoff) {
-            $cleanup.trace.cleanup_cutoff_tick = $cleanup.cutoff = ($At ?? [Diagnostics.Stopwatch]::GetTimestamp()) + [long]($r.owner_cleanup_limit_ms * $cleanup.tick) }
+            $cleanup.trace.cleanup_cutoff_tick = $cleanup.cutoff = Tinh-CutoffDon ($At ?? [Diagnostics.Stopwatch]::GetTimestamp()) $r.owner_cleanup_limit_ms $hanRunDon }
         [int][math]::Max(0, [math]::Floor(($cleanup.cutoff - [Diagnostics.Stopwatch]::GetTimestamp()) / $cleanup.tick) - $Reserve) }
     try {
         $grant = Nhan-BackendParser # The single claim comes first: an unqualified runner is refused before any directory, worker, phase, stage or publication of this run exists.

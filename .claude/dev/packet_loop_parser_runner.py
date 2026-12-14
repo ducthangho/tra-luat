@@ -4,12 +4,14 @@
 grant again on every invocation. `qualify-fixture` drives the same lifecycle on synthetic operator-supplied resources and
 prints raw per-case logs for an auditor; nothing it writes is ever read by `run`. `confirm` is the caller's step after it has seen the launcher exit: until then a healthy verdict is provisional and admits nothing. The caller consumes the delivered bytes and never opens the announced name again: nothing protects that name once the launcher has let go.
 Lab layout (operator-placed, administrator-only): launch.json {"lab" (Windows), "store", "uids": [run, reader] (WSL2), "pwsh", "artifacts" (the preloaded pinned parser artifacts, read by the t37 harness only)}; in `approved` beside it (Windows:
-<lab>/wp1663-approved) record.json {"kind": "approved", "receipts", "not_after", "profile", "incident"}, digest (its owner-confirmed SHA-256) and state.json. A blocked registry records the blocking run ID as "incident": a later approval is admitted only when it cites that marker and the operator-restored registry still carries it. A refusal prints the observed values.
+<lab>/wp1663-approved) record.json {"kind": "approved", "receipts", "not_after", "profile", "so_key", "the_he", "incident", "so_id"}, digest (its owner-confirmed SHA-256) and the append-only health ledger so-<so_key>/ (lock `khoa`, entries `<seq>.json`): launch.json also carries "run_seconds" and "du_tru_giay" (D). The old overwritten state.json is neither read nor written. A refusal prints the observed values.
 """
 import contextlib
 import ctypes
+import errno
 import hashlib
 import json
+import math
 import os
 import platform
 import queue
@@ -40,7 +42,8 @@ if WINDOWS:
     for _name, _result, *_args in (("CreateFileW", H, wintypes.LPCWSTR, D, D, ctypes.c_void_p, D, D, H), ("OpenProcess", H, D, B, D), ("GetCurrentProcess", H), ("WaitForSingleObject", D, H, D),
                                    ("CloseHandle", B, H), ("DuplicateHandle", B, H, H, H, ctypes.POINTER(H), D, B, D), ("CreateJobObjectW", H, ctypes.c_void_p, wintypes.LPCWSTR), ("AssignProcessToJobObject", B, H, H), ("TerminateJobObject", B, H, D),
                                    ("SetInformationJobObject", B, H, ctypes.c_int, ctypes.c_void_p, D), ("QueryInformationJobObject", B, H, ctypes.c_int, ctypes.c_void_p, D, ctypes.c_void_p), ("IsProcessInJob", B, H, H, ctypes.c_void_p),
-                                   ("GetFileInformationByHandleEx", B, H, ctypes.c_int, ctypes.c_void_p, D), ("SetFileInformationByHandle", B, H, ctypes.c_int, ctypes.c_void_p, D)):
+                                   ("GetFileInformationByHandleEx", B, H, ctypes.c_int, ctypes.c_void_p, D), ("SetFileInformationByHandle", B, H, ctypes.c_int, ctypes.c_void_p, D),
+                                   ("WriteFile", B, H, ctypes.c_void_p, D, ctypes.POINTER(D), ctypes.c_void_p), ("FlushFileBuffers", B, H), ("GetTickCount64", ctypes.c_ulonglong)):
         getattr(K, _name).restype, getattr(K, _name).argtypes = _result, _args  # Typed, so that 64-bit handles survive the call.
 else:
     import fcntl
@@ -56,6 +59,9 @@ def ok(result):
 def digest(value):
     """SHA-256 of bytes, or of the canonical JSON of anything else."""
     return hashlib.sha256(value if isinstance(value, bytes) else json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+def so_key(seen):
+    """Key of the health ledger: the digest of the observed profile without `approval`, so that the ledger directory and its lock `khoa` stay the same object across every generation the owner approves. The approval digest lives only in the pin and in each entry's `approval` field."""
+    return digest({key: value for key, value in seen.items() if key != "approval"})
 def opened(path, access, share, mode=3, flags=0x02200000):
     """Windows handle on the object at a name itself, directories included, without following a reparse point."""
     handle = K.CreateFileW(str(path), access, share, None, mode, flags, None)
@@ -186,15 +192,45 @@ def profile(config, pinned):
     build = {name: digest(path.read_bytes()) if (path := HERE / name).is_file() else None for name in BUILD}
     checkout = None if WINDOWS else f"uid:{os.stat(HERE.parents[1]).st_uid}"  # WSL2: who owns the checkout the run identity will read.
     return dict(algorithm="sha256", platform=f"{platform.system()}-{platform.machine().lower()}", release=platform.release(), host=platform.node(), filesystem=volume, source=source, build=build, checkout=checkout, config=digest(config), provisioner=who, approval=pinned)
-def qualified(launch=None):
-    """Everything that must hold before any effect, short of the profile lock. Only fixtures pass `launch`; `run` uses the fixed place."""
-    launch = launch or lab()
+def approved_dir(config, launch):
+    """The owner's approval directory beside the launch configuration: pin, digest and the health ledger `so-<key>`."""
+    return Path(config["lab"]) / "wp1663-approved" if WINDOWS else Path(launch).parent / "approved"
+REASONS = {  # The six causes `qualified` refuses for, each with a message of its own (R3 section 4 point 3).
+    1: "(1) cha của gốc lab không đạt: không tồn tại, hay không chỉ quản trị ghi được",
+    2: "(2) thiếu launch.json",
+    3: "(3) có launch.json mà thiếu record.json hay digest",
+    4: "(4) sai HEAD",
+    5: "(5) sai tree",
+    6: "(6) sai build",
+}
+def qualified(launch=None, observe=None):
+    """Everything that must hold before any effect, short of the ledger lock. Only the in-process injection of RT passes `launch`; `run` uses the fixed place of `lab()`. Returns the configuration, the observed profile, the pinned digest, the approval directory, the parsed pin and its exact bytes (the snapshot every later step compares again under `khoa`)."""
+    launch = Path(launch or lab())
+    try:
+        parent_fine = launch.parent.is_dir() and admin_only(launch.parent)
+    except OSError:
+        parent_fine = False
+    if not parent_fine:
+        raise Refused(f"{REASONS[1]}: {launch.parent}")
+    if not launch.is_file():
+        raise Refused(f"{REASONS[2]}: {launch}")
     config = json.loads(guarded(launch))
-    approved = Path(config["lab"]) / "wp1663-approved" if WINDOWS else launch.parent / "approved"
-    record, pinned = guarded(approved / "record.json"), guarded(approved / "digest").decode("ascii").strip()
+    approved = approved_dir(config, launch)
+    if not ((approved / "record.json").is_file() and (approved / "digest").is_file()):
+        raise Refused(f"{REASONS[3]}: {approved}")
+    pin_bytes, pinned = guarded(approved / "record.json"), guarded(approved / "digest").decode("ascii").strip()
+    record = pin_bytes
     if digest(record) != pinned:
         raise Refused("approved record differs from the owner-confirmed digest")
-    record, seen, uids = json.loads(record), profile(config, pinned), config.get("uids") or []
+    record, seen, uids = json.loads(record), (observe or profile)(config, pinned), config.get("uids") or []  # `observe`: only the in-process injection of RT passes a synthetic observation, as a parameter; nothing patches the module.
+    approved_profile = record.get("profile") if isinstance(record.get("profile"), dict) else {}
+    source, want = seen.get("source") or [], approved_profile.get("source") or []
+    if len(source) == 2 and len(want) == 2 and source[0] != want[0]:  # HEAD, tree and build are each compared on their own, so that each mismatch carries its own cause.
+        raise Refused(f"{REASONS[4]}: observed {source[0]}, approved {want[0]}")
+    if len(source) == 2 and len(want) == 2 and source[1] != want[1]:
+        raise Refused(f"{REASONS[5]}: observed {source[1]}, approved {want[1]}")
+    if None not in seen["build"].values() and approved_profile.get("build") != seen["build"]:
+        raise Refused(f"{REASONS[6]}: {sorted(name for name in seen['build'] if (approved_profile.get('build') or {}).get(name) != seen['build'][name])}")
     fits = dict(Windows=seen["platform"] == "Windows-amd64" and re.fullmatch("NTFS:[0-9A-F]{8}:3", seen["filesystem"]), Linux=seen["platform"] == "Linux-x86_64" and seen["release"].lower().endswith("microsoft-standard-wsl2") and seen["filesystem"].split(":")[0] == "ext4" and sorted({0, *uids})[1:] == sorted(uids) and len(uids) == 2 and seen["checkout"] == f"uid:{uids[0]}")
     if not fits.get(platform.system()) or len(seen["source"]) != 2:  # Checked on what is observed now, before the record is consulted: an approval cannot widen the supported set.
         raise Refused(f"unsupported profile: only Windows x64 on a fixed local NTFS volume, or WSL2 Linux x64 on ext4 with two distinct non-root run identities and the lab's isolated checkout copy owned by the run identity, from a checkout without uncommitted changes whose commit and tree can be read; observed {json.dumps(seen)}")
@@ -209,63 +245,724 @@ def qualified(launch=None):
         raise Refused("the operator-granted region is writable by other principals")
     if not WINDOWS and (os.geteuid() or not hasattr(os, "unshare")):
         raise Refused("the WSL2 provisioner needs the lab's administrative identity and Python 3.12")
-    return config, seen, pinned, approved, record.get("incident")
-class Arbiter:
-    """The one serializer of `run` for a profile, under one exclusive lock from the state check to the final write. No path through `run` or `qualify-fixture` turns an inflight or suspended registry back to available, and the incident marker a blocked registry carries is this run's ID: only an approval that cites the recorded marker matches a restored registry."""
-    def __init__(self, path, key, pinned, incident=None):
-        self.key, self.pinned, self.incident, self.run_id = key, pinned, incident, os.urandom(16).hex()
+    if record.get("so_key") != so_key(seen) or so_key(dict(approved_profile, approval=None)) != so_key(seen):  # The pin names the ledger key it was approved for, recomputed from the observed profile without `approval`.
+        raise Refused(f"approved record names another ledger key: pin {record.get('so_key')}, observed {so_key(seen)}")
+    return config, seen, pinned, approved, record, pin_bytes
+# ---- The append-only health ledger (R3 section 1). It replaces the overwritten `state.json` registry entirely: nothing reads or writes that file any more.
+SCHEMA, ORDER = "so-khoe.v1", ("inflight", "settling", "available", "ben", "xac:W", "xong", "ket")
+COMMON = ("schema", "seq", "kind", "profile", "approval", "the_he", "prev", "prev_id")
+RUNF = ("run_id", "C", "D", "boot_id")
+FIELDS = {  # Required fields of each kind besides COMMON. Exactly these keys: a missing, forbidden or unknown field is a wrong schema, i.e. a torn entry.
+    "operator": (),
+    "xac:operator": ("nguoi", "muc", "muc_sha256", "muc_id"),
+    "inflight": (*RUNF, "luc"),
+    "settling": (*RUNF, "E", "digest_E", "H", "quyet_luc"),
+    "available": RUNF,
+    "ben": (*RUNF, "moc_truoc_chot"),
+    "xac:W": (*RUNF, "nguoi", "muc", "muc_sha256", "muc_id", "bien_nhan"),
+    "xong": (*RUNF, "muc", "muc_sha256", "muc_id", "H", "sau_dau"),
+    "ket": (*RUNF, "muc", "muc_sha256", "muc_id", "bien_nhan_cuoi"),
+    "muon": (*RUNF, "ly_do"),
+    "suspended": (*RUNF, "ly_do"),
+}
+PHASES = {"admission": 0, "settle": 1, "confirm": 2, "chot": 3, "xac": 4, "ket": 6}  # Length of the current run's prefix each phase requires (R3 section 1 point 7).
+ENTRY, PROBE = re.compile(r"(\d{12})\.json"), re.compile(r"do-\d+-[0-9a-f]{32}")
+MARK = re.compile(r"\d{1,12}\.\d{6}")
+FS_APPEND_FL, FS_IMMUTABLE_FL = 0x20, 0x10
+WIN_DIR_DENIED = (("DELETE", 0x10000), ("FILE_DELETE_CHILD", 0x40), ("FILE_ADD_SUBDIRECTORY", 0x4), ("WRITE_DAC", 0x40000), ("WRITE_OWNER", 0x80000))  # Every right the ledger directory denies, asked one by one. 0x2 (FILE_ADD_FILE) is granted and never asked.
+WIN_ENTRY_DENIED = (("FILE_WRITE_DATA", 0x2), ("FILE_APPEND_DATA", 0x4), ("FILE_WRITE_EA", 0x10), ("FILE_WRITE_ATTRIBUTES", 0x100), ("DELETE", 0x10000), ("WRITE_DAC", 0x40000), ("WRITE_OWNER", 0x80000))
+class Late(Exception):
+    """The clock passed an entry's gate before its commit mark: the entry stays unmarked, i.e. torn."""
+def canon(value):
+    """The one-line canonical JSON of an entry or a receipt."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+def mark(seconds):
+    """A mark on the shared counter as recorded: six decimals."""
+    return f"{seconds:.6f}"
+def us(value):
+    """Integer microseconds of a recorded mark: a string of exactly six decimals, or a finite non-negative number that is first written as one. None for a missing, mistyped, NaN, infinite or overflowing mark: every comparison of marks goes through here."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = mark(value) if math.isfinite(value) and 0 <= value < 1e12 else None
+    return int(value.replace(".", "")) if isinstance(value, str) and MARK.fullmatch(value) else None
+def role_of(data):
+    """`kind`, or for a certification `xac:<nguoi>`: the roles the grammar and the schema distinguish."""
+    return f"xac:{data.get('nguoi')}" if data.get("kind") == "xac" else data.get("kind")
+def settling_line(st):
+    return f"parser profile: settling — {(st.get('E') or {}).get('outcome')}; C {st['C']}; D {st['D']}; run {st['run_id']}; H {st['H']}; quyet_luc {st['quyet_luc']}"
+def chot_line(ben, H):
+    return f"parser chot: ben; run {ben.data['run_id']}; C {ben.data['C']}; H {H}; seq {ben.seq}; sha256 {digest(ben.raw)}; id {ben.id}; moc {digest(ben.data['moc_truoc_chot'].encode())}"
+def xac_line(xac, xong):
+    return f"parser xac: xong; run {xac.data['run_id']}; C {xac.data['C']}; H {xong.data['H']}; seq {xac.seq}; muc {xac.data['muc']}; xong {xong.seq}; sau_dau {xong.data['sau_dau']}"
+class Muc:
+    """One entry as read from disk through its own read handle: number, exact bytes, object identity, commit mark, and the parsed record when it is whole. `torn` names why it is not valid on disk."""
+    def __init__(self, seq, raw, oid, sealed, data=None, torn=None):
+        self.seq, self.raw, self.id, self.sealed, self.data, self.torn = seq, raw, oid, sealed, data, torn
+def parsed(seq, raw, oid, sealed):
+    """Validity on disk (R3 section 1 point 5): whole bytes in canonical form, the schema of its own kind, the number of its name, and the commit mark. No criterion depends on the exit code of the process that wrote it."""
+    def reject(constant):
+        raise ValueError(f"non-finite constant {constant}")
+    try:
+        data = json.loads(raw, parse_constant=reject)
+        whole = isinstance(data, dict) and canon(data) == raw
+    except (ValueError, TypeError, UnicodeDecodeError):
+        data, whole = None, False
+    if not whole:
+        return Muc(seq, raw, oid, sealed, None, "không đủ byte hay không chuẩn hóa")
+    want = FIELDS.get(role_of(data))
+    if want is None or set(data) != {*COMMON, *want} or data.get("schema") != SCHEMA:
+        extra = sorted(set(data) - {*COMMON, *(want or ())}) if want is not None else []
+        return Muc(seq, raw, oid, sealed, None, f"sai lược đồ của {role_of(data)}: {extra or sorted({*COMMON, *(want or ())} - set(data))}")
+    if data.get("seq") != seq:
+        return Muc(seq, raw, oid, sealed, None, "seq trong nội dung khác tên tệp")
+    if not sealed:
+        return Muc(seq, raw, oid, sealed, None, "thiếu dấu cam kết")
+    return Muc(seq, raw, oid, sealed, data)
+def certifies(entry, target):
+    """The three anchors of a certification: number, SHA-256 and object identity of the entry it certifies."""
+    for field, want in (("muc", target.seq), ("muc_sha256", digest(target.raw)), ("muc_id", target.id)):
+        if entry.data.get(field) != want:
+            return f"mục {entry.seq}: {field} không chứng nhận mục {target.seq}"
+    return None
+def receipt(slip, name, run, C, H, before, line, moc=None):
+    """W-receipt of the mark table: the caller's observation of one command, entirely before H, read when its line arrived and built only after its exit and drain."""
+    if not isinstance(slip, dict):
+        return "thiếu bien_nhan"
+    for field, want in (("run_id", run), ("C", C), ("H", H)):
+        if slip.get(field) != want:
+            return f"bien_nhan.{field}"
+    if moc is not None and slip.get("moc") != moc:
+        return "bien_nhan.moc"
+    seen = slip.get(name)
+    if not isinstance(seen, dict):
+        return f"bien_nhan.{name}"
+    if seen.get("rc") != 0 or isinstance(seen.get("rc"), bool):
+        return f"bien_nhan.{name}.rc"
+    if seen.get("xa") is not True:
+        return f"bien_nhan.{name}.xa"
+    if seen.get("dong") != line:
+        return f"bien_nhan.{name}.dong"
+    ticks = [us(seen.get(key)) for key in ("tick_doc", "tick_thoat", "tick_xa", "tick_dung")]
+    start, end = us(before), us(H)
+    if None in ticks or start is None or end is None:
+        return f"bien_nhan.{name}: mốc thiếu hay sai kiểu"
+    read, exited, drained, built = ticks
+    if not start <= read <= built < end:
+        return f"bien_nhan.{name}.tick_doc/tick_dung"
+    if not start <= exited <= drained <= built:
+        return f"bien_nhan.{name}.tick_thoat/tick_xa"
+    left = seen.get("con_ms")
+    if not isinstance(left, int) or isinstance(left, bool) or left != (end - read) // 1000 or left <= 0:
+        return f"bien_nhan.{name}.con_ms"
+    return None
+def bound_evidence(inf, st, key, platform_name):
+    """Binding of the stored evidence E to its run (R3 section 1 point 7, table E), independent of `judge`: `judge` alone still says `idle` for another wrapper role among the holders, for an exit before admission, and for an observation after H."""
+    E, luc, H, decided = st.get("E"), us(inf.get("luc")), us(st.get("H")), us(st.get("quyet_luc"))
+    if not isinstance(E, dict):
+        return "E"
+    limit = us(inf["C"]) - us(inf["D"]) if us(inf.get("C")) is not None and us(inf.get("D")) is not None else None
+    if luc is None or H is None or limit is None:
+        return "mốc của run thiếu hay sai kiểu"
+    if E.get("run_id") != inf["run_id"]:
+        return "E.run_id"
+    if E.get("profile") != inf["profile"] or E.get("profile") != key:
+        return "E.profile"
+    if us(E.get("deadline")) != limit:
+        return "E.deadline"
+    cutoff = us(E.get("cutoff"))
+    if cutoff is None or not luc < cutoff <= limit or cutoff != H:
+        return "E.cutoff"
+    if decided is None or not luc <= decided < H:
+        return "quyet_luc"
+    exit_at = E.get("exit_at")
+    if not isinstance(exit_at, float) or us(exit_at) is None or not luc <= us(exit_at) <= decided:
+        return "E.exit_at"
+    want = "wrapper" if platform_name == "windows" else "namespace"
+    if E.get("wrapper") != want or want not in (E.get("holders") or ()):
+        return "E.wrapper"
+    trace = E.get("trace")
+    if not isinstance(trace, list) or [note.get("n") if isinstance(note, dict) else None for note in trace] != list(range(1, len(trace) + 1)):
+        return "E.trace: số thứ tự"
+    marks = [us(note.get("at")) for note in trace]
+    if any(at is None or not luc <= at <= decided for at in marks):
+        return "E.trace: mốc quan sát ngoài [inflight.luc, quyet_luc]"
+    if any(later < earlier for earlier, later in zip(marks, marks[1:])):
+        return "E.trace: mốc quan sát giảm"
+    if E.get("outcome") not in HEALTHY or judge(E) != E["outcome"]:
+        return "E.outcome"
+    if digest(E) != st.get("digest_E"):
+        return "digest_E"
+    return None
+class Chain:
+    """What `read_chain` found in a well-formed prefix: the operator entries and their certification, every closed RUN, the current run's prefix and a final HONG."""
+    def __init__(self):
+        self.ops, self.khoi, self.runs, self.cur, self.hong, self.entries = [], None, [], [], None, []
+def check_in_run(entry, run, platform_name, key):
+    """Constraints that bind as soon as an entry of a run appears: shared run fields, and per kind its anchors, receipts and marks."""
+    role, data = role_of(entry.data), entry.data
+    head = run[0].data if run else data
+    if any(data.get(field) != head.get(field) for field in RUNF):
+        return f"mục {entry.seq}: run_id, C, D hay boot_id khác inflight của run"
+    if role == "inflight":
+        luc, C, D = us(data.get("luc")), us(data.get("C")), us(data.get("D"))
+        if None in (luc, C, D) or D <= 0 or not luc < C - D:
+            return f"mục {entry.seq}: mốc của inflight"
+        return None
+    if role == "settling":
+        return bound_evidence(run[0].data, data, key, platform_name)
+    st = run[1].data
+    if role == "ben":
         try:
-            guarded(Path(path))  # The registry is an authority object like the pin: its parent and itself must be administrator-only before it is opened.
-            self.file = open(path, "r+b", buffering=0)
-            if WINDOWS:
-                self.file.seek(1 << 30)
-                msvcrt.locking(self.file.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            raise Refused(f"health registry unavailable or held by another run: {exc}") from exc
-    def write(self, **state):
-        data = json.dumps(dict(dict(profile=self.key, approval=self.pinned, incident=self.incident), **state)).encode()
-        self.file.seek(0)
-        self.file.write(data.ljust(os.fstat(self.file.fileno()).st_size))  # Padded over the old record: nothing is truncated under the lock.
-        os.fsync(self.file.fileno())
-    def admit(self, deadline):
-        """Durable inflight marker before any effectful permit, carrying the run's one record: run ID, profile and the absolute `deadline` on the OS counter that no grant, cutoff or observation of this run may pass. Anything but a readable `available` under this profile, this approval and the incident marker that approval cites refuses."""
-        self.deadline = deadline
-        self.file.seek(0)
+            moc = json.loads(data["moc_truoc_chot"])
+        except (ValueError, TypeError):
+            moc = None
+        if not isinstance(moc, dict) or moc.get("settling") != settling_line(st):
+            return f"mục {entry.seq}: moc_truoc_chot không chứa nguyên dòng settling"
+        read, decided, H = us(moc.get("tick_doc")), us(st["quyet_luc"]), us(st["H"])
+        if read is None or not decided <= read < H:
+            return f"mục {entry.seq}: moc_truoc_chot.tick_doc ngoài [quyet_luc, H)"
+        return None
+    if role == "xac:W":
+        ben = run[3]
+        return certifies(entry, ben) or receipt(data["bien_nhan"], "chot", data["run_id"], data["C"], st["H"], st["quyet_luc"], chot_line(ben, st["H"]), digest(ben.data["moc_truoc_chot"].encode()))
+    if role == "xong":
+        if certifies(entry, run[4]):
+            return certifies(entry, run[4])
+        if data.get("H") != st["H"]:
+            return f"mục {entry.seq}: H của xong khác H của run"
+        after = us(data.get("sau_dau"))
+        if after is None or not after < us(st["H"]):
+            return f"mục {entry.seq}: sau_dau không trước H"
+        return None
+    if role == "ket":
+        return certifies(entry, run[5]) or receipt(data["bien_nhan_cuoi"], "xac", data["run_id"], data["C"], st["H"], run[5].data["sau_dau"], xac_line(run[4], run[5]))
+    return None
+def read_chain(entries, pin, pinned, key, platform_name):
+    """The one prefix predicate (R3 section 1 point 7): the same check for the stored history and for the state expected after an append, at every length. Returns a Chain, or the reason as a string. `entries` are those after `incident`, in order of `seq`."""
+    chain, expected, prev, prev_id = Chain(), pin["incident"] + 1, pinned, pin["so_id"]
+    for entry in entries:
+        if entry.seq != expected:
+            return f"thiếu mục {expected}"
+        if entry.torn:
+            return f"mục {entry.seq} rách: {entry.torn}"
+        data = entry.data
+        if data["the_he"] != pin["the_he"] or data["profile"] != key or data["approval"] != pinned:
+            return f"mục {entry.seq}: the_he, profile hay approval khác pin"
+        if data["prev"] != prev:
+            return f"mục {entry.seq}: prev gãy"
+        if data["prev_id"] != prev_id:
+            return f"mục {entry.seq}: prev_id gãy"
+        prev, prev_id, expected = digest(entry.raw), entry.id, expected + 1
+    chain.entries, runs_seen = list(entries), set()
+    for index, entry in enumerate(entries):
+        role = role_of(entry.data)
+        if chain.hong:
+            return f"mục {entry.seq}: còn mục sau HONG"
+        if chain.khoi is None:
+            if role == "operator":
+                chain.ops.append(entry)
+                continue
+            if role == "xac:operator" and chain.ops:
+                reason = certifies(entry, chain.ops[-1])
+                if reason:
+                    return reason
+                chain.khoi = entry
+                continue
+            return f"mục {entry.seq}: vai {role} trong KHOI" if role == "xac:W" or chain.ops else f"mục {entry.seq}: mục đầu không phải operator"
+        if role in ("muon", "suspended"):
+            owner = chain.cur or (chain.runs[-1] if chain.runs else None)
+            if owner is None or entry.data["run_id"] != owner[0].data["run_id"]:
+                return f"mục {entry.seq}: HONG không thuộc run cuối"
+            chain.hong = entry
+            continue
+        want = ORDER[len(chain.cur)]
+        if role == "xac:operator":
+            return f"mục {entry.seq}: vai xac[operator] trong RUN"
+        if role != want:
+            return f"mục {entry.seq}: {role} ở vị trí của {want}"
+        if role == "inflight":
+            if entry.data["run_id"] in runs_seen:
+                return f"mục {entry.seq}: run trùng {entry.data['run_id']}"
+            runs_seen.add(entry.data["run_id"])
+        reason = check_in_run(entry, chain.cur, platform_name, key)
+        if reason:
+            return reason if reason.startswith("mục ") else f"mục {entry.seq} ({role}): {reason}"
+        chain.cur.append(entry)
+        if len(chain.cur) == len(ORDER):
+            chain.runs.append(chain.cur)
+            chain.cur = []
+    return chain
+def hop_le(chain, phase, run=None):
+    """`Dat(last, current)` as a tuple, or `Chan(reason)` as a string. Admission takes only `KHOI RUN*`; every other phase the run named by the command at exactly its length."""
+    if isinstance(chain, str):
+        return chain
+    if chain.khoi is None:
+        return "chưa có KHOI được chứng nhận"
+    if chain.hong:
+        return f"sổ có HONG ({role_of(chain.hong.data)})"
+    need = PHASES[phase]
+    if phase == "admission" and chain.cur:
+        return f"run {chain.cur[0].data['run_id']} chưa chứng nhận: mục cuối {role_of(chain.cur[-1].data)}"
+    if len(chain.cur) != need:
+        return f"pha {phase}: run hiện hành dài {len(chain.cur)}, cần {need}"
+    if need and chain.cur[0].data["run_id"] != run:
+        return f"pha {phase}: run hiện hành là {chain.cur[0].data['run_id']}, không phải {run}"
+    return (chain.entries[-1], chain.cur)
+class So:
+    """The health ledger `so-<key>` of one profile, on a file system layer `fs` (native below, simulated by RT). Every decision reads the ledger under the lock on the stable object `khoa`; every entry is created exclusively, written through its creating handle, flushed, read back, gated where its kind has a gate, marked through that same handle and read back marked. `snapshot` is the pin and digest a qualification saw: under the lock they must still be byte for byte the same."""
+    def __init__(self, fs, key, clock=None, snapshot=None):
+        self.fs, self.key, self.clock, self.snapshot = fs, key, clock or now, snapshot
+    def pin(self):
+        """Pin and digest as they are under the lock. A snapshot taken before the lock must match bytes, hash and generation; the pin's hash must equal the digest. Refused before any decision otherwise."""
+        record, pinned = self.fs.read_pin()
+        if record is None or pinned is None:
+            raise Refused("chưa có pin hay digest")
+        pinned = pinned.decode("ascii").strip()
+        if self.snapshot is not None and (record, pinned) != self.snapshot:
+            raise Refused("pin hay digest đổi sau qualification: không dùng lại kết quả qualify từ trước khóa")
+        if digest(record) != pinned:
+            raise Refused("pin khác digest dưới khóa")
+        data = json.loads(record)
+        if data.get("so_key") != self.key or not isinstance(data.get("incident"), int) or not isinstance(data.get("the_he"), int):
+            raise Refused("pin không mang so_key, incident hay the_he của sổ này")
+        return data, pinned
+    def names(self):
+        """Every name in the ledger directory: `khoa`, entries `<seq>.json` and probe objects `do-<generation>-<hex>`. Anything else refuses. `seq` comes from entry names only."""
+        names = self.fs.list()
+        strange = [name for name in names if name != "khoa" and not ENTRY.fullmatch(name) and not PROBE.fullmatch(name)]
+        if strange:
+            raise Refused(f"tên lạ trong thư mục sổ: {strange}")
+        return sorted(int(ENTRY.fullmatch(name)[1]) for name in names if ENTRY.fullmatch(name))
+    def entry(self, seq):
+        """One entry through a read handle of its own: bytes, identity, mark."""
+        handle = self.fs.open_read(f"{seq:012d}.json")
         try:
-            state = json.loads(self.file.read())
-            seen = state.get("profile"), state.get("approval"), state.get("state"), state.get("incident")
-        except (ValueError, AttributeError):
-            seen = None, None, "unreadable", None
-        if seen != (self.key, self.pinned, "available", self.incident):
-            self.file.close()
-            raise Refused(f"profile is {seen[2]}, or its registry names another profile, approval or incident marker (registry: {seen[3]}, approved record: {self.incident}); this runner's key is {self.key}")
-        self.write(state="inflight", run_id=self.run_id, incident=self.run_id, deadline=deadline)
-    def settle(self, evidence):
-        """Health follows the records, never a label: a run settles only when the evidence names this very run, profile and admission deadline, carries the wrapper's observed exit, and satisfies the one terminal predicate with the outcome it claims. Even then the launcher writes no more than the provisional `settling`, still under the run's own incident marker: it admits nothing until `confirm`. Anything missing, foreign, duplicated, late or unverified suspends, and is stored for comparison. Written off the decision thread: if it stalls or fails, the inflight marker on disk keeps refusing. The run's one cutoff binds here too: the evidence must name the wrapper among the holders it saw stopped, a decision at or after C is never healthy, and the write is awaited no longer than C."""
-        left = (evidence.get("cutoff") or 0.0) - now()
-        bound = (evidence.get("run_id"), evidence.get("profile"), evidence.get("deadline")) == (self.run_id, self.key, self.deadline) and isinstance(evidence.get("exit_at"), float) and evidence.get("wrapper") in (evidence.get("holders") or ()) and left > 0
-        state = "settling" if bound and evidence.get("outcome") in HEALTHY and judge(evidence) == evidence["outcome"] else "suspended"
-        return state if bounded(now() + left, lambda: self.write(state=state, run_id=self.run_id, evidence=evidence, incident=self.run_id)) else "inflight"
-    def confirm(self, run_id):
-        """The observer outside the launcher's process. Holding this lock is the OS's own word that the launcher, which held it from admission to its last write, is gone; only then, only for the provisional record of that very run under this profile and approval, and only before that run's cutoff on the same counter, does the profile return to available under the marker its approval cites. The confirmation is itself an effect and counts only once it has completed: a blocked `confirming` record must be durable before C, then `available` carries the time at which that was seen, and C is read once more after that last write and its flush have returned. A write that failed, or came back at or after C, is replaced by a suspension under this run's own marker. In every other case nothing is written: the record stays blocked until requalification."""
-        self.file.seek(0)
-        due = fine = False
-        with contextlib.suppress(ValueError, AttributeError, KeyError, TypeError):
-            state = json.loads(self.file.read())
-            seen, cutoff = (state.get("profile"), state.get("approval"), state.get("state"), state.get("run_id")), state["evidence"]["cutoff"]
-            due = seen == (self.key, self.pinned, "settling", run_id) and now() < cutoff
-        if due:
+            return parsed(seq, self.fs.read(handle), self.fs.identity(handle), self.fs.marked(handle))
+        finally:
+            self.fs.close(handle)
+    def entries(self, pin):
+        """Entries after `incident`, read in order. The entry `incident` itself is never opened."""
+        return [self.entry(seq) for seq in self.names() if seq > pin["incident"]]
+    def chain(self, pin, pinned, extra=()):
+        return read_chain([*self.entries(pin), *extra], pin, pinned, self.key, self.fs.platform)
+    def rights(self, pin):
+        """Effective protection (R3 section 1 point 6), checked before every effect. None, or the right that was found open."""
+        fs = self.fs
+        if fs.platform == "windows":
+            for name, bit in WIN_DIR_DENIED:
+                if fs.try_open(None, bit) != "denied":
+                    return f"thư mục sổ mở được với {name}"
+            last = [seq for seq in self.names() if seq > pin["incident"]]
+            for name, bit in WIN_ENTRY_DENIED if last else ():
+                if fs.try_open(f"{last[-1]:012d}.json", bit) != "denied":
+                    return f"mục cuối mở được với {name}"
+            return None
+        if not fs.flags(None) & FS_APPEND_FL:
+            return "thư mục sổ thiếu cờ +a"
+        for seq in [seq for seq in self.names() if seq > pin["incident"]]:
+            if not fs.flags(f"{seq:012d}.json") & FS_IMMUTABLE_FL:
+                return f"mục {seq} thiếu cờ +i"
+        probe = f"do-{pin['the_he']}-{os.urandom(16).hex()}"
+        for step, args in (("create", (probe,)), ("seal", (probe,))):
+            if fs.probe(step, *args):
+                return f"vật thử: {step} không được"
+        for step, args, more in (("unlink", (probe,), {}), ("rename", (probe, f"do-{pin['the_he']}-{os.urandom(16).hex()}"), dict(noreplace=True)), ("append", (probe,), {})):
+            code = fs.probe(step, *args, **more)  # The rename goes to a new probe name that does not exist yet, with RENAME_NOREPLACE.
+            if code == 0:
+                return f"vật thử: {step} thành công, thiếu bảo vệ"
+            if code == errno.EACCES:
+                return f"vật thử: {step} trả EACCES, không tới được cờ"
+            if code != errno.EPERM:
+                return f"vật thử: {step} trả errno {code}"
+        return None
+    def append(self, data, gate=None, after_mark=False):
+        """`them_muc`, under the lock the caller holds. Returns (seq, sha256, identity[, sau_dau]) only when every step succeeded; any failure raises, and the entry may then exist under its name without its mark: a torn entry."""
+        fs, raw, name = self.fs, canon(data), f"{data['seq']:012d}.json"
+        try:
+            made = fs.create(name)
+        except FileExistsError as exc:
+            raise Refused(f"trùng tên mục {name}") from exc
+        try:
+            done = 0
+            while done < len(raw):
+                wrote = fs.write(made, raw[done:])
+                if not wrote or wrote <= 0:
+                    raise OSError(f"ghi trả 0 trên {name}")
+                done += wrote
+            fs.flush(made)
+            fs.sync_dir()
+            reader = fs.open_read(name)
             try:
-                self.write(state="confirming", run_id=run_id, incident=run_id, evidence=state["evidence"])
-                if (seen_at := now()) < cutoff:
-                    self.write(state="available", run_id=run_id, confirmed=round(seen_at, 4))
-                    fine = now() < cutoff
+                if fs.read(reader) != raw:
+                    raise OSError(f"đọc lại lệch trên {name}")
+                oid = fs.identity(reader)
+                if gate is not None and not self.clock() < gate:
+                    raise Late(f"qua cửa {mark(gate)} trước dấu của {name}")
+                fs.mark(made)
+                fs.flush(made)
+                if not fs.marked(reader):
+                    raise OSError(f"thiếu dấu cam kết trên {name}")
+                after = self.clock() if after_mark else None
             finally:
-                if not fine:
-                    self.write(state="suspended", run_id=run_id, incident=run_id, evidence=state["evidence"])
-        return fine
+                fs.close(reader)
+        finally:
+            fs.close(made)
+        return (data["seq"], digest(raw), oid) + ((after,) if after_mark else ())
+    def draft(self, chain, pin, pinned, kind, **fields):
+        """The next entry after a well-formed chain, with its anchors from the last entry (the generation root for `incident + 1`)."""
+        last = chain.entries[-1] if chain.entries else None
+        return dict(schema=SCHEMA, seq=(last.seq if last else pin["incident"]) + 1, kind=kind, profile=self.key, approval=pinned, the_he=pin["the_he"], prev=digest(last.raw) if last else pinned, prev_id=last.id if last else pin["so_id"], **fields)
+    def checked(self, chain, pin, pinned, data):
+        """The prefix predicate on the expected state after the append. A reason refuses before anything is written."""
+        expected = read_chain([*chain.entries, Muc(data["seq"], canon(data), "(dự kiến)", True, data)], pin, pinned, self.key, self.fs.platform)
+        if isinstance(expected, str):
+            raise Refused(f"trạng thái dự kiến không hợp lệ: {expected}")
+        return expected
+    def late_entry(self, pin, pinned, run, why):
+        """The one diagnostic `muon` after a failed attempt (the G3 exception): anchored to the physical last name, whatever its state, without a gate. It never carries a broken chain through any ordinary phase: HONG is refused by every phase."""
+        with contextlib.suppress(Exception):
+            names = self.names()
+            last = names[-1] if names else None
+            if last is not None and last > pin["incident"]:
+                handle = self.fs.open_read(f"{last:012d}.json")
+                try:
+                    prev, prev_id = digest(self.fs.read(handle)), self.fs.identity(handle)
+                finally:
+                    self.fs.close(handle)
+            else:
+                prev, prev_id = pinned, pin["so_id"]
+            data = dict(schema=SCHEMA, seq=(last or pin["incident"]) + 1, kind="muon", profile=self.key, approval=pinned, the_he=pin["the_he"], prev=prev, prev_id=prev_id, ly_do=str(why), **{field: run[field] for field in RUNF})
+            return self.append(data)
+        return None
+    def run_fields(self, chain, run):
+        head = next((block[0].data for block in [*chain.runs, chain.cur] if block and block[0].data["run_id"] == run), None)
+        return {field: head[field] for field in RUNF} if head else None
+    def health(self):
+        """Admission read from disk only, under the lock the caller holds: pin again, the ledger directory is the object `so_id` names, protection holds, and `hop_le(admission)` gives `KHOI RUN*`. Returns (pin, pinned, chain) or refuses with the reason."""
+        pin, pinned = self.pin()
+        if self.fs.dir_identity() != pin["so_id"]:
+            raise Refused(f"sổ khỏe chặn: định danh thư mục sổ khác so_id {pin['so_id']}")
+        denied = self.rights(pin)
+        if denied:
+            raise Refused(f"sổ khỏe chặn: {denied}")
+        chain = self.chain(pin, pinned)
+        state = hop_le(chain, "admission")
+        if isinstance(state, str):
+            raise Refused(f"sổ khỏe chặn: {state}")
+        return pin, pinned, chain
+    def admit(self, run, C, D, boot):
+        """Admission (`run`, before `inflight`): protection, `KHOI RUN*`, then the inflight entry under the gate C − D. Returns (pin, pinned, inflight data, written)."""
+        with self.fs.lock():
+            pin, pinned, chain = self.health()
+            data = self.draft(chain, pin, pinned, "inflight", run_id=run, C=mark(C), D=mark(D), boot_id=boot, luc=mark(self.clock()))
+            self.checked(chain, pin, pinned, data)
+            try:
+                return pin, pinned, data, self.append(data, gate=C - D)
+            except Late as exc:
+                self.late_entry(pin, pinned, data, exc)
+                raise Refused(str(exc)) from exc
+    def step(self, phase, run, kind, gate_of=None, before=None, **fields):
+        """One ordinary append under the lock: pin again, `hop_le` at this phase, the caller's own checks on the current run, the prefix predicate on the expected state, the append. A gate failure leaves a diagnostic `muon`."""
+        with self.fs.lock():
+            pin, pinned = self.pin()
+            chain = self.chain(pin, pinned)
+            state = hop_le(chain, phase, run)
+            if isinstance(state, str):
+                raise Refused(state)
+            run_fields = {field: chain.cur[0].data[field] for field in RUNF}
+            try:
+                if before:
+                    fields.update(before(chain, state[1]) or {})
+                data = self.draft(chain, pin, pinned, kind, **run_fields, **fields)
+                self.checked(chain, pin, pinned, data)
+                return chain, data, self.append(data, gate=gate_of(chain) if gate_of else None)
+            except Late as exc:  # Only a gate failure adds the diagnostic `muon`; a failed write or flush leaves the torn entry last (G1).
+                self.late_entry(pin, pinned, run_fields, exc)
+                raise
+    def same_C(self, chain, C):
+        if chain.cur[0].data["C"] != mark(C):
+            raise Refused(f"C {mark(C)} khác C của run {chain.cur[0].data['C']}")
+    def gate_H(self, chain):
+        """The early check before any name is created, then the same H as the gate before the mark."""
+        H = float(chain.cur[1].data["H"])
+        if not self.clock() < H:
+            raise Late(f"qua H {chain.cur[1].data['H']} trước khi thêm")
+        return H
+    def settle(self, run, evidence):
+        """`run`, after supervision: `settling` only for a healthy outcome whose evidence is bound to this run (table E), written before H with `quyet_luc` read here; otherwise `suspended`. Returns ("settling", data) or ("khong-khoe", reason)."""
+        with self.fs.lock():
+            pin, pinned = self.pin()
+            chain = self.chain(pin, pinned)
+            state = hop_le(chain, "settle", run)
+            if isinstance(state, str):
+                raise Refused(state)
+            run_fields, decided, outcome = {field: chain.cur[0].data[field] for field in RUNF}, self.clock(), evidence.get("outcome")
+            reason = None if outcome in HEALTHY and judge(evidence) == outcome and evidence.get("cutoff") is not None else str(outcome)
+            if reason is None:
+                data = self.draft(chain, pin, pinned, "settling", **run_fields, E=evidence, digest_E=digest(evidence), H=mark(evidence["cutoff"]), quyet_luc=mark(decided))
+                try:
+                    self.checked(chain, pin, pinned, data)
+                except Refused as exc:
+                    reason = f"{outcome}; {exc}"
+            if reason is None:
+                try:
+                    self.append(data, gate=float(data["H"]))
+                except Late as exc:
+                    self.late_entry(pin, pinned, run_fields, exc)
+                    raise
+                return "settling", data
+            data = self.draft(chain, pin, pinned, "suspended", **run_fields, ly_do=f"khong-khoe — {reason}")
+            self.checked(chain, pin, pinned, data)
+            self.append(data)
+            return "khong-khoe", reason
+    def confirm(self, run, C):
+        chain, data, written = self.step("confirm", run, "available", gate_of=self.gate_H, before=lambda chain, cur: self.same_C(chain, C))
+        return chain.cur[1].data["H"], written
+    def chot(self, run, C, seq, sha, moc):
+        def before(chain, cur):
+            self.same_C(chain, C)
+            if cur[2].seq != seq or digest(cur[2].raw) != sha:
+                raise Refused(f"mục cuối không phải available seq {seq} sha256 {sha}")
+            self.gate_H(chain)
+            return dict(moc_truoc_chot=moc)
+        chain, data, written = self.step("chot", run, "ben", gate_of=self.gate_H, before=before)
+        return chain.cur[1].data["H"], written
+    def xac(self, run, C, slip):
+        """`xac` then `xong` under one holding of the lock: the certification under the gate H, `sau_dau` read right after its mark was read back, and `xong` (without a gate) only when `sau_dau < H`."""
+        with self.fs.lock():
+            pin, pinned = self.pin()
+            chain = self.chain(pin, pinned)
+            state = hop_le(chain, "xac", run)
+            if isinstance(state, str):
+                raise Refused(state)
+            self.same_C(chain, C)
+            run_fields, ben, H = {field: chain.cur[0].data[field] for field in RUNF}, chain.cur[3], chain.cur[1].data["H"]
+            data = self.draft(chain, pin, pinned, "xac", **run_fields, nguoi="W", muc=ben.seq, muc_sha256=digest(ben.raw), muc_id=ben.id, bien_nhan=slip)
+            self.checked(chain, pin, pinned, data)
+            try:
+                seq, sha, oid, after = self.append(data, gate=float(H), after_mark=True)
+            except Late as exc:
+                self.late_entry(pin, pinned, run_fields, exc)
+                raise
+            if not us(mark(after)) < us(H):
+                self.late_entry(pin, pinned, run_fields, f"sau_dau {mark(after)} ≥ H {H}")
+                return "muon", H, seq, None, mark(after)
+            done = read_chain([*chain.entries, Muc(seq, canon(data), oid, True, data)], pin, pinned, self.key, self.fs.platform)
+            if isinstance(done, str):
+                raise Refused(done)
+            last = self.draft(done, pin, pinned, "xong", **run_fields, muc=seq, muc_sha256=sha, muc_id=oid, H=H, sau_dau=mark(after))
+            self.checked(done, pin, pinned, last)
+            return "xong", H, seq, self.append(last)[0], mark(after)
+    def ket(self, run, C, slip):
+        """Only W calls it, once it has observed the whole chain before H. `hop_le(ket)` is the one check that the last entry is `xong`; no gate."""
+        def before(chain, cur):
+            self.same_C(chain, C)
+            xong = cur[5]
+            return dict(muc=xong.seq, muc_sha256=digest(xong.raw), muc_id=xong.id, bien_nhan_cuoi=slip)
+        chain, data, written = self.step("ket", run, "ket", before=before)
+        return chain.cur[1].data["H"], written
+    def tam_dung(self, run):
+        """Three exclusive results, in this order: a structurally invalid ledger (`da-chan`), a valid one whose last run is not R (`khong-them`), R as the last run (`suspended`)."""
+        with self.fs.lock():
+            pin, pinned = self.pin()
+            chain = self.chain(pin, pinned)
+            if isinstance(chain, str) or chain.khoi is None or chain.hong:
+                return "da-chan", chain if isinstance(chain, str) else "chưa có KHOI" if chain.khoi is None else "sổ có HONG"
+            last = chain.cur or (chain.runs[-1] if chain.runs else None)
+            if last is None or last[0].data["run_id"] != run:
+                return "khong-them", None
+            data = self.draft(chain, pin, pinned, "suspended", **{field: last[0].data[field] for field in RUNF}, ly_do="tam-dung")
+            self.checked(chain, pin, pinned, data)
+            return "suspended", self.append(data)[0]
+    def measure(self):
+        """`cap --do`: what the record is built from. `max_seq` counts torn entries and never probe objects."""
+        record, _ = self.fs.read_pin()
+        return dict(so_key=self.key, so_id=self.fs.dir_identity(), max_seq=max(self.names(), default=0), the_he=json.loads(record).get("the_he") if record else None, pin_sha256=digest(record) if record else "")
+    def cap_do(self):
+        self.fs.prepare()  # Ledger directory and `khoa` made exclusively when missing, never replaced.
+        with self.fs.lock():
+            return self.measure()
+    def cap_ban(self, candidate, seen=None):
+        """`cap --ban`: under `khoa` for the whole command, exactly one branch: install a new generation, continue the present one, or refuse."""
+        with self.fs.lock():
+            record, raw_digest = self.fs.read_pin()
+            pinned = raw_digest.decode("ascii").strip() if raw_digest else None
+            if self.snapshot is not None and (record, pinned) != self.snapshot:
+                raise Refused("lech; pin hay digest đổi sau lần đo")
+            if pinned is None:
+                raise Refused("lech; chưa có digest của chủ kho")
+            measured = self.measure()
+            if record is None or digest(record) != pinned:
+                cand = json.loads(candidate)
+                old = json.loads(record).get("the_he", 0) if record else 0
+                profile_ok = isinstance(cand.get("profile"), dict) and so_key(cand["profile"]) == self.key and (seen is None or all(cand["profile"].get(key) == value for key, value in seen.items() if key != "approval"))
+                for field, fine in (("digest", digest(candidate) == pinned), ("the_he", cand.get("the_he") == old + 1), ("incident", cand.get("incident") == measured["max_seq"]), ("so_id", cand.get("so_id") == measured["so_id"]), ("profile", cand.get("so_key") == self.key and profile_ok)):
+                    if not fine:
+                        raise Refused(f"lech; {field}: ứng viên {cand.get(field) if field != 'digest' else digest(candidate)}")
+                self.fs.install_pin(candidate)
+                again, again_digest = self.fs.read_pin()
+                if again != candidate or digest(again) != pinned:
+                    raise Refused("lech; pin đọc lại khác ứng viên")
+                pin, branch, chain = cand, "cai", read_chain([], cand, pinned, self.key, self.fs.platform)
+            else:
+                pin = json.loads(record)
+                for reason, fine in (("so-quay-lui", measured["max_seq"] >= pin.get("incident", 0)), ("so_id", measured["so_id"] == pin.get("so_id")), ("so_key", pin.get("so_key") == self.key)):
+                    if not fine:
+                        raise Refused(f"can the he moi; ly_do {reason}")
+                chain = self.chain(pin, pinned)
+                if isinstance(chain, str) or chain.khoi is not None or chain.runs or chain.cur or chain.hong:
+                    raise Refused(f"can the he moi; ly_do {chain if isinstance(chain, str) else 'sau incident không chỉ có operator'}")
+                branch = "tiep"
+            first = self.draft(chain, pin, pinned, "operator")
+            self.checked(chain, pin, pinned, first)
+            seq, sha, oid = self.append(first)
+            chain = read_chain([*chain.entries, Muc(seq, canon(first), oid, True, first)], pin, pinned, self.key, self.fs.platform)
+            second = self.draft(chain, pin, pinned, "xac", nguoi="operator", muc=seq, muc_sha256=sha, muc_id=oid)
+            self.checked(chain, pin, pinned, second)
+            return branch, seq, self.append(second)[0]
+class NativeFs:
+    """The ledger's file system layer on the real OS (measured natively only in wp1685-tach-b). Windows: CreateFileW with the creating handle kept to the last step, READONLY as the commit mark set through that handle, rights probed by opening with each denied right. POSIX (ext4 in WSL2): O_CREAT|O_EXCL at 0o444, `+i` through FS_IOC_SETFLAGS on the creating descriptor, `+a` on the directory, effectful probes on probe objects only."""
+    GET, SET = 0x80086601, 0x40086602
+    def __init__(self, path):
+        self.path, self.platform = Path(path), "windows" if WINDOWS else "posix"
+    def prepare(self):
+        with contextlib.suppress(FileExistsError):
+            os.mkdir(self.path)
+        with contextlib.suppress(FileExistsError):
+            os.close(os.open(self.path / "khoa", os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o644))
+    @contextlib.contextmanager
+    def lock(self):
+        """The lock on `khoa`, which is never renamed or replaced, and never on a data file."""
+        with open(self.path / "khoa", "r+b", buffering=0) as held:
+            if WINDOWS:
+                held.seek(1 << 30)
+                while True:
+                    try:
+                        msvcrt.locking(held.fileno(), msvcrt.LK_LOCK, 1)
+                        break
+                    except OSError:
+                        continue
+            else:
+                fcntl.flock(held, fcntl.LOCK_EX)
+            try:
+                yield identity(msvcrt.get_osfhandle(held.fileno()) if WINDOWS else held.fileno())
+            finally:
+                if WINDOWS:
+                    held.seek(1 << 30)
+                    with contextlib.suppress(OSError):
+                        msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 1)
+    def list(self):
+        return os.listdir(self.path)
+    def create(self, name):
+        if WINDOWS:
+            handle = K.CreateFileW(str(self.path / name), 0x40000000 | 0x100 | 0x100000, 1, None, 1, 0x80000000 | 0x80, None)  # GENERIC_WRITE | FILE_WRITE_ATTRIBUTES | SYNCHRONIZE, FILE_SHARE_READ, CREATE_NEW, FILE_FLAG_WRITE_THROUGH.
+            if handle in (None, H(-1).value):
+                code = ctypes.get_last_error()
+                raise FileExistsError(name) if code == 80 else ctypes.WinError(code)
+            return handle
+        return os.open(self.path / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_CLOEXEC, 0o444)
+    def write(self, handle, data):
+        if WINDOWS:
+            done = D()
+            ok(K.WriteFile(handle, data, len(data), ctypes.byref(done), None))
+            return done.value
+        return os.write(handle, data)
+    def flush(self, handle):
+        ok(K.FlushFileBuffers(handle)) if WINDOWS else os.fsync(handle)
+    def sync_dir(self):
+        if not WINDOWS:
+            held = os.open(self.path, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(held)
+            finally:
+                os.close(held)
+    def open_read(self, name):
+        return opened(self.path / name, 0x80000000, 3, 3, 0x80) if WINDOWS else os.open(self.path / name, os.O_RDONLY | os.O_NOFOLLOW)
+    def read(self, handle):
+        return content(handle)
+    def identity(self, handle):
+        return identity(handle)
+    def mark(self, handle):
+        if WINDOWS:
+            ok(K.SetFileInformationByHandle(handle, 0, struct.pack("<qqqqL4x", 0, 0, 0, 0, 0x1), 40))  # FileBasicInfo: times unchanged, FILE_ATTRIBUTE_READONLY.
+        else:
+            import array
+            flags = array.array("i", [0])
+            fcntl.ioctl(handle, self.GET, flags, True)
+            flags[0] |= FS_IMMUTABLE_FL
+            fcntl.ioctl(handle, self.SET, flags, True)
+    def marked(self, handle):
+        if WINDOWS:
+            info = ctypes.create_string_buffer(40)
+            ok(K.GetFileInformationByHandleEx(handle, 0, info, 40))
+            return bool(struct.unpack_from("<L", info, 32)[0] & 0x1)
+        import array
+        flags = array.array("i", [0])
+        fcntl.ioctl(handle, self.GET, flags, True)
+        return bool(flags[0] & FS_IMMUTABLE_FL)
+    def close(self, handle):
+        shut(handle)
+    def dir_identity(self):
+        held = opened(self.path, 0x80, 7) if WINDOWS else os.open(self.path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            return identity(held)
+        finally:
+            shut(held)
+    def try_open(self, name, access):
+        handle = K.CreateFileW(str(self.path / name if name else self.path), access, 7, None, 3, 0x02200000, None)
+        if handle not in (None, H(-1).value):
+            shut(handle)  # Opened: closed at once, nothing written.
+            return "opened"
+        return "denied" if ctypes.get_last_error() == 5 else f"error {ctypes.get_last_error()}"
+    def flags(self, name):
+        import array
+        held = os.open(self.path / name if name else self.path, os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            flags = array.array("i", [0])
+            fcntl.ioctl(held, self.GET, flags, True)
+            return flags[0]
+        finally:
+            os.close(held)
+    def probe(self, step, name, other=None, noreplace=False):
+        """Effectful protection probes on a probe object `do-…` only, never on an entry. 0 on success, else the errno."""
+        if not PROBE.fullmatch(name) or (other is not None and not PROBE.fullmatch(other)) or (step == "rename" and not noreplace):
+            return -1
+        target = self.path / name
+        try:
+            if step == "create":
+                shut(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o444))
+            elif step == "seal":
+                held = os.open(target, os.O_RDONLY)
+                try:
+                    self.mark(held)
+                finally:
+                    os.close(held)
+            elif step == "unlink":
+                os.unlink(target)
+            elif step == "rename":
+                libc = ctypes.CDLL(None, use_errno=True)
+                if libc.renameat2(-100, str(target).encode(), -100, str(self.path / other).encode(), 1):  # AT_FDCWD, RENAME_NOREPLACE to a new probe name.
+                    return ctypes.get_errno()
+            elif step == "append":
+                shut(os.open(target, os.O_WRONLY | os.O_APPEND))
+            return 0
+        except OSError as exc:
+            return exc.errno or -1
+    def read_pin(self):
+        approved = self.path.parent
+        record, pinned = approved / "record.json", approved / "digest"
+        return (record.read_bytes() if record.is_file() else None), (pinned.read_bytes() if pinned.is_file() else None)
+    def install_pin(self, data):
+        approved = self.path.parent
+        spare = approved / f"record.json.{os.urandom(8).hex()}"
+        with open(spare, "xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(spare, approved / "record.json")
+    def boot_id(self):
+        if not WINDOWS:
+            return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        return f"tick:{round(time.time() - K.GetTickCount64() / 1000, -1):.0f}"
 class Actor:
     """One supervised process per file-touching role (on Windows also the wrapper), owned with all its descendants before it can act: POSIX starts it in its own session and process group; Windows starts it suspended, confirms it inside its own kill-on-close Job, lowers every role in LOWERED (the wrapper included: it never runs with the launcher's rights over pin, registry or checkout) to Low integrity and only then resumes it. `job` is None when that was not confirmed: on Windows the process then never ran. The controller exchanges bounded messages with it and may stop it at any time."""
     def __init__(self, role, argv=None, **options):
@@ -609,6 +1306,7 @@ class Lifecycle:
     """Controller and watchdog of one publication directory. This thread only exchanges bounded messages and polls process exits; every file operation, close and lookup runs in an actor it can stop."""
     def __init__(self, directory, reader=None, held=None, worker=None, **fixture):
         self.fixture, self.reader, self.worker, self.trace, self.outcome, self.cutoff, self.sealed, self.expected, self.handed, self.actors, self.peers = fixture, reader, worker or {}, [], "idle", None, {}, None, [], {}, {}
+        self.publish_started = False  # Set once, before the first publication starts; neither cleanup nor recovery resets it, nor `cutoff`, which only fixing H on the first cutoff request sets.
         self.held = held = held or (opened(directory, 0x80, 7) if WINDOWS else os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW))  # The controller's own reference, on `run` the one its creating call returned: its identity is the object every role must find.
         self.marks = f"{directory}-holds" if fixture.get("holds") else None  # Fixture only: where a held actor keeps its gate, beside the publication directory and never in it.
         self.common, self.names, self.owned = dict(dir=str(directory), dir_id=identity(held), fd=None if WINDOWS else held, holds=fixture.get("holds"), marks=self.marks, **self.worker), [str(Path(directory) / name) for name in (FINAL, TMP)], [held]  # `owned`: every reference the launcher itself opened for this run; all are closed, and each close judged, at the end. No role exists yet: `ready` starts them, on `run` only after the claim.
@@ -669,8 +1367,8 @@ class Lifecycle:
         self.note("stopped", role=role, reply=dict(gone=gone, running=before, holding=holding, released=released))
         return gone
     def publish(self, payload, cutoff):
-        """Install by C-3 s and confirm by C-1 s, or revoke and observe absence by C-0.25 s. Returns the confirmed record or None."""
-        self.cutoff, self.expected = cutoff, digest(payload)
+        """Install by C-3 s and confirm by C-1 s, or revoke and observe absence by C-0.25 s, under the cutoff H already fixed. Returns the confirmed record or None. It never sets `cutoff` itself."""
+        self.publish_started, self.expected = True, digest(payload)
         sealed = self.ask("keeper", cutoff - START, op="seal", data=payload.hex())
         if sealed.get("refused"):  # Occupied names: nothing of this run exists and nothing foreign is touched.
             self.outcome = "refused"
@@ -707,9 +1405,11 @@ class Lifecycle:
             self.ask("observer", min(limit, now() + SLICE), op="absent", path=name)
         self.outcome = judge(self.evidence(), final=False)
         self.note("recovery", outcome=self.outcome, left_ms=round((limit - now()) * 1000))
-    def finish(self, limit, **observed):
-        """After the wrapper has gone: one independent observation of the announced name against the sealed identity and digest (a mismatch is revoked and looked up like any failed confirmation), then every holder still running is stopped and seen gone, the controller's own handles are closed, and the one predicate decides over everything recorded, the observed exit included."""
-        self.cutoff = limit = self.cutoff or limit  # One cutoff from the first decision to the last close: C as publication fixed it, else the caller's. No step here gets a later one.
+    def finish(self, cleanup_limit, evidence_cutoff, **observed):
+        """After the wrapper has gone: one independent observation of the announced name against the sealed identity and digest (a mismatch is revoked and looked up like any failed confirmation), then every holder still running is stopped and seen gone, the controller's own handles are closed, and the one predicate decides over everything recorded, the observed exit included. `cleanup_limit` only bounds the cleanup; `evidence_cutoff` is H when it was fixed, else None, and is never replaced by the cleanup limit: without a cutoff request `E.cutoff` stays None and `judge` says `unconfirmed`."""
+        limit = cleanup_limit
+        if evidence_cutoff != self.cutoff:  # H is fixed in one place only; a caller that names another one is no evidence of it.
+            self.outcome = "unconfirmed"
         if "observer" not in self.actors:  # The wrapper ended without a claim: nothing was granted, and the roles start only now, under the same limit, to observe that no name exists.
             self.ready(limit)
         seen = self.ask("observer", limit, op="read", path=self.names[0], whole=True) if self.outcome == "published" else self.sealed  # The reader role's one open yields identity, digest and the very bytes that are later delivered to the caller.
@@ -764,6 +1464,18 @@ def claim(grant, nonce, peer, expected):
     fresh = not grant["claims"] and nonce == grant["nonce"] and peer == expected and now() < grant["expires"]
     grant["claims"] += 1 if fresh else 2
     return fresh
+def fixed_cutoff(requested, deadline, clock=None):
+    """H = min(the cutoff the wrapper sent, now + 10, C − D), fixed once at the first cutoff request."""
+    return min(float(requested), (clock or now)() + 10, deadline)
+def take_cutoff(current, requested, deadline, clock=None):
+    """H once fixed stays; the first request fixes it."""
+    return current if current is not None else fixed_cutoff(requested, deadline, clock)
+def cleanup_limit(cutoff, exited, deadline):
+    """The cleanup limit only: H when fixed, else the observed exit + 10 s, never past C − D. It is never the evidence cutoff."""
+    return min(cutoff if cutoff else exited + 10, deadline)
+def wrapper_argv(config, channel_name, nonce, deadline, forward):
+    """The wrapper's argv. `-HanRun` carries C − D with six decimals: the wrapper's own cleanup cutoff never passes it."""
+    return [config["pwsh"], "-NoProfile", "-File", str(HERE / BUILD[1]), "-ChiPacketLoop", "-ParserGrant", f"{channel_name}|{nonce}", "-HanRun", mark(deadline), *forward]
 def supervise(config, run_id, key, forward, deadline, guard=()):
     """Effects start here, after the inflight marker, in this order: the publication directory and the run region, each held from the call that made it; the channel; the wrapper; its single claim; and only then the roles, the stage, publication and the final observation. Nothing gets a deadline of its own: every limit below is `deadline`, fixed at admission, or the one cutoff inside it. The evidence it returns names this run, profile and deadline and carries the wrapper's observed exit."""
     store = Path(config["store"]).resolve() / f"packet-loop-{run_id}"  # The parent name under which the stage module recognises a stage issued for a run (WSL2: <store>/packet-loop-<run ID>/stage).
@@ -776,7 +1488,7 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
     cycle.owned.append(region)  # Closed and judged with the controller's other references.
     grant, entered = dict(nonce=os.urandom(16).hex(), expires=deadline, claims=0), {}
     env = dict(os.environ, TEMP=str(work), TMP=str(work), TMPDIR=str(work))
-    argv = [config["pwsh"], "-NoProfile", "-File", str(HERE / BUILD[1]), "-ChiPacketLoop", "-ParserGrant", f"{channel.name}|{grant['nonce']}", *forward]
+    argv = wrapper_argv(config, channel.name, grant["nonce"], deadline, forward)
     if WINDOWS:  # The wrapper and everything it starts live in one Job of their own from before the wrapper's first instruction; the final halt of every actor observes that group empty.
         cycle.actors["wrapper"] = wrapper = Actor("wrapper", argv, env=env)
         custodian, peer, principal = "keeper", wrapper.process.pid, str(wrapper.process.pid)
@@ -799,8 +1511,8 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
         except queue.Empty:
             continue
         op, live = request.get("op"), grant["claims"] == 1 and now() < grant["expires"]
-        if live and cutoff is None and request.get("cutoff"):  # The one cutoff C of stage release, publication and recovery: fixed by the first request that names it, never beyond the 10 s cleanup ceiling or the admission deadline whatever the wrapper claims.
-            cutoff = min(float(request["cutoff"]), now() + 10, deadline)
+        if live and request.get("cutoff"):  # The one cutoff H of stage release, publication and recovery: fixed by the first request that names it, never beyond the 10 s cleanup ceiling or the run deadline C − D whatever the wrapper claims. The only place that sets the lifecycle's cutoff; a later request does not move it.
+            cutoff = cycle.cutoff = take_cutoff(cutoff, request["cutoff"], deadline)
         if op == "hello":
             fresh = claim(grant, request.get("nonce"), channel.peer, peer)
             if fresh and not cycle.ready(min(now() + 30, deadline)):  # The claim comes first and is bound to the held region; only then do the roles start and answer for their rights. If they are not contained and separated as measured, the grant is spent: no stage, no work, no later request.
@@ -811,7 +1523,7 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
         elif op in ("stage", "seal", "release"):  # Stage work under a named cutoff ends by C-3 s, the last start of publication.
             fields = {key: request.get(key) for key in ("path", "parent", "identity", "ledger")}  # `ledger`: the digest of the writer's own record, which the custodian compares with what it finds.
             reply = cycle.ask(custodian, min(now() + 10, (cutoff or deadline) - START), op={"seal": "seal-stage"}.get(op, op), **fields) or dict(error="provisioner did not answer in time")
-        elif op == "publish" and cutoff and cycle.cutoff is None:
+        elif op == "publish" and cutoff and not cycle.publish_started:  # One publication: a release first leaves it open, a second publish is refused.
             payload = bytes.fromhex(request["data"])
             if json.loads(payload).get("cleanup") is not True:  # The receipt itself says that its stage was retained or not shown removed. It is still published, as evidence, but this run leaves the profile blocked.
                 cycle.note("retained")
@@ -822,7 +1534,7 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
         line = json.dumps(dict(reply, seq=request.get("seq"))).encode() + b"\n"
         bounded(cutoff or deadline, lambda: channel.write(line))  # A wrapper that stopped reading cannot keep this loop from its own limit.
     exited, code = now(), wrapper.process.returncode if WINDOWS else wrapper.signs.get("exit")  # The wrapper's actual exit as this controller observed it, on the one clock: the predicate holds it against C too.
-    result = cycle.finish(min(cutoff or exited + 10, deadline), exit_at=exited, run_id=run_id, profile=key, deadline=deadline, wrapper="wrapper" if WINDOWS else custodian)  # Under the cutoff the wrapper named; a run that never named one gets the 10 s cleanup ceiling from its observed exit, fixed here once and never past the admission deadline. `wrapper`: the holder whose stop record stands for the wrapper's whole group.
+    result = cycle.finish(cleanup_limit(cutoff, exited, deadline), cutoff, exit_at=exited, run_id=run_id, profile=key, deadline=deadline, wrapper="wrapper" if WINDOWS else custodian)  # Cleanup under H, or without a cutoff request under the 10 s ceiling from the observed exit, never past C − D; the evidence keeps H or None. `wrapper`: the holder whose stop record stands for the wrapper's whole group.
     silent = result["outcome"] == "idle" and grant["claims"] and not abandoned  # A claimed grant that ends without a publication or an explicit abandon left no verdict.
     outcome = "uncontained" if not (wrapper.job and (WINDOWS or "pid" in entered)) else "exit_late" if late or exited > (cutoff or deadline) else "silent_exit" if silent else result["outcome"]  # A wrapper whose containment was not confirmed never ran: an explicit failure, not an idle run.
     if outcome == "published":  # Announced here and nowhere earlier: after the final observation, by the launcher that made it. The caller consumes the delivered bytes, which the reader role read through its one open while the keeper still held the object.
@@ -830,31 +1542,139 @@ def supervise(config, run_id, key, forward, deadline, guard=()):
         print(f"  parser receipt verified: {shown['id']} {shown['sha256']}", flush=True)
         print(f"  parser receipt delivered: {result['hex']}", flush=True)
     return outcome, 1 if code is None else code, dict(result, exit_code=code, outcome=outcome)
-def run(forward):
-    """Ordinary route. Pin, profile and health are settled before any effect; then one grant, one wrapper and one verdict."""
+RUN_ID = re.compile(r"[0-9a-f]{32}")
+def seconds(value, what="C"):
+    """A mark handed over on the command line: six decimals on the shared counter."""
+    if us(value) is None or not isinstance(value, str):
+        raise Refused(f"{what} sai dạng: {value!r}")
+    return float(value)
+def admission(qualification, C, run_id, fs=None, clock=None):
+    """The ledger admission `run` uses, after `qualified` and before any other effect: D from launch.json, the run deadline C − D, then the inflight entry. Each refusal has its own message. Returns (ledger, C, D, inflight)."""
+    config, seen, pinned, approved, record, pin_bytes = qualification
+    clock = clock or now
+    D = config.get("du_tru_giay")  # Read only after `qualified` has returned the configuration.
+    if isinstance(D, bool) or not isinstance(D, (int, float)) or not math.isfinite(D) or D <= 0:
+        raise Refused(f"thiếu D hay D ≤ 0: du_tru_giay {D!r}")
+    if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
+        raise Refused(f"run_id sai dạng: {run_id!r}")
+    C = seconds(C)
+    if C - D <= clock():
+        raise Refused(f"C − D ≤ now: C {mark(C)}, D {mark(D)}")
+    if C - clock() > config.get("run_seconds", 14460):
+        raise Refused(f"C − now > run_seconds: C {mark(C)}")
+    key = so_key(seen)
+    so = So(fs or NativeFs(approved / f"so-{key}"), key, clock, snapshot=(pin_bytes, pinned))
+    return (so, C, D, so.admit(run_id, C, D, so.fs.boot_id())[2])
+def settle_run(so, run_id, evidence, code):
+    """`settling` with its line, or the unhealthy branch: no `settling`, a `suspended`, RC 5."""
     try:
-        config, seen, pinned, approved, incident = qualified()
-        arbiter = Arbiter(approved / "state.json", digest(seen), pinned, incident)
-        arbiter.admit(now() + config.get("run_seconds", 14460))  # The run's one deadline, fixed and made durable here, before the first effect.
+        state = so.settle(run_id, evidence)
+    except Exception as exc:
+        print(f"  parser profile: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    if state[0] == "settling":
+        print(f"  {settling_line(state[1])}", flush=True)
+        return 1 if code is None else code
+    print(f"  parser profile: khong-khoe — {state[1]}; run {run_id}", flush=True)
+    return 5
+def run(forward, launch=None, C=None, run_id=None, fs=None, clock=None):
+    """Ordinary route: `qualified` first, before anything else and before D is read; a refusal there is the one `backend_unqualified` line and RC 4. Then the ledger admission, one grant, one wrapper, and `settling` or the unhealthy branch."""
+    try:
+        qualification = qualified(launch)
     except Exception as exc:  # Whatever cannot be proven is a refusal: nothing has been created, granted or started yet.
         print(f"  parser admission: backend_unqualified — {type(exc).__name__}: {exc}", flush=True)
         return 4
+    try:
+        so, C, D, inflight = admission(qualification, C, run_id, fs, clock)
+    except Exception as exc:
+        print(f"  parser admission: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    config, approved, pinned = qualification[0], qualification[3], qualification[2]
+    print(f"  parser admission: run {run_id}; C {inflight['C']}; D {inflight['D']}; profile {so.key}; approval {pinned}", flush=True)
     outcome, code, evidence = "unconfirmed", 1, {}
     try:
-        outcome, code, evidence = supervise(config, arbiter.run_id, arbiter.key, forward, arbiter.deadline, [approved, *(approved / name for name in ("record.json", "digest", "state.json")), *([HERE.parents[1]] if WINDOWS else [])])  # Guarded against every lowered role, each object on its own: the authority directory, both pin files and the registry file, and on Windows the pinned checkout (WSL2 turns it read-only inside the run's namespace, where the run identity itself is measured against it).
+        outcome, code, evidence = supervise(config, run_id, so.key, forward, C - D, [approved, *(approved / name for name in ("record.json", "digest")), so.fs.path, *([HERE.parents[1]] if WINDOWS else [])])  # Guarded against every lowered role, each object on its own: the authority directory, both pin files and the ledger directory, and on Windows the pinned checkout.
     finally:
-        print(f"  parser profile: {(health := arbiter.settle(evidence))} — {outcome}; cutoff {evidence.get('cutoff')}; run {arbiter.run_id}", flush=True)  # Provisional at best. The caller holds this process's actual exit against the same C, on the same OS counter, and only its `confirm` returns the profile.
-    return code if outcome in HEALTHY and health == "settling" else 1
-def confirm(run_id):
-    """`confirm <run ID>`, by the caller once it has seen the launcher exit: pin and profile are proven again, and the arbiter's lock and the run's own cutoff decide (see Arbiter.confirm). Whatever cannot be shown leaves the profile blocked."""
-    fine = False
+        rc = settle_run(so, run_id, dict(evidence, outcome=outcome) if evidence else dict(outcome=outcome), code)
+    return rc
+def ledger(launch=None, fs=None, clock=None):
+    """Pin and profile proven again, and the ledger with the qualified snapshot."""
+    config, seen, pinned, approved, record, pin_bytes = qualified(launch)
+    key = so_key(seen)
+    return So(fs or NativeFs(approved / f"so-{key}"), key, clock, snapshot=(pin_bytes, pinned)), pinned
+def confirm(C, run_id, launch=None, fs=None, clock=None):
+    """`confirm --C --run`: under the lock, `hop_le(confirm)`, then `available` before H."""
     try:
-        config, seen, pinned, approved, incident = qualified()
-        fine = Arbiter(approved / "state.json", digest(seen), pinned, incident).confirm(run_id)
+        so, pinned = ledger(launch, fs, clock)
+        H, (seq, sha, oid) = so.confirm(run_id, seconds(C))
     except Exception as exc:
-        print(f"  parser confirmation: refused — {type(exc).__name__}: {exc}", flush=True)
-    print(f"  parser profile: {'available' if fine else 'blocked'} — confirmation of run {run_id}", flush=True)
-    return 0 if fine else 1
+        print(f"  parser confirm: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    print(f"  parser confirm: available; run {run_id}; C {mark(float(C))}; H {H}; seq {seq}; sha256 {sha}; profile {so.key}; approval {pinned}", flush=True)
+    return 0
+def chot(C, run_id, seq, sha, moc, launch=None, fs=None, clock=None):
+    """`chot --C --run --seq --sha --moc`: `ben` after the `available` it names, before H, keeping the caller's marks verbatim."""
+    try:
+        so, pinned = ledger(launch, fs, clock)
+        H, (number, digest_ben, oid) = so.chot(run_id, seconds(C), int(seq), sha, moc)
+    except Exception as exc:
+        print(f"  parser chot: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    print(f"  parser chot: ben; run {run_id}; C {mark(float(C))}; H {H}; seq {number}; sha256 {digest_ben}; id {oid}; moc {digest(moc.encode())}", flush=True)
+    return 0
+def xac(C, run_id, slip, launch=None, fs=None, clock=None):
+    """`xac --C --run --bien-nhan`: `xac` and `xong` under one lock; `muon` when the mark was read back at or after H."""
+    try:
+        so, pinned = ledger(launch, fs, clock)
+        state, H, number, closing, after = so.xac(run_id, seconds(C), json.loads(slip))
+    except Late as exc:
+        print(f"  parser xac: muon; run {run_id}; C {C}; ly_do {exc}", flush=True)
+        return 1
+    except Exception as exc:
+        print(f"  parser xac: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    if state != "xong":
+        print(f"  parser xac: muon; run {run_id}; C {mark(float(C))}; H {H}", flush=True)
+        return 1
+    print(f"  parser xac: xong; run {run_id}; C {mark(float(C))}; H {H}; seq {number}; muc {number - 1}; xong {closing}; sau_dau {after}", flush=True)
+    return 0
+def ket(C, run_id, slip, launch=None, fs=None, clock=None):
+    """`ket --C --run --bien-nhan-cuoi`, called by W alone."""
+    try:
+        so, pinned = ledger(launch, fs, clock)
+        H, (number, sha, oid) = so.ket(run_id, seconds(C), json.loads(slip))
+    except Exception as exc:
+        print(f"  parser ket: tu-choi — {type(exc).__name__}: {exc}; run {run_id}", flush=True)
+        return 1
+    print(f"  parser ket: dat; run {run_id}; C {mark(float(C))}; H {H}; seq {number}; xong {number - 1}", flush=True)
+    return 0
+def tam_dung(run_id, launch=None, fs=None, clock=None):
+    """`tam-dung --run R`: always exit 0; the line says which of the three results it was."""
+    try:
+        so, pinned = ledger(launch, fs, clock)
+        state, detail = so.tam_dung(run_id)
+    except Exception as exc:
+        state, detail = "da-chan", f"{type(exc).__name__}: {exc}"
+    line = {"da-chan": f"parser tam-dung: da-chan; run {run_id}; ly_do {detail}", "khong-them": f"parser tam-dung: khong-them; run {run_id}", "suspended": f"parser tam-dung: suspended; run {run_id}; seq {detail}"}[state]
+    print(f"  {line}", flush=True)
+    return 0
+def cap(mode, candidate=None, launch=None, fs=None, observe=None):
+    """`cap --do` | `cap --ban <candidate record>`, by the operator. Neither reads H, C or D."""
+    try:
+        launch = Path(launch or lab())
+        config = json.loads(guarded(launch))
+        seen = (observe or profile)(config, None)
+        key = so_key(seen)
+        so = So(fs or NativeFs(approved_dir(config, launch) / f"so-{key}"), key)
+        if mode == "--do":
+            print(canon(so.cap_do()).decode(), flush=True)
+            return 0
+        branch, first, second = so.cap_ban(Path(candidate).read_bytes(), seen)
+    except Exception as exc:
+        print(f"  parser cap: {exc}", flush=True)
+        return 1
+    print(f"  parser cap: {branch}; operator {first}; xac {second}", flush=True)
+    return 0
 ACK = {"publisher.ack": -1}  # A withheld acknowledgment puts the revocation decision exactly at C-1 s, where the 750 ms window binds.
 CASES = {  # name: (fixture knobs, expected outcome, holds that only the forced stop may end; None is unchecked). Seconds; -1 holds until stopped.
     "timely": ({}, "published", []),
@@ -884,9 +1704,9 @@ def fixture(directory, payload=b'{"fixture": true}\n', lead=4.0, preclaim=False,
     cycle = Lifecycle(directory, **knobs)
     cycle.owned += [zone] if zone else []
     fine = cycle.ready(cutoff or now() + 5)
-    cutoff = cutoff or now() + (lead if fine else 5)
+    cutoff = cycle.cutoff = cutoff or now() + (lead if fine else 5)  # The fixture's own first cutoff request: the one place its lifecycle's cutoff is set.
     shown = cycle.publish(payload, cutoff) if fine else None
-    result = cycle.finish(cutoff)  # What publication confirmed on the way is shown only when the final outcome is that publication.
+    result = cycle.finish(cutoff, cutoff)  # What publication confirmed on the way is shown only when the final outcome is that publication.
     return dict(result, kind="fixture", shown=shown if result["outcome"] == "published" else None, zone=applied, mocked=sorted({"tamper", "quiesce", "uncontained", "stray"} & set(knobs)))
 def premise(knobs, expected, result):
     """The phase in which a matrix case lost its own precondition, or None when its measurement stands. A case concludes about confirmation, revocation or the 750 ms window only on a run that itself shows what the case is about: the seal answered inside C-3 s with identity and digest (unless the case holds the seal itself or expects no lifecycle at all); the single permit (unless the case exhausts the window before it); and every hold it keeps until stopped, found held by the witness when the forced stop began and free once that actor was gone. Without these the outcome label says nothing about time, whatever it reads: the case is red under the phase named here, its timing is not counted, and nothing is retried, extended or re-timed to make up for it."""
@@ -927,14 +1747,52 @@ def qualify(directory, once=False, tamper=None, cutoff=None, case=None):
             print(f"  red {name}: outcome {result['outcome']}, expected {expected}; held {result['held']}, expected {held}; precondition lost in phase: {fault}; first unfinished step: {unfinished(result)}", flush=True)
     print(json.dumps(dict(kind="fixture", platform=platform.platform(), build={name: digest(path.read_bytes()) for name in BUILD if (path := HERE / name).is_file()}, red=red)))
     return 1 if red else 0
-def main(command="", target="", *rest):
-    """run [wrapper arguments] | confirm <run ID> | qualify-fixture <new directory>. No argument, variable or record can move the pin or the grant."""
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+COMMANDS = {  # Options each ledger command takes, all required. Anything else on the line is a strange argument: RC 2.
+    "confirm": ("--C", "--run"), "chot": ("--C", "--run", "--seq", "--sha", "--moc"), "xac": ("--C", "--run", "--bien-nhan"),
+    "ket": ("--C", "--run", "--bien-nhan-cuoi"), "tam-dung": ("--run",),
+}
+def options(rest, known):
+    """Leading `--name value` pairs. None when a name is not known or lacks its value: `--D` among them is a strange argument."""
+    values, index = {}, 0
+    while index < len(rest) and rest[index].startswith("--"):
+        if rest[index] not in known or index + 1 >= len(rest) or rest[index] in values:
+            return None, rest
+        values[rest[index]] = rest[index + 1]
+        index += 2
+    return values, list(rest[index:])
+def main(command="", *rest):
+    """run --C <C> --run <run> [wrapper arguments] | confirm | chot | xac | ket | tam-dung | cap --do | cap --ban <record> | qualify-fixture <new directory>. No argument, variable or record can move the pin or the grant; D comes from launch.json only."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    target = rest[0] if rest else ""
     if command == "qualify-fixture":
-        return qualify(target, "--once" in rest, *(dict(zip(rest, rest[1:])).get(option) for option in ("--tamper", "--cutoff", "--case")))
-    if command == "confirm":
-        return confirm(target)
-    return actor(target) if command == "actor" else run([target, *rest] if target else []) if command == "run" else 2
+        tail = rest[1:]
+        return qualify(target, "--once" in tail, *(dict(zip(tail, tail[1:])).get(option) for option in ("--tamper", "--cutoff", "--case")))
+    if command == "actor":
+        return actor(target)
+    if command == "run":
+        values, forward = options(rest, ("--C", "--run"))
+        if values is None or "--D" in forward:
+            print(f"  parser admission: doi-so-la — {list(rest)}", flush=True)
+            return 2
+        return run(forward, C=values.get("--C"), run_id=values.get("--run"))
+    if command == "cap":
+        return cap(target, rest[1] if len(rest) > 1 else None) if target in ("--do", "--ban") and len(rest) == (2 if target == "--ban" else 1) else 2
+    if command in COMMANDS:
+        values, extra = options(rest, COMMANDS[command])
+        if values is None or extra or set(values) != set(COMMANDS[command]):
+            return 2
+        get = lambda name: values[name]
+        if command == "confirm":
+            return confirm(get("--C"), get("--run"))
+        if command == "chot":
+            return chot(get("--C"), get("--run"), get("--seq"), get("--sha"), get("--moc"))
+        if command == "xac":
+            return xac(get("--C"), get("--run"), get("--bien-nhan"))
+        if command == "ket":
+            return ket(get("--C"), get("--run"), get("--bien-nhan-cuoi"))
+        return tam_dung(get("--run"))
+    return 2
 
 if __name__ == "__main__":
     sys.exit(main(*sys.argv[1:]))

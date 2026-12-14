@@ -1,0 +1,14 @@
+{
+  "head": "6ca06bf17ddd74f291d365b0be0c12cb3f108146",
+  "run_id": "4d52e7735fa94f0bb02cb50a33b8041a",
+  "verdict": "approve",
+  "run_json_sha256": "cf753bc4fcc2bd5f25e601f5ad815eddf5bc1a05b6ab5ff7d6a75b39398980ea",
+  "stdout_sha256": "cebcc1db8ed2e38ac747509ea1c0250258be7d5d984245434c8abb57b74b06b0",
+  "originals": "ASUS isolated launcher run",
+  "p3": "https://github.com/ducthangho/tra-luat/pull/1691#issuecomment-7689500266",
+  "m7": "https://github.com/ducthangho/tra-luat/pull/1691#issuecomment-7689768650",
+  "m9": "https://github.com/ducthangho/tra-luat/actions/runs/49191185908",
+  "m9_audit_artifact": 16709758707,
+  "m9_audit_sha256": "aa374bd8a6b3038100ebaf17d932fbdaff119a65d5746ca0cbf8ac8e83ea0d18",
+  "windows": "not_required"
+}

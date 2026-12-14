@@ -1,0 +1,98 @@
+[
+  {
+    "path": "collector.stdout",
+    "original_sha256": "da0fa33f542a0614d0d5dc9ac1087e8936cb484c264b0ef62998cb162a71394c",
+    "archived_sha256": "376d8008deed2989fa060778a1d9ef75757ea1726c40bf85cd7e4bf3d3d00142",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "drift.json",
+    "original_sha256": "b8555914b978b69f7caa38c9b09ee23a43f41d5edfc8be6003db15f0ec0f1645",
+    "archived_sha256": "e4ac11faad1e1ca247f8f74608e573827cec1fd2f54fe38899bb6ae397d791ba",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "gate.stdout",
+    "original_sha256": "5707bbec9ff9c8f6f388580b43329bf740c866e5e897d23679fcd9908de60590",
+    "archived_sha256": "901491c9f49afde6dee0eba8e842d9dce52612527ec29904a2d2d6e7198d4a1a",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "lease-source.json",
+    "original_sha256": "8c9571d024a11ea609a226beaf1f4a2117db201b3b24af0af0007f1a6e5052d5",
+    "archived_sha256": "c9efa721078a182721ebd99d0ae3b16cc24bacaf571d624b6f07ebe02f66ed76",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "merge-git.json",
+    "original_sha256": "05a787b34ccf1368b02ca37dcc18931cad70568f4889af25aa11dc6b16649c16",
+    "archived_sha256": "c5e1c937500bea8304d96f2d68c12f98657fc7f4cc4c5c86a3753064f5d44660",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "merge-pr.json",
+    "original_sha256": "fff0d10e87f73490981a77ac9ca084ad1cc6bcd945f3350350ef0535375425b0",
+    "archived_sha256": "f8667a6f7b4952104cb87908e5a906dc192e8d6f6da2a5a7d8d9c3c7ff2ce8ab",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "nghiem-thu/N1-vh-dau-giet.stdout",
+    "original_sha256": "cbff61fd12636b687b11f7d6849399329698a97d6742ae3ae6e28d89b42e6d7e",
+    "archived_sha256": "06a95381630c0fe558be40e90126215628407038dce6df044f52cd9f24b6343c",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "nghiem-thu/N2-N6.json",
+    "original_sha256": "9b84513718b9442d48d02d1c796419977c532dffa95a0fef4108f4d855e780ab",
+    "archived_sha256": "76482bc1085f9551338c595fc41c382f58ba87357fdbd5bbc73aee9b2fafc0fc",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "nghiem-thu/N7.json",
+    "original_sha256": "1ae89c8b02e165b3029af4b21fc617400a866f8db9d2ea12ef13973820ab6d67",
+    "archived_sha256": "362df5a0ef4138b5e298ba7ba5ba3e9a77d3233ced1ed8c3333e764bdfc57735",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "pre-merge-review.json",
+    "original_sha256": "71eefc1822954089995eed00aa50e97631989dbf733ba25040fafe7cd78656a9",
+    "archived_sha256": "db02141577829f29b395239fff0ad776368ce50779a9b9fc7bbd4209af6de3e5",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "refs-before.json",
+    "original_sha256": "e9f3220eae23a182d85ec86daf065126103294c9118f98d6b08b3b69637262a7",
+    "archived_sha256": "1cbc99d41836e1bb4def6f918531960675a33efd14ec723834ae479758d10be1",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "refs-pre-merge.json",
+    "original_sha256": "6b00c0b44f41f3a75007ae89ec96dc47d5166345a1931a3fa3d1796c9541d706",
+    "archived_sha256": "8cc769d8c74eb329c94baae7d84a387971f76d30a7d552b03358d0ca71d4495e",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "spec-tip-delta.json",
+    "original_sha256": "7d7b5b76924575c61210c2c68df4396a5fb3963f34e5acc72fb0d2fdc51262c4",
+    "archived_sha256": "1cc1a1b4588164b8169c643ede6a956e87371967c9679182403fecf75f6341ee",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "workflow-definition.json",
+    "original_sha256": "3267ca6a26c053ed4659e1e305b5cc8b17aed71f1a5ebd22a1621ffa651d2d19",
+    "archived_sha256": "4e437b9a5f8080d22186dd497ab9794a229e279de58c2d2b3b0c0cbbd2ccc1fe",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "workflow-graphql.json",
+    "original_sha256": "ff546703f5207266de317c88a257616402bbaeffd369e4d27278610995212dbc",
+    "archived_sha256": "c730c46e54117597fbe08988c9a621b54b44ec9ed27f28f945fb5657f4cb639b",
+    "translation": "CRLF to LF; original remains on ASUS"
+  },
+  {
+    "path": "wp1689-ket-cuc-a3.json",
+    "original_sha256": "b9a862548f2118fb1381ceb58a57420307d3604aea46287d6ea69c7346b42e0e",
+    "archived_sha256": "0dad59cea46a7df798ff20217a3f8b9b0a70626d201d42dbecbff2133e2af48b",
+    "translation": "CRLF to LF; original remains on ASUS"
+  }
+]

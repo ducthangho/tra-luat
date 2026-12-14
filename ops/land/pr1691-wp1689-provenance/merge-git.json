@@ -1,0 +1,40 @@
+{
+  "sha": "4e9c47a1f094215efbc8882d0930ede64fb3ea28",
+  "node_id": "C_kwDOTNeRjdoAKDRlOWM0N2ExZjA5NDIxNWVmYmM4ODgyZDA5MzBlZGU2NGZiM2VhMjg",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/4e9c47a1f094215efbc8882d0930ede64fb3ea28",
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/4e9c47a1f094215efbc8882d0930ede64fb3ea28",
+  "author": {
+    "name": "ducthangho",
+    "email": "ducthangho@gmail.com",
+    "date": "2026-12-14T06:54:19Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-12-14T06:54:19Z"
+  },
+  "tree": {
+    "sha": "1f10c06b8cc7774927078b044d6967307b205288",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/1f10c06b8cc7774927078b044d6967307b205288"
+  },
+  "message": "Merge PR #1691 — WP #1689 r1: thêm ca cho sáu phản chứng CI provenance\n\nM7: https://github.com/ducthangho/tra-luat/pull/1691#issuecomment-7689768650\nHEAD đã duyệt: 6ca06bf17ddd74f291d365b0be0c12cb3f108146\nBASE tại lượt CI PR: cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92; master đã kiểm: c83e904cbdbd05127a7cf10db793c7f77e0739a7.\nDRIFT: 64 tệp; §5.1 kích hoạt 5 do .claude/dev/ci_dang_ky_test.py thay đổi. Bắt buộc hậu kiểm CI trên SHA tích hợp thực tế trước khi ghi landed.",
+  "parents": [
+    {
+      "sha": "c83e904cbdbd05127a7cf10db793c7f77e0739a7",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/c83e904cbdbd05127a7cf10db793c7f77e0739a7",
+      "html_url": "https://github.com/ducthangho/tra-luat/commit/c83e904cbdbd05127a7cf10db793c7f77e0739a7"
+    },
+    {
+      "sha": "6ca06bf17ddd74f291d365b0be0c12cb3f108146",
+      "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/6ca06bf17ddd74f291d365b0be0c12cb3f108146",
+      "html_url": "https://github.com/ducthangho/tra-luat/commit/6ca06bf17ddd74f291d365b0be0c12cb3f108146"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrH5KbCRC1aQ7uu5UhlAAAYlYQACKEXqsEfDkBgZRI1EFYjt67\nsolIoqg9bcaN9aeMCuKMqDAyJ2TgmR+jglPenGWHtK157jPFnM13YWPBI0EqKQNi\nCpUS+jOpCDB98eRktdKDsUNfluQAcPbvG7W179WRAXxlCsk7EqKZYj4KT9f4JFH3\n7VmppjvB7j6MP0KMRW/dQrHzlE8yg4pXvu/LBjmaP8/zXCMwzzZt7mfsJb/JlC4k\nMcwNySO8lQIyAW2xqpXyrxLnSXSGc2D+ITh0uIE+/DtsV7iufDd7EgzkStNWoqf7\njgVyIpVdtJxB707g1jTs5K8y75f8DdR+CslhtjAw1xGI26zoc14STCTXo5Qi14Su\n740ImHKu5I+S5fMR7feE2f2VNZ6Dt2wygLkDEKewZJEYWGNVJJu0P763DKfN5cGW\nlyy7ZVZB5/xNSrVoxLhWGnKjv4tphitk/dhhXTF9+QUEtxEqlvUwpSSLSuhtRG27\nFmsJ7u+wzWCTfhpVXSUwIPdtnWPpMfoWShM38APhu9Pxp9wNqpViZyIBUsvZRmmn\nFmU90M67S7BmkqAo1ALtqXrQjJZVW8W3Bp21dRXQkSPOIHQP/+zS5sWc8/5F/vhg\nGuSD3npp8MaxdwoFbY4PlA7toTQissaubnwaD1mmgjaC7rpyxo/MFAeRxSaHRQh5\nNpoHzVgPsPFtTsfROpHH\n=/93x\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 1f10c06b8cc7774927078b044d6967307b205288\nparent c83e904cbdbd05127a7cf10db793c7f77e0739a7\nparent 6ca06bf17ddd74f291d365b0be0c12cb3f108146\nauthor ducthangho <ducthangho@gmail.com> 1797231259 +0700\ncommitter GitHub <noreply@github.com> 1797231259 +0700\n\nMerge PR #1691 — WP #1689 r1: thêm ca cho sáu phản chứng CI provenance\n\nM7: https://github.com/ducthangho/tra-luat/pull/1691#issuecomment-7689768650\nHEAD đã duyệt: 6ca06bf17ddd74f291d365b0be0c12cb3f108146\nBASE tại lượt CI PR: cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92; master đã kiểm: c83e904cbdbd05127a7cf10db793c7f77e0739a7.\nDRIFT: 64 tệp; §5.1 kích hoạt 5 do .claude/dev/ci_dang_ky_test.py thay đổi. Bắt buộc hậu kiểm CI trên SHA tích hợp thực tế trước khi ghi landed.",
+    "verified_at": "2026-12-14T06:54:20Z"
+  }
+}

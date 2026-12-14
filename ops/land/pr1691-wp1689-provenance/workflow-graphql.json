@@ -1,0 +1,18 @@
+{
+  "data": {
+    "node": {
+      "databaseId": 49230759258,
+      "runAttempt": 1,
+      "event": "push",
+      "file": {
+        "path": ".github/workflows/ci.yml",
+        "repositoryFileUrl": "https://github.com/ducthangho/tra-luat/blob/4e9c47a1f094215efbc8882d0930ede64fb3ea28/.github/workflows/ci.yml"
+      },
+      "checkSuite": {
+        "commit": {
+          "oid": "4e9c47a1f094215efbc8882d0930ede64fb3ea28"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "ref": "refs/heads/ops/wp1689-spec-r1",
+  "pin": "f24d04871858272b3c8fb4c2c12a0715a9eec21d",
+  "tip": "868cf9fbba5f77b98af7394279c49df5ffdb3c91",
+  "changes": [
+    {
+      "sha": "a524eee5a5106af976153dc71474cede6b70bd89",
+      "filename": "ops/specs/wp1689/review/verdict_lop/dac_ta-1.json",
+      "status": "added",
+      "additions": 17,
+      "deletions": 0,
+      "changes": 17,
+      "blob_url": "https://github.com/ducthangho/tra-luat/blob/868cf9fbba5f77b98af7394279c49df5ffdb3c91/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fdac_ta-1.json",
+      "raw_url": "https://github.com/ducthangho/tra-luat/raw/868cf9fbba5f77b98af7394279c49df5ffdb3c91/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fdac_ta-1.json",
+      "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fdac_ta-1.json?ref=868cf9fbba5f77b98af7394279c49df5ffdb3c91",
+      "patch": "@@ -0,0 +1,17 @@\n+{\n+  \"schema\": \"verdict_lop.v1\",\n+  \"packet_id\": \"wp1689\",\n+  \"loai\": \"dac_ta\",\n+  \"luot\": 1,\n+  \"doi_tuong\": \"f0e198b0a85a4d2744406e1dee0af4f2fdde85539e8089a8b872515755e678d7\",\n+  \"luc\": \"2026-12-13T01:48:36Z\",\n+  \"reviewer\": {\n+    \"provider\": \"openai\",\n+    \"model_family\": \"codex\"\n+  },\n+  \"nguon\": \"https://github.com/ducthangho/tra-luat/pull/1690#issuecomment-7663898111\",\n+  \"ket_luan\": \"approve\",\n+  \"findings\": [],\n+  \"bang_lop\": [],\n+  \"doi_chieu\": []\n+}"
+    },
+    {
+      "sha": "2f93969f23eeb23cd4aa4d09268efb9963e0a535",
+      "filename": "ops/specs/wp1689/review/verdict_lop/ma-1.json",
+      "status": "added",
+      "additions": 115,
+      "deletions": 0,
+      "changes": 115,
+      "blob_url": "https://github.com/ducthangho/tra-luat/blob/868cf9fbba5f77b98af7394279c49df5ffdb3c91/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fma-1.json",
+      "raw_url": "https://github.com/ducthangho/tra-luat/raw/868cf9fbba5f77b98af7394279c49df5ffdb3c91/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fma-1.json",
+      "contents_url": "https://api.github.com/repos/ducthangho/tra-luat/contents/ops%2Fspecs%2Fwp1689%2Freview%2Fverdict_lop%2Fma-1.json?ref=868cf9fbba5f77b98af7394279c49df5ffdb3c91",
+      "patch": "@@ -0,0 +1,115 @@\n+{\n+  \"schema\": \"verdict_lop.v1\",\n+  \"packet_id\": \"wp1689\",\n+  \"loai\": \"ma\",\n+  \"luot\": 1,\n+  \"doi_tuong\": \"6ca06bf17ddd74f291d365b0be0c12cb3f108146\",\n+  \"luc\": \"2026-12-13T03:41:51Z\",\n+  \"reviewer\": {\n+    \"provider\": \"openai_codex\",\n+    \"model_family\": \"gpt-6\"\n+  },\n+  \"nguon\": \"VERDICT.md\",\n+  \"ket_luan\": \"approve\",\n+  \"findings\": [\n+    {\n+      \"id\": \"WP1689-R1-F1\",\n+      \"class_slug\": \"bien-payload-khong-neo\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F2\",\n+      \"class_slug\": \"bien-payload-khong-neo\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F3\",\n+      \"class_slug\": \"dot-bien-bi-chot-khac-che\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F4\",\n+      \"class_slug\": \"phep-kiem-buoc-thieu-quan-sat-dau-ra\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F5\",\n+      \"class_slug\": \"song-sinh-khong-kiem-ngu-canh\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F6\",\n+      \"class_slug\": \"song-sinh-khong-kiem-ngu-canh\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F7\",\n+      \"class_slug\": \"thu-tu-uu-tien-d9-thieu-doi-chung\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F8\",\n+      \"class_slug\": \"conclusion-khong-chung-minh-rc\",\n+      \"muc\": \"P3\"\n+    },\n+    {\n+      \"id\": \"WP1689-R1-F9\",\n+      \"class_slug\": \"conclusion-khong-chung-minh-rc\",\n+      \"muc\": \"P3\"\n+    }\n+  ],\n+  \"bang_lop\": [\n+    {\n+      \"class_slug\": \"bien-payload-khong-neo\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F1\",\n+        \"WP1689-R1-F2\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    },\n+    {\n+      \"class_slug\": \"dot-bien-bi-chot-khac-che\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F3\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    },\n+    {\n+      \"class_slug\": \"phep-kiem-buoc-thieu-quan-sat-dau-ra\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F4\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    },\n+    {\n+      \"class_slug\": \"song-sinh-khong-kiem-ngu-canh\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F5\",\n+        \"WP1689-R1-F6\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    },\n+    {\n+      \"class_slug\": \"thu-tu-uu-tien-d9-thieu-doi-chung\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F7\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    },\n+    {\n+      \"class_slug\": \"conclusion-khong-chung-minh-rc\",\n+      \"finding_ids\": [\n+        \"WP1689-R1-F8\",\n+        \"WP1689-R1-F9\"\n+      ],\n+      \"trang_thai\": \"mo\",\n+      \"muc_cao_nhat_con_mo\": \"P3\"\n+    }\n+  ],\n+  \"doi_chieu\": []\n+}"
+    }
+  ]
+}

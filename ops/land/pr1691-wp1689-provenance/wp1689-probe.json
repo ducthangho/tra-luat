@@ -1,0 +1,1 @@
+{"job": 151454885853, "command": "python .claude/dev/ci_dang_ky_test.py --chay", "marker": "2026-12-14T07:57:27.0585205Z CI_DANG_KY ops/ci_provenance_test.py: ĐẠT rc=0", "log_sha256": "eb61cabc5fb1fa90f6454cc9ee213724d05a7f834440dcde6d5cc17aecc06eb0", "cases": 120, "mutants": 644}

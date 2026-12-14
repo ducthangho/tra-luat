@@ -1,0 +1,39 @@
+{
+  "head": "4e9c47a1f094215efbc8882d0930ede64fb3ea28",
+  "base": "cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92",
+  "spec": "f24d04871858272b3c8fb4c2c12a0715a9eec21d",
+  "six_cases": [
+    "c115_wp1689_f1_tep_va_bam",
+    "c116_wp1689_f2_dong_cli",
+    "c117_wp1689_f3_byte_tep",
+    "c118_wp1689_f4_song_sinh_tron",
+    "c119_wp1689_f5_ngoai_danh_sach_va_job_loi",
+    "c120_wp1689_f6_suy_rc_khi_ghep_hong"
+  ],
+  "mutants": [
+    "VH_X1_blank_null",
+    "VH_X1_empty_error_hash",
+    "VH_X2_stdout_attempt",
+    "VH_X2_stdout_never_du",
+    "VH_X2_stdout_duplicate",
+    "VH_X3_equal_length_a",
+    "VH_X3_equal_length_b",
+    "VH_X4_drop_job_timeout",
+    "VH_X4_drop_other_job",
+    "VH_X4_drop_root_permissions",
+    "VH_X5_tier1_vs_3",
+    "VH_X6_guess_on_regroup_failure"
+  ],
+  "F3": [
+    [
+      "c117.1",
+      "(166, '85466f1aef50ab14')"
+    ],
+    [
+      "c117.1",
+      "(166, '811d8fc0c0785dd7')"
+    ]
+  ],
+  "N2": "passed",
+  "N6": "passed"
+}

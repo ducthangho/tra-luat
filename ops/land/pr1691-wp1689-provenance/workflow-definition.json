@@ -1,0 +1,10 @@
+{
+  "repo": "ducthangho/tra-luat",
+  "run": 49230759258,
+  "attempt": 1,
+  "definition_oid": "4e9c47a1f094215efbc8882d0930ede64fb3ea28",
+  "blob": "45f4671a5ac6ebb7cb3802add8c543589e06db04",
+  "sha256": "363961cf91b474feac65dba28e952747db72474821647ebdf9cbd5025821f4d9",
+  "path": ".github/workflows/ci.yml",
+  "repositoryFileUrl": "https://github.com/ducthangho/tra-luat/blob/4e9c47a1f094215efbc8882d0930ede64fb3ea28/.github/workflows/ci.yml"
+}

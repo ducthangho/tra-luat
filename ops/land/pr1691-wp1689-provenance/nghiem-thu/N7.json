@@ -1,0 +1,140 @@
+{
+  "base": "cabcfffeb99c25bfeb84e0bb2eed031b98f0bd92",
+  "spec": "f24d04871858272b3c8fb4c2c12a0715a9eec21d",
+  "N7": "passed",
+  "survived": 10,
+  "killed": 2,
+  "results": [
+    {
+      "counterexample": "F1/blank_null",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F1/empty_error_hash",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F2/stdout_attempt",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F2/stdout_never_du",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F2/stdout_duplicate",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F3/equal_length_a",
+      "old_cases": 22,
+      "killed": true,
+      "first_signal": "thuc=166 [c93.3]",
+      "kill_cases": [
+        "c93_vh_duong",
+        "c98_vh_nhom_con",
+        "c100_vh_ket_luan",
+        "c103_vh_thieu_dau_duong",
+        "c111_vh_bien_buoc_ke"
+      ],
+      "rc": 0,
+      "stdout_sha256": "fa32cc106b70e2abe5f90d8b80d6c0511d49b7a45c9b04f0bae86c2ae0641897",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F3/equal_length_b",
+      "old_cases": 22,
+      "killed": true,
+      "first_signal": "thuc=166 [c93.3]",
+      "kill_cases": [
+        "c93_vh_duong",
+        "c98_vh_nhom_con",
+        "c100_vh_ket_luan",
+        "c111_vh_bien_buoc_ke"
+      ],
+      "rc": 0,
+      "stdout_sha256": "3fb67ea3e215e1492526b9fafa652a2872e1dd78805ea2cb3e40e4e288815b1c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F4/drop_job_timeout",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F4/drop_other_job",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F4/drop_root_permissions",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F5/tier1_vs_3",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "counterexample": "F6/guess_on_regroup_failure",
+      "old_cases": 22,
+      "killed": false,
+      "first_signal": null,
+      "kill_cases": [],
+      "rc": 0,
+      "stdout_sha256": "958f2ee01f082c85715ae47e5faa38960c7bdf70a358493c4514a6dc8588f226",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

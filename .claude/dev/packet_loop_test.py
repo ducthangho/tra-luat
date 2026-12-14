@@ -1792,6 +1792,10 @@ def _kich_ban_in(c: Ctx, codepage: str):
     # #770: `kiem-gate` in "gate XANH trên …" lúc THÀNH CÔNG — chốt PHỦ dưới đã bắt nó.
     cr = c.tmp / f"cp{codepage}-check-runs.json"
     cr.write_text(json.dumps({"total_count": 1, "check_runs": [_kg_run(1, name="cổng-đủ")]}), encoding="utf-8")
+    # #1687: `kiem-verdict` in "kiem-verdict HỢP LỆ …" lúc THÀNH CÔNG — cần biên nhận lượt 1 hợp lệ
+    # (dùng lại `_kv`), đầu vào JSON UTF-8; thiếu tệp thì chỉ đo nhầm đường thất bại (stderr).
+    kv = c.tmp / f"cp{codepage}-kiem-verdict.json"
+    kv.write_bytes(json.dumps(_kv(1), ensure_ascii=False).encode("utf-8"))
 
     buoc = [
         (["where"], None),
@@ -1829,6 +1833,7 @@ def _kich_ban_in(c: Ctx, codepage: str):
         (["bien-nhan", "--root", r_bn, "--packet", "249"], None),
         (["kiem-gate", "--head", _KG_HEAD, "--check-runs", cr, "--bat-buoc", "cổng-đủ",
           "--check-suite", _KG_SUITE], None),
+        (["kiem-verdict", kv], None),
         # #338: cả hai lệnh in tiếng Việt CÓ DẤU lúc thành công. `ghi-uy-quyen` in "đã ghi
         # KHAI BÁO…", `doi-chieu-uy-quyen` in "CÓ khai báo"/"KHÔNG khai báo". Console máy
         # Việt là cp1258, nên thiếu phủ ở đây là để nguyên đúng cái bẫy mà chốt này sinh ra

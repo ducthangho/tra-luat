@@ -19,8 +19,8 @@ recorder_ghi_chu: 'Phien executor tu ghi lease theo loi chu kho ("Toi dong y duy
 executor_session: session_015GtxrZCgKfxHYynpDrR8E2
 leased_at_utc: '2026-12-13T02:53:18Z'
 heartbeat_at: '2026-12-13T02:53:18Z'
-lease_until: '2026-12-16T03:00:00Z'
-lease_expires_at_utc: '2026-12-16T03:00:00Z'
+lease_until: '2026-12-14T08:11:13Z'
+lease_expires_at_utc: '2026-12-14T08:11:13Z'
 role: executor
 provider: claude
 executor: claude
@@ -81,3 +81,9 @@ prohibited_actions:
 - workflow_dispatch
 - sua_ci_yml
 land_authority_note: 'chu kho duyet SHA cu the truoc merge (E5); khong tu merge'
+thu_hoi_bang_rut_han:
+  han_cu_utc: '2026-12-16T03:00:00Z'
+  han_moi_utc: '2026-12-14T08:11:13Z'
+  ly_do: 'PR #1691 merged and exact-master CI 49230759258/1 passed. WP1689 completion under owner M7.'
+  chi_thi: 'https://github.com/ducthangho/tra-luat/pull/1691#issuecomment-7689768650'
+  nguoi_rut: 'Codex land operator recording the repository owner instruction'

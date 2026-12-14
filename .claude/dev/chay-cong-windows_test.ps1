@@ -2380,6 +2380,7 @@ Ca 't73 dong settling theo grammar cu => DO, khong confirm' {
     Doi-ChuoiGia $r 't73' 'ĐỎ' 'run' $true 'suspended' 'chan' 'settling_lech'
 }
 Ca 't76 thu hoi o 80 s, settling in H 90 => DAT; cutoff gui di 90 s' {
+    . (Nap-ChuoiW)
     $r = Kiem-ChuoiGia @{ H = '90.000000' }
     Doi-ChuoiGia $r 't76' 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
     $f = 1000000.0

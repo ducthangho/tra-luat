@@ -1,0 +1,57 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1720
+packet_id: wp1720
+revision: 2
+generation: 2
+lease_id: wp1720-r2-g2-claude
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1720#issuecomment-7722454392
+lease_until: '2026-12-15T04:18:34Z'
+lease_expires_at_utc: '2026-12-15T04:18:34Z'
+role: executor
+provider: anthropic_claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+executor_host: ASUS-LAPTOP
+executor_checkout: D:/tl-win/wp1720-readonly-cde2b57d/repo
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+assurance_target: human_audited
+spec_path: ops/specs/wp1720-r2.md
+spec_ref: refs/heads/ops/wp1720-spec-r2
+spec_hash: 6a8405d3b85b97a339ae4694cbfda57f934d2a99ccb776e69a205b8c01c1f31a
+spec_sha256_required: 6a8405d3b85b97a339ae4694cbfda57f934d2a99ccb776e69a205b8c01c1f31a
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/1722
+prompt_path: ops/specs/wp1720-r2.md
+prompt_sha256_required: 6a8405d3b85b97a339ae4694cbfda57f934d2a99ccb776e69a205b8c01c1f31a
+branch: agent/wp1720-r2-g2-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 1e35948e6438d1b244da3c3d703e872fa762e113
+start_from_sha: 1e35948e6438d1b244da3c3d703e872fa762e113
+start_from_tree: 28ef4211d71dc266bcf3ac69696cc657a0f05d6b
+reviewed_sha_required: 1e35948e6438d1b244da3c3d703e872fa762e113
+windows: required
+write_set:
+- ops/cai_actionlint.sh
+- ops/lease_publish_test.py
+effective_write_set:
+- ops/cai_actionlint.sh
+- ops/lease_publish_test.py
+budget:
+  executor_calls_generation: 2
+  code_push: 1
+uy_quyen_merge: false
+mission_issue: 1722
+mission_revision: 2
+mission_plan_hash: 9bdb6f0ae2fcedb1c25496fdce5895f0f4db345450acd595277c11e206684426
+thay_the_cho:
+- wp1720-r2-g1-claude

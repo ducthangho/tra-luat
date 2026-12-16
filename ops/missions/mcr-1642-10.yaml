@@ -1,0 +1,77 @@
+schema_version: 1
+change_request_id: mcr-1642-10
+mission_issue: 1642
+requested_by: ducthangho
+request_source: 'Owner instruction relayed in chat to update the fixture after #1730 landed.'
+reason: 'The earlier #1639 launcher blob conflicts with the merged #1730 fixture at four regions; canonical policy and schema
+  required before grant are still missing on the default branch.'
+proposed_changes:
+- 'Take the merged exported sleep function, r1674 and its controls as the launcher foundation. Add compatible selection/argv/setup/trap
+  evidence from #1639.'
+- 'Preserve #1623 admission and platform behavior, the Mission base, two paths, downstream dependency, six packets and all existing
+  budgets.'
+- Require a zero-conflict per-file three-way comparison and affected-behavior checks on the actual candidate and eventual integration
+  tree.
+- Permit the exact, temporary null-policy descriptor for wp1693 r2/g2 only after explicit approval.
+affected_packets:
+- wp1693
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 12
+proposed_revision: 13
+superseded_draft_not_installed: 7cef6a8895f116aea2a8ebe92a970d2957c991b5
+old_plan_hash: c4862f6bdefd2e32c324a7bb231a2215047d61e2e9bbdda66079fb29a968570f
+new_plan_hash: d41eece4096d600907d17e9b21c94c7c742f61201d6bf8966aea7c4012dd9ffc
+previous_spec_sha256: 9b66d6b6dbc341b76b39284be5d7812239e922f05a73651708d18635bb02985c
+new_spec_sha256: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+transition:
+  spec_revision:
+  - 1
+  - 2
+  generation:
+  - 1
+  - 2
+  existing_writer_leases: 0
+  existing_writer_invocations: 0
+scope_exception:
+  owner: ducthangho
+  reason: 'ADR-0032 canonical policy and schema are absent on default branch at 72800e38f73d28998c02a860fc24a91a56ec9ddd; pending
+    #90'
+  applies_to: wp1693 r2/g2 only, once separately approved
+  expires_at: '2026-12-23T01:30:00Z'
+  expires_earlier_if: first appearance of either canonical file; change of scope, checks, governing rule or acceptance; g2 completion
+    or revocation
+  change_policy_sha: null
+  effective_write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  required_checks:
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  land_obligations:
+  - exact integration tree and provenance when applicable
+  - Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+    bytes.
+  effective_review_class: sensitive
+budget_change: 0
+other_packet_records_unchanged: true
+public_metadata_ref: refs/heads/ops/ban-giao-r2-mcr-10-post1730
+files_for_publication:
+- ops/missions/mcr-1642-10.yaml
+- ops/missions/mission-1642-r13.yaml
+- ops/specs/wp1693-r2.md
+receipt_issues:
+- 1642
+- 1693
+no_product_publication_authority: true

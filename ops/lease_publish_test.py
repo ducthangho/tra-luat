@@ -3590,6 +3590,81 @@ exec "$bash_that" "$wrapper"
         bang(rc == 23 and marker_rc.exists(),
              f"wrapper nuốt rc selftest: chờ 23, được {rc}, marker={marker_rc.exists()}:\n"
              f"{ra.strip()[:400]}")
+
+        if os.name == "nt":
+            # Chỉ cô lập PATH của tiến trình fixture. Không thay PATH máy hoặc
+            # thay extractor bằng stub; nếu thiếu công cụ sau khi lọc thì ca đỏ.
+            lenh_zip = r"""set -euo pipefail
+installer="$1"
+tool_path="$2"
+kiem=(pwsh od cut cp mkdir chmod cygpath tar)
+if command -v sha256sum >/dev/null 2>&1; then
+    kiem+=(sha256sum)
+else
+    kiem+=(shasum)
+fi
+declare -A goc=()
+for tool in "${kiem[@]}"; do
+    goc[$tool]="$(type -P "$tool")" || { printf 'T40: thieu %s truoc khi loc PATH\n' "$tool" >&2; exit 91; }
+done
+installer="$("${goc[cygpath]}" -u "$installer")"
+tool_path="$("${goc[cygpath]}" -u "$tool_path")"
+"${goc[mkdir]}" -p "$tool_path"
+IFS=: read -ra cac_muc <<< "$PATH"
+giu=()
+for d in "${cac_muc[@]}"; do
+    [[ -n "$d" && ! -x "$d/unzip" && ! -x "$d/unzip.exe" ]] || continue
+    giu+=("$d")
+done
+PATH="$(IFS=:; printf '%s' "${giu[*]}")"
+for tool in "${kiem[@]}"; do
+    # Khi unzip cung nam trong thu muc cua tool, giu dung executable ban dau
+    # bang shim o thu muc rieng cua ca test; khong doi Git Bash hay PATH cua may.
+    if [[ "$(type -P "$tool" || true)" != "${goc[$tool]}" ]]; then
+        printf '#!/usr/bin/bash\nexec %q "$@"\n' "${goc[$tool]}" > "$tool_path/$tool"
+        "${goc[chmod]}" +x "$tool_path/$tool"
+    fi
+done
+export PATH="$tool_path:$PATH"
+hash -r
+if command -v unzip >/dev/null 2>&1; then exit 90; fi
+printf 'T40: unzip absent\n' >&2
+for tool in "${kiem[@]}"; do
+    resolved="$(type -P "$tool")" || { printf 'T40: mat %s sau khi loc PATH\n' "$tool" >&2; exit 91; }
+    printf 'T40: tool=%s native=%s resolved=%s\n' "$tool" "${goc[$tool]}" "$resolved" >&2
+done
+exec "$BASH" "$installer"
+"""
+            goi_cat = goc / "goi-cat.zip"
+            goi_cat.write_bytes(goi_dung.read_bytes()[:8])
+            for nhan, goi, bam, mong in (
+                ("duong", goi_dung, _bam_tep(goi_dung), 0),
+                ("cat", goi_cat, _bam_tep(goi_cat), 5),
+                ("hash", goi_dung, "0" * 64, 9),
+            ):
+                dich = goc / f"zip {nhan} co dau cach"
+                path_out = goc / f"github-path-{nhan}"
+                mt = dict(mt_goc, AL_DICH=str(dich), AL_GOI=str(goi),
+                          AL_SHA256=bam, GITHUB_PATH=str(path_out))
+                tool_path = goc / f"tool PATH {nhan}"
+                r = subprocess.run([bash, "-c", lenh_zip, "wp1720", str(ops / installer.name), str(tool_path)],
+                                   cwd=goc, env=mt, timeout=180, capture_output=True, text=True)
+                bang(r.returncode == mong,
+                     f"WP1720 {nhan}: chờ rc={mong}, được {r.returncode}: {r.stderr!r}")
+                bin_cai = dich / "actionlint.exe"
+                chon = "Expand-Archive OK"
+                if mong == 0:
+                    bang(r.stderr.count(chon) == 1 and f"version={VER}" in r.stderr
+                         and _bam_tep(bin_cai) == _bam_tep(actionlint_portable)
+                         and path_out.read_text(encoding="utf-8").splitlines() == [str(dich)],
+                         f"WP1720 {nhan}: thiếu bằng chứng extractor/version/PATH đúng")
+                else:
+                    bang(not bin_cai.exists() and not path_out.exists() and chon not in r.stderr,
+                         f"WP1720 {nhan}: lượt đỏ không được công bố binary/PATH")
+                    if mong == 5:
+                        bang("giai nen zip bang PowerShell that bai" in r.stderr,
+                             "ZIP cắt cụt phải đỏ tại extractor PowerShell")
+
 # `t42` ĐÃ BỊ GỠ ở lượt vá thứ hai — có chủ đích, không phải quên. Nó khẳng định "docstring
 # của `t34` có chứa chuỗi X", tức MỘT LỜI KHAI VỀ MỘT LỜI KHAI. Ba lượt liên tiếp cho cùng một
 # hình dạng lỗi: cross-review 1 tìm được đột biến nới regex mà nó không bắt; bản vá cho nó lại

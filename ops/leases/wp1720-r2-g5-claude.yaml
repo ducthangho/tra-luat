@@ -58,3 +58,4 @@ thay_the_cho:
 leased_at_utc: '2026-12-16T01:16:59Z'
 # Holder wp1720-r2-local-claude, clone độc lập mount tại /holder. Dispatcher duy nhất push.
 # I2 trước 2026-12-16T02:01:59Z. Tối đa 90 phút/run và trong hạn lease.
+da_bi_thay_the: wp1720-r2-g6-claude

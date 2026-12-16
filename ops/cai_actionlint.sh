@@ -195,14 +195,27 @@ if [ "$TEN_GOI" != "$AL_DICH/$GOI_CUC_BO" ]; then
   cp "$TEN_GOI" "$AL_DICH/$GOI_CUC_BO" || loi 5 "khong chep duoc goi vao '$AL_DICH'"
 fi
 
-# Chon bo giai nen theo LOAI DA DO TU NOI DUNG, khong theo nen hay ten tep. `unzip`
-# khong co san trong Git Bash, nen co duong lui sang `tar`.
+BO_GIAI_NEN=""
+# Chon bo giai nen theo LOAI DA DO TU NOI DUNG, khong theo ten tep. `unzip`
+# thuong khong co trong Git Bash. Windows dung bo doc ZIP cua PowerShell 7;
+# khong doan `tar` tren PATH biet ZIP. Cac nen khac giu duong lui cu.
 case "$LOAI_GOI" in
   zip)
     if command -v unzip >/dev/null 2>&1; then
       ( cd "$AL_DICH" && unzip -q -o "$GOI_CUC_BO" ) || loi 5 "giai nen zip that bai"
     else
-      ( cd "$AL_DICH" && tar -xf "$GOI_CUC_BO" ) || loi 5 "giai nen zip bang tar that bai"
+      case "$NEN" in
+        Windows|Windows_NT|MINGW*|MSYS*|CYGWIN*)
+          BO_GIAI_NEN="$(command -v pwsh)" || loi 5 "khong tim thay pwsh de giai nen zip"
+          # cd trong Bash, de PowerShell lay duong dan native cua tien trinh.
+          # Ten ZIP co dinh do ta dat; khong ghep duong dan dau vao vao ma PowerShell.
+          ( cd "$AL_DICH" && "$BO_GIAI_NEN" -NoLogo -NoProfile -NonInteractive \
+            -Command '$ErrorActionPreference = "Stop"; Microsoft.PowerShell.Archive\Expand-Archive -LiteralPath "goi_giai_nen.zip" -DestinationPath "." -Force' \
+          ) >&2 || loi 5 "giai nen zip bang PowerShell that bai"
+          printf 'cai_actionlint: unzip khong co; pwsh=%s Expand-Archive OK\n' "$BO_GIAI_NEN" >&2 ;;
+        *)
+          ( cd "$AL_DICH" && tar -xf "$GOI_CUC_BO" ) || loi 5 "giai nen zip bang tar that bai" ;;
+      esac
     fi ;;
   tar.gz) ( cd "$AL_DICH" && tar -xzf "$GOI_CUC_BO" ) || loi 5 "giai nen tar that bai" ;;
 esac
@@ -222,6 +235,9 @@ RA="$("$BIN" --version 2>/dev/null)" || loi 6 "'$BIN' khong chay duoc (\`--versi
 DONG1="${RA%%$'\n'*}"; DONG1="${DONG1//$'\r'/}"
 [ "$DONG1" = "$AL_VER" ] \
   || loi 7 "cai xong nhung KHONG khop ban ghim: doi '$AL_VER', binary khai '$DONG1'"
+if [ -n "${BO_GIAI_NEN:-}" ]; then
+  printf 'cai_actionlint: version=%s binary=%s PATH_dich=%s\n' "$DONG1" "$BIN" "$AL_DICH" >&2
+fi
 
 [ -n "${GITHUB_PATH:-}" ] && printf '%s\n' "$AL_DICH" >> "$GITHUB_PATH"
 printf '%s\n' "$AL_DICH"

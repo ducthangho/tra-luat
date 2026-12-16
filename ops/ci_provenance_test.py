@@ -16,6 +16,9 @@ import inspect
 from pathlib import Path
 from unittest import mock
 
+import functools
+import py_compile
+
 import yaml
 
 sys.dont_write_bytecode = True
@@ -145,13 +148,34 @@ class RestGia:
         trang = [] if hong == "rong" and tr > 1 else ds[:n] if hong == "lap" and tr > 1 else ds[(tr - 1) * n:tr * n]
         return 200, json.dumps({"total_count": tong, khoa: trang}).encode()
 
+@functools.lru_cache(maxsize=8)
+def bytecode_so_tam(nguon):
+    """Compile only identical fixture bytes once per interpreter. Each import still gets a fresh module."""
+    with tempfile.TemporaryDirectory(prefix="cip_compile_") as thu:
+        path = Path(thu) / "ci_dang_ky_test.py"
+        path.write_bytes(nguon)
+        pyc = py_compile.compile(str(path), dfile=path.name, doraise=True,
+                                 invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+        return Path(pyc).read_bytes()
+
+
 @contextlib.contextmanager
 def moi_tam(them=None):
     """Bản sao TẠM của sổ đăng ký THẬT, nối thêm mục `MOI` lúc chạy — công cụ phải thấy nó qua import, không qua bảng chép."""
     with tempfile.TemporaryDirectory(prefix="cip_moi_") as thu:
         p = Path(thu) / "ci_dang_ky_test.py"
-        p.write_text(CI_DANG_KY.read_text(encoding="utf-8") + "".join(f"\nMOI[{k!r}] = {v!r}\n" for k, v in (them or {}).items()),
-                     encoding="utf-8")
+        # Les données propres à chaque scénario restent dans son répertoire privé.
+        p.with_suffix(".moi").write_text(repr(them or {}), encoding="utf-8")
+        ajout = """
+from ast import literal_eval as _lire_fixture
+from pathlib import Path as _CheminFixture
+for _k, _v in _lire_fixture(_CheminFixture(__file__).with_suffix('.moi').read_text(encoding='utf-8')).items():
+    MOI[_k] = _v
+"""
+        p.write_text(CI_DANG_KY.read_text(encoding="utf-8") + ajout, encoding="utf-8")
+        pyc = Path(importlib.util.cache_from_source(str(p)))
+        pyc.parent.mkdir()
+        pyc.write_bytes(bytecode_so_tam(p.read_bytes()))
         yield p
 
 def chay(cap, run=None, attempt=1, git=GIT, loi=None, them=None, sua=None, arts=(), hong_trang=None, than_run=None, wf=None, doi=()):

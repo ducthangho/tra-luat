@@ -196,13 +196,19 @@ if [ "$TEN_GOI" != "$AL_DICH/$GOI_CUC_BO" ]; then
 fi
 
 # Chon bo giai nen theo LOAI DA DO TU NOI DUNG, khong theo nen hay ten tep. `unzip`
-# khong co san trong Git Bash, nen co duong lui sang `tar`.
+# co the vang trong Git Bash. GNU tar tren PATH khong doc duoc ZIP; bsdtar cua Windows doc duoc.
 case "$LOAI_GOI" in
   zip)
     if command -v unzip >/dev/null 2>&1; then
       ( cd "$AL_DICH" && unzip -q -o "$GOI_CUC_BO" ) || loi 5 "giai nen zip that bai"
     else
-      ( cd "$AL_DICH" && tar -xf "$GOI_CUC_BO" ) || loi 5 "giai nen zip bang tar that bai"
+      TAR_ZIP=tar
+      WINDOWS_ROOT="${SYSTEMROOT:-${SystemRoot:-}}"
+      if [ -n "$WINDOWS_ROOT" ] && command -v cygpath >/dev/null 2>&1; then
+        TAR_WINDOWS="$(cygpath -u "$WINDOWS_ROOT")/System32/tar.exe"
+        [ ! -x "$TAR_WINDOWS" ] || TAR_ZIP="$TAR_WINDOWS"
+      fi
+      ( cd "$AL_DICH" && "$TAR_ZIP" -xf "$GOI_CUC_BO" ) || loi 5 "giai nen zip bang tar that bai"
     fi ;;
   tar.gz) ( cd "$AL_DICH" && tar -xzf "$GOI_CUC_BO" ) || loi 5 "giai nen tar that bai" ;;
 esac

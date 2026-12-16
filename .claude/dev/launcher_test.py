@@ -11884,7 +11884,7 @@ def r1479_khong_phai_apt_khong_thu_lai():
 
 # wp1547 (CAI-SHELLCHECK-WIN-TAT-DINH r1, ops/specs/wp1547.md §3): choco giả trong `dau/` (đầu PATH) đếm lượt, in
 # `CHOCO-LUOT-<k>` ra stdout, và chỉ từ lượt `shim_tu` mới đặt `rg` tốt vào `shim/`. `rg` trần ở `dau/` HỎNG ⇒ bộ chọn
-# chỉ DAT khi `shim/rg` có. `sleep` giả chỉ ghi đối số. Trả (process, GITHUB_PATH, thư mục shim, nhật ký sleep).
+# chỉ DAT khi `shim/rg` có. Hai stub ghi số đối số và từng đối số của mỗi lượt.
 def _r1547_bo_thu_muc_co_rg(path):
     """wp1547 W1: bỏ mọi mục PATH có `rg` chạy được (rg, rg.exe, rg.cmd, rg.bat). Trên Windows, tra PATHEXT bỏ qua
     `dau/rg` (không đuôi) nên `rg.exe` thật của máy làm tên trần ĐẠT và sân thử mất cô lập."""
@@ -11915,19 +11915,106 @@ def _r1547_mong(duong):
     return p.stdout.strip()
 
 
+def _r1547_khoi_dong(s, dau, du_phong):
+    """Đặt PATH sau khi Git Bash khởi động, trong chính shell chạy installer."""
+    khoi_dong = s / "r1547-init.sh"
+    q = shlex.quote
+    khoi_dong.write_text(f"""_r1547_dau="$(cygpath -u -- {q(dau.as_posix())})" || return 86
+_r1547_du_phong="$(cygpath -u -- {q(du_phong.as_posix())})" || return 86
+_r1547_nhat_ky="$(cygpath -u -- {q((s / 'stub-path.log').as_posix())})" || return 86
+[[ -d "$_r1547_dau" && -d "$_r1547_du_phong" && -n "$_r1547_nhat_ky" ]] || return 86
+export PATH="$_r1547_dau:$_r1547_du_phong:$PATH"
+_r1547_kiem_stubs() {{
+    local ngu_canh="$1" ten thay tep_mong mong chuan
+    hash -r
+    for ten in choco sleep; do
+        thay="$(command -v "$ten")"
+        tep_mong="$_r1547_dau/$ten"
+        if [[ "$thay" != /* || ! -f "$thay" || ! -f "$tep_mong" ]] ||
+           ! mong="$(cygpath -aml -- "$tep_mong")" || ! chuan="$(cygpath -aml -- "$thay")" ||
+           [[ -z "$mong" || -z "$chuan" || "${{chuan,,}}" != "${{mong,,}}" ]]; then
+            printf 'r1547 setup (%s): %s: expected %s; resolved %s\n' "$ngu_canh" "$ten" "$tep_mong" "$thay" >&2
+            return 86
+        fi
+        printf '%s\t%s\t%s\t%s\n' "$ngu_canh" "$ten" "$mong" "$chuan" >> "$_r1547_nhat_ky" || return 86
+    done
+}}
+_r1547_kiem_stubs installer || return $?
+# The installer captures the eval subshell's status with errexit disabled.
+# Stop on the reserved fixture status before the parent treats it as an install failure.
+set -T
+trap 'if [[ "$?" == 86 ]]; then exit 86; fi' DEBUG
+""", encoding="utf-8", newline="\n")
+    return khoi_dong
+
+
+def _r1547_ghi_argv(tep):
+    return f"""{{ printf '%s' "$#"; printf '\t%s' "$@"; printf '\n'; }} >> {shlex.quote(str(tep))}
+"""
+
+
+def _r1547_argv(tep):
+    return [dong.split("\t") for dong in tep.read_text(encoding="utf-8").splitlines()] if tep.exists() else []
+
+
 def _r1547_chay(s, shim_tu, lenh=None):
     q = shlex.quote
     dem, shim, ngu = s / "choco.dem", s / "shim", s / "sleep.log"
     (s / "rg-tot").write_text("#!/bin/sh\necho 'ripgrep 14.1.0'\n")
-    choco = (f'n=$(( $(cat {q(str(dem))} 2>/dev/null || echo 0) + 1 )); echo $n > {q(str(dem))}; echo "CHOCO-LUOT-$n"; '
+    choco = (_r1547_ghi_argv(s / "choco.log")
+             + f'n=$(( $(cat {q(str(dem))} 2>/dev/null || echo 0) + 1 )); echo $n > {q(str(dem))}; echo "CHOCO-LUOT-$n"; '
              f'if [ $n -ge {shim_tu} ]; then mkdir -p {q(str(shim))}; '
              f'cp {q(str(s / "rg-tot"))} {q(str(shim / "rg"))}; chmod +x {q(str(shim / "rg"))}; fi; exit 0')
-    lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
+    khoi_dong = None
+    if lenh is None:
+        lenh = f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
+        if LA_WINDOWS:
+            sentinels = s / "sentinels"
+            sentinels.mkdir()
+            for ten in ("choco", "sleep"):
+                tep = sentinels / ten
+                tep.write_text(f"#!/bin/sh\necho {ten} >> {q(str(s / 'sentinel.log'))}\nexit 87\n", newline="\n")
+                tep.chmod(0o755)
+            khoi_dong = _r1547_khoi_dong(s, s / "dau", sentinels)
+            # Subshell eval thừa hưởng PATH/hàm và kiểm lại cả hai tên trước choco.
+            lenh = "_r1547_kiem_stubs cong-thuc && " + lenh
     p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
-                                      env_them={"CAI_CONG_CU_CHO_GIAY": "2"},
-                                      ung_vien={str(s / "dau" / "choco"): choco,
-                                                str(s / "dau" / "sleep"): f'echo "$1" >> {q(str(ngu))}'})
-    return p, gp, shim, (ngu.read_text().split() if ngu.exists() else [])
+                                     env_them={"CAI_CONG_CU_CHO_GIAY": "2"},
+                                     ung_vien={str(s / "dau" / "choco"): choco,
+                                               str(s / "dau" / "sleep"): _r1547_ghi_argv(ngu)},
+                                     khoi_dong=khoi_dong, gp_tho=True)
+    return p, gp, shim, _r1547_argv(ngu)
+
+
+def _r1547_kiem_cho(s, p, gp, shim, ngu, so_luot, doi_cho):
+    choco = _r1547_argv(s / "choco.log")
+    bang(choco == [["4", "install", "ripgrep", "--yes", "--no-progress"]] * so_luot,
+         f"choco argv/so luot sai: {choco!r} {p.stderr[-500:]}")
+    bang(ngu == [["1", giay] for giay in doi_cho], f"sleep argv/thu tu sai: {ngu!r}")
+    bang("CHOCO-LUOT" not in p.stdout, f"stdout trinh cai lot vao stdout script: {p.stdout[-300:]}")
+    bang(not (s / "apt.log").exists(), f"choco ma goi apt-get: {p.stderr[-500:]}")
+    bang(not (s / "sentinel.log").exists(), "fixture goi sentinel ngoai san stub")
+    if LA_WINDOWS:
+        nhat_ky = s / "stub-path.log"
+        da_chon = _r1547_argv(nhat_ky)
+        mong = [[ngu_canh, ten] for ngu_canh in ["installer"] + ["cong-thuc"] * so_luot
+                for ten in ("choco", "sleep")]
+        bang([dong[:2] for dong in da_chon] == mong, f"thieu bang chung chon stub: {da_chon!r}")
+        for dong in da_chon:
+            bang(len(dong) == 4 and bool(dong[2]) and dong[2].casefold() == dong[3].casefold(),
+                 f"duong dan stub sau chuan hoa lech: {dong!r}")
+    if shim is None:
+        bang(gp == b"", f"GITHUB_PATH phai rong: {gp!r}")
+    else:
+        dich = _r1547_mong(shim).encode("utf-8")
+        bang(gp in (dich + b"\n", dich + b"\r\n"), f"GITHUB_PATH phai dung mot dong: {gp!r}")
+        try:
+            ket_qua = json.loads(p.stdout)["cong_cu"]
+        except (ValueError, KeyError, TypeError):
+            ket_qua = []
+        bang(isinstance(ket_qua, list) and len(ket_qua) == 1 and isinstance(ket_qua[0], dict)
+             and ket_qua[0].get("ten") == "rg" and ket_qua[0].get("trang_thai") == "DAT",
+             f"stdout phai la JSON DAT cua rg: {p.stdout!r}")
 
 
 def _r1547_khoi(stderr):
@@ -11950,10 +12037,10 @@ def r1547_choco_khong_shim_roi_thu_lai_duoc():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=2)
-        bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
+        bang(p.returncode == 0 and '"DAT"' in p.stdout,
              f"choco thu lai khong cuu duoc: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
+        _r1547_kiem_cho(s, p, gp, shim, ngu, 2, ["2"])
         bang(_r1547_khoi(p.stderr) == [["CHOCO-LUOT-1"]], f"khoi stdout sai: {_r1547_khoi(p.stderr)} {p.stderr[-500:]}")
-        bang("CHOCO-LUOT" not in p.stdout, f"stdout trinh cai lot vao stdout script: {p.stdout[-300:]}")
 
 
 @ca
@@ -11963,14 +12050,14 @@ def r1547_choco_luon_khong_shim_het_tran():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, _shim, ngu = _r1547_chay(s, shim_tu=99)
-        bang(p.returncode != 0 and gp == "" and ngu == ["2", "4", "8"],
+        bang(p.returncode != 0,
              f"het tran sai: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
+        _r1547_kiem_cho(s, p, gp, None, ngu, 4, ["2", "4", "8"])
         bang(_r1547_khoi(p.stderr) == [[f"CHOCO-LUOT-{k}"] for k in (1, 2, 3, 4)],
              f"khoi stdout phai la cua tung luot: {_r1547_khoi(p.stderr)}")
         bang([d.split("lan ")[-1] for d in p.stderr.splitlines() if "thu lai choco lan " in d] == ["1/3", "2/3", "3/3"],
              f"dong bao thu lai choco sai: {p.stderr[-500:]}")
-        bang("apt-get update" not in p.stderr and not (s / "apt.log").exists(),
-             f"choco ma goi apt-get: {p.stderr[-500:]}")
+        bang("apt-get update" not in p.stderr, f"choco ma goi apt-get update: {p.stderr[-500:]}")
 
 
 @ca
@@ -11979,8 +12066,9 @@ def r1547_choco_duoc_ngay_khong_khoi_khong_cho():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=1)
-        bang(p.returncode == 0 and gp == _r1547_mong(shim) and ngu == [] and _r1547_khoi(p.stderr) == [],
+        bang(p.returncode == 0 and _r1547_khoi(p.stderr) == [],
              f"duoc ngay ma van cho/in: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
+        _r1547_kiem_cho(s, p, gp, shim, ngu, 1, [])
 
 
 @ca
@@ -12533,11 +12621,14 @@ def r858_selftest_editskill_thu_muc_rieng():
 
 # wp868 (CAI-TACH-KENH-KET-QUA): kết quả bộ chọn đi qua KÊNH RIÊNG, không qua stdout chung với trình cài. Ca hành vi
 # chạy NGUYÊN `rg.cai.linux` (hoặc công thức sân tạm) qua cai_cong_cu.sh, installer là stub; ca hình dạng thuần Python.
-def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False):
+def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False,
+                khoi_dong=None, gp_tho=False):
     """`rg` qua cai_cong_cu.sh trong sân tạm: `rg` HỎNG đầu PATH và ở `xau/`, `rg` tốt ở `/usr/bin` dưới `CONG_CU_GOC`.
     `apt`: thân stub `apt-get`; `lenh`: thay `rg.cai.linux` (mặc định NGUYÊN VĂN YAML đang đo); `ung_vien`: {thư mục: thân
     `rg`} thêm (khoá `dau/<tệp>` đặt tệp bất kỳ lên ĐẦU PATH); `env_them`: biến thêm. Trả (process, GITHUB_PATH, ứng
-    viên `/usr/bin`, `xau`, giây chạy). `allexport`: `"co"` chạy `bash -a`, `"env"` đặt `SHELLOPTS=allexport`."""
+    viên `/usr/bin`, `xau`, giây chạy). `allexport`: `"co"` chạy `bash -a`, `"env"` đặt `SHELLOPTS=allexport`.
+    `khoi_dong`: tệp thiết lập riêng của fixture, nạp trong Bash chạy installer.
+    `gp_tho`: trả byte nguyên văn của GITHUB_PATH cho ca cần đo dòng vật lý."""
     import yaml
     kho = s / "kho"; ops = kho / "ops"; ops.mkdir(parents=True)
     for t in ("cong_cu.py", "bash_nen.py"):
@@ -12570,9 +12661,15 @@ def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexp
     if allexport == "env":
         env["SHELLOPTS"] = "allexport"
     t0 = time.monotonic()
-    p = subprocess.run([vo] + (["-a"] if allexport == "co" else []) + [str(ops / "cai_cong_cu.sh"), "rg"], env=env,
-                       capture_output=True, text=True, timeout=120)
-    return p, gp.read_text().strip(), uv, xau, time.monotonic() - t0
+    lenh_bash = [vo] + (["-a"] if allexport == "co" else [])
+    kich = str(ops / "cai_cong_cu.sh")
+    if khoi_dong is not None:
+        # Giữ $0 và đối số của installer; nạp thiết lập trong cùng shell.
+        lenh_bash += ["-c", 'source "$1" || exit $?; shift; source "$0"', kich, str(khoi_dong)]
+    else:
+        lenh_bash.append(kich)
+    p = subprocess.run([*lenh_bash, "rg"], env=env, capture_output=True, text=True, timeout=120)
+    return p, gp.read_bytes() if gp_tho else gp.read_text().strip(), uv, xau, time.monotonic() - t0
 
 
 @ca

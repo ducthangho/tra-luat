@@ -3597,7 +3597,11 @@ exec "$bash_that" "$wrapper"
             lenh_zip = r"""set -euo pipefail
 installer="$1"
 tool_path="$2"
-kiem=(pwsh od cut cp mkdir chmod cygpath tar)
+che_do="${3:-co-pwsh}"
+nhat_ky_tar="${4-}"
+case "$che_do" in co-pwsh|sans-pwsh) ;; *) printf 'T40: che do la %s\n' "$che_do" >&2; exit 92 ;; esac
+kiem=(od cut cp mkdir chmod cygpath tar)
+if [[ "$che_do" == co-pwsh ]]; then kiem=(pwsh "${kiem[@]}"); fi
 if command -v sha256sum >/dev/null 2>&1; then
     kiem+=(sha256sum)
 else
@@ -3609,11 +3613,13 @@ for tool in "${kiem[@]}"; do
 done
 installer="$("${goc[cygpath]}" -u "$installer")"
 tool_path="$("${goc[cygpath]}" -u "$tool_path")"
+if [[ -n "$nhat_ky_tar" ]]; then nhat_ky_tar="$("${goc[cygpath]}" -u "$nhat_ky_tar")"; fi
 "${goc[mkdir]}" -p "$tool_path"
 IFS=: read -ra cac_muc <<< "$PATH"
 giu=()
 for d in "${cac_muc[@]}"; do
     [[ -n "$d" && ! -x "$d/unzip" && ! -x "$d/unzip.exe" ]] || continue
+    if [[ "$che_do" == sans-pwsh ]] && { [[ -x "$d/pwsh" ]] || [[ -x "$d/pwsh.exe" ]]; }; then continue; fi
     giu+=("$d")
 done
 PATH="$(IFS=:; printf '%s' "${giu[*]}")"
@@ -3625,10 +3631,21 @@ for tool in "${kiem[@]}"; do
         "${goc[chmod]}" +x "$tool_path/$tool"
     fi
 done
+if [[ "$che_do" == sans-pwsh ]]; then
+    [[ -n "$nhat_ky_tar" ]] || { printf 'T40: thieu nhat ky tar\n' >&2; exit 92; }
+    printf '#!/usr/bin/bash\necho "tar-called $*" >> %q\nexit 97\n' "$nhat_ky_tar" > "$tool_path/tar"
+    "${goc[chmod]}" +x "$tool_path/tar"
+fi
 export PATH="$tool_path:$PATH"
 hash -r
 if command -v unzip >/dev/null 2>&1; then exit 90; fi
-printf 'T40: unzip absent\n' >&2
+if [[ "$che_do" == sans-pwsh ]]; then
+    if command -v pwsh >/dev/null 2>&1; then exit 93; fi
+    printf 'T40: unzip absent\nT40: pwsh absent\n' >&2
+else
+    command -v pwsh >/dev/null 2>&1 || exit 94
+    printf 'T40: unzip absent\n' >&2
+fi
 for tool in "${kiem[@]}"; do
     resolved="$(type -P "$tool")" || { printf 'T40: mat %s sau khi loc PATH\n' "$tool" >&2; exit 91; }
     printf 'T40: tool=%s native=%s resolved=%s\n' "$tool" "${goc[$tool]}" "$resolved" >&2
@@ -3664,6 +3681,51 @@ exec "$BASH" "$installer"
                     if mong == 5:
                         bang("giai nen zip bang PowerShell that bai" in r.stderr,
                              "ZIP cắt cụt phải đỏ tại extractor PowerShell")
+
+            # WP1720 r2 — hai ca âm còn thiếu trên đúng tuyến ZIP này, cùng PE và cùng `lenh_zip`.
+            # Khác ở `che_do` (PATH của tiến trình fixture) và ở biến khai của riêng lượt gọi.
+            def chay_zip(nhan, che_do, goi, bam, ver=VER):
+                dich = goc / f"zip {nhan} co dau cach"
+                path_out = goc / f"github-path-{nhan}"
+                nhat_ky = goc / f"tar-tripwire-{nhan}.log"
+                tool_path = goc / f"tool PATH {nhan}"
+                mt = dict(mt_goc, AL_DICH=str(dich), AL_GOI=str(goi),
+                          AL_SHA256=bam, GITHUB_PATH=str(path_out), AL_VER=ver)
+                r = subprocess.run([bash, "-c", lenh_zip, "wp1720", str(ops / installer.name),
+                                    str(tool_path), che_do, str(nhat_ky)],
+                                   cwd=goc, env=mt, timeout=180, capture_output=True, text=True)
+                return r, dich, path_out, nhat_ky, tool_path
+
+            bam_dung = _bam_tep(goi_dung)
+            # (a) KHÔNG unzip, KHÔNG pwsh trong cùng invocation, gói ĐÚNG hash ⇒ rc=5.
+            # Tripwire `tar` ghi nhật ký rồi thoát 97: nhật ký vắng mặt là bằng chứng không gọi tar.
+            r, dich, path_out, nhat_ky, tool_path = chay_zip(
+                "sanpwsh", "sans-pwsh", goi_dung, bam_dung)
+            bang(r.returncode == 5, f"WP1720 sanpwsh: chờ rc=5, được {r.returncode}: {r.stderr!r}")
+            bang("T40: unzip absent" in r.stderr and "T40: pwsh absent" in r.stderr,
+                 f"WP1720 sanpwsh: chưa chứng minh unzip/pwsh vắng trong invocation: {r.stderr!r}")
+            bang("khong tim thay pwsh de giai nen zip" in r.stderr,
+                 f"WP1720 sanpwsh: không dừng đúng nhánh thiếu pwsh: {r.stderr!r}")
+            bang((tool_path / "tar").is_file()
+                 and "exit 97" in (tool_path / "tar").read_text(encoding="utf-8"),
+                 "WP1720 sanpwsh: tripwire tar KHÔNG được cài — ca này không đo gì về tar")
+            bang(not nhat_ky.exists(),
+                 "WP1720 sanpwsh: tar ĐÃ được gọi (nhật ký tripwire tồn tại)")
+            bang(not (dich / "actionlint.exe").exists() and not path_out.exists()
+                 and "Expand-Archive OK" not in r.stderr,
+                 "WP1720 sanpwsh: lượt đỏ công bố binary/PATH hoặc đã chạy extractor")
+            # (b) CÓ pwsh thật, KHÔNG unzip, gói ĐÚNG hash, AL_VER=0.0.0 riêng cho lượt này.
+            # Expand-Archive chạy thật, PE 1.7.7 được giải nén, rồi version probe ⇒ rc=7.
+            r, dich, path_out, _nk, _tp = chay_zip(
+                "versai", "co-pwsh", goi_dung, bam_dung, ver="0.0.0")
+            bang(r.returncode == 7, f"WP1720 versai: chờ rc=7, được {r.returncode}: {r.stderr!r}")
+            bang(r.stderr.count("Expand-Archive OK") == 1,
+                 f"WP1720 versai: thiếu đúng một dấu `Expand-Archive OK`: {r.stderr!r}")
+            bang("KHONG khop ban ghim" in r.stderr,
+                 f"WP1720 versai: sai lý do (chờ KHONG khop ban ghim): {r.stderr!r}")
+            bang(_bam_tep(dich / "actionlint.exe") == _bam_tep(actionlint_portable),
+                 "WP1720 versai: binary sau giải nén KHÔNG phải PE bản ghim")
+            bang(not path_out.exists(), "WP1720 versai: sai bản vẫn ghi GITHUB_PATH")
 
 # `t42` ĐÃ BỊ GỠ ở lượt vá thứ hai — có chủ đích, không phải quên. Nó khẳng định "docstring
 # của `t34` có chứa chuỗi X", tức MỘT LỜI KHAI VỀ MỘT LỜI KHAI. Ba lượt liên tiếp cho cùng một

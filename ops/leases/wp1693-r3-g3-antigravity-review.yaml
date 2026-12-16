@@ -1,0 +1,74 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 14
+plan_hash: 02c56eb13b161e4dee59eab9dc89b243097206b7bfa055f49001cfad32358294
+packet_issue: 1693
+packet_id: wp1693
+revision: 3
+generation: 3
+lease_id: wp1693-r3-g3-antigravity-review
+role: reviewer
+executor: codex
+executor_model_family: openai
+executor_execution_surface: codex_service
+executor_transport: machine
+provider: google_antigravity
+reviewer: google_antigravity
+model_family: claude
+execution_surface: antigravity
+transport: machine/local
+requested_model: claude-opus-5-5-high
+assurance_target: cross_provider_approved
+source_provenance: Original Codex output plus verified separate Dispatcher diagnostic selected by owner; no retrospective writer
+  authority.
+review_class: sensitive
+effective_review_class: sensitive
+access: read-only
+environment: local
+branch: private/wp1693-merge-safe-final
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 4f063368aa562a7cf299938abfeb946cd091f564
+reviewed_sha_required: 4f063368aa562a7cf299938abfeb946cd091f564
+reviewed_tree_required: fe6502ae2e686fe5c9e4147346c70bbc5a86f37d
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-11-fixed-fixture@9b3ba8a049f26512d481b4f62fde2a7677ecf00b
+spec_path: ops/specs/wp1693-r3.md
+spec_hash: fba6d38bf113a832ef3a5e4bf2c66865c7b396bbf3db3db4271280dae82a0031
+spec_sha256_required: fba6d38bf113a832ef3a5e4bf2c66865c7b396bbf3db3db4271280dae82a0031
+prompt_path: ops/specs/wp1693-r3.md
+prompt_sha256_required: fba6d38bf113a832ef3a5e4bf2c66865c7b396bbf3db3db4271280dae82a0031
+write_set: []
+effective_write_set: []
+write_set_hash: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+read_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+change_policy_sha: null
+required_checks:
+- admission/real-path-and-alias
+- platform-case-registry
+- choco-retry-stubs
+- artifact-partition
+- ADR-0060/required-gates
+- launcher/inherit-r1674-function-and-mutant
+- launcher/argv-identity-installer-and-recipe
+- launcher/reserved-setup-code-and-trap-control
+- git/three-way-merge-each-file-on-real-head
+land_obligations:
+- exact integration tree and provenance when applicable
+- Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+  bytes.
+granted_by: ducthangho
+recorded_by: Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7783101144
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7783207910
+work_order_id: wp1693-r3-g3-review-4f063368
+max_actual_model_invocations: 1
+additional_cost_usd: 0
+future_reserve: 8
+leased_at_utc: '2026-12-16T19:39:03Z'
+heartbeat_at: '2026-12-16T19:39:03Z'
+lease_until: '2026-12-16T21:04:03Z'
+lease_expires_at_utc: '2026-12-16T21:04:03Z'

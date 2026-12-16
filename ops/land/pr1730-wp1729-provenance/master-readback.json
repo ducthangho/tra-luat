@@ -1,0 +1,15 @@
+{
+  "merge_sha": "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "run_id": 49829477859,
+  "windows_run_id": 49829478106,
+  "dg_run": 49842006727,
+  "digest_report": "0df471b5663b0d52308b1ae063b0f72f10b4347d507c595f0c486dd2ed3c205b",
+  "provenance_sha256": "adfc7de4330dded77fd99174d17691ff0b88cdfd6676529347e6143f71db42e8",
+  "workflow_definition_sha256": "363961cf91b474feac65dba28e952747db72474821647ebdf9cbd5025821f4d9",
+  "workflow_definition_blob": "45f4671a5ac6ebb7cb3802add8c543589e06db04",
+  "jobs": 39,
+  "artifact": 17020866059,
+  "artifact_sha256": "507bdf3810c123d279d8054b262bed223325e2a0eb5dc442e16b4b7df9f2e118",
+  "rating": "danh-gia-gate-output-49829477859.txt",
+  "windows_status": "success"
+}

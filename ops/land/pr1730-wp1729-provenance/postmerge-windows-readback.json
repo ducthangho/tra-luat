@@ -1,0 +1,24 @@
+{
+  "run_id": 49829478106,
+  "attempt": 1,
+  "job_id": 153533267225,
+  "sha": "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "runner": "GitHub Actions 1000072417",
+  "conclusion": "success",
+  "raw_log_sha256": "4a2569e70826e558589449a8b0d34201a4f80b63d7276e632c3c77b911984ae2",
+  "extracts": [
+    "2026-12-16T15:12:34.1364524Z  * [new ref]           72800e38f73d28998c02a860fc24a91a56ec9ddd -> origin/master",
+    "2026-12-16T15:12:41.0242171Z 72800e38f73d28998c02a860fc24a91a56ec9ddd",
+    "2026-12-16T15:13:32.8309704Z cai_actionlint: unzip khong co; pwsh=/c/Program Files/PowerShell/7/pwsh Expand-Archive OK",
+    "2026-12-16T15:13:32.8995697Z cai_actionlint: version=1.7.7 binary=D:\\a\\_temp/actionlint/actionlint PATH_dich=D:\\a\\_temp/actionlint",
+    "2026-12-16T15:13:43.8575751Z   co       actionlint 1.7.7",
+    "2026-12-16T15:21:53.0752919Z 354/354 ca DA CHAY QUA (tong 465, bo qua 111, hong 0) - KHONG DU: 111 ca BO QUA, chua do gi",
+    "2026-12-16T15:30:31.3196572Z   wp1547_bo_thu_lai_choco      OK  giet 2/2: r1547_choco_khong_shim_roi_thu_lai_duoc, r1547_choco_luon_khong_shim_het_tran",
+    "2026-12-16T15:30:31.3197546Z   wp1547_bo_in_stdout          OK  giet 3/3: r1547_choco_khong_shim_roi_thu_lai_duoc, r1547_choco_luon_khong_shim_het_tran, r1547_khong_choco_khong_apt_khong_thu_lai",
+    "2026-12-16T15:30:31.3198439Z   wp1547_in_stdout_sai_luot    OK  giet 2/2: r1547_choco_khong_shim_roi_thu_lai_duoc, r1547_choco_luon_khong_shim_het_tran",
+    "2026-12-16T15:30:31.3199128Z   wp1547_choco_goi_apt_giu_thong_bao OK  giet 1/1: r1547_choco_luon_khong_shim_het_tran",
+    "2026-12-16T15:30:31.3199739Z   wp1547_choco_chay_apt_update OK  giet 1/1: r1547_choco_luon_khong_shim_het_tran",
+    "2026-12-16T15:36:58.3623370Z   wp1674_bo_ham_sleep          OK  giet 3/3: r1674_sleep_gia_khong_bi_path_che, r1547_choco_khong_shim_roi_thu_lai_duoc, r1547_choco_luon_khong_shim_het_tran",
+    "2026-12-16T15:36:58.3624642Z DOT BIEN: 624/624 dat  (197 khong do duoc tren nen nay)"
+  ]
+}

@@ -58,3 +58,4 @@ thay_the_cho:
 leased_at_utc: '2026-12-15T12:31:22Z'
 # Mission r3: Claude Code qua Common Launch, Anthropic API key. I2 trước 2026-12-15T13:16:22Z.
 # Tối đa một lượt, 90 phút/run và không quá lease_expires_at_utc.
+da_bi_thay_the: wp1720-r2-g5-claude

@@ -1,0 +1,76 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 13
+plan_hash: d41eece4096d600907d17e9b21c94c7c742f61201d6bf8966aea7c4012dd9ffc
+packet_issue: 1693
+packet_id: wp1693
+revision: 2
+generation: 2
+lease_id: wp1693-r2-g2-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: claude
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1693-r2-g2-codex
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+reviewed_sha_required: 93a53ff220234bb0d1636807483ebdb171c763f9
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-10-post1730@d9132a766ae03e7ce8d968eff3053b7eabc5ff80
+spec_path: ops/specs/wp1693-r2.md
+spec_hash: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+spec_sha256_required: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+prompt_path: ops/specs/wp1693-r2.md
+prompt_sha256_required: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+write_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+effective_write_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: f8844bf7e4ddcefbf9c5b5fb41bb66f08e34cc796452e931f098074d2bfe004e
+change_policy_sha: null
+required_checks:
+- admission/real-path-and-alias
+- platform-case-registry
+- choco-retry-stubs
+- artifact-partition
+- ADR-0060/required-gates
+- launcher/inherit-r1674-function-and-mutant
+- launcher/argv-identity-installer-and-recipe
+- launcher/reserved-setup-code-and-trap-control
+- git/three-way-merge-each-file-on-real-head
+land_obligations:
+- exact integration tree and provenance when applicable
+- Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+  bytes.
+granted_by: ducthangho
+recorded_by: Codex Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7781693253
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7781694105
+leased_at_utc: '2026-12-16T18:46:27Z'
+heartbeat_at: '2026-12-16T18:46:27Z'
+lease_until: '2026-12-16T20:16:27Z'
+lease_expires_at_utc: '2026-12-16T20:16:27Z'
+access: read-write
+max_run_minutes: 90
+packet_attempt: 1
+work_order_id: wp1693-r2-g2-a1-codex
+mission_budget:
+  max_actual_writer_model_invocations: 1
+  max_actual_independent_reviewer_model_invocations: 1
+  remaining_future_four_reserved: 8
+  max_agent_invocations: 91
+  additional_cost_usd: 0

@@ -1,0 +1,87 @@
+schema_version: 1
+change_request_id: mcr-1642-11
+mission_issue: 1642
+requested_by: Dispatcher for owner decision after the sole Codex invocation
+reason: Admit a separately verified exact private fixture image selected by the owner, without allocating another writer. The existing
+  null-policy exception ends at g2.
+proposed_changes:
+- original_codex_head: 93daa07832ab586ee17550d21211558fc5a57430
+  private_review_head: 4f063368aa562a7cf299938abfeb946cd091f564
+  private_review_tree: fe6502ae2e686fe5c9e4147346c70bbc5a86f37d
+  patch_sha256: 86244ef246ae2b8063472fb85a784eff888624c20ffc60298ad147e966af0324
+  launcher_blob: c1c0b065e10c5e799ba5f71e2c0789980cac03e3
+  packet_loop_blob: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+  parent_writer_identity: Codex worker r2/g2; one submission
+  incremental_source: pre-existing separate Dispatcher diagnostic selected by owner only upon exact decision; no retroactive writer
+    attribution
+  new_writer_grants: 0
+  new_model_invocations: 0
+  remaining_assigned_technical_review: 1
+  reviewer: google_antigravity
+  model_family: claude
+  transport: machine/local
+  additional_cost_usd: 0
+  future_reserved: 8
+- Replace only the scope descriptor generation, at its original absolute expiry, so the reviewer can inspect a frozen image. Preserve
+  cumulative two-path closure, checks and land obligations.
+- Keep G2 output, original attribution and red results; do not confer source write or public product authority.
+affected_packets:
+- wp1693
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 13
+proposed_revision: 14
+old_plan_hash: d41eece4096d600907d17e9b21c94c7c742f61201d6bf8966aea7c4012dd9ffc
+new_plan_hash: 02c56eb13b161e4dee59eab9dc89b243097206b7bfa055f49001cfad32358294
+old_spec_hash: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+new_spec_hash: fba6d38bf113a832ef3a5e4bf2c66865c7b396bbf3db3db4271280dae82a0031
+scope_exception:
+  owner: ducthangho
+  reason: 'ADR-0032 canonical policy and schema are absent on default branch at 72800e38f73d28998c02a860fc24a91a56ec9ddd; pending
+    #90'
+  applies_to: wp1693 r3/g3 only, solely to verify the exact selected private bytes and read-only reviewer lease; no executor write
+    grant
+  expires_at: '2026-12-23T01:30:00Z'
+  expires_earlier_if: first appearance of either canonical file; change of scope, checks, governing rule or acceptance; g3 completion
+    or revocation
+  change_policy_sha: null
+  effective_write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  required_checks:
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  land_obligations:
+  - exact integration tree and provenance when applicable
+  - Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+    bytes.
+  effective_review_class: sensitive
+max_agent_invocations: 91
+remaining_wp1693_writer: 0
+remaining_wp1693_reviewer: 1
+preserved_other_packets: true
+public_scope:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-11-fixed-fixture
+  metadata_files:
+  - ops/missions/mcr-1642-11.yaml
+  - ops/missions/mission-1642-r14.yaml
+  - ops/specs/wp1693-r3.md
+  reviewer_lease_ref: refs/heads/ops/lease-wp1693-r3-g3-antigravity-review
+  reviewer_lease_file: ops/leases/wp1693-r3-g3-antigravity-review.yaml
+  receipt_issues:
+  - 1642
+  - 1693
+  receipt_data: revision, OIDs/hashes, provenance, grant/closure, counts, verdict; no source, credentials, machine, raw evidence
+    or prompt
+  product_ref: null

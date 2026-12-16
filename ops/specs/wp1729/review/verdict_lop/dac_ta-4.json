@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1729",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "097367cd9c4fd1c521378256d995c9c969bd9684cce6755cb687e575fa0467ee",
+  "luc": "2026-12-16T14:02:49Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/1729#issuecomment-7773311230",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bang-chung-windows-va-base-drift",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lease-ke-nhiem-khong-con-cua-so",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1729-R2-F01",
+      "class_slug": "bang-chung-windows-va-base-drift",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "launcher-windows-proposal.yml:79-135 validates the installer-created PATH entry, resolved Application, version, rc, exact HEAD and raw single parent/tree. SPEC.md:19-23 requires same-job installer PATH_dich reconciliation and independent provenance. shallow-exact-git-proof.txt records four rejected negative cases. Hosted PATH remains unmeasured."
+    },
+    {
+      "finding_id_truoc": "WP1729-R2-F02",
+      "class_slug": "lease-ke-nhiem-khong-con-cua-so",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "SPEC.md:26-27 and PLAN-R3.json separate pre-lease byte freeze from post-lease E construction, M12 and pre-push gates. Actual expiry must leave at least 25 minutes for 5+15+5, with absolute runner cutoff, authorized cancellation, readback, pause and no replay."
+    }
+  ]
+}

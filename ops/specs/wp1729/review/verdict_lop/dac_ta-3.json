@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1729",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6db7b01a9ef4abed2e2324264f9e3b3648b8617b0fa72005a2cdf64dfe3d9d0d",
+  "luc": "2026-12-16T13:46:46Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/1729#issuecomment-7772912084",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1729-R2-F01",
+      "class_slug": "bang-chung-windows-va-base-drift",
+      "muc": "P1"
+    },
+    {
+      "id": "WP1729-R2-F02",
+      "class_slug": "lease-ke-nhiem-khong-con-cua-so",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bang-chung-windows-va-base-drift",
+      "finding_ids": [
+        "WP1729-R2-F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "lease-ke-nhiem-khong-con-cua-so",
+      "finding_ids": [
+        "WP1729-R2-F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

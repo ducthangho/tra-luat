@@ -1,0 +1,82 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1733
+mission_issue: 1733
+mission_revision: 4
+plan_hash: fb77fd24414ac54f8d14ff0e19d9643aa250aee13f52fccc624db5de93cd17d4
+packet_issue: 1735
+packet_id: wp1735
+revision: 2
+generation: 2
+lease_id: wp1735-r2-g2-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+assurance_target: human_audited
+branch: agent/wp1735-g2-codex
+target_branch: mission/1733/integration
+base_sha: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+start_from_sha: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+reviewed_sha_required: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+spec_sha256_required: ff9a65802b5d783b410b71175309c62da6ef7531a13aed3083cbb7e8c67023ed
+prompt_path: ops/specs/wp1735-r2.md
+prompt_sha256_required: ff9a65802b5d783b410b71175309c62da6ef7531a13aed3083cbb7e8c67023ed
+granted_by: ducthangho
+recorded_by: Codex Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1735#issuecomment-7790963823
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1733#issuecomment-7790845406
+leased_at_utc: '2026-12-17T00:52:05Z'
+heartbeat_at: '2026-12-17T00:52:05Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-17T05:52:05Z'
+lease_expires_at_utc: '2026-12-17T05:52:05Z'
+access: read-write
+max_run_minutes: 75
+packet_attempt: 1
+work_order_id: wp1735-r2-g2-a1-codex
+adr_0045_exception:
+  signed_by: ducthangho
+  source: https://github.com/ducthangho/tra-luat/issues/1735#issuecomment-7790963823
+  signature: Ký duyệt ngoại lệ ADR-0045 đúng phạm vi trên
+  scope: §2 sensitive wp1735 r2 G2 Codex GPT-6.3-astra high trở lên, chỉ ops/acceptance/wp1160-snapshot-gap/coverage.md từ 72800e38, 75 phút lượt đầu, Claude độc lập trước push, chủ kho audit và duyệt SHA trước merge
+review_reservation: https://github.com/ducthangho/tra-luat/issues/1733#issuecomment-7790964977
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1735-r2-spec@afa75d789a8e3b25029d7cd416d12ca47eda94bf
+spec_path: ops/specs/wp1735-r2.md
+spec_hash: ff9a65802b5d783b410b71175309c62da6ef7531a13aed3083cbb7e8c67023ed
+spec_blob: 11e7751d2a49d01e122dd43a9d05021c809369ba
+write_set_hash: 129f4dc29e623ffbe9597e3d04926e29c76873a45d4d55e7ac4e8ec708b822a7
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- Review offline độc lập trên exact SHA trước push, đủ assurance, severity và bằng chứng A0–A5. Giữ các chốt ADR-0060/0062/0067 và Protocol.
+- Audit và quyền land riêng. Kiểm điều kiện merge trên exact head, CI PR và CI master sau merge. Không coi skipped, thiếu bằng chứng hay sai head là đạt.
+- Ghi và đọc lại biên nhận M8, kiểm điều kiện đóng WP, nhả lease theo luật. Không mở đường ghi land-only cho worker.
+- Ngoại lệ ADR-0045 do chủ kho ký trong lease, review khác nền, human audit và chủ kho đọc lại trước land.
+executor_model: gpt-6.3-astra
+minimum_effort: high
+write_set:
+- ops/acceptance/wp1160-snapshot-gap/coverage.md
+effective_write_set:
+- ops/acceptance/wp1160-snapshot-gap/coverage.md

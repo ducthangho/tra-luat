@@ -1,0 +1,66 @@
+schema_version: 1
+change_request_id: mcr-1755-01
+mission_issue: 1755
+requested_by: Dispatcher trien_khai_r2, proposal following content approval only
+reason: E2/E5. Registration allows zero minutes. Human provider is reviewer-only. Request one private deterministic packaging
+  operation and a narrow closure exception, never a human Executor lease.
+proposed_changes:
+- 'Allocate ten minutes solely to #1755 offline packaging. No AI call. Use the existing exact approved blob. Stop after
+  handoff.'
+affected_packets:
+- wp1756
+landed_work_impact: none
+risk_change: increased
+risk_detail: Role confusion and stale closure. No bypass of mandatory checks, no new provider or standing privilege.
+  Hard stop on drift, missing authorization or ambiguity.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 1
+proposed_revision: 2
+plan_hash: c99b403e99eb39cdd405977c79fb535bf825e0c3ec2c3c5dabaeace72a38b04e
+plan_sha256: 6f91fcf9fa1540f02e55dd0669c59b2e606fbd26276a1507bfbc493cf974d774
+transition:
+  packet_id: wp1756
+  prior_spec_sha256: ca6bf8a2b8630666dc1b0c277cf7197fbe1337093af60a01a121e270d07e079a
+  prior_plan_hash: 203ef07b3436befbe1f4755de5dcdd0127795d109b66d54f9bfd0146833ca727
+  prior_registration: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7811675674
+  direction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7811838634
+  approved_bytes: 5fc545daeaf9f08d0fec3de9ce0a0f0f1d8a0b5a
+  revision: 2
+  generation: 2
+  spec_sha256: b208cf25ef3713140afc0d6f5f56496ef19e98e9420483d648d531f9850ac306
+  token: gh-1755-wp1756-r2-g2-private-01
+  max_private_commands: 1
+  prior_used: 0
+  automatic_retry: false
+  absolute_seconds: 600
+  stop_creation_seconds: 480
+  expected_tree: bab996f4f042952cea6dbb9adc310e2cac05afe4
+  additional_model_calls: 0
+  additional_usd: 0
+  scope: Solely package the already approved blob in a private Git object database for offline evidence and independent
+    human review. No execution provider, worker completion claim or product publication.
+  exception:
+    owner: ducthangho
+    expires_at: '2026-12-24T00:00:00Z'
+    change_policy_sha: null
+    reason: Missing canonical policy and schema on pinned H. Only the bounded offline operation in the pinned specification.
+      Stop on mandatory lease requirement or gate rejection.
+    effective_write_set:
+    - docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+  unchanged: 'All #1642 counters, financial limits, provider budgets, M3 and probe slots. No K6 changes.'
+authority_requested:
+  metadata_ref: refs/heads/ops/gh1755-mcr01-adr-private
+  metadata_files:
+  - ops/missions/mcr-1755-01.yaml
+  - ops/missions/mission-1755-r2.yaml
+  - ops/specs/wp1756-r2.md
+  receipts: 'Minimal approval, plan and spec verdicts, install, freeze, grant, revocation, handoff or stop on #1755/#1756
+    only. No other Issue, agent, product push, PR, K6 modification, CI, merge, land, rollout or #1642 budget use.'
+activation:
+- Require exact E2/E5 decision and independent plan and spec review by hash. Confirm chain and Q5 for both. Recheck H,
+  identities, policy, authority, schedule, refs, leases and costs. Install and read back, freeze only when eligible.
+  No automatic grant.
+rollback: Remain proposed if rejected. Preserve spent or uncertain token and receipts, never retry or reactivate rights.

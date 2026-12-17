@@ -1,0 +1,79 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1735",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ff9a65802b5d783b410b71175309c62da6ef7531a13aed3083cbb7e8c67023ed",
+  "luc": "2026-12-17T00:43:09Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "Common Launch ce121ea59a0d4b80a231449356264732 / stdout.log / result SHA-256 6fa3dbd7c66afc228e2eeadb3c9d8cef7d61ef6d8fe1a841cddba113400fb591",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "executor-budget-ceiling-authority",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "class-ledger-carryover",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "e-code-scope-consequence",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "evidence-anchor-scope",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "verdict-record-placement",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1735-01",
+      "class_slug": "executor-budget-ceiling-authority",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "spec r2:116 là đoạn hoàn toàn mới so r1 (/input/previous/spec.md:114-119 không có). Thoả cả hai vế của phép kiểm đóng: (a) URL + comment_id 7790461094 + băm thân cb9dc0e5…, nội dung comment tại /input/1733-c.json:1875-1904 và /input/history/r4-decision.json ghi đúng câu 'Riêng §2/§8, ADR-0041 cho phép 2/2 lượt Executor Codex GPT-6.3-astra effort high trở lên trong Plan r4, Claude Executor 0', đúng điều kiện 'chỉ khi chủ kho duyệt rõ' của Plan-r4.json constraints[8]; (b) phép tính có đơn vị 'Codex 2/2 = 100% lượt Executor dự kiến, không lấy 2/7' cộng dãy 2/0/7 lượt · 21/0/275 phút · codex_executor 0/0/2 · claude_spec_review 1/0/2 · claude_candidate_review 0/0/2, khớp từng số với budget trong /input/history/r4-projection.json, cộng mốc reserve review candidate trước lease theo §8 kèm điều kiện trượt. Giữ ADR-0045:8 bằng câu 'Không tự điều phối hoặc chuyển lượt'. Capability/effort thật của gpt-6.3-astra vẫn là nghĩa vụ trước lease (spec:120), không phải khuyết tật đặc tả."
+    },
+    {
+      "finding_id_truoc": "WP1735-02",
+      "class_slug": "class-ledger-carryover",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "spec r2:149-168 thay câu định tính của r1:147,150 bằng bảng 14 hàng ghi số khởi điểm cho TỪNG lớp. Kiểm lại từng số: bốn lớp wp1734 = 0 vì ADR-0069 Q3 (docs/adr/0069-…:60-63) chỉ cộng lớp có >= 2 lần và wp1734 chỉ có một lượt (/input/Q5.json; r4-projection.json wp1734.review_outcome blocked, receipt 7782602434); năm lớp #1160 = 0 vì quan hệ kế nhiệm Q3 là wp1734 -> wp1735 (r4-projection.json wp1734.successor 'wp1735', stop_reason superseded_adr0069_q3) còn #1160 là đối tượng báo cáo; năm lớp wp1735 = 1 vì /input/previous/dac_ta-1.json là changes_requested với 5 finding (Q4.1). Nhãn lịch sử F01-F04 VÁ HỜ và F05 VÁ SINH LỖI MỚI khớp /input/dac_ta-2.json doi_chieu, /input/nguon/Dispatcher.md:41-45 và /input/nguon/Doi-chieu-1160.md:23; ID, slug, mức khớp /input/nguon/De-xuat-5-finding.md:5,20,25. Mốc kích hoạt đủ ba: Q4.2 'từ lần 3 mỗi lần cần xet_lai_cach_lam mới neo Q6', Q4.3 'lần 5 dừng cứng', Q4.4 'hai chuyển tiếp dưới 50% liên tiếp'; cộng cấm đổi slug theo §8.3 (docs/PROTOCOL_DA_PHIEN.md:859) chặn nợ ADR-0069-DOI-SLUG. Mâu thuẫn hai cách đọc của lượt 1 đã bị xoá bằng một cách đọc duy nhất."
+    },
+    {
+      "finding_id_truoc": "WP1735-03",
+      "class_slug": "e-code-scope-consequence",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mâu thuẫn của r1 (pham_vi_e:143 có E5 nhưng luat_dung:155 chỉ E1-E3) đã hết: spec r2:174 liệt kê đủ E1-E5 kèm 'gặp nghi vấn E4/E5 thì dừng'. spec r2:145 mang đủ bốn hệ quả, mỗi cái khớp một quyết định ADR-0067: duyệt băm tích hợp trước freeze kể cả khi reviewer approve (docs/adr/0067-…:41-43 quyết định 2); human_audited và cấm delegated_audited (:44-47 quyết định 3); chủ kho đọc lại trước land và duyệt merge trên exact SHA, không tự merge (:48-51 quyết định 4); không cấp lease theo uỷ quyền thường trực (:52-55 quyết định 5). Thêm giới hạn phạm vi đúng luật 'Không gán E5 của cơ chế cấp quyền cho bản thân từng assertion F01', khớp :32 'E4 và E5 định nghĩa theo hậu quả'. Cưỡng chế vẫn là kỷ luật (nợ INV-17), nhưng đặc tả là điểm kiểm soát và đã ghi đủ."
+    },
+    {
+      "finding_id_truoc": "WP1735-04",
+      "class_slug": "evidence-anchor-scope",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả ba neo bị để mở ở r1 nay được ghim. (1) spec r2:134 khai miền 'toàn .github/workflows/** tại cả hai mốc, kể cả script trung gian' và nêu đích danh ops-publish-lease.yml cùng ops-thu-hoi-admission.yml, cộng 'không suy có workflow cho cả bảy đường' và 'ghi rõ miền đã tra khi không tìm thấy'; tôi tự đo ở cả hai mốc: 13 tệp workflow giống nhau ở /input/base, /input/r3 và checkout HEAD, đúng hai tệp có lời gọi thực thi với số dòng trùng nhau — ops-publish-lease.yml:212 kiem-github, :224 check, :244 body và ops-thu-hoi-admission.yml:131 kiem-thu-hoi-github, không workflow nào gọi ai-dang-giu, con-tro-treo hay --du-bao. (2) spec r2:134 ghim blob d5b001cf… của ops/specs/THU-HOI-LEASE-VA-CAP-LAI.md; nguồn /input/nguon/WP1160-r3-spec.md:43 ghim băm ấy tại baseline R3, phần mở rộng 'ở cả hai mốc' là khẳng định tôi CHƯA ĐO (không có công cụ băm), bằng chứng yếu là tệp có mặt ở cả hai mốc với cùng 34 lần khớp Q4.5|Q13. (3) spec r2:37,140 ghi đủ 'dòng 5 và 73 của nguon/WP1160-r3-spec.md băm 4a453f35…', khớp đúng mục /input/SOURCES.sha256:8; nội dung tự đọc: :5 = tran_dung_som: ADR-0069 (cú pháp), :73 = hinh_dang_ke_thua về lịch sử lượt. Hao hụt nhỏ ghi trung thực: r2 bỏ băm Q5 wp1734 d9137bf2… mà r1:147 từng có, nhưng URL 7782602434 vẫn ở spec:9 nên danh tính còn neo được; không đổi kết quả nghiệm thu nào nên không xếp thành lớp tái mở."
+    },
+    {
+      "finding_id_truoc": "WP1735-05",
+      "class_slug": "verdict-record-placement",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "spec r2:170 là mục mới, khai đủ năm vế mà phép kiểm đóng đòi: đường ops/specs/wp1735/review/verdict_lop/<loai>-<luot>.json khớp ADR-0069 Q5 (docs/adr/0069-…:79-80); người ghi là Dispatcher, cấm Executor ghi kèm; làn sổ sách riêng theo ADR-0062 N4, xác nhận tại docs/adr/0062-…:18 liệt ops/specs/** là nhánh sổ sách không tính push code; nằm ngoài effective_write_set (spec:45-50 vẫn đúng một đường coverage.md, giữ ngoại lệ closure 'không companion') và ngoài diff A0; phép kiểm kiem-verdict với --truoc từ lượt 2, cờ này có thật tại .claude/dev/packet_loop.py:7781 và được cưỡng chế ở :7490,7495,7497 đúng nghĩa 'bắt buộc từ luot 2, cấm ở luot 1'. Bản đầu 5661f618… 'có doi_chieu rỗng' khớp /input/previous/dac_ta-1.json:83. Phản chứng cũ kiểm lại: ops/specs/wp1734/review/verdict_lop/ vẫn không tồn tại trong checkout (nợ ADR-0069-LUOT-BO-SOT còn thật cho wp1734), nhưng wp1735 không lặp lại vì ops/specs/wp1735/review/verdict_lop/dac_ta-1.json đã hiện diện."
+    }
+  ]
+}

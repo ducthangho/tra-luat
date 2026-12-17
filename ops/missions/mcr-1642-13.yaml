@@ -1,0 +1,176 @@
+schema_version: 1
+change_request_id: mcr-1642-13
+mission_issue: 1642
+requested_by: ducthangho requested analysis and a proposal only
+reason: WP1738 g1 stopped with four merge conflicts before AGY. One writer consumed. Need exact preparation authority and
+  a new acceptance base without altering Mission integration.
+proposed_changes:
+- packet: wp1738
+  revision:
+  - 1
+  - 2
+  generation:
+  - 1
+  - 2
+  spec_path: ops/specs/wp1738-r2.md
+  spec_sha256: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+- technical_base:
+  - 93a53ff220234bb0d1636807483ebdb171c763f9
+  - 72800e38f73d28998c02a860fc24a91a56ec9ddd
+  mission_base_unchanged: 93a53ff220234bb0d1636807483ebdb171c763f9
+  rule: Retain raw rc 3/1 as evidence. Resolve only the four pinned regions per r2. Require identical projected tree, independent
+    reconstruction and exact-D gates. No other conflicts tolerated.
+- authorization:
+    phase: proposed_pending_exact_human_review
+    origin_provider: codex
+    origin_role: g1 only
+    new_model_writers: 0
+    deterministic_preparations_max: 1
+    operator: Dispatcher only after explicit bounded authority; no edits outside exact selection; stop if an extra writer
+      lease is required
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    execution_surface: antigravity
+    transport: machine/local
+    reviewer_write_set: []
+    reviewer_effective_write_set: []
+    reviewer_invocations_max: 1
+    retry: false
+    reviewed_sha: D only, to be recorded after verification
+    approval_transfer: false
+- budget:
+    max_agent_invocations: 93
+    executor_max: 55
+    independent_review_reserved: 34
+    coordination_and_audit_max: 4
+    wp1693_actual:
+      codex: 1
+      agy: 1
+    wp1738_actual:
+      codex: 1
+      agy: 0
+    codex_executor_used_of_cap:
+    - 2
+    - 2
+    new_executor_invocations: 0
+    new_coordination_invocations: 0
+    existing_review_slot_reassigned_from_g1_to_g2: 1
+    incremental_slots: 0
+    future_executor_reserved: 8
+    additional_usd: 0
+    precondition: Reconcile all actual requests, provider quota, retained future reservations and elapsed Cloud minutes immediately
+      before action. Unknown or insufficient means paused.
+- correct_wp1738_source_label_only: 68ff8c83 belongs to 4f063368, not Mission base. Preserve wp1693 and r15 as historical.
+  actual_blob_on_B: c5c5344145f7b3eac627c49992f66226a2ab9270
+  actual_blob_on_4f063368: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+affected_packets:
+- wp1738
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 15
+proposed_revision: 16
+prior_metadata: c002dd54105c7a872f755a404d46bb4f5c76d895
+prior_plan_hash: d68974a12af498d10e63c58a0fa07bee19e12504b725d029c3d981d3db5c3c5f
+prior_spec_hash: 70d6f9c64c021e3dc180d405b44e771d4fe8277ff754c46d021be4e3c0070ff5
+receipts:
+  approval_r15: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7789950775
+  install_r15: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7790047356
+  freeze_r1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7790040258
+  grant_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7790734464
+  revoke_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791086481
+  stop_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791295448
+  schedule: https://github.com/ducthangho/tra-luat/issues/1695#issuecomment-7683419462
+pins:
+  mission_base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  technical_parent: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+  technical_parent_tree: 8b80cac7eb98857e033d0c6fee96d5168adf947e
+  prior_sha: 3ca3e26ae13ed8f7b076da67e34ea480a7c40999
+  prior_tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  projected_tree: 5f8fed0ef942dfeaff885ae8f92f25d3f41f9481
+  projected_commit: null
+  inputs:
+  - path: .claude/dev/launcher_test.py
+    master_base_candidate:
+    - d176e4dc408c9e74404c34693c27e598f8f966f5
+    - 4224b58a4386a5d2965cde750d9d875dd574474d
+    - 65cf8d24cbc05dac3f9a0dbbd434eb3d1e8eb2dc
+    raw_rc: 3
+    raw_blob: e0368a4e7b7c1cb44a0ae5a841f04fd21a9ae3f8
+    resolution: 65cf8d24cbc05dac3f9a0dbbd434eb3d1e8eb2dc
+    sha256: 3d60ff2a8cb98e6a368efc327f09f4599f1dde0e81cab45de9f977ddfdaff179
+  - path: .claude/dev/packet_loop_test.py
+    master_base_candidate:
+    - e67b0e848fc4b52d52e96ce51ef8ac8bb52064c1
+    - c5c5344145f7b3eac627c49992f66226a2ab9270
+    - 7e0f195cd03e5951307eb571e019b27f924dd23c
+    raw_rc: 1
+    raw_blob: c7fc4fe21f7350b200e2ded01ca9dfc0150594b8
+    resolution: f1c7067bfa46fa0cb20fe556a76f20a862d17db5
+    sha256: d75ec2c43419976841e14780235d9b34ef87052b0db34dcea981f49b0f99616c
+scope_exception:
+  owner: ducthangho
+  reason: 'ADR-0032 canonical policy and schema are absent on default branch at 72800e38f73d28998c02a860fc24a91a56ec9ddd;
+    pending #90'
+  applies_to: wp1738 r2/g2 only, exact deterministic preparation of two blobs on M in a private offline clone. Zero new model
+    writers. Reviewer has empty write sets.
+  expires_at: '2026-12-23T01:30:00Z'
+  expires_earlier_if: First canonical policy or schema appearance, ref/closure/rule/scope/check/acceptance drift, revocation
+    or completion. No automatic renewal.
+  change_policy_sha: null
+  effective_write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  required_checks:
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  - fixture/p3-seven-prior-dispositions
+  - fixture/positive-negative-controls-on-exact-sha
+  - resolution/four-exact-conflicts-and-negative-drift
+  - upstream/1619-1687-1730-and-codepages
+  - projection/only-two-blobs-on-M
+  - review/one-native-claude-on-D
+  land_obligations:
+  - Preserve original integration base B and Mission branch. D is private, never an integration grant.
+  - Require a separate admissible integration decision, true base/closure, exact integrated bytes, tests and fresh authority.
+    No approval transfer to a different SHA.
+  effective_review_class: sensitive
+public_scope_after_exact_approval:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-13-wp1738
+  metadata_files:
+  - ops/missions/mcr-1642-13.yaml
+  - ops/missions/mission-1642-r16.yaml
+  - ops/specs/wp1738-r2.md
+  lease_refs:
+  - refs/heads/ops/lease-wp1738-r2-g2-antigravity-review
+  lease_files:
+  - ops/leases/wp1738-r2-g2-antigravity-review.yaml
+  receipt_issues:
+  - 1642
+  - 1738
+  product_ref: null
+  allowed_metadata: After approval only. Exact three governance files, reviewer manifest and minimal receipts. Keep source,
+    bundles, prompts, raw findings, logs, accounts and credentials private.
+authority:
+- E2 explicit permission for one mechanical private preparation and temporary two-path closure; no extra model call
+- E3 replace raw-conflict stop only for exact pins and explicitly change technical comparison to M; reject if B mandatory
+- No E5 or permission to change gates. Publication confined to listed governance files and receipts after approval.
+impact:
+- B to C +384/-14. M to D +340/-8. B to D on the two paths +540/-14 is over 450. No size waiver. Stop if the old baseline
+  applies.
+- Only wp1738 changes. Preserve wp1693 terminal, wp1643 r12/g10 paused, PR 1652 unchanged, wp1644 through wp1647 unchanged.
+  Check overlap with wp1695. No integration, code push, PR, manual CI, merge, land, rollout or LIVE.
+activation: 'Protocol 3.1.1: durable decision for exact MCR, plan hash and human spec review. Atomically install revision,
+  invalidate stale authority, verify closure and readbacks. Fail closed. Grant only separately.'
+rollback: Rejection preserves r15 paused. On failure after activation stop, release authority, preserve private artifacts
+  and receipts. No ref deletion, silent downgrade or automatic retry. Any replacement needs its own valid decision.

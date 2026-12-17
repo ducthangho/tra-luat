@@ -1,0 +1,95 @@
+schema_version: 1
+change_request_id: mcr-1642-23
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2 following owner direction to progress toward merge and increase limits where needed
+reason: E2. r25 probe passed. Comparable paired time bound unavailable. No authority to calibrate.
+proposed_changes:
+- Single M3 fail-closed time envelope, +120 minutes. No extra invocation.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Time may expire without verdict. Historical 14305 seconds includes assumptions and excludes setup. 3095 seconds
+  margin is not a guarantee. Never trade coverage for speed.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 25
+proposed_revision: 26
+prior_metadata: 7c38473d7bd911bbc12cdf9a0ea22cd2e8417213
+prior_plan_hash: 7355d838ca7c5dfeac945184770aeffb909024b75b0cf5671cf157b3d8a54c64
+plan_hash: 2c3fb158a0a52e477e52fc4dc018e6234f7948420eb008190c1b9075936a12bc
+plan_sha256: f09ec6166ef73291cefb8cfb6b52b81c7c393046d85940ff7f7f7f21e6a8bdec
+transition:
+  prior_metadata: 7c38473d7bd911bbc12cdf9a0ea22cd2e8417213
+  prior_plan_hash: 7355d838ca7c5dfeac945184770aeffb909024b75b0cf5671cf157b3d8a54c64
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7809537149
+    body_sha256: 624f8e5ec943e88dd81209d001bde5ac36c259a44bb3d477bdca82db97a2cf24
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7809539437
+    body_sha256: d06e19cd727286a2cd9c98f3da2009c30d48342d1f94b6db6e62fb6b78df44bb
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7809640969
+    body_sha256: ae9abb7491e3746c30795dbbd05da72176188e8a872e789f909394e072f9dcc9
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7809676842
+    body_sha256: 9d225179f65d4409c50be918fc15931fad676640a15d8a59553aad4aec470dc0
+  state: paused change_requested
+  slot: gh-1642-wp1748-r2-g2-paired-M3
+  device: DESKTOP-T9R33P2
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  head: f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd
+  tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  master: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  probe_spent: 1
+  probe_result: e4fa0185226903b78c3cbd4c3e13151a4026b0732781f62c96dbe4a76b5bed4d
+  ledger_sha256: 4c717cd630a0a847b53696717e8472fabd7267dee5cf443ea6c92ef6f968041c
+  static_inventory_sha256: d9035f18b8302b79a85e4aa925a94e19351c3b031959393d16188b6213bc045a
+  budget:
+    frozen: 360
+    retired_probe: 10
+    paired_minutes: 300
+    nominal_minutes: 670
+    prior_used: 0
+    commands_max: 1
+    warning_seconds: 14400
+    stop_seconds: 17400
+    absolute_seconds: 18000
+    reserved_cleanup: 600
+    additional_model_calls: 0
+    additional_usd: 0
+  precedence: Only for this inherited M3 slot replace the 180 minute limit and precondition of measured 10200 second completion
+    bound with a hard fail-closed 300 minute execution budget. Replace corresponding warning and stop offsets. No change to
+    acceptance, environment, test scope or other limits. No calibration, retries, parallel B/T or new attempts.
+  risk: Time may expire without verdict. Historical 14305 seconds includes assumptions and excludes setup. 3095 seconds margin
+    is not a guarantee. Never trade coverage for speed.
+  preflight:
+  - Pin profile, same host, refs, policy, schedule, owner, holders, lease, load and lock. Confirm unused slot, 18000 seconds
+    available and zero incremental cost. No launch on unknown.
+  - Private static preparation only before grant. Verify actual B/T controller and full mandatory ID manifest against both
+    registries, control cases and exclusions. Require runtime reconciliation. Review executable hashes, clean environment,
+    offline boundaries including WSL descendants. No provider paths or inherited secrets. GitHub clone B is isolated from
+    tests. Do not assume Windows Job covers WSL.
+  - 'Verify live controller mapping from r25 core to real config, including updated thresholds, observer, stop and containment
+    across runtimes. No replay of synthetic slot. Record exact hashes and time allocation on #1748. Atomic receipt before
+    setup. Ambiguity consumes slot.'
+  execution:
+  - Start elapsed UTC and monotonic before staging. Include clone, contention, evidence and own release. Never reset. Warn
+    at 14400, stop work no later than 17400, finish by 18000. Heartbeat at most 900, lock expiry min(now+7200,start+18000),
+    preserve original start. Stop on loss. No reacquire.
+  - One command, sequential B then T. ADR-0060 M3/M4 in full. Missing mandatory IDs, skips, setup failures, incomplete containment,
+    no T tests or unverified evidence block PASS. T red subset of B red. Owner disposition for write-set red. Preserve raw
+    evidence. Pause after result or interruption.
+  exit: No publication or merge grant. Reassess worker, K0-K7, M1-M12 as applicable, reviews, audit, CI, lease, dependency
+    and authority before any next phase.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-23-m3-timebox
+  metadata_files:
+  - ops/missions/mcr-1642-23.yaml
+  - ops/missions/mission-1642-r26.yaml
+  receipts: 'Only minimal governance receipts #1642 and #1748. No product push, PR, manual CI, AI, dependency, merge, land
+    or rollout.'
+activation:
+- Require durable human decision on exact change, independent plan review and valid Q5 linked to review 5. Recheck refs, holders,
+  leases, policy, schedule and authority before a single install event and readback. Stay paused until all preflight gates
+  pass.
+rollback: If rejected retain r25. Never reset or replay a spent or uncertain token.

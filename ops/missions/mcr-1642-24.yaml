@@ -1,0 +1,75 @@
+schema_version: 1
+change_request_id: mcr-1642-24
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2 following owner request to investigate platform equivalence
+reason: E3/E5. Two Windows skips are by design and a third is conditional on filesystem rejection. Existing M3(a) blocks
+  acceptance. No self-waiver.
+proposed_changes:
+- Approve design direction for an isolated protocol proposal and a future spec delta. Preserve all current gates pending
+  separate lawful adoption.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Erroneous platform equivalence can mask a regression. Require both native and POSIX evidence per ID and
+  SHA. Do not change any current gate or delegate approval.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 26
+proposed_revision: 27
+prior_metadata: 09819ecaa9e70add7735bcc3133be8918b5dada6
+prior_plan_hash: 2c3fb158a0a52e477e52fc4dc018e6234f7948420eb008190c1b9075936a12bc
+plan_hash: cfd0adea9ad4371e5946b1fb32680e18459abe76715cf1a6921c0038049634f5
+plan_sha256: 1481d9b8d6acfb3396734f8aa11a5c6b3ddeb2a70343fbf2cbb7b9f426131e80
+transition:
+  prior_metadata: 09819ecaa9e70add7735bcc3133be8918b5dada6
+  prior_plan_hash: 2c3fb158a0a52e477e52fc4dc018e6234f7948420eb008190c1b9075936a12bc
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7810045434
+    body_sha256: d5e2c21918bb56a668bccd66e1ce3b9a828511bc61dbe5c4719bf73dfa8dd404
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7810697941
+    body_sha256: cdf1482b0ba6059debbb2cc1bc15bb87740eb0b70ea38222808a39d34fca186c
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7810703177
+    body_sha256: 82a0f1905d5e98bc42bc1bb16d2f0a2b8f7bfb1b2accff1934e36bab8ecc8e99
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7810736967
+    body_sha256: c4c40288a67dc62e1c88b8d0414c4636b8b1d7fc18e49c37bea354ff7b27830b
+  scope: Design and governance handoff only. No change to effective M3, ADR, spec, packet, code or dispatch authority.
+  state: paused change_requested
+  protected_slot: gh-1642-wp1748-r2-g2-paired-M3
+  commands_used: 0
+  commands_granted: 0
+  probe_used: 1
+  additional_usd: 0
+  additional_model_calls: 0
+  documents:
+    ADR-M3-draft.md: c3d1a25e89d6afacb5ba522602e276d1fd5c0367c0823f8b41e0c95f968715f9
+    WP1748-delta.md: 56601c3d0de97a6d205ecf1947d9537c1b8b08f6c91c519f872c76ce5e05b6bd
+    examples.py: 1158d2442ca16bf4242e9617d4a2d2d22ef2a7fe7b39dce1a3dc4f42b0cfa601
+    evidence/adr60.md: dd8e31204fc4621bb12620044351fd185326a028aae8963f2e63513e1cf767ad
+    evidence/wp1748-r2.md: 3b6dba9b3704417640b7bbcbf3aaf13b9d993750022f4984d86da8577ddafc69
+    evidence/gate.json: 0e51afb0b3ef7afed68b03463f5b3c5853b391c22a17877648e9aa992a441b50
+    evidence/crosscheck.json: 8b32caba229e2a27315971ad1fdd1fbdf1eba552affa83f813702d3798fb48d9
+    evidence/ledger.json: 040337f2ef1e12e8dc9a6eeaa02dc24f97d987698ee0d655abc9873fb5a49ab9
+  next_steps:
+  - Independent review of the bounded proposed rule and acceptance delta. Require an explicit E3/E5 decision. Do not
+    classify skips as passes.
+  - Prepare a separately authorized protocol change with its own lawful review, gates, landing and effective date. Prove
+    applicability to the pinned ADR and packet. Do not bootstrap an exception through itself.
+  - After effectiveness recheck base, policy, change impact, closure, budget and packet limits. Require an exact implementation
+    MCR, new reviewed spec revision and generation, fresh code assurance, slot mapping and revocation. No implicit ninth
+    packet or reset.
+  - No M3 until containment, provider isolation, complete manifests and all r26 gates are proven against approved rules.
+    Remain paused if any prerequisite fails.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-24-platform-design
+  metadata_files:
+  - ops/missions/mcr-1642-24.yaml
+  - ops/missions/mission-1642-r27.yaml
+  receipts: 'Minimal governance receipts #1642 and #1748 only. Private drafting only. No new issue, agent, lease, CI,
+    trial, M3, product push, PR, merge, dependency, land or rollout.'
+activation:
+- Exact human decision, independent plan review and Q5 linked to review 6. Recheck authority, refs, policies, lease,
+  holders and schedule. Install one event and read back. Remain paused.
+rollback: Retain r26 and all counters if rejected. No reactivation of spent rights.

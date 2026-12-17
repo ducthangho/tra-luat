@@ -1,0 +1,143 @@
+schema_version: 1
+change_request_id: mcr-1642-20
+mission_issue: 1642
+requested_by: ducthangho requested proposal and waived historical pricing and Cloud-time reconciliation. Dispatcher trien_khai_r2.
+reason: E2. Historical records cannot establish the former aggregate balance. Fund one inherited paired Windows M3 slot prospectively
+  with a separate hard cap. No inference from historical scenarios.
+proposed_changes:
+- Freeze the old 360 minutes. Add exactly 180 minutes dedicated to one Windows M3 B/T command, nominal 540 minutes. Retire
+  unused time.
+- Apply the narrow retrospective waiver and prospective accounting rules in transition_r23. Keep all other controls.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Incomplete historical usage and double-counting risk. Isolate the increment, preserve prior unknowns and block
+  any shared-pool or ambiguous grant.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 22
+proposed_revision: 23
+prior_metadata: 6f37c2858e1be75e518b2995a580822d201f4b68
+prior_plan_hash: 822981d681a0eed61423438fbe2074a79b2a65818aa8646657513b50dee07318
+plan_hash: dddf0f0c2039b58abb58e6d34c74704ec3a018b9780020333816e628a9760e15
+plan_sha256: faf4fecb00d73b04313d10577c66d18c2ba75baba93f684fc1d490505d479059
+transition:
+  prior_metadata: 6f37c2858e1be75e518b2995a580822d201f4b68
+  prior_plan_hash: 822981d681a0eed61423438fbe2074a79b2a65818aa8646657513b50dee07318
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7804399497
+    body_sha256: 16cd9d2abdc67388e70c0cfef539151520a1ce9db205ce201debde431bb6975b
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7804400657
+    body_sha256: 8fd9e4898e982bac7507a0e7f5a1120d37cae28558aa32a653e1b7dcb1ecd0b4
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7804428373
+    body_sha256: 3cad5a0ed72bc2753c51d108d3b3e665c714618c07de6b1c133ad8ddaa697c15
+  state: paused pending exact decision, independent review, installation and fresh preflight
+  accounting:
+    max_agent_invocations: 93
+    executor_used_conservative: 47
+    executor_reserve: 8
+    review_pool: 34
+    coordination_pool: 4
+    additional_model_calls: 0
+    additional_usd: 0
+    legacy_minutes_frozen: 360
+    legacy_available_to_spend: 0
+    historical_used_seconds: null
+    historical_cost_usd: null
+    nominal_total_minutes: 540
+    increment_minutes: 180
+    dedicated_seconds: 10800
+    clock_origin: Before first M3 preparation, never later than launch. Count all local controller work and wall time through
+      unlock. No free setup.
+    slot: gh-1642-wp1748-r2-g2-paired-M3
+    total_commands: 1
+    prior_used: 0
+    warning_seconds: 8640
+    stop_compute_seconds: 10200
+    absolute_stop_seconds: 10800
+    waiver: Owner waived retrospective pricing and Cloud time reconciliation for this M3 decision. Cutoff is the UTC installation
+      event of the approved r23. Preserve all earlier records, unknowns and incident obligations. No inference of prior compliance,
+      no historic write-off, refund or reset. Never substitute zero for missing use.
+    precedence: Only for this slot, replace r21 budget.cloud_minutes_cap and unknown historical balance stop, r22 aggregate
+      21600s test, U+R <= 10800s and retrospective evidence requirements. Retain original transitions for provenance. The
+      general pool remains blocked. No other plan, policy, attempt, review, authority, deadline or gate change.
+    accounting: At installation fence and freeze the entire legacy allocation for authorization purposes. The 540-minute ceiling
+      is nominal, not evidence of historical usage or a fungible current balance. Replace any unused r22 M3 earmark in place.
+      Never reserve twice. If slot history, active commitments against the increment or current provider capacity are uncertain,
+      HOLD. Require isolated metering and enforcement. If unavailable or any current hard limit would be breached, HOLD.
+    accounting_after_cutoff: From installation log all new activity, reservations, failed starts and controller intervals
+      with unique resource IDs, start/end UTC and rounded-up seconds. No other activity may draw on the increment. Before
+      action require full 10800 dedicated seconds clear, then atomically reserve once and consume the inherited slot before
+      setup. Uncertain start consumes the slot. Warn at 80 percent, stop compute by minute 170, finalize within 180, pause
+      at exhaustion. Record actuals, retire unused balance. No transfer, retry, replenishment or overflow.
+    current_guards: Current daily and monthly hard quotas, role ceilings and verifiable no paid overflow still apply. No paid
+      provider, model request, lease, extra controller trial, alternate machine or separate calibration command. Historical
+      waiver never bypasses a live provider or controller block.
+  inherited_profile:
+    id: gh-1642-wp1748-r2-g2-paired-M3
+    scope: Dispatcher local Windows verification only, via Remote Desktop Commander. One inherited B/T command, not a new
+      run slot. Never a product, agent or review grant.
+    base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    head: f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd
+    tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+    master: 0f784131b83d3d4e15b47ffed9690677773d1beb
+    device: DESKTOP-T9R33P2
+    prior_used: 0
+    total_commands: 1
+    automatic_retry: false
+    default_run_minutes: 90
+    proposed_absolute_minutes: 180
+    finalization_reserved_minutes: 10
+    maximum_compute_and_setup_minutes: 170
+    lock_minutes_per_write: 120
+    heartbeat_minutes: 15
+    authority: Only an explicit owner decision on this exact MCR may supersede the r21 90-minute limit for this command. No
+      change to the envelope default for Executor, Reviewer, other commands or other packets. Do not start if controller rejects
+      the scoped profile. No bypass.
+    timing: Clock starts before preparation, includes checkout, contention, test, evidence and unlock. Never pause, split
+      or restart. Require measured comparable upper estimate of combined setup and mandatory B/T suites within 10200s. Stop
+      test work by minute 170 or earlier if cleanup needs longer. Finish by minute 180. No relaxation of M3.
+    lock: ADR-0057/58/59. Fresh load check and exclusive ownership. Re-read before each write. Preserve original start. Deadline=min(now+120min,
+      absolute_end), heartbeat every 15min. On loss do not reacquire to continue. Stop owned work safely, never touch another
+      holder. Log interruptions, release only own lock.
+    consume: Before launch require current pins, zero holder, measured quota and time, valid closure, complete manifest, independent
+      review, owner authority, durable atomic single-use record and duplicate check across r21/r22. Uncertain launch consumes
+      the only slot. No regrant. No new attempt or generation.
+    result: One command, same host, independent B and T clones, sequential sides. Full mandatory tests and ID status manifest
+      per side. No setup errors, empty T, mandatory skips, absent IDs or unapproved omissions. Red T subset of red B. All
+      red in write set require owner disposition. Map every change, non-applicable ID and platform skip. No historic waiver
+      or transported verdict. Preserve raw rc, logs, artifacts, hashes and CSV, report before next decision.
+  entry: 'Preserve all r21 and r22 gates except the explicit historical and allocation overrides. Before any charge post a
+    separate durable preflight on #1748 with fresh refs, schedule, holder, lease, closure, pins, quota, isolated account,
+    machine load, verified controller, paired ID manifest, comparable measured setup and test upper bound <= 10200s and cross-revision
+    anti-duplicate proof. No automatic launch.'
+  exit: 'Always pause after stop or completion. Return evidence for owner disposition. Keep integration at B, #1643 waiting
+    and #1652 draft untouched. No automatic downstream work.'
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-20-m3-budget
+  metadata_files:
+  - ops/missions/mcr-1642-20.yaml
+  - ops/missions/mission-1642-r23.yaml
+  receipts: 'Minimal decision, independent review, installation and status on #1642 and #1748 only. Keep private logs offline.'
+  excluded:
+  - extra AI or lease
+  - packet or generation changes
+  - product edits or push
+  - manual CI
+  - 'PR or #1652 changes'
+  - merge
+  - land
+  - rollout
+  - LIVE
+  - dependency changes
+  - other policy exceptions
+activation:
+- Require explicit human E2 approval of exact metadata commit and plan, independent plan review with Q5 linked to prior verdict,
+  no open findings. The waiver alone does not install or authorize execution.
+- Revalidate schedule, refs, policy, packet hashes, holders, leases, closure and slot. Revoke affected authority, record one
+  installation event, verify bytes, hashes, state and readback. Keep paused until all entry conditions hold.
+rollback: If rejected retain paused r22. After installation stop and revoke unused authority on failure. Never restore a spent
+  or uncertain slot. Preserve history. Changes require a new decision.

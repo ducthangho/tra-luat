@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1735",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "8eaf1bd07c3fb8508b05325518477fd85758d821",
+  "luc": "2026-12-17T04:04:11Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "Common Launch 424de97ed77e47789e67698f94994640 / stdout.log / result SHA-256 456d910639ef3cfaef65b41f0dd97312aa26a3619422b6ae59a6b054f1bf5c45",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

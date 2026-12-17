@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1735",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "af362a73eaec83a2211a1ea15afdf63c8451e32e806aece1bf02591103c302be",
+  "luc": "2026-12-17T00:22:36Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "Common Launch fa89fdeed63c4e5cbeb54d68345f96be / stdout.log / result SHA-256 d0a718d3fdf0ad4155826c7f9820534b7919316f0a8da72994233b5ded6724d0",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1735-01",
+      "class_slug": "executor-budget-ceiling-authority",
+      "muc": "P1"
+    },
+    {
+      "id": "WP1735-02",
+      "class_slug": "class-ledger-carryover",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1735-03",
+      "class_slug": "e-code-scope-consequence",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1735-04",
+      "class_slug": "evidence-anchor-scope",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1735-05",
+      "class_slug": "verdict-record-placement",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "executor-budget-ceiling-authority",
+      "finding_ids": [
+        "WP1735-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "class-ledger-carryover",
+      "finding_ids": [
+        "WP1735-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "e-code-scope-consequence",
+      "finding_ids": [
+        "WP1735-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "evidence-anchor-scope",
+      "finding_ids": [
+        "WP1735-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "verdict-record-placement",
+      "finding_ids": [
+        "WP1735-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

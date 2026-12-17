@@ -1,0 +1,79 @@
+schema_version: 1
+change_request_id: mcr-1642-21
+mission_issue: 1642
+requested_by: ducthangho via direct instruction to trien_khai_r2
+reason: E2. Provider quota query unavailable. M3 is local verification with zero permitted model calls. Avoid a dependency
+  on the balance of an unused model service.
+proposed_changes:
+- Apply only the scoped provider quota evidence waiver in transition_r24. Preserve all actual limits, zero incremental spend
+  and all non-quota gates.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: A hidden live call could create cost. Require positive evidence of offline model paths and no paid use, otherwise
+  HOLD.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 23
+proposed_revision: 24
+prior_metadata: 9d08227e84d75924942b8f2601cdb352ccd3ea54
+prior_plan_hash: dddf0f0c2039b58abb58e6d34c74704ec3a018b9780020333816e628a9760e15
+plan_hash: 4ed431b24cad56fe759edc619adced5e2d4e844aaaa05d253e46e1c77aa66871
+plan_sha256: e0b70fe82cbfe549014dfd25c96355602866560abf3b75495a26b3dfcc29595f
+transition:
+  prior_metadata: 9d08227e84d75924942b8f2601cdb352ccd3ea54
+  prior_plan_hash: dddf0f0c2039b58abb58e6d34c74704ec3a018b9780020333816e628a9760e15
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7807585332
+    body_sha256: 7e501b6c70a2857f733569ef3ce9ffaaae977ea057dd77ee7c5a34e108e9119c
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7807588054
+    body_sha256: 11d7af3e5633bd9521bfaad350b4b8693d432ad67d19f30119d78d3c7f772d69
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7807590121
+    body_sha256: ef112c6260fce594dfa4bb9e0500b05393a21a1d11d97b08c3020fa36022b65f
+  state: paused until installation, readback and full preflight
+  owner_direction: Miễn quota đi. Tiếp tục
+  slot: gh-1642-wp1748-r2-g2-paired-M3
+  scope: Only the existing Dispatcher Windows M3 B/T verification for wp1748 r2/g2 on DESKTOP-T9R33P2. No change of execution
+    environment or packet.
+  override: For this zero-provider operation only, waive the requirement to obtain, measure or demonstrate available model-provider
+    quota before launch. This supersedes only the unused-provider capacity stop and quota evidence terms of transition_r23.accounting.accounting,
+    current_guards, entry and inherited profile.consume including corresponding earlier requirements. Record not_applicable_zero_provider
+    with evidence in the preflight. No live quota query required. An unavailable or 401 quota API alone is not a blocker in
+    this scope.
+  guard: Keep configured provider hard limits intact under ADR-0029 and protocol section 12. Do not bypass any service restriction.
+    No model calls, provider billable work, requests to live model endpoints, secret material in test environments, paid overflow,
+    grant, connector trigger or extra lease. Offline fixtures only for provider paths. Retain authorized Desktop Commander
+    transport, repository access and evidence channels. If the planned or actual work needs a model provider, or zero use
+    cannot be established, stop. No fallback provider.
+  accounting: No budget change. Carry forward the exact r23 ledger, cutoff and reservations. No reset. Freeze 360 legacy minutes.
+    Nominal 540 minutes. One isolated 10800-second allowance with full balance required, one slot across r21-r24, no retry,
+    unknown launch consumes it. Preserve warning at 144, compute stop by 170 and absolute stop by 180 minutes, log and retire
+    unused time. No transfer.
+  additional_model_calls: 0
+  additional_usd: 0
+  executor_reserve: 8
+  max_agent_invocations: 93
+  extra_controller_trials: 0
+  entry: 'All other r23 requirements remain binding. Recheck current refs, schedule, policy, leases, holders, closure, approvals,
+    pins, clock, machine load, quota scope, controller isolation, one-shot record and executable ID manifest. Require comparable
+    measured upper bound including setup <= 10200s. Require separate durable preflight on #1748 before reservation and launch.
+    No controller trial or calibration command. Keep paused if incomplete.'
+  exit: No weakening of mandatory ID, platform, failure, evidence, timing or independent review rules. Always pause after
+    stop or completion. No integration, dependency activation, PR change, product push, manual CI, merge, land, rollout or
+    LIVE.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-21-m3-quota
+  metadata_files:
+  - ops/missions/mcr-1642-21.yaml
+  - ops/missions/mission-1642-r24.yaml
+  receipts: 'Minimal decision, review, install and status on #1642 and #1748 only. Keep private evidence offline.'
+activation:
+- Require durable human approval of this exact E2 change and independent review with no open findings. Link Q5 to ke_hoach-3.
+  No AI review allocation.
+- Revalidate closure, policy, schedule, refs, grants and counters. Revoke affected authority, record a single installation
+  event and verify remote bytes and readback. Installation does not start M3.
+rollback: If rejected retain r23 paused. Stop on drift or failed readback. Preserve evidence, slot and counters. No automatic
+  rollback or regrant.

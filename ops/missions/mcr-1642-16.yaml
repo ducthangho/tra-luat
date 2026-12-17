@@ -1,0 +1,110 @@
+schema_version: 1
+change_request_id: mcr-1642-16
+mission_issue: 1642
+requested_by: ducthangho requested a proposal for the registered ID. Decision pending.
+reason: 'E2: no new model allocation and missing canonical change-impact policy/schema. E3: r18 authorizes registration only.
+  Need new authority for one bounded mechanical private preparation and direct human review of a new SHA, never a transfer
+  of the D verdict.'
+proposed_changes:
+- packet: wp1748
+  revision: 1
+  generation: 1
+  slot: 8
+  depth: 2
+  ancestor_issues:
+  - 1693
+  - 1738
+  lineage_only: true
+  immutable_baseline: 93a53ff220234bb0d1636807483ebdb171c763f9
+  tree_required: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  one_private_preparation_max: 1
+  new_model_writers: 0
+  offline_code_reviewer: independent owner, human_audited
+  human_code_verdict_limit: 1
+- field: envelope.packet_attempt_limits.wp1748
+  new: 1
+  prior_counters_preserved: true
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 18
+proposed_revision: 19
+prior_metadata: 22c4ed005d06571a887081cae323ca1333d586d9
+prior_plan_hash: 823fcc76dafa6c2969a53e3c0fdfe1fa2c50f52ead3b329bfd0ec21c9a9c3a42
+registration: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799525693
+plan_hash: 4e4b484f5dcbdbe270dbd44dd704f1c5539db85c5be7effb8366a737c9b1472e
+plan_sha256: 54621158e1d5e4d559b222a525de6a0fad0e8259934416f71cc55d7b7807de68
+spec_sha256: f3962b390db8f09439611d594bda949b9fdaffa9fd6078249e2c325b5c53e670
+authority_requested:
+  only_after_exact_approval: true
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-16-wp1748
+  metadata_files:
+  - ops/missions/mcr-1642-16.yaml
+  - ops/missions/mission-1642-r19.yaml
+  - ops/specs/wp1748-r1.md
+  permitted_receipts: 'Minimal decision, freeze, preflight, bounded authority, revocation, handoff and verdict receipts only
+    on #1642 and #1748. Owner must personally author any required owner audit. No publication of private evidence.'
+  exception:
+    owner: ducthangho
+    reason: 'ADR-0032 policy and schema both absent on H. Pending #90. Separate explicit owner authority required. No reuse
+      of the expired D exception.'
+    applies_to: wp1748 r1/g1 only. One mechanical preparation in private offline clone, zero authored edits. All reviewer
+      write sets empty.
+    expires_at: '2026-12-24T08:00:00Z'
+    expires_earlier_if: Completion, revocation, policy/schema appearance or material change in pins, closure, gates, scope
+      or schedule. No renewal by implication.
+    change_policy_sha: null
+    effective_write_set:
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py
+    required_checks:
+    - admission/real-path-and-alias
+    - platform-case-registry
+    - choco-retry-stubs
+    - artifact-partition
+    - ADR-0060/required-gates
+    - launcher/inherit-r1674-function-and-mutant
+    - launcher/argv-identity-installer-and-recipe
+    - launcher/reserved-setup-code-and-trap-control
+    - git/three-way-merge-each-file-on-real-head
+    - fixture/p3-seven-prior-dispositions
+    - fixture/positive-negative-controls-on-exact-sha
+    - resolution/four-exact-conflicts-and-negative-drift
+    - upstream/1619-1687-1730-and-codepages
+    - projection/B-single-parent-tree-C
+    - offline/linux-windows-exact-T-16-shards
+    - human/independent-exact-T-before-publication
+    land_obligations:
+    - No integration under this proposal. Keep B fixed. Never publish C history.
+    - Before any integration require new explicit authority, actual closure, M3/M9/K0–K7 including K2b and exact audit. Re-run
+      gates on true canonical merge.
+    effective_review_class: sensitive
+  preparation: Dispatcher mechanical offline Git preparation once. No authoring or use of prior leases. No live executor.
+    Tests on local Linux and native Windows Desktop through existing tools. Transfer only private prerequisite bundle and
+    test material through authorized Desktop channel. No credentials in artifacts.
+  review: Separate independent owner spec review before freeze. After exact-SHA evidence and revocation only, request one
+    read-only owner code review. No model calls. If required, authorize one truthful read-only human reviewer lease only on
+    refs/heads/ops/lease-wp1748-r1-g1-human at ops/leases/wp1748-r1-g1-human.yaml, maximum two hours after verified handoff.
+    No other lease. Never auto-dispatch. Stop on any identity, fee or authority mismatch.
+  additional_usd: 0
+activation:
+- 'Verify full GitHub and prior events, E2/E3 approval, independent spec verdict and Q5 history before freeze. Confirm human
+  identity and no role conflict. Recompute closure and check schedules #1747/#1695/#1657. Verify budget, time and locks. Missing
+  evidence blocks activation.'
+- Record plan/spec hashes, revision and generation by durable event, read back. Keep unrelated packets paused. Never imply
+  a lease from plan installation. Explicit bounded authority and exclusive two-path reservation must be recorded and checked
+  before preparation. If controller rejects provenance-only origin or requires another model or unapproved lease, stop.
+- Capture exact T and bundle, revoke write authority, verify both OS and merge evidence with read-only checkout. Stop for
+  independent human review. Preserve evidence, do not publish product.
+impact:
+- 'No change to 93, eight future Executors, fixed B or old attempts. Sensitive scope only. No AI dispatch, no CI trigger by
+  hand, no PR, merge, land, rollout, LIVE or #1652 changes. No E5 or gate waiver.'
+- 'No restoration of #1693 or #1738, no dependency change or resume for #1643–1647. New authority supersedes registration-only
+  hold for wp1748 only.'
+rollback: 'Rejected leaves r18 paused with registered #1748. Failure consumes any used rights, revoke outstanding authority,
+  seal private results, record stop. Never retry automatically, delete Issue, reset counters or rewind a ref.'

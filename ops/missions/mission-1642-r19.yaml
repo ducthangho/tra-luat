@@ -1,0 +1,928 @@
+schema_version: 1
+mission_id: gh-1642
+revision: 19
+status: proposed
+supersedes_revision: 18
+change_request: mcr-1642-16
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+objective: 'Triển khai hạ tầng bàn giao và cổng quyền có opt-in trên master, để trống registry khi land. Bàn giao từ #1642
+  sang #1650 đăng ký rồi #1651 chạy thử đúng một subject #1649.'
+acceptance_criteria:
+- '#1643–#1647 lần lượt qua exact-head review, gate và vào mission/1642/integration. Mỗi packet so diff với predecessor tích
+  hợp thực.'
+- Linux/Windows xác nhận thứ tự truyền trực tiếp rồi Issue và Issue rồi trực tiếp, 2 delivery / 1 assignment / 1 new take
+  / 1 verdict cho mỗi slot của phép thử mô phỏng Claude 429 → Codex.
+- 'Land Operator đưa đúng một land PR từ integration lên master sau khi đủ ADR-0060/0067. Đọc lại OID canonical, CI hậu merge,
+  sổ từng packet và registry rỗng. Phạm vi hoàn tất của #1642 là phần hạ tầng; trạng thái LIVE ghi riêng ở #1650/#1651.'
+risk: sensitive
+requires_live: false
+envelope:
+  max_packets: 8
+  max_successor_depth: 5
+  max_attempts_per_packet: 15
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 93
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    unit: model_invocation
+    executor_max: 55
+    claude_executor_used_conservative: 6
+    claude_executor_new_max: 0
+    codex_executor_max: 2
+    antigravity_executor_max: 47
+    antigravity_initial_and_verification_pool: 10
+    antigravity_shared_retry_pool: 37
+    independent_review_reserved: 34
+    coordination_and_audit_max: 4
+    charge_every_actual_call: true
+    unallocated_executor_ceiling: 0
+    prior_independent_review_pool: 12
+    wp1643_cycle_review_requests: 20
+    wp1643_cycle_executor_requests: 31
+  packet_attempt_limits:
+    wp1643: 15
+    wp1644: 3
+    wp1645: 3
+    wp1646: 3
+    wp1647: 3
+    wp1693: 1
+    wp1738: 1
+    wp1748: 1
+packet_plan:
+- packet_id: wp1693
+  packet_issue: 1693
+  lot: CI-predecessor
+  objective: 'Integrate the landed #1730 launcher fixture with compatible #1639 controls and the #1623 admission/platform
+    fixture on Mission base.'
+  dependency_issues: []
+  target_spec_revision: 3
+  packet_generation: 3
+  risk: sensitive
+  review_class: sensitive
+  effective_review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: google_antigravity
+  reviewer_model_family: claude
+  assurance_target: cross_provider_approved
+  write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  spec_path: ops/specs/wp1693-r3.md
+  spec_hash: fba6d38bf113a832ef3a5e4bf2c66865c7b396bbf3db3db4271280dae82a0031
+  attempt_limit: 1
+  required_checks:
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  land_obligations:
+  - exact integration tree and provenance when applicable
+  - Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+    bytes.
+  declared_effective_paths:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  change_policy_verification: Re-read live canonical and holder registry. Owner-approved r3/g3 exception expires at original
+    time or earlier. Reviewer write set empty.
+  closure_exception:
+    owner: ducthangho
+    reason: 'ADR-0032 canonical policy and schema are absent on default branch at 72800e38f73d28998c02a860fc24a91a56ec9ddd;
+      pending #90'
+    applies_to: wp1693 r3/g3 only, solely to verify the exact selected private bytes and read-only reviewer lease; no executor
+      write grant
+    expires_at: '2026-12-23T01:30:00Z'
+    expires_earlier_if: first appearance of either canonical file; change of scope, checks, governing rule or acceptance;
+      g3 completion or revocation
+    change_policy_sha: null
+    effective_write_set:
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py
+    required_checks:
+    - admission/real-path-and-alias
+    - platform-case-registry
+    - choco-retry-stubs
+    - artifact-partition
+    - ADR-0060/required-gates
+    - launcher/inherit-r1674-function-and-mutant
+    - launcher/argv-identity-installer-and-recipe
+    - launcher/reserved-setup-code-and-trap-control
+    - git/three-way-merge-each-file-on-real-head
+    land_obligations:
+    - exact integration tree and provenance when applicable
+    - Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+      bytes.
+    effective_review_class: sensitive
+  sources:
+    mission_base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    canonical_checkpoint: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+    launcher_source_pr: 1730
+    launcher_blob: d176e4dc408c9e74404c34693c27e598f8f966f5
+    superseded_launcher_as_reference: d965c63cc7e9a098101c47caa4660cb1fe419012
+    packet_loop_ref_pr: 1623
+    packet_loop_source: cd12aacf128355ede1dc16f9f58e71c46583f35e
+    packet_loop_blob_on_mission_base: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+  fixed_source_review:
+    original_codex_head: 93daa07832ab586ee17550d21211558fc5a57430
+    private_review_head: 4f063368aa562a7cf299938abfeb946cd091f564
+    private_review_tree: fe6502ae2e686fe5c9e4147346c70bbc5a86f37d
+    patch_sha256: 86244ef246ae2b8063472fb85a784eff888624c20ffc60298ad147e966af0324
+    launcher_blob: c1c0b065e10c5e799ba5f71e2c0789980cac03e3
+    packet_loop_blob: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+    parent_writer_identity: Codex worker r2/g2; one submission
+    incremental_source: pre-existing separate Dispatcher diagnostic selected by owner only upon exact decision; no retroactive
+      writer attribution
+    new_writer_grants: 0
+    new_model_invocations: 0
+    remaining_assigned_technical_review: 1
+    reviewer: google_antigravity
+    model_family: claude
+    transport: machine/local
+    additional_cost_usd: 0
+    future_reserved: 8
+  lifecycle_disposition: stop_with_findings; terminal predecessor; no new grants, code review, merge or active dependency
+  terminal_receipt: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7783898452
+- packet_id: wp1738
+  packet_issue: 1738
+  lot: CI-successor
+  objective: Resolve only four pinned overlaps by deterministic preparation on M and independently verify seven P3 on exact
+    D.
+  dependency_issues: []
+  target_spec_revision: 2
+  packet_generation: 2
+  spec_path: ops/specs/wp1738-r2.md
+  spec_hash: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+  attempt_limit: 1
+  source_predecessor: 1693
+  start_from_sha: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+  start_tree: 8b80cac7eb98857e033d0c6fee96d5168adf947e
+  required_checks: &id001
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  - fixture/p3-seven-prior-dispositions
+  - fixture/positive-negative-controls-on-exact-sha
+  - resolution/four-exact-conflicts-and-negative-drift
+  - upstream/1619-1687-1730-and-codepages
+  - projection/only-two-blobs-on-M
+  - review/one-native-claude-on-D
+  closure_exception:
+    owner: ducthangho
+    reason: 'ADR-0032 canonical policy and schema are absent on default branch at 72800e38f73d28998c02a860fc24a91a56ec9ddd;
+      pending #90'
+    applies_to: wp1738 r2/g2 only, exact deterministic preparation of two blobs on M in a private offline clone. Zero new
+      model writers. Reviewer has empty write sets.
+    expires_at: '2026-12-23T01:30:00Z'
+    expires_earlier_if: First canonical policy or schema appearance, ref/closure/rule/scope/check/acceptance drift, revocation
+      or completion. No automatic renewal.
+    change_policy_sha: null
+    effective_write_set:
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py
+    required_checks: *id001
+    land_obligations: &id002
+    - Preserve original integration base B and Mission branch. D is private, never an integration grant.
+    - Require a separate admissible integration decision, true base/closure, exact integrated bytes, tests and fresh authority.
+      No approval transfer to a different SHA.
+    effective_review_class: sensitive
+  change_policy_verification: Recompute on live master before granting either role; exact E2 exception only if both canonical
+    descriptors still absent.
+  risk: sensitive
+  review_class: sensitive
+  effective_review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: google_antigravity
+  reviewer_model_family: claude
+  assurance_target: cross_provider_approved
+  write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  land_obligations: *id002
+  declared_effective_paths:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py
+  sources:
+    mission_base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    canonical_checkpoint: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+    launcher_source_pr: 1730
+    launcher_blob: d176e4dc408c9e74404c34693c27e598f8f966f5
+    superseded_launcher_as_reference: d965c63cc7e9a098101c47caa4660cb1fe419012
+    packet_loop_ref_pr: 1623
+    packet_loop_source: cd12aacf128355ede1dc16f9f58e71c46583f35e
+    packet_loop_blob_on_mission_base: c5c5344145f7b3eac627c49992f66226a2ab9270
+    prior_technical_verdict_sha256: fe54f79554ac9f6e399baca04d84878d41747e168ad07ae64cb42c82723f1a4e
+    prior_technical_verdict: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7783898452
+    packet_loop_blob_on_4f063368: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+    g1_candidate: 3ca3e26ae13ed8f7b076da67e34ea480a7c40999
+    g1_tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+    g1_receipt: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791295448
+  execution_authority:
+    phase: proposed_pending_exact_human_review
+    origin_provider: codex
+    origin_role: g1 only
+    new_model_writers: 0
+    deterministic_preparations_max: 1
+    operator: Dispatcher only after explicit bounded authority; no edits outside exact selection; stop if an extra writer
+      lease is required
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    execution_surface: antigravity
+    transport: machine/local
+    reviewer_write_set: []
+    reviewer_effective_write_set: []
+    reviewer_invocations_max: 1
+    retry: false
+    reviewed_sha: D only, to be recorded after verification
+    approval_transfer: false
+  attempt_disposition: 1/1 writer consumed g1, no reset. No model writer in g2. Codex identifies code origin only.
+  base_for_technical_validation: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+  projection_tree_required: 5f8fed0ef942dfeaff885ae8f92f25d3f41f9481
+- packet_id: wp1643
+  packet_issue: 1643
+  lot: A
+  objective: Trao đổi handoff qua kênh trực tiếp và Packet Issue
+  dependency_issues:
+  - 1693
+  target_spec_revision: 12
+  packet_generation: 10
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: google_antigravity
+  assurance_target: same_provider_approved
+  write_set: []
+  spec_path: ops/specs/wp1643-r12.md
+  spec_hash: 54753c99a85086a3c4b4389cb76c4641dc3e3ef75d6c5c214d84cafc3cf845d9
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+  upstream_model: gemini-4-neon
+  attempt_limit: 15
+  reviewer_model_family: gemini
+  reviewer_execution_surface: antigravity
+  reviewer_transport: machine/local
+  reviewer_requested_model: gemini-4-hydrogen-medium
+  reviewer_upstream_model: gemini-4-hydrogen
+  technical_review_assurance: same_provider_approved
+  publication_assurance_target: human_audited
+  publication_audit: separate human audit on exact SHA for sensitive packet
+  state_during_change: paused
+  generation_activation: 'defer g10 until #1693 integrated; no model, writer or publication grant in this material'
+- packet_id: wp1644
+  packet_issue: 1644
+  lot: B1
+  objective: Khôi phục bundle và bằng chứng từ kho của bên nhận
+  dependency_issues:
+  - 1643
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - .github/workflows/ci.yml
+  - .claude/dev/ci_dang_ky_test.py
+  spec_path: ops/specs/wp1644-r4.md
+  spec_hash: 0709f46248dde54769a2fe7bb13e27d57e108a63e832b1c76a679bc21de2aed9
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1645
+  packet_issue: 1645
+  lot: B2
+  objective: Ghim quyền kế nhiệm và thu hồi phiên cũ tại một ref
+  dependency_issues:
+  - 1644
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/lease_publish.py
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  - ops/handoff/r2-registry.json
+  spec_path: ops/specs/wp1645-r4.md
+  spec_hash: 7037661b7041ff36759f8e40e4fb2801233383a1954dc542fc7753d9972670ab
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1646
+  packet_issue: 1646
+  lot: B3
+  objective: Giao một lượt review và nhận kết quả theo role epoch
+  dependency_issues:
+  - 1645
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1646-r4.md
+  spec_hash: ae2bcefb091ef095ea091bb840c1e66e2a98a692576900f3d3ff57e6fed60a7c
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1647
+  packet_issue: 1647
+  lot: B4
+  objective: Nối cổng legacy, K4 và kiểm thử đầu cuối khi đổi provider
+  dependency_issues:
+  - 1646
+  target_spec_revision: 4
+  packet_generation: 2
+  review_class: sensitive
+  executor: google_antigravity
+  environment: local
+  reviewer: human
+  assurance_target: human_audited
+  write_set:
+  - .claude/dev/packet_loop.py
+  - docs/PROTOCOL_DA_PHIEN.md
+  - docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+  - ops/nhan_goi_review.py
+  - ops/nhan_goi_review_test.py
+  spec_path: ops/specs/wp1647-r4.md
+  spec_hash: 3beab3f657cf5294328f00829ac366847b9f5624ce64d6c99cdb5e05490ca5e1
+  executor_model_family: gemini
+  executor_execution_surface: antigravity
+  executor_transport: machine/local
+  requested_model: gemini-4-neon-medium
+- packet_id: wp1748
+  packet_issue: 1748
+  lot: CI-successor
+  objective: Verify one B-based candidate using exactly the two existing C blobs, preserve upstream controls in an isolated
+    merge check and obtain an independent offline human verdict.
+  dependency_issues: []
+  target_spec_revision: 1
+  packet_generation: 1
+  spec_path: ops/specs/wp1748-r1.md
+  spec_hash: f3962b390db8f09439611d594bda949b9fdaffa9fd6078249e2c325b5c53e670
+  attempt_limit: 1
+  source_predecessor: 1738
+  start_from_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+  start_tree: 5a5e611e63f6ae17a7d1423f490b14b8d29c8898
+  projection_tree_required: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  required_checks: &id003
+  - admission/real-path-and-alias
+  - platform-case-registry
+  - choco-retry-stubs
+  - artifact-partition
+  - ADR-0060/required-gates
+  - launcher/inherit-r1674-function-and-mutant
+  - launcher/argv-identity-installer-and-recipe
+  - launcher/reserved-setup-code-and-trap-control
+  - git/three-way-merge-each-file-on-real-head
+  - fixture/p3-seven-prior-dispositions
+  - fixture/positive-negative-controls-on-exact-sha
+  - resolution/four-exact-conflicts-and-negative-drift
+  - upstream/1619-1687-1730-and-codepages
+  - projection/B-single-parent-tree-C
+  - offline/linux-windows-exact-T-16-shards
+  - human/independent-exact-T-before-publication
+  closure_exception:
+    owner: ducthangho
+    reason: 'ADR-0032 policy and schema both absent on H. Pending #90. Separate explicit owner authority required. No reuse
+      of the expired D exception.'
+    applies_to: wp1748 r1/g1 only. One mechanical preparation in private offline clone, zero authored edits. All reviewer
+      write sets empty.
+    expires_at: '2026-12-24T08:00:00Z'
+    expires_earlier_if: Completion, revocation, policy/schema appearance or material change in pins, closure, gates, scope
+      or schedule. No renewal by implication.
+    change_policy_sha: null
+    effective_write_set: &id004
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py
+    required_checks: *id003
+    land_obligations: &id005
+    - No integration under this proposal. Keep B fixed. Never publish C history.
+    - Before any integration require new explicit authority, actual closure, M3/M9/K0–K7 including K2b and exact audit. Re-run
+      gates on true canonical merge.
+    effective_review_class: sensitive
+  risk: sensitive
+  review_class: sensitive
+  effective_review_class: sensitive
+  executor: codex
+  environment: cloud
+  reviewer: human
+  reviewer_model_family: null
+  assurance_target: human_audited
+  write_set: *id004
+  declared_effective_paths: *id004
+  land_obligations: *id005
+  sources:
+    B: 93a53ff220234bb0d1636807483ebdb171c763f9
+    C: 3ca3e26ae13ed8f7b076da67e34ea480a7c40999
+    D: bd3b5ad9d233b8cb487cfe9bfb00b043d50cd0b4
+    H: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  execution_authority:
+    phase: proposed_pending_human_review
+    origin_role: Codex g1 of wp1738 is provenance only. No executor assignment or model invocation. Stop if the controller
+      requires a live executor.
+    new_model_writers: 0
+    deterministic_preparations_max: 1
+    operator: trien_khai_r2, mechanical offline preparation only after explicit decision and preflight
+    reviewer: human
+    reviewer_write_set: []
+    reviewer_effective_write_set: []
+    execution_surface: manual_audit
+    transport: human
+    human_code_reviews_max: 1
+    reviewer_model_invocations_max: 0
+    retry: false
+    approval_transfer: false
+  state_during_change: paused
+handoff_evidence:
+  candidate: 11db160baf910802b4916f409861caccbb2b69fd
+  tree: 773bdc776f39f6364a2b08f59540314d600388c8
+  bundle_sha256: 37276d3b24387446a62961f52b41e434a68fed0caf1940340936c8c080475981
+  linux_log_sha256: f25db8cdac44a571957715bb0e2f676ad9a1d51ef5b39a958d226ffb5a4660f7
+  windows_log_sha256: bcd9c2f337c8a189e2b5e1209f4ae5c4ba1e658dfd6bb6c204da3c3d29a2fcff
+  limits: Số đo trước khi tách packet. GitHub REST và quota 429 mô phỏng. Không phải verdict hoặc acceptance của các packet
+    thật.
+plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sort_keys=True, separators=(comma,colon), ensure_ascii=False)
+routing: WP1643 uses native AGY/Gemini Neon with edit tools. A separate read-only native AGY/Gemini Hydrogen role reviews
+  exact SHA without access to executor session. Same-provider independent technical review; preserve later human-audited publication
+  gate. Other packets unchanged.
+assurance: 'WP1643 technical loop runs until independent approve on tested exact SHA, or a concrete protocol stop. Valid verdicts:
+  approve, changes_requested, blocked. Unknown is a transport state, never a verdict. No full CI/M3/M9 or merge in this phase;
+  actual code audit/land conditions remain distinct.'
+activation: 'Theo ADR-0027, mỗi Mission một integration và một land PR. Trong #1642, successor chờ predecessor integrated,
+  không chờ master. Land Operator promote một lần từ mission/1642/integration; chốt master canonical cùng hậu kiểm trước khi
+  bắt đầu Mission đăng ký #1650 hoặc cấp lease thật cho subject. Hồ sơ chuẩn bị hai Mission nối tiếp ở ops/missions/lo-trinh-1642-canary.md.'
+successor_missions:
+- issue: 1650
+  packet_issue: 1648
+  purpose: Đăng ký chính xác lease metadata của wp1649 trên master. Một integration/land PR riêng.
+  required_master: 'OID thực của promotion #1642'
+- issue: 1651
+  packet_issue: 1649
+  purpose: Chạy đúng một canary và land probe vô hại sau khi đã đăng ký. Một integration/land PR riêng.
+  required_master: 'Cấp lease metadata sau promotion #1642. Product run cần GET canonical registration của #1650.'
+successor_roadmap_sha256: 605e64c79947f72d1d16aa234417bf3e6d44fd2d6d67faf305bbe713c19f6fb5
+budget_control: 55 Executor + 34 independent review + 4 coordination = 93. Both Codex writer slots used. Reassign unused wp1738
+  AGY technical review slot to g2 only, zero new writer. Reserve 8 future Executor and zero extra USD. Earlier transitions
+  are historical.
+transition_evidence:
+  r3_plan_hash: 2077590f9201eafae0665920aeb37a59d6dd8081b0fdc74e2d3f31498cee2684
+  authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7439115323
+  lease_wp1643_r3_g1: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7438462839
+  terminal: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7439104280
+  sanitized_receipt_sha256: 75dd90c7e6f0fcbf3db2e1738c93ec4682e592f035f53dfc0b6142b609399b8f
+  checkout_head: 93a53ff220234bb0d1636807483ebdb171c763f9
+  worktree_clean: true
+  old_generation_expiry_utc: '2026-12-05T18:55:53Z'
+history_transition_wp1643_g3:
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  previous_head: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+  previous_pr: 1652
+  owner: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7444400941
+  windows_result: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7444253183
+  review: https://github.com/ducthangho/tra-luat/pull/1652#pullrequestreview-6205559535
+  g5: https://github.com/ducthangho/tra-luat/actions/runs/47561572723/job/145803915076
+  a4_ci_topology: https://github.com/ducthangho/tra-luat/actions/runs/47561572723/job/145803915043
+  previous_generation_expiry: '2026-12-05T20:07:25Z'
+  previous_attempts: 2
+  next_attempt: 3
+  windows_acceptance: After affected-only testing during development, run one full Windows M3 pair on the original baseline
+    and the FINAL NEW candidate in the same command and on the same capable host. Never replay full M3 on the previous 861ae4c.
+  next_work_order: wp1643-r5-g3-agy-a3
+  new_pr_policy: 'New reviewed candidate branch and replacement draft after exact-head offline approval, with predecessor
+    cross-link; retain #1652 and its evidence.'
+  status: historical, superseded for attempt 4
+history_transition_wp1643_g4:
+  start_from: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  tree: 99157c329fa505751ed497507a1dac3ece945006
+  g3_terminal: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7445196513
+  budget_approval: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7446288897
+  packet_attempt_authority: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446295792
+  focused_tests_waiver: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7446138802
+  prior_order: wp1643-r5-g3-agy-a3
+  next_work_order: wp1643-r6-g4-agy-a4
+  steps_before_grant:
+  - exact MCR approval and transaction, handle previous lease then read back
+  - independent spec review and freeze; signed owner authority for one attempt already recorded
+  - working AGY BYOK through approved local one-request relay, pinned real model id, provider/tenant credential and quota
+    available without egress of secrets
+  - authorize only the single upstream generation, verified real CLI against isolated fake with loss/restart/concurrency,
+    no hidden retry
+  - six fresh holder reads and verified single bot receipt
+  production_checks: only focused P1/P2/G5/A4 on new SHA; do not trigger full suites or merge lacking gate disposition
+  status: historical; terminal MAX_TOKENS and no output; one charge consumed
+history_transition_wp1643_g5:
+  start_from: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  tree: 99157c329fa505751ed497507a1dac3ece945006
+  previous_execution_terminal: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7447874491
+  previous_lease_closed: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7447898107
+  previous_mission_ledger: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7447912553
+  focused_scope_and_measurements: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7448740473
+  incremental_product_files: 3
+  cumulative_product_files: 6
+  proposed_cumulative_additions: 580
+  order: wp1643-r7-g5-agy-a5
+  provider_post_budget: 1
+  other_executor_reserve: 8
+  ceiling_estimate_usd_before_tax: 0.137
+  independent_review_target: human_audited offline, exact new candidate
+  new_pr_policy: 'keep source commit private until exact review and authorization; preserve #1652; no automatic heavy suite
+    during focused-only work'
+  status: historical r7 only; terminal without deliverable and lease closed
+transition_wp1643_g6:
+  old_order_closed: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7453189178
+  owner_direction: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7453380305
+  start_from: 861ae4c7094eb13d3cc260cda3afb8707fe3f206
+  tree: 99157c329fa505751ed497507a1dac3ece945006
+  cycle_id: wp1643-r8-g6
+  dedup: one active order per packet/revision/role/exact SHA/round; separate per-provider-turn durable receipt
+  subject: P1/P2/G5/A4
+  session_contract: native tool use on private worktree. A later provider call is valid after the previous native tool result;
+    replay returns previous receipt. Fresh read-only reviewer on every new candidate.
+  token_policy: provider_default; remove injected app caps on both paths, measure wire and usage. No preset price stop.
+  cost_cadence: one receipt per actual upstream generation and one rollup per repair or review run, available for owner two-week
+    decision
+  retained_conditions: 3 writable paths from H, cumulative 6/+580 from B, 8 budget slots protected, 90 min/run, focused tests,
+    no permission to publish/land
+transition_wp1643_g7:
+  source_sha: 373ea5223911c6446be854286c24e4344c4a483f
+  source_tree: c3b9c88d9b68243ed2951bfc06057a862f3164d2
+  decision_direction: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7456400895
+  prior_checkpoint: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7456230354
+  independent_findings: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7455988727
+  remaining_shared_requests:
+    executor: 9
+    reviewer: 8
+  future_packet_reservation: 8
+  attempts_already_used: 9
+  route: Native AGY over the usual proxy, background Gemini Interactions on designated application; durable ID before polling,
+    scoped deletion after verified archival. No publishing, merge, full CI or increase of existing budget.
+transition_wp1643_g8:
+  source_sha: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+  source_tree: 28ce5f05db19ab9868acb759e87fdda2d3edc3dd
+  previous_checkpoint: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7474269445
+  direction_and_diagnostic: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7478752688
+  target_patch_sha256: e062ea2580fc151b8bf385c60e06a3100b40848f9a2fa11fb29792a080950270
+  source_file_sha256: d2e67e7d5c721ad26bcdbae05f6522af9a99c18b91be35e2e563eafa0cb7e352
+  target_file_sha256: e58a0a15406adc36f6332a9ba4e0c90cf1e30c1bbcd48ed1bc1cd7668b5b92b5
+  executor_requests_available: 1
+  reviewer_requests_available: 4
+  future_executor_reserved: 8
+  single_writer: fresh WP1643 r10/g8 grant; no g7 replay
+  exact_review: only after sealed candidate matches one-line diff and targeted checks on both OS
+  automatic_publication: false
+transition_wp1643_g9:
+  source_sha: 692b6adc95affda515b3b502c63bc02fd6be3d31
+  source_tree: 8514b139808a421db7c05c964744bd39312a9a94
+  parent: 5bb53005ac67393a0b8d271acd23c020e802ddc8
+  existing_tests: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7479460970
+  prior_review_attempt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-7480031512
+  repair_slots: 0
+  one_new_review_request: 1
+  future_executor_reserved: 8
+  review_only: true
+  no_new_code_or_retest: true
+  fresh_grant_only_after_approval: true
+transition_wp1693_g1:
+  e2_envelope_sha256: 4a4cf1fae16e7d903e10459e13d2e1b1733c18b6ec2ec5f32601c8c6a4cfcfd2
+  owner_reply: Đồng ý
+  registration_url: https://github.com/ducthangho/tra-luat/issues/1693
+  verified_prior_pr: https://github.com/ducthangho/tra-luat/pull/1652
+  prior_evidence: https://github.com/ducthangho/tra-luat/pull/1652#issuecomment-7505702060
+  same_issue_rerun: false
+  pre_grant:
+  - exact approval of material; independent human spec review and frozen hashes
+  - verify derived scope, reviewer funding and both holders
+  - single Codex grant and bot GET before work
+  keep_existing_siblings:
+  - 1644
+  - 1645
+  - 1646
+  - 1647
+transition_wp1693_g2:
+  from_unissued_generation: 1
+  source_spec_sha256: 9b66d6b6dbc341b76b39284be5d7812239e922f05a73651708d18635bb02985c
+  successor_sha256: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+  superseded_unapproved_draft: 7cef6a8895f116aea2a8ebe92a970d2957c991b5
+  source_owner_direction: 'Tôi đồng ý. Cập nhật đặc tả #1693 theo đề xuất của bạn rồi tiếp tục triển khai đi.'
+  state: 'paused: change_requested'
+  human_exact_material_review_and_approval_required: true
+  unconsumed_attempt: 1
+  new_ai_invocations_granted: 0
+  sequence: '#1693 and #1657 queue must be reconciled with #1695 before granting; #1643 continues to wait for #1693.'
+transition_wp1693_g3:
+  state: proposed_pending_exact_owner_decision
+  source_plan_hash: d41eece4096d600907d17e9b21c94c7c742f61201d6bf8966aea7c4012dd9ffc
+  previous_spec: ce05e38c29ff739593c7e54f53a5ec601682f785ba13c27cacc2e9c0a4afacdd
+  proposal_source:
+    original_codex_head: 93daa07832ab586ee17550d21211558fc5a57430
+    private_review_head: 4f063368aa562a7cf299938abfeb946cd091f564
+    private_review_tree: fe6502ae2e686fe5c9e4147346c70bbc5a86f37d
+    patch_sha256: 86244ef246ae2b8063472fb85a784eff888624c20ffc60298ad147e966af0324
+    launcher_blob: c1c0b065e10c5e799ba5f71e2c0789980cac03e3
+    packet_loop_blob: 68ff8c83af8bc61e7eb3ceea3acb640bb4f344dc
+    parent_writer_identity: Codex worker r2/g2; one submission
+    incremental_source: pre-existing separate Dispatcher diagnostic selected by owner only upon exact decision; no retroactive
+      writer attribution
+    new_writer_grants: 0
+    new_model_invocations: 0
+    remaining_assigned_technical_review: 1
+    reviewer: google_antigravity
+    model_family: claude
+    transport: machine/local
+    additional_cost_usd: 0
+    future_reserved: 8
+  revoke_g2_before_successor_readback: true
+  grant_type: read_only_reviewer_only
+  public_metadata_ref: refs/heads/ops/ban-giao-r2-mcr-11-fixed-fixture
+  public_reviewer_lease_ref: refs/heads/ops/lease-wp1693-r3-g3-antigravity-review
+transition_wp1693_successor_r1:
+  state: proposed_awaiting_exact_material_approval
+  source_parent: 9b3ba8a049f26512d481b4f62fde2a7677ecf00b
+  prior_plan_hash: 02c56eb13b161e4dee59eab9dc89b243097206b7bfa055f49001cfad32358294
+  packet_parent: wp1693
+  source_verdict: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7783898452
+  source_verdict_sha256: fe54f79554ac9f6e399baca04d84878d41747e168ad07ae64cb42c82723f1a4e
+  source_head: 4f063368aa562a7cf299938abfeb946cd091f564
+  source_tree: fe6502ae2e686fe5c9e4147346c70bbc5a86f37d
+  successor_key: m1642-wp1693-g3-fixture-p3
+  depth_increment: 1
+  direct_predecessor_ancestors:
+  - wp1693
+  historical_work_order_counts:
+    wp1693_codex: 1
+    wp1693_agy: 1
+  new_work_order_maxima:
+    codex: 1
+    agy_claude: 1
+    incremental_usd: 0
+  future_executor_reserve: 8
+  code_pushes_authorized: 0
+  public_metadata_ref_after_final_approval: refs/heads/ops/ban-giao-r2-mcr-12-p3
+  registered_child: wp1738
+  registration_url: https://github.com/ducthangho/tra-luat/issues/1738
+  registration_authority: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7789762691
+  split_decision: https://github.com/ducthangho/tra-luat/issues/1693#issuecomment-7789770737
+  approval_for_implementation: null
+  wp1643_guard: 'Keep byte-identical packet definition r12/g10 paused. Its current dependency is #1693, which stopped and
+    cannot integrate; #1738 approval or integration does not resume #1643. Resolve separately by a later admissible change
+    before any resume.'
+transition_wp1738_r2:
+  supersedes_metadata: c002dd54105c7a872f755a404d46bb4f5c76d895
+  prior_plan_hash: d68974a12af498d10e63c58a0fa07bee19e12504b725d029c3d981d3db5c3c5f
+  mcr_sha256: db280bb362ef111a8f23762e7564575d583c0bf1c1b6539fb34198d004bcb5a2
+  spec_sha256: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+  receipts:
+    approval_r15: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7789950775
+    install_r15: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7790047356
+    freeze_r1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7790040258
+    grant_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7790734464
+    revoke_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791086481
+    stop_g1: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791295448
+    schedule: https://github.com/ducthangho/tra-luat/issues/1695#issuecomment-7683419462
+  source:
+    mission_base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    technical_parent: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+    technical_parent_tree: 8b80cac7eb98857e033d0c6fee96d5168adf947e
+    prior_sha: 3ca3e26ae13ed8f7b076da67e34ea480a7c40999
+    prior_tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+    projected_tree: 5f8fed0ef942dfeaff885ae8f92f25d3f41f9481
+    projected_commit: null
+    inputs:
+    - path: .claude/dev/launcher_test.py
+      master_base_candidate:
+      - d176e4dc408c9e74404c34693c27e598f8f966f5
+      - 4224b58a4386a5d2965cde750d9d875dd574474d
+      - 65cf8d24cbc05dac3f9a0dbbd434eb3d1e8eb2dc
+      raw_rc: 3
+      raw_blob: e0368a4e7b7c1cb44a0ae5a841f04fd21a9ae3f8
+      resolution: 65cf8d24cbc05dac3f9a0dbbd434eb3d1e8eb2dc
+      sha256: 3d60ff2a8cb98e6a368efc327f09f4599f1dde0e81cab45de9f977ddfdaff179
+    - path: .claude/dev/packet_loop_test.py
+      master_base_candidate:
+      - e67b0e848fc4b52d52e96ce51ef8ac8bb52064c1
+      - c5c5344145f7b3eac627c49992f66226a2ab9270
+      - 7e0f195cd03e5951307eb571e019b27f924dd23c
+      raw_rc: 1
+      raw_blob: c7fc4fe21f7350b200e2ded01ca9dfc0150594b8
+      resolution: f1c7067bfa46fa0cb20fe556a76f20a862d17db5
+      sha256: d75ec2c43419976841e14780235d9b34ef87052b0db34dcea981f49b0f99616c
+  authority:
+    phase: proposed_pending_exact_human_review
+    origin_provider: codex
+    origin_role: g1 only
+    new_model_writers: 0
+    deterministic_preparations_max: 1
+    operator: Dispatcher only after explicit bounded authority; no edits outside exact selection; stop if an extra writer
+      lease is required
+    reviewer: google_antigravity
+    reviewer_model_family: claude
+    execution_surface: antigravity
+    transport: machine/local
+    reviewer_write_set: []
+    reviewer_effective_write_set: []
+    reviewer_invocations_max: 1
+    retry: false
+    reviewed_sha: D only, to be recorded after verification
+    approval_transfer: false
+  budget:
+    max_agent_invocations: 93
+    executor_max: 55
+    independent_review_reserved: 34
+    coordination_and_audit_max: 4
+    wp1693_actual:
+      codex: 1
+      agy: 1
+    wp1738_actual:
+      codex: 1
+      agy: 0
+    codex_executor_used_of_cap:
+    - 2
+    - 2
+    new_executor_invocations: 0
+    new_coordination_invocations: 0
+    existing_review_slot_reassigned_from_g1_to_g2: 1
+    incremental_slots: 0
+    future_executor_reserved: 8
+    additional_usd: 0
+    precondition: Reconcile all actual requests, provider quota, retained future reservations and elapsed Cloud minutes immediately
+      before action. Unknown or insufficient means paused.
+  public_scope:
+    metadata_ref: refs/heads/ops/ban-giao-r2-mcr-13-wp1738
+    metadata_files:
+    - ops/missions/mcr-1642-13.yaml
+    - ops/missions/mission-1642-r16.yaml
+    - ops/specs/wp1738-r2.md
+    lease_refs:
+    - refs/heads/ops/lease-wp1738-r2-g2-antigravity-review
+    lease_files:
+    - ops/leases/wp1738-r2-g2-antigravity-review.yaml
+    receipt_issues:
+    - 1642
+    - 1738
+    product_ref: null
+    allowed_metadata: After approval only. Exact three governance files, reviewer manifest and minimal receipts. Keep source,
+      bundles, prompts, raw findings, logs, accounts and credentials private.
+  decision: pending
+  integration: 'B unchanged. D technical only. Separate decision for integration and any change to #1643.'
+plan_hash: 4e4b484f5dcbdbe270dbd44dd704f1c5539db85c5be7effb8366a737c9b1472e
+transition_r17:
+  prior_metadata: 2bfb98ff2151794bdaca2bc480e5c95a0e156f99
+  prior_plan_hash: 2e7f21068925e58863544fed323223f568a6d242a161ed6d1729b58fcfcd3a85
+  observations:
+    B: 93a53ff220234bb0d1636807483ebdb171c763f9
+    C: 3ca3e26ae13ed8f7b076da67e34ea480a7c40999
+    D: bd3b5ad9d233b8cb487cfe9bfb00b043d50cd0b4
+    H: 0f784131b83d3d4e15b47ffed9690677773d1beb
+    P: 692b6adc95affda515b3b502c63bc02fd6be3d31
+    M: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+  measurement_sha256: 200ad18e31662bddde95b3586dd05170f8316c83a33cb410f2da50021df4d728
+  receipts:
+  - https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7794869040
+  - https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7798426215
+  - https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7798430936
+  - https://github.com/ducthangho/tra-luat/issues/1695#issuecomment-7683419462
+  mission_state_on_install: 'paused: change_requested'
+  scope: Mission planning only. Supersede any residual permission to prepare or review under r16. All packet entries describe
+    frozen specifications, never live permissions.
+  route: Preserve B. Require an independently admissible CI predecessor on the actual integration head and a verified canonical
+    conflict-resolution plan before enabling downstream work. No predecessor designated.
+  wp1693: stop_with_findings, terminal
+  wp1738: D technically closed only, never integrated. Preparation and reviewer consumed. Closure exception expired.
+  wp1643: paused r12/g10 deferred. Dependency 1693 unsatisfied. No activation under this revision.
+  wp1644_to_wp1647: blocked
+  pr1652: draft untouched
+  additional_grants:
+    model_invocations: 0
+    executor: 0
+    reviewer: 0
+    writer: 0
+    ci: 0
+    publication: 0
+    merge: 0
+    land: 0
+    rollout: 0
+    extra_usd: 0
+  executor_reserve: 8
+  exit: New durable material MCR with eligibility, slot and quota proof, revised affected specs and generations, true integrated
+    dependency, policy closure, ADR-0060/62/67/68/69 gates and readback. No automatic resume.
+transition_r18:
+  prior_plan_hash: 1a0933b65ad4b3b192fd1ce982b56d7ccc203bd8056dbc5d70c7b5b5393d7459
+  decision_required: human, exact MCR and plan
+  state_on_install: 'paused: change_requested'
+  scope: One successor registration only. No implementation or routing grant. Seven prior definitions frozen. Reservation
+    consumes the eighth slot on registration. Bind actual child ID by immutable event. Never edit sealed plan in place.
+  reservation:
+    mission: gh-1642
+    parent: wp1738
+    parent_generation: 2
+    successor_key: m1642-wp1738-g2-ci-base-b
+    depth_from_wp1693: 2
+    ancestors:
+    - wp1693
+    - wp1738
+    registration_limit: 1
+    issue_number: null
+    child_packet_id: null
+    title_sha256_with_lf: 45c569c350c3a7bcb1dc721cf7a8172c28b19c5a1c5faedd438bf70cbd33dbd4
+    body_sha256: e8161c81aa69bc2db66c27b20bd183d9af8b22be8fba8b1d96de012b8d46c222
+  slot_accounting:
+    before: 7
+    after_registration: 8
+    max: 8
+    terminal_ids_recycled: 0
+  proposed_assurance: human_audited, independent owner offline review, no model reviewer. Requires later exact authority and
+    evidence.
+  inherited_guards: 'All r17 holds remain except the explicit metadata and registration scope in MCR-1642-15 after approval.
+    Preserve #1693 terminal and #1738 D-only closure. No new review or merge on either. #1643 still waits for #1693. Downstream
+    paused.'
+  additional_grants:
+    model_invocations: 0
+    executor: 0
+    reviewer: 0
+    writer: 0
+    ci: 0
+    product_push: 0
+    merge: 0
+    land: 0
+    rollout: 0
+    extra_usd: 0
+  executor_reserve: 8
+  next: Separate material change after GET of real child. Require admissible source, accepted spec review, checked history
+    and closure, exact SHA, technical evidence and authority before work. No automatic resume.
+transition_wp1748_r1:
+  parent: 1738
+  parent_generation: 2
+  registration:
+    r17:
+      url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799513336
+      created_at: '2026-12-17T08:07:18Z'
+      body_sha256: bfd462d8737a7874ec57701d27974281ed8e382f11ea3acb7b4de8321ae7159a
+    r18:
+      url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799514169
+      created_at: '2026-12-17T08:07:20Z'
+      body_sha256: 9c0732a552d14d03bb1fafd8377ac7a3e50b771f1791d80d39c1c50738932c9b
+    split:
+      url: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7799515194
+      created_at: '2026-12-17T08:07:22Z'
+      body_sha256: 7a551cdafaae4128c658461057824a55d395343dda68883fc916f7d33be75b3a
+    bind:
+      url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799525693
+      created_at: '2026-12-17T08:07:48Z'
+      body_sha256: 9d5abac73db8b0b55a48e7e0194d84d35806542594df0103e98434fb69e88617
+    child:
+      url: https://github.com/ducthangho/tra-luat/issues/1748
+      id: 7072826470
+      number: 1748
+      created_at: '2026-12-17T08:07:37Z'
+      title_sha256_with_lf: 45c569c350c3a7bcb1dc721cf7a8172c28b19c5a1c5faedd438bf70cbd33dbd4
+      body_sha256: e8161c81aa69bc2db66c27b20bd183d9af8b22be8fba8b1d96de012b8d46c222
+      parent: 1738
+      parent_generation: 2
+      successor_key: m1642-wp1738-g2-ci-base-b
+    metadata: 22c4ed005d06571a887081cae323ca1333d586d9
+  prior_plan_hash: 823fcc76dafa6c2969a53e3c0fdfe1fa2c50f52ead3b329bfd0ec21c9a9c3a42
+  replaces_reservation_only: true
+  state: proposed, paused pending owner decision, independent spec review and preflight
+  scope: Offline evidence and independent human review only. No AI calls. Preserve all seven historical packet definitions
+    and counters. No automatic grant. No integration.
+  budget_delta:
+    model_calls: 0
+    executor_invocations: 0
+    review_model_invocations: 0
+    extra_usd: 0
+    future_executor_reserve: 8
+  stop: No new executor assignment. Stop if mechanical offline preparation cannot be authorized without a model, if human
+    review cannot be recorded truthfully or if any gate is unavailable.
+  deferred: 'WP1643 still blocked by WP1693. Do not edit #1652. A later decision must address dependencies and publication.'

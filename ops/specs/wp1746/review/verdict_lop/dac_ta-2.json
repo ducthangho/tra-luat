@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1746",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b5449fcd0b6b5909bdf7245d424bdd409a4bb3df538a3b02d1184683ed651727",
+  "luc": "2026-12-17T08:04:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Common Launch a1a61ede1df24044a5bfb8a82821aabb / stdout.log / agent_message SHA-256 2eaf6871d7d2eb9f9e9283e50467d7d2a66b427f5fa7f45328e161909b7ab075",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "sensitive-executor-routing",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "sensitive-executor-routing",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1746-r2.md:45–47,106–108 khóa AST toàn module với blob baseline 56a115ded154186ac33e3bd21ce37d3eb33c84bf, cấm thay binding và biểu thức khi nạp, bắt oracle độc lập 0/11/12 cùng trace forecast và sentinel. Đối chiếu ops/lease_publish.py:2565–2732 và ops/lease_publish_test.py:6826–6847,14265–14291. Hai biểu hiện r1 đã được xử lý trong hợp đồng A. Chưa nghiệm thu candidate hoặc capability trước freeze."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/wp1746-r2.md:31–32,43–44,104–105 đã bắt mapping nhiều prefix và đảo trình tự local/discovery. Tuy nhiên dòng 29–33,41–44 chưa buộc phân biệt endpoint fixture thực với kho khác cùng HEAD, tên và OID khi Git bị chuyển hướng bởi insteadOf. Đối chiếu ops/specs/THU-HOI-LEASE-VA-CAP-LAI.md:257–264,494–497, ops/lease_publish.py:1624–1659,1782–1795 và ops/lease_publish_test.py:6964–6971. Cần đối chứng kho song sinh, cấu hình chuyển hướng và thay riêng head nguồn được ghim để kiểm đóng toàn lớp."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1746",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "3631da6cf9ed0500a6b53bc736e28eb0392685f064d4b17fc6d6606a8902e590",
+  "luc": "2026-12-17T07:50:57Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Common Launch ebada541b2174f02b4a10d48495f750e / stdout.log / agent_message SHA-256 bb1752e1f429a7cb91a7d8f4aa8a0784cd5d7e1f990d8dcf4ad6fd3b28b4aaaa",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "sensitive-executor-routing",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "sensitive-executor-routing",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": []
+}

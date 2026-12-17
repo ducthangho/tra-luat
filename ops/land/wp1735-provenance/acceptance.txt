@@ -1,0 +1,11 @@
+kiem-verdict HỢP LỆ: wp1735 dac_ta-1 ket_luan=changes_requested
+kiem-verdict HỢP LỆ: wp1735 dac_ta-2 ket_luan=approve
+kiem-verdict HỢP LỆ: wp1735 ma-1 ket_luan=approve
+kiem-verdict HỢP LỆ: wp1735 ma-2 ket_luan=approve
+kiem-verdict HỢP LỆ: wp1735 ma-3 ket_luan=approve
+coverage.md dd04e44c6b6664d50d1244184e285947bcd4adcd58b5e8cb6f40314d8dfd79fb Counter({'F03': 42, 'F02': 26, 'F01': 23, 'F05': 11, 'F04': 9})
+ops/specs/wp1735/review/verdict_lop/dac_ta-1.json 5661f6181d7b42513d7b787994b06a1710284feb04ad062c8e3c542af8a443ea
+ops/specs/wp1735/review/verdict_lop/dac_ta-2.json 662faa80d36c1126ceeddcb289ebe417fbf0a8c8813f6388b9ce1edbe98ca35b
+ops/specs/wp1735/review/verdict_lop/ma-1.json 9d6eba6f1b0b4f92a9740baa5dd0edf6128e40a67985788df11f51d7de48cfab
+ops/specs/wp1735/review/verdict_lop/ma-2.json a0bd135eedaf999cacbe25a983015969c842457e7dc2019034c28357cbee02b4
+ops/specs/wp1735/review/verdict_lop/ma-3.json 0e39c7789c1cb327072309a39073581edf868d7e956fc4f164b57c6df42fc64c

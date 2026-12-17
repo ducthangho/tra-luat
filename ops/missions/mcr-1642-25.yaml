@@ -1,0 +1,74 @@
+schema_version: 1
+change_request_id: mcr-1642-25
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2 following owner content approval
+reason: 'E2. r27 prohibits new issues. Existing #1642 has eight of eight packets. Obtain limited registration authority
+  without expanding its packet or spending envelope.'
+proposed_changes:
+- Allow up to two registration issues for an independent ADR-only initiative and private planning. No new execution authority.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Prevent duplicate work, premature activation and conflicting K6 changes by strict ordering, deduplication
+  and zero allocation.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 27
+proposed_revision: 28
+prior_metadata: c69db1ae7e0958a105bde0d98553921240d4c7ae
+prior_plan_hash: cfd0adea9ad4371e5946b1fb32680e18459abe76715cf1a6921c0038049634f5
+plan_hash: d60fbd976038f123cf340dc6636ea973ef043f7a34d735e86128004b31a78777
+plan_sha256: 26a82ac8a8a7e31cfaf7385e4220ef29f8ef4925fdf7e20208ad471d069c0162
+transition:
+  prior_metadata: c69db1ae7e0958a105bde0d98553921240d4c7ae
+  prior_plan_hash: cfd0adea9ad4371e5946b1fb32680e18459abe76715cf1a6921c0038049634f5
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7811104953
+    body_sha256: 4a8054015cf61954bc7d81997f5f147a8131684402b972e7f1c9fd76c250de39
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7811109209
+    body_sha256: 5c0981f71661ab8058b158e7a94cac386290a203fd977598e663366f2785f246
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7811278308
+    body_sha256: e49f336cf1ab036fdfa70e942e6dfb3aa6124b701cceabbbc7f37660ae5bd84d
+  documents:
+    registration.md: d9b8c29e9abff7b99cd74200972ef4be949b052b8b77c67875be518e31eb5f4a
+    K6.md: 72b9759cf2dac0aa73abd1c6f7cb7564b47fceda638f92f05b9d418aa3ccb4c5
+    amendment.md: 7e8ae87f639fbbad351b6e9e622244b590de5cfe52a68f192501e6adf753a917
+    evidence/ledger.json: 183e5f5f6fffc91ad48ec08fb339cdd43ab4d6db9fba75d489d8d9c676ca167b
+    evidence/k6.txt: 22c6d3da9b113b64c9940283a5d516269181c2a894f00c5802f6f0ae08f2bed7
+    evidence/classifier.txt: bf1c402ebb9d0714c605d35edb8d0453ab84cd94695af448aaacbab7c06d3912
+  state: paused change_requested
+  protected_slot: gh-1642-wp1748-r2-g2-paired-M3
+  commands_used: 0
+  commands_granted: 0
+  probe_used: 1
+  additional_usd: 0
+  additional_model_calls: 0
+  approved_content: 5fc545daeaf9f08d0fec3de9ce0a0f0f1d8a0b5a
+  scope: 'Only register an independent proposed ADR documentation mission and its one proposed packet. No activation
+    or change to #1642 packet graph. No amendment or K6 authority.'
+  registration:
+    base: 0f784131b83d3d4e15b47ffed9690677773d1beb
+    maximum_new_issues: 2
+    mission_key: gh1642-adr0060-m3a1-mission-01
+    packet_key: gh1642-adr0060-m3a1-packet-01
+    path: docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+    target_sha256: 84aedbb2570c4fa796a1ec95a1a512aaf7a07771a0282ac0c2248bcd7ca85e26
+    order: Mission first. Verify actual ID, then Packet. Follow pinned registration.md. Explicit permission for manual
+      schema when no Issue Form exists and gates permit it. No retry on uncertain POST. Stop on drift, possible duplicate,
+      unsupported schema, automation cost or missing authority.
+  exit: Only prepare private follow-up with real IDs. No execution. K6 requires separate review and decision if incompatible.
+    No M3 until all conditions are met.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-25-adr-registration
+  metadata_files:
+  - ops/missions/mcr-1642-25.yaml
+  - ops/missions/mission-1642-r28.yaml
+  receipts: 'Minimal #1642/#1748 receipts plus registration and initial ID/hash binding on those two new issues only.
+    No lease, execution, model, CI, code, PR, merge, land, rollout or dependency changes.'
+activation:
+- Durable human decision on this exact proposal, independent plan review, Q5 linked to review 7. Recheck refs, policy,
+  schedule, holders, leases and authority. Install one event and read back before registration. Stay paused.
+rollback: Retain r27 if rejected. Stop on partial registration. Preserve receipts and do not delete or duplicate issues.

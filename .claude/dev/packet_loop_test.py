@@ -11482,6 +11482,8 @@ def _postimage1174(c):
 def _a1174(c):
     from datetime import datetime, timezone
     m = _module1174(c)
+    # v1613 (run 47140816752: TEMP 8.3 `RUNNER~1` khac ten dai sau resolve()) — moi duong dan enrollment
+    # phai dung tu CUNG goc da resolve, khong tron c.tmp tran voi root.
     root = str(c.tmp.resolve())
     registration = dict(schema="wp1174_registration.v1", mission=1172, mission_revision=11,
         mission_plan_sha256="1" * 64, packet=1174, revision=7, generation=5,
@@ -11493,9 +11495,9 @@ def _a1174(c):
         packet=1174, contract_id="target-r7", revision=7, generation=5, base="5" * 40,
         enrollment=dict(id="enrollment-1", binding_sha256="a" * 64, coordinator_id="coordinator-1", boot_id="boot-1",
             root=root, root_device=1, root_inode=2, mount_id="3", mount_device="0:1", filesystem="ext4", magic=0xEF53,
-            state_path=str(c.tmp / "wp1174.json"), witness_path=str(c.tmp / "witness.json"), lock_path=str(c.tmp / "fixed.lock"),
-            initial_state_path=str(c.tmp / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
-            private_seed_path=str(c.tmp / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
+            state_path=str(Path(root) / "wp1174.json"), witness_path=str(Path(root) / "witness.json"), lock_path=str(Path(root) / "fixed.lock"),
+            initial_state_path=str(Path(root) / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
+            private_seed_path=str(Path(root) / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
             git_root=root, journal_root=root, g0=5, origin="fresh_init", initial_state_projection={},
             producer_handoffs=["owner-confirmed-producer-set"], quiescent=True),
         lineage=dict(predecessor_generation=None, source_path=None, source_sha256=None), operation=None,
@@ -12377,6 +12379,64 @@ CASES += [("wp1174_status_closed", _status1174), ("wp1174_profile_unsupported", 
           ("wp1174_adopt_postimage_all", _postimage1174)]
 CASES += [("wp1174_admission_" + name, _admission_case1174(name)) for name in
           ("valid", "file_bytes", "oid_path_hash", "expired_revoked", "candidate_root", "wrong_scope", "unresolved")]
+
+
+def _r1613_ten_ngan(real):
+    import ctypes
+    buf = ctypes.create_unicode_buffer(32768)
+    n = ctypes.windll.kernel32.GetShortPathNameW(str(real), buf, len(buf))
+    if not n:
+        return None, f"GetShortPathNameW WinError {ctypes.GetLastError()}"
+    assert n < len(buf), f"GetShortPathNameW buffer: {n}"
+    short = Path(buf.value)
+    # Một thành phần cha (TEMP) có thể được rút gọn dù chính thư mục mới không có tên ngắn.
+    if short.name.casefold() == real.name.casefold():
+        return None, "GetShortPathNameW kept the long directory name"
+    assert re.fullmatch(r"[^.\s]{1,8}(?:\.[^.\s]{1,3})?", short.name), short
+    return short, None
+
+
+def _r1613_alias(c, kind, *, force_junction=False):
+    # Mỗi cặp (ca, cách tạo bí danh) có cả thư mục đích và tên thay thế riêng.
+    base = c.tmp.resolve() / (kind + ("-control" if force_junction else ""))
+    real = base / "r1613 thu muc ten dai"
+    real.mkdir(parents=True)
+    alias = base / "r1613-bi-danh"
+    if os.name == "nt":
+        short, reason = (None, "control") if force_junction else _r1613_ten_ngan(real)
+        if short is not None:
+            alias, mode = short, "8.3"
+        else:
+            import _winapi
+            if not force_junction:
+                print(f"  r1613 {kind}: 8.3 skipped ({reason})")
+            _winapi.CreateJunction(str(real), str(alias))
+            mode = "junction"
+    else:
+        os.symlink(real, alias, target_is_directory=True)
+        mode = "symlink"
+    assert alias != real and alias.samefile(real) and alias.resolve(strict=True) == real, (mode, alias, real)
+    assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: " + mode + " khong doi chuoi khi resolve()"
+    _admission_case1174(kind)(Ctx(c.script, alias))
+    print(f"  r1613 {kind}: {mode} passed" + (" (forced fallback)" if force_junction else ""))
+    return mode
+
+
+def r1613_admission_tmp_khong_chinh_tac(c):
+    """v1613: TEMP 8.3 (run 47140816752) hoặc symlink làm lộ lỗi trộn c.tmp và root đã resolve."""
+    for kind in ("valid", "wrong_scope"):
+        mode = _r1613_alias(c, kind)
+        if os.name == "nt":
+            long_path = c.tmp.resolve() / (kind + " long directory")
+            long_path.mkdir()
+            _admission_case1174(kind)(Ctx(c.script, long_path))
+            print(f"  r1613 {kind}: long path passed")
+            if mode == "8.3":
+                fallback = _r1613_alias(c, kind, force_junction=True)
+                assert fallback == "junction", fallback
+
+
+CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]
 CASES += [("wp1174_source_" + name, _source1174(name)) for name in
           ("active_positive", "backup", "ahead", "foreign_path", "generation_revision", "legacy_branch")]
 CASES.append(("wp1174_durability_legacy_tombstone", _tombstone1174))
@@ -18318,6 +18378,16 @@ CASES += [("wp1315_adopted_pending_valid", _pending_valid1315),
           ("wp1315_pending_exhausted_budget", _pending_budget1315),
           ("wp1315_ordinary_record_lease_whitelist", _ordinary_whitelist1315),
           ("wp1315_pending_target_proof", _pending_target1315)]
+# v1613 (47140816752, 47227990292): 13 ca cần mutator scoped. _runtime1174.invoke → main
+# (--admission) → _1174_command kiểm Linux TRƯỚC _1174_resolve/_1174_runtime được thay trong fixture.
+# 10 ca pending qua _pending_fixture1315 → begin-attempt (kể cả trước khi thử readers);
+# ordinary_record_lease_whitelist gọi record-lease trực tiếp qua _runtime1174.
+# Hai ca _scoped_fixture1350 gọi begin-attempt hoặc nang-tran. Rejections còn có phần legacy
+# nhưng vẫn cần phần scoped; riêng attempts_legacy không qua chốt này, chạy trên cả hai nền.
+_WP1303_LINUX_CASES |= {"wp1315_" + n for n in ("adopted_pending_valid", "adopted_pending_historical",
+    "adopted_pending_rejections", "pending_intermediate_no_dispatch", "pending_postimage_exact", "pending_exhausted_budget",
+    "ordinary_record_lease_whitelist", "pending_target_proof", "pending_unflagged_readers", "pending_predecessor_closure",
+    "pending_unused_reservation")} | {"wp1350_nang_tran_attempts_scoped", "wp1350_nang_tran_attempts_rejections"}
 
 CASES += [("wp1315_pending_unflagged_readers", _pending_readers1315),
           ("wp1315_pending_predecessor_closure", _pending_closure1315),
@@ -18418,6 +18488,18 @@ def _scoped_fixture1350(c):
         day[day.index("--expected-revision") + 1] = rev
         return day
     return m, a, state, lenh, begin, invoke, target, witness, pair
+
+
+def _windows_scoped_guard1738(c):
+    """Đối chứng riêng trên Windows, không tính các ID Linux bị loại là đạt."""
+    _, _, _, lenh, _, invoke, target, witness, _ = _scoped_fixture1350(c)
+    before = target.read_bytes(), witness.read_bytes()
+    rc, result, err = invoke(lenh("nang-tran", *_co1350(2)))
+    detail = "_1174Error: WP1174 UNKNOWN: unsupported native operating system"
+    assert rc == 8 and result["status"] == "UNKNOWN" and result["dispatch_allowed"] is False, (rc, result, err)
+    assert result["detail"] == detail, (rc, result, err)
+    assert before == (target.read_bytes(), witness.read_bytes())
+    print(f"  r1738 scoped nang-tran: rc={rc} {detail}, no dispatch, state/witness unchanged")
 
 
 def _scoped_positive1350(c):
@@ -20761,6 +20843,11 @@ MUTANTS.update({
     "inv_id_gach_dung_khong_chuan_hoa": ('enumerate(c) if "|" in nhin(x) and', 'enumerate(c) if "|" in x and', ["doctrine_inv_dong_inv_ngoai_gach_dung_toan_khoang"]),
     "inv_id_doc_ca_vung_che": ("lac = [i + 1 for i, x in enumerate(c) if", 'lac = [i + 1 for i, x in enumerate(y.decode("utf-8") for y in d) if', ["doctrine_inv_dong_inv_trong_rao_ma_van_xanh"]),
 })
+
+
+# Thêm cuối sổ để giữ phân hoạch của các ID cũ.
+if platform.system() == "Windows":
+    CASES.append(("r1738_windows_scoped_guard", _windows_scoped_guard1738))
 
 
 if __name__ == "__main__":

@@ -229,6 +229,8 @@ def cham_mot_ca(fn):
             kq = fn()
     except TinHieuChotCa as e:
         if not chot_tu_ca_khac(e, fn):
+            if type(e) is _ThieuHamSleep:
+                return "giet", str(e)
             return "giet", fn.__name__
         return "loi", f"{fn.__name__}({mo_ta_loi(e)}; chot cua ca khac)"
     except Exception as e:  # noqa: BLE001 - chinh la thu dang phan hang
@@ -11885,6 +11887,211 @@ def r1479_khong_phai_apt_khong_thu_lai():
 # wp1547 (CAI-SHELLCHECK-WIN-TAT-DINH r1, ops/specs/wp1547.md §3): choco giả trong `dau/` (đầu PATH) đếm lượt, in
 # `CHOCO-LUOT-<k>` ra stdout, và chỉ từ lượt `shim_tu` mới đặt `rg` tốt vào `shim/`. `rg` trần ở `dau/` HỎNG ⇒ bộ chọn
 # chỉ DAT khi `shim/rg` có. `sleep` giả chỉ ghi đối số. Trả (process, GITHUB_PATH, thư mục shim, nhật ký sleep).
+def _r1547_ghi_argv(tep):
+    return f"""{{ printf '%s' "$#"; printf '\t%s' "$@"; printf '\n'; }} >> {shlex.quote(str(tep))}
+"""
+
+
+def _r1547_argv(tep):
+    return [dong.split("\t") for dong in tep.read_text(encoding="utf-8").splitlines()] if tep.exists() else []
+
+
+def _r1547_bao_ve(s, env_r, uv, ngu, sleep_tep, che_sleep):
+    ghi_ngu = _r1547_ghi_argv(s / "sleep.argv").rstrip("\n") + "\n"
+    if che_sleep:
+        # Ghi số đối số của chính tệp che mà #1730 đặt vào sân thử, giữ nội dung còn lại.
+        tep_che = s / "che" / "sleep"
+        dong = tep_che.read_text(encoding="utf-8").splitlines(keepends=True)
+        bang(dong and dong[0] == "#!/bin/sh\n", f"Thieu stub sleep che: {tep_che}")
+        dong.insert(1, _r1547_ghi_argv(s / "sleep-che.argv"))
+        tep_che.write_bytes("".join(dong).encode("utf-8"))
+    khoa = "BASH_FUNC_sleep%%"
+    if khoa in env_r:
+        env_r[khoa] = env_r[khoa].replace("() { ", "() { " + ghi_ngu, 1)
+    for ten in uv:
+        if Path(ten).name == "sleep":
+            uv[ten] = ghi_ngu + uv[ten]
+
+    mau = '() { ' + ghi_ngu + f'echo "$1" >> {shlex.quote(str(ngu))}; }}'
+    tep_choco = _r1547_sh(s / "dau" / "choco")
+    tep_ngu = _r1547_sh(s / ("che" if che_sleep else "dau") / "sleep")
+    nhat_ky = _r1547_sh(s / "dinh-danh.log")
+    # wp1738: chỉ fixture này dành rc 86 của subshell công thức cho sai danh tính.
+    # Chặn ở chỗ installer nhận rc, không chặn rc của từng lệnh trung gian (hay lỗi thường rc 7).
+    bay = """    if [[ $1 == 86 && $2 == 'RC_CAI=$?' ]]; then exit 86; fi
+"""
+
+    chon_tep = ""
+    if sleep_tep and che_sleep and LA_WINDOWS:
+        # Git Bash chèn các tiện ích hệ thống. Chọn tệp đầu trong hai stub theo đúng thứ tự PATH
+        # gốc, để vế âm thực sự chạy mà không gọi sleep của máy hoặc ưu tiên nhầm thư mục che/.
+        # Gán PATH (kể cả PATH=$PATH) xoá bảng hash của shell đó. Không ghim lại khi mất hash:
+        # kiểm tên ở đầu mỗi recipe và ngay trước lệnh thật, kể cả sleep ở shell installer.
+        tep_dau = _r1547_sh(s / "dau" / "sleep")
+        chon_tep = f"""while IFS= read -r tep; do
+    if [[ "$tep" -ef {tep_ngu} || "$tep" -ef {tep_dau} ]]; then
+        hash -p "$tep" sleep
+        break
+    fi
+done < <(type -aP sleep)
+"""
+    if sleep_tep:
+        kiem_ngu = f'[[ $(type -t sleep) == file && $(type -p sleep) -ef {tep_ngu} ]]'
+    else:
+        kiem_ngu = r'''[[ $(type -t sleep) == function ]] &&
+        [[ ${ham_ngu#*$'\n'} == "${ham_mau#*$'\n'}" ]]'''
+
+    doi_stub = ""
+    tep_doi = s / "doi-stub"
+    if tep_doi.exists():
+        ten = tep_doi.read_text()
+        bang(ten in ("sleep", "choco"), f"stub khong hop le: {ten!r}")
+        dau = _r1547_sh(s / "stub-da-chay")
+        doi_stub = f'{ten}() {{ printf "%s\\n" {ten} >> {dau}; return 0; }}'
+
+    noi_dung = f"""unset BASH_ENV
+{chon_tep}_r1547_mau_sleep{mau}
+_r1547_kiem_stub() {{
+    local canh=$1 stub= ham_ngu ham_mau
+    ham_ngu=$(declare -f sleep) || ham_ngu=
+    ham_mau=$(declare -f _r1547_mau_sleep)
+    if [[ $(type -t choco) != file ]] || [[ ! $(type -p choco) -ef {tep_choco} ]]; then
+        stub=choco
+    elif ! {{ {kiem_ngu}; }}; then
+        stub=sleep
+    fi
+    if [[ -n $stub ]]; then
+        printf 'r1547 %s %s rc=86\\n' "$canh" "$stub" >&2
+        printf '%s %s rc=86\\n' "$canh" "$stub" >> {nhat_ky}
+        return 86
+    fi
+    if [[ $# == 1 ]]; then printf '%s OK\\n' "$canh" >> {nhat_ky}; fi
+}}
+_r1547_vao_cong_thuc() {{
+    {doi_stub}
+    _r1547_kiem_stub recipe
+}}
+_r1547_kiem_stub installer || exit 86
+_r1547_truoc_lenh() {{
+{bay}    case "$2" in
+        choco|"choco "*) _r1547_kiem_stub recipe recheck || exit 86 ;;
+        sleep|"sleep "*) _r1547_kiem_stub installer recheck || exit 86 ;;
+    esac
+}}
+set -T
+trap '_r1547_truoc_lenh "$?" "$BASH_COMMAND"' DEBUG
+"""
+    if (s / "bo-bay-86").exists():
+        bang(noi_dung.count(bay) == 1, "can dung mot bay DEBUG rc=86")
+        noi_dung = noi_dung.replace(bay, "", 1)
+    khoi_tao = s / "r1547-bash-env"
+    khoi_tao.write_bytes(noi_dung.encode("utf-8"))
+    env_r["BASH_ENV"] = khoi_tao.as_posix()
+    return "_r1547_vao_cong_thuc || exit 86; "
+
+
+class _ThieuHamSleep(TinHieuChotCa):
+    """Chốt riêng để runner phân biệt mất hàm với lỗi setup khác của cùng ca."""
+
+
+_R1674_CHOT = "r1547 installer sleep rc=86"
+
+
+def _r1547_chay_co_doi_chung(s, **tham_so):
+    ket_qua = _wp868_chay(s, **tham_so)
+    p = ket_qua[0]
+    tep_dau = s / "dau" / "sleep"
+    if ("BASH_FUNC_sleep%%" not in tham_so["env_them"] and not tep_dau.exists()
+            and p.returncode == 86 and p.stderr.splitlines() == [_R1674_CHOT] and not p.stdout
+            and (s / "dinh-danh.log").read_text().splitlines() == ["installer sleep rc=86"]
+            and not any(_r1547_doc_argv(s, ten) for ten in ("choco", "sleep", "sleep-che"))
+            and not any((s / ten).exists() for ten in ("stub-da-chay", "apt.log", "choco.dem", "sleep.log"))
+            and (s / "github_path").read_bytes() == b""):
+        raise _ThieuHamSleep(_R1674_CHOT)
+    if (s / "che" / "sleep").is_file():
+        mong = [["1", "2"]] if tep_dau.is_file() else []
+        thuc_te = _r1547_doc_argv(s, "sleep-che")
+        bang(p.returncode == 0 and thuc_te == mong,
+             f"r1674 sai nhanh sleep: rc={p.returncode} argv={thuc_te!r} mong={mong!r} {p.stderr[-300:]}")
+    return ket_qua
+
+
+def _r1547_doc_argv(s, ten):
+    tep = s / (ten + ".argv")
+    return _r1547_argv(tep) if tep.exists() else []
+
+
+def _r1547_json_rg_dat(gia_tri):
+    if not isinstance(gia_tri, dict):
+        return False
+    ket_qua = gia_tri.get("cong_cu")
+    return (isinstance(ket_qua, list) and len(ket_qua) == 1 and isinstance(ket_qua[0], dict)
+            and ket_qua[0].get("ten") == "rg" and ket_qua[0].get("trang_thai") == "DAT")
+
+
+def _r1547_kiem_luot(s, p, shim, so_luot, cho, thanh_cong):
+    choco = _r1547_doc_argv(s, "choco")
+    ngu = _r1547_doc_argv(s, "sleep")
+    bang(choco == [["4", "install", "ripgrep", "--yes", "--no-progress"]] * so_luot,
+         f"argv choco: {choco!r}")
+    bang(ngu == [["1", giay] for giay in cho], f"argv sleep: {ngu!r}")
+    dinh_danh = (s / "dinh-danh.log").read_text().splitlines()
+    bang(dinh_danh == ["installer OK"] + ["recipe OK"] * so_luot,
+         f"dinh danh: {dinh_danh!r}")
+    bang("CHOCO-LUOT-" not in p.stdout and "thu lai choco lan" not in p.stdout,
+         f"stdout lan chan doan: {p.stdout!r}")
+    raw = (s / "github_path").read_bytes()
+    if thanh_cong:
+        mong = str(_r1547_mong(shim)).encode("utf-8")
+        bang(raw in (mong + b"\n", mong + b"\r\n"), f"GITHUB_PATH: {raw!r}")
+        bang(_r1547_json_rg_dat(json.loads(p.stdout)), f"JSON rg/DAT: {p.stdout!r}")
+    else:
+        bang(raw == b"", f"GITHUB_PATH khi loi: {raw!r}")
+
+
+def _r1547_thu_doi_stub(s, ten, bo_bay=False):
+    (s / "doi-stub").write_text(ten)
+    if bo_bay:
+        (s / "bo-bay-86").touch()
+    p, _, _, ngu = _r1547_chay(s, shim_tu=1)
+    cho = ["2", "4", "8"] if bo_bay else []
+    so_luot = len(cho) + 1
+    loi = f"recipe {ten} rc=86"
+    bang(p.returncode == 86, f"{loi}: rc={p.returncode}, stderr={p.stderr!r}")
+    dinh_danh = (s / "dinh-danh.log").read_text().splitlines()
+    bang(dinh_danh == ["installer OK"] + [loi] * so_luot, repr(dinh_danh))
+    bang(p.stderr.count("r1547 " + loi) == so_luot and loi not in p.stdout,
+         f"chan doan {ten}: stdout={p.stdout!r}, stderr={p.stderr!r}")
+    bang(p.stderr.count("thu lai choco lan") == len(cho), p.stderr)
+    bang(ngu == cho and _r1547_doc_argv(s, "sleep") == [["1", n] for n in cho],
+         f"sleep khi doi {ten}: {ngu!r}")
+    bang(not (s / "stub-da-chay").exists(), f"da goi stub thay the {ten}")
+    bang(not (s / "choco.dem").exists() and not _r1547_doc_argv(s, "choco"),
+         "da goi fake choco sau khi sai dinh danh")
+    bang((s / "github_path").read_bytes() == b"", "GITHUB_PATH khi sai dinh danh")
+
+
+@ca
+def r1547_doi_choco_trong_cong_thuc():
+    _wp802_rg_yaml()
+    with San() as s:
+        _r1547_thu_doi_stub(s, "choco")
+
+
+@ca
+def r1547_doi_sleep_trong_cong_thuc():
+    _wp802_rg_yaml()
+    with San() as s:
+        _r1547_thu_doi_stub(s, "sleep")
+
+
+@ca
+def r1547_bo_bay_86_thu_lai_ba_lan():
+    _wp802_rg_yaml()
+    with San() as s:
+        _r1547_thu_doi_stub(s, "choco", bo_bay=True)
+
+
 def _r1547_bo_thu_muc_co_rg(path):
     """wp1547 W1: bỏ mọi mục PATH có `rg` chạy được (rg, rg.exe, rg.cmd, rg.bat). Trên Windows, tra PATHEXT bỏ qua
     `dau/rg` (không đuôi) nên `rg.exe` thật của máy làm tên trần ĐẠT và sân thử mất cô lập."""
@@ -11915,18 +12122,33 @@ def _r1547_mong(duong):
     return p.stdout.strip()
 
 
-def _r1547_chay(s, shim_tu, lenh=None):
+def _r1547_chay(s, shim_tu, lenh=None, che_sleep=False, sleep_tep=False):
+    """wp1674 M1: `sleep` giả là HÀM export (`BASH_FUNC_sleep%%`), không phải tệp `dau/sleep`: `Git\\bin\\bash.exe`
+    (git-wrapper) chèn `/ucrt64/bin:/usr/bin` lên ĐẦU PATH nên `/usr/bin/sleep` thật che tệp giả (CI Windows đỏ từ
+    04-12-2026, `sleep=[]`). Hàm thắng mọi mục PATH. `che_sleep`: đặt một `sleep` KHÁC (không ghi nhật ký, thoát 0)
+    TRƯỚC `dau/` — mô phỏng wrapper trên mọi nền (ca `r1674_*`). `sleep_tep`: CHỈ cho vế đối chứng của ca ấy — dùng
+    fixture cũ (tệp `dau/sleep`, không hàm) để đo rằng thư mục che thật sự đứng trước `dau/`."""
     q = shlex.quote
     dem, shim, ngu = s / "choco.dem", s / "shim", s / "sleep.log"
+    env_r, uv = {"CAI_CONG_CU_CHO_GIAY": "2"}, {}
+    if sleep_tep:
+        uv[str(s / "dau" / "sleep")] = f'echo "$1" >> {q(str(ngu))}'
+    else:
+        env_r["BASH_FUNC_sleep%%"] = f'() {{ echo "$1" >> {q(str(ngu))}; }}'
+    che = []
+    if che_sleep:
+        che = [s / "che"]; che[0].mkdir()
+        (che[0] / "sleep").write_text("#!/bin/sh\nexit 0\n"); (che[0] / "sleep").chmod(0o755)
     (s / "rg-tot").write_text("#!/bin/sh\necho 'ripgrep 14.1.0'\n")
     choco = (f'n=$(( $(cat {q(str(dem))} 2>/dev/null || echo 0) + 1 )); echo $n > {q(str(dem))}; echo "CHOCO-LUOT-$n"; '
              f'if [ $n -ge {shim_tu} ]; then mkdir -p {q(str(shim))}; '
              f'cp {q(str(s / "rg-tot"))} {q(str(shim / "rg"))}; chmod +x {q(str(shim / "rg"))}; fi; exit 0')
+    choco = _r1547_ghi_argv(s / "choco.argv").rstrip("\n") + "\n" + choco
     lenh = lenh or f'choco install ripgrep --yes --no-progress && chon_thu_muc_chay_duoc rg {_r1547_sh(shim)}'
-    p, gp, _uv, _x, _t = _wp868_chay(s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
-                                      env_them={"CAI_CONG_CU_CHO_GIAY": "2"},
-                                      ung_vien={str(s / "dau" / "choco"): choco,
-                                                str(s / "dau" / "sleep"): f'echo "$1" >> {q(str(ngu))}'})
+    lenh = _r1547_bao_ve(s, env_r, uv, ngu, sleep_tep, che_sleep) + lenh
+    p, gp, _uv, _x, _t = _r1547_chay_co_doi_chung(
+        s, apt=f'echo "$*" >> {q(str(s / "apt.log"))}; exit 0', lenh=lenh, bo_rg_that=True,
+        env_them=env_r, path_truoc=che, ung_vien={str(s / "dau" / "choco"): choco, **uv})
     return p, gp, shim, (ngu.read_text().split() if ngu.exists() else [])
 
 
@@ -11950,6 +12172,7 @@ def r1547_choco_khong_shim_roi_thu_lai_duoc():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=2)
+        _r1547_kiem_luot(s, p, shim, 2, ["2"], True)
         bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
              f"choco thu lai khong cuu duoc: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
         bang(_r1547_khoi(p.stderr) == [["CHOCO-LUOT-1"]], f"khoi stdout sai: {_r1547_khoi(p.stderr)} {p.stderr[-500:]}")
@@ -11963,6 +12186,7 @@ def r1547_choco_luon_khong_shim_het_tran():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, _shim, ngu = _r1547_chay(s, shim_tu=99)
+        _r1547_kiem_luot(s, p, _shim, 4, ["2", "4", "8"], False)
         bang(p.returncode != 0 and gp == "" and ngu == ["2", "4", "8"],
              f"het tran sai: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
         bang(_r1547_khoi(p.stderr) == [[f"CHOCO-LUOT-{k}"] for k in (1, 2, 3, 4)],
@@ -11979,6 +12203,7 @@ def r1547_choco_duoc_ngay_khong_khoi_khong_cho():
     _wp802_rg_yaml()
     with San() as s:
         p, gp, shim, ngu = _r1547_chay(s, shim_tu=1)
+        _r1547_kiem_luot(s, p, shim, 1, [], True)
         bang(p.returncode == 0 and gp == _r1547_mong(shim) and ngu == [] and _r1547_khoi(p.stderr) == [],
              f"duoc ngay ma van cho/in: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
 
@@ -11993,6 +12218,52 @@ def r1547_khong_choco_khong_apt_khong_thu_lai():
         bang(p.returncode == 7 and ngu == [] and "thu lai" not in p.stderr
              and _r1547_khoi(p.stderr) == [["LUOT-DUY-NHAT"]],
              f"cong thuc thuong: rc={p.returncode} sleep={ngu} khoi={_r1547_khoi(p.stderr)} {p.stderr[-300:]}")
+
+
+@ca
+def r1738_rc_86_trung_gian_khong_chan_cong_thuc():
+    """Chỉ rc của cả công thức mới được giữ riêng, một lệnh con trả 86 vẫn có thể được xử lý."""
+    with San() as s:
+        p, gp, _, ngu = _r1547_chay(s, shim_tu=1, lenh="(exit 86) || echo DA-XU-LY; exit 7")
+        bang(p.returncode == 7 and not gp and not ngu and "thu lai" not in p.stderr
+             and _r1547_khoi(p.stderr) == [["DA-XU-LY"]], f"rc={p.returncode}: {p.stderr!r}")
+
+
+@ca
+def r1738_doi_path_sau_khi_kiem_stub():
+    """Đổi PATH ngay sau recipe OK. Phải chặn trước khi lệnh choco có thể tạo dấu."""
+    with San() as s:
+        khac = s / "khac"
+        khac.mkdir()
+        tep = khac / "choco"
+        tep.write_bytes(f"#!/bin/sh\necho choco > {shlex.quote(str(s / 'stub-da-chay'))}\n".encode())
+        tep.chmod(0o755)
+        lenh = f'PATH={_r1547_sh(khac)}:"$PATH"; choco install ripgrep --yes --no-progress'
+        p, gp, _, ngu = _r1547_chay(s, shim_tu=1, lenh=lenh)
+        loi = "recipe choco rc=86"
+        bang(p.returncode == 86 and p.stderr.splitlines() == ["r1547 " + loi], f"rc={p.returncode}: {p.stderr!r}")
+        log = (s / "dinh-danh.log").read_text().splitlines()
+        bang(log == ["installer OK", "recipe OK", loi], repr(log))
+        bang(not gp and not ngu and not (s / "stub-da-chay").exists()
+             and not _r1547_doc_argv(s, "choco") and not _r1547_doc_argv(s, "sleep"), "da chay sau khi doi PATH")
+
+
+@ca
+def r1674_sleep_gia_khong_bi_path_che():
+    """wp1674 M2: một `sleep` KHÁC đứng TRƯỚC `dau/` trên PATH (như git-wrapper chèn `/usr/bin`) không được che `sleep`
+    giả ⇒ cùng hành vi N1 của r1547: rc 0, DAT, $GITHUB_PATH = shim, nhật ký sleep = ["2"]. Chạy mọi nền. ĐỎ trên nền
+    2253fd2 (fixture tệp `dau/sleep`) với `sleep=[]`. Đối chứng (Codex lượt mã 1, F2): cùng thư mục che với fixture
+    TỆP cũ PHẢI ra `sleep=[]` — tức thư mục che thật sự đứng trước `dau/`; bỏ hay đảo `path_truoc` thì vế này đỏ."""
+    _wp802_rg_yaml()
+    with San() as s:
+        p, _gp, _shim, ngu = _r1547_chay(s, shim_tu=2, che_sleep=True, sleep_tep=True)
+        bang((s / "dau" / "sleep").is_file() and ngu == [],
+             f"KHONG DO DUOC: sleep che khong dung truoc dau/ (fixture tep khong bi che): rc={p.returncode} "
+             f"sleep={ngu} {p.stderr[-300:]}")
+    with San() as s:
+        p, gp, shim, ngu = _r1547_chay(s, shim_tu=2, che_sleep=True)
+        bang(p.returncode == 0 and '"DAT"' in p.stdout and gp == _r1547_mong(shim) and ngu == ["2"],
+             f"sleep gia bi PATH che: rc={p.returncode} GITHUB_PATH={gp!r} sleep={ngu} {p.stderr[-500:]}")
 
 
 @ca
@@ -12533,11 +12804,13 @@ def r858_selftest_editskill_thu_muc_rieng():
 
 # wp868 (CAI-TACH-KENH-KET-QUA): kết quả bộ chọn đi qua KÊNH RIÊNG, không qua stdout chung với trình cài. Ca hành vi
 # chạy NGUYÊN `rg.cai.linux` (hoặc công thức sân tạm) qua cai_cong_cu.sh, installer là stub; ca hình dạng thuần Python.
-def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False):
+def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexport=None, bo_rg_that=False,
+                path_truoc=()):
     """`rg` qua cai_cong_cu.sh trong sân tạm: `rg` HỎNG đầu PATH và ở `xau/`, `rg` tốt ở `/usr/bin` dưới `CONG_CU_GOC`.
     `apt`: thân stub `apt-get`; `lenh`: thay `rg.cai.linux` (mặc định NGUYÊN VĂN YAML đang đo); `ung_vien`: {thư mục: thân
     `rg`} thêm (khoá `dau/<tệp>` đặt tệp bất kỳ lên ĐẦU PATH); `env_them`: biến thêm. Trả (process, GITHUB_PATH, ứng
-    viên `/usr/bin`, `xau`, giây chạy). `allexport`: `"co"` chạy `bash -a`, `"env"` đặt `SHELLOPTS=allexport`."""
+    viên `/usr/bin`, `xau`, giây chạy). `allexport`: `"co"` chạy `bash -a`, `"env"` đặt `SHELLOPTS=allexport`.
+    `path_truoc`: thư mục đặt TRƯỚC `dau/` trên PATH (wp1674 M2: mô phỏng git-wrapper chèn `/usr/bin` lên đầu)."""
     import yaml
     kho = s / "kho"; ops = kho / "ops"; ops.mkdir(parents=True)
     for t in ("cong_cu.py", "bash_nen.py"):
@@ -12566,7 +12839,7 @@ def _wp868_chay(s, apt="exit 0", lenh=None, ung_vien=None, env_them=None, allexp
         # cần (Codex lượt 1 r2, F1547-01).
         path_nen = os.pathsep.join(_r1547_bo_thu_muc_co_rg(path_nen))
     env.update(CONG_CU_NEN="linux", CONG_CU_GOC=str(s / "goc"), GITHUB_PATH=str(gp),
-               PATH=os.pathsep.join([str(dau), str(bin_), path_nen]), **(env_them or {}))
+               PATH=os.pathsep.join([*map(str, path_truoc), str(dau), str(bin_), path_nen]), **(env_them or {}))
     if allexport == "env":
         env["SHELLOPTS"] = "allexport"
     t0 = time.monotonic()
@@ -19019,6 +19292,11 @@ DOT_BIEN_HARNESS = [
     ("wp1336_oracle_bo_if_then", ('if "if" in s and not do(', 'if False and not do('), ["r1336_oracle_stdlib_khop_ngu_nghia_validator_that"]),
     ("wp1336_oracle_bool_bang_so", ('if isinstance(a, bool) or isinstance(b, bool): return a is b', 'pass'), ["r1336_oracle_stdlib_khop_ngu_nghia_validator_that"]),
     ("wp1336_oracle_integer_bo_so_thuc", ('(isinstance(x, int) or (isinstance(x, float) and x.is_integer()))', 'isinstance(x, int)'), ["r1336_oracle_stdlib_khop_ngu_nghia_validator_that"]),
+    # wp1674 M3: gỡ hàm export ⇒ installer chặn sleep (rc 86) trước công thức, không gọi choco hay sleep.
+    # Vế tệp của r1674 vẫn phải chạy xong trước khi vế hàm chạm đúng chốt này.
+    ("wp1674_bo_ham_sleep", ('        env_r["BASH_FUNC_sleep%%"] = ', '        env_r["R1674_KHONG_HAM_SLEEP"] = '),
+     ["r1674_sleep_gia_khong_bi_path_che", "r1547_choco_khong_shim_roi_thu_lai_duoc",
+      "r1547_choco_luon_khong_shim_het_tran"]),
 ]
 
 
@@ -19201,8 +19479,9 @@ def chay_dot_bien() -> int:
                     if not goc_h.is_dir():
                         _dung_cay_harness(tam / "harness_goc", goc_test, goc)
                     neutral_h[ten_ca] = cham_lap_ca(goc_h, ten_ca)
+            yeu_cau = {"chu_ky": _R1674_CHOT} if ten == "wp1674_bo_ham_sleep" else {}
             tt, so_chet, can_do, mo_ta = ket_luan_mutant(
-                list(phai_chet), neutral_h, {t: cham_lap_ca(thu_muc, t) for t in phai_chet})
+                list(phai_chet), neutral_h, {t: cham_lap_ca(thu_muc, t, **yeu_cau) for t in phai_chet})
             if tt == "KHONG_DO":
                 khong_do += 1
                 print(f"  {ten:<28} KHONG DO DUOC tren nen nay (ca dich bo qua: {mo_ta})")
@@ -19282,14 +19561,16 @@ def _dung_cay_harness(goc_cay, ma_test, ma_launcher):
     shutil.copy2(Path(__file__).with_name(RUNNER_TEN), dev / RUNNER_TEN)
     shutil.copytree(LAUNCHER.parents[1] / "hooks", goc_cay / ".claude" / "hooks")
     (goc_cay / "ops").mkdir()
-    shutil.copy2(LAUNCHER.parents[2] / "ops" / "bash_nen.py", goc_cay / "ops")
+    # wp1674 (Codex lượt mã 1, F1): ca đích chạy `_wp868_chay` cần đủ bộ cài của nó, không chỉ `bash_nen.py`.
+    for ten in ("bash_nen.py", "cong_cu.py", "cong_cu.yaml", "cai_cong_cu.sh"):
+        shutil.copy2(LAUNCHER.parents[2] / "ops" / ten, goc_cay / "ops")
     return dev
 
 
 RUNNER_TEN = "launcher_test_runner.py"
 
 
-def cham_lap_ca(thu_muc, ten_ca):
+def cham_lap_ca(thu_muc, ten_ca, *, chu_ky=None):
     """#1079 F01 + #1117: chạy MỘT ca của bản `launcher_test.py` trong `thu_muc`, trả `(loai, chi_tiet)` như
     `cham_mot_ca`. Chứng cứ là KÊNH KẾT QUẢ (tệp + nonce), không phải stdout: in đuôi giả rồi thoát thì không có
     kết quả ⇒ `loi`.
@@ -19318,6 +19599,8 @@ def cham_lap_ca(thu_muc, ten_ca):
     if not isinstance(kq, dict) or kq.get("nonce") != nonce or kq.get("ten") != ten_ca:
         return "loi", f"{ten_ca}(khong co ket qua kenh, rc={p.returncode})"
     loai = kq.get("loai")
+    if chu_ky is not None and (p.returncode != 0 or loai != "giet" or kq.get("chi_tiet") != chu_ky):
+        return "loi", f"{ten_ca}(sai chot {chu_ky!r}: rc={p.returncode}, {loai}, {kq.get('chi_tiet')!r})"
     if loai not in ("qua", "bo_qua", "giet", "loi"):   # #1117: loại lạ KHÔNG được rơi về một nhánh mặc định
         return "loi", f"{ten_ca}(loai khong hop le: {loai!r})"
     # wp484 g7 (launcher-windows 39057167905): ca POSIX tự bỏ qua là KHÔNG ĐO ĐƯỢC (`bo_qua`).

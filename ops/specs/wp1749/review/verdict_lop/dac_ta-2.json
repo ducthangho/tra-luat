@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1749",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "088301f2398fdb25491d5517ece94dfd5478552c8a8ec7eb9289d2bcc95dde2e",
+  "luc": "2026-12-17T08:43:57Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Common Launch 5cb12b588cc646a2a320eab480669dd7 / stdout.log / agent_message SHA-256 147845dc6a6685936d57ac1d1da136d99350fd7afbf7093ee00055b62492f5b6",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/wp1749-r2.md:34–39,54–55,119–120 bổ sung đúng đối chứng R/R′, nơi lưu refs thực, trace tiến trình local và cạnh đầu alias local trực tiếp so với chuỗi cùng OID cuối. Đối chiếu input/wp1749-verdict-1.md:92–162 và input/wp1749-dac_ta-1.json:14–29. Khi quét toàn lớp, S:23,32,38–40,49,52–55 chưa có phép kiểm phân biệt HEAD trực tiếp của bare P với HEAD qua ref trung gian ngoài tập heads khi advertisement chỉ thể hiện đích cuối giống nhau. Đối chiếu ops/lease_publish.py:1794–1813, ops/lease_publish_test.py:6934–6948,6972–6980 và input/coverage.md:179–182. Cần đối chứng dương và âm tại P, chứng cứ cạnh đầu độc lập và mutation chỉ so đích cuối, giữ đúng một discovery. Phản chứng tĩnh, chưa chạy fixture."
+    }
+  ]
+}

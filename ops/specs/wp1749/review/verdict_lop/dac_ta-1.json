@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1749",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "4f8b48370160af5c79a9305e13a826d2e93554f478b3347cd04a19c15a6492fa",
+  "luc": "2026-12-17T08:31:46Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Common Launch bf3ac7b4340d46859cbb239053e02541 / stdout.log / agent_message SHA-256 fc4fe9a693e3317cdce68685d4aed7665a861cbb01d5b2b2bbd9bf07423bafe7",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": []
+}

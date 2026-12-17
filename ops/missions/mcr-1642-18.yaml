@@ -1,0 +1,99 @@
+schema_version: 1
+change_request_id: mcr-1642-18
+mission_issue: 1642
+requested_by: ducthangho requested a proposal for review. Dispatcher trien_khai_r2.
+reason: 'E2. Offline T technically closed. Integration evidence, authority and quota incomplete. The current dependency on
+  stopped #1693 cannot be satisfied.'
+proposed_changes:
+- 'Adopt the staged T integration decision criteria in transition_r21. Keep #1748 r2/g2 technically closed, no expansion of
+  its offline contract.'
+- 'Keep #1643 paused. Record conditional replacement path only, without changing dependencies or issuing generations.'
+- Permit bounded offline evidence collection only as defined below.
+affected_packets:
+- wp1748
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 20
+proposed_revision: 21
+prior_metadata: c27a3c8ee628c29b01bf508fe162f58b1bc92f05
+prior_plan_hash: 95be8a91dd35c246f48028f0d6ad8e68b1eea51e2d704bf08132a3fdf7cac716
+plan_hash: 6a9970cfa911cdf3ae3b77ee745d9f677bf9568bb3f5b44a51b7f758fec36d25
+plan_sha256: e37fb982619997dac3592217cdcd8db7bca2ea641738b96da4fdc2e354e3f736
+candidate:
+  packet: wp1748
+  revision: 2
+  generation: 2
+  head: f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd
+  tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  master: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  spec_ref: refs/heads/ops/ban-giao-r2-mcr-17-wp1748@c27a3c8ee628c29b01bf508fe162f58b1bc92f05
+  spec_path: ops/specs/wp1748-r2.md
+  spec_sha256: 3b6dba9b3704417640b7bbcbf3aaf13b9d993750022f4984d86da8577ddafc69
+  q5_sha256: a521c74357ea2f4636fefec0b7ec18a995602ba1e760c9cdfa10dbdcc2a18a8e
+  technical_only: true
+  integrated: false
+  receipts:
+  - id: 7802374192
+    html_url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7802374192
+    created_at: '2026-12-17T10:05:05Z'
+    updated_at: '2026-12-17T10:05:05Z'
+    body_sha256: 8d2e67740a06ae9c2cda65c7ac2a7ab4aaf3490e740ed564a63dfa54b5226715
+    title: <!-- WP1748-R2-G2-TECH-CLOSED-f4b1b5ae -->
+  - id: 7802375037
+    html_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7802375037
+    created_at: '2026-12-17T10:05:07Z'
+    updated_at: '2026-12-17T10:05:07Z'
+    body_sha256: 94a71a8205ca14667b183f2a67aa735d4ab0dd4afadf83bacef0544160d0aca0
+    title: <!-- M1642-R20-TECH-CLOSED-WP1748-f4b1b5ae -->
+budget:
+  max_agent_invocations: 93
+  executor_reserve: 8
+  additional_model_invocations: 0
+  additional_attempts: 0
+  additional_usd: 0
+  additional_packets: 0
+  cloud_minutes_cap: 360
+  run_minutes_cap: 90
+  parallel_workers: 1
+  unknown_balance: stop before incurring usage
+authority_requested:
+  after_approval_only: true
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-18-integration
+  metadata_files:
+  - ops/missions/mcr-1642-18.yaml
+  - ops/missions/mission-1642-r21.yaml
+  receipts: 'Minimal decision, installation and gate status receipts on #1642 and #1748 only. No private evidence.'
+  offline: After preflight only. At most one paired B/T Windows M3 command on isolated local clones, plus read-only gate checks.
+    No retry. Only if no new attempt, lease or AI is required, no exception is needed, predicted time fits all measured limits,
+    and the host, quota, closure and scope are verified. No code edits or product publication.
+  stop: Any unknown, conflict, missing input, material drift, time overrun, failed check or extra charge keeps paused. No
+    modification of gates or prior history.
+  excluded:
+  - AI
+  - connector
+  - product edits
+  - new lease
+  - push product
+  - issue conversion
+  - PR
+  - manual CI
+  - merge
+  - land
+  - rollout
+  - LIVE
+  - dependency activation
+activation:
+- Require exact human decision on this metadata commit and plan hash, independent plan scrutiny and fresh global readback.
+  No grant by implication.
+- Record decision separately. Install plan and revision by a single authoritative event after checking affected leases, closure
+  and unchanged packet hashes. Read back. Never simulate controller state. Keep paused on any mismatch.
+- Collect permitted evidence only, then return to owner with missing gates and a separate execution decision. No automatic
+  resume.
+rollback: If rejected keep r20. If interrupted keep paused and reconcile immutable events. Reversal after installation requires
+  a compensating decision, never a ref rewind.

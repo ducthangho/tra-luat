@@ -1,0 +1,35 @@
+schema_version: 1
+change_request_id: mcr-1642-14
+mission_issue: 1642
+requested_by: trien_khai_r2 (Dispatcher proposal for ducthangho)
+reason: E3. WP1643 requires integrated WP1693, which is terminal. Technical acceptance of D grants no integration. E2. No
+  available authorization for an additional packet or AI call.
+proposed_changes:
+- Lock Mission to paused planning on B. Record technical closure of D, retire residual r16 authority and prohibit automatic
+  resumption.
+- Select analysis of a B-compatible CI predecessor with a separate canonical merge proof. No packet designation, dependency
+  replacement, spec mutation or execution.
+affected_packets:
+- wp1738
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 16
+proposed_revision: 17
+prior_metadata: 2bfb98ff2151794bdaca2bc480e5c95a0e156f99
+prior_plan_hash: 2e7f21068925e58863544fed323223f568a6d242a161ed6d1729b58fcfcd3a85
+proposed_plan_hash: 1a0933b65ad4b3b192fd1ce982b56d7ccc203bd8056dbc5d70c7b5b5393d7459
+proposed_plan_file_sha256: 7b35f5c2e515deef89b7567d341202e7dad0d9855528b4819ac22fef43e0700f
+impact:
+- Mission hold only. All seven packet definitions and generations unchanged. No lease. No change to 1693, 1652 or downstream
+  packets. No schedule priority over 1695/1657.
+- B to selected D +540 exceeds 450. H projection +340 is outside Mission base. P +566 needs separate redesign. No E5 override.
+activation: Only after durable exact human decision and authorized governance recording. Verify pins and policy, revoke
+  any stale authority, recompute closure and read back atomic event, plan hash and paused state. Stop on drift or missing
+  prerequisites.
+rollback: Rejection leaves r16 paused and D technically closed. On partial failure freeze grants, reconcile receipts and
+  require valid corrective decision. Never rewind refs.

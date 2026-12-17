@@ -1,0 +1,70 @@
+schema_version: 1
+change_request_id: mcr-1642-15
+mission_issue: 1642
+requested_by: ducthangho requested feasibility and proposal only. Prepared by trien_khai_r2.
+reason: 'E2: seven registered packets occupy all seven positions. E3: r17 permits planning only. Preserve every old
+  ID and counter and authorize one separate registration. No gate waiver.'
+proposed_changes:
+- field: envelope.max_packets
+  old: 7
+  new: 8
+- reservation:
+    mission: gh-1642
+    parent: wp1738
+    parent_generation: 2
+    successor_key: m1642-wp1738-g2-ci-base-b
+    depth_from_wp1693: 2
+    ancestors:
+    - wp1693
+    - wp1738
+    registration_limit: 1
+    issue_number: null
+    child_packet_id: null
+    title_sha256_with_lf: 45c569c350c3a7bcb1dc721cf7a8172c28b19c5a1c5faedd438bf70cbd33dbd4
+    body_sha256: e8161c81aa69bc2db66c27b20bd183d9af8b22be8fba8b1d96de012b8d46c222
+- review_route_for_later_decision: Independent human review on exact new packet SHA with human_audited. No model call.
+    No role assigned now.
+affected_packets:
+- wp1738
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 17
+proposed_revision: 18
+prior_plan_hash: 1a0933b65ad4b3b192fd1ce982b56d7ccc203bd8056dbc5d70c7b5b5393d7459
+proposed_plan_hash: 823fcc76dafa6c2969a53e3c0fdfe1fa2c50f52ead3b329bfd0ec21c9a9c3a42
+plan_file_sha256: 12990a28209238847ad0c791e88b1f855b10268b892a4610dfaf583dd5522726
+previous_metadata: 2bfb98ff2151794bdaca2bc480e5c95a0e156f99
+prior_mcr_sha256: 28ef9773f3eb08f6db773c1c5af4fed15493a2b392dc216d4a83cf6dc66850ef
+authority_requested_after_exact_approval:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-15-registration
+  metadata_only:
+    mcr-1642-14.yaml: 28ef9773f3eb08f6db773c1c5af4fed15493a2b392dc216d4a83cf6dc66850ef
+    mission-1642-r17.yaml: 7b35f5c2e515deef89b7567d341202e7dad0d9855528b4819ac22fef43e0700f
+    mission-1642-r18.yaml: 12990a28209238847ad0c791e88b1f855b10268b892a4610dfaf583dd5522726
+  include_exact_mcr_file: ops/missions/mcr-1642-15.yaml
+  receipts: 'Minimal governance receipts on #1642 and split record on #1738 only. Record owner source accurately.
+    No reviewer artifacts, raw logs or private files.'
+  create_issue: At most one exact issue from the sealed title and body. No auto-assignment or dispatch.
+  no_other_publication: true
+activation:
+- Verify durable human approval and prior r17 decision. Reconcile public r16 to approved r17 with separate event and
+  readback first. Never skip a missing revision.
+- Verify current pins, full refs, leases, schedule, policy, plan hash, remaining budget and permissions. If governance
+  action itself triggers unauthorized automation or needs an exception, stop.
+- Record exact r18 event atomically with capacity reservation and read back paused state. No product authority, no
+  lease. Preserve all packet specs and generations.
+- Under sole Dispatcher check all Issue states, PRs, comments, reservations, events and equivalent titles for existing
+  key. On uncertainty stop. Record split per Q3 and ADR-0067. POST once only if absent. GET ID, title, body, hashes
+  and issue URL. Bind ID and key in durable event, record receipt, verify 8/8 and paused. Never retry a POST without
+  resolving outcome.
+impact:
+- 'No change to risk, fixed base, objective, acceptance, dependency graph, packet definitions, max depth, attempts,
+  runtime, spend or model budgets. No new code or review authority. No #1652 or #1643 action.'
+- 'Parent closure only on D. Successor is lineage, not a dependency on integration of the stopped parent. Preserve
+  Q3 inherited counts. #1747 and #1695 require overlap reconciliation.'
+rollback: Rejection leaves r17 planning only. Partial action freezes all further writes. Preserve evidence and any
+  allocated issue. No duplicate, deletion, reset, automatic retry or silent rollback. Reconcile by durable decision.

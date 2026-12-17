@@ -1,0 +1,123 @@
+schema_version: 1
+change_request_id: mcr-1755-03
+mission_issue: 1755
+requested_by: Dispatcher trien_khai_r2
+reason: E2/E5. Replace funding source of conditional r3 without changing WP1756 r3/g3 bytes, role, scope or head.
+proposed_changes:
+- Install r4 directly from r2 with two dedicated units within 95. No additional time beyond the proposed 30 minutes.
+  Maintain prior revoked authority.
+affected_packets:
+- wp1756
+landed_work_impact: none
+risk_change: increased
+risk_detail: Two extra model units across both missions. Prevent duplicate allocation, duplicate automatic review and
+  charges outside plan.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 2
+proposed_revision: 4
+prior_metadata: f9e9b1529ea94bd3685f32efb8d7ef2e9fe6b64c
+prior_plan_hash: c99b403e99eb39cdd405977c79fb535bf825e0c3ec2c3c5dabaeace72a38b04e
+plan_hash: 8844820cbbe38d080c652cdc4d683296df9a78b9cc4050d2babea8a4f3556130
+plan_sha256: 18fdf14cb9d28db9cbaf67047a2bc4992e8163df19e7dd118b33f7ea1fbef0fa
+transition:
+  packet_id: wp1756
+  revision: 3
+  generation: 3
+  prior_plan_hash: c99b403e99eb39cdd405977c79fb535bf825e0c3ec2c3c5dabaeace72a38b04e
+  prior_commit: f9e9b1529ea94bd3685f32efb8d7ef2e9fe6b64c
+  withdrawn_private_draft: 834738cf6f1196855ff44b9c171e46bc25f0c5ee
+  prior_spec_sha256: b208cf25ef3713140afc0d6f5f56496ef19e98e9420483d648d531f9850ac306
+  spec_path: ops/specs/wp1756-r3.md
+  spec_sha256: 26fff78a2c7a1934afb083ee04c99058fc91162f08ea6264bcdd72aea1b16ada
+  base: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  head: ea45668419b76b9d31b7e3dc5b25cc7b242fd234
+  tree: bab996f4f042952cea6dbb9adc310e2cac05afe4
+  prior_review: https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7812131096
+  prior_token: gh-1755-wp1756-r2-g2-private-01
+  prior_used: 1
+  prior_consumed_seconds: 24
+  prior_retired_seconds: 576
+  prior_authority: revoked; transition_r2 historical only
+  automatic_retry: false
+  budget:
+    global_limit: 95
+    future_executor_reserved: 8
+    additional_cloud_seconds: 1800
+    additional_usd: 0
+    additional_global_slots: 2
+    executor: 1
+    connector: 1
+    agy: 0
+    worker_token: gh1755-wp1756-r3-g3-codex-01
+    connector_token: gh1755-wp1756-r3-g3-k3-01
+  preconditions:
+  - Verify exact approvals, Q5 chains, refs, policy, schedule, holders and true Executor eligibility. No reuse of r2
+    exception.
+  - Require installed r30, unique allocation readback, no old transfer. Reserve exactly one Codex Cloud Executor and
+    one connector review exclusively for wp1756. No fallback. Historical cost reconciliation waived, no new overage.
+  - Check hard daily and monthly provider quota, billing, launcher and CI cost. No overage. Prevent duplicate connector
+    including automatic review. Stop before first call if unknown.
+  - Check remaining attempt before grant. No reset. If private operation counts as packet attempt, stop. Require worker
+    support for pre-existing C.
+  execution:
+  - Record each grant durably before dispatch. Count uncertain outcome as spent. UTC and monotonic time across all active
+    operations including setup, revocation and readback. Stop work at cumulative 1560 seconds, reserve 240 for cleanup.
+    Retire remainder on completion. No borrowing.
+  - Require explicit publication authority separate from E2/E5. Only C to private packet branch and one draft PR per
+    spec. No manual CI, ready, merge, land or rollout.
+  - Never drop draft. If automatic connector review is pending, completed or possible in addition to the single slot,
+    stop before triggering another call. Recheck rights before each step.
+  stop: 'Any failed or ambiguous guard, expiry, missing receipt, drift or finding: revoke, preserve counters and evidence,
+    pause. No second call or rewrite.'
+  allocation_id: gh1642-r30-gh1755-r4-95-once
+  combined_max: 95
+  mission_1642_max: 93
+  mission_1755_max: 2
+  new_units: 2
+  transfer_units: 0
+  additional_usd: 0
+  executor_reserve: 8
+  packet_spec: 26fff78a2c7a1934afb083ee04c99058fc91162f08ea6264bcdd72aea1b16ada
+  spec_source: refs/heads/ops/gh1755-mcr02-b@aa0cada9741fd37413b72a38ed8ae600a2388b66
+  withdraw_on_activation:
+  - 7c760253872834a42233e60d3128b93cc07e3c90 transfer proposal only
+  - aa0cada9741fd37413b72a38ed8ae600a2388b66 mission funding proposal only, keep exact spec source
+  prior_receipts:
+  - https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7813113219
+  - https://github.com/ducthangho/tra-luat/issues/1755#issuecomment-7813114519
+  - https://github.com/ducthangho/tra-luat/issues/1755#issuecomment-7812493103
+  accounting: One shared allocation ID. No stacking with r29 or r3. Preserve every spent/uncertain call, reservation,
+    attempt and Q5. No debit of coordination/audit. Count automatic calls and failed or uncertain dispatch as spent.
+    Do not grant if ambiguity could exceed either cap.
+  freeze: 'Preserve 8/8 #1642 packets and all generations, protected eight future Executors, K6, M3 0/1 300 min, #1652
+    and historical counters. No new AGY. No manual CI, merge, ready, land or rollout.'
+  ordering:
+  - Require durable decisions on both exact proposals, independent reviews and verified Q5 continuity for both plans
+    and exact packet spec. Check current installed state r28/r2 and no intervening grant, reservation or transfer. If
+    skipped proposal numbers are unsupported, stop.
+  - 'Serialize both journals. Record supersession without voiding prior decisions. Install #1642 r30 from r28, verify
+    93 remains intact and transfer disabled. Keep both paused. Then install #1755 r4 from r2, linking r30 and original
+    immutable spec. Read back both hashes, generations, counters, closure and unique allocation ID before eligibility.'
+  - No spend by installation alone. Partial failure freezes both. Reconcile same ID and preserve every receipt. Never
+    restore spent tokens, silently roll back or double install.
+  partner: mcr-1642-27
+  required_plan_hash: afbdb709d65ca9c7dca38c985751f75674ac0d7d62af036f3da95b87d7203386
+  prior_proposal: aa0cada9741fd37413b72a38ed8ae600a2388b66
+  closure_sha256: 97693e2549bcddd6f2860e09e83e7c9283353f5109ea30303c460dfdd5acaa26
+  closure_expires_at: '2026-12-24T00:00:00Z'
+  closure_guard: Use only the exact approved manual closure if accepted by all tools, unexpired and no early stop. No
+    fake policy or silent spec change. Separate authority to publish immutable governance source at pinned ref if absent.
+    No product authority.
+  time: 600 s already closed (24 spent, 576 retired). Only 1800 s incremental usable. Preserve r3/g3 token identities
+    and never retry.
+authority_requested:
+  metadata_ref: refs/heads/ops/gh1755-mcr03-95
+  metadata_files:
+  - ops/missions/mcr-1755-03.yaml
+  - ops/missions/mission-1755-r4.yaml
+  receipts: Decision, Q5, supersession, install, accounting or hold in corresponding Issues after authorization. No product
+    publication.
+rollback: If rejected retain installed r28/r2 paused. Partial installation requires reconciliation under same ID.

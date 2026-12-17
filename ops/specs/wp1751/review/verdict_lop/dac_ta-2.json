@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1751",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+  "luc": "2026-12-17T11:46:50Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Common Launch be193c4c868c4871982150d9a9411910 / stdout.log / agent_message SHA-256 ca3c57066101c8ea983a97aedd58a191a278f562d7b9baae3f2167ff249b8fd4",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 15
+plan_hash: d68974a12af498d10e63c58a0fa07bee19e12504b725d029c3d981d3db5c3c5f
+packet_issue: 1738
+packet_id: wp1738
+revision: 1
+generation: 1
+lease_id: wp1738-r1-g1-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: claude
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_provider_approved
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1738-r1-g1-codex
+target_branch: mission/1642/integration
+base_sha: 93a53ff220234bb0d1636807483ebdb171c763f9
+start_from_sha: 4f063368aa562a7cf299938abfeb946cd091f564
+reviewed_sha_required: 4f063368aa562a7cf299938abfeb946cd091f564
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-12-p3@c002dd54105c7a872f755a404d46bb4f5c76d895
+spec_path: ops/specs/wp1738-r1.md
+spec_hash: 70d6f9c64c021e3dc180d405b44e771d4fe8277ff754c46d021be4e3c0070ff5
+spec_sha256_required: 70d6f9c64c021e3dc180d405b44e771d4fe8277ff754c46d021be4e3c0070ff5
+prompt_path: ops/specs/wp1738-r1.md
+prompt_sha256_required: 70d6f9c64c021e3dc180d405b44e771d4fe8277ff754c46d021be4e3c0070ff5
+write_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+effective_write_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: f8844bf7e4ddcefbf9c5b5fb41bb66f08e34cc796452e931f098074d2bfe004e
+change_policy_sha: null
+required_checks:
+- admission/real-path-and-alias
+- platform-case-registry
+- choco-retry-stubs
+- artifact-partition
+- ADR-0060/required-gates
+- launcher/inherit-r1674-function-and-mutant
+- launcher/argv-identity-installer-and-recipe
+- launcher/reserved-setup-code-and-trap-control
+- git/three-way-merge-each-file-on-real-head
+- fixture/p3-seven-prior-dispositions
+- fixture/positive-negative-controls-on-exact-sha
+land_obligations:
+- exact integration tree and provenance when applicable
+- Recheck each file against live canonical with Mission base, preserve upstream assertions and attest to the actual integrated
+  bytes.
+granted_by: ducthangho
+recorded_by: Codex Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7789950775
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7790040258
+leased_at_utc: '2026-12-17T00:33:12Z'
+heartbeat_at: '2026-12-17T00:33:12Z'
+lease_until: '2026-12-17T02:03:12Z'
+lease_expires_at_utc: '2026-12-17T02:03:12Z'
+access: read-write
+max_run_minutes: 90
+packet_attempt: 1
+work_order_id: wp1738-r1-g1-a1-codex
+mission_budget:
+  max_actual_writer_model_invocations: 1
+  max_actual_independent_reviewer_model_invocations: 1
+  remaining_future_four_reserved: 8
+  max_agent_invocations: 93
+  additional_cost_usd: 0

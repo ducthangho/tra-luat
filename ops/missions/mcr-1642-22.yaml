@@ -1,0 +1,129 @@
+schema_version: 1
+change_request_id: mcr-1642-22
+mission_issue: 1642
+requested_by: ducthangho requested dossier only. Dispatcher trien_khai_r2.
+reason: E2. Controller containment and failure handling lack Windows evidence. Prior authority forbids a separate probe. Protect
+  the only production verification slot.
+proposed_changes:
+- One separate zero-provider synthetic controller command with eight cases and a distinct ten-minute budget.
+- Freeze original 360 and preserve the entire 180-minute M3 reservation capacity. Nominal ceiling 550 minutes. No change to
+  product gates.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Unintended process survival, time pressure and shared host contention. Isolate real coordination from mock faults,
+  use an independent observer, reject incomplete evidence.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 24
+proposed_revision: 25
+prior_metadata: 6902d9fdd1324b566fb8c3d47e42a6a0d768ba1a
+prior_plan_hash: 4ed431b24cad56fe759edc619adced5e2d4e844aaaa05d253e46e1c77aa66871
+plan_hash: 7355d838ca7c5dfeac945184770aeffb909024b75b0cf5671cf157b3d8a54c64
+plan_sha256: 748d48e0a9ba8fb6aa87ed70fd19f213eb188ab4d07beaa50f71ac7cf9fe2634
+transition:
+  prior_metadata: 6902d9fdd1324b566fb8c3d47e42a6a0d768ba1a
+  prior_plan_hash: 4ed431b24cad56fe759edc619adced5e2d4e844aaaa05d253e46e1c77aa66871
+  prior_receipts:
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7808613417
+    body_sha256: e127a4e09124f454879f5b49805ec659f31ccc7305e8b392c8a2ddc4fdff9466
+  - url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7808615668
+    body_sha256: 4810ee2a5f747678222f47914954096c87b5bd0e51ea17d7113c24fb14aa5a36
+  - url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7808618107
+    body_sha256: 0c22c8e44483c95ea252ef8b6c181bce4085df9f628544a90aa4c2a56696236f
+  state: paused pending owner decision, independent plan review, installation and probe preflight
+  owner_request: Lập hồ sơ kiểm chứng controller bằng tiến trình giả, giữ suất M3
+  id: gh-1642-r25-controller-probe-01
+  protected_slot: gh-1642-wp1748-r2-g2-paired-M3
+  commands_max: 1
+  prior_used: 0
+  automatic_retry: false
+  device: DESKTOP-T9R33P2
+  budget:
+    legacy_frozen_minutes: 360
+    m3_minutes_untouched: 180
+    additional_probe_minutes: 10
+    nominal_minutes: 550
+    setup_max_seconds: 120
+    case_count: 8
+    per_case_max_seconds: 45
+    work_stop_seconds: 480
+    warning_seconds: 480
+    cleanup_reserve_seconds: 120
+    absolute_seconds: 600
+    additional_model_calls: 0
+    additional_usd: 0
+    executor_reserve: 8
+    max_agent_invocations: 93
+  precedence: Only this synthetic Dispatcher probe supersedes r23 and r24 bans on extra controller trials, including extra_controller_trials=0.
+    Extend the r24 zero-provider evidence rule only to this entirely offline synthetic probe. No M3 grant or application calibration.
+    All other restrictions, generation, closure, historical cutoff, hard limits and reservations remain intact.
+  scope: After approval and installation allow private controller and fixture implementation, static validation and a single
+    supervised Windows probe via Remote Desktop Commander outside all checkouts. No reusable arbitrary command interface.
+    Fixed inert child and grandchild only. No real product, B/T, Git checkout, WSL, CI, provider calls, credentials, paid
+    service, model, new lease, packet or review allocation.
+  preflight: 'Check refs, holders, policy, schedule, lease, authorized operator, online device, fresh load, clock and unused
+    probe ID. Verify controller, observer and fixture hashes and allowlist, no model paths, no inherited secrets, no outbound
+    access by test processes and separate metering. Record durable preflight on #1748 with exact hashes, full 600s free, observer
+    and stop conditions. No launch on unknown. Atomic single-use receipt before first probe setup. Ambiguous launch counts
+    as consumed.'
+  isolation: Use unique private scratch and serialized test cases. Real machine coordination per ADR-0057/58/59 including
+    exclusive lock, re-read before writes, progress, measurement CSV tagged synthetic and own release. Never inject failure
+    into the actual machine lock, system clock, network or M3 ledger. Use separate per-case mock locks and tokens. Keep a
+    supervisor independent of the test tree. Never affect unrelated processes. If the outer lock is lost stop and do not reacquire.
+  time: One dedicated reservation of 600s only. Start before staging, include setup, contention, tests, logging and release.
+    UTC plus monotonic, no pause. No late setup or case. At 480s warn and end test work, retain at least 120s for cleanup.
+    Hard stop 600s. Charge elapsed rounded up, retire remainder. No borrowing, reset, carry, second invocation or retries.
+  cases:
+    C01: Success path. Two sequential inert payloads A then B in separate scratch directories. Capture both exit codes and
+      exact synthetic IDs. One complete manifest, release only test lock.
+    C02: Duplicate. Two contenders for one mock token, then simulate supervisor restart. Exactly one admissible start. Duplicate
+      and replay both denied, durable spent record unchanged.
+    C03: Lock theft. Replace only the mock lock during active work. Stop owned test tree, preserve replacement bytes. No reacquisition
+      or second payload.
+    C04: Renewal failure. Inject mock write failure after verifying a valid renewal preserved start and bounded expiry. Stop
+      owned work. Never extend absolute limit.
+    C05: Hung descendant. Attach suspended dummy to private kill-on-close Job before resume. Trigger shortened deadline. Prove
+      all job processes gone and independent benign sentinel still alive before its normal exit.
+    C06: Supervisor crash. Have the inner supervisor exit unexpectedly with the last job handle. Outer observer must confirm
+      zero surviving child or grandchild and intact sentinel. No PID-wide kill.
+    C07: Clock and disconnect. Inject lost client signal, UTC rollback, forward jump and simulated sleep through a fake clock.
+      Verify no reset, no late start, warning at 8640s, stop by 10200s, absolute limit 10800s, heartbeat <=900s and lock TTL
+      <=7200s. Keep real probe clock independent.
+    C08: Evidence rejection. Supply fixtures with missing ID, mandatory skip, extra red ID, truncated log, bad digest, invalid
+      spawn target and simulated provider request. Reject each before promotion or outbound action. No network request.
+  evidence: Per case require fixture digest, expected and observed outcome, UTC and monotonic interval, process identities,
+    raw exit codes, lock and containment evidence, surviving foreign processes untouched, logs and hashes. Check M3 ledger
+    and slot unchanged before and after. Stop on unexpected behavior, mark remaining cases not run. Record incident on uncertainty
+    or incomplete cleanup.
+  exit: Return to paused and report. Require 8/8 with complete evidence and confirmed cleanup for probe pass. Never promote
+    a probe verdict to M3. Pin the tested core and matching configuration and re-evaluate real integration, provider isolation
+    and time evidence separately. No synthetic result proves actual B/T duration. All M3 gates remain, including separate
+    preflight, full ID manifest and measured upper bound <=10200s. No automatic M3.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-22-controller-probe
+  metadata_files:
+  - ops/missions/mcr-1642-22.yaml
+  - ops/missions/mission-1642-r25.yaml
+  receipts: 'Minimal decision, review, installation and status on #1642 and #1748 only. All private evidence stays offline.'
+  excluded:
+  - AI
+  - product changes or push
+  - 'PR or #1652 changes'
+  - manual CI
+  - B/T calibration
+  - M3 launch under probe authority
+  - dependency changes
+  - merge
+  - land
+  - rollout
+  - LIVE
+activation:
+- Require exact E2 owner approval, independent plan review with no open findings and Q5 linked to ke_hoach-4.
+- Revalidate hashes, schedule, refs, policy, holders, leases and closure. Revoke affected authority, record one install event
+  and read back. Remain paused until probe preflight.
+rollback: Rejection retains paused r24. Failure or stop revokes unused scoped authority. Preserve spent or uncertain token
+  and evidence. Never refund or restart. Keep M3 intact.

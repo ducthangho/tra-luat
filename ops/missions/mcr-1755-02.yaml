@@ -1,0 +1,82 @@
+schema_version: 1
+change_request_id: mcr-1755-02
+mission_issue: 1755
+requested_by: Dispatcher trien_khai_r2
+reason: E2/E5. Enable conditional verification of the sealed approved ADR and exact-head connector review under existing
+  rules.
+proposed_changes:
+- Replace the uninstalled private contingency proposal. Preserve one packet and attempt cap. Adopt r3/g3 under the conditional
+  budget.
+affected_packets:
+- wp1756
+landed_work_impact: none
+risk_change: increased
+risk_detail: 'Sensitive ADR. No self-application or scope expansion. No authority on #1642, K6, M3 or #1652.'
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 2
+proposed_revision: 3
+plan_hash: 482f274e25e62825bc138d8a73432e1c42cb9996c71fa19a8cd3fe3b3ae41289
+plan_sha256: 3b33282b6dff380e7a9f20159e63a292264ea9bf38d4870142b80acb679950f7
+transition:
+  packet_id: wp1756
+  revision: 3
+  generation: 3
+  prior_plan_hash: c99b403e99eb39cdd405977c79fb535bf825e0c3ec2c3c5dabaeace72a38b04e
+  prior_commit: f9e9b1529ea94bd3685f32efb8d7ef2e9fe6b64c
+  withdrawn_private_draft: 834738cf6f1196855ff44b9c171e46bc25f0c5ee
+  prior_spec_sha256: b208cf25ef3713140afc0d6f5f56496ef19e98e9420483d648d531f9850ac306
+  spec_path: ops/specs/wp1756-r3.md
+  spec_sha256: 26fff78a2c7a1934afb083ee04c99058fc91162f08ea6264bcdd72aea1b16ada
+  base: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  head: ea45668419b76b9d31b7e3dc5b25cc7b242fd234
+  tree: bab996f4f042952cea6dbb9adc310e2cac05afe4
+  prior_review: https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7812131096
+  prior_token: gh-1755-wp1756-r2-g2-private-01
+  prior_used: 1
+  prior_consumed_seconds: 24
+  prior_retired_seconds: 576
+  prior_authority: revoked; transition_r2 historical only
+  automatic_retry: false
+  budget:
+    global_limit: 93
+    future_executor_reserved: 8
+    additional_cloud_seconds: 1800
+    additional_usd: 0
+    additional_global_slots: 0
+    executor: 1
+    connector: 1
+    agy: 0
+    worker_token: gh1755-wp1756-r3-g3-codex-01
+    connector_token: gh1755-wp1756-r3-g3-k3-01
+  preconditions:
+  - Verify exact approvals, Q5 chains, refs, policy, schedule, holders and true Executor eligibility. No reuse of r2
+    exception.
+  - Require prior separately approved and installed reallocation for two unspent, unreserved slots. Reconcile actual
+    calls, unresolved charges, all reservations and proposed two <=93 without double counting. No debit of eight reserved.
+    No AGY substitution.
+  - Check hard daily and monthly provider quota, billing, launcher and CI cost. No overage. Prevent duplicate connector
+    including automatic review. Stop before first call if unknown.
+  - Check remaining attempt before grant. No reset. If private operation counts as packet attempt, stop. Require worker
+    support for pre-existing C.
+  execution:
+  - Record each grant durably before dispatch. Count uncertain outcome as spent. UTC and monotonic time across all active
+    operations including setup, revocation and readback. Stop work at cumulative 1560 seconds, reserve 240 for cleanup.
+    Retire remainder on completion. No borrowing.
+  - Require explicit publication authority separate from E2/E5. Only C to private packet branch and one draft PR per
+    spec. No manual CI, ready, merge, land or rollout.
+  stop: 'Any failed or ambiguous guard, expiry, missing receipt, drift or finding: revoke, preserve counters and evidence,
+    pause. No second call or rewrite.'
+authority_requested:
+  metadata_ref: refs/heads/ops/gh1755-mcr02-b
+  metadata_files:
+  - ops/missions/mcr-1755-02.yaml
+  - ops/missions/mission-1755-r3.yaml
+  - ops/specs/wp1756-r3.md
+  receipts: 'Only #1755 and #1756 for authorized events. No publication by approval alone.'
+activation:
+- Independent plan and spec review by exact hash, durable E2/E5, verify Q5 and dependencies, atomic installation and
+  readback per protocol 3.1.1. Never mark ready without valid derived fields and all guards.
+rollback: On rejection retain r2 paused and revoked. Partial install stays paused. Preserve attempts and all receipts.

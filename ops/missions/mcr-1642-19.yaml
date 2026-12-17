@@ -1,0 +1,107 @@
+schema_version: 1
+change_request_id: mcr-1642-19
+mission_issue: 1642
+requested_by: ducthangho requested proposal only. Dispatcher trien_khai_r2.
+reason: E2. No verified 90-minute execution path or complete Cloud ledger. Propose a bounded profile and accounting within
+  existing total limits. Neither approval nor time extension certifies feasibility.
+proposed_changes:
+- Permit one scoped absolute time profile for the inherited M3 slot only, subject to effective controller support and all
+  prior gates.
+- Reconcile minutes, reservations and quota before charging any M3 work. Keep paused on unknown or shortfall.
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Longer local occupancy, memory pressure, timeout and contention. Sensitive classification unchanged. No expansion
+  of code or review authority.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 21
+proposed_revision: 22
+prior_metadata: 941a8a509b9212447266872d34576ba60ee45233
+prior_plan_hash: 6a9970cfa911cdf3ae3b77ee745d9f677bf9568bb3f5b44a51b7f758fec36d25
+plan_hash: 822981d681a0eed61423438fbe2074a79b2a65818aa8646657513b50dee07318
+plan_sha256: ab82357748fa2ed6e110e891f8681246a4203149e69d9427cd387464d62c03f7
+profile:
+  id: gh-1642-wp1748-r2-g2-paired-M3
+  scope: Dispatcher local Windows verification only, via Remote Desktop Commander. One inherited B/T command, not a new run
+    slot. Never a product, agent or review grant.
+  base: 93a53ff220234bb0d1636807483ebdb171c763f9
+  head: f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd
+  tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+  master: 0f784131b83d3d4e15b47ffed9690677773d1beb
+  device: DESKTOP-T9R33P2
+  prior_used: 0
+  total_commands: 1
+  automatic_retry: false
+  default_run_minutes: 90
+  proposed_absolute_minutes: 180
+  finalization_reserved_minutes: 10
+  maximum_compute_and_setup_minutes: 170
+  lock_minutes_per_write: 120
+  heartbeat_minutes: 15
+  authority: Only an explicit owner decision on this exact MCR may supersede the r21 90-minute limit for this command. No
+    change to the envelope default for Executor, Reviewer, other commands or other packets. Do not start if controller rejects
+    the scoped profile. No bypass.
+  timing: Clock starts before preparation, includes checkout, contention, test, evidence and unlock. Never pause, split or
+    restart. Require measured comparable upper estimate of combined setup and mandatory B/T suites within 10200s. Stop test
+    work by minute 170 or earlier if cleanup needs longer. Finish by minute 180. No relaxation of M3.
+  lock: ADR-0057/58/59. Fresh load check and exclusive ownership. Re-read before each write. Preserve original start. Deadline=min(now+120min,
+    absolute_end), heartbeat every 15min. On loss do not reacquire to continue. Stop owned work safely, never touch another
+    holder. Log interruptions, release only own lock.
+  consume: Before launch require current pins, zero holder, measured quota and time, valid closure, complete manifest, independent
+    review, owner authority, durable atomic single-use record and duplicate check across r21/r22. Uncertain launch consumes
+    the only slot. No regrant. No new attempt or generation.
+  result: One command, same host, independent B and T clones, sequential sides. Full mandatory tests and ID status manifest
+    per side. No setup errors, empty T, mandatory skips, absent IDs or unapproved omissions. Red T subset of red B. All red
+    in write set require owner disposition. Map every change, non-applicable ID and platform skip. No historic waiver or transported
+    verdict. Preserve raw rc, logs, artifacts, hashes and CSV, report before next decision.
+accounting:
+  max_agent_invocations: 93
+  executor_reserve: 8
+  additional_model_calls: 0
+  additional_usd: 0
+  cloud_limit_minutes: 360
+  provisional_hold_seconds: 10800
+  used_seconds: null
+  reserved_other_seconds: null
+  confirmed_available_seconds: null
+  decision: HOLD
+  accounting: Count local controller time under ADR-0029. Before launch reconcile all providers and controller intervals,
+    failed calls and accrued preparation, future commitments and role quotas. No invented zero, no double charging identical
+    resource events. No deduction solely for temporal overlap. Replace the existing M3 reservation once. Reserve full proposed
+    10800s within 21600s, never add a second M3 entitlement. Require used + other reserved <= 10800s. Warn at 80%, pause at
+    100%. No borrowing or paid overflow.
+authority_requested:
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-19-windows-m3
+  metadata_files:
+  - ops/missions/mcr-1642-19.yaml
+  - ops/missions/mission-1642-r22.yaml
+  receipts: 'Minimal decision, review, installation and gate status on #1642 and #1748 only. Private evidence remains private.'
+  excluded:
+  - extra AI
+  - new attempt or lease
+  - second M3 command
+  - cloud cap increase
+  - product edits or push
+  - change gate or policy
+  - manual CI
+  - 'PR or #1652 changes'
+  - merge
+  - land
+  - rollout
+  - LIVE
+  - dependency change
+activation:
+- Require durable exact owner E2 decision including explicit time profile, independent plan review under protocol and Q5 linked
+  to prior verdict. Verify live refs, schedule, holder, lease, controller, closure and packet hashes. Record separate decision
+  and one install event, then read back. Keep paused if incomplete.
+- Installation permits reconciliation only until each entry gate is proven. A separate preflight receipt must include verified
+  totals, provider hard quotas, machine evidence, executable test manifest, reference times, and an enforceable absolute deadline.
+  No auto-start by approval.
+- If all prerequisites are met, charge against the same inherited slot once and execute the paired test within this profile.
+  Always return to paused with evidence. No automatic integration.
+rollback: Rejection leaves r21 unchanged. Revoke unused scoped authority after any stop or completion. Do not refund a used
+  or uncertain slot. Preserve receipts, no rewind. Later changes require a new decision.

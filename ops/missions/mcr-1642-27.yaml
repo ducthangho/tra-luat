@@ -1,0 +1,74 @@
+schema_version: 1
+change_request_id: mcr-1642-27
+mission_issue: 1642
+requested_by: Dispatcher trien_khai_r2
+reason: 'E2. Replace uninstalled conditional transfer with a separate two-unit allocation outside #1642.'
+proposed_changes:
+- Preserve r28 envelope and packet plan byte-equivalent in content. Replace 93 combined ceiling by 95. No borrowing.
+affected_packets:
+- wp1693
+- wp1738
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Two extra model units across both missions. Prevent duplicate allocation, duplicate automatic review and
+  charges outside plan.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 28
+proposed_revision: 30
+prior_metadata: d4244b60a39916dd3069d42ae9aa8956273161d5
+prior_plan_hash: d60fbd976038f123cf340dc6636ea973ef043f7a34d735e86128004b31a78777
+plan_hash: afbdb709d65ca9c7dca38c985751f75674ac0d7d62af036f3da95b87d7203386
+plan_sha256: 53e2e31eebee76ebc8d81461d0e8ce7278ad05b3a53d430e244bf9fad171fb85
+transition:
+  allocation_id: gh1642-r30-gh1755-r4-95-once
+  combined_max: 95
+  mission_1642_max: 93
+  mission_1755_max: 2
+  new_units: 2
+  transfer_units: 0
+  additional_usd: 0
+  executor_reserve: 8
+  packet_spec: 26fff78a2c7a1934afb083ee04c99058fc91162f08ea6264bcdd72aea1b16ada
+  spec_source: refs/heads/ops/gh1755-mcr02-b@aa0cada9741fd37413b72a38ed8ae600a2388b66
+  withdraw_on_activation:
+  - 7c760253872834a42233e60d3128b93cc07e3c90 transfer proposal only
+  - aa0cada9741fd37413b72a38ed8ae600a2388b66 mission funding proposal only, keep exact spec source
+  prior_receipts:
+  - https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7813113219
+  - https://github.com/ducthangho/tra-luat/issues/1755#issuecomment-7813114519
+  - https://github.com/ducthangho/tra-luat/issues/1755#issuecomment-7812493103
+  accounting: One shared allocation ID. No stacking with r29 or r3. Preserve every spent/uncertain call, reservation,
+    attempt and Q5. No debit of coordination/audit. Count automatic calls and failed or uncertain dispatch as spent.
+    Do not grant if ambiguity could exceed either cap.
+  freeze: 'Preserve 8/8 #1642 packets and all generations, protected eight future Executors, K6, M3 0/1 300 min, #1652
+    and historical counters. No new AGY. No manual CI, merge, ready, land or rollout.'
+  ordering:
+  - Require durable decisions on both exact proposals, independent reviews and verified Q5 continuity for both plans
+    and exact packet spec. Check current installed state r28/r2 and no intervening grant, reservation or transfer. If
+    skipped proposal numbers are unsupported, stop.
+  - 'Serialize both journals. Record supersession without voiding prior decisions. Install #1642 r30 from r28, verify
+    93 remains intact and transfer disabled. Keep both paused. Then install #1755 r4 from r2, linking r30 and original
+    immutable spec. Read back both hashes, generations, counters, closure and unique allocation ID before eligibility.'
+  - No spend by installation alone. Partial failure freezes both. Reconcile same ID and preserve every receipt. Never
+    restore spent tokens, silently roll back or double install.
+  partner: mcr-1755-03
+  prior_proposal: 7c760253872834a42233e60d3128b93cc07e3c90
+  transfer_id_disabled: gh1642-r29-to-gh1755-r3-once
+  limits: 55 Executor + 34 review + 4 coordination = 93. Two new units exclusive to gh-1755, never usable here.
+authority_requested:
+  metadata_ref: refs/heads/ops/gh1642-mcr27-95
+  metadata_files:
+  - ops/missions/mcr-1642-27.yaml
+  - ops/missions/mission-1642-r30.yaml
+  receipts: Decision, Q5, supersession, install, accounting or hold in corresponding Issues after authorization. No product
+    publication.
+rollback: If rejected retain installed r28/r2 paused. Partial installation requires reconciliation under same ID.

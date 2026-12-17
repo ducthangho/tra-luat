@@ -1,0 +1,164 @@
+schema_version: 1
+change_request_id: mcr-1642-17
+mission_issue: 1642
+requested_by: ducthangho requested a proposal only. Dispatcher trien_khai_r2. Pending approval.
+reason: 'E2: original preparation consumed 1/1, g1 revoked, canonical policy and schema absent at pinned H. E3: r19 stopped
+  before commit after invalid path control rc 128. Request authority only to finish existing tree without retrying preparation
+  or increasing attempts.'
+proposed_changes:
+- packet: wp1748
+  revision:
+  - 1
+  - 2
+  generation:
+  - 1
+  - 2
+  carry_forward:
+    immutable_acceptance_base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    continuation_tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+    input_manifest:
+      base: 93a53ff220234bb0d1636807483ebdb171c763f9
+      tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+      raw_tree_sha256: e88f5767fc2b66dbce7656eca71d41c4585ddcbf222e891eb6212f5a6cf65a54
+      index_sha256: a8492305e4267a5e02ba45f457d227955531fee105a30b1c4fc16207c9c9357e
+      items:
+      - path: .claude/dev/launcher_test.py
+        mode: '100644'
+        blob: 65cf8d24cbc05dac3f9a0dbbd434eb3d1e8eb2dc
+        sha256: 3d60ff2a8cb98e6a368efc327f09f4599f1dde0e81cab45de9f977ddfdaff179
+        delta:
+        - 294
+        - 11
+      - path: .claude/dev/packet_loop_test.py
+        mode: '100644'
+        blob: 7e0f195cd03e5951307eb571e019b27f924dd23c
+        sha256: 3e7e781d70e1c8ac6d3f79f5d06d94f3decb44b2d42930b819c315ee34d8007b
+        delta:
+        - 90
+        - 3
+      commits_reachable_from_B: 6767
+      additional_commits: 0
+    preparation_used: 1
+    preparation_limit: 1
+    additional_preparations: 0
+    additional_attempts: 0
+    additional_model_calls: 0
+    additional_usd: 0
+    executor_reserve: 8
+    permitted_commit_parent: 93a53ff220234bb0d1636807483ebdb171c763f9
+    maximum_commit_tree_calls: 1
+    maximum_private_bundles: 1
+    automatic_retry: false
+    product_edit_permissions: []
+    stop_on_missing_input: true
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 19
+proposed_revision: 20
+prior_metadata: bffb6a7181b50ac8ab03abbb0fd0ddd5d8c084c3
+prior_plan_hash: 4e4b484f5dcbdbe270dbd44dd704f1c5539db85c5be7effb8366a737c9b1472e
+registration: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799525693
+plan_hash: 95be8a91dd35c246f48028f0d6ad8e68b1eea51e2d704bf08132a3fdf7cac716
+plan_sha256: 7ac524a8ac5b38e1e790b2965ba0969d5398de70fc5e71805713e0f93115e2db
+spec_sha256: 3b6dba9b3704417640b7bbcbf3aaf13b9d993750022f4984d86da8577ddafc69
+authority_requested:
+  only_after_exact_approval: true
+  metadata_ref: refs/heads/ops/ban-giao-r2-mcr-17-wp1748
+  metadata_files:
+  - ops/missions/mcr-1642-17.yaml
+  - ops/missions/mission-1642-r20.yaml
+  - ops/specs/wp1748-r2.md
+  permitted_receipts: 'Minimal decision, freeze, preflight, bounded authority, revocation, handoff and verdict receipts only
+    on #1642 and #1748. Owner must personally author any required owner audit. No publication of private evidence.'
+  exception:
+    owner: ducthangho
+    reason: 'Both descriptors absent on pinned H, #90 pending. Explicit E2/E3 reauthorization on r2/g2 only. Never reuse r1/g1.'
+    applies_to: wp1748 r2/g2 only. Read-only product paths. No second preparation. Exclusive reservation for private completion,
+      no permission to edit either file. Reviewer write sets empty.
+    expires_at: '2026-12-24T08:00:00Z'
+    expires_earlier_if: Completion, revocation, policy/schema appearance or material change in pins, closure, gates, scope
+      or schedule. No renewal by implication.
+    change_policy_sha: null
+    effective_write_set:
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py
+    required_checks:
+    - admission/real-path-and-alias
+    - platform-case-registry
+    - choco-retry-stubs
+    - artifact-partition
+    - ADR-0060/required-gates
+    - launcher/inherit-r1674-function-and-mutant
+    - launcher/argv-identity-installer-and-recipe
+    - launcher/reserved-setup-code-and-trap-control
+    - git/three-way-merge-each-file-on-real-head
+    - fixture/p3-seven-prior-dispositions
+    - fixture/positive-negative-controls-on-exact-sha
+    - resolution/four-exact-conflicts-and-negative-drift
+    - upstream/1619-1687-1730-and-codepages
+    - projection/B-single-parent-tree-C
+    - offline/linux-windows-exact-T-16-shards
+    - human/independent-exact-T-before-publication
+    - sealed-input/index-tree-blob-hashes
+    - isolated-negative/path-mode-byte
+    - commit-once/no-private-ancestors
+    land_obligations:
+    - No integration under this proposal. Keep B fixed. Never publish C history.
+    - Before any integration require new explicit authority, actual closure, M3/M9/K0–K7 including K2b and exact audit. Re-run
+      gates on true canonical merge.
+    effective_review_class: sensitive
+  review: Separate independent owner spec review before freeze. After exact-SHA evidence and revocation only, request one
+    read-only owner code review. No model calls. If required, authorize one truthful read-only human reviewer lease only on
+    refs/heads/ops/lease-wp1748-r2-g2-human at ops/leases/wp1748-r2-g2-human.yaml, maximum two hours after verified handoff.
+    No other lease. Never auto-dispatch. Stop on any identity, fee or authority mismatch.
+  additional_usd: 0
+  completion: Only the sealed tree. One non-renewable g2 completion authorization after verified preflight, recorded separately,
+    maximum ten minutes. No index mutation or blob recreation. At most one commit-tree with sole parent B and one private
+    bundle. Revoke on verification or error. Then read-only Linux and native Windows Desktop tests. Transfer private prerequisite
+    bundle and test material only. No product publication or credentials.
+activation:
+- Verify E2/E3 durable decision and independent exact spec approval, Q5 dac_ta/2 linked to dac_ta/1, current refs, quotas,
+  host, timers, lease, policy, schedule and closure. Confirm no active g1 authority or outstanding T.
+- Record r20 and g2 atomically, read back frozen hashes. Separate exclusive scope reservation and bounded authorization before
+  completion. No permission follows from installation alone. If a new attempt would be consumed, stop.
+- Require all read-only checks including negative controls, then record consumption before the one allowed call. Revoke after
+  bundle verification or on any failure. Test only on T. Hand off to owner with exact evidence. No automated review or integration.
+impact:
+- 'Packet ID and slot unchanged, 8/8. The other seven definitions and the entire envelope are unchanged. No new model, writer
+  or attempt. No gate waiver. No #1652 or #1643 change. No product push, PR, manual CI, merge, land, rollout or LIVE.'
+- Historical r19 and g1 remain immutable. Do not carry approval from D. No private source, reviewer logs or bundle on GitHub.
+rollback: Rejection keeps r19 paused. Failure or uncertain result revokes g2 authority immediately. Preserve inputs and any
+  output, record stop and reconcile. Never retry, recreate a missing object, issue a replacement grant, reset counters or
+  rewind refs.
+prior_spec_sha256: f3962b390db8f09439611d594bda949b9fdaffa9fd6078249e2c325b5c53e670
+stop_receipts:
+  installed:
+    url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799910837
+    utc: '2026-12-17T08:24:19Z'
+    body_sha256: bb71eb60133335dea31ebc8ecc9e38007ae27a3dd1b7630ababd5b3360108069
+  freeze:
+    url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7799911514
+    utc: '2026-12-17T08:24:21Z'
+    body_sha256: 9daef2f85fa19862e92ac54e10c89648c0a9aaa80297618b178db350a56bca20
+  grant:
+    url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7799945645
+    utc: '2026-12-17T08:25:49Z'
+    body_sha256: 5b25b9b1f78aee499872f9f8e4ea75b383698d4d32cb01b9dae70dffc8ef02e4
+  revoke:
+    url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7799946663
+    utc: '2026-12-17T08:25:51Z'
+    body_sha256: d8e6cc107106f1aaca05a2d0b28b4a337a0dca4a14fb95db9052d1c7ddf873c5
+  stop1748:
+    url: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7799966606
+    utc: '2026-12-17T08:26:43Z'
+    body_sha256: 7ad9d639fa08d120e7d1d233fe8ccdc545a842f1c4f839a6c632df1bdd4b45a5
+  pause1642:
+    url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7799967633
+    utc: '2026-12-17T08:26:46Z'
+    body_sha256: 95135612501cbecbd6e7da1894c62160c1d7897205eb4b53f7a4ce0be01c703f

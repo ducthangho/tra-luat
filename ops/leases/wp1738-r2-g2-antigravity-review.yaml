@@ -1,0 +1,80 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 16
+plan_hash: 2e7f21068925e58863544fed323223f568a6d242a161ed6d1729b58fcfcd3a85
+packet_issue: 1738
+packet_id: wp1738
+revision: 2
+generation: 2
+lease_id: wp1738-r2-g2-antigravity-review
+role: reviewer
+executor: codex
+executor_model_family: openai
+executor_execution_surface: codex_service
+executor_transport: machine
+provider: google_antigravity
+reviewer: google_antigravity
+model_family: claude
+execution_surface: antigravity
+transport: machine/local
+requested_model: claude-opus-5-5-high
+assurance_target: cross_provider_approved
+source_provenance: Codex g1 plus bounded deterministic preparation under MCR-1642-13. Private technical review only. No integration
+  authorization.
+review_class: sensitive
+effective_review_class: sensitive
+access: read-only
+environment: local
+branch: private/wp1738-r2-g2-technical
+target_branch: mission/1642/integration
+base_sha: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+start_from_sha: bd3b5ad9d233b8cb487cfe9bfb00b043d50cd0b4
+reviewed_sha_required: bd3b5ad9d233b8cb487cfe9bfb00b043d50cd0b4
+reviewed_tree_required: 5f8fed0ef942dfeaff885ae8f92f25d3f41f9481
+spec_ref: refs/heads/ops/ban-giao-r2-mcr-13-wp1738@2bfb98ff2151794bdaca2bc480e5c95a0e156f99
+spec_path: ops/specs/wp1738-r2.md
+spec_hash: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+spec_sha256_required: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+prompt_path: ops/specs/wp1738-r2.md
+prompt_sha256_required: e9ab8392c19bf8c2d0dd9fb4df35fca995b656ae0b514902f04bd4a2e0e905af
+write_set: []
+effective_write_set: []
+write_set_hash: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+read_set:
+- .claude/dev/launcher_test.py
+- .claude/dev/packet_loop_test.py
+change_policy_sha: null
+required_checks:
+- admission/real-path-and-alias
+- platform-case-registry
+- choco-retry-stubs
+- artifact-partition
+- ADR-0060/required-gates
+- launcher/inherit-r1674-function-and-mutant
+- launcher/argv-identity-installer-and-recipe
+- launcher/reserved-setup-code-and-trap-control
+- git/three-way-merge-each-file-on-real-head
+- fixture/p3-seven-prior-dispositions
+- fixture/positive-negative-controls-on-exact-sha
+- resolution/four-exact-conflicts-and-negative-drift
+- upstream/1619-1687-1730-and-codepages
+- projection/only-two-blobs-on-M
+- review/one-native-claude-on-D
+land_obligations:
+- Preserve original integration base B and Mission branch. D is private, never an integration grant.
+- Require a separate admissible integration decision, true base/closure, exact integrated bytes, tests and fresh authority.
+  No approval transfer to a different SHA.
+granted_by: ducthangho
+recorded_by: Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7791606593
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1738#issuecomment-7791633907
+work_order_id: wp1738-r2-g2-review-bd3b5ad9
+max_actual_model_invocations: 1
+additional_cost_usd: 0
+future_reserve: 8
+leased_at_utc: '2026-12-17T03:23:05Z'
+heartbeat_at: '2026-12-17T03:23:05Z'
+lease_until: '2026-12-17T04:48:05Z'
+lease_expires_at_utc: '2026-12-17T04:48:05Z'

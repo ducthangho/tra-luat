@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1779",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "5eaa1b53c32af68f6ffd9b22548a826d0269e17ad5a438b956de58bfac7c1352",
+  "luc": "2026-12-18T18:30:08Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch f51889da7ead40978d12a2935b762634 / agy --output-format text / stdout SHA-256 11009c69676ee925ffc08fa82a34d77a34f5f4e6d131d12e0838af897b22042e",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "U01",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "U01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

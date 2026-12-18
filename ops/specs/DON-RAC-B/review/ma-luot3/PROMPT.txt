@@ -1,0 +1,23 @@
+Bạn là reviewer MÃ ĐỘC LẬP, CHỈ ĐỌC, cho packet DON-RAC-B (Issue #1509) của kho tra-luat. Đây là lượt review MÃ THỨ 3 (cùng head lượt 2, để có biên nhận launcher) (offline trước push, ADR-0060 M12).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-ma-l3, checkout đúng commit ứng viên d32e9de20a56f0e4c181b852f84845a22846db45. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-ma-l3. Mọi tệp bạn viết (kho giả, script tấn công, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l3.
+Base 177f70dbe5e2b56fcf2b66e26e847d88a65403b8; diff 'git diff 177f70dbe5e2b56fcf2b66e26e847d88a65403b8..HEAD'. Đặc tả: ops/specs/wp1509-r3.md.
+
+Lượt 1 (trên ed21904b02f753a377aac8b9fe5b7cbe715d21b8, verdict /tmp/claude-0/s/998420149264/scratchpad/MA-VERDICT-l1.md) approve với 0 finding nhưng KHÔNG đưa ra output tấn công cụ thể nào.
+Sau lượt 1, executor tự tìm ra một lỗi thật mà lượt 1 bỏ sót: thư mục con của --goc-clone là symlink trỏ ra ngoài thì bị resolve() thành đích và có thể bị gỡ;
+đã vá ('git diff ed21904b02f753a377aac8b9fe5b7cbe715d21b8 HEAD'). Lỗi ấy cho thấy lượt 1 chưa tấn công thật. Lượt này phải tấn công thật.
+
+Áp ADR-0060 và ADR-0068. Mỗi finding một class_slug khớp ^[a-z0-9]+(-[a-z0-9]+)*$; quét cả lớp trước khi báo; luôn kèm bảng lớp. Mức P0–P3; approve chỉ khi 0 P0, P1, P2 mở.
+ĐỐI CHIẾU LƯỢT TRƯỚC: lượt 1 không có finding; ghi rõ, và xác nhận bản vá symlink bằng phép đo.
+
+BẮT BUỘC, mỗi mục kèm lệnh + output thật (không chấp nhận kết luận không có output):
+A. Dựng ít nhất 8 kịch bản tấn công CHẠY THẬT 'python3 ops/don_rac.py ...' trên kho giả trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l3 (dùng GH_GIA, GIT_GIA và lớp Kho của ops/don_rac_test.py làm mẫu, import được bằng importlib), mỗi kịch bản in biên nhận và trạng thái trước/sau:
+   1) worktree liên kết có commit chỉ trên nhánh của nó chưa push; 2) clone có submodule hay .git là tệp; 3) tên nhánh có ký tự đặc biệt / dấu cách / unicode;
+   4) tệp chưa theo dõi là symlink trỏ ra ngoài, và FIFO; 5) --sao-luu là symlink trỏ vào trong ứng viên; 6) hai --goc-clone lồng nhau;
+   7) PR mở có head.ref trùng tên nhánh nhưng ở fork, và nhánh mặc định không phải master; 8) lease mà packet_issue là chuỗi hay bool; 9) bất kỳ đường nào bạn nghĩ ra làm mất dữ liệu.
+B. Cổng: gọi _d5_don_rac (nạp .claude/dev/packet_loop.py) với biên nhận giả mạo: khoá thừa/thiếu, dot là bool, packet là bool True khi lease packet_issue=1, URL ban_ghi_m8 của Issue khác, nha_lease là commit rút hạn của lease KHÁC.
+C. Mỗi đột biến trong DOT_BIEN của ops/don_rac_test.py: chọn ít nhất 5 cái, đọc ca đích, chứng minh nó đỏ ĐÚNG vì chốt (không vì lỗi khác).
+D. 'python3 ops/don_rac_test.py' trọn bộ: chép bốn dòng tổng.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-ma-l3/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; ĐỐI CHIẾU LƯỢT TRƯỚC; từng finding (id F01…, class_slug, mức, vị trí tệp:dòng, mô tả, bằng chứng, đề xuất sửa); 'Phép đo đã chạy'. Viết tiếng Việt.
+Lượt 2 (trên chính commit này) approve: /tmp/claude-0/s/998420149264/scratchpad/MA-VERDICT-l2.md. Lượt này review lại độc lập trên cùng head; ĐỐI CHIẾU LƯỢT TRƯỚC: lượt 2 không có finding. Lưu ý: nhiều kịch bản tấn công của lượt 2 hỏng ở bước dựng (ví dụ 'DỪNG [2]: đối số sai', kho không phải git) nên chưa đo được hành vi thật; hãy dựng đúng (xem chay() và chay_may() trong ops/don_rac_test.py cho cách gọi đủ đối số --repo/--remote/--guong/--kho/--sao-luu).
+RÀNG BUỘC ĐẦU RA: sau khi ghi /tmp/claude-0/s/998420149264/scratchpad/out-ma-l3/VERDICT.md, thông điệp cuối của bạn phải KẾT THÚC bằng đúng một dòng 'KET_LUAN: approve' hoặc 'KET_LUAN: request_changes' (khớp dòng đầu VERDICT.md), và KHÔNG in thêm gì sau dòng ấy.

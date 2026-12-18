@@ -86,3 +86,4 @@ effective_write_set:
 - ops/don_rac_test.py
 - ops/leases/wp1509-r2-g2-claude.yaml
 - ops/specs/wp1509-r2.md
+da_bi_thay_the: wp1509-r3-g3-claude

@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1773",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1efcc339f4d308c26de7223e699348b516b5e430ba36fdcd9447193ab4a72dea",
+  "luc": "2026-12-18T16:43:40Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 5581a32b318e44fb9bb2ad0f791e3707 / agy --output-format text / stdout SHA-256 2195618f11c5349bbab84b6512b4593cd77629f86f32e6a33cf8ebdc9d8e6482",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "S01",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "S02",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "S03",
+      "class_slug": "implementation-size-feasibility",
+      "muc": "P1"
+    },
+    {
+      "id": "S04",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "S05",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "S01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "S02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [
+        "S03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "S04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "S05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

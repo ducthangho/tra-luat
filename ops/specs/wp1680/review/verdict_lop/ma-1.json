@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1680",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "7c8398f30bca311978033a451a7208e21828efb2",
+  "luc": "2026-12-12T16:41:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt-6.2-sol"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/1680#issuecomment-7655779790",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1680-R1-F1",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1680-R1-F2",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1680-R1-F3",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1680-R1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1680-R1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [
+        "WP1680-R1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": []
+}

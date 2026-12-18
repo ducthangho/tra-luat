@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1680",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "5abc7a6e7f36c69c1338dea4905d4a84e8a44cb01d4291b156a823ad90b91949",
+  "luc": "2026-12-12T15:16:15Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1681#pullrequestreview-6313595976",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "4899095691",
+      "class_slug": "phan-chung-khong-tai-lap",
+      "muc": "P2"
+    },
+    {
+      "id": "4899095700",
+      "class_slug": "dac-ta-thieu-dong-khai",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-chung-khong-tai-lap",
+      "finding_ids": [
+        "4899095691"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dac-ta-thieu-dong-khai",
+      "finding_ids": [
+        "4899095700"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

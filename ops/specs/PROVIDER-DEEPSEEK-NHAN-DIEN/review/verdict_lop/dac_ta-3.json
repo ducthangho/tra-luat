@@ -1,0 +1,177 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "PROVIDER-DEEPSEEK-NHAN-DIEN",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "ce546eb84e5c8a052da8e0d0c92baa74beffb96a33a4c958583b6140881fb077",
+ "luc": "2026-12-18T17:03:09Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/PROVIDER-DEEPSEEK-NHAN-DIEN/review/dac_ta-3-antigravity/VERDICT.md (launcher run 98641b8e)",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "S01",
+   "class_slug": "loi-phep-do-thanh-dat",
+   "muc": "P3"
+  },
+  {
+   "id": "S02",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "muc": "P2"
+  },
+  {
+   "id": "S03",
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "muc": "P3"
+  },
+  {
+   "id": "S04",
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "muc": "P2"
+  },
+  {
+   "id": "S05",
+   "class_slug": "bang-chung-kiem-trong",
+   "muc": "P3"
+  },
+  {
+   "id": "S07",
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "muc": "P3"
+  },
+  {
+   "id": "S09",
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "loi-phep-do-thanh-dat",
+   "finding_ids": [
+    "S01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "finding_ids": [
+    "S02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "finding_ids": [
+    "S03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "finding_ids": [
+    "S04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "bang-chung-kiem-trong",
+   "finding_ids": [
+    "S05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "finding_ids": [
+    "S07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "finding_ids": [
+    "S09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "chot-url-ho-khac-biet-bo-phan-tich",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "S01",
+   "class_slug": "loi-phep-do-thanh-dat",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 chủ kho (issuecomment-7846419670) bỏ hẳn --agent deepseek, cach_ly.sh kiem-trong và A10/A13 (SPEC.md §6, §11), chuyển sang ADR riêng về cách ly; theo PROTOCOL §8.3 chuyển ngoài scope không tính là vá, giữ slug ở P3."
+  },
+  {
+   "finding_id_truoc": "S02",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "Đã vá thật 6/7 biểu hiện ở §7.2 và A1-A7 (nhánh K dùng sys.executable đa nền, 17 ca + 8 đột biến A1, A3 shim/shell, đếm 0 lần gọi _probe_spawn/_phong + --bo-qua-probe + A6, A5 con chạy/2 đột biến/agy/llm, A7 pop biến + L3). Còn 1 biểu hiện ở A8 dòng 134 trái soan-spec L6(b): nối dòng cả mục thay vì từng đoạn (GOI_AGENT_DA_NEN.md:479,482,484,488 đã sẵn 'mã 2' và 'khai --agent khong'), giao tự chọn 5 cụm cố định và chỉ đột biến 'xoá từng mệnh đề' thay vì 'đổi hậu tố => đỏ' + ngắt dòng lại => xanh, khiến đoạn tài liệu sai/đảo nghĩa cả 5 mệnh đề vẫn đạt hình thức."
+  },
+  {
+   "finding_id_truoc": "S03",
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ --agent deepseek và _probe_cach_ly; SPEC.md §6 dòng 85 giữ nguyên hành vi nền launcher.py:2679,2691-2696 (lượt claude bị chặn ở dòng 2685 không tới dòng 2692); theo PROTOCOL §8.3 giữ slug ở P3 chờ ADR DeepSeek riêng."
+  },
+  {
+   "finding_id_truoc": "S04",
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "Đã sửa căn cứ ADR-0067 QĐ2 + [E3] ở §10 dòng 167-168 và đủ trường/cửa E2 ở §9 dòng 154-156, nhưng r3 sinh lỗi mới ở §10 dòng 169-170 (đòi xin miễn P3 theo ADR-0060 M1 gắn [E3] 'cùng lúc xin duyệt băm' trái M1 exact-SHA, trái packet_loop.py:3895-3899 K5 mien_p3: {h} ... khi chưa có SHA H, và sai mã E theo ADR-0067:213-215,224 vốn là E2) và còn hở ở §9 dòng 149-152 (không gọi tên enum MUC_BANG_CHUNG_MODEL của ops/bien_nhan_v2.py:191, coi việc bien_nhan_v2.py:786-787 bác khong_do_duoc cho cross_approved là 'nếu', không cấm khai do_may từ log client override trái PROTOCOL §8.1/ADR-0050, viết ngược 'không hạ khai')."
+  },
+  {
+   "finding_id_truoc": "S05",
+   "class_slug": "bang-chung-kiem-trong",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ _probe_cach_ly, cach_ly.sh và A11 (SPEC.md §6, §11), chuyển sang ADR riêng về cách ly; theo PROTOCOL §8.3 không tính là vá, giữ slug ở P3."
+  },
+  {
+   "finding_id_truoc": "S06",
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Đóng trọn cả 2 biểu hiện: §7.1c chốt đúng 1 chuỗi ASCII thuần (isascii()==True, 248 byte, không in giá trị biến) nêu đủ biến, dạng cho phép, lý do và 2 lối ra, khớp nguyên văn A4 kèm kiểm không rò SECRET-1771 và 4 đột biến; §7.3 và A8 đồng bộ đủ 5 mệnh đề + vế âm --agent deepseek; launcher.py:248,254-255,6325 và GOI_AGENT_DA_NEN.md:473-492 khớp 3 giá trị --agent và 0 dòng deepseek."
+  },
+  {
+   "finding_id_truoc": "S07",
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ tệp .sh và SPEC.md §6 dòng 86 không chạm DOT_BIEN_HOOK; tự kiểm cay-kho/.claude/dev/launcher_test.py:19158-19197 xác nhận nhánh DOT_BIEN_HOOK vẫn thiếu bước kiểm neutral. Theo PROTOCOL §8.3 giữ slug ở P3."
+  },
+  {
+   "finding_id_truoc": "S09",
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "Đã sửa đủ 3 lỗi lượt 2 (§0 bỏ 2 tệp, §3.3 đổi 16:3xZ sang khoảng 16:22Z-16:25Z + KHONG_DO_DUOC, §11 sửa nguồn dot-bien-shell-do-vi-thieu-tep), nhưng r3 tự sinh 2 lỗi mới: §11 dòng 176-188 bỏ sót hoàn toàn lớp kế thừa thứ năm hoan-tac-cach-ly-thieu-trang-thai (2 lần ở #1770, SPEC_R2.md:154, VERDICT_DAC_TA_1.md:23,202-203) trái ADR-0069 Q3 và dòng 14 tự đủ; §8 dòng 121 ghi tên hạng giet_that trong khi launcher_test.py:223-253 dùng nhãn 'giet'."
+  },
+  {
+   "finding_id_truoc": "S10",
+   "class_slug": "chot-url-ho-khac-biet-bo-phan-tich",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "§7.1b thay urlsplit bằng danh sách cho phép nguyên văn chuỗi thô không strip re.fullmatch(r'https://api\\.anthropic\\.com(?::443)?/?', gia_tri, re.IGNORECASE | re.ASCII). Tự đo Python 3.13.18 vét cạn 1.113.984 điểm mã ngoài ASCII (0 khớp với re.ASCII so với 5 khớp khi bỏ re.ASCII), 33/33 mẫu chặn A1+biên bị từ chối, 4/4 mẫu A2 được nhận và Node v22.23.5 new URL('/v1/messages', u) phân giải đồng nhất về https://api.anthropic.com/v1/messages."
+  }
+ ]
+}

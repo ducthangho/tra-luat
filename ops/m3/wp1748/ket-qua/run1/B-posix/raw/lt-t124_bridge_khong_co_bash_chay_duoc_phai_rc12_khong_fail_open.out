@@ -1,0 +1,5 @@
+moi truong: pid=242473 pgid=242473 sid=242473 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  lan 1/1: qua
+
+LAP t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open: 1/1 qua, 0 bo qua, 0 hong

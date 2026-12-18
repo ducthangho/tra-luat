@@ -1,0 +1,5 @@
+moi truong: pid=5656 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: qua
+
+LAP r1335_khac_cwd_bam_va_chay_tep_trong_workspace: 1/1 qua, 0 bo qua, 0 hong

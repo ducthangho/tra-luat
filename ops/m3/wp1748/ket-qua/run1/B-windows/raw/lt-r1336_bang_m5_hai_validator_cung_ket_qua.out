@@ -1,0 +1,7 @@
+moi truong: pid=23824 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+    r1336 bang M5 (schema verdict): 27 dong · stdlib lech 0/27 · jsonschema KHONG DO (chua cai)
+  BO QUA r1336_bang_m5_hai_validator_cung_ket_qua: BO QUA nua jsonschema (chua cai); nua stdlib da do
+  lan 1/1: BO QUA
+
+LAP r1336_bang_m5_hai_validator_cung_ket_qua: 0/1 qua, 1 bo qua, 0 hong

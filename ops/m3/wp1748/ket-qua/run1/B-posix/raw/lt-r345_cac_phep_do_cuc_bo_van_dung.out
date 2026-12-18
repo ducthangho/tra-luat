@@ -1,0 +1,6 @@
+moi truong: pid=259161 pgid=259161 sid=259161 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  BO QUA r345_cac_phep_do_cuc_bo_van_dung: KHONG DO DUOC: khong dung duoc venv/pip (co the khong co mang)
+  lan 1/1: BO QUA
+
+LAP r345_cac_phep_do_cuc_bo_van_dung: 0/1 qua, 1 bo qua, 0 hong

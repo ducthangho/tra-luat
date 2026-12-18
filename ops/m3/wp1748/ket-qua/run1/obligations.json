@@ -1,0 +1,494 @@
+[
+ {
+  "buoc": [
+   "id1_cheo_nguoc_cung_dich",
+   "id1_cheo_xuoi_cung_dich",
+   "id1_dich_khac",
+   "mut:r812_bo_dau_cheo_nguoc"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "BoQua: đột biến bỏ thay dấu chéo ngược tương đương trên Windows",
+    "dat": true,
+    "dieu_kien": "goc_dat_hoac_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "lease_7_dung_chot_cheo_nguoc"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "lease_7_cheo_xuoi_cung_dich"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "dich_khac_lease_0"
+   }
+  ],
+  "id": "r812_nguoi_giu_dau_cheo_nguoc",
+  "ket_qua_goc": "skipped",
+  "key": "B",
+  "ly_do_goc": "BoQua: đột biến bỏ thay dấu chéo ngược tương đương trên Windows",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id2_doi_chung_nul",
+   "id2_goc_nhanh_native",
+   "id2_khoi_phuc_state",
+   "id2_ten_byte_0x80",
+   "mut:r812_r6_encode_after_truncate"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+    "dat": true,
+    "dieu_kien": "goc_dat_hoac_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "review_0_khoi_phuc_state"
+   },
+   {
+    "bang_chung": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+    "dat": true,
+    "dieu_kien": "vao_dung_nhanh_native"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "doi_chung_nul_11_state_giu"
+   }
+  ],
+  "id": "r812_r6_receipt_native",
+  "ket_qua_goc": "skipped",
+  "key": "B",
+  "ly_do_goc": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id3_dem_mot_hop_le",
+   "id3_mkdir_lf",
+   "mut:bien_nhan_root_xuong_dong_tach_tu_trai",
+   "mut:bien_nhan_root_xuong_dong_tha_vo_dieu_kien"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "OSError: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\B\\\\w\\\\sc-id3_mkdir_lf\\\\ctx\\\\bnsha256\\nroot'",
+    "dat": true,
+    "dieu_kien": "winerror_123_tai_mkdir"
+   },
+   {
+    "bang_chung": "BoQua: nền từ chối tên thư mục có xuống dòng: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\B\\\\w\\\\pl-15\\\\bien_nha-a56a778c14b519f8\\\\bnsha256\\nroot'",
+    "dat": true,
+    "dieu_kien": "goc_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "dem_mot_tren_duong_dan_hop_le_cung_cha"
+   }
+  ],
+  "id": "bien_nhan_sha256_root_xuong_dong_dem_MOT",
+  "ket_qua_goc": "skipped",
+  "key": "B",
+  "ly_do_goc": "BoQua: nền từ chối tên thư mục có xuống dòng: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\B\\\\w\\\\pl-15\\\\bien_nha-a56a778c14b519f8\\\\bnsha256\\nroot'",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id1_cheo_nguoc_cung_dich",
+   "id1_cheo_xuoi_cung_dich",
+   "id1_dich_khac",
+   "mut:r812_bo_dau_cheo_nguoc"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": "{\"r812_nguoi_giu_dau_cheo_nguoc\": \"str: AssertionError: r812 lease ['truoc_lease']: đòi rc=7, được rc=0; stderr=''\"}",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_bo_chuan_hoa_cheo_sai_ket_qua_lease"
+   }
+  ],
+  "id": "r812_nguoi_giu_dau_cheo_nguoc",
+  "ket_qua_goc": "passed",
+  "key": "B",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id2_doi_chung_nul",
+   "id2_goc_nhanh_native",
+   "id2_khoi_phuc_state",
+   "id2_ten_byte_0x80",
+   "mut:r812_r6_encode_after_truncate"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "ten_byte_0x80_that"
+   },
+   {
+    "bang_chung": "{\"r812_r6_receipt_native\": \"str: AssertionError: đường dẫn biên nhận không mã hoá/không gọi git được: đòi rc=8, được rc=1; stderr='Traceback (most recent call last):\\\\n  File \\\"/root/wp1748-m3/run1-B/out/_scratch/w/sc-mut_r812_r6_encode_after_truncate/mut/packet_loop.py\\\", line 7713, in <module>\\\\n ",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_ghi_truoc_ma_hoa"
+   }
+  ],
+  "id": "r812_r6_receipt_native",
+  "ket_qua_goc": "passed",
+  "key": "B",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id3_dem_mot_hop_le",
+   "id3_mkdir_lf",
+   "mut:bien_nhan_root_xuong_dong_tach_tu_trai",
+   "mut:bien_nhan_root_xuong_dong_tha_vo_dieu_kien"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "thu_muc_lf_that"
+   },
+   {
+    "bang_chung": "{\"bien_nhan_sha256_root_xuong_dong_dem_MOT\": \"str: AssertionError: root có xuống dòng làm mất object format: đòi rc=0, được rc=11; stderr=\\\"KHÔNG ĐO ĐƯỢC: `reviewed_sha` viết tắt '8b627e843a3be87f2ceac97f2f147bbadcaa3cdc' khớp nhiều OID đầy đủ: ['8b627e843a3be87f2ceac97f2f147bbadcaa3cdc', '8b627e843",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_tach_dong_sai"
+   },
+   {
+    "bang_chung": "{\"bien_nhan_sha256_root_xuong_dong_dem_MOT\": \"str: BỎ QUA không có OSError đo được: đột biến: tha vô điều kiện\"}",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_tha_vo_dieu_kien"
+   }
+  ],
+  "id": "bien_nhan_sha256_root_xuong_dong_dem_MOT",
+  "ket_qua_goc": "passed",
+  "key": "B",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ {
+  "buoc": [
+   "id1_cheo_nguoc_cung_dich",
+   "id1_cheo_xuoi_cung_dich",
+   "id1_dich_khac",
+   "mut:r812_bo_dau_cheo_nguoc"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "BoQua: đột biến bỏ thay dấu chéo ngược tương đương trên Windows",
+    "dat": true,
+    "dieu_kien": "goc_dat_hoac_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "lease_7_dung_chot_cheo_nguoc"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "lease_7_cheo_xuoi_cung_dich"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "dich_khac_lease_0"
+   }
+  ],
+  "id": "r812_nguoi_giu_dau_cheo_nguoc",
+  "ket_qua_goc": "skipped",
+  "key": "T",
+  "ly_do_goc": "BoQua: đột biến bỏ thay dấu chéo ngược tương đương trên Windows",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ },
+ {
+  "buoc": [
+   "id2_doi_chung_nul",
+   "id2_goc_nhanh_native",
+   "id2_khoi_phuc_state",
+   "id2_ten_byte_0x80",
+   "mut:r812_r6_encode_after_truncate"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+    "dat": true,
+    "dieu_kien": "goc_dat_hoac_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "review_0_khoi_phuc_state"
+   },
+   {
+    "bang_chung": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+    "dat": true,
+    "dieu_kien": "vao_dung_nhanh_native"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "doi_chung_nul_11_state_giu"
+   }
+  ],
+  "id": "r812_r6_receipt_native",
+  "ket_qua_goc": "skipped",
+  "key": "T",
+  "ly_do_goc": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ },
+ {
+  "buoc": [
+   "id3_dem_mot_hop_le",
+   "id3_mkdir_lf",
+   "mut:bien_nhan_root_xuong_dong_tach_tu_trai",
+   "mut:bien_nhan_root_xuong_dong_tha_vo_dieu_kien"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": "OSError",
+  "dieu_kien": [
+   {
+    "bang_chung": "skipped",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": "OSError: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\T\\\\w\\\\sc-id3_mkdir_lf\\\\ctx\\\\bnsha256\\nroot'",
+    "dat": true,
+    "dieu_kien": "winerror_123_tai_mkdir"
+   },
+   {
+    "bang_chung": "BoQua: nền từ chối tên thư mục có xuống dòng: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\T\\\\w\\\\pl-15\\\\bien_nha-a56a778c14b519f8\\\\bnsha256\\nroot'",
+    "dat": true,
+    "dieu_kien": "goc_skip_dung_ly_do"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "dem_mot_tren_duong_dan_hop_le_cung_cha"
+   }
+  ],
+  "id": "bien_nhan_sha256_root_xuong_dong_dem_MOT",
+  "ket_qua_goc": "skipped",
+  "key": "T",
+  "ly_do_goc": "BoQua: nền từ chối tên thư mục có xuống dòng: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\T\\\\w\\\\pl-15\\\\bien_nha-a56a778c14b519f8\\\\bnsha256\\nroot'",
+  "nghia_vu": "dat",
+  "platform": "windows",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ },
+ {
+  "buoc": [
+   "id1_cheo_nguoc_cung_dich",
+   "id1_cheo_xuoi_cung_dich",
+   "id1_dich_khac",
+   "mut:r812_bo_dau_cheo_nguoc"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": "{\"r812_nguoi_giu_dau_cheo_nguoc\": \"str: AssertionError: r812 lease ['truoc_lease']: đòi rc=7, được rc=0; stderr=''\"}",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_bo_chuan_hoa_cheo_sai_ket_qua_lease"
+   }
+  ],
+  "id": "r812_nguoi_giu_dau_cheo_nguoc",
+  "ket_qua_goc": "passed",
+  "key": "T",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ },
+ {
+  "buoc": [
+   "id2_doi_chung_nul",
+   "id2_goc_nhanh_native",
+   "id2_khoi_phuc_state",
+   "id2_ten_byte_0x80",
+   "mut:r812_r6_encode_after_truncate"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "ten_byte_0x80_that"
+   },
+   {
+    "bang_chung": "{\"r812_r6_receipt_native\": \"str: AssertionError: đường dẫn biên nhận không mã hoá/không gọi git được: đòi rc=8, được rc=1; stderr='Traceback (most recent call last):\\\\n  File \\\"/root/wp1748-m3/run1-T/out/_scratch/w/sc-mut_r812_r6_encode_after_truncate/mut/packet_loop.py\\\", line 7713, in <module>\\\\n ",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_ghi_truoc_ma_hoa"
+   }
+  ],
+  "id": "r812_r6_receipt_native",
+  "ket_qua_goc": "passed",
+  "key": "T",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ },
+ {
+  "buoc": [
+   "id3_dem_mot_hop_le",
+   "id3_mkdir_lf",
+   "mut:bien_nhan_root_xuong_dong_tach_tu_trai",
+   "mut:bien_nhan_root_xuong_dong_tha_vo_dieu_kien"
+  ],
+  "buoc_thieu": [],
+  "cause_goc": null,
+  "dieu_kien": [
+   {
+    "bang_chung": "passed",
+    "dat": true,
+    "dieu_kien": "goc_co_mat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "goc_dat"
+   },
+   {
+    "bang_chung": null,
+    "dat": true,
+    "dieu_kien": "thu_muc_lf_that"
+   },
+   {
+    "bang_chung": "{\"bien_nhan_sha256_root_xuong_dong_dem_MOT\": \"str: AssertionError: root có xuống dòng làm mất object format: đòi rc=0, được rc=11; stderr=\\\"KHÔNG ĐO ĐƯỢC: `reviewed_sha` viết tắt '8b627e843a3be87f2ceac97f2f147bbadcaa3cdc' khớp nhiều OID đầy đủ: ['8b627e843a3be87f2ceac97f2f147bbadcaa3cdc', '8b627e843",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_tach_dong_sai"
+   },
+   {
+    "bang_chung": "{\"bien_nhan_sha256_root_xuong_dong_dem_MOT\": \"str: BỎ QUA không có OSError đo được: đột biến: tha vô điều kiện\"}",
+    "dat": true,
+    "dieu_kien": "bat_dot_bien_tha_vo_dieu_kien"
+   }
+  ],
+  "id": "bien_nhan_sha256_root_xuong_dong_dem_MOT",
+  "ket_qua_goc": "passed",
+  "key": "T",
+  "ly_do_goc": null,
+  "nghia_vu": "dat",
+  "platform": "posix",
+  "sha": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ }
+]

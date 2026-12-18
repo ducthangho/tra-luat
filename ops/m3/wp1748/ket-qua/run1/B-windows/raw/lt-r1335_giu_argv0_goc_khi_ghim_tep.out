@@ -1,0 +1,6 @@
+moi truong: pid=11620 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1335_giu_argv0_goc_khi_ghim_tep: BO QUA r1335_argv0: Windows van thay argv[0] bang duong da bam (venv Windows mac dinh la ban sao)
+  lan 1/1: BO QUA
+
+LAP r1335_giu_argv0_goc_khi_ghim_tep: 0/1 qua, 1 bo qua, 0 hong

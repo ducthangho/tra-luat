@@ -1,0 +1,10 @@
+moi truong: pid=20724 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+short_id  : cb4f97ba
+run_id    : cb4f97ba41664c8d89a3095eaaaddce3
+so        : C:\tl-win\m1748\T\tmp\lt_fnzdd5ns\runs\cb4f97ba
+trang thai: xong  ma_thoat=0
+thoi luong: 10.027s  stdout=0B  stderr=0B
+  lan 1/1: qua
+
+LAP r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC: 1/1 qua, 0 bo qua, 0 hong

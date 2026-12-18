@@ -1,0 +1,26 @@
+{"ev": "group", "group": 0, "n": 12, "not_in_registry": []}
+{"ev": "start", "id": "wp1174_witness_valid"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_valid", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_keyset"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_keyset", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_int_bool"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_int_bool", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_json_bytes"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_json_bytes", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_fresh_reserved"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_fresh_reserved", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_import_retry"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_import_retry", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_suspended"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_suspended", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_active_pending"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_active_pending", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_status_closed"}
+{"cause": null, "ev": "result", "id": "wp1174_status_closed", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_valid"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_valid", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_wrong_scope"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_wrong_scope", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_legacy_unchanged"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_legacy_unchanged", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "group_done"}

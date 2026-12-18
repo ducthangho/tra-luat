@@ -1,0 +1,6 @@
+moi truong: pid=18788 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem: dua tren SIGTERM cua POSIX; duong Windows la t62
+  lan 1/1: BO QUA
+
+LAP t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem: 0/1 qua, 1 bo qua, 0 hong

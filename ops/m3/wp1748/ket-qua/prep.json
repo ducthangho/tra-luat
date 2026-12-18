@@ -1,0 +1,331 @@
+{
+ "t0": 1797609791.4465501,
+ "steps": [
+  {
+   "name": "git_version",
+   "cmd": [
+    "git",
+    "--version"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "git version 2.56.0.windows.4\n",
+   "err": ""
+  },
+  {
+   "name": "clone_nguon",
+   "cmd": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "clone",
+    "-q",
+    "--branch",
+    "ops/gh1642-wp1748-m3-nguon",
+    "--single-branch",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\nguon"
+   ],
+   "rc": 0,
+   "s": 77.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "nguon_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\nguon",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.1,
+   "out": "72e8834b2c2282ee14ce8b3e1deb324f79b7c9ee\n",
+   "err": ""
+  },
+  {
+   "name": "nguon_head",
+   "ok": true
+  },
+  {
+   "name": "bundle_sha256",
+   "ok": true,
+   "got": "ee7ccd3fb70624a08e2a59fa7843e5de27e359d5832f7501e04609f6b7ee4422"
+  },
+  {
+   "name": "manifest_sha256",
+   "ok": true,
+   "got": "183337de0f5d2844114285c1f29d71f9d64de43c0e284611c5250ca616486bc7"
+  },
+  {
+   "name": "harness_files",
+   "ok": true,
+   "bad": [],
+   "extra": [],
+   "n": 22
+  },
+  {
+   "name": "clone_B",
+   "cmd": [
+    "git",
+    "clone",
+    "-q",
+    "--no-checkout",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\B"
+   ],
+   "rc": 0,
+   "s": 47.4,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "checkout_B",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\B",
+    "checkout",
+    "-q",
+    "--detach",
+    "93a53ff220234bb0d1636807483ebdb171c763f9"
+   ],
+   "rc": 0,
+   "s": 52.9,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "B_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\B",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "93a53ff220234bb0d1636807483ebdb171c763f9\n",
+   "err": ""
+  },
+  {
+   "name": "B_head",
+   "ok": true
+  },
+  {
+   "name": "B_parents",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\B",
+    "rev-list",
+    "--parents",
+    "-n",
+    "1",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.1,
+   "out": "93a53ff220234bb0d1636807483ebdb171c763f9 5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527 9e1e3cba6550caf0f14eb783b553a36cca4ab2c0\n",
+   "err": ""
+  },
+  {
+   "name": "B_status",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\B",
+    "status",
+    "--porcelain",
+    "--untracked-files=all"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "B_clean",
+   "ok": true
+  },
+  {
+   "name": "clone_T_base",
+   "cmd": [
+    "git",
+    "clone",
+    "-q",
+    "--no-checkout",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T"
+   ],
+   "rc": 0,
+   "s": 46.6,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "checkout_T_base",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "checkout",
+    "-q",
+    "--detach",
+    "93a53ff220234bb0d1636807483ebdb171c763f9"
+   ],
+   "rc": 0,
+   "s": 51.3,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "bundle_verify",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "bundle",
+    "verify",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\wp1748-T.bundle"
+   ],
+   "rc": 0,
+   "s": 0.1,
+   "out": "The bundle contains this ref:\nf4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd HEAD\nThe bundle requires this ref:\n93a53ff220234bb0d1636807483ebdb171c763f9 \nThe bundle uses this hash algorithm: sha1\n",
+   "err": "C:/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3/wp1748-T.bundle is okay\n"
+  },
+  {
+   "name": "bundle_heads",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "bundle",
+    "list-heads",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\wp1748-T.bundle"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd HEAD\n",
+   "err": ""
+  },
+  {
+   "name": "bundle_heads_T",
+   "ok": true,
+   "heads": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd HEAD"
+  },
+  {
+   "name": "fetch_bundle",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "fetch",
+    "-q",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\wp1748-T.bundle",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.5,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "fetch_head",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "rev-parse",
+    "FETCH_HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd\n",
+   "err": ""
+  },
+  {
+   "name": "fetch_head_T",
+   "ok": true
+  },
+  {
+   "name": "checkout_T",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "checkout",
+    "-q",
+    "--detach",
+    "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "T_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd\n",
+   "err": ""
+  },
+  {
+   "name": "T_head",
+   "ok": true
+  },
+  {
+   "name": "T_parents",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "rev-list",
+    "--parents",
+    "-n",
+    "1",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd 93a53ff220234bb0d1636807483ebdb171c763f9\n",
+   "err": ""
+  },
+  {
+   "name": "T_parent_B",
+   "ok": true
+  },
+  {
+   "name": "T_status",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3\\T",
+    "status",
+    "--porcelain",
+    "--untracked-files=all"
+   ],
+   "rc": 0,
+   "s": 0.1,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "T_clean",
+   "ok": true
+  }
+ ],
+ "t1": 1797610069.8114145,
+ "ok": true
+}

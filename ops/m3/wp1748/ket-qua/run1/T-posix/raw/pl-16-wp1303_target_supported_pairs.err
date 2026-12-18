@@ -1,0 +1,5 @@
+/root/wp1748-m3/run1-T/repo/.claude/dev/packet_loop_test.py:3811: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần
+bảng lớp H phải phủ ĐÚNG từng (endpoint, id) P3 của connector [('review_comments', 12)], mỗi cặp một lần

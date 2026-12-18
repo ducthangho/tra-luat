@@ -1,0 +1,6 @@
+moi truong: pid=23492 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban: bo qua: nhanh /proc chi co tren Linux
+  lan 1/1: BO QUA
+
+LAP r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban: 0/1 qua, 1 bo qua, 0 hong

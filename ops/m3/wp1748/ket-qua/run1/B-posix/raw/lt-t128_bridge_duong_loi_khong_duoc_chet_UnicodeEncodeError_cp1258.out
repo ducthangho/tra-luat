@@ -1,0 +1,5 @@
+moi truong: pid=243329 pgid=243329 sid=243329 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  lan 1/1: qua
+
+LAP t128_bridge_duong_loi_khong_duoc_chet_UnicodeEncodeError_cp1258: 1/1 qua, 0 bo qua, 0 hong

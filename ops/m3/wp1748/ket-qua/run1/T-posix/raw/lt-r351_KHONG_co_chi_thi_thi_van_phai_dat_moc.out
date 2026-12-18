@@ -1,0 +1,6 @@
+moi truong: pid=256526 pgid=256526 sid=256526 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  lan 1/1: HONG
+  HONG r351_KHONG_co_chi_thi_thi_van_phai_dat_moc: TinHieuChotCa: khong co chi thi ma cung khong dat moc — hook se chay pip moi luot
+
+LAP r351_KHONG_co_chi_thi_thi_van_phai_dat_moc: 0/1 qua, 0 bo qua, 1 hong

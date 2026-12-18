@@ -1,0 +1,6 @@
+moi truong: pid=260188 pgid=260188 sid=260188 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  BO QUA r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO: KHONG DO DUOC: khong dung duoc venv/pip (co the khong co mang)
+  lan 1/1: BO QUA
+
+LAP r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO: 0/1 qua, 1 bo qua, 0 hong

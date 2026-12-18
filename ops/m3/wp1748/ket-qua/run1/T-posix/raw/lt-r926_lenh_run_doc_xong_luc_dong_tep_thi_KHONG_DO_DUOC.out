@@ -1,0 +1,10 @@
+moi truong: pid=247529 pgid=247529 sid=247529 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+short_id  : ea09bb95
+run_id    : ea09bb9528f745c6be1acc3e9a56e8d4
+so        : /root/wp1748-m3/run1-T/out/_scratch/tmp/lt_eh0r_hgk/runs/ea09bb95
+trang thai: xong  ma_thoat=0
+thoi luong: 10.023s  stdout=0B  stderr=0B
+  lan 1/1: qua
+
+LAP r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC: 1/1 qua, 0 bo qua, 0 hong

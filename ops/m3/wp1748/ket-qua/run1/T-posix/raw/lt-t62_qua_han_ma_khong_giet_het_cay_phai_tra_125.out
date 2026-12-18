@@ -1,0 +1,6 @@
+moi truong: pid=227678 pgid=227678 sid=227678 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  BO QUA t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: fixture nay danh cho Windows; ban POSIX la t63 (chay duoc, khong bo qua)
+  lan 1/1: BO QUA
+
+LAP t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: 0/1 qua, 1 bo qua, 0 hong

@@ -1,0 +1,6 @@
+moi truong: pid=271095 pgid=271095 sid=271095 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  review_missing               SAI - ca dich khong tim thay/trung: ['review_missing_case']
+  lan 1/1: qua
+
+LAP r1079_review_ca_dich_vang_phai_lam_cong_do: 1/1 qua, 0 bo qua, 0 hong

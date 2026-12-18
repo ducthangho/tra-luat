@@ -1,0 +1,6 @@
+moi truong: pid=257181 pgid=257181 sid=257181 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+    r1336 tuan thu oracle (schema thu nghiem): 23 dong · stdlib lech 0/23 · jsonschema lech 0/23
+  lan 1/1: qua
+
+LAP r1336_oracle_stdlib_khop_ngu_nghia_validator_that: 1/1 qua, 0 bo qua, 0 hong

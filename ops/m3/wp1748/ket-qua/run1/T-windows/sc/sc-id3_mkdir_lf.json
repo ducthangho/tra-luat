@@ -1,0 +1,1 @@
+{"cause": "OSError", "extra": {"errno": 22, "winerror": 123}, "outcome": "failed", "reason": "OSError: [WinError 123] The filename, directory name, or volume label syntax is incorrect: 'C:\\\\tl-win\\\\m1748\\\\T\\\\w\\\\sc-id3_mkdir_lf\\\\ctx\\\\bnsha256\\nroot'", "step": "id3_mkdir_lf"}

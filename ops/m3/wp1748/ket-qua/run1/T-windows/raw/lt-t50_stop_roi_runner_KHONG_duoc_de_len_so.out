@@ -1,0 +1,6 @@
+moi truong: pid=23300 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t50_stop_roi_runner_KHONG_duoc_de_len_so: bo qua tren Windows (can kiem rieng)
+  lan 1/1: BO QUA
+
+LAP t50_stop_roi_runner_KHONG_duoc_de_len_so: 0/1 qua, 1 bo qua, 0 hong

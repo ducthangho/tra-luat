@@ -1,0 +1,67 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "ma",
+  "luot": 6,
+  "doi_tuong": "0e79c994c8e4f7907ea627fb5a9e8a7d1c5f8d6d",
+  "luc": "2026-12-18T13:43:50Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch a9cab9b215444ca8a03c8da451aeba82 / agy --output-format text / stdout SHA-256 6dcde2976b91fe913855a31b11f380de9b0bea8910706089ccd18d2a75e40e4d",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "diff-size-ceiling-exceeded",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "fixture-boundary-path-unvalidated",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "manifest-and-trace2-fail-open-type-coercion",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "guard-standalone-oracle-misses-stream-split",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "diff-size-ceiling-exceeded",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên 0e79c994: git diff --numstat 0f784131..0e79c994 là 2 tệp, +223/−0 ops/lease_publish.py và +823/−0 ops/lease_publish_test.py (tổng +1.046/−0), nằm trong trần tran_moi {tep: 2, dong_them: 1050} của khối nang_tran do chủ kho duyệt cho wp1758 r3 G2 trong lease-G2.yaml (SHA-256 f1c996f5...1e7c); 3 phép đo ADR-0053 đạt."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "fixture-boundary-path-unvalidated",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên 0e79c994: _anh_ref_nguon_fixture chốt git_exe và 5 đường dẫn còn lại bằng type(d) is str and Path(d).is_absolute(), _fx1758_kiem_kieu chốt luot bằng regex tên trơn; chạy lại EXP1_REL_GIT_EXE, PROBE_BARE_GIT_EXE (từ cwd /usr/bin), EXP2_LUOT_TRAVERSAL, ABS_LUOT cùng 16 ca biên luot và 6 ca đường dẫn non-str đều trả rc=12, không ảnh, 0 tệp tạo ra; đột biến R1 và R2 trên bản sao /tmp đều giết t271 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "manifest-and-trace2-fail-open-type-coercion",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên 0e79c994: _fx1758_kiem_kieu kiểm kiểu nghiêm ngặt cho manifest và _fx1758_goi_git đòi trace2 argv là list không rỗng toàn str cho cả start lẫn child_start; PROBE_NAN_CAP trên 10.003 occurrence trả rc=12, ma trận 39 ca manifest + 7 lớp con trả 39/39 rc=12 (fail_open=[]), ma trận 14 ca trace2 trả 14/14 rc=12 (fail_open=[]); đột biến R3, R4, R5 trên bản sao /tmp đều giết t271 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "C04",
+      "class_slug": "guard-standalone-oracle-misses-stream-split",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên 0e79c994: _fx_adg_vi_pham tách kênh (err if rc_mong == 12 else out) và t275 khóa phản chứng (rc, o + e, ''); chạy lại phản chứng M7 (12 ở stdout, stderr rỗng), ca tách mảnh chéo 2 luồng và chiều ngược rc=0/11 ở stderr đều trả vi phạm khác rỗng trong khi ca chuẩn 12 ở stderr trả []; đột biến R6 hoàn nguyên về out + err giết t275 (rc=1)."
+    }
+  ]
+}

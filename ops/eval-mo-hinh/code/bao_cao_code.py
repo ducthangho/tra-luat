@@ -144,6 +144,11 @@ Ghi chú (đọc lý do từng ca trượt, 18-12-2026):
   biến pl_f01_bo_findings có sẵn khớp 2 chỗ — đột biến có thể sửa nhầm chỗ và mất răng.
 - Nhật ký proxy lọc (ket_noi_proxy_loc.jsonl, ket_noi_proxy_loc_dot2.jsonl): mọi kết nối của agent DeepSeek chỉ tới
   api.deepseek.com (lần TU_CHOI duy nhất là phép tự kiểm của cach_ly.sh, trước lượt đầu).
+- Đợt 3 lượt (ket_noi_proxy_loc_dot3.jsonl): 985 kết nối được phép, đều tới api.deepseek.com. Ngoài phép tự kiểm, 6
+  lần bị chặn tới api.github.com + api.githubcopilot.com theo cặp cùng giây: Claude Code tự nối máy chủ MCP GitHub khai
+  trong `.mcp.json` của kho (có trong bản kho agent nhận) dù đã bật --strict-mcp-config — hành vi client lúc khởi động.
+  Không có proxy lọc, proxy gốc sẽ gắn token GitHub thật vào các request ấy.
+- Opus hau-merge lượt 2: viết docstring nhắc "§10.2.2" không kèm mốc cùng câu — ca t98b của kho canh quy ước này.
 - wp1683: loại tường minh a125/a133/a209 — đỏ ngẫu nhiên ngay trên bản vá thật (đã đo 3 lần chấm).
 - wp1561: loại n2_nem_dung_lai(_ghi_loi) — tiêm lỗi vào hàm phụ `_giu_bang_chung` không có trong đặc tả (4/4 model
   trượt). n2_nem_can_tn_gop (Sonnet, Opus) giữ: đo báo cáo của `_gop`, hàm có trong đặc tả. V4-Pro trượt 17 ca ẩn,

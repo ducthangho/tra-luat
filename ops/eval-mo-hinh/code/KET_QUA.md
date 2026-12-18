@@ -32,6 +32,25 @@
 | deepseek-flash | 6/6 | 82/82 | 0 | 1430 | 0.49 |
 | deepseek-v4-pro | 4/6 | 63/82 | 0 | 3979 | 3.53 |
 
+## Độ dao động qua các lượt (l1, l2, l3)
+
+| model | l1 (packet đạt · ca ẩn · hồi quy đỏ) | l2 (packet đạt · ca ẩn · hồi quy đỏ) | l3 (packet đạt · ca ẩn · hồi quy đỏ) | ổn định | dao động | luôn trượt | USD/lượt (TB) | giây/lượt (TB) |
+|---|---|---|---|---|---|---|---|---|
+| claude-opus-5-5 | 4/6 · 80/82 · 0 | 3/6 · 80/82 · 2 | 4/6 · 79/82 · 1 | 3 | 1 | 2 | 7.70 | 2057 |
+| claude-sonnet-5-5 | 4/6 · 81/82 · 1 | 4/6 · 79/82 · 1 | 4/6 · 79/82 · 0 | 4 | 0 | 2 | 2.92 | 1842 |
+| deepseek-flash | 6/6 · 82/82 · 0 | 6/6 · 82/82 · 0 | 5/6 · 80/82 · 0 | 5 | 1 | 0 | 0.57 | 1575 |
+| deepseek-v4-pro | 4/6 · 63/82 · 0 | 5/6 · 78/82 · 0 | 4/6 · 78/82 · 0 | 4 | 1 | 1 | 3.81 | 4851 |
+
+Packet chưa đạt ở mọi lượt (ca ẩn đạt/tổng, +N đỏ = ca hồi quy đỏ; theo thứ tự lượt):
+- claude-opus-5-5 hau-merge: 1/1 1/1+1đỏ 1/1
+- claude-opus-5-5 wp1561: 28/29 28/29 28/29
+- claude-opus-5-5 wp1687: 45/46 45/46+1đỏ 44/46+1đỏ
+- claude-sonnet-5-5 wp1561: 28/29 28/29 28/29
+- claude-sonnet-5-5 wp1687: 46/46+1đỏ 44/46+1đỏ 44/46
+- deepseek-flash wp1687: 46/46 46/46 44/46
+- deepseek-v4-pro wp1561: 12/29 29/29 28/29
+- deepseek-v4-pro wp1687: 44/46 42/46 43/46
+
 Loại khỏi bảng:
 - wp1619-claude-sonnet-5-5-l1-043749: hạ tầng hỏng: Failed to authenticate. API Error: 401 Invalid bearer token
 - wp1687-claude-sonnet-5-5-l1-043842: hạ tầng hỏng: Failed to authenticate. API Error: 401 Invalid bearer token
@@ -46,6 +65,11 @@ Ghi chú (đọc lý do từng ca trượt, 18-12-2026):
   biến pl_f01_bo_findings có sẵn khớp 2 chỗ — đột biến có thể sửa nhầm chỗ và mất răng.
 - Nhật ký proxy lọc (ket_noi_proxy_loc.jsonl, ket_noi_proxy_loc_dot2.jsonl): mọi kết nối của agent DeepSeek chỉ tới
   api.deepseek.com (lần TU_CHOI duy nhất là phép tự kiểm của cach_ly.sh, trước lượt đầu).
+- Đợt 3 lượt (ket_noi_proxy_loc_dot3.jsonl): 985 kết nối được phép, đều tới api.deepseek.com. Ngoài phép tự kiểm, 6
+  lần bị chặn tới api.github.com + api.githubcopilot.com theo cặp cùng giây: Claude Code tự nối máy chủ MCP GitHub khai
+  trong `.mcp.json` của kho (có trong bản kho agent nhận) dù đã bật --strict-mcp-config — hành vi client lúc khởi động.
+  Không có proxy lọc, proxy gốc sẽ gắn token GitHub thật vào các request ấy.
+- Opus hau-merge lượt 2: viết docstring nhắc "§10.2.2" không kèm mốc cùng câu — ca t98b của kho canh quy ước này.
 - wp1683: loại tường minh a125/a133/a209 — đỏ ngẫu nhiên ngay trên bản vá thật (đã đo 3 lần chấm).
 - wp1561: loại n2_nem_dung_lai(_ghi_loi) — tiêm lỗi vào hàm phụ `_giu_bang_chung` không có trong đặc tả (4/4 model
   trượt). n2_nem_can_tn_gop (Sonnet, Opus) giữ: đo báo cáo của `_gop`, hàm có trong đặc tả. V4-Pro trượt 17 ca ẩn,

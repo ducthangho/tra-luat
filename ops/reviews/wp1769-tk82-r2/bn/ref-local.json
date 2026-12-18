@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "for-each-ref",
+  "--format=%(refname:lstrip=3)",
+  "refs/remotes/origin"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:01.425081+00:00",
+ "utc_cuoi": "2026-12-18T10:47:01.430432+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "07bfe7e33c1e30a45987843aca7854a38833fac4140e44bf0966c509d9395d6b",
+ "stdout_byte": 14455,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

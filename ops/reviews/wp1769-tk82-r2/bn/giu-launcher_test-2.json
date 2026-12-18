@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "ops/lease_publish.py",
+  "ai-dang-giu",
+  ".claude/dev/launcher_test.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 11,
+ "utc_dau": "2026-12-18T10:47:25.351480+00:00",
+ "utc_cuoi": "2026-12-18T10:47:34.104057+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "fe1fd13e717420b4ac05634a28f5863a4a847f570bb04064563d6c6aceada9c6",
+ "stdout_byte": 10646,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

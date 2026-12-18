@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "origin/master",
+  "origin/master^{tree}"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:01.457283+00:00",
+ "utc_cuoi": "2026-12-18T10:47:01.459204+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "9de7ec55727e53796a61f290059213a046b6835025d4ea6a323cd20ab9ac6e8b",
+ "stdout_byte": 82,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

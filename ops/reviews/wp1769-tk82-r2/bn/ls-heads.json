@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "ls-remote",
+  "--heads",
+  "origin"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:01.193421+00:00",
+ "utc_cuoi": "2026-12-18T10:47:01.397581+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "7577f476aeb93920cf978b5270f65ac8e631b2465b6e0ca9d17cc5a266165973",
+ "stdout_byte": 46222,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

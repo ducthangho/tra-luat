@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/issues/1769/comments?per_page=100",
+  "--jq",
+  ".[]|\"\\(.id)\\t\\(.created_at)\\t\\(.user.login)\\t\\(.body|split(\"\\n\")[0][:120])\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:05.283322+00:00",
+ "utc_cuoi": "2026-12-18T10:47:05.586952+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "2fc1925c073fd65b5197bd5501c6bab046117761475f4a6d97ed94ba3192a5fa",
+ "stdout_byte": 639,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

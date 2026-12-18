@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "git",
+  "diff",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "origin/master",
+  "--",
+  "docs/adr/0060-dieu-kien-merge-va-moc-ready.md"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:42.991450+00:00",
+ "utc_cuoi": "2026-12-18T10:47:42.994299+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "aa31bbe77fd1b05128df10df253d1caee8b5a69d3ca5b8b3f65b020b9eec4799",
+ "stdout_byte": 5060,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

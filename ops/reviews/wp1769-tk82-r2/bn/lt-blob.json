@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git cat-file blob 72800e38f73d28998c02a860fc24a91a56ec9ddd:.claude/dev/launcher_test.py | sha256sum"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:50:40.286210+00:00",
+ "utc_cuoi": "2026-12-18T10:50:40.295930+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "a58ff16ba95154ec8aad76191f32f18496cee0f031d509f8f87b67ee04d8842e",
+ "stdout_byte": 68,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

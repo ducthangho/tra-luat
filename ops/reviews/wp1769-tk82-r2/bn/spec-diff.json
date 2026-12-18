@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "git",
+  "diff-tree",
+  "--no-commit-id",
+  "-r",
+  "--numstat",
+  "bad55655f74aa72123e7863defe70b4fe7776b42^",
+  "bad55655f74aa72123e7863defe70b4fe7776b42"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:01.961452+00:00",
+ "utc_cuoi": "2026-12-18T10:47:01.967574+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "2dc5bbc794471f978ca1473583be261403aa278f26b1b7dbf75054773405d96f",
+ "stdout_byte": 30,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

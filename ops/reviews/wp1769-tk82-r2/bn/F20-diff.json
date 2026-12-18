@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "git",
+  "diff",
+  "--numstat",
+  "1e35948e6438d1b244da3c3d703e872fa762e113",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "--",
+  ".claude/dev/launcher.py",
+  ".claude/dev/launcher_test.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:02.118915+00:00",
+ "utc_cuoi": "2026-12-18T10:47:02.132103+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "fb050326c11bff62c0014fe23d6eabee19079d6018970df962d8dd1868a1692d",
+ "stdout_byte": 34,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

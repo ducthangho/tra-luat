@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git show origin/master:\"$1\" | grep -cE \"ADR-0053|ADR-0055|ADR-0069|tran_kich_thuoc|tran_loi_goi_codex|tran_dung_som|nang_tran\" || true",
+  "_",
+  ".github/workflows/ci.yml"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:03.010983+00:00",
+ "utc_cuoi": "2026-12-18T10:47:03.015883+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+ "stdout_byte": 2,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

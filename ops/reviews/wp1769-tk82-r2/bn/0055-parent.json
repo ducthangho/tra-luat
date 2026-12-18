@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "cat-file",
+  "-e",
+  "d2e3052d479d140b7e7b91df41ec4914fab7d544^1:docs/adr/0055-tran-loi-goi-codex-len-muoi.md"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 128,
+ "utc_dau": "2026-12-18T10:47:02.285305+00:00",
+ "utc_cuoi": "2026-12-18T10:47:02.287469+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stdout_byte": 0,
+ "stderr_sha256": "c220e8a45f35d604d5e3ff2801344de9600ed540694d76fef751e4107b762754"
+}

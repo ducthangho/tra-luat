@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd:ops/lease_publish.py",
+  "origin/master:ops/lease_publish.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:02.558254+00:00",
+ "utc_cuoi": "2026-12-18T10:47:02.560350+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "8d5a35b30c05c93af1a29034089a3c757bff5bf8a4af87b162ea5dde4c86173b",
+ "stdout_byte": 82,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

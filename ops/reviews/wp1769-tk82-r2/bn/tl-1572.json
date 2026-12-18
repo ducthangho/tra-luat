@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/pulls/1572",
+  "--jq",
+  "\"\\(.state) draft=\\(.draft) head=\\(.head.sha) base=\\(.base.ref)\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:06.213755+00:00",
+ "utc_cuoi": "2026-12-18T10:47:06.772132+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "198089b06b5c6238d5461eeb59026cd585ba45c845c2051f04bce8c2592406be",
+ "stdout_byte": 74,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,51 @@
+diff --git a/docs/adr/0060-dieu-kien-merge-va-moc-ready.md b/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+index a3e3f12..821253d 100644
+--- a/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
++++ b/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+@@ -63,6 +63,46 @@ theo `ADR-0057`/`0058`/`0059` (khoá, kiểm tải, cô lập, sổ đo). Lượ
+ - (b) tập test ID đỏ trên ứng viên nằm trong tập đỏ trên nền.
+ - (c) ca đỏ thuộc tệp trong write set ⇒ chủ kho quyết.
+ 
++**M3(a.1) — Nghĩa vụ kiểm chứng trên hai nền tảng cho #1748.**
++
++Điều khoản này bổ sung duy nhất cách xác định hoàn thành phần (a) cho ba ID ở bảng dưới.
++Không đổi tập ID phải gọi, M3(b), M3(c), M4, M9, K0–K7, các kiểm tra CI hay thẩm quyền duyệt.
++Không thay trạng thái gốc của bất kỳ lần chạy nào.
++
++**Phạm vi và hiệu lực.** Chỉ áp dụng sau khi bản sửa đã được duyệt theo E3/E5, land vào master
++qua quy trình đang có hiệu lực và được đọc lại trên lịch sử first-parent. Packet đưa bản sửa
++vào kho không được sử dụng điều khoản này. Bắt buộc có MCR triển khai và đặc tả #1748 r3/g3
++được duyệt riêng, xác định SHA-256 đặc tả, hash nội dung ADR đã land, mốc land thực và biên nhận
++chuyển tiếp suất chưa sử dụng. Thiếu một điều kiện thì áp dụng nguyên M3(a).
++
++- Mission #1642, Packet #1748. Nền B là 93a53ff220234bb0d1636807483ebdb171c763f9.
++  Ứng viên T là f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd, có đúng một cha B. Tree của B và T
++  là tree do chính hai commit ấy ghi; không neo riêng OID tree.
++- Một suất gh-1642-wp1748-r2-g2-paired-M3. Không đổi ID khi chuyển generation.
++  Không áp dụng cho bất kỳ SHA, generation hoặc lượt nào khác. Thu hồi hay đổi mốc trước khi
++  cấp thì dừng. Cấp một lần tiêu quyền chạy, chỉ còn quyền kiểm tra chứng cứ của chính lượt đó.
++
++**Cách đo.** Một lệnh duy nhất trên máy Windows của chủ kho. Chạy B rồi T, mỗi bên chạy Windows
++native đầy đủ và kiểm tra POSIX bổ sung trên cùng máy, cùng nguồn, trên hệ tệp Linux cách ly.
++Mỗi cặp (SHA, ID) phải có lần gọi gốc trên cả hai nền, đối chứng dương và âm, log và hash riêng.
++Lưu nguyên kết quả Windows kể cả khi skipped. Riêng một nhánh giới hạn nền tảng trong bảng
++có thể hoàn thành nghĩa vụ bằng tổ hợp chứng cứ nếu đạt mọi điều kiện cùng dòng và mọi điều
++kiện chung. Khi Windows hỗ trợ thao tác thì phải chạy hết ca trên Windows. Không ép skip.
++
++| ID | Bằng chứng native bắt buộc | Bằng chứng POSIX bắt buộc |
++|---|---|---|
++| r812_nguoi_giu_dau_cheo_nguoc | Lease trả 7 đúng chốt trước khi báo tương đương dấu chéo. Kiểm hai cách viết trỏ cùng đích và một đích khác. | Ca gốc đạt. Bắt được đột biến bỏ chuẩn hóa dấu chéo vì sai kết quả lease. |
++| r812_r6_receipt_native | Review nền trả 0, khôi phục state, vào đúng nhánh native chỉ có trên POSIX. Đối chứng NUL trả 11, state không đổi. | Tên chứa byte 0x80 thực, record-review trả 8 và state giữ nguyên từng byte. Bắt đột biến ghi trước mã hóa do phá state. |
++| bien_nhan_sha256_root_xuong_dong_dem_MOT | Nếu không tạo được tên chứa LF, phải tái hiện WinError 123 tại mkdir, tạo được thư mục hợp lệ cùng cha và kiểm đếm một biên nhận SHA-256 trên đường dẫn hợp lệ. Nếu tạo được thì ca gốc phải đạt. | Thư mục có LF thật, hai độ dài 64/40, rc 0 và đếm một. Bắt đột biến tách dòng sai và bác bỏ qua vô điều kiện. |
++
++**Kết luận.** Ghi kết quả hoàn thành nghĩa vụ tách khỏi kết quả gốc. Cấm nâng skipped thành
++passed. Không trừ lỗi khỏi tập đỏ. Thiếu hoặc lặp cặp, not_run, sai mốc, nguồn cũ, skip khác
++lý do, thiếu đối chứng, lỗi setup, timeout, crash, mất log, không chứng minh được cách ly hoặc
++không dừng được hậu duệ đều làm M3 không xanh. Cấm dùng rc tổng thay kết quả từng ID.
++Reviewer độc lập phải xác nhận từng cặp và điều kiện chung trên đúng biên nhận. Dispatcher
++không có quyền tự xác nhận hoặc mở rộng danh sách. Nếu cổng hiện hành bác chứng cứ thì dừng,
++không sửa cổng hay bỏ qua kết quả trong phạm vi điều khoản này.
++
+ Máy không `Online` trong `list_devices`: hết hạn báo thì báo chủ kho; hết hạn chờ thì packet sang `blocked` (hai hạn
+ ở mục *Tham số*). Không tự miễn. Với packet áp ADR này, điều này thay câu "máy offline thì vế này không áp" của
+ `ADR-0057` §2.

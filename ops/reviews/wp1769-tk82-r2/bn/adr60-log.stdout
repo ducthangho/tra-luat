@@ -1,0 +1,6 @@
+177f70dbe5e2b56fcf2b66e26e847d88a65403b8 2026-12-18T16:35:38+07:00 Merge #1767 — land #1756: ADR-0060 M3(a.1) (mission/1755/integration)
+2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15 2026-12-18T01:54:30+00:00 ADR-0060: bỏ hai OID tree ở M3(a.1) (wp1756 r4/g5)
+ea45668419b76b9d31b7e3dc5b25cc7b242fd234 2026-12-17T16:03:19+00:00 docs(wp1756): bổ sung M3(a.1) vào ADR-0060 cho cặp B/T của #1748
+0f784131b83d3d4e15b47ffed9690677773d1beb 2026-12-17T11:09:34+07:00 Merge #1742 — Bảng đối chiếu độ phủ snapshot Git (#1735)
+8eaf1bd07c3fb8508b05325518477fd85758d821 2026-12-17T09:48:06+07:00 Merge #1741 — Đối chiếu assertion snapshot Git (wp1735 r2 G2)
+48303871b62fba33ed54245923f5624e838fe96e 2026-12-17T01:26:25+00:00 Đối chiếu độ phủ assertion snapshot và chi phí đọc object (#1735)

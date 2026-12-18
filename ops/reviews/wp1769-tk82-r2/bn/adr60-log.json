@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "log",
+  "--format=%H %cI %s",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd..origin/master"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:42.954507+00:00",
+ "utc_cuoi": "2026-12-18T10:47:42.960382+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "119a89f4d7c355264801e485137f60a61dfee75ce59d7f4855f9a6e287ac4fe1",
+ "stdout_byte": 822,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

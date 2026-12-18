@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd^{tree}",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd:.claude/dev/launcher.py",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd:.claude/dev/launcher_test.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:01.514868+00:00",
+ "utc_cuoi": "2026-12-18T10:47:01.516883+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "ab760583c2ab67768e1824c6c8c578fce4dab8c708308fd1265b2defc4ea3512",
+ "stdout_byte": 164,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

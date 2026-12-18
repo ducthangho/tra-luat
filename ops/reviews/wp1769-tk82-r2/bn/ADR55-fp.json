@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git rev-list --first-parent origin/master | grep -x \"$1\" >/dev/null",
+  "_",
+  "d2e3052d479d140b7e7b91df41ec4914fab7d544"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:02.377255+00:00",
+ "utc_cuoi": "2026-12-18T10:47:02.407639+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stdout_byte": 0,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

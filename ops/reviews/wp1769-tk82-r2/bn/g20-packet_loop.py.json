@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git show origin/master:\"$1\" | grep -cE \"ADR-0053|ADR-0055|ADR-0069|tran_kich_thuoc|tran_loi_goi_codex|tran_dung_som|nang_tran\" || true",
+  "_",
+  ".claude/dev/packet_loop.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T10:47:03.171021+00:00",
+ "utc_cuoi": "2026-12-18T10:47:03.178118+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017",
+ "stdout_byte": 3,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

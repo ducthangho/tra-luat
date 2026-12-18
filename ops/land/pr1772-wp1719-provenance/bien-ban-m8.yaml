@@ -1,0 +1,70 @@
+packet: wp1719
+revision: 2
+generation: 2
+spec_hash: 871ec148880ee6c6fef32b6e3e7947e0397db9bbcc72f4d79e9111c25d0bd759
+spec_ref: refs/heads/ops/wp1719-spec-r2@9f143ab201f89829f36b7d3063b1f300cd2e3081
+head_da_review: cdfe4100cea04b7c43e3f2abecdb642e93d8ffee
+tree_h: a68c26240bc04bf2499f68739776eb0f89ab1cbb
+review:
+  verdict: approve
+  findings:
+    - class_slug: noi-cong-agent-invocations
+      muc: P3
+      nguon: review sau Antigravity afe32d85
+      xu_ly: owner_waived https://github.com/ducthangho/tra-luat/pull/1772#issuecomment-7846427356
+  assurance: M12 offline bang Google Antigravity (khac ho model voi Executor Claude), chi doc, snapshot sach
+  source_review_run: 'c8f2459303cf451093b47bca61cda2f8 (M12 luot 3, stdout sha256 7999b4857054db3a268eabd30d9289f7e7c9927399ff56eda7db7dc0906a63ad, 0 finding)'
+  review_truoc:
+    - '2d7c471021a24506ad6813563a57ade1 (M12 luot 2, approve 0 finding, stdout sha256 bddf20d41246496cc76cc7fd910fecf4a965509a22560bb656312039fe8165da; K4 khong doc duoc vi KET_LUAN khong o dong cuoi)'
+    - 'afe32d85add14dd1a1a94bfbf097085e (review sau, approve, 1 P3, stdout sha256 6e8e3c7400ec2d30f4bafa0cf590f88a0d310917b29bd2d7c77986222a27bf97)'
+  bien_nhan_pr: https://github.com/ducthangho/tra-luat/pull/1772#issuecomment-7846027414
+  connector: 'owner_waived K3 — chatgpt-codex-connector het han muc; mien https://github.com/ducthangho/tra-luat/pull/1772#issuecomment-7844918183'
+windows:
+  phan_loai_M3: 'not_required (buoc 3: moi tep cua diff la .md trong docs/)'
+  native_local: not_required
+  windows_CI_PR: not_required
+ci_PR:
+  run_id: 50325380929
+  conclusion: success
+  check_runs: 40/40 success
+  kiem_merge: 'rc 12, chi thieu K3 (owner_waived 7844918183); K0 K1 K2 K4 K5 K6 K7 dat tren cdfe4100cea04b7c43e3f2abecdb642e93d8ffee'
+duyet_chu_kho: https://github.com/ducthangho/tra-luat/pull/1772#issuecomment-7846434593
+merge_commit: 0e9cd05e9ce58e75586f6115bbd7b3ed99787000
+merge_parents:
+  - 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+  - cdfe4100cea04b7c43e3f2abecdb642e93d8ffee
+tree_m: 3f3b5d4eb095b915f488a108ea7866b1972ca6a3
+merged_by: 'phien Claude dieu phoi theo duyet M7 7846434593 va xac nhan cua chu kho trong chat (Merge PR 1772); merge kem chot sha'
+ci_master:
+  run_id: 50338796761
+  conclusion: success
+  url: https://github.com/ducthangho/tra-luat/actions/runs/50338796761
+  jobs: 39/39 success
+  attempt: 1
+  run_attempt: 1
+  reruns: 0
+moc_10_2_2:
+  run: passed
+  checkout: passed
+  workflow_definition: passed
+  gate_output: passed
+gate_output_nguon:
+  oid: 5027d4748a4bb17460e0467a52a1013efd83f748
+  tep: ops/land/pr1772-wp1719-provenance/danh-gia-gate-output-50338796761.txt
+moc_10_2_2_evidence:
+  provenance_yaml_sha256: 14b981773542659b6d6ddb94b782aaf7b06b093a7b025008d3feeda40dd0ad4c
+  checkout: '39/39 job checkout dung 0e9cd05e9ce58e75586f6115bbd7b3ed99787000 (ops/ci_provenance.py thu)'
+  workflow_definition: 'GraphQL node WFR_kwLOTNeRjc8AAAALuG0U2Q chay tren DESKTOP-T9R33P2: file .github/workflows/ci.yml, checkSuite.commit.oid 0e9cd05e9ce58e75586f6115bbd7b3ed99787000; blob contents?ref = git rev-parse = 45f4671a5ac6ebb7cb3802add8c543589e06db04'
+  gate_output: 'danh-gia-gate-output-50338796761.txt sha256 657628335c4114ed3bd6acfd471ab0b0b01c69df264c1c7f9fe95894ebd2de55: 39/39 job co dau hieu duong'
+nghiem_thu:
+  independent_review: passed
+  source_CI: passed
+  P3: owner_waived
+  connector: owner_waived
+  Windows: passed
+  postmerge_CI: passed
+  merge_identity: passed
+  lease_release: passed
+lease_cuoi: wp1719-r2-g2-claude
+nha_lease: 'rut han ve 2026-12-18T16:44:23Z, commit ebb05a891ce35a32432e7f071bce685c6293a924 tren ops/lease-wp1719-r2-g2-claude, workflow dang lease 50339146920 success; ai-dang-giu hai tep write set sau moc: NGUOI_GIU 0'
+landed: true

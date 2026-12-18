@@ -66,6 +66,10 @@ def sha(s: str) -> str:
 
 # ------------------------------------------------------------------ đường DeepSeek
 
+# Trần token ĐẦU RA của DeepSeek. Chế độ suy nghĩ bật mặc định và token suy nghĩ tính vào `max_tokens`: đo 18-12-2026,
+# deepseek-v4-pro bị cắt ở 8192 (trần của đường API tl) trên Điều 3 Luật 60/2024/QH15. Đổi bằng --max-tokens.
+MAX_TOKENS_DEEPSEEK = 32768
+
 def duong_deepseek(he_thong, noi_dung, schema, model, env):
     """Cùng hợp đồng với `lr.duong_api`: trả dict {duong, nguon_key, model, data, usage, usd_uoc_tinh}."""
     key = env.get("DEEPSEEK_API_KEY")
@@ -73,17 +77,23 @@ def duong_deepseek(he_thong, noi_dung, schema, model, env):
         raise lr.ChuyenDuong("khong co DEEPSEEK_API_KEY")
     he = (he_thong + "\n\nTrả lời DUY NHẤT một đối tượng JSON hợp lệ (không kèm chữ nào khác) theo JSON Schema:\n"
           + json.dumps(schema, ensure_ascii=False))
-    than = {"model": model, "max_tokens": 8192, "temperature": 0,
+    than = {"model": model, "max_tokens": MAX_TOKENS_DEEPSEEK, "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": he}, {"role": "user", "content": noi_dung}]}
     req = urllib.request.Request(DEEPSEEK_URL, data=json.dumps(than).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            resp = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        loai = lr.ChuyenDuong if e.code in (401, 402, 403, 429) else lr.Dung
-        raise loai(f"DeepSeek HTTP {e.code}: {e.read()[:300]!r}") from e
+    for lan in (1, 2):   # lỗi mạng (reset/timeout) thử lại MỘT lần; lần hai vẫn hỏng ⇒ hết đường, dừng cả lượt
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                resp = json.loads(r.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            loai = lr.ChuyenDuong if e.code in (401, 402, 403, 429) else lr.Dung
+            raise loai(f"DeepSeek HTTP {e.code}: {e.read()[:300]!r}") from e
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if lan == 2:
+                raise lr.ChuyenDuong(f"loi mang hai lan: {type(e).__name__}: {e}") from e
+            print(f"[mang] {type(e).__name__} — thu lai mot lan", file=sys.stderr)
     ch = resp["choices"][0]
     if ch.get("finish_reason") == "length":
         raise lr.Dung("dau ra bi cat (max_tokens)")
@@ -244,6 +254,8 @@ def lenh_chay(a):
                     t0 = time.time()
                     dong = {"luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "model_yeu_cau": model,
                             "nhom": nhom, "id": ca["id"], "sha256_dau_vao": ca["sha256"]}
+                    if model.startswith("deepseek"):
+                        dong["max_tokens"] = MAX_TOKENS_DEEPSEEK
                     try:
                         kq, cham = chay_ca(nhom, ca, model)
                         kq["model_yeu_cau"] = model
@@ -302,7 +314,10 @@ def main():
     c.add_argument("--gioi-han", type=int, default=0, help="chỉ chạy N ca đầu mỗi nhóm")
     c.add_argument("--gia", action="append", help="model:usd_vao:usd_ra cho 1M token, vd deepseek-v4-pro:1.7:3.5")
     sp.add_parser("bao-cao")
+    c.add_argument("--max-tokens", type=int, default=MAX_TOKENS_DEEPSEEK, help="trần token ra cho DeepSeek")
     a = p.parse_args()
+    if a.lenh == "chay":
+        globals()["MAX_TOKENS_DEEPSEEK"] = a.max_tokens
     return {"chuan-bi": lenh_chuan_bi, "chay": lenh_chay, "bao-cao": lenh_bao_cao}[a.lenh](a)
 
 

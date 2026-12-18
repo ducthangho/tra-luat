@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "6f26b8564c46920e4a12c5f1830b90cf4f827ef1b49f7a3781eae797439be46b",
+  "luc": "2026-12-18T00:36:57Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "google"
+  },
+  "nguon": "Common Launch b0408f67dc1e4377ab9d013c637c6bab / agy conversation 0f78f865-afa8-4604-a911-bd239e7709cb / response SHA-256 23ab33c36257725e45cd4196707962b685ea18d03dc124d84f8624d402344e04",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F07",
+      "class_slug": "split-scope-contradiction",
+      "muc": "P1"
+    },
+    {
+      "id": "F08",
+      "class_slug": "uncertified-api-honesty-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "implementation-size-feasibility",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "split-scope-contradiction",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "uncertified-api-honesty-contract",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

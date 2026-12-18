@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d45b4de4b18874a3f576408b445be2c5a0b37dda5e6cc0ef3085bd2fcde43103",
+  "luc": "2026-12-18T00:59:10Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "google"
+  },
+  "nguon": "Common Launch a280dd194ee840368884031904eea14a / agy conversation 6434d2f9-7011-4bfa-bb02-5404586137ab / response SHA-256 f641df2ec107e7be5cdbba84d90d1064ba35a558de2b080667e272a37cda3a5a",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F09",
+      "class_slug": "spec-plan-authority-mismatch",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "inherited-class-slug-omission",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "split-scope-contradiction",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "uncertified-api-honesty-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-plan-authority-mismatch",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "inherited-class-slug-omission",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "split-scope-contradiction",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:68-71 bỏ hàng Gốc tin cậy, có đủ dòng phân cách |---|---|---| và đúng 2 hàng trùng byte S51:99-100; S:32 và S:44 tách trọn S51:65 (symbolic-ref --no-recurse) cùng mọi gạch A3-2 sang A3-2; S:73 giới hạn loại vật lý và symref cho miền local và chuyển D sang A3-2."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "uncertified-api-honesty-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:30,36 chốt cấu trúc cặp cấp đỉnh bất biến (\"nguon_chung_nhan\", \"chua_chung_nhan\"); S:64 và JSON S:215 thêm tiêu chí 9 riêng kiểm đủ ca thành công tiêu chí 1-4 kèm 3 đột biến (xóa cặp, đổi sang da_chung_nhan, thêm cặp thứ hai); S:198 neo cấm B/C và B phụ thuộc A3-2 vào land_obligations; S:83,91 cấp dòng dự toán cho L và T."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "implementation-size-feasibility",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:77-92 đo lại từ G2/handoff.diff theo một quy ước khớp numstat L 232 (193 giữ + 39 bỏ) và T 668 (476 giữ + 192 bỏ), sửa đúng _anh_ref_nguon_fixture 55, t264 47, t269 41, controls/control.py 16, hạ tầng T 184; tách 174 dòng Mới cho mọi nghĩa vụ thiếu thành 843/1.000 (biên 157 dòng, 16%; ước thực ~780-850/1.000); S:101-109 và size_exception_sha256 S:219 khớp byte."
+    }
+  ]
+}

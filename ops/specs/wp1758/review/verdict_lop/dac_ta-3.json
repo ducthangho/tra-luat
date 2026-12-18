@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433",
+  "luc": "2026-12-18T01:22:05Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "google"
+  },
+  "nguon": "Common Launch 73861fff46a24064ac15e23efc43a618 / agy conversation 84f04b53-c0e2-4662-abb0-41f79e1b0165 / response SHA-256 9ec86a4901398c2f341c6cdfaa7c24320e9ef81551d92668be92da51e321a3ee",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F09",
+      "class_slug": "spec-plan-authority-mismatch",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-plan-authority-mismatch",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "inherited-class-slug-omission",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "spec-plan-authority-mismatch",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:9, S:30, S:136, S:246 và commit 7a3fea08 đã đồng bộ hoàn toàn về Plan r8 (canonical SHA-256 22cafa3c4b8f0903196bc197011b6c8887edb1ea7cd0848b317e030b90e35306 khớp byte input/plan-r8.json, không còn tham chiếu hiện hành tới Plan r6/r7). Tuy nhiên khi đối chiếu nội dung thật của plan-r8.json (lần đầu được cấp trong gói), plan-r8.json:25 vẫn giao \"cạnh đầu local trên fixture ghim\" cho A3-1 (và bỏ khỏi liệt kê A3-2), trong khi S:24, S:26, S:32, S:44 loại bỏ hoàn toàn đọc/kiểm cạnh đầu (git symbolic-ref --no-recurse, dòng 65 wp1751 r3, tiêu chí 8 và hàng Local heads/tracking/alias) sang A3-2 mà chưa đồng bộ plan-r8.json:25. Hạ mức sang P3 vì việc tách sang A3-2 là bắt buộc về kỹ thuật theo chính vế còn lại của plan-r8.json:25 và tiêu chí 8 nguyên văn; cần chủ kho miễn P3 neo exact SHA/spec_hash hoặc đồng bộ Plan trước A3-2."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "inherited-class-slug-omission",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:131 (## hinh_dang_ke_thua) đã khôi phục đủ 5/5 class_slug kế thừa của F01-F05 (sensitive-executor-routing, snapshot-observation-domain, verified-traversal-budget, optimization-acceptance-oracle, early-stop-declaration-syntax, mỗi lớp 2) cùng đủ 5/5 class_slug của wp1758 (implementation-size-feasibility nền 1 + 1 = 2 đã đóng ở dac_ta/2; split-scope-contradiction 1 đóng; uncertified-api-honesty-contract 1 đóng; spec-plan-authority-mismatch 1; inherited-class-slug-omission 1), tổng 10/10 slug khớp 11 tệp Q5."
+    }
+  ]
+}

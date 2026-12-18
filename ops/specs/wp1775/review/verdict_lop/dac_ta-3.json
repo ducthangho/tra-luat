@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1775",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "3e8cdec005e6965e3dae9ab0a1c86584a0ed550dc74fa44b5eef59c4fd017a53",
+  "luc": "2026-12-18T18:09:59Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 975a31addf1544dbaa8752a76370fd5f / agy --output-format text / stdout SHA-256 e5b92661aeebce3c649a9b4a515aa5fc97e6ff8aa707df88f09efc039d30ec5d",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "T01",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "T02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "T03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    },
+    {
+      "id": "T04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "T01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "T02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "T03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "T04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "T01",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã thêm t274 L16254, vế 'truoc' L16260 và import stat/ctypes trong thân hàm L81, nhưng lệnh mới git config --file ở L41 (buộc qua _chay_utf8 theo t258/L81) không được di trú trong bảng L62-L77: (1) _fx_boc_pha L16229-L16236 chỉ thêm pha 'canh' nên xếp git config thành 'liet_ke' (phá nhat_ky t274 L16260) và KeyError hoặc hỏng nhầm trace trong t271 L16105-L16107; (2) t271 L16062-L16063 đòi 'git N.local không khởi chạy được' sẽ gãy tại git config trước N.local; (3) so_lenh=2+số alias và _fx_so_buoc (L64/L66/L79) bỏ sót spawn git config; (4) bỏ sót _fx_san L15802 (maintenance.auto/gc.auto), vẫn ghi 'tuple cặp' cho bộ 3 ở L79, thiếu lưu ý chuỗi t273 L16186 và L72 ghi nhầm 'trước ghim'."
+    },
+    {
+      "finding_id_truoc": "T02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Quét đệ quy R/.git bắt đủ 8 vị trí symlink + commondir/gitdir/gitfile/FIFO trước lệnh (Rp_ev=0) và raw git init qua allowlist (core.bare=false), nhưng thực nghiệm Git 2.43.0 + inotify phát hiện 3 lỗi mới: (1) allowlist L41 từ chối maintenance.auto=false và gc.auto=0 mà _fx_san L15802 đặt trên 100% fixture sạch (đỏ mọi ca sạch dùng _fx_san); (2) git config --file R/.git/config --list --null nếu chạy -C R (theo L42) vẫn chạy discovery đầu lệnh và mở Rp/.git/config (Rp_ev=2 cả với --no-includes) dưới include.path và includeIf, còn không -C thì khám phá chính repo workspace (chỉ -C thu_muc_sach + GIT_CEILING_DIRECTORIES + --no-includes mới Rp_ev=0); (3) inotify chiều dương 'R có >= 1 sự kiện mở' trên toàn R/.git bị chính os.scandir (122 sự kiện thư mục) và git config (2-8 sự kiện tệp) làm thỏa sẵn ngay cả khi Git không mở R/.git/refs."
+    },
+    {
+      "finding_id_truoc": "T03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã sửa tiêu đề nang_tran L126 (wp1775 r3), bảng wp1773 L156 và bổ sung phần P vào Phân giao L25, nhưng còn sót 2 điểm từ dac_ta/2 (L99 dưới Bảng nghiệm thu vẫn thiếu câu cắt phần PID sang A3-2c; L144 vẫn khai r2 'theo đúng Q3' trong khi giữ nền 1 bảo thủ hơn Q3 cho 3 lớp đơn lẻ) và sinh 2 lệch mới: L54 trỏ sai '(mục 2 hợp đồng)' cho GIT_NAMESPACE (r3 là mục 3 & 5, mục 2 là config); L121/L168 ghi '15 vị trí' nhưng bảng L62-L77 có 16 hàng."
+    },
+    {
+      "finding_id_truoc": "T04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã gỡ mâu thuẫn L15/L158, bỏ miễn M3/SO_BO_QUA, thêm helper Windows tất định và so lstat cho trace setup, nhưng L45 vẫn mâu thuẫn nội tại và với L103 trên Windows thiếu SeCreateSymbolicLinkPrivilege (WinError 1314, tiền lệ ci.yml L440/L794 và pr1384-wp1342): (1) L44(c) có 4 symlink TỆP (ref lá, origin/HEAD, packed-refs, config) mà NTFS junction chỉ dùng cho thư mục và hardlink không áp dụng, nên quy tắc 'cả hai không tạo được thì ĐỎ' ở L45 buộc đỏ gate-ops (windows-latest)/Desktop trái L103 ('không ca đỏ mới') và trái t19/t193 (t19 return sớm vốn bị chính L45 cấm); (2) L40 chưa nêu kiểm st_file_attributes & FILE_ATTRIBUTE_REPARSE_POINT/os.path.isjunction (S_ISLNK là False cho junction mklink /J theo pr1431-wp433:92); (3) L45 chưa chốt phép đo thay thế Windows cho ca (a)/(b)/đột biến bỏ cách ly và nói 'trước khi chạy Git' cho (d) dù L vẫn gọi git config."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1766",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5e1f5e2ea684357951fd1a4fed6b6e8e508a1944397a3f335cda7d660b504408",
+  "luc": "2026-12-18T07:25:51Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1766-DT1-F1",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT1-F2",
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT1-F3",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT1-F4",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT1-F5",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT1-F6",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT2-F1",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1766-DT2-F2",
+      "class_slug": "hinh-dang-ke-thua-dien-giai-q3",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [
+        "WP1766-DT1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "finding_ids": [
+        "WP1766-DT1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [
+        "WP1766-DT1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1766-DT1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1766-DT1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "finding_ids": [
+        "WP1766-DT1-F6",
+        "WP1766-DT2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hinh-dang-ke-thua-dien-giai-q3",
+      "finding_ids": [
+        "WP1766-DT2-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1766-DT1-F1",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Xử lý bằng hạ phạm vi (§6.0), hạ P3. do_1766.py bien_the --ca-ca trên r2: r_drop_rc_509_teardown, r_drop_rc_499_job_loi, r_drop_rc_511_neutral, r_drop_rc_wd_lech, r_guess_job_loi xanh 9/9 ca mô phỏng và 28/28 ca cũ; r_drop_rc_491_job_loi, r_drop_rc_511_co_payload xanh ở c129 và làm c119/c120 chết rc 4 KeyError. Vế câu 511 đã đúng: ghep_buoc không đọc phan."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F2",
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Xử lý bằng hạ phạm vi, hạ P3. Vế lời khai đã vá: E4 r2 ghi K9–K11 cũng trả trước dòng 508, đo khớp. c127 vẫn chỉ K1–K8: r_tier2_499/501/503_cancelled xanh 9/9 và 28/28."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F3",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Xử lý bằng hạ phạm vi, hạ P3. r_extra_join_env_job_loi, r_extra_do_twin_nm, r_on_key_job_loi xanh 9/9 ca mô phỏng và 28/28 ca cũ trên r2."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F4",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Xử lý bằng hạ phạm vi, hạ P3. r_dup_ly_do_bo, r_dup_run_khong_passed xanh 9/9 ca mô phỏng và 28/28 ca cũ trên r2."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F5",
+      "class_slug": "bien-payload-khong-neo",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Xử lý bằng hạ phạm vi, hạ P3. r_bam_509_nhom_con, r_int_517_rong xanh 9/9 ca mô phỏng và 28/28 ca cũ trên r2."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F6",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "n6_r2.py theo chữ r2, mỗi bên một tiến trình: (master, master) đỏ 34/442 khi chở phép so có kiểu bằng repr, có XOA cấp đầu; bỏ địa chỉ thì 0/442, nhưng head hợp lệ đỏ ở TinHieuDG.__firstlineno__ 4406 != 4446 trên Python 3.13.18 (3.12.3 xanh), và head có regex cấp đầu đỏ ở re._cache; lời khai 0/431 lệch (412 tên, 404 không dunder)."
+    },
+    {
+      "finding_id_truoc": "WP1766-DT1-F7",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "n6_r2.py trên head hợp lệ HL1: R1 RestGia, R2 g1, R3 vh_rut, R4 mod:yaml đỏ đúng tên đích ở mọi cách đọc; theo V3 tập đỏ đúng bằng tên đích; (b) rỗng."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "ma",
+ "luot": 4,
+ "doi_tuong": "4d6cee9b7a9d5c90793df6b75c26d606b5bfd391",
+ "luc": "2026-12-18T19:04:22Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/ma-luot4/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "adr-0070-contradiction-preserve",
+   "muc": "P1"
+  },
+  {
+   "id": "F02",
+   "class_slug": "adr-0070-contradiction-kiem-dong-wp",
+   "muc": "P0"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "adr-0070-contradiction-preserve",
+   "finding_ids": [
+    "F01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "adr-0070-contradiction-kiem-dong-wp",
+   "finding_ids": [
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P0"
+  }
+ ],
+ "doi_chieu": []
+}

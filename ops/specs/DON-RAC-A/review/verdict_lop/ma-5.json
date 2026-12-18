@@ -1,0 +1,43 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "ma",
+ "luot": 5,
+ "doi_tuong": "4d6cee9b7a9d5c90793df6b75c26d606b5bfd391",
+ "luc": "2026-12-18T19:07:49Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/ma-luot5/VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "adr-0070-contradiction-preserve",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "adr-0070-contradiction-kiem-dong-wp",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "adr-0070-contradiction-preserve",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "không commit mới; reviewer lượt 5 tự đo và kết luận finding lượt 4 KHÔNG PHẢI LỖI (lease nằm trong write set, tag luu-tru giữ nhánh; câu preserve chỉ nói artifact theo ADR-0028); schema không có nhãn 'không phải lỗi' nên ghi ĐÃ VÁ THẬT — xem ma-luot5/VERDICT.md"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "adr-0070-contradiction-kiem-dong-wp",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "không commit mới; reviewer lượt 5 tự đo và kết luận finding lượt 4 KHÔNG PHẢI LỖI (lease nằm trong write set, tag luu-tru giữ nhánh; câu preserve chỉ nói artifact theo ADR-0028); schema không có nhãn 'không phải lỗi' nên ghi ĐÃ VÁ THẬT — xem ma-luot5/VERDICT.md"
+  }
+ ]
+}

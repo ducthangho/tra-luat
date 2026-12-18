@@ -1,0 +1,385 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index a91325f3..2f39fcc9 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -7392,6 +7392,143 @@ def _1174_win_spawn_job(argv, *, cwd, deadline, env=None, truoc_gan=None, betwee
+     return rc
+ 
+ 
++# --- #1687 KN-1A1 (`ops/specs/KN-1A1-r3.md`): `kiem-verdict` — kiểm biên nhận `verdict_lop.v1` (ADR-0069 Q5) cục bộ,
++# chỉ đọc tệp người gọi đưa; không mạng, không state, độc lập K4/sổ quyết định/bộ đếm lớp. Hợp lệ ⇒ 0, mọi lỗi ⇒ RC_GATE.
++_KV_KHOA = ("schema", "packet_id", "loai", "luot", "doi_tuong", "luc", "reviewer", "nguon", "ket_luan", "findings", "bang_lop", "doi_chieu")
++_KV_PACKET_RE, _KV_LUC_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z"), re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
++_KV_SHA = {"ma": re.compile(r"[0-9a-f]{40}\Z"), "dac_ta": re.compile(r"[0-9a-f]{64}\Z"), "ke_hoach": re.compile(r"[0-9a-f]{64}\Z")}
++_KV_MUC, _KV_VA_THAT = ("P0", "P1", "P2", "P3"), unicodedata.normalize("NFC", "ĐÃ VÁ THẬT")
++_KV_NHAN = frozenset(unicodedata.normalize("NFC", x) for x in ("ĐÃ VÁ THẬT", "VÁ HỜ", "VÁ SINH LỖI MỚI", "CHƯA VÁ"))
++
++
++class _KvLoi(Exception):
++    pass
++
++
++def _kv_chuoi(v) -> bool:
++    return type(v) is str and bool(v.strip())
++
++
++def _kv_khoa(o, khoa, ten: str) -> None:
++    if type(o) is not dict or set(o) != set(khoa):
++        raise _KvLoi(f"{ten}: tập khoá phải đúng {sorted(khoa)}")
++
++
++def _kv_cau_truc(d, ten: str) -> None:
++    """Q5: tập khoá, kiểu, miền giá trị; ID finding duy nhất; luật `bang_lop` trên chính bản ghi; luật kết luận."""
++    _kv_khoa(d, _KV_KHOA, ten)
++    if d["schema"] != "verdict_lop.v1":
++        raise _KvLoi(f"{ten}: schema phải là verdict_lop.v1")
++    if type(d["packet_id"]) is not str or not _KV_PACKET_RE.fullmatch(d["packet_id"]):
++        raise _KvLoi(f"{ten}: packet_id sai mẫu")
++    if type(d["loai"]) is not str or d["loai"] not in _KV_SHA:
++        raise _KvLoi(f"{ten}: loai phải là ma/dac_ta/ke_hoach")
++    if type(d["luot"]) is not int or d["luot"] < 1:
++        raise _KvLoi(f"{ten}: luot phải là số nguyên ≥ 1")
++    if type(d["doi_tuong"]) is not str or not _KV_SHA[d["loai"]].fullmatch(d["doi_tuong"]):
++        raise _KvLoi(f"{ten}: doi_tuong sai độ dài/dạng SHA cho loai {d['loai']}")
++    try:
++        if type(d["luc"]) is not str or not _KV_LUC_RE.fullmatch(d["luc"]):
++            raise ValueError
++        datetime.strptime(d["luc"], "%Y-%m-%dT%H:%M:%SZ")
++    except ValueError:
++        raise _KvLoi(f"{ten}: luc không phải thời điểm UTC YYYY-MM-DDTHH:MM:SSZ hợp lệ") from None
++    _kv_khoa(d["reviewer"], ("provider", "model_family"), f"{ten}.reviewer")
++    if not all(_kv_chuoi(d["reviewer"][k]) for k in ("provider", "model_family")):
++        raise _KvLoi(f"{ten}.reviewer: provider/model_family phải là chuỗi có nội dung")
++    if not _kv_chuoi(d["nguon"]):
++        raise _KvLoi(f"{ten}: nguon phải có nội dung")
++    if type(d["ket_luan"]) is not str or d["ket_luan"] not in ("approve", "changes_requested", "blocked"):
++        raise _KvLoi(f"{ten}: ket_luan ngoài miền")
++    for k in ("findings", "bang_lop", "doi_chieu"):
++        if type(d[k]) is not list:
++            raise _KvLoi(f"{ten}: {k} phải là danh sách")
++    lop: dict = {}
++    for f in d["findings"]:
++        _kv_khoa(f, ("id", "class_slug", "muc"), f"{ten}.findings[]")
++        if not _kv_chuoi(f["id"]) or type(f["class_slug"]) is not str or not SLUG_RE.fullmatch(f["class_slug"]) \
++                or type(f["muc"]) is not str or f["muc"] not in _KV_MUC:
++            raise _KvLoi(f"{ten}.findings: id/class_slug/muc sai")
++        lop.setdefault(f["class_slug"], []).append(f)
++    ids = [f["id"] for f in d["findings"]]
++    if len(set(ids)) != len(ids):
++        raise _KvLoi(f"{ten}.findings: id trùng")
++    for x in d["doi_chieu"]:
++        _kv_khoa(x, ("finding_id_truoc", "class_slug", "nhan", "bang_chung"), f"{ten}.doi_chieu[]")
++        if not _kv_chuoi(x["finding_id_truoc"]) or type(x["class_slug"]) is not str or not SLUG_RE.fullmatch(x["class_slug"]) \
++                or type(x["nhan"]) is not str or unicodedata.normalize("NFC", x["nhan"]) not in _KV_NHAN or not _kv_chuoi(x["bang_chung"]):
++            raise _KvLoi(f"{ten}.doi_chieu: finding_id_truoc/class_slug/nhan/bang_chung sai")
++    truoc = [x["finding_id_truoc"] for x in d["doi_chieu"]]
++    if len(set(truoc)) != len(truoc):
++        raise _KvLoi(f"{ten}.doi_chieu: finding_id_truoc trùng")
++    if d["luot"] == 1 and d["doi_chieu"]:
++        raise _KvLoi(f"{ten}: luot 1 phải có doi_chieu rỗng")
++    # Lớp mở ở lượt trước = lớp có finding ở lượt trước = tập slug của `doi_chieu` (phủ mỗi finding trước, giữ slug).
++    can = set(lop) | {x["class_slug"] for x in d["doi_chieu"]}
++    slugs = []
++    for h in d["bang_lop"]:
++        _kv_khoa(h, ("class_slug", "finding_ids", "trang_thai", "muc_cao_nhat_con_mo"), f"{ten}.bang_lop[]")
++        s, fi = h["class_slug"], h["finding_ids"]
++        if type(s) is not str or not SLUG_RE.fullmatch(s):
++            raise _KvLoi(f"{ten}.bang_lop: class_slug sai mẫu")
++        slugs.append(s)
++        cua = lop.get(s, [])
++        if type(fi) is not list or not all(type(i) is str for i in fi) or len(set(fi)) != len(fi) or set(fi) != {f["id"] for f in cua}:
++            raise _KvLoi(f"{ten}.bang_lop[{s}]: finding_ids phải đúng tập id của lớp")
++        if cua:
++            muc = min(f["muc"] for f in cua)  # "P0" < "P1" < … — P0 cao nhất
++            if h["trang_thai"] != "mo" or h["muc_cao_nhat_con_mo"] != muc:
++                raise _KvLoi(f"{ten}.bang_lop[{s}]: lớp có finding phải mo với mức cao nhất {muc}")
++        elif h["trang_thai"] != "dong" or h["muc_cao_nhat_con_mo"] is not None:
++            raise _KvLoi(f"{ten}.bang_lop[{s}]: lớp không có finding phải dong với mức null")
++    if len(set(slugs)) != len(slugs) or set(slugs) != can:
++        raise _KvLoi(f"{ten}.bang_lop: tập lớp phải đúng bằng lớp có finding hợp lớp mở lượt trước {sorted(can)}")
++    mo = [h["muc_cao_nhat_con_mo"] for h in d["bang_lop"] if h["trang_thai"] == "mo"]
++    if d["ket_luan"] == "approve" and any(m != "P3" for m in mo):
++        raise _KvLoi(f"{ten}: approve khi còn lớp mở mức P0–P2")
++    if d["ket_luan"] == "changes_requested" and not mo:
++        raise _KvLoi(f"{ten}: changes_requested cần ít nhất một lớp mở")
++
++
++def _kv_mang_sang(d, ten: str, findings_dich) -> None:
++    """Q5 ràng buộc chéo 1: dòng nhãn khác `ĐÃ VÁ THẬT` ⇒ `findings_dich` có finding cùng id, cùng lớp."""
++    co = {(f["id"], f["class_slug"]) for f in findings_dich}
++    for x in d["doi_chieu"]:
++        if unicodedata.normalize("NFC", x["nhan"]) != _KV_VA_THAT and (x["finding_id_truoc"], x["class_slug"]) not in co:
++            raise _KvLoi(f"{ten}.doi_chieu: {x['finding_id_truoc']} chưa vá thật nhưng thiếu finding mang sang cùng id/lớp")
++
++
++def cmd_kiem_verdict(a, state_dir: Path) -> int:
++    hien, _ = _doc_json(a.tep, RC_GATE)
++    try:
++        _kv_cau_truc(hien, "hien_tai")
++        if hien["luot"] == 1:
++            if a.truoc is not None:
++                raise _KvLoi("luot 1 không có lượt liền trước — bỏ --truoc")
++        else:
++            if a.truoc is None:
++                raise _KvLoi(f"luot {hien['luot']} cần --truoc (biên nhận lượt {hien['luot'] - 1})")
++            truoc, _ = _doc_json(a.truoc, RC_GATE)
++            _kv_cau_truc(truoc, "truoc")
++            if truoc["luot"] >= 2:  # nội tại tiền nhiệm; KHÔNG đọc lượt xa hơn
++                _kv_mang_sang(truoc, "truoc", truoc["findings"])
++            if (truoc["packet_id"], truoc["loai"]) != (hien["packet_id"], hien["loai"]):
++                raise _KvLoi("tiền nhiệm khác packet_id/loai")
++            if truoc["luot"] != hien["luot"] - 1:
++                raise _KvLoi(f"tiền nhiệm phải là lượt {hien['luot'] - 1}, gặp {truoc['luot']}")
++            if not truoc["luc"] < hien["luc"]:
++                raise _KvLoi("luc tiền nhiệm phải sớm hơn hẳn luc hiện tại")
++            cu = {f["id"]: f["class_slug"] for f in truoc["findings"]}
++            dc = {x["finding_id_truoc"]: x["class_slug"] for x in hien["doi_chieu"]}
++            if dc != cu:
++                raise _KvLoi("doi_chieu phải phủ mỗi finding lượt trước đúng một lần, giữ đúng class_slug")
++            _kv_mang_sang(hien, "hien_tai", hien["findings"])
++    except _KvLoi as ex:
++        _die(RC_GATE, f"kiem-verdict: KHÔNG HỢP LỆ: {ex}")
++    print(f"kiem-verdict: HỢP LỆ {hien['packet_id']} {hien['loai']}-{hien['luot']} ket_luan={hien['ket_luan']}")
++    return 0
++
++
+ def build_parser() -> argparse.ArgumentParser:
+     p = argparse.ArgumentParser(
+         prog="packet_loop.py",
+@@ -7662,6 +7799,11 @@ def build_parser() -> argparse.ArgumentParser:
+     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
+     q.set_defaults(fn=cmd_kiem_dong_wp)
+ 
++    q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 (cục bộ, không state)")
++    q.add_argument("tep", help="tệp verdict_lop.v1 của lượt hiện tại")
++    q.add_argument("--truoc", help="tệp verdict_lop.v1 của lượt liền trước (bắt buộc từ lượt 2)")
++    q.set_defaults(fn=cmd_kiem_verdict)
++
+     q = sub.add_parser("bien-nhan",
+                        help="đếm biên nhận review; ĐỎ khi packet có 0 biên nhận reviewer")
+     q.add_argument("--root", default=".")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c9bbff84..cb7ed300 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -20794,5 +20794,220 @@ MUTANTS.update({
+ })
+ 
+ 
++# --- #1687 KN-1A1 (`ops/specs/KN-1A1-r3.md`): `kiem-verdict` — biên nhận `verdict_lop.v1` (ADR-0069 Q5). Fixture cục bộ, gọi CLI thật;
++# hợp lệ ⇒ rc 0 (kể cả changes_requested/blocked), mọi lỗi dữ liệu/đọc ⇒ rc 12 (RC_GATE) với lý do.
++def _kv_ban(luot, findings, bang_lop, doi_chieu=(), ket_luan="changes_requested"):
++    d = dict(schema="verdict_lop.v1", packet_id="KN-1A1", loai="ma", luot=luot, doi_tuong=f"{luot:x}" * 40,
++             luc=f"2026-12-1{luot}T10:00:00Z", reviewer=dict(provider="openai", model_family="gpt-5"),
++             nguon=f"https://github.com/o/r/issues/1687#issuecomment-{luot}", ket_luan=ket_luan,
++             findings=[dict(id=i, class_slug=s, muc=m) for i, s, m in findings],
++             bang_lop=[dict(class_slug=s, finding_ids=list(ids), trang_thai="mo" if m else "dong", muc_cao_nhat_con_mo=m)
++                       for s, ids, m in bang_lop],
++             doi_chieu=[dict(finding_id_truoc=i, class_slug=s, nhan=n, bang_chung="xem diff") for i, s, n in doi_chieu])
++    return d
++
++
++def _kv_l1(**doi):
++    return _kv_ban(1, [("F1", "lop-a", "P1"), ("F2", "lop-b", "P3"), ("F3", "lop-a", "P2")],
++                   [("lop-a", ["F3", "F1"], "P1"), ("lop-b", ["F2"], "P3")]) | doi
++
++
++def _kv_l2(**doi):
++    return _kv_ban(2, [("F1", "lop-a", "P2")], [("lop-a", ["F1"], "P2"), ("lop-b", [], None)],
++                   [("F1", "lop-a", "VÁ HỜ"), ("F2", "lop-b", "ĐÃ VÁ THẬT"), ("F3", "lop-a", "ĐÃ VÁ THẬT")]) | doi
++
++
++def _kv_l3(**doi):
++    return _kv_ban(3, [], [("lop-a", [], None)], [("F1", "lop-a", "ĐÃ VÁ THẬT")], ket_luan="approve") | doi
++
++
++def _kv_chay(c, hien, truoc=None):
++    tep = []
++    for i, v in enumerate((hien, truoc)):
++        if v is None:
++            continue
++        f = c.tmp / f"kv-{c._n}-{i}.json"
++        c._n += 1
++        if isinstance(v, (bytes, str)):
++            f.write_bytes(v if isinstance(v, bytes) else v.encode("utf-8"))
++        else:
++            f.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
++        tep.append(f)
++    args = ["kiem-verdict", tep[0]] + (["--truoc", tep[1]] if len(tep) > 1 else [])
++    return run(c.script, args, c.sd())
++
++
++def _kv_xanh(c, hien, truoc=None):
++    rc, o, e = _kv_chay(c, hien, truoc)
++    assert rc == 0 and "kiem-verdict: HỢP LỆ".encode() in o, (rc, o, e)
++
++
++def _kv_do(c, hien, truoc=None, ly_do=""):
++    rc, o, e = _kv_chay(c, hien, truoc)
++    assert rc == 12, (rc, o, e)
++    assert "kiem-verdict: KHÔNG HỢP LỆ".encode() in e or "KHÔNG ĐO ĐƯỢC".encode() in e, e
++    assert ly_do.encode("utf-8") in e, (ly_do, e)
++
++
++def _kv_hop_le(c):
++    _kv_xanh(c, _kv_l1())
++    _kv_xanh(c, _kv_l2(), _kv_l1())
++    _kv_xanh(c, _kv_l3(), _kv_l2())
++    # nhãn viết ở NFD vẫn là nhãn Q5 khi so ở dạng NFC
++    l2 = _kv_l2()
++    l2["doi_chieu"][1]["nhan"] = unicodedata.normalize("NFD", "ĐÃ VÁ THẬT")
++    _kv_xanh(c, l2, _kv_l1())
++    # loai khác `ma` dùng sha256 64 hex
++    _kv_xanh(c, _kv_l1(loai="dac_ta", doi_tuong="a" * 64))
++
++
++def _kv_ket_luan(c):
++    # approve chỉ khi mọi lớp mở là P3; changes_requested cần lớp mở; blocked không ràng buộc mức
++    p3 = _kv_ban(1, [("F1", "lop-a", "P3")], [("lop-a", ["F1"], "P3")], ket_luan="approve")
++    _kv_xanh(c, p3)
++    _kv_xanh(c, _kv_ban(1, [], [], ket_luan="approve"))
++    _kv_do(c, _kv_l1(ket_luan="approve"), ly_do="approve")
++    _kv_xanh(c, _kv_l1(ket_luan="blocked"))
++    _kv_xanh(c, _kv_ban(1, [], [], ket_luan="blocked"))
++    _kv_do(c, _kv_ban(1, [], [], ket_luan="changes_requested"), ly_do="changes_requested")
++    _kv_do(c, _kv_l1(ket_luan="merge"), ly_do="ket_luan")
++    _kv_xanh(c, _kv_l3(ket_luan="changes_requested", findings=[dict(id="F9", class_slug="lop-a", muc="P0")],
++                       bang_lop=[dict(class_slug="lop-a", finding_ids=["F9"], trang_thai="mo", muc_cao_nhat_con_mo="P0")]), _kv_l2())
++
++
++def _kv_thieu_truoc(c):
++    _kv_do(c, _kv_l2(), ly_do="--truoc")
++    _kv_do(c, _kv_l1(), _kv_l1(), ly_do="luot 1")
++
++
++def _kv_reviewer(c):
++    _kv_do(c, _kv_l1(reviewer=dict(provider="openai", model_family=" ")), ly_do="reviewer")
++    _kv_do(c, _kv_l1(reviewer=dict(provider="openai")), ly_do="reviewer")
++    _kv_do(c, _kv_l1(reviewer=dict(provider="openai", model_family="gpt-5", session="x")), ly_do="reviewer")
++    _kv_do(c, _kv_l1(reviewer="openai/gpt-5"), ly_do="reviewer")
++
++
++def _kv_truong(c):
++    _kv_do(c, _kv_l1(schema="verdict_lop.v2"), ly_do="schema")
++    _kv_do(c, _kv_l1(packet_id="-KN"), ly_do="packet_id")
++    _kv_do(c, _kv_l1(loai="code"), ly_do="loai")
++    _kv_do(c, _kv_l1(loai=["ma"]), ly_do="loai")
++    _kv_do(c, _kv_l1(luot=True), ly_do="luot")
++    _kv_do(c, _kv_l1(luot=0), ly_do="luot")
++    _kv_do(c, _kv_l1(doi_tuong="a" * 64), ly_do="doi_tuong")
++    _kv_do(c, _kv_l1(loai="ke_hoach"), ly_do="doi_tuong")
++    _kv_do(c, _kv_l1(luc="2026-02-30T10:00:00Z"), ly_do="luc")
++    _kv_do(c, _kv_l1(luc="2026-12-11T10:00:00+00:00"), ly_do="luc")
++    _kv_do(c, _kv_l1(nguon=""), ly_do="nguon")
++    d = _kv_l1(); d["thua"] = 1
++    _kv_do(c, d, ly_do="tập khoá")
++    d = _kv_l1(); d["findings"][0]["muc"] = "P4"
++    _kv_do(c, d, ly_do="findings")
++    d = _kv_l1(); d["findings"][0]["class_slug"] = "Lop_A"
++    _kv_do(c, d, ly_do="findings")
++    d = _kv_l1(); d["findings"][2]["id"] = "F1"
++    _kv_do(c, d, ly_do="id trùng")
++
++
++def _kv_bang_lop(c):
++    d = _kv_l1(); d["bang_lop"][0]["finding_ids"] = ["F1"]
++    _kv_do(c, d, ly_do="finding_ids")
++    d = _kv_l1(); d["bang_lop"][0]["muc_cao_nhat_con_mo"] = "P2"
++    _kv_do(c, d, ly_do="mức cao nhất")
++    d = _kv_l1(); d["bang_lop"].pop()
++    _kv_do(c, d, ly_do="tập lớp")
++    d = _kv_l1(); d["bang_lop"].append(dict(d["bang_lop"][1]))
++    _kv_do(c, d, ly_do="tập lớp")
++    # lớp mở ở lượt trước phải còn dòng (đóng) ở lượt này
++    d = _kv_l2(); d["bang_lop"].pop()
++    _kv_do(c, d, _kv_l1(), ly_do="tập lớp")
++    d = _kv_l2(); d["bang_lop"][1]["trang_thai"] = "mo"
++    _kv_do(c, d, _kv_l1(), ly_do="dong")
++
++
++def _kv_doi_chieu(c):
++    d = _kv_l2(); d["doi_chieu"].pop()
++    _kv_do(c, d, _kv_l1(), ly_do="phủ")
++    d = _kv_l2(); d["doi_chieu"].append(dict(d["doi_chieu"][0]))
++    _kv_do(c, d, _kv_l1(), ly_do="trùng")
++    d = _kv_l2(); d["doi_chieu"][1]["class_slug"] = "lop-a"; d["bang_lop"].pop()
++    _kv_do(c, d, _kv_l1(), ly_do="class_slug")
++    d = _kv_l2(); d["doi_chieu"][0]["nhan"] = "VA HO"
++    _kv_do(c, d, _kv_l1(), ly_do="nhan")
++    d = _kv_l2(); d["doi_chieu"][0]["bang_chung"] = ""
++    _kv_do(c, d, _kv_l1(), ly_do="bang_chung")
++    # finding chưa vá thật phải được mang sang cùng id, cùng lớp
++    _kv_do(c, _kv_l2(findings=[dict(id="F1b", class_slug="lop-a", muc="P2")],
++                     bang_lop=[dict(class_slug="lop-a", finding_ids=["F1b"], trang_thai="mo", muc_cao_nhat_con_mo="P2"),
++                               dict(class_slug="lop-b", finding_ids=[], trang_thai="dong", muc_cao_nhat_con_mo=None)]),
++           _kv_l1(), ly_do="mang sang")
++
++
++def _kv_khop_luot(c):
++    _kv_do(c, _kv_l3(), _kv_l1(), ly_do="lượt 2")
++    _kv_do(c, _kv_l2(), _kv_l1(packet_id="KN-1A2"), ly_do="packet_id/loai")
++    _kv_do(c, _kv_l2(loai="dac_ta", doi_tuong="b" * 64), _kv_l1(), ly_do="packet_id/loai")
++    _kv_do(c, _kv_l2(luc="2026-12-11T10:00:00Z"), _kv_l1(), ly_do="sớm hơn")
++    _kv_do(c, _kv_l2(), _kv_l1(ket_luan="approve"), ly_do="truoc: approve")
++    _kv_do(c, _kv_l2(), _kv_l1(reviewer=dict(provider="", model_family="x")), ly_do="truoc.reviewer")
++    d = _kv_l1(); d["doi_chieu"] = [dict(finding_id_truoc="F0", class_slug="lop-a", nhan="CHƯA VÁ", bang_chung="x")]
++    _kv_do(c, _kv_l2(), d, ly_do="luot 1")
++
++
++def _kv_tep_loi(c):
++    _kv_do(c, b"{not json", ly_do="KHÔNG ĐO ĐƯỢC")
++    _kv_do(c, "\ufeff" + json.dumps(_kv_l1()), ly_do="KHÔNG ĐO ĐƯỢC")
++    _kv_do(c, json.dumps(_kv_l1()).encode("utf-16"), ly_do="KHÔNG ĐO ĐƯỢC")
++    _kv_do(c, json.dumps(_kv_l1())[:-1] + ', "luot": 1}', ly_do="khoá trùng")
++    _kv_do(c, json.dumps(_kv_l1()).replace('"luot": 1', '"luot": NaN'), ly_do="NaN")
++    _kv_do(c, json.dumps(_kv_l1()).replace('"luot": 1', '"luot": 1e999'), ly_do="luot")
++    _kv_do(c, json.dumps(_kv_l1()).replace('"luot": 1', '"luot": 1.0'), ly_do="luot")
++    _kv_do(c, "[]", ly_do="tập khoá")
++    rc, o, e = run(c.script, ["kiem-verdict", c.tmp / "khong-co.json"], c.sd())
++    assert rc == 12 and "KHÔNG ĐO ĐƯỢC".encode() in e, (rc, o, e)
++    rc, o, e = run(c.script, ["kiem-verdict", c.tmp / "khong-co.json", "--truoc", c.tmp / "khong-co.json"], c.sd())
++    assert rc == 12, (rc, o, e)
++    f = c.tmp / "kv-l2.json"; f.write_text(json.dumps(_kv_l2()), encoding="utf-8")
++    rc, o, e = run(c.script, ["kiem-verdict", f, "--truoc", c.tmp / "khong-co.json"], c.sd())
++    assert rc == 12 and "KHÔNG ĐO ĐƯỢC".encode() in e, (rc, o, e)
++
++
++def _kv_va_ho_gia(c):
++    """Lượt 3: tiền nhiệm lượt 2 có dòng `VÁ HỜ` cho F1 nhưng thiếu F1 trong `findings` của chính nó; phần còn lại hợp lệ."""
++    l2 = _kv_ban(2, [("G1", "lop-c", "P2")],
++                 [("lop-a", [], None), ("lop-b", [], None), ("lop-c", ["G1"], "P2")],
++                 [("F1", "lop-a", "VÁ HỜ"), ("F2", "lop-b", "ĐÃ VÁ THẬT"), ("F3", "lop-a", "ĐÃ VÁ THẬT")])
++    l3 = _kv_ban(3, [], [("lop-c", [], None)], [("G1", "lop-c", "ĐÃ VÁ THẬT")], ket_luan="approve")
++    _kv_do(c, l3, l2, ly_do="truoc.doi_chieu: F1")
++    l2["doi_chieu"][0]["nhan"] = "ĐÃ VÁ THẬT"   # đối chứng: sửa đúng một yếu tố ⇒ xanh
++    _kv_xanh(c, l3, l2)
++
++
++def _kv_lop_dong_du(c):
++    """Lượt 3: tiền nhiệm lượt 2 có hàng đóng `lop-du` không có trong `findings` lẫn `doi_chieu` của nó; phần còn lại hợp lệ."""
++    l2 = _kv_l2()
++    l2["bang_lop"].append(dict(class_slug="lop-du", finding_ids=[], trang_thai="dong", muc_cao_nhat_con_mo=None))
++    _kv_do(c, _kv_l3(), l2, ly_do="truoc.bang_lop")
++    _kv_xanh(c, _kv_l3(), _kv_l2())
++
++
++CASES += [("kv1687_hop_le", _kv_hop_le), ("kv1687_ket_luan", _kv_ket_luan), ("kv1687_thieu_truoc", _kv_thieu_truoc),
++          ("kv1687_reviewer", _kv_reviewer), ("kv1687_truong", _kv_truong), ("kv1687_bang_lop", _kv_bang_lop),
++          ("kv1687_doi_chieu", _kv_doi_chieu), ("kv1687_khop_luot", _kv_khop_luot), ("kv1687_tep_loi", _kv_tep_loi),
++          ("kv1687_va_ho_gia", _kv_va_ho_gia), ("kv1687_lop_dong_du", _kv_lop_dong_du)]
++MUTANTS.update({
++    "kv1687_bo_dang_ky": ('q = sub.add_parser("kiem-verdict",', 'q = sub.add_parser("kiem-verdict-x",',
++                          ["kv1687_hop_le", "kv1687_thieu_truoc"]),
++    "kv1687_bo_mang_sang_truoc": ('            if truoc["luot"] >= 2:  # nội tại', '            if False:  # nội tại', ["kv1687_va_ho_gia"]),
++    "kv1687_tap_lop_chi_chua": ('if len(set(slugs)) != len(slugs) or set(slugs) != can:', 'if len(set(slugs)) != len(slugs) or not can <= set(slugs):',
++                                ["kv1687_lop_dong_du"]),
++    "kv1687_bo_mang_sang_hien": ('            _kv_mang_sang(hien, "hien_tai", hien["findings"])', '            pass', ["kv1687_doi_chieu"]),
++    "kv1687_bo_thieu_truoc": ('            if a.truoc is None:\n                raise _KvLoi(', '            if False:\n                raise _KvLoi(',
++                              ["kv1687_thieu_truoc"]),
++    "kv1687_approve_moi_muc": ('if d["ket_luan"] == "approve" and any(m != "P3" for m in mo):', 'if False:', ["kv1687_ket_luan"]),
++    "kv1687_reviewer_rong": ('if not all(_kv_chuoi(d["reviewer"][k]) for k in ("provider", "model_family")):', 'if False:', ["kv1687_reviewer"]),
++})
++
++
+ if __name__ == "__main__":
+     sys.exit(main())

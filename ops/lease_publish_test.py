@@ -15802,7 +15802,8 @@ def _fx_san(s, mod, dao_thu_tu=False):
     _fx_g(R, "config", "maintenance.auto", "false"); _fx_g(R, "config", "gc.auto", "0")
     (R / "a.txt").write_text("a\n", encoding="utf-8")
     _fx_g(R, "add", "-A"); _fx_g(R, "commit", "-qm", "c0")
-    bang(_fx_g(R, "log", "-1", "--format=%aI %cI") == f"{_FX_MOC} {_FX_MOC}",
+    _moc = int(datetime.fromisoformat(_FX_MOC).timestamp())   # so EPOCH: `%aI` in `Z` từ git 2.45, `+00:00` ở bản cũ
+    bang(_fx_g(R, "log", "-1", "--format=%at %ct") == f"{_moc} {_moc}",
          "fixture phải GHIM thời điểm commit — OID không được phụ thuộc đồng hồ lúc dựng")
     o = _fx_g(R, "rev-parse", "HEAD")
     dat = ["refs/heads/chi-local", "refs/remotes/origin/master", "refs/remotes/khac/master",

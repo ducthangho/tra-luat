@@ -1,0 +1,31 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "ma",
+ "luot": 3,
+ "doi_tuong": "4d6cee9b7a9d5c90793df6b75c26d606b5bfd391",
+ "luc": "2026-12-18T17:39:32Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/ma-luot3/VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "spec-adr-mismatch-extra",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "spec-adr-mismatch-extra",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-A/review/ma-luot3/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  }
+ ]
+}

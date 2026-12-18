@@ -1,0 +1,63 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "32a796e64d6dc0b665954c3579404c9fd1980fae",
+ "luc": "2026-12-18T17:35:57Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/ma-luot2/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F02",
+   "class_slug": "spec-adr-mismatch-extra",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "spec-adr-mismatch-extra",
+   "finding_ids": [
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "spec-adr-mismatch-looser",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "protocol-adr-contradiction",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "spec-adr-mismatch-looser",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-A/review/ma-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "spec-adr-mismatch-extra",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "xem ops/specs/DON-RAC-A/review/ma-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "protocol-adr-contradiction",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-A/review/ma-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  }
+ ]
+}

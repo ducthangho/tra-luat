@@ -1,0 +1,58 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "ma",
+ "luot": 1,
+ "doi_tuong": "f98d6308f8093f94f5b550093513ffc3f7a42b77",
+ "luc": "2026-12-18T17:30:35Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/ma-luot1/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "spec-adr-mismatch-looser",
+   "muc": "P1"
+  },
+  {
+   "id": "F02",
+   "class_slug": "spec-adr-mismatch-extra",
+   "muc": "P2"
+  },
+  {
+   "id": "F03",
+   "class_slug": "protocol-adr-contradiction",
+   "muc": "P1"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "spec-adr-mismatch-looser",
+   "finding_ids": [
+    "F01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "spec-adr-mismatch-extra",
+   "finding_ids": [
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "protocol-adr-contradiction",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  }
+ ],
+ "doi_chieu": []
+}

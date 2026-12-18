@@ -1,0 +1,15 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho packet DON-RAC-A (Issue #1507, Mission #1506) của kho tra-luat — packet CHỈ TÀI LIỆU (ADR mới và sửa ADR, protocol). Lượt review MÃ THỨ 3 (offline trước push, ADR-0060 M12).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-a-ma3, checkout đúng commit ứng viên 4d6cee9b7a9d5c90793df6b75c26d606b5bfd391. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-a-ma3. Tệp bạn viết đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3.
+Điểm bắt đầu thi công: master 0e9cd05e9ce58e75586f6115bbd7b3ed99787000 (có ở refs/remotes/origin/master-moi). Diff: 'git diff 0e9cd05e9ce58e75586f6115bbd7b3ed99787000..HEAD' (sáu tệp).
+Đặc tả đóng băng: ops/specs/wp1507-r2.md (sha256 0fa316ab…). Lịch sử có một merge '-s ours' nối nhánh nháp r1 cũ để đẩy không ép; nội dung r1 không còn trong cây.
+Script nghiệm thu N3–N7 và đột biến của executor: /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3/nghiem_thu_a.py, /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3/db_a.py (chạy: 'python3 /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3/nghiem_thu_a.py .' trong bản sao; 'python3 /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3/db_a.py /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3' cần sửa đường dẫn hoặc chạy từ bản sao).
+
+Áp ADR-0060 và ADR-0068. Mỗi finding một class_slug khớp ^[a-z0-9]+(-[a-z0-9]+)*$; quét cả lớp; luôn kèm bảng lớp. Mức P0–P3; approve chỉ khi 0 P0, P1, P2 mở.
+Bắt buộc, mỗi mục kèm lệnh + output thật:
+1. Đối chiếu từng D1–D13 của ADR-0070 với đặc tả §3 (đủ ý, không lỏng hơn, không thêm luật ngoài đặc tả); đối chiếu mục tiêu 2–6 với sửa ở ADR-0060, ADR-0067, protocol.
+2. Tìm chỗ văn bản mới mâu thuẫn với phần còn lại của ADR-0060, ADR-0067, ADR-0028, ADR-0057..0059, protocol (đặc biệt §4 câu '/packet preserve' vừa bỏ, §13.1, §20, và các nội dung #1719 mới land), và với cổng kiem-dong-wp hiện có (.claude/dev/packet_loop.py cmd_kiem_dong_wp: trường lease_cuoi).
+3. Chạy adr-song, doctrine-scan ('python .claude/dev/packet_loop.py adr-song --root .', '... doctrine-scan --root .'), doc-claims-check ('python scripts/tl.py doc-claims-check --strict --json' sau 'git config core.abbrev 7'), nghiem_thu_a.py; tự viết thêm đột biến nếu thấy tiêu chí nào mù.
+4. Kiểm 'git diff --numstat 0e9cd05e9ce58e75586f6115bbd7b3ed99787000..HEAD' đúng sáu đường dẫn và ≤ 450 dòng thêm.
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-a-ma3/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; từng finding (id F01…, class_slug, mức, vị trí, mô tả, bằng chứng, đề xuất sửa); 'Phép đo đã chạy'. Viết tiếng Việt.
+Lượt 2 (trên 32a796e64d6dc0b665954c3579404c9fd1980fae): verdict /tmp/claude-0/s/998420149264/scratchpad/A-MA-VERDICT-l2.md, request_changes, còn F02 (spec-adr-mismatch-extra). Diff từ lượt 2: 'git diff 32a796e64d6dc0b665954c3579404c9fd1980fae HEAD'.
+Mục ĐỐI CHIẾU LƯỢT TRƯỚC xếp F02 vào đúng một nhãn CHƯA VÁ, VÁ HỜ, VÁ SINH LỖI MỚI, ĐÃ VÁ THẬT kèm bằng chứng; giữ slug cũ; finding mới đánh từ F04. Lớp spec-adr-mismatch-extra đã xuất hiện hai lượt: quét kỹ cả tệp ADR-0070 và các sửa khác xem còn câu nào ngoài đặc tả. Rồi review lại toàn bộ.

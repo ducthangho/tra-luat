@@ -1,0 +1,31 @@
+{
+ "argv": [
+  "bash",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/chay_luot.sh",
+  "review",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/ws",
+  "12c10b6edee5c5359e65ce4d15d37864b2bf368d",
+  "agent/wp1769-r2-g1-fable",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/prompt.md",
+  "4c069d78832cb90047518a5052130837514572ab0818ce83f200502cd7e52d3a",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/runs",
+  "wp1769-ma-1-claude",
+  "claude-opus-5-5",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1",
+  "110"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T13:16:00.825337+00:00",
+ "utc_cuoi": "2026-12-18T13:26:49.818592+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/chay_luot.sh": "e1b7cf3df1d6870c1ee1d5a7d25e0755310f47bd4787072272fc1b6355531833",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/trust2.py": "c409c63a57cf48e6d9bea2026fa3d71bb44d8f5af4cdf3ee6147e47305a7d756",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/kiem_env.py": "8eb37f14686a372c352484857ac134764a5def628b6db65a33fc917e54c52f18",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/prompt.md": "4c069d78832cb90047518a5052130837514572ab0818ce83f200502cd7e52d3a",
+  "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/hoso/MANIFEST.sha256": "09226630c3e7ae04d4038b8cdadea0fed7bf543741d3be5d94e8bc5b947bf9e7"
+ },
+ "stdout_sha256": "6bd76466d0f4b5685941cfe0f5a01c8f9329fd33e2a6102e140b21758698d94d",
+ "stdout_byte": 936,
+ "stderr_sha256": "25d64206af2062ee471d843ea34d084f7fb6ba09824aff0d93ab288c8dd47878"
+}

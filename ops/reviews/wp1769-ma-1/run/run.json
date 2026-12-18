@@ -1,0 +1,93 @@
+{
+  "version": "1.6.2",
+  "run_id": "9e985b43f17748c5a64fb27d1ca3a481",
+  "short_id": "9e985b43",
+  "ten": "wp1769-ma-1-claude",
+  "lenh": {
+    "chuong_trinh": "env",
+    "so_doi_so": 43,
+    "van_tay": "093adaca4d6ab1da"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-18T13:16:02.436557+00:00",
+  "ket_thuc_utc": "2026-12-18T13:26:49.761301+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 1441,
+  "khoa_danh_tinh": "linux:621506",
+  "workspace": "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/ws",
+  "head": "12c10b6edee5c5359e65ce4d15d37864b2bf368d",
+  "ref": "agent/wp1769-r2-g1-fable",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "4c069d78832cb90047518a5052130837514572ab0818ce83f200502cd7e52d3a",
+  "deadline_utc": "2026-12-18T15:06:02+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=340B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "Claude trust=true"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "886e5fa8be716b03eeda48856e0f04493f2969fc148fb7812594ffac647fa050",
+  "thuc_thi_duong_dan": "/usr/bin/env",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [
+    "/usr/bin/env"
+  ],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "b398b20b5933b84443dfdfccd4561d56cd7edf6c5f7b3d12d868317e5873e7a8",
+  "snapshot_sau_sha256": "b398b20b5933b84443dfdfccd4561d56cd7edf6c5f7b3d12d868317e5873e7a8",
+  "snapshot_so_muc": {
+    "truoc": 21662,
+    "sau": 21662
+  },
+  "tep_doi_tong": 0,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [],
+  "snapshot_ket_qua": "sach",
+  "snapshot_ly_do": null,
+  "checkpoint_sha256": "40e0e32e3641ee87511a32b0cafd3370890e6cef7df03f4a55480146e167a849",
+  "prompt_ban_chup": "/tmp/claude-0/s/348471248706/scratchpad/rvma1769-1/runs/9e985b43/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.002,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 647.325,
+  "log_bam_luc_utc": "2026-12-18T13:26:49.763617+00:00",
+  "stdout_byte": 20106,
+  "stdout_sha256": "30c3af09a22b48743e8fafbd7489c2212abd811fa0de1a9ec48c3481fd80b002",
+  "stderr_byte": 73,
+  "stderr_sha256": "25d64206af2062ee471d843ea34d084f7fb6ba09824aff0d93ab288c8dd47878"
+}

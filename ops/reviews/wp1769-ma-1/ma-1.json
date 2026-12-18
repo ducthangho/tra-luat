@@ -1,0 +1,84 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1769",
+ "loai": "ma",
+ "luot": 1,
+ "doi_tuong": "12c10b6edee5c5359e65ce4d15d37864b2bf368d",
+ "luc": "2026-12-18T13:26:49Z",
+ "reviewer": {
+  "provider": "claude",
+  "model_family": "claude"
+ },
+ "nguon": "verdict gốc Claude Code review mã lượt 1 wp1769, Common Launch run 9e985b43, model claude-opus-5-5, stdout SHA-256 30c3af09a22b48743e8fafbd7489c2212abd811fa0de1a9ec48c3481fd80b002",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F1",
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "muc": "P2"
+  },
+  {
+   "id": "F2",
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "muc": "P2"
+  },
+  {
+   "id": "F3",
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "muc": "P2"
+  },
+  {
+   "id": "F4",
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "muc": "P3"
+  },
+  {
+   "id": "F5",
+   "class_slug": "bien-the-fixture-lech-chu",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "finding_ids": [
+    "F1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "finding_ids": [
+    "F2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "finding_ids": [
+    "F3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "finding_ids": [
+    "F4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "bien-the-fixture-lech-chu",
+   "finding_ids": [
+    "F5"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

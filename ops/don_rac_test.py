@@ -130,7 +130,8 @@ os.execv(THAT, [THAT, *a])
 
 
 def g(cay, *a, nhap=None):
-    r = subprocess.run([GIT_THAT, "-C", str(cay), *map(str, a)], capture_output=True, input=nhap)
+    r = subprocess.run([GIT_THAT, "-C", str(cay), *map(str, a)], capture_output=True, input=nhap,
+                       env=dict(os.environ, **ENV_GIT))   # runner CI không có danh tính git (CI #1783)
     if r.returncode:
         raise RuntimeError(f"git {a}: {r.stderr.decode()}")
     return r.stdout.decode().strip()

@@ -137,7 +137,9 @@ draft; lượt connector tự động khi bỏ draft trên cùng SHA không mở
 phải đề xuất merge; câu "sẵn sàng merge" vẫn cấm.
 
 **M7 — Một lần duyệt.** Chủ kho duyệt một lần, neo SHA H. Lần duyệt ấy bao gồm: merge, thu bằng chứng hậu merge,
-ghi sổ, nhả lease, đóng WP. Hậu kiểm thất bại ⇒ không `landed`, không đóng WP. Agent không tự duyệt.
+ghi sổ, dọn hai đợt quanh việc nhả lease theo `ADR-0070` (đợt 1, nhả lease, đợt 2), rồi đóng WP. Đóng WP cần biên nhận
+dọn `ADR-0070` D10 (comment riêng, đăng SAU bản ghi M8 và trỏ nó); dọn không chặn `landed`. Hậu kiểm thất bại ⇒ không
+`landed`, không đóng WP. Agent không tự duyệt.
 
 **M8 — Sổ sách.** Ghi sổ hoàn tất là một bản ghi có cấu trúc đăng lên Issue của WP và đọc lại khớp. Trường tối thiểu:
 
@@ -148,10 +150,10 @@ ghi sổ, nhả lease, đóng WP. Hậu kiểm thất bại ⇒ không `landed`,
 - lần duyệt của chủ kho;
 - merge M, các cha, tree(M), CI master;
 - nghiệm thu từng mục;
-- nhả lease.
+- lease cuối (`lease_cuoi`); việc nhả ghi ở biên nhận `ADR-0070` D10, vì bản ghi này đăng trước đợt 1 và trước nhả lease.
 
 Bản ghi ấy là **điểm cuối**: không review bằng model, không mở PR, không chạy Windows cho nó. Sửa thì đăng bản ghi
-mới trỏ bản cũ.
+mới trỏ bản cũ. Bản ghi dẫn hiện vật bằng permalink SHA, không bằng tên nhánh (`ADR-0070` D5 mục 8).
 
 **Làn lưu trữ.** Phần lưu Git đi qua một PR lưu trữ mỗi tuần. PR ấy chỉ chứa bản ghi thụ động trong `ops/reviews/**`
 và `ops/land/**`; không chứa `ops/leases/**` hay `ops/specs/**`. Nó không cross-review bằng model, không chạy Windows,

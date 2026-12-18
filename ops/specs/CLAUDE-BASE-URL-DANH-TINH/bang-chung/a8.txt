@@ -1,0 +1,6 @@
+VE CHINH: DAT (so doan khop=1, khong co --agent deepseek=True)
+DOT BIEN ngat_dong_lai_giu_chu (phai DAT): DAT -> dung mau (so doan khop=1, khong co --agent deepseek=True)
+DOT BIEN doi_mot_tu (phai DO): DO -> dung mau (so doan khop=0, khong co --agent deepseek=True)
+DOT BIEN tach_doan_lam_hai (phai DO): DO -> dung mau (so doan khop=0, khong co --agent deepseek=True)
+DOT BIEN them_agent_deepseek (phai DO): DO -> dung mau (so doan khop=1, khong co --agent deepseek=False)
+doan chuan (dau): Chốt danh tính ... (116 tu)

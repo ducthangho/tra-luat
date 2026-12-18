@@ -1,0 +1,18 @@
+  r1774_bo_chot                OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_ten_thay_suy_ra        OK  giet 2/2: r1774_chan_base_url_sai_dang, r1774_shim_va_vo_shell
+  r1774_rong_la_vang           OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_bo_ascii               OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_duong_dan_bat_ky       OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_cho_http               OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_cong_bat_ky            OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_dung_urlsplit          OK  giet 1/1: r1774_chan_base_url_sai_dang
+  r1774_phan_biet_hoa_thuong   OK  giet 1/1: r1774_cho_qua_dang_dung
+  r1774_chan_moi_khoa          OK  giet 1/1: r1774_cho_qua_dang_dung
+  r1774_tb_bo_go_sua           OK  giet 1/1: r1774_thong_bao_dung_chuoi
+  r1774_tb_bo_agent_khong      OK  giet 1/1: r1774_thong_bao_dung_chuoi
+  r1774_tb_bo_dang_cho_phep    OK  giet 1/1: r1774_thong_bao_dung_chuoi
+  r1774_tb_in_gia_tri          OK  giet 1/1: r1774_thong_bao_dung_chuoi
+  r1774_chot_ca_khong_ten_claude OK  giet 1/1: r1774_khong_va_codex_khong_bi_chot
+  r1774_chot_ca_codex          OK  giet 1/1: r1774_khong_va_codex_khong_bi_chot
+  r1774_chi_chot_khi_truyen_env OK  giet 1/1: r1774_chot_o_moi_noi_goi
+rc (0, 0)

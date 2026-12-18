@@ -1,0 +1,294 @@
+From b3c1367f8f149fa8a19eafa4f07b71cb3807d2ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 17:25:48 +0000
+Subject: [PATCH] =?UTF-8?q?launcher:=20ch=E1=BA=B7n=20ghi=20nh=E1=BA=A7m?=
+ =?UTF-8?q?=20anthropic=5Fclaude=20khi=20ANTHROPIC=5FBASE=5FURL=20sai=20d?=
+ =?UTF-8?q?=E1=BA=A1ng=20(#1774)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Lượt agent claude (khai hay suy từ tên lệnh) chỉ được ghi anthropic_claude
+khi ANTHROPIC_BASE_URL của tiến trình con vắng, hoặc khớp nguyên văn danh
+sách cho phép https://api.anthropic.com[:443][/] (không phân biệt hoa
+thường, re.ASCII). Không dùng bộ phân tích URL: urlsplit và URL của Node đọc
+khác nhau chuỗi có dấu gạch ngược và @. Thông báo cố định, không in giá trị.
+
+Đo trên cây này: launcher_test 469/469 cả khi có lẫn vắng biến DeepSeek ở
+môi trường ngoài (bỏ qua 2 ca chỉ chạy Windows); 17/17 đột biến r1774_ giết
+đúng ca đích; A8 tài liệu khớp nguyên văn đặc tả.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015GtxraFkPSaDHtQF83oYdM
+---
+ .claude/dev/launcher.py      |  15 ++-
+ .claude/dev/launcher_test.py | 180 +++++++++++++++++++++++++++++++++++
+ docs/GOI_AGENT_DA_NEN.md     |   7 ++
+ 3 files changed, 201 insertions(+), 1 deletion(-)
+
+diff --git a/.claude/dev/launcher.py b/.claude/dev/launcher.py
+index edf7d46..7e170f4 100644
+--- a/.claude/dev/launcher.py
++++ b/.claude/dev/launcher.py
+@@ -210,6 +210,14 @@ HAU_TO_SHIM = (".exe", ".cmd", ".bat", ".ps1")
+ VO_SHELL = ("bash", "sh", "dash", "zsh", "ksh", "cmd", "powershell", "pwsh", "env", "wsl")
+ _PROBE_AGENT = {"claude": ("claude_trust",), "codex": (), "khong": ()}
+ _PROVIDER_AGENT = {"claude": "anthropic_claude", "codex": "openai_codex"}
++# #1774 (CLAUDE-BASE-URL-DANH-TINH): lượt agent `claude` chỉ được ghi `anthropic_claude` khi `ANTHROPIC_BASE_URL`
++# của tiến trình con VẮNG hoặc đúng dạng dưới. DANH SÁCH CHO PHÉP nguyên văn, không bộ phân tích URL: `urlsplit` của
++# Python và `URL` của Node (thứ Claude Code dùng) đọc `\` + `@` khác nhau, nên so host sau khi phân tích là lỗ.
++# `re.ASCII` là bắt buộc: thiếu nó `IGNORECASE` gộp U+017F vào `s` và `httpſ://api.anthropic.com` khớp.
++_DANG_BASE_URL_ANTHROPIC = re.compile(r"https://api\.anthropic\.com(?::443)?/?", re.IGNORECASE | re.ASCII)
++_CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep https://api.anthropic.com[:443][/] "
++                  "(gia tri khong in ra): luot nay khong chung minh duoc do Anthropic phuc vu; go hoac sua bien, "
++                  "hoac khai --agent khong neu luot khong can danh tinh Anthropic")
+ 
+ 
+ def _ten_lenh_chuan(lenh0) -> str:
+@@ -236,7 +244,7 @@ def _kiem_bang_transport(bang=_TRANSPORT_CONTRACTS) -> dict:
+     return theo_lenh
+ 
+ 
+-def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
++def _quyet_dinh_agent(lenh: list[str], agent: str | None = None, env=None) -> dict:
+     """MỘT nguồn sự thật cho agent của lượt: bộ probe VÀ định danh ghi vào `run.json` đều lấy từ đây.
+ 
+     `--agent` thắng suy luận từ tên. Không khai: tên chuẩn hoá là `claude`/`codex` ⇒ agent ấy; là
+@@ -255,6 +263,11 @@ def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
+                    "them --agent claude|codex; neu luot nay khong chay agent thi khai --agent khong")
+     else:
+         suy_ra = "khong"
++    env = os.environ if env is None else env
++    # Khoá CÓ MẶT mà rỗng vẫn là có mặt: không gộp với vắng. Giá trị không in ra (có thể mang userinfo).
++    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env and not _DANG_BASE_URL_ANTHROPIC.fullmatch(
++            env["ANTHROPIC_BASE_URL"]):
++        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)
+     provider = _PROVIDER_AGENT.get(suy_ra)
+     contract = next((c for c in theo_lenh.values() if c["provider"] == provider), None) if provider else (
+         theo_lenh[ten] if ten in theo_lenh and theo_lenh[ten]["provider"] not in _PROVIDER_AGENT.values()
+diff --git a/.claude/dev/launcher_test.py b/.claude/dev/launcher_test.py
+index d176e4d..8b2c7bf 100644
+--- a/.claude/dev/launcher_test.py
++++ b/.claude/dev/launcher_test.py
+@@ -47,6 +47,7 @@ LA_WINDOWS = platform.system() == "Windows"
+ # credential THẬT — tức bộ test đã đem credential thật đi materialize. Ca nào cần biến thì
+ # tự đặt tường minh (patch.dict / env=…), không ca nào được thừa hưởng từ phiên.
+ os.environ.pop("CODEX_AUTH_JSON", None)
++os.environ.pop("ANTHROPIC_BASE_URL", None)   # #1774 A7: bộ ca không phụ thuộc biến của máy chạy
+ 
+ MA_OK, MA_THAM_SO, MA_GIT, MA_HEAD, MA_REF = 0, 2, 3, 4, 5
+ MA_BAN, MA_PROMPT, MA_HAN, MA_VA_CHAM, MA_DANH_TINH, MA_QUA_HAN = 6, 7, 8, 9, 10, 124
+@@ -15360,6 +15361,155 @@ def r1499_phan_loai_agy_theo_argv0():
+         bang(route(ten) == mong, f"route {ten!r} phai giu {mong}")
+ 
+ 
++# --------------------------------------------- #1774: chốt danh tính ANTHROPIC_BASE_URL (CLAUDE-BASE-URL-DANH-TINH r1)
++
++# Chép TAY từ đặc tả §7.1c — không lấy hằng của launcher, kẻo ca tự lấy đáp án từ mã đang thử.
++_R1774_THONG_BAO = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep https://api.anthropic.com[:443][/] "
++                    "(gia tri khong in ra): luot nay khong chung minh duoc do Anthropic phuc vu; go hoac sua bien, "
++                    "hoac khai --agent khong neu luot khong can danh tinh Anthropic")
++_R1774_SAI = ("https://api.deepseek.com/anthropic", "https://api.anthropic.com.evil.example", "https://xapi.anthropic.com",
++              "https://evil.example/api.anthropic.com", "api.anthropic.com", "", "  ", "http://api.anthropic.com",
++              "//api.anthropic.com", "https://api.anthropic.com:8443", "https://api.anthropic.com:badport",
++              "https://user:pass@api.anthropic.com", "https://api.deepseek.com\\@api.anthropic.com",
++              "https://api.anthropic.com\t", "https://api.anthropic.com\n", "https://api.anthropic.com/v1",
++              "http\u017f://api.anthropic.com")
++_R1774_DUNG = (None, "https://api.anthropic.com", "HTTPS://API.ANTHROPIC.COM/", "https://api.anthropic.com:443",
++               "https://api.anthropic.com:443/")
++_R1774_DS = {"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic"}
++_R1774_BO = ("provider", "execution_surface", "transport")
++
++
++def _r1774_chay(m, s, nhanh, gia_tri, ten, agent=None, bo_qua=None):
++    """`main run` TRONG tiến trình. nhanh "N": lệnh `claude` giả không khai; "K": `--agent claude` + trình Python.
++    `gia_tri` None = khoá vắng. Trả (rc, run.json|None, số lần gọi _probe_spawn, số lần gọi _phong, con đã chạy,
++    run-root có mục nào)."""
++    from unittest.mock import patch
++    repo = s / "repo"
++    if not repo.exists():
++        tao_repo(s)
++    claude = s / ("claude.exe" if LA_WINDOWS else "claude")
++    if not claude.exists():
++        tao_claude_gia(s)
++    rr, dau, goi = s / f"runs-{ten}", s / f"dau-{ten}", {"spawn": 0, "phong": 0}
++    spawn, phong = m._probe_spawn, m._phong
++
++    def dem(k, f):
++        def g(*a, **kw):
++            goi[k] += 1
++            return f(*a, **kw)
++        return g
++
++    argv = ["run", "--workspace", str(repo), "--run-root", str(rr)]
++    argv += ["--bo-qua-probe", bo_qua] if bo_qua else []
++    if nhanh == "K":
++        argv += ["--agent", "claude", "--", PY]
++    else:
++        argv += (["--agent", agent] if agent else []) + ["--", str(claude)]
++    argv += ["-c", f"open({str(dau)!r},'w').write('x')"]
++    with patch.dict(os.environ), patch.object(m, "_probe_spawn", dem("spawn", spawn)), \
++            patch.object(m, "_phong", dem("phong", phong)), \
++            patch.object(m, "_probe_trust_claude", lambda *a, **k: {"trang_thai": "DAT", "chi_tiet": "gia"}):
++        os.environ.pop("ANTHROPIC_BASE_URL", None)
++        if gia_tri is not None:
++            os.environ["ANTHROPIC_BASE_URL"] = gia_tri
++        rc = m.main(argv)
++    so = next(rr.glob("*/run.json"), None) if rr.exists() else None
++    return (rc, json.loads(so.read_text(encoding="utf-8")) if so else None, goi["spawn"], goi["phong"],
++            dau.exists(), rr.exists() and any(rr.iterdir()))
++
++
++@ca
++def r1774_chan_base_url_sai_dang():
++    """A1: hai nhánh (suy tên `claude`; khai `--agent claude` với lệnh không tên `claude`), mọi giá trị sai dạng ⇒
++    mã 2, 0 lần gọi tệp thực thi, con không chạy, không thư mục lượt — kể cả có --bo-qua-probe."""
++    m = _tai_launcher_thu()
++    with San() as s:
++        for nhanh in ("N", "K"):
++            for i, v in enumerate(_R1774_SAI):
++                kq = _r1774_chay(m, s, nhanh, v, f"{nhanh}{i}")
++                bang(kq[0] == MA_THAM_SO and kq[2:] == (0, 0, False, False),
++                     f"{nhanh} {v!r}: rc={kq[0]} spawn={kq[2]} phong={kq[3]} con={kq[4]} thu_muc={kq[5]}")
++            kq = _r1774_chay(m, s, nhanh, _R1774_SAI[0], f"{nhanh}bq", bo_qua="r1774: thu bo qua probe")
++            bang(kq[0] == MA_THAM_SO and kq[2:] == (0, 0, False, False), f"{nhanh} --bo-qua-probe: {kq[0]} {kq[2:]}")
++
++
++@ca
++def r1774_cho_qua_dang_dung():
++    """A2: khoá vắng hoặc đúng dạng (mọi hoa thường, :443, một / cuối) ⇒ rc 0, con chạy, run.json anthropic_claude."""
++    m = _tai_launcher_thu()
++    with San() as s:
++        for nhanh in ("N", "K"):
++            for i, v in enumerate(_R1774_DUNG):
++                kq = _r1774_chay(m, s, nhanh, v, f"{nhanh}{i}")
++                bo = tuple((kq[1] or {}).get(k) for k in _R1774_BO)
++                bang(kq[0] == 0 and kq[4] and bo == ("anthropic_claude", "claude_code", "machine/local"),
++                     f"{nhanh} {v!r}: rc={kq[0]} con={kq[4]} so={bo}")
++
++
++@ca
++def r1774_shim_va_vo_shell():
++    """A3: đuôi shim Windows (suy tên) và vỏ shell khai --agent claude đều qua chốt."""
++    m = _tai_launcher_thu()
++    for lenh, agent in ([["CLAUDE.EXE"], None], [["claude.cmd"], None], [["claude.bat"], None], [["claude.ps1"], None],
++                        [["bash", "-c", "x"], "claude"], [["cmd.exe", "/c", "x"], "claude"],
++                        [["pwsh.exe", "-c", "x"], "claude"]):
++        try:
++            m._quyet_dinh_agent(lenh, agent, env=_R1774_DS)
++            kq = "QUA"
++        except m.Chan as e:
++            kq = e.ma
++        bang(kq == MA_THAM_SO, f"{lenh} agent={agent}: phai bi chan ma 2, duoc {kq}")
++
++
++@ca
++def r1774_thong_bao_dung_chuoi():
++    """A4: thông báo đúng nguyên văn đặc tả và KHÔNG chứa giá trị biến (giá trị có thể mang userinfo)."""
++    m = _tai_launcher_thu()
++    for v in ("https://user:SECRET-1774@api.anthropic.com", "https://api.deepseek.com/anthropic"):
++        try:
++            m._quyet_dinh_agent(["claude"], None, env={"ANTHROPIC_BASE_URL": v})
++            tb = None
++        except m.Chan as e:
++            tb = e.thong_diep
++        bang(tb == _R1774_THONG_BAO and "SECRET-1774" not in tb, f"{v!r}: thong bao sai: {tb!r}")
++
++
++@ca
++def r1774_khong_va_codex_khong_bi_chot():
++    """A5: --agent khong với lệnh claude chạy, ghi local_process; codex/agy/llm không bị chốt này chặn."""
++    m = _tai_launcher_thu()
++    with San() as s:
++        kq = _r1774_chay(m, s, "N", _R1774_DS["ANTHROPIC_BASE_URL"], "khong", agent="khong")
++    bang(kq[0] == 0 and kq[4] and (kq[1] or {}).get("provider") == "local_process", f"--agent khong: {kq[0]} {kq[4]} {kq[1] and kq[1].get('provider')}")
++    for lenh, agent in ([["codex"], None], [["x"], "codex"], [["agy"], None], [["llm"], None]):
++        try:
++            m._quyet_dinh_agent(lenh, agent, env=_R1774_DS)
++            kq = "QUA"
++        except m.Chan as e:
++            kq = e.ma
++        bang(kq == "QUA", f"{lenh} agent={agent}: khong duoc bi chot base URL chan, duoc {kq}")
++
++
++@ca
++def r1774_chot_o_moi_noi_goi():
++    """A6: `_dinh_danh_van_chuyen` và `chay_cac_probe` (không truyền qd) cũng chặn, 0 lần gọi `_probe_spawn`."""
++    from unittest.mock import patch
++    m = _tai_launcher_thu()
++    goi = []
++    with San() as s, patch.dict(os.environ, _R1774_DS), \
++            patch.object(m, "_probe_spawn", lambda *a, **k: goi.append(a) or {"trang_thai": "DAT", "chi_tiet": "gia"}):
++        ws = str(tao_repo(s))
++        for ten, f in (("dinh_danh", lambda: m._dinh_danh_van_chuyen(["claude"])),
++                       ("probe", lambda: m.chay_cac_probe(ws, ["claude"], None))):
++            try:
++                f()
++                kq = "QUA"
++            except m.Chan as e:
++                kq = e.ma
++            bang(kq == MA_THAM_SO, f"{ten}: phai bi chan ma 2, duoc {kq}")
++    bang(goi == [], f"khong duoc goi tep thuc thi: {len(goi)} lan")
++
++
+ @ca
+ def r1335_ma_tran_agent_khai_bao():
+     """r2 §4 + M7: ma trận biết trước đáp án; probe đo bằng `chay_cac_probe` thật."""
+@@ -16374,6 +16524,36 @@ def r1511_doctor_khong_snapshot_van_noi_ly_do_acl():
+ 
+ 
+ DOT_BIEN = [
++    # #1774: mỗi chốt một đột biến (đặc tả §8).
++    ("r1774_bo_chot", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if False and "ANTHROPIC_BASE_URL" in env'),
++     ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_ten_thay_suy_ra", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if ten == "claude" and "ANTHROPIC_BASE_URL" in env'),
++     ["r1774_chan_base_url_sai_dang", "r1774_shim_va_vo_shell"]),
++    ("r1774_rong_la_vang", ('and "ANTHROPIC_BASE_URL" in env and not', 'and (env.get("ANTHROPIC_BASE_URL") or "").strip() and not'),
++     ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_bo_ascii", ('re.IGNORECASE | re.ASCII)', 're.IGNORECASE)'), ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_duong_dan_bat_ky", ('com(?::443)?/?"', 'com(?::443)?(?:/.*)?"'), ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_cho_http", ('re.compile(r"https://api', 're.compile(r"https?://api'), ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_cong_bat_ky", ('com(?::443)?/?"', 'com(?::[^/]*)?/?"'), ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_dung_urlsplit", ('and not _DANG_BASE_URL_ANTHROPIC.fullmatch(\n            env["ANTHROPIC_BASE_URL"]):',
++                             'and __import__("urllib.parse").parse.urlsplit(\n            env["ANTHROPIC_BASE_URL"]).hostname != "api.anthropic.com":'),
++     ["r1774_chan_base_url_sai_dang"]),
++    ("r1774_phan_biet_hoa_thuong", ('re.IGNORECASE | re.ASCII)', 're.ASCII)'), ["r1774_cho_qua_dang_dung"]),
++    ("r1774_chan_moi_khoa", ('and not _DANG_BASE_URL_ANTHROPIC.fullmatch(\n', 'and not _DANG_BASE_URL_ANTHROPIC.fullmatch("x" +\n'),
++     ["r1774_cho_qua_dang_dung"]),
++    ("r1774_tb_bo_go_sua", ('go hoac sua bien, "', '"'), ["r1774_thong_bao_dung_chuoi"]),
++    ("r1774_tb_bo_agent_khong", ('"hoac khai --agent khong neu luot khong can danh tinh Anthropic")', '"neu luot khong can danh tinh Anthropic")'),
++     ["r1774_thong_bao_dung_chuoi"]),
++    ("r1774_tb_bo_dang_cho_phep", ('khong khop dang cho phep https://api.anthropic.com[:443][/] "', 'khong khop dang cho phep "'),
++     ["r1774_thong_bao_dung_chuoi"]),
++    ("r1774_tb_in_gia_tri", ('        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)', '        raise Chan(MA_THAM_SO, _CHAN_BASE_URL + repr(env["ANTHROPIC_BASE_URL"]))'),
++     ["r1774_thong_bao_dung_chuoi"]),
++    ("r1774_chot_ca_khong_ten_claude", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if (suy_ra == "claude" or ten == "claude") and "ANTHROPIC_BASE_URL" in env'),
++     ["r1774_khong_va_codex_khong_bi_chot"]),
++    ("r1774_chot_ca_codex", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if suy_ra in ("claude", "codex") and "ANTHROPIC_BASE_URL" in env'),
++     ["r1774_khong_va_codex_khong_bi_chot"]),
++    ("r1774_chi_chot_khi_truyen_env", ('    env = os.environ if env is None else env\n', '    env = {} if env is None else env\n'),
++     ["r1774_chot_o_moi_noi_goi"]),
+     ("r1511_nuot_ly_do_khong_snapshot", ('        return f"{_CHO_SNAPSHOT} — {_ly_do_kho_codex(e)}"', '        return _CHO_SNAPSHOT'),
+      ["r1511_doctor_khong_snapshot_van_noi_ly_do_acl"]),
+     ("r1511_doctor_bo_ly_do", ('        return ("CHUA_XAC_THUC", _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)', '        return ("CHUA_XAC_THUC", _CHO_SNAPSHOT)'),
+diff --git a/docs/GOI_AGENT_DA_NEN.md b/docs/GOI_AGENT_DA_NEN.md
+index be4145c..83afcd3 100644
+--- a/docs/GOI_AGENT_DA_NEN.md
++++ b/docs/GOI_AGENT_DA_NEN.md
+@@ -490,6 +490,13 @@ python .claude/dev/launcher.py run --run-root ~/.tl-runs --agent claude -- bash
+ `transport_sha256` là băm tệp `lenh[0]` resolve theo `cwd` = workspace và `PATH` của con (`thuc_thi_duong_dan`),
+ con được phóng bằng chính đường ấy; không resolve được ⇒ `null` + `thuc_thi_ly_do`. Shim `.cmd`/npm: băm SHIM.
+ 
++Chốt danh tính `ANTHROPIC_BASE_URL`: lượt agent `claude` (khai `--agent claude` hay suy từ tên lệnh) bị chặn với mã 2
++khi biến `ANTHROPIC_BASE_URL` có mặt trong môi trường tiến trình mà không đúng dạng cho phép `https://api.anthropic.com`,
++tuỳ chọn `:443` và một `/` cuối (so nguyên văn, không phân biệt hoa thường, chỉ ký tự ASCII; giá trị rỗng cũng bị
++chặn). Lối ra: gỡ hoặc sửa biến, hoặc khai `--agent khong` nếu lượt không cần danh tính Anthropic. Môi trường Claude
++Code trên cloud đặt sẵn giá trị hợp lệ. Giới hạn: launcher chỉ đọc biến tiến trình, không đọc tệp settings của Claude
++Code hay các biến định tuyến khác như `CLAUDE_CODE_USE_BEDROCK` và `CLAUDE_CODE_USE_VERTEX`.
++
+ ### Ba thứ đã trả giá khi dựng lượt chạy thật (14-08-2026)
+ 
+ **`--run-root` phải nằm NGOÀI kho.** Thư mục chạy không có trong bảng loại trừ của
+-- 
+2.43.0
+

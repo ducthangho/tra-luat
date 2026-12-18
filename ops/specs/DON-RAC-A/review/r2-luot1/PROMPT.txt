@@ -1,0 +1,23 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho đặc tả packet DON-RAC-A r2 (Issue #1507, Mission #1506) của kho tra-luat.
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-r2-l1 (đã checkout đúng commit 92832c44c98914c448f571630f7b22de67a6e7ce). Đừng sửa tệp nào của kho; chỉ ghi kết quả vào /tmp/claude-0/s/998420149264/scratchpad/review-r2-l1/REVIEW_OUT/VERDICT.md.
+Không có mạng tới GitHub; refs/remotes/origin/* và tag trong bản sao là ảnh chụp 18-12-2026 ~12:55Z của 615 nhánh máy chủ (thêm vài ref cục bộ).
+
+Đối tượng review: ops/specs/wp1507-r2.md. Đọc thêm: docs/PROTOCOL_DA_PHIEN.md (§4, §8, §12, §13.1, §20), docs/adr/0060-*.md, docs/adr/0067-*.md,
+docs/adr/0068-*.md, docs/adr/0069-*.md, docs/adr/0053-*.md, docs/adr/0055-*.md, docs/adr/0028-*.md, docs/adr/0057..0059-*.md,
+.github/workflows/ops-don-ref.yml, .claude/skills/soan-spec/SKILL.md (luật L1–L7 và mục 4 cho đặc tả),
+đặc tả r1 (git show ead443f2e8f86cb82ec5de68034244c11e824304:ops/specs/wp1507-r1.md),
+và verdict review đặc tả packet B ở B_VERDICT_r1.md.ref (các lớp F05, F06 chạm câu chữ D7/D8).
+
+Áp ADR-0060 và ADR-0068 của repo này. Mỗi finding một class_slug ổn định; quét cả lớp trước khi báo; luôn kèm bảng lớp.
+Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở. Đây là lượt 1 nên không có mục đối chiếu lượt trước.
+
+Việc chính, theo thứ tự:
+1. ĐO LẠI mọi con số trong đặc tả mà bản sao cho phép đo (số nhánh, tag luu-tru, dòng/tệp được dẫn, OID dòng khai), ghi lệnh và kết quả; số nào không đo được thì nói rõ.
+2. Kiểm từng tiêu chí N1–N10: có đổi màu được không (L3, L6 a–e), đột biến kèm theo có thật làm nó đỏ không; chạy thử những tiêu chí chạy được trên nền (hành vi mới phải ra màu "chưa làm").
+3. Kiểm tính nhất quán logic của luật hai đợt (D1–D5) với ADR-0060 M7/M8, ADR-0067, ops-don-ref.yml, ai-dang-giu (ops/lease_publish.py) và chốt an toàn của Mission #1506 (trong thân đặc tả và r1): có đường nào làm commit thành không tra được, xoá nhánh còn cần, hay mất dấu lease không.
+4. Mỗi mục_tiêu chiếu đúng một đường dẫn write_set (L2); write_set có kham nổi mọi thay đổi đặc tả hứa không; ước tính kích thước có vượt trần ADR-0053 không.
+5. L7: mọi câu nói tới hỏi/chờ chủ kho có mã E; không ngân sách mềm.
+
+Định dạng VERDICT.md: dòng đầu "ket_luan: approve" hoặc "ket_luan: request_changes"; bảng lớp (class_slug | mức | số finding | tóm tắt);
+rồi từng finding: id, class_slug, mức, vị trí (tệp:dòng), mô tả, bằng chứng (lệnh + output bạn tự chạy), đề xuất sửa.
+Cuối cùng mục "Phép đo đã chạy". Viết tiếng Việt.

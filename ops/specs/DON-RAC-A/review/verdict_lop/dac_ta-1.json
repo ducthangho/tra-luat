@@ -1,0 +1,17 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "2595749099c1978f8393595b7d5dae830bbcee55d823b377ae3339a90a0f4431",
+ "luc": "2026-12-18T13:30:50Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/r2-luot1/VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [],
+ "doi_chieu": []
+}

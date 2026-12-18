@@ -1,0 +1,84 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "be971e42d95e77b4d32da43bf08ea6543e80f1c49421a2420c9aafd2d0d36434",
+ "luc": "2026-12-18T13:42:05Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/r2-luot2/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "mat-dau-lease-truoc-nha",
+   "muc": "P1"
+  },
+  {
+   "id": "F02",
+   "class_slug": "url-hieu-ung-phu-khi-xoa-nhanh",
+   "muc": "P1"
+  },
+  {
+   "id": "F03",
+   "class_slug": "mau-thuan-thoi-gian-m8",
+   "muc": "P1"
+  },
+  {
+   "id": "F04",
+   "class_slug": "tieu-chi-n3-mu",
+   "muc": "P2"
+  },
+  {
+   "id": "F05",
+   "class_slug": "muc-tieu-chieu-da-duong-danh",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "mat-dau-lease-truoc-nha",
+   "finding_ids": [
+    "F01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "url-hieu-ung-phu-khi-xoa-nhanh",
+   "finding_ids": [
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "mau-thuan-thoi-gian-m8",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "tieu-chi-n3-mu",
+   "finding_ids": [
+    "F04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "muc-tieu-chieu-da-duong-danh",
+   "finding_ids": [
+    "F05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

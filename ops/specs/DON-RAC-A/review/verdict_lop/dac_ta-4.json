@@ -1,0 +1,55 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-A",
+ "loai": "dac_ta",
+ "luot": 4,
+ "doi_tuong": "0fa316ab43a956864e0926b383f650ae7ad401c31c55817857de3d509bbbd881",
+ "luc": "2026-12-18T14:10:18Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-A/review/r2-luot4/VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "dong-bo-lease-truoc-khi-xoa",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "url-hieu-ung-phu-khi-xoa-nhanh",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "mau-thuan-thoi-gian-m8",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F06",
+   "class_slug": "dong-bo-lease-truoc-khi-xoa",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "reviewer lượt 4 xếp F06 ĐÃ VÁ THẬT; xem ops/specs/DON-RAC-A/review/r2-luot4/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F07",
+   "class_slug": "url-hieu-ung-phu-khi-xoa-nhanh",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "reviewer lượt 4 xếp F07 ĐÃ VÁ THẬT; xem ops/specs/DON-RAC-A/review/r2-luot4/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F08",
+   "class_slug": "mau-thuan-thoi-gian-m8",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "reviewer lượt 4 xếp F08 ĐÃ VÁ THẬT; xem ops/specs/DON-RAC-A/review/r2-luot4/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho đặc tả packet DON-RAC-A r2 (Issue #1507, Mission #1506) của kho tra-luat. Đây là LƯỢT 2.
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-r2-l2, đã checkout đúng commit 1c2d48960a743acc5128ac73ca98763b47e3ac2c. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-r2-l2.
+Mọi tệp bạn viết (script đo, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-l2.
+Remote 'origin' của bản sao là một gương bare offline mà refs/heads/* = ảnh chụp 615 nhánh máy chủ GitHub lúc 18-12-2026 ~12:55Z, kèm mọi tag; nên
+'git ls-remote --heads origin' và 'python ops/lease_publish.py ai-dang-giu <đường dẫn>' chạy được trong bản sao.
+Công cụ có sẵn trong kho: 'python .claude/dev/packet_loop.py adr-song --root .', 'python .claude/dev/packet_loop.py doctrine-scan --root .'.
+
+Lượt 1 (cùng đặc tả, trước một sửa đổi nhỏ ở §1 về cách đếm tag) có verdict ở /tmp/claude-0/s/998420149264/scratchpad/VERDICT-l1.md: approve, 0 finding. Lượt ấy đã không chạy adr-song,
+doctrine-scan hay ai-dang-giu. Đừng dựa vào nó; review lại từ đầu.
+
+Đối tượng: ops/specs/wp1507-r2.md. Đọc thêm: docs/PROTOCOL_DA_PHIEN.md (§4, §8, §8.3, §12, §13.1, §20), docs/adr/0060-*.md, 0067-*, 0068-*, 0069-*,
+0053-*, 0055-*, 0028-*, 0057..0059-*, .github/workflows/ops-don-ref.yml, ops/lease_publish.py (ai-dang-giu, _phan_loai_lease),
+.claude/skills/soan-spec/SKILL.md (L1–L7, mục 4), đặc tả r1 (git show ead443f2e8f86cb82ec5de68034244c11e824304:ops/specs/wp1507-r1.md),
+verdict review đặc tả packet B ở /tmp/claude-0/s/998420149264/scratchpad/B_VERDICT_r1.md (lớp F05, F06 chạm luật dọn máy).
+
+Áp ADR-0060 và ADR-0068 của repo này. Mỗi finding một class_slug ổn định; quét cả lớp trước khi báo; luôn kèm bảng lớp.
+Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở. Có mục ĐỐI CHIẾU LƯỢT TRƯỚC (lượt 1 không có finding nào, ghi rõ).
+
+Bắt buộc, mỗi mục kèm lệnh + output thật bạn chạy:
+1. Đo lại MỌI con số của đặc tả §1 (11/604, phân rã 530/42/25/5/2, 30/20/554, 5/604 theo đúng cách đếm ghi ở §1, 615/615) bằng gương origin; lệch thì ghi.
+2. Chạy adr-song, doctrine-scan trên nền; chạy ai-dang-giu cho sáu đường dẫn write_set.
+3. Viết script đo N3–N7 đúng như đặc tả mô tả (nối dòng theo đoạn, khớp nguyên cụm) vào /tmp/claude-0/s/998420149264/scratchpad/out-l2, chạy trên nền: tiêu chí đo hành vi mới phải ĐỎ.
+   Rồi dựng một bản giả lập 'đã làm' trong một thư mục tạm của /tmp/claude-0/s/998420149264/scratchpad/out-l2 (sao chép các tệp liên quan, viết đoạn văn tối thiểu) để chứng minh mỗi tiêu chí
+   có thể XANH, và mỗi đột biến đặc tả nêu làm nó ĐỎ lại. Tiêu chí nào không thể đổi màu hoặc mù với một biến thể sai là finding.
+4. Tấn công luật hai đợt D1–D5, D8, D9: tìm kịch bản cụ thể làm commit thành không tra được, xoá nhánh còn cần (lease còn hạn của packet KHÁC nằm
+   trên nhánh ops/** dùng chung, verdict đang được bản ghi khác dẫn theo TÊN nhánh, PR mở), mất dấu lease với ai-dang-giu, hay mâu thuẫn với
+   ADR-0060 M7/M8, ADR-0067, ops-don-ref.yml (tên tag luu-tru/<tên nhánh> có được workflow chấp nhận khi TẠO không; đọc đúng đoạn mã).
+5. L2: mỗi muc_tieu chiếu đúng một đường dẫn; write_set kham nổi; ước tính kích thước so trần ADR-0053.
+6. L1, L5, L7: đơn vị và thời điểm của mọi con số; câu nào nói hỏi/chờ chủ kho đều có mã E.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-l2/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp (class_slug | mức | số finding | tóm tắt);
+mục ĐỐI CHIẾU LƯỢT TRƯỚC; từng finding: id, class_slug, mức, vị trí (tệp:dòng), mô tả, bằng chứng, đề xuất sửa; cuối cùng 'Phép đo đã chạy'.
+Viết tiếng Việt.

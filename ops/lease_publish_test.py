@@ -16134,8 +16134,8 @@ def t272_wp1758_a2_ba_bien_can_occurrence_qua_seam_parser():
         ghim, o, trace = _fx_san(s, mod)
         n = 4995            # 7 record nền + n tracking (ảnh local) + 1 HEAD server + 1 + n head quảng bá = 9.999
         subprocess.run([ghim["git_exe"], "-C", ghim["duong"]["kho_quan_sat"], "update-ref", "--stdin"],
-                       input="".join(f"create refs/remotes/origin/b{i} {o}\n" for i in range(n)),
-                       text=True, check=True, capture_output=True)
+                       input="".join(f"create refs/remotes/origin/b{i} {o}\n" for i in range(n)).encode(),
+                       check=True, capture_output=True)   # bytes: text=True trên Windows ghi \r\n, update-ref rc 128
         seam = {"quang_ba_tho": _fx_adv(ghim) + "".join(f"{o}\trefs/heads/b{i}\n" for i in range(n))}
         rc, anh = _fx_goi(mod, ghim, trace, "B1", seam)
         chot(rc == 0 and len(dict(anh)["occurrence"]) == 9999 and _fx_f08(anh),

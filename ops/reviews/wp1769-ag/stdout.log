@@ -1,0 +1,207 @@
+# Verdict `dac_ta/3` (Antigravity độc lập) của `wp1769` trên `r2`
+
+Kết luận: **`approve`** — **0 P0, 0 P1, 0 P2, 0 P3** trên bytes đặc tả [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md). Cả chín lớp `hinh_dang_ke_thua` giữ ở lần `2`. Ghi nhận riêng cho Dispatcher hai sai sót ở gói biên nhận vận hành [bienhan-r2](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/bienhan.sha256) (mục 10 và mục 9/15) đã được bù bằng phép tự đo Git độc lập trong lượt này và cần dọn trước đóng băng.
+
+---
+
+## 0. Đối tượng, độc lập phiên và phép tự đo (Preflight)
+
+- **Vai trò và tính độc lập:** Reviewer độc lập thứ hai (`provider: google_antigravity`, `model_family: gemini`, phiên mới chỉ đọc trên Windows `D:\tl-win\session_015GtxrZ6AuRKKBF195zmZsH\ws`, không gọi mạng, không gọi model/subagent khác, không tạo/sửa/xoá bất kỳ tệp nào). **Chủ động không đọc** `ops/reviews/wp1769/verdict/dac_ta-2.md` và không đọc `ops/reviews/wp1769/runs/e4dc6e1c/stdout.log` để bảo toàn tính độc lập đối với kết luận lượt 2 của Claude Code.
+- **Trạng thái workspace:** `git -C D:\tl-win\session_015GtxrZ6AuRKKBF195zmZsH\ws status --porcelain=v1 -uall --ignored` (`rc=0`, `0` dòng đầu và cuối lượt).
+
+| Hạng mục | Kết quả tự đo bằng `git` (`rc=0`) / đối chiếu biên nhận |
+|---|---|
+| `HEAD` workspace (commit hồ sơ) | `6e8314f59179e6f3010362958887b382d7926cc3`, tree `2187bc0f4a255722a16b77658185c9cca7ec050a`, nhánh `ops/wp1769-r2-hoso`, cha `bad55655f74aa72123e7863defe70b4fe7776b42` |
+| Phạm vi `bad55655..6e8314f5` | `git diff --dirstat=files,0` và `--stat`: thêm đúng `543` tệp, `100.0%` nằm trong `ops/reviews/wp1769/` |
+| Commit đặc tả `S` (`r2`) | `bad55655f74aa72123e7863defe70b4fe7776b42`, tree `c7ed4c9dde64d4955303a9a17b3e01d58a4cff44`, cha `r1` `6fa0ee2676c5001dfce9a2910e686ed265c66252` |
+| Commit đặc tả `r1` | `6fa0ee2676c5001dfce9a2910e686ed265c66252`, tree `e034f7f2d2e65dc8302835a2cf274949b04cfd71`, cha `8687b8d6fec71a4336cefb2a3ab60cec70bc801d` (`luu-tru/wp1765-hoso`) |
+| Git blob OID của [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md) | `77084f6efdb9b91862e727a218ce2bbd7105453d` — trùng khít giữa `bad55655:ops/specs/wp1769-r2.md`, `6e8314f5:ops/specs/wp1769-r2.md`, `git hash-object` trên đĩa và [02-k1a-pin.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/02-k1a-pin.stdout) |
+| SHA-256 của [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md) | `4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0` theo [02-k1a-sha.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/02-k1a-sha.stdout), [03-k1v4.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/03-k1v4.stdout), [04-n1check.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/04-n1check.stdout) và [dac_ta-2.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/q5/dac_ta-2.json) *(tự băm SHA-256 cục bộ ghi tại §7 `KHÔNG_ĐO_ĐƯỢC`)* |
+| Nền `B0` và `origin/master` | `B0` = `72800e38f73d28998c02a860fc24a91a56ec9ddd` (`commit`, tree `8b80cac7eb98857e033d0c6fee96d5168adf947e`, `merge-base --is-ancestor B0 bad55655` → `rc=0`); `origin/master` = `0f784131b83d3d4e15b47ffed9690677773d1beb`; `git diff --stat B0 bad55655 -- .claude/dev ops/lease_publish.py scripts/tl_gws.py .claude/settings.json docs/PROTOCOL_DA_PHIEN.md docs/adr` rỗng (`rc=0`) |
+
+---
+
+## 1. Kiểm phạm vi thay đổi `r1 → r2`
+
+1. `git -C ... diff --name-status 6fa0ee2676c5001dfce9a2910e686ed265c66252 bad55655f74aa72123e7863defe70b4fe7776b42` (`rc=0`): chỉ có duy nhất `A ops/specs/wp1769-r2.md` (`1634` dòng; `git diff --check` rỗng, `rc=0`; tệp [wp1769-r1.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r1.md) blob `d5f7e7a47ff0bbbd39513e5dca06cc87c310fae0` giữ nguyên).
+2. Đọc trọn 100% unified diff `git diff 6fa0ee26...:ops/specs/wp1769-r1.md bad55655...:ops/specs/wp1769-r2.md`:
+   - **Không có bất kỳ hunk nào** ở toàn bộ phần thiết kế hợp đồng A1 (`§3.1–§3.3`), nghiệm thu trực tiếp (`§4.1–§4.6`), đột biến bắt buộc (`§5.1–§5.2`), đối chứng đường chạy cũ (`§6.2`), `§2.1`, `§2.3`, `§2.4`, `§7.1–§7.3`, `§8.3–§8.5`, cũng như các mục lịch sử `§1.1`, `§1.3` (mở đầu), `§1.3.1`, `§1.3.3–§1.3.5`, `§1.5`.
+   - Mọi hunk thay đổi giữa `r1` và `r2` đều nằm đúng trong ba nhóm được giao:
+     1. **Định danh và mốc `r2`:** H1 (`# WP1769 r2 — ...`), đoạn trạng thái mở đầu, bảng `§1` (`revision: 2`, bản gốc soạn là `r1` `6fa0ee26...` / `5353ca0e...`), khối YAML `§1.3.2` (`revision: 2`), `spec_ref` `refs/heads/ops/wp1769-spec-r2@<OID40>`, Q2 trước review `r2` (`revision 1/3`, Codex đặc tả `r1 0/2`, `r2 0/2`), gói đầu vào `$IN1769R2` (5 tệp) kèm chuyển `$IN1769` sang nhãn lịch sử, đổi `$E1 → $E2` và mốc `"trước review r1"` → `"trước review r2"` ở các mục hiện hành.
+     2. **Hồ sơ lịch sử `dac_ta/1`:** thêm `§1.3.6` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L781-L825)) ghi trung thực lượt `dac_ta/1` (`7b11acc1...`, [dac_ta-1.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/verdict/dac_ta-1.md), [dac_ta-1.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/q5/dac_ta-1.json), biên nhận `7834896487`, F1 P3, chín lớp giữ ở lần `2`), cập nhật `§1.2` và `§8.1`.
+     3. **Sửa `F1` của `dac_ta/1`:** tại bảng nguồn `§1.3.2`, YAML `nguon_duyet_huong`, mục 8–9 danh sách biên nhận, `§7.4`, `§9` và `§10`.
+
+**Kết luận mục 1:** `r2` chỉ đổi đúng phạm vi so với `r1`.
+
+---
+
+## 2. Kiểm việc sửa `F1` (lượt 1) trên bytes `r2` và đối chiếu lượt liền trước (`luot: 2`)
+
+### 2.1. Kiểm trực tiếp `F1` (`dac_ta/1` · P3 · `tham-quyen-xac-nhan-trust-mo-ho`) trên bytes `r2`
+
+Đối chiếu trực tiếp [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md) với nguyên văn thân đọc lại tại [c7834648292.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/than/c7834648292.md) và [c7834619521.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/than/c7834619521.md):
+
+1. **Căn cứ hàng (a) và hàng (c) §7.4 là quyết định `7834648292`:**
+   - Bảng nguồn `§1.3.2` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L289-L291)), hàng (a) ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1484)), hàng (c) ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1486)), ràng buộc 5 phần *"Một quyết định cho nhiều lượt, biên nhận theo từng lượt"* ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1500-L1505)) và `§10` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1630)) dẫn thống nhất `https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-7834648292` (`2026-12-18T08:15:40Z`, nhãn `"Quyết định chủ kho — ghi hộ"`, nguyên văn chủ kho `"Đồng ý cả hai"`). Hai quyết định `7831365612` và `7831756597` được định vị rõ là quyết định gốc phạm vi `wp1765` được `7834648292` mở rộng sang `wp1769`; cả hai không phải `uy_quyen_thuong_truc.v1` của ADR-0067 và không cấp trust cho checkout Executor thi công (`$WS_EX`, hàng (b)).
+2. **Lượt soạn `r1` được ghi rõ là chấp nhận hồi tố, xoá bỏ mâu thuẫn hai cách đọc:**
+   - [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1502-L1503) và hàng `wp1769 · soạn r1` trong bảng các lượt đã chạy ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1519)) ghi tường minh lượt `1137935f7e6c4b528994dff98aaec5fe` chạy `07:42:35–08:09:24Z` trước khi `7834648292` đăng lúc `08:15:40Z` (dùng `7831365612`/`7831756597` vượt phạm vi `wp1765`) và được chủ kho chấp nhận hồi tố trong chính `7834648292` (khớp nguyên văn dòng 5, 7, 9, 13–14 của [c7834648292.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/than/c7834648292.md)); phạm vi hồi tố đóng chặt ở đúng lượt soạn `r1` ấy, mọi lượt khác chỉ phóng khi `7834648292` còn hiệu lực tại lúc phóng. Các câu mâu thuẫn ở `r1` (*"xác nhận phạm vi còn `chua_do`"*, *"hỏi chủ kho theo E4 trước khi phóng"*) đã được gỡ sạch.
+3. **Luật mất hiệu lực và phép quét `bac:` / `thu_hoi_uy_quyen:` trỏ `7834648292` (kèm hai quyết định gốc):**
+   - Mục 8–9 danh sách biên nhận ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L522-L523)), `§7.4` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1504-L1505)), `§9` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1598)) và `§10` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L1615-L1616)) đưa `7834648292` vào đủ 4 điều kiện mất hiệu lực, đồng thời quy định chặt hơn: nếu quyết định gốc `7831365612` hoặc `7831756597` bị rút, thu hẹp, `bac:` hay `thu_hoi_uy_quyen:`, phần tương ứng (trust hoặc subscription) của `7834648292` cũng mất hiệu lực; không rõ thì fail-closed coi là có rút/thu hẹp.
+4. **`nguon_duyet_huong` trỏ `7834619521`:**
+   - Bảng `§1` ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L19)), bảng nguồn `§1.3.2` (`L280`), khối YAML ([wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md#L458)), đoạn diễn giải dưới YAML (`L474`) và `§10` (`L1615`, `L1630`) trỏ đúng `https://github.com/ducthangho/tra-luat/issues/1759#issuecomment-7834619521` (`2026-12-18T08:14:34Z`, nguyên văn `"Đồng ý cả hai"`, chấp nhận `plan_hash` `7823b1b72ca30b9775183e66cb7fe23173e39d877d5f244d5f08a0c5bf3bdcfd` của Mission revision 4, giữ `status: proposed`, khớp [c7834619521.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/than/c7834619521.md)).
+
+### 2.2. Đối chiếu lượt liền trước cùng loại (`dac_ta/2` → `dac_ta/3`)
+
+- Bản ghi Q5 lượt liền trước [dac_ta-2.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/q5/dac_ta-2.json) trên đúng `doi_tuong` `4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0` có `ket_luan: "approve"`, `doi_chieu` đóng `F1` là `"ĐÃ VÁ THẬT"`, `findings: []` và `bang_lop` không còn lớp `mo`.
+- Theo ADR-0069 Q5 ràng buộc 2 (và kiểm tra hợp đồng `_vl_chuyen` tại [packet_loop.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/.claude/dev/packet_loop.py#L7480-L7483)), vì lượt 2 có `findings: []`, mảng `doi_chieu` của lượt 3 bắt buộc là `[]`. Kết quả kiểm độc lập ở §2.1 xác nhận `F1` đã được vá thật trên bytes `r2`, không vá hở và không sinh lỗi mới.
+
+---
+
+## 3. Kiểm biên nhận trước review `r2` (15 mục §1.3.2)
+
+Toàn bộ tệp biên nhận do [bienhan.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/bienhan.py) sinh trong [bienhan-r2](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/bienhan.sha256) đều có đủ `argv`, `cwd`, `rc`, `utc_dau`, `utc_cuoi`, `stdout_sha256`, `stderr_sha256`; hai tệp tổng hợp lập tay khai tường minh là [09-doc-sau-moc.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/09-doc-sau-moc.json) (`"lap_tay": true`) và [15-soan-r2.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/15-soan-r2.json).
+
+| Mục §1.3.2 | Hiện vật trong `bienhan-r2/` | Kết quả kiểm |
+|---|---|---|
+| 1. Kiểm băm công cụ | `01-tools-check.{json,stdout}` | **Đạt.** `sha256sum -c tools.sha256` `rc=0`, đủ 5/5 `OK` lúc `08:53:10.937783Z`, sớm hơn toàn bộ biên nhận kiểm `02..14` của gói `$E2` (`08:53:10.96Z–08:55:32.90Z`). *(Riêng `soan-r2-runner.json` lúc `08:26:27Z` là biên nhận phóng lượt soạn `r2` trước khi `r2` và `$E2` tồn tại — đúng trình tự tự nhiên)* |
+| 2. Ghim K1a | `02-k1a-{pin,ref,cat,sha,h1,diff}.*`, `02-dev-vs-B0.*` | **Đạt.** `rc=0`; khớp commit `bad55655...`, tree `c7ed4c9d...`, cha `6fa0ee26...`, blob `77084f6e...`, nhánh `ops/wp1769-spec-r2`, `commit`, SHA-256 `4b39f725...`, H1 + 3 dòng khai trần, diff `A ops/specs/wp1769-r2.md`, diff code so với `B0` rỗng |
+| 3. K1 v4 | `03-k1v4.{json,stdout}` | **Đạt.** `rc=0`; đủ 7 ca (`2` dương: `committed`, `same_source`; `5` âm: `wrong_sha`, `uppercase`, `revision`, `missing_identity`, `conflict_at_H` với `so_byte_doc_lap: "khac"`), kèm dòng `spec_ref_tree_duoc_nhan`; `K1v3 ca 7 sai 0` |
+| 4–5. N1 trên bytes `r2` | `04-n1check.*`, `05-n1cases.*` | **Đạt.** `04-n1check` `rc=0`, `sha256: "4b39f725..."`, `loi: []`. `05-n1cases` `rc=0`, `1` ca gốc + `14` biến thể `dat: true`, `N1 ca 15 sai 0`. Tự đối chiếu văn bản xác nhận 3 hàng `N1-A/B/C` trong `§1.4` và 4 neo + câu `DK` trong `§7.2`/`§10` đều duy nhất |
+| 6. Bảng Q2 và envelope | `06-bang-q2.*`, `06-q2-runs.*` | **Đạt** *(kèm ghi chú chữ nhỏ)*. `rc=0`; `23` run có `run.json` + `8` run ngoài = cận trên `31/50` lượt và `202,0/360` phút cloud trước `dac_ta/2`; đủ cột model, 4 cột trục Q2 và 2 cột envelope kèm lý do; tách rõ con số `"9 lời gọi"`. *(Ghi chú nhỏ: dòng 21–23 của `06-bang-q2.stdout` còn chuỗi cứng `"không phải lời gọi Codex review đặc tả của wp1765"` từ [bang_q2.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/bang_q2.py#L40) cho cột `q2_codex_dac_ta` của 3 hàng `wp1769`, không ảnh hưởng bộ đếm)* |
+| 7. Phép đo phái sinh & 4 hàng §1.4 | `07-giu-launcher*`, `07-hang1..4*`, `07-lch*`, `07-ruleset*`, `07-tag-luu-tru*`, `07-tien-kiem-62*` | **Đạt.** Mọi biên nhận `rc=0`: `NGƯỜI_GIỮ 0` cho cả `launcher.py` và `launcher_test.py`; ruleset `20856202` `active` đủ 6 context; `07-lch` đo đủ `rev-parse`, `hash-object` (`edf7d460...`) và `status` (`0`); tag lưu trữ khớp `show-ref` cục bộ; `62/62` biên nhận tiền kiểm `OK`; đủ 4 biên nhận riêng cho 4 hàng bảng *"Nghĩa vụ ngoài bốn công cụ"* kèm mục `CHUA_LAM` bàn giao rõ |
+| 8. Đọc lại GitHub đủ thân | `08-issue-{1765,1769}.*`, `08-c*.{json,stdout}` (`29` thân) | **Đạt.** Đủ 29 biên nhận `rc=0` (gồm cả `7834619521`, `7834648292`, `7834896487` mới ở `r2`), đủ `id`, `html_url`, `tac_gia`, `created_at`, `updated_at`, hai băm không rỗng, nhãn ghi hộ, nguyên văn chủ kho, chuỗi chân trang đã bỏ và `khop: true` |
+| 9. Quét `bac:` và `thu_hoi_uy_quyen:` | `09-quet.*`, `09-quet-truoc-luot.*`, `09-doc-sau-moc.json` | **Đạt về nội dung, có lệch quy trình ghi đè tệp** *(xem chi tiết mục 3.B bên dưới)*. Cả 7 Issue (`#1759`, `#1757`, `#1765`, `#1769`, `#1738`, `#1748`, `#1740`) đều `bac: []`, `thu_hoi_uy_quyen: []`; `09-doc-sau-moc.json` phân loại đủ 21 comment sau mốc `2026-12-18T04:43:12Z`, xác nhận không comment nào rút/thu hẹp và `7834648292` mở rộng sang `wp1769` |
+| 10. PR #1572, PR #1726 và `merge-tree` của `T` | `10-pr1572.*`, `10-pr1726.*`, `10-pr10-pr*-files.*`, `10-ghep-*` | **Thiếu sót script ở 2 biên nhận `*-files`, đã tự đo bù bằng Git cục bộ** *(xem chi tiết mục 3.A bên dưới)*. Metadata `10-pr1572`/`10-pr1726` (`open`, `draft=true`, `mergeable=clean`), `10-ghep-1572` (`rc=0`), `10-ghep-1726-base` (`rc=0`), `10-ghep-T-B0` (`rc=1`) và `10-ghep-T-master` (`rc=1`, xung đột `launcher_test.py` và `packet_loop_test.py`) đều hợp lệ |
+| 11. `change-impact` trên `B0` và `master` | `11-ci-type-*`, `11-ci-tree-*` | **Đạt.** `rc=0`, cả hai mốc là `commit` và `ls-tree` trên hai đường Protocol §5 trả `0` byte (đã tự đo lại độc lập trên `B0` và `0f784131...`, `rc=0`) |
+| 12. Băm Protocol, 6 ADR & `plan_hash` r4 | `12-master.*`, `12-bam-luat.*`, `12-mission-r4.*` | **Đạt.** `origin/master` = `0f784131...`; 7 băm SHA-256 của `PROTOCOL_DA_PHIEN.md` và `ADR-0060/0062/0063/0067/0068/0069` khớp 100% bảng §1.3.3; `plan_hash` r4 `7823b1b7...` tính lại ra `True` |
+| 13. Đối chứng `k1v3` và `k1v4` | `13-k1v3.*`, `13-k1v3-R4.*`, `13-k1v4-R4.*`, `13-so-R4.*` | **Đạt.** `k1v3.py` trên `wp1769-r2.md` ra `rc=1` (`spec packet_id không khớp lease`) đúng thiết kế; trên `wp1757` R4 hai bản cho đầu ra `TRUNG` (`rc=0`) khi bỏ trường `utc` |
+| 14. Classifier neo commit | `14-classifier.{json,stdout}` | **Đạt.** `rc=0`; xuất `ops/lease_publish.py` từ `0f784131...` (blob `56a115ded154186ac33e3bd21ce37d3eb33c84bf` — tự đo trùng blob tại `B0`), import bản tách rời ngoài kho trả `sensitive` |
+| 15. Quyền vận hành §7.4 | `soan-r2-runner.*`, `15-soan-r2.json`, `15-review-r2-runner.*`, `lch-truoc.txt`, `runner-truoc.sha256`, `*env-dispatcher-sau.txt` | **Đạt** *(kèm lưu ý tham chiếu tệp quét mục 3.B)*. Cả `soan-r2` (`rc=16` `MA_GHI_WORKSPACE`, `bb9d8abc...`) và `review-wp1769-dac_ta-2` (`rc=0`, `e4dc6e1c...`) đều chạy qua `chay_luot.sh` v2 bọc `bienhan.py`, đủ 3 băm runner khớp §7.4, blob `LCH` `edf7d460...`, đủ `NHAT_KY` (`trust-ghi-rc=0`, `env-con-rc=0`, `auth-status-rc=0` với `oauth_token`/`firstParty`, `trust-go-rc=0` với `khoa_co_mat: false`), và sau lượt `CLAUDE_CODE_OAUTH_TOKEN: false` trong môi trường Dispatcher |
+
+### Hai sai sót của gói biên nhận vận hành `bienhan-r2/` cần Dispatcher khắc phục (không phải lỗi của bytes đặc tả `r2`)
+
+- **3.A. Lỗi đè biến vòng lặp `n` trong [lap_bienhan.sh](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/lap_bienhan.sh#L9) làm hỏng 2 biên nhận danh sách tệp PR ở mục 10:**
+  Hàm `r(){ n=$1; ... }` ở dòng 9 không khai `local n`. Khi dòng 28 chạy `for n in 1572 1726; do r 10-pr$n ...; r 10-pr$n-files ... "$R/pulls/$n/files?per_page=100" ...; done`, lệnh gọi `r 10-pr1572` ghi đè biến toàn cục `n` thành `"10-pr1572"` (và lượt sau thành `"10-pr1726"`). Hệ quả là hai biên nhận sinh ra mang tên [10-pr10-pr1572-files.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/10-pr10-pr1572-files.json) và [10-pr10-pr1726-files.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/10-pr10-pr1726-files.json), gọi `pulls/10-pr1572/files` và `pulls/10-pr1726/files`; router GitHub REST lấy tiền tố số nguyên `10` nên cả hai đều trả danh sách 14 tệp của **PR #10** (cùng `stdout_sha256` `f53b962462308293907371d4708db72d902c05b5cb8da1513caa6d4f7537d473`, không phải PR #1572 và PR #1726).
+  - **Phép tự đo bù độc lập trong lượt này:** Từ đúng OID `head` và `base` mà [10-pr1572.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/10-pr1572.stdout) (`a85fbca5a877504429bbee71dbe5e738f821b095` trên `master` `0f784131b83d3d4e15b47ffed9690677773d1beb`) và [10-pr1726.stdout](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/10-pr1726.stdout) (`c2f8b18a9d98da434d84da36d441cb76b2394618` trên `agent/wp1657-ci-e5d73864` `e5d738647f8566453322a47c7dc56486a9bc96d9`) đã ghim lúc `08:53:16–18Z`, tôi tự chạy `git diff --numstat` trực tiếp trên kho cục bộ (`rc=0`), xác nhận:
+    - PR #1572 sửa `17` tệp, trong đó `.claude/dev/launcher_test.py` là `+610 -31` (không chạm `launcher.py`);
+    - PR #1726 sửa `4` tệp, trong đó `.claude/dev/launcher_test.py` là `+115 -18` (không chạm `launcher.py`).
+    Hai số đo này trùng khít §1.3.1, §2.2 và `bienhan-r1/10-pr1572-files.stdout`, `10-pr1726-files.stdout`.
+- **3.B. Ghi đè [09-quet-truoc-luot.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/09-quet-truoc-luot.json) trước lượt `dac_ta/2` làm lệch 1/230 dòng của [bienhan.sha256](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/bienhan-r2/bienhan.sha256):**
+  Ngay trước lượt `dac_ta/2` (`08:55:31.956Z`, 4,4 giây trước `15-review-r2-runner.json` lúc `08:55:36.404Z`), Dispatcher chạy phép quét mục 9 trước lượt review và ghi đè vào cùng tên tệp `bienhan-r2/09-quet-truoc-luot.json` vốn đã được băm vào `bienhan-r2/bienhan.sha256` dòng 158 (`e10e31d4...`), làm băm tệp trên đĩa đổi thành `b99dfac7...` (được ghi đúng trong [SHA256SUMS](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/SHA256SUMS#L401)), đồng thời khiến `15-soan-r2.json` dòng 25 (`"quet_muc9_truoc_luot": "09-quet-truoc-luot.json"`) trỏ tới tệp mang mốc `08:55:31Z`. Toàn bộ `229/230` dòng còn lại của `bienhan-r2/bienhan.sha256` khớp `SHA256SUMS` 100%, và băm `09-quet-truoc-luot.stdout` (`94a8b9137ec69052b12efee10369fc7f928de89aad54db239b4f26f729c7a8d9`) không đổi giữa hai lần quét (`bac: []`, `thu_hoi_uy_quyen: []`).
+
+---
+
+## 4. Review toàn văn `r2` theo Protocol §3.2, §8, §12 và ADR-0060, 0062, 0063, 0067, 0068, 0069
+
+Tôi đã đọc toàn văn 1634 dòng của [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md) và đối chiếu trực tiếp với mã nguồn tại `B0` cùng các tài liệu chuẩn:
+
+1. **Protocol §3.2, §5, §8, §12 & ADR-0062, ADR-0063:**
+   - H1 `# WP1769 r2 — Bộ đọc trust Claude nội bộ và kiểm thử trực tiếp`, bảng `§1`, khối YAML `§1.3.2` và `spec_ref` `refs/heads/ops/wp1769-spec-r2@<OID40>` tuân thủ đúng grammar K1 của [0063-merge-spec-ref-va-human-audit.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/docs/adr/0063-merge-spec-ref-va-human-audit.md).
+   - `git grep -n "dieu_kien_merge"` trên `wp1769-r2.md` trả `0` dòng (`rc=1`), tuân thủ ADR-0062 N1; giữ đủ ba dòng khai trần `tran_loi_goi_codex`, `tran_kich_thuoc_sensitive`, `tran_dung_som` ở dòng 3–5 ngoài rào mã.
+   - Đã tự kiểm bằng `git cat-file -e` và `git diff-tree` trên `8ab100793df9831505f495543a74044b91c2c9ab` (ADR-0053), `d2e3052d479d140b7e7b91df41ec4914fab7d544` (ADR-0055) và `60a72f992ee292e342ffd7bf76a5f8b734a21903` (ADR-0069): cả ba đều là commit đưa tệp ADR tương ứng vào kho (có mặt ở `L`, vắng ở `L^1`) và là tổ tiên trên nhánh `origin/master` / `B0`.
+   - Tiền lệ `change_policy_sha: null`, `effective_write_set_nguon: khai_bao_trong_spec` tại `5203df586530284bb7407b66ed3871c6ac23ae64:ops/leases/wp929-r1-g1-claude.yaml` dòng 41–46 được tự đo khớp nguyên văn; đặc tả đã đặt đúng nghĩa vụ ghi mục sổ riêng trên `#1769` theo ADR-0067 trước đóng băng (`§1.3.2` dòng 490).
+   - Phân tầng assurance theo Protocol §8 cho lớp `sensitive`: Executor `claude_fable` (họ `claude`), review tuần tự Claude Code (`same_provider_approved`) trước, Antigravity Gemini (`cross_approved`, khác họ model) sau, cho cả đặc tả và mã; review mã offline trước push theo M12; `human_audited` của chủ kho đúng `H` (cấm `delegated_audited` và `tu_merge`), quyết định M7 riêng, `kiem-merge` (K0–K7, K2b) và `kiem-dong-wp` (D1–D4, D2b).
+2. **Đối chiếu trực tiếp mã nền tại `B0` (`72800e38f73d28998c02a860fc24a91a56ec9ddd`):**
+   - [launcher.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/.claude/dev/launcher.py) (`edf7d4604188a21de6ed07285be252dd97f74600`): mọi vị trí dòng được dẫn trong `§3.1`, `§3.2`, `§4.5`, `§6.2` đều khớp chính xác (`_quyet_dinh_agent` dòng `239–265`, `_phong` dòng `344–346`, `TY_LE_DOT_BIEN_TOI_THIEU_PHAN_MUOI = 7` dòng `350`, `_probe_trust_claude` dòng `1572–1592` và dòng gấp dấu `1578`, `_probe_cho_so` dòng `1595–1597`, `chay_cac_probe` dòng `1600–1627`, `chay_cac_chot` dòng `1826–1840`, `lenh_check` dòng `1976–1992`, `_la_codex` dòng `2063–2065`, `lenh_run` dòng `2677–3094`, `build_parser` dòng `6293–6357`).
+   - [launcher_test.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/.claude/dev/launcher_test.py#L17120-L17243) (`d176e4dc408c9e74404c34693c27e598f8f966f5`): các neo mẫu cũ trong `§5.1` (`g6_trust_windows_separator_disabled` dòng `17120`, `g6_trust_conflicting_alias_ignored` dòng `17124`, `g6_trust_posix_separator_folded` dòng `17127`, `m4_thieu_khoa_coi_la_tin_cay` dòng `17228`, `m4_bool_nghiem_ngat_thanh_truthy_else` dòng `17236`, `m4_non_bool_bi_coi_la_DAT` dòng `17240`) khớp chính xác từng dòng và từng cặp chuỗi thay thế.
+   - [tl_gws.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/scripts/tl_gws.py#L1506-L1560) (`96642590a5f76e3d644bd39df11d99fbc60c7178`), [.claude/settings.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/.claude/settings.json#L123-L181) (`a1b9c02ad13064b60912c5812144176bf12f7734`) và ba tệp runner v2 ([chay_luot.sh](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/chay_luot.sh), [trust2.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/trust2.py), [kiem_env.py](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runner/kiem_env.py)): trùng từng dòng với mô tả ở `§7.4`.
+3. **Quét toàn bộ 9 lớp `hinh_dang_ke_thua` và kiểm lớp mới (ADR-0068, ADR-0069, ADR-0067):**
+   - `bang-chung-ngoai-khong-neo-va-tron-lop`: ranh giới giữa các khối lịch sử (`wp1752`–`wp1765`, `wp1769` `r1`/`$E1`) và nguồn hiện hành (`r2`/`$E2`) được khóa chặt ở `§1.3.2` (`L323`, `L511`), `§1.4` (`L837`) và `§10` (`L1605`); mọi mục chưa đo đều gắn nhãn `chua_do` và mốc chặn cụ thể. Không mở finding.
+   - `dinh-nghia-hoan-tat-thieu`: đủ cổng `§8.2–§8.5`, M1–M12, K0–K7/K2b, D1–D4/D2b, `full_mutant_audit` M9, 4 mốc provenance CI M11, bàn giao B (`#1740`). Không mở finding.
+   - `khoa-trust-claude-chua-doi-chung-nen-va-native`: `_doc_trust_claude_noi_bo` thuần nội bộ, ngoại tuyến, chỉ đọc, giữ bất hoạt hoàn toàn ở A (chứng minh bằng AST + khung cách ly + mutant nối thử `A.C1`), tách biệt với trust vận hành `§7.4` và để B đối chứng Windows native trước khi kích hoạt. Không mở finding.
+   - `nghiem-thu-ngoai-write-set`: toàn bộ thay đổi và nghiệm thu nằm gọn trong 2 đường exact `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py`. Không mở finding.
+   - `tham-quyen-xac-nhan-trust-mo-ho`: đã quét toàn văn 123 vị trí nói về trust/E4/E5/subscription/hook; sau bản vá `F1` ở `r2`, không còn chỗ nào cho hai cách đọc; hàng (b) cho `$WS_EX` giữ chặn cứng trước cấp lease. Không mở finding.
+   - `thiet-ke-chua-chot-truoc-dong-bang`: chữ ký hàm, thứ tự 9 bước quyết định, 9 cặp trả về đóng, 31 ca trực tiếp (`C01–C19`, `C17a–l`) và 22 mutant (`M01–M17`, `W01–W05`) + `A.C1` đều đã chốt kín. Không mở finding.
+   - `tran-adr-0069-chua-khai-trang-thai`: đủ 3 dòng khai trần đầu tệp, bảng 4 trục Q2 và 4 trục envelope Mission revision 4, luật dừng Q3–Q6 ở `§8.1` và `§9`. Không mở finding.
+   - `tu-vung-trang-thai-khong-thong-nhat`: từ vựng trạng thái Mission, đặc tả, PR, review, test (`passed`/`failed`/`skipped`/`not_run`/`chua_do`/`blocked`), Q5 và E1–E5 thống nhất toàn văn. Không mở finding.
+   - `vuot-tran-kich-thuoc-khong-co-thu-tu-cat`: tổng cộng số học `§6.1` chính xác (`56 + 93 = 149`; bổ sung `67 + 3 = 70`; `309` dòng ở 3 dòng/mẫu, `340` dòng ở 4 dòng/mẫu + `30` dự phòng = `370 <= 450` dòng của ADR-0053 trên `2 <= 6` tệp), có thứ tự giảm chi phí rõ ràng và giữ chặn xác minh hiệu lực trần `370` cho `#1769` trước đóng băng. Không mở finding.
+   - **Quét ngoài 9 lớp kế thừa:** không phát hiện lỗi thuộc lớp mới nào trên bytes `r2`.
+
+**Tổng hợp finding của lượt 3 (`dac_ta/3`):** **0 finding** (`0 P0`, `0 P1`, `0 P2`, `0 P3`).
+
+---
+
+## 5. Bảng lớp, Hội tụ, Q2, Envelope và Q6
+
+### 5.1. Bảng lớp đầy đủ (ADR-0068 / ADR-0069 Q4)
+
+| `class_slug` | Số lần trước lượt 3 | Finding lượt 3 | Trạng thái sau lượt 3 | Số lần sau lượt 3 |
+|---|---:|---|---|---:|
+| `bang-chung-ngoai-khong-neo-va-tron-lop` | 2 | — | không mở | 2 |
+| `dinh-nghia-hoan-tat-thieu` | 2 | — | không mở | 2 |
+| `khoa-trust-claude-chua-doi-chung-nen-va-native` | 2 | — | không mở | 2 |
+| `nghiem-thu-ngoai-write-set` | 2 | — | không mở | 2 |
+| `tham-quyen-xac-nhan-trust-mo-ho` | 2 | — *(đã đóng ở lượt 2)* | không mở | 2 |
+| `thiet-ke-chua-chot-truoc-dong-bang` | 2 | — | không mở | 2 |
+| `tran-adr-0069-chua-khai-trang-thai` | 2 | — | không mở | 2 |
+| `tu-vung-trang-thai-khong-thong-nhat` | 2 | — | không mở | 2 |
+| `vuot-tran-kich-thuoc-khong-co-thu-tu-cat` | 2 | — | không mở | 2 |
+
+*(Lưu ý schema `verdict_lop.v1`: theo ADR-0069 Q5 ràng buộc 3 và `_vl_chuyen` trong `packet_loop.py`, vì lượt 2 không còn lớp `mo` và lượt 3 có `findings: []`, trường `bang_lop` trong khối JSON cuối bản ghi bắt buộc là `[]`.)*
+
+### 5.2. Hội tụ, Q2, Envelope và Q6 sau lượt 3
+
+- **Hội tụ (ADR-0069 Q4 mục 4):** Ở chuyển tiếp `dac_ta/1 → dac_ta/2`, `U = {tham-quyen-xac-nhan-trust-mo-ho}`, `F = {tham-quyen-xac-nhan-trust-mo-ho}`, tỷ lệ hội tụ `1/1 = 100% >= 50%`. Ở chuyển tiếp `dac_ta/2 → dac_ta/3`, tập lớp mở ở lượt 2 là `∅` và lượt 3 không có lớp `mo`/`dong` mới nên `U = ∅` — không tính vào điều kiện dừng theo hội tụ.
+- **Q2 của `wp1769` sau lượt 3:**
+  - `revision đặc tả`: **`2 / 3`** (`r1` đã qua review `dac_ta/1`; `r2` đã qua review `dac_ta/2` và `dac_ta/3`).
+  - `lời gọi Codex review đặc tả` trên `r2`: **`0 / 2`**.
+  - `vòng review mã`: **`0 / 5`**.
+  - `lời gọi Codex review mã`: **`0 / 5`**.
+- **Envelope Mission `#1759` revision 4 (lũy kế `wp1757` + `wp1765` + `wp1769`) sau lượt 3:**
+  - `max_packets`: **`3 / 3`**.
+  - `max_parallel_leases`: **`0 / 2`**.
+  - `max_agent_invocations`: trước `dac_ta/2` là `31 / 50` (theo `06-bang-q2.stdout`), cộng lượt `dac_ta/2` (`e4dc6e1c977a432fabf797af062d8588`) là `32 / 50`, cộng lượt Antigravity `dac_ta/3` này là cận trên **`33 / 50`** (còn lại **`17`** lượt).
+  - `max_cloud_minutes`: trước `dac_ta/2` là cận trên `202,0 / 360` phút (`184,0` phút từ `run.json` + cận trên `18,0` phút `wp1757` R1), cộng `dac_ta/2` (`178,506s` ≈ `3,0` phút cloud theo [run.json](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/runs/e4dc6e1c/run.json)) thành **`205,0 / 360`** phút; lượt Antigravity `dac_ta/3` chạy trên máy Windows cục bộ nên tốn `0` phút cloud → sau lượt 3 vẫn là cận trên **`205,0 / 360`** phút (còn lại **`155,0`** phút cloud).
+- **Q6:** Không có lớp nào chạm lần `3` trong `wp1769`, không cần sổ `xet_lai_cach_lam`.
+
+---
+
+## 6. Phân loại Windows theo đúng thứ tự M3 của ADR-0060
+
+Xét tuần tự từng bước của mục **M3** trong [0060-dieu-kien-merge-va-moc-ready.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L75-L84), dừng ở bước đầu tiên khớp:
+
+1. **Bước 1 (PR thuộc làn lưu trữ M8):** Không khớp (`wp1769` là packet sản phẩm sửa mã/test, không phải PR lưu trữ M8).
+2. **Bước 2 (`write_set` chạm `.claude/dev/**` hoặc mã chỉ chạy trên Windows, hoặc đặc tả khai `windows: required`):** **KHỚP** (`write_set` gồm `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` thuộc `.claude/dev/**`, đồng thời `seed.windows_evidence` / đặc tả `§8.3` khai nghĩa vụ Windows native bắt buộc) → **Chốt `required` tại Bước 2, dừng không xét Bước 3–4.**
+
+Theo M3 và `§8.3`, "xanh" đòi đủ thứ tự `(a) → (b) → (c)` trên cặp `B0/H` chạy cùng một lệnh trên cùng máy Windows local (`Desktop` hoặc `ASUS`) của chủ kho trên đúng SHA ứng viên `H`; CI `windows-latest` chỉ bổ sung, không thay thế.
+
+---
+
+## 7. Chỗ `KHÔNG_ĐO_ĐƯỢC` trong lượt review này
+
+1. **`KHÔNG_ĐO_ĐƯỢC` — Thực thi `python` cục bộ (tự băm lại SHA-256 của [wp1769-r2.md](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/specs/wp1769-r2.md), [SHA256SUMS](file:///D:/tl-win/session_015GtxrZ6AuRKKBF195zmZsH/ws/ops/reviews/wp1769/SHA256SUMS) và chạy lại `k1v4.py`, `n1check.py`, `n1cases.py`, `q2.py` trên máy Windows này):** Lệnh `python -B -c ...` bị từ chối ở mức hệ điều hành sandbox với lỗi `Access is denied` khi khởi chạy shim WindowsApps `C:\Program Files\WindowsApps\PythonSoftwareFoundation.PythonManager_26.5.240.0_x64__qbz5n2kfra8p0\python.exe` (`rc=1`), trong khi giới hạn terminal chỉ cho phép lệnh đơn bắt đầu bằng `git` hoặc `python`. **Phép đo bù đã làm:** dùng `git rev-parse` và `git hash-object` xác nhận Git blob SHA-1 của `ops/specs/wp1769-r2.md` trên đĩa và trong cả hai commit `bad55655`/`6e8314f5` đều là `77084f6efdb9b91862e727a218ce2bbd7105453d` (trùng khít `02-k1a-pin.stdout`), đồng thời đọc kiểm tra trực tiếp mã nguồn các script và toàn văn đặc tả.
+2. **`KHÔNG_ĐO_ĐƯỢC` — Chạy lại `git merge-tree --write-tree` cho `T` (`f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd`) trên kho cục bộ:** Cơ sở dữ liệu `.git/objects` của workspace review được gắn chỉ-đọc nên cờ `--write-tree` thoát `rc=1` với `error: insufficient permission for adding an object to repository database .git/objects`. **Phép đo bù đã làm:** tự đo `git merge-base B0 T` = `93a53ff220234bb0d1636807483ebdb171c763f9` (`rc=0`) và đối chiếu biên nhận `10-ghep-T-B0` / `10-ghep-T-master`.
+3. **`KHÔNG_ĐO_ĐƯỢC` — Object lịch sử `40f8426f9be5800e8999c7f1bd04c756d021a774` (nền cũ của `wp1748` nêu trong phần lịch sử `§1.3.1`):** Object không có trong `.git/objects` cục bộ (`fatal: bad object`).
+4. **`KHÔNG_ĐO_ĐƯỢC` — Truy vấn trực tiếp GitHub API và các đường dẫn `/tmp/claude-0/...` của container cloud:** Phiên chỉ-đọc không gọi mạng theo chỉ thị; các đường dẫn `/tmp/...` thuộc container cloud của Dispatcher nên được kiểm tra như dữ liệu biên nhận đã ghi.
+5. **`KHÔNG_ĐO_ĐƯỢC` (theo ràng buộc độc lập) — Nội dung `ops/reviews/wp1769/verdict/dac_ta-2.md` và `ops/reviews/wp1769/runs/e4dc6e1c/stdout.log`:** Bị cấm đọc theo đề bài để giữ kết luận độc lập của lượt 3 (kể cả kết quả phép thử `echo PROBE-GUARD --apply` nằm trong stdout của lượt 2).
+
+---
+
+## 8. Lưu ý bàn giao cho Dispatcher trước đóng băng và cấp lease
+
+- Sửa `local n` trong `r()` của `lap_bienhan.sh` và thu lại biên nhận `pulls/1572/files`, `pulls/1726/files` đúng số PR khi chạy đợt đo lại trước đóng băng theo `§2.2` / `§8.2`.
+- Đặt tên tệp riêng cho từng lần quét mục 9 trước mỗi lượt (`soan`, `review` Claude, `review` Antigravity) thay vì ghi đè `09-quet-truoc-luot.json` sau khi đã chốt `bienhan.sha256`.
+- Hoàn tất đầy đủ các mục `chua_do` có mốc **trước đóng băng** (mục sổ đường khai báo `change-impact` trên `#1769`, xác minh hiệu lực quyết định trần kích thước `370` dòng và thứ tự tích hợp đối với `#1769`, đo lại `§8.2`, quyết định E5 của chủ kho theo `§7.3` trên đúng commit `bad556555...` và SHA-256 `4b39f725...`) và mốc **trước cấp lease** (quyết định E4 hàng (b) cho đúng `$WS_EX`, kiểm `trap go_trust EXIT` trên runner thật).
+- Trường `luc` trong khối JSON dưới đây mang giá trị UTC tạm để khớp định dạng `kiem-verdict`; Dispatcher thay bằng thời điểm kết thúc thực của lượt 3.
+
+KET_LUAN: approve
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1769",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0",
+  "luc": "2026-12-18T10:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "verdict gốc Antigravity dac_ta/3 wp1769 trên commit bad55655f74aa72123e7863defe70b4fe7776b42 (hồ sơ 6e8314f59179e6f3010362958887b382d7926cc3); Dispatcher điền luc kết thúc lượt, run_id và băm verdict",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```

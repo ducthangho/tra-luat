@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1509
+packet_id: wp1509
+spec_packet_id: DON-RAC-B
+mission_issue: 1506
+revision: 3
+generation: 3
+lease_id: wp1509-r3-g3-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/wp1509-don-rac-b
+target_branch: master
+base_sha: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+start_from_sha: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+reviewed_sha_required: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+spec_sha256_required: afe1d144cd86a3754cb917217646bc49c9b24d5c094d751561e1e0aa505e1c53
+prompt_path: ops/specs/wp1509-r3.md
+prompt_sha256_required: afe1d144cd86a3754cb917217646bc49c9b24d5c094d751561e1e0aa505e1c53
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxrYV4nApSjY7LbtmfAz)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1509#issuecomment-7847903112
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1509#issuecomment-7847903112
+leased_at_utc: '2026-12-18T17:18:34Z'
+heartbeat_at: '2026-12-18T17:18:34Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T17:18:34Z'
+lease_expires_at_utc: '2026-12-19T17:18:34Z'
+access: read-write
+max_run_minutes: 600
+packet_attempt: 1
+work_order_id: wp1509-r3-g3-a1-claude
+review_reservation: 'wp1509/ma/1 google_antigravity 30 phút'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1509-r3-spec@3a6558647d262c1eb314eb51f349795c969b0d56
+spec_path: ops/specs/wp1509-r3.md
+spec_hash: afe1d144cd86a3754cb917217646bc49c9b24d5c094d751561e1e0aa505e1c53
+spec_blob: 6edeefda43af3fc12978ebabd56cf0a3b3245b51
+write_set_hash: d7ad5112b8698f443f2fa65f744cd75a7831669a4dc3b87825e43024e10f14df
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'chủ kho duyệt 18-12-2026: "Duyệt r3 và lease g3" (issuecomment-7847903112); số đo ở khối nang_tran của đặc tả r3'
+  tran_cu: '≤ 6 tệp / ≤ 2.300 dòng thêm'
+  tran_moi: '≤ 6 tệp / ≤ 2.450 dòng thêm'
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- E5, review M12 độc lập khác họ model (Antigravity), chủ kho duyệt merge neo SHA (ADR-0060 M7); merge chỉ sau khi DON-RAC-A land (Mission #1506 phu_thuoc_merge).
+- Đẩy đúng một lần (ADR-0060 M5), PR nháp; full_mutant_audit bắt buộc (ADR-0060 M9, diff chạm .claude/dev/**); Windows theo ADR-0060 M3.
+executor_model: claude-opus-5-5
+thay_the_cho:
+- wp1509-r2-g2-claude
+write_set:
+- .claude/dev/ci_dang_ky_test.py
+- .claude/dev/packet_loop.py
+- ops/don_rac.py
+- ops/don_rac_test.py
+- ops/leases/wp1509-r3-g3-claude.yaml
+- ops/specs/wp1509-r3.md
+effective_write_set:
+- .claude/dev/ci_dang_ky_test.py
+- .claude/dev/packet_loop.py
+- ops/don_rac.py
+- ops/don_rac_test.py
+- ops/leases/wp1509-r3-g3-claude.yaml
+- ops/specs/wp1509-r3.md

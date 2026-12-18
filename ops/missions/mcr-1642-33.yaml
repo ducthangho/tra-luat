@@ -1,0 +1,81 @@
+schema_version: 1
+change_request_id: mcr-1642-33
+mission_issue: 1642
+requested_by: Dispatcher ke nhiem (phien Claude Code session_015GtxrYExCsKSeTKZXdryuH)
+reason: 'E2. M3 cua #1748 r6 da tieu suat duy nhat va KHONG XANH (chu kho xac nhan, https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7850780556):
+  M3(a) hong vi 4 nhom ca skip (A mang/venv, B ACL Windows, C skip_gen bo sot, D thieu jsonschema); M3(b)/(c) POSIX: wp1174_race_begin_attempt la do cua T.
+  Het suat M3 va het suat review; can suat moi va mot revision dac ta moi de lam lai co can cu.'
+proposed_changes:
+- 'Giu nguyen envelope, packet plan va so lieu r31 (plan_hash 14508eca9e672dc610a290655d041885af436e087e68a5cd05c8c15c39ba35bc), chi doi muc wp1748
+  sang dac ta r7/g7 (chua soan; soan sau khi MCR nay duoc duyet).'
+- 'Them suat: 1 suat M3 moi (gh-1642-wp1748-r7-g7-paired-M3, 18.000 s, cung tham so ngan sach r6); review doc lap 37 -> 40 (+1 dac ta r7, +1 harness r7, +1 du phong
+  cho review ma T'' neu T bi sua); tran #1642 96 -> 99. Executor giu 55 (47 da dung, 8 du tru), chi dung du tru khi nhanh R2 duoi day xay ra.'
+- 'Chi phi ngoai goi: tran 0,5 USD moi luot review Antigravity, toi da 3 luot = 1,5 USD. Truoc khi cap, chu kho doi chieu chi phi THAT cua luot review harness
+  r6 (7844615667) tren bang dieu khien Gemini; vuot tran thi ha model hoac doi reviewer.'
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: 'Them mot luot M3 tren cung B va T (hoac T'' neu nhanh R2). Khong doi ADR, gate, K0-K7, M3(a)-(c), M3(a.1), M4, M9.
+  Bang chung r6 giu nguyen va duoc dan lai, khong ghi de.'
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 31
+proposed_revision: 32
+prior_plan_sha256: 00fadcc4ada9d0a17241198614fc535b27ebf10dc92da1095cdab5465208eee7
+prior_metadata: 26e63cdd7dbb9cf09c5e7b73e3adf5d96f6534c2
+evidence_r6:
+  sealed_tag: luu-tru/wp1748-r6-m3-niemphong
+  sealed_commit: fdd7ee14f572be7d9d67ff1f275b7c7f111f8965
+  sha256sums: f3380c03505577fdbbf8ef70b48297520b9bcff0d775d0fa25adeec8f531dda9
+  conclusion: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7850780556
+  slot_r6: 'gh-1642-wp1748-r2-g2-paired-M3 da tieu 1/1; khong tai dung'
+phases:
+  R0_chan_doan_race:
+    what: 'Chay rieng pl:wp1174_race_begin_attempt tren B va T trong container cua Dispatcher (Linux, khong may dich, khong AI, 0 USD):
+      30 lan moi SHA chay mot minh, 30 lan moi SHA khi co 3 tien trinh packet_loop khac chay song song; ghi ty le hong va p.exitcode.'
+    decides: 'R1 neu ty le hong cua T khong vuot B (khac biet nam trong nhieu do); R2 neu T hong nhieu hon B ro rang. Chu kho chot nhanh truoc R3.'
+    note: 'Day la do chan doan, khong phai M3; khong doi ket luan r6.'
+  R1_race_khong_quy_cho_T:
+    what: 'Giu T. Dac ta r7 nghiem thu race theo M3(b)/(c) tren luot M3 moi; harness chay nhom pl-0 (ho wp1174_) KHONG song song voi don vi khac de bo tai.'
+  R2_race_quy_cho_T:
+    what: 'Can T'' (generation moi) sua chinh ca/fixture race hoac ma T lien quan: dung toi da 2 suat Executor du tru (Antigravity, tran 0,5 USD/luot),
+      review ma T'' bang suat review du phong + chu kho, roi moi do M3 tren B va T''. Can bundle va tag moi; T cu giu bang tag cu.'
+  R3_harness_r7:
+    nhom_A: 'Mang/venv: buoc chuan bi (co mang, duoi khoa) tai san banh xe pypdf==3.17.4 va moi goi can cho test vao thu muc wheels kiem bam; moi truong con dat
+      PIP_NO_INDEX=1, PIP_FIND_LINKS=<wheels>. Van giu proxy chet: lenh M3 khong mang.'
+    nhom_B: 'ACL Windows (WinError 5 khi dat owner SID): do truoc khi duyet bang mot probe khong-B/T duoi khoa (can chu kho cho phep rieng) xem can quyen
+      admin hay khong; neu can thi lenh M3 chay tu PowerShell nang quyen do chu kho mo (UAC), ghi vao dac ta.'
+    nhom_C: 'skip_gen: sinh danh sach tu do THAT cua r6 (ly do nguyen van trong run1) doi chieu nguoc ve dong ma, thay cho quet AST chi bat if dau ham;
+      danh sach van niem phong truoc lenh, khong them sau duyet.'
+    nhom_D: 'jsonschema: venv rieng cho luot do tren moi nen, dung dung requirements cua SHA (PyYAML, jsonschema...), tao trong buoc chuan bi tu wheels kiem bam;
+      runner dung python cua venv ay.'
+    quyet_dinh_skip: 'Quy tac cap cheo wp1748-r6-skip-nen-tang can mot quyet dinh E3/E5 moi ghim dac ta r7 (ban r6 khong ap cho r7).'
+  R4_review_va_M3:
+    what: 'Review dac ta r7 (Antigravity), tu kiem harness, review harness (Antigravity), chu kho audit va duyet bam, bien nhan chuyen tiep, mot lenh M3, niem phong,
+      chu kho nghiem thu; sau do review ma T (hoac T'') ma/1.'
+budget_within_99:
+  max_agent_invocations: 99
+  independent_review_reserved: 40
+  review_new: 3
+  executor_reserve_usable_only_in_R2: 2
+  executor_reserve_left_after_R2_max: 6
+  m3_command_new: 1
+  additional_usd_max: 1.5
+  container_diagnostics_usd: 0
+device: DESKTOP-T9R33P2
+lock: 'C:\tl-win\KHOA.txt (ADR-0057/0058/0059); dang bi giu thi cho, khong chen.'
+stop: 'Moi guard hong hoac mo ho, het han, thieu bien nhan, troi moc hoac finding P0-P2: dung, giu bo dem va bang chung. Khong retry.'
+freeze: 'Giu 8/8 packet khac, K6, #1652, #1643. Khong push san pham, PR, CI thu cong, merge, land, rollout.'
+closure_exception_proposed:
+  owner: ducthangho
+  reason: 'Policy va schema chuan van vang tren master; #90 chua xong. Ngoai le r6/g6 khong dung lai cho r7/g7.'
+  applies_to: wp1748 r7/g7 only. Hai duong dan write set chi doc trong nhanh R1; nhanh R2 cap quyen ghi rieng cho Executor theo dac ta r7.
+  expires_at: '2027-01-15T00:00:00Z'
+  expires_earlier_if: Hoan tat, thu hoi, xuat hien policy/schema, hoac doi moc, closure, gate, pham vi hay lich. Khong gia han ngam.
+  change_policy_sha: null
+  effective_write_set:
+  - .claude/dev/launcher_test.py
+  - .claude/dev/packet_loop_test.py

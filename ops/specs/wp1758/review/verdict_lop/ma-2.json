@@ -1,0 +1,85 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "ea693e9ba3a0694da2f0ce1106044efe7531a3e8",
+  "luc": "2026-12-18T04:08:38Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 2b000c84209d411d999977b0ef394d06 / agy conversation b568b572-845a-4bd5-ab38-c59e339998a8 / response SHA-256 fea21561e8b56f5455a220b4f3a17febc1faf4ddfbe2e4767447c0477df6caa3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-validation-fail-open",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "unpinned-fixture-clock-flake",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "temp-resource-and-uri-portability",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "snapshot-validation-fail-open",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: probe upstream stale đúng OID o (P1a), tự vòng refs/heads/master (P1b), local khác (P1b2), nhánh ma (P1c), alias upstream (P1e), cặp sai kiểu/độ dài đều trả rc=12 không ảnh một phần; probe mutable list (P1d) trả tuple bất biến sau khi sửa up_list[0]; đột biến m01a/m01b/m01c làm đỏ t271 (rc=1) và m01d làm đỏ t270 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "M02",
+      "class_slug": "snapshot-validation-fail-open",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: 3 probe dòng ref: hỏng/ngoài HEAD (P2_5.0-5.2), trace2 byte 0xff thô và nằm trong JSON hợp lệ (BADUTF8_RAW/IN_JSON), bản ghi 123 (NONDICT), argv sai kiểu 7/null/thiếu khóa và OSError khởi chạy Git đều trả rc=12 không ảnh một phần; đột biến m02a/m02b/m02c làm đỏ t271 (rc=1) và m02f (nâng cận) làm đỏ t272 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "M03",
+      "class_slug": "unpinned-fixture-clock-flake",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: _fx_g ghim GIT_AUTHOR_DATE/GIT_COMMITTER_DATE=_FX_MOC và _fx_san chốt git log %aI/%cI; probe và đột biến m03c chèn time.sleep(1.15) giữa hai _fx_san trong t270 đều cho o1==o2, a1==a2, rc=0; t275 ghim datetime hai module kèm lease M; đột biến m03a làm đỏ t270 và m03b làm đỏ t275 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "M04",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: oracle viết tay _fx_mien được so bằng chính xác ở t270, t271, t273, t274 và t273 thêm origin/a-stale đứng trước origin/master xen hai phía cùng OID; đột biến phản chứng E1c phá hỏng mien['lease'] và mien['guard'] làm đỏ cả 4/4 ca đo miền t270/t271/t273/t274 (rc=1)."
+    },
+    {
+      "finding_id_truoc": "M05",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: t275 chạy _fx_adg ghi vết 4 hàm quyết định trên cả mod và nen tại mốc ghim, áp oracle _fx_adg_vi_pham (nguồn đại diện, DU_BAO trạng thái sổ + MAP_REF + MÙ 0, không DU_BAO khi tắt cờ/guard chặn, vết + đúng 1/0 lần forecast) trước parity (a, va)==(b, vb) và có đủ 3 phản chứng tiêu chí 13; đột biến C13_skip_forecast, C13_reader_from_forecast, m05c, M18 đều làm đỏ t275 (rc=1) ngay tại chốt oracle trước parity."
+    },
+    {
+      "finding_id_truoc": "M06",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: t270 đối chiếu thứ tự với mod._cac_ref_cuc_bo kèm khác biệt chủ ý và đảo thứ tự input; t271 phủ đủ 8/8 ô tích default x OID x tracking; _kiem_a_wp1758_f01_ast mở rộng ten_nen lên 546 tên (hợp ast.Name nền), cấm dunder, sửa kw_defaults (kw-only không mặc định vi_len=0; có mặc định/annotation/async/def __name__/def __file__ đều vi_len=1); đột biến m06c (def __name__) làm đỏ _kiem_a_wp1758() (rc=1)."
+    },
+    {
+      "finding_id_truoc": "M07",
+      "class_slug": "temp-resource-and-uri-portability",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên ea693e9b: probe /tmp/home_rong_* trước/sau gọi API là 2836/2836 (delta=0), L._HOME_RONG=None, thư mục .home nằm trong trace và bị xóa sạch khi thoát San(); 5/5 probe đường dẫn tương đối trả rc=12; fixture dùng kho bare 'P %41.git' với Path.as_uri(); đột biến m07a làm đỏ t270 và t274 (rc=1), m07b làm đỏ t270 (rc=1), m07c làm đỏ t271 (rc=1)."
+    }
+  ]
+}

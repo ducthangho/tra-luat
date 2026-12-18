@@ -1,0 +1,125 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..2ef62f62 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,15 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _h1_packet_dong_danh(h1, lease):
++    """K1 đường đặc tả ghim `spec_ref`: H1 hợp lệ `# WP<digits> r<N> — <title>` được đối chiếu là cùng
++    định danh với lease `wp<digits>` khi chuỗi chữ số ASCII trùng nguyên văn. Chỉ bổ sung cách đối chiếu
++    tiền tố ASCII `WP` trong H1; mọi kết quả vốn khớp nguyên văn (kể cả H1/lease cùng chữ hoa) giữ nguyên."""
++    if h1.startswith("WP") and lease.startswith("wp") and h1[2:].isdigit() and h1[2:] == lease[2:]:
++        return lease
++    return h1
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,6 +3451,8 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
++        if key == "packet_id":
++            headings = [(_h1_packet_dong_danh(t[0], lease["packet_id"]), t[1]) for t in headings]
+         values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..76b93f3c 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10551,6 +10551,91 @@ def _overflow_crash_credit1187(c):
+ CASES.append(("r1187_overflow_crash_credit",_overflow_crash_credit1187))
+ 
+ 
++# #1500: K1 đường đặc tả ghim `spec_ref` — H1 `WP<digits>` là bí danh của lease `wp<digits>` khi
++# chuỗi chữ số ASCII trùng nguyên văn. Chỉ đối chiếu tiền tố ASCII `WP` trong H1; không hạ chữ
++# toàn bộ định danh và không chuẩn hoá trường tường minh.
++def _setup1500(c, spec_text, packet_id="wp1499", revision=6, change=None):
++    from argparse import Namespace
++    m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("pl1500", c.script))
++    sys.path.insert(0, str(c.script.parent)), sp.loader.exec_module(m)
++    w = Path(tempfile.mkdtemp(prefix="r1500-", dir=c.tmp)); _g(w, "init", "-q", "-b", "master")
++    def commit(files):
++        for p, b in files.items():
++            f = w / p; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(b, encoding="utf-8", newline="\n")
++        _g(w, "add", "-A"), _g(w, "commit", "-qm", "fixture")
++        return _g(w, "rev-parse", "HEAD")
++    commit({"README.md": "base\n"})
++    milestone = commit({"docs/adr/0062-adr-0060-mac-dinh-va-dong-bang-adr-0054.md": "accepted\n",
++                        m.ADR0063_TEP: "\n".join(m.ADR0063_ANCHORS) + "\n"})
++    spec = spec_text.encode("utf-8")
++    oid = commit({"ops/specs/X.md": spec_text}); _g(w, "update-ref", "refs/remotes/origin/master", oid)
++    h = commit({"product.txt": "candidate\n"})
++    m.ADR0062_OID = milestone
++    ls = dict(packet_id=packet_id, revision=revision, generation=1, spec_hash=hashlib.sha256(spec).hexdigest(),
++              spec_sha256_required=hashlib.sha256(spec).hexdigest(), spec_path="ops/specs/X.md",
++              spec_ref=f"refs/heads/ops/spec@{oid}")
++    a = Namespace(head=h, repo="ducthangho/tra-luat", pr=1500)
++    ctx = dict(m=m, w=w, a=a, ls=ls, spec=spec)
++    if change:
++        change(ctx)
++    return m, w, a, ls, ctx, ctx["spec"]
++
++
++def _r1500(c, spec_text, packet_id="wp1499", revision=6, change=None, red=False):
++    try:
++        m, w, a, ls, ctx, spec = _setup1500(c, spec_text, packet_id, revision, change)
++    except (Exception, SystemExit) as ex:
++        raise CliSapDo("wp1500 setup crashed") from ex
++    rejection = None
++    try:
++        actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
++    except ValueError as ex:
++        if type(ex) is not ValueError:
++            raise CliSapDo("wp1500 ValueError subclass crashed") from ex
++        rejection = ex
++    except (Exception, SystemExit) as ex:
++        raise CliSapDo("wp1500 target crashed") from ex
++    if rejection is not None:
++        if red: return
++        raise AssertionError("positive evidence rejected") from rejection
++    assert actual == spec, "positive spec bytes changed"
++    if red:
++        raise AssertionError("malformed evidence accepted")
++
++
++def _ca1500(spec_text, packet_id="wp1499", revision=6, change=None, red=True):
++    return lambda c: _r1500(c, spec_text, packet_id, revision, change, red)
++
++
++CASES += [
++    ("wp1500_h1_upper_lease_lower", _ca1500("# WP1499 r6 - title\n", red=False)),
++    ("wp1500_h1_upper_explicit", _ca1500("# WP1499 r6 - title\n- packet_id: wp1499; revision: 6;\n", red=False)),
++    ("wp1500_h1_lower_lease_lower", _ca1500("# wp1499 r6 - title\n", red=False)),
++    ("wp1500_h1_upper_lease_upper", _ca1500("# WP1499 r6 - title\n", packet_id="WP1499", red=False)),
++    ("wp1500_h1_wrong_digits", _ca1500("# WP1498 r6 - title\n")),
++    ("wp1500_h1_leading_zero", _ca1500("# WP01499 r6 - title\n")),
++    ("wp1500_h1_mixed_prefix", _ca1500("# Wp1499 r6 - title\n")),
++    ("wp1500_h1_nonwp_case", _ca1500("# KX1499 r6 - title\n", packet_id="kx1499")),
++    ("wp1500_explicit_upper", _ca1500("- packet_id: WP1499\nrevision: 6\n")),
++    ("wp1500_explicit_wrong_code", _ca1500("- packet_id: wp1498\nrevision: 6\n")),
++    ("wp1500_revision_conflict", _ca1500("# WP1499 r7 - title\n")),
++]
++MUTANTS.update({
++    "wp1500_bo_doi_chieu_h1": (
++        '    if h1.startswith("WP") and lease.startswith("wp") and h1[2:].isdigit() and h1[2:] == lease[2:]:',
++        '    if False:',
++        ["wp1500_h1_upper_lease_lower", "wp1500_h1_upper_explicit"]),
++    "wp1500_ha_chu_toan_bo_dinh_danh": (
++        '    if h1.startswith("WP") and lease.startswith("wp") and h1[2:].isdigit() and h1[2:] == lease[2:]:\n        return lease',
++        '    if h1.lower() == lease.lower():\n        return h1.lower()',
++        ["wp1500_h1_upper_lease_upper", "wp1500_h1_nonwp_case", "wp1500_h1_mixed_prefix"]),
++    "wp1500_chuan_hoa_truong_tuong_minh": (
++        '        if key == "packet_id":\n            headings = [(_h1_packet_dong_danh(t[0], lease["packet_id"]), t[1]) for t in headings]',
++        '        if key == "packet_id":\n            values = [_h1_packet_dong_danh(v, lease["packet_id"]) for v in values]\n            headings = [(_h1_packet_dong_danh(t[0], lease["packet_id"]), t[1]) for t in headings]',
++        ["wp1500_explicit_upper"]),
++})
++
++
+ # #1254: exact URL aliases only, exercising K4 without rewriting raw audit history.
+ def _url1254(x, raw_kind="pull", source_kind="issues", change=None):
+     prefix = f"https://github.com/{x['a'].repo}"

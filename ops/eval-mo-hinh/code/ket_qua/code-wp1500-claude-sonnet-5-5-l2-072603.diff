@@ -1,0 +1,77 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..1626936b 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3442,7 +3442,13 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        def h1_id(t):
++            # wp1500: chỉ H1 được đối chiếu tiền tố ASCII "WP" với lease "wp<cùng chữ số>"; trường tường minh giữ nguyên văn.
++            m_wp = re.fullmatch(r"WP([0-9]+)", t[0])
++            if key == "packet_id" and m_wp and t[0] != lease.get("packet_id") and "wp" + m_wp[1] == lease.get("packet_id"):
++                return lease["packet_id"]
++            return t[0 if key == "packet_id" else 1]
++        values = list(dict.fromkeys(values + [h1_id(t) for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..1badc9ff 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -19303,5 +19303,53 @@ CASES += [("wp1342_pure_spawn_fx_mo_rong", _wp1342a1ii_s6),
+           ("wp1342_native_job_long", _native1342("wp1342_native_job_long", _wp1342a1ii_j12))]
+ 
+ 
++
++# wp1500: K1 chỉ đối chiếu tiền tố ASCII "WP" của H1 với lease "wp<cùng chữ số>".
++def _spec1500(c, spec_text, packet, revision=1):
++    m, w, a, lease, _, _, _ = _setup1187(c, "spec", None)
++    blob = spec_text.encode()
++    f = w / "ops/specs/X.md"; f.write_bytes(blob)
++    _g(w, "add", "-A"); _g(w, "commit", "-qm", "wp1500 spec")
++    oid = _g(w, "rev-parse", "HEAD")
++    a.head = oid
++    sha = hashlib.sha256(blob).hexdigest()
++    lease.update(packet_id=packet, revision=revision, spec_ref=f"refs/heads/ops/spec@{oid}", spec_hash=sha, spec_sha256_required=sha)
++    try:
++        return m._spec_merge(w, a.head, "ops/specs/X.md", lease) == blob
++    except ValueError:
++        return False
++
++
++def _ca1500(spec, packet, ok, revision=1):
++    def run(c):
++        assert _spec1500(c, spec, packet, revision) is ok, (spec, packet, ok)
++    return run
++
++
++for _n, _s, _p, _ok in (
++    ("alias", "# WP1499 r1 — t\n", "wp1499", True),
++    ("alias_explicit", "# WP1499 r1 — t\n- packet_id: wp1499; revision: 1;\n", "wp1499", True),
++    ("lower_h1", "# wp1499 r1 — t\n", "wp1499", True),
++    ("upper_both", "# WP1499 r1 — t\n", "WP1499", True),
++    ("upper_lease_lower_h1", "# wp1499 r1 — t\n", "WP1499", False),
++    ("leading_zero", "# WP01499 r1 — t\n", "wp1499", False),
++    ("missing_zero", "# WP1499 r1 — t\n", "wp14990", False),
++    ("wrong_digits", "# WP1498 r1 — t\n", "wp1499", False),
++    ("mixed_prefix", "# Wp1499 r1 — t\n", "wp1499", False),
++    ("other_code", "# PR1499 r1 — t\n", "pr1499", False),
++    ("other_code_case", "# PR1499 r1 — t\n", "wp1499", False),
++    ("other_code_case2", "# FOO1 r1 — t\n", "foo1", False),
++    ("explicit_upper", "# WP1499 r1 — t\n- packet_id: WP1499; revision: 1;\n", "wp1499", False),
++    ("explicit_other", "# WP1499 r1 — t\n- packet_id: wp1498; revision: 1;\n", "wp1499", False),
++    ("explicit_only_upper", "- packet_id: WP1499; revision: 1;\n", "wp1499", False),
++    ("revision_conflict", "# WP1499 r2 — t\n- packet_id: wp1499; revision: 1;\n", "wp1499", False),
++    ("bad_grammar", "# WP1499 r1 —\n", "wp1499", False),
++):
++    CASES.append(("r1500_" + _n, _ca1500(_s, _p, _ok)))
++CASES.append(("r1500_revision_mismatch", _ca1500("# WP1499 r1 — t\n", "wp1499", False, revision=2)))
++MUTANTS["r1500_drop_alias"] = ('if key == "packet_id" and m_wp and', 'if False and key == "packet_id" and m_wp and', ["r1500_alias", "r1500_alias_explicit"])
++MUTANTS["r1500_lower_all"] = ('values = list(dict.fromkeys(values + [h1_id(t) for t in headings]))', 'values = list(dict.fromkeys([v.lower() for v in values] + [h1_id(t).lower() for t in headings]))', ["r1500_explicit_upper", "r1500_upper_both", "r1500_other_code_case2"])
++
++
+ if __name__ == "__main__":
+     sys.exit(main())

@@ -1,0 +1,75 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index e996c1be..d2d7d906 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3524,7 +3524,9 @@ def _spec_merge(root, h, path, lease):
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
+-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
++        # wp1619 r1 (Issue #1619 mục 3.1 — lease["packet_id"]=42 làm re.fullmatch sập TypeError trước
++        # phép so `values != [str(...)]`) — fix: chỉ fullmatch khi là str; sai kiểu tới chốt 3498.
++        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
+             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
+             alias = lease[key].upper()
+             heading_values = [lease[key] if value == alias else value for value in heading_values]
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c5c53441..7903c1a7 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10920,6 +10920,55 @@ MUTANTS.update({
+ })
+ 
+ 
++# wp1619 (Issue #1619): khi chốt kiểu 3498 vắng, dòng alias WP1500 phải để giá trị sai kiểu đi tiếp
++# tới phép so `values != [str(...)]` — NHẬN đúng bytes đặc tả (mục 3.2) — thay vì sập CLI thành tín dụng giả.
++def _nap_sach_pl1619(duong):
++    """Ba lớp bịt `.pyc` (CLAUDE.md *"đột biến có thể CHƯA TỪNG ĐƯỢC CHẠY"*): xoá `.pyc` cũ · tắt ghi
++    bytecode lúc nạp · `invalidate_caches()` — cộng tên module riêng theo thời gian."""
++    duong = Path(duong)
++    try:
++        pyc = Path(importlib.util.cache_from_source(str(duong)))
++        if pyc.exists():
++            pyc.unlink()
++    except (OSError, ValueError, NotImplementedError):
++        pass
++    truoc = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True
++    try:
++        importlib.invalidate_caches()
++        sp = importlib.util.spec_from_file_location(f"pl1619_{time.time_ns()}", duong)
++        m = importlib.util.module_from_spec(sp)
++        sys.path.insert(0, str(duong.parent))
++        sp.loader.exec_module(m)
++        return m
++    finally:
++        sys.dont_write_bytecode = truoc
++
++
++def _r1619_go_chot_kieu_khong_sap(c):
++    tim, thay, _ = MUTANTS["r1187_spec_packet_type"]
++    goc = c.script.read_text(encoding="utf-8")
++    if goc.count(tim) != 1:
++        raise AssertionError(f"neo r1187_spec_packet_type phải khớp đúng một chỗ, đo {goc.count(tim)}: {tim!r}")
++    thu_muc = c.tmp / "r1619-ban-sao"
++    thu_muc.mkdir(parents=True, exist_ok=True)
++    tep = thu_muc / "packet_loop.py"
++    tep.write_text(goc.replace(tim, thay, 1), encoding="utf-8", newline="\n")
++    (thu_muc / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
++    m = _nap_sach_pl1619(tep)
++    _, w, a, ls, ctx, spec, _ = _setup1187(Ctx(tep, c.tmp), "spec", lambda x: _packet_type1187(x, "spec", 42))
++    actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
++    assert actual == spec, "gỡ chốt kiểu 3498 (alias 3527 an toàn kiểu) phải NHẬN lease packet_id=42"
++
++
++CASES.append(("r1619_go_chot_kieu_khong_sap", _r1619_go_chot_kieu_khong_sap))
++MUTANTS["r1619_alias_bo_kieu"] = (
++    'and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key])',
++    'and re.fullmatch(r"wp[0-9]+", lease[key])',
++    ["r1619_go_chot_kieu_khong_sap"],
++)
++
++
+ def _ref_form1187(x, kind):
+     branch, oid = x["ls"]["spec_ref"].split("@")
+     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

@@ -1,6 +1,7 @@
 {
  "packet": "hau-merge",
  "merge": "25346df65",
+ "lap": 3,
  "ca_tai_merge": 122,
  "ca_moi": 0,
  "an": [
@@ -131,7 +132,7 @@
  "hoi_quy_do_san": {
   "t56_dau_do_bi_bat_tren_duong_nhanh": "TinHieuChotCa: KHONG DO DUOC: kho that khong co .git",
   "t100_packet_loop_chay_chi_khi_diff_cham_phu_thuoc": "TinHieuChotCa: push nhanh mac dinh phai bo_qua ke ca khi cham bo ca (M2)",
-  "t101_packet_loop_manh_phan_hoach_dung_tap_bat_buoc": "CalledProcessError: Command '['git', '--no-replace-objects', '-C', '/tmp/hc-tascb712/b_that', 'ls-files', '-z']' returned non-zero exit status 128.",
+  "t101_packet_loop_manh_phan_hoach_dung_tap_bat_buoc": "CalledProcessError: Command '['git', '--no-replace-objects', '-C', '/tmp/hc-sxgh2qag/b_that', 'ls-files', '-z']' returned non-zero exit status 128.",
   "t102_packet_loop_gom_so_tap_ca": "KeyError: 'ten'",
   "t103_packet_loop_bo_boc_giu_chot_main_goc": "KeyError: 'ten'"
  }

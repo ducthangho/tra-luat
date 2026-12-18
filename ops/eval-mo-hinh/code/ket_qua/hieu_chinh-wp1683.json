@@ -1,6 +1,7 @@
 {
  "packet": "wp1683",
  "merge": "ed9b3d2d1",
+ "lap": 3,
  "ca_tai_merge": 99,
  "ca_moi": 3,
  "an": [
@@ -37,7 +38,6 @@
   "a206_duong_lech",
   "a207_hai_tep",
   "a208_failed_nhat_quan",
-  "a209_mien",
   "a128_cli_stat",
   "a210_cli",
   "a212_landed_khong_loi_khai",
@@ -52,9 +52,7 @@
   "a122_mien_ma_tran",
   "a123_thu_tu_va_dinh_dang",
   "a124_token_ascii_qua_ho_so",
-  "a125_ascii_dong_danh_gia",
   "a126_mien_ascii_qua_ho_so",
-  "a133_lop_dong_mien_qua_ho_so",
   "a135_bo_sinh_dung_mien_dac_ta",
   "a136_a135_do_khi_bo_sinh_lech_mien",
   "a129_ten_job_lazy_qua_ho_so",
@@ -62,7 +60,6 @@
   "a132_ascii_khoa_landed_qua_ho_so",
   "a131_ten_tep_co_Z",
   "a134_lop_dong_ten_tep_qua_ho_so",
-  "a127_bang_o_dong_bang",
   "w01_k2_link_ngoai_yaml_theo_v",
   "w02_k2_seam_walk_windows",
   "w03_k2_khong_hoi_dich",
@@ -106,10 +103,16 @@
   "a102_ca_kho_tai_base": "TinHieuChotCa: git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\\n'",
   "a211_ho_so_1127": "TinHieuChotCa: git archive bb47274 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\\n'",
   "a213_la_landed_khop_kiem_ho_so_land": "TinHieuChotCa: git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\\n'",
+  "a127_bang_o_dong_bang": "TinHieuChotCa: check_bat_buoc.ten:H1: ho so ['tep_danh_gia_khong_hop_le:danh-gia-gate-output-44669622916.txt'], mong ['danh_gia_khong_passed:not_measured:check_bat_buoc:gate-ops (ubuntu-latest)']",
   "w29_nap_module_khong_doi_trang_thai_toan_cuc": "TinHieuChotCa: phan chung 'bo chot khong long' khong bi bat: []",
   "wc09_cu": "TinHieuChotCa: git archive 8048551a9b1eb886c126d2a1a4df0f95fb285964 rc=128 — CI cần fetch-depth 0: b'fatal: not a git repository (or any of the parent directories): .git\\n'",
-  "wc15_doc_danh_gia": "CalledProcessError: Command '['git', '-C', '/tmp/hc-3p0wn8wj/b_that', 'show', '0acf8ce863b2c539cb7f59bfcec66368140f1e55:ops/gate_output_doi_chieu.py']' returned non-zero exit status 128.",
-  "wc16_bam_sinh": "CalledProcessError: Command '['git', '-C', '/tmp/hc-3p0wn8wj/b_that', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^ed8303347ee82f19dd7d1d58352f35583d663029^1']' returned non-zero exit status 128.",
-  "wc17_bam_phu": "CalledProcessError: Command '['git', '-C', '/tmp/hc-3p0wn8wj/b_that', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^0acf8ce863b2c539cb7f59bfcec66368140f1e55^1']' returned non-zero exit status 128."
- }
+  "wc15_doc_danh_gia": "CalledProcessError: Command '['git', '-C', '/tmp/hc-alz7m2eg/b_that', 'show', '0acf8ce863b2c539cb7f59bfcec66368140f1e55:ops/gate_output_doi_chieu.py']' returned non-zero exit status 128.",
+  "wc16_bam_sinh": "CalledProcessError: Command '['git', '-C', '/tmp/hc-alz7m2eg/b_that', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^ed8303347ee82f19dd7d1d58352f35583d663029^1']' returned non-zero exit status 128.",
+  "wc17_bam_phu": "CalledProcessError: Command '['git', '-C', '/tmp/hc-alz7m2eg/b_that', 'rev-list', '--first-parent', '0acf8ce863b2c539cb7f59bfcec66368140f1e55', '^0acf8ce863b2c539cb7f59bfcec66368140f1e55^1']' returned non-zero exit status 128."
+ },
+ "chap_chon": [
+  "a125_ascii_dong_danh_gia",
+  "a133_lop_dong_mien_qua_ho_so",
+  "a209_mien"
+ ]
 }

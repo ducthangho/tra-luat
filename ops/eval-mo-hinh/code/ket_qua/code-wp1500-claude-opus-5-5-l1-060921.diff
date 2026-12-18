@@ -1,0 +1,159 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..6543308d 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,15 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _spec_h1_packet(title_id, lease_id):
++    """WP1500: H1 `WP<digits>` names lease `wp<digits>` when the ASCII digits match verbatim.
++
++    Only the H1 prefix is aliased; explicit `packet_id` fields and every other id stay literal.
++    """
++    alias = re.fullmatch(r"WP([0-9]+)", title_id)
++    return lease_id if alias and lease_id == "wp" + alias[1] else title_id
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,7 +3451,7 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        values = list(dict.fromkeys(values + [_spec_h1_packet(t[0], lease["packet_id"]) if key == "packet_id" else t[1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..a7ac49d5 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9902,7 +9902,7 @@ CASES += [("r1187_markdown_example", _ca1187("markdown", red=False)), ("r1187_ti
+           ("r1187_title_packet", _ca1187("title", lambda x: x["ls"].update(packet_id="wrong"))), ("r1187_title_revision", _ca1187("title", lambda x: x["ls"].update(revision=2)))]
+ 
+ MUTANTS["r1187_drop_heading_identity"] = ('        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)', '        headings = []', ["r1187_title_positive"])
+-MUTANTS["r1187_ignore_heading_conflict"] = ('values + [t[0 if key == "packet_id" else 1] for t in headings]', 'values or [t[0 if key == "packet_id" else 1] for t in headings]', ["r1187_title_conflict"])
++MUTANTS["r1187_ignore_heading_conflict"] = ('values + [_spec_h1_packet(', 'values or [_spec_h1_packet(', ["r1187_title_conflict"])
+ MUTANTS["r1187_read_fenced_example"] = ('visible, errors = _che_khong_render(spec.decode("utf-8"))', 'visible, errors = spec.decode("utf-8"), []', ["r1187_markdown_example"])
+ MUTANTS["r1187_drop_yaml_duplicates"] = ('None in khoa or len(set(khoa)) != len(khoa)', 'None in khoa', ["r1187_duplicate"])
+ CASES += [("r1187_event_pr", _ca1187("human", lambda x: x["run"].update(event="pull_request"), False)), ("r1187_event_pr_target", _ca1187("human", lambda x: x["run"].update(event="pull_request_target"), False))]
+@@ -15535,6 +15535,116 @@ MUTANTS["m1174_r17_human_gate_omitted"] = (
+     ["wp1174_lifecycle_scoped_lifecycle"])
+ 
+ 
++# WP1500: K1 reads the pinned spec; only the H1 prefix `WP<digits>` aliases lease `wp<digits>`.
++def _wp1500(c, text, lease_id, red, audit=None):
++    """Run K1 on real pinned bytes; with `audit`, continue into K4 on the same lease/spec/head."""
++    def change(x):
++        _format1187(x, text.encode("utf-8"))
++        x["ls"].update(packet_id=lease_id, revision=6)
++        if audit is not None:
++            bound = dict(packet=lease_id, revision=6, reviewed_sha=x["a"].head, reviewed_tree=_g(x["w"], "rev-parse", x["a"].head + "^{tree}"),
++                         spec_sha256=x["ls"]["spec_hash"])
++            x["audit"].update(bound), x["tr"].update(bound)
++            x["run"].update(head_sha=x["a"].head)
++            audit(x)
++    try:
++        m, w, a, ls, ctx, spec, record = _setup1187(c, "spec", change)
++    except (Exception, SystemExit) as ex:
++        raise CliSapDo("wp1500 setup crashed") from ex
++    try:
++        actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
++        assert actual == spec, "positive spec bytes changed"
++        if audit is not None:
++            p3 = []; m._human_merge(a, w, ls, actual, p3)
++    except ValueError as ex:
++        if type(ex) is not ValueError:
++            raise CliSapDo("wp1500 ValueError subclass crashed") from ex
++        if red: return
++        raise AssertionError("wp1500 positive rejected: " + str(ex)) from ex
++    except AssertionError:
++        raise
++    except (Exception, SystemExit) as ex:
++        raise CliSapDo("wp1500 target crashed") from ex
++    if red:
++        raise AssertionError("wp1500 counterexample accepted")
++
++
++def _ca1500(text, lease_id="wp1499", red=True, audit=None):
++    return lambda c: _wp1500(c, text, lease_id, red, audit)
++
++
++_H1_1500 = "# WP1499 r6 — K1 fixture\n"
++CASES += [
++    # A1 positives.
++    ("wp1500_h1_upper_lease_lower", _ca1500(_H1_1500, red=False)),
++    ("wp1500_h1_upper_explicit_lower", _ca1500(_H1_1500 + "- packet_id: wp1499; revision: 6;\n", red=False)),
++    ("wp1500_h1_upper_split_explicit", _ca1500(_H1_1500 + "packet_id: wp1499\nrevision: 6\n", red=False)),
++    ("wp1500_h1_lower_lease_lower", _ca1500("# wp1499 r6 — K1 fixture\n", red=False)),
++    ("wp1500_h1_upper_lease_upper", _ca1500(_H1_1500, "WP1499", red=False)),
++    ("wp1500_h1_upper_explicit_upper_lease_upper", _ca1500(_H1_1500 + "- packet_id: WP1499; revision: 6;\n", "WP1499", red=False)),
++    # A2 negatives: digits, prefix spelling, other ids, explicit fields, revision.
++    ("wp1500_digits_differ", _ca1500("# WP1498 r6 — K1 fixture\n")),
++    ("wp1500_leading_zero_h1", _ca1500("# WP01499 r6 — K1 fixture\n")),
++    ("wp1500_leading_zero_lease", _ca1500(_H1_1500, "wp01499")),
++    ("wp1500_drop_zero_h1", _ca1500("# WP0150 r6 — K1 fixture\n", "wp150")),
++    ("wp1500_prefix_mixed_Wp", _ca1500("# Wp1499 r6 — K1 fixture\n")),
++    ("wp1500_prefix_mixed_wP", _ca1500("# wP1499 r6 — K1 fixture\n")),
++    ("wp1500_lease_mixed", _ca1500(_H1_1500, "Wp1499")),
++    ("wp1500_lower_h1_upper_lease", _ca1500("# wp1499 r6 — K1 fixture\n", "WP1499")),
++    ("wp1500_other_code_case", _ca1500("# ABC12 r6 — K1 fixture\n", "abc12")),
++    ("wp1500_wp_suffix_case", _ca1500("# WP1499A r6 — K1 fixture\n", "wp1499a")),
++    # Non-ASCII digits stay red at the H1 grammar gate before the alias is consulted.
++    ("wp1500_fullwidth_digits", _ca1500("# WP１４９９ r6 — K1 fixture\n")),
++    ("wp1500_explicit_upper", _ca1500(_H1_1500 + "- packet_id: WP1499; revision: 6;\n")),
++    ("wp1500_explicit_upper_split", _ca1500(_H1_1500 + "packet_id: WP1499\nrevision: 6\n")),
++    ("wp1500_explicit_upper_alone", _ca1500("packet_id: WP1499\nrevision: 6\n")),
++    ("wp1500_explicit_other", _ca1500(_H1_1500 + "- packet_id: wp1498; revision: 6;\n")),
++    ("wp1500_revision_conflict", _ca1500(_H1_1500 + "- packet_id: wp1499; revision: 5;\n")),
++    ("wp1500_h1_conflict", _ca1500(_H1_1500 + "# WP1498 r6 — second\n")),
++    ("wp1500_h1_grammar", _ca1500("# WP1499 r6 — K1 fixture \n")),
++    ("wp1500_hash_oid_path_dup", lambda c: _wp1500_hash(c)),
++]
++
++
++def _wp1500_hash(c):
++    """Hash, OID and duplicate-source checks still fire before/after the H1 alias."""
++    for label, mutate, why in (("hash", lambda x: x["ls"].update(spec_hash="0" * 64, spec_sha256_required="0" * 64), "spec blob/hash"),
++                               ("oid", lambda x: x["ls"].update(spec_ref="refs/heads/ops/spec@" + "0" * 40), "spec blob/hash"),
++                               ("path", lambda x: x["ls"].update(spec_path="ops/specs/Y.md"), "spec_ref phải ghim"),
++                               ("dup", lambda x: _spec1187_head(x, b"# WP1499 r6 - other bytes\n"), "spec blob/hash")):  # H bytes are hashed before the byte comparison.
++        def change(x, f=mutate):
++            _format1187(x, _H1_1500.encode("utf-8")); x["ls"].update(packet_id="wp1499", revision=6); f(x)
++        m, w, a, ls, ctx, spec, _ = _setup1187(c, "spec", change)
++        try:
++            m._spec_merge(w, a.head, "ops/specs/X.md", ls)
++        except ValueError as ex:
++            assert why in str(ex), ("wp1500 " + label + " red at wrong gate", str(ex))
++            continue
++        raise AssertionError("wp1500 " + label + " accepted")
++
++
++# A3: K4 still binds the exact head, lease packet id and spec hash.
++CASES += [
++    ("wp1500_audit_positive", _ca1500(_H1_1500, red=False, audit=lambda x: None)),
++    ("wp1500_audit_packet_h1", _ca1500(_H1_1500, audit=lambda x: x["audit"].update(packet="WP1499"))),
++    ("wp1500_audit_packet_other", _ca1500(_H1_1500, audit=lambda x: x["audit"].update(packet="wp1498"))),
++    ("wp1500_audit_head", _ca1500(_H1_1500, audit=lambda x: x["audit"].update(reviewed_sha="0" * 40))),
++    ("wp1500_audit_spec_hash", _ca1500(_H1_1500, audit=lambda x: x["audit"].update(spec_sha256="0" * 64))),
++]
++MUTANTS.update({
++    # Dropping the alias reddens the A1 positive.
++    "wp1500_no_alias": ('return lease_id if alias and lease_id == "wp" + alias[1] else title_id', 'return title_id', ["wp1500_h1_upper_lease_lower"]),
++    # Applying the alias even when H1 and lease already match uppercase.
++    "wp1500_alias_always": ('return lease_id if alias and lease_id == "wp" + alias[1] else title_id', 'return "wp" + alias[1] if alias else title_id', ["wp1500_h1_upper_lease_upper"]),
++    # Lower-casing the whole id instead of the H1 prefix.
++    "wp1500_lower_whole_id": ('return lease_id if alias and lease_id == "wp" + alias[1] else title_id', 'return title_id.lower()', ["wp1500_other_code_case", "wp1500_prefix_mixed_Wp", "wp1500_h1_upper_lease_upper"]),
++    "wp1500_casefold_compare": ('alias = re.fullmatch(r"WP([0-9]+)", title_id)', 'alias = re.fullmatch(r"(?i)WP([0-9]+)", title_id)', ["wp1500_prefix_mixed_Wp", "wp1500_prefix_mixed_wP"]),
++    "wp1500_int_digits": ('lease_id == "wp" + alias[1] else', 'lease_id[:2] == "wp" and lease_id[2:].isdigit() and int(lease_id[2:]) == int(alias[1]) else', ["wp1500_leading_zero_h1", "wp1500_leading_zero_lease", "wp1500_drop_zero_h1"]),
++    # Normalising explicit fields too.
++    "wp1500_lower_explicit": ('values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)', 'values = [v.lower() for v in re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)]', ["wp1500_explicit_upper", "wp1500_explicit_upper_split", "wp1500_explicit_upper_alone"]),
++})
++
++
+ def _lineage14(c):
+     """Real router/lock/reducer across legacy -> v3 -> v3 -> v3."""
+     import contextlib, copy, io

@@ -1,6 +1,7 @@
 {
  "packet": "wp1561",
  "merge": "764b59dbb",
+ "lap": 3,
  "ca_tai_merge": 514,
  "ca_moi": 33,
  "an": [
@@ -22,8 +23,6 @@
   "n2_nem_truoc_gan_attempt",
   "n2_nem_sau_gan_attempt",
   "n2_nem_giua_luot_do",
-  "n2_nem_dung_lai",
-  "n2_nem_dung_lai_ghi_loi",
   "n2_nem_d14",
   "n2_nem_truoc_e_t4",
   "n2_nem_truoc_e_d1",
@@ -525,5 +524,9 @@
   "tk_doi_kieu",
   "tk_ca_khac"
  ],
- "hoi_quy_do_san": {}
+ "hoi_quy_do_san": {},
+ "chap_chon": [
+  "n2_nem_dung_lai",
+  "n2_nem_dung_lai_ghi_loi"
+ ]
 }

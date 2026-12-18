@@ -32,9 +32,16 @@ LAP = 3   # số lần chạy bản vá thật khi hiệu chỉnh
 KQ = Path(__file__).resolve().parent / "ket_qua"
 PACKET = {
     "wp1683": {"merge": "ed9b3d2d1", "code": "ops/gate_output_doi_chieu.py",
-               "test": "ops/gate_output_doi_chieu_test.py", "kieu": "ca"},
+               "test": "ops/gate_output_doi_chieu_test.py", "kieu": "ca",
+               # ĐÃ ĐO đỏ ngẫu nhiên trên BẢN VÁ THẬT (18-12-2026, 3 lần chấm: a125 ×2, a133 ×1, a209 ×1) — ca sinh đầu
+               # vào ngẫu nhiên; LAP=3 có thể tình cờ xanh hết nên loại tường minh.
+               "chap_chon": {"a125_ascii_dong_danh_gia", "a133_lop_dong_mien_qua_ho_so", "a209_mien"}},
     "wp1561": {"merge": "764b59dbb", "code": "ops/canh_tuoi_audit.py",
-               "test": "ops/canh_tuoi_audit_test.py", "kieu": "ca"},
+               "test": "ops/canh_tuoi_audit_test.py", "kieu": "ca",
+               # Hai ca tiêm lỗi vào `_giu_bang_chung` — hàm phụ MỚI do bản vá gốc tự đặt tên, KHÔNG có trong đặc tả
+               # (grep SPEC.md @2148ba98d: 0 lần; các tên khác ca tiêm dùng như _phan_luot, _gop có trong đặc tả). Bản
+               # cài độc lập nào cũng ném AttributeError ⇒ đo cấu trúc mã, không đo hành vi. Đo 18-12-2026: 4/4 model trượt.
+               "chap_chon": {"n2_nem_dung_lai", "n2_nem_dung_lai_ghi_loi"}},
     "hau-merge": {"merge": "25346df65", "code": "ops/ci_duong_nhanh.py",
                   "test": "ops/ci_duong_nhanh_test.py", "kieu": "ca"},
     "wp1500": {"merge": "168d562b8", "code": ".claude/dev/packet_loop.py",
@@ -127,7 +134,8 @@ def hieu_chinh(packet):
         hq_chon = [t for t in ten_b if t.startswith(cfg.get("hoi_quy_loc", ""))]
         ds_hq = [_chay(cay_b_that, cfg, hq_chon) for _ in range(LAP)]
         k_hq = {t: next((k[t] for k in ds_hq if k.get(t) is not None), None) for t in hq_chon}
-        hq = [t for t in hq_chon if k_hq.get(t) is None]
+        hq = [t for t in hq_chon if k_hq.get(t) is None and t not in cfg.get("chap_chon", ())]
+        an = [t for t in an if t not in cfg.get("chap_chon", ())]
     hc = {"packet": packet, "merge": m, "lap": LAP, "ca_tai_merge": len(ten_m), "ca_moi": len(moi), "an": an,
           "an_la_ca_moi": sum(t in set(moi) for t in an),
           "moi_dat_san_tren_goc": [t for t in moi if k_goc.get(t) is None],

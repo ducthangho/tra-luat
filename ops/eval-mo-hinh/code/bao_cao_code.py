@@ -69,6 +69,18 @@ def main():
     print("|---|---|---|---|---|---|---|---|---|")
     for h in sorted(hang):
         print("| " + " | ".join(str(c) for c in h) + " |")
+    tong = {}
+    for h in hang:
+        t = tong.setdefault(h[1], [0, 0, 0, 0, 0, 0.0, 0])
+        a_, b_ = (int(x) for x in h[2].split("/"))
+        c_, d_ = (int(x) for x in h[3].split("/"))
+        t[0] += a_; t[1] += b_; t[2] += d_ - c_; t[3] += a_ == b_; t[4] += 1; t[6] += h[4]
+        if not str(h[7]).startswith("?"):
+            t[5] += float(str(h[7]).split()[0])
+    print("\n| model | packet đạt trọn | ca ẩn | ca hồi quy đỏ | tổng giây | USD (DeepSeek thật / Claude ước tính) |")
+    print("|---|---|---|---|---|---|")
+    for m_, t in sorted(tong.items()):
+        print(f"| {m_} | {t[3]}/{t[4]} | {t[0]}/{t[1]} | {t[2]} | {t[6]} | {t[5]:.2f} |")
     if bo:
         print("\nLoại khỏi bảng:")
         for ten, ly_do in bo:
@@ -83,7 +95,12 @@ Ghi chú (đọc lý do từng ca trượt, 18-12-2026):
 - kv1687_reviewer_rong (V4-Pro): nhận verdict có reviewer rỗng (rc=0, phải 12) — thiếu một luật kiểm hợp lệ.
 - moc_dot_bien_phai_khop_DUNG_MOT_CHO (Sonnet, hồi quy): mã mới thêm một chỗ khớp chuỗi ("findings", , làm mốc đột
   biến pl_f01_bo_findings có sẵn khớp 2 chỗ — đột biến có thể sửa nhầm chỗ và mất răng.
-- Nhật ký proxy lọc (ket_noi_proxy_loc.jsonl): mọi kết nối của agent DeepSeek chỉ tới api.deepseek.com.
+- Nhật ký proxy lọc (ket_noi_proxy_loc.jsonl, ket_noi_proxy_loc_dot2.jsonl): mọi kết nối của agent DeepSeek chỉ tới
+  api.deepseek.com (lần TU_CHOI duy nhất là phép tự kiểm của cach_ly.sh, trước lượt đầu).
+- wp1683: loại tường minh a125/a133/a209 — đỏ ngẫu nhiên ngay trên bản vá thật (đã đo 3 lần chấm).
+- wp1561: loại n2_nem_dung_lai(_ghi_loi) — tiêm lỗi vào hàm phụ `_giu_bang_chung` không có trong đặc tả (4/4 model
+  trượt). n2_nem_can_tn_gop (Sonnet, Opus) giữ: đo báo cáo của `_gop`, hàm có trong đặc tả. V4-Pro trượt 17 ca ẩn,
+  phần lớn là quy tắc Q3 của đặc tả (sau khi nổ, các bước sau không được gọi).
 """
 
 

@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "python3",
+  ".claude/dev/launcher_test.py"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/do1769-H2/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T17:12:25.161302+00:00",
+ "utc_cuoi": "2026-12-18T17:21:18.677538+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "0c31b1e38e824bf7dace20a3a264c48f5dc1b061df0b88770b29bee4f029f193",
+ "stdout_byte": 4483,
+ "stderr_sha256": "683df654b21bf12c362ec4c84950e5b7762b80614daaa7a0b76375e6f991aa8f"
+}

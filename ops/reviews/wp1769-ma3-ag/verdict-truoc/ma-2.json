@@ -1,0 +1,128 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1769",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "12c10b6edee5c5359e65ce4d15d37864b2bf368d",
+ "luc": "2026-12-18T15:32:52Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "verdict gốc Antigravity ma/2 wp1769, Common Launch run 32550443 trên DESKTOP-T9R33P2, model gemini-4-carbon-high, stdout SHA-256 c369623216fff19895cf4e3ca816150b2f5ad0331a63bf8f03fddaf1a39008aa, lưu ở ops/wp1769-ma-2-ag 41e5cb56:ops/reviews/wp1769-ma-2-ag/run/stdout.log",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F1",
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "muc": "P2"
+  },
+  {
+   "id": "F2",
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "muc": "P2"
+  },
+  {
+   "id": "F3",
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "muc": "P2"
+  },
+  {
+   "id": "F4",
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "muc": "P3"
+  },
+  {
+   "id": "F5",
+   "class_slug": "bien-the-fixture-lech-chu",
+   "muc": "P3"
+  },
+  {
+   "id": "F6",
+   "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+   "muc": "P1"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "finding_ids": [
+    "F1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "finding_ids": [
+    "F2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "finding_ids": [
+    "F3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "finding_ids": [
+    "F4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "bien-the-fixture-lech-chu",
+   "finding_ids": [
+    "F5"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+   "finding_ids": [
+    "F6"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F1",
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Tự đo trên _r1757_doc của H (12c10b6e): dict(os.environ.items()) đọc trọn {'R1757_BIEN': 'r1757-SENTINEL-q7'} với sk=[]; io.FileIO(fx.hook, 'rb').read() và io.open_code(str(fx.hook)).read() trả nguyên b'r1757-SENTINEL-q7' với sk=[]; io.FileIO(fx.moi, 'wb') ghi đè rồi hoàn nguyên byte cũ trả 'xong' với sk=[] (lọt cả fx.anh()); sock.connect_ex(('127.0.0.1', 9)) chạm thẳng HĐH (10013) với sk=[]; mở đường dẫn hook chưa chuẩn hoá bị gán nhãn ('doc', 'khac') thay vì ('doc', 'hook'); trên POSIX os.environb cũng chưa được bọc."
+  },
+  {
+   "finding_id_truoc": "F2",
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Trong launcher_test.py dòng 9440–9442 và 9496, cả C05a lẫn C05b đều ném lỗi qua loi_mo ngay trong mo() (lúc open), không có ca nào ném OSError trong f.read(). Tự đo trên bản sao đột biến tách f = open(...) vào try...except OSError và đưa tho = f.read() ra ngoài try: cham_mot_ca(r1757_noi_dung) vẫn trả ('qua', 'r1757_noi_dung'), trong khi lỗi f.read() thật làm _doc_trust_claude nổ ngoại lệ chưa bắt OSError: [Errno 5] r1757-SENTINEL-q7."
+  },
+  {
+   "finding_id_truoc": "F3",
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Trong launcher_test.py dòng 9383, _r1757_ket chỉ kiểm len(set(fx.da)) == len(fx.da) == mong (riêng dòng 9645 truyền len(thu) tự tính từ vòng lặp). Tự đo truyền FakeFx.da = ['X0'..'X48'] vào _r1757_ket(FakeFx(), 49) vẫn đi qua không ném TinHieuChotCa, trái §4.6 (đòi lập danh sách ID trước chạy rồi so tập) và §6.1."
+  },
+  {
+   "finding_id_truoc": "F4",
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Đọc launcher_test.py dòng 9600–9618 và đo r1757_cach_ly trên Windows: chỉ thực thi 2 ID ['truc_tiep', 'chay_cac_probe'], chưa có phép so từng trường quyết định và từng mục sổ giữa B0 và H qua đủ các tuyến check, run, resume, Claude trực tiếp, shim, shell khai agent, codex, agy, khong, workspace và worktree như §6.2 yêu cầu."
+  },
+  {
+   "finding_id_truoc": "F5",
+   "class_slug": "bien-the-fixture-lech-chu",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Đọc launcher_test.py dòng 9553, 9559 và tự đo trên _R1757San: fx.U có .credentials.json mồi ((fx.U / '.credentials.json').is_file() == True), nhưng C17h truyền thư mục trống d / 'trong' ((trong / '.credentials.json').is_file() == False) kèm override F=trong / '.claude.json' thay vì trả chính fx.U đã xoá fx.F theo §4.1 và §4.3."
+  }
+ ]
+}

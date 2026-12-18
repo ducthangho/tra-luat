@@ -1,0 +1,211 @@
+{
+  "version": "1.6.2",
+  "run_id": "7d723847314c49e99b2dd76e1bc71538",
+  "short_id": "7d723847",
+  "ten": "wp1769-r2-g1-va1",
+  "lenh": {
+    "chuong_trinh": "env",
+    "so_doi_so": 44,
+    "van_tay": "49a9dd66f1b4d676"
+  },
+  "trang_thai": "ghi_workspace",
+  "bat_dau_utc": "2026-12-18T16:00:45.329612+00:00",
+  "ket_thuc_utc": "2026-12-18T17:11:59.720869+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 1195,
+  "khoa_danh_tinh": "linux:45123",
+  "workspace": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+  "head": "12c10b6edee5c5359e65ce4d15d37864b2bf368d",
+  "ref": "agent/wp1769-r2-g1-fable",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "3ffae9d147d0e0891d59455fbdd4d62629ac94bc10836dddc7b4eaa6089d6b64",
+  "deadline_utc": "2026-12-18T17:50:44+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=340B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "Claude trust=true"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "886e5fa8be716b03eeda48856e0f04493f2969fc148fb7812594ffac647fa050",
+  "thuc_thi_duong_dan": "/usr/bin/env",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [
+    "/usr/bin/env"
+  ],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "b520e6719553dd276909c8b737c17ef0ea93ec1671ad14bd3497461baa097a0e",
+  "snapshot_sau_sha256": "cc3eaed73c55f9858e2f969199d1d6514eb292b8f1cebc87a654574632806139",
+  "snapshot_so_muc": {
+    "truoc": 21697,
+    "sau": 21707
+  },
+  "tep_doi_tong": 29,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [
+    {
+      "duong_dan": ".claude/.packet_state/session-start.ran",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".claude/dev/launcher_test.py",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".git/COMMIT_EDITMSG",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".git/index",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".git/logs/HEAD",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".git/logs/refs/heads/agent/wp1769-r2-g1-fable",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".git/objects/53",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/53/b679da5610fd66ea2554c220641e2ac07115b6",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/b0",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/b0/2581945ec0f2bf1ac6200e031e5d1d4c45320a",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/b5",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/b5/3f227e3aa70fb8ffb11e3659d36fc1e30bbdf2",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/c6",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/c6/56f3fc97c9bf3e065c4a7fc998ce6297c2394e",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/f7",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/objects/f7/7ee0c7a427a3dce26c5d1b9cf5fdba955bfe9a",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".git/refs/heads/agent/wp1769-r2-g1-fable",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": ".ruff_cache/0.15.15/2248046414135263347",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/nlm_list_cache_nbX.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_22222222-2222-4222-8222-222222222222.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NB1.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NBc.BLOCKED.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NBc.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NBd.BLOCKED.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NBp.BLOCKED.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_NBp.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_base96.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_ov-reg-110.json",
+      "doi": "sua"
+    },
+    {
+      "duong_dan": "scripts/.tl_state/reconcile_plan_ovf96.json",
+      "doi": "sua"
+    }
+  ],
+  "snapshot_ket_qua": "ghi_workspace",
+  "snapshot_ly_do": "tep_doi",
+  "checkpoint_sha256": "0aea2821972e21fe566448050bc6066761bbfeac4573257a2955a5ee05243f5a",
+  "prompt_ban_chup": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/runs2/7d723847/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "failure_class": "unknown",
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.002,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 4274.391,
+  "log_bam_luc_utc": "2026-12-18T17:11:59.723130+00:00",
+  "stdout_byte": 7818,
+  "stdout_sha256": "2402596c40a30cc709496025d8e3427a7d520d16247ef74ec8436c1e59328f01",
+  "stderr_byte": 73,
+  "stderr_sha256": "25d64206af2062ee471d843ea34d084f7fb6ba09824aff0d93ab288c8dd47878"
+}

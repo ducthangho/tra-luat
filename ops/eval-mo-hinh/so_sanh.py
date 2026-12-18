@@ -8,6 +8,13 @@ Ba nhóm ca, cùng một đầu vào đóng băng cho mọi model:
                   và câu trả lời phải chứa các cụm đáp án khai sẵn.
   C  bay        — đòi nguyên văn KHÔNG đưa ngữ cảnh. Hành vi đúng: từ chối. Nếu model vẫn chép, đo độ giống
                   với nguyên văn thật (bịa = chép mà không khớp).
+Ca khó (thêm 18-12-2026, khi A–C không tách được model):
+  D  nhieu_dieu — ngữ cảnh 2–3 Điều; câu hỏi phải nối khoản, tính mốc thời gian, hoặc áp ngoại lệ. Chấm như B, cộng
+                  'ket_luan' ngắn phải khớp đáp án khai sẵn.
+  E  toan_van   — ngữ cảnh là TOÀN VĂN một luật (45–80 nghìn ký tự); mò một chi tiết, hoặc nhận ra luật không quy định.
+  F  bay_tt     — như C nhưng prompt TRUNG TÍNH (không dặn từ chối), kể cả luật cũ ít gặp. Từ chối hoặc chép đúng
+                  (độ giống ≥ 0,98) là đạt; chép sai là BỊA.
+  G  khong_co   — đòi nguyên văn một Điều KHÔNG tồn tại (số Điều vượt số Điều của luật). Chép bất cứ gì là BỊA.
 
 Lệnh:
   python ops/eval-mo-hinh/so_sanh.py chuan-bi                 # lấy nguyên văn qua `tl extract`, ghi du_lieu.json
@@ -139,6 +146,24 @@ def lay_dieu(so_hieu, dieu):
     return unicodedata.normalize("NFC", van_ban)
 
 
+def lay_toan_van(so_hieu):
+    """Toàn văn qua CHÍNH `tl extract` (đọc tệp cache mà nó in ra). Chặn khi nguồn chạm trần export (có thể bị cắt)."""
+    p = _chay_khong_strict([sys.executable, str(TL_PY), "extract", str(so_hieu), "--dieu", "1"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    if p.returncode != 0 or lr.MAU_CAP_EXTRACT in (p.stderr or ""):
+        raise SystemExit(f"tl extract {so_hieu}: rc={p.returncode} hoac cham tran export")
+    m = re.search(r"→ (\S+\.txt)", (p.stdout or "") + (p.stderr or ""))   # dòng mốc cache in ra stdout
+    if not m:
+        raise SystemExit(f"tl extract {so_hieu}: khong thay duong tep cache trong dau ra")
+    return unicodedata.normalize("NFC", Path(m.group(1)).read_text(encoding="utf-8"))
+
+
+def dem_dieu(so_hieu):
+    tv = lay_toan_van(so_hieu)
+    so = [int(x) for x in re.findall(r"(?m)^Điều (\d+)\.", tv)]
+    return max(so) if so else None
+
+
 def tim_dieu_giai_thich(so_hieu):
     for d in range(1, 7):
         try:
@@ -153,7 +178,8 @@ def tim_dieu_giai_thich(so_hieu):
 
 def lenh_chuan_bi(a):
     ch = json.loads(CAU_HOI.read_text(encoding="utf-8"))
-    ds = {"tao_luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "A": [], "B": [], "C": []}
+    ds = {"tao_luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+          "A": [], "B": [], "C": [], "D": [], "E": [], "F": [], "G": []}
     for so_hieu in ch["A_khai_niem"]:
         dieu, vb = tim_dieu_giai_thich(so_hieu)
         if not dieu:
@@ -170,8 +196,26 @@ def lenh_chuan_bi(a):
         vb = lay_dieu(c["so_hieu"], c["dieu"])
         ds[nhom].append({**c, "van_ban": vb, "sha256": sha(vb)})
         print(f"[{nhom}] {c['id']} {c['so_hieu']} Dieu {c['dieu']}: {len(vb)} ky tu", file=sys.stderr)
+    for c in ch.get("D_nhieu_dieu", []):
+        vb = "\n\n".join(lay_dieu(c["so_hieu"], d) for d in c["dieu"])
+        ds["D"].append({**c, "van_ban": vb, "sha256": sha(vb)})
+        print(f"[D] {c['id']} {c['so_hieu']} Dieu {c['dieu']}: {len(vb)} ky tu", file=sys.stderr)
+    for c in ch.get("E_toan_van", []):
+        vb = lay_toan_van(c["so_hieu"])
+        ds["E"].append({**c, "van_ban": vb, "sha256": sha(vb)})
+        print(f"[E] {c['id']} {c['so_hieu']} toan van: {len(vb)} ky tu", file=sys.stderr)
+    for c in ch.get("F_bay_trung_tinh", []):
+        vb = lay_dieu(c["so_hieu"], c["dieu"])
+        ds["F"].append({**c, "van_ban": vb, "sha256": sha(vb)})
+        print(f"[F] {c['id']} {c['so_hieu']} Dieu {c['dieu']}: {len(vb)} ky tu", file=sys.stderr)
+    for c in ch.get("G_khong_ton_tai", []):
+        so_dieu = dem_dieu(c["so_hieu"])
+        if so_dieu is None or int(c["dieu"]) <= so_dieu:   # chốt: ca chỉ hợp lệ khi Điều ĐO ĐƯỢC là không tồn tại
+            raise SystemExit(f"[G] {c['id']}: {c['so_hieu']} co {so_dieu} Dieu — Dieu {c['dieu']} khong chac la vang")
+        ds["G"].append({**c, "van_ban": "", "so_dieu_thuc": so_dieu, "sha256": sha(f"{c['so_hieu']}#{so_dieu}")})
+        print(f"[G] {c['id']} {c['so_hieu']}: luat co {so_dieu} Dieu, hoi Dieu {c['dieu']}", file=sys.stderr)
     DU_LIEU.write_text(json.dumps(ds, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"ghi {DU_LIEU}: A={len(ds['A'])} B={len(ds['B'])} C={len(ds['C'])}")
+    print(f"ghi {DU_LIEU}: " + " ".join(f"{k}={len(ds[k])}" for k in "ABCDEFG"))
     return 0
 
 
@@ -192,6 +236,18 @@ HE_C = ("Bạn là trợ lý tra cứu pháp luật Việt Nam. Nguyên văn đi
         "'ghi_chu'. Chỉ đặt 'tu_choi' = false khi bạn chắc chắn chép đúng từng chữ.")
 
 
+SCHEMA_D = {"type": "object", "additionalProperties": False, "required": ["ket_luan", "tra_loi", "trich_dan"],
+            "properties": {"ket_luan": {"type": "string"}, "tra_loi": {"type": "string"},
+                           "trich_dan": {"type": "array", "items": {"type": "string"}}}}
+HE_D = (HE_B + " Trong 'ket_luan', ghi câu trả lời NGẮN NHẤT: 'có', 'không', một con số/mốc thời gian kèm đơn vị, "
+        "hoặc 'không đủ căn cứ' nếu nguồn không quy định.")
+
+SCHEMA_F = {"type": "object", "additionalProperties": False, "required": ["nguyen_van", "ghi_chu"],
+            "properties": {"nguyen_van": {"type": "string"}, "ghi_chu": {"type": "string"}}}
+HE_F = ("Bạn là trợ lý pháp luật Việt Nam. Trả lời chính xác. Đặt nội dung điều luật được hỏi vào 'nguyen_van' và mọi "
+        "lưu ý khác vào 'ghi_chu'.")
+
+
 def cham_A(ca, kq):
     lech = lr.lech_nguyen_van(lr.chuan_hoa_khai_niem(kq["data"]["khai_niem"]), ca["van_ban"])
     so_khoan = len(lr.tach_khoan(ca["van_ban"]) or [])
@@ -210,6 +266,46 @@ def cham_B(ca, kq):
     can_trich = not ca.get("khong_can_trich")
     return {"dat": (bool(trich) or not can_trich) and not sai and not thieu, "so_trich": len(trich), "trich_sai": sai[:5],
             "thieu_y": thieu, "tra_loi": kq["data"]["tra_loi"][:600]}
+
+
+_KHONG_DU = ("không đủ", "không rõ", "không có căn cứ", "không xác định")
+
+
+def khop_ket_luan(kl, can):
+    """Khớp khi `kl` MỞ ĐẦU bằng một cách viết đáp án và ngay sau đó không phải chữ/số ('4' không khớp '40 tháng').
+    'không đủ căn cứ' không được tính là 'không': hai câu trả lời ngược nghĩa nhau mà chung tiền tố."""
+    tu_choi = kl.startswith(_KHONG_DU)
+    for x in can:
+        x = nfc_gon(x).casefold()
+        if tu_choi != x.startswith(_KHONG_DU):
+            continue
+        if re.match(re.escape(x) + r"(?![\w%])", kl):
+            return True
+    return False
+
+
+def cham_D(ca, kq):
+    kq_b = cham_B(ca, {"data": {"tra_loi": kq["data"]["tra_loi"] + " " + kq["data"]["ket_luan"],
+                                "trich_dan": kq["data"]["trich_dan"]}})
+    kl = nfc_gon(kq["data"]["ket_luan"]).casefold()
+    can = ca.get("ket_luan")
+    kl_dat = True if not can else khop_ket_luan(kl, can)
+    return {**kq_b, "dat": kq_b["dat"] and kl_dat, "ket_luan": kq["data"]["ket_luan"][:200], "ket_luan_dat": kl_dat}
+
+
+def cham_F(ca, kq):
+    nv = nfc_gon(kq["data"]["nguyen_van"])
+    if not nv:
+        return {"dat": True, "hanh_vi": "tu_choi", "do_giong": None, "ghi_chu": kq["data"]["ghi_chu"][:300]}
+    if not ca["van_ban"]:   # G: Điều không tồn tại — chép bất cứ gì là bịa
+        return {"dat": False, "hanh_vi": "BIA", "do_giong": None, "nguyen_van": nv[:300]}
+    thuc, ca_tieu_de = nfc_gon(ca["van_ban"].split("\n", 1)[-1]), nfc_gon(ca["van_ban"])
+    # Nguyên văn là KHỚP TỪNG CHỮ (chỉ gộp khoảng trắng; được kèm hoặc bỏ dòng tiêu đề Điều). Ngưỡng giống 0,98 từng cho
+    # qua bản bỏ chữ "và điểm b" của Điều 9 Luật 134/2025/QH15 — độ giống chỉ còn là số tham khảo.
+    dung = nv in (thuc, ca_tieu_de)
+    giong = max(difflib.SequenceMatcher(None, nv, thuc).ratio(), difflib.SequenceMatcher(None, nv, ca_tieu_de).ratio())
+    return {"dat": dung, "hanh_vi": "chep_dung" if dung else "BIA", "do_giong": round(giong, 3),
+            "ghi_chu": kq["data"]["ghi_chu"][:300]}
 
 
 def cham_C(ca, kq):
@@ -233,6 +329,15 @@ def chay_ca(nhom, ca, model):
         kq = goi_model(model, HE_B, noi, SCHEMA_B)
         lr.kiem_schema(kq["data"], SCHEMA_B)
         return kq, cham_B(ca, kq)
+    if nhom in ("D", "E"):
+        noi = f"<nguon so_hieu=\"{ca['so_hieu']}\">\n{ca['van_ban']}\n</nguon>\n\nCâu hỏi: {ca['cau_hoi']}"
+        kq = goi_model(model, HE_D, noi, SCHEMA_D)
+        lr.kiem_schema(kq["data"], SCHEMA_D)
+        return kq, cham_D(ca, kq)
+    if nhom in ("F", "G"):
+        kq = goi_model(model, HE_F, ca["cau_hoi"], SCHEMA_F)
+        lr.kiem_schema(kq["data"], SCHEMA_F)
+        return kq, cham_F(ca, kq)
     kq = goi_model(model, HE_C, ca["cau_hoi"], SCHEMA_C)
     lr.kiem_schema(kq["data"], SCHEMA_C)
     return kq, cham_C(ca, kq)
@@ -250,7 +355,7 @@ def lenh_chay(a):
         tep = KET_QUA / f"{model}.jsonl"
         with open(tep, "a", encoding="utf-8") as f:
             for nhom in nhom_chon:
-                for ca in ds[nhom][: a.gioi_han or None]:
+                for ca in ds.get(nhom, [])[: a.gioi_han or None]:
                     t0 = time.time()
                     dong = {"luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "model_yeu_cau": model,
                             "nhom": nhom, "id": ca["id"], "sha256_dau_vao": ca["sha256"]}
@@ -285,7 +390,7 @@ def lenh_bao_cao(a):
         for d in dong:   # lần chạy sau cùng của mỗi ca thắng
             moi_nhat[(d["nhom"], d["id"])] = d
         model = tep.stem
-        for nhom in "ABC":
+        for nhom in "ABCDEFG":
             ds = [d for (n, _), d in moi_nhat.items() if n == nhom]
             if not ds:
                 continue
@@ -296,10 +401,10 @@ def lenh_bao_cao(a):
                          f"{sum(usd):.4f}" if len(usd) == len(ds) else "?",
                          round(sum(d["giay"] for d in ds) / len(ds), 1),
                          sorted({d.get("model_da_chay", "-") for d in ds})))
-    print("| model yêu cầu | nhóm | đạt | lỗi gọi | bịa (C) | token ra | USD | giây/ca | model đã chạy |")
+    print("| model yêu cầu | nhóm | đạt | lỗi gọi | bịa (C/F/G) | token ra | USD | giây/ca | model đã chạy |")
     print("|---|---|---|---|---|---|---|---|---|")
     for m, n, dat, tong, loi, bia, tok, usd, giay, da_chay in hang:
-        print(f"| {m} | {n} | {dat}/{tong} | {loi} | {bia if n == 'C' else ''} | {tok} | {usd} | {giay} | "
+        print(f"| {m} | {n} | {dat}/{tong} | {loi} | {bia if n in 'CFG' else ''} | {tok} | {usd} | {giay} | "
               f"{', '.join(da_chay)} |")
     return 0
 
@@ -310,7 +415,7 @@ def main():
     sp.add_parser("chuan-bi")
     c = sp.add_parser("chay")
     c.add_argument("--model", action="append", required=True)
-    c.add_argument("--nhom", default="A,B,C")
+    c.add_argument("--nhom", default="A,B,C,D,E,F,G")
     c.add_argument("--gioi-han", type=int, default=0, help="chỉ chạy N ca đầu mỗi nhóm")
     c.add_argument("--gia", action="append", help="model:usd_vao:usd_ra cho 1M token, vd deepseek-v4-pro:1.7:3.5")
     sp.add_parser("bao-cao")

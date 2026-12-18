@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1761",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "98072f3f0ed8b33cd44a63a77bd0c8ddfdaa13607b92d8e624fc85d9e096751c",
+  "luc": "2026-12-18T05:12:44Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1761-DT1-F5",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1761-DT1-F8",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1761-DT1-F10",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1761-DT2-F1",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1761-DT2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1761-DT1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [
+        "WP1761-DT1-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "finding_ids": [
+        "WP1761-DT1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1761-DT1-F5",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Mô phỏng c124 theo chữ r3 (lặp đúng 15 fixture E6, so nguyên dòng CLI viết tay): ba biến thể h_dup_* của dac_ta/2 nay chết ở c124.1, nhưng phản chứng v_dup_che_do của danh sách đóng SỐNG (c124 rc 0; N7 28/28 xanh; CLI --mot-ca c116, c100, c106 rc 0), vì 15 fixture E6 chỉ cho 14 cặp (trạng thái, lý do), không có che_do_khong_xac_dinh — cặp E2 r2 có và c124 theo chữ r2 giết được ở c124.1. N1 đỏ theo cấu tạo. Cùng cơ chế: h3_dup_job_khong_xac_dinh, h3_dup_tap_jobs_khong_du, h3_dup_job_khac_run, h3_dup_d_job_yaml (một điều kiện theo lý do; gốc in 1 dòng, biến thể 2) xanh trên c124 r3 và 28/28 ca cũ."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F8",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "E6 đo lại khớp 15/15 ô; c129 r3 giết drop_rc_key, v_drop_rc_buoc_loi và h_drop_rc_thu_else/chua_xong/job_null của dac_ta/2 (c129.1: (680,), (499,), (513,)). Nhưng câu biện 'sự hiện diện của khoá do dòng dựng khối quyết định' sai khi đo: h3_drop_rc_680_job_khong_xac_dinh (bỏ khoá ở dòng 680 chỉ khi ly_do = job_khong_xac_dinh) xanh trên c129 r3 và 28/28; h3_drop_rc_511_che_do làm c106 chết rc 4 KeyError 'rc_suy_tu_conclusion' (triệu chứng nợ F9) trong khi c129 r3 xanh — c106 là ca DT1-F8 lượt 1 nêu đích danh."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F10",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Cài N6(b) r3 theo chữ (cho phép theo loại câu lệnh và tên đích): head hợp lệ qua; đủ bảy dạng của dac_ta/2 đỏ. Nhưng bảy dạng mới qua N6(b) mà vẫn gán lại hay sửa tên cấp đầu cũ bằng biểu thức bên trong câu lệnh được phép: walrus ở vế phải (vh_tt), VH_SINH.append ở vế phải, globals().update ở vế phải (vh_cli), thân lớp mới, giá trị mặc định của def mới, chú thích AnnAssign, phần tử chèn vào DOT_BIEN có tác dụng phụ (_KIEU_C76). Phép so không gian tên sau khi nạp bắt cả 14 dạng; head hợp lệ chỉ đổi DOT_BIEN, VH_DAU_GIET."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT2-F1",
+      "class_slug": "bien-payload-khong-neo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "c121/c122 r3 lặp thêm 515/517/518: h_bam_thieu_dau_duong, h_bam_song_sinh, h_bam_passed, h_int_thieu_dau_duong của dac_ta/2 nay chết ở c121.2/c122.1; nguồn dòng success sửa đúng (h_bam_passed chết ở c93.2, c98.4). Nhưng dòng 515 mang nhiều lý do và E6 chỉ lấy song_sinh_khong_dat: h3_bam_515_che_do và h3_int_515_che_do (băm rỗng / sha256 = 1 chỉ khi lý do là che_do_khong_xac_dinh) xanh trên c121/c122 r3 và 28/28 ca cũ; đối chứng trên fixture c95.3: gốc băm khớp, biến thể không."
+    }
+  ]
+}

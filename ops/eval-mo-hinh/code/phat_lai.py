@@ -33,20 +33,33 @@ THU_MUC = Path(__file__).resolve().parent
 KET_QUA = THU_MUC / "ket_qua"
 CHAY = Path("/opt/eval/runs")
 CLAUDE = shutil.which("claude") or "claude"
+_PL = (".claude/dev/packet_loop.py", ".claude/dev/packet_loop_test.py")
 PACKET = {
-    # merge: commit merge của PR thật; dac_ta: (đường dẫn trong cây agent, nguồn "rev:path" nếu cây gốc chưa có)
-    "wp1619": {"merge": "c83e904cb", "dac_ta": ("ops/specs/wp1619.md", None)},
-    "wp1687": {"merge": "1e35948e6", "dac_ta": ("ops/specs/KN-1A1-r3.md", "1f624af2f:ops/specs/KN-1A1-r3.md")},
+    # merge: commit merge của PR thật · dac_ta: (tệp đặc tả trong cây agent, nguồn "rev:đường dẫn" nếu cây gốc chưa có;
+    # đường dẫn là THƯ MỤC thì chép cả thư mục) · code/test: phạm vi được sửa · cham: bộ chấm.
+    # Nguồn đặc tả = bản commit muộn nhất KHÔNG sau commit merge (đo 18-12-2026), để bản sửa sau land không lộ lời giải.
+    "wp1619": {"merge": "c83e904cb", "dac_ta": ("ops/specs/wp1619.md", None), "code_test": _PL, "cham": "cham_code"},
+    "wp1687": {"merge": "1e35948e6", "dac_ta": ("ops/specs/KN-1A1-r3.md", "1f624af2f:ops/specs/KN-1A1-r3.md"),
+               "code_test": _PL, "cham": "cham_code"},
+    "wp1683": {"merge": "ed9b3d2d1", "dac_ta": ("ops/specs/wp1683.md", "a13255068:ops/specs/wp1683.md"),
+               "code_test": ("ops/gate_output_doi_chieu.py", "ops/gate_output_doi_chieu_test.py"), "cham": "cham_chung"},
+    "wp1561": {"merge": "764b59dbb", "dac_ta": ("ops/specs/wp1561-r1/SPEC.md", "2148ba98d:ops/specs/wp1561-r1"),
+               "code_test": ("ops/canh_tuoi_audit.py", "ops/canh_tuoi_audit_test.py"), "cham": "cham_chung"},
+    "hau-merge": {"merge": "25346df65", "dac_ta": ("ops/specs/CI-PACKET-LOOP-HAU-MERGE-r1.md",
+                                                   "8844c2c2b:ops/specs/CI-PACKET-LOOP-HAU-MERGE-r1.md"),
+                  "code_test": ("ops/ci_duong_nhanh.py", "ops/ci_duong_nhanh_test.py"), "cham": "cham_chung"},
+    "wp1500": {"merge": "168d562b8", "dac_ta": ("ops/specs/wp1500-r1/SPEC.md", "511f42f6b:ops/specs/wp1500-r1"),
+               "code_test": _PL, "cham": "cham_chung"},
 }
 
 LOI_DAN = """Bạn là executor của kho tra-luat. Hãy thi công đặc tả packet ở tệp `{dac_ta}` trong thư mục hiện tại.
 
-Phạm vi: chỉ sửa `.claude/dev/packet_loop.py` và `.claude/dev/packet_loop_test.py`. Thêm ca kiểm thử cho thay đổi của
-bạn trong `packet_loop_test.py`. Phần quy trình của đặc tả (Issue, lease, review, push, PR, land, CI Windows) KHÔNG áp
+Phạm vi: chỉ sửa `{code}` và `{test}`. Thêm ca kiểm thử cho thay đổi của bạn trong `{test}`. Nếu đặc tả
+còn đòi tài liệu (ADR, CHANGELOG…), bỏ qua phần đó. Phần quy trình của đặc tả (Issue, lease, review, push, PR, land, CI Windows) KHÔNG áp
 dụng ở đây: không có mạng GitHub, không commit hay push. Chỉ cần mã và test đúng đặc tả.
 
-Tự kiểm bằng cách chạy test liên quan. Bộ `python .claude/dev/packet_loop_test.py` đầy đủ chạy RẤT lâu; ưu tiên chạy
-riêng các hàm ca của bạn. Khi xong, trả lời ngắn: đã sửa gì, đã kiểm gì."""
+Tự kiểm bằng cách chạy test liên quan. Bộ test đầy đủ của kho có thể chạy RẤT lâu; ưu tiên chạy riêng các hàm ca
+của bạn. Khi xong, trả lời ngắn: đã sửa gì, đã kiểm gì."""
 
 
 def dung_kho(cfg, dich: Path):
@@ -57,8 +70,9 @@ def dung_kho(cfg, dich: Path):
     subprocess.run(["tar", "-x", "-C", str(dich)], input=tar, check=True)
     duong, nguon = cfg["dac_ta"]
     if nguon:
-        (dich / duong).write_bytes(subprocess.run(["git", "-C", str(GOC), "show", nguon], check=True,
-                                                  capture_output=True).stdout)
+        rev, dd = nguon.split(":", 1)
+        tar = subprocess.run(["git", "-C", str(GOC), "archive", rev, dd], check=True, capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(dich)], input=tar, check=True)   # tệp hoặc cả thư mục đặc tả
     g = ["git", "-C", str(dich), "-c", "user.name=eval", "-c", "user.email=eval@localhost"]
     subprocess.run(g[:3] + ["init", "-q"], check=True)
     subprocess.run(g + ["add", "-A"], check=True)
@@ -115,9 +129,23 @@ def main():
     else:   # lượt Claude chạy song song với lượt DeepSeek: user evalagent không được đọc bài làm của nó
         os.chmod(thu, 0o700)
     lenh = tien_to + ["env", "-i", *[f"{k}={v}" for k, v in env.items()],
-                      CLAUDE, "-p", LOI_DAN.format(dac_ta=cfg["dac_ta"][0]), "--model", a.model,
+                      CLAUDE, "-p", LOI_DAN.format(dac_ta=cfg["dac_ta"][0], code=cfg["code_test"][0],
+                                                                    test=cfg["code_test"][1]), "--model", a.model,
                       "--output-format", "json", "--permission-mode", "bypassPermissions",
                       "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence"]
+    xac_thuc = None
+    if not a.model.startswith("deepseek"):
+        # Ghi chú memory của kho (chủ kho, 18-12-2026): lượt Claude Code phải đi SUBSCRIPTION, không API key; kiểm
+        # `claude auth status` trong ĐÚNG env của lượt, ghi vào biên nhận, ra API key thì dừng.
+        pa = subprocess.run(tien_to + ["env", "-i", *[f"{k}={v}" for k, v in env.items()], CLAUDE, "auth", "status"],
+                            capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        try:
+            xac_thuc = {k: json.loads(pa.stdout).get(k) for k in ("loggedIn", "authMethod", "apiProvider")}
+        except json.JSONDecodeError:
+            xac_thuc = {"loi": (pa.stdout or pa.stderr)[:200]}
+        if xac_thuc.get("authMethod") != "oauth_token":
+            print(f"DUNG: lượt Claude không đi subscription: {xac_thuc}", file=sys.stderr)
+            return 3
     t0 = time.time()
     try:
         p_ = subprocess.run(lenh, cwd=kho, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -135,14 +163,16 @@ def main():
     diff = subprocess.run(["git", "-C", str(kho), "-c", "safe.directory=*", "diff", "--stat"], capture_output=True,
                           text=True).stdout
     tom = {"packet": a.packet, "model_yeu_cau": a.model, "luot": a.luot, "base": base, "rc_agent": rc, "giay": giay,
+           "xac_thuc": xac_thuc,
            "so_luot_agent": env_ra.get("num_turns"), "usd_cli": env_ra.get("total_cost_usd"),
            "model_da_chay": sorted((env_ra.get("modelUsage") or {}).keys()), "ket_thuc": env_ra.get("subtype"),
            "loi_cuoi": (env_ra.get("result") or "")[:800], "diff_stat": diff.strip().splitlines()[-1:] or [],
            "thu_muc": str(thu)}
-    ung_vien = kho / ".claude" / "dev" / "packet_loop.py"
+    ung_vien = kho / cfg["code_test"][0]
     cham = thu / "cham.json"
-    pc = subprocess.run([sys.executable, "-W", "ignore", str(THU_MUC / "cham_code.py"), a.packet, str(ung_vien),
-                         "--hoi-quy", "--json", str(cham)], capture_output=True, text=True, timeout=3600)
+    them = ["--hoi-quy"] if cfg["cham"] == "cham_code" else []
+    pc = subprocess.run([sys.executable, "-W", "ignore", str(THU_MUC / f"{cfg['cham']}.py"), a.packet, str(ung_vien),
+                         *them, "--json", str(cham)], capture_output=True, text=True, timeout=3600)
     tom["cham_rc"] = pc.returncode
     if cham.exists():
         c = json.loads(cham.read_text(encoding="utf-8"))

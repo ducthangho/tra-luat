@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "97acb11dc3d9523b43d06f7aa943901e6fff87d3",
+  "luc": "2026-12-18T02:48:22Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 13a3d7c2e60f4f3699928a41e07e12a8 / agy conversation 5b7f728c-deed-4c8d-bbf5-49c45b2cb2a4 / response SHA-256 616352c804677013dbe9afdb8411958471bdf07bfb99fea6d43892f250ecb831",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "snapshot-validation-fail-open",
+      "muc": "P1"
+    },
+    {
+      "id": "M02",
+      "class_slug": "snapshot-validation-fail-open",
+      "muc": "P2"
+    },
+    {
+      "id": "M03",
+      "class_slug": "unpinned-fixture-clock-flake",
+      "muc": "P1"
+    },
+    {
+      "id": "M04",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "muc": "P1"
+    },
+    {
+      "id": "M05",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "muc": "P1"
+    },
+    {
+      "id": "M06",
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "muc": "P2"
+    },
+    {
+      "id": "M07",
+      "class_slug": "temp-resource-and-uri-portability",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-validation-fail-open",
+      "finding_ids": [
+        "M01",
+        "M02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "unpinned-fixture-clock-flake",
+      "finding_ids": [
+        "M03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "missing-acceptance-oracle-and-teeth",
+      "finding_ids": [
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "temp-resource-and-uri-portability",
+      "finding_ids": [
+        "M07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

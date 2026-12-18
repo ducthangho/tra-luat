@@ -1,0 +1,387 @@
+diff --git a/ops/canh_tuoi_audit.py b/ops/canh_tuoi_audit.py
+index 3edb12d5..9f50eb20 100644
+--- a/ops/canh_tuoi_audit.py
++++ b/ops/canh_tuoi_audit.py
+@@ -302,6 +302,7 @@ class _NguCanh:
+         self.transport, self.dong_ho, self.ngu, self.token = transport, dong_ho, ngu, token
+         self.tran = dict({"TRAN_GOI": TRAN_GOI, "TRAN_MUC_ZIP": TRAN_MUC_ZIP, "TRAN_GIAI_NEN": TRAN_GIAI_NEN, "TRAN_GIAI_NEN_TONG": TRAN_GIAI_NEN_TONG}, **(tran or {}))
+         self.han, self.pha_dg, self.can_dg, self.can_tn, self.giai_nen, self.nho = 0.0, False, False, False, 0, {}
++        self.tien_do = None   # wp1561: tien do danh gia dung chung ma luoi an toan doc de giu bang chung da do
+ 
+ class _NenCoHan(io.RawIOBase):
+     """Lop doc NEN boc luong dem goc cua mot HTTPResponse THAT, de han tuyet doi cua lan thu rang buoc TUNG lan doc nen (mot `read` cua
+@@ -624,24 +625,38 @@ def _t7(c, d1, run):
+ 
+ def _luot_trong(d1, khung):
+     """Hinh bao cao cua MOT luot TRUOC khi do gi: moi phep con `khong_danh_gia` (muc 4), rieng T4 da tinh mot lan truoc lich danh gia."""
+-    pc = dict.fromkeys(("T1", "T2", "T3", "T5", "T6", "T7"), ("khong_danh_gia", None))
++    pc = dict.fromkeys(("T1", "T2", "T3", "T5", "T6", "T7"), ("khong_danh_gia", None))  # rv5:kdg
+     pc["T4"] = (DAT, DAT)
+     return pc, {"id": d1["id"], "head_sha": d1["head_sha"], "khung": viet(khung), "run_attempt": None, "canh_bao": [], "moc_tuoi": None}
+ 
+ def _phan_luot(c, d1, V, khung):
+     """Phan quyet MOT luot: bac 1 (NEO: T1/T7) thang moi ket qua khac; bac 2 la phep VA tren T2-T6 da danh gia."""
+     pc, ra = _luot_trong(d1, khung)
++    td = c.tien_do
++    if td is not None:   # wp1561 L4: ghi tien do cua luot DANG danh gia; chi giu T1/T2/T3/T5 va `run_attempt`
++        td["luot_dang"] = {"id": d1["id"], "head_sha": d1["head_sha"], "khung": khung, "run_attempt": None,
++                           "phep": {t: list(v) for t, v in sorted(pc.items())}}
+     pc["T1"], run, rest = _t1(c, d1)
++    if td is not None:
++        td["luot_dang"]["phep"]["T1"] = list(pc["T1"])
+     chua_xong = False
+     if rest is not None:
+         ra["run_attempt"] = run["run_attempt"]
++        if td is not None:
++            td["luot_dang"]["run_attempt"] = run["run_attempt"]
+         chua_xong = run["status"] != "completed"  # d135
+         if not chua_xong:
+             pc["T2"], b = _t2(c, rest)
++            if td is not None:
++                td["luot_dang"]["phep"]["T2"] = list(pc["T2"])
+             if not c.can_tn:  # f04:t3
+                 pc["T3"], ten, tree_h = _t3(c, run["head_sha"])  # d36
++                if td is not None:
++                    td["luot_dang"]["phep"]["T3"] = list(pc["T3"])
+             if pc["T2"][0] == DAT:
+                 pc["T5"], tai_ve = _t5(c, rest, b, V)
++                if td is not None:
++                    td["luot_dang"]["phep"]["T5"] = list(pc["T5"])
+                 if pc["T3"][0] == DAT and pc["T5"][0] == DAT:
+                     ngoai = {"h": run["head_sha"], "tai_ve": tai_ve}
+                     ngoai["job_ky_vong"] = ten  # d34
+@@ -696,6 +711,7 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
+     F = khung_cron(T)
+     P = F - BAY_NGAY
+     kq = {"F": viet(F), "P": viet(P), "khung": {}, "dong_den": viet(dong_den0), "nghia_vu": [], "sha_audit": None}
++    td = c.tien_do = {"F": F, "P": P, "R": [], "tay": {}, "E": [], "E_da_nhan": False, "luot_xong": {}, "luot_dang": None, "gop": {}}
+     def s1(ma):
+         kq.update(trang_thai=KHONG_DO_DUOC, ma=ma)
+         return kq
+@@ -717,9 +733,12 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
+         return s1("qua_nhieu_khung_can_soat")
+     xet = ({F, P} | set(R)) - set(tay)  # d85
+     E = sorted((r for r in d1 if kc[r["id"]] in xet), key=lambda r: r["id"])  # d11
++    td.update(R=R, tay=tay, E=[{"id": r["id"], "head_sha": r["head_sha"], "khung": kc[r["id"]]} for r in E], E_da_nhan=True)
+     luot = {}
+     for r in E:
+         luot[r["id"]] = _phan_luot(c, r, V, kc[r["id"]])  # d13
++        td["luot_xong"][r["id"]] = luot[r["id"]]
++        td["luot_dang"] = None
+         if c.can_tn:  # f04:e
+             break  # rv4:giu DUNG moi viec danh gia; cac luot da xong va phan da do van vao bao cao (muc 6)
+     for r in E[len(luot):]:  # luot CHUA danh gia: khong doc gi, van co mat trong bao cao voi moi phep con `khong_danh_gia`
+@@ -729,6 +748,7 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
+     for k in sorted({F, P} | set(R)):
+         ds = [luot[r["id"]] for r in E if kc[r["id"]] == k]
+         gop[k] = "dong_tay" if k in tay else _gop([x["phan_quyet"] for x in ds])  # d86
++        td["gop"][k] = gop[k]
+         kq["khung"][viet(k)] = {"gop": gop[k], "ly_do": tay[k]} if k in tay else {"gop": gop[k], "luot": ds}
+     if c.can_tn:  # rv4:s1 bao cao giu quan sat; KET LUAN van tat-ca-hoac-khong: khong chon SHA, khong tien `dong_den`, khong nghia vu
+         return s1("het_tai_nguyen_danh_gia")
+@@ -766,6 +786,37 @@ def _danh_gia(c, T, goc, dong_den0, khung_dau, dong_tay):
+     kq.update(trang_thai=s, ma=ma)
+     return kq
+ 
++def _bao_cao_luoi(c, T, dong_den0, e):
++    """Dung bao cao S1 cua luoi an toan TU tien do danh gia (wp1561, muc 3/6). Luot da xong giu NGUYEN ban ghi da do; luot DANG danh gia
++    chi giu T1/T2/T3/T5 va `run_attempt` da ghi; luot chua danh gia theo `TOI_THIEU`. Khung da gop giu nguyen, khung chua gop thanh
++    `khong_do_duoc` (ke ca khung khong co luot). Khong goi lai evaluator, `_gop`, luat S, chon SHA, transport hay `_luot_trong`."""
++    td = c.tien_do or {}
++    F = td.get("F") or khung_cron(T)
++    P = td.get("P") or (F - BAY_NGAY)
++    G = _ma_nem("danh_gia", e)
++    luot_xong, luot_dang = td.get("luot_xong", {}), td.get("luot_dang")
++    E, tay, gop_da, R = td.get("E", []), td.get("tay", {}), td.get("gop", {}), td.get("R", [])
++    def toi_thieu(r):
++        pc = {t: ["khong_danh_gia", None] for t in ("T1", "T2", "T3", "T5", "T6", "T7")}  # wp1561:toithieu
++        pc["T4"] = [DAT, DAT]
++        return {"id": r["id"], "head_sha": r["head_sha"], "khung": viet(r["khung"]), "run_attempt": None, "canh_bao": [], "moc_tuoi": None,
++                "phan_quyet": KHONG_DO_DUOC, "ma": G, "phep": {t: list(v) for t, v in sorted(pc.items())}}
++    def dang(x):
++        pc = {t: ["khong_danh_gia", None] for t in ("T1", "T2", "T3", "T5", "T6", "T7")}  # wp1561:dang
++        pc["T4"] = [DAT, DAT]
++        for t in ("T1", "T2", "T3", "T5"):
++            pc[t] = list(x["phep"][t])
++        return {"id": x["id"], "head_sha": x["head_sha"], "khung": viet(x["khung"]), "run_attempt": x["run_attempt"], "canh_bao": [], "moc_tuoi": None,
++                "phan_quyet": KHONG_DO_DUOC, "ma": G, "phep": {t: list(v) for t, v in sorted(pc.items())}}
++    khung = {}
++    if td.get("E_da_nhan"):  # wp1561:khung
++        for k in sorted({F, P} | set(R)):
++            ds = [luot_xong[r["id"]] if r["id"] in luot_xong else dang(luot_dang) if luot_dang is not None and luot_dang["id"] == r["id"] else toi_thieu(r)
++                  for r in E if r["khung"] == k]
++            khung[viet(k)] = {"gop": "dong_tay", "ly_do": tay[k]} if k in tay else {"gop": gop_da.get(k, KHONG_DO_DUOC), "luot": ds}
++    return {"F": viet(F), "P": viet(P), "khung": khung, "dong_den": viet(dong_den0), "nghia_vu": [],
++            "sha_audit": None, "trang_thai": KHONG_DO_DUOC, "ma": G, "luoi_an_toan": "giu_luot"}
++
+ # ---- Nhip tim (muc 7) ----
+ def SAI(khoa, i): return f"nhip_tim_sai_mien:{khoa}:m{i}"
+ 
+@@ -958,9 +1009,13 @@ def chay(moi_truong, transport, goc=".", *, T=None, dong_ho=time.monotonic, ngu=
+     try:
+         kq = _danh_gia(c, T, goc, dong_den0, kd, khung_dong_tay)
+     except Exception as e:  # luoi an toan
+-        F = khung_cron(T)
+-        kq = {"F": viet(F), "P": viet(F - BAY_NGAY), "khung": {}, "dong_den": viet(dong_den0), "nghia_vu": [], "sha_audit": None,
+-              "trang_thai": KHONG_DO_DUOC, "ma": _ma_nem("danh_gia", e)}
++        try:   # wp1561: dung bao cao S1 TU tien do danh gia (giu luot da do, fail-closed)
++            kq = _bao_cao_luoi(c, T, dong_den0, e)
++        except Exception as e2:   # L9: chinh bo dung bang chung no => chi con S1 toi thieu, khong mat pha ghi
++            F = khung_cron(T)
++            kq = {"F": viet(F), "P": viet(F - BAY_NGAY), "khung": {}, "dong_den": viet(dong_den0), "nghia_vu": [], "sha_audit": None,
++                  "trang_thai": KHONG_DO_DUOC, "ma": _ma_nem("danh_gia", e),
++                  "luoi_an_toan": f"dung_lai_nem:{type(e2).__module__}.{type(e2).__qualname__}"}
+     # Can ngan sach la TAT-CA-HOAC-KHONG va duoc quyet o MOT cho, sau phep tinh CUOI, tren MOI duong tra trang thai tong (luat thuong, moi duong S1, luoi an toan):
+     # co can (kiem TRUOC lan thu / lan cho) hoac dong ho luc HOAN TAT da toi han (bang han la da het).
+     if c.dong_ho() >= c.han:  # d99
+@@ -1034,6 +1089,8 @@ def chay(moi_truong, transport, goc=".", *, T=None, dong_ho=time.monotonic, ngu=
+           "sha_audit": kq["sha_audit"], "sha_master": sha_master or KHONG_DO_DUOC, "so_sanh": so_sanh, "cau_master": cau,
+           "nhip_tim_truoc": {"trang_thai": nt[0], "ma": nt[1]}, "ghi": ghi, "thong_bao_hoan": hoan, "kenh_giao_tin": KENH_GIAO_TIN_XAC_NHAN or "chua_do",
+           "su_kien": {"da_giao": None if da_bao1 is KHONG_BIET else da_bao1, "dang_cho": cho_bao1}}
++    if "luoi_an_toan" in kq:   # wp1561:luoi_an_toan
++        bc["luoi_an_toan"] = kq["luoi_an_toan"]
+     return (3 if loi_ghi else 0 if kq["trang_thai"] in G_TT else 1), bc  # d78
+ 
+ class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
+diff --git a/ops/canh_tuoi_audit_test.py b/ops/canh_tuoi_audit_test.py
+index d6324636..0e624395 100644
+--- a/ops/canh_tuoi_audit_test.py
++++ b/ops/canh_tuoi_audit_test.py
+@@ -12,6 +12,7 @@ import datetime
+ import hashlib
+ import http.client
+ import importlib.util
++import inspect
+ import io
+ import json
+ import os
+@@ -924,7 +925,7 @@ def ca_giu(ten, tran, luot_mong, gop_mong, sua=lambda g: None, **nt):
+         g = dat_than(gh(), nt_cu(da_bao=sk(KDD, "het_tai_nguyen_danh_gia"), **nt))
+         sua(g)
+         ma, bc, nk = luot_wd(g, tran={"TRAN_GIAI_NEN_TONG": tran(g)})
+-        lu = {x["id"]: (x["phan_quyet"], x["ma"], "".join({DAT: "d", KDD: "k"}.get(v[0], "-") for _, v in sorted(x["phep"].items())))
++        lu = {x["id"]: (x["phan_quyet"], x["ma"], "".join({DAT: "d", M.KHONG_DAT: "x", KDD: "k", "khong_danh_gia": "-"}.get(v[0], "?") for _, v in sorted(x["phep"].items())))
+               for k in bc["khung"].values() for x in k["luot"]}
+         mong(((S(bc), bc["sha_audit"], bc["dong_den"] == bc["dong_den_truoc"], bc["nghia_vu"], dem(nk, "PATCH"), ma), lu, [k["gop"] for _, k in sorted(bc["khung"].items())]),
+              (S1_TN, luot_mong, gop_mong), ten)
+@@ -2254,6 +2255,220 @@ def n9_main_ma_thoat():   # main(): ma thoat cua muc 9 di nguyen ven ra tien tri
+         os.environ.pop("GITHUB_STEP_SUMMARY") if cu is None else os.environ.update(GITHUB_STEP_SUMMARY=cu)
+ tho("r24_main_luon_0", "    return ma\n\nif __name__", "    return 0\n\nif __name__", "n9_main_ma_thoat")
+ 
++# ---- wp1561: luoi an toan GIU tien do danh gia (L1-L4, L9, fail-closed) ----
++class LoiTiem2(Exception):
++    """Lop ngoai le tiem THU HAI (khac `LoiTiem`) de chon vao bo dung bang chung cua luoi (L9)."""
++
++MA_TIEM2 = f"{LoiTiem2.__module__}.{LoiTiem2.__qualname__}"
++G_NEM = "danh_gia_nem:" + MA_TIEM
++
++def nem_khi2(dk):
++    """Nhu `nem_khi` nhung nem `LoiTiem2` thay vi `LoiTiem`."""
++    def boc(goc):
++        def f(*a, **k):
++            if dk(*a, **k):
++                raise LoiTiem2("tiem2")
++            return goc(*a, **k)
++        return f
++    return boc
++
++def g_f4():
++    """F co luot 20, 21 dat (sha a); P co luot 10, 11 dat (sha e). Thu tu E (theo id): 10, 11, 20, 21."""
++    g = gh()
++    them(g, 11, P0, "dat", sha="e" * 40)
++    them(g, 21, F0, "dat", sha="a" * 40)
++    return g
++
++def nen_bc(g):
++    """Bao cao nen (khong tiem) cua mot GitHub gia, chay MOT luot watchdog tu trang rong."""
++    return luot_wd(g)[1]
++
++def luot_bc(bc, x):
++    return next(lu for k in bc["khung"].values() for lu in k.get("luot", []) if lu["id"] == x)
++
++def toi_thieu_mong(bc, x, ma):
++    """Dict `TOI_THIEU(x, ma)` dung de so sanh: id/head_sha/khung tu nen, moi phep con `khong_danh_gia` (rieng T4 dat)."""
++    n = luot_bc(bc, x)
++    pc = {t: ["khong_danh_gia", None] for t in ("T1", "T2", "T3", "T5", "T6", "T7")}
++    pc["T4"] = [DAT, DAT]
++    return {"id": n["id"], "head_sha": n["head_sha"], "khung": n["khung"], "run_attempt": None, "canh_bao": [],
++            "moc_tuoi": None, "phan_quyet": KDD, "ma": ma, "phep": pc}
++
++def dang_mong(bc, x, k, a, ma):
++    """Dict `DANG(x, k, a, ma)`: tu `TOI_THIEU`, chep T1..T5 da ghi (den `k`) bang `N(x).phep[Tj]`, `run_attempt` = `a`."""
++    n = luot_bc(bc, x)
++    pc = {t: ["khong_danh_gia", None] for t in ("T1", "T2", "T3", "T5", "T6", "T7")}
++    pc["T4"] = [DAT, DAT]
++    for t in ("T1", "T2", "T3", "T5")[:("T1", "T2", "T3", "T5").index(k) + 1]:
++        pc[t] = list(n["phep"][t])
++    return {"id": n["id"], "head_sha": n["head_sha"], "khung": n["khung"], "run_attempt": a, "canh_bao": [],
++            "moc_tuoi": None, "phan_quyet": KDD, "ma": ma, "phep": pc}
++
++def nem_sau_hai_luot():
++    """Chay g_f4 voi `LoiTiem` o lan goi `_phan_luot` thu 3 (luot 20), tra bao cao cua luoi."""
++    g = g_f4()
++    with thay_ten("_phan_luot", nem_khi(dem_lan(3))):
++        return luot_wd(g)[1]
++
++@contextlib.contextmanager
++def tra_line(ten_ham, mau, n=1):
++    """Cai `sys.settrace` nem `LoiTiem` tai su kien line thu `n` cua ham `ten_ham` (modun) o dong chua `mau` (duy nhat)."""
++    f = getattr(M, ten_ham)
++    dong, start = inspect.getsourcelines(f)
++    hits = [start + i for i, ln in enumerate(dong) if mau in ln]
++    bang(len(hits) == 1, f"dong {mau!r} phai duy nhat trong {ten_ham}: {hits}")
++    dem = [0]
++    def tra(khung, sk, arg):
++        if sk == "line" and khung.f_code.co_name == ten_ham and khung.f_lineno == hits[0]:
++            dem[0] += 1
++            if dem[0] == n:
++                raise LoiTiem("tiem line")
++        return tra
++    cu = sys.gettrace()
++    sys.settrace(tra)
++    try:
++        yield
++    finally:
++        sys.settrace(cu)
++
++@ca
++def n2_nem_sau_hai_luot():   # O1a: luot da xong giu NGUYEN ban ghi, luot dang (k rong) va luot chua => TOI_THIEU, gop KDD, marker giu_luot
++    n = nen_bc(g_f4())
++    bc = nem_sau_hai_luot()
++    mong(bc["khung"], {viet(P0): {"gop": KDD, "luot": [luot_bc(n, 10), luot_bc(n, 11)]},
++                       viet(F0): {"gop": KDD, "luot": [toi_thieu_mong(n, 20, G_NEM), toi_thieu_mong(n, 21, G_NEM)]}}, "khung O1a")
++    mong((S(bc), bc["ma_chi_tiet"], bc["luoi_an_toan"]), ((KDD, "danh_gia_nem"), G_NEM, "giu_luot"), "S1/marker O1a")
++
++@ca
++def n2_nem_khong_xanh():   # O2a: luot `dat` giu duoc KHONG duoc dung de chon SHA hay tien dong_den
++    bc = nem_sau_hai_luot()
++    mong((bc["trang_thai"], bc["sha_audit"], bc["dong_den"], bc["dong_den_truoc"], bc["nghia_vu"]),
++         (KDD, None, bc["dong_den_truoc"], bc["dong_den_truoc"], []), "O2a fail-closed")
++
++@ca
++def n2_nem_trong_gop_1():   # O3a: no trong `_gop` khung P => ca P lan F chua gop => KDD; cac luot van duoc giu
++    n = nen_bc(g_f4())
++    g = g_f4()
++    with thay_ten("_gop", nem_khi(dem_lan(1))):
++        bc = luot_wd(g)[1]
++    mong(bc["khung"], {viet(P0): {"gop": KDD, "luot": [luot_bc(n, 10), luot_bc(n, 11)]},
++                       viet(F0): {"gop": KDD, "luot": [luot_bc(n, 20), luot_bc(n, 21)]}}, "khung O3a")
++    mong(bc["luoi_an_toan"], "giu_luot", "marker O3a")
++
++@ca
++def n2_nem_trong_gop_2():   # O3b: khung P da gop xong giu nguyen gop `dat`, khung F chua gop => KDD
++    n = nen_bc(g_f4())
++    g = g_f4()
++    with thay_ten("_gop", nem_khi(dem_lan(2))):
++        bc = luot_wd(g)[1]
++    mong(bc["khung"], {viet(P0): {"gop": DAT, "luot": [luot_bc(n, 10), luot_bc(n, 11)]},
++                       viet(F0): {"gop": KDD, "luot": [luot_bc(n, 20), luot_bc(n, 21)]}}, "khung O3b")
++    mong(bc["luoi_an_toan"], "giu_luot", "marker O3b")
++
++@ca
++def n2_nem_sau_khung():   # O4: no o `_da_dong` (sau khi moi khung da gop xong) => giu toan bo khung da dung
++    n = nen_bc(g_f4())
++    g = g_f4()
++    with thay_ten("_da_dong", nem_khi(dem_lan(1))):
++        bc = luot_wd(g)[1]
++    mong(bc["khung"], n["khung"], "khung O4 giu nguyen")
++    mong((S(bc), bc["nghia_vu"], bc["dong_den"]), ((KDD, "danh_gia_nem"), [], bc["dong_den_truoc"]), "S1 O4")
++
++@ca
++def n2_nem_giua_luot_t2():   # O5-T2: luot dang danh gia chi giu T1, T2 va run_attempt; T3/T5/T6/T7 theo TOI_THIEU
++    n = nen_bc(gh())
++    g = gh()
++    with thay_ten("_t3", nem_khi(dem_lan(2))):
++        bc = luot_wd(g)[1]
++    n20 = luot_bc(n, 20)
++    mong(bc["khung"][viet(F0)]["luot"], [dang_mong(n, 20, "T2", n20["run_attempt"], G_NEM)], "O5-T2")
++    mong(bc["khung"][viet(P0)]["luot"], [luot_bc(n, 10)], "O5-T2 P giu luot 10")
++
++@ca
++def n2_nem_giua_luot_do():   # O5-do: luot 10 `do` bi ngat o `_t7`: giu T1 dat, T2 khong_dat, T3 dat; T5/T6/T7 khong_danh_gia
++    n = nen_bc(gh(p="do"))
++    g = gh(p="do")
++    with thay_ten("_t7", nem_khi(dem_lan(1))):
++        bc = luot_wd(g)[1]
++    n10 = luot_bc(n, 10)
++    dang = dang_mong(n, 10, "T3", n10["run_attempt"], G_NEM)
++    mong(dang["phep"], {"T1": ["dat", "dat"], "T2": ["khong_dat", "bien_nhan_vang"], "T3": ["dat", "dat"], "T4": ["dat", "dat"],
++                        "T5": ["khong_danh_gia", None], "T6": ["khong_danh_gia", None], "T7": ["khong_danh_gia", None]}, "phep DANG O5-do")
++    mong(bc["khung"][viet(P0)]["luot"], [dang], "O5-do P luot 10 DANG")
++    mong(bc["khung"][viet(F0)]["luot"], [toi_thieu_mong(n, 20, G_NEM)], "O5-do F luot 20 TOI_THIEU")
++
++@ca
++def n2_nem_truoc_gan_attempt():   # O5-at0: T1 da dat nhung `run_attempt` chua duoc gan => a null
++    n = nen_bc(gh())
++    g = gh()
++    with tra_line("_phan_luot", 'ra["run_attempt"] = run["run_attempt"]', 2):
++        bc = luot_wd(g)[1]
++    mong(bc["khung"][viet(F0)]["luot"], [dang_mong(n, 20, "T1", None, G_NEM)], "O5-at0")
++
++@ca
++def n2_nem_sau_gan_attempt():   # O5-at2: sau gan 637, truoc chua_xong: a = gia tri da ghi (1)
++    n = nen_bc(gh())
++    g = gh()
++    with tra_line("_phan_luot", 'chua_xong = run["status"] != "completed"', 2):
++        bc = luot_wd(g)[1]
++    n20 = luot_bc(n, 20)
++    mong(bc["khung"][viet(F0)]["luot"], [dang_mong(n, 20, "T1", n20["run_attempt"], G_NEM)], "O5-at2")
++
++@ca
++def n2_nem_dung_lai():   # O7/L9: bo dung bang chung cua luoi no => khung {}, marker `dung_lai_nem:<cls(LoiTiem2)>`
++    g = g_f4()
++    with thay_ten("_phan_luot", nem_khi(dem_lan(3))):
++        with thay_ten("_bao_cao_luoi", nem_khi2(lambda *a: True)):
++            try:
++                ma, bc, nk = luot_wd(g)
++            except LoiTiem2:
++                bang(False, "bo dung bang chung bi go: LoiTiem2 lan khoi luoi")
++    mong((bc["khung"], bc["luoi_an_toan"], bc["ma_chi_tiet"], S(bc)[0]),
++         ({}, "dung_lai_nem:" + MA_TIEM2, G_NEM, KDD), "O7")
++
++@ca
++def n2_nem_truoc_e_t4():   # O11a: no o T4 (truoc khi chap nhan tap E) => khung {}, marker giu_luot
++    g = g_f4()
++    with thay_ten("t4_hop_dong", nem_khi(lambda *a: True)):
++        bc = luot_wd(g)[1]
++    bang(bc["khung"] == {} and bc.get("luoi_an_toan") == "giu_luot" and S(bc)[0] == KDD, f"O11a: {bc.get('luoi_an_toan')}")
++
++@ca
++def n2_d14_thuong():   # O12b: duong thuong d14 giu khung, KHONG co khoa luoi_an_toan
++    g = nen_can()
++    ma, bc, nk = luot_wd(g)
++    mong((bc["ma_chi_tiet"], "luoi_an_toan" in bc, "khung" in bc), ("het_ngan_sach_danh_gia", False, True), "O12b")
++
++@ca
++def n2_thuong_khong_doi():   # O13: duong thuong (fresh/do/can) khong co khoa luoi_an_toan
++    for f in ("dat", "do", "vang"):
++        g = gh(f=f)
++        ma, bc, nk = luot_wd(g)
++        bang("luoi_an_toan" not in bc, f"duong thuong khong co luoi_an_toan (f={f})")
++    g = dat_than(gh(), nt_cu(da_bao=sk(KDD, "het_tai_nguyen_danh_gia")))
++    ma, bc, nk = luot_wd(g, tran={"TRAN_GIAI_NEN_TONG": tong_tru_1(g)})
++    bang("luoi_an_toan" not in bc and bc["ma_ly_do"] == "het_tai_nguyen_danh_gia", "S1 thuong (can tai nguyen) khong co luoi_an_toan")
++
++# ---- wp1561: dot bien cho cac ca luoi va RV5 ----
++tho("l1_khung_rong", 'if td.get("E_da_nhan"):', 'if False:', "n2_nem_sau_hai_luot")
++db("l1_chua_chay_khong_dat", "wp1561:toithieu", '["khong_danh_gia", None]', '["khong_dat", None]', "n2_nem_sau_hai_luot")
++tho("l1_ra_fresh", '"trang_thai": KHONG_DO_DUOC, "ma": G, "luoi_an_toan": "giu_luot"',
++    '"trang_thai": "fresh", "ma": "khung_xanh", "luoi_an_toan": "giu_luot"', "n2_nem_khong_xanh")
++tho("l1_tien_dong_den", '"khung": khung, "dong_den": viet(dong_den0)', '"khung": khung, "dong_den": viet(P)', "n2_nem_khong_xanh")
++tho("l2_khung_rong", 'if td.get("E_da_nhan"):', 'if False:', "n2_nem_trong_gop_1")
++tho("l2_gop_moi_khung_kdd", '{"gop": gop_da.get(k, KHONG_DO_DUOC), "luot": ds}', '{"gop": KHONG_DO_DUOC, "luot": ds}', "n2_nem_trong_gop_2")
++tho("l3_khung_rong", 'if td.get("E_da_nhan"):', 'if False:', "n2_nem_sau_khung")
++tho("l4_xoa_phep_da_do", 'td["luot_dang"]["phep"]["T2"] = list(pc["T2"])', 'pass', "n2_nem_giua_luot_t2")
++tho("l4_bo_t1", 'td["luot_dang"]["phep"]["T1"] = list(pc["T1"])', 'pass', "n2_nem_truoc_gan_attempt")
++tho("l4_bo_attempt", 'td["luot_dang"]["run_attempt"] = run["run_attempt"]', 'pass', "n2_nem_sau_gan_attempt")
++tho("l9_go_khoi_bat", 'except Exception as e2:', 'except ZeroDivisionError as e2:', "n2_nem_dung_lai")
++tho("l9_marker_giu_luot", '"luoi_an_toan": f"dung_lai_nem:{type(e2).__module__}.{type(e2).__qualname__}"',
++    '"luoi_an_toan": "giu_luot"', "n2_nem_dung_lai")
++tho("c1_marker_vang", '"ma": G, "luoi_an_toan": "giu_luot"}', '"ma": G}', "n2_nem_truoc_e_t4")
++tho("moi_luon_ghi_luoi", '    if "luoi_an_toan" in kq:   # wp1561:luoi_an_toan\n        bc["luoi_an_toan"] = kq["luoi_an_toan"]',
++    '    bc["luoi_an_toan"] = kq.get("luoi_an_toan", "giu_luot")', "n2_d14_thuong", "n2_thuong_khong_doi")
++db("rv5_khong_danh_gia_thanh_khong_dat", "rv5:kdg", '("khong_danh_gia", None)', '("khong_dat", None)', "n2_can_tn_chua_danh_gia")
++
+ # ---- Nghiem thu 11: bon ca tu kiem bo phan hang (doi tuong thu la `_TK`) ----
+ _TK = {"nguong": 3, "ten": "abc"}
+ 

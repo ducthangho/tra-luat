@@ -1,0 +1,57 @@
+F841 Local variable `goc_open` is assigned to but never used
+    --> .claude/dev/launcher_test.py:2768:5
+     |
+2766 |     goc_readlink = os.readlink
+2767 |     goc_getpgid = getattr(os, "getpgid", None)
+2768 |     goc_open = __builtins__["open"] if isinstance(__builtins__, dict) else __builtins__.open
+     |     ^^^^^^^^
+2769 |
+2770 |     def no(*_a, **_k):
+     |
+help: Remove assignment to unused variable `goc_open`
+
+F841 Local variable `rc` is assigned to but never used
+    --> .claude/dev/launcher_test.py:3696:9
+     |
+3694 |     out = io.StringIO()
+3695 |     with contextlib.redirect_stdout(out):
+3696 |         rc = m.lenh_doctor(a_)
+     |         ^^
+3697 |     d = json.loads(out.getvalue())
+     |
+help: Remove assignment to unused variable `rc`
+
+F841 Local variable `PENDING` is assigned to but never used
+    --> .claude/dev/launcher_test.py:3938:5
+     |
+3937 |     KHOE = "github:\n  Scope: User config\n  Status: √ Connected\n  Type: stdio\n"
+3938 |     PENDING = ("github:\n  Scope: Project config (shared via .mcp.json)\n"
+     |     ^^^^^^^
+3939 |                "  Status: ⏸ Pending approval (run `claude` to approve)\n")
+     |
+help: Remove assignment to unused variable `PENDING`
+
+F841 Local variable `goc_run` is assigned to but never used
+    --> .claude/dev/launcher_test.py:4422:5
+     |
+4421 |     goc_which = m.shutil.which
+4422 |     goc_run = m._chay_probe_llm   # wp1077: probe llm cua doctor di qua _chay_probe_llm
+     |     ^^^^^^^
+4423 |     lenh_chay = []
+     |
+help: Remove assignment to unused variable `goc_run`
+
+F841 Local variable `p` is assigned to but never used
+    --> .claude/dev/launcher_test.py:6555:9
+     |
+6553 |         return "bo qua vi khong co bash"
+6554 |     with San() as s:
+6555 |         p = subprocess.run(
+     |         ^
+6556 |             [bash, "-c", f"unset CLAUDE_CODE_REMOTE; CLAUDE_PROJECT_DIR='{s.as_posix()}' '{hook_path.as_posix()}' >/dev/null 2>&1 ||…
+6557 |             capture_output=True, text=True)
+     |
+help: Remove assignment to unused variable `p`
+
+Found 5 errors.
+No fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "grep -n \"_doc_trust_claude\" .claude/dev/launcher.py"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/do1769-H/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T12:52:49.488033+00:00",
+ "utc_cuoi": "2026-12-18T12:52:49.491281+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "a836d2fa9a7a7a580a3580c8472b82b5722505c6739243f727964d840ebd954d",
+ "stdout_byte": 51,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

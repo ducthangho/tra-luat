@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/trap-thu/ca2.sh"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/trap-thu",
+ "rc": 0,
+ "utc_dau": "2026-12-18T11:39:42.600157+00:00",
+ "utc_cuoi": "2026-12-18T11:39:42.738806+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/trap-thu/ca2.sh": "48b38c848e7f2cc7efb2f949b0f8d9176a5eff1510c9c39001945295fb36c262",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/chay_luot.sh": "e1b7cf3df1d6870c1ee1d5a7d25e0755310f47bd4787072272fc1b6355531833"
+ },
+ "stdout_sha256": "302a83e82584bc50085f2f73da9ae5b92aa43eb789912c10f0e8c5fa0165f837",
+ "stdout_byte": 297,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

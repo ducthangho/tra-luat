@@ -1,0 +1,1 @@
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "tra-luat guard: lenh mutate registry/Drive/NLM (--apply) \u2014 xac nhan truoc khi chay (doctrine: DRY truoc, --apply khi user duyet)."}}

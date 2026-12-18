@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "git show 72800e38f73d28998c02a860fc24a91a56ec9ddd:.claude/dev/launcher_test.py > /tmp/claude-0/s/348471248706/scratchpad/do1769-H/lt_b0.py; git show 72800e38f73d28998c02a860fc24a91a56ec9ddd:.claude/dev/launcher.py > /tmp/claude-0/s/348471248706/scratchpad/do1769-H/l_b0.py; python3 -m ruff check --select F --output-format concise /tmp/claude-0/s/348471248706/scratchpad/do1769-H/l_b0.py /tmp/claude-0/s/348471248706/scratchpad/do1769-H/lt_b0.py"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/do1769-H/ws",
+ "rc": 1,
+ "utc_dau": "2026-12-18T12:52:49.379275+00:00",
+ "utc_cuoi": "2026-12-18T12:52:49.455169+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "03e03ab087e98cf6ae023ef85d3c9135832d736edd8cfd1ce4efef1285c8ff4e",
+ "stdout_byte": 721,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

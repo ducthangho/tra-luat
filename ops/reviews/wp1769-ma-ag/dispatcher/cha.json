@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "HEAD^@"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/do1769-H/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T12:52:49.251606+00:00",
+ "utc_cuoi": "2026-12-18T12:52:49.253725+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e256a7d35ad4ccdb31154afc48b11c2ebeb341a6838a55cfee8be2962177c97a",
+ "stdout_byte": 41,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

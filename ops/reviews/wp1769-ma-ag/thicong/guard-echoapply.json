@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "python3 '/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws/.claude/hooks/pretooluse_guard.py' < '/tmp/claude-0/s/348471248706/scratchpad/ex1769/guard-echoapply.in'"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T11:39:59.168316+00:00",
+ "utc_cuoi": "2026-12-18T11:39:59.211986+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/guard-echoapply.in": "e98f7653d03a1a108d31aa29571575b2eb311c963a0ee4429f8f20bf6eb1e354",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws/.claude/hooks/pretooluse_guard.py": "b72fd0035f36862d045a8eaa31a759924082bfa75f0218f5a857a53683f79912"
+ },
+ "stdout_sha256": "fd90fcea7d72c832180b25e09ab307c37cbe39dca0acba8eed840163ed74794f",
+ "stdout_byte": 251,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

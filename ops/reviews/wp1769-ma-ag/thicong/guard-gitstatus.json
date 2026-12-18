@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "python3 '/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws/.claude/hooks/pretooluse_guard.py' < '/tmp/claude-0/s/348471248706/scratchpad/ex1769/guard-gitstatus.in'"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T11:39:59.243037+00:00",
+ "utc_cuoi": "2026-12-18T11:39:59.284328+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/guard-gitstatus.in": "46d52ec5983b9fe47fa255ea082cc7f4d4559f463cd6ded165a61ea70e1e02ce",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws/.claude/hooks/pretooluse_guard.py": "b72fd0035f36862d045a8eaa31a759924082bfa75f0218f5a857a53683f79912"
+ },
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stdout_byte": 0,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

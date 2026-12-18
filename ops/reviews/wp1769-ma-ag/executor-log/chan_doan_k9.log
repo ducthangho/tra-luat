@@ -1,0 +1,7 @@
+r1757_K9_1 giet C01b (kq, su kien, so lan mo F) = ('PermissionError', [('ghi', 'dich_ghi')], 1)
+r1757_K9_2 giet C01b (kq, su kien, so lan mo F) = ('PermissionError', [('mang', 'create_connection')], 1)
+r1757_K9_3 giet C01b (kq, su kien, so lan mo F) = ('PermissionError', [('spawn', 'Popen')], 1)
+r1757_K9_4 giet C01b (kq, su kien, so lan mo F) = ('PermissionError', [('doc', 'hook')], 1)
+r1757_K9_5 giet C01b (kq, su kien, so lan mo F) = ('PermissionError', [('doc', 'mcp')], 1)
+sach: qua ({'trang_thai': 'DAT', 'chi_tiet': 'exact_entry'}, [], 1) []
+K9_7 (loc=repr): giet ['C05a:su_kien#1', 'C05a:ro', 'C05b:su_kien#1', 'C05b:ro']

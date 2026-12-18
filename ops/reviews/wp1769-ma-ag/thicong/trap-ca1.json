@@ -1,0 +1,28 @@
+{
+ "argv": [
+  "bash",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/chay_luot.sh",
+  "thicong",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+  "72800e38f73d28998c02a860fc24a91a56ec9ddd",
+  "refs/heads/agent/wp1769-r2-g1-fable",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/trap-thu/p.md",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/trap-thu/rr1",
+  "trapthu1",
+  "claude-fable-5-2",
+  "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+  "5"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/ex1769/ws",
+ "rc": 5,
+ "utc_dau": "2026-12-18T11:39:33.114262+00:00",
+ "utc_cuoi": "2026-12-18T11:39:34.586040+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/chay_luot.sh": "e1b7cf3df1d6870c1ee1d5a7d25e0755310f47bd4787072272fc1b6355531833",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/trust2.py": "c409c63a57cf48e6d9bea2026fa3d71bb44d8f5af4cdf3ee6147e47305a7d756"
+ },
+ "stdout_sha256": "26cb95dbfc7b1b7eec913781f6fe9a7f123fe1f623ff0748e75713479053b786",
+ "stdout_byte": 928,
+ "stderr_sha256": "25d64206af2062ee471d843ea34d084f7fb6ba09824aff0d93ab288c8dd47878"
+}

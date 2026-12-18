@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git show HEAD:ops/specs/wp1765-r1.md | head -5"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/fable-soan/ws",
+ "rc": 141,
+ "utc_dau": "2026-12-18T05:20:24.069576+00:00",
+ "utc_cuoi": "2026-12-18T05:20:24.073915+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "b5c2e8519824c1adf2673eae692d154e7b299f8a309bdfbb8e6af98faca8f263",
+ "stdout_byte": 255,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

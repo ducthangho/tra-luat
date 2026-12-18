@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "HEAD",
+  "HEAD^{tree}",
+  "HEAD^",
+  "HEAD:ops/specs/wp1765-r3.md",
+  "refs/heads/ops/wp1765-spec-r3"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/soan-r3/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:35.262866+00:00",
+ "utc_cuoi": "2026-12-18T07:07:35.266089+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "849656e5d050c3c52d58349446304a7edfa8b491fd9d6fd4694231d962eced2e",
+ "stdout_byte": 205,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/doc_than.py",
+  "c",
+  "7831370336",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/than/c7831370336.md"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:57:53.507009+00:00",
+ "utc_cuoi": "2026-12-18T05:57:53.861797+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/doc_than.py": "5f45361048433334b8b98152f5af09cd9186c13dc416c7a9197a92bd7b613542"
+ },
+ "stdout_sha256": "2d116ccc5aae4034acb0d06ce391669b1cd3e009fc492f1476185cfbd5924c76",
+ "stdout_byte": 455,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

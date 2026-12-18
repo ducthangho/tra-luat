@@ -1,0 +1,32 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1765",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "2f35c14b3c03fae1ec68f7e8e7bd0a8fbab3b6906bc70b5a1d46adca48918f1f",
+ "luc": "2026-12-18T05:28:23Z",
+ "reviewer": {
+  "provider": "anthropic_claude",
+  "model_family": "claude"
+ },
+ "nguon": "verdict gốc Claude Code dac_ta/1 wp1765, Common Launch run 4308c526d2904e40af014f66bd774ebf, verdict SHA-256 0afb65b8472490b3e98c99e3e5076e0d277a2f24601b47b45d00cc38c3e76771",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F1",
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "finding_ids": [
+    "F1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

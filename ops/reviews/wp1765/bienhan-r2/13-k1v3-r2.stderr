@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/k1v3.py", line 30, in <module>
+    check('committed',B,H,sha(raw),'ok')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/k1v3.py", line 20, in check
+    out.append(r);print(json.dumps(r,ensure_ascii=False),flush=True);assert got==expected,(label,got)
+                                                                            ^^^^^^^^^^^^^
+AssertionError: ('committed', 'spec packet_id không khớp lease')

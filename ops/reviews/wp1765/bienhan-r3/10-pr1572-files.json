@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/pulls/1572/files?per_page=100",
+  "--jq",
+  ".[]|\"\\(.filename) +\\(.additions) -\\(.deletions)\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:44.762707+00:00",
+ "utc_cuoi": "2026-12-18T07:07:45.300793+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "36bd6c8e2aeab2fcaebb4d11350770ea84d67bff2bd737d6c6f8104c427ca1bf",
+ "stdout_byte": 631,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

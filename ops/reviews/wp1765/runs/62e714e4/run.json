@@ -1,0 +1,91 @@
+{
+  "version": "1.6.2",
+  "run_id": "62e714e499a2448d9b8f0e684a9fd9db",
+  "short_id": "62e714e4",
+  "ten": "fable-probe",
+  "lenh": {
+    "chuong_trinh": "claude",
+    "so_doi_so": 8,
+    "van_tay": "5e83fe051e782bbc"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-18T04:47:40.966595+00:00",
+  "ket_thuc_utc": "2026-12-18T04:47:45.283708+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 32069,
+  "khoa_danh_tinh": "linux:112163",
+  "workspace": "/tmp/claude-0/s/348471248706/scratchpad/fable-probe/ws",
+  "head": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "32121ace22281e146d2f532a837536a8d31c195bde0e50a248368f84430249d2",
+  "deadline_utc": "2026-12-18T05:02:40+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=22B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "Claude trust=true"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa",
+  "thuc_thi_duong_dan": "/opt/claude-code/bin/claude",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "b877e35d30d1e92e13e91c438ef574d791c7b8cd0f7aba8811a7ae274354dee6",
+  "snapshot_sau_sha256": "b877e35d30d1e92e13e91c438ef574d791c7b8cd0f7aba8811a7ae274354dee6",
+  "snapshot_so_muc": {
+    "truoc": 21722,
+    "sau": 21722
+  },
+  "tep_doi_tong": 0,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [],
+  "snapshot_ket_qua": "sach",
+  "snapshot_ly_do": null,
+  "checkpoint_sha256": "c90d790fd668d04d63b38476bbb436687d3b0f294deecc501c9185a5dfc832fd",
+  "prompt_ban_chup": "/tmp/claude-0/s/348471248706/scratchpad/fable-probe/runs/62e714e4/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.002,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 4.317,
+  "log_bam_luc_utc": "2026-12-18T04:47:45.285931+00:00",
+  "stdout_byte": 4254,
+  "stdout_sha256": "3357ee70c77ca587a8112d88c792b9900878a4a6e0361005395a961d8b6ee867",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

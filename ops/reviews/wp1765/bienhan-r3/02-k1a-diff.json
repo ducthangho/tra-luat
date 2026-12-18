@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "git",
+  "diff",
+  "--name-status",
+  "e26ae4c890617e5ab952bad9baadb61d3311663d",
+  "HEAD"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/soan-r3/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:35.399097+00:00",
+ "utc_cuoi": "2026-12-18T07:07:35.401819+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "094fbff02c56e94c3f6f43e79f8670d19c01695285e58a4ddb72b2cf54a6e2cb",
+ "stdout_byte": 25,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

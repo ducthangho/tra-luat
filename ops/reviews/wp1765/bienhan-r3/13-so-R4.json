@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "diff <(sed -E 's/\"utc\": \"[^\"]*\", //' bn/13-k1v3-R4.stdout) <(sed -E 's/\"utc\": \"[^\"]*\", //' bn/13-k1v4-R4.stdout) && echo TRUNG"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:43.249981+00:00",
+ "utc_cuoi": "2026-12-18T07:07:43.254018+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "6f8bd0381e6868cc15070cd0345a343d859d6dc7c68040807f2e56644a066b6f",
+ "stdout_byte": 6,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

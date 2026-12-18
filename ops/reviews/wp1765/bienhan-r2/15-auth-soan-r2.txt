@@ -1,0 +1,11 @@
+[agent-creds-exec] đặt CLAUDE_CODE_OAUTH_TOKEN cho tiến trình con.
+{
+  "loggedIn": true,
+  "authMethod": "oauth_token",
+  "apiProvider": "firstParty",
+  "analyticsDisabled": false,
+  "projectsDirectory": "/root/.claude/projects",
+  "configDirectory": "/root/.claude",
+  "loginExpiresAt": null,
+  "consoleProfileSignInOffered": true
+}

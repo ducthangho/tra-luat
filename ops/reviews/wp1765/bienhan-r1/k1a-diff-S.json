@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "git",
+  "diff",
+  "--name-status",
+  "6b9102bf4bf84a255e9e8f4e0168b2961a2c3c18",
+  "HEAD"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/fable-soan/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:20:24.104166+00:00",
+ "utc_cuoi": "2026-12-18T05:20:24.107722+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "cb32db2c2b8b40cd1d470c32c329ff54010a60553c74f59e7ea54857ad0f5795",
+ "stdout_byte": 25,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

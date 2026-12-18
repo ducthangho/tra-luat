@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "cat-file",
+  "-t",
+  "origin/master"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:46.049752+00:00",
+ "utc_cuoi": "2026-12-18T07:07:46.051542+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "50836eee574ecff79dea3b4fd40673d7d000f7a5f177d8a6a3000b59c78383b8",
+ "stdout_byte": 7,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

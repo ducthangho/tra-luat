@@ -1,0 +1,17 @@
+.claude/dev/launcher_test.py +610 -31
+ops/acceptance/wp1488/RESULTS.md +349 -0
+ops/acceptance/wp1488/VERDICT.md +591 -0
+ops/cai_cong_cu.sh +75 -16
+ops/leases/wp1488-r1-g1-claude.yaml +73 -0
+ops/leases/wp1488-r2-g2-claude.yaml +82 -0
+ops/leases/wp1488-r3-g3-claude.yaml +84 -0
+ops/leases/wp1488-r4-g4-claude.yaml +84 -0
+ops/leases/wp1488-r5-g5-claude.yaml +87 -0
+ops/leases/wp1488-r5-g6-claude.yaml +89 -0
+ops/leases/wp1488-r6-g7-claude.yaml +90 -0
+ops/specs/wp1488-r1.md +76 -0
+ops/specs/wp1488-r2.md +88 -0
+ops/specs/wp1488-r3.md +91 -0
+ops/specs/wp1488-r4.md +105 -0
+ops/specs/wp1488-r5.md +125 -0
+ops/specs/wp1488-r6.md +158 -0

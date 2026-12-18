@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "sha256sum",
+  "-c",
+  "tools.sha256"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:35.230470+00:00",
+ "utc_cuoi": "2026-12-18T07:07:35.233114+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e8c043a30c0bc3095435ab5d716cb7e99f21dd04b01b494d3914f90153e0c659",
+ "stdout_byte": 67,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,48 @@
+{
+ "muc": "§7.4 hàng (a)–(d), lượt soạn r2",
+ "run_id": "f749f6c614a34352811594ea50069a4a",
+ "bat_dau": "2026-12-18T05:34:57.236839+00:00",
+ "ket_thuc": "2026-12-18T05:53:17.384623+00:00",
+ "run_json_sha256": "d01cad958d6cc0fc0be3765f1c561e055b0881e350d21001cfe346b370bb6406",
+ "a": {
+  "workspace": "/tmp/claude-0/s/348471248706/scratchpad/soan-r2/ws",
+  "can_cu": "https://github.com/ducthangho/tra-luat/issues/1759#issuecomment-7831365612",
+  "lenh_ghi": "python3 -I <trust.py> ghi <workspace>",
+  "lenh_go": "python3 -I <trust.py> go <workspace>",
+  "trust_py_sha256": "f15150f2fb6a776d9e14877607edda10f453a1b3d3275e4416a1cc60a802f353",
+  "readback_sau_ghi": "khoá workspace có hasTrustDialogAccepted True (dòng 'ghi' của 15-chay-soan-r2.out); probe claude_trust DAT trong run.json",
+  "readback_sau_go": "'go None': không còn khoá projects (dòng 'go' của 15-chay-soan-r2.out)",
+  "utc_ghi_go": "không ghi riêng; ghi chạy ngay trước launcher (trước bat_dau), gỡ ngay sau launcher (sau ket_thuc); từ lượt sau script ghi UTC từng lệnh",
+  "rc_ghi_go": "không ghi riêng; script không dừng ở lỗi nào, readback khớp"
+ },
+ "c": {
+  "bien_dat": [
+   "CLAUDE_CODE_OAUTH_TOKEN"
+  ],
+  "bien_go": [
+   "ANTHROPIC_API_KEY",
+   "TL_ANTHROPIC_API_KEY",
+   "ANTHROPIC_BASE_URL"
+  ],
+  "claude_auth_status": "oauth_token, firstParty (15-auth-soan-r2.txt)",
+  "bare": false,
+  "can_cu": "https://github.com/ducthangho/tra-luat/issues/1765#issuecomment-7831756597 (ghi hộ chỉ thị subscription; đăng sau lượt soạn r2)"
+ },
+ "d": {
+  "settings": "{\"disableAllHooks\":true}",
+  "bien": "PYTHONDONTWRITEBYTECODE=1",
+  "cach_truyen": "đối số --settings trên dòng lệnh claude, biến qua env trong lệnh con (15-chay-soan-r2.sh)",
+  "snapshot": "ghi_workspace",
+  "tep_doi": [
+   {
+    "duong_dan": "ops/specs/wp1765-r2.md",
+    "doi": "them"
+   }
+  ]
+ },
+ "tep": {
+  "15-chay-soan-r2.out": "d1700447c4432b15f154f89f39d68879533b40d606e6fdee9e352c2e25895bb4",
+  "15-auth-soan-r2.txt": "507073384874fea5cd7e4431c79135f410b19721d4540e94e2f62d12aaa4af9e",
+  "15-chay-soan-r2.sh": "b2ef3bfe9cf40488d0b65bc6c5033a77058760032bcb0f6c06135b75baa52417"
+ }
+}

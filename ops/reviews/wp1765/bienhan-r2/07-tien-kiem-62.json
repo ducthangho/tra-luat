@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "sha256sum",
+  "-c",
+  "../bienhan.sha256"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/tk82/bn",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:57:27.819875+00:00",
+ "utc_cuoi": "2026-12-18T05:57:27.825549+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "323871fc9ef5e8c2ca2ff697496cb97ab82c4070fcdeb5e04c0e9bba1cf84469",
+ "stdout_byte": 1235,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

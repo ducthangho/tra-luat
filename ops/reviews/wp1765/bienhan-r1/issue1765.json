@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/issues/1765",
+  "--jq",
+  "\"\\(.number) \\(.state) \\(.created_at) \\(.updated_at) \\(.title)\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:20:31.179519+00:00",
+ "utc_cuoi": "2026-12-18T05:20:31.459958+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "b3e893e49184317b8a36b1d6c10a3cb29562596daab80f116f41245da507d464",
+ "stdout_byte": 170,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

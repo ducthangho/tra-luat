@@ -1,0 +1,51 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1765",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "b3a189ac949a2c37d74824dc3d2fb5ded6c48c6dd8b572f74a30a355121092ad",
+ "luc": "2026-12-18T07:19:45Z",
+ "reviewer": {
+  "provider": "anthropic_claude",
+  "model_family": "claude"
+ },
+ "nguon": "verdict gốc Claude Code dac_ta/3 wp1765, Common Launch run e3899c06e3ac4a4c9da8dbf75d585f6a qua chay_luot.sh d48a8c9b, verdict SHA-256 131859c7df8451f4c90c05f1c7a62105895b16a767236ca95bb3fdcd6b418dd9",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "F3",
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "finding_ids": [
+    "F3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F1",
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "r3 dòng 1272 trùng byte dòng 7 chay_luot.sh (khối 1272-1279 = dòng 7-14, sha256 5e65f05d cả hai); hàng (c) dòng 1300 dẫn tl_gws.py B0 blob 96642590 dòng 1541/1547/1556, trích đoạn khớp blob B0; tự xác minh _AGENT_EXEC_BIEN dòng 1506-1507/1515 cho --claude→CLAUDE_CODE_OAUTH_TOKEN; argv /proc của lượt này: launcher→python3 tl.py agent-creds-exec --claude -- env -u ANTHROPIC_BASE_URL -u ANTHROPIC_API_KEY -u TL_ANTHROPIC_API_KEY … claude -p, đúng thứ tự lồng r3; nhật ký soạn r3 kiem_env ba biến false, token true, auth status oauth_token; căn cứ 7831756597 được dẫn kèm luật chặn ngoài phạm vi."
+  },
+  {
+   "finding_id_truoc": "F2",
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "SET dòng 1273 (= dòng 8 runner) disableAllHooks:false, PreToolUse Bash pretooluse_guard.py cho cả ba nhánh case qua cùng dòng 23; argv thật lượt này có --setting-sources user --settings đúng SET; đo trực tiếp: 'echo PROBE-GUARD --apply' bị chặn với phản hồi 'tra-luat guard: lenh mutate registry/Drive/NLM (--apply) — xac nhan truoc khi chay', không có stdout; ba hook bỏ (session_start bridge, subagent_ghi_detect chỉ tố cáo, Stop ghi-nguoc creds) không phải lớp hỏi lại E4."
+  },
+  {
+   "finding_id_truoc": "F3",
+   "class_slug": "tham-quyen-xac-nhan-trust-mo-ho",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "Mâu thuẫn cũ hết: dòng 1314 'Biên nhận của một lượt không dùng cho lượt khác' và căn cứ dùng nhiều lượt. Lỗi mới: dòng 284/1298/1314/1434 gọi 7831365612 là 'ủy quyền thường trực', thuật ngữ ADR-0067 định nghĩa (uy_quyen_thuong_truc.v1, pham_vi đúng cap_lease, hạn 30 ngày, thu hồi bằng thu_hoi_uy_quyen: trên Issue bản tin, loại 'không hạn'), trong khi r3 tự đặt hết hạn 'bac: hoặc wp1765 đóng' và chỉ quét bac:; grep r3 cho 0 lần thu_hoi_uy_quyen/uy_quyen_thuong_truc/30 ngày. Thu hồi đúng ADR-0067 không làm mất hiệu lực theo chữ r3."
+  }
+ ]
+}

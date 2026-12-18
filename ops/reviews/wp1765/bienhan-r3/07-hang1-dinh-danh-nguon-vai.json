@@ -1,0 +1,31 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/hang1_dinh_danh.py",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/blob-r3.md",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/than",
+  "/tmp/claude-0/s/348471248706/scratchpad/fable-soan/in.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/soan-r2/in.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/soan-r3/in.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/goi1757-tat-ca.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/bn-hien-tai.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/dispatcher.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/spec.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/tools.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/tk82/bienhan.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/bienhan.sha256",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r1-pre/bienhan2.sha256"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:08:30.132827+00:00",
+ "utc_cuoi": "2026-12-18T07:09:05.818507+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/hang1_dinh_danh.py": "9260e6cf26f2524cd193b1cef3c7d6de57700e0bacac4ee5fe14f50f36493342",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/blob-r3.md": "b3a189ac949a2c37d74824dc3d2fb5ded6c48c6dd8b572f74a30a355121092ad"
+ },
+ "stdout_sha256": "5d6767d2f4b8b92bd2b1ebf98d164c763e0aca57db4058a2968b3c588899fc33",
+ "stdout_byte": 19563,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

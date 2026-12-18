@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "git show HEAD:ops/specs/wp1765-r3.md | sed -n 1,5p"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/soan-r3/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:07:35.363056+00:00",
+ "utc_cuoi": "2026-12-18T07:07:35.369548+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "ad7db03182d78cff399a6c57625721fe98e2f4fd4aa626f442c23bc0b0872746",
+ "stdout_byte": 255,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

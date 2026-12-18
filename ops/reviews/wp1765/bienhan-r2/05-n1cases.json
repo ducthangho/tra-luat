@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/n1cases.py",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/n1check.py",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/blob-r2.md"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:56:58.208176+00:00",
+ "utc_cuoi": "2026-12-18T05:56:58.627794+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/n1cases.py": "8a34cf8806028a1536666b50115746971dbdb3fe7a51be4b22780c9334e9a813",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/n1check.py": "6d93f989211c867633cf4a28c05bd4effe8b71a3b549faee4b9f504e53c4c478",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/blob-r2.md": "791efd52a181cd72b6bd431b3736e5bb7f918cfb6e50cbe459673c13694dfb0d"
+ },
+ "stdout_sha256": "e09c6463e0187219c909fff255ceafb13d04b1302c489b9e992456ffe6898e92",
+ "stdout_byte": 2051,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

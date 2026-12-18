@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "for n in 1759 1757 1765; do gh api \"repos/ducthangho/tra-luat/issues/$n/comments?per_page=100\" --jq \".[]|select(.body|startswith(\\\"bac:\\\"))|.html_url\"; done; echo xong"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:20:31.486580+00:00",
+ "utc_cuoi": "2026-12-18T05:20:32.369789+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "b018dc278faa03a97bff40c1fda743dcfcc7305e9eee19c5c07f622068602628",
+ "stdout_byte": 5,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

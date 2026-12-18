@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "python3 -B ops/lease_publish.py ai-dang-giu .claude/dev/launcher_test.py | grep -v \"^HẾT_HẠN\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:20:27.277704+00:00",
+ "utc_cuoi": "2026-12-18T05:20:27.556093+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "8e1be8b355ae7dc3d2c14351feff4a6db0318d4e3f3dde0b5d8e47cc96aa3b3f",
+ "stdout_byte": 96,
+ "stderr_sha256": "a70a4e308bf1715ad590c133bc6d767fd2a5cbb786db3c8b3bfc968b3b1f2ec7"
+}

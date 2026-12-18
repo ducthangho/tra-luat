@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "for f in docs/PROTOCOL_DA_PHIEN.md docs/adr/0060-dieu-kien-merge-va-moc-ready.md docs/adr/0062-adr-0060-mac-dinh-va-dong-bang-adr-0054.md docs/adr/0063-merge-spec-ref-va-human-audit.md docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md docs/adr/0069-dung-som-vong-va.md; do echo \"$(git show origin/master:$f | sha256sum | cut -c1-64) $f\"; done"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:57:04.048214+00:00",
+ "utc_cuoi": "2026-12-18T05:57:04.067996+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "41deaeaf4546881d457d7d3cbdf23d94c1dd6956b351fb93f83dbfaa6141f818",
+ "stdout_byte": 775,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

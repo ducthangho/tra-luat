@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-c",
+  "git -C /home/user/tra-luat rev-parse origin/master origin/master:ops/lease_publish.py && python3 -B -c 'import sys;sys.path.insert(0,\".\");import lease_publish as m;print(m.__file__, m._tinh_lop_tu_write_set([\".claude/dev/launcher.py\",\".claude/dev/launcher_test.py\"]))'"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/cls",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:57:04.099462+00:00",
+ "utc_cuoi": "2026-12-18T05:57:04.154623+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r2-pre/cls/lease_publish.py": "c8639202921a228633ecb35fc3dc1c82cd1bbea2996caa59567f1f0871df7090"
+ },
+ "stdout_sha256": "2f8a235d6d62193002e687010cae64bbd527f3a1efa064f6f8b0801d106242c1",
+ "stdout_byte": 167,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

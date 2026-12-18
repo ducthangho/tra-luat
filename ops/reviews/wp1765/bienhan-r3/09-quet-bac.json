@@ -1,0 +1,23 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/quet_bac.py",
+  "1759",
+  "1757",
+  "1765",
+  "1738",
+  "1748",
+  "1740"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T07:08:03.703546+00:00",
+ "utc_cuoi": "2026-12-18T07:08:05.617836+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1765-r3-pre/quet_bac.py": "4b9f2672d391388fe37209ccedc55501dbe5c6e78fed9432c21be9c8e96cc0a5"
+ },
+ "stdout_sha256": "da24d04b9f7d23725f7a3fb07260f683e3b425be24691ac3e8641e5c6d2f4941",
+ "stdout_byte": 357,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

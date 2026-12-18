@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "-c",
+  "import sys;sys.path.insert(0,\"ops\");import lease_publish as m,subprocess as s;print(s.check_output([\"git\",\"rev-parse\",\"origin/master:ops/lease_publish.py\"]).decode().strip(),m._tinh_lop_tu_write_set([\".claude/dev/launcher.py\",\".claude/dev/launcher_test.py\"]))"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T05:20:26.205112+00:00",
+ "utc_cuoi": "2026-12-18T05:20:26.265686+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "a74759e68532da03ee29035cc05012acabfd90a966e67d11c3b05a40b7bfcb77",
+ "stdout_byte": 51,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,17 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho đặc tả packet DON-RAC-B r3 (Issue #1509, Mission #1506) của kho tra-luat. Đây là lượt review đặc tả THỨ 6 của packet này (lượt đầu trên revision 3).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-b-l6, checkout đúng commit 3a6558647d262c1eb314eb51f349795c969b0d56. KHÔNG tạo, sửa hay xoá tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-b-l6. Mọi tệp bạn viết đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-b-l6.
+Remote 'origin' là gương bare offline 18-12-2026; nhánh thi công r2 có ở refs/remotes/origin/claude/wp1509-r2-don-rac-b (mã ops/don_rac.py, ops/don_rac_test.py, cổng trong .claude/dev/packet_loop.py) để bạn đối chiếu lời khai của đặc tả với mã thật.
+
+Đối tượng: ops/specs/wp1509-r3.md. So với r2: 'git diff origin/ops/wp1509-r2-spec HEAD -M -- ops/specs/' (r2 đã được lượt 5 approve, verdict ở /tmp/claude-0/s/998420149264/scratchpad/B-VERDICT-l5.md, 0 finding).
+Mục §13 của r3 liệt kê lý do sửa. Luật nguồn: 'git show origin/ops/wp1507-r2-spec:ops/specs/wp1507-r2.md' §3.
+
+Việc chính:
+1. Kiểm H20 mới: tách "rỗng ⇒ không áp" khỏi "git lỗi ⇒ THIẾU D5" có mở lỗ thả sai không (ví dụ: kho nào đó mà master thật sự đã có cổng nhưng git log -S trả rỗng; root trỏ sai kho; refs/remotes/origin/master thiếu). Đối chiếu với fixture _d1106 trong .claude/dev/packet_loop_test.py để kiểm lời khai rằng r2 làm đỏ ca cũ.
+2. Kiểm khối nang_tran: số đo ghi có khớp 'git diff --numstat origin/master..origin/claude/wp1509-r2-don-rac-b' không; tổng dự kiến có vượt 2.450 không.
+3. Kiểm hai câu làm rõ của H21 khớp mã cổng thật (hàm _d5_don_rac).
+4. Rà lại toàn đặc tả với cùng chuẩn các lượt trước (luật nguồn, tấn công, ma trận §6, N1–N10, L1–L7).
+
+Áp ADR-0060 và ADR-0068. Mỗi finding một class_slug khớp ^[a-z0-9]+(-[a-z0-9]+)*$ (lỗi thuộc lớp cũ thì giữ slug cũ; các slug cũ ở /tmp/claude-0/s/998420149264/scratchpad/B-dac_ta-4.json); luôn kèm bảng lớp.
+Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở. Mục ĐỐI CHIẾU LƯỢT TRƯỚC: lượt 5 không có finding nào, ghi rõ.
+Mỗi kết luận kèm lệnh + output thật bạn chạy.
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-b-l6/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; mục ĐỐI CHIẾU LƯỢT TRƯỚC; từng finding (id đánh tiếp từ F22); 'Phép đo đã chạy'. Viết tiếng Việt.

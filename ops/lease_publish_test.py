@@ -15787,7 +15787,7 @@ _FX_MOC = "2040-01-01T00:00:00+00:00"    # THỜI ĐIỂM GHIM của fixture: ng
 def _fx_g(d, *a):
     """Git của fixture với ngày tác giả/commit GHIM: OID là hằng, không phụ thuộc giây đồng hồ lúc dựng."""
     return subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=c", "-c", "commit.gpgsign=false",
-                           "-C", str(d), *a], capture_output=True, text=True, check=True,
+                           "-C", str(d), *a], capture_output=True, encoding="utf-8", errors="replace", check=True,
                           env=dict(os.environ, GIT_AUTHOR_DATE=_FX_MOC, GIT_COMMITTER_DATE=_FX_MOC)).stdout.strip()
 
 
@@ -15907,7 +15907,7 @@ def _fx_adv(ghim):
     """Advertisement THẬT của P đọc NGOÀI phép đo, làm dữ liệu gốc cho các ca seam parser."""
     return subprocess.run([ghim["git_exe"], "-c", "protocol.file.allow=always", "ls-remote", "--symref",
                            Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
-                          capture_output=True, text=True, check=True).stdout
+                          capture_output=True, encoding="utf-8", errors="replace", check=True).stdout   # M08: không theo cp1252
 
 
 def _fx_doi_head(kho, ten, o):
@@ -16547,6 +16547,21 @@ def _kiem_a_wp1758_f01_ast():
              f"đột biến F01 {ten!r} phải bị bác bởi phép kiểm AST")
 
 
+
+@ca
+def t277_wp1758_m08_kiem_a_rieng_in_duoc_duoi_cp1252():
+    """M08 (ma/4, lớp windows-cp1252-stdio-encoding): lối gọi riêng của `_kiem_a_wp1758` không qua `__main__` nên phải
+    tự ép stdio UTF-8; dưới `PYTHONUTF8=0 PYTHONIOENCODING=cp1252` dòng kết luận tiếng Việt từng ném 'charmap', rc 1.
+    Chỉ đòi IN ĐƯỢC dòng kết luận (ĐẠT hay ĐỎ đều được): kiểm A cố ý không là ca, đòi ĐẠT ở đây sẽ khóa AST vĩnh viễn."""
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    env.update(PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
+    p = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'ops'); "
+                        "import lease_publish_test as t; sys.exit(t._kiem_a_wp1758())"],
+                       capture_output=True, env=env, cwd=str(HERE.parent))
+    out, err = p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+    chot(p.returncode in (0, 1) and "KIEM_A wp1758 tiêu chí 12 (F01/AST): " in out and "UnicodeEncodeError" not in err,
+         f"M08 kiểm A riêng dưới cp1252: rc={p.returncode} out={out[-300:]!r} err={err[-300:]!r}")
+
 def _kiem_a_wp1758(ghi=None):
     """CHẾ ĐỘ KIỂM A RIÊNG của tiêu chí 12 — CỐ Ý không đăng ký trong `CA` (verdict dac_ta/3 mục 6.2).
 
@@ -16556,6 +16571,8 @@ def _kiem_a_wp1758(ghi=None):
         python -B -c "import sys; sys.path.insert(0, 'ops'); import lease_publish_test as t;
                       sys.exit(t._kiem_a_wp1758())"
     """
+    if ghi is None:
+        _ep_utf8_stdio()   # M08 (ma/4): lối gọi riêng không đi qua __main__, cp1252 ném 'charmap' ở print
     in_ra = ghi or print
     try:
         _kiem_a_wp1758_f01_ast()

@@ -28,6 +28,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 GOC = Path(__file__).resolve().parents[3]
+LAP = 3   # số lần chạy bản vá thật khi hiệu chỉnh
 KQ = Path(__file__).resolve().parent / "ket_qua"
 PACKET = {
     "wp1683": {"merge": "ed9b3d2d1", "code": "ops/gate_output_doi_chieu.py",
@@ -117,12 +118,17 @@ def hieu_chinh(packet):
         ten_b = _chay(cay_b_that, cfg, "__liet_ke__")
         moi = [t for t in ten_m if t not in set(ten_b)]
         ung = [t for t in ten_m if "an_loc" not in cfg or t in set(moi) or t.startswith(cfg["an_loc"])]
-        k_that, k_goc = _chay(cay_m_that, cfg, ung), _chay(cay_m_goc, cfg, ung)
+        # Bản vá thật chạy LAP lần; chỉ giữ ca đạt CẢ LAP lần. Đo 18-12-2026: wp1683 có ca sinh đầu vào ngẫu nhiên
+        # (a125, a133, a209) đỏ ngẫu nhiên ngay trên bản vá thật — lần hiệu chỉnh đầu tình cờ xanh nên đã giữ chúng.
+        ds_that = [_chay(cay_m_that, cfg, ung) for _ in range(LAP)]
+        k_that = {t: next((k[t] for k in ds_that if k.get(t) is not None), None) for t in ung}
+        k_goc = _chay(cay_m_goc, cfg, ung)
         an = [t for t in ung if k_that.get(t) is None and k_goc.get(t) is not None]
         hq_chon = [t for t in ten_b if t.startswith(cfg.get("hoi_quy_loc", ""))]
-        k_hq = _chay(cay_b_that, cfg, hq_chon)
+        ds_hq = [_chay(cay_b_that, cfg, hq_chon) for _ in range(LAP)]
+        k_hq = {t: next((k[t] for k in ds_hq if k.get(t) is not None), None) for t in hq_chon}
         hq = [t for t in hq_chon if k_hq.get(t) is None]
-    hc = {"packet": packet, "merge": m, "ca_tai_merge": len(ten_m), "ca_moi": len(moi), "an": an,
+    hc = {"packet": packet, "merge": m, "lap": LAP, "ca_tai_merge": len(ten_m), "ca_moi": len(moi), "an": an,
           "an_la_ca_moi": sum(t in set(moi) for t in an),
           "moi_dat_san_tren_goc": [t for t in moi if k_goc.get(t) is None],
           "moi_do_tren_ban_that": {t: k_that[t] for t in moi if k_that.get(t) is not None},

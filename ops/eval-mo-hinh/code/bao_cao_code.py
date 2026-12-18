@@ -28,8 +28,9 @@ LOAI_BO = {
 
 def usd_deepseek(thu_muc, model):
     try:
-        # bản chép trong kho (thư mục lượt ở /opt/eval/runs là tạm, đã dọn)
-        out = (KQ.parent / "agent_out" / f"{Path(thu_muc).name}.json").read_text(encoding="utf-8")
+        # ưu tiên bản chép trong kho (thư mục lượt ở /opt/eval/runs là tạm); lượt mới chưa chép thì đọc tại chỗ
+        chep = KQ.parent / "agent_out" / f"{Path(thu_muc).name}.json"
+        out = (chep if chep.exists() else Path(thu_muc) / "agent.out").read_text(encoding="utf-8")
         d = json.JSONDecoder().raw_decode(out[out.index("{"):])[0]
     except (OSError, ValueError):
         return None
@@ -45,8 +46,11 @@ def usd_deepseek(thu_muc, model):
 
 def main():
     hang, bo = [], []
-    for x in KQ.read_text(encoding="utf-8").splitlines():
+    moi_nhat = {}
+    for x in KQ.read_text(encoding="utf-8").splitlines():   # dòng SAU CÙNG của mỗi thư mục lượt thắng (cham_lai.py)
         d = json.loads(x)
+        moi_nhat[d["thu_muc"]] = d
+    for d in moi_nhat.values():
         ten = Path(d["thu_muc"]).name
         if not d.get("model_da_chay"):
             bo.append((ten, "hạ tầng hỏng: " + (d.get("loi_cuoi") or "")[:80]))

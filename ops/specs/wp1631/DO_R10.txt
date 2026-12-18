@@ -1,0 +1,99 @@
+NUMSTAT: 56 2 .claude/dev/packet_loop.py · 277 1 .claude/dev/packet_loop_test.py
+BLOB: .claude/dev/packet_loop.py dc14db46a3986622b1932725be427b5d808364b9 · .claude/dev/packet_loop_test.py 9eee5c61fa8c44b916d9fc2fb68ee107d0fbd393
+CA cong_so_*: 57/57 đạt · đứng cuối CASES: có
+TRÊN NỀN, ca sổ khớp (rc 0/12): 23/23 đạt
+TRÊN NỀN, ca đạt: g01 g02 g03 g04 g05 g06 g07 g08 g24 g26 g33 g42 g43 g44 g45 g46 g47 g56 g58 g59 g60 g61 g62 g63
+TRÊN NỀN, ca đỏ: g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g23 g25 g27 g37 g38 g39 g40 g41 g48 g49 g50 g51 g52 g53 g54 g55 g57 g64
+CHƯA ĐO S33 `_d2b` ghi lên danh sách thường một dòng thay cho sổ: ca cong_so_* đỏ: không có
+CHƯA ĐO S37 `_nhan_dong` ép mọi thứ về `str`: ca cong_so_* đỏ: không có
+nền: 0/0 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  78/78 lớp lách đều có ca bắt-oan (33 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+  ok  so_chot_s01 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s02 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s03 → giết 6 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s04 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s05 → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s06 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s07 → giết 3 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s08 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s09 → giết 6 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s10 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s11 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s12 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s13 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s14 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s15 → giết 4 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s16 → giết 4 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s17 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s18 → giết 7 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s19 → giết 5 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s20 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s21 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s22 → giết 8 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s23 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s24 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s25 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s26 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s27 → giết 11 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s28 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s29 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s30 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s31 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s32 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s41 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s45 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s50 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e01 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e02 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e03 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e04 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e05 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e06 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e07 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e08 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_e09 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s34 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s35 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s36 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s38 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s39 → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s40 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s42 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s43 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s44 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s46 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s47 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s48 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s49 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_s51 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x01 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x02 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x03 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x04 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x05 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_x06 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_bo_tien_to → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_bo_crlf → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_bo_boqua → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_nhan_rc2 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_nhan_kdd → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  so_chot_hong_toan_cuc → giết 1 ca đích · 3 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  78 lớp lách đều có đột biến giết · 41 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 1961
+  đột biến         : 2201
+  lớp lách         : 78
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
+
+TỔNG: ĐẠT
+VÒNG ĐỘT BIẾN so_chot_*: rc=0 · 64 lượt · 117s
+TỔNG do_r10: 0 lỗi

@@ -1,0 +1,99 @@
+schema_version: 1
+change_request_id: mcr-1642-32
+mission_issue: 1642
+requested_by: Dispatcher ke nhiem (phien Claude Code session_015GtxrYExCsKSeTKZXdryuH)
+reason: 'E2/E5. Kich hoat ADR-0060 M3(a.1) da land cho #1748 bang dac ta r6/g6 doc lap, chu kho review (thay MCR-1642-28/29/30/31 chua cai) kem quyet dinh dien giai E3/E5 moi; them 3 suat review tong; giu nguyen suat M3 hien co.'
+proposed_changes:
+- 'Giu nguyen envelope, packet plan va so lieu r30 (plan SHA-256 53e2e31eebee76ebc8d81461d0e8ce7278ad05b3a53d430e244bf9fad171fb85),
+  chi thay muc wp1748 sang dac ta r6/g6 ops/specs/wp1748-r6.md SHA-256 018925b4521926b106144cbd42a138f343661924bff014903b6b4b057d0c0416.'
+- 'Them 3 suat review doc lap: pool review 34 -> 37, tran #1642 93 -> 96 (Executor 55, dieu phoi 4 giu nguyen). Khong chuyen suat, khong dat lai bo dem. Phan bo chung gh1642-r30-gh1755-r4-95-once - phan cua #1755 da dong
+  (4/4 tieu, suat k3-02 tra lai chua dung); phan cua #1642 tran 96, 8 Executor du tru.'
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: increased
+risk_detail: Chi them mot duong hoan thanh nghia vu M3(a) cho dung ba ID da neu ten trong ADR-0060 M3(a.1). Khong doi T, B,
+  ID, gate, K0-K7, M3(b)/(c), M4, M9.
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 30
+proposed_revision: 31
+prior_plan_sha256: 53e2e31eebee76ebc8d81461d0e8ce7278ad05b3a53d430e244bf9fad171fb85
+prior_metadata: dec6eeefc5d3598fc1171a0bcaba85e1d10c1af1
+transition:
+  packet_id: wp1748
+  revision: 6
+  generation: 6
+  prior_spec_path: ops/specs/wp1748-r2.md
+  prior_spec_sha256: 3b6dba9b3704417640b7bbcbf3aaf13b9d993750022f4984d86da8577ddafc69
+  spec_path: ops/specs/wp1748-r6.md
+  spec_sha256: 018925b4521926b106144cbd42a138f343661924bff014903b6b4b057d0c0416
+  interpretation_decision_required: 'ops/specs/wp1748/dien-giai-e3e5-m3a1-r6.md SHA-256 5e6d9729a9ef81c23700755c7b38f472d3305aeb602459c0912e5ec18e01730e, dang nguyen van tren #1748; ban a48c34c9 (ghim r5) het hieu luc.'
+  superseded_proposal:
+  - mcr-1642-28 e7c33f455524d0aade38b3c2661b4ee81a5cf52e260855f34978d1be53da45e9 (ops/gh1642-mcr28-wp1748-r3@f52f1ddd, chua cai)
+  - mcr-1642-29 feb7e73c3430a7e52c8c4d475bb27adad9aaee4bad20f991cdb25dc101bd9b53 (ops/gh1642-mcr29-wp1748-r4@b083076a, da duyet, chua cai; uoc suat review sai)
+  - mcr-1642-30 70f218dc9e7502812303f4c261eda57a7be5e20f963862bad968f58a9b5b3a4c (ops/gh1642-mcr30-wp1748-r4@fd8e819a, da duyet, chua cai; dac ta r4 bi review changes_requested)
+  - mcr-1642-31 38fffc1073044b9abe06bdc0d7b6660c6fbc8cd3c9cfd0a0dc08b2d560064bfd (ops/gh1642-mcr31-wp1748-r5@342aade0, da duyet, chua cai; dac ta r5 cham dung cung)
+  spec_publish_ref: ops/gh1642-mcr32-wp1748-r6 (nhanh quan tri moi, khong force)
+  r2_durable_ref: 'tag luu-tru/gh1642-mcr27-95-r30 -> dec6eeefc5d3598fc1171a0bcaba85e1d10c1af1 (da tao, run 50290903933)'
+  new_slot_receipt_required: 'Bien nhan chuyen tiep suat moi sau moc land 177f70db, truoc cap M3 (dac ta r6 muc 3).'
+  adr_landed:
+    merge_commit: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+    first_parent_master: true
+    path: docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+    blob: 821253db806e49aee133acd6469c7fda673f6a0d
+    sha256: c84f0786ad61286104ac6166141224e410e1fe6230f4f7df33e0cd8c77faa27f
+    m8: https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7837836921
+  slot_carry_forward:
+    id: gh-1642-wp1748-r2-g2-paired-M3
+    used: 0
+    of: 1
+    absolute_seconds: 18000
+    warning_seconds: 14400
+    stop_seconds: 17400
+    cleanup_seconds: 600
+    receipt: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7810736967
+    receipt_body_sha256: c4c40288a67dc62e1c88b8d0414c4636b8b1d7fc18e49c37bea354ff7b27830b  # dung byte than; ban 251ed39d… truoc day sai vi them LF
+  candidate:
+    base: 93a53ff220234bb0d1636807483ebdb171c763f9
+    head: f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd
+    tree: 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b
+    durable_ref: refs/tags/luu-tru/wp1748-t-g2
+  budget_within_96:
+    executor_harness: 0   # Dispatcher tu viet harness (tien le r25), khong tieu suat Executor
+    review_spec_r4_spent: 1 # da tieu: changes_requested (https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7839613539)
+    review_spec_r5_spent: 1 # da tieu: changes_requested, dung cung (https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7839903381)
+    review_spec_r6_human: 1 # chu kho tu review dac ta r6; khong tinh luot model
+    review_harness: 1     # review doc lap harness (Claude qua launcher, subscription, chi doc)
+    review_m3_evidence_human: 1 # chu kho xac nhan tung cap (SHA, ID); khong tinh luot model
+    harness_human_audit: 1 # chu kho tu doc noi dung harness; khong tinh luot model
+    review_pool_count: '34/34 da cap dich danh va da tieu (dem lai: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-7839400879); +3 moi chi cho wp1748: review dac ta r4 (da tieu), review dac ta r5 (da tieu), review harness (con 1)'
+    max_agent_invocations: 96
+    independent_review_reserved: 37
+    m3_command: 1         # suat M3 co san, khong tinh luot AI
+    additional_model_calls_beyond: 0
+    additional_usd: 0
+    executor_reserve: 8
+    precondition: 'Doc lai so da tieu cua #1642 truoc moi lan cap; khong chung minh duoc con du ma van giu 8 du tru thi dung.'
+  device: DESKTOP-T9R33P2
+  lock: 'C:\tl-win\KHOA.txt (ADR-0057); dang bi giu boi phien khac thi cho, khong chen.'
+  ordering:
+  - Chu kho tu review dac ta r6 (Q5 dac_ta/5 noi dac_ta/4), duyet dung byte MCR nay, dac ta r6 va quyet dinh dien giai r6. Cong bo dac ta
+    tai nhanh quan tri. Cai r31, doc lai bam.
+  - Giai doan A theo dac ta (harness, tu kiem gia, review harness, chu kho duyet bam harness).
+  - Giai doan B: mot lenh M3 duy nhat. Ket qua cho reviewer doc lap xac nhan. Review ma T van la chu kho truc tiep nhu r2.
+  stop: 'Moi guard hong hoac mo ho, het han, thieu bien nhan, troi moc hoac finding: dung, giu bo dem va bang chung. Khong retry.'
+  freeze: 'Giu 8/8 packet khac va moi generation, K6, #1652, #1643, closure r2 (het han 2026-12-24T08:00:00Z). Khong push san pham,
+    PR, CI thu cong, merge, land, rollout.'
+  closure_exception_proposed:
+    owner: ducthangho
+    reason: 'Policy va schema chuan van vang tren master; #90 chua xong. Ngoai le r2/g2 khong duoc dung lai cho r6/g6.'
+    applies_to: wp1748 r6/g6 only. Hai duong dan write set chi doc; khong quyen sua tep, khong tao commit.
+    expires_at: '2026-12-31T00:00:00Z'
+    expires_earlier_if: Hoan tat, thu hoi, xuat hien policy/schema, hoac doi moc, closure, gate, pham vi hay lich. Khong gia han ngam.
+    change_policy_sha: null
+    effective_write_set:
+    - .claude/dev/launcher_test.py
+    - .claude/dev/packet_loop_test.py

@@ -1,0 +1,89 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1745
+mission_issue: 1745
+mission_revision: 13
+plan_hash: 6bc1d7a9d029e552da8df40bdbc62a114e5e652e4cb01ccdfe3e146641a2d453
+packet_issue: 1758
+packet_id: wp1758
+revision: 3
+generation: 2
+lease_id: wp1758-r3-g2-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: agent/wp1758-g1-claude
+target_branch: mission/1745/integration
+base_sha: 0f784131b83d3d4e15b47ffed9690677773d1beb
+start_from_sha: 80d0108843494c19a075cd7296bbf80d390b8d40
+reviewed_sha_required: 80d0108843494c19a075cd7296bbf80d390b8d40
+spec_sha256_required: f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433
+prompt_path: ops/specs/wp1758-r3.md
+prompt_sha256_required: f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433
+granted_by: ducthangho
+recorded_by: Claude Code Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7837822122
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827136363
+leased_at_utc: '2026-12-18T10:35:19Z'
+heartbeat_at: '2026-12-18T10:35:19Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-18T15:35:19Z'
+lease_expires_at_utc: '2026-12-18T15:35:19Z'
+access: read-write
+max_run_minutes: 75
+packet_attempt: 5
+work_order_id: wp1758-r3-g2-a5-dispatcher
+review_reservation: 'wp1758/ma/5 google_antigravity 25 phút (event kế tiếp trên #1745)'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1758-r3-spec@7a3fea08310ea2f04dbbf973aaaaa74f0c3aed2d
+spec_path: ops/specs/wp1758-r3.md
+spec_hash: f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433
+spec_blob: 8b2d2190596bd9e14a0d7926296f9352ae491ab5
+write_set_hash: 21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- E5, review độc lập, human audit và duyệt từng SHA.
+- Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker.
+- A3 chỉ hoàn tất khi cả A3-1 (wp1758) và A3-2 land. B và C không gọi API của A3-1 khi nguon_chung_nhan khác da_chung_nhan; B phụ thuộc A3-2.
+executor_model: claude-opus-5
+minimum_effort: xhigh
+write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+effective_write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+# G1 hết hạn 2026-12-18T06:45:31Z: write-set exclusion đã nhả, nên KHÔNG viết bia mộ vào lease đã chết (bài học 20-09-2026).
+thay_the_cho: []
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: Chủ kho chỉ thị không dừng vì vượt trần dòng, cho chạy hết rồi nâng trần; MCR-1745-13 duyệt tại https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7837822122. Tích lũy a4 là 998 trên 1000 dòng; a5 vá theo lớp M08 cần thêm khoảng 20 đến 40 dòng. Chỉ wp1758 r3 G2.
+  tran_cu:
+    tep: 2
+    dong_them: 1000
+  tran_moi:
+    tep: 2
+    dong_them: 1050

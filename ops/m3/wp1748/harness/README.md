@@ -1,0 +1,93 @@
+# Harness M3 cho wp1748 r6 (giai đoạn A)
+
+Harness này do Dispatcher tự viết theo mục 5 của đặc tả `wp1748-r6.md` (SHA-256 `018925b4…0c0416`). Nó nằm ngoài kho,
+chỉ dùng thư viện chuẩn của Python, không gọi model, không gọi mạng. Thứ định danh harness là băm của
+`MANIFEST.sha256`; chủ kho duyệt đúng băm ấy.
+
+## Tệp
+
+| Tệp | Vai trò |
+|---|---|
+| `controller.py` | Lệnh M3 duy nhất trên Windows. Kiểm khoá ngay khi khởi động (không phải của phiên này thì dừng mã 32), rồi băm lại harness, bundle và manifest ID trước khi chạy B. Chạy bốn lượt theo thứ tự B-windows, B-posix, T-windows, T-posix. Giữ nhịp tim khoá (600 s). Sinh bảng và `SHA256SUMS`. |
+| `runner.py` | Một lượt (một SHA, một nền): kiểm checkout, dựng môi trường con, sinh và so manifest ID, chạy các đơn vị song song, ghi kết quả từng ID. |
+| `reap.py` | Chạy một lệnh con trong vùng chứa cả cây: Job object trên Windows, subreaper trên POSIX. Dừng cả cây và báo số hậu duệ còn lại (phải bằng 0). |
+| `ids_gen.py` | Sinh manifest ID tất định: sổ ca packet_loop qua `ca_dang_ky` của chính SHA, 16 mảnh qua `chia(…, 16)`, nhóm `CA_DAI` thành nhóm thứ 17, cùng danh sách ca `launcher_test.CA`. |
+| `pl_group.py` | Chạy một nhóm packet_loop, gọi `chay_suite(CANONICAL, tmp, chi_chay={id})` cho từng ID theo thứ tự nhóm. Ghi JSONL từng dòng. |
+| `scen.py` | Kịch bản cho ba ID của M3(a.1): các bước dùng helper của chính SHA, và các đột biến chạy trên bản sao tạm theo đúng cơ chế của `_legacy_main`. |
+| `wsl_leg.py` | Lượt POSIX: chép harness và nguồn đã kiểm vào thư mục mới trên ext4 của WSL2, kiểm lại băm, chạy runner, chép log về (không chép cây tạm). |
+| `table.py` | Bảng tất định: `table.tsv`, `obligations.json` (nghĩa vụ M3(a.1)), `summary.json`. Không kết luận xanh hay đỏ. |
+| `config.json` | B, T, thứ tự, số tiến trình song song (4), hạn từng đơn vị, ngân sách, WSL, băm bốn manifest ID niêm phong, băm bundle, danh sách `not_applicable`, các bước kịch bản, danh sách cho phép của môi trường. |
+| `ids/*.json` | Bốn manifest ID niêm phong (B/T × Windows/Linux), sinh trong container bằng `ids_gen.py`. Bản Windows sinh bằng `--simulate-platform Windows`. |
+| `skip_gen.py`, `skip/B.json`, `skip/T.json` | Danh sách niêm phong các ca skip theo nhánh nền tảng (quyết định `wp1748-r6-skip-nen-tang`, SHA-256 `f6f340f9…cfab0`, [#1748 comment 7841762613](https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7841762613)). Sinh từ mã của chính B và T: Windows 99 ca launcher; POSIX 38 ca packet_loop (37 `wp1342_native_*`, `luong_canonical_chay_that`) và 2 ca launcher. B và T trùng khớp (trừ số dòng). |
+| `selftest.py`, `fixture/` | Bộ tự kiểm: tiến trình giả, repo giả. Có bảng đột biến của chính harness. |
+
+## Nhãn
+
+Mỗi cặp (SHA, nền, ID) có đúng một nhãn: `passed` · `failed` · `skipped` (lý do nguyên văn) · `not_run` · `not_applicable`.
+- packet_loop: `None` thì passed; `BoQua` có cause `OSError` thì skipped; mọi giá trị khác (kể cả chuỗi
+  "BỎ QUA không có OSError", `_TinDungGia`) thì failed. Cách đếm này giống `_legacy_main`.
+- launcher: dòng `LAP <id>: q/1 qua, b bo qua, h hong` phải khớp mã thoát. Không có dòng ấy, có hai dòng, hoặc hết giờ thì failed.
+- ID đang chạy khi đơn vị chết thì failed. ID chưa được chạy thì not_run.
+- `not_applicable`: chỉ cho 13 ID trong `config.na_list`, chỉ trên Windows, chỉ ở SHA B, và chỉ khi lần gọi gốc trả đúng
+  chẩn đoán `unsupported native operating system`. Lệch chẩn đoán thì giữ failed và ghi `na_diagnostic_ok: false`.
+  Trên T, 13 ID này không có trong sổ ca Windows: `main()` của T loại chúng (`packet_loop_test.py:18387`).
+- Ca skip theo nhánh nền tảng (quyết định `wp1748-r6-skip-nen-tang`): `runner.py` đánh dấu `skip_list_match` khi ID thuộc
+  danh sách niêm phong của nền ấy và lý do khớp nguyên văn (cùng cause). `table.py` chỉ đổi sang `not_applicable` khi cùng
+  SHA, cùng ID, trên nền kia có kết quả gốc `passed` hoặc `failed`; không thì giữ `skipped`. Cột `cap_cheo` ghi bằng chứng;
+  `summary.json` liệt kê ID trong danh sách mà lý do lệch, và ID khớp mà thiếu cặp chéo. Ba ID của M3(a.1) không nằm trong
+  danh sách.
+- `table.tsv` giữ cả nhãn sau ánh xạ lẫn nhãn gốc.
+
+## Kịch bản ba ID (`config.scen_steps`)
+
+| ID | Bước | Đo gì |
+|---|---|---|
+| `r812_nguoi_giu_dau_cheo_nguoc` | `id1_cheo_nguoc_cung_dich` | Lease khác ghi `x\a.py`, cùng đích: rc 7 đúng chốt "lease khác còn hiệu lực giao write set" |
+| | `id1_cheo_xuoi_cung_dich` | Lease khác ghi `x/a.py`, cùng đích: rc 7, chốt `I2(Đ)` (đo 18-12 trên T/Linux: chốt `ai-dang-giu` chặn trước) |
+| | `id1_dich_khac` | Lease khác ghi `y\b.py`, đích khác: rc 0, state `leased` |
+| | `mut:r812_bo_dau_cheo_nguoc` | Đột biến của kho, chạy trên bản sao tạm |
+| `r812_r6_receipt_native` | `id2_goc_nhanh_native` | Gọi thẳng `_r812_r6_bad_receipt_path(native=True)` |
+| | `id2_khoi_phuc_state` | Review nền trả 0, ghi lại state, đọc lại khớp từng byte |
+| | `id2_doi_chung_nul` | Đối chứng NUL: rc 11, state không đổi |
+| | `id2_ten_byte_0x80` | Tên tệp chứa byte 0x80 thật qua `os.fsencode` |
+| | `mut:r812_r6_encode_after_truncate` | Đột biến của kho |
+| `bien_nhan_sha256_root_xuong_dong_dem_MOT` | `id3_mkdir_lf` | Tạo thư mục tên có LF; ghi errno và winerror |
+| | `id3_dem_mot_hop_le` | Kho giả tên hợp lệ cùng cha, biên nhận 64/40, `bien-nhan` rc 0, đếm một |
+| | `mut:bien_nhan_root_xuong_dong_tach_tu_trai`, `mut:…_tha_vo_dieu_kien` | Hai đột biến của kho |
+
+`table.py` chấm nghĩa vụ theo bảng M3(a.1), tách khỏi kết quả gốc. Mỗi điều kiện có bằng chứng riêng trong `obligations.json`.
+Điều kiện chung của mục Kết luận (đủ cặp, không timeout, cách ly, hậu duệ) nằm ở `summary.json`. Chủ kho xác nhận.
+
+## Cách ly
+
+- Môi trường con dựng từ đầu theo `config.env`: proxy HTTP/HTTPS/ALL trỏ `127.0.0.1:9`, `HOME`/`USERPROFILE`/`APPDATA` giả,
+  `GIT_CONFIG_NOSYSTEM=1`, gitconfig riêng (`core.abbrev 7`). Trên Windows, `PYTHONUSERBASE` trỏ user base thật vì PyYAML
+  của máy nằm ở `%APPDATA%\Python\Python312\site-packages`. Thư mục ấy chỉ chứa gói Python.
+- Không biến nào của môi trường cha lọt vào ca test, trừ các biến hệ thống liệt kê trong `windows_copy`.
+- Mỗi đơn vị chạy trong `reap.py`. Báo cáo của đơn vị ghi `remaining_after_kill`; giá trị này phải bằng 0.
+- Lượt POSIX: sau lượt, controller chạy `pkill -f <thư mục lượt>` rồi `ps` và ghi danh sách còn sót (phải rỗng).
+  Cuối lệnh, controller chạy `Get-CimInstance Win32_Process` lọc theo tên lượt.
+
+## Ngân sách
+
+Đồng hồ tính từ `--clock-start`, tức lúc bắt đầu chờ khoá. Cảnh báo ở +14400 s. Ở +17400 s không mở đơn vị mới, và đơn
+vị đang chạy bị dừng cả cây. Lượt bị cắt ở +17700 s. Bảng và `SHA256SUMS` dùng 300 s cuối, trước +18000 s.
+
+## Lệnh M3 (giai đoạn B, chưa chạy)
+
+Chuẩn bị dưới khoá, theo r6 mục 6.3: clone B mới từ GitHub; clone B mới thứ hai rồi nhập bundle, checkout `--detach` T;
+chép harness và bundle; kiểm băm. Sau đó chạy đúng một lệnh, tách khỏi phiên Desktop Commander (`Start-Process`):
+
+```
+python -u <H>\controller.py --harness <H> --manifest-sha256 <băm MANIFEST.sha256> --b-repo <B> --t-repo <T>
+  --bundle <thư mục>\wp1748-T.bundle --out <thư mục>\run1 --scratch C:\tl-win\m1748 --clock-start <epoch>
+  --lock C:\tl-win\KHOA.txt --session session_015GtxrYExCsKSeTKZXdryuH --token-file <thư mục>\token.txt
+```
+
+## Những gì bộ tự kiểm KHÔNG đo
+
+- Nhánh Windows của `reap.py` (Job object, khởi tạo treo, `NtResumeProcess`) và phần lớn `controller.py`; chỉ `lock_beat` và
+  bước kiểm khoá đầu tiên của `run()` (dừng mã 32 trước mọi việc khác) được đo.
+  Container không có Windows, và r6 cấm chạy bộ tự kiểm trên máy đích. Lỗi ở các nhánh này chỉ lộ ra trong lần M3 duy nhất.
+- Manifest ID Windows được sinh bằng cách giả lập `platform.system()`. Nếu máy thật cho sổ ca khác, lệnh dừng trước B
+  (mã 5), và theo r6 suất vẫn coi là đã tiêu.

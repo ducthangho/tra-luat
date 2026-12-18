@@ -1,0 +1,295 @@
+{
+ "B": "93a53ff220234bb0d1636807483ebdb171c763f9",
+ "T": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd",
+ "budget": {
+  "absolute": 18000,
+  "cleanup": 600,
+  "heartbeat_max": 900,
+  "lock_wait_max": 3600,
+  "stop": 17400,
+  "warn": 14400
+ },
+ "bundle": {
+  "create": "git bundle create wp1748-T.bundle 93a53ff220234bb0d1636807483ebdb171c763f9..HEAD (HEAD = T, tao trong container)",
+  "file": "wp1748-T.bundle",
+  "heads": {
+   "HEAD": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+  },
+  "requires": "93a53ff220234bb0d1636807483ebdb171c763f9"
+ },
+ "bundle_sha256": "ee7ccd3fb70624a08e2a59fa7843e5de27e359d5832f7501e04609f6b7ee4422",
+ "env": {
+  "common_fixed": {
+   "ALL_PROXY": "http://127.0.0.1:9",
+   "GCM_INTERACTIVE": "never",
+   "GIT_CONFIG_NOSYSTEM": "1",
+   "GIT_TERMINAL_PROMPT": "0",
+   "HTTPS_PROXY": "http://127.0.0.1:9",
+   "HTTP_PROXY": "http://127.0.0.1:9",
+   "NO_PROXY": "",
+   "PYTHONDONTWRITEBYTECODE": "1",
+   "PYTHONIOENCODING": "utf-8",
+   "PYTHONUTF8": "1",
+   "all_proxy": "http://127.0.0.1:9",
+   "http_proxy": "http://127.0.0.1:9",
+   "https_proxy": "http://127.0.0.1:9",
+   "no_proxy": ""
+  },
+  "gitconfig": "[user]\n\tname = wp1748-m3\n\temail = wp1748-m3@invalid\n[core]\n\tabbrev = 7\n\tautocrlf = false\n[init]\n\tdefaultBranch = master\n[safe]\n\tdirectory = *\n",
+  "posix_fixed": {
+   "LANG": "C.UTF-8",
+   "LC_ALL": "C.UTF-8",
+   "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  },
+  "windows_copy": [
+   "SYSTEMROOT",
+   "WINDIR",
+   "COMSPEC",
+   "PATHEXT",
+   "SYSTEMDRIVE",
+   "PROCESSOR_ARCHITECTURE",
+   "NUMBER_OF_PROCESSORS",
+   "OS",
+   "PROGRAMFILES",
+   "PROGRAMFILES(X86)",
+   "PROGRAMW6432",
+   "COMMONPROGRAMFILES",
+   "COMMONPROGRAMFILES(X86)",
+   "PROGRAMDATA"
+  ],
+  "windows_path_tools": [
+   "git",
+   "pwsh",
+   "powershell"
+  ]
+ },
+ "ids_sealed": {
+  "B/posix": {
+   "file": "ids/B-Linux.json",
+   "sha256": "2ce54450da04a4f435673398ae989dbdd9514416dab2a4a776bf456b70b65e40"
+  },
+  "B/windows": {
+   "file": "ids/B-Windows.json",
+   "sha256": "3fbbe144d24c4cc8e40d3ad2431bcc5f4b48d979c191fd3b1e458943d8fef170"
+  },
+  "T/posix": {
+   "file": "ids/T-Linux.json",
+   "sha256": "b2f5eb4799bd73ae872040b833f9dceecd75dc3eb04cd07e6c04ee62c2a5c606"
+  },
+  "T/windows": {
+   "file": "ids/T-Windows.json",
+   "sha256": "83c6439dbd85ef72ad7c25c31cd4e96798edd4bb825babb829bcd8f177d1a9e9"
+  }
+ },
+ "m3a1_ids": [
+  "r812_nguoi_giu_dau_cheo_nguoc",
+  "r812_r6_receipt_native",
+  "bien_nhan_sha256_root_xuong_dong_dem_MOT"
+ ],
+ "na_list": [
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_adopted_pending_valid",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_adopted_pending_historical",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_adopted_pending_rejections",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_intermediate_no_dispatch",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_postimage_exact",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_exhausted_budget",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_ordinary_record_lease_whitelist",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_target_proof",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_unflagged_readers",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_predecessor_closure",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1315_pending_unused_reservation",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1350_nang_tran_attempts_scoped",
+   "platform": "windows",
+   "sha": "B"
+  },
+  {
+   "code": [
+    ".claude/dev/packet_loop.py:6752 (blob e996c1be, B va T)  _1174_require(platform.system() == \"Linux\", \"unsupported native operating system\")",
+    "T .claude/dev/packet_loop_test.py:18387 them ID vao _WP1303_LINUX_CASES; main() cua T loai khoi so ca tren Windows"
+   ],
+   "diagnostic": "unsupported native operating system",
+   "id": "wp1350_nang_tran_attempts_rejections",
+   "platform": "windows",
+   "sha": "B"
+  }
+ ],
+ "order": [
+  [
+   "B",
+   "windows"
+  ],
+  [
+   "B",
+   "posix"
+  ],
+  [
+   "T",
+   "windows"
+  ],
+  [
+   "T",
+   "posix"
+  ]
+ ],
+ "packet": "wp1748",
+ "quyet_dinh_skip": {
+  "comment": "https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7841762613",
+  "commit": "d568d88d5b5769b45389abea22061fb6eca4aecb",
+  "id": "wp1748-r6-skip-nen-tang",
+  "sha256": "f6f340f914094aed999b71c07345062952d54d8c7b983b69c2bf17f47ddcfab0",
+  "tag": "luu-tru/wp1748-r6-skip"
+ },
+ "revision": 6,
+ "scen_steps": {
+  "bien_nhan_sha256_root_xuong_dong_dem_MOT": [
+   "id3_mkdir_lf",
+   "id3_dem_mot_hop_le",
+   "mut:bien_nhan_root_xuong_dong_tach_tu_trai",
+   "mut:bien_nhan_root_xuong_dong_tha_vo_dieu_kien"
+  ],
+  "r812_nguoi_giu_dau_cheo_nguoc": [
+   "id1_cheo_nguoc_cung_dich",
+   "id1_cheo_xuoi_cung_dich",
+   "id1_dich_khac",
+   "mut:r812_bo_dau_cheo_nguoc"
+  ],
+  "r812_r6_receipt_native": [
+   "id2_goc_nhanh_native",
+   "id2_khoi_phuc_state",
+   "id2_doi_chung_nul",
+   "id2_ten_byte_0x80",
+   "mut:r812_r6_encode_after_truncate"
+  ]
+ },
+ "schema": "wp1748_m3_harness_config.v1",
+ "skip_sealed": {
+  "B": {
+   "file": "skip/B.json",
+   "sha256": "d9728e77257e583610b8413265d7e8e74dd29490f7b0e721aeb5a973461f8876"
+  },
+  "T": {
+   "file": "skip/T.json",
+   "sha256": "0300c0cdae43cac74513d4738a79b09031fb4bfe74e75c6f7097ee9867526369"
+  }
+ },
+ "slot": "gh-1642-wp1748-r2-g2-paired-M3",
+ "timeouts": {
+  "ids_gen": 900,
+  "launcher_id": 900,
+  "pl_ca_dai": 3600,
+  "pl_group": 4500,
+  "scen_step": 900
+ },
+ "workers": 4,
+ "wsl": {
+  "distro": "Ubuntu",
+  "python": "/usr/bin/python3",
+  "user": "root",
+  "work_root": "/root/wp1748-m3"
+ }
+}

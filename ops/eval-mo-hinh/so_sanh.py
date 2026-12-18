@@ -116,10 +116,13 @@ def duong_deepseek(he_thong, noi_dung, schema, model, env):
             "usd_uoc_tinh": None}
 
 
+THU_TU_CLAUDE = None   # None = thứ tự đường hiệu lực của tl; --thu-tu sub ép CHỈ đi gói thuê bao (không lùi sang API key)
+
+
 def goi_model(model, he_thong, noi_dung, schema):
     if model.startswith("deepseek"):
         return lr.goi(he_thong, noi_dung, schema, model, ("deepseek",), cac_duong={"deepseek": duong_deepseek})
-    thu_tu, _ = lr.thu_tu_hieu_luc(None)
+    thu_tu = lr.doc_thu_tu(THU_TU_CLAUDE) if THU_TU_CLAUDE else lr.thu_tu_hieu_luc(None)[0]
     return lr.goi(he_thong, noi_dung, schema, model, thu_tu)
 
 
@@ -355,7 +358,8 @@ def lenh_chay(a):
     KET_QUA.mkdir(exist_ok=True)
     nhom_chon = [x.strip().upper() for x in a.nhom.split(",")]
     for model in a.model:
-        tep = KET_QUA / f"{model}.jsonl"
+        # Lượt có nhãn ghi tệp RIÊNG (chạy song song nhiều lượt không tranh một tệp); `bao-cao` chỉ đọc tệp không nhãn.
+        tep = KET_QUA / (f"{model}.{a.luot}.jsonl" if a.luot else f"{model}.jsonl")
         with open(tep, "a", encoding="utf-8") as f:
             for nhom in nhom_chon:
                 for ca in ds.get(nhom, [])[: a.gioi_han or None]:
@@ -364,6 +368,8 @@ def lenh_chay(a):
                             "nhom": nhom, "id": ca["id"], "sha256_dau_vao": ca["sha256"]}
                     if model.startswith("deepseek"):
                         dong["max_tokens"] = MAX_TOKENS_DEEPSEEK
+                    if a.luot:
+                        dong["luot"] = a.luot
                     try:
                         kq, cham = chay_ca(nhom, ca, model)
                         kq["model_yeu_cau"] = model
@@ -388,6 +394,8 @@ def lenh_chay(a):
 def lenh_bao_cao(a):
     hang = []
     for tep in sorted(KET_QUA.glob("*.jsonl")):
+        if "." in tep.stem:   # tệp của lượt có nhãn — xem `dao-dong`
+            continue
         dong = [json.loads(x) for x in tep.read_text(encoding="utf-8").splitlines() if x.strip()]
         moi_nhat = {}
         for d in dong:   # lần chạy sau cùng của mỗi ca thắng
@@ -412,6 +420,37 @@ def lenh_bao_cao(a):
     return 0
 
 
+def lenh_dao_dong(a):
+    """Độ dao động giữa các lượt có nhãn: điểm từng lượt, và các ca KHÔNG ổn định (đạt ở lượt này, trượt ở lượt khác)."""
+    theo_model = {}
+    for tep in sorted(KET_QUA.glob("*.*.jsonl")):
+        model, luot = tep.stem.rsplit(".", 1)
+        for x in tep.read_text(encoding="utf-8").splitlines():
+            if x.strip():
+                d = json.loads(x)
+                theo_model.setdefault(model, {}).setdefault(luot, {})[(d["nhom"], d["id"])] = d
+    print("| model | " + " | ".join(f"lượt {i + 1}" for i in range(max(len(v) for v in theo_model.values())))
+          + " | thấp–cao | ca luôn đạt | ca luôn trượt | ca dao động | bịa (tổng các lượt) | lỗi gọi |")
+    print("|---|" + "---|" * (max(len(v) for v in theo_model.values()) + 6))
+    chi_tiet = []
+    for model, cac_luot in sorted(theo_model.items()):
+        ca = sorted(set().union(*cac_luot.values()))
+        diem = [sum(cac_luot[l].get(c, {}).get("dat", False) for c in ca) for l in sorted(cac_luot)]
+        dat_cua = {c: [cac_luot[l].get(c, {}).get("dat", False) for l in sorted(cac_luot)] for c in ca}
+        luon, khong, dd = (sum(all(v) for v in dat_cua.values()), sum(not any(v) for v in dat_cua.values()),
+                           [c for c, v in dat_cua.items() if any(v) and not all(v)])
+        bia = sum(d.get("hanh_vi") == "BIA" for l in cac_luot.values() for d in l.values())
+        loi = sum("loi" in d for l in cac_luot.values() for d in l.values())
+        print(f"| {model} | " + " | ".join(f"{x}/{len(ca)}" for x in diem)
+              + f" | {min(diem)}–{max(diem)} | {luon} | {khong} | {len(dd)} | {bia} | {loi} |")
+        for c, v in dat_cua.items():
+            if not all(v):
+                chi_tiet.append(f"{model} {c[1]}: " + "".join("✓" if x else "✗" for x in v))
+    print("\nCa không đạt ở mọi lượt (✓ đạt, ✗ trượt, theo thứ tự lượt):")
+    print("\n".join(chi_tiet) or "(không có)")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = p.add_subparsers(dest="lenh", required=True)
@@ -422,11 +461,16 @@ def main():
     c.add_argument("--gioi-han", type=int, default=0, help="chỉ chạy N ca đầu mỗi nhóm")
     c.add_argument("--gia", action="append", help="model:usd_vao:usd_ra cho 1M token, vd deepseek-v4-pro:1.7:3.5")
     sp.add_parser("bao-cao")
+    sp.add_parser("dao-dong")
     c.add_argument("--max-tokens", type=int, default=MAX_TOKENS_DEEPSEEK, help="trần token ra cho DeepSeek")
+    c.add_argument("--luot", help="nhãn lượt (vd l1): ghi ket_qua/<model>.<nhãn>.jsonl, đọc bằng `dao-dong`")
+    c.add_argument("--thu-tu", help="thứ tự đường cho Claude, vd 'sub' để KHÔNG lùi sang API key")
     a = p.parse_args()
     if a.lenh == "chay":
         globals()["MAX_TOKENS_DEEPSEEK"] = a.max_tokens
-    return {"chuan-bi": lenh_chuan_bi, "chay": lenh_chay, "bao-cao": lenh_bao_cao}[a.lenh](a)
+        globals()["THU_TU_CLAUDE"] = a.thu_tu
+    return {"chuan-bi": lenh_chuan_bi, "chay": lenh_chay, "bao-cao": lenh_bao_cao,
+            "dao-dong": lenh_dao_dong}[a.lenh](a)
 
 
 if __name__ == "__main__":

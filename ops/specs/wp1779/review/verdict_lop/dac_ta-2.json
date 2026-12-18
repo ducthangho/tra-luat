@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1779",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd",
+  "luc": "2026-12-18T18:40:52Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch b267155354634031a1a4e9f007953eb9 / agy --output-format text / stdout SHA-256 062d704a166f352ad3f88ef00a4ed544046a276d6c19f6d677b5c4f6bffe3f89",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "U01",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 đã vá đủ cả ba điểm của U01: (a) Phân giao L26–L27 tách vế \"hoặc sai nguồn\" của gạch mục 2 sang A3-2a2 (wp1780) và L34 thêm câu Phạm vi cắt vế ngay dưới trích dẫn nguyên văn L32 (cùng 4 chỗ L15/L21/L22/L174 chốt cắt vế nguồn TC8); (b) Phân giao L23 bổ sung phần PID hàng Tiến trình local và liên kết PID/mã lượt sang A3-2c (wp1777), L24 bổ sung hai gạch fixture mục 1 (F02 local và T quan sát biên mở gitdir phần tiến trình local) sang A3-2a2 (wp1780); (c) Dự toán L77 định danh đúng commit G2 ebc0f74b7cf7ea6d2cfc76a2cdb684ae1095c939 (git cat-file -t => commit, rc=0) và blob ops/lease_publish_test.py 345c7ff7afc561553b06aad54687c03c1fa6820d (git cat-file -t => blob và git rev-parse khớp 100%, rc=0; AST t267 = 34 dòng), L85 cập nhật nhãn t270 L15993–15998 khớp bảng Di trú L43–L45 và mã base 7a31ddc1."
+    }
+  ]
+}

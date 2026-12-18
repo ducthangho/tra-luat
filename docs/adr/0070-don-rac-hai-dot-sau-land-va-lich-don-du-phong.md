@@ -76,11 +76,6 @@ Hai đợt thuộc Land Operator; lịch dọn đóng vai reconciler của proto
 `DON-RAC-B`; công cụ và lịch dọn từ land `DON-RAC-B`, `DON-RAC-C` (Mission #1506). Trước đó Land Operator dọn tay theo
 D3–D8 hoặc ghi `chuyen_lich`.
 
-## Cưỡng chế
-
-Lúc land ADR này: **0 cổng** đọc D1–D13; đây là kỷ luật Land Operator. Cổng `kiem-dong-wp` đọc D10 từ land của
-`DON-RAC-B` (D13).
-
 ## Phương án bị loại
 
 - **Dọn một lần sau nhả lease, chỉ xoá nhánh nằm trọn trong master** (đặc tả r1): không dọn được 530 nhánh `ops/**`

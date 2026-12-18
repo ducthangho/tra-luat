@@ -45,7 +45,7 @@ def usd_deepseek(thu_muc, model):
 
 
 def main():
-    hang, bo = [], []
+    hang, bo, ban_ghi = [], [], []
     moi_nhat = {}
     for x in KQ.read_text(encoding="utf-8").splitlines():   # dòng SAU CÙNG của mỗi thư mục lượt thắng (cham_lai.py)
         d = json.loads(x)
@@ -60,6 +60,11 @@ def main():
             continue
         m = d["model_yeu_cau"]
         usd = usd_deepseek(d["thu_muc"], m) if m.startswith("deepseek") else d.get("usd_cli")
+        luot = {"l1r": "l1"}.get(d.get("luot") or "l1", d.get("luot") or "l1")   # l1r = bản chạy lại sạch của l1
+        ban_ghi.append((d["packet"], m, luot, d.get("an_dat") or 0, d.get("an_tong") or 0, d.get("hoi_quy_do") or 0,
+                        d["giay"], usd))
+        if luot != "l1":
+            continue   # hai bảng dưới giữ nguyên phạm vi lượt 1 để so được với kết quả đã báo
         hang.append((d["packet"], m, f"{d.get('an_dat')}/{d.get('an_tong')}",
                      f"{(d.get('hoi_quy_tong') or 0) - (d.get('hoi_quy_do') or 0)}/{d.get('hoi_quy_tong')}",
                      d["giay"], d.get("so_luot_agent"), (d.get("diff_stat") or ["-"])[0].strip(),
@@ -81,11 +86,53 @@ def main():
     print("|---|---|---|---|---|---|")
     for m_, t in sorted(tong.items()):
         print(f"| {m_} | {t[3]}/{t[4]} | {t[0]}/{t[1]} | {t[2]} | {t[6]} | {t[5]:.2f} |")
+    dao_dong(ban_ghi)
     if bo:
         print("\nLoại khỏi bảng:")
         for ten, ly_do in bo:
             print(f"- {ten}: {ly_do}")
     print(GHI_CHU)
+
+
+def dao_dong(ban_ghi):
+    """Độ dao động giữa các lượt: một lượt ĐẠT khi đạt trọn ca ẩn VÀ không đỏ ca hồi quy nào."""
+    cac_luot = sorted({b[2] for b in ban_ghi})
+    if len(cac_luot) < 2:
+        return
+    theo = {}
+    for p_, m_, l_, a_, t_, hq_, giay, usd in ban_ghi:
+        theo.setdefault(m_, {}).setdefault(l_, {})[p_] = (a_, t_, hq_, giay, usd)
+    print(f"\n## Độ dao động qua các lượt ({', '.join(cac_luot)})\n")
+    print("| model | " + " | ".join(f"{l} (packet đạt · ca ẩn · hồi quy đỏ)" for l in cac_luot)
+          + " | ổn định | dao động | luôn trượt | USD/lượt (TB) | giây/lượt (TB) |")
+    print("|---|" + "---|" * (len(cac_luot) + 5))
+    chi_tiet = []
+    for m_, ll in sorted(theo.items()):
+        o = []
+        for l in cac_luot:
+            r = ll.get(l, {})
+            o.append(f"{sum(a == t and h == 0 for a, t, h, _, _ in r.values())}/{len(r)} · "
+                     f"{sum(x[0] for x in r.values())}/{sum(x[1] for x in r.values())} · {sum(x[2] for x in r.values())}")
+        packet = sorted({p for r in ll.values() for p in r})
+        on = dd = luon = 0
+        for p in packet:
+            v = [ll.get(l, {}).get(p) for l in cac_luot]
+            dat = [x is not None and x[0] == x[1] and x[2] == 0 for x in v]
+            if all(dat):
+                on += 1
+            elif any(dat):
+                dd += 1
+            else:
+                luon += 1
+            if not all(dat):
+                chi_tiet.append(f"{m_} {p}: " + " ".join("—" if x is None else f"{x[0]}/{x[1]}" + (f"+{x[2]}đỏ" if x[2] else "")
+                                                           for x in v))
+        usd = [x[4] for r in ll.values() for x in r.values() if x[4] is not None]
+        giay = [x[3] for r in ll.values() for x in r.values()]
+        print(f"| {m_} | " + " | ".join(o) + f" | {on} | {dd} | {luon} | "
+              f"{(sum(usd) / len(ll)) if usd else 0:.2f} | {round(sum(giay) / len(ll))} |")
+    print("\nPacket chưa đạt ở mọi lượt (ca ẩn đạt/tổng, +N đỏ = ca hồi quy đỏ; theo thứ tự lượt):")
+    print("\n".join(f"- {x}" for x in chi_tiet) or "(không có)")
 
 
 GHI_CHU = """

@@ -75,9 +75,9 @@ vào kho không được sử dụng điều khoản này. Bắt buộc có MCR 
 được duyệt riêng, xác định SHA-256 đặc tả, hash nội dung ADR đã land, mốc land thực và biên nhận
 chuyển tiếp suất chưa sử dụng. Thiếu một điều kiện thì áp dụng nguyên M3(a).
 
-- Mission #1642, Packet #1748. Nền B là 93a53ff220234bb0d1636807483ebdb171c763f9,
-  tree 5a5e611e63f6ae17a7d1423f490b14b8d29c8898. Ứng viên T là f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd,
-  tree 6ac15bbffdecf5d315318efc6e38cfe4e75f7b2b, có đúng một cha B.
+- Mission #1642, Packet #1748. Nền B là 93a53ff220234bb0d1636807483ebdb171c763f9.
+  Ứng viên T là f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd, có đúng một cha B. Tree của B và T
+  là tree do chính hai commit ấy ghi; không neo riêng OID tree.
 - Một suất gh-1642-wp1748-r2-g2-paired-M3. Không đổi ID khi chuyển generation.
   Không áp dụng cho bất kỳ SHA, generation hoặc lượt nào khác. Thu hồi hay đổi mốc trước khi
   cấp thì dừng. Cấp một lần tiêu quyền chạy, chỉ còn quyền kiểm tra chứng cứ của chính lượt đó.

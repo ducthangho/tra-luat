@@ -1,0 +1,94 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1770
+packet_id: PROVIDER-DEEPSEEK-LAUNCHER
+revision: 2
+generation: 1
+lease_id: provider-deepseek-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-5
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive; executor họ claude, reviewer họ openai (đặc tả Q7). Trần lời gọi Codex theo dòng khai ADR-0055 của đặc tả.'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/provider-deepseek-r1-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+start_from_sha: ec27e25117589b259b797646234057c1c14acaff
+start_from_ghi_chu: 'thi công r2 tiếp trên ứng viên r1 ec27e25 (nhánh agent/provider-deepseek-r1-g1-claude, base 177f70d = origin/master lúc cấp, đo 11:34Z); nhánh giữ tên r1 vì chủ kho chỉ cho phép đúng hai nhánh ấy.'
+reviewed_sha_required: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+spec_ref: refs/heads/ops/lease-provider-deepseek-r1-g1-claude@d81c5b7fa7af50b69b2ac683daebd9849d07c5e8
+spec_path: ops/specs/PROVIDER-DEEPSEEK-LAUNCHER-r2.md
+spec_hash: 022460cdd86f766024fc8509b0aac982467ef41e21caee3489e3a41230e0f0d5
+spec_sha256_required: 022460cdd86f766024fc8509b0aac982467ef41e21caee3489e3a41230e0f0d5
+spec_blob: 4baec40decea2fa58265c73b81a2db9264d3508a
+prompt_path: ops/specs/PROVIDER-DEEPSEEK-LAUNCHER-r2.md
+prompt_sha256_required: 022460cdd86f766024fc8509b0aac982467ef41e21caee3489e3a41230e0f0d5
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1770#issuecomment-7839139098
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1770#issuecomment-7839139098
+leased_at_utc: '2026-12-18T11:34:15Z'
+heartbeat_at: '2026-12-18T11:34:15Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-18T19:34:15Z'
+lease_expires_at_utc: '2026-12-18T19:34:15Z'
+max_run_minutes: 240
+packet_attempt: 2
+depends_on: []
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+- .claude/dev/cach_ly.sh
+- .claude/dev/loc_proxy.py
+- ops/bien_nhan_v2_test.py
+- docs/GOI_AGENT_DA_NEN.md
+write_set_hash: 5dedd29bc1cfa8fdd29ca5f53a14cb929744cccfad7a09a842cfaac952609404
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: 'đúng sáu tệp; khối nang_tran của đặc tả r2 §5 (chủ kho): 6 tệp / 700 dòng thêm; vượt thì cắt mục docs (M6), cắt xong vẫn vượt là E2.'
+effective_write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+- .claude/dev/cach_ly.sh
+- .claude/dev/loc_proxy.py
+- ops/bien_nhan_v2_test.py
+- docs/GOI_AGENT_DA_NEN.md
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: provider-deepseek-r1-g1-claude
+thay_the_cho_ghi_chu: 'lease r1 còn hạn tới 2026-12-18T18:02:48Z; đặc tả r2 thay r1 sau review offline lượt 1; lease r1 mang da_bi_thay_the trỏ về lease này.'
+pham_vi_e: 'không chạm E5 (deepseek ở bảng riêng của launcher, cổng biên nhận không đọc); có khối nang_tran, chủ kho đã duyệt băm r2.'
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Codex approve trên head cuối, không P0/P1/P2 mở; trong trần ADR-0055'}
+- {id: M-2, dieu_kien: 'required_checks xanh trên head cuối; launcher_test N/N trên Linux và trên máy Windows của chủ kho (ADR-0060 M3)'}
+- {id: M-3, dieu_kien: 'nghiệm thu A1–A16 của đặc tả r2, mỗi ca r1770_ có đột biến giết đúng ca; A10 có bằng chứng 8 dòng DAT'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
+land_obligations:
+- nang_tran đã khai (đặc tả r2 §5); merge do chủ kho duyệt neo SHA (ADR-0060 M7).

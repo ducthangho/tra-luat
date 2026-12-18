@@ -91,3 +91,4 @@ uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
 land_obligations:
 - E5 đã khai; merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+da_bi_thay_the: provider-deepseek-r2-g1-claude

@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1758",
+  "loai": "ma",
+  "luot": 5,
+  "doi_tuong": "179b1208e640d611e100405bfe5db58ce9b64405",
+  "luc": "2026-12-18T11:05:07Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 69169db2dc8e4c9d9759b72bb4dc094c / agy conversation 37326fa7-4f77-4be4-bb1b-bf69688302ba / response SHA-256 18aff3d961f2fbcbf9357f7d428bc03ff8f5ebae92bc5bea92a5810385100b2c",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-cp1252-stdio-encoding",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M08",
+      "class_slug": "windows-cp1252-stdio-encoding",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên 179b1208: _kiem_a_wp1758() dưới PYTHONUTF8=0 PYTHONIOENCODING=cp1252 trả rc=0 in sạch UTF-8; gọi với ghi=out.append giữ nguyên cp1252; quét AST diff A3-1 cho 0 chỗ in ngoài __main__ thiếu _ep_utf8_stdio và 0 subprocess text thiếu encoding; _fx_g/_fx_adv giữ universal newlines và giải mã sạch stderr UTF-8; t277 đạt 1/1 (đủ bộ 315/315, rc=0) và 7/7 đột biến trên /tmp giết đúng bản bỏ _ep_utf8_stdio lẫn vá hờ cp1252 trong khi vẫn xanh khi kiểm A ĐỎ."
+    }
+  ]
+}

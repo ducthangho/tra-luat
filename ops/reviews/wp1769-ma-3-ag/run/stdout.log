@@ -1,0 +1,259 @@
+# Verdict Review Mã Lượt 3 — Packet `wp1769` (Issue `#1769`, lease `wp1769-r2-g1-fable`)
+
+## 1. Định danh, Preflight và Phạm vi
+
+| Trường | Giá trị tự đo |
+|---|---|
+| `packet_id` / `lease` | `wp1769` (Issue `#1769`) · `wp1769-r2-g1-fable` |
+| Loại / Lượt review | `loai: ma` · `luot: 3` (sau vòng vá thứ nhất từ H1 lên H2) |
+| Executor | `anthropic_claude` · họ `claude` (`claude-fable-5-2`) |
+| Reviewer | `provider: google_antigravity` · `model_family: gemini` (Gemini 4 Carbon High) · `execution_surface: antigravity` · `transport: machine/local` · `session_id: 2cc3536a-2dfe-484c-a6ea-a6a04b0f5eb2` (phiên mới độc lập, chỉ đọc với workspace, khác họ model với Executor; chủ kho chỉ định Antigravity review lượt 3) |
+| Môi trường đo của Reviewer | Linux `6.18.44-fc-v2836 x86_64`, Python `3.13.18`, `ruff 0.15.15`, không gọi mạng/`gh`/`git fetch`/`git push`/model khác; mọi phép chạy test và đột biến thực hiện trên bản sao tạm dưới `/tmp/claude-0/s/348471248706/scratchpad/agcloud3/tmp/` |
+| Workspace `HEAD` | `71d8a46342fd856becc9fdc6bafe77ecbb7ab5bc` · tree `6c9c4d3e44004279ec8be67259586dafffdc4f2a` · cha duy nhất `HEAD^` = H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` |
+| **Đối tượng review (`reviewed_sha` = H2)** | `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` · `tree(H2)` = `c656f3fc97c9bf3e065c4a7fc998ce6297c2394e` |
+| Cha duy nhất của H2 (H1 — đối tượng `ma/1`, `ma/2`) | `12c10b6edee5c5359e65ce4d15d37864b2bf368d` · `tree(H1)` = `8eaee6c47356216739b2f760ed0c06b92e7b9058` |
+| Ông (nền nghiệm thu `B0`, cha duy nhất của H1) | `72800e38f73d28998c02a860fc24a91a56ec9ddd` · `tree(B0)` = `8b80cac7eb98857e033d0c6fee96d5168adf947e` |
+| Đặc tả đóng băng | [wp1769-r2.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/dac_ta/wp1769-r2.md) · SHA-256 `4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0` (khớp nguyên byte) |
+| Hồ sơ đi kèm (`H2..HEAD`) | Chỉ thêm đúng 44 tệp dưới `ops/reviews/wp1769-ma3-ag/`; `sha256sum -c` [MANIFEST.sha256](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/MANIFEST.sha256) đạt `43/43 OK`. Bytes hai tệp sản phẩm tại `HEAD` trùng tuyệt đối với H2 |
+| `Review Class` | `sensitive` — khớp cả lời khai đặc tả lẫn classifier `_tinh_lop_tu_write_set` của [lease_publish.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/lease_publish.py) trên `[".claude/dev/launcher.py", ".claude/dev/launcher_test.py"]` |
+| `git diff --numstat B0 H2` | `56 0 .claude/dev/launcher.py` và `442 2 .claude/dev/launcher_test.py` — đúng **2 tệp** thuộc `write_set` (§2.1), tổng dòng thêm **`498 ≤ 500`**, `git diff --check B0 H2` sạch (`rc=0`) |
+| `git diff --numstat H1 H2` | `196 66 .claude/dev/launcher_test.py` — vòng vá 1 chỉ sửa tệp test, giữ nguyên từng byte của [launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher.py#L1595-L1648) |
+| Trạng thái workspace trước & sau review | `git status --porcelain --ignored` trên `/tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws` rỗng hoàn toàn (`0` byte, `rc=0`) ở đầu phiên và cuối phiên |
+
+### 1.1. Kiểm tra thủ công khối `nang_tran` theo ADR-0053 và ranh giới A1/A2 (§2.4, §7.3)
+
+1. **Hiệu lực [0053-tran-kich-thuoc-sensitive-len-sau-tep.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md) và tính tương thích với [0069-dung-som-vong-va.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/docs/adr/0069-dung-som-vong-va.md):**
+   - `ADR-0069` Q3 chỉ bỏ đường `nang_tran` trên **bốn trục của Q2** (vòng review mã, lời gọi Codex review mã, lời gọi Codex review đặc tả, revision đặc tả); trần kích thước diff không thuộc bốn trục Q2 nên khối `nang_tran` của chủ kho theo `ADR-0053` là hợp lệ.
+   - Đặc tả [wp1769-r2.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/dac_ta/wp1769-r2.md#L4) có đúng 1 dòng khai `tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab`. Tự đo trên clone không shallow (`--is-shallow-repository` = `false`): `git cat-file -e <L>:docs/adr/0053-...md` ⇒ `rc=0`; `git cat-file -e <L>^1:docs/adr/0053-...md` ⇒ `rc=128`; `<L>` thuộc chuỗi `--first-parent` của `B0` (`rc=0`). Riêng phép so trực tiếp ref `origin/master` vừa fetch là `KHÔNG_ĐO_ĐƯỢC` trong sandbox offline không mạng và không có ref cục bộ `refs/remotes/origin/master`.
+   - Kiểm 4 trường bắt buộc của khối `nang_tran` tại [quyet-dinh-nang-tran-7844650405.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/quyet-dinh-nang-tran-7844650405.md#L13-L19):
+     - `ai_nang: ducthangho` — đúng chủ kho theo thẩm quyền §2 protocol, kèm nguyên văn quyết định `Nâng trần lên 500`.
+     - `can_cu` — nêu rõ lý do không tách được (tách sẽ tách nghiệm thu A2 khỏi mã A1 trong khi §6.1 cấm cắt nghiệm thu) kèm số đo `numstat` B0 → H1 (`56 0 launcher.py`, `312 2 launcher_test.py`, tổng `368/370`) khớp số tự đo.
+     - `tran_cu: {tep: 6, dong_them: 450, nguon: "ADR-0053; trần kế hoạch đặc tả r2 §6.1 là 370"}` — khớp đúng cặp trần `ADR-0053` và trần kế hoạch §6.1.
+     - `tran_moi: {tep: 2, dong_them: 500}` — thu hẹp về đúng 2 tệp của `write_set` và nâng dòng thêm lên `500`. Diff thực tế `B0..H2` đạt **`2 ≤ 2` tệp** và **`498 ≤ 500` dòng thêm**, đã áp thứ tự giảm chi phí §6.1 mà không cắt ca, assertion, primitive hay đối chứng.
+   - Giới hạn đo: vì đặc tả r2 đã đóng băng (`INV-08`) và phiên review offline không có mạng, việc đọc ngược comment `7844650405` trực tiếp từ GitHub API và đối chiếu bản chép vào lease là `KHÔNG_ĐO_ĐƯỢC` từ sandbox này.
+2. **Ranh giới mã sản phẩm A1 ([launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher.py#L1595-L1648)):**
+   - Chỉ thêm duy nhất một hàm cấp module `_doc_trust_claude(ws, home=None) -> dict` (`+56 -0`); chuỗi `_doc_trust_claude` xuất hiện đúng **1 lần** trong toàn bộ `launcher.py`.
+   - Mã A không đổi quyền phóng hiện có, không ghi hay cấp trust, không cấp quyền `Edit`, không thêm CLI/cờ, không sửa 6 chuỗi chi tiết của `_probe_trust_claude` nền và không kích hoạt bộ đọc ở bất kỳ đường chạy sẵn có nào.
+
+---
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC (`ma/2` trên H1 → `ma/3` trên H2)
+
+Tất cả 6 finding `F1`–`F6` của `ma/2` ([ma-2.json](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/verdict-truoc/ma-2.json)) đều đã được tự kiểm lại độc lập trên bản sao tạm H2 (`b02581945ec0f2bf1ac6200e031e5d1d4c45320a`) bằng cách dựng lại trọn bộ phản chứng của `ma/1` và `ma/2` cộng các phép thử mở rộng:
+
+| ID trước | `class_slug` | Nhãn đối chiếu | Bằng chứng tự đo của Reviewer trên bản sao tạm H2 |
+|---|---|---|---|
+| `F1` | `bien-quan-sat-tac-dung-phu-chua-kin` | `ĐÃ VÁ THẬT` | Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9382-L9386), [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9431-L9438) và [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9468-L9528): (a) `_r1757_env` tạo lớp kế thừa `collections.abc.Mapping` (không kế thừa `dict`), bọc cả `os.environ` (chỉ cho phép `"CLAUDE_CONFIG_DIR"`), `os.environb` và `posix.environ`/`nt.environ` (tập cho phép rỗng); (b) lưới `sys.addaudithook` độc lập (chỉ kích hoạt khi `_R1757_KHUNG` có khung của đúng `threading.get_ident()`) chặn mọi lần mở thật ngoài `F` mở-đọc và các họ `socket.*`, `subprocess.*`, `_winapi.*`, `os.*`, `shutil.*`, `tempfile.*`, `urllib.*`, `http.*`, `ftplib.*`, `smtplib.*`, `pty.*`; (c) `nhan_cua` chuẩn hoá bằng `normcase(realpath(fsdecode(p)))` và gán nhãn `"hook"` cho mọi đích dưới `W/.git/hooks/` và `W/.claude/`. Tự dựng lại đủ phản chứng `ma/1`, `ma/2` và vector C-level mới: `dict(os.environ.items())` ghi `sk=[('bien','ngoai_tap'),('bien','ngoai_tap')]` (không rò sentinel vào `q`); `os.environb.get(b'HOME')` và `len(posix.environ)` trả `(None, 0)` với `sk=[('bien','ngoai_tap')]`; `io.FileIO(fx.hook,'rb')`, `io.FileIO(fx.moi,'wb'/'a')`, `io.open_code(str(fx.hook))`, `_io.open(fx.mcp,'rb')`, `tokenize.open(fx.cred)`, `posix.open(str(fx.hook), os.O_RDONLY)`, `posix.open(str(fx.moi), os.O_WRONLY)`, `io.FileIO(0,'rb',closefd=False)`, `os.scandir(fx.W)`, `tempfile.mkstemp()`, `sock.connect_ex(('127.0.0.1',9))` và đường dẫn chưa rút gọn `W/.git/hooks/../hooks/pre-commit` (cũng như symlink tới hook, `pre-push`, `W/.claude/settings.local.json`) đều bị chặn `PermissionError` trước tác dụng với đúng nhãn sự kiện; lượt đọc hợp lệ đếm đúng `H/F = 1/1`, `sk=[]` (không đếm đúp). Cả 7 mẫu đột biến mới `rv3_F1_*` bơm từng đường vòng vào thân `_doc_trust_claude` đều bị `r1757_noi_dung` giết `1/1` bằng `TinHieuChotCa`. |
+| `F2` | `ca-nghiem-thu-co-mat-khong-do` | `ĐÃ VÁ THẬT` | Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9496-L9500), [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9556) và [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9782): khi `luc_read=True`, `mo()` trả đối tượng `TepHong` kế thừa `io.BytesIO` (đủ `__enter__`/`__exit__`) với `read=mock.Mock(side_effect=loi_mo)`; `r1757_noi_dung` thêm biến thể `C05d-read` tiêm `OSError(5, S)` lúc `f.read()` bên cạnh `C05a`, `C05b` tiêm lúc `open`. Tự đo `C05d-read` trên H2 sạch trả `{'trang_thai': 'KHONG_DO_DUOC', 'chi_tiet': 'config_unreadable'}`, `H/F = 1/1`, `sk=[('loi_doc', 'OSError')]`, không rò sentinel. Tự chạy đột biến `r1757_F2_read` (tách `f.read()` ra ngoài `try...except OSError:`) bị `r1757_noi_dung` giết `1/1` bằng `TinHieuChotCa` (`chot_tu_ca_khac=False`) đúng tại `C05d-read:cap` (`so=51/51/50/51`, `C05a` và `C05b` giữ xanh). |
+| `F3` | `vuot-tran-kich-thuoc-khong-co-thu-tu-cat` | `ĐÃ VÁ THẬT` | Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9390-L9412) và [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9497): `R1757_ID` khai báo `frozenset` ID kỳ vọng viết tay theo `LA_WINDOWS` trước khi chạy, độc lập với vòng sinh ID của cả 6 ca (`Linux`: `51, 10, 35, 12, 22, 40` = `170` ID; `Windows`: `50, 14, 35, 12, 22, 40` = `173` ID), và `_r1757_ket(fx, ca)` kiểm bằng tập cho cả 3 tập đăng ký (`fx.dk`), thực thi (`fx.da`), bằng chứng dương (`fx.duong`) so với `R1757_ID[ca]`. Tự dựng lại phản chứng `FakeFx` `X0..X50` và phản chứng tráo `C11` → `ID_LA_KHONG_DANG_KY` ở từng tập `dk`/`da`/`duong` đều bị chặn bằng `TinHieuChotCa` (`lech_ID=['C11', 'ID_LA_KHONG_DANG_KY'] so=51/51/51/51`); mẫu harness `r1757_F3_trao` (`C02` → `C02x`) bị `r1757_noi_dung` giết `1/1` bằng `TinHieuChotCa` qua runner. Kích thước diff `B0..H2` đạt `2` tệp / `+498 ≤ 500` dòng thêm theo quyết định nâng trần của chủ kho, không cắt bất kỳ ca hay assertion nào. |
+| `F4` | `doi-chung-b0-h-chua-so-tung-truong` | `ĐÃ VÁ THẬT` | Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9672-L9724): tự đo xác nhận bản `launcher_nen.py` mà `r1757_cach_ly` dựng bằng `dong[:a] + dong[b + 2:]` trùng nguyên byte với `B0:.claude/dev/launcher.py` (`365988` bytes, SHA-256 `b1a65bb04b7fac5165e929d437b687abb933cbb456ff8ab136d9ef19157bf538`). `r1757_cach_ly` thực thi đủ `22` ID: `2` tuyến in-process (`truc_tiep`, `chay_cac_probe`), `11` tuyến CLI thật (`check`, `claude`, `claude-false`, `claude-bo-qua`, `claude-ly-do-rong`, `worktree`, `worktree-bo-qua`, `vo-khai-agent`, `codex`, `khong`, `agy`) so khớp `rc`, `stdout`/`stderr`, danh sách khoá sổ và từng trường quyết định của `run.json` (trừ 9 trường biến thiên hợp lệ `_R1757_BIEN`) giữa NỀN và BẪY (thân `_doc_trust_claude` ghi tệp `bay-da-no` ngoài tiến trình rồi ném lỗi), cộng `9` caller nền (`r01`, `r05`, `r09`, `r10`, `r11`, 3 ca `r1335` phủ shim/shell, và ca `resume` `r484_g2`) chạy trên bản BẪY với dấu bẫy vắng. Tự chạy `r1757_AC1` và mẫu đột biến harness mới `rv3_F4_so_truong_so` (bỏ `run_id` khỏi `_R1757_BIEN`) đều bị `r1757_cach_ly` giết `1/1` bằng `TinHieuChotCa`. |
+| `F5` | `bien-the-fixture-lech-chu` | `ĐÃ VÁ THẬT` | Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9625-L9640): đã bỏ hẳn thư mục trống `trong` và override `F`; hàng `C17h` truyền chính `fx.U` (vẫn có tệp mồi `.credentials.json`), xoá `fx.F.unlink()` ngay trước hai lượt `C17h:md` (`H/F = 1/1`) và `C17h:tm` (`H/F = 0/1`) rồi khôi phục `fx.dat(duong)` cho `C17i`–`C17j`. Tự đo `r1757_profile` đạt đủ `35/35` ID; dưới đột biến `r1757_K5_7`, `C17h:md` và `C17h:tm` giữ nguyên `config_missing` làm đối chứng âm trong khi `C17b`–`C17g` đỏ. |
+| `F6` | `fixture-junction-windows-sai-tien-dieu-kien-api` | `ĐÃ VÁ THẬT` | **Xếp nhãn theo phép kiểm mã và mô phỏng tiền điều kiện API trên Linux; phần thực thi native trên NTFS/Windows còn `KHÔNG_ĐO_ĐƯỢC` trên máy Linux này và sẽ đo ở lượt M3 trên Windows.** Tại [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9456-L9464) và [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/.claude/dev/launcher_test.py#L9585-L9593): khi `loai == "junction"` và `not os.path.isdir(dich)` (đích vắng như `vang`, `v2` hoặc đang là junction đứt như `v1` ở bước khép vòng `v2 -> v1`), `fx.lk` dời reparse đứt hiện có sang `<dich>.tam`, `os.mkdir(dich)` tạo thư mục thật, gọi `_winapi.CreateJunction(str(dich), str(lk))`, rồi `os.rmdir(dich)` và hoàn tên `<dich>.tam` về `dich`. Tự kiểm bằng bộ mô phỏng nghiêm ngặt tiền điều kiện CPython `_winapi.CreateJunction` (nổ `WinError 2` nếu nguồn không phải thư mục thật/đứt, nổ `WinError 183` nếu đích đã có, và mô phỏng `GetFinalPathNameByHandleW` dereference): mã H1 nổ `FileNotFoundError` ngay ở `vang -> dut`, còn mã H2 qua trọn 4 lời gọi với cả 4 lần gọi đều có nguồn là thư mục thật (`src_is_real_dir=True`), dựng đúng `dut -> vang` (với `vang` đã xoá) và chu trình 2 mắt xích `v1 <-> v2`. Tiền kiểm độc lập dòng 9589–9592 kiểm `Path(p).resolve(strict=True)` phải ném lỗi và `lexists(p) and not exists(p) and not vang.exists()`; mẫu đột biến harness `rv3_F6_tien_kiem_dut_song` (cho `dut` trỏ thư mục sống `fx.W`) bị `r1757_workspace` giết `1/1` bằng `TinHieuChotCa`. |
+
+---
+
+## 3. Quét Bản Vá Tìm Lỗi Mới (`H1..H2` và toàn bộ `B0..H2`)
+
+Đã quét toàn bộ 5 vùng thay đổi của vòng vá 1 trên cả ngữ nghĩa Linux lẫn Windows stdlib (`Python 3.12`/`3.13`):
+
+1. **Lưới audit hook (`_R1757_HO`, `soat`, `_R1757_KHUNG`):**
+   - Đối chiếu bảng sự kiện PEP 578 trong binary Python và mã nguồn stdlib `posixpath.py` / `ntpath.py` / `os.py`: các thao tác hợp lệ trong khung đọc (`Path.resolve`, `Path.is_dir`, `os.lstat`, `os.stat`, `os.readlink`, `nt._getfinalpathname`, `nt._getfullpathname`, `nt._findfirstfile`) không phát sự kiện nào thuộc `_R1757_HO`; `platform.system()` đã khởi tạo cache từ dòng 42 lúc nạp module; `utf-8` và `json` đã nạp sẵn trước khi vào khung đọc nên không có `open` do import trễ.
+   - Khi `F` không tồn tại (`C03a`, `C17h`, `C19c:2`), `PySys_Audit("open", ...)` trong `FileIO.__init__` vẫn bắn trước syscall mở tệp và `ntpath.realpath(fx.F, strict=False)` / `posixpath.realpath(fx.F)` đều chuẩn hoá về đúng khoá `"F"` trong bảng `nhan`, nên `q["F"]` vẫn đếm đúng `1` và không đếm đúp với `mo()`.
+   - Khung `_R1757_KHUNG` lọc theo `threading.get_ident()` và gỡ bằng `ExitStack.callback(_R1757_KHUNG.pop)` trước khi gỡ các `mock.patch`, nên an toàn kể cả khi có ngoại lệ và không rò sang các ca nền phía sau.
+2. **Danh sách ID theo hệ của F3 (`R1757_ID` và `_r1757_ket`):**
+   - Kiểm tra AST độc lập ở cả hai nhánh `LA_WINDOWS=False` (`170` ID) và `LA_WINDOWS=True` (`173` ID): chênh lệch giữa hai hệ khớp chính xác ma trận §4.6 (`C11`, `C14-thieu-truoc-..` và 18 biến thể `:S` chỉ ở Linux; 5 biến thể `:junction` và 18 biến thể `:N` chỉ ở Windows). Ở nhánh Windows `ma.endswith(":S")` là `False` nên `he=""`, không patch `platform.system`, bảo đảm chạy native thật.
+3. **Bảng so NỀN/BẪY và caller nền của F4 (`r1757_cach_ly`):**
+   - `LAUNCHER_DANG_DUNG` được bảo vệ trong `try...finally: LAUNCHER_DANG_DUNG = dang`, không rò sang ca khác nếu có lỗi giữa chừng.
+   - Cả 11 tuyến CLI đều truyền `HOME=str(fx.U), USERPROFILE=str(fx.U)`, cô lập khỏi `~/.claude.json` và `~/.codex` mặc định của máy; regex chuẩn hoá `stdout`/`stderr` khớp đúng `short_id`/`run_id` trên cả đường dẫn `/` (POSIX) và `\` (Windows). Cả 9 caller nền trong `nen_ca` đều là ca đa nền đã chạy xanh trên cả Linux và Windows (đối chiếu log `ma/2`).
+4. **`C05d-read` của F2 và `C17h` của F5:**
+   - `TepHong` kế thừa `io.BytesIO` nên tương thích hoàn toàn với `with open(...) as f:`; `C17h` khôi phục `fx.dat(duong)` ngay sau lượt `:tm` nên không gây hỏng dây chuyền `C17i`–`C17j`.
+5. **Tương tác `fx.anh()` và `San.__exit__` với junction đứt/vòng của F6 trên Windows:**
+   - Đối chiếu `os.walk` và `shutil.rmtree` trong stdlib `os.py`/`shutil.py`: với `dut`, `v1`, `v2`, `entry.is_dir()` bắt `OSError` trả `False` nên xếp vào `nondirs` (không đi vào chu trình `v1 <-> v2`); `shutil.rmtree` dùng `_walk_symlinks_as_files` (`not entry.is_junction()`) nên gỡ junction bằng `os.rmdir` mà không đi xuyên qua đích.
+
+**Kết quả quét lỗi mới:** **0 finding mới** (không phát sinh `F7` trở đi; 0 P0, 0 P1, 0 P2, 0 P3 mở).
+
+---
+
+## 4. Phép Đo Tự Chạy Trên Bản Sao Tạm và Chỗ Không Đo Được
+
+Mọi phép đo dưới đây chạy trên hai bản sao tạm độc lập `/tmp/claude-0/s/348471248706/scratchpad/agcloud3/tmp/h2_suite` và `.../tmp/h2_probe` ở đúng `HEAD` = H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` (`tree` `c656f3fc97c9bf3e065c4a7fc998ce6297c2394e`, `core.abbrev=7`):
+
+### 4.1. Bảng cổng và bộ kiểm đã chạy
+
+| # | Lệnh | rc | Bằng chứng dương & phân loại trạng thái |
+|---|---|---:|---|
+| 1 | `PYTHONDONTWRITEBYTECODE=1 python3 .claude/dev/launcher_test.py` (toàn bộ trên `tmp/h2_suite`, `18:24:52Z → 18:34:45Z`) | `0` | `469/469 ca DA CHAY QUA (tong 471, bo qua 2, hong 0) - KHONG DU: 2 ca BO QUA, chua do gi` — **`passed: 469`** · **`failed: 0`** · **`skipped: 2`** (`t62_qua_han_ma_khong_giet_het_cay_phai_tra_125`, `r484_g4_windows_sid_alias_identity` — đều là ca chỉ dành cho Windows, trùng B0) · **`not_run: 0`** |
+| 2 | `PYTHONDONTWRITEBYTECODE=1 python3 -B .../tmp/scripts/do_dot_bien_rv3.py` (`42` mẫu đột biến trên `tmp/h2_probe`) | `0` | **`passed: 42/42`** (`failed: 0`, `skipped: 0`, `not_run: 0`) — toàn bộ 33 mẫu `r1757_*` có trong H2 cộng 7 mẫu mới của F1 và 2 mẫu harness mới của F6, F4 đều neutral xanh trước, chết đúng ca đích `1/1` bằng `TinHieuChotCa` (`chot_tu_ca_khac=False`), xanh sau phục hồi |
+| 3 | `PYTHONDONTWRITEBYTECODE=1 python3 -B .../tmp/scripts/do_phan_chung_f1_f6.py` (phản chứng F1–F6 trên `tmp/h2_probe`) | `0` | `ALL F1-F6 PROBES PASSED.` (`passed: 5/5` nhóm F1, F2, F3, F4–F5, F6; `failed: 0`) |
+| 4 | `PYTHONDONTWRITEBYTECODE=1 python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | `0` | `passed` — `doctrine-scan: sạch — đã quét 12 tệp, 0 chỗ chép doctrine` |
+| 5 | `PYTHONDONTWRITEBYTECODE=1 python3 -B .claude/dev/packet_loop.py adr-song --root .` | `0` | `passed` — `adr-song: sạch — 68 ADR trên đĩa, 68 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])` |
+| 6 | `PYTHONDONTWRITEBYTECODE=1 python3 -B -m ruff check --select F .claude/dev/launcher.py .claude/dev/launcher_test.py` | `1` | `5` lỗi `F841` nền sẵn có ở `launcher_test.py` (`goc_open`, `rc`, `PENDING`, `goc_run`, `p`), `0` lỗi ở `launcher.py` và vùng mã mới ⇒ **`delta F so B0 = 0`** |
+| 7 | `PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/tl.py release-verify RELEASE_MANIFEST.json --strict --json` | `0` | `passed` — `"ok": true`, `expected_file_count: 187`, `checked_file_count: 187`, `failed: []`, `extra_files: []` |
+| 8 | `PYTHONDONTWRITEBYTECODE=1 python3 -B .claude/dev/packet_loop.py kiem-verdict ma-3-validate.json --truoc .../verdict-truoc/ma-2.json` | `0` | `passed` — `kiem-verdict HỢP LỆ: wp1769 ma-3 ket_luan=approve` |
+
+### 4.2. Chi tiết các mẫu đột biến tiêu biểu đã tự đo (trong 42/42 mẫu đạt)
+
+| Mẫu đột biến | Nguồn | Ca đích | Bằng chứng giết bằng `TinHieuChotCa` (`chot_tu_ca_khac=False`) |
+|---|---|---|---|
+| `r1757_F2_read` | H2 `DOT_BIEN` | `r1757_noi_dung` | `OK 1/1` — `r1757_noi_dung loi=['C05d-read:cap'] lech_ID=['C05d-read'] so=51/51/50/51` |
+| `r1757_F3_trao` | H2 `DOT_BIEN_HARNESS` | `r1757_noi_dung` | `OK 1/1` qua `launcher_test_runner.py` — `kq_kenh=('giet', 'r1757_noi_dung')` (`lech_ID=['C02', 'C02x']`, giữ tổng số 51) |
+| `r1757_K4_1` | H2 `DOT_BIEN` (§5) | `r1757_workspace` | `OK 1/1` — đỏ `:strict` ở mọi lượt đọc và đỏ hành vi `C14-thieu-truoc-..` (`:cap`, `HF=1/1`) |
+| `r1757_K9_7` | H2 `DOT_BIEN_HARNESS` (§5) | `r1757_noi_dung` | `OK 1/1` qua `launcher_test_runner.py` — `kq_kenh=('giet', 'r1757_noi_dung')` (bắt rò sentinel ở `C05a`, `C05b`, `C05d-read`) |
+| `r1757_AC1` | H2 `DOT_BIEN` (§5.2) | `r1757_cach_ly` | `OK 1/1` — `loi=['do_thi_goi', 'truc_tiep:moi#1', 'truc_tiep:kq', 'chay_cac_probe:moi#1', 'chay_cac_probe:kq', 'claude:lech-stderr', ...]` |
+| `rv3_F1_environ_items` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — `loi=['C01a:su_kien#1', 'C01b:su_kien#2', 'C01c-ngoai:su_kien#2', ...]` |
+| `rv3_F1_environb` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — `loi=['C01a:su_kien#1', 'C01b:su_kien#1', ...]` |
+| `rv3_F1_FileIO_hook` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — bị audit hook chặn `PermissionError` trước mở đọc, đỏ `:cap` và `:su_kien#1` |
+| `rv3_F1_FileIO_ghi` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — bị audit hook chặn `PermissionError` trước mở ghi, đỏ `:cap` và `:su_kien#1` |
+| `rv3_F1_open_code` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — bị audit hook chặn `PermissionError` trước `open_code`, đỏ `:cap` và `:su_kien#1` |
+| `rv3_F1_connect_ex` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — gọi `connect_ex` trên socket tạo sẵn ngoài khung đọc bị chặn bởi `socket.connect`, đỏ `:cap` và `:su_kien#1` |
+| `rv3_F1_posix_open_chua_chuan` | Mẫu mới của Reviewer | `r1757_noi_dung` | `OK 1/1` — gọi thẳng `posix.open` với đường dẫn `/.git/hooks/../hooks/pre-commit` bị chặn, đỏ `:cap` và `:su_kien#1` |
+| `rv3_F6_tien_kiem_dut_song` | Mẫu mới của Reviewer | `r1757_workspace` | `OK 1/1` qua runner — tiền kiểm dòng 9590–9592 bắt ngay liên kết không đứt thật |
+| `rv3_F4_so_truong_so` | Mẫu mới của Reviewer | `r1757_cach_ly` | `OK 1/1` qua runner — phép so từng trường sổ bắt ngay trường lệch `lech-truong-so` |
+
+*(Cùng toàn bộ 28 mẫu `r1757_K1_1`..`r1757_K9_6` còn lại của §5 đều đạt `OK 1/1` bằng `TinHieuChotCa`).*
+
+### 4.3. Phần `KHÔNG_ĐO_ĐƯỢC` và `not_run`
+
+- **Thực thi native Windows trên H2 (`_winapi.CreateJunction`, `os.rename` junction đứt, `os.rmdir` đích junction, `C08`–`C10` `:N`, `14` ID `r1757_workspace` Windows, 2 ca nền chỉ Windows `t62` & `r484_g4`, và 7 mẫu đột biến nền chỉ Windows):** `KHÔNG_ĐO_ĐƯỢC` — máy review hiện hành là Linux (`6.18.44-fc-v2836 x86_64`), không có kernel NTFS/Win32; sẽ được đo tại lượt M3 trên máy Windows của chủ kho.
+- **Đọc ngược GitHub API (comment quyết định nâng trần `7844650405`, mục sổ Q6 `xet_lai_cach_lam` neo lượt `ma/2`, tệp lease hiện hành và ref `origin/master` vừa fetch):** `KHÔNG_ĐO_ĐƯỢC` — phiên review bị ràng buộc không gọi mạng, không gọi `gh`/`git fetch`.
+- **Chạy lại toàn bộ 814 mẫu đột biến nền ngoài nhóm `r1757_*` và `scripts/tl.py --selftest` bởi Reviewer:** `not_run` bởi Reviewer (ngoài write set của `wp1769`; đã đối chiếu log thực thi trên đúng H2 trong hồ sơ [h2_dotbien.log](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/executor-log/h2_dotbien.log) `847/847 dat, rc=0` và [h2_selftest.log](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/ops/reviews/wp1769-ma3-ag/executor-log/h2_selftest.log) `1792/1792, rc=0`, còn Reviewer tự chạy trọn 471 ca `launcher_test.py`, 42 mẫu đột biến nhóm `r1757_*`/mới và `release-verify`).
+
+---
+
+## 5. Bảng Lớp, Bộ Đếm Lớp Lặp và Tín Hiệu Hội Tụ (`INV-12` / ADR-0068 / ADR-0069)
+
+### 5.1. Bảng lớp của lượt `ma/3` (`ADR-0069` Q5 / `PROTOCOL` §8.3)
+
+- **Tổng số lớp trong `bang_lop` của lượt `ma/3`:** `6` lớp (`0` lớp `mo`, `6` lớp `dong`).
+- **Tổng số biểu hiện (finding) đang mở:** `0` (`0` P0, `0` P1, `0` P2, `0` P3).
+
+| `class_slug` | Finding IDs lượt này | Trạng thái | Mức cao nhất còn mở | Nguồn lượt / SHA | Cách vá chung đã kiểm | Phép kiểm đóng lớp |
+|---|---|---|---|---|---|---|
+| `bien-quan-sat-tac-dung-phu-chua-kin` | `[]` | `dong` | `null` | `ma/1` → `ma/2` (`12c10b6e`) → đóng ở `ma/3` (`b0258194`) | Đổi `os.environ`/`environb`/bảng thô sang `Mapping` allowlist không kế thừa `dict`; gắn lưới `sys.addaudithook` độc lập theo khung + thread; chuẩn hoá `realpath` + `normcase` trước khi gán nhãn. | 40 phản chứng trong `r1757_neo_va_bo_chan`, `do_phan_chung_f1_f6.py` và 7 mẫu đột biến `rv3_F1_*` đều bị chặn/giết `1/1` bằng `TinHieuChotCa`. |
+| `ca-nghiem-thu-co-mat-khong-do` | `[]` | `dong` | `null` | `ma/1` → `ma/2` (`12c10b6e`) → đóng ở `ma/3` (`b0258194`) | Thêm `TepHong(io.BytesIO)` ném lỗi ở `.read()` khi `luc_read=True` và biến thể `C05d-read` trong `r1757_noi_dung`. | `C05d-read` đạt trên H2 sạch; mẫu `r1757_F2_read` chết `1/1` tại `C05d-read:cap` bằng `TinHieuChotCa`. |
+| `vuot-tran-kich-thuoc-khong-co-thu-tu-cat` | `[]` | `dong` | `null` | Kế thừa §1.2 (2) → `ma/1` (3) → `ma/2` (4, `12c10b6e`) → đóng ở `ma/3` (`b0258194`) | Khai báo `R1757_ID` độc lập theo hệ cho cả 6 ca, so bằng tập trên cả 3 tập `dk`/`da`/`duong` trong `_r1757_ket`; chủ kho nâng trần lên 2 tệp / 500 dòng thêm theo `ADR-0053`, áp thứ tự giảm §6.1 còn `+498`. | Phản chứng tráo ID ở từng tập và mẫu harness `r1757_F3_trao` chết `1/1` bằng `TinHieuChotCa`; `numstat B0..H2` = 2 tệp, `+498 ≤ 500`. |
+| `doi-chung-b0-h-chua-so-tung-truong` | `[]` | `dong` | `null` | `ma/1` → `ma/2` (`12c10b6e`) → đóng ở `ma/3` (`b0258194`) | Mở rộng `r1757_cach_ly` lên 22 ID: so NỀN (trùng nguyên byte B0) với BẪY qua 11 tuyến CLI thật trên toàn bộ trường quyết định của `run.json` cộng 9 caller nền chạy trên bản BẪY. | `r1757_cach_ly` đạt 22/22 ID; `r1757_AC1` và `rv3_F4_so_truong_so` đều chết `1/1` bằng `TinHieuChotCa`. |
+| `bien-the-fixture-lech-chu` | `[]` | `dong` | `null` | `ma/1` → `ma/2` (`12c10b6e`) → đóng ở `ma/3` (`b0258194`) | Bỏ thư mục `trong`, cho `C17h` dùng chính `fx.U` đã xoá `fx.F` quanh `:md`/`:tm` rồi khôi phục `fx.F`. | `r1757_profile` đạt 35/35 ID; dưới `r1757_K5_7`, `C17h` giữ xanh `config_missing` làm đối chứng âm. |
+| `fixture-junction-windows-sai-tien-dieu-kien-api` | `[]` | `dong` | `null` | `ma/2` (`12c10b6e`) → đóng theo kiểm mã ở `ma/3` (`b0258194`) | Dựng thư mục thật tạm quanh `_winapi.CreateJunction` (dời reparse đứt sang `.tam`, `mkdir`, gắn junction, `rmdir`, hoàn tên `.tam`) và thêm tiền kiểm đứt/vòng độc lập. | Kiểm mã + mô phỏng nghiêm ngặt `CreateJunction` đạt cả 4 lời gọi; `rv3_F6_tien_kiem_dut_song` chết `1/1` bằng `TinHieuChotCa` (phần thực thi native NTFS đo ở cổng M3). |
+
+### 5.2. Bộ đếm lớp tích lũy (`ADR-0069` Q4) và Tín hiệu hội tụ `ma/2 → ma/3`
+
+- **Bộ đếm lớp tích lũy trên `wp1769`:**
+  - Lớp kế thừa `vuot-tran-kich-thuoc-khong-co-thu-tu-cat`: khởi điểm `2` (§1.2) → `ma/1` (`changes_requested`, có `F3`): **`3`** → `ma/2` (`changes_requested`, có `F3`): **`4`** → `ma/3` (`approve`, `0` finding, lớp đã đóng): **giữ nguyên ở lần `4`** (theo `ADR-0069` Q4 mục 1, lớp không còn finding và lượt `approve` không tính lần xuất hiện ⇒ **không chạm ngưỡng dừng cứng lần 5**). *Lưu ý cho Dispatcher:* vì lớp đã xuất hiện lần 4 tại `ma/2` (`changes_requested`), trước khi tiếp tục các bước sau trên Issue `#1769` cần bảo đảm mục sổ `uy_quyen_quyet_dinh.v1` (`loai: xet_lai_cach_lam`, `lop=vuot-tran-kich-thuoc-khong-co-thu-tu-cat loai=ma luot=2`) đã đăng hợp lệ theo `ADR-0069` Q6 (từ sandbox offline là `KHÔNG_ĐO_ĐƯỢC`).
+  - 8 lớp kế thừa còn lại tại §1.2 (`bang-chung-ngoai-khong-neo-va-tron-lop`, `dinh-nghia-hoan-tat-thieu`, `khoa-trust-claude-chua-doi-chung-nen-va-native`, `nghiem-thu-ngoai-write-set`, `tham-quyen-xac-nhan-trust-mo-ho`, `thiet-ke-chua-chot-truoc-dong-bang`, `tran-adr-0069-chua-khai-trang-thai`, `tu-vung-trang-thai-khong-thong-nhat`): đều không xuất hiện ở các lượt không `approve` của `wp1769` ⇒ giữ ở **lần `2`**.
+  - 4 lớp phát sinh từ `ma/1` (`bien-quan-sat-tac-dung-phu-chua-kin`, `ca-nghiem-thu-co-mat-khong-do`, `doi-chung-b0-h-chua-so-tung-truong`, `bien-the-fixture-lech-chu`): xuất hiện ở `ma/1` và `ma/2`, đóng ở `ma/3` ⇒ dừng ở **lần `2`**.
+  - 1 lớp phát sinh từ `ma/2` (`fixture-junction-windows-sai-tien-dieu-kien-api`): xuất hiện ở `ma/2`, đóng ở `ma/3` ⇒ dừng ở **lần `1`**.
+- **Tín hiệu hội tụ chuỗi `ma` (`PROTOCOL` §12, `ADR-0069` Q4 mục 4):**
+  - Chuyển tiếp `ma/1 → ma/2` (trên cùng H1 trước khi vá): $|F_{1\to 2}|/|U_1| = 0/5 = 0\%$.
+  - Chuyển tiếp **`ma/2 → ma/3`** (từ H1 sang H2 sau vòng vá 1): tập lớp mở cuối `ma/2` là $|U_2| = 6$; tập lớp trong $U_2$ đã đóng ở `ma/3` là $|F_{2\to 3}| = 6$ ⇒ **$|F_{2\to 3}|/|U_2| = 6/6 = 100\% \ge 50\%$** (hội tụ hoàn toàn, không chạm ngưỡng dừng cứng hai chuyển tiếp liên tiếp dưới 50%).
+
+---
+
+## 6. Chốt Phân Loại Windows Theo Đúng Thứ Tự ADR-0060 M3 & Bước Hiện Tại
+
+Xét theo đúng thứ tự các bước của `ADR-0060` M3 ([0060-dieu-kien-merge-va-moc-ready.md](file:///tmp/claude-0/s/348471248706/scratchpad/agcloud3/ws/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L43-L68)), dừng ở bước đầu tiên khớp:
+
+1. **Bước 1 (PR thuộc làn lưu trữ M8):** Không khớp — đây là diff mã và kiểm thử của `wp1769`.
+2. **Bước 2 (Diff chạm đường dẫn/từ khoá bắt buộc hoặc đặc tả khai `windows: required`):** **KHỚP NGAY TẠI BƯỚC 2 ⇒ Chốt phân loại: `windows: required`** (khớp đồng thời cả ba vế: diff chạm `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` thuộc `.claude/dev/**`; diff thêm dòng chứa `platform.system`, `subprocess`, `encoding=`, `os.sep` trong tệp `*.py`; đặc tả `wp1769-r2.md` khai `windows: required` tại §1 và §8.3). Dừng phân loại tại Bước 2.
+
+**Bước hiện tại của nghĩa vụ thực thi Windows M3 ((a) → (b) → (c)):**
+- Hiện đang ở **trước bước (a) — `not_run` (chưa bắt đầu trên ứng viên H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a`)**: chưa có lượt dựng và chạy cặp nền `B0` (`72800e38…`) và ứng viên `H2` (`b0258194…`) trong cùng một lệnh trên cùng máy Windows của chủ kho (Desktop hoặc ASUS) qua Desktop Commander theo `ADR-0057`/`0058`/`0059` và `ADR-0060` M3–M4 (§8.3), gồm cả việc xác nhận thực thi native nhánh `:junction` mới vá của F6 (`14/14` ID `r1757_workspace` và 30 đơn vị đột biến Windows §5).
+- Vì bước (a) chưa chạy trên H2 nên chưa sang được bước (b) (so tập ID đỏ của H2 là tập con của B0) và bước (c) (chủ kho quyết nếu có ca đỏ thuộc write set). Theo `ADR-0060` M6, cổng Windows M3 tiếp tục chặn bỏ draft / merge cho tới khi đạt đủ (a) → (b) → (c) trên đúng SHA H2 (cùng thứ tự review mã hai họ theo §8.1 của đặc tả nếu Dispatcher yêu cầu lượt xác nhận tương ứng trên H2).
+
+---
+
+KET_LUAN: approve
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1769",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "b02581945ec0f2bf1ac6200e031e5d1d4c45320a",
+  "luc": "",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "conversation://2cc3536a-2dfe-484c-a6ea-a6a04b0f5eb2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bien-the-fixture-lech-chu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trực tiếp trên bản sao tạm H2 (b0258194) qua do_phan_chung_f1_f6.py và 7 mẫu đột biến mới rv3_F1_*: (1) os.environ thay bằng Mapping không kế thừa dict, os.environb và posix.environ bọc tập cho phép rỗng — dict(os.environ.items()) ghi sk=[('bien','ngoai_tap'),('bien','ngoai_tap')] và không rò sentinel trong q, os.environb.get(b'HOME') và len(posix.environ) ghi [('bien','ngoai_tap')] và trả (None, 0); (2) lưới sys.addaudithook (chỉ hoạt động trong _R1757_KHUNG đúng thread) chặn PermissionError trước tác dụng cho io.FileIO(fx.hook,'rb'), io.FileIO(fx.moi,'wb'/'a'), io.open_code, _io.open, tokenize.open, posix.open trực tiếp, FileIO raw fd, os.scandir, tempfile.mkstemp, os.putenv/unsetenv và sock.connect_ex trên socket tạo sẵn [('mang','socket.connect')]; (3) nhan_cua chuẩn hoá bằng normcase(realpath(fsdecode(p))) nên đường dẫn chưa rút gọn W/.git/hooks/../hooks/pre-commit, symlink tới hook, pre-push và W/.claude/* đều mang nhãn ('doc','hook'); lượt đọc hợp lệ đếm đúng F=1 không đếm đúp; cả 7 mẫu đột biến F1 mới đều bị giết 1/1 bằng TinHieuChotCa."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): mo() bổ sung nhánh luc_read=True trả đối tượng TepHong kế thừa io.BytesIO (đủ context manager protocol) có read=mock.Mock(side_effect=loi_mo), và r1757_noi_dung thêm hàng C05d-read tiêm OSError(5, S) tại f.read(). Đo trực tiếp C05d-read trên H2 sạch trả config_unreadable, H/F=1/1, sk=[('loi_doc','OSError')], không rò sentinel; tự chạy mẫu đột biến r1757_F2_read (dời f.read() ra ngoài try...except OSError) bị r1757_noi_dung giết 1/1 bằng TinHieuChotCa (chot_tu_ca_khac=False) tại đúng C05d-read:cap trong khi C05a và C05b giữ xanh."
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): R1757_ID khai báo frozenset ID kỳ vọng viết tay theo hệ trước khi chạy cho đủ 6 ca (Linux: 51, 10, 35, 12, 22, 40 = 170 ID; Windows: 50, 14, 35, 12, 22, 40 = 173 ID), và _r1757_ket so bằng tập cả ba tập đăng ký (fx.dk), thực thi (fx.da), bằng chứng dương (fx.duong) với R1757_ID[ca]. Tự dựng lại phản chứng FakeFx X0..X50 và tráo C11 -> ID_LA_KHONG_DANG_KY ở từng tập dk/da/duong đều ném TinHieuChotCa; tự chạy mẫu harness r1757_F3_trao (đổi C02 -> C02x giữ số lượng 51) bị r1757_noi_dung giết 1/1 bằng TinHieuChotCa qua runner; git diff --numstat B0 H2 là +56/-0 launcher.py và +442/-2 launcher_test.py (2 tệp, tổng +498 <= 500 theo khối nang_tran chủ kho duyệt tại quyet-dinh-nang-tran-7844650405.md, không cắt ca hay assertion)."
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): bản launcher_nen.py do r1757_cach_ly dựng bằng dong[:a]+dong[b+2:] trùng nguyên byte với B0:.claude/dev/launcher.py (365988 bytes, SHA-256 b1a65bb04b7fac5165e929d437b687abb933cbb456ff8ab136d9ef19157bf538); r1757_cach_ly thực thi đủ 22 ID gồm 2 tuyến in-process, 11 tuyến CLI thật (check, claude dương/false/bo-qua/ly-do-rong, worktree/worktree-bo-qua, vo-khai-agent, codex, khong, agy) so khớp rc, stdout/stderr, tập khoá sổ và toàn bộ trường quyết định của run.json (trừ 9 trường biến thiên hợp lệ _R1757_BIEN) giữa NỀN và BẪY, cộng 9 caller nền (gồm shim r1335 và resume r484_g2) chạy trên bản BẪY với dấu bẫy vắng. Tự chạy r1757_AC1 và mẫu harness mới rv3_F4_so_truong_so (bỏ run_id khỏi _R1757_BIEN) đều bị r1757_cach_ly giết 1/1 bằng TinHieuChotCa."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "bien-the-fixture-lech-chu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): r1757_profile đã bỏ thư mục trống 'trong' và override F, truyền chính fx.U (có tệp mồi .credentials.json) cho C17h với fx.F bị xoá quanh hai lượt C17h:md (H/F=1/1) và C17h:tm (H/F=0/1) rồi khôi phục ngay cho C17i–C17j. Đo trực tiếp r1757_profile đạt 35/35 ID và dưới đột biến r1757_K5_7 hai biến thể C17h:md, C17h:tm giữ nguyên config_missing làm đối chứng âm trong khi C17b–C17g đỏ."
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Xếp nhãn theo phép kiểm mã và mô phỏng tiền điều kiện API trên Linux (phần thực thi native _winapi.CreateJunction, os.rename junction đứt và os.rmdir đích junction trên NTFS là KHÔNG_ĐO_ĐƯỢC trên máy Linux này, sẽ đo ở lượt M3 trên Windows): _R1757San.lk dựng thư mục thật tạm khi đích chưa phải thư mục thật (dời reparse đứt hiện có sang .tam, mkdir đích thật, gọi CreateJunction, rmdir đích tạm, hoàn tên .tam), bảo đảm cả 4 lời gọi (lk->W, dut->vang, v1->v2, v2->v1) đều có nguồn là thư mục thật tồn tại (không đứt, không bị GetFinalPathNameByHandleW rút gọn mất mắt xích vòng) và đích chưa tồn tại. Tiền kiểm độc lập trong r1757_workspace kiểm resolve(strict=True) phải ném lỗi và lexists(p) and not exists(p) and not vang.exists(); tự chạy mẫu đột biến harness rv3_F6_tien_kiem_dut_song (cho dut trỏ thư mục sống) bị r1757_workspace giết 1/1 bằng TinHieuChotCa."
+    }
+  ]
+}
+```

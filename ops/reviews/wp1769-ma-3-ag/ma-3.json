@@ -1,0 +1,91 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1769",
+ "loai": "ma",
+ "luot": 3,
+ "doi_tuong": "b02581945ec0f2bf1ac6200e031e5d1d4c45320a",
+ "luc": "2026-12-18T18:40:36Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "verdict gốc Antigravity ma/3 wp1769, Common Launch run 3ab109bb trong cloud, gemini-4-carbon-high, stdout SHA-256 3dff4af38edf1b6a807f9228a6d66530eac7cf67310e577f48c731c9b29baf9c",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "bien-the-fixture-lech-chu",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F1",
+   "class_slug": "bien-quan-sat-tac-dung-phu-chua-kin",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Tự đo trực tiếp trên bản sao tạm H2 (b0258194) qua do_phan_chung_f1_f6.py và 7 mẫu đột biến mới rv3_F1_*: (1) os.environ thay bằng Mapping không kế thừa dict, os.environb và posix.environ bọc tập cho phép rỗng — dict(os.environ.items()) ghi sk=[('bien','ngoai_tap'),('bien','ngoai_tap')] và không rò sentinel trong q, os.environb.get(b'HOME') và len(posix.environ) ghi [('bien','ngoai_tap')] và trả (None, 0); (2) lưới sys.addaudithook (chỉ hoạt động trong _R1757_KHUNG đúng thread) chặn PermissionError trước tác dụng cho io.FileIO(fx.hook,'rb'), io.FileIO(fx.moi,'wb'/'a'), io.open_code, _io.open, tokenize.open, posix.open trực tiếp, FileIO raw fd, os.scandir, tempfile.mkstemp, os.putenv/unsetenv và sock.connect_ex trên socket tạo sẵn [('mang','socket.connect')]; (3) nhan_cua chuẩn hoá bằng normcase(realpath(fsdecode(p))) nên đường dẫn chưa rút gọn W/.git/hooks/../hooks/pre-commit, symlink tới hook, pre-push và W/.claude/* đều mang nhãn ('doc','hook'); lượt đọc hợp lệ đếm đúng F=1 không đếm đúp; cả 7 mẫu đột biến F1 mới đều bị giết 1/1 bằng TinHieuChotCa."
+  },
+  {
+   "finding_id_truoc": "F2",
+   "class_slug": "ca-nghiem-thu-co-mat-khong-do",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): mo() bổ sung nhánh luc_read=True trả đối tượng TepHong kế thừa io.BytesIO (đủ context manager protocol) có read=mock.Mock(side_effect=loi_mo), và r1757_noi_dung thêm hàng C05d-read tiêm OSError(5, S) tại f.read(). Đo trực tiếp C05d-read trên H2 sạch trả config_unreadable, H/F=1/1, sk=[('loi_doc','OSError')], không rò sentinel; tự chạy mẫu đột biến r1757_F2_read (dời f.read() ra ngoài try...except OSError) bị r1757_noi_dung giết 1/1 bằng TinHieuChotCa (chot_tu_ca_khac=False) tại đúng C05d-read:cap trong khi C05a và C05b giữ xanh."
+  },
+  {
+   "finding_id_truoc": "F3",
+   "class_slug": "vuot-tran-kich-thuoc-khong-co-thu-tu-cat",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): R1757_ID khai báo frozenset ID kỳ vọng viết tay theo hệ trước khi chạy cho đủ 6 ca (Linux: 51, 10, 35, 12, 22, 40 = 170 ID; Windows: 50, 14, 35, 12, 22, 40 = 173 ID), và _r1757_ket so bằng tập cả ba tập đăng ký (fx.dk), thực thi (fx.da), bằng chứng dương (fx.duong) với R1757_ID[ca]. Tự dựng lại phản chứng FakeFx X0..X50 và tráo C11 -> ID_LA_KHONG_DANG_KY ở từng tập dk/da/duong đều ném TinHieuChotCa; tự chạy mẫu harness r1757_F3_trao (đổi C02 -> C02x giữ số lượng 51) bị r1757_noi_dung giết 1/1 bằng TinHieuChotCa qua runner; git diff --numstat B0 H2 là +56/-0 launcher.py và +442/-2 launcher_test.py (2 tệp, tổng +498 <= 500 theo khối nang_tran chủ kho duyệt tại quyet-dinh-nang-tran-7844650405.md, không cắt ca hay assertion)."
+  },
+  {
+   "finding_id_truoc": "F4",
+   "class_slug": "doi-chung-b0-h-chua-so-tung-truong",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): bản launcher_nen.py do r1757_cach_ly dựng bằng dong[:a]+dong[b+2:] trùng nguyên byte với B0:.claude/dev/launcher.py (365988 bytes, SHA-256 b1a65bb04b7fac5165e929d437b687abb933cbb456ff8ab136d9ef19157bf538); r1757_cach_ly thực thi đủ 22 ID gồm 2 tuyến in-process, 11 tuyến CLI thật (check, claude dương/false/bo-qua/ly-do-rong, worktree/worktree-bo-qua, vo-khai-agent, codex, khong, agy) so khớp rc, stdout/stderr, tập khoá sổ và toàn bộ trường quyết định của run.json (trừ 9 trường biến thiên hợp lệ _R1757_BIEN) giữa NỀN và BẪY, cộng 9 caller nền (gồm shim r1335 và resume r484_g2) chạy trên bản BẪY với dấu bẫy vắng. Tự chạy r1757_AC1 và mẫu harness mới rv3_F4_so_truong_so (bỏ run_id khỏi _R1757_BIEN) đều bị r1757_cach_ly giết 1/1 bằng TinHieuChotCa."
+  },
+  {
+   "finding_id_truoc": "F5",
+   "class_slug": "bien-the-fixture-lech-chu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Tự đo trên bản sao tạm H2 (b0258194): r1757_profile đã bỏ thư mục trống 'trong' và override F, truyền chính fx.U (có tệp mồi .credentials.json) cho C17h với fx.F bị xoá quanh hai lượt C17h:md (H/F=1/1) và C17h:tm (H/F=0/1) rồi khôi phục ngay cho C17i–C17j. Đo trực tiếp r1757_profile đạt 35/35 ID và dưới đột biến r1757_K5_7 hai biến thể C17h:md, C17h:tm giữ nguyên config_missing làm đối chứng âm trong khi C17b–C17g đỏ."
+  },
+  {
+   "finding_id_truoc": "F6",
+   "class_slug": "fixture-junction-windows-sai-tien-dieu-kien-api",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Xếp nhãn theo phép kiểm mã và mô phỏng tiền điều kiện API trên Linux (phần thực thi native _winapi.CreateJunction, os.rename junction đứt và os.rmdir đích junction trên NTFS là KHÔNG_ĐO_ĐƯỢC trên máy Linux này, sẽ đo ở lượt M3 trên Windows): _R1757San.lk dựng thư mục thật tạm khi đích chưa phải thư mục thật (dời reparse đứt hiện có sang .tam, mkdir đích thật, gọi CreateJunction, rmdir đích tạm, hoàn tên .tam), bảo đảm cả 4 lời gọi (lk->W, dut->vang, v1->v2, v2->v1) đều có nguồn là thư mục thật tồn tại (không đứt, không bị GetFinalPathNameByHandleW rút gọn mất mắt xích vòng) và đích chưa tồn tại. Tiền kiểm độc lập trong r1757_workspace kiểm resolve(strict=True) phải ném lỗi và lexists(p) and not exists(p) and not vang.exists(); tự chạy mẫu đột biến harness rv3_F6_tien_kiem_dut_song (cho dut trỏ thư mục sống) bị r1757_workspace giết 1/1 bằng TinHieuChotCa."
+  }
+ ]
+}

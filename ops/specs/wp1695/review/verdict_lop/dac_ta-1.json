@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1695",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "5354d1253e0be9b43e0329918e08461651e74aa4e1a79570f40782f4ed7b62b6",
+  "luc": "2026-12-13T13:10:06Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1698#pullrequestreview-6319957918",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "4904194048",
+      "class_slug": "windows-xanh-chi-dua-vao-loi-khai",
+      "muc": "P1"
+    },
+    {
+      "id": "4904194061",
+      "class_slug": "nghiem-thu-am-khong-chung-minh-da-chay",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-xanh-chi-dua-vao-loi-khai",
+      "finding_ids": [
+        "4904194048"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-am-khong-chung-minh-da-chay",
+      "finding_ids": [
+        "4904194061"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

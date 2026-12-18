@@ -2758,6 +2758,8 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
     try:        # UTF-8 STRICT: byte lạ, JSON hỏng, bản ghi không phải object hay argv sai kiểu đều là trace2 hỏng
         for d in [json.loads(dong) for dong in ev.read_text(encoding="utf-8").splitlines()]:
             if d.get("event") in ("start", "child_start"):
+                if type(d["argv"]) is not list or not d["argv"] or any(type(x) is not str for x in d["argv"]):
+                    raise TypeError("argv")     # connector C03: chuỗi, dict, list số hay rỗng đều là trace2 hỏng
                 (goc_tt if d["event"] == "start" else con).append(tuple(d["argv"]))
     except (OSError, ValueError, TypeError, AttributeError, KeyError):
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng, thiếu hoặc không phải UTF-8") from None
@@ -2865,13 +2867,26 @@ def _anh_ref_nguon_fixture(ghim, thu_muc_trace, luot, seam):
     một phần. Thứ tự provenance theo bytes refname; giữ mọi alias cùng OID, KHÔNG dedup theo OID.
     """
     try:
-        duong = [thu_muc_trace, *(ghim["duong"][k] for k in ("kho_quan_sat", "thu_muc_sach", "gitdir_P", "tran_discovery"))]
-        if not all(Path(d).is_absolute() for d in duong):
-            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: mọi đường dẫn của fixture phải TUYỆT ĐỐI: {duong!r}")
+        duong = [thu_muc_trace, ghim["git_exe"], *(ghim["duong"][k] for k in ("kho_quan_sat", "thu_muc_sach", "gitdir_P", "tran_discovery"))]
+        if not all(type(d) is str and Path(d).is_absolute() for d in duong):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: mọi đường dẫn của fixture (cả git_exe) phải TUYỆT ĐỐI: {duong!r}")
+        _fx1758_kiem_kieu(ghim, luot)
         return _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam)
     except (KeyError, IndexError, TypeError, ValueError, AttributeError, OSError) as e:
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: manifest hoặc dữ liệu fixture hỏng hay thiếu "
                                       f"({type(e).__name__}: {e}) — không trả ảnh một phần") from None
+
+
+def _fx1758_kiem_kieu(ghim, luot):
+    """Connector C02/C03: kiểu ĐÚNG của manifest và `luot` trước mọi lời gọi — không ép kiểu mềm (NaN, chuỗi tách ký tự,
+    dict thành cặp khóa) và `luot` là MỘT tên trơn nên trace không thoát khỏi thư mục harness."""
+    t, rm, up = ghim["tran_occurrence"], ghim["remote_hop_le"], ghim["upstream"]
+    if (type(luot) is not str or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", luot) or type(t) is not int or t < 1
+            or type(rm) not in (list, tuple) or not rm or any(type(r) is not str or not r for r in rm)
+            or type(ghim["remote_canonical"]) is not str or type(ghim["nhanh_mac_dinh"]) is not str or type(up) is not dict
+            or any(c is not None and (type(c) not in (list, tuple) or any(type(x) is not str for x in c)) for c in up.values())):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (tran_occurrence int ≥ 1, remote_hop_le danh sách "
+                                      "chuỗi, upstream dict cặp chuỗi) hoặc `luot` không phải một tên trơn")
 
 
 def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
@@ -2926,7 +2941,7 @@ def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
     xuat.append((len(xuat), "HEAD", heads[mac_dinh], "symref", "server_HEAD", "quang_ba", None, mac_dinh))
     for ten, oid in sorted(heads.items(), key=lambda kv: kv[0].encode("utf-8")):
         xuat.append((len(xuat), ten, oid, "thuong", "server_head", "quang_ba", None, None))
-    tran = min(ghim["tran_occurrence"], 10000)       # manifest chỉ được HẠ cận, không bao giờ nâng quá 10.000
+    tran = min(ghim["tran_occurrence"], 10000)       # manifest chỉ được HẠ cận (int ≥ 1, kiểm ở `_fx1758_kiem_kieu`)
     if len(xuat) > tran:
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: fixture có {len(xuat)} occurrence > cận {tran}")
     return (("occurrence", tuple(xuat)),

@@ -16055,6 +16055,10 @@ def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
              "nhánh ma không có trong ảnh cục bộ", None),
             ("manifest thiếu khóa", lambda s, g, o, q: g.pop("remote_canonical"), "manifest hoặc dữ liệu fixture hỏng", None),
             ("đường dẫn P tương đối", lambda s, g, o, q: g["duong"].update(gitdir_P="P.git"), "phải TUYỆT ĐỐI", None),
+            ("git_exe tương đối (connector C02)", lambda s, g, o, q: g.update(git_exe="git"), "phải TUYỆT ĐỐI", None),
+            *((f"manifest sai kiểu {k}={v!r} (connector C03)", lambda s, g, o, q, k=k, v=v: g.update({k: v}),
+               "manifest sai kiểu", None) for k, v in (("tran_occurrence", float("nan")), ("tran_occurrence", 10000.5),
+                ("tran_occurrence", True), ("remote_hop_le", "origin"), ("upstream", {"refs/heads/master": {"a": 1, "b": 2}}))),
             ("Git không khởi chạy được", lambda s, g, o, q: g.update(git_exe=str(s / "khong-co-git")),
              "git N.local không khởi chạy được", None),
             ("alias gãy", lambda s, g, o, q: _fx_g(
@@ -16093,13 +16097,22 @@ def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
                "khác default ghim" if md else "thiếu tracking refs/remotes/origin/master")
     for ten, hong in (("trace2 có byte ngoài UTF-8 trong JSON hợp lệ", b'{"event": "x", "rac": "\xff"}\n'),
                       ("trace2 có bản ghi không phải object", b"123\n"),
-                      ("trace2 có argv sai kiểu", b'{"event": "start", "argv": 7}\n')):
+                      ("trace2 có argv sai kiểu", b'{"event": "start", "argv": 7}\n'),
+                      *((f"trace2 argv {x!r} (connector C03)", b'{"event": "start", "argv": ' + x + b'}\n')
+                        for x in (b'"git"', b'{"a": 1}', b'[1, 2]', b'[]'))):
         with San() as s:
             ghim, o, trace = _fx_san(s, mod)
             with _fx_boc_pha(mod, ghim, o, "", [], hong):
                 rc, tb = _fx_goi(mod, ghim, trace, "N")
             chot(rc == 12 and "trace2 của N.local hỏng" in str(tb) and not isinstance(tb, tuple),
                  f"ca âm {ten!r}: mong 12 và KHÔNG ảnh một phần, thấy rc={rc} {tb!r}")
+    for luot in ("../thoat", "/tuyet-doi", "a/b", ".an", ""):    # connector C02: `luot` thoát thư mục trace ⇒ 12, không tạo gì
+        with San() as s:
+            ghim, o, trace = _fx_san(s, mod)
+            truoc = sorted(p for p in s.rglob("*"))
+            rc, tb = _fx_goi(mod, ghim, trace, luot)
+            chot(rc == 12 and "tên trơn" in str(tb) and sorted(p for p in s.rglob("*")) == truoc,
+                 f"luot {luot!r}: mong 12 và không tạo tệp nào, thấy rc={rc} {tb!r}")
     # Tổ hợp KHÔNG khả thi, ghi lại kèm lý do: (default ghim đúng × advertisement KHÔNG có default) không dựng
     # được thành ca riêng — `ls-remote --symref` của Git luôn phát symref HEAD khi P có HEAD hợp lệ, nên vế ấy
     # chỉ đạt tới được qua seam parser và đã nằm ở ca "advertisement thiếu head" trên.
@@ -16371,7 +16384,7 @@ def _fx_adg(m, cay, co):
 def _fx_adg_vi_pham(kq, vet, co, rc_mong, manh, du_bao, vet_mong):
     """Oracle VIẾT TAY của MỘT lượt ai-dang-giu, áp cho TỪNG module TRƯỚC khi so parity; rỗng nghĩa là đạt."""
     (rc, out, err), lan, vi = kq, int(bool(co) and rc_mong != 12), []
-    if rc != rc_mong or any(x not in out + err for x in manh) or (rc_mong == 12 and "NGƯỜI_GIỮ" in out):
+    if rc != rc_mong or any(x not in (err if rc_mong == 12 else out) for x in manh) or (rc_mong == 12 and "NGƯỜI_GIỮ" in out):
         vi.append(f"mong rc={rc_mong} chứa {manh}; ca 12 không được có verdict holder")
     if vet != vet_mong + _FX_QD[3:] * lan:
         vi.append(f"vết hàm quyết định phải là {vet_mong} cộng ĐÚNG {lan} lần forecast ở cuối")
@@ -16452,6 +16465,9 @@ def t275_wp1758_f01_parity_production_sentinel_guard_standalone_va_oracle_0_11_1
              "bỏ veto PHẢI làm đỏ oracle của ca guard standalone")
         chot(_fx_adg_vi_pham(*_fx_adg(mv, kho["sach"], ()), (), *bang_oracle[0][2:]) == [],
              "đột biến bỏ veto không được làm hỏng ca sạch (không phải lỗi upstream)")
+        (rc, o, e), v = _fx_adg(mod, kho["standalone"], ())     # connector C04: chẩn đoán 12 rơi sang stdout phải đỏ
+        chot(_fx_adg_vi_pham((rc, o, e), v, (), *bang_oracle[3][2:]) == [] != _fx_adg_vi_pham((rc, o + e, ""), v, (),
+             *bang_oracle[3][2:]), f"oracle 12 phải đòi chẩn đoán ở STDERR, không ở stdout: {o!r} {e!r}")
 
 
 def _fx_binding_module(cay):

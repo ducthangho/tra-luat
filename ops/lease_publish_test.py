@@ -15877,11 +15877,18 @@ def _fx_so_buoc(trace, luot, loai=None):
     """Số bước Git ĐÃ CHẠY của một lượt, đếm bằng tệp trace2 mà chính Git ghi ra.
 
     wp1779: `loai` lọc theo LOẠI bước — `"local"` (liệt kê), `"canh"` (đọc cạnh đầu, tên `<luot>.canh.<i>`) hay
-    `"bare"` (discovery); `None` đếm tất cả. So theo TOKEN nên bắt được cả bước lồng của đột biến
-    (`<luot>.lai.local`, `<luot>.lai.canh.<i>`), tức mọi lần đọc lại sau khóa đều vào đúng loại của nó.
+    `"bare"` (discovery); `None` đếm tất cả. So theo TOKEN của phần đứng SAU tiền tố `<luot>.` (tên lượt không
+    lẫn vào token: lượt tên `canh` vẫn đếm đúng) nên bắt được cả bước lồng của đột biến (`<luot>.lai.local`,
+    `<luot>.lai.canh.<i>`), tức mọi lần đọc lại sau khóa mang token loại đều vào đúng loại của nó.
     """
-    ten = [p.name[:-len(".ev.json")].split(".") for p in Path(trace).glob(f"{luot}.*.ev.json")]
+    ten = [p.name[len(luot) + 1:-len(".ev.json")].split(".") for p in Path(trace).glob(f"{luot}.*.ev.json")]
     return len(ten) if loai is None else len([x for x in ten if loai in x])
+
+
+def _fx_dem(trace, luot):
+    """`(local, canh, bare, TỔNG)` của một lượt. Mọi chốt đếm theo loại PHẢI đi kèm chốt tổng: bước mang nhãn
+    ngoài ba loại (đọc lại sau khóa dưới tên bất kỳ, như `<luot>.phu.0`) chỉ lộ ra ở tổng."""
+    return tuple(_fx_so_buoc(trace, luot, loai) for loai in ("local", "canh", "bare", None))
 
 
 def _fx_f08(anh):
@@ -16002,9 +16009,9 @@ def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
         bc = dict(d["bang_chung"])
         # wp1779 di trú: 2 bước nền + ĐÚNG một lệnh cạnh mỗi alias ⇒ `so_lenh` = 2 + `so_canh`, đếm THEO LOẠI.
         chot(bc["so_lenh"] == 2 + bc["so_canh"] and bc["so_alias"] == 1 and bc["so_canh"] == 1
-             and (_fx_so_buoc(trace, "L1", "local"), _fx_so_buoc(trace, "L1", "canh"),
-                  _fx_so_buoc(trace, "L1", "bare"), _fx_so_buoc(trace, "L1")) == (1, 1, 1, 3),
-             f"đếm thao tác thật phải là 2 bước nền + 1 cạnh: {bc!r} tệp trace={_fx_so_buoc(trace, 'L1')}")
+             and _fx_dem(trace, "L1") == (1, 1, 1, 3),
+             f"đếm thao tác thật phải là 2 bước nền + 1 cạnh: {bc!r} bước (local, canh, bare, tổng)="
+             f"{_fx_dem(trace, 'L1')}")
         chot("for-each-ref" in _fx_argv(trace, "L1", "local") and "ls-remote" in _fx_argv(trace, "L1", "bare")
              and "--no-recurse" not in str(_fx_argv(trace, "L1", "local"))
              and _fx_argv(trace, "L1", "canh.0")[-3:] == ("symbolic-ref", "--no-recurse", "refs/remotes/origin/HEAD")
@@ -16044,8 +16051,8 @@ def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
                 gx, ox, trx = _fx_san(sx, m)
                 rcx, ax = _fx_goi(m, gx, trx, "L1")
                 do = (rcx != 0 or dict(ax)["occurrence"] != _fx_oracle(ox)
-                      or not isinstance(dict(ax)["occurrence"], tuple)      # wp1779: đếm THEO LOẠI, không tổng
-                      or (_fx_so_buoc(trx, "L1", "local"), _fx_so_buoc(trx, "L1", "canh")) != (1, 1))
+                      or not isinstance(dict(ax)["occurrence"], tuple)      # wp1779: đếm THEO LOẠI kèm TỔNG
+                      or _fx_dem(trx, "L1") != (1, 1, 1, 3))
             chot(do, f"đột biến {vi!r} phải làm đỏ tiêu chí 1")
 
 
@@ -16277,10 +16284,9 @@ def t274_wp1758_f02_chuyen_pha_khoa_local_xong_moi_thay_head_server():
         ghim, o, trace = _fx_san(s, mod)
         rc, anh = _fx_goi(mod, ghim, trace, "F0")
         chot(rc == 0 and dict(anh)["occurrence"] == _fx_oracle(o) and dict(dict(anh)["mien"]) == _fx_mien(o)
-             and _fx_f08(anh) and (_fx_so_buoc(trace, "F0", "local"), _fx_so_buoc(trace, "F0", "canh"),
-                                   _fx_so_buoc(trace, "F0", "bare")) == (1, 1, 1),
-             f"fixture DƯƠNG phải trả ảnh và miền đúng sau ĐÚNG một liệt kê + một cạnh + một discovery, không đọc "
-             f"lại local: rc={rc} {anh!r}")
+             and _fx_f08(anh) and _fx_dem(trace, "F0") == (1, 1, 1, 3),
+             f"fixture DƯƠNG phải trả ảnh và miền đúng sau ĐÚNG một liệt kê + một cạnh + một discovery (TỔNG 3), "
+             f"không đọc lại local dưới nhãn nào: rc={rc} bước={_fx_dem(trace, 'F0')} {anh!r}")
         # Sửa refs CHỈ SAU khi cả hai lần đọc và đối chiếu đã xong ⇒ ảnh đã trả không đổi (so lại ORACLE độc lập).
         _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
         _fx_doi_head(s / "R", "refs/remotes/origin/stale", o)
@@ -16313,9 +16319,9 @@ def t274_wp1758_f02_chuyen_pha_khoa_local_xong_moi_thay_head_server():
         with San() as s:
             ghim, o, trace = _fx_san(s, m)
             rc, kq = _fx_goi(m, ghim, trace, "F3")
-            chot(_fx_so_buoc(trace, "F3", "local") == 2 or rc != 0,      # wp1779: đếm theo LOẠI `local`
-                 f"đột biến ĐỌC LẠI local phải lộ lệnh liệt kê THỨ HAI: local={_fx_so_buoc(trace, 'F3', 'local')} "
-                 f"canh={_fx_so_buoc(trace, 'F3', 'canh')} rc={rc}")
+            chot(_fx_dem(trace, "F3") == (2, 2, 1, 5) or rc != 0,      # wp1779: số lệnh `local` = 2, kèm TỔNG
+                 f"đột biến ĐỌC LẠI local phải lộ lệnh liệt kê THỨ HAI: bước (local, canh, bare, tổng)="
+                 f"{_fx_dem(trace, 'F3')} rc={rc}")
 
 
 @ca
@@ -16355,119 +16361,227 @@ def _fx79_hai_alias(s, ghim):
 
 def _fx79_chuoi(s, ghim, rm):
     """Chuỗi alias → `refs/fixture/trung-gian` → tracking: ĐÍCH CUỐI và OID GIỮ NGUYÊN (đo được: `for-each-ref`
-    `%(symref)` vẫn báo thẳng tracking), ref trung gian nằm NGOÀI miền liệt kê nên tập ref không đổi."""
-    _fx_g(s / "R", "symbolic-ref", "refs/fixture/trung-gian", f"refs/remotes/{rm}/master")
-    _fx_g(s / "R", "symbolic-ref", f"refs/remotes/{rm}/HEAD", "refs/fixture/trung-gian")
+    `%(symref)` vẫn báo thẳng tracking), ref trung gian nằm NGOÀI miền liệt kê nên tập ref không đổi. Fixture TỰ
+    ĐO điều ấy ở mỗi lần dựng: ảnh liệt kê trước và sau phải giống từng byte, chỉ CẠNH ĐẦU đổi sang trung gian."""
+    R, liet_ke = s / "R", ("for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes")
+    truoc = _fx_g(R, *liet_ke)
+    _fx_g(R, "symbolic-ref", "refs/fixture/trung-gian", f"refs/remotes/{rm}/master")
+    _fx_g(R, "symbolic-ref", f"refs/remotes/{rm}/HEAD", "refs/fixture/trung-gian")
+    bang(_fx_g(R, *liet_ke) == truoc
+         and _fx_g(R, "symbolic-ref", "--no-recurse", f"refs/remotes/{rm}/HEAD") == "refs/fixture/trung-gian",
+         f"ca chuỗi ở {rm!r} phải GIỮ NGUYÊN tên, tập ref trong miền liệt kê, đích cuối và OID; chỉ cạnh đầu đổi")
 
 
-def _fx79_chen_sau(m, ghim, pha, viec):
-    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): chạy `viec()` NGAY SAU lệnh thuộc pha `pha`, để T phá
-    bằng chứng cạnh đúng giữa bước liệt kê và bước đọc cạnh."""
+def _fx79_boc(m, so, nhan, viec):
+    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi env THẬT của TỪNG lệnh Git vào `so` theo nhãn trace,
+    đúng thứ tự chạy, và chạy `viec(p)` NGAY SAU lệnh mang nhãn `nhan` — để T phá bằng chứng cạnh đúng giữa bước
+    liệt kê và bước đọc cạnh, hoặc gắn cảnh báo stderr (rc vẫn 0) vào ĐÚNG MỘT lệnh của bước local."""
     from unittest import mock
     goc_ham = m._chay_utf8
     def thay(lenh, *, env=None):
         p = goc_ham(lenh, env=env)
-        if _fx_pha(lenh) == pha:
-            viec()
+        ten = Path(env["GIT_TRACE2_EVENT"]).name[:-len(".ev.json")]
+        so[ten] = dict(env)
+        if ten == nhan:
+            viec(p)
         return p
     return mock.patch.object(m, "_chay_utf8", thay)
 
 
+def _fx79_cau_truc(anh, luot, n):
+    """Tiêu chí riêng A3-2a1 trên MỘT kết quả thành công: ĐÚNG bốn cặp cấp đỉnh theo ĐÚNG thứ tự (không thêm cặp
+    mới), cặp CUỐI là ("nguon_chung_nhan", "chua_chung_nhan") (không lật giá trị; `_fx_f08` giữ nguyên), và chi
+    phí cạnh nằm trong cặp `bang_chung` ĐÃ CÓ: tuple bất biến, bốn khóa theo thứ tự, `so_lenh` = 2 + `so_canh`,
+    đều là SỐ nguyên (không đường dẫn)."""
+    return (isinstance(anh, tuple)
+            and tuple(k for k, _v in anh) == ("occurrence", "mien", "bang_chung", "nguon_chung_nhan")
+            and anh[-1] == ("nguon_chung_nhan", "chua_chung_nhan") and _fx_f08(anh)
+            and anh[2] == ("bang_chung", (("luot", luot), ("so_alias", n), ("so_lenh", 2 + n), ("so_canh", n)))
+            and all(type(v) is int for _k, v in anh[2][1][1:]))
+
+
+def _fx79_am(mod, ten, sua, manh, dem, nhan, viec):
+    """MỘT ca âm của bước cạnh trên fixture HAI alias: đúng 12 kèm nguyên nhân, KHÔNG ảnh một phần, chặn TRƯỚC
+    discovery (trace bare RỖNG) và số bước theo loại kèm tổng đúng `dem` — không lệnh nào chạy sau điểm chặn.
+    `nhan`/`viec` (nếu có) chen một việc NGAY SAU lệnh thật mang nhãn `N.<nhan>`."""
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        _fx79_hai_alias(s, ghim)
+        sua(s, ghim, o)
+        with _fx79_boc(mod, {}, nhan and f"N.{nhan}", lambda p: viec(s, p)):
+            rc, tb = _fx_goi(mod, ghim, trace, "N")
+        chot(rc == 12 and manh in str(tb) and not isinstance(tb, tuple)
+             and _fx_trace(trace, "N", "bare.ev.json") == "" and _fx_dem(trace, "N") == dem,
+             f"ca âm cạnh {ten!r}: mong 12 chứa {manh!r}, KHÔNG ảnh một phần, chặn TRƯỚC discovery với bước (local, "
+             f"canh, bare, tổng)={dem}; thấy rc={rc} bước={_fx_dem(trace, 'N')} {tb!r}")
+
+
 def _fx79_neo_sau_khoa():
-    """Đột biến "đọc cạnh SAU KHÓA": lookup lại tên alias sau khi ảnh local đã chốt — hợp đồng cấm."""
+    """Đột biến "đọc cạnh SAU KHÓA" dưới nhãn NGOÀI ba loại: lookup lại tên alias sau khi ảnh local đã chốt — hợp
+    đồng cấm. Chốt đếm theo loại MÙ với nhãn này; chỉ chốt TỔNG số bước bắt được."""
     return ("    xuat, lease, guard = [], [], []\n",
             "    xuat, lease, guard = [], [], []\n"
-            "    _fx1779_canh_dau(ghim, thu_muc_trace, luot + '.lai', ban_ghi, canh)\n")
+            "    _fx1758_goi_git(ghim, ['-C', ghim['duong']['kho_quan_sat'], 'symbolic-ref', '--no-recurse',\n"
+            "                           sorted(canh)[0]], thu_muc_trace, luot + '.phu.0', {})\n")
 
 
 @ca
 def t278_wp1779_a3_2a1_canh_dau_alias_local_tren_ca_hai_remote():
     """Tiêu chí 8 (A2/T/F02, trừ vế "kiểm đúng nguồn của từng lệnh" và vế "hoặc sai nguồn" — A3-2a2): cặp DƯƠNG
-    origin/HEAD và khac/HEAD trỏ THẲNG tracking cùng remote phải đạt, với ĐÚNG MỘT `symbolic-ref --no-recurse`
-    mỗi alias, ghi vào trace và đếm trong `bang_chung`; ca ÂM đi qua `refs/fixture/trung-gian` tới CÙNG đích cuối
-    và CÙNG OID phải chặn 12 TRƯỚC discovery với chẩn đoán alias, ở cả hai remote; alias ngoài danh mục và THIẾU
-    bằng chứng cạnh (Git lỗi ở lệnh cạnh) cũng 12 không ảnh một phần; đột biến đọc cạnh ĐỆ QUY (chỉ so đích
-    cuối) phải làm đỏ đúng ca chuỗi dù OID không đổi."""
-    mod = _nap_cong()
+    origin/HEAD và khac/HEAD trỏ THẲNG tracking cùng remote phải đạt với ĐÚNG MỘT `git -C <R ghim> symbolic-ref
+    --no-recurse` mỗi alias, chạy SAU lần liệt kê duy nhất và TRƯỚC discovery, cùng cách ly env như lệnh liệt kê,
+    ghi trace và đếm trong `bang_chung` (cấu trúc tuple và cặp cuối giữ nguyên); namespace ref và cấu hình của R
+    nguyên vẹn suốt lượt. Bảng ca ÂM: chuỗi qua `refs/fixture/trung-gian` tới CÙNG đích cuối và CÙNG OID ở từng
+    remote, alias ngoài danh mục, mất bản ghi (gãy, vòng), sai remote, HEAD trực tiếp giả alias, trung gian trong
+    miền, THIẾU cạnh (Git lỗi hoặc đầu ra rỗng ở lệnh cạnh) và CẢNH BÁO stderr ở TỪNG lệnh của bước local — mỗi
+    ca đúng 12, không ảnh một phần, TRƯỚC discovery (trace bare rỗng), không lần theo chuỗi (đếm theo loại kèm
+    tổng). Đột biến đọc cạnh ĐỆ QUY (chỉ so đích cuối) phải làm đỏ đúng ca chuỗi ở cả hai remote dù OID không đổi."""
+    mod, alias = _nap_cong(), ("refs/remotes/khac/HEAD", "refs/remotes/origin/HEAD")
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
         _fx79_hai_alias(s, ghim)
-        rc, anh = _fx_goi(mod, ghim, trace, "A1")
-        d = dict(anh)
-        canh = {x[1]: x[7] for x in d["occurrence"] if x[4] == "alias"}
-        bc = dict(d["bang_chung"])
-        chot(rc == 0 and canh == {"refs/remotes/origin/HEAD": "refs/remotes/origin/master",
-                                  "refs/remotes/khac/HEAD": "refs/remotes/khac/master"}
-             and bc["so_canh"] == 2 and bc["so_alias"] == 2 and bc["so_lenh"] == 4 and _fx_f08(anh),
-             f"cặp alias THẲNG trên hai remote phải đạt và đếm đủ chi phí cạnh: rc={rc} {anh!r}")
-        # Mỗi alias ĐÚNG MỘT lệnh cạnh, theo thứ tự tên; không lệnh thứ ba, không lần theo chuỗi.
-        chot((_fx_so_buoc(trace, "A1", "local"), _fx_so_buoc(trace, "A1", "canh"),
-              _fx_so_buoc(trace, "A1", "bare")) == (1, 2, 1)
-             and [_fx_argv(trace, "A1", f"canh.{i}")[-3:] for i in range(3)]
-             == [("symbolic-ref", "--no-recurse", "refs/remotes/khac/HEAD"),
-                 ("symbolic-ref", "--no-recurse", "refs/remotes/origin/HEAD"), ()],
-             f"phải có ĐÚNG MỘT `symbolic-ref --no-recurse` mỗi alias: canh={_fx_so_buoc(trace, 'A1', 'canh')} "
+        R, so = s / "R", {}
+        ns = lambda: (_fx_g(R, "for-each-ref", "--format=%(refname) %(objectname) %(symref)"),
+                      _fx_g(R, "config", "--local", "--list"))
+        truoc = ns()
+        with _fx79_boc(mod, so, None, None):
+            rc, anh = _fx_goi(mod, ghim, trace, "A1")
+        chot(rc == 0 and _fx79_cau_truc(anh, "A1", 2),
+             f"cặp alias THẲNG trên hai remote phải ĐẠT, giữ ĐÚNG bốn cặp cấp đỉnh với cặp CUỐI chua_chung_nhan và "
+             f"đếm đủ chi phí cạnh trong bang_chung đã có: rc={rc} {anh!r}")
+        chot({x[1]: x[7] for x in dict(anh)["occurrence"] if x[4] == "alias"}
+             == {"refs/remotes/origin/HEAD": "refs/remotes/origin/master",
+                 "refs/remotes/khac/HEAD": "refs/remotes/khac/master"},
+             f"cạnh đầu ghi trong ảnh phải khớp manifest ở CẢ hai remote: {anh!r}")
+        # Mỗi alias ĐÚNG MỘT lệnh cạnh trên R ghim, theo thứ tự tên, SAU liệt kê và TRƯỚC discovery; KHÔNG lệnh nào
+        # khác dưới bất kỳ nhãn nào (tổng 4, danh sách lệnh thật đúng bốn nhãn theo thứ tự chạy).
+        chot(_fx_dem(trace, "A1") == (1, 2, 1, 4) and list(so) == ["A1.local", "A1.canh.0", "A1.canh.1", "A1.bare"]
+             and [_fx_argv(trace, "A1", f"canh.{i}")[1:] for i in range(3)]
+             == [("-C", str(R), "symbolic-ref", "--no-recurse", a) for a in alias] + [()],
+             f"phải có ĐÚNG MỘT `git -C <R> symbolic-ref --no-recurse` mỗi alias, trong bước local: bước (local, "
+             f"canh, bare, tổng)={_fx_dem(trace, 'A1')} lệnh={list(so)} "
              f"argv={[_fx_argv(trace, 'A1', f'canh.{i}') for i in range(3)]!r}")
-    for rm, so_canh in (("origin", 2), ("khac", 1)):
-        with San() as s:
-            ghim, o, trace = _fx_san(s, mod)
-            _fx79_hai_alias(s, ghim)
-            _fx79_chuoi(s, ghim, rm)
-            rc, tb = _fx_goi(mod, ghim, trace, "A2")
-            chot(rc == 12 and f"cạnh đầu của alias refs/remotes/{rm}/HEAD" in str(tb) and "TRUNG GIAN" in str(tb)
-                 and "refs/fixture/trung-gian" in str(tb) and not isinstance(tb, tuple)
-                 and _fx_trace(trace, "A2", "bare.ev.json") == "" and _fx_so_buoc(trace, "A2", "canh") == so_canh,
-                 f"ca chuỗi ở {rm!r} phải chặn 12 TRƯỚC discovery, chẩn đoán alias, KHÔNG lần theo chuỗi: "
-                 f"rc={rc} canh={_fx_so_buoc(trace, 'A2', 'canh')} {tb!r}")
-    _fx_am(mod, "alias ngoài danh mục (manifest không ghim cạnh)",
-           lambda s, g, o, q: g.update(alias_cho_phep={}), "manifest ghim")
-    with San() as s:
-        ghim, o, trace = _fx_san(s, mod)
-        with _fx79_chen_sau(mod, ghim, "liet_ke",
-                            lambda: _fx_g(s / "R", "symbolic-ref", "-d", "refs/remotes/origin/HEAD")):
-            rc, tb = _fx_goi(mod, ghim, trace, "A3")
-        chot(rc == 12 and "git A3.canh.0 rc=" in str(tb) and not isinstance(tb, tuple)
-             and _fx_trace(trace, "A3", "bare.ev.json") == "",
-             f"THIẾU bằng chứng cạnh phải 12 TRƯỚC discovery, không ảnh một phần: rc={rc} {tb!r}")
+        chung = lambda nhan: {k: v for k, v in so[nhan].items()
+                              if k not in ("HOME", "GIT_TRACE_SETUP", "GIT_TRACE2_EVENT")}
+        chot(all(chung(f"A1.canh.{i}") == chung("A1.local") and (trace / f"A1.canh.{i}.home").is_dir()
+                 and so[f"A1.canh.{i}"]["HOME"] == str(trace / f"A1.canh.{i}.home") for i in (0, 1)),
+             f"lệnh cạnh phải dùng CÙNG env dựng từ rỗng như lệnh liệt kê, HOME rỗng RIÊNG trong harness: {so!r}")
+        chot(ns() == truoc, "namespace ref và cấu hình của R phải NGUYÊN VẸN từ trước lượt tới sau khi ảnh đã khóa")
+    khong = lambda s, g, o: None
+    xoa = lambda rm: (lambda s, p: _fx_g(s / "R", "symbolic-ref", "-d", f"refs/remotes/{rm}/HEAD"))
+    canh_bao = lambda s, p: setattr(p, "stderr", "warning: cảnh báo giả lập\n")
+    for ten, sua, manh, dem, nhan, viec in (
+            *((f"chuỗi qua trung gian ngoài miền ở {rm}", lambda s, g, o, rm=rm: _fx79_chuoi(s, g, rm),
+               f"cạnh đầu của alias refs/remotes/{rm}/HEAD đọc được ['refs/fixture/trung-gian']", dem, None, None)
+              for rm, dem in (("origin", (1, 2, 0, 3)), ("khac", (1, 1, 0, 2)))),
+            ("alias ngoài danh mục (manifest không ghim khac/HEAD)", lambda s, g, o: g["alias_cho_phep"].pop(alias[0]),
+             f"alias {alias[0]} có đích cuối 'refs/remotes/khac/master', manifest ghim None", (1, 0, 0, 1), None, None),
+            ("alias gãy (mất bản ghi)", lambda s, g, o: _fx_g(
+                s / "R", "symbolic-ref", alias[0], "refs/remotes/khac/khong-co"), "mất bản ghi", (1, 0, 0, 1), None, None),
+            ("alias vòng (mất bản ghi)", lambda s, g, o: (s / "R/.git" / alias[1]).write_text(
+                f"ref: {alias[1]}\n", encoding="utf-8"), "mất bản ghi", (1, 0, 0, 1), None, None),
+            ("alias trỏ sang remote khác", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", alias[1], "refs/remotes/khac/master"),
+                g["alias_cho_phep"].update({alias[1]: "refs/remotes/khac/master"})),
+             "không phải tracking thường cùng ", (1, 0, 0, 1), None, None),
+            ("origin/HEAD là ref trực tiếp giả alias", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", "-d", alias[1]), _fx_g(s / "R", "update-ref", alias[1], o)),
+             "mang tên alias dành riêng nhưng là ref trực tiếp", (1, 0, 0, 1), None, None),
+            ("trung gian TRONG miền liệt kê", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", "refs/remotes/origin/trung-gian", "refs/remotes/origin/master"),
+                _fx_g(s / "R", "symbolic-ref", alias[1], "refs/remotes/origin/trung-gian")),
+             "refs/remotes/origin/trung-gian là symref ngoài hợp đồng", (1, 0, 0, 1), None, None),
+            *((f"thiếu cạnh: alias {rm}/HEAD biến mất ngay sau lệnh liệt kê", khong, f"git N.canh.{i} rc=1",
+               (1, i + 1, 0, i + 2), "local", xoa(rm)) for i, rm in enumerate(("khac", "origin"))),
+            ("thiếu cạnh: lệnh cạnh không in dòng nào", khong, f"cạnh đầu của alias {alias[0]} đọc được []",
+             (1, 1, 0, 2), "canh.0", lambda s, p: setattr(p, "stdout", "")),
+            ("lệnh cạnh in THỪA một dòng dù dòng đầu đúng", khong, f"cạnh đầu của alias {alias[0]} đọc được ['refs/"
+             "remotes/khac/master', 'refs/remotes/khac/master']", (1, 1, 0, 2), "canh.0",
+             lambda s, p: setattr(p, "stdout", p.stdout * 2)),
+            ("thiếu bằng chứng trace2 của lệnh cạnh", khong, "thiếu bằng chứng trace2 cho bước N.canh.1",
+             (1, 2, 0, 3), "canh.1", lambda s, p: (s / "trace/N.canh.1.ev.json").write_text("", encoding="utf-8")),
+            *((f"cảnh báo stderr (rc vẫn 0) ở lệnh {nhan}", khong, f"git N.{nhan} rc=0: warning: cảnh báo giả lập",
+               (1, i, 0, i + 1), nhan, canh_bao) for i, nhan in enumerate(("local", "canh.0", "canh.1")))):
+        _fx79_am(mod, ten, sua, manh, dem, nhan, viec)
     with San() as s0:
-        _fx_dot_bien(mod, s0, "c79a", '"symbolic-ref", "--no-recurse", ten', '"symbolic-ref", ten',
-                     "đọc cạnh ĐỆ QUY (chỉ so đích cuối)",
-                     lambda s, g, o, q: (_fx79_hai_alias(s, g), _fx79_chuoi(s, g, "origin")),
-                     lambda rc, kq: rc == 0)
+        for rm in _FX_RM:
+            _fx_dot_bien(mod, s0, f"c79{rm}", '"symbolic-ref", "--no-recurse", ten', '"symbolic-ref", ten',
+                         f"đọc cạnh ĐỆ QUY (chỉ so đích cuối) trên ca chuỗi ở {rm}",
+                         lambda s, g, o, q, rm=rm: (_fx79_hai_alias(s, g), _fx79_chuoi(s, g, rm)),
+                         lambda rc, kq: rc == 0)
 
 
 @ca
 def t279_wp1779_a3_2a1_local_heads_tracking_alias_khong_lookup_sau_khoa():
-    """Hàng nghiệm thu "Local heads, tracking và alias": ghi TỪNG ref thường và cạnh đầu symref trước khóa local,
-    kiểm đích TRỰC TIẾP theo manifest cho CẢ origin lẫn remote khác (ref thường, cùng remote, đúng tên đầy đủ và
-    đúng OID trong cùng ảnh); nhánh thường `topic/HEAD` vẫn được GIỮ và KHÔNG tốn lệnh cạnh; sau khóa KHÔNG
-    lookup lại tên — đột biến đọc cạnh sau khóa phải lộ lệnh cạnh thừa. Các ca gãy, vòng, sai remote và HEAD
-    trực tiếp giả alias giữ nguyên ở t271/t273 (chặn TRƯỚC bước đọc cạnh, nên cạnh không che được chúng)."""
+    """Hàng nghiệm thu "Local heads, tracking và alias": ghi TỪNG ref thường và cạnh đầu symref trước khóa local
+    (oracle VIẾT TAY đủ tám cột cho hai remote); nhánh thường `topic/HEAD` ở CẢ hai remote vẫn được GIỮ và KHÔNG
+    tốn lệnh cạnh; sau khóa KHÔNG lookup lại tên — danh sách lệnh thật đúng bốn nhãn, TỔNG số bước khớp, và đột
+    biến đọc cạnh sau khóa dưới nhãn ngoài ba loại phải lộ ở tổng; tên lượt trùng token loại vẫn đếm đúng theo
+    tiền tố. Kiểm đích TRỰC TIẾP theo manifest: từng vế của phép so cạnh đầu (manifest, đích cuối trong ảnh, bản
+    ghi đích trực tiếp là ref thường, đúng remote, đúng tên, đúng OID trong cùng ảnh) đo bằng lời gọi THẲNG
+    `_fx1779_canh_dau` trên ảnh dựng tay, vì qua API các vế ấy bị kiểm đích cuối của A3-1 chặn trước. Các ca gãy,
+    vòng, sai remote và HEAD trực tiếp giả alias giữ nguyên ở t271/t273, lặp lại kèm chốt TRƯỚC discovery ở t278."""
     mod = _nap_cong()
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
         _fx79_hai_alias(s, ghim)
-        rc, anh = _fx_goi(mod, ghim, trace, "K1")
+        _fx_g(s / "R", "update-ref", "refs/remotes/khac/topic/HEAD", o)   # nhánh THƯỜNG hậu tố /HEAD ở remote khác
+        so = {}
+        with _fx79_boc(mod, so, None, None):
+            rc, anh = _fx_goi(mod, ghim, trace, "K1")
+        chot(rc == 0 and _fx79_cau_truc(anh, "K1", 2),
+             f"ca sạch hai remote phải ĐẠT, giữ ĐÚNG bốn cặp cấp đỉnh với cặp CUỐI chua_chung_nhan: rc={rc} {anh!r}")
+        mong = [x[1:] for x in _fx_oracle(o)]       # oracle viết tay của fixture gốc + hai bản ghi của remote `khac`
+        mong[2:2] = [("refs/remotes/khac/HEAD", o, "symref", "alias", "cuc_bo", None, "refs/remotes/khac/master")]
+        mong[4:4] = [("refs/remotes/khac/topic/HEAD", o, "thuong", "tracking_remote_khac", "cuc_bo", None, None)]
         oc = dict(anh)["occurrence"]
-        thuong = {x[1]: (x[2], x[3]) for x in oc if x[5] == "cuc_bo" and x[3] == "thuong"}
-        vai = {x[1]: x[4] for x in oc}
-        chot(rc == 0 and _fx_f08(anh)
-             and all(thuong.get(dich) == (o, "thuong")      # đích trực tiếp: ref THƯỜNG, đúng OID, cùng ảnh
-                     and dich.startswith(f"refs/remotes/{rm}/") and vai[alias] == "alias"
-                     for rm, alias, dich in (("origin", "refs/remotes/origin/HEAD", "refs/remotes/origin/master"),
-                                             ("khac", "refs/remotes/khac/HEAD", "refs/remotes/khac/master")))
-             and vai["refs/remotes/origin/topic/HEAD"] == "tracking_stale"
-             and dict(dict(anh)["bang_chung"])["so_canh"] == 2 and _fx_so_buoc(trace, "K1", "canh") == 2,
-             f"từng ref thường và cạnh đầu phải ghi đủ cho CẢ hai remote, topic/HEAD giữ nguyên là ref thường và "
-             f"KHÔNG tốn lệnh cạnh: rc={rc} canh={_fx_so_buoc(trace, 'K1', 'canh')} {anh!r}")
+        chot([x[0] for x in oc] == list(range(11)) and [x[1:] for x in oc] == mong,
+             f"từng ref thường và cạnh đầu của alias phải ghi đủ cho CẢ hai remote, topic/HEAD ở hai remote giữ "
+             f"nguyên là ref thường: {oc!r}")
+        chot(_fx_dem(trace, "K1") == (1, 2, 1, 4) and list(so) == ["K1.local", "K1.canh.0", "K1.canh.1", "K1.bare"]
+             and [_fx_argv(trace, "K1", f"canh.{i}")[-1] for i in (0, 1)]
+             == ["refs/remotes/khac/HEAD", "refs/remotes/origin/HEAD"],
+             f"sau khóa KHÔNG lookup lại tên và topic/HEAD KHÔNG tốn lệnh cạnh: bước (local, canh, bare, tổng)="
+             f"{_fx_dem(trace, 'K1')} lệnh={list(so)}")
+        rc2, a2 = _fx_goi(mod, ghim, trace, "canh")     # tên lượt TRÙNG token loại: đếm theo đúng tiền tố lượt
+        chot(rc2 == 0 and _fx79_cau_truc(a2, "canh", 2) and a2[:2] == anh[:2]
+             and _fx_dem(trace, "canh") == (1, 2, 1, 4) and _fx_dem(trace, "K1") == (1, 2, 1, 4),
+             f"lượt tên 'canh' phải đếm đúng theo tiền tố lượt: rc={rc2} bước={_fx_dem(trace, 'canh')} {a2!r}")
+    # Từng VẾ của phép so cạnh đầu, gọi THẲNG `_fx1779_canh_dau` trên ảnh dựng tay; hàng đầu là ảnh ĐÚNG (trả 1 lệnh).
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        q, a, d = _fx_q(s / "R", o), "refs/remotes/origin/HEAD", "refs/remotes/origin/master"
+        k, h, st = "refs/remotes/khac/master", "refs/heads/master", "refs/remotes/origin/stale"
+        for i, (ten, that, mong, bg, cuoi, manh) in enumerate((
+                ("ảnh đúng", d, d, ((a, o, d), (d, o, "")), d, None),
+                ("manifest lệch cạnh đọc được", d, st, ((a, o, d), (d, o, "")), d, "cạnh đầu của alias"),
+                ("đích cuối trong ảnh lệch cạnh đọc được", d, d, ((a, o, d), (d, o, "")), st, "cạnh đầu của alias"),
+                ("mất bản ghi đích trực tiếp", d, d, ((a, o, d),), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp là symref", d, d, ((a, o, d), (d, o, st)), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp lệch OID", d, d, ((a, o, d), (d, q, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("mất bản ghi của chính alias", d, d, ((d, o, ""),), d, "ĐÍCH TRỰC TIẾP"),
+                ("trùng bản ghi đích trực tiếp", d, d, ((a, o, d), (d, o, ""), (d, o, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("trùng bản ghi của chính alias", d, d, ((a, o, d), (a, o, d), (d, o, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp sai remote", k, k, ((a, o, k), (k, o, "")), k, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp ngoài refs/remotes", h, h, ((a, o, h), (h, o, "")), h, "ĐÍCH TRỰC TIẾP"))):
+            _fx_g(s / "R", "symbolic-ref", a, that)
+            ghim["alias_cho_phep"] = {a: mong}
+            try:
+                kq = _ma_chan(mod, mod._fx1779_canh_dau, ghim, str(trace), f"U{i}", bg, {a: cuoi})
+            except LookupError as e:        # vế bị bỏ làm L vấp chỉ số: vẫn phải ĐỎ kèm đúng tên vế
+                kq = (type(e).__name__, str(e))
+            chot((kq == (0, 1) if manh is None else kq[0] == 12 and manh in str(kq[1]))
+                 and _fx_dem(trace, f"U{i}") == (0, 1, 0, 1),
+                 f"vế {ten!r} của phép so cạnh đầu: mong {'1 lệnh cạnh' if manh is None else '12 chứa ' + repr(manh)} "
+                 f"sau ĐÚNG một lệnh cạnh, thấy {kq!r} bước={_fx_dem(trace, f'U{i}')}")
     with San() as s0:
         m = _fx_db(s0, mod, *_fx79_neo_sau_khoa(), "k79")
         with San() as s:
             ghim, o, trace = _fx_san(s, m)
             rc, kq = _fx_goi(m, ghim, trace, "K2")
-            chot(_fx_so_buoc(trace, "K2", "canh") == 2 or rc != 0,
-                 f"đột biến ĐỌC CẠNH SAU KHÓA phải lộ lệnh cạnh thừa: canh={_fx_so_buoc(trace, 'K2', 'canh')} "
-                 f"local={_fx_so_buoc(trace, 'K2', 'local')} rc={rc} {kq!r}")
+            chot(rc == 0 and _fx_dem(trace, "K2") == (1, 1, 1, 4),
+                 f"đột biến ĐỌC CẠNH SAU KHÓA dưới nhãn ngoài ba loại phải lộ ở TỔNG (loại vẫn 1, 1, 1): bước "
+                 f"(local, canh, bare, tổng)={_fx_dem(trace, 'K2')} rc={rc} {kq!r}")
 
 
 def _fx_nguon_nen():

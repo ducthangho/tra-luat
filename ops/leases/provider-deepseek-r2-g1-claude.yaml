@@ -92,3 +92,4 @@ uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
 land_obligations:
 - nang_tran đã khai (đặc tả r2 §5); merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+da_bi_thay_the: claude-base-url-danh-tinh-r1-g1-claude

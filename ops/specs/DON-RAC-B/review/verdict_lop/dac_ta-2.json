@@ -1,0 +1,232 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-B",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "95f05ec0186241bbd1b953f007430da36f015e278369273be218a604b2d552a0",
+ "luc": "2026-12-18T15:31:47Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "muc": "P0"
+  },
+  {
+   "id": "F05",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "muc": "P1"
+  },
+  {
+   "id": "F07",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "muc": "P1"
+  },
+  {
+   "id": "F08",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "muc": "P1"
+  },
+  {
+   "id": "F10",
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "muc": "P1"
+  },
+  {
+   "id": "F11",
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "muc": "P2"
+  },
+  {
+   "id": "F12",
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "muc": "P2"
+  },
+  {
+   "id": "F13",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "muc": "P2"
+  },
+  {
+   "id": "F14",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "muc": "P1"
+  },
+  {
+   "id": "F15",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "muc": "P0"
+  },
+  {
+   "id": "F16",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "muc": "P1"
+  },
+  {
+   "id": "F17",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "muc": "P1"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "finding_ids": [
+    "F01",
+    "F15"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P0"
+  },
+  {
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "finding_ids": [
+    "F05",
+    "F14"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "finding_ids": [
+    "F07",
+    "F16"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "finding_ids": [
+    "F08",
+    "F17"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "finding_ids": [
+    "F10"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "finding_ids": [
+    "F11"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "finding_ids": [
+    "F12"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "finding_ids": [
+    "F13"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "hop-dong-tai-su-dung-lease-thieu",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "packet-chua-duoc-chung-minh",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "d7-tu-noi-dieu-kien-giu",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "neo-commit-bi-xoa-cung-clone",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "mau-ci-thieu-phan-chung",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "hop-dong-tai-su-dung-lease-thieu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "packet-chua-duoc-chung-minh",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F04",
+   "class_slug": "d7-tu-noi-dieu-kien-giu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F06",
+   "class_slug": "neo-commit-bi-xoa-cung-clone",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F07",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F08",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F09",
+   "class_slug": "mau-ci-thieu-phan-chung",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot2/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  }
+ ]
+}

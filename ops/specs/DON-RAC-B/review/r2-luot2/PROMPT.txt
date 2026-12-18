@@ -1,0 +1,26 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho đặc tả packet DON-RAC-B r2 (Issue #1509, Mission #1506) của kho tra-luat. Đây là lượt review đặc tả THỨ 2 của packet này.
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-b-l2, đã checkout đúng commit 310ac5d2ff0e5f260624c6f1dcbb021f5c252e49. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-b-l2. Mọi tệp bạn viết (script, kho giả, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-b-l2.
+Remote 'origin' của bản sao là gương bare offline: refs/heads/* = ảnh chụp các nhánh máy chủ GitHub 18-12-2026, kèm mọi tag; 'git ls-remote' và
+'python ops/lease_publish.py ai-dang-giu <đường dẫn>' chạy được. Không có mạng tới GitHub.
+
+Đối tượng: ops/specs/wp1509-r2.md. Luật nguồn của nó: đặc tả A r2 'ops/specs/wp1507-r2.md' trên nhánh origin/ops/wp1507-r2-spec (git show origin/ops/wp1507-r2-spec:ops/specs/wp1507-r2.md), §3 D1–D13.
+Lượt 1 (Codex, trên r1 'git show 1e5ffcb:ops/specs/wp1509-r1.md'): verdict ở /tmp/claude-0/s/998420149264/scratchpad/B-VERDICT-l1.md, request_changes, chín lớp F01–F09.
+Đọc thêm: ops/lease_publish.py (_quet_lease_toan_kho, _phan_loai_lease, _bia_mo_doi_xung, ai-dang-giu), .claude/dev/packet_loop.py (cmd_kiem_dong_wp),
+.claude/dev/ci_dang_ky_test.py (MOI, bang_chung_xanh, chay_moi), ops/land_evidence_nguon_test.py (TinHieuChotCa, khuôn đột biến),
+docs/PROTOCOL_DA_PHIEN.md (§8, §8.2, §12), docs/adr/0053, 0060 (M9), 0067, 0068, 0069, .claude/skills/soan-spec/SKILL.md (L1–L7, mục 4).
+
+Áp ADR-0060 và ADR-0068 của repo này. Mỗi finding một class_slug ổn định (lớp cũ còn lỗi thì giữ đúng slug cũ); quét cả lớp trước khi báo; luôn kèm bảng lớp.
+Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở.
+Mục ĐỐI CHIẾU LƯỢT TRƯỚC: xếp TỪNG finding F01–F09 của lượt 1 vào đúng một nhãn CHƯA VÁ, VÁ HỜ, VÁ SINH LỖI MỚI, ĐÃ VÁ THẬT, kèm bằng chứng TỰ ĐO
+(ví dụ: dựng kho git giả trong /tmp/claude-0/s/998420149264/scratchpad/out-b-l2 để chứng minh một chốt của đặc tả đủ hay thiếu; gọi thật _bia_mo_doi_xung, _quet_lease_toan_kho, bang_chung_xanh với fixture).
+
+Bắt buộc, mỗi mục kèm lệnh + output thật bạn chạy:
+1. Đo lại mọi con số và trích dẫn mã của §1 (hàm, giá trị trả, dòng 77 của ci_dang_ky_test.py, các nhánh D1–D4 của cmd_kiem_dong_wp).
+2. Đối chiếu từng H với luật nguồn A r2 D3–D10, D13: chỗ nào lỏng hơn, chặt hơn, hay thiếu.
+3. Tấn công: kịch bản cụ thể làm công cụ xoá nhánh còn cần, làm commit không tra được, đóng nhầm PR, gỡ thư mục mất dữ liệu, chạy khô mà vẫn ghi,
+   hay làm cổng kiem-dong-wp chặn sai (packet cũ) hoặc thả sai. Với H20 (điều kiện áp theo cây merge_commit có ops/don_rac.py) đặc biệt xét đúng/sai.
+4. Ma trận §6 và N1–N10: tiêu chí nào không thể đỏ, mù với biến thể sai, hay không đo được như viết (L3, L6).
+5. L2 write_set kham nổi mọi hứa hẹn; kích thước so khối nang_tran; L1, L5, L7 (mọi câu hỏi/chờ chủ kho có mã E).
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-b-l2/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp (class_slug | mức | finding ids | tóm tắt); mục ĐỐI CHIẾU LƯỢT TRƯỚC;
+từng finding: id (đánh tiếp từ F10; finding mang sang giữ id cũ), class_slug, mức, vị trí, mô tả, bằng chứng, đề xuất sửa; cuối cùng 'Phép đo đã chạy'. Viết tiếng Việt.

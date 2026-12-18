@@ -1,0 +1,153 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-B",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "bb56ed941197302ff0f3ed187f69aa373048173b9ff93e2e8996ae9196e9b7e4",
+ "luc": "2026-12-18T15:39:07Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-B/review/r2-luot3/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F13",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "muc": "P0"
+  },
+  {
+   "id": "F18",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "muc": "P0"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "finding_ids": [
+    "F13",
+    "F18"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P0"
+  },
+  {
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F07",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F08",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F10",
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F11",
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F12",
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F13",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F14",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F15",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F16",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  },
+  {
+   "finding_id_truoc": "F17",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "lượt 3 ghi F11, F12 dưới slug và mô tả khác lượt 2; phiên điều phối đối chiếu lại theo slug lượt 2 và tự đọc đặc tả @5e54f0a: H6 loại ops/**, H18 có ban_va"
+  }
+ ]
+}

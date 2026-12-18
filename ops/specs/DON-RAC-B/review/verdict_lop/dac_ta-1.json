@@ -1,0 +1,136 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-B",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "a8f5cec6b20cc1726d0ac03ab0c8d2b321b9b5c14d8b6097b3f40f99c8f82ff0",
+ "luc": "2026-11-24T16:07:16Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp1509/review/r1/VERDICT.md @ 16d900f (nhánh ops/wp1509-spec-review)",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "muc": "P1"
+  },
+  {
+   "id": "F02",
+   "class_slug": "hop-dong-tai-su-dung-lease-thieu",
+   "muc": "P2"
+  },
+  {
+   "id": "F03",
+   "class_slug": "packet-chua-duoc-chung-minh",
+   "muc": "P1"
+  },
+  {
+   "id": "F04",
+   "class_slug": "d7-tu-noi-dieu-kien-giu",
+   "muc": "P1"
+  },
+  {
+   "id": "F05",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "muc": "P1"
+  },
+  {
+   "id": "F06",
+   "class_slug": "neo-commit-bi-xoa-cung-clone",
+   "muc": "P1"
+  },
+  {
+   "id": "F07",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "muc": "P2"
+  },
+  {
+   "id": "F08",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "muc": "P2"
+  },
+  {
+   "id": "F09",
+   "class_slug": "mau-ci-thieu-phan-chung",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "lease-bia-mo-dao-nghia",
+   "finding_ids": [
+    "F01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "hop-dong-tai-su-dung-lease-thieu",
+   "finding_ids": [
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "packet-chua-duoc-chung-minh",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "d7-tu-noi-dieu-kien-giu",
+   "finding_ids": [
+    "F04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "finding_ids": [
+    "F05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "neo-commit-bi-xoa-cung-clone",
+   "finding_ids": [
+    "F06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "finding_ids": [
+    "F07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "finding_ids": [
+    "F08"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "mau-ci-thieu-phan-chung",
+   "finding_ids": [
+    "F09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

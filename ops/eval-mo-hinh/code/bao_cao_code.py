@@ -68,6 +68,18 @@ def main():
         print("\nLoại khỏi bảng:")
         for ten, ly_do in bo:
             print(f"- {ten}: {ly_do}")
+    print(GHI_CHU)
+
+
+GHI_CHU = """
+Ghi chú (đọc lý do từng ca trượt, 18-12-2026):
+- kv1687_thieu_tep (Opus, V4-Pro): thiếu đối số TEP trả rc=2 của argparse thay vì 12. Vùng biên — đặc tả nói "ca sai đòi
+  rc=12" nhưng không nêu riêng ca thiếu đối số.
+- kv1687_reviewer_rong (V4-Pro): nhận verdict có reviewer rỗng (rc=0, phải 12) — thiếu một luật kiểm hợp lệ.
+- moc_dot_bien_phai_khop_DUNG_MOT_CHO (Sonnet, hồi quy): mã mới thêm một chỗ khớp chuỗi ("findings", , làm mốc đột
+  biến pl_f01_bo_findings có sẵn khớp 2 chỗ — đột biến có thể sửa nhầm chỗ và mất răng.
+- Nhật ký proxy lọc (ket_noi_proxy_loc.jsonl): mọi kết nối của agent DeepSeek chỉ tới api.deepseek.com.
+"""
 
 
 if __name__ == "__main__":

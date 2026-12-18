@@ -88,7 +88,9 @@ def main():
         m, script = nap_test(cfg["merge"], a.ung_vien, tmp, "an")
         if cfg["bo_chu"]:
             m._doi_ly_do = lambda expect, rc, err, _phai, msg: m._doi(expect, rc, err, msg)
-            m._txt = lambda _o: "kiem-verdict HỢP LỆ"
+            # Thêm (không thay) dòng HỢP LỆ: thay hẳn `_txt` từng che stderr thật trong thông báo trượt.
+            _txt_goc = m._txt
+            m._txt = lambda o: _txt_goc(o) + "\nkiem-verdict HỢP LỆ"
         ca_moi = [(t, f) for t, f in m.CASES if t.startswith(cfg["tien_to"])]
         ket = chay_ca(m, script, tmp, ca_moi)
         dat = [t for t, _ in ca_moi if ket[t] is None]

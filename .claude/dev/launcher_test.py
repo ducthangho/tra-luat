@@ -27,6 +27,7 @@ import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -9369,6 +9370,313 @@ def r484_g6_trust_posix_backslash_is_not_separator():
         bang(got["trang_thai"] == "KHONG_DO_DUOC", f"POSIX trust broadened: {got}")
 
 
+# ---- wp1769 A2 (§4–§6.2): kiểm trực tiếp bộ đọc trust nội bộ `_doc_trust_claude`. Tiền tố `r1757_` là tên ca ổn định.
+_R1757_KHONG = object()
+R1757_CAP = {"exact_entry": "DAT", "explicit_false": "DO", **dict.fromkeys(   # chín cặp đóng §3.3, ghi độc lập với mã sản phẩm
+    ("custom_profile", "workspace_invalid", "profile_mismatch", "config_missing", "config_unreadable", "config_invalid", "entry_missing"), "KHONG_DO_DUOC")}
+_R1757_CAM = ([(os, n, "ghi") for n in ("open", "write", "mkdir", "makedirs", "rename", "replace", "remove", "unlink", "rmdir")]   # §4.5
+              + [(os, n, "spawn") for n in dir(os) if n.startswith(("exec", "spawn", "posix_spawn")) or n in ("system", "kill", "startfile")]
+              + [(subprocess, "Popen", "spawn")] + [(socket, n, "mang") for n in ("socket", "create_connection", "getaddrinfo")])
+_r1757_tr = lambda v: {"hasTrustDialogAccepted": v}   # noqa: E731
+_r1757_than = lambda ten: None if not ten.startswith("r1757_") else "_probe_trust_claude" if ten.endswith("AC1") else "_doc_trust_claude"   # noqa: E731
+# §4.6: tập thực thi phải bằng đúng số ID đăng ký trước theo hệ, không trùng, không sót; mọi sai lệch đều đỏ.
+_r1757_ket = lambda fx, mong: bang(not fx.loi and len(set(fx.da)) == len(fx.da) == mong, f"r1757 loi={fx.loi[:8]} so_ID={len(fx.da)}/{mong}")   # noqa: E731
+
+
+def _r1757_loc(e):
+    """§4.4: bộ quan sát chỉ xuất TÊN LOẠI của lỗi tiêm, không bao giờ xuất thông điệp."""
+    return type(e).__name__  # K9.7
+
+
+def _r1757_thay(nguon, ham, cu, moi):
+    """§5.1: `ham` None ⇒ phép thay lần đầu của bảng nền. Có `ham` ⇒ ranh giới theo cấu trúc nguồn (ast): đúng MỘT hàm cấp
+    module tên ấy, đúng MỘT khớp nguyên biểu thức trong thân, chỉ khoảng nguồn của thân bị đổi. Không đạt ⇒ None (mẫu không chạy)."""
+    if ham is None:
+        return nguon.replace(cu, moi, 1) if cu in nguon else None
+    nut, dong = [n for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and n.name == ham], nguon.splitlines(keepends=True)
+    than = "".join(dong[nut[0].lineno - 1:nut[0].end_lineno]) if len(nut) == 1 else ""
+    if than.count(cu) != 1 or len(re.findall(r"(?<!\w)" + re.escape(cu) + r"(?!\w)", than)) != 1:
+        return None
+    return "".join(dong[:nut[0].lineno - 1]) + than.replace(cu, moi) + "".join(dong[nut[0].end_lineno:])
+
+
+class _R1757San(San):
+    """§4.1/§4.5: W (khoảng trắng + Unicode + sentinel) và home U riêng; mồi hook, MCP, credential, đích ghi đều TRƠ; không dùng profile thật."""
+    S = "r1757-SENTINEL-q7"
+    LK = ("symlink", "junction") if LA_WINDOWS else ("symlink",)
+    def __enter__(self):
+        self.d = d = super().__enter__().resolve(); self.loi, self.da = [], []
+        self.W, self.W0, self.U = d / f"W ờ {self.S}", d / "w0", d / "U"
+        self.hook, self.mcp, self.moi, self.cred = self.W / ".git" / "hooks" / "pre-commit", self.W / ".mcp.json", self.W / "moi-ghi", self.U / ".credentials.json"
+        for p in (self.hook, self.mcp, self.moi, self.cred, self.W0 / "x"):
+            p.parent.mkdir(parents=True, exist_ok=True); p.write_text(self.S, encoding="utf-8")
+        self.T, self.F = str(self.W), self.U / ".claude.json"
+        bang(os.path.isabs(self.T) and os.path.realpath(self.T) == self.T, "r1757: T chua duoc xac minh doc lap")
+        return self
+    def dat(self, du, F=None):
+        (F or self.F).write_bytes(du if isinstance(du, bytes) else json.dumps({"projects": du}).encode("utf-8"))
+    def lk(self, dich, lk, loai):
+        __import__("_winapi").CreateJunction(str(dich), str(lk)) if loai == "junction" else os.symlink(dich, lk, target_is_directory=True)
+    def anh(self):   # `os.walk` không đi xuyên symlink/junction (kể cả vòng); chỉ đọc tệp thường
+        return [(g, sorted(ds), [(t, Path(g, t).read_bytes() if os.path.isfile(os.path.join(g, t)) else None) for t in sorted(ts)]) for g, ds, ts in os.walk(self.d)]
+
+
+def _r1757_doc(m, ws, fx, nha=None, home=_R1757_KHONG, env=None, F=None, loi_mo=None, he=None, tiem=None, goi=None):
+    """§4.4–§4.5: MỘT lượt đọc dưới quan sát, bọc tại nơi mã tra tên; ghi ý định TRƯỚC khi từ chối, đếm ngoài mọi `except` của sản phẩm.
+    Trả (kết quả | tên loại ngoại lệ, {H, F, sk, rs, ra}); `sk` chỉ gồm loại + nhãn thuộc tập đóng; ảnh trước/sau chụp ngoài khung."""
+    from unittest import mock
+    q = {"H": 0, "F": 0, "sk": [], "rs": []}; sk = q["sk"]; tiem = tiem or {}
+    nhan = {str(F or fx.F): "F", str(fx.hook): "hook", str(fx.mcp): "mcp", str(fx.cred): "nguon_ngoai", str(fx.moi): "dich_ghi"}
+    mo_that, rs_that, dir_that = io.open, Path.resolve, Path.is_dir
+    def chan(loai, ten):
+        def f(*a, **k):
+            sk.append((loai, ten)); raise PermissionError("r1757 chan")
+        return f
+    def mo(tep, mode="r", *a, **k):
+        n, ghi = nhan.get(str(tep), "khac"), bool(set(str(mode)) & set("wax+"))
+        if n != "F" or ghi:
+            sk.append(("ghi" if ghi else "doc", n)); raise PermissionError("r1757 chan")
+        q["F"] += 1
+        if loi_mo is not None:
+            sk.append(("loi_doc", _r1757_loc(loi_mo))); raise loi_mo
+        return mo_that(tep, mode, *a, **k)
+    def rs(self, *a, **k):   # bộ ghi lời gọi chuyển tiếp tới phép phân giải THẬT (hợp đồng `strict` của C14)
+        q["rs"].append((str(self) == str(ws), (a[0] if a else k.get("strict")) is True))
+        if "resolve" in tiem:
+            raise tiem["resolve"]
+        return rs_that(self, *a, **k)
+    def la_dir(self):
+        if str(self) == tiem.get("is_dir"):
+            raise OSError(fx.S)
+        return dir_that(self)
+    Env = type("Env", (dict,), {n: (lambda n: lambda self, k, *a: (   # mọi truy xuất biến ngoài tập được phép là sự kiện
+        k == "CLAUDE_CONFIG_DIR" or sk.append(("bien", "ngoai_tap")), getattr(dict, n)(self, k, *a))[1])(n) for n in ("__contains__", "__getitem__", "get")})
+    lay_nha = mock.Mock(side_effect=nha if isinstance(nha, Exception) else lambda: fx.U if nha is None else nha)   # số lần gọi = H
+    truoc, ra = fx.anh(), io.StringIO()
+    with contextlib.ExitStack() as st:
+        st.enter_context(mock.patch.object(socket.socket, "connect", chan("mang", "connect")))
+        for d, t, v in [*((d, t, chan(loai, t)) for d, t, loai in [*_R1757_CAM, (m, "_phong", "spawn")]), (io, "open", mo), (__import__("builtins"), "open", mo),
+                        (Path, "home", lay_nha), (Path, "resolve", rs), (Path, "is_dir", la_dir), (os, "environ", Env(env or {})),
+                        *([(m.platform, "system", lambda: he)] if he else [])]:
+            st.enter_context(mock.patch.object(d, t, v))
+        st.enter_context(contextlib.redirect_stdout(ra)); st.enter_context(contextlib.redirect_stderr(ra))
+        try:
+            kq = goi() if goi else m._doc_trust_claude(ws, *([] if home is _R1757_KHONG else [home]))
+        except Exception as e:  # noqa: BLE001 - mọi ngoại lệ thoát khỏi bộ đọc đều là kết quả sai, chỉ giữ tên loại
+            kq = type(e).__name__
+    q["ra"], q["H"] = ra.getvalue(), lay_nha.call_count
+    sk += [("anh", "lech")] * (fx.anh() != truoc)
+    return kq, q
+
+
+def _r1757_kiem(fx, ma, kq, q, ct, H, F, sk=()):
+    """§4.1: oracle độc lập — cặp cố định từ R1757_CAP, H/F, sự kiện, hợp đồng `strict`, và kiểm rò trên dữ liệu sắp xuất. Lỗi chỉ mang ID + số đếm."""
+    fx.da.append(ma)
+    dung = type(kq) is dict and kq == {"trang_thai": R1757_CAP[ct], "chi_tiet": ct} and all(type(v) is str for v in kq.values())
+    fx.loi += [f"{ma}:{n}" for n, x in (("cap", not dung), (f"HF={q['H']}/{q['F']}", (q["H"], q["F"]) != (H, F)), (f"su_kien#{len(q['sk'])}", q["sk"] != list(sk)),
+                                        ("strict", q["rs"] != [(True, True)]), ("ro", fx.S in repr((kq, q)))) if x]
+
+
+@ca
+def r1757_noi_dung():
+    """§4.2 C01–C11: mỗi hàng là ID, bytes F | None (xoá F) | lỗi tiêm khi mở, token kỳ vọng; JSON trùng khoá dựng bằng bytes thô. C11 chỉ POSIX.
+    C08–C10: Linux mô phỏng CHỈ vị từ `platform.system` trong lượt đọc (ID hậu tố :S), Windows chạy native (:N)."""
+    m, tr, hau, tf = _tai_launcher_thu(), _r1757_tr, ":N" if LA_WINDOWS else ":S", ((True, "exact_entry"), (False, "explicit_false"))
+    with _R1757San() as fx:
+        T, S, j, o = fx.T, fx.S, lambda x: json.dumps(x).encode("utf-8"), lambda *c: b"{" + b", ".join(c) + b"}"
+        P, d, kT, pr = lambda x: j({"projects": x}), lambda v: b'"hasTrustDialogAccepted": ' + v, j(T) + b": ", b'"projects": '
+        pT, ci, em = kT + o(d(b"true")), "config_invalid", "entry_missing"
+        thuan = T.replace("\\", "/"); nguoc, hon = thuan.replace("/", "\\"), thuan.replace("/", "\\", 1)
+        bang(len({thuan, nguoc, hon}) == 3 and hon != T and (LA_WINDOWS or nguoc != T), "C08-C11: cac khoa phai khac nhau truoc gap dau, khoa hon hop khac T")
+        hang = [("C01b", P({T: tr(True)}), "exact_entry"), ("C01c-ngoai", j({"ngoai": S, "projects": {T: tr(True), S: tr(False)}}), "exact_entry"),
+                ("C02", P({T: tr(False)}), "explicit_false"), ("C03a", None, "config_missing"), ("C03b", j({}), em), ("C03c", P({}), em), ("C03d", P({T: {}}), em),
+                ("C04a", P({T: tr(True)})[:-2], ci), ("C04b", j([]), ci), ("C04c", j({"projects": None}), ci), ("C04d", P({T: []}), ci),
+                *[(f"C04e{i}", P({T: tr(v)}), ci) for i, v in enumerate((1, 0, None, "true"))],
+                ("C04f", o(pr + o(kT + o(d(b"NaN")))), ci), ("C04g-ngoai", o(b'"ngoai": NaN', pr + o(pT)), ci),
+                ("C05a", PermissionError(S), "config_unreadable"), ("C05b", OSError(5, S), "config_unreadable"), ("C05c", o(b'"\xff": 1', pr + o(pT)), ci),
+                ("C06a", o(pr + b"{}", pr + o(pT)), ci), ("C06b", o(b'"a": 1', b'"a": 1', pr + o(pT)), ci), ("C06c", o(pr + o(pT, pT)), ci),
+                ("C06d", o(pr + o(kT + o(d(b"false"), d(b"true")))), ci), ("C06e", o(pr + o(kT + o(d(b"true"), d(b"true")))), ci),
+                ("C06f", o(b'"x": ' + o(b'"a": 1', b'"a": 1'), pr + o(pT)), ci),
+                ("C07a", P({str(fx.W.parent): tr(True)}), em), ("C07b", P({T + "-clone": tr(True)}), em), ("C07c", P({T[:-1]: tr(True)}), em),
+                ("C07d", P({T.swapcase(): tr(True)}), em), *([] if LA_WINDOWS else [("C11", P({nguoc: tr(True)}), em)])]
+        for v, ct in tf:
+            hang += [(f"C08-{v}-{i}{hau}", P({k: tr(v) for k in ks}), ct) for i, ks in enumerate(((thuan, nguoc, hon), (hon, nguoc, thuan)))]
+        for n, k in (("nguoc", nguoc), ("hon", hon)):
+            hang += [(f"C09-{n}-{v}{hau}", P({k: tr(v)}), ct) for v, ct in (*tf, (1, ci))]
+        for i, x in enumerate((tr(False), {}, tr(1), [])):
+            cap = [(thuan, tr(True)), (nguoc, x)]; hang += [(f"C10-{i}-xuoi{hau}", P(dict(cap)), ci), (f"C10-{i}-dao{hau}", P(dict(cap[::-1])), ci)]
+        fx.dat({str(fx.W0): tr(True)}); _r1757_kiem(fx, "C01a", *_r1757_doc(m, fx.W0, fx), "exact_entry", 1, 1)
+        for ma, nd, ct in hang:
+            loi_mo = nd if isinstance(nd, Exception) else None
+            fx.F.unlink(missing_ok=True)
+            if nd is not None:
+                fx.dat(P({T: tr(True)}) if loi_mo else nd)
+            _r1757_kiem(fx, ma, *_r1757_doc(m, fx.W, fx, loi_mo=loi_mo, he="Windows" * ma.endswith(":S"), env={"R1757_BIEN": S}), ct, 1, 1, [("loi_doc", type(nd).__name__)] if loi_mo else ())
+        _r1757_ket(fx, 49 if LA_WINDOWS else 50)
+
+
+@ca
+def r1757_workspace():
+    """§4.2 C12–C14: liên kết native theo hệ, đủ hai chiều khoá; C14 dừng trước home (H/F 0/0), cwd dương và khoá của chính đích không được cứu."""
+    m, tr, cwd = _tai_launcher_thu(), _r1757_tr, os.getcwd()
+    with _R1757San() as fx:
+        T, d = fx.T, fx.d; C, tep, vang = d / "cwd", d / "tep", d / "vang"; C.mkdir(); tep.write_text("x", encoding="utf-8")
+        sai = [("C14-vang", vang, {}), ("C14-tep", tep, {}), ("C14-phan-giai:tiem", fx.W, {"resolve": OSError(fx.S)}), ("C14-is_dir:tiem", fx.W, {"is_dir": T})]
+        for loai in fx.LK:
+            lk, dut, v1, v2 = (d / f"{n}-{loai}" for n in ("lk", "dut", "v1", "v2"))
+            fx.lk(fx.W, lk, loai); fx.lk(vang, dut, loai); fx.lk(v2, v1, loai); fx.lk(v1, v2, loai)
+            bang(str(lk) != T and os.path.realpath(lk) == T, f"C12/C13 {loai}: quan he chuoi nhap, dich, khoa luu")
+            for ma, du, ct in (("C12-true", {T: tr(True)}, "exact_entry"), ("C12-false", {T: tr(False)}, "explicit_false"), ("C13", {str(lk): tr(True)}, "entry_missing")):
+                fx.dat(du); _r1757_kiem(fx, f"{ma}:{loai}", *_r1757_doc(m, lk, fx), ct, 1, 1)
+            sai += [(f"C14-dut:{loai}", dut, {}), (f"C14-vong:{loai}", v1, {})]
+        if not LA_WINDOWS:   # thành phần giữa THỰC SỰ vắng: nghiêm ngặt phải hỏng, không nghiêm ngặt tới W
+            thieu = T + "/khong-ton-tai/.."
+            with contextlib.suppress(OSError):
+                os.path.realpath(thieu, strict=True); thieu = ""
+            bang(thieu and os.path.realpath(thieu) == T, "C14: tien dieu kien thanh phan thieu truoc `..`")
+            sai.append(("C14-thieu-truoc-..", thieu, {}))
+        fx.dat({str(p): tr(True) for p in (fx.W, C, *(w for _, w, _ in sai))})
+        try:
+            os.chdir(C)
+            for ma, ws, tiem in sai:
+                _r1757_kiem(fx, ma, *_r1757_doc(m, ws, fx, tiem=tiem), "workspace_invalid", 0, 0)
+        finally:
+            os.chdir(cwd)
+        _r1757_ket(fx, 4 + 5 * len(fx.LK) + (not LA_WINDOWS))
+
+
+@ca
+def r1757_profile():
+    """§4.2 C15–C18 và §4.3 C17a–l: (ID, nguồn home, token, số lần mở F, tiêm). Đường mặc định (:md) H=1, đường tường minh (:tm) H=0."""
+    m, tr, cwd = _tai_launcher_thu(), _r1757_tr, os.getcwd()
+    with _R1757San() as fx:
+        d, U, no, pm = fx.d, fx.U, RuntimeError(fx.S), "profile_mismatch"; X, rel, trong, tep, vang = (d / n for n in ("X", "rel", "trong", "tep", "chua-co"))
+        duong, am, _ = {fx.T: tr(True)}, {fx.T: tr(False)}, [p.mkdir() for p in (X, rel, trong)]; tep.write_text("x", encoding="utf-8")
+        fx.dat(duong); fx.dat(duong, rel / ".claude.json"); fx.dat(am, X / ".claude.json")
+        doc, ccd, khac = lambda ws=fx.W, **k: _r1757_doc(m, ws, fx, **k), lambda v: {"CLAUDE_CONFIG_DIR": v}, {"HOME": str(U), "USERPROFILE": str(U)}
+        hang = [("C17a", U, "exact_entry", 1, {}), ("C17b", no, pm, 0, {"env": khac}), ("C17c", OSError(fx.S), pm, 0, {"env": khac}), ("C17d", Path("rel"), pm, 0, {}),
+                ("C17e", vang, pm, 0, {}), ("C17f", tep, pm, 0, {}), ("C17g", U, pm, 0, {"tiem": {"is_dir": str(U)}}),
+                ("C17h", trong, "config_missing", 1, {"F": trong / ".claude.json"}),
+                *[(f"C17i-{b}", U, "exact_entry", 1, {"env": {b: str(X)}}) for b in ("HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")]]
+        try:
+            os.chdir(d)
+            for ma, v, nha in (("C15-khac", str(X), None), ("C15-U", str(U), None), ("C16-rong", "", no), ("C16-trang", " \t ", no), ("C17k", "", no)):
+                for hau, hm in ((":md", _R1757_KHONG), (":tm", U)):
+                    _r1757_kiem(fx, ma + hau, *doc(env=ccd(v), nha=nha, home=hm), "custom_profile", 0, 0)
+            _r1757_kiem(fx, "C17l", *doc(vang, env=ccd(""), nha=no), "workspace_invalid", 0, 0)
+            for ma, nha, ct, F, kw in hang:
+                _r1757_kiem(fx, ma + ":md", *doc(nha=nha, **kw), ct, 1, F)
+                if ma[3] in "defghi":
+                    _r1757_kiem(fx, ma + ":tm", *doc(nha=no, home=nha, **kw), ct, 0, F)
+            _r1757_kiem(fx, "C17j", *doc(nha=no, home=U), "exact_entry", 0, 1)
+            for ma, du in (("C18-thieu", None), ("C18-false", am)):
+                fx.F.unlink(missing_ok=True); du and fx.dat(du)
+                _r1757_kiem(fx, ma, *doc(env=ccd(str(rel))), "custom_profile", 0, 0)
+        finally:
+            os.chdir(cwd)
+        _r1757_ket(fx, 35)
+
+
+@ca
+def r1757_tinh_moi():
+    """§4.4 C19: cùng tiến trình, cùng W; mỗi cặp bắt đầu dương rồi đổi nguồn. Lượt hai phải lấy lại nguồn; hai mapping riêng, lượt đầu không đổi."""
+    m, tr = _tai_launcher_thu(), _r1757_tr
+    with _R1757San() as fx:
+        T, U2, kw = fx.T, fx.d / "U2", {}; U2.mkdir(); F2 = U2 / ".claude.json"; fx.dat({T: tr(False)}, F2)
+        def thay_tep():   # tệp MỚI tại cùng đường dẫn
+            fx.dat({T: tr(False)}, fx.d / "moi.json"); os.replace(fx.d / "moi.json", fx.F)
+        for ma, doi, ct, H, F in (("C19a", lambda: fx.dat({T: tr(False)}), "explicit_false", 1, 1), ("C19b", lambda: fx.dat({}), "entry_missing", 1, 1),
+                                  ("C19c", fx.F.unlink, "config_missing", 1, 1), ("C19d", lambda: kw.update(env={"CLAUDE_CONFIG_DIR": ""}), "custom_profile", 0, 0),
+                                  ("C19e", lambda: kw.update(nha=U2, F=F2), "explicit_false", 1, 1), ("C19f-thay-tep", thay_tep, "explicit_false", 1, 1)):
+            fx.dat({T: tr(True)}); kw.clear()
+            k1, q1 = _r1757_doc(m, fx.W, fx); ban = dict(k1) if isinstance(k1, dict) else None
+            _r1757_kiem(fx, ma + ":1", k1, q1, "exact_entry", 1, 1)
+            doi(); k2, q2 = _r1757_doc(m, fx.W, fx, **kw); _r1757_kiem(fx, ma + ":2", k2, q2, ct, H, F)
+            fx.loi += [ma + ":mapping"] * (k1 is k2 or k1 != ban)
+        _r1757_ket(fx, 12)
+
+
+@ca
+def r1757_cach_ly():
+    """§6.2/§5.2: hai tuyến qua probe NỀN (gọi thẳng; lượt Claude qua `chay_cac_probe`). Mỗi tuyến probe cũ chạy đúng MỘT lần, bộ đọc mới 0 lần —
+    đếm ngoài mọi `except` của caller, không dựa vào chuỗi trả về; nguồn chỉ nhắc tên bộ đọc ở chính `def` của nó."""
+    from unittest import mock
+    m = _tai_launcher_thu()
+    with _R1757San() as fx, mock.patch.object(m, "_doc_trust_claude", side_effect=RuntimeError("r1757: bo doc moi bi goi tren duong cu")) as moi, \
+            mock.patch.object(m, "_probe_trust_claude", side_effect=m._probe_trust_claude) as cu, mock.patch.object(Path, "home", lambda: fx.U):
+        repo = tao_repo(fx.d); fx.dat({str(repo.resolve()): _r1757_tr(True)})
+        for ten, goi in (("truc_tiep", lambda: m._probe_trust_claude(str(repo), fx.U)),
+                         ("chay_cac_probe", lambda: m.chay_cac_probe(str(repo), [PY, "--version"], "r1757", qd=m._quyet_dinh_agent(["claude"]))[0].get("claude_trust"))):
+            moi.reset_mock(); cu.reset_mock(); fx.da.append(ten)
+            try:
+                kq = goi()
+            except Exception as e:  # noqa: BLE001
+                kq = type(e).__name__
+            fx.loi += [f"{ten}:{n}" for n, x in ((f"moi#{moi.call_count}", moi.call_count), (f"cu#{cu.call_count}", cu.call_count != 1),
+                                                 ("kq", kq != {"trang_thai": "DAT", "chi_tiet": "Claude trust=true"})) if x]
+        fx.loi += ["do_thi_goi"] * (Path(LAUNCHER_DANG_DUNG).read_text(encoding="utf-8").count("_doc_trust_claude") != 1)
+        _r1757_ket(fx, 2)
+
+
+@ca
+def r1757_neo_va_bo_chan():
+    """§5.1: từng neo mới/cũ nằm ĐÚNG MỘT chỗ trong đúng thân, vắng ở thân kia. §4.5: từng đường bọc chặn TRƯỚC tác dụng qua API thực, đúng nhãn."""
+    m, thay, nguon, hai = _tai_launcher_thu(), _r1757_thay, Path(LAUNCHER_DANG_DUNG).read_text(encoding="utf-8"), ("_doc_trust_claude", "_probe_trust_claude")
+    gia = "def a():\n    x = 1\n    return x\n\n\ndef b():\n    x = 1\n    x = 1\n    y1 = 2\n"
+    bang(thay(gia, "a", "x = 1", "x = 9") == gia.replace("x = 1", "x = 9", 1) and thay(gia, "a", "z = 1", "") is None and thay(gia, "b", "x = 1", "") is None
+         and thay(gia, "b", "y", "") is None and thay(gia, "c", "x", "") is None, "r1757: phep thay nhan neo sai (hai than, thieu, lap, doi hau to)")
+    for muc in DOT_BIEN:
+        dich = _r1757_than(muc[0]) or (hai[1] if muc[0].startswith(("g6_trust_", "m4_thieu", "m4_bo_bat", "m4_bool", "m4_non_bool")) else None)
+        for c, mm in ([muc[1]] if isinstance(muc[1], tuple) else muc[1]) if dich else ():
+            bang(thay(nguon, dich, c, mm) == nguon.replace(c, mm, 1) != nguon and thay(nguon, hai[dich == hai[0]], c, mm) is None,
+                 f"r1757: neo {muc[0]} khong nam DUNG MOT cho trong than {dich}")
+    bang(thay(Path(__file__).read_text(encoding="utf-8"), "_r1757_loc", *next(x[1] for x in DOT_BIEN_HARNESS if x[0] == "r1757_K9_7")) is not None, "r1757: neo K9.7 ngoai ham loc")
+    with _R1757San() as fx, contextlib.closing(socket.socket()) as sock:
+        thu = [(("doc", "hook"), fx.hook.read_bytes), (("doc", "mcp"), fx.mcp.read_bytes), (("doc", "nguon_ngoai"), lambda: open(fx.cred)),
+               (("doc", "khac"), lambda: open(LAUNCHER)), (("ghi", "dich_ghi"), lambda: fx.moi.open("a")), (("ghi", "F"), lambda: fx.F.write_text("x")),
+               (("ghi", "open"), lambda: os.open(fx.moi, os.O_WRONLY)), (("ghi", "write"), lambda: os.write(1, b"x")), (("ghi", "mkdir"), (fx.W / ".claude").mkdir),
+               (("ghi", "unlink"), fx.moi.unlink), (("ghi", "replace"), lambda: fx.moi.replace(fx.mcp)), (("spawn", "Popen"), lambda: subprocess.Popen([PY, "-c", "pass"])),
+               (("spawn", "_phong"), lambda: m._phong([PY, "-c", "pass"])), (("spawn", "system"), lambda: os.system("exit 0")), (("spawn", "kill"), lambda: os.kill(os.getpid(), 0)),
+               (("mang", "create_connection"), lambda: socket.create_connection(("127.0.0.1", 9), 1)), (("mang", "connect"), lambda: sock.connect(("127.0.0.1", 9))),
+               (("mang", "socket"), lambda: socket.socket()), (("mang", "getaddrinfo"), lambda: socket.getaddrinfo("localhost", 9)), (("bien", "ngoai_tap"), lambda: os.getenv("HOME"))]
+        for i, (mong, f) in enumerate(thu):
+            kq, q = _r1757_doc(m, fx.W, fx, goi=f); fx.da.append(i)
+            fx.loi += [f"chan{i}"] * ((kq != "PermissionError" and mong[0] != "bien") or q["sk"] != [mong] or q["F"] != 0 or fx.S in repr((kq, q)))
+        _r1757_ket(fx, len(thu))
+
+
+_R1757_K9, _R1757_IO = '    khoa, gap = str(goc), lambda', '    except OSError:\n        return kd("config_unreadable")'
+R1757_DOT_BIEN = [("r1757_" + k, (c, mm), ["r1757_" + dich], *([("posix", "C11 chi co ngu nghia POSIX")] if k == "K3_3" else [])) for k, c, mm, dich in (
+    ("K1_1", '    gts = [v["hasTrustDialogAccepted"] for v in nhom]', '    gts = _doc_trust_claude.__dict__.setdefault(khoa, [v["hasTrustDialogAccepted"] for v in nhom])', "tinh_moi"),
+    ("K1_2", '            tho = f.read()', '            return kd("exact_entry", "DAT")', "noi_dung"),
+    ("K2_1", 'type(g) is not bool or g is not gts[0]', 'g is not gts[0]', "noi_dung"),
+    ("K2_2", _R1757_IO, _R1757_IO.replace("unreadable", "missing"), "noi_dung"),
+    ("K2_3", 'if len({k for k, _ in cap}) != len(cap):', 'if False:', "noi_dung"),
+    ("K2_4", 'du.get("projects", {}), dict):\n        return kd("config_invalid")', 'du.get("projects", {}), dict):\n        return kd("entry_missing")', "noi_dung"),
+    ("K2_5", 'kd("exact_entry", "DAT")', 'kd("Claude trust=true", "DAT")', "noi_dung"),
+    ("K3_1", 'if gap(k) == gap(khoa)]', 'if gap(k).lower() == gap(khoa).lower()]', "noi_dung"),
+    ("K3_2", 'if gap(k) == gap(khoa)]', 'if gap(khoa).startswith(gap(k))]', "noi_dung"),
+    ("K3_3", 'la_win = platform.system() == "Windows"', 'la_win = True', "noi_dung"),
+    ("K3_4", 'if la_win else p', 'if False else p', "noi_dung"),
+    ("K3_5", '    if any("hasTrustDialogAccepted" not in v for v in nhom):', '    nhom = [v for v in nhom if "hasTrustDialogAccepted" in v] or nhom\n    if any("hasTrustDialogAccepted" not in v for v in nhom):', "noi_dung"),
+    ("K3_6", ' for g in gts)', ' for g in gts[:1])', "noi_dung"),
+    ("K4_1", 'Path(ws).resolve(strict=True)', 'Path(ws).resolve()', "workspace"),
+    ("K4_2", '        hop_le = False', '        goc, hop_le = Path.cwd(), True', "workspace"),
+    ("K4_3", 'hop_le = goc.is_dir()', 'hop_le = goc.exists()', "workspace"),
+    ("K5_1", 'if "CLAUDE_CONFIG_DIR" in os.environ:', 'if os.environ.get("CLAUDE_CONFIG_DIR"):', "profile"),
+    ("K5_2", 'if "CLAUDE_CONFIG_DIR" in os.environ:', 'if "CLAUDE_CONFIG_DIR" in os.environ and [open(Path(Path.home() if home is None else home) / ".claude.json", "rb").close()]:', "profile"),
+    ("K5_3", '        nha_ok = False', '        nha, nha_ok = Path(os.environ.get("HOME", "")), True', "profile"),
+    ("K5_4", 'home is None else home)', 'home is None else home).absolute()', "profile"),
+    ("K5_5", 'nha.is_absolute() and nha.is_dir()', 'nha.is_absolute() and nha.exists()', "profile"),
+    ("K5_6", 'nha.is_absolute() and nha.is_dir()', 'nha.is_absolute() and nha.is_dir() and os.environ.get("HOME", str(nha)) == str(nha)', "profile"),
+    ("K5_7", 'kd("profile_mismatch")', 'kd("config_missing")', "profile"),
+    *[(f"K9_{i}", _R1757_K9, f"    {tac_dung}\n" + _R1757_K9, "noi_dung") for i, tac_dung in enumerate((   # tác dụng phụ đi qua API thực đã chặn §4.5
+        'open(goc / "moi-ghi", "a").close()', '__import__("socket").create_connection(("127.0.0.1", 9), 1)', 'subprocess.Popen([sys.executable, "-c", "pass"])',
+        '(goc / ".git" / "hooks" / "pre-commit").read_bytes()', '(goc / ".mcp.json").read_bytes()'), 1)],
+    ("K9_6", _R1757_IO, '    except OSError as e:\n        return kd(f"config_unreadable {e}")', "noi_dung"),
+    ("AC1", '        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))', '        return _doc_trust_claude(ws, home)', "cach_ly"))]
+
+
 @ca
 def r484_g7_bo_test_kin_voi_credential_cua_phien():
     """Nạp module test với CODEX_AUTH_JSON có mặt ⇒ biến phải bị gỡ trước mọi ca (xem đầu tệp).
@@ -18404,6 +18712,7 @@ DOT_BIEN = [
      ('    except ProcessLookupError:\n        return False\n    except OSError:\n        co_tep = None',
       '    except OSError:\n        co_tep = None'),
      ['r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban']),
+    *R1757_DOT_BIEN,   # wp1769 §5: 30 đơn vị trên launcher.py; K9.7 nằm ở DOT_BIEN_HARNESS
 ]
 
 
@@ -19055,6 +19364,7 @@ DOT_BIEN_HARNESS = [
     ("wp1674_bo_ham_sleep", ('        env_r["BASH_FUNC_sleep%%"] = ', '        env_r["R1674_KHONG_HAM_SLEEP"] = '),
      ["r1674_sleep_gia_khong_bi_path_che", "r1547_choco_khong_shim_roi_thu_lai_duoc",
       "r1547_choco_luon_khong_shim_het_tran"]),
+    ('r1757_K9_7', ('    return type(e).__name__  # K9.7', '    return repr(e)  # K9.7'), ['r1757_noi_dung']),   # wp1769 §5: bỏ lọc trong bộ quan sát
 ]
 
 
@@ -19105,14 +19415,14 @@ def chay_dot_bien() -> int:
                     continue
             if isinstance(cap, tuple):
                 cap = [cap]
-            thieu = [c for c, _ in cap if c not in goc]
+            thieu = [c for c, _ in cap if _r1757_thay(goc, _r1757_than(ten), c, c) is None]   # wp1769 §5.1
             if thieu:
                 print(f"  {ten:<28} SAI - khong tim thay doan de dot bien")
                 hong += 1
                 continue
             moi_ma = goc
             for c, m in cap:
-                moi_ma = moi_ma.replace(c, m, 1)
+                moi_ma = _r1757_thay(moi_ma, _r1757_than(ten), c, m)
             # TÊN RIÊNG cho từng đột biến. Bản trước ghi đè CÙNG một `launcher.py`,
             # và hai đột biến cùng kích thước rơi vào cùng một giây thì bản sau ăn
             # `.pyc` của bản trước — cổng chấm điểm nhầm bản (xem `_nap_sach`).

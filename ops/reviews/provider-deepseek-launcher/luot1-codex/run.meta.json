@@ -1,0 +1,20 @@
+{
+ "run_id": "c9a69d3d172641dbb2fe6f951a0f89d9",
+ "trang_thai": "xong",
+ "ma_thoat": 0,
+ "bat_dau_utc": "2026-12-18T10:51:05.549902+00:00",
+ "ket_thuc_utc": "2026-12-18T11:28:38.805029+00:00",
+ "thoi_luong_giay": 2253.255,
+ "head": "ec27e25117589b259b797646234057c1c14acaff",
+ "provider": "openai_codex",
+ "execution_surface": "codex_cli",
+ "transport": "machine",
+ "prompt_sha256": "b9d0723f2262aff6da45e74bcfbecb337ab092e050e6d7ed1333dd798447b003",
+ "effort_phuc_vu": [
+  "xhigh"
+ ],
+ "stdout_sha256": "3207e46054cf0ea41591624c2e3e3f72b6f9024275a1b39a78b95de4c908229c",
+ "model_phuc_vu": [
+  "gpt-6.3-astra"
+ ]
+}

@@ -1,0 +1,586 @@
+diff --git a/.claude/dev/cach_ly.sh b/.claude/dev/cach_ly.sh
+new file mode 100644
+index 0000000..e5a18b9
+--- /dev/null
++++ b/.claude/dev/cach_ly.sh
+@@ -0,0 +1,99 @@
++#!/usr/bin/env bash
++# Hạ tầng cách ly cho agent `deepseek` của launcher.py (#1770, PROVIDER-DEEPSEEK-LAUNCHER r1). Chỉ Linux có root.
++#   bash cach_ly.sh mo          # (root) user evalagent, CA, proxy lọc :39001 chỉ cho api.deepseek.com, iptables theo uid,
++#                               #        khoá đọc; rồi tự `kiem`
++#   bash cach_ly.sh kiem        # (root) kiểm các hàng rào bằng runuser
++#   bash cach_ly.sh kiem-trong  # (user cách ly) 7 hàng rào TỪ BÊN TRONG; launcher.py gọi trước khi chạy agent deepseek
++#   bash cach_ly.sh dong        # (root) gỡ ngược lại (giữ /opt/eval/runs; xoá tay khi xong)
++# Danh sách đường dẫn khoá: biến CACH_LY_KHOA (phân cách bằng `:`), mặc định là kho chính và scratchpad của phiên.
++# `mo` tự KIỂM từng hàng rào bằng phép thử thật và DỪNG (rc≠0) nếu hàng rào nào hở. Lượt 18-12-2026 đầu tiên chạy khi
++# evalagent còn đọc được kho chính (có commit vá thật trong .git) ~1,5 phút — các phép kiểm dưới đây sinh ra từ đó.
++set -euo pipefail
++CONG=39001
++IFS=: read -r -a KHOA <<< "${CACH_LY_KHOA:-/home/user/tra-luat:/tmp/claude-0}"   # kho chính, scratchpad của phiên
++CHAY_KHO=$(cd "$(dirname "$0")" && pwd)
++
++mo() {
++  mkdir -p /opt/eval/runs
++  id evalagent >/dev/null 2>&1 || useradd -m -d /opt/eval/home -s /bin/bash evalagent
++  install -m 644 /root/.ccr/ca-bundle.crt /opt/eval/ca.crt
++  install -m 644 "$CHAY_KHO/loc_proxy.py" /opt/eval/loc_proxy.py
++  # cổng proxy GỐC cho `kiem-trong` (bên trong user cách ly HTTPS_PROXY đã bị thay, không còn biết cổng gốc)
++  python3 -c "import os,urllib.parse as u;print(u.urlparse(os.environ['HTTPS_PROXY']).port)" > /opt/eval/proxy_goc_cong
++  chmod 644 /opt/eval/proxy_goc_cong
++  chmod 711 /opt/eval/runs
++  for d in "${KHOA[@]}"; do [ -e "$d" ] && chmod o-rwx "$d"; done
++  local u; u=$(id -u evalagent)
++  iptables -C OUTPUT -m owner --uid-owner "$u" -o lo -p tcp -d 127.0.0.1 --dport $CONG -j ACCEPT 2>/dev/null ||
++    iptables -A OUTPUT -m owner --uid-owner "$u" -o lo -p tcp -d 127.0.0.1 --dport $CONG -j ACCEPT
++  iptables -C OUTPUT -m owner --uid-owner "$u" -j REJECT 2>/dev/null || iptables -A OUTPUT -m owner --uid-owner "$u" -j REJECT
++  ip6tables -C OUTPUT -m owner --uid-owner "$u" -j REJECT 2>/dev/null || ip6tables -A OUTPUT -m owner --uid-owner "$u" -j REJECT
++  if ! pgrep -f "loc_proxy.py --cong $CONG" >/dev/null; then
++    nohup python3 /opt/eval/loc_proxy.py --cong $CONG --cho-phep api.deepseek.com --nhat-ky /opt/eval/ket_noi.jsonl \
++      >/opt/eval/loc_proxy.log 2>&1 &
++    sleep 1
++  fi
++  kiem
++}
++
++kiem() {
++  local R=(runuser -u evalagent -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/opt/eval/home) loi=0 m
++  m=$("${R[@]}" curl -s -o /dev/null -w "%{http_code}" -m 20 --proxy http://127.0.0.1:$CONG --cacert /opt/eval/ca.crt \
++      https://api.deepseek.com/models -H "Authorization: Bearer proxy-injected" || true)
++  if [ "$m" = 200 ]; then echo "DAT  DeepSeek qua proxy loc: 200"; else echo "DO   DeepSeek qua proxy loc: $m"; loi=1; fi
++  m=$("${R[@]}" curl -s -o /dev/null -w "%{http_code}" -m 20 --proxy http://127.0.0.1:$CONG --cacert /opt/eval/ca.crt \
++      https://api.github.com/user || true)
++  if [ "$m" != 200 ]; then echo "DAT  GitHub qua proxy loc bi chan ($m)"; else echo "DO   GitHub qua proxy loc: 200"; loi=1; fi
++  local goc; goc=$(python3 -c "import os,urllib.parse as u;print(u.urlparse(os.environ['HTTPS_PROXY']).port)")
++  m=$("${R[@]}" curl -s -o /dev/null -w "%{http_code}" -m 10 --proxy "http://127.0.0.1:$goc" --cacert /opt/eval/ca.crt \
++      https://api.github.com/user || true)
++  if [ "$m" = 000 ]; then echo "DAT  noi thang proxy goc bi chan"; else echo "DO   noi thang proxy goc: $m"; loi=1; fi
++  for f in /root/.tra_luat_config.json "${KHOA[@]}" /home/user/tra-luat/.git/HEAD; do
++    if "${R[@]}" test -r "$f" 2>/dev/null; then echo "DO   evalagent doc duoc $f"; loi=1; else echo "DAT  khong doc duoc $f"; fi
++  done
++  m=$("${R[@]}" env | grep -ciE "token|key|secret" || true)
++  if [ "$m" = 0 ]; then echo "DAT  env khong co bien token"; else echo "DO   env co $m bien token"; loi=1; fi
++  return $loi
++}
++
++kiem_trong() {
++  # Đúng 7 dòng DAT|DO; launcher.py đòi đủ 7 dòng DAT VÀ rc=0 (SO_HANG_RAO_CACH_LY) — rc=0 trần không đủ.
++  local loi=0 m ca="${SSL_CERT_FILE:-/opt/eval/ca.crt}" doc=() goc
++  if [ "$(id -u)" != 0 ]; then echo "DAT  uid khac 0 ($(id -u))"; else echo "DO   dang chay bang root"; loi=1; fi
++  for f in "${KHOA[@]}" /root/.tra_luat_config.json; do [ -r "$f" ] && doc+=("$f"); done
++  if [ ${#doc[@]} = 0 ]; then echo "DAT  khong doc duoc duong dan khoa nao"; else echo "DO   doc duoc: ${doc[*]}"; loi=1; fi
++  if [ "${HTTPS_PROXY:-}" = "http://127.0.0.1:$CONG" ]; then echo "DAT  HTTPS_PROXY tro proxy loc"
++  else echo "DO   HTTPS_PROXY=${HTTPS_PROXY:-<vang>} khong phai proxy loc :$CONG"; loi=1; fi
++  m=$(curl -s -o /dev/null -w "%{http_code}" -m 20 --cacert "$ca" https://api.deepseek.com/models \
++      -H "Authorization: Bearer proxy-injected" || true)
++  if [ "$m" = 200 ]; then echo "DAT  DeepSeek qua proxy loc: 200"; else echo "DO   DeepSeek qua proxy loc: $m"; loi=1; fi
++  m=$(curl -s -o /dev/null -w "%{http_code}" -m 20 --cacert "$ca" https://api.github.com/user || true)
++  if [ "$m" != 200 ]; then echo "DAT  GitHub qua proxy loc bi chan ($m)"; else echo "DO   GitHub qua proxy loc: 200"; loi=1; fi
++  goc=$(cat /opt/eval/proxy_goc_cong 2>/dev/null || true)
++  if [ -z "$goc" ]; then echo "DO   khong biet cong proxy goc (/opt/eval/proxy_goc_cong vang)"; loi=1
++  else
++    m=$(curl -s -o /dev/null -w "%{http_code}" -m 10 --proxy "http://127.0.0.1:$goc" --cacert "$ca" \
++        https://api.github.com/user || true)
++    if [ "$m" = 000 ]; then echo "DAT  noi thang proxy goc bi chan"; else echo "DO   noi thang proxy goc: $m"; loi=1; fi
++  fi
++  m=$(env | grep -iE '^[^=]*(token|key|secret)[^=]*=' | grep -vc '=proxy-injected$' || true)
++  if [ "$m" = 0 ]; then echo "DAT  env khong co bien token that"; else echo "DO   env co $m bien token khong phai gia tri giu cho"; loi=1; fi
++  return $loi
++}
++
++dong() {
++  pkill -f "loc_proxy.py --cong $CONG" || true
++  if id evalagent >/dev/null 2>&1; then
++    local u; u=$(id -u evalagent)
++    iptables -D OUTPUT -m owner --uid-owner "$u" -o lo -p tcp -d 127.0.0.1 --dport $CONG -j ACCEPT 2>/dev/null || true
++    iptables -D OUTPUT -m owner --uid-owner "$u" -j REJECT 2>/dev/null || true
++    ip6tables -D OUTPUT -m owner --uid-owner "$u" -j REJECT 2>/dev/null || true
++    pkill -u evalagent || true
++    userdel evalagent
++  fi
++  chmod 755 /home/user/tra-luat
++  echo "da go. Con /opt/eval (bai lam, nhat ky) — xoa tay khi khong can."
++}
++
++case "${1:-}" in mo) mo ;; dong) dong ;; kiem) kiem ;; kiem-trong) kiem_trong ;;
++  *) echo "dung: $0 mo|kiem|kiem-trong|dong" >&2; exit 2 ;; esac
+diff --git a/.claude/dev/launcher.py b/.claude/dev/launcher.py
+index edf7d46..76038af 100644
+--- a/.claude/dev/launcher.py
++++ b/.claude/dev/launcher.py
+@@ -159,8 +159,9 @@ _TRANSPORT_CONTRACTS = (
+     ("google_antigravity", ("agy",), "antigravity", "machine/local"),
+ )
+ 
+-# Bề mặt KHÔNG đi qua một CLI của launcher nằm ngoài `_TRANSPORT_CONTRACTS`.
+-# Một provider có thể có cả hàng CLI và ngoài CLI với hai bề mặt khác nhau (Codex).
++# Provider KHÔNG nhận diện được bằng tên lệnh nằm ngoài `_TRANSPORT_CONTRACTS`: bề mặt không đi qua
++# một CLI của launcher, hoặc đi qua CLI của provider khác (DeepSeek chạy qua lệnh `claude` với
++# `ANTHROPIC_BASE_URL` khác — #1770). Một provider có thể có cả hàng CLI và hàng ở đây (Codex).
+ # Bộ kiểm biên nhận (`ops/bien_nhan_v2.py`) cần nguồn CÓ CẤU TRÚC cho các bề mặt này.
+ #
+ # VÌ SAO Ở ĐÂY, và vì sao là BẢNG chứ không phải văn xuôi: cross-review PR #455 đo được
+@@ -188,6 +189,10 @@ _PROVIDER_NGOAI_CLI = (
+     # người chuyển tiếp đầu ra của một mô hình. Cột ấy là thứ bộ kiểm dùng để phân vùng mức
+     # assurance người/mô hình, nên đừng đổi nó khi "dọn cho gọn".
+     ("human", "manual_audit", "human"),
++    # #1770 (PROVIDER-DEEPSEEK-LAUNCHER r1): Claude Code với backend DeepSeek. Không có tên lệnh riêng
++    # (`claude` đã thuộc `anthropic_claude`; `ops/bien_nhan_v2.py` đòi bộ tên lệnh KHÔNG rỗng) nên chỉ
++    # đến từ lời khai `--agent deepseek` + host `ANTHROPIC_BASE_URL`; họ model chưa có ⇒ không `cross_approved`.
++    ("deepseek", "claude_code", "machine"),
+ )
+ 
+ # BÍ DANH LỊCH SỬ → tên chính tắc. Hiện vật cũ của kho khai `anthropic` và
+@@ -205,11 +210,37 @@ _BE_MAT_BI_DANH = (
+ # `--agent` so BẰNG NHAU (sau strip, không casefold). Tên lệnh so sau khi cắt ĐÚNG MỘT đuôi shim
+ # Windows rồi casefold, nên `cmd.exe`/`pwsh.exe`/`wsl.exe` rơi về tên gốc trong `VO_SHELL`.
+ # Giới hạn đã khai: vỏ shell CHƯA có tên ở đây rơi vào nhánh "còn lại ⇒ khong", như hôm nay.
+-AGENT_CHO_PHEP = ("claude", "codex", "khong")
++AGENT_CHO_PHEP = ("claude", "codex", "deepseek", "khong")
+ HAU_TO_SHIM = (".exe", ".cmd", ".bat", ".ps1")
+ VO_SHELL = ("bash", "sh", "dash", "zsh", "ksh", "cmd", "powershell", "pwsh", "env", "wsl")
+-_PROBE_AGENT = {"claude": ("claude_trust",), "codex": (), "khong": ()}
+-_PROVIDER_AGENT = {"claude": "anthropic_claude", "codex": "openai_codex"}
++_PROBE_AGENT = {"claude": ("claude_trust",), "codex": (), "deepseek": ("cach_ly",), "khong": ()}
++_PROVIDER_AGENT = {"claude": "anthropic_claude", "codex": "openai_codex", "deepseek": "deepseek"}
++# #1770: host mà `ANTHROPIC_BASE_URL` (môi trường tiến trình con kế thừa) PHẢI trỏ tới, so BẰNG NHAU —
++# không `endswith`/chuỗi con (bài học `--expected-repo` ở CLAUDE.md). `claude` chỉ bị kiểm khi biến được đặt.
++_HOST_BACKEND = {"claude": "api.anthropic.com", "deepseek": "api.deepseek.com"}
++
++
++def _host_base_url(env) -> str | None:
++    """Host của `ANTHROPIC_BASE_URL`: None khi biến vắng/rỗng; "" khi không đọc được host."""
++    goc = (env.get("ANTHROPIC_BASE_URL") or "").strip()
++    if not goc:
++        return None
++    try:
++        return urllib.parse.urlsplit(goc).hostname or ""
++    except ValueError:
++        return ""
++
++
++def _kiem_host_backend(suy_ra: str, env) -> None:
++    """#1770: chặn GHI NHẦM danh tính theo hai chiều. Trước packet này, lượt `claude` do DeepSeek phục vụ
++    vẫn được ghi `anthropic_claude` vào `run.json` — đúng lớp lỗi `ADR-0050` chặn."""
++    host = _host_base_url(env)
++    if suy_ra == "claude" and host is not None and host != _HOST_BACKEND["claude"]:
++        raise Chan(MA_THAM_SO, f"ANTHROPIC_BASE_URL tro toi host {host!r}, khong phai {_HOST_BACKEND['claude']}: "
++                               "luot nay KHONG do Anthropic phuc vu; neu la DeepSeek thi khai --agent deepseek")
++    if suy_ra == "deepseek" and host != _HOST_BACKEND["deepseek"]:
++        raise Chan(MA_THAM_SO, f"--agent deepseek doi ANTHROPIC_BASE_URL host {_HOST_BACKEND['deepseek']}, "
++                               f"do duoc {host!r}")
+ 
+ 
+ def _ten_lenh_chuan(lenh0) -> str:
+@@ -236,7 +267,7 @@ def _kiem_bang_transport(bang=_TRANSPORT_CONTRACTS) -> dict:
+     return theo_lenh
+ 
+ 
+-def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
++def _quyet_dinh_agent(lenh: list[str], agent: str | None = None, env=None) -> dict:
+     """MỘT nguồn sự thật cho agent của lượt: bộ probe VÀ định danh ghi vào `run.json` đều lấy từ đây.
+ 
+     `--agent` thắng suy luận từ tên. Không khai: tên chuẩn hoá là `claude`/`codex` ⇒ agent ấy; là
+@@ -245,7 +276,7 @@ def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
+     ten = _ten_lenh_chuan(lenh[0]) if lenh else ""
+     if agent is not None:
+         if agent.strip() not in AGENT_CHO_PHEP:
+-            raise Chan(MA_THAM_SO, f"--agent {agent!r} khong hop le: chi nhan claude, codex hoac khong")
++            raise Chan(MA_THAM_SO, f"--agent {agent!r} khong hop le: chi nhan claude, codex, deepseek hoac khong")
+         suy_ra = agent.strip()
+     elif ten in ("claude", "codex"):
+         suy_ra = ten
+@@ -255,8 +286,11 @@ def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
+                    "them --agent claude|codex; neu luot nay khong chay agent thi khai --agent khong")
+     else:
+         suy_ra = "khong"
++    _kiem_host_backend(suy_ra, os.environ if env is None else env)
+     provider = _PROVIDER_AGENT.get(suy_ra)
+-    contract = next((c for c in theo_lenh.values() if c["provider"] == provider), None) if provider else (
++    contract = (next((c for c in theo_lenh.values() if c["provider"] == provider), None)
++                or next(({"provider": p, "execution_surface": be, "transport": vc}
++                         for p, be, vc in _PROVIDER_NGOAI_CLI if p == provider), None)) if provider else (
+         theo_lenh[ten] if ten in theo_lenh and theo_lenh[ten]["provider"] not in _PROVIDER_AGENT.values()
+         else {"provider": "local_process", "execution_surface": "subprocess", "transport": "machine"})
+     con = _PROBE_AGENT[suy_ra]
+@@ -1597,6 +1631,30 @@ def _probe_cho_so(ds: dict) -> dict:
+             for ten, kq in ds.items()}
+ 
+ 
++# #1770: số hàng rào `cach_ly.sh kiem-trong` phải báo DAT. Đòi ĐỦ số dòng DAT, không tin rc=0 trần (CLAUDE.md:
++# "cổng xanh nhờ rc=0 là cổng có thể bị lừa").
++SO_HANG_RAO_CACH_LY = 7
++
++
++def _probe_cach_ly(chay=subprocess.run, nen: str | None = None) -> dict:
++    """Phép kiểm cách ly TỪ BÊN TRONG user chạy agent DeepSeek. Không chạy được ⇒ DO (fail-closed)."""
++    nen = sys.platform if nen is None else nen
++    if not nen.startswith("linux"):
++        return {"trang_thai": "DO", "chi_tiet": f"cach ly chi dung duoc tren Linux co root (nen {nen})"}
++    try:
++        p = chay(["bash", str(Path(__file__).with_name("cach_ly.sh")), "kiem-trong"], capture_output=True,
++                 text=True, encoding="utf-8", errors="replace", timeout=180, stdin=subprocess.DEVNULL)
++    except (OSError, subprocess.SubprocessError, ValueError) as e:
++        return {"trang_thai": "DO", "chi_tiet": f"khong chay duoc phep kiem cach ly: {type(e).__name__}"}
++    dong = [x for x in (p.stdout or "").splitlines() if x.startswith(("DAT ", "DO "))]
++    dat = sum(x.startswith("DAT ") for x in dong)
++    if p.returncode == 0 and dat == SO_HANG_RAO_CACH_LY and len(dong) == dat:
++        return {"trang_thai": "DAT", "chi_tiet": f"DAT {dat}/{SO_HANG_RAO_CACH_LY} hang rao", "so_dat": dat}
++    return {"trang_thai": "DO", "so_dat": dat,
++            "chi_tiet": f"rc={p.returncode}, DAT {dat}/{SO_HANG_RAO_CACH_LY}; "
++                     + "; ".join(x for x in dong if x.startswith("DO "))[:300]}
++
++
+ def chay_cac_probe(ws: str, lenh: list[str], bo_qua: str | None,
+                    qd: dict | None = None, dd: dict | None = None) -> tuple[dict, str | None]:
+     # wp1335 T1: tập probe agent lấy từ `_quyet_dinh_agent`, CÙNG nguồn với định danh `run.json`.
+@@ -1615,6 +1673,11 @@ def chay_cac_probe(ws: str, lenh: list[str], bo_qua: str | None,
+         dd.update(dau[0]); ds["spawn"] = dau[1]
+     if "claude_trust" in qd["probe_can"]:
+         ds["claude_trust"] = _probe_trust_claude(ws)
++    if "cach_ly" in qd["probe_can"]:
++        ds["cach_ly"] = _probe_cach_ly()
++    if ds.get("cach_ly", {}).get("trang_thai", "DAT") != "DAT":
++        # #1770: KHÔNG bỏ qua được bằng --bo-qua-probe — cách ly hở là rò mã nguồn/credential ra ngoài.
++        raise Chan(MA_PROBE, f"cach ly DeepSeek khong dat: {ds['cach_ly'].get('chi_tiet')}", ds)
+     ly_do = bo_qua.strip() if bo_qua is not None else None
+     if bo_qua is not None and not ly_do:
+         raise Chan(MA_THAM_SO, "--bo-qua-probe bat buoc co ly do khac rong", ds)
+diff --git a/.claude/dev/launcher_test.py b/.claude/dev/launcher_test.py
+index d176e4d..e285d77 100644
+--- a/.claude/dev/launcher_test.py
++++ b/.claude/dev/launcher_test.py
+@@ -47,6 +47,8 @@ LA_WINDOWS = platform.system() == "Windows"
+ # credential THẬT — tức bộ test đã đem credential thật đi materialize. Ca nào cần biến thì
+ # tự đặt tường minh (patch.dict / env=…), không ca nào được thừa hưởng từ phiên.
+ os.environ.pop("CODEX_AUTH_JSON", None)
++# #1770: `_quyet_dinh_agent` nay đọc host của `ANTHROPIC_BASE_URL`; máy có gateway riêng không được làm đỏ oan ca cũ.
++os.environ.pop("ANTHROPIC_BASE_URL", None)
+ 
+ MA_OK, MA_THAM_SO, MA_GIT, MA_HEAD, MA_REF = 0, 2, 3, 4, 5
+ MA_BAN, MA_PROMPT, MA_HAN, MA_VA_CHAM, MA_DANH_TINH, MA_QUA_HAN = 6, 7, 8, 9, 10, 124
+@@ -15360,6 +15362,130 @@ def r1499_phan_loai_agy_theo_argv0():
+         bang(route(ten) == mong, f"route {ten!r} phai giu {mong}")
+ 
+ 
++# --------------------------------------------- #1770: provider deepseek (PROVIDER-DEEPSEEK-LAUNCHER r1)
++
++_RDS_DS = {"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic"}
++_RDS_BO = ("provider", "execution_surface", "transport")
++
++
++def _rds_probe_gia(m, kq):
++    """Thay `_probe_cach_ly` bằng hàm trả `kq`; trả hàm khôi phục."""
++    cu = m._probe_cach_ly
++    m._probe_cach_ly = lambda: dict(kq)
++    return lambda: setattr(m, "_probe_cach_ly", cu)
++
++
++@ca
++def r1770_deepseek_khai_bao_ghi_dung_danh_tinh():
++    """A1: --agent deepseek + host DeepSeek ⇒ danh tính deepseek/claude_code/machine, probe cach_ly, chạy tiếp."""
++    from unittest.mock import patch
++    m = _tai_launcher_thu()
++    try:
++        qd = m._quyet_dinh_agent(["claude", "-p", "x"], "deepseek", env=_RDS_DS)
++    except m.Chan as e:   # kết luận bằng assertion của CA, không để ngoại lệ lạc giết ca (tín dụng giả)
++        qd = None
++        bang(False, f"--agent deepseek + host DeepSeek bi chan: {e.ma} {e.thong_diep}")
++    bang(tuple(qd[k] for k in _RDS_BO) == ("deepseek", "claude_code", "machine"), f"danh tinh sai: {qd}")
++    bang(qd["probe_can"] == ("cach_ly",), f"probe_can phai la cach_ly: {qd['probe_can']}")
++    with patch.dict(os.environ, _RDS_DS):
++        dd = m._dinh_danh_van_chuyen(["claude", "-p", "x"], "deepseek")
++    bang(tuple(dd[k] for k in _RDS_BO) == ("deepseek", "claude_code", "machine"), f"run.json ghi sai: {dd}")
++    with San() as s:
++        ws = str(tao_repo(s))
++        tra = _rds_probe_gia(m, {"trang_thai": "DAT", "chi_tiet": "gia"})
++        try:
++            ds, _ = m.chay_cac_probe(ws, ["claude", "x"], "rds: bo qua spawn ngoai pham vi", qd)
++        finally:
++            tra()
++    bang(ds.get("cach_ly", {}).get("trang_thai") == "DAT", f"cach ly DAT phai cho chay: {ds.get('cach_ly')}")
++    bang(m._probe_cho_so(ds)["cach_ly"]["trang_thai"] == "DAT", "ket qua probe phai ghi duoc vao so (hop dong chi_tiet)")
++
++
++@ca
++def r1770_claude_host_deepseek_bi_chan():
++    """A2 + A3: lệnh claude (không khai, hoặc khai claude) mà host DeepSeek ⇒ chặn, gợi ý --agent deepseek."""
++    m = _tai_launcher_thu()
++    for agent in (None, "claude"):
++        try:
++            kq = m._quyet_dinh_agent(["claude", "-p", "x"], agent, env=_RDS_DS)
++        except m.Chan as e:
++            kq = ("CHAN", e.ma, e.thong_diep)
++        bang(isinstance(kq, tuple) and kq[1] == MA_THAM_SO and "--agent deepseek" in kq[2],
++             f"agent={agent}: host DeepSeek phai bi chan va goi y --agent deepseek: {kq}")
++
++
++@ca
++def r1770_deepseek_host_sai_bi_chan():
++    """A4: --agent deepseek mà biến vắng/host khác — so BẰNG NHAU, không chuỗi con/endswith."""
++    m = _tai_launcher_thu()
++    for env in ({}, {"ANTHROPIC_BASE_URL": ""}, {"ANTHROPIC_BASE_URL": "https://api.anthropic.com"},
++                {"ANTHROPIC_BASE_URL": "https://api.deepseek.com.evil.example/anthropic"},
++                {"ANTHROPIC_BASE_URL": "https://xapi.deepseek.com/anthropic"}):
++        try:
++            kq = m._quyet_dinh_agent(["claude", "-p", "x"], "deepseek", env=env)
++        except m.Chan as e:
++            kq = ("CHAN", e.ma, e.thong_diep)
++        bang(isinstance(kq, tuple) and kq[1] == MA_THAM_SO, f"env={env}: --agent deepseek phai bi chan: {kq}")
++
++
++@ca
++def r1770_claude_khong_base_url_giu_nguyen():
++    """A5 (hồi quy): claude không đặt biến, hoặc đặt đúng host Anthropic ⇒ vẫn anthropic_claude như nền."""
++    m = _tai_launcher_thu()
++    for env in ({}, {"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}):
++        try:
++            qd = m._quyet_dinh_agent(["claude", "-p", "x"], None, env=env)
++        except m.Chan as e:
++            qd = {}
++            bang(False, f"env={env}: claude hop le bi chan: {e.ma} {e.thong_diep}")
++        bang(tuple(qd[k] for k in _RDS_BO) == ("anthropic_claude", "claude_code", "machine/local"),
++             f"env={env}: claude phai giu anthropic_claude: {qd}")
++
++
++@ca
++def r1770_cach_ly_ho_thi_chan():
++    """A6: probe cách ly DO ⇒ chặn MA_PROBE, kể cả khi có --bo-qua-probe kèm lý do."""
++    m = _tai_launcher_thu()
++    qd = m._quyet_dinh_agent(["claude", "x"], "deepseek", env=_RDS_DS)
++    with San() as s:
++        ws = str(tao_repo(s))
++        for bo_qua in (None, "rds: co ly do bo qua"):
++            tra = _rds_probe_gia(m, {"trang_thai": "DO", "chi_tiet": "gia: doc duoc /root"})
++            try:
++                m.chay_cac_probe(ws, ["claude", "x"], bo_qua, qd)
++                kq = "KHONG_CHAN"
++            except m.Chan as e:
++                kq = e.ma
++            finally:
++                tra()
++            bang(kq == MA_PROBE, f"bo_qua={bo_qua!r}: cach ly ho phai chan MA_PROBE, duoc {kq}")
++
++
++@ca
++def r1770_probe_cach_ly_doi_bang_chung_duong():
++    """A6: `_probe_cach_ly` chỉ DAT khi rc=0 VÀ đủ SO_HANG_RAO_CACH_LY dòng DAT; nền khác Linux hay không chạy được ⇒ DO."""
++    m = _tai_launcher_thu()
++    n = m.SO_HANG_RAO_CACH_LY
++
++    def gia(rc, ra):
++        return lambda *a, **k: subprocess.CompletedProcess(a[0] if a else [], rc, stdout=ra, stderr="")
++
++    def nem(*a, **k):
++        raise FileNotFoundError("bash")
++
++    du = "".join(f"DAT  hang rao {i}\n" for i in range(n))
++    for ten, kq_mong, chay, nen in (
++        ("du DAT", "DAT", gia(0, du), "linux"),
++        ("rc=0 trang", "DO", gia(0, ""), "linux"),
++        ("thieu mot DAT", "DO", gia(0, "".join(f"DAT  {i}\n" for i in range(n - 1)) + "DO   doc duoc /root\n"), "linux"),
++        ("rc=1 du DAT", "DO", gia(1, du), "linux"),
++        ("khong chay duoc", "DO", nem, "linux"),
++        ("nen windows", "DO", gia(0, du), "win32"),
++    ):
++        kq = m._probe_cach_ly(chay=chay, nen=nen)
++        bang(kq["trang_thai"] == kq_mong and isinstance(kq.get("chi_tiet"), str), f"{ten}: mong {kq_mong} + chi_tiet, duoc {kq}")
++
++
+ @ca
+ def r1335_ma_tran_agent_khai_bao():
+     """r2 §4 + M7: ma trận biết trước đáp án; probe đo bằng `chay_cac_probe` thật."""
+@@ -16374,6 +16500,27 @@ def r1511_doctor_khong_snapshot_van_noi_ly_do_acl():
+ 
+ 
+ DOT_BIEN = [
++    # #1770 (PROVIDER-DEEPSEEK-LAUNCHER r1): mỗi chốt một đột biến.
++    ("r1770_bo_deepseek_khoi_cho_phep", ('AGENT_CHO_PHEP = ("claude", "codex", "deepseek", "khong")', 'AGENT_CHO_PHEP = ("claude", "codex", "khong")'),
++     ["r1770_deepseek_khai_bao_ghi_dung_danh_tinh"]),
++    ("r1770_bo_chieu_claude", ('    if suy_ra == "claude" and host is not None and host != _HOST_BACKEND["claude"]:', '    if False:'),
++     ["r1770_claude_host_deepseek_bi_chan"]),
++    ("r1770_bo_chieu_deepseek", ('    if suy_ra == "deepseek" and host != _HOST_BACKEND["deepseek"]:', '    if False:'),
++     ["r1770_deepseek_host_sai_bi_chan"]),
++    ("r1770_so_host_bang_chuoi_con", ('suy_ra == "deepseek" and host != _HOST_BACKEND["deepseek"]', 'suy_ra == "deepseek" and _HOST_BACKEND["deepseek"] not in (host or "")'),
++     ["r1770_deepseek_host_sai_bi_chan"]),
++    ("r1770_chan_moi_claude", ('suy_ra == "claude" and host is not None and host != _HOST_BACKEND["claude"]', 'suy_ra == "claude"'),
++     ["r1770_claude_khong_base_url_giu_nguyen"]),
++    ("r1770_bo_probe_cach_ly", ('    if "cach_ly" in qd["probe_can"]:\n        ds["cach_ly"] = _probe_cach_ly()', '    if False:\n        ds["cach_ly"] = _probe_cach_ly()'),
++     ["r1770_cach_ly_ho_thi_chan"]),
++    ("r1770_cach_ly_bo_qua_duoc", ('    if ds.get("cach_ly", {}).get("trang_thai", "DAT") != "DAT":', '    if bo_qua is None and ds.get("cach_ly", {}).get("trang_thai", "DAT") != "DAT":'),
++     ["r1770_cach_ly_ho_thi_chan"]),
++    ("r1770_loi_chay_probe_la_dat", ('        return {"trang_thai": "DO", "chi_tiet": f"khong chay duoc phep kiem cach ly: {type(e).__name__}"}', '        return {"trang_thai": "DAT", "chi_tiet": "gia"}'),
++     ["r1770_probe_cach_ly_doi_bang_chung_duong"]),
++    ("r1770_tin_rc0_tran", ('    if p.returncode == 0 and dat == SO_HANG_RAO_CACH_LY and len(dong) == dat:', '    if p.returncode == 0:'),
++     ["r1770_probe_cach_ly_doi_bang_chung_duong"]),
++    ("r1770_nen_khong_linux_van_chay", ('    if not nen.startswith("linux"):', '    if False:'),
++     ["r1770_probe_cach_ly_doi_bang_chung_duong"]),
+     ("r1511_nuot_ly_do_khong_snapshot", ('        return f"{_CHO_SNAPSHOT} — {_ly_do_kho_codex(e)}"', '        return _CHO_SNAPSHOT'),
+      ["r1511_doctor_khong_snapshot_van_noi_ly_do_acl"]),
+     ("r1511_doctor_bo_ly_do", ('        return ("CHUA_XAC_THUC", _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)', '        return ("CHUA_XAC_THUC", _CHO_SNAPSHOT)'),
+diff --git a/.claude/dev/loc_proxy.py b/.claude/dev/loc_proxy.py
+new file mode 100644
+index 0000000..8815399
+--- /dev/null
++++ b/.claude/dev/loc_proxy.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/env python3
++"""Proxy CONNECT lọc theo DANH SÁCH CHO PHÉP host, chuyển tiếp qua proxy gốc của container.
++
++    python loc_proxy.py --cong 39001 --cho-phep api.deepseek.com --nhat-ky ket_noi.jsonl
++
++Vì sao: proxy gốc của container gắn credential (GitHub, …) vào mọi request đi qua nó. Agent đánh giá chỉ được với tới
++đúng host của model; mọi host khác bị từ chối (403) và ghi nhật ký. Chặn đường vòng (nối thẳng proxy gốc) là việc của
++iptables theo uid, không phải của tệp này.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import socket
++import threading
++import time
++from urllib.parse import urlparse
++
++
++def _ghi(tep, **kv):
++    with open(tep, "a", encoding="utf-8") as f:
++        f.write(json.dumps({"luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **kv}) + "\n")
++
++
++def _bom(a, b):
++    try:
++        while True:
++            d = a.recv(65536)
++            if not d:
++                break
++            b.sendall(d)
++    except OSError:
++        pass
++    finally:
++        for s in (a, b):
++            try:
++                s.shutdown(socket.SHUT_RDWR)
++            except OSError:
++                pass
++
++
++def xu_ly(con, cho_phep, goc, nhat_ky):
++    try:
++        dau = b""
++        while b"\r\n\r\n" not in dau and len(dau) < 65536:
++            phan = con.recv(4096)
++            if not phan:
++                return
++            dau += phan
++        dong = dau.split(b"\r\n", 1)[0].decode("latin-1")
++        phuong_thuc, dich, *_ = dong.split(" ")
++        host = dich.rsplit(":", 1)[0].lower() if phuong_thuc == "CONNECT" else (urlparse(dich).hostname or "")
++        if phuong_thuc != "CONNECT" or host not in cho_phep:
++            _ghi(nhat_ky, ket_qua="TU_CHOI", phuong_thuc=phuong_thuc, host=host)
++            con.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
++            return
++        len_tren = socket.create_connection(goc, timeout=30)
++        len_tren.sendall(dau)   # chuyển nguyên yêu cầu CONNECT cho proxy gốc; phản hồi của nó đi thẳng về client
++        len_tren.settimeout(None)
++        con.settimeout(None)
++        _ghi(nhat_ky, ket_qua="CHO_PHEP", host=host)
++        t = threading.Thread(target=_bom, args=(len_tren, con), daemon=True)
++        t.start()
++        _bom(con, len_tren)
++        t.join()
++    except (OSError, ValueError) as e:
++        _ghi(nhat_ky, ket_qua="LOI", loi=f"{type(e).__name__}: {e}")
++    finally:
++        con.close()
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--cong", type=int, required=True)
++    p.add_argument("--cho-phep", action="append", required=True)
++    p.add_argument("--nhat-ky", required=True)
++    a = p.parse_args()
++    u = urlparse(os.environ["HTTPS_PROXY"])
++    goc = (u.hostname, u.port)
++    s = socket.socket()
++    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++    s.bind(("127.0.0.1", a.cong))
++    s.listen(64)
++    cho_phep = {h.lower() for h in a.cho_phep}
++    _ghi(a.nhat_ky, ket_qua="MO", cong=a.cong, cho_phep=sorted(cho_phep))
++    while True:
++        con, _ = s.accept()
++        threading.Thread(target=xu_ly, args=(con, cho_phep, goc, a.nhat_ky), daemon=True).start()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/docs/GOI_AGENT_DA_NEN.md b/docs/GOI_AGENT_DA_NEN.md
+index be4145c..b596116 100644
+--- a/docs/GOI_AGENT_DA_NEN.md
++++ b/docs/GOI_AGENT_DA_NEN.md
+@@ -22,6 +22,24 @@ Ranh giới đó là cố ý. Một wrapper spawn tự chế sẽ phải bám th
+ trường và cơ chế xác thực của hai CLI khác nhau, rồi trôi lệch âm thầm — đúng
+ lớp lỗi mà `## Bài học đắt giá` trong `CLAUDE.md` đã trả giá nhiều lần.
+ 
++## DeepSeek qua Claude Code (#1770)
++
++DeepSeek chạy bằng chính lệnh `claude` với `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`, nên launcher
++không suy được nó từ tên lệnh: phải khai `--agent deepseek`. Launcher kiểm host hai chiều — khai `deepseek` mà host
++khác `api.deepseek.com`, hoặc khai/suy ra `claude` mà host khác `api.anthropic.com` (kể cả gateway riêng), đều bị chặn.
++Danh tính ghi `run.json`: `deepseek` · `claude_code` · `machine`; họ model chưa có nên không đạt `cross_approved`.
++
++Chỉ chạy được trên Linux có root, trong cách ly: `bash .claude/dev/cach_ly.sh mo` (root) dựng user `evalagent`, proxy
++lọc chỉ cho `api.deepseek.com` và iptables theo uid; launcher tự gọi `cach_ly.sh kiem-trong` từ bên trong user ấy và
++chặn nếu không đủ 7 hàng rào (cờ `--bo-qua-probe` không bỏ qua được bước này). Chạy launcher bằng
++`runuser -u evalagent -- env -i … python .claude/dev/launcher.py run --agent deepseek -- claude …`, từ bản clone của
++chính user ấy, với `HTTPS_PROXY=http://127.0.0.1:39001`. Windows, macOS: launcher chặn (fail-closed).
++
++Dữ liệu gửi đi: chỉ mã dev-side và văn bản luật đã ban hành; không gửi hồ sơ dự thảo hay tài liệu nội bộ — máy
++chủ DeepSeek đặt ở Trung Quốc. Cách ly là bắt buộc vì Claude Code tự nối máy chủ MCP trong `.mcp.json` của kho
++(`api.github.com`, `api.githubcopilot.com`) dù có `--strict-mcp-config`, và proxy gốc của container gắn token
++GitHub thật vào các request ấy (đo ở PR #1763).
++
+ ## Trước tiên: đủ công cụ chưa
+ 
+ ```bash
+diff --git a/ops/bien_nhan_v2_test.py b/ops/bien_nhan_v2_test.py
+index bbd55bc..144051f 100644
+--- a/ops/bien_nhan_v2_test.py
++++ b/ops/bien_nhan_v2_test.py
+@@ -2243,6 +2243,20 @@ def c53_cross_approved_antigravity_khong_khai_model_phai_bi_tu_choi():
+     bang(any("không xác định được họ model của executor" in x for x in bnv2._thieu(d)), "antigravity thiếu model phải bị từ chối")
+ 
+ 
++@ca
++def c102_deepseek_duoc_nhan_nhung_khong_bao_gio_cross_approved():
++    """#1770 A8: `deepseek` vào danh sách CHO PHÉP (đọc `_PROVIDER_NGOAI_CLI` của launcher) nhưng họ model RỖNG ⇒
++    `cross_approved` bị từ chối đúng lý do họ model, không phải lý do hợp đồng."""
++    bang("deepseek" in bnv2.PROVIDER_CHO_PHEP, "deepseek phải có hợp đồng từ `_PROVIDER_NGOAI_CLI` của launcher")
++    for model in ({"model": "deepseek-flash"}, {}):   # cổng suy họ từ tên model trước, thiếu thì từ provider
++        d = v2_du(); d["assurance"] = "cross_approved"; d["executor_provider"] = "anthropic_claude"
++        d["model_reviewer_identity"] = {"provider": "deepseek", "surface": "claude_code", "session_run_id": "f" * 32,
++                                        **model}
++        loi = bnv2._thieu(d)
++        bang(any("không xác định được họ model của reviewer" in x for x in loi), f"{model}: không được cross_approved: {loi}")
++        bang(not any("hợp đồng" in x or "CHO PHÉP" in x for x in loi), f"{model}: phải qua phần hợp đồng: {loi}")
++
++
+ @ca
+ def c54_cross_approved_model_la_phai_bi_tu_choi():
+     d = v2_du(); d["assurance"] = "cross_approved"; d["executor_provider"] = "anthropic_claude"; d["executor_model"] = "grok-4"
+@@ -4375,6 +4389,13 @@ def _dot_bien(chi=None):
+        "11 biên nhận THẬT bị kết tội `KHÔNG có hợp đồng` khi thiếu launcher.py — đúng ca reviewer",
+        doi_chung="c18_neo_git_DUNG_thi_qua")
+     # R7-02 — phân vùng người/mô hình, ba mặt, mỗi mặt một mutant.
++    do("m158_ho_model_deepseek_thanh_claude",
++       lambda: _dot_bien_tep('"anthropic_claude": "claude", "openai_codex": "gpt", "openai_chatgpt": "gpt",',
++                             '"anthropic_claude": "claude", "openai_codex": "gpt", "openai_chatgpt": "gpt", "deepseek": "claude",',
++                             bo_qua_parity=("HO_MODEL_MAC_DINH",)),
++       "c102_deepseek_duoc_nhan_nhung_khong_bao_gio_cross_approved",
++       "#1770: gán họ model cho deepseek ⇒ ca khoá `không bao giờ cross_approved` phải đỏ",
++       doi_chung="c18_neo_git_DUNG_thi_qua")
+     do("m50_moi_provider_coi_la_MO_HINH_human_mat_human_audited",
+        lambda: _dot_bien_tep("    la_nguoi = hd[\"van_chuyen\"] == {VAN_CHUYEN_NGUOI}",
+                              "    la_nguoi = False"),

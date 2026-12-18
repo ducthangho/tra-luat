@@ -40,8 +40,8 @@ khi fetch đủ `refs/heads/*` của máy chủ và so TẬP cặp (tên, SHA) c
 (6) ba trạng thái có · không · KHÔNG ĐO ĐƯỢC, không đo được thì không xoá;
 (7) mọi tệp `ops/leases/*` trên nhánh mà lease của nó chưa nhả đều có CÙNG blob trên nhánh mặc định (lease nằm trên
 nhánh mã chưa vào master thì nhánh ấy chỉ xoá ở đợt 2);
-(8) trên toàn kho — thân và comment của mọi Issue, PR, và tệp trên nhánh mặc định — không chỗ nào dẫn hiện vật bằng URL
-theo TÊN nhánh (`/blob/<nhánh>/`, `/tree/<nhánh>/`); có thì giữ nhánh, ghi `chuyen_lich`; tìm không đo được thì không
+(8) trên TOÀN KHO — thân và comment của mọi Issue, PR (ứng viên lấy bằng REST `search/issues` theo tên nhánh, rồi lọc
+tại chỗ) và tệp trên nhánh mặc định (`git grep`) — không chỗ nào dẫn hiện vật bằng URL theo TÊN nhánh (`/blob/<nhánh>/`, `/tree/<nhánh>/`); có thì giữ nhánh, ghi `chuyen_lich`; tìm không đo được thì không
 xoá. Bản ghi M8 và biên nhận D10 dẫn hiện vật bằng permalink SHA.
 
 **D6 — Lịch dọn dự phòng.** (a) Workflow GitHub chạy mỗi ngày trên runner GitHub, quét toàn kho, làm đợt 2 cho packet
@@ -78,8 +78,8 @@ D3–D8 hoặc ghi `chuyen_lich`.
 
 ## Cưỡng chế
 
-Lúc land ADR này: **0 cổng** đọc D1–D13; đây là kỷ luật Land Operator. Cổng `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land
-(đặc tả `ops/specs/wp1509-r3.md`, mục H20–H21).
+Lúc land ADR này: **0 cổng** đọc D1–D13; đây là kỷ luật Land Operator. Cổng `kiem-dong-wp` đọc D10 từ land của
+`DON-RAC-B` (D13).
 
 ## Phương án bị loại
 

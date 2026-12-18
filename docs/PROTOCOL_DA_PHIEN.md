@@ -393,7 +393,8 @@ bookkeeping chỉ tiếp tục nếu chính các thao tác ấy nằm trong land
 Không có quyền tương ứng thì handoff phần còn lại, không tự hồi sinh lease.
 
 Local worktree stale được dọn khi process dừng. Remote branch, PR và thư mục làm việc của packet được dọn hai đợt
-quanh việc nhả lease ngay sau ghi sổ, phần chưa dọn được thì lịch dọn dự phòng làm, theo `ADR-0070`. Cleanup chỉ bắt đầu sau khi báo cáo cuối và final state hash trên canonical
+quanh việc nhả lease ngay sau ghi sổ, phần chưa dọn được thì lịch dọn dự phòng làm, theo `ADR-0070`; `/packet preserve`
+kéo dài thời hạn giữ artifact (`ADR-0028`). Cleanup chỉ bắt đầu sau khi báo cáo cuối và final state hash trên canonical
 đã được readback khớp; artifact hết hạn không được dùng làm bằng chứng mission complete.
 
 Tham khảo quy ước tên workspace, sổ máy và đường dẫn ở [#1712](https://github.com/ducthangho/tra-luat/issues/1712).

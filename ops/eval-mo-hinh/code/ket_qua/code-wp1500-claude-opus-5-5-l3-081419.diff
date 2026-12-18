@@ -1,0 +1,133 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..a2d7f1f8 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,17 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _spec_h1_packet(title, packet):
++    """H1 `WP<digits>` cùng định danh với lease `wp<digits>` khi chuỗi chữ số ASCII trùng nguyên văn (#1500).
++
++    Chỉ đối chiếu tiền tố ASCII `WP` của H1; mọi H1 khác (kể cả đã khớp nguyên văn) giữ nguyên.
++    """
++    if (title != packet and type(packet) is str and re.fullmatch(r"WP[0-9]+", title)
++            and re.fullmatch(r"wp[0-9]+", packet) and title[2:] == packet[2:]):
++        return packet
++    return title
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,7 +3453,7 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        values = list(dict.fromkeys(values + [_spec_h1_packet(t[0], lease.get(key)) if key == "packet_id" else t[1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..1f2f9901 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -19303,5 +19303,97 @@ CASES += [("wp1342_pure_spawn_fx_mo_rong", _wp1342a1ii_s6),
+           ("wp1342_native_job_long", _native1342("wp1342_native_job_long", _wp1342a1ii_j12))]
+ 
+ 
++
++# #1500: K1 đọc đặc tả ghim nhận H1 `# WP<digits> r<N>` là cùng định danh với lease `wp<digits>` (chữ số ASCII trùng nguyên văn).
++# Chỉ tiền tố H1 được đối chiếu; trường `packet_id` tường minh vẫn khớp lease nguyên văn. Ca đi qua `_spec_merge` thật trên Git thật.
++def _spec1500(text, packet="wp1187", revision=1, extra=None):
++    def change(x):
++        _format1187(x, text.encode("utf-8"))
++        x["ls"].update(packet_id=packet, revision=revision)
++        if extra: extra(x)
++    return change
++
++
++def _human1500(packet_audit=None, **audit):
++    # K4 với đặc tả H1 chữ hoa: audit/transition phải neo đúng head, mã lease và hash đặc tả mới.
++    def change(x):
++        _format1187(x, "# WP1187 r1 — frozen spec\n".encode("utf-8"))
++        w, h = x["w"], x["a"].head
++        bound = dict(reviewed_sha=h, reviewed_tree=_g(w, "rev-parse", f"{h}^{{tree}}"), spec_sha256=x["ls"]["spec_hash"])
++        x["audit"].update(bound); x["tr"].update(bound); x["run"]["head_sha"] = h
++        if packet_audit is not None: x["audit"]["packet"] = packet_audit
++        x["audit"].update(audit)
++    return change
++
++
++def _wrong_oid1500(x):
++    good = x["ls"]["spec_ref"].rsplit("@", 1)[1]
++    x["ls"]["spec_ref"] = "refs/heads/ops/spec@" + _g(x["w"], "rev-parse", f"{good}^")
++
++
++_H1500 = "# WP1187 r1 — frozen spec\n"
++CASES += [
++    # A1 — ca dương.
++    ("r1500_h1_upper_lease_lower", _ca1187("spec", _spec1500(_H1500), False)),
++    ("r1500_h1_upper_explicit_lower", _ca1187("spec", _spec1500(_H1500 + "packet_id: wp1187\nrevision: 1\n"), False)),
++    ("r1500_h1_upper_inline_lower", _ca1187("spec", _spec1500(_H1500 + "- packet_id: wp1187; revision: 1;\n"), False)),
++    ("r1500_h1_lower_lease_lower", _ca1187("spec", _spec1500("# wp1187 r1 — frozen spec\n"), False)),
++    ("r1500_h1_upper_lease_upper", _ca1187("spec", _spec1500(_H1500 + "packet_id: WP1187\n", packet="WP1187"), False)),
++    ("r1500_h1_lower_lease_upper", _ca1187("spec", _spec1500("# wp1187 r1 — frozen spec\n", packet="WP1187"))),
++    # A2 — chữ số sai, kể cả số 0 đầu.
++    ("r1500_digits_other", _ca1187("spec", _spec1500("# WP1188 r1 — frozen spec\n"))),
++    ("r1500_digits_zero_h1", _ca1187("spec", _spec1500("# WP01187 r1 — frozen spec\n"))),
++    ("r1500_digits_zero_lease", _ca1187("spec", _spec1500(_H1500, packet="wp01187"))),
++    ("r1500_digits_suffix", _ca1187("spec", _spec1500("# WP1187A r1 — frozen spec\n", packet="wp1187a"))),
++    # A2 — tiền tố viết lẫn, mã ngoài WP chỉ khác hoa/thường.
++    ("r1500_prefix_Wp", _ca1187("spec", _spec1500("# Wp1187 r1 — frozen spec\n"))),
++    ("r1500_prefix_wP", _ca1187("spec", _spec1500("# wP1187 r1 — frozen spec\n"))),
++    ("r1500_lease_mixed", _ca1187("spec", _spec1500(_H1500, packet="Wp1187"))),
++    ("r1500_other_code_PR", _ca1187("spec", _spec1500("# PR1187 r1 — frozen spec\n", packet="pr1187"))),
++    ("r1500_other_code_word", _ca1187("spec", _spec1500("# WPX r1 — frozen spec\n", packet="wpx"))),
++    # A2 — khai báo tường minh chữ hoa hoặc khác mã; revision xung đột.
++    ("r1500_explicit_upper", _ca1187("spec", _spec1500(_H1500 + "packet_id: WP1187\n"))),
++    ("r1500_explicit_inline_upper", _ca1187("spec", _spec1500(_H1500 + "- packet_id: WP1187; revision: 1;\n"))),
++    ("r1500_explicit_other", _ca1187("spec", _spec1500(_H1500 + "packet_id: wp1188\n"))),
++    ("r1500_explicit_upper_lease_lower_h1_lower", _ca1187("spec", _spec1500("# wp1187 r1 — frozen spec\npacket_id: WP1187\n"))),
++    ("r1500_revision_h1", _ca1187("spec", _spec1500("# WP1187 r2 — frozen spec\n"))),
++    ("r1500_revision_explicit", _ca1187("spec", _spec1500(_H1500 + "revision: 2\n"))),
++    ("r1500_title_conflict", _ca1187("spec", _spec1500(_H1500 + "# WP1188 r1 — other\n"))),
++    # A2 — các chốt khác vẫn đỏ với H1 chữ hoa.
++    ("r1500_h1_grammar", _ca1187("spec", _spec1500("# WP1187 r01 — frozen spec\n"))),
++    ("r1500_h1_grammar_title", _ca1187("spec", _spec1500("# WP1187 r1 —\n"))),
++    ("r1500_bad_hash", _ca1187("spec", _spec1500(_H1500, extra=lambda x: x["ls"].update(spec_hash="0" * 64, spec_sha256_required="0" * 64)))),
++    ("r1500_bad_path", _ca1187("spec", _spec1500(_H1500, extra=lambda x: x["ls"].update(spec_path="ops/specs/Y.md")))),
++    ("r1500_bad_oid", _ca1187("spec", _spec1500(_H1500, extra=_wrong_oid1500))),
++    ("r1500_source_conflict", _ca1187("spec", _spec1500(_H1500, extra=lambda x: _spec1187_head(x, _H1500.replace("frozen", "changed").encode("utf-8"))))),
++    # A3 — K4 với fixture hiện hành và đặc tả H1 chữ hoa.
++    ("r1500_k4_positive", _ca1187("human", _human1500(), False)),
++    ("r1500_k4_audit_packet_upper", _ca1187("human", _human1500("WP1187"))),
++    ("r1500_k4_audit_head", _ca1187("human", _human1500(reviewed_sha="0" * 40))),
++    ("r1500_k4_audit_spec_hash", _ca1187("human", _human1500(spec_sha256="0" * 64))),
++]
++MUTANTS.update({
++    # Bỏ phép đối chiếu mới.
++    "r1500_drop_alias": ('_spec_h1_packet(t[0], lease.get(key)) if key == "packet_id" else t[1]', 't[0 if key == "packet_id" else 1]',
++                         ["r1500_h1_upper_lease_lower", "r1500_h1_upper_explicit_lower", "r1500_h1_upper_inline_lower"]),
++    # Áp đối chiếu cả khi lease đã khớp nguyên văn chữ hoa.
++    "r1500_alias_on_exact": ('    if (title != packet and type(packet) is str and re.fullmatch(r"WP[0-9]+", title)\n            and re.fullmatch(r"wp[0-9]+", packet) and title[2:] == packet[2:]):\n        return packet',
++                             '    if re.fullmatch(r"WP[0-9]+", title):\n        return "wp" + title[2:]', ["r1500_h1_upper_lease_upper"]),
++    # Hạ chữ toàn bộ định danh H1 thay vì chỉ tiền tố WP.
++    "r1500_lower_whole_h1": ('        return packet\n    return title\n', '        return packet\n    return title.lower()\n',
++                             ["r1500_prefix_Wp", "r1500_prefix_wP", "r1500_other_code_PR", "r1500_other_code_word", "r1500_digits_suffix"]),
++    # Unicode case-fold toàn bộ hai phía.
++    "r1500_casefold": ('and re.fullmatch(r"wp[0-9]+", packet) and title[2:] == packet[2:]):',
++                       'or title.casefold() == str(packet).casefold()):', ["r1500_prefix_Wp", "r1500_lease_mixed", "r1500_other_code_PR"]),
++    # Chuyển phần số sang số nguyên.
++    "r1500_int_digits": ('and re.fullmatch(r"wp[0-9]+", packet) and title[2:] == packet[2:]):',
++                         'and re.fullmatch(r"wp[0-9]+", packet) and int(title[2:]) == int(packet[2:])):', ["r1500_digits_zero_h1", "r1500_digits_zero_lease"]),
++    # Chuẩn hóa cả trường tường minh.
++    "r1500_lower_explicit": ('        values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)\n',
++                             '        values = [v.lower() for v in re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)]\n',
++                             ["r1500_explicit_upper", "r1500_explicit_inline_upper", "r1500_explicit_upper_lease_lower_h1_lower"]),
++})
++
++
+ if __name__ == "__main__":
+     sys.exit(main())

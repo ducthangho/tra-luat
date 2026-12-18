@@ -553,8 +553,11 @@ def lenh_may(a, bn):
     ung = [(p, "worktree") for p in wt if p != kho]
     for g in goc_clone:
         if g.is_dir():
-            ung += [(p.resolve(), "clone" if (p / ".git").exists() else "thuong") for p in sorted(g.iterdir())
-                    if p.is_dir() and p.resolve() not in wt]
+            for p in sorted(g.iterdir()):
+                if p.is_symlink():          # không bao giờ theo symlink ra ngoài gốc clone
+                    bn.them("thu_muc", p, "giu", ma="D8.symlink")
+                elif p.is_dir() and p.resolve() not in wt:
+                    ung.append((p.resolve(), "clone" if (p / ".git").exists() else "thuong"))
     for p, _ in ung:
         if sao_luu == p or p in sao_luu.parents:
             raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py",
+  "c",
+  "7830347952",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/than/c7830347952.md",
+  "/tmp/claude-0/s/348471248706/scratchpad/fable-soan/in/thu-tu-tich-hop.md"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:17:13.430726+00:00",
+ "utc_cuoi": "2026-12-18T08:17:13.865497+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py": "d3dcdebe72b4860afb1ac0368004d8b46b02d12f756720fe8984fc28687ee555"
+ },
+ "stdout_sha256": "f5cba8f31c9872e26accaf627ca435b9556b621c20f8ffdd5ad1e1eb19b55bb4",
+ "stdout_byte": 925,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

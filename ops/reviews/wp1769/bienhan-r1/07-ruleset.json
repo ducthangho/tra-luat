@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/rulesets/20856202",
+  "--jq",
+  "\"\\(.enforcement) \" + ([.rules[]|select(.type==\"required_status_checks\")|.parameters.required_status_checks[].context]|join(\",\"))"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:16:34.835933+00:00",
+ "utc_cuoi": "2026-12-18T08:16:35.124855+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "de8bdb9bf84ccf9b25319612b2fbe1407c893ea8309586121aa0c112ba980230",
+ "stdout_byte": 163,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

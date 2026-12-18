@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "gh api repos/ducthangho/tra-luat/issues/comments/7833800704 --jq .body | python3 -c \"import sys,re,yaml,json,hashlib;t=sys.stdin.read();z=yaml.safe_load(re.search(r\\\"\\`\\`\\`yaml\\n(.*?)\\`\\`\\`\\\",t,re.S).group(1));ph=z.pop(\\\"plan_hash\\\");print(ph,ph==hashlib.sha256(json.dumps(z,ensure_ascii=False,sort_keys=True,separators=(\\\",\\\",\\\":\\\")).encode()).hexdigest())\""
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:53:19.402088+00:00",
+ "utc_cuoi": "2026-12-18T08:53:19.747578+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "874cd7ae977743e4ab0d6a21abb1b761c76654b10a5ee1e7e074de550fbd2c9d",
+ "stdout_byte": 70,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

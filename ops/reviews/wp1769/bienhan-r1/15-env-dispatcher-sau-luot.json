@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/tmp/claude-0/s/348471248706/scratchpad/runner2/kiem_env.py"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:18:47.088736+00:00",
+ "utc_cuoi": "2026-12-18T08:18:47.115762+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "f532ed12d3c12fa91cbfc346da72074b2baf035907878d700262fb2e36fcede0",
+ "stdout_byte": 152,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

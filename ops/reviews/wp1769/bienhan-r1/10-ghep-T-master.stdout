@@ -1,0 +1,8 @@
+eba11c7fc8ea9a6984c9becdd183ca6e0200a7ac
+.claude/dev/launcher_test.py
+.claude/dev/packet_loop_test.py
+
+Auto-merging .claude/dev/launcher_test.py
+CONFLICT (content): Merge conflict in .claude/dev/launcher_test.py
+Auto-merging .claude/dev/packet_loop_test.py
+CONFLICT (content): Merge conflict in .claude/dev/packet_loop_test.py

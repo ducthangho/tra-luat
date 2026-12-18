@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "git",
+  "ls-tree",
+  "-r",
+  "origin/master",
+  "--",
+  ".github/coordination/change-impact.v1.json",
+  ".github/coordination/schemas/change-impact.v1.schema.json"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:53:19.294947+00:00",
+ "utc_cuoi": "2026-12-18T08:53:19.296986+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stdout_byte": 0,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

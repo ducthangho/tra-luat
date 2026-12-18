@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "git",
+  "merge-tree",
+  "--write-tree",
+  "--name-only",
+  "origin/master",
+  "origin/agent/wp1488-g7-claude"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:53:18.901670+00:00",
+ "utc_cuoi": "2026-12-18T08:53:18.943167+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "ca9ed4747b3941e3f3ca719bd2813f224632f3e04a2eda2582abbc3a0bd33c85",
+ "stdout_byte": 41,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

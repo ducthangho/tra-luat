@@ -1,0 +1,5 @@
+# WP1769 r1 — Bộ đọc trust Claude nội bộ và kiểm thử trực tiếp
+
+tran_loi_goi_codex: ADR-0055@d2e3052d479d140b7e7b91df41ec4914fab7d544
+tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab
+tran_dung_som: ADR-0069

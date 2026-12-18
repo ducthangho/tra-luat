@@ -1,0 +1,16 @@
+{"ca": "goc", "loi": []}
+{"ca": "N1-A", "vi_tri": "sau_dong_khai", "sha256": "9b45c08b871dedf67d2b4f8d47504b02c3cc0debb6a96c002cfe53a8896623b5", "nguyen_nhan": ["status"], "dat": true}
+{"ca": "N1-A", "vi_tri": "sau_neo_7.2", "sha256": "165db3762470b02e81b2c6168c120d8bfd7d0bb87c4f95660ed4269edadb951c", "nguyen_nhan": ["status"], "dat": true}
+{"ca": "N1-A", "vi_tri": "truoc_E4_10", "sha256": "24a75be62b64c76f3c30b3252c57b6ad3dfc5339cf6b012952d8e34b75ec9a45", "nguyen_nhan": ["status"], "dat": true}
+{"ca": "N1-A", "vi_tri": "cuoi_tep", "sha256": "5f684319f8eef61020fbb6f0684ebd7bb9d6a33e0fed6c046ca2ab3e32849c0f", "nguyen_nhan": ["status"], "dat": true}
+{"ca": "N1-B", "vi_tri": "sau_dong_khai", "sha256": "7e04cc9745bf75d3c5f3b7e6a11ddcbef1d251ebc15a513f553a93f576d2a6ba", "nguyen_nhan": ["role"], "dat": true}
+{"ca": "N1-B", "vi_tri": "sau_neo_7.2", "sha256": "e39835c19995dd97e0d046cefdad6cca77207ced1dbe51874ec3020e450713d8", "nguyen_nhan": ["role"], "dat": true}
+{"ca": "N1-B", "vi_tri": "truoc_E4_10", "sha256": "3b3ab708b02495a482ef5303ad1bbda384d870f171f4886589d130b2f68a6428", "nguyen_nhan": ["role"], "dat": true}
+{"ca": "N1-B", "vi_tri": "cuoi_tep", "sha256": "57d83818f4f4938d012f76e2ff4e643608e14194ed61a616d15619153ca75e1a", "nguyen_nhan": ["role"], "dat": true}
+{"ca": "N1-C", "vi_tri": "sau_dong_khai", "sha256": "b492d6bac3231822be3b1c5322aa2257327b5383c11132423287e0008b491b4d", "nguyen_nhan": [], "dat": true}
+{"ca": "N1-C", "vi_tri": "sau_neo_7.2", "sha256": "c5a133f5538c263cc42b924a011095560ccb0f8b6c0cdb05f8ee112741e98880", "nguyen_nhan": [], "dat": true}
+{"ca": "N1-C", "vi_tri": "truoc_E4_10", "sha256": "69beab56870b3f2a9528e1fde14304ec454561a3f4f705c4e4e52c18ce9d2cf3", "nguyen_nhan": [], "dat": true}
+{"ca": "N1-C", "vi_tri": "cuoi_tep", "sha256": "593762fe1485f14af43f078f4a66b5379bb49c770c0f2b0c5fdde9161b6ca917", "nguyen_nhan": [], "dat": true}
+{"ca": "thay_dieu_kien_7.2", "nguyen_nhan": ["missing", "status"], "dat": true}
+{"ca": "doi_dieu_kien_ra_ngoai_7.2", "nguyen_nhan": ["missing"], "dat": true}
+N1 ca 15 sai 0

@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "bash",
+  "-o",
+  "pipefail",
+  "-c",
+  "git show HEAD:ops/specs/wp1769-r1.md | sha256sum"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/soan-1769/ws",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:16:26.394336+00:00",
+ "utc_cuoi": "2026-12-18T08:16:26.401918+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "40bc5b21535a56d6bccdd9cf943990a9b8ae4828f5d118af7c5ce38022a15a9e",
+ "stdout_byte": 68,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py",
+  "c",
+  "7830454538",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/than/c7830454538.md",
+  "/tmp/claude-0/s/348471248706/scratchpad/fable-soan/in/mission-r2.yaml"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:17:09.470724+00:00",
+ "utc_cuoi": "2026-12-18T08:17:09.853681+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py": "d3dcdebe72b4860afb1ac0368004d8b46b02d12f756720fe8984fc28687ee555"
+ },
+ "stdout_sha256": "3e8659bce57d1155ffe93de87fa7cf32e0d16ab00714be2dc4e765853c9fb834",
+ "stdout_byte": 842,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

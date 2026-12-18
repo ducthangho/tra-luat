@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "python3",
+  "-B",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py",
+  "c",
+  "7833609088",
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/than/c7833609088.md",
+  "/tmp/claude-0/s/348471248706/scratchpad/soan-1769/in/duyet-mcr03-7833609088.md"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:17:11.675131+00:00",
+ "utc_cuoi": "2026-12-18T08:17:12.052202+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/348471248706/scratchpad/wp1769-r1-pre/doc_so_than.py": "d3dcdebe72b4860afb1ac0368004d8b46b02d12f756720fe8984fc28687ee555"
+ },
+ "stdout_sha256": "624e8a503e3bff5bd4cb3a71568846cb5f9d7a77ba3bc5f4f3b6fb5433ca8a9c",
+ "stdout_byte": 930,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

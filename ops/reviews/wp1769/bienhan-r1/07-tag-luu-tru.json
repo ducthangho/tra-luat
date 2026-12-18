@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "git",
+  "ls-remote",
+  "origin",
+  "refs/tags/luu-tru/wp1757-*",
+  "refs/tags/luu-tru/wp1765-*",
+  "refs/heads/ops/wp1765-hoso",
+  "refs/heads/master"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:16:52.716157+00:00",
+ "utc_cuoi": "2026-12-18T08:16:52.964650+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "524b2d609e0b0f162203ae47e6637198162e118a0aa6c4650358789381bf6a50",
+ "stdout_byte": 341,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

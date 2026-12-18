@@ -1,0 +1,37 @@
+BUOC 1: thu tu comment
+{"ten": "mcr-1759-01", "id": "7830409352", "created_at": "2026-12-18T04:41:44Z", "tang": true}
+{"ten": "duyet mcr-01", "id": "7830434365", "created_at": "2026-12-18T04:43:12Z", "tang": true}
+{"ten": "Mission r2", "id": "7830454538", "created_at": "2026-12-18T04:44:24Z", "tang": true}
+{"ten": "chap nhan r2", "id": "7830493903", "created_at": "2026-12-18T04:46:37Z", "tang": true}
+{"ten": "probe", "id": "7830528805", "created_at": "2026-12-18T04:48:42Z", "tang": true}
+{"ten": "ghi ho trust 3 luot", "id": "7831304122", "created_at": "2026-12-18T05:30:11Z", "tang": true}
+{"ten": "bien nhan review r1", "id": "7831319644", "created_at": "2026-12-18T05:31:05Z", "tang": true}
+{"ten": "Q6 luot 1", "id": "7831327821", "created_at": "2026-12-18T05:31:33Z", "tang": true}
+{"ten": "mcr-1759-02", "id": "7831352715", "created_at": "2026-12-18T05:33:02Z", "tang": true}
+{"ten": "duyet mcr-02 + trust thuong truc", "id": "7831365612", "created_at": "2026-12-18T05:33:48Z", "tang": true}
+{"ten": "Mission r3", "id": "7831370336", "created_at": "2026-12-18T05:34:05Z", "tang": true}
+{"ten": "ghi ho subscription", "id": "7831756597", "created_at": "2026-12-18T05:56:21Z", "tang": true}
+{"ten": "bien nhan review r2", "id": "7832042813", "created_at": "2026-12-18T06:12:25Z", "tang": true}
+{"ten": "Q6 luot 2", "id": "7832560153", "created_at": "2026-12-18T06:39:05Z", "tang": true}
+{"ten": "bien nhan review r3", "id": "7833521093", "created_at": "2026-12-18T07:27:27Z", "tang": true}
+{"ten": "so tach wp1765", "id": "7833528274", "created_at": "2026-12-18T07:27:49Z", "tang": true}
+{"ten": "mcr-1759-03", "id": "7833574710", "created_at": "2026-12-18T07:30:16Z", "tang": true}
+{"ten": "duyet mcr-03 + day ho so", "id": "7833609088", "created_at": "2026-12-18T07:32:02Z", "tang": true}
+{"ten": "bien nhan luu tru", "id": "7833782533", "created_at": "2026-12-18T07:40:52Z", "tang": true}
+{"ten": "Mission r4", "id": "7833800704", "created_at": "2026-12-18T07:41:38Z", "tang": true}
+{"ten": "chap nhan r4", "id": "7834619521", "created_at": "2026-12-18T08:14:34Z", "tang": true}
+{"ten": "mo rong trust+subscription sang wp1769", "id": "7834648292", "created_at": "2026-12-18T08:15:40Z", "tang": true}
+BUOC 2: run.json wp1765
+{"run": "62e714e4", "bat_dau": "2026-12-18T04:47:40", "ket_thuc": "2026-12-18T04:47:45"}
+{"run": "47ac0c9f", "bat_dau": "2026-12-18T04:50:42", "ket_thuc": "2026-12-18T05:07:40"}
+{"run": "4308c526", "bat_dau": "2026-12-18T05:22:05", "ket_thuc": "2026-12-18T05:28:23"}
+{"run": "f749f6c6", "bat_dau": "2026-12-18T05:34:57", "ket_thuc": "2026-12-18T05:53:17"}
+{"run": "8378da86", "bat_dau": "2026-12-18T05:59:30", "ket_thuc": "2026-12-18T06:05:58"}
+{"run": "f1bf87d4", "bat_dau": "2026-12-18T06:42:22", "ket_thuc": "2026-12-18T07:05:40"}
+{"run": "e3899c06", "bat_dau": "2026-12-18T07:10:59", "ket_thuc": "2026-12-18T07:19:45"}
+{"run": "1137935f", "bat_dau": "2026-12-18T07:42:37", "ket_thuc": "2026-12-18T08:09:24"}
+BUOC 3: can cu dang sau luot dung no
+{"can_cu": "7831756597 ghi ho subscription", "created_at": "2026-12-18T05:56:21Z", "luot_dung_truoc_do": ["4308c526 (05:22\u201305:28Z)", "f749f6c6 (05:34\u201305:53Z)"], "ket_luan": "c\u0103n c\u1ee9 h\u00e0ng (c) \u0111\u0103ng sau hai l\u01b0\u1ee3t \u0111\u00e3 d\u00f9ng c\u00e1ch x\u00e1c th\u1ef1c \u1ea5y; ch\u1ec9 th\u1ecb g\u1ed1c c\u00f3 trong chat tr\u01b0\u1edbc c\u00e1c l\u01b0\u1ee3t, nh\u01b0ng b\u1ea3n ghi tr\u00ean GitHub l\u00e0 h\u1ed3i sau"}
+{"can_cu": "7834648292 mo rong trust va subscription sang wp1769", "created_at": "2026-12-18T08:15:40Z", "luot_dung_truoc_do": ["1137935f soan r1 wp1769 (07:42\u201308:09Z)"], "ket_luan": "quy\u1ebft \u0111\u1ecbnh m\u1edf r\u1ed9ng \u0111\u0103ng sau l\u01b0\u1ee3t so\u1ea1n r1 \u0111\u00e3 d\u00f9ng n\u00f3; ch\u1ee7 kho ch\u1ea5p nh\u1eadn h\u1ed3i t\u1ed1 trong ch\u00ednh quy\u1ebft \u0111\u1ecbnh"}
+KET_QUA thu tu comment sai 0
+CHUA_LAM: tra lại §1.3.1, §1.5 từ hồ sơ gốc /workspace/scratch/wp1752-r2 (không có trong container này: khong_do_duoc); thẩm quyền và vai từng nguồn lịch sử; việc của reviewer

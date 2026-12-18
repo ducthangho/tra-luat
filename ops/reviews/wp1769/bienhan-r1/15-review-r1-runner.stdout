@@ -1,0 +1,15 @@
+NHAT_KY 2026-12-18T08:19:31Z trust-ghi
+{"utc": "2026-12-18T08:19:31Z", "hanh_dong": "ghi", "ws": "/tmp/claude-0/s/348471248706/scratchpad/rv1769-1/ws", "khoa_co_mat": true, "trust": true, "dat": true}
+NHAT_KY 2026-12-18T08:19:31Z trust-ghi-rc=0
+NHAT_KY 2026-12-18T08:19:31Z env-con
+{"CLAUDE_CODE_OAUTH_TOKEN": true, "ANTHROPIC_API_KEY": false, "TL_ANTHROPIC_API_KEY": false, "ANTHROPIC_BASE_URL": false, "ANTHROPIC_AUTH_TOKEN": false}
+NHAT_KY 2026-12-18T08:19:31Z env-con-rc=0
+NHAT_KY 2026-12-18T08:19:31Z auth-status
+  "loggedIn": true,
+  "authMethod": "oauth_token",
+  "apiProvider": "firstParty",
+NHAT_KY 2026-12-18T08:19:32Z auth-status-rc=0
+NHAT_KY 2026-12-18T08:25:04Z launcher-rc=0
+NHAT_KY 2026-12-18T08:25:04Z trust-go
+{"utc": "2026-12-18T08:25:04Z", "hanh_dong": "go", "ws": "/tmp/claude-0/s/348471248706/scratchpad/rv1769-1/ws", "khoa_co_mat": false, "trust": null, "dat": true}
+NHAT_KY 2026-12-18T08:25:04Z trust-go-rc=0

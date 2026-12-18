@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "HEAD",
+  "HEAD:.claude/dev/launcher.py"
+ ],
+ "cwd": "/tmp/claude-0/s/348471248706/scratchpad/b0-launcher",
+ "rc": 0,
+ "utc_dau": "2026-12-18T08:16:53.033786+00:00",
+ "utc_cuoi": "2026-12-18T08:16:53.037944+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "7d6030d73db62e093a074b0a4a27d97fc85b0da9410173df76f2f2e026013785",
+ "stdout_byte": 82,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "git",
+  "merge-tree",
+  "--write-tree",
+  "--name-only",
+  "origin/master",
+  "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 1,
+ "utc_dau": "2026-12-18T08:53:19.003506+00:00",
+ "utc_cuoi": "2026-12-18T08:53:19.073114+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "3aef686bd0ff988a6774c174311c01e582c2e03f3ea387cac80cc9abb8404e5f",
+ "stdout_byte": 327,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,14 @@
+CHANGELOG.md +82 -0
+RELEASE_MANIFEST.json +26 -26
+SKILL.md +1 -1
+VERSION +1 -1
+references/RUNBOOK.md +27 -0
+references/golden/parser_surface.json +6 -1
+references/golden/tool_inventory_inventory_decision.json +53 -2
+references/golden/workflow_audit.json +1 -1
+scripts/backfill_keywords_live.py +18 -0
+scripts/tl.py +1 -1
+scripts/tl_core/cli.py +7 -3
+scripts/tl_core/command_registry.py +221 -10
+scripts/tl_core/lookup_ops.py +32 -14
+scripts/tl_selftest.py +260 -7

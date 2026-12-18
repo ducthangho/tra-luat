@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "gh",
+  "api",
+  "repos/ducthangho/tra-luat/rulesets/20856202"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T02:22:00.957547+00:00",
+ "utc_cuoi": "2026-12-18T02:22:01.222326+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "9f44ea5dbc2dfffed994705965b407b9dbe923688b6187b547656b2c6d5b898f",
+ "stdout_byte": 1491,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

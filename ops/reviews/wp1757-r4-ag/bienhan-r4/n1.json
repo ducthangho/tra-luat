@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "n1cases.py",
+  "n1check.py",
+  "blob-r4.md"
+ ],
+ "cwd": "/tmp/claude-0/s/601810711607/scratchpad/pre4",
+ "rc": 0,
+ "utc_dau": "2026-12-18T02:26:14.089122+00:00",
+ "utc_cuoi": "2026-12-18T02:26:14.427087+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/601810711607/scratchpad/pre4/n1check.py": "6d93f989211c867633cf4a28c05bd4effe8b71a3b549faee4b9f504e53c4c478",
+  "/tmp/claude-0/s/601810711607/scratchpad/pre4/n1cases.py": "8a34cf8806028a1536666b50115746971dbdb3fe7a51be4b22780c9334e9a813",
+  "/tmp/claude-0/s/601810711607/scratchpad/pre4/blob-r4.md": "e2efca4ab14c894a49960aea8275d7e6f1d480764099d7d930291e46727f3f7d"
+ },
+ "stdout_sha256": "55d4a0bf7fb9a66c2be9057d6b5f3d38380474205ded38c38a9abf806f44b97b",
+ "stdout_byte": 2051,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

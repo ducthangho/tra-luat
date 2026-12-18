@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "python3",
+  "-c",
+  "import sys;sys.path.insert(0,'ops');import lease_publish as l;print(l._tinh_lop_tu_write_set(['.claude/dev/launcher.py','.claude/dev/launcher_test.py']))"
+ ],
+ "cwd": "/home/user/tra-luat",
+ "rc": 0,
+ "utc_dau": "2026-12-18T02:22:00.899705+00:00",
+ "utc_cuoi": "2026-12-18T02:22:00.932205+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "db5c633a9f041bbc505f027163fc7f558b96891adc38dba79487a77f6d404aba",
+ "stdout_byte": 10,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

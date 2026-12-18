@@ -1,0 +1,55 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1757",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "c7b579b8e095a83b20b1168cf2dc336ec223e3de81bf78caca588f428fe5b515",
+ "luc": "2026-12-18T02:11:21Z",
+ "reviewer": {
+  "provider": "anthropic_claude",
+  "model_family": "claude-opus-5-5"
+ },
+ "nguon": "stdout phiên reviewer Claude Code dac_ta/3 wp1757 trên 5203df586530284bb7407b66ed3871c6ac23ae64 (run_id do Dispatcher gán)",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "bang-chung-ngoai-khong-neo-va-tron-lop",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F46",
+   "class_slug": "bang-chung-ngoai-khong-neo-va-tron-lop",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "sha256sum -c tools.sha256: 4/4 OK. Trên clone tạm, n1check.py rc 0, loi [] và in sha256 c7b579b8…. n1cases.py rc 0, N1 ca 15 sai 0, stdout giống từng byte với n1-r3.out. Đột biến n1check: bỏ miễn o_thu, đổi N1-B thành status, bỏ kiểm DK, DK hợp lệ mọi mục đều bị bắt. Ba mutant sống (đủ 3 hàng, phạm vi §1.4 của miễn, chuẩn hóa Markdown) chỉ chạm tính chất R3 mô tả chứ không khai đã đo; thử trực tiếp khớp mô tả. Các cách lọt (nối vào hàng o_thu, tách hai dòng, ZWSP, diễn đạt lại) nằm trong giới hạn đã khai ở L448 và L456. DK duy nhất trong §7.2. Vị trí 1 đúng dòng trống trước NHÁP. Bộ công cụ không tồn tại đã thành 4 hàng chua_do có mốc và điều kiện mở. Run soạn 1f3fed05 bắt đầu 01:52:36Z, sau mốc ghim 01:52:07Z; prompt_sha256 khớp prompt.md."
+  },
+  {
+   "finding_id_truoc": "F47",
+   "class_slug": "bang-chung-ngoai-khong-neo-va-tron-lop",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Băm lại 7 run.json tại đúng đường dẫn L333-341: cả 7 SHA-256 khớp; trang_thai, ma_thoat, bat_dau khớp; 52653404 có ly_do_dung claude_trust=KHONG_DO_DUOC, rc 15. Glob toàn scratchpad (402 run.json) không thấy run 1757 nào trước R3 bị sót. q2-runs.out 67e88d1f… khớp. Tự dẫn xuất Q2 sau R2: 2/3, Codex đặc tả 0/2 (openai_codex chỉ ở hai run soạn), 0/5, 0/5, khớp L345-350. Hai lần CHAN 11 không có run.json được khai là lời thuật cộng chua_do có mốc; không đổi trục nào."
+  },
+  {
+   "finding_id_truoc": "F48",
+   "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "§8.3 L1053-1057 định nghĩa lượt native đạt là xanh theo ADR-0060 M3, xét (a)→(b)→(c), so từng vế khớp ADR-0060 dòng 58-64: hai lượt B0/H cùng máy Desktop/ASUS, cùng lệnh, chạy trọn tập; skipped/not_run hoặc 0 ca thì không xanh; tập đỏ H nằm trong tập đỏ B0; ca đỏ thuộc write set do chủ kho quyết E2. Câu 'đạt trên một trong hai máy' đã bỏ. L1059 chỉ còn thủ tục. Máy khác và CI windows-latest chỉ bổ sung, khớp seed.windows_evidence và §1 L28."
+  },
+  {
+   "finding_id_truoc": "F49",
+   "class_slug": "bang-chung-ngoai-khong-neo-va-tron-lop",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Chạy lại k1v3.py trên clone tạm (packet_loop.py giống B0): 7 ca và dòng nợ tree trùng k1v3-r3.out (bỏ utc), duong 2 am 5, rc 0; mọi ca kiểm cat-file -t = commit. Đột biến _spec_merge: bỏ grammar H1, bỏ kiểm revision, bỏ nhánh hai nguồn khác bytes, bỏ so blob(h) đều bị bắt; ca conflict_at_H chạm nhánh so tại H. Mutant trả bytes sai sống, đúng giới hạn tự khai ở L424. Ghi chú không chặn: k1v3 cần refs/remotes/origin/master; thiếu ref thì rc 1 (chặn), đặt về 0f784131 thì kết quả giống hệt."
+  }
+ ]
+}

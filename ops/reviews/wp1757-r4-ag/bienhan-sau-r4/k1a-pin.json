@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "git",
+  "rev-parse",
+  "6b9102bf4bf84a255e9e8f4e0168b2961a2c3c18",
+  "6b9102bf4bf84a255e9e8f4e0168b2961a2c3c18^{tree}",
+  "6b9102bf4bf84a255e9e8f4e0168b2961a2c3c18^",
+  "6b9102bf4bf84a255e9e8f4e0168b2961a2c3c18:ops/specs/wp1757-r4.md"
+ ],
+ "cwd": "/tmp/claude-0/s/601810711607/scratchpad/r2",
+ "rc": 0,
+ "utc_dau": "2026-12-18T02:34:32.570296+00:00",
+ "utc_cuoi": "2026-12-18T02:34:32.572764+00:00",
+ "dau_vao": {},
+ "stdout_sha256": "ec0fec1897811f41ed54c19f173ab0cff5f7434ef38a9e4756abe5efd2c0a0a2",
+ "stdout_byte": 164,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

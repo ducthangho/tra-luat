@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "sha256sum",
+  "-c",
+  "tools.sha256"
+ ],
+ "cwd": "/tmp/claude-0/s/601810711607/scratchpad/pre4",
+ "rc": 0,
+ "utc_dau": "2026-12-18T02:26:12.831419+00:00",
+ "utc_cuoi": "2026-12-18T02:26:12.833323+00:00",
+ "dau_vao": {
+  "/tmp/claude-0/s/601810711607/scratchpad/pre4/tools.sha256": "53aa6254b906a3ccec8267051d5de3a0292ee8fe8ccc29857b1ee10c3fd8b7cc"
+ },
+ "stdout_sha256": "b96bdaa005eaf8bfc4dbbf02e4667282e082898d6d3c1bd64630e9d7f78c85f9",
+ "stdout_byte": 67,
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

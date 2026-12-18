@@ -1,0 +1,3 @@
+  THIẾU  K2 CI: .github/workflows/ci.yml: run 50233152225 attempt 1 chưa xanh hoặc jobs có attempt mới hơn: completed/failure
+  THIẾU  K3 connector: connector chưa xong trên 2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15: không review hoàn tất/kết luận nào của chatgpt-codex-connector[bot]
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI; K3 connector

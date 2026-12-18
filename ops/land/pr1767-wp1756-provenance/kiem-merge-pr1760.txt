@@ -1,0 +1,2 @@
+  THIẾU  K3 connector: connector chưa xong trên 2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15: không review hoàn tất/kết luận nào của chatgpt-codex-connector[bot]
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K3 connector

@@ -1,0 +1,58 @@
+# HO SO LAND — packet #1756 wp1756 r5/g6 (Mission #1755), land qua PR #1767 (mission/1755/integration -> master).
+# Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7. Khuon: ops/land/pr882-wp748-r23-land-evidence.yaml.
+# NHAN: measured = do trong phien ghi so (tep kem trong pr1767-wp1756-provenance/); loi_khai_co_neo = loi khai co neo;
+# not_measured = khong do duoc, ghi ly do. Moi readback REST: GET qua proxy phien bang GITHUB_PAT, 2026-12-18.
+#
+# TRANG THAI: merged (177f70db), landed: true — bon moc §10.2.2 do duoc tren run push master 50267674065.
+# Ngoai le da duoc chu kho mien (ghi tren Issue #1756): K3 connector (quota Codex het), K2 chi cho run Windows
+# workflow_dispatch 50233152225 (M3(b) trung nen H), P3 adr0060-m3a1-tach-doan-offline-khoi-m3.
+
+schema_version: 1
+mission_id: gh-1755
+provider: claude
+role: land_operator
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+session_id: https://claude.ai/code/session_015GtxrYExCsKSeTKZXdryuH
+input_packet_generations:
+  - {packet_issue: 1756, packet_id: wp1756, revision: 5, generation: 6, lease_id: gh1755-wp1756-r5-g6-claude-remote-20261218}
+authorized_head_sha: 2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15
+authorized_head_tree: 4f600f74eb559bacb1dbbb724c7d15dd83e99f41
+approver: ducthangho
+authorization_url: https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7836435261
+authorization_ghi_chu: >-
+  loi_khai_co_neo — chu kho quyet trong phien Claude Code, Dispatcher ghi ho len Issue #1756: quyen land
+  (issuecomment-7831338672), mien K2 va merge (issuecomment-7836435261), mien K3 (issuecomment-7830607291).
+  Mien P3 do chinh chu kho dang tren PR #1760 (issuecomment-7830728857, user ducthangho, OWNER).
+land_operator: 'measured — merge qua REST PUT pulls/1767/merge, merge_method=merge, sha=2479f536 (Dispatcher phien Claude Code)'
+merge_method: merge
+merge_commit: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8
+merge_commit_tree: 4f600f74eb559bacb1dbbb724c7d15dd83e99f41
+merge_commit_parents: [0f784131b83d3d4e15b47ffed9690677773d1beb, 2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15]
+spec:
+  ref: refs/heads/ops/gh1755-mcr06@aee1582beff7d424ff0ae2c715b81f5096f7ea89
+  path: ops/specs/wp1756-r5.md
+  sha256: 0aac7aa944a6f21a3fd877e5f6a6644e33fee4218fbb29839f2ea9adc133bbc0
+pre_merge_checks:
+  - {name: 'ci.yml pull_request ubuntu tren C2 (PR #1760 attempt 2)', run_id: 50205216680, conclusion: success}
+  - {name: 'ci.yml pull_request ubuntu tren C2 (PR #1767)', run_id: 50233095331, conclusion: success}
+  - {name: 'T3 Windows ung vien C2 (workflow_dispatch windows-only day_du)', run_id: 50233152225, conclusion: failure, ghi_chu: 'measured — m3b-so-nen-windows.md: tap do trung nen H run 50243084498 (packet_loop 15 ca, gate-ops 6 ca, gate-registry cung het gio o ci_dang_ky_test.py); K2 cho run nay chu kho mien.'}
+  - {name: 'review K4 Claude Code qua launcher.py run 6213b4d1 (subscription)', conclusion: 'approve; 0 finding mo; P3 cu CHUA VA (da mien)', nguon: [review-k4-launcher-run.json, review-k4-launcher-stdout.log]}
+  - {name: 'review bo sung Claude Code (claude -p, khong launcher)', conclusion: 'approve; 1 P3', nguon: 'https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7829109464'}
+  - {name: 'Executor AGY g4 (kiem C) va g5 (tao C2)', conclusion: 'DAT; Dispatcher do lai 8/8 va 10/10', nguon: ['https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7827000371', 'https://github.com/ducthangho/tra-luat/issues/1756#issuecomment-7827518547']}
+  - {name: 'Codex connector', conclusion: 'not_measured — mien K3; luot tu dong khi bo draft PR #1767 that bai vi het quota (issuecomment-7836438090/7836439175), khong co finding nao duoc dang'}
+  - {name: 'kiem-merge PR #1767', conclusion: 'rc=12 thieu K2 (run Windows) va K3 — ca hai chu kho mien', nguon: kiem-merge-pr1767.txt}
+post_merge_checks:
+  - {name: 'ci.yml push master — DUNG merge SHA', run_id: 50267674065, run_attempt: 1, sha: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8, conclusion: success, jobs: '39/39 success, nhan ubuntu-latest', check_runs: '40/40 success', nguon: [readback-run-50267674065.json, readback-jobs-50267674065.json, readback-check-runs-177f70dbe5e2b56fcf2b66e26e847d88a65403b8-all.json]}
+moc_10_2_2:
+  run: {trang_thai: passed, nguon: readback-run-50267674065.json}
+  checkout: {trang_thai: passed, nguon: ci/provenance.yaml, ghi_chu: 'measured — ci_provenance.py thu: 39/39 job checkout 177f70db'}
+  workflow_definition: {trang_thai: passed, nguon: graphql-workflowrun-file-50267674065.json, ghi_chu: 'measured — gh api graphql chay qua Desktop Commander tren DESKTOP-T9R33P2 (tai khoan ducthangho): WorkflowRun.file = .github/workflows/ci.yml tai OID 177f70db, checkSuite.commit 177f70db; blob REST contents?ref=177f70db = git rev-parse 177f70db:.github/workflows/ci.yml = 45f4671a5ac6ebb7cb3802add8c543589e06db04. ci_provenance.py tu ghi not_measured vi chi doc artifact ops-do-workflow-definition.'}
+  gate_output: {trang_thai: passed, nguon: [ci/danh-gia-gate-output-50267674065.txt, kiem-gate-177f70dbe5e2b56fcf2b66e26e847d88a65403b8.txt], ghi_chu: 'measured — tep danh gia tu artifact ops-danh-gia-gate run 50276019661; gate_output_doi_chieu.kiem_tep = passed; packet_loop.py kiem-gate rc=0 suite 135850340764'}
+landed: true
+lease:
+  lease_id: gh1755-wp1756-r5-g6-claude-remote-20261218
+  ghi_chu: >-
+    loi_khai_co_neo — packet nay cap quyen bang comment Issue (#1755/#1756), khong co tep ops/leases. Tep lease cho
+    kiem-dong-wp la BAN TAI DUNG tu cac comment cap/thu quyen; lease_until = luc nha quyen sau merge.

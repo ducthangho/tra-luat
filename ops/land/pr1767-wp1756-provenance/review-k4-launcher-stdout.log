@@ -1,0 +1,59 @@
+Kết luận: **approve**. C2 (`2479f536…`) khớp đặc tả r5 từng byte. Ba lệnh kiểm bằng máy đều trả rc=0. Không có finding P0, P1, P2 nào đang mở.
+
+**Đo lại**
+- **Đặc tả:** HEAD đúng là C2. Đặc tả r5 có SHA-256 `0aac7aa9…bbc0`, khớp với giá trị yêu cầu. Phần sản phẩm của r4 và r5 giống nhau: cùng ba dòng cũ/mới, cùng băm đích `c84f0786…`.
+- **Commit:** C2 có đúng một cha là C `ea45668…`, tree là `4f600f74…`.
+  - Diff C..C2 chạm một tệp, +3/−3.
+  - Diff H..C2 chạm một tệp, mode 100644, +40/−0.
+  - Tệp ADR-0060 có SHA-256 `c84f0786…faa27f`, đúng băm đích. Không có ký tự CR, tệp kết thúc bằng LF.
+- **Write set:** chỉ có `docs/adr/0060-dieu-kien-merge-va-moc-ready.md`. Worktree sạch, tôi không tạo hay sửa tệp nào.
+- **Trục spec:** hai OID tree bị bỏ trùng đúng với tree thật của hai commit: B ghi `5a5e611e…`, T ghi `6ac15bbf…`. Vì SHA của commit đã cố định tree, câu "Tree của B và T là tree do chính hai commit ấy ghi" không làm lỏng ràng buộc.
+  - Câu này nhất quán với M4 ("kiểm commit, tree và cha khớp từng hash").
+  - Không mở lỗ tự thông qua: điều khoản vẫn cấm chính packet đưa bản sửa vào kho sử dụng nó.
+  - Không có câu nào đúng hôm nay mà sai sau merge.
+  - B, T và `36d7c5dc` đều là commit có trong clone. T có đúng một cha là B.
+- **Trục standards_security:**
+  - `doc-claims-check --strict --json`: rc=0, `ok: true`, `flags: []`. Chỉ còn một cảnh báo phụ (advisory) L2 `SHA_NOT_REACHABLE_FROM_HEAD` cho T ở dòng 79. Cảnh báo này hợp lý: T là ứng viên của #1748 nên chưa nằm trên lịch sử của HEAD, và nó không chặn.
+  - `adr-song`: sạch, 68 ADR khớp 1–1 với 68 dòng trong §20.
+  - `doctrine-scan`: sạch, quét 12 tệp, 0 chỗ chép doctrine.
+  - Công cụ của môi trường không cho ghép lệnh để in `$?` nên tôi chạy từng lệnh riêng, không qua ống, và không lệnh nào báo mã thoát khác 0. Vì vậy rc=0 suy từ việc công cụ không báo lỗi, không phải từ dòng `$?` in ra.
+
+**Đối chiếu lượt trước:** P3 `adr0060-m3a1-tach-doan-offline-khoi-m3` vẫn **CHƯA VÁ**.
+- Tại C2, khối M3(a.1) vẫn nằm ở dòng 66–104, sau M3(c) (dòng 64). Đoạn "Máy không `Online`…" vẫn ở dòng 106, ngay sau phần "Kết luận" của M3(a.1).
+- Diff C..C2 chỉ đổi dòng 78–80, không đụng thứ tự các đoạn.
+- Chủ kho đã miễn P3 này nên nó không chặn approve.
+
+```json
+{
+  "reviewed_sha": "2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15",
+  "spec_sha256": "0aac7aa944a6f21a3fd877e5f6a6644e33fee4218fbb29839f2ea9adc133bbc0",
+  "verdict": "approve",
+  "doi_chieu_luot_truoc": [
+    {
+      "class_slug": "adr0060-m3a1-tach-doan-offline-khoi-m3",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Tại C2, docs/adr/0060-dieu-kien-merge-va-moc-ready.md: M3(c) ở dòng 64, khối M3(a.1) ở dòng 66–104, đoạn 'Máy không `Online` trong `list_devices`' vẫn ở dòng 106 ngay sau 'Kết luận' của M3(a.1). git diff ea45668..2479f53 chỉ đổi dòng 78–80 (+3/−3), không đổi thứ tự đoạn. P3 đã được chủ kho miễn, không chặn."
+    }
+  ],
+  "findings": [],
+  "class_table": [
+    {"class_slug": "adr0060-m3a1-tach-doan-offline-khoi-m3", "so_bieu_hien": 1, "ghi_chu": "P3 đã miễn, chưa vá; vẫn ở dòng 106 tại C2; không chặn."},
+    {"class_slug": "adr-oid-khong-phai-commit-trong-doc", "so_bieu_hien": 0, "ghi_chu": "Đã bỏ hai OID tree. doc-claims strict flags=[]. OID bị bỏ trùng tree thật của B (5a5e611e…) và T (6ac15bbf…) nên không mất ràng buộc."},
+    {"class_slug": "lech-byte-ngoai-dac-ta", "so_bieu_hien": 0, "ghi_chu": "SHA-256 tệp = c84f0786…faa27f (đích); C..C2 +3/−3; H..C2 một đường dẫn, 100644, +40/−0; 0 CR, kết thúc LF."},
+    {"class_slug": "ngoai-write-set", "so_bieu_hien": 0, "ghi_chu": "Chỉ docs/adr/0060-dieu-kien-merge-va-moc-ready.md."},
+    {"class_slug": "lo-tu-thong-qua-hoac-mau-thuan-adr", "so_bieu_hien": 0, "ghi_chu": "Câu mới nhất quán với M4; điều khoản vẫn cấm packet đưa bản sửa vào kho tự sử dụng; adr-song và doctrine-scan sạch."}
+  ],
+  "lenh_da_chay": [
+    {"lenh": "git show refs/remotes/origin/ops/gh1755-mcr06:ops/specs/wp1756-r5.md | sha256sum", "rc": 0},
+    {"lenh": "git diff ea45668419b76b9d31b7e3dc5b25cc7b242fd234 2479f536ad4cd9c9dc54b5c4ccd4f5dedcf1ae15", "rc": 0},
+    {"lenh": "git diff --raw 0f784131 HEAD; git diff --numstat ea45668 HEAD", "rc": 0},
+    {"lenh": "sha256sum docs/adr/0060-dieu-kien-merge-va-moc-ready.md; grep -c -P '\\r' (0); tail -c1 | od -c (\\n)", "rc": 0},
+    {"lenh": "git rev-parse 93a53ff^{tree} f4b1b5a^{tree} f4b1b5a^@ HEAD^@ HEAD^{tree}", "rc": 0},
+    {"lenh": "python3 scripts/tl.py doc-claims-check --strict --json", "rc": 0},
+    {"lenh": "python3 .claude/dev/packet_loop.py adr-song --root .", "rc": 0},
+    {"lenh": "python3 .claude/dev/packet_loop.py doctrine-scan --root .", "rc": 0}
+  ]
+}
+```
+
+KET_LUAN: approve

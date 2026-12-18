@@ -39,5 +39,5 @@ JOB 155287165085 gate-registry (ubuntu-latest): checkout=passed 0e9cd05e9ce58e75
 JOB 155290025393 gate-packet-loop (ubuntu-latest): checkout=passed 0e9cd05e9ce58e75586f6115bbd7b3ed99787000 gate=not_measured
 JOB 155298781029 gate-cong-cu-gop (ubuntu-latest): checkout=passed 0e9cd05e9ce58e75586f6115bbd7b3ed99787000 gate=not_measured
 WORKFLOW_DEFINITION: not_measured (graphql_bi_chan_trong_phien_claude; cho P-B)
-provenance.yaml sha256 b2b0f9b006b22e5a0d4aa77795c13f848506d34bf5634074075b7b9a99ada56e
+provenance.yaml sha256 14b981773542659b6d6ddb94b782aaf7b06b093a7b025008d3feeda40dd0ad4c
 NOT_MEASURED: 40

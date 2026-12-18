@@ -1,0 +1,123 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..1123af09 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,16 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _hid_h1_sau_doi_chieu(hid: str, lease_id: str) -> str:
++    """wp1500: định danh H1 sau đối chiếu với lease. H1 hợp lệ `WP<digits>` là bí danh của
++    lease `wp<digits>` khi chuỗi chữ số ASCII trùng nguyên văn; mọi kết quả khớp nguyên văn
++    (kể cả H1 và lease cùng chữ hoa) giữ nguyên. Trường `packet_id` tường minh KHÔNG đi qua đây."""
++    m = re.fullmatch(r"WP([0-9]+)", hid)
++    if m and lease_id == "wp" + m[1]:
++        return lease_id
++    return hid
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,6 +3452,8 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
++        if key == "packet_id":
++            headings = [(_hid_h1_sau_doi_chieu(t[0], str(lease.get("packet_id"))), t[1]) for t in headings]
+         values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..fcc9c636 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9670,6 +9670,16 @@ def _setup1187(c, kind, change):
+     if kind == "title": spec = b"# wp1187 r1 - frozen spec\n"
+     if kind == "title_conflict": spec += b"# wrong r2 - conflicting title\n"
+     if kind == "markdown": spec = b"# wp1187 r1 - frozen\n- packet_id: wp1187; revision: 1;\n```yaml\nrevision: 3\n```\n"
++    # wp1500: H1 `WP<digits>` là bí danh của lease `wp<digits>` (chỉ tiền tố ASCII `WP`, chữ số trùng nguyên văn).
++    if kind == "wp1500_title": spec = "# WP1499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_decl": spec = "# WP1499 r6 — frozen spec\n- packet_id: wp1499; revision: 6;\n".encode("utf-8")
++    if kind == "wp1500_title_lower": spec = "# wp1499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_both_upper": spec = "# WP1499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_mixed_Wp": spec = "# Wp1499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_mixed_wP": spec = "# wP1499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_zeros": spec = "# WP001499 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_title_wrong_digits": spec = "# WP1498 r6 — frozen spec\n".encode("utf-8")
++    if kind == "wp1500_decl_upper": spec = "packet_id: WP1499\nrevision: 6\n".encode("utf-8")
+     oid = commit({"ops/specs/X.md": spec.decode()}); _g(w, "update-ref", "refs/remotes/origin/master", oid)
+     h = commit({"product.txt": "candidate\n"})
+     m.ADR0062_OID = milestone
+@@ -9707,7 +9717,7 @@ def _r1187(c, kind="human", change=None, red=False):
+         raise CliSapDo("r1187 setup crashed") from ex
+     rejection = None
+     try:
+-        if kind in ("spec", "title", "title_conflict", "markdown", "legacy"):
++        if kind in ("spec", "title", "title_conflict", "markdown", "legacy") or kind.startswith("wp1500_"):
+             actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
+         else:
+             p3 = []; m._human_merge(a, w, ls, ctx["spec"], p3)
+@@ -9720,7 +9730,7 @@ def _r1187(c, kind="human", change=None, red=False):
+     if rejection is not None:
+         if red: return
+         raise AssertionError("positive evidence rejected") from rejection
+-    if kind in ("spec", "title", "title_conflict", "markdown", "legacy"):
++    if kind in ("spec", "title", "title_conflict", "markdown", "legacy") or kind.startswith("wp1500_"):
+         assert actual == spec, "positive spec bytes changed"
+     else:
+         assert p3 == [("human", f["slug"]) for f in audit["open_findings"]], "P3 lost before K5"
+@@ -9901,6 +9911,53 @@ MUTANTS["r1187_drop_p3_forwarding"] = ('        p3.append(("human", f["slug"]))'
+ CASES += [("r1187_markdown_example", _ca1187("markdown", red=False)), ("r1187_title_positive", _ca1187("title", red=False)), ("r1187_title_conflict", _ca1187("title_conflict")),
+           ("r1187_title_packet", _ca1187("title", lambda x: x["ls"].update(packet_id="wrong"))), ("r1187_title_revision", _ca1187("title", lambda x: x["ls"].update(revision=2)))]
+ 
++# wp1500: H1 `WP<digits>` là bí danh của lease `wp<digits>` — chỉ đối chiếu tiền tố ASCII `WP`
++# trong H1, giữ nguyên mọi khớp nguyên văn (gồm H1/lease cùng chữ hoa) và trường tường minh.
++def _doi1500(x, packet="wp1499", revision=6):
++    x["ls"].update(packet_id=packet, revision=revision)
++
++
++CASES += [
++    # A1: H1 chữ hoa `WP1499 r6` và lease chữ thường `wp1499` qua; cùng ca khai tường minh cũng qua.
++    ("wp1500_h1_upper", _ca1187("wp1500_title", lambda x: _doi1500(x), False)),
++    ("wp1500_h1_upper_decl", _ca1187("wp1500_title_decl", lambda x: _doi1500(x), False)),
++    # A1: H1 chữ thường và H1/lease cùng chữ hoa đã khớp nguyên văn vẫn qua.
++    ("wp1500_h1_lower", _ca1187("wp1500_title_lower", lambda x: _doi1500(x), False)),
++    ("wp1500_h1_lease_both_upper", _ca1187("wp1500_title_both_upper", lambda x: _doi1500(x, "WP1499"), False)),
++    # A2: sai chữ số (kể cả thêm/bớt số 0 đầu), tiền tố viết lẫn, mã ngoài WP chỉ khác hoa/thường.
++    ("wp1500_h1_wrong_digits", _ca1187("wp1500_title_wrong_digits", lambda x: _doi1500(x))),
++    ("wp1500_h1_leading_zero", _ca1187("wp1500_title_zeros", lambda x: _doi1500(x))),
++    ("wp1500_h1_mixed_prefix_Wp", _ca1187("wp1500_title_mixed_Wp", lambda x: _doi1500(x))),
++    ("wp1500_h1_mixed_prefix_wP", _ca1187("wp1500_title_mixed_wP", lambda x: _doi1500(x))),
++    ("wp1500_h1_lower_lease_upper", _ca1187("wp1500_title_lower", lambda x: _doi1500(x, "WP1499"))),
++    # A2: khai báo tường minh chữ hoa vẫn bị chặn; revision xung đột vẫn bị K1 chặn.
++    ("wp1500_decl_upper", _ca1187("wp1500_decl_upper", lambda x: _doi1500(x))),
++    ("wp1500_h1_upper_revision_conflict", _ca1187("wp1500_title", lambda x: _doi1500(x, revision=7))),
++]
++
++MUTANTS.update({
++    # A1: bỏ phép đối chiếu mới ⇒ H1 chữ hoa / lease chữ thường không còn qua.
++    "wp1500_bo_doi_chieu": (
++        '        if key == "packet_id":\n            headings = [(_hid_h1_sau_doi_chieu(t[0], str(lease.get("packet_id"))), t[1]) for t in headings]',
++        '        if key == "packet_id":\n            pass',
++        ["wp1500_h1_upper"]),
++    # A1: tiếp tục áp phép đối chiếu lên lease ĐÃ khớp chữ hoa ⇒ H1/lease cùng chữ hoa đỏ.
++    "wp1500_ap_len_lease_hoa": (
++        '    if m and lease_id == "wp" + m[1]:\n        return lease_id',
++        '    if m:\n        return "wp" + m[1]',
++        ["wp1500_h1_lease_both_upper"]),
++    # A2: hạ chữ toàn bộ định danh ⇒ tiền tố viết lẫn / chiều ngược lọt qua.
++    "wp1500_ha_chu_toan_bo": (
++        '    m = re.fullmatch(r"WP([0-9]+)", hid)\n    if m and lease_id == "wp" + m[1]:\n        return lease_id',
++        '    if hid.lower() == lease_id.lower():\n        return lease_id',
++        ["wp1500_h1_mixed_prefix_Wp", "wp1500_h1_mixed_prefix_wP", "wp1500_h1_lower_lease_upper"]),
++    # A2: chuẩn hoá cả trường tường minh ⇒ khai `packet_id` chữ hoa lọt qua.
++    "wp1500_chuan_hoa_tuong_minh": (
++        '        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))',
++        '        if key == "packet_id":\n            values = [_hid_h1_sau_doi_chieu(v, str(lease.get("packet_id"))) for v in values]\n        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))',
++        ["wp1500_decl_upper"]),
++})
++
+ MUTANTS["r1187_drop_heading_identity"] = ('        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)', '        headings = []', ["r1187_title_positive"])
+ MUTANTS["r1187_ignore_heading_conflict"] = ('values + [t[0 if key == "packet_id" else 1] for t in headings]', 'values or [t[0 if key == "packet_id" else 1] for t in headings]', ["r1187_title_conflict"])
+ MUTANTS["r1187_read_fenced_example"] = ('visible, errors = _che_khong_render(spec.decode("utf-8"))', 'visible, errors = spec.decode("utf-8"), []', ["r1187_markdown_example"])

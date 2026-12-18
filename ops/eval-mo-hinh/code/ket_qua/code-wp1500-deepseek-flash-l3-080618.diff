@@ -1,0 +1,114 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..eedb6f4a 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3442,6 +3442,15 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
++        if key == "packet_id":
++            lease_id = str(lease.get(key))
++            khop = []
++            for name, rev in headings:
++                wp = re.fullmatch(r"WP([0-9]+)", name)
++                if name != lease_id and wp and lease_id == "wp" + wp.group(1):
++                    name = lease_id
++                khop.append((name, rev))
++            headings = khop
+         values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..a0e9de5f 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10348,6 +10348,89 @@ MUTANTS.update({
+ })
+ 
+ 
++# wp1500: K1 spec_ref maps valid H1 `# WP<digits>` to lease `wp<digits>` only when
++# the ASCII digit strings are verbatim; explicit packet_id fields stay verbatim.
++def _wp1500_spec(text, packet="wp1499", revision=6, red=True, change=None):
++    def apply(x):
++        x["ls"].update(packet_id=packet, revision=revision)
++        _format1187(x, text.encode("utf-8"))
++        if change:
++            change(x)
++    return _ca1187("spec", apply, red)
++
++
++def _wp1500_human(change=None, red=True):
++    def apply(x):
++        x["ls"].update(packet_id="wp1499", revision=6)
++        _format1187(x, "# WP1499 r6 — frozen spec\n".encode("utf-8"))
++        head = x["a"].head
++        tree = _g(x["w"], "rev-parse", f"{head}^{{tree}}")
++        x["run"].update(head_sha=head)
++        for rec in (x["audit"], x["tr"]):
++            rec.update(packet="wp1499", revision=6, reviewed_sha=head, reviewed_tree=tree,
++                       spec_sha256=x["ls"]["spec_hash"])
++        if change:
++            change(x)
++    return _ca1187("human", apply, red)
++
++
++CASES += [
++    ("wp1500_h1_upper_lease_lower", _wp1500_spec("# WP1499 r6 — frozen spec\n", red=False)),
++    ("wp1500_h1_upper_explicit_lower", _wp1500_spec("# WP1499 r6 — frozen spec\npacket_id: wp1499\nrevision: 6\n", red=False)),
++    ("wp1500_h1_upper_inline_lower", _wp1500_spec("# WP1499 r6 — frozen spec\n- packet_id: wp1499; revision: 6; inline prose\n", red=False)),
++    ("wp1500_h1_lower_lease_lower", _wp1500_spec("# wp1499 r6 — frozen spec\n", red=False)),
++    ("wp1500_h1_upper_lease_upper", _wp1500_spec("# WP1499 r6 — frozen spec\n", packet="WP1499", red=False)),
++    ("wp1500_h1_upper_explicit_upper_lease_upper", _wp1500_spec(
++        "# WP1499 r6 — frozen spec\npacket_id: WP1499\nrevision: 6\n", packet="WP1499", red=False)),
++    ("wp1500_neg_digits_wrong", _wp1500_spec("# WP1500 r6 — frozen spec\n")),
++    ("wp1500_neg_leading_zero_added", _wp1500_spec("# WP01499 r6 — frozen spec\n")),
++    ("wp1500_neg_leading_zero_removed", _wp1500_spec("# WP1499 r6 — frozen spec\n", packet="wp01499")),
++    ("wp1500_neg_mixed_prefix_lower_upper", _wp1500_spec("# Wp1499 r6 — frozen spec\n")),
++    ("wp1500_neg_mixed_prefix_upper_lower", _wp1500_spec("# wP1499 r6 — frozen spec\n")),
++    ("wp1500_neg_outside_wp_case", _wp1500_spec("# AB1499 r6 — frozen spec\n", packet="ab1499")),
++    ("wp1500_neg_non_digit_tail", _wp1500_spec("# WP1499x r6 — frozen spec\n", packet="wp1499x")),
++    ("wp1500_neg_explicit_upper_only", _wp1500_spec("packet_id: WP1499\nrevision: 6\n")),
++    ("wp1500_neg_inline_explicit_upper_only", _wp1500_spec("- packet_id: WP1499; revision: 6; inline prose\n")),
++    ("wp1500_neg_explicit_upper", _wp1500_spec("# wp1499 r6 — frozen spec\npacket_id: WP1499\nrevision: 6\n")),
++    ("wp1500_neg_explicit_upper_with_upper_h1", _wp1500_spec("# WP1499 r6 — frozen spec\npacket_id: WP1499\nrevision: 6\n")),
++    ("wp1500_neg_inline_explicit_upper", _wp1500_spec(
++        "# WP1499 r6 — frozen spec\n- packet_id: WP1499; revision: 6; inline prose\n")),
++    ("wp1500_neg_explicit_other_code", _wp1500_spec("# WP1499 r6 — frozen spec\npacket_id: wp1500\nrevision: 6\n")),
++    ("wp1500_neg_revision_conflict", _wp1500_spec("# WP1499 r7 — frozen spec\n")),
++    ("wp1500_neg_revision_explicit_conflict", _wp1500_spec(
++        "# WP1499 r6 — frozen spec\npacket_id: wp1499\nrevision: 7\n")),
++    ("wp1500_neg_h1_grammar", _wp1500_spec("# 'WP1499' r6 — frozen spec\n")),
++    ("wp1500_neg_h1_grammar_trailing", _wp1500_spec("# WP1499 r6 — frozen spec \n")),
++    ("wp1500_human_positive", _wp1500_human(red=False)),
++    ("wp1500_human_audit_packet_upper", _wp1500_human(lambda x: x["audit"].update(packet="WP1499"))),
++    ("wp1500_human_audit_packet_wrong", _wp1500_human(lambda x: x["audit"].update(packet="wp1500"))),
++    ("wp1500_human_audit_reviewed_sha", _wp1500_human(lambda x: x["audit"].update(reviewed_sha="0" * 40))),
++    ("wp1500_human_audit_spec_hash", _wp1500_human(lambda x: x["audit"].update(spec_sha256="0" * 64))),
++]
++MUTANTS.update({
++    "wp1500_drop_h1_alias": (
++        '                if name != lease_id and wp and lease_id == "wp" + wp.group(1):',
++        '                if False:',
++        ["wp1500_h1_upper_lease_lower", "wp1500_h1_upper_explicit_lower", "wp1500_h1_upper_inline_lower"]),
++    "wp1500_alias_uppercase_lease": (
++        '                if name != lease_id and wp and lease_id == "wp" + wp.group(1):\n                    name = lease_id',
++        '                if wp:\n                    name = "wp" + wp.group(1)',
++        ["wp1500_h1_upper_lease_upper", "wp1500_h1_upper_explicit_upper_lease_upper"]),
++    "wp1500_lower_all_identity": (
++        '        if values != [str(lease.get(key))]:',
++        '        if [v.lower() for v in values] != [str(lease.get(key)).lower()]:',
++        ["wp1500_neg_mixed_prefix_lower_upper", "wp1500_neg_mixed_prefix_upper_lower",
++         "wp1500_neg_outside_wp_case", "wp1500_neg_explicit_upper_only",
++         "wp1500_neg_inline_explicit_upper_only"]),
++    "wp1500_normalize_explicit_packet": (
++        '        values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)',
++        '        values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)\n'
++        '        if key == "packet_id":\n'
++        '            values = [v.lower() for v in values]',
++        ["wp1500_neg_explicit_upper_only", "wp1500_neg_inline_explicit_upper_only"]),
++})
++
++
+ def _owner_yaml1187(x, alias=False):
+     import yaml
+     audit = x["audit"]

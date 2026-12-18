@@ -1,0 +1,299 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index a91325f3..389de524 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -7392,6 +7392,139 @@ def _1174_win_spawn_job(argv, *, cwd, deadline, env=None, truoc_gan=None, betwee
+     return rc
+ 
+ 
++# --- #1687 KN-1A1 (`ops/specs/KN-1A1-r3.md`, ADR-0069 Q5): `kiem-verdict` — biên nhận `verdict_lop.v1`; chỉ đọc tệp người gọi đưa, KHÔNG state/mạng.
++_VL_NHAN = ("ĐÃ VÁ THẬT", "VÁ HỜ", "VÁ SINH LỖI MỚI", "CHƯA VÁ")
++_VL_MUC = ("P0", "P1", "P2", "P3")
++_VL_LUC_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
++_VL_PID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
++_VL_HEX = {"ma": re.compile(r"[0-9a-f]{40}"), "dac_ta": re.compile(r"[0-9a-f]{64}"), "ke_hoach": re.compile(r"[0-9a-f]{64}")}
++
++
++class _VlLoi(Exception):
++    pass
++
++
++def _vl_can(dk: bool, msg: str) -> None:
++    if not dk:
++        raise _VlLoi(msg)
++
++
++def _vl_chuoi(v) -> bool:
++    return type(v) is str and bool(v.strip())
++
++
++def _vl_khoa(d, khoa: set, ten: str) -> None:
++    _vl_can(type(d) is dict and set(d) == khoa, f"{ten}: tập khoá phải đúng {sorted(khoa)}")
++
++
++def _vl_luc(v) -> bool:
++    if type(v) is not str or not _VL_LUC_RE.fullmatch(v):
++        return False
++    try:
++        datetime.strptime(v, "%Y-%m-%dT%H:%M:%SZ")
++    except ValueError:
++        return False
++    return True
++
++
++def _vl_cau_truc(d, ten: str, lop_them=None) -> None:
++    """Luật cấu trúc + kết luận Q5 của MỘT biên nhận. `lop_them` = lớp mở lượt trước (chỉ biên nhận hiện tại);
++    None ⇒ lấy từ `doi_chieu` của chính biên nhận (tiền nhiệm: không có dữ liệu lượt xa hơn)."""
++    _vl_khoa(d, {"schema", "packet_id", "loai", "luot", "doi_tuong", "luc", "reviewer", "nguon", "ket_luan", "findings", "bang_lop", "doi_chieu"}, ten)
++    _vl_can(d["schema"] == "verdict_lop.v1", f"{ten}: schema")
++    _vl_can(type(d["packet_id"]) is str and _VL_PID_RE.fullmatch(d["packet_id"]), f"{ten}: packet_id")
++    _vl_can(type(d["loai"]) is str and d["loai"] in _VL_HEX, f"{ten}: loai")
++    _vl_can(type(d["luot"]) is int and d["luot"] >= 1, f"{ten}: luot")
++    _vl_can(type(d["doi_tuong"]) is str and _VL_HEX[d["loai"]].fullmatch(d["doi_tuong"]), f"{ten}: doi_tuong")
++    _vl_can(_vl_luc(d["luc"]), f"{ten}: luc")
++    _vl_khoa(d["reviewer"], {"provider", "model_family"}, f"{ten}: reviewer")
++    _vl_can(all(_vl_chuoi(v) for v in d["reviewer"].values()), f"{ten}: reviewer")
++    _vl_can(_vl_chuoi(d["nguon"]), f"{ten}: nguon")
++    _vl_can(type(d["ket_luan"]) is str and d["ket_luan"] in ("approve", "changes_requested", "blocked"), f"{ten}: ket_luan")
++    fs, bl, dc = d["findings"], d["bang_lop"], d["doi_chieu"]
++    _vl_can(type(fs) is list and type(bl) is list and type(dc) is list, f"{ten}: findings/bang_lop/doi_chieu phải là danh sách")
++    for f in fs:
++        _vl_khoa(f, {"id", "class_slug", "muc"}, f"{ten}: finding")
++        _vl_can(_vl_chuoi(f["id"]), f"{ten}: finding id")
++        _vl_can(type(f["class_slug"]) is str and SLUG_RE.fullmatch(f["class_slug"]), f"{ten}: finding class_slug")
++        _vl_can(type(f["muc"]) is str and f["muc"] in _VL_MUC, f"{ten}: finding muc")
++    ids = [f["id"] for f in fs]
++    _vl_can(len(set(ids)) == len(ids), f"{ten}: finding id trùng")
++    theo_lop = {}
++    for f in fs:
++        theo_lop.setdefault(f["class_slug"], []).append(f)
++    _vl_can(d["luot"] > 1 or not dc, f"{ten}: doi_chieu phải rỗng ở lượt 1")
++    truoc = []
++    for r in dc:
++        _vl_khoa(r, {"finding_id_truoc", "class_slug", "nhan", "bang_chung"}, f"{ten}: doi_chieu")
++        _vl_can(_vl_chuoi(r["finding_id_truoc"]), f"{ten}: doi_chieu finding_id_truoc")
++        _vl_can(type(r["class_slug"]) is str and SLUG_RE.fullmatch(r["class_slug"]), f"{ten}: doi_chieu class_slug")
++        _vl_can(type(r["nhan"]) is str and unicodedata.normalize("NFC", r["nhan"]) in _VL_NHAN, f"{ten}: doi_chieu nhan")
++        _vl_can(_vl_chuoi(r["bang_chung"]), f"{ten}: doi_chieu bang_chung")
++        truoc.append(r["finding_id_truoc"])
++    _vl_can(len(set(truoc)) == len(truoc), f"{ten}: doi_chieu finding_id_truoc trùng")
++    them = {r["class_slug"] for r in dc} if lop_them is None else set(lop_them)
++    cac_lop = set(theo_lop) | them
++    slugs = []
++    for b in bl:
++        _vl_khoa(b, {"class_slug", "finding_ids", "trang_thai", "muc_cao_nhat_con_mo"}, f"{ten}: bang_lop")
++        _vl_can(type(b["class_slug"]) is str and SLUG_RE.fullmatch(b["class_slug"]), f"{ten}: bang_lop class_slug")
++        slugs.append(b["class_slug"])
++    _vl_can(len(set(slugs)) == len(slugs), f"{ten}: bang_lop class_slug trùng")
++    _vl_can(set(slugs) == cac_lop, f"{ten}: tập lớp bang_lop phải đúng hợp lớp finding và lớp đối chiếu/mở lượt trước")
++    mo = []
++    for b in bl:
++        fl = theo_lop.get(b["class_slug"], [])
++        fi = b["finding_ids"]
++        _vl_can(type(fi) is list and all(type(i) is str for i in fi) and len(set(fi)) == len(fi) and set(fi) == {f["id"] for f in fl},
++                f"{ten}: bang_lop finding_ids của lớp {b['class_slug']}")
++        if fl:
++            cao = min((f["muc"] for f in fl), key=_VL_MUC.index)
++            _vl_can(b["trang_thai"] == "mo" and b["muc_cao_nhat_con_mo"] == cao, f"{ten}: lớp {b['class_slug']} phải mở ở mức {cao}")
++            mo.append(cao)
++        else:
++            _vl_can(b["trang_thai"] == "dong" and b["muc_cao_nhat_con_mo"] is None, f"{ten}: lớp {b['class_slug']} phải đóng với muc null")
++    kl = d["ket_luan"]
++    _vl_can(kl != "approve" or all(m == "P3" for m in mo), f"{ten}: approve còn lớp mở P0–P2")
++    _vl_can(kl != "changes_requested" or bool(mo), f"{ten}: changes_requested cần ít nhất một lớp mở")
++
++
++def _vl_kiem(hien, truoc) -> None:
++    if truoc is None:
++        _vl_cau_truc(hien, "hiện tại")
++        _vl_can(hien["luot"] == 1, "từ lượt 2 cần --truoc (biên nhận lượt liền trước)")
++        return
++    _vl_cau_truc(truoc, "tiền nhiệm")
++    # tiền nhiệm từ lượt 2: mỗi dòng nhãn khác ĐÃ VÁ THẬT phải có finding cùng ID, cùng lớp ngay trong findings của nó
++    tf = {f["id"]: f["class_slug"] for f in truoc["findings"]}
++    for r in truoc["doi_chieu"]:
++        if unicodedata.normalize("NFC", r["nhan"]) != "ĐÃ VÁ THẬT":
++            _vl_can(tf.get(r["finding_id_truoc"]) == r["class_slug"], f"tiền nhiệm: dòng {r['finding_id_truoc']} chưa vá mà không có finding cùng ID/lớp")
++    lop_mo = {b["class_slug"] for b in truoc["bang_lop"] if b["trang_thai"] == "mo"}
++    _vl_cau_truc(hien, "hiện tại", lop_mo)
++    _vl_can(hien["packet_id"] == truoc["packet_id"] and hien["loai"] == truoc["loai"], "tiền nhiệm không khớp packet_id/loai")
++    _vl_can(hien["luot"] == truoc["luot"] + 1, "tiền nhiệm không phải lượt ngay trước")
++    _vl_can(truoc["luc"] < hien["luc"], "luc tiền nhiệm phải sớm hơn")
++    dc = {r["finding_id_truoc"]: r for r in hien["doi_chieu"]}
++    _vl_can(set(dc) == set(tf), "doi_chieu phải phủ mỗi finding lượt trước đúng một lần")
++    hf = {f["id"]: f["class_slug"] for f in hien["findings"]}
++    for i, r in dc.items():
++        _vl_can(r["class_slug"] == tf[i], f"doi_chieu {i}: sai class_slug")
++        if unicodedata.normalize("NFC", r["nhan"]) != "ĐÃ VÁ THẬT":
++            _vl_can(hf.get(i) == tf[i], f"doi_chieu {i}: chưa vá mà không còn finding cùng ID/lớp")
++
++
++def cmd_kiem_verdict(a, state_dir: Path) -> int:
++    hien, _ = _doc_json(a.tep, RC_GATE)
++    truoc = _doc_json(a.truoc, RC_GATE)[0] if a.truoc else None
++    try:
++        _vl_kiem(hien, truoc)
++    except (_VlLoi, KeyError, TypeError, ValueError) as ex:
++        _die(RC_GATE, f"verdict KHÔNG HỢP LỆ: {ex}")
++    print(f"verdict_lop.v1 hợp lệ: {hien['packet_id']} {hien['loai']} lượt {hien['luot']} ({hien['ket_luan']})")
++    return 0
++
++
+ def build_parser() -> argparse.ArgumentParser:
+     p = argparse.ArgumentParser(
+         prog="packet_loop.py",
+@@ -7662,6 +7795,11 @@ def build_parser() -> argparse.ArgumentParser:
+     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
+     q.set_defaults(fn=cmd_kiem_dong_wp)
+ 
++    q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: biên nhận verdict_lop.v1 hợp lệ? (chỉ đọc tệp, không state)")
++    q.add_argument("tep", help="tệp verdict hiện tại")
++    q.add_argument("--truoc", help="tệp verdict lượt liền trước (bắt buộc từ lượt 2)")
++    q.set_defaults(fn=cmd_kiem_verdict)
++
+     q = sub.add_parser("bien-nhan",
+                        help="đếm biên nhận review; ĐỎ khi packet có 0 biên nhận reviewer")
+     q.add_argument("--root", default=".")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c9bbff84..e5821811 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -20794,5 +20794,138 @@ MUTANTS.update({
+ })
+ 
+ 
++# --- #1687 KN-1A1 (`ops/specs/KN-1A1-r3.md`): lệnh `kiem-verdict` — biên nhận `verdict_lop.v1` (ADR-0069 Q5). Hợp lệ rc=0, sai rc=12.
++def _vl_ban(luot, fs=(), dc=(), bl=None, kl=None, luc=None, **doi):
++    """Biên nhận hợp lệ. `fs` = [(id, lớp, mức)], `dc` = [(id trước, lớp, nhãn)], `bl` mặc định suy ra từ `fs` + lớp của `dc`."""
++    lop = {}
++    for i, l, m in fs:
++        lop.setdefault(l, []).append((i, m))
++    if bl is None:
++        bl = [{"class_slug": l, "finding_ids": [i for i, _ in lop.get(l, [])], "trang_thai": "mo" if l in lop else "dong",
++               "muc_cao_nhat_con_mo": min((m for _, m in lop[l]), key=str) if l in lop else None}
++              for l in dict.fromkeys([*lop, *(r[1] for r in dc)])]
++    d = {"schema": "verdict_lop.v1", "packet_id": "KN-X", "loai": "dac_ta", "luot": luot, "doi_tuong": "a" * 64, "luc": luc or f"2026-12-1{luot}T10:00:00Z",
++         "reviewer": {"provider": "openai", "model_family": "gpt"}, "nguon": "https://example.com/c/1",
++         "ket_luan": kl or ("changes_requested" if fs else "approve"),
++         "findings": [{"id": i, "class_slug": l, "muc": m} for i, l, m in fs], "bang_lop": bl,
++         "doi_chieu": [{"finding_id_truoc": i, "class_slug": l, "nhan": n, "bang_chung": "đã đọc"} for i, l, n in dc]}
++    d.update(doi)
++    return d
++
++
++def _vl_chay(c, hien, truoc=None, raw=None):
++    goc = Path(tempfile.mkdtemp(prefix="vl1687-", dir=c.tmp))
++    (goc / "h.json").write_bytes(raw if raw is not None else json.dumps(hien, ensure_ascii=False).encode("utf-8"))
++    args = ["kiem-verdict", goc / "h.json"]
++    if truoc is not None:
++        (goc / "t.json").write_text(json.dumps(truoc, ensure_ascii=False), encoding="utf-8")
++        args += ["--truoc", goc / "t.json"]
++    return run(c.script, args)
++
++
++def _vl_t2():
++    """Tiền nhiệm lượt 2 hợp lệ: F2/lop-b mở P2, lop-a đã vá thật (đóng, null)."""
++    return _vl_ban(2, [("F2", "lop-b", "P2")], [("F1", "lop-a", "ĐÃ VÁ THẬT")])
++
++
++def _vl_h3(**doi):
++    return _vl_ban(3, dc=[("F2", "lop-b", "ĐÃ VÁ THẬT")], bl=[{"class_slug": "lop-b", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None}], **doi)
++
++
++def _vl_doi12(c, ten, hien, truoc=None, raw=None, rc_doi=12):
++    rc, _, e = _vl_chay(c, hien, truoc, raw)
++    _doi(rc_doi, rc, e, ten)
++
++
++def case_vl_luot1_hop_le(c: Ctx):
++    _vl_doi12(c, "lượt 1 hợp lệ", _vl_ban(1, [("F1", "lop-a", "P1")]), rc_doi=0)
++    _vl_doi12(c, "lượt 1 không finding", _vl_ban(1), rc_doi=0)
++
++
++def case_vl_hai_luot_hop_le(c: Ctx):
++    _vl_doi12(c, "cặp hai lượt hợp lệ", _vl_h3(), _vl_t2(), rc_doi=0)
++
++
++def case_vl_ranh_gioi_ket_luan(c: Ctx):
++    _vl_doi12(c, "approve với lớp mở P3", _vl_ban(1, [("F1", "lop-a", "P3")], kl="approve"), rc_doi=0)
++    _vl_doi12(c, "approve với lớp mở P2", _vl_ban(1, [("F1", "lop-a", "P2")], kl="approve"))
++    _vl_doi12(c, "changes_requested không lớp mở", _vl_ban(1, kl="changes_requested"))
++    _vl_doi12(c, "blocked với P0", _vl_ban(1, [("F1", "lop-a", "P0")], kl="blocked"), rc_doi=0)
++    _vl_doi12(c, "blocked không lớp mở", _vl_ban(1, kl="blocked"), rc_doi=0)
++    _vl_doi12(c, "kết luận lạ", _vl_ban(1, kl="reject"))
++
++
++def case_vl_thieu_tien_nhiem(c: Ctx):
++    _vl_doi12(c, "lượt 3 thiếu --truoc", _vl_h3())
++    _vl_doi12(c, "lượt 1 kèm --truoc", _vl_ban(1), _vl_ban(1))
++
++
++def case_vl_sai_truong(c: Ctx):
++    _vl_doi12(c, "reviewer thiếu model_family", _vl_ban(1, reviewer={"provider": "x"}))
++    _vl_doi12(c, "reviewer rỗng", _vl_ban(1, reviewer={"provider": "x", "model_family": " "}))
++    _vl_doi12(c, "doi_tuong sai độ dài theo loai", _vl_ban(1, loai="ma", doi_tuong="a" * 64))
++    _vl_doi12(c, "luc không UTC", _vl_ban(1, luc="2026-12-11T10:00:00+00:00"))
++    _vl_doi12(c, "luot là bool", {**_vl_ban(1), "luot": True})
++    _vl_doi12(c, "khoá thừa", _vl_ban(1, them=1))
++    _vl_doi12(c, "slug sai", _vl_ban(1, [("F1", "Lop_A", "P1")]))
++    _vl_doi12(c, "finding id trùng", _vl_ban(1, [("F1", "lop-a", "P1"), ("F1", "lop-b", "P1")], bl=[]))
++
++
++def case_vl_khong_khop_dinh_danh(c: Ctx):
++    _vl_doi12(c, "sai packet_id", _vl_h3(packet_id="KN-Y"), _vl_t2())
++    _vl_doi12(c, "sai loai", _vl_h3(loai="ma", doi_tuong="a" * 40), _vl_t2())
++    _vl_doi12(c, "nhảy lượt", _vl_ban(4, dc=[("F2", "lop-b", "ĐÃ VÁ THẬT")], bl=_vl_h3()["bang_lop"]), _vl_t2())
++    _vl_doi12(c, "luc không sớm hơn", _vl_h3(luc="2026-12-12T10:00:00Z"), _vl_t2())
++
++
++def case_vl_sai_tap_lop_doi_chieu(c: Ctx):
++    _vl_doi12(c, "bang_lop thiếu lớp mở lượt trước", _vl_h3(bang_lop=[]), _vl_t2())
++    _vl_doi12(c, "doi_chieu thiếu finding trước", _vl_h3(doi_chieu=[]), _vl_t2())
++    _vl_doi12(c, "doi_chieu sai lớp", _vl_h3(doi_chieu=[{"finding_id_truoc": "F2", "class_slug": "lop-z", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "x"}]), _vl_t2())
++    _vl_doi12(c, "nhãn lạ", _vl_h3(doi_chieu=[{"finding_id_truoc": "F2", "class_slug": "lop-b", "nhan": "XONG", "bang_chung": "x"}]), _vl_t2())
++    _vl_doi12(c, "VÁ HỜ mà không mang finding sang", _vl_ban(3, dc=[("F2", "lop-b", "VÁ HỜ")], bl=_vl_h3()["bang_lop"]), _vl_t2())
++    _vl_doi12(c, "lượt 1 có doi_chieu", _vl_ban(1, dc=[("F0", "lop-a", "CHƯA VÁ")], bl=[]))
++
++
++def case_vl_tep_loi(c: Ctx):
++    _vl_doi12(c, "JSON hỏng", None, raw=b"{")
++    _vl_doi12(c, "khoá trùng", None, raw=b'{"schema":"a","schema":"b"}')
++    _vl_doi12(c, "NaN", None, raw=b'{"luot": NaN}')
++    rc, _, e = run(c.script, ["kiem-verdict", c.tmp / "khong-co.json"])
++    _doi(12, rc, e, "tệp không tồn tại")
++
++
++def case_vl_va_ho_thieu_finding_mang_sang(c: Ctx):
++    """Tiền nhiệm lượt 2 có dòng `VÁ HỜ` cho F1 nhưng `findings` của nó thiếu F1; phần còn lại hợp lệ."""
++    t2 = _vl_ban(2, dc=[("F1", "lop-a", "VÁ HỜ")], bl=[{"class_slug": "lop-a", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None}], kl="approve")
++    h3 = _vl_ban(3, bl=[], kl="approve")
++    _vl_doi12(c, "VÁ HỜ thiếu F1 ở tiền nhiệm", h3, t2)
++    t2["findings"] = [{"id": "F1", "class_slug": "lop-a", "muc": "P3"}]
++    t2["bang_lop"] = [{"class_slug": "lop-a", "finding_ids": ["F1"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}]
++    h3 = _vl_ban(3, dc=[("F1", "lop-a", "VÁ HỜ")], fs=[("F1", "lop-a", "P3")], kl="approve")
++    _vl_doi12(c, "đối chứng: có F1 thì hợp lệ", h3, t2, rc_doi=0)
++
++
++def case_vl_lop_dong_du(c: Ctx):
++    """Tiền nhiệm lượt 2 có hàng đóng `lop-du` không có trong findings lẫn doi_chieu; phần còn lại hợp lệ."""
++    t2 = _vl_t2()
++    t2["bang_lop"].append({"class_slug": "lop-du", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None})
++    _vl_doi12(c, "lớp đóng dư ở tiền nhiệm", _vl_h3(), t2)
++
++
++CASES += [
++    ("vl1687_luot1_hop_le", case_vl_luot1_hop_le),
++    ("vl1687_hai_luot_hop_le", case_vl_hai_luot_hop_le),
++    ("vl1687_ranh_gioi_ket_luan", case_vl_ranh_gioi_ket_luan),
++    ("vl1687_thieu_tien_nhiem", case_vl_thieu_tien_nhiem),
++    ("vl1687_sai_truong", case_vl_sai_truong),
++    ("vl1687_khong_khop_dinh_danh", case_vl_khong_khop_dinh_danh),
++    ("vl1687_sai_tap_lop_doi_chieu", case_vl_sai_tap_lop_doi_chieu),
++    ("vl1687_tep_loi", case_vl_tep_loi),
++    ("vl1687_va_ho_thieu_finding_mang_sang", case_vl_va_ho_thieu_finding_mang_sang),
++    ("vl1687_lop_dong_du", case_vl_lop_dong_du),
++]
++
++
+ if __name__ == "__main__":
+     sys.exit(main())

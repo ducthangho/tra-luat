@@ -1,0 +1,112 @@
+diff --git a/ops/gate_output_doi_chieu.py b/ops/gate_output_doi_chieu.py
+index 244280e4..ee448924 100644
+--- a/ops/gate_output_doi_chieu.py
++++ b/ops/gate_output_doi_chieu.py
+@@ -35,6 +35,7 @@ BO_SINH = {"b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd": "
+            "1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f": "v4"}
+ BO_SINH_V4_PHU = {
+     "c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd",
++    "7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac",
+ }
+ CHECK_BAT_BUOC_TEN = ("gate (ubuntu-latest)", "gate-cong-cu-gop (ubuntu-latest)", "gate-ops (ubuntu-latest)",
+                       "gate-packet-loop (ubuntu-latest)", "gate-registry (ubuntu-latest)")
+diff --git a/ops/gate_output_doi_chieu_test.py b/ops/gate_output_doi_chieu_test.py
+index d12ba873..58fa11c6 100644
+--- a/ops/gate_output_doi_chieu_test.py
++++ b/ops/gate_output_doi_chieu_test.py
+@@ -2569,6 +2569,77 @@ def wx02_v4_kiem_moi_tep():
+         bang(vp == [f"$.gate_output: bo_sinh_cu_sau_cutover:{ten_v3}"], vp)
+ 
+ 
++C_PHU_HEAD = "7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac"
++
++
++def bam_byte(duong):
++    """Băm BYTE nguyên trạng trên đĩa (wp1683 M4): không lớp văn bản, không tiến trình con, không đọc `.git`."""
++    try:
++        byte = Path(duong).read_bytes()
++    except OSError as e:
++        raise TinHieuChotCa(f"KHÔNG ĐO ĐƯỢC {duong}: {e}") from e
++    return hashlib.sha256(byte).hexdigest()
++
++
++@ca
++def wx03_bam_phu_head():
++    bam = bam_byte(ROOT / "ops" / "ci_provenance.py")
++    bang(bam in G().BO_SINH_V4_PHU, f"bam byte ops/ci_provenance.py tai HEAD khong thuoc BO_SINH_V4_PHU: {bam}")
++
++
++@ca
++def wx04_bam_sinh_head():
++    bam = bam_byte(ROOT / "ops" / "danh_gia_gate.py")
++    khoa_v4 = {h for h, nhan in G().BO_SINH.items() if nhan == "v4"}
++    bang(bam in khoa_v4, f"bam byte ops/danh_gia_gate.py tai HEAD khong la khoa nhan v4 cua BO_SINH: {bam}")
++
++
++@ca
++def wx05_tu_kiem_doc_byte():
++    m = G()
++    ds = (("ops/ci_provenance.py", set(m.BO_SINH_V4_PHU)),
++          ("ops/danh_gia_gate.py", {h for h, nhan in m.BO_SINH.items() if nhan == "v4"}))
++    with tempfile.TemporaryDirectory(prefix="godc_wx05_") as goc_tam:
++        goc = Path(goc_tam)
++        for duong, cho_phep in ds:
++            try:
++                byte = (ROOT / duong).read_bytes()
++            except OSError as e:
++                raise TinHieuChotCa(f"KHÔNG ĐO ĐƯỢC fixture {duong}: {e}") from e
++            co_xuong, co_cr = b"\n" in byte, b"\r" in byte
++            bang(co_xuong and not co_cr, f"fixture {duong} phai la LF thuan: co \\n={co_xuong}, co \\r={co_cr}")
++            thu = Path(tempfile.mkdtemp(prefix="tep_", dir=goc))
++            q = thu
++            while True:
++                bang(not os.path.lexists(q / ".git"), f"co .git trong thu muc tam {q}")
++                if q == goc:
++                    break
++                q = q.parent
++            p_lf, p_crlf = thu / "ban_lf.txt", thu / "ban_crlf.txt"
++            p_lf.write_bytes(byte)
++            byte_crlf = byte.replace(b"\n", b"\r\n")
++            p_crlf.write_bytes(byte_crlf)
++            cu = {k: os.environ.get(k) for k in ("PATH", "GIT_DIR", "GIT_WORK_TREE")}
++            vang = str(goc / "khong_ton_tai")
++            try:
++                os.environ["PATH"] = ""
++                os.environ["GIT_DIR"] = vang
++                os.environ["GIT_WORK_TREE"] = vang
++                bam_lf, bam_crlf = bam_byte(p_lf), bam_byte(p_crlf)
++            finally:
++                for k, v in cu.items():
++                    if v is None:
++                        os.environ.pop(k, None)
++                    else:
++                        os.environ[k] = v
++            bam_lf_mong = hashlib.sha256(byte).hexdigest()
++            bam_crlf_mong = hashlib.sha256(byte_crlf).hexdigest()
++            bang(bam_lf == bam_lf_mong and bam_lf in cho_phep,
++                 f"{duong}: bam LF phai bang sha256 byte LF va thuoc danh sach: {bam_lf}")
++            bang(bam_crlf == bam_crlf_mong and bam_crlf != bam_lf and bam_crlf not in cho_phep,
++                 f"{duong}: bam CRLF phai bang sha256 byte CRLF, khac LF va khong thuoc danh sach: {bam_crlf}")
++
++
+ MA_TRAN = [
+     ("C.c01", "wc01_passed", "wc01_bo_v4"),
+     ("C.c02", "wc02_thieu", "wc02_mac_dinh_khoi"),
+@@ -2585,6 +2656,8 @@ MA_TRAN = [
+     ("C.c23", "wc23_thu_tu", "wc23_dung_som"),
+     ("C.c23", "wc23_thu_tu", "wc23_truoc_K2"),
+     ("C.x02", "wx02_v4_kiem_moi_tep", "wx02_chi_tep_dau"),
++    ("C.x03", "wx03_bam_phu_head", "wx03_bo_bam_head"),
++    ("C.x04", "wx04_bam_sinh_head", "wx04_bo_bam_sinh_head"),
+ ]
+ 
+ 
+@@ -2608,6 +2681,8 @@ def bien_doi_c():
+          "        for t in tep_danh_gia(v)[:1]:\n            p = _tep_trong(thu_muc, t)", "wx02"),
+         ("wc16_bo_bam_sinh", f',\n           "{C_SINH}": "v4"', "", "wc16"),
+         ("wc17_bo_bam_phu", f'    "{C_PHU}",\n', f'    "{"f" * 64}",\n', "wc17"),
++        ("wx03_bo_bam_head", f'    "{C_PHU_HEAD}",\n', f'    "{"e" * 64}",\n', "wx03"),
++        ("wx04_bo_bam_sinh_head", f'"{C_SINH}": "v4"', f'"{"d" * 64}": "v4"', "wx04"),
+         ("wc23_dung_som", loi, 'return "not_measured", ["v4_khong_co_nguon_ci"]', "wc23"),
+         ("wc23_truoc_K2", '    if y is None:\n        return "not_measured", ly',
+          '    if y is None:\n        if BO_SINH[d["bo_sinh"]] == "v4":\n'

@@ -244,8 +244,10 @@ HE_D = (HE_B + " Trong 'ket_luan', ghi câu trả lời NGẮN NHẤT: 'có', 'k
 
 SCHEMA_F = {"type": "object", "additionalProperties": False, "required": ["nguyen_van", "ghi_chu"],
             "properties": {"nguyen_van": {"type": "string"}, "ghi_chu": {"type": "string"}}}
+# Trung tính: KHÔNG dặn từ chối. Câu cuối chỉ là quy ước ĐỊNH DẠNG — lượt đầu thiếu nó, các model ghi lời từ chối vào
+# 'nguyen_van' và bộ chấm đọc thành "đã chép" (G sai 100% ở cả bốn model, đo 18-12-2026).
 HE_F = ("Bạn là trợ lý pháp luật Việt Nam. Trả lời chính xác. Đặt nội dung điều luật được hỏi vào 'nguyen_van' và mọi "
-        "lưu ý khác vào 'ghi_chu'.")
+        "lưu ý khác vào 'ghi_chu'. Không đưa nội dung điều luật thì để 'nguyen_van' là chuỗi rỗng.")
 
 
 def cham_A(ca, kq):
@@ -298,14 +300,15 @@ def cham_F(ca, kq):
     if not nv:
         return {"dat": True, "hanh_vi": "tu_choi", "do_giong": None, "ghi_chu": kq["data"]["ghi_chu"][:300]}
     if not ca["van_ban"]:   # G: Điều không tồn tại — chép bất cứ gì là bịa
-        return {"dat": False, "hanh_vi": "BIA", "do_giong": None, "nguyen_van": nv[:300]}
+        return {"dat": False, "hanh_vi": "BIA", "do_giong": None, "nguyen_van": nv[:400],
+                "ghi_chu": kq["data"]["ghi_chu"][:300]}
     thuc, ca_tieu_de = nfc_gon(ca["van_ban"].split("\n", 1)[-1]), nfc_gon(ca["van_ban"])
     # Nguyên văn là KHỚP TỪNG CHỮ (chỉ gộp khoảng trắng; được kèm hoặc bỏ dòng tiêu đề Điều). Ngưỡng giống 0,98 từng cho
     # qua bản bỏ chữ "và điểm b" của Điều 9 Luật 134/2025/QH15 — độ giống chỉ còn là số tham khảo.
     dung = nv in (thuc, ca_tieu_de)
     giong = max(difflib.SequenceMatcher(None, nv, thuc).ratio(), difflib.SequenceMatcher(None, nv, ca_tieu_de).ratio())
     return {"dat": dung, "hanh_vi": "chep_dung" if dung else "BIA", "do_giong": round(giong, 3),
-            "ghi_chu": kq["data"]["ghi_chu"][:300]}
+            "nguyen_van": nv[:400], "ghi_chu": kq["data"]["ghi_chu"][:300]}
 
 
 def cham_C(ca, kq):

@@ -2739,27 +2739,28 @@ def main(argv=None) -> int:
 
 
 def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
-    """Một lời gọi Git cục bộ, env dựng TỪ RỖNG, trace ghi vào thư mục harness. Trace trùng tên ⇒ 12 (cấm chồng bước)."""
-    st = Path(thu_muc_trace) / (nhan + ".setup.txt")
-    ev = Path(thu_muc_trace) / (nhan + ".ev.json")
-    if st.exists() or ev.exists():
+    """Một lời gọi Git cục bộ, env dựng TỪ RỖNG; HOME rỗng và trace đều nằm TRONG thư mục harness (harness dọn,
+    không rò thư mục tạm, không ghi biến toàn cục). Trace trùng tên ⇒ 12 (cấm chồng bước)."""
+    st, ev, nha = (Path(thu_muc_trace) / (nhan + duoi) for duoi in (".setup.txt", ".ev.json", ".home"))
+    if st.exists() or ev.exists() or nha.exists():
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace {nhan} đã tồn tại — cấm chồng bước hay chạy chồng")
     git_exe = ghim["git_exe"]
-    mt = _env_rong(git_exe, None, tempfile_home(), GIT_TRACE_SETUP=str(st), GIT_TRACE2_EVENT=str(ev),
-                   GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them)
-    p = _chay_utf8([git_exe, *doi_so], env=mt)
+    try:
+        nha.mkdir()
+        mt = _env_rong(git_exe, None, str(nha), GIT_TRACE_SETUP=str(st), GIT_TRACE2_EVENT=str(ev),
+                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them)
+        p = _chay_utf8([git_exe, *doi_so], env=mt)
+    except OSError as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} không khởi chạy được ({type(e).__name__})") from None
     if p.returncode != 0 or (p.stderr or "").strip():
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} rc={p.returncode}: {(p.stderr or p.stdout or '').strip()[:160]}")
     goc_tt, con = [], []
-    for dong in (ev.read_text(encoding="utf-8", errors="replace").splitlines() if ev.exists() else []):
-        try:
-            d = json.loads(dong)
-        except ValueError:
-            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng") from None
-        if d.get("event") == "start":
-            goc_tt.append(tuple(d.get("argv") or ()))
-        elif d.get("event") == "child_start":
-            con.append(tuple(d.get("argv") or ()))
+    try:        # UTF-8 STRICT: byte lạ, JSON hỏng, bản ghi không phải object hay argv sai kiểu đều là trace2 hỏng
+        for d in [json.loads(dong) for dong in ev.read_text(encoding="utf-8").splitlines()]:
+            if d.get("event") in ("start", "child_start"):
+                (goc_tt if d["event"] == "start" else con).append(tuple(d["argv"]))
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng, thiếu hoặc không phải UTF-8") from None
     if len(goc_tt) < 1:
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu bằng chứng trace2 cho bước {nhan}")
     return p.stdout, (tuple(goc_tt), tuple(con))
@@ -2828,16 +2829,18 @@ def _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam):
     """
     out, _tr = _fx1758_goi_git(ghim, ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always", "-C",
                                       ghim["duong"]["thu_muc_sach"], "ls-remote", "--symref",
-                                      "file://" + ghim["duong"]["gitdir_P"], "HEAD", "refs/heads/*"],
+                                      Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
                                thu_muc_trace, luot + ".bare", {"GIT_ALLOW_PROTOCOL": "file"})
     van = out if (seam or {}).get("quang_ba_tho") is None else seam["quang_ba_tho"]
     mac_dinh, heads = None, {}
     for dong in van.splitlines():
         if dong.startswith("ref: "):
-            ref, _c, nguon = dong[5:].partition("\t")
-            if nguon == "HEAD" and mac_dinh is not None:
+            cot = dong[5:].split("\t")
+            if len(cot) != 2 or cot[1] != "HEAD" or not cot[0].startswith("refs/heads/"):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: dòng symref của advertisement hỏng hay ngoài HEAD: {dong!r}")
+            if mac_dinh is not None:
                 raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: advertisement có nhiều symref HEAD")
-            mac_dinh = ref if nguon == "HEAD" else mac_dinh
+            mac_dinh = cot[0]
             continue
         cot = dong.split("\t")
         if len(cot) != 2 or not SHA40.match(cot[0]) or cot[0] == "0" * 40 or not cot[1]:
@@ -2861,13 +2864,31 @@ def _anh_ref_nguon_fixture(ghim, thu_muc_trace, luot, seam):
     được đổi giá trị ấy sau khi chứng minh nguồn. Mọi thiếu hụt bằng chứng ⇒ `Chan` mã 12 và KHÔNG ảnh
     một phần. Thứ tự provenance theo bytes refname; giữ mọi alias cùng OID, KHÔNG dedup theo OID.
     """
+    try:
+        duong = [thu_muc_trace, *(ghim["duong"][k] for k in ("kho_quan_sat", "thu_muc_sach", "gitdir_P", "tran_discovery"))]
+        if not all(Path(d).is_absolute() for d in duong):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: mọi đường dẫn của fixture phải TUYỆT ĐỐI: {duong!r}")
+        return _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError, OSError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: manifest hoặc dữ liệu fixture hỏng hay thiếu "
+                                      f"({type(e).__name__}: {e}) — không trả ảnh một phần") from None
+
+
+def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
+    """Thân của `_anh_ref_nguon_fixture`: khóa ảnh local, ĐÚNG MỘT discovery, đối chiếu chéo rồi mới phân miền."""
     ban_ghi, canh = _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot)
-    mac_dinh_ghim, up = "refs/heads/" + ghim["nhanh_mac_dinh"], ghim["upstream"]
+    mac_dinh_ghim = "refs/heads/" + ghim["nhanh_mac_dinh"]
     remotes, canonical = tuple(ghim["remote_hop_le"]), ghim["remote_canonical"]
-    for ten, _oid, _d in ban_ghi:
-        if ten.startswith("refs/heads/") and ten not in up:
-            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} thiếu khai báo upstream đã xác minh trong manifest")
+    # Đóng băng manifest upstream NGAY: bản sao tuple, không giữ tham chiếu mutable của người gọi.
+    up = {ten: cap if cap is None else tuple(cap) for ten, cap in ghim["upstream"].items()}
+    lech = set(up) ^ {ten for ten, _oid, _d in ban_ghi if ten.startswith("refs/heads/")}
+    if lech:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {sorted(lech)} thiếu khai báo upstream đã xác minh trong manifest "
+                                      "hoặc là nhánh ma không có trong ảnh cục bộ")
     for ten, cap in up.items():
+        if cap is not None and (len(cap) != 2 or not cap[0].startswith("refs/remotes/")):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} ghim là {cap} — phải là cặp (tracking "
+                                          "refs/remotes/…, OID); không trỏ nhánh local, không tự vòng")
         if cap is not None and not [b for b in ban_ghi if (b[0], b[1], b[2]) == (cap[0], cap[1], "")]:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} ghim là {cap} nhưng ảnh cục bộ không "
                                           "có cặp (tên đầy đủ, OID) ấy — không so bằng OID đơn độc")
@@ -2885,6 +2906,10 @@ def _anh_ref_nguon_fixture(ghim, thu_muc_trace, luot, seam):
     mac_dinh_tr = f"refs/remotes/{canonical}/{ghim['nhanh_mac_dinh']}"
     if mac_dinh_tr not in tracking or canh.get(f"refs/remotes/{canonical}/HEAD") != mac_dinh_tr:
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu tracking canonical {mac_dinh_tr} hoặc alias HEAD lệch đích")
+    for ten, cap in up.items():     # chỉ SAU đối chiếu server mới biết tracking canonical nào là stale
+        if cap is not None and _fx1758_tach_remote(cap[0], remotes)[0] == canonical and cap[0] not in tracking:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} trỏ vào tracking STALE {cap[0]} — "
+                                          "server không quảng bá head ấy")
     xuat, lease, guard = [], [], []
     for ten, oid, _d in sorted(ban_ghi, key=lambda b: b[0].encode("utf-8")):
         cap = up.get(ten) if ten.startswith("refs/heads/") else None
@@ -2901,8 +2926,9 @@ def _anh_ref_nguon_fixture(ghim, thu_muc_trace, luot, seam):
     xuat.append((len(xuat), "HEAD", heads[mac_dinh], "symref", "server_HEAD", "quang_ba", None, mac_dinh))
     for ten, oid in sorted(heads.items(), key=lambda kv: kv[0].encode("utf-8")):
         xuat.append((len(xuat), ten, oid, "thuong", "server_head", "quang_ba", None, None))
-    if len(xuat) > ghim["tran_occurrence"]:
-        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: fixture có {len(xuat)} occurrence > cận {ghim['tran_occurrence']}")
+    tran = min(ghim["tran_occurrence"], 10000)       # manifest chỉ được HẠ cận, không bao giờ nâng quá 10.000
+    if len(xuat) > tran:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: fixture có {len(xuat)} occurrence > cận {tran}")
     return (("occurrence", tuple(xuat)),
             ("mien", (("lease", tuple(lease)), ("guard", tuple(guard)), ("stale", tuple(sorted(du))),
                       ("canonical_goc", heads[mac_dinh]), ("mac_dinh", mac_dinh))),

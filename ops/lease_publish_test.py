@@ -15781,11 +15781,14 @@ _U8_DOT_BIEN = [
 # `symbolic-ref --no-recurse`, HEAD vật lý tại P): toàn bộ phần ấy là nghĩa vụ của A3-2. =====
 _FX_RM = ("origin", "khac")
 _FX_BLOB_NEN = "56a115ded154186ac33e3bd21ce37d3eb33c84bf"   # blob L tại base 0f784131 (A3/F01)
+_FX_MOC = "2040-01-01T00:00:00+00:00"    # THỜI ĐIỂM GHIM của fixture: ngày commit và "bây giờ" của hai module parity
 
 
 def _fx_g(d, *a):
+    """Git của fixture với ngày tác giả/commit GHIM: OID là hằng, không phụ thuộc giây đồng hồ lúc dựng."""
     return subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=c", "-c", "commit.gpgsign=false",
-                           "-C", str(d), *a], capture_output=True, text=True, check=True).stdout.strip()
+                           "-C", str(d), *a], capture_output=True, text=True, check=True,
+                          env=dict(os.environ, GIT_AUTHOR_DATE=_FX_MOC, GIT_COMMITTER_DATE=_FX_MOC)).stdout.strip()
 
 
 def _fx_san(s, mod, dao_thu_tu=False):
@@ -15799,13 +15802,15 @@ def _fx_san(s, mod, dao_thu_tu=False):
     _fx_g(R, "config", "maintenance.auto", "false"); _fx_g(R, "config", "gc.auto", "0")
     (R / "a.txt").write_text("a\n", encoding="utf-8")
     _fx_g(R, "add", "-A"); _fx_g(R, "commit", "-qm", "c0")
+    bang(_fx_g(R, "log", "-1", "--format=%aI %cI") == f"{_FX_MOC} {_FX_MOC}",
+         "fixture phải GHIM thời điểm commit — OID không được phụ thuộc đồng hồ lúc dựng")
     o = _fx_g(R, "rev-parse", "HEAD")
     dat = ["refs/heads/chi-local", "refs/remotes/origin/master", "refs/remotes/khac/master",
            "refs/remotes/origin/stale", "refs/remotes/origin/topic/HEAD"]
     for ten in (dat[::-1] if dao_thu_tu else dat):
         _fx_g(R, "update-ref", ten, o)
     _fx_g(R, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master")
-    P = s / "P.git"
+    P = s / "P %41.git"      # khoảng trắng và '%41': URI ghép chuỗi thô bị Git giải mã sai, chỉ `as_uri()` tới đúng kho
     _fx_g(s, "clone", "-q", "--bare", str(R), str(P))
     for ten in _fx_g(P, "for-each-ref", "--format=%(refname)").splitlines():
         if ten != "refs/heads/master":
@@ -15833,6 +15838,14 @@ def _fx_oracle(o):
             (6, "refs/remotes/origin/topic/HEAD", o, "thuong", "tracking_stale", "cuc_bo", None, None),
             (7, "HEAD", o, "symref", "server_HEAD", "quang_ba", None, "refs/heads/master"),
             (8, "refs/heads/master", o, "thuong", "server_head", "quang_ba", None, None))
+
+
+def _fx_mien(o, *stale_them):
+    """Oracle VIẾT TAY của các miền: lease, guard và stale theo thứ tự bytes; alias origin/HEAD KHÔNG thuộc miền nào."""
+    lease = ("refs/heads/chi-local", "refs/heads/master", "refs/remotes/khac/master", "refs/remotes/origin/master")
+    stale = tuple(sorted(f"refs/remotes/origin/{x}" for x in ("stale", "topic/HEAD", *stale_them)))
+    return {"lease": lease, "guard": tuple(sorted(lease + stale)), "stale": stale, "canonical_goc": o,
+            "mac_dinh": "refs/heads/master"}
 
 
 def _fx_goi(mod, ghim, trace, luot, seam=None):
@@ -15892,7 +15905,7 @@ def _fx_q(R, o):
 def _fx_adv(ghim):
     """Advertisement THẬT của P đọc NGOÀI phép đo, làm dữ liệu gốc cho các ca seam parser."""
     return subprocess.run([ghim["git_exe"], "-c", "protocol.file.allow=always", "ls-remote", "--symref",
-                           "file://" + ghim["duong"]["gitdir_P"], "HEAD", "refs/heads/*"],
+                           Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
                           capture_output=True, text=True, check=True).stdout
 
 
@@ -15955,19 +15968,24 @@ def _fx_neo_tra_lai():
 
 @ca
 def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
-    """Tiêu chí 1 (A1/T): tuple từng occurrence khớp oracle VIẾT TAY, thứ tự bytes refname, giữ mọi alias cùng
-    OID; argv và số lệnh đo bằng trace2 thật; đổi thứ tự tạo ref không đổi ảnh; sửa/xóa ref sau chụp không đổi
-    bản đã trả còn lần gọi MỚI thấy thay đổi; năm đột biến (tra lại tên, bỏ alias cùng OID, canonical lên đầu,
-    tham chiếu mutable, dedup OID) phải đỏ. F08 kiểm ngay trên ca thành công."""
+    """Tiêu chí 1 (A1/T): tuple từng occurrence khớp oracle VIẾT TAY và thứ tự baseline `_cac_ref_cuc_bo`, giữ mọi
+    alias cùng OID; argv và số lệnh đo bằng trace2 thật; đổi thứ tự tạo ref VÀ thứ tự input không đổi ảnh; sửa/xóa
+    ref hay sửa đầu vào mutable sau chụp không đổi bản đã trả còn lần gọi MỚI thấy thay đổi; bốn đột biến (tra lại
+    tên, bỏ alias cùng OID bằng dedup, canonical lên đầu, tham chiếu mutable) phải đỏ. F08 kiểm trên ca thành công."""
     mod = _nap_cong()
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
+        up_list = ghim["upstream"]["refs/heads/master"] = list(ghim["upstream"]["refs/heads/master"])  # đầu vào MUTABLE
         rc, anh = _fx_goi(mod, ghim, trace, "L1")
         chot(rc == 0, f"tiêu chí 1 ca sạch phải thành công: rc={rc} {anh!r}")
         d = dict(anh)
-        chot(d["occurrence"] == _fx_oracle(o), f"occurrence lệch oracle viết tay: {d['occurrence']!r}")
-        chot([x[1] for x in d["occurrence"]][:7] == sorted([x[1] for x in d["occurrence"]][:7], key=str.encode),
-             "thứ tự provenance phải theo bytes refname, không ưu tiên canonical")
+        chot(d["occurrence"] == _fx_oracle(o) and dict(d["mien"]) == _fx_mien(o),
+             f"occurrence hoặc miền lệch oracle viết tay: {anh!r}")
+        cuc_bo, nen_refs = [x[1] for x in d["occurrence"] if x[5] == "cuc_bo"], mod._cac_ref_cuc_bo(s / "R")[1]
+        chot(cuc_bo == sorted(cuc_bo, key=str.encode) and [t for t in cuc_bo if t in nen_refs] == nen_refs
+             and [t for t in cuc_bo if t not in nen_refs] == ["refs/remotes/origin/HEAD", "refs/remotes/origin/topic/HEAD"],
+             "thứ tự provenance phải theo bytes refname và khớp baseline _cac_ref_cuc_bo; khác biệt CHỦ Ý chỉ gồm alias "
+             f"origin/HEAD và nhánh thường topic/HEAD mà baseline lọc theo hậu tố: {cuc_bo!r} vs {nen_refs!r}")
         chot(len({x[2] for x in d["occurrence"]}) == 1 and len(d["occurrence"]) == 9,
              "phải giữ MỌI alias/occurrence cùng OID, không dedup theo OID")
         bc = dict(d["bang_chung"])
@@ -15976,19 +15994,24 @@ def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
         chot("for-each-ref" in _fx_argv(trace, "L1", "local") and "ls-remote" in _fx_argv(trace, "L1", "bare")
              and "--no-recurse" not in str(_fx_argv(trace, "L1", "local")),
              f"argv thật phải đúng hai lệnh, KHÔNG có cạnh đầu --no-recurse (A3-2): {_fx_argv(trace, 'L1', 'local')!r}")
+        chot(mod._HOME_RONG is None and (trace / "L1.local.home").is_dir() and (trace / "L1.bare.home").is_dir(),
+             "HOME rỗng của Git phải nằm TRONG thư mục harness (harness dọn), không rò thư mục tạm toàn cục")
         chot(isinstance(anh, tuple) and isinstance(d["occurrence"], tuple), "API phải trả dữ liệu bất biến")
         chot(_fx_f08(anh), f"tiêu chí 9 trên ca thành công của tiêu chí 1: {anh[-1]!r}")
         with San() as s2:
             g2, o2, tr2 = _fx_san(s2, mod, dao_thu_tu=True)
+            g2.update(remote_hop_le=_FX_RM[::-1], upstream=dict(reversed(list(g2["upstream"].items()))))  # đảo INPUT
             rc2, a2 = _fx_goi(mod, g2, tr2, "L1")
-            chot(rc2 == 0 and [x[1:6] for x in dict(a2)["occurrence"]] == [x[1:6] for x in d["occurrence"]]
-                 and _fx_f08(a2), f"đổi thứ tự tạo ref phải cho cùng thứ tự: rc={rc2} {a2!r}")
-        truoc = d["occurrence"]
+            chot(rc2 == 0 and o2 == o and dict(a2)["occurrence"] == _fx_oracle(o2) and a2 == anh and _fx_f08(a2),
+                 f"đổi thứ tự tạo ref và thứ tự input phải cho CÙNG ảnh, đủ tám cột: rc={rc2} {a2!r}")
         _fx_g(s / "R", "update-ref", "-d", "refs/remotes/origin/stale")
-        chot(dict(anh)["occurrence"] == truoc, "ảnh đã trả phải bất biến sau khi sửa/xóa ref")
+        chot(dict(anh)["occurrence"] == _fx_oracle(o), "ảnh đã trả phải bất biến sau khi sửa/xóa ref")
         rc3, a3 = _fx_goi(mod, ghim, trace, "L2")
         chot(rc3 == 0 and len(dict(a3)["occurrence"]) == 8 and _fx_f08(a3),
              f"lần gọi MỚI phải thấy thay đổi: rc={rc3} {a3!r}")
+        up_list[0] = "BI_SUA"       # sửa ĐẦU VÀO mutable sau chụp: không ảnh nào đã trả được đổi theo
+        chot(dict(anh)["occurrence"] == _fx_oracle(o) and dict(a3)["occurrence"][1][6] == _fx_oracle(o)[1][6],
+             f"ảnh đã trả không được giữ tham chiếu tới đầu vào mutable: {dict(a3)['occurrence'][1]!r}")
         for i, (cu, moi, vi) in enumerate((
                 ('sorted(ban_ghi, key=lambda b: b[0].encode("utf-8"))',
                  'sorted(ban_ghi, key=lambda b: (0 if b[0].startswith("refs/remotes/origin/") else 1, b[0]))',
@@ -16009,20 +16032,30 @@ def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
 
 @ca
 def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
-    """Tiêu chí 2 (A2/T): tích default × OID × tracking đúng-sai, upstream sai/thiếu/stale, alias gãy hoặc vòng,
-    ref thường thành symref, duplicate và advertisement hỏng/thiếu/trùng, Git lỗi ở CẢ bước local lẫn discovery —
-    mỗi lỗi ĐÚNG 12 và KHÔNG ảnh một phần; ca dương khóa phân loại miền; bốn đột biến miền/đối chiếu phải đỏ."""
+    """Tiêu chí 2 (A2/T): ĐỦ tám ô của tích default × OID × tracking, upstream sai/thiếu/stale/tự vòng/nhánh ma, alias
+    gãy hoặc vòng, ref thường thành symref, duplicate và advertisement hỏng/thiếu/trùng (kể cả dòng symref hỏng), Git
+    lỗi hay không khởi chạy được ở CẢ hai bước, trace2 hỏng, manifest thiếu khóa, đường dẫn tương đối — mỗi lỗi ĐÚNG
+    12 và KHÔNG ảnh một phần; ca dương khóa ĐÚNG tuple từng miền; bốn đột biến miền/đối chiếu phải đỏ."""
     mod, khong = _nap_cong(), (lambda s, g, o, q: None)
+    sai_md = lambda s, g, o, q: g.update(nhanh_mac_dinh="phu")
     for ten, sua, manh, seam in (
-            ("default ghim sai", lambda s, g, o, q: g.update(nhanh_mac_dinh="phu"), "khác default ghim", None),
+            ("default ghim sai", sai_md, "khác default ghim", None),
             ("tracking lệch OID (local tự nhất quán)", _fx_lech_oid, "thiếu tracking refs/remotes/origin/master", None),
             ("tracking thiếu dù local đúng OID", _fx_them_phu, "thiếu tracking refs/remotes/origin/phu", None),
             ("upstream ghim sai tên nhưng cùng OID", lambda s, g, o, q: g["upstream"].update(
                 {"refs/heads/master": ("refs/remotes/origin/khong-co", o)}), "không có cặp (tên đầy đủ, OID)", None),
             ("thiếu khai báo upstream", lambda s, g, o, q: g["upstream"].pop("refs/heads/chi-local"),
              "thiếu khai báo upstream", None),
-            ("upstream ghim vào tracking STALE", lambda s, g, o, q: g["upstream"].update(
-                {"refs/heads/master": ("refs/remotes/origin/stale", q)}), "không có cặp (tên đầy đủ, OID)", None),
+            ("upstream ghim vào tracking STALE đúng OID", lambda s, g, o, q: g["upstream"].update(
+                {"refs/heads/master": ("refs/remotes/origin/stale", o)}), "trỏ vào tracking STALE", None),
+            ("upstream tự vòng về nhánh local", lambda s, g, o, q: g["upstream"].update(
+                {"refs/heads/master": ("refs/heads/master", o)}), "không trỏ nhánh local, không tự vòng", None),
+            ("upstream khai nhánh ma", lambda s, g, o, q: g["upstream"].update({"refs/heads/ma": None}),
+             "nhánh ma không có trong ảnh cục bộ", None),
+            ("manifest thiếu khóa", lambda s, g, o, q: g.pop("remote_canonical"), "manifest hoặc dữ liệu fixture hỏng", None),
+            ("đường dẫn P tương đối", lambda s, g, o, q: g["duong"].update(gitdir_P="P.git"), "phải TUYỆT ĐỐI", None),
+            ("Git không khởi chạy được", lambda s, g, o, q: g.update(git_exe=str(s / "khong-co-git")),
+             "git N.local không khởi chạy được", None),
             ("alias gãy", lambda s, g, o, q: _fx_g(
                 s / "R", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/khong-co"),
              "mất bản ghi", None),
@@ -16041,6 +16074,9 @@ def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
                 "quang_ba_tho": "\n".join(x for x in _fx_adv(g).splitlines() if x != f"{o}\trefs/heads/master")}),
             ("advertisement nhiều symref HEAD", khong, "nhiều symref HEAD",
              lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + "ref: refs/heads/master\tHEAD\n"}),
+            *((f"advertisement có dòng symref hỏng {x!r}", khong, "dòng symref của advertisement hỏng hay ngoài HEAD",
+               lambda s, g, o, q, x=x: {"quang_ba_tho": _fx_adv(g) + x + "\n"}) for x in (
+                "ref: rac-khong-co-tab", "ref: refs/heads/master\trefs/heads/phu", "ref: refs/heads/master\tHEAD\trac")),
             ("advertisement malformed", khong, "dòng advertisement hỏng",
              lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + "rac-khong-co-tab\n"}),
             ("advertisement OID toàn 0", khong, "dòng advertisement hỏng",
@@ -16048,19 +16084,29 @@ def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
             ("advertisement có ref ngoài refs/heads", khong, "ref ngoài refs/heads",
              lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + f"{o}\trefs/tags/v1\n"})):
         _fx_am(mod, ten, sua, manh, seam)
+    # Bốn ô PHỐI HỢP còn lại của tích default × OID × tracking (1 = sai/thiếu); ô (0,0,0) là ca dương bên dưới, ba ô
+    # đơn lẻ nằm ở bảng trên. Chẩn đoán là lỗi ĐẦU TIÊN theo thứ tự kiểm của hợp đồng: default rồi mới tới tracking.
+    for md, oid, tr in ((1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)):
+        _fx_am(mod, f"tích default×OID×tracking = ({md}, {oid}, {tr})", lambda s, g, o, q: [
+            f(s, g, o, q) for f, bat in ((sai_md, md), (_fx_lech_oid, oid), (_fx_them_phu, tr)) if bat],
+               "khác default ghim" if md else "thiếu tracking refs/remotes/origin/master")
+    for ten, hong in (("trace2 có byte ngoài UTF-8 trong JSON hợp lệ", b'{"event": "x", "rac": "\xff"}\n'),
+                      ("trace2 có bản ghi không phải object", b"123\n"),
+                      ("trace2 có argv sai kiểu", b'{"event": "start", "argv": 7}\n')):
+        with San() as s:
+            ghim, o, trace = _fx_san(s, mod)
+            with _fx_boc_pha(mod, ghim, o, "", [], hong):
+                rc, tb = _fx_goi(mod, ghim, trace, "N")
+            chot(rc == 12 and "trace2 của N.local hỏng" in str(tb) and not isinstance(tb, tuple),
+                 f"ca âm {ten!r}: mong 12 và KHÔNG ảnh một phần, thấy rc={rc} {tb!r}")
     # Tổ hợp KHÔNG khả thi, ghi lại kèm lý do: (default ghim đúng × advertisement KHÔNG có default) không dựng
     # được thành ca riêng — `ls-remote --symref` của Git luôn phát symref HEAD khi P có HEAD hợp lệ, nên vế ấy
     # chỉ đạt tới được qua seam parser và đã nằm ở ca "advertisement thiếu head" trên.
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
         rc, anh = _fx_goi(mod, ghim, trace, "D1")
-        mien = dict(dict(anh)["mien"])
-        chot(rc == 0 and mien["canonical_goc"] == o and mien["mac_dinh"] == "refs/heads/master"
-             and "refs/remotes/origin/stale" not in mien["lease"]
-             and "refs/remotes/origin/stale" in mien["guard"]
-             and mien["stale"] == ("refs/remotes/origin/stale", "refs/remotes/origin/topic/HEAD")
-             and _fx_f08(anh),
-             f"ca dương: stale chỉ thuộc guard, gốc sổ là OID default canonical: rc={rc} {anh!r}")
+        chot(rc == 0 and dict(dict(anh)["mien"]) == _fx_mien(o) and _fx_f08(anh),
+             f"ca dương: ĐÚNG tuple từng miền — stale chỉ thuộc guard, alias ngoài mọi miền: rc={rc} {anh!r}")
     with San() as s0:
         for i, (cu_moi, ten, sua, mong, seam) in enumerate((
                 (("if cuc_bo.get(tr_ten) != oid:", "if tr_ten not in cuc_bo:"),
@@ -16100,6 +16146,7 @@ def t272_wp1758_a2_ba_bien_can_occurrence_qua_seam_parser():
                 rc2, anh2 = _fx_goi(mod, ghim, trace, "B2", seam)
                 chot(rc2 == 0 and len(dict(anh2)["occurrence"]) == 10000 and _fx_f08(anh2),
                      f"ĐÚNG cận phải nhận: rc={rc2} {anh2!r}"[:300])
+        ghim["tran_occurrence"] = 10 ** 6        # manifest KHÔNG nâng được cận hợp đồng 10.000
         rc3, tb3 = _fx_goi(mod, ghim, trace, "B3", seam)
         chot(rc3 == 12 and "10001 occurrence > cận 10000" in str(tb3) and not isinstance(tb3, tuple),
              f"biên TRÊN 10.001 phải 12 và KHÔNG ảnh: {rc3} {tb3!r}")
@@ -16130,7 +16177,8 @@ def t273_wp1758_f02_mapping_duy_nhat_theo_ranh_gioi_ten_va_quyen_cua_tung_mien()
         _fx_am(mod, ten, sua, manh)
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
-        _fx_g(s / "R", "update-ref", "refs/remotes/origin/team/topic", o)
+        for ten in ("a-stale", "team/topic"):     # stale cùng OID đứng TRƯỚC và SAU origin/master theo bytes
+            _fx_g(s / "R", "update-ref", f"refs/remotes/origin/{ten}", o)
         rc, anh = _fx_goi(mod, ghim, trace, "P1")
         vai = {x[1]: x[4] for x in dict(anh)["occurrence"]}
         chot(rc == 0 and vai["refs/remotes/origin/team/topic"] == "tracking_stale"
@@ -16139,8 +16187,9 @@ def t273_wp1758_f02_mapping_duy_nhat_theo_ranh_gioi_ten_va_quyen_cua_tung_mien()
              and vai["refs/remotes/khac/master"] == "tracking_remote_khac" and _fx_f08(anh),
              f"một remote duy nhất phải GIỮ nhánh thường team/topic và topic/HEAD: rc={rc} {anh!r}")
         goc = [x for x in dict(anh)["occurrence"] if x[4] == "tracking_canonical"]
-        chot([x[1] for x in goc] == ["refs/remotes/origin/master"] and dict(dict(anh)["mien"])["canonical_goc"] == o,
-             f"gốc canonical phải DUY NHẤT dù stale nằm xen các occurrence cùng OID: {goc!r}")
+        chot([x[1] for x in goc] == ["refs/remotes/origin/master"]
+             and dict(dict(anh)["mien"]) == _fx_mien(o, "a-stale", "team/topic"),
+             f"gốc canonical phải DUY NHẤT dù stale xen hai phía cùng OID; lease/guard/stale ĐÚNG tuple: {anh!r}")
     with San() as s0:
         for i, (cu, moi, ten, sua, mong) in enumerate((
                 ('    if len(cap) != 1:\n        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} khớp {len(cap)} '
@@ -16155,8 +16204,9 @@ def t273_wp1758_f02_mapping_duy_nhat_theo_ranh_gioi_ten_va_quyen_cua_tung_mien()
             _fx_dot_bien(mod, s0, f"f02{i}", cu, moi, ten, sua, mong)
 
 
-def _fx_boc_pha(m, ghim, o, khi, nhat_ky):
-    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi thứ tự pha thật và chen đổi MỘT head của P."""
+def _fx_boc_pha(m, ghim, o, khi, nhat_ky, hong_trace=b""):
+    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi thứ tự pha thật, chen đổi MỘT head của P theo `khi`,
+    hoặc nối `hong_trace` vào trace2 NGAY SAU khi Git thật ghi xong để đo trace hỏng."""
     from unittest import mock
     goc_ham = m._chay_utf8
     def doi_P():
@@ -16164,10 +16214,14 @@ def _fx_boc_pha(m, ghim, o, khi, nhat_ky):
         _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
     def thay(lenh, *, env=None):
         pha = "bare" if any(str(x).startswith("file://") for x in lenh) else "liet_ke"
-        if "doi_P" not in nhat_ky and pha == ("bare" if khi == "sau" else "liet_ke"):
+        if khi and "doi_P" not in nhat_ky and pha == ("bare" if khi == "sau" else "liet_ke"):
             doi_P()
         nhat_ky.append(pha)
-        return goc_ham(lenh, env=env)
+        p = goc_ham(lenh, env=env)
+        if hong_trace:
+            with open(env["GIT_TRACE2_EVENT"], "ab") as f:
+                f.write(hong_trace)
+        return p
     return mock.patch.object(m, "_chay_utf8", thay)
 
 
@@ -16182,13 +16236,13 @@ def t274_wp1758_f02_chuyen_pha_khoa_local_xong_moi_thay_head_server():
     with San() as s:
         ghim, o, trace = _fx_san(s, mod)
         rc, anh = _fx_goi(mod, ghim, trace, "F0")
-        chot(rc == 0 and dict(anh)["occurrence"] == _fx_oracle(o) and _fx_f08(anh),
-             f"fixture DƯƠNG (server giữ nguyên) phải trả ảnh đúng: rc={rc} {anh!r}")
-        # Sửa refs CHỈ SAU khi cả hai lần đọc và đối chiếu đã xong ⇒ ảnh đã trả không đổi.
-        truoc = dict(anh)["occurrence"]
+        chot(rc == 0 and dict(anh)["occurrence"] == _fx_oracle(o) and dict(dict(anh)["mien"]) == _fx_mien(o)
+             and _fx_f08(anh) and _fx_so_buoc(trace, "F0") == 2,
+             f"fixture DƯƠNG phải trả ảnh và miền đúng sau ĐÚNG hai bước Git, không đọc lại local: rc={rc} {anh!r}")
+        # Sửa refs CHỈ SAU khi cả hai lần đọc và đối chiếu đã xong ⇒ ảnh đã trả không đổi (so lại ORACLE độc lập).
         _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
-        _fx_g(s / "R", "update-ref", "refs/remotes/origin/stale", o)
-        chot(dict(anh)["occurrence"] == truoc, "ảnh đã trả phải bất biến sau khi refs đổi hậu đối chiếu")
+        _fx_doi_head(s / "R", "refs/remotes/origin/stale", o)
+        chot(dict(anh)["occurrence"] == _fx_oracle(o), "ảnh đã trả phải bất biến sau khi refs đổi hậu đối chiếu")
     for khi, mong in (("sau", ["liet_ke", "doi_P", "bare"]), ("truoc", ["doi_P", "liet_ke", "bare"])):
         with San() as s:
             ghim, o, trace = _fx_san(s, mod)
@@ -16277,7 +16331,9 @@ def _fx_kho_tinh_huong(s):
         d.mkdir()
         cay, g = _kho_thu(d)
         if ten in ("giu", "tut_sau"):
-            _a1a_commit_leases(cay, g, "lease", {"L.yaml": _a1a_lease("L")})
+            # L còn hạn TẠI THỜI ĐIỂM GHIM; M còn hạn theo đồng hồ thật nhưng HẾT HẠN tại thời điểm ghim ⇒ bỏ ghim là đỏ.
+            _a1a_commit_leases(cay, g, "lease", {"M.yaml": _a1a_lease("M"), "L.yaml": dict(
+                _a1a_lease("L"), lease_expires_at_utc="2040-01-02T00:00:00Z")})
             g(cay, "push", "-q", "origin", "master")
         if ten == "tut_sau":
             g(cay, "reset", "-q", "--hard", "HEAD~1")      # local tụt sau origin/master ⇒ guard chặn trước verdict
@@ -16290,33 +16346,69 @@ def _fx_kho_tinh_huong(s):
     return kho
 
 
+_FX_QD = ("_quet_lease_toan_kho", "_kiem_so_rong_khi_chua_kich_hoat", "_phan_loai_lease", "_du_bao_ai_dang_giu")
+
+
+def _fx_adg(m, cay, co):
+    """Chạy `ai-dang-giu` qua main THẬT của MỘT module tại thời điểm ghim `_FX_MOC`; trả ((rc, stdout, stderr), vết)
+    với vết là thứ tự gọi THẬT các hàm quyết định `_FX_QD` (bọc hàm của chính module ấy, không thêm hook vào L)."""
+    import contextlib
+    from unittest import mock
+    vet = []
+    class Moc(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromisoformat(_FX_MOC).astimezone(tz)
+    with contextlib.ExitStack() as chong:
+        chong.enter_context(mock.patch.object(m, "datetime", Moc))
+        for ten in _FX_QD:
+            chong.enter_context(mock.patch.object(
+                m, ten, side_effect=lambda *a, _t=ten, _f=getattr(m, ten), **k: (vet.append(_t), _f(*a, **k))[1]))
+        return _goi_main(m, "ai-dang-giu", "ops/x.md", "--root", str(cay), *co), tuple(vet)
+
+
+def _fx_adg_vi_pham(kq, vet, co, rc_mong, manh, du_bao, vet_mong):
+    """Oracle VIẾT TAY của MỘT lượt ai-dang-giu, áp cho TỪNG module TRƯỚC khi so parity; rỗng nghĩa là đạt."""
+    (rc, out, err), lan, vi = kq, int(bool(co) and rc_mong != 12), []
+    if rc != rc_mong or any(x not in out + err for x in manh) or (rc_mong == 12 and "NGƯỜI_GIỮ" in out):
+        vi.append(f"mong rc={rc_mong} chứa {manh}; ca 12 không được có verdict holder")
+    if vet != vet_mong + _FX_QD[3:] * lan:
+        vi.append(f"vết hàm quyết định phải là {vet_mong} cộng ĐÚNG {lan} lần forecast ở cuối")
+    if any(x not in out for x in du_bao * lan) or (not lan and "DU_BAO" in out):
+        vi.append(f"bật cờ trên ca thành công phải in {du_bao}; tắt cờ hoặc guard chặn thì KHÔNG có DU_BAO")
+    return vi
+
+
 @ca
 def t275_wp1758_f01_parity_production_sentinel_guard_standalone_va_oracle_0_11_12():
-    """Tiêu chí 11 và 13 cộng điều kiện chặn 3: bốn tình huống × hai chế độ cờ phải đạt ĐÚNG oracle (rc0 không
-    holder, rc11 đúng ID và nguồn đại diện, rc12 local tụt sau, rc12 GUARD STANDALONE nêu cờ và feature) TRƯỚC khi
-    so hai module độc lập từng byte rc/stdout/stderr; forecast gọi đúng một lần khi bật cờ và 0 lần trên ca guard;
-    sentinel bằng 0 trên mọi tuyến production, dương khi gọi thẳng; nối API vào production và BỎ VETO phải bị bắt."""
+    """Tiêu chí 11 và 13 cộng điều kiện chặn 3: bốn tình huống × hai chế độ cờ, hai module độc lập cùng THỜI ĐIỂM GHIM,
+    mỗi module phải đạt ĐÚNG oracle viết tay (rc0 không holder, rc11 đúng ID và nguồn đại diện, rc12 local tụt sau,
+    rc12 GUARD STANDALONE nêu cờ và feature; DU_BAO với trạng thái sổ, MÙ 0, MAP_REF; vết hàm quyết định với đúng một
+    lần forecast khi bật cờ và 0 lần khi guard chặn) TRƯỚC khi so parity từng byte và từng vết. Sentinel bằng 0 trên
+    mọi tuyến production, dương khi gọi thẳng. Phản chứng: nối API vào production, gọi reader từ forecast, bỏ
+    forecast, hai phía cùng lỗi sớm và BỎ VETO đều phải bị bắt."""
     from unittest import mock
     mod = _nap_cong()
     with San() as s:
         nen, kho, dem = _fx_nap_nen(s), _fx_kho_tinh_huong(s), []
-        for ten, cay, rc_mong, manh in (("kho sạch", kho["sach"], 0, "NGƯỜI_GIỮ 0"),
-                                        ("lease còn hạn", kho["giu"], 11, "NGƯỜI_GIỮ 1: L"),
-                                        ("local tụt sau", kho["tut_sau"], 12, "NHÁNH_CỤC_BỘ_TỤT_SAU"),
-                                        ("guard standalone", kho["standalone"], 12, "SO_THU_HOI_KICH_HOAT=False")):
+        so = ("DU_BAO: chế độ CHƯA KÍCH HOẠT (SO_THU_HOI_KICH_HOAT=False)",
+              "DU_BAO: sổ tại refs/remotes/origin/master: 0 bản ghi", "DU_BAO: cu-het-han\tMAP_REF 2 ref", "DU_BAO: MÙ 0 · 2 ref")
+        bang_oracle = (
+            ("kho sạch", kho["sach"], 0, ("NGƯỜI_GIỮ 0: không có\n",), so, _FX_QD[:2]),
+            ("lease còn hạn", kho["giu"], 11, ("CÒN_HẠN\tL\trefs/heads/master:ops/leases/L.yaml\n", "NGƯỜI_GIỮ 1: L\n",
+                                              "HẾT_HẠN\tM\trefs/heads/master:ops/leases/M.yaml\n"),
+             (*so, "DU_BAO: L\tMAP_REF 2 ref", "DU_BAO: M\tMAP_REF 2 ref"), (*_FX_QD[:3], _FX_QD[2])),
+            ("local tụt sau", kho["tut_sau"], 12, ("NHÁNH_CỤC_BỘ_TỤT_SAU",), (), _FX_QD[:1]),
+            ("guard standalone", kho["standalone"], 12, ("SO_THU_HOI_KICH_HOAT=False", "tại refs/heads/feature"), (),
+             _FX_QD[:2]))
+        for ten, cay, *mong in bang_oracle:
             for co in ((), ("--du-bao",)):
-                doi = ("ai-dang-giu", "ops/x.md", "--root", str(cay), *co)
-                with mock.patch.object(mod, "_du_bao_ai_dang_giu", wraps=mod._du_bao_ai_dang_giu) as goi:
-                    a = _goi_main(mod, *doi)
-                b = _goi_main(nen, *doi)
-                lan = 1 if co and rc_mong != 12 else 0
-                chot(a[0] == rc_mong and manh in a[1] + a[2] and ("NGƯỜI_GIỮ" not in a[1] or rc_mong != 12),
-                     f"oracle {ten} {co}: mong rc={rc_mong} chứa {manh!r}, thấy {a!r}")
-                chot(ten != "guard standalone" or "feature" in a[2],
-                     f"guard standalone {co} phải nêu đúng feature trong stderr: {a[2]!r}")
-                chot(a == b, f"parity {ten} {co} lệch giữa nền và candidate: {a!r} vs {b!r}")
-                chot(goi.call_count == lan and ("DU_BAO: MÙ 0" in a[1]) == bool(lan),
-                     f"{ten} {co}: forecast phải gọi {lan} lần, thấy {goi.call_count} và đầu ra {a[1]!r}")
+                (a, va), (b, vb) = _fx_adg(mod, cay, co), _fx_adg(nen, cay, co)
+                # ORACLE trước, trên CẢ HAI module; parity chỉ được xét sau đó — hai phía cùng sai không lọt.
+                for phia, kq, vet in (("candidate", a, va), ("nền", b, vb)):
+                    vi = _fx_adg_vi_pham(kq, vet, co, *mong)
+                    chot(vi == [], f"oracle {ten} {co} phía {phia}: {vi}; thấy {kq!r} vết {vet}")
+                chot((a, va) == (b, vb), f"parity {ten} {co} lệch giữa nền và candidate: {a!r} {va} vs {b!r} {vb}")
         def bao_loi(*a, **k):
             dem.append(1)
             raise RuntimeError("API fixture KHÔNG được nằm trên tuyến production")
@@ -16330,23 +16422,34 @@ def t275_wp1758_f01_parity_production_sentinel_guard_standalone_va_oracle_0_11_1
             except RuntimeError:
                 pass
         chot(len(dem) == 1, f"sentinel phải DƯƠNG khi gọi thẳng API fixture, thấy {len(dem)}")
-        m = _fx_db(s, mod, '    root = Path(a.goc or ".").resolve()\n    print("PHẠM_VI:',
-                   '    root = Path(a.goc or ".").resolve()\n    _anh_ref_nguon_fixture({}, "", "", None)\n'
-                   '    print("PHẠM_VI:', "noi")
-        try:
-            with mock.patch.object(m, "_anh_ref_nguon_fixture", bao_loi):
-                kq = _goi_main(m, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]))
-            bat = f"nối được, không ai chặn: {kq!r}"
-        except RuntimeError:
-            bat = ""
-        chot(bat == "" and len(dem) == 2, f"đột biến nối API vào production phải bị sentinel bắt: {bat} {len(dem)}")
-        # BỎ VETO standalone phải làm đỏ ĐÚNG ca guard standalone, không ca nào khác.
+        # Phản chứng tiêu chí 11 và 13(a): nối API vào tuyến production, rồi gọi reader từ CHÍNH forecast.
+        for i, (neo, co) in enumerate((('    print("PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau', ()),
+                                       ("    map_ref: dict = {}\n", ("--du-bao",)))):
+            m = _fx_db(s, mod, neo, '    _anh_ref_nguon_fixture({}, "", "", None)\n' + neo, f"noi{i}")
+            try:
+                with mock.patch.object(m, "_anh_ref_nguon_fixture", bao_loi):
+                    kq = _goi_main(m, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), *co)
+                bat = f"nối được, không ai chặn: {kq!r}"
+            except RuntimeError:
+                bat = ""
+            chot(bat == "" and len(dem) == 2 + i, f"đột biến nối API vào tuyến {co} phải bị sentinel bắt: {bat} {len(dem)}")
+        # 13(b): BỎ forecast ⇒ chính ORACLE (không phải parity) phải đỏ trên ca thành công bật cờ.
+        mb = _fx_db(s, mod, '    if getattr(a, "du_bao", False):\n        for dong in _du_bao_ai_dang_giu(',
+                    "    if False:\n        for dong in _du_bao_ai_dang_giu(", "bo_du_bao")
+        chot(_fx_adg_vi_pham(*_fx_adg(mb, kho["sach"], ("--du-bao",)), ("--du-bao",), *bang_oracle[0][2:]) != [],
+             "đột biến BỎ forecast phải làm đỏ oracle forecast trước khi tới parity")
+        # 13(c): hai phía CÙNG lỗi sớm ⇒ parity vẫn bằng nhau, nên ORACLE phải là chốt bắt được.
+        with mock.patch.object(mod, "_quet_lease_toan_kho", side_effect=mod.Chan(12, "lỗi sớm")), \
+                mock.patch.object(nen, "_quet_lease_toan_kho", side_effect=nen.Chan(12, "lỗi sớm")):
+            (a, va), (b, vb) = _fx_adg(mod, kho["sach"], ()), _fx_adg(nen, kho["sach"], ())
+        chot((a, va) == (b, vb) and _fx_adg_vi_pham(a, va, (), *bang_oracle[0][2:]) != [],
+             f"hai phía cùng lỗi sớm: parity bằng nhau nhưng oracle PHẢI đỏ: {a!r} {b!r}")
+        # BỎ VETO standalone phải làm đỏ ĐÚNG oracle của ca guard standalone, không ca nào khác.
         mv = _fx_db(s, mod, '    for muc in _quet_so_thu_hoi_moi_ref(goc, refs):\n        if muc["tuyen"] == "thu_hoi":',
                     '    for muc in _quet_so_thu_hoi_moi_ref(goc, refs):\n        if False:', "veto")
-        av = _goi_main(mv, "ai-dang-giu", "ops/x.md", "--root", str(kho["standalone"]))
-        chot(av[0] != 12 or "SO_THU_HOI_KICH_HOAT=False" not in av[2],
-             f"bỏ veto PHẢI bỏ lọt ca guard standalone (làm đỏ chốt của ca thật): {av!r}")
-        chot(_goi_main(mv, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]))[0] == 0,
+        chot(_fx_adg_vi_pham(*_fx_adg(mv, kho["standalone"], ()), (), *bang_oracle[3][2:]) != [],
+             "bỏ veto PHẢI làm đỏ oracle của ca guard standalone")
+        chot(_fx_adg_vi_pham(*_fx_adg(mv, kho["sach"], ()), (), *bang_oracle[0][2:]) == [],
              "đột biến bỏ veto không được làm hỏng ca sạch (không phải lỗi upstream)")
 
 
@@ -16392,9 +16495,10 @@ def _fx_vi_pham_f01(nguon, ten_nen, goc_nen):
     i_main = max(i for i, x in enumerate(cay.body) if isinstance(x, ast.If))
     for i in moi:
         f = cay.body[i]
-        if not f.name.startswith("_") or i > i_main:
-            vi.append(f"{f.name}: không phải hàm private cấp module đứng trước khối main")
-        if f.decorator_list or f.args.defaults or f.args.kw_defaults or getattr(f, "type_params", None):
+        if not f.name.startswith("_") or f.name.startswith("__") or i > i_main:
+            vi.append(f"{f.name}: không phải hàm private (một gạch dưới, không dunder) cấp module đứng trước khối main")
+        if (f.decorator_list or f.args.defaults or any(d is not None for d in f.args.kw_defaults)
+                or getattr(f, "type_params", None)):
             vi.append(f"{f.name}: có decorator, tham số mặc định hoặc type parameter")
         tham = [*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs,
                 *([f.args.vararg] if f.args.vararg else []), *([f.args.kwarg] if f.args.kwarg else [])]
@@ -16417,6 +16521,7 @@ def _kiem_a_wp1758_f01_ast():
     nen = ast.parse(nguon_nen)
     ten_nen, goc_nen = _fx_binding_module(nen), [ast.dump(x) for x in nen.body]
     bang(len(ten_nen) >= 23, f"phải thu ĐỦ binding mức module của nền, chỉ thấy {len(ten_nen)}")
+    ten_nen |= {n.id for n in ast.walk(nen) if isinstance(n, ast.Name)}   # cả TÊN ĐÃ DÙNG trong nền: __name__, __file__…
     nguon = SCRIPT.read_text(encoding="utf-8")
     vi = _fx_vi_pham_f01(nguon, ten_nen, goc_nen)
     bang(vi == [], f"candidate vi phạm bất biến AST của F01: {vi}")
@@ -16432,6 +16537,9 @@ def _kiem_a_wp1758_f01_ast():
                      ("tham số mặc định",
                       nguon.replace(neo, "def _fx1758_md(x=1):\n    return x\n\n\n" + neo)),
                      ("định nghĩa đè tên cũ", nguon + "\ndef lenh_check(a):\n    return 0\n"),
+                     *((f"định nghĩa trùng tên ĐÃ DÙNG trong nền {t}",
+                        nguon.replace(neo, f"def {t}():\n    return 1\n\n\n" + neo)) for t in ("__name__", "__file__")),
+                     ("tham số kw-only có mặc định", nguon.replace(neo, "def _fx1758_kw(*, x=1):\n    return x\n\n\n" + neo)),
                      ("thay dispatch ngoài ai-dang-giu",
                       nguon.replace('("check", lenh_check, "kiểm lease', '("check", lenh_body, "kiểm lease'))):
         bang(xau != nguon and _fx_vi_pham_f01(xau, ten_nen, goc_nen) != [],

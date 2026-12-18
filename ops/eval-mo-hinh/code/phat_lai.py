@@ -85,10 +85,16 @@ def lenh_va_env(model):
                     "ANTHROPIC_DEFAULT_OPUS_MODEL": model, "ANTHROPIC_DEFAULT_SONNET_MODEL": model,
                     "ANTHROPIC_DEFAULT_HAIKU_MODEL": model, "CLAUDE_CODE_SUBAGENT_MODEL": model})
         return ["runuser", "-u", "evalagent", "--"], env
-    ca = os.environ.get("NODE_EXTRA_CA_CERTS", "")
-    env.update({"HOME": "/root", "HTTPS_PROXY": os.environ["HTTPS_PROXY"], "https_proxy": os.environ["HTTPS_PROXY"],
-                "NODE_EXTRA_CA_CERTS": ca, "SSL_CERT_FILE": ca, "REQUESTS_CA_BUNDLE": ca})
-    return [], env
+    # Claude: `claude` của container xác thực qua biến của PHIÊN (env -i trơn ⇒ 401, đo 18-12-2026), nên giữ môi trường
+    # phiên như `llm_route.env_cho_sub` và chỉ gỡ bí mật của tra-luat, credential GitHub/git, cloud và key Anthropic.
+    goc = {k: v for k, v in os.environ.items() if not _la_bi_mat(k)}
+    return [], {**goc, **{k: v for k, v in env.items() if k != "PATH"}}
+
+
+def _la_bi_mat(ten: str) -> bool:
+    return (ten.startswith(("TL_", "AWS_", "GIT_CONFIG_")) or ten in {
+        "GITHUB_PAT", "GH_TOKEN", "GITHUB_TOKEN", "GIT_ASKPASS", "CLOUDSDK_AUTH_ACCESS_TOKEN",
+        "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"})
 
 
 def main():
@@ -147,7 +153,9 @@ def main():
     KET_QUA.mkdir(exist_ok=True)
     with open(KET_QUA / "code.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(tom, ensure_ascii=False) + "\n")
-    shutil.copyfile(ung_vien, KET_QUA / f"code-{nhan}.packet_loop.py") if ung_vien.exists() else None
+    (KET_QUA / f"code-{thu.name}.diff").write_text(subprocess.run(
+        ["git", "-C", str(kho), "-c", "safe.directory=*", "diff"], capture_output=True, text=True).stdout,
+        encoding="utf-8")   # bài làm của agent, dạng diff so với cây gốc
     print(json.dumps({k: tom.get(k) for k in ("packet", "model_yeu_cau", "rc_agent", "giay", "so_luot_agent",
                                               "model_da_chay", "an_dat", "an_tong", "hoi_quy_do", "diff_stat")},
                      ensure_ascii=False))

@@ -1,0 +1,430 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index a91325f3..75e80d8e 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -4135,6 +4135,230 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
+     return RC_OK
+ 
+ 
++# --- #1687 KN-1A1 r3 (ADR-0069 Q5): kiểm biên nhận `verdict_lop.v1` cục bộ --------------------------------
++# Lệnh độc lập, CHỈ đọc tệp verdict hiện tại và (từ lượt 2) tệp lượt liền trước do người gọi cung cấp;
++# không chạm state, không mạng, không đổi ngưỡng/lease/merge.
++_VV_KHOA = frozenset(("schema", "packet_id", "loai", "luot", "doi_tuong", "luc", "reviewer",
++                      "nguon", "ket_luan", "findings", "bang_lop", "doi_chieu"))
++_VV_LOAI = frozenset(("ma", "dac_ta", "ke_hoach"))
++_VV_MUC = ("P0", "P1", "P2", "P3")
++_VV_KET_LUAN = frozenset(("approve", "changes_requested", "blocked"))
++_VV_NHAN = tuple(unicodedata.normalize("NFC", x) for x in ("ĐÃ VÁ THẬT", "VÁ HỜ", "VÁ SINH LỖI MỚI", "CHƯA VÁ"))
++_VV_DA_VA = _VV_NHAN[0]
++_VV_PACKET_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
++_VV_LUC_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
++_VV_SHA40_RE = re.compile(r"[0-9a-f]{40}\Z")
++_VV_SHA64_RE = re.compile(r"[0-9a-f]{64}\Z")
++
++
++def _vv_loi(nhan: str, ly_do: str) -> None:
++    _die(RC_GATE, f"verdict không hợp lệ ({nhan}): {ly_do}")
++
++
++def _vv_chuoi(v) -> bool:
++    return type(v) is str and bool(v.strip())
++
++
++def _vv_khoa(d, khoa, nhan: str) -> None:
++    if type(d) is not dict:
++        _vv_loi(nhan, "phải là object")
++    if set(d) != set(khoa):
++        thua = sorted(set(d) - set(khoa))
++        thieu = sorted(set(khoa) - set(d))
++        _vv_loi(nhan, f"tập khoá sai — thừa {thua}, thiếu {thieu}")
++
++
++def _vv_luc(v):
++    if type(v) is not str or not _VV_LUC_RE.fullmatch(v):
++        return None
++    try:
++        dt = datetime.strptime(v, "%Y-%m-%dT%H:%M:%SZ")
++    except ValueError:
++        return None
++    return dt.replace(tzinfo=timezone.utc)
++
++
++def _vv_phan_tich(d, nhan: str) -> dict:
++    """Kiểm cấu trúc và luật nội tại của một biên nhận Q5 (không cần lượt trước)."""
++    _vv_khoa(d, _VV_KHOA, nhan)
++    if d["schema"] != "verdict_lop.v1" or type(d["schema"]) is not str:
++        _vv_loi(nhan, "schema phải là 'verdict_lop.v1'")
++    pid = d["packet_id"]
++    if type(pid) is not str or not _VV_PACKET_RE.fullmatch(pid):
++        _vv_loi(nhan, "packet_id sai dạng")
++    loai = d["loai"]
++    if type(loai) is not str or loai not in _VV_LOAI:
++        _vv_loi(nhan, f"loai ngoài miền: {loai!r}")
++    luot = d["luot"]
++    if type(luot) is not int or luot < 1:
++        _vv_loi(nhan, "luot phải là số nguyên ≥ 1")
++    doi_tuong = d["doi_tuong"]
++    mau_sha = _VV_SHA40_RE if loai == "ma" else _VV_SHA64_RE
++    if type(doi_tuong) is not str or not mau_sha.fullmatch(doi_tuong):
++        _vv_loi(nhan, f"doi_tuong phải là SHA {'40' if loai == 'ma' else '64'} hex thường")
++    luc_dt = _vv_luc(d["luc"])
++    if luc_dt is None:
++        _vv_loi(nhan, "luc phải là thời điểm UTC dạng YYYY-MM-DDTHH:MM:SSZ")
++    rev = d["reviewer"]
++    _vv_khoa(rev, ("provider", "model_family"), f"{nhan}.reviewer")
++    for k in ("provider", "model_family"):
++        if not _vv_chuoi(rev[k]):
++            _vv_loi(f"{nhan}.reviewer", f"{k} phải là chuỗi khác rỗng")
++    if not _vv_chuoi(d["nguon"]):
++        _vv_loi(nhan, "nguon phải là chuỗi khác rỗng")
++    kl = d["ket_luan"]
++    if type(kl) is not str or kl not in _VV_KET_LUAN:
++        _vv_loi(nhan, f"ket_luan ngoài miền: {kl!r}")
++
++    findings = {}
++    fs = d["findings"]
++    if type(fs) is not list:
++        _vv_loi(nhan, "findings phải là danh sách")
++    for i, f in enumerate(fs):
++        fn = f"{nhan}.findings[{i}]"
++        _vv_khoa(f, ("id", "class_slug", "muc"), fn)
++        fid, slug, muc = f["id"], f["class_slug"], f["muc"]
++        if not _vv_chuoi(fid):
++            _vv_loi(fn, "id phải là chuỗi khác rỗng")
++        if type(slug) is not str or not SLUG_RE.fullmatch(slug):
++            _vv_loi(fn, f"class_slug sai mẫu: {slug!r}")
++        if type(muc) is not str or muc not in _VV_MUC:
++            _vv_loi(fn, f"muc ngoài P0–P3: {muc!r}")
++        if fid in findings:
++            _vv_loi(nhan, f"findings lặp id {fid!r}")
++        findings[fid] = {"class_slug": slug, "muc": muc}
++    theo_lop: dict = {}
++    for fid, f in findings.items():
++        theo_lop.setdefault(f["class_slug"], set()).add(fid)
++
++    bang = {}
++    rows = d["bang_lop"]
++    if type(rows) is not list:
++        _vv_loi(nhan, "bang_lop phải là danh sách")
++    for i, r in enumerate(rows):
++        rn = f"{nhan}.bang_lop[{i}]"
++        _vv_khoa(r, ("class_slug", "finding_ids", "trang_thai", "muc_cao_nhat_con_mo"), rn)
++        slug, ids = r["class_slug"], r["finding_ids"]
++        if type(slug) is not str or not SLUG_RE.fullmatch(slug):
++            _vv_loi(rn, f"class_slug sai mẫu: {slug!r}")
++        if slug in bang:
++            _vv_loi(nhan, f"bang_lop lặp lớp {slug!r}")
++        if type(ids) is not list or not all(_vv_chuoi(x) for x in ids):
++            _vv_loi(rn, "finding_ids phải là danh sách chuỗi khác rỗng")
++        if len(set(ids)) != len(ids):
++            _vv_loi(rn, "finding_ids lặp id")
++        tt, muc = r["trang_thai"], r["muc_cao_nhat_con_mo"]
++        if type(tt) is not str or tt not in ("mo", "dong"):
++            _vv_loi(rn, f"trang_thai ngoài miền: {tt!r}")
++        if tt == "mo":
++            if type(muc) is not str or muc not in _VV_MUC:
++                _vv_loi(rn, "lớp mở phải có muc_cao_nhat_con_mo trong P0–P3")
++        elif muc is not None:
++            _vv_loi(rn, "lớp đóng phải ghi muc_cao_nhat_con_mo null")
++        if set(ids) != theo_lop.get(slug, set()):
++            _vv_loi(rn, f"finding_ids không đúng tập ID của lớp {slug!r}")
++        if tt == "mo":
++            if not ids:
++                _vv_loi(rn, "lớp mở phải có ít nhất một finding")
++            cao_nhat = min(_VV_MUC.index(findings[x]["muc"]) for x in ids)
++            if muc != _VV_MUC[cao_nhat]:
++                _vv_loi(rn, f"muc_cao_nhat_con_mo phải là {_VV_MUC[cao_nhat]}")
++        elif ids:
++            _vv_loi(rn, "lớp đóng phải có finding_ids rỗng")
++        bang[slug] = {"finding_ids": set(ids), "trang_thai": tt, "muc": muc}
++    if not set(theo_lop) <= set(bang):
++        _vv_loi(nhan, f"bang_lop thiếu lớp có finding {sorted(set(theo_lop) - set(bang))}")
++
++    doi = []
++    dc = d["doi_chieu"]
++    if type(dc) is not list:
++        _vv_loi(nhan, "doi_chieu phải là danh sách")
++    thay_id = set()
++    for i, x in enumerate(dc):
++        xn = f"{nhan}.doi_chieu[{i}]"
++        _vv_khoa(x, ("finding_id_truoc", "class_slug", "nhan", "bang_chung"), xn)
++        ft, slug, nhanx, bc = x["finding_id_truoc"], x["class_slug"], x["nhan"], x["bang_chung"]
++        if not _vv_chuoi(ft):
++            _vv_loi(xn, "finding_id_truoc phải là chuỗi khác rỗng")
++        if ft in thay_id:
++            _vv_loi(nhan, f"doi_chieu lặp finding_id_truoc {ft!r}")
++        thay_id.add(ft)
++        if type(slug) is not str or not SLUG_RE.fullmatch(slug):
++            _vv_loi(xn, f"class_slug sai mẫu: {slug!r}")
++        if type(nhanx) is not str:
++            _vv_loi(xn, "nhan phải là chuỗi")
++        nhan_nfc = unicodedata.normalize("NFC", nhanx)
++        if nhan_nfc not in _VV_NHAN:
++            _vv_loi(xn, f"nhan ngoài bốn nhãn Q5: {nhanx!r}")
++        if not _vv_chuoi(bc):
++            _vv_loi(xn, "bang_chung phải là chuỗi khác rỗng")
++        doi.append({"id": ft, "class_slug": slug, "nhan": nhan_nfc})
++    if luot == 1 and dc:
++        _vv_loi(nhan, "lượt 1 phải có doi_chieu rỗng")
++    for x in doi:
++        if x["nhan"] != _VV_DA_VA:
++            f = findings.get(x["id"])
++            if f is None or f["class_slug"] != x["class_slug"]:
++                _vv_loi(nhan, f"doi_chieu {x['id']!r} nhãn {x['nhan']!r} cần finding cùng id và lớp ở lượt này")
++
++    mo = [r for r in bang.values() if r["trang_thai"] == "mo"]
++    if kl == "approve":
++        if any(r["muc"] in ("P0", "P1", "P2") for r in mo):
++            _vv_loi(nhan, "approve còn lớp mở mức P0–P2")
++    elif kl == "changes_requested":
++        if not mo:
++            _vv_loi(nhan, "changes_requested cần ít nhất một lớp mở")
++    return {"packet_id": pid, "loai": loai, "luot": luot, "luc": luc_dt,
++            "findings": findings, "theo_lop": theo_lop, "bang": bang, "doi": doi}
++
++
++def _vv_kiem_tien_nhiem(d, nhan: str) -> dict:
++    """Kiểm biên nhận tiền nhiệm theo các phần Q5 xác định được từ chính nó."""
++    t = _vv_phan_tich(d, nhan)
++    lop_hop = set(t["theo_lop"]) | {x["class_slug"] for x in t["doi"]}
++    if set(t["bang"]) != lop_hop:
++        _vv_loi(nhan, "bang_lop phải đúng bằng hợp class_slug của findings và doi_chieu — "
++                      f"thừa {sorted(set(t['bang']) - lop_hop)}, thiếu {sorted(lop_hop - set(t['bang']))}")
++    return t
++
++
++def cmd_kiem_verdict(a, state_dir: Path) -> int:
++    if not getattr(a, "tep", None):
++        _die(RC_GATE, "thiếu TEP")
++    d, _ = _doc_json(a.tep, RC_GATE)
++    hien = _vv_phan_tich(d, "hiện tại")
++    if hien["luot"] == 1:
++        if getattr(a, "truoc", None) is not None:
++            _die(RC_GATE, "verdict không hợp lệ (hiện tại): lượt 1 dùng một tệp, không nhận --truoc")
++        if set(hien["bang"]) != set(hien["theo_lop"]):
++            _vv_loi("hiện tại", "bang_lop lượt 1 phải đúng tập lớp có finding")
++        return RC_OK
++    if not getattr(a, "truoc", None):
++        _die(RC_GATE, f"verdict không hợp lệ: lượt {hien['luot']} cần --truoc TEP")
++    dt, _ = _doc_json(a.truoc, RC_GATE)
++    truoc = _vv_kiem_tien_nhiem(dt, "tiền nhiệm")
++    if truoc["packet_id"] != hien["packet_id"]:
++        _vv_loi("tiền nhiệm", "packet_id không khớp hiện tại")
++    if truoc["loai"] != hien["loai"]:
++        _vv_loi("tiền nhiệm", "loai không khớp hiện tại")
++    if truoc["luot"] != hien["luot"] - 1:
++        _vv_loi("tiền nhiệm", f"luot phải là {hien['luot'] - 1} (ngay trước hiện tại)")
++    if not (truoc["luc"] < hien["luc"]):
++        _vv_loi("tiền nhiệm", "luc phải sớm hơn hẳn luc của hiện tại")
++    dc_ids = [x["id"] for x in hien["doi"]]
++    if len(dc_ids) != len(truoc["findings"]) or set(dc_ids) != set(truoc["findings"]):
++        _vv_loi("hiện tại", "doi_chieu phải phủ mỗi finding tiền nhiệm đúng một lần")
++    for x in hien["doi"]:
++        if x["class_slug"] != truoc["findings"][x["id"]]["class_slug"]:
++            _vv_loi("hiện tại", f"doi_chieu {x['id']!r} sai class_slug so với finding tiền nhiệm")
++    mo_truoc = {slug for slug, r in truoc["bang"].items() if r["trang_thai"] == "mo"}
++    mong = set(hien["theo_lop"]) | mo_truoc
++    if set(hien["bang"]) != mong:
++        _vv_loi("hiện tại", "bang_lop phải đúng tập lớp có finding hiện tại hợp lớp còn mở lượt trước — "
++                            f"thừa {sorted(set(hien['bang']) - mong)}, thiếu {sorted(mong - set(hien['bang']))}")
++    return RC_OK
++
++
+ # WP1174 r7: pure lineage grammar. These validators do not grant runtime authority.
+ _W1174_KEYS = frozenset(("origin", "enrollment_id", "binding_sha256", "active_generation",
+                         "phase", "witness_revision", "high_water", "pending_adoption", "suspended", "history"))
+@@ -7662,6 +7886,11 @@ def build_parser() -> argparse.ArgumentParser:
+     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
+     q.set_defaults(fn=cmd_kiem_dong_wp)
+ 
++    q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: biên nhận verdict_lop.v1 hợp lệ? (không state)")
++    q.add_argument("tep", nargs="?", metavar="TEP", help="tệp verdict lượt hiện tại")
++    q.add_argument("--truoc", metavar="TEP", help="tệp verdict lượt liền trước (bắt buộc từ lượt 2)")
++    q.set_defaults(fn=cmd_kiem_verdict)
++
+     q = sub.add_parser("bien-nhan",
+                        help="đếm biên nhận review; ĐỎ khi packet có 0 biên nhận reviewer")
+     q.add_argument("--root", default=".")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c9bbff84..e5628f16 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -20794,5 +20794,178 @@ MUTANTS.update({
+ })
+ 
+ 
++# --- #1687 KN-1A1 r3 (ADR-0069 Q5): `kiem-verdict TEP [--truoc TEP]` — biên nhận `verdict_lop.v1` cục bộ ---
++def _kn1a1_r1() -> dict:
++    return {"schema": "verdict_lop.v1", "packet_id": "KN-1A1", "loai": "ma", "luot": 1, "doi_tuong": "a" * 40,
++            "luc": "2026-12-14T10:00:00Z", "reviewer": {"provider": "codex", "model_family": "openai"},
++            "nguon": "https://github.com/o/r/issues/1687#issuecomment-1", "ket_luan": "changes_requested",
++            "findings": [{"id": "F1", "class_slug": "lop-a", "muc": "P2"}, {"id": "F2", "class_slug": "lop-b", "muc": "P3"}],
++            "bang_lop": [{"class_slug": "lop-a", "finding_ids": ["F1"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
++                         {"class_slug": "lop-b", "finding_ids": ["F2"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}],
++            "doi_chieu": []}
++
++
++def _kn1a1_r2() -> dict:
++    return {"schema": "verdict_lop.v1", "packet_id": "KN-1A1", "loai": "ma", "luot": 2, "doi_tuong": "b" * 40,
++            "luc": "2026-12-14T11:00:00Z", "reviewer": {"provider": "codex", "model_family": "openai"},
++            "nguon": "https://github.com/o/r/issues/1687#issuecomment-2", "ket_luan": "changes_requested",
++            "findings": [{"id": "F1", "class_slug": "lop-a", "muc": "P1"}],
++            "bang_lop": [{"class_slug": "lop-a", "finding_ids": ["F1"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
++                         {"class_slug": "lop-b", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None}],
++            "doi_chieu": [{"finding_id_truoc": "F1", "class_slug": "lop-a", "nhan": "VÁ HỜ", "bang_chung": "chua va"},
++                          {"finding_id_truoc": "F2", "class_slug": "lop-b", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "test xanh"}]}
++
++
++def _kn1a1_r3() -> dict:
++    return {"schema": "verdict_lop.v1", "packet_id": "KN-1A1", "loai": "ma", "luot": 3, "doi_tuong": "c" * 40,
++            "luc": "2026-12-14T12:00:00Z", "reviewer": {"provider": "codex", "model_family": "openai"},
++            "nguon": "https://github.com/o/r/issues/1687#issuecomment-3", "ket_luan": "approve",
++            "findings": [{"id": "F1", "class_slug": "lop-a", "muc": "P3"}],
++            "bang_lop": [{"class_slug": "lop-a", "finding_ids": ["F1"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}],
++            "doi_chieu": [{"finding_id_truoc": "F1", "class_slug": "lop-a", "nhan": "VÁ HỜ", "bang_chung": "van con"}]}
++
++
++def _kn1a1_sao(x):
++    return json.loads(json.dumps(x, ensure_ascii=False))
++
++
++def _kn1a1_ghi(c: Ctx, ten: str, x) -> Path:
++    p = c.tmp / ten
++    p.write_bytes(x if isinstance(x, bytes) else json.dumps(x, ensure_ascii=False).encode("utf-8"))
++    return p
++
++
++def _kn1a1_kiem_rc(c: Ctx, hien, truoc, rc_mong: int, nhan: str = "") -> None:
++    args = ["kiem-verdict", str(_kn1a1_ghi(c, "hien.json", hien))]
++    if truoc is not None:
++        args += ["--truoc", str(_kn1a1_ghi(c, "truoc.json", truoc))]
++    rc, _, e = run(c.script, args, c.sd())
++    if rc != rc_mong or (rc_mong == 12 and not _txt(e)):
++        raise AssertionError(f"{nhan or 'kiem-verdict'}: đòi rc={rc_mong} kèm lý do, được rc={rc}; stderr={_txt(e)!r}")
++
++
++def _kn1a1_m(base, fn=None, truoc=None, rc=12):
++    def ca(c: Ctx):
++        h = base() if callable(base) else _kn1a1_sao(base)
++        if fn:
++            fn(h)
++        t = truoc() if callable(truoc) else (None if truoc is None else _kn1a1_sao(truoc))
++        _kn1a1_kiem_rc(c, h, t, rc)
++    return ca
++
++
++def _kn1a1_sua_fn(base, fn):
++    x = _kn1a1_sao(base() if callable(base) else base)
++    fn(x)
++    return x
++
++
++def _kn1a1_t2_va_ho_thieu() -> dict:
++    t = _kn1a1_r2()
++    t["findings"] = []
++    t["bang_lop"] = [{"class_slug": s, "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None} for s in ("lop-a", "lop-b")]
++    t["ket_luan"] = "blocked"
++    return t
++
++
++def _kn1a1_t3_rong() -> dict:
++    t = _kn1a1_r3()
++    t.update(findings=[], bang_lop=[], doi_chieu=[], ket_luan="approve")
++    return t
++
++
++def _kn1a1_t2_lop_du() -> dict:
++    t = _kn1a1_r2()
++    t["bang_lop"].append({"class_slug": "lop-du", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None})
++    return t
++
++
++def _kn1a1_tep_loi(c: Ctx, ten: str, raw: bytes, truoc=None) -> None:
++    args = ["kiem-verdict", str(_kn1a1_ghi(c, ten, raw))]
++    if truoc is not None:
++        args += ["--truoc", str(_kn1a1_ghi(c, "truoc-" + ten, truoc))]
++    rc, _, e = run(c.script, args, c.sd())
++    if rc != 12 or not _txt(e):
++        raise AssertionError(f"{ten}: đòi rc=12 kèm lý do, được rc={rc}; stderr={_txt(e)!r}")
++
++
++def _kn1a1_argv_loi(c: Ctx, argv) -> None:
++    rc, _, e = run(c.script, argv, c.sd())
++    if rc != 12 or not _txt(e):
++        raise AssertionError(f"{argv}: đòi rc=12 kèm lý do, được rc={rc}; stderr={_txt(e)!r}")
++
++
++_R1, _R2, _R3 = _kn1a1_r1, _kn1a1_r2, _kn1a1_r3
++_S = lambda k, v: (lambda d: d.__setitem__(k, v))  # noqa: E731
++CASES += [
++    ("kn1a1_luot1_hop_le", _kn1a1_m(_R1, rc=0)),
++    ("kn1a1_hai_luot_hop_le", _kn1a1_m(_R2, truoc=_R1, rc=0)),
++    ("kn1a1_ba_luot_hop_le", _kn1a1_m(_R3, truoc=_R2, rc=0)),
++    ("kn1a1_approve_mo_p3_hop_le", _kn1a1_m(_R1, lambda d: d.update(ket_luan="approve", findings=[{"id": "F1", "class_slug": "lop-a", "muc": "P3"}], bang_lop=[{"class_slug": "lop-a", "finding_ids": ["F1"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}]), rc=0)),
++    ("kn1a1_approve_khong_lop_mo_hop_le", _kn1a1_m(_R1, lambda d: d.update(ket_luan="approve", findings=[], bang_lop=[]), rc=0)),
++    ("kn1a1_blocked_mo_p0_hop_le", _kn1a1_m(_R1, lambda d: (d.update(ket_luan="blocked"), d["findings"][0].update(muc="P0"), d["bang_lop"][0].update(muc_cao_nhat_con_mo="P0")), rc=0)),
++    ("kn1a1_doi_chieu_nhan_nfd_hop_le", _kn1a1_m(_R2, lambda d: d["doi_chieu"][0].update(nhan=unicodedata.normalize("NFD", "VÁ HỜ")), truoc=_R1, rc=0)),
++    ("kn1a1_approve_con_p2_rc12", _kn1a1_m(_R1, _S("ket_luan", "approve"))),
++    ("kn1a1_changes_requested_khong_mo_rc12", _kn1a1_m(_R1, lambda d: d.update(findings=[], bang_lop=[]))),
++    ("kn1a1_blocked_muc_sai_rc12", _kn1a1_m(_R1, lambda d: (d.update(ket_luan="blocked"), d["findings"][0].update(muc="P4"), d["bang_lop"][0].update(muc_cao_nhat_con_mo="P4")))),
++    ("kn1a1_ket_luan_la_rc12", _kn1a1_m(_R1, _S("ket_luan", "ok"))),
++    ("kn1a1_reviewer_thieu_truong_rc12", _kn1a1_m(_R1, lambda d: d["reviewer"].pop("model_family"))),
++    ("kn1a1_reviewer_rong_rc12", _kn1a1_m(_R1, lambda d: d["reviewer"].__setitem__("provider", ""))),
++    ("kn1a1_reviewer_thua_truong_rc12", _kn1a1_m(_R1, lambda d: d["reviewer"].__setitem__("extra", "x"))),
++    ("kn1a1_schema_sai_rc12", _kn1a1_m(_R1, _S("schema", "verdict_lop.v2"))),
++    ("kn1a1_packet_id_sai_rc12", _kn1a1_m(_R1, _S("packet_id", " KN-1A1"))),
++    ("kn1a1_loai_sai_rc12", _kn1a1_m(_R1, _S("loai", "review"))),
++    ("kn1a1_doi_tuong_sai_do_dai_rc12", _kn1a1_m(_R1, _S("doi_tuong", "a" * 39))),
++    ("kn1a1_doi_tuong_hoa_rc12", _kn1a1_m(_R1, _S("doi_tuong", "A" * 40))),
++    ("kn1a1_luot_khong_nguyen_rc12", _kn1a1_m(_R1, _S("luot", True))),
++    ("kn1a1_luot_khong_duong_rc12", _kn1a1_m(_R1, _S("luot", 0))),
++    ("kn1a1_luc_sai_rc12", _kn1a1_m(_R1, _S("luc", "2026-02-30T10:00:00Z"))),
++    ("kn1a1_nguon_rong_rc12", _kn1a1_m(_R1, _S("nguon", ""))),
++    ("kn1a1_thua_khoa_rc12", _kn1a1_m(_R1, _S("extra", 1))),
++    ("kn1a1_thieu_khoa_rc12", _kn1a1_m(_R1, lambda d: d.pop("nguon"))),
++    ("kn1a1_finding_trung_id_rc12", _kn1a1_m(_R1, lambda d: d["findings"].append({"id": "F1", "class_slug": "lop-a", "muc": "P3"}))),
++    ("kn1a1_finding_id_rong_rc12", _kn1a1_m(_R1, lambda d: d["findings"][0].__setitem__("id", ""))),
++    ("kn1a1_slug_sai_rc12", _kn1a1_m(_R1, lambda d: d["findings"][0].__setitem__("class_slug", "Lop_A"))),
++    ("kn1a1_bang_lop_sai_max_rc12", _kn1a1_m(_R1, lambda d: d["bang_lop"][0].__setitem__("muc_cao_nhat_con_mo", "P3"))),
++    ("kn1a1_bang_lop_thieu_lop_rc12", _kn1a1_m(_R1, lambda d: d["bang_lop"].pop())),
++    ("kn1a1_bang_lop_mo_khong_ids_rc12", _kn1a1_m(_R1, lambda d: d["bang_lop"].append({"class_slug": "lop-x", "finding_ids": [], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}))),
++    ("kn1a1_bang_lop_dong_con_ids_rc12", _kn1a1_m(_R1, lambda d: d["bang_lop"][1].update(trang_thai="dong", muc_cao_nhat_con_mo=None))),
++    ("kn1a1_bang_lop_finding_ids_rong_rc12", _kn1a1_m(_R1, lambda d: d["bang_lop"][1].__setitem__("finding_ids", ["F9"]))),
++    ("kn1a1_doi_chieu_luot1_khong_rong_rc12", _kn1a1_m(_R1, lambda d: d["doi_chieu"].append({"finding_id_truoc": "F1", "class_slug": "lop-a", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "x"}))),
++    ("kn1a1_doi_chieu_nhan_sai_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"][0].update(nhan="VÁ XONG"), truoc=_R1)),
++    ("kn1a1_doi_chieu_bang_chung_rong_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"][0].update(bang_chung=""), truoc=_R1)),
++    ("kn1a1_doi_chieu_lap_id_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"].append(_kn1a1_sao(d["doi_chieu"][0])), truoc=_R1)),
++    ("kn1a1_doi_chieu_thieu_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"].pop(), truoc=_R1)),
++    ("kn1a1_doi_chieu_sai_slug_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"][1].__setitem__("class_slug", "lop-a"), truoc=_R1)),
++    ("kn1a1_doi_chieu_phu_qua_rc12", _kn1a1_m(_R2, lambda d: d["doi_chieu"].append({"finding_id_truoc": "F9", "class_slug": "lop-a", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "x"}), truoc=_R1)),
++    ("kn1a1_finding_mang_sang_thieu_rc12", _kn1a1_m(_R2, lambda d: d.update(findings=[], bang_lop=[{"class_slug": s, "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": None} for s in ("lop-a", "lop-b")], ket_luan="blocked"), truoc=_R1)),
++    ("kn1a1_va_ho_tien_nhiem_thieu_finding_rc12", _kn1a1_m(_kn1a1_t3_rong, truoc=_kn1a1_t2_va_ho_thieu)),
++    ("kn1a1_lop_dong_du_tien_nhiem_rc12", _kn1a1_m(_R3, truoc=_kn1a1_t2_lop_du)),
++    ("kn1a1_tien_nhiem_ket_luan_sai_rc12", _kn1a1_m(_R2, truoc=lambda: _kn1a1_sua_fn(_R1, _S("ket_luan", "approve")))),
++    ("kn1a1_tien_nhiem_dinh_dang_sai_rc12", _kn1a1_m(_R2, truoc=lambda: _kn1a1_sua_fn(_R1, lambda d: d["reviewer"].pop("provider")))),
++    ("kn1a1_tien_nhiem_doi_chieu_lap_rc12", _kn1a1_m(_R3, truoc=lambda: _kn1a1_sua_fn(_R2, lambda d: d["doi_chieu"].append(_kn1a1_sao(d["doi_chieu"][0]))))),
++    ("kn1a1_thieu_tien_nhiem_rc12", _kn1a1_m(_R2)),
++    ("kn1a1_luot1_co_truoc_rc12", _kn1a1_m(_R1, truoc=_R1)),
++    ("kn1a1_tien_nhiem_lech_luot_rc12", _kn1a1_m(_R3, truoc=_R1)),
++    ("kn1a1_tien_nhiem_lech_packet_rc12", _kn1a1_m(_R2, truoc=lambda: _kn1a1_sua_fn(_R1, _S("packet_id", "KN-1A2")))),
++    ("kn1a1_tien_nhiem_lech_loai_rc12", _kn1a1_m(_R2, lambda d: d.update(loai="dac_ta", doi_tuong="c" * 64), truoc=_R1)),
++    ("kn1a1_tien_nhiem_luc_khong_som_hon_rc12", _kn1a1_m(_R2, _S("luc", "2026-12-14T10:00:00Z"), truoc=_R1)),
++    ("kn1a1_tien_nhiem_luc_som_hon_rc12", _kn1a1_m(_R2, _S("luc", "2026-12-14T09:00:00Z"), truoc=_R1)),
++    ("kn1a1_file_khong_ton_tai_rc12", lambda c: _kn1a1_argv_loi(c, ["kiem-verdict", str(c.tmp / "khong-co.json")])),
++    ("kn1a1_json_hong_rc12", lambda c: _kn1a1_tep_loi(c, "hong.json", b"{not json")),
++    ("kn1a1_utf8_hong_rc12", lambda c: _kn1a1_tep_loi(c, "utf8.json", b'{"schema":"\xff"}')),
++    ("kn1a1_json_trung_khoa_rc12", lambda c: _kn1a1_tep_loi(c, "trungkhoa.json", b'{"schema":"verdict_lop.v1","schema":"verdict_lop.v1"}')),
++    ("kn1a1_json_nan_rc12", lambda c: _kn1a1_tep_loi(c, "nan.json", json.dumps(_R1(), ensure_ascii=False).replace('"luot": 1', '"luot": NaN').encode("utf-8"))),
++    ("kn1a1_tien_nhiem_json_hong_rc12", lambda c: _kn1a1_tep_loi(c, "truoc-hong.json", json.dumps(_R2(), ensure_ascii=False).encode("utf-8"), truoc=b"{bad")),
++    ("kn1a1_thieu_tep_rc12", lambda c: _kn1a1_argv_loi(c, ["kiem-verdict"])),
++]
++
++MUTANTS.update({
++    "kn1a1_bo_doi_chieu_mang_sang": ('        if x["nhan"] != _VV_DA_VA:', '        if False:',
++                                     ["kn1a1_va_ho_tien_nhiem_thieu_finding_rc12", "kn1a1_finding_mang_sang_thieu_rc12"]),
++    "kn1a1_bo_tap_lop_tien_nhiem": ('    if set(t["bang"]) != lop_hop:', '    if False:', ["kn1a1_lop_dong_du_tien_nhiem_rc12"]),
++})
++
++
+ if __name__ == "__main__":
+     sys.exit(main())

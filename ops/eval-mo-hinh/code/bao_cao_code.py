@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Tổng hợp ket_qua/code.jsonl của `phat_lai.py`.
+
+Loại khỏi bảng (in riêng lý do):
+- hạ tầng hỏng: không model nào thực chạy (`model_da_chay` rỗng, vd 401 trước lời gọi đầu tiên);
+- không sạch: thư mục lượt có trong LOAI_BO kèm lý do.
+Chi phí DeepSeek tính lại từ token trong `modelUsage` của agent.out theo giá CAO ĐIỂM niêm yết 18-12-2026 — con số
+`total_cost_usd` của Claude Code áp bảng giá Anthropic nên sai với backend DeepSeek. Claude đi gói thuê bao: cột USD là
+ước tính của CLI theo giá API, không phải tiền bị trừ.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+KQ = Path(__file__).resolve().parent / "ket_qua" / "code.jsonl"
+# (vào cache-miss, vào cache-hit, ra) USD / 1M token, giờ cao điểm
+GIA_DS = {"deepseek-flash": (0.30, 0.006, 1.20), "deepseek-v4-pro": (1.32, 0.044, 3.96)}
+LOAI_BO = {
+    "wp1619-deepseek-flash-l1-043749": "bắt đầu ~1,5 phút trước khi khoá quyền đọc kho chính và scratchpad "
+                                       "(nơi có bản vá thật) — chạy lại với nhãn l1r",
+}
+
+
+def usd_deepseek(thu_muc, model):
+    try:
+        out = (Path(thu_muc) / "agent.out").read_text(encoding="utf-8")
+        d = json.JSONDecoder().raw_decode(out[out.index("{"):])[0]
+    except (OSError, ValueError):
+        return None
+    tong = 0.0
+    for ten, u in (d.get("modelUsage") or {}).items():
+        g = GIA_DS.get(ten) or GIA_DS.get(model)
+        if not g:
+            return None
+        tong += (u.get("inputTokens", 0) + u.get("cacheCreationInputTokens", 0)) * g[0] / 1e6
+        tong += u.get("cacheReadInputTokens", 0) * g[1] / 1e6 + u.get("outputTokens", 0) * g[2] / 1e6
+    return tong
+
+
+def main():
+    hang, bo = [], []
+    for x in KQ.read_text(encoding="utf-8").splitlines():
+        d = json.loads(x)
+        ten = Path(d["thu_muc"]).name
+        if not d.get("model_da_chay"):
+            bo.append((ten, "hạ tầng hỏng: " + (d.get("loi_cuoi") or "")[:80]))
+            continue
+        if ten in LOAI_BO:
+            bo.append((ten, "không sạch: " + LOAI_BO[ten]))
+            continue
+        m = d["model_yeu_cau"]
+        usd = usd_deepseek(d["thu_muc"], m) if m.startswith("deepseek") else d.get("usd_cli")
+        hang.append((d["packet"], m, f"{d.get('an_dat')}/{d.get('an_tong')}",
+                     f"{(d.get('hoi_quy_tong') or 0) - (d.get('hoi_quy_do') or 0)}/{d.get('hoi_quy_tong')}",
+                     d["giay"], d.get("so_luot_agent"), (d.get("diff_stat") or ["-"])[0].strip(),
+                     "?" if usd is None else f"{usd:.2f}" + ("" if m.startswith("deepseek") else " (ước tính, gói)"),
+                     ",".join(d["model_da_chay"])))
+    print("| packet | model | test ẩn | hồi quy | giây | lượt công cụ | diff | USD | model đã chạy |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for h in sorted(hang):
+        print("| " + " | ".join(str(c) for c in h) + " |")
+    if bo:
+        print("\nLoại khỏi bảng:")
+        for ten, ly_do in bo:
+            print(f"- {ten}: {ly_do}")
+
+
+if __name__ == "__main__":
+    main()

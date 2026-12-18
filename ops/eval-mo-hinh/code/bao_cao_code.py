@@ -28,7 +28,8 @@ LOAI_BO = {
 
 def usd_deepseek(thu_muc, model):
     try:
-        out = (Path(thu_muc) / "agent.out").read_text(encoding="utf-8")
+        # bản chép trong kho (thư mục lượt ở /opt/eval/runs là tạm, đã dọn)
+        out = (KQ.parent / "agent_out" / f"{Path(thu_muc).name}.json").read_text(encoding="utf-8")
         d = json.JSONDecoder().raw_decode(out[out.index("{"):])[0]
     except (OSError, ValueError):
         return None

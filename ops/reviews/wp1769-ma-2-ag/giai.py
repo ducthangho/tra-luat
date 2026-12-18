@@ -1,0 +1,11 @@
+import base64, hashlib, lzma, pathlib, shutil, subprocess, sys
+D = pathlib.Path(r'C:\tl-win\session_015GtxrZ6AuRKKBF195zmZsH\ma1')
+b = (D / 'goi.b64').read_bytes().strip()
+print('b64-sha256', hashlib.sha256(b).hexdigest(), len(b))
+d = lzma.decompress(base64.b64decode(b))
+p, c = d.split(b'\x00SPLIT\x00')
+(D / 'h.patch').write_bytes(p); (D / 'h.commit').write_bytes(c)
+print('patch-sha256', hashlib.sha256(p).hexdigest())
+print('commit-sha256', hashlib.sha256(c).hexdigest())
+print('agy', shutil.which('agy'), 'git', shutil.which('git'), sys.version.split()[0])
+print(subprocess.run(['git', '--version'], capture_output=True, text=True).stdout.strip())

@@ -1,0 +1,31 @@
+2026-12-18T14:59:32Z khoa 'session_015GtxrZ6AuRKKBF195zmZsH\t2026-12-18T14:59:32Z\t2026-12-18T16:59:32Z\treview-antigravity wp1769 ma/2\t2026-12-18T14:59:32Z'
+2026-12-18T14:59:34Z agy-version rc=0 1.6.0
+2026-12-18T15:02:13Z clone rc=0 
+2026-12-18T15:02:13Z cfg-crlf rc=0 
+2026-12-18T15:02:14Z abbrev rc=0 
+2026-12-18T15:02:15Z fetch-hoso rc=0 
+2026-12-18T15:02:15Z checkout-b0 rc=0 
+2026-12-18T15:02:19Z apply rc=0 
+2026-12-18T15:02:19Z write-tree rc=0 8eaee6c47356216739b2f760ed0c06b92e7b9058
+2026-12-18T15:02:19Z hash-commit rc=0 12c10b6edee5c5359e65ce4d15d37864b2bf368d
+2026-12-18T15:02:19Z ref-h rc=0 
+2026-12-18T15:02:23Z reset-h rc=0 
+2026-12-18T15:02:23Z nhanh-ag rc=0 
+2026-12-18T15:02:23Z lay-hoso rc=0 
+2026-12-18T15:02:23Z commit-hoso rc=0 
+2026-12-18T15:02:23Z dinh-danh rc=0 1897847052fad8e888188cb82e832cded231aedc | 12c10b6edee5c5359e65ce4d15d37864b2bf368d | bf07c83bd26656a9ac941905d539c03e7b5fbc3e
+2026-12-18T15:02:23Z goc rc=0 394e93468fc8d84ec20938e6df8fb7ab72b2cc37
+2026-12-18T15:02:24Z status rc=0 
+2026-12-18T15:02:24Z numstat rc=0 56	0	.claude/dev/launcher.py | 312	2	.claude/dev/launcher_test.py
+2026-12-18T15:02:24Z spec-sha256 4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0
+2026-12-18T15:02:24Z b0-archive rc=0 
+2026-12-18T15:02:24Z b0-tar rc=0 
+2026-12-18T15:02:24Z b0-blob rc=0 edf7d4604188a21de6ed07285be252dd97f74600
+2026-12-18T15:02:24Z prompt-sha256 6ae96bde8c2e06a13430372f1cd4038610ee7c3458140ce33a1414bda5d1d17e 5326
+2026-12-18T15:02:24Z settings {"trustedWorkspaces": ["C:\\tl-win\\session_015GtxrZ6AuRKKBF195zmZsH\\ma1\\ws"], "permissions": {"allow": ["command(git)", "command(python)"]}}
+2026-12-18T15:02:24Z launcher bat dau, deadline 2026-12-18T16:52:24Z head 1897847052fad8e888188cb82e832cded231aedc
+2026-12-18T15:24:32Z khoa 'session_015GtxrZ6AuRKKBF195zmZsH\t2026-12-18T14:59:32Z\t2026-12-18T17:24:32Z\treview-antigravity wp1769 ma/2\t2026-12-18T15:24:32Z'
+2026-12-18T15:32:52Z launcher-rc 0
+2026-12-18T15:32:52Z status-sau rc=0 
+2026-12-18T15:32:52Z khoa ''
+2026-12-18T15:32:52Z xong

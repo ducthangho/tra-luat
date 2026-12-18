@@ -1,0 +1,90 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1775",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "fc64c90ce42f40d8b2021772f866980bd4b559d0200aa55779ca143719b1f31d",
+  "luc": "2026-12-18T17:49:49Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch cc6b3eac5c034fd097c341f0c65f5b92 / agy --output-format text / stdout SHA-256 08936868ce73d5b38656d657529bb086956c4b9a6a70855c7c8b6ebeee12493a",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "T01",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P3"
+    },
+    {
+      "id": "T02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "T03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    },
+    {
+      "id": "T04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "T01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "T02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "T03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "T04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "T01",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã vá 4 cụm lõi r1 (bang_chung_local trước cặp cuối, 5 hàm L, t270/t271/t274 L16276, AST, t258, _kiem_a_wp1758), nhưng L64 bỏ sót chốt cứng _fx_so_buoc(trace, 'F0') == 2 tại t274 L16254 (đỏ thành 3 khi thêm symbolic-ref) và vế 'truoc' tại L16260; chưa lưu ý import stat trong thân hàm L, mảnh chuỗi t273 L16186 và bộ 3 ở L59."
+    },
+    {
+      "finding_id_truoc": "T02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Thực nghiệm Git 2.43.0 + lstat + inotify: (1) L38/L100 đòi core.bare vắng nhưng git init của _fx_san mặc định sinh bare = false (đỏ 100% ca sạch); (2) lstat nông L38 để lọt 4 ca symlink refs/remotes/origin, tệp ref lá, refs/remotes/origin/HEAD và .git/config với GIT_TRACE_SETUP y hệt R sạch; (3) L41(b) 'T bác nếu L vẫn trả ảnh' ngược L86 'kể cả khi L báo lỗi', gộp core.worktree vào lstat/inotify (0 sự kiện), bỏ sót include* ở L41(b), chưa tách dấu hiệu GIT_COMMON_DIR env (chỉ mở Rp/.git/config, 6 sự kiện), và inotify chỉ watch R′ không watch R."
+    },
+    {
+      "finding_id_truoc": "T03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã bổ sung Phân giao, Q3, ubuntu-26.04 và tách đơn vị nang_tran, nhưng r2 còn nhãn r1 sai ở tiêu đề mục nang_tran L113 ('wp1775 r1' trái can_cu L120 'wp1775 r2') và cột L143 trộn cập nhật r2 ở L147-L148 với câu cũ r1 ở L145; L25 thiếu phần P của gạch T quan sát biên mở gitdir và L86 chưa nhắc cắt PID."
+    }
+  ]
+}

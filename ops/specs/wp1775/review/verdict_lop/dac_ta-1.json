@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1775",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "9a7e29d9ebdb8dd01c948f0388fd1f4a30c0470bc812943cf6d15b90d0886817",
+  "luc": "2026-12-18T17:30:52Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 380a4d2fc4aa4eeea9a71234190ee6a0 / agy --output-format text / stdout SHA-256 cce8d191b8840acd1724ec484cff09799d6dc762e771fa62d7eb89b9ab9dd173",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "T01",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "T02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "T03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "T01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "T02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "T03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

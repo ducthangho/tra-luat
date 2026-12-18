@@ -1,0 +1,18 @@
+Bạn là reviewer MÃ ĐỘC LẬP, CHỈ ĐỌC, cho packet DON-RAC-B (Issue #1509, Mission #1506) của kho tra-luat. Đây là lượt review MÃ THỨ 1 (review offline trước push, ADR-0060 M12).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-ma-l1, checkout đúng commit ứng viên ed21904b02f753a377aac8b9fe5b7cbe715d21b8. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-ma-l1 (được chạy test; test tự tạo thư mục tạm ngoài kho). Mọi tệp bạn viết đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l1.
+Base: 177f70dbe5e2b56fcf2b66e26e847d88a65403b8. Diff: 'git diff 177f70dbe5e2b56fcf2b66e26e847d88a65403b8..HEAD' (sáu tệp: ops/don_rac.py, ops/don_rac_test.py, .claude/dev/packet_loop.py, .claude/dev/ci_dang_ky_test.py, ops/specs/wp1509-r3.md, ops/leases/wp1509-r3-g3-claude.yaml).
+Đặc tả đóng băng: ops/specs/wp1509-r3.md (sha256 afe1d144…; luật nguồn 'git show origin/ops/wp1507-r2-spec:ops/specs/wp1507-r2.md' §3).
+
+Áp ADR-0060 và ADR-0068 của repo này. Chỉ đọc, trên đúng SHA được giao. Mỗi finding một class_slug ổn định khớp ^[a-z0-9]+(-[a-z0-9]+)*$;
+quét cả lớp trước khi báo; luôn kèm bảng lớp. Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở.
+
+Việc chính, mỗi kết luận kèm lệnh + output thật:
+1. Chạy 'python3 ops/don_rac_test.py' (khoảng 15–25 phút) và đọc bốn dòng tổng; chạy riêng vài ca bằng '--mot-ca TEN'.
+2. Đối chiếu từng H1–H21 của đặc tả với mã: chỗ nào mã lỏng hơn, khác nghĩa, hoặc chưa làm.
+3. Tấn công bằng kho giả tự dựng trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l1 (dùng đồ giả gh/git của don_rac_test.py làm mẫu): xoá nhánh còn cần, commit thành không tra được,
+   đóng nhầm PR, gỡ thư mục mất dữ liệu (symlink, tệp ngoài cây, tên có ký tự lạ), chạy khô mà ghi, cổng kiem-dong-wp thả sai hoặc chặn sai.
+4. Ma trận §6: mỗi dòng có ca và đột biến thật trong DOT_BIEN không; đột biến nào không đo đúng chốt (giết vì lý do khác); chốt nào chưa có đột biến.
+5. 'python3 -m ruff check --select F ops/don_rac.py ops/don_rac_test.py' và delta F của .claude/dev/packet_loop.py so base.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-ma-l1/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp (class_slug | mức | finding ids | tóm tắt);
+từng finding: id (F01…), class_slug, mức, vị trí tệp:dòng, mô tả, bằng chứng, đề xuất sửa; cuối 'Phép đo đã chạy'. Viết tiếng Việt.

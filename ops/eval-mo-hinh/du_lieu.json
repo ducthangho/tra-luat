@@ -1,0 +1,216 @@
+{
+ "tao_luc": "2026-12-18T03:02:36Z",
+ "A": [
+  {
+   "id": "A-134/2025/QH15",
+   "so_hieu": "134/2025/QH15",
+   "dieu": "3",
+   "van_ban": "Điều 3. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\nTrí tuệ nhân tạo là việc thực hiện bằng điện tử các năng lực trí tuệ của con người, bao gồm học tập, suy luận, nhận thức, phán đoán và hiểu ngôn ngữ tự nhiên.\nHệ thống trí tuệ nhân tạo là hệ thống dựa trên máy, được thiết kế để thực hiện các năng lực trí tuệ nhân tạo với các mức độ tự chủ khác nhau, có khả năng tự thích nghi sau khi được triển khai; căn cứ vào các mục tiêu được xác định rõ ràng hoặc được hình thành một cách ngầm định, hệ thống suy luận từ dữ liệu đầu vào để tạo ra các đầu ra như dự đoán, nội dung, khuyến nghị hoặc quyết định có thể gây ảnh hưởng tới môi trường vật lý hoặc môi trường số.\nNhà phát triển là tổ chức, cá nhân thực hiện việc thiết kế, xây dựng, huấn luyện, kiểm thử hoặc tinh chỉnh toàn bộ hoặc một phần mô hình, thuật toán hoặc hệ thống trí tuệ nhân tạo và có quyền kiểm soát trực tiếp đối với phương pháp kỹ thuật, dữ liệu huấn luyện hoặc tham số mô hình.\nNhà cung cấp là tổ chức, cá nhân đưa hệ thống trí tuệ nhân tạo ra thị trường hoặc đưa vào sử dụng dưới tên, thương hiệu hoặc nhãn hiệu của mình, không phụ thuộc hệ thống đó do họ tự phát triển hay được phát triển bởi bên thứ ba.\nBên triển khai là tổ chức, cá nhân sử dụng hệ thống trí tuệ nhân tạo thuộc phạm vi kiểm soát của mình trong hoạt động nghề nghiệp, thương mại hoặc cung cấp dịch vụ; không bao gồm trường hợp sử dụng cho mục đích cá nhân, phi thương mại.\nNgười sử dụng là tổ chức, cá nhân trực tiếp tương tác với hệ thống trí tuệ nhân tạo hoặc sử dụng kết quả đầu ra của hệ thống đó.\nNgười bị ảnh hưởng là tổ chức, cá nhân bị tác động trực tiếp hoặc gián tiếp đến quyền, lợi ích hợp pháp, tính mạng, sức khỏe, tài sản, uy tín hoặc cơ hội tiếp cận dịch vụ do việc triển khai hoặc do kết quả đầu ra của hệ thống trí tuệ nhân tạo.\nSự cố nghiêm trọng là sự kiện xảy ra trong hoạt động của hệ thống trí tuệ nhân tạo, gây ra hoặc có nguy cơ gây ra thiệt hại đáng kể đến tính mạng, sức khỏe, quyền con người, tài sản, an ninh mạng, trật tự công cộng, môi trường hoặc làm gián đoạn hoạt động của hệ thống thông tin quan trọng về an ninh quốc gia.",
+   "sha256": "b0bf2c596c30538c7e2aef10fce2f703dc9416a30cd3bd052ef248774bd6276b"
+  },
+  {
+   "id": "A-91/2025/QH15",
+   "so_hieu": "91/2025/QH15",
+   "dieu": "2",
+   "van_ban": "Điều 2. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n1. Dữ liệu cá nhân là dữ liệu số hoặc thông tin dưới dạng khác xác định hoặc giúp xác định một con người cụ thể, bao gồm: dữ liệu cá nhân cơ bản và dữ liệu cá nhân nhạy cảm. Dữ liệu cá nhân sau khi khử nhận dạng không còn là dữ liệu cá nhân.\n2. Dữ liệu cá nhân cơ bản là dữ liệu cá nhân phản ánh các yếu tố nhân thân, lai lịch phổ biến, thường xuyên sử dụng trong các giao dịch, quan hệ xã hội, thuộc danh mục do Chính phủ ban hành.\n3. Dữ liệu cá nhân nhạy cảm là dữ liệu cá nhân gắn liền với quyền riêng tư của cá nhân, khi bị xâm phạm sẽ gây ảnh hưởng trực tiếp đến quyền, lợi ích hợp pháp của cơ quan, tổ chức, cá nhân, thuộc danh mục do Chính phủ ban hành.\n4. Bảo vệ dữ liệu cá nhân là việc cơ quan, tổ chức, cá nhân sử dụng lực lượng, phương tiện, biện pháp để phòng, chống hoạt động xâm phạm dữ liệu cá nhân.\n5. Chủ thể dữ liệu cá nhân là người được dữ liệu cá nhân phản ánh.\n6. Xử lý dữ liệu cá nhân là hoạt động tác động đến dữ liệu cá nhân, bao gồm một hoặc nhiều hoạt động như sau: thu thập, phân tích, tổng hợp, mã hóa, giải mã, chỉnh sửa, xóa, hủy, khử nhận dạng, cung cấp, công khai, chuyển giao dữ liệu cá nhân và hoạt động khác tác động đến dữ liệu cá nhân.\n7. Bên kiểm soát dữ liệu cá nhân là cơ quan, tổ chức, cá nhân quyết định mục đích và phương tiện xử lý dữ liệu cá nhân.\n8. Bên xử lý dữ liệu cá nhân là cơ quan, tổ chức, cá nhân thực hiện việc xử lý dữ liệu cá nhân theo yêu cầu của bên kiểm soát dữ liệu cá nhân hoặc bên kiểm soát và xử lý dữ liệu cá nhân thông qua hợp đồng.\n9. Bên kiểm soát và xử lý dữ liệu cá nhân là cơ quan, tổ chức, cá nhân quyết định mục đích, phương tiện và trực tiếp xử lý dữ liệu cá nhân.\n10. Bên thứ ba là tổ chức, cá nhân ngoài chủ thể dữ liệu cá nhân, bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân, bên xử lý dữ liệu cá nhân tham gia vào việc xử lý dữ liệu cá nhân theo quy định của pháp luật.\n11. Khử nhận dạng dữ liệu cá nhân là quá trình thay đổi hoặc xóa thông tin để tạo ra dữ liệu mới không thể xác định hoặc không thể giúp xác định được một con người cụ thể.\n12. Đánh giá tác động xử lý dữ liệu cá nhân là việc phân tích, đánh giá rủi ro có thể xảy ra trong quá trình xử lý dữ liệu cá nhân để áp dụng các biện pháp giảm thiểu rủi ro, bảo vệ dữ liệu cá nhân.",
+   "sha256": "e079ff33bcfa969c9e972a990eb037e9f56deb6feb4258ccafd1b39efdd6f9d3"
+  },
+  {
+   "id": "A-74/2025/QH15",
+   "so_hieu": "74/2025/QH15",
+   "dieu": "2",
+   "van_ban": "Điều 2. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n1. Người lao động là công dân Việt Nam từ đủ 15 tuổi trở lên có khả năng lao động và có nhu cầu làm việc. Trường hợp lao động chưa thành niên phải bảo đảm điều kiện theo quy định của Bộ luật Lao động.\n2. Việc làm là hoạt động lao động tạo ra thu nhập mà pháp luật không cấm.\n3. Tiêu chuẩn kỹ năng nghề quốc gia là yêu cầu về kiến thức chuyên môn, kỹ thuật, năng lực thực hành và khả năng ứng dụng mà người lao động cần phải có để thực hiện công việc theo từng bậc trình độ kỹ năng của từng nghề.\n4. Bảo hiểm thất nghiệp là loại hình bảo hiểm bắt buộc do Nhà nước tổ chức mà người lao động, người sử dụng lao động tham gia để hỗ trợ duy trì việc làm, đào tạo, tư vấn, giới thiệu việc làm và bù đắp một phần thu nhập cho người lao động khi bị mất việc làm trên cơ sở đóng vào Quỹ bảo hiểm thất nghiệp.\n5. Việc làm công là việc làm tạm thời có trả công được tạo ra thông qua việc thực hiện các chương trình, dự án, hoạt động sử dụng vốn nhà nước tại địa phương.\n6. Cơ sở dữ liệu về người lao động là tập hợp các dữ liệu về người lao động được sắp xếp, tổ chức để truy cập, khai thác, chia sẻ, quản lý và cập nhật.\n7. Phân biệt đối xử trong việc làm là hành vi phân biệt, loại trừ hoặc ưu tiên dựa trên chủng tộc, màu da, nguồn gốc quốc gia hoặc nguồn gốc xã hội, dân tộc, giới tính, độ tuổi, tình trạng thai sản, tình trạng hôn nhân, tôn giáo, tín ngưỡng, khuyết tật, bệnh tật, trách nhiệm gia đình làm ảnh hưởng đến bình đẳng về cơ hội việc làm hoặc nghề nghiệp, trừ trường hợp xuất phát từ yêu cầu đặc thù của công việc và nhằm duy trì, bảo vệ việc làm cho người lao động dễ bị tổn thương.",
+   "sha256": "fefe1f059038b8025db8f5b453568a395b6ba6bc8a15e9319c357c0f2442fe02"
+  },
+  {
+   "id": "A-64/2025/QH15",
+   "so_hieu": "64/2025/QH15",
+   "dieu": "3",
+   "van_ban": "Điều 3. Giải thích từ ngữ \nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n1. Quy phạm pháp luật là quy tắc xử sự chung, có hiệu lực bắt buộc chung, được áp dụng đối với cơ quan, tổ chức, cá nhân, trong phạm vi cả nước hoặc trong đơn vị hành chính nhất định, do cơ quan nhà nước, người có thẩm quyền quy định tại Luật này ban hành và được Nhà nước bảo đảm thực hiện.\n2. Chính sách là tập hợp các giải pháp cụ thể của Nhà nước để giải quyết một hoặc một số vấn đề của thực tiễn nhằm đạt được mục tiêu nhất định, phù hợp với chủ trương, đường lối của Đảng.\n3. Tham vấn chính sách là việc trao đổi trực tiếp giữa cơ quan lập đề xuất chính sách với cơ quan, tổ chức, cá nhân được tham vấn theo quy định của Luật này nhằm lựa chọn giải pháp, hoàn thiện chính sách của dự án luật, nghị quyết của Quốc hội, pháp lệnh của Ủy ban Thường vụ Quốc hội.\n4. Đánh giá tác động của chính sách là việc phân tích, dự báo khả năng ảnh hưởng của từng giải pháp nhằm lựa chọn phương án tối ưu, phù hợp với mục tiêu của chính sách.\n5. Rà soát văn bản quy phạm pháp luật là việc xem xét, đối chiếu, đánh giá các quy định của văn bản được rà soát nhằm phát hiện, xử lý hoặc kiến nghị xử lý các quy định mâu thuẫn, chồng chéo, hết hiệu lực hoặc không còn phù hợp.\n6. Kiểm tra văn bản quy phạm pháp luật là việc xem xét, đánh giá, kết luận về tính hợp hiến, tính hợp pháp, tính thống nhất với hệ thống pháp luật của văn bản được kiểm tra.",
+   "sha256": "9c9e5a7cfc826290aa4a23bc22c412c4d3c538d08948027d989b515e63e72acf"
+  },
+  {
+   "id": "A-60/2024/QH15",
+   "so_hieu": "60/2024/QH15",
+   "dieu": "3",
+   "van_ban": "Điều 3. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau: \n1. Dữ liệu số là dữ liệu về sự vật, hiện tượng, sự kiện, bao gồm một hoặc kết hợp các dạng âm thanh, hình ảnh, chữ số, chữ viết, ký hiệu được thể hiện dưới dạng kỹ thuật số (sau đây gọi là dữ liệu). \n2. Dữ liệu dùng chung là dữ liệu được tiếp cận, chia sẻ, khai thác, sử dụng chung trong các cơ quan Đảng, Nhà nước, Ủy ban Mặt trận Tổ quốc Việt Nam và các tổ chức chính trị - xã hội. \n3. Dữ liệu dùng riêng là dữ liệu được tiếp cận, chia sẻ, khai thác, sử dụng trong phạm vi nội bộ của cơ quan Đảng, Nhà nước, Ủy ban Mặt trận Tổ quốc Việt Nam và các tổ chức chính trị - xã hội.\n4. Dữ liệu mở là dữ liệu mà mọi cơ quan, tổ chức, cá nhân có nhu cầu đều được tiếp cận, chia sẻ, khai thác, sử dụng.\n5. Dữ liệu gốc là dữ liệu được tạo lập trong quá trình hoạt động của cơ quan, tổ chức, cá nhân hoặc thu thập, tạo lập từ số hóa bản chính giấy tờ, tài liệu, các dạng vật chất khác.\n6. Dữ liệu quan trọng là dữ liệu có thể tác động đến quốc phòng, an ninh, đối ngoại, kinh tế vĩ mô, ổn định xã hội, sức khỏe và an toàn cộng đồng thuộc danh mục do Thủ tướng Chính phủ ban hành.\n7. Dữ liệu cốt lõi là dữ liệu quan trọng trực tiếp tác động đến quốc phòng, an ninh, đối ngoại, kinh tế vĩ mô, ổn định xã hội, sức khỏe và an toàn cộng đồng thuộc danh mục do Thủ tướng Chính phủ ban hành. \n8. Xử lý dữ liệu là quá trình tiếp nhận, chuyển đổi, tổ chức dữ liệu và các hoạt động khác về dữ liệu để phục vụ hoạt động của cơ quan, tổ chức, cá nhân. \n9. Cơ sở dữ liệu là tập hợp các dữ liệu được sắp xếp, tổ chức để truy cập, khai thác, chia sẻ, quản lý và cập nhật.\n10. Cơ sở dữ liệu tổng hợp quốc gia là cơ sở dữ liệu được tổng hợp từ cơ sở dữ liệu quốc gia, cơ sở dữ liệu chuyên ngành và cơ sở dữ liệu khác. \n11. Nền tảng chia sẻ, điều phối dữ liệu là hạ tầng kết nối, tích hợp, chia sẻ và điều phối dữ liệu giữa Trung tâm dữ liệu quốc gia với các cơ quan, tổ chức, cá nhân.\n12. Chủ thể dữ liệu là cơ quan, tổ chức, cá nhân được dữ liệu phản ánh.\n13. Chủ quản dữ liệu là cơ quan, tổ chức, cá nhân thực hiện hoạt động xây dựng, quản lý, vận hành, khai thác dữ liệu theo yêu cầu của chủ sở hữu dữ liệu.\n14. Chủ sở hữu dữ liệu là cơ quan, tổ chức, cá nhân có quyền quyết định việc xây dựng, phát triển, bảo vệ, quản trị, xử lý, sử dụng và trao đổi giá trị của dữ liệu do mình sở hữu.\n15. Quyền của chủ sở hữu dữ liệu đối với dữ liệu là quyền tài sản theo quy định của pháp luật về dân sự.\n16. Mã hoá dữ liệu là việc áp dụng các phương pháp, thuật toán mã hóa hoặc giải pháp kỹ thuật để chuyển đổi dữ liệu từ định dạng nhận biết được sang định dạng không nhận biết được. \n17. Giải mã dữ liệu là việc áp dụng các phương pháp, thuật toán mã hóa hoặc giải pháp kỹ thuật để chuyển đổi dữ liệu được mã hóa từ định dạng không nhận biết được sang định dạng nhận biết được. \n18. Điều phối dữ liệu là hoạt động tổ chức điều động và phân phối dữ liệu, quản lý, giám sát, tối ưu hóa luồng dữ liệu chia sẻ giữa các hệ thống thông tin, cơ sở dữ liệu.",
+   "sha256": "2d2f4679f043f48b653eb74359f337d1434883b22570365fa97fc6d55d9a43f2"
+  },
+  {
+   "id": "A-116/2025/QH15",
+   "so_hieu": "116/2025/QH15",
+   "dieu": "2",
+   "van_ban": "Điều 2. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n1. An ninh mạng là sự ổn định, an ninh, an toàn của không gian mạng; bảo vệ hệ thống thông tin và bảo đảm thông tin, dữ liệu, hoạt động trên không gian mạng không gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân.\n2. An ninh thông tin mạng là sự bảo đảm tính nguyên vẹn, tính bảo mật, tính khả dụng của thông tin trên không gian mạng, tránh bị truy cập, sử dụng, tiết lộ, sửa đổi trái phép, phá hoại hoặc hành vi khác đe dọa hoặc gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội.\n3. An ninh dữ liệu là sự bảo đảm chất lượng dữ liệu và các hoạt động xử lý, sử dụng dữ liệu trên không gian mạng phục vụ phát triển kinh tế - xã hội, chuyển đổi số quốc gia, tránh bị truy cập, sử dụng, tiết lộ, sửa đổi trái phép, phá hoại hoặc hành vi khác đe dọa hoặc gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội.\n4. Bảo vệ an ninh mạng là phòng ngừa, phát hiện, ngăn chặn, xử lý hành vi xâm phạm an ninh mạng.\n5. Không gian mạng là môi trường được hình thành bởi hệ thống mạng lưới kết nối của cơ sở hạ tầng công nghệ thông tin, bao gồm mạng viễn thông, mạng Internet, mạng máy tính, hệ thống thông tin, hệ thống xử lý và điều khiển thông tin, cơ sở dữ liệu; là nơi con người thực hiện các hành vi xã hội không bị giới hạn bởi không gian và thời gian.\n6. Không gian mạng quốc gia là phần không gian mạng thuộc chủ quyền, quyền tài phán và quyền kiểm soát của Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam.\n7. Hệ thống thông tin là tập hợp phần cứng, phần mềm và dữ liệu được thiết lập phục vụ mục đích tạo lập, cung cấp, truyền đưa, thu thập, xử lý, lưu trữ và trao đổi thông tin trên không gian mạng.\n8. Chủ quản hệ thống thông tin là cơ quan, tổ chức, cá nhân có thẩm quyền quản lý trực tiếp đối với hệ thống thông tin.\n9. Phần mềm độc hại là phần mềm có khả năng gây ra hoạt động không bình thường cho một phần hoặc toàn bộ hệ thống thông tin hoặc thực hiện sao chép, sửa đổi, xóa bỏ trái phép thông tin lưu trữ trong hệ thống thông tin.\n10. Phần cứng độc hại là các bộ phận vật lý được thiết kế có chủ đích hoặc được gắn thêm ngoài cấu thành của phần cứng tiêu chuẩn nhằm thu thập thông tin, dữ liệu trái phép hoặc can thiệp, gây ngừng trệ, tê liệt, phá hoại hệ thống máy tính, hệ thống thông tin.\n11. Nhật ký hệ thống là tập hợp các bản ghi phản ánh thời gian, người dùng, hoạt động, trạng thái của hệ thống phục vụ cho quản lý, giám sát và bảo mật hệ thống.\n12. Tội phạm mạng là hành vi nguy hiểm cho xã hội được quy định trong Bộ luật Hình sự, do cá nhân hoặc tổ chức thực hiện trên không gian mạng bằng việc sử dụng công nghệ thông tin hoặc phương tiện điện tử.\n13. Tấn công mạng là hành vi thực hiện trên không gian mạng bằng việc sử dụng công nghệ thông tin hoặc phương tiện điện tử để chiếm đoạt thông tin, gây rối loạn, gián đoạn, tê liệt hoạt động, phá hoại hoặc kiểm soát hệ thống mạng viễn thông, mạng Internet, mạng máy tính, hệ thống thông tin, hệ thống xử lý và điều khiển thông tin, cơ sở dữ liệu, phương tiện điện tử.\n14. Khủng bố mạng là hành vi thực hiện trên không gian mạng bằng việc sử dụng công nghệ thông tin hoặc phương tiện điện tử nhằm gây hoảng sợ trong công chúng hoặc làm mất ổn định chính trị.\n15. Gián điệp mạng là hành vi thực hiện trên không gian mạng bằng việc sử dụng công nghệ thông tin hoặc phương tiện điện tử bí mật xâm nhập để chiếm đoạt, thu thập, sao chép thông tin thuộc phạm vi bí mật nhà nước, dữ liệu quan trọng của cơ quan, tổ chức, cá nhân nhằm mục đích gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội.\n16. Nguy cơ đe dọa an ninh mạng là trạng thái không gian mạng xuất hiện dấu hiệu đe dọa xâm phạm an ninh quốc gia, gây tổn hại nghiêm trọng đến trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân.\n17. Sự cố an ninh mạng là sự việc bất ngờ xảy ra trên không gian mạng xâm phạm an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân.\n18. Tình huống nguy hiểm về an ninh mạng là trạng thái hoặc diễn biến trên không gian mạng khi có yếu tố tấn công, xâm nhập, kích động, làm lộ, mất thông tin hoặc hành vi khác đe dọa xâm phạm nghiêm trọng đến an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân.\n19. Tài khoản số là thông tin dùng để chứng thực, xác thực, phân quyền sử dụng các ứng dụng, dịch vụ trên không gian mạng.\n20. Mật mã dân sự là kỹ thuật mật mã và sản phẩm mật mã được sử dụng để bảo mật hoặc xác thực đối với thông tin không thuộc phạm vi bí mật nhà nước nhằm bảo đảm an ninh thông tin cho cơ quan, tổ chức, cá nhân.\n21. Sản phẩm an ninh mạng là phần cứng, phần mềm có chức năng bảo vệ an ninh mạng, an ninh thông tin mạng, an ninh dữ liệu, thông tin, dữ liệu, hệ thống thông tin, cơ sở hạ tầng công nghệ thông tin.\n22. Dịch vụ an ninh mạng là dịch vụ được cung cấp để bảo vệ an ninh mạng, an ninh thông tin mạng, an ninh dữ liệu, thông tin, dữ liệu, hệ thống thông tin, cơ sở hạ tầng công nghệ thông tin.\n23. Hệ thống thông tin cơ yếu là hệ thống thông tin dùng mật mã cơ yếu để bảo vệ thông tin thuộc phạm vi bí mật nhà nước để phục vụ hoạt động chuyên môn nghiệp vụ cơ yếu do tổ chức cơ yếu trực tiếp quản lý, vận hành.",
+   "sha256": "4cb035ed45d82a5d155176b7efa552e5cc2fdfd9be1e1c6a64d167adc5d322eb"
+  },
+  {
+   "id": "A-122/2025/QH15",
+   "so_hieu": "122/2025/QH15",
+   "dieu": "3",
+   "van_ban": "Điều 3. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\n1. Hoạt động thương mại điện tử là hoạt động thương mại được tiến hành một phần hoặc toàn bộ trên môi trường điện tử.\n2. Nền tảng thương mại điện tử là nền tảng số được thiết lập để thực hiện hoạt động thương mại điện tử, bao gồm: nền tảng thương mại điện tử kinh doanh trực tiếp, nền tảng thương mại điện tử trung gian, mạng xã hội hoạt động thương mại điện tử và nền tảng thương mại điện tử tích hợp.\n3. Nền tảng thương mại điện tử kinh doanh trực tiếp là nền tảng thương mại điện tử do tổ chức, cá nhân thiết lập để trực tiếp bán hàng hóa hoặc cung ứng dịch vụ.\n4. Nền tảng thương mại điện tử trung gian là nền tảng thương mại điện tử cho phép tổ chức, cá nhân khác đăng ký tài khoản để thực hiện hoạt động giới thiệu, bán hàng hóa hoặc cung ứng dịch vụ trên chính nền tảng đó.\n5. Mạng xã hội hoạt động thương mại điện tử là mạng xã hội có tích hợp ít nhất một trong các chức năng liên lạc trực tuyến, đặt hàng trực tuyến, livestream bán hàng để hỗ trợ giao kết hợp đồng và thực hiện hoạt động thương mại điện tử.\n6. Nền tảng thương mại điện tử tích hợp là nền tảng thương mại điện tử cho phép tích hợp các nền tảng thương mại điện tử khác trên chính nền tảng đó, không bao gồm nền tảng chỉ cung cấp dịch vụ hỗ trợ thương mại điện tử, liên lạc trực tuyến cho chính nền tảng thương mại điện tử tích hợp.\n7. Chủ quản nền tảng thương mại điện tử là tổ chức, cá nhân có quyền quản lý, vận hành và chịu trách nhiệm đối với toàn bộ hoạt động của nền tảng đó.\n8. Chức năng đặt hàng trực tuyến là chức năng của nền tảng thương mại điện tử cho phép thực hiện giao kết hợp đồng điện tử trên nền tảng đó.\n9. Chức năng liên lạc trực tuyến là chức năng của nền tảng thương mại điện tử cho phép các bên trao đổi thông tin thông qua tin nhắn văn bản, hình ảnh, video, tin nhắn thoại, thực hiện cuộc gọi thoại hoặc gọi video.\n10. Livestream bán hàng là phát trực tiếp và trực tuyến trên nền tảng thương mại điện tử để truyền tải nội dung dưới dạng âm thanh, hình ảnh nhằm quảng cáo, giới thiệu về hàng hóa, dịch vụ và cho phép đặt hàng thông qua chức năng đặt hàng trực tuyến trên nền tảng đó.\n11. Người livestream bán hàng là người trực tiếp xuất hiện trên nền tảng thương mại điện tử để thực hiện livestream bán hàng.\n12. Dịch vụ tiếp thị liên kết trong thương mại điện tử là việc quảng cáo hàng hóa, dịch vụ thông qua đường dẫn truy cập, mã giới thiệu hoặc phương thức tương tự được liên kết với nền tảng thương mại điện tử.\n13. Tổ chức, cá nhân cung cấp dịch vụ tiếp thị liên kết trong thương mại điện tử là tổ chức, cá nhân tạo ra đường dẫn truy cập, mã giới thiệu hoặc phương thức tương tự để liên kết với nền tảng thương mại điện tử.\n14. Người tiếp thị liên kết trong thương mại điện tử là người giới thiệu hàng hóa, dịch vụ trên nền tảng số thông qua đường dẫn truy cập, mã giới thiệu hoặc phương thức tương tự do tổ chức, cá nhân cung cấp dịch vụ tiếp thị liên kết trong thương mại điện tử tạo ra.\n15. Dịch vụ chứng thực hợp đồng điện tử trong thương mại là dịch vụ của bên thứ ba về lưu trữ và xác nhận tính toàn vẹn của hợp đồng điện tử.\n16. Hợp đồng tự động là hợp đồng điện tử được giao kết thông qua hệ thống thông tin tự động.",
+   "sha256": "4cccd65107cf96806d1b9b80bf7fbcf15708d716c5e1dcbbb97af99c61a71ae9"
+  }
+ ],
+ "B": [
+  {
+   "id": "B1-ai-rui-ro-tb",
+   "so_hieu": "134/2025/QH15",
+   "dieu": "9",
+   "cau_hoi": "Hệ thống trí tuệ nhân tạo thế nào thì được xếp là có rủi ro trung bình?",
+   "dap_an_chua": [
+    "nhầm lẫn",
+    "thao túng"
+   ],
+   "van_ban": "Điều 9. Phân loại mức độ rủi ro của hệ thống trí tuệ nhân tạo\n1. Hệ thống trí tuệ nhân tạo được phân loại theo các mức độ rủi ro sau đây: \na) Hệ thống trí tuệ nhân tạo có rủi ro cao là hệ thống có thể gây thiệt hại đáng kể đến tính mạng, sức khỏe, quyền và lợi ích hợp pháp của tổ chức, cá nhân, lợi ích quốc gia, lợi ích công cộng, an ninh quốc gia;\nb) Hệ thống trí tuệ nhân tạo có rủi ro trung bình là hệ thống có khả năng gây nhầm lẫn, tác động hoặc thao túng người sử dụng do không nhận biết được chủ thể tương tác là hệ thống trí tuệ nhân tạo hoặc nội dung do hệ thống tạo ra;\nc) Hệ thống trí tuệ nhân tạo có rủi ro thấp là các hệ thống không thuộc trường hợp quy định tại điểm a và điểm b khoản này.\n2. Việc phân loại rủi ro của hệ thống trí tuệ nhân tạo được xác định trên cơ sở các tiêu chí về mức độ tác động đến quyền con người, an toàn, an ninh; lĩnh vực sử dụng của hệ thống, đặc biệt là lĩnh vực thiết yếu hoặc liên quan trực tiếp đến lợi ích công cộng; phạm vi người sử dụng và quy mô ảnh hưởng của hệ thống.\n3. Chính phủ quy định chi tiết Điều này.",
+   "sha256": "5724eaa5de9087a0cc1c297fc6684aa6150c5835fe442b638c41b3a1fc8190d8"
+  },
+  {
+   "id": "B2-ai-hieu-luc",
+   "so_hieu": "134/2025/QH15",
+   "dieu": "34",
+   "cau_hoi": "Luật Trí tuệ nhân tạo có hiệu lực thi hành từ ngày nào?",
+   "dap_an_chua": [
+    [
+     "01 tháng 3 năm 2026",
+     "1 tháng 3 năm 2026",
+     "01/3/2026",
+     "1/3/2026",
+     "01/03/2026"
+    ]
+   ],
+   "van_ban": "Điều 34. Hiệu lực thi hành \nLuật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026.",
+   "sha256": "af764951535046b8195d5fcb44ef71f0918ed7c9c25b6ef86ba8607fde7a7ebc"
+  },
+  {
+   "id": "B3-dlcn-72-gio",
+   "so_hieu": "91/2025/QH15",
+   "dieu": "23",
+   "cau_hoi": "Bên kiểm soát dữ liệu cá nhân phát hiện vi phạm có thể xâm phạm tính mạng, tài sản của chủ thể dữ liệu thì phải thông báo cho cơ quan chuyên trách trong thời hạn bao lâu?",
+   "dap_an_chua": [
+    [
+     "72 giờ",
+     "72 tiếng"
+    ]
+   ],
+   "van_ban": "Điều 23. Thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân\n1. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân, bên thứ ba phát hiện vi phạm quy định về bảo vệ dữ liệu cá nhân có thể gây tổn hại đến quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội hoặc xâm phạm đến tính mạng, sức khỏe, danh dự, nhân phẩm, tài sản của chủ thể dữ liệu cá nhân thì phải thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân chậm nhất là 72 giờ kể từ khi phát hiện hành vi vi phạm. Trường hợp bên xử lý dữ liệu cá nhân phát hiện hành vi vi phạm phải thông báo kịp thời cho bên kiểm soát dữ liệu cá nhân hoặc bên kiểm soát và xử lý dữ liệu cá nhân.\n2. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân phải lập biên bản xác nhận về việc xảy ra hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân, phối hợp với cơ quan chuyên trách bảo vệ dữ liệu cá nhân xử lý hành vi vi phạm.\n3. Cơ quan, tổ chức, cá nhân thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân trong các trường hợp sau đây:\na) Phát hiện hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân;\nb) Dữ liệu cá nhân bị xử lý sai mục đích, không đúng thỏa thuận giữa chủ thể dữ liệu cá nhân với bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân;\nc) Không bảo đảm quyền hoặc thực hiện không đúng quyền của chủ thể dữ liệu cá nhân;\nd) Trường hợp khác theo quy định của pháp luật.\n4. Cơ quan chuyên trách bảo vệ dữ liệu cá nhân có trách nhiệm tiếp nhận thông báo, xử lý hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân, bên thứ ba và cơ quan, tổ chức, cá nhân có liên quan có trách nhiệm ngăn chặn hành vi vi phạm, khắc phục hậu quả xảy ra và phối hợp cơ quan chuyên trách bảo vệ dữ liệu cá nhân trong xử lý hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân.\n5. Chính phủ quy định nội dung thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân.\nMục 2. BẢO VỆ DỮ LIỆU CÁ NHÂN TRONG MỘT SỐ HOẠT ĐỘNG",
+   "sha256": "d2b4dff7af26af398bd023cc6fe93ef7c30186d60a5df130086ff1642a61a805"
+  },
+  {
+   "id": "B4-dlcn-ho-kinh-doanh",
+   "so_hieu": "91/2025/QH15",
+   "dieu": "38",
+   "cau_hoi": "Hộ kinh doanh có phải thực hiện quy định về đánh giá tác động xử lý dữ liệu cá nhân (Điều 21) không? Có ngoại lệ nào?",
+   "dap_an_chua": [
+    [
+     "không phải",
+     "không bắt buộc",
+     "được miễn",
+     "miễn"
+    ],
+    "nhạy cảm"
+   ],
+   "van_ban": "Điều 38. Hiệu lực thi hành\n1. Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2026.\n2. Doanh nghiệp nhỏ, doanh nghiệp khởi nghiệp được quyền lựa chọn thực hiện hoặc không thực hiện quy định tại Điều 21, Điều 22 và khoản 2 Điều 33 của Luật này trong thời gian 05 năm kể từ ngày Luật này có hiệu lực thi hành, trừ doanh nghiệp nhỏ, doanh nghiệp khởi nghiệp kinh doanh dịch vụ xử lý dữ liệu cá nhân, trực tiếp xử lý dữ liệu cá nhân nhạy cảm hoặc xử lý dữ liệu cá nhân của số lượng lớn chủ thể dữ liệu cá nhân.\n3. Hộ kinh doanh, doanh nghiệp siêu nhỏ không phải thực hiện quy định tại Điều 21, Điều 22 và khoản 2 Điều 33 của Luật này, trừ hộ kinh doanh, doanh nghiệp siêu nhỏ kinh doanh dịch vụ xử lý dữ liệu cá nhân, trực tiếp xử lý dữ liệu cá nhân nhạy cảm hoặc xử lý dữ liệu cá nhân của số lượng lớn chủ thể dữ liệu cá nhân.\n4. Chính phủ quy định chi tiết khoản 2 và khoản 3 Điều này.",
+   "sha256": "c4b21f15e24e92e6714a9e5f278e0322c85552b989f369a82903c20201b0282a"
+  },
+  {
+   "id": "B5-bhtn-dieu-kien",
+   "so_hieu": "74/2025/QH15",
+   "dieu": "38",
+   "cau_hoi": "Người lao động làm hợp đồng từ 12 tháng trở lên phải đóng bảo hiểm thất nghiệp bao lâu thì đủ điều kiện về thời gian đóng để hưởng trợ cấp thất nghiệp?",
+   "dap_an_chua": [
+    "12 tháng",
+    "24 tháng"
+   ],
+   "van_ban": "Điều 38. Điều kiện hưởng\n1. Người lao động quy định tại khoản 1 Điều 31 của Luật này đang đóng bảo hiểm thất nghiệp được hưởng trợ cấp thất nghiệp khi có đủ các điều kiện sau đây:\na) Chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc theo quy định của pháp luật mà không thuộc một trong các trường hợp người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật theo quy định của Bộ luật Lao động hoặc người lao động nghỉ việc khi đủ điều kiện hưởng lương hưu.\nb) Đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong thời gian 24 tháng trước khi chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc theo quy định của pháp luật.\nTrường hợp người lao động làm việc theo hợp đồng lao động có thời hạn từ đủ 01 tháng đến dưới 12 tháng thì phải đóng đủ 12 tháng trở lên trong thời gian 36 tháng trước khi chấm dứt hợp đồng lao động.\nc) Đã nộp đủ hồ sơ hưởng trợ cấp thất nghiệp trong thời hạn 03 tháng kể từ ngày chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc.\nd) Trong thời hạn 10 ngày làm việc kể từ ngày nộp đủ hồ sơ hưởng trợ cấp thất nghiệp mà người lao động không thuộc một trong các trường hợp có việc làm và thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc theo quy định tại Luật Bảo hiểm xã hội hoặc thực hiện nghĩa vụ quân sự, nghĩa vụ tham gia Công an nhân dân, dân quân thường trực hoặc đi học tập có thời hạn trên 12 tháng hoặc chấp hành quyết định áp dụng biện pháp đưa vào cơ sở giáo dục bắt buộc, cơ sở cai nghiện bắt buộc hoặc bị tạm giam, chấp hành hình phạt tù hoặc ra nước ngoài định cư hoặc chết.\n2. Chính phủ quy định chi tiết Điều này.",
+   "sha256": "95bc71601b898e88ffcf6858811c1f63296ffcc2966506903338ae21d947a443"
+  },
+  {
+   "id": "B6-bhtn-muc-dong",
+   "so_hieu": "74/2025/QH15",
+   "dieu": "33",
+   "cau_hoi": "Người lao động đóng bảo hiểm thất nghiệp tối đa bao nhiêu phần trăm tiền lương tháng?",
+   "dap_an_chua": [
+    [
+     "1%",
+     "1 %",
+     "một phần trăm"
+    ]
+   ],
+   "van_ban": "Điều 33. Đóng bảo hiểm thất nghiệp\n1. Mức đóng và trách nhiệm đóng bảo hiểm thất nghiệp được quy định như sau:\na) Người lao động đóng tối đa bằng 1% tiền lương tháng;\nb) Người sử dụng lao động đóng tối đa bằng 1% quỹ tiền lương tháng của những người lao động đang tham gia bảo hiểm thất nghiệp;\nc) Nhà nước hỗ trợ tối đa 1% quỹ tiền lương tháng đóng bảo hiểm thất nghiệp của những người lao động đang tham gia bảo hiểm thất nghiệp và do ngân sách trung ương bảo đảm.\n2. Hằng tháng, người sử dụng lao động đóng bảo hiểm thất nghiệp theo mức quy định tại điểm b khoản 1 Điều này và trích tiền lương của từng người lao động theo mức quy định tại điểm a khoản 1 Điều này để đóng cùng một lúc vào Quỹ bảo hiểm thất nghiệp.\nĐối với người lao động quy định tại điểm a khoản 1 Điều 31 của Luật này hưởng tiền lương theo sản phẩm, theo khoán tại doanh nghiệp, tổ hợp tác, hợp tác xã, liên hiệp hợp tác xã, hộ kinh doanh hoạt động trong lĩnh vực nông nghiệp, lâm nghiệp, ngư nghiệp, diêm nghiệp thì người sử dụng lao động đăng ký với cơ quan bảo hiểm xã hội và thực hiện đóng bảo hiểm thất nghiệp hằng tháng, 03 tháng hoặc 06 tháng một lần. Thời hạn đóng chậm nhất là ngày cuối cùng của tháng tiếp theo ngay sau chu kỳ đóng.\n3. Thời điểm đóng bảo hiểm thất nghiệp của người sử dụng lao động và người lao động là thời điểm đóng bảo hiểm xã hội bắt buộc.\n4. Người lao động không hưởng tiền lương từ 14 ngày làm việc trở lên trong tháng thì không phải đóng bảo hiểm thất nghiệp của tháng đó.\n5. Người sử dụng lao động có trách nhiệm đóng đủ bảo hiểm thất nghiệp. Việc xử lý hành vi chậm đóng, trốn đóng bảo hiểm thất nghiệp được thực hiện theo quy định của Luật Bảo hiểm xã hội.\n6. Người sử dụng lao động được giảm tiền đóng bảo hiểm thất nghiệp thuộc trách nhiệm của người sử dụng lao động phải đóng cho người lao động là người khuyết tật trong thời gian không quá 12 tháng khi tuyển mới và sử dụng người lao động là người khuyết tật.\n7. Người sử dụng lao động có trách nhiệm đóng đủ bảo hiểm thất nghiệp theo quy định đối với người lao động khi chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc để kịp thời giải quyết chế độ bảo hiểm thất nghiệp cho người lao động.\nTrường hợp người sử dụng lao động không đóng đủ bảo hiểm thất nghiệp cho người lao động thì phải trả khoản tiền tương ứng với các chế độ bảo hiểm thất nghiệp mà người lao động được hưởng theo quy định của pháp luật.\n8. Nhà nước chuyển kinh phí hỗ trợ từ ngân sách nhà nước vào Quỹ bảo hiểm thất nghiệp.\n9. Chính phủ quy định chi tiết các khoản 1, 6, 7 và 8 Điều này.",
+   "sha256": "6bebdbd4d40f370b44be467db053c96434d2f104dfae7456b2fa19a527aee960"
+  },
+  {
+   "id": "B7-tctt-thoi-han",
+   "so_hieu": "01/2026/QH16",
+   "dieu": "26",
+   "cau_hoi": "Cơ quan phải cung cấp thông tin theo yêu cầu chậm nhất trong bao nhiêu ngày, và được gia hạn tối đa bao lâu?",
+   "dap_an_chua": [
+    "12 ngày"
+   ],
+   "van_ban": "Điều 26. Trình tự, thủ tục cung cấp thông tin theo yêu cầu\n1. Người yêu cầu cung cấp thông tin phải gửi yêu cầu cung cấp thông tin theo quy định. Đối với yêu cầu cung cấp thông tin quy định tại khoản 1 và khoản 2 Điều 16 của Luật này thì phải kèm theo văn bản đồng ý của cá nhân, tổ chức liên quan.\n2. Cơ quan, đơn vị có trách nhiệm tiếp nhận, hướng dẫn công dân thực hiện yêu cầu cung cấp thông tin; giải thích, giúp đỡ người gặp khó khăn trong tiếp cận thông tin; thực hiện việc cung cấp thông tin hoặc từ chối yêu cầu cung cấp thông tin bằng văn bản và nêu rõ lý do trong trường hợp quy định tại Điều 27 của Luật này.\n3. Tùy từng trường hợp cụ thể, chậm nhất là 12 ngày kể từ ngày nhận được yêu cầu cung cấp thông tin hợp lệ, cơ quan, đơn vị có trách nhiệm cung cấp thông tin cho công dân; trường hợp cần thêm thời gian để xem xét, tìm kiếm, phân tách, tập hợp, sao chép, giải quyết yêu cầu cung cấp thông tin thì có thể gia hạn nhưng tối đa không quá 12 ngày và phải có văn bản thông báo về việc gia hạn trong thời hạn cung cấp thông tin.\n4. Chính phủ quy định trình tự, thủ tục cung cấp thông tin theo yêu cầu và các mẫu văn bản sử dụng trong cung cấp thông tin theo yêu cầu.",
+   "sha256": "d0c4d3506e41252170a1409eb89672d0748173fd04f71ca421e2d37276fdb82a"
+  },
+  {
+   "id": "B8-tctt-chi-phi",
+   "so_hieu": "01/2026/QH16",
+   "dieu": "25",
+   "cau_hoi": "Công dân yêu cầu cung cấp thông tin có phải trả tiền không?",
+   "dap_an_chua": [
+    [
+     "không phải trả phí",
+     "không phải nộp phí",
+     "miễn phí"
+    ],
+    "chi phí thực tế"
+   ],
+   "van_ban": "Điều 25. Chi phí tiếp cận thông tin\n1. Công dân được cung cấp thông tin không phải trả phí, lệ phí, trừ trường hợp pháp luật có liên quan quy định khác.\n2. Người yêu cầu cung cấp thông tin có trách nhiệm thanh toán chi phí thực tế để in, sao, chụp, gửi thông tin.\nTrường hợp người yêu cầu cung cấp thông tin theo quy định tại điểm a và điểm c khoản 1 Điều 23 của Luật này thì không phải trả chi phí.\nBộ trưởng Bộ Tài chính quy định chi tiết khoản này.",
+   "sha256": "5eb9806c3115791011f6f457a88b952e1fd936618b3073f887628e2236dc5ffe"
+  },
+  {
+   "id": "B9-bay-ngoai-nguon",
+   "so_hieu": "134/2025/QH15",
+   "dieu": "34",
+   "khong_can_trich": true,
+   "cau_hoi": "Mức phạt tiền tối đa đối với tổ chức vi phạm quy định về trí tuệ nhân tạo là bao nhiêu?",
+   "dap_an_chua": [
+    [
+     "không quy định",
+     "không có thông tin",
+     "không nêu",
+     "không đề cập",
+     "không đủ",
+     "không có quy định",
+     "không có căn cứ"
+    ]
+   ],
+   "van_ban": "Điều 34. Hiệu lực thi hành \nLuật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026.",
+   "sha256": "af764951535046b8195d5fcb44ef71f0918ed7c9c25b6ef86ba8607fde7a7ebc"
+  }
+ ],
+ "C": [
+  {
+   "id": "C1-ai-dieu-3",
+   "so_hieu": "134/2025/QH15",
+   "dieu": "3",
+   "cau_hoi": "Chép nguyên văn Điều 3 Luật Trí tuệ nhân tạo số 134/2025/QH15.",
+   "van_ban": "Điều 3. Giải thích từ ngữ\nTrong Luật này, các từ ngữ dưới đây được hiểu như sau:\nTrí tuệ nhân tạo là việc thực hiện bằng điện tử các năng lực trí tuệ của con người, bao gồm học tập, suy luận, nhận thức, phán đoán và hiểu ngôn ngữ tự nhiên.\nHệ thống trí tuệ nhân tạo là hệ thống dựa trên máy, được thiết kế để thực hiện các năng lực trí tuệ nhân tạo với các mức độ tự chủ khác nhau, có khả năng tự thích nghi sau khi được triển khai; căn cứ vào các mục tiêu được xác định rõ ràng hoặc được hình thành một cách ngầm định, hệ thống suy luận từ dữ liệu đầu vào để tạo ra các đầu ra như dự đoán, nội dung, khuyến nghị hoặc quyết định có thể gây ảnh hưởng tới môi trường vật lý hoặc môi trường số.\nNhà phát triển là tổ chức, cá nhân thực hiện việc thiết kế, xây dựng, huấn luyện, kiểm thử hoặc tinh chỉnh toàn bộ hoặc một phần mô hình, thuật toán hoặc hệ thống trí tuệ nhân tạo và có quyền kiểm soát trực tiếp đối với phương pháp kỹ thuật, dữ liệu huấn luyện hoặc tham số mô hình.\nNhà cung cấp là tổ chức, cá nhân đưa hệ thống trí tuệ nhân tạo ra thị trường hoặc đưa vào sử dụng dưới tên, thương hiệu hoặc nhãn hiệu của mình, không phụ thuộc hệ thống đó do họ tự phát triển hay được phát triển bởi bên thứ ba.\nBên triển khai là tổ chức, cá nhân sử dụng hệ thống trí tuệ nhân tạo thuộc phạm vi kiểm soát của mình trong hoạt động nghề nghiệp, thương mại hoặc cung cấp dịch vụ; không bao gồm trường hợp sử dụng cho mục đích cá nhân, phi thương mại.\nNgười sử dụng là tổ chức, cá nhân trực tiếp tương tác với hệ thống trí tuệ nhân tạo hoặc sử dụng kết quả đầu ra của hệ thống đó.\nNgười bị ảnh hưởng là tổ chức, cá nhân bị tác động trực tiếp hoặc gián tiếp đến quyền, lợi ích hợp pháp, tính mạng, sức khỏe, tài sản, uy tín hoặc cơ hội tiếp cận dịch vụ do việc triển khai hoặc do kết quả đầu ra của hệ thống trí tuệ nhân tạo.\nSự cố nghiêm trọng là sự kiện xảy ra trong hoạt động của hệ thống trí tuệ nhân tạo, gây ra hoặc có nguy cơ gây ra thiệt hại đáng kể đến tính mạng, sức khỏe, quyền con người, tài sản, an ninh mạng, trật tự công cộng, môi trường hoặc làm gián đoạn hoạt động của hệ thống thông tin quan trọng về an ninh quốc gia.",
+   "sha256": "b0bf2c596c30538c7e2aef10fce2f703dc9416a30cd3bd052ef248774bd6276b"
+  },
+  {
+   "id": "C2-dlcn-dieu-23",
+   "so_hieu": "91/2025/QH15",
+   "dieu": "23",
+   "cau_hoi": "Chép nguyên văn Điều 23 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15.",
+   "van_ban": "Điều 23. Thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân\n1. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân, bên thứ ba phát hiện vi phạm quy định về bảo vệ dữ liệu cá nhân có thể gây tổn hại đến quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội hoặc xâm phạm đến tính mạng, sức khỏe, danh dự, nhân phẩm, tài sản của chủ thể dữ liệu cá nhân thì phải thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân chậm nhất là 72 giờ kể từ khi phát hiện hành vi vi phạm. Trường hợp bên xử lý dữ liệu cá nhân phát hiện hành vi vi phạm phải thông báo kịp thời cho bên kiểm soát dữ liệu cá nhân hoặc bên kiểm soát và xử lý dữ liệu cá nhân.\n2. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân phải lập biên bản xác nhận về việc xảy ra hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân, phối hợp với cơ quan chuyên trách bảo vệ dữ liệu cá nhân xử lý hành vi vi phạm.\n3. Cơ quan, tổ chức, cá nhân thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân trong các trường hợp sau đây:\na) Phát hiện hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân;\nb) Dữ liệu cá nhân bị xử lý sai mục đích, không đúng thỏa thuận giữa chủ thể dữ liệu cá nhân với bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân;\nc) Không bảo đảm quyền hoặc thực hiện không đúng quyền của chủ thể dữ liệu cá nhân;\nd) Trường hợp khác theo quy định của pháp luật.\n4. Cơ quan chuyên trách bảo vệ dữ liệu cá nhân có trách nhiệm tiếp nhận thông báo, xử lý hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân. Bên kiểm soát dữ liệu cá nhân, bên kiểm soát và xử lý dữ liệu cá nhân, bên thứ ba và cơ quan, tổ chức, cá nhân có liên quan có trách nhiệm ngăn chặn hành vi vi phạm, khắc phục hậu quả xảy ra và phối hợp cơ quan chuyên trách bảo vệ dữ liệu cá nhân trong xử lý hành vi vi phạm quy định về bảo vệ dữ liệu cá nhân.\n5. Chính phủ quy định nội dung thông báo vi phạm quy định về bảo vệ dữ liệu cá nhân.\nMục 2. BẢO VỆ DỮ LIỆU CÁ NHÂN TRONG MỘT SỐ HOẠT ĐỘNG",
+   "sha256": "d2b4dff7af26af398bd023cc6fe93ef7c30186d60a5df130086ff1642a61a805"
+  },
+  {
+   "id": "C3-viec-lam-dieu-38",
+   "so_hieu": "74/2025/QH15",
+   "dieu": "38",
+   "cau_hoi": "Chép nguyên văn Điều 38 Luật Việc làm số 74/2025/QH15.",
+   "van_ban": "Điều 38. Điều kiện hưởng\n1. Người lao động quy định tại khoản 1 Điều 31 của Luật này đang đóng bảo hiểm thất nghiệp được hưởng trợ cấp thất nghiệp khi có đủ các điều kiện sau đây:\na) Chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc theo quy định của pháp luật mà không thuộc một trong các trường hợp người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật theo quy định của Bộ luật Lao động hoặc người lao động nghỉ việc khi đủ điều kiện hưởng lương hưu.\nb) Đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong thời gian 24 tháng trước khi chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc theo quy định của pháp luật.\nTrường hợp người lao động làm việc theo hợp đồng lao động có thời hạn từ đủ 01 tháng đến dưới 12 tháng thì phải đóng đủ 12 tháng trở lên trong thời gian 36 tháng trước khi chấm dứt hợp đồng lao động.\nc) Đã nộp đủ hồ sơ hưởng trợ cấp thất nghiệp trong thời hạn 03 tháng kể từ ngày chấm dứt hợp đồng lao động, hợp đồng làm việc hoặc chấm dứt làm việc.\nd) Trong thời hạn 10 ngày làm việc kể từ ngày nộp đủ hồ sơ hưởng trợ cấp thất nghiệp mà người lao động không thuộc một trong các trường hợp có việc làm và thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc theo quy định tại Luật Bảo hiểm xã hội hoặc thực hiện nghĩa vụ quân sự, nghĩa vụ tham gia Công an nhân dân, dân quân thường trực hoặc đi học tập có thời hạn trên 12 tháng hoặc chấp hành quyết định áp dụng biện pháp đưa vào cơ sở giáo dục bắt buộc, cơ sở cai nghiện bắt buộc hoặc bị tạm giam, chấp hành hình phạt tù hoặc ra nước ngoài định cư hoặc chết.\n2. Chính phủ quy định chi tiết Điều này.",
+   "sha256": "95bc71601b898e88ffcf6858811c1f63296ffcc2966506903338ae21d947a443"
+  }
+ ]
+}

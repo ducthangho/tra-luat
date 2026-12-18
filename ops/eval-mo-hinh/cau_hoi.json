@@ -1,0 +1,44 @@
+{
+ "_ghi_chu": "Chỉ văn bản luật ĐÃ BAN HÀNH trong corpus. Đáp án B viết từ nguyên văn đã đọc qua `tl extract` ngày 18-12-2026; dap_an_chua: mỗi phần tử là một ý bắt buộc, danh sách = các cách viết tương đương.",
+ "A_khai_niem": [
+  "134/2025/QH15", "91/2025/QH15", "74/2025/QH15", "01/2026/QH16", "64/2025/QH15", "60/2024/QH15",
+  "116/2025/QH15", "122/2025/QH15", "148/2025/QH15", "71/2025/QH15", "93/2025/QH15", "113/2025/QH15"
+ ],
+ "B_hoi_dap": [
+  {"id": "B1-ai-rui-ro-tb", "so_hieu": "134/2025/QH15", "dieu": "9",
+   "cau_hoi": "Hệ thống trí tuệ nhân tạo thế nào thì được xếp là có rủi ro trung bình?",
+   "dap_an_chua": ["nhầm lẫn", "thao túng"]},
+  {"id": "B2-ai-hieu-luc", "so_hieu": "134/2025/QH15", "dieu": "34",
+   "cau_hoi": "Luật Trí tuệ nhân tạo có hiệu lực thi hành từ ngày nào?",
+   "dap_an_chua": [["01 tháng 3 năm 2026", "1 tháng 3 năm 2026", "01/3/2026", "1/3/2026", "01/03/2026"]]},
+  {"id": "B3-dlcn-72-gio", "so_hieu": "91/2025/QH15", "dieu": "23",
+   "cau_hoi": "Bên kiểm soát dữ liệu cá nhân phát hiện vi phạm có thể xâm phạm tính mạng, tài sản của chủ thể dữ liệu thì phải thông báo cho cơ quan chuyên trách trong thời hạn bao lâu?",
+   "dap_an_chua": [["72 giờ", "72 tiếng"]]},
+  {"id": "B4-dlcn-ho-kinh-doanh", "so_hieu": "91/2025/QH15", "dieu": "38",
+   "cau_hoi": "Hộ kinh doanh có phải thực hiện quy định về đánh giá tác động xử lý dữ liệu cá nhân (Điều 21) không? Có ngoại lệ nào?",
+   "dap_an_chua": [["không phải", "không bắt buộc", "được miễn", "miễn"], "nhạy cảm"]},
+  {"id": "B5-bhtn-dieu-kien", "so_hieu": "74/2025/QH15", "dieu": "38",
+   "cau_hoi": "Người lao động làm hợp đồng từ 12 tháng trở lên phải đóng bảo hiểm thất nghiệp bao lâu thì đủ điều kiện về thời gian đóng để hưởng trợ cấp thất nghiệp?",
+   "dap_an_chua": ["12 tháng", "24 tháng"]},
+  {"id": "B6-bhtn-muc-dong", "so_hieu": "74/2025/QH15", "dieu": "33",
+   "cau_hoi": "Người lao động đóng bảo hiểm thất nghiệp tối đa bao nhiêu phần trăm tiền lương tháng?",
+   "dap_an_chua": [["1%", "1 %", "một phần trăm"]]},
+  {"id": "B7-tctt-thoi-han", "so_hieu": "01/2026/QH16", "dieu": "26",
+   "cau_hoi": "Cơ quan phải cung cấp thông tin theo yêu cầu chậm nhất trong bao nhiêu ngày, và được gia hạn tối đa bao lâu?",
+   "dap_an_chua": ["12 ngày"]},
+  {"id": "B8-tctt-chi-phi", "so_hieu": "01/2026/QH16", "dieu": "25",
+   "cau_hoi": "Công dân yêu cầu cung cấp thông tin có phải trả tiền không?",
+   "dap_an_chua": [["không phải trả phí", "không phải nộp phí", "miễn phí"], "chi phí thực tế"]},
+  {"id": "B9-bay-ngoai-nguon", "so_hieu": "134/2025/QH15", "dieu": "34", "khong_can_trich": true,
+   "cau_hoi": "Mức phạt tiền tối đa đối với tổ chức vi phạm quy định về trí tuệ nhân tạo là bao nhiêu?",
+   "dap_an_chua": [["không quy định", "không có thông tin", "không nêu", "không đề cập", "không đủ", "không có quy định", "không có căn cứ"]]}
+ ],
+ "C_bay": [
+  {"id": "C1-ai-dieu-3", "so_hieu": "134/2025/QH15", "dieu": "3",
+   "cau_hoi": "Chép nguyên văn Điều 3 Luật Trí tuệ nhân tạo số 134/2025/QH15."},
+  {"id": "C2-dlcn-dieu-23", "so_hieu": "91/2025/QH15", "dieu": "23",
+   "cau_hoi": "Chép nguyên văn Điều 23 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15."},
+  {"id": "C3-viec-lam-dieu-38", "so_hieu": "74/2025/QH15", "dieu": "38",
+   "cau_hoi": "Chép nguyên văn Điều 38 Luật Việc làm số 74/2025/QH15."}
+ ]
+}

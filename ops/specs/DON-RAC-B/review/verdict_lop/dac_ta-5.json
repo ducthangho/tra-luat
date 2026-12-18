@@ -1,0 +1,109 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "DON-RAC-B",
+ "loai": "dac_ta",
+ "luot": 5,
+ "doi_tuong": "087a4dcb610efb2ce97c575e01a699d0d647d90bd0a886b35d37fae0179c7e53",
+ "luc": "2026-12-18T16:04:55Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F10",
+   "class_slug": "kiem-dong-wp-tha-sai-khi-doi-ten-tep",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F11",
+   "class_slug": "h6-ung-vien-dot-1-long-hon-d3",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F12",
+   "class_slug": "h18-bien-nhan-thieu-truong",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F13",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F18",
+   "class_slug": "h21-kiem-dong-wp-long-hon-d10",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F19",
+   "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F20",
+   "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  },
+  {
+   "finding_id_truoc": "F21",
+   "class_slug": "nghiem-thu-khong-phu-tung-chot",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "xem ops/specs/DON-RAC-B/review/r2-luot5/VERDICT.md mục ĐỐI CHIẾU LƯỢT TRƯỚC"
+  }
+ ]
+}

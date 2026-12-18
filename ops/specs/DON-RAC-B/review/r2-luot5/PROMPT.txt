@@ -1,0 +1,25 @@
+Bạn là reviewer ĐỘC LẬP, CHỈ ĐỌC, cho đặc tả packet DON-RAC-B r2 (Issue #1509, Mission #1506) của kho tra-luat. Đây là lượt review đặc tả THỨ 5 của packet này.
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-b-l5, đã checkout đúng commit a88a9fd3a7385a925f30a55fc13f5af293fc49c9. KHÔNG tạo, sửa hay xoá tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-b-l5. Mọi tệp bạn viết (script, kho giả, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-b-l5.
+Remote 'origin' là gương bare offline của các nhánh máy chủ GitHub 18-12-2026 kèm mọi tag; 'git ls-remote' và 'python ops/lease_publish.py ai-dang-giu <đường dẫn>' chạy được. Không có mạng tới GitHub.
+
+Đối tượng: ops/specs/wp1509-r2.md. Luật nguồn: 'git show origin/ops/wp1507-r2-spec:ops/specs/wp1507-r2.md' §3 D1–D13.
+Lượt trước: lượt 4 (Antigravity, trên 0f83192194da022d0c58862ee07ed74e44650388) verdict ở /tmp/claude-0/s/998420149264/scratchpad/B-VERDICT-l4.md; bản ghi chuẩn theo lớp của lượt 4 ở /tmp/claude-0/s/998420149264/scratchpad/B-dac_ta-4.json
+(phiên điều phối xếp F19 vào lớp ban-sao-luu-khong-phuc-hoi-du, F20 vào chay-kho-khong-co-bien-ghi-ro, F21 vào nghiem-thu-khong-phu-tung-chot; dùng đúng các slug trong tệp JSON ấy).
+Diff từ commit lượt 4: 'git diff 0f83192194da022d0c58862ee07ed74e44650388 HEAD -- ops/specs/wp1509-r2.md'.
+Bốn lớp h21-kiem-dong-wp-long-hon-d10, ban-sao-luu-khong-phuc-hoi-du, chay-kho-khong-co-bien-ghi-ro, nghiem-thu-khong-phu-tung-chot đã xuất hiện ba lần; phiên điều phối đã ghi mục sổ xét lại cách làm.
+Hãy kiểm thật kỹ các lớp ấy (mọi đường gỡ thư mục, mọi đường ghi khi chạy khô, mọi tiêu chí N, phép đo nha_lease theo nghĩa).
+
+Đọc thêm: ops/lease_publish.py (_quet_lease_toan_kho, _phan_loai_lease, _bia_mo_doi_xung), .claude/dev/packet_loop.py (cmd_kiem_dong_wp),
+.claude/dev/ci_dang_ky_test.py (MOI, bang_chung_xanh, chay_moi), ops/land_evidence_nguon_test.py, docs/PROTOCOL_DA_PHIEN.md (§8, §8.2, §12),
+docs/adr/0053, 0060 (M9), 0067, 0068, 0069, .claude/skills/soan-spec/SKILL.md.
+
+Áp ADR-0060 và ADR-0068. Mỗi finding một class_slug ổn định khớp ^[a-z0-9]+(-[a-z0-9]+)*$ (lỗi thuộc lớp cũ thì giữ slug cũ); quét cả lớp trước khi báo; luôn kèm bảng lớp.
+Mức P0 tới P3; approve chỉ khi 0 P0, P1, P2 mở.
+Mục ĐỐI CHIẾU LƯỢT TRƯỚC: xếp TỪNG finding của lượt 4 (F10, F11, F12, F13, F18, F19, F20, F21) vào đúng một nhãn CHƯA VÁ, VÁ HỜ, VÁ SINH LỖI MỚI, ĐÃ VÁ THẬT, kèm bằng chứng TỰ ĐO
+(dựng kho git giả trong /tmp/claude-0/s/998420149264/scratchpad/out-b-l5 khi cần, ví dụ commit gia hạn/rút hạn lease để thử H21, dấu KIEM_DONG_WP_D5_ADR0070 với git log -S để thử H20).
+
+Bắt buộc, mỗi mục kèm lệnh + output thật: (1) đối chiếu H với luật nguồn; (2) tấn công: xoá nhánh còn cần, commit không tra được, đóng nhầm PR, gỡ thư mục mất dữ liệu,
+chạy khô mà ghi, cổng kiem-dong-wp chặn sai hay thả sai; (3) ma trận §6 và N1–N10 có đổi màu được không; (4) L1, L2, L5, L7.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-b-l5/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp (class_slug | mức | finding ids | tóm tắt); mục ĐỐI CHIẾU LƯỢT TRƯỚC;
+từng finding mới: id (đánh tiếp từ F22; mang sang giữ id cũ), class_slug, mức, vị trí, mô tả, bằng chứng, đề xuất sửa; cuối cùng 'Phép đo đã chạy'. Viết tiếng Việt.

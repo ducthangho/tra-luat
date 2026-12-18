@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1719#issuecomment-
 leased_at_utc: '2026-12-18T13:31:00Z'
 heartbeat_at: '2026-12-18T13:31:00Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-19T13:31:00Z'
-lease_expires_at_utc: '2026-12-19T13:31:00Z'
+lease_until: '2026-12-18T16:44:23Z'
+lease_expires_at_utc: '2026-12-18T16:44:23Z'
 access: read-write
 max_run_minutes: 120
 packet_attempt: 1
@@ -70,3 +70,17 @@ write_set:
 effective_write_set:
 - docs/PROTOCOL_DA_PHIEN.md
 - docs/adr/0029-budget-guard-cho-agent.md
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-19T13:31:00Z'
+  han_moi_utc: '2026-12-18T16:44:23Z'
+  chi_thi: >-
+    Duyet merge M7 cua chu kho https://github.com/ducthangho/tra-luat/pull/1772#issuecomment-7846434593 va chi thi
+    'Nha lease G2' cua chu kho trong chat phien dieu phoi (18-12-2026).
+  ly_do: >-
+    Packet WP1719 r2 g2 da MERGE: PR #1772 head cdfe4100cea04b7c43e3f2abecdb642e93d8ffee, merge commit
+    0e9cd05e9ce58e75586f6115bbd7b3ed99787000. Lease khong tu chet khi land.
+  vi_sao_khong_dung_bia_mo: >-
+    Khong co lease ke nhiem (thay_the_cho rong). Rut han theo tien le #1317. Han moi dat SAU luc push de luot dang lease
+    con thay lease song.
+  nguoi_rut: 'phien Claude dieu phoi WP1719 r2 (session_015GtxrbKokKZihcnZNfCqB1), theo chi thi chu kho'
+  nghiem_thu: 'ai-dang-giu hai tep write set sau 2026-12-18T16:44:23Z phai khong con wp1719-r2-g2-claude la nguoi giu.'

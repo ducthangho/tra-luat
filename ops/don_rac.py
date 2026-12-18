@@ -1,0 +1,780 @@
+#!/usr/bin/env python3
+"""Công cụ dọn rác sau land — `ADR-0070` (đặc tả `ops/specs/wp1509-r2.md`, DON-RAC-B).
+
+Ba lệnh: `nhanh` (đợt 1, đợt 2, lịch), `pr`, `may`. Mặc định CHẠY KHÔ: chỉ được ghi tệp biên nhận và kho gương bare
+do chính công cụ tạo (nhận diện bằng `don-rac-guong.json`). Mọi ghi khác chỉ có ở `--ap-dung`. Chạy khô không thử
+sao lưu (H14, H16): mục `thu_muc` ghi `se_lam` với ghi chú "sao lưu chưa thử", nên kết luận khô có thể khác
+`--ap-dung` đúng ở lỗi sao lưu.
+
+Mã thoát (H19): 0 xong (kể cả có mục `giu`) · 2 sai đối số · 3 không đo được ở mức toàn cục, không làm gì ·
+4 có mục `loi`.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DAU_GUONG = "don-rac-guong.json"
+TRAN_CHUA_THEO_DOI = 30 * 1024 * 1024          # D8.lon
+TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, không có cờ đổi
+GIU_SAO_LUU = timedelta(days=90)                 # H17
+RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
+RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
+TRANG_THAI = ("se_lam", "da_lam", "giu", "khong_do_duoc", "loi", "chuyen_lich")
+
+
+class Dung(Exception):
+    """Dừng toàn cục với mã thoát `ma` (2 hay 3) — không làm gì thêm."""
+
+    def __init__(self, ma: int, ly_do: str):
+        super().__init__(ly_do)
+        self.ma, self.ly_do = ma, ly_do
+
+
+def _utf8() -> None:
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
+def chay(cmd, cwd=None, nhap=None, env=None):
+    r = subprocess.run([str(x) for x in cmd], cwd=None if cwd is None else str(cwd), input=nhap, capture_output=True,
+                       env=env)
+    return r.returncode, r.stdout, r.stderr
+
+
+def git(kho, *a, nhap=None):
+    return chay(["git", "-C", kho, *a], nhap=nhap)
+
+
+def git_ra(kho, *a) -> str:
+    rc, o, e = git(kho, *a)
+    if rc != 0:
+        raise Dung(3, f"git {' '.join(map(str, a))} rc={rc}: {e.decode('utf-8', 'replace').strip()}")
+    return o.decode("utf-8", "replace")
+
+
+def gh(duong, phuong_thuc="GET", truong=None):
+    """`gh api` — trả JSON; lỗi (gồm 403/429 giới hạn tỷ lệ) ném `Dung(3)`."""
+    cmd = ["gh", "api", "-X", phuong_thuc, duong]
+    for k, v in (truong or {}).items():
+        cmd += ["-f", f"{k}={v}"]
+    try:
+        rc, o, e = chay(cmd)
+    except OSError as ex:
+        raise Dung(3, f"gh không chạy được: {ex}") from None
+    if rc != 0:
+        raise Dung(3, f"gh api {phuong_thuc} {duong} rc={rc}: {e.decode('utf-8', 'replace').strip()}")
+    try:
+        return json.loads(o.decode("utf-8") or "null")
+    except ValueError as ex:
+        raise Dung(3, f"gh api {duong}: JSON hỏng: {ex}") from None
+
+
+def gh_trang(duong):
+    """Phân trang `per_page=100&page=N` tới trang dưới 100 mục (không dùng `--paginate`)."""
+    tat_ca, trang = [], 1
+    noi = "&" if "?" in duong else "?"
+    while True:
+        muc = gh(f"{duong}{noi}per_page=100&page={trang}")
+        if not isinstance(muc, list):
+            raise Dung(3, f"gh api {duong}: trang {trang} không phải danh sách")
+        tat_ca += muc
+        if len(muc) < 100:
+            return tat_ca
+        trang += 1
+
+
+def nap_lease_publish():
+    spec = importlib.util.spec_from_file_location("lease_publish_cho_don_rac", HERE / "lease_publish.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class BienNhan:
+    def __init__(self, a):
+        self.d = {"schema": "don_rac.v1", "packet": a.packet, "dot": getattr(a, "dot", None),
+                  "luc_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "lenh": a.lenh,
+                  "che_do": "ap_dung" if a.ap_dung else "chay_kho", "ban_ghi_m8": a.ban_ghi_m8,
+                  "nha_lease": getattr(a, "nha_lease", None), "muc": []}
+        self.ap_dung = a.ap_dung
+
+    def them(self, loai, dich, trang_thai, sha=None, ma=None, ban_va=None, ghi_chu=""):
+        if not self.ap_dung and trang_thai not in ("se_lam", "giu", "khong_do_duoc"):
+            raise AssertionError(f"chạy khô không được ghi trạng thái {trang_thai}")
+        self.d["muc"].append({"loai": loai, "dich": str(dich), "sha": sha, "trang_thai": trang_thai, "ma": ma,
+                              "ban_va": None if ban_va is None else str(ban_va), "ghi_chu": ghi_chu})
+
+    def lam(self):
+        return "da_lam" if self.ap_dung else "se_lam"
+
+    def co_loi(self):
+        return any(m["trang_thai"] == "loi" for m in self.d["muc"])
+
+
+# ---------------------------------------------------------------- tiền đo (H1–H3)
+
+def dung_guong(a) -> Path:
+    """H1: gương bare do công cụ quản lý; fetch có prune; so TẬP cặp (tên, SHA) với `ls-remote --heads`."""
+    g = Path(a.guong)
+    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():
+        raise Dung(2, f"--guong {g} không rỗng và không có {DAU_GUONG}: không phải gương của công cụ")
+    if not (g / DAU_GUONG).is_file():
+        g.mkdir(parents=True, exist_ok=True)
+        git_ra(g, "init", "-q", "--bare")
+        (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+    git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+    may_chu = set()
+    for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
+        sha, ref = dong.split("\t", 1)
+        may_chu.add((ref.removeprefix("refs/heads/"), sha))
+    cuc_bo = set()
+    for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
+        ten, sha = dong.rsplit(" ", 1)
+        cuc_bo.add((ten, sha))
+    if may_chu != cuc_bo:
+        raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
+    return g
+
+
+class TienDo:
+    """Trạng thái đọc một lần: nhánh, tag, PR mở, nhánh mặc định, lease (H1–H3)."""
+
+    def __init__(self, a, can_lease=True):
+        self.a = a
+        self.g = dung_guong(a)
+        info = gh(f"repos/{a.repo}")
+        self.mac_dinh = info.get("default_branch") if isinstance(info, dict) else None
+        if not self.mac_dinh:
+            raise Dung(3, "không đọc được nhánh mặc định")
+        self.pr_mo = gh_trang(f"repos/{a.repo}/pulls?state=open")
+        self.nhanh = dict(self._ref("refs/heads"))
+        self.tag = {}
+        for ten, _ in self._ref("refs/tags"):
+            self.tag[ten] = git_ra(self.g, "rev-parse", f"refs/tags/{ten}^{{commit}}").strip()
+        self.lp = self.lease = None
+        self.lease_theo_cap = {}
+        if can_lease:
+            self.lp = nap_lease_publish()
+            try:
+                self.lease = self.lp._quet_lease_toan_kho(self.g, doi_chieu_ref=False)
+            except self.lp.Chan as e:
+                raise Dung(3, f"quét lease: {e.thong_diep}") from None
+            for w in self.lease:
+                self.lease_theo_cap[(w["blob"], w["path"])] = w
+        self._tep_lease = {}
+
+    def _ref(self, tien_to):
+        out = git_ra(self.g, "for-each-ref", "--format=%(refname) %(objectname)", tien_to)
+        return [(r.removeprefix(tien_to + "/"), s) for r, s in (d.rsplit(" ", 1) for d in out.splitlines())]
+
+    def nam_tron(self, sha) -> bool:
+        return git_ra(self.g, "rev-list", "--count", f"refs/heads/{self.mac_dinh}..{sha}").strip() == "0"
+
+    def tep_lease_tren(self, nhanh):
+        """(blob, path) của mọi tệp lease trên RIÊNG nhánh này (không dùng trường `ref` của kết quả quét)."""
+        if nhanh not in self._tep_lease:
+            out = git_ra(self.g, "ls-tree", "-r", f"refs/heads/{nhanh}", "--", "ops/leases")
+            ds = []
+            for dong in out.splitlines():
+                meta, duong = dong.split("\t", 1)
+                _, loai, blob = meta.split()
+                if loai == "blob" and duong.endswith((".yaml", ".yml")):
+                    ds.append((blob, duong))
+            self._tep_lease[nhanh] = ds
+        return self._tep_lease[nhanh]
+
+    def con_giu(self, w):
+        """None: không giữ · 'giu' · 'khong_do_duoc' (bảng ba trạng thái của `_bia_mo_doi_xung`)."""
+        try:
+            if self.lp._phan_loai_lease(w["lease"]) != "CÒN_HẠN":
+                return None
+        except self.lp.Chan:
+            return "khong_do_duoc"
+        bia = self.lp._bia_mo_doi_xung(w["lease"], self.lease)
+        if bia is True:
+            return None
+        return "khong_do_duoc" if bia is False else "giu"
+
+    def nhanh_packet(self, n):
+        """H4: `branch:` của lease có `packet_issue == N` cộng nhánh chứa tệp lease ấy (đo riêng từng nhánh)."""
+        cua_n = [w for w in self.lease if type(w["lease"].get("packet_issue")) is int and w["lease"]["packet_issue"] == n]
+        if not cua_n:
+            raise Dung(3, f"không đọc được lease nào của packet {n}")
+        ten = {w["lease"]["branch"] for w in cua_n if isinstance(w["lease"].get("branch"), str)}
+        cap = {(w["blob"], w["path"]) for w in cua_n}
+        ten |= {nh for nh in self.nhanh if cap & set(self.tep_lease_tren(nh))}
+        return {t for t in ten if t in self.nhanh}
+
+    def pr_cua_packet(self, ds_pr, nhanh_n):
+        return [p for p in ds_pr if (p.get("head") or {}).get("ref") in nhanh_n
+                and ((p.get("head") or {}).get("repo") or {}).get("full_name") == self.a.repo]
+
+
+def chung_minh_land(td, n, x, nhanh_n):
+    """H5: X merged · base là nhánh mặc định · merge commit trên first-parent · X là PR của packet N."""
+    p = gh(f"repos/{td.a.repo}/pulls/{x}")
+    if not (isinstance(p, dict) and p.get("merged") is True):
+        raise Dung(3, f"--land-pr {x}: chưa merge")
+    if (p.get("base") or {}).get("ref") != td.mac_dinh:
+        raise Dung(3, f"--land-pr {x}: base không phải {td.mac_dinh}")
+    mc = p.get("merge_commit_sha") or ""
+    if mc not in git_ra(td.g, "rev-list", "--first-parent", f"refs/heads/{td.mac_dinh}").split():
+        raise Dung(3, f"--land-pr {x}: merge commit không nằm trên first-parent {td.mac_dinh}")
+    if not td.pr_cua_packet([p], nhanh_n):
+        raise Dung(3, f"--land-pr {x}: không phải PR của packet {n}")
+    return p
+
+
+# ---------------------------------------------------------------- lệnh nhanh (H6–H9)
+
+def dan_url(td, ten):
+    """D5.8: True nếu có chỗ dẫn hiện vật bằng URL theo TÊN nhánh; lỗi ném Dung(3) để người gọi ghi khong_do_duoc."""
+    mau = (f"/blob/{ten}/", f"/tree/{ten}/")
+    rc, o, _ = git(td.g, "grep", "-F", "-l", "-e", mau[0], "-e", mau[1], f"refs/heads/{td.mac_dinh}")
+    if rc == 0 and o.strip():
+        return True
+    if rc not in (0, 1):
+        raise Dung(3, "git grep lỗi")
+    for loai in ("issue", "pull-request"):
+        q = urllib.parse.quote(f'repo:{td.a.repo} is:{loai} "{ten}"', safe="")
+        kq = gh(f"search/issues?q={q}&per_page=100")
+        for it in (kq or {}).get("items", []):
+            if any(m in (it.get("body") or "") for m in mau):
+                return True
+            for c in gh_trang(f"repos/{td.a.repo}/issues/{it['number']}/comments"):
+                if any(m in (c.get("body") or "") for m in mau):
+                    return True
+    return False
+
+
+def xet_xoa(td, ten, sha, dot, tag_gia):
+    """Trả (ma, trang_thai) của điều D5 đầu tiên giữ nhánh, hay (None, None) nếu xoá được."""
+    nam_tron = td.nam_tron(sha)
+    co_tag = any(s == sha for t, s in {**td.tag, **tag_gia}.items() if t.lower().startswith("luu-tru/"))
+    if not (nam_tron or (dot != 1 and co_tag)):
+        return "D5.1", "giu"
+    if ten == td.mac_dinh or ten.lower().startswith("luu-tru/"):
+        return "D5.2", "giu"
+    for p in td.pr_mo:
+        if ten in ((p.get("head") or {}).get("ref"), (p.get("base") or {}).get("ref")):
+            return "D5.3", "giu"
+    tren = set(td.tep_lease_tren(ten))
+    for cap in tren:
+        if cap not in td.lease_theo_cap:
+            return "D5.4", "khong_do_duoc"
+    lien_quan = [w for w in td.lease if w["lease"].get("branch") == ten or (w["blob"], w["path"]) in tren]
+    for w in lien_quan:
+        kq = td.con_giu(w)
+        if kq:
+            return "D5.4", kq
+    for blob, duong in tren:
+        w = td.lease_theo_cap[(blob, duong)]
+        try:
+            het = td.lp._phan_loai_lease(w["lease"]) != "CÒN_HẠN"
+        except td.lp.Chan:
+            return "D5.7", "khong_do_duoc"
+        if het:
+            continue
+        rc, o, _ = git(td.g, "rev-parse", f"refs/heads/{td.mac_dinh}:{duong}")
+        if rc != 0 or o.decode().strip() != blob:
+            return "D5.7", "giu"
+    try:
+        if dan_url(td, ten):
+            return "D5.8", "giu"
+    except Dung:
+        return "D5.8", "khong_do_duoc"
+    return None, None
+
+
+def lenh_nhanh(a, bn):
+    td = TienDo(a)
+    if a.packet is not None:
+        nhanh_n = td.nhanh_packet(a.packet)
+        if a.dot == 1:
+            ung_vien = [t for t in nhanh_n if not t.startswith("ops/") and not td.tep_lease_tren(t)]
+        else:
+            ung_vien = list(nhanh_n)
+    else:
+        ung_vien = [t for t in td.nhanh if t != td.mac_dinh]
+    for ten in sorted(ung_vien):
+        sha = td.nhanh[ten]
+        tag_gia = {}
+        if a.dot != 1 and not td.nam_tron(sha) and not ten.lower().startswith("luu-tru/") and ten != td.mac_dinh:
+            tt = f"luu-tru/{ten}"
+            da_co = any(s == sha for t, s in td.tag.items() if t.lower().startswith("luu-tru/"))
+            if tt in td.tag and td.tag[tt] != sha:
+                bn.them("nhanh", ten, "giu", sha, "D4.tag_trung", ghi_chu=f"tag {tt} đã có, trỏ {td.tag[tt]}")
+                continue
+            if tt not in td.tag and not da_co:
+                if a.ap_dung:
+                    rc, _, e = git(td.g, "push", a.remote, f"{sha}:refs/tags/{tt}")
+                    rc2, o, _ = git(".", "ls-remote", "--tags", a.remote, f"refs/tags/{tt}")
+                    if rc != 0 or rc2 != 0 or not o.decode().startswith(sha):
+                        bn.them("tag", tt, "loi", sha, ghi_chu=e.decode("utf-8", "replace").strip()[:300])
+                        continue
+                    td.tag[tt] = sha
+                    bn.them("tag", tt, "da_lam", sha)
+                else:
+                    tag_gia[tt] = sha
+                    bn.them("tag", tt, "se_lam", sha)
+        ma, tt_giu = xet_xoa(td, ten, sha, a.dot, tag_gia)
+        if ma:
+            bn.them("nhanh", ten, tt_giu, sha, ma)
+            continue
+        if not a.ap_dung:
+            bn.them("nhanh", ten, "se_lam", sha)
+            continue
+        rc, _, e = git(td.g, "push", f"--force-with-lease=refs/heads/{ten}:{sha}", a.remote, f":refs/heads/{ten}")
+        rc2, o, e2 = git(".", "ls-remote", "--heads", a.remote, f"refs/heads/{ten}")
+        con = o.decode().split()
+        if rc2 != 0:
+            bn.them("nhanh", ten, "loi", sha, ghi_chu=f"đọc lại lỗi: {e2.decode('utf-8', 'replace').strip()[:200]}")
+        elif not con:
+            bn.them("nhanh", ten, "da_lam", sha)
+        elif con[0] != sha:
+            bn.them("nhanh", ten, "loi", sha, ghi_chu=f"cas: nhánh đã đổi sang {con[0]}")
+        else:
+            bn.them("nhanh", ten, "loi", sha, ghi_chu=f"khac: {e.decode('utf-8', 'replace').strip()[:200]}")
+
+
+# ---------------------------------------------------------------- lệnh pr (H10, H11)
+
+def dong_pr(a, bn, td, so, sha, loi_noi):
+    if not a.ap_dung:
+        bn.them("pr", f"#{so}", "se_lam", sha, ghi_chu=loi_noi)
+        return
+    try:
+        gh(f"repos/{a.repo}/issues/{so}/comments", "POST", {"body": loi_noi})
+        gh(f"repos/{a.repo}/pulls/{so}", "PATCH", {"state": "closed"})
+        trang = gh(f"repos/{a.repo}/pulls/{so}")
+    except Dung as e:
+        bn.them("pr", f"#{so}", "loi", sha, ghi_chu=e.ly_do[:300])
+        return
+    bn.them("pr", f"#{so}", "da_lam" if (trang or {}).get("state") == "closed" else "loi", sha, ghi_chu=loi_noi)
+
+
+def lenh_pr(a, bn):
+    td = TienDo(a)
+    if a.packet is not None:
+        nhanh_n = td.nhanh_packet(a.packet)
+        chung_minh_land(td, a.packet, a.land_pr, nhanh_n)
+        for p in td.pr_cua_packet(td.pr_mo, nhanh_n):
+            if p.get("number") != a.land_pr:
+                dong_pr(a, bn, td, p["number"], p["head"].get("sha"), f"Thay bởi #{a.land_pr} (đã land) — ADR-0070 D7.")
+        return
+    for p in td.pr_mo:
+        h = p.get("head") or {}
+        ref, sha = h.get("ref"), h.get("sha")
+        if (h.get("repo") or {}).get("full_name") != a.repo or td.nhanh.get(ref) != sha:
+            bn.them("pr", f"#{p.get('number')}", "khong_do_duoc", sha, ghi_chu="fork hay head.sha lệch gương")
+            continue
+        if td.nam_tron(sha):
+            dong_pr(a, bn, td, p["number"], sha, f"Mọi commit của head đã nằm trong {td.mac_dinh} — ADR-0070 D7.")
+
+
+# ---------------------------------------------------------------- lệnh may (H12–H17)
+
+def doc_giu(a):
+    """None: không có danh sách · set: các mục · 'hong': truyền mà không đọc được (giữ MỌI ứng viên)."""
+    if a.giu is None:
+        return None
+    try:
+        return {d.strip() for d in Path(a.giu).read_text(encoding="utf-8").splitlines() if d.strip()}
+    except (OSError, UnicodeDecodeError):
+        return "hong"
+
+
+def tep_trong(goc: Path):
+    for p in sorted(goc.rglob("*")):
+        if ".git" in p.relative_to(goc).parts[:1]:
+            continue
+        if p.is_file() or p.is_symlink():
+            yield p
+
+
+def con_moi(goc: Path) -> bool:
+    nguong = datetime.now(timezone.utc).timestamp() - TUOI_GIU.total_seconds()
+    return any(p.lstat().st_mtime > nguong for p in tep_trong(goc))
+
+
+def chua_theo_doi(cay: Path):
+    rc, o, _ = git(cay, "ls-files", "--others", "-z")     # không `--exclude-standard`: GỒM tệp bị bỏ qua
+    if rc != 0:
+        raise Dung(3, "git ls-files lỗi")
+    return [x for x in o.decode("utf-8", "replace").split("\0") if x]
+
+
+def tong_kich_thuoc(goc: Path, ds) -> int:
+    return sum((goc / x).lstat().st_size for x in ds)
+
+
+def neo_may_chu(td, cay: Path, la_worktree: bool, nhanh_wt) -> bool:
+    """D8.neo: mọi commit có trong gương và đã thuộc ref máy chủ. Clone: HEAD và MỌI ref cục bộ (gồm refs/stash, tag
+    cục bộ, remote-tracking). Worktree liên kết dùng chung ref với kho chính, nên chỉ HEAD và nhánh nó đang checkout."""
+    if la_worktree:
+        shas = {git_ra(cay, "rev-parse", "HEAD").strip()}
+        if nhanh_wt:
+            shas.add(git_ra(cay, "rev-parse", f"refs/heads/{nhanh_wt}").strip())
+    else:
+        out = git_ra(cay, "for-each-ref", "--format=%(objectname)", "refs")
+        shas = set(out.split()) | {git_ra(cay, "rev-parse", "HEAD").strip()}
+    for s in shas:
+        rc, o, _ = git(cay, "cat-file", "-t", s)
+        if rc != 0:
+            return False
+        if o.decode().strip() == "tag":
+            s = git_ra(cay, "rev-parse", f"{s}^{{commit}}").strip()
+        if git(td.g, "cat-file", "-e", f"{s}^{{commit}}")[0] != 0:
+            return False
+        if git_ra(td.g, "rev-list", "--count", s, "--not", "--all").strip() != "0":
+            return False
+    return True
+
+
+def so_cay(goc: Path, ban: Path) -> bool:
+    """So nội dung và kiểu từng tệp (trừ `.git`) giữa thư mục gốc và bản dựng lại từ sao lưu."""
+    a = {p.relative_to(goc).as_posix(): p for p in tep_trong(goc)}
+    b = {p.relative_to(ban).as_posix(): p for p in tep_trong(ban)}
+    if set(a) != set(b):
+        return False
+    for k, p in a.items():
+        q = b[k]
+        if p.is_symlink() != q.is_symlink():
+            return False
+        if p.is_symlink():
+            if os.readlink(p) != os.readlink(q):
+                return False
+        elif p.read_bytes() != q.read_bytes():
+            return False
+    return True
+
+
+def ghi_manifest(thu: Path):
+    m = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(thu.iterdir()) if p.is_file()}
+    (thu / "manifest.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+
+
+def thu_muc_sao_luu(a, ten) -> Path:
+    goc = Path(a.sao_luu) / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+    d = goc / ten
+    d.mkdir(parents=True)
+    return goc, d
+
+
+def _giai(t, dich):
+    try:
+        t.extractall(dich, filter="tar")
+    except TypeError:                     # Python cũ không có `filter`
+        t.extractall(dich)
+
+
+def sao_luu_git(a, cay: Path):
+    """H14: status, diff (không lọc), danh sách và gói tệp chưa theo dõi (gồm bị bỏ qua), manifest; đọc lại so nội dung."""
+    goc, d = thu_muc_sao_luu(a, cay.name)
+    (d / "status.txt").write_bytes(git(cay, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored")[1])
+    rc, diff, e = git(cay, "diff", "--binary", "HEAD")
+    if rc != 0:
+        raise OSError(f"git diff lỗi: {e!r}")
+    (d / "diff.patch").write_bytes(diff)
+    ds = chua_theo_doi(cay)
+    (d / "untracked.lst").write_text("\n".join(ds) + ("\n" if ds else ""), encoding="utf-8")
+    with tarfile.open(d / "untracked.tar.gz", "w:gz") as t:
+        for x in ds:
+            t.add(cay / x, arcname=x, recursive=False)
+    ghi_manifest(d)
+    with tempfile.TemporaryDirectory(prefix="don-rac-doc-lai-") as tam:
+        tam = Path(tam)
+        rc, arc, _ = git(cay, "archive", "--format=tar", "HEAD")
+        if rc != 0:
+            raise OSError("git archive lỗi")
+        with tarfile.open(fileobj=io.BytesIO(arc)) as t:
+            _giai(t, tam)
+        if diff:
+            env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(tam.parent))
+            rc, _, e = chay(["git", "apply", "--binary", str(d / "diff.patch")], cwd=tam, env=env)
+            if rc != 0:
+                raise OSError(f"áp diff.patch lỗi: {e.decode('utf-8', 'replace')[:200]}")
+        with tarfile.open(d / "untracked.tar.gz") as t:
+            _giai(t, tam)
+        if not so_cay(cay, tam):
+            raise OSError("bản dựng lại từ sao lưu lệch thư mục gốc")
+    return goc
+
+
+def sao_luu_thuong(a, thu: Path):
+    """H16: gói nguyên thư mục không `.git`; đọc lại so sha256 từng tệp."""
+    goc, d = thu_muc_sao_luu(a, thu.name)
+    with tarfile.open(d / "thu_muc.tar.gz", "w:gz") as t:
+        for p in tep_trong(thu):
+            t.add(p, arcname=p.relative_to(thu).as_posix(), recursive=False)
+    ghi_manifest(d)
+    with tempfile.TemporaryDirectory(prefix="don-rac-doc-lai-") as tam:
+        with tarfile.open(d / "thu_muc.tar.gz") as t:
+            _giai(t, tam)
+        if not so_cay(thu, Path(tam)):
+            raise OSError("gói thư mục đọc lại lệch")
+    return goc
+
+
+def lenh_may(a, bn):
+    td = TienDo(a, can_lease=a.packet is not None)
+    kho = Path(a.kho).resolve()
+    nhanh_n = td.nhanh_packet(a.packet) if a.packet is not None else None
+    sao_luu = Path(a.sao_luu).resolve()
+    goc_clone = [Path(x).resolve() for x in (a.goc_clone or [kho / "work"])]
+    wt = {}
+    cur = None
+    for dong in git_ra(kho, "worktree", "list", "--porcelain").splitlines():
+        if dong.startswith("worktree "):
+            cur = Path(dong[9:]).resolve()
+            wt[cur] = None
+        elif dong.startswith("branch ") and cur is not None:
+            wt[cur] = dong[7:].removeprefix("refs/heads/")
+    ung = [(p, "worktree") for p in wt if p != kho]
+    for g in goc_clone:
+        if g.is_dir():
+            ung += [(p.resolve(), "clone" if (p / ".git").exists() else "thuong") for p in sorted(g.iterdir())
+                    if p.is_dir() and p.resolve() not in wt]
+    for p, _ in ung:
+        if sao_luu == p or p in sao_luu.parents:
+            raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")
+    giu = doc_giu(a)
+    for p, loai in ung:
+        if loai == "thuong":
+            xu_ly_thuong(a, bn, td, p, giu)
+        else:
+            xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
+    xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n)
+    xu_ly_sao_luu_cu(a, bn, sao_luu)
+
+
+def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=()):
+    if giu is None:
+        return None
+    if giu == "hong":
+        return "khong_do_duoc"
+    return "giu" if ({str(p)} | set(ten_nhanh) | set(shas)) & giu else None
+
+
+def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+    head = git_ra(p, "rev-parse", "HEAD").strip()
+    nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split()
+    if nhanh_n is not None:
+        cua = (wt.get(p) in nhanh_n) or bool(set(nhanh_cb) & nhanh_n) or head in {td.nhanh[t] for t in nhanh_n}
+        if not cua:
+            return
+    if "/.claude/worktrees/" in p.as_posix() + "/":
+        bn.them("thu_muc", p, "giu", head, "D8.app")
+        return
+    kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head])
+    if kq:
+        bn.them("thu_muc", p, kq, head, "D8.giu")
+        return
+    if not neo_may_chu(td, p, loai == "worktree", wt.get(p)):
+        bn.them("thu_muc", p, "giu", head, "D8.neo")
+        return
+    if con_moi(p):
+        bn.them("thu_muc", p, "giu", head, "D8.tuoi")
+        return
+    ds = chua_theo_doi(p)
+    if tong_kich_thuoc(p, ds) > TRAN_CHUA_THEO_DOI:
+        bn.them("thu_muc", p, "chuyen_lich" if a.ap_dung else "giu", head, "D8.lon")
+        return
+    ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
+    if not a.ap_dung:
+        bn.them("thu_muc", p, "se_lam", head, ghi_chu="sao lưu chưa thử" if ban else "")
+        return
+    ban_va = None
+    try:
+        if ban:
+            ban_va = sao_luu_git(a, p)
+        if loai == "worktree":
+            rc, _, e = git(kho, "worktree", "remove", "--force", p)
+            if rc != 0:
+                raise OSError(e.decode("utf-8", "replace")[:200])
+        else:
+            shutil.rmtree(p)
+    except OSError as ex:
+        bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+        return
+    bn.them("thu_muc", p, "da_lam", head, ban_va=ban_va)
+
+
+def xu_ly_thuong(a, bn, td, p, giu):
+    dau = p / ".don-rac.json"
+    try:
+        d = json.loads(dau.read_text(encoding="utf-8"))
+        ok = isinstance(d, dict) and set(d) == {"packet_issue"} and type(d["packet_issue"]) is int
+    except (OSError, ValueError):
+        ok = False
+    if not ok:
+        bn.them("thu_muc", p, "khong_do_duoc" if dau.exists() else "giu", ma="D8.dau")
+        return
+    if a.packet is not None and d["packet_issue"] != a.packet:
+        return
+    try:
+        dong = (gh(f"repos/{a.repo}/issues/{d['packet_issue']}") or {}).get("state") == "closed"
+    except Dung:
+        bn.them("thu_muc", p, "khong_do_duoc", ma="D8.dau", ghi_chu="không đọc được trạng thái Issue")
+        return
+    if not dong:
+        bn.them("thu_muc", p, "giu", ma="D8.dau", ghi_chu="Issue chưa đóng")
+        return
+    kq = _giu_theo_danh_sach(giu, p)
+    if kq:
+        bn.them("thu_muc", p, kq, ma="D8.giu")
+        return
+    if con_moi(p):
+        bn.them("thu_muc", p, "giu", ma="D8.tuoi")
+        return
+    if sum(x.lstat().st_size for x in tep_trong(p)) > TRAN_CHUA_THEO_DOI:
+        bn.them("thu_muc", p, "chuyen_lich" if a.ap_dung else "giu", ma="D8.lon")
+        return
+    if not a.ap_dung:
+        bn.them("thu_muc", p, "se_lam", ghi_chu="sao lưu chưa thử")
+        return
+    ban_va = None
+    try:
+        ban_va = sao_luu_thuong(a, p)
+        shutil.rmtree(p)
+    except OSError as ex:
+        bn.them("thu_muc", p, "loi", ban_va=ban_va, ghi_chu=str(ex)[:300])
+        return
+    bn.them("thu_muc", p, "da_lam", ban_va=ban_va)
+
+
+def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
+    """H15: nhánh cục bộ nằm trọn trong origin/<mặc định>, không gắn worktree, không trong danh sách giữ."""
+    gan = {v for v in wt.values() if v}
+    out = git_ra(kho, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads")
+    for dong in out.splitlines():
+        ten, sha = dong.rsplit(" ", 1)
+        if ten in gan or ten == td.mac_dinh or (nhanh_n is not None and ten not in nhanh_n):
+            continue
+        if _giu_theo_danh_sach(giu, Path("/\0"), [ten], [sha]):
+            continue
+        rc, o, _ = git(kho, "rev-list", "--count", f"origin/{td.mac_dinh}..{sha}")
+        if rc != 0 or o.decode().strip() != "0":
+            continue
+        if not a.ap_dung:
+            bn.them("nhanh_cuc_bo", ten, "se_lam", sha)
+            continue
+        rc, _, e = git(kho, "update-ref", "-d", f"refs/heads/{ten}", sha)
+        bn.them("nhanh_cuc_bo", ten, "da_lam" if rc == 0 else "loi", sha, ghi_chu="" if rc == 0 else e.decode()[:200])
+    if a.ap_dung:
+        git(kho, "worktree", "prune")
+
+
+def xu_ly_sao_luu_cu(a, bn, sao_luu: Path):
+    """H17: chỉ thư mục tên đúng dạng, có manifest.json, cũ hơn 90 ngày theo tên."""
+    if not sao_luu.is_dir():
+        return
+    bay_gio = datetime.now(timezone.utc)
+    for p in sorted(sao_luu.iterdir()):
+        m = RE_SAO_LUU.match(p.name)
+        if not (m and p.is_dir() and any(p.glob("*/manifest.json"))):
+            continue
+        luc = datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        if bay_gio - luc <= GIU_SAO_LUU:
+            continue
+        if not a.ap_dung:
+            bn.them("sao_luu_cu", p, "se_lam")
+            continue
+        try:
+            shutil.rmtree(p)
+            bn.them("sao_luu_cu", p, "da_lam")
+        except OSError as ex:
+            bn.them("sao_luu_cu", p, "loi", ghi_chu=str(ex)[:200])
+
+
+# ---------------------------------------------------------------- CLI
+
+def phan_tich(argv):
+    ap = argparse.ArgumentParser(prog="don_rac.py", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="lenh", required=True)
+    for ten in ("nhanh", "pr", "may"):
+        p = sub.add_parser(ten)
+        p.add_argument("--repo", required=True, help="owner/name trên GitHub")
+        p.add_argument("--remote", required=True, help="URL hay đường dẫn remote git")
+        p.add_argument("--guong", required=True, help="thư mục kho gương bare do công cụ quản lý")
+        p.add_argument("--bien-nhan", help="tệp JSON biên nhận (mặc định: stdout)")
+        p.add_argument("--ap-dung", action="store_true", help="làm thật; thiếu cờ này là chạy khô")
+        p.add_argument("--packet", type=int)
+        p.add_argument("--ban-ghi-m8", help="URL comment bản ghi M8 (bắt buộc khi có --packet)")
+        if ten == "nhanh":
+            p.add_argument("--dot", type=int, choices=(1, 2))
+            p.add_argument("--nha-lease", help="SHA40 commit nhả lease (bắt buộc ở đợt 2)")
+        if ten == "pr":
+            p.add_argument("--land-pr", type=int)
+        if ten == "may":
+            p.add_argument("--kho", required=True)
+            p.add_argument("--goc-clone", action="append")
+            p.add_argument("--sao-luu", required=True)
+            p.add_argument("--giu")
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        if e.code in (0, None):
+            raise
+        raise Dung(2, "đối số sai") from None
+    if Path(a.remote).exists():
+        a.remote = str(Path(a.remote).resolve())
+    if a.lenh == "nhanh" and (a.packet is None) != (a.dot is None):
+        raise Dung(2, "--packet và --dot phải đi cùng nhau (lịch: không có cả hai)")
+    if a.lenh == "pr" and (a.packet is None) != (a.land_pr is None):
+        raise Dung(2, "--packet và --land-pr phải đi cùng nhau")
+    if a.packet is not None and not (a.ban_ghi_m8 and RE_M8.match(a.ban_ghi_m8)):
+        raise Dung(2, "--packet đòi --ban-ghi-m8 là URL comment trên Issue")
+    if a.packet is None and a.ban_ghi_m8:
+        raise Dung(2, "--ban-ghi-m8 chỉ đi với --packet")
+    nha = getattr(a, "nha_lease", None)
+    if getattr(a, "dot", None) == 2 and not (nha and RE_SHA40.match(nha)):
+        raise Dung(2, "--dot 2 đòi --nha-lease SHA40")
+    if getattr(a, "dot", None) != 2 and nha:
+        raise Dung(2, "--nha-lease chỉ đi với --dot 2")
+    return a
+
+
+def main(argv=None) -> int:
+    _utf8()
+    try:
+        a = phan_tich(sys.argv[1:] if argv is None else argv)
+    except Dung as e:
+        print(f"DỪNG [{e.ma}]: {e.ly_do}", file=sys.stderr)
+        return e.ma
+    bn = BienNhan(a)
+    try:
+        {"nhanh": lenh_nhanh, "pr": lenh_pr, "may": lenh_may}[a.lenh](a, bn)
+    except Dung as e:
+        print(f"DỪNG [{e.ma}]: {e.ly_do}", file=sys.stderr)
+        return e.ma
+    ra = json.dumps(bn.d, ensure_ascii=False, indent=1) + "\n"
+    if a.bien_nhan:
+        Path(a.bien_nhan).write_text(ra, encoding="utf-8")
+    else:
+        sys.stdout.write(ra)
+    return 4 if bn.co_loi() else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -4091,6 +4091,99 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
     return vp
 
 
+DAU_CONG_D5 = "KIEM_DONG_WP_D5_ADR0070"   # wp1509 r2 H20: dấu nhận diện cổng D5 trên first-parent master
+_D5_KHOA = ("schema", "packet", "dot", "luc_utc", "lenh", "che_do", "ban_ghi_m8", "nha_lease", "muc")
+
+
+def _d5_ap(root: Path, bb: dict):
+    """H20: True/False áp cổng; None = không đo được. Commit ĐẦU TIÊN trên first-parent master mang dấu, so với merge_commit^1."""
+    rc, out = _git_do(root, "log", "--first-parent", "--format=%H", "--reverse", "-S", DAU_CONG_D5,
+                      "refs/remotes/origin/master", "--", ".claude/dev/packet_loop.py")
+    if rc != 0:
+        return None
+    dau = out.decode().split()
+    if not dau:
+        return False   # cổng chưa land trên master của kho này ⇒ packet land trước cổng, không hồi tố (ADR-0070 D13)
+    rc, _ = _git_do(root, "merge-base", "--is-ancestor", dau[0], f"{bb['merge_commit']}^1")
+    return {0: True, 1: False}.get(rc)
+
+
+def _d5_lease_until(root: Path, ref: str, duong: str):
+    rc, b = _git_do(root, "show", f"{ref}:{duong}")
+    if rc != 0:
+        return None, None
+    try:
+        y = _yaml_cay(b)
+    except (ValueError, UnicodeDecodeError):
+        return None, None
+    if not isinstance(y, dict):
+        return None, None
+    try:
+        v = y.get("lease_until") or y.get("lease_expires_at_utc")
+        return y, datetime.strptime(str(v), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (ValueError, OverflowError):
+        return y, None
+
+
+def _d5_nha_that(root: Path, nha: str, lease_cuoi: str) -> bool:
+    """H21: tại `nha` tệp lease cuối THỰC SỰ được nhả — có `da_bi_thay_the`, hoặc `lease_until` giảm hẳn và không muộn hơn giờ commit."""
+    if _git_do(root, "branch", "-r", "--contains", nha)[1].strip() == b"":
+        return False
+    duong = f"ops/leases/{lease_cuoi}.yaml"
+    sau, han_sau = _d5_lease_until(root, nha, duong)
+    if isinstance(sau, dict) and isinstance(sau.get("da_bi_thay_the"), str) and sau["da_bi_thay_the"].strip():
+        return True
+    _, han_truoc = _d5_lease_until(root, f"{nha}^1", duong)
+    rc, luc = _git_do(root, "show", "-s", "--format=%cI", nha)
+    if rc != 0 or han_sau is None or han_truoc is None:
+        return False
+    try:
+        luc_commit = datetime.fromisoformat(luc.decode().strip()).astimezone(timezone.utc)
+    except ValueError:
+        return False
+    return han_sau < han_truoc and han_sau <= luc_commit
+
+
+def _d5_don_rac(root: Path, a, bb: dict, ls: dict, thieu: list) -> None:
+    """wp1509 r2 H20–H21 (ADR-0070 D2, D10, D13): đóng WP cần biên nhận dọn hai đợt `don_rac.v1`."""
+    ap = _d5_ap(root, bb)
+    if ap is None:
+        thieu.append("D5 không đo được điều kiện áp cổng dọn rác (git lỗi)")
+        return
+    if not ap:
+        return
+    tep = getattr(a, "bien_nhan_don", None) or []
+    if not tep:
+        thieu.append("D5 thiếu --bien-nhan-don (ADR-0070 D10)")
+        return
+    so = ls.get("packet_issue")
+    m8 = re.compile(rf"https://github\.com/[^/\s]+/[^/\s]+/issues/{so}#issuecomment-\d+\Z") if type(so) is int else None
+    dot = {1: 0, 2: 0}
+    for t in tep:
+        try:
+            d = json.loads(Path(t).read_bytes().decode("utf-8"), object_pairs_hook=_cam_khoa_trung, parse_constant=_cam_hang_ngoai_json)
+        except (OSError, ValueError, UnicodeDecodeError) as ex:
+            thieu.append(f"D5 biên nhận {t} không đọc được: {type(ex).__name__}")
+            continue
+        if not (isinstance(d, dict) and tuple(d) == _D5_KHOA and d["schema"] == "don_rac.v1" and m8 is not None
+                and d["packet"] == so and type(d["packet"]) is int and d["che_do"] == "ap_dung" and d["dot"] in (1, 2)
+                and type(d["dot"]) is int and isinstance(d["ban_ghi_m8"], str) and m8.fullmatch(d["ban_ghi_m8"])
+                and isinstance(d["muc"], list) and all(isinstance(x, dict) for x in d["muc"])):
+            thieu.append(f"D5 biên nhận {t} sai schema/packet/che_do/ban_ghi_m8")
+            continue
+        chuyen = {x.get("dich") for x in d["muc"] if x.get("trang_thai") == "chuyen_lich"}
+        if any(x.get("trang_thai") == "loi" and x.get("dich") not in chuyen for x in d["muc"]):
+            thieu.append(f"D5 biên nhận {t} có mục loi không kèm chuyen_lich")
+            continue
+        if d["dot"] == 2 and not (isinstance(d["nha_lease"], str) and SHA_RE.fullmatch(d["nha_lease"])
+                                  and _d5_nha_that(root, d["nha_lease"], str(bb["lease_cuoi"]))):
+            thieu.append(f"D5 biên nhận {t}: nha_lease không phải commit nhả lease {bb['lease_cuoi']}")
+            continue
+        dot[d["dot"]] += 1
+    if not (dot[1] and dot[2]):
+        thieu.append("D5 thiếu biên nhận đợt 1 hay đợt 2")
+
+
 def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
     root, thieu = Path(a.root), []
     hex64, url = re.compile(r"[0-9a-f]{64}\Z"), re.compile(r"https://github\.com/\S+\Z")
@@ -4127,6 +4220,7 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
                 and type(ls.get("generation")) is int and het):
             thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
         _d2b(root, bb, thieu)
+        _d5_don_rac(root, a, bb, ls, thieu)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
@@ -7774,6 +7868,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--root", default=".")
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
+    q.add_argument("--bien-nhan-don", action="append", help="wp1509 H20–H21: biên nhận don_rac.v1 (lặp được; bắt buộc khi cổng D5 áp)")
     q.set_defaults(fn=cmd_kiem_dong_wp)
 
     q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 cục bộ (0 hợp lệ · 12 sai/thiếu/KHÔNG ĐO ĐƯỢC; không state)")

@@ -1,0 +1,1209 @@
+#!/usr/bin/env python3
+"""Bộ test của `ops/don_rac.py` và cổng D5 của `kiem-dong-wp` (DON-RAC-B, `ops/specs/wp1509-r2.md`).
+
+Kho git thật (bare làm máy chủ) + `gh` giả GIỮ TRẠNG THÁI (tệp JSON: PR, Issue, comment, nhật ký lời gọi) + `git`
+bọc để tiêm lỗi (lệch `ls-remote`, CAS, lỗi quyền). Đột biến chạy trên BẢN SAO TẠM của mã đích, mỗi đột biến chạy
+đúng một ca đích trong tiến trình con; chỉ `TinHieuChotCa` của đúng ca ấy mới tính là GIẾT.
+
+In đúng bốn dòng tổng: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (K dot bien)` ·
+`TONG: DAT`.
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+GIT_THAT = shutil.which("git")
+MA = {"don_rac": Path(os.environ.get("DON_RAC_MA") or HERE / "don_rac.py"),
+      "packet_loop": Path(os.environ.get("PACKET_LOOP_MA") or ROOT / ".claude/dev/packet_loop.py"),
+      "ci": Path(os.environ.get("CI_DANG_KY_MA") or ROOT / ".claude/dev/ci_dang_ky_test.py")}
+GOC_MA = {"don_rac": HERE / "don_rac.py", "packet_loop": ROOT / ".claude/dev/packet_loop.py",
+          "ci": ROOT / ".claude/dev/ci_dang_ky_test.py"}
+REPO = "o/r"
+SHA0 = "0" * 40
+
+
+class TinHieuChotCa(AssertionError):
+    """Chỉ `bang()` ném lớp này ⇒ phân biệt giết thật (chốt) với chết vì lỗi vô can."""
+
+
+CA = {}
+
+
+def bang(dieu_kien, thong_diep):
+    if not dieu_kien:
+        raise TinHieuChotCa(thong_diep)
+
+
+def ca(f):
+    CA[f.__name__] = f
+    return f
+
+
+# ------------------------------------------------------------------ đồ giả
+
+GH_GIA = r'''#!/usr/bin/env python3
+import json, os, sys, urllib.parse
+st_p = os.environ["GH_STATE"]
+st = json.load(open(st_p, encoding="utf-8"))
+a = sys.argv[1:]
+assert a[0] == "api"
+i, m, f = 1, "GET", {}
+while i < len(a):
+    if a[i] == "-X": m = a[i + 1]; i += 2
+    elif a[i] == "-f": k, v = a[i + 1].split("=", 1); f[k] = v; i += 2
+    else: p = a[i]; i += 1
+st["log"].append(m + " " + p)
+def luu(): json.dump(st, open(st_p, "w", encoding="utf-8"), ensure_ascii=False)
+for s in st.get("loi", []):
+    if s in m + " " + p:
+        luu(); print("HTTP 500 (gia)", file=sys.stderr); sys.exit(1)
+duong, _, q = p.partition("?")
+qs = urllib.parse.parse_qs(q)
+trang = int(qs.get("page", ["1"])[0])
+R = "repos/" + st["repo"]
+def ra(x): luu(); print(json.dumps(x)); sys.exit(0)
+pulls, issues = st["pulls"], st["issues"]
+if duong == R and m == "GET": ra({"default_branch": st["default_branch"]})
+if duong == R + "/pulls" and m == "GET":
+    if st.get("pulls_hong"): ra({"message": "khong phai danh sach"})
+    ra([x for x in pulls.values() if x["state"] == "open"] if trang == 1 else [])
+if duong.startswith(R + "/pulls/"):
+    n = duong.rsplit("/", 1)[1]
+    if m == "PATCH": pulls[n]["state"] = f["state"]
+    ra(pulls[n])
+if duong.startswith(R + "/issues/") and duong.endswith("/comments"):
+    n = duong.split("/")[-2]
+    it = issues.setdefault(n, {"state": "open", "body": "", "comments": []})
+    if m == "POST":
+        it["comments"].append({"body": f["body"]}); ra({"id": 1})
+    ra(it["comments"] if trang == 1 else [])
+if duong.startswith(R + "/issues/"):
+    ra({"state": issues[duong.rsplit("/", 1)[1]]["state"]})
+if duong == "search/issues":
+    qq = qs["q"][0]
+    tu = qq.split('"')[1]
+    la_pr = "is:pull-request" in qq
+    kq = [{"number": int(n), "body": it.get("body", "")} for n, it in issues.items()
+          if (n in pulls) == la_pr and (tu in it.get("body", "") or any(tu in c["body"] for c in it["comments"]))]
+    ra({"items": kq})
+luu(); print("khong ho tro " + m + " " + p, file=sys.stderr); sys.exit(1)
+'''
+
+GIT_GIA = r'''#!/usr/bin/env python3
+import os, subprocess, sys
+THAT = os.environ["DON_RAC_GIT_THAT"]
+a = sys.argv[1:]
+if "ls-remote" in a and "--heads" in a and os.environ.get("DON_RAC_TEST_LS_THEM"):
+    r = subprocess.run([THAT, *a], capture_output=True)
+    sys.stdout.buffer.write(r.stdout + os.environ["DON_RAC_TEST_LS_THEM"].replace("|", "\t").encode() + b"\n")
+    sys.exit(r.returncode)
+if "ls-remote" in a and "--heads" in a and os.environ.get("DON_RAC_TEST_LS_DOI"):
+    r = subprocess.run([THAT, *a], capture_output=True)
+    dong = r.stdout.decode().splitlines()
+    dong[0] = "1" * 40 + "\t" + dong[0].split("\t", 1)[1]
+    sys.stdout.write("\n".join(dong) + "\n")
+    sys.exit(r.returncode)
+if "push" in a and any(x.startswith(":refs/heads/") for x in a):
+    if os.environ.get("DON_RAC_TEST_PUSH_LOI"):
+        print("remote: Permission denied (gia)", file=sys.stderr); sys.exit(1)
+    cas = os.environ.get("DON_RAC_TEST_CAS")
+    if cas:
+        nhanh, cay = cas.split("|", 1)
+        subprocess.run([THAT, "-C", cay, "commit", "-q", "--allow-empty", "-m", "dua"], check=True)
+        subprocess.run([THAT, "-C", cay, "push", "-q", "origin", "HEAD:refs/heads/" + nhanh], check=True)
+os.execv(THAT, [THAT, *a])
+'''
+
+
+def g(cay, *a, nhap=None):
+    r = subprocess.run([GIT_THAT, "-C", str(cay), *map(str, a)], capture_output=True, input=nhap)
+    if r.returncode:
+        raise RuntimeError(f"git {a}: {r.stderr.decode()}")
+    return r.stdout.decode().strip()
+
+
+ENV_GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+
+
+class Kho:
+    """Máy chủ bare + cây làm việc + trạng thái GitHub giả."""
+
+    def __init__(self, tmp: Path):
+        self.t = tmp
+        self.mc = tmp / "may_chu.git"
+        self.w = tmp / "w"
+        g(tmp, "init", "-q", "--bare", "-b", "master", self.mc)
+        g(tmp, "init", "-q", "-b", "master", self.w)
+        g(self.w, "remote", "add", "origin", self.mc)
+        (self.w / "a").write_text("a\n")
+        g(self.w, "add", "-A"), g(self.w, "commit", "-qm", "goc"), g(self.w, "push", "-q", "origin", "master")
+        self.bin = tmp / "bin"
+        self.bin.mkdir()
+        for ten, nd in (("gh", GH_GIA), ("git", GIT_GIA)):
+            (self.bin / ten).write_text(nd)
+            (self.bin / ten).chmod(0o755)
+        self.st_p = tmp / "gh.json"
+        self.st = {"repo": REPO, "default_branch": "master", "pulls": {}, "issues": {}, "loi": [], "log": []}
+        self.luu()
+        self.env_them = {}
+
+    def luu(self):
+        self.st_p.write_text(json.dumps(self.st, ensure_ascii=False))
+
+    def doc(self):
+        self.st = json.loads(self.st_p.read_text())
+        return self.st
+
+    def nhanh(self, ten, tu="master", tep=None, day=True):
+        g(self.w, "checkout", "-q", "-B", ten, tu)
+        for k, v in (tep or {"f_" + ten.replace("/", "_"): ten}).items():
+            p = self.w / k
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(v)
+        g(self.w, "add", "-A"), g(self.w, "commit", "-qm", ten)
+        if day:
+            g(self.w, "push", "-q", "-f", "origin", f"{ten}:refs/heads/{ten}")
+        sha = g(self.w, "rev-parse", "HEAD")
+        g(self.w, "checkout", "-q", "master")
+        return sha
+
+    def gop(self, ten):
+        """Merge nhánh vào master (--no-ff) và đẩy."""
+        g(self.w, "merge", "-q", "--no-ff", "-m", f"gop {ten}", ten)
+        g(self.w, "push", "-q", "origin", "master")
+        return g(self.w, "rev-parse", "HEAD")
+
+    def lease(self, ten_lease, packet, branch, con_han=True, **them):
+        han = "2099-01-01T00:00:00Z" if con_han else "2000-01-01T00:00:00Z"
+        d = {"lease_id": ten_lease, "packet_issue": packet, "branch": branch, "lease_expires_at_utc": han, **them}
+        return f"ops/leases/{ten_lease}.yaml", "".join(f"{k}: {json.dumps(v)}\n" for k, v in d.items())
+
+    def pr(self, so, ref, sha, base="master", fork=False, state="open", merged=False, mc=None):
+        self.st["pulls"][str(so)] = {"number": so, "state": state, "merged": merged, "merge_commit_sha": mc,
+                                     "head": {"ref": ref, "sha": sha, "repo": {"full_name": "x/fork" if fork else REPO}},
+                                     "base": {"ref": base}}
+        self.st["issues"].setdefault(str(so), {"state": state, "body": "", "comments": []})
+        self.luu()
+
+    def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False):
+        bn = self.t / f"bn{len(list(self.t.glob('bn*')))}.json"
+        cmd = [sys.executable, "-B", MA["don_rac"], a[0], "--repo", REPO, "--remote", self.mc, "--guong", self.t / "guong",
+               "--bien-nhan", bn, *a[1:], *them]
+        if ap:
+            cmd.append("--ap-dung")
+        if packet is not None:
+            cmd += ["--packet", packet, "--ban-ghi-m8", f"https://github.com/o/r/issues/{packet}#issuecomment-1"]
+        if dot is not None:
+            cmd += ["--dot", dot]
+        if nha:
+            cmd += ["--nha-lease", nha]
+        if land is not None:
+            cmd += ["--land-pr", land]
+        env = dict(os.environ, **ENV_GIT, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}", GH_STATE=str(self.st_p),
+                   DON_RAC_GIT_THAT=GIT_THAT, PYTHONDONTWRITEBYTECODE="1", **self.env_them)
+        r = subprocess.run([str(x) for x in cmd], capture_output=True, env=env, cwd=self.t, timeout=240)
+        self.doc()
+        if b"Traceback (most recent call last)" in r.stderr and not cho_sap:
+            raise RuntimeError("don_rac.py sập (lỗi vô can, không phải chốt): " + r.stderr.decode()[-300:])
+        d = json.loads(bn.read_text()) if bn.exists() else None
+        if rc_mong is not None:
+            bang(r.returncode == rc_mong, f"rc={r.returncode} mong {rc_mong}: {r.stderr.decode()[-300:]}")
+        return r.returncode, d, r.stderr.decode()
+
+    def muc(self, d, loai, dich):
+        return [m for m in d["muc"] if m["loai"] == loai and m["dich"] == dich]
+
+    def con(self, ten):
+        return bool(g(self.mc, "for-each-ref", f"refs/heads/{ten}"))
+
+
+@contextlib.contextmanager
+def kho():
+    with tempfile.TemporaryDirectory(prefix="don_rac_t_") as t:
+        yield Kho(Path(t).resolve())
+
+
+def tt(d, loai, dich):
+    m = [x for x in d["muc"] if x["loai"] == loai and x["dich"] == str(dich)]
+    return (m[0]["trang_thai"], m[0]["ma"]) if m else None
+
+
+# ------------------------------------------------------------------ H1–H3
+
+@ca
+def n01_so_tap_ten_va_sha():
+    with kho() as k:
+        k.nhanh("x")
+        k.env_them = {"DON_RAC_TEST_LS_THEM": "2" * 40 + "|refs/heads/ma"}
+        k.chay("nhanh", rc_mong=3)
+        k.env_them = {"DON_RAC_TEST_LS_DOI": "1"}
+        k.chay("nhanh", rc_mong=3)
+        k.env_them = {}
+        k.chay("nhanh", rc_mong=0)
+
+
+@ca
+def n02_guong_chu_quyen():
+    with kho() as k:
+        (k.t / "guong").mkdir()
+        (k.t / "guong" / "tep_nguoi_dung").write_text("x")
+        k.chay("nhanh", rc_mong=2)
+        bang((k.t / "guong" / "tep_nguoi_dung").exists(), "gương lạ bị đụng")
+
+
+@ca
+def n03_loi_doc_gh_va_lease():
+    with kho() as k:
+        k.nhanh("x")
+        k.st["loi"] = ["pulls"]
+        k.luu()
+        k.chay("nhanh", rc_mong=3)
+        k.st["loi"] = []
+        k.st["pulls_hong"] = True
+        k.luu()
+        k.chay("nhanh", rc_mong=3)
+        k.st["pulls_hong"] = False
+        k.luu()
+        k.nhanh("hong", tep={"ops/leases/h.yaml": "a: [\n"})
+        k.chay("nhanh", rc_mong=3)
+
+
+# ------------------------------------------------------------------ H4–H7
+
+def dung_packet(k, so=7, lease_con_han=False):
+    """Nhánh mã `claude/wp7` (đã gộp) + nhánh lease `ops/wp7-lease` (chưa gộp) của packet 7."""
+    duong, nd = k.lease(f"wp{so}-r1-g1", so, f"claude/wp{so}", con_han=lease_con_han)
+    sha_l = k.nhanh(f"ops/wp{so}-lease", tep={duong: nd})
+    sha_m = k.nhanh(f"claude/wp{so}")
+    k.gop(f"claude/wp{so}")
+    return sha_m, sha_l
+
+
+@ca
+def n04_quan_he_packet_khong_theo_ten():
+    with kho() as k:
+        sha_m, _ = dung_packet(k)
+        k.nhanh("claude/wp7-gia")          # tên có wp7 nhưng không lease nào khai
+        k.gop("claude/wp7-gia")
+        k.nhanh("claude/wp70")
+        k.gop("claude/wp70")
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        bang(tt(d, "nhanh", "claude/wp7") == ("se_lam", None), f"{d['muc']}")
+        bang(tt(d, "nhanh", "claude/wp7-gia") is None and tt(d, "nhanh", "claude/wp70") is None, f"đụng ngoài packet {d['muc']}")
+
+
+def dung_land(k):
+    sha_m, sha_l = dung_packet(k)
+    mc = g(k.w, "rev-parse", "master")
+    k.pr(11, "claude/wp7", sha_m, merged=True, state="closed", mc=mc)
+    sha_cu = k.nhanh("claude/wp7-cu")
+    k.pr(12, "claude/wp7", sha_cu)           # PR thế hệ cũ, cùng head.ref
+    k.pr(13, "claude/wp7", sha_cu, fork=True)
+    k.pr(14, "claude/khac", k.nhanh("claude/khac"))
+    return mc
+
+
+@ca
+def n05_land_pr_chung_minh():
+    with kho() as k:
+        mc = dung_land(k)
+        k.chay("pr", packet=7, land=11, rc_mong=0)
+        k.st["pulls"]["11"]["base"]["ref"] = "khac"
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=3)
+        k.st["pulls"]["11"]["base"]["ref"] = "master"
+        k.st["pulls"]["11"]["merge_commit_sha"] = g(k.w, "rev-parse", "claude/wp7")
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=3)
+        k.st["pulls"]["11"]["merge_commit_sha"] = mc
+        k.st["pulls"]["11"]["head"]["ref"] = "claude/khac"
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=3)
+
+
+@ca
+def n05b_land_pr_chua_merge():
+    with kho() as k:
+        dung_land(k)
+        k.st["pulls"]["11"]["merged"] = False
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=3)
+
+
+@ca
+def n06_dot1_khong_dung_ops_va_nhanh_co_lease():
+    with kho() as k:
+        duong, nd = k.lease("wp7-r1-g1", 7, "claude/wp7")
+        k.nhanh("claude/wp7", tep={duong: nd, "m": "1"})
+        k.gop("claude/wp7")
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        bang(tt(d, "nhanh", "claude/wp7") is None, f"đợt 1 đụng nhánh có tệp lease: {d['muc']}")
+
+
+@ca
+def n07_tag_trung_ten_khac_sha():
+    with kho() as k:
+        sha = k.nhanh("ops/x")
+        g(k.w, "push", "-q", "origin", "master:refs/tags/luu-tru/ops/x")
+        _, d, _ = k.chay("nhanh", ap=True, rc_mong=0)
+        bang(tt(d, "nhanh", "ops/x") == ("giu", "D4.tag_trung"), f"{d['muc']}")
+        bang(g(k.mc, "rev-parse", "refs/tags/luu-tru/ops/x") != sha and k.con("ops/x"), "tag bị ghi đè hay nhánh bị xoá")
+
+
+@ca
+def n07b_tag_tao_roi_xoa_lich():
+    with kho() as k:
+        sha = k.nhanh("ops/y")
+        _, d, _ = k.chay("nhanh", ap=True, rc_mong=0)
+        bang(tt(d, "tag", "luu-tru/ops/y") == ("da_lam", None) and tt(d, "nhanh", "ops/y") == ("da_lam", None), f"{d['muc']}")
+        bang(g(k.mc, "rev-parse", "refs/tags/luu-tru/ops/y") == sha and not k.con("ops/y"), "tag sai hay nhánh còn")
+
+
+# ------------------------------------------------------------------ D5.1–D5.8
+
+@ca
+def d51_chua_gop_dot1_giu():
+    with kho() as k:
+        duong, nd = k.lease("wp7-r1-g1", 7, "claude/wp7", con_han=False)
+        k.nhanh("ops/wp7-lease", tep={duong: nd})
+        sha = k.nhanh("claude/wp7")
+        g(k.w, "push", "-q", "origin", f"{sha}:refs/tags/luu-tru/claude/wp7")
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        bang(tt(d, "nhanh", "claude/wp7") == ("giu", "D5.1"), f"{d['muc']}")
+
+
+@ca
+def d52_luu_tru_va_mac_dinh():
+    with kho() as k:
+        k.nhanh("luu-tru/cu")
+        k.gop("luu-tru/cu")
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "luu-tru/cu") == ("giu", "D5.2"), f"{d['muc']}")
+
+
+@ca
+def d53_pr_mo():
+    with kho() as k:
+        s1 = k.nhanh("h")
+        k.gop("h")
+        k.nhanh("b")
+        k.gop("b")
+        k.pr(5, "h", s1)
+        k.pr(6, "zz", SHA0, base="b")
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "h") == ("giu", "D5.3") and tt(d, "nhanh", "b") == ("giu", "D5.3"), f"{d['muc']}")
+
+
+@ca
+def d54_lease_ba_trang_thai():
+    with kho() as k:
+        duong, nd = k.lease("a1", 7, "claude/khong-ton-tai")
+        k.nhanh("ops/a", tep={duong: nd})
+        k.gop("ops/a")                     # lease còn hạn, không bia mộ ⇒ giữ
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/a") == ("giu", "D5.4"), f"None: {d['muc']}")
+
+
+@ca
+def d54b_bia_mo_mot_chieu():
+    with kho() as k:
+        duong, nd = k.lease("a1", 7, "claude/z", da_bi_thay_the="a2")
+        k.nhanh("ops/a", tep={duong: nd})
+        k.gop("ops/a")
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/a") == ("khong_do_duoc", "D5.4"), f"False: {d['muc']}")
+
+
+@ca
+def d54c_hai_nhanh_cung_blob():
+    with kho() as k:
+        duong, nd = k.lease("a1", 7, "claude/z")
+        k.nhanh("ops/a", tep={duong: nd})
+        k.nhanh("ops/b", tep={duong: nd})
+        k.gop("ops/a")
+        k.gop("ops/b")
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/a") == ("giu", "D5.4") and tt(d, "nhanh", "ops/b") == ("giu", "D5.4"), f"{d['muc']}")
+
+
+@ca
+def d54d_bia_mo_hai_chieu_xoa_duoc():
+    with kho() as k:
+        p1, n1 = k.lease("a1", 7, "claude/z", da_bi_thay_the="a2")
+        p2, n2 = k.lease("a2", 7, "claude/z", con_han=False, thay_the_cho=["a1"])
+        k.nhanh("ops/a", tep={p1: n1, p2: n2})
+        k.gop("ops/a")
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/a") == ("se_lam", None), f"True: {d['muc']}")
+
+
+@ca
+def d57_lease_chua_het_han_phai_co_tren_mac_dinh():
+    with kho() as k:
+        p1, n1 = k.lease("a1", 7, "claude/z", da_bi_thay_the="a2")
+        p2, n2 = k.lease("a2", 7, "claude/z", con_han=False, thay_the_cho=["a1"])
+        k.nhanh("ops/a", tep={p1: n1, p2: n2})
+        g(k.w, "push", "-q", "origin", "ops/a:refs/tags/luu-tru/ops/a")   # chưa gộp, có tag ⇒ D5.1 đạt
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/a") == ("giu", "D5.7"), f"{d['muc']}")
+
+
+@ca
+def d58_url_theo_ten_nhanh():
+    with kho() as k:
+        k.nhanh("ops/v")
+        k.gop("ops/v")
+        k.st["issues"]["40"] = {"state": "open", "body": "",
+                                "comments": [{"body": "xem https://github.com/o/r/blob/ops/v/VERDICT.md"}]}
+        k.luu()
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/v") == ("giu", "D5.8"), f"{d['muc']}")
+
+
+@ca
+def d58b_tim_loi_khong_do_duoc():
+    with kho() as k:
+        k.nhanh("ops/v")
+        k.gop("ops/v")
+        k.st["loi"] = ["search/issues"]
+        k.luu()
+        _, d, _ = k.chay("nhanh", rc_mong=0)
+        bang(tt(d, "nhanh", "ops/v") == ("khong_do_duoc", "D5.8"), f"{d['muc']}")
+
+
+@ca
+def h9_cas_va_loi_khac():
+    with kho() as k:
+        k.nhanh("ops/c")
+        k.gop("ops/c")
+        cay = k.t / "cay_dua"
+        g(k.t, "clone", "-q", "-b", "ops/c", k.mc, cay)
+        k.env_them = {"DON_RAC_TEST_CAS": f"ops/c|{cay}"}
+        _, d, _ = k.chay("nhanh", ap=True, rc_mong=4)
+        m = k.muc(d, "nhanh", "ops/c")[0]
+        bang(m["trang_thai"] == "loi" and m["ghi_chu"].startswith("cas") and k.con("ops/c"), f"{m}")
+
+
+@ca
+def h9b_loi_quyen_khong_phai_cas():
+    with kho() as k:
+        k.nhanh("ops/c")
+        k.gop("ops/c")
+        k.env_them = {"DON_RAC_TEST_PUSH_LOI": "1"}
+        _, d, _ = k.chay("nhanh", ap=True, rc_mong=4)
+        m = k.muc(d, "nhanh", "ops/c")[0]
+        bang(m["trang_thai"] == "loi" and m["ghi_chu"].startswith("khac"), f"{m}")
+
+
+# ------------------------------------------------------------------ pr
+
+@ca
+def p10_dong_pr_cu_cua_packet():
+    with kho() as k:
+        dung_land(k)
+        _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=0)
+        bang(k.st["pulls"]["12"]["state"] == "closed", "PR cũ của packet chưa đóng")
+        bang(k.st["pulls"]["13"]["state"] == "open" and k.st["pulls"]["14"]["state"] == "open", "đóng nhầm fork/packet khác")
+        bang(any("Thay bởi #11" in c["body"] for c in k.st["issues"]["12"]["comments"]), "thiếu comment")
+
+
+@ca
+def p11_lich_dong_pr_da_gop_va_fork():
+    with kho() as k:
+        s = k.nhanh("h")
+        k.gop("h")
+        k.pr(5, "h", s)
+        k.pr(6, "h", s, fork=True)
+        _, d, _ = k.chay("pr", ap=True, rc_mong=0)
+        bang(k.st["pulls"]["5"]["state"] == "closed" and k.st["pulls"]["6"]["state"] == "open", f"{d['muc']}")
+        bang(tt(d, "pr", "#6") == ("khong_do_duoc", None), f"{d['muc']}")
+
+
+# ------------------------------------------------------------------ may
+
+def dung_may(k, ten="c1", tu_nhanh="claude/wp7"):
+    goc = k.t / "kho_chinh"
+    if not goc.exists():
+        g(k.t, "clone", "-q", k.mc, goc)
+        (goc / "work").mkdir()
+    c = goc / "work" / ten
+    g(k.t, "clone", "-q", "-b", tu_nhanh, k.mc, c)
+    cu = time.time() - 3 * 86400
+    for p in c.rglob("*"):
+        os.utime(p, (cu, cu), follow_symlinks=False)
+    os.utime(c, (cu, cu))
+    return goc, c
+
+
+def lam_cu(thu):
+    cu = time.time() - 3 * 86400
+    for p in list(Path(thu).rglob("*")) + [Path(thu)]:
+        os.utime(p, (cu, cu), follow_symlinks=False)
+
+
+def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False):
+    them = ["--kho", goc, "--sao-luu", k.t / "sao_luu"]
+    if giu is not None:
+        them += ["--giu", giu]
+    return k.chay("may", ap=ap, packet=packet, rc_mong=rc_mong, them=them, cho_sap=cho_sap)
+
+
+@ca
+def m12_loc_theo_packet():
+    with kho() as k:
+        dung_packet(k)
+        k.nhanh("claude/khac")
+        goc, c7 = dung_may(k, "c7", "claude/wp7")
+        _, ck = dung_may(k, "ck", "claude/khac")
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c7) == ("se_lam", None) and tt(d, "thu_muc", ck) is None, f"{d['muc']}")
+
+
+@ca
+def m13_app_moi_ten():
+    with kho() as k:
+        k.nhanh("x")
+        k.gop("x")
+        goc = k.t / "kho_chinh"
+        g(k.t, "clone", "-q", k.mc, goc)
+        wt = goc / ".claude/worktrees/agent-x"
+        g(goc, "worktree", "add", "-q", "--detach", wt, "origin/x")
+        lam_cu(wt)
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", wt.resolve()) == ("giu", "D8.app") and wt.exists(), f"{d['muc']}")
+
+
+@ca
+def m13b_giu_hong_giu_tat_ca():
+    with kho() as k:
+        k.nhanh("x")
+        goc, c = dung_may(k, "c1", "x")
+        _, d, _ = chay_may(k, goc, ap=True, giu=k.t / "khong_co.txt")
+        bang(tt(d, "thu_muc", c) == ("khong_do_duoc", "D8.giu") and c.exists(), f"{d['muc']}")
+
+
+@ca
+def m13c_neo_chi_cuc_bo():
+    with kho() as k:
+        k.nhanh("x")
+        goc, c = dung_may(k, "c1", "x")
+        g(c, "commit", "-q", "--allow-empty", "-m", "chi o day")
+        g(c, "tag", "cuc-bo")
+        g(c, "reset", "-q", "--hard", "origin/x")
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", c) == ("giu", "D8.neo") and c.exists(), f"tag cục bộ: {d['muc']}")
+
+
+@ca
+def m13d_neo_stash():
+    with kho() as k:
+        k.nhanh("x")
+        goc, c = dung_may(k, "c1", "x")
+        (c / "f_x").write_text("doi\n")
+        g(c, "stash", "-q")
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", c) == ("giu", "D8.neo") and c.exists(), f"stash: {d['muc']}")
+
+
+@ca
+def m13e_tuoi_24_gio():
+    with kho() as k:
+        k.nhanh("x")
+        goc, c = dung_may(k, "c1", "x")
+        (c / "moi").write_text("moi\n")
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", c) == ("giu", "D8.tuoi") and c.exists(), f"{d['muc']}")
+
+
+@ca
+def m13f_lon_gom_bi_bo_qua():
+    with kho() as k:
+        k.nhanh("x", tep={".gitignore": "node_modules/\n"})
+        goc, c = dung_may(k, "c1", "x")
+        (c / "node_modules").mkdir()
+        with open(c / "node_modules/to.bin", "wb") as f:
+            f.truncate(31 * 1024 * 1024)
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", c) == ("chuyen_lich", "D8.lon") and c.exists(), f"{d['muc']}")
+
+
+@ca
+def m14_sao_luu_phuc_hoi_du():
+    with kho() as k:
+        k.nhanh("x", tep={"giu.txt": "1\n", "xoa.txt": "2\n", ".gitignore": ".env\n", "nhi.bin": "0"})
+        goc, c = dung_may(k, "c1", "x")
+        (c / "xoa.txt").unlink()
+        (c / "nhi.bin").write_bytes(bytes(range(256)))
+        (c / ".env").write_text("BI_MAT=1\n")
+        (c / "moi.txt").write_text("moi\n")
+        anh = {p.relative_to(c).as_posix(): p.read_bytes() for p in c.rglob("*") if p.is_file() and ".git" not in p.relative_to(c).parts}
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, ap=True)
+        m = k.muc(d, "thu_muc", str(c))[0]
+        bang(m["trang_thai"] == "da_lam" and not c.exists() and m["ban_va"], f"{m}")
+        bv = Path(m["ban_va"]) / "c1"
+        with tempfile.TemporaryDirectory() as tam:
+            tam = Path(tam)
+            g(k.t, "clone", "-q", "-b", "x", k.mc, tam / "r")
+            r = tam / "r"
+            if (bv / "diff.patch").stat().st_size:
+                g(r, "apply", "--binary", bv / "diff.patch")
+            with tarfile.open(bv / "untracked.tar.gz") as t:
+                t.extractall(r)
+            moi = {p.relative_to(r).as_posix(): p.read_bytes() for p in r.rglob("*") if p.is_file() and ".git" not in p.relative_to(r).parts}
+        bang(moi == anh, f"phục hồi lệch: {sorted(set(moi) ^ set(anh))}")
+        bang(sorted(json.loads((bv / "manifest.json").read_text())) ==
+             sorted(["diff.patch", "status.txt", "untracked.lst", "untracked.tar.gz"]), "manifest thiếu")
+
+
+@ca
+def m14b_sao_luu_trong_dich():
+    with kho() as k:
+        k.nhanh("x")
+        goc, c = dung_may(k, "c1", "x")
+        r = k.chay("may", ap=True, rc_mong=2, them=["--kho", goc, "--sao-luu", c / "sl"])
+        bang(c.exists(), f"{r}")
+
+
+@ca
+def m14c_doc_lai_lech_thi_giu():
+    with kho() as k:
+        k.nhanh("x", tep={".gitattributes": "giu.txt export-ignore\n", "giu.txt": "1\n"})
+        goc, c = dung_may(k, "c1", "x")
+        (c / "moi.txt").write_text("moi\n")
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, ap=True, rc_mong=4)
+        bang(tt(d, "thu_muc", c)[0] == "loi" and c.exists(), f"{d['muc']}")
+
+
+@ca
+def m15_nhanh_cuc_bo():
+    with kho() as k:
+        k.nhanh("x")
+        k.gop("x")
+        k.nhanh("y")
+        k.gop("y")
+        goc = k.t / "kho_chinh"
+        g(k.t, "clone", "-q", k.mc, goc)
+        g(goc, "branch", "-q", "x", "origin/x")
+        g(goc, "branch", "-q", "y", "origin/y")
+        g(goc, "worktree", "add", "-q", k.t / "wt_y", "y")
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "nhanh_cuc_bo", "x") == ("da_lam", None) and tt(d, "nhanh_cuc_bo", "y") is None, f"{d['muc']}")
+        bang(g(goc, "for-each-ref", "refs/heads/y") != "", "xoá nhánh gắn worktree")
+
+
+@ca
+def m16_thu_muc_thuong():
+    with kho() as k:
+        goc = k.t / "kho_chinh"
+        g(k.t, "clone", "-q", k.mc, goc)
+        (goc / "work/t1").mkdir(parents=True)
+        (goc / "work/t1/.don-rac.json").write_text('{"packet_issue": 9}')
+        (goc / "work/t1/du_lieu.txt").write_text("quy\n")
+        (goc / "work/t2").mkdir()
+        (goc / "work/t2/.don-rac.json").write_text('{"packet_issue": "9"}')
+        lam_cu(goc / "work")
+        k.st["issues"]["9"] = {"state": "closed", "body": "", "comments": []}
+        k.luu()
+        _, d, _ = chay_may(k, goc, ap=True)
+        m = k.muc(d, "thu_muc", str((goc / "work/t1").resolve()))[0]
+        bang(m["trang_thai"] == "da_lam" and m["ban_va"] and not (goc / "work/t1").exists(), f"{m}")
+        with tarfile.open(Path(m["ban_va"]) / "t1/thu_muc.tar.gz") as t:
+            bang(t.extractfile("du_lieu.txt").read() == b"quy\n", "gói thiếu dữ liệu")
+        bang(tt(d, "thu_muc", (goc / "work/t2").resolve()) == ("khong_do_duoc", "D8.dau") and (goc / "work/t2").exists(), f"{d['muc']}")
+
+
+@ca
+def m16b_thu_muc_thuong_lon():
+    with kho() as k:
+        goc = k.t / "kho_chinh"
+        g(k.t, "clone", "-q", k.mc, goc)
+        t1 = goc / "work/t1"
+        t1.mkdir(parents=True)
+        (t1 / ".don-rac.json").write_text('{"packet_issue": 9}')
+        with open(t1 / "to.bin", "wb") as f:
+            f.truncate(31 * 1024 * 1024)
+        lam_cu(goc / "work")
+        k.st["issues"]["9"] = {"state": "closed", "body": "", "comments": []}
+        k.luu()
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(tt(d, "thu_muc", t1.resolve()) == ("chuyen_lich", "D8.lon") and t1.exists(), f"{d['muc']}")
+
+
+@ca
+def m17_sao_luu_cu():
+    with kho() as k:
+        goc = k.t / "kho_chinh"
+        g(k.t, "clone", "-q", k.mc, goc)
+        sl = k.t / "sao_luu"
+        for ten in ("20200101T000000Z-0123abcd", "ten-la", "20200101T000000Z-zzzzzzzz"):
+            (sl / ten / "x").mkdir(parents=True)
+            (sl / ten / "x/manifest.json").write_text("{}")
+        _, d, _ = chay_may(k, goc, ap=True)
+        bang(not (sl / "20200101T000000Z-0123abcd").exists() and (sl / "ten-la").exists()
+             and (sl / "20200101T000000Z-zzzzzzzz").exists(), f"{d['muc']}")
+
+
+# ------------------------------------------------------------------ chạy khô
+
+def anh_trang_thai(k, goc=None):
+    a = {"heads": g(k.t, "ls-remote", "--heads", "--tags", k.mc), "gh": {x: k.doc()[x] for x in ("pulls", "issues")}}
+    if goc:
+        a["wt"] = g(goc, "worktree", "list", "--porcelain")
+        a["nhanh"] = g(goc, "for-each-ref", "refs/heads")
+        a["tep"] = sorted((p.relative_to(k.t).as_posix(), p.read_bytes() if p.is_file() and not p.is_symlink() else b"")
+                          for p in k.t.rglob("*") if "guong" not in p.relative_to(k.t).parts[:1]
+                          and not p.name.startswith("bn") and p.name != "gh.json" and "may_chu.git" not in p.relative_to(k.t).parts[:1])
+    return hashlib.sha256(repr(a).encode()).hexdigest()
+
+
+@ca
+def k01_chay_kho_nhanh_khong_ghi():
+    with kho() as k:
+        k.nhanh("ops/t")                      # chưa gộp ⇒ cần tag; chạy khô: tag dự kiến, xoá dự kiến
+        k.nhanh("g")
+        k.gop("g")
+        truoc = anh_trang_thai(k)
+        _, d, _ = k.chay("nhanh", cho_sap=True)
+        bang(anh_trang_thai(k) == truoc, "chạy khô đã ghi")
+        bang(d is not None, "chạy khô không ra biên nhận")
+        bang(tt(d, "tag", "luu-tru/ops/t") == ("se_lam", None) and tt(d, "nhanh", "ops/t") == ("se_lam", None)
+             and tt(d, "nhanh", "g") == ("se_lam", None), f"kết luận khô lệch áp dụng: {d['muc']}")
+
+
+@ca
+def k02_chay_kho_pr_khong_ghi():
+    with kho() as k:
+        dung_land(k)
+        truoc = anh_trang_thai(k)
+        _, d, _ = k.chay("pr", packet=7, land=11, cho_sap=True)
+        bang(anh_trang_thai(k) == truoc, "chạy khô đã ghi")
+        bang(d is not None and tt(d, "pr", "#12") == ("se_lam", None), f"{d['muc']}")
+
+
+@ca
+def k03_chay_kho_may_khong_ghi():
+    with kho() as k:
+        k.nhanh("x")
+        k.gop("x")
+        goc, c = dung_may(k, "c1", "x")
+        (c / "moi.txt").write_text("1\n")
+        lam_cu(c)
+        g(goc, "branch", "-q", "x", "origin/x")
+        sl = k.t / "sao_luu" / "20200101T000000Z-0123abcd" / "x"
+        sl.mkdir(parents=True)
+        (sl / "manifest.json").write_text("{}")
+        truoc = anh_trang_thai(k, goc)
+        _, d, _ = chay_may(k, goc, rc_mong=None, cho_sap=True)
+        bang(anh_trang_thai(k, goc) == truoc, "chạy khô đã ghi trên máy")
+        bang(d is not None, "chạy khô không ra biên nhận")
+        bang(tt(d, "thu_muc", c) == ("se_lam", None) and tt(d, "nhanh_cuc_bo", "x") == ("se_lam", None)
+             and len(k.muc(d, "sao_luu_cu", str(sl.parent))) == 1, f"{d['muc']}")
+
+
+# ------------------------------------------------------------------ mã thoát và đối số
+
+@ca
+def x19_ma_thoat():
+    with kho() as k:
+        k.chay("nhanh", "--dot", "1", rc_mong=2)                       # --dot thiếu --packet
+        k.chay("nhanh", packet=7, dot=2, rc_mong=2)                    # đợt 2 thiếu --nha-lease
+        k.st["loi"] = ["repos/o/r"]
+        k.luu()
+        k.chay("nhanh", rc_mong=3)
+
+
+# ------------------------------------------------------------------ cổng D5 (kiem-dong-wp H20–H21)
+
+def nap_pl():
+    if str(ROOT / ".claude/dev") not in sys.path:
+        sys.path.insert(0, str(ROOT / ".claude/dev"))
+    spec = importlib.util.spec_from_file_location("packet_loop_cho_don_rac", MA["packet_loop"])
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+class Cong:
+    """Kho `w` với origin/master có (hay không) commit mang dấu cổng, merge M của packet, và lịch sử lease."""
+
+    def __init__(self, k: Kho, co_dau=True):
+        self.k = k
+        w = k.w
+        if co_dau:
+            (w / ".claude/dev").mkdir(parents=True)
+            (w / ".claude/dev/packet_loop.py").write_text('DAU = "KIEM_DONG_WP_D5_ADR0070"\n')
+            g(w, "add", "-A"), g(w, "commit", "-qm", "cong")
+        self.k.nhanh("pr1")
+        self.m = k.gop("pr1")
+        d, nd = k.lease("l1", 9, "pr1")
+        self.lease_p = d
+        g(w, "checkout", "-q", "-b", "ops/l")
+        (w / d).parent.mkdir(parents=True, exist_ok=True)
+        (w / d).write_text(nd)
+        g(w, "add", "-A"), g(w, "commit", "-qm", "cap lease")
+        g(w, "push", "-q", "origin", "ops/l")
+        g(w, "checkout", "-q", "master")
+        g(w, "push", "-q", "origin", "master")
+        g(w, "fetch", "-q", "origin")
+
+    def doi_lease(self, han, **them):
+        w = self.k.w
+        g(w, "checkout", "-q", "ops/l")
+        d, nd = self.k.lease("l1", 9, "pr1", **them)
+        nd = nd.replace("2099-01-01T00:00:00Z", han)
+        (w / d).write_text(nd)
+        g(w, "add", "-A"), g(w, "commit", "-qm", "doi lease")
+        g(w, "push", "-q", "origin", "ops/l")
+        g(w, "checkout", "-q", "master")
+        g(w, "fetch", "-q", "origin")
+        return g(w, "rev-parse", "origin/ops/l")
+
+    def bien_nhan(self, dot, nha=None, muc=(), **doi):
+        d = {"schema": "don_rac.v1", "packet": 9, "dot": dot, "luc_utc": "2026-12-18T00:00:00Z", "lenh": "nhanh",
+             "che_do": "ap_dung", "ban_ghi_m8": "https://github.com/o/r/issues/9#issuecomment-5", "nha_lease": nha,
+             "muc": list(muc)}
+        d.update(doi)
+        p = self.k.t / f"bnd{dot}_{len(list(self.k.t.glob('bnd*')))}.json"
+        p.write_text(json.dumps(d))
+        return p
+
+    def kiem(self, tep):
+        pl = nap_pl()
+        a = SimpleNamespace(bien_nhan_don=[str(x) for x in tep])
+        thieu = []
+        pl._d5_don_rac(self.k.w, a, {"merge_commit": self.m, "lease_cuoi": "l1"}, {"packet_issue": 9}, thieu)
+        return thieu
+
+
+@ca
+def c20_ap_theo_dau_cong():
+    with kho() as k:
+        c = Cong(k)
+        bang(any("thiếu --bien-nhan-don" in x for x in c.kiem([])), "cổng không áp khi master có dấu")
+    with kho() as k:
+        c = Cong(k, co_dau=False)
+        bang(c.kiem([]) == [], "cổng áp khi master chưa có dấu (hồi tố)")
+
+
+@ca
+def c21_rut_han_dat():
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        bang(c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)]) == [], "rút hạn hợp lệ bị chặn")
+
+
+@ca
+def c21b_gia_han_bi_chan():
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2199-01-01T00:00:00Z")
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "commit gia hạn được nhận")
+
+
+@ca
+def c21c_sha_master_bi_chan():
+    with kho() as k:
+        c = Cong(k)
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, c.m)])), "SHA master được nhận")
+
+
+@ca
+def c21f_nha_lease_khong_tren_may_chu():
+    with kho() as k:
+        c = Cong(k)
+        w = k.w
+        g(w, "checkout", "-q", "ops/l")
+        d, nd = k.lease("l1", 9, "pr1")
+        (w / d).write_text(nd.replace("2099-01-01T00:00:00Z", "2001-01-01T00:00:00Z"))
+        g(w, "add", "-A"), g(w, "commit", "-qm", "rut han chi cuc bo")
+        nha = g(w, "rev-parse", "HEAD")
+        g(w, "checkout", "-q", "master")
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "commit chưa lên máy chủ được nhận")
+
+
+@ca
+def c21d_thieu_dot_va_chay_kho():
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        bang(any("đợt 1 hay đợt 2" in x for x in c.kiem([c.bien_nhan(1)])), "thiếu đợt 2 vẫn đạt")
+        bang(any("sai schema" in x for x in c.kiem([c.bien_nhan(1, che_do="chay_kho"), c.bien_nhan(2, nha)])), "chạy khô được nhận")
+        bang(any("sai schema" in x for x in c.kiem([c.bien_nhan(1, packet=8), c.bien_nhan(2, nha)])), "sai packet được nhận")
+        bang(any("loi" in x for x in c.kiem([c.bien_nhan(1, muc=[{"dich": "a", "trang_thai": "loi"}]), c.bien_nhan(2, nha)])),
+             "mục loi không chuyen_lich được nhận")
+
+
+@ca
+def c21e_bia_mo_dat():
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2099-01-01T00:00:00Z", da_bi_thay_the="l2")
+        bang(c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)]) == [], "bia mộ không được nhận")
+
+
+@ca
+def c22_cong_goi_d5():
+    """Mã cổng thật gọi D5: kho có dấu, biên bản đúng kiểu ⇒ stderr phải có `THIẾU  D5`."""
+    with kho() as k:
+        c = Cong(k)
+        import yaml
+        bb = {"packet": "P", "revision": 1, "generation": 1, "spec_hash": "a" * 64, "head_da_review": c.m,
+              "tree_h": g(k.w, "rev-parse", f"{c.m}^{{tree}}"), "review": {}, "windows": {},
+              "duyet_chu_kho": "https://github.com/o/r/issues/9#issuecomment-1", "merge_commit": c.m,
+              "tree_m": g(k.w, "rev-parse", f"{c.m}^{{tree}}"), "ci_master": {"run_id": 1, "conclusion": "success"},
+              "nghiem_thu": {"A": "passed"}, "lease_cuoi": "l1", "landed": True,
+              "moc_10_2_2": dict.fromkeys(("run", "checkout", "workflow_definition", "gate_output"), "passed")}
+        (k.t / "bb.yaml").write_text(yaml.safe_dump(bb))
+        (k.t / "ls.yaml").write_text(yaml.safe_dump({"lease_id": "l1", "packet_id": "P", "generation": 1,
+                                                    "lease_until": "2001-01-01T00:00:00Z", "packet_issue": 9}))
+        r = subprocess.run([sys.executable, "-B", str(MA["packet_loop"]), "kiem-dong-wp", "--root", str(k.w),
+                            "--bien-ban", str(k.t / "bb.yaml"), "--lease", str(k.t / "ls.yaml")],
+                           capture_output=True, env=dict(os.environ, **ENV_GIT, PYTHONDONTWRITEBYTECODE="1",
+                                                         PYTHONPATH=str(ROOT / ".claude/dev")),
+                           cwd=k.t, timeout=120)
+        bang(r.returncode != 0 and "D5" in r.stderr.decode(), f"rc={r.returncode} {r.stderr.decode()[-300:]}")
+
+
+# ------------------------------------------------------------------ mẫu CI (F09)
+
+def nap_ci():
+    spec = importlib.util.spec_from_file_location("ci_dang_ky_cho_don_rac", MA["ci"])
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+@ca
+def ci1_mau_dang_ky_duong_va_am():
+    ci = nap_ci()
+    mau = ci.MOI.get("ops/don_rac_test.py")
+    bang(isinstance(mau, str), "chưa đăng ký ops/don_rac_test.py vào MOI")
+    tot = "CA: 5/5 dat\nDOT BIEN: 3/3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (2 dot bien)\nTONG: DAT\n"
+    bang(ci.bang_chung_xanh(tot, mau), "mẫu bác đầu ra đúng")
+    am = {"ca_lech": tot.replace("5/5", "2/3"), "db_lech": tot.replace("3/3", "2/3"),
+          "db_0": tot.replace("3/3", "0/0"), "thieu_tu_kiem": tot.replace("TU KIEM PHAN HANG: DAT (2 dot bien)\n", ""),
+          "thieu_tong": tot.replace("TONG: DAT\n", ""), "hau_to": tot.replace("TONG: DAT", "TONG: DATX"),
+          "do_kem_dat": "TONG: DO\n" + tot, "chi_tong": "TONG: DAT\n"}
+    for ten, ra in am.items():
+        bang(not ci.bang_chung_xanh(ra, mau), f"mẫu nhận đầu ra sai: {ten}")
+
+
+# ------------------------------------------------------------------ đột biến
+
+DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
+    ("so_chi_ten", "don_rac", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), sha))",
+     "        may_chu.add((ref.removeprefix(\"refs/heads/\"), None))", "n01_so_tap_ten_va_sha"),
+    ("bo_so_tap", "don_rac", "    if may_chu != cuc_bo:", "    if False:", "n01_so_tap_ten_va_sha"),
+    ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():",
+     "    if False:", "n02_guong_chu_quyen"),
+    ("nuot_loi_gh", "don_rac", "            raise Dung(3, f\"gh api {duong}: trang {trang} không phải danh sách\")",
+     "            return tat_ca", "n03_loi_doc_gh_va_lease"),
+    ("nuot_loi_gh_rc", "don_rac", "    if rc != 0:\n        raise Dung(3, f\"gh api {phuong_thuc}",
+     "    if rc != 0:\n        return []\n        raise Dung(3, f\"gh api {phuong_thuc}", "n03_loi_doc_gh_va_lease"),
+    ("nhan_theo_ten", "don_rac", "        ten |= {nh for nh in self.nhanh if cap & set(self.tep_lease_tren(nh))}",
+     "        ten |= {nh for nh in self.nhanh if f\"wp{n}\" in nh}", "n04_quan_he_packet_khong_theo_ten"),
+    ("bo_chot_base", "don_rac", "    if (p.get(\"base\") or {}).get(\"ref\") != td.mac_dinh:", "    if False:",
+     "n05_land_pr_chung_minh"),
+    ("bo_chot_first_parent", "don_rac", "    if mc not in git_ra(td.g, \"rev-list\", \"--first-parent\", f\"refs/heads/{td.mac_dinh}\").split():",
+     "    if False:", "n05_land_pr_chung_minh"),
+    ("bo_chot_merged", "don_rac", "    if not (isinstance(p, dict) and p.get(\"merged\") is True):", "    if False:",
+     "n05b_land_pr_chua_merge"),
+    ("dot1_bo_loc_lease", "don_rac", "            ung_vien = [t for t in nhanh_n if not t.startswith(\"ops/\") and not td.tep_lease_tren(t)]",
+     "            ung_vien = [t for t in nhanh_n if not t.startswith(\"ops/\")]", "n06_dot1_khong_dung_ops_va_nhanh_co_lease"),
+    ("ghi_de_tag", "don_rac", "            if tt in td.tag and td.tag[tt] != sha:", "            if False:",
+     "n07_tag_trung_ten_khac_sha"),
+    ("dot1_nhan_tag", "don_rac", "    if not (nam_tron or (dot != 1 and co_tag)):", "    if not (nam_tron or co_tag):",
+     "d51_chua_gop_dot1_giu"),
+    ("bo_d52", "don_rac", "    if ten == td.mac_dinh or ten.lower().startswith(\"luu-tru/\"):", "    if ten == td.mac_dinh:",
+     "d52_luu_tru_va_mac_dinh"),
+    ("bo_d53", "don_rac", "        if ten in ((p.get(\"head\") or {}).get(\"ref\"), (p.get(\"base\") or {}).get(\"ref\")):",
+     "        if False:", "d53_pr_mo"),
+    ("none_la_het_giu", "don_rac", "        return \"khong_do_duoc\" if bia is False else \"giu\"",
+     "        return \"khong_do_duoc\" if bia is False else None", "d54_lease_ba_trang_thai"),
+    ("false_la_het_giu", "don_rac", "        return \"khong_do_duoc\" if bia is False else \"giu\"",
+     "        return None if bia is False else \"giu\"", "d54b_bia_mo_mot_chieu"),
+    ("dung_truong_ref", "don_rac",
+     "    lien_quan = [w for w in td.lease if w[\"lease\"].get(\"branch\") == ten or (w[\"blob\"], w[\"path\"]) in tren]",
+     "    lien_quan = [w for w in td.lease if w[\"lease\"].get(\"branch\") == ten or w[\"ref\"] == f\"refs/heads/{ten}\"]",
+     "d54c_hai_nhanh_cung_blob"),
+    ("bo_d57", "don_rac", "        if rc != 0 or o.decode().strip() != blob:", "        if False:",
+     "d57_lease_chua_het_han_phai_co_tren_mac_dinh"),
+    ("bo_d58", "don_rac", "        if dan_url(td, ten):", "        if False:", "d58_url_theo_ten_nhanh"),
+    ("d58_nuot_loi", "don_rac", "    except Dung:\n        return \"D5.8\", \"khong_do_duoc\"",
+     "    except Dung:\n        return None, None", "d58b_tim_loi_khong_do_duoc"),
+    ("xoa_force", "don_rac", "f\"--force-with-lease=refs/heads/{ten}:{sha}\", a.remote", "\"--force\", a.remote",
+     "h9_cas_va_loi_khac"),
+    ("moi_loi_la_cas", "don_rac", "        elif con[0] != sha:", "        elif True:", "h9b_loi_quyen_khong_phai_cas"),
+    ("pr_bo_chot_fork", "don_rac", "                and ((p.get(\"head\") or {}).get(\"repo\") or {}).get(\"full_name\") == self.a.repo]",
+     "]", "p10_dong_pr_cu_cua_packet"),
+    ("lich_bo_chot_fork", "don_rac",
+     "        if (h.get(\"repo\") or {}).get(\"full_name\") != a.repo or td.nhanh.get(ref) != sha:",
+     "        if td.nhanh.get(ref) != sha:", "p11_lich_dong_pr_da_gop_va_fork"),
+    ("may_bo_loc_packet", "don_rac", "        if not cua:\n            return", "        if False:\n            return",
+     "m12_loc_theo_packet"),
+    ("bo_app", "don_rac", "    if \"/.claude/worktrees/\" in p.as_posix() + \"/\":", "    if False:", "m13_app_moi_ten"),
+    ("giu_hong_la_rong", "don_rac", "    except (OSError, UnicodeDecodeError):\n        return \"hong\"",
+     "    except (OSError, UnicodeDecodeError):\n        return None", "m13b_giu_hong_giu_tat_ca"),
+    ("neo_chi_nhanh", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")",
+     "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\")", "m13c_neo_chi_cuc_bo"),
+    ("neo_bo_stash", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")",
+     "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\", \"refs/tags\")",
+     "m13d_neo_stash"),
+    ("bo_tuoi", "don_rac", "    if con_moi(p):\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")",
+     "    if False:\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")", "m13e_tuoi_24_gio"),
+    ("lon_bo_ignored", "don_rac", "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"-z\")",
+     "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"--exclude-standard\", \"-z\")", "m13f_lon_gom_bi_bo_qua"),
+    ("diff_loc_xoa", "don_rac", "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"HEAD\")",
+     "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"--diff-filter=d\", \"HEAD\")", "m14_sao_luu_phuc_hoi_du"),
+    ("goi_bo_ignored", "don_rac", "    ds = chua_theo_doi(cay)\n    (d / \"untracked.lst\")",
+     "    ds = [x for x in chua_theo_doi(cay) if not x.startswith(\".env\")]\n    (d / \"untracked.lst\")",
+     "m14_sao_luu_phuc_hoi_du"),
+    ("bo_chot_long", "don_rac", "        if sao_luu == p or p in sao_luu.parents:", "        if False:", "m14b_sao_luu_trong_dich"),
+    ("bo_doc_lai", "don_rac", "        if not so_cay(cay, tam):", "        if False:", "m14c_doc_lai_lech_thi_giu"),
+    ("xoa_nhanh_gan_wt", "don_rac", "        if ten in gan or ten == td.mac_dinh or", "        if ten == td.mac_dinh or",
+     "m15_nhanh_cuc_bo"),
+    ("thuong_khong_goi", "don_rac", "        ban_va = sao_luu_thuong(a, p)\n", "", "m16_thu_muc_thuong"),
+    ("thuong_bo_lon", "don_rac", "    if sum(x.lstat().st_size for x in tep_trong(p)) > TRAN_CHUA_THEO_DOI:", "    if False:",
+     "m16b_thu_muc_thuong_lon"),
+    ("sao_luu_cu_bo_regex", "don_rac", "        if not (m and p.is_dir() and any(p.glob(\"*/manifest.json\"))):",
+     "        if not p.is_dir():\n            continue\n        m = m or RE_SAO_LUU.match(\"20000101T000000Z-00000000\")\n        if False:",
+     "m17_sao_luu_cu"),
+    ("kho_day_tag", "don_rac", "                if a.ap_dung:\n                    rc, _, e = git(td.g, \"push\"",
+     "                if True:\n                    rc, _, e = git(td.g, \"push\"", "k01_chay_kho_nhanh_khong_ghi"),
+    ("kho_xoa_nhanh", "don_rac", "        if not a.ap_dung:\n            bn.them(\"nhanh\", ten, \"se_lam\", sha)",
+     "        if False:\n            bn.them(\"nhanh\", ten, \"se_lam\", sha)", "k01_chay_kho_nhanh_khong_ghi"),
+    ("kho_bo_tag_gia", "don_rac", "                    tag_gia[tt] = sha\n", "", "k01_chay_kho_nhanh_khong_ghi"),
+    ("kho_dong_pr", "don_rac", "    if not a.ap_dung:\n        bn.them(\"pr\"", "    if False:\n        bn.them(\"pr\"",
+     "k02_chay_kho_pr_khong_ghi"),
+    ("kho_go_thu_muc", "don_rac", "    if not a.ap_dung:\n        bn.them(\"thu_muc\", p, \"se_lam\", head",
+     "    if False:\n        bn.them(\"thu_muc\", p, \"se_lam\", head", "k03_chay_kho_may_khong_ghi"),
+    ("kho_xoa_nhanh_cb", "don_rac", "        if not a.ap_dung:\n            bn.them(\"nhanh_cuc_bo\"",
+     "        if False:\n            bn.them(\"nhanh_cuc_bo\"", "k03_chay_kho_may_khong_ghi"),
+    ("kho_xoa_sao_luu_cu", "don_rac", "        if not a.ap_dung:\n            bn.them(\"sao_luu_cu\"",
+     "        if False:\n            bn.them(\"sao_luu_cu\"", "k03_chay_kho_may_khong_ghi"),
+    ("bo_doi_nha_lease", "don_rac", "    if getattr(a, \"dot\", None) == 2 and not (nha and RE_SHA40.match(nha)):",
+     "    if False:", "x19_ma_thoat"),
+    ("cong_khong_ap", "packet_loop", "        return False   # cổng chưa land", "        return False   # x\n    return False  # cổng chưa land",
+     "c20_ap_theo_dau_cong"),
+    ("cong_hoi_to", "packet_loop", "    if not dau:\n        return False", "    if not dau:\n        return True",
+     "c20_ap_theo_dau_cong"),
+    ("cong_khong_doi_giam", "packet_loop", "    return han_sau < han_truoc and han_sau <= luc_commit",
+     "    return han_sau <= luc_commit or han_sau >= han_truoc", "c21b_gia_han_bi_chan"),
+    ("cong_bo_contains", "packet_loop", "    if _git_do(root, \"branch\", \"-r\", \"--contains\", nha)[1].strip() == b\"\":",
+     "    if False:", "c21f_nha_lease_khong_tren_may_chu"),
+    ("cong_khong_doi_dot2", "packet_loop", "    if not (dot[1] and dot[2]):", "    if not (dot[1] or dot[2]):",
+     "c21d_thieu_dot_va_chay_kho"),
+    ("cong_bo_bia_mo", "packet_loop",
+     "    if isinstance(sau, dict) and isinstance(sau.get(\"da_bi_thay_the\"), str) and sau[\"da_bi_thay_the\"].strip():",
+     "    if False:", "c21e_bia_mo_dat"),
+    ("cong_khong_goi_d5", "packet_loop", "        _d5_don_rac(root, a, bb, ls, thieu)\n", "", "c22_cong_goi_d5"),
+    ("noi_mau_ci", "ci", "    \"ops/don_rac_test.py\": r\"(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat",
+     "    \"ops/don_rac_test.py\": r\"(?ms)\\A.*^CA: (\\d+)/(\\d+) dat", "ci1_mau_dang_ky_duong_va_am"),
+)
+TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
+    ("vo_can_KeyError", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise KeyError('vo can')\n",
+     "n02_guong_chu_quyen", "TIN_DUNG_GIA"),
+    ("chi_them_chu_thich", "don_rac", "DAU_GUONG = \"don-rac-guong.json\"\n",
+     "DAU_GUONG = \"don-rac-guong.json\"  # vo hai\n", "n02_guong_chu_quyen", "SONG_SOT"),
+)
+
+
+def chay_con(ten_ca, env_ma):
+    r = subprocess.run([sys.executable, "-B", str(HERE / "don_rac_test.py"), "--mot-ca", ten_ca], capture_output=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **env_ma), timeout=900)
+    return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
+
+
+def phan_hang(rc, ra, ten_ca):
+    if rc == 0:
+        return "SONG_SOT"
+    if rc == 3:
+        return "GIET" if f"DO:{ten_ca}:" in ra else "TIN_DUNG_GIA"
+    return "TIN_DUNG_GIA" if rc == 4 else "HONG"
+
+
+BIEN_MA = {"don_rac": "DON_RAC_MA", "packet_loop": "PACKET_LOOP_MA", "ci": "CI_DANG_KY_MA"}
+
+
+def chay_dot_bien(ten, tep, cu, moi, ten_ca):
+    if ten_ca not in CA:
+        return "HONG", f"ca đích {ten_ca} không tồn tại"
+    goc = GOC_MA[tep].read_text(encoding="utf-8")
+    if goc.count(cu) != 1 or cu == moi:
+        return "HONG", f"neo phải xuất hiện đúng 1 lần và đột biến phải đổi mã (thấy {goc.count(cu)})"
+    with tempfile.TemporaryDirectory(prefix="don_rac_db_") as thu:
+        ban_goc, ban_db = Path(thu) / f"goc_{GOC_MA[tep].name}", Path(thu) / f"db_{ten}_{GOC_MA[tep].name}"
+        ban_goc.write_text(goc, encoding="utf-8")
+        ban_db.write_text(goc.replace(cu, moi), encoding="utf-8")
+        if tep == "don_rac":       # bản sao phải tìm thấy lease_publish.py cạnh nó
+            shutil.copy(HERE / "lease_publish.py", Path(thu) / "lease_publish.py")
+        rc, ra = chay_con(ten_ca, {BIEN_MA[tep]: str(ban_goc)})
+        if rc != 0:
+            return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-300:]}"
+        rc, ra = chay_con(ten_ca, {BIEN_MA[tep]: str(ban_db)})
+        return phan_hang(rc, ra, ten_ca), ra.strip()[-300:]
+
+
+def chay_ca(ten):
+    """(rc, dòng): 0 đạt · 3 `DO:<ca>:` (chỉ `TinHieuChotCa`) · 4 lỗi vô can — KHÔNG đổi lỗi vô can thành tín hiệu chốt."""
+    try:
+        CA[ten]()
+    except TinHieuChotCa as e:
+        return 3, f"DO:{ten}:{e}"
+    except Exception as e:
+        return 4, f"HONG:{ten}:{type(e).__name__}: {e}"
+    return 0, ""
+
+
+def main(argv):
+    if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
+        rc, dong = chay_ca(argv[1])
+        print(dong)
+        return rc
+    if argv:
+        print("dung: don_rac_test.py [--mot-ca TEN]", file=sys.stderr)
+        return 2
+    kq = [chay_ca(ten) for ten in CA]
+    print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
+    dat = sum(rc == 0 for rc, _ in kq)
+    print(f"CA: {dat}/{len(kq)} dat")
+    xau = [f"{ten}: {h} {ct}" for ten, tep, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, tep, cu, moi, dich)]
+           if h != "GIET"]
+    for x in xau:
+        print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
+    print(f"DOT BIEN: {len(DOT_BIEN) - len(xau)}/{len(DOT_BIEN)} bi giet dung ly do")
+    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, tep, cu, moi, dich, mong in TU_KIEM
+              for h in [chay_dot_bien(ten, tep, cu, moi, dich)[0]] if h != mong]
+    for x in loi_tk:
+        print(f"[TU KIEM] {x}")
+    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
+    ok = dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
+    print(f"TONG: {'DAT' if ok else 'DO'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

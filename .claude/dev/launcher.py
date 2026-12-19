@@ -1237,6 +1237,15 @@ def _mo_thu_muc_luot(duong):
 _CHO_GIU_KET_QUA, _TEN_KET_QUA = "{KET_QUA_FILE}", "ket-qua.json"   # #1695: launcher CẤP tệp kết quả trong thư mục lượt (Q9)
 
 
+class _FdGhim(int):
+    """#1695 M05: fd thư mục ghim tự đóng khi rời phạm vi trên MỌI đường (kể cả ngoại lệ); `dong()` đóng sớm, một lần."""
+    def dong(self):
+        if not self.__dict__.setdefault("da_dong", False) and not self.__dict__.update(da_dong=True):
+            with contextlib.suppress(OSError):
+                os.close(self)
+    __del__ = dong
+
+
 def _doc_fd_tron(fd: int) -> tuple:
     """(sha256, số byte) trên CÙNG một luồng đọc — băm và đếm không lệch nhau."""
     bam, n = hashlib.sha256(), 0
@@ -1255,18 +1264,15 @@ def _doc_ket_qua(thu_muc: Path, dfd, danh_tinh_truoc) -> dict:
         if dfd is not None:
             try:
                 fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)
-            except FileNotFoundError:
-                return kq("vang")
-            except OSError:   # ELOOP (symlink), ENXIO…: phân loại bằng lstat TRƯỚC khi gọi là không đọc được
+            except OSError as e:   # ELOOP (symlink), ENXIO…: phân loại bằng lstat TRƯỚC khi gọi là không đọc được
+                if isinstance(e, FileNotFoundError):
+                    raise
                 st_l = os.lstat(_TEN_KET_QUA, dir_fd=dfd)
                 return kq("khong_doc_duoc" if stat.S_ISREG(st_l.st_mode) else "khong_hop_le")
         else:   # Windows: không dir_fd ⇒ danh tính thư mục lượt, lstat, rồi so (dev, ino) với fstat
             if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:
                 return kq("khong_hop_le")
-            try:
-                st_l = os.lstat(thu_muc / _TEN_KET_QUA)
-            except FileNotFoundError:
-                return kq("vang")
+            st_l = os.lstat(thu_muc / _TEN_KET_QUA)
             if not stat.S_ISREG(st_l.st_mode) or getattr(st_l, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
                 return kq("khong_hop_le")
             fd = os.open(thu_muc / _TEN_KET_QUA, os.O_RDONLY | getattr(os, "O_BINARY", 0))
@@ -1276,6 +1282,8 @@ def _doc_ket_qua(thu_muc: Path, dfd, danh_tinh_truoc) -> dict:
         if not stat.S_ISREG(st_f.st_mode):
             return kq("khong_hop_le")
         return kq("co", *_doc_fd_tron(fd))
+    except FileNotFoundError:
+        return kq("vang")
     except OSError:
         return kq("khong_doc_duoc")
     finally:
@@ -2978,7 +2986,7 @@ def lenh_run(a) -> int:
     dfd_kq = danh_tinh_kq = None   # #1695 (1a): fd ghim RIÊNG, mở trước fd của khối chụp; ghim lỗi ⇒ không sinh con
     if co_kq:
         try:
-            dfd_kq = _mo_thu_muc_luot(thu_muc) if _CO_DIR_FD else None
+            dfd_kq = _FdGhim(_mo_thu_muc_luot(thu_muc)) if _CO_DIR_FD else None
             if not _CO_DIR_FD and (danh_tinh_kq := _danh_tinh(thu_muc)) is None:
                 raise OSError("khong do duoc danh tinh thu muc luot")
         except OSError:
@@ -3012,8 +3020,6 @@ def lenh_run(a) -> int:
         f_out.close(); f_err.close()
         if dfd_luot is not None:
             os.close(dfd_luot)
-        if dfd_kq is not None:
-            os.close(dfd_kq)
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
 
     # Once a child has started, a timeout/nonzero exit does not prove its cause.
@@ -3207,7 +3213,7 @@ def lenh_run(a) -> int:
     if co_kq:   # #1695 (1b): SAU `_cho_cay_chet_truoc_bam`, cùng khối băm log; fd ghim đóng ở đúng một chỗ
         ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
         if dfd_kq is not None:
-            os.close(dfd_kq)
+            dfd_kq.dong()
     ban_ghi["log_bam_luc_utc"] = _bay_gio().isoformat()   # #387: gán NGAY TRƯỚC vòng băm
     for ten, ten_bam, tep in (("stdout_byte", "stdout_sha256", "stdout.log"),
                               ("stderr_byte", "stderr_sha256", "stderr.log")):

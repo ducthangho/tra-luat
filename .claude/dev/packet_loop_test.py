@@ -9639,25 +9639,23 @@ def _k4v_ca(ten, rc_doi, phai=(), cam=(), **kw):
 
 
 def _k4v_doc_mot_lan(c):
-    """C2: kiem-merge chạy TRONG tiến trình, đếm số lần đọc `kq.json` — phải đúng 1."""
+    """C2: kiem-merge chạy TRONG tiến trình; `kq.json` phải được đọc đúng 1 lần (lần đọc sau trả nội dung khác ⇒ K4 vẫn theo lần đầu)."""
     import contextlib
     import io
+    from unittest import mock
     dem, goc = [], Path.read_bytes
 
     def chay(script, args, sd, env):
         sp = importlib.util.spec_from_file_location(f"pl_k4v_{time.time_ns()}", script)
         m = importlib.util.module_from_spec(sp)
         sp.loader.exec_module(m)
-        o, e, cu = io.StringIO(), io.StringIO(), os.environ.get("PACKET_LOOP_CAM_DOC_CONG_TAC")
-        os.environ["PACKET_LOOP_CAM_DOC_CONG_TAC"], Path.read_bytes = "1", lambda p: (p.name == "kq.json" and dem.append(1), goc(p))[1]
-        try:
-            with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e):
+        o, e = io.StringIO(), io.StringIO()
+        with (mock.patch.dict(os.environ, PACKET_LOOP_CAM_DOC_CONG_TAC="1"), contextlib.redirect_stdout(o), contextlib.redirect_stderr(e),
+              mock.patch.object(Path, "read_bytes", lambda p: goc(p) if p.name != "kq.json" or (dem.append(1) or len(dem) == 1) else b"{}")):
+            try:
                 rc = m.main(["--state-dir", str(sd), *map(str, args)])
-        except SystemExit as ex:
-            rc = ex.code if type(ex.code) is int else 1
-        finally:
-            Path.read_bytes = goc
-            os.environ.pop("PACKET_LOOP_CAM_DOC_CONG_TAC") if cu is None else os.environ.update(PACKET_LOOP_CAM_DOC_CONG_TAC=cu)
+            except SystemExit as ex:
+                rc = ex.code if type(ex.code) is int else 1
         return rc, o.getvalue().encode(), e.getvalue().encode()
     rc, o, e = _c1106(c, doi=lambda x, w, h: (_K4V()(x, w, h), h and x.update(chay=chay)))
     if rc != 0 or len(dem) != 1:
@@ -9666,41 +9664,29 @@ def _k4v_doc_mot_lan(c):
 
 def _k4v_human(red=False, **kv):
     """Đường người hợp lệ của r1187 cộng tệp kết quả; `red` làm audit sai head."""
-    def nen(x, w, h):
-        _cli1187(x, w, h)
-        import yaml
-        if h and red:
-            x["audit"]["body"] = yaml.safe_dump({**yaml.safe_load(x["audit"]["body"]), "reviewed_sha": "0" * 40})
-    return _K4V(nen=nen, **kv)
+    import yaml
+    return _K4V(nen=lambda x, w, h: (_cli1187(x, w, h), h and red and x["audit"].update(
+        body=yaml.safe_dump({**yaml.safe_load(x["audit"]["body"]), "reviewed_sha": "0" * 40}))), **kv)
 
 
+_K4V_C6 = json.dumps({"conversation_id": "1", "status": "ok", "response": "ok\nKET_LUAN: approve"}) + "\n"   # dạng stdout `agy` ca #1774
 _K4V_RUN_THIEU = lambda x, w, h: h and x.update(missing_model_run=True)  # noqa: E731
 _MIEN_K4 = "mien_cong: H K4 \u2014 thu nghiem K4 tep ket qua"
 CASES += [
     ("cong_c_k4v_dat", _k4v_ca("cong_c_k4v_dat", 0, doi=_K4V())),
     ("cong_c_k4v_doc_mot_lan", _k4v_doc_mot_lan),
-    ("cong_c_k4v_bam_lech", _k4v_ca("cong_c_k4v_bam_lech", 12, "K4", doi=_K4V(run={"ket_qua_sha256": hashlib.sha256(b"x").hexdigest()}))),
-    ("cong_c_k4v_vang_bam_khop", _k4v_ca("cong_c_k4v_vang_bam_khop", 12, "K4", doi=_K4V(run={"ket_qua_trang_thai": "vang"}))),
-    ("cong_c_k4v_ghi_workspace", _k4v_ca("cong_c_k4v_ghi_workspace", 12, "K4", doi=_K4V(run={"trang_thai": "ghi_workspace"}))),
-    ("cong_c_k4v_ma_thoat_false", _k4v_ca("cong_c_k4v_ma_thoat_false", 12, "K4", doi=_K4V(run={"ma_thoat": False}))),
-    ("cong_c_k4v_ma_thoat_1", _k4v_ca("cong_c_k4v_ma_thoat_1", 12, "K4", doi=_K4V(run={"ma_thoat": 1}))),
-    ("cong_c_k4v_head", _k4v_ca("cong_c_k4v_head", 12, "K4", doi=_K4V(run={"head": "0" * 40}))),
-    ("cong_c_k4v_doi_tuong", _k4v_ca("cong_c_k4v_doi_tuong", 12, "K4", doi=_K4V(doi_tuong="1" * 40))),
-    ("cong_c_k4v_packet", _k4v_ca("cong_c_k4v_packet", 12, "K4", doi=_K4V(packet="KHAC"))),
-    ("cong_c_k4v_changes", _k4v_ca("cong_c_k4v_changes", 12, "K4", doi=_K4V(ket_luan="changes_requested", p3=("F07",)))),
-    ("cong_c_k4v_blocked", _k4v_ca("cong_c_k4v_blocked", 12, "K4", doi=_K4V(ket_luan="blocked"))),
-    ("cong_c_k4v_approve_p2", _k4v_ca("cong_c_k4v_approve_p2", 12, "K4", doi=_K4V(mo_p2=True))),
-    ("cong_c_k4v_khoa_trung", _k4v_ca("cong_c_k4v_khoa_trung", 12, "K4", doi=_K4V(
-        ket_luan="changes_requested", p3=("F07",), sua=lambda k: k.replace('"ket_luan": "changes_requested"', '"ket_luan": "changes_requested", "ket_luan": "approve"')))),
-    ("cong_c_k4v_nan", _k4v_ca("cong_c_k4v_nan", 12, "K4", doi=_K4V(sua=lambda k: k.replace('"luot": 1', '"luot": NaN')))),
-    ("cong_c_k4v_json_hong", _k4v_ca("cong_c_k4v_json_hong", 12, "K4", doi=_K4V(sua=lambda k: k[:-1]))),
-    ("cong_c_k4v_schema_sai", _k4v_ca("cong_c_k4v_schema_sai", 12, "K4", doi=_K4V(schema="verdict_lop.v0"))),
-    ("cong_c_k4v_loai_dac_ta", _k4v_ca("cong_c_k4v_loai_dac_ta", 12, "K4", doi=_K4V(loai="dac_ta"))),
+    ("cong_c_k4v_c6_json", _k4v_ca("cong_c_k4v_c6_json", 12, "K4", doi=lambda x, w, h: h and (x.update(out=_K4V_C6), x["run"].update(stdout_sha256=hashlib.sha256(_K4V_C6.encode()).hexdigest())))),
+] + [(f"cong_c_k4v_{k}", _k4v_ca(f"cong_c_k4v_{k}", 12, "K4", doi=_K4V(**v))) for k, v in {
+    "bam_lech": dict(run={"ket_qua_sha256": hashlib.sha256(b"x").hexdigest()}), "vang_bam_khop": dict(run={"ket_qua_trang_thai": "vang"}),
+    "ghi_workspace": dict(run={"trang_thai": "ghi_workspace"}), "ma_thoat_false": dict(run={"ma_thoat": False}), "ma_thoat_1": dict(run={"ma_thoat": 1}),
+    "head": dict(run={"head": "0" * 40}), "doi_tuong": dict(doi_tuong="1" * 40), "packet": dict(packet="KHAC"), "blocked": dict(ket_luan="blocked"),
+    "changes": dict(ket_luan="changes_requested", p3=("F07",)), "approve_p2": dict(mo_p2=True), "json_hong": dict(sua=lambda k: k[:-1]),
+    "khoa_trung": dict(ket_luan="changes_requested", p3=("F07",), sua=lambda k: k.replace('"ket_luan": "changes_requested"', '"ket_luan": "changes_requested", "ket_luan": "approve"')),
+    "nan": dict(sua=lambda k: k.replace('"luot": 1', '"luot": NaN')), "schema_sai": dict(schema="verdict_lop.v0"), "loai_dac_ta": dict(loai="dac_ta"),
+    "id_khoang_trang": dict(p3=("F 07",)), "id_phay": dict(p3=("F07,F08",))}.items()] + [
     # C3
     ("cong_c_k4v_p3_khong_mien", _k4v_ca("cong_c_k4v_p3_khong_mien", 12, ("K5", "offline:F07"), doi=_K4V(p3=("F07",)))),
     ("cong_c_k4v_p3_mien", _k4v_ca("cong_c_k4v_p3_mien", 0, doi=lambda x, w, h: (_K4V(p3=("F07",))(x, w, h), _CMT("mien_p3: H offline:F07")(x, w, h)))),
-    ("cong_c_k4v_id_khoang_trang", _k4v_ca("cong_c_k4v_id_khoang_trang", 12, "K4", doi=_K4V(p3=("F 07",)))),
-    ("cong_c_k4v_id_phay", _k4v_ca("cong_c_k4v_id_phay", 12, "K4", doi=_K4V(p3=("F07,F08",)))),
     ("cong_c_k4v_gom_khi_stdout_do", _k4v_ca("cong_c_k4v_gom_khi_stdout_do", 12, ("K4", "offline:F07"), doi=_K4V(p3=("F07",), out="**KET_LUAN: approve**\n"))),
     ("cong_c_k4v_gom_khi_nguoi_do", _k4v_ca("cong_c_k4v_gom_khi_nguoi_do", 12, ("K4", "offline:F07"),
                                             doi=_k4v_human(red=True, p3=("F07",), stdout=False), repo="ducthangho/tra-luat")),
@@ -9731,16 +9717,13 @@ _K4V_GOM = "        v = sha_v = None\n"
 MUTANTS.update({
     "k4v_bo_nhanh_moi": ('        if co["offline_ket_qua"]:\n            if id_sai:', '        if False:\n            if id_sai:', ["cong_c_k4v_bam_lech", "cong_c_k4v_changes"]),
     "k4v_doi_stdout": ('if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):', 'if not (co["offline_run_json"] and co["offline_stdout"]):', ["cong_c_k4v_dat"]),
-    "k4v_bo_sha": (' and r.get("ket_qua_sha256") == sha_v', "", ["cong_c_k4v_bam_lech"]),
-    "k4v_bo_co": ('r.get("ket_qua_trang_thai") == "co" and ', "", ["cong_c_k4v_vang_bam_khop"]),
-    "k4v_bo_xong": (' and r.get("trang_thai") == "xong"', "", ["cong_c_k4v_ghi_workspace"]),
-    "k4v_bo_type_int": ('type(r.get("ma_thoat")) is int and ', "", ["cong_c_k4v_ma_thoat_false"]),
-    "k4v_bo_eq0": (' and r["ma_thoat"] == 0', "", ["cong_c_k4v_ma_thoat_1"]),
-    "k4v_bo_head": ('r.get("head") == h and r.get("trang_thai")', 'r.get("trang_thai")', ["cong_c_k4v_head"]),
-    "k4v_bo_doi_tuong": (' and v.get("doi_tuong") == h', "", ["cong_c_k4v_doi_tuong"]),
-    "k4v_bo_packet": ('v.get("packet_id") == lease.get("packet_id") and ', "", ["cong_c_k4v_packet"]),
+    "k4v_bo_sha": (' and r.get("ket_qua_sha256") == sha_v', "", ["cong_c_k4v_bam_lech"]), "k4v_bo_co": ('r.get("ket_qua_trang_thai") == "co" and ', "", ["cong_c_k4v_vang_bam_khop"]),
+    "k4v_bo_xong": (' and r.get("trang_thai") == "xong"', "", ["cong_c_k4v_ghi_workspace"]), "k4v_bo_type_int": ('type(r.get("ma_thoat")) is int and ', "", ["cong_c_k4v_ma_thoat_false"]),
+    "k4v_bo_eq0": (' and r["ma_thoat"] == 0', "", ["cong_c_k4v_ma_thoat_1"]), "k4v_bo_head": ('r.get("head") == h and r.get("trang_thai")', 'r.get("trang_thai")', ["cong_c_k4v_head"]),
+    "k4v_bo_doi_tuong": (' and v.get("doi_tuong") == h', "", ["cong_c_k4v_doi_tuong"]), "k4v_bo_packet": ('v.get("packet_id") == lease.get("packet_id") and ', "", ["cong_c_k4v_packet"]),
     "k4v_bo_approve": (' and v.get("ket_luan") == "approve"', "", ["cong_c_k4v_changes", "cong_c_k4v_blocked"]),
     "k4v_json_loads": ("v, sha_v = _doc_json(a.offline_ket_qua, RC_GATE)", "_b = Path(a.offline_ket_qua).read_bytes(); v, sha_v = json.loads(_b), hashlib.sha256(_b).hexdigest()", ["cong_c_k4v_khoa_trung"]),
+    "k4v_c6_chua_chuoi": ('dong[-1].strip() == "KET_LUAN: approve"', '"KET_LUAN: approve" in dong[-1]', ["cong_c_k4v_c6_json"]),
     "k4v_bo_vl": ("            _vl_noi_tai(v)  # bản ghi", "            pass  # bản ghi", ["cong_c_k4v_approve_p2"]),
     "k4v_doc_lai": (' and r.get("ket_qua_sha256") == sha_v', ' and r.get("ket_qua_sha256") == hashlib.sha256(Path(a.offline_ket_qua).read_bytes()).hexdigest()', ["cong_c_k4v_doc_mot_lan"]),
     "k4v_khong_day_p3": ('                        p3.append(("offline", f["id"]))', "                        pass", ["cong_c_k4v_p3_khong_mien"]),

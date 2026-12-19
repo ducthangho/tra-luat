@@ -1,0 +1,17 @@
+Bạn là reviewer MÃ ĐỘC LẬP, CHỈ ĐỌC, cho packet DON-RAC-B (Issue #1509) của kho tra-luat. Đây là lượt review MÃ THỨ 4 (offline trước push, ADR-0060 M12), trên head MỚI.
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-ma-l4, checkout đúng commit ứng viên dade878cd4e97c09e3673114bb32ea6c39956452. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-ma-l4. Mọi tệp bạn viết (kho giả, script, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l4b.
+Base 177f70dbe5e2b56fcf2b66e26e847d88a65403b8; diff toàn packet 'git diff 177f70dbe5e2b56fcf2b66e26e847d88a65403b8..HEAD'. Đặc tả: ops/specs/wp1509-r3.md.
+
+Bối cảnh: lượt 3 approve trên d32e9de20a56f0e4c181b852f84845a22846db45 (verdict /tmp/claude-0/s/998420149264/scratchpad/MA-VERDICT-l3.md, 0 finding). Sau khi push, CI job gate-registry chạy ops/don_rac_test.py trên runner GitHub và ĐỎ: runner không có danh tính git ("fatal: empty ident name"), hàm g() của fixture gọi 'git commit' bằng danh tính của máy. Máy executor có danh tính nên không lộ. Bản vá là commit dade878cd4e97c09e3673114bb32ea6c39956452 (delta: 'git diff d32e9de20a56f0e4c181b852f84845a22846db45 HEAD'): g() truyền env=dict(os.environ, **ENV_GIT).
+
+Áp ADR-0060 và ADR-0068. Mỗi finding một class_slug khớp ^[a-z0-9]+(-[a-z0-9]+)*$; quét CẢ LỚP trước khi báo; luôn kèm bảng lớp. Mức P0–P3; approve chỉ khi 0 P0, P1, P2 mở.
+ĐỐI CHIẾU LƯỢT TRƯỚC: lượt 3 không có finding; ghi rõ. Lỗi CI này lượt 3 đã không bắt; xếp nó vào lớp (gợi ý class_slug fixture-phu-thuoc-moi-truong-may) và nói bản vá là ĐÃ VÁ THẬT, VÁ HỜ hay VÁ SINH LỖI MỚI, có đo.
+
+BẮT BUỘC, mỗi mục kèm lệnh + output thật:
+A. Tái hiện môi trường runner: chạy 'HOME=<thư mục rỗng trong /tmp/claude-0/s/998420149264/scratchpad/out-ma-l4b> GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 python3 ops/don_rac_test.py' trên dade878cd4e97c09e3673114bb32ea6c39956452, chép bốn dòng tổng (CA, DOT BIEN, TU KIEM, TONG). Rồi làm y hệt trên một bản sao của d32e9de (chép ra /tmp/claude-0/s/998420149264/scratchpad/out-ma-l4b, KHÔNG checkout trong /tmp/claude-0/s/998420149264/scratchpad/review-ma-l4) để chứng minh bản cũ đỏ và bản mới xanh trong cùng điều kiện.
+B. Quét cả lớp: liệt kê MỌI chỗ trong ops/don_rac_test.py (và ops/don_rac.py nếu nó tự commit/tag) gọi git hay subprocess mà có thể cần danh tính git, cấu hình người dùng (core.*, init.defaultBranch, safe.directory…) hoặc biến môi trường của máy; với mỗi chỗ nói nó có được ENV_GIT/env cô lập che không. Thử thêm ít nhất một biến thể môi trường khác (ví dụ init.defaultBranch=main trong một GIT_CONFIG_GLOBAL tạm, hoặc LANG=C) và chép kết quả tổng.
+C. Xác nhận delta không đổi hành vi của ops/don_rac.py và .claude/dev/packet_loop.py ('git diff d32e9de HEAD --stat').
+D. 'python3 ops/don_rac_test.py' trọn bộ trong môi trường thường: chép bốn dòng tổng.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-ma-l4b/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; ĐỐI CHIẾU LƯỢT TRƯỚC; từng finding (id F01…, class_slug, mức, vị trí tệp:dòng, mô tả, bằng chứng, đề xuất sửa); 'Phép đo đã chạy'. Viết tiếng Việt.
+RÀNG BUỘC ĐẦU RA: sau khi ghi /tmp/claude-0/s/998420149264/scratchpad/out-ma-l4b/VERDICT.md, thông điệp cuối của bạn phải KẾT THÚC bằng đúng một dòng 'KET_LUAN: approve' hoặc 'KET_LUAN: request_changes' (khớp dòng đầu VERDICT.md), và KHÔNG in thêm gì sau dòng ấy.

@@ -44,8 +44,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-
 leased_at_utc: '2026-12-19T02:40:14Z'
 heartbeat_at: '2026-12-19T02:40:14Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-19T14:40:14Z'
-lease_expires_at_utc: '2026-12-19T14:40:14Z'
+lease_until: '2026-12-19T06:13:51Z'
+lease_expires_at_utc: '2026-12-19T06:13:51Z'
 max_run_minutes: 240
 packet_attempt: 2
 depends_on: []
@@ -92,3 +92,18 @@ nang_tran:
 land_obligations:
 - 'merge do chủ kho duyệt neo SHA (ADR-0060 M7); wp1769 tích hợp trước #1770/#1774 (issuecomment-7841668499, #1774 issuecomment-7848297912).'
 da_bi_thay_the: claude-base-url-danh-tinh-r1-g2-claude
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-19T14:40:14Z'
+  han_moi_utc: '2026-12-19T06:13:51Z'
+  chi_thi: >-
+    Duyet chu kho neo SHA https://github.com/ducthangho/tra-luat/pull/1784#issuecomment-7860562938:
+    'gom merge, thu bang chung hau merge, ghi so, nha lease wp1769-r2-g2-fable, dong WP.'
+  ly_do: >-
+    Packet WP1769 r2 g2 da MERGE: PR #1784 head b02581945ec0f2bf1ac6200e031e5d1d4c45320a, merge commit
+    30eb1e4eb9d9a6068835f24a4befc0ad00ebfd23. Ban ghi M8 https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-7861997561
+    da dang; ADR-0070 D1: nha lease sau ban ghi M8.
+  vi_sao_rut_han_du_da_co_bia_mo: >-
+    Commit 0b46061 (phien #1774) da them da_bi_thay_the; rut han them de kiem-dong-wp D4 thay lease_until da qua.
+    Rut han theo tien le 1f0668ac (wp1507). Han moi dat SAU luc push de luot dang lease con thay lease song.
+  nguoi_rut: 'phien Claude dieu phoi WP1769 (session_015GtxrZ6AuRKKBF195zmZsH), theo duyet chu kho 7860562938'
+  nghiem_thu: 'ai-dang-giu .claude/dev/launcher.py va .claude/dev/launcher_test.py sau 2026-12-19T06:13:51Z phai khong con wp1769-r2-g2-fable la nguoi giu.'

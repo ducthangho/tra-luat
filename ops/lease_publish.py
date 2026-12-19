@@ -2955,16 +2955,160 @@ def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
     return tuple(ban_ghi), canh, so_canh
 
 
+def _fx1776_P(ghim, nhan):
+    """A3-2b′ (wp1800) bước 1 và 4: thư mục chạy discovery và bố trí đĩa của P phải ĐÚNG hợp đồng — chỉ đọc đĩa
+    (`os.lstat`, `os.scandir`, `os.listdir`, đọc byte), KHÔNG chạy Git và không theo liên kết.
+
+    (a0) `thu_muc_sach`, `tran_discovery`, `gitdir_P` ở dạng CHUẨN TẮC: `str`, `os.path.realpath(x) == x` (không liên
+    kết ở bất kỳ thành phần nào, không `..`, không dấu phân cách cuối) và không chứa `os.pathsep` (Git cắt trần
+    discovery theo ký tự ấy); (a) `thu_muc_sach` là thư mục thật RỖNG mà cha trực tiếp là `tran_discovery`; (b) P theo
+    DANH SÁCH CHO PHÉP: gốc thư mục thật đúng (dev, inode) ghim, mỗi mục cấp gốc thuộc tập biết trước và đúng loại
+    (`HEAD`, `config`, `objects`, `refs` bắt buộc), cây con `objects`, `hooks`, `info` theo mẫu tên cho phép (`branches`
+    phải rỗng), chỉ thư mục và tệp thường, không reparse point, MỖI thư mục đọc và duyệt được, mỗi tệp đọc được
+    (`os.access`: thiếu quyền duyệt thì upload-pack coi P không phải kho và rẽ sang `<P>.git`); `refs` đúng ghim;
+    SHA-256 byte `config` đúng ghim — P luôn là git dir hợp lệ, không `.git`, không alternates, nên `enter_repo` của
+    upload-pack dừng ngay ở P; (c) ref lá dưới `refs/heads` đúng một OID 40 hex khác 0 + LF; `packed-refs` rỗng hoặc
+    kết thúc LF, header chỉ ở dòng đầu, không trùng tên head, OID khác 0, `^` chỉ sau ref ngoài heads; lá thắng
+    packed; (d) `HEAD` đúng `ref: refs/heads/<X>` + LF và X là head vật lý (KHÔNG so X với default ghim ở đây).
+    Trả (tập bố trí, "refs/heads/<X>", ảnh heads dạng tuple đã sắp); lệch, thiếu hay không quét được ⇒ `Chan` 12."""
+    import stat
+    dd, d = ghim["dinh_danh_P"], ghim["duong"]
+    P, sach = d["gitdir_P"], d["thu_muc_sach"]
+    cho_phep = {"HEAD": "f", "config": "f", "objects": "d", "refs": "d", "packed-refs": "f?", "description": "f?",
+                "hooks": "d?", "info": "d?", "branches": "d?"}
+    mau_con = (("hooks/", r"[^/]+\.sample", "f"), ("info/", r"exclude", "f"),
+               ("objects/", r"pack|info|[0-9a-f]{2}", "d"), ("objects/pack/", r"pack-[0-9a-f]{40,64}\.(pack|idx|rev|bitmap)", "f"),
+               ("objects/", r"[0-9a-f]{2}/[0-9a-f]{38,62}", "f"), ("refs/", r".+", "df"))
+    def that(duong_tm):
+        tt = os.lstat(duong_tm)
+        return stat.S_ISDIR(tt.st_mode) and not getattr(tt, "st_file_attributes", 0) & 0x400, (tt.st_dev, tt.st_ino)
+    try:
+        if any(type(x) is not str or os.path.realpath(x) != x or os.pathsep in x for x in (sach, d["tran_discovery"], P)):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: đường dẫn fixture ở {nhan} không ở dạng chuẩn tắc (realpath, "
+                                          "không os.pathsep) — liên kết, '..', dấu phân cách cuối hay trần bị cắt")
+        if not that(sach)[0] or os.listdir(sach) or os.path.dirname(sach) != d["tran_discovery"] or not that(d["tran_discovery"])[0]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thư mục sạch ở {nhan} không phải thư mục thật RỖNG ngay dưới "
+                                          "tran_discovery — kho, kho bare hay kho cha có thể đổi đích discovery")
+        if that(P) != (True, tuple(dd["goc"])):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí goc của P ở {nhan} không phải thư mục thật đúng "
+                                          "(dev, inode) đã ghim — liên kết, junction hay kho khác")
+        tap, cho = set(), [(P, "")]
+        while cho:
+            tm_P, tien = cho.pop()
+            with os.scandir(tm_P) as muc_P:
+                ds_P = [(m.name, m.path) for m in muc_P]
+            for ten, duong_P in ds_P:
+                tt = os.lstat(duong_P)
+                loai = "d" if stat.S_ISDIR(tt.st_mode) else "f" if stat.S_ISREG(tt.st_mode) else ""
+                rel = tien + ten
+                hop = (cho_phep.get(rel, "")[:1] == loai) if not tien else any(
+                    rel.startswith(g) and re.fullmatch(m_, rel[len(g):]) and loai in l_ for g, m_, l_ in mau_con)
+                if (not loai or getattr(tt, "st_file_attributes", 0) & 0x400 or not hop
+                        or not os.access(duong_P, os.R_OK | (os.X_OK if loai == "d" else 0))):   # thiếu X: Git coi P không phải kho
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P ở {nhan} có mục ngoài danh sách cho phép "
+                                                  f"{rel} — .git, alternates, liên kết, reparse point, sai loại hay mất quyền đọc/duyệt")
+                tap.add((rel, loai, tt.st_dev, tt.st_ino))
+                cho += [(duong_P, rel + "/")] if loai == "d" else []
+        loai_P = {x[0]: x[1] for x in tap}
+        if (any(loai_P.get(k) != v for k, v in cho_phep.items() if not v.endswith("?"))
+                or ("refs", "d", *dd["refs"]) not in tap
+                or hashlib.sha256(Path(P, "config").read_bytes()).hexdigest() != dd["config_sha256"]):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu HEAD/config/objects/refs, hoặc refs hay config của P "
+                                          f"ở {nhan} lệch ghim")
+        anh, sau_ref, tho = {}, None, Path(P, "packed-refs").read_bytes() if "packed-refs" in loai_P else b""
+        for i, dong in enumerate(tho.split(b"\n")[:-1] if tho.endswith(b"\n") else [b"\r"] if tho else []):
+            k = re.fullmatch(rb"([0-9a-f]{40}) (refs/[^\s]+)|\^([0-9a-f]{40})|(# [^\r]*)", dong)
+            if (not k or (k.group(4) is not None and i) or (k.group(3) is not None
+                    and (sau_ref is None or sau_ref.startswith(b"refs/heads/"))) or k.group(1) == b"0" * 40
+                    or (k.group(2) is not None and k.group(2).decode("utf-8") in anh)):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: packed-refs của P ở {nhan} hỏng, trùng, OID 0 hay head có "
+                                              "dòng ^ (loại vật lý)")
+            sau_ref = k.group(2)
+            if sau_ref and sau_ref.startswith(b"refs/heads/"):
+                anh[sau_ref.decode("utf-8")] = k.group(1).decode("ascii")
+        for ten, loai in sorted(loai_P.items()):
+            if ten.startswith("refs/heads/") and loai == "f":
+                gt = Path(P, ten).read_bytes()
+                if not re.fullmatch(rb"[0-9a-f]{40}\n", gt) or gt[:40] == b"0" * 40:
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: head {ten} của P ở {nhan} không phải ref thường "
+                                                  "một OID (symref, hỏng hay CRLF) — loại vật lý")
+                anh[ten] = gt[:40].decode("ascii")
+        k = re.fullmatch(rb"ref: (refs/heads/[^\n]+)\n", Path(P, "HEAD").read_bytes())
+        if not k or k.group(1).decode("utf-8") not in anh:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: HEAD vật lý của P ở {nhan} không phải symref TRỰC TIẾP tới một "
+                                          "head thường — detached, chuỗi qua ref ngoài heads, hỏng hay head không tồn tại")
+    except (OSError, ValueError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P ở {nhan} không quét được ({type(e).__name__})") from None
+    return frozenset(tap), k.group(1).decode("utf-8"), tuple(sorted(anh.items()))
+
+
+def _fx1776_phuc_vu(ghim, thu_muc_trace, nhan):
+    """A3-2b′ (wp1800) bước 3: bằng chứng do CHÍNH tiến trình phục vụ ghi (trace2) phải chỉ đúng P đã ghim.
+
+    Không có trace setup (discovery không mở kho cục bộ nào); trong `<nhan>.ev.json` ĐÚNG hai sự kiện `start`: gốc
+    và ĐÚNG một con có `sid` lồng trực tiếp dưới `sid` gốc, mang ĐÚNG một sự kiện `cmd_name` tên `upload-pack`,
+    `argv` hai phần tử với `ntpath.basename(argv[0]).casefold()` là `git-upload-pack` hoặc `git-upload-pack.exe`;
+    `argv[1]` không kết thúc bằng dấu phân cách và `os.lstat(argv[1])` cùng (dev, inode) với `dinh_danh_P.goc` — KHÔNG
+    so chuỗi. Sai ⇒ `Chan` 12. Đây là vế ĐỐI CHIẾU: `argv[1]` không lộ lối rẽ của `enter_repo`, chứng minh "chỉ mở P"
+    dựa trên bước 1(b). Mức bằng chứng: Git tự ghi; PID và quan sát tầng hệ điều hành thuộc A3-2c (E3-3)."""
+    import ntpath
+    tm = Path(thu_muc_trace)
+    try:
+        if (tm / (nhan + ".setup.txt")).exists():
+            raise ValueError("discovery đã mở một kho cục bộ (có trace setup)")
+        su = [json.loads(x) for x in (tm / (nhan + ".ev.json")).read_text(encoding="utf-8").splitlines()]
+        bd = [x for x in su if x["event"] == "start"]
+        con = bd[1:] if bd else []
+        ten_lenh = [x["name"] for x in su if x["event"] == "cmd_name" and con and x["sid"] == con[0]["sid"]]
+        if (len(con) != 1 or con[0]["sid"].rpartition("/")[0] != bd[0]["sid"] or ten_lenh != ["upload-pack"]
+                or len(con[0]["argv"]) != 2
+                or ntpath.basename(con[0]["argv"][0]).casefold() not in ("git-upload-pack", "git-upload-pack.exe")):
+            raise ValueError("không đúng một tiến trình upload-pack con của lượt")
+        if con[0]["argv"][1].endswith(("/", "\\")):
+            raise ValueError("argv[1] kết thúc bằng dấu phân cách — lstat sẽ đi theo liên kết")
+        tt = os.lstat(con[0]["argv"][1])
+        if (tt.st_dev, tt.st_ino) != tuple(ghim["dinh_danh_P"]["goc"]):
+            raise ValueError("upload-pack phục vụ thư mục khác P đã ghim")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: tiến trình phục vụ của {nhan} không chứng minh được chỉ mở P "
+                                      f"({type(e).__name__}: {e})") from None
+
+
 def _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam):
     """Bước 2: ĐÚNG MỘT lần discovery `ls-remote --symref` qua đường file:// tuyệt đối tới P của fixture.
 
-    A3-1 KHÔNG đọc HEAD vật lý của P và KHÔNG chứng nhận tiến trình phục vụ: nghĩa vụ của A3-2.
+    wp1800 (A3-2b′) bọc lệnh ấy theo NĂM bước cố định, mọi chặn là `Chan` 12, không ảnh một phần và KHÔNG thêm lệnh
+    Git nào: (1) `_fx1776_P` TRƯỚC discovery (chặn ở đây thì không có trace `<luot>.bare.*`); (2) discovery như cũ;
+    (3) `_fx1776_phuc_vu` trên trace2 của chính lượt; (4) `_fx1776_P` lần hai phải BẰNG lần đầu — mọi lỗi của lần quét
+    sau cũng là "đổi trong discovery"; (5) parser A3-1 (`_fx1776_doc`, seam `quang_ba_tho` nếu có) rồi đối chiếu ba
+    nguồn trên advertisement THẬT: default quảng bá = HEAD vật lý, tập (tên, OID) heads quảng bá = ảnh heads vật lý.
+    Không quan sát tầng hệ điều hành (E3-3); kết quả vẫn `chua_chung_nhan`.
     """
+    truoc_P = _fx1776_P(ghim, luot + ".bare")
     out, _tr = _fx1758_goi_git(ghim, ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always", "-C",
                                       ghim["duong"]["thu_muc_sach"], "ls-remote", "--symref",
                                       Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
                                thu_muc_trace, luot + ".bare", {"GIT_ALLOW_PROTOCOL": "file"})
+    _fx1776_phuc_vu(ghim, thu_muc_trace, luot + ".bare")
+    try:
+        sau_P = _fx1776_P(ghim, luot + ".bare")
+    except Chan as e:
+        sau_P = e.thong_diep
+    if sau_P != truoc_P:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P đổi trong discovery {luot}.bare: "
+                                      f"{sau_P if type(sau_P) is str else 'HEAD, heads hay mục thư mục'}")
     van = out if (seam or {}).get("quang_ba_tho") is None else seam["quang_ba_tho"]
+    mac_dinh, heads = _fx1776_doc(van)
+    md_that, hd_that = (mac_dinh, heads) if van is out else _fx1776_doc(out)
+    if md_that != truoc_P[1] or tuple(sorted(hd_that.items())) != truoc_P[2]:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: đối chiếu ba nguồn P ở {luot}.bare lệch — HEAD vật lý "
+                                      f"{truoc_P[1]!r}, default quảng bá {md_that!r}, heads vật lý ≠ heads quảng bá")
+    return mac_dinh, heads
+
+
+def _fx1776_doc(van):
+    """Parser advertisement của A3-1, chuyển NGUYÊN VĂN từ `_fx1758_quang_ba` (không đổi luật, không đổi thứ tự chẩn
+    đoán): trả (default, {tên head: OID}) hoặc `Chan` 12."""
     mac_dinh, heads = None, {}
     for dong in van.splitlines():
         if dong.startswith("ref: "):
@@ -3025,6 +3169,13 @@ def _fx1758_kiem_kieu(ghim, luot):
             or type(dd["config_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", dd["config_sha256"])):
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (dinh_danh_R phải là dict đúng bốn khóa: goc, "
                                       "gitdir, refs là cặp (dev, inode) số nguyên; config_sha256 là 64 hex thường)")
+    dp = ghim.get("dinh_danh_P")    # A3-2b′ (wp1800): cùng luật kiểu với dinh_danh_R, ĐÚNG ba khóa, `.get` như trên
+    if (type(dp) is not dict or set(dp) != {"goc", "refs", "config_sha256"}
+            or any(type(dp[k]) not in (list, tuple) or len(dp[k]) != 2 or any(type(x) is not int for x in dp[k])
+                   for k in ("goc", "refs"))
+            or type(dp["config_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", dp["config_sha256"])):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (dinh_danh_P phải là dict đúng ba khóa: goc, "
+                                      "refs là cặp (dev, inode) số nguyên; config_sha256 là 64 hex thường)")
 
 
 def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):

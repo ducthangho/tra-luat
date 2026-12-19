@@ -2775,8 +2775,8 @@ def _fx1780_bo_tri(ghim, nhan, kiem_config):
 
     (a) `os.lstat` gốc R và `R/.git`: thư mục thật, không reparse point, đúng (dev, inode) ghim; (b) quét đệ quy
     TOÀN `R/.git` bằng `os.scandir`/`os.lstat` KHÔNG theo liên kết: chỉ thư mục thường và tệp thường (symlink,
-    junction, thiết bị, FIFO đều bị bác), không mục nào tên `commondir` hay `gitdir`, `refs` đúng ghim; (c) CHỈ
-    SAU (a), (b) và chỉ khi `kiem_config` mới đọc byte `config` (đã biết là tệp thường) để so SHA-256 đã ghim.
+    junction, thiết bị, FIFO đều bị bác), không mục nào tên `commondir` hay `gitdir` (so `casefold()`, kể cả
+    `COMMONDIR`), `refs` đúng ghim; (c) CHỈ SAU (a), (b) và khi `kiem_config` mới đọc byte `config` để so SHA-256.
     Trả tập (đường tương đối, loại, dev, inode); lệch, thiếu hay không quét được ⇒ `Chan` 12, KHÔNG chạy Git.
     """
     import stat
@@ -2798,7 +2798,7 @@ def _fx1780_bo_tri(ghim, nhan, kiem_config):
                 st = os.lstat(duong)
                 la_tm = stat.S_ISDIR(st.st_mode)
                 if (not (la_tm or stat.S_ISREG(st.st_mode)) or getattr(st, "st_file_attributes", 0) & 0x400
-                        or ten in ("commondir", "gitdir")):
+                        or ten.casefold() in ("commondir", "gitdir")):
                     raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git ở {nhan} có mục ngoài hợp đồng "
                                                   f"{tien_to + ten} — symlink, reparse point, thiết bị, commondir hay gitdir")
                 tap.add((tien_to + ten, "d" if la_tm else "f", st.st_dev, st.st_ino))
@@ -2826,9 +2826,9 @@ def _fx1780_setup(ghim, thu_muc_trace, nhan):
     dd, tri = ghim["dinh_danh_R"], {}
     try:
         for dong in (Path(thu_muc_trace) / (nhan + ".setup.txt")).read_text(encoding="utf-8").splitlines():
-            khoa, tach, gia = dong.partition(" setup: ")[2].partition(": ")
+            khoa, _tach, gia = dong.partition(" setup: ")[2].partition(": ")
             if khoa in ("git_dir", "git_common_dir", "worktree", "cwd"):
-                if khoa in tri or not tach or not gia or gia == "(null)":
+                if khoa in tri or not gia or gia == "(null)":
                     raise ValueError(f"khóa {khoa} trùng, rỗng hoặc (null)")
                 tri[khoa] = gia
         for khoa, ten_ghim in (("cwd", "goc"), ("worktree", "goc"), ("git_dir", "gitdir"), ("git_common_dir", "gitdir")):

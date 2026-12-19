@@ -16093,7 +16093,12 @@ def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
                 ("thiếu khóa refs", lambda s, g, o, q: g["dinh_danh_R"].pop("refs")),
                 ("phần tử bool", lambda s, g, o, q: g["dinh_danh_R"].update(goc=(True, g["dinh_danh_R"]["goc"][1]))),
                 ("băm không phải 64 hex thường", lambda s, g, o, q: g["dinh_danh_R"].update(
-                    config_sha256="A" + g["dinh_danh_R"]["config_sha256"][1:])))),
+                    config_sha256="A" + g["dinh_danh_R"]["config_sha256"][1:])),
+                *((ten, lambda s, g, o, q, k=k, f=f: g["dinh_danh_R"].update({k: f(g["dinh_danh_R"].get(k))})) for ten, k, f in (
+                    ("thừa khóa", "them", lambda v: 0), ("goc ba phần tử", "goc", lambda v: (*v, 0)),
+                    ("gitdir là dict", "gitdir", dict.fromkeys), ("refs phần tử float", "refs", lambda v: tuple(map(float, v))),
+                    ("băm 63 ký tự", "config_sha256", lambda v: v[1:]), ("băm kèm LF", "config_sha256", lambda v: v + "\n"),
+                    ("băm có g", "config_sha256", lambda v: "g" + v[1:]), ("băm là bytes", "config_sha256", str.encode))))),
             ("Git không khởi chạy được", lambda s, g, o, q: g.update(git_exe=str(s / "khong-co-git")),
              "git N.local không khởi chạy được", None),
             ("alias gãy", lambda s, g, o, q: _fx_g(
@@ -16610,9 +16615,12 @@ def t279_wp1779_a3_2a1_local_heads_tracking_alias_khong_lookup_sau_khoa():
 # A3-2c). Đối chứng ngoài lượt do T chạy THẲNG Git trong env dựng từ rỗng, cơ chế chọn THEO LOẠI BẪY. =====
 _FX80_BIEN = (("GIT_DIR", ".git", "git_dir"), ("GIT_COMMON_DIR", ".git", "git_common_dir"), ("GIT_WORK_TREE", "", "worktree"))
 _FX80_DIA = ("refs", "refs/heads", "refs/remotes", "refs/remotes/origin", "refs/remotes/origin/master",
-             "refs/remotes/origin/HEAD", "packed-refs", "config", "commondir", "gitfile")
+             "refs/remotes/origin/HEAD", "packed-refs", "config", "commondir", "gitfile", "COMMONDIR")
 _FX80_CONFIG = ("include.path", "includeIf", "core.worktree")
-_FX80_SETUP = ("tệp thiếu", "hỏng UTF-8", "thiếu khóa", "trùng khóa", "(null)", "lệch ghim")
+_FX80_SETUP = {"tệp thiếu": "(FileNotFoundError", "hỏng UTF-8": "(UnicodeDecodeError",   # kiểu → MẢNH chẩn đoán riêng của kiểu
+               **{f"lệch ghim {k}": f"khóa {k} khác ghim" for k in ("cwd", "worktree", "git_dir", "git_common_dir")},
+               "thiếu khóa": "(KeyError: 'worktree'", "trùng khóa": "(ValueError: khóa git_dir trùng", "liên kết": "khóa git_dir "
+               "khác ghim", "(null)": "(ValueError: khóa git_common_dir trùng", "rỗng": "(ValueError: khóa worktree trùng"}
 # Đột biến m1–m10 của bảng vế → ca → đột biến: tên → các cặp (neo, thay) trên nguồn L. `t285` nạp BẢN SAO TẠM đã thay;
 # trình chạy lưu kèm handoff áp ĐÚNG bảng này lên bản sao cả hai tệp. m5 theo nền: Windows bỏ kiểm reparse point
 # (junction tường minh ở `refs/heads` giết), nền khác quét THEO liên kết (`os.stat` thay `os.lstat`).
@@ -16712,11 +16720,12 @@ def _fx80_Rp(s):
          "R′ phải trùng toàn bộ ảnh, alias và OID với R nhưng là kho KHÁC trên đĩa")
 
 
-def _fx80_lech(trace, luot, n, dd):
+def _fx80_lech(trace, luot, n, dd, so):
     """Chốt ĐỘC LẬP của T trên MỌI lệnh local của một lượt (liệt kê + `n` lệnh cạnh): các (nhãn, khóa) mà trace setup
     do Git ghi KHÔNG chỉ đúng (dev, inode) T đã ghim cho R, hoặc (nhãn, loại lỗi) khi T không đọc được bằng chứng
-    ấy. Rỗng nghĩa là mọi lệnh đọc đúng R, không R′."""
-    mong, lech = {"git_dir": dd["gitdir"], "git_common_dir": dd["gitdir"], "worktree": dd["goc"], "cwd": dd["goc"]}, []
+    ấy; kèm (nhãn, biến) khi env THẬT của một lệnh (`so`) mang biến chọn kho. Rỗng nghĩa là mọi lệnh đọc đúng R."""
+    mong, lech = {"git_dir": dd["gitdir"], "git_common_dir": dd["gitdir"], "worktree": dd["goc"], "cwd": dd["goc"]}, [
+        (nhan, b) for nhan, mt in so.items() for b in sorted(mt) if b in (*(x[0] for x in _FX80_BIEN), "GIT_NAMESPACE")]
     for nhan in (f"{luot}.local", *(f"{luot}.canh.{i}" for i in range(n))):
         try:
             thay = _fx80_setup(Path(trace) / f"{nhan}.setup.txt")
@@ -16735,16 +16744,17 @@ def _fx80_do(mod, sua, env=None, nhan=None, viec=None):
     thành công, số mục trace của lượt)."""
     from unittest import mock
     with San() as s:
+        s = s.resolve()     # X01: MỘT lần ở chỗ dựng — mọi đường T đưa vào Git hay so với Git dẫn xuất từ gốc ĐÃ resolve
         ghim, o, trace = _fx_san(s, mod)
         _fx79_hai_alias(s, ghim)
         _fx80_Rp(s)
-        dd = dict(ghim["dinh_danh_R"])
+        dd, so = dict(ghim["dinh_danh_R"]), {}
         if sua(s, ghim, o) is False:
             return None
         with mock.patch.dict(os.environ, env(s) if env else {}), \
-                _fx79_boc(mod, {}, nhan and f"N.{nhan}", lambda p: viec(s, p)):
+                _fx79_boc(mod, so, nhan and f"N.{nhan}", lambda p: viec(s, p)):
             rc, kq = _fx_goi(mod, ghim, trace, "N")
-        lech = _fx80_lech(trace, "N", 2, dd) if rc == 0 else None
+        lech = _fx80_lech(trace, "N", 2, dd, so) if rc == 0 else None
         return rc, kq, _fx_dem(trace, "N"), lech, len(list(trace.glob("N.*")))
 
 
@@ -16757,7 +16767,7 @@ def _fx80_dat(do):
 def _fx80_bay_bien(bien, con, khoa):
     """Bẫy BIẾN chọn kho `bien` = R′ (hoặc R′/.git): đối chứng ngoài lượt chứng minh biến ấy ĐỔI khóa `khoa` của
     trace setup sang đúng (dev, inode) của R′; trong lượt đo biến nằm trong môi trường của tiến trình test."""
-    gia = lambda s: str(s / "Rp" / con)
+    gia = lambda s: (s / "Rp" / con).as_posix()
     def doi_chung(s, ghim, o):
         st = _fx80_git(ghim, s, ["-C", str(s / "R"), "for-each-ref"], **{bien: gia(s)})[1]
         bang(_fx80_setup(st)[khoa] == _fx80_dd(gia(s)) != ghim["dinh_danh_R"]["goc" if khoa == "worktree" else "gitdir"],
@@ -16768,8 +16778,8 @@ def _fx80_bay_bien(bien, con, khoa):
 def _fx80_bay_dia(vi_tri):
     """Bẫy BỐ TRÍ ĐĨA tại `vi_tri` của R/.git kèm ĐỐI CHỨNG NGOÀI LƯỢT theo đúng loại bẫy: thư mục refs và
     `packed-refs` bằng ref đánh dấu tạm ở R′; ref lá bằng OID q ≠ o; `origin/HEAD` bằng đích symref khác; `config`
-    liên kết, `commondir` và gitfile bằng trace setup. Mọi thay đổi tạm ở R′ được khôi phục TRƯỚC lượt đo nên ảnh
-    R, R′ vẫn trùng. Trả False khi symlink TỆP không dựng được trên Windows thiếu quyền (E3-2)."""
+    liên kết, `commondir` và gitfile bằng trace setup. Thay đổi tạm về REF ở R′ được khôi phục TRƯỚC lượt đo (ảnh
+    vẫn trùng); `core.worktree` của R′ ở vế `config` GIỮ lại. Trả False khi symlink TỆP thiếu quyền trên Windows (E3-2)."""
     def dat(s, ghim, o):
         import shutil
         R, Rp, dau = s / "R", s / "Rp", "refs/remotes/origin/dau_rp"
@@ -16779,9 +16789,9 @@ def _fx80_bay_dia(vi_tri):
             (R / ".git").rename(s / "git_cu_cua_R")
             (R / ".git").write_text(f"gitdir: {(Rp / '.git').as_posix()}\n", encoding="utf-8")
             ok = _fx80_setup(doc()[1])["git_dir"] == _fx80_dd(Rp / ".git")
-        elif vi_tri == "commondir":
-            that.write_text((Rp / ".git").as_posix() + "\n", encoding="utf-8")
-            ok = _fx80_setup(doc()[1])["git_common_dir"] == _fx80_dd(Rp / ".git")
+        elif vi_tri.casefold() == "commondir":  # `COMMONDIR`: hệ tệp KHÔNG phân biệt hoa thường mở nó như `commondir` (nguồn
+            that.write_text((Rp / ".git").as_posix() + "\n", encoding="utf-8")     # sang R′); hệ tệp phân biệt thì tên ấy TRƠ
+            ok = _fx80_setup(doc()[1])["git_common_dir"] == _fx80_dd((Rp if (R / ".git/commondir").exists() else R) / ".git")
         elif dich.is_dir():     # bốn THƯ MỤC refs; junction TƯỜNG MINH đặt ở `refs/heads`, thư mục con KHÔNG được ghim
             dau = "refs/heads/dau_rp" if vi_tri == "refs/heads" else dau
             shutil.rmtree(that)
@@ -16790,7 +16800,6 @@ def _fx80_bay_dia(vi_tri):
             ok = f"{dau} {o}" in doc()[0].splitlines()
             _fx_g(Rp, "update-ref", "-d", dau)
         else:                   # bốn symlink TỆP (E3-2)
-            cfg_goc = (Rp / ".git/config").read_bytes()
             if vi_tri == "packed-refs":
                 _fx_g(Rp, "update-ref", dau, o)
                 _fx_g(Rp, "pack-refs", "--all")
@@ -16802,9 +16811,8 @@ def _fx80_bay_dia(vi_tri):
                 ok = f"{dau} {o}" in doc()[0].splitlines()
                 _fx_g(Rp, "update-ref", "-d", dau)
             elif vi_tri == "config":
-                _fx_g(Rp, "config", "core.worktree", Rp.as_posix())
+                _fx_g(Rp, "config", "core.worktree", Rp.as_posix())    # GIỮ tới hết lượt: đích liên kết KHÁC byte đã ghim
                 ok = _fx80_setup(doc()[1])["worktree"] == _fx80_dd(Rp)
-                (Rp / ".git/config").write_bytes(cfg_goc)
             elif vi_tri.endswith("/HEAD"):
                 _fx_g(Rp, "symbolic-ref", vi_tri, "refs/remotes/origin/stale")
                 ok = doc("symbolic-ref", "--no-recurse", vi_tri)[0].strip() == "refs/remotes/origin/stale"
@@ -16815,20 +16823,20 @@ def _fx80_bay_dia(vi_tri):
                 _fx_g(Rp, "update-ref", vi_tri, q)
                 ok = f"{vi_tri} {q}" in doc()[0].splitlines()
                 _fx_g(Rp, "update-ref", vi_tri, o)
-        bang(ok, f"đối chứng ngoài lượt: bẫy bố trí {vi_tri} phải thật sự đổi nguồn của Git sang R′")
+        bang(ok, f"đối chứng ngoài lượt: bẫy bố trí {vi_tri} phải thật sự đổi nguồn của Git sang R′ (tên TRƠ thì còn R)")
     return dat
 
 
 def _fx80_bay_config(loai):
-    """Bẫy CONFIG bằng sửa BYTE `R/.git/config` (đường viết `.as_posix()`), kèm đối chứng ngoài lượt: `include.path`
-    và `includeIf "gitdir:…/"` phải làm `git -C R config --list --show-origin` (lệnh CHỈ có ở T) nêu nguồn
-    `R′/.git/config`; `core.worktree` = gốc R′ phải đổi `worktree` của trace setup sang R′."""
+    """Bẫy CONFIG bằng sửa BYTE `R/.git/config` (đường viết `.as_posix()` từ gốc ĐÃ resolve: Git so `gitdir:` trên
+    realpath; Windows dùng `gitdir/i:`), kèm đối chứng ngoài lượt: `include.path` và `includeIf` phải làm `git -C R
+    config --list --show-origin` (CHỈ ở T) nêu nguồn `R′/.git/config`; `core.worktree` = gốc R′ phải đổi `worktree`."""
     def dat(s, ghim, o):
-        R, Rp = s / "R", s / "Rp"
+        R, Rp, i = s / "R", s / "Rp", "/i" if sys.platform == "win32" else ""
         cfg = (Rp / ".git/config").as_posix()
         with open(R / ".git/config", "ab") as f:
             f.write({"include.path": f"[include]\n\tpath = {cfg}\n",
-                     "includeIf": f'[includeIf "gitdir:{R.as_posix()}/"]\n\tpath = {cfg}\n',
+                     "includeIf": f'[includeIf "gitdir{i}:{R.as_posix()}/"]\n\tpath = {cfg}\n',
                      "core.worktree": f"[core]\n\tworktree = {Rp.as_posix()}\n"}[loai].encode("utf-8"))
         if loai == "core.worktree":
             ok = _fx80_setup(_fx80_git(ghim, s, ["-C", str(R), "for-each-ref"])[1])["worktree"] == _fx80_dd(Rp)
@@ -16839,23 +16847,28 @@ def _fx80_bay_config(loai):
 
 
 def _fx80_hong_setup(kieu, nhan):
-    """`viec` của `_fx79_boc`: phá `N.<nhan>.setup.txt` NGAY SAU khi Git thật ghi xong, theo MỘT trong sáu kiểu thiếu
-    bằng chứng của `_FX80_SETUP` — chỉ bước kiểm trace setup của ĐÚNG lệnh ấy bắt được. "lệch ghim" giữ tệp hợp lệ
-    đủ bốn khóa nhưng trỏ `cwd`, `worktree` (và `git_dir` tương đối theo `cwd`) sang R′."""
+    """`viec` của `_fx79_boc`: phá `N.<nhan>.setup.txt` NGAY SAU khi Git thật ghi xong, theo MỘT kiểu thiếu bằng chứng
+    của `_FX80_SETUP` — chỉ bước kiểm trace setup của ĐÚNG lệnh ấy bắt được. Kiểu sửa GIÁ TRỊ (`mot`) viết cả bốn
+    khóa thành đường TUYỆT ĐỐI về R rồi đổi ĐÚNG MỘT khóa: `(null)`, rỗng, sang R′ ("lệch ghim" TỪNG khóa, `cwd` lệch
+    đơn độc), hay sang symlink trỏ đúng `R/.git` ("liên kết": `os.lstat` không theo liên kết ở thành phần cuối)."""
     def viec(s, p):
-        tep = s / "trace" / f"N.{nhan}.setup.txt"
+        tep, R, Rp, khoa = s / "trace" / f"N.{nhan}.setup.txt", s / "R", s / "Rp", kieu.rpartition(" ")[2]
         dong = tep.read_text(encoding="utf-8").splitlines(True)
+        mot = lambda k, gia: [re.sub(r"( setup: (git_dir|git_common_dir|worktree|cwd): ).*", lambda m: m.group(1) + (
+            gia if m.group(2) == k else (R / ".git" if "git" in m.group(2) else R).as_posix()), d) for d in dong]
         if kieu == "tệp thiếu":
             tep.unlink()
         elif kieu == "hỏng UTF-8":
             tep.write_bytes(tep.read_bytes() + b"\xff\n")
         else:
+            if kieu == "liên kết":
+                _fx80_lk(R / ".git", s / "lk_git", "tm")
             tep.write_text("".join({
                 "thiếu khóa": [d for d in dong if " setup: worktree: " not in d],
                 "trùng khóa": dong + [d for d in dong if " setup: git_dir: " in d],
-                "(null)": [re.sub(r"( setup: git_common_dir: ).*", r"\1(null)", d) for d in dong],
-                "lệch ghim": [re.sub(r"( setup: (?:worktree|cwd): ).*", lambda m: m.group(1) + (s / "Rp").as_posix(), d)
-                              for d in dong]}[kieu]), encoding="utf-8")
+                "(null)": mot("git_common_dir", "(null)"), "rỗng": mot("worktree", ""),
+                "liên kết": mot("git_dir", (s / "lk_git").as_posix()),
+            }.get(kieu) or mot(khoa, (Rp / ".git" if "git" in khoa else Rp).as_posix())), encoding="utf-8")
     return viec
 
 
@@ -16920,11 +16933,11 @@ def t281_wp1780_a3_2a2_bien_chon_kho_tro_sang_Rp_khong_doi_nguon_cua_lenh_local(
 
 @ca
 def t282_wp1780_a3_2a2_bay_bo_tri_dia_bi_chan_truoc_khi_chay_git():
-    """Tiêu chí 7 và gạch F02 local (chỉ chấp nhận bố trí đã ghim): mười vị trí bẫy bố trí — bốn thư mục refs (junction
-    tường minh ở `refs/heads` trên Windows), ref lá, `origin/HEAD`, `packed-refs`, `config` liên kết, tệp `commondir`
-    và gitfile — mỗi bẫy có đối chứng ngoài lượt chứng minh nó THẬT SỰ đổi nguồn của Git sang R′, rồi L phải trả 12
-    chứa "bố trí" TRƯỚC khi chạy Git: 0 bước và 0 mục trace của lượt. Windows thiếu quyền symlink: bốn vế symlink
-    TỆP in `KHÔNG ĐO (WinError 1314)` (E3-2), sáu vế còn lại vẫn đo dương; nền khác phải đo đủ mười."""
+    """Tiêu chí 7 và gạch F02 local (chỉ chấp nhận bố trí đã ghim): mười một vị trí bẫy bố trí — bốn thư mục refs
+    (junction tường minh ở `refs/heads` trên Windows), ref lá, `origin/HEAD`, `packed-refs`, `config` liên kết, tệp
+    `commondir` (và `COMMONDIR`: tên so `casefold()`), gitfile — mỗi bẫy có đối chứng ngoài lượt theo loại, rồi L phải
+    trả 12 chứa "bố trí" TRƯỚC khi chạy Git: 0 bước và 0 mục trace của lượt. Windows thiếu quyền symlink: bốn vế
+    symlink TỆP in `KHÔNG ĐO (WinError 1314)` (E3-2), bảy vế còn lại vẫn đo dương; nền khác phải đo đủ mười một."""
     mod, da_do = _nap_cong(), 0
     for vi_tri in _FX80_DIA:
         do = _fx80_do(mod, _fx80_bay_dia(vi_tri))
@@ -16936,8 +16949,8 @@ def t282_wp1780_a3_2a2_bay_bo_tri_dia_bi_chan_truoc_khi_chay_git():
         chot(rc == 12 and "bố trí" in str(tb) and not isinstance(tb, tuple) and dem == (0, 0, 0, 0) and tr == 0,
              f"bẫy bố trí {vi_tri}: mong 12 chứa 'bố trí' TRƯỚC khi chạy Git (0 bước, 0 mục trace), thấy rc={rc} "
              f"bước={dem} trace={tr} {tb!r}")
-    chot(da_do >= 6 and (sys.platform == "win32" or da_do == len(_FX80_DIA)),
-         f"phải đo đủ mười vị trí (Windows thiếu quyền: ít nhất sáu vế không phải symlink tệp), chỉ đo {da_do}")
+    chot(da_do >= 7 and (sys.platform == "win32" or da_do == len(_FX80_DIA)),
+         f"phải đo đủ mười một vị trí (Windows thiếu quyền: ít nhất bảy vế không phải symlink tệp), chỉ đo {da_do}")
 
 
 @ca
@@ -16956,24 +16969,33 @@ def t283_wp1780_a3_2a2_bay_config_bi_chan_bang_bam_byte_da_ghim():
 @ca
 def t284_wp1780_a3_2a2_thieu_bang_chung_setup_va_bay_chen_o_tung_lenh_local():
     """Vế "kiểm đúng nguồn của TỪNG lệnh" (tiêu chí 8) và "thiếu bằng chứng bắt 12 trước discovery" (tiêu chí 7): sáu
-    kiểu thiếu bằng chứng trace setup (tệp thiếu, hỏng UTF-8, thiếu khóa, trùng khóa, `(null)`, lệch ghim sang R′)
-    cho CẢ lệnh liệt kê `N.local` và lệnh cạnh `N.canh.0`, phá ngay sau lệnh thật; bẫy bố trí chen ngay sau `N.local`,
-    `N.canh.0` và lệnh local CUỐI `N.canh.1` (chỉ bước quét lại sau lệnh của chính lệnh ấy bắt được). Mỗi ca đúng 12
-    nêu ĐÚNG nhãn lệnh, không ảnh một phần, TRƯỚC discovery, số bước theo loại kèm TỔNG đúng điểm chặn."""
+    kiểu thiếu bằng chứng trace setup (tệp thiếu, hỏng UTF-8, thiếu khóa, trùng khóa, `(null)`, lệch ghim TỪNG khóa),
+    giá trị rỗng và `git_dir` là liên kết, cho CẢ `N.local` và `N.canh.0`, phá ngay sau lệnh thật; bẫy bố trí chen ngay
+    sau `N.local`, `N.canh.0` và lệnh local CUỐI `N.canh.1` (chỉ bước quét lại sau lệnh của chính lệnh ấy bắt được),
+    kèm thêm mục, đổi inode giữ tên, thứ tự bước 3 → 4. Mỗi ca đúng 12 nêu ĐÚNG nhãn lệnh và mảnh chẩn đoán của vế ấy,
+    không ảnh một phần, TRƯỚC discovery, số bước theo loại kèm TỔNG đúng điểm chặn."""
     mod, khong = _nap_cong(), (lambda s, g, o: None)
     for nhan, dem in (("local", (1, 0, 0, 1)), ("canh.0", (1, 1, 0, 2))):
-        for kieu in _FX80_SETUP:
+        for kieu, manh in _FX80_SETUP.items():
             rc, tb, thay, _lech, _tr = _fx80_do(mod, khong, nhan=nhan, viec=_fx80_hong_setup(kieu, nhan))
-            chot(rc == 12 and f"trace setup của N.{nhan} " in str(tb) and not isinstance(tb, tuple) and thay == dem,
-                 f"thiếu bằng chứng setup {kieu!r} ở N.{nhan}: mong 12 chứa 'trace setup của N.{nhan}' với bước "
-                 f"(local, canh, bare, tổng)={dem}, thấy rc={rc} bước={thay} {tb!r}")
+            chot(rc == 12 and f"trace setup của N.{nhan} " in str(tb) and manh in str(tb) and not isinstance(tb, tuple)
+                 and thay == dem,
+                 f"thiếu bằng chứng setup {kieu!r} ở N.{nhan}: mong 12 chứa 'trace setup của N.{nhan}' và {manh!r} với "
+                 f"bước (local, canh, bare, tổng)={dem}, thấy rc={rc} bước={thay} {tb!r}")
     # Lệnh local CUỐI đứng đầu: sau `N.canh.1` không còn lệnh local nào quét lại, chỉ bước sau lệnh của nó bắt được.
-    for nhan, dem in (("canh.1", (1, 2, 0, 3)), ("local", (1, 0, 0, 1)), ("canh.0", (1, 1, 0, 2))):
-        rc, tb, thay, _lech, _tr = _fx80_do(mod, khong, nhan=nhan, viec=_fx80_chen)
-        chot(rc == 12 and f"bố trí R/.git đổi trong lệnh N.{nhan}: " in str(tb) and not isinstance(tb, tuple)
-             and thay == dem,
-             f"bẫy chen ngay sau N.{nhan}: mong 12 chứa 'bố trí R/.git đổi trong lệnh N.{nhan}' với bước (local, "
-             f"canh, bare, tổng)={dem}, thấy rc={rc} bước={thay} {tb!r}")
+    doi, cuoi = "bố trí R/.git đổi trong lệnh N.{}: ", ("canh.1", (1, 2, 0, 3))
+    for (nhan, dem), ten, viec, manh in (
+            *((x, "bẫy chen", _fx80_chen, doi.format(x[0])) for x in (cuoi, ("local", (1, 0, 0, 1)), ("canh.0", (1, 1, 0, 2)))),
+            (cuoi, "thêm mục", lambda s, p: (s / "R/.git/moi").write_bytes(b""), doi.format("canh.1") + "['moi']"),
+            (cuoi, "cùng tên khác inode", lambda s, p: ((s / "HEAD_moi").write_bytes((s / "R/.git/HEAD").read_bytes()),
+                                                        os.replace(s / "HEAD_moi", s / "R/.git/HEAD")),
+             doi.format("canh.1") + "['HEAD', 'HEAD']"),
+            (cuoi, "thiếu setup kèm bẫy chen", lambda s, p: (_fx80_hong_setup("tệp thiếu", "canh.1")(s, p), _fx80_chen(s, p)),
+             "trace setup của N.canh.1 ")):
+        rc, tb, thay, _lech, _tr = _fx80_do(mod, khong, nhan=nhan, viec=viec)
+        chot(rc == 12 and manh in str(tb) and not isinstance(tb, tuple) and thay == dem,
+             f"{ten} ngay sau N.{nhan}: mong 12 chứa {manh!r} với bước (local, canh, bare, tổng)={dem}, thấy rc={rc} "
+             f"bước={thay} {tb!r}")
 
 
 @ca
@@ -17008,6 +17030,47 @@ def t285_wp1780_a3_2a2_dot_bien_m1_den_m10_lam_do_dung_ca():
             for i, kb in enumerate(kich_ban):
                 do = _fx80_do(m, **kb)
                 chot(do is None or do_dung(do), f"đột biến {ten} không làm đỏ đúng ca ở kịch bản thứ {i}: {do!r}")
+
+
+@ca
+def t286_wp1780_a3_2a2_tung_cau_phai_cua_buoc_1_va_goc_tam_qua_lien_ket():
+    """Từng câu "phải" của bước 1 chưa có bẫy R′ riêng — mỗi hàng gỡ ĐÚNG một câu mà các câu khác không che, mong 12
+    đúng mảnh chẩn đoán TRƯỚC khi chạy Git (0 bước, 0 mục trace): `.git`, `refs` là thư mục thường MỚI khác inode (mục
+    con giữ nguyên); gốc là liên kết tới R (ghim giữ nguyên, rồi ghim vào chính liên kết); gitfile được ghim; mục tên
+    `gitdir`; `.git` biến mất; FIFO. Rồi chạy LẠI t280–t284 dưới gốc tạm đi QUA liên kết (khóa lớp lệch realpath X01)."""
+    from unittest import mock
+    mod = _nap_cong()
+    def moi(s, con):        # thư mục thường MỚI (khác inode) thế chỗ `con` của R; mọi mục con chuyển sang, giữ nguyên inode
+        (s / "R" / con).rename(s / "cu")
+        (s / "R" / con).mkdir()
+        [m.rename(s / "R" / con / m.name) for m in (s / "cu").iterdir()]
+    def goc_lk(s, ghim, o):     # Windows: junction TƯỜNG MINH (S_ISDIR đúng, chỉ vế reparse point của bước 1a bắt được)
+        _fx80_lk(s / "R", s / "Rlk", "junction")
+        ghim["duong"]["kho_quan_sat"] = str(s / "Rlk")
+    for ten, sua, manh in (
+            ("`.git` mới khác inode", lambda s, g, o: moi(s, ".git"), "bố trí gitdir của R ở N.local"),
+            ("`refs` mới khác inode", lambda s, g, o: moi(s, ".git/refs"), "bố trí R/.git/refs ở N.local lệch"),
+            ("gốc là liên kết tới R", goc_lk, "bố trí goc của R ở N.local"),
+            ("gốc là liên kết ĐƯỢC GHIM", lambda s, g, o: (goc_lk(s, g, o), g["dinh_danh_R"].update(goc=_fx80_dd(s / "Rlk"))),
+             "bố trí goc của R ở N.local"),
+            ("gitfile ĐƯỢC GHIM", lambda s, g, o: (_fx80_bay_dia("gitfile")(s, g, o), g["dinh_danh_R"].update(
+                gitdir=_fx80_dd(s / "R/.git"))), "bố trí gitdir của R ở N.local"),
+            ("mục tên gitdir", lambda s, g, o: (s / "R/.git/gitdir").write_bytes(b"x"), "mục ngoài hợp đồng gitdir"),
+            ("`.git` biến mất", lambda s, g, o: (s / "R/.git").rename(s / "cu"), "không quét được (FileNotFoundError"),
+            ("FIFO", lambda s, g, o: hasattr(os, "mkfifo") and os.mkfifo(s / "R/.git/fifo"), "mục ngoài hợp đồng fifo")):
+        do = _fx80_do(mod, sua)
+        if do is None:      # `sua` trả False: chỉ vế FIFO, trên nền không có `os.mkfifo`
+            print(f"KHÔNG ĐO (nền không có os.mkfifo): vế {ten} của bước 1 (b)")
+            continue
+        chot(do[0] == 12 and manh in str(do[1]) and not isinstance(do[1], tuple) and do[2] == (0, 0, 0, 0) and do[4] == 0,
+             f"câu 'phải' của bước 1 {ten!r}: mong 12 chứa {manh!r} TRƯỚC khi chạy Git (0 bước, 0 mục trace), thấy {do!r}")
+    with San() as s0:
+        (s0 / "that").mkdir()
+        _fx80_lk(s0 / "that", s0 / "lk", "tm")
+        with mock.patch.object(tempfile, "tempdir", str(s0 / "lk")), San() as thu:
+            bang(thu != thu.resolve(), f"gốc tạm của San phải đi QUA liên kết: {thu}")
+            for f in [f for f in CA if f.__name__.startswith(("t280_", "t281_", "t282_", "t283_", "t284_"))]:
+                f()
 
 
 def _fx_nguon_nen():

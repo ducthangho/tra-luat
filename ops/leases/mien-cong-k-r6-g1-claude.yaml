@@ -1,0 +1,85 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1788
+packet_id: mien-cong-k
+revision: 6
+generation: 1
+lease_id: mien-cong-k-r6-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: agent/mien-cong-k-g1-claude
+target_branch: master
+base_sha: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+start_from_sha: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+reviewed_sha_required: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+spec_sha256_required: 215d1f4e7d196381522c23ec05672cdb1c7893fae5b035549c4f2d3e80b06e53
+prompt_path: ops/specs/mien-cong-k-r6.md
+prompt_sha256_required: 215d1f4e7d196381522c23ec05672cdb1c7893fae5b035549c4f2d3e80b06e53
+granted_by: ducthangho
+recorded_by: Claude Code Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1788#issuecomment-7861831683
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1788#issuecomment-7861831683
+leased_at_utc: '2026-12-19T05:51:27Z'
+heartbeat_at: '2026-12-19T05:51:27Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-20T05:51:27Z'
+lease_expires_at_utc: '2026-12-20T05:51:27Z'
+access: read-write
+max_run_minutes: 240
+packet_attempt: 1
+work_order_id: mien-cong-k-r6-g1-a1-claude
+review_reservation: 'mien-cong-k/ma/1 google_antigravity 30 phút'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/mien-cong-k-spec-r6@61bf33400648493ba78b77d3f9b652fae94e73a8
+spec_path: ops/specs/mien-cong-k-r6.md
+spec_hash: 215d1f4e7d196381522c23ec05672cdb1c7893fae5b035549c4f2d3e80b06e53
+spec_blob: a5f523a462c1f6d461e2c6c34468629b45ee78cc
+write_set_hash: e77f32616bc9284a8af256040535f4cc4a9d88f58cda99aaed4514992c19e787
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- E5, review M12 độc lập khác họ model (Antigravity), chủ kho duyệt merge neo SHA (ADR-0060 M7).
+- Đẩy đúng một lần (ADR-0060 M5), PR nháp; Windows required theo ADR-0060 M3 bước 2 (chạm .claude/dev/**); M9 full_mutant_audit bắt buộc; chủ kho có thể miễn.
+executor_model: claude-opus-5-5
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- .claude/skills/land-packets/SKILL.md
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- .claude/skills/land-packets/SKILL.md
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+thay_the_cho: []
+mien_loai_tru_write_set:
+  chu_kho: https://github.com/ducthangho/tra-luat/issues/1788#issuecomment-7861873574
+  lease_chong:
+  - wp1509-r3-g3-claude
+  - wp1507-r2-g2-claude
+  ly_do: 'Hai packet ấy đã merge (#1783 92e97dc, #1778 6a9fea0), không còn writer; lease còn hạn chỉ vì tệp lease đã vào master với hạn gốc.'

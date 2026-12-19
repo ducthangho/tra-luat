@@ -1715,7 +1715,7 @@ def _doc_nguon_protocol(root: Path) -> list[str]:
 # Chữ của luật ở protocol, KHÔNG chép vào đây. Mỗi đơn vị có một ĐỊA CHỈ (băm đường tiêu đề của mục chứa nó + thứ tự
 # khối trong mục, 0 = trọn mục) và một băm trên BYTE THÔ của tệp. Không chuẩn hoá: chỉ dòng RỖNG (0 byte) là biên.
 INV_KHOA_PROTOCOL = (  # (nhãn, băm đường tiêu đề, thứ tự, băm byte của đơn vị)
-    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "987f952747e26847a5a8e39dd82bf09da72d508dd3e03cef3bfdd42db4e381c5"),
+    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "69812a29a843e52fa5c80e08fef16a58ec04ee4016587ab17a7f68ab86eb90f1"),
     ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "e67103c29f0a0fea824a4089291008044aad3ed9e8bc93b8fbaa5fa0398dad0a"),
     ("K03", "919d5bc058fbba64ee8f10647c2b201de7f7aec4b78db5b24e8b694ce1d01d83", 0, "22716893ace46188ae892ee1f58ac2acad8bdd731dbaaeeafed9bc9f2d5b71df"),
     ("K04", "1ffd90f8e0a0a65de259727b151c9629b38fa20bf1e6fc00266eb81addeb7206", 12, "6faf0af7b34cd8e8a5b4033a3efbd6c5b8a003d68e624e5e9290b4b289a1ee73"),
@@ -3462,6 +3462,55 @@ def _dong_chu_kho(duong, tho=False) -> list[str]:
     return [x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines())]  # lượt 3 F03: splitlines tách cả \v \f \x85 \u2028…
 
 
+# #1788 MIEN-CONG-K r6 (ops/specs/mien-cong-k-r6.md, D1–D3): dòng `mien_cong: <NEO40> <DS> — <lý do>` của chủ kho miễn mốc của
+# `kiem-merge` (K…) và `kiem-dong-wp` (D…). Miễn KHÔNG bỏ phép đo và KHÔNG in thành "đạt": cổng đo đủ rồi mới áp miễn ở bước cuối.
+MIEN_MA_K = ("K0", "K1", "K2", "K2b", "K3", "K4", "K5", "K6", "K7")
+MIEN_MA_D = ("D1", "D2", "D2b", "D3", "D4", "D5")
+MIEN_SAI_CU_PHAP = "MIỄN: dòng mien_cong sai cú pháp"
+_MIEN_RE = re.compile(r"mien_cong: ([0-9a-f]{40}) (\S+) \u2014 (.*\S.*)\Z")
+
+
+def _doc_mien_cong(duong, neo, hop_le: tuple) -> tuple:
+    """Trả (MIEN: {mã: lý do}, sai: bool). Tác giả không phải chủ kho / không có comment ⇒ ({}, False). Một dòng `mien_cong:` hỏng
+    (kể cả dòng neo SHA khác) ⇒ ({}, True): fail-closed, không miễn gì. Mã của cổng khác bị bỏ qua; dòng neo khác `neo` bị bỏ qua."""
+    if not duong:
+        return {}, False
+    try:
+        dong = _dong_chu_kho(duong)
+    except ValueError:
+        return {}, False
+    mien = {}
+    for x in dong:
+        if not x.startswith("mien_cong:"):
+            continue
+        m = _MIEN_RE.fullmatch(x)
+        ma = m.group(2).split(",") if m else []
+        if not m or len(set(ma)) != len(ma) or not all(c in MIEN_MA_K + MIEN_MA_D for c in ma):
+            return {}, True
+        if m.group(1) == neo:
+            mien.update({c: m.group(3).strip() for c in ma if c in hop_le})
+    return mien, False
+
+
+def _ap_mien(tho: list, mien: dict, sai: bool, phu_thuoc: dict, dat: set) -> tuple:
+    """`tho`: [(mã, dòng THIẾU thô)] theo đúng thứ tự đo. `phu_thuoc`: {mã con: mã cha} của mốc con KHÔNG chạy vì mã cha không đạt.
+    `dat`: mã có chạy và đạt. Trả (thieu, dong_in, dung). Không MIỄN hợp lệ và không lỗi cú pháp ⇒ `thieu` đúng như `tho` (hành vi cũ)."""
+    if not mien and not sai:
+        return [d for _, d in tho], [], []
+    tho = tho + [(con, f"{con}: không chạy vì {cha} không đạt") for con, cha in phu_thuoc.items()]
+    thieu, dong_in, dung = [], [], []
+    for ma, d in tho:
+        if ma in mien:
+            dong_in.append(f"  MIỄN  {d} (chủ kho: {mien[ma]})")
+            dung.append(ma)
+        else:
+            thieu.append(d)
+    dong_in += [f"  MIỄN-THỪA  {ma}" for ma in mien if ma in dat]
+    if sai:
+        thieu.append(MIEN_SAI_CU_PHAP)
+    return thieu, dong_in, sorted(set(dung), key=(MIEN_MA_K + MIEN_MA_D).index)
+
+
 # ADR-0063: authoritative spec and human evidence remain separate from model artifacts.
 ADR0062_OID = "1f0941e9bba1d1d517eda4174167b81963c06bd5"
 ADR0062_TIME = "2026-11-04T08:36:24Z"
@@ -3939,15 +3988,32 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
                 return
         _die(RC_GATE, f"không run `{DOT_BIEN_DU_TEP}` nào success tại {h} với mọi job (đúng run_id + run_attempt) success")
 
-    _dk("K0 đầu vào neo", k0, thieu)
-    spec = _dk("K1 hiệu lực M10", k1, thieu)
-    _dk("K2 CI", lambda: _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir), thieu)
-    p3 += (_dk("K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h), thieu) or ([], None))[0]
-    _dk("K4 review offline", k4, thieu)
-    if not any(x.startswith("K3") for x in thieu):
-        _dk("K5 P3", k5, thieu)
+    # #1788 D2: đọc dòng miễn TRƯỚC mọi mốc; mỗi mốc đo vào bảng THÔ (`tho`, `dat`); quyết định chạy mốc phụ thuộc đọc bảng THÔ và
+    # `mien`, không đọc danh sách THIẾU đã lọc; `phu` ghi mốc con KHÔNG chạy vì mốc cha không đạt. Áp miễn ở bước cuối (`_ap_mien`).
+    mien, sai_mien = _doc_mien_cong(a.chu_kho_comment, h, MIEN_MA_K)
+    tho, dat, phu = [], set(), {}
+
+    def chay(ma: str, ten: str, fn):
+        tam = []
+        kq = _dk(ten, fn, tam)
+        tho.extend((ma, x) for x in tam)
+        if not tam:
+            dat.add(ma)
+        return kq
+
+    chay("K0", "K0 đầu vào neo", k0)
+    spec = chay("K1", "K1 hiệu lực M10", k1)
+    chay("K2", "K2 CI", lambda: _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir))
+    p3 += (chay("K3", "K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h)) or ([], None))[0]
+    chay("K4", "K4 review offline", k4)
+    if "K3" in dat or "K3" in mien:  # K3 miễn ⇒ K5 vẫn chạy trên --p3-offline (P3 connector "không có", không phải "rỗng đã kiểm")
+        chay("K5", "K5 P3", k5)
+    else:
+        phu["K5"] = "K3"
     if spec is not None:
-        _dk("K6 Windows", lambda: k6(spec), thieu)
+        chay("K6", "K6 Windows", lambda: k6(spec))
+    else:
+        phu["K6"] = "K1"
     ra = []  # dòng chẩn đoán K2b (mục 9): in ra stdout THẬT sau `_dk`, vì `_dk` nuốt stdout của điều kiện
 
     def k2b():  # #1462 B4 mục 4: `du` ⇒ ĐẠT im lặng (B-2); còn lại dừng ở bước đầu khớp, mọi nhánh không đo được ⇒ ĐỎ (B-5)
@@ -3974,15 +4040,27 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         if not dat:
             _die(RC_GATE, ly)
 
-    _dk("K7 full_mutant_audit", k7, thieu)
-    if not any(x.startswith("K2 CI") for x in thieu):
-        _dk("K2b làn G5", k2b, thieu)
+    chay("K7", "K7 full_mutant_audit", k7)
+    if "K2" in dat:
+        chay("K2b", "K2b làn G5", k2b)
+    else:
+        phu["K2b"] = "K2"
+    thieu, dong_mien, dung = _ap_mien(tho, mien, sai_mien, phu, dat)
     for x in ra:
         print(x)
+    for x in dong_mien:
+        print(x, file=sys.stderr)
+    if "K3" in dung and "K5" in dat:
+        print("  MIỄN-HỆ-QUẢ  K5: P3 connector không có vì K3 miễn", file=sys.stderr)
+    if "K0" in dung:
+        print(f"  CẢNH BÁO  K0 miễn: chưa xác minh GitHub sẽ merge đúng {h}", file=sys.stderr)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
         _die(RC_GATE, "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu " + "; ".join(x.split(":")[0] for x in thieu))
+    if dung:
+        print(f"ĐỦ ĐIỀU KIỆN MERGE (CÓ MIỄN: {','.join(dung)}){' (CÓ MIỄN K0)' if 'K0' in dung else ''} trên {h}")
+        return RC_OK
     print(f"ĐỦ ĐIỀU KIỆN MERGE trên {h}")
     return RC_OK
 
@@ -4221,10 +4299,23 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
             thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
         _d2b(root, bb, thieu)
         _d5_don_rac(root, a, bb, ls, thieu)
+    # #1788 D3: miễn neo `merge_commit` của biên bản (SHA hợp lệ mới neo được). Mỗi dòng THIẾU mở đầu bằng mã mốc; D1 hỏng ⇒ D2…D5
+    # không chạy (phụ thuộc D1), vào THIẾU riêng từng mốc khi có miễn, trừ mốc được miễn.
+    neo = bb.get("merge_commit") if isinstance(bb.get("merge_commit"), str) and SHA_RE.fullmatch(bb["merge_commit"]) else None
+    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)
+    tho = [(x.split(" ")[0], x) for x in thieu]
+    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}
+    dat = set() if sai else set(MIEN_MA_D) - {c for c, _ in tho}
+    thieu, dong_mien, dung = _ap_mien(tho, mien, sai_mien, phu, dat)
+    for x in dong_mien:
+        print(x, file=sys.stderr)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
         _die(RC_GATE, "CHƯA ĐÓNG ĐƯỢC WP: thiếu " + "; ".join(x.split(" ")[0] for x in thieu))
+    if dung:
+        print(f"ĐÓNG ĐƯỢC WP {bb['packet']} (CÓ MIỄN: {','.join(dung)}) — merge {bb['merge_commit']}")
+        return RC_OK
     print(f"ĐÓNG ĐƯỢC WP {bb['packet']} — merge {bb['merge_commit']}")
     return RC_OK
 
@@ -7869,6 +7960,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
     q.add_argument("--bien-nhan-don", action="append", help="wp1509 H20–H21: biên nhận don_rac.v1 (lặp được; bắt buộc khi cổng D5 áp)")
+    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
     q.set_defaults(fn=cmd_kiem_dong_wp)
 
     q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 cục bộ (0 hợp lệ · 12 sai/thiếu/KHÔNG ĐO ĐƯỢC; không state)")

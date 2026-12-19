@@ -1,0 +1,119 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1776",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "267ffa735d63400b991b003929872474e3be1dbca95b96b06466d4097a5c556e",
+  "luc": "2026-12-19T16:30:28Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch cde4c039e168413fb8c9ad503ee7219b / agy --output-format text / stdout SHA-256 457fe66a5c7e97d82ab332d6db21fd1f9f7aca23c2bebf2b0a034391b7cf4c90",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "Y01",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "Y02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "Y03",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "Y04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "Y07",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "Y01",
+        "Y02",
+        "Y07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "Y03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "Y04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "Y01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự đo trên prototype/Git 2.43.0: URI insteadOf (OOB B1–B7 chỉ D) và B5–B19b đạt (0 trace bare ở bước 1), nhưng bước 1(a) vẫn mở thật D (dem=(1,1,1,3), up_argv=['D']) qua tran_discovery chứa os.pathsep ':' (RT4, 0 symlink, đã resolve), thu_muc_sach s/lk/../sach (RT1), và dấu '/' cuối trên symlink thu_muc_sach (RT3c); dấu '/' cuối còn lọt B8 (RT3b, rc=0), S2 (RT5a, rc=0) và bước 1(b) (RT5b, chạy discovery); bước 1(c) bỏ lọt packed-refs 1 dòng không LF (RT7a), thư mục (RT7b), trùng/0*40 (đều chạy discovery) và header CRLF (rc=0)."
+    },
+    {
+      "finding_id_truoc": "Y02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy lại đủ 18 đột biến (n1a, n1b, n2–n14, n4+n11, n1a+n2) trên prototype đều bị giết như bảng, nhưng hai câu 'phải' của hợp đồng sống 100% qua mọi ca B/S/A trong r2: U1 bỏ ghim ('refs','d',*dd['refs']) sống trên B10b/B19/B19b (chỉ chết khi thêm ca P/refs thư mục mới khác inode: 12→0) và U4 bỏ md_that != truoc_P[1] ở bước 5 sống trên B16 (chỉ chết bởi seam real-out S11b: 12→0); bốn vế khác (config_sha256 U2, commondir/gitdir U3, quét nông U5, & 0x400 Windows) chưa có đột biến trong bảng."
+    },
+    {
+      "finding_id_truoc": "Y03",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "18/18 ca (t258, t270–t286) và _kiem_a_wp1758() đạt rc=0 trên prototype, nhưng di trú ca t271 'Git lỗi ở bước discovery' bằng xóa P/objects phụ thuộc vào việc bước 1(b) bỏ kiểm ('objects','d') — đúng lỗ hổng enter_repo rơi xuống P.git của Y07 (FT1–FT3/FT5, rc=0 mở D). Khi vá Y07 đòi ('objects','d'), ca xóa P/objects sẽ bị bước 1(b) chặn trước discovery; cần chuyển sang seam _fx79_boc đặt p.returncode=1 ở N.bare (tự đo rc=12, 'git N.bare rc=1', (1,1,1,3))."
+    },
+    {
+      "finding_id_truoc": "Y04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã vá argv[0] (ntpath.basename.casefold + cmd_name, 6/6 dạng dương và 2/2 dạng âm đúng), B10/S2 junction, E3-4 và nêu rủi ro argv[1] MSYS; nhưng mục Windows sót _fx80_lk cho liên kết thư mục B8 (cần junction để đo & 0x400 bước 1a) và S3 (cha_lk, prototype-do.py dùng os.symlink trần sẽ nổ WinError 1314 trên Windows thiếu quyền vì E3-4 không bao trùm thư mục), viện dẫn 'đột biến bỏ & 0x400' chưa khai trong bảng n13 (chỉ ghi os.stat), và env OOB thiếu GIT_CONFIG_NOSYSTEM=1."
+    },
+    {
+      "finding_id_truoc": "Y05",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo: 11/11 đoạn trích khớp từng byte wp1751-r3; bảng Phân giao đồng bộ E3-3 và A3-1/A3-2a1/A3-2a2/A3-2c; §3.2 acceptance_criteria và land_obligations khớp văn xuôi; hinh_dang_ke_thua khớp Q3 và Q5 wp1773 (9/9 dòng); bỏ ADR-0070 (7/7 ADR còn lại có trong docs/adr/); write_set_hash (21b506e3…) và 6/6 required_checks khớp."
+    },
+    {
+      "finding_id_truoc": "Y06",
+      "class_slug": "implementation-size-feasibility",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dự toán neo prototype L (+115 đo thật + 15 = 130) và thực đo wp1780 T (480), tổng 610 (×1,25 = 762,5 ≈ 763 ≤ 770); SHA-256 khối YAML nang_tran (gồm LF cuối) = eb3312e81dc351afc4310140bb0afebba52507c9b2efc718518c38ba8a95e9b3 khớp size_exception_sha256; chủ kho đã duyệt 770 (7870329125)."
+    }
+  ]
+}

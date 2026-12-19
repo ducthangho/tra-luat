@@ -1,0 +1,43 @@
+RUN: passed (run_attempt 1, yeu cau 1)
+JOB 155806738120 chuan-bi: checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806841892 gate (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806841907 gate-ops (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806841959 gate-cong-cu (ubuntu-latest, 1): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806841966 gate-cong-cu (ubuntu-latest, 3): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806841985 gate-nhanh-manh (ubuntu-latest, 1): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842002 gate-cong-cu (ubuntu-latest, 4): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842007 gate-cong-cu (ubuntu-latest, 0): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842008 gate-nhanh-manh (ubuntu-latest, 0): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842013 gate-cong-cu (ubuntu-latest, 5): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842017 gate-nhanh-manh (ubuntu-latest, 4): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842018 gate-nhanh-manh (ubuntu-latest, 6): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842025 gate-nhanh-manh (ubuntu-latest, 3): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842030 gate-nhanh-manh (ubuntu-latest, 5): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842032 gate-cong-cu (ubuntu-latest, 7): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842033 gate-packet-loop-manh (ubuntu-latest, 9): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842035 gate-packet-loop-manh (ubuntu-latest, 5): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842037 gate-packet-loop-manh (ubuntu-latest, 1): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842042 gate-nhanh-manh (ubuntu-latest, 7): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842043 gate-packet-loop-manh (ubuntu-latest, 3): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842047 gate-packet-loop-manh (ubuntu-latest, 6): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842052 gate-packet-loop-manh (ubuntu-latest, 8): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842055 gate-cong-cu (ubuntu-latest, 2): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842061 gate-packet-loop-manh (ubuntu-latest, 11): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842064 gate-cong-cu (ubuntu-latest, 6): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842067 gate-packet-loop-manh (ubuntu-latest, 0): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842081 gate-nhanh-manh (ubuntu-latest, 2): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842083 gate-packet-loop-manh (ubuntu-latest, 7): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842098 gate-packet-loop-manh (ubuntu-latest, 2): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842131 gate-packet-loop-manh (ubuntu-latest, 4): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842143 gate-packet-loop-manh (ubuntu-latest, 13): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842158 gate-packet-loop-manh (ubuntu-latest, 15): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842159 gate-packet-loop-manh (ubuntu-latest, 12): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842223 gate-packet-loop-manh (ubuntu-latest, 14): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155806842749 gate-packet-loop-manh (ubuntu-latest, 10): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155807327456 gate-nhanh-gop (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155807436973 gate-registry (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155808423511 gate-packet-loop (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+JOB 155813696450 gate-cong-cu-gop (ubuntu-latest): checkout=passed 6bf7c6e491352bdb74ebdc0245aea600eefff365 gate=not_measured
+WORKFLOW_DEFINITION: passed (wd-run)
+provenance.yaml sha256 81f0eb822785553fa65f620e5652309f5d7367545afbb3fc3445e2de1591e309
+NOT_MEASURED: 39

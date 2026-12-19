@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "97ae54053d63cae18ed168fe0e240a3081c1b270",
+  "luc": "2026-12-19T19:02:45Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M05",
+      "class_slug": "ro-ri-fd-ghim-ket-qua-khi-ngoai-le",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ro-ri-fd-ghim-ket-qua-khi-ngoai-le",
+      "finding_ids": [
+        "M05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "launcher_test.py:17006 đã thêm newline='\\n' vào open(sys.argv[1],'w',encoding='utf-8',newline='\\n') trong r1695_bam_dung; mọi lời gọi open(...,'w') khác trong r1695_* chỉ ghi chuỗi ASCII một dòng ('x', 'cu') không xuống dòng và không so sha/byte, còn r1695_chup_workspace ghi nhị phân 'wb'; ca FIFO (17039) cũng đã bổ sung encoding='utf-8', errors='replace'. Tự đo: --lap-ca r1695_bam_dung và r1122_con_python_giai_ma_utf8 đều qua 1/1 (rc=0); trên bản sao mô phỏng Windows (LA_WINDOWS=True, _CO_DIR_FD=False, ép newline='\\r\\n' cho open(...,'w') trần), r1695_bam_dung trả ('qua','r1695_bam_dung') và 5/5 đột biến nhắm nó (r1695_duong_dan_tuong_doi, r1695_bam_truoc_cho_cay, r1695_bam_ten_tep, r1695_dem_ky_tu, r1695_doi_ma_thoat) giết OK với 0 neutral đỏ."
+    },
+    {
+      "finding_id_truoc": "M02",
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "6 đột biến đặc thù POSIX/tương đương trên Windows (r1695_theo_symlink, r1695_bo_s_isreg, r1695_ton_tai_truoc_symlink, r1695_bo_nonblock, r1695_mo_theo_duong_dan, r1695_dung_lai_fd_chup) đã gắn thẻ ('posix', <lý do>) trong DOT_BIEN (17139-17144, 17156; tổng 14/900 đột biến mang thẻ posix, xa ngưỡng sàn 70% của _dot_bien_du_san). r1695_phan_loai (17061-17065) bổ sung gọi trực tiếp m._doc_ket_qua(d, None, dt) cho tệp thường ('co'), danh tính lệch (0,0,'khac') ('khong_hop_le'), thư mục ('khong_hop_le') và vắng ('vang'), phủ nhánh không dir_fd trên cả Linux lẫn Windows. Tự đo: Linux 24/24 đột biến r1695_* OK (hong=0, khong_do=0); bản mô phỏng Windows (LA_WINDOWS=True, _CO_DIR_FD=False, tắt mkfifo, A10 PermissionError ở os.rename, PermissionError khi os.open thư mục): 5/5 ca r1695_* qua, 18/18 đột biến đo được OK (gồm r1695_bo_danh_tinh giết 1/1), 6/24 KHONG DO DUOC có lý do, hong=0; đột biến tự tạo CM4 bỏ S_ISREG(st_l) bị r1695_phan_loai giết trên mô phỏng Windows."
+    },
+    {
+      "finding_id_truoc": "M03",
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "packet_loop_test.py đã bổ sung đủ tiêu chí C6 (_K4V_C6 dạng stdout JSON một dòng #1774 ở 9672, ca cong_c_k4v_c6_json ở 9678 đòi rc=12 K4 đỏ không --offline-ket-qua, đột biến k4v_c6_chua_chuoi ở 9726) và vế thứ hai của C2 trong _k4v_doc_mot_lan (9641-9660: mock.patch.object(Path,'read_bytes') trả nội dung gốc lần 1 và b'{}' từ lần 2). Tự đo: packet_loop_test thu hẹp 47/47 ca qua, 33/33 đột biến giết đúng ca đích bằng ChotB4 (gồm k4v_c6_chua_chuoi và k4v_doc_lai); đột biến tự tạo PL_CM1 (lỏng dòng cuối với '\\\\nKET_LUAN: approve') bị cong_c_k4v_c6_json giết; PL_CM3 (đọc lần 1 băm, lần 2 parse JSON) bị cong_c_k4v_doc_mot_lan giết; PL_CM4 xác nhận trên k4v_doc_lai bản thân lần đọc 2 trả b'{}' làm rc đổi từ 0 sang 12 (không chỉ bắt nhờ bộ đếm len(dem)==2)."
+    },
+    {
+      "finding_id_truoc": "M04",
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r1695_ket_thuc_som (launcher_test.py:17076-17090) đã sửa du_khoa kiểm đường tuyệt đối trong đúng thư mục short_id/ket-qua.json, sửa ca 'prompt' truyền --prompt-file + --expected-prompt-sha256 và đổi nội dung tệp trong m.chay_cac_probe rồi khẳng định kq.ma == m.MA_PROMPT; sửa r1695_bo_thoat_ghim (17149) nuốt OSError và sinh con; bổ sung r1695_ghim_loi_dir_fd_none (17150-17151). Tự đo: r1695_ket_thuc_som qua 1/1 trên Linux và mô phỏng Windows; đột biến tự tạo CM1 (bỏ điền 4 khoá riêng trên nhánh prompt_sha256, từng sống sót lượt 1) nay bị r1695_ket_thuc_som giết; r1695_bo_thoat_ghim và r1695_ghim_loi_dir_fd_none đều giết 1/1 trên cả Linux lẫn mô phỏng Windows; đột biến tự tạo CM5 (if dfd is not None or _CO_DIR_FD không nuốt lỗi ghim) bị r1695_phan_loai giết trên Linux."
+    },
+    {
+      "finding_id_truoc": "M05",
+      "class_slug": "ro-ri-fd-ghim-ket-qua-khi-ngoai-le",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "launcher.py:1240-1246 bọc dfd_kq bằng _FdGhim(int) đóng qua __del__ và xoá lời gọi os.close(dfd_kq) tường minh trong khối except (OSError, ValueError) của _phong (3020). Cách này đóng được rò vĩnh viễn khi ngoại lệ bị bắt rồi hủy hẳn (Probe 1C/1D/1E: open_after_del=[False]), nhưng KHÔNG đóng tất định khi thoát lenh_run bằng ngoại lệ vì __traceback__ của ngoại lệ giữ sống khung ngăn xếp lenh_run cùng biến cục bộ dfd_kq. Tự đo trên 97ae54053 (probe_luot2.py Probe 1): (1B) lỗi OSError ở _phong kèm chup=True ⇒ dfd_luot đóng ngay [False] còn dfd_kq VẪN MỞ [True] trong khối except và suốt lúc giữ biến ngoại lệ (thụt lùi so với lượt 1 vốn đóng dfd_kq trước khi raise Chan); (1C) ngay cả bare 'except Chan:' không gán 'as e' ⇒ trong khối except dfd_kq VẪN MỞ [True]; (1D) KeyboardInterrupt trong _doc_ket_qua và (1E) OSError ở _ghi_so lần 2 ⇒ open_inside=[True], open_while_held=[True]; (1F) _r1695_trong trả về (Chan, so) khi _phong lỗi ⇒ sau khi _r1695_trong trả về, dfd_kq VẪN MỞ [True] cho tới khi del kq; và CM6 (xoá dfd_kq.dong()) sống sót 5/5 ca r1695_*. Vẫn giữ mức P3 (không mở lỗ an ninh hay hỏng cổng)."
+    }
+  ]
+}

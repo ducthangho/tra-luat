@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/harness/wsl_leg.py", line 112, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/harness/wsl_leg.py", line 31, in main
+    os.makedirs(W, exist_ok=False)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 236, in makedirs
+FileExistsError: [Errno 17] File exists: '/root/wp1748-m3/run1-B'

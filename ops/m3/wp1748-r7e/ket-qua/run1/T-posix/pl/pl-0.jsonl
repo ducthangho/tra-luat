@@ -1,0 +1,220 @@
+{"ev": "group", "group": 0, "n": 109, "not_in_registry": []}
+{"ev": "start", "id": "wp1174_witness_valid"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_valid", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_keyset"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_keyset", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_int_bool"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_int_bool", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_enum_hash"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_enum_hash", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_json_bytes"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_json_bytes", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_fresh_reserved"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_fresh_reserved", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_import_retry"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_import_retry", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_suspended"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_suspended", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_witness_active_pending"}
+{"cause": null, "ev": "result", "id": "wp1174_witness_active_pending", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_status_closed"}
+{"cause": null, "ev": "result", "id": "wp1174_status_closed", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_profile_unsupported"}
+{"cause": null, "ev": "result", "id": "wp1174_profile_unsupported", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_profile_native_linux"}
+{"cause": null, "ev": "result", "id": "wp1174_profile_native_linux", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_durability_fsync_readback"}
+{"cause": null, "ev": "result", "id": "wp1174_durability_fsync_readback", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_postimage_all"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_postimage_all", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_valid"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_valid", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_file_bytes"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_file_bytes", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_oid_path_hash"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_oid_path_hash", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_expired_revoked"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_expired_revoked", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_candidate_root"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_candidate_root", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_wrong_scope"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_wrong_scope", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_admission_unresolved"}
+{"cause": null, "ev": "result", "id": "wp1174_admission_unresolved", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_active_positive"}
+{"cause": null, "ev": "result", "id": "wp1174_source_active_positive", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_backup"}
+{"cause": null, "ev": "result", "id": "wp1174_source_backup", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_ahead"}
+{"cause": null, "ev": "result", "id": "wp1174_source_ahead", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_foreign_path"}
+{"cause": null, "ev": "result", "id": "wp1174_source_foreign_path", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_generation_revision"}
+{"cause": null, "ev": "result", "id": "wp1174_source_generation_revision", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_legacy_branch"}
+{"cause": null, "ev": "result", "id": "wp1174_source_legacy_branch", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_durability_legacy_tombstone"}
+{"cause": null, "ev": "result", "id": "wp1174_durability_legacy_tombstone", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_legacy_unchanged"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_legacy_unchanged", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_init_fresh"}
+{"cause": null, "ev": "result", "id": "wp1174_init_fresh", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_init_preflight"}
+{"cause": null, "ev": "result", "id": "wp1174_init_preflight", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_init_resume_absent"}
+{"cause": null, "ev": "result", "id": "wp1174_init_resume_absent", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_init_resume_full"}
+{"cause": null, "ev": "result", "id": "wp1174_init_resume_full", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_init_resume_mismatch"}
+{"cause": null, "ev": "result", "id": "wp1174_init_resume_mismatch", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_durability_ordinary_pair"}
+{"cause": null, "ev": "result", "id": "wp1174_durability_ordinary_pair", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_gate_required_skip"}
+{"cause": null, "ev": "result", "id": "wp1174_gate_required_skip", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_entry_preflight"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_entry_preflight", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_import_first"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_import_first", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_resume_no_target"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_resume_no_target", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_intent_cutover"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_intent_cutover", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_abandon_prepare"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_abandon_prepare", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_abandon_cutover"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_abandon_cutover", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_retry"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_retry", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_finalize_replay"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_finalize_replay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_adopt_fresh_reserved_adopt"}
+{"cause": null, "ev": "result", "id": "wp1174_adopt_fresh_reserved_adopt", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_source_recovery_snapshot"}
+{"cause": null, "ev": "result", "id": "wp1174_source_recovery_snapshot", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_durability_publish_noreplace"}
+{"cause": null, "ev": "result", "id": "wp1174_durability_publish_noreplace", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_durability_cached_writer"}
+{"cause": null, "ev": "result", "id": "wp1174_durability_cached_writer", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_init"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_init", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_record_lease"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_record_lease", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_begin_attempt"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_begin_attempt", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_void_attempt"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_void_attempt", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_record_review"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_record_review", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_transition"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_transition", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_record_codex_call"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_record_codex_call", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_nang_tran"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_nang_tran", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_record_rescue"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_record_rescue", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_record_post"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_record_post", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_mo_lai"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_mo_lai", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_chu_kho_duyet"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_chu_kho_duyet", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_record_lease"}
+{"cause": null, "ev": "result", "id": "wp1174_race_record_lease", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_begin_attempt"}
+{"cause": null, "ev": "result", "id": "wp1174_race_begin_attempt", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_void_attempt"}
+{"cause": null, "ev": "result", "id": "wp1174_race_void_attempt", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_record_review"}
+{"cause": null, "ev": "result", "id": "wp1174_race_record_review", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_transition"}
+{"cause": null, "ev": "result", "id": "wp1174_race_transition", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_record_codex_call"}
+{"cause": null, "ev": "result", "id": "wp1174_race_record_codex_call", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_nang_tran"}
+{"cause": null, "ev": "result", "id": "wp1174_race_nang_tran", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_record_rescue"}
+{"cause": null, "ev": "result", "id": "wp1174_race_record_rescue", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_record_post"}
+{"cause": null, "ev": "result", "id": "wp1174_race_record_post", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_mo_lai"}
+{"cause": null, "ev": "result", "id": "wp1174_race_mo_lai", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_chu_kho_duyet"}
+{"cause": null, "ev": "result", "id": "wp1174_race_chu_kho_duyet", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_identity_advisory"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_identity_advisory", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_budget_replay"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_budget_replay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_human_valid"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_human_valid", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_human_negative"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_human_negative", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_first_publication"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_first_publication", "label": "passed", "reason": null, "stdout": "R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH\n"}
+{"ev": "start", "id": "wp1174_lifecycle_guard_readonly"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_guard_readonly", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_lifecycle_scoped_lifecycle"}
+{"cause": null, "ev": "result", "id": "wp1174_lifecycle_scoped_lifecycle", "label": "passed", "reason": null, "stdout": "R25_ADOPTION False False False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": false, \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION False False True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": false, \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION False True False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": false, \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION False True True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": false, \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION True False False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": true, \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION True False True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": true, \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION True True False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": true, \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION True True True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": true, \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION manual False False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": \"manual\", \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION manual False True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": \"manual\", \"rc\": 0, \"running\": false, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION manual True False {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": \"manual\", \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\nR25_ADOPTION manual True True {\"command\": \"record-review\", \"detail\": null, \"dispatch_allowed\": false, \"legacy\": \"manual\", \"rc\": 0, \"running\": true, \"status\": \"completed_no_dispatch\"}\n"}
+{"ev": "start", "id": "wp1174_gate_evidence_schema"}
+{"cause": null, "ev": "result", "id": "wp1174_gate_evidence_schema", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_adopt_state"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_adopt_state", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_writer_accept"}
+{"cause": null, "ev": "result", "id": "wp1174_writer_accept", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_init"}
+{"cause": null, "ev": "result", "id": "wp1174_race_init", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_adopt_state"}
+{"cause": null, "ev": "result", "id": "wp1174_race_adopt_state", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_race_accept"}
+{"cause": null, "ev": "result", "id": "wp1174_race_accept", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_reduced_payload"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_reduced_payload", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_multipage_anchor"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_multipage_anchor", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_older_page_fail"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_older_page_fail", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_same_timestamp_fail"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_same_timestamp_fail", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_force_push_preimage"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_force_push_preimage", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_deletion_preaudit"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_deletion_preaudit", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_tag_coverage"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_tag_coverage", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_receipt_residuals"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_receipt_residuals", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_no_anchor"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_no_anchor", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_object_unfetchable"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_object_unfetchable", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_cursor_foreign"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_cursor_foreign", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_pr_foreign_head"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_pr_foreign_head", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_intro_kinds"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_intro_kinds", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_receipt_v1"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_receipt_v1", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_accept_roundtrip"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_accept_roundtrip", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_deletion_unexplained"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_deletion_unexplained", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_matching_refs_unpaginated"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_matching_refs_unpaginated", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_tip_non_commit"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_tip_non_commit", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_budget_bytes_cumulative"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_budget_bytes_cumulative", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_budget_pages_cumulative"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_budget_pages_cumulative", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_budget_overflow_unreported"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_budget_overflow_unreported", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_deadline_processing"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_deadline_processing", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_fetch_timeout_group"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_fetch_timeout_group", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_activity_accept_snapshot_drift"}
+{"cause": null, "ev": "result", "id": "wp1174_activity_accept_snapshot_drift", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1174_receipt_agree_unit"}
+{"cause": null, "ev": "result", "id": "wp1174_receipt_agree_unit", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "group_done"}

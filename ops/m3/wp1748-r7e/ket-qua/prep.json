@@ -1,0 +1,615 @@
+{
+ "t0": 1797688598.8209007,
+ "steps": [
+  {
+   "name": "clone_nguon",
+   "cmd": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "clone",
+    "-q",
+    "--branch",
+    "ops/gh1642-wp1748-r7e-m3-nguon",
+    "--single-branch",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\nguon"
+   ],
+   "rc": 0,
+   "s": 264.3,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "nguon_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\nguon",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "8f7a3baba3442c8841934e307af5025355d133b0\n",
+   "err": ""
+  },
+  {
+   "name": "nguon_head",
+   "ok": true
+  },
+  {
+   "name": "bundle_sha256",
+   "ok": true
+  },
+  {
+   "name": "manifest_sha256",
+   "ok": true,
+   "got": "ad428641867e4125a38925782348177a9687afe24f718bf110aa80b554395980"
+  },
+  {
+   "name": "harness_files",
+   "ok": true,
+   "bad": [],
+   "extra": [],
+   "n": 49
+  },
+  {
+   "name": "clone_B",
+   "cmd": [
+    "git",
+    "clone",
+    "-q",
+    "--no-checkout",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\B"
+   ],
+   "rc": 0,
+   "s": 69.7,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "checkout_B",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\B",
+    "checkout",
+    "-q",
+    "--detach",
+    "93a53ff220234bb0d1636807483ebdb171c763f9"
+   ],
+   "rc": 0,
+   "s": 199.6,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "B_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\B",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.1,
+   "out": "93a53ff220234bb0d1636807483ebdb171c763f9\n",
+   "err": ""
+  },
+  {
+   "name": "B_head",
+   "ok": true
+  },
+  {
+   "name": "B_status",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\B",
+    "status",
+    "--porcelain",
+    "--untracked-files=all"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "B_clean",
+   "ok": true
+  },
+  {
+   "name": "clone_T_base",
+   "cmd": [
+    "git",
+    "clone",
+    "-q",
+    "--no-checkout",
+    "https://github.com/ducthangho/tra-luat.git",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T"
+   ],
+   "rc": 0,
+   "s": 81.7,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "checkout_T_base",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "checkout",
+    "-q",
+    "--detach",
+    "93a53ff220234bb0d1636807483ebdb171c763f9"
+   ],
+   "rc": 0,
+   "s": 206.8,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "bundle_verify",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "bundle",
+    "verify",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\wp1748-T.bundle"
+   ],
+   "rc": 0,
+   "s": 10.4,
+   "out": "The bundle contains this ref:\nf4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd HEAD\nThe bundle requires this ref:\n93a53ff220234bb0d1636807483ebdb171c763f9 \nThe bundle uses this hash algorithm: sha1\n",
+   "err": "C:/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/wp1748-T.bundle is okay\n"
+  },
+  {
+   "name": "fetch_bundle",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "fetch",
+    "-q",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\wp1748-T.bundle",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 1.4,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "fetch_head",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "rev-parse",
+    "FETCH_HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd\n",
+   "err": ""
+  },
+  {
+   "name": "fetch_head_T",
+   "ok": true
+  },
+  {
+   "name": "checkout_T",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "checkout",
+    "-q",
+    "--detach",
+    "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "T_rev",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "rev-parse",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd\n",
+   "err": ""
+  },
+  {
+   "name": "T_head",
+   "ok": true
+  },
+  {
+   "name": "T_parents",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "rev-list",
+    "--parents",
+    "-n",
+    "1",
+    "HEAD"
+   ],
+   "rc": 0,
+   "s": 0.0,
+   "out": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd 93a53ff220234bb0d1636807483ebdb171c763f9\n",
+   "err": ""
+  },
+  {
+   "name": "T_parent_B",
+   "ok": true
+  },
+  {
+   "name": "T_status",
+   "cmd": [
+    "git",
+    "-C",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\T",
+    "status",
+    "--porcelain",
+    "--untracked-files=all"
+   ],
+   "rc": 0,
+   "s": 5.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "T_clean",
+   "ok": true
+  },
+  {
+   "name": "wheels_check_win",
+   "cmd": [
+    "C:\\Program Files\\Python312\\python.exe",
+    "-B",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness\\wheels_check.py",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness\\wheels\\win",
+    "win"
+   ],
+   "rc": 0,
+   "s": 4.0,
+   "out": "{\"co\": [\"attrs==26.1.0\", \"cffi==2.1.1\", \"jsonschema-specifications==2025.9.1\", \"jsonschema==4.26.0\", \"pycparser==3.12\", \"pypdf==3.17.4\", \"pypdf==7.4.1\", \"pyyaml==6.0.3\", \"referencing==0.37.0\", \"rpds-py==2026.9.1\", \"typing-extensions==4.16.0\"], \"thieu\": []}\n",
+   "err": ""
+  },
+  {
+   "name": "venv_win",
+   "cmd": [
+    "C:\\Program Files\\Python312\\python.exe",
+    "-m",
+    "venv",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv"
+   ],
+   "rc": 0,
+   "s": 58.6,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "pip_win",
+   "cmd": [
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv\\Scripts\\python.exe",
+    "-m",
+    "pip",
+    "install",
+    "-q",
+    "--no-index",
+    "--find-links",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness\\wheels\\win",
+    "PyYAML==6.0.3",
+    "jsonschema==4.26.0",
+    "pypdf>=4.0",
+    "cffi"
+   ],
+   "rc": 0,
+   "s": 47.6,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "probe_win",
+   "cmd": [
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv\\Scripts\\python.exe",
+    "-c",
+    "import sys,yaml,jsonschema,pypdf,cffi,ensurepip;print(sys.version.split()[0],yaml.__version__,pypdf.__version__,cffi.__version__,sys.prefix)"
+   ],
+   "rc": 0,
+   "s": 0.9,
+   "out": "3.12.10 6.0.3 7.4.1 2.1.1 C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv\n",
+   "err": ""
+  },
+  {
+   "name": "freeze_win",
+   "cmd": [
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv\\Scripts\\python.exe",
+    "-m",
+    "pip",
+    "freeze"
+   ],
+   "rc": 0,
+   "s": 1.3,
+   "out": "attrs==26.1.0\ncffi==2.1.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\npycparser==3.12\npypdf==7.4.1\nPyYAML==6.0.3\nreferencing==0.37.0\nrpds-py==2026.9.1\ntyping_extensions==4.16.0\n",
+   "err": ""
+  },
+  {
+   "name": "wsl_py",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "python3",
+    "--version"
+   ],
+   "rc": 0,
+   "s": 74.0,
+   "out": "Python 3.14.4\n",
+   "err": "wsl: Failed to start the systemd user session for 'root'. See journalctl for more details.\n"
+  },
+  {
+   "name": "wsl_apt_update",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "env",
+    "DEBIAN_FRONTEND=noninteractive",
+    "apt-get",
+    "update",
+    "-qq"
+   ],
+   "rc": 0,
+   "s": 48.6,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "wsl_apt_venv",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "env",
+    "DEBIAN_FRONTEND=noninteractive",
+    "apt-get",
+    "install",
+    "-y",
+    "-qq",
+    "python3-venv"
+   ],
+   "rc": 0,
+   "s": 3.5,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "wsl_dpkg",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "sh",
+    "-c",
+    "dpkg -l | grep -E 'python3[.0-9]*-venv' || true"
+   ],
+   "rc": 0,
+   "s": 42.6,
+   "out": "ii  python3-venv                      3.14.3-0ubuntu2                            amd64        venv module for python3 (default python3 version)\nii  python3.14-venv                   3.14.4-1ubuntu0.2                          amd64        Interactive high-level object-oriented language (pyvenv binary, version 3.14)\n",
+   "err": ""
+  },
+  {
+   "name": "wsl_ensurepip",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "python3",
+    "-c",
+    "import ensurepip;print(ensurepip.version())"
+   ],
+   "rc": 0,
+   "s": 1.0,
+   "out": "25.1.1\n",
+   "err": ""
+  },
+  {
+   "name": "wheels_check_linux",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "python3",
+    "-B",
+    "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/harness/wheels_check.py",
+    "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/harness/wheels/linux",
+    "linux"
+   ],
+   "rc": 0,
+   "s": 4.6,
+   "out": "{\"co\": [\"attrs==26.1.0\", \"cffi==2.1.1\", \"jsonschema-specifications==2025.9.1\", \"jsonschema==4.26.0\", \"pycparser==3.12\", \"pypdf==3.17.4\", \"pypdf==7.4.1\", \"pyyaml==6.0.3\", \"referencing==0.37.0\", \"rpds-py==2026.9.1\"], \"thieu\": []}\n",
+   "err": ""
+  },
+  {
+   "name": "wsl_xoa_cu",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "sh",
+    "-c",
+    "test ! -e /root/wp1748-m3-r7e-venv"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "wsl_venv",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "python3",
+    "-m",
+    "venv",
+    "/root/wp1748-m3-r7e-venv"
+   ],
+   "rc": 0,
+   "s": 6.3,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "wsl_pip",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "/root/wp1748-m3-r7e-venv/bin/python",
+    "-m",
+    "pip",
+    "install",
+    "-q",
+    "--no-index",
+    "--disable-pip-version-check",
+    "--find-links",
+    "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7e/harness/wheels/linux",
+    "PyYAML==6.0.3",
+    "jsonschema==4.26.0",
+    "pypdf>=4.0",
+    "cffi"
+   ],
+   "rc": 0,
+   "s": 2.0,
+   "out": "",
+   "err": ""
+  },
+  {
+   "name": "probe_wsl",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "/root/wp1748-m3-r7e-venv/bin/python",
+    "-c",
+    "import sys,yaml,jsonschema,pypdf,cffi,ensurepip;print(sys.version.split()[0],yaml.__version__,pypdf.__version__,cffi.__version__,sys.prefix)"
+   ],
+   "rc": 0,
+   "s": 1.5,
+   "out": "3.14.4 6.0.3 7.4.1 2.1.1 /root/wp1748-m3-r7e-venv\n",
+   "err": ""
+  },
+  {
+   "name": "freeze_wsl",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "/root/wp1748-m3-r7e-venv/bin/python",
+    "-m",
+    "pip",
+    "freeze"
+   ],
+   "rc": 0,
+   "s": 0.6,
+   "out": "attrs==26.1.0\ncffi==2.1.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\npycparser==3.12\npypdf==7.4.1\nPyYAML==6.0.3\nreferencing==0.37.0\nrpds-py==2026.9.1\n",
+   "err": ""
+  },
+  {
+   "name": "wsl_fs",
+   "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "findmnt",
+    "-no",
+    "FSTYPE",
+    "--target",
+    "/root"
+   ],
+   "rc": 0,
+   "s": 0.2,
+   "out": "ext4\n",
+   "err": ""
+  },
+  {
+   "name": "selftest_T33",
+   "cmd": [
+    "C:\\Program Files\\Python312\\python.exe",
+    "-B",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness\\selftest.py",
+    "--harness",
+    "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness",
+    "--only",
+    "T33"
+   ],
+   "rc": 1,
+   "s": 13.2,
+   "out": "T33 HONG 12.9s Hong: doi chung khong bi ngat => Ctrl+C khong phat, ca khong do gi: {'C': {'vai': 'C', 'kq': 'SONG', 'nhom': None}, 'K': {'vai': 'K', 'kq': 'SONG', 'nhom': '1'}, 'Z': {'vai': 'Z', 'kill': 'ok', 'y': 8552}, 'O': {'vai': 'O', 'kq': 'XONG'}}\nTU KIEM: 0/1 dat\n",
+   "err": ""
+  }
+ ],
+ "win_python": "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv\\Scripts\\python.exe",
+ "win_probe": "3.12.10 6.0.3 7.4.1 2.1.1 C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\venv",
+ "win_freeze": "attrs==26.1.0\ncffi==2.1.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\npycparser==3.12\npypdf==7.4.1\nPyYAML==6.0.3\nreferencing==0.37.0\nrpds-py==2026.9.1\ntyping_extensions==4.16.0",
+ "wsl_python3": "Python 3.14.4",
+ "wsl_apt_ver": "ii  python3-venv                      3.14.3-0ubuntu2                            amd64        venv module for python3 (default python3 version)\nii  python3.14-venv                   3.14.4-1ubuntu0.2                          amd64        Interactive high-level object-oriented language (pyvenv binary, version 3.14)",
+ "wsl_python": "/root/wp1748-m3-r7e-venv/bin/python",
+ "wsl_probe": "3.14.4 6.0.3 7.4.1 2.1.1 /root/wp1748-m3-r7e-venv",
+ "wsl_freeze": "attrs==26.1.0\ncffi==2.1.1\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\npycparser==3.12\npypdf==7.4.1\nPyYAML==6.0.3\nreferencing==0.37.0\nrpds-py==2026.9.1",
+ "wsl_fs": "ext4"
+}

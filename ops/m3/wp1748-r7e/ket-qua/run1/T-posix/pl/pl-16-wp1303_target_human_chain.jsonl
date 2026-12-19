@@ -1,0 +1,4 @@
+{"ev": "group", "group": 16, "n": 1, "not_in_registry": []}
+{"ev": "start", "id": "wp1303_target_human_chain"}
+{"cause": null, "ev": "result", "id": "wp1303_target_human_chain", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "group_done"}

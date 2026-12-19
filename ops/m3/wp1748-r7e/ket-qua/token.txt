@@ -1,0 +1,3 @@
+gh1642-wp1748-r7e-m3-01
+https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7870216761
+body_sha256 1902bafad7f43cb0a38a3ac13dc4aa0bd284eaf32c47455901d054c55978b5c0

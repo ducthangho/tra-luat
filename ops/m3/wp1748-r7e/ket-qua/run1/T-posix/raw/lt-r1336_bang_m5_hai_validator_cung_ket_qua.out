@@ -1,0 +1,6 @@
+moi truong: pid=248955 pgid=248955 sid=248955 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+    r1336 bang M5 (schema verdict): 27 dong · stdlib lech 0/27 · jsonschema lech 0/27
+  lan 1/1: qua
+
+LAP r1336_bang_m5_hai_validator_cung_ket_qua: 1/1 qua, 0 bo qua, 0 hong

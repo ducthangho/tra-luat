@@ -1,0 +1,17 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1769",
+ "loai": "ma",
+ "luot": 4,
+ "doi_tuong": "b02581945ec0f2bf1ac6200e031e5d1d4c45320a",
+ "luc": "2026-12-19T03:38:30Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "verdict gốc Antigravity review mã lượt 4 PR ducthangho/tra-luat#1784 (wp1769, lease wp1769-r2-g2-fable), phiên a5dd3bff-b1ff-42e4-b71b-0cd2b686e14f",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [],
+ "doi_chieu": []
+}

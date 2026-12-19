@@ -1,0 +1,156 @@
+# Verdict Review Mã Lượt 4 (`ma/4`) — PR `ducthangho/tra-luat#1784` · Packet `wp1769`
+
+## 1. Định danh lượt review, Preflight & Môi trường đo
+
+| Trường | Giá trị tự đo / xác minh |
+|---|---|
+| Packet / PR / Lease | `wp1769` (Issue `#1769`, revision `2`) · PR `ducthangho/tra-luat#1784` (base `master`) · lease `wp1769-r2-g2-fable` (thay bước review Codex connector do Codex hết hạn mức theo quyết định chủ kho) |
+| Vai trò & Danh tính Reviewer | Reviewer độc lập, chỉ đọc · `provider: google_antigravity` · `model_family: gemini` · model: `Gemini 4 Carbon (High)` · `execution_surface: antigravity` · `transport: machine/local` · `session_id: a5dd3bff-b1ff-42e4-b71b-0cd2b686e14f` |
+| Cặp Executor – Reviewer & Assurance | Executor `claude_fable` (`anthropic_claude`, họ `claude`) → Reviewer `google_antigravity` (họ `gemini`): khác họ model (`cross_approved` theo [PROTOCOL_DA_PHIEN.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/docs/PROTOCOL_DA_PHIEN.md#L677) và [wp1769-r2.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/wp1769-r2.md#L30)) |
+| Ứng viên `HEAD` (H2) & `tree` | `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` · tree `c656f3fc97c9bf3e065c4a7fc998ce6297c2394e` · nhánh `agent/wp1769-r2-g1-fable` |
+| Nền B0 & Blobs B0 | `72800e38f73d28998c02a860fc24a91a56ec9ddd` · tree `8b80cac7eb98857e033d0c6fee96d5168adf947e` · [launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher.py) `edf7d4604188a21de6ed07285be252dd97f74600` · [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher_test.py) `d176e4dc408c9e74404c34693c27e598f8f966f5` |
+| Quan hệ với `origin/master` cục bộ | `refs/remotes/origin/master` = `177f70dbe5e2b56fcf2b66e26e847d88a65403b8` giữ nguyên cả hai blob B0; `git merge-tree --write-tree refs/remotes/origin/master b02581945ec0f2bf1ac6200e031e5d1d4c45320a` đạt `rc=0` (tree `e97e87f5601e9c5a18f843bacd78b171ee16d735`, 0 xung đột) |
+| Diff `B0..H2` (`--numstat`) | [launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher.py) `+56 -0` · [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher_test.py) `+442 -2` (tổng 2 tệp, `+498 -2`, nằm trọn trong `write_set` §2.1) |
+| Hồ sơ ngoài workspace | [MANIFEST.sha256](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/MANIFEST.sha256): `sha256sum -c MANIFEST.sha256` đạt `17/17 OK` (`rc=0`); [wp1769-r2.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/wp1769-r2.md) SHA-256 `4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0` |
+| Tính toàn vẹn workspace chỉ đọc | `git --no-optional-locks status --porcelain --ignored` trước và sau phiên đều rỗng (`rc=0`), `HEAD`/tree giữ nguyên; mọi phép chạy test và đột biến thực hiện trên bản sao tạm dưới `/tmp/claude-0/s/348471248706/scratchpad/agpr/tmp/` |
+| Môi trường chạy | `Linux 6.18.44-fc-v3140 x86_64` · `Python 3.13.18` · `ruff 0.16.9` |
+| Phần `KHÔNG_ĐO_ĐƯỢC` | (1) Trạng thái GitHub trực tuyến (PR `#1784` head/draft, CI runs, `ci-dot-bien-du.yml`, readback comment trên GitHub API): `KHÔNG_ĐO_ĐƯỢC` do phiên bị cấm gọi mạng và `gh`. (2) Tự chạy trực tiếp trên máy Windows thật từ phiên này: `KHÔNG_ĐO_ĐƯỢC` vì môi trường review là container Linux không có runtime Windows native; đối chiếu qua hiện vật M3 đã ghim băm trong hồ sơ [nhatky.txt](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/nhatky.txt), [b0.stdout](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/b0.stdout), [h2.stdout](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/h2.stdout) và [quyet-dinh-m3c-t53.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/quyet-dinh-m3c-t53.md). |
+
+---
+
+## 2. Đánh giá PR trên toàn bộ diff `B0 → H2`
+
+### 2.1. Tính đúng đắn, an toàn, cách ly và tác dụng phụ
+1. **Hợp đồng bộ đọc `_doc_trust_claude(ws, home=None)`** ([launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher.py#L1595-L1648)):
+   - Thực thi đúng thứ tự dừng sớm 7 bước của §3.2: (1) `Path(ws).resolve(strict=True)` + `goc.is_dir()`, bắt `(OSError, RuntimeError, ValueError, TypeError)` → `workspace_invalid`; (2) `"CLAUDE_CONFIG_DIR" in os.environ` → `custom_profile` trước khi lấy home hay mở tệp; (3) lấy `Path.home()` đúng 1 lần khi `home is None` (hoặc dùng `home` tiêm trực tiếp không gọi `Path.home()`), kiểm `nha.is_absolute() and nha.is_dir()` trước mọi phép tuyệt đối hóa → `profile_mismatch`; (4) mở nhị phân `open(nha / ".claude.json", "rb")` đúng 1 lần, cả `open` và `f.read()` nằm chung khối `try` (`FileNotFoundError` → `config_missing`, `OSError` còn lại → `config_unreadable`); (5) `tho.decode("utf-8")` nghiêm ngặt + `json.loads(..., object_pairs_hook=khong_trung, parse_constant=int)` bắt `(ValueError, RecursionError)` → `config_invalid` cho UTF-8 hỏng, BOM, JSON hỏng, `NaN`/`Infinity`/`-Infinity`, lồng quá sâu và khóa trùng sau giải mã ở mọi object; (6) kiểm `du` là `dict` và `du.get("projects", {})` là `dict`, thiếu `projects` → `entry_missing`, gấp `\` → `/` ở cả hai phía duy nhất khi `platform.system() == "Windows"`, giữ nguyên hoa/thường và ổ đĩa; (7) gom toàn bộ nhóm khớp, mục không phải `dict` → `config_invalid`, thiếu `hasTrustDialogAccepted` trả `entry_missing` khi `len(nhom) == 1` và `config_invalid` khi nhiều alias, kiểm `type(g) is not bool or g is not gts[0]` veto cả nhóm → `DAT`/`exact_entry` hoặc `DO`/`explicit_false`.
+   - Trả dict literal mới mỗi lượt đúng 2 khóa `trang_thai`, `chi_tiet` thuộc 9 cặp đóng ASCII §3.3; không rò đường dẫn, biến môi trường hay chuỗi ngoại lệ.
+2. **An toàn thẩm quyền & cách ly tuyệt đối**:
+   - Mã A1 chỉ thêm đúng một hàm cấp module `_doc_trust_claude` với hai helper cục bộ (`kd`, `khong_trung`) đóng gói bên trong thân hàm. Không sửa, không bọc, không gán lại `_probe_trust_claude`, `chay_cac_probe`, `_quyet_dinh_agent`, `_phong`, `lenh_check`, `lenh_run` hay `build_parser`.
+   - Mã A không đổi quyền phóng, không ghi/cấp trust, không cấp quyền Edit, không thêm cờ/tham số CLI và không kích hoạt bộ đọc trên bất kỳ tuyến chạy hiện hữu nào.
+   - Trong [launcher_test.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher_test.py#L9386), `sys.addaudithook` chỉ đăng ký một hàm chuyển tiếp rỗng khi `_R1757_KHUNG` trống và chỉ kích hoạt đúng `threading.get_ident()` trong phạm vi `ExitStack` của `_r1757_doc`, được gỡ bằng `st.callback(_R1757_KHUNG.pop)` ngay khi thoát lượt đọc, không gây nhiễu sang các ca khác trong suite.
+
+### 2.2. Khả năng gây đỏ CI, tương thích đa nền và phân loại Windows (ADR-0060 M3, M9)
+- **Chốt phân loại Windows theo đúng thứ tự [ADR-0060](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L43-L56) M3**:
+  1. Bước 1 (làn lưu trữ M8): Không khớp.
+  2. Bước 2: Diff chạm `.claude/dev/**` (và chứa `platform.system`, `subprocess`, `Path`, đặc tả khai `windows: required`) ⇒ chốt **`windows: required`** (dừng tại bước 2).
+  - **ADR-0060 M9**: Diff chạm `.claude/dev/**` ⇒ **`full_mutant_audit` (`ci-dot-bien-du.yml`) bắt buộc** trước merge.
+- **Kiểm tra cổng tĩnh & rủi ro đỏ CI** (tự chạy trên bản sao tạm `/tmp/claude-0/s/348471248706/scratchpad/agpr/tmp/h2_lab`):
+  - `git diff --check 72800e38f73d28998c02a860fc24a91a56ec9ddd..HEAD` → `rc=0` (sạch khoảng trắng/CRLF).
+  - `python3 .githooks/eol_policy.py --all --json` → `rc=0`, `"ok": true, "violations": []` (`19050` tệp).
+  - `python3 .claude/dev/packet_loop.py doctrine-scan --root .` → `rc=0` (`0` chỗ chép doctrine).
+  - `python3 .claude/dev/packet_loop.py adr-song --root .` → `rc=0` (`68/68` ADR khớp 1–1).
+  - `python3 .github/checks/ci_phamvi.py --kiem-bam` → `rc=0` (`OK ci_phamvi (ve BAM)`).
+  - `python3 scripts/tl.py doc-claims-check --strict --json` → `rc=0`.
+  - `ruff check --select F .claude/dev/launcher.py .claude/dev/launcher_test.py` → `0` lỗi trên `launcher.py`, `0` lỗi mới trên `launcher_test.py` (`DELTA = 0` so với 5 cảnh báo `F841` có sẵn từ B0).
+  - Cú pháp và API stdlib tương thích cả Python 3.11 (`launcher-windows.yml` Ubuntu), Python 3.12 (`ci.yml`) và Python 3.13 (`launcher-windows.yml` Windows): không dùng PEP 701 nested quotes trong f-string, mọi `read_text`/`write_text` đều ghim `encoding="utf-8"`, `_doc_trust_claude` đọc `"rb"` + `.decode("utf-8")` nên miễn nhiễm lỗi codepage `cp1252`/`cp1258` khi `PYTHONUTF8` rỗng.
+- **Đối chiếu biên nhận Windows native M3 trong hồ sơ** ([nhatky.txt](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/nhatky.txt), [b0.stdout](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/b0.stdout), [h2.stdout](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/h2.stdout)):
+  - Cùng máy `ASUS-LAPTOP` (`Windows-11-10.0.26300-SP0`, Python `3.13.1`), cùng lệnh `C:\Python313\python.exe -B .claude/dev/launcher_test.py`: B0 đạt `353/354` (tổng `465`, bỏ qua `111`, hỏng `1`: `t53_doctor_bao_du_khi_du`), H2 đạt `359/360` (tổng `471`, bỏ qua `111`, hỏng `1`: `t53_doctor_bao_du_khi_du`).
+  - Toàn bộ `+6` ca mới `r1757_*` đều chạy qua trên Windows 11 native (`0` bỏ qua, `0` hỏng, gồm cả `symlink` và `_winapi.CreateJunction` đứt/vòng). Tập đỏ H2 `{t53_doctor_bao_du_khi_du}` ⊆ tập đỏ B0, và đã có quyết định chủ kho [quyet-dinh-m3c-t53.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/quyet-dinh-m3c-t53.md) chấp nhận `t53` kế thừa theo M3 (c) neo đúng H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a`.
+
+---
+
+## 3. Đối chiếu hợp đồng A1 §3 & nghiệm thu §4, §5 — 6 phản chứng tự dựng trên bản sao tạm
+
+Trên bản sao tạm độc lập `/tmp/claude-0/s/348471248706/scratchpad/agpr/tmp/pc_lab`, đã chọn 6 điểm rủi ro cao nhất và dựng phản chứng chạy thật (mỗi phép thử đột biến đều xác nhận: neutral xanh → bản sao đột biến bị giết bằng đúng `TinHieuChotCa` → phục hồi xanh):
+
+1. **PC1 — Rủi ro kích hoạt ngầm & rò đường chạy production (§2.4, §3.1, §5.2, §6.2)**:
+   - *Kiểm tĩnh AST & đối chiếu byte B0*: Quét toàn bộ AST của [launcher.py](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/.claude/dev/launcher.py) xác nhận `FunctionDef` tên `_doc_trust_claude` = `1`, tham chiếu `ast.Name`/`ast.Attribute` = `0`; cắt bỏ đúng khối dòng `1595..1650` thu được `365.988` byte có Git blob OID `edf7d4604188a21de6ed07285be252dd97f74600` trùng khớp từng byte với B0.
+   - *Phản chứng `PC1b_len_goi_nuot_loi`*: Tiêm vào `chay_cac_probe` lời gọi lén `try: _doc_trust_claude(ws)\nexcept Exception: pass` ngay sau `_probe_trust_claude(ws)` (giá trị trả về không đổi, mọi ngoại lệ bị nuốt). Chạy `r1757_cach_ly` → bị giết bằng `TinHieuChotCa` ở cả tầng in-process (`chay_cac_probe:moi#1`), kiểm đếm nguồn (`do_thi_goi`) lẫn tầng CLI subprocess thật (`claude:bay`, `claude-false:bay`, `claude-bo-qua:bay`, `claude-ly-do-rong:bay`, `worktree:bay`).
+2. **PC2 — Rủi ro sai thứ tự ưu tiên quyết định, dùng `exists()` thay `open()` hoặc thử mở lại (§3.2 mục 1–4, §4.1, §4.3)**:
+   - *`PC2a_dao_override_truoc_ws`*: Đưa nhánh kiểm `CLAUDE_CONFIG_DIR` lên trước `Path(ws).resolve(strict=True)` → `r1757_profile` giết bằng `TinHieuChotCa` (hợp đồng `strict` đỏ trên `C15`/`C16`/`C17k` và sai kết quả `C17l`).
+   - *`PC2b_exists_thay_open`*: Chèn `if not (nha / ".claude.json").exists(): return kd("config_missing")` trước `open()` (đột biến ngoài 31 mẫu sẵn có) → bị cả `r1757_noi_dung` (`C03a:HF=1/0`) và `r1757_profile` (`C17h:md:HF=1/0`, `C17h:tm:HF=0/0`) giết bằng `TinHieuChotCa` nhờ bộ đếm mở tệp ở audit hook.
+   - *`PC2c_thu_mo_lai_khi_loi_io`*: Cho nhánh `except OSError` thử mở lại tệp lần 2 trước khi trả `config_unreadable` → `r1757_noi_dung` giết bằng `TinHieuChotCa` (`C05a:HF=1/2`, `C05b:HF=1/2`, `C05d-read:HF=1/2`).
+3. **PC3 — Rủi ro lách parser JSON qua Unicode escape trùng khóa, BOM, `Infinity` và đệ quy sâu (§3.2 mục 5, C04, C06)**:
+   - *5 payload biên trực tiếp dưới `_r1757_doc`*: (i) trùng trường `"hasTrustDialogAccepted": false` và `"hasTrust\u0044ialogAccepted": true`; (ii) trùng khóa workspace `T` qua escape `\u002f` (`false` trước, `true` sau); (iii) UTF-8 BOM `\xef\xbb\xbf` đầu tệp dương; (iv) `"ngoai": Infinity, "am": -Infinity` ngoài `projects`; (v) mảng lồng `200.000` tầng (đã xác nhận độc lập `json.loads` ném `RecursionError`) → cả 5 đều trả đúng `{"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "config_invalid"}`, `H/F = 1/1`, `sk = []`, không rò ngoại lệ.
+   - *`PC3b_bo_parse_constant`*: Bỏ `parse_constant=int` → `r1757_noi_dung` giết bằng `TinHieuChotCa` tại `C04g-ngoai:cap`.
+4. **PC4 — Rủi ro mở rộng trust qua nhóm Alias Windows, gấp dấu hai phía & chọn mục cuối (§3.2 mục 6–7, C08–C11)**:
+   - *Kiểm trực tiếp*: (i) Dưới mô phỏng `Windows`, hai alias `thuan` và `nguoc` cùng mang `{}` (cả hai đều thiếu trường) trả đúng `config_invalid` (khác trường hợp 1 mục đơn trả `entry_missing`); (ii) Với thư mục có ký tự `\` thật trong tên (`thu\con`) và khóa JSON dùng `/`, `_doc_trust_claude` trả `DAT`/`exact_entry` dưới `Windows` (chứng minh gấp dấu cả phía `khoa`) và trả `KHONG_DO_DUOC`/`entry_missing` dưới POSIX.
+   - *`PC4b_chon_alias_cuoi`*: Đột biến chỉ xét phần tử cuối `gts[-1]` (né mẫu `K3_6` vốn cắt `gts[:1]`) → `r1757_noi_dung` giết bằng `TinHieuChotCa` tại `C10-0-xuoi:S`, `C10-0-dao:S`, `C10-2-dao:S`.
+5. **PC5 — Rủi ro lách biên quan sát tác dụng phụ qua tầng C `_io.FileIO`, `posix.environ` hoặc rò sentinel qua `stderr` (§4.4, §4.5)**:
+   - Dựng 3 đột biến nuốt sạch ngoại lệ để hàm vẫn trả kết quả hợp lệ: (a) `PC5a_c_fileio_mcp_nuot_loi` mở `_io.FileIO(str(goc) + "/a/../.mcp.json")` trong `try...except`; (b) `PC5b_posix_environ_nuot_loi` đọc `posix.environ.get("HOME")` trong `try...except`; (c) `PC5c_ro_sentinel_stderr` ghi `sys.stderr.write(str(goc))` khi lỗi đọc → cả 3 đều bị `r1757_noi_dung` bắt sống và giết bằng `TinHieuChotCa` (`su_kien#1` và `C05a/b/d-read:ro`).
+6. **PC6 — Rủi ro xanh giả ở Ma trận hệ điều hành §4.6 & ranh giới thay neo AST §5.1**:
+   - *`PC6a_bo_sot_bien_the_ma_tran`*: Dựng cây harness tạm, bỏ biến thể `C14-thieu-truoc-..` khỏi `r1757_workspace` (khi đó 3 tập động `fx.dk == fx.da == fx.duong` vẫn bằng nhau) → `cham_lap_ca` giết bằng `TinHieuChotCa` nhờ đối chiếu với tập tĩnh viết tay `R1757_ID["workspace"]`.
+   - *`PC6b_ranh_gioi_neo_ast`*: Kiểm trực tiếp `_r1757_thay(goc_lc, "_doc_trust_claude", ...)` với neo lặp 2 lần (`"hasTrustDialogAccepted"`), neo nằm ở thân `_probe_trust_claude` (`"Claude trust=true"`), và neo cắt hậu tố giữa từ (`"exact_entr"`) → cả 3 đều trả `None` (từ chối thay).
+
+---
+
+## 4. Kết quả tự chạy toàn bộ `launcher_test.py` và các mẫu đột biến `r1757_*`
+
+1. **Toàn bộ suite trên bản sao tạm H2** (`/tmp/claude-0/s/348471248706/scratchpad/agpr/tmp/h2`):
+   - Lệnh: `PYTHONDONTWRITEBYTECODE=1 python3 .claude/dev/launcher_test.py`
+   - Mã thoát: `rc = 0`
+   - Kết quả: **`469/469 ca DA CHAY QUA (tong 471, bo qua 2, hong 0)`**
+     - `passed`: **469** (gồm toàn bộ **6/6** ca mới `r1757_noi_dung` [51 ID], `r1757_workspace` [10 ID], `r1757_profile` [35 ID], `r1757_tinh_moi` [12 ID], `r1757_cach_ly` [22 ID], `r1757_neo_va_bo_chan` [40 ID] = **170/170** ID biến thể Linux).
+     - `failed`: **0**
+     - `skipped`: **2** (2 ca nền chỉ dành cho Windows: `t62_qua_han_ma_khong_giet_het_cay_phai_tra_125`, `r484_g4_windows_sid_alias_identity`; **0** ca `r1757_*` bị bỏ qua).
+     - `not_run`: **0**
+2. **Đột biến bắt buộc `r1757_*` và mẫu bảo toàn nền** (`/tmp/claude-0/s/348471248706/scratchpad/agpr/tmp/h2_lab` qua `chay_dot_bien()`):
+   - Đã chạy toàn bộ **33/33 mẫu `r1757_*`** (31 mẫu trong `DOT_BIEN`: `r1757_K1_1`, `r1757_K1_2`, `r1757_K2_1`..`r1757_K2_5`, `r1757_F2_read`, `r1757_K3_1`..`r1757_K3_6`, `r1757_K4_1`..`r1757_K4_3`, `r1757_K5_1`..`r1757_K5_7`, `r1757_K9_1`..`r1757_K9_6`, `r1757_AC1`; cùng 2 mẫu trong `DOT_BIEN_HARNESS`: `r1757_K9_7`, `r1757_F3_trao`) cộng **7/7 mẫu probe cũ** (`g6_trust_windows_separator_disabled`, `g6_trust_conflicting_alias_ignored`, `g6_trust_posix_separator_folded`, `m4_thieu_khoa_coi_la_tin_cay`, `m4_bo_bat_JSON_hong`, `m4_bool_nghiem_ngat_thanh_truthy_else`, `m4_non_bool_bi_coi_la_DAT`).
+   - Kết quả: **`33/33` mẫu `r1757_*` đạt** (tổng cộng **`40/40` đạt**, `hong = 0`, `khong_do = 0`, mọi mẫu đều bị giết `1/1` bằng đúng `TinHieuChotCa` của ca đích).
+
+---
+
+## 5. Kiểm trần kích thước theo khối `nang_tran` ([ADR-0053](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md))
+
+- **Hiệu lực dòng khai `tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab`** trong [wp1769-r2.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/wp1769-r2.md#L4):
+  1. `git cat-file -e 8ab100793df9831505f495543a74044b91c2c9ab:docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md` → `rc=0`.
+  2. `git cat-file -e 8ab100793df9831505f495543a74044b91c2c9ab^1:docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md` → `rc=128` (`≠ 0`).
+  3. `git rev-list --first-parent refs/remotes/origin/master | grep -qx 8ab100793df9831505f495543a74044b91c2c9ab` → `rc=0`.
+- **Kiểm tay khối `nang_tran`** trong [quyet-dinh-nang-tran.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/quyet-dinh-nang-tran.md#L13-L19) (SHA-256 `7b358898d561f293974fb53cbe15db53c7cc60401aad74d4851208c3d3c199e4`): có đủ 4 trường hợp lệ theo ADR-0053 (`ai_nang: ducthangho`, `can_cu` nêu rõ lý do không cắt nghiệm thu §6.1 kèm số đo `numstat` H1 `12c10b6e`, `tran_cu: {tep: 6, dong_them: 450, ...}`, `tran_moi: {tep: 2, dong_them: 500}`).
+- **Đối chiếu `git diff --numstat 72800e38f73d28998c02a860fc24a91a56ec9ddd..b02581945ec0f2bf1ac6200e031e5d1d4c45320a`**:
+  - Tệp thay đổi: **2 tệp** (`.claude/dev/launcher.py`, `.claude/dev/launcher_test.py`) — đúng 2 tệp được phép (`2 ≤ 2`).
+  - Dòng thêm: `56 + 442 = 498` dòng thêm (`498 ≤ 500`, không lấy 2 dòng xóa bù dòng thêm), bảo toàn trọn vẹn mọi ca, assertion, primitive quan sát và đối chứng §4–§6.2. **ĐẠT.**
+
+---
+
+## 6. Findings & Đối chiếu lượt trước
+
+- **Đối chiếu lượt liền trước (`ma/3`, [ma-3.json](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/verdict-truoc/ma-3.json))**: Lượt `ma/3` trên cùng SHA H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` có `findings: []` (0 finding mở), nên `doi_chieu` của lượt `ma/4` là danh sách rỗng `[]`.
+- **Findings của lượt `ma/4`**: **Không có finding mới** (`0 P0 · 0 P1 · 0 P2 · 0 P3`).
+
+---
+
+## 7. Bảng lớp đã quét trên ứng viên H2 ([ADR-0060](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/docs/adr/0060-dieu-kien-merge-va-moc-ready.md) M2 · [ADR-0068](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/ws/docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md) Q1)
+
+| `class_slug` | Nguồn lớp | Finding mở | Trạng thái | Mức cao nhất còn mở | Bằng chứng tự đo đóng lớp trên H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a` |
+|---|---|---|---|---|---|
+| `nghiem-thu-ngoai-write-set` | Kế thừa §1.2 | `[]` | `dong` | `null` | `git diff --numstat B0..H2` chỉ chạm đúng 2 tệp `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` thuộc `write_set` §2.1; `status --porcelain --ignored` sạch. |
+| `tu-vung-trang-thai-khong-thong-nhat` | Kế thừa §1.2 | `[]` | `dong` | `null` | `_doc_trust_claude` và `R1757_CAP` khớp nguyên byte ASCII đủ 9 cặp đóng §3.3; 6 chuỗi của `_probe_trust_claude` nền không đổi; `r1757_K2_5` giết `1/1`. |
+| `vuot-tran-kich-thuoc-khong-co-thu-tu-cat` | Kế thừa §1.2 & `ma/1–2` (F3) | `[]` | `dong` | `null` | Diff `B0..H2` là `2` tệp, `+498` dòng thêm `≤ 500` theo khối `nang_tran` trong [quyet-dinh-nang-tran.md](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/quyet-dinh-nang-tran.md); `R1757_ID` so bằng tập đủ 3 tập `dk/da/duong` (170 ID Linux / 173 ID Windows), giết cả `r1757_F3_trao` lẫn `PC6a`. |
+| `bien-quan-sat-tac-dung-phu-chua-kin` | `ma/1–2` (F1) | `[]` | `dong` | `null` | `_r1757_doc` bọc kép `mock.patch` + `sys.addaudithook` (`_R1757_HO` + `"open"`), `Mapping` cho `os.environ`/`environb`/`posix.environ`, chuẩn hóa đường dẫn bằng `normcase(realpath(fsdecode))`; 40/40 ID của `r1757_neo_va_bo_chan`, `K9_1..K9_7` và `PC5a/b/c` đều đạt/bị giết `1/1`. |
+| `ca-nghiem-thu-co-mat-khong-do` | `ma/1–2` (F2) | `[]` | `dong` | `null` | `C05d-read` tiêm `OSError` lúc `f.read()`, giết `r1757_F2_read` `1/1`; `C14-thieu-truoc-..` tiền kiểm độc lập `realpath(strict=True)` lỗi và không strict về `W`, giết `r1757_K4_1` `1/1`; `PC2b/c` bị giết `1/1`. |
+| `doi-chung-b0-h-chua-so-tung-truong` | `ma/1–2` (F4) | `[]` | `dong` | `null` | `launcher_nen.py` khớp từng byte với blob B0 (`365.988` byte); `r1757_cach_ly` đối chiếu 22 ID (2 in-process, 11 tuyến CLI so `rc`/stdout/stderr/từng trường `run.json` trừ `_R1757_BIEN`, 9 ca nền trên bản BẪY), giết `r1757_AC1` và `PC1b` `1/1`. |
+| `bien-the-fixture-lech-chu` | `ma/1–2` (F5) | `[]` | `dong` | `null` | `C17h:md` (`1/1`) và `C17h:tm` (`0/1`) dùng chính `fx.U` (có `.credentials.json` mồi) với `fx.F` bị xóa rồi khôi phục; giữ nguyên `config_missing` làm đối chứng âm dưới `r1757_K5_7`. |
+| `fixture-junction-windows-sai-tien-dieu-kien-api` | `ma/2` (F6) | `[]` | `dong` | `null` | `_R1757San.lk` dựng thư mục thật tạm trước `_winapi.CreateJunction` rồi trả trạng thái đứt/vòng; tiền kiểm độc lập `lexists and not exists`; biên nhận M3 [h2.stdout](file:///tmp/claude-0/s/348471248706/scratchpad/agpr/hoso/m3/h2.stdout) trên Windows 11 chạy đạt toàn bộ ca mới (`359/360`, +6 ca đạt so với B0 `353/354`). |
+| `kich-hoat-ngam-hoac-mo-rong-quyen-trust` | Quét PR §2.4, §3.1 | `[]` | `dong` | `null` | AST `launcher.py` có `0` lời gọi tới `_doc_trust_claude`; không sửa bảng probe/CLI/quyền phóng; không ghi tệp hay cấp trust/Edit; `PC1a/b` đạt. |
+| `loi-parser-json-hoac-alias-veto` | Quét PR §3.2.5–7 | `[]` | `dong` | `null` | Từ chối khóa trùng Unicode escape, BOM, `NaN`/`Infinity`/`-Infinity`, đệ quy sâu `200.000` tầng, 2 alias cùng thiếu trường hoặc mâu thuẫn kiểu/giá trị ở cả hai thứ tự (`PC3a/b`, `PC4a/b`). |
+| `hoi-quy-ci-hoac-tuong-thich-da-nen` | Quét PR CI & Windows | `[]` | `dong` | `null` | `git diff --check`, `eol_policy`, `doctrine-scan`, `adr-song`, `ci_phamvi`, `doc-claims-check` đều `rc=0`; `ruff --select F` delta `0`; `launcher_test.py` Linux đạt `469/469`, đột biến đạt `40/40`; `merge-tree` với `origin/master` sạch (`rc=0`). |
+| `bang-chung-ngoai-khong-neo-va-tron-lop` | Kế thừa §1.2 | `[]` | `dong` | `null` | Không chạm hồ sơ/tài liệu trong diff mã; mọi hiện vật đối chiếu neo đúng SHA-256 trong `MANIFEST.sha256` và Git OID 40 ký tự. |
+| `dinh-nghia-hoan-tat-thieu` | Kế thừa §1.2 | `[]` | `dong` | `null` | Không sửa cổng hoàn tất; phân loại M3 (`required`) và M9 (`full_mutant_audit` bắt buộc) được chốt tường minh. |
+| `khoa-trust-claude-chua-doi-chung-nen-va-native` | Kế thừa §1.2 | `[]` | `dong` | `null` | Bộ đọc A1 giữ hoàn toàn bất hoạt theo §3.1 và §7.2; phần kích hoạt thuộc packet B sau đối chứng riêng. |
+| `tham-quyen-xac-nhan-trust-mo-ho` | Kế thừa §1.2 | `[]` | `dong` | `null` | Diff sản phẩm không ghi `~/.claude.json`, không tự cấp hay xác nhận trust vận hành. |
+| `thiet-ke-chua-chot-truoc-dong-bang` | Kế thừa §1.2 | `[]` | `dong` | `null` | Thi công khớp 1–1 hợp đồng đóng băng §3–§6.2 của `wp1769-r2.md`, không thêm nhánh tự phát. |
+| `tran-adr-0069-chua-khai-trang-thai` | Kế thừa §1.2 | `[]` | `dong` | `null` | Chuỗi bản ghi Q5 `ma/1` → `ma/2` → `ma/3` → `ma/4` liên tục, UTC tăng ngặt, `kiem-verdict` đạt `rc=0` (4/5 vòng review mã trên trần Q2 = 5). |
+
+> **Lưu ý theo ADR-0060 M6**: Verdict này là kết luận `approve` của lượt review mã độc lập `ma/4` trên ứng viên H2 `b02581945ec0f2bf1ac6200e031e5d1d4c45320a`, **không** tuyên bố PR sẵn sàng merge. Trước khi bỏ draft / merge vẫn cần xác nhận đủ các điều kiện còn lại ngoài phạm vi đo offline của phiên này (`CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu xác nhận trực tuyến 4 mốc CI PR §10.2.2, run full_mutant_audit M9 trên đúng H2, lệnh kiem-merge, human audit và quyết định duyệt neo SHA M7 của chủ kho`).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1769",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "b02581945ec0f2bf1ac6200e031e5d1d4c45320a",
+  "luc": "2026-12-19T03:38:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "verdict gốc Antigravity review mã lượt 4 PR ducthangho/tra-luat#1784 (wp1769, lease wp1769-r2-g2-fable), phiên a5dd3bff-b1ff-42e4-b71b-0cd2b686e14f",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+KET_LUAN: approve

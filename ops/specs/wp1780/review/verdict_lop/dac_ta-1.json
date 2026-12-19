@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1780",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f525dca87a3d02ad07dd092ee5ed2eb6a59a77792951cc4050a6c5a4203737f4",
+  "luc": "2026-12-19T10:12:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 1e1ded73255a451ba0051a3057968163 / agy --output-format text / stdout SHA-256 d2e852ea8c5185d3ecb040a67cb12a10692fc9fb0e74d5e74bc0381bfe2d6026",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "W01",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "W02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "W03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P2"
+    },
+    {
+      "id": "W04",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P3"
+    },
+    {
+      "id": "W05",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "W01",
+        "W02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "W03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "W04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "W05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

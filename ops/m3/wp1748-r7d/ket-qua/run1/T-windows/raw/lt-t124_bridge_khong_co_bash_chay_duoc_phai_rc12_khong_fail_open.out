@@ -1,0 +1,5 @@
+moi truong: pid=2320 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: qua
+
+LAP t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open: 1/1 qua, 0 bo qua, 0 hong

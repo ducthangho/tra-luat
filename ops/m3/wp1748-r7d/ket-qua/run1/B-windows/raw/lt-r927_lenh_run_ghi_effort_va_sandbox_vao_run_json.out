@@ -1,0 +1,7 @@
+moi truong: pid=24992 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort: CHAN [15]: probe nang luc khong dat: spawn=DO
+ {'version': '1.6.2', 'run_id': '1c1dd0afb37b4bb6a1c117942c259781', 'short_id': '1c1dd0af', 'ten': '', 'le
+
+LAP r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: 0/1 qua, 0 bo qua, 1 hong

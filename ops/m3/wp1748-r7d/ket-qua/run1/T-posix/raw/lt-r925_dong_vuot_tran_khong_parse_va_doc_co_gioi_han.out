@@ -1,0 +1,5 @@
+moi truong: pid=234239 pgid=234239 sid=234239 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  lan 1/1: qua
+
+LAP r925_dong_vuot_tran_khong_parse_va_doc_co_gioi_han: 1/1 qua, 0 bo qua, 0 hong

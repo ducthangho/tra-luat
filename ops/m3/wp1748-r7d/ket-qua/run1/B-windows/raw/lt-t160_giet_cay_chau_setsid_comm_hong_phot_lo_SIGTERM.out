@@ -1,0 +1,6 @@
+moi truong: pid=26652 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM: bo qua: setsid/proc chi co tren Linux
+  lan 1/1: BO QUA
+
+LAP t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM: 0/1 qua, 1 bo qua, 0 hong

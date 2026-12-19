@@ -1,0 +1,194 @@
+{"ev": "tach_nhom", "pid": 24164, "t": "2026-12-19T10:28:08Z"}
+{"ev": "start", "argv": ["C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness\\controller.py", "--harness", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness", "--manifest-sha256", "1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea", "--b-repo", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\B", "--t-repo", "C:\\tl-win\\session_015
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T11:28:08Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T10:28:08Z", "first": true, "t": "2026-12-19T10:28:08Z"}
+{"ev": "token", "file": "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\token.txt", "exists": true, "sha256": "f5ea02db97d6d731fe763cbc92ec1dafeb264bcf7d6ea0f5d8703a71acad1cfd", "t": "2026-12-19T10:28:08Z"}
+{"ev": "hashes", "manifest": "1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea", "files": {"README.md": "5af2a20352565a75946bb08acbe135f896a0c0c01180e2e1eeaa0ba18e5ac8d7", "config.json": "767e821923f5b9f61150cd235c4a4fbcd63d6f9f112cda564e9267794c1c5271", "controller.py": "74f980465f3e8ae72ba353c45123b7ae9139bf3bbc244dde3542d62fb696803e", "fixture/ctrlc_vai.py": "f3eb384acaf4748ba45
+{"ev": "checkout", "key": "B", "repo": "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\B", "head": "93a53ff220234bb0d1636807483ebdb171c763f9", "parents": ["5b3aabed7af40d27b1ca5e2c4ee3d87ffb1c0527", "9e1e3cba6550caf0f14eb783b553a36cca4ab2c0"], "clean": true, "origin": "https://github.com/ducthangho/tra-luat.git", "t": "2026-12-19T10:28:09Z"}
+{"ev": "checkout", "key": "T", "repo": "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\T", "head": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd", "parents": ["93a53ff220234bb0d1636807483ebdb171c763f9"], "clean": true, "origin": "https://github.com/ducthangho/tra-luat.git", "t": "2026-12-19T10:28:10Z"}
+{"ev": "leg_start", "key": "B", "platform": "windows", "cmd": ["C:\\Program Files\\Python312\\python.exe", "-B", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness\\runner.py", "--harness", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness", "--repo", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\B", "--sha", "93a53ff220234bb0d1636807483ebdb17
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:29:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:30:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:31:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:32:11Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:33:11Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:34:12Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:35:12Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:36:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:37:13Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T11:38:10Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T10:38:10Z", "t": "2026-12-19T10:38:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:38:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:39:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:40:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:41:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:42:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:43:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:44:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:45:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:46:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:47:13Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T11:48:10Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T10:48:10Z", "t": "2026-12-19T10:48:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:48:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:49:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:50:13Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:51:14Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:52:15Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:53:15Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:54:15Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:55:15Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:56:16Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:57:16Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T11:58:10Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T10:58:10Z", "t": "2026-12-19T10:58:10Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:58:16Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T10:59:16Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:00:16Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:01:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:02:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:03:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:04:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:05:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:06:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:07:17Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:08:10Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:08:10Z", "t": "2026-12-19T11:08:12Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:08:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:09:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:10:17Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:11:18Z"}
+{"ev": "progress", "key": "B", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:12:18Z"}
+{"ev": "leg_end", "key": "B", "platform": "windows", "reap_rc": 0, "report": {"leftover_killed": 0, "platform": "windows", "rc": 0, "remaining_after_kill": 0, "seconds": 2677.375, "timed_out": false}, "t": "2026-12-19T11:12:47Z"}
+{"ev": "leg_start", "key": "B", "platform": "posix", "cmd": ["wsl.exe", "-d", "Ubuntu", "-u", "root", "--", "/usr/bin/python3", "-B", "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7d/harness/wsl_leg.py", "--src-harness", "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7d/harness", "--manifest-sha256", "1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea", "--sr
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:13:47Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:14:48Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:15:49Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:16:49Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:17:49Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:18:16Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:18:16Z", "t": "2026-12-19T11:18:17Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:18:49Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:19:50Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:20:50Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:21:50Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:22:50Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:23:50Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:24:51Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:25:52Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:26:52Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:27:52Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:28:17Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:28:17Z", "t": "2026-12-19T11:28:17Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:28:52Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:29:52Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:30:53Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:31:53Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:32:53Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:33:53Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:34:53Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:35:54Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:36:54Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:37:55Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:38:17Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:38:17Z", "t": "2026-12-19T11:38:17Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:38:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:39:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:40:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:41:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:42:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:43:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:44:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:45:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:46:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:47:55Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:48:17Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:48:17Z", "t": "2026-12-19T11:48:18Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:48:55Z"}
+{"ev": "progress", "key": "B", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T11:49:55Z"}
+{"ev": "leg_end", "key": "B", "platform": "posix", "reap_rc": 0, "report": {"leftover_killed": 2, "platform": "windows", "rc": 0, "remaining_after_kill": 0, "seconds": 2279.031, "timed_out": false}, "wsl_ps_rc": 0, "wsl_remaining": [], "t": "2026-12-19T11:50:47Z"}
+{"ev": "leg_start", "key": "T", "platform": "windows", "cmd": ["C:\\Program Files\\Python312\\python.exe", "-B", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness\\runner.py", "--harness", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness", "--repo", "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\T", "--sha", "f4b1b5aeb5fe2cd987b7d452775aaf9ff
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:51:47Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:52:47Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:53:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:54:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:55:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:56:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:57:48Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T12:58:18Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T11:58:18Z", "t": "2026-12-19T11:58:18Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:58:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T11:59:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:00:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:01:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:02:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:03:48Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:04:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:05:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:06:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:07:49Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:08:20Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:08:20Z", "t": "2026-12-19T12:08:20Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:08:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:09:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:10:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:11:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:12:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:13:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:14:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:15:49Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:16:50Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:17:50Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:18:20Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:18:20Z", "t": "2026-12-19T12:18:20Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:18:50Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:19:56Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:20:56Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:21:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:22:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:23:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:24:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:25:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:26:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:27:57Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:28:20Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:28:20Z", "t": "2026-12-19T12:28:20Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:28:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:29:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:30:57Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:31:59Z"}
+{"ev": "progress", "key": "T", "platform": "windows", "elapsed_leg": null, "t": "2026-12-19T12:32:59Z"}
+{"ev": "leg_end", "key": "T", "platform": "windows", "reap_rc": 0, "report": {"leftover_killed": 0, "platform": "windows", "rc": 0, "remaining_after_kill": 0, "seconds": 2569.89, "timed_out": false}, "t": "2026-12-19T12:33:37Z"}
+{"ev": "leg_start", "key": "T", "platform": "posix", "cmd": ["wsl.exe", "-d", "Ubuntu", "-u", "root", "--", "/usr/bin/python3", "-B", "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7d/harness/wsl_leg.py", "--src-harness", "/mnt/c/tl-win/session_015GtxrYExCsKSeTKZXdryuH/wp1748-m3-r7d/harness", "--manifest-sha256", "1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea", "--sr
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:34:37Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:35:37Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:36:37Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:37:37Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:38:21Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:38:21Z", "t": "2026-12-19T12:38:21Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:38:39Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:39:39Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:40:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:41:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:42:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:43:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:44:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:45:40Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:46:42Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:47:42Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:48:21Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:48:21Z", "t": "2026-12-19T12:48:22Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:48:42Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:49:43Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:50:43Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:51:43Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:52:43Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:53:43Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:54:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:55:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:56:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:57:44Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T13:58:22Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T12:58:22Z", "t": "2026-12-19T12:58:22Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:58:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T12:59:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:00:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:01:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:02:44Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:03:45Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:04:45Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:05:45Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:06:45Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:07:46Z"}
+{"ev": "lock_heartbeat", "line": "session_015GtxrYExCsKSeTKZXdryuH\t2026-12-19T10:24:12Z\t2026-12-19T14:08:22Z\twp1748 M3 suat -2 r7d (#1748, Mission #1642)\t2026-12-19T13:08:22Z", "t": "2026-12-19T13:08:22Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:08:46Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:09:46Z"}
+{"ev": "progress", "key": "T", "platform": "posix", "elapsed_leg": null, "t": "2026-12-19T13:10:46Z"}
+{"ev": "leg_end", "key": "T", "platform": "posix", "reap_rc": 0, "report": {"leftover_killed": 2, "platform": "windows", "rc": 0, "remaining_after_kill": 0, "seconds": 2233.844, "timed_out": false}, "wsl_ps_rc": 0, "wsl_remaining": [], "t": "2026-12-19T13:10:52Z"}
+{"ev": "table", "rc": 0, "stderr": "", "t": "2026-12-19T13:10:53Z"}
+{"ev": "windows_processes_after", "rc": 0, "remaining": ["27516\t\"C:\\Program Files\\Python312\\python.exe\" -u C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness\\controller.py --harness C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7d\\harness --manifest-sha256 1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea --b-repo C:\\tl-win\\session_015GtxrYExCs
+{"ev": "end", "rc": 0, "elapsed": 10004, "t": "2026-12-19T13:10:55Z"}

@@ -1,0 +1,10 @@
+moi truong: pid=21108 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r1547_choco_luon_khong_shim_het_tran: TinHieuChotCa: het tran sai: rc=1 GITHUB_PATH='' sleep=[] uoc
+cai_cong_cu: --- stdout trinh cai (rg) ---
+CHOCO-LUOT-2
+cai_cong_cu: --- het stdout ---
+cai_cong_cu: 'rg' cai loi
+
+LAP r1547_choco_luon_khong_shim_het_tran: 0/1 qua, 0 bo qua, 1 hong

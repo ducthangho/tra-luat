@@ -1,0 +1,6 @@
+moi truong: pid=22556 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1252_doi_to_tien_thu_muc_luot: bo qua: nen tu choi doi ten thu muc luot dang mo tep (do A10)
+  lan 1/1: BO QUA
+
+LAP r1252_doi_to_tien_thu_muc_luot: 0/1 qua, 1 bo qua, 0 hong

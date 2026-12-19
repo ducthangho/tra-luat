@@ -1,0 +1,6 @@
+moi truong: pid=236817 pgid=236817 sid=236817 truong_nhom=True chung_nhom_voi_cha=False job_control=? ns_pid=pid:[4026532215] init=systemd
+nhom tien trinh: khong can (da la truong nhom)
+  lan 1/1: HONG
+  HONG r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat: TinHieuChotCa: so dem phan bi bo sai: 10 1497
+
+LAP r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat: 0/1 qua, 0 bo qua, 1 hong

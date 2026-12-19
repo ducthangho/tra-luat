@@ -1,0 +1,5 @@
+moi truong: pid=5432 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: qua
+
+LAP r1078_hinh_dang_chon_python_bang_type_P: 1/1 qua, 0 bo qua, 0 hong

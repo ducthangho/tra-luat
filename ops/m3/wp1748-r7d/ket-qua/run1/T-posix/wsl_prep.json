@@ -1,0 +1,1 @@
+{"ev": "wsl_prep", "fstype": "ext4", "git_rc": [0, 0, 0, 0], "head": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd", "ok": true, "parents": ["93a53ff220234bb0d1636807483ebdb171c763f9"], "processes_with_work_path_after": [], "runner_rc": 0, "src_head": "f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd", "t0": 1797683622.3563457, "work": "/root/wp1748-m3/run1-T"}

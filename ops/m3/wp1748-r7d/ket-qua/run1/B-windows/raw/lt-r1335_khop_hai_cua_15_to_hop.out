@@ -1,0 +1,20 @@
+moi truong: pid=15648 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+    r1335 to hop --agent claude claude      provider=anthropic_claude claude_trust=True KHOP
+    r1335 to hop --agent claude codex       provider=anthropic_claude claude_trust=True KHOP
+    r1335 to hop --agent claude bash        provider=anthropic_claude claude_trust=True KHOP
+    r1335 to hop --agent claude claude.cmd  provider=anthropic_claude claude_trust=True KHOP
+    r1335 to hop --agent claude git         provider=anthropic_claude claude_trust=True KHOP
+    r1335 to hop --agent codex  claude      provider=openai_codex claude_trust=False KHOP
+    r1335 to hop --agent codex  codex       provider=openai_codex claude_trust=False KHOP
+    r1335 to hop --agent codex  bash        provider=openai_codex claude_trust=False KHOP
+    r1335 to hop --agent codex  claude.cmd  provider=openai_codex claude_trust=False KHOP
+    r1335 to hop --agent codex  git         provider=openai_codex claude_trust=False KHOP
+    r1335 to hop --agent khong  claude      provider=local_process claude_trust=False KHOP
+    r1335 to hop --agent khong  codex       provider=local_process claude_trust=False KHOP
+    r1335 to hop --agent khong  bash        provider=local_process claude_trust=False KHOP
+    r1335 to hop --agent khong  claude.cmd  provider=local_process claude_trust=False KHOP
+    r1335 to hop --agent khong  git         provider=local_process claude_trust=False KHOP
+  lan 1/1: qua
+
+LAP r1335_khop_hai_cua_15_to_hop: 1/1 qua, 0 bo qua, 0 hong

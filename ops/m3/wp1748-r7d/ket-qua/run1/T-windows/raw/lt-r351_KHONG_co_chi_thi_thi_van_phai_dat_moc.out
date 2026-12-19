@@ -1,0 +1,6 @@
+moi truong: pid=17728 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r351_KHONG_co_chi_thi_thi_van_phai_dat_moc: bo qua: khoi dat moc la shell POSIX
+  lan 1/1: BO QUA
+
+LAP r351_KHONG_co_chi_thi_thi_van_phai_dat_moc: 0/1 qua, 1 bo qua, 0 hong

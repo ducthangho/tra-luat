@@ -1,0 +1,6 @@
+moi truong: pid=27860 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc: bo qua tren Windows (can .exe rong)
+  lan 1/1: BO QUA
+
+LAP t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc: 0/1 qua, 1 bo qua, 0 hong

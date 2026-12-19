@@ -99,7 +99,7 @@ try {
 } catch {
   # Đo trên pwsh 7.4.6: thiếu khối này thì một lỗi trong try nhảy thẳng tới finally, nhả khoá, in XONG và thoát
   # rc=0 mà không chạy test nào. Lỗi phải hiện ra và rc khác 0.
-  Ghi-Tom ("LOI (lượt KHÔNG đạt): " + $_.Exception.Message + " @dong " + $_.InvocationInfo.ScriptLineNumber)
+  Ghi-Tom ("LOI (luot KHONG dat): " + $_.Exception.Message + " @dong " + $_.InvocationInfo.ScriptLineNumber)
   exit 5
 } finally {
   Clear-Content -LiteralPath $khoa

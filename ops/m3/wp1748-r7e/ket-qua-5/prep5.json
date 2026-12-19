@@ -1,0 +1,39 @@
+{
+ "bat_dau": "2026-12-19T19:53:26Z",
+ "cay_harness": {
+  "tep": 50,
+  "thua": [],
+  "thieu": [],
+  "lech": [],
+  "thu_muc_rong_thua": [],
+  "dat": true
+ },
+ "wsl": {
+  "rc": 0,
+  "out": {
+   "ls": [],
+   "run5B": false
+  },
+  "err": "",
+  "dat": true
+ },
+ "wsl_python": [
+  0,
+  "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  ""
+ ],
+ "B": {
+  "head": "93a53ff220234bb0d1636807483ebdb171c763f9",
+  "sach": true,
+  "dat": true
+ },
+ "run5_chua_co": true,
+ "run1_sums": {
+  "dat": true,
+  "n": 4603,
+  "lech": 0
+ },
+ "dat_tat_ca": true,
+ "ket_thuc": "2026-12-19T19:53:43Z",
+ "khoa_nha": true
+}

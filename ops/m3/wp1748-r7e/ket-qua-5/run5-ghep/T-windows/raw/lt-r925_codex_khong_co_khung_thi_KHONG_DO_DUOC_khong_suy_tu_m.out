@@ -1,0 +1,7 @@
+moi truong: pid=28268 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m: TinHieuChotCa: launcher rc=15: CHAN [15]: probe nang luc khong dat: spawn=DO
+
+
+LAP r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m: 0/1 qua, 0 bo qua, 1 hong

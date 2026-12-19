@@ -1,0 +1,7 @@
+moi truong: pid=18292 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r1547_choco_khong_shim_roi_thu_lai_duoc: TinHieuChotCa: choco thu lai khong cuu duoc: rc=0 GITHUB_PATH='/tmp/wp1748-m3-3/B/tmp/lt_psggdsi6/shim' sleep=[] cai_cong_cu: khong thu muc nao co 'rg' chay duoc
+cai_cong_cu: 
+
+LAP r1547_choco_khong_shim_roi_thu_lai_duoc: 0/1 qua, 0 bo qua, 1 hong

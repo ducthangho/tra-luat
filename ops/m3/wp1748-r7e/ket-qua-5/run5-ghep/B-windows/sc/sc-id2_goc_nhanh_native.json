@@ -1,0 +1,1 @@
+{"cause": "OSError", "extra": {}, "outcome": "skipped", "reason": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX", "step": "id2_goc_nhanh_native"}

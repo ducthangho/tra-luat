@@ -1,0 +1,15 @@
+Bạn là reviewer MÃ ĐỘC LẬP, CHỈ ĐỌC, cho packet DON-RAC-C (Issue #1793, Mission #1506) của kho tra-luat. Lượt review mã 1 (offline trước push, ADR-0060 M12).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-c1, đúng commit a97435bc7811ad22ce928bb2dd062a0d77f5ec4b. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-c1. Mọi tệp bạn viết đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-c1.
+Base c9f5168daaa380d7c7875fd7bbdac8aa9b15553e; diff: 'git diff c9f5168daaa380d7c7875fd7bbdac8aa9b15553e..HEAD'. Đặc tả r2 (đã duyệt): /tmp/claude-0/s/998420149264/scratchpad/qf/SPEC-C.md.
+PowerShell 7.4.6 có ở /tmp/claude-0/s/998420149264/scratchpad/pwsh/pwsh (thêm vào PATH để chạy ca l03).
+Áp ADR-0060 và ADR-0068: mỗi finding một class_slug ^[a-z0-9]+(-[a-z0-9]+)*$, quét cả lớp, luôn có bảng lớp; mức P0–P3; approve chỉ khi 0 P0, P1, P2 mở.
+
+BẮT BUỘC, mỗi mục kèm lệnh + output thật:
+A. 'PATH=/tmp/claude-0/s/998420149264/scratchpad/pwsh:$PATH HOME=<rỗng trong /tmp/claude-0/s/998420149264/scratchpad/out-c1> GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 python3 ops/don_rac_test.py' — bốn dòng tổng.
+B. Workflow .github/workflows/ops-don-rac-lich.yml: (1) chứng minh bằng chạy thật thân bước 'dọn nhánh và PR' (trích từ YAML) rằng mọi tổ hợp sự kiện/biến/input ngoài hai đường làm thật đều chạy khô; (2) tìm mọi đường token có thể lọt vào biên nhận JSON, log hay artifact; (3) quyền tối thiểu; (4) actionlint.
+C. H9 chỉ mục D5.8 (ops/don_rac.py chi_muc_url, _tien_to_url): tìm phản ví dụ nơi tập tiền tố KHÁC dò chuỗi con (tên nhánh có ký tự lạ, URL sát NUL, nhiều /blob/ liền nhau, token dài); xét ngữ nghĩa khi dựng chỉ mục lỗi giữa chừng (phải không xoá gì); xét phân trang gh_trang với issues?state=all (có trả PR không, có bỏ trang nào không).
+D. H4 --toi-da: chạy khô có xét đủ mọi nhánh không; làm thật có thể xoá quá N không; thứ tự cũ nhất trước có đúng khi trùng ngày.
+E. Script ops/don_rac_lich_windows.ps1: chạy bằng pwsh chế độ in với đường dẫn có dấu cách và ký tự Việt; kiểm ba bẫy PowerShell trong CLAUDE.md; -Go trên Linux phải dừng.
+F. Đối chiếu đặc tả §3–§5: write set đúng 4 tệp; N1–N7.
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-c1/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; findings (id F01…, class_slug, mức, tệp:dòng, mô tả, bằng chứng, đề xuất); 'Phép đo đã chạy'. Tiếng Việt.
+RÀNG BUỘC ĐẦU RA: sau khi ghi /tmp/claude-0/s/998420149264/scratchpad/out-c1/VERDICT.md, thông điệp cuối KẾT THÚC bằng đúng một dòng 'KET_LUAN: approve' hoặc 'KET_LUAN: request_changes', không in gì sau.

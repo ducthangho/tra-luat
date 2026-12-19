@@ -1,0 +1,74 @@
+{
+  "version": "1.6.2",
+  "run_id": "1bd3a67cb22741838ffaa3f26a5a2cde",
+  "short_id": "1bd3a67c",
+  "ten": "wp1793-ma-luot1",
+  "lenh": {
+    "chuong_trinh": "python3",
+    "so_doi_so": 18,
+    "van_tay": "0a44e38cc3a412e3"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-19T10:42:39.465253+00:00",
+  "ket_thuc_utc": "2026-12-19T10:49:04.291581+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 7052,
+  "khoa_danh_tinh": "linux:326832",
+  "workspace": "/tmp/claude-0/s/998420149264/scratchpad/review-c1",
+  "head": "a97435bc7811ad22ce928bb2dd062a0d77f5ec4b",
+  "ref": "HEAD",
+  "remotes": [],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "ba916fc7186ae397d4f59fd995ce10f87cac6e74ec868708cc85186fda864034",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "local_process",
+  "execution_surface": "subprocess",
+  "transport": "machine",
+  "transport_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+  "thuc_thi_duong_dan": "/usr/local/bin/python3.13",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "checkpoint_sha256": "7b7fff1fb24dfe2845d853384777ac9169cc8206e00edd18bdbcee6d523a0525",
+  "prompt_ban_chup": "/tmp/claude-0/s/998420149264/scratchpad/runs/1bd3a67c/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.004,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 384.826,
+  "log_bam_luc_utc": "2026-12-19T10:49:04.295789+00:00",
+  "stdout_byte": 710,
+  "stdout_sha256": "daf1da2506cc17c51f19ab665ed9f58ff58c56697f4db1a43c9b8bb6735af834",
+  "stderr_byte": 124,
+  "stderr_sha256": "88c68d15496c0f042ba2490b47739e893eb859f51a5e21124c0d4171c21efbf6"
+}

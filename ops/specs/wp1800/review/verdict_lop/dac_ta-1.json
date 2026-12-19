@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1800",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "888796b5f3823541cd5506d581250ba3210dcdba1c0e15c29a81879139fd20af",
+  "luc": "2026-12-19T18:14:26Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch bde8cb175cda4c4397f87203dbeeda53 / agy --output-format text / stdout SHA-256 bac31912faacab653b3cc8de771931efa36ffaf1bf47aeb83ab7aea572c10b6a",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "V01",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "V01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

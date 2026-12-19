@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1780",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "81004a72c3cb9e9a90b837e7471ea49b81e559a37e48d416bcbc6e2e141e79dc",
+  "luc": "2026-12-19T10:43:42Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch dcf9d48141584c6dac5481ea0498a977 / agy --output-format text / stdout SHA-256 eb2d1a61dab1743d21a907825101d533c41d6a3f71efd444d43b583874545c6a",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "W05",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P3"
+    },
+    {
+      "id": "W06",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "W06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "W05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "W01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo 13/13 hàng bảng đối chứng ngoài lượt trên Git 2.43.0 với _env_rong trong /tmp: GIT_DIR/GIT_COMMON_DIR/GIT_WORK_TREE đổi đúng khóa setup sang R′ trên cả for-each-ref và symbolic-ref; GIT_NAMESPACE vô hiệu (out_same=True, setup_same=True); 4 thư mục refs/refs/heads/refs/remotes/refs/remotes/origin hiện ref đánh dấu; ref lá thấy OID q; origin/HEAD in refs/remotes/origin/stale; packed-refs sau pack-refs --all hiện ref đánh dấu; symlink config/commondir/gitfile/core.worktree đổi đúng khóa setup; include.path và includeIf hiện R′/.git/config trong git -C R config --list --show-origin; mọi bẫy đĩa/config bị chặn 12 trước lệnh (0 trace)."
+    },
+    {
+      "finding_id_truoc": "W02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mô phỏng đủ ma trận đột biến m1–m10 và m1+m2 trên bản sao /tmp: 6×2 ca âm .setup.txt giết m2 đứng riêng (12/12 lọt rc=0) và m8 (6/6 canh lọt rc=0); ca đường tương đương cha_lk/R (lstat bằng nhau, chuỗi khác, Git ghi cwd/worktree đường thật) giết m9 trên Linux (m9 trả 12 thay vì 0); bẫy sau lệnh local cuối N.canh.1 giết m7 (lọt rc=0, bước (1,2,1,4)); m1+m2 bị kiểm setup độc lập của T bác trên cả 3 biến môi trường; bước 1 chốt thứ tự (a)→(b)→(c) và bước 3 kiểm os.lstat(cwd)==goc cùng bác (null)."
+    },
+    {
+      "finding_id_truoc": "W03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm máy trên ops/specs/wp1780-r2.md: 4/4 nguyên văn wp1751 r3 khớp từng byte; đoạn cắt vế E3-1 L45 áp cho cả ba đoạn nguyên văn; §3.2 acceptance_criteria đã có cắt vế E3-1 (comment 7864967611), vế TC8, E3-2 và m1–m10; 0 chỗ gọi sai wp1779 là đã land (chỉ còn L197 trong bảng đối chiếu); Phân giao đối xứng đủ A3-2a2/A3-2c/A3-2a1/A3-2b; dự toán thống nhất đơn vị dòng thêm (99+370=469, ×1,25=586≤600); size_exception_sha256 khớp SHA-256 khối YAML kể cả \\n cuối (45bdab93…)."
+    },
+    {
+      "finding_id_truoc": "W04",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Quét AST và regex L97 trên base 268aa11a dòng 15780–16950 cho đúng 19 dòng trúng và 19/19 đều có mặt trong bảng di trú đúng số dòng; mô phỏng prototype L (+100/-5) trên /tmp xác nhận đúng 3 điểm gãy (t271 L16097, t274 L16311, t278 L16494–16495), sau di trú (gồm ca thay thế git N.canh.0 rc=1 và lược đồ dinh_danh_R đọc bằng ghim.get) cả 10/10 ca t270–t279, t258 (3 subprocess.*, 0 vi phạm) và _kiem_a_wp1758() đều rc=0."
+    },
+    {
+      "finding_id_truoc": "W05",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 đã bổ sung .as_posix() cho include.path/includeIf (L91, L150) và yêu cầu dựng ít nhất một bẫy junction tường minh bằng _winapi.CreateJunction(dich_that, duong_junction) trên mọi máy Windows (L150, land_obligations[1]). Tuy nhiên L150 chưa chốt vị trí junction tường minh phải nằm ở thư mục con không được ghim (dev, inode) trong dinh_danh_R (refs/heads, refs/remotes hoặc refs/remotes/origin): mô phỏng giả lập junction (attr=0x410, S_ISLNK=False, S_ISDIR=True) chứng minh nếu chỉ đặt junction ở refs (mục đầu bảng L84), đột biến m5 bỏ & 0x400 vẫn bị ghim dinh_danh_R.refs chặn rc=12, còn đặt ở refs/heads thì m5 lọt rc=0."
+    }
+  ]
+}

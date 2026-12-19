@@ -1,0 +1,6 @@
+moi truong: pid=23396 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path: BO QUA shell POSIX
+  lan 1/1: BO QUA
+
+LAP r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path: 0/1 qua, 1 bo qua, 0 hong

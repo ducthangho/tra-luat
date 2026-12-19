@@ -1,0 +1,6 @@
+moi truong: pid=15632 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC: BO QUA shell POSIX
+  lan 1/1: BO QUA
+
+LAP r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC: 0/1 qua, 1 bo qua, 0 hong

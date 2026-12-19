@@ -1,0 +1,5 @@
+moi truong: pid=4700 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: qua
+
+LAP t85_do_codex_khong_duoc_fail_open_khi_dong_dau_la_canh_bao: 1/1 qua, 0 bo qua, 0 hong

@@ -1,0 +1,38 @@
+{
+ "bat_dau": "2026-12-19T19:03:57Z",
+ "xoa_run1_T": [
+  0,
+  "mtime 2026-12-19T17:39:29Z\nDA XOA /root/wp1748-m3/run1-T []",
+  ""
+ ],
+ "wsl_ls": [
+  0,
+  "",
+  ""
+ ],
+ "wsl_sach": true,
+ "wsl_python": [
+  0,
+  "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  ""
+ ],
+ "B": {
+  "head": "93a53ff220234bb0d1636807483ebdb171c763f9",
+  "sach": true,
+  "dat": true
+ },
+ "run4_chua_co": true,
+ "run1_sums": {
+  "dat": true,
+  "n": 4603,
+  "lech": 0
+ },
+ "harness_manifest": {
+  "dat": true,
+  "n": 49,
+  "lech": 0
+ },
+ "dat_tat_ca": true,
+ "ket_thuc": "2026-12-19T19:04:37Z",
+ "khoa_nha": true
+}

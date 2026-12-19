@@ -1,0 +1,5 @@
+moi truong: pid=25492 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: qua
+
+LAP t120_subprocess_decoding_chong_loi_charmap_tren_windows: 1/1 qua, 0 bo qua, 0 hong

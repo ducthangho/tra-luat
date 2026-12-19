@@ -1,0 +1,6 @@
+moi truong: pid=7172 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1479_thu_tu_sleep_update_va_ten_kenh: BO QUA shell POSIX
+  lan 1/1: BO QUA
+
+LAP r1479_thu_tu_sleep_update_va_ten_kenh: 0/1 qua, 1 bo qua, 0 hong

@@ -1,0 +1,6 @@
+moi truong: pid=25932 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t55_doctor_nhan_python_khong_can_ten_python3: bo qua tren Windows (can shim khong duoi .exe)
+  lan 1/1: BO QUA
+
+LAP t55_doctor_nhan_python_khong_can_ten_python3: 0/1 qua, 1 bo qua, 0 hong

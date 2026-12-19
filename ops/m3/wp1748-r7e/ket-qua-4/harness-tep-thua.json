@@ -1,0 +1,33 @@
+{
+ "path": "C:\\tl-win\\session_015GtxrYExCsKSeTKZXdryuH\\wp1748-m3-r7e\\harness\\__pycache__\\runner.cpython-312.pyc",
+ "size": 29033,
+ "sha256": "90c4f33eec32702e1bf021a8fb618e3995160a15f8ae6182608cafd15ade3483",
+ "ctime_utc": "2026-12-19T18:45:02Z",
+ "mtime_utc": "2026-12-19T18:45:02Z",
+ "harness_listing": [
+  "MANIFEST.sha256",
+  "README.md",
+  "__pycache__",
+  "config.json",
+  "controller.py",
+  "fixture",
+  "ids",
+  "ids_gen.py",
+  "pl_group.py",
+  "probe_acl.py",
+  "r6_table.tsv",
+  "reap.py",
+  "runner.py",
+  "scen.py",
+  "selftest.py",
+  "skip",
+  "skip_build.py",
+  "skip_c.py",
+  "skip_gen.py",
+  "table.py",
+  "wheels",
+  "wheels_check.py",
+  "wsl_leg.py"
+ ],
+ "ghi_chu": "tep thua trong harness, khong co trong MANIFEST.sha256; wsl_leg tu choi (harness_extra_files)"
+}

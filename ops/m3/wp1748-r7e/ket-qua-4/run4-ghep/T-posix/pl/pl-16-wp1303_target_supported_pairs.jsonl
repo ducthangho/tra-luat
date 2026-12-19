@@ -1,0 +1,4 @@
+{"ev": "group", "group": 16, "n": 1, "not_in_registry": []}
+{"ev": "start", "id": "wp1303_target_supported_pairs"}
+{"cause": null, "ev": "result", "id": "wp1303_target_supported_pairs", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "group_done"}

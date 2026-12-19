@@ -1,0 +1,64 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index e996c1be..a416d473 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3524,7 +3524,9 @@ def _spec_merge(root, h, path, lease):
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
+-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
++        # wp1619 (bằng chứng: Issue #1619 — gỡ chốt kiểu `packet_id` ở trên làm `re.fullmatch(int)` SẬP TypeError
++        # thay vì từ chối/nhận, đột biến r1187_spec_packet_type thành TÍN DỤNG GIẢ) — fix: alias chỉ xét khi là `str`.
++        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
+             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
+             alias = lease[key].upper()
+             heading_values = [lease[key] if value == alias else value for value in heading_values]
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c5c53441..360f9815 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10920,6 +10920,44 @@ MUTANTS.update({
+ })
+ 
+ 
++# wp1619 (Issue #1619): gỡ chốt kiểu `packet_id` của `_spec_merge` phải ra kết cục NGỮ NGHĨA, không SẬP. Trên
++# WP1500 dòng alias `re.fullmatch(..., lease[key])` sập TypeError với `packet_id: 42` nên đột biến
++# `r1187_spec_packet_type` chỉ chết vì CLI sập ⇒ TÍN DỤNG GIẢ, đỏ hằng đêm 11 lượt không ai nhìn. Ca này đưa phép đo
++# "chốt kiểu là hàng rào duy nhất, gỡ nó thì `_spec_merge` NHẬN (str(42) == "42") chứ không sập" vào cổng bắt buộc.
++# KHÔNG bọc `except` đổi kiểu: TypeError (hay bất kỳ ngoại lệ nào) đi thẳng ra `chay_suite` ⇒ ĐỎ đúng lý do.
++def _go_chot_kieu_khong_sap1619(c):
++    anchor, replacement, _ = MUTANTS["r1187_spec_packet_type"]   # tra từ chính bảng, không chép lại
++    source = c.script.read_text(encoding="utf-8")
++    assert source.count(anchor) == 1, ("neo r1187_spec_packet_type phải xuất hiện đúng 1 lần", source.count(anchor))
++    dev = c.tmp / "wp1619-go-chot"; dev.mkdir(parents=True, exist_ok=True)
++    nonce = hashlib.sha256(f"{c.tmp}|{time.time_ns()}".encode()).hexdigest()[:12]
++    copy = dev / f"pl1619_{nonce}.py"   # tên riêng: chống va chạm .pyc (lớp tên tệp)
++    copy.write_text(source.replace(anchor, replacement, 1), encoding="utf-8", newline="\n")
++    (dev / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
++    cache = dev / "__pycache__"
++    if cache.exists():   # lớp 1: xoá .pyc cũ
++        for f in cache.iterdir(): f.unlink()
++    saved_bytecode = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True   # lớp 2: tắt ghi bytecode
++    importlib.invalidate_caches()    # lớp 3
++    try:
++        m, w, a, lease, ctx, *_ = _setup1187(Ctx(copy, c.tmp), "spec", lambda x: _packet_type1187(x, "spec", 42))
++    finally:
++        sys.dont_write_bytecode = saved_bytecode
++    assert not list(dev.glob("__pycache__/*")), "đã ghi .pyc — chốt chống va chạm hỏng"
++    assert Path(m.__file__).resolve() == copy.resolve(), "nạp nhầm module, không phải bản sao đột biến"
++    assert anchor not in copy.read_text(encoding="utf-8"), "bản sao vẫn còn chốt kiểu"
++    assert lease["packet_id"] == 42
++    actual = m._spec_merge(w, a.head, "ops/specs/X.md", lease)
++    assert actual == ctx["spec"] == b"packet_id: 42\nrevision: 1\n", "gỡ chốt kiểu: _spec_merge phải NHẬN đúng bytes đặc tả"
++
++
++CASES.append(("r1619_go_chot_kieu_khong_sap", _go_chot_kieu_khong_sap1619))
++MUTANTS.update({
++    "r1619_alias_bo_kieu": ('type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key])', 're.fullmatch(r"wp[0-9]+", lease[key])', ["r1619_go_chot_kieu_khong_sap"]),
++})
++
++
+ def _ref_form1187(x, kind):
+     branch, oid = x["ls"]["spec_ref"].split("@")
+     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

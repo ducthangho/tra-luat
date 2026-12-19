@@ -1,0 +1,197 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "PROVIDER-DEEPSEEK-NHAN-DIEN",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "db6826a838b8f8fd614b7a11cc92f054a0dd4cade6848466fa43525d8fd676e4",
+ "luc": "2026-12-18T16:40:57Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/PROVIDER-DEEPSEEK-NHAN-DIEN/review/dac_ta-2-antigravity/VERDICT.md (launcher run 28fa11ba)",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "S01",
+   "class_slug": "loi-phep-do-thanh-dat",
+   "muc": "P3"
+  },
+  {
+   "id": "S02",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "muc": "P1"
+  },
+  {
+   "id": "S03",
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "muc": "P3"
+  },
+  {
+   "id": "S04",
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "muc": "P2"
+  },
+  {
+   "id": "S05",
+   "class_slug": "bang-chung-kiem-trong",
+   "muc": "P3"
+  },
+  {
+   "id": "S06",
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "muc": "P2"
+  },
+  {
+   "id": "S07",
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "muc": "P3"
+  },
+  {
+   "id": "S09",
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "muc": "P3"
+  },
+  {
+   "id": "S10",
+   "class_slug": "chot-url-ho-khac-biet-bo-phan-tich",
+   "muc": "P1"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "loi-phep-do-thanh-dat",
+   "finding_ids": [
+    "S01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "finding_ids": [
+    "S02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "finding_ids": [
+    "S03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "finding_ids": [
+    "S04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "bang-chung-kiem-trong",
+   "finding_ids": [
+    "S05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "finding_ids": [
+    "S06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "finding_ids": [
+    "S07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "tran-kich-thuoc-va-co-che-cat-khong-kha-thi",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "finding_ids": [
+    "S09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "chot-url-ho-khac-biet-bo-phan-tich",
+   "finding_ids": [
+    "S10"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "S01",
+   "class_slug": "loi-phep-do-thanh-dat",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 chủ kho (issuecomment-7846419670) bỏ hẳn --agent deepseek, cach_ly.sh kiem-trong và A10/A13 (SPEC.md §0, §6), chuyển sang ADR riêng về cách ly; theo PROTOCOL §8.3 chuyển ngoài scope không tính là vá, giữ slug và hạ P3."
+  },
+  {
+   "finding_id_truoc": "S02",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "r2 vẫn còn 7 biểu hiện trong §7.2 và A1-A7: A1/A2 dùng lệnh claude cho cả --agent claude (ten=='claude' lọt, lặp S02.5); A1 thiếu ca làm urlsplit ném ValueError và các ca S10; thiếu đuôi shim Windows và tính chạy được trên Windows; A1 chưa chứng minh không chạy _probe_spawn; A4 thiếu kiểm con chạy và tách đột biến; A6 thiếu điều kiện đỏ L3 dù r1335_*/r1499_* sẽ đỏ nếu không pop ANTHROPIC_BASE_URL; A7 lệch cơ chế DOT_BIEN (chỉ đột biến launcher.py) và thiếu đột biến vế âm."
+  },
+  {
+   "finding_id_truoc": "S03",
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ --agent deepseek và _probe_cach_ly; SPEC.md §6 giữ nguyên hành vi nền launcher.py:2679,2691-2696 (riêng lượt claude bị chặn ở dòng 2685 không tới dòng 2692); theo PROTOCOL §8.3 giữ slug và hạ P3 chờ ADR DeepSeek riêng."
+  },
+  {
+   "finding_id_truoc": "S04",
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "Đã vá 3 lỗi P1 (ADR-0055 fail-closed, Không chạm E4 sau khi bỏ A10, tách model_family: gemini theo ADR-0050), nhưng còn 3 điểm: §10 dòng 140 sai căn cứ ADR-0067 QĐ2 và thiếu mã E theo L7 (cả §9 dòng 130); §9 dòng 132 thiếu đủ cột cuối E2 và các cửa E2 bảng chuyển tiếp; §9 dòng 128-129 giả định đầu ra agy có model đo máy trái launcher.py:2810 và lượt 1 KHONG_DO_DUOC trong khi ops/bien_nhan_v2.py:767-793 chặn cross_approved với khong_do_duoc."
+  },
+  {
+   "finding_id_truoc": "S05",
+   "class_slug": "bang-chung-kiem-trong",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ _probe_cach_ly, cach_ly.sh và A11 (SPEC.md §0, §6), chuyển sang ADR riêng về cách ly; theo PROTOCOL §8.3 không tính là vá, giữ slug và hạ P3."
+  },
+  {
+   "finding_id_truoc": "S06",
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "Bốn mục về deepseek/cach_ly.sh mất đối tượng (launcher.py:248,254-255,6325 và GOI_AGENT_DA_NEN.md:475,488 khớp 3 giá trị), nhưng phạm vi r2 vẫn có 2 chỗ lệch: §7.1c (có dấu 'không đọc được host', 2 lối ra) lệch A3 (không dấu 'khong doc duoc host', bỏ sót lối ra gỡ/sửa biến và thông báo lỗi cấu trúc URL S10); §7.3 đòi 5 ý nhưng A7 chỉ kiểm 3 từ khoá và 'không đọc settings'."
+  },
+  {
+   "finding_id_truoc": "S07",
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "Thu hẹp E3 bỏ tệp .sh nên r2 không thêm mục DOT_BIEN_HOOK; tự kiểm cay-kho/.claude/dev/launcher_test.py:19158-19197 xác nhận nhánh DOT_BIEN_HOOK vẫn thiếu bước kiểm neutral. Theo PROTOCOL §8.3 giữ slug và hạ P3."
+  },
+  {
+   "finding_id_truoc": "S08",
+   "class_slug": "tran-kich-thuoc-va-co-che-cat-khong-kha-thi",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "SPEC.md §5 thu gọn còn 3 tệp (.claude/dev/launcher.py, .claude/dev/launcher_test.py, docs/GOI_AGENT_DA_NEN.md), ước 120-200 dòng thêm (nằm gọn trong trần ADR-0053 6 tệp / 450 dòng thêm kể cả sau khi vá S10/S02), bỏ nhãn sai M6 và bỏ cơ chế cắt tài liệu bất khả thi."
+  },
+  {
+   "finding_id_truoc": "S09",
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "Đã sửa chuẩn §3.1 và bỏ A7 cũ, nhưng r2 sinh 3 điểm mô tả sai mới: §0 dòng 22 ghi '2 tệp' mâu thuẫn §5 dòng 59-65 ('Ba tệp'); §3.3 dòng 46 ghi mốc đo mờ 'Đo 16:3xZ' trái L5 và muộn hơn mtime tệp SPEC.md (16:25:47Z); §11 dòng 154-156 gọi dot-bien-shell-do-vi-thieu-tep là 'lớp mới của lượt 1' dù nguồn từ #1770 L2 F08."
+  }
+ ]
+}

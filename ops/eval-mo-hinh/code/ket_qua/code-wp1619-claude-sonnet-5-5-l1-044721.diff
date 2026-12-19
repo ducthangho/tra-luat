@@ -1,0 +1,51 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index e996c1be..e6a67e24 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3524,7 +3524,8 @@ def _spec_merge(root, h, path, lease):
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
+-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
++        # v1619 (#1619: packet_id sai kiểu làm CLI sập ở re.fullmatch khi chốt kiểu vắng) — fix: chỉ xét alias khi là str.
++        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
+             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
+             alias = lease[key].upper()
+             heading_values = [lease[key] if value == alias else value for value in heading_values]
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c5c53441..04eb0ad9 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10920,6 +10920,32 @@ MUTANTS.update({
+ })
+ 
+ 
++# wp1619: gỡ chốt kiểu 3498 thì _spec_merge phải NHẬN (không sập TypeError ở dòng alias WP1500).
++def _r1619_go_chot_kieu_khong_sap(c):
++    from types import SimpleNamespace
++    tim, thay, _ = MUTANTS["r1187_spec_packet_type"]
++    src = Path(c.script).read_text(encoding="utf-8")
++    assert src.count(tim) == 1, "neo r1187_spec_packet_type phải xuất hiện đúng 1 lần"
++    d = Path(tempfile.mkdtemp(prefix="r1619-", dir=c.tmp))
++    cp = d / "packet_loop_r1619.py"
++    cp.write_text(src.replace(tim, thay, 1), encoding="utf-8", newline="\n")
++    for pyc in d.rglob("*.pyc"): pyc.unlink()
++    old = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True
++    try:
++        importlib.invalidate_caches()
++        m, w, a, ls, ctx, spec, _audit = _setup1187(SimpleNamespace(script=cp, tmp=c.tmp), "spec", lambda x: _packet_type1187(x, "spec", 42))
++        actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)  # không bọc except: TypeError đi thẳng ra chay_suite
++    finally:
++        sys.dont_write_bytecode = old
++    assert actual == spec, "chốt kiểu vắng: _spec_merge phải nhận đúng bytes đặc tả"
++    assert not list(d.rglob("*.pyc")), "bản sao tạm không được để lại .pyc"
++
++
++CASES.append(("r1619_go_chot_kieu_khong_sap", _r1619_go_chot_kieu_khong_sap))
++MUTANTS["r1619_alias_bo_kieu"] = ('key == "packet_id" and type(lease[key]) is str and re.fullmatch(', 'key == "packet_id" and re.fullmatch(', ["r1619_go_chot_kieu_khong_sap"])
++
++
+ def _ref_form1187(x, kind):
+     branch, oid = x["ls"]["spec_ref"].split("@")
+     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

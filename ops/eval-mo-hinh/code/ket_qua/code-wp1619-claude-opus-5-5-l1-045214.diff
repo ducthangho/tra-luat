@@ -1,0 +1,55 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index e996c1be..e9765c00 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3524,7 +3524,9 @@ def _spec_merge(root, h, path, lease):
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
+-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
++        # v1.36.71 (#1619: gỡ chốt kiểu ở trên thì `re.fullmatch` ném TypeError với packet_id=42, CLI sập
++        # thay vì so; đột biến r1187_spec_packet_type thành tín dụng giả) — fix: alias chỉ xét packet_id kiểu str.
++        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
+             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
+             alias = lease[key].upper()
+             heading_values = [lease[key] if value == alias else value for value in heading_values]
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c5c53441..1fa0cf6d 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10920,6 +10920,35 @@ MUTANTS.update({
+ })
+ 
+ 
++# #1619: chốt kiểu packet_id của `_spec_merge` là hàng rào DUY NHẤT; gỡ nó thì phải NHẬN (không sập) — để đột biến
++# r1187_spec_packet_type chết đúng lý do. Ca thường (cổng bắt buộc), không chỉ hằng đêm. KHÔNG bọc `except`: mọi
++# ngoại lệ (TypeError của dòng alias WP1500) đi thẳng ra `chay_suite` là ĐỎ đúng lý do, không có `CliSapDo`.
++def _r1619_go_chot_kieu_khong_sap(c):
++    import shutil
++    cu, moi, _ = MUTANTS["r1187_spec_packet_type"]
++    nguon = c.script.read_text(encoding="utf-8")
++    assert nguon.count(cu) == 1, "r1619: neo r1187_spec_packet_type không còn duy nhất"
++    d = c.tmp / "r1619-go-chot"
++    shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
++    ban = d / "packet_loop_r1619.py"
++    ban.write_text(nguon.replace(cu, moi, 1), encoding="utf-8", newline="\n")
++    (d / "launcher.py").write_bytes((c.script.parent / "launcher.py").read_bytes())
++    cu_bc = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True   # ba lớp bịt .pyc: thư mục/tên riêng sạch · tắt ghi bytecode · invalidate_caches
++    try:
++        importlib.invalidate_caches()
++        m, w, a, ls, ctx, spec, _ = _setup1187(Ctx(ban, d), "spec", lambda x: _packet_type1187(x, "spec", 42))
++    finally:
++        sys.dont_write_bytecode = cu_bc
++    assert not any(p.name.startswith("packet_loop_r1619") for p in d.rglob("*.pyc")), "r1619: nạp bản sao để lại .pyc"
++    assert m.__file__ == str(ban) and type(ls["packet_id"]) is int, "r1619: không đo đúng bản sao/fixture"
++    assert m._spec_merge(w, a.head, "ops/specs/X.md", ls) == spec, "r1619: gỡ chốt kiểu mà không trả đúng bytes đặc tả"
++
++
++CASES.append(("r1619_go_chot_kieu_khong_sap", _r1619_go_chot_kieu_khong_sap))
++MUTANTS["r1619_alias_bo_kieu"] = ('if key == "packet_id" and type(lease[key]) is str and re.fullmatch(', 'if key == "packet_id" and re.fullmatch(', ["r1619_go_chot_kieu_khong_sap"])
++
++
+ def _ref_form1187(x, kind):
+     branch, oid = x["ls"]["spec_ref"].split("@")
+     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

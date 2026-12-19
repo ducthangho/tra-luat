@@ -1,0 +1,82 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..2cf2e473 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3442,6 +3442,14 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
++        if key == "packet_id":
++            lease_packet = lease.get("packet_id")
++            headings = [
++                ("wp" + p[2:] if re.fullmatch(r"WP[0-9]+", p)
++                              and isinstance(lease_packet, str) and re.fullmatch(r"wp[0-9]+", lease_packet)
++                              and p[2:] == lease_packet[2:] else p, r)
++                for p, r in headings
++            ]
+         values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..0b3a613b 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9907,6 +9907,58 @@ MUTANTS["r1187_read_fenced_example"] = ('visible, errors = _che_khong_render(spe
+ MUTANTS["r1187_drop_yaml_duplicates"] = ('None in khoa or len(set(khoa)) != len(khoa)', 'None in khoa', ["r1187_duplicate"])
+ CASES += [("r1187_event_pr", _ca1187("human", lambda x: x["run"].update(event="pull_request"), False)), ("r1187_event_pr_target", _ca1187("human", lambda x: x["run"].update(event="pull_request_target"), False))]
+ 
++
++# #1500: K1 accepts uppercase WP heading alias only against lowercase wp lease.
++def _title1500(x, spec, packet=None):
++    if packet is not None:
++        x["ls"]["packet_id"] = packet
++    _format1187(x, spec.encode("utf-8") if isinstance(spec, str) else spec)
++
++
++def _ca1500(spec, packet=None, red=True):
++    return _ca1187("spec", lambda x: _title1500(x, spec, packet), red)
++
++
++CASES += [
++    ("r1500_title_upper_h1_lower_lease", _ca1500("# WP1187 r1 - frozen spec\n", red=False)),
++    ("r1500_title_upper_h1_explicit", _ca1500("# WP1187 r1 - frozen spec\npacket_id: wp1187\nrevision: 1\n", red=False)),
++    ("r1500_title_upper_h1_inline", _ca1500("# WP1187 r1 - frozen spec\n- packet_id: wp1187; revision: 1;\n", red=False)),
++    ("r1500_title_upper_both", _ca1500("# WP1187 r1 - frozen spec\n", packet="WP1187", red=False)),
++    ("r1500_title_lower_verbatim", _ca1500("# wp1187 r1 - frozen spec\n", red=False)),
++    ("r1500_title_digit_mismatch", _ca1500("# WP1188 r1 - frozen spec\n")),
++    ("r1500_title_leading_zero_added", _ca1500("# WP01187 r1 - frozen spec\n")),
++    ("r1500_title_leading_zero_removed", _ca1500("# WP1187 r1 - frozen spec\n", packet="wp01187")),
++    ("r1500_title_mixed_prefix_Wp", _ca1500("# Wp1187 r1 - frozen spec\n")),
++    ("r1500_title_mixed_prefix_wP", _ca1500("# wP1187 r1 - frozen spec\n")),
++    ("r1500_title_nonwp_case", _ca1500("# ABC1187 r1 - frozen spec\n", packet="abc1187")),
++    ("r1500_title_wp_prefix_shape", _ca1500("# WP-1187 r1 - frozen spec\n")),
++    ("r1500_title_explicit_upper", _ca1500("# WP1187 r1 - frozen spec\npacket_id: WP1187\nrevision: 1\n")),
++    ("r1500_title_explicit_inline_upper", _ca1500("# WP1187 r1 - frozen spec\n- packet_id: WP1187; revision: 1;\n")),
++    ("r1500_title_explicit_other", _ca1500("# WP1187 r1 - frozen spec\npacket_id: wp9999\nrevision: 1\n")),
++    ("r1500_title_revision_conflict", _ca1500("# WP1187 r2 - frozen spec\n")),
++    ("r1500_title_bad_grammar", _ca1500("# WP1187 r1 -\n")),
++    ("r1500_human_audit_identity_upper", _ca1187("human", lambda x: (x["audit"].update(packet="WP1187"), x["tr"].update(packet="WP1187")))),
++]
++MUTANTS.update({
++    "r1500_drop_alias": ('"wp" + p[2:] if re.fullmatch(r"WP[0-9]+", p)',
++                         'p if False and re.fullmatch(r"WP[0-9]+", p)',
++                         ["r1500_title_upper_h1_lower_lease", "r1500_title_upper_h1_explicit", "r1500_title_upper_h1_inline"]),
++    "r1500_alias_upper_lease": ('and isinstance(lease_packet, str) and re.fullmatch(r"wp[0-9]+", lease_packet)',
++                                'and isinstance(lease_packet, str) and True',
++                                ["r1500_title_upper_both"]),
++    "r1500_lower_all_identifiers": ('        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))',
++                                    '        values = list(dict.fromkeys([v.lower() for v in values] + [t[0 if key == "packet_id" else 1].lower() for t in headings]))',
++                                    ["r1500_title_nonwp_case", "r1500_title_explicit_upper"]),
++    "r1500_normalize_explicit": ('        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))',
++                                 '        values = list(dict.fromkeys([v.lower() if key == "packet_id" else v for v in values] + [t[0 if key == "packet_id" else 1] for t in headings]))',
++                                 ["r1500_title_explicit_upper", "r1500_title_explicit_inline_upper"]),
++    "r1500_casefold_prefix": ('re.fullmatch(r"WP[0-9]+", p)', 're.fullmatch(r"(?i)wp[0-9]+", p)',
++                              ["r1500_title_mixed_prefix_Wp", "r1500_title_mixed_prefix_wP"]),
++    "r1500_digits_int": (('"wp" + p[2:] if re.fullmatch(r"WP[0-9]+", p)', 'and p[2:] == lease_packet[2:] else p, r)'),
++                         ('"wp" + str(int(p[2:])) if re.fullmatch(r"WP[0-9]+", p)', 'and int(p[2:]) == int(lease_packet[2:]) else p, r)'),
++                         ["r1500_title_leading_zero_added"]),
++})
++
+ # Revision 2 proposal: consumer-specific rollout, earliest-run and identity counterexamples.
+ def _policy1187(x, content=None):
+     w = x["w"]

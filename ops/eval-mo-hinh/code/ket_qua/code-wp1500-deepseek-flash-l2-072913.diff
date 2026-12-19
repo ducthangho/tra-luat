@@ -1,0 +1,91 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..1395dbe0 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,14 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _h1_lease_packet(value, lease_packet):
++    """H1 `WP<digits>` aliases lease `wp<digits>` only for exact ASCII digits; verbatim matches stay intact."""
++    if value == lease_packet:
++        return value
++    m = re.fullmatch(r"WP([0-9]+)", value)
++    return lease_packet if m and lease_packet == "wp" + m.group(1) else value
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,6 +3450,9 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
++        if key == "packet_id":
++            packet = str(lease.get("packet_id"))
++            headings = [(_h1_lease_packet(i, packet), r) for i, r in headings]
+         values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..8b22655b 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10438,6 +10438,57 @@ MUTANTS.update({
+ })
+ 
+ 
++# WP1500: K1 pinned-spec identity aliases only an H1 ASCII `WP<digits>` to an exact lowercase `wp<digits>` lease.
++def _wp1500_spec(x, text, packet="wp1499", revision=6):
++    _format1187(x, text.encode("utf-8"))
++    x["ls"].update(packet_id=packet, revision=revision)
++
++
++CASES += [
++    ("wp1500_h1_upper_lease_lower", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n"), False)),
++    ("wp1500_h1_upper_lease_lower_explicit", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\npacket_id: wp1499\nrevision: 6\n"), False)),
++    ("wp1500_h1_upper_lease_lower_inline", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n- packet_id: wp1499; revision: 6;\n"), False)),
++    ("wp1500_h1_lower_verbatim", _ca1187("spec", lambda x: _wp1500_spec(x, "# wp1499 r6 — Hợp đồng\n"), False)),
++    ("wp1500_h1_upper_same_verbatim", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n", "WP1499"), False)),
++    ("wp1500_h1_upper_same_explicit", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\npacket_id: WP1499\nrevision: 6\n", "WP1499"), False)),
++    ("wp1500_h1_wrong_digits", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1498 r6 — Hợp đồng\n"))),
++    ("wp1500_h1_leading_zero", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP01499 r6 — Hợp đồng\n"))),
++    ("wp1500_lease_leading_zero", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n", "wp01499"))),
++    ("wp1500_h1_mixed_case_Wp", _ca1187("spec", lambda x: _wp1500_spec(x, "# Wp1499 r6 — Hợp đồng\n"))),
++    ("wp1500_h1_mixed_case_wP", _ca1187("spec", lambda x: _wp1500_spec(x, "# wP1499 r6 — Hợp đồng\n"))),
++    ("wp1500_h1_non_wp_case", _ca1187("spec", lambda x: _wp1500_spec(x, "# AB1499 r6 — Hợp đồng\n", "ab1499"))),
++    ("wp1500_h1_non_wp_case_rev", _ca1187("spec", lambda x: _wp1500_spec(x, "# ab1499 r6 — Hợp đồng\n", "AB1499"))),
++    ("wp1500_h1_lower_lease_upper", _ca1187("spec", lambda x: _wp1500_spec(x, "# wp1499 r6 — Hợp đồng\n", "WP1499"))),
++    ("wp1500_explicit_upper", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\npacket_id: WP1499\nrevision: 6\n"))),
++    ("wp1500_explicit_inline_upper", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n- packet_id: WP1499; revision: 6;\n"))),
++    ("wp1500_explicit_wrong_code", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\npacket_id: wp1498\nrevision: 6\n"))),
++    ("wp1500_explicit_inline_wrong", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n- packet_id: wp1498; revision: 6;\n"))),
++    ("wp1500_revision_conflict_h1", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r5 — Hợp đồng\n"))),
++    ("wp1500_revision_conflict_explicit", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 r6 — Hợp đồng\nrevision: 5\n"))),
++    ("wp1500_h1_malformed_upper", _ca1187("spec", lambda x: _wp1500_spec(x, "# WP1499 R6 — Hợp đồng\n"))),
++    ("wp1500_head_conflict_upper", _ca1187("spec", lambda x: (_wp1500_spec(x, "# WP1499 r6 — Hợp đồng\n"), _spec1187_head(x, b"changed\n")))),
++    ("wp1500_k4_audit_packet_mismatch", _ca1187("human", lambda x: x["audit"].update(packet="wp1188"))),
++    ("wp1500_k4_audit_upper_alias", _ca1187("human", lambda x: x["audit"].update(packet="WP1187"))),
++]
++
++MUTANTS.update({
++    "wp1500_drop_h1_alias": ('    return lease_packet if m and lease_packet == "wp" + m.group(1) else value',
++                              '    return value',
++                              ["wp1500_h1_upper_lease_lower", "wp1500_h1_upper_lease_lower_explicit", "wp1500_h1_upper_lease_lower_inline"]),
++    "wp1500_alias_uppercase_lease": ('    if value == lease_packet:\n        return value\n    m = re.fullmatch(r"WP([0-9]+)", value)\n    return lease_packet if m and lease_packet == "wp" + m.group(1) else value',
++                                     '    m = re.fullmatch(r"WP([0-9]+)", value)\n    if m:\n        return "wp" + m.group(1)\n    return value',
++                                     ["wp1500_h1_upper_same_verbatim", "wp1500_h1_upper_same_explicit"]),
++    "wp1500_lower_all_identifiers": ('        if values != [str(lease.get(key))]:',
++                                     '        if [v.lower() for v in values] != [str(lease.get(key)).lower()]:',
++                                     ["wp1500_h1_non_wp_case", "wp1500_h1_non_wp_case_rev", "wp1500_h1_mixed_case_Wp", "wp1500_h1_mixed_case_wP"]),
++    "wp1500_normalize_explicit": ('        if key == "packet_id":\n            packet = str(lease.get("packet_id"))\n            headings = [(_h1_lease_packet(i, packet), r) for i, r in headings]',
++                                  '        if key == "packet_id":\n            packet = str(lease.get("packet_id"))\n            values = [_h1_lease_packet(v, packet) for v in values]\n            headings = [(_h1_lease_packet(i, packet), r) for i, r in headings]',
++                                  ["wp1500_explicit_upper", "wp1500_explicit_inline_upper"]),
++    "wp1500_case_insensitive_prefix": ('    m = re.fullmatch(r"WP([0-9]+)", value)', '    m = re.fullmatch(r"(?i)WP([0-9]+)", value)',
++                                       ["wp1500_h1_mixed_case_Wp", "wp1500_h1_mixed_case_wP"]),
++})
++
++
+ def _docs_run1187(c,w):
+     try:
+         result = run(c.script,["adr-song","--root",w],c.sd())

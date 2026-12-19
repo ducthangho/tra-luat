@@ -1,0 +1,85 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..520da81c 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3405,6 +3405,21 @@ def _adr0063_landed(root):
+     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
+ 
+ 
++def _h1_dinh_danh(h1: str, lease_id: str) -> str:
++    """K1 (wp1500): H1 `WP<digits>` là bí danh của lease `wp<digits>` khi chữ số ASCII khớp nguyên văn.
++
++    Chỉ đối chiếu tiền tố ASCII `WP` (chữ hoa) trong H1; không hạ chữ toàn bộ định danh, không
++    đụng trường `packet_id` tường minh. Khớp nguyên văn (gồm H1 và lease cùng chữ hoa) được giữ
++    nguyên. Giá trị trả về là định danh H1 SAU khi đối chiếu, để đem so nhất quán với các khai
++    báo khác rồi so với lease."""
++    if h1 == lease_id:
++        return lease_id
++    m = re.fullmatch(r"WP([0-9]+)", h1)
++    if m is not None and "wp" + m.group(1) == lease_id:
++        return "wp" + m.group(1)
++    return h1
++
++
+ def _spec_merge(root, h, path, lease):
+     def blob(oid):
+         rc, spec = _git_do(root, "show", f"{oid}:{path}")
+@@ -3442,7 +3457,11 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        if key == "packet_id":
++            headings = [_h1_dinh_danh(t[0], str(lease.get("packet_id"))) for t in headings]
++        else:
++            headings = [t[1] for t in headings]
++        values = list(dict.fromkeys(values + headings))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..b40cf880 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10438,6 +10438,41 @@ MUTANTS.update({
+ })
+ 
+ 
++# wp1500 r1 — K1 nhận tiền tố WP chữ hoa trong H1: H1 `WP<digits>` là bí danh của lease
++# `wp<digits>` khi chuỗi chữ số ASCII khớp nguyên văn. Chỉ đối chiếu tiền tố ASCII `WP` trong
++# H1; khớp nguyên văn (gồm H1/lease cùng chữ hoa) và trường tường minh vẫn khớp lease nguyên văn.
++def _wp1500(x, text, packet_id="wp1499", revision=1):
++    _format1187(x, text)
++    x["ls"].update(packet_id=packet_id, revision=revision)
++
++
++def _ca1500(spec, packet_id="wp1499", revision=1, red=True):
++    return _ca1187("spec", lambda x, s=spec, p=packet_id, r=revision: _wp1500(x, s, p, r), red)
++
++
++CASES += [("wp1500_h1_upper_prefix", _ca1500(b"# WP1499 r1 - title\n", red=False)),
++          ("wp1500_h1_upper_prefix_with_decl", _ca1500(b"# WP1499 r1 - title\n- packet_id: wp1499; revision: 1;\n", red=False)),
++          ("wp1500_h1_lower_prefix", _ca1500(b"# wp1499 r1 - title\n", red=False)),
++          ("wp1500_h1_lease_both_upper", _ca1500(b"# WP1499 r1 - title\n", packet_id="WP1499", red=False)),
++          ("wp1500_h1_digits_wrong", _ca1500(b"# WP14990 r1 - title\n")),
++          ("wp1500_h1_leading_zero", _ca1500(b"# WP01499 r1 - title\n")),
++          ("wp1500_h1_mixed_prefix", _ca1500(b"# Wp1499 r1 - title\n")),
++          ("wp1500_h1_non_wp_case_only", _ca1500(b"# WPX1499 r1 - title\n", packet_id="wpx1499")),
++          ("wp1500_explicit_upper", _ca1500(b"packet_id: WP1499\nrevision: 1\n# wp1499 r1 - title\n")),
++          ("wp1500_explicit_inline_upper", _ca1500(b"- packet_id: WP1499; revision: 1;\n# wp1499 r1 - title\n")),
++          ("wp1500_explicit_diff", _ca1500(b"packet_id: wp1500\nrevision: 1\n# wp1499 r1 - title\n")),
++          ("wp1500_revision_conflict", _ca1500(b"# WP1499 r2 - title\n"))]
++MUTANTS.update({
++    "wp1500_bo_phep_doi_chieu": ('if m is not None and "wp" + m.group(1) == lease_id:', 'if False:', ["wp1500_h1_upper_prefix"]),
++    "wp1500_ap_len_lease_da_khop_chu_hoa": (
++        ('if h1 == lease_id:', 'if m is not None and "wp" + m.group(1) == lease_id:'),
++        ('if False:', 'if m is not None:'),
++        ["wp1500_h1_lease_both_upper"]),
++    "wp1500_ha_chu_toan_bo_dinh_danh": ('if h1 == lease_id:', 'if h1.lower() == lease_id.lower():', ["wp1500_h1_non_wp_case_only", "wp1500_h1_mixed_prefix"]),
++    "wp1500_chuan_hoa_ca_truong_tuong_minh": ('values = re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)', 'values = [v.lower() for v in re.findall(rf"(?m)^(?:- )?{key}: ([^;\\n]+)", visible)]', ["wp1500_explicit_upper", "wp1500_explicit_inline_upper"]),
++})
++
++
+ def _docs_run1187(c,w):
+     try:
+         result = run(c.script,["adr-song","--root",w],c.sd())

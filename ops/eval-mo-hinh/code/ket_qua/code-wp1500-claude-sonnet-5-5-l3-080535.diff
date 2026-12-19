@@ -1,0 +1,58 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..80014d0f 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3442,7 +3442,11 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        def h1_id(raw):
++            # wp1500: chỉ H1 được đối chiếu tiền tố ASCII `WP` với lease `wp<digits>`; chuỗi số giữ nguyên văn.
++            m_wp = re.fullmatch(r"WP([0-9]+)", raw)
++            return f"wp{m_wp[1]}" if m_wp and raw != lease.get("packet_id") and lease.get("packet_id") == f"wp{m_wp[1]}" else raw
++        values = list(dict.fromkeys(values + [h1_id(t[0]) if key == "packet_id" else t[1] for t in headings]))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..b85caf1c 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9866,6 +9866,36 @@ MUTANTS.update({
+ })
+ 
+ 
++def _wp1500(x, h1, lease_id="wp1499", extra="", rev=1):
++    x["ls"].update(packet_id=lease_id, revision=rev)
++    _format1187(x, f"# {h1} r1 - tieu de\n{extra}".encode())
++
++
++for _n, (_h1, _lid, _ex, _red) in {
++    "pos_upper_h1": ("WP1499", "wp1499", "", False),
++    "pos_explicit_lower": ("WP1499", "wp1499", "- packet_id: wp1499; revision: 1;\n", False),
++    "pos_lower_h1": ("wp1499", "wp1499", "", False),
++    "pos_both_upper": ("WP1499", "WP1499", "", False),
++    "pos_both_upper_explicit": ("WP1499", "WP1499", "- packet_id: WP1499; revision: 1;\n", False),
++    "neg_zero_added": ("WP01499", "wp1499", "", True),
++    "neg_zero_dropped": ("WP1499", "wp01499", "", True),
++    "neg_digits": ("WP1498", "wp1499", "", True),
++    "neg_mixed_prefix": ("Wp1499", "wp1499", "", True),
++    "neg_other_code": ("AB1499", "ab1499", "", True),
++    "neg_other_code_case": ("AB1499", "ab1499".replace("ab", "Ab"), "", True),
++    "neg_explicit_upper": ("WP1499", "wp1499", "- packet_id: WP1499; revision: 1;\n", True),
++    "neg_explicit_other": ("WP1499", "wp1499", "- packet_id: wp1498; revision: 1;\n", True),
++    "neg_revision": ("WP1499", "wp1499", "- packet_id: wp1499; revision: 2;\n", True),
++    "neg_bad_grammar": ("WP1499", "wp1499", "# WP1499 r01 - bad\n", True),
++}.items():
++    CASES.append(("wp1500_" + _n, _ca1187("spec", lambda x, a=_h1, b=_lid, e=_ex: _wp1500(x, a, b, e), _red)))
++MUTANTS.update({
++    "wp1500_drop_alias": ('return f"wp{m_wp[1]}" if', 'return raw if False and', ["wp1500_pos_upper_h1", "wp1500_pos_explicit_lower"]),
++    "wp1500_alias_always": (' if m_wp and raw != lease.get("packet_id") and lease.get("packet_id") == f"wp{m_wp[1]}" else raw', ' if m_wp else raw', ["wp1500_pos_both_upper", "wp1500_pos_both_upper_explicit"]),
++    "wp1500_lower_all": ('values = list(dict.fromkeys(values + [h1_id(t[0])', 'values = list(dict.fromkeys([v.lower() for v in values] + [h1_id(t[0]).lower()', ["wp1500_neg_explicit_upper", "wp1500_neg_mixed_prefix"]),
++})
++
++
+ def _docs1187_body(c):
+     import shutil
+     try:

@@ -1,0 +1,98 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 3db1abae..8250a1d8 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3442,7 +3442,12 @@ def _spec_merge(root, h, path, lease):
+         if key == "revision":
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+-        values = list(dict.fromkeys(values + [t[0 if key == "packet_id" else 1] for t in headings]))
++        # wp1500: chỉ H1 được đối chiếu tiền tố ASCII `WP` với lease `wp` + cùng chuỗi chữ số; trường tường minh giữ nguyên văn.
++        h1 = [t[0 if key == "packet_id" else 1] for t in headings]
++        if key == "packet_id":
++            lp = lease.get("packet_id")
++            h1 = [lp if (x != lp and re.fullmatch(r"WP[0-9]+", x) and lp == "wp" + x[2:]) else x for x in h1]
++        values = list(dict.fromkeys(values + h1))
+         if values != [str(lease.get(key))]:
+             raise ValueError(f"spec {key} không khớp lease")
+     present_rc, present = _git_do(root, "ls-tree", "-r", h, "--", path)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 30ccc221..bad64300 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9653,6 +9653,14 @@ MUTANTS.update({
+ 
+ 
+ # #1187: real Git blobs/history; independent negative cases and binding-removal mutants.
++class _K1187(tuple):
++    def __contains__(self, k):
++        return k.startswith("h1:") or tuple.__contains__(self, k)
++
++
++_KIND1187_SPEC = _K1187(("spec", "title", "title_conflict", "markdown", "legacy"))
++
++
+ def _setup1187(c, kind, change):
+     import yaml
+     from argparse import Namespace
+@@ -9668,6 +9676,7 @@ def _setup1187(c, kind, change):
+     milestone = commit({"docs/adr/0062-adr-0060-mac-dinh-va-dong-bang-adr-0054.md": "accepted\n", m.ADR0063_TEP: "\n".join(m.ADR0063_ANCHORS) + "\n"})
+     spec = b"packet_id: wp1187\nrevision: 1\n"
+     if kind == "title": spec = b"# wp1187 r1 - frozen spec\n"
++    if kind.startswith("h1:"): spec = kind[3:].replace("\\n", "\n").encode()
+     if kind == "title_conflict": spec += b"# wrong r2 - conflicting title\n"
+     if kind == "markdown": spec = b"# wp1187 r1 - frozen\n- packet_id: wp1187; revision: 1;\n```yaml\nrevision: 3\n```\n"
+     oid = commit({"ops/specs/X.md": spec.decode()}); _g(w, "update-ref", "refs/remotes/origin/master", oid)
+@@ -9707,7 +9716,7 @@ def _r1187(c, kind="human", change=None, red=False):
+         raise CliSapDo("r1187 setup crashed") from ex
+     rejection = None
+     try:
+-        if kind in ("spec", "title", "title_conflict", "markdown", "legacy"):
++        if kind in _KIND1187_SPEC:
+             actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
+         else:
+             p3 = []; m._human_merge(a, w, ls, ctx["spec"], p3)
+@@ -9720,7 +9729,7 @@ def _r1187(c, kind="human", change=None, red=False):
+     if rejection is not None:
+         if red: return
+         raise AssertionError("positive evidence rejected") from rejection
+-    if kind in ("spec", "title", "title_conflict", "markdown", "legacy"):
++    if kind in _KIND1187_SPEC:
+         assert actual == spec, "positive spec bytes changed"
+     else:
+         assert p3 == [("human", f["slug"]) for f in audit["open_findings"]], "P3 lost before K5"
+@@ -9734,6 +9743,24 @@ def _ca1187(kind, change=None, red=True):
+ 
+ CASES += [("r1187_human_positive", _ca1187("human", red=False)), ("r1187_spec_positive", _ca1187("spec", red=False)),
+           ("r1187_p3", _ca1187("human", lambda x: x["audit"].update(open_findings=[dict(slug="open-nit", severity="P3")]), False))]
++# wp1500: H1 `WP<digits>` là bí danh của lease `wp<digits>`; chỉ H1, không hạ chữ cả định danh.
++def _lp1500(pid): return lambda x: x["ls"].update(packet_id=pid)
++for _n, _k, _pid, _red in (
++        ("pos_upper_h1", "h1:# WP1499 r1 - t\n", "wp1499", False),
++        ("pos_explicit_lower", "h1:# WP1499 r1 - t\n- packet_id: wp1499; revision: 1;\n", "wp1499", False),
++        ("pos_lower_h1", "h1:# wp1499 r1 - t\n", "wp1499", False),
++        ("pos_both_upper", "h1:# WP1499 r1 - t\n", "WP1499", False),
++        ("neg_digits", "h1:# WP1499 r1 - t\n", "wp1498", True),
++        ("neg_leading_zero", "h1:# WP1499 r1 - t\n", "wp01499", True),
++        ("neg_dropped_zero", "h1:# WP01499 r1 - t\n", "wp1499", True),
++        ("neg_mixed_prefix", "h1:# Wp1499 r1 - t\n", "wp1499", True),
++        ("neg_other_code", "h1:# ABC1499 r1 - t\n", "abc1499", True),
++        ("neg_explicit_upper", "h1:# WP1499 r1 - t\n- packet_id: WP1499; revision: 1;\n", "wp1499", True),
++        ("neg_explicit_other", "h1:# WP1499 r1 - t\n- packet_id: wp1500; revision: 1;\n", "wp1499", True),
++        ("neg_revision", "h1:# WP1499 r2 - t\n", "wp1499", True),
++        ("neg_lease_suffix", "h1:# WP1499 r1 - t\n", "wp1499x", True),
++        ("neg_h1_grammar", "h1:# WP1499 r1 -t\n", "wp1499", True)):
++    CASES.append(("r1500_" + _n, _ca1187(_k, _lp1500(_pid), _red)))
+ # Each exact binding is independently corrupted, missing and unknown fields also fail closed.
+ for field in ("packet", "revision", "generation", "pr", "reviewed_sha", "reviewed_tree", "spec_sha256", "verdict", "assurance", "review_axes", "audit_source", "schema"):
+     name = "r1187_audit_" + field
+@@ -9901,6 +9928,9 @@ MUTANTS["r1187_drop_p3_forwarding"] = ('        p3.append(("human", f["slug"]))'
+ CASES += [("r1187_markdown_example", _ca1187("markdown", red=False)), ("r1187_title_positive", _ca1187("title", red=False)), ("r1187_title_conflict", _ca1187("title_conflict")),
+           ("r1187_title_packet", _ca1187("title", lambda x: x["ls"].update(packet_id="wrong"))), ("r1187_title_revision", _ca1187("title", lambda x: x["ls"].update(revision=2)))]
+ 
++MUTANTS["r1500_drop_alias"] = ('lp == "wp" + x[2:]', 'False', ["r1500_pos_upper_h1"])
++MUTANTS["r1500_lower_all"] = ('(x != lp and re.fullmatch(r"WP[0-9]+", x) and lp == "wp" + x[2:])', '(x != lp and lp.lower() == x.lower())', ["r1500_neg_mixed_prefix", "r1500_neg_other_code"])
++MUTANTS["r1500_lower_explicit"] = ('values = list(dict.fromkeys(values + h1))', 'values = list(dict.fromkeys([v.lower() for v in values] + h1))', ["r1500_neg_explicit_upper"])
+ MUTANTS["r1187_drop_heading_identity"] = ('        headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)', '        headings = []', ["r1187_title_positive"])
+ MUTANTS["r1187_ignore_heading_conflict"] = ('values + [t[0 if key == "packet_id" else 1] for t in headings]', 'values or [t[0 if key == "packet_id" else 1] for t in headings]', ["r1187_title_conflict"])
+ MUTANTS["r1187_read_fenced_example"] = ('visible, errors = _che_khong_render(spec.decode("utf-8"))', 'visible, errors = spec.decode("utf-8"), []', ["r1187_markdown_example"])

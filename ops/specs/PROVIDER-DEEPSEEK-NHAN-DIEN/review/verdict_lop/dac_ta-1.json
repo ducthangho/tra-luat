@@ -1,0 +1,136 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "PROVIDER-DEEPSEEK-NHAN-DIEN",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "de37ac72dd8bce10a3b86198faf416f98cd68deddad59feeec94ba5bc2632365",
+ "luc": "2026-12-18T15:41:12Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/PROVIDER-DEEPSEEK-NHAN-DIEN/review/dac_ta-1-antigravity/VERDICT.md (launcher run 038823f0)",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "S01",
+   "class_slug": "loi-phep-do-thanh-dat",
+   "muc": "P1"
+  },
+  {
+   "id": "S02",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "muc": "P1"
+  },
+  {
+   "id": "S03",
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "muc": "P1"
+  },
+  {
+   "id": "S04",
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "muc": "P1"
+  },
+  {
+   "id": "S05",
+   "class_slug": "bang-chung-kiem-trong",
+   "muc": "P2"
+  },
+  {
+   "id": "S06",
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "muc": "P2"
+  },
+  {
+   "id": "S07",
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "muc": "P2"
+  },
+  {
+   "id": "S08",
+   "class_slug": "tran-kich-thuoc-va-co-che-cat-khong-kha-thi",
+   "muc": "P2"
+  },
+  {
+   "id": "S09",
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "loi-phep-do-thanh-dat",
+   "finding_ids": [
+    "S01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "finding_ids": [
+    "S02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "chan-chuan-bi-codex-truoc-cach-ly",
+   "finding_ids": [
+    "S03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "khai-adr-va-tham-quyen-tu-mau-thuan",
+   "finding_ids": [
+    "S04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "bang-chung-kiem-trong",
+   "finding_ids": [
+    "S05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "huong-dan-goi-agent-khong-dong-bo",
+   "finding_ids": [
+    "S06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dot-bien-shell-do-vi-thieu-tep",
+   "finding_ids": [
+    "S07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tran-kich-thuoc-va-co-che-cat-khong-kha-thi",
+   "finding_ids": [
+    "S08"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "mo-ta-nen-chua-chinh-xac",
+   "finding_ids": [
+    "S09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

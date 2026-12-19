@@ -1,0 +1,63 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index e996c1be..22ebbbd1 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3524,7 +3524,7 @@ def _spec_merge(root, h, path, lease):
+             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
+         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
+         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
+-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
++        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):  # v1.36.71 (Issue #1619, WP1500 alias sập kiểu) — fix
+             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
+             alias = lease[key].upper()
+             heading_values = [lease[key] if value == alias else value for value in heading_values]
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c5c53441..bf994e1e 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10920,6 +10920,45 @@ MUTANTS.update({
+ })
+ 
+ 
++def _r1619_go_chot_kieu_khong_sap(c):
++    """#1619: gỡ chốt kiểu 3498 trên bản sao tạm; alias WP1500 phải để tới phép so thay vì sập TypeError."""
++    cap = _cap_thay_the(*MUTANTS["r1187_spec_packet_type"][:2])
++    assert len(cap) == 1, f"r1187_spec_packet_type phải là một cặp chuỗi: {cap!r}"
++    tim, thay = cap[0]
++    goc = c.script.read_text(encoding="utf-8")
++    assert goc.count(tim) == 1, f"neo r1187_spec_packet_type khớp {goc.count(tim)} chỗ (đòi 1)"
++    thu_muc = c.tmp / f"r1619-ban-sao-{time.time_ns()}"
++    thu_muc.mkdir(parents=True, exist_ok=True)
++    ban_sao = thu_muc / f"packet_loop_r1619_go_chot_{time.time_ns()}.py"
++    ban_sao.write_text(goc.replace(tim, thay, 1), encoding="utf-8", newline="\n")
++    try:
++        pyc = Path(importlib.util.cache_from_source(str(ban_sao)))
++        if pyc.exists():
++            pyc.unlink()
++    except (OSError, ValueError, NotImplementedError):
++        pass
++    truoc = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True
++    try:
++        importlib.invalidate_caches()
++        m, w, a, ls, ctx, spec, audit = _setup1187(
++            Ctx(ban_sao, c.tmp), "spec", lambda x: _packet_type1187(x, "spec", 42))
++        actual = m._spec_merge(w, a.head, "ops/specs/X.md", ls)
++        pyc = Path(importlib.util.cache_from_source(str(ban_sao)))
++        assert not pyc.exists(), f"nạp bản sao để lại {pyc.name}"
++    finally:
++        sys.dont_write_bytecode = truoc
++    assert actual == spec, "bản gỡ chốt kiểu phải NHẬN đúng bytes đặc tả"
++
++
++CASES.append(("r1619_go_chot_kieu_khong_sap", _r1619_go_chot_kieu_khong_sap))
++MUTANTS["r1619_alias_bo_kieu"] = (
++    '        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):  # v1.36.71 (Issue #1619, WP1500 alias sập kiểu) — fix',
++    '        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):  # v1.36.71 (Issue #1619, WP1500 alias sập kiểu) — fix',
++    ["r1619_go_chot_kieu_khong_sap"],
++)
++
++
+ def _ref_form1187(x, kind):
+     branch, oid = x["ls"]["spec_ref"].split("@")
+     assert x["m"]._git_do(x["w"],"cat-file","-e",oid)[0] == 0

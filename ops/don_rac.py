@@ -24,7 +24,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -180,6 +179,7 @@ class TienDo:
             for w in self.lease:
                 self.lease_theo_cap[(w["blob"], w["path"])] = w
         self._tep_lease = {}
+        self._chi_muc = None
 
     def _ref(self, tien_to):
         out = git_ra(self.g, "for-each-ref", "--format=%(refname) %(objectname)", tien_to)
@@ -266,24 +266,49 @@ def chung_minh_land(td, n, x, nhanh_n):
 
 # ---------------------------------------------------------------- lệnh nhanh (H6–H9)
 
+def chi_muc_url(td) -> str:
+    """H9 (wp1793): MỘT chỉ mục mỗi lượt cho D5.8 — dòng `/blob/`·`/tree/` của nhánh mặc định, thân mọi Issue/PR, mọi issue
+    comment, mọi review comment, nối bằng NUL.
+    Thay 2 lần `search/issues` cộng đọc comment cho TỪNG nhánh (đo 19-12: 26 phút cho ~600 nhánh). Lỗi ⇒ `Dung(3)`, nhớ cả lỗi."""
+    if td._chi_muc is None:
+        try:
+            rc, o, _ = git(td.g, "grep", "-h", "-F", "-e", "/blob/", "-e", "/tree/", f"refs/heads/{td.mac_dinh}")
+            if rc not in (0, 1):
+                raise Dung(3, "git grep lỗi")
+            than = [o.decode("utf-8", "replace")]   # mọi dòng của nhánh mặc định có /blob/ hay /tree/, grep MỘT lần
+            than += [x.get("body") or "" for x in gh_trang(f"repos/{td.a.repo}/issues?state=all")]
+            than += [x.get("body") or "" for x in gh_trang(f"repos/{td.a.repo}/issues/comments")]
+            than += [x.get("body") or "" for x in gh_trang(f"repos/{td.a.repo}/pulls/comments")]
+            td._chi_muc = _tien_to_url("\0".join(than))
+        except Dung as e:
+            td._chi_muc = e
+    if isinstance(td._chi_muc, Dung):
+        raise td._chi_muc
+    return td._chi_muc
+
+
+def _tien_to_url(van_ban: str) -> frozenset:
+    """Tập `/blob/<tiền tố>/` và `/tree/<tiền tố>/` có trong văn bản: sau mỗi `/blob/`·`/tree/`, mọi tiền tố của token (tới khoảng
+    trắng) kết thúc bằng `/`. `/blob/<nhánh>/` là chuỗi con của văn bản ⇔ nó thuộc tập (tên nhánh không chứa khoảng trắng)."""
+    tap = set()
+    for loai in ("/blob/", "/tree/"):
+        i = van_ban.find(loai)
+        while i >= 0:
+            j = i + len(loai)
+            k = j
+            while k < len(van_ban) and not van_ban[k].isspace() and van_ban[k] != "\0":
+                if van_ban[k] == "/":
+                    tap.add(loai + van_ban[j:k + 1])
+                k += 1
+            i = van_ban.find(loai, i + 1)
+    return frozenset(tap)
+
+
 def dan_url(td, ten):
     """D5.8: True nếu có chỗ dẫn hiện vật bằng URL theo TÊN nhánh; lỗi ném Dung(3) để người gọi ghi khong_do_duoc."""
     mau = (f"/blob/{ten}/", f"/tree/{ten}/")
-    rc, o, _ = git(td.g, "grep", "-F", "-l", "-e", mau[0], "-e", mau[1], f"refs/heads/{td.mac_dinh}")
-    if rc == 0 and o.strip():
-        return True
-    if rc not in (0, 1):
-        raise Dung(3, "git grep lỗi")
-    for loai in ("issue", "pull-request"):
-        q = urllib.parse.quote(f'repo:{td.a.repo} is:{loai} "{ten}"', safe="")
-        kq = gh(f"search/issues?q={q}&per_page=100")
-        for it in (kq or {}).get("items", []):
-            if any(m in (it.get("body") or "") for m in mau):
-                return True
-            for c in gh_trang(f"repos/{td.a.repo}/issues/{it['number']}/comments"):
-                if any(m in (c.get("body") or "") for m in mau):
-                    return True
-    return False
+    cm = chi_muc_url(td)
+    return any(m in cm for m in mau)   # tra tập, O(1) mỗi nhánh
 
 
 def xet_xoa(td, ten, sha, dot, tag_gia):
@@ -335,8 +360,17 @@ def lenh_nhanh(a, bn):
             ung_vien = list(nhanh_n)
     else:
         ung_vien = [t for t in td.nhanh if t != td.mac_dinh]
-    for ten in sorted(ung_vien):
+    tuoi = {}
+    if a.toi_da is not None:   # H4: lịch làm thật tối đa N nhánh mỗi lượt, commit đầu cũ nhất trước
+        for d in git_ra(td.g, "for-each-ref", "--format=%(committerdate:unix) %(refname:lstrip=2)", "refs/heads").splitlines():
+            t, _, ten = d.partition(" ")
+            tuoi[ten] = int(t)
+    da_xu_ly = 0
+    for ten in sorted(ung_vien, key=lambda t: (tuoi.get(t, 0), t)):
         sha = td.nhanh[ten]
+        if a.toi_da is not None and a.ap_dung and da_xu_ly >= a.toi_da:
+            bn.them("nhanh", ten, "chuyen_lich", sha, "H4.toi_da", ghi_chu=f"vượt trần {a.toi_da} nhánh mỗi lượt")
+            continue
         tag_gia = {}
         if a.dot != 1 and not td.nam_tron(sha) and not ten.lower().startswith("luu-tru/") and ten != td.mac_dinh:
             tt = f"luu-tru/{ten}"
@@ -363,6 +397,7 @@ def lenh_nhanh(a, bn):
         if not a.ap_dung:
             bn.them("nhanh", ten, "se_lam", sha)
             continue
+        da_xu_ly += 1
         rc, _, e = git(td.g, "push", f"--force-with-lease=refs/heads/{ten}:{sha}", a.remote, f":refs/heads/{ten}")
         rc2, o, e2 = git(".", "ls-remote", "--heads", a.remote, f"refs/heads/{ten}")
         con = o.decode().split()
@@ -746,6 +781,7 @@ def phan_tich(argv):
         if ten == "nhanh":
             p.add_argument("--dot", type=int, choices=(1, 2))
             p.add_argument("--nha-lease", help="SHA40 commit nhả lease (bắt buộc ở đợt 2)")
+            p.add_argument("--toi-da", type=int, help="lịch làm thật: tối đa N nhánh xoá mỗi lượt, cũ nhất trước (H4)")
         if ten == "pr":
             p.add_argument("--land-pr", type=int)
         if ten == "may":
@@ -763,6 +799,8 @@ def phan_tich(argv):
         a.remote = str(Path(a.remote).resolve())
     if a.lenh == "nhanh" and (a.packet is None) != (a.dot is None):
         raise Dung(2, "--packet và --dot phải đi cùng nhau (lịch: không có cả hai)")
+    if getattr(a, "toi_da", None) is not None and (a.packet is not None or a.toi_da < 1):
+        raise Dung(2, "--toi-da chỉ cho lịch (không --packet) và phải ≥ 1")
     if a.lenh == "pr" and (a.packet is None) != (a.land_pr is None):
         raise Dung(2, "--packet và --land-pr phải đi cùng nhau")
     if a.packet is not None and not (a.ban_ghi_m8 and RE_M8.match(a.ban_ghi_m8)):

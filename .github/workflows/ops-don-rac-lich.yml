@@ -1,0 +1,81 @@
+name: ops — lịch dọn rác (ADR-0070 D6a)
+
+# DON-RAC-C (#1793, đặc tả ops/specs/wp1793-r2.md). Mỗi ngày quét toàn kho: đợt 2 cho packet đã đóng (tag luu-tru rồi xoá
+# nhánh theo D5) và đóng PR theo D7, bằng ops/don_rac.py. Mặc định CHẠY KHÔ. Làm thật chỉ khi biến kho DON_RAC_AP_DUNG = 1
+# và sự kiện là lịch, hoặc khi gọi tay với input ap_dung = true. Cờ chọn chế độ đặt ở env của bước, không chèn biểu thức
+# vào thân run. Biên nhận JSON lên artifact giữ 90 ngày.
+
+on:
+  schedule:
+    - cron: "37 18 * * *"
+  workflow_dispatch:
+    inputs:
+      ap_dung:
+        description: "Làm thật (mặc định chạy khô)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: ops-don-rac-lich
+  cancel-in-progress: false
+
+jobs:
+  don-rac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: cài PyYAML
+        run: python3 -m pip install --quiet PyYAML==6.0.3
+      - name: dọn nhánh và PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LAM_THAT: ${{ (github.event_name == 'schedule' && vars.DON_RAC_AP_DUNG == '1') || (github.event_name == 'workflow_dispatch' && inputs.ap_dung) }}
+          TOI_DA: "100"
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          # Xác thực git qua extraheader trong biến môi trường: URL remote không mang token, nên token không thể lọt vào
+          # biên nhận JSON (artifact không được che như log) qua thông báo lỗi của git.
+          b64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${b64}"
+          remote="https://github.com/${REPO}.git"
+          co=()
+          if [ "$LAM_THAT" = "true" ]; then co=(--ap-dung --toi-da "$TOI_DA"); fi
+          echo "che_do: $([ "$LAM_THAT" = "true" ] && echo lam_that || echo chay_kho)"
+          python3 ops/don_rac.py nhanh --repo "$REPO" --remote "$remote" --guong "$RUNNER_TEMP/guong" \
+            --bien-nhan out/nhanh.json "${co[@]}"
+          co_pr=()
+          if [ "$LAM_THAT" = "true" ]; then co_pr=(--ap-dung); fi
+          python3 ops/don_rac.py pr --repo "$REPO" --remote "$remote" --guong "$RUNNER_TEMP/guong" \
+            --bien-nhan out/pr.json "${co_pr[@]}"
+      - name: tóm tắt
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections, json, pathlib
+          for p in sorted(pathlib.Path("out").glob("*.json")):
+              d = json.loads(p.read_text(encoding="utf-8"))
+              c = collections.Counter((m["loai"], m["trang_thai"]) for m in d["muc"])
+              print(f"### {p.name} — {d['che_do']}")
+              for (loai, tt), n in sorted(c.items()):
+                  print(f"- {loai} {tt}: {n}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: don-rac-lich-${{ github.run_id }}-a${{ github.run_attempt }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: warn

@@ -1,0 +1,81 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1745
+mission_issue: 1745
+mission_revision: 18
+plan_hash: 75ca215002489c7a641b19ef73b44a0affff08c54d2dddbd8dffd469cdbb0e14
+packet_issue: 1779
+packet_id: wp1779
+revision: 2
+generation: 2
+lease_id: wp1779-r2-g2-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: agent/wp1779-g1-claude
+target_branch: mission/1745/integration
+base_sha: 7a31ddc1b53d7e4133fb95a810dce07c2e5593b1
+start_from_sha: 9b6720a5c1b71a0d3264a2e53ea081d21369681c
+reviewed_sha_required: 9b6720a5c1b71a0d3264a2e53ea081d21369681c
+spec_sha256_required: 409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd
+prompt_path: ops/specs/wp1779-r2.md
+prompt_sha256_required: 409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd
+granted_by: ducthangho
+recorded_by: Claude Code Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7859789534
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7850188815
+leased_at_utc: '2026-12-19T03:07:24Z'
+heartbeat_at: '2026-12-19T03:07:24Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T08:07:24Z'
+lease_expires_at_utc: '2026-12-19T08:07:24Z'
+access: read-write
+max_run_minutes: 75
+packet_attempt: 2
+work_order_id: wp1779-r2-g2-land-dispatcher
+review_reservation: không (ma/2 approve trên 9b6720a5; G2 chỉ để push, PR, CI, Windows M3 và land)
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1779-r2-spec@cfe0af26ee700b242df8a13ae8b7238537eadd7a
+spec_path: ops/specs/wp1779-r2.md
+spec_hash: 409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd
+spec_blob: 5228fea028e54fc5648257a9b657b41b70b0f944
+write_set_hash: 21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- E5, review độc lập, human audit và duyệt từng SHA.
+- Mọi gate kể cả full mutant audit hoặc dòng miễn neo SHA, CI PR, Windows M3 hai-SHA (mọi ca A3-2a1 chạy và đạt trên Windows, không bỏ qua), kiểm A `_kiem_a_wp1758()` rc 0 trên candidate.
+- A3 hoàn tất khi A3-1, A3-2a1, A3-2a2, A3-2b, A3-2c cùng land. Vế "kiểm đúng nguồn của từng lệnh" của tiêu chí 8 cho lệnh đọc cạnh do A3-2a2 nghiệm thu bằng cùng cơ chế với tiêu chí 7. B và C chỉ gọi API
+  khi nguon_chung_nhan bằng da_chung_nhan.
+executor_model: claude-fable-5-2
+minimum_effort: xhigh
+write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+effective_write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+# G1 wp1779-r2-g1-claude đã HẾT HẠN 2026-12-18T23:50:28Z nên write-set đã nhả; KHÔNG khai bia mộ (sửa lease chết làm đỏ lượt đăng, rc=8).
+thay_the_cho: []

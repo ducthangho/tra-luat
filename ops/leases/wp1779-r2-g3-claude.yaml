@@ -79,3 +79,5 @@ effective_write_set:
 - ops/lease_publish_test.py
 # G2 wp1779-r2-g2-claude đã HẾT HẠN 2026-12-19T08:07:24Z nên write-set đã nhả; KHÔNG khai bia mộ (sửa lease chết làm đỏ lượt đăng, rc=8).
 thay_the_cho: []
+# Thu hồi sớm: packet wp1779 đã tích hợp (PR #1786, merge 268aa11a); write set chuyển cho wp1780.
+da_bi_thay_the: wp1780-r2-g1-claude

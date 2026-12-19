@@ -551,6 +551,8 @@ def d58e_tien_to_bang_chuoi_con():
     spec = importlib.util.spec_from_file_location("don_rac_ma", MA["don_rac"])
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    for vb, ten in (("/blob/A/blob/B/ ", "B"), ("x/blob/ops/a/tree/ops/b/ y", "ops/b"), ("/blob//blob/x/", "x")):
+        bang(f"/blob/{ten}/" in m._tien_to_url(vb) or f"/tree/{ten}/" in m._tien_to_url(vb), f"bỏ sót {ten!r} trong {vb!r}")
     rd, chu = random.Random(1793), ["/", "/blob/", "/tree/", "ops", "a", "b", " ", "\n", "\0", ".", "-", "x/"]
     for _ in range(3000):
         vb = "".join(rd.choice(chu) for _ in range(rd.randint(0, 25)))
@@ -1212,6 +1214,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("ps1_bo_kiem_null", "ps1", "if ($null -eq $NoiDung -or ", "if (", "l03_ps1_tinh_va_mac_dinh_in"),
     ("bo_grep_master", "don_rac", "            than = [o.decode(\"utf-8\", \"replace\")]", "            than = []", "d58c_url_o_review_comment_va_than_issue"),
     ("tien_to_bo_tree", "don_rac", "    for loai in (\"/blob/\", \"/tree/\"):\n        i = van_ban.find(loai)", "    for loai in (\"/blob/\",):\n        i = van_ban.find(loai)", "d58e_tien_to_bang_chuoi_con"),
+    ("tien_to_nhay_qua_token", "don_rac", "            i = van_ban.find(loai, i + 1)", "            i = van_ban.find(loai, k)", "d58e_tien_to_bang_chuoi_con"),
     ("so_chi_ten", "don_rac", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), sha))", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), None))", "n01_so_tap_ten_va_sha"),
     ("bo_so_tap", "don_rac", "    if may_chu != cuc_bo:", "    if False:", "n01_so_tap_ten_va_sha"),
     ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():", "    if False:", "n02_guong_chu_quyen"),

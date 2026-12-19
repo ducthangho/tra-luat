@@ -69,6 +69,7 @@ Thứ tự và luật: `ADR-0070`. Đây chỉ là lệnh. Tệp lease và đặ
 (#1778, #1783: lease vào master với hạn gốc, phải mở PR #1787 mới rút được).
 
 ```bash
+PY="$(command -v python3 || command -v python || command -v py)"   # CLAUDE.md: nhận CẢ BA tên
 R=ducthangho/tra-luat; REMOTE=https://github.com/$R.git; G="$SCRATCH/guong.git"; M8=<URL comment M8>
 "$PY" ops/don_rac.py nhanh --repo $R --remote $REMOTE --guong "$G" --packet <N> --ban-ghi-m8 "$M8" --dot 1 --bien-nhan "$SCRATCH/dot1.json" --ap-dung
 # rút hạn lease trên nhánh lease (hạn mới = giờ commit + vài phút, có khối thu_hoi_bang_rut_han), push, chờ ops-publish-lease xanh

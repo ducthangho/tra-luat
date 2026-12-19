@@ -4206,13 +4206,15 @@ def _d5_lease_until(root: Path, ref: str, duong: str):
 D5_DUNG_SAI_RUT_HAN = timedelta(minutes=20)   # wp1796 H2: tiền lệ rút hạn đặt hạn mới +8…+12 phút sau giờ commit (ops-publish-lease phải còn thấy lease sống)
 
 
-def _d5_ref_giu_tren_may_chu(root: Path, nha: str) -> bool:
+def _d5_ref_giu_tren_may_chu(root: Path, nha: str):
     """wp1796 H1: `nha` được một nhánh máy chủ hay tag `luu-tru/*` chứa, và ref ấy có TRÊN máy chủ đúng OID cục bộ (`ls-remote`).
-    ADR-0070 D4 xoá nhánh lease ở đợt 2 và giữ commit bằng tag `luu-tru/*`; ref chỉ có trên máy không mở được cổng. Lỗi ⇒ False."""
+    ADR-0070 D4 xoá nhánh lease ở đợt 2 và giữ commit bằng tag `luu-tru/*`; ref chỉ có trên máy không mở được cổng.
+    True · False · None = KHÔNG ĐO ĐƯỢC (git hay `ls-remote` lỗi, không ref nào khớp) — None cũng làm cổng đỏ."""
     rc, out = _git_do(root, "for-each-ref", "--contains", nha, "--format=%(objectname) %(refname)",
                       "refs/remotes/origin/", "refs/tags/luu-tru/")
     if rc != 0:
-        return False
+        return None
+    loi = False
     for dong in out.decode().splitlines():
         oid, _, ref = dong.partition(" ")
         if ref.startswith("refs/remotes/origin/"):
@@ -4220,14 +4222,17 @@ def _d5_ref_giu_tren_may_chu(root: Path, nha: str) -> bool:
         rc, xa = _git_do(root, "ls-remote", "origin", ref)
         if rc == 0 and f"{oid}\t{ref}" in xa.decode().splitlines():
             return True
-    return False
+        loi = loi or rc != 0
+    return None if loi else False
 
 
-def _d5_nha_that(root: Path, nha: str, lease_cuoi: str) -> bool:
+def _d5_nha_that(root: Path, nha: str, lease_cuoi: str):
     """H21: tại `nha` tệp lease cuối THỰC SỰ được nhả — có `da_bi_thay_the`, hoặc `lease_until` giảm hẳn và không muộn hơn
-    giờ commit + `D5_DUNG_SAI_RUT_HAN` (wp1796 H2). `nha` phải được máy chủ giữ (wp1796 H1)."""
-    if not _d5_ref_giu_tren_may_chu(root, nha):
-        return False
+    giờ commit + `D5_DUNG_SAI_RUT_HAN` (wp1796 H2), và đã qua lúc đo — giờ commit do người commit tự đặt, nên chỉ nó thì một commit
+    giờ giả ở tương lai nhả được lease còn sống (review mã wp1796 F01). `nha` phải được máy chủ giữ (wp1796 H1). None = không đo được."""
+    giu = _d5_ref_giu_tren_may_chu(root, nha)
+    if giu is not True:
+        return giu
     duong = f"ops/leases/{lease_cuoi}.yaml"
     sau, han_sau = _d5_lease_until(root, nha, duong)
     if isinstance(sau, dict) and isinstance(sau.get("da_bi_thay_the"), str) and sau["da_bi_thay_the"].strip():
@@ -4240,7 +4245,7 @@ def _d5_nha_that(root: Path, nha: str, lease_cuoi: str) -> bool:
         luc_commit = datetime.fromisoformat(luc.decode().strip()).astimezone(timezone.utc)
     except ValueError:
         return False
-    return han_sau < han_truoc and han_sau <= luc_commit + D5_DUNG_SAI_RUT_HAN
+    return han_sau < han_truoc and han_sau <= luc_commit + D5_DUNG_SAI_RUT_HAN and han_sau <= datetime.now(timezone.utc)
 
 
 def _d5_don_rac(root: Path, a, bb: dict, ls: dict, thieu: list) -> None:
@@ -4274,10 +4279,15 @@ def _d5_don_rac(root: Path, a, bb: dict, ls: dict, thieu: list) -> None:
         if any(x.get("trang_thai") == "loi" and x.get("dich") not in chuyen for x in d["muc"]):
             thieu.append(f"D5 biên nhận {t} có mục loi không kèm chuyen_lich")
             continue
-        if d["dot"] == 2 and not (isinstance(d["nha_lease"], str) and SHA_RE.fullmatch(d["nha_lease"])
-                                  and _d5_nha_that(root, d["nha_lease"], str(bb["lease_cuoi"]))):
-            thieu.append(f"D5 biên nhận {t}: nha_lease không phải commit nhả lease {bb['lease_cuoi']}")
-            continue
+        if d["dot"] == 2:
+            nha = (_d5_nha_that(root, d["nha_lease"], str(bb["lease_cuoi"]))
+                   if isinstance(d["nha_lease"], str) and SHA_RE.fullmatch(d["nha_lease"]) else False)
+            if nha is None:
+                thieu.append(f"D5 biên nhận {t}: KHÔNG ĐO ĐƯỢC máy chủ có giữ nha_lease không (git/ls-remote lỗi)")
+                continue
+            if not nha:
+                thieu.append(f"D5 biên nhận {t}: nha_lease không phải commit nhả lease {bb['lease_cuoi']}")
+                continue
         dot[d["dot"]] += 1
     if not (dot[1] and dot[2]):
         thieu.append("D5 thiếu biên nhận đợt 1 hay đợt 2")

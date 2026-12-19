@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "44c80cb7c0627d055f4df2e4725b04134f557f751163354d8d51b4a1f4e9caa8",
+  "luc": "2026-12-19T16:31:52Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "S12",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "finding_ids": [
+        "S12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S01",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả 3 gốc lỗi lượt 3 của S01 đã được vá dứt điểm trên SPEC.md r4: (1) (1a) và (1c) tách hẳn fd ghim RIÊNG cho tệp kết quả (không dùng lại dfd_luot của khối chụp workspace vốn bị đóng ở launcher.py:3056–3057), giữ nguyên vòng đời fd của khối chụp (bảo toàn r1252_mo_thu_muc_luot_dung_mot_lan khi không có {KET_QUA_FILE}), tự đo Python 3.13 xác nhận đóng dfd_luot vẫn mở đọc được tệp thường qua dfd_kq riêng; không nuốt OSError của _mo_thu_muc_luot và cấm gọi os.open(..., dir_fd=None) trên đường tệp kết quả; (2) (1a) chốt đầy đủ kết cục đường ghim lỗi (nền _CO_DIR_FD mà _mo_thu_muc_luot ném OSError hoặc nền không dir_fd mà _danh_tinh trả None): không sinh con, trang_thai 'hong', ly_do_dung 'khong ghim duoc thu muc luot cho {KET_QUA_FILE}', bốn khoá giữ khong_chay, khoá chụp đủ theo _khoa_chup_som, đóng stdout.log/stderr.log và fd đã mở, ghi sổ, rồi Chan(MA_THAM_SO, ...); (3) (1a)+(1d) hết tự mâu thuẫn về ket_qua_tep: điền sẵn bốn khoá vào bản ghi ngay lúc thay chỗ giữ (trước _ghi_so dòng 2837) nên mọi đường thoát sớm sau đó (kể cả prompt đổi dòng 2851, KeyboardInterrupt chụp đầu dòng 2906–2912, hạn chót chụp dòng 2914–2919, ghim lỗi, _phong lỗi dòng 2937–2947) đều mang ket_qua_trang_thai='khong_chay', ket_qua_tep=<đường dẫn đã thay>, sha/byte null; đường probe lỗi có e.probe (trước lúc thay chỗ giữ, dòng 2777–2788) và chay_cac_chot (không ghi run.json) không có bốn khoá."
+    },
+    {
+      "finding_id_truoc": "S06",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả 5 lỗ hở đo lường L3 lượt 3 của S06 đã được vá dứt điểm trên SPEC.md r4: (1) B6 bắt buộc --chup-workspace cùng {KET_QUA_FILE}, đòi trang_thai=='xong', snapshot_ket_qua=='sach', ket_qua_trang_thai=='co' với băm đúng, kèm 2 đột biến (đặt tệp kết quả trong workspace; dùng lại dfd_luot của khối chụp bị đóng trước khi đọc); (2) B5 bổ sung đầy đủ đường prompt đổi giữa lúc kiểm và lúc chạy, đường ghim lỗi (cả _CO_DIR_FD=True tiêm OSError vào _mo_thu_muc_luot lẫn _CO_DIR_FD=False tiêm _danh_tinh trả None, đòi trang_thai=='hong', đúng ly_do_dung (1a), rc mã tham số, 0 lần gọi _phong), đường _phong ném OSError và đường probe hỏng có e.probe (không khoá ket_qua_), đồng thời thay đột biến bất tử 'bỏ khoá ở đường _phong' bằng đột biến đúng tầng 'bỏ điền bốn khoá lúc thay chỗ giữ' (mẫu r1252_bo_dien_san_khoa:17172) cộng 3 đột biến cho đường ghim lỗi; (3) B2 khôi phục khẳng định ket_qua_tep tuyệt đối bằng đường dẫn con nhận + đột biến 'ghi ket_qua_tep tương đối' và chốt ca thứ tự tất định qua _cho_cay_chet_truoc_bam; (4) C3 bổ sung nhánh (b) --human-audit-comment đỏ (sai reviewed_sha) ⇒ K5 vẫn nêu offline:F07 + đột biến 'chạy _human_merge và để nó ném trước khi gom P3' (đối chiếu packet_loop.py:3926–3930 và 4008: K5 vẫn chạy khi K4 đỏ); (5) B1 đặt {KET_QUA_FILE} hai lần trong cùng một đối số (a={KET_QUA_FILE};b={KET_QUA_FILE}) cộng một đối số khác — tự đo Python 3.13: replace(..., 1) để sót b={KET_QUA_FILE} (leftover=True) và thay đối số đầu để sót đối số 2 (leftover=True)."
+    },
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đoạn cuối §8 (dòng 177–179 SPEC.md r4) đã sửa chính xác theo hợp đồng {KET_QUA_FILE} và phạm vi thu hẹp (bỏ D1): 'B1–B6 ra màu chưa làm vì {KET_QUA_FILE} không được thay và run.json thiếu khoá ket_qua_* (lượt vẫn rc=0); C1–C4 và C7 ra chưa làm vì cờ --offline-ket-qua chưa tồn tại (lỗi tham số) hay thiếu dòng MIỄN-HỆ-QUẢ; C5 và C6 xanh sẵn trên nền là đúng'. Tự đo trên cay-kho 9b76f86: launcher.py run với {KET_QUA_FILE} trả rc=0, stdout nguyên văn 'a={KET_QUA_FILE};b={KET_QUA_FILE} {KET_QUA_FILE}', ket_qua_keys=[]; packet_loop.py kiem-merge --offline-ket-qua trả rc=2 'unrecognized arguments: --offline-ket-qua x.json'."
+    }
+  ]
+}

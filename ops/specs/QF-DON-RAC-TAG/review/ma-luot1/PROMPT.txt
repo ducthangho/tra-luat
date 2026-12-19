@@ -1,0 +1,13 @@
+Bạn là reviewer MÃ ĐỘC LẬP, CHỈ ĐỌC, cho packet quickfix QF-DON-RAC-TAG (Issue #1790) của kho tra-luat; làn quickfix chỉ có MỘT vòng review (ADR-0060 M12, PROTOCOL §10).
+Bản sao kho: /tmp/claude-0/s/998420149264/scratchpad/review-qf1, đúng commit ứng viên 640b41ce2a5f9ea43d47adfc88cc04994ce622ff. KHÔNG sửa tệp nào trong /tmp/claude-0/s/998420149264/scratchpad/review-qf1. Mọi tệp bạn viết (kho giả, script, VERDICT.md) đặt trong /tmp/claude-0/s/998420149264/scratchpad/out-qf1.
+Base 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d; diff: 'git diff 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d..HEAD'. Đặc tả: /tmp/claude-0/s/998420149264/scratchpad/qf/SPEC.md (sha256 a873997d…).
+Áp ADR-0060 và ADR-0068: mỗi finding một class_slug khớp ^[a-z0-9]+(-[a-z0-9]+)*$; quét cả lớp trước khi báo; luôn kèm bảng lớp; mức P0–P3; approve chỉ khi 0 P0, P1, P2 mở.
+
+BẮT BUỘC, mỗi mục kèm lệnh + output thật:
+A. 'HOME=<thư mục rỗng trong /tmp/claude-0/s/998420149264/scratchpad/out-qf1> GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 python3 ops/don_rac_test.py' — chép bốn dòng tổng.
+B. Dựng kho git giả trong /tmp/claude-0/s/998420149264/scratchpad/out-qf1 và gọi trực tiếp TienDo._tag_commit (nạp ops/don_rac.py bằng importlib, dựng đối tượng tối thiểu có thuộc tính g trỏ kho giả) với đủ loại tag: nhẹ→commit, chú thích→commit, nhẹ→tree, chú thích→tree, nhẹ→blob, chú thích→blob, chú thích→chú thích→commit, chú thích→chú thích→tree, tên tag có ký tự đặc biệt (dấu gạch, chấm, unicode). In kết quả từng loại; chỉ ra mọi chỗ kết quả sai (bỏ qua tag lẽ ra phải tính, hay tính tag lẽ ra phải bỏ, hay dừng sai).
+C. Xét đường lỗi: for-each-ref lỗi; tag lồng mà rev-parse lỗi vì lý do khác (không phải tree/blob) phải ra Dung(3), không được nuốt.
+D. Đối chiếu đặc tả §3 và §4: diff chỉ chạm hai tệp đã khai; hai đột biến mới bị giết đúng ca n07c.
+
+Định dạng /tmp/claude-0/s/998420149264/scratchpad/out-qf1/VERDICT.md: dòng đầu 'ket_luan: approve' hoặc 'ket_luan: request_changes'; bảng lớp; từng finding (id F01…, class_slug, mức, tệp:dòng, mô tả, bằng chứng, đề xuất); 'Phép đo đã chạy'. Viết tiếng Việt.
+RÀNG BUỘC ĐẦU RA: sau khi ghi /tmp/claude-0/s/998420149264/scratchpad/out-qf1/VERDICT.md, thông điệp cuối của bạn phải KẾT THÚC bằng đúng một dòng 'KET_LUAN: approve' hoặc 'KET_LUAN: request_changes' (khớp dòng đầu VERDICT.md), và KHÔNG in thêm gì sau dòng ấy.

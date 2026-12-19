@@ -1,0 +1,64 @@
+schema_version: 1
+change_request_id: mcr-1642-35
+mission_issue: 1642
+requested_by: Dispatcher ke nhiem (phien Claude Code session_015GtxrYExCsKSeTKZXdryuH)
+reason: 'E2. M3 suat -2 (harness r7d) da tieu va KHONG XANH (chu kho, https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7867917419):
+  M3(a) con 5 ca pl:wp1342_native_seed_* skipped moi luot. Nguyen nhan da DO (7867982763): runner dat TEMP vao scratch duoi C:\tl-win,
+  noi nguoi dung khong co WRITE_OWNER nen fixture ACL cua B/T dat OWNER bi tu choi (ma 5); probe_acl r7/r7d do o %TEMP% nen bao dat gia.
+  Loi o moi truong harness, khong o B hay T. M3(b) da dat; lan chay hoan tat khong bi ngat. Het suat M3 va het suat review.'
+proposed_changes:
+- 'Giu nguyen envelope, packet plan va so lieu r33 (plan_hash 419861eac647dab085bf9dec67d42b8dcafa4c13904aabe256ff696e112d7bd2);
+  dac ta r7 (8b107bc3...) va quyet dinh E3/E5 r7 (293ec443...) giu nguyen.'
+- 'Harness r7e (thay r7d 1b66038c): probe_acl.py --dir do dung thu muc scratch, them phep chi OWNER, fail-close (ma 3);
+  controller.py goi kiem_acl tren --scratch truoc moi luot va dung ma 34 neu khong dat; T35 + 4 dot bien. Diff r7d->r7e va MANIFEST moi
+  chu kho duyet sau review.'
+- 'Lenh M3 dat --scratch duoi thu muc nguoi dung co Full (vd %LOCALAPPDATA%\Temp\wp1748-m3-3), khong duoi C:\tl-win; buoc chuan bi chay
+  probe_acl --dir dung duong dan ay va T33; khong dat => dung truoc M3, suat chua tieu.'
+- 'Them 1 suat review (40 -> 41) cho review harness r7e bang Antigravity, tran 0,5 USD; them 1 suat M3 gh-1642-wp1748-r7-g7-paired-M3-3,
+  cung tham so (18.000 s; canh bao 14.400; dung viec 17.400; don dep 600), moi quy tac dac ta r7 ap nhu suat r7. Tran #1642 99 -> 100.
+  Executor giu 55 (47 da dung, 8 du tru).'
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: unchanged
+risk_detail: 'Them mot luot M3 tren cung B va T, cung dac ta r7. Khong doi ADR, gate, K0-K7, M3(a)-(c), M4, M9. Bang chung r6, r7, suat -2
+  giu nguyen. Het suat review sau luot nay: sua harness lan nua can MCR moi.'
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 33
+proposed_revision: 34
+prior_plan_sha256: 5a8f2f6560694a9f4e09c17bd75e6568639cfe5d966a32db52c05bae070eb9ad
+evidence_suat_2:
+  token: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7865340680
+  seal: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7867870076
+  sealed_tag: luu-tru/wp1748-r7d-m3-niemphong
+  sealed_commit: b2a129c682c740aa8d2a9e862f79f0a6eb9d05ab
+  sha256sums: 169986ae4a3b77e563d5941e3f27faae2e185dfcd1917d7f8e1079e53af4fe2e
+  conclusion: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7867917419
+  acl_measurement: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7867982763
+  slot_suat_2: 'gh-1642-wp1748-r7-g7-paired-M3-2 da tieu 1/1; khong tai dung'
+harness_r7e:
+  manifest_sha256: ad428641867e4125a38925782348177a9687afe24f718bf110aa80b554395980
+  diff_r7d_r7e_sha256: 47c63a5992aa97269587ffb95688b98f54c74b15cbdee8a9a06e72dd93f7687a
+  selftest: 'TU KIEM 34/34 (+T33 chi Windows); DOT BIEN 41/41, 4 dot bien moi giet dung ly do'
+  review: null
+  owner_hash_approval: null
+steps:
+  S1_cai_r34: 'Chu kho duyet MCR; Dispatcher cai r34 (nhanh ops + tag luu-tru), doc lai khop bam.'
+  S2_review: 'Review harness r7e bang Antigravity (suat 41/41); chu kho duyet bam.'
+  S3_nguon_chuan_bi: 'Day nguon r7e, tag; duoi khoa: clone, venv, T33, probe_acl --dir <scratch>; bao chu kho, dung truoc M3.'
+  S4_M3: 'Bien nhan suat -3, token, mot lenh controller.py --scratch <thu muc nguoi dung>, niem phong, nha khoa; chu kho nghiem thu.'
+budget_within_100:
+  max_agent_invocations: 100
+  independent_review_reserved: 41
+  independent_review_used_before: 40
+  review_new: 1
+  m3_command_new: 1
+  additional_usd_max: 0.5
+device: DESKTOP-T9R33P2
+lock: 'C:\tl-win\KHOA.txt (ADR-0057/0058/0059); dang bi giu thi cho, khong chen.'
+stop: 'Moi guard hong hoac mo ho, het han, thieu bien nhan, troi moc, T33 hoac probe_acl scratch khong dat, finding P0-P2: dung, giu bo dem va bang chung. Khong retry.'
+freeze: 'Giu 8/8 packet khac, K6, #1652, #1643. Khong push san pham, PR, CI thu cong, merge, land, rollout.'
+closure_exception: 'Giu nguyen ngoai le wp1748 r7/g7 cua r32-r33 (het han 2027-01-15), ap ca cho suat -3.'

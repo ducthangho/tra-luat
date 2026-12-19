@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1793
+packet_id: wp1793
+spec_packet_id: DON-RAC-C
+mission_issue: 1506
+revision: 2
+generation: 1
+lease_id: wp1793-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/wp1793-don-rac-c
+target_branch: master
+base_sha: c9f5168daaa380d7c7875fd7bbdac8aa9b15553e
+start_from_sha: c9f5168daaa380d7c7875fd7bbdac8aa9b15553e
+reviewed_sha_required: c9f5168daaa380d7c7875fd7bbdac8aa9b15553e
+reviewed_sha_required_nghia: 'Nhánh thi công tách từ master hiện hành; mọi verdict neo exact head thật.'
+spec_sha256_required: 3f45e9bca015cb293157ae1488f3344cd92624e50b8cd38c8c7e3e4e7b42283b
+prompt_path: ops/specs/wp1793-r2.md
+prompt_sha256_required: 3f45e9bca015cb293157ae1488f3344cd92624e50b8cd38c8c7e3e4e7b42283b
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxrYV4nApSjY7LbtmfAz)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1793#issuecomment-7864969689
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1793#issuecomment-7864969689
+dieu_kien_cap: 'chủ kho duyệt băm r2 và cấp lease g1 (19-12). Đo ai-dang-giu bốn tệp write set: NGƯỜI_GIỮ 0 (packet_loop.py và land-packets/SKILL.md đã tách sang C2 vì #1788 đang giữ).'
+leased_at_utc: '2026-12-19T09:54:47Z'
+heartbeat_at: '2026-12-19T09:54:47Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T21:54:47Z'
+lease_expires_at_utc: '2026-12-19T21:54:47Z'
+access: read-write
+max_run_minutes: 480
+packet_attempt: 1
+work_order_id: wp1793-r2-g1-a1-claude
+review_reservation: 'wp1793/ma/1 google_antigravity 30 phút'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1793-spec@663f9fd5538d9cbbf3831c0233b3cc27e567f869
+spec_path: ops/specs/wp1793-r2.md
+spec_hash: 3f45e9bca015cb293157ae1488f3344cd92624e50b8cd38c8c7e3e4e7b42283b
+spec_blob: 43077518b416d96dee3e992a23dd6f6b145f8746
+write_set_hash: 46f370195414a4866d4841ddfd00ef1c43ebed69bef39e7d2cd47733d1ec0432
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+thay_the_cho: []
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+land_obligations:
+- Review offline Antigravity qua launcher (Q4); chủ kho duyệt merge neo SHA (ADR-0060 M7).
+- Lease và đặc tả KHÔNG vào nhánh mã; rút lease ngay sau land; M9 và Windows M3 theo ADR-0060, xin miễn nếu cần.
+executor_model: claude-opus-5-5
+write_set:
+- .github/workflows/ops-don-rac-lich.yml
+- ops/don_rac.py
+- ops/don_rac_lich_windows.ps1
+- ops/don_rac_test.py
+effective_write_set:
+- .github/workflows/ops-don-rac-lich.yml
+- ops/don_rac.py
+- ops/don_rac_lich_windows.ps1
+- ops/don_rac_test.py

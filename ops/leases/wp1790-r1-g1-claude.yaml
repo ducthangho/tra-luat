@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1790
+packet_id: wp1790
+spec_packet_id: QF-DON-RAC-TAG
+mission_issue: 1506
+revision: 1
+generation: 1
+lease_id: wp1790-r1-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/qf-don-rac-tag-tree
+target_branch: master
+base_sha: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+start_from_sha: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+reviewed_sha_required: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+reviewed_sha_required_nghia: 'Nhánh quickfix tách từ master 1d6cf71; mọi verdict neo exact head thật.'
+spec_sha256_required: a873997df11ca4fac01bc113964d53540d76624651a8fdd2f1336492b39165d7
+prompt_path: ops/specs/wp1790-r1.md
+prompt_sha256_required: a873997df11ca4fac01bc113964d53540d76624651a8fdd2f1336492b39165d7
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxrYV4nApSjY7LbtmfAz)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1790#issuecomment-7861987107
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1790#issuecomment-7861987107
+dieu_kien_cap: 'chủ kho "Duyệt băm và lease" (19-12). Đo ai-dang-giu hai tệp write set lúc cấp: NGƯỜI_GIỮ 1 = wp1509-r3-g3-claude, chỉ là BẢN SAO CŨ trên nhánh ops/land-wp1769 của phiên khác (tách master trước #1787); bản chính đã rút hạn ở 1d6cf71 và WP1509 đã đóng, nên không có writer thứ hai. Chủ kho chỉ đạo ưu tiên Mission 1506.'
+leased_at_utc: '2026-12-19T06:01:47Z'
+heartbeat_at: '2026-12-19T06:01:47Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T18:01:47Z'
+lease_expires_at_utc: '2026-12-19T18:01:47Z'
+access: read-write
+max_run_minutes: 240
+packet_attempt: 1
+work_order_id: wp1790-r1-g1-a1-claude
+review_reservation: 'wp1790/ma/1 google_antigravity 30 phút'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1790-spec@ad814e17dd6f5233a79023b7e9980a4fe463c53c
+spec_path: ops/specs/wp1790-r1.md
+spec_hash: a873997df11ca4fac01bc113964d53540d76624651a8fdd2f1336492b39165d7
+spec_blob: 73eda1fe7961664ac8fdf0da7958f339a0a3ccf5
+write_set_hash: af6ac80972b09957ce63ad91281dd37b8b81a204fb79529ca6e30adf586391bb
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+thay_the_cho: []
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+land_obligations:
+- Làn quickfix (PROTOCOL §10): một vòng review offline Antigravity; chủ kho duyệt merge neo SHA (ADR-0060 M7).
+- Lease và đặc tả KHÔNG đưa vào nhánh mã (bài học #1778/#1783); M9 và Windows M3 theo ADR-0060, xin miễn nếu cần.
+executor_model: claude-opus-5-5
+write_set:
+- ops/don_rac.py
+- ops/don_rac_test.py
+effective_write_set:
+- ops/don_rac.py
+- ops/don_rac_test.py

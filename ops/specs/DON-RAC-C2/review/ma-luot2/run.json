@@ -1,0 +1,76 @@
+{
+  "version": "1.6.2",
+  "run_id": "95c413f2eda8422f9ad3beae48362a5d",
+  "short_id": "95c413f2",
+  "ten": "wp1796-ma-luot2",
+  "lenh": {
+    "chuong_trinh": "python3",
+    "so_doi_so": 14,
+    "van_tay": "5d7c1f4464f3169c"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-19T13:32:54.015703+00:00",
+  "ket_thuc_utc": "2026-12-19T13:54:03.574059+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 11180,
+  "khoa_danh_tinh": "linux:506129",
+  "workspace": "/tmp/claude-0/s/998420149264/scratchpad/review-c2m2",
+  "head": "525f3c1ba1a382544e299ef382121971d4e9857e",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "4ce089a47a9b02c9ca93f761a398467b5f04263c572980289785aca2da85fd89",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "local_process",
+  "execution_surface": "subprocess",
+  "transport": "machine",
+  "transport_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+  "thuc_thi_duong_dan": "/usr/local/bin/python3.13",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "checkpoint_sha256": "0e685e887f213585bf55f93381762c1fe72430580f2f8cc7fd7513536757493c",
+  "prompt_ban_chup": "/tmp/claude-0/s/998420149264/scratchpad/runs/95c413f2/prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.004,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 1269.558,
+  "log_bam_luc_utc": "2026-12-19T13:54:03.578831+00:00",
+  "stdout_byte": 36,
+  "stdout_sha256": "002829f4b9cc90a22481dbc5c25b2dac1b6791e2c04ce296de6712841e8744c6",
+  "stderr_byte": 124,
+  "stderr_sha256": "88c68d15496c0f042ba2490b47739e893eb859f51a5e21124c0d4171c21efbf6"
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1780",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "a38a56454643ef183599cd3031fbb0ad540fe210",
+  "luc": "2026-12-19T14:07:54Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 9f484ab849004a45bf7a172d7b6ef3ca / agy --output-format text / stdout SHA-256 8c9345574249ce74375239fcd4a8d62a7a2e645e4097a97c14531c68abc21ad1",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "X01",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên a38a56454643ef183599cd3031fbb0ad540fe210: _fx80_do gọi s = s.resolve() đúng một lần ở chỗ dựng (AST xác nhận 0 .resolve() ở _fx1780_* của L và 1 chỗ dựng ở _fx80_do); _fx80_bay_config dùng gitdir/i: trên win32 với đường .as_posix(); _fx1780_bo_tri dùng ten.casefold() in (\"commondir\", \"gitdir\"); tự chạy dưới TMPDIR=<symlink> đạt t28 7/7, t27 13/13, t258 1/1 và trọn bộ 324/324 (rc=0, bỏ qua=0); đột biến x_resolve bị t286 giết, b_casefold bị t282 giết; mô phỏng Windows xác nhận gitdir/i:, COMMONDIR NTFS, junction tường minh refs/heads và E3-2/FIFO."
+    },
+    {
+      "finding_id_truoc": "X02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự kiểm 65/65 neo trong dot_bien_a2.py duy nhất/không rỗng và tự chạy lại 18 đột biến trên bản sao /tmp: đủ bốn vế X02 (c_thu_tu bị t282 giết, b_ghim_refs bị t286 giết, s_cwd và s_rong bị t284 giết) cùng m2, m7, m9, m1+m2, m1, m5, b_fifo, b_gitdir, s_lstat, e_dat_bien đều bị giết đúng ca đích và đúng lý do; a_reparse và b_reparse xác nhận mã chết trên Linux và bị giết trong mô phỏng Windows; workspace nguyên vẹn."
+    }
+  ]
+}

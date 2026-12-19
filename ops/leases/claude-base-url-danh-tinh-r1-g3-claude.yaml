@@ -44,8 +44,11 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1774#issuecomment-
 leased_at_utc: '2026-12-19T13:38:49Z'
 heartbeat_at: '2026-12-19T13:38:49Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-20T13:38:49Z'
-lease_expires_at_utc: '2026-12-20T13:38:49Z'
+lease_until: '2026-12-19T14:38:38Z'
+lease_expires_at_utc: '2026-12-19T14:38:38Z'
+withdrawn_at_utc: '2026-12-19T14:38:38Z'
+withdrawn_by: 'executor session_015GtxraFkPSaDHtQF83oYdM (chinh executor cua #1774)'
+withdrawn_reason: 'PR #1794 da merge (6bf7c6e, chu kho duyet M7 issuecomment-7867650623); CI master 50495335792 success 39/39. Rut som de nha write set sau land. Han goc 2026-12-20T13:38:49Z rut ve 2026-12-19T14:38:38Z. Khong doi spec_hash, write_set hay dieu cam.'
 max_run_minutes: 240
 packet_attempt: 3
 depends_on: []

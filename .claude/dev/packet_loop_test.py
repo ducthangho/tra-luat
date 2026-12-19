@@ -9258,7 +9258,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
                         ex if isinstance(ex.__cause__, OSError) else f"BỎ QUA không có OSError đo được: {ex}")
         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
-            if ten.startswith(("cong_b4_", "cong_d2b_")):  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ
+            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ
                 ket[ten] = (str if type(ex) is ChotB4 and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                 continue
             if ten.startswith("wp1174_"):
@@ -9359,6 +9359,8 @@ def _c1106(c, them=None, spec_path="ops/specs/X.md", doi=None, env=None, git_loi
             "--connector", f("cn.json", cn),
             *(("--offline-run-json", f("run.json", x["run"])) if not x.get("no_model") and not x.get("missing_model_run") else ()),
             *(("--offline-stdout", f("out.log", x["out"])) if not x.get("no_model") and not x.get("missing_model_stdout") else ()),
+            *(("--offline-ket-qua", f("kq.json", x["kq"])) if x.get("kq") is not None and "kq_arg" not in x else ()),   # #1695
+            *(("--offline-ket-qua", x["kq_arg"]) if "kq_arg" in x else ()),
             *(("--human-audit-comment", f("audit.json", x["audit"])) if x.get("audit") else ()),
             *(("--human-remote-run", f("remote.json", x["remote"])) if x.get("audit") and not x.get("missing_remote") else ()),
             *(("--human-transition-comment", f("transition.json", x["transition"])) if x.get("transition") else ()),
@@ -9598,6 +9600,167 @@ MUTANTS.update({
     "c1106_k6_buoc1_bo_mode": (' and m == "100644"', "", ["cong_c_k6_symlink"]),
     "c1106_d1_nhan_bool": ("so = lambda v: type(v) is int and v >= 1", "so = lambda v: isinstance(v, int) and v >= 1", ["cong_c_d1_generation_bool"]),
 })
+
+
+# --- #1695 K4-VERDICT-CO-BAM r4 (§7 mục 3, §8 C1–C7): `--offline-ket-qua`; mọi ca `cong_c_k4v_*` chỉ GIẾT bằng `ChotB4` của chính nó.
+def _k4v_ban_ghi(h, ket_luan="approve", p3=(), mo_p2=False, packet="PK", doi_tuong=None, loai="ma", schema="verdict_lop.v1"):
+    fs = [{"id": i, "class_slug": "lop-p3", "muc": "P3"} for i in p3] + ([{"id": "F09", "class_slug": "lop-p2", "muc": "P2"}] if mo_p2 else [])
+    bl = [{"class_slug": c, "finding_ids": [f["id"] for f in fs if f["class_slug"] == c], "trang_thai": "mo", "muc_cao_nhat_con_mo": c[-2:].upper()}
+          for c in dict.fromkeys(f["class_slug"] for f in fs)]
+    return json.dumps({"schema": schema, "packet_id": packet, "loai": loai, "luot": 1, "doi_tuong": doi_tuong or h, "luc": "2026-12-19T00:00:00Z",
+                       "reviewer": {"provider": "google_antigravity", "model_family": "gemini"}, "nguon": "run k4v", "ket_luan": ket_luan,
+                       "findings": fs, "bang_lop": bl, "doi_chieu": []}, ensure_ascii=False)
+
+
+def _K4V(stdout=False, run=None, sua=None, out=None, nen=None, **bg):
+    """doi cho `_c1106`: lease packet_id, tệp kết quả, run.json có `ket_qua_*` khớp; mặc định KHÔNG có --offline-stdout."""
+    def doi(x, w, h):
+        (nen or (lambda *_: None))(x, w, h)
+        if h:
+            bg.setdefault("packet", x["lease"].setdefault("packet_id", "PK"))
+            kq = (sua or str)(_k4v_ban_ghi(h, **bg))
+            x["run"].update(ket_qua_trang_thai="co", ket_qua_sha256=hashlib.sha256(kq.encode()).hexdigest(), ket_qua_byte=len(kq.encode()))
+            x.update(kq=kq, no_model=False, missing_model_stdout=out is None and not stdout, **({"out": out} if out is not None else {}))
+            x["run"].update({"stdout_sha256": hashlib.sha256(out.encode()).hexdigest()} if out is not None else {}, **(run or {}))
+    return doi
+
+
+def _k4v_ca(ten, rc_doi, phai=(), cam=(), **kw):
+    phai, cam = ((phai,) if isinstance(phai, str) else phai), ((cam,) if isinstance(cam, str) else cam)
+
+    def ca(c):
+        rc, o, e = _c1106(c, **kw)
+        if _co_banner(o) or _co_banner(e):
+            raise CliSapDo(f"k4v SẬP: rc={rc}; stderr={_txt(e)[-300:]!r}")
+        t = _txt(e) + _txt(o)
+        if rc != rc_doi or any(p not in t for p in phai) or any(x in t for x in cam):
+            raise ChotB4(ten, f"rc={rc} (đòi {rc_doi}); phai={phai!r} cam={cam!r}; ra={t[-700:]!r}")
+    return ca
+
+
+def _k4v_doc_mot_lan(c):
+    """C2: kiem-merge chạy TRONG tiến trình, đếm số lần đọc `kq.json` — phải đúng 1."""
+    import contextlib
+    import io
+    dem, goc = [], Path.read_bytes
+
+    def chay(script, args, sd, env):
+        sp = importlib.util.spec_from_file_location(f"pl_k4v_{time.time_ns()}", script)
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        o, e, cu = io.StringIO(), io.StringIO(), os.environ.get("PACKET_LOOP_CAM_DOC_CONG_TAC")
+        os.environ["PACKET_LOOP_CAM_DOC_CONG_TAC"], Path.read_bytes = "1", lambda p: (p.name == "kq.json" and dem.append(1), goc(p))[1]
+        try:
+            with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e):
+                rc = m.main(["--state-dir", str(sd), *map(str, args)])
+        except SystemExit as ex:
+            rc = ex.code if type(ex.code) is int else 1
+        finally:
+            Path.read_bytes = goc
+            os.environ.pop("PACKET_LOOP_CAM_DOC_CONG_TAC") if cu is None else os.environ.update(PACKET_LOOP_CAM_DOC_CONG_TAC=cu)
+        return rc, o.getvalue().encode(), e.getvalue().encode()
+    rc, o, e = _c1106(c, doi=lambda x, w, h: (_K4V()(x, w, h), h and x.update(chay=chay)))
+    if rc != 0 or len(dem) != 1:
+        raise ChotB4("cong_c_k4v_doc_mot_lan", f"rc={rc} (đòi 0), số lần đọc kq.json={len(dem)} (đòi 1); ra={_txt(e)[-400:]!r}")
+
+
+def _k4v_human(red=False, **kv):
+    """Đường người hợp lệ của r1187 cộng tệp kết quả; `red` làm audit sai head."""
+    def nen(x, w, h):
+        _cli1187(x, w, h)
+        import yaml
+        if h and red:
+            x["audit"]["body"] = yaml.safe_dump({**yaml.safe_load(x["audit"]["body"]), "reviewed_sha": "0" * 40})
+    return _K4V(nen=nen, **kv)
+
+
+_K4V_RUN_THIEU = lambda x, w, h: h and x.update(missing_model_run=True)  # noqa: E731
+_MIEN_K4 = "mien_cong: H K4 \u2014 thu nghiem K4 tep ket qua"
+CASES += [
+    ("cong_c_k4v_dat", _k4v_ca("cong_c_k4v_dat", 0, doi=_K4V())),
+    ("cong_c_k4v_doc_mot_lan", _k4v_doc_mot_lan),
+    ("cong_c_k4v_bam_lech", _k4v_ca("cong_c_k4v_bam_lech", 12, "K4", doi=_K4V(run={"ket_qua_sha256": hashlib.sha256(b"x").hexdigest()}))),
+    ("cong_c_k4v_vang_bam_khop", _k4v_ca("cong_c_k4v_vang_bam_khop", 12, "K4", doi=_K4V(run={"ket_qua_trang_thai": "vang"}))),
+    ("cong_c_k4v_ghi_workspace", _k4v_ca("cong_c_k4v_ghi_workspace", 12, "K4", doi=_K4V(run={"trang_thai": "ghi_workspace"}))),
+    ("cong_c_k4v_ma_thoat_false", _k4v_ca("cong_c_k4v_ma_thoat_false", 12, "K4", doi=_K4V(run={"ma_thoat": False}))),
+    ("cong_c_k4v_ma_thoat_1", _k4v_ca("cong_c_k4v_ma_thoat_1", 12, "K4", doi=_K4V(run={"ma_thoat": 1}))),
+    ("cong_c_k4v_head", _k4v_ca("cong_c_k4v_head", 12, "K4", doi=_K4V(run={"head": "0" * 40}))),
+    ("cong_c_k4v_doi_tuong", _k4v_ca("cong_c_k4v_doi_tuong", 12, "K4", doi=_K4V(doi_tuong="1" * 40))),
+    ("cong_c_k4v_packet", _k4v_ca("cong_c_k4v_packet", 12, "K4", doi=_K4V(packet="KHAC"))),
+    ("cong_c_k4v_changes", _k4v_ca("cong_c_k4v_changes", 12, "K4", doi=_K4V(ket_luan="changes_requested", p3=("F07",)))),
+    ("cong_c_k4v_blocked", _k4v_ca("cong_c_k4v_blocked", 12, "K4", doi=_K4V(ket_luan="blocked"))),
+    ("cong_c_k4v_approve_p2", _k4v_ca("cong_c_k4v_approve_p2", 12, "K4", doi=_K4V(mo_p2=True))),
+    ("cong_c_k4v_khoa_trung", _k4v_ca("cong_c_k4v_khoa_trung", 12, "K4", doi=_K4V(
+        ket_luan="changes_requested", p3=("F07",), sua=lambda k: k.replace('"ket_luan": "changes_requested"', '"ket_luan": "changes_requested", "ket_luan": "approve"')))),
+    ("cong_c_k4v_nan", _k4v_ca("cong_c_k4v_nan", 12, "K4", doi=_K4V(sua=lambda k: k.replace('"luot": 1', '"luot": NaN')))),
+    ("cong_c_k4v_json_hong", _k4v_ca("cong_c_k4v_json_hong", 12, "K4", doi=_K4V(sua=lambda k: k[:-1]))),
+    ("cong_c_k4v_schema_sai", _k4v_ca("cong_c_k4v_schema_sai", 12, "K4", doi=_K4V(schema="verdict_lop.v0"))),
+    ("cong_c_k4v_loai_dac_ta", _k4v_ca("cong_c_k4v_loai_dac_ta", 12, "K4", doi=_K4V(loai="dac_ta"))),
+    # C3
+    ("cong_c_k4v_p3_khong_mien", _k4v_ca("cong_c_k4v_p3_khong_mien", 12, ("K5", "offline:F07"), doi=_K4V(p3=("F07",)))),
+    ("cong_c_k4v_p3_mien", _k4v_ca("cong_c_k4v_p3_mien", 0, doi=lambda x, w, h: (_K4V(p3=("F07",))(x, w, h), _CMT("mien_p3: H offline:F07")(x, w, h)))),
+    ("cong_c_k4v_id_khoang_trang", _k4v_ca("cong_c_k4v_id_khoang_trang", 12, "K4", doi=_K4V(p3=("F 07",)))),
+    ("cong_c_k4v_id_phay", _k4v_ca("cong_c_k4v_id_phay", 12, "K4", doi=_K4V(p3=("F07,F08",)))),
+    ("cong_c_k4v_gom_khi_stdout_do", _k4v_ca("cong_c_k4v_gom_khi_stdout_do", 12, ("K4", "offline:F07"), doi=_K4V(p3=("F07",), out="**KET_LUAN: approve**\n"))),
+    ("cong_c_k4v_gom_khi_nguoi_do", _k4v_ca("cong_c_k4v_gom_khi_nguoi_do", 12, ("K4", "offline:F07"),
+                                            doi=_k4v_human(red=True, p3=("F07",), stdout=False), repo="ducthangho/tra-luat")),
+    # C4
+    ("cong_c_k4v_hai_duong_dat", _k4v_ca("cong_c_k4v_hai_duong_dat", 0, doi=_K4V(out="review\nKET_LUAN: approve\n"))),
+    ("cong_c_k4v_hai_duong_stdout_do", _k4v_ca("cong_c_k4v_hai_duong_stdout_do", 12, "K4", doi=_K4V(out="KET_LUAN: changes_requested\n"))),
+    ("cong_c_k4v_hai_duong_kq_do", _k4v_ca("cong_c_k4v_hai_duong_kq_do", 12, "K4", doi=_K4V(ket_luan="changes_requested", p3=("F07",), out="review\nKET_LUAN: approve\n"))),
+    ("cong_c_k4v_thieu_run", _k4v_ca("cong_c_k4v_thieu_run", 12, "K4", doi=lambda x, w, h: (_K4V()(x, w, h), _K4V_RUN_THIEU(x, w, h)))),
+    ("cong_c_k4v_run_mot_minh", _k4v_ca("cong_c_k4v_run_mot_minh", 12, "K4", doi=lambda x, w, h: h and x.update(missing_model_stdout=True))),
+    ("cong_c_k4v_nguoi_kq_thieu_run", _k4v_ca("cong_c_k4v_nguoi_kq_thieu_run", 12, "K4",
+                                              doi=lambda x, w, h: (_k4v_human(packet="wp55")(x, w, h), h and x.update(no_model=True)), repo="ducthangho/tra-luat")),
+    ("cong_c_k4v_nguoi_kq_rong", _k4v_ca("cong_c_k4v_nguoi_kq_rong", 12, "K4",
+                                         doi=lambda x, w, h: (_cli1187(x, w, h), h and x.update(kq_arg="")), repo="ducthangho/tra-luat")),
+    ("cong_c_k4v_stdout_kq_rong", _k4v_ca("cong_c_k4v_stdout_kq_rong", 12, "K4", doi=lambda x, w, h: h and x.update(kq_arg=""))),
+    # C7
+    ("cong_c_k4v_mien_kq_do", _k4v_ca("cong_c_k4v_mien_kq_do", 0, "MIỄN-HỆ-QUẢ  K5: P3 từ K4",
+                                      doi=lambda x, w, h: (_K4V(run={"head": "0" * 40})(x, w, h), _CMT(_MIEN_K4)(x, w, h)))),
+    ("cong_c_k4v_mien_nguoi_do", _k4v_ca("cong_c_k4v_mien_nguoi_do", 0, "MIỄN-HỆ-QUẢ  K5: P3 từ K4",
+                                         doi=lambda x, w, h: (_k4v_human(red=True)(x, w, h), h and x.update(kq=None, no_model=True), _CMT(_MIEN_K4)(x, w, h)),
+                                         repo="ducthangho/tra-luat")),
+    ("cong_c_k4v_mien_stdout_do", _k4v_ca("cong_c_k4v_mien_stdout_do", 0, cam="MIỄN-HỆ-QUẢ  K5: P3 từ K4",
+                                          doi=lambda x, w, h: h and (x.update(out="KET_LUAN: changes_requested\n"), _CMT(_MIEN_K4)(x, w, h)))),
+    ("cong_c_k4v_khong_mien", _k4v_ca("cong_c_k4v_khong_mien", 12, "K4", cam="MIỄN-HỆ-QUẢ  K5: P3 từ K4", doi=_K4V(run={"head": "0" * 40}))),
+    ("cong_c_k4v_mien_k5_do", _k4v_ca("cong_c_k4v_mien_k5_do", 12, "K5", cam="MIỄN-HỆ-QUẢ  K5: P3 từ K4",
+                                      doi=lambda x, w, h: (_K4V(run={"head": "0" * 40})(x, w, h), _P3(x, w, h), _CMT(_MIEN_K4)(x, w, h)))),
+]
+_K4V_GOM = "        v = sha_v = None\n"
+MUTANTS.update({
+    "k4v_bo_nhanh_moi": ('        if co["offline_ket_qua"]:\n            if id_sai:', '        if False:\n            if id_sai:', ["cong_c_k4v_bam_lech", "cong_c_k4v_changes"]),
+    "k4v_doi_stdout": ('if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):', 'if not (co["offline_run_json"] and co["offline_stdout"]):', ["cong_c_k4v_dat"]),
+    "k4v_bo_sha": (' and r.get("ket_qua_sha256") == sha_v', "", ["cong_c_k4v_bam_lech"]),
+    "k4v_bo_co": ('r.get("ket_qua_trang_thai") == "co" and ', "", ["cong_c_k4v_vang_bam_khop"]),
+    "k4v_bo_xong": (' and r.get("trang_thai") == "xong"', "", ["cong_c_k4v_ghi_workspace"]),
+    "k4v_bo_type_int": ('type(r.get("ma_thoat")) is int and ', "", ["cong_c_k4v_ma_thoat_false"]),
+    "k4v_bo_eq0": (' and r["ma_thoat"] == 0', "", ["cong_c_k4v_ma_thoat_1"]),
+    "k4v_bo_head": ('r.get("head") == h and r.get("trang_thai")', 'r.get("trang_thai")', ["cong_c_k4v_head"]),
+    "k4v_bo_doi_tuong": (' and v.get("doi_tuong") == h', "", ["cong_c_k4v_doi_tuong"]),
+    "k4v_bo_packet": ('v.get("packet_id") == lease.get("packet_id") and ', "", ["cong_c_k4v_packet"]),
+    "k4v_bo_approve": (' and v.get("ket_luan") == "approve"', "", ["cong_c_k4v_changes", "cong_c_k4v_blocked"]),
+    "k4v_json_loads": ("v, sha_v = _doc_json(a.offline_ket_qua, RC_GATE)", "_b = Path(a.offline_ket_qua).read_bytes(); v, sha_v = json.loads(_b), hashlib.sha256(_b).hexdigest()", ["cong_c_k4v_khoa_trung"]),
+    "k4v_bo_vl": ("            _vl_noi_tai(v)  # bản ghi", "            pass  # bản ghi", ["cong_c_k4v_approve_p2"]),
+    "k4v_doc_lai": (' and r.get("ket_qua_sha256") == sha_v', ' and r.get("ket_qua_sha256") == hashlib.sha256(Path(a.offline_ket_qua).read_bytes()).hexdigest()', ["cong_c_k4v_doc_mot_lan"]),
+    "k4v_khong_day_p3": ('                        p3.append(("offline", f["id"]))', "                        pass", ["cong_c_k4v_p3_khong_mien"]),
+    "k4v_day_slug": ('p3.append(("offline", f["id"]))', 'p3.append(("offline", f["class_slug"]))', ["cong_c_k4v_p3_khong_mien", "cong_c_k4v_p3_mien"]),
+    "k4v_doi_tien_to": ('p3.append(("offline", f["id"]))', 'p3.append(("offl", f["id"]))', ["cong_c_k4v_p3_khong_mien", "cong_c_k4v_p3_mien"]),
+    "k4v_bo_mau_id": ('if re.fullmatch(r"[A-Za-z0-9_.-]+", f["id"]):', "if True:", ["cong_c_k4v_id_khoang_trang", "cong_c_k4v_id_phay"]),
+    "k4v_chi_cam_khoang_trang": ('if re.fullmatch(r"[A-Za-z0-9_.-]+", f["id"]):', 'if not any(ch.isspace() for ch in f["id"]):', ["cong_c_k4v_id_phay"]),
+    "k4v_stdout_truoc_gom": (_K4V_GOM, '        if getattr(a, "offline_stdout", None) is not None and not Path(a.offline_stdout).read_bytes().rstrip().endswith(b"\\nKET_LUAN: approve"):\n            _die(RC_GATE, "stdout do som")\n' + _K4V_GOM, ["cong_c_k4v_gom_khi_stdout_do"]),
+    "k4v_nguoi_truoc_gom": (_K4V_GOM, '        if a.human_audit_comment:\n            _human_merge(a, root, lease, spec, p3)\n' + _K4V_GOM, ["cong_c_k4v_gom_khi_nguoi_do"]),
+    "k4v_or_stdout": ('        if co["offline_stdout"]:\n', '        if co["offline_stdout"] and not co["offline_ket_qua"]:\n', ["cong_c_k4v_hai_duong_stdout_do"]),
+    "k4v_or_kq": ('        if co["offline_ket_qua"]:\n            if id_sai:', '        if co["offline_ket_qua"] and not co["offline_stdout"]:\n            if id_sai:', ["cong_c_k4v_hai_duong_kq_do"]),
+    "k4v_gia_tri_that": ("getattr(a, x, None) is not None for x in", "bool(getattr(a, x, None)) for x in", ["cong_c_k4v_nguoi_kq_rong", "cong_c_k4v_stdout_kq_rong"]),
+    "k4v_return_som_cu": ('        if not any(co.values()):\n            if a.human_audit_comment:', '        if not (co["offline_run_json"] or co["offline_stdout"]):\n            if a.human_audit_comment:', ["cong_c_k4v_nguoi_kq_thieu_run"]),
+    "k4v_bo_dong_mien": ('        print("  MIỄN-HỆ-QUẢ  K5: P3 từ K4 không chắc đầy đủ vì K4 miễn", file=sys.stderr)', "        pass", ["cong_c_k4v_mien_kq_do"]),
+    "k4v_in_khi_khong_mien": ('if "K4" in dung and "K5" in dat and', 'if "K5" in dat and', ["cong_c_k4v_khong_mien"]),
+    "k4v_bo_ve_nguoi": (' or a.human_audit_comment is not None):\n        print("  MIỄN-HỆ-QUẢ  K5: P3 từ K4', '):\n        print("  MIỄN-HỆ-QUẢ  K5: P3 từ K4', ["cong_c_k4v_mien_nguoi_do"]),
+    "k4v_in_ca_stdout": ('(getattr(a, "offline_ket_qua", None) is not None or a.human_audit_comment is not None)', "True", ["cong_c_k4v_mien_stdout_do"]),
+    "k4v_bo_ve_k5": ('if "K4" in dung and "K5" in dat and', 'if "K4" in dung and', ["cong_c_k4v_mien_k5_do"]),
+})
+MUTANTS["c1106_k4_bo_head"][2].append("cong_c_k4v_head")
 
 
 # --- #1236 đợt C (`ops/specs/wp1236-r12.md`, mục *D2b chi tiết*, bảng C1–C9): D2b của `kiem-dong-wp`. Mỗi biến thể so ĐÚNG bộ (rc, các lý do

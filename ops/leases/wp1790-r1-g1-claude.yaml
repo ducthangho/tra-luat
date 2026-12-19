@@ -36,8 +36,8 @@ dieu_kien_cap: 'chủ kho "Duyệt băm và lease" (19-12). Đo ai-dang-giu hai 
 leased_at_utc: '2026-12-19T06:01:47Z'
 heartbeat_at: '2026-12-19T06:01:47Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-19T18:01:47Z'
-lease_expires_at_utc: '2026-12-19T18:01:47Z'
+lease_until: '2026-12-19T08:44:32Z'
+lease_expires_at_utc: '2026-12-19T08:44:32Z'
 access: read-write
 max_run_minutes: 240
 packet_attempt: 1
@@ -72,3 +72,14 @@ write_set:
 effective_write_set:
 - ops/don_rac.py
 - ops/don_rac_test.py
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-19T18:01:47Z'
+  han_moi_utc: '2026-12-19T08:44:32Z'
+  chi_thi: >-
+    Chu kho: "Khong bao gio cho phep la duoc tu het han ca, xong la phai rut lease" (19-12) va duyet merge
+    https://github.com/ducthangho/tra-luat/pull/1791#issuecomment-7862881827.
+  ly_do: >-
+    WP1790 da MERGE: PR #1791 head d539085, merge commit 34fca4768309815e2b3aa69377334d342ab1bbc9.
+    Ban ghi M8 https://github.com/ducthangho/tra-luat/issues/1790#issuecomment-7863909044 da dang.
+  vi_sao_khong_dung_bia_mo: 'Khong co lease ke nhiem. Lease nay KHONG nam tren master nen rut tren nhanh lease la du.'
+  nguoi_rut: 'phien Claude executor WP1790 (session_015GtxrYV4nApSjY7LbtmfAz)'

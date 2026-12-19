@@ -210,6 +210,14 @@ HAU_TO_SHIM = (".exe", ".cmd", ".bat", ".ps1")
 VO_SHELL = ("bash", "sh", "dash", "zsh", "ksh", "cmd", "powershell", "pwsh", "env", "wsl")
 _PROBE_AGENT = {"claude": ("claude_trust",), "codex": (), "khong": ()}
 _PROVIDER_AGENT = {"claude": "anthropic_claude", "codex": "openai_codex"}
+# #1774 (CLAUDE-BASE-URL-DANH-TINH): lượt agent `claude` chỉ được ghi `anthropic_claude` khi `ANTHROPIC_BASE_URL`
+# của tiến trình con VẮNG hoặc đúng dạng dưới. DANH SÁCH CHO PHÉP nguyên văn, không bộ phân tích URL: `urlsplit` của
+# Python và `URL` của Node (thứ Claude Code dùng) đọc `\` + `@` khác nhau, nên so host sau khi phân tích là lỗ.
+# `re.ASCII` là bắt buộc: thiếu nó `IGNORECASE` gộp U+017F vào `s` và `httpſ://api.anthropic.com` khớp.
+_DANG_BASE_URL_ANTHROPIC = re.compile(r"https://api\.anthropic\.com(?::443)?/?", re.IGNORECASE | re.ASCII)
+_CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep https://api.anthropic.com[:443][/] "
+                  "(gia tri khong in ra): luot nay khong chung minh duoc do Anthropic phuc vu; go hoac sua bien, "
+                  "hoac khai --agent khong neu luot khong can danh tinh Anthropic")
 
 
 def _ten_lenh_chuan(lenh0) -> str:
@@ -236,7 +244,7 @@ def _kiem_bang_transport(bang=_TRANSPORT_CONTRACTS) -> dict:
     return theo_lenh
 
 
-def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
+def _quyet_dinh_agent(lenh: list[str], agent: str | None = None, env=None) -> dict:
     """MỘT nguồn sự thật cho agent của lượt: bộ probe VÀ định danh ghi vào `run.json` đều lấy từ đây.
 
     `--agent` thắng suy luận từ tên. Không khai: tên chuẩn hoá là `claude`/`codex` ⇒ agent ấy; là
@@ -255,6 +263,11 @@ def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
                    "them --agent claude|codex; neu luot nay khong chay agent thi khai --agent khong")
     else:
         suy_ra = "khong"
+    env = os.environ if env is None else env
+    # Khoá CÓ MẶT mà rỗng vẫn là có mặt: không gộp với vắng. Giá trị không in ra (có thể mang userinfo).
+    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env and not _DANG_BASE_URL_ANTHROPIC.fullmatch(
+            env["ANTHROPIC_BASE_URL"]):
+        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)
     provider = _PROVIDER_AGENT.get(suy_ra)
     contract = next((c for c in theo_lenh.values() if c["provider"] == provider), None) if provider else (
         theo_lenh[ten] if ten in theo_lenh and theo_lenh[ten]["provider"] not in _PROVIDER_AGENT.values()

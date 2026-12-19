@@ -490,6 +490,13 @@ python .claude/dev/launcher.py run --run-root ~/.tl-runs --agent claude -- bash 
 `transport_sha256` là băm tệp `lenh[0]` resolve theo `cwd` = workspace và `PATH` của con (`thuc_thi_duong_dan`),
 con được phóng bằng chính đường ấy; không resolve được ⇒ `null` + `thuc_thi_ly_do`. Shim `.cmd`/npm: băm SHIM.
 
+Chốt danh tính `ANTHROPIC_BASE_URL`: lượt agent `claude` (khai `--agent claude` hay suy từ tên lệnh) bị chặn với mã 2
+khi biến `ANTHROPIC_BASE_URL` có mặt trong môi trường tiến trình mà không đúng dạng cho phép `https://api.anthropic.com`,
+tuỳ chọn `:443` và một `/` cuối (so nguyên văn, không phân biệt hoa thường, chỉ ký tự ASCII; giá trị rỗng cũng bị
+chặn). Lối ra: gỡ hoặc sửa biến, hoặc khai `--agent khong` nếu lượt không cần danh tính Anthropic. Môi trường Claude
+Code trên cloud đặt sẵn giá trị hợp lệ. Giới hạn: launcher chỉ đọc biến tiến trình, không đọc tệp settings của Claude
+Code hay các biến định tuyến khác như `CLAUDE_CODE_USE_BEDROCK` và `CLAUDE_CODE_USE_VERTEX`.
+
 ### Ba thứ đã trả giá khi dựng lượt chạy thật (14-08-2026)
 
 **`--run-root` phải nằm NGOÀI kho.** Thư mục chạy không có trong bảng loại trừ của

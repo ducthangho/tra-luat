@@ -22,6 +22,7 @@ import sys
 import tarfile
 import tempfile
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -1052,17 +1053,41 @@ class Cong:
         g(w, "push", "-q", "origin", "master")
         g(w, "fetch", "-q", "origin")
 
-    def doi_lease(self, han, **them):
+    def doi_lease(self, han, luc=None, **them):
+        """`luc`: giờ commit (GIT_COMMITTER_DATE) của commit đổi lease — wp1796 H2 và F01."""
         w = self.k.w
         g(w, "checkout", "-q", "ops/l")
         d, nd = self.k.lease("l1", 9, "pr1", **them)
         nd = nd.replace("2099-01-01T00:00:00Z", han)
         (w / d).write_text(nd)
-        g(w, "add", "-A"), g(w, "commit", "-qm", "doi lease")
+        g(w, "add", "-A")
+        cu = os.environ.get("GIT_COMMITTER_DATE")
+        if luc:
+            os.environ["GIT_COMMITTER_DATE"] = luc
+        try:
+            g(w, "commit", "-qm", "doi lease")
+        finally:
+            os.environ.pop("GIT_COMMITTER_DATE", None)
+            if cu is not None:
+                os.environ["GIT_COMMITTER_DATE"] = cu
         g(w, "push", "-q", "origin", "ops/l")
         g(w, "checkout", "-q", "master")
         g(w, "fetch", "-q", "origin")
         return g(w, "rev-parse", "origin/ops/l")
+
+    def chi_con_tag(self, nha, tag, day=True, oid_may_chu=None):
+        """wp1796: như sau ADR-0070 D4 — nhánh lease bị xoá trên máy chủ, commit nhả chỉ còn được `tag` giữ.
+        `day=False`: tag chỉ có trên máy. `oid_may_chu`: máy chủ có tag cùng tên nhưng trỏ OID khác."""
+        w = self.k.w
+        g(w, "tag", tag, oid_may_chu or nha)
+        if day:
+            g(w, "push", "-q", "origin", f"refs/tags/{tag}")
+        g(w, "push", "-q", "origin", ":ops/l")
+        g(w, "branch", "-D", "ops/l")
+        g(w, "fetch", "-q", "--prune", "origin")
+        if oid_may_chu:
+            g(w, "tag", "-f", tag, nha)   # sau fetch: fetch từ chối ghi đè tag cục bộ
+        bang(g(w, "branch", "-a", "--contains", nha) == "", "dựng ca hỏng: commit nhả vẫn trên một nhánh")
 
     def bien_nhan(self, dot, nha=None, muc=(), **doi):
         d = {"schema": "don_rac.v1", "packet": 9, "dot": dot, "luc_utc": "2026-12-18T00:00:00Z", "lenh": "nhanh",
@@ -1108,6 +1133,17 @@ def c21b_gia_han_bi_chan():
 
 
 @ca
+def c21o_tang_han_lease_da_het_bi_chan():
+    """Chốt giảm hạn: commit đẩy hạn của lease ĐÃ hết lùi về sau (vẫn trong quá khứ, vẫn trong dung sai) không phải commit nhả.
+    Chỉ chốt `han_sau < han_truoc` phân biệt được ca này — chốt 'đã hết hạn lúc đo' (F01) không bắt được nó."""
+    with kho() as k:
+        c = Cong(k)
+        c.doi_lease("2001-01-01T00:00:00Z")
+        nha = c.doi_lease("2002-01-01T00:00:00Z")
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "commit tăng hạn được nhận")
+
+
+@ca
 def c21c_sha_master_bi_chan():
     with kho() as k:
         c = Cong(k)
@@ -1138,6 +1174,89 @@ def c21d_thieu_dot_va_chay_kho():
         bang(any("sai schema" in x for x in c.kiem([c.bien_nhan(1, packet=8), c.bien_nhan(2, nha)])), "sai packet được nhận")
         bang(any("loi" in x for x in c.kiem([c.bien_nhan(1, muc=[{"dich": "a", "trang_thai": "loi"}]), c.bien_nhan(2, nha)])),
              "mục loi không chuyen_lich được nhận")
+
+
+def _gio(phut_tu_bay_gio):
+    return (datetime.now(timezone.utc) + timedelta(minutes=phut_tu_bay_gio)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+@ca
+def c21g_nha_chi_con_trong_tag_luu_tru():
+    """wp1796 H1: nhánh lease đã xoá ở đợt 2, commit nhả chỉ còn trong tag `luu-tru/*` có trên máy chủ ⇒ đạt."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        c.chi_con_tag(nha, "luu-tru/ops/l")
+        bang(c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)]) == [], "commit nhả giữ bằng tag luu-tru bị chặn")
+
+
+@ca
+def c21h_tag_ten_thuong_bi_chan():
+    """wp1796 H1: tag ngoài `luu-tru/` không giữ được commit nhả (tag tên thường xoá được qua ops-don-ref)."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        c.chi_con_tag(nha, "khac/ops/l")
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "tag tên thường được nhận")
+
+
+@ca
+def c21i_tag_luu_tru_chi_cuc_bo_bi_chan():
+    """wp1796 H1: tag `luu-tru/*` chỉ tạo trên máy, máy chủ không có ⇒ đỏ."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        c.chi_con_tag(nha, "luu-tru/ops/l", day=False)
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "tag luu-tru cục bộ được nhận")
+
+
+@ca
+def c21j_tag_cuc_bo_lech_oid_may_chu_bi_chan():
+    """wp1796 H1: tag `luu-tru/*` cục bộ chứa commit nhả nhưng máy chủ có cùng tên trỏ OID khác ⇒ đỏ."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        c.chi_con_tag(nha, "luu-tru/ops/l", oid_may_chu=c.m)
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "tag lệch OID máy chủ được nhận")
+
+
+@ca
+def c21k_han_sau_commit_8_phut_dat():
+    """wp1796 H2: tiền lệ rút hạn đặt hạn mới +8…+12 phút sau giờ commit ⇒ đạt."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease(_gio(-30 + 8), luc=_gio(-30))
+        bang(c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)]) == [], "rút hạn +8 phút bị chặn")
+
+
+@ca
+def c21l_han_sau_commit_21_phut_bi_chan():
+    """wp1796 H2: hạn mới quá giờ commit + 20 phút ⇒ chưa nhả thật."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease(_gio(-60 + 21), luc=_gio(-60))
+        bang(any("nha_lease" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "rút hạn +21 phút được nhận")
+
+
+@ca
+def c21m_gio_commit_gia_tuong_lai_bi_chan():
+    """Review mã wp1796 F01: giờ commit do người commit đặt; commit giờ giả +2 ngày, hạn mới +1 ngày (vẫn < hạn cũ, vẫn ≤ giờ
+    commit) — lease còn sống lúc đo ⇒ chưa nhả."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease(_gio(24 * 60), luc=_gio(2 * 24 * 60))
+        bang(any("nha_lease không phải" in x for x in c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])), "lease còn sống được nhận")
+
+
+@ca
+def c21n_ls_remote_loi_la_khong_do_duoc():
+    """Review mã wp1796 F02: `ls-remote` lỗi ⇒ đỏ với trạng thái KHÔNG ĐO ĐƯỢC, không báo nhầm thành 'không phải commit nhả'."""
+    with kho() as k:
+        c = Cong(k)
+        nha = c.doi_lease("2001-01-01T00:00:00Z")
+        g(k.w, "remote", "set-url", "origin", k.t / "khong_co.git")
+        thieu = c.kiem([c.bien_nhan(1), c.bien_nhan(2, nha)])
+        bang(any("KHÔNG ĐO ĐƯỢC" in x for x in thieu) and not any("không phải commit nhả" in x for x in thieu), str(thieu))
 
 
 @ca
@@ -1269,8 +1388,16 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("bo_doi_nha_lease", "don_rac", "    if getattr(a, \"dot\", None) == 2 and not (nha and RE_SHA40.match(nha)):", "    if False:", "x19_ma_thoat"),
     ("cong_khong_ap", "packet_loop", "        return False   # cổng chưa land", "        return False   # x\n    return False  # cổng chưa land", "c20_ap_theo_dau_cong"),
     ("cong_hoi_to", "packet_loop", "    if not dau:\n        return False", "    if not dau:\n        return True", "c20_ap_theo_dau_cong"),
-    ("cong_khong_doi_giam", "packet_loop", "    return han_sau < han_truoc and han_sau <= luc_commit", "    return han_sau <= luc_commit or han_sau >= han_truoc", "c21b_gia_han_bi_chan"),
-    ("cong_bo_contains", "packet_loop", "    if _git_do(root, \"branch\", \"-r\", \"--contains\", nha)[1].strip() == b\"\":", "    if False:", "c21f_nha_lease_khong_tren_may_chu"),
+    ("cong_khong_doi_giam", "packet_loop", "    return han_sau < han_truoc and han_sau <= luc_commit", "    return han_sau <= luc_commit or han_sau >= han_truoc", "c21o_tang_han_lease_da_het_bi_chan"),
+    ("cong_bo_contains", "packet_loop", "    if giu is not True:\n        return giu", "    if False:\n        return giu", "c21f_nha_lease_khong_tren_may_chu"),
+    ("cong_bo_het_han_luc_do", "packet_loop", " and han_sau <= datetime.now(timezone.utc)\n", "\n", "c21m_gio_commit_gia_tuong_lai_bi_chan"),
+    ("cong_ls_remote_loi_thanh_khong", "packet_loop", "    return None if loi else False\n", "    return False\n", "c21n_ls_remote_loi_la_khong_do_duoc"),
+    ("cong_bo_tag_luu_tru", "packet_loop", "\"refs/remotes/origin/\", \"refs/tags/luu-tru/\")", "\"refs/remotes/origin/\")", "c21g_nha_chi_con_trong_tag_luu_tru"),
+    ("cong_nhan_moi_tag", "packet_loop", "\"refs/remotes/origin/\", \"refs/tags/luu-tru/\")", "\"refs/remotes/origin/\", \"refs/tags/\")", "c21h_tag_ten_thuong_bi_chan"),
+    ("cong_bo_ls_remote", "packet_loop", "        if rc == 0 and f\"{oid}\\t{ref}\" in xa.decode().splitlines():", "        if True:", "c21i_tag_luu_tru_chi_cuc_bo_bi_chan"),
+    ("cong_ls_remote_chi_ten", "packet_loop", "        if rc == 0 and f\"{oid}\\t{ref}\" in xa.decode().splitlines():", "        if rc == 0 and xa.strip():", "c21j_tag_cuc_bo_lech_oid_may_chu_bi_chan"),
+    ("cong_bo_dung_sai", "packet_loop", "D5_DUNG_SAI_RUT_HAN = timedelta(minutes=20)", "D5_DUNG_SAI_RUT_HAN = timedelta(minutes=0)", "c21k_han_sau_commit_8_phut_dat"),
+    ("cong_bo_tran_dung_sai", "packet_loop", " and han_sau <= luc_commit + D5_DUNG_SAI_RUT_HAN and", " and", "c21l_han_sau_commit_21_phut_bi_chan"),
     ("cong_khong_doi_dot2", "packet_loop", "    if not (dot[1] and dot[2]):", "    if not (dot[1] or dot[2]):", "c21d_thieu_dot_va_chay_kho"),
     ("cong_bo_bia_mo", "packet_loop", "    if isinstance(sau, dict) and isinstance(sau.get(\"da_bi_thay_the\"), str) and sau[\"da_bi_thay_the\"].strip():", "    if False:", "c21e_bia_mo_dat"),
     ("cong_khong_goi_d5", "packet_loop", "        _d5_don_rac(root, a, bb, ls, thieu)\n", "", "c22_cong_goi_d5"),

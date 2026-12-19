@@ -17100,7 +17100,7 @@ def r1695_ket_thuc_som():
         fds, cu = [], (m._phong, m._mo_thu_muc_luot)
         m._phong, m._mo_thu_muc_luot = lambda *x, **y: (_ for _ in ()).throw(OSError(2, "tiem loi phong")), lambda d: (fds.append(cu[1](d)), fds[-1])[1]
         try:
-            du_khoa("phong", *_r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass")))
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass")); du_khoa("phong", kq, so)   # giữ kq (M07)
             for f in fds:
                 with contextlib.suppress(OSError):   # đã đóng ⇒ fstat ném OSError; còn mở ⇒ đỏ
                     bang(not os.fstat(f), f"M05: fd ghim {f} con mo sau khi lenh_run tra ve")
@@ -17148,7 +17148,7 @@ DOT_BIEN = [
     ("r1695_bo_thoat_ghim", ('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'), ["r1695_ket_thuc_som"]),
     ("r1695_ghim_loi_dir_fd_none", [('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'),
                                     ('        if dfd is not None:\n            try:\n                fd = os.open(_TEN_KET_QUA', '        if dfd is not None or _CO_DIR_FD:\n            try:\n                fd = os.open(_TEN_KET_QUA')], ["r1695_ket_thuc_som"]),
-    ("r1695_bo_dong_fd_phong", ('        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH', '        if False:   # #1695 M05: đóng TƯỜNG MINH'), ["r1695_ket_thuc_som"]),
+    ("r1695_bo_dong_fd_phong", ('        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH', '        if False:   # #1695 M05: đóng TƯỜNG MINH'), ["r1695_ket_thuc_som"], ("posix", "khong dir_fd thi dfd_kq luon None (#1695 M06)")),
     ("r1695_doi_ly_do_ghim", ('ly_do_dung="khong ghim duoc thu muc luot cho {KET_QUA_FILE}",', 'ly_do_dung="ghim loi",'), ["r1695_ket_thuc_som"]),
     ("r1695_ghim_bo_moc_chup", ('                           ket_thuc_utc=_bay_gio().isoformat(),\n                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim',
                                 '                           **_khoa_chup_som(ban_ghi["chup_workspace"], None))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim'), ["r1695_ket_thuc_som"]),

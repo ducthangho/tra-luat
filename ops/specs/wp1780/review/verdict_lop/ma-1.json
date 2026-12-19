@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1780",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "a43a3dcdfca4a0711d5b293d72938caccd0c2485",
+  "luc": "2026-12-19T12:35:43Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 529eb20111d34778833d01ebfed5caa7 / agy --output-format text / stdout SHA-256 27620ca1ff745b2dcda27379bc798897bf10c3e37d95e294160ff9481403b920",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "X01",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "X02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "X01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "X02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

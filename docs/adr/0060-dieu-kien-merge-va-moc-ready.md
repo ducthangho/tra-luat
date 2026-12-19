@@ -127,7 +127,7 @@ merge" hay "có thể merge" ở bất kỳ đâu; gọi merge; bật auto-merge
 - M1 đạt; M3 đạt nếu `required`;
 - PR head bằng SHA đã approve.
 
-Commit mới ⇒ PR về draft.
+Commit mới ⇒ PR về draft. Điều kiện nào ở trên cũng miễn được theo mục *Quyền miễn của chủ kho*.
 
 Cách gọi connector có hai trạng thái theo C1. **C1 ĐẠT (hiện hành):** gọi bằng comment `@codex review` khi PR còn
 draft; lượt connector tự động khi bỏ draft trên cùng SHA không mở vòng mới, kết quả của nó chỉ để đối chiếu.
@@ -151,6 +151,8 @@ dọn `ADR-0070` D10 (comment riêng, đăng SAU bản ghi M8 và trỏ nó); d�
 - merge M, các cha, tree(M), CI master;
 - nghiệm thu từng mục;
 - lease cuối (`lease_cuoi`); việc nhả ghi ở biên nhận `ADR-0070` D10, vì bản ghi này đăng trước đợt 1 và trước nhả lease.
+
+Lời miễn của chủ kho ghi theo mục *Quyền miễn của chủ kho*.
 
 Bản ghi ấy là **điểm cuối**: không review bằng model, không mở PR, không chạy Windows cho nó. Sửa thì đăng bản ghi
 mới trỏ bản cũ. Bản ghi dẫn hiện vật bằng permalink SHA, không bằng tên nhánh (`ADR-0070` D5 mục 8).
@@ -186,16 +188,39 @@ Mọi phép so của §7 giữ nguyên, chỉ đổi mỏ neo.
 | hạng chặn merge | P0, P1, P2 |
 | P3 còn mở | đóng có bằng chứng hoặc chủ kho miễn |
 | dòng khai hiệu lực | dieu_kien_merge: ADR-0060@<oid40> |
+| miễn mốc cổng | `mien_cong: <NEO40> <mã,…> — <lý do>` của chủ kho (mục *Quyền miễn của chủ kho*) |
+
+## Quyền miễn của chủ kho
+
+Theo #1788 (đặc tả `mien-cong-k` r6). Chủ kho miễn được MỌI bước, cổng lẫn thủ tục. Miễn không viết lại kết quả thành
+"đạt": bước được miễn vẫn được đo (nếu có cổng) và được in hoặc ghi là MIỄN. Mỗi lời miễn neo một định danh, liệt kê
+đúng bước, có lý do; lời miễn hỏng không miễn gì. Chỉ chủ kho đăng; agent ghi hộ theo ADR-0067 khi chủ kho nói rõ bước
+và neo trong phiên.
+
+- **Cổng máy kiểm:** dòng `mien_cong: <NEO40> <mã,…> — <lý do>` trong comment readback của chủ kho (`--chu-kho-comment`).
+  `kiem-merge` neo head H, mã ⊆ `K0 K1 K2 K2b K3 K4 K5 K6 K7`; `kiem-dong-wp` neo `merge_commit` của M8, mã ⊆
+  `D1 D2 D2b D3 D4 D5`. Mọi dòng mở đầu `mien_cong:` sai dạng (mã lạ, trùng, thiếu lý do, `-` thay `—`) làm vô hiệu
+  toàn bộ lời miễn của comment ấy. Cổng in `MIỄN`, `MIỄN-THỪA`, `MIỄN-HỆ-QUẢ`; dòng cuối ghi `CÓ MIỄN: …`. Miễn K0 in
+  thêm cảnh báo vì khi ấy chưa xác minh GitHub sẽ merge đúng H. Mốc phụ thuộc không đạt ngầm khi mốc cha được miễn:
+  K1 → K4 (audit người), K6; K2 → K2b; K3 → K5 (K5 vẫn chạy trên P3 offline); K7 → K2b; D1 → D2, D2b, D3, D4, D5.
+- **Bước thủ tục:** dòng `mien_buoc: <SHA|#Issue> <tên bước> — <lý do>`, không cổng nào đọc; Executor bỏ bước ấy và
+  ghi vào M8 mục `mien_buoc`. Tên gợi ý: `review_offline_M12`, `push_M5`, `windows_M3`, `connector`, `ghi_so_M8`,
+  `don_rac_dot1`, `don_rac_dot2`, `nha_lease`, `bien_nhan_D10`. Bước có cổng đo phải miễn bằng `mien_cong:`.
+- M8 ghi mốc tiền merge được miễn ở `nghiem_thu` (`owner_waived`) và có thể thêm trường `mien_cong`, `mien_buoc`
+  (neo, mã hoặc bước, lý do, URL).
 
 ## Những gì KHÔNG đổi
 
 - Check bắt buộc của CI và branch protection giữ nguyên.
 - `ADR-0057`/`0058`/`0059` giữ nguyên, trừ câu "máy offline thì không áp" của `ADR-0057` §2 với packet áp ADR này.
 - Bốn mốc §10.2.2 không nới. Mốc chưa đo được xử lý đúng như §10.2.2–§10.2.3: ghi thiếu và tiếp tục chặn, trừ
-  waiver hợp lệ đúng scope theo protocol; waiver không viết lại kết quả thành `passed`.
+  waiver hợp lệ đúng scope theo protocol hoặc lời miễn của chủ kho theo mục *Quyền miễn của chủ kho*; miễn không viết
+  lại kết quả thành `passed`.
 - Executor vẫn chỉ ghi trong effective write set; agent không tự approve hay merge.
 
 ## Cưỡng chế — M11
+
+Cả hai cổng dưới đây đọc dòng `mien_cong:` theo mục *Quyền miễn của chủ kho* (#1788).
 
 **1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP
 D1–D4 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời

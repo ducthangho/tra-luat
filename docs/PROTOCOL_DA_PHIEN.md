@@ -66,7 +66,7 @@ Mỗi dòng là một bất biến có ID ổn định. Dòng lấy nguồn từ
 | `INV-12` | Mọi lượt review (mã, đặc tả, kế hoạch) xuất verdict theo lớp: mỗi finding một `class_slug`, bảng lớp, đối chiếu lượt trước bằng bốn nhãn | §7, §8, §8.3, §12 | kỷ luật, 0 cổng · nợ: `INV-12-CONG-VERDICT-THEO-LOP` |
 | `INV-13` | Review Class tính fail-closed; executor không hạ lớp | §8 | cổng: `ops/lease_publish.py` `_kiem_lop_review` · ca: ops/lease_publish_test.py::t74_A1_A2_executor_khong_duoc_ha_lop_va_ve_dung_phai_QUA · còn nợ: `INV-13-LEASE-SCHEMA-CU` |
 | `INV-14` | Reviewer chỉ đọc: không ghi vào nhánh packet hay checkout được giao | §8, §8.2 | cổng: `.claude/dev/launcher.py` `run --chup-workspace` · ca: .claude/dev/launcher_test.py::r1252_ghi_trong_git · còn nợ: `INV-14-CHUP-WORKSPACE-TUY-CHON` |
-| `INV-15` | `landed` đòi đủ bốn mốc provenance của §10.2.2 | §10.2.2 | cổng: `.claude/dev/packet_loop.py` `kiem-dong-wp` D2 · ca: .claude/dev/packet_loop_test.py::cong_c_d2_not_measured · còn nợ: `INV-15-D2-DOC-NHAN-KHONG-DOC-NGUON` |
+| `INV-15` | `landed` đòi đủ bốn mốc provenance của §10.2.2, trừ lời miễn D2 của chủ kho theo ADR-0060 *Quyền miễn của chủ kho* | §10.2.2 | cổng: `.claude/dev/packet_loop.py` `kiem-dong-wp` D2 · ca: .claude/dev/packet_loop_test.py::cong_c_d2_not_measured · còn nợ: `INV-15-D2-DOC-NHAN-KHONG-DOC-NGUON` |
 | `INV-16` | Trần lời gọi Codex, vòng review và attempt là stop condition; đổi prompt hay phiên không reset bộ đếm | §12 | cổng: `.claude/dev/packet_loop.py` `record-codex-call` · ca: .claude/dev/packet_loop_test.py::pl_m3_codex · còn nợ: `INV-16-BO-DEM-NGOAI-TRUC-LOI-GOI` |
 | `INV-17` | Agent chỉ hỏi chủ kho theo danh sách đóng E1–E5 | §12 | kỷ luật, 0 cổng · nợ: `INV-17-DANH-SACH-DONG-0-CONG` |
 | `INV-18` | Registry chỉ ghi qua GAS webapp; không thêm đường ghi thứ ba | `CLAUDE.md` | kỷ luật, 0 cổng · nợ: `INV-18-DUONG-GHI-REGISTRY-0-CONG` |
@@ -1156,7 +1156,7 @@ Packet; attempt và run là hai đơn vị riêng, không cộng lẫn. Cần th
 | B. Chạy lại sau khi đã vá | Lỗi đã được vá bởi quickfix hay Packet khác đã merge, đủ ba điều kiện dưới | Dispatcher chuẩn bị và đọc lại; một lần chạy lại cho mỗi bản vá | Bản vá ngoài kho: chạy lại như A, tối đa hai attempt. Bản vá trong kho: chủ kho đóng rồi mở lại PR một lần; ghi mọi run nó sinh, theo từng workflow. Không tính là chập chờn |
 | C. Đo thêm để nắm thông tin | Chủ kho muốn xem thêm | Comment của chủ kho, nêu số lượt | Chạy mà không sửa tệp trong kho; kết quả là thông tin, không thành điều kiện merge |
 | D. Đo thêm thành tiêu chí hoặc phải sửa kho | Bài đo mới gắn với nghiệm thu, hoặc cần sửa workflow, test | Đóng băng revision mới theo §3.2 và ADR-0067 QĐ2 | Revision mới của trọn đặc tả, giữ mọi dòng khai, có `spec_hash`, generation và lease mới theo §3.2, §4 và §5; review và CI trên SHA mới; push theo ADR-0060 M5 và M12 |
-| E. Miễn | Mục chưa chạy hoặc chưa đo được | Dòng miễn của chủ kho đủ trường theo §10.2.3; xin dòng miễn là câu hỏi E2 | Không chạy; ghi `owner_waived`, không ghi `passed`. Không áp cho check `failed`. Dạng dòng theo cổng đọc nó, xem dưới bảng |
+| E. Miễn | Mục chưa chạy hoặc chưa đo được | Dòng miễn của chủ kho đủ trường theo §10.2.3; xin dòng miễn là câu hỏi E2 | Không chạy; ghi `owner_waived`, không ghi `passed`. Check `failed` chỉ được miễn bằng dòng `mien_cong:` theo ADR-0060 *Quyền miễn của chủ kho*. Dạng dòng theo cổng đọc nó, xem dưới bảng |
 
 Dòng miễn của đường E theo cổng đọc nó. Mốc `gate_output` dùng dòng
 `mien_gate_output: <sha40> os=… ly_do=… han=YYYY-MM-DD`; `os` phải gồm `ubuntu-latest`, và phạm vi cùng điều
@@ -1200,15 +1200,15 @@ chập chờn chưa rõ nguyên nhân vẫn chặn. Giữ kết quả CI `failed
 gói nợ theo ca và chữ ký lỗi trước, ví dụ lỗi Chocolatey ở [#1674](https://github.com/ducthangho/tra-luat/issues/1674);
 chưa có gói thì mở quickfix hoặc Packet thường.
 
-Required check còn đỏ tiếp tục chặn theo ADR-0060 M6/M9. Protocol này không tạo ngoại lệ cho check `failed`.
+Required check còn đỏ tiếp tục chặn theo ADR-0060 M6/M9, trừ dòng `mien_cong:` của chủ kho theo ADR-0060 *Quyền miễn của chủ kho*; protocol này không tạo ngoại lệ nào khác cho check `failed`.
 `owner_waived` ở trên chỉ áp cho mốc chưa thực thi hoặc chưa đo được theo §10.2.3 và ADR-0060 M6, không thay
 required check mà `kiem-merge` K2 đòi `success`. Cổng hiện hành chỉ kiểm căn cứ waiver (`kiem_mien`) cho mốc
 `gate_output` ở D2b; D2 nhận token `owner_waived` cho mọi mốc mà không kiểm căn cứ, nên người lập biên bản M8
 đối chiếu căn cứ của các mốc khác với §10.2.3 và ghi kết quả vào biên bản trước khi chạy `kiem-dong-wp`. Đây là
 phép đối chiếu cơ học, không phải review bằng model (ADR-0060 M8). Biên nhận không hồi quy và phép đo thay
 thế đã chạy, đạt trên đúng SHA chỉ là hồ sơ. Câu trả lời của chủ kho không cấp quyền merge
-khi còn check `failed`. Mở đường chấp nhận check `failed` cần ADR sửa ADR-0060 M6 và packet đổi cổng
-`kiem-merge` K2; câu hỏi ấy mang mã E5. Giữ nguyên kết quả CI, branch protection và thẩm quyền ADR-0060 M7
+khi còn check `failed`, trừ khi chủ kho đăng dòng `mien_cong:` có `K2` theo ADR-0060 *Quyền miễn của chủ kho* (#1788 là ADR và
+packet đổi cổng `kiem-merge` K2 mà câu này từng đòi); câu hỏi ấy mang mã E5. Giữ nguyên kết quả CI, branch protection và thẩm quyền ADR-0060 M7
 hoặc `tu_merge` khi đã hiệu lực và Packet không chạm E4, E5 (§13).
 
 Tiêu chí đột biến riêng phải có receipt dương (baseline) và âm (mutant bị bắt vì đúng tính

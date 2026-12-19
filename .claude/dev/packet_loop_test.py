@@ -20919,5 +20919,142 @@ MUTANTS.update({
 })
 
 
+# --- #1788 MIEN-CONG-K r6 (ops/specs/mien-cong-k-r6.md): dòng `mien_cong: <NEO40> <DS> — <lý do>` của chủ kho cho `kiem-merge` và `kiem-dong-wp`.
+def _mc(*fs):
+    return lambda x, w, h: [f(x, w, h) for f in fs]
+
+
+def _mc_cmt(*dong):  # dòng có `H` ⇒ thay bằng head; dấu phân cách — (U+2014) viết bằng escape để không phụ thuộc mã hoá tệp
+    return _CMT(*[d.replace("--", "\u2014") for d in dong])
+
+
+_MC_DO = {  # công thức làm đỏ MỘT mốc, lấy nguyên từ các ca `cong_c_*` sẵn có
+    "K0": dict(doi=lambda x, w, h: h and (_g(w, "commit", "-q", "--allow-empty", "-m", "H2"), _g(w, "push", "-q", "-f", "origin", "HEAD:refs/pull/55/head"))),
+    "K1": dict(doi=lambda x, w, h: h and x.update(lease={"spec_hash": "0" * 64})),
+    "K2": dict(doi=lambda x, w, h: h and x["jobs"][0].update(conclusion="failure")),
+    "K3": dict(doi=lambda x, w, h: h and x["review_comments"].append(
+        {"id": 12, "user": {"login": _CN834}, "body": "![P1 Badge] bug", "commit_id": h, "pull_request_url": f"{_API834}pulls/55"})),
+    "K4": dict(doi=lambda x, w, h: h and x.update(out="KET_LUAN: changes_requested\n", run={**x["run"], "stdout_sha256": hashlib.sha256(b"KET_LUAN: changes_requested\n").hexdigest()})),
+    "K5": dict(doi=lambda x, w, h: h and x.update(p3off=["lop-a"])),
+    "K6": dict(them=_DEV),
+    "K7": dict(them=_GH, doi=_KHONG_DD, cmt_them=("windows: H mien",)),
+    "K2b": dict(doi=lambda x, w, h: h and x.update(manh=[])),
+}
+_MC_BAO = {"K1": "K1,K4,K6", "K2": "K2,K2b", "K7": "K7,K2b"}  # bao_dong(X) của đặc tả, tiêu chí 2
+
+
+def _mc_ca(rc_doi, ma, ds=None, dong=None, phai=(), cam=(), phai_out=None):
+    """Làm đỏ mốc `ma` (hoặc không, nếu None) rồi chạy `kiem-merge` với dòng miễn `dong` (mặc định `mien_cong: H <ds> -- ly do`)."""
+    cf = dict(_MC_DO.get(ma, {})) if ma else {}
+    them, cmt_them = cf.pop("them", None), cf.pop("cmt_them", ())
+    dong = dong if dong is not None else ([f"mien_cong: H {ds} -- chu kho mien de land nhanh"] if ds else [])
+    doi = _mc(*([cf["doi"]] if "doi" in cf else []), *([_mc_cmt(*dong, *cmt_them)] if (dong or cmt_them) else []))
+
+    def ca(c):
+        rc, o, e = _c1106(c, them=them, doi=doi)
+        if _co_banner(o) or _co_banner(e):
+            raise CliSapDo(f"mc SẬP: rc={rc}; stderr={_txt(e)[-300:]!r}")
+        _doi(rc_doi, rc, e, "mc")
+        thieu = [p for p in phai if p not in _txt(e)] + [p for p in cam if p in _txt(e) or p in _txt(o)]
+        if thieu or (phai_out and phai_out not in _txt(o)):
+            raise AssertionError(f"mc: rc đúng mà đầu ra khác — phai/cam lệch {thieu!r}, phai_out {phai_out!r}; out={_txt(o)[-300:]!r} err={_txt(e)[-600:]!r}")
+    return ca
+
+
+def _mdw_ca(rc_doi, do=None, ds=None, dong=None, phai=(), cam=(), phai_out=None, sai_tac_gia=False):
+    """`kiem-dong-wp` với dòng miễn neo `merge_commit` (chữ `M` trong `dong` được thay). `do(bb, ls)` làm đỏ mốc."""
+    def ca(c):
+        x = _d1106_kho(c)
+        m = x["bb"]["merge_commit"]
+        body = "\n".join(d.replace("M", m).replace("--", "\u2014") for d in (dong if dong is not None else [f"mien_cong: M {ds} -- chu kho mien"]))
+        cmt = x["goc"] / "cmt.json"
+        cmt.write_text(json.dumps({"user": {"login": "evil" if sai_tac_gia else "ducthangho"}, "body": body}), encoding="utf-8", newline="\n")
+        import yaml
+        bb, ls = json.loads(json.dumps(x["bb"])), dict(x["ls"])
+        (do or (lambda *_: None))(bb, ls)
+        (x["goc"] / "bb.yaml").write_text(yaml.safe_dump(bb, allow_unicode=True), encoding="utf-8", newline="\n")
+        (x["goc"] / "ls.yaml").write_text(yaml.safe_dump(ls), encoding="utf-8", newline="\n")
+        rc, o, e = run(c.script, ["kiem-dong-wp", "--root", x["w"], "--bien-ban", x["goc"] / "bb.yaml", "--lease", x["goc"] / "ls.yaml",
+                                  *(("--chu-kho-comment", cmt) if body else ())], c.sd())
+        _doi(rc_doi, rc, e, "mdw")
+        thieu = [p for p in phai if p not in _txt(e)] + [p for p in cam if p in _txt(e) or p in _txt(o)]
+        if thieu or (phai_out and phai_out not in _txt(o)):
+            raise AssertionError(f"mdw: lệch {thieu!r}, phai_out {phai_out!r}; out={_txt(o)[-300:]!r} err={_txt(e)[-600:]!r}")
+    return ca
+
+
+_MDW_DO = {"D1": lambda bb, ls: bb.pop("tree_m"), "D2": lambda bb, ls: bb.update(landed=False),
+           "D3": lambda bb, ls: bb.update(tree_h="0" * 40), "D4": lambda bb, ls: ls.update(lease_until="2999-01-01T00:00:00Z")}
+
+CASES += [
+    # tiêu chí 1: không dòng miễn ⇒ y hệt (ba bộ: đạt hết; thiếu K3; thiếu K2 và K4)
+    ("mc_khong_dong_dat", _mc_ca(0, None, phai_out="ĐỦ ĐIỀU KIỆN MERGE trên", cam=("MIỄN",))),
+    ("mc_khong_dong_k3", _mc_ca(12, "K3", phai=("THIẾU  K3",), cam=("MIỄN",))),
+    ("mc_khong_dong_k2_k4", _mc_ca(12, "K2", dong=["windows: H mien"], phai=("THIẾU  K2 CI",), cam=("MIỄN", "không chạy vì"))),
+    # tiêu chí 2: mỗi mốc X đỏ + miễn bao_dong(X) ⇒ rc 0
+    *[(f"mc_mien_{ma.lower()}", _mc_ca(0, ma, _MC_BAO.get(ma, ma), phai=(f"MIỄN  {ma}",), phai_out="ĐỦ ĐIỀU KIỆN MERGE (CÓ MIỄN:"))
+      for ma in ("K0", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K2b")],
+    ("mc_mien_k0_canh_bao", _mc_ca(0, "K0", "K0", phai=("CẢNH BÁO  K0 miễn",), phai_out="(CÓ MIỄN K0)")),
+    # tiêu chí 4: dòng miễn hỏng ⇒ không miễn gì
+    ("mc_sai_sha", _mc_ca(12, "K3", dong=["mien_cong: " + "0" * 40 + " K3 -- ly do"], phai=("THIẾU  K3",), cam=("MIỄN  K3",))),
+    ("mc_thieu_ly_do", _mc_ca(12, "K3", dong=["mien_cong: H K3 -- "], phai=("MIỄN: dòng mien_cong sai cú pháp",), cam=("MIỄN  K3",))),
+    ("mc_ma_la", _mc_ca(12, "K3", dong=["mien_cong: H K3,K9 -- ly do"], phai=("sai cú pháp",), cam=("MIỄN  K3",))),
+    ("mc_ma_trung", _mc_ca(12, "K3", dong=["mien_cong: H K3,K3 -- ly do"], phai=("sai cú pháp",), cam=("MIỄN  K3",))),
+    ("mc_gach_noi", _mc_ca(12, "K3", dong=["mien_cong: H K3 - ly do"], phai=("sai cú pháp",), cam=("MIỄN  K3",))),
+    ("mc_mot_dong_hong", _mc_ca(12, "K3", dong=["mien_cong: H K3 -- ly do", "mien_cong: " + "0" * 40 + " K4 - x"], phai=("sai cú pháp",), cam=("MIỄN  K3",))),
+    ("mc_sai_tac_gia", lambda c: _c1106_ca(12, "THIẾU  K3", cam="MIỄN  K3", doi=_mc(_MC_DO["K3"]["doi"], _mc_cmt("mien_cong: H K3 -- ly do"),
+                                                                                   lambda x, w, h: h and x["cmt"]["user"].update(login="evil")))(c)),
+    # tiêu chí 5: miễn A, B không chạy/đỏ không liệt kê ⇒ THIẾU B
+    ("mc_k1_thieu_k6", _mc_ca(12, "K1", "K1", phai=("K6: không chạy vì K1 không đạt",))),
+    ("mc_k2_thieu_k2b", _mc_ca(12, "K2", "K2", phai=("K2b: không chạy vì K2 không đạt",))),
+    ("mc_k3_thieu_k5", lambda c: _c1106_ca(12, "THIẾU  K5", doi=_mc(_MC_DO["K3"]["doi"], _MC_DO["K5"]["doi"], _mc_cmt("mien_cong: H K3 -- ly do")))(c)),
+    # tiêu chí 6: K3 miễn, không P3 offline ⇒ K5 đạt + MIỄN-HỆ-QUẢ
+    ("mc_k3_he_qua", _mc_ca(0, "K3", "K3", phai=("MIỄN-HỆ-QUẢ  K5",), phai_out="CÓ MIỄN: K3")),
+    # tiêu chí 7: miễn mà tự đạt ⇒ MIỄN-THỪA, không CÓ MIỄN
+    ("mc_thua", _mc_ca(0, None, "K4", phai=("MIỄN-THỪA  K4",), phai_out="ĐỦ ĐIỀU KIỆN MERGE trên", cam=("CÓ MIỄN",))),
+    # tiêu chí 8: mã của cổng kia bị bỏ qua
+    ("mc_ma_cong_khac", _mc_ca(12, "K3", dong=["mien_cong: H D2 -- ly do"], phai=("THIẾU  K3",), cam=("sai cú pháp", "MIỄN  "))),
+    # kiem-dong-wp (tiêu chí 1, 3, 4, 5)
+    ("mdw_khong_dong", _mdw_ca(0, dong=[], phai_out="ĐÓNG ĐƯỢC WP P — merge", cam=("MIỄN",))),
+    *[(f"mdw_mien_{ma.lower()}", _mdw_ca(0, _MDW_DO[ma], "D1,D2,D2b,D3,D4,D5" if ma == "D1" else ma, phai=(f"MIỄN  {ma}",), phai_out="(CÓ MIỄN:"))
+      for ma in ("D1", "D2", "D3", "D4")],
+    ("mdw_d1_thieu_d2", _mdw_ca(12, _MDW_DO["D1"], "D1", phai=("D2: không chạy vì D1 không đạt", "D5: không chạy vì D1 không đạt"))),
+    ("mdw_sai_tac_gia", _mdw_ca(12, _MDW_DO["D2"], "D2", phai=("THIẾU  D2",), cam=("MIỄN  D2",), sai_tac_gia=True)),
+    ("mdw_ma_cong_khac", _mdw_ca(12, _MDW_DO["D2"], "K2", phai=("THIẾU  D2",), cam=("MIỄN  ", "sai cú pháp"))),
+    ("mdw_gach_noi", _mdw_ca(12, _MDW_DO["D2"], dong=["mien_cong: M D2 - ly do"], phai=("sai cú pháp",), cam=("MIỄN  D2",))),
+]
+
+
+def _mc_bang_phu_thuoc(c):
+    """Đặc tả r6 D2: bảng phụ thuộc phải khớp mã. Đọc mã THẬT của `c.script`: mọi gán `phu[...] = ...` trong `cmd_kiem_merge` phải
+    đúng tập {K5←K3, K6←K1, K2b←K2}; hai phụ thuộc tự nhiên còn lại phải còn trong mã (K4 ném khi spec None, K2b gọi `k7_run`)."""
+    src = Path(c.script).read_text(encoding="utf-8")
+    than = src[src.index("def cmd_kiem_merge"):src.index("def cmd_kiem_dong_wp")] if "def cmd_kiem_dong_wp" in src[src.index("def cmd_kiem_merge"):] else src[src.index("def cmd_kiem_merge"):]
+    gan = set(re.findall(r'phu\["(K\w+)"\] = "(K\w+)"', than))
+    if gan != {("K5", "K3"), ("K6", "K1"), ("K2b", "K2")}:
+        raise AssertionError(f"bảng phụ thuộc lệch mã: {sorted(gan)}")
+    if 'raise ValueError("K4 human cần K1 hợp lệ")' not in than or '_dk("", k7_run' not in than:
+        raise AssertionError("phụ thuộc K1→K4 hoặc K7→K2b không còn trong mã; cập nhật bảng ở đặc tả và ADR-0060")
+
+
+CASES += [("mc_bang_phu_thuoc", _mc_bang_phu_thuoc)]
+
+MUTANTS.update({
+    'mc_k5_luon_bo_qua': ('    if "K3" in dat or "K3" in mien:  #', '    if "K3" in dat:  #', ['mc_k3_he_qua']),
+    'mc_k6_khong_phu': ('        phu["K6"] = "K1"', '        pass', ['mc_k1_thieu_k6']),
+    'mc_k2b_khong_phu': ('        phu["K2b"] = "K2"', '        pass', ['mc_k2_thieu_k2b']),
+    'mc_sai_khong_chan': ('            return {}, True', '            continue', ['mc_mot_dong_hong', 'mc_gach_noi']),
+    'mc_bo_neo': ('        if m.group(1) == neo:', '        if True:', ['mc_sai_sha']),
+    'mc_mien_in_nhu_dat': ('    if dung:\n        print(f"ĐỦ ĐIỀU KIỆN MERGE (CÓ MIỄN', '    if False:\n        print(f"ĐỦ ĐIỀU KIỆN MERGE (CÓ MIỄN', ['mc_mien_k3']),
+    'mc_k0_khong_canh_bao': ('    if "K0" in dung:\n', '    if False:\n', ['mc_mien_k0_canh_bao']),
+    'mc_d1_khong_phu': ('    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}', '    phu = {}', ['mdw_d1_thieu_d2']),
+    'mc_thua_khong_in': ('    dong_in += [f"  MIỄN-THỪA', '    dong_in += [] and [f"  MIỄN-THỪA', ['mc_thua']),
+    'mc_ma_trung_lot': ('len(set(ma)) != len(ma) or ', '', ['mc_ma_trung']),
+    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = _doc_json(duong, RC_GATE)[0]["body"].splitlines()\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
+    'mc_bang_bo_k6': ('        phu["K6"] = "K1"', '        phu["K6"] = "K0"', ['mc_bang_phu_thuoc']),
+    'mc_mdw_khong_mien': ('    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)', '    mien, sai_mien = {}, False', ['mdw_mien_d2']),
+})
+
+
 if __name__ == "__main__":
     sys.exit(main())

@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1788#issuecomment-
 leased_at_utc: '2026-12-19T05:51:27Z'
 heartbeat_at: '2026-12-19T05:51:27Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-20T05:51:27Z'
-lease_expires_at_utc: '2026-12-20T05:51:27Z'
+lease_until: '2026-12-19T10:53:21Z'
+lease_expires_at_utc: '2026-12-19T10:53:21Z'
 access: read-write
 max_run_minutes: 240
 packet_attempt: 1
@@ -83,3 +83,16 @@ mien_loai_tru_write_set:
   - wp1509-r3-g3-claude
   - wp1507-r2-g2-claude
   ly_do: 'Hai packet ấy đã merge (#1783 92e97dc, #1778 6a9fea0), không còn writer; lease còn hạn chỉ vì tệp lease đã vào master với hạn gốc.'
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-20T05:51:27Z'
+  han_moi_utc: '2026-12-19T10:53:21Z'
+  chi_thi: >-
+    Duyet merge M7 cua chu kho https://github.com/ducthangho/tra-luat/pull/1792#issuecomment-7864842156 (ADR-0060 M7 bao gom
+    nha lease) va xac nhan 'Merge PR 1792' cua chu kho trong chat phien dieu phoi.
+  ly_do: >-
+    Packet mien-cong-k r6 g1 da MERGE: PR #1792 head 818f250fcf79a24a7a1e1c936fd08ad1d4f1b270, merge commit
+    c9f5168daaa380d7c7875fd7bbdac8aa9b15553e. Ban ghi M8: https://github.com/ducthangho/tra-luat/issues/1788#issuecomment-7865492071.
+  vi_sao_khong_dung_bia_mo: >-
+    Khong co lease ke nhiem (thay_the_cho rong). Rut han theo tien le #1317, #1719. Han moi dat SAU luc push de luot dang
+    lease con thay lease song.
+  nguoi_rut: 'phien Claude dieu phoi (session_015GtxrbKokKZihcnZNfCqB1), theo duyet M7 cua chu kho'

@@ -1,0 +1,108 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c73f4a1b8a87985019f71b3e16f7dcbb17f15f662888055661100e4754f5ccf3",
+  "luc": "2026-12-19T15:21:23Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S01",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "muc": "P1"
+    },
+    {
+      "id": "S02",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "muc": "P1"
+    },
+    {
+      "id": "S03",
+      "class_slug": "k4-k5-va-mien-cong-che-nhau",
+      "muc": "P1"
+    },
+    {
+      "id": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P1"
+    },
+    {
+      "id": "S05",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P2"
+    },
+    {
+      "id": "S06",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P2"
+    },
+    {
+      "id": "S07",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "muc": "P2"
+    },
+    {
+      "id": "S08",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "S09",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "finding_ids": [
+        "S01",
+        "S02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "k4-k5-va-mien-cong-che-nhau",
+      "finding_ids": [
+        "S03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "finding_ids": [
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "finding_ids": [
+        "S07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "finding_ids": [
+        "S08",
+        "S09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

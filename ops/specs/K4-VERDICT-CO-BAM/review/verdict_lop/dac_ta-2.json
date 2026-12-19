@@ -1,0 +1,137 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d03baa02fe1d6414882fb60f8810e3a3e0d7e0c17db1ab1bec620573a4bc4976",
+  "luc": "2026-12-19T15:46:10Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S01",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "muc": "P1"
+    },
+    {
+      "id": "S02",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "muc": "P2"
+    },
+    {
+      "id": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P1"
+    },
+    {
+      "id": "S06",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P2"
+    },
+    {
+      "id": "S10",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "finding_ids": [
+        "S01",
+        "S02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "k4-k5-va-mien-cong-che-nhau",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "finding_ids": [
+        "S04",
+        "S06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "finding_ids": [
+        "S10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S01",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã vá cờ append, bỏ resolve() thành phần cuối, ghim dir_fd, mở O_NOFOLLOW|O_NONBLOCK, băm sau _cho_cay_chet_truoc_bam và đọc một luồng. Nhưng r2 sinh 3 lỗi mới trong (1a)/(1b)/(1d): (1) đo Python 3.13 trên os.path.abspath(os.path.expanduser(raw)) TRƯỚC split: 'out/sub/.' -> ten='sub', 'out/sub/' -> ten='sub', 'out/no1/no2/..' -> ten='no1' (khiến chốt ten!='.'/'..' thành mã chết và nhận đường dẫn kết thúc bằng /, /., /..); trên '<dir>/sym/../v.json' (sym->/other/real có sẵn /other/v.json), abspath ghim nhầm <dir> (vắng) trong khi OS open() đọc tệp cũ '/other/v.json'; ngoài ra (1a) chưa chốt chỉ FileNotFoundError là vắng (OSError khác/ValueError NUL phải Chan 2) và chưa đóng dir_fd trong finally; (2) nhánh Windows của (1b) không kiểm S_ISREG trên lstat trước open ⇒ con tạo thư mục (ca B3) bị Windows open() ném PermissionError rơi sang khong_doc_duoc thay vì khong_hop_le, và thiếu trạng thái khi (st_dev, st_ino) lệch; (3) (1d) đòi ghi 4 khoá khong_chay khi 'chốt hay probe chặn', trái launcher.py:2755 — chạy thật launcher.py --expected-head 0000... ra rc=4 và không tạo run_root/run.json nào (chỉ probe lỗi dòng 2777 và đường sau _cap_id dòng 2821 ghi run.json)."
+    },
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "hop-dong-duong-dan-va-toctou-ket-qua",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "(3b) đã bắt buộc đọc --offline-ket-qua đúng một lần bằng _doc_json(a.offline_ket_qua, RC_GATE), và C2 đã thêm ca khoá trùng ket_luan, giá trị NaN cùng đột biến thay _doc_json bằng json.loads. Tuy nhiên vế TOCTOU đọc hai lần của S02 vẫn không có ca đo lẫn đột biến trong C2: cài đặt gọi _doc_json(...)[0] để parse rồi gọi lại Path(a.offline_ket_qua).read_bytes() để băm (đúng mẫu dòng 3937-3938 packet_loop.py) vẫn xanh trọn C1-C7 và giết đủ 11 đột biến C2."
+    },
+    {
+      "finding_id_truoc": "S03",
+      "class_slug": "k4-k5-va-mien-cong-che-nhau",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu SPEC.md r2 (3a), (3c), (3g) với packet_loop.py 9b76f86 (dòng 3926-3948, 4038) và packet_loop_test.py:21023: (3a) xét hiện diện mọi cờ offline bằng is not None và chặn nửa cặp kể cả khi có --human-audit-comment; (3c) gom P3 từ tệp hợp lệ qua _vl_noi_tai TRƯỚC khi K4 kết luận đỏ vì bất kỳ đường nào khác và siết id P3 khớp [A-Za-z0-9_.-]+ (chặn cả khoảng trắng lẫn dấu phẩy để khớp regex/split(',') ở k5 dòng 3946); (3g) in MIỄN-HỆ-QUẢ K5 khi K4 miễn mà có --offline-ket-qua hoặc --human-audit-comment và K5 đạt, không sửa bảng phu nên giữ nguyên mc_bang_phu_thuoc."
+    },
+    {
+      "finding_id_truoc": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Cả 5 đột biến bất tử/bị che ở r1 (schema/loai, ma_thoat False+1, vang giữ băm khớp, changes_requested có P3 mở + blocked, bỏ 'đẩy cả lớp đã đóng') đã được sửa. Nhưng r2 sinh 2 đột biến sống sót mới làm G1 bất khả thi và làm rơi 1 ca cốt lõi r1: (1) C4 đòi giết đột biến 'kiểm hiện diện bằng giá trị thật thay is not None', nhưng không một ca nào trong C1-C7 truyền chuỗi rỗng '' nên bool(x)==(x is not None) trên mọi ca ⇒ đột biến sống 100%; (2) B2 đòi giết 'băm trước _cho_cay_chet_truoc_bam', nhưng ca B2 chỉ cho con ghi P rồi thoát 0 ⇒ P đã hoàn tất trước p.wait() và trước _cho_cay_chet_truoc_bam ⇒ đột biến sống 100%; (3) viết lại C2 làm rơi mất ca r1 'bản ghi approve còn lớp mở P2 (bị _vl_noi_tai từ chối)' (bất biến §3 mục 6), và đối chứng loai: 'dac_ta' không chốt doi_tuong == H (40 hex)."
+    },
+    {
+      "finding_id_truoc": "S05",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu SPEC.md r2 §7(2), §7(4), §8 mở đầu, G1 với launcher_test.py:190 và packet_loop_test.py:9261, 19848: đã tách TinHieuChotCa cho launcher_test.py và ChotB4(tên_ca, ...) cho packet_loop_test.py (thêm 'cong_c_k4v_' vào nhánh ChotB4 của chay_suite); G1 tách riêng lệnh chạy launcher_test.py, launcher_test.py --dot-bien, packet_loop_test.py (chạy cả MUTANTS), và đòi bằng chứng dương của doctrine-scan --root . (tự chạy trên cay-kho: rc=0, 'doctrine-scan: sạch — đã quét 12 tệp, 0 chỗ chép doctrine')."
+    },
+    {
+      "finding_id_truoc": "S06",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã bổ sung đúng các ca r1 ở B1 (sau chay_cac_probe), B2 (P tương đối + UTF-8 + ket_qua_byte), C2 (trang_thai ghi_workspace) và 5 phép thử D1. Nhưng vẫn còn 5 lỗ hở đo lường L3/L6: (1) B3 cho 'P không đọc được' dùng chmod bỏ qua trên root (tự đo uid=0: chmod 0o000 vẫn đọc ra b'secret'), khiến đột biến 'không bắt OSError' sống hoặc KHONG_DO trên container root và Windows thay vì tiêm PermissionError như r1252_khong_do_duoc (launcher_test.py:15275); ca FIFO chưa bắt timeout->TinHieuChotCa trong khi chay_dot_bien:19784 chạy in-process không timeout ⇒ đột biến 'mở không O_NONBLOCK' treo vĩnh viễn; ca đổi thư mục cha bỏ trống nhánh dự phòng _danh_tinh; (2) B5 ghi 'chốt nền chặn' sai hợp đồng launcher.py (chay_cac_chot không ghi run.json) và không tách đo đủ hai vị trí _ghi_so trước sinh con (probe:2777 và ban_ghi:2821); (3) C3 chỉ thử 'F 07' (khoảng trắng), thiếu 'F07,F08' (dấu phẩy); (4) C7 thiếu ca --human-audit-comment, stdout-only và K5 không dat; (5) D1 khớp cụm 'thư mục cha' thiếu vế khẳng định 'phải có sẵn' (L6b)."
+    },
+    {
+      "finding_id_truoc": "S07",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu SPEC.md r2 §10 (dòng 173-184) với ADR-0067 (bảng E1-E5, QĐ2/QĐ4/QĐ5), ADR-0069 Q3 và soan-spec L7: (i) dẫn protocol §12 và ADR-0069 Q2-Q4, nói rõ thu hẹp/tách không nang_tran, không E2 vì trần; (ii) duyệt băm đặc tả, revision mở rộng write_set, cấp lease, duyệt merge M7 xếp đúng E5 kèm diff/băm, lý do, ai thêm quyền; (iii) Windows M3/quota CI/credential chết xếp E2 kèm mức đã dùng, còn thiếu, để làm gì; (iv) đảo Q1-Q12 xếp E3 kèm quyết định, bằng chứng, hậu quả."
+    },
+    {
+      "finding_id_truoc": "S08",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "SPEC.md r2 đổi cột mục tiêu của C6 thành 3e (dòng 159) và sửa dòng chạy thử nền 9b76f86 (dòng 165-166): đưa C2 và C7 vào nhóm 'chưa làm' (cờ mới chưa tồn tại / D1 đo trên docs/GOI_AGENT_DA_NEN.md ra 0 đoạn), chuyển C6 sang nhóm xanh sẵn trên nền cùng C5 (răng từ đột biến)."
+    },
+    {
+      "finding_id_truoc": "S09",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự kiểm cả bốn mục trên SPEC.md r2 và nền 9b76f86: §3 mục 4 sửa thành 47 khoá cấp đầu (khớp len(MAU_run_e83564b0.json)==47); §6 sửa 'xem §12' thành 'xem §14'; §13 ghi rõ docs/GOI_AGENT_DA_NEN.md chưa đo lúc 15:00Z và #1788 (c9f5168)/#1796 (9b76f86) đã merge vào master (khớp git log); §14 thêm gạch đầu dòng K4 chỉ chạy _vl_noi_tai, không chạy _vl_chuyen."
+    }
+  ]
+}

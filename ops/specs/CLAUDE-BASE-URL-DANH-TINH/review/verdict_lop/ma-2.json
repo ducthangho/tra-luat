@@ -1,0 +1,49 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "CLAUDE-BASE-URL-DANH-TINH",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "4f550a8e6e729d9aa4e272d83154ab366d9757ad",
+ "luc": "2026-12-19T09:05:00Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/CLAUDE-BASE-URL-DANH-TINH/review/ma-2-antigravity/VERDICT.md (launcher run e83564b0)",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "dot-bien-thieu-hoac-lech-dac-ta",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "R1-01",
+   "class_slug": "ca-khong-do-dau-ra-hop-dong",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "_r1774_chay bọc m.main(argv) bằng redirect_stdout/redirect_stderr và r1774_thong_bao_dung_chuoi đo trực tiếp đường A1 (cả hai nhánh N/K, cả SECRET-1774 và DeepSeek); r1774_main_ro_gia_tri và r1774_main_nuot_thong_diep chết TinHieuChotCa (hồi quy về lượt 1 làm cả hai sống sót, hong=2); 4 đột biến tự dựng rò stdout/dòng 2/từng nhánh đều chết TinHieuChotCa."
+  },
+  {
+   "finding_id_truoc": "R1-02",
+   "class_slug": "dot-bien-thieu-hoac-lech-dac-ta",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "DOT_BIEN thêm r1774_bo_chot_nhanh_suy_ten giết r1774_chan_base_url_sai_dang (nhánh N) và r1774_shim_va_vo_shell ngay tại ['CLAUDE.EXE'] agent=None (TinHieuChotCa); bản sao tạm làm yếu bỏ 4 shim Windows khỏi A3 khiến r1774_bo_chot_nhanh_suy_ten báo SAI giet 1/2 (hong=1); gỡ riêng từng đuôi .exe/.cmd/.bat/.ps1 khỏi HAU_TO_SHIM đều bị A3 giết."
+  },
+  {
+   "finding_id_truoc": "R1-03",
+   "class_slug": "dot-bien-thieu-hoac-lech-dac-ta",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "r1774_chot_o_moi_noi_goi gom đủ dinh_danh và probe trước khi khẳng định kèm goi == []; DOT_BIEN thêm r1774_chot_dat_o_lenh_run (đối chứng: A1 vẫn QUA, A6 chết TinHieuChotCa {'dinh_danh': 'QUA', 'probe': 15}, goi=1) và r1774_probe_spawn_truoc_qd (A6 chết TinHieuChotCa {'dinh_danh': 2, 'probe': 2}, goi=1); bản sao tạm làm yếu bỏ nhánh probe hoặc bỏ goi == [] làm r1774_probe_spawn_truoc_qd báo SAI giet 0/1 (hong=1)."
+  }
+ ]
+}

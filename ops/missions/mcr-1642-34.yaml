@@ -1,0 +1,66 @@
+schema_version: 1
+change_request_id: mcr-1642-34
+mission_issue: 1642
+requested_by: Dispatcher ke nhiem (phien Claude Code session_015GtxrYExCsKSeTKZXdryuH)
+reason: 'E2. Suat M3 r7 (gh-1642-wp1748-r7-g7-paired-M3) da tieu 1/1 nhung KHONG co ket luan: controller, launcher, reap nhan KeyboardInterrupt
+  giua B-windows (06:36Z 19-12-2026); B-posix, T-windows, T-posix khong chay (https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7862889177).
+  Nguyen nhan da DO: tren Windows os.kill(pid, 0) cua mot ca test B gui Ctrl+C toi moi tien trinh chung console
+  (https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7863977543). Loi o harness/cach phong, khong o B hay T. Harness r7d
+  sua dung co che nay, review Antigravity approve (7864381863), chu kho duyet bam (7864497153). Can mot suat M3 moi de lam lai.'
+proposed_changes:
+- 'Giu nguyen envelope, packet plan, ngan sach va so lieu r32 (plan_hash 9296f75c1f9a50fafc8bc9ba372deecd8b5292d4be0b8c712e0996dac563e0e5);
+  dac ta r7 (8b107bc3...) va quyet dinh E3/E5 r7 (293ec443...) giu nguyen, khong revision dac ta moi.'
+- 'Them 1 suat M3: gh-1642-wp1748-r7-g7-paired-M3-2, cung tham so voi suat r7 (18.000 s; canh bao 14.400; dung viec 17.400; don dep 600),
+  thay cho suat r7 da tieu. Moi quy tac cua dac ta r7 ap cho suat -2 nhu cho suat r7: bien nhan suat truoc khi cap, token ghi mot lan
+  truoc lenh, ket qua khong ro van tinh da tieu, khong thu lai.'
+- 'Harness cho suat -2: r7d, MANIFEST.sha256 = 1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea (thay 8066fb70).
+  Buoc chuan bi them: selftest.py --only T33 tren may dich, duoi khoa (E4 da duyet 7864497153); T33 khong DAT => dung truoc M3, suat chua tieu.
+  Dispatcher phong thang controller.py bang Start-Process, khong boc tien trinh Python nao.'
+- 'Ngan sach agent KHONG doi: max_agent_invocations 99; review 40/40 da tieu (39 harness r7, 40 harness r7d theo loi chu kho); Executor 55
+  (47 da dung, 8 du tru; 2 chi cho R2, khong chon). Lenh M3 khong goi AI, 0 USD. Khong them chi phi ngoai goi.'
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: unchanged
+risk_detail: 'Them mot luot M3 tren cung B va T, cung dac ta r7. Khong doi ADR, gate, K0-K7, M3(a)-(c), M4, M9. Bang chung r6, ban niem phong
+  phan do r7 (luu-tru/wp1748-r7-m3-niemphong) giu nguyen, khong dung de ket luan. Het suat review: neu harness phai sua lan nua thi can MCR moi.'
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 32
+proposed_revision: 33
+prior_plan_sha256: 7a43b7b3f4d3cf163c4adb04360b4d9711d6f9dfd72c30cde2b25d1b1c2da5dc
+prior_plan_git_blob: 24900b6e93571c0fac5ac30c1277cd04f5709ce9
+evidence_r7:
+  token: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7861970949
+  incident: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7862889177
+  sealed_tag: luu-tru/wp1748-r7-m3-niemphong
+  sealed_commit: a8b853389ff8ffc238531602b85325638eb05ea0
+  sha256sums_dispatcher: 0532cb8a768cf34f6e9ff31a9a130c54b15c16eaa2b067d5b49e1eda7dd343f6
+  investigation: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7863925339
+  probe: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7863977543
+  slot_r7: 'gh-1642-wp1748-r7-g7-paired-M3 da tieu 1/1; khong tai dung'
+harness_r7d:
+  manifest_sha256: 1b66038c67afcfb4ff9d15746eec0e571a29e3c164c1f4ae6dd50ba08ebd94ea
+  diff_r7_r7d_sha256: 2a9e362383fb2d42c864818c9df169205c50efd4c3d9e101c4b747b13b624601
+  review: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7864381863
+  owner_hash_approval: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7864497153
+  t33_on_target: 'Chua do o dau; do o buoc chuan bi suat -2.'
+steps:
+  S1_cai_r33: 'Chu kho duyet MCR; Dispatcher cai r33 (nhanh ops + tag luu-tru), doc lai khop bam.'
+  S2_nguon: 'Day nguon r7d (harness 1b66038c + bundle T ee7ccd3f) len nhanh ops, tag luu-tru; doc lai khop bam.'
+  S3_chuan_bi: 'Duoi khoa: clone, kiem bam, venv hai nen, T33, probe ACL; bao chu kho va dung truoc lenh M3.'
+  S4_M3: 'Bien nhan suat -2, token, mot lenh controller.py, niem phong, nha khoa; chu kho nghiem thu M3(a)-(c).'
+budget_within_99:
+  max_agent_invocations: 99
+  independent_review_reserved: 40
+  independent_review_used: 40
+  review_new: 0
+  m3_command_new: 1
+  additional_usd_max: 0
+device: DESKTOP-T9R33P2
+lock: 'C:\tl-win\KHOA.txt (ADR-0057/0058/0059); dang bi giu thi cho, khong chen.'
+stop: 'Moi guard hong hoac mo ho, het han, thieu bien nhan, troi moc, T33 khong dat: dung, giu bo dem va bang chung. Khong retry.'
+freeze: 'Giu 8/8 packet khac, K6, #1652, #1643. Khong push san pham, PR, CI thu cong, merge, land, rollout.'
+closure_exception: 'Giu nguyen ngoai le wp1748 r7/g7 cua r32 (het han 2027-01-15), ap ca cho suat -2.'

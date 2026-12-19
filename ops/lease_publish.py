@@ -2770,6 +2770,95 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
     return p.stdout, (tuple(goc_tt), tuple(con))
 
 
+def _fx1780_bo_tri(ghim, nhan, kiem_config):
+    """A3-2a2 bước 1 và 4: bố trí đĩa của R phải ĐÚNG ghim `dinh_danh_R` — không tin đường dẫn, không `.resolve()`.
+
+    (a) `os.lstat` gốc R và `R/.git`: thư mục thật, không reparse point, đúng (dev, inode) ghim; (b) quét đệ quy
+    TOÀN `R/.git` bằng `os.scandir`/`os.lstat` KHÔNG theo liên kết: chỉ thư mục thường và tệp thường (symlink,
+    junction, thiết bị, FIFO đều bị bác), không mục nào tên `commondir` hay `gitdir`, `refs` đúng ghim; (c) CHỈ
+    SAU (a), (b) và chỉ khi `kiem_config` mới đọc byte `config` (đã biết là tệp thường) để so SHA-256 đã ghim.
+    Trả tập (đường tương đối, loại, dev, inode); lệch, thiếu hay không quét được ⇒ `Chan` 12, KHÔNG chạy Git.
+    """
+    import stat
+    dd, goc, tap = ghim["dinh_danh_R"], ghim["duong"]["kho_quan_sat"], set()
+    gitdir = os.path.join(goc, ".git")
+    try:
+        for ten, duong in (("goc", goc), ("gitdir", gitdir)):
+            tt = os.lstat(duong)
+            if (not stat.S_ISDIR(tt.st_mode) or getattr(tt, "st_file_attributes", 0) & 0x400
+                    or (tt.st_dev, tt.st_ino) != tuple(dd[ten])):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí {ten} của R ở {nhan} không phải thư mục thật "
+                                              "đúng (dev, inode) đã ghim — gitfile, liên kết hay kho khác")
+        cho = [(gitdir, "")]
+        while cho:
+            thu_muc, tien_to = cho.pop()
+            with os.scandir(thu_muc) as muc_con:
+                ds = [(m.name, m.path) for m in muc_con]
+            for ten, duong in ds:
+                st = os.lstat(duong)
+                la_tm = stat.S_ISDIR(st.st_mode)
+                if (not (la_tm or stat.S_ISREG(st.st_mode)) or getattr(st, "st_file_attributes", 0) & 0x400
+                        or ten in ("commondir", "gitdir")):
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git ở {nhan} có mục ngoài hợp đồng "
+                                                  f"{tien_to + ten} — symlink, reparse point, thiết bị, commondir hay gitdir")
+                tap.add((tien_to + ten, "d" if la_tm else "f", st.st_dev, st.st_ino))
+                if la_tm:
+                    cho.append((duong, tien_to + ten + "/"))
+        if ("refs", "d", *dd["refs"]) not in tap:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git/refs ở {nhan} lệch (dev, inode) đã ghim")
+        if kiem_config and hashlib.sha256(Path(gitdir, "config").read_bytes()).hexdigest() != dd["config_sha256"]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: config của R ở {nhan} lệch SHA-256 đã ghim — include, "
+                                          "includeIf, core.worktree hay byte bất kỳ")
+    except OSError as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R ở {nhan} không quét được ({type(e).__name__})") from None
+    return frozenset(tap)
+
+
+def _fx1780_setup(ghim, thu_muc_trace, nhan):
+    """A3-2a2 bước 3: bằng chứng nguồn do CHÍNH tiến trình Git ghi (`GIT_TRACE_SETUP`) phải chỉ đúng R đã ghim.
+
+    Đọc `<nhan>.setup.txt` (UTF-8 strict). Bốn khóa `git_dir`, `git_common_dir`, `worktree`, `cwd` mỗi khóa ĐÚNG
+    một lần, khác rỗng và khác `(null)`; đường tương đối giải theo `cwd`. So bằng (dev, inode) của `os.lstat` với
+    ghim — KHÔNG so chuỗi đường dẫn (đường tương đương, `C:/…` hay tên 8.3 vẫn là đúng kho). Thiếu tệp, hỏng
+    UTF-8, thiếu hay trùng khóa, `(null)` hoặc khác ghim ⇒ `Chan` 12 trước discovery. Mức bằng chứng: Git tự ghi;
+    quan sát tầng hệ điều hành và PID thuộc A3-2c (E3-1).
+    """
+    dd, tri = ghim["dinh_danh_R"], {}
+    try:
+        for dong in (Path(thu_muc_trace) / (nhan + ".setup.txt")).read_text(encoding="utf-8").splitlines():
+            khoa, tach, gia = dong.partition(" setup: ")[2].partition(": ")
+            if khoa in ("git_dir", "git_common_dir", "worktree", "cwd"):
+                if khoa in tri or not tach or not gia or gia == "(null)":
+                    raise ValueError(f"khóa {khoa} trùng, rỗng hoặc (null)")
+                tri[khoa] = gia
+        for khoa, ten_ghim in (("cwd", "goc"), ("worktree", "goc"), ("git_dir", "gitdir"), ("git_common_dir", "gitdir")):
+            st = os.lstat(os.path.join(tri["cwd"], tri[khoa]))
+            if (st.st_dev, st.st_ino) != tuple(dd[ten_ghim]):
+                raise ValueError(f"khóa {khoa} khác ghim {ten_ghim}")
+    except (OSError, ValueError, KeyError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace setup của {nhan} thiếu, hỏng, trùng khóa, (null) hoặc "
+                                      f"không chỉ đúng R đã ghim ({type(e).__name__}: {e})") from None
+
+
+def _fx1780_goi_git_R(ghim, doi_so, thu_muc_trace, nhan):
+    """A3-2a2: MỘT lệnh Git cục bộ (liệt kê hay đọc cạnh) với nguồn R được chứng minh, thứ tự CỐ ĐỊNH bốn bước:
+    (1) bố trí và băm config đúng ghim TRƯỚC khi chạy Git; (2) lệnh thật qua `_fx1758_goi_git`, env dựng từ rỗng,
+    không đặt GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE hay GIT_NAMESPACE; (3) trace setup do Git ghi chỉ đúng R;
+    (4) quét lại bố trí, tập phải BẰNG tập trước lệnh — mọi lỗi của lần quét sau cũng là "đổi trong lệnh".
+    Không thêm lệnh Git nào; discovery không đi qua đây."""
+    truoc = _fx1780_bo_tri(ghim, nhan, True)
+    ket_qua_R = _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, {})
+    _fx1780_setup(ghim, thu_muc_trace, nhan)
+    try:
+        sau = _fx1780_bo_tri(ghim, nhan, False)
+    except Chan as e:
+        sau = e.thong_diep
+    if sau != truoc:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git đổi trong lệnh {nhan}: "
+                                      f"{sau if type(sau) is str else sorted(x[0] for x in sau ^ truoc)[:5]}")
+    return ket_qua_R
+
+
 def _fx1758_tach_remote(ten, remotes):
     """F02: ghép tên remote theo ranh giới '/'; phải khớp ĐÚNG một cặp (remote ghim, phần nhánh khác rỗng)."""
     duoi = ten[len("refs/remotes/"):]
@@ -2792,13 +2881,13 @@ def _fx1779_canh_dau(ghim, thu_muc_trace, luot, ban_ghi, canh):
     alias ngoài danh mục, thiếu cạnh, cảnh báo (stderr) hay mất bản ghi đều ⇒ `Chan` 12 TRƯỚC discovery, KHÔNG ảnh
     một phần. Trả SỐ lệnh cạnh đã chạy thật để `bang_chung` đếm đủ chi phí (mỗi lệnh có trace2 riêng).
 
-    A3-2a1 KHÔNG kết luận nguồn của từng lệnh (vế ấy của tiêu chí 8 thuộc A3-2a2) và không quan sát tầng hệ
-    điều hành; `_fx1758_goi_git` vẫn là đường Git duy nhất.
+    A3-2a1 KHÔNG kết luận nguồn của từng lệnh; wp1780 (A3-2a2) kiểm nguồn R của TỪNG lệnh cạnh bằng cách cho nó
+    đi qua `_fx1780_goi_git_R`. Không quan sát tầng hệ điều hành; `_fx1758_goi_git` vẫn là đường Git duy nhất.
     """
     goc, remotes, so = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"]), 0
     for ten in sorted(canh):
-        out, _tr = _fx1758_goi_git(ghim, ["-C", goc, "symbolic-ref", "--no-recurse", ten],
-                                   thu_muc_trace, luot + ".canh." + str(so), {})
+        out, _tr = _fx1780_goi_git_R(ghim, ["-C", goc, "symbolic-ref", "--no-recurse", ten],
+                                     thu_muc_trace, luot + ".canh." + str(so))
         so += 1
         dong, mong = out.splitlines(), (ghim.get("alias_cho_phep") or {}).get(ten)
         if len(dong) != 1 or not dong[0] or dong[0] != mong or dong[0] != canh[ten]:
@@ -2821,11 +2910,12 @@ def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
     ĐỌC CẠNH ĐẦU của từng alias (A3-2a1) trước khi khóa ảnh.
 
     A3-1 chỉ có đích cuối, dùng cho alias, mapping và phân loại miền. wp1779 (A3-2a1) bổ sung cạnh đầu qua
-    `_fx1779_canh_dau`; KHÔNG kết luận nguồn của lệnh (A3-2a2) và không lookup lại tên sau khi ảnh đã khóa.
+    `_fx1779_canh_dau`; wp1780 (A3-2a2) kiểm nguồn R của lệnh liệt kê qua `_fx1780_goi_git_R`. Không lookup lại
+    tên sau khi ảnh đã khóa.
     """
     goc, remotes = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"])
-    out, _tr = _fx1758_goi_git(ghim, ["-C", goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(symref)",
-                                      "refs/heads", "refs/remotes"], thu_muc_trace, luot + ".local", {})
+    out, _tr = _fx1780_goi_git_R(ghim, ["-C", goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(symref)",
+                                        "refs/heads", "refs/remotes"], thu_muc_trace, luot + ".local")
     ban_ghi = []
     for dong in out.splitlines():
         cot = dong.split("\t")
@@ -2928,6 +3018,13 @@ def _fx1758_kiem_kieu(ghim, luot):
             or any(c is not None and (type(c) not in (list, tuple) or any(type(x) is not str for x in c)) for c in up.values())):
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (tran_occurrence int ≥ 1, remote_hop_le danh sách "
                                       "chuỗi, upstream dict cặp chuỗi) hoặc `luot` không phải một tên trơn")
+    dd = ghim.get("dinh_danh_R")    # A3-2a2: `.get` để THIẾU khóa cũng là "manifest sai kiểu", không rơi vào KeyError
+    if (type(dd) is not dict or set(dd) != {"goc", "gitdir", "refs", "config_sha256"}
+            or any(type(dd[k]) not in (list, tuple) or len(dd[k]) != 2 or any(type(x) is not int for x in dd[k])
+                   for k in ("goc", "gitdir", "refs"))
+            or type(dd["config_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", dd["config_sha256"])):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (dinh_danh_R phải là dict đúng bốn khóa: goc, "
+                                      "gitdir, refs là cặp (dev, inode) số nguyên; config_sha256 là 64 hex thường)")
 
 
 def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):

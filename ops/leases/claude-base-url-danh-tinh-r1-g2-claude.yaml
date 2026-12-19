@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1774
+packet_id: CLAUDE-BASE-URL-DANH-TINH
+revision: 1
+generation: 2
+lease_id: claude-base-url-danh-tinh-r1-g2-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-5
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive; executor họ claude, reviewer google_antigravity họ gemini (chỉ đạo chủ kho 18-12-2026). Bằng chứng model reviewer cho biên nhận: đặc tả §9 (khai_co_audit có chủ kho audit, hoặc human_audited) [E2].'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/claude-base-url-danh-tinh-r1-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+start_from_sha: b3c1367f8f149fa8a19eafa4f07b71cb3807d2ea
+start_from_ghi_chu: 'g2 sau khi g1 hết hạn (2026-12-19T01:14:25Z) và #1769 land (30eb1e4); ứng viên g1 b3c1367 (dựng trên 177f70d) sẽ được rebase lên base này; base đo 2026-12-19T05:58:09Z.'
+reviewed_sha_required: 1d6cf71f577d93a03d966ab93b2e7e6edc1de80d
+spec_ref: refs/heads/ops/lease-claude-base-url-danh-tinh-r1-g1-claude@e5779668f564da94af8981d25c7d6cb3257f8452
+spec_path: ops/specs/CLAUDE-BASE-URL-DANH-TINH-r1.md
+spec_hash: dc2819243e63806831e20761800c3e6cfb69d90fd64d212305619fee547b100d
+spec_sha256_required: dc2819243e63806831e20761800c3e6cfb69d90fd64d212305619fee547b100d
+spec_blob: 7e49965f684ab08827606b0befbbdf4e2a0993cf
+prompt_path: ops/specs/CLAUDE-BASE-URL-DANH-TINH-r1.md
+prompt_sha256_required: dc2819243e63806831e20761800c3e6cfb69d90fd64d212305619fee547b100d
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1774#issuecomment-7861950677
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1774#issuecomment-7847780368
+leased_at_utc: '2026-12-19T05:58:09Z'
+heartbeat_at: '2026-12-19T05:58:09Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T13:58:09Z'
+lease_expires_at_utc: '2026-12-19T13:58:09Z'
+max_run_minutes: 240
+packet_attempt: 2
+depends_on: []
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+- docs/GOI_AGENT_DA_NEN.md
+write_set_hash: 5f7acf4a5c9e6dd38c9983721aa28aaa678e5736a8e29fb6d76c3cb163f53efb
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: 'ba tệp; trần ADR-0053 (6 tệp / 450 dòng thêm), không nang_tran.'
+effective_write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+- docs/GOI_AGENT_DA_NEN.md
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: wp1769-r2-g2-fable
+thay_the_cho_ghi_chu: 'lease wp1769-r2-g2-fable (#1769, đã land 30eb1e4) còn hạn tới 2026-12-19T14:40:14Z và giữ launcher.py, launcher_test.py; chủ kho cho dựng bia mộ (issuecomment-7861950677). Lease g1 của packet này đã hết hạn nên không viết bia mộ vào nó.'
+pham_vi_e: 'không chạm E4, E5; đóng băng do chủ kho duyệt băm (E3, đặc tả §10).'
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Antigravity approve trên head cuối, không P0/P1/P2 mở; P3 còn mở cần dòng mien_p3 của chủ kho neo head (ADR-0060 M1)'}
+- {id: M-2, dieu_kien: 'required_checks xanh trên head cuối; launcher_test N/N trên Linux và trên máy Windows của chủ kho (ADR-0060 M3)'}
+- {id: M-3, dieu_kien: 'nghiệm thu A1–A8 của đặc tả, mỗi ca r1774_ có đột biến giết đúng ca'}
+- {id: M-4, dieu_kien: 'biên nhận review mã qua ops/bien_nhan_v2.py theo đường bằng chứng model ở đặc tả §9 [E2]'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).

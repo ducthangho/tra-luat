@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1800",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "32ccbb8ab6d6f4cab08e6bfa200dfc569e212fec8b161117c6d1ee0b1b4103b8",
+  "luc": "2026-12-19T18:39:03Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 5e9a24edd3c64026ac9b7a750bbb937f / agy --output-format text / stdout SHA-256 2c001b62c943a33edc3d203945909aa786354594c135ae58fc999e700e76cfc3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "V01",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên prototype v4 và mô phỏng đủ 5 ngữ cảnh (Linux non-root, Linux root CapEff=0, Linux root CAP_DAC_READ_SEARCH, Linux non-root fail-close, Windows win32): cổng gác sống duy nhất _fx1800_song() điều phối nhất quán cả 5 vế B32 X1e/X2e/X3/X4 và U14; khi sống đo đủ 4/4 B32 chặn bước 1 (rc=12, dem=(1,1,0,2), nbare=0) và 33/33 đột biến bị giết với khong_do=[]; khi không sống trên root đủ capability hoặc win32 (không gọi os.geteuid) cả 5 vế in KHÔNG ĐO và chốt tổng 32 == 33 - len({'U14'}) đạt; trên POSIX euid!=0 cổng gác không sống bật đỏ fail-close; rà đủ 33 đột biến trên Windows xác nhận 32 đột biến ngoài U14 không phụ thuộc vế E3-4/E3-6; neo n13 trên L4 đo count==1 cho cả POSIX (L2996) lẫn Windows (L3001, tránh trùng L2788 _fx1780_bo_tri count==2) và đột biến Windows bị giết bởi B10 mô phỏng junction 0x400 (12→0)."
+    }
+  ]
+}

@@ -89,3 +89,5 @@ nang_tran:
   tran_moi:
     tep: 2
     dong_them: 600
+# Thay bởi G2 (neo candidate a2 a38a5645) theo quyết định chủ kho 7868199335.
+da_bi_thay_the: wp1780-r2-g2-claude

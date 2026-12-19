@@ -1,0 +1,11 @@
+Đã hoàn thành kiểm tra mã độc lập cho Issue #1793 (lượt 3).
+
+1. Đã thiết lập biến môi trường và chạy `ops/don_rac_test.py` cho ra kết quả ĐẠT (59 ca, 76 đột biến, 2 tự kiểm).
+2. Đã quét cây thật bằng `bash_nen.quet()` xác nhận `ngoai_danh_sach` là rỗng (`{}`).
+3. Rà soát mọi lời gọi `subprocess` không còn tồn tại lời gọi `bash`/`sh`/`pwsh` trần nào trong `ops/don_rac_test.py` và `ops/don_rac.py` (bản vá `fae7161a42394452219157bb5d7611713ad18da2` đã sửa thật).
+4. Viết thành công `VERDICT.md` đầy đủ bảng lớp lỗi, đối chiếu lượt trước, phát hiện và phép đo tại `/tmp/claude-0/s/998420149264/scratchpad/out-c3/VERDICT.md`.
+
+KET_LUAN: approve
+KET_LUAN: approve
+KET_LUAN: approve
+KET_LUAN: approve

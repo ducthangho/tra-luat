@@ -20494,9 +20494,9 @@ MUTANTS.update({
     "b4_bc_luon_du": ('return "du" if manh(B4_S_DU, B4_S_DICH)', 'return "du" if True or manh(B4_S_DU, B4_S_DICH)', ["cong_b4_bc_job_run_khac", "cong_b4_siet_alpha"]),
     "b4_bc_buoc_kia_moi_ket_luan": _b4_mut("kia", ' and s.get("conclusion") == "success"', "", "cong_b4_bc_buoc_kia_skipped"),
     # mục 4
-    "b4_chay_khi_k2_do": ('    if not any(x.startswith("K2 CI") for x in thieu):\n        _dk("K2b', '    if True:\n        _dk("K2b', ["cong_b4_k2_do_thi_khong_chay"]),
-    "b4_k2b_truoc_k7": (('    _dk("K7 full_mutant_audit", k7, thieu)\n    if not any(x.startswith("K2 CI")', '        _dk("K2b làn G5", k2b, thieu)\n'),
-                        ('    if not any(x.startswith("K2 CI")', '        _dk("K2b làn G5", k2b, thieu)\n    _dk("K7 full_mutant_audit", k7, thieu)\n'), ["cong_b4_thu_tu_sau_k7"]),
+    "b4_chay_khi_k2_do": ('    if "K2" in dat:\n        chay("K2b', '    if True:\n        chay("K2b', ["cong_b4_k2_do_thi_khong_chay"]),  # #1788: neo theo bảng THÔ
+    "b4_k2b_truoc_k7": (('    chay("K7", "K7 full_mutant_audit", k7)\n    if "K2" in dat:', '        phu["K2b"] = "K2"\n'),
+                        ('    if "K2" in dat:', '        phu["K2b"] = "K2"\n    chay("K7", "K7 full_mutant_audit", k7)\n'), ["cong_b4_thu_tu_sau_k7"]),  # #1788: K7 dời xuống sau khối K2b
     "b4_audit_truoc_bang_chung": ('if lop == "che_do_dich" and cd != "dich":', 'if lop == "che_do_dich" and cd != "dich" and not (_dk("", k7_run, kq0 := []), kq0)[1]:', ["cong_b4_dich_thieu_ca_hai"]),
     "b4_hai_dong_lan_g5": ("            ra.insert(0, f\"LAN_G5", "            ra.insert(0, ra.insert(0, \"LAN_G5 lap\") or f\"LAN_G5", ["cong_b4_dc_alpha", "cong_b4_khong_giam"]),
     "b4_du_cung_tu_kiem": ('        if cd == "du":\n            return\n', '        if cd == "du" and _b4_tu_kiem(root)[0]:\n            return\n', ["cong_b4_7a_du_khong_tu_kiem"]),

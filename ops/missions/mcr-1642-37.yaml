@@ -1,0 +1,63 @@
+schema_version: 1
+change_request_id: mcr-1642-37
+mission_issue: 1642
+requested_by: Dispatcher ke nhiem (phien Claude Code session_015GtxrYExCsKSeTKZXdryuH)
+reason: 'E2. M3 suat -4 (r35) da tieu va luot B-posix KHONG CHAY (niem phong https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7873303709):
+  wsl_leg.py rc 20 sau 8,1 s, why harness_extra_files, files [__pycache__/runner.cpython-312.pyc]. Tep do do script do lap 20 cua Dispatcher
+  (s1748lap.py, import runner khong tat ghi bytecode) tao luc 18:45:02Z; buoc chuan bi suat -4 chi doi chieu 49 tep co trong MANIFEST, khong
+  kiem tep thua. Loi cua Dispatcher, khong o B, T hay harness. Lop loi lap lai lan hai (suat -3: thu muc WSL sot; suat -4: .pyc sot):
+  buoc chuan bi khong kiem ton du do chinh hoat dong truoc cua Dispatcher de lai. Het suat M3.'
+proposed_changes:
+- 'Giu nguyen envelope, packet plan va so lieu r35 (plan_hash 87814f2ed17ac1d004acb4751e870b74aa93633b379c87e056327b61dc08bf57);
+  dac ta r7 (8b107bc3...), quyet dinh E3/E5 r7 (293ec443...) va harness r7e (MANIFEST ad428641...) giu nguyen, KHONG sua tep nao.'
+- 'Them 1 suat M3 gh-1642-wp1748-r7-g7-paired-M3-5, cung pham vi suat -4: CHI CHAY BU luot B-posix bang mot lenh reap.py + wsl_leg.py
+  dung doi so controller.leg sinh ra cho (B, posix), voi --work /root/wp1748-m3/run5-B va --back <R>\run5\B-posix; ghep run5-ghep tu
+  B-windows, T-windows, T-posix cua run1 (doi chieu SHA256SUMS f776fa21) + B-posix cua run5; table.py --out run5-ghep; niem phong.'
+- 'Chuan bi them hai phep kiem, chay DUOI KHOA ngay sau khi lay khoa va TRUOC bien nhan/token (khong dat => nha khoa, dung, suat chua tieu):
+  (1) liet ke TOAN BO cay harness (ke ca tep an, __pycache__) va so voi MANIFEST.sha256: khong tep thua, khong thieu, khong lech bam
+  (dung phep kiem wsl_leg tu lam); (2) thu muc WSL dich /root/wp1748-m3/run5-B chua ton tai va /root/wp1748-m3 khong con run*-*.
+  Cung kiem: B sach tai 93a53ff2; <R>\run5, <R>\run5-ghep chua co; SHA256SUMS run1 khop.'
+- 'Ky luat cua Dispatcher tu nay: moi lan nap module tu thu muc harness phai chay python -B hoac tu ban sao ngoai harness; script chay
+  M3 khong import tu harness.'
+- 'Neu cung lop loi (ton du cua Dispatcher lam hong buoc chuan bi) xuat hien lan thu ba: dung, khong xin suat moi, bao chu kho xet lai
+  cach lam (ADR-0068 Q1 muc 7).'
+affected_packets:
+- wp1748
+landed_work_impact: none
+risk_change: unchanged
+risk_detail: 'Khong doi ADR, gate, K0-K7, M3(a)-(c), M4, M9, harness. Nhu suat -4: luot B-posix chay o thoi diem khac ba luot kia (cung may,
+  cung harness, cung SHA); controller khong boc lenh nay, token, khoa va nhip tim do script cua Dispatcher giu theo ADR-0057/0058/0059.
+  Khong goi AI.'
+cleanup_done_with_owner_approval: 'Chu kho duyet 19-12-2026 "duyet xoa harness __pycache__ va /root/wp1748-m3/run4-B". Da xoa: tep
+  runner.cpython-312.pyc (sha 90c4f33e..., kiem dung bam truoc khi xoa) va thu muc __pycache__; /root/wp1748-m3/run4-B (chi chua harness).
+  Sau do cay harness = 50 tep (49 MANIFEST + MANIFEST), thua 0, thieu 0, lech 0; /root/wp1748-m3 rong.'
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 35
+proposed_revision: 36
+prior_plan_sha256: fcb6ed987cbbc471f76a495459ac35a2cb745272f2e654003a07be0de0ba58fa
+evidence_suat_4:
+  token: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7873043606
+  seal: https://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7873303709
+  sealed_tag: luu-tru/wp1748-r7e-m3-4-niemphong
+  sealed_commit: c4ca84ab70f3c9309383bf672d59f144516fb712
+  sha256sums_run4: 10d899f8c637f16b2df6860a6dd92718bda544b6da12ad3829864d2dcf91aec6
+  sha256sums_run4_ghep: 9bebadb2813f212baa45f91c66312c64688961ad93d94f31f792fd800fb2e7ca
+  slot_suat_4: 'gh-1642-wp1748-r7-g7-paired-M3-4 da tieu 1/1; khong tai dung'
+steps:
+  S1_cai_r36: 'Chu kho duyet MCR; Dispatcher cai r36 (nhanh ops + tag luu-tru), doc lai khop bam.'
+  S2_chuan_bi: 'Duoi khoa: hai phep kiem moi + kiem cu; bao chu kho, dung truoc M3.'
+  S3_M3: 'Lay khoa, chay lai hai phep kiem, bien nhan suat -5, token, mot lenh B-posix, ghep bang table.py, niem phong, nha khoa; chu kho nghiem thu.'
+budget_within_100:
+  max_agent_invocations: 100
+  independent_review_reserved: 41
+  review_new: 0
+  m3_command_new: 1
+  additional_usd_max: 0
+device: DESKTOP-T9R33P2
+lock: 'C:\tl-win\KHOA.txt (ADR-0057/0058/0059); dang bi giu thi cho, khong chen.'
+stop: 'Moi guard hong hoac mo ho, het han, thieu bien nhan, troi moc, cay harness khac MANIFEST, thu muc WSL khong sach, SHA256SUMS run1 lech: dung, giu bo dem va bang chung. Khong retry.'
+freeze: 'Giu 8/8 packet khac, K6, #1652, #1643. Khong push san pham, PR, CI thu cong, merge, land, rollout.'
+closure_exception: 'Giu nguyen ngoai le wp1748 r7/g7 cua r32-r35 (het han 2027-01-15), ap ca cho suat -5.'

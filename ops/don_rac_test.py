@@ -367,6 +367,22 @@ def n07_tag_trung_ten_khac_sha():
 
 
 @ca
+def n07c_tag_tro_tree_va_tag_long():
+    """QF tag-trỏ-tree: kho thật có tag trỏ TREE (rescue/d0-2026-08-04) làm công cụ DỪNG [3]. Tag trỏ tree/blob bị bỏ qua;
+    tag lồng tag về commit vẫn được tính là `luu-tru/*` giữ đúng đầu nhánh."""
+    with kho() as k:
+        sha = k.nhanh("ops/z")
+        g(k.w, "tag", "cay-nhe", "master^{tree}")
+        g(k.w, "tag", "-a", "-m", "cay", "cay-chu-thich", "master^{tree}")
+        g(k.w, "tag", "-a", "-m", "l1", "long-1", sha)
+        g(k.w, "tag", "-a", "-m", "l2", "luu-tru/ops/z", "long-1")
+        g(k.w, "push", "-q", "origin", "refs/tags/cay-nhe", "refs/tags/cay-chu-thich", "refs/tags/long-1", "refs/tags/luu-tru/ops/z")
+        _, d, _ = k.chay("nhanh", ap=True, rc_mong=0)
+        bang(tt(d, "tag", "luu-tru/ops/z") is None, f"tạo lại tag đã có (tag lồng không được tính): {d['muc']}")
+        bang(tt(d, "nhanh", "ops/z") == ("da_lam", None) and not k.con("ops/z"), f"nhánh có tag lồng giữ chưa được xoá: {d['muc']}")
+
+
+@ca
 def n07b_tag_tao_roi_xoa_lich():
     with kho() as k:
         sha = k.nhanh("ops/y")
@@ -1032,6 +1048,8 @@ def ci1_mau_dang_ky_duong_va_am():
 # ------------------------------------------------------------------ đột biến
 
 DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
+    ("tag_cu_rev_parse", "don_rac", "        self.tag = self._tag_commit()", "        self.tag = {t: git_ra(self.g, \"rev-parse\", f\"refs/tags/{t}^{{commit}}\").strip() for t, _ in self._ref(\"refs/tags\")}", "n07c_tag_tro_tree_va_tag_long"),
+    ("bo_boc_tag_chu_thich", "don_rac", "                if rc == 0:\n                    kq[ten] = o.decode().strip()", "                if False:\n                    kq[ten] = o.decode().strip()", "n07c_tag_tro_tree_va_tag_long"),
     ("so_chi_ten", "don_rac", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), sha))", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), None))", "n01_so_tap_ten_va_sha"),
     ("bo_so_tap", "don_rac", "    if may_chu != cuc_bo:", "    if False:", "n01_so_tap_ten_va_sha"),
     ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():", "    if False:", "n02_guong_chu_quyen"),

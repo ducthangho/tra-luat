@@ -168,9 +168,7 @@ class TienDo:
             raise Dung(3, "không đọc được nhánh mặc định")
         self.pr_mo = gh_trang(f"repos/{a.repo}/pulls?state=open")
         self.nhanh = dict(self._ref("refs/heads"))
-        self.tag = {}
-        for ten, _ in self._ref("refs/tags"):
-            self.tag[ten] = git_ra(self.g, "rev-parse", f"refs/tags/{ten}^{{commit}}").strip()
+        self.tag = self._tag_commit()
         self.lp = self.lease = None
         self.lease_theo_cap = {}
         if can_lease:
@@ -186,6 +184,27 @@ class TienDo:
     def _ref(self, tien_to):
         out = git_ra(self.g, "for-each-ref", "--format=%(refname) %(objectname)", tien_to)
         return [(r.removeprefix(tien_to + "/"), s) for r, s in (d.rsplit(" ", 1) for d in out.splitlines())]
+
+    def _tag_commit(self):
+        """QF tag-trỏ-tree (#1790): tag → commit nó trỏ tới. Tag trỏ tree/blob (vd `rescue/d0-2026-08-04` trên kho thật) không giữ
+        được đầu nhánh nào nên bỏ qua; git lỗi ⇒ `Dung(3)`. Tag nhẹ đọc thẳng từ một `for-each-ref`; tag có chú thích LUÔN bóc bằng
+        `rev-parse ^{commit}` (không dựa `%(*objecttype)`, vì git mới bóc trọn tag lồng còn git cũ chỉ bóc một lớp)."""
+        out = git_ra(self.g, "for-each-ref", "--format=%(refname) %(objecttype) %(objectname)", "refs/tags")
+        kq = {}
+        for d in out.splitlines():
+            ref, loai, sha = d.split(" ")
+            ten = ref.removeprefix("refs/tags/")
+            if loai == "commit":
+                kq[ten] = sha
+            elif loai in ("tree", "blob"):
+                continue
+            else:   # tag có chú thích (một hay nhiều lớp): bóc đến cùng, chỉ bỏ qua khi đích thật là tree/blob
+                rc, o, _ = git(self.g, "rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+                if rc == 0:
+                    kq[ten] = o.decode().strip()
+                elif git_ra(self.g, "cat-file", "-t", f"{ref}^{{}}").strip() not in ("tree", "blob"):
+                    raise Dung(3, f"tag {ten}: không bóc được về commit")
+        return kq
 
     def nam_tron(self, sha) -> bool:
         return git_ra(self.g, "rev-list", "--count", f"refs/heads/{self.mac_dinh}..{sha}").strip() == "0"

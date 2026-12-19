@@ -2583,6 +2583,16 @@ moc:
       digest: sha256:279f4c417871495b288739ff3865345f3acaba347872cab00a2609bb5052af84
       size_in_bytes: 1115
       expired: false
+    danh_gia:
+      trang_thai: passed
+      dg_run_id: 50383176997
+      artifact_id: 17265525616
+      artifact_sha256: cd73e1336e0ec383ef6b502920dfe7255e3acc02ad0ac81327633a0382eb7003
+      ten_tep: danh-gia-gate-output-50372411770.txt
+      sha256_tep: 29b14ec39f6c4790009e0bb1ac63999feda0579207eab550eba2c16708d014b8
+      bo_sinh_sha256: 1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f
+      ci_provenance_sha256: 7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac
+      nguon: https://api.github.com/repos/ducthangho/tra-luat/actions/runs/50383176997
   workflow_definition:
     trang_thai: not_measured
     ly_do: graphql_bi_chan_trong_phien_claude; cho P-B

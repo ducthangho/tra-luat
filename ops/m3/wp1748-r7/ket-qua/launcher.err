@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\controller.py", line 267, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\controller.py", line 263, in main
+    return Ctl(d).run()
+           ^^^^^^^^^^^^
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\controller.py", line 184, in run
+    self.leg(H, key, plat, repos[key], run_id, stop_at, abs_at)
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\controller.py", line 239, in leg
+    rc = p.wait(timeout=60)
+         ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1590, in _wait
+    result = _winapi.WaitForSingleObject(self._handle,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "C:\tl-win\s1748m3r7c.py", line 21, in <module>
+    rc = subprocess.call(cmd, stdin=subprocess.DEVNULL, cwd=R)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 391, in call
+    return p.wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1590, in _wait
+    result = _winapi.WaitForSingleObject(self._handle,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\reap.py", line 182, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\harness\reap.py", line 168, in main
+    rc = p.wait(timeout=timeout)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1590, in _wait
+    result = _winapi.WaitForSingleObject(self._handle,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

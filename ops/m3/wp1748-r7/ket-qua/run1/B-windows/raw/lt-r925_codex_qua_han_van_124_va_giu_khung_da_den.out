@@ -1,0 +1,6 @@
+moi truong: pid=11336 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r925_codex_qua_han_van_124_va_giu_khung_da_den: FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\tl-win\\m1748r7\\B\\tmp\\lt_opropty0\\runs'
+
+LAP r925_codex_qua_han_van_124_va_giu_khung_da_den: 0/1 qua, 0 bo qua, 1 hong

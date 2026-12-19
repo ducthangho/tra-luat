@@ -1,0 +1,250 @@
+{"ev": "group", "group": 9, "n": 124, "not_in_registry": []}
+{"ev": "start", "id": "begin_attempt_sau_khi_lease_HET_HAN_bi_chan"}
+{"cause": null, "ev": "result", "id": "begin_attempt_sau_khi_lease_HET_HAN_bi_chan", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "same_failure_hai_id_khac_khong_kich"}
+{"cause": null, "ev": "result", "id": "same_failure_hai_id_khac_khong_kich", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doi_chieu_neo_dung_HEAD_da_merge"}
+{"cause": null, "ev": "result", "id": "doi_chieu_neo_dung_HEAD_da_merge", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "vao_reviewing_phai_co_luot_dang_mo"}
+{"cause": null, "ev": "result", "id": "vao_reviewing_phai_co_luot_dang_mo", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ma_in_thang_gioi_han_cung_principal"}
+{"cause": null, "ev": "result", "id": "ma_in_thang_gioi_han_cung_principal", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_scan_fail_close_protocol_ngan"}
+{"cause": null, "ev": "result", "id": "doctrine_scan_fail_close_protocol_ngan", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_scan_khong_giai_entity_lap"}
+{"cause": null, "ev": "result", "id": "doctrine_scan_khong_giai_entity_lap", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac21_expires_ngoai_cua_so"}
+{"cause": null, "ev": "result", "id": "ac21_expires_ngoai_cua_so", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "adr_song_KHO_THAT_xanh"}
+{"cause": null, "ev": "result", "id": "adr_song_KHO_THAT_xanh", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "adr_song_rao_dong_hop_le_van_che_dung"}
+{"cause": null, "ev": "result", "id": "adr_song_rao_dong_hop_le_van_che_dung", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "adr_song_quen_dong_khoi_ma_thut_le"}
+{"cause": null, "ev": "result", "id": "adr_song_quen_dong_khoi_ma_thut_le", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac18_cf_zwj"}
+{"cause": null, "ev": "result", "id": "ac18_cf_zwj", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac18_comment_html_xen_giua"}
+{"cause": null, "ev": "result", "id": "ac18_comment_html_xen_giua", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac18_cum_don_heading_ngat_dong"}
+{"cause": null, "ev": "result", "id": "ac18_cum_don_heading_ngat_dong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac18_cum_don_wrapper_chu_so"}
+{"cause": null, "ev": "result", "id": "ac18_cum_don_wrapper_chu_so", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac18_cum_don_van_xuoi_ngat_dong_trong_bullet_tha_cu"}
+{"cause": null, "ev": "result", "id": "ac18_cum_don_van_xuoi_ngat_dong_trong_bullet_tha_cu", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac19_oan_van_ban_hy_lap"}
+{"cause": null, "ev": "result", "id": "ac19_oan_van_ban_hy_lap", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac19_oan_tag_ngat_dong_vo_hai"}
+{"cause": null, "ev": "result", "id": "ac19_oan_tag_ngat_dong_vo_hai", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "ac19_oan_the_bang_trong_comment"}
+{"cause": null, "ev": "result", "id": "ac19_oan_the_bang_trong_comment", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "bien_nhan_verdict_path_SYMLINK_ra_ngoai_khong_duoc_dem"}
+{"cause": null, "ev": "result", "id": "bien_nhan_verdict_path_SYMLINK_ra_ngoai_khong_duoc_dem", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "luong_canonical_chay_that"}
+{"cause": null, "ev": "result", "id": "luong_canonical_chay_that", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_m2_json_hong"}
+{"cause": null, "ev": "result", "id": "kg_m2_json_hong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_m3_ten_tuyet_doi"}
+{"cause": null, "ev": "result", "id": "kg_m3_ten_tuyet_doi", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_m2_khoa_trung_check_suite_True"}
+{"cause": null, "ev": "result", "id": "kg_m2_khoa_trung_check_suite_True", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_m3_ket_luan_action_required"}
+{"cause": null, "ev": "result", "id": "kg_m3_ket_luan_action_required", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_n2_suite_thieu_id"}
+{"cause": null, "ev": "result", "id": "kg_n2_suite_thieu_id", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_n5_am"}
+{"cause": null, "ev": "result", "id": "kg_n5_am", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_f04_xuong_dong_ff"}
+{"cause": null, "ev": "result", "id": "kg_f04_xuong_dong_ff", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_r4_gan_status"}
+{"cause": null, "ev": "result", "id": "kg_r4_gan_status", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_r5_kieu_suite"}
+{"cause": null, "ev": "result", "id": "kg_r5_kieu_suite", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_d5_status_sai_kieu"}
+{"cause": null, "ev": "result", "id": "kg_d5_status_sai_kieu", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_k40_hai_ban_do_mot_ten"}
+{"cause": null, "ev": "result", "id": "kg_k40_hai_ban_do_mot_ten", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_r2_trang_sau_tc_thuc"}
+{"cause": null, "ev": "result", "id": "kg_r2_trang_sau_tc_thuc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_r3_head_casefold_head_casefold"}
+{"cause": null, "ev": "result", "id": "kg_r3_head_casefold_head_casefold", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t1_id_dict"}
+{"cause": null, "ev": "result", "id": "kg_t1_id_dict", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t1_head_sha_dict"}
+{"cause": null, "ev": "result", "id": "kg_t1_head_sha_dict", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t1_conclusion_vang"}
+{"cause": null, "ev": "result", "id": "kg_t1_conclusion_vang", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t1_check_suite_id_vang"}
+{"cause": null, "ev": "result", "id": "kg_t1_check_suite_id_vang", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t1_check_runs_bool"}
+{"cause": null, "ev": "result", "id": "kg_t1_check_runs_bool", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_status_strip"}
+{"cause": null, "ev": "result", "id": "kg_t2_status_strip", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_conclusion_lstrip"}
+{"cause": null, "ev": "result", "id": "kg_t2_conclusion_lstrip", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_head_rstrip"}
+{"cause": null, "ev": "result", "id": "kg_t2_head_rstrip", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_ten_nfc"}
+{"cause": null, "ev": "result", "id": "kg_t2_ten_nfc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_canh_bao_nfc"}
+{"cause": null, "ev": "result", "id": "kg_t2_canh_bao_nfc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_dt_ten_nfc"}
+{"cause": null, "ev": "result", "id": "kg_t2_dt_ten_nfc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_dt_head_nfc"}
+{"cause": null, "ev": "result", "id": "kg_t2_dt_head_nfc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_dedup_nfc"}
+{"cause": null, "ev": "result", "id": "kg_t2_dedup_nfc", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t2_canh_bao_ho"}
+{"cause": null, "ev": "result", "id": "kg_t2_canh_bao_ho", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t4_trang_trang"}
+{"cause": null, "ev": "result", "id": "kg_t4_trang_trang", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t4_canh_bao"}
+{"cause": null, "ev": "result", "id": "kg_t4_canh_bao", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "kg_t_crlf_ly_do"}
+{"cause": null, "ev": "result", "id": "kg_t_crlf_ly_do", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_cua_khep_luot_van_chay"}
+{"cause": null, "ev": "result", "id": "r812_cua_khep_luot_van_chay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_lease_chi_o_ref_cuc_bo"}
+{"cause": null, "ev": "result", "id": "r812_lease_chi_o_ref_cuc_bo", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_bien_nhan_lech_packet"}
+{"cause": null, "ev": "result", "id": "r812_bien_nhan_lech_packet", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_lease_generation_khong_duong"}
+{"cause": null, "ev": "result", "id": "r812_lease_generation_khong_duong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_effective_mo_rong_hop_le"}
+{"cause": null, "ev": "result", "id": "r812_effective_mo_rong_hop_le", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_r4_executor_identity"}
+{"cause": null, "ev": "result", "id": "r812_r4_executor_identity", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_r5_session_list"}
+{"cause": null, "ev": "result", "id": "r812_r5_session_list", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_r6_api__giai_ho_model_executor"}
+{"cause": null, "ev": "result", "id": "r812_r6_api__giai_ho_model_executor", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_r6_receipt_native"}
+{"cause": "OSError", "ev": "result", "id": "r812_r6_receipt_native", "label": "skipped", "reason": "BoQua: tên tệp byte native (surrogateescape) chỉ có trên POSIX", "stdout": ""}
+{"ev": "start", "id": "r812_r7_comment_web"}
+{"cause": null, "ev": "result", "id": "r812_r7_comment_web", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r929_symlink_khong_tinh"}
+{"cause": null, "ev": "result", "id": "r929_symlink_khong_tinh", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r812_r8_approve_no_p3"}
+{"cause": null, "ev": "result", "id": "r812_r8_approve_no_p3", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r834_issue_comment_p1"}
+{"cause": null, "ev": "result", "id": "r834_issue_comment_p1", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r834_job_tro_check_khong_co"}
+{"cause": null, "ev": "result", "id": "r834_job_tro_check_khong_co", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r834_tien_to_mo_ho"}
+{"cause": null, "ev": "result", "id": "r834_tien_to_mo_ho", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r834_qd_khong_ma_hoa"}
+{"cause": null, "ev": "result", "id": "r834_qd_khong_ma_hoa", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_c_k1_khong_dong"}
+{"cause": null, "ev": "result", "id": "cong_c_k1_khong_dong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_c_k5_sai_nguoi"}
+{"cause": null, "ev": "result", "id": "cong_c_k5_sai_nguoi", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_c_d2_not_measured"}
+{"cause": null, "ev": "result", "id": "cong_c_d2_not_measured", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_c_k6_diff_loi"}
+{"cause": null, "ev": "result", "id": "cong_c_k6_diff_loi", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_d2b_c4_kiem_tep"}
+{"cause": null, "ev": "result", "id": "cong_d2b_c4_kiem_tep", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_d2b_c9_oid_khong_phai_commit"}
+{"cause": null, "ev": "result", "id": "cong_d2b_c9_oid_khong_phai_commit", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_m9_job_rong"}
+{"cause": null, "ev": "result", "id": "cong_m9_job_rong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_m9_run_dang_chay"}
+{"cause": null, "ev": "result", "id": "cong_m9_run_dang_chay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_m9_attempt_2"}
+{"cause": null, "ev": "result", "id": "cong_m9_attempt_2", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_spec_positive"}
+{"cause": null, "ev": "result", "id": "r1187_spec_positive", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_tr_packet"}
+{"cause": null, "ev": "result", "id": "r1187_tr_packet", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_raw_author_association"}
+{"cause": null, "ev": "result", "id": "r1187_raw_author_association", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_no_transition"}
+{"cause": null, "ev": "result", "id": "r1187_no_transition", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_bad_time"}
+{"cause": null, "ev": "result", "id": "r1187_bad_time", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_event_pr"}
+{"cause": null, "ev": "result", "id": "r1187_event_pr", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_no_spec"}
+{"cause": null, "ev": "result", "id": "r1187_no_spec", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_cli_neither"}
+{"cause": null, "ev": "result", "id": "r1187_cli_neither", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_cli_missing_remote"}
+{"cause": null, "ev": "result", "id": "r1187_cli_missing_remote", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_failure_target_human_SystemExit"}
+{"cause": null, "ev": "result", "id": "r1187_failure_target_human_SystemExit", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_failure_change_human_TimeoutExpired"}
+{"cause": null, "ev": "result", "id": "r1187_failure_change_human_TimeoutExpired", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_failure_positive_human"}
+{"cause": null, "ev": "result", "id": "r1187_failure_positive_human", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1500_h1_inline_upper"}
+{"cause": null, "ev": "result", "id": "wp1500_h1_inline_upper", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_format_heading_quote"}
+{"cause": null, "ev": "result", "id": "r1187_format_heading_quote", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_inline_prose"}
+{"cause": null, "ev": "result", "id": "r1187_inline_prose", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_human_packet_none"}
+{"cause": null, "ev": "result", "id": "r1187_human_packet_none", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "r1187_transition_import_AssertionError"}
+{"cause": null, "ev": "result", "id": "r1187_transition_import_AssertionError", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1254_alias_pull_issues"}
+{"cause": null, "ev": "result", "id": "wp1254_alias_pull_issues", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1254_bad_audit_host"}
+{"cause": null, "ev": "result", "id": "wp1254_bad_audit_host", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1254_guard_5"}
+{"cause": null, "ev": "result", "id": "wp1254_guard_5", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1254_cli_late"}
+{"cause": null, "ev": "result", "id": "wp1254_cli_late", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "k3s_code_review_sai_kieu"}
+{"cause": null, "ev": "result", "id": "k3s_code_review_sai_kieu", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "k3s_any_findings"}
+{"cause": null, "ev": "result", "id": "k3s_any_findings", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "k3s_badge_ngoai_mien"}
+{"cause": null, "ev": "result", "id": "k3s_badge_ngoai_mien", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1350_nang_tran_attempts_legacy"}
+{"cause": null, "ev": "result", "id": "wp1350_nang_tran_attempts_legacy", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "wp1342_native_lock_names"}
+{"cause": null, "ev": "result", "id": "wp1342_native_lock_names", "label": "passed", "reason": null, "stdout": "WP1342_NATIVE_V1 {\"executed\": 1, \"id\": \"wp1342_native_lock_names\", \"observed\": \"[('dir', 'PermissionError: [WinError 5] Access is denied.'), ('junction', 'PermissionError: [WinError 5] Access is denied.')]\", \"os\": \"Windows-11-10.0.26300-SP0\", \"passed\": 1, \"python\": \"3.12.10\"}\n"}
+{"ev": "start", "id": "wp1342_native_seed_drift"}
+{"cause": "PermissionError", "ev": "result", "id": "wp1342_native_seed_drift", "label": "skipped", "reason": "BoQua: KHÔNG ĐO ĐƯỢC: fixture ACL ('O:S-1-5-21-3557025573-3225223210-839716364-1002D:P(A;;FA;;;S-1-5-21-3557025573-3225223210-839716364-1002)(A;;FA;;;SY)') thất bại: [WinError 5] Access is denied.", "stdout": ""}
+{"ev": "start", "id": "wp1342_native_job_cha_chet_sau_gan"}
+{"cause": null, "ev": "result", "id": "wp1342_native_job_cha_chet_sau_gan", "label": "passed", "reason": null, "stdout": "WP1342_NATIVE_V1 {\"executed\": 1, \"id\": \"wp1342_native_job_cha_chet_sau_gan\", \"observed\": \"(None, [('san_sang', 5708, 134421351053601991), ('da_gan', 12516, 134421351060431323), ('chau', 26328, 134421351062859063)])\", \"os\": \"Windows-11-10.0.26300-SP0\", \"passed\": 1, \"python\": \"3.12.10\"}\n"}
+{"ev": "start", "id": "cong_b4_bc_run_path_chan"}
+{"cause": null, "ev": "result", "id": "cong_b4_bc_run_path_chan", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_bc_du_thieu_manh_2"}
+{"cause": null, "ev": "result", "id": "cong_b4_bc_du_thieu_manh_2", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_bc_job_head_khac"}
+{"cause": null, "ev": "result", "id": "cong_b4_bc_job_head_khac", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_bc_dich_tep_hai_trang"}
+{"cause": null, "ev": "result", "id": "cong_b4_bc_dich_tep_hai_trang", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_dich_mien_khong_thay"}
+{"cause": null, "ev": "result", "id": "cong_b4_dich_mien_khong_thay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_git_loi"}
+{"cause": null, "ev": "result", "id": "cong_b4_git_loi", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_gia_mao_cay"}
+{"cause": null, "ev": "result", "id": "cong_b4_gia_mao_cay", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_che_do_lap"}
+{"cause": null, "ev": "result", "id": "cong_b4_che_do_lap", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_bien_vang"}
+{"cause": null, "ev": "result", "id": "cong_b4_bien_vang", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_utf16"}
+{"cause": null, "ev": "result", "id": "cong_b4_utf16", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_7a_master_cu"}
+{"cause": null, "ev": "result", "id": "cong_b4_7a_master_cu", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_tc11_a_bo_moi"}
+{"cause": null, "ev": "result", "id": "cong_b4_tc11_a_bo_moi", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "cong_b4_vc_trong_han_tuong"}
+{"cause": null, "ev": "result", "id": "cong_b4_vc_trong_han_tuong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_xoa_K01"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_xoa_K01", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_cach_cuoi_K01"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_cach_cuoi_K01", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_bang_tach_dong_trong"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_bang_tach_dong_trong", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_dong_html"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_dong_html", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_nhan_doi_K02_sat_tieu_de_dau"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_nhan_doi_K02_sat_tieu_de_dau", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_dong_inv_ngoai_id_10"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_dong_inv_ngoai_id_10", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "start", "id": "doctrine_inv_dong_inv_ngoai_id_24"}
+{"cause": null, "ev": "result", "id": "doctrine_inv_dong_inv_ngoai_id_24", "label": "passed", "reason": null, "stdout": ""}
+{"ev": "group_done"}

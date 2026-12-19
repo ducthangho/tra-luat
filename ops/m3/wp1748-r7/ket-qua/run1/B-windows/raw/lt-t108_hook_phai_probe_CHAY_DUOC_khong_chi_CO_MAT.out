@@ -1,0 +1,6 @@
+moi truong: pid=27188 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT: bo qua tren Windows (can shim .cmd cho fixture)
+  lan 1/1: BO QUA
+
+LAP t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT: 0/1 qua, 1 bo qua, 0 hong

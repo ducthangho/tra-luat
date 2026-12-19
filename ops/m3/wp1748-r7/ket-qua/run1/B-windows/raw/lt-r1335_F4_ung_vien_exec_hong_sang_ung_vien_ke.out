@@ -1,0 +1,6 @@
+moi truong: pid=19688 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke: BO QUA r1335_F4: shebang/errno exec la khai niem POSIX (nhanh chon ung vien dung chung, do tren Linux)
+  lan 1/1: BO QUA
+
+LAP r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke: 0/1 qua, 1 bo qua, 0 hong

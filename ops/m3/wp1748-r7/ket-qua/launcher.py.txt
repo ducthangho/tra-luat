@@ -1,0 +1,22 @@
+import os, subprocess, sys, time
+R = r"C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c"
+SID = "session_015GtxrYExCsKSeTKZXdryuH"
+k = open(r"C:\tl-win\KHOA.txt", "rb").read().decode("utf-8").split("\t")
+if len(k) != 5 or k[0] != SID:
+    print("KHOA KHONG PHAI CUA PHIEN"); sys.exit(2)
+for p in (os.path.join(R, "run1"), r"C:\tl-win\m1748r7", os.path.join(R, "token.txt")):
+    if os.path.exists(p):
+        print("DA CO", p); sys.exit(3)
+open(os.path.join(R, "token.txt"), "w", encoding="utf-8").write(
+    "gh1642-wp1748-r7-m3-01\nhttps://github.com/ducthangho/tra-luat/issues/1748#issuecomment-7861970949\n"
+    "body_sha256 9d8df33f93b7c45d0c1c644809ed0fef6e641cc8216ebd285a2f9ccdd80477a8\n")
+H = os.path.join(R, "harness")
+cmd = [sys.executable, "-u", os.path.join(H, "controller.py"), "--harness", H,
+       "--manifest-sha256", "8066fb70ba8809c8873b91d19f8915700572fd8ac71e1b46936f3000b0bec6bb",
+       "--b-repo", os.path.join(R, "B"), "--t-repo", os.path.join(R, "T"), "--bundle", os.path.join(R, "wp1748-T.bundle"),
+       "--out", os.path.join(R, "run1"), "--scratch", r"C:\tl-win\m1748r7", "--clock-start", "1797659331",
+       "--lock", r"C:\tl-win\KHOA.txt", "--session", SID, "--token-file", os.path.join(R, "token.txt"),
+       "--win-python", os.path.join(R, "venv", "Scripts", "python.exe"), "--wsl-python", "/root/wp1748-m3-r7c-venv/bin/python"]
+print("BAT DAU", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), flush=True)
+rc = subprocess.call(cmd, stdin=subprocess.DEVNULL, cwd=R)
+print("CONTROLLER_RC", rc, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), flush=True)

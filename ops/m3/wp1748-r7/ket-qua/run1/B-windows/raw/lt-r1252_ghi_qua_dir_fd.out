@@ -1,0 +1,6 @@
+moi truong: pid=26048 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r1252_ghi_qua_dir_fd: bo qua: nen khong co dir_fd/O_NOFOLLOW (Windows dung nhanh du phong, xem _ghi_tep_0600)
+  lan 1/1: BO QUA
+
+LAP r1252_ghi_qua_dir_fd: 0/1 qua, 1 bo qua, 0 hong

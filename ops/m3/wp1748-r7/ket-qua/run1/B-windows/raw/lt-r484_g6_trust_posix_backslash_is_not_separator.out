@@ -1,0 +1,6 @@
+moi truong: pid=27664 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  BO QUA r484_g6_trust_posix_backslash_is_not_separator: POSIX literal backslash semantics measured on Linux
+  lan 1/1: BO QUA
+
+LAP r484_g6_trust_posix_backslash_is_not_separator: 0/1 qua, 1 bo qua, 0 hong

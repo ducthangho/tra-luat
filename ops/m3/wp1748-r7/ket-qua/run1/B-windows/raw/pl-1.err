@@ -1,0 +1,2 @@
+C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\wp1748-m3-r7c\B\.claude\dev\packet_loop_test.py:3811: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',

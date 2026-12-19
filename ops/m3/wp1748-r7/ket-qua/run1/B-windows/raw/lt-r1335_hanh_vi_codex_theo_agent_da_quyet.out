@@ -1,0 +1,6 @@
+moi truong: pid=25200 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r1335_hanh_vi_codex_theo_agent_da_quyet: TinHieuChotCa: hanh vi codex khong theo agent da quyet: [('codex', 'khong', True, False), ('codex', 'claude', True, False)]
+
+LAP r1335_hanh_vi_codex_theo_agent_da_quyet: 0/1 qua, 0 bo qua, 1 hong

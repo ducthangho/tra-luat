@@ -1,0 +1,76 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1796
+packet_id: wp1796
+spec_packet_id: DON-RAC-C2
+mission_issue: 1506
+revision: 1
+generation: 1
+lease_id: wp1796-r1-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/wp1796-don-rac-c2
+target_branch: master
+base_sha: 01c8fdab071802e04f86d05b03970ca6ace7c759
+start_from_sha: 01c8fdab071802e04f86d05b03970ca6ace7c759
+reviewed_sha_required: 01c8fdab071802e04f86d05b03970ca6ace7c759
+reviewed_sha_required_nghia: 'Nhánh thi công tách từ master hiện hành; mọi verdict neo exact head thật.'
+spec_sha256_required: fdbbd0dacf8502b7055013d222658e3ca439717aef9f99daf9ae0e5d7d7e4a17
+prompt_path: ops/specs/wp1796-r1.md
+prompt_sha256_required: fdbbd0dacf8502b7055013d222658e3ca439717aef9f99daf9ae0e5d7d7e4a17
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxrYV4nApSjY7LbtmfAz)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1796#issuecomment-7867486286
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1796#issuecomment-7867486286
+dieu_kien_cap: 'chủ kho duyệt băm r1 và cấp lease g1 (19-12), sau review đặc tả Antigravity lượt 2 approve. Đo ai-dang-giu ba tệp write set: NGƯỜI_GIỮ 0.'
+leased_at_utc: '2026-12-19T13:02:50Z'
+heartbeat_at: '2026-12-19T13:02:50Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-20T01:02:50Z'
+lease_expires_at_utc: '2026-12-20T01:02:50Z'
+access: read-write
+max_run_minutes: 480
+packet_attempt: 1
+work_order_id: wp1796-r1-g1-a1-claude
+review_reservation: 'wp1796/ma/1 google_antigravity 30 phút'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1796-spec@2019388b88deb296e669afd12628bb511b4a68bb
+spec_path: ops/specs/wp1796-r1.md
+spec_hash: fdbbd0dacf8502b7055013d222658e3ca439717aef9f99daf9ae0e5d7d7e4a17
+spec_blob: 12695e961a4d99c9559942630001c05347ca40ad
+write_set_hash: 80b53c2d6af2dcf6208bbab41a327254fb7aadc8adcdc455669f1b8a9d6c1b39
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+thay_the_cho: []
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+land_obligations:
+- Review offline Antigravity qua launcher; chủ kho duyệt merge neo SHA (ADR-0060 M7).
+- Lease và đặc tả KHÔNG vào nhánh mã; rút lease ngay sau land; M9 và Windows M3 theo ADR-0060, xin miễn nếu cần.
+executor_model: claude-opus-5-5
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/skills/land-packets/SKILL.md
+- ops/don_rac_test.py
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/skills/land-packets/SKILL.md
+- ops/don_rac_test.py

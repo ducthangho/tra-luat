@@ -1,0 +1,93 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1769
+packet_id: wp1769
+revision: 2
+generation: 2
+lease_id: wp1769-r2-g2-fable
+role: executor
+executor: claude
+provider: claude
+model: claude-fable-5-2
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive; executor họ claude (Fable 5.2, subscription, Common Launch, runner v2). Review mã tuần tự: Claude Code trước (same_provider_approved), Antigravity họ gemini sau (cross_approved), theo đặc tả §8.1. Trần lời gọi Codex theo dòng khai ADR-0055 của đặc tả.'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1769-r2-g1-fable
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+start_from_sha: b02581945ec0f2bf1ac6200e031e5d1d4c45320a
+start_from_ghi_chu: 'H2 b0258194 (vòng vá 1), đã review Antigravity ma/3 approve, M3 đạt; PR draft #1784. Lease g1 hết hạn 2026-12-18T23:43:33Z khi phiên điều phối gián đoạn.'
+reviewed_sha_required: 72800e38f73d28998c02a860fc24a91a56ec9ddd
+spec_ref: refs/heads/ops/wp1769-spec-r2@bad55655f74aa72123e7863defe70b4fe7776b42
+spec_path: ops/specs/wp1769-r2.md
+spec_hash: 4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0
+spec_sha256_required: 4b39f7256b261fc9075982650f65f001ea6729ba9f54d988230cf9dfe7cd46e0
+spec_blob: 77084f6efdb9b91862e727a218ce2bbd7105453d
+prompt_path: ops/prompts/wp1769-r2-g1-thicong.md
+prompt_sha256_required: db1c9b1819579b7824df6d443a7064b0d2253e7e999c7b989f4b9b52c7e707a9
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud điều phối session_015GtxrZ6AuRKKBF195zmZsH)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-7859420327
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-7838206271
+leased_at_utc: '2026-12-19T02:40:14Z'
+heartbeat_at: '2026-12-19T02:40:14Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-19T14:40:14Z'
+lease_expires_at_utc: '2026-12-19T14:40:14Z'
+max_run_minutes: 240
+packet_attempt: 2
+depends_on: []
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+write_set_hash: 5c33c0baee65d520313deebb38ac17f941b92cd189e47fe70ec72a175f51cbc7
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: 'đúng hai tệp; khối nang_tran của chủ kho (issuecomment-7844650405): 2 tệp / 500 dòng thêm; H2 = 498 dòng.'
+effective_write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'kế tiếp wp1769-r2-g1-fable đã hết hạn 2026-12-18T23:43:33Z; không khai thay_the_cho/bia mộ vì lease cũ đã chết (CLAUDE.md, bài học bia mộ lease hết hạn).'
+pham_vi_e: 'chạm E4 và E5 theo đặc tả §7.3: E5 duyệt tại issuecomment-7838067325; E4 trust checkout Executor tại issuecomment-7839298310.'
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- {id: M-1, dieu_kien: 'review mã Claude Code rồi Antigravity approve trên head cuối, không P0/P1/P2 mở (ADR-0060 M1); trần ADR-0069'}
+- {id: M-2, dieu_kien: 'required_checks xanh trên head cuối; lượt Windows native đạt trên Desktop hoặc ASUS của chủ kho theo ADR-0060 M3 (a)→(b)→(c), đặc tả §8.3'}
+- {id: M-3, dieu_kien: 'nghiệm thu §4 và đột biến §5 của đặc tả r2; diff đúng hai tệp, ≤ 500 dòng thêm theo nang_tran'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge do chủ kho duyệt neo SHA (ADR-0060 M7).'
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'https://github.com/ducthangho/tra-luat/issues/1769#issuecomment-7844650405 (H1 368/370; vá F1–F3 cần thêm dòng, §6.1 cấm cắt nghiệm thu)'
+  tran_cu: {tep: 6, dong_them: 450}
+  tran_moi: {tep: 2, dong_them: 500}
+land_obligations:
+- 'merge do chủ kho duyệt neo SHA (ADR-0060 M7); wp1769 tích hợp trước #1770/#1774 (issuecomment-7841668499, #1774 issuecomment-7848297912).'

@@ -14,6 +14,7 @@ chỉ dùng thư viện chuẩn của Python, không gọi model, không gọi m
 | C (danh sách) | `skip_c.py`: từ bảng r6 niêm phong (`r6_table.tsv`, băm khớp `SHA256SUMS` r6), truy ngược lý do skip về `return` trong hàm `@ca` hoặc hàm nó gọi trực tiếp; 12/12 ID truy được ở cả B và T. `skip_build.py` gộp AST (139) + đo r6 (12) + ba ID cũ (3) = 154 dòng mỗi SHA. | T31, T21 |
 | B (ACL) | `probe_acl.py`: chạy dưới khoá trước lệnh M3, không đụng B/T; cho biết fixture ACL có cần quyền admin. Controller ghi `nang_quyen` vào log. | (Windows, không đo được ở container) |
 | Race | Đơn vị chứa họ `wp1174_` chạy một mình, trước khi mở pool. | T28 |
+| Bánh xe (sửa sau lần chuẩn bị hỏng 18-12 20:2xZ) | Bộ Windows thiếu `typing-extensions` (cần cho Python < 3.13); `pip download` trong container xét điều kiện theo Python của container. Thêm `typing_extensions-4.16.0`, và `wheels_check.py` kiểm bao đóng phụ thuộc theo đúng môi trường máy đích (Windows 3.12.10, WSL 3.14.4) cùng thẻ nền của từng bánh xe. | T32 |
 | Ba ID cũ | Vào danh sách cặp chéo Windows; ca `bien_nhan` so khớp lý do bằng khuôn `tiền tố + repr(<thư mục đơn vị> + hậu tố)`. Chỉ thành `not_applicable` khi nghĩa vụ (bảng M3(a.1) làm tiêu chí) `dat` trên cả hai nền. | T29, T30 |
 
 Lưu ý cho chủ kho khi audit nhóm C: ba ID `r1252_*` skip theo NĂNG LỰC hệ điều hành (`os.supports_dir_fd`/`O_NOFOLLOW`,

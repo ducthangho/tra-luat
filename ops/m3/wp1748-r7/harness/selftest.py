@@ -11,7 +11,7 @@ import hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile, tim
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 FILES = ["reap.py", "ids_gen.py", "pl_group.py", "scen.py", "runner.py", "wsl_leg.py", "controller.py", "table.py",
-         "config.json", "selftest.py", "skip_gen.py", "skip_c.py", "skip_build.py", "probe_acl.py", "r6_table.tsv", "ids/B-Linux.json", "ids/B-Windows.json", "ids/T-Linux.json", "ids/T-Windows.json", "skip/B.json", "skip/T.json"]
+         "config.json", "selftest.py", "skip_gen.py", "skip_c.py", "skip_build.py", "probe_acl.py", "wheels_check.py", "r6_table.tsv", "ids/B-Linux.json", "ids/B-Windows.json", "ids/T-Linux.json", "ids/T-Windows.json", "skip/B.json", "skip/T.json"]
 
 
 class Hong(AssertionError):
@@ -63,7 +63,7 @@ def harness_copy(H, root, repo, head, ids_env=None, cfg_patch=None):
     """Ban sao harness cho ca test: config tro vao repo gia, manifest ID niem phong tu chinh ids_gen cua ban sao."""
     h2 = os.path.join(root, "h")
     os.makedirs(os.path.join(h2, "ids"))
-    for f in FILES[:15]:
+    for f in FILES[:16]:
         shutil.copy(os.path.join(H, f), os.path.join(h2, f))
     cfg = json.load(open(os.path.join(h2, "config.json")))
     idp = os.path.join(h2, "ids", "B-posix.json")
@@ -682,7 +682,23 @@ def T31(H, tmp):
     bang([x["id"] for x in d["khong_truy_duoc"]] == ["c_khong_truy"], f"khong truy duoc: {d['khong_truy_duoc']}")
 
 
-CASES = [T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31]
+def T32(H, tmp):
+    """Bao dong phu thuoc cua banh xe niem phong, xet dieu kien theo DUNG may dich; thieu mot goi co dieu kien => bao."""
+    W = load(H, "wheels_check")
+    for nen in ("win", "linux"):
+        kq = W.kiem(os.path.join(H, "wheels", nen), nen)
+        bang(not kq["thieu"], f"banh xe {nen} thieu: {kq['thieu']}")
+    d = tmp + "/w"
+    shutil.copytree(os.path.join(H, "wheels", "win"), d)
+    for f in os.listdir(d):
+        if f.startswith("typing_extensions"):
+            os.remove(os.path.join(d, f))
+    kq = W.kiem(d, "win")
+    bang(any(x.startswith("typing-extensions") for x in kq["thieu"]), f"bo typing_extensions ma khong bao thieu (py3.12): {kq}")
+    bang(not [x for x in W.kiem(d, "linux")["thieu"] if x.startswith("typing")], "linux (py3.14) khong can typing_extensions")
+
+
+CASES = [T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32]
 
 BANG_DOT_BIEN = [
     ("reap_khong_giet_hau_due", "reap.py", "            for x in ds:\n                try:\n                    os.kill(x, signal.SIGKILL)",
@@ -718,6 +734,7 @@ BANG_DOT_BIEN = [
      '                them = True', ["T30"]),
     ("skipc_bo_ham_goi", "skip_c.py", "            for ten in [i] + sorted(goi & set(funcs)):", "            for ten in [i]:", ["T31"]),
     ("runner_pip_co_mang", "runner.py", '        env.update(PIP_NO_INDEX="1", PIP_FIND_LINKS=wheels, PIP_DISABLE_PIP_VERSION_CHECK="1")', "        pass", ["T16"]),
+    ("wheels_bo_dieu_kien", "wheels_check.py", "        if r.marker and not r.marker.evaluate(ENV[nen]):", "        if r.marker:", ["T32"]),
     ("lock_bo_kiem_sid", "controller.py", '    if len(f5) not in (4, 5) or f5[0] != sid:', "    if len(f5) not in (4, 5):", ["T17"]),
     ("scen_doi_chung_khong_xet", "scen.py", '    giet = all(v == "GIET" for v in dich.values()) and all(v == "SONG" for v in dc.values())',
      "    giet = True", ["T18"]),
@@ -766,6 +783,7 @@ def main(argv):
         for x in FILES:
             shutil.copy(os.path.join(H, x), os.path.join(tmp, x))
         shutil.copytree(os.path.join(HERE_FIX, "fixture"), os.path.join(tmp, "fixture"))
+        shutil.copytree(os.path.join(H, "wheels"), os.path.join(tmp, "wheels"))  # T21/T32 doc banh xe that
         s = open(os.path.join(tmp, f), encoding="utf-8").read()
         if s.count(a) != 1:
             print(f"DOT BIEN {ten}: KHONG TIM THAY MO NEO DUY NHAT ({s.count(a)}) - DO", flush=True)

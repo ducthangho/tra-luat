@@ -15819,7 +15819,7 @@ _R1774_BO = ("provider", "execution_surface", "transport")
 def _r1774_chay(m, s, nhanh, gia_tri, ten, agent=None, bo_qua=None):
     """`main run` TRONG tiến trình. nhanh "N": lệnh `claude` giả không khai; "K": `--agent claude` + trình Python.
     `gia_tri` None = khoá vắng. Trả (rc, run.json|None, số lần gọi _probe_spawn, số lần gọi _phong, con đã chạy,
-    run-root có mục nào)."""
+    run-root có mục nào, stdout, stderr) — stdout/stderr là ĐẦU RA THẬT của `main` (R1-01: A4 đo ở đây)."""
     from unittest.mock import patch
     repo = s / "repo"
     if not repo.exists():
@@ -15849,10 +15849,12 @@ def _r1774_chay(m, s, nhanh, gia_tri, ten, agent=None, bo_qua=None):
         os.environ.pop("ANTHROPIC_BASE_URL", None)
         if gia_tri is not None:
             os.environ["ANTHROPIC_BASE_URL"] = gia_tri
-        rc = m.main(argv)
+        ra, loi = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
+            rc = m.main(argv)
     so = next(rr.glob("*/run.json"), None) if rr.exists() else None
     return (rc, json.loads(so.read_text(encoding="utf-8")) if so else None, goi["spawn"], goi["phong"],
-            dau.exists(), rr.exists() and any(rr.iterdir()))
+            dau.exists(), rr.exists() and any(rr.iterdir()), ra.getvalue(), loi.getvalue())
 
 
 @ca
@@ -15864,10 +15866,10 @@ def r1774_chan_base_url_sai_dang():
         for nhanh in ("N", "K"):
             for i, v in enumerate(_R1774_SAI):
                 kq = _r1774_chay(m, s, nhanh, v, f"{nhanh}{i}")
-                bang(kq[0] == MA_THAM_SO and kq[2:] == (0, 0, False, False),
+                bang(kq[0] == MA_THAM_SO and kq[2:6] == (0, 0, False, False),
                      f"{nhanh} {v!r}: rc={kq[0]} spawn={kq[2]} phong={kq[3]} con={kq[4]} thu_muc={kq[5]}")
             kq = _r1774_chay(m, s, nhanh, _R1774_SAI[0], f"{nhanh}bq", bo_qua="r1774: thu bo qua probe")
-            bang(kq[0] == MA_THAM_SO and kq[2:] == (0, 0, False, False), f"{nhanh} --bo-qua-probe: {kq[0]} {kq[2:]}")
+            bang(kq[0] == MA_THAM_SO and kq[2:6] == (0, 0, False, False), f"{nhanh} --bo-qua-probe: {kq[0]} {kq[2:6]}")
 
 
 @ca
@@ -15900,15 +15902,16 @@ def r1774_shim_va_vo_shell():
 
 @ca
 def r1774_thong_bao_dung_chuoi():
-    """A4: thông báo đúng nguyên văn đặc tả và KHÔNG chứa giá trị biến (giá trị có thể mang userinfo)."""
+    """A4: thông báo của đường A1 (`main run`, cả hai nhánh) có ĐÚNG dòng `CHAN [2]: <nguyên văn đặc tả>` trên stderr,
+    và không đầu ra nào (stdout, stderr) chứa giá trị biến — giá trị có thể mang userinfo."""
     m = _tai_launcher_thu()
-    for v in ("https://user:SECRET-1774@api.anthropic.com", "https://api.deepseek.com/anthropic"):
-        try:
-            m._quyet_dinh_agent(["claude"], None, env={"ANTHROPIC_BASE_URL": v})
-            tb = None
-        except m.Chan as e:
-            tb = e.thong_diep
-        bang(tb == _R1774_THONG_BAO and "SECRET-1774" not in tb, f"{v!r}: thong bao sai: {tb!r}")
+    with San() as s:
+        for nhanh in ("N", "K"):
+            for i, v in enumerate(("https://user:SECRET-1774@api.anthropic.com", "https://api.deepseek.com/anthropic")):
+                kq = _r1774_chay(m, s, nhanh, v, f"tb{nhanh}{i}")
+                dong = [x.strip() for x in kq[7].splitlines() if x.strip()]
+                bang(kq[0] == MA_THAM_SO and f"CHAN [{MA_THAM_SO}]: {_R1774_THONG_BAO}" in dong
+                     and "SECRET-1774" not in kq[6] + kq[7], f"{nhanh} {v!r}: rc={kq[0]} stderr={kq[7]!r} stdout={kq[6]!r}")
 
 
 @ca
@@ -15936,15 +15939,17 @@ def r1774_chot_o_moi_noi_goi():
     with San() as s, patch.dict(os.environ, _R1774_DS), \
             patch.object(m, "_probe_spawn", lambda *a, **k: goi.append(a) or {"trang_thai": "DAT", "chi_tiet": "gia"}):
         ws = str(tao_repo(s))
+        kq = {}
         for ten, f in (("dinh_danh", lambda: m._dinh_danh_van_chuyen(["claude"])),
                        ("probe", lambda: m.chay_cac_probe(ws, ["claude"], None))):
             try:
                 f()
-                kq = "QUA"
+                kq[ten] = "QUA"
             except m.Chan as e:
-                kq = e.ma
-            bang(kq == MA_THAM_SO, f"{ten}: phai bi chan ma 2, duoc {kq}")
-    bang(goi == [], f"khong duoc goi tep thuc thi: {len(goi)} lan")
+                kq[ten] = e.ma
+    # R1-03: gom ĐỦ hai vế rồi mới khẳng định, để đột biến nào chạm vế `probe` cũng làm ca đỏ.
+    bang(kq == {"dinh_danh": MA_THAM_SO, "probe": MA_THAM_SO} and goi == [],
+         f"phai chan ma 2 o ca hai noi goi, 0 lan goi tep thuc thi: {kq}, goi={len(goi)}")
 
 
 @ca
@@ -16990,6 +16995,27 @@ DOT_BIEN = [
     ("r1774_chot_ca_codex", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if suy_ra in ("claude", "codex") and "ANTHROPIC_BASE_URL" in env'),
      ["r1774_khong_va_codex_khong_bi_chot"]),
     ("r1774_chi_chot_khi_truyen_env", ('    env = os.environ if env is None else env\n', '    env = {} if env is None else env\n'),
+     ["r1774_chot_o_moi_noi_goi"]),
+    # Lượt vá sau review mã lượt 1 (R1-01..03): mỗi vế "đỏ khi" của đặc tả một đột biến mang đúng mô tả ấy.
+    ("r1774_main_ro_gia_tri", ('            print(f"CHAN [{e.ma}]: {e.thong_diep}", file=sys.stderr)',
+                               '            print(f"CHAN [{e.ma}]: {e.thong_diep} {os.environ.get(\'ANTHROPIC_BASE_URL\', \'\')}", file=sys.stderr)'),
+     ["r1774_thong_bao_dung_chuoi"]),
+    ("r1774_main_nuot_thong_diep", ('            print(f"CHAN [{e.ma}]: {e.thong_diep}", file=sys.stderr)',
+                                    '            print(f"CHAN [{e.ma}]: blocked", file=sys.stderr)'),
+     ["r1774_thong_bao_dung_chuoi"]),
+    ("r1774_bo_chot_nhanh_suy_ten", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env',
+                                     '    if suy_ra == "claude" and agent is not None and "ANTHROPIC_BASE_URL" in env'),
+     ["r1774_chan_base_url_sai_dang", "r1774_shim_va_vo_shell"]),
+    ("r1774_chot_dat_o_lenh_run",
+     [('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env and not _DANG_BASE_URL_ANTHROPIC.fullmatch(\n'
+       '            env["ANTHROPIC_BASE_URL"]):\n        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)\n', ''),
+      ('    qd = _quyet_dinh_agent(a.lenh, agent)   # vỏ shell không khai ⇒ chặn TRƯỚC mọi chốt\n',
+       '    qd = _quyet_dinh_agent(a.lenh, agent)   # vỏ shell không khai ⇒ chặn TRƯỚC mọi chốt\n'
+       '    if qd["agent_suy_ra"] == "claude" and "ANTHROPIC_BASE_URL" in os.environ and not '
+       '_DANG_BASE_URL_ANTHROPIC.fullmatch(os.environ["ANTHROPIC_BASE_URL"]):\n        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)\n')],
+     ["r1774_chot_o_moi_noi_goi"]),
+    ("r1774_probe_spawn_truoc_qd", ('    qd = _quyet_dinh_agent(lenh) if qd is None else qd\n',
+                                    '    _probe_spawn(str(lenh[0]), ws)\n    qd = _quyet_dinh_agent(lenh) if qd is None else qd\n'),
      ["r1774_chot_o_moi_noi_goi"]),
     ("r1511_nuot_ly_do_khong_snapshot", ('        return f"{_CHO_SNAPSHOT} — {_ly_do_kho_codex(e)}"', '        return _CHO_SNAPSHOT'),
      ["r1511_doctor_khong_snapshot_van_noi_ly_do_acl"]),

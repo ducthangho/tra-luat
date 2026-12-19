@@ -1592,6 +1592,62 @@ def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
     return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
 
 
+def _doc_trust_claude(ws, home=None) -> dict:
+    """wp1769 A1: bộ đọc trust NỘI BỘ, CHƯA kích hoạt — chỉ kiểm thử trực tiếp gọi; probe nền vẫn quyết định.
+    Dừng ở nguyên nhân đầu tiên, không cache, không ghi; trả mapping mới thuộc chín cặp đóng."""
+    def kd(ct, tt="KHONG_DO_DUOC"):
+        return {"trang_thai": tt, "chi_tiet": ct}
+    def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
+        if len({k for k, _ in cap}) != len(cap):
+            raise ValueError("khoa trung")
+        return dict(cap)
+    loi = (OSError, RuntimeError, ValueError, TypeError)
+    try:
+        goc = Path(ws).resolve(strict=True)
+        hop_le = goc.is_dir()
+    except loi:
+        hop_le = False
+    if not hop_le:
+        return kd("workspace_invalid")
+    if "CLAUDE_CONFIG_DIR" in os.environ:
+        return kd("custom_profile")
+    try:
+        nha = Path(Path.home() if home is None else home)
+        nha_ok = nha.is_absolute() and nha.is_dir()
+    except loi:
+        nha_ok = False
+    if not nha_ok:
+        return kd("profile_mismatch")
+    try:
+        with open(nha / ".claude.json", "rb") as f:
+            tho = f.read()
+    except FileNotFoundError:
+        return kd("config_missing")
+    except OSError:
+        return kd("config_unreadable")
+    try:   # `parse_constant=int`: NaN/Infinity là hằng phi chuẩn, `int` ném ValueError cho cả ba
+        du = json.loads(tho.decode("utf-8"), object_pairs_hook=khong_trung, parse_constant=int)
+    except (ValueError, RecursionError):
+        return kd("config_invalid")
+    if not isinstance(du, dict) or not isinstance(du.get("projects", {}), dict):
+        return kd("config_invalid")
+    if "projects" not in du:
+        return kd("entry_missing")
+    la_win = platform.system() == "Windows"
+    khoa, gap = str(goc), lambda p: p.replace("\\", "/") if la_win else p
+    nhom = [v for k, v in du["projects"].items() if gap(k) == gap(khoa)]
+    if not nhom:
+        return kd("entry_missing")
+    if any(not isinstance(v, dict) for v in nhom):
+        return kd("config_invalid")
+    if any("hasTrustDialogAccepted" not in v for v in nhom):
+        return kd("entry_missing" if len(nhom) == 1 else "config_invalid")
+    gts = [v["hasTrustDialogAccepted"] for v in nhom]
+    if any(type(g) is not bool or g is not gts[0] for g in gts):
+        return kd("config_invalid")
+    return kd("exact_entry", "DAT") if gts[0] else kd("explicit_false", "DO")
+
+
 def _probe_cho_so(ds: dict) -> dict:
     return {ten: {"trang_thai": kq["trang_thai"], "chi_tiet": kq["chi_tiet"]}
             for ten, kq in ds.items()}

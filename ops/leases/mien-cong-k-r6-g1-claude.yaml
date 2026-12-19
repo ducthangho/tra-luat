@@ -83,3 +83,4 @@ mien_loai_tru_write_set:
   - wp1509-r3-g3-claude
   - wp1507-r2-g2-claude
   ly_do: 'Hai packet ấy đã merge (#1783 92e97dc, #1778 6a9fea0), không còn writer; lease còn hạn chỉ vì tệp lease đã vào master với hạn gốc.'
+da_bi_thay_the: k4-verdict-co-bam-r4-g1-claude

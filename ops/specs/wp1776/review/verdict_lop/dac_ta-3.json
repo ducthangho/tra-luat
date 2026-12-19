@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1776",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "fd1d9702c344ce37e6c858cbdd651ceaa48c72d86e0770c764ac7f7f3c6a8165",
+  "luc": "2026-12-19T17:41:22Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 41d19ef9739d42859632a909c33e0c62 / agy --output-format text / stdout SHA-256 86cfe01127feeac6f4009a5c492bc1f738267ba3a67bd7c118a5a7ecc5a2519e",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "Y07",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "Y08",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "Y07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "Y08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "Y01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên prototype v3/Git 2.43.0: toàn bộ 12 phản chứng của Y01 dac_ta/2 (RT1/B22, RT3b/B23a, RT3c/B23b, RT4/B24, RT5b/B25, RT7a–e/B27a–f, CRLF/B27e) đều bị bước 1(a0)/(b)/(c) chặn rc=12 với dem=(1,1,0,2) và 0 tệp N.bare.*; RT5a/S12 chặn rc=12 tại bước 3(c) (ValueError dấu phân cách cuối); không bẫy nào mở D."
+    },
+    {
+      "finding_id_truoc": "Y02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo đủ 32/32 đột biến của bảng r3 (n1a, n1b, n2–n14, U1–U13, U3b, n4+n11, n1a+n2) trên bản sao tạm của L v3: 32/32 bị giết đúng ca và đúng lý do bảng (U1 chết bởi B31: 12→0; U4 chết bởi S11b: 12→0; U2/U3/U3b/U5–U13 đều chết; n13 có nhánh Windows bỏ & 0x400 với neo tt riêng biệt không đụng m5 st)."
+    },
+    {
+      "finding_id_truoc": "Y03",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Di trú t271 'Git lỗi ở bước discovery' đã chuyển khỏi xóa P/objects sang seam _fx79_boc đặt p.returncode=1 trên P đúng ghim (đạt rc=12 'git N.bare rc=1', dem=(1,1,1,3)); 18/18 ca (t258, t270–t286), _u8_quet=(3,[]), _kiem_a_wp1758() rc=0 và toàn bộ neo _FX80_DB (gồm m5 Windows) đều đạt trên prototype v3. (Điểm sót di trú mới do bước 1(a0) realpath trên _fx_san tách thành Y08.)"
+    },
+    {
+      "finding_id_truoc": "Y04",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục Windows đã gắn _fx80_lk cho toàn bộ liên kết thư mục (B8/B10/S2 junction; B9/S3/B22/B23/B25/S12 tm), tách n13 theo nền (Windows bỏ & 0x400, nền khác os.stat; neo tt duy nhất count=1, không đụng m5 st), bổ sung GIT_CONFIG_NOSYSTEM=1 và HOME rỗng (trừ B3) vào env đối chứng ngoài lượt, và nêu trung thực bốn rủi ro Windows chưa đo."
+    },
+    {
+      "finding_id_truoc": "Y07",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dù r3 chặn được RT8/RT8b/RT9/GITHOA, FT1–FT3/FT5 và RT6 (đều rc=12, 0 trace bare), bước 1(b) vẫn để enter_repo() của git-upload-pack rơi xuống P.git hoặc P.git/.git = D và trả rc=0 (dem=(1,1,1,3), kiểm độc lập T thấy argv[1]=['P'], kể cả khi D có HEAD chuỗi HEAD→refs/fixture/trung-gian→refs/heads/master): khi P/objects hoặc P/refs (giữ nguyên inode ghim dinh_danh_P.refs và để nguyên P/objects) là thư mục rỗng mode 0444 (không bit X_OK), os.lstat và os.scandir đều qua sạch bước 1(b), còn git-upload-pack gọi access(objects|refs, X_OK)=-1 EACCES (đo trực tiếp bằng strace), chdir sang P.git (=D) và mở ./refs/fixture/trung-gian; đối chứng ngoài lượt ref đánh dấu refs/heads/dau-D ở P.git hiện ra với rc=0."
+    }
+  ]
+}

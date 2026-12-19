@@ -9611,7 +9611,6 @@ def _k4v_ban_ghi(h, ket_luan="approve", p3=(), mo_p2=False, packet="PK", doi_tuo
                        "reviewer": {"provider": "google_antigravity", "model_family": "gemini"}, "nguon": "run k4v", "ket_luan": ket_luan,
                        "findings": fs, "bang_lop": bl, "doi_chieu": []}, ensure_ascii=False)
 
-
 def _K4V(stdout=False, run=None, sua=None, out=None, nen=None, **bg):
     """doi cho `_c1106`: lease packet_id, tệp kết quả, run.json có `ket_qua_*` khớp; mặc định KHÔNG có --offline-stdout."""
     def doi(x, w, h):
@@ -9624,7 +9623,6 @@ def _K4V(stdout=False, run=None, sua=None, out=None, nen=None, **bg):
             x["run"].update({"stdout_sha256": hashlib.sha256(out.encode()).hexdigest()} if out is not None else {}, **(run or {}))
     return doi
 
-
 def _k4v_ca(ten, rc_doi, phai=(), cam=(), **kw):
     phai, cam = ((phai,) if isinstance(phai, str) else phai), ((cam,) if isinstance(cam, str) else cam)
 
@@ -9636,7 +9634,6 @@ def _k4v_ca(ten, rc_doi, phai=(), cam=(), **kw):
         if rc != rc_doi or any(p not in t for p in phai) or any(x in t for x in cam):
             raise ChotB4(ten, f"rc={rc} (đòi {rc_doi}); phai={phai!r} cam={cam!r}; ra={t[-700:]!r}")
     return ca
-
 
 def _k4v_doc_mot_lan(c):
     """C2: kiem-merge chạy TRONG tiến trình; `kq.json` phải được đọc đúng 1 lần (lần đọc sau trả nội dung khác ⇒ K4 vẫn theo lần đầu)."""
@@ -9660,7 +9657,6 @@ def _k4v_doc_mot_lan(c):
     rc, o, e = _c1106(c, doi=lambda x, w, h: (_K4V()(x, w, h), h and x.update(chay=chay)))
     if rc != 0 or len(dem) != 1:
         raise ChotB4("cong_c_k4v_doc_mot_lan", f"rc={rc} (đòi 0), số lần đọc kq.json={len(dem)} (đòi 1); ra={_txt(e)[-400:]!r}")
-
 
 def _k4v_human(red=False, **kv):
     """Đường người hợp lệ của r1187 cộng tệp kết quả; `red` làm audit sai head."""
@@ -11050,7 +11046,7 @@ CASES += [("r1187_owner_anchor",_ca1187("human",_owner_yaml1187)),
 MUTANTS.update({
     "r1187_owner_yaml_screen": ('if any(isinstance(e, yaml.AliasEvent) or getattr(e, "anchor", None) for e in yaml.parse(s)):', 'if False:', ["r1187_owner_anchor","r1187_owner_alias"]),
     "r1187_owner_repo_screen": ('repo == "ducthangho/tra-luat" and type(d.get("id"))', 'type(d.get("id"))', ["r1187_owner_wrong_repo"]),
-    "r1187_skip_human_with_model": ('    def k4():\n        if a.human_audit_comment:', '    def k4():\n        if a.human_audit_comment and not a.offline_run_json:', ["r1187_cli_bad_human_good_model"]),
+    "r1187_skip_human_with_model": ('        if a.human_audit_comment:\n            if spec is None:', '        if a.human_audit_comment and not a.offline_run_json:\n            if spec is None:', ["r1187_cli_bad_human_good_model"]),
 })
 
 
@@ -11199,7 +11195,7 @@ def _overflow_cli1187(x,w,h,value):
 for label,value in (("min","0001-01-01T00:00:00+14:00"),("max","9999-12-31T23:59:59-14:00")):
     CASES.append(("r1187_cli_datetime_"+label,_c1106_ca(12,"K4 review offline: --expires-utc vượt biên UTC",cam="Traceback",doi=lambda x,w,h,v=value:_overflow_cli1187(x,w,h,v),repo="ducthangho/tra-luat")))
 MUTANTS.update({
-    "r1187_partial_model_diagnostic": ('        if not (a.offline_run_json and a.offline_stdout):\n            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout")\n', '', ["r1187_cli_missing_model_run","r1187_cli_missing_model_stdout"]),
+    "r1187_partial_model_diagnostic": ('        if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):\n            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout (hoặc --offline-run-json/--offline-ket-qua)")\n', '', ["r1187_cli_missing_model_run","r1187_cli_missing_model_stdout"]),
     "r1187_datetime_overflow": ('    except OverflowError:\n        _die(RC_ARG, f"--expires-utc vượt biên UTC: {chuoi!r}")', '    except OverflowError:\n        return datetime(2026,11,4,9,1,tzinfo=timezone.utc)', ["r1187_cli_datetime_min","r1187_cli_datetime_max"]),
     "r1187_transition_reason_cli": ('not tr["reason"].strip()', 'False', ["r1187_cli_transition_bad"]),
 })

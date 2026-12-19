@@ -1236,7 +1236,6 @@ def _mo_thu_muc_luot(duong):
 
 _CHO_GIU_KET_QUA, _TEN_KET_QUA = "{KET_QUA_FILE}", "ket-qua.json"   # #1695: launcher CẤP tệp kết quả trong thư mục lượt (Q9)
 
-
 class _FdGhim(int):
     """#1695 M05: fd thư mục ghim tự đóng khi rời phạm vi trên MỌI đường (kể cả ngoại lệ); `dong()` đóng sớm, một lần."""
     def dong(self):
@@ -3020,6 +3019,8 @@ def lenh_run(a) -> int:
         f_out.close(); f_err.close()
         if dfd_luot is not None:
             os.close(dfd_luot)
+        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH như dfd_luot, không chờ traceback được giải phóng
+            dfd_kq.dong()
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
 
     # Once a child has started, a timeout/nonzero exit does not prove its cause.
@@ -3211,9 +3212,11 @@ def lenh_run(a) -> int:
     except (ValueError, KeyError, TypeError):
         ban_ghi["thoi_luong_giay"] = None    # không đo được thì nói KHÔNG ĐO ĐƯỢC
     if co_kq:   # #1695 (1b): SAU `_cho_cay_chet_truoc_bam`, cùng khối băm log; fd ghim đóng ở đúng một chỗ
-        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
-        if dfd_kq is not None:
-            dfd_kq.dong()
+        try:
+            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
+        finally:
+            if dfd_kq is not None:
+                dfd_kq.dong()
     ban_ghi["log_bam_luc_utc"] = _bay_gio().isoformat()   # #387: gán NGAY TRƯỚC vòng băm
     for ten, ten_bam, tep in (("stdout_byte", "stdout_sha256", "stdout.log"),
                               ("stderr_byte", "stderr_sha256", "stderr.log")):

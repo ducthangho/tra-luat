@@ -3946,7 +3946,7 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
                 return
             raise ValueError("thiếu review model hoặc human độc lập")
         if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):
-            raise ValueError("thiếu --offline-run-json kèm --offline-stdout hoặc --offline-ket-qua")
+            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout (hoặc --offline-run-json/--offline-ket-qua)")
         r = _doc_json(a.offline_run_json, RC_GATE)[0]
         if not (isinstance(r, dict) and r.get("head") == h and r.get("trang_thai") == "xong" and type(r.get("ma_thoat")) is int and r["ma_thoat"] == 0):
             _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat)")

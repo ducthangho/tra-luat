@@ -36,8 +36,8 @@ dieu_kien_cap: 'chủ kho: "cấp lease g2 khi lease wp1719 đã nhả"; đo 202
 leased_at_utc: '2026-12-18T17:22:38Z'
 heartbeat_at: '2026-12-18T17:22:38Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-19T17:22:38Z'
-lease_expires_at_utc: '2026-12-19T17:22:38Z'
+lease_until: '2026-12-19T02:58:10Z'
+lease_expires_at_utc: '2026-12-19T02:58:10Z'
 access: read-write
 max_run_minutes: 600
 packet_attempt: 1
@@ -81,3 +81,18 @@ effective_write_set:
 - docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
 - ops/leases/wp1507-r2-g2-claude.yaml
 - ops/specs/wp1507-r2.md
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-19T17:22:38Z'
+  han_moi_utc: '2026-12-19T02:58:10Z'
+  chi_thi: >-
+    Quyet dinh chu kho ghi ho https://github.com/ducthangho/tra-luat/pull/1778#issuecomment-7851208818:
+    'Sau merge lam tiep dung quy trinh: ghi so land, rut lease, don rac, don nhanh.'
+  ly_do: >-
+    Packet WP1507 r2 g2 da MERGE: PR #1778 head 4d6cee9b7a9d5c90793df6b75c26d606b5bfd391, merge commit
+    6a9fea09863e8c3aa935bf33372ab755f0c47315. Ban ghi M8 https://github.com/ducthangho/tra-luat/issues/1507#issuecomment-7859432720
+    da dang; ADR-0070 D1: nha lease sau don dot 1.
+  vi_sao_khong_dung_bia_mo: >-
+    Khong co lease ke nhiem (thay_the_cho rong). Rut han theo tien le #1317 va #1719 (ebb05a8). Han moi dat SAU luc push de
+    luot dang lease con thay lease song.
+  nguoi_rut: 'phien Claude executor WP1507 r2 (session_015GtxrYV4nApSjY7LbtmfAz), theo chi thi chu kho'
+  nghiem_thu: 'ai-dang-giu sau du sau tep write set sau 2026-12-19T02:58:10Z phai khong con wp1507-r2-g2-claude la nguoi giu.'

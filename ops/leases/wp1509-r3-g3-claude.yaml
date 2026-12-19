@@ -34,8 +34,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1509#issuecomment-
 leased_at_utc: '2026-12-18T17:18:34Z'
 heartbeat_at: '2026-12-18T17:18:34Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-19T17:18:34Z'
-lease_expires_at_utc: '2026-12-19T17:18:34Z'
+lease_until: '2026-12-19T04:32:57Z'
+lease_expires_at_utc: '2026-12-19T04:32:57Z'
 access: read-write
 max_run_minutes: 600
 packet_attempt: 1
@@ -88,3 +88,18 @@ effective_write_set:
 - ops/don_rac_test.py
 - ops/leases/wp1509-r3-g3-claude.yaml
 - ops/specs/wp1509-r3.md
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-19T17:18:34Z'
+  han_moi_utc: '2026-12-19T04:32:57Z'
+  chi_thi: >-
+    Duyet merge cua chu kho https://github.com/ducthangho/tra-luat/pull/1783#issuecomment-7860716431
+    ('Merge xong thi lam tiep hau merge nhu thuong (M8, rut lease, don nhanh)') va mien cho CI master 04:21Z.
+  ly_do: >-
+    Packet WP1509 r3 g3 da MERGE: PR #1783 head dade878cd4e97c09e3673114bb32ea6c39956452, merge commit
+    92e97dcbc264c24dda6c78d6bf3bb36c9f540e02. Ban ghi M8 https://github.com/ducthangho/tra-luat/issues/1509#issuecomment-7860751624
+    da dang; ADR-0070 D1: nha lease sau don dot 1.
+  vi_sao_khong_dung_bia_mo: >-
+    Khong co lease ke nhiem. Rut han theo tien le #1317, #1719 (ebb05a8), #1507 (1f0668a). Han moi dat SAU luc push de luot
+    dang lease con thay lease song.
+  nguoi_rut: 'phien Claude executor WP1509 r3 (session_015GtxrYV4nApSjY7LbtmfAz), theo chi thi chu kho'
+  nghiem_thu: 'ai-dang-giu sau 2026-12-19T04:32:57Z: ban tren nhanh lease het han; ban tren master (vao qua merge #1783) het han tu nhien luc 2026-12-19T17:18:34Z.'

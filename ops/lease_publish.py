@@ -2733,8 +2733,10 @@ def main(argv=None) -> int:
 # Không cờ CLI nào tới được đây và không tuyến production nào gọi (A3 đo bằng sentinel). GIỚI HẠN TRUNG
 # THỰC của A3-1: API KHÔNG chứng nhận bản chụp đến từ đúng kho — mọi kết quả thành công mang ĐÚNG MỘT
 # cặp cấp đỉnh ("nguon_chung_nhan", "chua_chung_nhan"). Chứng nhận nguồn thực (P/D, R/R′, quan sát
-# PID/trace, cạnh đầu `symbolic-ref --no-recurse`, HEAD vật lý tại P) thuộc A3-2, KHÔNG làm ở đây. API
-# chỉ TRẢ DỮ LIỆU BẤT BIẾN: không kết luận holder, không đọc object, không áp guard thật, không tra lại tên.
+# PID/trace, HEAD vật lý tại P) thuộc A3-2, KHÔNG làm ở đây. API chỉ TRẢ DỮ LIỆU BẤT BIẾN: không kết
+# luận holder, không đọc object, không áp guard thật, không tra lại tên.
+# wp1779 (A3-2a1) THÊM đúng một nghĩa vụ: cạnh đầu `symbolic-ref --no-recurse` của alias local, đọc trong
+# bước local trước khóa ảnh (`_fx1779_canh_dau`). Giá trị cặp cấp đỉnh GIỮ NGUYÊN `chua_chung_nhan`.
 # =====================================================================================
 
 
@@ -2778,11 +2780,48 @@ def _fx1758_tach_remote(ten, remotes):
     return cap[0]
 
 
-def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
-    """Bước 1: ĐÚNG MỘT lần liệt kê refs/heads + refs/remotes, kèm ĐÍCH CUỐI của symref ngay trong lần ấy.
+def _fx1779_canh_dau(ghim, thu_muc_trace, luot, ban_ghi, canh):
+    """A3-2a1 (tiêu chí 8): thu CẠNH ĐẦU nguyên tên đầy đủ của từng alias, NGAY trong bước local — sau lệnh liệt
+    kê và TRƯỚC khi khóa ảnh.
 
-    A3-1 KHÔNG đọc cạnh đầu (`git symbolic-ref --no-recurse`) và KHÔNG kết luận nguồn của lệnh: cả hai
-    là nghĩa vụ của A3-2. Ở đây đích cuối chỉ dùng cho alias, mapping và phân loại miền.
+    `for-each-ref --format=%(symref)` chỉ cho ĐÍCH CUỐI (đo được trên git 2.43: alias → `refs/fixture/trung-gian`
+    → tracking vẫn báo thẳng tracking), nên cạnh đầu phải hỏi riêng bằng `git symbolic-ref --no-recurse <alias>`,
+    cùng cách ly và env rỗng như lệnh liệt kê. ĐÚNG MỘT lần đọc mỗi alias, KHÔNG lần theo chuỗi (không đọc tiếp
+    cạnh của ref trung gian). Cạnh đầu phải khớp manifest VÀ khớp bản ghi ĐÍCH TRỰC TIẾP trong CÙNG ảnh: ref
+    thường (không symref), đúng remote của alias, đúng tên đầy đủ và đúng OID. Cạnh trung gian dù trùng đích cuối,
+    alias ngoài danh mục, thiếu cạnh, cảnh báo (stderr) hay mất bản ghi đều ⇒ `Chan` 12 TRƯỚC discovery, KHÔNG ảnh
+    một phần. Trả SỐ lệnh cạnh đã chạy thật để `bang_chung` đếm đủ chi phí (mỗi lệnh có trace2 riêng).
+
+    A3-2a1 KHÔNG kết luận nguồn của từng lệnh (vế ấy của tiêu chí 8 thuộc A3-2a2) và không quan sát tầng hệ
+    điều hành; `_fx1758_goi_git` vẫn là đường Git duy nhất.
+    """
+    goc, remotes, so = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"]), 0
+    for ten in sorted(canh):
+        out, _tr = _fx1758_goi_git(ghim, ["-C", goc, "symbolic-ref", "--no-recurse", ten],
+                                   thu_muc_trace, luot + ".canh." + str(so), {})
+        so += 1
+        dong, mong = out.splitlines(), (ghim.get("alias_cho_phep") or {}).get(ten)
+        if len(dong) != 1 or not dong[0] or dong[0] != mong or dong[0] != canh[ten]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cạnh đầu của alias {ten} đọc được {dong!r} nhưng manifest "
+                                          f"ghim {mong!r} và đích cuối trong ảnh là {canh[ten]!r} — cạnh TRUNG GIAN dù "
+                                          "trùng đích cuối, gãy, vòng hay ngoài danh mục (KHÔNG lần theo chuỗi)")
+        oid = [b[1] for b in ban_ghi if b[0] == ten]
+        dich = [b for b in ban_ghi if b[0] == dong[0]]
+        if (len(oid) != 1 or len(dich) != 1 or dich[0][2] or dich[0][1] != oid[0]
+                or not dong[0].startswith("refs/remotes/")
+                or _fx1758_tach_remote(dong[0], remotes)[0] != _fx1758_tach_remote(ten, remotes)[0]):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cạnh đầu {dong[0]} của alias {ten} không phải bản ghi ĐÍCH "
+                                          "TRỰC TIẾP kiểu ref thường, đúng remote, đúng tên đầy đủ và đúng OID trong "
+                                          "CÙNG ảnh")
+    return so
+
+
+def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
+    """Bước 1: ĐÚNG MỘT lần liệt kê refs/heads + refs/remotes, kèm ĐÍCH CUỐI của symref ngay trong lần ấy, rồi
+    ĐỌC CẠNH ĐẦU của từng alias (A3-2a1) trước khi khóa ảnh.
+
+    A3-1 chỉ có đích cuối, dùng cho alias, mapping và phân loại miền. wp1779 (A3-2a1) bổ sung cạnh đầu qua
+    `_fx1779_canh_dau`; KHÔNG kết luận nguồn của lệnh (A3-2a2) và không lookup lại tên sau khi ảnh đã khóa.
     """
     goc, remotes = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"])
     out, _tr = _fx1758_goi_git(ghim, ["-C", goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(symref)",
@@ -2821,7 +2860,9 @@ def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
     if set(canh) != set(ghim.get("alias_cho_phep") or {}):
         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: manifest ghim alias {sorted(ghim.get('alias_cho_phep') or {})} "
                                       f"nhưng ảnh cục bộ chỉ chứng minh được {sorted(canh)} — gãy, vòng hoặc mất bản ghi")
-    return tuple(ban_ghi), canh
+    # Cạnh đầu đọc TRONG bước local, sau lần liệt kê DUY NHẤT và TRƯỚC khi ảnh được khóa (trả về cho người gọi).
+    so_canh = _fx1779_canh_dau(ghim, thu_muc_trace, luot, tuple(ban_ghi), canh)
+    return tuple(ban_ghi), canh, so_canh
 
 
 def _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam):
@@ -2891,7 +2932,7 @@ def _fx1758_kiem_kieu(ghim, luot):
 
 def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
     """Thân của `_anh_ref_nguon_fixture`: khóa ảnh local, ĐÚNG MỘT discovery, đối chiếu chéo rồi mới phân miền."""
-    ban_ghi, canh = _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot)
+    ban_ghi, canh, so_canh = _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot)
     mac_dinh_ghim = "refs/heads/" + ghim["nhanh_mac_dinh"]
     remotes, canonical = tuple(ghim["remote_hop_le"]), ghim["remote_canonical"]
     # Đóng băng manifest upstream NGAY: bản sao tuple, không giữ tham chiếu mutable của người gọi.
@@ -2947,7 +2988,10 @@ def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
     return (("occurrence", tuple(xuat)),
             ("mien", (("lease", tuple(lease)), ("guard", tuple(guard)), ("stale", tuple(sorted(du))),
                       ("canonical_goc", heads[mac_dinh]), ("mac_dinh", mac_dinh))),
-            ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2))),
+            # `so_lenh` = 2 bước nền (liệt kê + discovery) CỘNG số lệnh cạnh đầu đã chạy thật; `so_canh` là SỐ
+            # (không phải đường dẫn) nên ảnh vẫn so bằng nhau giữa hai fixture khác thư mục.
+            ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2 + so_canh),
+                            ("so_canh", so_canh))),
             ("nguon_chung_nhan", "chua_chung_nhan"))
 
 

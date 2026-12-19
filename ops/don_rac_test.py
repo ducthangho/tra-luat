@@ -614,6 +614,10 @@ def l02_workflow_mac_dinh_chay_kho():
     b = _wf_buoc_don(_wf())
     bang(b["env"]["LAM_THAT"] == "${{ (github.event_name == 'schedule' && vars.DON_RAC_AP_DUNG == '1') || "
                                   "(github.event_name == 'workflow_dispatch' && inputs.ap_dung) }}", f"LAM_THAT: {b['env']['LAM_THAT']}")
+    sys.path.insert(0, str(HERE))
+    from bash_nen import tim_bash   # #570: `bash` trần trên Windows có thể là bộ phóng WSL
+    bash, chan_doan = tim_bash()
+    bang(bash is not None, f"KHÔNG ĐO ĐƯỢC: không có bash dùng được ({chan_doan})")
     with tempfile.TemporaryDirectory(prefix="don_rac_wf_") as t:
         t = Path(t)
         (t / "bin").mkdir()
@@ -623,7 +627,7 @@ def l02_workflow_mac_dinh_chay_kho():
             nk = t / f"nk_{gt or 'rong'}"
             env = dict(os.environ, PATH=f"{t / 'bin'}{os.pathsep}{os.environ['PATH']}", NHAT_KY=str(nk), GH_TOKEN="tok-gia",
                        REPO=REPO, LAM_THAT=gt, TOI_DA=b["env"]["TOI_DA"], RUNNER_TEMP=str(t))
-            r = subprocess.run(["bash", "-c", b["run"]], cwd=t, env=env, capture_output=True, timeout=60)
+            r = subprocess.run([bash, "-c", b["run"]], cwd=t, env=env, capture_output=True, timeout=60)
             dong = nk.read_text().splitlines() if nk.exists() else []
             bang(r.returncode == 0 and len(dong) == 2, f"LAM_THAT={gt!r}: rc={r.returncode} {r.stderr.decode()[-200:]} {dong}")
             co_ap = ["--ap-dung" in x.split() for x in dong]

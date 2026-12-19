@@ -52,7 +52,7 @@ import tempfile
 import time
 import unicodedata
 from collections import namedtuple
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 
 from launcher import ky_ban_ghi_luot
@@ -4203,9 +4203,30 @@ def _d5_lease_until(root: Path, ref: str, duong: str):
         return y, None
 
 
+D5_DUNG_SAI_RUT_HAN = timedelta(minutes=20)   # wp1796 H2: tiền lệ rút hạn đặt hạn mới +8…+12 phút sau giờ commit (ops-publish-lease phải còn thấy lease sống)
+
+
+def _d5_ref_giu_tren_may_chu(root: Path, nha: str) -> bool:
+    """wp1796 H1: `nha` được một nhánh máy chủ hay tag `luu-tru/*` chứa, và ref ấy có TRÊN máy chủ đúng OID cục bộ (`ls-remote`).
+    ADR-0070 D4 xoá nhánh lease ở đợt 2 và giữ commit bằng tag `luu-tru/*`; ref chỉ có trên máy không mở được cổng. Lỗi ⇒ False."""
+    rc, out = _git_do(root, "for-each-ref", "--contains", nha, "--format=%(objectname) %(refname)",
+                      "refs/remotes/origin/", "refs/tags/luu-tru/")
+    if rc != 0:
+        return False
+    for dong in out.decode().splitlines():
+        oid, _, ref = dong.partition(" ")
+        if ref.startswith("refs/remotes/origin/"):
+            ref = "refs/heads/" + ref[len("refs/remotes/origin/"):]
+        rc, xa = _git_do(root, "ls-remote", "origin", ref)
+        if rc == 0 and f"{oid}\t{ref}" in xa.decode().splitlines():
+            return True
+    return False
+
+
 def _d5_nha_that(root: Path, nha: str, lease_cuoi: str) -> bool:
-    """H21: tại `nha` tệp lease cuối THỰC SỰ được nhả — có `da_bi_thay_the`, hoặc `lease_until` giảm hẳn và không muộn hơn giờ commit."""
-    if _git_do(root, "branch", "-r", "--contains", nha)[1].strip() == b"":
+    """H21: tại `nha` tệp lease cuối THỰC SỰ được nhả — có `da_bi_thay_the`, hoặc `lease_until` giảm hẳn và không muộn hơn
+    giờ commit + `D5_DUNG_SAI_RUT_HAN` (wp1796 H2). `nha` phải được máy chủ giữ (wp1796 H1)."""
+    if not _d5_ref_giu_tren_may_chu(root, nha):
         return False
     duong = f"ops/leases/{lease_cuoi}.yaml"
     sau, han_sau = _d5_lease_until(root, nha, duong)
@@ -4219,7 +4240,7 @@ def _d5_nha_that(root: Path, nha: str, lease_cuoi: str) -> bool:
         luc_commit = datetime.fromisoformat(luc.decode().strip()).astimezone(timezone.utc)
     except ValueError:
         return False
-    return han_sau < han_truoc and han_sau <= luc_commit
+    return han_sau < han_truoc and han_sau <= luc_commit + D5_DUNG_SAI_RUT_HAN
 
 
 def _d5_don_rac(root: Path, a, bb: dict, ls: dict, thieu: list) -> None:

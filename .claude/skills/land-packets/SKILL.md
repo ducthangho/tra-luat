@@ -63,6 +63,28 @@ Cú pháp lệnh đưa cho chủ kho và cách đối chiếu: mục *"Lệnh `g
 Đường chính, không cần chủ kho: gọi `ops-do-workflow-definition.yml` (input `run_id`) qua MCP `actions_run_trigger`, rồi `python3 ops/ci_provenance.py thu ... --wd-run <id lượt ấy>` nhập artifact `workflow-definition-<run_id>` và tự tính lại blob/sha256; đường `gh api graphql` trên giữ làm dự phòng.
 Packet áp ADR-0060: trước khi bỏ draft chạy `python3 .claude/dev/packet_loop.py kiem-merge …` (K0–K7 và K2b; K7 = M9 `full_mutant_audit`: `--dot-bien-du-runs` + `--dot-bien-du-jobs` của lượt `ci-dot-bien-du.yml` đúng head, hoặc dòng `full_mutant_audit: <head> mien` của chủ kho); trước khi đóng WP chạy `kiem-dong-wp --bien-ban <YAML M8> --lease <lease cuối>` (D1–D5 và D2b). Cả hai nhận `--chu-kho-comment <readback JSON>` chứa dòng `mien_cong: <head|merge_commit> <mã,…> — <lý do>` của chủ kho (ADR-0060 *Quyền miễn của chủ kho*).
 
+## Dọn hậu merge (`ADR-0070` D1, D4, D10)
+
+Thứ tự và luật: `ADR-0070`. Đây chỉ là lệnh. Tệp lease và đặc tả nằm ở nhánh `ops/` riêng, KHÔNG vào nhánh mã của packet
+(#1778, #1783: lease vào master với hạn gốc, phải mở PR #1787 mới rút được).
+
+```bash
+R=ducthangho/tra-luat; REMOTE=https://github.com/$R.git; G="$SCRATCH/guong.git"; M8=<URL comment M8>
+"$PY" ops/don_rac.py nhanh --repo $R --remote $REMOTE --guong "$G" --packet <N> --ban-ghi-m8 "$M8" --dot 1 --bien-nhan "$SCRATCH/dot1.json" --ap-dung
+# rút hạn lease trên nhánh lease (hạn mới = giờ commit + vài phút, có khối thu_hoi_bang_rut_han), push, chờ ops-publish-lease xanh
+"$PY" ops/don_rac.py nhanh --repo $R --remote $REMOTE --guong "$G" --packet <N> --ban-ghi-m8 "$M8" --dot 2 --nha-lease <SHA40> --bien-nhan "$SCRATCH/dot2.json" --ap-dung
+"$PY" ops/don_rac.py pr --repo $R --remote $REMOTE --guong "$G" --packet <N> --ban-ghi-m8 "$M8" --land-pr <số PR> --bien-nhan "$SCRATCH/pr.json" --ap-dung
+git fetch origin '+refs/heads/*:refs/remotes/origin/*' 'refs/tags/luu-tru/*:refs/tags/luu-tru/*'
+"$PY" .claude/dev/packet_loop.py kiem-dong-wp --root . --bien-ban <YAML M8> --lease <tệp lease cuối> \
+    --bien-nhan-don "$SCRATCH/dot1.json" --bien-nhan-don "$SCRATCH/dot2.json"
+```
+
+Phiên Claude Code trên web không xoá được ref (proxy chặn, xem `CLAUDE.md` mục *Đẩy ref*): chạy hai lệnh `nhanh` KHÔNG
+`--ap-dung` để lấy kế hoạch, tạo tag `luu-tru/*` rồi xoá nhánh qua `ops-don-ref.yml` (`hanh_dong` `tao-tag`, rồi `xoa-nhanh`),
+và ghi biên nhận `don_rac.v1` với `che_do: ap_dung`, `lenh` là số run đã dùng. Lấy số run theo tham số `REF` trong log của
+run, không theo "run mới nhất": hai phiên dispatch cùng lúc thì run mới nhất có thể là của phiên kia. Đăng biên nhận lên
+Issue WP, đọc lại khớp, rồi mới chạy `kiem-dong-wp`.
+
 ## Full ref fence và merge evidence
 
 Protocol §5.1/§13.1 quy định phạm vi so sánh. `$SCRATCH` là thư mục ngoài checkout;

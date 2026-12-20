@@ -210,8 +210,6 @@ def kiem_sub(agy, env_cha, model):
             raise ValueError(f"rc={rc}")
         groups = json.loads(ra)["command"]["data"]["groups"]
         nhom, cach = chon_nhom(groups, models_ra, model)
-        if nhom is None:
-            raise ValueError(cach)
         fr = [b["remaining_fraction"] for b in nhom["buckets"]]
         if not fr or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in fr):
             raise ValueError("bucket thieu remaining_fraction")

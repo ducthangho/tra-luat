@@ -46,6 +46,8 @@ if kieu == "usage":
         time.sleep(600)
     if u == "rc2":
         sys.exit(2)
+    if u.startswith("rc2body:"):
+        sys.stdout.write(open(u[8:], encoding="utf-8").read()); sys.exit(2)
     if u == "notjson":
         print("khong phai json"); sys.exit(0)
     sys.stdout.write(open(u, encoding="utf-8").read()); sys.exit(0)
@@ -65,12 +67,16 @@ sys.exit(subprocess.run(a[i + 1:], env=env).returncode)
 MODELS_OUT = "gemini-4-neon-high\tGemini Neon (High)\nclaude-sonnet-x\tClaude Sonnet (Thinking)\n"
 
 
-def usage_json(gem=0.5, gem5h=1.0, claude=0.65, bo_groups=False, groups_dict=False):
+def usage_json(gem=0.5, gem5h=1.0, claude=0.65, bo_groups=False, groups_dict=False, dao=False, bool_bucket=False):
     g = [{"name": "Gemini Models", "description": "Models within this group: Gemini Neon, Gemini Carbon",
           "buckets": [{"id": "gemini-weekly", "remaining_fraction": gem},
                       {"id": "gemini-5h", "remaining_fraction": gem5h}]},
          {"name": "Claude and GPT models", "description": "Models within this group: Claude Sonnet, GPT-OSS",
           "buckets": [{"id": "cg-weekly", "remaining_fraction": claude}]}]
+    if dao:
+        g.reverse()
+    if bool_bucket:
+        g[0]["buckets"][0]["remaining_fraction"] = True
     data = {} if bo_groups else {"groups": {"x": g} if groups_dict else g}
     return json.dumps({"status": "SUCCESS", "num_turns": 0, "command": {"name": "usage", "data": data}})
 
@@ -110,7 +116,8 @@ class Ban:
         return e
 
     def usage(self, **kw):
-        p = self.d / "usage.json"
+        self.n_usage = getattr(self, "n_usage", 0) + 1   # mỗi lần một tệp: dựng sẵn nhiều biến thể không đè nhau
+        p = self.d / f"usage-{self.n_usage}.json"
         p.write_text(usage_json(**kw), encoding="utf-8")
         return str(p)
 
@@ -210,11 +217,19 @@ def ragy_chon_nhom(b):
     bang(t, "duong=sub" in err and "nhom=Claude and GPT models" in err, f"--model claude: {err}")
     rc, _, err, _, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
     bang(t, "duong=api" in err, f"khong --model phai xet Gemini: {err}")
+    for co in (["-p", "x", "--model", "claude-sonnet-x"], ["--model=claude-sonnet-x", "-p", "x"]):
+        rc, _, err, _, _ = b.chay(["exec", "--", *co], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
+        bang(t, "duong=sub" in err and "nhom=Claude and GPT models" in err, f"{co}: {err}")
+    rc, _, err, _, _ = b.chay(["exec", "--", "--model", "khong-co", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, "duong=api" in err, f"model la phai xet Gemini: {err}")
+    rc, _, err, _, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(gem=0, dao=True), TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, "duong=api" in err and "nhom=" in err, f"nhom Gemini dung sau van phai chon Gemini: {err}")
 
 
 def ragy_usage_hong_van_sub(b):
     t = "ragy_usage_hong_van_sub"
-    for u in ("rc2", "notjson", b.usage(bo_groups=True), b.usage(groups_dict=True)):
+    for u in ("rc2", "notjson", b.usage(bo_groups=True), b.usage(groups_dict=True), "rc2body:" + b.usage(gem=0),
+              b.usage(bool_bucket=True)):
         rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
         bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err, f"{u}: {err}")
 
@@ -310,10 +325,32 @@ def ragy_order_bien(b):
     bang(t, rc == 0 and "khong co tep" in err, f"--reset khi chua co tep: rc={rc} {err}")
 
 
+def ragy_loi_cau_hinh(b):
+    t = "ragy_loi_cau_hinh"
+    k = dict(TL_GEMINI_API_KEY=SEN_TL, FAKE_USAGE=b.usage())
+    b.tep_agy.write_text('{"thu_tu": 1}', encoding="utf-8")
+    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(**k))
+    bang(t, rc == 2 and nk == [], f"thu_tu khong phai chuoi: rc={rc}")
+    rc, _, _, _, _ = b.chay(["order", "--json"], b.env())
+    bang(t, rc == 2, f"order voi tep hong: rc={rc}")
+    b.tep_agy.unlink()
+    for san in ("2", "abc"):
+        rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(TL_AGY_SUB_SAN=san, **k))
+        bang(t, rc == 2 and _dem(nk, "run") == 0, f"san={san}: rc={rc}")
+    rc, _, _, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"], b.env(TL_AGY_ROUTE_TL='"x"'))
+    bang(t, rc == 2 and nk == [], f"TL_AGY_ROUTE_TL sai: rc={rc}")
+    rc, _, _, nk, _ = b.chay(["exec", "x"], b.env(**k))
+    bang(t, rc == 2 and nk == [], f"thieu --: rc={rc}")
+    rc, _, err, nk, _ = b.chay(["exec", "--thu-tu", "sub", "--", "-p", "x"], b.env(FAKE_MODELS_RC="1", **k))
+    bang(t, rc == 3 and _dem(nk, "run") == 0 and "khong duong nao" in err, f"khong duong nao: rc={rc}")
+    rc, out, _, _, _ = b.chay(["order"], b.env())
+    bang(t, rc == 0 and out.startswith("thu tu agy hieu luc: sub,api"), f"order dang chu: {out}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_api_qua_agent_creds, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
-      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien]
+      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -359,6 +396,21 @@ DB = [
     ("R3_reset_nhan_gia_tri", "            if a.thu_tu is not None:\n", "            if False:\n", "ragy_order_bien"),
     ("R3_xoa_khong_kiem_ton_tai", "    if tep.exists() or tep.is_symlink():\n        tep.unlink()",
      "    if True:\n        tep.unlink()", "ragy_order_bien"),
+    ("R4_thu_tu_khong_chuoi", '        if not isinstance(d["thu_tu"], str):\n', "        if False:\n", "ragy_loi_cau_hinh"),
+    ("R4_san_ngoai_mien", "    if not 0 <= san <= 1:\n", "    if False:\n", "ragy_loi_cau_hinh"),
+    ("R4_tl_cmd_sai", "        if not (isinstance(ds, list) and ds and all(isinstance(x, str) for x in ds)):\n",
+     "        if False:\n", "ragy_loi_cau_hinh"),
+    ("R4_rc3", "    return 3\n", "    return 0\n", "ragy_loi_cau_hinh"),
+    ("R4_thieu_gach", '    if doi_so[:1] != ["--"] or len(doi_so) < 2:\n', "    if False:\n", "ragy_loi_cau_hinh"),
+    ("R4_order_luon_json", "    if a.json:\n", "    if True:\n", "ragy_loi_cau_hinh"),
+    ("R4_model_sau", '        if x == "--model" and i + 1 < len(doi_so):\n', "        if True:\n", "ragy_chon_nhom"),
+    ("R4_model_bang", '        if x.startswith("--model="):\n', "        if False:\n", "ragy_chon_nhom"),
+    ("R4_model_la", "        if ten:\n", "        if True:\n", "ragy_chon_nhom"),
+    ("R4_nhom_dau_tien", '        if isinstance(g, dict) and g.get("name") == NHOM_MAC_DINH:\n', "        if True:\n",
+     "ragy_chon_nhom"),
+    ("R4_usage_rc_bo_qua", "        if rc != 0:\n            raise ValueError", "        if False:\n            raise ValueError",
+     "ragy_usage_hong_van_sub"),
+    ("R4_bucket_bool", "        if not fr or not all(", "        if False and not all(", "ragy_usage_hong_van_sub"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]

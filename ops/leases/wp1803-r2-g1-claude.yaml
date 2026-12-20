@@ -47,8 +47,11 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-
 leased_at_utc: '2026-12-20T05:10:57Z'
 heartbeat_at: '2026-12-20T05:10:57Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-21T05:10:57Z'
-lease_expires_at_utc: '2026-12-21T05:10:57Z'
+lease_until: '2026-12-20T07:57:27Z'
+withdrawn_at_utc: '2026-12-20T07:53:27Z'
+withdrawn_by: 'Dispatcher session_015GtxrYExCsKSeTKZXdryuH theo lenh chu kho'
+withdrawn_reason: 'Chu kho ra lenh 20-12-2026: thu hoi lease wp1802, wp1803 o tat ca cac phien, tat ca cac nhanh de het han trong 3-5 phut. Han cu 2026-12-21T05:10:57Z rut ve 2026-12-20T07:57:27Z. Khong doi spec_hash, write_set hay dieu cam.'
+lease_expires_at_utc: '2026-12-20T07:57:27Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on: []

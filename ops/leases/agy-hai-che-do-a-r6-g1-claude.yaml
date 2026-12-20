@@ -54,3 +54,8 @@ max_lease_hours: 8
 review_calls_limit: 5
 review_calls_used_truoc: 0
 inference_calls_limit: 0
+da_bi_thay_the: agy-hai-che-do-a-r8-g1-claude
+da_bi_thay_the_ly_do: >-
+  Do dau luot thi cong: agy -p /usage treo cho dang nhap OAuth khi chua dang nhap; D3 cua r6 (/usage truoc) sai.
+  Spec len r7 (models truoc /usage) roi r8 (sua mot rc do sai); Antigravity approve luot 9. Lease r6 con han toi
+  08:35Z nen phai co bia mo. Chua co dong ma nao duoc viet duoi lease r6.

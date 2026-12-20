@@ -641,6 +641,45 @@ Bản chụp ghi quyền `0600` và **bị xoá khi con thoát** (prompt có th�
 đó cũng là lý do sổ không lưu đối số nguyên văn). Cần giữ để truy vết thì
 `--giu-ban-chup`.
 
+### `{KET_QUA_FILE}` — tệp kết quả của lượt, có băm
+
+Launcher thay mọi lần xuất hiện của `{KET_QUA_FILE}` trong lệnh bằng đường dẫn tuyệt đối
+`<thư mục lượt>/ket-qua.json`, kể cả khi chỗ giữ nằm trong một đối số như
+`--out={KET_QUA_FILE}`. Launcher tự cấp đường dẫn này. Người gọi không có cờ chọn vị trí.
+
+Lệnh có `{KET_QUA_FILE}` thì `run.json` có bốn khoá `ket_qua_tep`, `ket_qua_sha256`,
+`ket_qua_byte` và `ket_qua_trang_thai`. Launcher điền các khoá khi lập bản ghi lượt sau
+`_cap_id`, trước khi kiểm prompt và thay chỗ giữ. Trạng thái ban đầu là `khong_chay`.
+Lỗi chốt hoặc probe trước `_cap_id` thì chưa có các khoá này. Nếu lệnh không có
+`{KET_QUA_FILE}`, `run.json` không có khoá `ket_qua_*` nào.
+
+`ket_qua_trang_thai` nhận một trong năm giá trị sau.
+
+- `khong_chay`: lượt dừng trước khi đọc tệp, chẳng hạn khi prompt đổi hoặc không sinh được tiến trình con.
+- `co`: đọc được tệp thường. `ket_qua_sha256` và `ket_qua_byte` là băm và số byte của chính lần đọc đó.
+- `vang`: không tìm thấy tệp (`FileNotFoundError`).
+- `khong_hop_le`: không phải tệp thường (thư mục, symlink, FIFO). Trên nền không có `dir_fd`,
+  trạng thái này còn áp dụng khi danh tính thư mục lượt thiếu hoặc đổi, gặp reparse point
+  hoặc cặp `(st_dev, st_ino)` không khớp.
+- `khong_doc_duoc`: tệp thường nhưng mở hoặc đọc bị lỗi.
+
+Launcher đọc tệp một lần trên một luồng sau `_cho_cay_chet_truoc_bam`, cùng mốc với
+việc băm `stdout.log` và `stderr.log`. Phép đợi cây tiến trình kết thúc có hạn.
+Khi hết hạn, bị ngắt hoặc nền không dò được, launcher vẫn đọc tệp và ghi
+`log_bam_cay_da_chet` là `false`. Trạng thái tệp không làm thay đổi `ma_thoat` của lượt.
+
+Ví dụ truyền cặp tệp cho cổng merge (thay `...` bằng các đối số còn lại và dùng đường dẫn thực).
+
+```
+python .claude/dev/packet_loop.py kiem-merge ... --offline-run-json <thư mục lượt>/run.json --offline-ket-qua <thư mục lượt>/ket-qua.json
+```
+
+`--offline-run-json` phải đi cùng `--offline-stdout`, `--offline-ket-qua` hoặc cả hai.
+Nếu dùng cả hai thì cả hai phải đạt. Với `--offline-ket-qua`, cổng yêu cầu
+`ket_qua_trang_thai` là `co`, `ket_qua_sha256` khớp băm tệp và bản ghi `verdict_lop.v1`
+trong tệp hợp lệ nội tại. `packet_id` phải khớp lease, `doi_tuong` là head và
+`ket_luan` là `approve`. Các finding P3 còn mở trong tệp được chuyển sang K5.
+
 ### Neo theo *kho*, không theo đường dẫn
 
 `--workspace` không bắt buộc: thứ tự là `--workspace` → `$TL_WORKSPACE` → thư mục

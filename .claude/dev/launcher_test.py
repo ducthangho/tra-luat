@@ -16,6 +16,7 @@ import argparse
 import ast
 import contextlib
 import errno
+import gc
 import hashlib
 import hmac
 import importlib.util
@@ -16970,6 +16971,62 @@ _R1695_KHOA = ("ket_qua_tep", "ket_qua_trang_thai", "ket_qua_sha256", "ket_qua_b
 _R1695_LENH = lambda ma, *them: [PY, "-c", ma, "{KET_QUA_FILE}", *them]  # noqa: E731
 _R1695_HE = lambda m: (["dir_fd"] if m._CO_DIR_FD else []) + ["du_phong"]  # noqa: E731
 
+
+@ca
+def r1806_dong_fd_khi_doc_kq_nem():
+    """M07 (#1806): đóng fd ngay cả khi đọc kết quả ném KeyboardInterrupt."""
+    m = _tai_launcher_thu()
+    goc = m._doc_ket_qua
+    gc_bat = gc.isenabled()
+    ghim = []
+
+    def doc(thu_muc, dfd, danh_tinh):
+        # Giữ tham chiếu mạnh qua phép kiểm để __del__ không che lỗi thiếu finally.
+        ghim.append(dfd)
+        if dfd is not None:
+            os.fstat(dfd)  # phải còn mở khi bắt đầu đọc
+        if nem:
+            raise ngat
+        return goc(thu_muc, dfd, danh_tinh)
+
+    try:
+        gc.disable()
+        m._doc_ket_qua = doc
+        for nem in (False, True):
+            ghim.clear()
+            ngat = KeyboardInterrupt("tiem #1806")
+            with San() as s:
+                try:
+                    rc, _ = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass"))
+                except KeyboardInterrupt as exc:
+                    if exc is not ngat:
+                        raise
+                else:
+                    bang(not nem and rc == 0, f"nem={nem}: rc={rc!r}"[:300])
+            bang(len(ghim) == 1, f"nem={nem}: so lan doc={len(ghim)}")
+            g = ghim[0]
+            if not m._CO_DIR_FD:
+                bang(g is None, f"khong dir_fd ma dfd_kq={g!r}")
+                continue
+            bang(g is not None, f"nem={nem}: thieu fd ghim")
+            dong = getattr(g, "da_dong", False) is True
+            try:
+                os.fstat(int(g))
+            except OSError as e:
+                ebadf = e.errno == errno.EBADF
+            else:
+                ebadf = False
+            bang(dong and ebadf, f"nem={nem}: fd ghim chua dong ngay (da_dong={dong} ebadf={ebadf})")
+    finally:
+        m._doc_ket_qua = goc
+        try:
+            for g in ghim:
+                if g is not None:
+                    g.dong()
+        finally:
+            (gc.enable if gc_bat else gc.disable)()
+
+
 def _r1695_trong(m, repo: Path, run_root: Path, lenh, chup=False, bo_qua_probe=True, them=()):
     """`m.lenh_run` TRONG tiến trình ⇒ `(rc | ngoại lệ, run.json ở TÊN gốc)`; ngoại lệ lạ trả về để ca biến thành `bang`."""
     a = m.build_parser().parse_args(["run", "--workspace", str(repo), "--run-root", str(run_root), *(["--bo-qua-probe", "r1695"] if bo_qua_probe else []),
@@ -17140,6 +17197,23 @@ DOT_BIEN = [
     ("r1695_bo_nonblock", ('os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)', 'os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)'), ["r1695_phan_loai"], ("posix", "FIFO chi POSIX (#1695 M02)")),
     ("r1695_mo_theo_duong_dan", ('fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)',
                                  'fd = os.open(str(thu_muc / _TEN_KET_QUA), os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0))'), ["r1695_phan_loai"], ("posix", "nhanh dir_fd (#1695 M02)")),
+    # M07 (#1806)
+    ("r1806_bo_try_finally_doc_kq",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        if dfd_kq is not None:\n            dfd_kq.dong()\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_bo_dong_trong_finally",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            pass\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_finally_thanh_except",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        except BaseException:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n            raise\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_dong_truoc_doc",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        if dfd_kq is not None:\n            dfd_kq.dong()\n        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
     ("r1695_bo_danh_tinh", ('if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:', 'if danh_tinh_truoc is None:'), ["r1695_phan_loai"]),
     ("r1695_khong_bat_oserror", ('    except OSError:\n        return kq("khong_doc_duoc")', '    except ZeroDivisionError:\n        return kq("khong_doc_duoc")'), ["r1695_phan_loai"]),
     ("r1695_doi_ma_thoat", ('        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq), ma_thoat=0)'), ["r1695_bam_dung"]),

@@ -17328,7 +17328,10 @@ def _fx1800_alternates(k):
 def _fx1800_anh_em(k, kieu):
     """B30 (FT1–FT5): xóa `P/objects` (hoặc thay bằng TỆP) khi có kho anh em `<P>.git` (hoặc `<P>.git/.git`) = bản sao
     D, kể cả D có HEAD chuỗi. Đối chứng ngoài lượt: `objects` còn đó dù RỖNG thì dấu của kho anh em KHÔNG hiện;
-    mất `objects` thì dấu hiện ra — `enter_repo` đã rẽ."""
+    mất `objects` thì dấu hiện ra — `enter_repo` đã rẽ. E3-7, CHỈ vế "tệp" và CHỈ trên Windows: Git của nền không rẽ
+    khi `objects` là tệp thì in `KHÔNG ĐO (Git <phiên bản> không rẽ khi objects là tệp): B30 tệp`, phần đối chứng của
+    vế ấy không tính đạt, lượt đo L VẪN chạy (không trả False). Chốt theo NỀN: nền khác không rẽ là ĐỎ; ba vế thiếu
+    `objects` đòi bẫy sống trên MỌI nền; `objects` rỗng mà dấu hiện ra là ĐỎ trên mọi nền."""
     import shutil
     anh_em = k.P.parent / (k.P.name + ".git")
     re_toi = anh_em / ".git" if kieu == ".git/.git" else anh_em
@@ -17341,7 +17344,13 @@ def _fx1800_anh_em(k, kieu):
     (k.P / "objects").rmdir()
     if kieu == "tệp":
         (k.P / "objects").write_bytes(b"x")
-    bang(not khong and _fx1800_dau(k, re_toi), f"đối chứng ngoài lượt B30 {kieu}: mất objects phải làm Git rẽ sang kho anh em")
+    da_re = _fx1800_dau(k, re_toi)
+    if kieu == "tệp" and sys.platform == "win32" and not khong and not da_re:
+        pb = subprocess.run([k.g["git_exe"], "--version"], capture_output=True, encoding="utf-8", errors="replace").stdout.strip()
+        bang(pb.startswith("git version ") and pb[12:], f"B30 tệp: không đọc được phiên bản Git của nền, không được in KHÔNG ĐO: {pb!r}")
+        print(f"KHÔNG ĐO (Git {pb[12:]} không rẽ khi objects là tệp): B30 tệp")
+        return
+    bang(not khong and da_re, f"đối chứng ngoài lượt B30 {kieu}: mất objects phải làm Git rẽ sang kho anh em")
 
 
 def _fx1800_refs_moi(k):
@@ -17622,7 +17631,9 @@ def t288_wp1800_a3_2b_bay_bo_tri_va_duong_dan_bi_chan_o_buoc_1_khong_trace_bare(
     cuối, `os.pathsep` cắt trần), P là liên kết, mục ngoài danh sách cho phép (`.git`, `.GIT`, `commondir`, `gitdir`,
     alternates, symlink tệp, liên kết thư mục), thiếu `objects` khi có kho anh em, `refs` khác inode, `config` đổi byte,
     manifest trỏ kho khác. Bẫy có cột đối chứng: đối chứng ngoài lượt chứng minh bẫy SỐNG (argv upload-pack chỉ D hoặc
-    ref đánh dấu hiện ra) TRƯỚC khi đo L. Mỗi bẫy: 12 đúng mảnh chẩn đoán của vế, bước (1, 1, 0, 2), 0 tệp `N.bare.*`."""
+    ref đánh dấu hiện ra) TRƯỚC khi đo L. Mỗi bẫy: 12 đúng mảnh chẩn đoán của vế, bước (1, 1, 0, 2), 0 tệp `N.bare.*`.
+    E3-7: vế B30 "tệp" trên Windows mà Git không rẽ ⇒ in `KHÔNG ĐO (Git … không rẽ khi objects là tệp): B30 tệp`, phần
+    đối chứng không tính đạt, L vẫn phải chặn ở bước 1 với 0 tệp `N.bare.*`; nền khác (Linux) không rẽ là ĐỎ."""
     _fx1800_chay(_nap_cong(), "bo_tri")
 
 

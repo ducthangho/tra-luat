@@ -15276,12 +15276,12 @@ def r1803_pid_da_thoat_con_handle():
                                   stdin=subprocess.PIPE) as p:
                 try:
                     khoa = m._khoa_danh_tinh(p.pid)
-                    bang(khoa and m._con_song_dung_khoa(p.pid, khoa), "con dang cho stdin")
+                    bang(khoa and m._con_song_dung_khoa(p.pid, khoa) is True, "con dang cho stdin")
                 finally:
                     p.stdin.close()
                 bang(p.wait(timeout=20) == code, f"ma thoat {code}")
                 bang(m._khoa_danh_tinh(p.pid) == khoa, "fixture phai con khoa sau wait")
-                bang(not m._con_song_dung_khoa(p.pid, khoa), f"PID da thoat {code} van bao song")
+                bang(m._con_song_dung_khoa(p.pid, khoa) is False, f"PID da thoat {code} van bao song")
 
 
 @ca
@@ -15289,18 +15289,19 @@ def r1803_job_loi_va_me_da_thoat():
     from unittest.mock import Mock, patch
     m = _tai_launcher_thu()
     api = Mock()
+    me, con, chau = (os.getpid() + n for n in (1, 2, 3))
     with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
-            patch.object(m, "_cac_pid_cha_windows", return_value={200: 100, 300: 200}), \
-            patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == 100 else str(q)), \
+            patch.object(m, "_cac_pid_cha_windows", return_value={con: me, chau: con}), \
+            patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == me else str(q)), \
             patch.object(m, "_pid_trong_job") as ds, patch.object(m, "_con_song", return_value=False), \
             patch.object(m, "_giet_rieng"), patch.object(m.subprocess, "run", return_value=Mock(returncode=0)):
-        bang(m._chup_cay(100) == {200: "200", 300: "300"}, "mat cay khi me da thoat")
+        bang(m._chup_cay(me) == {con: str(con), chau: str(chau)}, "mat cay khi me da thoat")
         with patch.object(m, "_chup_cay", return_value={}):
-            bang(not m._giet_qua_han(100, "win:1", None).tron_ven, "qua han khong job van tra 124")
-            for ok, pids in ((0, []), (1, [300]), (1, None), (1, [])):
+            bang(not m._giet_qua_han(me, "win:1", None).tron_ven, "qua han khong job van tra 124")
+            for ok, pids in ((0, []), (1, [chau]), (1, None), (1, [])):
                 api.TerminateJobObject.return_value = ok
                 ds.return_value = pids
-                kq = m._giet_cay(100, "win:1", job=77)
+                kq = m._giet_cay(me, "win:1", job=77)
                 bang(kq.tron_ven == (ok == 1 and pids == []), f"job: {ok}, {pids}, {kq}")
             bang(api.TerminateJobObject.call_count == 4, "da bo qua job khi me thoat")
 

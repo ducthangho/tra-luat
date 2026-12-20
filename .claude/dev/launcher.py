@@ -1234,6 +1234,63 @@ def _mo_thu_muc_luot(duong):
     return os.open(duong, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
 
 
+_CHO_GIU_KET_QUA, _TEN_KET_QUA = "{KET_QUA_FILE}", "ket-qua.json"   # #1695: launcher CẤP tệp kết quả trong thư mục lượt (Q9)
+
+class _FdGhim(int):
+    """#1695 M05: fd thư mục ghim tự đóng khi rời phạm vi trên MỌI đường (kể cả ngoại lệ); `dong()` đóng sớm, một lần."""
+    def dong(self):
+        if not self.__dict__.setdefault("da_dong", False) and not self.__dict__.update(da_dong=True):
+            with contextlib.suppress(OSError):
+                os.close(self)
+    __del__ = dong
+
+
+def _doc_fd_tron(fd: int) -> tuple:
+    """(sha256, số byte) trên CÙNG một luồng đọc — băm và đếm không lệch nhau."""
+    bam, n = hashlib.sha256(), 0
+    while khoi := os.read(fd, 1 << 20):
+        bam.update(khoi)
+        n += len(khoi)
+    return bam.hexdigest(), n
+
+
+def _doc_ket_qua(thu_muc: Path, dfd, danh_tinh_truoc) -> dict:
+    """#1695 (1b): `co` · `vang` · `khong_hop_le` · `khong_doc_duoc`, qua thư mục lượt ĐÃ GHIM; không ném (1c)."""
+    def kq(tt, bam=None, n=None):
+        return {"ket_qua_trang_thai": tt, "ket_qua_sha256": bam, "ket_qua_byte": n}
+    fd = None
+    try:
+        if dfd is not None:
+            try:
+                fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)
+            except OSError as e:   # ELOOP (symlink), ENXIO…: phân loại bằng lstat TRƯỚC khi gọi là không đọc được
+                if isinstance(e, FileNotFoundError):
+                    raise
+                st_l = os.lstat(_TEN_KET_QUA, dir_fd=dfd)
+                return kq("khong_doc_duoc" if stat.S_ISREG(st_l.st_mode) else "khong_hop_le")
+        else:   # Windows: không dir_fd ⇒ danh tính thư mục lượt, lstat, rồi so (dev, ino) với fstat
+            if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:
+                return kq("khong_hop_le")
+            st_l = os.lstat(thu_muc / _TEN_KET_QUA)
+            if not stat.S_ISREG(st_l.st_mode) or getattr(st_l, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                return kq("khong_hop_le")
+            fd = os.open(thu_muc / _TEN_KET_QUA, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+            if (os.fstat(fd).st_dev, os.fstat(fd).st_ino) != (st_l.st_dev, st_l.st_ino):
+                return kq("khong_hop_le")
+        st_f = os.fstat(fd)
+        if not stat.S_ISREG(st_f.st_mode):
+            return kq("khong_hop_le")
+        return kq("co", *_doc_fd_tron(fd))
+    except FileNotFoundError:
+        return kq("vang")
+    except OSError:
+        return kq("khong_doc_duoc")
+    finally:
+        if fd is not None:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+
+
 def _ghi_tep_0600(duong: Path, data: bytes, dfd=None) -> None:
     """Codex F1: KHÔNG mở lại đích (con có thể đặt sẵn symlink/hardlink/tệp 0644); tạo tệp MỚI 0600 rồi `os.replace`."""
     cha = duong.parent
@@ -2820,6 +2877,9 @@ def lenh_run(a) -> int:
         **kq, **dinh_danh, **so_agent,
         **_khoa_chup_som(bool(getattr(a, "chup_workspace", False)), None),   # F8 kiến trúc: mọi đường thoát sớm đủ khoá
     }
+    co_kq = any(_CHO_GIU_KET_QUA in str(x) for x in a.lenh)   # #1695 (1a)/(1d): bốn khoá vào bản ghi TỪ lúc thay chỗ giữ
+    if co_kq:
+        ban_ghi.update(ket_qua_tep=str(thu_muc / _TEN_KET_QUA), ket_qua_trang_thai="khong_chay", ket_qua_sha256=None, ket_qua_byte=None)
     if neo:
         ban_ghi.update(nonce=neo["nonce"], attempt=neo["attempt"], void_reason=a.void_reason)
     if resume_id:
@@ -2875,6 +2935,8 @@ def lenh_run(a) -> int:
                    "lenh co {PROMPT_FILE} nhung khong truyen --prompt-file: "
                    "con se nhan chuoi nguyen van")
 
+    if co_kq:   # #1695 (1a): MỌI lần xuất hiện, mọi đối số, đường dẫn tuyệt đối (run_root đã resolve)
+        lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]
     f_out = (thu_muc / "stdout.log").open("w", encoding="utf-8")
     do_model = _la_codex(qd)
     # Lượt codex: stderr đi qua ỐNG và bộ lọc danh sách cho phép, tệp mở nhị phân để ghi đúng byte.
@@ -2920,6 +2982,19 @@ def lenh_run(a) -> int:
             _ghi_so(thu_muc, ban_ghi, khoa_ky)
             f_out.close(); f_err.close()
             raise Chan(MA_HAN, "han chot da qua sau khi chup workspace; khong sinh con")
+    dfd_kq = danh_tinh_kq = None   # #1695 (1a): fd ghim RIÊNG, mở trước fd của khối chụp; ghim lỗi ⇒ không sinh con
+    if co_kq:
+        try:
+            dfd_kq = _FdGhim(_mo_thu_muc_luot(thu_muc)) if _CO_DIR_FD else None
+            if not _CO_DIR_FD and (danh_tinh_kq := _danh_tinh(thu_muc)) is None:
+                raise OSError("khong do duoc danh tinh thu muc luot")
+        except OSError:
+            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim duoc thu muc luot cho {KET_QUA_FILE}",
+                           ket_thuc_utc=_bay_gio().isoformat(),
+                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))
+            _ghi_so(thu_muc, ban_ghi, khoa_ky)
+            f_out.close(); f_err.close()
+            raise Chan(MA_THAM_SO, "khong ghim duoc thu muc luot cho {KET_QUA_FILE}") from None
     dfd_luot = None
     danh_tinh_luot = _danh_tinh(thu_muc)   # Connector P2: nhánh dự phòng (không dir_fd) đối chiếu danh tính này
     if ban_ghi["chup_workspace"]:
@@ -2944,6 +3019,8 @@ def lenh_run(a) -> int:
         f_out.close(); f_err.close()
         if dfd_luot is not None:
             os.close(dfd_luot)
+        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH như dfd_luot, không chờ traceback được giải phóng
+            dfd_kq.dong()
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
 
     # Once a child has started, a timeout/nonzero exit does not prove its cause.
@@ -3134,6 +3211,12 @@ def lenh_run(a) -> int:
         ban_ghi["thoi_luong_giay"] = round((ket_thuc - bat_dau).total_seconds(), 3)
     except (ValueError, KeyError, TypeError):
         ban_ghi["thoi_luong_giay"] = None    # không đo được thì nói KHÔNG ĐO ĐƯỢC
+    if co_kq:   # #1695 (1b): SAU `_cho_cay_chet_truoc_bam`, cùng khối băm log; fd ghim đóng ở đúng một chỗ
+        try:
+            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
+        finally:
+            if dfd_kq is not None:
+                dfd_kq.dong()
     ban_ghi["log_bam_luc_utc"] = _bay_gio().isoformat()   # #387: gán NGAY TRƯỚC vòng băm
     for ten, ten_bam, tep in (("stdout_byte", "stdout_sha256", "stdout.log"),
                               ("stderr_byte", "stderr_sha256", "stderr.log")):

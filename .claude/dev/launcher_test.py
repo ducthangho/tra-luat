@@ -16965,7 +16965,195 @@ def r1511_doctor_khong_snapshot_van_noi_ly_do_acl():
              f"doctor không snapshot phải nói lý do ACL: {nhan} {chi_tiet!r}")
 
 
+# --- #1695 K4-VERDICT-CO-BAM r4 (§7 mục 1, §8 B1–B6): `{KET_QUA_FILE}` do launcher cấp trong thư mục lượt, ghim fd RIÊNG.
+_R1695_KHOA = ("ket_qua_tep", "ket_qua_trang_thai", "ket_qua_sha256", "ket_qua_byte")
+_R1695_LENH = lambda ma, *them: [PY, "-c", ma, "{KET_QUA_FILE}", *them]  # noqa: E731
+_R1695_HE = lambda m: (["dir_fd"] if m._CO_DIR_FD else []) + ["du_phong"]  # noqa: E731
+
+def _r1695_trong(m, repo: Path, run_root: Path, lenh, chup=False, bo_qua_probe=True, them=()):
+    """`m.lenh_run` TRONG tiến trình ⇒ `(rc | ngoại lệ, run.json ở TÊN gốc)`; ngoại lệ lạ trả về để ca biến thành `bang`."""
+    a = m.build_parser().parse_args(["run", "--workspace", str(repo), "--run-root", str(run_root), *(["--bo-qua-probe", "r1695"] if bo_qua_probe else []),
+                                     *(["--chup-workspace"] if chup else []), *them, "--", *lenh])
+    a.lenh = a.lenh[1:]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            kq = m.lenh_run(a)
+    except Exception as e:   # noqa: BLE001 — Chan hay lỗi lạ đều là dữ liệu cho `bang`
+        kq = e
+    so = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(run_root.glob("*/run.json")) if not f.parent.name.endswith("-goc")]
+    return kq, (so or [{}])[-1]
+
+@ca
+def r1695_thay_moi_vi_tri():
+    """B1: hai chỗ giữ trong CÙNG một đối số + một đối số khác, --run-root TƯƠNG ĐỐI ⇒ ba vị trí là đường dẫn tuyệt đối trong thư mục lượt."""
+    with San() as s:
+        r = chay("run", "--workspace", str(_r1252_kho(s)), "--run-root", "runs", "--bo-qua-probe", "r1695", "--",
+                 *_R1695_LENH("import sys;print(sys.argv[2]);print(sys.argv[1])", "a={KET_QUA_FILE};b={KET_QUA_FILE}"), cwd=s)
+        so, thu_muc = _r1252_so(s / "runs")
+        tep, dong = so.get("ket_qua_tep") or "", (thu_muc / "stdout.log").read_text(encoding="utf-8").splitlines()
+        bang(r.returncode == 0 and os.path.isabs(tep) and Path(tep).name == "ket-qua.json" and Path(tep).parent.resolve() == thu_muc.resolve()
+             and dong == [f"a={tep};b={tep}", tep], f"rc={r.returncode} tep={tep!r} dong={dong!r}")
+
+@ca
+def r1695_bam_dung():
+    """B2, B4: UTF-8 nhiều byte ⇒ `co`, băm và số BYTE đúng; tệp chỉ xuất hiện trong `_cho_cay_chet_truoc_bam` vẫn được băm;
+    mã thoát của lượt không đổi theo trạng thái tệp kết quả."""
+    m, nd = _tai_launcher_thu(), "kết quả review — đạt\n"
+    with San() as s:
+        kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH(f"import sys;open(sys.argv[1],'w',encoding='utf-8',newline='\\n').write({nd!r})"))
+        b = nd.encode("utf-8")
+        bang(kq == 0 and [so.get(k) for k in _R1695_KHOA[1:]] == ["co", hashlib.sha256(b).hexdigest(), len(b)] and os.path.isabs(so.get("ket_qua_tep", "")),
+             f"con ghi tep: {kq!r} {[so.get(k) for k in _R1695_KHOA]}")
+    with San() as s:
+        goc = m._cho_cay_chet_truoc_bam
+        m._cho_cay_chet_truoc_bam = lambda *x, **y: ([(f / "ket-qua.json").write_bytes(b"sau") for f in (s / "r").glob("*/")], goc(*x, **y))[1]
+        try:
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "r", _R1695_LENH("pass"))
+        finally:
+            m._cho_cay_chet_truoc_bam = goc
+        bang(kq == 0 and so.get("ket_qua_sha256") == hashlib.sha256(b"sau").hexdigest(), f"bam truoc doi cay: {[so.get(k) for k in _R1695_KHOA]}")
+    for ma, mong in (("import sys;open(sys.argv[1],'w').write('x');raise SystemExit(3)", [3, "co"]), ("pass", [0, "vang"])):
+        with San() as s:
+            so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH(ma))[1]
+            bang([so.get("ma_thoat"), so.get("ket_qua_trang_thai")] == mong, f"doi {mong}, duoc {[so.get('ma_thoat'), so.get('ket_qua_trang_thai')]}")
+
+@ca
+def r1695_phan_loai():
+    """B3: vắng, thư mục, symlink thường và treo, FIFO (có hạn giờ), lỗi đọc tiêm vào, tráo thư mục lượt ở hai chế độ ghim."""
+    m = _tai_launcher_thu()
+    ca_con = [("vang", "pass", "vang"), ("thu_muc", "import os,sys;os.mkdir(sys.argv[1])", "khong_hop_le")] + ([] if LA_WINDOWS else [
+        ("symlink", "import os,sys;open(sys.argv[1]+'.t','w').write('x');os.symlink(sys.argv[1]+'.t',sys.argv[1])", "khong_hop_le"),
+        ("symlink_treo", "import os,sys;os.symlink(sys.argv[1]+'.k',sys.argv[1])", "khong_hop_le")])
+    for ten, ma, mong in ca_con:
+        with San() as s:
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH(ma))
+            bang(kq == 0 and [so.get(k) for k in _R1695_KHOA[1:]] == [mong, None, None], f"{ten}: {kq!r} {[so.get(k) for k in _R1695_KHOA]}")
+    if hasattr(os, "mkfifo"):
+        with San() as s:
+            try:
+                r = subprocess.run([PY, str(LAUNCHER_DANG_DUNG), "run", "--workspace", str(_r1252_kho(s)), "--run-root", str(s / "runs"), "--bo-qua-probe",
+                                    "r1695", "--", *_R1695_LENH("import os,sys;os.mkfifo(sys.argv[1])")], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            except subprocess.TimeoutExpired:
+                bang(False, "fifo: launcher treo khi doc tep ket qua")
+            bang(r.returncode == 0 and _r1252_so(s / "runs")[0].get("ket_qua_trang_thai") == "khong_hop_le", f"fifo: rc={r.returncode}")
+    with San() as s:
+        goc = m._doc_fd_tron
+        m._doc_fd_tron = lambda fd: (_ for _ in ()).throw(PermissionError(13, "tiem loi doc"))
+        try:
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("import sys;open(sys.argv[1],'w').write('x')"))
+        finally:
+            m._doc_fd_tron = goc
+        bang(kq == 0 and [so.get(k) for k in _R1695_KHOA[1:]] == ["khong_doc_duoc", None, None], f"loi doc: {kq!r} {so.get('ket_qua_trang_thai')}")
+    for che_do in _R1695_HE(m):
+        with San() as s:
+            con = ("import os,sys\nP=sys.argv[1];D=os.path.dirname(P)\ntry:\n    os.rename(D,D+'-goc')\nexcept PermissionError:\n    raise SystemExit(0)\n"
+                   "os.mkdir(D);open(P,'w').write('cu')\n")
+            cu, m._CO_DIR_FD = m._CO_DIR_FD, m._CO_DIR_FD and che_do == "dir_fd"
+            try:
+                kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH(con))
+            finally:
+                m._CO_DIR_FD = cu
+            bang(so.get("ket_qua_trang_thai") != "co", f"{che_do}: thu muc luot bi trao ma van bam tep cu: {[so.get(k) for k in _R1695_KHOA]}")
+    with San() as s:   # M02: nhánh không dir_fd gọi thẳng — đo được trên cả Linux lẫn Windows
+        (s / "f").mkdir(), (s / "f" / "ket-qua.json").write_bytes(b"x"), (s / "g" / "ket-qua.json").mkdir(parents=True)
+        do = [m._doc_ket_qua(d, None, dt)["ket_qua_trang_thai"] for d, dt in ((s / "f", m._danh_tinh(s / "f")), (s / "f", (0, 0, "khac")),
+                                                                               (s / "g", m._danh_tinh(s / "g")), (s, m._danh_tinh(s)))]
+        bang(do == ["co", "khong_hop_le", "khong_hop_le", "vang"], f"nhanh khong dir_fd: {do}")
+
+@ca
+def r1695_ket_thuc_som():
+    """B5: không chỗ giữ ⇒ không khoá; prompt, ghim lỗi (hai chế độ, kèm S12), `_phong` lỗi ⇒ bốn khoá `khong_chay`; probe ⇒ không khoá."""
+    m = _tai_launcher_thu()
+    with San() as s:
+        so = _r1695_trong(m, _r1252_kho(s), s / "runs", [PY, "-c", "pass"])[1]
+        bang(not [k for k in so if k.startswith("ket_qua_")], f"khong cho giu ma co khoa: {sorted(so)}")
+
+    def du_khoa(ten, kq, so):
+        bang(isinstance(kq, m.Chan) and so.get("ket_qua_trang_thai") == "khong_chay" and os.path.isabs(str(so.get("ket_qua_tep")))
+             and Path(so["ket_qua_tep"]).parent.name == so.get("short_id") and Path(so["ket_qua_tep"]).name == "ket-qua.json"
+             and so.get("ket_qua_sha256") is None and so.get("ket_qua_byte") is None, f"{ten}: {kq!r} {[so.get(k) for k in _R1695_KHOA]}")
+    with San() as s:   # prompt đổi giữa lúc kiểm và lúc chạy (mẫu t56-r6): MA_PROMPT, bốn khoá vẫn có
+        pf, goc = s / "p.md", m.chay_cac_probe
+        pf.write_text("P", encoding="utf-8")
+        m.chay_cac_probe = lambda *x, **y: (pf.write_text("DOI", encoding="utf-8"), ({}, None))[1]
+        try:
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass"),
+                                  them=("--prompt-file", str(pf), "--expected-prompt-sha256", hashlib.sha256(b"P").hexdigest()))
+        finally:
+            m.chay_cac_probe = goc
+        du_khoa("prompt", kq, so)
+        bang(kq.ma == m.MA_PROMPT, f"prompt doi phai MA_PROMPT: {kq.ma}")
+    for che_do in _R1695_HE(m):
+        with San() as s:
+            dem, cu = [], (m._CO_DIR_FD, m._mo_thu_muc_luot, m._danh_tinh, m._phong)
+            m._CO_DIR_FD, m._phong = cu[0] and che_do == "dir_fd", lambda *x, **y: (dem.append(1), cu[3](*x, **y))[1]
+            m._mo_thu_muc_luot = lambda d: (_ for _ in ()).throw(OSError(24, "tiem loi ghim"))
+            m._danh_tinh = (lambda d: None) if che_do == "du_phong" else cu[2]
+            try:
+                kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass"), chup=True)
+            finally:
+                m._CO_DIR_FD, m._mo_thu_muc_luot, m._danh_tinh, m._phong = cu
+            du_khoa(f"ghim {che_do}", kq, so)
+            bang(kq.ma == m.MA_THAM_SO and not dem and so.get("trang_thai") == "hong" and so.get("ly_do_dung") == "khong ghim duoc thu muc luot cho {KET_QUA_FILE}"
+                 and so.get("ket_thuc_utc") and so.get("snapshot_truoc_sha256"), f"ghim {che_do}: phong={len(dem)} {so.get('trang_thai')} {so.get('ly_do_dung')!r}")
+    with San() as s:   # M05: fd ghim phải đóng NGAY khi lenh_run trả về, kể cả khi người gọi còn giữ ngoại lệ
+        fds, cu = [], (m._phong, m._mo_thu_muc_luot)
+        m._phong, m._mo_thu_muc_luot = lambda *x, **y: (_ for _ in ()).throw(OSError(2, "tiem loi phong")), lambda d: (fds.append(cu[1](d)), fds[-1])[1]
+        try:
+            kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass")); du_khoa("phong", kq, so)   # giữ kq (M07)
+            for f in fds:
+                with contextlib.suppress(OSError):   # đã đóng ⇒ fstat ném OSError; còn mở ⇒ đỏ
+                    bang(not os.fstat(f), f"M05: fd ghim {f} con mo sau khi lenh_run tra ve")
+        finally:
+            m._phong, m._mo_thu_muc_luot = cu
+    with San() as s:
+        kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", [str(s / "khong-ton-tai"), "{KET_QUA_FILE}"], bo_qua_probe=False)
+        bang(isinstance(kq, m.Chan) and so.get("giai_doan") == "probe" and not [k for k in so if k.startswith("ket_qua_")], f"probe: {kq!r} {sorted(so)}")
+
+@ca
+def r1695_chup_workspace():
+    """B6: --chup-workspace + {KET_QUA_FILE}, run-root ngoài workspace ⇒ xong, sach, co (không dùng lại fd của khối chụp)."""
+    m = _tai_launcher_thu()
+    with San() as s:
+        kq, so = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("import sys;open(sys.argv[1],'wb').write(b'ok')"), chup=True)
+        bang(kq == 0 and [so.get("trang_thai"), so.get("snapshot_ket_qua"), so.get("ket_qua_trang_thai"), so.get("ket_qua_sha256")]
+             == ["xong", "sach", "co", hashlib.sha256(b"ok").hexdigest()], f"chup: {kq!r} {so.get('trang_thai')} {so.get('snapshot_ket_qua')}")
+
+
 DOT_BIEN = [
+    # #1695 (đặc tả K4-VERDICT-CO-BAM r4 §8 B1–B6): mỗi đột biến một chốt.
+    ("r1695_thay_mot_lan", ('lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]',
+                            'lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"], 1) for x in lenh_con]'), ["r1695_thay_moi_vi_tri"]),
+    ("r1695_chi_doi_so_dau", ('lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]',
+                              'lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) if i == min(j for j, y in enumerate(lenh_con) if _CHO_GIU_KET_QUA in y) else x for i, x in enumerate(lenh_con)]'), ["r1695_thay_moi_vi_tri"]),
+    ("r1695_duong_dan_tuong_doi", ('ban_ghi.update(ket_qua_tep=str(thu_muc / _TEN_KET_QUA),', 'ban_ghi.update(ket_qua_tep=os.path.relpath(thu_muc / _TEN_KET_QUA),'), ["r1695_thay_moi_vi_tri", "r1695_bam_dung"]),
+    ("r1695_thu_muc_khac", ('ban_ghi.update(ket_qua_tep=str(thu_muc / _TEN_KET_QUA),', 'ban_ghi.update(ket_qua_tep=str(run_root / _TEN_KET_QUA),'), ["r1695_thay_moi_vi_tri"]),
+    ("r1695_doi_ten_tep", ('"{KET_QUA_FILE}", "ket-qua.json"', '"{KET_QUA_FILE}", "ketqua.json"'), ["r1695_thay_moi_vi_tri"]),
+    ("r1695_bam_truoc_cho_cay", [('    ket_thuc = _bay_gio()\n    moc_cho = time.monotonic()\n',
+                                  '    _kq_som = _doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq) if co_kq else {}\n    ket_thuc = _bay_gio()\n    moc_cho = time.monotonic()\n'),
+                                 ('        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))', '        ban_ghi.update(_kq_som)')], ["r1695_bam_dung"]),
+    ("r1695_bam_ten_tep", ('        return kq("co", *_doc_fd_tron(fd))', '        return kq("co", hashlib.sha256(_TEN_KET_QUA.encode()).hexdigest(), st_f.st_size)'), ["r1695_bam_dung"]),
+    ("r1695_dem_ky_tu", ('        n += len(khoi)\n', '        n += len(khoi.decode("utf-8", "replace"))\n'), ["r1695_bam_dung"]),
+    ("r1695_theo_symlink", ('os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)', 'os.O_RDONLY | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)'), ["r1695_phan_loai"], ("posix", "nhanh dir_fd (#1695 M02)")),
+    ("r1695_bo_s_isreg", ('        if not stat.S_ISREG(st_f.st_mode):\n            return kq("khong_hop_le")', '        if False:\n            return kq("khong_hop_le")'), ["r1695_phan_loai"], ("posix", "nhanh Windows chan thu muc o lstat truoc (#1695 M02)")),
+    ("r1695_ton_tai_truoc_symlink", ('                st_l = os.lstat(_TEN_KET_QUA, dir_fd=dfd)', '                st_l = os.stat(_TEN_KET_QUA, dir_fd=dfd)'), ["r1695_phan_loai"], ("posix", "nhanh dir_fd (#1695 M02)")),
+    ("r1695_bo_nonblock", ('os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)', 'os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)'), ["r1695_phan_loai"], ("posix", "FIFO chi POSIX (#1695 M02)")),
+    ("r1695_mo_theo_duong_dan", ('fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)',
+                                 'fd = os.open(str(thu_muc / _TEN_KET_QUA), os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0))'), ["r1695_phan_loai"], ("posix", "nhanh dir_fd (#1695 M02)")),
+    ("r1695_bo_danh_tinh", ('if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:', 'if danh_tinh_truoc is None:'), ["r1695_phan_loai"]),
+    ("r1695_khong_bat_oserror", ('    except OSError:\n        return kq("khong_doc_duoc")', '    except ZeroDivisionError:\n        return kq("khong_doc_duoc")'), ["r1695_phan_loai"]),
+    ("r1695_doi_ma_thoat", ('        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq), ma_thoat=0)'), ["r1695_bam_dung"]),
+    ("r1695_luon_ghi_khoa", ('    co_kq = any(_CHO_GIU_KET_QUA in str(x) for x in a.lenh)', '    co_kq = True'), ["r1695_ket_thuc_som"]),
+    ("r1695_bo_dien_khoa", ('    if co_kq:\n        ban_ghi.update(ket_qua_tep=', '    if False:\n        ban_ghi.update(ket_qua_tep='), ["r1695_ket_thuc_som"]),
+    ("r1695_bo_thoat_ghim", ('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'), ["r1695_ket_thuc_som"]),
+    ("r1695_ghim_loi_dir_fd_none", [('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'),
+                                    ('        if dfd is not None:\n            try:\n                fd = os.open(_TEN_KET_QUA', '        if dfd is not None or _CO_DIR_FD:\n            try:\n                fd = os.open(_TEN_KET_QUA')], ["r1695_ket_thuc_som"]),
+    ("r1695_bo_dong_fd_phong", ('        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH', '        if False:   # #1695 M05: đóng TƯỜNG MINH'), ["r1695_ket_thuc_som"], ("posix", "khong dir_fd thi dfd_kq luon None (#1695 M06)")),
+    ("r1695_doi_ly_do_ghim", ('ly_do_dung="khong ghim duoc thu muc luot cho {KET_QUA_FILE}",', 'ly_do_dung="ghim loi",'), ["r1695_ket_thuc_som"]),
+    ("r1695_ghim_bo_moc_chup", ('                           ket_thuc_utc=_bay_gio().isoformat(),\n                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim',
+                                '                           **_khoa_chup_som(ban_ghi["chup_workspace"], None))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim'), ["r1695_ket_thuc_som"]),
+    ("r1695_dung_lai_fd_chup", ('        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_luot if dfd_luot is not None else dfd_kq, danh_tinh_kq))'), ["r1695_chup_workspace"], ("posix", "khong dir_fd thi ca hai fd deu None (#1695 M02)")),
+    ("r1695_tep_trong_workspace", ('ban_ghi.update(ket_qua_tep=str(thu_muc / _TEN_KET_QUA),', 'ban_ghi.update(ket_qua_tep=str(Path(kq["workspace"]) / _TEN_KET_QUA),'), ["r1695_chup_workspace"]),
     # #1774: mỗi chốt một đột biến (đặc tả §8).
     ("r1774_bo_chot", ('    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env', '    if False and "ANTHROPIC_BASE_URL" in env'),
      ["r1774_chan_base_url_sai_dang"]),

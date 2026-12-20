@@ -3924,22 +3924,44 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         return spec
 
     def k4():
+        # #1695 K4-VERDICT-CO-BAM r4 (3a): hiện diện xét bằng `is not None` — chuỗi rỗng là cờ CÓ khai, không được nuốt thành vắng.
+        co = {x: getattr(a, x, None) is not None for x in ("offline_run_json", "offline_stdout", "offline_ket_qua")}
+        v = sha_v = None
+        id_sai = []
+        if co["offline_ket_qua"]:
+            v, sha_v = _doc_json(a.offline_ket_qua, RC_GATE)   # (3b) ĐÚNG MỘT LẦN: đối tượng và sha256 trên cùng mảng byte
+            _vl_noi_tai(v)  # bản ghi không hợp lệ ⇒ ValueError ⇒ K4 KHÔNG ĐO ĐƯỢC; (3c) gom P3 TRƯỚC mọi kết luận đỏ của đường khác
+            for f in v["findings"]:
+                if f["muc"] == "P3":
+                    if re.fullmatch(r"[A-Za-z0-9_.-]+", f["id"]):
+                        p3.append(("offline", f["id"]))
+                    else:
+                        id_sai.append(f["id"])
         if a.human_audit_comment:
             if spec is None:
                 raise ValueError("K4 human cần K1 hợp lệ")
             _human_merge(a, root, lease, spec, p3)
-        if not (a.offline_run_json or a.offline_stdout):
+        if not any(co.values()):
             if a.human_audit_comment:
                 return
             raise ValueError("thiếu review model hoặc human độc lập")
-        if not (a.offline_run_json and a.offline_stdout):
-            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout")
+        if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):
+            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout (hoặc --offline-run-json/--offline-ket-qua)")
         r = _doc_json(a.offline_run_json, RC_GATE)[0]
-        out = Path(a.offline_stdout).read_bytes()
-        dong = [x for x in out.decode("utf-8").splitlines() if x.strip()]
-        if not (isinstance(r, dict) and r.get("head") == h and r.get("trang_thai") == "xong" and type(r.get("ma_thoat")) is int and r["ma_thoat"] == 0
-                and r.get("stdout_sha256") == hashlib.sha256(out).hexdigest() and dong and dong[-1].strip() == "KET_LUAN: approve"):
-            _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat/stdout_sha256 hoặc dòng KET_LUAN)")
+        if not (isinstance(r, dict) and r.get("head") == h and r.get("trang_thai") == "xong" and type(r.get("ma_thoat")) is int and r["ma_thoat"] == 0):
+            _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat)")
+        if co["offline_stdout"]:
+            out = Path(a.offline_stdout).read_bytes()
+            dong = [x for x in out.decode("utf-8").splitlines() if x.strip()]
+            if not (dong and dong[-1].strip() == "KET_LUAN: approve" and r.get("stdout_sha256") == hashlib.sha256(out).hexdigest()):
+                _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat/stdout_sha256 hoặc dòng KET_LUAN)")
+        if co["offline_ket_qua"]:
+            if id_sai:
+                _die(RC_GATE, f"verdict_lop.v1: id finding P3 sai mẫu [A-Za-z0-9_.-]+: {id_sai!r}")
+            if not (r.get("ket_qua_trang_thai") == "co" and r.get("ket_qua_sha256") == sha_v):
+                _die(RC_GATE, "--offline-ket-qua không khớp run.json (ket_qua_trang_thai phải là co, ket_qua_sha256 phải bằng sha256 tệp)")
+            if not (v.get("packet_id") == lease.get("packet_id") and v.get("doi_tuong") == h and v.get("ket_luan") == "approve"):
+                _die(RC_GATE, "verdict_lop.v1 chưa approve đúng packet/head (packet_id, doi_tuong, ket_luan)")
 
     def k5():
         mo = {f"{k}:{i}" for k, i in p3} | set(a.p3_offline or [])
@@ -4052,6 +4074,8 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         print(x, file=sys.stderr)
     if "K3" in dung and "K5" in dat:
         print("  MIỄN-HỆ-QUẢ  K5: P3 connector không có vì K3 miễn", file=sys.stderr)
+    if "K4" in dung and "K5" in dat and (getattr(a, "offline_ket_qua", None) is not None or a.human_audit_comment is not None):
+        print("  MIỄN-HỆ-QUẢ  K5: P3 từ K4 không chắc đầy đủ vì K4 miễn", file=sys.stderr)   # #1695 (3g)
     if "K0" in dung:
         print(f"  CẢNH BÁO  K0 miễn: chưa xác minh GitHub sẽ merge đúng {h}", file=sys.stderr)
     if thieu:
@@ -7940,6 +7964,8 @@ def build_parser() -> argparse.ArgumentParser:
     q = sub.add_parser("kiem-merge", help="#1106 ADR-0060: đủ điều kiện bỏ draft/merge trên head H? (K0–K7, không state)")
     for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--offline-run-json", "--offline-stdout"):
         q.add_argument(x, required=x not in ("--root", "--offline-run-json", "--offline-stdout"), default="." if x == "--root" else None)
+    q.add_argument("--offline-ket-qua", default=None,
+                   help="#1695: tệp verdict_lop.v1 mà launcher đã băm vào run.json (ket_qua_sha256); thay được --offline-stdout")
     for x in ("--human-audit-comment", "--human-transition-comment", "--human-remote-run"):
         q.add_argument(x, help="ADR-0063: raw API owner audit/transition comment hoặc run readback")
     q.add_argument("--pr", type=int, required=True)

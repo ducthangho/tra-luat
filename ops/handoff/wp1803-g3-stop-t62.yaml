@@ -1,0 +1,69 @@
+schema_version: 1
+packet_id: wp1803
+generation: 3
+spec_hash: c1584f515235f6219fd2b5a1e032521ab6b320dc99a9ef10cc746594de60f399
+provider: codex
+model_family: openai
+execution_surface: codex_service
+transport: machine
+role: executor
+session_id: wp1803-g3-stop-t62-20261220T105549Z
+base_sha: deda408bd3a2056063ca2eacb62d7a9d11852971
+head_sha: b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32
+status: blocked
+summary: >-
+  Chủ kho giữ yêu cầu 20/20 và không miễn hai lượt t62 đỏ. Áp dụng PROTOCOL §12
+  vì cùng lỗi nội dung ở hai đợt nghiệm thu F trên hai SHA. Đây là kết luận
+  điều phối từ bằng chứng, không phải trạng thái máy do record-review trả về.
+  Chưa kết luận hai lần lỗi có cùng nguyên nhân bên trong. Không mở attempt mới.
+changed_paths:
+  - .claude/dev/launcher.py
+  - .claude/dev/launcher_test.py
+tests:
+  - name: t62-F-g2
+    status: failed
+    evidence: >-
+      bc4857551fbe6052324668790e0a1932ee33fe08 ops/m3/wp1803-g2-ef610814/out
+      trên ef610814824aa5e574755b7fe6b3eeb2964da6fb. 20/20 lỗi, rc=1.
+      Lượt F cuối xong 07:17:01Z trước hạn rút về 07:57:29Z ngày 20-12-2026.
+  - name: t62-F-g3
+    status: failed
+    evidence: >-
+      7efe77e9b6ba8b607205491ac36863770ec94e99 ops/m3/wp1803-g3-b2578ef0/out
+      trên b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32. 18/20 qua, F-t62-08.log
+      và F-t62-17.log rc=1. Cả hai đợt dùng Python hệ thống trên DESKTOP-T9R33P2,
+      python -B -u .claude/dev/launcher_test.py --lap-ca t62_qua_han_ma_khong_giet_het_cay_phai_tra_125 --lan 1 --nhat-ky <journal>.
+      Đã kiểm SHA-256 của 40 log theo SHA256SUMS và out/run.jsonl. Mỗi đợt tính một lần.
+      Fingerprint dưới đây do Dispatcher tính bằng SHA-256 dòng bắt đầu bằng hai dấu cách rồi HONG t62_,
+      giữ cả hai dấu cách và bỏ CR/LF. Không dùng PID hoặc thời gian. Đây là cách ghi lại
+      chữ ký quan sát được, không phải công thức bắt buộc của kho.
+  - name: git-diff-check
+    status: passed
+    evidence: git diff --check deda408b HEAD rc=0, git diff --numstat có đúng hai tệp, +441/-39.
+  - name: F-new-run-json
+    status: not_run
+    evidence: Dừng theo §12 trước khi lấy khóa máy. Hồ sơ g3 không lưu run.json của hai lần đỏ.
+test_selection:
+  gate_tier: T0
+  selector_policy_sha: 119bb69bdd89f30ad730d882351a0cddcdccc3a4
+  tested_sha: b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32
+  selected_groups: [t62-F-g2, t62-F-g3]
+  full_fallback_reason: null
+remaining_work:
+  - Điều phối lại theo §12 trước khi đo tiếp. Không hồi sinh g3 hoặc đặt lại các bộ đếm.
+  - Khi có quyền và ngân sách, lưu run.json từng lượt trước khi fixture dọn. Phân biệt lý do 125 rồi mới xét vá.
+  - Giữ 20/20 từng môi trường. Chưa chạy ma/5, CI hoặc merge.
+next_role: human
+manual_next_action: >-
+  Xét đường tiếp tục theo §12. Lease cce24938241e32a51de8ab10f0a68f2e3b114474 còn hạn khi kiểm,
+  packet_attempt 3, chưa xác nhận được attempts_used từ state máy. Có 4/5 verdict mã theo ADR-0069.
+  Không có finding ID mã lặp trong các verdict âm. Không có căn cứ tự mở attempt thứ tư.
+copyable_prompt: >-
+  Dispatcher kiểm tra hồ sơ blocked wp1803 độc lập r3/g3 trên b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32.
+  Giữ B deda408bd3a2056063ca2eacb62d7a9d11852971, hai tệp trong write set và ngưỡng 20/20.
+  Đề xuất đường điều phối hợp lệ theo §12 và ADR-0069, không đặt lại lịch sử,
+  không miễn cổng, không push agent, không merge.
+failure:
+  fingerprint: 8a5e9b3660429c057755280afe45d8ccac4a5b27d2b0e02ecbfe392e1e4fe01c
+  category: content
+successors: []

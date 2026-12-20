@@ -74,3 +74,8 @@ nang_tran_review_3:
   can_cu: luot 7 REQUEST_CHANGES 1 P1 (BEHAVIOR_CHANGE_NEWLINES) ma executor do duoc la sai; can reviewer xac nhan dong
   tran_cu: review_calls_limit 7
   tran_moi: review_calls_limit 10
+nang_tran_kich_thuoc_2:
+  ai_nang: chu kho (tra loi "Nang tran len 1000 dong" trong phien session_015Gtxrcf3umP9p6Gtbm8ooN, 2026-12-20T03:34:34Z)
+  can_cu: ban va Windows + P2 luot 8 day diff len 907-911 dong (do git diff --shortstat a47f405 -- .claude docs); sau rut gon docstring con 892
+  tran_cu: 6 tep / 900 dong them
+  tran_moi: 6 tep / 1000 dong them

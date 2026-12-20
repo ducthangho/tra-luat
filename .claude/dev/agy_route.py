@@ -1,30 +1,15 @@
 #!/usr/bin/env python3
 """agy hai chế độ: subscription (đăng nhập Google) trước, API key (GEMINI_API_KEY) sau — packet #1802, spec r8.
 
-Hai lệnh con:
-  order [sub,api|api,sub|sub|api] [--reset] [--json]   xem / đặt / xoá thứ tự (tệp RIÊNG ~/.tra_luat_agy.json)
+  order [sub,api|api,sub|sub|api] [--reset] [--json]   thứ tự ở tệp RIÊNG ~/.tra_luat_agy.json (TL_AGY_ORDER_FILE)
   exec [--thu-tu …] -- <đối số agy …>                   chạy agy theo thứ tự hiệu lực
 
-Thứ tự hiệu lực (D1): cờ --thu-tu > tệp `TL_AGY_ORDER_FILE` (mặc định ~/.tra_luat_agy.json, khoá `thu_tu`) >
-biến `TL_AGY_ORDER` > mặc định `sub,api`. Tệp hỏng ⇒ rc 2, KHÔNG lùi im lặng (lùi im lặng là đổi đường tính
-tiền sau lưng người dùng). Tệp này KHÔNG dùng chung `~/.tra_luat_llm.json` của `tl llm-order` (spec mục 16:
-`llm-order` ghi đè/xoá cả tệp ấy).
-
-Chuyển đường CHỈ trước khi agy chạy (D2, D3):
-  1. `agy models` (không khoá, không --settings, stdin đóng) rc≠0 ⇒ chưa đăng nhập / settings ép khoá ⇒ bỏ `sub`.
-     Gọi `models` TRƯỚC `/usage` vì `/usage` TREO chờ OAuth khi chưa đăng nhập (spec mục 17, đo 20-12-2026).
-  2. `agy -p /usage --output-format json` (0 token, trần `TL_AGY_USAGE_TIMEOUT` giây, mặc định 30): bucket nào
-     của nhóm áp dụng có `remaining_fraction <= san` ⇒ bỏ `sub`. `san` từ `TL_AGY_SUB_SAN` > khoá `agy_sub_san`
-     trong tệp > 0. `/usage` hỏng/treo ⇒ `han_muc=KHONG_DO_DUOC` và VẪN chạy `sub` (D5).
-Lượt agy đã khởi chạy: con rc 0 ⇒ 0; con rc≠0 vì BẤT KỲ lý do gì ⇒ rc 4, không chuyển đường, in lệnh chạy lại
-bằng `--thu-tu api`. Cố ý KHÔNG đọc chữ trong đầu ra để đoán "hết hạn mức" (bài học #1503).
-
-Khoá (D6): cả hai đường gỡ GEMINI_API_KEY, GOOGLE_API_KEY, TL_GEMINI_API_KEY khỏi env con. `api` đặt ĐÚNG MỘT
-biến GEMINI_API_KEY = TL_GEMINI_API_KEY của cha, không có thì chạy qua `tl agent-creds-exec --gemini -- agy …`.
-Không ghi khoá ra tệp, không in giá trị.
-
-Mã thoát: 0 con chạy xong · 2 cú pháp/cấu hình sai · 3 không đường nào dùng được trước khi chạy · 4 con đã chạy
-mà rc≠0 · 127 không tìm thấy agy.
+Thứ tự (D1): --thu-tu > tệp > TL_AGY_ORDER > `sub,api`; tệp hỏng ⇒ rc 2. Chỉ chuyển đường TRƯỚC khi chạy (D2, D3):
+`agy models` rc≠0 (gọi TRƯỚC `/usage` vì `/usage` treo chờ OAuth khi chưa đăng nhập), hoặc `/usage` cho thấy bucket
+≤ TL_AGY_SUB_SAN; `/usage` hỏng ⇒ vẫn `sub`. Lượt đã chạy mà rc≠0 ⇒ rc 4, không chuyển đường (không đoán từ chữ).
+Khoá (D6): gỡ GEMINI_API_KEY/GOOGLE_API_KEY/TL_GEMINI_API_KEY; `api` đặt đúng một GEMINI_API_KEY từ TL_GEMINI_API_KEY,
+không có thì qua `tl agent-creds-exec --gemini`. Không in giá trị. Hướng dẫn đầy đủ: docs/GOI_AGENT_DA_NEN.md.
+Mã thoát: 0 xong · 2 cú pháp/cấu hình · 3 không đường nào dùng được · 4 agy đã chạy mà rc≠0 · 127 không thấy agy.
 """
 import argparse
 import json
@@ -153,8 +138,7 @@ def dung_env(goc, duong):
 
 
 def _giet_cay(proc):
-    """Giết cả cây tiến trình (Windows: `.cmd`/agy có thể sinh tiến trình cháu). Best-effort; không ném.
-    `proc.kill()` ở khối RIÊNG: `taskkill` hỏng (thiếu, quá hạn) không được làm mất bước giết trực tiếp (review lượt 8)."""
+    """Giết cả cây (Windows: taskkill /T). Không ném. `proc.kill()` khối RIÊNG để taskkill hỏng không làm mất nó."""
     if os.name == "nt":
         try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL,
@@ -168,11 +152,8 @@ def _giet_cay(proc):
 
 
 def _chay(lenh, env, timeout):
-    """(rc, stdout) — rc None khi quá trần hoặc không chạy được. stdin luôn đóng.
-
-    Đầu ra ghi vào TỆP TẠM, không qua ống: trên Windows, giết tiến trình con (`cmd.exe` của `.cmd`) không giết
-    tiến trình cháu, và cháu còn giữ ống thì `communicate()` chờ EOF mãi — trần thời gian mất tác dụng (đo trên
-    ASUS-LAPTOP 20-12-2026, ca `ragy_usage_treo_sau_dang_nhap` treo 40 s). Với tệp thì không có gì để chờ."""
+    """(rc, stdout); rc None khi quá trần/không chạy được. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe` không
+    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026)."""
     with tempfile.TemporaryFile() as ra:
         try:
             proc = subprocess.Popen(lenh, env=env, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)

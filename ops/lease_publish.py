@@ -2968,7 +2968,7 @@ def _fx1776_P(ghim, nhan):
     (`os.access`: thiếu quyền duyệt thì upload-pack coi P không phải kho và rẽ sang `<P>.git`); `refs` đúng ghim;
     SHA-256 byte `config` đúng ghim — P luôn là git dir hợp lệ, không `.git`, không alternates, nên `enter_repo` của
     upload-pack dừng ngay ở P; (c) ref lá dưới `refs/heads` đúng một OID 40 hex khác 0 + LF; `packed-refs` rỗng hoặc
-    kết thúc LF, header chỉ ở dòng đầu, không trùng tên head, OID khác 0, `^` chỉ sau ref ngoài heads; lá thắng
+    kết thúc LF, header chỉ ở dòng đầu, không trùng tên head, OID khác 0 (cả dòng `^`), `^` chỉ sau ref ngoài heads; lá thắng
     packed; (d) `HEAD` đúng `ref: refs/heads/<X>` + LF và X là head vật lý (KHÔNG so X với default ghim ở đây).
     Trả (tập bố trí, "refs/heads/<X>", ảnh heads dạng tuple đã sắp); lệch, thiếu hay không quét được ⇒ `Chan` 12."""
     import stat
@@ -3020,6 +3020,7 @@ def _fx1776_P(ghim, nhan):
             k = re.fullmatch(rb"([0-9a-f]{40}) (refs/[^\s]+)|\^([0-9a-f]{40})|(# [^\r]*)", dong)
             if (not k or (k.group(4) is not None and i) or (k.group(3) is not None
                     and (sau_ref is None or sau_ref.startswith(b"refs/heads/"))) or k.group(1) == b"0" * 40
+                    or k.group(3) == b"0" * 40      # OID 0 ở dòng `^` (peel) cũng là packed-refs hỏng
                     or (k.group(2) is not None and k.group(2).decode("utf-8") in anh)):
                 raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: packed-refs của P ở {nhan} hỏng, trùng, OID 0 hay head có "
                                               "dòng ^ (loại vật lý)")
@@ -3046,9 +3047,9 @@ def _fx1776_phuc_vu(ghim, thu_muc_trace, nhan):
     """A3-2b′ (wp1800) bước 3: bằng chứng do CHÍNH tiến trình phục vụ ghi (trace2) phải chỉ đúng P đã ghim.
 
     Không có trace setup (discovery không mở kho cục bộ nào); trong `<nhan>.ev.json` ĐÚNG hai sự kiện `start`: gốc
-    và ĐÚNG một con có `sid` lồng trực tiếp dưới `sid` gốc, mang ĐÚNG một sự kiện `cmd_name` tên `upload-pack`,
+    và ĐÚNG một con có `sid` = `<sid gốc>/<đuôi>` (gốc, đuôi KHÁC RỖNG), mang ĐÚNG một `cmd_name` tên `upload-pack`,
     `argv` hai phần tử với `ntpath.basename(argv[0]).casefold()` là `git-upload-pack` hoặc `git-upload-pack.exe`;
-    `argv[1]` không kết thúc bằng dấu phân cách và `os.lstat(argv[1])` cùng (dev, inode) với `dinh_danh_P.goc` — KHÔNG
+    `argv[1]` không kết thúc bằng dấu phân cách hay `.`/`..` và `os.lstat(argv[1])` cùng (dev, inode) ghim của P — KHÔNG
     so chuỗi. Sai ⇒ `Chan` 12. Đây là vế ĐỐI CHIẾU: `argv[1]` không lộ lối rẽ của `enter_repo`, chứng minh "chỉ mở P"
     dựa trên bước 1(b). Mức bằng chứng: Git tự ghi; PID và quan sát tầng hệ điều hành thuộc A3-2c (E3-3)."""
     import ntpath
@@ -3061,11 +3062,12 @@ def _fx1776_phuc_vu(ghim, thu_muc_trace, nhan):
         con = bd[1:] if bd else []
         ten_lenh = [x["name"] for x in su if x["event"] == "cmd_name" and con and x["sid"] == con[0]["sid"]]
         if (len(con) != 1 or con[0]["sid"].rpartition("/")[0] != bd[0]["sid"] or ten_lenh != ["upload-pack"]
+                or not bd[0]["sid"] or not con[0]["sid"].rpartition("/")[2]     # sid gốc hay đuôi riêng của con RỖNG
                 or len(con[0]["argv"]) != 2
                 or ntpath.basename(con[0]["argv"][0]).casefold() not in ("git-upload-pack", "git-upload-pack.exe")):
             raise ValueError("không đúng một tiến trình upload-pack con của lượt")
-        if con[0]["argv"][1].endswith(("/", "\\")):
-            raise ValueError("argv[1] kết thúc bằng dấu phân cách — lstat sẽ đi theo liên kết")
+        if con[0]["argv"][1].endswith(("/", "\\")) or ntpath.basename(con[0]["argv"][1]) in (".", ".."):
+            raise ValueError("argv[1] kết thúc bằng dấu phân cách hay thành phần `.`/`..` — lstat sẽ đi theo liên kết")
         tt = os.lstat(con[0]["argv"][1])
         if (tt.st_dev, tt.st_ino) != tuple(ghim["dinh_danh_P"]["goc"]):
             raise ValueError("upload-pack phục vụ thư mục khác P đã ghim")

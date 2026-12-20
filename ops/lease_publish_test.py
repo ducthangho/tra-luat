@@ -17263,9 +17263,10 @@ def _fx1800_cap_head(k):
     _fx_g(k.P, "symbolic-ref", "refs/fixture/trung-gian", "refs/heads/master")
     thang = _fx1800_dc(k).stdout
     _fx_g(k.P, "symbolic-ref", "HEAD", "refs/fixture/trung-gian")
-    bang(f"{k.o}\trefs/heads/master" in thang == _fx1800_dc(k).stdout,
-         "đối chứng ngoài lượt B14: advertisement của cặp HEAD thẳng / chuỗi phải giống từng byte")
+    bang("ref: refs/heads/master\tHEAD\n" in thang and f"{k.o}\trefs/heads/master" in thang == _fx1800_dc(k).stdout,
+         "đối chứng ngoài lượt B14: advertisement của cặp HEAD thẳng / chuỗi phải giống từng byte, default là master")
     _fx_g(k.P, "symbolic-ref", "HEAD", "refs/heads/master")
+    bang((k.P / "HEAD").read_bytes() == b"ref: refs/heads/master\n", "B14: trước lượt đo, HEAD vật lý của P phải về cạnh THẲNG")
 
 
 def _fx1800_canh_chuoi(k, p):
@@ -17301,6 +17302,16 @@ def _fx1800_P2(k):
     k.g["duong"]["gitdir_P"] = str(P2)
 
 
+def _fx1800_xoa(cay):
+    """Xoá cây CÓ mục chỉ đọc (object rời 0444, thư mục đã đổi quyền). Windows từ chối `os.unlink`/`os.rmdir` trên mục
+    mang thuộc tính chỉ đọc (WinError 5) nên `shutil.rmtree` trần ném lên: mục nào vấp thì HẠ QUYỀN rồi xoá lại."""
+    import shutil
+    def ha_quyen(ham, duong, _loi):
+        os.chmod(duong, 0o700)
+        ham(duong)
+    shutil.rmtree(cay, **{"onexc" if sys.version_info >= (3, 12) else "onerror": ha_quyen})
+
+
 def _fx1800_alternates(k):
     """B26: `P/objects/info/alternates` trỏ `D/objects`. Đối chứng ngoài lượt: head tạm của P trỏ một TAG chỉ có object
     ở D — advertisement chỉ peel được (`^{}`) khi alternates có hiệu lực; head tạm được gỡ TRƯỚC lượt đo."""
@@ -17309,7 +17320,7 @@ def _fx1800_alternates(k):
     _fx_g(k.D, "update-ref", "-d", "refs/tags/dau")
     (k.P / "refs/heads/dau-D").write_bytes(the.encode() + b"\n")
     truoc = peel in _fx1800_dc(k).stdout
-    (k.P / "objects/info/alternates").write_bytes(str(k.D / "objects").encode("utf-8") + b"\n")
+    (k.P / "objects/info/alternates").write_bytes((k.D / "objects").as_posix().encode("utf-8") + b"\n")
     bang(not truoc and peel in _fx1800_dc(k).stdout, "đối chứng ngoài lượt B26: alternates phải cho P đọc object của D")
     (k.P / "refs/heads/dau-D").unlink()
 
@@ -17324,7 +17335,7 @@ def _fx1800_anh_em(k, kieu):
     if kieu == "chuỗi":
         _fx1800_chuoi(k.D)
     shutil.copytree(k.D, re_toi)
-    shutil.rmtree(k.P / "objects")
+    _fx1800_xoa(k.P / "objects")
     (k.P / "objects").mkdir()
     khong = _fx1800_dau(k, re_toi)
     (k.P / "objects").rmdir()
@@ -17351,7 +17362,7 @@ def _fx1800_quyen(k, vi_tri, che_do, rong=False, chuoi=False):
         _fx1800_chuoi(k.D)
     shutil.copytree(k.D, anh_em)
     for x in (list((k.P / vi_tri).iterdir()) if rong else []):
-        shutil.rmtree(x)
+        _fx1800_xoa(x)
     k.khoa.append(k.P / vi_tri)
     os.chmod(k.P / vi_tri, che_do)
     return _fx1800_dau(k, anh_em)
@@ -17404,6 +17415,10 @@ def _fx1800_bang_kb():
     noi = lambda k, ten, b: (k.P / ten).write_bytes((k.P / ten).read_bytes() + b if type(b) is bytes else b(k))
     lk = lambda dich, ten, kieu: (lambda k: _fx80_lk(dich(k), k.s / ten, kieu))
     quyen = lambda *a_: (lambda k: bang(_fx1800_quyen(k, *a_), f"đối chứng ngoài lượt B32 {a_[0]}: ref đánh dấu của D phải hiện ra"))
+    # Windows: Win32 rút gọn `..` THEO TỪ VỰNG trước khi đi qua liên kết (GetFullPathNameW) và thư mục chạy có thể không
+    # được resolve ⇒ B22 dùng `lk → cha` với `lk\deep\..\sach` (rút gọn xong VẪN qua `lk`), B23 đặt liên kết NGAY TRONG kho
+    # bẫy (cha từ vựng lẫn cha thật đều là kho bẫy). POSIX giữ nguyên hình học RT1, RT3c của đặc tả.
+    win = sys.platform == "win32"
     kb = {"SACH ca sạch": {"mong": _fx1800_dat}, **{b: _fx1800_bay_env(b) for b in ("B1", "B2", "B3", "B4")},
           "B5 thư mục sạch là kho thường": {"bay": lambda k: (_fx1800_kho_bay(k, k.s / "sach"), _fx1800_cwd_D(k, k.s / "sach")),
                                             "mong": _fx1800_chan1(a)},
@@ -17417,7 +17432,7 @@ def _fx1800_bang_kb():
           "B9 P là liên kết tới D": {"bay": lambda k: (k.P.rename(k.s / "P_cu"), _fx80_lk(k.D, k.P, "tm"), bang(
               _fx1800_dau(k, k.D), "đối chứng ngoài lượt B9: dấu của D phải hiện ra qua đường của P")), "mong": _fx1800_chan1(a0)},
           "B10 P/refs/heads liên kết tới D/refs/heads": {"bay": lambda k: (
-              shutil.rmtree(k.P / "refs/heads"), _fx80_lk(k.D / "refs/heads", k.P / "refs/heads", "junction"), bang(
+              _fx1800_xoa(k.P / "refs/heads"), _fx80_lk(k.D / "refs/heads", k.P / "refs/heads", "junction"), bang(
                   _fx1800_dau(k, k.D), "đối chứng ngoài lượt B10: dấu của D phải hiện ra qua đường của P")),
               "mong": _fx1800_chan1(ds.format("refs/heads"))},
           **{f"B11 tệp {x}": {"bay": lambda k, x=x: (k.P / x).write_bytes(str(k.D).encode("utf-8") + b"\n"),
@@ -17450,11 +17465,11 @@ def _fx1800_bang_kb():
                                            "mong": _fx1800_chan("thiếu tracking refs/remotes/origin/master")},
           "B22 thư mục sạch qua lk/..": {"bay": lambda k: (
               _fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/deep").mkdir(), (k.s / "cha/sach").mkdir(),
-              _fx80_lk(k.s / "cha/deep", k.s / "lk", "tm"), _fx1800_cwd_D(k, os.path.join(str(k.s), "lk", "..", "sach"))),
-              "mong": _fx1800_chan1(a0)},
-          "B23 thư mục sạch là liên kết kèm dấu phân cách cuối, đích trong kho bẫy": {"bay": lambda k: (
-              _fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/rong").mkdir(), _fx80_lk(k.s / "cha/rong", k.s / "lk_sach", "tm"),
-              _fx1800_cwd_D(k, str(k.s / "lk_sach") + os.sep)), "mong": _fx1800_chan1(a0)},
+              _fx80_lk(k.s / ("cha" if win else "cha/deep"), k.s / "lk", "tm"),
+              _fx1800_cwd_D(k, os.path.join(str(k.s), "lk", *(["deep"] if win else []), "..", "sach"))), "mong": _fx1800_chan1(a0)},
+          "B23 thư mục sạch là liên kết kèm dấu phân cách cuối, đích trong kho bẫy": {"bay": lambda k, lk_sach="cha/lk_sach" if win else "lk_sach": (
+              _fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/rong").mkdir(), _fx80_lk(k.s / "cha/rong", k.s / lk_sach, "tm"),
+              _fx1800_cwd_D(k, str(k.s / lk_sach) + os.sep)), "mong": _fx1800_chan1(a0)},
           "B23 thư mục sạch là liên kết kèm dấu phân cách cuối, đích rỗng": {"bay": lambda k: (
               (k.s / "rong").mkdir(), _fx80_lk(k.s / "rong", k.s / "lk_sach", "tm"),
               k.g["duong"].update(thu_muc_sach=str(k.s / "lk_sach") + os.sep)), "mong": _fx1800_chan1(a0)},
@@ -17463,10 +17478,13 @@ def _fx1800_bang_kb():
               _fx1800_cwd_D(k, k.s / f"a{os.pathsep}b/sach", k.s / f"a{os.pathsep}b")), "mong": _fx1800_chan1(a0)},
           "B25 gitdir_P là liên kết tới P kèm dấu phân cách cuối": {"bay": lambda k: (
               _fx80_lk(k.P, k.s / "lkP", "tm"), k.g["duong"].update(gitdir_P=str(k.s / "lkP") + os.sep)), "mong": _fx1800_chan1(a0)},
+          "B25 gitdir_P đi qua liên kết ở thành phần cha": {"bay": lambda k: (
+              _fx80_lk(k.s, k.s / "cha_lk", "tm"), k.g["duong"].update(gitdir_P=str(k.s / "cha_lk" / k.P.name))), "mong": _fx1800_chan1(a0)},
           "B26 alternates trỏ D/objects": {"bay": _fx1800_alternates, "mong": _fx1800_chan1(ds.format("objects/info/alternates"))},
           **{f"B27 packed-refs {ten}": {"bay": lambda k, b=b: noi(k, "packed-refs", b), "mong": _fx1800_chan1(packed)} for ten, b in (
               ("một dòng không LF", lambda k: b"GARBAGE"), ("trùng head", lambda k: (k.P / "packed-refs").read_bytes() + f"{k.o} refs/heads/master\n".encode()),
               ("OID 0", lambda k: (k.P / "packed-refs").read_bytes() + b"0" * 40 + b" refs/heads/z\n"),
+              ("dòng ^ OID 0 sau tag", lambda k: (k.P / "packed-refs").read_bytes() + f"{k.o} refs/tags/v1\n^{'0' * 40}\n".encode()),
               ("header CRLF", lambda k: (k.P / "packed-refs").read_bytes().replace(b"\n", b"\r\n", 1)))},
           "B27 packed-refs là thư mục": {"bay": lambda k: (
               (k.P / "refs/heads/master").write_bytes(k.o.encode() + b"\n"), (k.P / "packed-refs").unlink(), (k.P / "packed-refs").mkdir()),
@@ -17503,9 +17521,13 @@ def _fx1800_bang_kb():
                               "mong": _fx1800_chan(sai_con, ())},
           "S5 nhân đôi start con": {"viec": _fx1800_ev(lambda k, d: [d, d] if con(d) else [d]),
                                     "mong": _fx1800_chan(sai_con, ("P", "P"))},
-          "S6 sid con không lồng dưới gốc": {"viec": _fx1800_ev(lambda k, d: [
-              dict(d, sid="X/" + d["sid"].rpartition("/")[2]) if "/" in d.get("sid", "") else d]),
-              "mong": _fx1800_chan(sai_con)},
+          **{f"S6 {ten}": {"viec": _fx1800_ev(lambda k, d, f=f: [dict(d, sid=f(d["sid"], "/" in d["sid"]))]),
+                           "mong": _fx1800_chan(sai_con, mo)} for ten, f, mo in (     # f(sid, là bản ghi của CON) → sid mới
+              ("sid con không lồng dưới gốc", lambda x, con_: "X/" + x.rpartition("/")[2] if con_ else x, ("P",)),
+              ("sid con không có /", lambda x, con_: "con" if con_ else x, ()),
+              ("sid gốc rỗng, sid con không có /", lambda x, con_: "con" if con_ else "", ()),
+              ("sid gốc rỗng, sid con /con", lambda x, con_: "/con" if con_ else "", ("P",)),
+              ("sid con đuôi rỗng", lambda x, con_: x.rpartition("/")[0] + "/" if con_ else x, ("P",)))},
           "S7 cmd_name khác": {"viec": _fx1800_ev(lambda k, d: [dict(d, name="receive-pack") if con(d, "cmd_name") else d]),
                                "mong": _fx1800_chan(sai_con)},
           "S7 cmd_name thiếu": {"viec": _fx1800_ev(lambda k, d: [] if con(d, "cmd_name") else [d]),
@@ -17523,9 +17545,10 @@ def _fx1800_bang_kb():
               bang("ref: refs/heads/phu\tHEAD\n" in p.stdout, f"S11b: advertisement thật phải khai default phu: {p.stdout!r}"),
               setattr(p, "stdout", p.stdout.replace("ref: refs/heads/phu\tHEAD\n", "ref: refs/heads/master\tHEAD\n"))),
               "mong": _fx1800_chan("đối chiếu ba nguồn P ở N.bare lệch")},
-          "S12 argv[1] là liên kết tới P kèm dấu phân cách cuối": {
-              "bay": lk(lambda k: k.P, "lkP", "tm"), "viec": _fx1800_argv(1, lambda k: str(k.s / "lkP") + "/"),
-              "mong": _fx1800_chan(pv.format("argv[1] kết thúc bằng dấu phân cách"))},
+          **{f"S12 argv[1] là liên kết tới P kèm {ten}": {     # ba dạng đều khiến `os.lstat` POSIX đi THEO liên kết cuối
+              "bay": lk(lambda k: k.P, "lkP", "tm"), "viec": _fx1800_argv(1, lambda k, duoi=duoi: str(k.s / "lkP") + duoi),
+              "mong": _fx1800_chan(pv.format("argv[1] kết thúc bằng dấu phân cách"))}
+             for ten, duoi in (("dấu phân cách cuối", "/"), ("thành phần . cuối", "/."), ("thành phần .. cuối", "/refs/.."))},
           "A1 đổi head của P sau discovery": {"viec": lambda k, p: _fx_doi_head(k.P, "refs/heads/master", k.o),
                                               "mong": _fx1800_chan(doi + "HEAD, heads hay mục thư mục")},
           "A2 P/HEAD thành symlink sau discovery": {
@@ -17555,18 +17578,18 @@ def _fx1800_chay(mod, nhom):
     """Chạy MỌI kịch bản của một nhóm trên L thật và đòi ĐÚNG kết quả bảng, kèm kiểm độc lập của T: T bác mọi lượt có
     `argv[1]` là D kể cả khi L trả 12 — chỉ seam S1 (cố ý ghi D vào trace) phải bị T thấy là D. Vế symlink tệp thiếu
     quyền trên Windows in `KHÔNG ĐO (WinError 1314)` và không tính đạt (E3-4); nền khác phải đo ĐỦ."""
-    da_do = 0
+    vang = set()
     for ten, kb in _fx1800_kb(*_FX1800_NHOM[nhom]):
         do = _fx1800_do(mod, **kb)
         if do is None:
             print(f"KHÔNG ĐO (WinError 1314): {ten}")
+            vang.add(ten.split()[0])
             continue
-        da_do += 1
         chot(kb["mong"](do) and ("D" in do[3]) == ten.startswith("S1 "),
              f"{ten}: lệch kết quả bảng hoặc kiểm độc lập của T (rc, kết quả, bước (local, canh, bare, tổng), kho "
              f"upload-pack mở, số tệp N.bare.*) = {do!r}")
-    chot(da_do == len(_fx1800_kb(*_FX1800_NHOM[nhom])) or (sys.platform == "win32" and da_do),
-         f"nhóm {nhom}: phải đo đủ mọi kịch bản (chỉ Windows thiếu quyền symlink tệp được vắng vế), mới đo {da_do}")
+    chot(vang <= ({"B13", "A2"} if sys.platform == "win32" else set()),
+         f"nhóm {nhom}: phải đo đủ mọi kịch bản — chỉ vế SYMLINK TỆP (B13, A2) trên Windows thiếu quyền được vắng (E3-4): {sorted(vang)}")
 
 
 @ca
@@ -17639,7 +17662,8 @@ def t291_wp1800_a3_2b_tien_trinh_phuc_vu_trace2_doi_sau_discovery_va_ba_nguon():
     _fx1800_chay(_nap_cong(), "seam")
 
 
-# Đột biến của bảng vế → ca → đột biến (33 mục): tên → các cặp (neo, thay) trên nguồn L, nạp qua `_fx80_db` trên BẢN
+# Đột biến của bảng vế → ca → đột biến (33 mục của đặc tả + 4 mục vá lớp biên V03 của ma/1: U11b dòng `^` OID 0, U15
+# `sid` gốc rỗng, U16 đuôi `sid` con rỗng, U8b `argv[1]` kết thúc bằng `.`/`..`): tên → các cặp (neo, thay) trên nguồn L, nạp qua `_fx80_db` trên BẢN
 # SAO TẠM. Neo KHÔNG trùng neo `_FX80_DB`. n13 theo nền như `m5`: Windows bỏ kiểm reparse point, nền khác quét THEO
 # liên kết; cả hai neo đều phải duy nhất trong candidate (`t292` kiểm cả neo của nền không chạy).
 _FX1800_GOI = 'thu_muc_trace, luot + ".bare", {"GIT_ALLOW_PROTOCOL": "file"'
@@ -17679,13 +17703,17 @@ _FX1800_DB = {
     "U5": (('                cho += [(duong_P, rel + "/")] if loai == "d" else []', "                cho += []"),),
     "U6": (("os.path.realpath(x) != x or ", ""),),
     "U7": ((" or os.pathsep in x for x in", " for x in"),),
-    "U8": (('        if con[0]["argv"][1].endswith(("/", "\\\\")):', "        if False:"),),
+    "U8": (('con[0]["argv"][1].endswith(("/", "\\\\")) or ', ""),),
+    "U8b": ((' or ntpath.basename(con[0]["argv"][1]) in (".", "..")', ""),),
     "U9": (('if tho.endswith(b"\\n") else [b"\\r"] if tho else []', 'if tho.endswith(b"\\n") else []'),),
     "U10": (('                    or (k.group(2) is not None and k.group(2).decode("utf-8") in anh)):', "                    ):"),),
     "U11": ((' or k.group(1) == b"0" * 40', ""),),
+    "U11b": (('or k.group(3) == b"0" * 40', "or False"),),
     "U12": (("(# [^\\r]*)", "(# .*)"),),
     "U13": (('if (any(loai_P.get(k) != v for k, v in cho_phep.items() if not v.endswith("?"))', "if (False"),),
     "U14": (('                        or not os.access(duong_P, os.R_OK | (os.X_OK if loai == "d" else 0))):', "                        ):"),),
+    "U15": (('or not bd[0]["sid"] or not con', "or not con"),),
+    "U16": ((' or not con[0]["sid"].rpartition("/")[2]', ""),),
 }
 _FX1800_DB.update({"n4+n11": _FX1800_DB["n4"] + _FX1800_DB["n11"], "n1a+n2": _FX1800_DB["n1a"] + _FX1800_DB["n2"]})
 
@@ -17698,16 +17726,26 @@ def _fx1800_giet():
     het_chan = lambda do: do[2] == (1, 1, 1, 3) and do[4] > 0
     qua1 = lambda do: do[0] == 12 and het_chan(do)
     mo_D = lambda do: qua1(do) and do[3] == ["D"]
+    # Windows CHƯA ĐO: `os.lstat("<liên kết>\\")` có thể KHÔNG đi theo liên kết (khác POSIX); khi ấy gỡ vế cấm dấu phân
+    # cách hay `.`/`..` cuối chỉ làm ĐỔI CHẨN ĐOÁN (kiểm kế tiếp bắt). Chỉ win32 mới nhận thêm đúng chẩn đoán kế tiếp ấy.
+    win = sys.platform == "win32"
+    u8 = lambda do: lot(do) or (win and qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1]))
+    u6 = lambda do: qua1(do) or (win and do[0] == 12 and do[2] == (1, 1, 0, 2) and "bố trí goc của P" in str(do[1]))
     return (("n1a", ("B1", "B2"), mo_D), ("n1b", ("B3", "B4"), mo_D), ("n2", ("S1", "S2", "S4", "S10"), lot),
             ("n3", ("S3",), lambda do: qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1])),
-            ("U8", ("S12",), lot), ("n11", ("S10",), lot), ("n4", ("B5", "B6"), mo_D), ("n4+n11", ("B5", "B6"), mo_D),
-            ("n4+n11", ("S10",), lot), ("U6", ("B25",), qua1), ("U7", ("B24",), mo_D),
+            ("U8", ("S12 argv[1] là liên kết tới P kèm dấu phân cách cuối",), u8), ("n11", ("S10",), lot),
+            ("U8b", ("S12 argv[1] là liên kết tới P kèm thành phần . cuối", "S12 argv[1] là liên kết tới P kèm thành phần .. cuối"), u8),
+            ("n4", ("B5", "B6"), mo_D), ("n4+n11", ("B5", "B6"), mo_D),
+            ("n4+n11", ("S10",), lot), ("U6", ("B25 gitdir_P là liên kết tới P kèm dấu phân cách cuối",), u6),
+            ("U6", ("B25 gitdir_P đi qua liên kết ở thành phần cha",), lot), ("U7", ("B24",), mo_D),
             ("n12", ("B19b",), lambda do: qua1(do) and do[3] == ["?"]), ("U3", ("B11", "B28"), lot),
             ("U3b", ("B26",), lot), ("U13", tuple(f"B30 mất objects, kho anh em {x}" for x in (".git", "chuỗi", ".git/.git")), lot), ("U5", ("B10", "B26", "A1"), lot),
-            ("n13", ("B10", "B13"), het_chan), ("U1", ("B31",), lot), ("U2", ("B12",), lot),
+            ("n13", ("B10",) if win else ("B10", "B13"), het_chan), ("U1", ("B31",), lot), ("U2", ("B12",), lot),
             ("n7a", ("B17",), het_chan), ("n7b", ("B18 ^ sau head",), qua1),
             ("U9", ("B27 packed-refs hợp lệ bỏ LF cuối, có lá master",), lambda do: qua1(do) and "unterminated line" in str(do[1])),
             ("U10", ("B27 packed-refs trùng head",), qua1), ("U11", ("B27 packed-refs OID 0",), qua1),
+            ("U11b", ("B27 packed-refs dòng ^ OID 0 sau tag",), lot), ("U16", ("S6 sid con đuôi rỗng",), lot),
+            ("U15", ("S6 sid gốc rỗng, sid con không có /", "S6 sid gốc rỗng, sid con /con"), lot),
             ("U12", ("B27 packed-refs header CRLF",), lot), ("n5", ("B14 HEAD chuỗi",), lot), ("n5", ("B15",), het_chan),
             ("n6", ("B14 HEAD chuỗi",), lot), ("n8", ("A1",), lot), ("n14", ("S11",), lot), ("U4", ("S11b",), lot),
             ("n9", ("SACH", "B1", "B2", "B3", "B4", "B20", "B14 HEAD thẳng", "B18 tag chú thích có ^", "S3", "S8", "B16", "B21",
@@ -17718,7 +17756,8 @@ def _fx1800_giet():
 
 @ca
 def t292_wp1800_a3_2b_dot_bien_33_muc_lam_do_dung_ca_dung_ly_do():
-    """Bảng vế → ca → đột biến của đặc tả (33 mục: n1a, n1b, n2–n14, U1–U14, U3b, n4+n11, n1a+n2): mỗi đột biến gỡ ĐÚNG
+    """Bảng vế → ca → đột biến của đặc tả (33 mục: n1a, n1b, n2–n14, U1–U14, U3b, n4+n11, n1a+n2) cộng bốn mục vá lớp
+    biên V03 của review ma/1 (U11b, U15, U16, U8b; tên ca giữ nguyên để không đổi định danh): mỗi đột biến gỡ ĐÚNG
     một câu "phải" của hợp đồng L, nạp trên BẢN SAO TẠM rồi chạy lại ĐÚNG kịch bản giết nó — kết quả bảng của ca thật
     phải ĐỎ và vị từ lý do phải đúng. CHỐT TỔNG: số đột biến bị giết = số khai − số `KHÔNG ĐO`; tập `KHÔNG ĐO` tường
     minh, rỗng khi cổng gác quyền duyệt sống và đúng {"U14"} khi không sống (E3-6); POSIX euid khác 0 thì phải rỗng.
@@ -17748,7 +17787,7 @@ def t292_wp1800_a3_2b_dot_bien_33_muc_lam_do_dung_ca_dung_ly_do():
                      f"đột biến {ten} không làm đỏ ĐÚNG ca {ten_kb!r} đúng lý do: {do!r}")
                 giet.setdefault(ten, []).append(ten_kb)
                 print(f"ĐỘT BIẾN {ten} × {ten_kb}: ĐỎ đúng lý do — rc={do[0]} bước={do[2]} mở={do[3]} bare={do[4]}")
-    chot(len(_FX1800_DB) == 33 and set(giet) == set(_FX1800_DB) - khong_do and khong_do == (set() if song else {"U14"})
+    chot(len(_FX1800_DB) == 37 and set(giet) == set(_FX1800_DB) - khong_do and khong_do == (set() if song else {"U14"})
          and len(giet) == len(_FX1800_DB) - len(khong_do),
          f"chốt tổng đột biến: giết {len(giet)}/{len(_FX1800_DB)}, KHÔNG ĐO {sorted(khong_do)} (cổng gác sống={song}); "
          f"chưa giết {sorted(set(_FX1800_DB) - khong_do - set(giet))}")

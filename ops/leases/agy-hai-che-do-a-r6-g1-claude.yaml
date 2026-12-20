@@ -48,8 +48,11 @@ recorded_by: 'phien session_015Gtxrcf3umP9p6Gtbm8ooN'
 thay_the_cho: agy-hai-che-do-a-r5-g1-claude
 leased_at_utc: '2026-12-20T00:35:33Z'
 heartbeat_at: '2026-12-20T00:35:33Z'
-lease_until: '2026-12-20T08:35:33Z'
-lease_expires_at_utc: '2026-12-20T08:35:33Z'
+lease_until: '2026-12-20T07:57:31Z'
+withdrawn_at_utc: '2026-12-20T07:53:31Z'
+withdrawn_by: 'Dispatcher session_015GtxrYExCsKSeTKZXdryuH theo lenh chu kho'
+withdrawn_reason: 'Chu kho ra lenh 20-12-2026: thu hoi lease wp1802, wp1803 o tat ca cac phien, tat ca cac nhanh de het han trong 3-5 phut. Han cu 2026-12-20T08:35:33Z rut ve 2026-12-20T07:57:31Z. Khong doi spec_hash, write_set hay dieu cam.'
+lease_expires_at_utc: '2026-12-20T07:57:31Z'
 max_lease_hours: 8
 review_calls_limit: 5
 review_calls_used_truoc: 0

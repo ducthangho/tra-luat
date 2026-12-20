@@ -1,0 +1,95 @@
+diff --git a/ops/lease_publish.py b/ops/lease_publish.py
+index 6a48ab7..4f42f7e 100644
+--- a/ops/lease_publish.py
++++ b/ops/lease_publish.py
+@@ -2749,9 +2749,10 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
+     git_exe = ghim["git_exe"]
+     try:
+         nha.mkdir()
++        ma = "tl-" + nhan + "-" + os.urandom(8).hex()
+         mt = _env_rong(git_exe, None, str(nha), GIT_TRACE_SETUP=str(st), GIT_TRACE2_EVENT=str(ev),
+-                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them)
+-        p = _chay_utf8([git_exe, *doi_so], env=mt)
++                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them, GIT_TRACE2_PARENT_SID=ma)
++        p = _fx1777_chay([git_exe, *doi_so], mt)
+     except OSError as e:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} không khởi chạy được ({type(e).__name__})") from None
+     if p.returncode != 0 or (p.stderr or "").strip():
+@@ -2767,9 +2768,68 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng, thiếu hoặc không phải UTF-8") from None
+     if len(goc_tt) < 1:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu bằng chứng trace2 cho bước {nhan}")
++    _fx1777_rang_buoc(ev, ma, p, nhan)
+     return p.stdout, (tuple(goc_tt), tuple(con))
+ 
+ 
++def _fx1777_chay(lenh, env):
++    """A3-2c: lệnh Git thật qua `subprocess.Popen` để có PID do hệ điều hành cấp (`Popen.pid`); đọc BYTES, decode UTF-8
++    strict, chuẩn hóa xuống dòng như `_chay_utf8`. Trả đối tượng có returncode, stdout, stderr, pid, t0, t1 (UTC)."""
++    import datetime
++    import types
++    t0 = datetime.datetime.now(datetime.timezone.utc)
++    pr = subprocess.Popen(lenh, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
++    ra, loi = pr.communicate()
++    t1 = datetime.datetime.now(datetime.timezone.utc)
++    try:
++        ra, loi = (b.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n") for b in (ra, loi))
++    except UnicodeDecodeError as e:
++        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: output của `{Path(str(lenh[0])).name}` không phải UTF-8 "
++                                      f"({e.reason} tại byte {e.start}) — không đọc tiếp chuỗi đã thay ký tự") from None
++    return types.SimpleNamespace(returncode=pr.returncode, stdout=ra, stderr=loi, pid=pr.pid, t0=t0, t1=t1)
++
++
++def _fx1777_rang_buoc(ev, ma, p, nhan):
++    """A3-2c bước 2: trace2 của lệnh phải do ĐÚNG tiến trình vừa chạy ghi, trong ĐÚNG lượt — mọi lệch ⇒ `Chan` 12."""
++    import datetime
++    try:
++        su = [json.loads(x) for x in Path(ev).read_text(encoding="utf-8").splitlines()]
++        nhom = {}
++        for d in su:
++            if type(d.get("sid")) is not str or not d["sid"].startswith(ma + "/"):
++                raise ValueError("sự kiện không mang mã lượt của chính lệnh")
++            nhom.setdefault(d["sid"], []).append(d)
++        goc = [s for s in nhom if "/" not in s[len(ma) + 1:]]
++        if len(goc) != 1:
++            raise ValueError(f"{len(goc)} tiến trình gốc")
++        g = goc[0]
++        pid = lambda s: int(re.fullmatch(r".*-P([0-9a-f]{8})", s.rpartition("/")[2]).group(1), 16)  # noqa: E731
++        if pid(g) != p.pid:
++            raise ValueError("PID gốc trong sid khác PID hệ điều hành cấp cho lệnh")
++        lo, hi = p.t0 - datetime.timedelta(seconds=2), p.t1 + datetime.timedelta(seconds=2)
++        for s, ds in nhom.items():
++            loai = [d["event"] for d in ds]
++            bd, kt = (next(d for d in ds if d["event"] == k) for k in ("start", "exit")) if (
++                loai.count("start") == 1 and loai.count("exit") == 1) else (None, None)
++            tg = [datetime.datetime.strptime(d["time"], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=datetime.timezone.utc)
++                  for d in ds if "time" in d]
++            if (bd is None or kt.get("code") != 0 or bd["time"] > kt["time"] or not tg
++                    or not all(lo <= t <= hi for t in tg)):
++                raise ValueError("một tiến trình không đúng một start, một exit code 0, đúng thứ tự, trong khung thời gian")
++        cs, ce = ([d for d in nhom[g] if d["event"] == k] for k in ("child_start", "child_exit"))
++        con = [s for s in nhom if s != g]
++        if not nhan.endswith(".bare"):
++            if cs or ce or con:
++                raise ValueError("lệnh local sinh tiến trình con")
++            return
++        if (len(cs) != 1 or len(ce) != 1 or len(con) != 1 or cs[0].get("child_id") != ce[0].get("child_id")
++                or ce[0].get("code") != 0 or con[0].rpartition("/")[0] != g or pid(con[0]) == p.pid
++                or (cs[0].get("use_shell") is not True and pid(con[0]) != ce[0].get("pid"))):
++            raise ValueError("discovery không đúng một upload-pack con lồng dưới gốc, khớp child_start/child_exit")
++    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration) as e:
++        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: ràng buộc chứng cứ của {nhan} hỏng ({type(e).__name__}: {e})") from None
++
++
+ def _fx1780_bo_tri(ghim, nhan, kiem_config):
+     """A3-2a2 bước 1 và 4: bố trí đĩa của R phải ĐÚNG ghim `dinh_danh_R` — không tin đường dẫn, không `.resolve()`.
+ 
+@@ -3242,7 +3302,7 @@ def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
+             # (không phải đường dẫn) nên ảnh vẫn so bằng nhau giữa hai fixture khác thư mục.
+             ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2 + so_canh),
+                             ("so_canh", so_canh))),
+-            ("nguon_chung_nhan", "chua_chung_nhan"))
++            ("nguon_chung_nhan", "da_chung_nhan"))
+ 
+ 
+ if __name__ == "__main__":

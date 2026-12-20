@@ -1,0 +1,77 @@
+{
+  "version": "1.6.2",
+  "run_id": "f2bfd246ac2145bc958075281be02dee",
+  "short_id": "f2bfd246",
+  "ten": "review-dac-ta-1806-l1",
+  "lenh": {
+    "chuong_trinh": "python3",
+    "so_doi_so": 14,
+    "van_tay": "68e1eb29bb18a750"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-20T05:23:22.702261+00:00",
+  "ket_thuc_utc": "2026-12-20T05:39:52.067488+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 5163,
+  "khoa_danh_tinh": "linux:137794",
+  "workspace": "/tmp/claude-0/s/652141465725/scratchpad/rvspec1806-1/cay-kho",
+  "head": "deda408bd3a2056063ca2eacb62d7a9d11852971",
+  "ref": "HEAD",
+  "remotes": [],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "451cdc6bdc9fba84060db563c1eb7bde9020e61d996a878e55dfaff84df0179a",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "local_process",
+  "execution_surface": "subprocess",
+  "transport": "machine",
+  "transport_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+  "thuc_thi_duong_dan": "/usr/local/bin/python3.13",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [
+    "/usr/bin/python3.13",
+    "/usr/bin/python3.13"
+  ],
+  "agent_da_khai": "khong",
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "checkpoint_sha256": "f4fbb39a1c44b39739c0c3ae61e8a9f97ba937e3bbc9e77754aecc18644ed02f",
+  "prompt_ban_chup": "/tmp/claude-0/s/652141465725/scratchpad/rvspec1806-1/runs/f2bfd246/prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.002,
+  "prompt_ban_chup_da_xoa": true,
+  "thoi_luong_giay": 989.365,
+  "log_bam_luc_utc": "2026-12-20T05:39:52.070006+00:00",
+  "stdout_byte": 295,
+  "stdout_sha256": "d10317b48f188c7530b7167ffc5934b51b666dd9427eb7dee8b4b791391498d2",
+  "stderr_byte": 64,
+  "stderr_sha256": "6c9d9d8ece9afc3ea98c40c932932c5c68afd2c4669894ce4c34f9d8a97495d0"
+}

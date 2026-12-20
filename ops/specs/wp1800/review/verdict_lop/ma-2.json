@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1800",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "V02",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao /tmp: (a) _fx1800_xoa xoá sạch P/objects chứa 3 tệp 0o444 dưới mô phỏng _rmtree_unsafe + WinError 5 (trong khi shutil.rmtree trần ném PermissionError winerror=5), B10/B30(4)/_fx1800_song (cả sống lẫn win32) đều đạt; (b) _fx1800_giet nhánh win32 lọc n13 còn ('B10',) và giết neo _FX1800_N13[True] trên junction giả lập (real rc=12 -> mut rc=0); (c) B22/B23 hình học win32 sống cả trực tiếp lẫn sau rút gọn từ vựng (mo=['D'], L rc=12 bước 1a0), _fx1800_chay siết vang <= {'B13','A2'} trên win32 và rỗng trên POSIX; E3-7 B30 tệp qua mô phỏng M0–M6 và vẫn kiểm L trong nhánh KHÔNG ĐO. Khớp số đo Windows thật DESKTOP-T9R33P2 (windows_dispatcher.md: win_probe [1]–[6], a3 --chi-ca=t288 1/1 đúng 1 dòng KHÔNG ĐO E3-7, t28 10/10, t29 3/3)."
+    },
+    {
+      "finding_id_truoc": "V03",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao /tmp: (a) _fx1776_P chặn packed-refs có dòng ^0*40 sau tag (rc=12, bước (1,1,0,2), 0 tệp bare), đột biến U11b lật sang rc=0 (1,1,1,3); (b) _fx1776_phuc_vu chặn sid gốc rỗng + con 'con'/'/con' và sid con đuôi rỗng '<gốc>/' cùng argv[1] kết thúc bằng '.'/'..' (rc=12, bước (1,1,1,3)), các đột biến U15/U16/U8b đều bị giết độc lập (rc=0); 11 phản chứng biên bổ sung trên L đều bị chặn đúng hợp đồng; đủ 86/86 kịch bản và 37/37 đột biến đạt."
+    }
+  ],
+  "luc": "2026-12-20T01:44:58Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 4929ece185384416814b234a6626cde8 / agy --output-format text / stdout SHA-256 ec9760fcf9ca42afdcbccbee2fd9b24d1556f5c7e0124278b9786f69af46ab0e"
+}

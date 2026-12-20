@@ -1,0 +1,107 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1777",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b3ec78c356dcb381c0bc225865edeaaae4accd0cc960bf6a29b1f5e77dc0e767",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "Z01",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "Z06",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "Z02",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "Z03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "Z01",
+        "Z06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [
+        "Z02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "Z03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "Z01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Proto L chặn ĐKC1(i)-(v), B2-B9, C5, C10, chấp nhận bash exec và run2/R-packed xác nhận inotify theo cửa sổ; nhưng tự đo trên bản sao base cho thấy: mục 4 T tự mâu thuẫn khi so kpid với bản lưu trước phép phá (B1 kpid==pids(ban_luu)=True), t3/t4 bị che bởi bản lưu và chiều âm D=39, c7 không bị B9 kiểu run1.py giết (rc=12 do child_id 1!=0), còn 6 vế R2/R3/R5/R9 và bỏ qua canh.<i> chưa có đột biến (mut_skip_canh x ĐKC1(v) cho rc=0 da_chung_nhan), AF_UNIX bind 114 byte lỗi path too long, Ino bỏ sót thư mục con mới và ref_tep khớp giả refs_evil, câu Tiêu chí 10 bỏ cách ly qua env trên L sạch cho rc=0, và 13 đường lách mới ngoài B1/B3c (Z06) lọt L rc=0 da_chung_nhan."
+    },
+    {
+      "finding_id_truoc": "Z02",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Áp proto_L.diff (+63/-3) và proto_T_dicru.diff (+24/-23) trên bản sao base 63fe7a2: _kiem_a_wp1758() ĐẠT, t258 1/1 (4 subprocess.*, 0 vi phạm), 16 ca đỏ trước di trú giảm xuống 22/24 (t270-t290 xanh, 4 điểm cfe4b8c3 đã đóng). Tuy nhiên điểm 4 (_fx1800_mo dùng rpartition('/')[0] in sids) gây sai mo trên 3 kịch bản S6 của t291 ([] và ['?', 'P']), điểm 5 ghi sai 'T vẫn thấy P' cho S4/S6 không có con, và quét trọn 37 đột biến t292 phát hiện thêm 3 đột biến gãy ngoài n1b (n2 x S4, U15 x S6 x2, U16 x S6 đều bị R1/R2/R5 chặn 12 trước _fx1776_phuc_vu) cộng n9 bị chặn ở N.bare2 do R8."
+    },
+    {
+      "finding_id_truoc": "Z03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r2 đã bỏ luật dash-only và luật cấm trùng PID tuần tự, đo trên Windows thật (DESKTOP-T9R33P2: cmd/bin 12/12 lệch, ucrt64 8/8 khớp), chuẩn hóa argv[0] và lọc sys.platform=='win32' cho E3-5 không SO_BO_QUA. Tuy nhiên quy tắc suy git thật từ git --exec-path (<tiền tố>/libexec/git-core) sai ngay trên Linux thực đo (git --exec-path trả '/usr/lib/git-core', /usr/libexec/git-core không tồn tại), và đặc tả thiếu hợp đồng KHÔNG ĐO / chốt tổng khong_do={'t3','t4'} trên win32 cho ca Cửa sổ inotify và trình đột biến 17 mục."
+    },
+    {
+      "finding_id_truoc": "Z04",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu byte-exact trên 668c8477: 5/5 đoạn nguyên văn chính (Tiêu chí 10, ĐKC1, ĐKC2, Gốc tin cậy, Ràng buộc chứng cứ), Tiêu chí 14 ở §3.2 và toàn bộ cụm chuyển đến E3-1/E3-3 khớp wp1751-r3.md và wp1780-r2/wp1800-r2; Phân giao và §3.2 đã đủ E3-1/E3-3/E3-5/E3-8, hai hàng nghiệm thu, depends_on wp1800 và base 63fe7a2/tree 86327f03; hinh_dang_ke_thua khớp Q3/Q5 từ wp1773 (2f6f97c, c801809) và wp1777/dac_ta/1; ADR-0070 ghi rõ ở origin/master (deda408), vắng ở base; write_set_hash, 6/6 required_checks và 3 SHA-256 prototype đều khớp."
+    },
+    {
+      "finding_id_truoc": "Z05",
+      "class_slug": "implementation-size-feasibility",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Số học khớp (L 63+32=95, T 55+45+45+30+60+70+55+65+40=465, tổng 560, x1,25=700 <= trần 700 đã được chủ kho duyệt 7880863075); SHA-256 khối YAML nang_tran kể cả '\\n' cuối là e1a5f8dbc350f03a269485538b61f89f91f9ee8a21531b9cb3e5eb4567f55c09 khớp §3.2 size_exception_sha256; đối chiếu proto_L (+63), proto_T_dicru (+24) và proto.py+run1+run2 (415 dòng gồm fixture trùng), ngay cả khi cộng phần vá Z01/Z06/Z02/Z03 (~30-60 dòng) vẫn khả thi dưới trần 700."
+    }
+  ],
+  "luc": "2026-12-20T05:19:41Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 96c6e5130d2646db9fd6835031a10e77 / agy --output-format text / stdout SHA-256 d64707f98f46526d182b874adfc075a20243c21dfd0a5b16743aee88baa44a7b"
+}

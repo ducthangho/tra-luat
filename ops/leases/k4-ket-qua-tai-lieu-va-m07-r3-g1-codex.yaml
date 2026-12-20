@@ -1,0 +1,85 @@
+schema_version: 2
+packet_issue: 1806
+packet_id: K4-KET-QUA-TAI-LIEU-VA-M07
+revision: 3
+generation: 1
+lease_id: k4-ket-qua-tai-lieu-va-m07-r3-g1-codex
+role: executor
+executor: codex
+provider: codex
+environment: cloud
+model_family: openai
+execution_surface: codex_service
+transport: machine
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+review_class: sensitive
+effective_review_class: sensitive
+write_set:
+- .claude/dev/launcher_test.py
+- docs/GOI_AGENT_DA_NEN.md
+- .claude/skills/cross-review/SKILL.md
+effective_write_set:
+- .claude/dev/launcher_test.py
+- docs/GOI_AGENT_DA_NEN.md
+- .claude/skills/cross-review/SKILL.md
+write_set_hash: f3c0be729ebab0b49fbbdeb34ff7e2d7ee0333b6192d5455c70eb0269f63d1bd
+branch: agent/k4-ket-qua-tai-lieu-va-m07-r3-g1-codex
+heartbeat_required_minutes: 360
+windows: required
+spec_ref: refs/heads/ops/wp1806-r3-codex@d66c0795abeb51a43b0fbcacbe0ad3292ed9e683
+spec_path: ops/specs/K4-KET-QUA-TAI-LIEU-VA-M07-r3.md
+spec_blob: dbd26810ee05adf4b31a0550be4c883722cca80c
+spec_hash: ac12d2135f6730f1afe5d2c39693f16006b2ed025f0412fb091bbbd8895e703a
+spec_sha256_required: ac12d2135f6730f1afe5d2c39693f16006b2ed025f0412fb091bbbd8895e703a
+prompt_path: ops/specs/K4-KET-QUA-TAI-LIEU-VA-M07-r3.md
+prompt_sha256_required: ac12d2135f6730f1afe5d2c39693f16006b2ed025f0412fb091bbbd8895e703a
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1806#issuecomment-7882423895
+base_sha: deda408bd3a2056063ca2eacb62d7a9d11852971
+start_from_sha: deda408bd3a2056063ca2eacb62d7a9d11852971
+reviewed_sha_required: deda408bd3a2056063ca2eacb62d7a9d11852971
+event: executor_lease_granted
+model: KHONG_DO_DUOC
+risk: sensitive
+access: read-write
+branch_ownership: exclusive
+target_branch_neu_land: master
+granted_by: ducthangho
+recorded_by: Dispatcher Codex Cloud
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1806#issuecomment-7886673969
+leased_at_utc: '2026-12-20T12:31:08Z'
+heartbeat_at: '2026-12-20T12:31:08Z'
+lease_until: '2026-12-21T12:31:08Z'
+lease_expires_at_utc: '2026-12-21T12:31:08Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'G1 của #1806. Các lease #1802 và #1803 đã hết hạn. Kiểm tra cả ba đường dẫn trước khi cấp đều có 0
+  người giữ.'
+write_set_hash_cong_thuc: SHA-256 của JSON gọn UTF-8, chuẩn hoá NFC, casefold và sắp xếp.
+pham_vi_e: E2 chủ kho duyệt băm và cấp lease, không chạm E4 hoặc E5 theo đặc tả r3 §11.
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Antigravity review độc lập đúng head cuối theo ADR-0060 M1 và ADR-0069.
+- id: M-2
+  dieu_kien: Required checks, Windows M3 và full_mutant_audit M9 theo ADR-0060.
+- id: M-3
+  dieu_kien: Đạt toàn bộ tiêu chí nghiệm thu của đặc tả r3 §8.
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: Chủ kho chỉ duyệt cấp lease và hai nhánh. Chưa thi công mã, chưa mở PR, chưa merge.
+land_obligations:
+- Chủ kho duyệt merge theo M7 trên exact SHA trước khi land.

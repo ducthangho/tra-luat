@@ -484,7 +484,7 @@ def _chay_json_chat_che(lenh: list[str], *, env: dict[str, str] | None = None,
 
 # --------------------------------------------------- danh tính tiến trình (kill an toàn)
 
-def _khoa_danh_tinh(pid: int) -> str | None:
+def _khoa_danh_tinh(pid: int, *, handle=None) -> str | None:
     """Khoá nhận dạng tiến trình để chống PID tái dùng. None = không xác định được.
 
     Không có khoá thì tuyệt đối không giết: PID quay vòng, và giết nhầm một tiến
@@ -512,7 +512,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             # trên đúng PID, không cần dịch vụ WMI hay external tool.
             import ctypes
             from ctypes import wintypes
-            k32 = ctypes.windll.kernel32
+            k32 = ctypes.WinDLL("kernel32")
 
             class _FILETIME(ctypes.Structure):
                 _fields_ = [("dwLowDateTime", wintypes.DWORD),
@@ -528,7 +528,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             k32.GetProcessTimes.restype = wintypes.BOOL
             k32.CloseHandle.argtypes = [wintypes.HANDLE]
             k32.CloseHandle.restype = wintypes.BOOL
-            h = k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
+            h = handle or k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
             if not h:
                 return None
             try:
@@ -539,7 +539,8 @@ def _khoa_danh_tinh(pid: int) -> str | None:
                 ticks = (int(tao.dwHighDateTime) << 32) | int(tao.dwLowDateTime)
                 return f"win:{ticks}" if ticks else None
             finally:
-                k32.CloseHandle(h)
+                if handle is None:
+                    k32.CloseHandle(h)
     except (OSError, ValueError, IndexError):
         return None
     return None
@@ -708,7 +709,7 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     con = {}
     for q, (cha, _, _) in tt.items():
         con.setdefault(cha, []).append(q)
-    ra, hang = {}, [pid]
+    ra, hang = {}, list(con.get(pid, [])) if he == "Windows" and pid not in tt else [pid]
     while hang:                                        # duyệt cây theo liên kết cha
         q = hang.pop()
         if q in ra or q not in tt:
@@ -785,8 +786,10 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
         return None
 
 
-def _con_song_dung_khoa(pid: int, khoa: str) -> bool:
+def _con_song_dung_khoa(pid: int, khoa: str) -> bool | None:
     """Còn sống VÀ vẫn đúng tiến trình cũ. Khoá rỗng = không có khoá để so."""
+    if platform.system() == "Windows":
+        return _song_windows(pid, khoa)
     if not _con_song(pid):
         return False
     if not khoa:
@@ -809,32 +812,30 @@ def _giet_rieng(anh: dict[int, str], tin_hieu: int) -> None:
             pass
 
 
-def _da_thoat_windows(pid: int) -> bool:
-    """Chỉ WAIT_OBJECT_0 chứng minh tiến trình đã thoát (wp1803).
-
-    Popen vẫn giữ handle sau TerminateJobObject nên GetProcessTimes còn trả
-    khoá tạo của PID đã chết. Mã thoát 259 cũng có thể là giá trị thật.
-    Không lấy được quyền SYNCHRONIZE thì giữ kết quả bảo thủ của phép so khoá.
-    """
+def _song_windows(pid, khoa):
+    """Một handle cho cả wait và khóa. None: không được giết, cũng không chứng minh đã chết."""
     import ctypes
-    from ctypes import wintypes
+    from ctypes import wintypes as w
     try:
-        k32 = ctypes.WinDLL("kernel32")
-        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-        k32.OpenProcess.restype = wintypes.HANDLE
-        k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
-        k32.WaitForSingleObject.restype = wintypes.DWORD
-        k32.CloseHandle.argtypes = [wintypes.HANDLE]
-        k32.CloseHandle.restype = wintypes.BOOL
-        h = k32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.argtypes, k.OpenProcess.restype = [w.DWORD, w.BOOL, w.DWORD], w.HANDLE
+        k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = [w.HANDLE, w.DWORD], w.DWORD
+        k.CloseHandle.argtypes, k.CloseHandle.restype = [w.HANDLE], w.BOOL
+        h = k.OpenProcess(0x101000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
         if not h:
-            return False
+            return False if ctypes.get_last_error() == 87 else None
         try:
-            return k32.WaitForSingleObject(h, 0) == 0
+            wait = k.WaitForSingleObject(h, 0)
+            if wait == 0:  # WAIT_OBJECT_0, kể cả exit code 259 khi Popen còn giữ handle
+                return False
+            if wait != 258:
+                return None
+            hien = _khoa_danh_tinh(pid, handle=h)
+            return None if not hien else (not khoa or hien == khoa)
         finally:
-            k32.CloseHandle(h)
+            k.CloseHandle(h)
     except (OSError, AttributeError):
-        return False
+        return None
 
 
 def _con_song(pid: int, khoa: str | None = None) -> bool:
@@ -854,10 +855,7 @@ def _con_song(pid: int, khoa: str | None = None) -> bool:
     đỏ ngay lượt chạy đầu — đúng việc của phản chứng).
     """
     if platform.system() == "Windows":
-        hien = _khoa_danh_tinh(pid)
-        if hien is None:
-            return False
-        return (khoa is None or hien == khoa) and not _da_thoat_windows(pid)
+        return _song_windows(pid, khoa) is not False
     trang_thai = Path(f"/proc/{pid}/stat")
     # wp685 (ESRCH: PR #679, job 109303373142) — tiến trình biến mất giữa chừng làm phép thăm dò
     # NÉM ProcessLookupError thay vì trả False, và ngoại lệ ấy thoát khỏi _con_song. Phép hỏi
@@ -944,6 +942,23 @@ class KetGiet:
         return self.mo_ta
 
 
+def _api_job():
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.windll.kernel32
+    if isinstance(k, ctypes.CDLL):
+        k = ctypes.WinDLL("kernel32")
+        h, d, b, v = w.HANDLE, w.DWORD, w.BOOL, ctypes.c_void_p
+        for fn, ret, args in (
+            (k.CreateJobObjectW, h, [v, w.LPCWSTR]), (k.CloseHandle, b, [h]),
+            (k.SetInformationJobObject, b, [h, d, v, d]), (k.QueryInformationJobObject, b, [h, d, v, d, v]),
+            (k.AssignProcessToJobObject, b, [h, h]), (k.OpenProcess, h, [d, b, d]),
+            (k.TerminateProcess, b, [h, d]), (k.TerminateJobObject, b, [h, d]),
+        ):
+            fn.argtypes, fn.restype = args, ret
+    return k
+
+
 def _job_windows(pid: int):
     """Nhốt tiến trình vào một Job Object. Trả handle, hoặc None nếu không được.
 
@@ -964,10 +979,11 @@ def _job_windows(pid: int):
     """
     if platform.system() != "Windows":
         return None
+    job = None
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         job = k32.CreateJobObjectW(None, None)
         if not job:
             return None
@@ -1008,13 +1024,17 @@ def _job_windows(pid: int):
         if not h:
             k32.CloseHandle(job)
             return None
-        ok = k32.AssignProcessToJobObject(job, h)
-        k32.CloseHandle(h)
+        try:
+            ok = k32.AssignProcessToJobObject(job, h)
+        finally:
+            k32.CloseHandle(h)
         if not ok:
             k32.CloseHandle(job)
             return None
         return job
     except (OSError, AttributeError, ValueError):
+        if job:
+            k32.CloseHandle(job)
         return None
 
 
@@ -1054,8 +1074,7 @@ def _nhot_job_roi_tiep_tuc(p):
             p.kill()
         if job is not None:
             with contextlib.suppress(OSError, AttributeError, ValueError):
-                import ctypes
-                ctypes.windll.kernel32.CloseHandle(job)
+                _api_job().CloseHandle(job)
         raise OSError("khong cho tien trinh con chay tiep duoc sau khi gan job")
     return job
 
@@ -1065,7 +1084,7 @@ def _pid_trong_job(job) -> list[int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
 
         # JOBOBJECT_BASIC_PROCESS_ID_LIST là mảng độ dài biến đổi. Không đóng
         # đinh 512 PID: job lớn hơn sẽ trả ERROR_MORE_DATA; đó là tín hiệu tăng
@@ -1425,8 +1444,8 @@ def _giet_windows(pid: int, khoa: str | None = None,
         # theo lien ket cha-con deu bo sot. Dung no TRUOC, va DOI bang chung:
         # danh sach pid trong job phai RONG.
         try:
-            import ctypes
-            ctypes.windll.kernel32.TerminateJobObject(job, 1)
+            if not _api_job().TerminateJobObject(job, 1):
+                raise OSError("TerminateJobObject tra 0")
         except (OSError, AttributeError, ValueError) as e:
             buoc.append(f"TerminateJobObject loi: {e}")
         else:
@@ -1436,7 +1455,9 @@ def _giet_windows(pid: int, khoa: str | None = None,
                 # wp1803: job rỗng chỉ chứng minh cho tiến trình TRONG job. Pid nào của ảnh chụp
                 # (chụp trước khi giết) còn sống lúc này thì nằm NGOÀI job — hậu duệ của nó
                 # không chứng minh được, nên giết nó nhưng KHÔNG trả trọn vẹn (⇒ 125).
-                ngoai = [q for q, k in (anh or {}).items() if _con_song_dung_khoa(q, k)]
+                if anh is None:
+                    return KetGiet(True, False, "job rong, anh chup khong do duoc")
+                ngoai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
                 if ngoai:
                     _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
                     return KetGiet(True, False, f"job rong NHUNG con {len(ngoai)} tien trinh ngoai job "
@@ -1446,6 +1467,10 @@ def _giet_windows(pid: int, khoa: str | None = None,
                 buoc.append(f"job con {len(con_job)} tien trinh")
             else:
                 buoc.append("job: khong doc duoc danh sach pid")
+        # Không chuyển sang taskkill bằng PID khi job lỗi: PID có thể đã tái dùng.
+        if anh:
+            _giet_rieng(anh, signal.SIGTERM)
+        return KetGiet(not _con_song(pid, khoa), False, "; ".join(buoc))
     try:
         p = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
                            capture_output=True, text=True,
@@ -1466,14 +1491,13 @@ def _giet_windows(pid: int, khoa: str | None = None,
                            + "; me da tat, KHONG chup duoc cay - KHONG khang dinh ca cay")
         _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
         time.sleep(0.3)
-        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k)]
+        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
         if not con_lai:
             return KetGiet(True, True, "; ".join(buoc) + "; ca cay da tat")
         return KetGiet(True, False, "; ".join(buoc)
                        + f"; con {len(con_lai)} tien trinh song {sorted(con_lai)[:5]}")
     try:
-        import ctypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         PROCESS_TERMINATE = 0x0001
         h = k32.OpenProcess(PROCESS_TERMINATE, False, int(pid))
         if h:
@@ -1489,6 +1513,14 @@ def _giet_windows(pid: int, khoa: str | None = None,
         return KetGiet(False, False, "; ".join(buoc) + "; KHONG GIET DUOC")
     buoc.append("me da tat NHUNG CON CHAU CHUA XAC NHAN (taskkill /T that bai)")
     return KetGiet(True, False, "; ".join(buoc))
+
+
+def _giet_qua_han(pid, khoa, job):
+    ket = _giet_cay(pid, khoa, job)
+    # stop không có handle job. Riêng run không được xác nhận 124 chỉ từ taskkill.
+    if platform.system() == "Windows" and job is None:
+        return KetGiet(ket.me_da_chet, False, ket.mo_ta + "; thieu job")
+    return ket
 
 
 def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
@@ -1518,7 +1550,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
         # chứng minh chính `pid` đã tắt.
         if platform.system() == "Windows":
             con = _chup_cay(pid)
-            rong = con == {}
+            rong = con == {} and job is None
         else:
             con = _thanh_vien_nhom(pid)
             rong = con == []      # [] = đã chứng minh rỗng · None = không đo được
@@ -3081,6 +3113,7 @@ def lenh_run(a) -> int:
     if ban_ghi["chup_workspace"]:
         with contextlib.suppress(OSError):
             dfd_luot = _mo_thu_muc_luot(thu_muc)
+    p = job = None
     try:
         p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
                              stdout=f_out, stderr=subprocess.PIPE if do_model else f_err,
@@ -3093,7 +3126,17 @@ def lenh_run(a) -> int:
             bo_loc.bat_dau()
             sandbox = _LayMauSandbox(p.pid, str(kq["workspace"]))
             sandbox.bat_dau()
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RuntimeError) as e:
+        if p is not None and platform.system() == "Windows":
+            if job is not None:
+                _api_job().CloseHandle(job)  # KILL_ON_JOB_CLOSE
+            with contextlib.suppress(OSError):
+                p.kill()
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                p.wait(timeout=5)
+            if p.stderr:
+                with contextlib.suppress(OSError):
+                    p.stderr.close()
         if isinstance(e, ValueError):
             ban_ghi.pop("void_reason", None)
         ban_ghi.update(trang_thai="hong", ly_do_dung=f"khong chay duoc lenh: {e}",
@@ -3143,7 +3186,7 @@ def lenh_run(a) -> int:
                 ma = p.wait(timeout=max(0.0, con_lai))
             except subprocess.TimeoutExpired:
                 qua_han = True
-                ket_giet = _giet_cay(p.pid, khoa, job)
+                ket_giet = _giet_qua_han(p.pid, khoa, job)
                 ban_ghi["ly_do_dung"] = "qua han: " + ket_giet.mo_ta
                 ban_ghi["giet_tron_ven"] = ket_giet.tron_ven
                 # 124 CHỈ khi cả cây đã chết. Mẹ chết mà cháu chưa xác nhận vẫn là

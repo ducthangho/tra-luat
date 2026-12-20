@@ -15224,27 +15224,26 @@ def r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows():
 
 
 def _r1803_song_windows(pid: int) -> bool:
-    """Windows: còn sống theo GetExitCodeProcess (259 = STILL_ACTIVE). KHÔNG dùng `os.kill(pid, 0)` — trên
-    Windows lệnh ấy là TerminateProcess. Không mở được handle = đã chết (pid không còn)."""
+    """Dò độc lập bằng handle đồng bộ, không gửi tín hiệu cho nhóm console."""
     import ctypes
-    k32 = ctypes.windll.kernel32
-    h = k32.OpenProcess(0x1000, False, int(pid))   # PROCESS_QUERY_LIMITED_INFORMATION
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = w.HANDLE
+    h = k.OpenProcess(0x100000, False, pid)
     if not h:
+        bang(ctypes.get_last_error() == 87, "khong do duoc PID chau")
         return False
     try:
-        ma = ctypes.c_ulong()
-        return bool(k32.GetExitCodeProcess(h, ctypes.byref(ma))) and ma.value == 259
+        wait = k.WaitForSingleObject(w.HANDLE(h), 0)
+        bang(wait in (0, 258), f"khong do duoc wait: {wait}")
+        return wait == 258
     finally:
-        k32.CloseHandle(h)
+        k.CloseHandle(w.HANDLE(h))
 
 
 def _r1803_tat_windows(pid: int) -> None:
-    import ctypes
-    k32 = ctypes.windll.kernel32
-    h = k32.OpenProcess(0x0001, False, int(pid))   # PROCESS_TERMINATE
-    if h:
-        k32.TerminateProcess(h, 1)
-        k32.CloseHandle(h)
+    with contextlib.suppress(OSError):
+        os.kill(pid, signal.SIGTERM)
 
 
 @ca
@@ -15259,14 +15258,18 @@ def r1803_pid_da_thoat_con_handle():
             patch.object(m.platform, "system", return_value="Windows"), \
             patch.object(m, "_khoa_danh_tinh", return_value="win:42"):
         k32.OpenProcess.return_value = h
-        for wait, song in ((0, False), (258, True), (0xffffffff, True)):
+        for wait, song in ((0, False), (258, True), (0xffffffff, None)):
             k32.WaitForSingleObject.return_value = wait
             bang(m._con_song_dung_khoa(42, "win:42") is song, f"wait={wait} song={song}")
             bang(k32.WaitForSingleObject.call_args.args == (h, 0), "phai tham do khong chan")
             bang(k32.CloseHandle.call_count == k32.OpenProcess.call_count, "ro handle")
-        bang(not m._con_song_dung_khoa(42, "win:41"), "PID tai dung")
+        k32.WaitForSingleObject.return_value = 258
+        bang(m._con_song_dung_khoa(42, "win:41") is False, "PID tai dung")
         k32.OpenProcess.return_value = None
-        bang(m._con_song(42, "win:42"), "khong mo duoc handle chua chung minh da thoat")
+        with patch.object(ctypes, "get_last_error", create=True, return_value=5) as err:
+            bang(m._con_song_dung_khoa(42, "win:42") is None, "tu choi quyen khong phai da thoat")
+            err.return_value = 87
+            bang(m._con_song_dung_khoa(42, "win:42") is False, "PID da bien mat")
     if LA_WINDOWS:
         for code in (0, 259):
             with subprocess.Popen([PY, "-c", f"import sys;sys.stdin.read(1);sys.exit({code})"],
@@ -15279,6 +15282,27 @@ def r1803_pid_da_thoat_con_handle():
                 bang(p.wait(timeout=20) == code, f"ma thoat {code}")
                 bang(m._khoa_danh_tinh(p.pid) == khoa, "fixture phai con khoa sau wait")
                 bang(not m._con_song_dung_khoa(p.pid, khoa), f"PID da thoat {code} van bao song")
+
+
+@ca
+def r1803_job_loi_va_me_da_thoat():
+    from unittest.mock import Mock, patch
+    m = _tai_launcher_thu()
+    api = Mock()
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
+            patch.object(m, "_cac_pid_cha_windows", return_value={200: 100, 300: 200}), \
+            patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == 100 else str(q)), \
+            patch.object(m, "_pid_trong_job") as ds, patch.object(m, "_con_song", return_value=False), \
+            patch.object(m, "_giet_rieng"), patch.object(m.subprocess, "run", return_value=Mock(returncode=0)):
+        bang(m._chup_cay(100) == {200: "200", 300: "300"}, "mat cay khi me da thoat")
+        with patch.object(m, "_chup_cay", return_value={}):
+            bang(not m._giet_qua_han(100, "win:1", None).tron_ven, "qua han khong job van tra 124")
+            for ok, pids in ((0, []), (1, [300]), (1, None), (1, [])):
+                api.TerminateJobObject.return_value = ok
+                ds.return_value = pids
+                kq = m._giet_cay(100, "win:1", job=77)
+                bang(kq.tron_ven == (ok == 1 and pids == []), f"job: {ok}, {pids}, {kq}")
+            bang(api.TerminateJobObject.call_count == 4, "da bo qua job khi me thoat")
 
 
 @ca
@@ -15295,6 +15319,7 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
     m = _tai_launcher_thu()
     bang(m._co_sinh_con_windows() & 0x4, f"con khong sinh TREO tren Windows: co={m._co_sinh_con_windows():#x}")
     he_goc = m.platform.system
+    from unittest.mock import Mock, patch
     vet = []
 
     class _P:
@@ -15312,9 +15337,10 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
         vet.clear()
         m._tiep_tuc_tien_trinh = lambda _p: (vet.append("tiep"), False)[1]
         try:
-            m._nhot_job_roi_tiep_tuc(_P())
+            with patch.object(m, "_api_job", return_value=Mock()) as api:
+                m._nhot_job_roi_tiep_tuc(_P())
         except OSError:
-            pass
+            bang(api.return_value.CloseHandle.call_args_list == [(("J",), {})], "phai dong job dung mot lan")
         else:
             bang(False, "khong cho con chay duoc ma khong bao loi")
         bang(vet == [("job", 4242), "tiep", "kill"], f"con treo khong chay duoc thi phai bi giet: {vet}")
@@ -15322,17 +15348,13 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
         m.platform.system = he_goc
         m._job_windows, m._tiep_tuc_tien_trinh = cu
     # Mô phỏng đúng job rỗng trên cả hai nền, giữ nguyên phép dò PID thật.
-    import ctypes
-    from unittest.mock import Mock, patch
     sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
     try:
         khoa = m._khoa_danh_tinh(sub.pid)
         bang(khoa is not None, "thi nghiem hong: khong lay duoc khoa danh tinh cua tien trinh ngoai job")
-        # Trên Windows giữ các API kernel32 thật cho GetProcessTimes.
-        dll = getattr(ctypes, "windll", Mock())
-        with patch.object(ctypes, "windll", dll, create=True), \
-                patch.object(dll.kernel32, "TerminateJobObject", return_value=1), \
-                patch.object(m, "_pid_trong_job", return_value=[]):
+        api = Mock()
+        api.TerminateJobObject.return_value = 1
+        with patch.object(m, "_api_job", return_value=api), patch.object(m, "_pid_trong_job", return_value=[]):
             kg = m._giet_windows(sub.pid, khoa, {sub.pid: khoa}, job=object())
             bang(not kg.tron_ven, f"job rong ma tien trinh ngoai job con song van bao tron ven: {kg.mo_ta}")
             try:
@@ -17360,7 +17382,11 @@ def r1695_chup_workspace():
 
 DOT_BIEN = [
     # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
-    ("r1803_bo_kiem_tra_handle", (" and not _da_thoat_windows(pid)", ""),
+    ("r1803_tin_taskkill", ('    if platform.system() == "Windows" and job is None:', '    if False:'),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_bo_kiem_job", ("if not _api_job().TerminateJobObject(job, 1):", "if False:"),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_bo_kiem_tra_handle", ("if wait == 0:  # WAIT_OBJECT_0", "if False:  # WAIT_OBJECT_0"),
      ["r1803_pid_da_thoat_con_handle"]),
     ("r1803_bo_gan_job", ('    job = _job_windows(p.pid)\n', '    job = None\n'),
      ["r1803_windows_khong_tra_124_khi_con_hau_due", "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"]),

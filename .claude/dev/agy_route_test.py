@@ -432,12 +432,17 @@ DB = [
     ("R4_usage_rc_bo_qua", "        if rc != 0:\n            raise ValueError", "        if False:\n            raise ValueError",
      "ragy_usage_hong_van_sub"),
     ("R4_bucket_bool", "        if not fr or not all(", "        if False and not all(", "ragy_usage_hong_van_sub"),
-    ("R5_do_khong_dong_stdin", "stdin=subprocess.DEVNULL, capture_output=True", "stdin=None, capture_output=True",
+    ("R5_do_khong_dong_stdin", "stdin=subprocess.DEVNULL, stdout=ra", "stdin=None, stdout=ra",
      "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
     ("R5_tl_mac_dinh", "    if tho:\n", "    if True:\n", "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]
+
+
+# Đột biến chỉ có nghĩa trên POSIX: Windows tự gộp tên biến môi trường không phân biệt hoa thường, nên ca
+# `ragy_env_khoa` không dựng được biến chữ thường và đột biến là TƯƠNG ĐƯƠNG trên nền ấy (đo ASUS-LAPTOP 20-12-2026).
+CHI_POSIX = {"R2_loc_phan_biet_hoa_thuong"}
 
 
 def chay_ca(ca, modun):
@@ -465,8 +470,11 @@ def main():
     for h in hong:
         print("CA HONG", h)
     ten_ca = {c.__name__: c for c in CA}
-    giet, song = 0, []
+    giet, song, bo_qua = 0, [], []
     for ten, cu, moi, dich in DB:
+        if ten in CHI_POSIX and os.name == "nt":
+            bo_qua.append(ten)   # KHÔNG tính là giết: tương đương trên Windows, trừ khỏi mẫu số — xem CHI_POSIX
+            continue
         if nguon.count(cu) != 1 or dich not in ten_ca:
             song.append(f"{ten}: chuoi cu xuat hien {nguon.count(cu)} lan / ca dich {dich} khong co")
             continue
@@ -483,8 +491,10 @@ def main():
             shutil.rmtree(d, ignore_errors=True)
     for s in song:
         print("DOT BIEN SONG", s)
-    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(DB)} dot bien GIET")
-    return 0 if qua == len(CA) and giet == len(DB) else 1
+    for ten in bo_qua:
+        print("DOT BIEN BO QUA (chi POSIX)", ten)
+    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(DB) - len(bo_qua)} dot bien GIET")
+    return 0 if qua == len(CA) and giet == len(DB) - len(bo_qua) else 1
 
 
 if __name__ == "__main__":

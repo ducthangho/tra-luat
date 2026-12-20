@@ -152,16 +152,39 @@ def dung_env(goc, duong):
     return env
 
 
-def _chay(lenh, env, timeout):
-    """(rc, stdout) — rc None khi quá trần hoặc không chạy được. stdin luôn đóng."""
+def _giet_cay(proc):
+    """Giết cả cây tiến trình (Windows: `.cmd`/agy có thể sinh tiến trình cháu). Best-effort; không ném."""
     try:
-        p = subprocess.run(lenh, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return None, ""
-    except OSError:
-        return None, ""
-    return p.returncode, p.stdout
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        proc.kill()
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _chay(lenh, env, timeout):
+    """(rc, stdout) — rc None khi quá trần hoặc không chạy được. stdin luôn đóng.
+
+    Đầu ra ghi vào TỆP TẠM, không qua ống: trên Windows, giết tiến trình con (`cmd.exe` của `.cmd`) không giết
+    tiến trình cháu, và cháu còn giữ ống thì `communicate()` chờ EOF mãi — trần thời gian mất tác dụng (đo trên
+    ASUS-LAPTOP 20-12-2026, ca `ragy_usage_treo_sau_dang_nhap` treo 40 s). Với tệp thì không có gì để chờ."""
+    with tempfile.TemporaryFile() as ra:
+        try:
+            proc = subprocess.Popen(lenh, env=env, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
+        except OSError:
+            return None, ""
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _giet_cay(proc)
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                pass
+            return None, ""
+        ra.seek(0)
+        return rc, ra.read().decode("utf-8", errors="replace")
 
 
 def _model_trong_doi_so(doi_so):

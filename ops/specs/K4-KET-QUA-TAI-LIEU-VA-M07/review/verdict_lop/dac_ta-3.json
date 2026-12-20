@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-KET-QUA-TAI-LIEU-VA-M07",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "ac12d2135f6730f1afe5d2c39693f16006b2ed025f0412fb091bbbd8895e703a",
+  "luc": "2026-12-20T07:05:46Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r3 bỏ hẳn D2 (regex cực tính gây đỏ oan/xanh giả ở r2) và tách rõ phạm vi: D1/S1 (kiem_tai_lieu.py) chỉ đo cấu trúc Markdown ATX và tên kỹ thuật nguyên vẹn, R1 (§8.3) giao reviewer đối chiếu nghĩa từng hàng kèm phản chứng, §14 khai rõ giới hạn máy; bang-chung/ bổ sung đủ 6 tệp (thêm skill_nhap.md và dung_nhap.py, 6/6 khớp sha256 §8.1). Tự đo trên bản sao trong out/ (dung_nhap.py tạo diff sạch +63/+34/+5 = +102, git diff --check rc=0): kiem_tai_lieu.py đỏ trên nền (D1 DO, S1 DO, rc=1) và xanh trên nháp (D1 DAT, S1 DAT, rc=0); 35/35 đột biến tác giả (dot_bien_tai_lieu.py: D1 22 đỏ + 3 xanh, S1 8 đỏ + 2 xanh) đúng màu (rc=0); 13 biến thể diễn đạt/Markdown đúng tự đặt (rào ~~~/bash/4 dấu, bỏ dấu huyền nhãn, đảo thứ tự 5 gạch, viết lại toàn văn, câu phủ định tiếng Việt FP1-FP4 của r2, CRLF, tiêu đề cấp 4, --co=gia-tri, áp trên 119bb69) đều DAT, 12 đột biến cấu trúc tự đặt (rào mở không đóng tới EOF, rào đóng ngắn hơn, khoá chỉ trong mã, hỏng hậu tố, cờ ngoài mã, thêm gạch thứ 6, bọc đậm/lẻ huyền nhãn, chen/dời mục, sai loại khối S1) đều DO; R1 đối chiếu đủ 6/6 hàng §8.3 (muc_nhap.md dòng 3-6, 8-10, 12-18, 20-22, 24-33 và skill_nhap.md dòng 1-4) khớp 100% mã launcher.py và packet_loop.py, không mâu thuẫn ngoài bảng."
+    },
+    {
+      "finding_id_truoc": "S05",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đối chiếu toàn bộ SPEC.md (252 dòng) với soan-spec L7, ADR-0060 M3(c), ADR-0067 và ADR-0069 Q2-Q4: (1) §10 dòng 210 bỏ hoàn toàn con số ngưỡng 'lần ba'/'lần năm', chỉ dẫn bằng tên nguồn 'protocol §12, ADR-0053, ADR-0055 và ADR-0069 Q2 (trần), Q3 (thu hẹp hoặc tách), Q4 (lớp lặp)', đúng L7 và ADR-0069 Q2; (2) §10 dòng 213 thu hẹp điều kiện E2 Windows về đúng 'ca đỏ thuộc tệp trong write_set theo ADR-0060 M3(c)' (và ghi chính xác 'thiếu quyền mở Issue mới khi tách theo Q3' theo ADR-0069 Q3); (3) quét toàn lớp trên cả 252 dòng: mọi câu nhắc chủ kho ở §11 (dòng 221) và §13 (dòng 244) đều gắn mã (E2), §9 không ngân sách mềm và không khối nang_tran, E1-E3 đủ phần bắt buộc mang theo theo bảng ADR-0067, §12 chỉ giữ sổ đếm kế thừa theo L4 và khớp 100% với 8 tệp verdict_lop_1695/ (0 diff với tag luu-tru/wp1695-r4-lease-hoso) cùng dac_ta-2.json."
+    }
+  ]
+}

@@ -36,8 +36,9 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-
 leased_at_utc: '2026-12-20T00:25:21Z'
 heartbeat_at: '2026-12-20T00:25:21Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-20T05:25:21Z'
-lease_expires_at_utc: '2026-12-20T05:25:21Z'
+lease_until: '2026-12-20T03:39:28Z'
+lease_expires_at_utc: '2026-12-20T03:39:28Z'
+# Nhả lease sau land PR #1804 (merge 63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17): rút lease_until về 2026-12-20T03:39:28Z.
 access: read-write
 max_run_minutes: 90
 packet_attempt: 2

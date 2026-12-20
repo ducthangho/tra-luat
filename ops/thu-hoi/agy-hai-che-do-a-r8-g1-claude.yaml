@@ -1,0 +1,9 @@
+schema_version: 1
+event: lease_revoked
+lease_id: agy-hai-che-do-a-r8-g1-claude
+packet_issue: 1802
+thu_hoi_boi: ducthangho
+thu_hoi_luc_utc: '2026-12-20T07:43:14Z'
+ly_do: packet 1802 da land (merge 119bb69, PR 1801); chu kho yeu cau nha write set cho phien Codex lam packet B (1807)
+can_cu: https://github.com/ducthangho/tra-luat/issues/1802#issuecomment-7882800248
+cap_lai_cho: null

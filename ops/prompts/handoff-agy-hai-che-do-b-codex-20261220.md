@@ -12,15 +12,18 @@ Thứ định danh tệp là BĂM, không phải tên nhánh: tìm tệp trên `
 4. Packet cha A (#1802, đã land ở merge `119bb69`, PR #1801): `ops/specs/agy-hai-che-do-a-r8.md`,
    `.claude/dev/agy_route.py`, `.claude/dev/agy_route_test.py`.
 
-## Trạng thái lúc bàn giao (20-12-2026 ~06:40Z)
+## Trạng thái lúc bàn giao (20-12-2026 ~07:50Z)
 - Đặc tả r2: Antigravity review lượt 2 APPROVE; chủ kho đã uỷ quyền "approve thì duyệt băm". Verdict ở
-  `ops/reviews/agy-hai-che-do-b-spec-review-{1,2}-antigravity/`.
-- **CHƯA có lease, CHƯA có dòng code.** `.claude/dev/launcher.py` đang bị hai lease giữ (đo 06:15Z):
-  `k4-verdict-co-bam-r4-g1-claude` (tới 2026-12-20T17:35:15Z) và `wp1803-r2-g1-claude` (tới
-  2026-12-21T05:10:57Z). Đo lại trước khi xin lease:
+  `ops/reviews/agy-hai-che-do-b-spec-review-{1,2}-antigravity/`. Băm ghi trên Issue #1807 (comment 7881801263).
+- **CHƯA có lease B, CHƯA có dòng code.**
+- Lease của packet A `agy-hai-che-do-a-r8-g1-claude` đã THU HỒI: bản ghi `ops/thu-hoi/agy-hai-che-do-a-r8-g1-claude.yaml`
+  (căn cứ Issue #1802 comment 7882800248). Nó từng chặn B ở `ci_dang_ky_test.py` và `docs/GOI_AGENT_DA_NEN.md`.
+- `.claude/dev/launcher.py` còn bị giữ (đo 07:45Z): `k4-verdict-co-bam-r4-g1-claude` (#1695, đã land, hết hạn
+  2026-12-20T17:35:15Z) và `wp1803-r3-g2-codex` (#1803, **một phiên Codex khác đang làm**, kế nhiệm `wp1803-r2-g1-claude`).
+  KHÔNG thu hồi lease #1803 để lấy chỗ — đó là việc đang chạy. Đo lại trước khi xin lease:
   `git fetch origin '+refs/heads/*:refs/remotes/origin/*'` rồi
   `python3 ops/lease_publish.py ai-dang-giu --root . .claude/dev/launcher.py` — phải ra `NGƯỜI_GIỮ 0`.
-  Clone thiếu ref `origin/ops/*` sẽ báo 0 giả (reviewer lượt 1 đã mắc).
+  Clone thiếu ref `origin/ops/*` sẽ báo 0 giả (reviewer lượt 1 đã mắc). Còn bị giữ ⇒ dừng theo E3, báo chủ kho tên lease và hạn.
 - Đặc tả khai `executor: claude`. Đổi executor sang Codex là việc của lease (trường executor / model_family);
   reviewer phải khác họ model với executor — dùng Google Antigravity hoặc Claude, không dùng Codex.
   Nếu protocol đòi revision đặc tả cho việc đổi executor thì soạn r3 và xin duyệt băm lại; đừng tự sửa r2.
@@ -47,10 +50,9 @@ Thứ định danh tệp là BĂM, không phải tên nhánh: tìm tệp trên `
 - Chạy `kiem-merge` bằng `packet_loop.py` của `origin/master` (worktree tách), không bằng bản trên nhánh.
   `--workflow-jobs` là MỘT trang jobs của run `gate`; `--pr` là số.
 
-## Việc còn treo của packet A (không thuộc B, chỉ để biết)
-- Lượt M3 Windows cặp nền `deda408` / ứng viên `1244ec9` đang chạy trên máy ASUS (khoá `D:\tl-win\KHOA.txt`
-  do phiên Claude giữ, nhật ký `D:/tl-win/session_015Gtxrcf3umP9p6Gtbm8ooN/m3.log`). Chủ kho đã miễn K6;
-  kết quả sẽ được ghi lên Issue #1802 khi xong. Đừng chạy test nặng trên ASUS khi khoá còn nội dung.
+## Việc của packet A đã khép
+- Lượt M3 Windows trên ASUS đã DỪNG theo yêu cầu chủ kho (nền `deda408` ĐẠT; ứng viên chưa có kết quả; K6 đã miễn).
+  Khoá `D:\tl-win\KHOA.txt` đã rỗng — máy ASUS rảnh. Ghi nhận ở Issue #1802 comment 7882562952.
 
 ## Điểm dừng
 Theo `luat_dung` của đặc tả (§12 protocol, ADR-0069; E2 khi chạm trần kích thước/lời gọi; E3 khi lease

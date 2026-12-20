@@ -48,8 +48,11 @@ recorded_by: 'phien session_015Gtxrcf3umP9p6Gtbm8ooN'
 thay_the_cho: agy-hai-che-do-a-r6-g1-claude
 leased_at_utc: '2026-12-20T00:49:49Z'
 heartbeat_at: '2026-12-20T00:49:49Z'
-lease_until: '2026-12-20T08:49:49Z'
-lease_expires_at_utc: '2026-12-20T08:49:49Z'
+lease_until: '2026-12-20T08:22:41Z'
+withdrawn_at_utc: '2026-12-20T08:22:41Z'
+withdrawn_by: 'Dispatcher session_015GtxrYExCsKSeTKZXdryuH theo lenh chu kho'
+withdrawn_reason: 'Nha lease sau land (ADR-0070 nha_lease): PR #1801 da merge (119bb69). Chu kho chon mo PR rut han ban tren master de giai phong docs/GOI_AGENT_DA_NEN.md cho #1806. Han cu 2026-12-20T08:49:49Z rut ve 2026-12-20T08:22:41Z. Khong doi spec_hash, write_set hay dieu cam.'
+lease_expires_at_utc: '2026-12-20T08:22:41Z'
 max_lease_hours: 8
 review_calls_limit: 11
 review_calls_used_truoc: 0

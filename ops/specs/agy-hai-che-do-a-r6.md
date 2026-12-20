@@ -87,7 +87,7 @@ packet_issue: 1802
 | # | tiêu chí | đột biến làm ĐỎ |
 |---|---|---|
 | N1 | `ragy_thu_tu_uu_tien`: cờ > tệp > biến > mặc định, trả đúng `nguon` từng tầng (4 vế) | đảo thứ tự tệp/biến trong `doc_thu_tu` |
-| N2 | `ragy_tep_hong_rc2`: tệp không JSON / khoá `agy` = `"sub,sub"` / `"x"` ⇒ rc=2, agy giả **0** lời gọi | thay `return 2` bằng lùi mặc định |
+| N2 | `ragy_tep_hong_rc2`: tệp không JSON / khoá `thu_tu` = `"sub,sub"` / `"x"` ⇒ rc=2, agy giả **0** lời gọi | thay `return 2` bằng lùi mặc định |
 | N3 | `ragy_order_tach_tep_llm`: đặt sẵn tệp `llm-order` (qua `TL_LLM_ORDER_FILE`) với nội dung canh gác; chạy `order api,sub`, `order --reset`, `exec` ⇒ tệp `llm-order` giữ nguyên từng byte và mtime; tệp agy (qua `TL_AGY_ORDER_FILE`) có đúng `{"thu_tu": "api,sub"}` sau `order` và biến mất sau `--reset` (vế dương + vế âm) | cho `agy_route` mặc định dùng `~/.tra_luat_llm.json` / `TL_LLM_ORDER_FILE` |
 | N4 | `ragy_chua_dang_nhap_sang_api`: agy giả `models` rc=1 ⇒ chạy `api`, nhật ký agy giả có **đúng 1** lượt chạy prompt, mang `--settings` gemini | bỏ nhánh D3(a) |
 | N5 | `ragy_het_han_muc_truoc`: `/usage` bucket `weekly` = 0 ⇒ `api`; = 0.0166 với `san=0` ⇒ `sub`; = 0.0166 với `TL_AGY_SUB_SAN=0.05` ⇒ `api` (3 vế) | đổi `<=` thành `<`; bỏ đọc `TL_AGY_SUB_SAN` |

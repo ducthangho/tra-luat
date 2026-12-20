@@ -1,0 +1,7 @@
+Bạn là reviewer độc lập review MÃ #1807 R4/g1 lượt 1, chỉ đọc, cấm sửa tệp, đọc env/secret, truy cập mạng, gọi agy thật hay kill. Áp ADR-0060 M1 M3 M9 M12, ADR-0068 và ADR-0069, PROTOCOL_DA_PHIEN §8. HEAD yêu cầu bee504aa4f1db7b453d5232e73e8e94a16004349 tree 98926e5dcd2df7da1b98a4d1c5d9bebadddd0df1, nền 119bb69bdd89f30ad730d882351a0cddcdccc3a4. Đặc tả ops/specs/agy-hai-che-do-b-r4.md băm c2bd5d09f4aeff7824aca8627ccaae17f31ee06989035e88d8d2aef320e4a3f3 và changes-1807.diff là hai tệp đầu vào bổ sung. Kiểm đúng SHA và băm. Đọc diff và nguồn, kiểm chứng hành vi, mọi nhánh, tiêu chí R4, độ tin cậy test/đột biến, tương thích Windows, bảo mật. Không suy từ báo cáo executor. Phân biệt gate sau review với lỗi diff. Quét toàn bộ lớp. Luôn ghi bảng lớp với id, class_slug dạng [a-z0-9-] ổn định, mức P0–P3, vị trí, chứng cứ và cách tái hiện nếu có. Chốt M3 theo thứ tự. Báo danh tính, sandbox, phép đo và giới hạn. Không gọi Codex. Báo cáo tiếng Việt dưới 1600 từ. Chỉ APPROVE nếu không có P0-P2 mở. Dòng cuối VERDICT: APPROVE hoặc VERDICT: REQUEST_CHANGES.
+Headless. Dùng công cụ đọc tệp tích hợp. Shell chỉ dùng các lệnh riêng rẽ dưới đây, không ghép, không thêm cd, không dùng shell khác. Nếu không chạy được thì nêu giới hạn. Trả báo cáo văn bản.
+git rev-parse HEAD
+sha256sum ops/specs/agy-hai-che-do-b-r4.md
+git diff --check 119bb69bdd89f30ad730d882351a0cddcdccc3a4 bee504aa4f1db7b453d5232e73e8e94a16004349
+git diff --numstat 119bb69bdd89f30ad730d882351a0cddcdccc3a4 bee504aa4f1db7b453d5232e73e8e94a16004349
+python3 -B .claude/dev/launcher_agy_test.py

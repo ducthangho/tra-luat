@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "bee504aa4f1db7b453d5232e73e8e94a16004349",
+  "luc": "2026-12-20T17:00:45Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-ma-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "cli-gia-timeout-race-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "stdout-utf8-phu-thuoc-tac-dung-phu-import",
+      "muc": "P3"
+    },
+    {
+      "id": "F3",
+      "class_slug": "cam-tra-bo-dem-va-xac-minh-pid-mong",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "cli-gia-timeout-race-windows",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "stdout-utf8-phu-thuoc-tac-dung-phu-import",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "cam-tra-bo-dem-va-xac-minh-pid-mong",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

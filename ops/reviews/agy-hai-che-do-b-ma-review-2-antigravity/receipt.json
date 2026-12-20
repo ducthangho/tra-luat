@@ -1,0 +1,18 @@
+{
+  "provider": "google_antigravity",
+  "model_family": "gemini",
+  "model_requested": "gemini-4-neon-high",
+  "model_served": "KHONG_DO_DUOC",
+  "effort": "KHONG_DO_DUOC",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "session_id": "cafd159b-66f1-405b-9e69-d8c56f66fbf3",
+  "reviewed_sha": "c351f6dd26437d8e6d53b3f3528c4630074ebb4e",
+  "tree": "f51a1ac14d25c7242b56a4c4fd75962f3c31186a",
+  "sandbox_mode": "Antigravity CLI --mode plan, allowlist riêng, không dùng skip permissions, snapshot trước/sau trùng. Không chứng minh không ghi tạm.",
+  "ma_thoat": 0,
+  "stdout_sha256": "e934c195a7961d94f5c6c51c0c0b1becf3eb2449cdfe889ab677ae341ad2318b",
+  "bytes": 12948,
+  "snapshot_sha256": "0bad5a1a209ec3ba733afe9c51c22a00f32f393bf285c056cb66e85e15e80b70",
+  "luc": "2026-12-20T17:07:33Z"
+}

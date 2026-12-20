@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "c351f6dd26437d8e6d53b3f3528c4630074ebb4e",
+  "luc": "2026-12-20T17:07:33Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-ma-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "cli-gia-timeout-race-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "stdout-utf8-phu-thuoc-tac-dung-phu-import",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cam-tra-bo-dem-va-xac-minh-pid-mong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "cli-gia-timeout-race-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "(`cli-gia-timeout-race-windows`) Đã kiểm trực tiếp [launcher_agy_test.py](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/launcher_agy_test.py#L85-L128): `San.chay_cli` chuyển sang `subprocess.Popen` với tệp tạm `stdout` (không dùng ống) và `tempfile.TemporaryFile()` cho `stderr`; nhánh `tre = self.kieu == \"timeout\" and lenh[1:] == [\"models\"]` chờ riêng dòng JSON đầu (`b\"\\n\"`) với hạn khởi động 15 s qua handle đọc riêng (`tep_ra.read_bytes()`) trước khi mới gọi `p.wait(timeout=1)`; khối `finally` luôn `p.kill()` và `p.wait()`; `San.chay` giữ ngoại lệ hạ tầng vào `self.loi_cli` và `San.chot` chặn trước `TinHieuChotCa`. Tự chạy `python3 -B .claude/dev/launcher_agy_test.py` trên `c351f6d`: rc=0, `6/6 ca QUA · 18/18 dot bien GIET`. (Đo thực trên Windows do điều phối thực hiện riêng.)"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "stdout-utf8-phu-thuoc-tac-dung-phu-import",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "(`stdout-utf8-phu-thuoc-tac-dung-phu-import`) Đã kiểm trực tiếp [launcher_agy_test.py](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/launcher_agy_test.py#L14-L16): thêm khối `reconfigure(encoding=\"utf-8\", errors=\"backslashreplace\")` cho `sys.stdout` và `sys.stderr` ngay đầu tệp (đồng nhất [agy_route_test.py](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/agy_route_test.py#L17-L19) và [ci_dang_ky_test.py](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/ci_dang_ky_test.py#L30-L32)), không còn phụ thuộc tác dụng phụ import `agy_route.py`. Tự chạy bộ test xuất đúng ký tự `·` UTF-8, rc=0."
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "cam-tra-bo-dem-va-xac-minh-pid-mong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "(`cam-tra-bo-dem-va-xac-minh-pid-mong`) Đã kiểm trực tiếp cả hai vế: (a) `Dem(dict)` tại [launcher_agy_test.py](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/launcher_agy_test.py#L204-L217) ghi đè đủ `get`, `__getitem__`, `__contains__`, `pop`, kèm 3 đột biến mới tại [L253-L256](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/launcher_agy_test.py#L253-L256) (`in`, `[]`, `.pop`), nâng tổng đột biến từ 15 lên 18 và cả 3 bị giết bởi `TinHieuChotCa(\"rlagy_cam_tra\", \"tra\")`; (b) `San.chay_cli` tại [L96-L125](file:///tmp/agy1807-ma.y0xHalQw/checkout/.claude/dev/launcher_agy_test.py#L96-L125) chạy trực tiếp `sys.executable -I -S` (không tạo tiến trình cháu), luôn `kill()` + `wait()` trong `finally`, kiểm `p.returncode is not None` và đối chiếu `pid == p.pid` từ dòng JSON của CLI giả — chứng minh trực tiếp trên cả POSIX lẫn Windows tiến trình mang `pid` đó là con trực tiếp đã được thu hồi. Tự chạy: rc=0, `18/18 dot bien GIET`."
+    }
+  ]
+}

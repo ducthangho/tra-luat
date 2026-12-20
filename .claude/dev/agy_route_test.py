@@ -355,16 +355,16 @@ def ragy_do_kenh_dong_stdin_va_tl_mac_dinh(b):
                             dau_vao="DU-LIEU-CUA-NGUOI-DUNG\n")
     do = [x for x in nk if x["kieu"] in ("models", "usage")]
     bang(t, len(do) == 2 and all(x["stdin"] == "" for x in do), f"models//usage phai co stdin dong: {do}")
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("agy_route_kiem", b.modun)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    try:   # ngoại lệ của CHÍNH lời gọi là đại lượng đo (không phải lỗi giàn): ghi lại rồi để `bang` phán
-        lenh = m._lenh_tl({})
-    except Exception as e:
-        lenh = f"nem {type(e).__name__}"
-    bang(t, len(lenh) == 2 and lenh[0] == sys.executable and lenh[1].replace("\\", "/").endswith("scripts/tl.py"),
-         f"tl mac dinh: {lenh}")
+    # Tiến trình con riêng (lượt 5): không nạp mô-đun vào tiến trình đo, không bắt Exception trong ca.
+    p = subprocess.run([sys.executable, "-c", "import importlib.util, json, sys; "
+                        "s = importlib.util.spec_from_file_location('agy_route_kiem', sys.argv[1]); "
+                        "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+                        "print(json.dumps(m._lenh_tl({})))", str(b.modun)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA,
+                       stdin=subprocess.DEVNULL, env={k: v for k, v in os.environ.items() if not k.startswith("TL_")})
+    lenh = json.loads(p.stdout) if p.returncode == 0 else None
+    bang(t, isinstance(lenh, list) and len(lenh) == 2 and lenh[0] == sys.executable
+         and lenh[1].replace("\\", "/").endswith("scripts/tl.py"), f"tl mac dinh: rc={p.returncode} {p.stdout!r}")
 
 
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,

@@ -1,0 +1,2263 @@
+{
+  "schema_version": 1,
+  "event_type": "spec_review_reserved",
+  "mission_issue": 1745,
+  "mission_revision": 20,
+  "packet_id": "wp1777",
+  "expected_state_revision": 162,
+  "expected_generation": null,
+  "expected_spec_hash": null,
+  "prev_event_hash": "0023c4c9bbca210974dfc3e4969dd0ccb01afcc649e1366f922f399fc0f03da1",
+  "inbox_ids": [
+    7881609728
+  ],
+  "post_state": {
+    "schema_version": 1,
+    "manual_bootstrap": true,
+    "mission_issue": 1745,
+    "mission_revision": 20,
+    "plan_hash": "ab84369d43ee2afc5af39e0acfc4b0e48d39a6e399021aa20a9bbecd025a4451",
+    "base_sha": "7a31ddc1b53d7e4133fb95a810dce07c2e5593b1",
+    "state_revision": 163,
+    "mission_state": "running",
+    "pause_reason": "wp1777/dac_ta/3 (Antigravity, lượt review đặc tả cuối 19/19) đang chạy trên r3 a918a1a8.",
+    "activation_at_utc": null,
+    "approved_by": "ducthangho",
+    "approval_url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7871729043",
+    "decision_source": "human",
+    "packet_states": {
+      "wp1746": {
+        "issue": 1746,
+        "revision": 2,
+        "state": "cancelled",
+        "spec_hash": null,
+        "draft_sha256": "d79d4710a7da2cd3251e9fec89529a7fe87ad4edbeb898be26e3fbc14185d4c8",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799215160",
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "closure_status": "owner_exception",
+        "dispatch_allowed": false,
+        "review_assurance": null,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "review_reservation": null,
+        "reviewer": "codex",
+        "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799149308",
+        "q5_r1_oid": "43bc80fd90738bcefbdcd57bfd55735a4ca4528b",
+        "review_outcome_r1": "blocked",
+        "class_counts": {
+          "sensitive-executor-routing": 3,
+          "snapshot-observation-domain": 4,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "open_findings": [
+          {
+            "id": "F02",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          }
+        ],
+        "q6_required": [],
+        "history_r1": {
+          "issue": 1746,
+          "revision": 1,
+          "state": "blocked",
+          "spec_hash": null,
+          "draft_sha256": "7900968d77308c400f8b4386589de56217011c61798f7dbb7367bba46984924b",
+          "draft_url": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7798783991",
+          "lease_id": null,
+          "generation": null,
+          "planned_generation": 1,
+          "executor": "claude",
+          "environment": "cloud",
+          "review_class": "sensitive",
+          "write_set": [
+            {
+              "path": "ops/lease_publish.py",
+              "type": "exact"
+            },
+            {
+              "path": "ops/lease_publish_test.py",
+              "type": "exact"
+            }
+          ],
+          "closure_status": "owner_exception",
+          "dispatch_allowed": false,
+          "review_assurance": null,
+          "inherited_classes": {
+            "sensitive-executor-routing": 2,
+            "snapshot-observation-domain": 2,
+            "verified-traversal-budget": 2,
+            "optimization-acceptance-oracle": 2,
+            "early-stop-declaration-syntax": 2
+          },
+          "effective_write_set": [
+            {
+              "path": "ops/lease_publish.py",
+              "type": "exact"
+            },
+            {
+              "path": "ops/lease_publish_test.py",
+              "type": "exact"
+            }
+          ],
+          "effective_review_class": "sensitive",
+          "required_checks": [
+            [
+              ".github/workflows/ci.yml",
+              "gate (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-packet-loop (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-ops (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/lease-pr.yml",
+              "kiem-lease-pr"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-registry (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-cong-cu-gop (ubuntu-latest)"
+            ]
+          ],
+          "land_obligations": [
+            "E5, review độc lập, human audit và duyệt từng SHA.",
+            "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+          ],
+          "change_policy_sha": null,
+          "closure_descriptor": {
+            "owner": "ducthangho",
+            "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+            "mission_issue": 1745,
+            "packet_id": "wp1746",
+            "revision": 1,
+            "planned_generation": 1,
+            "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+            "scope": [
+              "ops/lease_publish.py",
+              "ops/lease_publish_test.py"
+            ],
+            "expiry": "2026-12-24T00:00:00Z",
+            "decision_url": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7798984038",
+            "comment_id": 7798984038,
+            "created_at": "2026-12-17T07:43:46Z",
+            "comment_body_sha256": "31141c6e564b2afb617f2d140a8935fbc7ec5bae89183dc6973a225e0765fd14",
+            "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+            "proposal_sha256": "b158190473ff2c669a2fa514ecf8b9b480f7e74c075ad9d4afa3e77d27dcb11d",
+            "plan_hash": "407260f4e3d6511b78d6234867df66dc506a8823ad3f06c2e837459d34854c1e",
+            "decision": "approved",
+            "authority": "ducthangho, GitHub admin",
+            "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+          },
+          "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+          "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+          "spec_ref": "refs/heads/ops/wp1746-r1-spec",
+          "spec_oid": "239535632ed705bd0c30d9f39ede076f85d49c94",
+          "spec_path": "ops/specs/wp1746.md",
+          "proposed_hash": "3631da6cf9ed0500a6b53bc736e28eb0392685f064d4b17fc6d6606a8902e590",
+          "review_input": "b30441ccd20b888f1a6093f0a5e09f54846b6caf655d720526e9577018372447",
+          "review_reservation": null,
+          "reviewer": "codex",
+          "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799149308",
+          "q5_r1_oid": "43bc80fd90738bcefbdcd57bfd55735a4ca4528b",
+          "review_outcome_r1": "blocked",
+          "class_counts": {
+            "sensitive-executor-routing": 3,
+            "snapshot-observation-domain": 3,
+            "verified-traversal-budget": 2,
+            "optimization-acceptance-oracle": 2,
+            "early-stop-declaration-syntax": 2
+          },
+          "open_findings": [
+            {
+              "id": "F01",
+              "class_slug": "sensitive-executor-routing",
+              "muc": "P1"
+            },
+            {
+              "id": "F02",
+              "class_slug": "snapshot-observation-domain",
+              "muc": "P1"
+            }
+          ],
+          "q6_required": [
+            "F01",
+            "F02"
+          ]
+        },
+        "q6_receipt": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799180975",
+        "effective_write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "effective_review_class": "sensitive",
+        "required_checks": [
+          [
+            ".github/workflows/ci.yml",
+            "gate (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-packet-loop (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-ops (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/lease-pr.yml",
+            "kiem-lease-pr"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-registry (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-cong-cu-gop (ubuntu-latest)"
+          ]
+        ],
+        "land_obligations": [
+          "E5, review độc lập, human audit và duyệt từng SHA.",
+          "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+        ],
+        "change_policy_sha": null,
+        "closure_descriptor": {
+          "owner": "ducthangho",
+          "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+          "mission_issue": 1745,
+          "packet_id": "wp1746",
+          "revision": 2,
+          "planned_generation": 1,
+          "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "scope": [
+            "ops/lease_publish.py",
+            "ops/lease_publish_test.py"
+          ],
+          "expiry": "2026-12-24T00:00:00Z",
+          "decision_url": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799238905",
+          "comment_id": 7799238905,
+          "created_at": "2026-12-17T07:55:47Z",
+          "comment_body_sha256": "2494a656c08b0c4c09eb771e330d0ef378c88026db068f7642aa2083c1dee751",
+          "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+          "proposal_sha256": "523f1cafc22483efc5f81b36d1cddacad4645b29635a1e734812188866a5ebb8",
+          "plan_hash": "407260f4e3d6511b78d6234867df66dc506a8823ad3f06c2e837459d34854c1e",
+          "decision": "approved",
+          "authority": "ducthangho, GitHub admin",
+          "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+        },
+        "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+        "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+        "spec_ref": "refs/heads/ops/wp1746-r2-spec",
+        "spec_oid": "2a7289a709eaeefecbb59dd32e7041faf7448ff9",
+        "spec_path": "ops/specs/wp1746-r2.md",
+        "proposed_hash": "b5449fcd0b6b5909bdf7245d424bdd409a4bb3df538a3b02d1184683ed651727",
+        "review_input": "4a82c53bc8cf059a73b749fd65f03973ffabc36ecc69af663576101c124c5bcf",
+        "review_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799457821",
+        "q5_r2_oid": "4963605cb1bd6eedc9242b7177942b87963358d7",
+        "review_outcome_r2": "blocked",
+        "finding_counts": {
+          "F01": 1,
+          "F02": 2
+        },
+        "stop_reason": "blocked_same_failure",
+        "stop_ids": [
+          "F02"
+        ],
+        "q6_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1746#issuecomment-7799490485",
+        "cancellation_reason": "Thay thế bằng A2 sau blocked_same_failure F02 ×2",
+        "successor": "wp1749"
+      },
+      "wp1749": {
+        "issue": 1749,
+        "revision": 2,
+        "state": "cancelled",
+        "spec_hash": null,
+        "draft_sha256": "116768b878cd4f3a3b447e2504db8976490c442f75b58b1a357a803bfd0ec3ea",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800157436",
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "predecessor": "wp1746",
+        "successor_depth": 2,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "closure_status": "owner_exception",
+        "closure_proposal_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800157970",
+        "dispatch_allowed": false,
+        "review_assurance": null,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 4,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "review_reservation": null,
+        "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800090288",
+        "q5_r1_oid": "945ff10c147d7b6a7582a5fb6e615d83e4697c13",
+        "review_outcome_r1": "blocked",
+        "open_findings": [
+          {
+            "id": "F02",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          }
+        ],
+        "q6_required": [],
+        "finding_counts": {
+          "F02": 2
+        },
+        "history_r1": {
+          "issue": 1749,
+          "revision": 1,
+          "state": "blocked",
+          "spec_hash": null,
+          "draft_sha256": "5de7cf5b19b4d7a1bd37b02919870ee245f6e71d81e51e22e75a71cdcfe0dc67",
+          "draft_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7799656257",
+          "lease_id": null,
+          "generation": null,
+          "planned_generation": 1,
+          "predecessor": "wp1746",
+          "successor_depth": 2,
+          "executor": "claude",
+          "environment": "cloud",
+          "review_class": "sensitive",
+          "write_set": [
+            {
+              "path": "ops/lease_publish.py",
+              "type": "exact"
+            },
+            {
+              "path": "ops/lease_publish_test.py",
+              "type": "exact"
+            }
+          ],
+          "closure_status": "owner_exception",
+          "closure_proposal_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7799656752",
+          "dispatch_allowed": false,
+          "review_assurance": null,
+          "inherited_classes": {
+            "sensitive-executor-routing": 2,
+            "snapshot-observation-domain": 2,
+            "verified-traversal-budget": 2,
+            "optimization-acceptance-oracle": 2,
+            "early-stop-declaration-syntax": 2
+          },
+          "class_counts": {
+            "sensitive-executor-routing": 2,
+            "snapshot-observation-domain": 3,
+            "verified-traversal-budget": 2,
+            "optimization-acceptance-oracle": 2,
+            "early-stop-declaration-syntax": 2
+          },
+          "review_reservation": null,
+          "effective_write_set": [
+            {
+              "path": "ops/lease_publish.py",
+              "type": "exact"
+            },
+            {
+              "path": "ops/lease_publish_test.py",
+              "type": "exact"
+            }
+          ],
+          "effective_review_class": "sensitive",
+          "required_checks": [
+            [
+              ".github/workflows/ci.yml",
+              "gate (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-packet-loop (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-ops (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/lease-pr.yml",
+              "kiem-lease-pr"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-registry (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-cong-cu-gop (ubuntu-latest)"
+            ]
+          ],
+          "land_obligations": [
+            "E5, review độc lập, human audit và duyệt từng SHA.",
+            "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+          ],
+          "change_policy_sha": null,
+          "closure_descriptor": {
+            "owner": "ducthangho",
+            "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+            "mission_issue": 1745,
+            "packet_id": "wp1749",
+            "revision": 1,
+            "planned_generation": 1,
+            "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+            "scope": [
+              "ops/lease_publish.py",
+              "ops/lease_publish_test.py"
+            ],
+            "expiry": "2026-12-24T00:00:00Z",
+            "decision_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7799934006",
+            "comment_id": 7799934006,
+            "created_at": "2026-12-17T08:25:20Z",
+            "comment_body_sha256": "88430aa58a9d4b59e8d99e8c378ece36152d35666a504833f88f4173afa6a948",
+            "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+            "proposal_sha256": "24a99b6b6d3824210632448a6686895676b32ad296a77ed2a08ee2d59c582af8",
+            "plan_hash": "a8951c775189c412297f9e392babb6e00edcd65f65a7559714f7abc5b65a79d0",
+            "decision": "approved",
+            "authority": "ducthangho, GitHub admin",
+            "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+          },
+          "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+          "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+          "spec_ref": "refs/heads/ops/wp1749-r1-spec",
+          "spec_oid": "67a2311aa284ac423191751041fb35222f626638",
+          "spec_path": "ops/specs/wp1749-r1.md",
+          "proposed_hash": "4f8b48370160af5c79a9305e13a826d2e93554f478b3347cd04a19c15a6492fa",
+          "review_input": "5dee0ae854ad0b1625b983b701109663b0ae56bbe3c5cd4a60047b99fc16c051",
+          "reviewer": "codex",
+          "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800090288",
+          "q5_r1_oid": "945ff10c147d7b6a7582a5fb6e615d83e4697c13",
+          "review_outcome_r1": "blocked",
+          "open_findings": [
+            {
+              "id": "F02",
+              "class_slug": "snapshot-observation-domain",
+              "muc": "P1"
+            }
+          ],
+          "q6_required": [
+            "F02"
+          ],
+          "finding_counts": {
+            "F02": 1
+          }
+        },
+        "q6_receipt": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800127029",
+        "effective_write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "effective_review_class": "sensitive",
+        "required_checks": [
+          [
+            ".github/workflows/ci.yml",
+            "gate (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-packet-loop (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-ops (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/lease-pr.yml",
+            "kiem-lease-pr"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-registry (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-cong-cu-gop (ubuntu-latest)"
+          ]
+        ],
+        "land_obligations": [
+          "E5, review độc lập, human audit và duyệt từng SHA.",
+          "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+        ],
+        "change_policy_sha": null,
+        "closure_descriptor": {
+          "owner": "ducthangho",
+          "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+          "mission_issue": 1745,
+          "packet_id": "wp1749",
+          "revision": 2,
+          "planned_generation": 1,
+          "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "scope": [
+            "ops/lease_publish.py",
+            "ops/lease_publish_test.py"
+          ],
+          "expiry": "2026-12-24T00:00:00Z",
+          "decision_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800176606",
+          "comment_id": 7800176606,
+          "created_at": "2026-12-17T08:35:51Z",
+          "comment_body_sha256": "83773e9a92bfcd34b5bc08ec55ff35c7de2799f718b8e5a6eea3e307048288f8",
+          "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+          "proposal_sha256": "e8829f302ddf94abd741717c74f2ca71574093da7213d7b543d00afe70378209",
+          "plan_hash": "a8951c775189c412297f9e392babb6e00edcd65f65a7559714f7abc5b65a79d0",
+          "decision": "approved",
+          "authority": "ducthangho, GitHub admin",
+          "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+        },
+        "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+        "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+        "spec_ref": "refs/heads/ops/wp1749-r2-spec",
+        "spec_oid": "370d1a93dd08f6ed1e673a6d595a1d2b233b2e1a",
+        "spec_path": "ops/specs/wp1749-r2.md",
+        "proposed_hash": "088301f2398fdb25491d5517ece94dfd5478552c8a8ec7eb9289d2bcc95dde2e",
+        "review_input": "7cb7ee5bdc5b8d1487577da2aa57b3b3bf797ad93ecddd284ad8e4ea59d41653",
+        "reviewer": "codex",
+        "review_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800378120",
+        "q5_r2_oid": "bc618ef0b395f31618836f183cc7f8aa494ab629",
+        "review_outcome_r2": "blocked",
+        "stop_reason": "blocked_same_failure",
+        "stop_ids": [
+          "F02"
+        ],
+        "q6_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800396342",
+        "matrix_url": "https://github.com/ducthangho/tra-luat/issues/1749#issuecomment-7800407626",
+        "cancellation_reason": "Thay thế bằng A3 sau blocked_same_failure F02 ×2",
+        "successor": "wp1751"
+      },
+      "wp1751": {
+        "issue": 1751,
+        "revision": 2,
+        "state": "cancelled",
+        "spec_hash": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+        "draft_sha256": "c893ec3eb3edcd9cf284d7c16757d9a95dfb6a68c31d98eaf6d9f64d9fa05149",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804542750",
+        "lease_id": "wp1751-r2-g2-claude",
+        "generation": 2,
+        "planned_generation": 2,
+        "predecessor": "wp1749",
+        "successor_depth": 3,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "closure_status": "scoped_exception_approved",
+        "closure_proposal_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804626169",
+        "dispatch_allowed": false,
+        "review_assurance": null,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 1
+        },
+        "review_reservation": null,
+        "effective_write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "effective_review_class": "sensitive",
+        "required_checks": [
+          [
+            ".github/workflows/ci.yml",
+            "gate (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-packet-loop (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-ops (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/lease-pr.yml",
+            "kiem-lease-pr"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-registry (ubuntu-latest)"
+          ],
+          [
+            ".github/workflows/ci.yml",
+            "gate-cong-cu-gop (ubuntu-latest)"
+          ]
+        ],
+        "land_obligations": [
+          "E5, review độc lập, human audit và duyệt từng SHA.",
+          "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+        ],
+        "change_policy_sha": null,
+        "closure_descriptor": {
+          "owner": "ducthangho",
+          "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+          "mission_issue": 1745,
+          "packet_id": "wp1751",
+          "revision": 2,
+          "planned_generation": 2,
+          "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "scope": [
+            "ops/lease_publish.py",
+            "ops/lease_publish_test.py"
+          ],
+          "expiry": "2026-12-24T00:00:00Z",
+          "decision_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804742364",
+          "comment_id": 7804742364,
+          "created_at": "2026-12-17T11:40:14Z",
+          "comment_body_sha256": "426674a3066996f4a20cedd66c0fae3700f446774771e5252bfb89e73d4847f4",
+          "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+          "proposal_sha256": "5ab89c97f828bde500f63766bb0d9f7aac47a5d6b6212eef91ec92bd2721c664",
+          "plan_hash": "10f433e9f459f9d0c8d69a8a483c8cda22a6c080992b7b0797a8c96db77ddee7",
+          "decision": "approved",
+          "authority": "ducthangho, GitHub admin",
+          "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+        },
+        "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+        "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+        "spec_ref": "refs/heads/ops/wp1751-r2-spec@2359af7bd00cf9b01e8dc18310e44bed1d2e6d32",
+        "spec_oid": "2359af7bd00cf9b01e8dc18310e44bed1d2e6d32",
+        "spec_path": "ops/specs/wp1751-r2.md",
+        "proposed_hash": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+        "review_input": "122bbb2345b5253b2672916e6b3ee01266b15c3ba77668e043716563af1f8d8c",
+        "reviewer": "codex",
+        "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7802061539",
+        "q5_r1_oid": "df8696595ec47f13cf27d6f6d8308f88114fad03",
+        "review_outcome_r1": "approve",
+        "open_findings": [
+          "F06"
+        ],
+        "q6_required": [],
+        "finding_counts": {
+          "F06": 1
+        },
+        "capability_reservation": null,
+        "candidate_reservation": null,
+        "capability_authority": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7802190777",
+        "capability_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7802214742",
+        "capability_provider": "anthropic_claude",
+        "capability_model": "claude-opus-5",
+        "capability_run": "3643d53c34814475b0c550f5a1e41d24",
+        "capability_only": true,
+        "pre_freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804943762",
+        "spec_sha256_required": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+        "spec_blob": "de6c4a4e01043892aa05a461644e681e4a7175fa",
+        "freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7805342498",
+        "frozen_at": "2026-12-17T12:04:59Z",
+        "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+        "start_from_sha": "96f9e4b13549e905222e3d2c3f9465a27af5e339",
+        "execution_authority": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7807199331",
+        "executor_model": "claude-opus-5",
+        "minimum_effort": "xhigh",
+        "executor_minutes_reserved": 0,
+        "candidate_review_minutes_reserved": 25,
+        "attempts": {
+          "used": 2,
+          "reserved": 0,
+          "limit": 3
+        },
+        "target_branch": "mission/1745/integration",
+        "candidate_local_only": true,
+        "pre_review_passed": false,
+        "pending_draft_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813476854",
+        "pending_draft_sha256": "23d10c5f80914a23c49b02eb090d2646af4f0201b5383262d62fe65e46f7cd73",
+        "pending_size_sha256": "8e0c7ba6fa4c75fb868c2b68c6181f676977865b99665746aa8d0950dc8a4b07",
+        "r2_proposal": {
+          "revision": 2,
+          "planned_generation": 2,
+          "draft_sha256": "c893ec3eb3edcd9cf284d7c16757d9a95dfb6a68c31d98eaf6d9f64d9fa05149",
+          "draft_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804542750",
+          "size_sha256": "c2a4988545142139735b832c10f51903544450010e4c3b5b964f1da699e52a4a",
+          "nang_tran": {
+            "ai_nang": "ducthangho",
+            "can_cu": "git diff --numstat 0f784131b83d3d4e15b47ffed9690677773d1beb 96f9e4b13549e905222e3d2c3f9465a27af5e339 đo L +226/-0 và T +218/-0, tổng 444/450. Còn 6 dòng. Oracle, đối chứng âm và kiểm cách ly phải chạy trên đúng API cùng diff trước review. Tách test sang B sẽ để phần đọc ref chưa có chứng minh nguồn và parity qua cửa A3. Giữ hai tệp, không nối production.",
+            "tran_cu": {
+              "tep": 6,
+              "dong_them": 450
+            },
+            "tran_moi": {
+              "tep": 2,
+              "dong_them": 900
+            }
+          },
+          "authority": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804601398",
+          "continuation_sha": "96f9e4b13549e905222e3d2c3f9465a27af5e339",
+          "continuation_tree": "5b4a1b632a73a2fdcdd632faedc8063694e38f3b",
+          "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "closure_status": "owner_exception",
+          "spec_hash": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+          "dispatch_allowed": false,
+          "closure_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804626169",
+          "closure_proposal_hash": "5ab89c97f828bde500f63766bb0d9f7aac47a5d6b6212eef91ec92bd2721c664",
+          "review_sources_manifest": "15a58744fa70ef7abcab6bfd07c5fe9891c807df192990a0af931b2474cd0cf3",
+          "effective_write_set": [
+            {
+              "path": "ops/lease_publish.py",
+              "type": "exact"
+            },
+            {
+              "path": "ops/lease_publish_test.py",
+              "type": "exact"
+            }
+          ],
+          "effective_review_class": "sensitive",
+          "required_checks": [
+            [
+              ".github/workflows/ci.yml",
+              "gate (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-packet-loop (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-ops (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/lease-pr.yml",
+              "kiem-lease-pr"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-registry (ubuntu-latest)"
+            ],
+            [
+              ".github/workflows/ci.yml",
+              "gate-cong-cu-gop (ubuntu-latest)"
+            ]
+          ],
+          "land_obligations": [
+            "E5, review độc lập, human audit và duyệt từng SHA.",
+            "Mọi gate kể cả full mutant audit, CI PR/master, Windows trình riêng. Không trao đường land-only cho worker."
+          ],
+          "change_policy_sha": null,
+          "closure_descriptor": {
+            "owner": "ducthangho",
+            "reason": "Thiếu policy và schema tại base. Chưa chứng nhận closure bắc cầu.",
+            "mission_issue": 1745,
+            "packet_id": "wp1751",
+            "revision": 2,
+            "planned_generation": 2,
+            "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+            "scope": [
+              "ops/lease_publish.py",
+              "ops/lease_publish_test.py"
+            ],
+            "expiry": "2026-12-24T00:00:00Z",
+            "decision_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804742364",
+            "comment_id": 7804742364,
+            "created_at": "2026-12-17T11:40:14Z",
+            "comment_body_sha256": "426674a3066996f4a20cedd66c0fae3700f446774771e5252bfb89e73d4847f4",
+            "approval_source": "Quyết định chủ kho qua Codex Cloud, ghi hộ",
+            "proposal_sha256": "5ab89c97f828bde500f63766bb0d9f7aac47a5d6b6212eef91ec92bd2721c664",
+            "plan_hash": "10f433e9f459f9d0c8d69a8a483c8cda22a6c080992b7b0797a8c96db77ddee7",
+            "decision": "approved",
+            "authority": "ducthangho, GitHub admin",
+            "expires_early": "Thu hồi, kết thúc Packet, đổi base, phạm vi, rủi ro, revision hoặc generation, policy hay schema xuất hiện."
+          },
+          "effective_write_set_nguon": "khai_bao_vi_policy_vang",
+          "write_set_hash": "21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b",
+          "spec_ref": "refs/heads/ops/wp1751-r2-spec@2359af7bd00cf9b01e8dc18310e44bed1d2e6d32",
+          "spec_oid": "2359af7bd00cf9b01e8dc18310e44bed1d2e6d32",
+          "spec_path": "ops/specs/wp1751-r2.md",
+          "proposed_hash": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+          "review_outcome": "approve",
+          "review_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804908758",
+          "q5_oid": "1c5441a61b54f4414687cf2054c038b1621cae06",
+          "state": "frozen",
+          "spec_sha256_required": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3",
+          "spec_blob": "de6c4a4e01043892aa05a461644e681e4a7175fa",
+          "pre_freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804943762",
+          "freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7805342498",
+          "frozen_at": "2026-12-17T12:04:59Z",
+          "start_from_sha": "96f9e4b13549e905222e3d2c3f9465a27af5e339"
+        },
+        "r1_candidate_reservation": {
+          "id": "wp1751/ma/1",
+          "provider": "openai_codex",
+          "family": "openai",
+          "minutes": 25,
+          "independent": true,
+          "scope": "Chỉ review độc lập trên exact candidate sau preflight đạt, trước push.",
+          "proposed_hash": "c4dbdd853a24ba003628773b2a4ea2ca9add4ea566a695e6adb724c176fb4894"
+        },
+        "review_input_r1": "38a6f26bb1bd014adf98e7a3dbe11931d892f0dda711c36966e7afae2c6c22d7",
+        "review_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804908758",
+        "q5_r2_oid": "1c5441a61b54f4414687cf2054c038b1621cae06",
+        "review_outcome_r2": "approve",
+        "g1_history": {
+          "lease_sha": "185cf6549c24d4b972429bfbd52adf2e7fbad662",
+          "lease_until": "2026-12-17T15:52:54Z",
+          "bot_id": 7803734949,
+          "branch": "agent/wp1751-g1-claude",
+          "work_order_id": "wp1751-r1-g1-a1-claude",
+          "prompt_bundle": "c8c98bf335ecc77662c55fc07ab1e1542eb07df17c49a35cd0438e5a2a7f1be7",
+          "launch_prompt": "8c38b7af41522b7fc85c1f524f7d342d2e00f761b8f78d007ae04a1cdaa1e7a6",
+          "head_sha": "96f9e4b13549e905222e3d2c3f9465a27af5e339",
+          "tree": "5b4a1b632a73a2fdcdd632faedc8063694e38f3b",
+          "handoff": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804171946",
+          "stop_reason": "A3_executor_budget_exhausted",
+          "full_harness_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7804361756",
+          "generation": 1,
+          "lease_id": "wp1751-r1-g1-claude",
+          "spec_hash": "c4dbdd853a24ba003628773b2a4ea2ca9add4ea566a695e6adb724c176fb4894",
+          "spec_ref": "refs/heads/ops/wp1751-r1-spec@b1c0bb0a74dcfb7bbc1e8048dac3cab237816eba",
+          "spec_oid": "b1c0bb0a74dcfb7bbc1e8048dac3cab237816eba",
+          "freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7803516862",
+          "execution_authority": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7803559072",
+          "revision": 1,
+          "state": "blocked"
+        },
+        "lease_sha": "9bbdc39197b955e33c0060c7e4d576a11dd1a0b0",
+        "lease_until": "2026-12-17T20:54:11Z",
+        "bot_id": 7811956672,
+        "branch": "agent/wp1751-g2-claude",
+        "work_order_id": "wp1751-r2-g2-a2-claude",
+        "prompt_bundle": "dc1123f32c553a960a6c6e7c640fe897da4fe724db4813487744842e74ed9d32",
+        "launch_prompt": "feb9ebd6a13d56bf7368f3092fec14598575cfe9d2b8739fdb7e4e7eb56d23df",
+        "head_sha": "ebc0f74b7cf7ea6d2cfc76a2cdb684ae1095c939",
+        "tree": "ef32acc99c20d25248e6c34ab78cc6fc123da823",
+        "handoff": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813068098",
+        "stop_reason": "ADR-0069 Q3 tách sau dac_ta/3 blocked F06. Sổ https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7825372377",
+        "full_harness_receipt": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813277376",
+        "r3_proposal": {
+          "revision": 3,
+          "planned_generation": 3,
+          "draft_sha256": "23d10c5f80914a23c49b02eb090d2646af4f0201b5383262d62fe65e46f7cd73",
+          "draft_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813476854",
+          "size_sha256": "8e0c7ba6fa4c75fb868c2b68c6181f676977865b99665746aa8d0950dc8a4b07",
+          "nang_tran": {
+            "ai_nang": "ducthangho",
+            "can_cu": "git diff --numstat 0f784131b83d3d4e15b47ffed9690677773d1beb ebc0f74b7cf7ea6d2cfc76a2cdb684ae1095c939 đo L +232 và T +668, tổng +900/−0. Cần đối chứng PID, phát lại bằng chứng và guard standalone ngay ở A3. Giữ hai tệp, không nối production. Chỉ áp dụng r3 G3.",
+            "tran_cu": {
+              "tep": 6,
+              "dong_them": 450
+            },
+            "tran_moi": {
+              "tep": 2,
+              "dong_them": 1000
+            }
+          },
+          "authority": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813569453",
+          "continuation_sha": "ebc0f74b7cf7ea6d2cfc76a2cdb684ae1095c939",
+          "continuation_tree": "ef32acc99c20d25248e6c34ab78cc6fc123da823",
+          "base_sha": "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "closure_status": "scoped_exception_approved",
+          "spec_hash": null,
+          "dispatch_allowed": false,
+          "closure_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7813599968",
+          "closure_proposal_hash": "5a220b8a50809c3bebbedc9e22ff9ee1a1ddc0313a1e4d3e022ab1f59d17a7da",
+          "review_sources_manifest": "fe201eae8d6b66843d4bdbdde90e4a61f2c04707e7204ec18740112cdc655071",
+          "closure_decision_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7824895630",
+          "closure_decision_body_sha256": "74ba0e4dc19a1d153674b0951eb187d99c55aeb378494580a9437b3870288563",
+          "spec_ref": "refs/heads/ops/wp1751-r3-spec@8e1b4b2f2603a0e8792d0e40876511c220b50fc0",
+          "spec_oid": "8e1b4b2f2603a0e8792d0e40876511c220b50fc0",
+          "spec_path": "ops/specs/wp1751-r3.md",
+          "spec_blob": "27b223b4a4035e77b06acaa8ce594a12a31e7933",
+          "proposed_hash": "7f129d90a5788831fe454c97d3d29270049cf08314c4d619310f1de4218316a5",
+          "spec_publication_url": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7824910810",
+          "quota_waiver": "Chỉ wp1751/dac_ta/3, miễn xác minh hard quota ngày/tháng ADR-0029, giữ mọi trần, dừng nếu provider hết quota.",
+          "review_reservation": null,
+          "review_receipt_r3": "https://github.com/ducthangho/tra-luat/issues/1751#issuecomment-7825279485",
+          "q5_r3_oid": "8aa662853f512c22e237aa4a3c0337f9d8412d72",
+          "q5_r3_sha256": "4b6fd93deae780f6b9208fffc1e999e86c79be283a41ff7228d0ad047ac049e6",
+          "review_outcome_r3": "blocked",
+          "review_run_r3": "671a91f5db4546a8ba5235a984bfdd6c",
+          "stop_reason": "dac_ta/3 blocked F06 P1 implementation-size-feasibility. R3 là revision review thứ ba (ADR-0069 Q2 trục 4). Không tự mở r4; chờ quyết định đường Q3 và ngân sách."
+        },
+        "r2_candidate_reservation": {
+          "id": "wp1751/ma/1",
+          "provider": "openai_codex",
+          "family": "openai",
+          "minutes": 25,
+          "independent": true,
+          "scope": "wp1751 r2 G2 dự kiến, chỉ giữ ngân sách ma/1 trước freeze. Chưa cho phép gọi.",
+          "draft_sha256": "c893ec3eb3edcd9cf284d7c16757d9a95dfb6a68c31d98eaf6d9f64d9fa05149",
+          "proposed_hash": "f7d0db3fb6fbbd05b18f223ac66d0a0aca7c5e27df9e4c94f49bf68f030bdba3"
+        },
+        "released_reservation": {
+          "id": "wp1751/ma/1",
+          "provider": "openai_codex",
+          "family": "openai",
+          "minutes": 25,
+          "independent": true,
+          "scope": "Chỉ giữ ngân sách ma/1 một lần. Neo vào băm r3 sau khi bổ sung trường Dispatcher trước freeze. Chưa cho chạy.",
+          "draft_sha256": "23d10c5f80914a23c49b02eb090d2646af4f0201b5383262d62fe65e46f7cd73",
+          "proposed_hash": null
+        },
+        "successors": [
+          "A3-1",
+          "A3-2"
+        ]
+      },
+      "A3-2": {
+        "issue": null,
+        "revision": null,
+        "state": "proposed",
+        "spec_hash": null,
+        "predecessor": "wp1751",
+        "successor_depth": 4,
+        "executor": "claude",
+        "reviewer": "google_antigravity",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "max_attempts": 2,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 1
+        },
+        "dispatch_allowed": false,
+        "depends_on": [
+          "wp1758"
+        ]
+      },
+      "wp1758": {
+        "issue": 1758,
+        "revision": 3,
+        "state": "closed",
+        "spec_hash": "f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433",
+        "predecessor": "wp1751",
+        "successor_depth": 4,
+        "executor": "claude",
+        "reviewer": "google_antigravity",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "max_attempts": 2,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 1
+        },
+        "dispatch_allowed": true,
+        "packet_id": "wp1758",
+        "draft_sha256": "6138708e56fb88665cc80e210b4a07a5d83baaab3fc0d41ee35f7ce991aaef92",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7826416170",
+        "size_sha256": "f36c2e86ede782ed0cbdb5b54be0f2ac3df5bd7c299ef542885d78f671bb4648",
+        "closure_status": "scoped_exception_approved",
+        "closure_proposal_hash": "7c8aa7c3719768a18025d3b17e6932ab0dc432b93edabf5a1f8eed6591e51fa5",
+        "decision_url": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7826533479",
+        "spec_ref": "refs/heads/ops/wp1758-r3-spec@7a3fea08310ea2f04dbbf973aaaaa74f0c3aed2d",
+        "spec_path": "ops/specs/wp1758-r3.md",
+        "spec_blob": "8b2d2190596bd9e14a0d7926296f9352ae491ab5",
+        "proposed_hash": "f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433",
+        "generation": 3,
+        "quota_waiver": "Chỉ wp1758/dac_ta/3, miễn xác minh hard quota ADR-0029, giữ mọi trần, dừng nếu provider hết quota.",
+        "review_reservation": null,
+        "review_receipt_r1": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7826004791",
+        "q5_r1_oid": "b6447b2220aacab1b7f83b53b13b766297cae294",
+        "q5_r1_sha256": "a217914f5a9436b02357668d3061541b83955b830d138d3f094363bcff32faed",
+        "review_outcome_r1": "blocked",
+        "review_run_r1": "b0408f67dc1e4377ab9d013c637c6bab",
+        "served_model_verified": false,
+        "open_findings": [],
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "split-scope-contradiction": 1,
+          "uncertified-api-honesty-contract": 1,
+          "spec-plan-authority-mismatch": 2,
+          "inherited-class-slug-omission": 1,
+          "snapshot-validation-fail-open": 1,
+          "unpinned-fixture-clock-flake": 1,
+          "missing-acceptance-oracle-and-teeth": 1,
+          "temp-resource-and-uri-portability": 1,
+          "windows-cp1252-stdio-encoding": 0
+        },
+        "review_receipt_r2": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7826364292",
+        "q5_r2_oid": "3cef9f859a3fd549ee71bd4ea18ce29c6f1ed673",
+        "q5_r2_sha256": "b866556fc79ca9b5e35ca3ba494ebb9f517f00e8a47f5c613120edd477161c73",
+        "review_outcome_r2": "blocked",
+        "review_run_r2": "a280dd194ee840368884031904eea14a",
+        "review_receipt_r3": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7826816932",
+        "q5_r3_oid": "c8f02dfb0b9dc712eaa53361f068993be9b58283",
+        "q5_r3_sha256": "7e308298cbf95db0f341f990322ed95cd3c5463e41bf0875262394c5df186958",
+        "review_outcome_r3": "approve",
+        "review_run_r3": "73861fff46a24064ac15e23efc43a618",
+        "open_p3": [
+          "M08 windows-cp1252-stdio-encoding (ma/4): cần vá có xác nhận reviewer hoặc chủ kho miễn neo SHA trước bỏ draft/merge"
+        ],
+        "freeze_approval": {
+          "url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7826884636",
+          "spec_hash": "f2a47e4cbc1b556fff1c69c83bcd77760672d74d102905687dd463a53e5dc433",
+          "condition": "capability executor và reviewer"
+        },
+        "f09_plan_fix": "Plan r9 MCR-1745-09",
+        "capability_reservation": null,
+        "frozen_at": "2026-12-18",
+        "freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827136363",
+        "capability_receipt": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827136018",
+        "capability_run": "e1617a3242e140a2aec455234cdda928",
+        "capability_model": "claude-opus-5",
+        "capability_provider": "anthropic_claude",
+        "executor_model": "claude-fable-5-2",
+        "minimum_effort": "xhigh",
+        "planned_generation": 1,
+        "trust_grant": {
+          "url": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827037782",
+          "scope": "rv58c/ws chỉ capability/1",
+          "revoked": true
+        },
+        "lease_id": "wp1758-r3-g3-claude",
+        "lease_sha": "6c3607c8fadd5c5efa0cffae269a52ce85005eed",
+        "lease_until": "2026-12-18T20:17:40Z",
+        "lease_comment": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7844897415",
+        "lease_workflow_run": 50203883818,
+        "execution_authority": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827306400",
+        "branch": "agent/wp1758-g1-claude",
+        "candidate_local_only": false,
+        "attempts": 6,
+        "work_order_id": "wp1758-r3-g1-a2-claude",
+        "executor_minutes_reserved": 75,
+        "quota_waiver_a1": "Anthropic, chỉ a1",
+        "candidate_reservation": null,
+        "head_sha": "0e79c994c8e4f7907ea627fb5a9e8a7d1c5f8d6d",
+        "tree": "50cbfe35d062d689a00610e95fcb977865eb583a",
+        "handoff": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7828083687",
+        "diff_sha256": "217b209133c6530e5d494849364b646bcbd23b2ff460549e79a6796768ceb110",
+        "numstat": {
+          "ops/lease_publish.py": [
+            208,
+            0
+          ],
+          "ops/lease_publish_test.py": [
+            790,
+            0
+          ]
+        },
+        "full_harness_receipt": "314/314 x2 rc0 Dispatcher",
+        "executor_run_a1": "f2f0ce749e1a418eb0368d8aae54fd51",
+        "trust_grant_exec": {
+          "url": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7827306400",
+          "revoked": true
+        },
+        "pre_review_passed": true,
+        "review_receipt_ma1": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7828501756",
+        "q5_ma1_oid": "3ee0a6bd25d68bddc16dea20ba3974b45e531281",
+        "q5_ma1_sha256": "1a04d6c1b4c2f47d83e723b05559222eed115a5caac9a9b8661cfc84696d8588",
+        "review_outcome_ma1": "changes_requested",
+        "start_from_sha": "97acb11dc3d9523b43d06f7aa943901e6fff87d3",
+        "executor_model_amendment": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7828534527",
+        "execution_authority_a2": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7828534527",
+        "quota_waiver_a2": "Anthropic, chỉ a2",
+        "handoff_a2": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7829507466",
+        "executor_run_a2": "78526ac9738a4f49969d3853fe1b1b59",
+        "size_owner_decision": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7829043623",
+        "review_receipt_ma2": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7829867697",
+        "q5_ma2_oid": "2f63f344c75703f2131e0ed98be078bb736780b9",
+        "q5_ma2_sha256": "d7784eb7f99ef76ef475136822755e65b3984ef4033dc20ffe2b3bf2c5ebf9d2",
+        "review_outcome_ma2": "approve",
+        "approved_candidate": "0e79c994c8e4f7907ea627fb5a9e8a7d1c5f8d6d",
+        "pushed_sha": "0e79c994c8e4f7907ea627fb5a9e8a7d1c5f8d6d",
+        "pr": 1764,
+        "pr_url": "https://github.com/ducthangho/tra-luat/pull/1764",
+        "push_authority": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7829875009",
+        "target_branch": "mission/1745/integration",
+        "ci_failure_ea693e9b": "gate-ops 308/314, %aI in Z trên git 2.56.1; https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7830469723",
+        "a3": "Dispatcher áp bản vá 2 dòng, không gọi model; gate git 2.43 314/314; t270 git 2.56.1 gốc 0/1 vá 1/1",
+        "review_receipt_ma3": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7831155234",
+        "q5_ma3_oid": "cf47c53b0f320421c4cde7de31b9bf6bb8e4355b",
+        "q5_ma3_sha256": "c062a89d67161342074fdc2377f081fe036fb0fe8a2b1d4477731b63b9e5ccdb",
+        "review_outcome_ma3": "approve",
+        "ci_pr": {
+          "head": "f17b349477fb2d4f1762c256948f10246010696b",
+          "jobs": "40/40 success",
+          "required_checks": "6/6 success",
+          "gate_ops_git": "2.56.1, 314/314 [A][B] và trực tiếp",
+          "mergeable_state": "clean",
+          "do_luc": "2026-12-18T06:14Z"
+        },
+        "windows_m3_f17b3494": {
+          "ci": "run 50242959213: gate-ops đỏ mới t272; packet-loop đỏ giống base run 50243084498",
+          "local": "DESKTOP-T9R33P2 nền 292/294 (t40,t125) · ứng viên 298/301 (t40,t125,t272); do-luong.csv 2 dòng",
+          "ket_luan": "M3(b) không đạt",
+          "nguyen_nhan": "text=True stdin \\r\\n; chẩn đoán text rc128 bytes rc0"
+        },
+        "windows_ci_request": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7832733399",
+        "pr_comment_windows": "https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7834223785",
+        "review_receipt_ma4": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7835696147",
+        "q5_ma4_oid": "1906dbd93194fce0fcd59186cf6da4864fd44ae6",
+        "q5_ma4_sha256": "0bea6bbe6f799e0e4d7386a5c8b92bb555e8333a91c1f10ccb078273abd55fe0",
+        "review_outcome_ma4": "approve",
+        "windows_ci_run_80d0108": 50262256837,
+        "windows_local_80d0108": "C:\\tl-win\\wp1758-80d0108 trên DESKTOP-T9R33P2, bắt đầu 2026-12-18T09:05Z",
+        "windows_m3_80d0108": {
+          "ket_luan": "M3(b) đạt",
+          "local": "DESKTOP-T9R33P2 nền 0f784131 293/294 (t40) · ứng viên 80d01088 299/301 (t40,t125); t272 QUA; t125 timeout 950s, cũng đỏ trên nền lượt 07:44Z; do-luong.csv 2 dòng; khoá nhả 10:08:35Z",
+          "ci": "run 50262256837: gate-ops 295/301, tập đỏ trùng base run 50243084498 (288/294, 6 ca), delta 0; packet-loop đỏ giống base; gate/gate-nhanh/gate-cong-cu xanh; gate-registry chưa xong lúc 10:30Z (base cancelled sau 2.5h)",
+          "linux_ci": "80d01088: mọi check Linux success"
+        },
+        "m9_full_mutant_audit": {
+          "quyet_dinh": "miễn",
+          "dong": "full_mutant_audit: 179b1208e640d611e100405bfe5db58ce9b64405 mien",
+          "comment": "https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7838886580",
+          "doc_lai": "khớp từng byte, OWNER, chưa sửa"
+        },
+        "m08_xu_ly": "vá a5 theo lớp windows-cp1252-stdio-encoding, xác nhận bằng ma/5",
+        "lease_ref": "refs/heads/ops/lease-wp1758-r3-g3-claude@f24b421847e943739501c164d7757006988a05e1",
+        "a5": "Dispatcher vá theo lớp M08: _kiem_a_wp1758 ép UTF-8, _fx_g/_fx_adv encoding utf-8, t277 cp1252; +1015/-0 từ base (trần 1050); ruff F delta 0; gate git 2.43 315/315 rc0; kiểm A ĐẠT; đột biến gỡ _ep_utf8_stdio làm t277 ĐỎ charmap",
+        "review_receipt_ma5": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7838597366",
+        "q5_ma5_oid": "df043614f81bfd359cc52f299d8a04601ea2e77f",
+        "q5_ma5_sha256": "4e231bdced9f8834491cfafeb2e5409b4b464138cc81b2cb550faa47953bea5a",
+        "review_outcome_ma5": "approve",
+        "windows_ci_run_179b120": 50282767437,
+        "windows_local_179b120": "C:\\tl-win\\wp1758-179b120 trên DESKTOP-T9R33P2, phóng 2026-12-18T11:2xZ",
+        "windows_m3_179b120": {
+          "ket_luan": "M3(b) đạt",
+          "local": "DESKTOP-T9R33P2 git 2.56.0 py 3.12.10: nền 0f784131 292/294 {t40,t125} · ứng viên 179b1208 300/302 {t40,t125}, đỏ mới rỗng, t277 QUA; t192 ĐỎ chỉ trong lượt con [B] của t125; do-luong.csv 2 dòng; khoá nhả 12:17:03Z",
+          "ci": "run 50282767437: gate xanh; gate-ops 296/302 tập đỏ trùng base 50243084498, delta 0; packet-loop 15 ca trùng base; gate-registry đang chạy lúc 12:31Z; comment PR 7839887929",
+          "linux_ci": "179b1208: mọi check Linux success, mergeable_state clean"
+        },
+        "kiem_merge_179b120": {
+          "rc": 12,
+          "thieu": [
+            "K2 CI",
+            "K3 connector",
+            "K4 review offline"
+          ],
+          "dat": [
+            "K0",
+            "K1",
+            "K5",
+            "K6",
+            "K7"
+          ],
+          "chu_kho_comment": "https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7840551662"
+        },
+        "ngoai_le_merge": {
+          "K2": "Windows 50282767437 đỏ nền delta 0",
+          "K4": "verdict ma/5 dạng JSON",
+          "K3": "thay bằng wp1758/connector/1 Antigravity",
+          "chi_cho_head": "179b1208e640d611e100405bfe5db58ce9b64405",
+          "url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7840590284"
+        },
+        "review_receipt_connector1": "https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7841071803",
+        "review_outcome_connector1": "changes_requested",
+        "connector1_run": "73a74818d2de4de4b84361f53ddb0aab ghi_workspace rc16 (chỉ ops/__pycache__ ignored)",
+        "a6": "Dispatcher vá theo lớp C02 (git_exe tuyệt đối, luot tên trơn), C03 (_fx1758_kiem_kieu, argv list chuỗi), C04 (oracle 12 đòi stderr); +1046/-0 từ base (trần G2 1050); ruff F delta 0; gate git 2.43 315/315 rc0; kiểm A ĐẠT; 5/5 đột biến giết đúng lý do",
+        "review_receipt_ma6": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7842405206",
+        "q5_ma6_oid": "4c4d86588394ddd447e745cc5a47ea8ffd5bdb94",
+        "q5_ma6_sha256": "b1b29fe1385a2c6506fd5d74ca5cc20e0f9335bade0f9fd06ddcebeb660d7b31",
+        "review_outcome_ma6": "approve",
+        "ma6_stdout_sha256": "6dcde2976b91fe913855a31b11f380de9b0bea8910706089ccd18d2a75e40e4d",
+        "kiem_verdict_ma6": "rc 12 cấu trúc chuỗi: tiền nhiệm là connector/1 ngoài chuỗi Q5",
+        "windows_local_0e79c99": "C:\\tl-win\\wp1758-0e79c99 trên DESKTOP-T9R33P2",
+        "windows_m3_0e79c99": {
+          "ket_luan": "M3(b) đạt",
+          "local": "DESKTOP-T9R33P2 git 2.56.0 py 3.12.10: nền 0f784131 292/294 {t40,t125} · ứng viên 0e79c994 300/302 {t40,t125}, đỏ mới rỗng; do-luong.csv 2 dòng; khoá nhả 14:58:43Z",
+          "ci": "run 50309180118: gate xanh; gate-ops 296/302 tập đỏ trùng base 50243084498 delta 0; packet-loop 15 nền + wp1342_native_job_long PermissionError tệp tạm (comment PR 7842670328); gate-registry đang chạy",
+          "linux_ci": "0e79c994: 41 success, 1 skipped"
+        },
+        "lease_g2_thay_the": "G2 mang da_bi_thay_the: wp1758-r3-g3-claude trên ref G3; G2 hết hạn 15:35:19Z",
+        "merged_sha": "7a31ddc1b53d7e4133fb95a810dce07c2e5593b1",
+        "merge_target": "mission/1745/integration",
+        "merge_parents": [
+          "0f784131b83d3d4e15b47ffed9690677773d1beb",
+          "0e79c994c8e4f7907ea627fb5a9e8a7d1c5f8d6d"
+        ],
+        "tree_M": "50cbfe35d062d689a00610e95fcb977865eb583a",
+        "m8": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7845005183",
+        "kiem_merge_0e79c99": "rc 12 chỉ thiếu K3; ngoại lệ K3 MCR-14/15 (pull/1764#issuecomment-7844961439)",
+        "mien_chu_kho": "https://github.com/ducthangho/tra-luat/pull/1764#issuecomment-7844941789",
+        "kiem_dong_wp": "rc0 ĐÓNG ĐƯỢC WP (CÓ MIỄN: D2,D3) tại origin/master 9b76f86",
+        "m8_bo_sung": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7869654238",
+        "don_rac": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7869654383",
+        "mien_cong": "https://github.com/ducthangho/tra-luat/issues/1758#issuecomment-7869758336"
+      },
+      "wp1773": {
+        "issue": 1773,
+        "revision": 1,
+        "state": "cancelled",
+        "spec_ref": "refs/heads/ops/wp1773-r1-spec@c80180955cd44f1a00c01a5f32efc72877ef9714",
+        "draft_sha256": "1efcc339f4d308c26de7223e699348b516b5e430ba36fdcd9447193ab4a72dea",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1773#issuecomment-7845829989",
+        "spec_hash": null,
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758"
+        ],
+        "base_sha": "7a31ddc1b53d7e4133fb95a810dce07c2e5593b1",
+        "du_toan_dong": 832,
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 1
+        },
+        "closure_status": null,
+        "dispatch_allowed": false,
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7846610661",
+        "windows_quyet_dinh": "sổ bỏ qua theo nền chỉ cho Windows với ca strace/Unix datagram; ca khác đạt trên Windows; Linux fail-closed",
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1773#issuecomment-7846992308",
+        "q5_dac_ta1_oid": "2f6f97cc75e5d5b48ae5985c5f540a2a140fadb1",
+        "q5_dac_ta1_sha256": "a3a4b6d8e66884ac8f920f079047f2c3c7c2531c99c498930a43217d3474a815",
+        "review_outcome_dac_ta1": "blocked",
+        "open_findings": [
+          {
+            "id": "S01",
+            "class_slug": "windows-platform-skip-and-runtime-contract",
+            "muc": "P1"
+          },
+          {
+            "id": "S02",
+            "class_slug": "a3-1-migration-and-ast-gate-contract",
+            "muc": "P1"
+          },
+          {
+            "id": "S03",
+            "class_slug": "implementation-size-feasibility",
+            "muc": "P1"
+          },
+          {
+            "id": "S04",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P2"
+          },
+          {
+            "id": "S05",
+            "class_slug": "spec-metadata-and-lineage-consistency",
+            "muc": "P2"
+          }
+        ],
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 3,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 1,
+          "a3-1-migration-and-ast-gate-contract": 1,
+          "spec-metadata-and-lineage-consistency": 1
+        },
+        "xet_lai_cach_lam": "https://github.com/ducthangho/tra-luat/issues/1773#issuecomment-7847102436",
+        "quyet_dinh_tach": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7847101918",
+        "stop": "https://github.com/ducthangho/tra-luat/issues/1773#issuecomment-7847801067"
+      },
+      "wp1775": {
+        "issue": 1775,
+        "revision": 3,
+        "state": "cancelled",
+        "spec_hash": null,
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758"
+        ],
+        "predecessor": "wp1773",
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 3,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 1,
+          "a3-1-migration-and-ast-gate-contract": 1,
+          "spec-metadata-and-lineage-consistency": 1
+        },
+        "dispatch_allowed": false,
+        "spec_ref": "refs/heads/ops/wp1775-r3-spec@88caea53648fa4353941a029c0b3607670b197ee",
+        "draft_sha256": "3e8cdec005e6965e3dae9ab0a1c86584a0ed550dc74fa44b5eef59c4fd017a53",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7848846007",
+        "base_sha": "7a31ddc1b53d7e4133fb95a810dce07c2e5593b1",
+        "du_toan_dong": 616,
+        "nang_tran_de_xuat": 800,
+        "nang_luc": "strace vắng trên ubuntu-24.04 runner 20261129.29.1; A3-2a không dùng strace",
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7847895292",
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7848253004",
+        "q5_dac_ta1_oid": "fcc2ff0c12ffd5c75354e3a0504a4feffddb59b3",
+        "q5_dac_ta1_sha256": "108b3836d32cf904ba38ab50e53dfed1889d32ef57bb93b1b8b9a66cdfafe1cb",
+        "review_outcome_dac_ta1": "changes_requested",
+        "open_findings": [
+          {
+            "id": "T01",
+            "class_slug": "a3-1-migration-and-ast-gate-contract",
+            "muc": "P1"
+          },
+          {
+            "id": "T02",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          },
+          {
+            "id": "T03",
+            "class_slug": "spec-metadata-and-lineage-consistency",
+            "muc": "P3"
+          },
+          {
+            "id": "T04",
+            "class_slug": "windows-platform-skip-and-runtime-contract",
+            "muc": "P1"
+          }
+        ],
+        "dem_lop_ghi_chu": "ADR-0069 Q3: kế thừa lớp từ 2 lần trở lên tính 2 ⇒ snapshot-observation-domain lần 3 tại dac_ta/1 (đặc tả r1 khai thận trọng 3 ⇒ lần 4); a3-1-migration lần 2; spec-metadata lần 2",
+        "thu_inotify": "inotify (ctypes) bắt IN_OPEN/IN_ACCESS ở R′ qua refs symlink trên Linux, không cần strace; không có PID",
+        "xet_lai_cach_lam_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7848288119",
+        "quyet_dinh_cach_lam": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7848287739",
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 5,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 3,
+          "a3-1-migration-and-ast-gate-contract": 4,
+          "spec-metadata-and-lineage-consistency": 4
+        },
+        "draft_approval_r2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7848361347",
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7848755238",
+        "q5_dac_ta2_oid": "f4a5faa2f9d36752e142c94b2d86fd431793d84f",
+        "q5_dac_ta2_sha256": "94e8d946392abe4a5b39223abdc6bff43c2ac49663d2745bd6498ec7d2446e0d",
+        "review_outcome_dac_ta2": "changes_requested",
+        "xet_lai_cach_lam_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7848804190",
+        "quyet_dinh_r3": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7848803881",
+        "draft_approval_r3": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7848921856",
+        "review_receipt_dac_ta3": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7849246625",
+        "q5_dac_ta3_oid": "7d283b90993041acf3e794a996817a945aed2ff1",
+        "q5_dac_ta3_sha256": "38af278698bf9646d59842f40cc0c55af19f3b3597dec86a2bc41f8a3023e946",
+        "review_outcome_dac_ta3": "blocked",
+        "dung_cung": "ADR-0069 Q4 mục 3: lần 5 snapshot-observation-domain tại dac_ta/3; Q3 đường 2 tách",
+        "tach": "https://github.com/ducthangho/tra-luat/issues/1775#issuecomment-7849299729"
+      },
+      "wp1776": {
+        "issue": 1776,
+        "revision": 3,
+        "state": "stopped_hard",
+        "spec_hash": null,
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758",
+          "wp1779",
+          "wp1780"
+        ],
+        "predecessor": "wp1773",
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 3,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 1,
+          "a3-1-migration-and-ast-gate-contract": 1,
+          "spec-metadata-and-lineage-consistency": 1
+        },
+        "dispatch_allowed": false,
+        "draft_sha256": "fd1d9702c344ce37e6c858cbdd651ceaa48c72d86e0770c764ac7f7f3c6a8165",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870746170",
+        "spec_ref": "ops/wp1776-r3-spec@2ef84f9332a3d1834b480bbcfd3ea83a888dee2a",
+        "base_sha": "cfe4b8c3f9bec7b7fe7c7803360d99c2401072d9",
+        "du_toan_dong": 700,
+        "size_exception_sha256": "406620081d8d3d7ca535c035a55a43e17a8403ecb5216fbd13c3d9a263fdf12c",
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7871333404",
+        "e3_duyet": [
+          "E3-3",
+          "E3-4"
+        ],
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870001672",
+        "q5_dac_ta1_oid": "49f9e1394831a4890efa83c456b255405c33d31b",
+        "review_outcome_dac_ta1": "changes_requested",
+        "open_findings": [
+          {
+            "id": "Y07",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          },
+          {
+            "id": "Y08",
+            "class_slug": "a3-1-migration-and-ast-gate-contract",
+            "muc": "P2"
+          }
+        ],
+        "class_counts_q3": {
+          "snapshot-observation-domain": 5,
+          "implementation-size-feasibility": 3,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "a3-1-migration-and-ast-gate-contract": 3,
+          "spec-metadata-and-lineage-consistency": 1,
+          "sensitive-executor-routing": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "xet_lai_cach_lam_dac_ta1": [
+          "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870297563",
+          "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870297743"
+        ],
+        "quyet_dinh_r2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7870297380",
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870610916",
+        "q5_dac_ta2_oid": "556675ec9eea71540a04f71f2040bd5b9a0e46a8",
+        "review_outcome_dac_ta2": "changes_requested",
+        "xet_lai_cach_lam_dac_ta2": [
+          "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7870615043"
+        ],
+        "quyet_dinh_r3": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7870631881",
+        "review_receipt_dac_ta3": "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7871692434",
+        "q5_dac_ta3_oid": "cce6923646d78f6b2d620754ba8b3ccfe16173d5",
+        "review_outcome_dac_ta3": "blocked",
+        "stop_reason": "ADR-0069 Q4 mục 3: snapshot-observation-domain lần 5; Q2 revision 3",
+        "stop_record": "https://github.com/ducthangho/tra-luat/issues/1776#issuecomment-7871697251"
+      },
+      "wp1777": {
+        "issue": 1777,
+        "revision": 3,
+        "state": "awaiting_spec_review",
+        "spec_hash": null,
+        "lease_id": null,
+        "generation": null,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758",
+          "wp1779",
+          "wp1780",
+          "wp1800"
+        ],
+        "predecessor": "wp1773",
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 4,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 3,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "a3-1-migration-and-ast-gate-contract": 2,
+          "spec-metadata-and-lineage-consistency": 1
+        },
+        "dispatch_allowed": false,
+        "draft_sha256": "a918a1a89702b6c4eb481a751f949dc02c9457e7343af9bc5bdca81c6b18a65a",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7881334203",
+        "spec_ref": "refs/heads/ops/wp1777-r3-spec@6c492824e981760c38696fc41d46818ab84dc865",
+        "base_viet": "63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17",
+        "du_toan_dong": 676,
+        "size_exception_sha256": "cea30ba768e7e71091e1af23cd2517a25155919b214501436fc6d7fa17a2eb57",
+        "e3_de_nghi": [
+          "E3-8 (mở rộng)"
+        ],
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7881609728",
+        "spec_reservation": "wp1777/dac_ta/3",
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7870181350",
+        "q5_dac_ta1_oid": "c0fa6e817046f67d126aac50b74a1806b7b5a7f6",
+        "review_outcome_dac_ta1": "changes_requested",
+        "open_findings": [
+          {
+            "id": "Z06",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          },
+          {
+            "id": "Z01",
+            "class_slug": "snapshot-observation-domain",
+            "muc": "P1"
+          },
+          {
+            "id": "Z02",
+            "class_slug": "a3-1-migration-and-ast-gate-contract",
+            "muc": "P1"
+          },
+          {
+            "id": "Z03",
+            "class_slug": "windows-platform-skip-and-runtime-contract",
+            "muc": "P2"
+          }
+        ],
+        "xet_lai_cach_lam_dac_ta1": [
+          "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7880353773",
+          "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7880353935"
+        ],
+        "e3_duyet": [
+          "E3-5",
+          "E3-8 (mở rộng)"
+        ],
+        "nang_tran": 850,
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7881086429",
+        "q5_dac_ta2_oid": "7950857eb381682aeca0e086a47549175bfa76fe",
+        "review_outcome_dac_ta2": "changes_requested",
+        "xet_lai_cach_lam_dac_ta2": [
+          "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7881103950"
+        ],
+        "windows_v2": "https://github.com/ducthangho/tra-luat/issues/1777#issuecomment-7881634383"
+      },
+      "wp1779": {
+        "issue": 1779,
+        "revision": 2,
+        "state": "closed",
+        "spec_hash": "409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd",
+        "lease_id": "wp1779-r2-g3-claude",
+        "generation": 3,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758"
+        ],
+        "predecessor": "wp1775",
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "a3-1-migration-and-ast-gate-contract": 2,
+          "spec-metadata-and-lineage-consistency": 2
+        },
+        "dispatch_allowed": true,
+        "spec_ref": "refs/heads/ops/wp1779-r2-spec@cfe0af26ee700b242df8a13ae8b7238537eadd7a",
+        "draft_sha256": "409a080cdcef33c84a9f9a0523b49fbfad9400f75f8ef0fbbef8036af72b08dd",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7849748917",
+        "base_sha": "7a31ddc1b53d7e4133fb95a810dce07c2e5593b1",
+        "du_toan_dong": 219,
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7849400976",
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7849721516",
+        "q5_dac_ta1_oid": "6da42d74777f70f90eb21c16baab1e3602576d16",
+        "q5_dac_ta1_sha256": "4d4fbde10f335117f9a41ad55efae17d8eda192f7564ea5a1a399ca514056dcd",
+        "review_outcome_dac_ta1": "approve",
+        "open_findings": [],
+        "quyet_dinh_r2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7849748598",
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7849970689",
+        "q5_dac_ta2_oid": "5fdfa46856573febe6559d170c4b22933d47f7ea",
+        "q5_dac_ta2_sha256": "0b7bb3c7dd0151952e27bdbcad8d1f6383860d677abbf65f9967c1475d2b25f3",
+        "review_outcome_dac_ta2": "approve",
+        "lease_ref": "refs/heads/ops/lease-wp1779-r2-g3-claude@508fd2707b8cd722b25fbc4f9d3d42c4d601108e",
+        "lease_comment": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7864282417",
+        "freeze_closure_lease": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7850188815",
+        "closure_status": "approved",
+        "closure_expiry": "2026-12-25T00:00:00Z",
+        "attempts": 2,
+        "branch": "agent/wp1779-g1-claude",
+        "executor_run_a1": "b08a20eb",
+        "executor_auth": "oauth_token firstParty (subscription)",
+        "trust_a1": "chủ kho cho phép lượt a1; gỡ sau lượt",
+        "head_sha": "9b6720a5c1b71a0d3264a2e53ea081d21369681c",
+        "tree": "87acff25f6557577ba438e0a1cc0795b05e3f3aa",
+        "diff_sha256": "efabf92d98c6a0dad15cb79ba5e0520d559c6c457c50e63bd4188aa4c5ba8593",
+        "handoff_a1": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7851108790",
+        "a1": "claude-opus-5 subscription, +225/-26, harness 317/317, kiểm A rc0, ruff delta 0",
+        "candidate_reservation": null,
+        "quyet_dinh_ma1": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7851141455",
+        "review_receipt_ma1": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7851445592",
+        "q5_ma1_oid": "5597e4e155ad02947d58237cf51fb0cc784881d9",
+        "q5_ma1_sha256": "db1d259eb298e60466df5c06908cd92f4c412996927c0c4dc17b694736d17615",
+        "review_outcome_ma1": "changes_requested",
+        "xet_lai_cach_lam_ma1": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7851451011",
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 3,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "a3-1-migration-and-ast-gate-contract": 3,
+          "spec-metadata-and-lineage-consistency": 2
+        },
+        "quyet_dinh_a2": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7851533184",
+        "trust_a2": "chủ kho cho phép lượt a2; gỡ sau lượt",
+        "diff_a1_a2_sha256": "1bdbc586c36bb7489ab7d6aa04dc7946da65c618cefb29684da5f64c39207390",
+        "executor_run_a2": "2f46c0dc",
+        "handoff_a2": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7852618608",
+        "a2": "claude-fable-5-2 subscription, chỉ sửa T, base→a2 +339/-26, harness 317/317, kiểm A rc0, ruff delta 0, đột biến 58/58 (Dispatcher chạy lại)",
+        "quyet_dinh_ma2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7859407960",
+        "lease_g1_status": "expired 2026-12-18T23:50:28Z; G2 thay_the_cho [] (không bia mộ lease chết)",
+        "review_receipt_ma2": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7859570259",
+        "q5_ma2_oid": "f8e21305f88b7a924fefef99088343552cb62c6d",
+        "q5_ma2_sha256": "47657ff0654a51c1bee59ada94e4916ccd44c54299bfe07f824b7427e809d52a",
+        "review_outcome_ma2": "approve",
+        "windows_m3": "DESKTOP-T9R33P2: nền 300/302, ứng 301/304, đỏ mới t156 do nghẽn (3/3 đạt chạy riêng); kiểm A rc0; https://github.com/ducthangho/tra-luat/pull/1786#issuecomment-7861976492",
+        "head_da_review": "9b6720a5c1b71a0d3264a2e53ea081d21369681c",
+        "lease_until": "2026-12-19T13:53:12Z",
+        "quyet_dinh_g2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7859789534",
+        "pr": 1786,
+        "pr_url": "https://github.com/ducthangho/tra-luat/pull/1786",
+        "pushed_sha": "9b6720a5c1b71a0d3264a2e53ea081d21369681c",
+        "quyen_push_pr": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7860001558",
+        "quyet_dinh_g3": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7864172963",
+        "k3_ngoai_le": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7860548132",
+        "k0_ngoai_le_va_duyet_merge": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7861943010",
+        "mien_chu_kho": "https://github.com/ducthangho/tra-luat/pull/1786#issuecomment-7864164999",
+        "lease_g2_status": "expired 2026-12-19T08:07:24Z; G3 thay_the_cho []",
+        "merge_commit": "268aa11a2a9d051eab1089127902a09093e2ac72",
+        "tree_m": "87acff25f6557577ba438e0a1cc0795b05e3f3aa",
+        "pr_merged": "https://github.com/ducthangho/tra-luat/pull/1786",
+        "m8": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7864503614",
+        "kiem_dong_wp": "rc0 ĐÓNG ĐƯỢC WP (CÓ MIỄN: D2,D3) tại origin/master 9b76f86",
+        "m8_bo_sung": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7869654541",
+        "don_rac": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7869654752",
+        "mien_cong": "https://github.com/ducthangho/tra-luat/issues/1779#issuecomment-7869762875"
+      },
+      "wp1780": {
+        "issue": 1780,
+        "revision": 2,
+        "state": "closed",
+        "spec_hash": "81004a72c3cb9e9a90b837e7471ea49b81e559a37e48d416bcbc6e2e141e79dc",
+        "lease_id": "wp1780-r2-g2-claude",
+        "generation": 2,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758",
+          "wp1779"
+        ],
+        "predecessor": "wp1775",
+        "inherited_classes": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "a3-1-migration-and-ast-gate-contract": 2,
+          "spec-metadata-and-lineage-consistency": 2
+        },
+        "dispatch_allowed": false,
+        "draft_sha256": "81004a72c3cb9e9a90b837e7471ea49b81e559a37e48d416bcbc6e2e141e79dc",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865238777",
+        "base_sha": "268aa11a2a9d051eab1089127902a09093e2ac72",
+        "e3_de_nghi": [
+          "E3-1 quan sát tầng hệ điều hành và PID sang A3-2c",
+          "E3-2 symlink tệp Windows thiếu đặc quyền theo mẫu t193"
+        ],
+        "size_exception_sha256": "45bdab93b71b7157e456ccb3fe56f85e63879c5395c77587ac113f3b4e8cada5",
+        "du_toan_dong": 469,
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7864967611",
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865199088",
+        "q5_dac_ta1_oid": "6b67db6090302897572f31d07f51ccedd9356c4d",
+        "q5_dac_ta1_sha256": "daf15489328351547f1b3eb440c0f1c6ad3020e680b1da7b86bede0898d07596",
+        "review_outcome_dac_ta1": "changes_requested",
+        "open_findings": [],
+        "xet_lai_cach_lam_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865202376",
+        "class_counts": {
+          "sensitive-executor-routing": 2,
+          "snapshot-observation-domain": 4,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2,
+          "implementation-size-feasibility": 2,
+          "windows-platform-skip-and-runtime-contract": 4,
+          "a3-1-migration-and-ast-gate-contract": 3,
+          "spec-metadata-and-lineage-consistency": 3
+        },
+        "spec_ref": "refs/heads/ops/wp1780-r2-spec@0ef255c62cbde277d2b3e6ba1a67857e384604cf",
+        "draft_approval_r2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7865335242",
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865594183",
+        "q5_dac_ta2_oid": "119dcc6c96c362b2246161582f7286fccde77c5b",
+        "q5_dac_ta2_sha256": "194aef7f9f6467b66e32fd1bac47db69d9caa39505a94f5f1df95cafd7341058",
+        "review_outcome_dac_ta2": "approve",
+        "lease_ref": "refs/heads/ops/lease-wp1780-r2-g2-claude@7b3d48aacfb8acd774f24ac2309b380755e5710c",
+        "lease_comment": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865852287",
+        "lease_until": "2026-12-19T18:46:30Z",
+        "freeze_closure_lease": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7865732875",
+        "closure_status": "approved",
+        "closure_expiry": "2026-12-26T00:00:00Z",
+        "p3_thanh_chi_dan": [
+          "W05",
+          "W06"
+        ],
+        "attempts": 2,
+        "branch": "agent/wp1780-g1-claude",
+        "trust_a1": "chủ kho cho phép lượt a1; gỡ sau lượt",
+        "thu_hoi_wp1779_g3": "bia mộ hai chiều @acd4045e",
+        "head_sha": "a38a56454643ef183599cd3031fbb0ad540fe210",
+        "tree": "1cc041f627486c361be7b3b1af7a9c073d16791b",
+        "diff_sha256": "553fff6281403c76f9a5f9cb8b6a17049302efcf1ac7907cc3114a8be1cb464c",
+        "executor_run_a1": "346112a8",
+        "handoff_a1": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7866413791",
+        "a1": "claude-fable-5-2 subscription, +536/-13, harness 323/323, kiểm A rc0, ruff delta 0, đột biến 13/13 (Dispatcher chạy lại)",
+        "candidate_reservation": null,
+        "quyet_dinh_ma1": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7866920196",
+        "review_receipt_ma1": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7867149573",
+        "q5_ma1_oid": "9bb88920e83e570443db307e540ccca7d0d2691a",
+        "q5_ma1_sha256": "4577de534ddf1d37768181a733e2f7536eda9abfab1198bc17cf6212a2f83da3",
+        "review_outcome_ma1": "changes_requested",
+        "xet_lai_cach_lam_ma1": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7867149778",
+        "windows_trace_setup_do": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7867018146",
+        "quyet_dinh_a2": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7867164560",
+        "trust_a2": "chủ kho cho phép lượt a2; gỡ sau lượt",
+        "executor_auth_a2": "subscription (ngoại lệ, API key hết credit)",
+        "diff_a1_a2_sha256": "0c981311084ac22affea27f6b1205b406d27ef7d8438bc99d28532cda8840fc2",
+        "executor_run_a2": "5792a3be",
+        "handoff_a2": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7868136631",
+        "a2": "claude-fable-5-2 subscription, base→a2 +599/-13, harness 324/324 thường và TMPDIR symlink, kiểm A rc0, ruff delta 0, đột biến 63/63 + 2 tương đương Linux",
+        "lease_g1_status": "bia mộ hai chiều @e256857a",
+        "quyet_dinh_g2_ma2": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7868199335",
+        "e3_fifo_t286": "duyệt (KHÔNG ĐO trên Windows, không SO_BO_QUA)",
+        "review_receipt_ma2": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7868511590",
+        "q5_ma2_oid": "77d7450e9c951a01609dc61c7f4f601a1b11386f",
+        "q5_ma2_sha256": "f24b7fd4b8dd529526a3d8fddd86fb27b8244cfe77f78c1fb99f5f4ff3f7e157",
+        "review_outcome_ma2": "approve",
+        "windows_m3": "required (M3 bước 2)",
+        "head_da_review": "a38a56454643ef183599cd3031fbb0ad540fe210",
+        "pr": 1798,
+        "merge_commit": "cfe4b8c3f9bec7b7fe7c7803360d99c2401072d9",
+        "tree_m": "1cc041f627486c361be7b3b1af7a9c073d16791b",
+        "m8": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7869525156",
+        "don_rac": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7869551831",
+        "lease_nha": "ops/lease-wp1780-r2-g2-claude@68c33c8afbe8736bf82aaa6334b25c72704eb14f",
+        "m3_mien_truoc_merge": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7869491712",
+        "kiem_dong_wp": "rc0 ĐÓNG ĐƯỢC WP (CÓ MIỄN: D2,D3) tại origin/master 9b76f86",
+        "mien_cong": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7869569854",
+        "m3_bo_sung": "https://github.com/ducthangho/tra-luat/issues/1780#issuecomment-7870195965"
+      },
+      "wp1800": {
+        "issue": 1800,
+        "workstream": "A3-2b′",
+        "revision": 2,
+        "state": "closed",
+        "spec_hash": "32ccbb8ab6d6f4cab08e6bfa200dfc569e212fec8b161117c6d1ee0b1b4103b8",
+        "lease_id": "wp1800-r2-g2-claude",
+        "generation": 2,
+        "planned_generation": 1,
+        "executor": "claude",
+        "environment": "cloud",
+        "review_class": "sensitive",
+        "reviewer": "google_antigravity",
+        "write_set": [
+          {
+            "path": "ops/lease_publish.py",
+            "type": "exact"
+          },
+          {
+            "path": "ops/lease_publish_test.py",
+            "type": "exact"
+          }
+        ],
+        "depends_on": [
+          "wp1758",
+          "wp1779",
+          "wp1780"
+        ],
+        "predecessor": "wp1776",
+        "depth_from_1160": 6,
+        "inherited_classes": {
+          "snapshot-observation-domain": 2,
+          "a3-1-migration-and-ast-gate-contract": 2,
+          "windows-platform-skip-and-runtime-contract": 2,
+          "implementation-size-feasibility": 2,
+          "sensitive-executor-routing": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "dispatch_allowed": false,
+        "draft_sha256": "32ccbb8ab6d6f4cab08e6bfa200dfc569e212fec8b161117c6d1ee0b1b4103b8",
+        "draft_url": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7872285403",
+        "spec_ref": "ops/wp1800-r2-spec@b226a871403ab3e79c997de898b114c3b37f52ca",
+        "base_sha": "cfe4b8c3f9bec7b7fe7c7803360d99c2401072d9",
+        "du_toan_dong": 739,
+        "size_exception_sha256": "006068b9c030a5bfc570be9e5e8c784fd755ee204dc181d888258664a75c0f31",
+        "e3_de_nghi": [
+          "E3-6"
+        ],
+        "draft_approval": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7872304003",
+        "e3_duyet": [
+          "E3-3",
+          "E3-4",
+          "E3-6",
+          "E3-7"
+        ],
+        "spec_reservation": null,
+        "review_receipt_dac_ta1": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7872258798",
+        "q5_dac_ta1_oid": "deb958848e585a4411b5cd13989f153f69e3597c",
+        "review_outcome_dac_ta1": "changes_requested",
+        "open_findings": [],
+        "xet_lai_cach_lam_dac_ta1": [
+          "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7872265594"
+        ],
+        "class_counts_q3": {
+          "snapshot-observation-domain": 3,
+          "a3-1-migration-and-ast-gate-contract": 2,
+          "windows-platform-skip-and-runtime-contract": 4,
+          "implementation-size-feasibility": 2,
+          "sensitive-executor-routing": 2,
+          "verified-traversal-budget": 2,
+          "optimization-acceptance-oracle": 2,
+          "early-stop-declaration-syntax": 2
+        },
+        "review_receipt_dac_ta2": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7872621978",
+        "q5_dac_ta2_oid": "411a294c4b7c3c33bc2660dddd5eb90b75a206ca",
+        "review_outcome_dac_ta2": "approve",
+        "freeze_receipt": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7872625992",
+        "lease_ref": "ops/lease-wp1800-r2-g2-claude@1fcb1a66a42d6e0a16961a9108bc3526694faaa0",
+        "lease_comment": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7877569108",
+        "attempt": "a3",
+        "executor_auth": "api_key",
+        "candidate_sha": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+        "candidate_tree": "86327f03e95a8202be2fb951f386e7bf945f8742",
+        "numstat": {
+          "ops/lease_publish.py": [
+            152,
+            1
+          ],
+          "ops/lease_publish_test.py": [
+            692,
+            10
+          ]
+        },
+        "dong_them": 896,
+        "gate_doc_lap": {
+          "full_root": "330/330 rc0",
+          "full_capsh": "330/330 rc0",
+          "kiem_a": "rc0",
+          "ruff_F_delta": 0
+        },
+        "executor_run": {
+          "launcher_run": "f0803881",
+          "model": "claude-fable-5-2",
+          "provider": "firstParty",
+          "auth": "api_key",
+          "cost_usd": 15.64,
+          "thoi_luong_giay": 1816
+        },
+        "rui_ro_executor": [
+          "B22 đối chứng lk\\..\\sach có thể đỏ trên Windows M3",
+          "B14 chuỗi chặn ở bước 1(d), 0 discovery",
+          "một dòng _fx80_db ngoài bảng di trú"
+        ],
+        "review_reservation": null,
+        "decision_ma1": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7873602833",
+        "review_receipt_ma1": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7873910507",
+        "q5_ma1_oid": "d32e450e7d004ed868a580fd1cac6927119bbd53",
+        "review_outcome_ma1": "changes_requested",
+        "xet_lai_cach_lam_ma1": [
+          "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7873914729"
+        ],
+        "decision_a2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7873927321",
+        "decision_g2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7877437087",
+        "scratch_branch": "ops/wp1800-a2-win-probe@c2eb8bf8",
+        "windows_a2": {
+          "t258": "rc0",
+          "t27": "13/13",
+          "t28": "9/10 (t288 B30 tệp đỏ)",
+          "t29": "3/3 (U14 KHÔNG ĐO E3-6)",
+          "kiemA": "rc0",
+          "git": "2.56.0.windows.4"
+        },
+        "executor_run_a2": {
+          "launcher_run": "734f051c",
+          "model": "claude-fable-5-2",
+          "auth": "api_key",
+          "cost_usd": 14.36,
+          "thoi_luong_giay": 2066
+        },
+        "decision_e3_7": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7877730396",
+        "gate_a3_linux": {
+          "t288_root": "1/1",
+          "t288_capsh": "1/1",
+          "t28": "10/10",
+          "t29": "3/3",
+          "kiem_a": "rc0",
+          "executor_full_root": "330/330"
+        },
+        "windows_a3": {
+          "t288": "1/1 (KHÔNG ĐO B30 tệp, Git 2.56.0.windows.4)",
+          "t28": "rc0",
+          "t29": "rc0",
+          "git": "2.56.0.windows.4"
+        },
+        "executor_run_a3": {
+          "model": "claude-fable-5-2",
+          "auth": "api_key",
+          "cost_usd": 5.72,
+          "thoi_luong_giay": 1033
+        },
+        "decision_ma2": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7878180155",
+        "review_receipt_ma2": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7878499631",
+        "q5_ma2_oid": "9eb59c9431dbde66aa04cb0497081be590475ce4",
+        "review_outcome_ma2": "approve",
+        "approved_candidate": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+        "pr": 1804,
+        "pr_head": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+        "pr_base": "mission/1745/integration",
+        "temp_branch_cleanup": {
+          "tag": "luu-tru/wp1800-a2-win-probe",
+          "tag_sha": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+          "tag_run": 50567470284,
+          "deleted_branch": "ops/wp1800-a2-win-probe",
+          "delete_dry_run": 50567589994,
+          "delete_run": 50567713522
+        },
+        "m3_windows": {
+          "state": "done",
+          "device": "DESKTOP-T9R33P2",
+          "git": "2.56.0.windows.4",
+          "python": "3.12.10",
+          "nen": {
+            "sha": "cfe4b8c3f9bec7b7fe7c7803360d99c2401072d9",
+            "tong": "309/311, bo qua 13",
+            "do": [
+              "t40",
+              "t125"
+            ],
+            "log_sha256": "6dc0d8a2917a603dd1edfa3429a370a63ece9c0b71d2ecf00945afbdaf507d9f"
+          },
+          "ung": {
+            "sha": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+            "tong": "314/317, bo qua 13",
+            "do": [
+              "t40",
+              "t125",
+              "t156"
+            ],
+            "log_sha256": "eb584202886d3f73f83146c7b1db0b3148ca6b60db1ef346e2d84780e4481424"
+          },
+          "t156_chay_lai": "nen 3/3 QUA, ung 3/3 QUA",
+          "t40_sau_cai_actionlint_1_7_7": "nen QUA, ung QUA",
+          "delta": 0,
+          "bien_nhan": [
+            "https://github.com/ducthangho/tra-luat/pull/1804#issuecomment-7879743773",
+            "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7879743907"
+          ]
+        },
+        "ci_pr": {
+          "head": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+          "runs": [
+            50567271888,
+            50567271895,
+            50562941532
+          ],
+          "ket_qua": "40 success, 1 skipped (mo), 0 failure"
+        },
+        "merge_commit": "63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17",
+        "merged_at": "2026-12-20T03:34:14Z",
+        "merge_approval": "https://github.com/ducthangho/tra-luat/pull/1804#issuecomment-7879802598",
+        "owner_lines": "https://github.com/ducthangho/tra-luat/pull/1804#issuecomment-7879783759",
+        "kiem_merge": "https://github.com/ducthangho/tra-luat/pull/1804#issuecomment-7879790798",
+        "m8": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7879820152",
+        "don_rac": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7879851006",
+        "lease_released": {
+          "lease": "wp1800-r2-g2-claude",
+          "commit": "3062db9f36c4b6177ccd6bbe40c108d0e0c953c9",
+          "lease_until": "2026-12-20T03:39:28Z"
+        },
+        "kiem_dong_wp": {
+          "rc": 0,
+          "mien": [
+            "D2",
+            "D3"
+          ],
+          "bien_nhan": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7879890832"
+        },
+        "closed_at": "2026-12-20T03:40:59Z",
+        "mien_d2_d3": "https://github.com/ducthangho/tra-luat/issues/1800#issuecomment-7879888655",
+        "codex_connector_sau_merge": {
+          "commit": "c2eb8bf86c9a9f49d4b3bd900f6500d4ecc7712f",
+          "status": "completed",
+          "has_any_findings": false,
+          "comment": 7879806961
+        }
+      }
+    },
+    "budget": {
+      "envelope": {
+        "max_agent_invocations": 80,
+        "max_attempts_per_packet": 3,
+        "max_cloud_minutes": 1800,
+        "max_inbox_backlog": 100,
+        "max_packets": 12,
+        "max_parallel_workers": 1,
+        "max_run_minutes": 90,
+        "max_successor_depth": 6,
+        "provider_budgets": {
+          "claude": {
+            "max_agent_invocations": 18
+          },
+          "codex": {
+            "max_agent_invocations": 19
+          },
+          "google_antigravity": {
+            "max_agent_invocations": 42
+          }
+        },
+        "same_failure_limit": 2
+      },
+      "invocation": {
+        "used": 51,
+        "reserved": 1,
+        "limit": 80
+      },
+      "cloud_minutes": {
+        "used": 856,
+        "reserved": 0,
+        "limit": 1800
+      },
+      "claude_executor": {
+        "used": 13,
+        "reserved": 0,
+        "limit": 18
+      },
+      "codex_reviewer": {
+        "used": 7,
+        "reserved": 0,
+        "limit": 19
+      },
+      "codex_spec_review": {
+        "used": 7,
+        "reserved": 0,
+        "limit": 7
+      },
+      "codex_candidate_review": {
+        "used": 0,
+        "reserved": 0,
+        "limit": 0
+      },
+      "codex_connector": {
+        "used": 0,
+        "reserved": 0,
+        "limit": 12
+      },
+      "antigravity_reviewer": {
+        "used": 31,
+        "reserved": 1,
+        "limit": 42
+      },
+      "antigravity_spec_review": {
+        "used": 18,
+        "reserved": 1,
+        "limit": 19
+      },
+      "antigravity_candidate_review": {
+        "used": 13,
+        "reserved": 0,
+        "limit": 15
+      }
+    },
+    "last_consumed_inbox_id": 7881609728,
+    "prior_work": {
+      "issue": 1160,
+      "status": "R3 blocked",
+      "canonical_counters": null,
+      "generation": null,
+      "known_spec_attempts": 9,
+      "verified_model_activity": 7,
+      "diagnostic": 1,
+      "non_model": 28,
+      "review_verdicts": 2,
+      "source": "https://github.com/ducthangho/tra-luat/issues/1160#issuecomment-7779750336"
+    },
+    "decision_url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7871729043",
+    "change_request_url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7871704953",
+    "change_request_id": "mcr-1745-20",
+    "request_sha256": "3ed19af2fc08b3775ae1b895b0275ad17d3328db2d93f08f70e5265ec339a690",
+    "decision": "approved",
+    "withdrawn_change_requests": [
+      {
+        "id": "mcr-1745-05",
+        "url": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7825152928",
+        "request_sha256": "3ae183d497ae6feb0616f861184f890c045723a0a6196a913641a006b9224611"
+      }
+    ],
+    "claude_auth_directive": "https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7870391058"
+  },
+  "state_hash": "8a09a57a9b8f42ca7caae0e9abada4b47605b9dabd327928b32fd90903f31324",
+  "event_hash": "49e99e76485b07857854b57054906d81e93079abbe9be7d44cad2a9992bd00de"
+}

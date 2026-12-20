@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""Phản chứng cho `agy_route.py` (packet #1802, spec r8 mục 6).
+
+agy GIẢ và tl GIẢ là script Python ghi NHẬT KÝ từng lời gọi (argv + các biến khoá) — đồ giả mô phỏng trạng thái,
+không diễn kịch bản. Mỗi ca chạy `agy_route.py` thật trong tiến trình con. Bảng đột biến chạy trên BẢN SAO TẠM; một
+đột biến chỉ tính GIẾT khi ca đích ném `TinHieuChotCa` mang ĐÚNG TÊN nó (mã triển khai không ném được lớp này).
+Dòng tổng duy nhất: `agy_route tests: N/N ca QUA · M/M dot bien GIET` (khớp mẫu `MOI` trong ci_dang_ky_test.py).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+GOC = Path(__file__).resolve().parent
+MODUN_GOC = GOC / "agy_route.py"
+SEN_TL = "SENTINEL-TL-GEMINI-7f3a"       # giá trị canh gác của TL_GEMINI_API_KEY
+SEN_GEM = "SENTINEL-GEMINI-2b9c"         # của GEMINI_API_KEY ở cha
+SEN_GOO = "SENTINEL-GOOGLE-5d1e"         # của GOOGLE_API_KEY ở cha
+SEN_AC = "SENTINEL-AGENT-CREDS-9e4f"     # khoá tl giả (agent-creds-exec) đặt cho con
+SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
+TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
+
+AGY_GIA = r'''
+import json, os, sys, time
+a = sys.argv[1:]
+kieu = "models" if a[:1] == ["models"] else ("usage" if "/usage" in a else "run")
+with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+    f.write(json.dumps({"kieu": kieu, "argv": a, "env": {k: os.environ.get(k) for k in
+        ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")}}) + "\n")
+if kieu == "models":
+    sys.stdout.write(os.environ.get("FAKE_MODELS_OUT", ""))
+    sys.exit(int(os.environ.get("FAKE_MODELS_RC", "0")))
+if kieu == "usage":
+    u = os.environ.get("FAKE_USAGE", "")
+    if u == "hang":
+        time.sleep(600)
+    if u == "rc2":
+        sys.exit(2)
+    if u == "notjson":
+        print("khong phai json"); sys.exit(0)
+    sys.stdout.write(open(u, encoding="utf-8").read()); sys.exit(0)
+sys.exit(int(os.environ.get("FAKE_RUN_RC", "0")))
+'''
+
+TL_GIA = r'''
+import json, os, subprocess, sys
+a = sys.argv[1:]
+with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+    f.write(json.dumps({"kieu": "tl", "argv": a}) + "\n")
+i = a.index("--")
+env = dict(os.environ, GEMINI_API_KEY="SENTINEL-AGENT-CREDS-9e4f")
+sys.exit(subprocess.run(a[i + 1:], env=env).returncode)
+'''
+
+MODELS_OUT = "gemini-4-neon-high\tGemini Neon (High)\nclaude-sonnet-x\tClaude Sonnet (Thinking)\n"
+
+
+def usage_json(gem=0.5, gem5h=1.0, claude=0.65, bo_groups=False):
+    g = [{"name": "Gemini Models", "description": "Models within this group: Gemini Neon, Gemini Carbon",
+          "buckets": [{"id": "gemini-weekly", "remaining_fraction": gem},
+                      {"id": "gemini-5h", "remaining_fraction": gem5h}]},
+         {"name": "Claude and GPT models", "description": "Models within this group: Claude Sonnet, GPT-OSS",
+          "buckets": [{"id": "cg-weekly", "remaining_fraction": claude}]}]
+    data = {} if bo_groups else {"groups": g}
+    return json.dumps({"status": "SUCCESS", "num_turns": 0, "command": {"name": "usage", "data": data}})
+
+
+class TinHieuChotCa(AssertionError):
+    def __init__(self, ca, msg):
+        super().__init__(f"{ca}: {msg}")
+        self.ca = ca
+
+
+class Ban:
+    """Một bàn thử: thư mục tạm chứa agy giả, tl giả, nhật ký, tệp thứ tự agy và tệp llm-order."""
+
+    def __init__(self, ten, modun):
+        self.ten, self.modun = ten, modun
+        self.d = Path(tempfile.mkdtemp(prefix="agyrt-"))
+        (self.d / "agy_gia.py").write_text(AGY_GIA, encoding="utf-8")
+        (self.d / "tl_gia.py").write_text(TL_GIA, encoding="utf-8")
+        self.log = self.d / "log.jsonl"
+        self.tep_agy = self.d / "agy.json"
+        self.tep_llm = self.d / "llm.json"
+        agy = self.d / ("agy_gia.cmd" if os.name == "nt" else "agy_gia")
+        if os.name == "nt":
+            agy.write_text(f'@"{sys.executable}" "{self.d / "agy_gia.py"}" %*\n', encoding="utf-8")
+        else:
+            agy.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{self.d / "agy_gia.py"}" "$@"\n', encoding="utf-8")
+            agy.chmod(0o755)
+        self.agy = agy
+
+    def env(self, **them):
+        e = {k: v for k, v in os.environ.items() if not k.startswith(("TL_", "FAKE_", "GEMINI", "GOOGLE_API"))}
+        e.update({"HOME": str(self.d), "USERPROFILE": str(self.d), "TL_AGY_ORDER_FILE": str(self.tep_agy),
+                  "TL_LLM_ORDER_FILE": str(self.tep_llm), "TL_AGY_BIN": str(self.agy),
+                  "TL_AGY_ROUTE_TL": json.dumps([sys.executable, str(self.d / "tl_gia.py")]),
+                  "FAKE_LOG": str(self.log), "FAKE_MODELS_OUT": MODELS_OUT, "TL_CANH_THUONG": "thuong"})
+        e.update({k: v for k, v in them.items() if v is not None})
+        return e
+
+    def usage(self, **kw):
+        p = self.d / "usage.json"
+        p.write_text(usage_json(**kw), encoding="utf-8")
+        return str(p)
+
+    def chay(self, args, env):
+        if self.log.exists():
+            self.log.unlink()
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run([sys.executable, str(self.modun), *args], env=env, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            raise TinHieuChotCa(self.ten, f"agy_route treo qua {TRAN_CA}s voi {args}")
+        nk = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
+        return p.returncode, p.stdout, p.stderr, nk, time.monotonic() - t0
+
+    def don(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+
+def bang(ten, dk, msg):
+    if not dk:
+        raise TinHieuChotCa(ten, msg)
+
+
+def _dem(nk, kieu):
+    return sum(1 for x in nk if x["kieu"] == kieu)
+
+
+def _dong_trang_thai(err):
+    return [x for x in err.splitlines() if x.startswith("agy_route: duong=")]
+
+
+# ─────────────────────────────── các ca (mỗi ca nhận một Ban) ───────────────────────────────
+
+def ragy_thu_tu_uu_tien(b):
+    t = "ragy_thu_tu_uu_tien"
+    b.tep_agy.write_text('{"thu_tu": "api"}', encoding="utf-8")
+    rc, out, _, _, _ = b.chay(["order", "--json"], b.env(TL_AGY_ORDER="sub"))
+    bang(t, rc == 0 and json.loads(out)["thu_tu"] == ["api"] and json.loads(out)["nguon"].startswith("tep"),
+         f"tep phai thang bien: {out}")
+    b.tep_agy.unlink()
+    rc, out, _, _, _ = b.chay(["order", "--json"], b.env(TL_AGY_ORDER="api,sub"))
+    bang(t, json.loads(out)["thu_tu"] == ["api", "sub"] and json.loads(out)["nguon"] == "bien TL_AGY_ORDER",
+         f"bien: {out}")
+    rc, out, _, _, _ = b.chay(["order", "--json"], b.env())
+    bang(t, json.loads(out)["thu_tu"] == ["sub", "api"] and json.loads(out)["nguon"] == "mac dinh", f"mac dinh: {out}")
+    b.tep_agy.write_text('{"thu_tu": "sub"}', encoding="utf-8")
+    rc, _, err, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"], b.env(TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, rc == 0 and _dem(nk, "models") == 0 and "nguon_thu_tu=co --thu-tu" in err, f"co phai thang tep: {err}")
+
+
+def ragy_tep_hong_rc2(b):
+    t = "ragy_tep_hong_rc2"
+    for noi_dung in ("{khong json", '{"thu_tu": "sub,sub"}', '{"thu_tu": "x"}'):
+        b.tep_agy.write_text(noi_dung, encoding="utf-8")
+        rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(TL_GEMINI_API_KEY=SEN_TL))
+        bang(t, rc == 2 and nk == [], f"{noi_dung!r}: rc={rc} log={nk} err={err}")
+
+
+def ragy_order_tach_tep_llm(b):
+    t = "ragy_order_tach_tep_llm"
+    goc = b'{"thu_tu": "api,sub", "canh": "LLM-ORDER-GIU-NGUYEN"}'
+    b.tep_llm.write_bytes(goc)
+    os.utime(b.tep_llm, (1_000_000_000, 1_000_000_000))
+    rc1, _, _, _, _ = b.chay(["order", "api,sub"], b.env())
+    sau_order = json.loads(b.tep_agy.read_text(encoding="utf-8")) if b.tep_agy.exists() else None
+    b.chay(["exec", "--", "-p", "x"], b.env(FAKE_MODELS_RC="1", TL_GEMINI_API_KEY=SEN_TL))
+    rc2, _, _, _, _ = b.chay(["order", "--reset"], b.env())
+    bang(t, rc1 == 0 and sau_order == {"thu_tu": "api,sub"}, f"tep agy sau order: {sau_order}")
+    bang(t, rc2 == 0 and not b.tep_agy.exists(), "tep agy con sau --reset")
+    bang(t, b.tep_llm.read_bytes() == goc and int(b.tep_llm.stat().st_mtime) == 1_000_000_000,
+         "tep llm-order bi dong toi")
+
+
+def ragy_chua_dang_nhap_sang_api(b):
+    t = "ragy_chua_dang_nhap_sang_api"
+    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_MODELS_RC="1", TL_GEMINI_API_KEY=SEN_TL))
+    runs = [x for x in nk if x["kieu"] == "run"]
+    bang(t, rc == 0 and len(runs) == 1 and runs[0]["argv"][:2] == ["--settings", '{"modelProvider":"gemini"}'],
+         f"rc={rc} runs={runs} err={err}")
+    bang(t, "duong=api" in err, f"phai chon api: {err}")
+
+
+def ragy_het_han_muc_truoc(b):
+    t = "ragy_het_han_muc_truoc"
+    for gem, san, mong in ((0, None, "api"), (0.0166, None, "sub"), (0.0166, "0.05", "api")):
+        rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"],
+                                   b.env(FAKE_USAGE=b.usage(gem=gem), TL_AGY_SUB_SAN=san, TL_GEMINI_API_KEY=SEN_TL))
+        bang(t, rc == 0 and f"duong={mong}" in err and _dem(nk, "run") == 1, f"gem={gem} san={san}: {err}")
+
+
+def ragy_chon_nhom(b):
+    t = "ragy_chon_nhom"
+    u = b.usage(gem=0, claude=0.65)
+    rc, _, err, _, _ = b.chay(["exec", "--", "--model", "claude-sonnet-x", "-p", "x"],
+                              b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, "duong=sub" in err and "nhom=Claude and GPT models" in err, f"--model claude: {err}")
+    rc, _, err, _, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, "duong=api" in err, f"khong --model phai xet Gemini: {err}")
+
+
+def ragy_usage_hong_van_sub(b):
+    t = "ragy_usage_hong_van_sub"
+    for u in ("rc2", "notjson", b.usage(bo_groups=True)):
+        rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
+        bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err, f"{u}: {err}")
+
+
+def ragy_loi_sau_khi_chay_dung(b):
+    t = "ragy_loi_sau_khi_chay_dung"
+    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "quota exceeded"],
+                               b.env(FAKE_USAGE=b.usage(), FAKE_RUN_RC="1", TL_GEMINI_API_KEY=SEN_TL))
+    runs = [x for x in nk if x["kieu"] == "run"]
+    bang(t, rc == 4 and len(runs) == 1 and "--settings" not in runs[0]["argv"], f"rc={rc} runs={runs}")
+    bang(t, "--thu-tu api" in err, f"thieu lenh chay lai: {err}")
+
+
+def ragy_env_khoa(b):
+    t = "ragy_env_khoa"
+    e = dict(TL_GEMINI_API_KEY=SEN_TL, GEMINI_API_KEY=SEN_GEM, GOOGLE_API_KEY=SEN_GOO)
+    _, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), **e))
+    for x in nk:   # models, usage, run của đường sub
+        bang(t, x["env"]["GEMINI_API_KEY"] is None and x["env"]["GOOGLE_API_KEY"] is None
+             and x["env"]["TL_GEMINI_API_KEY"] is None and x["env"]["TL_CANH_THUONG"] == "thuong", f"sub: {x}")
+    _, _, _, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"], b.env(**e))
+    runs = [x for x in nk if x["kieu"] == "run"]
+    bang(t, len(runs) == 1 and runs[0]["env"] == {"GEMINI_API_KEY": SEN_TL, "GOOGLE_API_KEY": None,
+                                                  "TL_GEMINI_API_KEY": None, "TL_CANH_THUONG": "thuong"},
+         f"api: {runs}")
+
+
+def ragy_khong_in_khoa(b):
+    t = "ragy_khong_in_khoa"
+    e = dict(TL_GEMINI_API_KEY=SEN_TL, GEMINI_API_KEY=SEN_GEM, GOOGLE_API_KEY=SEN_GOO)
+    bo = (([], dict(FAKE_MODELS_RC="1")), ([], dict(FAKE_USAGE="rc2")), ([], dict(FAKE_USAGE=b.usage(gem=0))),
+          ([], dict(FAKE_USAGE=b.usage(), FAKE_RUN_RC="1")), (["--thu-tu", "api"], {}))
+    for co, them in bo:
+        _, out, err, _, _ = b.chay(["exec", *co, "--", "-p", "x"], b.env(**e, **them))
+        bang(t, len(_dong_trang_thai(err)) == 1, f"phai co dung mot dong trang thai: {them} {err}")
+        bang(t, not any(s in out + err for s in SEN_ALL), f"lo gia tri khoa: {them}")
+
+
+def ragy_api_qua_agent_creds(b):
+    t = "ragy_api_qua_agent_creds"
+    rc, _, err, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"], b.env())
+    tl = [x for x in nk if x["kieu"] == "tl"]
+    runs = [x for x in nk if x["kieu"] == "run"]
+    bang(t, rc == 0 and len(tl) == 1 and tl[0]["argv"][:3] == ["agent-creds-exec", "--gemini", "--"],
+         f"phai qua agent-creds-exec: {nk}")
+    bang(t, len(runs) == 1 and runs[0]["env"]["GEMINI_API_KEY"] == SEN_AC, f"khoa tu agent-creds: {runs}")
+
+
+def ragy_it_lan_do(b):
+    t = "ragy_it_lan_do"
+    for co in ([], ["--model", "claude-sonnet-x"]):
+        _, _, err, nk, _ = b.chay(["exec", "--", *co, "-p", "x"], b.env(FAKE_USAGE=b.usage(), TL_GEMINI_API_KEY=SEN_TL))
+        bang(t, [x["kieu"] for x in nk] == ["models", "usage", "run"], f"{co}: {[x['kieu'] for x in nk]}")
+
+
+def ragy_chua_dang_nhap_khong_treo(b):
+    t = "ragy_chua_dang_nhap_khong_treo"
+    rc, _, err, nk, dt = b.chay(["exec", "--", "-p", "x"],
+                                b.env(FAKE_MODELS_RC="1", FAKE_USAGE="hang", TL_AGY_USAGE_TIMEOUT="20",
+                                      TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, rc == 0 and _dem(nk, "usage") == 0 and "duong=api" in err and dt < 20, f"rc={rc} dt={dt:.1f} {nk}")
+
+
+def ragy_usage_treo_sau_dang_nhap(b):
+    t = "ragy_usage_treo_sau_dang_nhap"
+    rc, _, err, nk, dt = b.chay(["exec", "--", "-p", "x"],
+                                b.env(FAKE_USAGE="hang", TL_AGY_USAGE_TIMEOUT="2", TL_GEMINI_API_KEY=SEN_TL))
+    bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err and dt < 20, f"rc={rc} dt={dt:.1f}")
+
+
+CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,
+      ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
+      ragy_khong_in_khoa, ragy_api_qua_agent_creds, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
+      ragy_usage_treo_sau_dang_nhap]
+
+# (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
+DB = [
+    ("N1_bien_thang_tep", 'if d is not None and "thu_tu" in d:',
+     'if d is not None and "thu_tu" in d and not (env.get(BIEN_THU_TU) or "").strip():', "ragy_thu_tu_uu_tien"),
+    ("N2_tep_hong_lui_mac_dinh",
+     'raise LoiCauHinh(f"tep thu tu agy {tep} hong ({type(e).__name__}) — sua hoac `order --reset`") from e',
+     "return None", "ragy_tep_hong_rc2"),
+    ("N2_trung_duong_lot", "len(set(ds)) != len(ds)", "False", "ragy_tep_hong_rc2"),
+    ("N3_dung_tep_llm", 'return Path(env.get(BIEN_TEP) or',
+     'return Path(env.get("TL_LLM_ORDER_FILE") or env.get(BIEN_TEP) or', "ragy_order_tach_tep_llm"),
+    ("N4_bo_nhanh_chua_dang_nhap", '    if rc != 0:\n        return {"dung": False',
+     '    if False:\n        return {"dung": False', "ragy_chua_dang_nhap_sang_api"),
+    ("N5_so_sanh_nghiem", "if thap <= san:", "if thap < san:", "ragy_het_han_muc_truoc"),
+    ("N5_bo_bien_san", "tho, nguon = env.get(BIEN_SAN), BIEN_SAN", "tho, nguon = None, BIEN_SAN",
+     "ragy_het_han_muc_truoc"),
+    ("N6_bo_qua_model", "    if model:\n        ten = None", "    if False:\n        ten = None", "ragy_chon_nhom"),
+    ("N7_usage_hong_sang_api", 'return {"dung": True, "ly_do": f"/usage khong do duoc',
+     'return {"dung": False, "ly_do": f"/usage khong do duoc', "ragy_usage_hong_van_sub"),
+    ("N8_chuyen_duong_sau_khi_chay", "        if rc == 0:\n            return 0\n",
+     '        if rc == 0:\n            return 0\n        if duong == "sub":\n            continue\n',
+     "ragy_loi_sau_khi_chay_dung"),
+    ("N9_bo_mot_ten_go", 'KHOA_GO = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+     'KHOA_GO = ("GEMINI_API_KEY", "TL_GEMINI_API_KEY")', "ragy_env_khoa"),
+    ("N9_chi_go_o_sub", "env = {k: v for k, v in goc.items() if k not in KHOA_GO}",
+     'env = {k: v for k, v in goc.items() if duong == "api" or k not in KHOA_GO}', "ragy_env_khoa"),
+    ("N10_in_env", "        sys.stderr.flush()\n",
+     '        print(f"agy_route: env {env}", file=sys.stderr)\n        sys.stderr.flush()\n', "ragy_khong_in_khoa"),
+    ("N10_bo_dong_trang_thai",
+     '        print(f"agy_route: duong={duong} nhom={nhom} han_muc={han_muc} nguon_thu_tu={nguon}", file=sys.stderr)\n',
+     "", "ragy_khong_in_khoa"),
+    ("N11_api_khong_khoa", 'if "GEMINI_API_KEY" not in env:', "if False:", "ragy_api_qua_agent_creds"),
+    ("N14_goi_models_hai_lan", "    san = doc_san(env_cha)\n",
+     '    san = doc_san(env_cha)\n    _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_it_lan_do"),
+    ("N18_usage_truoc_models", '    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)\n',
+     '    _chay([agy, "-p", "/usage", "--output-format", "json"], env, None)\n'
+     '    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_chua_dang_nhap_khong_treo"),
+    ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
+     "ragy_usage_treo_sau_dang_nhap"),
+]
+
+
+def chay_ca(ca, modun):
+    b = Ban(ca.__name__, modun)
+    try:
+        ca(b)
+        return None
+    except TinHieuChotCa as e:
+        return e
+    except Exception as e:   # lỗi giàn ≠ tín hiệu của ca: KHÔNG đổi thành TinHieuChotCa
+        return e
+    finally:
+        b.don()
+
+
+def main():
+    nguon = MODUN_GOC.read_text(encoding="utf-8")
+    qua, hong = 0, []
+    for ca in CA:
+        loi = chay_ca(ca, MODUN_GOC)
+        if loi is None:
+            qua += 1
+        else:
+            hong.append(f"{ca.__name__}: {type(loi).__name__}: {loi}")
+    for h in hong:
+        print("CA HONG", h)
+    ten_ca = {c.__name__: c for c in CA}
+    giet, song = 0, []
+    for ten, cu, moi, dich in DB:
+        if nguon.count(cu) != 1 or dich not in ten_ca:
+            song.append(f"{ten}: chuoi cu xuat hien {nguon.count(cu)} lan / ca dich {dich} khong co")
+            continue
+        d = Path(tempfile.mkdtemp(prefix="agyrt-mut-"))
+        try:
+            m = d / "agy_route.py"
+            m.write_text(nguon.replace(cu, moi), encoding="utf-8")
+            loi = chay_ca(ten_ca[dich], m)
+            if isinstance(loi, TinHieuChotCa) and loi.ca == dich:
+                giet += 1
+            else:
+                song.append(f"{ten}: {type(loi).__name__ if loi else 'ca dich van XANH'}")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    for s in song:
+        print("DOT BIEN SONG", s)
+    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(DB)} dot bien GIET")
+    return 0 if qua == len(CA) and giet == len(DB) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

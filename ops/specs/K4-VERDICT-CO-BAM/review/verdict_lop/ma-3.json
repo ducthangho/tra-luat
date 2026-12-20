@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "8d2b1970f6a050e2f8c7856c16cdc9e7b3dba9d8",
+  "luc": "2026-12-19T20:28:47Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M06",
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "muc": "P2"
+    },
+    {
+      "id": "M07",
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "finding_ids": [
+        "M06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "finding_ids": [
+        "M07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ro-ri-fd-ghim-ket-qua-khi-ngoai-le",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M05",
+      "class_slug": "ro-ri-fd-ghim-ket-qua-khi-ngoai-le",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "launcher.py đã thực hiện đúng đề xuất tối thiểu lượt 2: khôi phục đóng tường minh `if dfd_kq is not None: dfd_kq.dong()` ở nhánh `except (OSError, ValueError)` của `_phong` (3022–3023) và bọc `try: ban_ghi.update(_doc_ket_qua(...)) finally: if dfd_kq is not None: dfd_kq.dong()` (3215–3219), giữ `_FdGhim` làm lưới an toàn cho ngoại lệ bất ngờ ở đoạn giữa (như `_ghi_so` lần 2). Tự đo trên `8d2b1970f` (`probe_luot3.py` Probe 1): 1A chạy thường `open_after_return=[False]`; 1B `_phong` OSError kèm `chup=True` `open_inside=[False, False]`, `open_held=[False, False]` (đóng ngay cả `dfd_kq` lẫn `dfd_luot`); 1C `_phong` ValueError `open_inside=[False]`, `open_held=[False]`; 1D `KeyboardInterrupt` trong `_doc_ket_qua` `open_inside=[False]`, `open_held=[False]`; 1F `_r1695_trong` khi `_phong` OSError `open_held=[False]`; 1E `OSError` ở `_ghi_so` lần 2 vẫn dựa `_FdGhim.__del__` (`open_inside=[True]`, `open_del=[False]`, đúng giới hạn chấp nhận ở lượt 2 để giữ trần 450 dòng). Lưu ý: phần test/đột biến thêm kèm để khoá M05 trong `launcher_test.py` lại phát sinh hai finding thuộc hai lớp khác (`M06` P2 ở `tuong-thich-windows-ca-va-dot-bien-launcher` vì `r1695_bo_dong_fd_phong` thiếu thẻ `posix`, và `M07` P3 ở `thieu-ca-va-dot-bien-nghiem-thu-dac-ta` vì `r1695_ket_thuc_som:17103` không giữ biến `kq` qua vòng kiểm `fds`)."
+    }
+  ]
+}

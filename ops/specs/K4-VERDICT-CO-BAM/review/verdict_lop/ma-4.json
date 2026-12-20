@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-VERDICT-CO-BAM",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "d100c814cab24e6eb55ab45b0b62c43ebf81a044",
+  "luc": "2026-12-20T00:32:07Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M07",
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "finding_ids": [
+        "M07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M06",
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "launcher_test.py:17151 đã gắn phần tử thứ tư `(\"posix\", \"khong dir_fd thi dfd_kq luon None (#1695 M06)\")` cho đột biến `r1695_bo_dong_fd_phong` với +0 dòng thêm (diff giữ nguyên 450/450 dòng của ADR-0053). Tự đo trên `d100c814c`: (1) trên Linux (`chay_dot_bien()` thu hẹp 25 đột biến `r1695_*`): 25/25 `OK`, `r1695_bo_dong_fd_phong` giết 1/1 `r1695_ket_thuc_som`, trả `(0, 0)`; (2) trên bản mô phỏng Windows (`probe_luot4.py` Probe 1: `LA_WINDOWS=True`, `_CO_DIR_FD=False`, bỏ `os.mkfifo`, `PermissionError` khi mở thư mục): 5/5 ca `r1695_*` `qua`, 18/18 đột biến không gắn thẻ `posix` giết `OK`, 7/7 đột biến `posix` (gồm `r1695_bo_dong_fd_phong`) bỏ qua có lý do (`KHONG DO DUOC`), trả `(0, 7)` (`hong=0`); tổng thẻ `posix` toàn `DOT_BIEN` là 15/676 (15/901 tính cả HOOK/HARNESS), `_dot_bien_du_san(676, 15) == True`; đột biến tự tạo nhánh Windows `cm_win_bo_s_isreg_lstat` bị `r1695_phan_loai` giết `OK (0, 0)`."
+    },
+    {
+      "finding_id_truoc": "M07",
+      "class_slug": "thieu-ca-va-dot-bien-nghiem-thu-dac-ta",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "M07 gồm hai vế; bản vá trên `d100c814c` chỉ đóng vế 1 và chủ ý để mở vế 2 do diff đã chạm đúng trần 450/450 dòng thêm của ADR-0053 (không khối `nang_tran`). Tự đo (`probe_luot4.py` Probe 2): (1) Vế 1 ĐÃ ĐÓNG TẤT ĐỊNH — `launcher_test.py:17103` đổi sang `kq, so = _r1695_trong(...); du_khoa(\"phong\", kq, so)` giữ tham chiếu `kq` suốt vòng `for f in fds:`; khi tiêm `gc.collect()` ngay trước `for f in fds:` trên bản sao ngoài `cay-kho/`, ca nền `r1695_ket_thuc_som` vẫn `qua` và đột biến `r1695_bo_dong_fd_phong` vẫn bị giết tất định `OK giet 1/1` `(0, 0)` (không sinh lỗi mới). (2) Vế 2 CHƯA VÁ — nhánh `try/finally` quanh `_doc_ket_qua` (`launcher.py:3215-3219`) vẫn chưa có ca/đột biến khoá: cả hai đột biến tự tạo `cm_bo_try_finally_doc_kq` và `cm_bo_dfd_kq_dong_o_doc` đều sống sót `SAI giet 0/5` trước cả 5 ca `r1695_*` (`(2, 0)`). Tuy nhiên mã sản phẩm ở `launcher.py:3215-3219` đã được đo trực tiếp chạy đúng (`Probe 3E`: tiêm `KeyboardInterrupt` trong `_doc_ket_qua` ⇒ `dfd_kq` đóng ngay khi ngoại lệ đang được giữ, `open_held=[False]`). Theo PROTOCOL §8/§8.3, mới đóng một trong hai vế nên xếp `VÁ HỜ` và mang sang `M07` ở mức `P3` để chủ kho quyết miễn neo exact SHA theo ADR-0060 M1 (`mien_p3: d100c814cab24e6eb55ab45b0b62c43ebf81a044 offline:M07`)."
+    }
+  ]
+}

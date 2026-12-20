@@ -300,10 +300,20 @@ def ragy_khong_chay_duoc_agy(b):
     bang(t, rc == 4 and "khong chay duoc" in err and len(_dong_trang_thai(err)) == 1, f"OSError: rc={rc} {err}")
 
 
+def ragy_order_bien(b):
+    t = "ragy_order_bien"
+    rc, out, _, _, _ = b.chay(["order", "--json"], b.env(TL_AGY_ORDER=" api , sub "))
+    bang(t, rc == 0 and json.loads(out)["thu_tu"] == ["api", "sub"], f"dau cach: {out}")
+    rc, _, err, _, _ = b.chay(["order", "--reset", "sub"], b.env())
+    bang(t, rc == 2 and "--reset khong di cung" in err, f"--reset kem gia tri: rc={rc}")
+    rc, _, err, _, _ = b.chay(["order", "--reset"], b.env())
+    bang(t, rc == 0 and "khong co tep" in err, f"--reset khi chua co tep: rc={rc} {err}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_api_qua_agent_creds, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
-      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy]
+      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -345,6 +355,10 @@ DB = [
      '    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_chua_dang_nhap_khong_treo"),
     ("P3_bo_rc127", "    if not agy:\n", "    if False:\n", "ragy_khong_chay_duoc_agy"),
     ("P3_oserror_rc0", "        return 4\n        if rc == 0:", "        return 0\n        if rc == 0:", "ragy_khong_chay_duoc_agy"),
+    ("R3_bo_bo_dau_cach", '(gia_tri or "").replace(" ", "")', '(gia_tri or "")', "ragy_order_bien"),
+    ("R3_reset_nhan_gia_tri", "            if a.thu_tu is not None:\n", "            if False:\n", "ragy_order_bien"),
+    ("R3_xoa_khong_kiem_ton_tai", "    if tep.exists() or tep.is_symlink():\n        tep.unlink()",
+     "    if True:\n        tep.unlink()", "ragy_order_bien"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]

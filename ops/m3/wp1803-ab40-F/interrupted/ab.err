@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\tl-win\wp1803-ab40-F\ab.py", line 157, in <module>
+    test(f'{g}-{i:02}',i,g,order,2*(i-1)+rank)
+  File "C:\tl-win\wp1803-ab40-F\ab.py", line 136, in test
+    req(run.exists(),'missing run '+n)
+  File "C:\tl-win\wp1803-ab40-F\ab.py", line 22, in req
+    if not ok:raise RuntimeError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: missing run A-06

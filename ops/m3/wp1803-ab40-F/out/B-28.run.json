@@ -1,0 +1,73 @@
+{
+  "version": "1.6.2",
+  "run_id": "7702db8c26764efca2d5d4eb267d9ac8",
+  "short_id": "7702db8c",
+  "ten": "",
+  "lenh": {
+    "chuong_trinh": "python.exe",
+    "so_doi_so": 4,
+    "van_tay": "08ea8e01e586e23b"
+  },
+  "trang_thai": "qua_han",
+  "bat_dau_utc": "2026-12-20T12:33:02.854506+00:00",
+  "ket_thuc_utc": "2026-12-20T12:33:05.106901+00:00",
+  "ma_thoat": 124,
+  "ly_do_dung": "qua han: job: da tat ca cay",
+  "pid": 20048,
+  "khoa_danh_tinh": "win:134422435828569578",
+  "workspace": "C:\\Users\\ThangHD\\AppData\\Local\\Temp\\lt_p4yhrdri\\repo",
+  "head": "26d959ad483294d33753745078b2f861f5252c36",
+  "ref": "main",
+  "remotes": [],
+  "commit_goc": [
+    "26d959ad483294d33753745078b2f861f5252c36"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": null,
+  "deadline_utc": "2026-12-20T12:33:04.794594+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "local_process",
+  "execution_surface": "subprocess",
+  "transport": "machine",
+  "transport_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+  "thuc_thi_duong_dan": "C:\\Program Files\\Python312\\python.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "failure_class": "unknown",
+  "job_windows": true,
+  "giet_tron_ven": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.0,
+  "thoi_luong_giay": 2.252,
+  "log_bam_luc_utc": "2026-12-20T12:33:05.179268+00:00",
+  "stdout_byte": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

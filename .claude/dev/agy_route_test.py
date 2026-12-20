@@ -108,6 +108,7 @@ class Ban:
             agy.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{self.d / "agy_gia.py"}" "$@"\n', encoding="utf-8")
             agy.chmod(0o755)
         self.agy = agy
+        self.pid_treo = []   # PID agy giả ở chế độ treo — giết hết khi dọn (CI đòi không còn con cháu sau khi bộ thoát)
 
     def env(self, **them):
         e = {k: v for k, v in os.environ.items() if not k.startswith(("TL_", "FAKE_", "GEMINI", "GOOGLE_API"))}
@@ -133,11 +134,25 @@ class Ban:
                                encoding="utf-8", errors="replace", timeout=TRAN_CA,
                                **({"input": dau_vao} if dau_vao is not None else {"stdin": subprocess.DEVNULL}))
         except subprocess.TimeoutExpired:
+            self._gom_pid()
             raise TinHieuChotCa(self.ten, f"agy_route treo qua {TRAN_CA}s voi {args}")
-        nk = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
+        nk = self._gom_pid()
         return p.returncode, p.stdout, p.stderr, nk, time.monotonic() - t0
 
+    def _gom_pid(self):
+        nk = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
+        self.pid_treo += [x["pid"] for x in nk if x["kieu"] == "pid_treo"]
+        return nk
+
     def don(self):
+        for pid in self.pid_treo:
+            try:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, timeout=15)
+                else:
+                    os.kill(pid, 9)
+            except (OSError, subprocess.SubprocessError):
+                pass
         shutil.rmtree(self.d, ignore_errors=True)
 
 

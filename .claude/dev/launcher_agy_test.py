@@ -7,8 +7,13 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import types
 from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="backslashreplace")
 
 TEP = Path(__file__).resolve().with_name("launcher.py")
 NGUON = TEP.read_text(encoding="utf-8")
@@ -48,7 +53,7 @@ class San:
         if os.name == "nt":
             self.env["SystemRoot"] = os.environ["SystemRoot"]
         self.log = []
-        self.dang_chay = False
+        self.loi_cli = None
         self.kieu = "can_khoa"
         m = self.m = types.ModuleType("launcher_thu")
         tep = self.tep.with_name("launcher.py") if ten == "rlagy_nap_loi" else TEP
@@ -74,34 +79,57 @@ class San:
                 k["do"] = lambda ws, ks: ("DUNG_DUOC", "gia")
 
     def chot(self, dk, diem):
-        if self.dang_chay:
-            raise RuntimeError("loi ha tang khi goi CLI")
+        if self.loi_cli is not None:
+            raise RuntimeError("loi ha tang khi goi CLI") from self.loi_cli
         if not dk:
             raise TinHieuChotCa(self.ten, diem)
 
     def chay(self, lenh, *, env, **kw):
-        # run giết và đợi tiến trình duy nhất khi quá hạn. Không dùng PIPE trên Windows.
-        if self.dang_chay:
-            raise RuntimeError("CLI truoc loi")
-        self.dang_chay = True
+        # Doctor có thể bắt lỗi probe. Giữ lỗi hạ tầng riêng để không tính giết đột biến.
+        try:
+            ket_qua = self.chay_cli(lenh, env)
+        except Exception as e:
+            self.loi_cli = e
+            raise
+        if ket_qua is None:
+            raise subprocess.TimeoutExpired(lenh, 1)
+        return ket_qua
+
+    def chay_cli(self, lenh, env):
         cmd = [sys.executable, "-I", "-S", "-c", CLI, self.kieu, *lenh[1:]]
-        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-            try:
-                p = subprocess.run(cmd, env=env, stdout=out, stderr=err, stdin=subprocess.DEVNULL,
-                                   timeout=1 if self.kieu == "timeout" else 15)
-            except subprocess.TimeoutExpired:
-                if self.kieu != "timeout":
-                    raise RuntimeError("CLI gia qua han")
-                p = None
-            out.seek(0)
-            args, bien, pid = json.loads(out.readline())
-            self.log.append((tuple(args), tuple(bien), pid))
-            if err.tell() or (p and p.returncode not in (0, 3)):
+        tep_ra = self.tep.with_name("stdout")
+        tre = self.kieu == "timeout" and lenh[1:] == ["models"]
+        with tep_ra.open("wb") as out, tempfile.TemporaryFile() as err:
+            with subprocess.Popen(cmd, env=env, stdout=out, stderr=err, stdin=subprocess.DEVNULL) as p:
+                try:
+                    if tre:
+                        # Đọc qua handle riêng, không đổi vị trí ghi của con trên Windows.
+                        han = time.monotonic() + 15
+                        while b"\n" not in tep_ra.read_bytes():
+                            if p.poll() is not None or time.monotonic() >= han:
+                                raise RuntimeError("CLI gia khong bao san sang")
+                            time.sleep(0.02)
+                    p.wait(timeout=1 if tre else 15)
+                    if tre:
+                        raise RuntimeError("CLI gia thoat truoc han")
+                except subprocess.TimeoutExpired:
+                    if not tre:
+                        raise RuntimeError("CLI gia qua han")
+                finally:
+                    # CLI -I -S không tạo cháu. Thu hồi theo handle ngay cả khi lỗi khởi động.
+                    if p.poll() is None:
+                        p.kill()
+                    p.wait()
+            if err.tell() or p.returncode is None or (not tre and p.returncode not in (0, 3)):
                 raise RuntimeError("CLI gia hong")
-            self.dang_chay = False
-            if p is None:
-                raise subprocess.TimeoutExpired(lenh, 1)
-            return subprocess.CompletedProcess(lenh, p.returncode, out.read().decode(), "")
+        dong, _, ra = tep_ra.read_bytes().partition(b"\n")
+        args, bien, pid = json.loads(dong)
+        if pid != p.pid or args != lenh[1:]:
+            raise RuntimeError("sai tien trinh hoac lenh CLI")
+        self.log.append((tuple(args), tuple(bien), pid))
+        if tre:
+            return None
+        return subprocess.CompletedProcess(lenh, p.returncode, ra.decode(), "")
 
     def doctor(self, song=False):
         self.log.clear()
@@ -189,6 +217,8 @@ def rlagy_cam_tra(b):
             self.da_tra = True
             return super().get(*args)
 
+        __getitem__ = __contains__ = pop = get
+
     dem = b.m._XAC_THUC_DA_DO = Dem()
     b.env["google_api_key"] = ""
     b.m._do_antigravity(b.env)
@@ -221,6 +251,9 @@ DOT_BIEN = [
     ('"ten": "agy-thu-tu"', '"ten": "antigravity"', rlagy_doctor, "so_muc"),
     ('return (tt, f"sub (dang nhap Google)', 'return (tt, f"gia-1807-khong-duoc-in sub (dang nhap Google)',
      rlagy_doctor, "ro"),
+] + [
+    ("if cung_env:", f"{phep_tra}\n    if cung_env:", rlagy_cam_tra, "tra")
+    for phep_tra in ("duong_agy in _XAC_THUC_DA_DO", "_XAC_THUC_DA_DO[duong_agy]", "_XAC_THUC_DA_DO.pop(duong_agy, None)")
 ] + [(f'"{k}"', '"KHOA_KHAC"', rlagy_nap_loi, "du_phong") for k in KHOA]
 
 

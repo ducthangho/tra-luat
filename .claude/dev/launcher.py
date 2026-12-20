@@ -809,6 +809,34 @@ def _giet_rieng(anh: dict[int, str], tin_hieu: int) -> None:
             pass
 
 
+def _da_thoat_windows(pid: int) -> bool:
+    """Chỉ WAIT_OBJECT_0 chứng minh tiến trình đã thoát (wp1803).
+
+    Popen vẫn giữ handle sau TerminateJobObject nên GetProcessTimes còn trả
+    khoá tạo của PID đã chết. Mã thoát 259 cũng có thể là giá trị thật.
+    Không lấy được quyền SYNCHRONIZE thì giữ kết quả bảo thủ của phép so khoá.
+    """
+    import ctypes
+    from ctypes import wintypes
+    try:
+        k32 = ctypes.WinDLL("kernel32")
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        k32.WaitForSingleObject.restype = wintypes.DWORD
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        k32.CloseHandle.restype = wintypes.BOOL
+        h = k32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not h:
+            return False
+        try:
+            return k32.WaitForSingleObject(h, 0) == 0
+        finally:
+            k32.CloseHandle(h)
+    except (OSError, AttributeError):
+        return False
+
+
 def _con_song(pid: int, khoa: str | None = None) -> bool:
     """Tiến trình còn sống không. Dùng để KIỂM SAU khi giết, không đoán.
 
@@ -829,7 +857,7 @@ def _con_song(pid: int, khoa: str | None = None) -> bool:
         hien = _khoa_danh_tinh(pid)
         if hien is None:
             return False
-        return khoa is None or hien == khoa
+        return (khoa is None or hien == khoa) and not _da_thoat_windows(pid)
     trang_thai = Path(f"/proc/{pid}/stat")
     # wp685 (ESRCH: PR #679, job 109303373142) — tiến trình biến mất giữa chừng làm phép thăm dò
     # NÉM ProcessLookupError thay vì trả False, và ngoại lệ ấy thoát khỏi _con_song. Phép hỏi

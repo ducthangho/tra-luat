@@ -1359,7 +1359,7 @@ def t62_qua_han_ma_khong_giet_het_cay_phai_tra_125():
         bang(dau.exists(), "thi nghiem hong: chau chua kip ghi pid")
         chau = int(dau.read_text().strip())
         time.sleep(0.5)
-        chau_song = _con_song_that(chau)
+        chau_song = _r1803_song_windows(chau)  # os.kill(pid, 0) gửi Ctrl+C trên Windows
         try:
             if chau_song:
                 bang(r.returncode == MA_GIET_HUT,
@@ -1368,6 +1368,10 @@ def t62_qua_han_ma_khong_giet_het_cay_phai_tra_125():
             else:
                 bang(r.returncode == MA_QUA_HAN,
                      f"da giet het cay ma tra {r.returncode} (phai {MA_QUA_HAN})")
+            # Đường dự phòng có thể trả 125 đúng dù thiếu job. Kiểm cả điều kiện
+            # của fixture để bắt đột biến bỏ gán job trong trường hợp đó.
+            so = json.loads(next(rr.glob("*/run.json")).read_bytes())
+            bang(so.get("job_windows") is True, "t62: khong gan Job Object")
         finally:
             if chau_song:
                 try:
@@ -15244,6 +15248,40 @@ def _r1803_tat_windows(pid: int) -> None:
 
 
 @ca
+def r1803_pid_da_thoat_con_handle():
+    """Giữ Popen sống qua wait. Kiểm PID thật trên Windows và các nhánh lỗi trên mọi nền."""
+    import ctypes
+    from unittest.mock import Mock, patch
+    m = _tai_launcher_thu()
+    k32 = Mock()
+    h = 0x100000001
+    with patch.object(ctypes, "WinDLL", create=True, return_value=k32), \
+            patch.object(m.platform, "system", return_value="Windows"), \
+            patch.object(m, "_khoa_danh_tinh", return_value="win:42"):
+        k32.OpenProcess.return_value = h
+        for wait, song in ((0, False), (258, True), (0xffffffff, True)):
+            k32.WaitForSingleObject.return_value = wait
+            bang(m._con_song_dung_khoa(42, "win:42") is song, f"wait={wait} song={song}")
+            bang(k32.WaitForSingleObject.call_args.args == (h, 0), "phai tham do khong chan")
+            bang(k32.CloseHandle.call_count == k32.OpenProcess.call_count, "ro handle")
+        bang(not m._con_song_dung_khoa(42, "win:41"), "PID tai dung")
+        k32.OpenProcess.return_value = None
+        bang(m._con_song(42, "win:42"), "khong mo duoc handle chua chung minh da thoat")
+    if LA_WINDOWS:
+        for code in (0, 259):
+            with subprocess.Popen([PY, "-c", f"import sys;sys.stdin.read(1);sys.exit({code})"],
+                                  stdin=subprocess.PIPE) as p:
+                try:
+                    khoa = m._khoa_danh_tinh(p.pid)
+                    bang(khoa and m._con_song_dung_khoa(p.pid, khoa), "con dang cho stdin")
+                finally:
+                    p.stdin.close()
+                bang(p.wait(timeout=20) == code, f"ma thoat {code}")
+                bang(m._khoa_danh_tinh(p.pid) == khoa, "fixture phai con khoa sau wait")
+                bang(not m._con_song_dung_khoa(p.pid, khoa), f"PID da thoat {code} van bao song")
+
+
+@ca
 def r1803_windows_khong_tra_124_khi_con_hau_due():
     """wp1803 t62 nhánh (a): Windows KHÔNG được trả 124 / `giet_tron_ven: true` khi hậu duệ còn sống.
 
@@ -15283,21 +15321,18 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
     finally:
         m.platform.system = he_goc
         m._job_windows, m._tiep_tuc_tien_trinh = cu
-    if not LA_WINDOWS:
-        import ctypes
-        sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
-        cu_dll = getattr(ctypes, "windll", None)
-        cu_job = m._pid_trong_job
-        try:
-            for _ in range(100):
-                if (khoa := m._khoa_danh_tinh(sub.pid)) is not None:
-                    break
-                time.sleep(0.05)
-            bang(khoa is not None, "thi nghiem hong: khong lay duoc khoa danh tinh cua tien trinh ngoai job")
-            fake = type("Windll", (), {})()
-            fake.kernel32 = type("K32", (), {"TerminateJobObject": lambda self, *_a: 1})()
-            ctypes.windll = fake
-            m._pid_trong_job = lambda _j: []
+    # Mô phỏng đúng job rỗng trên cả hai nền, giữ nguyên phép dò PID thật.
+    import ctypes
+    from unittest.mock import Mock, patch
+    sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
+    try:
+        khoa = m._khoa_danh_tinh(sub.pid)
+        bang(khoa is not None, "thi nghiem hong: khong lay duoc khoa danh tinh cua tien trinh ngoai job")
+        # Trên Windows giữ các API kernel32 thật cho GetProcessTimes.
+        dll = getattr(ctypes, "windll", Mock())
+        with patch.object(ctypes, "windll", dll, create=True), \
+                patch.object(dll.kernel32, "TerminateJobObject", return_value=1), \
+                patch.object(m, "_pid_trong_job", return_value=[]):
             kg = m._giet_windows(sub.pid, khoa, {sub.pid: khoa}, job=object())
             bang(not kg.tron_ven, f"job rong ma tien trinh ngoai job con song van bao tron ven: {kg.mo_ta}")
             try:
@@ -15306,16 +15341,11 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
                 bang(False, "tien trinh ngoai job khong bi giet")
             kg = m._giet_windows(sub.pid, khoa, {}, job=object())
             bang(kg.tron_ven, f"job rong, anh chup khong con ai ma khong tron ven: {kg.mo_ta}")
-        finally:
-            m._pid_trong_job = cu_job
-            if cu_dll is None:
-                with contextlib.suppress(AttributeError):
-                    del ctypes.windll
-            else:
-                ctypes.windll = cu_dll
-            if sub.poll() is None:
-                sub.kill()
-                sub.wait()
+    finally:
+        if sub.poll() is None:
+            sub.kill()
+            sub.wait()
+    if not LA_WINDOWS:
         return None
     with San() as s:
         v = s / "venv"
@@ -17330,6 +17360,8 @@ def r1695_chup_workspace():
 
 DOT_BIEN = [
     # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
+    ("r1803_bo_kiem_tra_handle", (" and not _da_thoat_windows(pid)", ""),
+     ["r1803_pid_da_thoat_con_handle"]),
     ("r1803_bo_gan_job", ('    job = _job_windows(p.pid)\n', '    job = None\n'),
      ["r1803_windows_khong_tra_124_khi_con_hau_due", "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"]),
     ("r1803_tra_124_khi_con_hau_due", ('                if ngoai:\n', '                if False:\n'),

@@ -4961,7 +4961,52 @@ def _do_openai_llm(moi_truong: dict[str, str] | None = None,
     return ("CHUA_XAC_THUC", f"{ver} · kiem song HONG (rc={p_song.returncode}): {err_msg[:60]}")
 
 
+def _nap_agy_route():
+    """Chỉ nạp bản cạnh launcher, kể cả khi doctor chạy từ workspace khác."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location("agy_route", Path(__file__).with_name("agy_route.py"))
+        route = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(route)
+        if callable(route.dung_env) and callable(route.thu_tu_hieu_luc) and issubclass(route.LoiCauHinh, Exception):
+            return route
+    except Exception:
+        return None
+
+
+def _do_agy_thu_tu(mt):
+    route = _nap_agy_route()
+    if route is None:
+        return ("KHONG_DO_DUOC", "khong nap duoc agy_route")
+    try:
+        thu_tu, nguon = route.thu_tu_hieu_luc(None, _env_da_chuan(mt))
+    except route.LoiCauHinh:
+        return ("KHONG_DO_DUOC", "cau hinh thu tu agy khong hop le")
+    return ("DUNG_DUOC", f"{','.join(thu_tu)} ({nguon})")
+
+
+def _bang_chung_agy(duong_agy, cung_env):
+    # CONG_CU dùng env phiên. Chỉ tái sử dụng bằng chứng cùng lượt nếu sub không gỡ biến.
+    if cung_env:
+        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        return da_do
+    return None
+
+
 def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]:
+    mt = _env_da_chuan(moi_truong)
+    route = _nap_agy_route()
+    if route is None:
+        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
+        sub = {k: mt[k] for k in mt if k.upper() not in khoa}
+    else:
+        sub = route.dung_env(mt, "sub")
+    tt, mo_ta = _do_agy_sub(sub, len(sub) == len(mt))
+    return (tt, f"sub (dang nhap Google) · {mo_ta}")
+
+
+def _do_agy_sub(mt, cung_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
 
     Bốn trạng thái (Spec 6.2):
@@ -4970,7 +5015,6 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
       KHONG_DO_DUOC: timeout, OSError, models rc=0 không đầu ra, hoặc cả hai probe thất bại — không làm tròn thành THIEU
       THIEU: không thấy binary, kể cả sau đường lùi PATH trên Windows
     """
-    mt = _env_da_chuan(moi_truong)
     candidates = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
     if not candidates:
         return ("THIEU", "chua cai agy CLI — irm https://antigravity.google/cli/install.ps1 | iex (Windows) / curl -fsSL https://antigravity.google/cli/install.sh | bash")
@@ -4984,11 +5028,7 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
             la_fallback = not any(Path(p).resolve() == Path(duong_agy).parent.resolve() for p in path_items if Path(p).exists()) if path_items else True
         duoi_path = " · đã cài, PATH phiên này chưa thấy — mở terminal mới" if la_fallback else ""
 
-        # Probe 1: Thử `_xac_thuc` với subcommand `models` (Spec 6.2 & 6.3).
-        # Trong một lượt `doctor`, bảng `CONG_CU` (`xac_thuc: ["models"]`) ĐÃ chạy đúng
-        # lệnh này trên đúng đường dẫn này — đọc lại bằng chứng ấy thay vì chạy lần
-        # hai (P2 cross-review PR "#426" trên `4639462`). Ngoài `doctor` bảng rỗng.
-        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        da_do = _bang_chung_agy(duong_agy, cung_env)
         if da_do is not None:
             ok_xt, mo_ta_xt, qua_han_xt, ra_xt = da_do
         else:
@@ -5932,6 +5972,8 @@ KHA_NANG = [
     {"ten": "openai-llm", "do": lambda ws, ks=False: _do_openai_llm(_MOI_TRUONG_DA_DOC, ks),
      "vi_sao": "provider openai_api qua execution_surface llm_cli (§4, §5 ops/OPENAI_LLM_PROVIDER.md)",
      "khac_phuc": "pip install llm && export OPENAI_API_KEY=... (hoac llm keys set openai)"},
+    {"ten": "agy-thu-tu", "do": lambda ws, ks=False: _do_agy_thu_tu(_MOI_TRUONG_DA_DOC),
+     "vi_sao": "thu tu chon duong agy", "khac_phuc": "kiem tra TL_AGY_ORDER va tep thu tu agy"},
     {"ten": "antigravity", "do": lambda ws, ks=False: _do_antigravity(_MOI_TRUONG_DA_DOC),
      "vi_sao": "provider google_antigravity qua execution_surface antigravity (AG-T0-01B)",
      "khac_phuc": "cai agy CLI va chay `agy` (mo TUI de dang nhap)"},

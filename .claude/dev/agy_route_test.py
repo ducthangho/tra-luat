@@ -32,9 +32,10 @@ AGY_GIA = r'''
 import json, os, sys, time
 a = sys.argv[1:]
 kieu = "models" if a[:1] == ["models"] else ("usage" if "/usage" in a else "run")
+stdin = sys.stdin.read() if kieu != "run" and sys.stdin else ""
 with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
     f.write(json.dumps({"kieu": kieu, "argv": a, "env": {k: os.environ.get(k) for k in
-        ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")},
+        ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")}, "stdin": stdin,
         "khoa_thuong": sorted(k for k in os.environ if k != k.upper() and k.upper() in
                               ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY"))}) + "\n")
 if kieu == "models":
@@ -121,13 +122,14 @@ class Ban:
         p.write_text(usage_json(**kw), encoding="utf-8")
         return str(p)
 
-    def chay(self, args, env):
+    def chay(self, args, env, dau_vao=None):
         if self.log.exists():
             self.log.unlink()
         t0 = time.monotonic()
         try:
             p = subprocess.run([sys.executable, str(self.modun), *args], env=env, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+                               encoding="utf-8", errors="replace", timeout=TRAN_CA,
+                               **({"input": dau_vao} if dau_vao is not None else {"stdin": subprocess.DEVNULL}))
         except subprocess.TimeoutExpired:
             raise TinHieuChotCa(self.ten, f"agy_route treo qua {TRAN_CA}s voi {args}")
         nk = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
@@ -347,10 +349,29 @@ def ragy_loi_cau_hinh(b):
     bang(t, rc == 0 and out.startswith("thu tu agy hieu luc: sub,api"), f"order dang chu: {out}")
 
 
+def ragy_do_kenh_dong_stdin_va_tl_mac_dinh(b):
+    t = "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"
+    _, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), TL_GEMINI_API_KEY=SEN_TL),
+                            dau_vao="DU-LIEU-CUA-NGUOI-DUNG\n")
+    do = [x for x in nk if x["kieu"] in ("models", "usage")]
+    bang(t, len(do) == 2 and all(x["stdin"] == "" for x in do), f"models//usage phai co stdin dong: {do}")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("agy_route_kiem", b.modun)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    try:   # ngoại lệ của CHÍNH lời gọi là đại lượng đo (không phải lỗi giàn): ghi lại rồi để `bang` phán
+        lenh = m._lenh_tl({})
+    except Exception as e:
+        lenh = f"nem {type(e).__name__}"
+    bang(t, len(lenh) == 2 and lenh[0] == sys.executable and lenh[1].replace("\\", "/").endswith("scripts/tl.py"),
+         f"tl mac dinh: {lenh}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_api_qua_agent_creds, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
-      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh]
+      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh,
+      ragy_do_kenh_dong_stdin_va_tl_mac_dinh]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -411,6 +432,9 @@ DB = [
     ("R4_usage_rc_bo_qua", "        if rc != 0:\n            raise ValueError", "        if False:\n            raise ValueError",
      "ragy_usage_hong_van_sub"),
     ("R4_bucket_bool", "        if not fr or not all(", "        if False and not all(", "ragy_usage_hong_van_sub"),
+    ("R5_do_khong_dong_stdin", "stdin=subprocess.DEVNULL, capture_output=True", "stdin=None, capture_output=True",
+     "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
+    ("R5_tl_mac_dinh", "    if tho:\n", "    if True:\n", "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]

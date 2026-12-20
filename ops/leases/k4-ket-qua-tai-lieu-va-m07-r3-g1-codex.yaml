@@ -52,8 +52,8 @@ recorded_by: Dispatcher Codex Cloud
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1806#issuecomment-7886673969
 leased_at_utc: '2026-12-20T12:31:08Z'
 heartbeat_at: '2026-12-20T12:31:08Z'
-lease_until: '2026-12-21T12:31:08Z'
-lease_expires_at_utc: '2026-12-21T12:31:08Z'
+lease_until: '2026-12-20T18:13:37Z'
+lease_expires_at_utc: '2026-12-20T18:13:37Z'
 max_run_minutes: 90
 packet_attempt: 1
 depends_on: []
@@ -83,3 +83,12 @@ uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: Chủ kho chỉ duyệt cấp lease và hai nhánh. Chưa thi công mã, chưa mở PR, chưa merge.
 land_obligations:
 - Chủ kho duyệt merge theo M7 trên exact SHA trước khi land.
+thu_hoi_bang_rut_han:
+  luc: '2026-12-20T18:08:37Z'
+  han_cu: '2026-12-21T12:31:08Z'
+  han_moi: '2026-12-20T18:13:37Z'
+  boi: Land Operator Codex Cloud
+  ly_do: '#1806 r3/g1 đã land qua PR #1811, M8 đã đọc lại, dọn đợt 1 đã ghi nhận theo
+    ADR-0070'
+  duyet_m7: https://github.com/ducthangho/tra-luat/issues/1806#issuecomment-7890996908
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1806#issuecomment-7891810609

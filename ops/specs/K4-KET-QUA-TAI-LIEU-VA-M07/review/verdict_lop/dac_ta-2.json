@@ -1,0 +1,106 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "K4-KET-QUA-TAI-LIEU-VA-M07",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "cf294396baa495c16c4f4314e0a1a802250b8451a19f9227a05afe8772b5d6c4",
+  "luc": "2026-12-20T06:29:26Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "muc": "P2"
+    },
+    {
+      "id": "S05",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "finding_ids": [
+        "S04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "finding_ids": [
+        "S05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S01",
+      "class_slug": "tuong-thich-windows-ca-va-dot-bien-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "SPEC.md r2 bỏ hoàn toàn cụm 'thẻ posix trên ca' ở §7.1, A4, §14; ca_nhap.py chạy cả hai nền (khi not m._CO_DIR_FD khẳng định g is None và ngoại lệ ra nguyên -> qua, không BO QUA nên hợp lệ K6); chỉ 4 mục DOT_BIEN mang phần tử thứ tư ('posix', 'khong dir_fd thi dfd_kq luon None (#1806)'). Tự đo trên bản sao trong out/ với mô phỏng Windows (LA_WINDOWS=True, _CO_DIR_FD=False): cham_mot_ca -> ('qua', 'r1806_dong_fd_khi_doc_kq_nem'); chay_dot_bien() 4 đột biến r1806_* có thẻ posix -> hong=0, khong_do=4 (báo KHONG DO DUOC có lý do); gỡ thẻ posix của 1 đột biến -> SAI giet 0/1 (hong=1, khong_do=0); _dot_bien_du_san(905, 19) == True."
+    },
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ca_nhap.py đọc getattr(g, 'da_dong', False) is True, giữ tham chiếu mạnh tới _FdGhim qua ghim.append(dfd), gọi os.fstat(dfd) khi vào gia, chạy cả hai nhánh nem=(False, True), và khôi phục m._doc_ket_qua, đóng mọi g còn lại và trả gc về trạng thái trước ca trong finally. Tự đo trên bản sao trong out/: A1 --lap-ca --lan 3 -> 3/3 qua; chay_dot_bien() thật trên 4 đột biến r1806_* -> 4/4 OK giet 1/1 bằng TinHieuChotCa (0 loi), hong=0, khong_do=0; A3 r1806_bo_dong_trong_finally --lan 10 -> 0/10 qua, 10/10 HONG (TinHieuChotCa); gc_enabled khôi phục đúng cả hai trạng thái đầu True->True và False->False; 5/6 đột biến phản chứng bổ sung (adv_raw_os_close, adv_except_Exception_plus_close, adv_swallow_KI_in_try, adv_close_before_doc_os_close, adv_no_doc_call) chết 1/1 (chỉ adv_except_KI_plus_close sống do chỉ tiêm KeyboardInterrupt); meta-test r1122_* qua 2/2, Ruff F giữ 5->5."
+    },
+    {
+      "finding_id_truoc": "S03",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S2 bổ sung --path docs/GOI_AGENT_DA_NEN.md và đòi cả rc=0 lẫn bằng chứng dương 'doctrine-scan: sạch — đã quét 13 tệp, 0 chỗ chép doctrine'; §6 và §14 khai đúng phạm vi doctrine-scan (chỉ n-gram nguyên văn docs/PROTOCOL_DA_PHIEN.md và FORBIDDEN_DOCTRINE_PHRASES, không đọc docs/adr/, nợ INV-20-CHI-DO-CHEP-NGUYEN-VAN). Tự đo trên bản sao trong out/: nền và bản nháp -> rc=0, 13 tệp, 0 chỗ chép; đột biến chép câu 14 từ nguyên văn ngoài khối mã của docs/PROTOCOL_DA_PHIEN.md vào docs/GOI_AGENT_DA_NEN.md -> rc=6 ([chep-protocol]), vào .claude/skills/cross-review/SKILL.md -> rc=6 ([chep-protocol])."
+    },
+    {
+      "finding_id_truoc": "S04",
+      "class_slug": "tieu-chi-va-dot-bien-khong-do-hoac-bat-tu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 đã bổ sung ghi chú L6(d)/(e) và công cụ bang-chung/kiem_tai_lieu.py + dot_bien_tai_lieu.py (13/13 đúng màu khi tự dựng lại đoạn SKILL.md), nhưng tự đo trên bản sao trong out/ phơi bốn khiếm khuyết thực của thước đo cùng lớp: (1) D1 chỉ khớp tiền tố trần cho 5 giá trị ket_qua_trang_thai ('- `khong_chay`:', ...) và bỏ trống toàn bộ hợp đồng xác minh của kiem-merge --offline-ket-qua + thay lồng + thời điểm + log_bam_cay_da_chet -> đảo nghĩa toàn bộ 5 trạng thái (FN1), đảo nghĩa hợp đồng --offline-ket-qua (FN2), đảo lồng/thời điểm/log_bam_cay_da_chet (FN3) đều đạt rc=0 (D1 DAT, D2 DAT, S1 DAT); (2) D2 có 4/5 regex không xét cực tính và mẫu 1 đặt (?<!không ) sai vị trí tiếng Việt -> bốn câu đúng hoàn toàn (FP1 'không cho người gọi chọn vị trí', FP2 'không dùng đường dẫn tương đối', FP3 'không đọc trước _cho_cay_chet_truoc_bam và không đọc nhiều lần', FP4 'không để ma_thoat của lượt bị đổi theo') đều làm D2 ĐỎ (rc=1), còn câu sai 'đặt đường dẫn khác qua cờ --ket-qua-file và khi tệp vắng mã thoát đổi thành 1' (FN4) lọt rc=0; (3) muc() không bỏ qua khối rào ``` -> thêm chú thích '# ví dụ' trong khối mã làm cắt mục sớm và D1 ĐỎ (FP5, rc=1), đồng thời §7.2 hứa 'câu chữ có thể khác bản nháp' mâu thuẫn với khớp chuỗi cứng của D1 (bỏ một chữ 'này' ở FP6 -> D1 ĐỎ, rc=1); (4) S1 thiếu vế cực tính (FN5 đảo bằng 'KHÔNG' vẫn S1 DAT, rc=0) và bang-chung/ thiếu tệp bản nháp đoạn cross-review/SKILL.md mà dot_bien_tai_lieu.py:39-40 neo cứng ('bản ghi\\n`verdict_lop.v1`', 'argv.\\n\\nĐể cổng merge'), khiến phép đo 13 đột biến ở §8.2 không tự tái lập được từ bang-chung/."
+    },
+    {
+      "finding_id_truoc": "S05",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Ba lỗi P1 của lượt 1 đã đóng sạch: §10 tách rõ ADR-0069 Q3 (tự quyết thu hẹp/tách, không nang_tran, không hỏi chủ kho, ghi sổ uy_quyen_quyet_dinh.v1) khỏi E2 ('không gồm trần của Q2'), điền đủ phần bắt buộc mang theo của E1/E2/E3 đúng bảng ADR-0067, và §11 (dòng 197) + §13 (dòng 220) đã gắn (E2). Tuy nhiên bản viết lại §10 sinh hai lỗi nhỏ mức P3 cùng lớp: (1) dòng 186 chép trực tiếp hai ngưỡng 'lần ba' và 'lần năm' của ADR-0069 Q4 vào luat_dung (r1 vốn ghi 'Dẫn theo tên, không chép ngưỡng'), trái luật soan-spec L7 ('dẫn bằng tên mục hay ADR, không chép lại') và ADR-0069 Q2 ('con số trần và ngưỡng lớp lặp chỉ ở tệp này'); (2) dòng 189 mở rộng quá mức M3(c) từ 'ca đỏ thuộc tệp trong write set' thành 'ca đỏ trên Windows' dưới E2, dễ gây hiểu nhầm rằng ca đỏ nền sẵn ngoài write set (vốn qua theo ADR-0060 M3(b)) cũng phải hỏi chủ kho."
+    },
+    {
+      "finding_id_truoc": "S06",
+      "class_slug": "sai-luat-luat-dung-va-ma-e",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§12 tách rõ cột số lần ở #1695 và số kế thừa theo ADR-0069 Q3 (cả 5 lớp có >=2 lần khác approve ở #1695 kế thừa đúng 2), cập nhật 3 lớp xuất hiện ở dac_ta-1 thành lần 3 kèm ID comment sổ xet_lai_cach_lam và ghi rõ lần 4 -> sổ mới, lần 5 -> dừng cứng/tách (Q4 mục 2-3); lớp sai-luat-luat-dung-va-ma-e (1 lần ở #1695) không kế thừa Q3 và ghi lần 1 ở dac_ta-1; hai lớp 1 lần đã đóng còn lại (ro-ri-fd-ghim-ket-qua-khi-ngoai-le đóng mã-3, k4-k5-va-mien-cong-che-nhau đóng đặc tả-2) gom đồng nhất vào ghi chú tham chiếu L4. Tự kiểm khớp từng byte giữa 8 tệp verdict_lop_1695/*.json và tag luu-tru/wp1695-r4-lease-hoso (0 diff) cùng dac_ta-1.json."
+    },
+    {
+      "finding_id_truoc": "S07",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§3.3 viết lại trực tiếp từ mã deda408 kèm tệp:dòng chính xác (launcher.py:2880, 2881-2882, 1257-1291, 3141-3145 [try từ 3140, ban_ghi.update ở 3144], 619-646, 3214-3219; packet_loop.py:3926-3968): nêu đủ thay mọi lần xuất hiện kể cả lồng, không chỗ giữ -> không có khoá ket_qua_*, điền 4 khoá sau _cap_id trước kiểm prompt/thay chỗ giữ (lỗi chốt/probe trước _cap_id không có), 5 giá trị trạng thái đầy đủ, _cho_cay_chet_truoc_bam đợi có hạn và vẫn đọc tệp khi hết hạn/ngắt/nền không dò được (log_bam_cay_da_chet=False), ma_thoat không đổi, và đủ hợp đồng kiem-merge (--offline-stdout, --offline-ket-qua hoặc cả hai and; ket_qua_trang_thai=='co', ket_qua_sha256, verdict_lop.v1, packet_id, doi_tuong==head, ket_luan=='approve', P3 đổ vào K5). Tự đối chiếu từng dòng mã trên deda408 đều khớp."
+    },
+    {
+      "finding_id_truoc": "S08",
+      "class_slug": "sai-so-lieu-tham-chieu-va-phan-loai-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên deda408 xác nhận cả 4 vế của S08 đã sửa đúng: (1) dòng trích dẫn .claude/skills/cross-review/SKILL.md sửa thành 122-127 ở §3.2 và §7.3 (dòng 121 rỗng, đoạn ở 122-127); (2) §4 giải thích review_class=sensitive theo đúng nhánh fallback fail-closed của ops/lease_publish.py:_tinh_lop_tu_write_set (dòng 59-67, 394-395) và tách quy tắc Windows M3 bước 2 + M9; (3) G1 bổ sung scripts/tl.py doc-claims-check --strict --json (tự đo nền và bản nháp đều rc=0, ok=True, flags=[], files_scanned=136); (4) §8.2 bổ sung đủ số đo nền (A1 rc=2, D1/D2/S1 đỏ, S2 13 tệp rc=0, Ruff F 5->5, numstat bản nháp +46/+34/+5 = +85 — lưu ý bản nháp chưa gồm 4 mục DOT_BIEN làm launcher_test.py thành +63, tổng +102, vẫn sâu dưới trần 450 ADR-0053)."
+    }
+  ]
+}

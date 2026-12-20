@@ -1,0 +1,89 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1803
+packet_id: wp1803
+revision: 3
+generation: 2
+lease_id: wp1803-r3-g2-codex
+role: executor
+executor: codex
+provider: codex
+model: KHONG_DO_DUOC
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Codex họ openai, reviewer Antigravity dự kiến họ gemini. Xác minh họ thực chạy trên từng biên nhận.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1803-r3-g2-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: deda408bd3a2056063ca2eacb62d7a9d11852971
+start_from_sha: ef610814824aa5e574755b7fe6b3eeb2964da6fb
+start_from_ghi_chu: 'Tiếp quản T nguyên SHA theo lệnh chủ kho #1803 comment 7882054053. B giữ nguyên ở base_sha. ma/1 của Antigravity trên T do Claude Code viết,
+  comment 7881810955.'
+reviewed_sha_required: ef610814824aa5e574755b7fe6b3eeb2964da6fb
+spec_ref: refs/heads/ops/wp1803-r3-spec@76c7412f13877f16b11d3162dff341cc64946b8e
+spec_path: ops/specs/wp1803-r3.md
+spec_hash: 5290725e0c5562279b964fd51e04b6ee0bf4ba6214e0d0411b9fefbaef2d69bf
+spec_sha256_required: 5290725e0c5562279b964fd51e04b6ee0bf4ba6214e0d0411b9fefbaef2d69bf
+spec_blob: 6d0991829dbf8ac58b62499bcd8aa367b893363c
+prompt_path: ops/specs/wp1803-r3.md
+prompt_sha256_required: 5290725e0c5562279b964fd51e04b6ee0bf4ba6214e0d0411b9fefbaef2d69bf
+pha0_ref: refs/tags/luu-tru/wp1803-pha0-niemphong@b4f199214c1c3d86ec219374ab14b565b001161c
+pha0_bien_ban: https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-7878633748
+pha0_ket_luan: r1252 đua hạn chót; t62 nhánh (a) lỗi sản phẩm launcher.py dưới Python venv; r927 fixture _bin_python_gia thiếu pyvenv.cfg trên Windows
+granted_by: ducthangho
+recorded_by: Dispatcher Codex Cloud
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-7882054053
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-7882054053
+leased_at_utc: '2026-12-20T06:42:13Z'
+heartbeat_at: '2026-12-20T06:42:13Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-21T06:42:13Z'
+lease_expires_at_utc: '2026-12-21T06:42:13Z'
+max_run_minutes: 90
+packet_attempt: 2
+depends_on: []
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+write_set_hash: 5c33c0baee65d520313deebb38ac17f941b92cd189e47fe70ec72a175f51cbc7
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: hai tệp theo đặc tả r3; launcher.py chỉ cho t62 nhánh (a), đã được pha 0 kết luận. Dưới trần ADR-0053, không nang_tran.
+effective_write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: wp1803-r2-g1-claude
+thay_the_cho_ghi_chu: Đổi executor theo lệnh chủ kho 20-12-2026. G1 còn hạn, ghi bia mộ hai chiều theo PROTOCOL §4.
+pham_vi_e: không chạm E4, không chạm E5 (đặc tả r3 mục 6). Đóng băng do chủ kho duyệt băm.
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, không P0/P1/P2 mở; P3 còn mở cần dòng mien_p3 của chủ kho neo head (ADR-0060 M1)
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows M3 trên máy chủ kho (ADR-0060 M3)
+- id: M-3
+  dieu_kien: nghiệm thu 1–5 của đặc tả r3, mỗi đột biến giết đúng ca
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: đích là đủ điều kiện merge; merge/land do chủ kho.
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).

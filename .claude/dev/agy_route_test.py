@@ -44,6 +44,8 @@ if kieu == "models":
 if kieu == "usage":
     u = os.environ.get("FAKE_USAGE", "")
     if u == "hang":
+        with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"kieu": "pid_treo", "pid": os.getpid()}) + "\n")
         time.sleep(600)
     if u == "rc2":
         sys.exit(2)
@@ -303,6 +305,16 @@ def ragy_usage_treo_sau_dang_nhap(b):
     rc, _, err, nk, dt = b.chay(["exec", "--", "-p", "x"],
                                 b.env(FAKE_USAGE="hang", TL_AGY_USAGE_TIMEOUT="2", TL_GEMINI_API_KEY=SEN_TL))
     bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err and dt < 20, f"rc={rc} dt={dt:.1f}")
+    if os.name != "nt":   # POSIX: tiến trình /usage treo phải đã bị giết (review lượt 8); Windows không có os.kill(pid, 0) tin cậy
+        pids = [x["pid"] for x in nk if x["kieu"] == "pid_treo"]
+        con_song = []
+        for pid in pids:
+            try:
+                os.kill(pid, 0)
+                con_song.append(pid)
+            except OSError:
+                pass
+        bang(t, len(pids) == 1 and con_song == [], f"tien trinh /usage treo con song: {pids} {con_song}")
 
 
 def ragy_khong_chay_duoc_agy(b):
@@ -435,6 +447,7 @@ DB = [
     ("R5_do_khong_dong_stdin", "stdin=subprocess.DEVNULL, stdout=ra", "stdin=None, stdout=ra",
      "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
     ("R5_tl_mac_dinh", "    if tho:\n", "    if True:\n", "ragy_do_kenh_dong_stdin_va_tl_mac_dinh"),
+    ("R8_bo_kill_truc_tiep", "    try:\n        proc.kill()\n", "    try:\n        pass\n", "ragy_usage_treo_sau_dang_nhap"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]

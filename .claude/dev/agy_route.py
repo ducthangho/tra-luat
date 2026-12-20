@@ -153,13 +153,17 @@ def dung_env(goc, duong):
 
 
 def _giet_cay(proc):
-    """Giết cả cây tiến trình (Windows: `.cmd`/agy có thể sinh tiến trình cháu). Best-effort; không ném."""
-    try:
-        if os.name == "nt":
+    """Giết cả cây tiến trình (Windows: `.cmd`/agy có thể sinh tiến trình cháu). Best-effort; không ném.
+    `proc.kill()` ở khối RIÊNG: `taskkill` hỏng (thiếu, quá hạn) không được làm mất bước giết trực tiếp (review lượt 8)."""
+    if os.name == "nt":
+        try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    try:
         proc.kill()
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         pass
 
 

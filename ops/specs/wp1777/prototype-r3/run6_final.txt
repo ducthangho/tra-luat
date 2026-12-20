@@ -1,0 +1,34 @@
+sach                                           L_DAT                                                                    T_ok
+DKC1_i_trace_luot_khac                         L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+DKC1_ii_pid_up_chi_trong_start                 L12:H3 sự kiện thuộc tiến trình ngoài cặp gốc/con củ                     T_BAC
+DKC1_iii_ca_nhom_sid_ma_khac                   L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_ok
+DKC1_iv_xoa_start_up                           L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+DKC1_iv_xoa_tep                                L12:H1 trace2 không đọc được (FileNotFoundError)                         T_BAC
+DKC1_v_trao_trace_local_canh                   L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+DKC1_v_trao_pid_local_canh                     L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+B1_pid_up_dong_nhat                            L_DAT                                                                    T_BAC
+B2_nhom_goc_giu_ma_pid_gia                     L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+B3_phat_lai_doi_ma                             L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+B3b_phat_lai_doi_ma_va_pid_goc                 L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_BAC
+B4_con_la_o_local                              L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+B5_up_exit_128                                 L12:H5 giá trị ngoài danh sách cho phép: exit c                          T_ok
+B7_xoa_child_start                             L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+B8_exit_truoc_start                            L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_ok
+B9_child_start_thua                            L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+C2_phat_lai_cung_ma_co_dinh                    L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_BAC
+C5_doi_thoi_gian_10s                           L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_ok
+C10_gia_khong_shell                            L12:H5 giá trị ngoài danh sách cho phép: child_start                     T_ok
+RT-L01_spawn_trong_upload_pack                 L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+RT-L02a_ghep_upload_pack_luot_cu_khong_sua_time L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_BAC
+RT-L02b_dao_time_child_start_exit_va_doi_dong  L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+RT-L03a_trao_trace_local_vao_canh              L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_ok
+RT-L03b_trace_lenh_that_tren_Rp                L12:H5 giá trị ngoài danh sách cho phép: argv gốc                        T_ok
+RT-L03c_argv_goc_va_child_start_tro_D_cmd_name_status L12:H5 giá trị ngoài danh sách cho phép: argv gốc, c                     T_ok
+RT-L04a_child_exit_pid_bang_pid_cha            L12:H5 giá trị ngoài danh sách cho phép: child_exit                      T_ok
+RT-L04a2_xoa_child_exit_pid                    L12:H2 sự kiện child_exit sai tập khóa hay kiểu (fil                     T_ok
+RT-L04b_xoa_child_id                           L12:H2 sự kiện child_start sai tập khóa hay kiểu (fi                     T_ok
+RT-L04c_code_false                             L12:H5 giá trị ngoài danh sách cho phép: exit c, exi                     T_ok
+RT-L04d_time_chuoi_19Z_gt_1Z                   L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_ok
+RT-L04e_xoa_time_va_dua_exit_len_truoc         L12:H1 chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu                     T_BAC
+RT-L04f_sid_con_pid_0                          L12:H3 sid không mang mã lượt của lệnh, sai dạng, PI                     T_BAC
+RT-L05_phat_lai_local_cu_doi_ma_pid            L12:H4 time giảm theo thứ tự dòng hay nằm ngoài [lúc                     T_ok

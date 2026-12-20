@@ -283,10 +283,22 @@ def ragy_usage_treo_sau_dang_nhap(b):
     bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err and dt < 20, f"rc={rc} dt={dt:.1f}")
 
 
+def ragy_khong_chay_duoc_agy(b):
+    t = "ragy_khong_chay_duoc_agy"
+    e = b.env(TL_GEMINI_API_KEY=SEN_TL)
+    e.pop("TL_AGY_BIN")
+    e["PATH"] = str(b.d / "khong-co-agy")
+    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], e)
+    bang(t, rc == 127 and nk == [] and "khong tim thay agy" in err, f"khong co agy: rc={rc} {err}")
+    rc, _, err, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"],
+                               b.env(TL_GEMINI_API_KEY=SEN_TL, TL_AGY_BIN=str(b.d / "khong-ton-tai")))
+    bang(t, rc == 4 and "khong chay duoc" in err and len(_dong_trang_thai(err)) == 1, f"OSError: rc={rc} {err}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_sang_api,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_api_qua_agent_creds, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
-      ragy_usage_treo_sau_dang_nhap]
+      ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -324,6 +336,8 @@ DB = [
     ("N18_usage_truoc_models", '    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)\n',
      '    _chay([agy, "-p", "/usage", "--output-format", "json"], env, None)\n'
      '    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_chua_dang_nhap_khong_treo"),
+    ("P3_bo_rc127", "    if not agy:\n", "    if False:\n", "ragy_khong_chay_duoc_agy"),
+    ("P3_oserror_rc0", "        return 4\n        if rc == 0:", "        return 0\n        if rc == 0:", "ragy_khong_chay_duoc_agy"),
     ("N19_bo_tran_usage", '"--output-format", "json"], env, tran)', '"--output-format", "json"], env, None)',
      "ragy_usage_treo_sau_dang_nhap"),
 ]

@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "c2bd5d09f4aeff7824aca8627ccaae17f31ee06989035e88d8d2aef320e4a3f3",
+  "luc": "2026-12-20T07:22:55Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-spec-review-4-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "q4-n3-sai-co-che-agent-creds",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "q3-han-muc-nang-nhan-khong-do-duoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "l1-dem-muc-va-loi-import-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "luat-dung-mau-thuan-adr0069-va-adr0067",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "executor-codex-sensitive-thieu-ngoai-le-adr0045",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "n8-thieu-t148-trong-lenh-nham-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "q4-n3-sai-co-che-agent-creds",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 4 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L51)) chuyển mục tiêu `antigravity-api` (M2, N3, N4) sang `#1808` theo Q3(1), ghi nhận chủ kho đã sửa Q4 và cấm dùng tồn tại tệp `.enc` làm bằng chứng cấu hình; mục 10 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L98)) giữ vết và chốt rõ chuyển phạm vi không chứng minh đã vá mã. Quét toàn tệp r4: 0 biểu hiện còn lại của lỗi `.enc`. *(Ghi chú §8.3: đóng trong phạm vi đặc tả r4; phần thực thi/spec API thuộc `#1808` tự kiểm riêng.)*"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "q3-han-muc-nang-nhan-khong-do-duoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 2 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L42)) cấm thêm probe `/usage`; mục 4 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L51)) chuyển `agy-han-muc` (phần hạn mức của M4, N6) sang `#1808`, ghi nhận chủ kho sửa Q3 và chốt hạn mức không đo được phải báo `KHONG_DO_DUOC`. Quét toàn tệp r4: mọi nhánh không đo được (N2, N5, N7) đều trả `KHONG_DO_DUOC`, 0 chỗ nâng nhãn thành `DUNG_DUOC`. *(Ghi chú §8.3: tương tự F1, phần hạn mức do `#1808` tự kiểm.)*"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "l1-dem-muc-va-loi-import-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đồng bộ toàn tệp theo L1: mục 2 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L42)) thêm duy nhất `agy-thu-tu`; mục 3 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L46-L48)) đúng 3 tệp sản phẩm; mục 5 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L57-L63)) khai và đếm đúng 5 mục tiêu (`M1, M3, M5, M6, M7`); N7 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L72)) khớp 1 mục mới `agy-thu-tu` + fallback `sub`; N10/N12 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L76-L78)) khớp đúng 2 tên (`antigravity`, `agy-thu-tu`); mục 1 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L34)) ghi mốc `06:50 UTC` cho ảnh chụp lease."
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "luat-dung-mau-thuan-adr0069-va-adr0067",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 7 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L82)) chỉ áp `ADR-0053` cho kích thước và dẫn 4 trục `ADR-0069` Q2 sang Q3 (không `nang_tran`); mục 8 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L86)) chốt R4 là lần thu hẹp cuối (không r5), E2 chỉ cho thiếu tài nguyên ngoài Q2, E3 đúng nghĩa đảo chỉ đạo theo `ADR-0067`, và xác nhận xung đột lease chặn thi công theo §4 chứ không phải E3."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "executor-codex-sensitive-thieu-ngoai-le-adr0045",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Khối metadata ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L13-L23)) khai đủ bộ trường `codex`/`openai`/`codex_service`/`machine` và `google_antigravity`/`gemini`/`antigravity`/`machine/local` + `assurance_target: cross_approved` khớp [lease_publish.py](file:///tmp/r4review/ops/lease_publish.py#L120-L248); đoạn đầu ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L25)) chốt điều kiện ngoại lệ `ADR-0045`, kiểm trần `ADR-0041`, `lease_publish.py check`, `ADR-0065` và human readback trước land; N12 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L78)) và mục 11 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L103)) phân công rõ phiên điều phối Windows qua Desktop Commander trên ASUS và nêu rõ chưa xác nhận truy cập ASUS từ cloud."
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục tiêu 8 và N4 đã chuyển `#1808`; mọi mục tiêu còn lại (`M1, M3, M5, M6, M7`) đều có ≥1 tiêu chí kèm điều kiện ĐỎ rõ (L3). N1 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L68)) phủ đủ cả 3 tên khoá riêng, biến thể hoa thường, biến rỗng, tổ hợp cả ba, và `--version` trả `rc 0` kèm phiên bản (khớp `_phien_ban` ở [launcher.py](file:///tmp/r4review/.claude/dev/launcher.py#L3769-L3773)); N2 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L69)) phủ đủ `DUNG_DUOC`/`KHONG_DO_DUOC`/`THIEU`; N6b ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L71)) phủ từng tên khoá riêng, cả ba, đầu ra `--version`, bộ đệm giả báo lỗi khi tra và cả hai đột biến ngược chiều."
+    },
+    {
+      "finding_id_truoc": "F7",
+      "class_slug": "n8-thieu-t148-trong-lenh-nham-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N8 ([agy-hai-che-do-b-r4.md](file:///tmp/r4review/ops/specs/agy-hai-che-do-b-r4.md#L73)) đã liệt kê đủ cả bốn ca `t145`, `t146`, `t147`, `t148` khớp [launcher_test.py](file:///tmp/r4review/.claude/dev/launcher_test.py#L6166-L6410)."
+    }
+  ]
+}

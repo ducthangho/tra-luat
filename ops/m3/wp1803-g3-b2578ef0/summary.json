@@ -1,0 +1,199 @@
+{
+ "H-r1252": {
+  "count": 20,
+  "passed": 20,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [],
+  "seconds": 284.63
+ },
+ "H-t62": {
+  "count": 20,
+  "passed": 20,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [],
+  "seconds": 188.43
+ },
+ "H-r927": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 20,
+  "exact": 20,
+  "failed": [],
+  "seconds": 127.85
+ },
+ "F-r1252": {
+  "count": 20,
+  "passed": 20,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [],
+  "seconds": 287.42
+ },
+ "F-t62": {
+  "count": 20,
+  "passed": 18,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [
+   "F-t62-08",
+   "F-t62-17"
+  ],
+  "seconds": 188.85
+ },
+ "F-r927": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 20,
+  "exact": 20,
+  "failed": [],
+  "seconds": 135.22
+ },
+ "effort-H": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort:  {'version': '1.6.2', 'run_id': '57660b3dae39483186b4e8126e6d808a', 'short_id': '57660b3d', 'ten': '', 'lenh':"
+  ],
+  "spawn": false
+ },
+ "effort-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort:  {'version': '1.6.2', 'run_id': 'f718936c52494396a9cb978fc9b71a03', 'short_id': 'f718936c', 'ten': '', 'lenh':"
+  ],
+  "spawn": false
+ },
+ "r1803_bo_gan_job-H": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"
+  ],
+  "details": [
+   "  HONG t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: TinHieuChotCa: t62: khong gan Job Object"
+  ],
+  "spawn": false
+ },
+ "r1803_bo_gan_job-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"
+  ],
+  "details": [
+   "  HONG t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: TinHieuChotCa: t62: khong gan Job Object"
+  ],
+  "spawn": false
+ },
+ "r1803_go_cfg_venv_windows-H": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort: CHAN [15]: probe nang luc khong dat: spawn=DO"
+  ],
+  "spawn": true
+ },
+ "snapshot_final-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r1252_trang_thai_khac_khong_bi_de"
+  ],
+  "details": [
+   "  HONG r1252_trang_thai_khac_khong_bi_de: TinHieuChotCa: van phai ghi ket qua chup: None"
+  ],
+  "spawn": false
+ },
+ "r1803_tra_124_khi_con_hau_due-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r1803_windows_khong_tra_124_khi_con_hau_due"
+  ],
+  "details": [
+   "  HONG r1803_windows_khong_tra_124_khi_con_hau_due: TinHieuChotCa: job rong ma tien trinh ngoai job con song van bao tron ven: job: da tat ca cay"
+  ],
+  "spawn": false
+ },
+ "r1803_bo_kiem_tra_handle-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r1803_pid_da_thoat_con_handle"
+  ],
+  "details": [
+   "  HONG r1803_pid_da_thoat_con_handle: TinHieuChotCa: wait=0 song=False"
+  ],
+  "spawn": false
+ },
+ "r1803_bo_kiem_job-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r1803_job_loi_va_me_da_thoat"
+  ],
+  "details": [
+   "  HONG r1803_job_loi_va_me_da_thoat: TinHieuChotCa: job: 0, [], job: da tat ca cay"
+  ],
+  "spawn": false
+ },
+ "r1803_tin_taskkill-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r1803_job_loi_va_me_da_thoat"
+  ],
+  "details": [
+   "  HONG r1803_job_loi_va_me_da_thoat: TinHieuChotCa: qua han khong job van tra 124"
+  ],
+  "spawn": false
+ },
+ "B": {
+  "total": 482,
+  "counts": {
+   "passed": 370,
+   "skipped": 111,
+   "failed": 1
+  },
+  "red": [
+   "t53_doctor_bao_du_khi_du"
+  ],
+  "seconds": 1259.23,
+  "rc": 1
+ },
+ "T": {
+  "total": 486,
+  "counts": {
+   "passed": 374,
+   "skipped": 111,
+   "failed": 1
+  },
+  "red": [
+   "t53_doctor_bao_du_khi_du"
+  ],
+  "seconds": 1281.66,
+  "rc": 1
+ },
+ "only_T": [
+  "r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows",
+  "r1803_job_loi_va_me_da_thoat",
+  "r1803_pid_da_thoat_con_handle",
+  "r1803_windows_khong_tra_124_khi_con_hau_due"
+ ],
+ "only_B": [],
+ "red_T_minus_B": [],
+ "changed": {},
+ "heartbeat_max_s": 301.0
+}

@@ -1,0 +1,971 @@
+# pid=27632 tong so ca=482
+>>> vao   0 t01_workspace_khong_phai_repo
+<<< ra    0 t01_workspace_khong_phai_repo -> qua
+>>> vao   1 t02_workspace_khong_ton_tai
+<<< ra    1 t02_workspace_khong_ton_tai -> qua
+>>> vao   2 t03_git_gia_thoat_0_im_lang_van_bi_chan
+<<< ra    2 t03_git_gia_thoat_0_im_lang_van_bi_chan -> BO QUA: bo qua tren Windows (can shim .cmd)
+>>> vao   3 t04_duong_dan_co_dau_tieng_viet
+<<< ra    3 t04_duong_dan_co_dau_tieng_viet -> qua
+>>> vao   4 t05_head_khop
+<<< ra    4 t05_head_khop -> qua
+>>> vao   5 t06_head_lech_bi_chan
+<<< ra    5 t06_head_lech_bi_chan -> qua
+>>> vao   6 t07_head_hoa_thuong_van_khop
+<<< ra    6 t07_head_hoa_thuong_van_khop -> qua
+>>> vao   7 t08_ref_lech_bi_chan
+<<< ra    7 t08_ref_lech_bi_chan -> qua
+>>> vao   8 t09_ref_khop
+<<< ra    8 t09_ref_khop -> qua
+>>> vao   9 t10_worktree_ban_bi_chan_khi_doi_sach
+<<< ra    9 t10_worktree_ban_bi_chan_khi_doi_sach -> qua
+>>> vao  10 t11_worktree_ban_van_qua_khi_khong_doi
+<<< ra   10 t11_worktree_ban_van_qua_khi_khong_doi -> qua
+>>> vao  11 t12_tep_khong_theo_doi_van_tinh_la_ban
+<<< ra   11 t12_tep_khong_theo_doi_van_tinh_la_ban -> qua
+>>> vao  12 t13_prompt_khop
+<<< ra   12 t13_prompt_khop -> qua
+>>> vao  13 t14_prompt_lech_bi_chan
+<<< ra   13 t14_prompt_lech_bi_chan -> qua
+>>> vao  14 t15_prompt_rong_bi_chan_du_sha_dung
+<<< ra   14 t15_prompt_rong_bi_chan_du_sha_dung -> qua
+>>> vao  15 t16_prompt_thieu_tep
+<<< ra   15 t16_prompt_thieu_tep -> qua
+>>> vao  16 t17_prompt_thieu_mot_nua_la_loi_tham_so
+<<< ra   16 t17_prompt_thieu_mot_nua_la_loi_tham_so -> qua
+>>> vao  17 t18_prompt_utf8_tinh_sha_theo_BYTE
+<<< ra   17 t18_prompt_utf8_tinh_sha_theo_BYTE -> qua
+>>> vao  18 t19_han_da_qua_bi_chan
+<<< ra   18 t19_han_da_qua_bi_chan -> qua
+>>> vao  19 t20_han_tuong_lai_qua_duoc
+<<< ra   19 t20_han_tuong_lai_qua_duoc -> qua
+>>> vao  20 t21_han_khong_doc_duoc_la_loi_tham_so
+<<< ra   20 t21_han_khong_doc_duoc_la_loi_tham_so -> qua
+>>> vao  21 t22_han_thieu_mui_gio_coi_la_UTC
+<<< ra   21 t22_han_thieu_mui_gio_coi_la_UTC -> qua
+>>> vao  22 t23_run_truyen_lai_ma_thoat
+<<< ra   22 t23_run_truyen_lai_ma_thoat -> qua
+>>> vao  23 t24_run_chan_TRUOC_khi_goi_lenh
+<<< ra   23 t24_run_chan_TRUOC_khi_goi_lenh -> qua
+>>> vao  24 t25_run_ghi_so_doc_duoc
+<<< ra   24 t25_run_ghi_so_doc_duoc -> qua
+>>> vao  25 t26_short_id_don_nhat
+<<< ra   25 t26_short_id_don_nhat -> qua
+>>> vao  26 t27_qua_han_thi_giet_va_tra_124
+<<< ra   26 t27_qua_han_thi_giet_va_tra_124 -> qua
+>>> vao  27 t28_qua_han_giet_ca_CON_CHAU
+<<< ra   27 t28_qua_han_giet_ca_CON_CHAU -> BO QUA: bo qua tren Windows (can kiem bang cay tien trinh that)
+>>> vao  28 t29_status_tim_theo_short_id
+<<< ra   28 t29_status_tim_theo_short_id -> qua
+>>> vao  29 t30_status_id_khong_co
+<<< ra   29 t30_status_id_khong_co -> qua
+>>> vao  30 t31_stop_tu_choi_khi_khoa_danh_tinh_khac
+<<< ra   30 t31_stop_tu_choi_khi_khoa_danh_tinh_khac -> qua
+>>> vao  31 t32_stop_tu_choi_khi_khong_co_khoa
+<<< ra   31 t32_stop_tu_choi_khi_khong_co_khoa -> qua
+>>> vao  32 t33_stop_giet_that
+<<< ra   32 t33_stop_giet_that -> BO QUA: bo qua tren Windows
+>>> vao  33 t34_run_thieu_lenh
+<<< ra   33 t34_run_thieu_lenh -> qua
+>>> vao  34 t35_json_doc_duoc_bang_may
+<<< ra   34 t35_json_doc_duoc_bang_may -> qua
+>>> vao  35 t36_so_ghi_nguyen_tu
+<<< ra   35 t36_so_ghi_nguyen_tu -> qua
+>>> vao  36 t37_khong_can_truyen_workspace
+<<< ra   36 t37_khong_can_truyen_workspace -> qua
+>>> vao  37 t38_dung_o_thu_muc_CON_van_ra_GOC
+<<< ra   37 t38_dung_o_thu_muc_CON_van_ra_GOC -> qua
+>>> vao  38 t39_bien_moi_truong_TL_WORKSPACE
+<<< ra   38 t39_bien_moi_truong_TL_WORKSPACE -> qua
+>>> vao  39 t40_HAI_BAN_CLONE_hai_duong_dan_CUNG_danh_tinh
+<<< ra   39 t40_HAI_BAN_CLONE_hai_duong_dan_CUNG_danh_tinh -> qua
+>>> vao  40 t41_kho_khac_bi_chan
+<<< ra   40 t41_kho_khac_bi_chan -> qua
+>>> vao  41 t42_khong_co_remote_van_bi_chan_khi_doi_kho
+<<< ra   41 t42_khong_co_remote_van_bi_chan_khi_doi_kho -> qua
+>>> vao  42 t43_commit_goc_lech_bi_chan
+<<< ra   42 t43_commit_goc_lech_bi_chan -> qua
+>>> vao  43 t44_bon_cach_viet_URL_cung_mot_danh_tinh
+<<< ra   43 t44_bon_cach_viet_URL_cung_mot_danh_tinh -> qua
+>>> vao  44 t45_token_trong_URL_KHONG_duoc_lo_ra
+<<< ra   44 t45_token_trong_URL_KHONG_duoc_lo_ra -> qua
+>>> vao  45 t46_run_cung_dung_duoc_neo_kho
+<<< ra   45 t46_run_cung_dung_duoc_neo_kho -> qua
+>>> vao  46 t47_console_khong_UTF8_van_in_duoc_duong_dan_co_dau
+<<< ra   46 t47_console_khong_UTF8_van_in_duoc_duong_dan_co_dau -> qua
+>>> vao  47 t48_host_gia_mao_KHONG_duoc_khop
+<<< ra   47 t48_host_gia_mao_KHONG_duoc_khop -> qua
+>>> vao  48 t49_owner_repo_khong_phan_biet_hoa_thuong
+<<< ra   48 t49_owner_repo_khong_phan_biet_hoa_thuong -> qua
+>>> vao  49 t50_stop_roi_runner_KHONG_duoc_de_len_so
+<<< ra   49 t50_stop_roi_runner_KHONG_duoc_de_len_so -> BO QUA: bo qua tren Windows (can kiem rieng)
+>>> vao  50 t51_ma_thoat_ngoai_khoang_khong_bi_cat_cut
+<<< ra   50 t51_ma_thoat_ngoai_khoang_khong_bi_cat_cut -> BO QUA: bo qua tren Windows (can tin hieu POSIX)
+>>> vao  51 t52_so_hong_KHONG_duoc_im_lang
+<<< ra   51 t52_so_hong_KHONG_duoc_im_lang -> qua
+>>> vao  52 t53_doctor_bao_du_khi_du
+<<< ra   52 t53_doctor_bao_du_khi_du -> HONG: TinHieuChotCa: rc=12 · stderr='' · stdout JSON cua luot hong: {
+  "ok": false,
+  "ok_kha_dung": false,
+  "he_dieu_hanh": "Windows",
+  "python_dang_chay": "3.12.10",
+  "moi_tru
+>>> vao  53 t54_doctor_thieu_cong_cu_bat_buoc_thi_DO
+<<< ra   53 t54_doctor_thieu_cong_cu_bat_buoc_thi_DO -> qua
+>>> vao  54 t55_doctor_nhan_python_khong_can_ten_python3
+<<< ra   54 t55_doctor_nhan_python_khong_can_ten_python3 -> BO QUA: bo qua tren Windows (can shim khong duoi .exe)
+>>> vao  55 t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con
+<<< ra   55 t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con -> qua
+>>> vao  56 t57_host_KHONG_co_dau_cham_van_phai_chan
+<<< ra   56 t57_host_KHONG_co_dau_cham_van_phai_chan -> qua
+>>> vao  57 t58_expected_repo_mot_doan_bi_TU_CHOI
+<<< ra   57 t58_expected_repo_mot_doan_bi_TU_CHOI -> qua
+>>> vao  58 t59_so_KHONG_luu_doi_so_nguyen_van
+<<< ra   58 t59_so_KHONG_luu_doi_so_nguyen_van -> qua
+>>> vao  59 t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc
+<<< ra   59 t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc -> BO QUA: bo qua tren Windows (can .exe rong)
+>>> vao  60 t61_run_root_khong_ghi_duoc_KHONG_do_traceback
+<<< ra   60 t61_run_root_khong_ghi_duoc_KHONG_do_traceback -> qua
+>>> vao  61 t62_qua_han_ma_khong_giet_het_cay_phai_tra_125
+<<< ra   61 t62_qua_han_ma_khong_giet_het_cay_phai_tra_125 -> qua
+>>> vao  62 t63_chau_phot_lo_SIGTERM_ma_bao_da_giet_ca_cay_la_noi_doi
+<<< ra   62 t63_chau_phot_lo_SIGTERM_ma_bao_da_giet_ca_cay_la_noi_doi -> BO QUA: ca nay dung SIG_IGN cua POSIX; duong Windows la t62
+>>> vao  63 t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem
+<<< ra   63 t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem -> BO QUA: dua tren SIGTERM cua POSIX; duong Windows la t62
+>>> vao  64 t66_chau_setsid_roi_khoi_nhom_van_phai_bi_giet
+<<< ra   64 t66_chau_setsid_roi_khoi_nhom_van_phai_bi_giet -> BO QUA: setsid la khai niem POSIX; duong Windows la t62
+>>> vao  65 t64_short_id_da_bi_GIANH_thi_khong_duoc_cap_lai
+<<< ra   65 t64_short_id_da_bi_GIANH_thi_khong_duoc_cap_lai -> qua
+>>> vao  66 t65_run_root_TUONG_DOI_van_giao_duoc_ban_chup_cho_con
+<<< ra   66 t65_run_root_TUONG_DOI_van_giao_duoc_ban_chup_cho_con -> qua
+>>> vao  67 t68_kho_duong_dan_SAU_neu_host_van_phai_QUA
+<<< ra   67 t68_kho_duong_dan_SAU_neu_host_van_phai_QUA -> qua
+>>> vao  68 t69_stop_luot_DA_KET_THUC_khong_duoc_doi_so
+<<< ra   68 t69_stop_luot_DA_KET_THUC_khong_duoc_doi_so -> qua
+>>> vao  69 t70_PROMPT_FILE_ma_khong_co_prompt_file_phai_bi_CHAN
+<<< ra   69 t70_PROMPT_FILE_ma_khong_co_prompt_file_phai_bi_CHAN -> qua
+>>> vao  70 t71_ban_chup_prompt_phai_KIN_va_bi_XOA
+<<< ra   70 t71_ban_chup_prompt_phai_KIN_va_bi_XOA -> qua
+>>> vao  71 t76_wrapper_thoat_khong_duoc_xoa_prompt_cua_chau
+<<< ra   71 t76_wrapper_thoat_khong_duoc_xoa_prompt_cua_chau -> BO QUA: ca nhom tien trinh POSIX; Windows can fixture that rieng
+>>> vao  72 t77_ban_chup_qua_han_bi_QUET_du_khong_xoa_duoc_ngay
+<<< ra   72 t77_ban_chup_qua_han_bi_QUET_du_khong_xoa_duoc_ngay -> qua
+>>> vao  73 t72_bi_ngat_KHONG_duoc_ghi_thanh_xong
+<<< ra   73 t72_bi_ngat_KHONG_duoc_ghi_thanh_xong -> BO QUA: SIGINT tren Windows khong cung ngu nghia; can ca rieng
+>>> vao  74 t73_doctor_phai_do_bash_va_npm
+<<< ra   74 t73_doctor_phai_do_bash_va_npm -> qua
+>>> vao  75 t74_dut_ong_KHONG_duoc_nuot_ma_that
+<<< ra   75 t74_dut_ong_KHONG_duoc_nuot_ma_that -> qua
+>>> vao  76 t75_tep_tam_mo_coi_bi_don
+<<< ra   76 t75_tep_tam_mo_coi_bi_don -> qua
+>>> vao  77 t78_khong_do_duoc_nhom_KHONG_phai_cay_rong
+<<< ra   77 t78_khong_do_duoc_nhom_KHONG_phai_cay_rong -> qua
+>>> vao  78 t79_job_windows_phai_kiem_ket_qua_dat_gioi_han
+<<< ra   78 t79_job_windows_phai_kiem_ket_qua_dat_gioi_han -> qua
+>>> vao  79 t80_job_pid_tang_buffer_khi_qua_suc_chua
+<<< ra   79 t80_job_pid_tang_buffer_khi_qua_suc_chua -> qua
+>>> vao  80 t81_chup_cay_windows_thieu_creationdate_phai_fail_closed
+<<< ra   80 t81_chup_cay_windows_thieu_creationdate_phai_fail_closed -> qua
+>>> vao  81 r766_t81_khong_phu_thuoc_pid_cua_luot_chay
+<<< ra   81 r766_t81_khong_phu_thuoc_pid_cua_luot_chay -> qua
+>>> vao  82 t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung
+<<< ra   82 t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung -> qua
+>>> vao  83 t82_dot_bien_khong_duoc_mat_qua_30_phan_tram
+<<< ra   83 t82_dot_bien_khong_duoc_mat_qua_30_phan_tram -> qua
+>>> vao  84 t84_nhom_van_tay_khong_duoc_bat_oan_co_bat_tat
+<<< ra   84 t84_nhom_van_tay_khong_duoc_bat_oan_co_bat_tat -> qua
+>>> vao  85 t85_do_codex_khong_duoc_fail_open_khi_dong_dau_la_canh_bao
+<<< ra   85 t85_do_codex_khong_duoc_fail_open_khi_dong_dau_la_canh_bao -> qua
+>>> vao  86 r858_goc_tam_tranh_to_tien_co_git
+<<< ra   86 r858_goc_tam_tranh_to_tien_co_git -> qua
+>>> vao  87 t86_chuan_bi_nhan_ca_base64_lan_json_tho_va_tu_choi_rac
+<<< ra   87 t86_chuan_bi_nhan_ca_base64_lan_json_tho_va_tu_choi_rac -> qua
+>>> vao  88 t87_khong_duoc_xuat_digest_on_dinh_cua_gia_tri_bien
+<<< ra   88 t87_khong_duoc_xuat_digest_on_dinh_cua_gia_tri_bien -> qua
+>>> vao  89 t88_hook_phien_do_theo_NANG_LUC_khong_theo_bam_toan_tep
+<<< ra   89 t88_hook_phien_do_theo_NANG_LUC_khong_theo_bam_toan_tep -> qua
+>>> vao  90 t89_harness_phai_hoan_nguyen_trang_thai_toan_cuc
+<<< ra   90 t89_harness_phai_hoan_nguyen_trang_thai_toan_cuc -> qua
+>>> vao  91 t90_tu_tach_nhom_khi_chung_nhom_voi_vo_shell
+<<< ra   91 t90_tu_tach_nhom_khi_chung_nhom_voi_vo_shell -> qua
+>>> vao  92 t91_ban_khai_moi_truong_khong_duoc_chet_va_khong_duoc_doan
+<<< ra   92 t91_ban_khai_moi_truong_khong_duoc_chet_va_khong_duoc_doan -> qua
+>>> vao  93 t92_khong_duoc_killpg_khi_pid_KHONG_phai_truong_nhom
+<<< ra   93 t92_khong_duoc_killpg_khi_pid_KHONG_phai_truong_nhom -> qua
+>>> vao  94 t93_do_codex_khong_duoc_nang_nhan_vuot_qua_bang_chung
+<<< ra   94 t93_do_codex_khong_duoc_nang_nhan_vuot_qua_bang_chung -> qua
+>>> vao  95 t94_canh_bao_TRUOC_khi_credential_het_han
+<<< ra   95 t94_canh_bao_TRUOC_khi_credential_het_han -> qua
+>>> vao  96 t95_tuoi_anh_chup_doc_dung_va_khong_chet
+<<< ra   96 t95_tuoi_anh_chup_doc_dung_va_khong_chet -> qua
+>>> vao  97 t96_kiem_song_phai_chay_KE_CA_khi_sap_het_han
+<<< ra   97 t96_kiem_song_phai_chay_KE_CA_khi_sap_het_han -> qua
+>>> vao  98 t104_khong_duoc_dung_API_CHI_CO_TREN_MOT_NEN_ma_khong_hoi_truoc
+<<< ra   98 t104_khong_duoc_dung_API_CHI_CO_TREN_MOT_NEN_ma_khong_hoi_truoc -> qua
+>>> vao  99 t105_doctor_auth_hong_thi_DO_du_binary_chay_duoc
+<<< ra   99 t105_doctor_auth_hong_thi_DO_du_binary_chay_duoc -> qua
+>>> vao 100 t106_doctor_binary_hong_dau_PATH_khong_duoc_che_binary_tot
+<<< ra  100 t106_doctor_binary_hong_dau_PATH_khong_duoc_che_binary_tot -> qua
+>>> vao 101 t107_doc_moi_truong_KHONG_duoc_chon_bien_giu_cho
+<<< ra  101 t107_doc_moi_truong_KHONG_duoc_chon_bien_giu_cho -> qua
+>>> vao 102 t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT
+<<< ra  102 t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT -> BO QUA: bo qua tren Windows (can shim .cmd cho fixture)
+>>> vao 103 t109_bat_buoc_giai_THEO_NEN_khong_phai_mot_bool_chung
+<<< ra  103 t109_bat_buoc_giai_THEO_NEN_khong_phai_mot_bool_chung -> qua
+>>> vao 104 t110_rest_github_phan_loai_theo_HEADER_khong_theo_MA_TRANG_THAI
+<<< ra  104 t110_rest_github_phan_loai_theo_HEADER_khong_theo_MA_TRANG_THAI -> qua
+>>> vao 105 r1313_rest_5xx_khong_header_la_khong_do_duoc
+<<< ra  105 r1313_rest_5xx_khong_header_la_khong_do_duoc -> qua
+>>> vao 106 r1313_mcp_endpoint_5xx_khong_header_la_khong_do_duoc
+<<< ra  106 r1313_mcp_endpoint_5xx_khong_header_la_khong_do_duoc -> qua
+>>> vao 107 r1313_canh_gh_chi_noi_chan_khi_kho_chan
+<<< ra  107 r1313_canh_gh_chi_noi_chan_khi_kho_chan -> qua
+>>> vao 108 t111_gh_da_xac_thuc_KHONG_phai_bang_chung_lam_duoc_viec
+<<< ra  108 t111_gh_da_xac_thuc_KHONG_phai_bang_chung_lam_duoc_viec -> qua
+>>> vao 109 t112_tran_tong_suy_tu_SO_PROBE_va_het_ngan_sach_KHONG_phai_hong
+<<< ra  109 t112_tran_tong_suy_tu_SO_PROBE_va_het_ngan_sach_KHONG_phai_hong -> qua
+>>> vao 110 t113_probe_github_phai_nhan_credential_DA_CHUAN_HOA
+<<< ra  110 t113_probe_github_phai_nhan_credential_DA_CHUAN_HOA -> qua
+>>> vao 111 t114_ngan_sach_phu_CA_khoi_kha_dung_va_khong_thanh_THIEU
+<<< ra  111 t114_ngan_sach_phu_CA_khoi_kha_dung_va_khong_thanh_THIEU -> qua
+>>> vao 112 t103_nam_finding_cua_bot_review_PR128
+<<< ra  112 t103_nam_finding_cua_bot_review_PR128 -> qua
+>>> vao 113 t115_duong_MCP_phai_duoc_DO_va_KHONG_duoc_tinh_la_lam_duoc_viec
+<<< ra  113 t115_duong_MCP_phai_duoc_DO_va_KHONG_duoc_tinh_la_lam_duoc_viec -> qua
+>>> vao 114 t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho
+<<< ra  114 t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho -> qua
+>>> vao 115 t116_moi_ham_ca_phai_duoc_DANG_KY_bang_decorator
+<<< ra  115 t116_moi_ham_ca_phai_duoc_DANG_KY_bang_decorator -> qua
+>>> vao 116 t118_headline_KHONG_duoc_dem_ca_BO_QUA_la_da_qua
+<<< ra  116 t118_headline_KHONG_duoc_dem_ca_BO_QUA_la_da_qua -> qua
+>>> vao 117 t119_main_nhanh_mac_dinh_PHAI_in_headline_bang_dong_ket_qua
+<<< ra  117 t119_main_nhanh_mac_dinh_PHAI_in_headline_bang_dong_ket_qua -> qua
+>>> vao 118 t120_subprocess_decoding_chong_loi_charmap_tren_windows
+<<< ra  118 t120_subprocess_decoding_chong_loi_charmap_tren_windows -> qua
+>>> vao 119 t121_do_openai_llm_qua_cli_khong_fail_open_va_khong_log
+<<< ra  119 t121_do_openai_llm_qua_cli_khong_fail_open_va_khong_log -> qua
+>>> vao 120 t162_do_anthropic_api_khong_goi_mac_dinh_va_phan_loai_het_credit
+<<< ra  120 t162_do_anthropic_api_khong_goi_mac_dinh_va_phan_loai_het_credit -> qua
+>>> vao 121 t122_ung_vien_bash_thu_tu_PATH_dedup_va_fallback_ProgramFiles
+<<< ra  121 t122_ung_vien_bash_thu_tu_PATH_dedup_va_fallback_ProgramFiles -> qua
+>>> vao 122 t123_bridge_thieu_session_start_sh_phai_rc12_truoc_khi_probe
+<<< ra  122 t123_bridge_thieu_session_start_sh_phai_rc12_truoc_khi_probe -> qua
+>>> vao 123 t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open
+<<< ra  123 t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open -> qua
+>>> vao 124 t125_bridge_bo_bash_hong_dau_PATH_va_truyen_rc_hook_ve_nguyen_ven
+<<< ra  124 t125_bridge_bo_bash_hong_dau_PATH_va_truyen_rc_hook_ve_nguyen_ven -> BO QUA: bo qua tren Windows (can fake bash .exe chay duoc; duong POS
+>>> vao 125 t126_bridge_hook_vuot_han_phai_rc124_khong_phai_treo_hay_0
+<<< ra  125 t126_bridge_hook_vuot_han_phai_rc124_khong_phai_treo_hay_0 -> BO QUA: bo qua tren Windows (can fake bash .exe chay duoc; duong POS
+>>> vao 126 t127_settings_phai_noi_day_bridge_exec_form_va_khong_dung_den_PreToolUse
+<<< ra  126 t127_settings_phai_noi_day_bridge_exec_form_va_khong_dung_den_PreToolUse -> qua
+>>> vao 127 t128_bridge_duong_loi_khong_duoc_chet_UnicodeEncodeError_cp1258
+<<< ra  127 t128_bridge_duong_loi_khong_duoc_chet_UnicodeEncodeError_cp1258 -> qua
+>>> vao 128 t129_probe_qua_han_la_CHUA_DO_khong_phai_THIEU
+<<< ra  128 t129_probe_qua_han_la_CHUA_DO_khong_phai_THIEU -> qua
+>>> vao 129 t130_qua_han_luot_dau_retry_thanh_cong_van_la_CO
+<<< ra  129 t130_qua_han_luot_dau_retry_thanh_cong_van_la_CO -> qua
+>>> vao 130 t131_hong_that_khong_phai_qua_han_van_la_THIEU
+<<< ra  130 t131_hong_that_khong_phai_qua_han_van_la_THIEU -> qua
+>>> vao 131 t132_xac_thuc_qua_han_la_CHUA_DO_khong_phai_THIEU
+<<< ra  131 t132_xac_thuc_qua_han_la_CHUA_DO_khong_phai_THIEU -> qua
+>>> vao 132 t133_do_codex_spawn_bang_duong_dan_da_resolve_khong_ten_tran
+<<< ra  132 t133_do_codex_spawn_bang_duong_dan_da_resolve_khong_ten_tran -> qua
+>>> vao 133 t134_kiem_song_dang_bat_thi_footer_khong_khuyen_bat_lai
+<<< ra  133 t134_kiem_song_dang_bat_thi_footer_khong_khuyen_bat_lai -> qua
+>>> vao 134 t135_phien_ban_va_xac_thuc_bao_qua_han_bang_CO_KIEU
+<<< ra  134 t135_phien_ban_va_xac_thuc_bao_qua_han_bang_CO_KIEU -> qua
+>>> vao 135 t136_qua_han_roi_hong_that_o_luot_retry_van_la_THIEU
+<<< ra  135 t136_qua_han_roi_hong_that_o_luot_retry_van_la_THIEU -> qua
+>>> vao 136 t137_ung_vien_hong_that_cong_ung_vien_qua_han_la_CHUA_DO
+<<< ra  136 t137_ung_vien_hong_that_cong_ung_vien_qua_han_la_CHUA_DO -> qua
+>>> vao 137 t138_auth_het_ngan_sach_phai_vao_CHUA_DO
+<<< ra  137 t138_auth_het_ngan_sach_phai_vao_CHUA_DO -> qua
+>>> vao 138 t139_ung_vien_qua_han_khong_duoc_che_ung_vien_tot
+<<< ra  138 t139_ung_vien_qua_han_khong_duoc_che_ung_vien_tot -> qua
+>>> vao 139 t140_doctor_text_tach_CHUA_DO_khoi_THIEU_va_DU
+<<< ra  139 t140_doctor_text_tach_CHUA_DO_khoi_THIEU_va_DU -> qua
+>>> vao 140 t141_comment_timeout_phai_co_version_nguon_va_phep_do
+<<< ra  140 t141_comment_timeout_phai_co_version_nguon_va_phep_do -> qua
+>>> vao 141 t142_ban_sao_roi_chi_duoc_tha_khi_goc_vang_git
+<<< ra  141 t142_ban_sao_roi_chi_duoc_tha_khi_goc_vang_git -> qua
+>>> vao 142 t101_phan_tich_doi_so_phai_do_NGAY_khong_doi_chay_het_suite
+<<< ra  142 t101_phan_tich_doi_so_phai_do_NGAY_khong_doi_chay_het_suite -> qua
+>>> vao 143 t102_khong_go_duoc_policy_thi_phai_CHAN_codex
+<<< ra  143 t102_khong_go_duoc_policy_thi_phai_CHAN_codex -> qua
+>>> vao 144 t100_cong_cu_policy_KHONG_BAO_GIO_duoc_ghi_vao_config
+<<< ra  144 t100_cong_cu_policy_KHONG_BAO_GIO_duoc_ghi_vao_config -> qua
+>>> vao 145 t99_nhat_ky_ca_phai_song_sot_qua_mot_cu_giet
+<<< ra  145 t99_nhat_ky_ca_phai_song_sot_qua_mot_cu_giet -> qua
+>>> vao 146 t98_CO_CREDENTIAL_khong_duoc_thanh_kha_dung_o_tang_doctor
+<<< ra  146 t98_CO_CREDENTIAL_khong_duoc_thanh_kha_dung_o_tang_doctor -> qua
+>>> vao 147 r20261107_doctor_SAP_HET_HAN_da_kiem_song_dat_la_da_chung_minh
+<<< ra  147 r20261107_doctor_SAP_HET_HAN_da_kiem_song_dat_la_da_chung_minh -> qua
+>>> vao 148 t97_nap_ban_sao_khong_duoc_an_phai_BYTECODE_CU
+<<< ra  148 t97_nap_ban_sao_khong_duoc_an_phai_BYTECODE_CU -> qua
+>>> vao 149 t143_mcp_endpoint_do_DAU_KIA_cua_day_va_KHONG_duoc_tinh_la_lam_duoc_viec
+<<< ra  149 t143_mcp_endpoint_do_DAU_KIA_cua_day_va_KHONG_duoc_tinh_la_lam_duoc_viec -> qua
+>>> vao 150 t144_run_ghi_nonce_va_hmac_khong_lo_khoa
+<<< ra  150 t144_run_ghi_nonce_va_hmac_khong_lo_khoa -> qua
+>>> vao 151 t145_agy_cong_cu_va_kha_nang
+<<< ra  151 t145_agy_cong_cu_va_kha_nang -> qua
+>>> vao 152 t146_do_antigravity_cac_trang_thai_va_luong
+<<< ra  152 t146_do_antigravity_cac_trang_thai_va_luong -> qua
+>>> vao 153 t147_agy_fallback_localappdata_windows
+<<< ra  153 t147_agy_fallback_localappdata_windows -> qua
+>>> vao 154 t148_doctor_chay_agy_models_MOT_lan_cho_ca_CONG_CU_lan_KHA_NANG
+<<< ra  154 t148_doctor_chay_agy_models_MOT_lan_cho_ca_CONG_CU_lan_KHA_NANG -> qua
+>>> vao 155 t149_doctor_do_actionlint_va_shellcheck
+<<< ra  155 t149_doctor_do_actionlint_va_shellcheck -> qua
+>>> vao 156 t150_doctor_do_bien_utf8_in_ca_khi_xanh
+<<< ra  156 t150_doctor_do_bien_utf8_in_ca_khi_xanh -> qua
+>>> vao 157 t151_m3_phan_biet_da_chay_voi_tep_moi
+<<< ra  157 t151_m3_phan_biet_da_chay_voi_tep_moi -> qua
+>>> vao 158 t152_hook_cai_dat_va_khop_al_ver_ci
+<<< ra  158 t152_hook_cai_dat_va_khop_al_ver_ci -> qua
+>>> vao 159 t153_doctor_do_duong_dan_kho_co_dau_cach_hoac_phi_ascii
+<<< ra  159 t153_doctor_do_duong_dan_kho_co_dau_cach_hoac_phi_ascii -> qua
+>>> vao 160 t154_m3_dau_vet_CU_KHONG_con_la_DA_CHAY
+<<< ra  160 t154_m3_dau_vet_CU_KHONG_con_la_DA_CHAY -> qua
+>>> vao 161 t155_m3_hook_cuc_bo_ghi_dau_vet_truoc_cong_remote
+<<< ra  161 t155_m3_hook_cuc_bo_ghi_dau_vet_truoc_cong_remote -> qua
+>>> vao 162 r01_worktree_that_bi_chan
+<<< ra  162 r01_worktree_that_bi_chan -> qua
+>>> vao 163 r02_clone_that_di_tiep
+<<< ra  163 r02_clone_that_di_tiep -> qua
+>>> vao 164 r03_probe_ghi_bi_tu_choi_thi_do
+<<< ra  164 r03_probe_ghi_bi_tu_choi_thi_do -> qua
+>>> vao 165 r04_spawn_rc0_dau_ra_rong_bi_chan
+<<< ra  165 r04_spawn_rc0_dau_ra_rong_bi_chan -> qua
+>>> vao 166 r05_trust_thieu_khoa_la_khong_do_duoc
+<<< ra  166 r05_trust_thieu_khoa_la_khong_do_duoc -> qua
+>>> vao 167 r06_probe_hong_khong_override_phai_chan
+<<< ra  167 r06_probe_hong_khong_override_phai_chan -> qua
+>>> vao 168 r07_override_ly_do_rong_bi_tu_choi
+<<< ra  168 r07_override_ly_do_rong_bi_tu_choi -> qua
+>>> vao 169 r08_override_co_ly_do_duoc_ghi_so
+<<< ra  169 r08_override_co_ly_do_duoc_ghi_so -> qua
+>>> vao 170 r09_run_json_giu_ba_trang_thai_probe
+<<< ra  170 r09_run_json_giu_ba_trang_thai_probe -> qua
+>>> vao 171 r10_trust_json_hong_bi_chan_sach
+<<< ra  171 r10_trust_json_hong_bi_chan_sach -> qua
+>>> vao 172 r11_trust_gia_tri_that_ba_chieu
+<<< ra  172 r11_trust_gia_tri_that_ba_chieu -> qua
+>>> vao 173 r12_prompt_doi_ngay_sau_preflight_phai_DO
+<<< ra  173 r12_prompt_doi_ngay_sau_preflight_phai_DO -> qua
+>>> vao 174 r14_run_json_bam_lai_dung_hai_log
+<<< ra  174 r14_run_json_bam_lai_dung_hai_log -> qua
+>>> vao 175 r15_moi_provider_chi_mot_transport_va_hai_luot_on_dinh
+<<< ra  175 r15_moi_provider_chi_mot_transport_va_hai_luot_on_dinh -> qua
+>>> vao 176 r20261107_cli_gia_bang_python_phai_CHAY_DUOC_that
+<<< ra  176 r20261107_cli_gia_bang_python_phai_CHAY_DUOC_that -> qua
+>>> vao 177 r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat
+<<< ra  177 r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat -> qua
+>>> vao 178 r925_chi_ghi_dong_cho_phep_nguyen_van_ke_ca_truoc_trace
+<<< ra  178 r925_chi_ghi_dong_cho_phep_nguyen_van_ke_ca_truoc_trace -> qua
+>>> vao 179 r925_khung_chi_nhan_tu_tungstenite_protocol_dung_vi_tri_va_dung_su_kien
+<<< ra  179 r925_khung_chi_nhan_tu_tungstenite_protocol_dung_vi_tri_va_dung_su_kien -> qua
+>>> vao 180 r925_dong_vuot_tran_khong_parse_va_doc_co_gioi_han
+<<< ra  180 r925_dong_vuot_tran_khong_parse_va_doc_co_gioi_han -> qua
+>>> vao 181 r925_khung_cut_o_EOF_hoac_giua_doan_doc_khong_nhan_va_tinh_mat
+<<< ra  181 r925_khung_cut_o_EOF_hoac_giua_doan_doc_khong_nhan_va_tinh_mat -> qua
+>>> vao 182 r925_bo_loc_hong_xa_ong_co_gioi_han
+<<< ra  182 r925_bo_loc_hong_xa_ong_co_gioi_han -> qua
+>>> vao 183 r925_ghi_ket_qua_tu_luong_that_loi_va_mat_deu_ha_trang_thai
+<<< ra  183 r925_ghi_ket_qua_tu_luong_that_loi_va_mat_deu_ha_trang_thai -> qua
+>>> vao 184 r925_ghi_ket_qua_chot_luong_TRUOC_roi_moi_chup
+<<< ra  184 r925_ghi_ket_qua_chot_luong_TRUOC_roi_moi_chup -> qua
+>>> vao 185 r926_chot_trang_thai_luong_O_RANH_GIOI_cho_khong_lay_mau_lai
+<<< ra  185 r926_chot_trang_thai_luong_O_RANH_GIOI_cho_khong_lay_mau_lai -> qua
+>>> vao 186 r926_dong_NHAN_cat_nhieu_doan_ma_token_roi_cho_cat_van_tinh_mat
+<<< ra  186 r926_dong_NHAN_cat_nhieu_doan_ma_token_roi_cho_cat_van_tinh_mat -> qua
+>>> vao 187 r926_model_khong_utf8_nghiem_khong_nhan_va_tinh_mat
+<<< ra  187 r926_model_khong_utf8_nghiem_khong_nhan_va_tinh_mat -> qua
+>>> vao 188 r926_cho_phep_chi_dung_LF_hoac_mot_CRLF
+<<< ra  188 r926_cho_phep_chi_dung_LF_hoac_mot_CRLF -> qua
+>>> vao 189 r926_byte_xa_va_dong_khong_ghi_duoc_van_duoc_dem
+<<< ra  189 r926_byte_xa_va_dong_khong_ghi_duoc_van_duoc_dem -> qua
+>>> vao 190 r926_lenh_run_khung_mat_thi_run_json_KHONG_DO_DUOC
+<<< ra  190 r926_lenh_run_khung_mat_thi_run_json_KHONG_DO_DUOC -> qua
+>>> vao 191 r926_quet_moi_tran_doc_khung_vat_cho_cat_luon_KHONG_DO_DUOC
+<<< ra  191 r926_quet_moi_tran_doc_khung_vat_cho_cat_luon_KHONG_DO_DUOC -> qua
+>>> vao 192 r926_dong_NHAN_dai_su_kien_khac_khong_tinh_mat_moi_tran
+<<< ra  192 r926_dong_NHAN_dai_su_kien_khac_khong_tinh_mat_moi_tran -> qua
+>>> vao 193 r926_dong_NHAN_dai_khong_xac_nhan_duoc_loai_la_KHONG_RO
+<<< ra  193 r926_dong_NHAN_dai_khong_xac_nhan_duoc_loai_la_KHONG_RO -> qua
+>>> vao 194 r926_khung_mot_doan_phan_loai_theo_type_DA_PARSE
+<<< ra  194 r926_khung_mot_doan_phan_loai_theo_type_DA_PARSE -> qua
+>>> vao 195 r926_ghi_het_dem_dung_phan_chua_ghi
+<<< ra  195 r926_ghi_het_dem_dung_phan_chua_ghi -> qua
+>>> vao 196 r926_ghi_so_truoc_khi_chot_khong_DO_DUOC
+<<< ra  196 r926_ghi_so_truoc_khi_chot_khong_DO_DUOC -> qua
+>>> vao 197 r926_ket_thuc_chot_luong_TRUOC_khi_dong_tep
+<<< ra  197 r926_ket_thuc_chot_luong_TRUOC_khi_dong_tep -> qua
+>>> vao 198 r926_khong_sinh_duoc_luong_doc_thi_dong_ong_va_KHONG_DO_DUOC
+<<< ra  198 r926_khong_sinh_duoc_luong_doc_thi_dong_ong_va_KHONG_DO_DUOC -> qua
+>>> vao 199 r926_response_hong_tung_vi_tu_tinh_mat_khong_loi
+<<< ra  199 r926_response_hong_tung_vi_tu_tinh_mat_khong_loi -> qua
+>>> vao 200 r926_tien_to_dong_dai_co_tran_va_noi_qua_doan
+<<< ra  200 r926_tien_to_dong_dai_co_tran_va_noi_qua_doan -> qua
+>>> vao 201 r926_ket_dong_tien_to_ung_vien_ma_khong_token_la_KHONG_RO
+<<< ra  201 r926_ket_dong_tien_to_ung_vien_ma_khong_token_la_KHONG_RO -> qua
+>>> vao 202 r926_ngu_phap_khung_tung_thanh_phan
+<<< ra  202 r926_ngu_phap_khung_tung_thanh_phan -> qua
+>>> vao 203 r926_hop_dong_ngu_phap_bo_loc_theo_hanh_vi
+<<< ra  203 r926_hop_dong_ngu_phap_bo_loc_theo_hanh_vi -> qua
+>>> vao 204 r926_bo_sinh_bien_the_co_du_phep
+<<< ra  204 r926_bo_sinh_bien_the_co_du_phep -> qua
+>>> vao 205 r926_dot_bien_tu_sinh_moi_thanh_phan_regex
+<<< ra  205 r926_dot_bien_tu_sinh_moi_thanh_phan_regex -> qua
+>>> vao 206 r926_ghi_so_chup_rieng_ket_loi_dem
+<<< ra  206 r926_ghi_so_chup_rieng_ket_loi_dem -> qua
+>>> vao 207 r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC
+<<< ra  207 r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC -> qua
+>>> vao 208 r925_ket_luan_model_chi_DO_DUOC_khi_du_ba_dieu_kien
+<<< ra  208 r925_ket_luan_model_chi_DO_DUOC_khi_du_ba_dieu_kien -> qua
+>>> vao 209 r925_rust_log_thua_ke_bi_GHI_DE_khong_noi
+<<< ra  209 r925_rust_log_thua_ke_bi_GHI_DE_khong_noi -> qua
+>>> vao 210 r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m
+<<< ra  210 r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m -> qua
+>>> vao 211 r925_khong_phai_codex_giu_nguyen_so_va_stderr
+<<< ra  211 r925_khong_phai_codex_giu_nguyen_so_va_stderr -> qua
+>>> vao 212 r925_codex_qua_han_van_124_va_giu_khung_da_den
+<<< ra  212 r925_codex_qua_han_van_124_va_giu_khung_da_den -> qua
+>>> vao 213 r925_chau_giu_ong_stderr_thi_khong_treo_va_KHONG_DO_DUOC
+<<< ra  213 r925_chau_giu_ong_stderr_thi_khong_treo_va_KHONG_DO_DUOC -> BO QUA: bo qua tren Windows (chau thua ke handle stderr can fixture 
+>>> vao 214 r925_bo_loc_hong_thi_ghi_loi_va_xa_ong_khong_ghi_dong_chua_loc
+<<< ra  214 r925_bo_loc_hong_thi_ghi_loi_va_xa_ong_khong_ghi_dong_chua_loc -> qua
+>>> vao 215 r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO
+<<< ra  215 r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO -> qua
+>>> vao 216 r17_schema_tu_choi_reviewed_sha_khac_exact_head
+<<< ra  216 r17_schema_tu_choi_reviewed_sha_khac_exact_head -> qua
+>>> vao 217 r18_schema_tu_choi_generation_khac
+<<< ra  217 r18_schema_tu_choi_generation_khac -> qua
+>>> vao 218 r19_schema_tu_choi_role_khong_duoc_cho_phep
+<<< ra  218 r19_schema_tu_choi_role_khong_duoc_cho_phep -> qua
+>>> vao 219 r20_schema_tu_choi_identity_khong_duoc_cho_phep
+<<< ra  219 r20_schema_tu_choi_identity_khong_duoc_cho_phep -> qua
+>>> vao 220 r21_bon_mutant_noi_semantic_allowlist_phai_lam_oracle_DO
+<<< ra  220 r21_bon_mutant_noi_semantic_allowlist_phai_lam_oracle_DO -> qua
+>>> vao 221 r1336_bang_m5_hai_validator_cung_ket_qua
+<<< ra  221 r1336_bang_m5_hai_validator_cung_ket_qua -> qua
+>>> vao 222 r1336_oracle_stdlib_khop_ngu_nghia_validator_that
+<<< ra  222 r1336_oracle_stdlib_khop_ngu_nghia_validator_that -> qua
+>>> vao 223 r345_than_hook_KHONG_duoc_co_duong_mang_nao
+<<< ra  223 r345_than_hook_KHONG_duoc_co_duong_mang_nao -> qua
+>>> vao 224 r345_chan_socket_that_ma_than_hook_van_chay_dung
+<<< ra  224 r345_chan_socket_that_ma_than_hook_van_chay_dung -> qua
+>>> vao 225 r345_cac_phep_do_cuc_bo_van_dung
+<<< ra  225 r345_cac_phep_do_cuc_bo_van_dung -> qua
+>>> vao 226 r345_lop_tham_import_van_co_rang
+<<< ra  226 r345_lop_tham_import_van_co_rang -> qua
+>>> vao 227 r345_dot_bien_ba_phep_do_cuc_bo_lam_ca_dich_DO
+<<< ra  227 r345_dot_bien_ba_phep_do_cuc_bo_lam_ca_dich_DO -> qua
+>>> vao 228 r347_tham_import_van_song_tren_python_truoc_310
+<<< ra  228 r347_tham_import_van_song_tren_python_truoc_310 -> qua
+>>> vao 229 r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO
+<<< ra  229 r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO -> qua
+>>> vao 230 r351_co_chi_thi_thi_KHONG_duoc_dat_moc
+<<< ra  230 r351_co_chi_thi_thi_KHONG_duoc_dat_moc -> BO QUA: bo qua: khoi dat moc la shell POSIX
+>>> vao 231 r351_KHONG_co_chi_thi_thi_van_phai_dat_moc
+<<< ra  231 r351_KHONG_co_chi_thi_thi_van_phai_dat_moc -> BO QUA: bo qua: khoi dat moc la shell POSIX
+>>> vao 232 r351_requirements_cua_kho_khong_phai_tra_gia
+<<< ra  232 r351_requirements_cua_kho_khong_phai_tra_gia -> qua
+>>> vao 233 r348_goi_chi_co_CLI_khong_duoc_bao_dong_gia
+<<< ra  233 r348_goi_chi_co_CLI_khong_duoc_bao_dong_gia -> qua
+>>> vao 234 r348_dot_bien_bo_isidentifier_lam_ca_dich_DO
+<<< ra  234 r348_dot_bien_bo_isidentifier_lam_ca_dich_DO -> qua
+>>> vao 235 r349_backend_PDF_du_phong_chay_thi_dung_noi_la_bi_chan
+<<< ra  235 r349_backend_PDF_du_phong_chay_thi_dung_noi_la_bi_chan -> qua
+>>> vao 236 r484_g2_doctor_doc_dung_home_da_materialize
+<<< ra  236 r484_g2_doctor_doc_dung_home_da_materialize -> qua
+>>> vao 237 r484_g2_env_policy_cung_home_hai_chieu
+<<< ra  237 r484_g2_env_policy_cung_home_hai_chieu -> qua
+>>> vao 238 r484_g2_auth_hong_utf8_tra_loi_co_kiem_soat
+<<< ra  238 r484_g2_auth_hong_utf8_tra_loi_co_kiem_soat -> qua
+>>> vao 239 r484_g2_schema_truoc_freshness_va_home_materialize
+<<< ra  239 r484_g2_schema_truoc_freshness_va_home_materialize -> qua
+>>> vao 240 r484_g2_child_khong_nhan_snapshot_va_rac_chan_truoc_probe
+<<< ra  240 r484_g2_child_khong_nhan_snapshot_va_rac_chan_truoc_probe -> qua
+>>> vao 241 r484_g2_storage_kernel_guardrails
+<<< ra  241 r484_g2_storage_kernel_guardrails -> qua
+>>> vao 242 r484_g2_recovery_probe_rollback_va_snapshot_moi
+<<< ra  242 r484_g2_recovery_probe_rollback_va_snapshot_moi -> qua
+>>> vao 243 r484_g2_checkpoint_resume_va_gia_auth_khong_refund
+<<< ra  243 r484_g2_checkpoint_resume_va_gia_auth_khong_refund -> qua
+>>> vao 244 r484_g2_timeout_sau_output_khong_refund
+<<< ra  244 r484_g2_timeout_sau_output_khong_refund -> qua
+>>> vao 245 r484_g2_probe_isolated_marker_va_refresh
+<<< ra  245 r484_g2_probe_isolated_marker_va_refresh -> qua
+>>> vao 246 r484_g2_hook_shell_scrub_truoc_probe
+<<< ra  246 r484_g2_hook_shell_scrub_truoc_probe -> BO QUA: BO QUA shell POSIX; verified on WSL Linux
+>>> vao 247 r484_g8_hook_scrub_kin_voi_bash_env
+<<< ra  247 r484_g8_hook_scrub_kin_voi_bash_env -> BO QUA: BO QUA shell POSIX; verified on WSL Linux
+>>> vao 248 r484_g8_run_xong_khong_mang_failure_class
+<<< ra  248 r484_g8_run_xong_khong_mang_failure_class -> qua
+>>> vao 249 r484_g2_bridge_scrub_va_chot_remote
+<<< ra  249 r484_g2_bridge_scrub_va_chot_remote -> qua
+>>> vao 250 r484_g4_windows_sid_alias_identity
+<<< ra  250 r484_g4_windows_sid_alias_identity -> qua
+>>> vao 251 r484_g6_trust_windows_separator_aliases
+<<< ra  251 r484_g6_trust_windows_separator_aliases -> qua
+>>> vao 252 r484_g6_trust_posix_backslash_is_not_separator
+<<< ra  252 r484_g6_trust_posix_backslash_is_not_separator -> BO QUA: POSIX literal backslash semantics measured on Linux
+>>> vao 253 r1757_noi_dung
+<<< ra  253 r1757_noi_dung -> qua
+>>> vao 254 r1757_workspace
+<<< ra  254 r1757_workspace -> qua
+>>> vao 255 r1757_profile
+<<< ra  255 r1757_profile -> qua
+>>> vao 256 r1757_tinh_moi
+<<< ra  256 r1757_tinh_moi -> qua
+>>> vao 257 r1757_cach_ly
+<<< ra  257 r1757_cach_ly -> qua
+>>> vao 258 r1757_neo_va_bo_chan
+<<< ra  258 r1757_neo_va_bo_chan -> qua
+>>> vao 259 r484_g7_bo_test_kin_voi_credential_cua_phien
+<<< ra  259 r484_g7_bo_test_kin_voi_credential_cua_phien -> qua
+>>> vao 260 r484_g7_bridge_vang_codex_hoan_materialize_sau_hook
+<<< ra  260 r484_g7_bridge_vang_codex_hoan_materialize_sau_hook -> qua
+>>> vao 261 r484_g7_bridge_codex_co_mat_nhung_hong_van_hoan
+<<< ra  261 r484_g7_bridge_codex_co_mat_nhung_hong_van_hoan -> BO QUA: BO QUA shim POSIX
+>>> vao 262 r484_g7_hook_vang_codex_cai_cli_truoc_materialize
+<<< ra  262 r484_g7_hook_vang_codex_cai_cli_truoc_materialize -> BO QUA: BO QUA shell POSIX
+>>> vao 263 r484_g7_materializer_khong_ghi_duoc_trang_thai_noi_dung_ly_do
+<<< ra  263 r484_g7_materializer_khong_ghi_duoc_trang_thai_noi_dung_ly_do -> qua
+>>> vao 264 r484_g7_tu_choi_ghi_dung_ban_da_probe
+<<< ra  264 r484_g7_tu_choi_ghi_dung_ban_da_probe -> qua
+>>> vao 265 r484_g7_credential_status_home_sai_la_chan_khong_traceback
+<<< ra  265 r484_g7_credential_status_home_sai_la_chan_khong_traceback -> qua
+>>> vao 266 r484_g7_khong_ghi_duoc_trang_thai_tu_choi_phai_noi_ra
+<<< ra  266 r484_g7_khong_ghi_duoc_trang_thai_tu_choi_phai_noi_ra -> qua
+>>> vao 267 r952_auth_json_truong_la_kieu_object_van_doc_duoc
+<<< ra  267 r952_auth_json_truong_la_kieu_object_van_doc_duoc -> qua
+>>> vao 268 r484_g7_auth_doi_truoc_khi_thay_thi_giu_ban_moi
+<<< ra  268 r484_g7_auth_doi_truoc_khi_thay_thi_giu_ban_moi -> BO QUA: đo trên POSIX; nhánh Windows dùng cùng phép đọc lại trước os
+>>> vao 269 r802_doctor_rg_tran_hong_la_BI_CHE
+<<< ra  269 r802_doctor_rg_tran_hong_la_BI_CHE -> qua
+>>> vao 270 r802_doctor_rg_chi_ban_tot_khong_BI_CHE
+<<< ra  270 r802_doctor_rg_chi_ban_tot_khong_BI_CHE -> qua
+>>> vao 271 r802_doctor_git_tran_hong_la_BI_CHE
+<<< ra  271 r802_doctor_git_tran_hong_la_BI_CHE -> qua
+>>> vao 272 r802_doctor_bash_ngoai_pham_vi_BI_CHE
+<<< ra  272 r802_doctor_bash_ngoai_pham_vi_BI_CHE -> qua
+>>> vao 273 r802_doctor_ten_tran_tu_muc_PATH_rong
+<<< ra  273 r802_doctor_ten_tran_tu_muc_PATH_rong -> qua
+>>> vao 274 r1077_doctor_khong_shebang_chay_duoc_khong_BI_CHE
+<<< ra  274 r1077_doctor_khong_shebang_chay_duoc_khong_BI_CHE -> BO QUA: BO QUA shell POSIX
+>>> vao 275 r1077_doctor_khong_shebang_hong_van_BI_CHE
+<<< ra  275 r1077_doctor_khong_shebang_hong_van_BI_CHE -> BO QUA: BO QUA shell POSIX
+>>> vao 276 r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC
+<<< ra  276 r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC -> BO QUA: BO QUA shell POSIX
+>>> vao 277 r1077_xac_thuc_khong_shebang_chay_duoc
+<<< ra  277 r1077_xac_thuc_khong_shebang_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 278 r1077_retry_giu_argv_env
+<<< ra  278 r1077_retry_giu_argv_env -> BO QUA: BO QUA shell POSIX
+>>> vao 279 r1077_doctor_codex_status_khong_shebang
+<<< ra  279 r1077_doctor_codex_status_khong_shebang -> BO QUA: BO QUA shell POSIX
+>>> vao 280 r1077_llm_khong_shebang_ten_tran_giai_PATH
+<<< ra  280 r1077_llm_khong_shebang_ten_tran_giai_PATH -> BO QUA: BO QUA shell POSIX
+>>> vao 281 r1077_probe_doctor_khong_spawn_tran
+<<< ra  281 r1077_probe_doctor_khong_spawn_tran -> qua
+>>> vao 282 r1077_PATH_rong_khong_bo_qua_wrapper_dau
+<<< ra  282 r1077_PATH_rong_khong_bo_qua_wrapper_dau -> BO QUA: BO QUA shell POSIX
+>>> vao 283 r1077_cwd_dai_khong_keo_dai_duong_da_chay_duoc
+<<< ra  283 r1077_cwd_dai_khong_keo_dai_duong_da_chay_duoc -> BO QUA: BO QUA can getcwd Linux dai hon PATH_MAX
+>>> vao 284 r1077_PATH_hop_dong_glibc
+<<< ra  284 r1077_PATH_hop_dong_glibc -> BO QUA: BO QUA can Linux (ETXTBSY, glibc)
+>>> vao 285 r802_cai_rg_windows_chon_ban_chay_duoc
+<<< ra  285 r802_cai_rg_windows_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 286 r802_cac_duong_dan_chi_trong_PATH_va_theo_PATHEXT
+<<< ra  286 r802_cac_duong_dan_chi_trong_PATH_va_theo_PATHEXT -> qua
+>>> vao 287 r802_runner_tra_lai_con_tro_nguoi_goi
+<<< ra  287 r802_runner_tra_lai_con_tro_nguoi_goi -> qua
+>>> vao 288 r802_bang_cai_rg_khop_cong_cu_yaml
+<<< ra  288 r802_bang_cai_rg_khop_cong_cu_yaml -> qua
+>>> vao 289 r802_hook_linux_rg_hong_van_thu_cargo
+<<< ra  289 r802_hook_linux_rg_hong_van_thu_cargo -> BO QUA: BO QUA shell POSIX
+>>> vao 290 r802_hook_windows_khong_cai_in_dung_lenh
+<<< ra  290 r802_hook_windows_khong_cai_in_dung_lenh -> BO QUA: BO QUA shell POSIX
+>>> vao 291 r1474_thieu_chuan_bi_thi_cai_dung_mot_lan
+<<< ra  291 r1474_thieu_chuan_bi_thi_cai_dung_mot_lan -> BO QUA: BO QUA shell POSIX
+>>> vao 292 r1474_du_het_khong_cai_gi
+<<< ra  292 r1474_du_het_khong_cai_gi -> BO QUA: BO QUA shell POSIX
+>>> vao 293 r1474_trinh_cai_xanh_ma_do_lai_thieu_la_CHUA_DAT
+<<< ra  293 r1474_trinh_cai_xanh_ma_do_lai_thieu_la_CHUA_DAT -> BO QUA: BO QUA shell POSIX
+>>> vao 294 r1474_cong_cu_tuy_chon_thieu_khong_cai
+<<< ra  294 r1474_cong_cu_tuy_chon_thieu_khong_cai -> BO QUA: BO QUA shell POSIX
+>>> vao 295 r1474_cong_cu_vang_khoi_ket_qua_do_la_thieu
+<<< ra  295 r1474_cong_cu_vang_khoi_ket_qua_do_la_thieu -> BO QUA: BO QUA shell POSIX
+>>> vao 296 r1474_ket_qua_do_hong_la_KHONG_DO_DUOC
+<<< ra  296 r1474_ket_qua_do_hong_la_KHONG_DO_DUOC -> BO QUA: BO QUA shell POSIX
+>>> vao 297 r1474_do_hong_khong_pip_ruff
+<<< ra  297 r1474_do_hong_khong_pip_ruff -> BO QUA: BO QUA shell POSIX
+>>> vao 298 r1474_ten_la_trong_ban_ke_la_KHONG_DO_DUOC
+<<< ra  298 r1474_ten_la_trong_ban_ke_la_KHONG_DO_DUOC -> BO QUA: BO QUA shell POSIX
+>>> vao 299 r1474_hai_cong_cu_thieu_cai_ca_hai
+<<< ra  299 r1474_hai_cong_cu_thieu_cai_ca_hai -> BO QUA: BO QUA shell POSIX
+>>> vao 300 r1474_ruff_lech_ban_ghim_thi_pip_dung_ban
+<<< ra  300 r1474_ruff_lech_ban_ghim_thi_pip_dung_ban -> BO QUA: BO QUA shell POSIX
+>>> vao 301 r1474_hai_ban_ghim_ruff_la_KHONG_DO_DUOC
+<<< ra  301 r1474_hai_ban_ghim_ruff_la_KHONG_DO_DUOC -> BO QUA: BO QUA shell POSIX
+>>> vao 302 r1474_ruff_tran_lech_chi_canh_bao
+<<< ra  302 r1474_ruff_tran_lech_chi_canh_bao -> BO QUA: BO QUA shell POSIX
+>>> vao 303 r1474_probe_ruff_tran_treo_bi_cat
+<<< ra  303 r1474_probe_ruff_tran_treo_bi_cat -> BO QUA: BO QUA shell POSIX
+>>> vao 304 r1474_trinh_cai_lo_TERM_van_bi_giet
+<<< ra  304 r1474_trinh_cai_lo_TERM_van_bi_giet -> BO QUA: BO QUA shell POSIX
+>>> vao 305 r1474_het_ngan_sach_khong_cai
+<<< ra  305 r1474_het_ngan_sach_khong_cai -> BO QUA: BO QUA shell POSIX
+>>> vao 306 r1474_bien_tran_khong_phai_so_dung_mac_dinh
+<<< ra  306 r1474_bien_tran_khong_phai_so_dung_mac_dinh -> BO QUA: BO QUA shell POSIX
+>>> vao 307 r1474_tran_bang_0_ve_mac_dinh_so_0_dau_la_thap_phan
+<<< ra  307 r1474_tran_bang_0_ve_mac_dinh_so_0_dau_la_thap_phan -> BO QUA: BO QUA shell POSIX
+>>> vao 308 r1474_cau_truc_hook_ban_ke_ci_that
+<<< ra  308 r1474_cau_truc_hook_ban_ke_ci_that -> qua
+>>> vao 309 r1474_skill_work_packet_probe_shellcheck_ruff
+<<< ra  309 r1474_skill_work_packet_probe_shellcheck_ruff -> qua
+>>> vao 310 r831_cai_rg_linux_chon_ban_chay_duoc
+<<< ra  310 r831_cai_rg_linux_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 311 r831_cai_rg_macos_chon_ban_chay_duoc
+<<< ra  311 r831_cai_rg_macos_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 312 r831_cai_rg_linux_python_ham_ke_thua
+<<< ra  312 r831_cai_rg_linux_python_ham_ke_thua -> BO QUA: BO QUA shell POSIX
+>>> vao 313 r831_cai_rg_macos_python_ham_ke_thua
+<<< ra  313 r831_cai_rg_macos_python_ham_ke_thua -> BO QUA: BO QUA shell POSIX
+>>> vao 314 r1078_ham_python_khong_phai_python_khong_duoc_goi
+<<< ra  314 r1078_ham_python_khong_phai_python_khong_duoc_goi -> BO QUA: BO QUA shell POSIX
+>>> vao 315 r1078_hinh_dang_chon_python_bang_type_P
+<<< ra  315 r1078_hinh_dang_chon_python_bang_type_P -> qua
+>>> vao 316 r1078_py_dung_lai_khong_tuyet_doi_phai_thoat_4
+<<< ra  316 r1078_py_dung_lai_khong_tuyet_doi_phai_thoat_4 -> BO QUA: BO QUA shell POSIX
+>>> vao 317 r1122_kenh_loi_phai_thuoc_luot_ngoai
+<<< ra  317 r1122_kenh_loi_phai_thuoc_luot_ngoai -> qua
+>>> vao 318 r1122_kenh_ca_qua_khong_mang_chi_tiet_cu
+<<< ra  318 r1122_kenh_ca_qua_khong_mang_chi_tiet_cu -> qua
+>>> vao 319 r1122_nhat_ky_loi_io_khong_in_traceback_dai
+<<< ra  319 r1122_nhat_ky_loi_io_khong_in_traceback_dai -> qua
+>>> vao 320 r1122_loi_mang_thong_diep_cat_160
+<<< ra  320 r1122_loi_mang_thong_diep_cat_160 -> qua
+>>> vao 321 r1122_khong_assert_tran_trong_ca
+<<< ra  321 r1122_khong_assert_tran_trong_ca -> qua
+>>> vao 322 r1122_tach_nhom_loi_giu_loai_va_thong_diep_160
+<<< ra  322 r1122_tach_nhom_loi_giu_loai_va_thong_diep_160 -> qua
+>>> vao 323 r1122_reporter_unicode_console_khong_utf8
+<<< ra  323 r1122_reporter_unicode_console_khong_utf8 -> qua
+>>> vao 324 r1122_nhat_ky_giu_loai_va_thong_diep_160
+<<< ra  324 r1122_nhat_ky_giu_loai_va_thong_diep_160 -> qua
+>>> vao 325 r1122_chot_ca_khac_giu_thong_diep_nhung_van_la_loi
+<<< ra  325 r1122_chot_ca_khac_giu_thong_diep_nhung_van_la_loi -> qua
+>>> vao 326 r1122_loi_bien_dich_dot_bien_cat_160
+<<< ra  326 r1122_loi_bien_dich_dot_bien_cat_160 -> qua
+>>> vao 327 r1122_reporter_giu_loai_va_cat_dung_thong_diep
+<<< ra  327 r1122_reporter_giu_loai_va_cat_dung_thong_diep -> qua
+>>> vao 328 r1122_con_python_giai_ma_utf8
+<<< ra  328 r1122_con_python_giai_ma_utf8 -> qua
+>>> vao 329 r1079_cham_mot_ca_chi_TinHieuChotCa_la_giet
+<<< ra  329 r1079_cham_mot_ca_chi_TinHieuChotCa_la_giet -> qua
+>>> vao 330 r1079_ket_luan_mutant_neutral_do_khong_cap_tin_dung
+<<< ra  330 r1079_ket_luan_mutant_neutral_do_khong_cap_tin_dung -> qua
+>>> vao 331 r1079_cham_lap_ca_doi_dung_TinHieuChotCa
+<<< ra  331 r1079_cham_lap_ca_doi_dung_TinHieuChotCa -> qua
+>>> vao 332 r1079_chay_dot_bien_noi_neutral_va_cham_theo_loai
+<<< ra  332 r1079_chay_dot_bien_noi_neutral_va_cham_theo_loai -> qua
+>>> vao 333 r1079_cc_test_chi_chot_cua_suite_la_do
+<<< ra  333 r1079_cc_test_chi_chot_cua_suite_la_do -> qua
+>>> vao 334 r1079_harness_trung_ten_loai_khong_cap_tin_dung
+<<< ra  334 r1079_harness_trung_ten_loai_khong_cap_tin_dung -> qua
+>>> vao 335 r1079_harness_duoi_stdout_gia_khong_cap_tin_dung
+<<< ra  335 r1079_harness_duoi_stdout_gia_khong_cap_tin_dung -> qua
+>>> vao 336 r1079_n13_do_bash_cung_phai_loc_env_cha
+<<< ra  336 r1079_n13_do_bash_cung_phai_loc_env_cha -> BO QUA: BO QUA shell POSIX
+>>> vao 337 r1079_cc_chay_suite_phai_do_hanh_vi
+<<< ra  337 r1079_cc_chay_suite_phai_do_hanh_vi -> qua
+>>> vao 338 r1079_review_lop_khac_cung_qualname_khong_la_chot
+<<< ra  338 r1079_review_lop_khac_cung_qualname_khong_la_chot -> qua
+>>> vao 339 r1079_review_san_pham_chot_ca_khac_khong_la_giet
+<<< ra  339 r1079_review_san_pham_chot_ca_khac_khong_la_giet -> qua
+>>> vao 340 r1079_review_harness_chot_ca_khac_khong_la_giet
+<<< ra  340 r1079_review_harness_chot_ca_khac_khong_la_giet -> qua
+>>> vao 341 r1079_review_khoi_tao_module_khong_duoc_gia_kenh
+<<< ra  341 r1079_review_khoi_tao_module_khong_duoc_gia_kenh -> qua
+>>> vao 342 r1117_khoi_tao_module_gia_kenh_roi_thoat_la_loi
+<<< ra  342 r1117_khoi_tao_module_gia_kenh_roi_thoat_la_loi -> qua
+>>> vao 343 r1117_runner_stdin_utf8_khi_tmpdir_co_dau
+<<< ra  343 r1117_runner_stdin_utf8_khi_tmpdir_co_dau -> qua
+>>> vao 344 r1117_cay_harness_chep_runner_that
+<<< ra  344 r1117_cay_harness_chep_runner_that -> qua
+>>> vao 345 r1079_review_credential_chot_ca_khac_khong_la_giet
+<<< ra  345 r1079_review_credential_chot_ca_khac_khong_la_giet -> qua
+>>> vao 346 r1079_review_ca_dich_vang_phai_lam_cong_do
+<<< ra  346 r1079_review_ca_dich_vang_phai_lam_cong_do -> qua
+>>> vao 347 r1079_review_khoa_neutral_phai_do_hanh_vi
+<<< ra  347 r1079_review_khoa_neutral_phai_do_hanh_vi -> qua
+>>> vao 348 r1079_review4_product_shared_template_call_other
+<<< ra  348 r1079_review4_product_shared_template_call_other -> qua
+>>> vao 349 r1079_ca_trung_ma_bi_tu_choi_luc_dang_ky
+<<< ra  349 r1079_ca_trung_ma_bi_tu_choi_luc_dang_ky -> qua
+>>> vao 350 r1079_review5_product_direct_CA_must_reject_shared_code
+<<< ra  350 r1079_review5_product_direct_CA_must_reject_shared_code -> qua
+>>> vao 351 r1079_review5_harness_direct_CA_must_reject_before_running
+<<< ra  351 r1079_review5_harness_direct_CA_must_reject_before_running -> qua
+>>> vao 352 r1079_review6_cham_mot_ca_kiem_registry_truoc_chay
+<<< ra  352 r1079_review6_cham_mot_ca_kiem_registry_truoc_chay -> qua
+>>> vao 353 r1079_review6_chay_bo_ca_kiem_registry_truoc_chay
+<<< ra  353 r1079_review6_chay_bo_ca_kiem_registry_truoc_chay -> qua
+>>> vao 354 r1079_registry_nhanh_hook_tu_choi_truoc_chay
+<<< ra  354 r1079_registry_nhanh_hook_tu_choi_truoc_chay -> qua
+>>> vao 355 r858_cai_linux_chon_ban_chay_duoc
+<<< ra  355 r858_cai_linux_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 356 r1404_cai_apt_update_roi_thu_lai
+<<< ra  356 r1404_cai_apt_update_roi_thu_lai -> BO QUA: BO QUA shell POSIX
+>>> vao 357 r1479_gian_cach_va_so_lan
+<<< ra  357 r1479_gian_cach_va_so_lan -> BO QUA: BO QUA shell POSIX
+>>> vao 358 r1479_thu_tu_sleep_update_va_ten_kenh
+<<< ra  358 r1479_thu_tu_sleep_update_va_ten_kenh -> BO QUA: BO QUA shell POSIX
+>>> vao 359 r1479_sleep_hong_van_cai_lai_va_giu_ma_lan_cuoi
+<<< ra  359 r1479_sleep_hong_van_cai_lai_va_giu_ma_lan_cuoi -> BO QUA: BO QUA shell POSIX
+>>> vao 360 r1479_bien_hong_ve_mac_dinh
+<<< ra  360 r1479_bien_hong_ve_mac_dinh -> BO QUA: BO QUA shell POSIX
+>>> vao 361 r1479_khong_phai_apt_khong_thu_lai
+<<< ra  361 r1479_khong_phai_apt_khong_thu_lai -> BO QUA: BO QUA shell POSIX
+>>> vao 362 r1547_choco_khong_shim_roi_thu_lai_duoc
+<<< ra  362 r1547_choco_khong_shim_roi_thu_lai_duoc -> qua
+>>> vao 363 r1547_choco_luon_khong_shim_het_tran
+<<< ra  363 r1547_choco_luon_khong_shim_het_tran -> qua
+>>> vao 364 r1547_choco_duoc_ngay_khong_khoi_khong_cho
+<<< ra  364 r1547_choco_duoc_ngay_khong_khoi_khong_cho -> qua
+>>> vao 365 r1547_khong_choco_khong_apt_khong_thu_lai
+<<< ra  365 r1547_khong_choco_khong_apt_khong_thu_lai -> qua
+>>> vao 366 r1674_sleep_gia_khong_bi_path_che
+<<< ra  366 r1674_sleep_gia_khong_bi_path_che -> qua
+>>> vao 367 r1547_w1_san_thu_co_lap_rg_that
+<<< ra  367 r1547_w1_san_thu_co_lap_rg_that -> qua
+>>> vao 368 r1479_kenh_rieng_tung_lan_thu_lai
+<<< ra  368 r1479_kenh_rieng_tung_lan_thu_lai -> BO QUA: BO QUA shell POSIX
+>>> vao 369 r1479_source_khong_lot_bien
+<<< ra  369 r1479_source_khong_lot_bien -> BO QUA: BO QUA shell POSIX
+>>> vao 370 r1404_thu_lai_chot_chi_tiet
+<<< ra  370 r1404_thu_lai_chot_chi_tiet -> BO QUA: BO QUA shell POSIX
+>>> vao 371 r858_cai_macos_chon_ban_chay_duoc
+<<< ra  371 r858_cai_macos_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 372 r858_cai_windows_chon_ban_chay_duoc
+<<< ra  372 r858_cai_windows_chon_ban_chay_duoc -> BO QUA: BO QUA shell POSIX
+>>> vao 373 r858_cai_python_khong_in_thu_muc_ban_hong
+<<< ra  373 r858_cai_python_khong_in_thu_muc_ban_hong -> BO QUA: BO QUA shell POSIX
+>>> vao 374 r886_n1_ten_tran_theo_path_moi_nen
+<<< ra  374 r886_n1_ten_tran_theo_path_moi_nen -> qua
+>>> vao 375 r886_n2_python_hong_dau_path_khong_DAT
+<<< ra  375 r886_n2_python_hong_dau_path_khong_DAT -> qua
+>>> vao 376 r886_n3_chi_python3_DAT_va_do_dung_interpreter
+<<< ra  376 r886_n3_chi_python3_DAT_va_do_dung_interpreter -> BO QUA: BO QUA shell POSIX
+>>> vao 377 r886_n4_khong_ten_nao_noi_ro_thieu_gi
+<<< ra  377 r886_n4_khong_ten_nao_noi_ro_thieu_gi -> qua
+>>> vao 378 r886_n6_giai_ten_tinh_windows_va_posix
+<<< ra  378 r886_n6_giai_ten_tinh_windows_va_posix -> qua
+>>> vao 379 r886_n1_bo_qua_tep_khong_thuc_thi
+<<< ra  379 r886_n1_bo_qua_tep_khong_thuc_thi -> BO QUA: BO QUA X_OK khong co nghia tren Windows
+>>> vao 380 r886_ten_python_khop_cai_cong_cu_sh
+<<< ra  380 r886_ten_python_khop_cai_cong_cu_sh -> qua
+>>> vao 381 r858_bat_buoc_bash_khong_dua_rg_hong_len_dau
+<<< ra  381 r858_bat_buoc_bash_khong_dua_rg_hong_len_dau -> BO QUA: BO QUA shell POSIX
+>>> vao 382 r858_hinh_dang_cong_thuc_cai
+<<< ra  382 r858_hinh_dang_cong_thuc_cai -> qua
+>>> vao 383 r858_selftest_editskill_thu_muc_rieng
+<<< ra  383 r858_selftest_editskill_thu_muc_rieng -> qua
+>>> vao 384 r868_kenh_rieng_khong_doc_stdout_trinh_cai
+<<< ra  384 r868_kenh_rieng_khong_doc_stdout_trinh_cai -> BO QUA: BO QUA shell POSIX
+>>> vao 385 r868_writer_muon_khong_lam_treo
+<<< ra  385 r868_writer_muon_khong_lam_treo -> BO QUA: BO QUA shell POSIX
+>>> vao 386 r868_khong_bo_chon_doc_dong_cuoi
+<<< ra  386 r868_khong_bo_chon_doc_dong_cuoi -> BO QUA: BO QUA shell POSIX
+>>> vao 387 r868_doc_kenh_hong_thi_dung
+<<< ra  387 r868_doc_kenh_hong_thi_dung -> BO QUA: BO QUA shell POSIX
+>>> vao 388 r868_ghi_kenh_hong_thi_dung
+<<< ra  388 r868_ghi_kenh_hong_thi_dung -> BO QUA: BO QUA shell POSIX
+>>> vao 389 r868_don_kenh_khi_loi
+<<< ra  389 r868_don_kenh_khi_loi -> BO QUA: BO QUA shell POSIX
+>>> vao 390 r868_vong_duyet_ung_vien
+<<< ra  390 r868_vong_duyet_ung_vien -> BO QUA: BO QUA shell POSIX
+>>> vao 391 r868_hinh_dang_kenh_ket_qua
+<<< ra  391 r868_hinh_dang_kenh_ket_qua -> qua
+>>> vao 392 r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path
+<<< ra  392 r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path -> BO QUA: BO QUA shell POSIX
+>>> vao 393 r1045_bat_buoc_cong_cu_tuy_chon_thieu_khong_chan_cong_cu_sau
+<<< ra  393 r1045_bat_buoc_cong_cu_tuy_chon_thieu_khong_chan_cong_cu_sau -> BO QUA: BO QUA shell POSIX
+>>> vao 394 r1045_bat_buoc_cong_cu_bat_buoc_hong_van_dung
+<<< ra  394 r1045_bat_buoc_cong_cu_bat_buoc_hong_van_dung -> BO QUA: BO QUA shell POSIX
+>>> vao 395 r1045_bat_buoc_kiem_cuoi_luot_source_hong_thi_dung_ca_loat
+<<< ra  395 r1045_bat_buoc_kiem_cuoi_luot_source_hong_thi_dung_ca_loat -> BO QUA: BO QUA shell POSIX
+>>> vao 396 r1045_hinh_dang_dat_theo_trang_thai
+<<< ra  396 r1045_hinh_dang_dat_theo_trang_thai -> qua
+>>> vao 397 t156_con_song_esrch_va_mien_loi_proc_stat_theo_nhan
+<<< ra  397 t156_con_song_esrch_va_mien_loi_proc_stat_theo_nhan -> BO QUA: bo qua: nhanh /proc chi co tren Linux
+>>> vao 398 t157_giet_cay_khi_stat_EACCES_van_tron_ven
+<<< ra  398 t157_giet_cay_khi_stat_EACCES_van_tron_ven -> BO QUA: bo qua: nhanh /proc chi co tren Linux
+>>> vao 399 r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban
+<<< ra  399 r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban -> BO QUA: bo qua: nhanh /proc chi co tren Linux
+>>> vao 400 t158_comm_hong_SAU_luc_sinh_qua_han_khong_duoc_124_khi_con_song
+<<< ra  400 t158_comm_hong_SAU_luc_sinh_qua_han_khong_duoc_124_khi_con_song -> BO QUA: bo qua: comm/prctl/proc chi co tren Linux
+>>> vao 401 t159_chuong_trinh_ten_tieng_Viet_qua_han_phai_giet_duoc
+<<< ra  401 t159_chuong_trinh_ten_tieng_Viet_qua_han_phai_giet_duoc -> BO QUA: bo qua: comm/proc chi co tren Linux
+>>> vao 402 t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM
+<<< ra  402 t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM -> BO QUA: bo qua: setsid/proc chi co tren Linux
+>>> vao 403 t161_giet_cay_me_da_thoat_chau_cung_nhom_comm_hong
+<<< ra  403 t161_giet_cay_me_da_thoat_chau_cung_nhom_comm_hong -> BO QUA: bo qua: nhom tien trinh/proc chi co tren Linux
+>>> vao 404 r927_effort_do_duoc_tu_khung_may_chu
+<<< ra  404 r927_effort_do_duoc_tu_khung_may_chu -> qua
+>>> vao 405 r927_effort_thieu_hoac_sai_kieu_o_mot_khung_thi_KHONG_DO_DUOC
+<<< ra  405 r927_effort_thieu_hoac_sai_kieu_o_mot_khung_thi_KHONG_DO_DUOC -> qua
+>>> vao 406 r927_effort_khong_do_duoc_khi_model_khong_do_duoc
+<<< ra  406 r927_effort_khong_do_duoc_khi_model_khong_do_duoc -> qua
+>>> vao 407 r927_tom_tat_sandbox_chi_giu_danh_sach_cho_phep
+<<< ra  407 r927_tom_tat_sandbox_chi_giu_danh_sach_cho_phep -> qua
+>>> vao 408 r927_ngu_phap_sandbox_theo_bang_so_doi_so
+<<< ra  408 r927_ngu_phap_sandbox_theo_bang_so_doi_so -> qua
+>>> vao 409 r927_trang_thai_sandbox_moi_nhanh
+<<< ra  409 r927_trang_thai_sandbox_moi_nhanh -> qua
+>>> vao 410 r927_lay_mau_that_thay_sandbox_sau_exec_va_khong_doc_environ
+<<< ra  410 r927_lay_mau_that_thay_sandbox_sau_exec_va_khong_doc_environ -> BO QUA: can /proc cua Linux
+>>> vao 411 r927_lay_mau_loi_doc_va_danh_tinh_doi_khong_bi_nuot
+<<< ra  411 r927_lay_mau_loi_doc_va_danh_tinh_doi_khong_bi_nuot -> BO QUA: can /proc cua Linux
+>>> vao 412 r927_canh_cha_doi_giua_hai_luot_quet
+<<< ra  412 r927_canh_cha_doi_giua_hai_luot_quet -> BO QUA: can /proc cua Linux
+>>> vao 413 r1105_phan_loai_lech_ham_thuan
+<<< ra  413 r1105_phan_loai_lech_ham_thuan -> qua
+>>> vao 414 r1105_cha_zombie_ve_to_tien
+<<< ra  414 r1105_cha_zombie_ve_to_tien -> BO QUA: can /proc cua Linux
+>>> vao 415 r1105_chuyen_cha_xuyen_luot
+<<< ra  415 r1105_chuyen_cha_xuyen_luot -> BO QUA: can /proc cua Linux
+>>> vao 416 r1105_tha_doc_lai_chuoi_to_tien
+<<< ra  416 r1105_tha_doc_lai_chuoi_to_tien -> BO QUA: can /proc cua Linux
+>>> vao 417 r1105_tien_trinh_that_ve_subreaper
+<<< ra  417 r1105_tien_trinh_that_ve_subreaper -> BO QUA: can prctl(PR_SET_CHILD_SUBREAPER) cua Linux
+>>> vao 418 r1105_sandbox_lech_luon_co
+<<< ra  418 r1105_sandbox_lech_luon_co -> qua
+>>> vao 419 r1105_gioi_han_khai_dung_pham_vi
+<<< ra  419 r1105_gioi_han_khai_dung_pham_vi -> qua
+>>> vao 420 r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that
+<<< ra  420 r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that -> BO QUA: phan _quet can /proc cua Linux
+>>> vao 421 r927_lenh_run_ghi_effort_va_sandbox_vao_run_json
+<<< ra  421 r927_lenh_run_ghi_effort_va_sandbox_vao_run_json -> BO QUA: phan sandbox can /proc cua Linux (effort va KHONG_DO_DUOC ng
+>>> vao 422 r1252_ghi_tep_ignored
+<<< ra  422 r1252_ghi_tep_ignored -> qua
+>>> vao 423 r1252_ghi_trong_git
+<<< ra  423 r1252_ghi_trong_git -> qua
+>>> vao 424 r1252_khong_ghi_thi_sach
+<<< ra  424 r1252_khong_ghi_thi_sach -> qua
+>>> vao 425 r1252_run_root_trong_workspace_bi_loai
+<<< ra  425 r1252_run_root_trong_workspace_bi_loai -> qua
+>>> vao 426 r1252_khong_do_duoc
+<<< ra  426 r1252_khong_do_duoc -> qua
+>>> vao 427 r1252_tat_co_giu_nguyen
+<<< ra  427 r1252_tat_co_giu_nguyen -> qua
+>>> vao 428 r1252_trang_thai_khac_khong_bi_de
+<<< ra  428 r1252_trang_thai_khac_khong_bi_de -> qua
+>>> vao 429 r1252_gioi_han_khai
+<<< ra  429 r1252_gioi_han_khai -> qua
+>>> vao 430 r1252_cat_50
+<<< ra  430 r1252_cat_50 -> qua
+>>> vao 431 r1252_bieu_dien_khong_nhap_nhang
+<<< ra  431 r1252_bieu_dien_khong_nhap_nhang -> qua
+>>> vao 432 r1252_bo_dem_stat_lam_moi_truoc_chup
+<<< ra  432 r1252_bo_dem_stat_lam_moi_truoc_chup -> qua
+>>> vao 433 r1252_ghi_bang_chung_an_toan
+<<< ra  433 r1252_ghi_bang_chung_an_toan -> qua
+>>> vao 434 r1252_stop_giu_trang_thai_ket_thuc
+<<< ra  434 r1252_stop_giu_trang_thai_ket_thuc -> qua
+>>> vao 435 r1252_ngat_khi_chup
+<<< ra  435 r1252_ngat_khi_chup -> qua
+>>> vao 436 r1252_han_sau_khi_chup
+<<< ra  436 r1252_han_sau_khi_chup -> qua
+>>> vao 437 r1252_hien_thi_duong_dan_don_anh
+<<< ra  437 r1252_hien_thi_duong_dan_don_anh -> qua
+>>> vao 438 r1252_ghi_qua_dir_fd
+<<< ra  438 r1252_ghi_qua_dir_fd -> BO QUA: bo qua: nen khong co dir_fd/O_NOFOLLOW (Windows dung nhanh d
+>>> vao 439 r1252_status_va_chu_ky_byte_la
+<<< ra  439 r1252_status_va_chu_ky_byte_la -> BO QUA: bo qua ve status: Windows khong tao duoc ten tep byte khong 
+>>> vao 440 r1252_doi_to_tien_thu_muc_luot
+<<< ra  440 r1252_doi_to_tien_thu_muc_luot -> BO QUA: bo qua: nen tu choi doi ten thu muc luot dang mo tep (do A10
+>>> vao 441 r1252_ket_thuc_som_du_khoa
+<<< ra  441 r1252_ket_thuc_som_du_khoa -> qua
+>>> vao 442 r1252_mo_thu_muc_luot_dung_mot_lan
+<<< ra  442 r1252_mo_thu_muc_luot_dung_mot_lan -> BO QUA: bo qua: nen khong co dir_fd
+>>> vao 443 r1252_bam_tep_khong_theo_lien_ket
+<<< ra  443 r1252_bam_tep_khong_theo_lien_ket -> BO QUA: bo qua: nen khong co FIFO/O_NOFOLLOW
+>>> vao 444 r1499_phan_loai_agy_theo_argv0
+<<< ra  444 r1499_phan_loai_agy_theo_argv0 -> qua
+>>> vao 445 r1774_chan_base_url_sai_dang
+<<< ra  445 r1774_chan_base_url_sai_dang -> qua
+>>> vao 446 r1774_cho_qua_dang_dung
+<<< ra  446 r1774_cho_qua_dang_dung -> qua
+>>> vao 447 r1774_shim_va_vo_shell
+<<< ra  447 r1774_shim_va_vo_shell -> qua
+>>> vao 448 r1774_thong_bao_dung_chuoi
+<<< ra  448 r1774_thong_bao_dung_chuoi -> qua
+>>> vao 449 r1774_khong_va_codex_khong_bi_chot
+<<< ra  449 r1774_khong_va_codex_khong_bi_chot -> qua
+>>> vao 450 r1774_chot_o_moi_noi_goi
+<<< ra  450 r1774_chot_o_moi_noi_goi -> qua
+>>> vao 451 r1335_ma_tran_agent_khai_bao
+<<< ra  451 r1335_ma_tran_agent_khai_bao -> qua
+>>> vao 452 r1335_khop_hai_cua_15_to_hop
+<<< ra  452 r1335_khop_hai_cua_15_to_hop -> qua
+>>> vao 453 r1335_transport_sha256_la_bam_tep_that
+<<< ra  453 r1335_transport_sha256_la_bam_tep_that -> qua
+>>> vao 454 r1335_khac_cwd_bam_va_chay_tep_trong_workspace
+<<< ra  454 r1335_khac_cwd_bam_va_chay_tep_trong_workspace -> qua
+>>> vao 455 r1335_symlink_doi_dich_giua_bam_va_phong
+<<< ra  455 r1335_symlink_doi_dich_giua_bam_va_phong -> qua
+>>> vao 456 r1335_giu_argv0_goc_khi_ghim_tep
+<<< ra  456 r1335_giu_argv0_goc_khi_ghim_tep -> BO QUA: BO QUA r1335_argv0: Windows van thay argv[0] bang duong da b
+>>> vao 457 r1335_hanh_vi_codex_theo_agent_da_quyet
+<<< ra  457 r1335_hanh_vi_codex_theo_agent_da_quyet -> qua
+>>> vao 458 r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke
+<<< ra  458 r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke -> BO QUA: BO QUA r1335_F4: shebang/errno exec la khai niem POSIX (nhan
+>>> vao 459 r1335_F6_windows_chon_tep_theo_which
+<<< ra  459 r1335_F6_windows_chon_tep_theo_which -> qua
+>>> vao 460 r1335_P2_windows_bo_ung_vien_khong_duoi
+<<< ra  460 r1335_P2_windows_bo_ung_vien_khong_duoi -> qua
+>>> vao 461 r1335_bang_transport_tu_choi_ten_trung
+<<< ra  461 r1335_bang_transport_tu_choi_ten_trung -> qua
+>>> vao 462 r1375_shutilwin311_chi_nhan_trong_d
+<<< ra  462 r1375_shutilwin311_chi_nhan_trong_d -> qua
+>>> vao 463 r387_fixture_teardown_bao_loi_giu_loi_goc
+<<< ra  463 r387_fixture_teardown_bao_loi_giu_loi_goc -> qua
+>>> vao 464 r387_m1_chau_ghi_muon_khai_pham_vi_bam
+<<< ra  464 r387_m1_chau_ghi_muon_khai_pham_vi_bam -> qua
+>>> vao 465 r387_m1_doi_chung_ghi_som_lam_ve_bam_do
+<<< ra  465 r387_m1_doi_chung_ghi_som_lam_ve_bam_do -> qua
+>>> vao 466 r387_m1_con_thuong_chung_minh_cay_chet
+<<< ra  466 r387_m1_con_thuong_chung_minh_cay_chet -> qua
+>>> vao 467 r387_m2_chau_ghi_trong_han_thi_bam_du
+<<< ra  467 r387_m2_chau_ghi_trong_han_thi_bam_du -> qua
+>>> vao 468 r387_m2_khong_do_duoc_thi_khong_cho
+<<< ra  468 r387_m2_khong_do_duoc_thi_khong_cho -> qua
+>>> vao 469 r387_m2_han_chung_cho_moi_lan_do
+<<< ra  469 r387_m2_han_chung_cho_moi_lan_do -> qua
+>>> vao 470 r387_a_nen_khac_giu_moc_ket_thuc_base
+<<< ra  470 r387_a_nen_khac_giu_moc_ket_thuc_base -> qua
+>>> vao 471 r387_m1_stop_trong_luc_cho_khong_bi_de
+<<< ra  471 r387_m1_stop_trong_luc_cho_khong_bi_de -> qua
+>>> vao 472 r387_m1_prompt_linux_xoa_khi_cay_chet
+<<< ra  472 r387_m1_prompt_linux_xoa_khi_cay_chet -> qua
+>>> vao 473 r387_m2_ngat_trong_luc_doi_ghi_bi_ngat
+<<< ra  473 r387_m2_ngat_trong_luc_doi_ghi_bi_ngat -> qua
+>>> vao 474 r1509_acl_sandbox_codex_chi_tha_thu_muc_chi_doc
+<<< ra  474 r1509_acl_sandbox_codex_chi_tha_thu_muc_chi_doc -> qua
+>>> vao 475 r1511_acl_tep_thua_ke_sandbox_codex_chi_dan_khong_tha
+<<< ra  475 r1511_acl_tep_thua_ke_sandbox_codex_chi_dan_khong_tha -> qua
+>>> vao 476 r1511_doctor_khong_snapshot_van_noi_ly_do_acl
+<<< ra  476 r1511_doctor_khong_snapshot_van_noi_ly_do_acl -> qua
+>>> vao 477 r1695_thay_moi_vi_tri
+<<< ra  477 r1695_thay_moi_vi_tri -> qua
+>>> vao 478 r1695_bam_dung
+<<< ra  478 r1695_bam_dung -> qua
+>>> vao 479 r1695_phan_loai
+<<< ra  479 r1695_phan_loai -> qua
+>>> vao 480 r1695_ket_thuc_som
+<<< ra  480 r1695_ket_thuc_som -> qua
+>>> vao 481 r1695_chup_workspace
+<<< ra  481 r1695_chup_workspace -> qua
+# XONG TRON VEN

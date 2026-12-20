@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1803",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "6741589c0d9b28518819867409890105a2a7c2e6",
+  "luc": "2026-12-20T09:11:55Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1803-r3-g3/ma-2.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "muc": "P1"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "muc": "P2"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "chot-handle-windows-toctou-va-loi-mo-handle",
+      "muc": "P2"
+    },
+    {
+      "id": "F-04",
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F-05",
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "finding_ids": [
+        "F-01",
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "chot-handle-windows-toctou-va-loi-mo-handle",
+      "finding_ids": [
+        "F-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "finding_ids": [
+        "F-04",
+        "F-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1803",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "99d94c30a0368866418bd070d96f2932018a6e1b",
+  "luc": "2026-12-20T09:31:57Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1803-r3-g3/ma-3.json",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F-06",
+      "class_slug": "dot-bien-tin-dung-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "F-07",
+      "class_slug": "ca-test-dung-pid-gia-trung-pid-chinh",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chot-handle-windows-toctou-va-loi-mo-handle",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dot-bien-tin-dung-gia",
+      "finding_ids": [
+        "F-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-test-dung-pid-gia-trung-pid-chinh",
+      "finding_ids": [
+        "F-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-01` | `phong-thu-giet-windows-sot-hau-due` | P1 | **ĐÃ VÁ THẬT** | (1) Trong `_giet_windows` (`.claude/dev/launcher.py:1442-1473`), nhánh `job is not None` đã kiểm mã trả về `BOOL` của `TerminateJobObject` (`:1447-1448`, trả `0` thì ném `OSError`), buộc `anh is not None` (`:1458-1459`) và kiểm `_con_song_dung_khoa(q, k) is not False` (`:1460`, fail-closed cả với `None`) trước khi cho phép trả `KetGiet(True, True)` (`:1465`). Khi `TerminateJobObject` lỗi, `con_job` còn PID hoặc `con_job is None`, hàm không còn rơi xuống `taskkill`: chỉ gọi `_giet_rieng(anh, signal.SIGTERM)` và trả ngay `KetGiet(not _con_song(pid, khoa), False, ...)` (`:1471-1473`, luôn 125). (2) `lenh_run` (`:3189`) chuyển sang gọi `_giet_qua_han(p.pid, khoa, job)` (`:1518-1523`), ép `tron_ven=False` (`125`) mọi khi `platform.system() == \"Windows\" and job is None` trong khi vẫn giữ tương thích đường `stop` (như `t69`) trong `_giet_cay`. Được neo bởi `r1803_job_loi_va_me_da_thoat` (`.claude/dev/launcher_test.py:15288-15305`) và hai đột biến `r1803_tin_taskkill`, `r1803_bo_kiem_job` (`:17385-17388`). |"
+    },
+    {
+      "finding_id_truoc": "F-02",
+      "class_slug": "phong-thu-giet-windows-sot-hau-due",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-02` | `phong-thu-giet-windows-sot-hau-due` | P2 | **ĐÃ VÁ THẬT** | (1) `_chup_cay` (`.claude/dev/launcher.py:712`) khởi tạo `hang = list(con.get(pid, [])) if he == \"Windows\" and pid not in tt else [pid]`, nên khi `pid` đã rời bảng tiến trình vẫn duyệt đủ con trực tiếp (`ppid == pid`) và toàn bộ hậu duệ dưới chúng thay vì thoát sớm với `{}`. (2) `_giet_cay` (`:1551-1558`) đổi điều kiện thoát sớm trên Windows thành `rong = con == {} and job is None` (`:1553`): khi `job is not None` và `hien is None`, hàm không còn bỏ qua `job` để trả `KetGiet(True, True)` mà đi xuống `:1566` gọi `_giet_windows(..., job)` để chấm dứt và xác minh `_pid_trong_job(job) == []`. Được phủ bởi `r1803_job_loi_va_me_da_thoat` (`.claude/dev/launcher_test.py:15297-15305`). |"
+    },
+    {
+      "finding_id_truoc": "F-03",
+      "class_slug": "chot-handle-windows-toctou-va-loi-mo-handle",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-03` | `chot-handle-windows-toctou-va-loi-mo-handle` | P2 | **ĐÃ VÁ THẬT** | Thay `_da_thoat_windows` bằng `_song_windows(pid, khoa)` (`.claude/dev/launcher.py:815-838`): dùng `ctypes.WinDLL(\"kernel32\", use_last_error=True)` (`:820`), mở đúng **một** handle với quyền `0x101000` (`SYNCHRONIZE | QUERY_LIMITED_INFORMATION`, `:824`). Khi `OpenProcess` trả `NULL`, tách rạch ròi `ctypes.get_last_error() == 87` (`ERROR_INVALID_PARAMETER` ⇒ `False`, đã biến mất) khỏi mọi lỗi khác như `5` (`ERROR_ACCESS_DENIED` ⇒ `None`, `:826`). Trên cùng handle `h` đó, gọi `WaitForSingleObject(h, 0)` (`0` ⇒ `False`, `!= 258` ⇒ `None`) rồi gọi `_khoa_danh_tinh(pid, handle=h)` (`:833`, `:531-543` dùng lại `h` và không đóng kép ở `finally`), đóng `h` một lần ở `:836`. `_con_song_dung_khoa` (`:791-792`) uỷ quyền trực tiếp về `_song_windows` (bỏ handle thứ 2 và 3); `_con_song` (`:858`) và `_giet_windows` (`:1460`, `:1494`) fail-closed theo `is not False`, còn `_giet_rieng` (`:807`) bỏ qua khi falsy (`False` hoặc `None`, không giết nhầm tiến trình bất định). |"
+    },
+    {
+      "finding_id_truoc": "F-04",
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-04` | `ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia` | P2 | **ĐÃ VÁ THẬT** | (1) Thêm helper `_api_job()` (`.claude/dev/launcher.py:945-959`) khởi tạo `ctypes.WinDLL(\"kernel32\")` cục bộ (khi không bị mock) và khai đủ `argtypes`/`restype` 64-bit (`wintypes.HANDLE`) cho toàn bộ 8 API Win32 (`CreateJobObjectW`, `CloseHandle`, `SetInformationJobObject`, `QueryInformationJobObject`, `AssignProcessToJobObject`, `OpenProcess`, `TerminateProcess`, `TerminateJobObject`); chuyển `_khoa_danh_tinh` (`:515`), `_job_windows` (`:986`), `_nhot_job_roi_tiep_tuc` (`:1077`), `_pid_trong_job` (`:1087`), `_giet_windows` (`:1447`, `:1500`) và `lenh_run` (`:3132`) sang dùng `WinDLL` riêng có khai kiểu thay vì `ctypes.windll.kernel32` không khai kiểu. (2) `_job_windows` (`:1027-1038`) đóng `h` trong `finally` và đóng `job` trong `except`. (3) Kiểm mã trả về `TerminateJobObject` (`:1447-1448`). (4) `lenh_run` (`:3116-3139`) khởi tạo `p = job = None`, bắt `(OSError, ValueError, RuntimeError)` và dọn `job` (`KILL_ON_JOB_CLOSE`), `p.kill()`, `p.wait(timeout=5)`, `p.stderr.close()` khi lỗi sau `_phong`. *(Lưu ý phần đóng `job` sau dòng 3190 không có trong gói đầu vào được ghi ở mục giới hạn tĩnh.)* |"
+    },
+    {
+      "finding_id_truoc": "F-05",
+      "class_slug": "ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-05` | `ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia` | P3 | **ĐÃ VÁ THẬT** | (1) `r1803_windows_khong_tra_124_khi_con_hau_due` (`.claude/dev/launcher_test.py:15340-15343`) đã patch `m._api_job` bằng `Mock()` và assert `CloseHandle` được gọi đúng 1 lần với `(\"J\",)`, không còn gọi Win32 `CloseHandle(\"J\")` thật trên Windows. (2) `_r1803_song_windows` (`:15226-15241`) chuyển sang `ctypes.WinDLL(\"kernel32\", use_last_error=True)`, đặt `OpenProcess.restype = w.HANDLE`, truyền `w.HANDLE(h)` cho `WaitForSingleObject`/`CloseHandle`, dùng `WaitForSingleObject(..., 0)` + `get_last_error() == 87`, và sửa docstring `:15227` khớp với `t62:1362`. (3) `_r1803_tat_windows` (`:15244-15246`) bỏ gọi `ctypes.windll.kernel32` không khai kiểu, dùng `os.kill(pid, signal.SIGTERM)` (là `TerminateProcess` trên Windows). |"
+    }
+  ]
+}

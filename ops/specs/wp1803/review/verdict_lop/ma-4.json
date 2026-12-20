@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1803",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32",
+  "luc": "2026-12-20T09:40:02Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1803-r3-g3/ma-4.json",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "dot-bien-tin-dung-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-test-dung-pid-gia-trung-pid-chinh",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-06",
+      "class_slug": "dot-bien-tin-dung-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-06` | `dot-bien-tin-dung-gia` | P3 | **ĐÃ VÁ THẬT** | Trong `r1803_pid_da_thoat_con_handle` (`.claude/dev/launcher_test.py:15274-15284`, nhánh `if LA_WINDOWS:`), `delta.diff` đã thay chốt truthy/falsy bằng so sánh định danh chặt cho kiểu 3 trạng thái `bool \\| None`: `:15279` đổi thành `bang(khoa and m._con_song_dung_khoa(p.pid, khoa) is True, \"con dang cho stdin\")` và `:15284` đổi thành `bang(m._con_song_dung_khoa(p.pid, khoa) is False, f\"PID da thoat {code} van bao song\")`. Khi `_song_windows` trả `None` (không xác minh được), cả hai chốt đều thất bại thay vì xanh giả qua `not None == True`. Quét cả lớp trên `T`: toàn bộ nhánh mock (`:15263, :15267, :15270, :15272`) và nhánh thật (`:15279, :15284`) đều dùng `is True` / `is False` / `is None`; các chỗ gọi trong `launcher.py` đều nhất quán với hợp đồng 3 trạng thái (`_con_song:858`, `_giet_windows:1460,1494` fail-closed bằng `is not False`; `_giet_rieng:807` tránh giết nhầm khi falsy). |"
+    },
+    {
+      "finding_id_truoc": "F-07",
+      "class_slug": "ca-test-dung-pid-gia-trung-pid-chinh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-07` | `ca-test-dung-pid-gia-trung-pid-chinh` | P3 | **ĐÃ VÁ THẬT** | Trong `r1803_job_loi_va_me_da_thoat` (`.claude/dev/launcher_test.py:15292-15305`), `delta.diff` thay bộ hằng số nhỏ `100, 200, 300` bằng `me, con, chau = (os.getpid() + n for n in (1, 2, 3))` (`:15292`) và dùng đồng nhất `me`, `con`, `chau` cho `_cac_pid_cha_windows` (`:15294`), `_khoa_danh_tinh` (`:15295`), `_chup_cay(me)` (`:15298`), `_giet_qua_han(me, ...)` (`:15300`), `pids = [chau]` (`:15301`) và `_giet_cay(me, ...)` (`:15304`). Cả ba PID giả bảo đảm khác hẳn `os.getpid()`, nên `ra.pop(os.getpid(), None)` (`.claude/dev/launcher.py:723`) không bao giờ loại nhầm `con` hoặc `chau` trong container/CI có PID thấp. Quét cả lớp trên `T`: không còn ca nào trong `B..T` truyền PID hằng vào `_chup_cay` hay hàm lọc theo `os.getpid()` (giá trị `42` ở `:15263-15272` đi vào `_song_windows` có mock đầy đủ và không so `os.getpid()`; `4242` ở `:15327` chỉ đi qua mock `_job_windows`/`_tiep_tuc_tien_trinh`; các ca thật dùng `p.pid`/`sub.pid` của tiến trình con). |"
+    }
+  ]
+}

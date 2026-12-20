@@ -1,0 +1,9 @@
+{"scenario": "control", "snapshot_size": 3, "rc_derived": 124, "reason": "job: da tat ca cay"}
+{"scenario": "mid_gone_before_snapshot", "snapshot_size": 1, "rc_derived": 124, "reason": "job: da tat ca cay"}
+{"scenario": "mid_gone_after_snapshot", "snapshot_size": null, "rc_derived": 125, "reason": "job rong, anh chup khong do duoc"}
+{"scenario": "child_gone_after_snapshot", "snapshot_size": null, "rc_derived": 125, "reason": "job rong, anh chup khong do duoc"}
+{"scenario": "still_active", "snapshot_size": 3, "rc_derived": 125, "reason": "job rong NHUNG con 1 tien trinh ngoai job [319638] - KHONG khang dinh ca cay"}
+{"scenario": "unknown_state", "snapshot_size": 3, "rc_derived": 125, "reason": "job rong NHUNG con 1 tien trinh ngoai job [319638] - KHONG khang dinh ca cay"}
+{"scenario": "pending_job", "snapshot_size": 3, "rc_derived": 125, "reason": "job con 1 tien trinh"}
+{"scenario": "job_query_error", "snapshot_size": 3, "rc_derived": 125, "reason": "job: khong doc duoc danh sach pid"}
+{"scenario": "terminate_error", "snapshot_size": 3, "rc_derived": 125, "reason": "TerminateJobObject loi: TerminateJobObject tra 0"}

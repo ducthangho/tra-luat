@@ -1,0 +1,78 @@
+2026-12-20T13:34:07Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:07Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:07Z\n'}
+2026-12-20T13:34:07Z {'head': ['b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32', 'fc2fd3bab0de79119fa42ccff9d7810acb9b552d', '99d94c30a0368866418bd070d96f2932018a6e1b'], 'base': 'deda408bd3a2056063ca2eacb62d7a9d11852971', 'clean': True}
+2026-12-20T13:34:14Z {'host': 'DESKTOP-T9R33P2', 'python': 'C:\\Program Files\\Python312\\python.exe', 'script': 'adc3ae21cc3907b02ee46c670b37fde3066ddac942ad218b0f769875b63375b0', 'plan': '3 rounds of before/between/held, controlled, not acceptance'}
+2026-12-20T13:34:14Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:14Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:14Z\n'}
+short_id  : 27f83947
+run_id    : 27f83947147643e1b495473d19b6522a
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_tu99wpvi\runs\27f83947
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.09s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:18Z {'mode': 'before', 'id': '1-before', 'keys': [[10928, 'win:134422472550911788'], [10928, 'win:134422472550911788'], [10928, 'win:134422472550911788']], 'root': 10928, 'middle': 16664, 'child': 13808, 'middle_gone': True, 'in_snapshot': False, 'child_parent': 1
+2026-12-20T13:34:18Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:18Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:18Z\n'}
+short_id  : 2b0a4399
+run_id    : 2b0a43997a194eaeafeea592c79f387d
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_bx85fc_p\runs\2b0a4399
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.575s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-20T13:34:24Z {'mode': 'between', 'id': '1-between', 'keys': [[26700, 'win:134422472595715004'], [26700, 'win:134422472595715004'], [26700, 'win:134422472595715004'], [12356, None]], 'root': 26700, 'middle': 12356, 'child': 24412, 'in_snapshot': True, 'child_parent': 12356,
+2026-12-20T13:34:24Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:24Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:24Z\n'}
+short_id  : a01e8bc2
+run_id    : a01e8bc2354c4bcf9969536fb2c50c4a
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_pvoofccr\runs\a01e8bc2
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.225s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:29Z {'mode': 'held', 'id': '1-held', 'keys': [[25140, 'win:134422472658424341'], [25140, 'win:134422472658424341'], [25140, 'win:134422472658424341'], [12748, 'win:134422472659020426'], [21344, 'win:134422472659581488']], 'root': 25140, 'middle': 12748, 'child': 2
+2026-12-20T13:34:30Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:30Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:30Z\n'}
+short_id  : b2554e80
+run_id    : b2554e8052a6432c81579965ad7cefe6
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_uqb3vbk8\runs\b2554e80
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.459s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-20T13:34:35Z {'mode': 'between', 'id': '2-between', 'keys': [[22772, 'win:134422472713274390'], [22772, 'win:134422472713274390'], [22772, 'win:134422472713274390'], [26420, None]], 'root': 22772, 'middle': 26420, 'child': 12928, 'in_snapshot': True, 'child_parent': 26420,
+2026-12-20T13:34:36Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:36Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:36Z\n'}
+short_id  : 6014e9fe
+run_id    : 6014e9fec8524283a86dea4392bce798
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt__uuapszf\runs\6014e9fe
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.094s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:41Z {'mode': 'held', 'id': '2-held', 'keys': [[27844, 'win:134422472776291855'], [27844, 'win:134422472776291855'], [27844, 'win:134422472776291855'], [27956, 'win:134422472777030272'], [3356, 'win:134422472777634691']], 'root': 27844, 'middle': 27956, 'child': 33
+2026-12-20T13:34:41Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:41Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:41Z\n'}
+short_id  : aa8e639f
+run_id    : aa8e639f1383444ba372af4cdc3da84d
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_voomhsc8\runs\aa8e639f
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.521s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:47Z {'mode': 'before', 'id': '2-before', 'keys': [[25956, 'win:134422472837046770'], [25956, 'win:134422472837046770'], [25956, 'win:134422472837046770']], 'root': 25956, 'middle': 22664, 'child': 20904, 'middle_gone': True, 'in_snapshot': False, 'child_parent': 2
+2026-12-20T13:34:47Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:47Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:47Z\n'}
+short_id  : e9c71a07
+run_id    : e9c71a07198a4f569b6324b44a5c87ec
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_xyympmol\runs\e9c71a07
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.071s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:52Z {'mode': 'held', 'id': '3-held', 'keys': [[19888, 'win:134422472887759962'], [19888, 'win:134422472887759962'], [19888, 'win:134422472887759962'], [13528, 'win:134422472888595506'], [26752, 'win:134422472892867448']], 'root': 19888, 'middle': 13528, 'child': 2
+2026-12-20T13:34:52Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:52Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:52Z\n'}
+short_id  : 72ef389e
+run_id    : 72ef389e09b84f2385fdaeaa8a677569
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_jdm317nz\runs\72ef389e
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.013s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-20T13:34:57Z {'mode': 'before', 'id': '3-before', 'keys': [[14936, 'win:134422472936387314'], [14936, 'win:134422472936387314'], [14936, 'win:134422472936387314']], 'root': 14936, 'middle': 20104, 'child': 26812, 'middle_gone': True, 'in_snapshot': False, 'child_parent': 2
+2026-12-20T13:34:57Z {'lock': 'wp1803-clock-b2578ef0\t2026-12-20T13:34:07Z\t2026-12-20T15:24:57Z\twp1803 diagnostic t62 timing\t2026-12-20T13:34:57Z\n'}
+short_id  : f1da7014
+run_id    : f1da7014e4ac4fb38d794fbc18cfefd7
+so        : C:\Users\ThangHD\AppData\Local\Temp\lt_sv_o_4hp\runs\f1da7014
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.027s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-20T13:35:02Z {'mode': 'between', 'id': '3-between', 'keys': [[26384, 'win:134422472981763363'], [26384, 'win:134422472981763363'], [26384, 'win:134422472981763363'], [17272, None]], 'root': 26384, 'middle': 17272, 'child': 2660, 'in_snapshot': True, 'child_parent': 17272, 
+2026-12-20T13:35:02Z {'head': ['b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32', 'fc2fd3bab0de79119fa42ccff9d7810acb9b552d', '99d94c30a0368866418bd070d96f2932018a6e1b'], 'base': 'deda408bd3a2056063ca2eacb62d7a9d11852971', 'clean': True}
+2026-12-20T13:35:02Z {'done': True}
+2026-12-20T13:35:02Z {'lock': ''}

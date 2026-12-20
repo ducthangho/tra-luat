@@ -1,0 +1,35 @@
+"""Read-only branch contrasts on the inherited candidate. No OS process is terminated."""
+import sys,json,hashlib,os
+from pathlib import Path
+from unittest.mock import Mock, patch
+from contextlib import ExitStack
+p=Path('g3/.claude/dev/launcher.py').resolve()
+assert hashlib.sha256(p.read_bytes()).hexdigest()=='a53a905ecb0fc5ff8c7071211dde4cd057808ddf05938bafbd80032a5e1f9c6f'
+sys.path.insert(0,str(p.parent))
+import launcher as m
+root,mid,child=[os.getpid()+i for i in (1,2,3)]
+job=object()
+for scenario in ('control','mid_gone_before_snapshot','mid_gone_after_snapshot','child_gone_after_snapshot','still_active','unknown_state','pending_job','job_query_error','terminate_error'):
+    api=Mock()
+    api.TerminateJobObject.return_value=int(scenario!='terminate_error')
+    def key(q):
+        if scenario in ('mid_gone_before_snapshot','mid_gone_after_snapshot') and q==mid:return None
+        if scenario=='child_gone_after_snapshot' and q==child:return None
+        return f'win:{q}'
+    parents={root:0,mid:root,child:mid}
+    if scenario=='mid_gone_before_snapshot':del parents[mid]
+    def live(q,k):
+        if q==child:return {'still_active':True,'unknown_state':None}.get(scenario,False)
+        return False
+    members={'pending_job':[child],'job_query_error':None}.get(scenario,[])
+    with ExitStack() as es:
+        es.enter_context(patch.object(m.platform,'system',return_value='Windows'))
+        for name,fn in [('_api_job',lambda:api),('_cac_pid_cha_windows',lambda:parents),('_khoa_danh_tinh',key),('_pid_trong_job',lambda j:members),('_con_song_dung_khoa',live),('_con_song',lambda *a:False),('_giet_rieng',Mock())]:
+            es.enter_context(patch.object(m,name,fn))
+        es.enter_context(patch.object(m.subprocess,'run',side_effect=AssertionError('unexpected subprocess')))
+        es.enter_context(patch.object(m.os,'kill',side_effect=AssertionError('unexpected signal')))
+        size=m._chup_cay(root)
+        k=m._giet_qua_han(root,key(root),job)
+        rc=m.MA_QUA_HAN if k.tron_ven else m.MA_GIET_HUT
+        print(json.dumps(dict(scenario=scenario,snapshot_size=None if size is None else len(size),rc_derived=rc,reason=k.mo_ta)))
+        assert rc==(124 if scenario in ('control','mid_gone_before_snapshot') else 125)

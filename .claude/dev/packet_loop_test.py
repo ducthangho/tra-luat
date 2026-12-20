@@ -9659,10 +9659,10 @@ def _k4v_doc_mot_lan(c):
         raise ChotB4("cong_c_k4v_doc_mot_lan", f"rc={rc} (đòi 0), số lần đọc kq.json={len(dem)} (đòi 1); ra={_txt(e)[-400:]!r}")
 
 def _k4v_human(red=False, **kv):
-    """Đường người hợp lệ của r1187 cộng tệp kết quả; `red` làm audit sai head."""
-    import yaml
+    """Đường người hợp lệ của r1187 cộng tệp kết quả; `red` làm audit sai head. `yaml` nạp lười: ca dựng lúc import, job gom không có PyYAML."""
+    y = lambda: __import__("yaml")  # noqa: E731
     return _K4V(nen=lambda x, w, h: (_cli1187(x, w, h), h and red and x["audit"].update(
-        body=yaml.safe_dump({**yaml.safe_load(x["audit"]["body"]), "reviewed_sha": "0" * 40}))), **kv)
+        body=y().safe_dump({**y().safe_load(x["audit"]["body"]), "reviewed_sha": "0" * 40}))), **kv)
 
 
 _K4V_C6 = json.dumps({"conversation_id": "1", "status": "ok", "response": "ok\nKET_LUAN: approve"}) + "\n"   # dạng stdout `agy` ca #1774

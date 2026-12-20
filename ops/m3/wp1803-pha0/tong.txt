@@ -1,0 +1,11 @@
+r1252-H-15.jsonl n 20 qua 20 ghi_truoc_han 20 qua_ca==ghi_truoc_han 20 tre_ghi(s) min/med/max (4.56, 5.23, 6.31) snapshot {'ghi_workspace': 20} trang_thai {'qua_han'}
+r1252-H-4.jsonl n 20 qua 1 ghi_truoc_han 0 qua_ca==ghi_truoc_han 19 tre_ghi(s) min/med/max (5.53, 5.53, 5.53) snapshot {'sach': 17, 'khong_do_duoc': 2, 'ghi_workspace': 1} trang_thai {'qua_han', 'hong'}
+r1252-H-8.jsonl n 20 qua 20 ghi_truoc_han 20 qua_ca==ghi_truoc_han 20 tre_ghi(s) min/med/max (4.56, 5.13, 6.42) snapshot {'ghi_workspace': 20} trang_thai {'qua_han'}
+r927-F.jsonl 1 he_thong [('khong_cfg', 0, True)]
+r927-F.jsonl 2 he_thong [('khong_cfg', 0, True)]
+r927-F.jsonl 3 he_thong [('khong_cfg', 0, True)]
+r927-H.jsonl 1 venv [('khong_cfg', 106, False), ('chep_cfg_venv', 0, True)]
+r927-H.jsonl 2 venv [('khong_cfg', 106, False), ('chep_cfg_venv', 0, True)]
+r927-H.jsonl 3 venv [('khong_cfg', 106, False), ('chep_cfg_venv', 0, True)]
+t62-F.jsonl n 20 rc {124: 20} chau_song_5s(doc_lap) 0 con_song_that_5s 0 lech_hai_phep 80 rc124_ma_chau_song 0 ly_do {'qua han: job: da tat ca cay'}
+t62-H.jsonl n 20 rc {124: 20} chau_song_5s(doc_lap) 19 con_song_that_5s 19 lech_hai_phep 4 rc124_ma_chau_song 19 ly_do {'qua han: job: da tat ca cay'}

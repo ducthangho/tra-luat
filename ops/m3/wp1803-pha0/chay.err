@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\p0\p0_chay.py", line 110, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\tl-win\session_015GtxrYExCsKSeTKZXdryuH\p0\p0_chay.py", line 43, in main
+    return p.wait()
+           ^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1590, in _wait
+    result = _winapi.WaitForSingleObject(self._handle,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

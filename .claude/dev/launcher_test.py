@@ -130,7 +130,16 @@ def tao_worktree(goc: Path) -> Path:
     return wt
 
 
-def _bin_python_gia(dich: Path) -> Path:
+def _cfg_venv_windows(goc: Path) -> Path | None:
+    """wp1803 (r927): `pyvenv.cfg` của venv chứa trình thông dịch `goc` theo luật dò của Windows — cạnh tệp
+    thực thi (`<venv>/Scripts/python.exe` thì là `<venv>/Scripts/`) hoặc thư mục cha của nó. None = không phải venv."""
+    for thu_muc in (goc.parent, goc.parent.parent):
+        if (cfg := thu_muc / "pyvenv.cfg").is_file():
+            return cfg
+    return None
+
+
+def _bin_python_gia(dich: Path, py: str | None = None, windows: bool = LA_WINDOWS) -> Path:
     """Dựng một CLI giả bằng cách đặt bản thông dịch Python dưới tên khác (`codex`, `claude`).
 
     Đo 07-11-2026 (container Claude Code web): Python ở đó là bản đóng gói RỜI, biên dịch với
@@ -141,17 +150,25 @@ def _bin_python_gia(dich: Path) -> Path:
     Lỗi của FIXTURE (giả định "link trình thông dịch đi đâu cũng chạy"), không phải của launcher.
 
     Chữa bằng đúng cơ chế venv: `pyvenv.cfg` cạnh bản sao, `home` trỏ thư mục của bản thật.
-    Chỉ trên POSIX — lane Windows đang xanh với cách cũ, không có bằng chứng nào đòi đổi nó.
+
+    Windows (wp1803, pha 0 đo `r927-H`): `python.exe` của venv là trình chuyển tiếp, bản sao không có
+    `pyvenv.cfg` bên cạnh thì chết rc 106 "No pyvenv.cfg file" (3/3); chép cfg của venv gốc ⇒ rc 0 (3/3).
+    Python hệ thống không có cfg nào để chép, giữ cách cũ. `py`/`windows` chỉ để ca r1803 đo nhánh này
+    trên mọi nền; mặc định là trình thông dịch đang chạy và nền thật.
     """
-    goc = Path(PY).resolve()
+    goc = Path(py or PY).resolve()
     try:
         os.link(goc, dich)
     except OSError:
         shutil.copy2(goc, dich)
-    if not LA_WINDOWS:
+    noi_dung = None
+    if not windows:
         dich.chmod(0o755)
-        cfg = dich.parent / "pyvenv.cfg"
         noi_dung = f"home = {goc.parent}\ninclude-system-site-packages = true\n"
+    elif (nguon := _cfg_venv_windows(goc)) is not None:
+        noi_dung = nguon.read_text(encoding="utf-8")
+    if noi_dung is not None:
+        cfg = dich.parent / "pyvenv.cfg"
         if cfg.exists() and cfg.read_text(encoding="utf-8") != noi_dung:
             raise AssertionError(f"pyvenv.cfg khac da co o {cfg}: hai CLI gia cung thu muc, khac goc")
         cfg.write_text(noi_dung, encoding="utf-8")
@@ -15170,6 +15187,169 @@ def r927_lenh_run_ghi_effort_va_sandbox_vao_run_json():
             return "phan sandbox can /proc cua Linux (effort va KHONG_DO_DUOC ngoai Linux da do o tren)"
 
 
+@ca
+def r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows():
+    """wp1803 (r927): trên Windows, CLI giả dựng từ Python venv phải mang `pyvenv.cfg` của venv gốc.
+
+    Đo nhánh Windows của fixture trên MỌI nền bằng một venv dựng tay (bố cục `Scripts/python.exe` +
+    `pyvenv.cfg` ở thư mục cha); trên Windows thật với `PY` trong venv thì chạy luôn bản sao `--version`."""
+    with San() as s:
+        v = s / "venv"
+        (v / "Scripts").mkdir(parents=True)
+        (v / "Scripts" / "python.exe").write_bytes(b"MZ")
+        noi_dung = "home = C:\\Python312\ninclude-system-site-packages = false\nversion = 3.12.0\n"
+        (v / "pyvenv.cfg").write_text(noi_dung, encoding="utf-8")
+        ra = s / "ra"
+        ra.mkdir()
+        _bin_python_gia(ra / "codex.exe", py=str(v / "Scripts" / "python.exe"), windows=True)
+        cfg = ra / "pyvenv.cfg"
+        bang(cfg.is_file() and cfg.read_text(encoding="utf-8") == noi_dung,
+             f"ban sao tu venv thieu pyvenv.cfg cua venv goc: {cfg.read_text(encoding='utf-8') if cfg.is_file() else None!r}")
+        he = s / "he"
+        he.mkdir()
+        (he / "python.exe").write_bytes(b"MZ")
+        ra2 = s / "ra2"
+        ra2.mkdir()
+        _bin_python_gia(ra2 / "codex.exe", py=str(he / "python.exe"), windows=True)
+        bang(not (ra2 / "pyvenv.cfg").exists(), "Python he thong (khong venv) ma van ghi pyvenv.cfg tren Windows")
+        if LA_WINDOWS and _cfg_venv_windows(Path(PY).resolve()) is not None:
+            cli = _bin_python_gia(s / "codex.exe")
+            r = subprocess.run([str(cli), "--version"], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+            bang(r.returncode == 0, f"CLI gia tu Python venv khong chay: rc={r.returncode} {r.stderr[-300:]}")
+
+
+def _r1803_song_windows(pid: int) -> bool:
+    """Windows: còn sống theo GetExitCodeProcess (259 = STILL_ACTIVE). KHÔNG dùng `os.kill(pid, 0)` — trên
+    Windows lệnh ấy là TerminateProcess. Không mở được handle = đã chết (pid không còn)."""
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    h = k32.OpenProcess(0x1000, False, int(pid))   # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    try:
+        ma = ctypes.c_ulong()
+        return bool(k32.GetExitCodeProcess(h, ctypes.byref(ma))) and ma.value == 259
+    finally:
+        k32.CloseHandle(h)
+
+
+def _r1803_tat_windows(pid: int) -> None:
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    h = k32.OpenProcess(0x0001, False, int(pid))   # PROCESS_TERMINATE
+    if h:
+        k32.TerminateProcess(h, 1)
+        k32.CloseHandle(h)
+
+
+@ca
+def r1803_windows_khong_tra_124_khi_con_hau_due():
+    """wp1803 t62 nhánh (a): Windows KHÔNG được trả 124 / `giet_tron_ven: true` khi hậu duệ còn sống.
+
+    Pha 0 (`t62-H`): dưới Python venv, launcher trả 124 trong khi cháu mồ côi sống 19/20 lần — con được gán
+    Job Object SAU khi đã chạy, trình chuyển tiếp của venv kịp sinh trình thông dịch thật ngoài job.
+    Ca neo ba điều, (1)–(3) đo được trên mọi nền bằng điểm tiêm:
+      (1) con sinh TREO (`CREATE_SUSPENDED`) trên Windows;
+      (2) gán job TRƯỚC khi cho con chạy; không cho chạy được thì giết con và báo lỗi;
+      (3) job rỗng mà tiến trình trong ảnh chụp còn sống ⇒ `tron_ven` False (125), và nó bị giết;
+      (4) chỉ Windows: cây me → giua → chau dưới một venv dựng trong ca, hạn chót ⇒ 124 VÀ cháu đã chết."""
+    m = _tai_launcher_thu()
+    bang(m._co_sinh_con_windows() & 0x4, f"con khong sinh TREO tren Windows: co={m._co_sinh_con_windows():#x}")
+    he_goc = m.platform.system
+    vet = []
+
+    class _P:
+        pid = 4242
+
+        def kill(self):
+            vet.append("kill")
+    cu = (m._job_windows, m._tiep_tuc_tien_trinh)
+    try:
+        m.platform.system = lambda: "Windows"
+        m._job_windows = lambda pid: (vet.append(("job", pid)), "J")[1]
+        m._tiep_tuc_tien_trinh = lambda _p: (vet.append("tiep"), True)[1]
+        job = m._nhot_job_roi_tiep_tuc(_P())
+        bang(job == "J" and vet == [("job", 4242), "tiep"], f"phai gan job TRUOC khi cho con chay: {vet} job={job!r}")
+        vet.clear()
+        m._tiep_tuc_tien_trinh = lambda _p: (vet.append("tiep"), False)[1]
+        try:
+            m._nhot_job_roi_tiep_tuc(_P())
+        except OSError:
+            pass
+        else:
+            bang(False, "khong cho con chay duoc ma khong bao loi")
+        bang(vet == [("job", 4242), "tiep", "kill"], f"con treo khong chay duoc thi phai bi giet: {vet}")
+    finally:
+        m.platform.system = he_goc
+        m._job_windows, m._tiep_tuc_tien_trinh = cu
+    if not LA_WINDOWS:
+        import ctypes
+        sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
+        cu_dll = getattr(ctypes, "windll", None)
+        cu_job = m._pid_trong_job
+        try:
+            for _ in range(100):
+                if (khoa := m._khoa_danh_tinh(sub.pid)) is not None:
+                    break
+                time.sleep(0.05)
+            bang(khoa is not None, "thi nghiem hong: khong lay duoc khoa danh tinh cua tien trinh ngoai job")
+            fake = type("Windll", (), {})()
+            fake.kernel32 = type("K32", (), {"TerminateJobObject": lambda self, *_a: 1})()
+            ctypes.windll = fake
+            m._pid_trong_job = lambda _j: []
+            kg = m._giet_windows(sub.pid, khoa, {sub.pid: khoa}, job=object())
+            bang(not kg.tron_ven, f"job rong ma tien trinh ngoai job con song van bao tron ven: {kg.mo_ta}")
+            try:
+                sub.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                bang(False, "tien trinh ngoai job khong bi giet")
+            kg = m._giet_windows(sub.pid, khoa, {}, job=object())
+            bang(kg.tron_ven, f"job rong, anh chup khong con ai ma khong tron ven: {kg.mo_ta}")
+        finally:
+            m._pid_trong_job = cu_job
+            if cu_dll is None:
+                with contextlib.suppress(AttributeError):
+                    del ctypes.windll
+            else:
+                ctypes.windll = cu_dll
+            if sub.poll() is None:
+                sub.kill()
+                sub.wait()
+        return None
+    with San() as s:
+        v = s / "venv"
+        p = subprocess.run([PY, "-m", "venv", "--without-pip", str(v)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300)
+        bang(p.returncode == 0, f"thi nghiem hong: khong dung duoc venv: {p.stderr[-300:]}")
+        py_v = v / "Scripts" / "python.exe"
+        repo = tao_repo(s)
+        dau = s / "chau-pid.txt"
+        (s / "chau.py").write_text("import os, sys, time\nopen(sys.argv[1], 'w').write(str(os.getpid()))\n"
+                                   "time.sleep(60)\n", encoding="utf-8")
+        (s / "giua.py").write_text("import subprocess, sys\nsubprocess.Popen([sys.executable, sys.argv[1], sys.argv[2]])\n",
+                                   encoding="utf-8")
+        (s / "me.py").write_text("import subprocess, sys, time\n"
+                                 "subprocess.Popen([sys.executable, sys.argv[1], sys.argv[2], sys.argv[3]]).wait()\n"
+                                 "time.sleep(60)\n", encoding="utf-8")
+        r = chay("run", "--workspace", str(repo), "--run-root", str(s / "runs"), "--deadline-utc", mai_sau(15),
+                 "--", str(py_v), str(s / "me.py"), str(s / "giua.py"), str(s / "chau.py"), str(dau))
+        bang(dau.exists(), f"thi nghiem hong: chau chua kip ghi pid truoc han (rc={r.returncode})")
+        chau = int(dau.read_text().strip())
+        try:
+            song = True
+            for _ in range(20):    # TerminateJobObject đã xong trước khi launcher trả; chờ có hạn 2 s cho chắc
+                if not (song := _r1803_song_windows(chau)):
+                    break
+                time.sleep(0.1)
+            bang(not (song and r.returncode == MA_QUA_HAN), f"chau {chau} con song ma tra 124 (phai 125)")
+            bang(not song, f"chau {chau} nam ngoai job: con song sau han chot (rc={r.returncode})")
+            bang(r.returncode == MA_QUA_HAN, f"da giet het cay ma tra {r.returncode} (phai {MA_QUA_HAN})")
+        finally:
+            if _r1803_song_windows(chau):
+                _r1803_tat_windows(chau)
+
+
 # ------------------------------------------- #1252: run --chup-workspace (spec launcher-readonly-ignored-r1)
 
 def _r1252_kho(s: Path) -> Path:
@@ -15368,11 +15548,39 @@ def r1252_tat_co_giu_nguyen():
 
 @ca
 def r1252_trang_thai_khac_khong_bi_de():
-    """A8: quá hạn mà có ghi ⇒ vẫn `qua_han` (rc 124/125), và vẫn có `snapshot_ket_qua`."""
+    """A8: quá hạn mà có ghi ⇒ vẫn `qua_han` (rc 124/125), và vẫn có `snapshot_ket_qua`.
+
+    wp1803 (pha 0 `r1252-H-4`): bản cũ đặt hạn 4 s qua CLI; trên Windows khởi động launcher + con đã ăn hết hạn
+    trước khi con kịp ghi (trễ ghi 4,56–6,42 s) ⇒ `sach`, 17/20 đỏ. Nay chạy `lenh_run` TRONG tiến trình và bọc
+    `_phong` để lần `wait` ĐẦU của launcher chỉ bắt đầu SAU khi con đã ghi — quá hạn luôn rơi vào sau lần ghi,
+    không còn phụ thuộc thời gian khởi động. Hạn 8 s (< 30 s con ngủ) chỉ còn chặn khâu trước khi sinh con."""
+    m = _tai_launcher_thu()
     with San() as s:
         repo = _r1252_kho(s)
-        rc, so, _ = _r1252_run(repo, s / "runs", "import time;open('.tl_state/x','w').write('1');time.sleep(30)",
-                               "--deadline-utc", mai_sau(4))
+        tep = repo / ".tl_state" / "x"
+        phong_goc, da_cho = m._phong, []
+
+        def phong_cho_ghi(*a, **k):
+            p = phong_goc(*a, **k)
+            wait_goc = p.wait
+
+            def wait(timeout=None):
+                if not da_cho:
+                    da_cho.append(tep.exists())
+                    moc = time.monotonic() + 25
+                    while not tep.exists() and p.poll() is None and time.monotonic() < moc:
+                        time.sleep(0.05)
+                    da_cho.append(tep.exists())
+                return wait_goc(timeout=timeout)
+            p.wait = wait
+            return p
+        m._phong = phong_cho_ghi
+        try:
+            rc, so, _ = _r1252_run(repo, s / "runs", "import time;open('.tl_state/x','w').write('1');time.sleep(30)",
+                                   "--deadline-utc", mai_sau(8), m=m)
+        finally:
+            m._phong = phong_goc
+        bang(da_cho[-1:] == [True], f"thi nghiem hong: con chua ghi .tl_state/x truoc lan wait dau ({da_cho})")
         bang(so["trang_thai"] == "qua_han" and rc in (124, 125),
              f"qua han khong duoc bi de: rc={rc} {so.get('trang_thai')}")
         bang(so.get("snapshot_ket_qua") in ("ghi_workspace", "khong_do_duoc"),
@@ -17121,6 +17329,13 @@ def r1695_chup_workspace():
 
 
 DOT_BIEN = [
+    # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
+    ("r1803_bo_gan_job", ('    job = _job_windows(p.pid)\n', '    job = None\n'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due", "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"]),
+    ("r1803_tra_124_khi_con_hau_due", ('                if ngoai:\n', '                if False:\n'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due"]),
+    ("r1803_bo_treo", ('CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO', 'CREATE_NEW_PROCESS_GROUP", 0x00000200)'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due"]),
     # #1695 (đặc tả K4-VERDICT-CO-BAM r4 §8 B1–B6): mỗi đột biến một chốt.
     ("r1695_thay_mot_lan", ('lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]',
                             'lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"], 1) for x in lenh_con]'), ["r1695_thay_moi_vi_tri"]),
@@ -19652,6 +19867,10 @@ DOT_BIEN_HOOK = [
 
 
 DOT_BIEN_HARNESS = [
+    # wp1803 r927: gỡ bản vá fixture (không chép cfg của venv trên Windows). r927 đỏ `spawn=DO` chỉ đo được trên Windows
+    # dưới Python venv (Dispatcher đo tay); ở đây giết ca r1803 đo nhánh Windows của fixture trên mọi nền.
+    ('r1803_go_cfg_venv_windows', ('    elif (nguon := _cfg_venv_windows(goc)) is not None:\n', '    elif (nguon := None) is not None:\n'),
+     ['r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows']),
     # wp387: fixture KHÔNG được có đường gửi tín hiệu (lời gọi rơi vào hàm giả, ca chết ở vế nhật ký); teardown không được nuốt lỗi.
     ('r387_fixture_gui_tin_hieu_theo_pid_chau', ('            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n',
       '            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n            os.kill(pid_chau, signal.SIGTERM)\n'),

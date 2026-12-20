@@ -926,10 +926,13 @@ def _job_windows(pid: int):
     Job Object là cơ chế DUY NHẤT trên Windows giữ được cả hậu duệ mồ côi: tiến
     trình con sinh ra đã ở trong job của cha, và ở lại đó kể cả khi cha chết.
 
-    KHE HỞ, nói thẳng: `Popen` không cho gán job lúc tạo (không có CREATE_SUSPENDED),
-    nên có một khoảng rất ngắn giữa lúc sinh con và lúc gán. Con nào sinh cháu
-    trong khoảng đó thì cháu nằm ngoài job. Hẹp hơn hẳn khe cũ, nhưng không phải
-    không có.
+    KHE HỞ CŨ (wp1803, đã đóng theo cấu trúc): gán SAU `Popen` để hở một khoảng giữa
+    lúc sinh con và lúc gán; con nào sinh cháu trong khoảng đó thì cháu nằm ngoài job.
+    Pha 0 wp1803 đo được khe ấy không "rất ngắn": dưới Python venv trên Windows,
+    `python.exe` của venv là trình chuyển tiếp sinh trình thông dịch thật ngay, và
+    19/20 lần cháu mồ côi sống sót trong khi launcher trả 124. Nay `lenh_run` sinh
+    con TREO (`_co_sinh_con_windows`), gán job, rồi mới cho chạy
+    (`_nhot_job_roi_tiep_tuc`): con chưa chạy lệnh nào trước khi vào job.
     """
     if platform.system() != "Windows":
         return None
@@ -985,6 +988,48 @@ def _job_windows(pid: int):
         return job
     except (OSError, AttributeError, ValueError):
         return None
+
+
+_TAO_TREO = 0x00000004   # CREATE_SUSPENDED (winbase.h); `subprocess` chỉ có hằng này từ 3.12+ trên Windows
+
+
+def _co_sinh_con_windows() -> int:
+    """wp1803: cờ tạo tiến trình con của `lenh_run` trên Windows — nhóm riêng VÀ treo.
+
+    Treo để `_nhot_job_roi_tiep_tuc` gán Job Object TRƯỚC lệnh đầu tiên của con."""
+    return getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO
+
+
+def _tiep_tuc_tien_trinh(p) -> bool:
+    """Cho tiến trình con đang treo chạy tiếp. `True` chỉ khi NtResumeProcess báo STATUS_SUCCESS.
+
+    `Popen` đóng handle luồng chính ngay sau khi tạo nên không gọi được `ResumeThread`;
+    `NtResumeProcess` nhận handle tiến trình mà `Popen` còn giữ."""
+    import ctypes
+    return ctypes.windll.ntdll.NtResumeProcess(ctypes.c_void_p(int(p._handle))) == 0
+
+
+def _nhot_job_roi_tiep_tuc(p):
+    """wp1803 (t62 nhánh a): con sinh TREO ⇒ gán job ⇒ cho chạy. Trả handle job hoặc None.
+
+    POSIX: trả None, không đụng `p`. Windows: gán job hỏng thì vẫn cho chạy (như cũ, `job_windows: false`);
+    KHÔNG cho chạy được thì giết con và ném `OSError` — một con treo vĩnh viễn không được tính là "đang chạy"."""
+    if platform.system() != "Windows":
+        return None
+    job = _job_windows(p.pid)
+    try:
+        ok = _tiep_tuc_tien_trinh(p)
+    except (OSError, AttributeError, ValueError, TypeError):
+        ok = False
+    if not ok:
+        with contextlib.suppress(OSError):
+            p.kill()
+        if job is not None:
+            with contextlib.suppress(OSError, AttributeError, ValueError):
+                import ctypes
+                ctypes.windll.kernel32.CloseHandle(job)
+        raise OSError("khong cho tien trinh con chay tiep duoc sau khi gan job")
+    return job
 
 
 def _pid_trong_job(job) -> list[int] | None:
@@ -1360,6 +1405,14 @@ def _giet_windows(pid: int, khoa: str | None = None,
             time.sleep(0.3)
             con_job = _pid_trong_job(job)
             if con_job == []:
+                # wp1803: job rỗng chỉ chứng minh cho tiến trình TRONG job. Pid nào của ảnh chụp
+                # (chụp trước khi giết) còn sống lúc này thì nằm NGOÀI job — hậu duệ của nó
+                # không chứng minh được, nên giết nó nhưng KHÔNG trả trọn vẹn (⇒ 125).
+                ngoai = [q for q, k in (anh or {}).items() if _con_song_dung_khoa(q, k)]
+                if ngoai:
+                    _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
+                    return KetGiet(True, False, f"job rong NHUNG con {len(ngoai)} tien trinh ngoai job "
+                                                f"{sorted(ngoai)[:5]} - KHONG khang dinh ca cay")
                 return KetGiet(True, True, "job: da tat ca cay")
             if con_job:
                 buoc.append(f"job con {len(con_job)} tien trinh")
@@ -2955,7 +3008,7 @@ def lenh_run(a) -> int:
             ban_ghi["model_phuc_vu_rust_log_ke_thua_bi_ghi_de"] = True
         them["env"] = env
     if platform.system() == "Windows":
-        them["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        them["creationflags"] = _co_sinh_con_windows()   # wp1803: TREO, xem `_nhot_job_roi_tiep_tuc`
     else:
         # nhóm tiến trình riêng: điều kiện CẦN để giết được cả con cháu sau này
         them["start_new_session"] = True
@@ -3004,6 +3057,9 @@ def lenh_run(a) -> int:
         p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
                              stdout=f_out, stderr=subprocess.PIPE if do_model else f_err,
                              stdin=subprocess.DEVNULL, **them)
+        # Nhot con vao Job Object TRUOC khi no chay lenh dau tien: chi job giu duoc hau due
+        # mo coi tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
+        job = _nhot_job_roi_tiep_tuc(p)
         if do_model:
             bo_loc = _BoLocStderr(p.stderr, f_err)
             bo_loc.bat_dau()
@@ -3031,9 +3087,6 @@ def lenh_run(a) -> int:
         ban_ghi["void_reason_requested"] = requested_void
     ban_ghi["failure_class"] = "unknown"
 
-    # Nhot con vao Job Object NGAY sau khi sinh: chi co no giu duoc hau due mo coi
-    # tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
-    job = _job_windows(p.pid)
     khoa = _khoa_danh_tinh(p.pid)
     ban_ghi.update(pid=p.pid, khoa_danh_tinh=khoa)
     if platform.system() == "Windows":

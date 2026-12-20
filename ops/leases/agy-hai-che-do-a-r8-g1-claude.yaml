@@ -51,7 +51,7 @@ heartbeat_at: '2026-12-20T00:49:49Z'
 lease_until: '2026-12-20T08:49:49Z'
 lease_expires_at_utc: '2026-12-20T08:49:49Z'
 max_lease_hours: 8
-review_calls_limit: 10
+review_calls_limit: 11
 review_calls_used_truoc: 0
 inference_calls_limit: 0
 nang_tran_review:
@@ -79,3 +79,8 @@ nang_tran_kich_thuoc_2:
   can_cu: ban va Windows + P2 luot 8 day diff len 907-911 dong (do git diff --shortstat a47f405 -- .claude docs); sau rut gon docstring con 892
   tran_cu: 6 tep / 900 dong them
   tran_moi: 6 tep / 1000 dong them
+nang_tran_review_4:
+  ai_nang: chu kho (tra loi "Raise cap to 11" trong phien session_015Gtxrcf3umP9p6Gtbm8ooN, 2026-12-20T03:57:38Z)
+  can_cu: luot 10 bi SIGTERM truoc khi co verdict (prompt chua chuoi agy_gia.py nen pkill cua reviewer khop chinh tien trinh agy)
+  tran_cu: review_calls_limit 10
+  tran_moi: review_calls_limit 11

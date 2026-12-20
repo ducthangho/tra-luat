@@ -34,7 +34,9 @@ a = sys.argv[1:]
 kieu = "models" if a[:1] == ["models"] else ("usage" if "/usage" in a else "run")
 with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
     f.write(json.dumps({"kieu": kieu, "argv": a, "env": {k: os.environ.get(k) for k in
-        ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")}}) + "\n")
+        ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")},
+        "khoa_thuong": sorted(k for k in os.environ if k != k.upper() and k.upper() in
+                              ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY"))}) + "\n")
 if kieu == "models":
     sys.stdout.write(os.environ.get("FAKE_MODELS_OUT", ""))
     sys.exit(int(os.environ.get("FAKE_MODELS_RC", "0")))
@@ -63,13 +65,13 @@ sys.exit(subprocess.run(a[i + 1:], env=env).returncode)
 MODELS_OUT = "gemini-4-neon-high\tGemini Neon (High)\nclaude-sonnet-x\tClaude Sonnet (Thinking)\n"
 
 
-def usage_json(gem=0.5, gem5h=1.0, claude=0.65, bo_groups=False):
+def usage_json(gem=0.5, gem5h=1.0, claude=0.65, bo_groups=False, groups_dict=False):
     g = [{"name": "Gemini Models", "description": "Models within this group: Gemini Neon, Gemini Carbon",
           "buckets": [{"id": "gemini-weekly", "remaining_fraction": gem},
                       {"id": "gemini-5h", "remaining_fraction": gem5h}]},
          {"name": "Claude and GPT models", "description": "Models within this group: Claude Sonnet, GPT-OSS",
           "buckets": [{"id": "cg-weekly", "remaining_fraction": claude}]}]
-    data = {} if bo_groups else {"groups": g}
+    data = {} if bo_groups else {"groups": {"x": g} if groups_dict else g}
     return json.dumps({"status": "SUCCESS", "num_turns": 0, "command": {"name": "usage", "data": data}})
 
 
@@ -162,7 +164,7 @@ def ragy_thu_tu_uu_tien(b):
 
 def ragy_tep_hong_rc2(b):
     t = "ragy_tep_hong_rc2"
-    for noi_dung in ("{khong json", '{"thu_tu": "sub,sub"}', '{"thu_tu": "x"}'):
+    for noi_dung in ("{khong json", "[]", '{"thu_tu": "sub,sub"}', '{"thu_tu": "x"}'):
         b.tep_agy.write_text(noi_dung, encoding="utf-8")
         rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(TL_GEMINI_API_KEY=SEN_TL))
         bang(t, rc == 2 and nk == [], f"{noi_dung!r}: rc={rc} log={nk} err={err}")
@@ -212,7 +214,7 @@ def ragy_chon_nhom(b):
 
 def ragy_usage_hong_van_sub(b):
     t = "ragy_usage_hong_van_sub"
-    for u in ("rc2", "notjson", b.usage(bo_groups=True)):
+    for u in ("rc2", "notjson", b.usage(bo_groups=True), b.usage(groups_dict=True)):
         rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=u, TL_GEMINI_API_KEY=SEN_TL))
         bang(t, rc == 0 and "duong=sub" in err and "han_muc=KHONG_DO_DUOC" in err, f"{u}: {err}")
 
@@ -229,8 +231,11 @@ def ragy_loi_sau_khi_chay_dung(b):
 def ragy_env_khoa(b):
     t = "ragy_env_khoa"
     e = dict(TL_GEMINI_API_KEY=SEN_TL, GEMINI_API_KEY=SEN_GEM, GOOGLE_API_KEY=SEN_GOO)
+    if os.name != "nt":   # Windows tự gộp hoa thường; trên POSIX dựng biến chữ thường để đo bộ lọc
+        e["gemini_api_key"] = SEN_GEM
     _, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), **e))
     for x in nk:   # models, usage, run của đường sub
+        bang(t, x["khoa_thuong"] == [], f"bien khoa chu thuong lot sang sub: {x['khoa_thuong']}")
         bang(t, x["env"]["GEMINI_API_KEY"] is None and x["env"]["GOOGLE_API_KEY"] is None
              and x["env"]["TL_GEMINI_API_KEY"] is None and x["env"]["TL_CANH_THUONG"] == "thuong", f"sub: {x}")
     _, _, _, nk, _ = b.chay(["exec", "--thu-tu", "api", "--", "-p", "x"], b.env(**e))
@@ -323,8 +328,10 @@ DB = [
      "ragy_loi_sau_khi_chay_dung"),
     ("N9_bo_mot_ten_go", 'KHOA_GO = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
      'KHOA_GO = ("GEMINI_API_KEY", "TL_GEMINI_API_KEY")', "ragy_env_khoa"),
-    ("N9_chi_go_o_sub", "env = {k: v for k, v in goc.items() if k not in KHOA_GO}",
-     'env = {k: v for k, v in goc.items() if duong == "api" or k not in KHOA_GO}', "ragy_env_khoa"),
+    ("R2_loc_phan_biet_hoa_thuong", "if k.upper() not in KHOA_GO", "if k not in KHOA_GO", "ragy_env_khoa"),
+    ("R2_tep_khong_phai_object", "    if not isinstance(d, dict):\n", "    if False:\n", "ragy_tep_hong_rc2"),
+    ("N9_chi_go_o_sub", "if k.upper() not in KHOA_GO}",
+     'if duong == "api" or k.upper() not in KHOA_GO}', "ragy_env_khoa"),
     ("N10_in_env", "        sys.stderr.flush()\n",
      '        print(f"agy_route: env {env}", file=sys.stderr)\n        sys.stderr.flush()\n', "ragy_khong_in_khoa"),
     ("N10_bo_dong_trang_thai",

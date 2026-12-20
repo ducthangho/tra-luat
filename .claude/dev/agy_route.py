@@ -146,7 +146,7 @@ def xoa_thu_tu(env):
 
 def dung_env(goc, duong):
     """D6: gỡ cả ba biến khoá; `api` đặt lại đúng MỘT biến GEMINI_API_KEY từ TL_GEMINI_API_KEY của cha."""
-    env = {k: v for k, v in goc.items() if k not in KHOA_GO}
+    env = {k: v for k, v in goc.items() if k.upper() not in KHOA_GO}   # Windows: tên biến không phân biệt hoa thường
     if duong == "api" and (goc.get("TL_GEMINI_API_KEY") or "").strip():
         env["GEMINI_API_KEY"] = goc["TL_GEMINI_API_KEY"]
     return env
@@ -209,8 +209,6 @@ def kiem_sub(agy, env_cha, model):
         if rc != 0:
             raise ValueError(f"rc={rc}")
         groups = json.loads(ra)["command"]["data"]["groups"]
-        if not isinstance(groups, list):
-            raise ValueError("groups khong phai list")
         nhom, cach = chon_nhom(groups, models_ra, model)
         if nhom is None:
             raise ValueError(cach)

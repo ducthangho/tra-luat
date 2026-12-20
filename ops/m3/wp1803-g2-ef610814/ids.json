@@ -1,0 +1,4836 @@
+{
+ "B": {
+  "t01_workspace_khong_phai_repo": {
+   "index": 0,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t02_workspace_khong_ton_tai": {
+   "index": 1,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t03_git_gia_thoat_0_im_lang_van_bi_chan": {
+   "index": 2,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim .cmd)"
+  },
+  "t04_duong_dan_co_dau_tieng_viet": {
+   "index": 3,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t05_head_khop": {
+   "index": 4,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t06_head_lech_bi_chan": {
+   "index": 5,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t07_head_hoa_thuong_van_khop": {
+   "index": 6,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t08_ref_lech_bi_chan": {
+   "index": 7,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t09_ref_khop": {
+   "index": 8,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t10_worktree_ban_bi_chan_khi_doi_sach": {
+   "index": 9,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t11_worktree_ban_van_qua_khi_khong_doi": {
+   "index": 10,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t12_tep_khong_theo_doi_van_tinh_la_ban": {
+   "index": 11,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t13_prompt_khop": {
+   "index": 12,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t14_prompt_lech_bi_chan": {
+   "index": 13,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t15_prompt_rong_bi_chan_du_sha_dung": {
+   "index": 14,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t16_prompt_thieu_tep": {
+   "index": 15,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t17_prompt_thieu_mot_nua_la_loi_tham_so": {
+   "index": 16,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t18_prompt_utf8_tinh_sha_theo_BYTE": {
+   "index": 17,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t19_han_da_qua_bi_chan": {
+   "index": 18,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t20_han_tuong_lai_qua_duoc": {
+   "index": 19,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t21_han_khong_doc_duoc_la_loi_tham_so": {
+   "index": 20,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t22_han_thieu_mui_gio_coi_la_UTC": {
+   "index": 21,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t23_run_truyen_lai_ma_thoat": {
+   "index": 22,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t24_run_chan_TRUOC_khi_goi_lenh": {
+   "index": 23,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t25_run_ghi_so_doc_duoc": {
+   "index": 24,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t26_short_id_don_nhat": {
+   "index": 25,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t27_qua_han_thi_giet_va_tra_124": {
+   "index": 26,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t28_qua_han_giet_ca_CON_CHAU": {
+   "index": 27,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can kiem bang cay tien trinh that)"
+  },
+  "t29_status_tim_theo_short_id": {
+   "index": 28,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t30_status_id_khong_co": {
+   "index": 29,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t31_stop_tu_choi_khi_khoa_danh_tinh_khac": {
+   "index": 30,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t32_stop_tu_choi_khi_khong_co_khoa": {
+   "index": 31,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t33_stop_giet_that": {
+   "index": 32,
+   "result": "skipped",
+   "note": "bo qua tren Windows"
+  },
+  "t34_run_thieu_lenh": {
+   "index": 33,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t35_json_doc_duoc_bang_may": {
+   "index": 34,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t36_so_ghi_nguyen_tu": {
+   "index": 35,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t37_khong_can_truyen_workspace": {
+   "index": 36,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t38_dung_o_thu_muc_CON_van_ra_GOC": {
+   "index": 37,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t39_bien_moi_truong_TL_WORKSPACE": {
+   "index": 38,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t40_HAI_BAN_CLONE_hai_duong_dan_CUNG_danh_tinh": {
+   "index": 39,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t41_kho_khac_bi_chan": {
+   "index": 40,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t42_khong_co_remote_van_bi_chan_khi_doi_kho": {
+   "index": 41,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t43_commit_goc_lech_bi_chan": {
+   "index": 42,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t44_bon_cach_viet_URL_cung_mot_danh_tinh": {
+   "index": 43,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t45_token_trong_URL_KHONG_duoc_lo_ra": {
+   "index": 44,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t46_run_cung_dung_duoc_neo_kho": {
+   "index": 45,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t47_console_khong_UTF8_van_in_duoc_duong_dan_co_dau": {
+   "index": 46,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t48_host_gia_mao_KHONG_duoc_khop": {
+   "index": 47,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t49_owner_repo_khong_phan_biet_hoa_thuong": {
+   "index": 48,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t50_stop_roi_runner_KHONG_duoc_de_len_so": {
+   "index": 49,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can kiem rieng)"
+  },
+  "t51_ma_thoat_ngoai_khoang_khong_bi_cat_cut": {
+   "index": 50,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can tin hieu POSIX)"
+  },
+  "t52_so_hong_KHONG_duoc_im_lang": {
+   "index": 51,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t53_doctor_bao_du_khi_du": {
+   "index": 52,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: rc=12 · stderr='' · stdout JSON cua luot hong: {"
+  },
+  "t54_doctor_thieu_cong_cu_bat_buoc_thi_DO": {
+   "index": 53,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t55_doctor_nhan_python_khong_can_ten_python3": {
+   "index": 54,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim khong duoi .exe)"
+  },
+  "t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con": {
+   "index": 55,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t57_host_KHONG_co_dau_cham_van_phai_chan": {
+   "index": 56,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t58_expected_repo_mot_doan_bi_TU_CHOI": {
+   "index": 57,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t59_so_KHONG_luu_doi_so_nguyen_van": {
+   "index": 58,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc": {
+   "index": 59,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can .exe rong)"
+  },
+  "t61_run_root_khong_ghi_duoc_KHONG_do_traceback": {
+   "index": 60,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125": {
+   "index": 61,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t63_chau_phot_lo_SIGTERM_ma_bao_da_giet_ca_cay_la_noi_doi": {
+   "index": 62,
+   "result": "skipped",
+   "note": "ca nay dung SIG_IGN cua POSIX; duong Windows la t62"
+  },
+  "t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem": {
+   "index": 63,
+   "result": "skipped",
+   "note": "dua tren SIGTERM cua POSIX; duong Windows la t62"
+  },
+  "t66_chau_setsid_roi_khoi_nhom_van_phai_bi_giet": {
+   "index": 64,
+   "result": "skipped",
+   "note": "setsid la khai niem POSIX; duong Windows la t62"
+  },
+  "t64_short_id_da_bi_GIANH_thi_khong_duoc_cap_lai": {
+   "index": 65,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t65_run_root_TUONG_DOI_van_giao_duoc_ban_chup_cho_con": {
+   "index": 66,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t68_kho_duong_dan_SAU_neu_host_van_phai_QUA": {
+   "index": 67,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t69_stop_luot_DA_KET_THUC_khong_duoc_doi_so": {
+   "index": 68,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t70_PROMPT_FILE_ma_khong_co_prompt_file_phai_bi_CHAN": {
+   "index": 69,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t71_ban_chup_prompt_phai_KIN_va_bi_XOA": {
+   "index": 70,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t76_wrapper_thoat_khong_duoc_xoa_prompt_cua_chau": {
+   "index": 71,
+   "result": "skipped",
+   "note": "ca nhom tien trinh POSIX; Windows can fixture that rieng"
+  },
+  "t77_ban_chup_qua_han_bi_QUET_du_khong_xoa_duoc_ngay": {
+   "index": 72,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t72_bi_ngat_KHONG_duoc_ghi_thanh_xong": {
+   "index": 73,
+   "result": "skipped",
+   "note": "SIGINT tren Windows khong cung ngu nghia; can ca rieng"
+  },
+  "t73_doctor_phai_do_bash_va_npm": {
+   "index": 74,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t74_dut_ong_KHONG_duoc_nuot_ma_that": {
+   "index": 75,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t75_tep_tam_mo_coi_bi_don": {
+   "index": 76,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t78_khong_do_duoc_nhom_KHONG_phai_cay_rong": {
+   "index": 77,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t79_job_windows_phai_kiem_ket_qua_dat_gioi_han": {
+   "index": 78,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t80_job_pid_tang_buffer_khi_qua_suc_chua": {
+   "index": 79,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t81_chup_cay_windows_thieu_creationdate_phai_fail_closed": {
+   "index": 80,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r766_t81_khong_phu_thuoc_pid_cua_luot_chay": {
+   "index": 81,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung": {
+   "index": 82,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t82_dot_bien_khong_duoc_mat_qua_30_phan_tram": {
+   "index": 83,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t84_nhom_van_tay_khong_duoc_bat_oan_co_bat_tat": {
+   "index": 84,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t85_do_codex_khong_duoc_fail_open_khi_dong_dau_la_canh_bao": {
+   "index": 85,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_goc_tam_tranh_to_tien_co_git": {
+   "index": 86,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t86_chuan_bi_nhan_ca_base64_lan_json_tho_va_tu_choi_rac": {
+   "index": 87,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t87_khong_duoc_xuat_digest_on_dinh_cua_gia_tri_bien": {
+   "index": 88,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t88_hook_phien_do_theo_NANG_LUC_khong_theo_bam_toan_tep": {
+   "index": 89,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t89_harness_phai_hoan_nguyen_trang_thai_toan_cuc": {
+   "index": 90,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t90_tu_tach_nhom_khi_chung_nhom_voi_vo_shell": {
+   "index": 91,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t91_ban_khai_moi_truong_khong_duoc_chet_va_khong_duoc_doan": {
+   "index": 92,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t92_khong_duoc_killpg_khi_pid_KHONG_phai_truong_nhom": {
+   "index": 93,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t93_do_codex_khong_duoc_nang_nhan_vuot_qua_bang_chung": {
+   "index": 94,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t94_canh_bao_TRUOC_khi_credential_het_han": {
+   "index": 95,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t95_tuoi_anh_chup_doc_dung_va_khong_chet": {
+   "index": 96,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t96_kiem_song_phai_chay_KE_CA_khi_sap_het_han": {
+   "index": 97,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t104_khong_duoc_dung_API_CHI_CO_TREN_MOT_NEN_ma_khong_hoi_truoc": {
+   "index": 98,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t105_doctor_auth_hong_thi_DO_du_binary_chay_duoc": {
+   "index": 99,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t106_doctor_binary_hong_dau_PATH_khong_duoc_che_binary_tot": {
+   "index": 100,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t107_doc_moi_truong_KHONG_duoc_chon_bien_giu_cho": {
+   "index": 101,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT": {
+   "index": 102,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim .cmd cho fixture)"
+  },
+  "t109_bat_buoc_giai_THEO_NEN_khong_phai_mot_bool_chung": {
+   "index": 103,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t110_rest_github_phan_loai_theo_HEADER_khong_theo_MA_TRANG_THAI": {
+   "index": 104,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_rest_5xx_khong_header_la_khong_do_duoc": {
+   "index": 105,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_mcp_endpoint_5xx_khong_header_la_khong_do_duoc": {
+   "index": 106,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_canh_gh_chi_noi_chan_khi_kho_chan": {
+   "index": 107,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t111_gh_da_xac_thuc_KHONG_phai_bang_chung_lam_duoc_viec": {
+   "index": 108,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t112_tran_tong_suy_tu_SO_PROBE_va_het_ngan_sach_KHONG_phai_hong": {
+   "index": 109,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t113_probe_github_phai_nhan_credential_DA_CHUAN_HOA": {
+   "index": 110,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t114_ngan_sach_phu_CA_khoi_kha_dung_va_khong_thanh_THIEU": {
+   "index": 111,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t103_nam_finding_cua_bot_review_PR128": {
+   "index": 112,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t115_duong_MCP_phai_duoc_DO_va_KHONG_duoc_tinh_la_lam_duoc_viec": {
+   "index": 113,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho": {
+   "index": 114,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t116_moi_ham_ca_phai_duoc_DANG_KY_bang_decorator": {
+   "index": 115,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t118_headline_KHONG_duoc_dem_ca_BO_QUA_la_da_qua": {
+   "index": 116,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t119_main_nhanh_mac_dinh_PHAI_in_headline_bang_dong_ket_qua": {
+   "index": 117,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t120_subprocess_decoding_chong_loi_charmap_tren_windows": {
+   "index": 118,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t121_do_openai_llm_qua_cli_khong_fail_open_va_khong_log": {
+   "index": 119,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t162_do_anthropic_api_khong_goi_mac_dinh_va_phan_loai_het_credit": {
+   "index": 120,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t122_ung_vien_bash_thu_tu_PATH_dedup_va_fallback_ProgramFiles": {
+   "index": 121,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t123_bridge_thieu_session_start_sh_phai_rc12_truoc_khi_probe": {
+   "index": 122,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open": {
+   "index": 123,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t125_bridge_bo_bash_hong_dau_PATH_va_truyen_rc_hook_ve_nguyen_ven": {
+   "index": 124,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can fake bash .exe chay duoc; duong POSIX do o CI ubuntu)"
+  },
+  "t126_bridge_hook_vuot_han_phai_rc124_khong_phai_treo_hay_0": {
+   "index": 125,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can fake bash .exe chay duoc; duong POSIX do o CI ubuntu)"
+  },
+  "t127_settings_phai_noi_day_bridge_exec_form_va_khong_dung_den_PreToolUse": {
+   "index": 126,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t128_bridge_duong_loi_khong_duoc_chet_UnicodeEncodeError_cp1258": {
+   "index": 127,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t129_probe_qua_han_la_CHUA_DO_khong_phai_THIEU": {
+   "index": 128,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t130_qua_han_luot_dau_retry_thanh_cong_van_la_CO": {
+   "index": 129,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t131_hong_that_khong_phai_qua_han_van_la_THIEU": {
+   "index": 130,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t132_xac_thuc_qua_han_la_CHUA_DO_khong_phai_THIEU": {
+   "index": 131,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t133_do_codex_spawn_bang_duong_dan_da_resolve_khong_ten_tran": {
+   "index": 132,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t134_kiem_song_dang_bat_thi_footer_khong_khuyen_bat_lai": {
+   "index": 133,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t135_phien_ban_va_xac_thuc_bao_qua_han_bang_CO_KIEU": {
+   "index": 134,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t136_qua_han_roi_hong_that_o_luot_retry_van_la_THIEU": {
+   "index": 135,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t137_ung_vien_hong_that_cong_ung_vien_qua_han_la_CHUA_DO": {
+   "index": 136,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t138_auth_het_ngan_sach_phai_vao_CHUA_DO": {
+   "index": 137,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t139_ung_vien_qua_han_khong_duoc_che_ung_vien_tot": {
+   "index": 138,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t140_doctor_text_tach_CHUA_DO_khoi_THIEU_va_DU": {
+   "index": 139,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t141_comment_timeout_phai_co_version_nguon_va_phep_do": {
+   "index": 140,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t142_ban_sao_roi_chi_duoc_tha_khi_goc_vang_git": {
+   "index": 141,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t101_phan_tich_doi_so_phai_do_NGAY_khong_doi_chay_het_suite": {
+   "index": 142,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t102_khong_go_duoc_policy_thi_phai_CHAN_codex": {
+   "index": 143,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t100_cong_cu_policy_KHONG_BAO_GIO_duoc_ghi_vao_config": {
+   "index": 144,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t99_nhat_ky_ca_phai_song_sot_qua_mot_cu_giet": {
+   "index": 145,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t98_CO_CREDENTIAL_khong_duoc_thanh_kha_dung_o_tang_doctor": {
+   "index": 146,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20261107_doctor_SAP_HET_HAN_da_kiem_song_dat_la_da_chung_minh": {
+   "index": 147,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t97_nap_ban_sao_khong_duoc_an_phai_BYTECODE_CU": {
+   "index": 148,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t143_mcp_endpoint_do_DAU_KIA_cua_day_va_KHONG_duoc_tinh_la_lam_duoc_viec": {
+   "index": 149,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t144_run_ghi_nonce_va_hmac_khong_lo_khoa": {
+   "index": 150,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t145_agy_cong_cu_va_kha_nang": {
+   "index": 151,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t146_do_antigravity_cac_trang_thai_va_luong": {
+   "index": 152,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t147_agy_fallback_localappdata_windows": {
+   "index": 153,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t148_doctor_chay_agy_models_MOT_lan_cho_ca_CONG_CU_lan_KHA_NANG": {
+   "index": 154,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t149_doctor_do_actionlint_va_shellcheck": {
+   "index": 155,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t150_doctor_do_bien_utf8_in_ca_khi_xanh": {
+   "index": 156,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t151_m3_phan_biet_da_chay_voi_tep_moi": {
+   "index": 157,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t152_hook_cai_dat_va_khop_al_ver_ci": {
+   "index": 158,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t153_doctor_do_duong_dan_kho_co_dau_cach_hoac_phi_ascii": {
+   "index": 159,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t154_m3_dau_vet_CU_KHONG_con_la_DA_CHAY": {
+   "index": 160,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t155_m3_hook_cuc_bo_ghi_dau_vet_truoc_cong_remote": {
+   "index": 161,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r01_worktree_that_bi_chan": {
+   "index": 162,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r02_clone_that_di_tiep": {
+   "index": 163,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r03_probe_ghi_bi_tu_choi_thi_do": {
+   "index": 164,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r04_spawn_rc0_dau_ra_rong_bi_chan": {
+   "index": 165,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r05_trust_thieu_khoa_la_khong_do_duoc": {
+   "index": 166,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r06_probe_hong_khong_override_phai_chan": {
+   "index": 167,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r07_override_ly_do_rong_bi_tu_choi": {
+   "index": 168,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r08_override_co_ly_do_duoc_ghi_so": {
+   "index": 169,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r09_run_json_giu_ba_trang_thai_probe": {
+   "index": 170,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r10_trust_json_hong_bi_chan_sach": {
+   "index": 171,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r11_trust_gia_tri_that_ba_chieu": {
+   "index": 172,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r12_prompt_doi_ngay_sau_preflight_phai_DO": {
+   "index": 173,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r14_run_json_bam_lai_dung_hai_log": {
+   "index": 174,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r15_moi_provider_chi_mot_transport_va_hai_luot_on_dinh": {
+   "index": 175,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20261107_cli_gia_bang_python_phai_CHAY_DUOC_that": {
+   "index": 176,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat": {
+   "index": 177,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_chi_ghi_dong_cho_phep_nguyen_van_ke_ca_truoc_trace": {
+   "index": 178,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khung_chi_nhan_tu_tungstenite_protocol_dung_vi_tri_va_dung_su_kien": {
+   "index": 179,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_dong_vuot_tran_khong_parse_va_doc_co_gioi_han": {
+   "index": 180,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khung_cut_o_EOF_hoac_giua_doan_doc_khong_nhan_va_tinh_mat": {
+   "index": 181,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_bo_loc_hong_xa_ong_co_gioi_han": {
+   "index": 182,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ghi_ket_qua_tu_luong_that_loi_va_mat_deu_ha_trang_thai": {
+   "index": 183,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ghi_ket_qua_chot_luong_TRUOC_roi_moi_chup": {
+   "index": 184,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_chot_trang_thai_luong_O_RANH_GIOI_cho_khong_lay_mau_lai": {
+   "index": 185,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_cat_nhieu_doan_ma_token_roi_cho_cat_van_tinh_mat": {
+   "index": 186,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_model_khong_utf8_nghiem_khong_nhan_va_tinh_mat": {
+   "index": 187,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_cho_phep_chi_dung_LF_hoac_mot_CRLF": {
+   "index": 188,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_byte_xa_va_dong_khong_ghi_duoc_van_duoc_dem": {
+   "index": 189,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_lenh_run_khung_mat_thi_run_json_KHONG_DO_DUOC": {
+   "index": 190,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_quet_moi_tran_doc_khung_vat_cho_cat_luon_KHONG_DO_DUOC": {
+   "index": 191,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_dai_su_kien_khac_khong_tinh_mat_moi_tran": {
+   "index": 192,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_dai_khong_xac_nhan_duoc_loai_la_KHONG_RO": {
+   "index": 193,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_khung_mot_doan_phan_loai_theo_type_DA_PARSE": {
+   "index": 194,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_het_dem_dung_phan_chua_ghi": {
+   "index": 195,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_so_truoc_khi_chot_khong_DO_DUOC": {
+   "index": 196,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ket_thuc_chot_luong_TRUOC_khi_dong_tep": {
+   "index": 197,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_khong_sinh_duoc_luong_doc_thi_dong_ong_va_KHONG_DO_DUOC": {
+   "index": 198,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_response_hong_tung_vi_tu_tinh_mat_khong_loi": {
+   "index": 199,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_tien_to_dong_dai_co_tran_va_noi_qua_doan": {
+   "index": 200,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ket_dong_tien_to_ung_vien_ma_khong_token_la_KHONG_RO": {
+   "index": 201,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ngu_phap_khung_tung_thanh_phan": {
+   "index": 202,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_hop_dong_ngu_phap_bo_loc_theo_hanh_vi": {
+   "index": 203,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_bo_sinh_bien_the_co_du_phep": {
+   "index": 204,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dot_bien_tu_sinh_moi_thanh_phan_regex": {
+   "index": 205,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_so_chup_rieng_ket_loi_dem": {
+   "index": 206,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC": {
+   "index": 207,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ket_luan_model_chi_DO_DUOC_khi_du_ba_dieu_kien": {
+   "index": 208,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_rust_log_thua_ke_bi_GHI_DE_khong_noi": {
+   "index": 209,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m": {
+   "index": 210,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khong_phai_codex_giu_nguyen_so_va_stderr": {
+   "index": 211,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_qua_han_van_124_va_giu_khung_da_den": {
+   "index": 212,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_chau_giu_ong_stderr_thi_khong_treo_va_KHONG_DO_DUOC": {
+   "index": 213,
+   "result": "skipped",
+   "note": "bo qua tren Windows (chau thua ke handle stderr can fixture rieng; duong POSIX do o CI ubuntu)"
+  },
+  "r925_bo_loc_hong_thi_ghi_loi_va_xa_ong_khong_ghi_dong_chua_loc": {
+   "index": 214,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO": {
+   "index": 215,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r17_schema_tu_choi_reviewed_sha_khac_exact_head": {
+   "index": 216,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r18_schema_tu_choi_generation_khac": {
+   "index": 217,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r19_schema_tu_choi_role_khong_duoc_cho_phep": {
+   "index": 218,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20_schema_tu_choi_identity_khong_duoc_cho_phep": {
+   "index": 219,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r21_bon_mutant_noi_semantic_allowlist_phai_lam_oracle_DO": {
+   "index": 220,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1336_bang_m5_hai_validator_cung_ket_qua": {
+   "index": 221,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1336_oracle_stdlib_khop_ngu_nghia_validator_that": {
+   "index": 222,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_than_hook_KHONG_duoc_co_duong_mang_nao": {
+   "index": 223,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_chan_socket_that_ma_than_hook_van_chay_dung": {
+   "index": 224,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_cac_phep_do_cuc_bo_van_dung": {
+   "index": 225,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_lop_tham_import_van_co_rang": {
+   "index": 226,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_dot_bien_ba_phep_do_cuc_bo_lam_ca_dich_DO": {
+   "index": 227,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r347_tham_import_van_song_tren_python_truoc_310": {
+   "index": 228,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO": {
+   "index": 229,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r351_co_chi_thi_thi_KHONG_duoc_dat_moc": {
+   "index": 230,
+   "result": "skipped",
+   "note": "bo qua: khoi dat moc la shell POSIX"
+  },
+  "r351_KHONG_co_chi_thi_thi_van_phai_dat_moc": {
+   "index": 231,
+   "result": "skipped",
+   "note": "bo qua: khoi dat moc la shell POSIX"
+  },
+  "r351_requirements_cua_kho_khong_phai_tra_gia": {
+   "index": 232,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r348_goi_chi_co_CLI_khong_duoc_bao_dong_gia": {
+   "index": 233,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r348_dot_bien_bo_isidentifier_lam_ca_dich_DO": {
+   "index": 234,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r349_backend_PDF_du_phong_chay_thi_dung_noi_la_bi_chan": {
+   "index": 235,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_doctor_doc_dung_home_da_materialize": {
+   "index": 236,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_env_policy_cung_home_hai_chieu": {
+   "index": 237,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_auth_hong_utf8_tra_loi_co_kiem_soat": {
+   "index": 238,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_schema_truoc_freshness_va_home_materialize": {
+   "index": 239,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_child_khong_nhan_snapshot_va_rac_chan_truoc_probe": {
+   "index": 240,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_storage_kernel_guardrails": {
+   "index": 241,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_recovery_probe_rollback_va_snapshot_moi": {
+   "index": 242,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_checkpoint_resume_va_gia_auth_khong_refund": {
+   "index": 243,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_timeout_sau_output_khong_refund": {
+   "index": 244,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_probe_isolated_marker_va_refresh": {
+   "index": 245,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_hook_shell_scrub_truoc_probe": {
+   "index": 246,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX; verified on WSL Linux"
+  },
+  "r484_g8_hook_scrub_kin_voi_bash_env": {
+   "index": 247,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX; verified on WSL Linux"
+  },
+  "r484_g8_run_xong_khong_mang_failure_class": {
+   "index": 248,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_bridge_scrub_va_chot_remote": {
+   "index": 249,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g4_windows_sid_alias_identity": {
+   "index": 250,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g6_trust_windows_separator_aliases": {
+   "index": 251,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g6_trust_posix_backslash_is_not_separator": {
+   "index": 252,
+   "result": "skipped",
+   "note": "POSIX literal backslash semantics measured on Linux"
+  },
+  "r1757_noi_dung": {
+   "index": 253,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_workspace": {
+   "index": 254,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_profile": {
+   "index": 255,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_tinh_moi": {
+   "index": 256,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_cach_ly": {
+   "index": 257,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_neo_va_bo_chan": {
+   "index": 258,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bo_test_kin_voi_credential_cua_phien": {
+   "index": 259,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bridge_vang_codex_hoan_materialize_sau_hook": {
+   "index": 260,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bridge_codex_co_mat_nhung_hong_van_hoan": {
+   "index": 261,
+   "result": "skipped",
+   "note": "BO QUA shim POSIX"
+  },
+  "r484_g7_hook_vang_codex_cai_cli_truoc_materialize": {
+   "index": 262,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r484_g7_materializer_khong_ghi_duoc_trang_thai_noi_dung_ly_do": {
+   "index": 263,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_tu_choi_ghi_dung_ban_da_probe": {
+   "index": 264,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_credential_status_home_sai_la_chan_khong_traceback": {
+   "index": 265,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_khong_ghi_duoc_trang_thai_tu_choi_phai_noi_ra": {
+   "index": 266,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r952_auth_json_truong_la_kieu_object_van_doc_duoc": {
+   "index": 267,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_auth_doi_truoc_khi_thay_thi_giu_ban_moi": {
+   "index": 268,
+   "result": "skipped",
+   "note": "đo trên POSIX; nhánh Windows dùng cùng phép đọc lại trước os.replace"
+  },
+  "r802_doctor_rg_tran_hong_la_BI_CHE": {
+   "index": 269,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_rg_chi_ban_tot_khong_BI_CHE": {
+   "index": 270,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_git_tran_hong_la_BI_CHE": {
+   "index": 271,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_bash_ngoai_pham_vi_BI_CHE": {
+   "index": 272,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_ten_tran_tu_muc_PATH_rong": {
+   "index": 273,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1077_doctor_khong_shebang_chay_duoc_khong_BI_CHE": {
+   "index": 274,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_doctor_khong_shebang_hong_van_BI_CHE": {
+   "index": 275,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC": {
+   "index": 276,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_xac_thuc_khong_shebang_chay_duoc": {
+   "index": 277,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_retry_giu_argv_env": {
+   "index": 278,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_doctor_codex_status_khong_shebang": {
+   "index": 279,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_llm_khong_shebang_ten_tran_giai_PATH": {
+   "index": 280,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_probe_doctor_khong_spawn_tran": {
+   "index": 281,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1077_PATH_rong_khong_bo_qua_wrapper_dau": {
+   "index": 282,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_cwd_dai_khong_keo_dai_duong_da_chay_duoc": {
+   "index": 283,
+   "result": "skipped",
+   "note": "BO QUA can getcwd Linux dai hon PATH_MAX"
+  },
+  "r1077_PATH_hop_dong_glibc": {
+   "index": 284,
+   "result": "skipped",
+   "note": "BO QUA can Linux (ETXTBSY, glibc)"
+  },
+  "r802_cai_rg_windows_chon_ban_chay_duoc": {
+   "index": 285,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r802_cac_duong_dan_chi_trong_PATH_va_theo_PATHEXT": {
+   "index": 286,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_runner_tra_lai_con_tro_nguoi_goi": {
+   "index": 287,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_bang_cai_rg_khop_cong_cu_yaml": {
+   "index": 288,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_hook_linux_rg_hong_van_thu_cargo": {
+   "index": 289,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r802_hook_windows_khong_cai_in_dung_lenh": {
+   "index": 290,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_thieu_chuan_bi_thi_cai_dung_mot_lan": {
+   "index": 291,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_du_het_khong_cai_gi": {
+   "index": 292,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_trinh_cai_xanh_ma_do_lai_thieu_la_CHUA_DAT": {
+   "index": 293,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cong_cu_tuy_chon_thieu_khong_cai": {
+   "index": 294,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cong_cu_vang_khoi_ket_qua_do_la_thieu": {
+   "index": 295,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ket_qua_do_hong_la_KHONG_DO_DUOC": {
+   "index": 296,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_do_hong_khong_pip_ruff": {
+   "index": 297,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ten_la_trong_ban_ke_la_KHONG_DO_DUOC": {
+   "index": 298,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_hai_cong_cu_thieu_cai_ca_hai": {
+   "index": 299,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ruff_lech_ban_ghim_thi_pip_dung_ban": {
+   "index": 300,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_hai_ban_ghim_ruff_la_KHONG_DO_DUOC": {
+   "index": 301,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ruff_tran_lech_chi_canh_bao": {
+   "index": 302,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_probe_ruff_tran_treo_bi_cat": {
+   "index": 303,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_trinh_cai_lo_TERM_van_bi_giet": {
+   "index": 304,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_het_ngan_sach_khong_cai": {
+   "index": 305,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_bien_tran_khong_phai_so_dung_mac_dinh": {
+   "index": 306,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_tran_bang_0_ve_mac_dinh_so_0_dau_la_thap_phan": {
+   "index": 307,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cau_truc_hook_ban_ke_ci_that": {
+   "index": 308,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1474_skill_work_packet_probe_shellcheck_ruff": {
+   "index": 309,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r831_cai_rg_linux_chon_ban_chay_duoc": {
+   "index": 310,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_macos_chon_ban_chay_duoc": {
+   "index": 311,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_linux_python_ham_ke_thua": {
+   "index": 312,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_macos_python_ham_ke_thua": {
+   "index": 313,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1078_ham_python_khong_phai_python_khong_duoc_goi": {
+   "index": 314,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1078_hinh_dang_chon_python_bang_type_P": {
+   "index": 315,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1078_py_dung_lai_khong_tuyet_doi_phai_thoat_4": {
+   "index": 316,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1122_kenh_loi_phai_thuoc_luot_ngoai": {
+   "index": 317,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_kenh_ca_qua_khong_mang_chi_tiet_cu": {
+   "index": 318,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_nhat_ky_loi_io_khong_in_traceback_dai": {
+   "index": 319,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_loi_mang_thong_diep_cat_160": {
+   "index": 320,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_khong_assert_tran_trong_ca": {
+   "index": 321,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_tach_nhom_loi_giu_loai_va_thong_diep_160": {
+   "index": 322,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_reporter_unicode_console_khong_utf8": {
+   "index": 323,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_nhat_ky_giu_loai_va_thong_diep_160": {
+   "index": 324,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_chot_ca_khac_giu_thong_diep_nhung_van_la_loi": {
+   "index": 325,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_loi_bien_dich_dot_bien_cat_160": {
+   "index": 326,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_reporter_giu_loai_va_cat_dung_thong_diep": {
+   "index": 327,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_con_python_giai_ma_utf8": {
+   "index": 328,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cham_mot_ca_chi_TinHieuChotCa_la_giet": {
+   "index": 329,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_ket_luan_mutant_neutral_do_khong_cap_tin_dung": {
+   "index": 330,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cham_lap_ca_doi_dung_TinHieuChotCa": {
+   "index": 331,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_chay_dot_bien_noi_neutral_va_cham_theo_loai": {
+   "index": 332,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cc_test_chi_chot_cua_suite_la_do": {
+   "index": 333,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_harness_trung_ten_loai_khong_cap_tin_dung": {
+   "index": 334,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_harness_duoi_stdout_gia_khong_cap_tin_dung": {
+   "index": 335,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_n13_do_bash_cung_phai_loc_env_cha": {
+   "index": 336,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1079_cc_chay_suite_phai_do_hanh_vi": {
+   "index": 337,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_lop_khac_cung_qualname_khong_la_chot": {
+   "index": 338,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_san_pham_chot_ca_khac_khong_la_giet": {
+   "index": 339,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_harness_chot_ca_khac_khong_la_giet": {
+   "index": 340,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_khoi_tao_module_khong_duoc_gia_kenh": {
+   "index": 341,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_khoi_tao_module_gia_kenh_roi_thoat_la_loi": {
+   "index": 342,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_runner_stdin_utf8_khi_tmpdir_co_dau": {
+   "index": 343,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_cay_harness_chep_runner_that": {
+   "index": 344,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_credential_chot_ca_khac_khong_la_giet": {
+   "index": 345,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_ca_dich_vang_phai_lam_cong_do": {
+   "index": 346,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_khoa_neutral_phai_do_hanh_vi": {
+   "index": 347,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review4_product_shared_template_call_other": {
+   "index": 348,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_ca_trung_ma_bi_tu_choi_luc_dang_ky": {
+   "index": 349,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review5_product_direct_CA_must_reject_shared_code": {
+   "index": 350,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review5_harness_direct_CA_must_reject_before_running": {
+   "index": 351,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review6_cham_mot_ca_kiem_registry_truoc_chay": {
+   "index": 352,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review6_chay_bo_ca_kiem_registry_truoc_chay": {
+   "index": 353,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_registry_nhanh_hook_tu_choi_truoc_chay": {
+   "index": 354,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_cai_linux_chon_ban_chay_duoc": {
+   "index": 355,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1404_cai_apt_update_roi_thu_lai": {
+   "index": 356,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_gian_cach_va_so_lan": {
+   "index": 357,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_thu_tu_sleep_update_va_ten_kenh": {
+   "index": 358,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_sleep_hong_van_cai_lai_va_giu_ma_lan_cuoi": {
+   "index": 359,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_bien_hong_ve_mac_dinh": {
+   "index": 360,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_khong_phai_apt_khong_thu_lai": {
+   "index": 361,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1547_choco_khong_shim_roi_thu_lai_duoc": {
+   "index": 362,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_choco_luon_khong_shim_het_tran": {
+   "index": 363,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_choco_duoc_ngay_khong_khoi_khong_cho": {
+   "index": 364,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_khong_choco_khong_apt_khong_thu_lai": {
+   "index": 365,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1674_sleep_gia_khong_bi_path_che": {
+   "index": 366,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_w1_san_thu_co_lap_rg_that": {
+   "index": 367,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1479_kenh_rieng_tung_lan_thu_lai": {
+   "index": 368,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_source_khong_lot_bien": {
+   "index": 369,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1404_thu_lai_chot_chi_tiet": {
+   "index": 370,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_macos_chon_ban_chay_duoc": {
+   "index": 371,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_windows_chon_ban_chay_duoc": {
+   "index": 372,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_python_khong_in_thu_muc_ban_hong": {
+   "index": 373,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r886_n1_ten_tran_theo_path_moi_nen": {
+   "index": 374,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n2_python_hong_dau_path_khong_DAT": {
+   "index": 375,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n3_chi_python3_DAT_va_do_dung_interpreter": {
+   "index": 376,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r886_n4_khong_ten_nao_noi_ro_thieu_gi": {
+   "index": 377,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n6_giai_ten_tinh_windows_va_posix": {
+   "index": 378,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n1_bo_qua_tep_khong_thuc_thi": {
+   "index": 379,
+   "result": "skipped",
+   "note": "BO QUA X_OK khong co nghia tren Windows"
+  },
+  "r886_ten_python_khop_cai_cong_cu_sh": {
+   "index": 380,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_bat_buoc_bash_khong_dua_rg_hong_len_dau": {
+   "index": 381,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_hinh_dang_cong_thuc_cai": {
+   "index": 382,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_selftest_editskill_thu_muc_rieng": {
+   "index": 383,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r868_kenh_rieng_khong_doc_stdout_trinh_cai": {
+   "index": 384,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_writer_muon_khong_lam_treo": {
+   "index": 385,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_khong_bo_chon_doc_dong_cuoi": {
+   "index": 386,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_doc_kenh_hong_thi_dung": {
+   "index": 387,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_ghi_kenh_hong_thi_dung": {
+   "index": 388,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_don_kenh_khi_loi": {
+   "index": 389,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_vong_duyet_ung_vien": {
+   "index": 390,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_hinh_dang_kenh_ket_qua": {
+   "index": 391,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path": {
+   "index": 392,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_cong_cu_tuy_chon_thieu_khong_chan_cong_cu_sau": {
+   "index": 393,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_cong_cu_bat_buoc_hong_van_dung": {
+   "index": 394,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_kiem_cuoi_luot_source_hong_thi_dung_ca_loat": {
+   "index": 395,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_hinh_dang_dat_theo_trang_thai": {
+   "index": 396,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t156_con_song_esrch_va_mien_loi_proc_stat_theo_nhan": {
+   "index": 397,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "t157_giet_cay_khi_stat_EACCES_van_tron_ven": {
+   "index": 398,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban": {
+   "index": 399,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "t158_comm_hong_SAU_luc_sinh_qua_han_khong_duoc_124_khi_con_song": {
+   "index": 400,
+   "result": "skipped",
+   "note": "bo qua: comm/prctl/proc chi co tren Linux"
+  },
+  "t159_chuong_trinh_ten_tieng_Viet_qua_han_phai_giet_duoc": {
+   "index": 401,
+   "result": "skipped",
+   "note": "bo qua: comm/proc chi co tren Linux"
+  },
+  "t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM": {
+   "index": 402,
+   "result": "skipped",
+   "note": "bo qua: setsid/proc chi co tren Linux"
+  },
+  "t161_giet_cay_me_da_thoat_chau_cung_nhom_comm_hong": {
+   "index": 403,
+   "result": "skipped",
+   "note": "bo qua: nhom tien trinh/proc chi co tren Linux"
+  },
+  "r927_effort_do_duoc_tu_khung_may_chu": {
+   "index": 404,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_effort_thieu_hoac_sai_kieu_o_mot_khung_thi_KHONG_DO_DUOC": {
+   "index": 405,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_effort_khong_do_duoc_khi_model_khong_do_duoc": {
+   "index": 406,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_tom_tat_sandbox_chi_giu_danh_sach_cho_phep": {
+   "index": 407,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_ngu_phap_sandbox_theo_bang_so_doi_so": {
+   "index": 408,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_trang_thai_sandbox_moi_nhanh": {
+   "index": 409,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_lay_mau_that_thay_sandbox_sau_exec_va_khong_doc_environ": {
+   "index": 410,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r927_lay_mau_loi_doc_va_danh_tinh_doi_khong_bi_nuot": {
+   "index": 411,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r927_canh_cha_doi_giua_hai_luot_quet": {
+   "index": 412,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_phan_loai_lech_ham_thuan": {
+   "index": 413,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1105_cha_zombie_ve_to_tien": {
+   "index": 414,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_chuyen_cha_xuyen_luot": {
+   "index": 415,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_tha_doc_lai_chuoi_to_tien": {
+   "index": 416,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_tien_trinh_that_ve_subreaper": {
+   "index": 417,
+   "result": "skipped",
+   "note": "can prctl(PR_SET_CHILD_SUBREAPER) cua Linux"
+  },
+  "r1105_sandbox_lech_luon_co": {
+   "index": 418,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1105_gioi_han_khai_dung_pham_vi": {
+   "index": 419,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that": {
+   "index": 420,
+   "result": "skipped",
+   "note": "phan _quet can /proc cua Linux"
+  },
+  "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json": {
+   "index": 421,
+   "result": "skipped",
+   "note": "phan sandbox can /proc cua Linux (effort va KHONG_DO_DUOC ngoai Linux da do o tren)"
+  },
+  "r1252_ghi_tep_ignored": {
+   "index": 422,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_trong_git": {
+   "index": 423,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_khong_ghi_thi_sach": {
+   "index": 424,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_run_root_trong_workspace_bi_loai": {
+   "index": 425,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_khong_do_duoc": {
+   "index": 426,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_tat_co_giu_nguyen": {
+   "index": 427,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_trang_thai_khac_khong_bi_de": {
+   "index": 428,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_gioi_han_khai": {
+   "index": 429,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_cat_50": {
+   "index": 430,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_bieu_dien_khong_nhap_nhang": {
+   "index": 431,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_bo_dem_stat_lam_moi_truoc_chup": {
+   "index": 432,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_bang_chung_an_toan": {
+   "index": 433,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_stop_giu_trang_thai_ket_thuc": {
+   "index": 434,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ngat_khi_chup": {
+   "index": 435,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_han_sau_khi_chup": {
+   "index": 436,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_hien_thi_duong_dan_don_anh": {
+   "index": 437,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_qua_dir_fd": {
+   "index": 438,
+   "result": "skipped",
+   "note": "bo qua: nen khong co dir_fd/O_NOFOLLOW (Windows dung nhanh du phong, xem _ghi_tep_0600)"
+  },
+  "r1252_status_va_chu_ky_byte_la": {
+   "index": 439,
+   "result": "skipped",
+   "note": "bo qua ve status: Windows khong tao duoc ten tep byte khong phai UTF-8"
+  },
+  "r1252_doi_to_tien_thu_muc_luot": {
+   "index": 440,
+   "result": "skipped",
+   "note": "bo qua: nen tu choi doi ten thu muc luot dang mo tep (do A10)"
+  },
+  "r1252_ket_thuc_som_du_khoa": {
+   "index": 441,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_mo_thu_muc_luot_dung_mot_lan": {
+   "index": 442,
+   "result": "skipped",
+   "note": "bo qua: nen khong co dir_fd"
+  },
+  "r1252_bam_tep_khong_theo_lien_ket": {
+   "index": 443,
+   "result": "skipped",
+   "note": "bo qua: nen khong co FIFO/O_NOFOLLOW"
+  },
+  "r1499_phan_loai_agy_theo_argv0": {
+   "index": 444,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_chan_base_url_sai_dang": {
+   "index": 445,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_cho_qua_dang_dung": {
+   "index": 446,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_shim_va_vo_shell": {
+   "index": 447,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_thong_bao_dung_chuoi": {
+   "index": 448,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_khong_va_codex_khong_bi_chot": {
+   "index": 449,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_chot_o_moi_noi_goi": {
+   "index": 450,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_ma_tran_agent_khai_bao": {
+   "index": 451,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_khop_hai_cua_15_to_hop": {
+   "index": 452,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_transport_sha256_la_bam_tep_that": {
+   "index": 453,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_khac_cwd_bam_va_chay_tep_trong_workspace": {
+   "index": 454,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_symlink_doi_dich_giua_bam_va_phong": {
+   "index": 455,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_giu_argv0_goc_khi_ghim_tep": {
+   "index": 456,
+   "result": "skipped",
+   "note": "BO QUA r1335_argv0: Windows van thay argv[0] bang duong da bam (venv Windows mac dinh la ban sao)"
+  },
+  "r1335_hanh_vi_codex_theo_agent_da_quyet": {
+   "index": 457,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke": {
+   "index": 458,
+   "result": "skipped",
+   "note": "BO QUA r1335_F4: shebang/errno exec la khai niem POSIX (nhanh chon ung vien dung chung, do tren Linux)"
+  },
+  "r1335_F6_windows_chon_tep_theo_which": {
+   "index": 459,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_P2_windows_bo_ung_vien_khong_duoi": {
+   "index": 460,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_bang_transport_tu_choi_ten_trung": {
+   "index": 461,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1375_shutilwin311_chi_nhan_trong_d": {
+   "index": 462,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_fixture_teardown_bao_loi_giu_loi_goc": {
+   "index": 463,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_chau_ghi_muon_khai_pham_vi_bam": {
+   "index": 464,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_doi_chung_ghi_som_lam_ve_bam_do": {
+   "index": 465,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_con_thuong_chung_minh_cay_chet": {
+   "index": 466,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_chau_ghi_trong_han_thi_bam_du": {
+   "index": 467,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_khong_do_duoc_thi_khong_cho": {
+   "index": 468,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_han_chung_cho_moi_lan_do": {
+   "index": 469,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_a_nen_khac_giu_moc_ket_thuc_base": {
+   "index": 470,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_stop_trong_luc_cho_khong_bi_de": {
+   "index": 471,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_prompt_linux_xoa_khi_cay_chet": {
+   "index": 472,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_ngat_trong_luc_doi_ghi_bi_ngat": {
+   "index": 473,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1509_acl_sandbox_codex_chi_tha_thu_muc_chi_doc": {
+   "index": 474,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1511_acl_tep_thua_ke_sandbox_codex_chi_dan_khong_tha": {
+   "index": 475,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1511_doctor_khong_snapshot_van_noi_ly_do_acl": {
+   "index": 476,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_thay_moi_vi_tri": {
+   "index": 477,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_bam_dung": {
+   "index": 478,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_phan_loai": {
+   "index": 479,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_ket_thuc_som": {
+   "index": 480,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_chup_workspace": {
+   "index": 481,
+   "result": "passed",
+   "note": "qua"
+  }
+ },
+ "T": {
+  "t01_workspace_khong_phai_repo": {
+   "index": 0,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t02_workspace_khong_ton_tai": {
+   "index": 1,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t03_git_gia_thoat_0_im_lang_van_bi_chan": {
+   "index": 2,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim .cmd)"
+  },
+  "t04_duong_dan_co_dau_tieng_viet": {
+   "index": 3,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t05_head_khop": {
+   "index": 4,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t06_head_lech_bi_chan": {
+   "index": 5,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t07_head_hoa_thuong_van_khop": {
+   "index": 6,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t08_ref_lech_bi_chan": {
+   "index": 7,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t09_ref_khop": {
+   "index": 8,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t10_worktree_ban_bi_chan_khi_doi_sach": {
+   "index": 9,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t11_worktree_ban_van_qua_khi_khong_doi": {
+   "index": 10,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t12_tep_khong_theo_doi_van_tinh_la_ban": {
+   "index": 11,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t13_prompt_khop": {
+   "index": 12,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t14_prompt_lech_bi_chan": {
+   "index": 13,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t15_prompt_rong_bi_chan_du_sha_dung": {
+   "index": 14,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t16_prompt_thieu_tep": {
+   "index": 15,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t17_prompt_thieu_mot_nua_la_loi_tham_so": {
+   "index": 16,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t18_prompt_utf8_tinh_sha_theo_BYTE": {
+   "index": 17,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t19_han_da_qua_bi_chan": {
+   "index": 18,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t20_han_tuong_lai_qua_duoc": {
+   "index": 19,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t21_han_khong_doc_duoc_la_loi_tham_so": {
+   "index": 20,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t22_han_thieu_mui_gio_coi_la_UTC": {
+   "index": 21,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t23_run_truyen_lai_ma_thoat": {
+   "index": 22,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t24_run_chan_TRUOC_khi_goi_lenh": {
+   "index": 23,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t25_run_ghi_so_doc_duoc": {
+   "index": 24,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t26_short_id_don_nhat": {
+   "index": 25,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t27_qua_han_thi_giet_va_tra_124": {
+   "index": 26,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: mong doi 124, duoc 125: "
+  },
+  "t28_qua_han_giet_ca_CON_CHAU": {
+   "index": 27,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can kiem bang cay tien trinh that)"
+  },
+  "t29_status_tim_theo_short_id": {
+   "index": 28,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t30_status_id_khong_co": {
+   "index": 29,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t31_stop_tu_choi_khi_khoa_danh_tinh_khac": {
+   "index": 30,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t32_stop_tu_choi_khi_khong_co_khoa": {
+   "index": 31,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t33_stop_giet_that": {
+   "index": 32,
+   "result": "skipped",
+   "note": "bo qua tren Windows"
+  },
+  "t34_run_thieu_lenh": {
+   "index": 33,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t35_json_doc_duoc_bang_may": {
+   "index": 34,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t36_so_ghi_nguyen_tu": {
+   "index": 35,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t37_khong_can_truyen_workspace": {
+   "index": 36,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t38_dung_o_thu_muc_CON_van_ra_GOC": {
+   "index": 37,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t39_bien_moi_truong_TL_WORKSPACE": {
+   "index": 38,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t40_HAI_BAN_CLONE_hai_duong_dan_CUNG_danh_tinh": {
+   "index": 39,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t41_kho_khac_bi_chan": {
+   "index": 40,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t42_khong_co_remote_van_bi_chan_khi_doi_kho": {
+   "index": 41,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t43_commit_goc_lech_bi_chan": {
+   "index": 42,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t44_bon_cach_viet_URL_cung_mot_danh_tinh": {
+   "index": 43,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t45_token_trong_URL_KHONG_duoc_lo_ra": {
+   "index": 44,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t46_run_cung_dung_duoc_neo_kho": {
+   "index": 45,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t47_console_khong_UTF8_van_in_duoc_duong_dan_co_dau": {
+   "index": 46,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t48_host_gia_mao_KHONG_duoc_khop": {
+   "index": 47,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t49_owner_repo_khong_phan_biet_hoa_thuong": {
+   "index": 48,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t50_stop_roi_runner_KHONG_duoc_de_len_so": {
+   "index": 49,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can kiem rieng)"
+  },
+  "t51_ma_thoat_ngoai_khoang_khong_bi_cat_cut": {
+   "index": 50,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can tin hieu POSIX)"
+  },
+  "t52_so_hong_KHONG_duoc_im_lang": {
+   "index": 51,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t53_doctor_bao_du_khi_du": {
+   "index": 52,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: rc=12 · stderr='' · stdout JSON cua luot hong: {"
+  },
+  "t54_doctor_thieu_cong_cu_bat_buoc_thi_DO": {
+   "index": 53,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t55_doctor_nhan_python_khong_can_ten_python3": {
+   "index": 54,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim khong duoi .exe)"
+  },
+  "t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con": {
+   "index": 55,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t57_host_KHONG_co_dau_cham_van_phai_chan": {
+   "index": 56,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t58_expected_repo_mot_doan_bi_TU_CHOI": {
+   "index": 57,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t59_so_KHONG_luu_doi_so_nguyen_van": {
+   "index": 58,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc": {
+   "index": 59,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can .exe rong)"
+  },
+  "t61_run_root_khong_ghi_duoc_KHONG_do_traceback": {
+   "index": 60,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125": {
+   "index": 61,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: da giet het cay ma tra 125 (phai 124)"
+  },
+  "t63_chau_phot_lo_SIGTERM_ma_bao_da_giet_ca_cay_la_noi_doi": {
+   "index": 62,
+   "result": "skipped",
+   "note": "ca nay dung SIG_IGN cua POSIX; duong Windows la t62"
+  },
+  "t67_chau_sinh_SAU_luc_chup_van_phai_bi_dem": {
+   "index": 63,
+   "result": "skipped",
+   "note": "dua tren SIGTERM cua POSIX; duong Windows la t62"
+  },
+  "t66_chau_setsid_roi_khoi_nhom_van_phai_bi_giet": {
+   "index": 64,
+   "result": "skipped",
+   "note": "setsid la khai niem POSIX; duong Windows la t62"
+  },
+  "t64_short_id_da_bi_GIANH_thi_khong_duoc_cap_lai": {
+   "index": 65,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t65_run_root_TUONG_DOI_van_giao_duoc_ban_chup_cho_con": {
+   "index": 66,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t68_kho_duong_dan_SAU_neu_host_van_phai_QUA": {
+   "index": 67,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t69_stop_luot_DA_KET_THUC_khong_duoc_doi_so": {
+   "index": 68,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t70_PROMPT_FILE_ma_khong_co_prompt_file_phai_bi_CHAN": {
+   "index": 69,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t71_ban_chup_prompt_phai_KIN_va_bi_XOA": {
+   "index": 70,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t76_wrapper_thoat_khong_duoc_xoa_prompt_cua_chau": {
+   "index": 71,
+   "result": "skipped",
+   "note": "ca nhom tien trinh POSIX; Windows can fixture that rieng"
+  },
+  "t77_ban_chup_qua_han_bi_QUET_du_khong_xoa_duoc_ngay": {
+   "index": 72,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t72_bi_ngat_KHONG_duoc_ghi_thanh_xong": {
+   "index": 73,
+   "result": "skipped",
+   "note": "SIGINT tren Windows khong cung ngu nghia; can ca rieng"
+  },
+  "t73_doctor_phai_do_bash_va_npm": {
+   "index": 74,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t74_dut_ong_KHONG_duoc_nuot_ma_that": {
+   "index": 75,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t75_tep_tam_mo_coi_bi_don": {
+   "index": 76,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t78_khong_do_duoc_nhom_KHONG_phai_cay_rong": {
+   "index": 77,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t79_job_windows_phai_kiem_ket_qua_dat_gioi_han": {
+   "index": 78,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t80_job_pid_tang_buffer_khi_qua_suc_chua": {
+   "index": 79,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t81_chup_cay_windows_thieu_creationdate_phai_fail_closed": {
+   "index": 80,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r766_t81_khong_phu_thuoc_pid_cua_luot_chay": {
+   "index": 81,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung": {
+   "index": 82,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t82_dot_bien_khong_duoc_mat_qua_30_phan_tram": {
+   "index": 83,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t84_nhom_van_tay_khong_duoc_bat_oan_co_bat_tat": {
+   "index": 84,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t85_do_codex_khong_duoc_fail_open_khi_dong_dau_la_canh_bao": {
+   "index": 85,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_goc_tam_tranh_to_tien_co_git": {
+   "index": 86,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t86_chuan_bi_nhan_ca_base64_lan_json_tho_va_tu_choi_rac": {
+   "index": 87,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t87_khong_duoc_xuat_digest_on_dinh_cua_gia_tri_bien": {
+   "index": 88,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t88_hook_phien_do_theo_NANG_LUC_khong_theo_bam_toan_tep": {
+   "index": 89,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t89_harness_phai_hoan_nguyen_trang_thai_toan_cuc": {
+   "index": 90,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t90_tu_tach_nhom_khi_chung_nhom_voi_vo_shell": {
+   "index": 91,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t91_ban_khai_moi_truong_khong_duoc_chet_va_khong_duoc_doan": {
+   "index": 92,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t92_khong_duoc_killpg_khi_pid_KHONG_phai_truong_nhom": {
+   "index": 93,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t93_do_codex_khong_duoc_nang_nhan_vuot_qua_bang_chung": {
+   "index": 94,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t94_canh_bao_TRUOC_khi_credential_het_han": {
+   "index": 95,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t95_tuoi_anh_chup_doc_dung_va_khong_chet": {
+   "index": 96,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t96_kiem_song_phai_chay_KE_CA_khi_sap_het_han": {
+   "index": 97,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t104_khong_duoc_dung_API_CHI_CO_TREN_MOT_NEN_ma_khong_hoi_truoc": {
+   "index": 98,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t105_doctor_auth_hong_thi_DO_du_binary_chay_duoc": {
+   "index": 99,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t106_doctor_binary_hong_dau_PATH_khong_duoc_che_binary_tot": {
+   "index": 100,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t107_doc_moi_truong_KHONG_duoc_chon_bien_giu_cho": {
+   "index": 101,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT": {
+   "index": 102,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can shim .cmd cho fixture)"
+  },
+  "t109_bat_buoc_giai_THEO_NEN_khong_phai_mot_bool_chung": {
+   "index": 103,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t110_rest_github_phan_loai_theo_HEADER_khong_theo_MA_TRANG_THAI": {
+   "index": 104,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_rest_5xx_khong_header_la_khong_do_duoc": {
+   "index": 105,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_mcp_endpoint_5xx_khong_header_la_khong_do_duoc": {
+   "index": 106,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1313_canh_gh_chi_noi_chan_khi_kho_chan": {
+   "index": 107,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t111_gh_da_xac_thuc_KHONG_phai_bang_chung_lam_duoc_viec": {
+   "index": 108,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t112_tran_tong_suy_tu_SO_PROBE_va_het_ngan_sach_KHONG_phai_hong": {
+   "index": 109,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t113_probe_github_phai_nhan_credential_DA_CHUAN_HOA": {
+   "index": 110,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t114_ngan_sach_phu_CA_khoi_kha_dung_va_khong_thanh_THIEU": {
+   "index": 111,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t103_nam_finding_cua_bot_review_PR128": {
+   "index": 112,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t115_duong_MCP_phai_duoc_DO_va_KHONG_duoc_tinh_la_lam_duoc_viec": {
+   "index": 113,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho": {
+   "index": 114,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t116_moi_ham_ca_phai_duoc_DANG_KY_bang_decorator": {
+   "index": 115,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t118_headline_KHONG_duoc_dem_ca_BO_QUA_la_da_qua": {
+   "index": 116,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t119_main_nhanh_mac_dinh_PHAI_in_headline_bang_dong_ket_qua": {
+   "index": 117,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t120_subprocess_decoding_chong_loi_charmap_tren_windows": {
+   "index": 118,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t121_do_openai_llm_qua_cli_khong_fail_open_va_khong_log": {
+   "index": 119,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t162_do_anthropic_api_khong_goi_mac_dinh_va_phan_loai_het_credit": {
+   "index": 120,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t122_ung_vien_bash_thu_tu_PATH_dedup_va_fallback_ProgramFiles": {
+   "index": 121,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t123_bridge_thieu_session_start_sh_phai_rc12_truoc_khi_probe": {
+   "index": 122,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t124_bridge_khong_co_bash_chay_duoc_phai_rc12_khong_fail_open": {
+   "index": 123,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t125_bridge_bo_bash_hong_dau_PATH_va_truyen_rc_hook_ve_nguyen_ven": {
+   "index": 124,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can fake bash .exe chay duoc; duong POSIX do o CI ubuntu)"
+  },
+  "t126_bridge_hook_vuot_han_phai_rc124_khong_phai_treo_hay_0": {
+   "index": 125,
+   "result": "skipped",
+   "note": "bo qua tren Windows (can fake bash .exe chay duoc; duong POSIX do o CI ubuntu)"
+  },
+  "t127_settings_phai_noi_day_bridge_exec_form_va_khong_dung_den_PreToolUse": {
+   "index": 126,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t128_bridge_duong_loi_khong_duoc_chet_UnicodeEncodeError_cp1258": {
+   "index": 127,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t129_probe_qua_han_la_CHUA_DO_khong_phai_THIEU": {
+   "index": 128,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t130_qua_han_luot_dau_retry_thanh_cong_van_la_CO": {
+   "index": 129,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t131_hong_that_khong_phai_qua_han_van_la_THIEU": {
+   "index": 130,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t132_xac_thuc_qua_han_la_CHUA_DO_khong_phai_THIEU": {
+   "index": 131,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t133_do_codex_spawn_bang_duong_dan_da_resolve_khong_ten_tran": {
+   "index": 132,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t134_kiem_song_dang_bat_thi_footer_khong_khuyen_bat_lai": {
+   "index": 133,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t135_phien_ban_va_xac_thuc_bao_qua_han_bang_CO_KIEU": {
+   "index": 134,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t136_qua_han_roi_hong_that_o_luot_retry_van_la_THIEU": {
+   "index": 135,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t137_ung_vien_hong_that_cong_ung_vien_qua_han_la_CHUA_DO": {
+   "index": 136,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t138_auth_het_ngan_sach_phai_vao_CHUA_DO": {
+   "index": 137,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t139_ung_vien_qua_han_khong_duoc_che_ung_vien_tot": {
+   "index": 138,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t140_doctor_text_tach_CHUA_DO_khoi_THIEU_va_DU": {
+   "index": 139,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t141_comment_timeout_phai_co_version_nguon_va_phep_do": {
+   "index": 140,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t142_ban_sao_roi_chi_duoc_tha_khi_goc_vang_git": {
+   "index": 141,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t101_phan_tich_doi_so_phai_do_NGAY_khong_doi_chay_het_suite": {
+   "index": 142,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t102_khong_go_duoc_policy_thi_phai_CHAN_codex": {
+   "index": 143,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t100_cong_cu_policy_KHONG_BAO_GIO_duoc_ghi_vao_config": {
+   "index": 144,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t99_nhat_ky_ca_phai_song_sot_qua_mot_cu_giet": {
+   "index": 145,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t98_CO_CREDENTIAL_khong_duoc_thanh_kha_dung_o_tang_doctor": {
+   "index": 146,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20261107_doctor_SAP_HET_HAN_da_kiem_song_dat_la_da_chung_minh": {
+   "index": 147,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t97_nap_ban_sao_khong_duoc_an_phai_BYTECODE_CU": {
+   "index": 148,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t143_mcp_endpoint_do_DAU_KIA_cua_day_va_KHONG_duoc_tinh_la_lam_duoc_viec": {
+   "index": 149,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t144_run_ghi_nonce_va_hmac_khong_lo_khoa": {
+   "index": 150,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t145_agy_cong_cu_va_kha_nang": {
+   "index": 151,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t146_do_antigravity_cac_trang_thai_va_luong": {
+   "index": 152,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t147_agy_fallback_localappdata_windows": {
+   "index": 153,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t148_doctor_chay_agy_models_MOT_lan_cho_ca_CONG_CU_lan_KHA_NANG": {
+   "index": 154,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t149_doctor_do_actionlint_va_shellcheck": {
+   "index": 155,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t150_doctor_do_bien_utf8_in_ca_khi_xanh": {
+   "index": 156,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t151_m3_phan_biet_da_chay_voi_tep_moi": {
+   "index": 157,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t152_hook_cai_dat_va_khop_al_ver_ci": {
+   "index": 158,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t153_doctor_do_duong_dan_kho_co_dau_cach_hoac_phi_ascii": {
+   "index": 159,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t154_m3_dau_vet_CU_KHONG_con_la_DA_CHAY": {
+   "index": 160,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t155_m3_hook_cuc_bo_ghi_dau_vet_truoc_cong_remote": {
+   "index": 161,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r01_worktree_that_bi_chan": {
+   "index": 162,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r02_clone_that_di_tiep": {
+   "index": 163,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r03_probe_ghi_bi_tu_choi_thi_do": {
+   "index": 164,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r04_spawn_rc0_dau_ra_rong_bi_chan": {
+   "index": 165,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r05_trust_thieu_khoa_la_khong_do_duoc": {
+   "index": 166,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r06_probe_hong_khong_override_phai_chan": {
+   "index": 167,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r07_override_ly_do_rong_bi_tu_choi": {
+   "index": 168,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r08_override_co_ly_do_duoc_ghi_so": {
+   "index": 169,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r09_run_json_giu_ba_trang_thai_probe": {
+   "index": 170,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r10_trust_json_hong_bi_chan_sach": {
+   "index": 171,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r11_trust_gia_tri_that_ba_chieu": {
+   "index": 172,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r12_prompt_doi_ngay_sau_preflight_phai_DO": {
+   "index": 173,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r14_run_json_bam_lai_dung_hai_log": {
+   "index": 174,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r15_moi_provider_chi_mot_transport_va_hai_luot_on_dinh": {
+   "index": 175,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20261107_cli_gia_bang_python_phai_CHAY_DUOC_that": {
+   "index": 176,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_ghi_model_phuc_vu_tung_response_va_khong_lo_bi_mat": {
+   "index": 177,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_chi_ghi_dong_cho_phep_nguyen_van_ke_ca_truoc_trace": {
+   "index": 178,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khung_chi_nhan_tu_tungstenite_protocol_dung_vi_tri_va_dung_su_kien": {
+   "index": 179,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_dong_vuot_tran_khong_parse_va_doc_co_gioi_han": {
+   "index": 180,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khung_cut_o_EOF_hoac_giua_doan_doc_khong_nhan_va_tinh_mat": {
+   "index": 181,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_bo_loc_hong_xa_ong_co_gioi_han": {
+   "index": 182,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ghi_ket_qua_tu_luong_that_loi_va_mat_deu_ha_trang_thai": {
+   "index": 183,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ghi_ket_qua_chot_luong_TRUOC_roi_moi_chup": {
+   "index": 184,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_chot_trang_thai_luong_O_RANH_GIOI_cho_khong_lay_mau_lai": {
+   "index": 185,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_cat_nhieu_doan_ma_token_roi_cho_cat_van_tinh_mat": {
+   "index": 186,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_model_khong_utf8_nghiem_khong_nhan_va_tinh_mat": {
+   "index": 187,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_cho_phep_chi_dung_LF_hoac_mot_CRLF": {
+   "index": 188,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_byte_xa_va_dong_khong_ghi_duoc_van_duoc_dem": {
+   "index": 189,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_lenh_run_khung_mat_thi_run_json_KHONG_DO_DUOC": {
+   "index": 190,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_quet_moi_tran_doc_khung_vat_cho_cat_luon_KHONG_DO_DUOC": {
+   "index": 191,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_dai_su_kien_khac_khong_tinh_mat_moi_tran": {
+   "index": 192,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dong_NHAN_dai_khong_xac_nhan_duoc_loai_la_KHONG_RO": {
+   "index": 193,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_khung_mot_doan_phan_loai_theo_type_DA_PARSE": {
+   "index": 194,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_het_dem_dung_phan_chua_ghi": {
+   "index": 195,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_so_truoc_khi_chot_khong_DO_DUOC": {
+   "index": 196,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ket_thuc_chot_luong_TRUOC_khi_dong_tep": {
+   "index": 197,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_khong_sinh_duoc_luong_doc_thi_dong_ong_va_KHONG_DO_DUOC": {
+   "index": 198,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_response_hong_tung_vi_tu_tinh_mat_khong_loi": {
+   "index": 199,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_tien_to_dong_dai_co_tran_va_noi_qua_doan": {
+   "index": 200,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ket_dong_tien_to_ung_vien_ma_khong_token_la_KHONG_RO": {
+   "index": 201,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ngu_phap_khung_tung_thanh_phan": {
+   "index": 202,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_hop_dong_ngu_phap_bo_loc_theo_hanh_vi": {
+   "index": 203,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_bo_sinh_bien_the_co_du_phep": {
+   "index": 204,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_dot_bien_tu_sinh_moi_thanh_phan_regex": {
+   "index": 205,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_ghi_so_chup_rieng_ket_loi_dem": {
+   "index": 206,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r926_lenh_run_doc_xong_luc_dong_tep_thi_KHONG_DO_DUOC": {
+   "index": 207,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_ket_luan_model_chi_DO_DUOC_khi_du_ba_dieu_kien": {
+   "index": 208,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_rust_log_thua_ke_bi_GHI_DE_khong_noi": {
+   "index": 209,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_khong_co_khung_thi_KHONG_DO_DUOC_khong_suy_tu_m": {
+   "index": 210,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_khong_phai_codex_giu_nguyen_so_va_stderr": {
+   "index": 211,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r925_codex_qua_han_van_124_va_giu_khung_da_den": {
+   "index": 212,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: mong doi 124, duoc 125: "
+  },
+  "r925_chau_giu_ong_stderr_thi_khong_treo_va_KHONG_DO_DUOC": {
+   "index": 213,
+   "result": "skipped",
+   "note": "bo qua tren Windows (chau thua ke handle stderr can fixture rieng; duong POSIX do o CI ubuntu)"
+  },
+  "r925_bo_loc_hong_thi_ghi_loi_va_xa_ong_khong_ghi_dong_chua_loc": {
+   "index": 214,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO": {
+   "index": 215,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r17_schema_tu_choi_reviewed_sha_khac_exact_head": {
+   "index": 216,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r18_schema_tu_choi_generation_khac": {
+   "index": 217,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r19_schema_tu_choi_role_khong_duoc_cho_phep": {
+   "index": 218,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r20_schema_tu_choi_identity_khong_duoc_cho_phep": {
+   "index": 219,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r21_bon_mutant_noi_semantic_allowlist_phai_lam_oracle_DO": {
+   "index": 220,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1336_bang_m5_hai_validator_cung_ket_qua": {
+   "index": 221,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1336_oracle_stdlib_khop_ngu_nghia_validator_that": {
+   "index": 222,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_than_hook_KHONG_duoc_co_duong_mang_nao": {
+   "index": 223,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_chan_socket_that_ma_than_hook_van_chay_dung": {
+   "index": 224,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_cac_phep_do_cuc_bo_van_dung": {
+   "index": 225,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_lop_tham_import_van_co_rang": {
+   "index": 226,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r345_dot_bien_ba_phep_do_cuc_bo_lam_ca_dich_DO": {
+   "index": 227,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r347_tham_import_van_song_tren_python_truoc_310": {
+   "index": 228,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r347_dot_bien_bo_duong_lui_310_lam_ca_dich_DO": {
+   "index": 229,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r351_co_chi_thi_thi_KHONG_duoc_dat_moc": {
+   "index": 230,
+   "result": "skipped",
+   "note": "bo qua: khoi dat moc la shell POSIX"
+  },
+  "r351_KHONG_co_chi_thi_thi_van_phai_dat_moc": {
+   "index": 231,
+   "result": "skipped",
+   "note": "bo qua: khoi dat moc la shell POSIX"
+  },
+  "r351_requirements_cua_kho_khong_phai_tra_gia": {
+   "index": 232,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r348_goi_chi_co_CLI_khong_duoc_bao_dong_gia": {
+   "index": 233,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r348_dot_bien_bo_isidentifier_lam_ca_dich_DO": {
+   "index": 234,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r349_backend_PDF_du_phong_chay_thi_dung_noi_la_bi_chan": {
+   "index": 235,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_doctor_doc_dung_home_da_materialize": {
+   "index": 236,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_env_policy_cung_home_hai_chieu": {
+   "index": 237,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_auth_hong_utf8_tra_loi_co_kiem_soat": {
+   "index": 238,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_schema_truoc_freshness_va_home_materialize": {
+   "index": 239,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_child_khong_nhan_snapshot_va_rac_chan_truoc_probe": {
+   "index": 240,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_storage_kernel_guardrails": {
+   "index": 241,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_recovery_probe_rollback_va_snapshot_moi": {
+   "index": 242,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_checkpoint_resume_va_gia_auth_khong_refund": {
+   "index": 243,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_timeout_sau_output_khong_refund": {
+   "index": 244,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa"
+  },
+  "r484_g2_probe_isolated_marker_va_refresh": {
+   "index": 245,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_hook_shell_scrub_truoc_probe": {
+   "index": 246,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX; verified on WSL Linux"
+  },
+  "r484_g8_hook_scrub_kin_voi_bash_env": {
+   "index": 247,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX; verified on WSL Linux"
+  },
+  "r484_g8_run_xong_khong_mang_failure_class": {
+   "index": 248,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g2_bridge_scrub_va_chot_remote": {
+   "index": 249,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g4_windows_sid_alias_identity": {
+   "index": 250,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g6_trust_windows_separator_aliases": {
+   "index": 251,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g6_trust_posix_backslash_is_not_separator": {
+   "index": 252,
+   "result": "skipped",
+   "note": "POSIX literal backslash semantics measured on Linux"
+  },
+  "r1757_noi_dung": {
+   "index": 253,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_workspace": {
+   "index": 254,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_profile": {
+   "index": 255,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_tinh_moi": {
+   "index": 256,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_cach_ly": {
+   "index": 257,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1757_neo_va_bo_chan": {
+   "index": 258,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bo_test_kin_voi_credential_cua_phien": {
+   "index": 259,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bridge_vang_codex_hoan_materialize_sau_hook": {
+   "index": 260,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_bridge_codex_co_mat_nhung_hong_van_hoan": {
+   "index": 261,
+   "result": "skipped",
+   "note": "BO QUA shim POSIX"
+  },
+  "r484_g7_hook_vang_codex_cai_cli_truoc_materialize": {
+   "index": 262,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r484_g7_materializer_khong_ghi_duoc_trang_thai_noi_dung_ly_do": {
+   "index": 263,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_tu_choi_ghi_dung_ban_da_probe": {
+   "index": 264,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_credential_status_home_sai_la_chan_khong_traceback": {
+   "index": 265,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_khong_ghi_duoc_trang_thai_tu_choi_phai_noi_ra": {
+   "index": 266,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r952_auth_json_truong_la_kieu_object_van_doc_duoc": {
+   "index": 267,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r484_g7_auth_doi_truoc_khi_thay_thi_giu_ban_moi": {
+   "index": 268,
+   "result": "skipped",
+   "note": "đo trên POSIX; nhánh Windows dùng cùng phép đọc lại trước os.replace"
+  },
+  "r802_doctor_rg_tran_hong_la_BI_CHE": {
+   "index": 269,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_rg_chi_ban_tot_khong_BI_CHE": {
+   "index": 270,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_git_tran_hong_la_BI_CHE": {
+   "index": 271,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_bash_ngoai_pham_vi_BI_CHE": {
+   "index": 272,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_doctor_ten_tran_tu_muc_PATH_rong": {
+   "index": 273,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1077_doctor_khong_shebang_chay_duoc_khong_BI_CHE": {
+   "index": 274,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_doctor_khong_shebang_hong_van_BI_CHE": {
+   "index": 275,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_probe_khong_chay_lai_khi_khong_phai_ENOEXEC": {
+   "index": 276,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_xac_thuc_khong_shebang_chay_duoc": {
+   "index": 277,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_retry_giu_argv_env": {
+   "index": 278,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_doctor_codex_status_khong_shebang": {
+   "index": 279,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_llm_khong_shebang_ten_tran_giai_PATH": {
+   "index": 280,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_probe_doctor_khong_spawn_tran": {
+   "index": 281,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1077_PATH_rong_khong_bo_qua_wrapper_dau": {
+   "index": 282,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1077_cwd_dai_khong_keo_dai_duong_da_chay_duoc": {
+   "index": 283,
+   "result": "skipped",
+   "note": "BO QUA can getcwd Linux dai hon PATH_MAX"
+  },
+  "r1077_PATH_hop_dong_glibc": {
+   "index": 284,
+   "result": "skipped",
+   "note": "BO QUA can Linux (ETXTBSY, glibc)"
+  },
+  "r802_cai_rg_windows_chon_ban_chay_duoc": {
+   "index": 285,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r802_cac_duong_dan_chi_trong_PATH_va_theo_PATHEXT": {
+   "index": 286,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_runner_tra_lai_con_tro_nguoi_goi": {
+   "index": 287,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_bang_cai_rg_khop_cong_cu_yaml": {
+   "index": 288,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r802_hook_linux_rg_hong_van_thu_cargo": {
+   "index": 289,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r802_hook_windows_khong_cai_in_dung_lenh": {
+   "index": 290,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_thieu_chuan_bi_thi_cai_dung_mot_lan": {
+   "index": 291,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_du_het_khong_cai_gi": {
+   "index": 292,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_trinh_cai_xanh_ma_do_lai_thieu_la_CHUA_DAT": {
+   "index": 293,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cong_cu_tuy_chon_thieu_khong_cai": {
+   "index": 294,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cong_cu_vang_khoi_ket_qua_do_la_thieu": {
+   "index": 295,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ket_qua_do_hong_la_KHONG_DO_DUOC": {
+   "index": 296,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_do_hong_khong_pip_ruff": {
+   "index": 297,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ten_la_trong_ban_ke_la_KHONG_DO_DUOC": {
+   "index": 298,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_hai_cong_cu_thieu_cai_ca_hai": {
+   "index": 299,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ruff_lech_ban_ghim_thi_pip_dung_ban": {
+   "index": 300,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_hai_ban_ghim_ruff_la_KHONG_DO_DUOC": {
+   "index": 301,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_ruff_tran_lech_chi_canh_bao": {
+   "index": 302,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_probe_ruff_tran_treo_bi_cat": {
+   "index": 303,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_trinh_cai_lo_TERM_van_bi_giet": {
+   "index": 304,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_het_ngan_sach_khong_cai": {
+   "index": 305,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_bien_tran_khong_phai_so_dung_mac_dinh": {
+   "index": 306,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_tran_bang_0_ve_mac_dinh_so_0_dau_la_thap_phan": {
+   "index": 307,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1474_cau_truc_hook_ban_ke_ci_that": {
+   "index": 308,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1474_skill_work_packet_probe_shellcheck_ruff": {
+   "index": 309,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r831_cai_rg_linux_chon_ban_chay_duoc": {
+   "index": 310,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_macos_chon_ban_chay_duoc": {
+   "index": 311,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_linux_python_ham_ke_thua": {
+   "index": 312,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r831_cai_rg_macos_python_ham_ke_thua": {
+   "index": 313,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1078_ham_python_khong_phai_python_khong_duoc_goi": {
+   "index": 314,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1078_hinh_dang_chon_python_bang_type_P": {
+   "index": 315,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1078_py_dung_lai_khong_tuyet_doi_phai_thoat_4": {
+   "index": 316,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1122_kenh_loi_phai_thuoc_luot_ngoai": {
+   "index": 317,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_kenh_ca_qua_khong_mang_chi_tiet_cu": {
+   "index": 318,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_nhat_ky_loi_io_khong_in_traceback_dai": {
+   "index": 319,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_loi_mang_thong_diep_cat_160": {
+   "index": 320,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_khong_assert_tran_trong_ca": {
+   "index": 321,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_tach_nhom_loi_giu_loai_va_thong_diep_160": {
+   "index": 322,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_reporter_unicode_console_khong_utf8": {
+   "index": 323,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_nhat_ky_giu_loai_va_thong_diep_160": {
+   "index": 324,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_chot_ca_khac_giu_thong_diep_nhung_van_la_loi": {
+   "index": 325,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_loi_bien_dich_dot_bien_cat_160": {
+   "index": 326,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_reporter_giu_loai_va_cat_dung_thong_diep": {
+   "index": 327,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1122_con_python_giai_ma_utf8": {
+   "index": 328,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cham_mot_ca_chi_TinHieuChotCa_la_giet": {
+   "index": 329,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_ket_luan_mutant_neutral_do_khong_cap_tin_dung": {
+   "index": 330,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cham_lap_ca_doi_dung_TinHieuChotCa": {
+   "index": 331,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_chay_dot_bien_noi_neutral_va_cham_theo_loai": {
+   "index": 332,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_cc_test_chi_chot_cua_suite_la_do": {
+   "index": 333,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_harness_trung_ten_loai_khong_cap_tin_dung": {
+   "index": 334,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_harness_duoi_stdout_gia_khong_cap_tin_dung": {
+   "index": 335,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_n13_do_bash_cung_phai_loc_env_cha": {
+   "index": 336,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1079_cc_chay_suite_phai_do_hanh_vi": {
+   "index": 337,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_lop_khac_cung_qualname_khong_la_chot": {
+   "index": 338,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_san_pham_chot_ca_khac_khong_la_giet": {
+   "index": 339,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_harness_chot_ca_khac_khong_la_giet": {
+   "index": 340,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_khoi_tao_module_khong_duoc_gia_kenh": {
+   "index": 341,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_khoi_tao_module_gia_kenh_roi_thoat_la_loi": {
+   "index": 342,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_runner_stdin_utf8_khi_tmpdir_co_dau": {
+   "index": 343,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1117_cay_harness_chep_runner_that": {
+   "index": 344,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_credential_chot_ca_khac_khong_la_giet": {
+   "index": 345,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_ca_dich_vang_phai_lam_cong_do": {
+   "index": 346,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review_khoa_neutral_phai_do_hanh_vi": {
+   "index": 347,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review4_product_shared_template_call_other": {
+   "index": 348,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_ca_trung_ma_bi_tu_choi_luc_dang_ky": {
+   "index": 349,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review5_product_direct_CA_must_reject_shared_code": {
+   "index": 350,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review5_harness_direct_CA_must_reject_before_running": {
+   "index": 351,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review6_cham_mot_ca_kiem_registry_truoc_chay": {
+   "index": 352,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_review6_chay_bo_ca_kiem_registry_truoc_chay": {
+   "index": 353,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1079_registry_nhanh_hook_tu_choi_truoc_chay": {
+   "index": 354,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_cai_linux_chon_ban_chay_duoc": {
+   "index": 355,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1404_cai_apt_update_roi_thu_lai": {
+   "index": 356,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_gian_cach_va_so_lan": {
+   "index": 357,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_thu_tu_sleep_update_va_ten_kenh": {
+   "index": 358,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_sleep_hong_van_cai_lai_va_giu_ma_lan_cuoi": {
+   "index": 359,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_bien_hong_ve_mac_dinh": {
+   "index": 360,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_khong_phai_apt_khong_thu_lai": {
+   "index": 361,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1547_choco_khong_shim_roi_thu_lai_duoc": {
+   "index": 362,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_choco_luon_khong_shim_het_tran": {
+   "index": 363,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_choco_duoc_ngay_khong_khoi_khong_cho": {
+   "index": 364,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_khong_choco_khong_apt_khong_thu_lai": {
+   "index": 365,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1674_sleep_gia_khong_bi_path_che": {
+   "index": 366,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1547_w1_san_thu_co_lap_rg_that": {
+   "index": 367,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1479_kenh_rieng_tung_lan_thu_lai": {
+   "index": 368,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1479_source_khong_lot_bien": {
+   "index": 369,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1404_thu_lai_chot_chi_tiet": {
+   "index": 370,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_macos_chon_ban_chay_duoc": {
+   "index": 371,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_windows_chon_ban_chay_duoc": {
+   "index": 372,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_cai_python_khong_in_thu_muc_ban_hong": {
+   "index": 373,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r886_n1_ten_tran_theo_path_moi_nen": {
+   "index": 374,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n2_python_hong_dau_path_khong_DAT": {
+   "index": 375,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n3_chi_python3_DAT_va_do_dung_interpreter": {
+   "index": 376,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r886_n4_khong_ten_nao_noi_ro_thieu_gi": {
+   "index": 377,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n6_giai_ten_tinh_windows_va_posix": {
+   "index": 378,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r886_n1_bo_qua_tep_khong_thuc_thi": {
+   "index": 379,
+   "result": "skipped",
+   "note": "BO QUA X_OK khong co nghia tren Windows"
+  },
+  "r886_ten_python_khop_cai_cong_cu_sh": {
+   "index": 380,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_bat_buoc_bash_khong_dua_rg_hong_len_dau": {
+   "index": 381,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r858_hinh_dang_cong_thuc_cai": {
+   "index": 382,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r858_selftest_editskill_thu_muc_rieng": {
+   "index": 383,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r868_kenh_rieng_khong_doc_stdout_trinh_cai": {
+   "index": 384,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_writer_muon_khong_lam_treo": {
+   "index": 385,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_khong_bo_chon_doc_dong_cuoi": {
+   "index": 386,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_doc_kenh_hong_thi_dung": {
+   "index": 387,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_ghi_kenh_hong_thi_dung": {
+   "index": 388,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_don_kenh_khi_loi": {
+   "index": 389,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_vong_duyet_ung_vien": {
+   "index": 390,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r868_hinh_dang_kenh_ket_qua": {
+   "index": 391,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1045_cong_cu_tuy_chon_vang_mat_khong_duoc_nhan_giu_path": {
+   "index": 392,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_cong_cu_tuy_chon_thieu_khong_chan_cong_cu_sau": {
+   "index": 393,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_cong_cu_bat_buoc_hong_van_dung": {
+   "index": 394,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_bat_buoc_kiem_cuoi_luot_source_hong_thi_dung_ca_loat": {
+   "index": 395,
+   "result": "skipped",
+   "note": "BO QUA shell POSIX"
+  },
+  "r1045_hinh_dang_dat_theo_trang_thai": {
+   "index": 396,
+   "result": "passed",
+   "note": "qua"
+  },
+  "t156_con_song_esrch_va_mien_loi_proc_stat_theo_nhan": {
+   "index": 397,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "t157_giet_cay_khi_stat_EACCES_van_tron_ven": {
+   "index": 398,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban": {
+   "index": 399,
+   "result": "skipped",
+   "note": "bo qua: nhanh /proc chi co tren Linux"
+  },
+  "t158_comm_hong_SAU_luc_sinh_qua_han_khong_duoc_124_khi_con_song": {
+   "index": 400,
+   "result": "skipped",
+   "note": "bo qua: comm/prctl/proc chi co tren Linux"
+  },
+  "t159_chuong_trinh_ten_tieng_Viet_qua_han_phai_giet_duoc": {
+   "index": 401,
+   "result": "skipped",
+   "note": "bo qua: comm/proc chi co tren Linux"
+  },
+  "t160_giet_cay_chau_setsid_comm_hong_phot_lo_SIGTERM": {
+   "index": 402,
+   "result": "skipped",
+   "note": "bo qua: setsid/proc chi co tren Linux"
+  },
+  "t161_giet_cay_me_da_thoat_chau_cung_nhom_comm_hong": {
+   "index": 403,
+   "result": "skipped",
+   "note": "bo qua: nhom tien trinh/proc chi co tren Linux"
+  },
+  "r927_effort_do_duoc_tu_khung_may_chu": {
+   "index": 404,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_effort_thieu_hoac_sai_kieu_o_mot_khung_thi_KHONG_DO_DUOC": {
+   "index": 405,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_effort_khong_do_duoc_khi_model_khong_do_duoc": {
+   "index": 406,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_tom_tat_sandbox_chi_giu_danh_sach_cho_phep": {
+   "index": 407,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_ngu_phap_sandbox_theo_bang_so_doi_so": {
+   "index": 408,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_trang_thai_sandbox_moi_nhanh": {
+   "index": 409,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_lay_mau_that_thay_sandbox_sau_exec_va_khong_doc_environ": {
+   "index": 410,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r927_lay_mau_loi_doc_va_danh_tinh_doi_khong_bi_nuot": {
+   "index": 411,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r927_canh_cha_doi_giua_hai_luot_quet": {
+   "index": 412,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_phan_loai_lech_ham_thuan": {
+   "index": 413,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1105_cha_zombie_ve_to_tien": {
+   "index": 414,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_chuyen_cha_xuyen_luot": {
+   "index": 415,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_tha_doc_lai_chuoi_to_tien": {
+   "index": 416,
+   "result": "skipped",
+   "note": "can /proc cua Linux"
+  },
+  "r1105_tien_trinh_that_ve_subreaper": {
+   "index": 417,
+   "result": "skipped",
+   "note": "can prctl(PR_SET_CHILD_SUBREAPER) cua Linux"
+  },
+  "r1105_sandbox_lech_luon_co": {
+   "index": 418,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1105_gioi_han_khai_dung_pham_vi": {
+   "index": 419,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that": {
+   "index": 420,
+   "result": "skipped",
+   "note": "phan _quet can /proc cua Linux"
+  },
+  "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json": {
+   "index": 421,
+   "result": "skipped",
+   "note": "phan sandbox can /proc cua Linux (effort va KHONG_DO_DUOC ngoai Linux da do o tren)"
+  },
+  "r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows": {
+   "index": 422,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1803_windows_khong_tra_124_khi_con_hau_due": {
+   "index": 423,
+   "result": "failed",
+   "note": "HONG: TinHieuChotCa: da giet het cay ma tra 125 (phai 124)"
+  },
+  "r1252_ghi_tep_ignored": {
+   "index": 424,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_trong_git": {
+   "index": 425,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_khong_ghi_thi_sach": {
+   "index": 426,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_run_root_trong_workspace_bi_loai": {
+   "index": 427,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_khong_do_duoc": {
+   "index": 428,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_tat_co_giu_nguyen": {
+   "index": 429,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_trang_thai_khac_khong_bi_de": {
+   "index": 430,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_gioi_han_khai": {
+   "index": 431,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_cat_50": {
+   "index": 432,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_bieu_dien_khong_nhap_nhang": {
+   "index": 433,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_bo_dem_stat_lam_moi_truoc_chup": {
+   "index": 434,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_bang_chung_an_toan": {
+   "index": 435,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_stop_giu_trang_thai_ket_thuc": {
+   "index": 436,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ngat_khi_chup": {
+   "index": 437,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_han_sau_khi_chup": {
+   "index": 438,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_hien_thi_duong_dan_don_anh": {
+   "index": 439,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_ghi_qua_dir_fd": {
+   "index": 440,
+   "result": "skipped",
+   "note": "bo qua: nen khong co dir_fd/O_NOFOLLOW (Windows dung nhanh du phong, xem _ghi_tep_0600)"
+  },
+  "r1252_status_va_chu_ky_byte_la": {
+   "index": 441,
+   "result": "skipped",
+   "note": "bo qua ve status: Windows khong tao duoc ten tep byte khong phai UTF-8"
+  },
+  "r1252_doi_to_tien_thu_muc_luot": {
+   "index": 442,
+   "result": "skipped",
+   "note": "bo qua: nen tu choi doi ten thu muc luot dang mo tep (do A10)"
+  },
+  "r1252_ket_thuc_som_du_khoa": {
+   "index": 443,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1252_mo_thu_muc_luot_dung_mot_lan": {
+   "index": 444,
+   "result": "skipped",
+   "note": "bo qua: nen khong co dir_fd"
+  },
+  "r1252_bam_tep_khong_theo_lien_ket": {
+   "index": 445,
+   "result": "skipped",
+   "note": "bo qua: nen khong co FIFO/O_NOFOLLOW"
+  },
+  "r1499_phan_loai_agy_theo_argv0": {
+   "index": 446,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_chan_base_url_sai_dang": {
+   "index": 447,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_cho_qua_dang_dung": {
+   "index": 448,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_shim_va_vo_shell": {
+   "index": 449,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_thong_bao_dung_chuoi": {
+   "index": 450,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_khong_va_codex_khong_bi_chot": {
+   "index": 451,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1774_chot_o_moi_noi_goi": {
+   "index": 452,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_ma_tran_agent_khai_bao": {
+   "index": 453,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_khop_hai_cua_15_to_hop": {
+   "index": 454,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_transport_sha256_la_bam_tep_that": {
+   "index": 455,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_khac_cwd_bam_va_chay_tep_trong_workspace": {
+   "index": 456,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_symlink_doi_dich_giua_bam_va_phong": {
+   "index": 457,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_giu_argv0_goc_khi_ghim_tep": {
+   "index": 458,
+   "result": "skipped",
+   "note": "BO QUA r1335_argv0: Windows van thay argv[0] bang duong da bam (venv Windows mac dinh la ban sao)"
+  },
+  "r1335_hanh_vi_codex_theo_agent_da_quyet": {
+   "index": 459,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke": {
+   "index": 460,
+   "result": "skipped",
+   "note": "BO QUA r1335_F4: shebang/errno exec la khai niem POSIX (nhanh chon ung vien dung chung, do tren Linux)"
+  },
+  "r1335_F6_windows_chon_tep_theo_which": {
+   "index": 461,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_P2_windows_bo_ung_vien_khong_duoi": {
+   "index": 462,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1335_bang_transport_tu_choi_ten_trung": {
+   "index": 463,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1375_shutilwin311_chi_nhan_trong_d": {
+   "index": 464,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_fixture_teardown_bao_loi_giu_loi_goc": {
+   "index": 465,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_chau_ghi_muon_khai_pham_vi_bam": {
+   "index": 466,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_doi_chung_ghi_som_lam_ve_bam_do": {
+   "index": 467,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_con_thuong_chung_minh_cay_chet": {
+   "index": 468,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_chau_ghi_trong_han_thi_bam_du": {
+   "index": 469,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_khong_do_duoc_thi_khong_cho": {
+   "index": 470,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_han_chung_cho_moi_lan_do": {
+   "index": 471,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_a_nen_khac_giu_moc_ket_thuc_base": {
+   "index": 472,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_stop_trong_luc_cho_khong_bi_de": {
+   "index": 473,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m1_prompt_linux_xoa_khi_cay_chet": {
+   "index": 474,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r387_m2_ngat_trong_luc_doi_ghi_bi_ngat": {
+   "index": 475,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1509_acl_sandbox_codex_chi_tha_thu_muc_chi_doc": {
+   "index": 476,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1511_acl_tep_thua_ke_sandbox_codex_chi_dan_khong_tha": {
+   "index": 477,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1511_doctor_khong_snapshot_van_noi_ly_do_acl": {
+   "index": 478,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_thay_moi_vi_tri": {
+   "index": 479,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_bam_dung": {
+   "index": 480,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_phan_loai": {
+   "index": 481,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_ket_thuc_som": {
+   "index": 482,
+   "result": "passed",
+   "note": "qua"
+  },
+  "r1695_chup_workspace": {
+   "index": 483,
+   "result": "passed",
+   "note": "qua"
+  }
+ }
+}

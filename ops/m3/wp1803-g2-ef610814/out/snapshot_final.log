@@ -1,0 +1,7 @@
+moi truong: pid=17392 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r1252_trang_thai_khac_khong_bi_de: TinHieuChotCa: van phai ghi ket qua chup: None
+
+LAP r1252_trang_thai_khac_khong_bi_de: 0/1 qua, 0 bo qua, 1 hong
+SIGNATURE {'r1252_trang_thai_khac_khong_bi_de': 'TinHieuChotCa'}

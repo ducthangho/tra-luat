@@ -1,0 +1,212 @@
+{
+ "H-r1252": {
+  "count": 20,
+  "passed": 20,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [],
+  "seconds": 294.67
+ },
+ "H-t62": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [
+   "H-t62-01",
+   "H-t62-02",
+   "H-t62-03",
+   "H-t62-04",
+   "H-t62-05",
+   "H-t62-06",
+   "H-t62-07",
+   "H-t62-08",
+   "H-t62-09",
+   "H-t62-10",
+   "H-t62-11",
+   "H-t62-12",
+   "H-t62-13",
+   "H-t62-14",
+   "H-t62-15",
+   "H-t62-16",
+   "H-t62-17",
+   "H-t62-18",
+   "H-t62-19",
+   "H-t62-20"
+  ],
+  "seconds": 192.39
+ },
+ "H-r927": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 20,
+  "exact": 20,
+  "failed": [],
+  "seconds": 137.78
+ },
+ "F-r1252": {
+  "count": 20,
+  "passed": 20,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [],
+  "seconds": 301.67
+ },
+ "F-t62": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 0,
+  "exact": 0,
+  "failed": [
+   "F-t62-01",
+   "F-t62-02",
+   "F-t62-03",
+   "F-t62-04",
+   "F-t62-05",
+   "F-t62-06",
+   "F-t62-07",
+   "F-t62-08",
+   "F-t62-09",
+   "F-t62-10",
+   "F-t62-11",
+   "F-t62-12",
+   "F-t62-13",
+   "F-t62-14",
+   "F-t62-15",
+   "F-t62-16",
+   "F-t62-17",
+   "F-t62-18",
+   "F-t62-19",
+   "F-t62-20"
+  ],
+  "seconds": 191.24
+ },
+ "F-r927": {
+  "count": 20,
+  "passed": 0,
+  "skipped": 20,
+  "exact": 20,
+  "failed": [],
+  "seconds": 140.41
+ },
+ "effort-H": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort:  {'version': '1.6.2', 'run_id': '946ad1ceb7534c7c9b78211009cdd32a', 'short_id': '946ad1ce', 'ten': '', 'lenh':"
+  ],
+  "spawn": false
+ },
+ "effort-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort:  {'version': '1.6.2', 'run_id': '77722f9b8c19402099dadd797644877a', 'short_id': '77722f9b', 'ten': '', 'lenh':"
+  ],
+  "spawn": false
+ },
+ "r1803_bo_gan_job-H": {
+  "rc": 0,
+  "signal": false,
+  "failed": [],
+  "details": [],
+  "spawn": false
+ },
+ "r1803_bo_gan_job-F": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"
+  ],
+  "details": [
+   "  HONG t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: TinHieuChotCa: da giet het cay ma tra 125 (phai 124)"
+  ],
+  "spawn": false
+ },
+ "r1803_go_cfg_venv_windows-H": {
+  "rc": 1,
+  "signal": true,
+  "failed": [
+   "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+  ],
+  "details": [
+   "  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort: CHAN [15]: probe nang luc khong dat: spawn=DO"
+  ],
+  "spawn": true
+ },
+ "snapshot-F": {
+  "rc": 0,
+  "signal": false,
+  "failed": [],
+  "details": [],
+  "spawn": false
+ },
+ "B": {
+  "total": 482,
+  "counts": {
+   "passed": 370,
+   "skipped": 111,
+   "failed": 1
+  },
+  "red": [
+   "t53_doctor_bao_du_khi_du"
+  ],
+  "seconds": 1301.22,
+  "rc": 1
+ },
+ "T": {
+  "total": 484,
+  "counts": {
+   "passed": 367,
+   "skipped": 111,
+   "failed": 6
+  },
+  "red": [
+   "t27_qua_han_thi_giet_va_tra_124",
+   "t53_doctor_bao_du_khi_du",
+   "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125",
+   "r925_codex_qua_han_van_124_va_giu_khung_da_den",
+   "r484_g2_timeout_sau_output_khong_refund",
+   "r1803_windows_khong_tra_124_khi_con_hau_due"
+  ],
+  "seconds": 1306.47,
+  "rc": 1
+ },
+ "only_T": [
+  "r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows",
+  "r1803_windows_khong_tra_124_khi_con_hau_due"
+ ],
+ "only_B": [],
+ "red_T_minus_B": [
+  "r1803_windows_khong_tra_124_khi_con_hau_due",
+  "r484_g2_timeout_sau_output_khong_refund",
+  "r925_codex_qua_han_van_124_va_giu_khung_da_den",
+  "t27_qua_han_thi_giet_va_tra_124",
+  "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"
+ ],
+ "changed": {
+  "t27_qua_han_thi_giet_va_tra_124": [
+   "passed",
+   "failed"
+  ],
+  "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125": [
+   "passed",
+   "failed"
+  ],
+  "r925_codex_qua_han_van_124_va_giu_khung_da_den": [
+   "passed",
+   "failed"
+  ],
+  "r484_g2_timeout_sau_output_khong_refund": [
+   "passed",
+   "failed"
+  ]
+ },
+ "heartbeat_max_s": 301.0
+}

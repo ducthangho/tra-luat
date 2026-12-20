@@ -1,0 +1,7 @@
+moi truong: pid=14996 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: TinHieuChotCa: effort:  {'version': '1.6.2', 'run_id': '946ad1ceb7534c7c9b78211009cdd32a', 'short_id': '946ad1ce', 'ten': '', 'lenh': {'chuong_trinh': 'codex.exe', 'so_doi_so'
+
+LAP r927_lenh_run_ghi_effort_va_sandbox_vao_run_json: 0/1 qua, 0 bo qua, 1 hong
+SIGNATURE {'r927_lenh_run_ghi_effort_va_sandbox_vao_run_json': 'TinHieuChotCa'}

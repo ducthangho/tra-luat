@@ -16,8 +16,8 @@ Thứ định danh tệp là BĂM, không phải tên nhánh: tìm tệp trên `
 - Đặc tả r2: Antigravity review lượt 2 APPROVE; chủ kho đã uỷ quyền "approve thì duyệt băm". Verdict ở
   `ops/reviews/agy-hai-che-do-b-spec-review-{1,2}-antigravity/`. Băm ghi trên Issue #1807 (comment 7881801263).
 - **CHƯA có lease B, CHƯA có dòng code.**
-- Lease của packet A `agy-hai-che-do-a-r8-g1-claude` đã THU HỒI: bản ghi `ops/thu-hoi/agy-hai-che-do-a-r8-g1-claude.yaml`
-  (căn cứ Issue #1802 comment 7882800248). Nó từng chặn B ở `ci_dang_ky_test.py` và `docs/GOI_AGENT_DA_NEN.md`.
+- Lease của packet A `agy-hai-che-do-a-r8-g1-claude`: chủ kho lệnh bỏ (Issue #1802 comment 7882800248) nhưng sổ `ops/thu-hoi/` CHƯA kích hoạt (`SO_THU_HOI_KICH_HOAT=False`) nên không ghi được bản thu hồi; lease TỰ HẾT HẠN 2026-12-20T08:49:49Z
+  . Nó chặn B tới lúc đó ở `ci_dang_ky_test.py` và `docs/GOI_AGENT_DA_NEN.md`.
 - `.claude/dev/launcher.py` còn bị giữ (đo 07:45Z): `k4-verdict-co-bam-r4-g1-claude` (#1695, đã land, hết hạn
   2026-12-20T17:35:15Z) và `wp1803-r3-g2-codex` (#1803, **một phiên Codex khác đang làm**, kế nhiệm `wp1803-r2-g1-claude`).
   KHÔNG thu hồi lease #1803 để lấy chỗ — đó là việc đang chạy. Đo lại trước khi xin lease:

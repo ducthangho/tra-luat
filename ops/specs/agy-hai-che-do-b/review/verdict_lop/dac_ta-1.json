@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "9369627c9d9a40eea3574210d24c9a5ec70a687ffc289e3d8eaa4cbcaa7ca73e",
+  "luc": "2026-12-20T06:18:47Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "khong_do_duoc"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-spec-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "l2_thieu_tep_trong_write_set",
+      "class_slug": "l2-thieu-tep-trong-write-set",
+      "muc": "P1"
+    },
+    {
+      "id": "quyet_dinh_q7a_khong_kha_thi",
+      "class_slug": "quyet-dinh-q7a-khong-kha-thi",
+      "muc": "P1"
+    },
+    {
+      "id": "l3_n12_thieu_phep_do_do",
+      "class_slug": "l3-n12-thieu-phep-do-do",
+      "muc": "P1"
+    },
+    {
+      "id": "l5_so_do_lease_da_troi",
+      "class_slug": "l5-so-do-lease-da-troi",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "l2-thieu-tep-trong-write-set",
+      "finding_ids": [
+        "l2_thieu_tep_trong_write_set"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "quyet-dinh-q7a-khong-kha-thi",
+      "finding_ids": [
+        "quyet_dinh_q7a_khong_kha_thi"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "l3-n12-thieu-phep-do-do",
+      "finding_ids": [
+        "l3_n12_thieu_phep_do_do"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "l5-so-do-lease-da-troi",
+      "finding_ids": [
+        "l5_so_do_lease_da_troi"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

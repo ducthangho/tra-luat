@@ -1,0 +1,110 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "4599fbfed7646725309bea82aec4e60c7935176f4074cc52a0012841515a23f5",
+  "luc": "2026-12-20T06:43:50Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-spec-review-3-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "q4-n3-sai-co-che-agent-creds",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "q3-han-muc-nang-nhan-khong-do-duoc",
+      "muc": "P1"
+    },
+    {
+      "id": "F3",
+      "class_slug": "l1-dem-muc-va-loi-import-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "luat-dung-mau-thuan-adr0069-va-adr0067",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "executor-codex-sensitive-thieu-ngoai-le-adr0045",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "muc": "P2"
+    },
+    {
+      "id": "F7",
+      "class_slug": "n8-thieu-t148-trong-lenh-nham-dich",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "q4-n3-sai-co-che-agent-creds",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "q3-han-muc-nang-nhan-khong-do-duoc",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "l1-dem-muc-va-loi-import-mau-thuan",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-dung-mau-thuan-adr0069-va-adr0067",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "executor-codex-sensitive-thieu-ngoai-le-adr0045",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "n8-thieu-t148-trong-lenh-nham-dich",
+      "finding_ids": [
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -54,3 +54,8 @@ max_lease_hours: 8
 review_calls_limit: 5
 review_calls_used_truoc: 0
 inference_calls_limit: 0
+da_bi_thay_the: agy-hai-che-do-a-r6-g1-claude
+da_bi_thay_the_ly_do: >-
+  Doc llm_route.py luc bat dau thi cong: dung chung ~/.tra_luat_llm.json thi llm-order ghi de/xoa thu tu agy.
+  Chu kho duyet tach tep rieng ~/.tra_luat_agy.json; spec len r6 (Antigravity approve luot 7). Lease r5 con han
+  toi 04:14Z nen phai co bia mo. Chua co dong ma nao duoc viet duoi lease r5.

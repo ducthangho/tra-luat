@@ -1,0 +1,56 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1802
+packet_id: agy-hai-che-do-a
+revision: 6
+generation: 1
+lease_id: agy-hai-che-do-a-r6-g1-claude
+role: executor
+provider: claude
+executor: claude
+reviewer: google_antigravity
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+reviewed_sha_required: a47f405c179941db9352d275d7a93589bb8bdc48
+spec_path: ops/specs/agy-hai-che-do-a-r6.md
+spec_hash: df6e4a1a8cd1c4b4773d29c80c117480eebd263481c1a94166bc5247d834a395
+write_set:
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+- .claude/dev/ci_dang_ky_test.py
+- docs/GOI_AGENT_DA_NEN.md
+- ops/leases/agy-hai-che-do-a-r6-g1-claude.yaml
+- ops/reviews/agy-hai-che-do-a-review-1-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-a-review-1-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-a-review-2-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-a-review-2-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-a-review-3-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-a-review-3-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-a-review-4-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-a-review-4-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-a-review-5-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-a-review-5-antigravity/VERDICT.md
+- ops/specs/agy-hai-che-do-a-r6.md
+write_set_hash: 2772610da098af773706387650093c78efbd6eae65e0e6b83e99b48381df11de
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp, nối bằng LF, kết thúc bằng LF
+write_set_note: 'Ma: agy_route.py + agy_route_test.py moi, mot muc MOI trong ci_dang_ky_test.py, docs. Ho so review ma Antigravity ops/reviews/agy-hai-che-do-a-review-N-antigravity/ (N<=5). nang_tran 6 tep / 900 dong (spec muc 7). Khong sua launcher.py, launcher_test.py (lease #1695), ci.yml, cloud_agent_creds.py, tl.py.'
+branch: claude/optimistic-clarke-xx75ij
+base_sha: a47f405c179941db9352d275d7a93589bb8bdc48
+granted_by: ducthangho
+granted_on_instruction: 'chu kho 19-12-2026 trong phien session_015Gtxrcf3umP9p6Gtbm8ooN: "Dong y, lam di" (cap lease packet A) + "Chon 2 nhe" (tach ca test, spec r3..r5) + "approve thi duyet bam" (spec r5 Antigravity approve luot 6) + "Dong y" 20-12-2026 (tach tep thu tu agy, spec r6 Antigravity approve luot 7)'
+recorded_by: 'phien session_015Gtxrcf3umP9p6Gtbm8ooN'
+thay_the_cho: agy-hai-che-do-a-r5-g1-claude
+leased_at_utc: '2026-12-20T00:35:33Z'
+heartbeat_at: '2026-12-20T00:35:33Z'
+lease_until: '2026-12-20T08:35:33Z'
+lease_expires_at_utc: '2026-12-20T08:35:33Z'
+max_lease_hours: 8
+review_calls_limit: 5
+review_calls_used_truoc: 0
+inference_calls_limit: 0

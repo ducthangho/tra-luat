@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1822",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "20c0c6c12723eaf0304928f0dea224113cf551cb242721e34970bb0655c5c4a6",
+  "luc": "2026-12-21T15:21:56Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "https://chatgpt.com/api/library/files/libfile_fde3_f-1c0eb92abae48191983d0e40a57bb33b_dc0eb1865c5c8191be26fd7faea2ab4e/download",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "f1",
+      "class_slug": "idempotency-key-and-reconcile",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "idempotency-key-and-reconcile",
+      "finding_ids": [
+        "f1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

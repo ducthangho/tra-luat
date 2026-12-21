@@ -1,0 +1,12 @@
+{"utc": "2026-12-21T10:47:15Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:37:15Z\twp1813 g1 Windows\t2026-12-21T10:47:15Z\n"}
+{"utc": "2026-12-21T10:47:15Z", "reason": "E2 7909513754, one complete B then T. Old evidence preserved.", "source": "6afe45cd1c2e9e5e9438519a195a32c8c93e1f631a6b6775be34bb89905c5a6c", "pid": 30408, "host": "DESKTOP-T9R33P2", "load": "﻿\nProcessId CreationDate         \n--------- ------------         \n     7596 16/12/2026 5:36:59 PM\n     7664 16/12/2026 5:36:59 PM\n\n\n", "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"}
+{"utc": "2026-12-21T10:47:15Z", "pair": "M3", "sequence": ["B", "T"], "suite": "launcher_test", "mode": "F"}
+{"utc": "2026-12-21T10:47:15Z", "key": "B", "identity": ["deda408bd3a2056063ca2eacb62d7a9d11852971", "b3a0343fb3f65fcf9459c148ef1145946faf55ae", "a47f405c179941db9352d275d7a93589bb8bdc48", "c79742c755aac8a758de5dfafa43d554815807d9"], "clean": true}
+{"utc": "2026-12-21T10:47:15Z", "begin": "full-B", "cmd": ["C:\\Program Files\\Python312\\python.exe", "-B", "-u", "F:\\tl-win\\wp1813g1ma2\\B\\.claude\\dev\\launcher_test.py", "--nhat-ky", "F:\\tl-win\\wp1813g1ma2\\e2pair\\full-B.journal"], "mode": "F", "root": "F:\\tl-win\\wp1813g1ma2\\B"}
+{"utc": "2026-12-21T10:51:16Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:41:16Z\twp1813 g1 Windows\t2026-12-21T10:51:16Z\n"}
+{"utc": "2026-12-21T10:55:20Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:45:20Z\twp1813 g1 Windows\t2026-12-21T10:55:20Z\n"}
+{"utc": "2026-12-21T10:59:20Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:49:20Z\twp1813 g1 Windows\t2026-12-21T10:59:20Z\n"}
+{"utc": "2026-12-21T11:03:22Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:53:22Z\twp1813 g1 Windows\t2026-12-21T11:03:22Z\n"}
+{"utc": "2026-12-21T11:07:23Z", "lock": "wp1813g1ma2\t2026-12-21T10:47:15Z\t2026-12-21T12:57:23Z\twp1813 g1 Windows\t2026-12-21T11:07:23Z\n"}
+{"utc": "2026-12-21T11:08:54Z", "interrupted": true, "reason": "MemoryError in audit hook, no progress at r926, Dispatcher stopped own stalled pair", "B_completed": 205, "T_not_run": true}
+{"utc": "2026-12-21T11:08:54Z", "lock": ""}

@@ -1,0 +1,8 @@
+﻿2026-12-21T11:08:35.6156922Z
+"C:\Program Files\Python312\python.exe" -B -u F:\tl-win\wp1813g1ma2\B\.claude\dev\launcher_test.py --nhat-ky F:\tl-win\wp1813g1ma2\e2pair\full-B.journal
+"C:\Program Files\Python312\python.exe" -B -u extra.py group
+76.34375
+UserRequest
+2026-12-21T10:52:00.6243863Z
+2026-12-21T10:51:03.8372278Z
+controller=-1 runner=-1

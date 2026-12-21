@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1817",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "a5df268007cbaf706bb3880dfa6670bfdaa2ab691a4f41cd8b38ae47a412e6ea",
+  "luc": "2026-12-21T13:35:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1817-r1-dac-ta/reviewruns/786ebb7c/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "muc": "P1"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "muc": "P2"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F-04",
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F-05",
+      "class_slug": "neo-dot-bien-va-chot-tu-kiem-harness",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "finding_ids": [
+        "F-01",
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "finding_ids": [
+        "F-03",
+        "F-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-dot-bien-va-chot-tu-kiem-harness",
+      "finding_ids": [
+        "F-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

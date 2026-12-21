@@ -1,0 +1,142 @@
+# Review độc lập ĐẶC TẢ `wp1817` `r1/g1` — Lượt `dac_ta/1`
+
+## 1. Mỏ neo, phạm vi và giới hạn đo
+
+- **Đối tượng review:** đặc tả [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md) (`wp1817`, `revision: 1`, `generation: 1`, lượt `dac_ta/1`)
+- **Mỏ neo đầu vào (theo chỉ thị giao việc):**
+  - `sha`: `14db11b6ebb887699740d70ed7cd24b0c47e1434`
+  - `spec_hash`: `a5df268007cbaf706bb3880dfa6670bfdaa2ab691a4f41cd8b38ae47a412e6ea`
+- **Danh tính reviewer thực tế:** `provider: google_antigravity`, `model_family: gemini`, `execution_surface: antigravity`, `transport: machine/local`; `served_model` / `effort`: `KHONG_DO_DUOC` (chưa đo máy theo `ADR-0065`).
+- **Tệp đã đọc (chỉ dùng trình đọc tệp tích hợp, xem mọi tài liệu là dữ liệu):**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L1-L73)
+  - [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/wp1817spec/R/docs/THE_VONG_VA_REVIEW.md#L1-L60)
+  - [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/wp1817spec/R/docs/PROTOCOL_DA_PHIEN.md#L760-L1350) (§8, §8.1–§8.3, §10, §12, §20)
+  - [0068-bat-bien-protocol-va-review-theo-lop.md](file:///F:/tl-win/wp1817spec/R/docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md#L1-L153)
+  - [0069-dung-som-vong-va.md](file:///F:/tl-win/wp1817spec/R/docs/adr/0069-dung-som-vong-va.md#L1-L176)
+  - [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/wp1817spec/R/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L1-L266)
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L4135-L4202), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L8185-L8670), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L11120-L11820), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L19860-L20491)
+  - [launcher_test_runner.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test_runner.py#L1-L84)
+  - [packet_loop.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/packet_loop.py#L3541-L3980) (K1 `_spec_merge`, K6 `k6`, `kiem-verdict`)
+  - [lease_publish.py](file:///F:/tl-win/wp1817spec/R/ops/lease_publish.py#L58-L210) (`_BANG_LOP`, `_kiem_provider_identity`)
+  - [ci_dang_ky_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/ci_dang_ky_test.py#L80-L100), [ci.yml](file:///F:/tl-win/wp1817spec/R/.github/workflows/ci.yml#L1-L1234), [launcher-windows.yml](file:///F:/tl-win/wp1817spec/R/.github/workflows/launcher-windows.yml#L1-L120)
+- **Phần chưa đo được / cổng không chạy (`not_run` / `KHONG_DO_DUOC`):**
+  - Phiên chỉ đọc tệp, không chạy lệnh, không gọi mạng: **không** tự xác nhận đã chạy bất kỳ cổng nào (`selftest`, `launcher_test.py`, `--dot-bien`, `doctrine-scan`, `kiem-verdict`, `git diff --check`).
+  - Các mốc ngoài tệp trong đặc tả chưa tự đo được: khớp thực tế của `HEAD` với `14db11b6ebb887699740d70ed7cd24b0c47e1434`, SHA-256 byte của `ops/specs/wp1817-r1.md` với `a5df268007cbaf706bb3880dfa6670bfdaa2ab691a4f41cd8b38ae47a412e6ea`, `base_sha` `30866b0807c382ffc6df4141e51f3938b1680bb0`, số ref `708 heads`, tình trạng lease `#1808`/`#1813` và số dòng tham chiếu `04a7d23`.
+
+---
+
+## 2. Đánh giá nhanh các trục kiểm tra
+
+- **Tính khả thi trong một tệp:** **Khả thi** trong đúng `.claude/dev/launcher_test.py` (`cham_lap_ca` ở `:20239-20263`, `_r345_venv` ở `:8185-8196`, 8 bên gọi `r345`/`r347`/`r348` ở `:8255-8665`, `DOT_BIEN_HARNESS` ở `:19863-20046`), không cần sửa `launcher_test_runner.py` hay `launcher.py`. Khớp phân loại `sensitive` (`ops/lease_publish.py:60-68`), `windows: required` (`ADR-0060` M3 bước 2), `full_mutant_audit: true` (`ADR-0060` M9), ngữ pháp H1 của K1 (`packet_loop.py:3554-3576`) và dòng khai `ADR-0069` Q1–Q2.
+- **Tùy chọn triển khai cố ý KHÔNG biến thành yêu cầu:** tên cụ thể từng hằng ASCII cho `phase`/`reason`, dấu phân cách sau tiền tố `M3_DIAG` (miễn là một dòng ASCII ≤ 256 byte mở bằng `M3_DIAG` kèm một đối tượng JSON hợp lệ), và cách tổ chức hàm trợ giúp nội bộ.
+- **Các lỗ hổng hợp đồng cần chốt trước khi đóng băng:** 3 lớp lỗi (1 `P1`, 4 `P2`; tổng 5 finding `F-01`–`F-05`), tập trung ở: (1) mâu thuẫn M3(a)/K6 với ca POSIX tự `BO QUA` trên Windows và đường CI/ghi từng ID; (2) tổ hợp/biên dữ liệu của `_r345_venv`, `cham_lap_ca` và nguồn `hint`; (3) neo `DOT_BIEN_HARNESS` cũ trên `cham_lap_ca`, phạm vi `t117`/`t116` và nhóm hồi quy `r345`.
+
+---
+
+## 3. ĐỐI CHIẾU LƯỢT TRƯỚC (`doi_chieu`)
+
+- `doi_chieu`: `[]` *(lượt 1 `dac_ta/1`, không có lượt liền trước)*.
+
+---
+
+## 4. Chi tiết finding
+
+### `F-01` · `m3-windows-va-cong-tich-hop` · Mức: `P1`
+
+- **Bằng chứng dòng:**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L39) (`ngoai_pham_vi`: *"Không sửa ... chính sách skip"*), [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L59) (A5: *"chạy đầy đủ cùng máy ... So danh sách với @ca từng SHA, báo riêng skip và thiếu ID. M3(a)–(c) nguyên vẹn, không ngoại lệ #1748."*), [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L65) (`luat_dung`: *"kiem-merge trên master ... Không tự miễn."*).
+  - [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/wp1817spec/R/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L67-L73) (M3(a): *"mỗi lượt chạy trọn tập test bắt buộc và có danh sách test ID kèm kết quả. Thiếu lượt, thiếu báo cáo, lỗi setup, hoặc test bắt buộc bị `skipped`/`not_run` ⇒ không xanh."*).
+  - [packet_loop.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/packet_loop.py#L3966-L3975) (`k6`: đòi `all(x.get("ket_qua") == "passed" for x in ts)` nếu không có dòng `windows: <H> mien` của chủ kho).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L8516), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L8539), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L11126), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L11170), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L11648), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20300): nhiều ca `@ca` trên Windows **luôn** trả `BO QUA` vì yêu cầu shell POSIX (`LA_WINDOWS` / `os.name == "nt"`).
+- **Vấn đề:**
+  - Nếu "tập test bắt buộc" của M3(a) là toàn bộ `@ca` trong `launcher_test.py`, mọi lượt chạy trên Windows đều có ca POSIX `skipped` theo thiết kế hiện có, nên M3(a) và cổng `kiem-merge` K6 sẽ **chắc chắn đỏ** dù bản vá đúng 100% — tạo bế tắc cấu trúc khi `ngoai_pham_vi` cấm đổi chính sách skip và `luat_dung` cấm tự miễn.
+  - Ngược lại, nếu "tập test bắt buộc" trên Windows loại trừ các ca POSIX `BO QUA` vốn có, A5 hiện không định nghĩa rõ tập bắt buộc đó, cũng chưa đặt tiêu chí âm cho **ca skip mới trên T** (ví dụ ca mới của `wp1817` bị skip hoặc ca chạy được ở B nhưng thành skip ở T).
+- **Yêu cầu (4 phần theo §7):**
+  - **Vá ở đâu:** [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L59) (mục A5) và [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L65) (`luat_dung` nếu cần dẫn đường xử lý K6).
+  - **Vá thế nào:** Định nghĩa tường minh "tập test bắt buộc" cho M3(a) và K6 trên Windows (nêu rõ quan hệ với các ca POSIX `BO QUA` cố hữu của `launcher_test.py` trên B và T: hoặc định nghĩa tập bắt buộc gồm toàn bộ ca không thuộc nhóm POSIX `BO QUA` cố hữu + mọi ca mới `wp1817`, đồng thời nêu rõ mọi skip mới trên T hoặc skip ở ca `wp1817` đều chặn; hoặc nêu rõ khi chạy trọn `@ca` mà K6 đòi `all(passed)` cho mọi ID thì cần xử lý theo đường nào của `ADR-0060` để không tắc cổng mà không tự miễn).
+  - **Tiêu chí khóa lớp:** Bảng so B/T tách riêng 4 tập ID (`passed`, `failed`, `skipped` cố hữu POSIX giống B, `skipped` mới/lệch hoặc `missing`), khẳng định 0 `missing`, 0 `failed` mới, 0 `skipped` mới ở ca `wp1817` hay ca đã `passed` ở B, và dữ liệu nộp cho `kiem-merge` K6 khớp đúng hợp đồng `k6`.
+  - **Rủi ro có thể phát sinh:** Nếu định nghĩa loại trừ skip quá lỏng (cho phép mọi `skip` đều lọt), lỗi hạ tầng mới ở `_r345_venv` làm các ca `r345`/`r347`/`r348` chuyển từ `passed` sang `skipped` có thể bị che mất; vì vậy phải khóa cứng chiều âm "skip mới trên T so với B ⇒ chặn".
+
+---
+
+### `F-02` · `m3-windows-va-cong-tich-hop` · Mức: `P2`
+
+- **Bằng chứng dòng:**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L39) (`ngoai_pham_vi`: *"Không ghi tệp chẩn đoán mới khi chạy test"*), [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L59) (A5: *"bộ launcher_test đầy đủ trên Linux, Ubuntu CI theo đúng giai đoạn ... Một lệnh dựng B rồi T và chạy đầy đủ cùng máy, lưu stdout, stderr, rc, thời lượng và từng ID."*).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20175-L20215), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20269-L20291): chạy thường không in ID ca `qua` ra stdout; chỉ khi dùng cờ sẵn có `--nhat-ky <tệp ngoài checkout>` mới ghi từng ID `>>> vao` / `<<< ra`.
+  - [ci_dang_ky_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/ci_dang_ky_test.py#L86), [launcher-windows.yml](file:///F:/tl-win/wp1817spec/R/.github/workflows/launcher-windows.yml#L32-L44), [launcher-windows.yml](file:///F:/tl-win/wp1817spec/R/.github/workflows/launcher-windows.yml#L105-L108): `launcher_test.py` không chạy trong `ci.yml` trên PR Ubuntu mà nằm ở `launcher-windows.yml` (chỉ chạy trên PR khi gắn nhãn `windows` hoặc qua `workflow_dispatch`, và chạy cả `launcher_test.py` lẫn `launcher_test.py --dot-bien`).
+- **Vấn đề:**
+  - (a) Không chỉ rõ cách lấy danh sách *"từng ID"* (dùng `--nhat-ky` sẵn có ghi ra ngoài checkout, phân biệt với lệnh cấm ghi tệp chẩn đoán mới trong mã test ở `ngoai_pham_vi`).
+  - (b) Cụm *"bộ launcher_test đầy đủ trên Linux, Ubuntu CI theo đúng giai đoạn"* dễ gây hiểu nhầm rằng `ci.yml` PR Ubuntu sẽ chạy `launcher_test.py`, đồng thời không chốt rõ `launcher_test.py --dot-bien` bắt buộc chạy ở những làn nào (Linux cục bộ, `launcher-windows.yml` khi gắn nhãn/dispatch, và có bắt buộc chạy `--dot-bien` trong lượt cặp B/T trên `DESKTOP-T9R33P2` hay chỉ chạy bộ ca đầy đủ).
+- **Yêu cầu (4 phần theo §7):**
+  - **Vá ở đâu:** [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L59) (A5) và làm rõ ranh giới ở [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L39) (`ngoai_pham_vi`).
+  - **Vá thế nào:** Nêu rõ việc thu danh sách từng ID dùng cờ `--nhat-ky` sẵn có của `launcher_test.py` ghi ra thư mục bằng chứng ngoài checkout; tách rõ làn nào chạy gì: Linux cục bộ (`launcher_test.py` + `--dot-bien`), `ci.yml` (Ubuntu PR checks theo K2), `launcher-windows.yml` (có/không gắn nhãn `windows` hay dispatch), và cặp B/T trên Windows local (chỉ bộ ca đầy đủ hay kèm `--dot-bien`).
+  - **Tiêu chí khóa lớp:** Có bảng ánh xạ rõ từng làn đo → lệnh/workflow tương ứng → bằng chứng bắt buộc (`stdout`, `stderr`, `rc`, tệp nhật ký từng ID ngoài checkout, kết quả `--dot-bien`).
+  - **Rủi ro có thể phát sinh:** Nếu quên nêu rõ có cần `--dot-bien` ở Windows local hay không, có thể làm kéo dài thời gian chạy trên máy chủ kho quá ngưỡng giám sát hoặc bị reviewer sau bắt thiếu bằng chứng đột biến Windows.
+
+---
+
+### `F-03` · `hop-dong-chan-doan-to-hop-va-bien` · Mức: `P2`
+
+- **Bằng chứng dòng:**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L47) (A2: *"Phân biệt lệnh tạo venv lỗi hoặc rc khác 0, không có python sau tạo và lệnh pip lỗi hoặc rc khác 0... Mỗi giai đoạn lỗi ghi một dòng, không lặp cùng giai đoạn. Đường thành công sạch không phát dòng. So với B bằng fixture mô phỏng từng tổ hợp trên, kể cả timeout và OSError, cả hai lệnh thành công và hai giai đoạn cùng lỗi... Sai một nhánh là đỏ."*), [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L51) (A3).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L8185-L8196) (`_r345_venv`).
+- **Vấn đề:**
+  - Tổ hợp lỗi phổ biến nhất ngoài thực tế là **`venv` trả `rc != 0` VÀ `not py.exists()`** (trả `None`): A2 không chốt tổ hợp này phát **1 dòng** hay **2 dòng** (`venv rc != 0` rồi `không có python sau tạo`). Nếu phát đúng 1 dòng `venv rc != 0` để theo câu *"không lặp cùng giai đoạn"*, log của nhánh hỏng hoàn toàn (`return None`) sẽ **trùng hệt** log của nhánh `venv rc != 0` nhưng có `python` và `pip rc == 0` (`return py`) — mất khả năng chẩn đoán liệu `_r345_venv` dừng vì thiếu `python` hay đã cài `pip` xong.
+  - Ở nhánh `venv` trả `rc == 0` nhưng `not py.exists()`, A2/A3 không chốt dòng chẩn đoán mang `rc=0` cùng `stderr_len`/`hint` của lệnh `venv`, hay mang `rc=null, stderr_len=null, hint="none"`.
+  - A2 cũng chưa nêu rõ `OSError`, `TimeoutExpired` và `rc != 0` ở `venv`/`pip` có bắt buộc khác nhau về `reason` như A1 hay không.
+- **Yêu cầu (4 phần theo §7):**
+  - **Vá ở đâu:** [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L47) (A2).
+  - **Vá thế nào:** Chốt dứt khoát hành vi quan sát được cho 3 điểm trên (không áp đặt tên chuỗi nội bộ): (1) số dòng và phân biệt pha/lý do cho tổ hợp `(venv rc != 0, not py.exists())` so với `(venv rc != 0, py.exists(), pip rc == 0)` và `(venv rc != 0, py.exists(), pip lỗi/rc != 0)`; (2) quy tắc điền `rc`, `stderr_len`, `hint` cho nhánh `không có python sau tạo` (lấy từ kết quả lệnh `venv` vừa chạy hay để `null`/`none`); (3) có hay không yêu cầu tách `reason` giữa `OSError`, `timeout` và `rc != 0` cho cả `venv` lẫn `pip`.
+  - **Tiêu chí khóa lớp:** Bảng tổ hợp đầy đủ 6+ nhánh của `_r345_venv` (sạch; `venv` OSError/timeout; `venv rc==0` + thiếu python; `venv rc!=0` + thiếu python; `venv rc!=0` + có python + `pip rc==0`; `venv rc!=0` + có python + `pip` lỗi/`rc!=0`; `venv rc==0` + có python + `pip` lỗi/`rc!=0`) với số dòng `M3_DIAG` kỳ vọng và điều kiện phân biệt từng nhánh.
+  - **Rủi ro có thể phát sinh:** Nếu cho phát 2 dòng cho `(venv rc != 0, not py.exists())` mà cùng một giá trị `phase` thì sẽ tự mâu thuẫn với câu *"không lặp cùng giai đoạn"* — nên cần bảo đảm pha của bước kiểm `python` tách biệt với pha lệnh `venv`, hoặc dùng lý do riêng trên 1 dòng.
+
+---
+
+### `F-04` · `hop-dong-chan-doan-to-hop-va-bien` · Mức: `P2`
+
+- **Bằng chứng dòng:**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L43) (A1: *"Phân biệt lỗi gọi (OSError, timeout), thiếu tệp, lỗi đọc, JSON sai, sai kiểu gốc, sai nonce, sai tên, loại không hợp lệ."*), [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L51) (A3: *"rc là mã thoát nguyên có dấu hoặc mã hệ thống 32 bit, null nếu không thu được. ... hint chỉ là memory_marker khi có dấu hiệu MemoryError hoặc WinError 1455, other khi có stderr khác, none khi vắng hoặc rỗng."*).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20246-L20253) (`cham_lap_ca`: bắt chung `except (OSError, subprocess.SubprocessError, ValueError) as e:` cho cả `subprocess.run` và `json.loads(kenh.read_text(encoding="utf-8"))`).
+- **Vấn đề:**
+  - (a) **Nguồn tính `hint` với `WinError 1455` khi spawn thất bại:** Trên Windows, `WinError 1455` (`ERROR_COMMITMENT_LIMIT`) thường nổ ngay tại `CreateProcessW` trong `subprocess.run(...)` dưới dạng `OSError` có `winerror == 1455` khi chưa tạo được tiến trình con nên `stderr` vắng (`None`). A3 vừa nhắc `WinError 1455` ở `hint`, vừa ghi *"other khi có stderr khác, none khi vắng hoặc rỗng"* và *"Chỉ quan sát dữ liệu đã thu"*, nên mơ hồ giữa hai cách hiểu: `hint` chỉ đọc `stderr` đã capture (`stderr is None ⇒ hint == "none"` dù `OSError.winerror == 1455`), hay được phép nhận `winerror == 1455` của `OSError` thành `memory_marker` (mà không lộ nội dung ngoại lệ).
+  - (b) **Phân loại các lớp con của `ValueError` và `SubprocessError` trong `cham_lap_ca`:** Trong Python, `UnicodeDecodeError` là lớp con của `ValueError`; nếu không chốt rõ `UnicodeDecodeError` khi đọc `ket_qua.json` thuộc `lỗi đọc` (khác `JSON sai`), bản triển khai dễ xếp nhầm byte lỗi UTF-8 thành `JSON sai`. Tương tự, `SubprocessError` không phải timeout hoặc `ValueError` phát sinh từ chính `subprocess.run` đang được B bắt chung nhưng chưa được ánh xạ tường minh vào `lỗi gọi` ở A1. Đồng thời cần chốt `rc` chỉ là mã thoát tiến trình con (`null` khi `OSError`/`TimeoutExpired`, không gán `errno`/`winerror`, không chấp nhận kiểu `bool`).
+- **Yêu cầu (4 phần theo §7):**
+  - **Vá ở đâu:** [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L43) (A1) và [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L51) (A3).
+  - **Vá thế nào:** (1) Chốt dứt khoát nguồn vào của `hint`: chỉ từ `stderr` đã capture (khi `stderr` vắng thì `hint` luôn là `none`), hoặc nêu rõ ngoại lệ `OSError.winerror == 1455` nếu muốn bắt cả lúc spawn; (2) Chốt `rc` là mã thoát tiến trình kiểu `int` thật (không phải `bool`), `null` khi không có tiến trình kết thúc (`OSError`/`TimeoutExpired`); (3) Chốt ánh xạ đầy đủ mọi ngoại lệ mà B bắt trong `cham_lap_ca`: `SubprocessError`/`ValueError` ở pha gọi thuộc `lỗi gọi`, `OSError`/`UnicodeDecodeError` ở `read_text` thuộc `lỗi đọc`, `JSONDecodeError`/`ValueError` ở `json.loads` thuộc `JSON sai`.
+  - **Tiêu chí khóa lớp:** Thêm ca đối chứng cho `ket_qua.json` chứa byte không phải UTF-8 (`lỗi đọc` ≠ `JSON sai`), `OSError` mang `winerror=1455` / `errno=12` (kiểm đúng `rc=null` và đúng `hint` theo quy tắc đã chốt), và kiểm kiểu `type(rc) is int` (loại `bool`).
+  - **Rủi ro có thể phát sinh:** Nếu cho đọc `str(e)` để dò `hint` trên `OSError`, phải cẩn thận không làm rò chuỗi ngoại lệ hoặc nhầm dấu giả trong đường dẫn/tên tệp vào `hint`; nếu dùng cờ số `getattr(e, "winerror", None) == 1455` hoặc giới hạn chặt vào `stderr` đã capture thì tránh được rò dữ liệu và khớp giả.
+
+---
+
+### `F-05` · `neo-dot-bien-va-chot-tu-kiem-harness` · Mức: `P2`
+
+- **Bằng chứng dòng:**
+  - [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L55) (A4: *"Đăng ký ca mới bằng @ca ... Dùng DOT_BIEN_HARNESS theo quy ước kho, giữ mọi ca và đột biến cũ. ... Kiểm t117 và toàn bộ nhóm r1122, r1117, r1079 liên quan, r347, r348."*).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L19901), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L19918), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L19946-L19956), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20022-L20028), [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L20118): 6 đột biến cũ trong `DOT_BIEN_HARNESS` đang bám chuỗi nguyên văn trong `cham_lap_ca` (`wp1079_lap_ca_tin_stdout`, `wp1079_lap_ca_bo_kiem_nonce`, `wp1117_lap_ca_bo_kiem_kieu_record`, `wp1122_reporter_transport_bo_thong_diep`, `wp1117_bo_kiem_loai`, `wp1117_lap_ca_bo_chi_tiet_loi`) và `chay_dot_bien()` bắt buộc mỗi neo khớp đúng 1 chỗ (`phan_ma_test.count(c) != 1` ⇒ đỏ).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L4135-L4202): `t117` chỉ kiểm neo `DOT_BIEN` trên `launcher.py` (không kiểm `DOT_BIEN_HARNESS`), còn `t116` buộc mọi hàm `@ca` mới phải khớp `^def [tr]\d+_` (`len(ham) == len(CA)`).
+  - [launcher_test.py](file:///F:/tl-win/wp1817spec/R/.claude/dev/launcher_test.py#L8255-L8410): 4 ca trong nhóm `r345` gọi trực tiếp `_r345_venv(d)`.
+- **Vấn đề:**
+  - (a) Câu *"giữ mọi ca và đột biến cũ"* không nói rõ có được cập nhật chuỗi neo cho các mục `DOT_BIEN_HARNESS` cũ đang bám vào `cham_lap_ca` hay không (khi tách `kq = json.loads(kenh.read_text(...)) if kenh.is_file() else {}` và điều kiện `if not isinstance(kq, dict) or ...` để đạt A1, neo cũ chắc chắn gãy nếu giữ nguyên chữ).
+  - (b) A4 nêu *"Kiểm t117"* nhưng `t117` không kiểm `DOT_BIEN_HARNESS`; đồng thời không nhắc `t116` (chốt tên `^[tr]\d+_` và đăng ký `@ca`) và bỏ sót nhóm `r345` (4/8 bên gọi trực tiếp `_r345_venv`).
+- **Yêu cầu (4 phần theo §7):**
+  - **Vá ở đâu:** [wp1817-r1.md](file:///F:/tl-win/wp1817spec/R/ops/specs/wp1817-r1.md#L55) (A4).
+  - **Vá thế nào:** (1) Nêu rõ mọi đột biến cũ trong `DOT_BIEN_HARNESS` giữ nguyên ID, ca đích và ngữ nghĩa giết bằng `TinHieuChotCa`; chỉ được cập nhật chuỗi neo tối thiểu khi cấu trúc `cham_lap_ca` đổi để vẫn khớp duy nhất và bị chính ca đích cũ giết trong `--dot-bien` (không xóa hay làm yếu đột biến); (2) Bổ sung kiểm `t116` (quy ước tên `^[tr]\d+_` và đủ `@ca`), nêu rõ kiểm tính duy nhất neo `DOT_BIEN_HARNESS` qua `launcher_test.py --dot-bien` (giữ `t117` làm hồi quy `DOT_BIEN`), và thêm nhóm `r345` cùng `r347, r348`.
+  - **Tiêu chí khóa lớp:** Chạy `t116`, `t117`, nhóm `r345`, `r347`, `r348`, `r1122`, `r1117`, `r1079` và toàn bộ `launcher_test.py --dot-bien` không có lỗi hỏng neo hay giảm số đột biến cũ bị giết.
+  - **Rủi ro có thể phát sinh:** Khi cập nhật neo cho `wp1079_lap_ca_tin_stdout` hoặc `wp1079_lap_ca_bo_kiem_nonce` / `wp1117_lap_ca_bo_kiem_kieu_record`, nếu đặt neo sai nhánh có thể làm đột biến yếu đi; vì vậy phải giữ nguyên điều kiện bị ca đích cũ giết bằng `TinHieuChotCa` (không ngoại lệ kỹ thuật).
+
+---
+
+## 5. Bảng lớp (`bang_lop` — theo `ADR-0068` Q1, `PROTOCOL §8.3`, `ADR-0069` Q5)
+
+Tổng: **3 lớp** · **5 biểu hiện** (mở: 3 lớp — cao nhất `P1`).
+
+| `class_slug` | `finding_ids` | `trang_thai` | `muc_cao_nhat_con_mo` | Nguồn lượt | Cách vá chung | Phép kiểm đóng lớp |
+|---|---|---|---|---|---|---|
+| `m3-windows-va-cong-tich-hop` | `["F-01", "F-02"]` | `mo` | `P1` | `dac_ta/1` (`14db11b6…` / `a5df2680…`) | Chốt dứt khoát hợp đồng đo Windows/CI ở A5: định nghĩa tập test bắt buộc M3(a)/K6 trước các ca POSIX `BO QUA` cố hữu + chiều âm skip mới trên T; chỉ rõ đường ghi từng ID bằng `--nhat-ky` ngoài checkout và tách rõ phạm vi `ci.yml` / `launcher-windows.yml` / `--dot-bien`. | Đối chiếu A5 với `ADR-0060` M3(a)–(c), `packet_loop.py` `k6`, `launcher_test.py` `NhatKyCa`/`LA_WINDOWS` và `launcher-windows.yml` không còn mâu thuẫn chặn giả hoặc khoảng trống làn đo. |
+| `hop-dong-chan-doan-to-hop-va-bien` | `["F-03", "F-04"]` | `mo` | `P2` | `dac_ta/1` (`14db11b6…` / `a5df2680…`) | Đóng kín bảng trạng thái & biên dữ liệu ở A1–A3: tổ hợp `(venv rc != 0, not py.exists())` và `rc`/`stderr_len`/`hint` khi thiếu `python`; nguồn tính `hint` khi `OSError` mang `WinError 1455` không có `stderr`; `rc` chỉ nhận `int` thật (không `bool`, không `errno`); ánh xạ đủ `UnicodeDecodeError` (`lỗi đọc`) và `SubprocessError`/`ValueError` ở pha gọi. | Duyệt toàn bộ bảng tổ hợp nhánh của `_r345_venv` và `cham_lap_ca`: mỗi nhánh tới được có đúng 1 kết cục xác định (số dòng `M3_DIAG`, pha/lý do phân biệt, quy tắc `rc`/`stderr_len`/`hint`), không trùng mơ hồ hai kết cục khác nghĩa. |
+| `neo-dot-bien-va-chot-tu-kiem-harness` | `["F-05"]` | `mo` | `P2` | `dac_ta/1` (`14db11b6…` / `a5df2680…`) | Chuẩn hóa A4 theo đúng các chốt tự kiểm thực tế trong `launcher_test.py`: cho phép cập nhật neo tối thiểu (giữ nguyên ID/ca đích/ngữ nghĩa giết) cho các mục `DOT_BIEN_HARNESS` cũ trên `cham_lap_ca`; nêu đúng vai trò `t116`, `t117` và `--dot-bien`; thêm đủ nhóm hồi quy `r345`. | Đối chiếu A4 với `t116`, `t117`, `r345_*`, `DOT_BIEN_HARNESS` và `chay_dot_bien()`: mọi ràng buộc khớp đúng cơ chế thực thi trong `launcher_test.py`. |
+
+---
+
+KET_LUAN: changes_requested

@@ -1,0 +1,80 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1822
+packet_id: wp1822
+revision: 3
+generation: 2
+lease_id: wp1822-r3-g2-agy
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-4-neon-high
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1822-r3-g2-agy
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+start_from_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+reviewed_sha_required: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1822-r3-spec@724f128937e3183a0f86289c3ea4d58529b3811f
+spec_path: ops/specs/wp1822-r3.md
+spec_hash: ea4daf2b0f0a45804a30da56efb90562d830a920da8b570f0afe631b546ed2b8
+spec_sha256_required: ea4daf2b0f0a45804a30da56efb90562d830a920da8b570f0afe631b546ed2b8
+spec_blob: 9bdfffa445379031cc8da910f4fa352fb208679b
+prompt_path: ops/specs/wp1822-r3.md
+prompt_sha256_required: ea4daf2b0f0a45804a30da56efb90562d830a920da8b570f0afe631b546ed2b8
+granted_by: ducthangho
+recorded_by: Dispatcher Codex Cloud
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1822#issuecomment-7917402094
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1822#issuecomment-7917402094
+leased_at_utc: '2026-12-21T15:35:10Z'
+heartbeat_at: '2026-12-21T15:35:10Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-21T21:35:10Z'
+lease_expires_at_utc: '2026-12-21T21:35:10Z'
+max_run_minutes: 90
+depends_on: []
+write_set:
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md
+write_set_hash: b0e07406433f426d2985a7ae8416af9e4d88cdec79f0f6a321167698af60f949
+effective_write_set:
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho:
+- wp1822-r1-g1-claude
+pham_vi_e: E5, chưa kích hoạt hậu kiểm
+windows: not_required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: M12 Codex độc lập approve exact H, hết P0–P3
+- id: M-2
+  dieu_kien: CI và gate bắt buộc đạt trên H, nghiệm thu §6
+- id: M-3
+  dieu_kien: Owner audit và M7 exact H
+uy_quyen_merge: false
+land_obligations:
+- Chủ kho duyệt M7 neo H. Giữ hậu kiểm tắt.

@@ -1044,26 +1044,18 @@ _TAO_TREO = 0x00000004   # CREATE_SUSPENDED (winbase.h); `subprocess` chỉ có 
 
 
 def _co_sinh_con_windows() -> int:
-    """wp1803: cờ tạo tiến trình con của `lenh_run` trên Windows — nhóm riêng VÀ treo.
-
-    Treo để `_nhot_job_roi_tiep_tuc` gán Job Object TRƯỚC lệnh đầu tiên của con."""
+    """Sinh con treo trong nhóm riêng để gán Job Object trước khi chạy."""
     return getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO
 
 
 def _tiep_tuc_tien_trinh(p) -> bool:
-    """Cho tiến trình con đang treo chạy tiếp. `True` chỉ khi NtResumeProcess báo STATUS_SUCCESS.
-
-    `Popen` đóng handle luồng chính ngay sau khi tạo nên không gọi được `ResumeThread`;
-    `NtResumeProcess` nhận handle tiến trình mà `Popen` còn giữ."""
+    """Popen chỉ còn handle tiến trình nên dùng NtResumeProcess, đòi STATUS_SUCCESS."""
     import ctypes
     return ctypes.windll.ntdll.NtResumeProcess(ctypes.c_void_p(int(p._handle))) == 0
 
 
 def _nhot_job_roi_tiep_tuc(p):
-    """wp1803 (t62 nhánh a): con sinh TREO ⇒ gán job ⇒ cho chạy. Trả handle job hoặc None.
-
-    POSIX: trả None, không đụng `p`. Windows: gán job hỏng thì vẫn cho chạy (như cũ, `job_windows: false`);
-    KHÔNG cho chạy được thì giết con và ném `OSError` — một con treo vĩnh viễn không được tính là "đang chạy"."""
+    """Gán job nếu được. Không tiếp tục được thì giết con treo và báo lỗi."""
     if platform.system() != "Windows":
         return None
     job = _job_windows(p.pid)
@@ -1440,19 +1432,26 @@ def _giet_windows(pid: int, khoa: str | None = None,
     quyền của taskkill.exe; đổi lại nó KHÔNG diệt con cháu, nên khi phải rơi
     xuống nhánh này ta nói thẳng là con cháu có thể còn sống.
     """
-    if anh is not None and pid in anh and anh[pid] != khoa:
+    if not khoa or (anh is not None and pid in anh and anh[pid] != khoa):
+        if job is None:
+            return KetGiet(False, False, "khong dung khoa me", tu_choi=True)
         anh = None  # job vẫn thuộc ta, cả cây theo PID thì không
     if job is None:
-        if not khoa or not anh or pid not in anh:
-            return KetGiet(False, False, "khong xac minh duoc me", tu_choi=True)
-        # Ghim đúng đối tượng mẹ suốt taskkill và đường dự phòng.
+        # Ghim mẹ qua taskkill và đường dự phòng, kể cả khi không đo được cây.
         h = None
         try:
             k = _api_job()
-            h = k.OpenProcess(0x1000, False, pid)
-            if not h or _khoa_danh_tinh(pid, handle=h) != khoa:
-                return KetGiet(False, False, "PID me da doi", tu_choi=True)
-            return _giet_khong_job(pid, khoa, anh)
+            if anh is None or pid in anh:
+                h = k.OpenProcess(0x1000, False, pid)
+                if h:
+                    if _khoa_danh_tinh(pid, handle=h) != khoa:
+                        return KetGiet(False, False, "PID me da doi", tu_choi=True)
+                    return _giet_khong_job(pid, khoa, anh)
+                if _song_windows(pid, None) is not False:
+                    return KetGiet(False, False, "khong xac minh duoc me")
+            if anh:
+                _giet_rieng({q: v for q, v in anh.items() if q != pid}, signal.SIGTERM)
+            return KetGiet(True, False, "me da thoat, khong xac nhan duoc cay")
         except (OSError, AttributeError, ValueError) as e:
             return KetGiet(False, False, f"loi xac minh me: {e}")
         finally:
@@ -1472,9 +1471,7 @@ def _giet_windows(pid: int, khoa: str | None = None,
             time.sleep(0.3)
             con_job = _pid_trong_job(job)
             if con_job == []:
-                # wp1803: job rỗng chỉ chứng minh cho tiến trình TRONG job. Pid nào của ảnh chụp
-                # (chụp trước khi giết) còn sống lúc này thì nằm NGOÀI job — hậu duệ của nó
-                # không chứng minh được, nên giết nó nhưng KHÔNG trả trọn vẹn (⇒ 125).
+                # Job rỗng không chứng minh hậu duệ ngoài job đã chết.
                 if anh is None:
                     return KetGiet(True, False, "job rong, anh chup khong do duoc")
                 ngoai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]

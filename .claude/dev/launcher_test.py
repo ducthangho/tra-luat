@@ -15193,10 +15193,7 @@ def r927_lenh_run_ghi_effort_va_sandbox_vao_run_json():
 
 @ca
 def r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows():
-    """wp1803 (r927): trên Windows, CLI giả dựng từ Python venv phải mang `pyvenv.cfg` của venv gốc.
-
-    Đo nhánh Windows của fixture trên MỌI nền bằng một venv dựng tay (bố cục `Scripts/python.exe` +
-    `pyvenv.cfg` ở thư mục cha); trên Windows thật với `PY` trong venv thì chạy luôn bản sao `--version`."""
+    """Kiểm cả venv mô phỏng và bản sao Python venv thật trên Windows."""
     with San() as s:
         v = s / "venv"
         (v / "Scripts").mkdir(parents=True)
@@ -15320,20 +15317,23 @@ def r1803_job_loi_va_me_da_thoat():
 
 @ca
 def r1813_anh_windows_mat_khoa_va_tai_dung():
-    from unittest.mock import Mock, patch
+    from unittest.mock import Mock, patch, call
     m, api = _tai_launcher_thu(), Mock()
     me, con, chau = _pid_gia_khac_minh(3)
     with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
             patch.object(m, "_cac_pid_cha_windows") as bang_pid, patch.object(m, "_khoa_danh_tinh") as khoa, \
-            patch.object(m, "_song_windows", return_value=False), patch.object(m, "_pid_trong_job", return_value=[]), \
+            patch.object(m, "_song_windows", return_value=False) as song, patch.object(m, "_pid_trong_job", return_value=[]), \
             patch.object(m, "_con_song_dung_khoa", return_value=True), patch.object(m, "_giet_rieng") as giet, \
             patch.object(m.subprocess, "run") as lenh, patch.object(m.os, "kill") as gui, patch.object(m.time, "sleep"):
         khoa.return_value = None
-        for dau, sau in (({me: 0}, {con: me}), ({con: me}, {chau: con}), ({con: me}, {chau: me})):
+        for dau, sau in (({me: 0}, {con: me}), ({con: me}, {chau: con}), ({con: me}, {chau: me}),
+                         ({con: me}, {me: 0}), ({con: me, chau: con}, {chau: me})):
             bang_pid.side_effect = [dau, sau] * 3
             bang(m._chup_cay(me) is None, f"bo sot hau due {sau}")
             bang(not m._giet_cay(me, "win:1").tron_ven, "stop thanh cong gia")
             bang(not m._giet_qua_han(me, "win:1", 77).tron_ven, "124 gia")
+        bang(not any(x.called for x in (giet, lenh, gui, api.TerminateProcess)), "tin anh hong")
+        api.reset_mock()
         bang_pid.side_effect, bang_pid.return_value = None, {me: 0, con: me}
         for truoc in (None, "win:1"):
             for job, ok in ((77, 1), (77, 0), (None, 0)):
@@ -15341,9 +15341,27 @@ def r1813_anh_windows_mat_khoa_va_tai_dung():
                 khoa.side_effect = [truoc, "win:2", "win:3"]
                 bang(not m._giet_cay(me, "win:1", job).tron_ven, "nhan nham cay moi")
                 bang(not any(x.called for x in (giet, lenh, gui, api.OpenProcess, api.TerminateProcess)), "giet nham PID")
-        khoa.side_effect = ["win:1", "win:1", "win:3"]
-        m._giet_cay(me, "win:1", 77)
-        bang(giet.call_count == 1 and giet.call_args.args[0] == {me: "win:1", con: "win:3"}, "mat cay dung khoa")
+        cay, nhanh = {me: "win:1", con: "win:3"}, {con: "win:3"}
+        for ok in (0, 1):
+            api.TerminateJobObject.return_value, khoa.side_effect = ok, ["win:1", "win:1", "win:3"]
+            giet.reset_mock()
+            bang(not m._giet_cay(me, "win:1", 77).tron_ven and giet.call_args_list == [call(cay, signal.SIGTERM)], "ngoai job")
+        khoa.side_effect = None
+        for anh, h, key, song.return_value, tk, dich in (
+                (None, 42, "win:1", False, True, None), (nhanh, None, None, False, False, nhanh),
+                (cay, None, None, False, False, nhanh), (cay, None, None, None, False, None),
+                (cay, 42, "win:2", False, False, None), (cay, 42, "win:1", False, True, cay)):
+            for x in (api, khoa, lenh, giet):
+                x.reset_mock()
+            api.OpenProcess.return_value, khoa.return_value = h, key
+            lenh.side_effect = lambda *a, **kw: bang(not api.CloseHandle.called, "tha ghim som") or Mock(returncode=0)
+            kq = m._giet_windows(me, "win:1", anh)
+            bang(kq.tu_choi == (key == "win:2") and not kq.tron_ven, str(kq))
+            bang(lenh.called == tk and not gui.called and not api.TerminateProcess.called, "sai dich")
+            bang(giet.call_args_list == ([call(dich, signal.SIGTERM)] if dich else []), "sai nhanh")
+            bang(api.OpenProcess.call_args_list == ([] if anh is nhanh else [call(0x1000, False, me)]), "mo me")
+            bang(api.CloseHandle.call_args_list == ([call(h)] if h else []), "ro handle")
+            bang(khoa.call_args_list == ([call(me, handle=h)] if h else []), "khong kiem handle")
 
 
 @ca
@@ -15351,36 +15369,21 @@ def r1803_windows_khong_tra_124_khi_con_hau_due():
     """wp1803: treo → gán job → chạy. Kiểm hậu duệ ngoài job và cây thật qua venv Windows."""
     m = _tai_launcher_thu()
     bang(m._co_sinh_con_windows() & 0x4, f"con khong sinh TREO tren Windows: co={m._co_sinh_con_windows():#x}")
-    he_goc = m.platform.system
-    from unittest.mock import Mock, patch
-    vet = []
-
-    class _P:
-        pid = 4242
-
-        def kill(self):
-            vet.append("kill")
-    cu = (m._job_windows, m._tiep_tuc_tien_trinh)
-    try:
-        m.platform.system = lambda: "Windows"
-        m._job_windows = lambda pid: (vet.append(("job", pid)), "J")[1]
-        m._tiep_tuc_tien_trinh = lambda _p: (vet.append("tiep"), True)[1]
-        job = m._nhot_job_roi_tiep_tuc(_P())
-        bang(job == "J" and vet == [("job", 4242), "tiep"], f"phai gan job TRUOC khi cho con chay: {vet} job={job!r}")
-        vet.clear()
-        m._tiep_tuc_tien_trinh = lambda _p: (vet.append("tiep"), False)[1]
+    from unittest.mock import Mock, patch, call
+    vet = Mock()
+    p = Mock(pid=4242, kill=vet.kill)
+    vet.job.return_value, vet.tiep.side_effect = "J", [True, False]
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=vet), \
+            patch.object(m, "_job_windows", vet.job), patch.object(m, "_tiep_tuc_tien_trinh", vet.tiep):
+        job = m._nhot_job_roi_tiep_tuc(p)
+        bang(job == "J" and vet.mock_calls == [call.job(4242), call.tiep(p)], f"thu tu: {vet.mock_calls}")
+        vet.reset_mock()
         try:
-            with patch.object(m, "_api_job", return_value=Mock()) as api:
-                m._nhot_job_roi_tiep_tuc(_P())
+            m._nhot_job_roi_tiep_tuc(p)
         except OSError:
-            bang(api.return_value.CloseHandle.call_args_list == [(("J",), {})], "phai dong job dung mot lan")
+            bang(vet.mock_calls == [call.job(4242), call.tiep(p), call.kill(), call.CloseHandle("J")], str(vet.mock_calls))
         else:
             bang(False, "khong cho con chay duoc ma khong bao loi")
-        bang(vet == [("job", 4242), "tiep", "kill"], f"con treo khong chay duoc thi phai bi giet: {vet}")
-    finally:
-        m.platform.system = he_goc
-        m._job_windows, m._tiep_tuc_tien_trinh = cu
-    # Mô phỏng đúng job rỗng trên cả hai nền, giữ nguyên phép dò PID thật.
     sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
     try:
         khoa = m._khoa_danh_tinh(sub.pid)
@@ -17416,9 +17419,10 @@ def r1695_chup_workspace():
 DOT_BIEN = [
     ("r1813_bo_con_moi", ("cha in cay and (c not in cay", "False and (c not in cay"),
      ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
+    ("r1813_bo_ghim", ("if _khoa_danh_tinh(pid, handle=h) != khoa:", "if False:"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
     ("r1813_bo_khoa_me", ("pid in anh and anh[pid] != khoa", "pid in anh and False"),
      ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
-    # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
     ("r1803_tin_pid_vang", ("and q not in sau and _song_windows(q, None) is False", "and q not in sau"),
      ["r1803_job_loi_va_me_da_thoat"]),
     ("r1803_tin_mot_phep_do", ("and q not in sau and _song_windows(q, None) is False", "and _song_windows(q, None) is False"),

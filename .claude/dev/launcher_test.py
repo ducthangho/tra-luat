@@ -8186,15 +8186,189 @@ def _r338_than_hook() -> str:
 # Tức không thể bảo đảm offline bằng cách soi tệp requirements.
 #
 # Nên phép hỏi pip bị BỎ. Ba bất biến còn lại, tất cả CỤC BỘ và offline theo cấu tạo.
+def _r1817_kiem_dong(out, expected):
+    lines = out.getvalue().splitlines(keepends=True)
+    bang(len(lines) == len(expected), f"M3_DIAG: so dong {len(lines)} thay vi {len(expected)}")
+    for line, (phase, reason, rc, length, hint) in zip(lines, expected):
+        bang(line.startswith("M3_DIAG ") and line.endswith("\n") and line.isascii()
+             and len(line.encode("ascii")) <= 255 and "CANARY" not in line, "sai khung hoac lo du lieu")
+        try:
+            row = json.loads(line.removeprefix("M3_DIAG "))
+        except ValueError:
+            bang(False, "M3_DIAG khong phai JSON")
+        bang(row == dict(phase=phase, reason=reason, rc=rc, stderr_len=length, hint=hint)
+             and type(row["rc"]) is type(rc) and type(row["stderr_len"]) is type(length), f"sai {phase}/{reason}")
+
+
+@ca
+def r1817_kenh_giu_cach_cham():
+    from unittest.mock import patch
+    name = "test_CANARY"
+    err = "CANARY\nMemoryError: " + "x" * 4096 + "CANARY"
+    def runner(cmd, **kw):
+        path, nonce = kw["input"].splitlines()
+        record = dict(ten=name, nonce=nonce, loai=kind)
+        if defect == "nonce":
+            record.update(nonce="CANARY", ten="CANARY")
+        if defect == "name":
+            record.pop("ten")
+        if defect == "kind":
+            record.pop("loai")
+        raw = {"root_type": b"[]", "read_error": b"\xff", "json_error": b"{"}
+        if defect != "missing":
+            Path(path).write_bytes(raw.get(defect, json.dumps(record).encode()))
+        return subprocess.CompletedProcess(cmd, rc, f"LAP {name}: 0/1 qua", err)
+    with patch.object(subprocess, "run", runner):
+        for kind in ("qua", "giet", "bo_qua", "loi"):
+            defect = None
+            for rc in (0, 1):
+                with contextlib.redirect_stderr(io.StringIO()) as out:
+                    got = cham_lap_ca(Path("."), name)
+                bang(got == (kind, name) and not out.getvalue(), "doi ket qua kenh hop le")
+        kind, rc = "giet", 1
+        for defect in ("missing", "root_type", "nonce", "name", "kind", "read_error", "json_error"):
+            with contextlib.redirect_stderr(io.StringIO()) as out:
+                got = cham_lap_ca(Path("."), name)
+            bang(got[0] == "loi", f"cap tin dung gia: {defect}")
+            _r1817_kiem_dong(out, [("channel", defect, 1, len(err), "memory_marker")])
+        defect = "missing"
+        with patch.object(sys.stderr, "write", side_effect=OSError("CANARY")):
+            got = cham_lap_ca(Path("."), name)
+        bang(got == ("loi", f"{name}(khong co ket qua kenh, rc=1)"), "loi ghi doi ket qua")
+
+
+def _r1817_loi():
+    denied = OSError(12, "CANARY MemoryError")
+    denied.winerror = 1455
+    timeout = subprocess.TimeoutExpired("CANARY", 1, stderr=b"\xffWinError 1455")
+    return [(denied, "os_error", None, "none"), (timeout, "timeout", len(timeout.stderr), "memory_marker"),
+            (subprocess.SubprocessError("CANARY"), "subprocess_error", None, "none"),
+            (ValueError("CANARY"), "value_error", None, "none")]
+
+
+@ca
+def r1817_runner_va_mien_du_lieu():
+    from unittest.mock import patch
+    for exc, reason, length, hint in _r1817_loi():
+        with patch.object(subprocess, "run", side_effect=exc), contextlib.redirect_stderr(io.StringIO()) as out:
+            got = cham_lap_ca(Path("."), "fixture")
+        bang(got == ("loi", f"fixture({mo_ta_loi(exc)})"), "doi chi tiet loi runner")
+        _r1817_kiem_dong(out, [("runner", reason, None, length, hint)])
+    for code, expected in ((True, None), (2**32, None), (-2**31-1, None), (-2**31, -2**31), (2**32-1, 2**32-1)):
+        for data, length, hint in ((None, None, "none"), (b"", 0, "none"), ("", 0, "none"),
+                                   (object(), None, "none"), (b"\xff", 1, "other"), ("ô\n", 2, "other"),
+                                   ("memoryerror", 11, "other"), (b"MemoryError", 11, "memory_marker"),
+                                   ("WinError 1455", 13, "memory_marker")):
+            with contextlib.redirect_stderr(io.StringIO()) as out:
+                _m3_diag("runner", "timeout", code, data)
+            _r1817_kiem_dong(out, [("runner", "timeout", expected, length, hint)])
+    for sign in (KeyboardInterrupt, SystemExit):
+        with patch.object(sys.stderr, "write", side_effect=sign):
+            try:
+                _m3_diag("channel", "missing")
+            except sign:
+                continue
+            bang(False, "nuot tin hieu dung")
+
+
+@ca
+def r1817_venv_va_pip_tung_pha():
+    from unittest.mock import patch, call
+    v = Path("CANARY") / "v"
+    py = v / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    calls = [call([PY, "-m", "venv", str(v)], capture_output=True, timeout=300),
+             call([str(py), "-m", "pip", "install", "--quiet", "pypdf==3.17.4"], capture_output=True, timeout=600)]
+    ok = subprocess.CompletedProcess([], 0, b"CANARY", b"MemoryError")
+    fail = subprocess.CompletedProcess([], 7, b"MemoryError", b"CANARY")
+    for first in (ok, fail):
+        prior = [] if first is ok else [("venv", "nonzero", 7, 6, "other")]
+        scenarios = [(False, None, None, [("python", "missing", None, None, "none")]),
+                     (True, ok, py, []), (True, fail, None, [("pip", "nonzero", 7, 6, "other")])]
+        for exc in (OSError("CANARY"), ValueError("CANARY")):
+            scenarios.append((exc, None, exc, [("python", "check_error", None, None, "none")]))
+        for exc, reason, length, hint in _r1817_loi():
+            scenarios.append((True, exc, exc, [("pip", reason, None, length, hint)]))
+        for exists, second, expected, extra in scenarios:
+            with patch.object(Path, "exists", side_effect=[exists]), \
+                    patch.object(subprocess, "run", side_effect=[first, second]) as run, \
+                    contextlib.redirect_stderr(io.StringIO()) as out:
+                try:
+                    got = _r345_venv(v.parent)
+                except Exception as e:
+                    got = e
+            bang(got == expected and run.call_args_list == calls[:2 if second else 1], "doi luong venv/pip")
+            _r1817_kiem_dong(out, prior + extra)
+    for exc, reason, length, hint in _r1817_loi():
+        for broken in (False, True):
+            with patch.object(subprocess, "run", side_effect=exc) as run, \
+                    contextlib.redirect_stderr(io.StringIO()) as out:
+                if broken:
+                    out.close()
+                try:
+                    _r345_venv(v.parent)
+                except Exception as e:
+                    bang(e is exc and run.call_args_list == calls[:1], "che loi venv")
+                else:
+                    bang(False, "nuot loi venv")
+            if not broken:
+                _r1817_kiem_dong(out, [("venv", reason, None, length, hint)])
+
+
+def _m3_diag(phase, reason, rc=None, stderr=None):
+    """Chỉ ghi siêu dữ liệu. Không dùng tín hiệu này để chấm ca hoặc suy nguyên nhân."""
+    try:
+        if type(rc) is not int or not -2**31 <= rc < 2**32:
+            rc = None
+        if type(stderr) not in (str, bytes):
+            stderr = None
+        hint = "none"
+        if stderr:
+            markers = (b"MemoryError", b"WinError 1455") if isinstance(stderr, bytes) else ("MemoryError", "WinError 1455")
+            hint = "memory_marker" if any(m in stderr for m in markers) else "other"
+        data = dict(phase=phase, reason=reason, rc=rc,
+                    stderr_len=None if stderr is None else len(stderr), hint=hint)
+        sys.stderr.write("M3_DIAG " + json.dumps(data, ensure_ascii=True) + "\n")
+    except Exception:
+        # Luồng báo lỗi có thể đóng hoặc hỏng. Giữ nguyên kết quả / ngoại lệ của phép đo.
+        pass
+
+
+def _m3_loi_goi(phase, exc):
+    if isinstance(exc, subprocess.TimeoutExpired):
+        _m3_diag(phase, "timeout", stderr=exc.stderr)
+    elif isinstance(exc, OSError):
+        _m3_diag(phase, "os_error")
+    elif isinstance(exc, subprocess.SubprocessError):
+        _m3_diag(phase, "subprocess_error")
+    else:
+        _m3_diag(phase, "value_error")
+
+
+def _r345_lenh(phase, cmd, timeout):
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        _m3_loi_goi(phase, e)
+        raise
+    if p.returncode:
+        _m3_diag(phase, "nonzero", p.returncode, p.stderr)
+    return p
+
+
 def _r345_venv(td: Path):
     """venv thật + `pypdf` 3.17.4 (cố ý CŨ hơn `>=4.0`). None nếu không dựng được."""
     v = td / "v"
-    subprocess.run([PY, "-m", "venv", str(v)], capture_output=True, timeout=300)
+    _r345_lenh("venv", [PY, "-m", "venv", str(v)], 300)
     py = v / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
-    if not py.exists():
+    try:
+        co_python = py.exists()
+    except (OSError, ValueError):
+        _m3_diag("python", "check_error")
+        raise
+    if not co_python:
+        _m3_diag("python", "missing")
         return None
-    if subprocess.run([str(py), "-m", "pip", "install", "--quiet", "pypdf==3.17.4"],
-                      capture_output=True, timeout=600).returncode != 0:
+    if _r345_lenh("pip", [str(py), "-m", "pip", "install", "--quiet", "pypdf==3.17.4"], 600).returncode != 0:
         return None
     return py
 
@@ -19726,6 +19900,16 @@ DOT_BIEN_HOOK = [
 
 
 DOT_BIEN_HARNESS = [
+    ("r1817_mat_chan_doan_kenh", ('        _m3_diag("channel", reason, p.returncode, p.stderr)\n        return "loi", f"{ten_ca}(khong co ket qua',
+                                  '        return "loi", f"{ten_ca}(khong co ket qua'),
+     ["r1817_kenh_giu_cach_cham"]),
+    ("r1817_mat_kenh_thanh_giet", ('return "loi", f"{ten_ca}(khong co ket qua kenh, rc={p.returncode})"',
+                                    'return "giet", ten_ca'), ["r1817_kenh_giu_cach_cham"]),
+    ("r1817_gop_pha", ('_r345_lenh("pip",', '_r345_lenh("venv",'), ["r1817_venv_va_pip_tung_pha"]),
+    ("r1817_lo_stderr", ('else len(stderr), hint=hint)', 'else len(stderr), hint=stderr)'),
+     ["r1817_kenh_giu_cach_cham"]),
+    ("r1817_bo_memory", ('"memory_marker" if any(m in stderr for m in markers)', '"memory_marker" if False'),
+     ["r1817_runner_va_mien_du_lieu"]),
     # wp387: fixture KHÔNG được có đường gửi tín hiệu (lời gọi rơi vào hàm giả, ca chết ở vế nhật ký); teardown không được nuốt lỗi.
     ('r387_fixture_gui_tin_hieu_theo_pid_chau', ('            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n',
       '            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n            os.kill(pid_chau, signal.SIGTERM)\n'),
@@ -19830,8 +20014,8 @@ DOT_BIEN_HARNESS = [
       '    if not isinstance(kq, dict) or kq.get("ten") != ten_ca:'),
      ["r1079_cham_lap_ca_doi_dung_TinHieuChotCa"]),
     ("wp1079_lap_ca_tin_stdout",
-     ('        kq = json.loads(kenh.read_text(encoding="utf-8")) if kenh.is_file() else {}',
-      '        kq = json.loads(kenh.read_text(encoding="utf-8")) if kenh.is_file() else (\n'
+     ('        kq = json.loads(raw) if exists else {}',
+      '        kq = json.loads(raw) if exists else (\n'
       '            {"nonce": nonce, "ten": ten_ca, "loai": "giet"}\n'
       '            if p.returncode == 1 and f"LAP {ten_ca}: 0/1 qua" in p.stdout else {})'),
      ["r1079_cham_lap_ca_doi_dung_TinHieuChotCa", "r1079_harness_duoi_stdout_gia_khong_cap_tin_dung"]),
@@ -20251,20 +20435,37 @@ def cham_lap_ca(thu_muc, ten_ca):
     nonce = secrets.token_hex(16)
     env = {k: v for k, v in os.environ.items() if not k.startswith("LT_KENH_")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    p = None
+    reason = "read_error"
     try:
         p = subprocess.run(
             [PY, str(Path(thu_muc) / RUNNER_TEN), str(Path(thu_muc) / "launcher_test.py"), ten_ca],
             input=f"{kenh}\n{nonce}\n", capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=180, cwd=thu_muc, env=env)
-        kq = json.loads(kenh.read_text(encoding="utf-8")) if kenh.is_file() else {}
+        exists = kenh.is_file()
+        raw = kenh.read_text(encoding="utf-8") if exists else None
+        reason = "json_error"
+        kq = json.loads(raw) if exists else {}
     except (OSError, subprocess.SubprocessError, ValueError) as e:
+        if p is None:
+            _m3_loi_goi("runner", e)
+        else:
+            _m3_diag("channel", reason, p.returncode, p.stderr)
         return "loi", f"{ten_ca}({mo_ta_loi(e)})"
     finally:
         shutil.rmtree(kenh.parent, ignore_errors=True)
     if not isinstance(kq, dict) or kq.get("nonce") != nonce or kq.get("ten") != ten_ca:
+        if not exists:
+            reason = "missing"
+        elif not isinstance(kq, dict):
+            reason = "root_type"
+        else:
+            reason = "nonce" if kq.get("nonce") != nonce else "name"
+        _m3_diag("channel", reason, p.returncode, p.stderr)
         return "loi", f"{ten_ca}(khong co ket qua kenh, rc={p.returncode})"
     loai = kq.get("loai")
     if loai not in ("qua", "bo_qua", "giet", "loi"):   # #1117: loại lạ KHÔNG được rơi về một nhánh mặc định
+        _m3_diag("channel", "kind", p.returncode, p.stderr)
         return "loi", f"{ten_ca}(loai khong hop le: {loai!r})"
     # wp484 g7 (launcher-windows 39057167905): ca POSIX tự bỏ qua là KHÔNG ĐO ĐƯỢC (`bo_qua`).
     return loai, (str(kq.get("chi_tiet") or ten_ca) if loai == "loi" else ten_ca)

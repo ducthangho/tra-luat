@@ -40,18 +40,18 @@ e, args = os.environ, sys.argv[1:]
 tl = __file__.endswith("tl.py")
 kieu = e.get("KIEU")
 khoa = sorted(k for k in e if k.upper() in %r)
+if kieu == "cong" and args[-1] == "json": time.sleep(.5)
 with open(e["LOG"], "a") as f:
     print(json.dumps([os.getpid(), args, khoa, e.get("GEMINI_API_KEY") == e["MONG"]]), file=f)
 if tl:
     e["GEMINI_API_KEY"] = "wrapper"
     sys.exit(subprocess.call([sys.executable, *args[3:]]))
 buoc = args[-1] if args != ["models"] else "sub"
-if kieu == buoc or kieu == "cong":
-    if kieu == "cong": time.sleep(.65)
-    else:
-        for i in range(1000):
-            if os.path.exists(e["LOG"]+".thoat"): break
-            time.sleep(.02)
+if kieu == buoc or (kieu == "cong" and buoc == "json"):
+    for i in range(1000):
+        if os.path.exists(e["LOG"]+".thoat"): break
+        time.sleep(.02)
+if kieu == "cong": time.sleep(.65)
 print(%r, file=sys.stderr)
 if kieu in ("loi", "loi"+buoc): sys.exit(3)
 print(e.get("RA", "{}") if buoc == "json" else " " if kieu == "trang" else "" if kieu == "err" else %r)
@@ -95,7 +95,7 @@ class San:
         self.agt, self.tl, self.gws = (root / x for x in ("agy", "scripts/tl.py", "scripts/tl_gws.py"))
         self.tl.parent.mkdir()
         self.agt.write_text(GIA, encoding="utf-8")
-        self.env.update(HOME=thu_muc, USERPROFILE=thu_muc, LOG=str(root/"log"), MONG=CANARY)
+        self.env.update(HOME=thu_muc, USERPROFILE=thu_muc, TEMP=thu_muc, TMP=thu_muc, TMPDIR=thu_muc, LOG=str(root/"log"), MONG=CANARY)
         tep = root / ".claude/dev/launcher.py"
         self.route = tep.with_name("agy_route.py")
         tep.parent.mkdir(parents=True)
@@ -295,7 +295,7 @@ def do(b, api, song, tt, goi=(), chu="", han=15):
     log.write_bytes(b"")
     b.lenh.clear()
     with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(ra):
-        nhan, mo = b.m._do_agy_bo_sung(b.env, song, time.monotonic()+han, api)
+        nhan, mo = b.m._do_agy_bo_sung(b.env, song, b.m.time.monotonic()+han, api)
     b.chot(CANARY not in mo + ra.getvalue(), "ro")
     ds = [json.loads(x) for x in log.read_text().splitlines()]
     b.chot(nhan == tt and chu in mo and cu == b.env, "nhan")
@@ -328,10 +328,12 @@ def rlagy_api(b):
     b.env.update(TL_MASTER_KEY="", TL_AGENT_CREDS_FILEID=CANARY)
     (b.tl.parent.parent/"tl_agent_creds.enc").touch()
     thu(CHUA, cam=True)
-    b.env["TL_MASTER_KEY"] = CANARY
+    b.env["TL_AGENT_CREDS_FILEID"] = ""
+    thu(CHUA, cam=True)
+    b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID=CANARY)
     thu(CO, True, True)
     b.env["TL_AGENT_CREDS_FILEID"] = ""
-    for src, nhan in [(mal, KHONG), ("", KHONG), ('AGENT_CREDS_FILEID=""', CHUA), ('AGENT_CREDS_FILEID=" "', CO)]:
+    for src, nhan in [(mal, KHONG), ("", KHONG), ('AGENT_CREDS_FILEID=""', CHUA), (f'import sys; sys.stderr.write({CANARY!r}); AGENT_CREDS_FILEID=" "', CO)]:
         b.gws.write_text(src)
         thu(nhan, True)
     b.env["TL_GEMINI_API_KEY"] = CANARY
@@ -363,6 +365,7 @@ def rlagy_han(b):
         b.env["TL_AGY_USAGE_TIMEOUT"] = tran
         do(b, False, False, MAT, chu="--kiem-song")
         do(b, False, True, KHONG)
+    b.m.time = types.SimpleNamespace(monotonic=lambda: 0)
     for tran in ("", "30"):
         b.env["TL_AGY_USAGE_TIMEOUT"] = tran
         do(b, False, True, DUOC, HAI)
@@ -378,12 +381,13 @@ def rlagy_han(b):
     do(b, False, True, KHONG, HAI[:1])
 
 def rlagy_kq(b):
-    for loi in [*(dict(han_muc=x) for x in ("-0.1","1.1","inf","nan","KHONG_DO_DUOC",.5)),
-                dict(dung=1), dict(nhom=CANARY), {}, None]:
+    loi_do = [*(dict(han_muc=x) for x in ("-0.1","1.1","inf","nan","KHONG_DO_DUOC",.5)),
+                dict(dung=1), dict(nhom=CANARY), {}, None]
+    for loi, tt in [*((x, KHONG) for x in loi_do), (dict(dung=True), DUOC), (dict(dung=False), MAT)]:
         kq = dict(dict(dung=True, nhom=NHOM, han_muc=".2", ly_do=CANARY), **loi) if loi else {}
         than = f"return {kq!r}" if loi is not None else f"raise ValueError({CANARY!r})"
         b.route.write_text(ROUTE + f"\ndef kiem_sub(*a): {than}", encoding="utf-8")
-        b.chot(b.doctor(True)[1][HAN]["trang_thai"] == KHONG, "kq")
+        b.chot(b.doctor(True)[1][HAN]["trang_thai"] == tt, "kq")
         b.xuat(True, False, False)
 
 def rlagy_giao_dien(b):
@@ -391,7 +395,7 @@ def rlagy_giao_dien(b):
     for ten in ("SETTINGS_API", "kiem_sub", "dung_env", "thu_tu_hieu_luc", "LoiCauHinh", ""):
         chung = ten not in ("SETTINGS_API", "kiem_sub")
         for loi in ([f"del {ten}", f"{ten}=None"] if ten else [""]) + (
-                ['SETTINGS_API="{"', 'SETTINGS_API='+repr('{"modelProvider":"x"}')] if ten=="SETTINGS_API" else []):
+                ['SETTINGS_API="{"', 'SETTINGS_API='+repr('{"modelProvider":"x"}')] if ten=="SETTINGS_API" else ["LoiCauHinh=object"] if ten=="LoiCauHinh" else []):
             if ten:
                 b.route.write_text(ROUTE+"\n"+loi, encoding="utf-8")
             else:
@@ -407,11 +411,12 @@ def rlagy_giao_dien(b):
 
 def rlagy_ket(b):
     m, ds, b.kieu, ma = b.m, b.m.KHA_NANG, "duoc", set()
-    cu = ds[0]["do"], ds[-1]["do"]
+    cu = ds[0]["do"], ds[1]["do"], ds[-1]["do"]
     for canh, het, thieu in [(False,False,False),(True,False,False),(False,True,False),(False,False,True)]:
         m._tran_doctor = lambda: 0 if het else 20
-        ds[0]["do"], ds[-1]["do"] = cu
+        ds[0]["do"], ds[1]["do"], ds[-1]["do"] = cu
         if canh:
+            ds[1]["do"] = lambda *a: (CHUA,"gia")
             ds[0]["do"] = ds[-1]["do"] = lambda *a: ("SAP_HET_HAN","gia")
         if thieu:
             m.CONG_CU[0]["bat_buoc"] = True
@@ -429,6 +434,7 @@ def rlagy_ket(b):
                             return rc, d
                         truoc, moc, sau = ra.partition("KET LUAN  :")
                         b.chot(moc and all(truoc.count(t)==int(cac is ds) for t in MOI), "bang")
+                        b.chot(not canh or ("CANH BAO SOM   codex" in sau and "CHUA DUNG DUOC claude" in sau), "cu")
                         return rc, sau
                     b.chot(lay(ds[:-2]) == lay(ds), "ket")
     b.chot(ma == {0, 12, 13}, "ma")
@@ -448,12 +454,13 @@ def rlagy_treo(b):
             if doi:
                 return cho(timeout=timeout)
             doi.append(timeout)
-            while not log.read_bytes().count(b"\n") >= (1 if kieu == "cong" else len(goi)):
+            while log.read_bytes().count(b"\n") < len(goi):
                 if time.monotonic() >= bat_dau + 10 or b.p.poll() is not None:
                     b.loi_cli = RuntimeError("khong san sang")
                     break
                 time.sleep(.01)
-            return cho(timeout=min(timeout,2))
+            if kieu == "cong": thoat.touch()
+            return cho(timeout=min(timeout,2) - (.65 if kieu == "cong" else 0))  # trừ models sau khi /usage sẵn sàng
         def mo(*a, **kw):
             nonlocal cho
             p = b.p = goc(*a, **kw)
@@ -504,6 +511,9 @@ DOT_BIEN = [
 
 
 DOT_BIEN += [
+    ('if not tl.is_file() or ', 'if tl.is_file() and not mt.get("TL_AGENT_CREDS_FILEID"): runpy.run_path(str(tl.with_name("tl_gws.py")))\n        if not tl.is_file() or ', rlagy_api, "nhan"),
+    ('if callable(route.dung_env)', 'if callable(route.kiem_sub) and callable(route.dung_env)', rlagy_giao_dien, "cu"),
+    ('mo = f"Gemini Models con', 'mo = route.kiem_sub(agy, mt, None)["ly_do"] + f"Gemini Models con', rlagy_kq, "ro"),
     ('if not mt.get("TL_AGENT_CREDS_FILEID"):', 'if False:', rlagy_api, "nhan"),
     ('if not mt.get("TL_AGENT_CREDS_FILEID"):', 'if (tl.parent.parent/"tl_agent_creds.enc").is_file(): return thieu\n        if not mt.get("TL_AGENT_CREDS_FILEID"):', rlagy_api, "nhan"),
     ('if not ks:\n        return ("CO_CREDENTIAL"', 'if False:\n        return ("CO_CREDENTIAL"', rlagy_api, "nhan"),
@@ -519,7 +529,8 @@ DOT_BIEN += [
     ('or (rc == 0 and not ra.strip())', '', rlagy_song, "nhan"),
     ('rc = p.wait(timeout=max(0, het_han - time.monotonic()))', 'rc = p.wait(timeout=120)', rlagy_treo, "han"),
     ('do = _agy_api if api', 'route.MODELS_TIMEOUT = 7; do = _agy_api if api', rlagy_treo, "han"),
-    ('_giet_windows(p.pid, job=job)' if os.name == "nt" else 'os.killpg(p.pid, signal.SIGKILL)', 'p.kill()', rlagy_treo, "don"),
+    ('job = _job_windows(p.pid) if os.name == "nt" else None', 'job = None\n        _giet_windows = lambda pid, job: p.kill()', rlagy_treo, "don")
+    if os.name == "nt" else ('os.killpg(p.pid, signal.SIGKILL)', 'p.kill()', rlagy_treo, "don"),
     ('tran and not 0 < float(tran) < float("inf")', 'tran and not 0 < float(tran)', rlagy_han, "nhan"),
     ('not 0 < float(tran)', 'not -2 < float(tran)', rlagy_han, "cli"),
     ('tran and not 0 <', 'tran is not None and not 0 <', rlagy_han, "nhan"),
@@ -531,14 +542,15 @@ DOT_BIEN += [
     ('if not ds:', 'if not ds and False:', rlagy_giao_dien, "vang"),
     ('if k["ten"] not in _AGY_BO_SUNG:', 'if True:', rlagy_ket, "ket"),
     ('if k["ten"] in _AGY_BO_SUNG:\n            continue', 'if False: continue', rlagy_ket, "ket"),
-] + [(f'if k["ten"] in _AGY_BO_SUNG:  # {x}', 'if False:', rlagy_ket, "ket") for x in ("khac phuc","canh bao")] + [
+] + [(f'if k["ten"] in _AGY_BO_SUNG:  # {x}', y, rlagy_ket, diem) for x in ("khac phuc","canh bao")
+     for y,diem in [("if False:","ket"),("if True:","cu")]] + [
     (x, y, rlagy_kq, "kq") for x,y in [('0 <= float(so)', 'float(so)'), ('float(so) <= 1', 'float(so)'),
         ('type(dung) is not bool', 'False'), ('nhom != "Gemini Models"', 'False'), ('not isinstance(so, str)', 'False')]]
 
 
 def chay(ca, nguon):
     with tempfile.TemporaryDirectory() as tam, patch.object(sys, "dont_write_bytecode", True), \
-            patch.dict(os.environ, dict(HOME=tam, USERPROFILE=tam, PATH=tam, **{
+            patch.object(tempfile, "tempdir", tam), patch.dict(os.environ, dict(HOME=tam, USERPROFILE=tam, PATH=tam, TEMP=tam, TMP=tam, TMPDIR=tam, **{
                 k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}), clear=True):
         ca(San(ca.__name__, nguon, tam))
 

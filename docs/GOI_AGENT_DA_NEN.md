@@ -486,10 +486,8 @@ python .claude/dev/agy_route.py exec --thu-tu api -- -p "câu hỏi"   # ép m�
 - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
 
 ### Đọc kết quả agy trong doctor
-```
-python .claude/dev/launcher.py doctor --json
-python .claude/dev/launcher.py doctor --json --kiem-song
-```
+So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/dev/launcher.py doctor --json --kiem-song`.
+
 | Mục | Mặc định | Khi thêm `--kiem-song` |
 |---|---|---|
 | `antigravity` | Chạy `agy models` cho phiên Google sau khi gỡ các biến khoá | Vẫn kiểm tra đăng nhập Google |

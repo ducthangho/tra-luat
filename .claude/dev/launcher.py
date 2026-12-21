@@ -5009,7 +5009,6 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
 _AGY_BO_SUNG = ("antigravity-api", "agy-han-muc")
 _AGY_KHONG_DO = ("KHONG_DO_DUOC", "khong do duoc trong han hoac cau hinh khong hop le")
 
-
 def _chay_agy_doctor(lenh, env, het_han):
     """Một hạn cho cả cây. Tệp tạm để không chờ EOF khi cháu còn giữ stdout."""
     with tempfile.TemporaryFile() as ra:
@@ -5033,12 +5032,11 @@ def _chay_agy_doctor(lenh, env, het_han):
         finally:
             if job is not None:
                 import ctypes
-                ctypes.windll.kernel32.CloseHandle(job)
+                ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(job))
         if het_han <= time.monotonic():
             return None, ""
         ra.seek(0)
         return rc, ra.read().decode("utf-8", "replace")
-
 
 def _agy_api(route, agy, mt, ks, het_han):
     if not isinstance(route.SETTINGS_API, str) or json.loads(route.SETTINGS_API) != {"modelProvider": "gemini"}:
@@ -5052,7 +5050,7 @@ def _agy_api(route, agy, mt, ks, het_han):
         if not tl.is_file() or not mt.get("TL_MASTER_KEY"):
             return thieu
         if not mt.get("TL_AGENT_CREDS_FILEID"):
-            with contextlib.redirect_stdout(None), contextlib.redirect_stderr(None):
+            with open(os.devnull, "w", encoding="utf-8") as an, contextlib.redirect_stdout(an), contextlib.redirect_stderr(an):
                 mac_dinh = runpy.run_path(str(tl.with_name("tl_gws.py")))["AGENT_CREDS_FILEID"]
             if not mac_dinh:
                 return thieu
@@ -5067,18 +5065,14 @@ def _agy_api(route, agy, mt, ks, het_han):
         return ("CO_CREDENTIAL", nguon + " · kiem song khong thanh cong")
     return ("DUNG_DUOC", nguon + " · API models")
 
-
 # Giữ nguyên các trần riêng của A. Tiến trình cha giới hạn cả chuỗi, kể cả nạp Python.
 _AGY_KIEM_SUB = """
-import json, os, runpy, sys, time
+import json, os, runpy, sys
 kiem_sub = runpy.run_path(sys.argv[1])["kiem_sub"]
-if time.monotonic() >= float(sys.argv[3]):
-    sys.exit(1)
 kq = kiem_sub(sys.argv[2], dict(os.environ), None)
 if "ly_do" in kq:
     print(json.dumps([kq["dung"], kq["nhom"], kq["han_muc"]]))
 """
-
 
 def _agy_han_muc(route, agy, mt, ks, het_han):
     if not callable(route.kiem_sub):
@@ -5089,7 +5083,7 @@ def _agy_han_muc(route, agy, mt, ks, het_han):
     if tran and not 0 < float(tran) < float("inf"):
         return _AGY_KHONG_DO
     tep = str(Path(__file__).with_name("agy_route.py"))
-    lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy, str(het_han)]
+    lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy]
     rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
     if rc != 0:
         return _AGY_KHONG_DO
@@ -5100,7 +5094,6 @@ def _agy_han_muc(route, agy, mt, ks, het_han):
     # A quyết định trước khi làm tròn. Chỉ in số đã chuẩn hoá.
     mo = f"Gemini Models con {float(so):g}"
     return ("DUNG_DUOC", mo) if dung else ("CO_MAT", "het han muc · " + mo)
-
 
 def _do_agy_bo_sung(mt, ks, het_han, api):
     if time.monotonic() >= het_han:
@@ -5120,7 +5113,6 @@ def _do_agy_bo_sung(mt, ks, het_han, api):
         return kq if time.monotonic() < het_han else _AGY_KHONG_DO
     except (Exception, SystemExit):
         return _AGY_KHONG_DO
-
 
 def _do_agy_sub(mt, cung_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
@@ -6382,10 +6374,8 @@ def lenh_doctor(a) -> int:
             continue
         kiem_song_dat = False
         try:
-            if k["ten"] in _AGY_BO_SUNG:
-                kq = k["do"](ws, getattr(a, "kiem_song", False), het_han)
-            else:
-                kq = k["do"](ws, getattr(a, "kiem_song", False))
+            han = (het_han,) if k["ten"] in _AGY_BO_SUNG else ()
+            kq = k["do"](ws, getattr(a, "kiem_song", False), *han)
             tt, mo_ta = kq[0], kq[1]
             # Chỉ True THẬT mới tính — giá trị truthy khác (chuỗi, số) không được nâng nhãn.
             kiem_song_dat = len(kq) > 2 and kq[2] is True

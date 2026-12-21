@@ -15319,6 +15319,34 @@ def r1803_job_loi_va_me_da_thoat():
 
 
 @ca
+def r1813_anh_windows_mat_khoa_va_tai_dung():
+    from unittest.mock import Mock, patch
+    m, api = _tai_launcher_thu(), Mock()
+    me, con, chau = _pid_gia_khac_minh(3)
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
+            patch.object(m, "_cac_pid_cha_windows") as bang_pid, patch.object(m, "_khoa_danh_tinh") as khoa, \
+            patch.object(m, "_song_windows", return_value=False), patch.object(m, "_pid_trong_job", return_value=[]), \
+            patch.object(m, "_con_song_dung_khoa", return_value=True), patch.object(m, "_giet_rieng") as giet, \
+            patch.object(m.subprocess, "run") as lenh, patch.object(m.os, "kill") as gui, patch.object(m.time, "sleep"):
+        khoa.return_value = None
+        for dau, sau in (({me: 0}, {con: me}), ({con: me}, {chau: con}), ({con: me}, {chau: me})):
+            bang_pid.side_effect = [dau, sau] * 3
+            bang(m._chup_cay(me) is None, f"bo sot hau due {sau}")
+            bang(not m._giet_cay(me, "win:1").tron_ven, "stop thanh cong gia")
+            bang(not m._giet_qua_han(me, "win:1", 77).tron_ven, "124 gia")
+        bang_pid.side_effect, bang_pid.return_value = None, {me: 0, con: me}
+        for truoc in (None, "win:1"):
+            for job, ok in ((77, 1), (77, 0), (None, 0)):
+                api.TerminateJobObject.return_value = ok
+                khoa.side_effect = [truoc, "win:2", "win:3"]
+                bang(not m._giet_cay(me, "win:1", job).tron_ven, "nhan nham cay moi")
+                bang(not any(x.called for x in (giet, lenh, gui, api.OpenProcess, api.TerminateProcess)), "giet nham PID")
+        khoa.side_effect = ["win:1", "win:1", "win:3"]
+        m._giet_cay(me, "win:1", 77)
+        bang(giet.call_count == 1 and giet.call_args.args[0] == {me: "win:1", con: "win:3"}, "mat cay dung khoa")
+
+
+@ca
 def r1803_windows_khong_tra_124_khi_con_hau_due():
     """wp1803: treo → gán job → chạy. Kiểm hậu duệ ngoài job và cây thật qua venv Windows."""
     m = _tai_launcher_thu()
@@ -17386,6 +17414,10 @@ def r1695_chup_workspace():
 
 
 DOT_BIEN = [
+    ("r1813_bo_con_moi", ("cha in cay and (c not in cay", "False and (c not in cay"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
+    ("r1813_bo_khoa_me", ("pid in anh and anh[pid] != khoa", "pid in anh and False"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
     # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
     ("r1803_tin_pid_vang", ("and q not in sau and _song_windows(q, None) is False", "and q not in sau"),
      ["r1803_job_loi_va_me_da_thoat"]),

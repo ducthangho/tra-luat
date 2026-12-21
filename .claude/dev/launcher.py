@@ -727,11 +727,15 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     # KHÔNG phải "cây đã chết". Tiến trình hệ thống ngoài cây không còn ảnh
     # hưởng tới kết luận — đó là điều bản cũ (quét toàn máy) không tách được.
     if he == "Windows":
+        cay = set(ra) | {pid}  # kể cả các nút đã mất khi kiểm lại
         for q in list(ra):
             khoa = _khoa_danh_tinh(q)
             # wp1803: chỉ bỏ PID biến mất sau Toolhelp khi cả hai phép dò xác nhận.
             if (khoa is None and (sau := _cac_pid_cha_windows()) is not None
                     and q not in sau and _song_windows(q, None) is False):
+                if (cay - ra.keys()) & sau.keys() or any(
+                        cha in cay and (c not in cay or cha_theo_pid.get(c) != cha) for c, cha in sau.items()):
+                    return None
                 del ra[q]
                 continue
             if khoa is None:
@@ -1436,6 +1440,24 @@ def _giet_windows(pid: int, khoa: str | None = None,
     quyền của taskkill.exe; đổi lại nó KHÔNG diệt con cháu, nên khi phải rơi
     xuống nhánh này ta nói thẳng là con cháu có thể còn sống.
     """
+    if anh is not None and pid in anh and anh[pid] != khoa:
+        anh = None  # job vẫn thuộc ta, cả cây theo PID thì không
+    if job is None:
+        if not khoa or not anh or pid not in anh:
+            return KetGiet(False, False, "khong xac minh duoc me", tu_choi=True)
+        # Ghim đúng đối tượng mẹ suốt taskkill và đường dự phòng.
+        h = None
+        try:
+            k = _api_job()
+            h = k.OpenProcess(0x1000, False, pid)
+            if not h or _khoa_danh_tinh(pid, handle=h) != khoa:
+                return KetGiet(False, False, "PID me da doi", tu_choi=True)
+            return _giet_khong_job(pid, khoa, anh)
+        except (OSError, AttributeError, ValueError) as e:
+            return KetGiet(False, False, f"loi xac minh me: {e}")
+        finally:
+            if h:
+                k.CloseHandle(h)
     buoc = []
     if job is not None:
         # Job Object phu duoc ca hau due MO COI, thu ma taskkill /T va anh chup
@@ -1469,6 +1491,10 @@ def _giet_windows(pid: int, khoa: str | None = None,
         if anh:
             _giet_rieng(anh, signal.SIGTERM)
         return KetGiet(not _con_song(pid, khoa), False, "; ".join(buoc))
+
+
+def _giet_khong_job(pid, khoa, anh):
+    buoc = []
     try:
         p = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
                            capture_output=True, text=True,
@@ -1561,7 +1587,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
     if platform.system() == "Windows":
         # Chup TRUOC khi giet: sau khi me chet, hau due mo coi khong con duong nao
         # tim lai (cung ly le nhu POSIX, xem `_chup_cay`).
-        return _giet_windows(pid, khoa, _chup_cay(pid), job)
+        return _giet_windows(pid, khoa, con if hien is None else _chup_cay(pid), job)
     # POSIX: con được sinh với start_new_session nên pgid == pid, giết cả nhóm.
     # Ảnh chụp phải lấy TRƯỚC phát tín hiệu đầu tiên — sau đó kẻ đã setsid() là
     # không thể tìm lại (xem _chup_cay).

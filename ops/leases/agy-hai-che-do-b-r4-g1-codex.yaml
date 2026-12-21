@@ -53,8 +53,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1807#issue
 leased_at_utc: '2026-12-20T16:40:20Z'
 heartbeat_at: '2026-12-20T16:40:20Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-21T16:40:20Z'
-lease_expires_at_utc: '2026-12-21T16:40:20Z'
+lease_until: '2026-12-21T03:23:32Z'
+lease_expires_at_utc: '2026-12-21T03:23:32Z'
 max_run_minutes: 90
 packet_attempt: 1
 depends_on:
@@ -79,3 +79,7 @@ max_lease_hours: 24
 thay_the_cho: []
 land_obligations:
 - ADR-0060 M3, M9, review khác họ, human readback và duyệt đúng SHA trước merge.
+withdrawn_at_utc: '2026-12-21T03:15:32Z'
+withdrawn_by: Land Operator Codex theo M7 https://github.com/ducthangho/tra-luat/pull/1812#issuecomment-7899362045
+withdrawn_reason: ADR-0070 D1 sau khi đọc lại M8 https://github.com/ducthangho/tra-luat/issues/1807#issuecomment-7900351359,
+  merge 30866b0, hậu kiểm đạt, đợt 1 đã thực hiện.

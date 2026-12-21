@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1822",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "11f4fed508d9a3bea16406f8bdbd0b22ccb9a7e0bdc58fd0a48fcb67e414d093",
+  "luc": "2026-12-21T14:43:02Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "KHONG_DO_DUOC"
+  },
+  "nguon": "https://chatgpt.com/api/library/files/libfile_fde3_f-61975541dbc48191bb37bdd7a390742c_dc0eb1865c5c8191be26fd7faea2ab4e/download",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

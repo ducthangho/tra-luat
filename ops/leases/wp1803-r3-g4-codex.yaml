@@ -49,8 +49,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-
 leased_at_utc: '2026-12-21T03:25:27Z'
 heartbeat_at: '2026-12-21T03:25:27Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-22T03:25:27Z'
-lease_expires_at_utc: '2026-12-22T03:25:27Z'
+lease_until: '2026-12-21T06:18:04Z'
+lease_expires_at_utc: '2026-12-21T06:18:04Z'
 max_run_minutes: 90
 depends_on: []
 write_set:
@@ -95,3 +95,6 @@ ngoai_le_adr_0045:
   human_readback_before_land: true
 ngan_sach_ghi_chu: ADR-0069 ma/1–4 đã có, 4/5, dành 1 lượt ma/5 Antigravity. Codex review mã 0 ghi nhận, kiểm lại trước mỗi lời gọi. G3 ghi packet_attempt=3,
   attempts_used KHONG_DO_DUOC, không suy từ generation, không khởi tạo lại, không cấp thêm attempt. Giữ lịch sử 7efe77e9 và các điểm dừng §12.
+withdrawn_at_utc: '2026-12-21T06:15:04Z'
+withdrawn_by: 'Dispatcher Codex theo quyết định chủ kho #1803 issuecomment-7903470883'
+withdrawn_reason: 'Nhả quyền ghi g4 sau ma/5. Giữ #1803 blocked, không merge. Bảo toàn ứng viên 16083133 và hồ sơ cho #1813. Hạn cũ 2026-12-22T03:25:27Z. https://github.com/ducthangho/tra-luat/issues/1803#issuecomment-7903470883'

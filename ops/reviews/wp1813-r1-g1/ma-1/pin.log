@@ -1,0 +1,5 @@
+win:1 91 False True OK
+win:2 91 False False OK
+None 91 False False OK
+win:1 0 False False OK
+win:1 91 True False OK

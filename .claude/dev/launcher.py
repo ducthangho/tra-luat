@@ -729,6 +729,11 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     if he == "Windows":
         for q in list(ra):
             khoa = _khoa_danh_tinh(q)
+            # wp1803: chỉ bỏ PID biến mất sau Toolhelp khi cả hai phép dò xác nhận.
+            if (khoa is None and (sau := _cac_pid_cha_windows()) is not None
+                    and q not in sau and _song_windows(q, None) is False):
+                del ra[q]
+                continue
             if khoa is None:
                 return None
             ra[q] = khoa
@@ -742,7 +747,7 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
         class _PROCESSENTRY32W(ctypes.Structure):
             _fields_ = [("dwSize", wintypes.DWORD),
@@ -778,8 +783,7 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
             while True:
                 ra[int(e.th32ProcessID)] = int(e.th32ParentProcessID)
                 if not k32.Process32NextW(snap, ctypes.byref(e)):
-                    break
-            return ra
+                    return ra if ctypes.get_last_error() == 18 else None  # ERROR_NO_MORE_FILES
         finally:
             k32.CloseHandle(snap)
     except (OSError, AttributeError, ValueError):
@@ -969,13 +973,7 @@ def _job_windows(pid: int):
     Job Object là cơ chế DUY NHẤT trên Windows giữ được cả hậu duệ mồ côi: tiến
     trình con sinh ra đã ở trong job của cha, và ở lại đó kể cả khi cha chết.
 
-    KHE HỞ CŨ (wp1803, đã đóng theo cấu trúc): gán SAU `Popen` để hở một khoảng giữa
-    lúc sinh con và lúc gán; con nào sinh cháu trong khoảng đó thì cháu nằm ngoài job.
-    Pha 0 wp1803 đo được khe ấy không "rất ngắn": dưới Python venv trên Windows,
-    `python.exe` của venv là trình chuyển tiếp sinh trình thông dịch thật ngay, và
-    19/20 lần cháu mồ côi sống sót trong khi launcher trả 124. Nay `lenh_run` sinh
-    con TREO (`_co_sinh_con_windows`), gán job, rồi mới cho chạy
-    (`_nhot_job_roi_tiep_tuc`): con chưa chạy lệnh nào trước khi vào job.
+    wp1803: dưới venv cũ 19/20 cháu còn sống khi trả 124. Sinh con treo để gán job trước khi chạy.
     """
     if platform.system() != "Windows":
         return None

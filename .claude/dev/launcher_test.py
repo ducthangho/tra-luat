@@ -15268,6 +15268,10 @@ def r1803_pid_da_thoat_con_handle():
         k32.OpenProcess.return_value = None
         with patch.object(ctypes, "get_last_error", create=True, return_value=5) as err:
             bang(m._con_song_dung_khoa(42, "win:42") is None, "tu choi quyen khong phai da thoat")
+            k32.Process32NextW.return_value = 0
+            bang(m._cac_pid_cha_windows() is None, "Toolhelp loi khong duoc dung anh do dang")
+            err.return_value = 18
+            bang(m._cac_pid_cha_windows() == {0: 0}, "Toolhelp het danh sach binh thuong")
             err.return_value = 87
             bang(m._con_song_dung_khoa(42, "win:42") is False, "PID da bien mat")
     if LA_WINDOWS:
@@ -15296,6 +15300,14 @@ def r1803_job_loi_va_me_da_thoat():
             patch.object(m, "_pid_trong_job") as ds, patch.object(m, "_con_song", return_value=False), \
             patch.object(m, "_giet_rieng"), patch.object(m.subprocess, "run", return_value=Mock(returncode=0)):
         bang(m._chup_cay(me) == {con: str(con), chau: str(chau)}, "mat cay khi me da thoat")
+        # Giữa hai lần đọc, PID con biến mất. Vẫn phải giữ cháu từ ảnh đầu.
+        dau, sau = {con: me, chau: con}, {chau: con}
+        with patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == con else str(q)):
+            for ds2, song, mong in ((sau, False, {chau: str(chau)}), (dau, False, None),
+                                   (None, False, None), (sau, None, None), (sau, True, None)):
+                m._cac_pid_cha_windows.side_effect = [dau, ds2]
+                with patch.object(m, "_song_windows", return_value=song):
+                    bang(m._chup_cay(me) == mong, f"mat khoa PID: {ds2=} {song=}")
         with patch.object(m, "_chup_cay", return_value={}):
             bang(not m._giet_qua_han(me, "win:1", None).tron_ven, "qua han khong job van tra 124")
             for ok, pids in ((0, []), (1, [chau]), (1, None), (1, [])):
@@ -15308,15 +15320,7 @@ def r1803_job_loi_va_me_da_thoat():
 
 @ca
 def r1803_windows_khong_tra_124_khi_con_hau_due():
-    """wp1803 t62 nhánh (a): Windows KHÔNG được trả 124 / `giet_tron_ven: true` khi hậu duệ còn sống.
-
-    Pha 0 (`t62-H`): dưới Python venv, launcher trả 124 trong khi cháu mồ côi sống 19/20 lần — con được gán
-    Job Object SAU khi đã chạy, trình chuyển tiếp của venv kịp sinh trình thông dịch thật ngoài job.
-    Ca neo ba điều, (1)–(3) đo được trên mọi nền bằng điểm tiêm:
-      (1) con sinh TREO (`CREATE_SUSPENDED`) trên Windows;
-      (2) gán job TRƯỚC khi cho con chạy; không cho chạy được thì giết con và báo lỗi;
-      (3) job rỗng mà tiến trình trong ảnh chụp còn sống ⇒ `tron_ven` False (125), và nó bị giết;
-      (4) chỉ Windows: cây me → giua → chau dưới một venv dựng trong ca, hạn chót ⇒ 124 VÀ cháu đã chết."""
+    """wp1803: treo → gán job → chạy. Kiểm hậu duệ ngoài job và cây thật qua venv Windows."""
     m = _tai_launcher_thu()
     bang(m._co_sinh_con_windows() & 0x4, f"con khong sinh TREO tren Windows: co={m._co_sinh_con_windows():#x}")
     he_goc = m.platform.system
@@ -17383,6 +17387,10 @@ def r1695_chup_workspace():
 
 DOT_BIEN = [
     # wp1803 (t62 nhánh a, đặc tả r2 nghiệm thu 3): mỗi đột biến một chốt của đường treo → job → chạy.
+    ("r1803_tin_pid_vang", ("and q not in sau and _song_windows(q, None) is False", "and q not in sau"),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_tin_mot_phep_do", ("and q not in sau and _song_windows(q, None) is False", "and _song_windows(q, None) is False"),
+     ["r1803_job_loi_va_me_da_thoat"]),
     ("r1803_tin_taskkill", ('    if platform.system() == "Windows" and job is None:', '    if False:'),
      ["r1803_job_loi_va_me_da_thoat"]),
     ("r1803_bo_kiem_job", ("if not _api_job().TerminateJobObject(job, 1):", "if False:"),

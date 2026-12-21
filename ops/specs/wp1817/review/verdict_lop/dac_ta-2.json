@@ -1,0 +1,67 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1817",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2b44b4b9d49ef0a7f1112717eede35fd1c532d720e8aeebacc53993f3f081e32",
+  "luc": "2026-12-21T13:50:29Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1817-r2-dac-ta/reviewruns/a7d82acc/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-dot-bien-va-chot-tu-kiem-harness",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-01` | `m3-windows-va-cong-tich-hop` | `ĐÃ VÁ THẬT` | [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L97-L105) giữ nguyên M3(a)–(c), không áp ngoại lệ `#1748` và vẫn buộc gọi mọi `@ca`, đồng thời định nghĩa trước khi đo tập bắt buộc Windows là mọi `@ca` trừ đúng các ID cũ có nhánh bỏ qua tất định do nền tảng (như các nhánh `LA_WINDOWS` / `os.name == \"nt\"` tại [launcher_test.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L8516), [L8539](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L8539), [L11126](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L11126), [L11170](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L11170), [L11648](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L11648)), buộc công bố danh sách ngoại lệ theo ID trên `B` kèm dòng nguồn và lý do trước khi ghi mã để reviewer xác nhận trước push, cấm loại ca vì tài nguyên/mạng/venv/pip/timeout/công cụ hay loại ID đã qua trên `B` hoặc ID mới, chặn mọi skip mới/thiếu ID/đỏ mới, chốt đúng hợp đồng đầu vào `k6` tại [packet_loop.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/packet_loop.py#L3966-L3975) (`sha=T`, `os=Windows`, `tests` khớp hai chiều với danh sách đã định trước và `ket_qua=passed` cho từng ID) và dừng ở E2/E3 trước thi công nếu mâu thuẫn quy tắc có thẩm quyền. Không hạ tiêu chí và không miễn cổng. |"
+    },
+    {
+      "finding_id_truoc": "F-02",
+      "class_slug": "m3-windows-va-cong-tich-hop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-02` | `m3-windows-va-cong-tich-hop` | `ĐÃ VÁ THẬT` | [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L45) tách rõ mã được vá không tự tạo tệp chẩn đoán khỏi việc điều phối dùng cờ sẵn có ghi nhật ký ngoài checkout; [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L86-L93) ghi chính xác lệnh `python -B -u .claude/dev/launcher_test.py --nhat-ky <đường dẫn riêng ngoài checkout>` và `--dot-bien` thay cho `--nhat-ky` (khớp ràng buộc loại trừ tại [launcher_test.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L20364-L20366) và cơ chế `NhatKyCa` tại [L20175-L20215](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L20175-L20215)), đồng thời lập bảng ánh xạ rõ 4 làn (`Linux cục bộ`, `Windows local`, `PR`, `M9`), phân biệt `ci.yml`/`lease-pr.yml` theo K2 với `launcher-windows.yml` khi gắn nhãn `windows` trên draft (chạy cả `windows-latest` và `ubuntu-latest`, gồm `launcher_test.py` và `--dot-bien` khớp [launcher-windows.yml](file:///F:/tl-win/wp1817spec2/R/.github/workflows/launcher-windows.yml#L29-L48), [L98-L102](file:///F:/tl-win/wp1817spec2/R/.github/workflows/launcher-windows.yml#L98-L102)) và chốt rõ làn `Windows local` không bắt buộc `--dot-bien` toàn bộ nhưng đo riêng đột biến mới và thay neo của A4 trên bản sao tạm. |"
+    },
+    {
+      "finding_id_truoc": "F-03",
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-03` | `hop-dong-chan-doan-to-hop-va-bien` | `ĐÃ VÁ THẬT` | [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L59-L75) bổ sung bảng trạng thái đầy đủ 9 tổ hợp `(venv, python, pip)` cộng nhánh `py.exists()` ném `OSError`/`ValueError` (`python/check_error`), đối chiếu khớp trọn luồng của `_r345_venv` tại [launcher_test.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L8185-L8196): chốt rõ `(venv khác 0, thiếu python)` phát 2 dòng riêng thuộc 2 pha độc lập theo thứ tự `venv/nonzero` rồi `python/missing` (nên tách biệt hẳn với `(venv khác 0, có python, pip 0)` chỉ phát `venv/nonzero` và không mâu thuẫn quy tắc không lặp cùng pha), chốt mọi dòng pha `python` dùng `rc=null, stderr_len=null, hint=none` còn `venv`/`pip` dùng dữ liệu riêng từng lệnh, và chốt đủ 4 ngoại lệ `os_error`, `timeout`, `subprocess_error`, `value_error` (ném lại nguyên loại) cùng `nonzero` cho cả hai lệnh. |"
+    },
+    {
+      "finding_id_truoc": "F-04",
+      "class_slug": "hop-dong-chan-doan-to-hop-va-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-04` | `hop-dong-chan-doan-to-hop-va-bien` | `ĐÃ VÁ THẬT` | [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L51-L55) và [L79-L81](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L79-L81) khóa dứt khoát mọi biên dữ liệu và phân loại ngoại lệ trên `cham_lap_ca` ([launcher_test.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L20239-L20263)): (1) nguồn tính `hint` chỉ dò hai chuỗi con ASCII phân biệt hoa thường `MemoryError` và `WinError 1455` trong `stderr` (`str`/`bytes`) đã capture, không dò `stdout`/`str(exception)`/`winerror`/`errno`, và `OSError` mang `winerror=1455` hoặc `errno=12` nhưng vắng `stderr` cho `hint=none`, `stderr_len=null`; (2) `rc` chỉ lấy từ `CompletedProcess.returncode` với `type(rc) is int` trong `[-2147483648, 4294967295]`, `bool`/ngoài miền/lỗi gọi thành `null`, chỉ đọc `stderr` dạng `str`/`bytes` từ `TimeoutExpired` nếu có; (3) ánh xạ đủ và đúng thứ tự phát hiện mọi ngoại lệ `cham_lap_ca` bắt (`runner/timeout`, `runner/os_error`, `runner/subprocess_error`, `runner/value_error`; `channel/missing`; `channel/read_error` cho `OSError`/`ValueError` gồm `UnicodeDecodeError` khi kiểm hoặc đọc tệp; `channel/json_error` cho `ValueError` gồm `JSONDecodeError`; `channel/root_type`, `channel/nonce`, `channel/name`, `channel/kind`), giữ nguyên đường thoát B và thêm đủ fixture kiểm biên. |"
+    },
+    {
+      "finding_id_truoc": "F-05",
+      "class_slug": "neo-dot-bien-va-chot-tu-kiem-harness",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-05` | `neo-dot-bien-va-chot-tu-kiem-harness` | `ĐÃ VÁ THẬT` | [wp1817-r2.md](file:///F:/tl-win/wp1817spec2/R/ops/specs/wp1817-r2.md#L83) chuẩn hóa A4 khớp đúng chốt tự kiểm thực tế trong [launcher_test.py](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L4135-L4202), [L8255-L8410](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L8255-L8410) và [L19829-L19925](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L19829-L19925): tách đúng vai trò `t116` (quy ước tên `^[tr]\\d+_` và đăng ký `@ca`), `t117` (`DOT_BIEN`) và `--dot-bien` (tính duy nhất neo `DOT_BIEN_HARNESS` tại [L20118](file:///F:/tl-win/wp1817spec2/R/.claude/dev/launcher_test.py#L20118)); bổ sung đủ nhóm hồi quy `r345` cùng `r347, r348, r1122, r1117, r1079`; cho phép cập nhật neo và chuỗi thay tối thiểu chỉ khi thay cấu trúc làm gãy neo cũ, giữ nguyên ID, ca đích, ngữ nghĩa và độ mạnh (bảo vệ đích danh `wp1079_lap_ca_tin_stdout`, `wp1079_lap_ca_bo_kiem_nonce`, `wp1117_lap_ca_bo_kiem_kieu_record`), buộc ghi đối chiếu B/T cho từng ID chỉnh neo và cấm giảm tập đột biến cũ bị giết đúng ca. |"
+    }
+  ]
+}

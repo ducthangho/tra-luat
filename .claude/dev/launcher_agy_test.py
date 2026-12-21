@@ -459,7 +459,8 @@ def rlagy_treo(b):
                     b.loi_cli = RuntimeError("khong san sang")
                     break
                 time.sleep(.01)
-            if kieu == "cong": thoat.touch()
+            if kieu == "cong":
+                thoat.touch()
             return cho(timeout=min(timeout,2) - (.65 if kieu == "cong" else 0))  # trừ models sau khi /usage sẵn sàng
         def mo(*a, **kw):
             nonlocal cho
@@ -546,7 +547,6 @@ DOT_BIEN += [
      for y,diem in [("if False:","ket"),("if True:","cu")]] + [
     (x, y, rlagy_kq, "kq") for x,y in [('0 <= float(so)', 'float(so)'), ('float(so) <= 1', 'float(so)'),
         ('type(dung) is not bool', 'False'), ('nhom != "Gemini Models"', 'False'), ('not isinstance(so, str)', 'False')]]
-
 
 def chay(ca, nguon):
     with tempfile.TemporaryDirectory() as tam, patch.object(sys, "dont_write_bytecode", True), \

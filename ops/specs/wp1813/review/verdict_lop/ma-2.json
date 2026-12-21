@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1813",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "d3b17797fe53044ea2363dec975d209c6c8a64bf",
+  "luc": "2026-12-21T08:41:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1813-r1-g1/ma-2/reviewruns/03287fd5/stdout.log",
+  "ket_luan": "approve",
+  "bang_lop": [
+    {
+      "class_slug": "giet-anh-chup-windows-khong-doi-chieu-khoa-me",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-09",
+      "class_slug": "giet-anh-chup-windows-khong-doi-chieu-khoa-me",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-09` | `giet-anh-chup-windows-khong-doi-chieu-khoa-me` | P2 | **ĐÃ VÁ THẬT** *(đóng trên phân tích tĩnh; giữ giới hạn đo động A7/Windows)* | Trong `_giet_windows` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1435-L1459)), bản vá đã tách sạch bốn nhánh cho `job is None` và đóng cả ba phản chứng `PC1–PC3` của `ma/1` mà không mở lại lỗ hổng gốc của `wp1803` `ma/5`: (1) **Từ chối danh tính thật** (`:1435-1437`): khi `not khoa` hoặc `anh` chứa `pid` nhưng `anh[pid] != khoa`, nhánh `job is None` trả ngay `KetGiet(False, False, \"khong dung khoa me\", tu_choi=True)` không gọi `OpenProcess`/`taskkill`/`TerminateProcess`/`_giet_rieng`; nhánh `job is not None` hủy `anh = None` (`:1438`) để chỉ chấm dứt job của ta và fail-closed `125`. (2) **PC1 (`anh is None`, mẹ còn sống)** (`:1444-1449`): `anh is None or pid in anh` mở handle ghim `h = k.OpenProcess(0x1000, False, pid)`, đối chiếu `_khoa_danh_tinh(pid, handle=h) != khoa` (`:1447`, nếu lệch trả `tu_choi=True` `\"PID me da doi\"`), nếu khớp thì gọi `_giet_khong_job(pid, khoa, anh)` trong khi `h` vẫn ghim tới hết `finally: k.CloseHandle(h)` (`:1457-1459`) — khôi phục đúng đường `:1510-1512` giết mẹ và trả `KetGiet(True, False, ...)` (`125`). (3) **PC2 (mẹ đã thoát `pid not in anh`, còn hậu duệ trong `anh`)** (`:1444`, `:1452-1454`): không gọi `OpenProcess(pid)` hay `taskkill`, gọi `_giet_rieng({q: v for q, v in anh.items() if q != pid}, signal.SIGTERM)` (mỗi hậu duệ đều kiểm `_con_song_dung_khoa`) rồi trả `KetGiet(True, False, \"me da thoat, khong xac nhan duoc cay\")` (`tu_choi=False`, `125`). (4) **PC3 (mẹ biến mất hoặc từ chối quyền ngay trước `OpenProcess`, `h` falsy)** (`:1450-1454`): kiểm `_song_windows(pid, None) is not False` — nếu Access Denied (`None`) hoặc PID bị tái dùng/còn sống (`True`), trả `KetGiet(False, False, \"khong xac minh duoc me\")` (`tu_choi=False`, không giết); nếu xác nhận đã biến mất (`False`, lỗi `87`), diệt phần hậu duệ `q != pid` trong `anh` bằng `_giet_rieng` và trả `KetGiet(True, False, ...)` (`125`). Ngoại lệ `(OSError, AttributeError, ValueError)` ở `:1455-1456` đều fail-closed và đóng `h` trong `finally`. |"
+    },
+    {
+      "finding_id_truoc": "F-10",
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-10` | `kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job` | P3 | **ĐÃ VÁ THẬT** *(đóng trên phân tích tĩnh; giữ giới hạn chạy động & M9)* | Trong `r1813_anh_windows_mat_khoa_va_tai_dung` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15319-L15364)) và `DOT_BIEN` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L17419-L17425)): (1) Bổ sung kiểm tra nhánh `job=77` đúng danh tính cho **cả hai trạng thái `ok in (0, 1)`** (`:15345-15348`), chốt `not tron_ven` và `giet.call_args_list == [call(cay, signal.SIGTERM)]`. (2) Bổ sung ma trận **6 trường hợp cho nhánh `job=None`** (`:15350-15364`): `anh=None` đúng khóa (`PC1`), `anh=nhanh` mẹ đã thoát (`PC2`), `anh=cay` mẹ biến mất trước `OpenProcess` với `_song_windows=False` (`PC3`), `anh=cay` với `_song_windows=None` (lỗi quyền/không xác minh được), `anh=cay` PID mẹ đổi giữa ảnh chụp và `OpenProcess` (`key=\"win:2\"` ⇒ `tu_choi=True`, không giết, vẫn `CloseHandle(42)`), và đường đúng danh tính `anh=cay, h=42, key=\"win:1\"` (dùng `lenh.side_effect` xác minh `not api.CloseHandle.called` **trong lúc** `taskkill` chạy để chốt handle ghim không thả sớm, rồi kiểm `CloseHandle(42)` đúng 1 lần sau khi thoát). (3) Thêm đột biến `r1813_bo_ghim` (`:17422-17423`, neo `\"if _khoa_danh_tinh(pid, handle=h) != khoa:\" -> \"if False:\"`), khớp duy nhất dòng `:1447` và bị giết bằng `TinHieuChotCa` ở tổ hợp `(cay, 42, \"win:2\", ...)` dòng `:15359` (khóa trực tiếp phản chứng của `ma/1`). (4) Bổ sung hai ca kiểm phụ cho `_chup_cay:736-737` ở `:15330`: `({con: me}, {me: 0})` khóa `(cay - ra.keys()) & sau.keys()` và `({con: me, chau: con}, {chau: me})` khóa `cha_theo_pid.get(c) != cha`, cùng chốt `not any(x.called for x in (giet, lenh, gui, api.TerminateProcess))` ở `:15335`. |"
+    }
+  ],
+  "findings": []
+}

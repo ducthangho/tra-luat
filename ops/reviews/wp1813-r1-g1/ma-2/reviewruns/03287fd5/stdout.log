@@ -1,0 +1,194 @@
+Reviewed commit: d3b17797fe53044ea2363dec975d209c6c8a64bf
+
+## 1. Thông tin định danh, provider & phạm vi review tĩnh
+
+- **Packet / lượt:** `wp1813` · `r1/g1` · `ma/2` (kế nhiệm `wp1803` `ma/5` theo `ADR-0069` Q3; giữ nguyên toàn bộ lịch sử `ma/1–5` của cha, trong đó lớp `phong-thu-giet-windows-sot-hau-due` mang bộ đếm kế thừa **2** từ cha `ma/2`, `ma/5`).
+- **`reviewed_sha`:** `d3b17797fe53044ea2363dec975d209c6c8a64bf`
+  - `tree(T)`: `51d37ee6e1f325dc69f266da47cfaf8495ef275f`
+  - `parent(T)` (`ma/1`): `194c83029f33e704d779cf5f98b08e0cba2cbfa1` (`tree = 7cc5c72d46b0f4ef6c7673e13cb035a532a856cc`)
+  - `T0` (`wp1803` `ma/5`): `16083133e28994987b0b1c70b96fc0744bfb3700`
+  - `B` (nền bất biến): `deda408bd3a2056063ca2eacb62d7a9d11852971` (`tree = b3a0343fb3f65fcf9459c148ef1145946faf55ae`)
+  - `master`: `30866b0807c382ffc6df4141e51f3938b1680bb0` (`merge-tree = a13feb6af96942813c66987f63d620ca59f4feaa`)
+- **Thông tin Reviewer:**
+  - `provider`: `google_antigravity`
+  - `model_family`: `gemini` (`model` và `effort` phục vụ đo bằng máy: `KHONG_DO_DUOC` theo `ADR-0065`)
+  - `execution_surface`: `antigravity`
+  - `transport`: `machine/local`
+- **Chế độ kiểm chứng & giới hạn đo tĩnh:** Review tĩnh độc lập **chỉ đọc** bằng công cụ đọc tệp tích hợp trên [input-wp1813.md](file:///F:/tl-win/wp1813g1ma2/R/input-wp1813.md), [.claude/dev/launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py) và [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py). Không chạy shell, không ghi tệp, không gọi mạng, không đọc bí mật; không chạy test, lint, đột biến, Windows M3 hay CI; không nhận lời khai của executor thay cho bằng chứng tự kiểm trên mã; không tự xác nhận nghiệm thu hay quyền merge.
+- **Write set & trần kích thước (`ADR-0053` + `nang_tran` trong lease):**
+  - Toàn `B..T` chạm đúng 2 tệp trong `effective_write_set`: [.claude/dev/launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py) (`+179/-34`) và [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py) (`+331/-9`).
+  - Tổng: **2/6 tệp**, **510/510 dòng thêm** — khớp trần `nang_tran: {tep: 6, dong_them: 510}` (còn 0 dòng dư).
+  - Riêng `ma/1..T` (`194c8302..d3b17797`): `.claude/dev/launcher.py` (`+19/-22`), `.claude/dev/launcher_test.py` (`+41/-37`).
+
+---
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC (`wp1813` `ma/1` · `194c83029f33e704d779cf5f98b08e0cba2cbfa1`)
+
+> Đối chiếu độc lập trực tiếp trên mã nguồn của `T = d3b17797fe53044ea2363dec975d209c6c8a64bf` đối với từng finding mở ở `ma/1` (`F-09` P2 và `F-10` P3) theo đúng 4 nhãn của `PROTOCOL_DA_PHIEN` §8 (`ĐÃ VÁ THẬT`, `VÁ HỜ`, `VÁ SINH LỖI MỚI`, `CHƯA VÁ`).
+
+| Finding `ma/1` | `class_slug` | Mức ở `ma/1` | Nhãn §8 trên `T` | Bằng chứng tự kiểm trên mã nguồn `T` |
+|---|---|---:|---|---|
+| `F-09` | `giet-anh-chup-windows-khong-doi-chieu-khoa-me` | P2 | **ĐÃ VÁ THẬT** *(đóng trên phân tích tĩnh; giữ giới hạn đo động A7/Windows)* | Trong `_giet_windows` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1435-L1459)), bản vá đã tách sạch bốn nhánh cho `job is None` và đóng cả ba phản chứng `PC1–PC3` của `ma/1` mà không mở lại lỗ hổng gốc của `wp1803` `ma/5`: (1) **Từ chối danh tính thật** (`:1435-1437`): khi `not khoa` hoặc `anh` chứa `pid` nhưng `anh[pid] != khoa`, nhánh `job is None` trả ngay `KetGiet(False, False, "khong dung khoa me", tu_choi=True)` không gọi `OpenProcess`/`taskkill`/`TerminateProcess`/`_giet_rieng`; nhánh `job is not None` hủy `anh = None` (`:1438`) để chỉ chấm dứt job của ta và fail-closed `125`. (2) **PC1 (`anh is None`, mẹ còn sống)** (`:1444-1449`): `anh is None or pid in anh` mở handle ghim `h = k.OpenProcess(0x1000, False, pid)`, đối chiếu `_khoa_danh_tinh(pid, handle=h) != khoa` (`:1447`, nếu lệch trả `tu_choi=True` `"PID me da doi"`), nếu khớp thì gọi `_giet_khong_job(pid, khoa, anh)` trong khi `h` vẫn ghim tới hết `finally: k.CloseHandle(h)` (`:1457-1459`) — khôi phục đúng đường `:1510-1512` giết mẹ và trả `KetGiet(True, False, ...)` (`125`). (3) **PC2 (mẹ đã thoát `pid not in anh`, còn hậu duệ trong `anh`)** (`:1444`, `:1452-1454`): không gọi `OpenProcess(pid)` hay `taskkill`, gọi `_giet_rieng({q: v for q, v in anh.items() if q != pid}, signal.SIGTERM)` (mỗi hậu duệ đều kiểm `_con_song_dung_khoa`) rồi trả `KetGiet(True, False, "me da thoat, khong xac nhan duoc cay")` (`tu_choi=False`, `125`). (4) **PC3 (mẹ biến mất hoặc từ chối quyền ngay trước `OpenProcess`, `h` falsy)** (`:1450-1454`): kiểm `_song_windows(pid, None) is not False` — nếu Access Denied (`None`) hoặc PID bị tái dùng/còn sống (`True`), trả `KetGiet(False, False, "khong xac minh duoc me")` (`tu_choi=False`, không giết); nếu xác nhận đã biến mất (`False`, lỗi `87`), diệt phần hậu duệ `q != pid` trong `anh` bằng `_giet_rieng` và trả `KetGiet(True, False, ...)` (`125`). Ngoại lệ `(OSError, AttributeError, ValueError)` ở `:1455-1456` đều fail-closed và đóng `h` trong `finally`. |
+| `F-10` | `kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job` | P3 | **ĐÃ VÁ THẬT** *(đóng trên phân tích tĩnh; giữ giới hạn chạy động & M9)* | Trong `r1813_anh_windows_mat_khoa_va_tai_dung` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15319-L15364)) và `DOT_BIEN` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L17419-L17425)): (1) Bổ sung kiểm tra nhánh `job=77` đúng danh tính cho **cả hai trạng thái `ok in (0, 1)`** (`:15345-15348`), chốt `not tron_ven` và `giet.call_args_list == [call(cay, signal.SIGTERM)]`. (2) Bổ sung ma trận **6 trường hợp cho nhánh `job=None`** (`:15350-15364`): `anh=None` đúng khóa (`PC1`), `anh=nhanh` mẹ đã thoát (`PC2`), `anh=cay` mẹ biến mất trước `OpenProcess` với `_song_windows=False` (`PC3`), `anh=cay` với `_song_windows=None` (lỗi quyền/không xác minh được), `anh=cay` PID mẹ đổi giữa ảnh chụp và `OpenProcess` (`key="win:2"` ⇒ `tu_choi=True`, không giết, vẫn `CloseHandle(42)`), và đường đúng danh tính `anh=cay, h=42, key="win:1"` (dùng `lenh.side_effect` xác minh `not api.CloseHandle.called` **trong lúc** `taskkill` chạy để chốt handle ghim không thả sớm, rồi kiểm `CloseHandle(42)` đúng 1 lần sau khi thoát). (3) Thêm đột biến `r1813_bo_ghim` (`:17422-17423`, neo `"if _khoa_danh_tinh(pid, handle=h) != khoa:" -> "if False:"`), khớp duy nhất dòng `:1447` và bị giết bằng `TinHieuChotCa` ở tổ hợp `(cay, 42, "win:2", ...)` dòng `:15359` (khóa trực tiếp phản chứng của `ma/1`). (4) Bổ sung hai ca kiểm phụ cho `_chup_cay:736-737` ở `:15330`: `({con: me}, {me: 0})` khóa `(cay - ra.keys()) & sau.keys()` và `({con: me, chau: con}, {chau: me})` khóa `cha_theo_pid.get(c) != cha`, cùng chốt `not any(x.called for x in (giet, lenh, gui, api.TerminateProcess))` ở `:15335`. |
+
+- **Tín hiệu hội tụ theo lớp (`PROTOCOL_DA_PHIEN` §12, `ADR-0068` Q1 mục 6):**
+  - Tập lớp mở cuối `ma/1`: `|U| = 2` (`giet-anh-chup-windows-khong-doi-chieu-khoa-me`, `kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job`).
+  - Số lớp đóng thật ở `ma/2`: `|F| = 2` ⇒ **`|F|/|U| = 2/2 (100%)`**.
+  - Lớp tái mở: **0**. Lớp mới: **0**.
+
+---
+
+## 3. Quét toàn bộ `B..T`, `T0..T`, `ma/1..T`, tích hợp `master` và ngoài tập lọc executor
+
+1. **Các nhánh của `_chup_cay`, `_giet_windows`, `_giet_khong_job`, `_giet_qua_han`, `_giet_cay` (mẹ đúng khóa / mất / tái dùng / truy vấn lỗi / job và không job):**
+   - **Mẹ đúng khóa + có job (`job is not None`):** `TerminateJobObject(job, 1)` kiểm trả về `BOOL` (`:1466-1467`); nếu `con_job == []`, đối chiếu từng PID ngoài job trong `anh` bằng `_con_song_dung_khoa(q, k) is not False` (`:1477`), chỉ trả `KetGiet(True, True)` (`124`) khi `anh` đo được và không còn tiến trình ngoài job; khi `anh is None` hoặc `ngoai` khác rỗng hoặc job lỗi/còn PID đều fail-closed `tron_ven=False` (`125`), không chuyển sang `taskkill` theo PID trần.
+   - **Mẹ đúng khóa + không job (`job is None`):** giữ handle `h` (`OpenProcess(0x1000)`) suốt `_giet_khong_job`, nên kernel Windows giữ `EPROCESS` và không tái dùng `pid` trong suốt `taskkill` lẫn nhánh dự phòng `TerminateProcess` (`:1520-1536`); sau `taskkill`, `_song_windows` dùng `WaitForSingleObject(h2, 0)` nên tiến trình đã thoát (kể cả khi `h` vẫn ghim) vẫn trả `False` (`WAIT_OBJECT_0`), cho phép `lenh_stop` trả `0` khi cả cây đã tắt, còn `_giet_qua_han` (`:1542-1543`) vẫn ép `ca_cay=False` (`125`) cho `lenh_run` khi thiếu job.
+   - **Mẹ mất (đã thoát):**
+     - Nếu `hien is None` ở `_giet_cay:1556`, `_chup_cay(pid)` vẫn duyệt hậu duệ trực tiếp `con.get(pid, [])` (`:712`). Khi `con == {} and job is None` ⇒ `KetGiet(True, True)` (`t69`/`t83` qua). Khi `job is not None` hoặc `con` khác rỗng ⇒ chuyển xuống `_giet_windows(pid, khoa, con, job)` (tái sử dụng `con`, không chụp lại thừa); khi `job is None` và `con` có hậu duệ (`pid not in con`) ⇒ không mở `pid`, gọi `_giet_rieng` trên hậu duệ và trả `125`.
+     - Nếu mẹ thoát giữa `hien == khoa` và `_chup_cay` ⇒ `anh == {}` ⇒ `_giet_windows` bỏ qua `OpenProcess`/`taskkill`, trả `KetGiet(True, False, ...)` (`125`, không động vào PID có thể bị tái dùng).
+     - Nếu mẹ thoát giữa `_chup_cay` và `OpenProcess` ⇒ `h` falsy, `_song_windows(pid, None) is False` (lỗi `87`) ⇒ diệt hậu duệ `q != pid` bằng `_giet_rieng` và trả `125`.
+   - **PID tái dùng:**
+     - Trước `_giet_cay`: chặn ở `:1580-1583` (`tu_choi=True`, `rc=10`, thông điệp chứa `"KHAC"` / `"tai dung"`, giữ nguyên hành vi `t31` và giữ khả năng giết đột biến `giet_lieu_khong_can_khoa`).
+     - Giữa `hien` và `_chup_cay`: chặn ở `:1435-1438` (`job is None` ⇒ `tu_choi=True`; `job is not None` ⇒ `anh = None`).
+     - Giữa `_chup_cay` và `OpenProcess` (`job is None`): chặn ở `:1447-1448` (`tu_choi=True`, đóng `h` ở `finally`).
+     - Giữa hai lần Toolhelp trong `_chup_cay`: `(cay - ra.keys()) & sau.keys()` và `cha_theo_pid.get(c) != cha` (`:736-737`) cùng `_song_windows(q, None) is False` (`:735`) trả `None` fail-closed.
+   - **Truy vấn lỗi / mất quyền (`ERROR_ACCESS_DENIED = 5`, lỗi Toolhelp):**
+     - `_cac_pid_cha_windows()` đòi `ctypes.get_last_error() == 18` (`ERROR_NO_MORE_FILES`, `:790`); mọi lỗi khác trả `None` ⇒ `_chup_cay` trả `None`.
+     - `_song_windows()` tách `87` (`False`) khỏi `5`/lỗi khác (`None`); `_giet_windows:1450` coi `is not False` là không xác minh được mẹ (`KetGiet(False, False, ...)`, không giết).
+2. **`r1252`, `t62`, `r927`, `t81`, `r766`, `r1803_*` và đột biến trên `B..T`:**
+   - **`r1252`** ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15636-L15672)): giữ nguyên kiểm `qua_han`, `rc in (124, 125)`, `snapshot_ket_qua`; không sửa `launcher.py` cho `r1252`; neo `r1252_de_trang_thai` vẫn khớp [launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L3294).
+   - **`t62`** ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L1313-L1380)): giữ nguyên hạn chót 3 s (`mai_sau(3)`), dùng `_r1803_song_windows(chau)` và kiểm `so.get("job_windows") is True`.
+   - **`r927`** ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15171-L15192)) & `_bin_python_gia` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L133-L175)): không sửa `launcher.py`; kiểm `effort_phuc_vu == ["xhigh"]` trước `return` với chuỗi nguyên văn của `A1`; chỉ chép `pyvenv.cfg` khi là venv Windows.
+   - **`t81`, `r766`, `t83`, `t78`, `t79`, `t80`, `t69`, `t31`, `t32`**: kiểm tĩnh đều tương thích với mã mới.
+   - **Tái cấu trúc `r1803_windows_khong_tra_124_khi_con_hau_due` ở `ma/1..T`** ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15368-L15386)): rút gọn bằng `Mock`/`patch`/`call` để giữ tổng dòng thêm ở đúng `510/510` mà vẫn giữ chặt hơn kiểm thứ tự `[call.job(4242), call.tiep(p), call.kill(), call.CloseHandle("J")]` (lưu ý `vet.reset_mock()` không xóa `return_value`/`side_effect` nên lượt 2 vẫn nhận `"J"` và `False`).
+   - **Kiểm neo đột biến:** Toàn bộ 11 đột biến `r1813_*` / `r1803_*` trong `DOT_BIEN` (`:17419-17441`), 1 đột biến `r1803_go_cfg_venv_windows` trong `DOT_BIEN_HARNESS` (`:19973-19976`), và các đột biến cũ liên quan (`giet_lieu_khong_can_khoa`, `bao_da_giet_du_chua_giet`, `chet_roi_van_bao_PID_tai_dung`, `none_nhom_thanh_cay_rong`, `job_bo_qua_loi_dat_gioi_han`, `job_pid_khong_tang_buffer`, `windows_khong_co_duong_bang_chung_me_da_tat`, `chup_cay_khong_fail_closed_trong_cay`, `chup_cay_fail_closed_ca_may`, `r1252_de_trang_thai`) đều khớp nguyên văn đúng một chỗ trên mã `T` (không bị phá bởi các đoạn rút gọn docstring ở `ma/1..T`).
+3. **Tích hợp với `master@30866b08` (`master.diff`):**
+   - `master` sửa cả hai tệp thuộc `effective_write_set` (`#1806`, `#1807`), nên **không được miễn drift theo §5.1**.
+   - So tĩnh `master.diff` với `B..T`: vùng sửa của `master` hoàn toàn tách biệt (`.claude/dev/launcher.py:4961-5975` nhóm `agy`; `.claude/dev/launcher_test.py:16-19`, `:16974-17030`, `:17199-17217` nhóm `r1806`), không đụng bất kỳ hàm hay neo đột biến nào của `B..T`, không có thay đổi `#1806`/`#1807` lẫn vào diff packet; `identity.txt` ghi `merge-tree a13feb6af96942813c66987f63d620ca59f4feaa` hợp nhất văn bản sạch. Thực thi test/CI trên cây đã hợp nhất vẫn là `KHÔNG ĐO ĐƯỢC` ở review tĩnh.
+4. **Giới hạn của tập chạy lọc theo tiền tố mà executor nộp (`unit.log`, `mut.py`, `mut.log`):**
+   - `unit.log` chỉ chạy 10 ca chọn tay trên Linux (không chạy nhánh `if LA_WINDOWS:` thật trong 3 ca `r1803_*`, không chạy `t31`, `t32`, `t62`, `t69`, `t78`, `t79`, `t80`, `r927`, toàn bộ nhóm ca dùng `_bin_python_gia` yêu cầu báo riêng ở `A4`, hay trọn bộ `launcher_test`).
+   - `mut.py` lọc theo tiền tố thành 18 đột biến trên Linux (`t62` trong `r1803_bo_gan_job` bị `[bo qua]`), bỏ qua các đột biến liên quan ngoài bộ lọc (`giet_lieu_khong_can_khoa`, `bao_da_giet_du_chua_giet`, `chet_roi_van_bao_PID_tai_dung`, `r1252_de_trang_thai`, `r1252_windows_*`, `r387_b_*`, A2/A3 Windows và `full_mutant_audit` M9). Đây là **khoảng trống chưa đo được** phải chạy đủ ở bước nghiệm thu/CI/M3/M9, không phải lỗi mã còn mở.
+
+---
+
+## 4. Phản chứng / phép kiểm tự suy có thể chạy độc lập (trong scratch riêng ngoài kho, không gửi tín hiệu thật)
+
+Để xác nhận độc lập ba phản chứng `PC1–PC3` của `ma/1` đã đóng, đồng thời kiểm thêm hai biên `anh == {}` và đường `lenh_stop` thành công trọn vẹn trên nhánh `job is None` (khi `_con_song_dung_khoa` trả `False`):
+
+```python
+import importlib.util, os, signal
+from unittest.mock import Mock, patch, call
+
+sp = importlib.util.spec_from_file_location("launcher_t", ".claude/dev/launcher.py")
+m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+me, con, chau = os.getpid() + 201, os.getpid() + 202, os.getpid() + 203
+api = Mock()
+
+with patch.object(m.platform, "system", return_value="Windows"), \
+        patch.object(m, "_api_job", return_value=api), \
+        patch.object(m, "_giet_rieng") as giet, \
+        patch.object(m.subprocess, "run", return_value=Mock(returncode=0)) as tk, \
+        patch.object(m, "_song_windows", return_value=False) as song, \
+        patch.object(m, "_con_song_dung_khoa", return_value=False), \
+        patch.object(m.time, "sleep"):
+    # Kiểm đóng PC1: mẹ sống, anh=None, job=None -> taskkill chạy, tu_choi=False, me_da_chet=True, tron_ven=False, đóng h
+    api.OpenProcess.return_value = 99
+    with patch.object(m, "_khoa_danh_tinh", return_value="win:1"), patch.object(m, "_chup_cay", return_value=None):
+        k1 = m._giet_cay(me, "win:1", job=None)
+        assert (k1.me_da_chet, k1.ca_cay, k1.tu_choi, tk.called) == (True, False, False, True)
+        assert api.CloseHandle.call_args_list == [call(99)]
+
+    # Kiểm đóng PC2: mẹ thoát (hien=None), còn hậu duệ {con, chau}, job=None -> diệt hậu duệ, không gọi OpenProcess/taskkill
+    for x in (api, giet, tk): x.reset_mock()
+    with patch.object(m, "_khoa_danh_tinh", return_value=None), \
+            patch.object(m, "_chup_cay", return_value={con: "win:2", chau: "win:3"}):
+        k2 = m._giet_cay(me, "win:1", job=None)
+        assert (k2.me_da_chet, k2.ca_cay, k2.tu_choi, tk.called, api.OpenProcess.called) == (True, False, False, False, False)
+        assert giet.call_args_list == [call({con: "win:2", chau: "win:3"}, signal.SIGTERM)]
+
+    # Kiểm đóng PC3: mẹ biến mất trước OpenProcess (h=None), _song_windows=False -> chỉ diệt con, tu_choi=False
+    for x in (api, giet, tk): x.reset_mock()
+    api.OpenProcess.return_value = None
+    with patch.object(m, "_khoa_danh_tinh", return_value="win:1"), \
+            patch.object(m, "_chup_cay", return_value={me: "win:1", con: "win:2"}):
+        k3 = m._giet_cay(me, "win:1", job=None)
+        assert (k3.me_da_chet, k3.ca_cay, k3.tu_choi, tk.called) == (True, False, False, False)
+        assert giet.call_args_list == [call({con: "win:2"}, signal.SIGTERM)]
+
+    # Kiểm biên mẹ thoát giữa hien và _chup_cay (anh={}) -> không gọi OpenProcess/taskkill/giet, trả 125 fail-closed
+    for x in (api, giet, tk): x.reset_mock()
+    with patch.object(m, "_khoa_danh_tinh", return_value="win:1"), patch.object(m, "_chup_cay", return_value={}):
+        k4 = m._giet_cay(me, "win:1", job=None)
+        assert (k4.me_da_chet, k4.ca_cay, k4.tu_choi, tk.called, giet.called, api.OpenProcess.called) == (True, False, False, False, False, False)
+
+    # Kiểm đường lenh_stop Windows thành công trọn vẹn (job=None, cả cây tắt sau taskkill) -> tron_ven=True, đóng h
+    for x in (api, giet, tk): x.reset_mock()
+    api.OpenProcess.return_value = 100
+    with patch.object(m, "_khoa_danh_tinh", return_value="win:1"), \
+            patch.object(m, "_chup_cay", return_value={me: "win:1", con: "win:2"}):
+        k5 = m._giet_cay(me, "win:1", job=None)
+        assert (k5.tron_ven, k5.tu_choi, tk.called) == (True, False, True)
+        assert api.CloseHandle.call_args_list == [call(100)]
+```
+
+*(Chưa chạy trong phiên review tĩnh chỉ đọc này; tự suy trực tiếp từ dòng mã trên `T`.)*
+
+---
+
+## 5. Bảng rà toàn bộ lớp (`ADR-0060` M2, `ADR-0068` INV-12, `PROTOCOL_DA_PHIEN` §8.3)
+
+| `class_slug` | Finding IDs / biểu hiện | Mở | Mức cao nhất mở | Trạng thái | Bộ đếm lịch sử (`ADR-0069` Q3/Q4) | Phạm vi đã quét & cơ sở trên `T` |
+|---|---|:---:|:---:|---|---|---|
+| `tien-trinh-windows-thoat-treo-ngoai-job` | — | 0 | — | ĐÃ ĐÓNG | 0 | Quét `_co_sinh_con_windows`, `_tiep_tuc_tien_trinh`, `_nhot_job_roi_tiep_tuc`, `lenh_run` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1043-L1074), [launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L3092-L3166)). |
+| `chot-thoi-gian-dua-voi-khoi-dong` | — | 0 | — | ĐÃ ĐÓNG | 0 | Quét `r1252_trang_thai_khac_khong_bi_de` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15636-L15672)). |
+| `fixture-link-python-thieu-cfg-venv-windows` | — | 0 | — | ĐÃ ĐÓNG | 0 | Quét `_cfg_venv_windows`, `_bin_python_gia`, `r927`, `r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L133-L175), [launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15171-L15221)). |
+| `phong-thu-giet-windows-sot-hau-due` | `F-01`, `F-02`, `F-08` (đóng) | 0 | — | ĐÃ ĐÓNG *(tĩnh; chờ đo động A6 Windows)* | Kế thừa **2** (cha `ma/2`, `ma/5`); giữ nguyên **2** (`wp1813`: 0) | Quét `_chup_cay` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L650-L744)), `_cac_pid_cha_windows`, `_giet_windows`, `_giet_qua_han`, `_giet_cay`, `_cho_cay_chet_truoc_bam`. |
+| `chot-handle-windows-toctou-va-loi-mo-handle` | `F-03` (đóng) | 0 | — | ĐÃ ĐÓNG | Cha 1 (`ma/2`); `wp1813`: 0 | Quét `_khoa_danh_tinh`, `_cac_pid_cha_windows`, `_con_song_dung_khoa`, `_song_windows`, `_con_song` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L487-L546), [launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L747-L866)). |
+| `ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia` | `F-04`, `F-05` (đóng) | 0 | — | ĐÃ ĐÓNG | Cha 1 (`ma/2`); `wp1813`: 0 | Quét toàn bộ lời gọi `ctypes` trong `B..T` (`_khoa_danh_tinh`, `_cac_pid_cha_windows`, `_song_windows`, `_api_job`, `_job_windows`, `_pid_trong_job`, `_giet_windows`, `_giet_khong_job`, `_r1803_song_windows`). |
+| `dot-bien-tin-dung-gia` | `F-06` (đóng) | 0 | — | ĐÃ ĐÓNG | 0 | Quét toàn bộ chốt `is True`/`is False`/`is None` và `TinHieuChotCa` trong `r1803_*`, `r1813_*`, `t62`. |
+| `ca-test-dung-pid-gia-trung-pid-chinh` | `F-07` (đóng) | 0 | — | ĐÃ ĐÓNG | 0 | Quét toàn bộ PID giả trong `r1803_*`, `r1813_*` (`_pid_gia_khac_minh(3)`), `t81`, `r766`. |
+| `giet-anh-chup-windows-khong-doi-chieu-khoa-me` | `F-09` (**ĐÃ VÁ THẬT** ở `ma/2`) | 0 | — | ĐÃ ĐÓNG *(tĩnh; chờ đo động A7 Windows)* | Cha 1 (`ma/5`); `wp1813`: 1 (`ma/1`) — không tăng ở `ma/2` | Quét `_giet_windows` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1435-L1490)), `_giet_khong_job` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1493-L1536)), `_giet_cay` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L1547-L1587)), `lenh_stop` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L3425-L3462)), `lenh_run` ([launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L3205-L3225)). |
+| `kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job` | `F-10` (**ĐÃ VÁ THẬT** ở `ma/2`) | 0 | — | ĐÃ ĐÓNG *(tĩnh; chờ chạy động & M9)* | `wp1813`: 1 (`ma/1`) — không tăng ở `ma/2` | Quét `r1813_anh_windows_mat_khoa_va_tai_dung` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15319-L15364)), `r1803_windows_khong_tra_124_khi_con_hau_due` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L15368-L15386)) và `DOT_BIEN` ([launcher_test.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher_test.py#L17419-L17441)). |
+
+- **Tổng số lớp đã rà:** **10 lớp** (10 ĐÃ ĐÓNG, **0 lớp MỞ**).
+- **Tổng số finding mở trên `T`:** **0 finding** (**0 P0**, **0 P1**, **0 P2**, **0 P3**).
+- **Ghi chú bản ghi `verdict_lop.v1` cho `wp1813` `ma/2` (`ADR-0069` Q5):** `luot: 2`, `doi_tuong: "d3b17797fe53044ea2363dec975d209c6c8a64bf"`, `ket_luan: "approve"`, `findings: []`, `doi_chieu` có đúng 2 mục (`F-09`: `ĐÃ VÁ THẬT`, `F-10`: `ĐÃ VÁ THẬT`), `bang_lop` có đúng 2 dòng `trang_thai: "dong"` (`muc_cao_nhat_con_mo: null`, `finding_ids: []`) tương ứng hai lớp từng `mo` ở `ma/1` (theo ràng buộc chéo #3 của Q5).
+
+---
+
+## 6. Tách rõ điểm còn mở với hạn chế nền & phần chưa đo được
+
+### A. Điểm còn mở trên `T`
+- **Không có (0 P0, 0 P1, 0 P2, 0 P3 mở trên phân tích tĩnh).**
+
+### B. Hạn chế nền tảng / nợ có sẵn từ `B` (không phải lỗi của `wp1813`)
+1. **Handle `job` trong `lenh_run`:** [launcher.py](file:///F:/tl-win/wp1813g1ma2/R/.claude/dev/launcher.py#L3150-L3375) đóng `job` ở nhánh ngoại lệ khởi tạo (`:3153`), chưa có nhánh đóng ở đường kết thúc bình thường (tồn tại từ `B`; trên CLI hệ điều hành đóng khi tiến trình thoát, chỉ rò 1 handle/lượt khi gọi `lenh_run` trong cùng tiến trình như `r1252`).
+2. **Giới hạn Toolhelp32 trên Windows (đường không-job):** Toolhelp32 không trả `CreationTime`, nên một nút trung gian không có trong ảnh Toolhelp#1 tự sinh ra, đẻ hậu duệ rồi thoát hoàn toàn giữa hai lần Toolhelp — hoặc tái dùng một PID con `q != pid` trước lần đọc khóa đầu — không thể bị phát hiện bằng riêng Toolhelp32 (đường `lenh_run` được bảo vệ bởi Job Object từ trước lệnh đầu tiên nhờ `CREATE_SUSPENDED`).
+3. **`_api_job()` và `GetLastError()` chẩn đoán:** `_api_job()` tạo `WinDLL("kernel32")` không đặt `use_last_error=True`; dòng `k32.GetLastError()` ở `_giet_khong_job:1529` có sẵn từ `B` và chỉ dùng để ghi chuỗi chẩn đoán `buoc`, không quyết định rẽ nhánh.
+4. **Độ mịn đột biến phụ trong trần `510/510`:** Các vế phụ `(cay - ra.keys()) & sau.keys()`, `cha_theo_pid.get(c) != cha`, `CloseHandle(h)` và `_cac_pid_cha_windows` `== 18` đều đã được khóa bằng phép kiểm đơn vị trực tiếp, nhưng chưa có mục đột biến riêng lẻ cho từng tiểu vế (mọi đột biến bắt buộc của `A6`/`A7` đều đã có mặt và khóa đúng chữ ký).
+
+### C. Phần `KHÔNG ĐO ĐƯỢC` trong review tĩnh (bắt buộc đo trước khi kết luận nghiệm thu / bỏ draft / merge)
+1. **`A1`–`A3` trên Windows (`DESKTOP-T9R33P2`):** 20/20 ổn định cho `r1252`, `t62`, `r927` ở cả H (harness venv) và F (PATH đầy đủ) niêm phong log/`run.json`; đột biến `xhigh -> low` trên `r927` (`A2`); toàn bộ đột biến `A3` (xóa `snapshot_ket_qua` cho `r1252`, `r1803_bo_gan_job` làm `t62` đỏ ở H và F, đột biến trả 124 khi còn hậu duệ, gỡ cfg làm `r927` đỏ `spawn=DO` ở H).
+2. **`A4`, CI bắt buộc & `ADR-0060` M9:** Chạy trọn `launcher_test.py` trên Ubuntu CI và Windows F (so tập đỏ `T ⊆ B`, báo riêng nhóm ca dùng `_bin_python_gia`), `required_checks` (`gate`, `gate-cong-cu-gop`, `kiem-lease-pr`), bare Ruff lint và `full_mutant_audit` (`ci-dot-bien-du.yml`).
+3. **`A5` (Windows M3):** Dựng và chạy cặp `B` và `T` cùng máy, cùng một lệnh, đủ tập bắt buộc và danh sách từng ID, áp nguyên M3(a)–(c).
+4. **Phần động của `A6` & `A7`:** Chạy lại đối chứng timing g4 (`between`=124, `masked`=125, `held`=124) trên Windows thật với `T`, và chạy đầy đủ bộ kiểm thử/đột biến `r1813_*` trên cả Linux lẫn Windows.
+5. **Tích hợp thực tế với `master@30866b08`:** Chạy test và CI sau khi hợp nhất `master@30866b08` (không áp ngoại lệ drift §5.1).
+
+---
+
+## 7. Phân loại Windows theo `ADR-0060` M3 (đúng thứ tự, dừng ở bước đầu tiên khớp)
+
+1. **Bước 1 (làn lưu trữ M8):** Không khớp — diff sửa mã sản phẩm và mã kiểm thử trong `.claude/dev/**`.
+2. **Bước 2 (`required`):** **KHỚP** — diff chạm `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` (`.claude/dev/**`), thêm/sửa dòng chứa `platform.system`, `subprocess`, `encoding=`, `pathlib`, và đặc tả `wp1813-r1.md` khai `windows: required`.
+
+**Chốt phân loại Windows: `required` (dừng ở bước 2).** *(Không tự kết luận kết quả M3.)*
+
+---
+
+## 8. Kết luận (`PROTOCOL_DA_PHIEN` §8, `ADR-0060` M1, `ADR-0068`, `ADR-0069`)
+
+- Trên `T = d3b17797fe53044ea2363dec975d209c6c8a64bf`, cả hai finding mở của `ma/1` (`F-09` P2 và `F-10` P3) đều **ĐÃ VÁ THẬT** trên phân tích tĩnh, không phát hiện hồi quy hay finding mở mới (**0 P0, 0 P1, 0 P2, 0 P3**), đúng `effective_write_set` và trong trần kích thước `nang_tran` (`2/6` tệp, `510/510` dòng thêm).
+- `wp1813` đang ở lượt `ma/2` trên trần 5 vòng của `ADR-0069` Q2; không chạm ngưỡng dừng Q3/Q4.
+- Verdict `approve` này **chỉ là kết quả review mã tĩnh độc lập** cho đúng `reviewed_sha = d3b17797fe53044ea2363dec975d209c6c8a64bf`; **không tự xác nhận nghiệm thu `A1–A7`, không tự kết luận Windows M3 và không cấp quyền merge** (cần đủ `M-1`, `M-2`, `M-3`, `ADR-0060` M5–M7/M9, `human_readback_before_land` theo ngoại lệ `ADR-0045` và chủ kho duyệt M7 neo exact SHA).
+
+KET_LUAN: approve

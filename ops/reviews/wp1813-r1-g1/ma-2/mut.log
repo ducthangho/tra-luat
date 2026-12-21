@@ -1,0 +1,18 @@
+  r1813_bo_con_moi             OK  giet 1/1: r1813_anh_windows_mat_khoa_va_tai_dung
+  r1813_bo_ghim                OK  giet 1/1: r1813_anh_windows_mat_khoa_va_tai_dung
+  r1813_bo_khoa_me             OK  giet 1/1: r1813_anh_windows_mat_khoa_va_tai_dung
+  r1803_tin_pid_vang           OK  giet 1/1: r1803_job_loi_va_me_da_thoat
+  r1803_tin_mot_phep_do        OK  giet 1/1: r1803_job_loi_va_me_da_thoat
+  r1803_tin_taskkill           OK  giet 1/1: r1803_job_loi_va_me_da_thoat
+  r1803_bo_kiem_job            OK  giet 1/1: r1803_job_loi_va_me_da_thoat
+  r1803_bo_kiem_tra_handle     OK  giet 1/1: r1803_pid_da_thoat_con_handle
+  r1803_bo_gan_job             OK  giet 1/1: r1803_windows_khong_tra_124_khi_con_hau_due [bo qua: t62_qua_han_ma_khong_giet_het_cay_phai_tra_125]
+  r1803_tra_124_khi_con_hau_due OK  giet 1/1: r1803_windows_khong_tra_124_khi_con_hau_due
+  r1803_bo_treo                OK  giet 1/1: r1803_windows_khong_tra_124_khi_con_hau_due
+  none_nhom_thanh_cay_rong     OK  giet 2/2: t78_khong_do_duoc_nhom_KHONG_phai_cay_rong, t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung
+  job_bo_qua_loi_dat_gioi_han  OK  giet 1/1: t79_job_windows_phai_kiem_ket_qua_dat_gioi_han
+  job_pid_khong_tang_buffer    OK  giet 1/1: t80_job_pid_tang_buffer_khi_qua_suc_chua
+  windows_khong_co_duong_bang_chung_me_da_tat OK  giet 1/1: t83_windows_me_da_tat_va_anh_chup_RONG_la_du_bang_chung
+  chup_cay_khong_fail_closed_trong_cay OK  giet 1/1: t81_chup_cay_windows_thieu_creationdate_phai_fail_closed
+  chup_cay_fail_closed_ca_may  OK  giet 1/1: t81_chup_cay_windows_thieu_creationdate_phai_fail_closed
+  r1803_go_cfg_venv_windows    OK  giet 1/1: r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows

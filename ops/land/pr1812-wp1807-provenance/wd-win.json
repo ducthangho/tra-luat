@@ -1,0 +1,21 @@
+{
+ "schema": "wd/1",
+ "repo": "ducthangho/tra-luat",
+ "run_id": 50712773717,
+ "loi_graphql": [],
+ "nguon": "ops/ci_provenance.py do-wd",
+ "run_attempt_luc_do": 1,
+ "event": "push",
+ "node_id": "WFR_kwLOTNeRjc8AAAALzreEVQ",
+ "head_sha_rest": "30866b0807c382ffc6df4141e51f3938b1680bb0",
+ "run_number": 1101,
+ "created_at": "2026-12-21T02:13:40Z",
+ "path": ".github/workflows/launcher-windows.yml",
+ "repository_file_url": "https://github.com/ducthangho/tra-luat/blob/30866b0807c382ffc6df4141e51f3938b1680bb0/.github/workflows/launcher-windows.yml",
+ "check_suite_commit": "30866b0807c382ffc6df4141e51f3938b1680bb0",
+ "oid_dinh_nghia": "30866b0807c382ffc6df4141e51f3938b1680bb0",
+ "blob": "0a0f77ff2c7546763821c4c42475db52c8e6ac83",
+ "sha256": "0895a8b20ba894ca6da3bc1802ac13c877c195d086bd09b03f3b943b71ec2b09",
+ "trang_thai": "passed",
+ "ly_do": null
+}

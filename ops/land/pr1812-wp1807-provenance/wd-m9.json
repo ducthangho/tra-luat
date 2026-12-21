@@ -1,0 +1,21 @@
+{
+ "schema": "wd/1",
+ "repo": "ducthangho/tra-luat",
+ "run_id": 50658983031,
+ "loi_graphql": [],
+ "nguon": "ops/ci_provenance.py do-wd",
+ "run_attempt_luc_do": 1,
+ "event": "workflow_dispatch",
+ "node_id": "WFR_kwLOTNeRjc8AAAALy4K8dw",
+ "head_sha_rest": "c351f6dd26437d8e6d53b3f3528c4630074ebb4e",
+ "run_number": 128,
+ "created_at": "2026-12-20T17:48:46Z",
+ "path": ".github/workflows/ci-dot-bien-du.yml",
+ "repository_file_url": "https://github.com/ducthangho/tra-luat/blob/c351f6dd26437d8e6d53b3f3528c4630074ebb4e/.github/workflows/ci-dot-bien-du.yml",
+ "check_suite_commit": "c351f6dd26437d8e6d53b3f3528c4630074ebb4e",
+ "oid_dinh_nghia": "c351f6dd26437d8e6d53b3f3528c4630074ebb4e",
+ "blob": "e59b0767e112996bae6b944084c27a4882cc90e6",
+ "sha256": "16d12f5f8e46398343702411c231b6ac5028c272a447bacccd85e7b9aa12d7de",
+ "trang_thai": "passed",
+ "ly_do": null
+}

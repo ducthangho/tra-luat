@@ -1,0 +1,7 @@
+B 482 {'qua': 478, 'HONG': 2, 'BO QUA': 2} red ['r927_lenh_run_ghi_effort_va_sandbox_vao_run_json', 't53_doctor_bao_du_khi_du']
+B skip ['r484_g4_windows_sid_alias_identity', 't62_qua_han_ma_khong_giet_het_cay_phai_tra_125']
+B _bin_python_gia {'qua': 20, 'HONG': 1}
+T 487 {'qua': 483, 'HONG': 2, 'BO QUA': 2} red ['r927_lenh_run_ghi_effort_va_sandbox_vao_run_json', 't53_doctor_bao_du_khi_du']
+T skip ['r484_g4_windows_sid_alias_identity', 't62_qua_han_ma_khong_giet_het_cay_phai_tra_125']
+T _bin_python_gia {'qua': 21, 'HONG': 1}
+new red [] missing ID []

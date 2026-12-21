@@ -1,0 +1,7 @@
+moi truong: pid=18760 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG r1803_windows_khong_tra_124_khi_con_hau_due: TinHieuChotCa: job rong ma tien trinh ngoai job con song van bao tron ven: job: da tat ca cay
+
+LAP r1803_windows_khong_tra_124_khi_con_hau_due: 0/1 qua, 0 bo qua, 1 hong
+SIGNATURE {'r1803_windows_khong_tra_124_khi_con_hau_due': 'TinHieuChotCa'}

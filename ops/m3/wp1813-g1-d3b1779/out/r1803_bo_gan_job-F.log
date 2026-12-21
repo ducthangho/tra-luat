@@ -1,0 +1,7 @@
+moi truong: pid=5896 pgid=? sid=? truong_nhom=? chung_nhom_voi_cha=? job_control=? ns_pid=? init=?
+nhom tien trinh: bo qua (khong phai POSIX)
+  lan 1/1: HONG
+  HONG t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: TinHieuChotCa: t62: khong gan Job Object
+
+LAP t62_qua_han_ma_khong_giet_het_cay_phai_tra_125: 0/1 qua, 0 bo qua, 1 hong
+SIGNATURE {'t62_qua_han_ma_khong_giet_het_cay_phai_tra_125': 'TinHieuChotCa'}

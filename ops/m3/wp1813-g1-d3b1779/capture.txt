@@ -1,0 +1,19 @@
+import sys,shutil,json
+from pathlib import Path
+dest=Path(sys.argv[1])
+dev=Path(sys.argv[2])
+sys.path.insert(0,str(dev))
+sys.argv=sys.argv[2:]
+import launcher_test as lt
+cleanup=lt.San.__exit__
+def retain(self,*a):
+    try:
+        for i,p in enumerate(self.d.rglob('run.json')):
+            if not p.is_symlink() and p.is_file():
+                (dest.parent/(dest.name+'.'+str(i)+'.'+p.parent.name+'.run.json')).write_bytes(p.read_bytes())
+    finally:
+        cleanup(self,*a)
+lt.San.__exit__=retain
+rc=lt.main()
+print("SIGNATURE",lt.LOAI_HONG)
+sys.exit(rc)

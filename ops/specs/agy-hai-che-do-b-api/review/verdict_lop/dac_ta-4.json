@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "4f34c66ce9546bb25aa6e8a9241501b35480e1a0aff662b0c6df2d3bad0ea7a1",
+  "luc": "2026-12-21T07:49:21Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-spec-review-4-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-uu-tien-va-ket-luan-text-chua-khoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "l3-thieu-tieu-chi-va-nhanh-am",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "So R2 với [VERDICT.md](file:///D:/tl-win/codex1808spec4/r2/ops/reviews/agy-hai-che-do-b-api-spec-review-3-antigravity/VERDICT.md) và [agy_route.py](file:///D:/tl-win/codex1808spec4/r2/.claude/dev/agy_route.py#L203-L231): R2 vá đủ cả bảy nhóm biên tại §2.2–§2.3 và §6 (N3/N4, N3/N7, N6, N10/N11): (1) `TL_AGY_USAGE_TIMEOUT` kiểm trước cả `models` — vắng/`\"\"` theo mặc định A, còn `inf`/`nan`/`-1`/`0`/chữ/chuỗi trắng ⇒ `KHONG_DO_DUOC` không gọi CLI; (2) còn ít giờ `0 < con_lai < MODELS_TIMEOUT` và tổng hai lệnh vượt `het_han`, dùng đồng hồ đơn điệu giả, không sửa biến toàn cục của A; (3) bọc `kiem_sub`, API trực tiếp và wrapper trong tiến trình có hạn chung, dọn cây + đợi thu hồi hữu hạn, tách trễ khởi động fixture khỏi hạn giả lập; (4) thiếu điều kiện TL — `tl_gemini_api_key` chữ thường trên POSIX không mở nhánh trực tiếp, nhánh trực tiếp không đụng `scripts/tl.py`/`scripts/tl_gws.py` kể cả khi hỏng, nhánh gián tiếp kiểm đủ `scripts/tl.py` + `TL_MASTER_KEY` rồi override/hằng mặc định; (5) làm tròn `0.2` vs `0.2000001` (sàn `0.2`), tin `dung` của A, không so lại chuỗi đã làm tròn; (6) nhóm khác `Gemini Models` khi có số, `dung` sai kiểu `bool`, `han_muc` ngoài `[0,1]`/`inf`/`nan` ⇒ `KHONG_DO_DUOC`; (7) không rò canary từ `ly_do` thô, nhóm lỗi hay ngoại lệ ra text, JSON, stderr. Mỗi nhánh đều kèm phản chứng đột biến phải đỏ."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "hop-dong-uu-tien-va-ket-luan-text-chua-khoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "So R2 với [launcher.py](file:///D:/tl-win/codex1808spec4/r2/.claude/dev/launcher.py#L4964-L4975), [launcher.py](file:///D:/tl-win/codex1808spec4/r2/.claude/dev/launcher.py#L6255-L6458) và [tl_gws.py](file:///D:/tl-win/codex1808spec4/r2/scripts/tl_gws.py#L1521-L1526): (1) chân trang text dưới `KET LUAN` được khóa ở §2.1 — loại riêng hai tên mới khỏi mọi vòng in (`CHUA DUNG DUOC`, `CANH BAO SOM`, `CHUA CHUNG MINH KHA DUNG`) kể cả khi hết giờ, N8 bổ sung `t134`/`t140`, N10 tách đúng tại dòng `KET LUAN` để đối chứng toàn phần với cảnh báo mục cũ kèm đột biến từng vòng; (2) thứ tự kiểm lỗi cho cả hai chế độ khóa 4 bước dừng sớm ở §2.1 (`het_han` ⇒ `KHONG_DO_DUOC` → thiếu binary ⇒ `THIEU` → `_nap_agy_route` giao diện chung `dung_env`/`thu_tu_hieu_luc`/`LoiCauHinh` rồi giao diện riêng `SETTINGS_API` hợp lệ và `kiem_sub` độc lập từng mục ⇒ `KHONG_DO_DUOC` → mới vào §2.2/§2.3), §2.2 chốt `(i) scripts/tl.py + TL_MASTER_KEY` → `(ii) override` → `(iii) hằng mặc định`, được khóa bằng N3/N7 và N7 kèm đột biến đảo thứ tự."
+    }
+  ]
+}

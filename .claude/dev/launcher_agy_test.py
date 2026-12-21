@@ -27,23 +27,20 @@ API, HAN = MOI = ("antigravity-api", "agy-han-muc")
 DUOC, CO, MAT = "DUNG_DUOC", "CO_CREDENTIAL", "CO_MAT"
 KHONG, CHUA = "KHONG_DO_DUOC", "CHUA_XAC_THUC"
 SET = ['--settings', '{"modelProvider":"gemini"}', 'models']
-USAGE = ["-p", "/usage", "--output-format", "json"]
-ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """
-_goc = _chay
+NHOM = "Gemini Models"
+HAI = [[["models"], [], False], [["-p", "/usage", "--output-format", "json"], [], False]]
+ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """\n_goc = _chay
 def _chay(lenh, env, timeout):
-    return _goc([sys.executable, *lenh], env, timeout)
-"""
+    return _goc([sys.executable, *lenh], env, timeout)\n"""
 # Cùng mã giả, hai điểm vào. Nhật ký chỉ có PID, argv, tên biến và kết quả so khớp.
-GIA = """
-import os, sys, json, time, subprocess
+GIA = """import os, sys, json, time, subprocess
 e, args = os.environ, sys.argv[1:]
-tl = __file__.endswith("tl.py")
 kieu = e.get("KIEU")
 khoa = sorted(k for k in e if k.upper() in %r)
 if kieu == "cong" and args[-1] == "json": time.sleep(.5)
 with open(e["LOG"], "a") as f:
     print(json.dumps([os.getpid(), args, khoa, e.get("GEMINI_API_KEY") == e["MONG"]]), file=f)
-if tl:
+if __file__.endswith("tl.py"):
     e["GEMINI_API_KEY"] = "wrapper"
     sys.exit(subprocess.call([sys.executable, *args[3:]]))
 buoc = args[-1] if args != ["models"] else "sub"
@@ -56,7 +53,6 @@ print(%r, file=sys.stderr)
 if kieu in ("loi", "loi"+buoc): sys.exit(3)
 print(e.get("RA", "{}") if buoc == "json" else " " if kieu == "trang" else "" if kieu == "err" else %r)
 """ % (KHOA, CANARY, CANARY)
-
 # Dòng đầu do chính CLI ghi trước khi chạy, tách khỏi đầu ra dành cho doctor.
 CLI = r"""
 import json, os, sys, time
@@ -107,11 +103,9 @@ class San:
         self.lenh = []
         def mo(cmd, **kw):
             self.lenh.append((cmd, kw))
-            if cmd[0] == str(self.agt):
-                cmd = [sys.executable, *cmd]
             if self.env.get("KIEU") == "oserror":
                 raise OSError(CANARY)
-            return subprocess.Popen(cmd, **kw)
+            return subprocess.Popen([sys.executable, *cmd] if cmd[0] == str(self.agt) else cmd, **kw)
         m.subprocess = types.SimpleNamespace(**dict(vars(subprocess), Popen=mo))
 
         def tim(c, mt):
@@ -189,7 +183,6 @@ class San:
             rc = self.m.lenh_doctor(types.SimpleNamespace(json=js, kiem_song=song, doi_kha_dung=doi))
         self.chot(CANARY not in out.getvalue() + err.getvalue(), "ro")
         return rc, out.getvalue()
-
     def doctor(self, song=False):
         rc, ra = self.xuat(song)
         d = json.loads(ra)
@@ -325,11 +318,10 @@ def rlagy_api(b):
     b.env["TL_GEMINI_API_KEY"] = " "
     thu(CHUA, cam=True)
     b.tl.write_text(GIA)
-    b.env.update(TL_MASTER_KEY="", TL_AGENT_CREDS_FILEID=CANARY)
     (b.tl.parent.parent/"tl_agent_creds.enc").touch()
-    thu(CHUA, cam=True)
-    b.env["TL_AGENT_CREDS_FILEID"] = ""
-    thu(CHUA, cam=True)
+    for override in (CANARY, ""):
+        b.env.update(TL_MASTER_KEY="", TL_AGENT_CREDS_FILEID=override)
+        thu(CHUA, cam=True)
     b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID=CANARY)
     thu(CO, True, True)
     b.env["TL_AGENT_CREDS_FILEID"] = ""
@@ -353,22 +345,17 @@ def rlagy_song(b):
             b.env["KIEU"] = kieu
             do(b, True, True, tt, [] if kieu == "oserror" else goi_api(b, tl), "khong thanh cong" if tt == CO else "")
 
-NHOM = "Gemini Models"
-HAI = [[["models"], [], False], [USAGE, [], False]]
-
 def usage(x):
     return json.dumps({"command":{"data":{"groups":[{}, {"name":NHOM, "buckets":[{"remaining_fraction":v} for v in (x,.8)]}]}}})
 
 def rlagy_han(b):
     b.env.update(dict.fromkeys((*KHOA, "google_api_key"), CANARY), TL_AGY_SUB_SAN=".2", RA=usage(.5))
-    for tran in ("inf", "nan", "-1", "0", "x", " "):
+    b.m.time = types.SimpleNamespace(monotonic=lambda: 0)
+    for tran in ("inf", "nan", "-1", "0", "x", " ", "", "30"):
         b.env["TL_AGY_USAGE_TIMEOUT"] = tran
         do(b, False, False, MAT, chu="--kiem-song")
-        do(b, False, True, KHONG)
-    b.m.time = types.SimpleNamespace(monotonic=lambda: 0)
-    for tran in ("", "30"):
-        b.env["TL_AGY_USAGE_TIMEOUT"] = tran
-        do(b, False, True, DUOC, HAI)
+        hop_le = tran in ("", "30")
+        do(b, False, True, DUOC if hop_le else KHONG, HAI if hop_le else ())
     del b.env["TL_AGY_USAGE_TIMEOUT"]
     for x, tt in [(0, MAT), (.2, MAT), (.2000001, DUOC), (True, KHONG), (float("nan"), KHONG)]:
         b.env["RA"] = usage(x)
@@ -443,11 +430,24 @@ def rlagy_treo(b):
     b.tl.write_text(GIA)
     route = b.m._nap_agy_route()
     b.m._nap_agy_route = lambda: route
+    def con_song(pid):
+        if os.name != "nt":
+            return b.m._con_song(pid)
+        import _winapi
+        try:
+            h = _winapi.OpenProcess(0x100000, False, pid)  # SYNCHRONIZE
+        except OSError as e:
+            if e.winerror == 87:  # ERROR_INVALID_PARAMETER, PID đã mất
+                return False
+            raise
+        try:
+            return _winapi.WaitForSingleObject(h, 0) != 0
+        finally:
+            _winapi.CloseHandle(h)
     for kieu, tl in [("models",True), ("models",False), ("sub",False), ("json",False), ("cong",False)]:
         b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID="x", TL_GEMINI_API_KEY="" if tl else CANARY,
                      MONG="wrapper" if tl else CANARY, RA=usage(.5), KIEU=kieu)
-        api = kieu == "models"
-        goi = goi_api(b, tl) if api else HAI[:1] if kieu == "sub" else HAI
+        goi = goi_api(b, tl) if kieu == "models" else HAI[:1] if kieu == "sub" else HAI
         log, thoat = Path(b.env["LOG"]), Path(b.env["LOG"]+".thoat")
         goc, doi, cho = b.m.subprocess.Popen, [], None
         def cho_san_sang(timeout):
@@ -469,7 +469,7 @@ def rlagy_treo(b):
             return p
         def da_don(giay):
             fin = time.monotonic()+giay
-            while any(b.m._con_song(json.loads(x)[0]) for x in log.read_text().splitlines()):
+            while any(con_song(json.loads(x)[0]) for x in log.read_text().splitlines()):
                 if time.monotonic() >= fin:
                     return False
                 time.sleep(.02)
@@ -479,7 +479,7 @@ def rlagy_treo(b):
             with patch.object(b.m.subprocess, "Popen", mo), patch.object(b.m, "time", types.SimpleNamespace(
                     sleep=time.sleep, monotonic=lambda: bat_dau+(14 if b.lenh else 0))):
                 bat_dau = time.monotonic()
-                do(b, api, True, KHONG, goi)
+                do(b, kieu == "models", True, KHONG, goi)
             b.chot(doi and 0 < doi[0] <= 1.01 and route.MODELS_TIMEOUT == 120, "han")
             b.chot(da_don(1) and b.p.poll() is not None, "don")
         finally:

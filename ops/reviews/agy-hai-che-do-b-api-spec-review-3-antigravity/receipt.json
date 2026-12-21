@@ -1,0 +1,25 @@
+{
+  "start": "2026-12-21T06:52:36Z",
+  "before": [
+    "4b735f1773857310f9d635f92b7958182ff767f2",
+    "7a3124bffe061d37d2099084b6a8d54cebc76dce"
+  ],
+  "model_requested": "gemini-4-neon-high",
+  "order_requested": "sub",
+  "surface": "antigravity",
+  "mode": "plan",
+  "prompt_sha256": "cf3f6d9c0321b09020592845e25d3cba3704ccdd1cee5bdda552512323b908c3",
+  "rc": 0,
+  "end": "2026-12-21T07:02:56Z",
+  "route": "sub",
+  "after": [
+    "4b735f1773857310f9d635f92b7958182ff767f2",
+    "7a3124bffe061d37d2099084b6a8d54cebc76dce"
+  ],
+  "stdout_sha256": "107374d091f62ce7d30308f57781c3fc6b5d28424c9a7e593e58fbce9ba41d12",
+  "stdout_bytes": 8388,
+  "status": "SUCCESS",
+  "session": "da52e4be-1c0b-4d02-bd5c-770b72917546",
+  "verdict": "VERDICT: REQUEST_CHANGES",
+  "verdict_sha256": "d6a7ad28b3cde8e67c7fb802813fa5dc2f7b31c4f7767ed5dac6d6db18ae2e80"
+}

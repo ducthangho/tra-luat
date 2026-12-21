@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1817
+packet_id: wp1817
+revision: 2
+generation: 1
+lease_id: wp1817-r2-g1-codex
+role: executor
+executor: codex
+provider: codex
+model: KHONG_DO_DUOC
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Codex họ openai, reviewer Antigravity dự kiến họ gemini. Xác minh họ thực chạy trên từng biên nhận.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1817-r2-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+reviewed_sha_required: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1817-r2-spec@e6adee751c42b0c7fdc2ae435b79d5124c76fe07
+spec_path: ops/specs/wp1817-r2.md
+spec_hash: 2b44b4b9d49ef0a7f1112717eede35fd1c532d720e8aeebacc53993f3f081e32
+spec_sha256_required: 2b44b4b9d49ef0a7f1112717eede35fd1c532d720e8aeebacc53993f3f081e32
+spec_blob: 2624d2d50d0cf85c26edfea8f451798658595d4e
+prompt_path: ops/specs/wp1817-r2.md
+prompt_sha256_required: 2b44b4b9d49ef0a7f1112717eede35fd1c532d720e8aeebacc53993f3f081e32
+granted_by: ducthangho
+recorded_by: Dispatcher Codex Cloud
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1817#issuecomment-7914626826
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1817#issuecomment-7914626826
+leased_at_utc: '2026-12-21T14:05:50Z'
+heartbeat_at: '2026-12-21T14:05:50Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-22T14:05:50Z'
+lease_expires_at_utc: '2026-12-22T14:05:50Z'
+max_run_minutes: 90
+depends_on: []
+write_set:
+- .claude/dev/launcher_test.py
+write_set_hash: 754d056078c51e38853ba973700362cf649176ceabe9307dc0da4c6e3776433e
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap
+  xep
+write_set_ghi_chu: Tệp kiểm thử duy nhất theo r2.
+effective_write_set:
+- .claude/dev/launcher_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: E2 do chủ kho duyệt, không E4/E5.
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Antigravity approve đúng head. Không miễn cổng.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows M3 trên máy chủ kho (ADR-0060 M3)
+- id: M-3
+  dieu_kien: A1–A5 r2, đủ ID, không hạ chuẩn, launcher-windows và M9.
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: đích là đủ điều kiện merge; merge/land do chủ kho.
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- Chủ kho đọc lại trước merge theo ngoại lệ ADR-0045 và duyệt M7 neo SHA.
+ngoai_le_adr_0045:
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1817#issuecomment-7914626826
+  executor: codex
+  reviewer: google_antigravity
+  human_readback_before_land: true
+ngan_sach_ghi_chu: ADR-0069 Q2. Đã review hai revision đặc tả, chưa review mã, chưa gọi Codex review. Không nâng trần.

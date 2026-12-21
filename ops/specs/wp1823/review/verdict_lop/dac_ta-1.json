@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1823",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "b7d1293261848d6c13ccf1c1e3490f26ea72897875113b5627bcab77c7c90838",
+  "luc": "2026-12-21T15:37:16Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1823-r1-dac-ta/reviewruns/e02a4ee9/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-05",
+      "class_slug": "windows-fixture-buildability-and-product-contract-gap",
+      "muc": "P1"
+    },
+    {
+      "id": "F-06",
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "muc": "P1"
+    },
+    {
+      "id": "F-07",
+      "class_slug": "a3-mutation-harness-platform-target-and-budget-gap",
+      "muc": "P1"
+    },
+    {
+      "id": "F-08",
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "muc": "P1"
+    },
+    {
+      "id": "F-09",
+      "class_slug": "ci-workflow-trigger-and-platform-contract-mismatch",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-fixture-buildability-and-product-contract-gap",
+      "finding_ids": [
+        "F-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "finding_ids": [
+        "F-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-mutation-harness-platform-target-and-budget-gap",
+      "finding_ids": [
+        "F-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "finding_ids": [
+        "F-08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ci-workflow-trigger-and-platform-contract-mismatch",
+      "finding_ids": [
+        "F-09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

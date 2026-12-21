@@ -42,8 +42,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1822#issuecomment-
 leased_at_utc: '2026-12-21T14:56:11Z'
 heartbeat_at: '2026-12-21T14:56:11Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-21T20:56:11Z'
-lease_expires_at_utc: '2026-12-21T20:56:11Z'
+lease_until: '2026-12-21T15:34:13Z'
+lease_expires_at_utc: '2026-12-21T15:34:13Z'
 max_run_minutes: 90
 depends_on: []
 write_set:
@@ -77,3 +77,7 @@ merge_conditions:
 uy_quyen_merge: false
 land_obligations:
 - Chủ kho duyệt M7 neo H. Giữ hậu kiểm tắt.
+withdrawn_at_utc: '2026-12-21T15:34:13Z'
+withdrawn_by: Dispatcher theo quyết định chủ kho https://github.com/ducthangho/tra-luat/issues/1822#issuecomment-7917402094
+withdrawn_reason: Claude hết quota, không có ứng viên. Hạn cũ 2026-12-21T20:56:11Z. Cấm tiếp tục g1.
+superseded_by: wp1822-r3-g2-agy

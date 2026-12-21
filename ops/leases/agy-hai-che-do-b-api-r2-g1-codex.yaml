@@ -1,0 +1,79 @@
+packet_id: agy-hai-che-do-b-api
+packet_issue: 1808
+revision: 2
+review_class: sensitive
+executor: codex
+model: gpt-6.3-astra
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+windows: required
+full_mutant_audit: true
+depends_on:
+- 1807
+schema_version: 2
+event: executor_lease_granted
+generation: 1
+lease_id: agy-hai-che-do-b-api-r2-g1-codex
+role: executor
+provider: codex
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+branch: agent/wp1808-r2-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+start_from_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+reviewed_sha_required: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1808-r2-spec@b84d606536adaa4dca6f74b1c03f0c5bc38dd28c
+spec_path: ops/specs/agy-hai-che-do-b-api-r2.md
+spec_hash: 4f34c66ce9546bb25aa6e8a9241501b35480e1a0aff662b0c6df2d3bad0ea7a1
+spec_sha256_required: 4f34c66ce9546bb25aa6e8a9241501b35480e1a0aff662b0c6df2d3bad0ea7a1
+spec_blob: ce0e5fec654eebed5b138c68f335df3ee2a834c5
+prompt_path: ops/specs/agy-hai-che-do-b-api-r2.md
+prompt_sha256_required: 4f34c66ce9546bb25aa6e8a9241501b35480e1a0aff662b0c6df2d3bad0ea7a1
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1808#issuecomment-7905428436
+adr0045:
+  owner_instruction: https://github.com/ducthangho/tra-luat/issues/1808#issuecomment-7900738308
+  lease_authorization: https://github.com/ducthangho/tra-luat/issues/1808#issuecomment-7905428436
+  human_readback_required: true
+  exception: 'Codex executor sensitive #1808 R2/g1'
+  spec_sha256: 4f34c66ce9546bb25aa6e8a9241501b35480e1a0aff662b0c6df2d3bad0ea7a1
+adr0041_budget:
+  type: owner_override
+  scope: '#1808 R2/g1'
+  authority: https://github.com/ducthangho/tra-luat/issues/1808#issuecomment-7905428436
+  codex_min_percent: 70
+  agy_max_percent: 30
+  review_budget_separate: true
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1808#issuecomment-7905428436
+leased_at_utc: '2026-12-21T13:05:48Z'
+heartbeat_at: '2026-12-21T13:05:48Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-22T13:05:48Z'
+lease_expires_at_utc: '2026-12-22T13:05:48Z'
+max_lease_hours: 24
+max_run_minutes: 90
+packet_attempt: 1
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_agy_test.py
+- docs/GOI_AGENT_DA_NEN.md
+write_set_hash: 41f6f8565406abb90b92d34b2291f7ba3c6dace59601537d2d5b88cd57dde4bf
+effective_write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_agy_test.py
+- docs/GOI_AGENT_DA_NEN.md
+thay_the_cho: []
+uy_quyen_merge: false
+recorded_by: Dispatcher Codex Cloud
+write_set_hash_rule: SHA-256 JSON compact of sorted NFC casefold paths
+model_note: Model chỉ định cho executor. Ghi nhận mức bằng chứng khi chạy theo ADR-0065.

@@ -1,0 +1,91 @@
+{
+  "version": "1.6.2",
+  "run_id": "14752718eda045de83b10a0af0c20054",
+  "short_id": "14752718",
+  "ten": "agy-1808-ma-1",
+  "lenh": {
+    "chuong_trinh": "python",
+    "so_doi_so": 9,
+    "van_tay": "973bce30348171b6"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-21T14:17:37.158266+00:00",
+  "ket_thuc_utc": "2026-12-21T14:36:37.488158+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 7360,
+  "khoa_danh_tinh": "win:134423366221718976",
+  "workspace": "C:\\tl-win\\wp1808g1\\reviewer",
+  "head": "60a62aa66b1b876013b4f58bdf81580afdd62623",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "a61128139ed7459c205d78cf43a2659ac551acbc7e38a70c40739b319c78ff57",
+  "deadline_utc": "2026-12-21T15:17:35+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "local_process",
+  "execution_surface": "subprocess",
+  "transport": "machine",
+  "transport_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+  "thuc_thi_duong_dan": "C:\\Program Files\\Python312\\python.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [
+    "C:\\Program Files\\Python312\\python.exe",
+    "C:\\Users\\<user>\\AppData\\Local\\Microsoft\\WindowsApps\\python.EXE"
+  ],
+  "agent_da_khai": "khong",
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "b8c018ea93f897f2bb76910d9264f39833ac28c79237460ab86bfce5e4b0b8f7",
+  "snapshot_sau_sha256": "b8c018ea93f897f2bb76910d9264f39833ac28c79237460ab86bfce5e4b0b8f7",
+  "snapshot_so_muc": {
+    "truoc": 21739,
+    "sau": 21739
+  },
+  "tep_doi_tong": 0,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [],
+  "snapshot_ket_qua": "sach",
+  "snapshot_ly_do": null,
+  "checkpoint_sha256": "89feabf0126f31dd252ef2a86e21c8d306b67d19923e679910348807ed765ddb",
+  "prompt_ban_chup": "C:\\tl-win\\wp1808g1\\review1\\14752718\\prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.0,
+  "thoi_luong_giay": 1140.33,
+  "log_bam_luc_utc": "2026-12-21T14:36:37.490157+00:00",
+  "stdout_byte": 33497,
+  "stdout_sha256": "46df9a31139601247d4ef23fbb9e5e7f2a45d4e530240bba9a33bd9993c3bf3a",
+  "stderr_byte": 83,
+  "stderr_sha256": "76de908201db0ccc77d96fcce93e151939db0698a9eea28d5b64ee5a0df917fb"
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "60a62aa66b1b876013b4f58bdf81580afdd62623",
+  "luc": "2026-12-21T14:36:37Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "windows-dot-bien-don-cay-song-sot-do-job-close",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "cli-gia-timeout-race-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "thieu-doi-chung-va-dot-bien-bat-buoc-spec-n3-n6-n10",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "cach-ly-thu-muc-tam-test-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "so-sanh-monotonic-xuyen-tien-trinh-va-redirect-none",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-dot-bien-don-cay-song-sot-do-job-close",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "cli-gia-timeout-race-windows",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-doi-chung-va-dot-bien-bat-buoc-spec-n3-n6-n10",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cach-ly-thu-muc-tam-test-windows",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-sanh-monotonic-xuyen-tien-trinh-va-redirect-none",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

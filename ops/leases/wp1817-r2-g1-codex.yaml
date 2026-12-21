@@ -42,8 +42,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1817#issuecomment-
 leased_at_utc: '2026-12-21T14:05:50Z'
 heartbeat_at: '2026-12-21T14:05:50Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-22T14:05:50Z'
-lease_expires_at_utc: '2026-12-22T14:05:50Z'
+lease_until: '2026-12-21T15:16:17Z'
+lease_expires_at_utc: '2026-12-21T15:16:17Z'
 max_run_minutes: 90
 depends_on: []
 write_set:
@@ -85,3 +85,6 @@ ngoai_le_adr_0045:
   reviewer: google_antigravity
   human_readback_before_land: true
 ngan_sach_ghi_chu: ADR-0069 Q2. Đã review hai revision đặc tả, chưa review mã, chưa gọi Codex review. Không nâng trần.
+withdrawn_at_utc: '2026-12-21T15:13:17Z'
+withdrawn_by: 'Dispatcher Codex #1817 issuecomment-7916782039'
+withdrawn_reason: 'Bảo toàn b310f7c452816b72ee08f36454f4f0dc2da3ccd6 và bằng chứng. Giữ blocked ma/1, tách #1823, không tự cấp quyền mới. Hạn cũ 2026-12-22T14:05:50Z. https://github.com/ducthangho/tra-luat/issues/1817#issuecomment-7916782039'

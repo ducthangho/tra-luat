@@ -443,8 +443,8 @@ biến môi trường của environment.
 - **Key còn sống và còn credit hay không:** `python .claude/dev/launcher.py doctor
   --kiem-song`. Mục `anthropic-api` gửi MỘT lời gọi Messages nhỏ thật (đo 24-11-2026: 26
   token). Chỉ khi trả 2xx mới được nhãn `DUNG_DUOC`. Hết credit hoặc key bị từ chối thì
-  ra `CHUA_XAC_THUC`, kèm cách chữa. `doctor` không có `--kiem-song` thì KHÔNG gọi mạng:
-  có key chỉ là `CO_CREDENTIAL`, không có key là `THIEU`. Thiếu key không bị tính là
+  ra `CHUA_XAC_THUC`, kèm cách chữa. Khi thiếu `--kiem-song`, riêng mục `anthropic-api` không gọi mạng.
+  Có key chỉ là `CO_CREDENTIAL`, không có key là `THIEU`. Thiếu key không bị tính là
   cảnh báo, vì đường này tuỳ chọn.
 
 ## agy: subscription hay API key (`.claude/dev/agy_route.py`, packet #1802)
@@ -484,6 +484,28 @@ python .claude/dev/agy_route.py exec --thu-tu api -- -p "câu hỏi"   # ép m�
   `settings.json`, và container không giữ đăng nhập Google, nên `agy models` trả rc 1 và mọi lượt tự đi `api`.
 - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
 - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
+
+### Đọc kết quả agy trong doctor
+```
+python .claude/dev/launcher.py doctor --json
+python .claude/dev/launcher.py doctor --json --kiem-song
+```
+| Mục | Mặc định | Khi thêm `--kiem-song` |
+|---|---|---|
+| `antigravity` | Chạy `agy models` cho phiên Google sau khi gỡ các biến khoá | Vẫn kiểm tra đăng nhập Google |
+| `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub,api` | Vẫn chỉ đọc cấu hình |
+| `antigravity-api` | `CO_CREDENTIAL` chỉ cho biết có cấu hình | `DUNG_DUOC` khi `models` qua đúng đường API trả mã 0 và stdout có nội dung |
+| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức | Kiểm tra `models` trước rồi mới gọi `/usage` cho nhóm `Gemini Models` |
+
+API ưu tiên `TL_GEMINI_API_KEY` khác trắng. Nếu thiếu, doctor kiểm tra `scripts/tl.py`, `TL_MASTER_KEY`
+và ID tệp từ `TL_AGENT_CREDS_FILEID` hoặc mặc định của kho. Chỉ khi kiểm sống mới dùng
+`agent-creds-exec --gemini` cho đường gián tiếp. Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
+Nếu lệnh API trả mã khác 0, `CO_CREDENTIAL` kèm thông báo kiểm tra thất bại vẫn chỉ nói về cấu hình.
+Phần còn lại thấp nhất bằng hoặc dưới sàn `TL_AGY_SUB_SAN` (mặc định 0) thì hiện `CO_MAT` và
+`het han muc`. Trên sàn thì hiện `DUNG_DUOC`. Khi không đo được, doctor hiện `KHONG_DO_DUOC`,
+dù `agy_route.py exec` vẫn có thể chọn `sub`. Không suy ra hết hạn mức từ lỗi đo.
+Hai mục API và hạn mức chỉ bổ sung thông tin, không thay đổi kết luận hoặc mã thoát kể cả với
+`--doi-kha-dung`. Khi không kiểm sống, hai mục này không gọi mạng, nhưng phép đo đăng nhập vẫn có thể gọi mạng.
 
 ## Các chốt
 

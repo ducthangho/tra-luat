@@ -5006,6 +5006,122 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
     return (tt, f"sub (dang nhap Google) · {mo_ta}")
 
 
+_AGY_BO_SUNG = ("antigravity-api", "agy-han-muc")
+_AGY_KHONG_DO = ("KHONG_DO_DUOC", "khong do duoc trong han hoac cau hinh khong hop le")
+
+
+def _chay_agy_doctor(lenh, env, het_han):
+    """Một hạn cho cả cây. Tệp tạm để không chờ EOF khi cháu còn giữ stdout."""
+    with tempfile.TemporaryFile() as ra:
+        if het_han <= time.monotonic():
+            return None, ""
+        p = subprocess.Popen(lenh, env=env, stdin=subprocess.DEVNULL, stdout=ra,
+                             stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
+        job = _job_windows(p.pid) if os.name == "nt" else None
+        try:
+            rc = p.wait(timeout=max(0, het_han - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            # Hạn dọn riêng. POSIX chưa thu hồi trưởng nhóm nên PID chưa tái sử dụng.
+            if os.name == "nt":
+                _giet_windows(p.pid, job=job)
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(p.pid, signal.SIGKILL)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                p.wait(timeout=3)
+            return None, ""
+        finally:
+            if job is not None:
+                import ctypes
+                ctypes.windll.kernel32.CloseHandle(job)
+        if het_han <= time.monotonic():
+            return None, ""
+        ra.seek(0)
+        return rc, ra.read().decode("utf-8", "replace")
+
+
+def _agy_api(route, agy, mt, ks, het_han):
+    if not isinstance(route.SETTINGS_API, str) or json.loads(route.SETTINGS_API) != {"modelProvider": "gemini"}:
+        return _AGY_KHONG_DO
+    env = route.dung_env(mt, "api")
+    lenh = [agy, "--settings", route.SETTINGS_API, "models"]
+    nguon = 'TL_GEMINI_API_KEY'
+    if 'GEMINI_API_KEY' not in env:
+        tl = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
+        thieu = ("CHUA_XAC_THUC", "thieu cau hinh API")
+        if not tl.is_file() or not mt.get("TL_MASTER_KEY"):
+            return thieu
+        if not mt.get("TL_AGENT_CREDS_FILEID"):
+            with contextlib.redirect_stdout(None), contextlib.redirect_stderr(None):
+                mac_dinh = runpy.run_path(str(tl.with_name("tl_gws.py")))["AGENT_CREDS_FILEID"]
+            if not mac_dinh:
+                return thieu
+        lenh = [sys.executable, str(tl), "agent-creds-exec", "--gemini", "--", *lenh]
+        nguon = "agent-creds-exec --gemini"
+    if not ks:
+        return ("CO_CREDENTIAL", nguon + " · chi du cau hinh, chua kiem song")
+    rc, ra = _chay_agy_doctor(lenh, env, het_han)
+    if rc is None or (rc == 0 and not ra.strip()):
+        return _AGY_KHONG_DO
+    if rc != 0:
+        return ("CO_CREDENTIAL", nguon + " · kiem song khong thanh cong")
+    return ("DUNG_DUOC", nguon + " · API models")
+
+
+# Giữ nguyên các trần riêng của A. Tiến trình cha giới hạn cả chuỗi, kể cả nạp Python.
+_AGY_KIEM_SUB = """
+import json, os, runpy, sys, time
+kiem_sub = runpy.run_path(sys.argv[1])["kiem_sub"]
+if time.monotonic() >= float(sys.argv[3]):
+    sys.exit(1)
+kq = kiem_sub(sys.argv[2], dict(os.environ), None)
+if "ly_do" in kq:
+    print(json.dumps([kq["dung"], kq["nhom"], kq["han_muc"]]))
+"""
+
+
+def _agy_han_muc(route, agy, mt, ks, het_han):
+    if not callable(route.kiem_sub):
+        return _AGY_KHONG_DO
+    if not ks:
+        return ("CO_MAT", "chua do han muc dang nhap Google, them --kiem-song")
+    tran = mt.get("TL_AGY_USAGE_TIMEOUT")
+    if tran and not 0 < float(tran) < float("inf"):
+        return _AGY_KHONG_DO
+    tep = str(Path(__file__).with_name("agy_route.py"))
+    lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy, str(het_han)]
+    rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
+    if rc != 0:
+        return _AGY_KHONG_DO
+    dung, nhom, so = json.loads(ra)
+    if (type(dung) is not bool or nhom != "Gemini Models"
+            or not isinstance(so, str) or not 0 <= float(so) <= 1):
+        return _AGY_KHONG_DO
+    # A quyết định trước khi làm tròn. Chỉ in số đã chuẩn hoá.
+    mo = f"Gemini Models con {float(so):g}"
+    return ("DUNG_DUOC", mo) if dung else ("CO_MAT", "het han muc · " + mo)
+
+
+def _do_agy_bo_sung(mt, ks, het_han, api):
+    if time.monotonic() >= het_han:
+        return _AGY_KHONG_DO
+    try:
+        mt = _env_da_chuan(mt)
+        ds = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
+        if het_han <= time.monotonic():
+            return _AGY_KHONG_DO
+        if not ds:
+            return ("THIEU", "chua cai agy CLI")
+        route = _nap_agy_route()
+        if route is None or time.monotonic() >= het_han:
+            return _AGY_KHONG_DO
+        do = _agy_api if api else _agy_han_muc
+        kq = do(route, ds[0][1], mt, ks, het_han)
+        return kq if time.monotonic() < het_han else _AGY_KHONG_DO
+    except (Exception, SystemExit):
+        return _AGY_KHONG_DO
+
+
 def _do_agy_sub(mt, cung_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
 
@@ -5981,6 +6097,10 @@ KHA_NANG = [
      "vi_sao": "duong api cua `tl llm-khai-niem` (script goi Claude bang API key, khong phai Claude Code)",
      "khac_phuc": "them TL_ANTHROPIC_API_KEY vao bien moi truong cua environment (KHONG dung Network "
                   "secrets), mo phien moi; het credit: Claude Console > Billing"},
+    {"ten": "antigravity-api", "do": lambda ws, ks, han: _do_agy_bo_sung(_MOI_TRUONG_DA_DOC, ks, han, True),
+     "vi_sao": "API Gemini", "khac_phuc": "kiem tra cau hinh API Gemini"},
+    {"ten": "agy-han-muc", "do": lambda ws, ks, han: _do_agy_bo_sung(_MOI_TRUONG_DA_DOC, ks, han, False),
+     "vi_sao": "han muc dang nhap Google", "khac_phuc": "kiem tra han muc Gemini Models"},
 ]
 
 
@@ -6257,11 +6377,15 @@ def lenh_doctor(a) -> int:
             kha_nang.append({"ten": k["ten"], "trang_thai": "KHONG_DO_DUOC",
                              "chi_tiet": "doctor het ngan sach truoc khi do toi day",
                              "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", "")})
-            chua_chung_minh.append(k["ten"])
+            if k["ten"] not in _AGY_BO_SUNG:
+                chua_chung_minh.append(k["ten"])
             continue
         kiem_song_dat = False
         try:
-            kq = k["do"](ws, getattr(a, "kiem_song", False))
+            if k["ten"] in _AGY_BO_SUNG:
+                kq = k["do"](ws, getattr(a, "kiem_song", False), het_han)
+            else:
+                kq = k["do"](ws, getattr(a, "kiem_song", False))
             tt, mo_ta = kq[0], kq[1]
             # Chỉ True THẬT mới tính — giá trị truthy khác (chuỗi, số) không được nâng nhãn.
             kiem_song_dat = len(kq) > 2 and kq[2] is True
@@ -6270,6 +6394,8 @@ def lenh_doctor(a) -> int:
         kha_nang.append({"ten": k["ten"], "trang_thai": tt, "chi_tiet": mo_ta,
                          "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", ""),
                          "kiem_song_dat": kiem_song_dat})
+        if k["ten"] in _AGY_BO_SUNG:
+            continue
         if k["ten"] == "hook-da-chay" and tt == "DA_CHAY":
             pass
         elif tt in ("CHUA_XAC_THUC", "CAN_CHUAN_BI"):
@@ -6440,11 +6566,15 @@ def lenh_doctor(a) -> int:
         # Một gợi ý sai còn tệ hơn không gợi ý: nó làm người đọc chạy nhầm rồi tin là
         # đã thử.
         for k in kha_nang:
+            if k["ten"] in _AGY_BO_SUNG:  # khac phuc
+                continue
             if k["trang_thai"] in ("CHUA_XAC_THUC", "CAN_CHUAN_BI") and k["khac_phuc"]:
                 _in_an_toan(f"  CHUA DUNG DUOC {k['ten']:<11} -> {k['khac_phuc']}")
         # SAP_HET_HAN vẫn DÙNG ĐƯỢC nên KHÔNG vào mục trên và KHÔNG đổi mã thoát — nhưng
         # để nó lẫn giữa danh sách thì cảnh báo sớm thành vô dụng. In riêng, kèm cách chữa.
         for k in kha_nang:
+            if k["ten"] in _AGY_BO_SUNG:  # canh bao
+                continue
             if k["trang_thai"] == "SAP_HET_HAN":
                 _in_an_toan(f"  CANH BAO SOM   {k['ten']:<11} -> {k['khac_phuc']}")
                 _in_an_toan(f"                 {k['chi_tiet']}")

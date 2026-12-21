@@ -1,0 +1,205 @@
+# VERDICT REVIEW MÃ ĐỘC LẬP — `wp1817` (`r2/g1`, `ma/1`)
+
+## 1. Siêu dữ liệu, định danh và giới hạn kiểm chứng
+
+- **Packet / revision / generation / lượt:** `wp1817` · `revision: 2` · `generation: 1` · `loai: ma` · `luot: 1`
+- **Base SHA (`B`):** `30866b0807c382ffc6df4141e51f3938b1680bb0`
+- **Exact `reviewed_sha` (`T`):** `b310f7c452816b72ee08f36454f4f0dc2da3ccd6`
+- **Tree SHA (đọc từ `identity.txt` trong gói đầu vào):** `934b150fa639bbc58c01479f9895f10c365c96c6`
+- **Phạm vi thay đổi khai báo:** 1 tệp trong `effective_write_set`: [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py) (`+208 / -7` theo `identity.txt` và `diff.txt` trong [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L4066-L4336))
+- **Danh tính reviewer:**
+  - `provider`: `google_antigravity`
+  - `model_family`: `gemini`
+  - `model`: `KHONG_DO_DUOC` (không đo được serving model bằng máy trong phiên chỉ đọc không chạy shell)
+  - `execution_surface`: `antigravity`
+  - `transport`: `machine/local`
+  - `independent_from_executor_session`: phiên độc lập với Executor (`codex` / `openai`, theo [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L139-L212)).
+- **Nguồn đã đọc trực tiếp (chỉ dùng trình đọc tệp tích hợp):** [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md), [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py), [.claude/dev/launcher_test_runner.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test_runner.py), [.claude/dev/packet_loop.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/packet_loop.py), [docs/PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/wp1817ma1/R/docs/PROTOCOL_DA_PHIEN.md), [docs/THE_VONG_VA_REVIEW.md](file:///F:/tl-win/wp1817ma1/R/docs/THE_VONG_VA_REVIEW.md), [docs/adr/0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/wp1817ma1/R/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), [CONTEXT.md](file:///F:/tl-win/wp1817ma1/R/CONTEXT.md), [CLAUDE.md](file:///F:/tl-win/wp1817ma1/R/CLAUDE.md), [ops/KE_HOACH_THI_CONG_ANTIGRAVITY.md](file:///F:/tl-win/wp1817ma1/R/ops/KE_HOACH_THI_CONG_ANTIGRAVITY.md), [ops/KE_HOACH_THI_CONG_DA_PROVIDER.md](file:///F:/tl-win/wp1817ma1/R/ops/KE_HOACH_THI_CONG_DA_PROVIDER.md), [ops/NO_KY_THUAT.md](file:///F:/tl-win/wp1817ma1/R/ops/NO_KY_THUAT.md).
+- **Giới hạn kiểm chứng (khai thẳng, không suy diễn):**
+  - Phiên này **chỉ kiểm tĩnh trên mã nguồn và tài liệu**; không chạy shell, không chạy bất kỳ phép thử/đột biến nào, không gọi mạng, không đọc bí mật, không sửa tệp.
+  - **Không** lấy `fast.log`, `focused.log`, `Bcompare.jsonl`, `Tcompare.jsonl`, `identity.txt` hay `inventory.json` trong [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md) làm bằng chứng thực thi thay cho kiểm chứng độc lập; mọi OID, SHA-256 của `inventory.json` (`ac99ca6d...`) và số dòng diff trong `identity.txt` chưa được tính lại bằng `git`/shell trong phiên này.
+  - **Không kết luận M3**, **không kết luận CI**, **không nhận đã chạy test**.
+
+---
+
+## 2. Phân loại Windows M3 (ADR-0060 M3) và tuân thủ ADR-0068 / ADR-0069 / PROTOCOL §8
+
+- **Phân loại Windows theo đúng thứ tự ADR-0060 M3:**
+  1. Bước 1 (spec/lease/chủ kho miễn rõ): **Không khớp** — cả đặc tả (`windows: required`) và lease (`windows: required`) đều yêu cầu Windows.
+  2. Bước 2 (diff chạm `.claude/dev/**`, `subprocess`, `os.name`, hoặc spec/lease đặt `windows: required`): **KHỚP** → phân loại **`required`** (dừng tại bước 2).
+  3. Bước 3–4: không xét vì đã khớp bước 2.
+  4. **Trạng thái M3 và CI:** `CHUA_DO_DUOC` trong phiên chỉ đọc này; không kết luận đạt/không đạt.
+- **ADR-0068 (bảo toàn bất biến protocol):** Diff chỉ nằm trong [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py), không chạm `docs/PROTOCOL_DA_PHIEN.md` hay văn bản doctrine trong skill/adapter (`K01`–`K07` không bị tác động bởi diff).
+- **ADR-0069 (`verdict_lop.v1`, Q2/Q5) và PROTOCOL §8:** Review độc lập khác họ (`openai` → `gemini`), có `doi_chieu` rỗng ở lượt 1, finding ID `F-01` trở đi, `class_slug` kebab-case ổn định, bảng lớp `bang_lop` tách riêng số **lớp** và số **thực thể (finding)**, và hướng xử lý 4 phần theo §7.
+
+---
+
+## 3. Đánh giá độc lập theo tiêu chí A1–A5 và phạm vi ngoài tập ca đã chọn
+
+### A1 · Kênh runner ([cham_lap_ca](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20435-L20472))
+- **Phần đạt trên mã thực:**
+  - `tempfile.mkdtemp` nằm ngoài khối `try:`, lỗi dựng thư mục tạm không phát `M3_DIAG`.
+  - Khi `subprocess.run` ném ngoại lệ, `p is None` → đi qua `_m3_loi_goi("runner", e)` phân biệt đúng 4 nhãn `runner/{timeout,os_error,subprocess_error,value_error}`; giữ nguyên trả về `("loi", f"{ten_ca}({mo_ta_loi(e)})")`.
+  - Khi `subprocess.run` đã trả về (`p is not None`), `reason` khởi tạo `"read_error"` bao cả `kenh.is_file()` và `kenh.read_text(encoding="utf-8")` (nên cả `OSError` lẫn `UnicodeDecodeError` đều phát `channel/read_error`), sau đó đổi `"json_error"` trước `json.loads(raw)` (`JSONDecodeError`/`ValueError` → `channel/json_error`).
+  - Thứ tự kiểm sau JSON đúng A1: `!exists` → `channel/missing`; `not isinstance(kq, dict)` → `channel/root_type`; `nonce` sai/thiếu → `channel/nonce`; `ten` sai/thiếu → `channel/name`; `loai` không thuộc `("qua", "bo_qua", "giet", "loi")` → `channel/kind`. Chỉ phát đúng 1 dòng trên mỗi lượt lỗi, dùng `p.returncode` và `p.stderr`.
+  - 4 loại hợp lệ (`qua`, `bo_qua`, `giet`, `loi`) với cả `rc=0` và `rc!=0` không phát `M3_DIAG` và giữ nguyên hành vi trả về của `B`. Mất kênh không biến thành `giet`.
+- **Điểm hở kiểm thử (gộp vào `F-03`):** Trong `@ca` [r1817_kenh_giu_cach_cham](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8204-L8240), `read_error` chỉ thử `UnicodeDecodeError` (`b"\xff"`), chưa thử `OSError` khi `is_file()`/`read_text()` lỗi; với 6/7 lỗi kênh (`root_type`, `nonce`, `name`, `kind`, `read_error`, `json_error`) chỉ khẳng định `got[0] == "loi"` mà không khóa chuỗi chi tiết `got[1]`, và không thử `loai="loi"` có `chi_tiet` khác rỗng.
+
+### A2 · Venv và pip ([_r345_lenh](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8348-L8356), [_r345_venv](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8359-L8373))
+- **Phần đạt trên mã thực:**
+  - Phủ đủ bảng trạng thái A2: ngoại lệ `venv/X` (ném lại, không kiểm python, không gọi pip); `venv` rc≠0 + `python/missing` (2 dòng, trả `None`); `venv` rc≠0 + có python + pip rc=0 (1 dòng `venv/nonzero`, trả `py`); `venv` rc≠0 + có python + pip rc≠0 hoặc ngoại lệ `pip/X` (2 dòng đúng thứ tự); `py.exists()` ném `OSError`/`ValueError` → `python/check_error` rồi ném lại không gọi pip; đường sạch 0 dòng.
+  - Mọi bên gọi (`r345_*` x4, `r347_*` x2, `r348_*` x2 tại dòng `8439`–`8835`) đều đi qua `_r345_venv` và giữ nguyên nhãn `"KHONG DO DUOC: khong dung duoc venv/pip (co the khong co mang)"`.
+- **Lệch điều kiện nhỏ (`F-04`, P3):** [_r345_lenh](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8354) kiểm `if p.returncode:` còn [_r345_venv](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8371) kiểm `.returncode != 0`. Nếu đối tượng kết quả giả/bất thường có `returncode=None`, `_r345_lenh` không phát `pip/nonzero` trong khi `_r345_venv` trả `None`.
+
+### A3 · Giới hạn dữ liệu và lỗi của chẩn đoán ([_m3_diag](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8320-L8335), [_m3_loi_goi](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8338-L8345))
+- **Phần đạt trên mã thực:**
+  - Khóa đóng 5 khóa (`phase`, `reason`, `rc`, `stderr_len`, `hint`), `json.dumps(..., ensure_ascii=True)`, tiền tố `"M3_DIAG "` + `"\n"`. Với từ vựng hữu hạn của A1–A2, độ dài tối đa thực tế ~130 byte ASCII (`<= 255` byte LF, chừa chỗ CRLF `<= 256` byte).
+  - Kiểm `type(rc) is not int or not -2**31 <= rc < 2**32` → loại cả `bool` lẫn ngoài miền thành `null`.
+  - Kiểm `type(stderr) not in (str, bytes)` → dữ liệu kiểu khác tính như vắng (`stderr_len=null, hint="none"`). Chỉ dò đúng 2 chuỗi ASCII phân biệt hoa thường `"MemoryError"` / `"WinError 1455"` (hoặc `bytes` tương ứng) trong `stderr` đã capture; không đọc `stdout`, `str(exc)` hay `winerror`/`errno`.
+  - `except Exception: pass` bảo vệ luồng ghi hỏng mà không nuốt `KeyboardInterrupt`/`SystemExit`.
+- **Điểm hở kiểm thử (`F-03`, P2):**
+  - A3 đòi *"Thử chuỗi đánh dấu giả ở đầu, giữa, cuối, dữ liệu nhiều dòng, byte không giải mã được, Unicode và thông điệp dài."* Tại [r1817_kenh_giu_cach_cham](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8207), `err = "CANARY\nMemoryError: " + "x" * 4096 + "CANARY"` chỉ đặt `CANARY` ở **đầu và cuối**, thiếu vị trí **giữa**; chưa đặt `CANARY` trong mẫu `bytes` không giải mã được và mẫu Unicode ở [r1817_runner_va_mien_du_lieu](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8256-L8263); `bool` chỉ thử `True` (chưa thử `False`).
+  - Luồng `sys.stderr.write` hỏng ở `cham_lap_ca` mới thử trên nhánh trả về `channel/missing` ([dòng 8238–8240](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8238-L8240)), chưa thử trên nhánh ngoại lệ (`runner/*`, `channel/read_error`, `channel/json_error`).
+
+### A4 · Kiểm thử đối kháng và tương thích thay neo ([DOT_BIEN_HARNESS](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L19902-L20096))
+- **3 ca mới `@ca`:** `r1817_kenh_giu_cach_cham`, `r1817_runner_va_mien_du_lieu`, `r1817_venv_va_pip_tung_pha` đều đặt tên `r1817_*` và đăng ký `@ca` ngay dòng trên (khớp mẫu `^def [tr]\d+_` của `t116`), toàn bộ dùng `bang(...)` (không có `assert` trần hay `raise AssertionError` theo `r1122_khong_assert_tran_trong_ca`), hàm tách biệt có `__code__` riêng (hợp lệ với `kiem_registry(CA)`).
+- **5 đột biến mới trong `DOT_BIEN_HARNESS` ([dòng 19903–19912](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L19903-L19912)):** phủ đủ 5 lớp tối thiểu A4 (`r1817_mat_chan_doan_kenh`, `r1817_mat_kenh_thanh_giet`, `r1817_gop_pha`, `r1817_lo_stderr`, `r1817_bo_memory`); mỗi neo khớp duy nhất một chỗ ngoài bảng `DOT_BIEN_HARNESS` và kích hoạt `bang(...)` → `TinHieuChotCa` trên ca đích (xác minh tĩnh trên nguồn; chưa chạy thực thi).
+- **Tương thích thay neo cũ:**
+  - `wp1079_lap_ca_tin_stdout` ([dòng 20016–20021](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20016-L20021)): đổi neo tối thiểu từ `kq = json.loads(kenh.read_text(encoding="utf-8")) if kenh.is_file() else {}` sang `kq = json.loads(raw) if exists else {}`; giữ nguyên ID, 2 ca đích (`r1079_cham_lap_ca_doi_dung_TinHieuChotCa`, `r1079_harness_duoi_stdout_gia_khong_cap_tin_dung`), ngữ nghĩa và độ mạnh.
+  - `wp1079_lap_ca_bo_kiem_nonce` ([dòng 20013](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20013)), `wp1117_lap_ca_bo_kiem_kieu_record` ([dòng 20089](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20089)), `wp1117_bo_kiem_loai` ([dòng 20093](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20093)): neo giữ nguyên và vẫn khớp duy nhất trong `cham_lap_ca`.
+
+### Kiểm tra ngoài tập ca đã chọn
+- **Tương thích các chốt tĩnh/AST sẵn có:** `t116` (đăng ký `@ca`), `t117` (`DOT_BIEN` trên `launcher.py`, không đổi), `r1122_khong_assert_tran_trong_ca` (không có `assert` trần), `r1122_con_python_giai_ma_utf8` (`_r345_lenh` chạy chế độ bytes không bật `text=True`, `cham_lap_ca` giữ `encoding="utf-8", errors="replace"`).
+- **Tác dụng phụ cần lưu ý ở stderr khi chạy suite thường (không phải lỗi code, do thiết kế A1/A3):** Các ca cũ gọi `cham_lap_ca` với đầu vào cố ý hỏng mà không chặn `sys.stderr` (`r1122_reporter_giu_loai_va_cat_dung_thong_diep`, `r1079_cham_lap_ca_doi_dung_TinHieuChotCa`, `r1079_harness_duoi_stdout_gia_khong_cap_tin_dung`, `r1117_khoi_tao_module_gia_kenh_roi_thoat_la_loi`) sẽ phát tối thiểu 8 dòng `M3_DIAG` hợp lệ ra `stderr` trong một lượt chạy suite hoàn toàn xanh. Khi đọc log M3, **không được** đếm sự có mặt của `M3_DIAG` làm lỗi nếu không đối chiếu với `--nhat-ky` / danh sách ca đỏ.
+
+---
+
+## 4. Đối chiếu mã thực với `inventory.json`, phân nhóm nền tảng, ca chưa đủ căn cứ và điều kiện xét K6 (A5)
+
+### 4.1. Sai sót của `inventory.json` khi so trực tiếp với [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py) (`F-02`)
+
+1. **Bỏ sót nhánh skip `os.symlink`:**
+   - `r1335_symlink_doi_dich_giua_bam_va_phong` (`B:16090` / [T:16264–16275](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L16264-L16275)): `inventory.json` ghi `guards: [], partial: []`, bỏ sót `except (OSError, NotImplementedError): return "BO QUA r1335_symlink: ..."`. Trên Windows thiếu Developer Mode / `SeCreateSymbolicLinkPrivilege`, ca này trả chuỗi → `BO QUA`. Theo A5 (*"Không loại ca chỉ vì ... cấu hình, quyền"*), ca này **bắt buộc giữ trong tập Windows**, không được miễn.
+   - `r1252_doi_to_tien_thu_muc_luot` (`B:15656` / [T:15830–15862](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15830-L15862)): `inventory.json` chỉ ghi nhánh `partial` dòng `15688` (A10), **bỏ sót hoàn toàn** nhánh skip đầu tiên tại [T:15836–15839](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15836-L15839) (`except OSError: return "bo qua: nen khong tao duoc symlink"`).
+2. **Phân loại mâu thuẫn nhóm `partial` vs hành vi thật của `chay_bo_ca`:**
+   - Trong [chay_bo_ca](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20490-L20493), **bất kỳ** hàm `@ca` nào trả về `str` đều bị ghi `BO QUA` (`bo_qua += 1`), không bao giờ được tính là `qua` (`passed`).
+   - `r927_lenh_run_ghi_effort_va_sandbox_vao_run_json` (`B:15151` / [T:15325–15345](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15325-L15345)) và `r1252_doi_to_tien_thu_muc_luot` ([T:15830–15862](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15830-L15862)) đều bị đặt `guards: []` + `partial: [...]` trong `inventory.json`, dù trên Windows cả hai **tất định trả `str` → `BO QUA`** (không thể đạt `ket_qua=passed` ở K6). Trái lại, `r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that` ([T:15271–15284](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15271-L15284)) và `r1252_status_va_chu_ky_byte_la` ([T:15803–15817](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15803-L15817)) có cùng cấu trúc "chạy một nửa rồi `return <str>`" nhưng lại được xếp vào `guards`.
+   - Riêng `r1252_doi_to_tien_thu_muc_luot` còn có hai đường skip trên Windows: nếu thiếu quyền symlink thì skip ở [T:15839](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15839) (lý do **quyền** — A5 cấm miễn); chỉ khi tạo được symlink thì mới chạy được tới nhánh khóa đổi tên thư mục A10 ở [T:15862](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15862).
+3. **Bỏ sót các nhánh skip theo công cụ/môi trường (không phải ngoại lệ nền tảng, nhưng là điều kiện chạy K6):**
+   - `t155_m3_hook_cuc_bo_ghi_dau_vet_truoc_cong_remote` ([B/T:6548–6555](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L6548-L6555)): `if not bash: return "bo qua vi khong co bash"`.
+   - `r1336_bang_m5_hai_validator_cung_ket_qua` ([B/T:8084](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8084)) và `r1336_oracle_stdlib_khop_ngu_nghia_validator_that` ([B/T:8126](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8126)): qua `_r1336_so_bang` trả `"BO QUA nua jsonschema (chua cai); nua stdlib da do"` nếu thiếu `jsonschema`.
+   - 8 ca gọi `_r345_venv` (`r345_*` x4, `r347_*` x2, `r348_*` x2): trả `"KHONG DO DUOC: khong dung duoc venv/pip..."` nếu `py is None` (và skip bản sao rời nếu vắng `.git`).
+
+### 4.2. Phân nhóm 109 ca có `guards` trong `inventory.json` (+ 2 ca `partial`) theo tiêu chuẩn A5
+
+| Nhóm | Số ca | Điều kiện nền tảng thực tế | Đánh giá căn cứ theo A5 (*"hợp đồng của ca chỉ thực hiện được ngoài Windows"*) |
+|---|---:|---|---|
+| **Nhóm 1 — Đặc thù hạt nhân Linux** | 17 `guards` (+1 `partial`: `r927_lenh_run_*`) | `platform.system() != 'Linux'`: `/proc`, `prctl(PR_SET_CHILD_SUBREAPER)`, `comm`, `getcwd > PATH_MAX`, `ETXTBSY`/glibc (`t156`–`t161`, `r743`, `r927_lay_mau_*`, `r927_canh_cha_*`, `r927_cmdline_tho_*`, `r1105_cha_zombie_*`, `r1105_chuyen_cha_*`, `r1105_tha_doc_lai_*`, `r1105_tien_trinh_that_*`, `r1077_cwd_dai_*`, `r1077_PATH_hop_dong_glibc`) | **Có căn cứ nền tảng rõ** (vẫn cần bằng chứng dương trên Linux và đối chiếu B/T). Lưu ý `r927_cmdline_tho_*` và `r927_lenh_run_*` chạy phần thuần trước khi trả `str` skip. |
+| **Nhóm 2 — API/ngữ nghĩa thuần POSIX** | 20 `guards` (+1 `partial` nhánh A10 của `r1252_doi_to_tien_*`) | 12 ca syscall/tín hiệu POSIX (`t51`, `t63`, `t66`, `t67`, `r484_g6_trust_posix_backslash_*`, `r886_n1_bo_qua_tep_khong_thuc_thi`, `r1252_ghi_qua_dir_fd`, `r1252_status_va_chu_ky_byte_la`, `r1252_mo_thu_muc_luot_dung_mot_lan`, `r1252_bam_tep_khong_theo_lien_ket`, `r1335_giu_argv0_goc_khi_ghim_tep`, `r1335_F4_ung_vien_exec_hong_sang_ung_vien_ke`) + 8 ca `r1077_*` thử retry `/bin/sh` cho `ENOEXEC`/không shebang | **Có căn cứ nền tảng rõ** (cần bằng chứng dương trên Linux/POSIX và đối chiếu B/T; `r1252_doi_to_tien_*` chỉ có căn cứ ở nhánh A10 nếu máy Windows có quyền tạo symlink). |
+| **Nhóm 3 — Harness shell POSIX (`session-start.sh`, `cai_cong_cu.sh`)** | 58 `guards` | `LA_WINDOWS` hoặc `os.name == 'nt'` (`BO QUA shell POSIX`): `r351_*` (2), `r484_g2/g7/g8_hook_*` (3), `r1079_n13_*` (1), `r802_cai_rg_windows_*`/`r802_hook_*` (3), `r1474_*` (17), `r831_*`/`r1078_*` (6), `r858_*` (5), `r886_n3_*` (1), `r1404_*`/`r1479_*` (9), `r868_*` (7), `r1045_*` (4) | **HỖN HỢP / CHƯA ĐỦ CĂN CỨ CHO NHÁNH DÙNG CHUNG & WINDOWS:** Phần `apt-get`/`brew`/Linux-macOS (`r1404_*`, `r1479_*`, `r831_*` linux/macos, `r858_*` linux/macos, `r802_hook_linux_*`) có hợp đồng ngoài Windows; **nhưng** các ca thử chính công thức/hành vi Windows (`r802_cai_rg_windows_chon_ban_chay_duoc`, `r802_hook_windows_khong_cai_in_dung_lenh`, `r858_cai_windows_chon_ban_chay_duoc`) và các ca thử `session-start.sh`/`cai_cong_cu.sh` chạy được qua Git Bash trên Windows (đã có tiền lệ `r1547_*`, `r1674_*`, `t155_*` trong cùng tệp) skip **vì fixture dùng shim `#!/bin/sh`, `chmod 0o755`, `os.killpg`**, không phải vì hợp đồng sản phẩm chỉ tồn tại ngoài Windows. |
+| **Nhóm 4 — Hợp đồng đa nền / Windows nhưng skip chỉ vì thiếu fixture Windows** | 14 `guards` | Xem danh sách đầy đủ bên dưới | **KHÔNG ĐỦ CĂN CỨ THEO A5** — mâu thuẫn trực tiếp quy tắc *"hợp đồng của ca chỉ thực hiện được ngoài Windows... Khi không chắc chắn, giữ bắt buộc và chặn nếu không qua"*. |
+
+**Danh sách đích danh 14 ca Nhóm 4 chưa đủ căn cứ miễn theo A5 (cùng các ca hợp đồng Windows/đa nền thuộc Nhóm 3):**
+1. `t03_git_gia_thoat_0_im_lang_van_bi_chan` (`B/T:368`: `"bo qua tren Windows (can shim .cmd)"`)
+2. `t28_qua_han_giet_ca_CON_CHAU` (`B/T:654`: `"bo qua tren Windows (can kiem bang cay tien trinh that)"`)
+3. `t33_stop_giet_that` (`B/T:752`: `"bo qua tren Windows"`)
+4. `t50_stop_roi_runner_KHONG_duoc_de_len_so` (`B/T:1026`: `"bo qua tren Windows (can kiem rieng)"`)
+5. `t55_doctor_nhan_python_khong_can_ten_python3` (`B/T:1144`: `"bo qua tren Windows (can shim khong duoi .exe)"` — docstring nêu đích danh hành vi Windows!)
+6. `t60_doctor_KHONG_tin_which_khi_cong_cu_khong_chay_duoc` (`B/T:1258`: `"bo qua tren Windows (can .exe rong)"`)
+7. `t76_wrapper_thoat_khong_duoc_xoa_prompt_cua_chau` (`B/T:1763`: `"ca nhom tien trinh POSIX; Windows can fixture that rieng"`)
+8. `t72_bi_ngat_KHONG_duoc_ghi_thanh_xong` (`B/T:1822`: `"SIGINT tren Windows khong cung ngu nghia; can ca rieng"`)
+9. `t108_hook_phai_probe_CHAY_DUOC_khong_chi_CO_MAT` (`B/T:3295`: `"bo qua tren Windows (can shim .cmd cho fixture)"` — docstring nêu đích danh `rg.exe` WindowsApps!)
+10. `t125_bridge_bo_bash_hong_dau_PATH_va_truyen_rc_hook_ve_nguyen_ven` (`B/T:4709`: `"bo qua tren Windows (can fake bash .exe chay duoc...)"` — bridge vốn sinh ra cho sự cố Windows!)
+11. `t126_bridge_hook_vuot_han_phai_rc124_khong_phai_treo_hay_0` (`B/T:4746`: như `t125`)
+12. `r925_chau_giu_ong_stderr_thi_khong_treo_va_KHONG_DO_DUOC` (`B/T:7821`: `"bo qua tren Windows (chau thua ke handle stderr can fixture rieng...)"`)
+13. `r484_g7_bridge_codex_co_mat_nhung_hong_van_hoan` (`B:9860` / `T:10034`: `"BO QUA shim POSIX"`)
+14. `r484_g7_auth_doi_truoc_khi_thay_thi_giu_ban_moi` (`B:10084` / `T:10258`: `"đo trên POSIX; nhánh Windows dùng cùng phép đọc lại trước os.replace"`)
+- Kèm các ca Nhóm 3 kiểm hợp đồng Windows/dùng chung qua `session-start.sh`/`cai_cong_cu.sh`: nổi bật nhất là `r802_cai_rg_windows_chon_ban_chay_duoc`, `r802_hook_windows_khong_cai_in_dung_lenh`, `r858_cai_windows_chon_ban_chay_duoc`, cùng `r351_*`, `r484_g2/g7/g8_hook_*`, `r1079_n13_*`, `r1474_*`, `r868_*`, `r1045_*`, `r886_n3_*`.
+
+### 4.3. Điều kiện cần để xét K6 (chưa được mở K6 khi chưa thỏa đủ)
+
+1. **Giải tỏa bế tắc đặc tả A5 bằng E3 / revision `r3` (hoặc quyết định thẩm quyền của chủ kho):** A5 hiện vừa cấm sửa chính sách skip cũ (`ngoai_pham_vi`), vừa chỉ cho miễn các ca có *"hợp đồng chỉ thực hiện được ngoài Windows"*, vừa đòi K6 có `ket_qua=passed` cho **mọi ID** trong tập bắt buộc Windows. Do Nhóm 4 (+ phần Windows/dùng chung Nhóm 3 + `r927_lenh_run_*` + `r1252_doi_to_tien_*`) trả `str` (`BO QUA`) tất định trên Windows, hiện **không tồn tại** tập bắt buộc hợp lệ nào đồng thời thỏa câu chữ A5 và có thể đạt K6. Đúng như A5 ghi: *"Nếu tập này mâu thuẫn với quy tắc có thẩm quyền hoặc không lập được danh sách hợp lệ, dừng ở E2 hoặc E3 trước thi công, không miễn."*
+2. **Đóng băng danh sách ngoại lệ đã đối soát lại trước đo** (khắc phục đủ các mục bỏ sót/lệch loại của `F-02`), được chủ kho/reviewer xác nhận trước khi chạy cặp B→T và trước push.
+3. **Bằng chứng dương trên Linux/Ubuntu** trên cùng `B` và `T` cho mọi ID được miễn trên Windows, chứng minh từng ca đó chạy và `passed` thật trên nền thích hợp.
+4. **Điều kiện môi trường trên `DESKTOP-T9R33P2` trước khi đo M3/K6:**
+   - Đủ tài nguyên theo A5 (ổ C trống ≥ 5 GiB, bộ nhớ cấp phát khả dụng ≥ 4 GiB liên tục 5 phút, tải/khóa/nhịp tim theo ADR-0057–0059, không AI trong phép đo).
+   - Có quyền tạo symlink (Developer Mode hoặc `SeCreateSymbolicLinkPrivilege`) để `r1335_symlink_doi_dich_giua_bam_va_phong` **pass** (không skip vì quyền) và `r1252_doi_to_tien_thu_muc_luot` không dừng ở nhánh skip quyền dòng `15839`.
+   - Có Git Bash + `cygpath` (cho `t155_*`, `r1547_*`, `r1674_*`), `PyYAML` (cho `r1547_*`, `r1674_*`), `jsonschema` (cho `r1336_*`), và đường `venv` + `pip` (`pypdf==3.17.4`) hoạt động (cho 8 ca `r345_*`/`r347_*`/`r348_*`).
+5. **Đối chiếu hai chiều cặp B và T trên đúng SHA:** mọi `@ca` (kể cả 3 ca `r1817_*` mới) đều xuất hiện đúng 1 lần trong nhật ký đầy đủ (gồm cả skip), không thiếu/trùng ID, không skip mới hay đỏ mới; mọi ID ngoài danh sách ngoại lệ đã chốt đều `passed` trên `T` (và từng ID miễn skip đúng cùng lý do nền tảng ở cả `B` và `T`).
+
+---
+
+## 5. Đối chiếu lượt trước (`doi_chieu`)
+
+`doi_chieu`: **rỗng (`[]`)** — đây là lượt review mã đầu tiên (`ma/1`).
+
+---
+
+## 6. Danh sách Findings
+
+### `F-01` · `P1` · `a5-windows-exemption-contract-conflict`
+- **Vị trí:** [wp1817-input.md (wp1817-r2.md A5 & ngoai_pham_vi)](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L56-L125); đối chiếu mã thực tại [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L368) (`t03`), [L654](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L654) (`t28`), [L752](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L752) (`t33`), [L1026](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L1026) (`t50`), [L1144](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L1144) (`t55`), [L1258](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L1258) (`t60`), [L1763](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L1763) (`t76`), [L1822](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L1822) (`t72`), [L3295](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L3295) (`t108`), [L4709](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L4709) (`t125`), [L4746](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L4746) (`t126`), [L7821](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L7821) (`r925_chau_*`), [L10034](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L10034) (`r484_g7_bridge_codex_*`), [L10258](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L10258) (`r484_g7_auth_doi_*`), cùng các ca Nhóm 3 thử hợp đồng Windows/dùng chung qua `session-start.sh`/`cai_cong_cu.sh`.
+- **Phản chứng:**
+  - `ngoai_pham_vi` cấm sửa chính sách skip cũ; A5 chỉ cho miễn khi *"hợp đồng của ca chỉ thực hiện được ngoài Windows"* và bắt buộc *"Khi không chắc chắn, giữ bắt buộc và chặn nếu không qua"*.
+  - 14 ca Nhóm 4 (như `t55` kiểm `python`/`py` trên Windows, `t108` kiểm `rg.exe` WindowsApps, `t125`/`t126` kiểm `session_start.py` bridge vốn làm cho Windows, `r484_g7_auth_doi_*` tự ghi *"nhánh Windows dùng cùng phép đọc lại trước os.replace"*) cùng nhóm `r802_cai_rg_windows_*` / `r802_hook_windows_*` / `r858_cai_windows_*` skip trên Windows **chỉ do thiếu fixture/shim Windows**, không phải vì hợp đồng sản phẩm bất khả trên Windows.
+  - Nếu giữ chúng trong tập bắt buộc Windows mà không sửa chính sách skip cũ, mọi ca này tất định trả `str` → `BO QUA` ở [chay_bo_ca](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20490-L20493), khiến K6 (`ket_qua=passed` cho từng ID) **bất khả đạt**. Theo PROTOCOL §3.2 và chính điều khoản dừng E2/E3 trong A5, đây là mâu thuẫn ở tầng đặc tả cần quyết định chủ kho / revision mới (`blocked`).
+- **Hướng xử lý (4 phần theo §7):**
+  - *Vá ở đâu:* Đặc tả `ops/specs/wp1817-r3.md` (revision mới qua E3, do chủ kho duyệt) và danh sách ngoại lệ trước đo đóng băng kèm spec.
+  - *Vá thế nào:* Chọn rõ một trong hai phương án chính sách: (a) sửa tiêu chí ngoại lệ A5 để tách rành mạch "nhánh skip cố hữu sẵn có trên `B` không đổi (gồm cả fixture POSIX-only có bằng chứng dương trên Ubuntu)" khỏi "skip mới / skip tài nguyên-quyền-mạng-công cụ", ghi rõ nợ kỹ thuật cho Nhóm 4 thành packet riêng; hoặc (b) giữ nguyên tiêu chí chặt và đổi phạm vi/tách packet tiền đề bổ sung fixture Windows cho Nhóm 4 trước khi chạy K6.
+  - *Ca test khóa nó:* Bộ kiểm đối soát tĩnh hai chiều trên `B`: tổng hợp toàn bộ nhánh `return <str>` trên `B`, phân loại thành 3 tập không giao nhau `{bat_buoc_windows, ngoai_le_nen_tang_hoac_fixture_cu_co_duong_linux, cam_mien_dieu_kien_moi_truong}`, bảo đảm không có ID nào nằm trong `bat_buoc_windows` lại mang guard `if LA_WINDOWS: return "..."` tất định.
+  - *Bản vá có thể đẻ ra gì:* Nới tiêu chí miễn quá rộng có thể vô tình nuốt các ca skip theo điều kiện môi trường/quyền/công cụ (`r1335_symlink_*`, `t155_*`, `r1336_*`, `r345_*`/`r347_*`/`r348_*`); phải giữ danh sách cho phép đóng theo từng ID và khóa bằng kiểm tra lý do skip giữa `B` và `T`.
+
+### `F-02` · `P1` · `inventory-skip-branch-omission`
+- **Vị trí:** `inventory.json` trong [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L1398-L1404) (`t155`), [L1680-L1691](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L1680-L1691) (`r1336_*`), [L3366-L3378](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L3366-L3378) (`r927_lenh_run_*`), [L3526-L3538](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L3526-L3538) (`r1252_doi_to_tien_*`), [L3612-L3617](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L3612-L3617) (`r1335_symlink_*`); đối chiếu mã thực [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L6554), [L8047](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8047), [L15345](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15345), [L15836-L15862](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L15836-L15862), [L16272-L16275](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L16272-L16275), [L20490-L20493](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20490-L20493).
+- **Phản chứng:**
+  - `inventory.json` không phải danh sách ngoại lệ đầy đủ/nhất quán trên `B`: bỏ sót nhánh skip `os.symlink` của `r1335_symlink_doi_dich_giua_bam_va_phong` và nhánh skip `os.symlink` đầu tiên của `r1252_doi_to_tien_thu_muc_luot`; bỏ sót các nhánh skip công cụ/phụ thuộc (`t155_*`, `r1336_*`, 8 ca `_r345_venv`); và đặt `r927_lenh_run_*` cùng `r1252_doi_to_tien_*` vào `guards: []` + `partial: [...]` dù [chay_bo_ca](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L20490-L20493) xếp mọi hàm trả `str` thành `BO QUA` (`skipped`), trái ngược với cách `inventory.json` xếp `r927_cmdline_tho_*` và `r1252_status_va_chu_ky_byte_la` (cùng cấu trúc hybrid) vào `guards`.
+- **Hướng xử lý (4 phần theo §7):**
+  - *Vá ở đâu:* Quy trình và tạo tác danh sách trước đo (bên ngoài checkout, đính kèm biên bản `r3`/trước đo) — không sửa mã sản phẩm ngoài `write_set`.
+  - *Vá thế nào:* Quét AST toàn bộ mọi đường `return` có thể trả `str` (gồm cả `return helper(...)` như `_r1336_so_bang`, `_wp831_*`, `_wp858_*`, `_bo_qua_neu_ban_sao_roi_thieu`) trong mọi `@ca` trên `B`; tách rõ 3 mục: (1) ngoại lệ nền tảng/fixture cố hữu có xác nhận (kèm lý do từng dòng cho cả ca hybrid trả `str` như `r927_lenh_run_*` và nhánh A10 của `r1252_doi_to_tien_*`), (2) ca bắt buộc có điều kiện môi trường/quyền/công cụ trên `DESKTOP-T9R33P2` (`r1335_symlink_*`, nhánh symlink của `r1252_doi_to_tien_*`, `t155_*`, `r1336_*`, 8 ca `_r345_venv`), và (3) phần còn lại.
+  - *Ca test khóa nó:* Phép kiểm tĩnh AST trên `B` khẳng định mọi câu lệnh `return` trả về `str`/call trả `str` bên trong bất kỳ `@ca` nào đều đã có mục tương ứng trong bảng phân loại trước đo (0 nhánh skip ẩn).
+  - *Bản vá có thể đẻ ra gì:* Quét AST nông dễ bỏ sót skip đi qua hàm trợ giúp nhiều tầng (`fn -> helper1 -> helper2`); cần duyệt đồ thị lời gọi nội bộ của tệp để không bỏ sót như đã xảy ra với `_r1336_so_bang`.
+
+### `F-03` · `P2` · `diag-test-coverage-gaps`
+- **Vị trí:** [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8204-L8274) (`r1817_kenh_giu_cach_cham`, `r1817_runner_va_mien_du_lieu`).
+- **Phản chứng:**
+  - Đối chiếu trực tiếp với yêu cầu A1 và A3 trong [wp1817-input.md](file:///F:/tl-win/wp1817ma1/R/wp1817-input.md#L64-L84):
+    1. Dòng `8207`: `err = "CANARY\nMemoryError: " + "x" * 4096 + "CANARY"` đặt dấu giả ở đầu và cuối nhưng **không có dấu giả ở giữa**; dòng `8256–8263` thử `b"\xff"` và `"ô\n"` nhưng không kèm `CANARY` (đầu/giữa/cuối) và chỉ thử `bool` với `True` (chưa thử `False`).
+    2. Dòng `8217, 8232–8236`: `defect="read_error"` chỉ kích `UnicodeDecodeError` (`b"\xff"`), chưa thử `OSError` từ `kenh.is_file()`/`kenh.read_text()`; 6/7 nhánh lỗi kênh chỉ kiểm `got[0] == "loi"` mà không kiểm chính xác chuỗi `got[1]`, và nhánh hợp lệ `loai="loi"` không thử `chi_tiet` khác rỗng.
+    3. Dòng `8238–8240`: nhánh `sys.stderr.write` hỏng trên `cham_lap_ca` mới thử cho `channel/missing`, chưa thử cho đường ngoại lệ (`runner/*` hoặc `channel/read_error` / `channel/json_error`).
+- **Hướng xử lý (4 phần theo §7):**
+  - *Vá ở đâu:* [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8204-L8274) (trong `write_set`).
+  - *Vá thế nào:* (1) Đặt `CANARY` ở cả đầu, giữa và cuối trong `err` nhiều dòng, đồng thời thêm mẫu có `CANARY` cho `bytes` không giải mã được (`b"CANARY\xffCANARY\nMemoryErrorCANARY"`), Unicode (`"CANARYô\nCANARY"`) và `False` trong vòng `code`; (2) trong `r1817_kenh_giu_cach_cham`, thêm kịch bản `Path.is_file` và `Path.read_text` ném `OSError`, kiểm chính xác `got == ("loi", ...)` cho cả 7 lỗi kênh (đối chiếu với định dạng `mo_ta_loi`/chi tiết của `B`) và kiểm `loai="loi"` kèm `chi_tiet` tùy biến; (3) thêm kiểm tra `sys.stderr.write` ném `OSError` khi `subprocess.run` ném ngoại lệ trong `cham_lap_ca`.
+  - *Ca test khóa nó:* Chính `r1817_kenh_giu_cach_cham` và `r1817_runner_va_mien_du_lieu` (cùng toàn bộ 5 đột biến `r1817_*` trong `DOT_BIEN_HARNESS` chạy lại qua `--dot-bien`).
+  - *Bản vá có thể đẻ ra gì:* Patch `Path.is_file`/`Path.read_text` toàn cục nếu không giới hạn đúng đường `ket_qua.json` có thể ảnh hưởng bước dọn `shutil.rmtree` hoặc `Path.write_bytes` trong fixture; cần lọc theo tên tệp `ket_qua.json` trong hàm giả.
+
+### `F-04` · `P3` · `venv-nonzero-check-inconsistency`
+- **Vị trí:** [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8354) (`_r345_lenh`) so với [L8371](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8371) (`_r345_venv`).
+- **Phản chứng:** `_r345_lenh` kiểm `if p.returncode:` (truthiness) trong khi `_r345_venv` kiểm `if _r345_lenh(...).returncode != 0:`. Nếu `p.returncode` là `None` (mẫu giả hoặc trạng thái bất thường), `_r345_venv` coi là thất bại và trả `None` nhưng `_r345_lenh` lại không phát `M3_DIAG` `pip/nonzero` (dù `_m3_diag` đã sẵn quy tắc chuyển `rc` không phải `int` thành `null`).
+- **Hướng xử lý (4 phần theo §7):**
+  - *Vá ở đâu:* [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py#L8354).
+  - *Vá thế nào:* Đổi `if p.returncode:` thành `if p.returncode != 0:` (đồng nhất hai vị trí; lưu ý với `rc=False`, nếu muốn chặt cả `bool` thì dùng `if type(p.returncode) is not int or p.returncode != 0:` khớp với điều kiện `type(rc) is int` của A3).
+  - *Ca test khóa nó:* Thêm một nhánh trong `r1817_venv_va_pip_tung_pha` với `CompletedProcess([], None, b"", b"")` (hoặc `rc=False`) để khóa rằng khi `_r345_venv` trả `None` thì luôn có dòng `pip/nonzero` với `rc: null`.
+  - *Bản vá có thể đẻ ra gì:* Không ảnh hưởng tiến trình thật (`CompletedProcess.returncode` luôn là `int`); chỉ cần bảo đảm không làm đổi hành vi trả về của `_r345_venv` khi `returncode == 0` (vẫn trả `py`, 0 dòng `M3_DIAG`).
+
+---
+
+## 7. Bảng lớp tổng hợp (`bang_lop` — ADR-0069 Q5 / PROTOCOL §8.3)
+
+- **Tổng hợp đếm tách riêng:** `so_lop_mo: 4` · `so_lop_dong: 0` · `so_finding_mo: 4` (`P0: 0`, `P1: 2`, `P2: 1`, `P3: 1`).
+
+| `class_slug` | `finding_ids` | `trang_thai` | `muc_cao_nhat_con_mo` | `nguon_luot_sha` | `cach_va_chung` | `phep_kiem_dong_lop` |
+|---|---|---|---|---|---|---|
+| `a5-windows-exemption-contract-conflict` | `["F-01"]` | `mo` | `P1` | `ma/1 @ b310f7c452816b72ee08f36454f4f0dc2da3ccd6` | Giải tỏa mâu thuẫn giữa A5 và `ngoai_pham_vi` qua E3 / revision `r3` (chốt rõ quy tắc miễn hợp lệ cho skip cũ trên `B` hoặc tách packet dựng fixture Windows). | Đặc tả đóng băng mới (hoặc quyết định thẩm quyền chủ kho) không còn tập ca nào vừa bị cấm miễn vừa tất định trả `str` (`BO QUA`) trên Windows. |
+| `inventory-skip-branch-omission` | `["F-02"]` | `mo` | `P1` | `ma/1 @ b310f7c452816b72ee08f36454f4f0dc2da3ccd6` | Tái sinh bảng phân loại trước đo bằng quét AST theo đồ thị lời gọi cho mọi đường trả `str` trên `B`, xử lý thống nhất nhóm `partial`/hybrid và tách riêng điều kiện môi trường K6. | 0 nhánh `return <str>` ẩn trong toàn bộ `@ca` trên `B`; mỗi ID thuộc đúng một tập rõ ràng trước khi đo cặp `B`/`T`. |
+| `diag-test-coverage-gaps` | `["F-03"]` | `mo` | `P2` | `ma/1 @ b310f7c452816b72ee08f36454f4f0dc2da3ccd6` | Bổ sung đủ phép thử A1/A3 trong `r1817_kenh_giu_cach_cham` và `r1817_runner_va_mien_du_lieu` (canary đầu/giữa/cuối, `False`, `OSError` đọc/kiểm tệp, đối chiếu chi tiết `got[1]`, `stderr` hỏng ở đường ngoại lệ `cham_lap_ca`). | Các ca `r1817_*` trong suite `@ca` tự khóa đủ từng yêu cầu A1–A3 mà không dựa vào script ngoài, và 5 đột biến `r1817_*` đều bị giết bằng `TinHieuChotCa`. |
+| `venv-nonzero-check-inconsistency` | `["F-04"]` | `mo` | `P3` | `ma/1 @ b310f7c452816b72ee08f36454f4f0dc2da3ccd6` | Đồng nhất điều kiện kiểm tra mã thoát khác 0 giữa `_r345_lenh` và `_r345_venv` (`p.returncode != 0` hoặc kiểm chặt kiểu `int`). | Mã nguồn hai vị trí khớp điều kiện và có ca thử `rc=None` chứng minh không có nhánh thất bại im lặng. |
+
+---
+
+## 8. Kết luận cuối
+
+Mã chẩn đoán A1–A3 và 5 đột biến A4 trong [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1817ma1/R/.claude/dev/launcher_test.py) tại `b310f7c452816b72ee08f36454f4f0dc2da3ccd6` cơ bản bám sát thiết kế và giữ nguyên hành vi chấm ở các đường chính; tuy nhiên tồn tại **mâu thuẫn không thể tự giải trong phạm vi đặc tả `wp1817-r2` A5** về danh sách ngoại lệ nền tảng Windows và điều kiện K6 (`F-01`, P1 — kích hoạt dừng E3 / revision mới theo PROTOCOL §3.2 và chính A5), đi kèm **thiếu sót/lệch phân loại ở `inventory.json`** (`F-02`, P1), **khoảng trống kiểm thử A1/A3 trong `@ca`** (`F-03`, P2) và **lệch kiểm tra `returncode` nhỏ** (`F-04`, P3).
+
+`reviewed_sha`: `b310f7c452816b72ee08f36454f4f0dc2da3ccd6`
+
+KET_LUAN: blocked

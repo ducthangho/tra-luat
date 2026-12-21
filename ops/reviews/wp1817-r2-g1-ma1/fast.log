@@ -1,0 +1,16 @@
+t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho None
+t116_moi_ham_ca_phai_duoc_DANG_KY_bang_decorator None
+r1817_kenh_giu_cach_cham None
+r1817_runner_va_mien_du_lieu None
+r1817_venv_va_pip_tung_pha None
+M3_DIAG {"phase": "runner", "reason": "os_error", "rc": null, "stderr_len": null, "hint": "none"}
+r1122_reporter_giu_loai_va_cat_dung_thong_diep None
+M3_DIAG {"phase": "channel", "reason": "missing", "rc": 1, "stderr_len": 0, "hint": "none"}
+M3_DIAG {"phase": "channel", "reason": "kind", "rc": 0, "stderr_len": 0, "hint": "none"}
+M3_DIAG {"phase": "channel", "reason": "nonce", "rc": 0, "stderr_len": 0, "hint": "none"}
+M3_DIAG {"phase": "channel", "reason": "name", "rc": 0, "stderr_len": 0, "hint": "none"}
+M3_DIAG {"phase": "channel", "reason": "root_type", "rc": 0, "stderr_len": 0, "hint": "none"}
+r1079_cham_lap_ca_doi_dung_TinHieuChotCa None
+M3_DIAG {"phase": "channel", "reason": "missing", "rc": 1, "stderr_len": 0, "hint": "none"}
+r1079_harness_duoi_stdout_gia_khong_cap_tin_dung None
+all harness anchors 87

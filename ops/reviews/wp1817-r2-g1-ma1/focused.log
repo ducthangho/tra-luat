@@ -1,0 +1,10 @@
+count 9
+  r1817_mat_chan_doan_kenh     OK  giet 1/1: r1817_kenh_giu_cach_cham
+  r1817_mat_kenh_thanh_giet    OK  giet 1/1: r1817_kenh_giu_cach_cham
+  r1817_gop_pha                OK  giet 1/1: r1817_venv_va_pip_tung_pha
+  r1817_lo_stderr              OK  giet 1/1: r1817_kenh_giu_cach_cham
+  r1817_bo_memory              OK  giet 1/1: r1817_runner_va_mien_du_lieu
+  wp1079_lap_ca_bo_kiem_nonce  OK  giet 1/1: r1079_cham_lap_ca_doi_dung_TinHieuChotCa
+  wp1079_lap_ca_tin_stdout     OK  giet 2/2: r1079_cham_lap_ca_doi_dung_TinHieuChotCa, r1079_harness_duoi_stdout_gia_khong_cap_tin_dung
+  wp1117_lap_ca_bo_kiem_kieu_record OK  giet 1/1: r1079_cham_lap_ca_doi_dung_TinHieuChotCa
+  wp1117_bo_kiem_loai          OK  giet 1/1: r1079_cham_lap_ca_doi_dung_TinHieuChotCa

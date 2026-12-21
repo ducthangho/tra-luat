@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1817",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "b310f7c452816b72ee08f36454f4f0dc2da3ccd6",
+  "luc": "2026-12-21T14:55:32Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1817-r2-g1-ma1/reviewruns/2a9cfd8e/stdout.log",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "a5-windows-exemption-contract-conflict",
+      "muc": "P1"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "inventory-skip-branch-omission",
+      "muc": "P1"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "diag-test-coverage-gaps",
+      "muc": "P2"
+    },
+    {
+      "id": "F-04",
+      "class_slug": "venv-nonzero-check-inconsistency",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a5-windows-exemption-contract-conflict",
+      "finding_ids": [
+        "F-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "inventory-skip-branch-omission",
+      "finding_ids": [
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "diag-test-coverage-gaps",
+      "finding_ids": [
+        "F-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "venv-nonzero-check-inconsistency",
+      "finding_ids": [
+        "F-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,20 @@
+{
+  "start": "2026-12-21T03:45:55Z",
+  "before": [
+    "4b735f1773857310f9d635f92b7958182ff767f2",
+    "7a3124bffe061d37d2099084b6a8d54cebc76dce"
+  ],
+  "model_requested": "gemini-4-neon-high",
+  "order_requested": "sub,api",
+  "surface": "antigravity",
+  "mode": "plan",
+  "rc": 4,
+  "end": "2026-12-21T04:02:36Z",
+  "route": "sub",
+  "after": [
+    "4b735f1773857310f9d635f92b7958182ff767f2",
+    "7a3124bffe061d37d2099084b6a8d54cebc76dce"
+  ],
+  "stdout_sha256": "8c9c01cff53f14227dbab8633d6398b6d6f6635a75b715c622fde6e9a9a90f8c",
+  "stdout_bytes": 3952
+}

@@ -1,0 +1,3 @@
+F-08 {535646: 535645} {535647: 535646} reported complete: True
+F-08 {535645: 0} {535646: 535645} reported complete: True
+F-09 input key win:1 would target {535645: 'win:2', 535647: 'win:3'} complete: False

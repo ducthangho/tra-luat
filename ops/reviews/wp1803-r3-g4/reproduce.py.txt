@@ -1,0 +1,21 @@
+"""Run from the g4 checkout using python -B path/to/reproduce.py.txt. Mock IDs only."""
+from pathlib import Path
+from unittest.mock import Mock, patch
+import sys,os,subprocess
+assert subprocess.check_output(['git','rev-parse','HEAD']).strip()==b'16083133e28994987b0b1c70b96fc0744bfb3700'
+sys.path.insert(0,str(Path('.claude/dev').resolve()))
+import launcher as m
+root,middle,child=[os.getpid()+i for i in (1,2,3)]
+with patch.object(m.platform,'system',return_value='Windows'), patch.object(m.os,'kill',side_effect=AssertionError('unexpected signal')), patch.object(m.subprocess,'run',side_effect=AssertionError('unexpected external command')), patch.object(m,'_giet_rieng') as action, patch.object(m,'_song_windows',return_value=False), patch.object(m,'_khoa_danh_tinh',return_value=None), patch.object(m,'_cac_pid_cha_windows') as census:
+    for first,second in [({middle:root},{child:middle}),({root:0},{middle:root})]:
+        census.side_effect=[first,second]
+        outcome=m._giet_cay(root,'win:1')
+        print('F-08',first,second,'reported complete:',outcome.tron_ven)
+        assert outcome.tron_ven and not action.called
+    api=Mock()
+    api.TerminateJobObject.return_value=1
+    census.side_effect=[{root:0,child:root}]
+    with patch.object(m,'_api_job',return_value=api), patch.object(m,'_pid_trong_job',return_value=[]), patch.object(m,'_con_song_dung_khoa',return_value=True), patch.object(m,'_khoa_danh_tinh',side_effect=['win:1','win:2','win:3']):
+        outcome=m._giet_cay(root,'win:1',job=77)
+        print('F-09','input key win:1','would target',action.call_args.args[0],'complete:',outcome.tron_ven)
+        assert action.call_args.args[0]=={root:'win:2',child:'win:3'}

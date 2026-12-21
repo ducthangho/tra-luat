@@ -1,0 +1,161 @@
+Reviewed commit: 16083133e28994987b0b1c70b96fc0744bfb3700
+
+- **Đối tượng rà soát (`ma/5`, `wp1803` r3/g4):** `T = 16083133e28994987b0b1c70b96fc0744bfb3700` (`tree = b208204c8e69c15381afd79e4f45196e053491ad`, cha `b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32`), trên nền bất biến `B = deda408bd3a2056063ca2eacb62d7a9d11852971` (`tree = b3a0343fb3f65fcf9459c148ef1145946faf55ae`).
+- **Chế độ & phạm vi:** Review tĩnh độc lập trên checkout cục bộ qua trình đọc tệp tích hợp từ [input-wp1803.md](file:///F:/tl-win/wp1803g4/R/input-wp1803.md), [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py), [.claude/dev/launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py) và [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/wp1803g4/R/docs/PROTOCOL_DA_PHIEN.md); không chạy lệnh shell, không ghi tệp, không tự chạy test hay đột biến, không tự kết luận Windows M3.
+- **Write set & quy mô diff:** Toàn diff `B..T` chạm đúng 2 tệp trong `effective_write_set` của `lease.yaml`: `.claude/dev/launcher.py` (`+155/-33`) và `.claude/dev/launcher_test.py` (`+295/-9`). Riêng delta `ma/4..T` (`b2578ef0..16083133`) sửa `.claude/dev/launcher.py` (`+8/-10`) và `.claude/dev/launcher_test.py` (`+17/-9`).
+
+---
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC (`ma/4` · `b2578ef05c6da4f7fb99fac5b90a03e6e6edaa32` · `approve`, 0 finding mở)
+
+Lượt `ma/4` kết thúc với **0 finding mở** (`0 P0, 0 P1, 0 P2, 0 P3`), nên không có finding ID mở nào để phân loại lại và không tạo ID giả. Đối chiếu độc lập toàn bộ **8 lớp đã đóng ở `ma/4`** trên `T = 16083133e28994987b0b1c70b96fc0744bfb3700` để kiểm hồi quy:
+
+| `class_slug` (đóng ở `ma/4`) | Tình trạng trên `T` | Đối chiếu độc lập & kiểm hồi quy |
+|---|---|---|
+| `tien-trinh-windows-thoat-treo-ngoai-job` | **GIỮ ĐÓNG** | `_co_sinh_con_windows`, `_tiep_tuc_tien_trinh`, `_nhot_job_roi_tiep_tuc` và nhánh tạo/gán job trong `lenh_run` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1039-L1077), [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L3069-L3149)) giữ nguyên so với `ma/4`, chỉ rút gọn docstring `_job_windows` (`:976`). |
+| `chot-thoi-gian-dua-voi-khoi-dong` | **GIỮ ĐÓNG** | `r1252_trang_thai_khac_khong_bi_de` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15607-L15643)) giữ nguyên so với `ma/4`: đợi `.tl_state/x` trước lần `wait` đầu, kiểm `qua_han`, `rc in (124, 125)` và `snapshot_ket_qua`; đột biến `r1252_de_trang_thai` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L17752-L17753)) vẫn khớp nguyên văn [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L3285). |
+| `fixture-link-python-thieu-cfg-venv-windows` | **GIỮ ĐÓNG** | `_cfg_venv_windows`, `_bin_python_gia`, `r927_lenh_run_ghi_effort_va_sandbox_vao_run_json`, `r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows` và đột biến `r1803_go_cfg_venv_windows` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L133-L175), [launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15171-L15223), [launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L19937-L19940)) không đổi; `r927` vẫn chạy đủ phần `effort_phuc_vu` trước nhánh `return`. |
+| `phong-thu-giet-windows-sot-hau-due` | **TÁI MỞ (`F-08` P2)** | Thay đổi `ma/4..T` tại `_chup_cay` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L733-L736)) thêm ngoại lệ `del ra[q]` khi PID `q` mất khóa, vắng trong `sau` và `_song_windows(q, None) is False`, nhưng **không kiểm tra các hậu duệ mới của `q` đã xuất hiện ngay trong `sau`** (`sau[c] == q` và `c not in ra`). Khi `q` kịp sinh hậu duệ mới rồi thoát giữa hai lần Toolhelp, `_chup_cay` bỏ sót hậu duệ đó (có thể trả `{}`) thay vì fail-closed `None` như trên `ma/4`. Xem chi tiết `F-08`. |
+| `chot-handle-windows-toctou-va-loi-mo-handle` | **GIỮ ĐÓNG** | `_khoa_danh_tinh`, `_con_song_dung_khoa`, `_song_windows`, `_con_song` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L487-L546), [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L793-L862)) giữ nguyên từ `ma/4`. Riêng `_cac_pid_cha_windows` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L750-L786)) được siết tốt hơn trong `ma/4..T`: dùng `WinDLL("kernel32", use_last_error=True)` và đòi `get_last_error() == 18` (`ERROR_NO_MORE_FILES`) khi `Process32NextW` dừng. |
+| `ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia` | **GIỮ ĐÓNG** | `_api_job`, `_job_windows`, `_pid_trong_job`, `_giet_windows`, `_cac_pid_cha_windows`, `_song_windows`, `_r1803_song_windows` vẫn khai đủ kiểu handle/tham số; `WinDLL("kernel32", use_last_error=True)` ở `_cac_pid_cha_windows` không làm ô nhiễm singleton `ctypes.windll.kernel32`. |
+| `dot-bien-tin-dung-gia` | **GIỮ ĐÓNG** | Các chốt `is True` / `is False` / `is None` của `F-06` trong `r1803_pid_da_thoat_con_handle` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15263-L15288)) và các chốt trong `r1803_job_loi_va_me_da_thoat`, `t62`, `r1803_windows_khong_tra_124_khi_con_hau_due` giữ nguyên; 8 neo `r1803_*` trong `DOT_BIEN` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L17388-L17405)) và 6 neo cũ liên quan (`none_nhom_thanh_cay_rong`, `job_bo_qua_loi_dat_gioi_han`, `job_pid_khong_tang_buffer`, `windows_khong_co_duong_bang_chung_me_da_tat`, `chup_cay_khong_fail_closed_trong_cay`, `chup_cay_fail_closed_ca_may`) đều khớp nguyên văn với `launcher.py`. |
+| `ca-test-dung-pid-gia-trung-pid-chinh` | **GIỮ ĐÓNG** | `r1803_job_loi_va_me_da_thoat` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15296)) vẫn dùng `os.getpid() + 1..3`; `t81`/`r766` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L2032-L2118)) tiếp tục qua tĩnh: trong `t81(a)`, `_cac_pid_cha_windows` trả `{goc: cha, mu: goc}` ở cả hai lần gọi nên `mu not in sau` là `False`, vẫn fail-closed trả `None`. |
+
+- **Tín hiệu hội tụ theo lớp (`PROTOCOL_DA_PHIEN` §12):**
+  - Tập lớp mở cuối `ma/4`: `|U| = 0` (`|F|/|U|` không xác định trên tập rỗng).
+  - **Lớp tái mở tại `ma/5`:** `1` (`phong-thu-giet-windows-sot-hau-due`, do hồi quy từ delta `ma/4..T`).
+  - **Lớp mới tại `ma/5`:** `1` (`giet-anh-chup-windows-khong-doi-chieu-khoa-me`).
+
+---
+
+## Kiểm tra các hạng mục chỉ định trên `B..T` và `ma/4..T`
+
+1. **`t62`, `t81`, `r766`, `r927`, `r1252`, `r1803_*`:**
+   - `t62` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L1313-L1380)): dùng `_r1803_song_windows(chau)` thay `_con_song_that(chau)` và kiểm thêm `so.get("job_windows") is True` để bắt đột biến `r1803_bo_gan_job`.
+   - `t81` & `r766` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L2032-L2118)): không bị phá vỡ bởi nhánh xóa PID trong `_chup_cay`, vì ở vế (a) `mu` vẫn có mặt trong lần gọi thứ hai của `_cac_pid_cha_windows` (`mu in sau`), nên không bao giờ đi vào `del ra[q]`.
+   - `r927` & `r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows`: giữ nguyên đường kiểm `effort_phuc_vu` trước `return`; `_bin_python_gia` chép `pyvenv.cfg` khi phát hiện venv trên Windows và không ghi `pyvenv.cfg` với Python hệ thống.
+   - `r1252_trang_thai_khac_khong_bi_de`: đợi `.tl_state/x` trước lần `wait` đầu với hạn 8 s (< 30 s con ngủ), giữ nguyên điều ca đo.
+   - `r1803_pid_da_thoat_con_handle`: bổ sung kiểm `_cac_pid_cha_windows()` cho hai mã lỗi `5` (`None`) và `18` (`{0: 0}`). Lưu ý tĩnh: nhánh `== 18` tại [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L786) có ca kiểm đơn vị nhưng chưa có mục đột biến riêng trong `DOT_BIEN`.
+   - `r1803_job_loi_va_me_da_thoat`: kiểm 5 tổ hợp `(ds2, song)` cho trường hợp `con` biến mất khi `chau` đã có sẵn trong `dau`, nhưng chưa có ca khi `con` (hoặc `me`) sinh hậu duệ mới trong `sau` rồi thoát (`F-08`).
+2. **Đột biến:** Quét tĩnh đủ 8 đột biến `r1803_*` trong `DOT_BIEN` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L17388-L17405)), 1 đột biến trong `DOT_BIEN_HARNESS` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L19939-L19940)) và 6 đột biến liên quan (`none_nhom_thanh_cay_rong`, `job_bo_qua_loi_dat_gioi_han`, `job_pid_khong_tang_buffer`, `windows_khong_co_duong_bang_chung_me_da_tat`, `chup_cay_khong_fail_closed_trong_cay`, `chup_cay_fail_closed_ca_may`): mọi chuỗi neo đều khớp nguyên văn trong mã `T`. `mutation.log` đi kèm chỉ ghi 14 đột biến chạy trên Linux (`t62` bị `[bo qua]`), chưa phải `full_mutant_audit` (M9) và chưa chạy trên Windows.
+3. **Lỗi quyền (`ERROR_ACCESS_DENIED = 5`) & lỗi liệt kê Toolhelp:**
+   - Khi `OpenProcess(0x1000)` bị từ chối quyền tại `_khoa_danh_tinh(q)` → `khoa is None`; Toolhelp vẫn thấy `q` trong `sau` (`q in sau` → fail-closed `None`); kể cả nếu kiểm tới `_song_windows(q, None)`, `OpenProcess(0x101000)` lỗi `5` trả `None` chứ không phải `False` → vẫn fail-closed `None`.
+   - Khi `Process32NextW` dừng với mã lỗi khác `18` → `_cac_pid_cha_windows()` trả `None` → `_chup_cay` trả `None` (fail-closed).
+4. **PID thoát khi đang chụp & không bỏ sót các hậu duệ khác:**
+   - Nếu hậu duệ `chau` đã có trong lần chụp Toolhelp đầu (`dau = {con: me, chau: con}`), `while hang:` đã đưa `chau` vào `ra` trước khi vào vòng kiểm khóa, nên `del ra[con]` vẫn giữ lại `chau`.
+   - **Tuy nhiên**, nếu `q` sinh hậu duệ mới `c` giữa Toolhelp#1 và lúc `q` thoát, `c` xuất hiện ngay trong `sau` (`sau[c] == q`, `c not in ra`) nhưng bị bỏ qua hoàn toàn → **`F-08` (P2)**.
+5. **PID tái dùng:**
+   - Trong `_chup_cay` (`:733-736`), nếu `q` bị tái dùng bởi tiến trình sống `P_new` trước `_song_windows(q, None)`, `_song_windows` trả `True` hoặc `None` (không phải `False`) → fail-closed.
+   - **Tuy nhiên**, trong `_giet_cay` → `_giet_windows` (`:1532, :1564, :1458-1470`), `_chup_cay(pid)` không nhận `khoa` của mẹ và `_giet_windows` không đối chiếu `anh[pid] == khoa` trước khi gọi `_giet_rieng(anh, signal.SIGTERM)` → **`F-09` (P3)**.
+   - Giới hạn nền tảng Toolhelp32 (không phải lỗi mới): Toolhelp32 trên Windows không trả `CreationTime`, nên khe tái dùng một PID con `q != pid` giữa Toolhelp#1 và `_khoa_danh_tinh(q)` vốn đã tồn tại từ `B`.
+6. **Rò rỉ handle `job` trong `lenh_run` (nền cũ từ `B`, ghi nhận để rõ phạm vi):** Kiểm tra trực tiếp [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L3114-L3368) (phần `ma/4` trước đây chưa đọc được): `lenh_run` đóng `job` ở nhánh ngoại lệ khởi tạo (`:3130`) nhưng không có nhánh đóng `job` khi kết thúc bình thường (`:3368`); đây là hành vi có sẵn từ `B`, không phải hồi quy của `wp1803` (trên đường CLI hệ điều hành đóng handle khi tiến trình `launcher.py` thoát; chỉ rò 1 handle/lượt khi gọi `lenh_run` trong cùng tiến trình như `r1252`).
+7. **Thay đổi `master` (`30866b08`):** Theo `lease.yaml`, `master` tại `30866b08` đã sửa **cả hai tệp** `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` (trùng trọn `effective_write_set`, kích hoạt #2 của `PROTOCOL_DA_PHIEN` §5.1). Do đó **không được áp ngoại lệ master drift (§5.1)** để bỏ qua kiểm tích hợp; và vì gói review tĩnh này chỉ chứa `B..T` (`deda408b..16083133`) và không có shell/git để đọc `deda408b..30866b08`, khả năng xung đột văn bản/ngữ nghĩa/neo đột biến với `master@30866b08` hiện ở trạng thái **`KHÔNG ĐO ĐƯỢC`**.
+
+---
+
+## Bảng lớp finding (`ADR-0060` M2, `ADR-0068` INV-12, `PROTOCOL_DA_PHIEN` §8.3)
+
+| `class_slug` | Finding IDs / biểu hiện | Số biểu hiện mở | Mức cao nhất còn mở | Tình trạng | Phạm vi đã quét & cơ sở |
+|---|---|:---:|:---:|---|---|
+| `tien-trinh-windows-thoat-treo-ngoai-job` | — | 0 | — | ĐÃ ĐÓNG | Quét `_co_sinh_con_windows`, `_tiep_tuc_tien_trinh`, `_nhot_job_roi_tiep_tuc`, `lenh_run` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1039-L1077), [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L3069-L3149)). |
+| `chot-thoi-gian-dua-voi-khoi-dong` | — | 0 | — | ĐÃ ĐÓNG | Quét `r1252_trang_thai_khac_khong_bi_de` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15607-L15643)). |
+| `fixture-link-python-thieu-cfg-venv-windows` | — | 0 | — | ĐÃ ĐÓNG | Quét `_cfg_venv_windows`, `_bin_python_gia`, `r927`, `r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L133-L175), [launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15171-L15223)). |
+| `phong-thu-giet-windows-sot-hau-due` | `F-01` (đóng), `F-02` (đóng), **`F-08` (mở, `ma/5`)** | **1** | **P2** | **MỞ (TÁI MỞ)** | Quét `_chup_cay`, `_cac_pid_cha_windows`, `_giet_windows`, `_giet_qua_han`, `_giet_cay`, `_cay_da_chet`, `_cho_cay_chet_truoc_bam`. Nhánh xóa `q` mới tại [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L733-L736) bỏ sót hậu duệ mới của `q` đã có trong `sau` (`sau[c] == q`, `c not in ra`). |
+| `chot-handle-windows-toctou-va-loi-mo-handle` | `F-03` (đóng) | 0 | — | ĐÃ ĐÓNG | Quét `_khoa_danh_tinh`, `_cac_pid_cha_windows`, `_con_song_dung_khoa`, `_song_windows`, `_con_song` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L487-L546), [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L743-L862)). |
+| `ctypes-handle-windows-khong-khai-kieu-va-closehandle-gia` | `F-04` (đóng), `F-05` (đóng) | 0 | — | ĐÃ ĐÓNG | Quét toàn bộ lời gọi `ctypes` trong `B..T` trên `launcher.py` và `launcher_test.py`. |
+| `dot-bien-tin-dung-gia` | `F-06` (đóng ở `ma/4`) | 0 | — | ĐÃ ĐÓNG | Quét toàn bộ chốt `r1803_*`, `t62`, `r927`, `r1252` và các neo đột biến trên `T`. |
+| `ca-test-dung-pid-gia-trung-pid-chinh` | `F-07` (đóng ở `ma/4`) | 0 | — | ĐÃ ĐÓNG | Quét `r1803_job_loi_va_me_da_thoat`, `t81`, `r766` và toàn bộ PID giả trong `B..T`. |
+| `giet-anh-chup-windows-khong-doi-chieu-khoa-me` | **`F-09` (mở, `ma/5`)** | **1** | **P3** | **MỞ (MỚI)** | Quét `_giet_cay` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1532-L1564)) và `_giet_windows` ([launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1456-L1471)): `_giet_windows` có `khoa` của mẹ nhưng gọi `_giet_rieng(anh)` mà không kiểm `anh[pid] == khoa`. |
+
+- **Tổng số lớp:** **9 lớp** (7 ĐÃ ĐÓNG, **2 lớp MỞ**).
+- **Tổng số biểu hiện / finding mở trên `T`:** **2 biểu hiện** (**0 P0**, **0 P1**, **1 P2**, **1 P3**).
+
+---
+
+## Chi tiết các finding mở trên `T`
+
+### `F-08` · **P2** · `phong-thu-giet-windows-sot-hau-due`
+
+- **Vị trí:** `_chup_cay` tại [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L729-L739) (tác động sang `_giet_cay` tại [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1550-L1556) và `_giet_windows` tại [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1456-L1463)).
+- **Bằng chứng tĩnh:**
+  Trong delta `ma/4..T`, nhánh Windows của `_chup_cay` thêm:
+  ```python
+  if (khoa is None and (sau := _cac_pid_cha_windows()) is not None
+          and q not in sau and _song_windows(q, None) is False):
+      del ra[q]
+      continue
+  ```
+  Nếu tiến trình `q` trong `ra` (kể cả tiến trình trung gian như `giua.py` vốn sinh `chau` rồi thoát ngay, hoặc chính mẹ `pid`) kịp sinh hậu duệ mới `c` (`th32ParentProcessID == q`) **sau** lần gọi Toolhelp đầu (`cha_theo_pid`) rồi thoát và bị thu hồi trước `_khoa_danh_tinh(q)`:
+  1. `_khoa_danh_tinh(q)` trả `None`.
+  2. `sau := _cac_pid_cha_windows()` trả về bảng tiến trình **đã chứa `c: q`** (`c not in ra`), đồng thời `q not in sau`.
+  3. `_song_windows(q, None)` trả `False` (vì `q` đã biến mất, lỗi `87`).
+  4. Điều kiện dòng 733–734 thỏa mãn và thực hiện `del ra[q]`, **bỏ hoàn toàn `c` dù `sau` đã quan sát thấy `c` là con trực tiếp của `q`**.
+  5. Minh họa tất định trên mã hiện tại:
+     - Với `dau = {con: me}`, `sau = {chau: con}`, `_khoa_danh_tinh(con) = None`, `_song_windows(con, None) = False` ⇒ `_chup_cay(me)` trả `{}` thay vì `None`. Trong `lenh_stop` (`job is None`, [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1550-L1556)), `con == {} and job is None` thành `True` ⇒ trả `KetGiet(True, True, "tien trinh da khong con chay")` (`rc=0`) trong khi `chau` vẫn sống.
+     - Tương tự, với `dau = {me: ppid}`, `sau = {con: me}`, `me` sinh `con` rồi thoát giữa hai lần chụp ⇒ `_chup_cay(me)` trả `{}` dù `con` đang nằm ngay trong `sau`.
+     - Trong `_giet_windows` (`job is not None`, [launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1456-L1463)), nếu `q` nằm ngoài job và sinh `c` trước khi thoát, `anh` thiếu `c` ⇒ `ngoai == []` ⇒ trả `KetGiet(True, True)` (`124`) trong khi `c` còn sống ngoài job.
+  6. Đây là hồi quy fail-open trực tiếp từ `ma/4..T`: trên `ma/4` (`b2578ef0`) và `B`, mọi trường hợp `khoa is None` đều fail-closed trả `None`.
+- **Quét cả lớp:** Đã quét toàn bộ `_chup_cay` (`:650-740`), `_giet_windows` (`:1425-1514`), `_giet_cay` (`:1524-1565`), `_cay_da_chet` (`:1278-1290`), `_cho_cay_chet_truoc_bam` (`:615-648`). Chỉ có nhánh `del ra[q]` ở `:733-736` có cơ chế vứt bỏ dữ liệu hậu duệ đã thu được trong `sau`.
+- **Cách kiểm & cách đóng (gồm gợi ý 4 phần theo `PROTOCOL_DA_PHIEN` §7):**
+  - **Vá ở đâu:** `.claude/dev/launcher.py`, hàm `_chup_cay` (`:730-739`), vì đây là điểm duy nhất nới fail-closed khi `khoa is None` và đã có sẵn dict `sau`.
+  - **Vá thế nào (chỉ mô tả hướng cho mã sản phẩm):** Trước khi chấp nhận `del ra[q]`, kiểm tra trên `sau` xem có bất kỳ PID `c` nào khác `os.getpid()` có cha bằng `q` (`cha == q`) mà chưa có mặt trong `ra` (`c not in ra`). Nếu có hậu duệ mới của `q` trong `sau` chưa nằm trong `ra`, không được xóa `q` mà phải rơi xuống nhánh fail-closed `return None`. (Giữ nguyên nhánh dương tính khi mọi con của `q` trong `sau` như `chau` đã có sẵn trong `ra`, nên không phá ca `t62`/`between` của `pid.md`.)
+  - **Ca test & đột biến khoá nó:** Trong `r1803_job_loi_va_me_da_thoat` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15303-L15310)), bổ sung hai phép kiểm phản chứng và một đột biến trong `DOT_BIEN`:
+    ```python
+    # Con (hoặc mẹ) kịp sinh hậu duệ mới giữa Toolhelp#1 và lúc thoát ⇒ sau có con mới ngoài ra ⇒ phải fail-closed (None)
+    m._cac_pid_cha_windows.side_effect = [{con: me}, {chau: con}]
+    with patch.object(m, "_song_windows", return_value=False):
+        bang(m._chup_cay(me) is None, "con sinh chau moi roi thoat giua hai lan chup phai fail-closed")
+    m._cac_pid_cha_windows.side_effect = [{me: 0}, {con: me}]
+    with patch.object(m, "_khoa_danh_tinh", return_value=None), patch.object(m, "_song_windows", return_value=False):
+        bang(m._chup_cay(me) is None, "me sinh con moi roi thoat giua hai lan chup phai fail-closed")
+    ```
+    Kèm một đột biến trong `DOT_BIEN` vô hiệu hóa vế kiểm tra hậu duệ mới trong `sau` (trỏ ca đích `r1803_job_loi_va_me_da_thoat`), xác minh đột biến bị giết bằng `TinHieuChotCa`, đồng thời chạy lại `t62`, `t81`, `r766` và nghiệm thu Windows 20/20.
+  - **Bản vá này có thể đẻ ra gì:** Nếu viết nhầm thành `q not in sau.values()` (quên điều kiện `c not in ra`), ca bình thường `dau = {con: me, chau: con}`, `sau = {chau: con}` sẽ fail-closed oan vì trên Windows `ppid` của `chau` vẫn giữ giá trị `con` sau khi `con` thoát, làm `t62` quay lại 125. Ngoài ra, nếu chọn hướng mở rộng `ra` động từ `sau` thay vì fail-closed `return None`, cần chặn vòng lặp vô hạn nếu cây liên tục sinh con rồi thoát.
+
+---
+
+### `F-09` · **P3** · `giet-anh-chup-windows-khong-doi-chieu-khoa-me`
+
+- **Vị trí:** `_giet_cay` tại [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1532-L1564) và `_giet_windows` tại [.claude/dev/launcher.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher.py#L1456-L1471).
+- **Bằng chứng tĩnh:**
+  1. `_giet_cay(pid, khoa, job)` kiểm `hien = _khoa_danh_tinh(pid)` ở `:1532`, rồi gọi `_giet_windows(pid, khoa, _chup_cay(pid), job)` ở `:1564`.
+  2. `_chup_cay(pid)` không nhận tham số `khoa` của mẹ. Nếu mẹ đã thoát (`hien is None` ở `:1532`, hoặc thoát ngay sau `:1532`) và hệ điều hành tái dùng PID `pid` cho một tiến trình vô can `P_new` (có `khoa_new != khoa`) trước khi `_chup_cay(pid)` chạy tại `:1564`, `_chup_cay(pid)` sẽ thấy `pid in tt` và ghi `anh = {pid: khoa_new, <con của P_new>: ...}`.
+  3. Tại `_giet_windows(pid, khoa, anh, job)` (nhánh `job is not None` mới thêm trong `B..T`), dòng `:1458-1460` (`con_job == []`) và dòng `:1469-1470` (nhánh lỗi job, ngay dưới chú thích `# Không chuyển sang taskkill bằng PID khi job lỗi: PID có thể đã tái dùng`) gọi `_giet_rieng(anh, signal.SIGTERM)` mà **không kiểm tra `anh[pid] == khoa`**. Vì `anh[pid]` mang `khoa_new`, `_con_song_dung_khoa(pid, khoa_new)` trả `True` và `_giet_rieng` sẽ gửi `TerminateProcess` vào chính `P_new` và các con của `P_new`.
+  4. **Lý do xếp mức P3 (không nâng lên P2):** Trên đường chính `lenh_run`, đối tượng `subprocess.Popen` (`p`) vẫn giữ `p._handle` mở trong suốt `_giet_qua_han`, nên kernel Windows giữ `EPROCESS` trong `PspCidTable` và không tái dùng `p.pid` cho tới khi `p._handle` đóng. Khe này chỉ chạm được khi gọi `_giet_cay(pid, khoa, job)` mà không còn handle ghim `pid` (ví dụ `lenh_stop` với `job=None` — vốn đã có `taskkill` từ `B` — hoặc lời gọi trực tiếp sau khi đóng `Popen._handle`).
+- **Quét cả lớp:** Đã quét toàn bộ điểm gọi `_chup_cay` và `_giet_rieng` trong `launcher.py` (`:1460`, `:1470`, `:1490`, `:1550`, `:1564`, `:1628`). Các đường dùng `anh` trên Windows ở `_giet_windows` đều nhận đủ cặp `(pid, khoa, anh)` nhưng không chỗ nào đối chiếu `anh[pid]` với `khoa`.
+- **Cách kiểm & cách đóng (gồm gợi ý 4 phần theo `PROTOCOL_DA_PHIEN` §7):**
+  - **Vá ở đâu:** `.claude/dev/launcher.py`, đầu hàm `_giet_windows` (`:1439`) hoặc ngay sau `_chup_cay(pid)` trong `_giet_cay` (`:1564`), nơi cả `pid`, `khoa` lẫn `anh` đều có sẵn.
+  - **Vá thế nào (chỉ mô tả hướng cho mã sản phẩm):** Khi `khoa` khác rỗng và `anh` là dict có chứa `pid` với `anh[pid] != khoa`, coi `anh` đã bị nhiễm bởi PID tái dùng (loại bỏ `anh` bằng cách gán `anh = None` để không bao giờ truyền `P_new` và cây con của `P_new` vào `_giet_rieng`, đồng thời giữ hành vi fail-closed không trả `tron_ven=True`). Không tự ghi nợ P3; hoặc vá kèm test, hoặc chủ kho miễn tường minh neo đúng SHA theo `ADR-0060` M1.
+  - **Ca test & đột biến khoá nó:** Trong `r1803_job_loi_va_me_da_thoat` ([launcher_test.py](file:///F:/tl-win/wp1803g4/R/.claude/dev/launcher_test.py#L15292-L15318)), gọi `m._giet_windows(me, "win:1", {me: "win:2", con: "win:3"}, job=77)` (cả khi `TerminateJobObject` thành công + `con_job == []` lẫn khi `TerminateJobObject` lỗi) và khẳng định `m._giet_rieng` **không được gọi** và `kq.tron_ven is False`; thêm đột biến gỡ điều kiện kiểm `anh[pid] != khoa`.
+  - **Bản vá này có thể đẻ ra gì:** Nếu chỉ xóa mỗi khóa `pid` khỏi `anh` mà giữ lại các phần tử con trong `anh`, vẫn sẽ giết nhầm các con của `P_new` đã đi vào `anh` qua liên kết `ppid == pid`. Phải hủy cả `anh` (`anh = None`) khi phát hiện `anh[pid] != khoa`. (Ghi rõ giới hạn còn lại: với PID con `q != pid` chưa từng ghi `khoa` trước Toolhelp#1, không có khóa gốc để so.)
+
+---
+
+## Phân loại Windows theo `ADR-0060` M3 (đúng thứ tự, dừng ở bước đầu tiên khớp)
+
+1. **Bước 1 (làn lưu trữ M8):** Không khớp — diff sửa mã trong `.claude/dev/**`, không phải PR lưu trữ thụ động.
+2. **Bước 2 (`required`):** **KHỚP** — diff chạm `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` (`.claude/dev/**`), thêm/sửa dòng chứa `platform.system`, `subprocess`, `encoding=`, `pathlib`, và đặc tả `wp1803` r3 khai `windows: required`.
+
+**Chốt phân loại Windows: `required` (dừng ở bước 2).**
+
+---
+
+## Đối chiếu `PROTOCOL_DA_PHIEN` §8, `ADR-0060`, `ADR-0068`, `ADR-0069`
+
+- **`PROTOCOL_DA_PHIEN` §8 & `ADR-0060` M1:** Còn **1 P2 mở (`F-08`)** và **1 P3 mở (`F-09`)**. Với Review Class `sensitive` và luật mặc định `ADR-0060` M1 (đòi `0 P0/P1/P2` mở; P3 phải đóng có bằng chứng hoặc chủ kho miễn neo exact SHA), **không được `approve`**.
+- **`ADR-0068` (`INV-12`):** Đã giữ nguyên mọi `class_slug` từ `ma/4`, đối chiếu toàn bộ 8 lớp cũ, quét theo lớp trước khi báo và lập bảng lớp đầy đủ.
+- **`ADR-0069` Q2/Q3/Q4 (trần dừng sớm):** Đặc tả có dòng khai `tran_dung_som: ADR-0069`, và theo `lease.yaml` đây là lượt review mã **`ma/5`** (lượt **5/5** trên trục VÒNG review mã của Q2). Vì lượt cuối cùng được phép không trả `approve`, nếu cần vòng vá mới thì `wp1803` **chạm trần 5 vòng theo Q3** — phiên điều phối không `nang_tran` mà xử lý tách sang packet kế nhiệm theo Q3 mục 2. Đồng thời, lớp `phong-thu-giet-windows-sot-hau-due` đã từng xuất hiện trước `ma/3` (`F-01`, `F-02`) và nay tái mở ở `ma/5` (`F-08`): do gói đầu vào không có toàn văn `ma/1`, `ma/2`, số lần xuất hiện tích lũy của lớp này trên `ma/1..ma/2` là `KHÔNG ĐO ĐƯỢC` từ gói này; phiên điều phối cần đối chiếu sổ `verdict_lop` của `ma/1..ma/4` để áp đúng Q4 và mục `hinh_dang_ke_thua` của Q3 khi tách.
+
+---
+
+## Giới hạn đánh giá tĩnh & phần chưa đo trên `T`
+
+- **Không tự kết luận M3** và **không tự nhận đã chạy bất kỳ lệnh test, lint hay đột biến nào trên `T = 16083133e28994987b0b1c70b96fc0744bfb3700`**.
+- Toàn bộ các mục sau hiện là **`KHÔNG ĐO ĐƯỢC` / phải đo sau khi vá và trên đúng SHA ứng viên cuối**:
+  1. **Tích hợp với `master@30866b08`:** `master` đã đổi cả `.claude/dev/launcher.py` và `.claude/dev/launcher_test.py` (kích hoạt #2 của §5.1); gói tĩnh không có diff `deda408b..30866b08` nên chưa đo được xung đột hợp nhất, tương tác ngữ nghĩa hay va chạm neo đột biến.
+  2. **Nghiệm thu 1–3 trên Windows (`DESKTOP-T9R33P2`):** 20/20 ổn định cho `r1252`, `t62`, `r927` dưới cả môi trường harness venv và PATH đầy đủ; đột biến `effort_phuc_vu` trên `r927`; toàn bộ đột biến nghiệm thu 3 (bao gồm đột biến `snapshot_ket_qua` cho `r1252` và `r1803_bo_gan_job` trên `t62`).
+  3. **Nghiệm thu 4, CI bắt buộc & `ADR-0060` M9:** Toàn bộ `launcher_test` trên Ubuntu CI và Windows (kèm kết quả các ca khác dùng `_bin_python_gia`), `required_checks` (`gate`, `gate-cong-cu-gop`, `kiem-lease-pr`), bare Ruff lint và `full_mutant_audit` (`ci-dot-bien-du.yml`).
+  4. **Nghiệm thu 5 (Windows M3):** Phép đo cặp `B` và `T` dựng trong một lệnh trên máy Windows của chủ kho.
+  5. **Lịch sử số lượt xuất hiện của lớp `phong-thu-giet-windows-sot-hau-due` ở `ma/1..ma/2`:** không có trong `input-wp1803.md`.
+
+KET_LUAN: changes_requested

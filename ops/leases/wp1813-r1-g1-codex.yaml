@@ -48,8 +48,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1813#issuecomment-
 leased_at_utc: '2026-12-21T07:46:15Z'
 heartbeat_at: '2026-12-21T07:46:15Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-22T07:46:15Z'
-lease_expires_at_utc: '2026-12-22T07:46:15Z'
+lease_until: '2026-12-21T12:57:16Z'
+lease_expires_at_utc: '2026-12-21T12:57:16Z'
 max_run_minutes: 90
 depends_on: []
 write_set:
@@ -106,3 +106,6 @@ nang_tran:
   tran_moi:
     tep: 6
     dong_them: 510
+withdrawn_at_utc: '2026-12-21T12:54:16Z'
+withdrawn_by: 'Dispatcher Codex theo chủ kho #1813 issuecomment-7912630930'
+withdrawn_reason: 'Nhả lease cho điều phối #1808. Giữ #1813 blocked M3, bằng chứng và ứng viên d3b17797fe53044ea2363dec975d209c6c8a64bf. Hạn cũ 2026-12-22T07:46:15Z. https://github.com/ducthangho/tra-luat/issues/1813#issuecomment-7912630930'

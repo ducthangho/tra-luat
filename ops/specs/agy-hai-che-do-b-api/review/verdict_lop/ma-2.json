@@ -1,0 +1,79 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "4465cc682dcffc22e41c639212d6aedeb499f1a4",
+  "luc": "2026-12-21T15:17:46Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-dot-bien-don-cay-song-sot-do-job-close",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cli-gia-timeout-race-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-doi-chung-va-dot-bien-bat-buoc-spec-n3-n6-n10",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cach-ly-thu-muc-tam-test-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-sanh-monotonic-xuyen-tien-trinh-va-redirect-none",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "windows-dot-bien-don-cay-song-sot-do-job-close",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Giữ nguyên Job Object + `_giet_windows` + `CloseHandle(ctypes.c_void_p(job))` ở sản phẩm; đột biến Windows tắt cả `job = None` lẫn `_giet_windows = lambda pid, job: p.kill()`"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "cli-gia-timeout-race-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`GIA` dừng `/usage` ở `LOG.thoat` trước khi ngủ `0.65s`; `cho_san_sang` đợi đủ `len(goi)` dòng PID trong trần khởi động 10s rồi mới chạm `thoat` và áp hạn còn lại `0.35s`, kiểm PID và `da_don(1)`"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "thieu-doi-chung-va-dot-bien-bat-buoc-spec-n3-n6-n10",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bổ sung đủ đối chứng `claude`/`codex` + 4 đột biến chân trang, canary `ly_do` nhánh hợp lệ + đột biến `\"ro\"`, kiểm `TL_MASTER_KEY=\"\"` + `TL_AGENT_CREDS_FILEID=\"\"` + đột biến thứ tự, `LoiCauHinh=object`, đột biến `kiem_sub` vào `_nap_agy_route`"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "cach-ly-thu-muc-tam-test-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`patch.object(tempfile, \"tempdir\", tam)` + đặt `TEMP`/`TMP`/`TMPDIR` trong `patch.dict(os.environ, ..., clear=True)` của `chay()` và trong `San.env` cho mọi tiến trình con"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "so-sanh-monotonic-xuyen-tien-trinh-va-redirect-none",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ so `monotonic` trong `_AGY_KIEM_SUB`, khóa hồi quy bằng `monotonic=lambda: 0` trong `rlagy_han`; đổi redirect sang `os.devnull` kèm ca `tl_gws.py` ghi `CANARY` ra stderr"
+    }
+  ]
+}

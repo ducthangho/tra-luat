@@ -284,13 +284,13 @@ def rlagy_nap_loi(b):
 
 
 def do(b, api, song, tt, goi=(), chu="", han=15):
-    cu, log, ra = b.env.copy(), Path(b.env["LOG"]), io.StringIO()
+    b.lenh, cu, log, ra = [], b.env.copy(), Path(b.env["LOG"]), io.StringIO()
     log.write_bytes(b"")
-    b.lenh.clear()
     with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(ra):
         nhan, mo = b.m._do_agy_bo_sung(b.env, song, b.m.time.monotonic()+han, api)
     b.chot(CANARY not in mo + ra.getvalue(), "ro")
     ds = [json.loads(x) for x in log.read_text().splitlines()]
+    b.chot(api or not song or goi or not b.lenh, "cli")  # timeout sai phải dừng trước khi gọi, bất kể nhãn
     b.chot(nhan == tt and chu in mo and cu == b.env, "nhan")
     b.chot([x[1:] for x in ds] == list(goi) and len(b.lenh) == int(bool(goi) or cu.get("KIEU") == "oserror"), "cli")
     if b.lenh:
@@ -532,7 +532,7 @@ DOT_BIEN += [
     ('do = _agy_api if api', 'route.MODELS_TIMEOUT = 7; do = _agy_api if api', rlagy_treo, "han"),
     ('job = _job_windows(p.pid) if os.name == "nt" else None', 'job = None\n        _giet_windows = lambda pid, job: p.kill()', rlagy_treo, "don")
     if os.name == "nt" else ('os.killpg(p.pid, signal.SIGKILL)', 'p.kill()', rlagy_treo, "don"),
-    ('tran and not 0 < float(tran) < float("inf")', 'tran and not 0 < float(tran)', rlagy_han, "nhan"),
+    ('tran and not 0 < float(tran) < float("inf")', 'tran and not 0 < float(tran)', rlagy_han, "cli"),
     ('not 0 < float(tran)', 'not -2 < float(tran)', rlagy_han, "cli"),
     ('tran and not 0 <', 'tran is not None and not 0 <', rlagy_han, "nhan"),
     ('if dung else ("CO_MAT"', 'if float(so) > .2 else ("CO_MAT"', rlagy_han, "nhan"),

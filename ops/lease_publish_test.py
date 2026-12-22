@@ -6459,15 +6459,11 @@ def t130_S2_seam_bytes_lech_OID_12_va_parser_KHONG_nhan_byte():
             kho.dong()
 
 
-_DAU_S8_CHUA_CHET = "S8 tiến trình cat-file im lặng chưa chết sau khi doc() thoát"
-
-
+_DAU_S8_CHUA_CHET, _POPEN_GOC = "S8 tiến trình cat-file im lặng chưa chết sau khi doc() thoát", subprocess.Popen
 def _tao_git_im_lang(s: Path) -> Path:
     if os.name == "nt": im = s / "git-im-lang.cmd"; im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
     else: im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
     return im
-
-
 def _nhom_posix_da_chet(pid: int, tran: float = 1.0) -> bool:
     import time
     han = time.monotonic() + tran
@@ -6476,9 +6472,7 @@ def _nhom_posix_da_chet(pid: int, tran: float = 1.0) -> bool:
         except ProcessLookupError: return True
         if time.monotonic() >= han: return False
         time.sleep(0.005)
-
-
-def _con_truc_tiep_posix(pid: int, popen_fn=subprocess.Popen, dung_proc: bool = True) -> list[int]:
+def _con_truc_tiep_posix(pid: int, popen_fn=_POPEN_GOC, dung_proc: bool = True) -> list[int]:
     import contextlib
     if dung_proc and (p_proc := Path(f"/proc/{pid}/task/{pid}/children")).is_file():
         with contextlib.suppress(OSError, ValueError): return [int(x) for x in p_proc.read_text(encoding="ascii").split() if x.isdigit()]
@@ -6489,21 +6483,21 @@ def _con_truc_tiep_posix(pid: int, popen_fn=subprocess.Popen, dung_proc: bool = 
             return [int(c[0]) for d in out.decode("ascii", "replace").splitlines() if len(c := d.split()) == 2 and c[0].isdigit() and c[1].isdigit() and int(c[1]) == pid and int(c[0]) != p_ps.pid]
     return []
 
+def _im_ngoai_le(fn, *a, ok=None):
+    try: v = fn(*a); return v if ok is None else ok
+    except Exception: return None
 
 def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit", dung_proc: bool = True) -> tuple[int, str, float]:
-    import contextlib, time
-    from unittest import mock
+    import contextlib, time; from unittest import mock
     popen_that, da_spawn, co_posix, sup_os = mod.subprocess.Popen, [], hasattr(os, "killpg") and hasattr(os, "getpgid"), contextlib.suppress
-
     def _ghi_popen(*a, **k):
         con = popen_that(*a, **k); muc = [con, None, []]; da_spawn.append(muc)
         if co_posix:
             with sup_os(OSError): muc[1] = os.getpgid(con.pid)
             han_chau, chau = time.monotonic() + 1.0, []
-            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid, popen_that, dung_proc)) and time.monotonic() < han_chau: time.sleep(0.002)
+            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid, _POPEN_GOC, dung_proc)) and time.monotonic() < han_chau: time.sleep(0.002)
             muc[2] = chau
         return con
-
     try:
         t0 = time.monotonic()
         with mock.patch.object(mod.subprocess, "Popen", side_effect=_ghi_popen): rc, td = _ma_chan(mod, kho.doc, oid, loai)
@@ -6517,19 +6511,17 @@ def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit", dung_proc: bool = 
             chot(_nhom_posix_da_chet(con0.pid), f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={con0.pid}")
         return rc, td, troi
     finally:
-        def _im(fn, *a, ok=None):
-            with sup_os(Exception): v = fn(*a); return v if ok is None else ok
         cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)()} | ({os.getpgid(0)} if co_posix else set())
         for con, pg, chau in da_spawn:
-            if co_posix and pg is None: pg = _im(os.getpgid, con.pid)
-            chau_cuoi = list(chau) + ((_im(_con_truc_tiep_posix, con.pid, popen_that) or []) if co_posix and con.poll() is None else [])
+            if co_posix and pg is None: pg = _im_ngoai_le(os.getpgid, con.pid)
+            chau_cuoi = list(chau) + ((_im_ngoai_le(_con_truc_tiep_posix, con.pid, _POPEN_GOC) or []) if co_posix and con.poll() is None else [])
             nhom_rieng = co_posix and pg == con.pid and con.pid not in cam
-            if con.poll() is None or (nhom_rieng and _im(os.killpg, con.pid, 0, ok=True)): _giet_ca_cay(con)
-            if nhom_rieng: _im(os.killpg, con.pid, 9)
-            for pid_c in (p for p in (chau_cuoi if co_posix else ()) if p not in cam): _im(os.kill, pid_c, 9)
-            if con.poll() is None: _im(con.kill)
-            _im(con.wait, 2)
-            for luong in (x for x in (con.stdin, con.stdout, con.stderr) if x is not None and not x.closed): _im(luong.close)
+            if con.poll() is None or (nhom_rieng and _im_ngoai_le(os.killpg, con.pid, 0, ok=True)): _giet_ca_cay(con)
+            if nhom_rieng: _im_ngoai_le(os.killpg, con.pid, 9)
+            for pid_c in (p for p in (chau_cuoi if co_posix else ()) if p not in cam): _im_ngoai_le(os.kill, pid_c, 9)
+            if con.poll() is None: _im_ngoai_le(con.kill)
+            _im_ngoai_le(con.wait, 2)
+            for luong in (x for x in (con.stdin, con.stdout, con.stderr) if x is not None and not x.closed): _im_ngoai_le(luong.close)
 
 
 @ca
@@ -15793,15 +15785,24 @@ def t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay():
                     chot(rc == 12 and mau_td in td and troi < 5, f"proc={dung_proc} lịch {so_nhip_con_han} đợi 12 + {mau_td!r}, được rc={rc} sau {troi:.2f}s: {td}")
                 finally: kho.dong()
         if co_posix:
-            kho, da_mo, popen_goc = mod.KhoObject(cay, deadline=1e12), [], mod.subprocess.Popen
+            kho, da_mo, chau_nl, popen_goc, con_goc = mod.KhoObject(cay, deadline=1e12), [], [], mod.subprocess.Popen, _con_truc_tiep_posix
+            def _nem_khi_co_chau(pid, *a, **k):
+                if not (ds := con_goc(pid, *a, **k)): return []
+                chau_nl.extend(x for x in ds if x not in chau_nl); raise RuntimeError("loi-do-chau")
             try:
                 kho.git_exe = str(im)
-                with mock.patch.object(mod.subprocess, "Popen", side_effect=lambda *a, **k: [p := popen_goc(*a, **k), da_mo.append(p)][0]), mock.patch.dict(globals(), {"_con_truc_tiep_posix": mock.Mock(side_effect=RuntimeError("loi-do-chau"))}):
+                with mock.patch.object(mod.subprocess, "Popen", side_effect=lambda *a, **k: [p := popen_goc(*a, **k), da_mo.append(p) if a and a[0] and str(a[0][0]) == str(im) else None][0]), mock.patch.dict(globals(), {"_con_truc_tiep_posix": _nem_khi_co_chau}):
                     try: _do_doc_im_lang(mod, kho, c2, "commit"); da_nem = False
                     except RuntimeError as ex: da_nem = str(ex) == "loi-do-chau"
-                nhom_chet = len(da_mo) == 1 and _nhom_posix_da_chet(da_mo[0].pid)
-                chot(da_nem and nhom_chet and da_mo[0].poll() is not None and all(x.closed for x in (da_mo[0].stdin, da_mo[0].stdout, da_mo[0].stderr) if x), f"ngoại lệ sau spawn phải thu hồi ngay nhóm tiến trình và đóng pipe: da_nem={da_nem} da_mo={da_mo} nhom_chet={nhom_chet}")
-            finally: kho.dong()
+                nhom_chet = len(da_mo) == 1 and bool(chau_nl) and _nhom_posix_da_chet(da_mo[0].pid)
+                chot(da_nem and nhom_chet and da_mo[0].poll() is not None and all(x.closed for x in (da_mo[0].stdin, da_mo[0].stdout, da_mo[0].stderr) if x), f"ngoại lệ sau spawn phải thu hồi ngay nhóm tiến trình và đóng pipe: da_nem={da_nem} da_mo={da_mo} chau_nl={chau_nl} nhom_chet={nhom_chet}")
+            finally:
+                cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)(), os.getpgid(0)}
+                for pid_c in (x for x in chau_nl if x not in cam): _im_ngoai_le(os.kill, pid_c, 9)
+                for p_mo in da_mo:
+                    _im_ngoai_le(_giet_ca_cay, p_mo); _im_ngoai_le(p_mo.wait, 2)
+                    for luong in (x for x in (p_mo.stdin, p_mo.stdout, p_mo.stderr) if x is not None and not x.closed): _im_ngoai_le(luong.close)
+                kho.dong()
 
 
 # Bảng đột biến u8-m* (#1331 N1–N3), đăng ký vào catalog của t139: (ID, cũ, mới, [(ca đích, tiền tố `chot`)]).

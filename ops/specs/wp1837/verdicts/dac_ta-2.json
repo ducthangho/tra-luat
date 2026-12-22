@@ -1,0 +1,94 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1837",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "4d1b0ace976ab9be466e3829ba162ddc86c8d464656c87d26151c8ac3c0fa1c3",
+  "luc": "2026-12-22T17:39:36Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch b057b54d164c4d989667ef4141f98c28 / agy --output-format text / stdout SHA-256 fdc1705bd0c415c8fdb91335570e8de7c29921a38feb2c4b767c5e65900699d9",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "B01",
+      "class_slug": "optimization-acceptance-oracle",
+      "muc": "P1"
+    },
+    {
+      "id": "B02",
+      "class_slug": "optimization-acceptance-oracle",
+      "muc": "P1"
+    },
+    {
+      "id": "B03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "optimization-acceptance-oracle",
+      "finding_ids": [
+        "B01",
+        "B02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "B03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "B01",
+      "class_slug": "optimization-acceptance-oracle",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 đã thêm fixture_ref, --candidate-callable, candidate_kind, baseline in-process ai-dang-giu --du-bao và 4 pha, nhưng tự phản chứng trên prototype r2 chứng minh 2 lỗ hổng P1 còn mở: (1) chay_benchmark không bọc --candidate-callable trong _SpawnTracker nên callable gian lận bơm +25 subprocess.run([git_exe, '--version']) thật ngoài accounting vẫn qua kiem_dinh_oracle=(True, []); (2) phases_present bị gán cứng list(PHASES_REQUIRED) (dòng 631) và O6 không kiểm hoạt động pha thật, nên xóa toàn bộ thực thi phase_2_guard (0 expand_pairs, 0 hits, 0 misses trên cả W1–W4b) vẫn trả kiem_dinh_oracle=(True, [])."
+    },
+    {
+      "finding_id_truoc": "B02",
+      "class_slug": "optimization-acceptance-oracle",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 đã tách W4 P sạch vs R alternates (len(kho.alternates)==1), sửa W1/W2 regular tracking refs K=2, provenance theo từng cặp và chạy M2/M3 thật ở t301, nhưng tự phản chứng trên prototype r2 chứng minh 4 lỗ hổng O2–O6 còn mở: (1) O5 không kiểm Dw(W4a)==0, Dw(W4b)==0 và tăng tối thiểu 2 khóa raw mới, nên giả lập W4b reset memo Dw=2 trùng hệt raw_keys(W4a) vẫn qua kiem_dinh_oracle=(True, []); (2) O2/O3 không khóa manifest.ref_count theo MODE_SPEC[mode] nên gộp W2 còn 12 ref (delta_refs=0) vẫn qua (True, []); (3) O6 không đối chiếu sum_M==sum(M_by_phase.values())==sum(raw_key_counts.values()) và Dw==sum(v-1), nên gán sum_M=999 vẫn qua (True, []); (4) công thức p95_ms dùng int(len*0.95)-1 thay math.ceil làm 10/10 khối smoke (repeats=2) báo p95_ms < median_ms (bằng min) và repeats=3 báo bằng median."
+    },
+    {
+      "finding_id_truoc": "B03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r2 đã bổ sung 5 ràng buộc Windows, nhưng phần tách alternates W4 sinh lỗi chắn Windows mới cùng 2 lỗ hổng runtime: (1) _chuyen_sang_alternate gọi shutil.rmtree(item) và item.unlink() trần trên R/.git/objects/??/* chứa 5 object rời mode 0o444 (tự đo thật) — thiếu cơ chế hạ quyền onexc/onerror như _fx1800_xoa (ops/lease_publish_test.py:17314-17321) và vắng trong mục Windows đặc tả, chắc chắn ném WinError 5 trên Windows ở cả t299/t300/t301; (2) t300 chạy cp1252 luôn truyền --out nên bỏ qua sys.stdout — đột biến xóa ep_utf8_stdio() vẫn rc=0 ở t300 (--out) trong khi --help dưới cp1252 chết rc=1 UnicodeEncodeError; (3) tự đo trên Linux t299=6.255s, t300=24.225s, t301=32.487s (tổng 62.97s ~3x số 22s đặc tả nêu) do t301 chạy lại trọn chay_benchmark(W1..W4b) 3 lần (~4.400 spawn Git toàn bộ t299–t301, 512 spawn/lượt smoke), đe dọa trần t125 AB_HAN_GIAY=950s trên Windows."
+    },
+    {
+      "finding_id_truoc": "B04",
+      "class_slug": "implementation-size-feasibility",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự áp proto1837_r2_bench.diff và proto1837_r2_T.diff lên bản sao sạch base 1f7ac0ab dưới /tmp: git diff --numstat đo đúng 802 + 162 = 964 dòng thêm / 0 xóa trên 2 tệp; py_compile rc=0; t299_/t300_/t301_/t258_ (0 vi phạm AST) và _kiem_a_wp1758() (có /mirror.git/objects) đều QUA rc=0; bash_nen.py quet rc=0; 964 x 1,25 = 1205 <= 1250 khớp khối nang_tran ADR-0053 (size_exception_sha256 f2917f3230c2da5107db5236c783d9bbd6d0a3de4b0d622e97fb34d91ab78847 đã chủ kho duyệt tại #1745#7960661539)."
+    },
+    {
+      "finding_id_truoc": "B05",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên /review: K7 full_mutant_audit (M9) có mặt ở land_obligations và chua_do_duoc (khớp packet_loop._cham_m9 == True); hinh_dang_ke_thua đủ 5 lớp F01–F05 nền 2 khớp plan-r23.json (canonical SHA-256 c7abaf9e...4bf2) và coverage.md dòng 254–258 kèm neo Q6 #1837#7960129891; dẫn đúng 9 hàng F04 dòng 244–252 coverage.md; dùng đúng thuật ngữ tích hợp (integrated) cho mission/1745/integration; ghi đúng ADR-0070 vắng trên base 1f7ac0ab và ops/ci_duong_nhanh.py trả che_do=day_du, packet_loop=bo_qua trên PR; write_set_hash và size_exception_sha256 khớp byte."
+    }
+  ]
+}

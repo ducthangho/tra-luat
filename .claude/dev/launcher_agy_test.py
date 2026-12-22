@@ -52,7 +52,7 @@ if kieu == "cong": time.sleep(.65)
 print(%r, file=sys.stderr)
 if kieu in ("loi", "loi"+buoc): sys.exit(3)
 print(e.get("RA", "{}") if buoc == "json" else " " if kieu == "trang" else "" if kieu == "err" else %r)
-""" % (KHOA, CANARY, CANARY)
+""" % ((*KHOA, "TL_MASTER_KEY"), CANARY, CANARY)
 # Dòng đầu do chính CLI ghi trước khi chạy, tách khỏi đầu ra dành cho doctor.
 CLI = r"""
 import json, os, sys, time
@@ -69,7 +69,7 @@ elif kieu == "can_khoa" and not bien:
     sys.exit(3)
 elif kieu != "rong":
     print("a\nb")
-""" % (KHOA,)
+""" % ((*KHOA, "TL_MASTER_KEY"),)
 
 
 class TinHieuChotCa(AssertionError):
@@ -222,8 +222,17 @@ def rlagy_sub(b):
 def rlagy_thu_tu(b):
     b.m._MOI_TRUONG_DA_DOC = b.env
     do = next(k["do"] for k in b.m.KHA_NANG if k["ten"] == ORDER)
+    route = b.m._nap_agy_route()
 
-    def kiem(mong):
+    def mong_tu_router():
+        try:
+            thu_tu, nguon = route.thu_tu_hieu_luc(None, dict(b.env))
+            return f"{','.join(thu_tu)} ({nguon})"
+        except route.LoiCauHinh:
+            return None
+
+    def kiem():
+        mong = mong_tu_router()
         for song in (False, True):
             tt, mo = do(None, song)
             b.chot(not b.log, "goi")
@@ -232,17 +241,20 @@ def rlagy_thu_tu(b):
             else:
                 b.chot((tt, mo) == ("DUNG_DUOC", mong), "nguon")
 
-    kiem("sub,api (mac dinh)")
+    kiem()
     b.env["TL_AGY_ORDER"] = "api,sub"
-    kiem("api,sub (bien TL_AGY_ORDER)")
+    kiem()
     b.tep.write_text('{"thu_tu":"sub"}', encoding="utf-8")
-    kiem(f"sub (tep {b.tep})")
+    kiem()
     for du_lieu in ("{", json.dumps({"thu_tu": CANARY})):
         b.tep.write_text(du_lieu, encoding="utf-8")
-        kiem(None)
+        kiem()
 
 
 def rlagy_doctor(b):
+    route = b.m._nap_agy_route()
+    tt_mong, nguon_mong = route.thu_tu_hieu_luc(None, b.env)
+    chi_tiet_mong = f"{','.join(tt_mong)} ({nguon_mong})"
     for ds in [(), *((k,) for k in KHOA), KHOA]:
         for k in KHOA:
             b.env.pop(k, None)
@@ -250,11 +262,17 @@ def rlagy_doctor(b):
         for song in (False, True):
             cu = b.env.copy()
             cc, kn = b.doctor(song)
-            b.chot(cc["xac_thuc_ok"] is bool(ds) and kn[SUB]["trang_thai"] == "CO_MAT", "tach")
-            b.chot(kn[ORDER]["chi_tiet"] == "sub,api (mac dinh)", "thu_tu")
+            b.chot(cc["xac_thuc_ok"] is False and kn[SUB]["trang_thai"] == "CO_MAT", "tach")
+            b.chot(kn[ORDER]["chi_tiet"] == chi_tiet_mong, "thu_tu")
             models = [v for a, v, _ in b.log if a == ("models",)]
-            b.chot(b.env == cu and models == ([ds, ()] if ds else [()]), "dem")
+            b.chot(b.env == cu and models == [()], "dem")
             b.chot(b.log[-1][:2] == (("--version",), ()) and "1.6.1" in kn[SUB]["chi_tiet"], "lenh")
+            b.log.clear()
+            b.m._do_antigravity(b.env)
+            b.chot([v for a, v, _ in b.log if a == ("models",)] == [], "dem")
+            b.log.clear()
+            b.m._do_antigravity(dict(b.env, _KHAC_BAM="1"))
+            b.chot([v for a, v, _ in b.log if a == ("models",)] == [()], "dem")
 
 
 def rlagy_cam_tra(b):
@@ -268,19 +286,52 @@ def rlagy_cam_tra(b):
         __getitem__ = __contains__ = pop = get
 
     dem = b.m._XAC_THUC_DA_DO = Dem()
+    b.m._XAC_THUC_ENV_BAM.clear()
     b.env["google_api_key"] = ""
     b.m._do_antigravity(b.env)
     b.chot(not dem.da_tra, "tra")
+    b.m._XAC_THUC_ENV_BAM[(str(b.agt), ("models",))] = "bam-khac"
+    b.m._do_antigravity(b.env)
+    b.chot(not dem.da_tra, "tra")
+    sub = b.m._env_agy_sub(b.env)
+    b.m._XAC_THUC_ENV_BAM[(str(b.agt), ("models",))] = b.m._bam_env_agy(sub)
+    dict.__setitem__(dem, (str(b.agt), ("models",)), (True, "", False, "m1\nm2\n"))
+    b.log.clear()
+    tt, mo = b.m._do_antigravity(b.env)
+    b.chot(dem.da_tra and tt == "DUNG_DUOC" and "2 model" in mo and not b.log, "tra")
 
 
 def rlagy_nap_loi(b):
     b.env.update(dict.fromkeys(KHOA, CANARY))
-    _, kn = b.doctor()
+    try:
+        _, kn = b.doctor()
+    except Exception:
+        b.chot(False, "nap")
     b.chot(kn[ORDER]["trang_thai"] == "KHONG_DO_DUOC" and "agy_route" in kn[ORDER]["chi_tiet"], "nap")
     b.chot(kn[SUB]["trang_thai"] == "CO_MAT", "du_phong")
     b.env = {k: v for k, v in b.env.items() if k not in KHOA}
+    # doctor() giữ bảng bằng chứng cùng lượt với băm env đã lọc; dọn trước khi gọi lại đơn vị độc lập.
+    b.m._XAC_THUC_DA_DO.clear()
+    b.m._XAC_THUC_ENV_BAM.clear()
     rlagy_go(b)
     rlagy_sub(b)
+
+
+def rlagy_dung_env_loi(b):
+    b.env.update(dict.fromkeys((*KHOA, "gemini_api_key", "TL_MASTER_KEY", "tl_master_key"), CANARY))
+    for than, diem in [
+        ("return None", "kieu"),
+        ("return []", "kieu"),
+        (f"raise RuntimeError({CANARY!r})", "bat_loi"),
+    ]:
+        b.route.write_text(ROUTE + f"\ndef dung_env(*a): {than}", encoding="utf-8")
+        try:
+            cc, kn = b.doctor()
+        except Exception:
+            b.chot(False, diem)
+        b.chot(cc["xac_thuc_ok"] is False and kn[SUB]["trang_thai"] == MAT, diem)
+        b.chot(kn[ORDER]["trang_thai"] == DUOC, diem)
+        b.chot(all(bien == () for _, bien, _ in b.log), diem)
 
 
 def do(b, api, song, tt, goi=(), chu="", han=15):
@@ -300,50 +351,60 @@ def do(b, api, song, tt, goi=(), chu="", han=15):
             b.chot(cmd == ([sys.executable, str(b.tl), *goi_api(b, True)[0][0]] if cu["MONG"] == "wrapper" else [str(b.agt), *SET]), "cli")
 
 def rlagy_api(b):
-    b.env.update(GEMINI_API_KEY="x", GOOGLE_API_KEY="y", tl_gemini_api_key=CANARY)
-    mal = f'raise ValueError({CANARY!r})'
-    def thu(tt, tl=False, cam=False):
-        nguon = ("agent-creds-exec --gemini" if tl else KHOA[-1]) if tt == CO else ""
-        b.env["MONG"] = "wrapper" if tl else CANARY
-        for ks in (False, True):
-            with patch.object(Path, "is_file", autospec=True, side_effect=Path.is_file) as kiem, \
-                    patch("runpy.run_path", wraps=__import__("runpy").run_path) as nap:
-                do(b, True, ks, DUOC if ks and tt == CO else tt, goi_api(b, tl) if ks and tt == CO else [], nguon)
-                b.chot((not cam or not nap.called) and (tl or tt != CO or not kiem.called), "phu")
-    thu(CHUA)
-    b.env.update(TL_GEMINI_API_KEY=CANARY, TL_MASTER_KEY=CANARY)
-    thu(CO, cam=True)
-    b.gws.write_text(mal)
-    thu(CO, cam=True)
-    b.env["TL_GEMINI_API_KEY"] = " "
-    thu(CHUA, cam=True)
-    b.tl.write_text(GIA)
-    (b.tl.parent.parent/"tl_agent_creds.enc").touch()
-    for override in (CANARY, ""):
-        b.env.update(TL_MASTER_KEY="", TL_AGENT_CREDS_FILEID=override)
-        thu(CHUA, cam=True)
-    b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID=CANARY)
-    thu(CO, True, True)
-    b.env["TL_AGENT_CREDS_FILEID"] = ""
-    for src, nhan in [(mal, KHONG), ("", KHONG), ('AGENT_CREDS_FILEID=""', CHUA), (f'import sys; sys.stderr.write({CANARY!r}); AGENT_CREDS_FILEID=" "', CO)]:
-        b.gws.write_text(src)
-        thu(nhan, True)
-    b.env["TL_GEMINI_API_KEY"] = CANARY
-    thu(CO, cam=True)
-    b.gws.write_text(mal)
-    thu(CO, cam=True)
+    b.gws.write_text('AGENT_CREDS_FILEID = "id-gia"\n', encoding="utf-8")
+    for co_tl in (False, True):
+        if co_tl:
+            b.tl.write_text(GIA, encoding="utf-8")
+        elif b.tl.exists():
+            b.tl.unlink()
+        for co_enc in (False, True):
+            enc = b.tl.parent.parent / "tl_agent_creds.enc"
+            if co_enc:
+                enc.touch()
+            elif enc.exists():
+                enc.unlink()
+            for master in ("", " ", CANARY):
+                for tl_gem in ("", CANARY):
+                    for fileid in ("", CANARY):
+                        b.env.update(GEMINI_API_KEY="x", GOOGLE_API_KEY="y", tl_gemini_api_key=CANARY,
+                                     TL_GEMINI_API_KEY=tl_gem, TL_MASTER_KEY=master, TL_AGENT_CREDS_FILEID=fileid)
+                        tt = CHUA if (not co_tl or not master.strip()) else KHONG
+                        chu = "" if tt == CHUA else "chua co helper ID"
+                        for ks in (False, True):
+                            with patch("runpy.run_path", wraps=__import__("runpy").run_path) as nap:
+                                do(b, True, ks, tt, (), chu)
+                                b.chot(not nap.called, "phu")
 
-def goi_api(b, tl):
-    return ([[["agent-creds-exec", "--gemini", "--", str(b.agt), *SET], [], False]] if tl else []) + [[SET, [KHOA[0]], True]]
 
-def rlagy_song(b):
-    b.tl.write_text(GIA)
-    for tl in (False, True):
-        b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID=" ", GEMINI_API_KEY="x", GOOGLE_API_KEY="y",
-                     TL_GEMINI_API_KEY="" if tl else CANARY, MONG="wrapper" if tl else CANARY)
-        for kieu, tt in [("", DUOC), ("loi", CO), ("trang", KHONG), ("err", KHONG), ("oserror", KHONG)]:
-            b.env["KIEU"] = kieu
-            do(b, True, True, tt, [] if kieu == "oserror" else goi_api(b, tl), "khong thanh cong" if tt == CO else "")
+def rlagy_khoa_gia(b):
+    b.env.update(dict.fromkeys(KHOA, CANARY), TL_MASTER_KEY=CANARY, tl_master_key=CANARY, RA=usage(.5))
+    b.kieu = "duoc"
+    for co_tl in (False, True):
+        if co_tl:
+            b.tl.write_text(GIA, encoding="utf-8")
+        elif b.tl.exists():
+            b.tl.unlink()
+        for song in (False, True):
+            log = Path(b.env["LOG"])
+            log.write_bytes(b"")
+            cc, kn = b.doctor(song)
+            b.chot(cc["xac_thuc_ok"] is True and kn[SUB]["trang_thai"] == DUOC, "nhan")
+            b.chot(kn[API]["trang_thai"] == (KHONG if co_tl else CHUA), "nhan")
+            goi_cli = [a for a, _, _ in b.log]
+            b.chot(goi_cli == [("--version",), ("models",)], "lenh")
+            b.chot(all(bien == () for _, bien, _ in b.log), "go")
+            if song:
+                ds = [json.loads(x) for x in log.read_text().splitlines()]
+                b.chot([x[1:] for x in ds] == HAI, "cli")
+            else:
+                b.chot(log.read_text() == "", "cli")
+        b.kieu = "can_khoa"
+        b.log.clear()
+        cc, kn = b.doctor(False)
+        b.chot(cc["xac_thuc_ok"] is False and kn[SUB]["trang_thai"] == MAT, "nhan")
+        b.chot([a for a, _, _ in b.log] == [("--version",), ("models",), ("--version",)], "lenh")
+        b.chot(all(bien == () for _, bien, _ in b.log), "go")
+        b.kieu = "duoc"
 
 def usage(x):
     return json.dumps({"command":{"data":{"groups":[{}, {"name":NHOM, "buckets":[{"remaining_fraction":v} for v in (x,.8)]}]}}})
@@ -379,10 +440,9 @@ def rlagy_kq(b):
 
 def rlagy_giao_dien(b):
     b.env.update(TL_GEMINI_API_KEY=CANARY, RA=usage(.5))
-    for ten in ("SETTINGS_API", "kiem_sub", "dung_env", "thu_tu_hieu_luc", "LoiCauHinh", ""):
-        chung = ten not in ("SETTINGS_API", "kiem_sub")
-        for loi in ([f"del {ten}", f"{ten}=None"] if ten else [""]) + (
-                ['SETTINGS_API="{"', 'SETTINGS_API='+repr('{"modelProvider":"x"}')] if ten=="SETTINGS_API" else ["LoiCauHinh=object"] if ten=="LoiCauHinh" else []):
+    for ten in ("kiem_sub", "dung_env", "thu_tu_hieu_luc", "LoiCauHinh", ""):
+        chung = ten != "kiem_sub"
+        for loi in ([f"del {ten}", f"{ten}=None"] if ten else [""]) + (["LoiCauHinh=object"] if ten == "LoiCauHinh" else []):
             if ten:
                 b.route.write_text(ROUTE+"\n"+loi, encoding="utf-8")
             else:
@@ -390,8 +450,7 @@ def rlagy_giao_dien(b):
             for ks in (False, True):
                 k = b.doctor(ks)[1]
                 b.chot(k[ORDER]["trang_thai"] == (KHONG if chung else DUOC) and k[SUB]["trang_thai"] == MAT, "cu")
-                b.chot(k[API]["trang_thai"] == ((DUOC if ks else CO) if ten=="kiem_sub" else KHONG) and
-                       k[HAN]["trang_thai"] == ((DUOC if ks else MAT) if ten=="SETTINGS_API" else KHONG), "giao")
+                b.chot(k[API]["trang_thai"] == (CHUA if ten == "kiem_sub" else KHONG) and k[HAN]["trang_thai"] == KHONG, "giao")
                 with patch.object(b.m, "_cac_duong_dan", return_value=[]):
                     k = b.doctor(ks)[1]
                     b.chot(all(k[t]["trang_thai"]=="THIEU" for t in MOI), "vang")
@@ -444,10 +503,9 @@ def rlagy_treo(b):
             return _winapi.WaitForSingleObject(h, 0) != 0
         finally:
             _winapi.CloseHandle(h)
-    for kieu, tl in [("models",True), ("models",False), ("sub",False), ("json",False), ("cong",False)]:
-        b.env.update(TL_MASTER_KEY=CANARY, TL_AGENT_CREDS_FILEID="x", TL_GEMINI_API_KEY="" if tl else CANARY,
-                     MONG="wrapper" if tl else CANARY, RA=usage(.5), KIEU=kieu)
-        goi = goi_api(b, tl) if kieu == "models" else HAI[:1] if kieu == "sub" else HAI
+    for kieu in ("sub", "json", "cong"):
+        b.env.update(RA=usage(.5), KIEU=kieu)
+        goi = HAI[:1] if kieu == "sub" else HAI
         log, thoat = Path(b.env["LOG"]), Path(b.env["LOG"]+".thoat")
         goc, doi, cho = b.m.subprocess.Popen, [], None
         def cho_san_sang(timeout):
@@ -479,7 +537,7 @@ def rlagy_treo(b):
             with patch.object(b.m.subprocess, "Popen", mo), patch.object(b.m, "time", types.SimpleNamespace(
                     sleep=time.sleep, monotonic=lambda: bat_dau+(14 if b.lenh else 0))):
                 bat_dau = time.monotonic()
-                do(b, kieu == "models", True, KHONG, goi)
+                do(b, False, True, KHONG, goi)
             b.chot(doi and 0 < doi[0] <= 1.01 and route.MODELS_TIMEOUT == 120, "han")
             b.chot(da_don(1) and b.p.poll() is not None, "don")
         finally:
@@ -489,7 +547,7 @@ def rlagy_treo(b):
             if not da_don(3):
                 raise RuntimeError("CLI gia con song")
 
-CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_song, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi)
+CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi)
 DOT_BIEN = [
     ('sub = route.dung_env(mt, "sub")', 'sub = mt', rlagy_go, "go"),
     ('sub (dang nhap Google)', 'api', rlagy_sub, "nhan"),
@@ -497,39 +555,51 @@ DOT_BIEN = [
     ('"KHONG_DO_DUOC", "cau hinh thu tu agy', '"DUNG_DUOC", "cau hinh thu tu agy', rlagy_thu_tu, "loi"),
     ('route = _nap_agy_route()\n    if route is None:\n        return',
      '_do_antigravity(mt)\n    route = _nap_agy_route()\n    if route is None:\n        return', rlagy_thu_tu, "goi"),
-    ('len(sub) == len(mt)', 'True', rlagy_doctor, "tach"),
-    ('len(sub) == len(mt)', 'False', rlagy_doctor, "dem"),
-    ('if cung_env:', 'if True:', rlagy_cam_tra, "tra"),
+    ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', 'if True:', rlagy_doctor, "dem"),
+    ('moi_truong = _env_agy_sub(moi_truong_goc) if c["ten"] == "agy" else moi_truong_goc',
+     'moi_truong = moi_truong_goc', rlagy_doctor, "tach"),
+    ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', 'if False:', rlagy_doctor, "dem"),
     ('return None\n\n\ndef _do_agy_thu_tu', 'raise\n\n\ndef _do_agy_thu_tu', rlagy_nap_loi, "nap"),
     ('if k.upper() not in khoa', 'if k not in khoa', rlagy_nap_loi, "go"),
     ('"ten": "agy-thu-tu"', '"ten": "antigravity"', rlagy_doctor, "so_muc"),
     ('return (tt, f"sub (dang nhap Google)', 'return (tt, f"gia-1807-khong-duoc-in sub (dang nhap Google)',
      rlagy_doctor, "ro"),
 ] + [
-    ("if cung_env:", f"{phep_tra}\n    if cung_env:", rlagy_cam_tra, "tra")
+    ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:',
+     f'{phep_tra}\n    if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', rlagy_cam_tra, "tra")
     for phep_tra in ("duong_agy in _XAC_THUC_DA_DO", "_XAC_THUC_DA_DO[duong_agy]", "_XAC_THUC_DA_DO.pop(duong_agy, None)")
 ] + [(f'"{k}"', '"KHOA_KHAC"', rlagy_nap_loi, "du_phong") for k in KHOA]
 
 
 DOT_BIEN += [
-    ('if not tl.is_file() or ', 'if tl.is_file() and not mt.get("TL_AGENT_CREDS_FILEID"): runpy.run_path(str(tl.with_name("tl_gws.py")))\n        if not tl.is_file() or ', rlagy_api, "nhan"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     'if (mt.get("TL_GEMINI_API_KEY") or "").strip(): return ("CO_CREDENTIAL", "TL_GEMINI_API_KEY")\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "nhan"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     'if ks: return ("DUNG_DUOC", "API models")\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "nhan"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     'if (tl.parent.parent / "tl_agent_creds.enc").is_file(): return ("CO_CREDENTIAL", "enc")\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "nhan"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     '_chay_agy_doctor([agy, "models"], mt, het_han)\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "cli"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     '_chay_agy_doctor([sys.executable, str(tl), "agent-creds-exec", "--gemini", "--", agy, "models"], mt, het_han)\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "cli"),
+    ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     'if tl.is_file(): runpy.run_path(str(tl.with_name("tl_gws.py")))\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
+     rlagy_api, "phu"),
+    ('not tl.is_file() or ', '', rlagy_api, "nhan"),
+    (' or not (mt.get("TL_MASTER_KEY") or "").strip()', '', rlagy_api, "nhan"),
+    ('(mt.get("TL_MASTER_KEY") or "").strip()', 'mt.get("TL_MASTER_KEY")', rlagy_api, "nhan"),
+    ('return {k: v for k, v in sub.items() if k.upper() != "TL_MASTER_KEY"}', 'return sub', rlagy_khoa_gia, "go"),
+    ('mt = {k: v for k, v in mt.items() if k.upper() != "TL_MASTER_KEY"}', '', rlagy_khoa_gia, "cli"),
     ('if callable(route.dung_env)', 'if callable(route.kiem_sub) and callable(route.dung_env)', rlagy_giao_dien, "cu"),
     ('mo = f"Gemini Models con', 'mo = route.kiem_sub(agy, mt, None)["ly_do"] + f"Gemini Models con', rlagy_kq, "ro"),
-    ('if not mt.get("TL_AGENT_CREDS_FILEID"):', 'if False:', rlagy_api, "nhan"),
-    ('if not mt.get("TL_AGENT_CREDS_FILEID"):', 'if (tl.parent.parent/"tl_agent_creds.enc").is_file(): return thieu\n        if not mt.get("TL_AGENT_CREDS_FILEID"):', rlagy_api, "nhan"),
-    ('if not ks:\n        return ("CO_CREDENTIAL"', 'if False:\n        return ("CO_CREDENTIAL"', rlagy_api, "nhan"),
     ('if not ks:\n        return ("CO_MAT", "chua do han muc', 'if False:\n        return ("CO_MAT", "chua do han muc', rlagy_han, "nhan"),
-    ("if 'GEMINI_API_KEY' not in env:", "if True:", rlagy_api, "nhan"),
-    ('env = route.dung_env(mt, "api")', 'env = route.dung_env({k.upper():v for k,v in mt.items()}, "api")', rlagy_api, "nhan"),
-    ('if \'GEMINI_API_KEY\' not in env:', 'if not Path(__file__).is_file() and \'GEMINI_API_KEY\' not in env:', rlagy_api, "phu"),
-    ('not tl.is_file() or ', '', rlagy_api, "nhan"), (' or not mt.get("TL_MASTER_KEY")', '', rlagy_api, "nhan"),
-    ('if not mt.get("TL_AGENT_CREDS_FILEID"):', 'if True:', rlagy_api, "nhan"),
-    ('if not mac_dinh:', 'if False:', rlagy_api, "nhan"),
-    ('"--settings", route.SETTINGS_API, ', '', rlagy_song, "cli"),
-    ('"--gemini", "--", *lenh', '"--other", "--", *lenh', rlagy_song, "cli"),
-    ('or (rc == 0 and not ra.strip())', '', rlagy_song, "nhan"),
     ('rc = p.wait(timeout=max(0, het_han - time.monotonic()))', 'rc = p.wait(timeout=120)', rlagy_treo, "han"),
-    ('do = _agy_api if api', 'route.MODELS_TIMEOUT = 7; do = _agy_api if api', rlagy_treo, "han"),
+    ('if not callable(route.kiem_sub):', 'route.MODELS_TIMEOUT = 7\n    if not callable(route.kiem_sub):', rlagy_treo, "han"),
     ('job = _job_windows(p.pid) if os.name == "nt" else None', 'job = None\n        _giet_windows = lambda pid, job: p.kill()', rlagy_treo, "don")
     if os.name == "nt" else ('os.killpg(p.pid, signal.SIGKILL)', 'p.kill()', rlagy_treo, "don"),
     ('tran and not 0 < float(tran) < float("inf")', 'tran and not 0 < float(tran)', rlagy_han, "cli"),
@@ -539,8 +609,16 @@ DOT_BIEN += [
     ('rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)',
      'k = route.kiem_sub(agy, mt, None)\n    rc, ra = 0, json.dumps([k["dung"], k["nhom"], k["han_muc"]])', rlagy_han, "cli"),
     ('not callable(route.kiem_sub)', 'False', rlagy_giao_dien, "giao"),
-    ('json.loads(route.SETTINGS_API) != {"modelProvider": "gemini"}', 'False', rlagy_giao_dien, "giao"),
     ('if not ds:', 'if not ds and False:', rlagy_giao_dien, "vang"),
+    ('    if route is not None:\n        try:\n            sub = route.dung_env(mt, "sub")\n        except Exception:\n            sub = None',
+     '    if route is not None:\n        sub = route.dung_env(mt, "sub")',
+     rlagy_dung_env_loi, "bat_loi"),
+    ('    if not isinstance(sub, dict):\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+     '    if route is None:\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+     rlagy_dung_env_loi, "kieu"),
+    ('    if not isinstance(sub, dict):\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+     '    if sub is None:\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+     rlagy_dung_env_loi, "kieu"),
     ('if k["ten"] not in _AGY_BO_SUNG:', 'if True:', rlagy_ket, "ket"),
     ('if k["ten"] in _AGY_BO_SUNG:\n            continue', 'if False: continue', rlagy_ket, "ket"),
 ] + [(f'if k["ten"] in _AGY_BO_SUNG:  # {x}', y, rlagy_ket, diem) for x in ("khac phuc","canh bao")

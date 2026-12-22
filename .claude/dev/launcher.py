@@ -3501,6 +3501,7 @@ _MOI_TRUONG_DA_DOC: dict[str, str] | None = None
 # ảnh chụp của lượt trước. Gọi `_do_antigravity` NGOÀI `doctor` thì bảng rỗng và nó
 # tự chạy probe như cũ — hợp đồng độc lập của hàm không đổi.
 _XAC_THUC_DA_DO: dict[tuple[str, tuple[str, ...]], tuple[bool, str, bool, str]] = {}
+_XAC_THUC_ENV_BAM: dict[tuple[str, tuple[str, ...]], str] = {}
 
 _LA_WINDOWS = platform.system() == "Windows"
 PROBE_TIMEOUT_GIAY = 25.0 if _LA_WINDOWS else 8.0
@@ -4986,9 +4987,29 @@ def _do_agy_thu_tu(mt):
     return ("DUNG_DUOC", f"{','.join(thu_tu)} ({nguon})")
 
 
-def _bang_chung_agy(duong_agy, cung_env):
-    # CONG_CU dùng env phiên. Chỉ tái sử dụng bằng chứng cùng lượt nếu sub không gỡ biến.
-    if cung_env:
+def _bam_env_agy(mt: dict[str, str]) -> str:
+    return hashlib.sha256(
+        json.dumps(sorted((str(k), str(v)) for k, v in mt.items()), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def _env_agy_sub(mt: dict[str, str]) -> dict[str, str]:
+    route = _nap_agy_route()
+    sub = None
+    if route is not None:
+        try:
+            sub = route.dung_env(mt, "sub")
+        except Exception:
+            sub = None
+    if not isinstance(sub, dict):
+        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
+        sub = {k: mt[k] for k in mt if k.upper() not in khoa}
+    return {k: v for k, v in sub.items() if k.upper() != "TL_MASTER_KEY"}
+
+
+def _bang_chung_agy(duong_agy, bam_env):
+    # Chỉ tái sử dụng bằng chứng cùng lượt khi băm env đã lọc khớp.
+    if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:
         da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
         return da_do
     return None
@@ -4996,13 +5017,8 @@ def _bang_chung_agy(duong_agy, cung_env):
 
 def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]:
     mt = _env_da_chuan(moi_truong)
-    route = _nap_agy_route()
-    if route is None:
-        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
-        sub = {k: mt[k] for k in mt if k.upper() not in khoa}
-    else:
-        sub = route.dung_env(mt, "sub")
-    tt, mo_ta = _do_agy_sub(sub, len(sub) == len(mt))
+    sub = _env_agy_sub(mt)
+    tt, mo_ta = _do_agy_sub(sub, _bam_env_agy(sub))
     return (tt, f"sub (dang nhap Google) · {mo_ta}")
 
 
@@ -5039,31 +5055,11 @@ def _chay_agy_doctor(lenh, env, het_han):
         return rc, ra.read().decode("utf-8", "replace")
 
 def _agy_api(route, agy, mt, ks, het_han):
-    if not isinstance(route.SETTINGS_API, str) or json.loads(route.SETTINGS_API) != {"modelProvider": "gemini"}:
-        return _AGY_KHONG_DO
-    env = route.dung_env(mt, "api")
-    lenh = [agy, "--settings", route.SETTINGS_API, "models"]
-    nguon = 'TL_GEMINI_API_KEY'
-    if 'GEMINI_API_KEY' not in env:
-        tl = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
-        thieu = ("CHUA_XAC_THUC", "thieu cau hinh API")
-        if not tl.is_file() or not mt.get("TL_MASTER_KEY"):
-            return thieu
-        if not mt.get("TL_AGENT_CREDS_FILEID"):
-            with open(os.devnull, "w", encoding="utf-8") as an, contextlib.redirect_stdout(an), contextlib.redirect_stderr(an):
-                mac_dinh = runpy.run_path(str(tl.with_name("tl_gws.py")))["AGENT_CREDS_FILEID"]
-            if not mac_dinh:
-                return thieu
-        lenh = [sys.executable, str(tl), "agent-creds-exec", "--gemini", "--", *lenh]
-        nguon = "agent-creds-exec --gemini"
-    if not ks:
-        return ("CO_CREDENTIAL", nguon + " · chi du cau hinh, chua kiem song")
-    rc, ra = _chay_agy_doctor(lenh, env, het_han)
-    if rc is None or (rc == 0 and not ra.strip()):
-        return _AGY_KHONG_DO
-    if rc != 0:
-        return ("CO_CREDENTIAL", nguon + " · kiem song khong thanh cong")
-    return ("DUNG_DUOC", nguon + " · API models")
+    tl = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
+    thieu = ("CHUA_XAC_THUC", "thieu cau hinh API")
+    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():
+        return thieu
+    return ("KHONG_DO_DUOC", "chua co helper ID")
 
 # Giữ nguyên các trần riêng của A. Tiến trình cha giới hạn cả chuỗi, kể cả nạp Python.
 _AGY_KIEM_SUB = """
@@ -5084,6 +5080,7 @@ def _agy_han_muc(route, agy, mt, ks, het_han):
         return _AGY_KHONG_DO
     tep = str(Path(__file__).with_name("agy_route.py"))
     lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy]
+    mt = {k: v for k, v in mt.items() if k.upper() != "TL_MASTER_KEY"}
     rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
     if rc != 0:
         return _AGY_KHONG_DO
@@ -5114,7 +5111,7 @@ def _do_agy_bo_sung(mt, ks, het_han, api):
     except (Exception, SystemExit):
         return _AGY_KHONG_DO
 
-def _do_agy_sub(mt, cung_env):
+def _do_agy_sub(mt, bam_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
 
     Bốn trạng thái (Spec 6.2):
@@ -5136,7 +5133,7 @@ def _do_agy_sub(mt, cung_env):
             la_fallback = not any(Path(p).resolve() == Path(duong_agy).parent.resolve() for p in path_items if Path(p).exists()) if path_items else True
         duoi_path = " · đã cài, PATH phiên này chưa thấy — mở terminal mới" if la_fallback else ""
 
-        da_do = _bang_chung_agy(duong_agy, cung_env)
+        da_do = _bang_chung_agy(duong_agy, bam_env)
         if da_do is not None:
             ok_xt, mo_ta_xt, qua_han_xt, ra_xt = da_do
         else:
@@ -6188,9 +6185,11 @@ def lenh_doctor(a) -> int:
     # phải nếp code: kết luận "công cụ không dùng được" chỉ có nghĩa khi đã biết
     # nó xác thực bằng đường nào (bài học 15-08-2026).
     moi_truong, moi_truong_cong_khai = _doc_moi_truong()
+    moi_truong_goc = moi_truong
     global _MOI_TRUONG_DA_DOC
     _MOI_TRUONG_DA_DOC = moi_truong
     _XAC_THUC_DA_DO.clear()        # lượt mới, bằng chứng mới — không đọc ảnh chụp cũ
+    _XAC_THUC_ENV_BAM.clear()
     he = platform.system()
     ket = []
     thieu_bat_buoc = []
@@ -6200,6 +6199,7 @@ def lenh_doctor(a) -> int:
     # hạn chung.
     het_han = time.monotonic() + _tran_doctor()
     for c in CONG_CU:
+        moi_truong = _env_agy_sub(moi_truong_goc) if c["ten"] == "agy" else moi_truong_goc
         thay = None
         co_mat_nhung_hong = None
         het_ngan_sach = None
@@ -6306,6 +6306,7 @@ def lenh_doctor(a) -> int:
                 # phải thấy "CHƯA ĐO ĐƯỢC" chứ không được tự chạy thêm lần ba.
                 _XAC_THUC_DA_DO[(thay["duong_dan"], tuple(c["xac_thuc"]))] = (
                     xac_thuc_ok is True, xt_mo_ta_cuoi, bool(xt_qua_han), xt_dau_ra)
+                _XAC_THUC_ENV_BAM[(thay["duong_dan"], tuple(c["xac_thuc"]))] = _bam_env_agy(moi_truong)
         cai = c["cai"].get(he) or c["cai"].get("*") or ""
         bb = _bat_buoc(c, moi_truong)
         muc = {"ten": c["ten"], "bat_buoc": bb, "co": thay is not None,
@@ -6347,6 +6348,7 @@ def lenh_doctor(a) -> int:
             chua_do_bat_buoc.append(c["ten"])
         elif bb and (thay is None or xac_thuc_ok is False or bi_che):
             thieu_bat_buoc.append(c["ten"])
+    moi_truong = moi_truong_goc
 
     # --- KHẢ DỤNG, không chỉ CÓ MẶT.
     # `--version` chạy được KHÔNG chứng minh công cụ dùng được: `codex --version` in

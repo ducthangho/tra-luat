@@ -490,15 +490,16 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
 
 | Mục | Mặc định | Khi thêm `--kiem-song` |
 |---|---|---|
-| `antigravity` | Chạy `agy models` cho phiên Google sau khi gỡ các biến khoá | Vẫn kiểm tra đăng nhập Google |
+| `antigravity` | Chạy `agy models` cho phiên Google sau khi gỡ các biến khoá và `TL_MASTER_KEY` | Vẫn kiểm tra đăng nhập Google trong env đã lọc |
 | `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub,api` | Vẫn chỉ đọc cấu hình |
-| `antigravity-api` | `CO_CREDENTIAL` chỉ cho biết có cấu hình | `DUNG_DUOC` khi `models` qua đúng đường API trả mã 0 và stdout có nội dung |
-| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức | Kiểm tra `models` trước rồi mới gọi `/usage` cho nhóm `Gemini Models` |
+| `antigravity-api` | Chỉ kiểm tra điều kiện cấu hình gói Drive (`scripts/tl.py`, `TL_MASTER_KEY`; trước khi có helper ID trả `KHONG_DO_DUOC`) | Đóng hoàn toàn đường API: không gọi `agy --settings`, wrapper hay API Gemini |
+| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức | Kiểm tra `models` trước rồi mới gọi `/usage` cho nhóm `Gemini Models` trong env đã lọc |
 
-API ưu tiên `TL_GEMINI_API_KEY` khác trắng. Nếu thiếu, doctor kiểm tra `scripts/tl.py`, `TL_MASTER_KEY`
-và ID tệp từ `TL_AGENT_CREDS_FILEID` hoặc mặc định của kho. Chỉ khi kiểm sống mới dùng
-`agent-creds-exec --gemini` cho đường gián tiếp. Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
-Nếu lệnh API trả mã khác 0, `CO_CREDENTIAL` kèm thông báo kiểm tra thất bại vẫn chỉ nói về cấu hình.
+Trong `doctor` (cả mặc định lẫn `--kiem-song`), đường API của `antigravity-api` bị đóng: không dùng
+`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings`, không chạy `agent-creds-exec --gemini`, không
+`runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
+`CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY`, và kết quả `models` chỉ tái dùng
+sang `antigravity` khi băm env đã lọc khớp. Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
 Phần còn lại thấp nhất bằng hoặc dưới sàn `TL_AGY_SUB_SAN` (mặc định 0) thì hiện `CO_MAT` và
 `het han muc`. Trên sàn thì hiện `DUNG_DUOC`. Khi không đo được, doctor hiện `KHONG_DO_DUOC`,
 dù `agy_route.py exec` vẫn có thể chọn `sub`. Không suy ra hết hạn mức từ lỗi đo.

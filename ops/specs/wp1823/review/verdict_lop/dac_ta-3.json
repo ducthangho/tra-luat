@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1823",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e1fc0bde98f913f0feb807df5e3a37c994b0a4330f5e4c5c4bfb68a4c8eb0b86",
+  "luc": "2026-12-22T02:40:45Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1823-r3-dac-ta/reviewruns/9b405086/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-10",
+      "class_slug": "legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split",
+      "finding_ids": [
+        "F-10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-06",
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-06` | `k6-m3a-required-set-narrowing-and-env-skip-gap` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L10-L39), [L49-L53](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L49-L53), [L97-L132](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L97-L132), [mission-1824-r1.yaml](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/mission-1824-r1.yaml#L7-L95) và [gh-1824-integration-r1.md](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/gh-1824-integration-r1.md#L5-L32) với [packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3565-L3614), [L3903-L3908](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3903-L3908), [ci_dang_ky_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/ci_dang_ky_test.py), [ci.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/ci.yml), [launcher-windows.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/launcher-windows.yml), [lease-pr.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/lease-pr.yml), [ci-dot-bien-du.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/ci-dot-bien-du.yml) và [refs-1817.md](file:///C:/tl-win/wp1823r3b/review-local/refs-1817.md): (1) **Gỡ khóa tự thân K6 và khóa vòng tròn:** chuyển sang Mission `#1824` (`ADR-0027`, nhánh `mission/1824/integration` từ `B0`), tách ba tiền nhiệm `#1825` (`wp1823_cli.py`), `#1826` (`wp1823_process.py`), `#1827` (`wp1823_shell.py`, `wp1823_platform.py`) thành mô-đun độc lập không sửa từng phần `launcher_test.py`, rồi `#1823 r3` (`depends_on: [1825, 1826, 1827]`) nối đồng thời đủ 14 ID A1 + toàn bộ nhóm shell Windows/dùng chung + 4 ca lai trong một PR (`I3..T`), bỏ hẳn phương án chia `8+6` từng phần gây tự khóa; (2) **Phân hoạch rời 2 tập `bat_buoc_K6 ⊔ ngoai_nen = toan_bo_ID` trở nên khả giải trên `T` và `I4`:** tách bốn ca lai (`r927_cmdline_tho_*`, `r927_lenh_run_*`, `r1252_status_*`, `r1252_doi_to_tien_*`) thành tên cũ bắt buộc `passed` trên Windows + bốn `@ca` đồng hành (`r1823_cmdline_nen`, `r1823_sandbox_nen`, `r1823_status_nen`, `r1823_thu_muc_nen`, khớp regex `^def [tr]\\d+_` của `t116` tại [launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L3971-L4010)) bắt buộc `passed` cả hai nền, 0 skip mới; (3) **Giữ nguyên cấm thu hẹp và cấm miễn `required-environment`:** toàn bộ 36 nhánh môi trường (`bash`, `symlink`, `jsonschema`, `venv/pip`, quyền, I/O, timeout) đều chặn nếu skip trên `B0/I3/T/I4`, cấm ngoại lệ `#1748`, không bỏ K6 hay M3; (4) **Khớp máy móc với cổng thực của kho trên `mission/1824/integration`:** `K0` dùng `--base B0` thỏa tổ tiên của cả `origin/master` và `T` ([packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3903-L3908)), `K1` nhận dạng tiêu đề `# wp1823 r3` hợp lệ ([packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3565-L3614)), các workflow `pull_request:` không lọc `branches:` nên kích hoạt bình thường trên nhánh tích hợp và chạy đủ `day_du`/`K2b`/`WORKER`, còn các tệp `.claude/dev/wp1823_*.py` không vướng quét `*_test.py` của `ci_dang_ky_test.py`. *(Ghi chú: việc bỏ skip Windows ở nhóm ca lai + shell phát sinh một xung đột mới với tập đột biến cũ ở A3/A4 — xem finding mới `F-10` ở mục 5, tách riêng khỏi lớp `F-06` đã đóng.)* |"
+    }
+  ]
+}

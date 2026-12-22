@@ -1,0 +1,170 @@
+# Review tĩnh độc lập — `wp1823 r3/g1` (`dac_ta/3`)
+
+## 1. Định danh, ngữ cảnh & giới hạn phép kiểm
+
+| Trường | Giá trị |
+|---|---|
+| Đối tượng verdict | Đặc tả [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md) (`wp1823`, `revision: 3`, `generation: 1`, `loai: dac_ta`, `luot: 3`) |
+| Ràng buộc Mission đọc kèm | [mission-1824-r1.yaml](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/mission-1824-r1.yaml) (`plan_hash: 27a9139bab5aefd0ba81ca3a315a982f252593d17d86466eb0ccb6b3ed5ee1da`) và [gh-1824-integration-r1.md](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/gh-1824-integration-r1.md) (`sha256: b39dd3b03822f7e587a0d7175b01d30969a9921008e01c58baf9a1ea2cba9394`) |
+| `reviewed_sha` (neo theo yêu cầu) | `400001107a6e3dc50b553eb4ef603cc3585265c4` |
+| `spec_hash` (neo theo yêu cầu & `mission-1824-r1.yaml`) | `e1fc0bde98f913f0feb807df5e3a37c994b0a4330f5e4c5c4bfb68a4c8eb0b86` |
+| `base_sha` (`B0`) | `30866b0807c382ffc6df4141e51f3938b1680bb0` |
+| Căn cứ E3 & chỉ định chủ kho | `issuecomment-7933179146` (E3 lập kế hoạch tích hợp + `r3`, giữ nguyên mọi cổng, không khởi động Mission, không miễn); `issuecomment-7932299479` (`owner_designation` ADR-0045 cho `executor: codex` ở `#1823`) |
+| Reviewer / Provider | `provider: google_antigravity`, `model_family: gemini`, `execution_surface: antigravity`, `transport: machine/local` |
+| Model / Effort thực chạy | `KHONG_DO_DUOC` (chưa có phép đo máy cho phiên này theo ADR-0065) |
+| Chế độ thực thi | Chỉ đọc tĩnh bằng trình đọc tệp tích hợp trong workspace; **không shell, không mạng, không ghi tệp, không đọc bí mật** |
+
+### Giới hạn phép kiểm & phân biệt mốc trước/sau thi công
+
+- **Chưa chạy / không đo được (`not_run`):** không chạy `git rev-parse` / `sha256sum` cục bộ nên `reviewed_sha`, `spec_hash`, `plan_hash` và `integration_contract.sha256` được đối chiếu theo chuỗi neo của phiên; không truy vấn GitHub trực tuyến để đọc lại `issuecomment-7933179146`, `issuecomment-7932299479`, `refs/heads` hay `ai-dang-giu`; không biên dịch `csc.exe`, không chạy `launcher_test.py` hay `--dot-bien` trên Windows/Linux.
+- **Yêu cầu phải đạt TRƯỚC khi duyệt đặc tả (phạm vi verdict này):** đặc tả `r3` + ràng buộc Mission `#1824` không được chứa mâu thuẫn nội tại hoặc xung đột tĩnh với mã nguồn/cổng hiện hữu trên `B0` (`launcher_test.py`, `launcher.py`, `packet_loop.py`, `ci_dang_ky_test.py`, `ops/lease_publish.py`, workflows CI, `PROTOCOL_DA_PHIEN.md`, `ADR-0027/0060/0068/0069`), không tự khóa K6, không thu hẹp nghĩa vụ hay tạo đường miễn cổng, giữ đúng 14 ID gốc và kế thừa hợp lệ lịch sử review.
+- **Bằng chứng chỉ có SAU khi thi công (không dùng để đánh trượt đặc tả):** số đo `I3`, `T`, `I4`, `git diff --numstat`, việc biên dịch/chạy thử `csc.exe` trên Windows local và CI, nhật ký cặp `B0→T` / `I3→T`, `windows.json`, kết quả `--dot-bien` thực chạy hai nền, kiểm lại `refs/heads` và `ai-dang-giu` ngay trước cấp lease, biên nhận `K0–K7`/`M9`/`human_audited`/`M7`.
+
+---
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Đối chiếu duy nhất finding mở từ [dac_ta-2.json](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823/review/verdict_lop/dac_ta-2.json#L13-L19) và [stdout.log](file:///C:/tl-win/wp1823r3b/review-local/ops/reviews/wp1823-r2-dac-ta/reviewruns/66b744a9/stdout.log) (`dac_ta/2` → `dac_ta/3`):
+
+| ID | class_slug | nhãn | bằng chứng tự kiểm |
+|---|---|---|---|
+| `F-06` | `k6-m3a-required-set-narrowing-and-env-skip-gap` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L10-L39), [L49-L53](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L49-L53), [L97-L132](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L97-L132), [mission-1824-r1.yaml](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/mission-1824-r1.yaml#L7-L95) và [gh-1824-integration-r1.md](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/gh-1824-integration-r1.md#L5-L32) với [packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3565-L3614), [L3903-L3908](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3903-L3908), [ci_dang_ky_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/ci_dang_ky_test.py), [ci.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/ci.yml), [launcher-windows.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/launcher-windows.yml), [lease-pr.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/lease-pr.yml), [ci-dot-bien-du.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/ci-dot-bien-du.yml) và [refs-1817.md](file:///C:/tl-win/wp1823r3b/review-local/refs-1817.md): (1) **Gỡ khóa tự thân K6 và khóa vòng tròn:** chuyển sang Mission `#1824` (`ADR-0027`, nhánh `mission/1824/integration` từ `B0`), tách ba tiền nhiệm `#1825` (`wp1823_cli.py`), `#1826` (`wp1823_process.py`), `#1827` (`wp1823_shell.py`, `wp1823_platform.py`) thành mô-đun độc lập không sửa từng phần `launcher_test.py`, rồi `#1823 r3` (`depends_on: [1825, 1826, 1827]`) nối đồng thời đủ 14 ID A1 + toàn bộ nhóm shell Windows/dùng chung + 4 ca lai trong một PR (`I3..T`), bỏ hẳn phương án chia `8+6` từng phần gây tự khóa; (2) **Phân hoạch rời 2 tập `bat_buoc_K6 ⊔ ngoai_nen = toan_bo_ID` trở nên khả giải trên `T` và `I4`:** tách bốn ca lai (`r927_cmdline_tho_*`, `r927_lenh_run_*`, `r1252_status_*`, `r1252_doi_to_tien_*`) thành tên cũ bắt buộc `passed` trên Windows + bốn `@ca` đồng hành (`r1823_cmdline_nen`, `r1823_sandbox_nen`, `r1823_status_nen`, `r1823_thu_muc_nen`, khớp regex `^def [tr]\d+_` của `t116` tại [launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L3971-L4010)) bắt buộc `passed` cả hai nền, 0 skip mới; (3) **Giữ nguyên cấm thu hẹp và cấm miễn `required-environment`:** toàn bộ 36 nhánh môi trường (`bash`, `symlink`, `jsonschema`, `venv/pip`, quyền, I/O, timeout) đều chặn nếu skip trên `B0/I3/T/I4`, cấm ngoại lệ `#1748`, không bỏ K6 hay M3; (4) **Khớp máy móc với cổng thực của kho trên `mission/1824/integration`:** `K0` dùng `--base B0` thỏa tổ tiên của cả `origin/master` và `T` ([packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3903-L3908)), `K1` nhận dạng tiêu đề `# wp1823 r3` hợp lệ ([packet_loop.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/packet_loop.py#L3565-L3614)), các workflow `pull_request:` không lọc `branches:` nên kích hoạt bình thường trên nhánh tích hợp và chạy đủ `day_du`/`K2b`/`WORKER`, còn các tệp `.claude/dev/wp1823_*.py` không vướng quét `*_test.py` của `ci_dang_ky_test.py`. *(Ghi chú: việc bỏ skip Windows ở nhóm ca lai + shell phát sinh một xung đột mới với tập đột biến cũ ở A3/A4 — xem finding mới `F-10` ở mục 5, tách riêng khỏi lớp `F-06` đã đóng.)* |
+
+---
+
+## 3. Xác minh các trục bắt buộc trên `wp1823 r3` & ràng buộc Mission `#1824`
+
+1. **Cơ chế không tự khóa K6 và kỷ luật Mission `#1824` (`ADR-0027`, E3 `7933179146`):**
+   - Đạt. `mission-1824-r1.yaml` giữ `status: proposed`, `authority: Chỉ đề xuất. Chưa có lệnh start hay quyền ghi`, không tự tạo nhánh `mission/1824/integration`, không khởi động Mission, không miễn cổng nào.
+   - Ngân sách provider trong [mission-1824-r1.yaml](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/mission-1824-r1.yaml#L25-L29) hợp lệ: `claude_reserved = 9/12 (75% ≥ 70%)`, `codex_ceiling = 3/12 (25% ≤ 30%)`, `max_packets = 4`, `max_parallel_workers = 1`.
+   - `K0` giữ `--base B0` là tổ tiên chung của `origin/master` và `H/T`, tách `start_from_sha = I_truoc` cho diff PR và đo `M3` kép (`B0→T` và `I3→T`), đồng thời đo lại trọn bộ trên `I4` trước một PR land duy nhất vào `master`.
+2. **Giữ đủ 14 ID gốc (`blocked-cases.md` trong [refs-1817.md](file:///C:/tl-win/wp1823r3b/review-local/refs-1817.md)):**
+   - Đạt. Bảng A1 tại [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L58-L74) giữ nguyên văn đủ 14 ID (`t03`, `t55`, `t60`, `t108`, `t28`, `t33`, `t50`, `t72`, `t76`, `t125`, `t126`, `r925_chau`, `r484_g7_bridge`, `r484_g7_auth`), không đổi tên, không hạ chốt, giữ toàn bộ chốt khả thi A2/A2.1 đã đóng `F-05`.
+3. **Các ca shell Windows / dùng chung (66 mục `shell-contract-review`):**
+   - Hợp đồng phân loại theo từng nhánh (`return` / helper) và buộc nối toàn bộ ca Windows/dùng chung qua `#1827` + `#1823` là đúng hướng.
+   - **Lưu ý kỹ thuật không chặn cần ghi nhận cho `#1827` và `#1823`:**
+     - Danh sách nêu tên trong A4 ([wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L99)) không liệt kê đích danh `r1078_*` và `r858_bat_buoc_bash_khong_dua_rg_hong_len_dau`, dù quy tắc chung (*"tất cả ID thuộc nhóm shell Windows/dùng chung"* dựa trên 66 mục `shell-contract-review`) đã bao trùm — ma trận `#1827` phải kiểm đủ các ID này để không sót.
+     - Đột biến cũ `wp858_yaml_python_linux_ve_dirname` ([launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L19412)) nhắm `r858_cai_python_khong_in_thu_muc_ban_hong`: khi bật ca này trên Windows qua Git Bash, phải giữ vòng lặp đủ cả 3 công thức nền giả (`linux`, `macos`, `windows`) trong `CONG_CU_NEN` để đột biến `linux` vẫn bị giết trên Windows.
+     - Job `Probe: t62 chay rieng` tại [launcher-windows.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/launcher-windows.yml#L217) nạp `launcher_test.py` bằng `spec_from_file_location` khi `sys.path` trỏ gốc kho chứ không có `.claude/dev`. Vì vậy phần nối trong `launcher_test.py` phải nạp `wp1823_*.py` theo `Path(__file__).resolve().parent` (đồng bộ với A2.1 *"không quay về mô-đun ngoài checkout"*).
+4. **Bốn ca lai và bốn `@ca` đồng hành (`A4`):**
+   - Thiết kế tách bốn `@ca` đồng hành (`r1823_cmdline_nen`, `r1823_sandbox_nen`, `r1823_status_nen`, `r1823_thu_muc_nen`) giải quyết dứt điểm bài toán phân hoạch K6 trên `T` và `I4`.
+   - Tuy nhiên, khi kết hợp yêu cầu bỏ skip Windows trên 4 ID cũ + nhóm shell với lệnh cấm gắn cờ nền cho đột biến cũ ở A3 và quy tắc giữ ca đích cũ ở A4, **phát sinh mâu thuẫn tất định gây `SAI` trên Windows** ở ít nhất 7 đột biến cũ (chi tiết tại **`F-10`**).
+5. **Toàn bộ chốt khác (`F-05`, `F-07`, `F-08`, `F-09` đã đóng ở `dac_ta/2`):**
+   - Các chốt về khả thi fixture Windows (`F-05`), `HOOK_DANG_DUNG`/`BRIDGE_DANG_DUNG` và trường nền cho mục mới `DOT_BIEN_HARNESS` (`F-07`), định danh provider/assurance/`owner_designation`/`human_audited` và `ops/lease_publish.py` (`F-08`), và phân tách ba workflow `lease-pr.yml` / `launcher-windows.yml` / `ci.yml` (`F-09`) đều được giữ nguyên trong `r3`, không bị hồi quy.
+6. **Cảnh báo quản trị về trần 3 revision đặc tả (`ADR-0069` Q2/Q3):**
+   - Theo [0069-dung-som-vong-va.md](file:///C:/tl-win/wp1823r3b/review-local/docs/adr/0069-dung-som-vong-va.md), `wp1823` gắn `tran_dung_som: ADR-0069` và `r3` đã là **revision đặc tả thứ 3 có review** (`r1 → dac_ta/1`, `r2 → dac_ta/2`, `r3 → dac_ta/3`). Khi `r3` nhận `changes_requested` do `F-10`, `wp1823` chạm trần Q2 (`3` revision đặc tả); do đó Dispatcher/chủ kho không được tự ý mở `r4` ngoài thủ tục mà phải áp dụng đúng đường ra của `ADR-0069` Q3 (thu hẹp ít nhất một `muc_tieu` hoặc tách sang `packet_id` mới kèm MCR cập nhật `mission-1824-r1.yaml` và `spec_hash`, vì Mission vẫn đang `proposed`), đồng thời giữ nguyên lịch sử và không xóa bộ đếm.
+
+---
+
+## 4. So riêng bối cảnh `F-01` / `F-02` của `#1817`
+
+- [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L43) giữ đúng ranh giới độc lập: bảo toàn `F-01` (`P1`, `a5-windows-exemption-contract-conflict`) và `F-02` (`P1`, `inventory-skip-branch-omission`) của `#1817 ma/1` để đối chiếu chữ ở review mã đầu (`doi_chieu` JSON lượt mã đầu rỗng), giữ `F-03`/`F-04` tại `#1817`, không gộp vào bộ đếm lớp của `wp1823`, không tự đóng finding hay mở khóa thi công song song cho `#1817`.
+- Verdict này **không đóng** `F-01`/`F-02` của `#1817`.
+
+---
+
+## 5. Finding mới (`F-10` trở đi)
+
+### `F-10` · `P1` · `legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split`
+
+- **Mô tả mâu thuẫn nội tại của `wp1823 r3`:**
+  Để vá `F-06`, `wp1823 r3` buộc bỏ nhánh skip Windows trên 4 ID lai (`r927_lenh_run_ghi_effort_va_sandbox_vao_run_json`, `r1252_doi_to_tien_thu_muc_luot`, `r1252_status_va_chu_ky_byte_la`, `r927_cmdline_tho_giu_doi_so_rong_qua_bo_giai_ma_that`) và toàn bộ ID shell Windows/dùng chung (gồm `r484_g7_hook_vang_codex_cai_cli_truoc_materialize`), đồng thời giữ đồng thời ba ràng buộc cứng tại A3 và A4:
+  1. [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L91): *"Cho phép bổ sung trường thứ tư tùy chọn cho DOT_BIEN_HARNESS **chỉ ở mục mới**"*, *"Giữ nguyên nền của đột biến cũ"*, *"Chạy toàn bộ `--dot-bien` trên cả Windows và Linux, **không chấp nhận SAI**, không giảm tập cũ bị giết trên từng nền."*
+  2. [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L93): ***"Cấm tự gắn cờ bỏ qua nền cho đột biến cũ."***
+  3. [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L114): *"Một đột biến cũ phải giữ nguyên ID và bảo đảm tất cả điều kiện kiểm ban đầu. Nếu tách chốt thì **giữ ca đích cũ**, thêm đích mới khi cần..."*
+
+  Trong khi đó, bộ chấm `ket_luan_mutant()` tại [launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L242-L259) yêu cầu **100% ca đích không skip** trong `phai_chet` đều phải chết bằng `TinHieuChotCa` (`len(chet) == can_do`). Chỉ cần **một** ca đích không skip trả `qua` trên Windows là đột biến bị chấm **`SAI`**, khiến `chay_dot_bien()` trả `hong > 0` và làm đỏ cả A3 local lẫn job `Tu dot bien` của [launcher-windows.yml](file:///C:/tl-win/wp1823r3b/review-local/.github/workflows/launcher-windows.yml#L180-L185). Trước đây (`B0`), các đột biến này chỉ thoát `SAI` trên Windows nhờ ca đích duy nhất của chúng trả `BO QUA` (`can_do == 0 → KHONG_DO`). Khi `r3` bỏ skip Windows cho các ca đích này nhưng cấm gắn cờ nền cho đột biến cũ và buộc giữ ca đích cũ, **ít nhất 7 đột biến cũ sẽ tất định chuyển từ `KHONG_DO` sang `SAI` trên Windows** (bất khả giải trong `write_set` nếu thi công đúng chữ đặc tả).
+
+- **Phản chứng đối chiếu trực tiếp mã nguồn trên `B0`:**
+  1. **`DOT_BIEN` — `r27_lenh_run_khong_lay_mau`** ([launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17689), không nhãn nền, `phai_chet = ["r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"]`): xóa `sandbox.bat_dau()` tại [launcher.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher.py#L2998). Tuy nhiên trên Windows (`platform.system() != "Linux"`), `_LayMauSandbox.__init__` đặt `self.luong = None` ([launcher.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher.py#L2613-L2614)) và `bat_dau()` trả về ngay lập tức ([launcher.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher.py#L2631-L2633)). Đột biến này là **no-op tuyệt đối trên Windows** (chính comment tại [launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L15169-L15171) đã ghi nhận thất bại CI Windows thực tế `run 40437650224`). Khi A4 buộc `r927_lenh_run_*` chạy `passed` trên Windows và giữ nó trong `phai_chet` mà A3 cấm gắn cờ nền `("posix", ...)` ⇒ tất định **`SAI (giet 0/1)`** trên Windows.
+  2. **`DOT_BIEN` — bộ 3 đột biến của `r1252_doi_to_tien_thu_muc_luot`** (`r1252_bo_kiem_danh_tinh_thu_muc` [L17440](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17440), `r1252_du_phong_khong_kiem_danh_tinh` [L17442](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17442), `r1252_ghi_theo_duong_dan_sau_con` [L17449](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17449), đều không có nhãn nền và `phai_chet = ["r1252_doi_to_tien_thu_muc_luot"]`): cả ba đột biến nhánh kiểm tra đổi danh tính thư mục sau khi tiến trình con thoát tại [launcher.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher.py#L3065-L3071) (`if not (_cung_thu_muc(...) if _CO_DIR_FD else _danh_tinh(thu_muc) == danh_tinh_luot)` → `if False` / `else True` + bỏ `dfd_luot`). Trên Windows, `lenh_run` giữ mở `stdout.log`/`stderr.log` trong `thu_muc` nên Win32 từ chối `os.rename(R, R + "-goc")` bằng `PermissionError` — chính nhánh A10 mà A4 cho phép dùng để `passed` trên Windows ([launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L15669-L15685), [wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L112)). Khi rename bị Win32 chặn, thư mục không bị đổi và `_CO_DIR_FD` bằng `False` trên Windows, nên biểu thức kiểm tra gốc vốn luôn đánh giá là `True` — cả 3 đột biến không thay đổi bất kỳ hành vi nào trên nhánh A10 ⇒ cả 3 tất định **`SAI (giet 0/1)`** trên Windows.
+  3. **`DOT_BIEN_HARNESS` — bộ 3 đột biến của `r484_g7_hook_vang_codex_cai_cli_truoc_materialize`** (`wp1079_n13_bo_rg_gia` [L19956](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L19956), `wp1079_n13_bo_shim_installer` [L19960](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L19960), `wp1079_n13_bo_loc_bash_env` [L19962](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L19962), đều không có phần tử nền thứ tư): cả ba đột biến trực tiếp các dòng fixture shell POSIX (`#!/bin/sh`, dòng [L9900](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L9900), [L9903](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L9903), [L9912](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L9912)) trong `launcher_test.py`. Theo `r3` (`muc_tieu #1–#2` và A4), `r484_g7_hook_vang_codex_cai_cli_truoc_materialize` trên Windows sẽ bỏ skip và gọi vào mô-đun `wp1823_shell.py` (`#1827`) trong khi vẫn giữ nguyên nhánh POSIX trong `launcher_test.py` — nghĩa là trên Windows ba dòng `L9900`/`L9903`/`L9912` trong `launcher_test.py` không bao giờ chạy tới. Vì A3 cấm gắn cờ nền cho đột biến cũ và chỉ cho trường thứ tư của `DOT_BIEN_HARNESS` *"ở mục mới"*, cả 3 đột biến tất định **`SAI (giet 0/1)`** trên Windows.
+  4. *(Rủi ro điều kiện cần khóa kèm)* **`DOT_BIEN` — `r1252_status_khong_an_toan`** ([launcher_test.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17488), `phai_chet = ["r1252_status_va_chu_ky_byte_la"]`): đổi `_json_an_toan(so, indent=2)` thành `json.dumps(so, ensure_ascii=False, indent=2)` trong `lenh_status` ([launcher.py](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher.py#L3227)). Hai hàm chỉ khác hành vi khi `run.json` có lone surrogate (ví dụ `\udcff`). Nếu A4 tách phần byte không phải UTF-8 sang `r1823_status_nen` mà trên Windows `r1252_status_va_chu_ky_byte_la` chỉ kiểm `status` trên UTF-8 hợp lệ thì đột biến này cũng sẽ `SAI` trên Windows (khác với 7 mục trên, mục này giết được ngay trên Windows bằng `run.json` giả lập chứa `\udcff` nếu đặc tả chốt rõ yêu cầu này).
+  *(Đã đối chiếu kiểm trừ: `r27_cmdline_bo_doi_so_rong` [L17565](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17565) và `r27_cmdline_khong_nul_van_tin` [L17568](file:///C:/tl-win/wp1823r3b/review-local/.claude/dev/launcher_test.py#L17568) vẫn bị giết trên Windows bởi nửa đầu thuần Python của `r927_cmdline_tho_*`.)*
+
+- **Đề nghị vá (đủ 4 ý theo `PROTOCOL_DA_PHIEN.md` §7):**
+  1. **Vá ở đâu:** Mục `A3 · Đột biến` ([wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L89-L93)) và mục `A4 · Bốn ca lai phải tách` ([wp1823-r3.md](file:///C:/tl-win/wp1823r3b/review-local/ops/specs/wp1823-r3.md#L101-L115)); đồng thời lưu ý thủ tục trần 3 revision theo `ADR-0069` Q2/Q3 và cập nhật đồng bộ `spec_hash` (hoặc `packet_id` nếu tách theo Q3) trong [mission-1824-r1.yaml](file:///C:/tl-win/wp1823r3b/review-local/ops/missions/mission-1824-r1.yaml#L86-L90).
+  2. **Vá thế nào:**
+     - Liệt kê **tập đóng, đích danh** các đột biến cũ thuần POSIX có ca đích chuyển sang chạy Windows nhờ tách ca lai/shell (`r27_lenh_run_khong_lay_mau`, `r1252_bo_kiem_danh_tinh_thu_muc`, `r1252_du_phong_khong_kiem_danh_tinh`, `r1252_ghi_theo_duong_dan_sau_con` trong `DOT_BIEN`; và `wp1079_n13_bo_rg_gia`, `wp1079_n13_bo_shim_installer`, `wp1079_n13_bo_loc_bash_env` trong `DOT_BIEN_HARNESS`), cho phép một trong hai phương án tường minh và có kiểm chứng:
+       - *(a) Gắn nhãn nền `("posix", ly_do)` đích danh cho đúng tập đóng 7 đột biến cũ thuần POSIX trên* (bỏ câu cấm tuyệt đối với đúng 7 mục đã chứng minh này, vẫn cấm gắn cờ nền cho mọi đột biến cũ còn lại và bắt buộc cả 7 mục vẫn phải `GIET` nguyên vẹn trên Linux, 0 giảm tập bị giết trên Linux; đồng thời bổ sung đột biến mới nhắm nhánh Windows của `r484_g7_hook_vang_codex_cai_cli_truoc_materialize` và nhánh Windows của các ca lai trong `wp1823_shell.py`/`wp1823_platform.py` + `launcher_test.py`); **hoặc**
+       - *(b) Với 4 đột biến `DOT_BIEN` (`r27_lenh_run_*`, `r1252_*`):* cho phép chuyển đích `phai_chet` sang ca đồng hành tương ứng (`r1823_sandbox_nen`, `r1823_thu_muc_nen`) chỉ khi đi kèm nhãn `("posix", ly_do)` (vì ca đồng hành theo A4 cũng bắt buộc `passed` cả hai nền, nếu không gắn nhãn nền thì đổi đích vẫn `SAI` trên Windows!); với 3 đột biến `DOT_BIEN_HARNESS` của `r484_g7_hook_*`: hoặc gắn `("posix", ly_do)` và bổ sung 3 đột biến tương đương cho nhánh Windows, hoặc thống nhất một thân fixture chung không rẽ hai thân làm vô hiệu hóa neo `L9900`/`L9903`/`L9912` trên Windows.
+     - Với `r1252_status_va_chu_ky_byte_la`: chốt rõ trong bảng A4 rằng trên Windows ca cũ phải gọi `lenh_status` trên `run.json` giả lập chứa chuỗi surrogate (`\udcff`) để tiếp tục giết `r1252_status_khong_an_toan` trên cả hai nền mà không cần nhãn nền.
+     - Bảo đảm điều kiện tổng quát trong A3: mọi mục khác ngoài tập đóng đích danh trên vẫn cấm gắn cờ nền; trên Linux, tập đột biến bị giết (`GIET`) không giảm bất kỳ mục nào so với `B0`.
+  3. **Ca test khoá nó:**
+     - Tự kiểm bảng đột biến (`t117` / chốt A3): xác minh chỉ các ID trong tập đóng đã công bố mới được phép mang nhãn `("posix", ly_do)` với lý do không rỗng; mọi đột biến cũ khác mang nhãn nền đều đỏ.
+     - Chạy trọn `--dot-bien` trên cả Windows (`B0`, `I3`, `T`, `I4`) và Linux (`B0`, `I3`, `T`, `I4`): Windows phải trả `0 SAI` (7 mục tập đóng báo `KHONG_DO` đúng lý do nền POSIX, `r1252_status_khong_an_toan` và toàn bộ đột biến dùng chung + đột biến Windows mới phải `GIET`); Linux phải `0 SAI` và giữ 100% tập `GIET` của `B0` gồm đủ cả 7 mục trên.
+  4. **Bản vá này có thể đẻ ra gì:**
+     - Nguy cơ lạm dụng nhãn `("posix", ...)` để che đột biến chết hụt trên Windows cho các ca shell khác ngoài `r484_g7_hook_*` (như `r858_*`, `r802_*`, `r1474_*`, `r1079_*`): chặn bằng việc chỉ cho phép tập đóng đích danh kèm phản chứng mã nguồn đã duyệt trước thi công và yêu cầu bổ sung đột biến Windows mới tương ứng cho các nhánh đã tách sang `wp1823_shell.py`/`wp1823_platform.py`.
+     - Nguy cơ vi phạm `ADR-0069` Q2/Q3 nếu sửa trực tiếp thành `wp1823 r4` mà không qua quyết định Q3 (thu hẹp hoặc tách `packet_id` + MCR cho `mission-1824-r1.yaml`).
+
+---
+
+## 6. `doi_chieu` (JSON — chuẩn `ADR-0069` Q5)
+
+```json
+[
+  {
+    "finding_id_truoc": "F-06",
+    "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+    "nhan": "ĐÃ VÁ THẬT",
+    "bang_chung": "Tự đối chiếu ops/specs/wp1823-r3.md (L10-L39, L49-L53, L97-L132), ops/missions/mission-1824-r1.yaml và ops/missions/gh-1824-integration-r1.md với .claude/dev/packet_loop.py (L3565-L3614, L3903-L3908), .claude/dev/launcher_test.py (L3971-L4010), .claude/dev/ci_dang_ky_test.py và bốn workflow CI: đã gỡ khóa tự thân K6 và khóa vòng tròn nhờ Mission #1824 (ADR-0027, 3 tiền nhiệm mô-đun độc lập #1825-#1827 + #1823 nối đồng thời trên I3..T, bỏ chia 8+6 từng phần, K0 dùng --base B0); tách bốn ca lai sang bốn @ca đồng hành (r1823_cmdline_nen, r1823_sandbox_nen, r1823_status_nen, r1823_thu_muc_nen) giúp phân hoạch 2 tập rời bat_buoc_K6 ⊔ ngoai_nen khả giải trên T và I4; giữ nguyên cấm thu hẹp và cấm miễn 36 nhánh required-environment."
+  }
+]
+```
+
+---
+
+## 7. `bang_lop` — Bảng lớp lượt `wp1823 r3/g1` (`dac_ta/3`)
+
+Theo `ADR-0069` Q5 (chỉ gồm mọi lớp còn `mo` ở lượt liền trước `dac_ta/2` và các lớp có finding mới ở lượt này; bốn lớp đã `dong` từ `dac_ta/2` — `windows-fixture-buildability-and-product-contract-gap`, `a3-mutation-harness-platform-target-and-budget-gap`, `governance-executor-and-reviewer-assurance-conflict`, `ci-workflow-trigger-and-platform-contract-mismatch` — vẫn đóng và không mở lại):
+
+| `class_slug` | `finding_ids` | `trang_thai` | `muc_cao_nhat_con_mo` | Ghi chú |
+|---|---|---|---|---|
+| `k6-m3a-required-set-narrowing-and-env-skip-gap` | `[]` | `dong` | `null` | Lớp `mo` duy nhất từ `dac_ta/2` (`F-06`), đã đóng bằng nhãn `ĐÃ VÁ THẬT` (không chạm ngưỡng Q4 3 lượt mở liên tiếp). |
+| `legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split` | `["F-10"]` | `mo` | `P1` | Lớp mới mở ở `dac_ta/3` (lượt đầu của lớp này): xung đột giữa bỏ skip Windows ở A4 với lệnh cấm gắn cờ nền cho 7 đột biến cũ thuần POSIX ở A3 khiến `--dot-bien` tất định `SAI` trên Windows. |
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1823",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e1fc0bde98f913f0feb807df5e3a37c994b0a4330f5e4c5c4bfb68a4c8eb0b86",
+  "reviewed_sha": "400001107a6e3dc50b553eb4ef603cc3585265c4",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini",
+    "execution_surface": "antigravity",
+    "transport": "machine/local"
+  },
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-10",
+      "class_slug": "legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "legacy-mutant-windows-survivor-conflict-after-hybrid-shell-split",
+      "finding_ids": [
+        "F-10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ]
+}
+```
+
+- **Tổng hợp hội tụ (`PROTOCOL_DA_PHIEN.md` §12):** tập mở lượt trước `|U| = 1` (`F-06`), đã vá thật `|F| = 1` (`1/1 = 100%`), tách riêng **1 finding mới mở** (`F-10`, mức `P1`).
+- **Tóm tắt chặn duyệt:** Do còn `1` finding `P1` mở (`F-10`), chưa đạt điều kiện `approve` theo `ADR-0060` M1. Đồng thời vì `wp1823 r3` là revision đặc tả thứ 3 có review dưới `ADR-0069` Q2, bước tiếp theo cần áp đúng `ADR-0069` Q3 (và MCR với `mission-1824-r1.yaml` nếu đổi `packet_id` hoặc cập nhật `spec_hash`).
+
+KET_LUAN: changes_requested

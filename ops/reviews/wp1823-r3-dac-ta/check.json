@@ -1,0 +1,63 @@
+{
+  "base": "30866b0807c382ffc6df4141e51f3938b1680bb0",
+  "source_hash": "ac99ca6da4cea73e311f412a9173fbb29f7b53aeca709adff653865a5739f650",
+  "anchors": {
+    "r1252_bo_kiem_danh_tinh_thu_muc": [
+      "DOT_BIEN",
+      17427,
+      "r1252_doi_to_tien_thu_muc_luot"
+    ],
+    "r1252_du_phong_khong_kiem_danh_tinh": [
+      "DOT_BIEN",
+      17429,
+      "r1252_doi_to_tien_thu_muc_luot"
+    ],
+    "r1252_ghi_theo_duong_dan_sau_con": [
+      "DOT_BIEN",
+      17436,
+      "r1252_doi_to_tien_thu_muc_luot"
+    ],
+    "r27_lenh_run_khong_lay_mau": [
+      "DOT_BIEN",
+      17685,
+      "r927_lenh_run_ghi_effort_va_sandbox_vao_run_json"
+    ],
+    "wp1079_n13_bo_rg_gia": [
+      "DOT_BIEN_HARNESS",
+      19939,
+      "r484_g7_hook_vang_codex_cai_cli_truoc_materialize"
+    ],
+    "wp1079_n13_bo_shim_installer": [
+      "DOT_BIEN_HARNESS",
+      19943,
+      "r484_g7_hook_vang_codex_cai_cli_truoc_materialize"
+    ],
+    "wp1079_n13_bo_loc_bash_env": [
+      "DOT_BIEN_HARNESS",
+      19946,
+      "r484_g7_hook_vang_codex_cai_cli_truoc_materialize"
+    ]
+  },
+  "grading_examples": [
+    [
+      "bo_qua",
+      "bo_qua",
+      "KHONG_DO"
+    ],
+    [
+      "qua",
+      "qua",
+      "SAI"
+    ],
+    [
+      "qua",
+      "giet",
+      "OK"
+    ],
+    [
+      "qua",
+      "loi",
+      "SAI"
+    ]
+  ]
+}

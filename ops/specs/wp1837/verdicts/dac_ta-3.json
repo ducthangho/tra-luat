@@ -1,0 +1,57 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1837",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "37f861d2719a02d50cf7812059056490e97b35de9c6ce5adbb72f7d21c605c69",
+  "luc": "2026-12-22T18:13:13Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch fa60d5a2c2ef4c5c8d4f087ce853ba5c / agy --output-format text / stdout SHA-256 4debd7fde86ce806fcc36f496229f872f9e0b7ee24fcd8f57b926fb1ae78eb4f",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "B06",
+      "class_slug": "optimization-acceptance-oracle",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "optimization-acceptance-oracle",
+      "finding_ids": [
+        "B06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "B01",
+      "class_slug": "optimization-acceptance-oracle",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự thực nghiệm trên bản sao tạm base 1f7ac0ab áp proto1837_r3_bench.diff + proto1837_r3_T.diff: (1) phản chứng 4E truyền --candidate-callable gian lận bơm +25 subprocess.run([git_exe, '--version']) ẩn cho Gw=12, real_spawn_count=12 nhưng observed_real_spawn_count=37 (diff=+25), kể cả khi callable cố ghi đè observed_real_spawn_count vẫn bị chay_mot_candidate ghi lại obs=13!=Gw=12; kiem_dinh_oracle bác ['O6:W1:spawn_accounting'] và CLI trả rc=12 bác đủ W1..W4b; (2) phản chứng 4C xóa thực thi phase_2_guard (skip_guard=True: 0 expand, 0 hits, 0 misses) cho phases_present động=['ancestry','phase_1_lease','phase_3_forecast'] và bị bác ['O6:W1:phases','O6:W1:expand_phase_missing:phase_2_guard','O3:expand_pairs']; giả lập gán tay đủ phases_present và expand_pairs nhưng M_by_phase=0, phase_hits=0 vẫn bị bác ['O6:W1:phase_activity']."
+    },
+    {
+      "finding_id_truoc": "B02",
+      "class_slug": "optimization-acceptance-oracle",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự thực nghiệm trên bản sao tạm prototype r3: (1) phản chứng 4A giả lập W4b reset memo Dw=2 trùng raw_keys(W4a) (khớp hết O6) bị bác ['O5:Dw_nonzero', 'O5:new_raw_keys_lt_2']; (2) phản chứng 4B gộp W2 xuống 12 ref (delta_refs=0) bị bác ['O2:W2:ref_count_spec', 'O2:provenance_delta:...']; (3) phản chứng 4D gán sum_M=999 tách rời M_by_phase/raw_key_counts (và cả khi khớp sum(M_by_phase)=999 lệch raw_key_counts) đều bị bác ['O6:W1:sum_M_or_raw_keys_mismatch']; (4) _tinh_p95 nearest-rank (math.ceil) đạt p95_ms >= median_ms trên 10/10 khối ở cả repeats=2 và repeats=3 (kiem_dinh_oracle=(True, []) trên cả hai)."
+    },
+    {
+      "finding_id_truoc": "B03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự kiểm trên bản sao tạm prototype r3: (1) AST xác nhận 0 lệnh rmtree/unlink trần ngoài _xoa_chi_doc(path); 6/6 loose Git object trong R/.git/objects/??/* có mode 0o444 (thư mục 0o777); mô phỏng WinError 5 khi unlink tệp 0o444 xác nhận callback onexc gọi os.chmod(..., 0o700) và xóa sạch; (2) đột biến xóa thân ep_utf8_stdio() làm CLI --help dưới PYTHONUTF8=0 PYTHONIOENCODING=cp1252 chết rc=1 UnicodeEncodeError và làm t300_ đỏ ngay (rc=1, 0/1 đạt), đồng thời bản r3 qua sạch cả --help lẫn stdout JSON không --out dưới cp1252; (3) t299_=6.724s (wall 7.217s, 377 spawn), t300_=26.394s (wall 26.893s), t301_=16.688s (wall 17.172s, 1.223 spawn — giảm ~49% thời lượng so 32.487s ở r2; tổng t299–t301=49.81s so 62.97s ở r2), t258_=0.287s (0 vi phạm AST), _kiem_a_wp1758() rc=0 (1.508s), ops/bash_nen.py quet rc=0, git diff --numstat = 792 + 195 = 987 dòng thêm / 0 xóa trên 2 tệp (987 x 1,25 = 1233,75 <= 1250)."
+    }
+  ]
+}

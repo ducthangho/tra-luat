@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1737",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "b3dba74eef184254d7fdf7e28b18ecd898be6914",
+  "luc": "2026-12-22T09:04:52Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/wp1737-ma-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "cu-phap-cli-va-khong-echo-argv",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "bang-anh-xa-dong-va-loi-noi-bo",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "chat-luong-test-va-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "dau-ra-json-text-va-escape",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "cu-phap-cli-va-khong-echo-argv",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "bang-anh-xa-dong-va-loi-noi-bo",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chat-luong-test-va-dot-bien",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dau-ra-json-text-va-escape",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

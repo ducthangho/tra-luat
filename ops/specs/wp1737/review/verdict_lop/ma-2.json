@@ -1,0 +1,67 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1737",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "cb14106e7da4cd967d26d4443694eccb5847cc28",
+  "luc": "2026-12-22T09:54:53Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/wp1737-ma-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "cu-phap-cli-va-khong-echo-argv",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-anh-xa-dong-va-loi-noi-bo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chat-luong-test-va-dot-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dau-ra-json-text-va-escape",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "cu-phap-cli-va-khong-echo-argv",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": ".claude/dev/launcher.py:6503-6521,6562,6614-6623,6643-6664 va .claude/dev/launcher_test.py:9873-9886,9915-9917"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "bang-anh-xa-dong-va-loi-noi-bo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": ".claude/dev/launcher.py:6524-6536 va .claude/dev/launcher_test.py:9863-9872,9918"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "chat-luong-test-va-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": ".claude/dev/launcher_test.py:9813-9921,19425"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "dau-ra-json-text-va-escape",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": ".claude/dev/launcher.py:6543 va .claude/dev/launcher_test.py:9887-9891,9919"
+    }
+  ]
+}

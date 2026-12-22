@@ -1,0 +1,17 @@
+{
+  "provider": "google_antigravity",
+  "model_family": "claude",
+  "model_served": "KHONG_DO_DUOC",
+  "effort": "KHONG_DO_DUOC",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "session_id": "fae41628d171557ca562540c70ace670",
+  "reviewed_sha": "b3dba74eef184254d7fdf7e28b18ecd898be6914",
+  "tree": "6942cf5acda0e2286de3efe5a00e186d539089cc",
+  "sandbox_mode": "Antigravity research subagent sandbox chỉ đọc, không công cụ ghi, không mạng, snapshot trước/sau khớp từng byte.",
+  "ma_thoat": 0,
+  "stdout_sha256": "71d2d2c1e916a6fa13275be9032f13bca1c0ee4d98cc8b770922df810a4bec34",
+  "bytes": 4970,
+  "snapshot_sha256": "126a1a39b72fceafed044b9d97d00f8c4e6fd3b4d00cfc4b463fa438d6aa4d62",
+  "luc": "2026-12-22T09:04:52Z"
+}

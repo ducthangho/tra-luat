@@ -1,0 +1,85 @@
+{
+  "version": "1.6.2",
+  "run_id": "66b744a985c741aeb8abac9bcd2af4b2",
+  "short_id": "66b744a9",
+  "ten": "wp1823-spec-r2",
+  "lenh": {
+    "chuong_trinh": "agy.exe",
+    "so_doi_so": 10,
+    "van_tay": "c2653cf60bc071bf"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-22T01:05:17.622706+00:00",
+  "ket_thuc_utc": "2026-12-22T01:29:51.759429+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 21204,
+  "khoa_danh_tinh": "win:134423755990765413",
+  "workspace": "C:\\tl-win\\wp1823r2\\R",
+  "head": "3c40b6255b695a5bf4ec390af09e48488d4d4e5e",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "30866b0807c382ffc6df4141e51f3938b1680bb0"
+  ],
+  "worktree_sach": false,
+  "so_muc_ban": 1,
+  "prompt_sha256": null,
+  "deadline_utc": "2026-12-22T01:45:15+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=6B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "google_antigravity",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "transport_sha256": "d198efc2f2b164e5f8662646967354df2ff73f7d36180ff4d5d9833a2190060b",
+  "thuc_thi_duong_dan": "C:\\Users\\admin\\AppData\\Local\\agy\\bin\\agy.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "khong",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "c673e3221ab98027e98441dd797e49fc28a80048ff261215bc3ef290d49c112f",
+  "snapshot_sau_sha256": "c673e3221ab98027e98441dd797e49fc28a80048ff261215bc3ef290d49c112f",
+  "snapshot_so_muc": {
+    "truoc": 21759,
+    "sau": 21759
+  },
+  "tep_doi_tong": 0,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [],
+  "snapshot_ket_qua": "sach",
+  "snapshot_ly_do": null,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.001,
+  "thoi_luong_giay": 1474.137,
+  "log_bam_luc_utc": "2026-12-22T01:29:51.791550+00:00",
+  "stdout_byte": 38057,
+  "stdout_sha256": "f50956a1d1a2aad4a9418e40c1d6833166cf7051085f7d2f48283b534b8e01c9",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

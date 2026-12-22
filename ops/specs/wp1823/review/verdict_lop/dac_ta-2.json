@@ -1,0 +1,87 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1823",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "fd95bf01d8e42ebce008b9f53c5404777df2a8aeaac1197325e8eb040516ac48",
+  "luc": "2026-12-22T01:29:51Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1823-r2-dac-ta/reviewruns/66b744a9/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-06",
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-fixture-buildability-and-product-contract-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "finding_ids": [
+        "F-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-mutation-harness-platform-target-and-budget-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ci-workflow-trigger-and-platform-contract-mismatch",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-05",
+      "class_slug": "windows-fixture-buildability-and-product-contract-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-05` | `windows-fixture-buildability-and-product-contract-gap` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r2.md](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L54-L98) với [launcher.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher.py#L408-L437), [launcher.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher.py#L3011-L3045), [launcher.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher.py#L3133-L3176), [session-start.sh](file:///C:/tl-win/wp1823r2/R/.claude/hooks/session-start.sh#L88-L96), [session_start.py](file:///C:/tl-win/wp1823r2/R/.claude/hooks/session_start.py#L48-L152) và [launcher_test.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L1725-L1850): (1) A2.1 chốt biên dịch `.exe` nhỏ cố định trong `San` bằng `csc.exe` cục bộ của .NET Framework cho `t03`/`t108` (có kiểm mẫu trước trên cả Windows local và CI, thiếu công cụ thì chặn) nên giải quyết được đường gọi tên trần không qua shell của `_git()` và `co_chay()`; (2) tách rõ lệnh tên trần (`.exe`) khỏi đường dẫn đầy đủ sau `shutil.which` (ưu tiên `.exe`, cho `.cmd` nếu đường đó hỗ trợ và có mốc) cùng cách ly `ProgramFiles`/`ProgramW6432`/`ProgramFiles(x86)` không phân biệt hoa thường cho `t125`/`t126`, và `t126` treo tự thân không sinh cháu giữ ống dưới 15s; (3) `t76` chốt đúng hợp đồng Windows (`launcher.py:3133, 3136, 3170`): giữ `prompt.snapshot` theo `t71`, đồng bộ mẹ vào `job_windows` trước khi sinh cháu, kiểm thứ tự `wrapper thoát → cháu đọc → launcher kết thúc` không dựa riêng `ket_thuc_utc`; (4) `t72` chốt cơ chế bootstrap Python cô lập nạp `LAUNCHER_DANG_DUNG`, dùng callback gọi Python một lần tại thời điểm vào `Popen.wait` trên luồng chính trong khối `try` của `lenh_run` rồi gọi `_thread.interrupt_main()` sau khi xác nhận PID trong sổ còn sống (không thay `Popen.wait`, không mock `lenh_run`, không gửi tín hiệu console chung, không chờ thread hẹn giờ khi Win32 đã chặn); (5) `r484_g7_auth` cho phép điểm xen kẽ tương đương POSIX trên `_KhoCodex` thật. Cả 14 ID đều khả thi tĩnh trong `write_set`. |"
+    },
+    {
+      "finding_id_truoc": "F-06",
+      "class_slug": "k6-m3a-required-set-narrowing-and-env-skip-gap",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "| `F-06` | `k6-m3a-required-set-narrowing-and-env-skip-gap` | `VÁ SINH LỖI MỚI` | Tự đối chiếu [wp1823-r2.md](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L48), [L84](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L84), [L110-L116](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L110-L116), [L128](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L128) với [launcher_test.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L10464-L10466), [L10610-L10612](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L10610-L10612), [L12128](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L12128), [L12711-L12725](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L12711-L12725), [L15110](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L15110), [L15171](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L15171), [L15643](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L15643), [L15663-L15688](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L15663-L15688) và [refs-1817.md](file:///C:/tl-win/wp1823r2/R/refs-1817.md): `r2` đã đóng lỗ thu hẹp 24+ ID và lỗ bỏ lọt skip `required-environment` có sẵn từ `B`, **nhưng cách vá tại A6 tự sinh hai mâu thuẫn bất khả thi mới ngay trên `B`**: (1) `muc_tieu #1` + A4 cấm sửa bất kỳ nhánh nào ngoài 14 ID, trong khi A6 đòi `windows.json` (`tests`) `passed` cho mọi ca Windows/dùng chung và cấm xếp hợp đồng Windows/dùng chung vào `ngoai_nen`, nhưng ngay trên `B` hiện có sẵn ít nhất 4 ca hợp đồng Windows/đa nền rõ rệt ngoài 14 ID (`r802_cai_rg_windows_chon_ban_chay_duoc` L10465, `r802_hook_windows_khong_cai_in_dung_lenh` L10611, `r858_cai_windows_chon_ban_chay_duoc` L12713→L12128, `r858_cai_python_khong_in_thu_muc_ban_hong` L12723) cùng nhóm shell dùng chung (`r1474_*`, `r868_*`, `r1045_*`, `r484_g2/g7/g8_hook_*`, `r351_*`, `r1079_n13_*`, `r886_n3_*`) tất định trả `\"BO QUA shell POSIX\"` trên Windows ⇒ tự khóa chết K6 ngay từ trước thi công và tạo khóa vòng tròn với mọi packet tiền đề (kể cả phương án chia 8+6 ở `luat_dung` L128); (2) A6 đòi `tests` (`ket_qua=passed`) và `ngoai_nen` là phân hoạch rời theo ID hợp đúng toàn bộ `@ca` trên `T`, đồng thời cấm tín dụng một phần và cấm bỏ nhánh bắt buộc cùng ID vào `ngoai_nen`, khiến 4 ca lai (`r927_cmdline_tho_*`, `r927_lenh_run_*`, `r1252_status_*`, `r1252_doi_to_tien_*`) — vốn tất định trả `str` (`BO QUA` toàn ID trong `chay_bo_ca`) và không được sửa theo A4 — không có bất kỳ tập đích hợp lệ nào. |"
+    },
+    {
+      "finding_id_truoc": "F-07",
+      "class_slug": "a3-mutation-harness-platform-target-and-budget-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-07` | `a3-mutation-harness-platform-target-and-budget-gap` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r2.md](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L98-L102), [L126-L128](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L126-L128) với [launcher_test.py](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L3284), [L4589](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L4589), [L10114](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L10114), [L18744-L18751](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L18744-L18751), [L20066-L20155](file:///C:/tl-win/wp1823r2/R/.claude/dev/launcher_test.py#L20066-L20155): A3 chốt đăng ký bền trong `DOT_BIEN`/`DOT_BIEN_HOOK`/`DOT_BIEN_HARNESS` (không dùng script một lần); cho phép nối `t108` qua `HOOK_DANG_DUNG` và bổ sung `BRIDGE_DANG_DUNG` khôi phục trong `finally`; cho phép phần tử thứ tư tùy chọn `(\"windows\"|\"posix\", ly_do)` ở mục mới của `DOT_BIEN_HARNESS` kèm tự kiểm sai nền/lý do rỗng/sai kiểu/sai đối số/neo trùng-mất/ID trùng/đích vắng; giữ nguyên nền của đột biến cũ (`xoa_prompt_khi_wrapper_vua_thoat`, `ngat_ghi_thanh_xong`) và đối chiếu chạy trọn `--dot-bien` hai nền; `luat_dung` chốt sẵn ranh giới tách 8+6 trước review mã nếu chạm trần 450 dòng thêm của `ADR-0053`. |"
+    },
+    {
+      "finding_id_truoc": "F-08",
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-08` | `governance-executor-and-reviewer-assurance-conflict` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r2.md](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L16-L30), [L44-L46](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L44-L46), [L128-L130](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L128-L130) với [lease_publish.py](file:///C:/tl-win/wp1823r2/R/ops/lease_publish.py#L108-L265), [PROTOCOL_DA_PHIEN.md](file:///C:/tl-win/wp1823r2/R/docs/PROTOCOL_DA_PHIEN.md#L752-L758), [L889-L907](file:///C:/tl-win/wp1823r2/R/docs/PROTOCOL_DA_PHIEN.md#L889-L907), [0069-dung-som-vong-va.md](file:///C:/tl-win/wp1823r2/R/docs/adr/0069-dung-som-vong-va.md) và [KE_HOACH_THI_CONG_DA_PROVIDER.md](file:///C:/tl-win/wp1823r2/R/ops/KE_HOACH_THI_CONG_DA_PROVIDER.md#L116-L123): (1) neo đích danh `owner_designation: https://github.com/ducthangho/tra-luat/issues/1823#issuecomment-7932299479` (ngoại lệ `ADR-0045` cho `executor: codex` trên `sensitive`), tách rõ chỉ định vai trò không phải phê duyệt băm và đòi chép vào lease kèm `human_readback_before_land: true`; (2) bộ định danh YAML (`codex`/`openai`/`codex_service`/`machine` và `google_antigravity`/`gemini`/`antigravity`/`machine/local`, `assurance_target: cross_approved`) khớp đúng `PROVIDER_FAMILIES`, `MODEL_FAMILIES` và `RUNTIME_CAPABILITIES` trong `ops/lease_publish.py`; (3) chốt rõ `do_may` vs `khai_co_audit` (yếu hơn `do_may`, cần người xác nhận độc lập), không tự ghi `cross_approved` nếu chưa chứng minh khác họ OpenAI, fallback `human_audited` exact-SHA độc lập tách khỏi đồng ý merge, thiếu bằng chứng/auditor thì dừng E2, máy kiểm bằng `ops/lease_publish.py` và `kiem-merge`; (4) ghi tường minh *\"Trần ADR-0069 Q2 thắng dòng khai ADR-0055\"*. |"
+    },
+    {
+      "finding_id_truoc": "F-09",
+      "class_slug": "ci-workflow-trigger-and-platform-contract-mismatch",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "| `F-09` | `ci-workflow-trigger-and-platform-contract-mismatch` | `ĐÃ VÁ THẬT` | Tự đối chiếu [wp1823-r2.md](file:///C:/tl-win/wp1823r2/R/ops/specs/wp1823-r2.md#L118-L120) 1–1 với [lease-pr.yml](file:///C:/tl-win/wp1823r2/R/.github/workflows/lease-pr.yml#L10-L17), [launcher-windows.yml](file:///C:/tl-win/wp1823r2/R/.github/workflows/launcher-windows.yml#L29-L90) và [ci.yml](file:///C:/tl-win/wp1823r2/R/.github/workflows/ci.yml#L10-L72): tách chính xác cả ba workflow — `lease-pr.yml` chỉ chạy `kiem-lease-pr` trên Ubuntu (không có job Windows); `launcher-windows.yml` dùng nhãn `windows` chạy cả Ubuntu và Windows (suite + `--dot-bien`) và không tự phát lại `ci.yml`; `ci.yml` cần nhãn trước sự kiện `pull_request` (`synchronize`/`reopened`) hoặc `workflow_dispatch` trên đúng nhánh đã kiểm head với `runner_set=windows-and-ubuntu` nếu cần hai nền, kèm K2/K2b, M9 `full_mutant_audit` theo K7 đúng head/attempt, connector, `kiem-merge`, hậu kiểm CI master và không bỏ qua check `skipped`. |"
+    }
+  ]
+}

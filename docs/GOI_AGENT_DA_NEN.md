@@ -479,7 +479,18 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư�
   kiểm băm sha512 khi cài, giữ bản tự cập nhật mới hơn, chạy `--version` trong env đã lọc (từ chối đầu ra
   mâu thuẫn), chỉ đọc `settings.json` để cảnh báo cấu hình xung đột/hỏng mà không tạo/xóa/sửa `settings.json`
   hay `CLAUDE_ENV_FILE`, và luôn giữ `rc 0` cho hook phiên (mã thoát hook không là tín hiệu cho phép chạy).
-- **Mã thoát:** 0 agy chạy xong · 2 cú pháp hoặc cấu hình sai · 3 đường `sub` không dùng được trước khi chạy ·
+- **Kiểm nguồn HỢP, biên nhận và sàn phiên bản (`1c`, B6 + B1):** `exec` chạy đúng thứ tự (1) giải binary + SHA-256,
+  (2) kiểm nguồn trên **HỢP** mọi thư mục nhà ứng viên (`HOME`, `USERPROFILE`, `HOMEDRIVE`+`HOMEPATH`, quét
+  `~/.gemini/.env`, `~/.gemini/settings.json`, `~/.gemini/antigravity-cli/settings.json` và `.env`/`.gemini/settings.json`
+  từ `cwd` tới gốc kho/nhà bao quanh; ngoài cả hai chỉ kiểm `cwd/.env`), chặn thêm `selectedType`/`selectedAuthType`
+  (không phân biệt hoa thường, phòng khi chưa có P0) và `GOOGLE_GENAI_USE_VERTEXAI` trong `.env`, (3) `--version` đạt sàn `AGY_VER` qua
+  helper ở `ops/cloud_agent_creds.py` (chạy rời hoặc lỗi nạp ⇒ `rc=2`), (4) `models` rồi `/usage`. Bước (2) đặt ngay đầu
+  `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
+  `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
+  Trước prompt kiểm lại `binary_sha256` và `env_hash`; đường gửi prompt của `exec` chỉ mở khi có O1 hoặc biên bản P0 kèm
+  xác nhận chủ kho chấp nhận giới hạn `"cach ly theo danh muc, chua chung minh day du"` (gồm cửa sổ TOCTOU tệp cấu hình
+  giữa bước 2 và prompt, kho đăng nhập hệ điều hành, nguồn ngoài danh mục).
+- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai · 3 đường `sub` không dùng được trước khi chạy ·
   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
 - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
 - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).

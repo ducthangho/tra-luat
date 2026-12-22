@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
-"""agy chỉ chạy đường subscription (đăng nhập Google) — #1808 (Đơn vị 1b, B4).
+"""agy chỉ chạy đường subscription (đăng nhập Google) — #1808 (Đơn vị 1c, B6 + B1).
 
   order [sub] [--reset] [--json]               thứ tự ở tệp RIÊNG ~/.tra_luat_agy.json (TL_AGY_ORDER_FILE)
-  exec [--thu-tu sub] -- <đối số agy …>        chạy agy qua đường sub
-
-Thứ tự: --thu-tu > tệp > TL_AGY_ORDER > `sub`; chỉ nhận `sub` (`api`, rỗng hay hỏng ⇒ `LoiCauHinh` / rc 2).
-Kiểm `agy models` TRƯỚC `/usage` (vì `/usage` treo chờ OAuth khi chưa đăng nhập); `models` rc≠0 hoặc bucket
-≤ TL_AGY_SUB_SAN ⇒ dừng trước khi chạy với rc 3 (không chuyển sang API). `/usage` hỏng ⇒ vẫn `sub`.
-Lượt đã chạy mà rc≠0 ⇒ rc 4, không chuyển đường, không nhắc chạy lại bằng API key.
-Khoá: luôn gỡ GEMINI_API_KEY/GOOGLE_API_KEY/TL_GEMINI_API_KEY khỏi env con. Hướng dẫn: docs/GOI_AGENT_DA_NEN.md.
-Mã thoát: 0 xong · 2 cú pháp/cấu hình · 3 sub không dùng được trước khi chạy · 4 agy đã chạy mà rc≠0 · 127 không thấy agy.
+  exec [--thu-tu sub] -- <đối số agy …>        kiểm nguồn HỢP, sàn B1, probes, biên nhận rồi chạy `sub`
+Mã thoát: 0 xong · 2 cú pháp/cấu hình/nguồn/sàn/chưa duyệt O1-O2 · 3 sub không dùng được · 4 đã chạy rc≠0 · 127 thiếu agy.
 """
 import argparse
+import hashlib
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):
@@ -35,7 +32,15 @@ BIEN_TL_CMD = "TL_AGY_ROUTE_TL"    # JSON list lệnh `tl` (mặc định: [pyth
 KHOA_GO = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
 NHOM_MAC_DINH = "Gemini Models"
 MODELS_TIMEOUT = 120
+HAN_VERSION = 15
 GOC_KHO = Path(__file__).resolve().parents[2]
+O2_GIOI_HAN_DA_KHAI = "cach ly theo danh muc, chua chung minh day du"
+P0_BIEN_BAN = O2_CHAP_NHAN = TANG_CUONG_SETTINGS = _CWD_CHAY = None
+GIOI_HAN_CACH_LY = ("cua so TOCTOU doi voi tep cau hinh tren dia giua buoc (2) va luc gui prompt",)
+_CO_CAM = frozenset({"--settings", "--provider", "--model-provider", "--api-key", "--apikey", "--auth", "--auth-type"})
+_CO_GIA_TRI = frozenset({"--model", "--effort", "--mode", "--output-format", "--input-format", "--json-schema", "--print-timeout", "--project", "--agent", "--conversation", "-r", "--resume", "--add-dir"})
+_CO_BOOL = frozenset({"-p", "--print", "--prompt", "-c", "--continue", "--disable-slash-commands", "--new-project", "--no-server", "--sandbox", "-i", "--prompt-interactive"})
+_LENH_CON_CAM = frozenset({"acp", "agent", "agents", "agentview", "changelog", "conversations", "help", "install", "login", "logout", "mcp", "mic-serve", "models", "plugin", "plugins", "remote-control", "server", "update", "usage"})
 
 
 class LoiCauHinh(ValueError):
@@ -154,7 +159,7 @@ def _chay(lenh, env, timeout):
     giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026)."""
     with tempfile.TemporaryFile() as ra:
         try:
-            proc = subprocess.Popen(lenh, env=env, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
+            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
         except OSError:
             return None, ""
         try:
@@ -168,6 +173,200 @@ def _chay(lenh, env, timeout):
             return None, ""
         ra.seek(0)
         return rc, ra.read().decode("utf-8", errors="replace")
+
+
+def _chay_tai(lenh, env, timeout, cwd):
+    global _CWD_CHAY
+    cu, _CWD_CHAY = _CWD_CHAY, cwd
+    try: return _chay(lenh, env, timeout)
+    finally: _CWD_CHAY = cu
+
+
+def _nap_helper_b1():
+    tep = GOC_KHO / "ops" / "cloud_agent_creds.py"
+    try:
+        spec = importlib.util.spec_from_file_location("tl_cloud_agent_creds_b1", tep) if tep.is_file() else None
+        if spec is None or spec.loader is None: raise LoiCauHinh(f"khong nap duoc helper B1: {tep}")
+        spec.loader.exec_module(mod := importlib.util.module_from_spec(spec))
+        ver, doc_pb, dat = getattr(mod, "AGY_VER", None), getattr(mod, "doc_phien_ban", None), getattr(mod, "dat_san", None)
+    except LoiCauHinh: raise
+    except Exception as e: raise LoiCauHinh(f"loi nap helper B1 ({type(e).__name__})") from e
+    if not isinstance(ver, str) or not callable(doc_pb) or not callable(dat): raise LoiCauHinh("helper B1 thieu ten")
+    return ver, doc_pb, dat
+
+
+def _norm_case(p): return os.path.normcase(os.path.abspath(str(p)))
+
+
+def tap_thu_muc_nha(mt):
+    """Quét HỢP mọi thư mục nhà ứng viên không rỗng từ HOME, USERPROFILE, HOMEDRIVE+HOMEPATH; chuẩn hoá & bỏ trùng."""
+    lay = lambda n: mt[n] if n in mt else (next((v for k, v in mt.items() if k.upper() == n), None) if os.name == "nt" else None)
+    tho = [v for k in ("HOME", "USERPROFILE") if isinstance(v := lay(k), str) and v.strip()]
+    if isinstance(hd := lay("HOMEDRIVE"), str) and hd.strip() and isinstance(hp := lay("HOMEPATH"), str) and hp.strip():
+        tho.append(hd + hp)
+    kq, thay = [], set()
+    for x in tho:
+        if (nc := _norm_case(ch := os.path.abspath(os.path.normpath(x)))) not in thay:
+            thay.add(nc); kq.append(Path(ch))
+    return tuple(kq)
+
+
+def _la_khoa_cam(ten):
+    ku = ten.upper()
+    return ku in KHOA_GO or ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("API_KEY", "APIKEY", "KEY", "TOKEN", "CREDENTIALS")))
+
+
+def _la_cha_hoac_bang(cha, con):
+    try: return os.path.commonpath([_norm_case(cha), _norm_case(con)]) == _norm_case(cha)
+    except ValueError: return False
+
+
+def _quet_tep(p, nguon, loai):
+    ghi = lambda tt: nguon.append({"loai": loai, "duong_dan": str(p), "trang_thai": tt})
+    try: os.lstat(p)
+    except (FileNotFoundError, NotADirectoryError): return ghi("vang")
+    except OSError as e: ghi("chan"); return f"khong doc duoc {loai} {p} ({type(e).__name__})"
+    try:
+        nd = p.read_text(encoding="utf-8")
+        if loai == "dotenv":
+            for dong in nd.splitlines():
+                if not (s := dong.strip()) or s.startswith("#") or "=" not in s: continue
+                k = s.split("=", 1)[0].strip()
+                k = (k[7:].strip() if k.startswith("export ") else k).strip("\"' ")
+                if k and _la_khoa_cam(k): ghi("chan"); return f"nguon khoa dotenv ({k}) tai {p}"
+        else:
+            obj = json.loads(nd)
+            if type(obj) is not dict: ghi("chan"); return f"settings khong phai JSON object tai {p}"
+            if (ly := _tim_xung_dot_settings(obj)): ghi("chan"); return f"{ly} tai {p}"
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        ghi("chan"); return f"khong doc duoc {loai} {p} ({type(e).__name__})"
+    ghi("sach")
+
+
+def _tim_xung_dot_settings(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if not isinstance(k, str): continue
+            ku, rong = k.upper(), v is None or (isinstance(v, str) and not v.strip())
+            if not rong and k.lower() in ("modelprovider", "provider", "selectedtype", "selectedauthtype"): return f"cau hinh ep provider ({k})"
+            if not rong and (_la_khoa_cam(k) or "API_KEY" in ku or "APIKEY" in ku): return f"nguon khoa settings ({k})"
+            if (con := _tim_xung_dot_settings(v)): return con
+    elif isinstance(obj, list):
+        return next((c for m in obj if (c := _tim_xung_dot_settings(m))), None)
+
+
+def kiem_nguon_sub(mt, cwd=None):
+    """Bước (2) B6: kiểm nguồn cấu hình trên HỢP các thư mục nhà ứng viên và biên `.env` từ `cwd`."""
+    cwd_thuc, homes = Path(os.path.abspath(cwd if cwd is not None else os.getcwd())), tap_thu_muc_nha(mt)
+    if not homes:
+        return {"sach": False, "ly_do": "tap thu muc nha ung vien rong (thieu HOME/USERPROFILE/HOMEDRIVE+HOMEPATH)",
+                "thu_muc_nha": [], "nguon": [{"loai": "thu_muc_nha", "duong_dan": "", "trang_thai": "chan"}], "cwd": str(cwd_thuc)}
+    nguon, da_quet, ds_nha = [], set(), [str(h) for h in homes]
+    _chon = lambda tep, loai: None if (nc := _norm_case(tep)) in da_quet else (da_quet.add(nc) or _quet_tep(tep, nguon, loai))
+    _chan = lambda ly: {"sach": False, "ly_do": ly, "thu_muc_nha": ds_nha, "nguon": nguon, "cwd": str(cwd_thuc)}
+    for nha in homes:
+        for cha in (nha / ".gemini", nha / ".gemini" / "antigravity-cli"):
+            try: os.lstat(cha)
+            except (FileNotFoundError, NotADirectoryError): pass
+            except OSError as e: nguon.append({"loai": "thu_muc", "duong_dan": str(cha), "trang_thai": "chan"}); return _chan(f"khong doc duoc {cha} ({type(e).__name__})")
+        for tep, loai in ((nha / ".gemini" / ".env", "dotenv"), (nha / ".gemini" / "settings.json", "settings"), (nha / ".gemini" / "antigravity-cli" / "settings.json", "settings")):
+            if (ly := _chon(tep, loai)): return _chan(ly)
+    enclosing = [_norm_case(a) for a in (Path(os.path.abspath(GOC_KHO)), *homes) if _la_cha_hoac_bang(a, cwd_thuc)]
+    dirs_env = [cwd_thuc]
+    if enclosing:
+        cur = cwd_thuc
+        while _norm_case(cur) not in enclosing and cur.parent != cur: dirs_env.append(cur := cur.parent)
+    for d in dirs_env:
+        if (ly := _chon(d / ".env", "dotenv")) or (ly := _chon(d / ".gemini" / "settings.json", "settings")): return _chan(ly)
+    return {"sach": True, "ly_do": "sach", "thu_muc_nha": ds_nha, "nguon": nguon, "cwd": str(cwd_thuc)}
+
+
+def _bam_env(env): return hashlib.sha256(json.dumps(sorted(env.items()), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _bam_tep(duong_dan):
+    try:
+        if not (p := Path(duong_dan)).is_file(): raise LoiCauHinh(f"binary agy khong hop le: {duong_dan}")
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    except LoiCauHinh: raise
+    except OSError as e: raise LoiCauHinh(f"khong doc duoc binary agy {duong_dan} ({type(e).__name__})") from e
+
+
+def _giai_binary(agy):
+    p = Path(agy)
+    if p.parent != Path(".") or os.sep in str(agy) or (os.altsep and os.altsep in str(agy)):
+        return os.path.abspath(str(p))
+    return os.path.abspath(shutil.which(str(agy)) or str(p))
+
+
+def _tao_bien_nhan(agy, binary_sha256, version, env, cwd_thuc, kq_nguon):
+    return {"schema": "bien_nhan_cach_ly.v1", "binary_path": str(agy) if agy else None, "binary_sha256": binary_sha256,
+            "version": version, "env_hash": _bam_env(env), "cwd": cwd_thuc, "thu_muc_nha": list(kq_nguon["thu_muc_nha"]),
+            "nguon": list(kq_nguon["nguon"]), "p0": P0_BIEN_BAN, "moc_don_dieu": time.monotonic(),
+            "tang_cuong": hashlib.sha256(TANG_CUONG_SETTINGS.encode("utf-8")).hexdigest() if TANG_CUONG_SETTINGS else None,
+            "gioi_han": list(GIOI_HAN_CACH_LY)}
+
+
+def _tang_cuong_co():
+    return ["--settings", TANG_CUONG_SETTINGS] if isinstance(TANG_CUONG_SETTINGS, str) and TANG_CUONG_SETTINGS.strip() else []
+
+
+def _co_o1_hoac_o2():
+    return bool(_tang_cuong_co()) or (isinstance(P0_BIEN_BAN, str) and bool(P0_BIEN_BAN.strip()) and O2_CHAP_NHAN == O2_GIOI_HAN_DA_KHAI)
+
+
+def _kiem_doi_so_exec(doi_so):
+    da_gap, da_prompt, sau_sep, i = set(), False, False, 0
+    while i < len(doi_so):
+        x = doi_so[i]
+        if not sau_sep and x == "--": sau_sep, i = True, i + 1; continue
+        ten = x.split("=", 1)[0]
+        if ten.lower() in _CO_CAM: raise LoiCauHinh(f"tu choi co ep provider/settings: {ten}")
+        if sau_sep: i += 1
+        elif x.startswith("-"):
+            if ten in _CO_BOOL:
+                if "=" in x: raise LoiCauHinh(f"co bool khong nhan '=': {x}")
+                da_prompt, i = da_prompt or ten in ("-p", "--print", "--prompt", "-i", "--prompt-interactive"), i + 1
+            elif ten in _CO_GIA_TRI:
+                if ten in da_gap and ten != "--add-dir": raise LoiCauHinh(f"co lap: {ten}")
+                if "=" not in x and i + 1 >= len(doi_so): raise LoiCauHinh(f"co thieu gia tri: {ten}")
+                da_gap.add(ten); i += 1 if "=" in x else 2
+            else: raise LoiCauHinh(f"co agy khong ho tro: {ten}")
+        else:
+            if not da_prompt and x.lower() in _LENH_CON_CAM: raise LoiCauHinh(f"tu choi subcommand: {x}")
+            da_prompt, i = True, i + 1
+
+
+def _doc_usage_timeout(env_cha):
+    try: return float(env_cha.get(BIEN_USAGE_TIMEOUT) or 30)
+    except ValueError as e: raise LoiCauHinh(f"{BIEN_USAGE_TIMEOUT} khong phai so") from e
+
+
+def kiem_lai_bien_nhan(bn, env_cha):
+    if _bam_tep(bn["binary_path"]) != bn["binary_sha256"] or _bam_env(dung_env(env_cha, "sub")) != bn["env_hash"]:
+        raise LoiCauHinh("binary agy hoac env da doi giua luc do va luc chay")
+
+
+def _chuan_bi_san_b1_b6(agy, env_cha, cwd=None):
+    """Thứ tự (1)–(3) cho exec và kiem-khoa-agy: helper B1, binary sha256, kiểm nguồn HỢP, `--version`."""
+    _, doc_pb, dat = _nap_helper_b1()
+    cwd_thuc = os.path.abspath(cwd if cwd is not None else os.getcwd())
+    agy_abs = _giai_binary(agy)
+    sha_bin, env = _bam_tep(agy_abs), dung_env(env_cha, "sub")
+    kq_nguon = kiem_nguon_sub(env_cha, cwd=cwd_thuc)
+    bn = _tao_bien_nhan(agy_abs, sha_bin, None, env, cwd_thuc, kq_nguon)
+    if not kq_nguon["sach"]: raise LoiCauHinh(kq_nguon["ly_do"])
+    rc_v, ra_v = _chay_tai([agy_abs, "--version"], env, HAN_VERSION, cwd_thuc)
+    pb = doc_pb(ra_v) if rc_v == 0 else None
+    if rc_v != 0 or pb is None or not dat(pb): raise LoiCauHinh(f"agy --version khong dat san B1 (rc={rc_v})")
+    bn["version"] = ".".join(str(n) for n in pb)
+    return agy_abs, env, bn
+
+
+def chuan_bi_kiem_khoa(env_cha, agy_bin=None, cwd=None):
+    agy = agy_bin or shutil.which("agy")
+    if not agy: raise LoiCauHinh("khong tim thay agy trong PATH")
+    return _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd)
 
 
 def _model_trong_doi_so(doi_so):
@@ -198,19 +397,23 @@ def chon_nhom(groups, models_ra, model):
     return None, "khong thay nhom"
 
 
-def kiem_sub(agy, env_cha, model):
-    """Trả dict: dung (bool), ly_do, nhom, han_muc. Không gọi model nào (D3)."""
+def kiem_sub(agy, env_cha, model, cwd=None):
+    """Bước (2) kiểm nguồn HỢP ngay đầu hàm, rồi (4) `models` + `/usage` trên cùng env đã lọc & cwd."""
+    cwd_thuc = os.path.abspath(cwd if cwd is not None else os.getcwd())
     env = dung_env(env_cha, "sub")
-    rc, models_ra = _chay([agy, "models"], env, MODELS_TIMEOUT)
+    kq_nguon = kiem_nguon_sub(env_cha, cwd=cwd_thuc)
+    bn = _tao_bien_nhan(agy, None, None, env, cwd_thuc, kq_nguon)
+    if not kq_nguon["sach"]:
+        return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",
+                "chan_nguon": True, "bien_nhan": bn}
+    tc = _tang_cuong_co()
+    rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)
     if rc != 0:
         return {"dung": False, "ly_do": f"agy models rc={rc} (chua dang nhap / settings ep khoa)",
-                "nhom": "-", "han_muc": "-"}
-    try:
-        tran = float(env_cha.get(BIEN_USAGE_TIMEOUT) or 30)
-    except ValueError as e:
-        raise LoiCauHinh(f"{BIEN_USAGE_TIMEOUT} khong phai so") from e
+                "nhom": "-", "han_muc": "-", "chan_nguon": bool(tc and rc == 2), "bien_nhan": bn}
+    tran = _doc_usage_timeout(env_cha)
     san = doc_san(env_cha)
-    rc, ra = _chay([agy, "-p", "/usage", "--output-format", "json"], env, tran)
+    rc, ra = _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, tran, cwd_thuc)
     try:
         if rc != 0:
             raise ValueError(f"rc={rc}")
@@ -221,12 +424,12 @@ def kiem_sub(agy, env_cha, model):
             raise ValueError("bucket thieu remaining_fraction")
     except (ValueError, KeyError, TypeError) as e:
         return {"dung": True, "ly_do": f"/usage khong do duoc ({type(e).__name__}: {e})",
-                "nhom": "-", "han_muc": "KHONG_DO_DUOC"}
+                "nhom": "-", "han_muc": "KHONG_DO_DUOC", "bien_nhan": bn}
     thap = min(fr)
     if thap <= san:
         return {"dung": False, "ly_do": f"het han muc: {nhom['name']} con {thap:g} <= san {san:g}",
-                "nhom": nhom["name"], "han_muc": f"{thap:g}"}
-    return {"dung": True, "ly_do": cach, "nhom": nhom["name"], "han_muc": f"{thap:g}"}
+                "nhom": nhom["name"], "han_muc": f"{thap:g}", "bien_nhan": bn}
+    return {"dung": True, "ly_do": cach, "nhom": nhom["name"], "han_muc": f"{thap:g}", "bien_nhan": bn}
 
 
 def _lenh_tl(env):
@@ -239,9 +442,12 @@ def _lenh_tl(env):
     return [sys.executable, str(GOC_KHO / "scripts" / "tl.py")]
 
 
-def lenh_exec(cli_thu_tu, doi_so, env_cha):
+def lenh_exec(cli_thu_tu, doi_so, env_cha, cwd=None):
     try:
         thu_tu, nguon = thu_tu_hieu_luc(cli_thu_tu, env_cha)
+        _kiem_doi_so_exec(doi_so)
+        doc_san(env_cha)
+        _doc_usage_timeout(env_cha)
     except LoiCauHinh as e:
         print(f"agy_route: {e}", file=sys.stderr)
         return 2
@@ -249,22 +455,34 @@ def lenh_exec(cli_thu_tu, doi_so, env_cha):
     if not agy:
         print("agy_route: khong tim thay agy (PATH hoac TL_AGY_BIN)", file=sys.stderr)
         return 127
-    model = _model_trong_doi_so(doi_so)
+    cwd_thuc = os.path.abspath(cwd if cwd is not None else os.getcwd())
     try:
-        k = kiem_sub(agy, env_cha, model)
+        agy_abs, env, bn = _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd_thuc)
+        k = kiem_sub(agy_abs, env_cha, _model_trong_doi_so(doi_so), cwd=cwd_thuc)
     except LoiCauHinh as e:
         print(f"agy_route: {e}", file=sys.stderr)
+        return 2
+    if k.get("chan_nguon"):
+        print(f"agy_route: chan nguon — {k['ly_do']}", file=sys.stderr)
         return 2
     if not k["dung"]:
         print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)
         print(f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu {','.join(thu_tu)}, nguon: {nguon})",
               file=sys.stderr)
         return 3
-    lenh, env, nhom, han_muc = [agy, *doi_so], dung_env(env_cha, "sub"), k["nhom"], k["han_muc"]
+    if not _co_o1_hoac_o2():
+        print("agy_route: dung truoc prompt — chua co bien ban P0 va xac nhan O1/O2", file=sys.stderr)
+        return 2
+    try:
+        kiem_lai_bien_nhan(bn, env_cha)
+    except LoiCauHinh as e:
+        print(f"agy_route: {e}", file=sys.stderr)
+        return 2
+    lenh, env, nhom, han_muc = [agy_abs, *_tang_cuong_co(), *doi_so], env, k["nhom"], k["han_muc"]
     print(f"agy_route: duong=sub nhom={nhom} han_muc={han_muc} nguon_thu_tu={nguon}", file=sys.stderr)
     sys.stderr.flush()
     try:
-        rc = subprocess.run(lenh, env=env).returncode
+        rc = subprocess.run(lenh, env=env, cwd=cwd_thuc).returncode
     except OSError as e:
         print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)
         return 4

@@ -1,0 +1,88 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1745
+mission_issue: 1745
+mission_revision: 23
+plan_hash: c7abaf9e1db040eb674134dda6df1e302e94c34b653926cac0db230a13974bf2
+packet_issue: 1830
+packet_id: wp1830
+revision: 2
+generation: 1
+lease_id: wp1830-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: agent/wp1830-g1-claude
+target_branch: mission/1745/integration
+base_sha: 63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17
+start_from_sha: 63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17
+reviewed_sha_required: 63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17
+spec_sha256_required: 80524029489fb844e416594c67bd12c5354952fc4ef1d7a16db493961963fdd6
+prompt_path: ops/specs/wp1830-r2.md
+prompt_sha256_required: 80524029489fb844e416594c67bd12c5354952fc4ef1d7a16db493961963fdd6
+granted_by: ducthangho
+recorded_by: Antigravity Dispatcher
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1745#issuecomment-7950057633
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1830#issuecomment-7950955607
+leased_at_utc: '2026-12-22T12:44:44Z'
+heartbeat_at: '2026-12-22T12:44:44Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-22T17:44:44Z'
+lease_expires_at_utc: '2026-12-22T17:44:44Z'
+access: read-write
+max_run_minutes: 90
+packet_attempt: 1
+work_order_id: wp1830-r2-g1-a1-claude
+review_reservation: 'wp1830/ma/1 google_antigravity 25 phút (sau khi có exact candidate SHA)'
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/wp1830-r2-spec@3c7e06d3a20f63fe4fd80d57e446351ad9e98adb
+spec_path: ops/specs/wp1830-r2.md
+spec_hash: 80524029489fb844e416594c67bd12c5354952fc4ef1d7a16db493961963fdd6
+spec_blob: dbb77e75448d61fb2c140637d657abcfdbf59064
+write_set_hash: 21b506e32ed05228ca0c2ba80c1660ece1acd1b0301c187ee9d504f9705a188b
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+land_obligations:
+- E5, review độc lập, human audit và duyệt từng SHA.
+- Mọi gate kể cả full mutant audit hoặc dòng miễn neo SHA, CI PR, Windows M3 hai-SHA (mọi ca A3-2c′ chạy và đạt; vế PID kernel và inotify theo E3-5 đã duyệt), kiểm A `_kiem_a_wp1758()` rc 0 trên candidate.
+- A3 hoàn tất khi A3-1, A3-2a1, A3-2a2, A3-2b′, A3-2c′ cùng land. B và C chỉ gọi API khi nguon_chung_nhan bằng da_chung_nhan.
+executor_model: claude-fable-5-2
+minimum_effort: xhigh
+write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+effective_write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+thay_the_cho: []
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: Dự toán theo nghĩa vụ 680 dòng thêm trên hai tệp (L 162 neo prototype wp1830 r2 đo 156; T 518 neo di trú đo 42 và thực đo wp1800 T 752, wp1780 T 495); hệ số 1,25 cho 850 <= 850. Chỉ wp1830 r2.
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 2
+    dong_them: 850

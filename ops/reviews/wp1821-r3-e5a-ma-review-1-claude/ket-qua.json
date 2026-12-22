@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1821",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "5cc5c08ec19d372659c04f7da7c0530944421f33",
+  "luc": "2026-12-22T15:00:57Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "Lượt review độc lập chỉ-đọc claude-fable-5/xhigh qua Common Launch (launcher.py) trên exact HEAD 5cc5c08ec19d372659c04f7da7c0530944421f33 (tree a05a7577b772fafd525b004fe001ad2630468051) đối chiếu base 30866b0807c382ffc6df4141e51f3938b1680bb0 và spec 9e834ef40c1b8effaddb314f267164f4fe2968db6af1464894ce465d1ab61a7d (wp1821 R3 §2, E5-A).",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

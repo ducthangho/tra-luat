@@ -1,0 +1,24 @@
+{
+  "run_id": "aef98e2ef5214915bdef0b011646e6ad",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 25,
+  "modelUsage": {
+    "claude-fable-5": {
+      "inputTokens": 44,
+      "outputTokens": 23095,
+      "cacheReadInputTokens": 2554863,
+      "cacheCreationInputTokens": 137310,
+      "webSearchRequests": 0,
+      "costUSD": 5.426427999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "thinkingTokens": 12415,
+      "cacheCreationEphemeral5mInputTokens": 137310,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-fable-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  }
+}

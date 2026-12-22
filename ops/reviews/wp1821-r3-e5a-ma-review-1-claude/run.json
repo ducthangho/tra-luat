@@ -1,0 +1,83 @@
+{
+  "version": "1.6.2",
+  "run_id": "aef98e2ef5214915bdef0b011646e6ad",
+  "short_id": "aef98e2e",
+  "ten": "claude-api-review-wp1821-e5a-luot1",
+  "lenh": {
+    "chuong_trinh": "claude",
+    "so_doi_so": 15,
+    "van_tay": "8364b1e1ef052117"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-22T14:53:27.338773+00:00",
+  "ket_thuc_utc": "2026-12-22T15:02:03.648261+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 18824,
+  "khoa_danh_tinh": "win:134424248073430410",
+  "workspace": "C:\\Users\\ThangHD\\tl-work\\wp1624-claude-review",
+  "head": "5cc5c08ec19d372659c04f7da7c0530944421f33",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "21f9d78cf54a57ba64a93798d137124ef10e470bce8d39141e6a2b102c3a94fa",
+  "deadline_utc": "2026-12-22T17:00:00+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=22B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "Claude trust=true"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "7999fba95dbffe167d9e0a043f29057979a0518ebe89b60c4fcfc6401ea8c424",
+  "thuc_thi_duong_dan": "C:\\Users\\ThangHD\\AppData\\Roaming\\npm\\claude.cmd",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": false,
+  "ket_qua_tep": "C:\\tl-win\\tl-runs-1821-e5a\\aef98e2e\\ket-qua.json",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "d6afa8e7cd6ae15526d9da5c01990acf6d5598783b3d06b3e58b971402f94624",
+  "ket_qua_byte": 717,
+  "checkpoint_sha256": "f4d3deb847145e1774a9585352edfaea1be1cb16659b3dd6b1b7e7fb3b119fb2",
+  "prompt_ban_chup": "C:\\tl-win\\tl-runs-1821-e5a\\aef98e2e\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.406,
+  "thoi_luong_giay": 516.309,
+  "log_bam_luc_utc": "2026-12-22T15:02:04.061609+00:00",
+  "stdout_byte": 8397,
+  "stdout_sha256": "a1b303f7f509d5f57462413a279ce85c87fd663bd97e3716a77399523fc7fec9",
+  "stderr_byte": 192,
+  "stderr_sha256": "102c9d2f90f67e102799d30f087cfbb7655a656b42fb3fcee8c1a3ed64bc4bde"
+}

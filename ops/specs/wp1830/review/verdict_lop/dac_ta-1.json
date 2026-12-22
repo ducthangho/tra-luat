@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1830",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "ebb8c9b4eeb9d30cc77c53af78e5871752164f2aa678ca0033f35a87b36a385a",
+  "luc": "2026-12-22T11:37:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch c394996f9e71402dbb38cd7c39a540f0 / agy --output-format text / stdout SHA-256 df0860296847fc842bc479febd54d44611ca5ab966347128744c9f5677df74d7",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "W01",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "W02",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "W03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "W01",
+        "W02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "W03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

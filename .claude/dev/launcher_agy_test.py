@@ -60,7 +60,7 @@ kieu, *args = sys.argv[1:]
 bien = sorted(k for k in os.environ if k.upper() in %r)
 print(json.dumps([args, bien, os.getpid()]), flush=True)
 if args == ["--version"]:
-    print("1.6.1")
+    print(os.environ.get("VER_GIA", "1.6.1"))
 elif args != ["models"]:
     sys.exit(2)
 elif kieu == "timeout":
@@ -350,8 +350,16 @@ def do(b, api, song, tt, goi=(), chu="", han=15):
         if api:
             b.chot(cmd == ([sys.executable, str(b.tl), *goi_api(b, True)[0][0]] if cu["MONG"] == "wrapper" else [str(b.agt), *SET]), "cli")
 
+def _copy_helper(b, rel):
+    dich = b.tl.parent.parent / rel
+    dich.parent.mkdir(parents=True, exist_ok=True)
+    dich.write_text((TEP.resolve().parents[2] / rel).read_text(encoding="utf-8"), encoding="utf-8")
+    return dich
+
+
 def rlagy_api(b):
-    b.gws.write_text('AGENT_CREDS_FILEID = "id-gia"\n', encoding="utf-8")
+    b.gws.write_text('AGENT_CREDS_FILEID = "valid_id_12345"\n', encoding="utf-8")
+    b2_path = b.tl.parent.parent / "scripts/tl_core/agent_creds_id.py"
     for co_tl in (False, True):
         if co_tl:
             b.tl.write_text(GIA, encoding="utf-8")
@@ -364,16 +372,148 @@ def rlagy_api(b):
             elif enc.exists():
                 enc.unlink()
             for master in ("", " ", CANARY):
-                for tl_gem in ("", CANARY):
-                    for fileid in ("", CANARY):
-                        b.env.update(GEMINI_API_KEY="x", GOOGLE_API_KEY="y", tl_gemini_api_key=CANARY,
-                                     TL_GEMINI_API_KEY=tl_gem, TL_MASTER_KEY=master, TL_AGENT_CREDS_FILEID=fileid)
-                        tt = CHUA if (not co_tl or not master.strip()) else KHONG
-                        chu = "" if tt == CHUA else "chua co helper ID"
-                        for ks in (False, True):
-                            with patch("runpy.run_path", wraps=__import__("runpy").run_path) as nap:
-                                do(b, True, ks, tt, (), chu)
-                                b.chot(not nap.called, "phu")
+                b.env.update(GEMINI_API_KEY="x", GOOGLE_API_KEY="y", tl_gemini_api_key=CANARY,
+                             TL_GEMINI_API_KEY=CANARY, TL_MASTER_KEY=master)
+                b.env.pop("TL_AGENT_CREDS_FILEID", None)
+                tt = CHUA if (not co_tl or not master.strip()) else KHONG
+                chu = "" if tt == CHUA else "khong nap duoc helper ID"
+                for ks in (False, True):
+                    with patch("runpy.run_path", wraps=__import__("runpy").run_path) as nap:
+                        do(b, True, ks, tt, (), chu)
+                        b.chot(not nap.called, "phu")
+    b.tl.write_text(GIA, encoding="utf-8")
+    b.env["TL_MASTER_KEY"] = CANARY
+    _copy_helper(b, "scripts/tl_core/agent_creds_id.py")
+    for gws_nd, ov, tt_mong in [
+        ('AGENT_CREDS_FILEID = "valid_id_12345"\n', None, CO),
+        ('raise RuntimeError("boom")\nAGENT_CREDS_FILEID = "valid_id_12345"\n', None, CO),
+        ('AGENT_CREDS_FILEID = "bad"\n', None, KHONG),
+        ('AGENT_CREDS_FILEID = "bad"\n', "override_ok_12", CO),
+        ('AGENT_CREDS_FILEID = (\n', "override_ok_12", CO),
+        ('AGENT_CREDS_FILEID = "valid_id_12345"\n', "", KHONG),
+        ('AGENT_CREDS_FILEID = "valid_id_12345"\n', "abc&confirm=0", KHONG),
+        ('AGENT_CREDS_FILEID = "valid_id_12345"\n', "../x123456789", KHONG),
+        ('AGENT_CREDS_FILEID = "valid_id_12345"\n', f"{CANARY}!bad", KHONG),
+    ]:
+        b.gws.write_text(gws_nd, encoding="utf-8")
+        if ov is None:
+            b.env.pop("TL_AGENT_CREDS_FILEID", None)
+        else:
+            b.env["TL_AGENT_CREDS_FILEID"] = ov
+        chu = "chua tai, chua xac thuc" if tt_mong == CO else ""
+        with patch("runpy.run_path", wraps=__import__("runpy").run_path) as nap:
+            do(b, True, True, tt_mong, (), chu)
+            b.chot(not nap.called, "phu")
+    b2_loi = types.SimpleNamespace(
+        LoiCauHinhId=type("_LoiGia", (ValueError,), {}),
+        doc_mac_dinh=lambda p: "x",
+        chon_fileid=lambda m, d: (_ for _ in ()).throw(RuntimeError(CANARY)),
+    )
+    with patch.object(b.m, "_nap_helper_tep", return_value=b2_loi):
+        do(b, True, True, KHONG, (), "loi cau hinh ID (RuntimeError)")
+    b2_path.unlink()
+
+
+def rlagy_b8_san_phien_ban(b):
+    _copy_helper(b, "ops/cloud_agent_creds.py")
+    for ver, mong in [("1.1.17", "duoi_san"), ("1.6.1", "dat"), ("1.5.16-beta", "khong_doc_duoc")]:
+        b.env["VER_GIA"] = ver
+        cc, kn = b.doctor(False)
+        b.chot(kn[SUB]["trang_thai"] == MAT and kn[SUB]["san_phien_ban"] == mong, "san")
+    b.kieu = "duoc"
+    for ver, mong in [("1.6.1", "dat"), ("1.1.17", "duoi_san")]:
+        b.env["VER_GIA"] = ver
+        _, kn = b.doctor(False)
+        b.chot(kn[SUB]["trang_thai"] == DUOC and kn[SUB]["san_phien_ban"] == mong, "san_cc")
+    b.kieu = "can_khoa"
+    b.env["VER_GIA"] = "1.1.17"
+    (b.tl.parent.parent / "ops/cloud_agent_creds.py").unlink()
+    _, kn = b.doctor(False)
+    b.chot(kn[SUB]["trang_thai"] == MAT and kn[SUB]["san_phien_ban"] == "khong_doc_duoc", "san")
+    b.kieu = "duoc"
+    cu_cc = b.m.CONG_CU
+    b.m.CONG_CU = []
+    b.m._XAC_THUC_DA_DO.clear()
+    b.m._XAC_THUC_ENV_BAM.clear()
+    _, ra = b.xuat(False, False, True)
+    b.m.CONG_CU = cu_cc
+    kn = {x["ten"]: x for x in json.loads(ra)["kha_nang"]}
+    b.chot(kn[SUB]["trang_thai"] == DUOC and kn[SUB]["san_phien_ban"] == "chua_do", "san")
+
+
+def rlagy_b6_3a_nguon(b):
+    goc = Path(b.env["HOME"])
+    nha_a, nha_b = goc / "nha_a", goc / "nha_b"
+    for d in (nha_a, nha_b):
+        d.mkdir(exist_ok=True)
+    log = Path(b.env["LOG"])
+    def xoa_nha():
+        for d in (nha_a, nha_b):
+            for x in (d / ".gemini/.env", d / ".gemini/settings.json", d / ".gemini/antigravity-cli/settings.json"):
+                if x.exists():
+                    x.unlink()
+    def dat_env_nha(**kv):
+        for k in ("HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH"):
+            b.env.pop(k, None)
+        b.env.update(kv)
+        b.env["RA"] = usage(.5)
+    def kiem_chan_3_duong(diem):
+        for song in (False, True):
+            log.write_bytes(b"")
+            cc, kn = b.doctor(song)
+            b.chot(cc.get("trang_thai") == KHONG and kn[SUB]["trang_thai"] == KHONG, diem)
+            b.chot(not [a for a, _, _ in b.log if a in (("models",), ("--version",))], diem)
+            if song:
+                b.chot(kn[HAN]["trang_thai"] == KHONG and log.read_text() == "", diem)
+            else:
+                b.chot(kn[HAN]["trang_thai"] == MAT and log.read_text() == "", diem)
+    # 1. USERPROFILE-only bẩn
+    xoa_nha()
+    (nha_b / ".gemini").mkdir(exist_ok=True)
+    (nha_b / ".gemini/.env").write_text(f"GEMINI_API_KEY={CANARY}\n", encoding="utf-8")
+    dat_env_nha(USERPROFILE=str(nha_b))
+    kiem_chan_3_duong("userprofile")
+    # 2. HOME=<A> != USERPROFILE=<B>, bẩn ở <B>
+    dat_env_nha(HOME=str(nha_a), USERPROFILE=str(nha_b))
+    kiem_chan_3_duong("hop_b")
+    # 3. HOME=<A> != USERPROFILE=<B>, đối xứng bẩn ở <A>
+    xoa_nha()
+    (nha_a / ".gemini").mkdir(exist_ok=True)
+    (nha_a / ".gemini/.env").write_text(f"GOOGLE_API_KEY={CANARY}\n", encoding="utf-8")
+    dat_env_nha(HOME=str(nha_a), USERPROFILE=str(nha_b))
+    kiem_chan_3_duong("hop_a")
+    # 4. settings.json ép provider ngoài nhánh sub
+    xoa_nha()
+    (nha_b / ".gemini/antigravity-cli").mkdir(parents=True, exist_ok=True)
+    (nha_b / ".gemini/antigravity-cli/settings.json").write_text('{"modelProvider":"gemini"}', encoding="utf-8")
+    dat_env_nha(HOME=str(nha_a), USERPROFILE=str(nha_b))
+    kiem_chan_3_duong("settings")
+    # 5. Tập nhà rỗng: doctor thường giữ trạng thái + nguon_home="vang" + footer; --kiem-song chặn agy-han-muc
+    xoa_nha()
+    dat_env_nha()
+    rc, ra = b.xuat(False, False, True)
+    d = json.loads(ra)
+    cc, kn = d["cong_cu"][0], {x["ten"]: x for x in d["kha_nang"]}
+    b.chot(rc == 0 and cc.get("nguon_home") == "vang" and kn[SUB]["trang_thai"] == MAT
+           and kn[SUB].get("nguon_home") == "vang" and d.get("gioi_han_da_khai") == [b.m._GIOI_HAN_HOME_VANG], "vang")
+    _, ra_txt = b.xuat(False, False, False)
+    b.chot("GIOI HAN DA KHAI: " + b.m._GIOI_HAN_HOME_VANG in ra_txt, "vang")
+    log.write_bytes(b"")
+    _, kn_song = b.doctor(True)
+    b.chot(kn_song[HAN]["trang_thai"] == KHONG and log.read_text() == "", "vang_song")
+
+
+def rlagy_b6_loi_nguon(b):
+    """Ba nhánh lỗi fail-closed của _kiem_nguon_agy_doctor (P2-2)."""
+    for them, diem in [
+        ("del kiem_nguon_sub", "b6_thieu_ham"),
+        ("def kiem_nguon_sub(*a): return None", "b6_non_dict"),
+        (f"def kiem_nguon_sub(*a): raise RuntimeError({CANARY!r})", "b6_ngoai_le"),
+    ]:
+        b.route.write_text(ROUTE + "\n" + them, encoding="utf-8")
+        cc, kn = b.doctor(False)
+        b.chot(cc.get("trang_thai") == KHONG and kn[SUB]["trang_thai"] == KHONG
+               and not [a for a, _, _ in b.log if a in (("models",), ("--version",))], diem)
 
 
 def rlagy_khoa_gia(b):
@@ -547,14 +687,14 @@ def rlagy_treo(b):
             if not da_don(3):
                 raise RuntimeError("CLI gia con song")
 
-CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi)
+CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi)
 DOT_BIEN = [
     ('sub = route.dung_env(mt, "sub")', 'sub = mt', rlagy_go, "go"),
-    ('sub (dang nhap Google)', 'api', rlagy_sub, "nhan"),
+    ('f"sub (dang nhap Google) · {mo_ta}"', 'f"api · {mo_ta}"', rlagy_sub, "nhan"),
     ('route.thu_tu_hieu_luc(None, _env_da_chuan(mt))', 'route.thu_tu_hieu_luc(None, dict(mt, TL_AGY_ORDER_FILE=mt["PATH"]+"/vang"))', rlagy_thu_tu, "nguon"),
     ('"KHONG_DO_DUOC", "cau hinh thu tu agy', '"DUNG_DUOC", "cau hinh thu tu agy', rlagy_thu_tu, "loi"),
-    ('route = _nap_agy_route()\n    if route is None:\n        return',
-     '_do_antigravity(mt)\n    route = _nap_agy_route()\n    if route is None:\n        return', rlagy_thu_tu, "goi"),
+    ('route = _nap_agy_route()\n    if route is None:\n        return ("KHONG_DO_DUOC", "khong nap duoc agy_route")',
+     '_do_antigravity(mt)\n    route = _nap_agy_route()\n    if route is None:\n        return ("KHONG_DO_DUOC", "khong nap duoc agy_route")', rlagy_thu_tu, "goi"),
     ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', 'if True:', rlagy_doctor, "dem"),
     ('moi_truong = _env_agy_sub(moi_truong_goc) if c["ten"] == "agy" else moi_truong_goc',
      'moi_truong = moi_truong_goc', rlagy_doctor, "tach"),
@@ -624,13 +764,50 @@ DOT_BIEN += [
 ] + [(f'if k["ten"] in _AGY_BO_SUNG:  # {x}', y, rlagy_ket, diem) for x in ("khac phuc","canh bao")
      for y,diem in [("if False:","ket"),("if True:","cu")]] + [
     (x, y, rlagy_kq, "kq") for x,y in [('0 <= float(so)', 'float(so)'), ('float(so) <= 1', 'float(so)'),
-        ('type(dung) is not bool', 'False'), ('nhom != "Gemini Models"', 'False'), ('not isinstance(so, str)', 'False')]]
+        ('type(dung) is not bool', 'False'), ('nhom != "Gemini Models"', 'False'), ('not isinstance(so, str)', 'False')]] + [
+    ('if len(phan) == 4 and phan[3] is True:\n        return ("KHONG_DO_DUOC", "chan nguon cau hinh agy")',
+     'if len(phan) == 4 and phan[3] is True:\n        return ("CO_MAT", "chan nguon cau hinh agy")',
+     rlagy_b6_3a_nguon, "userprofile"),
+    ('if _kn_agy["chan"]:', 'if False:', rlagy_b6_3a_nguon, "userprofile"),
+    ('return "khong_doc_duoc" if bo is None else ("dat" if mod.dat_san(bo) else "duoi_san")',
+     'return "dat"', rlagy_b8_san_phien_ban, "san"),
+    ('if _AGY_NGUON_HOME_DA_DO == "vang":\n            _in_an_toan',
+     'if False:\n            _in_an_toan', rlagy_b6_3a_nguon, "vang"),
+    ('return ("KHONG_DO_DUOC", "khong nap duoc helper ID")',
+     'return ("CO_CREDENTIAL", "khong nap duoc helper ID")', rlagy_api, "nhan"),
+    ('mac_dinh = None if "TL_AGENT_CREDS_FILEID" in mt else b2.doc_mac_dinh(tl.with_name("tl_gws.py"))',
+     'mac_dinh = b2.doc_mac_dinh(tl.with_name("tl_gws.py"))', rlagy_api, "nhan"),
+    ('b2.chon_fileid(mt, mac_dinh)', 'pass', rlagy_api, "nhan"),
+    ('except b2.LoiCauHinhId as e:\n        return ("KHONG_DO_DUOC", str(e))',
+     'except b2.LoiCauHinhId as e:\n        pass', rlagy_api, "nhan"),
+    ('return ("KHONG_DO_DUOC", f"loi cau hinh ID ({type(e).__name__})")',
+     'return ("CO_CREDENTIAL", f"loi cau hinh ID ({type(e).__name__})")', rlagy_api, "nhan"),
+    ('_AGY_PHIEN_BAN_DA_DO = thay.get("phien_ban")', 'pass', rlagy_b8_san_phien_ban, "san_cc"),
+    ('return {"chan": True, "nguon_home": None, "ly_do": "agy_route thieu kiem_nguon_sub/tap_thu_muc_nha"}',
+     'return {"chan": False, "nguon_home": None, "ly_do": "agy_route thieu kiem_nguon_sub/tap_thu_muc_nha"}',
+     rlagy_b6_loi_nguon, "b6_thieu_ham"),
+    ('return {"chan": True, "nguon_home": "da_quet", "ly_do": str(ly or "loi kiem nguon")}',
+     'return {"chan": False, "nguon_home": "da_quet", "ly_do": str(ly or "loi kiem nguon")}',
+     rlagy_b6_loi_nguon, "b6_non_dict"),
+    ('return {"chan": True, "nguon_home": "loi", "ly_do": f"loi kiem nguon ({type(e).__name__})"}',
+     'return {"chan": False, "nguon_home": "loi", "ly_do": f"loi kiem nguon ({type(e).__name__})"}',
+     rlagy_b6_loi_nguon, "b6_ngoai_le"),
+]
 
-def chay(ca, nguon):
+DOT_BIEN_ROUTE = [
+    ('if not kq_nguon["sach"]:\n        return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",\n                "chan_nguon": True, "bien_nhan": bn}',
+     'if False:\n        return {}', rlagy_b6_3a_nguon, "userprofile"),
+    ('return tuple(kq)', 'return tuple(kq[:1])', rlagy_b6_3a_nguon, "hop_b"),
+]
+
+def chay(ca, nguon, route_src=None):
     with tempfile.TemporaryDirectory() as tam, patch.object(sys, "dont_write_bytecode", True), \
             patch.object(tempfile, "tempdir", tam), patch.dict(os.environ, dict(HOME=tam, USERPROFILE=tam, PATH=tam, TEMP=tam, TMP=tam, TMPDIR=tam, **{
                 k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}), clear=True):
-        ca(San(ca.__name__, nguon, tam))
+        s = San(ca.__name__, nguon, tam)
+        if route_src is not None:
+            s.route.write_text(route_src, encoding="utf-8")
+        ca(s)
 
 
 def main():
@@ -646,7 +823,17 @@ def main():
                 raise
         else:
             raise AssertionError(("dot bien song", cu))
-    n, m = len(CAC_CA), len(DOT_BIEN)
+    for cu, moi, ca, diem in DOT_BIEN_ROUTE:
+        if ROUTE.count(cu) != 1:
+            raise AssertionError(("mau route khong duy nhat", cu))
+        try:
+            chay(ca, NGUON, ROUTE.replace(cu, moi))
+        except TinHieuChotCa as e:
+            if e.args != (ca.__name__, diem):
+                raise
+        else:
+            raise AssertionError(("dot bien route song", cu))
+    n, m = len(CAC_CA), len(DOT_BIEN) + len(DOT_BIEN_ROUTE)
     print(f"launcher_agy tests: {n}/{n} ca QUA · {m}/{m} dot bien GIET")
 
 

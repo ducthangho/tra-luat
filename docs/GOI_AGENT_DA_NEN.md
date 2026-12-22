@@ -500,16 +500,22 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
 
 | Mục | Mặc định | Khi thêm `--kiem-song` |
 |---|---|---|
-| `antigravity` | Chạy `agy models` cho phiên Google sau khi gỡ các biến khoá và `TL_MASTER_KEY` | Vẫn kiểm tra đăng nhập Google trong env đã lọc |
+| `antigravity` | Kiểm nguồn bước (2) B6 (quét HỢP nhà ứng viên; rỗng ⇒ không đọc `~/.gemini/*` thật, gắn `nguon_home: vang`), chạy `agy models` trong env đã lọc, gắn `san_phien_ban` theo B8 | Vẫn kiểm nguồn + đăng nhập Google trong env đã lọc |
 | `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub` (chỉ nhận `sub`; cấu hình chứa `api` báo `KHONG_DO_DUOC`) | Vẫn chỉ đọc cấu hình |
-| `antigravity-api` | Chỉ kiểm tra điều kiện cấu hình gói Drive (`scripts/tl.py`, `TL_MASTER_KEY`; trước khi có helper ID trả `KHONG_DO_DUOC`) | Đóng hoàn toàn đường API: không gọi `agy --settings`, wrapper hay API Gemini |
-| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức | Kiểm tra `models` trước rồi mới gọi `/usage` cho nhóm `Gemini Models` trong env đã lọc |
+| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy --settings`, wrapper hay API Gemini |
+| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC` |
 
 Trong `doctor` (cả mặc định lẫn `--kiem-song`), đường API của `antigravity-api` bị đóng: không dùng
 `TL_GEMINI_API_KEY`, không chạy `agy` với `--settings`, không chạy `agent-creds-exec --gemini`, không
 `runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
-`CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY`, và kết quả `models` chỉ tái dùng
-sang `antigravity` khi băm env đã lọc khớp. Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
+`CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY` (sau bước (2) kiểm nguồn HỢP B6;
+bẩn/lỗi đọc ⇒ `KHONG_DO_DUOC`, 0 `models`, 0 `--version`), và kết quả `models` chỉ tái dùng
+sang `antigravity` khi băm env đã lọc khớp. `san_phien_ban` (`dat`/`duoi_san`/`khong_doc_duoc`/`chua_do`, B8)
+chỉ bổ sung thông tin, không đổi `trang_thai`, `chi_tiet` hay mã thoát. Khi `mt` không có biến nhà
+(`HOME`, `USERPROFILE`, `HOMEDRIVE`+`HOMEPATH`), `doctor` mặc định giữ nguyên `trang_thai`, ghi `nguon_home: vang`
+và khai giới hạn `"doctor không quét ~/.gemini khi env không có biến nhà"` (JSON `gioi_han_da_khai` và chân trang);
+riêng `doctor --kiem-song` ở `agy-han-muc` vẫn chặn fail-closed `KHONG_DO_DUOC` (0 `models`, 0 `/usage`).
+Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
 Phần còn lại thấp nhất bằng hoặc dưới sàn `TL_AGY_SUB_SAN` (mặc định 0) thì hiện `CO_MAT` và
 `het han muc`. Trên sàn thì hiện `DUNG_DUOC`. Khi không đo được, doctor hiện `KHONG_DO_DUOC`,
 dù `agy_route.py exec` vẫn có thể chọn `sub`. Không suy ra hết hạn mức từ lỗi đo.

@@ -3502,6 +3502,9 @@ _MOI_TRUONG_DA_DOC: dict[str, str] | None = None
 # tự chạy probe như cũ — hợp đồng độc lập của hàm không đổi.
 _XAC_THUC_DA_DO: dict[tuple[str, tuple[str, ...]], tuple[bool, str, bool, str]] = {}
 _XAC_THUC_ENV_BAM: dict[tuple[str, tuple[str, ...]], str] = {}
+_AGY_PHIEN_BAN_DA_DO: str | None = None
+_AGY_NGUON_HOME_DA_DO: str | None = None
+_GIOI_HAN_HOME_VANG = "doctor không quét ~/.gemini khi env không có biến nhà"
 
 _LA_WINDOWS = platform.system() == "Windows"
 PROBE_TIMEOUT_GIAY = 25.0 if _LA_WINDOWS else 8.0
@@ -5015,8 +5018,65 @@ def _bang_chung_agy(duong_agy, bam_env):
     return None
 
 
+def _nap_helper_tep(ten_mod: str, rel_path: str, ten_ham: tuple[str, ...]):
+    """Nạp helper thuần theo đường cố định từ gốc kho, không sửa sys.path."""
+    import importlib.util
+
+    try:
+        tep = Path(__file__).resolve().parents[2] / rel_path
+        spec = importlib.util.spec_from_file_location(ten_mod, tep) if tep.is_file() else None
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod if all(hasattr(mod, t) for t in ten_ham) else None
+    except Exception:
+        return None
+
+
+def _danh_gia_san_phien_ban(pb_chuoi: str | None) -> str:
+    """B8: chỉ gắn nhãn sàn phiên bản (`dat`/`duoi_san`/`khong_doc_duoc`/`chua_do`), không đổi trạng thái."""
+    if not pb_chuoi:
+        return "chua_do"
+    mod = _nap_helper_tep("tl_cloud_agent_creds_b1", "ops/cloud_agent_creds.py",
+                          ("AGY_VER", "doc_phien_ban", "dat_san"))
+    if mod is None:
+        return "khong_doc_duoc"
+    try:
+        bo = mod.doc_phien_ban(pb_chuoi)
+        return "khong_doc_duoc" if bo is None else ("dat" if mod.dat_san(bo) else "duoi_san")
+    except Exception:
+        return "khong_doc_duoc"
+
+
+def _kiem_nguon_agy_doctor(mt: dict[str, str]) -> dict[str, object]:
+    """Bước (2) B6 dùng chung `CONG_CU` `agy` và `KHA_NANG` `antigravity` (quét HỢP)."""
+    route = _nap_agy_route()
+    if route is None:
+        return {"chan": False, "nguon_home": None, "ly_do": ""}
+    tap = getattr(route, "tap_thu_muc_nha", None)
+    kiem = getattr(route, "kiem_nguon_sub", None)
+    if not (callable(tap) and callable(kiem)):
+        return {"chan": True, "nguon_home": None, "ly_do": "agy_route thieu kiem_nguon_sub/tap_thu_muc_nha"}
+    try:
+        if not tap(mt):
+            return {"chan": False, "nguon_home": "vang", "ly_do": _GIOI_HAN_HOME_VANG}
+        kq = kiem(mt)
+        if not isinstance(kq, dict) or not kq.get("sach"):
+            ly = kq.get("ly_do") if isinstance(kq, dict) else "loi kiem nguon"
+            return {"chan": True, "nguon_home": "da_quet", "ly_do": str(ly or "loi kiem nguon")}
+        return {"chan": False, "nguon_home": "sach", "ly_do": ""}
+    except Exception as e:
+        return {"chan": True, "nguon_home": "loi", "ly_do": f"loi kiem nguon ({type(e).__name__})"}
+
+
 def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]:
+    global _AGY_NGUON_HOME_DA_DO
     mt = _env_da_chuan(moi_truong)
+    kn = _kiem_nguon_agy_doctor(mt)
+    _AGY_NGUON_HOME_DA_DO = kn["nguon_home"]  # type: ignore[assignment]
+    if kn["chan"]:
+        return ("KHONG_DO_DUOC", f"sub (dang nhap Google) · chan nguon: {kn['ly_do']}")
     sub = _env_agy_sub(mt)
     tt, mo_ta = _do_agy_sub(sub, _bam_env_agy(sub))
     return (tt, f"sub (dang nhap Google) · {mo_ta}")
@@ -5056,10 +5116,20 @@ def _chay_agy_doctor(lenh, env, het_han):
 
 def _agy_api(route, agy, mt, ks, het_han):
     tl = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
-    thieu = ("CHUA_XAC_THUC", "thieu cau hinh API")
     if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():
-        return thieu
-    return ("KHONG_DO_DUOC", "chua co helper ID")
+        return ("CHUA_XAC_THUC", "thieu cau hinh API")
+    b2 = _nap_helper_tep("tl_agent_creds_id_b2", "scripts/tl_core/agent_creds_id.py",
+                         ("doc_mac_dinh", "chon_fileid", "LoiCauHinhId"))
+    if b2 is None:
+        return ("KHONG_DO_DUOC", "khong nap duoc helper ID")
+    try:
+        mac_dinh = None if "TL_AGENT_CREDS_FILEID" in mt else b2.doc_mac_dinh(tl.with_name("tl_gws.py"))
+        b2.chon_fileid(mt, mac_dinh)
+    except b2.LoiCauHinhId as e:
+        return ("KHONG_DO_DUOC", str(e))
+    except Exception as e:
+        return ("KHONG_DO_DUOC", f"loi cau hinh ID ({type(e).__name__})")
+    return ("CO_CREDENTIAL", "du dieu kien goi Drive (chua tai, chua xac thuc)")
 
 # Giữ nguyên các trần riêng của A. Tiến trình cha giới hạn cả chuỗi, kể cả nạp Python.
 _AGY_KIEM_SUB = """
@@ -5067,7 +5137,7 @@ import json, os, runpy, sys
 kiem_sub = runpy.run_path(sys.argv[1])["kiem_sub"]
 kq = kiem_sub(sys.argv[2], dict(os.environ), None)
 if "ly_do" in kq:
-    print(json.dumps([kq["dung"], kq["nhom"], kq["han_muc"]]))
+    print(json.dumps([kq["dung"], kq["nhom"], kq["han_muc"], bool(kq.get("chan_nguon"))]))
 """
 
 def _agy_han_muc(route, agy, mt, ks, het_han):
@@ -5084,7 +5154,12 @@ def _agy_han_muc(route, agy, mt, ks, het_han):
     rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
     if rc != 0:
         return _AGY_KHONG_DO
-    dung, nhom, so = json.loads(ra)
+    phan = json.loads(ra)
+    if not isinstance(phan, list) or len(phan) not in (3, 4):
+        return _AGY_KHONG_DO
+    dung, nhom, so = phan[:3]
+    if len(phan) == 4 and phan[3] is True:
+        return ("KHONG_DO_DUOC", "chan nguon cau hinh agy")
     if (type(dung) is not bool or nhom != "Gemini Models"
             or not isinstance(so, str) or not 0 <= float(so) <= 1):
         return _AGY_KHONG_DO
@@ -5120,6 +5195,7 @@ def _do_agy_sub(mt, bam_env):
       KHONG_DO_DUOC: timeout, OSError, models rc=0 không đầu ra, hoặc cả hai probe thất bại — không làm tròn thành THIEU
       THIEU: không thấy binary, kể cả sau đường lùi PATH trên Windows
     """
+    global _AGY_PHIEN_BAN_DA_DO
     candidates = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
     if not candidates:
         return ("THIEU", "chua cai agy CLI — irm https://antigravity.google/cli/install.ps1 | iex (Windows) / curl -fsSL https://antigravity.google/cli/install.sh | bash")
@@ -5161,6 +5237,7 @@ def _do_agy_sub(mt, bam_env):
             continue
 
         if chay_ver:
+            _AGY_PHIEN_BAN_DA_DO = dong_ver
             ver_str = dong_ver[:40] if dong_ver else "agy"
             co_mat_str = ("CO_MAT", f"{ver_str} · chua dang nhap — chay `agy` (mo TUI de login){duoi_path}")
         else:
@@ -6186,10 +6263,12 @@ def lenh_doctor(a) -> int:
     # nó xác thực bằng đường nào (bài học 15-08-2026).
     moi_truong, moi_truong_cong_khai = _doc_moi_truong()
     moi_truong_goc = moi_truong
-    global _MOI_TRUONG_DA_DOC
+    global _MOI_TRUONG_DA_DOC, _AGY_PHIEN_BAN_DA_DO, _AGY_NGUON_HOME_DA_DO
     _MOI_TRUONG_DA_DOC = moi_truong
     _XAC_THUC_DA_DO.clear()        # lượt mới, bằng chứng mới — không đọc ảnh chụp cũ
     _XAC_THUC_ENV_BAM.clear()
+    _AGY_PHIEN_BAN_DA_DO = None
+    _AGY_NGUON_HOME_DA_DO = None
     he = platform.system()
     ket = []
     thieu_bat_buoc = []
@@ -6200,6 +6279,16 @@ def lenh_doctor(a) -> int:
     het_han = time.monotonic() + _tran_doctor()
     for c in CONG_CU:
         moi_truong = _env_agy_sub(moi_truong_goc) if c["ten"] == "agy" else moi_truong_goc
+        chan_agy = False
+        agy_chan_ly_do = ""
+        agy_nguon_home = None
+        if c["ten"] == "agy":
+            _kn_agy = _kiem_nguon_agy_doctor(moi_truong_goc)
+            agy_nguon_home = _kn_agy["nguon_home"]
+            _AGY_NGUON_HOME_DA_DO = agy_nguon_home
+            if _kn_agy["chan"]:
+                chan_agy = True
+                agy_chan_ly_do = _kn_agy["ly_do"]
         thay = None
         co_mat_nhung_hong = None
         het_ngan_sach = None
@@ -6208,7 +6297,7 @@ def lenh_doctor(a) -> int:
         loi_xac_thuc = None
         xac_thuc_chua_do = None
         hong_dau = None            # bản TÊN TRẦN (shell gọi) đo được là hỏng
-        ung_vien = _cac_duong_dan(c, moi_truong)
+        ung_vien = [] if chan_agy else _cac_duong_dan(c, moi_truong)
         # Bản tên trần giải ĐỘC LẬP rồi đặt LÊN ĐẦU — đo nó trước mọi bản dự phòng.
         tran = (_ten_tran_giai_ra(c["ung_vien"][0], moi_truong)
                 if c["ten"] in _AP_DUNG_BI_CHE else None)
@@ -6270,7 +6359,7 @@ def lenh_doctor(a) -> int:
                       "cach_chua": (f"dua thu muc {os.path.dirname(thay['duong_dan'])} len "
                                     f"TRUOC trong PATH, hoac go ban hong "
                                     f"{hd.get('duong_dan')}")}
-        if thay is not None and c.get("xac_thuc"):
+        if thay is not None and c.get("xac_thuc") and not chan_agy:
             con_lai = het_han - time.monotonic()
             if con_lai <= 0:
                 # Cũng vậy: chưa đo được auth thì để `None`, đừng khai là SAI.
@@ -6307,6 +6396,10 @@ def lenh_doctor(a) -> int:
                 _XAC_THUC_DA_DO[(thay["duong_dan"], tuple(c["xac_thuc"]))] = (
                     xac_thuc_ok is True, xt_mo_ta_cuoi, bool(xt_qua_han), xt_dau_ra)
                 _XAC_THUC_ENV_BAM[(thay["duong_dan"], tuple(c["xac_thuc"]))] = _bam_env_agy(moi_truong)
+        elif chan_agy:
+            xac_thuc_ok = None
+            loi_xac_thuc = agy_chan_ly_do
+            xac_thuc_chua_do = agy_chan_ly_do
         cai = c["cai"].get(he) or c["cai"].get("*") or ""
         bb = _bat_buoc(c, moi_truong)
         muc = {"ten": c["ten"], "bat_buoc": bb, "co": thay is not None,
@@ -6331,6 +6424,14 @@ def lenh_doctor(a) -> int:
             muc["chua_do_duoc"] = het_ngan_sach
         if thay is None and qua_han_probe:
             muc["chua_do_duoc"] = qua_han_probe
+        if c["ten"] == "agy":
+            if thay is not None:
+                _AGY_PHIEN_BAN_DA_DO = thay.get("phien_ban")
+            if agy_nguon_home is not None:
+                muc["nguon_home"] = agy_nguon_home
+            if chan_agy:
+                muc["trang_thai"] = "KHONG_DO_DUOC"
+                muc["chua_do_duoc"] = {"ly_do": agy_chan_ly_do}
         ket.append(muc)
         # HẾT NGÂN SÁCH KHÔNG PHẢI THIẾU CÔNG CỤ (P2 review "#143"). Lượt trước tôi
         # tách được cái NHÃN (`chua_do_duoc`) nhưng chưa tách cái QUYẾT ĐỊNH: mục ấy
@@ -6383,9 +6484,14 @@ def lenh_doctor(a) -> int:
             kiem_song_dat = len(kq) > 2 and kq[2] is True
         except Exception as e:           # doctor KHÔNG được chết vì một phép đo
             tt, mo_ta = "KHONG_DO_DUOC", f"{type(e).__name__}"
-        kha_nang.append({"ten": k["ten"], "trang_thai": tt, "chi_tiet": mo_ta,
-                         "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", ""),
-                         "kiem_song_dat": kiem_song_dat})
+        muc_kn = {"ten": k["ten"], "trang_thai": tt, "chi_tiet": mo_ta,
+                  "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", ""),
+                  "kiem_song_dat": kiem_song_dat}
+        if k["ten"] == "antigravity":
+            muc_kn["san_phien_ban"] = _danh_gia_san_phien_ban(_AGY_PHIEN_BAN_DA_DO)
+            if _AGY_NGUON_HOME_DA_DO is not None:
+                muc_kn["nguon_home"] = _AGY_NGUON_HOME_DA_DO
+        kha_nang.append(muc_kn)
         if k["ten"] in _AGY_BO_SUNG:
             continue
         if k["ten"] == "hook-da-chay" and tt == "DA_CHAY":
@@ -6473,7 +6579,9 @@ def lenh_doctor(a) -> int:
                                 "chua_chung_minh": chua_chung_minh,
                                 "bien_moi_truong": bien,
                                 "bien_utf8": b_u8,
-                                "duong_dan_nguy_hiem": mo_ta_nd if co_nd else None},
+                                "duong_dan_nguy_hiem": mo_ta_nd if co_nd else None,
+                                **({"gioi_han_da_khai": [_GIOI_HAN_HOME_VANG]}
+                                   if _AGY_NGUON_HOME_DA_DO == "vang" else {})},
                                ensure_ascii=False, indent=2))
         return ma_thoat
     else:
@@ -6584,6 +6692,8 @@ def lenh_doctor(a) -> int:
                             "chung — xem chi tiet tung muc o tren")
             else:
                 _in_an_toan("                 chay lai voi --kiem-song de doi bang chung that")
+        if _AGY_NGUON_HOME_DA_DO == "vang":
+            _in_an_toan(f"  GIOI HAN DA KHAI: {_GIOI_HAN_HOME_VANG}")
     return ma_thoat
 
 

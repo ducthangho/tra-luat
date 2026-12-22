@@ -22,6 +22,37 @@ NEN = {
 }
 TAI_SAN_AGY = {"linux_amd64": "linux_x64", "linux_arm64": "linux_arm64", "linux_amd64_musl": "linux_x64_musl",
                "linux_arm64_musl": "linux_arm64_musl", "darwin_amd64": "mac_x64", "darwin_arm64": "mac_arm64"}
+_KHOA_AN_AGY = frozenset({"GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"})
+def _bo_so(ban):
+    return tuple(int(x) for x in ban.split("."))
+def doc_phien_ban(dau_ra):
+    """Trả (X, Y, Z) khi mọi token phiên bản trong đầu ra cùng giá trị; None nếu vắng, có hậu tố hoặc mâu thuẫn."""
+    if not isinstance(dau_ra, str):
+        return None
+    cac_ban = set()
+    for t in re.split(r"[\s,;()]+", dau_ra):
+        if not t:
+            continue
+        if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", t):
+            cac_ban.add(_bo_so(t))
+        elif re.search(r"[0-9]+\.[0-9]+\.[0-9]+", t):
+            return None
+    return next(iter(cac_ban)) if len(cac_ban) == 1 else None
+def dat_san(bo_so):
+    """Kiểm bộ ba số phiên bản có đạt sàn AGY_VER hay không."""
+    return (isinstance(bo_so, tuple) and len(bo_so) == 3
+            and all(type(x) is int and x >= 0 for x in bo_so)
+            and bo_so >= _bo_so(AGY_VER))
+def _loc_env_agy(env=None):
+    goc = os.environ if env is None else env
+    return {k: v for k, v in goc.items() if k.upper() not in _KHOA_AN_AGY}
+def _che_bi_mat(chuoi, env=None):
+    goc = os.environ if env is None else env
+    ket = str(chuoi)
+    for k, v in goc.items():
+        if isinstance(v, str) and len(v) >= 4 and (k.upper() in _KHOA_AN_AGY or any(s in k.upper() for s in ("KEY", "SECRET", "TOKEN", "PASSWORD"))):
+            ket = ket.replace(v, "***")
+    return ket
 def doc_timeout(gia_tri):
     try:   # rác/âm/0/inf/nan và > 1 ngày (Popen.communicate tràn — F02) ⇒ mặc định
         return v if math.isfinite(v := float(gia_tri)) and 0 < v <= 86400 else TIMEOUT_MAC_DINH
@@ -118,21 +149,18 @@ def khoa_nen_hien_tai():
 def tai(url):
     with urllib.request.urlopen(url, timeout=300) as r:
         return r.read()
-def _bo_so(ban):
-    return tuple(int(x) for x in ban.split("."))
-def _ban_khop(agy):   # spec r2: rc 0 và có TOKEN đúng dạng X.Y.Z (không hậu tố rc/beta) với bộ số >= AGY_VER; thiếu/hỏng ⇒ False
+def _ban_khop(agy, env=None):   # spec r2 + B1: rc 0, env đã lọc, mọi token X.Y.Z cùng giá trị >= AGY_VER; thiếu/hỏng/mâu thuẫn ⇒ False
     try:
         _dat_subreaper()
         p = subprocess.Popen([str(agy), "--version"], stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT, stdout=subprocess.PIPE,
-                             start_new_session=os.name != "nt")
+                             env=_loc_env_agy(env), start_new_session=os.name != "nt")
     except OSError:
         return False
     try:
         ra = p.communicate(timeout=HAN_VERSION)[0].decode("utf-8", "replace")
     except Exception:  # noqa: BLE001 — quá 15 s: giết CẢ NHÓM (tiến trình con của agy), không chỉ cha (F01)
         return _giet_nhom(p)[0] and False
-    return p.returncode == 0 and any(re.fullmatch(r"\d+\.\d+\.\d+", t) and _bo_so(t) >= _bo_so(AGY_VER)
-                                     for t in re.split(r"[\s,;()]+", ra))
+    return p.returncode == 0 and dat_san(doc_phien_ban(ra))
 def _ghi_nguyen_tu(p, du_lieu, quyen=None):
     p.parent.mkdir(parents=True, exist_ok=True)
     fd, tam = tempfile.mkstemp(dir=str(p.parent), prefix=f".{p.name}.")
@@ -145,14 +173,14 @@ def _ghi_nguyen_tu(p, du_lieu, quyen=None):
     except BaseException:
         Path(tam).unlink(missing_ok=True)
         raise
-def cai_dat_agy(home):
+def cai_dat_agy(home, env=os.environ):
     agy = home / ".local" / "bin" / "agy"
-    if _ban_khop(agy):
-        return print(f"agy: ✓ đã có bản >= {AGY_VER} — không tải")
+    if _ban_khop(agy, env):
+        return print(_che_bi_mat(f"agy: ✓ đã có bản >= {AGY_VER} — không tải", env))
     k = khoa_nen_hien_tai()
     muc = NEN.get(k)
     if muc is None:
-        return print(f"agy: CHƯA HỖ TRỢ {k}")
+        return print(_che_bi_mat(f"agy: CHƯA HỖ TRỢ {k}", env))
     du_lieu = tai(muc[0])
     if hashlib.sha512(du_lieu).hexdigest() != muc[1]:
         return print("agy: ✗ sha512 lệch — không ghi gì")
@@ -161,28 +189,46 @@ def cai_dat_agy(home):
         if len(tv) != 1 or tv[0].name != "antigravity" or not tv[0].isreg():
             return print("agy: ✗ tarball không đúng MỘT tệp thường `antigravity` — từ chối toàn bộ")
         _ghi_nguyen_tu(agy, tf.extractfile(tv[0]).read(), 0o755)
-    print(f"agy: ✓ đã cài {AGY_VER} ({k}) → {agy}")
-    if (thay := shutil.which("agy")) is None or Path(thay).resolve() != agy.resolve():
-        print(f"agy: ⚠ `agy` trong PATH là {thay!r}, không phải {agy} — thêm ~/.local/bin vào PATH")
-def gop_settings(home):
-    p, d = home / ".gemini" / "antigravity-cli" / "settings.json", {}
-    if p.exists():
+    print(_che_bi_mat(f"agy: ✓ đã cài {AGY_VER} ({k}) → {agy}", env))
+    if (thay := shutil.which("agy", path=env.get("PATH"))) is None or Path(thay).resolve() != agy.resolve():
+        print(_che_bi_mat(f"agy: ⚠ `agy` trong PATH là {thay!r}, không phải {agy} — thêm ~/.local/bin vào PATH", env))
+def kiem_tra_settings(home, env=os.environ):
+    """B7: chỉ đọc settings.json, KHÔNG tạo/xóa/sửa hay ép provider; cảnh báo đã che khi xung đột/hỏng/lỗi I/O."""
+    for p in (home / ".gemini" / "antigravity-cli" / "settings.json", home / ".gemini" / "settings.json"):
+        if not (p.exists() or p.is_symlink()):
+            continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
-            return print(f"agy: ⚠ settings.json không đọc được ({type(e).__name__}) — không đụng tệp")
+            print(_che_bi_mat(f"agy: ⚠ {p.name} không đọc được ({type(e).__name__}) — không đụng tệp; kiểm tra {p}", env))
+            continue
         if not isinstance(d, dict):
-            return print("agy: ⚠ settings.json không phải JSON object — không đụng tệp")
-    d = {**d, "modelProvider": "gemini"}
-    _ghi_nguyen_tu(p, (json.dumps(d, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print("agy: settings.json modelProvider = gemini")
+            print(_che_bi_mat(f"agy: ⚠ {p.name} không phải JSON object — không đụng tệp; kiểm tra {p}", env))
+            continue
+        xung_dot = []
+        for k in ("modelProvider", "provider"):
+            if k in d and d[k] is not None and (not isinstance(d[k], str) or d[k].strip() != ""):
+                val = re.sub(r"[^0-9A-Za-z._-]", "?", _che_bi_mat(str(d[k]), env)[:32])
+                xung_dot.append(f"{k}={val}")
+        for k, v in d.items():
+            if isinstance(k, str) and ("API_KEY" in k.upper() or "APIKEY" in k.upper()) and v not in (None, ""):
+                xung_dot.append(k)
+        if xung_dot:
+            print(_che_bi_mat(
+                f"agy: ⚠ {p} có cấu hình xung đột ({', '.join(xung_dot)}) — không ghi đè; xóa khóa này hoặc đặt rỗng để dùng đăng nhập Google",
+                env,
+            ))
 def cai_agy(env=os.environ):
-    home = Path(env.get("HOME") or Path.home())
-    for buoc in (lambda: cai_dat_agy(home), lambda: gop_settings(home)):
+    home_raw = env.get("HOME") or env.get("USERPROFILE")
+    if not home_raw:
+        print("agy: ⚠ thiếu HOME/USERPROFILE — bỏ qua")
+        return 0
+    home = Path(home_raw)
+    for buoc in (lambda: cai_dat_agy(home, env), lambda: kiem_tra_settings(home, env)):
         try:
             buoc()
-        except Exception as e:  # noqa: BLE001 — mục tiêu 2: lỗi mạng/ghi chỉ là MỘT dòng `agy: …`, rc 0
-            print(f"agy: ✗ lỗi {type(e).__name__}")
+        except Exception as e:  # noqa: BLE001 — mục tiêu 2: lỗi mạng/ghi chỉ là cảnh báo đã che, dừng bước liên quan, rc 0
+            print(_che_bi_mat(f"agy: ✗ lỗi {type(e).__name__}", env))
     return 0
 # ---------- ghim-agy (spec r2 Thay đổi 3): in khối ghim mới, KHÔNG ghi tệp ----------
 _REL = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/"

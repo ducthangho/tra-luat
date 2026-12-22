@@ -229,10 +229,85 @@ def b2_sha512_lech_khong_ghi():
 def b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay():   # B3 (đếm 0) + B4 (đếm 1, tệp được thay)
     _posix()
     for cu, n in ((("antigravity 1.5.16", 0), 0), (("antigravity 1.6.0", 0), 0), (("antigravity 1.5.15", 0), 1), (("antigravity 1.5.16", 1), 1), (("\\0377", 0), 1),
-                  (("antigravity 1.4.120", 0), 1), (("antigravity 1.5.16rc1", 0), 1), (("antigravity 1.5.16beta", 0), 1)):   # spec r2: SÀN, bản mới hơn được giữ
+                  (("antigravity 1.4.120", 0), 1), (("antigravity 1.5.16rc1", 0), 1), (("antigravity 1.5.16beta", 0), 1),
+                  (("antigravity 1.5.16 1.6.0", 0), 1), (("antigravity 1.5.16 (1.5.16-beta)", 0), 1)):   # spec r2 + B1: SÀN, từ chối token mâu thuẫn
         with san_agy(agy_cu=cu) as s:
             s.chay()
             bang(len(s.dem) == n and (n == 0 or s.agy.read_bytes() == NOI_DUNG), f"{cu}: tải {len(s.dem)} lần (mong {n}) / không thay tệp")
+def b11_helper_phien_ban_va_env_version():   # B1 + B9: helper thuần, từ chối hai phiên bản / hậu tố, và `--version` trong env đã lọc
+    m = nap_mod()
+    for ra, mong in (("1.5.16", (1, 5, 16)), ("antigravity 1.5.16", (1, 5, 16)), ("antigravity 1.7.0", (1, 7, 0)), ("1.5.16 (1.5.16)", (1, 5, 16))):
+        bang(m.doc_phien_ban(ra) == mong and m.dat_san(m.doc_phien_ban(ra)) is True, f"nhận {ra!r}: {m.doc_phien_ban(ra)}")
+    for ra in ("1.5.15", "1.4.120"):
+        bang(m.doc_phien_ban(ra) is not None and m.dat_san(m.doc_phien_ban(ra)) is False, f"dưới sàn {ra!r}")
+    for ra in ("1.5.16-beta", "1.5.16rc1", "1.5.16 1.5.16-beta", "v1.5.16", "1.5.16.1", "1.5.16 1.7.0", "1.5", "", "abc", None):
+        bang(m.doc_phien_ban(ra) is None and m.dat_san(m.doc_phien_ban(ra)) is False, f"lệch chuẩn {ra!r}: {m.doc_phien_ban(ra)}")
+    sen = "SENTINEL-version-key-91a"
+    env_goc = {"HOME": "/tmp/h", "TL_THUONG": "ok", "GEMINI_API_KEY": sen, "gemini_api_key": sen, "GOOGLE_API_KEY": sen,
+               "TL_GEMINI_API_KEY": sen, "TL_MASTER_KEY": sen, "TL_AGENT_CREDS_FILEID": sen}
+    env_sao, da_goi = dict(env_goc), []
+    def _gia_popen(ra_b, rc):
+        class _P:
+            returncode = rc
+            def communicate(self, timeout=None):
+                return ra_b, b""
+        def _p(argv, **kw):
+            da_goi.append((argv, kw.get("env")))
+            return _P()
+        return _p
+    with mock.patch.dict(os.environ, {"GEMINI_API_KEY": sen, "TL_MASTER_KEY": sen}):
+        for ra_b, rc, mong in ((b"antigravity 1.5.16\n", 0, True), (b"antigravity 1.7.0\n", 0, True), (b"1.5.15\n", 0, False),
+                               (b"1.5.16 1.7.0\n", 0, False), (b"1.5.16-beta\n", 0, False), (b"\xff\n", 0, False), (b"1.5.16\n", 1, False)):
+            da_goi.clear()
+            with mock.patch.object(m.subprocess, "Popen", _gia_popen(ra_b, rc)):
+                bang(m._ban_khop(Path("/gia/agy"), env_goc) is mong, f"{ra_b!r} rc={rc}: mong {mong}")
+            bang(len(da_goi) == 1 and isinstance(da_goi[0][1], dict), f"Popen không nhận env dict: {da_goi}")
+            gui = da_goi[0][1]
+            bang(all(k.upper() not in {"GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"} for k in gui), f"rò khóa vào --version: {gui}")
+            bang(gui.get("TL_THUONG") == "ok" and env_goc == env_sao, "mất biến thường hoặc sửa env cha")
+def b12_nap_module_khong_side_effect():   # B1 + B9: nạp qua spec_from_file_location không sinh tiến trình, ghi tệp hay đổi môi trường
+    cay = ast.parse(MA.read_text(encoding="utf-8"))
+    for i, nut in enumerate(cay.body):
+        la_doc = (i == 0 and isinstance(nut, ast.Expr) and isinstance(nut.value, ast.Constant)
+                  and isinstance(nut.value.value, str))
+        la_main = (isinstance(nut, ast.If) and isinstance(nut.test, ast.Compare) and isinstance(nut.test.left, ast.Name)
+                   and nut.test.left.id == "__name__")
+        bang(la_doc or isinstance(nut, (ast.Import, ast.ImportFrom, ast.Assign, ast.FunctionDef)) or la_main,
+             f"lệnh mức module ngoài hằng/hàm/__main__: {type(nut).__name__}")
+    with tempfile.TemporaryDirectory(prefix="cac_b1_") as t:
+        t = Path(t).resolve()
+        for x in ("cwd", "home", "tmp"):
+            (t / "dung" / x).mkdir(parents=True)
+            (t / "dung" / x / MOI_NHU).write_bytes(MOI_BYTE)
+        truoc = _chup(t / "dung")
+        doan = (
+            "import importlib, importlib.util, json, os, sys\n"
+            "for _ten in " + repr(LAM_NONG) + ": importlib.import_module(_ten)\n"
+            "LANH = frozenset(" + repr(SU_KIEN_LANH) + ")\n"
+            "CO = 0\n"
+            "for c in " + repr(CO_DOC_CHO_PHEP) + ": CO |= getattr(os, c, 0)\n"
+            "vi_pham = []\n"
+            "def canh(ten, ds):\n"
+            "    if ten in LANH: return\n"
+            "    if ten == 'open' and len(ds) >= 3 and type(ds[2]) is int and not ds[2] & ~CO and (ds[1] is None or (type(ds[1]) is str and 'r' in ds[1] and set(ds[1]) <= set('rbt'))):\n"
+            "        return\n"
+            "    vi_pham.append(ten)\n"
+            "    raise RuntimeError(ten)\n"
+            "env_truoc = dict(os.environ)\n"
+            "sys.addaudithook(canh)\n"
+            "sp = importlib.util.spec_from_file_location('cloud_agent_creds_b1', sys.argv[1])\n"
+            "m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\n"
+            "print(json.dumps({'vi_pham': vi_pham, 'env_doi': dict(os.environ) != env_truoc, 'ver': m.AGY_VER, "
+            "'ok': m.dat_san(m.doc_phien_ban('1.6.0')) and not m.dat_san(m.doc_phien_ban('1.5.15'))}))\n"
+        )
+        nha, tam = str(t / "dung" / "home"), str(t / "dung" / "tmp")
+        r = subprocess.run([sys.executable, "-I", "-B", "-c", doan, str(MA)], cwd=str(t / "dung" / "cwd"),
+                           env=dict(os.environ, HOME=nha, USERPROFILE=nha, TEMP=tam, TMP=tam, TMPDIR=tam),
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+        bang(r.returncode == 0, f"nạp module lỗi rc={r.returncode}: {r.stderr!r}")
+        kq = json.loads(r.stdout)
+        bang(not kq["vi_pham"] and not kq["env_doi"] and kq["ver"] == "1.5.16" and kq["ok"] is True, f"nạp có side effect: {kq}")
+        bang(_so_trang_thai(truoc, _chup(t / "dung")) == [], "nạp module làm đổi cây tệp")
 def b10_version_treo_giet_ca_nhom():   # F01: `--version` treo + con cùng nhóm ⇒ cả nhóm chết, vẫn tải/thay
     _posix()
     with san_agy() as s:
@@ -246,16 +321,17 @@ def b5_nen_ngoai_bang():
     with san_agy(nen="freebsd_amd64") as s:
         rc, ra = s.chay()
         bang(rc == 0 and "agy: CHƯA HỖ TRỢ freebsd_amd64" in ra and len(s.dem) == 0, f"rc={rc} tải {len(s.dem)} {ra!r}")
-def d2_khong_env_file_khong_tao_tep():   # chủ kho duyệt cách hiểu (#1039 issuecomment-6541865575): ngoài settings.json do C1 tạo, không tệp nào
+def d2_khong_env_file_khong_tao_tep():   # B7: `cai-agy` không tạo settings.json lẫn env.sh
     with san_agy(nen="freebsd_amd64") as s, contextlib.chdir(s.t):
         rc, _ = s.chay()
-        bang(rc == 0 and s.tep() == [str(s.settings.relative_to(s.t))], f"rc={rc} tệp lạ ở cwd/HOME: {s.tep()}")
+        bang(rc == 0 and s.tep() == [] and not s.settings.exists() and not (s.t / "home" / ".gemini").exists(),
+             f"rc={rc} tệp lạ ở cwd/HOME: {s.tep()}")
 def b6_tarball_doc_tu_choi():
     for i, muc in enumerate(([("../x", b"x")], [("antigravity", NOI_DUNG), ("khac", b"y")], [("antigravity", None)]), 1):
         with san_agy(tar=_tar(muc)) as s:
             rc, ra = s.chay()
             bang(rc == 0 and not s.agy.exists() and not s.agy.is_symlink(), f"tarball độc {i}: tạo agy ({ra!r})")
-            bang(s.tep() == [str(s.settings.relative_to(s.t))], f"tarball độc {i}: ghi lạ {s.tep()}")
+            bang(s.tep() == [] and not s.settings.exists(), f"tarball độc {i}: ghi lạ {s.tep()}")
 def b7_khong_goi_agy_install():
     _posix()
     with san_agy(agy_cu=("antigravity 1.4.13", 0)) as s:
@@ -279,19 +355,87 @@ def b9_luat_chon_nen():
     for vao, mong in ((("Linux", "x86_64", False), "linux_amd64"), (("Linux", "aarch64", True), "linux_arm64_musl"), (("Darwin", "arm64", False), "darwin_arm64")):
         bang(_goi_doi_kieu(m.khoa_nen, *vao) == mong, f"{vao} ⇒ {m.khoa_nen(*vao)}, mong {mong}")
     bang(_goi_doi_kieu(m.khoa_nen, "Linux", "i686", False) not in m.NEN, "Linux/i686 rơi vào bảng")
-def c13_gop_model_provider_khong_ghi_khoa():   # C1 + C3 (khoá trong môi trường không được vào settings.json)
+def c13_khong_ep_provider_khong_ghi_settings():   # B7: vắng/hợp lệ/xung đột — không tạo/sửa settings.json, che khóa khi cảnh báo
     sen = "SENTINEL-gemini-c3-71ab"
-    for truoc, mong in (('{"a": 1, "modelProvider": "x"}', {"a": 1, "modelProvider": "gemini"}), (None, {"modelProvider": "gemini"})):
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": sen, "GOOGLE_API_KEY": sen}), san_agy(nen="freebsd_amd64", settings=truoc) as s:
-            s.chay()
-            bang(json.loads(s.settings.read_text(encoding="utf-8")) == mong, f"{truoc!r}: settings sai")
-            bang(sen not in s.settings.read_text(encoding="utf-8"), "settings.json chứa khoá từ môi trường")
-def c2_settings_khong_phai_object_khong_dung():
+    env_bi_mat = {"GEMINI_API_KEY": sen, "GOOGLE_API_KEY": sen, "TL_GEMINI_API_KEY": sen, "TL_MASTER_KEY": sen}
+    # 1) Profile vắng: không tạo settings.json lẫn thư mục .gemini
+    with mock.patch.dict(os.environ, env_bi_mat), san_agy(nen="freebsd_amd64", settings=None, env_them=env_bi_mat) as s:
+        rc, ra = s.chay()
+        bang(rc == 0 and not s.settings.exists() and not (s.t / "home" / ".gemini").exists() and s.tep() == [], f"profile vắng lại tạo tệp: {s.tep()}")
+        bang("modelProvider = gemini" not in ra and "⚠" not in ra and sen not in ra, f"vắng: {ra!r}")
+    # 2) Profile hợp lệ: không đổi byte, không cảnh báo xung đột
+    for nd in ('{"a": 1}', '{"modelProvider": ""}', '{"modelProvider": null}'):
+        with mock.patch.dict(os.environ, env_bi_mat), san_agy(nen="freebsd_amd64", settings=nd, env_them=env_bi_mat) as s:
+            truoc = hashlib.sha256(s.settings.read_bytes()).hexdigest()
+            rc, ra = s.chay()
+            bang(rc == 0 and s.settings.exists() and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc, f"hợp lệ {nd!r} bị đổi")
+            bang("⚠" not in ra and "modelProvider = gemini" not in ra and sen not in ra, f"hợp lệ {nd!r}: {ra!r}")
+    # 3) Profile xung đột (cả antigravity-cli/settings.json và .gemini/settings.json): cảnh báo đã che, không ghi đè, không cài đè che
+    for nd in ('{"a": 1, "modelProvider": "gemini"}', '{"modelProvider": "x"}', '{"provider": "gemini"}', f'{{"modelProvider": "{sen}"}}'):
+        with mock.patch.dict(os.environ, env_bi_mat), san_agy(nen="freebsd_amd64", settings=nd, env_them=env_bi_mat) as s:
+            truoc = hashlib.sha256(s.settings.read_bytes()).hexdigest()
+            rc, ra = s.chay()
+            bang(rc == 0 and s.settings.exists() and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc, f"xung đột {nd!r} bị đổi")
+            bang("agy: ⚠" in ra and "xung đột" in ra and "modelProvider = gemini" not in ra and sen not in ra, f"xung đột {nd!r}: {ra!r}")
+    with mock.patch.dict(os.environ, env_bi_mat), san_agy(nen="freebsd_amd64", settings=None, env_them=env_bi_mat) as s:
+        p2 = s.t / "home" / ".gemini" / "settings.json"
+        _ghi(p2, '{"modelProvider": "gemini"}')
+        truoc = hashlib.sha256(p2.read_bytes()).hexdigest()
+        rc, ra = s.chay()
+        bang(rc == 0 and p2.exists() and hashlib.sha256(p2.read_bytes()).hexdigest() == truoc and not s.settings.exists(), ".gemini/settings.json bị đổi hoặc tạo thừa")
+        bang("agy: ⚠" in ra and "xung đột" in ra and sen not in ra, f".gemini/settings.json: {ra!r}")
+    # Lỗi tải/mạng ở bước cài vẫn giữ rc 0, che khóa và không ngăn bước kiểm settings
+    with mock.patch.dict(os.environ, env_bi_mat), san_agy(settings='{"modelProvider": "gemini"}', env_them=env_bi_mat) as s:
+        s.m.tai = lambda _u: _nem(OSError(f"loi mang {sen}"))
+        truoc = hashlib.sha256(s.settings.read_bytes()).hexdigest()
+        rc, ra = s.chay()
+        bang(rc == 0 and not s.agy.exists() and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc, "lỗi tải làm đổi tệp")
+        bang("agy: ✗ lỗi OSError" in ra and "agy: ⚠" in ra and "xung đột" in ra and sen not in ra, f"lỗi tải + xung đột: {ra!r}")
+def c2_settings_hong_hoac_io_khong_dung():   # JSON hỏng và lỗi I/O (thư mục/PermissionError): so tồn tại & byte trước/sau
+    sen = "SENTINEL-io-c2-882a"
     for nd in ("[1,2]", "{không phải json"):
         with san_agy(nen="freebsd_amd64", settings=nd) as s:
             truoc = hashlib.sha256(s.settings.read_bytes()).hexdigest()
             rc, ra = s.chay()
-            bang(rc == 0 and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc and "agy: ⚠" in ra, f"{nd!r}: tệp bị đổi / không cảnh báo")
+            bang(rc == 0 and s.settings.exists() and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc, f"{nd!r}: tệp bị đổi")
+            bang("agy: ⚠" in ra and "modelProvider = gemini" not in ra, f"{nd!r}: {ra!r}")
+    with san_agy(nen="freebsd_amd64", settings='{"a": 1}', env_them={"GEMINI_API_KEY": sen}) as s:
+        truoc = hashlib.sha256(s.settings.read_bytes()).hexdigest()
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError(f"cam doc {sen}")):
+            rc, ra = s.chay()
+        bang(rc == 0 and s.settings.exists() and hashlib.sha256(s.settings.read_bytes()).hexdigest() == truoc, "lỗi PermissionError làm đổi tệp")
+        bang("agy: ⚠" in ra and "PermissionError" in ra and sen not in ra, f"lỗi I/O: {ra!r}")
+    with san_agy(nen="freebsd_amd64") as s:
+        s.settings.mkdir(parents=True)
+        rc, ra = s.chay()
+        bang(rc == 0 and s.settings.is_dir() and "agy: ⚠" in ra, f"thư mục settings.json: rc={rc} {ra!r}")
+def c4_hook_cai_agy_giu_rc0_khong_ghi_settings():   # chạy subprocess thực của `cai-agy` (và khối hook trên POSIX) với đủ 5 trạng thái profile
+    sen = "SENTINEL-hook-c4-99f"
+    chay_ma = (
+        "import importlib.util, sys\n"
+        f"sp = importlib.util.spec_from_file_location('cac', {str(MA)!r})\n"
+        "m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\n"
+        "m.khoa_nen_hien_tai = lambda: 'freebsd_amd64'\n"
+        "sys.exit(m.main(['cai-agy']))\n"
+    )
+    for ten, nd, mong_canh_bao in (("vang", None, False), ("hop_le", '{"a": 1}', False),
+                                   ("xung_dot", '{"modelProvider": "gemini"}', True), ("json_hong", "{hong", True), ("loi_io", "DIR", True)):
+        with tempfile.TemporaryDirectory(prefix="cac_c4_") as t:
+            t = Path(t)
+            st = t / "home" / ".gemini" / "antigravity-cli" / "settings.json"
+            (t / "home").mkdir()
+            if nd == "DIR":
+                st.mkdir(parents=True)
+            elif nd is not None:
+                _ghi(st, nd)
+            truoc_co, truoc_sha = st.exists(), (hashlib.sha256(st.read_bytes()).hexdigest() if st.is_file() else None)
+            env = {k: v for k, v in os.environ.items() if k not in ("HOME", "USERPROFILE", "GEMINI_API_KEY", "TL_MASTER_KEY")}
+            env.update(HOME=str(t / "home"), GEMINI_API_KEY=sen, TL_MASTER_KEY=sen)
+            r = subprocess.run([sys.executable, "-B", "-c", chay_ma], capture_output=True, text=True, env=env, timeout=60)
+            sau_sha = hashlib.sha256(st.read_bytes()).hexdigest() if st.is_file() else None
+            bang(r.returncode == 0 and st.exists() == truoc_co and sau_sha == truoc_sha and sen not in r.stdout + r.stderr,
+                 f"{ten}: rc={r.returncode} co={st.exists()} sha={sau_sha} ra={r.stdout!r}")
+            bang(("agy: ⚠" in r.stdout) == mong_canh_bao and "modelProvider = gemini" not in r.stdout, f"{ten}: cảnh báo sai: {r.stdout!r}")
 def d1_env_file_khong_dung():   # spec r2 D1': bật tự cập nhật ⇒ `cai-agy` không đụng CLAUDE_ENV_FILE
     with tempfile.TemporaryDirectory() as t, san_agy(nen="freebsd_amd64", env_them={"CLAUDE_ENV_FILE": str(f := Path(t) / "env.sh")}) as s:
         _ghi(f, "export FOO=1\n")
@@ -749,7 +893,7 @@ def h2_khoi_song_sot_set_e():
 def h3_ten_nang_luc():
     moi, cu = [set(next(x for x in v.splitlines() if x.startswith("# hook-nang-luc:")).split()[2:])
                for v in (HOOK.read_text(encoding="utf-8"), _git_base(".claude/hooks/session-start.sh"))]
-    bang({"agent-creds-bootstrap", "agy-ghim"} <= moi, f"thiếu tên năng lực mới: {moi}")
+    bang({"agent-creds-bootstrap", "agy-ghim", "agy-khong-ep-provider"} <= moi, f"thiếu tên năng lực mới: {moi}")
     bang(cu <= moi, f"mất tên cũ: {cu - moi}")
 # ---------- H4 (#1523, spec ops/specs/hook-apt-thu-lai-1-r1.md §3): khối `cong-cu-ban-ke` gọi trình cài với 1 lần thử lại apt ----------
 MO_CC, DONG_CC = "# >>> cong-cu-ban-ke (wp1474)", "# <<< cong-cu-ban-ke (wp1474)"
@@ -1208,23 +1352,31 @@ DOT_BIEN = (
     ("A8_tra_rc_bootstrap", "ma", "    return 0  # nap: luôn 0", "    return rc  # nap", "a8_nap_luon_rc0"),
     ("B1_khong_ghi", "ma", "        _ghi_nguyen_tu(agy, tf.extractfile(tv[0]).read(), 0o755)", "        pass", "b1_chua_co_thi_tai_va_ghi"),
     ("B2_bo_kiem_sha", "ma", "    if hashlib.sha512(du_lieu).hexdigest() != muc[1]:", "    if False:", "b2_sha512_lech_khong_ghi"),
-    ("B3_luon_tai", "ma", "    if _ban_khop(agy):", "    if False:", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
-    ("B4_loi_giai_ma_thoat_khoi_kiem_ban", "ma", "    return p.returncode == 0 and any(", '    return p.returncode == 0 and ra.encode("ascii") and any(', "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
+    ("B3_luon_tai", "ma", "    if _ban_khop(agy, env):", "    if False:", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
+    ("B4_loi_giai_ma_thoat_khoi_kiem_ban", "ma", "    return p.returncode == 0 and dat_san(doc_phien_ban(ra))", '    return p.returncode == 0 and ra.encode("ascii") and dat_san(doc_phien_ban(ra))', "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
     ("B4_qua_han_chi_giet_cha", "ma", "        return _giet_nhom(p)[0] and False", "        return p.kill() or False", "b10_version_treo_giet_ca_nhom"),
-    ("B4_so_chuoi_con", "ma", ' and any(re.fullmatch(r"\\d+\\.\\d+\\.\\d+", t) and _bo_so(t) >= _bo_so(AGY_VER)\n                                     for t in re.split(r"[\\s,;()]+", ra))', " and AGY_VER in ra", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
-    ("B4_bang_thay_san", "ma", "_bo_so(t) >= _bo_so(AGY_VER)", "_bo_so(t) == _bo_so(AGY_VER)", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
-    ("B4_san_thanh_tran", "ma", "_bo_so(t) >= _bo_so(AGY_VER)", "_bo_so(t) <= _bo_so(AGY_VER)", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
-    ("B4_chi_kiem_co_mat", "ma", "    if _ban_khop(agy):", "    if agy.is_file():", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
+    ("B4_so_chuoi_con", "ma", "    return p.returncode == 0 and dat_san(doc_phien_ban(ra))", "    return p.returncode == 0 and AGY_VER in ra", "b11_helper_phien_ban_va_env_version"),
+    ("B4_bang_thay_san", "ma", "and bo_so >= _bo_so(AGY_VER))", "and bo_so == _bo_so(AGY_VER))", "b11_helper_phien_ban_va_env_version"),
+    ("B4_san_thanh_tran", "ma", "and bo_so >= _bo_so(AGY_VER))", "and bo_so <= _bo_so(AGY_VER))", "b11_helper_phien_ban_va_env_version"),
+    ("B4_chi_kiem_co_mat", "ma", "    if _ban_khop(agy, env):", "    if agy.is_file():", "b34_dung_ban_khong_tai_lech_hoac_hong_thi_thay"),
+    ("B1_nhan_hai_phien_ban", "ma", "    return next(iter(cac_ban)) if len(cac_ban) == 1 else None", "    return next(iter(cac_ban)) if cac_ban else None", "b11_helper_phien_ban_va_env_version"),
+    ("B1_bo_chan_hau_to", "ma", '        elif re.search(r"[0-9]+\\.[0-9]+\\.[0-9]+", t):', "        elif False:", "b11_helper_phien_ban_va_env_version"),
+    ("B1_ro_khoa_version", "ma", "env=_loc_env_agy(env), start_new_session", "env=None, start_new_session", "b11_helper_phien_ban_va_env_version"),
+    ("B1_tin_rc0", "ma", "    return p.returncode == 0 and dat_san(doc_phien_ban(ra))", "    return p.returncode == 0", "b11_helper_phien_ban_va_env_version"),
+    ("B1_nap_module_side_effect", "ma", None, lambda s: s + 'os.environ["_CAC_SIDE_EFFECT"] = "1"\n', "b12_nap_module_khong_side_effect"),
     ("B5_roi_ve_linux_amd64", "ma", "    muc = NEN.get(k)", '    muc = NEN.get(k) or NEN["linux_amd64"]', "b5_nen_ngoai_bang"),
     ("B6_extractall", "ma", "        tv = tf.getmembers()\n", '        tf.extractall(agy.parent, filter="fully_trusted")\n        tv = tf.getmembers()\n', "b6_tarball_doc_tu_choi"),
-    ("B7_goi_agy_install", "ma", '    print(f"agy: ✓ đã cài', '    subprocess.run([str(agy), "install"], capture_output=True, timeout=15)\n    print(f"agy: ✓ đã cài', "b7_khong_goi_agy_install"),
+    ("B7_goi_agy_install", "ma", '    print(_che_bi_mat(f"agy: ✓ đã cài', '    subprocess.run([str(agy), "install"], capture_output=True, timeout=15)\n    print(_che_bi_mat(f"agy: ✓ đã cài', "b7_khong_goi_agy_install"),
     ("B8_doi_mot_ky_tu_sha", "ma", '"3dee9f26e2', '"4dee9f26e2', "b8_hang_ghim_dung_spec"),
     ("B9_bo_musl", "ma", ' + ("_musl" if he == "linux" and musl else "")', "", "b9_luat_chon_nen"),
-    ("C1_ghi_de_ca_tep", "ma", '    d = {**d, "modelProvider": "gemini"}', '    d = {"modelProvider": "gemini"}', "c13_gop_model_provider_khong_ghi_khoa"),
-    ("C2_ghi_de_khi_parse_loi", "ma", 'return print(f"agy: ⚠ settings.json không đọc được', 'd = {}; print(f"', "c2_settings_khong_phai_object_khong_dung"),
-    ("C3_ghi_api_key", "ma", '    d = {**d, "modelProvider": "gemini"}', '    d = {**d, "modelProvider": "gemini", "apiKey": os.environ.get("GEMINI_API_KEY", "")}', "c13_gop_model_provider_khong_ghi_khoa"),
-    ("D2_ghi_cwd_khi_khong_dat_bien", "ma", "lambda: gop_settings(home)):", 'lambda: gop_settings(home), lambda: open(env.get("CLAUDE_ENV_FILE") or "env.sh", "a").write("x\\n")):', "d2_khong_env_file_khong_tao_tep"),
-    ("D1_ghi_lai_dong_tat", "ma", "lambda: gop_settings(home)):", 'lambda: gop_settings(home), lambda: env.get("CLAUDE_ENV_FILE") and open(env["CLAUDE_ENV_FILE"], "a").write("export AGY_CLI_DISABLE_AUTO_UPDATE=1\\n")):', "d1_env_file_khong_dung"),
+    ("C1_tao_settings_khi_vang", "ma", '        if not (p.exists() or p.is_symlink()):\n            continue', '        if not (p.exists() or p.is_symlink()):\n            _ghi_nguyen_tu(p, b\'{"modelProvider": "gemini"}\\n\'); continue', "c13_khong_ep_provider_khong_ghi_settings"),
+    ("C1_ghi_de_khi_xung_dot", "ma", '        if xung_dot:\n            print(', '        if xung_dot:\n            _ghi_nguyen_tu(p, b\'{}\\n\'); print(', "c13_khong_ep_provider_khong_ghi_settings"),
+    ("C1_im_lang_khi_xung_dot", "ma", '        if xung_dot:\n            print(', '        if False:\n            print(', "c13_khong_ep_provider_khong_ghi_settings"),
+    ("C2_ghi_de_khi_parse_loi", "ma", '        except (OSError, ValueError) as e:\n            print(', '        except (OSError, ValueError) as e:\n            _ghi_nguyen_tu(p, b\'{}\\n\'); print(', "c2_settings_hong_hoac_io_khong_dung"),
+    ("C3_ro_khoa_canh_bao", "ma", '            ket = ket.replace(v, "***")', "            pass", "c13_khong_ep_provider_khong_ghi_settings"),
+    ("C4_rc_khac_0_khi_loi", "ma", "    return 0\n# ---------- ghim-agy", "    return 1\n# ---------- ghim-agy", "c4_hook_cai_agy_giu_rc0_khong_ghi_settings"),
+    ("D2_ghi_cwd_khi_khong_dat_bien", "ma", "lambda: kiem_tra_settings(home, env)):", 'lambda: kiem_tra_settings(home, env), lambda: open(env.get("CLAUDE_ENV_FILE") or "env.sh", "a").write("x\\n")):', "d2_khong_env_file_khong_tao_tep"),
+    ("D1_ghi_lai_dong_tat", "ma", "lambda: kiem_tra_settings(home, env)):", 'lambda: kiem_tra_settings(home, env), lambda: env.get("CLAUDE_ENV_FILE") and open(env["CLAUDE_ENV_FILE"], "a").write("export AGY_CLI_DISABLE_AUTO_UPDATE=1\\n")):', "d1_env_file_khong_dung"),
     ("G1_sha256_thay_sha512", "ma", 'a["browser_download_url"], hashlib.sha512(du).hexdigest()))', 'a["browser_download_url"], hashlib.sha256(du).hexdigest()))', "g1_ghim_in_dung_sau_cap"),
     ("G1_nen_python_rong", "ma", """        print(f'    "{k}": ("{u}", "{h}"),')""", "        pass", "g1_ghim_in_dung_sau_cap"),
     ("G1_cat_bam_python", "ma", """        print(f'    "{k}": ("{u}", "{h}"),')""", """        print(f'    "{k}": ("{u}", "{h[:64]}"),')""", "g1_ghim_in_dung_sau_cap"),
@@ -1281,6 +1433,8 @@ DOT_BIEN = (
     ("H1_doi_khoi_ra_sau_doctor", "hook", None, _doi_khoi_ra_sau, "h1_vi_tri_khoi_trong_hook"),
     ("H1_khoi_ngay_sau_tieu_de_truoc_pip", "hook", None, _doi_khoi_len_tieu_de, "h1_vi_tri_khoi_trong_hook"),
     ("H2_bo_or_true", "hook", "\"$GOC/ops/cloud_agent_creds.py\" nap 2>&1 | sed 's/^/[session-start] /' || MA_AC=$?", "\"$GOC/ops/cloud_agent_creds.py\" nap 2>&1 | sed 's/^/[session-start] /'", "h2_khoi_song_sot_set_e"),
+    ("H2_bo_or_true_cai_agy", "hook", "\"$GOC/ops/cloud_agent_creds.py\" cai-agy 2>&1 | sed 's/^/[session-start] /' || MA_AC=$?", "\"$GOC/ops/cloud_agent_creds.py\" cai-agy 2>&1 | sed 's/^/[session-start] /'", "h2_khoi_song_sot_set_e"),
+    ("H3_xoa_nang_luc_2a", "hook", " agy-khong-ep-provider ", " ", "h3_ten_nang_luc"),
     ("H2_gop_doi_so", "hook", '"$GOC/ops/cloud_agent_creds.py" nap 2>&1', '"$GOC/ops/cloud_agent_creds.py nap" 2>&1', "h2_khoi_song_sot_set_e"),
     ("H2_va_cham_ngoac", "hook", '"$GOC/ops/cloud_agent_creds.py" nap 2>&1', '"$GOC/ops/cloud_agent_creds.py][nap" 2>&1', "h2_khoi_song_sot_set_e"),
     ("H2_bo_qua_nap", "hook", 'MA_AC=0; "$PY" "$GOC/ops/cloud_agent_creds.py" nap', 'MA_AC=0; : "$PY" "$GOC/ops/cloud_agent_creds.py" nap', "h2_khoi_song_sot_set_e"),

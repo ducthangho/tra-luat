@@ -475,6 +475,10 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư�
 - **Lượt agy đã chạy mà lỗi (kể cả hết hạn mức giữa chừng) thì DỪNG với rc 4**, không chuyển đường và không
   nhắc chạy lại bằng API key.
 - **Khoá:** đường `sub` luôn gỡ `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY` khỏi env của `agy`.
+- **Cài đặt cloud (`ops/cloud_agent_creds.py cai-agy`, Đơn vị 2a / B7):** giữ sàn `AGY_VER` (`1.5.16`) và
+  kiểm băm sha512 khi cài, giữ bản tự cập nhật mới hơn, chạy `--version` trong env đã lọc (từ chối đầu ra
+  mâu thuẫn), chỉ đọc `settings.json` để cảnh báo cấu hình xung đột/hỏng mà không tạo/xóa/sửa `settings.json`
+  hay `CLAUDE_ENV_FILE`, và luôn giữ `rc 0` cho hook phiên (mã thoát hook không là tín hiệu cho phép chạy).
 - **Mã thoát:** 0 agy chạy xong · 2 cú pháp hoặc cấu hình sai · 3 đường `sub` không dùng được trước khi chạy ·
   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
 - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.

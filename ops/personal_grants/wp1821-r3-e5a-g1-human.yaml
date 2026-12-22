@@ -4,7 +4,7 @@ packet_id: wp1821
 packet_issue: 1821
 revision: 3
 generation: 1
-status: active
+status: revoked
 authority_class: E3_E5_governance_bootstrap
 attestation_comment_url: https://github.com/ducthangho/tra-luat/issues/1821#issuecomment-7947837334
 attestation_comment_sha256: e753496fd2e509031e885e4343ff7037f94e071329b937efdb94686737a67d87
@@ -28,7 +28,7 @@ overlap_check_ai_dang_giu: NGUOI_GIU_0_RC0_ON_728_REFS
 independent_verifiers:
   - claude_code_api_claude_fable_5_xhigh_common_launch
   - openai_chatgpt_codex_connector_pr_review
-expires_at_utc: "2026-12-23T12:00:00Z"
+expires_at_utc: "2026-12-22T17:34:31Z"
 budget:
   max_files: 1
   max_added_lines: 10
@@ -38,3 +38,7 @@ budget:
   max_extra_pushes: 2
 revocation: durable_closing_comment_on_issue_1821_upon_m8_or_expiry_or_cancel
 scope_boundary: protocol_doc_amendment_only_excludes_E5B_packet_S_E5C_packet_L_and_E4_live
+revoked_at_utc: "2026-12-22T17:34:31Z"
+revoked_reason: "m8_completed_pr1835_merged_master_ci_51112569130_green"
+merge_commit: "da746b724e6c1abae0c375205e6b5e41b4f2289c"
+provenance_ref: "refs/heads/ops/land-pr1835-wp1821-e5a@6c0950ddd57b2b98413f8dc52268109a66e5c7fc"

@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1833",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "aa1cec3ce46946ff40f8c8b161b60c25c37d6efa",
+  "luc": "2026-12-22T15:29:44Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "KHONG_DO_DUOC"
+  },
+  "nguon": "ops/reviews/wp1833-ma-review-1-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

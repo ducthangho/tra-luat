@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1837",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f8f4d6ada466dbeea33cf2d90893dd32e802548b143798edca92ee96a9ee59bd",
+  "luc": "2026-12-22T17:05:07Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch aa9b90ff45e745e3b726c1aff4809a8f / agy --output-format text / stdout SHA-256 77d157cc400ee39699273600c6a0a444b54247ccdb0d1add547ef662564ad519",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "B01",
+      "class_slug": "optimization-acceptance-oracle",
+      "muc": "P1"
+    },
+    {
+      "id": "B02",
+      "class_slug": "optimization-acceptance-oracle",
+      "muc": "P1"
+    },
+    {
+      "id": "B03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "B04",
+      "class_slug": "implementation-size-feasibility",
+      "muc": "P2"
+    },
+    {
+      "id": "B05",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "optimization-acceptance-oracle",
+      "finding_ids": [
+        "B01",
+        "B02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "B03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "implementation-size-feasibility",
+      "finding_ids": [
+        "B04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "B05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

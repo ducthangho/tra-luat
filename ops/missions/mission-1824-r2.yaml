@@ -1,0 +1,106 @@
+schema_version: 1
+mission_id: gh-1824
+revision: 2
+status: proposed
+supersedes_revision: 1
+change_request: null
+base_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+integration_branch: mission/1824/integration
+objective: Đo đủ 14 ID Windows, toàn bộ hợp đồng shell Windows hoặc dùng chung và bốn ca lai trước một PR land vào master.
+acceptance_criteria:
+- Không mất ID hay chốt. Mọi ID bắt buộc qua trên đúng nền, dữ liệu skip giữ riêng, không có nợ Windows khi land.
+- Mỗi packet đạt mọi cổng bắt buộc kể cả M3 và K6, review độc lập, audit và phê duyệt theo SHA trước tích hợp.
+- Đo lại toàn bộ trên cây đóng băng và ứng viên canonical, không ghép lượt. Giữ M9, M7 và hậu kiểm.
+- 'Không thay kết quả, quyền hay trạng thái của #1817 và #1813.'
+risk: sensitive
+requires_live: false
+envelope:
+  max_packets: 4
+  max_successor_depth: 5
+  max_attempts_per_packet: 3
+  max_run_minutes: 90
+  same_failure_limit: 2
+  max_parallel_workers: 1
+  max_agent_invocations: 50
+  max_cloud_minutes: 360
+  max_inbox_backlog: 100
+  provider_budgets:
+    executor_invocations_planned: 12
+    claude_reserved: 9
+    codex_ceiling: 3
+    review_accounted_separately: true
+packet_plan:
+- packet_id: wp1825
+  packet_issue: 1825
+  dependency_issues: []
+  executor: claude
+  reviewer: codex
+  environment: cloud
+  review_class: sensitive
+  windows: required
+  write_set:
+  - .claude/dev/wp1823_cli.py
+  target_spec_revision: 1
+  packet_generation: 1
+  spec_hash: null
+  role_status: proposed_pending_authority
+- packet_id: wp1826
+  packet_issue: 1826
+  dependency_issues:
+  - 1825
+  executor: claude
+  reviewer: codex
+  environment: cloud
+  review_class: sensitive
+  windows: required
+  write_set:
+  - .claude/dev/wp1823_process.py
+  target_spec_revision: 1
+  packet_generation: 1
+  spec_hash: null
+  role_status: proposed_pending_authority
+- packet_id: wp1827
+  packet_issue: 1827
+  dependency_issues:
+  - 1825
+  - 1826
+  executor: claude
+  reviewer: codex
+  environment: cloud
+  review_class: sensitive
+  windows: required
+  write_set:
+  - .claude/dev/wp1823_shell.py
+  - .claude/dev/wp1823_platform.py
+  target_spec_revision: 1
+  packet_generation: 1
+  spec_hash: null
+  role_status: proposed_pending_authority
+- packet_id: wp1828
+  packet_issue: 1828
+  dependency_issues:
+  - 1825
+  - 1826
+  - 1827
+  executor: codex
+  reviewer: google_antigravity
+  environment: cloud
+  review_class: sensitive
+  windows: required
+  write_set:
+  - .claude/dev/launcher_test.py
+  target_spec_revision: 1
+  packet_generation: 1
+  spec_hash: null
+  role_status: proposed_pending_authority
+integration_contract:
+  path: ops/missions/gh-1824-integration-r2.md
+  sha256: a0ceca9d5c6d3a47d4f8e8cc394759e3f10d2e07ab566ccfe46ea9a6e613cd45
+provenance:
+  source: https://github.com/ducthangho/tra-luat/issues/1823#issuecomment-7933179146
+  plan_hash_formula: sha256(canonical JSON of parsed YAML excluding plan_hash; sort_keys=True, separators=(comma,colon),
+    ensure_ascii=False)
+  authority: Chỉ đề xuất. Chưa có lệnh start hay quyền ghi.
+  prior_plan_hash: 27a9139bab5aefd0ba81ca3a315a982f252593d17d86466eb0ccb6b3ed5ee1da
+  split: https://github.com/ducthangho/tra-luat/issues/1823#issuecomment-7934790688
+plan_hash: bc5976931948364cd015f4495de0816b602e8dbe8c058117dd787a74b19a277f

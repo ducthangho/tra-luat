@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1830",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "552562da6d99aeea439ba0d8077f2c3319e4f57c",
+  "luc": "2026-12-22T14:59:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 39e725f25e124c49aaedf48098768fb9 / agy --output-format text / stdout SHA-256 b44c0edf9765a429a8c97e112f9aa30810787134b73ecdc9aa53a35dc4db5f38",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

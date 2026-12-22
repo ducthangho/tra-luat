@@ -1,0 +1,62 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1833
+packet_id: wp1833
+revision: 1
+generation: 1
+lease_id: wp1833-r1-g1-agy
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: claude
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1833-r1-g1-agy
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 30866b0807c382ffc6df4141e51f3938b1680bb0
+start_from_sha: 819a8861948bc0298c331c4b8f56225e66925d23
+reviewed_sha_required: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1833-r1-spec@81e9ab308540259283ce02bee57063287b0301b1
+spec_path: ops/specs/wp1833-r1.md
+spec_hash: 5c5cd24404c984a558aaf33749c23219eaa7e0a85acb0d8874693e2cfd0e7cae
+spec_sha256_required: 5c5cd24404c984a558aaf33749c23219eaa7e0a85acb0d8874693e2cfd0e7cae
+spec_blob: 7c9c1cbb717b1a265c9c519d35a256daf3813a9c
+prompt_path: ops/specs/wp1833-r1.md
+prompt_sha256_required: 5c5cd24404c984a558aaf33749c23219eaa7e0a85acb0d8874693e2cfd0e7cae
+tran_dung_som: ADR-0069
+hinh_dang_ke_thua:
+- phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen
+granted_by: ducthangho
+recorded_by: 'Antigravity theo uy quyen ghi ho chu kho #1833'
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1833#issuecomment-7955810085
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1833#issuecomment-7955418680
+leased_at_utc: '2026-12-22T15:01:39Z'
+heartbeat_at: '2026-12-22T15:01:39Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-23T15:01:39Z'
+lease_expires_at_utc: '2026-12-23T15:01:39Z'
+max_lease_hours: 24
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set:
+- ops/lease_publish_test.py
+write_set_hash: 5cb55494c271c8ab73b6728bccfa8573c971c539eb1ad6d7912b647fd55eec0f
+write_set_hash_rule: SHA-256 JSON compact of sorted NFC casefold paths
+effective_write_set:
+- ops/lease_publish_test.py
+thay_the_cho: []
+windows: required
+full_mutant_audit: true
+uy_quyen_merge: false

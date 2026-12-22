@@ -1,0 +1,12 @@
+[
+  {
+    "alias": "ASUS",
+    "name": "ASUS-LAPTOP",
+    "deviceId": "<REPLACE-WITH-ASUS-DEVICE-UUID>"
+  },
+  {
+    "alias": "Desktop",
+    "name": "DESKTOP-T9R33P2",
+    "deviceId": "<REPLACE-WITH-DESKTOP-DEVICE-UUID>"
+  }
+]

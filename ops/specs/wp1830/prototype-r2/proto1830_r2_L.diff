@@ -1,0 +1,201 @@
+diff --git a/ops/lease_publish.py b/ops/lease_publish.py
+index 6a48ab71..24e17c29 100644
+--- a/ops/lease_publish.py
++++ b/ops/lease_publish.py
+@@ -2749,9 +2749,10 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
+     git_exe = ghim["git_exe"]
+     try:
+         nha.mkdir()
++        ma = "tl-" + nhan + "-" + os.urandom(8).hex()
+         mt = _env_rong(git_exe, None, str(nha), GIT_TRACE_SETUP=str(st), GIT_TRACE2_EVENT=str(ev),
+-                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them)
+-        p = _chay_utf8([git_exe, *doi_so], env=mt)
++                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them, GIT_TRACE2_PARENT_SID=ma)
++        p = _fx1830_chay([git_exe, *doi_so], mt)
+     except OSError as e:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} không khởi chạy được ({type(e).__name__})") from None
+     if p.returncode != 0 or (p.stderr or "").strip():
+@@ -2767,8 +2768,157 @@ def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng, thiếu hoặc không phải UTF-8") from None
+     if len(goc_tt) < 1:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu bằng chứng trace2 cho bước {nhan}")
+-    return p.stdout, (tuple(goc_tt), tuple(con))
++    return p.stdout, (tuple(goc_tt), tuple(con), (ev, ma, p, nhan, ghim["dinh_danh_R"]["goc"]))
++
++
++def _fx1830_chay(lenh, env):
++    """A3-2c′: lệnh Git thật qua `subprocess.Popen` để có PID do hệ điều hành cấp (`Popen.pid`); đọc BYTES, decode UTF-8
++    strict, chuẩn hóa xuống dòng như `_chay_utf8`. Trả đối tượng có returncode, stdout, stderr, pid, t0, t1 (UTC)."""
++    import datetime
++    import types
++    t0 = datetime.datetime.now(datetime.timezone.utc)
++    pr = subprocess.Popen(lenh, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
++    ra, loi = pr.communicate()
++    t1 = datetime.datetime.now(datetime.timezone.utc)
++    try:
++        ra, loi = (b.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n") for b in (ra, loi))
++    except UnicodeDecodeError as e:
++        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: output của `{Path(str(lenh[0])).name}` không phải UTF-8 "
++                                      f"({e.reason} tại byte {e.start}) — không đọc tiếp chuỗi đã thay ký tự") from None
++    return types.SimpleNamespace(returncode=pr.returncode, stdout=ra, stderr=loi, pid=pr.pid, t0=t0, t1=t1, lenh=list(lenh))
++
++
++def _fx1830_rang_buoc(ev, ma, p, nhan, goc_R):
++    """A3-2c′ bước 2 (r1): trace2 của lệnh phải KHỚP TỪNG DÒNG hình dạng chuẩn tắc đã đo (Git 2.43/2.56 Linux, 2.56
++    Windows) — danh sách CHO PHÉP, khóa chặt kiểu/giá trị/parser JSON/worktree R. Mọi lệch ⇒ `Chan` 12 mã H1–H5."""
++    import datetime
++    import math
++    import ntpath
++    i = 1
++    while i < len(p.lenh) - 1 and p.lenh[i] in ("-C", "-c"):
++        i += 2
++    ten = p.lenh[i] if i < len(p.lenh) else None
++    if ten not in ("for-each-ref", "symbolic-ref", "ls-remote"):
++        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: ràng buộc chứng cứ của {nhan}: H5 lệnh ngoài danh sách cho phép")
++    win, bare = sys.platform == "win32", ten == "ls-remote"
++    dj = [("g", "data_json")] if win else []
++    goc = [("g", "version"), ("g", "start"), *dj, ("g", "cmd_ancestry")]
++    if bare:
++        con = [("c", "version"), ("c", "start"), *[("c", "data_json")] * win, ("c", "cmd_ancestry"), ("c", "cmd_name"), ("c", "data")]
++        mau = [*goc, ("g", "cmd_name"), ("g", "child_start"), *con, ("g", "data"), *[("c", "data_json")] * win, ("c", "exit"),
++               ("c", "atexit"), ("g", "child_exit"), *dj, ("g", "exit"), ("g", "atexit")]
++    else:
++        mau = [*goc, ("g", "def_repo"), ("g", "cmd_name"), *dj, ("g", "exit"), ("g", "atexit")]
++    chung = {"event", "file", "line", "sid", "thread", "time"}
++    rieng = {"version": {"evt", "exe"}, "start": {"argv", "t_abs"}, "cmd_ancestry": {"ancestry"}, "def_repo": {"repo", "worktree"},
++             "cmd_name": {"name", "hierarchy"}, "child_start": {"argv", "child_class", "child_id", "use_shell"},
++             "data": {"category", "key", "nesting", "t_abs", "t_rel", "value"},
++             "data_json": {"category", "key", "nesting", "repo", "t_abs", "t_rel", "value"},
++             "child_exit": {"child_id", "code", "pid", "t_rel"}, "exit": {"code", "t_abs"}, "atexit": {"code", "t_abs"}}
++    so_nguyen = lambda x: type(x) is int  # noqa: E731
++    so_thuc = lambda x: type(x) is float and math.isfinite(x) and x >= 0.0  # noqa: E731
++    chuoi_ds = lambda x: type(x) is list and all(type(y) is str for y in x)  # noqa: E731
++
++    def loi(ma_kiem, ly_do):
++        return Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: ràng buộc chứng cứ của {nhan}: {ma_kiem} {ly_do}")
++
++    def khong_trung(cap):
++        d = {}
++        for k, v in cap:
++            if k in d:
++                raise ValueError("trùng khóa JSON")
++            d[k] = v
++        return d
++
++    def khong_hang(s):
++        raise ValueError(f"hằng JSON cấm: {s}")
+ 
++    try:
++        su = [json.loads(x, parse_constant=khong_hang, object_pairs_hook=khong_trung)
++              for x in Path(ev).read_text(encoding="utf-8").splitlines()]
++    except (OSError, ValueError) as e:
++        raise loi("H1", f"trace2 không đọc được ({type(e).__name__})") from None
++    if len(su) != len(mau) or any(type(d) is not dict or d.get("event") != m[1] for d, m in zip(su, mau)):
++        raise loi("H1", "chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu, thừa, sai loại hay sai thứ tự dòng)")
++    for d, (_v, loai) in zip(su, mau):
++        if (set(d) != chung | rieng[loai] or type(d["file"]) is not str or not d["file"]
++                or not so_nguyen(d["line"]) or d["line"] < 1 or d["thread"] != "main"):
++            raise loi("H2", f"sự kiện {loai} sai tập khóa hay kiểu (file, line, thread)")
++    sid_re = r"[0-9]{8}T[0-9]{6}\.[0-9]{6}Z-H[0-9a-f]{8}-P([0-9a-f]{8})"
++    g = su[0]["sid"]
++    mg = re.fullmatch(re.escape(ma) + "/" + sid_re, g) if type(g) is str else None
++    c = next((d["sid"] for d, m in zip(su, mau) if m[0] == "c"), None)
++    mc = re.fullmatch(re.escape(g) + "/" + sid_re, c) if type(g) is str and type(c) is str else None
++    if not mg or int(mg.group(1), 16) != p.pid or (bare and (not mc or int(mc.group(1), 16) in (0, p.pid))):
++        raise loi("H3", "sid không mang mã lượt của lệnh, sai dạng, PID gốc khác PID hệ điều hành cấp hay PID con 0/trùng gốc")
++    if any(d["sid"] != (g if v == "g" else c) for d, (v, _l) in zip(su, mau)):
++        raise loi("H3", "sự kiện thuộc tiến trình ngoài cặp gốc/con của lệnh")
++    try:
++        tg = [datetime.datetime.strptime(d["time"], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=datetime.timezone.utc) for d in su]
++    except (TypeError, ValueError):
++        raise loi("H4", "time sai dạng") from None
++    if any(b < a for a, b in zip(tg, tg[1:])) or any(t < p.t0 or t > p.t1 for t in tg):
++        raise loi("H4", "time giảm theo thứ tự dòng hay nằm ngoài [lúc chạy, lúc nhận kết quả] của chính lệnh")
++    gia = {}
++    for d, (v, loai) in zip(su, mau):
++        gia.setdefault((v, loai), []).append(d)
++    vers = gia[("g", "version")] + gia.get(("c", "version"), [])
++    sai = []
++    if not all(type(d["evt"]) is str and type(d["exe"]) is str and d["exe"] for d in vers):
++        sai.append("version")
++    else:
++        evt, exe = {d["evt"] for d in vers}, {d["exe"] for d in vers}
++        if len(evt) != 1 or not evt <= {"3", "4"} or len(exe) != 1:
++            sai.append("version")
++    bg = gia[("g", "start")][0]
++    sai += ["argv gốc"] if bg["argv"] != p.lenh or not so_thuc(bg["t_abs"]) else []
++    cn = gia[("g", "cmd_name")][0]
++    sai += ["cmd_name gốc"] if (cn["name"], cn["hierarchy"]) != (ten, ten) else []
++    sai += ["ancestry"] if not all(chuoi_ds(d["ancestry"]) for k, ds in gia.items() if k[1] == "cmd_ancestry" for d in ds) else []
++    for k, ds in gia.items():
++        if k[1] in ("exit", "atexit") and any(not so_nguyen(d["code"]) or d["code"] != 0 or not so_thuc(d["t_abs"]) for d in ds):
++            sai.append(f"{k[1]} {k[0]}")
++    if not bare:
++        dr = gia[("g", "def_repo")][0]
++        wt_ok = False
++        wt = dr["worktree"]
++        if (so_nguyen(dr["repo"]) and dr["repo"] == 1 and type(wt) is str and wt
++                and os.path.isabs(wt) and not wt.endswith(("/", "\\")) and ntpath.basename(wt) not in (".", "..")):
++            try:
++                st_wt = os.lstat(wt)
++                wt_ok = (st_wt.st_dev, st_wt.st_ino) == tuple(goc_R)
++            except (OSError, ValueError):
++                wt_ok = False
++        if not wt_ok:
++            sai.append("def_repo")
++    else:
++        bc, cs, ce = gia[("c", "start")][0], gia[("g", "child_start")][0], gia[("g", "child_exit")][0]
++        q = bc["argv"][1] if chuoi_ds(bc["argv"]) and len(bc["argv"]) == 2 else None
++        sai += ["start con"] if (q is None or not so_thuc(bc["t_abs"])
++                                 or ntpath.basename(bc["argv"][0]).casefold() not in ("git-upload-pack", "git-upload-pack.exe")) else []
++        nc = gia[("c", "cmd_name")][0]
++        sai += ["cmd_name con"] if (nc["name"], nc["hierarchy"]) != ("upload-pack", "ls-remote/upload-pack") else []
++        mong_q = None if q is None or "'" in q else ("/" + q if win else q)
++        sai += ["child_start"] if (cs["argv"] != ["git-upload-pack '" + str(mong_q) + "'"] or mong_q is None
++                                   or cs["child_class"] != "transport/file" or not so_nguyen(cs["child_id"])
++                                   or cs["child_id"] != 0 or cs["use_shell"] is not True) else []
++        sai += ["child_exit"] if (not so_nguyen(ce["child_id"]) or ce["child_id"] != 0 or not so_nguyen(ce["code"]) or ce["code"] != 0
++                                  or not so_nguyen(ce["pid"]) or ce["pid"] <= 0 or ce["pid"] == p.pid
++                                  or not so_thuc(ce["t_rel"])) else []
++        for k in (("g", "data"), ("c", "data")):
++            dd = gia[k][0]
++            sai += [f"data {k[0]}"] if ((dd["category"], dd["key"], dd["value"], dd["nesting"]) != ("transfer", "negotiated-version", "2", 1)
++                                        or not so_nguyen(dd["nesting"]) or not so_thuc(dd["t_abs"])
++                                        or not so_thuc(dd["t_rel"])) else []
++    for k, ds in gia.items():
++        if k[1] == "data_json" and ([(d["category"], d["key"], d["nesting"]) for d in ds]
++                                    != [("process", "windows/ancestry", 1), ("process", "windows/memory", 1)]
++                                    or not all(so_nguyen(d["nesting"]) and so_nguyen(d["repo"]) and d["repo"] >= 0 and so_thuc(d["t_abs"]) and so_thuc(d["t_rel"]) for d in ds)
++                                    or not chuoi_ds(ds[0]["value"])
++                                    or type(ds[1]["value"]) is not dict):
++            sai.append(f"data_json {k[0]}")
++    if sai:
++        raise loi("H5", f"giá trị ngoài danh sách cho phép: {', '.join(sai)}")
+ 
+ def _fx1780_bo_tri(ghim, nhan, kiem_config):
+     """A3-2a2 bước 1 và 4: bố trí đĩa của R phải ĐÚNG ghim `dinh_danh_R` — không tin đường dẫn, không `.resolve()`.
+@@ -2856,6 +3006,7 @@ def _fx1780_goi_git_R(ghim, doi_so, thu_muc_trace, nhan):
+     if sau != truoc:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git đổi trong lệnh {nhan}: "
+                                       f"{sau if type(sau) is str else sorted(x[0] for x in sau ^ truoc)[:5]}")
++    _fx1830_rang_buoc(*ket_qua_R[1][2])
+     return ket_qua_R
+ 
+ 
+@@ -3099,6 +3250,7 @@ def _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam):
+     if sau_P != truoc_P:
+         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P đổi trong discovery {luot}.bare: "
+                                       f"{sau_P if type(sau_P) is str else 'HEAD, heads hay mục thư mục'}")
++    _fx1830_rang_buoc(*_tr[2])
+     van = out if (seam or {}).get("quang_ba_tho") is None else seam["quang_ba_tho"]
+     mac_dinh, heads = _fx1776_doc(van)
+     md_that, hd_that = (mac_dinh, heads) if van is out else _fx1776_doc(out)
+@@ -3242,7 +3394,7 @@ def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
+             # (không phải đường dẫn) nên ảnh vẫn so bằng nhau giữa hai fixture khác thư mục.
+             ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2 + so_canh),
+                             ("so_canh", so_canh))),
+-            ("nguon_chung_nhan", "chua_chung_nhan"))
++            ("nguon_chung_nhan", "da_chung_nhan"))
+ 
+ 
+ if __name__ == "__main__":

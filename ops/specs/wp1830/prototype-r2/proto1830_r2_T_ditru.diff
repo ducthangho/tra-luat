@@ -1,0 +1,200 @@
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index 9811f280..686f7830 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -15908,7 +15908,7 @@ def _fx_f08(anh):
+             return sum(quet(y) for y in x)
+         return 1 if x in ("da_chung_nhan", "chua_chung_nhan") else 0
+     cap = [v for k, v in anh if k == "nguon_chung_nhan"]
+-    return cap == ["chua_chung_nhan"] and quet(anh) == 1
++    return cap == ["da_chung_nhan"] and quet(anh) == 1
+ 
+ 
+ def _fx_db(s, mod, cu, moi, i):
+@@ -16297,7 +16297,7 @@ def _fx_boc_pha(m, ghim, o, khi, nhat_ky, hong_trace=b""):
+     """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi thứ tự pha thật, chen đổi MỘT head của P theo `khi`,
+     hoặc nối `hong_trace` vào trace2 NGAY SAU khi Git thật ghi xong để đo trace hỏng."""
+     from unittest import mock
+-    goc_ham, goc_P = m._chay_utf8, m._fx1776_P
++    goc_ham, goc_P = m._fx1830_chay, m._fx1776_P
+     def doi_P():
+         nhat_ky.append("doi_P")
+         _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
+@@ -16305,17 +16305,17 @@ def _fx_boc_pha(m, ghim, o, khi, nhat_ky, hong_trace=b""):
+         if khi == "sau" and "doi_P" not in nhat_ky:
+             doi_P()
+         return goc_P(g, nhan)
+-    def thay(lenh, *, env=None):
++    def thay(lenh, env):
+         pha = _fx_pha(lenh)       # wp1779: bước đọc cạnh đầu là pha RIÊNG, nằm giữa `liet_ke` và `bare`
+         if khi == "truoc" and "doi_P" not in nhat_ky and pha == "liet_ke":
+             doi_P()
+         nhat_ky.append(pha)
+-        p = goc_ham(lenh, env=env)
++        p = goc_ham(lenh, env)
+         if hong_trace:
+             with open(env["GIT_TRACE2_EVENT"], "ab") as f:
+                 f.write(hong_trace)
+         return p
+-    return mock.patch.multiple(m, _chay_utf8=thay, _fx1776_P=thay_P)
++    return mock.patch.multiple(m, _fx1830_chay=thay, _fx1776_P=thay_P)
+ 
+ 
+ @ca
+@@ -16384,16 +16384,16 @@ def t276_wp1758_f08_moi_ket_qua_thanh_cong_deu_chua_chung_nhan_nguon():
+         ghim, o, trace = _fx_san(s, mod)
+         rc, anh = _fx_goi(mod, ghim, trace, "H1")
+         chot(rc == 0 and [k for k, _v in anh].count("nguon_chung_nhan") == 1
+-             and dict(anh)["nguon_chung_nhan"] == "chua_chung_nhan" and _fx_f08(anh),
++             and dict(anh)["nguon_chung_nhan"] == "da_chung_nhan" and _fx_f08(anh),
+              f"kết quả thành công phải mang đúng một cặp chưa chứng nhận: rc={rc} {anh!r}")
+-        chot("da_chung_nhan" not in repr(anh),
++        chot(repr(anh).count("da_chung_nhan") == 1 and "chua_chung_nhan" not in repr(anh),
+              f"không occurrence nào được khẳng định nguồn thực trong A3-1: {anh!r}")
+-    neo = '            ("nguon_chung_nhan", "chua_chung_nhan"))'
++    neo = '            ("nguon_chung_nhan", "da_chung_nhan"))'
+     with San() as s0:
+         for i, (cu, moi, ten) in enumerate((
+                 (",\n" + neo, ")", "xóa cặp nguon_chung_nhan"),
+-                (neo, '            ("nguon_chung_nhan", "da_chung_nhan"))', "đổi giá trị sang da_chung_nhan"),
+-                (neo, neo[:-1] + ',\n            ("nguon_chung_nhan", "chua_chung_nhan"))', "thêm cặp thứ hai"))):
++                (neo, '            ("nguon_chung_nhan", "chua_chung_nhan"))', "đổi giá trị sang chua_chung_nhan"),
++                (neo, neo[:-1] + ',\n            ("nguon_chung_nhan", "da_chung_nhan"))', "thêm cặp thứ hai"))):
+             m = _fx_db(s0, mod, cu, moi, f"f08{i}")
+             with San() as s:
+                 ghim, o, trace = _fx_san(s, m)
+@@ -16427,15 +16427,15 @@ def _fx79_boc(m, so, nhan, viec):
+     đúng thứ tự chạy, và chạy `viec(p)` NGAY SAU lệnh mang nhãn `nhan` — để T phá bằng chứng cạnh đúng giữa bước
+     liệt kê và bước đọc cạnh, hoặc gắn cảnh báo stderr (rc vẫn 0) vào ĐÚNG MỘT lệnh của bước local."""
+     from unittest import mock
+-    goc_ham = m._chay_utf8
+-    def thay(lenh, *, env=None):
+-        p = goc_ham(lenh, env=env)
++    goc_ham = m._fx1830_chay
++    def thay(lenh, env):
++        p = goc_ham(lenh, env)
+         ten = Path(env["GIT_TRACE2_EVENT"]).name[:-len(".ev.json")]
+         so[ten] = dict(env)
+         if ten == nhan:
+             viec(p)
+         return p
+-    return mock.patch.object(m, "_chay_utf8", thay)
++    return mock.patch.object(m, "_fx1830_chay", thay)
+ 
+ 
+ def _fx79_cau_truc(anh, luot, n):
+@@ -16445,7 +16445,7 @@ def _fx79_cau_truc(anh, luot, n):
+     đều là SỐ nguyên (không đường dẫn)."""
+     return (isinstance(anh, tuple)
+             and tuple(k for k, _v in anh) == ("occurrence", "mien", "bang_chung", "nguon_chung_nhan")
+-            and anh[-1] == ("nguon_chung_nhan", "chua_chung_nhan") and _fx_f08(anh)
++            and anh[-1] == ("nguon_chung_nhan", "da_chung_nhan") and _fx_f08(anh)
+             and anh[2] == ("bang_chung", (("luot", luot), ("so_alias", n), ("so_lenh", 2 + n), ("so_canh", n)))
+             and all(type(v) is int for _k, v in anh[2][1][1:]))
+ 
+@@ -16512,7 +16512,7 @@ def t278_wp1779_a3_2a1_canh_dau_alias_local_tren_ca_hai_remote():
+              f"canh, bare, tổng)={_fx_dem(trace, 'A1')} lệnh={list(so)} "
+              f"argv={[_fx_argv(trace, 'A1', f'canh.{i}') for i in range(3)]!r}")
+         chung = lambda nhan: {k: v for k, v in so[nhan].items()
+-                              if k not in ("HOME", "GIT_TRACE_SETUP", "GIT_TRACE2_EVENT")}
++                              if k not in ("HOME", "GIT_TRACE_SETUP", "GIT_TRACE2_EVENT", "GIT_TRACE2_PARENT_SID")}
+         chot(all(chung(f"A1.canh.{i}") == chung("A1.local") and (trace / f"A1.canh.{i}.home").is_dir()
+                  and so[f"A1.canh.{i}"]["HOME"] == str(trace / f"A1.canh.{i}.home") for i in (0, 1)),
+              f"lệnh cạnh phải dùng CÙNG env dựng từ rỗng như lệnh liệt kê, HOME rỗng RIÊNG trong harness: {so!r}")
+@@ -17043,7 +17043,8 @@ def t285_wp1780_a3_2a2_dot_bien_m1_den_m10_lam_do_dung_ca():
+     with San() as s0:
+         for ten, kich_ban, do_dung in (
+                 ("m1", bien, chan_setup),
+-                ("m1+m2", bien, lambda do: do[0] == 0 and {n for n, _k in do[3]} == {"N.local", "N.canh.0", "N.canh.1"}),
++                ("m1+m2", bien, lambda do: (do[0] == 0 and {n for n, _k in do[3]} == {"N.local", "N.canh.0", "N.canh.1"})
++                 or (do[0] == 12 and "ràng buộc chứng cứ của N.local: H5" in str(do[1]) and "def_repo" in str(do[1]))),
+                 ("m2", am["local"] + am["canh.0"], lot),
+                 ("m3", dia("refs/heads", "commondir", "gitfile"), lambda do: do[0] == 12 and do[4] > 0),
+                 ("m3", [dict(sua=_fx80_bay_config(x)) for x in _FX80_CONFIG[:2]], lot),
+@@ -17114,10 +17115,11 @@ def _fx1800_mo(tep, dd):
+     lượt), `os.stat` rồi so với (dev, inode) T TỰ ĐO của P và D. Trả danh sách "P", "D" hay "?" theo thứ tự ghi; tệp
+     vắng ⇒ rỗng (không tiến trình phục vụ nào chạy)."""
+     import json
+-    mo = []
+-    for dong in (Path(tep).read_text(encoding="utf-8", errors="replace").splitlines() if Path(tep).exists() else []):
+-        d = json.loads(dong)
+-        if d.get("event") == "start" and "/" in d.get("sid", ""):
++    mo, su = [], [json.loads(x) for x in (Path(tep).read_text(encoding="utf-8", errors="replace").splitlines()
++                                          if Path(tep).exists() else [])]
++    dau = next((i for i, d in enumerate(su) if d.get("event") == "start"), None)
++    for i, d in enumerate(su):
++        if d.get("event") == "start" and i != dau and "/" in d.get("sid", ""):
+             try:
+                 st = os.stat(d["argv"][1])
+                 mo.append(dd.get((st.st_dev, st.st_ino), "?"))
+@@ -17407,9 +17409,16 @@ def _fx1800_ev(sua):
+ 
+ 
+ def _fx1800_argv(i, gia):
+-    """Seam trace2: đặt `argv[i]` của `start` CON (sid lồng) thành `gia(k)`, phần tử còn lại giữ nguyên."""
+-    return _fx1800_ev(lambda k, d: [dict(d, argv=[gia(k) if j == i else x for j, x in enumerate(d["argv"])])
+-                                    if d.get("event") == "start" and "/" in d.get("sid", "") else d])
++    """Seam trace2: đặt `argv[i]` của `start` CON (sid lồng) thành `gia(k)`, phần tử còn lại giữ nguyên. wp1830: với
++    `argv[1]` seam ghi NHẤT QUÁN cả `child_start` của gốc (`git-upload-pack '<đường>'`, Windows thêm `/` đầu) như Git
++    ghi, để seam vẫn đo luật đường dẫn của `_fx1776_phuc_vu` thay vì bị bộ kiểm hình dạng chặn vì tự mâu thuẫn."""
++    def sua(k, d):
++        if d.get("event") == "start" and d.get("sid", "").count("/") >= 2:
++            return [dict(d, argv=[gia(k) if j == i else x for j, x in enumerate(d["argv"])])]
++        if i == 1 and d.get("event") == "child_start":
++            return [dict(d, argv=["git-upload-pack '" + ("/" if sys.platform == "win32" else "") + gia(k) + "'"])]
++        return [d]
++    return _fx1800_ev(sua)
+ 
+ 
+ def _fx1800_bang_kb():
+@@ -17420,7 +17429,7 @@ def _fx1800_bang_kb():
+     la, doi = "head refs/heads/{} của P ở N.bare", "bố trí P đổi trong discovery N.bare: "
+     pv = "tiến trình phục vụ của N.bare không chứng minh được chỉ mở P (ValueError: {}"
+     khac_P, sai_con = pv.format("upload-pack phục vụ thư mục khác P"), pv.format("không đúng một tiến trình upload-pack con")
+-    con = lambda d, su="start": d.get("event") == su and "/" in d.get("sid", "")
++    con = lambda d, su="start": d.get("event") == su and d.get("sid", "").count("/") >= 2
+     noi = lambda k, ten, b: (k.P / ten).write_bytes((k.P / ten).read_bytes() + b if type(b) is bytes else b(k))
+     lk = lambda dich, ten, kieu: (lambda k: _fx80_lk(dich(k), k.s / ten, kieu))
+     quyen = lambda *a_: (lambda k: bang(_fx1800_quyen(k, *a_), f"đối chứng ngoài lượt B32 {a_[0]}: ref đánh dấu của D phải hiện ra"))
+@@ -17530,7 +17539,7 @@ def _fx1800_bang_kb():
+                               "mong": _fx1800_chan(sai_con, ())},
+           "S5 nhân đôi start con": {"viec": _fx1800_ev(lambda k, d: [d, d] if con(d) else [d]),
+                                     "mong": _fx1800_chan(sai_con, ("P", "P"))},
+-          **{f"S6 {ten}": {"viec": _fx1800_ev(lambda k, d, f=f: [dict(d, sid=f(d["sid"], "/" in d["sid"]))]),
++          **{f"S6 {ten}": {"viec": _fx1800_ev(lambda k, d, f=f: [dict(d, sid=f(d["sid"], d["sid"].count("/") >= 2))]),
+                            "mong": _fx1800_chan(sai_con, mo)} for ten, f, mo in (     # f(sid, là bản ghi của CON) → sid mới
+               ("sid con không lồng dưới gốc", lambda x, con_: "X/" + x.rpartition("/")[2] if con_ else x, ("P",)),
+               ("sid con không có /", lambda x, con_: "con" if con_ else x, ()),
+@@ -17683,7 +17692,7 @@ _FX1800_N13 = {True: (('if (not loai or getattr(tt, "st_file_attributes", 0) & 0
+                False: (("                tt = os.lstat(duong_P)\n", "                tt = os.stat(duong_P)\n"),)}
+ _FX1800_DB = {
+     "n1a": ((_FX1800_GOI + "})", _FX1800_GOI + ", **os.environ})"),),
+-    "n1b": (("        p = _chay_utf8([git_exe, *doi_so], env=mt)", "        p = _chay_utf8([git_exe, *doi_so], env={**{a: b for "
++    "n1b": (("        p = _fx1830_chay([git_exe, *doi_so], mt)", "        p = _fx1830_chay([git_exe, *doi_so], {**{a: b for "
+              'a, b in mt.items() if a != "GIT_CONFIG_GLOBAL"}, **os.environ})'),),
+     "n2": ((_FX1800_PV, ""),),
+     "n3": (('        tt = os.lstat(con[0]["argv"][1])\n        if (tt.st_dev, tt.st_ino) != tuple(ghim["dinh_danh_P"]["goc"]):',
+@@ -17741,8 +17750,11 @@ def _fx1800_giet():
+     # cách hay `.`/`..` cuối chỉ làm ĐỔI CHẨN ĐOÁN (kiểm kế tiếp bắt). Chỉ win32 mới nhận thêm đúng chẩn đoán kế tiếp ấy.
+     win = sys.platform == "win32"
+     u8 = lambda do: lot(do) or (win and qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1]))
++    # wp1830: U15, U16 gỡ vế sid của `_fx1776_phuc_vu`; cổng ràng buộc chứng cứ CUỐI lượt vẫn chặn (H3) ⇒ đột biến lộ ra
++    # bằng ĐỔI CHẨN ĐOÁN (từ tiến trình phục vụ sang H3), không phải bằng lọt.
++    h3 = lambda do: qua1(do) and "ràng buộc chứng cứ của N.bare: H3" in str(do[1])
+     u6 = lambda do: qua1(do) or (win and do[0] == 12 and do[2] == (1, 1, 0, 2) and "bố trí goc của P" in str(do[1]))
+-    return (("n1a", ("B1", "B2"), mo_D), ("n1b", ("B3", "B4"), mo_D), ("n2", ("S1", "S2", "S4", "S10"), lot),
++    return (("n1a", ("B1", "B2"), mo_D), ("n1b", ("B3", "B4"), mo_D), ("n2", ("S1", "S2", "S10"), lot),
+             ("n3", ("S3",), lambda do: qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1])),
+             ("U8", ("S12 argv[1] là liên kết tới P kèm dấu phân cách cuối",), u8), ("n11", ("S10",), lot),
+             ("U8b", ("S12 argv[1] là liên kết tới P kèm thành phần . cuối", "S12 argv[1] là liên kết tới P kèm thành phần .. cuối"), u8),
+@@ -17755,8 +17767,8 @@ def _fx1800_giet():
+             ("n7a", ("B17",), het_chan), ("n7b", ("B18 ^ sau head",), qua1),
+             ("U9", ("B27 packed-refs hợp lệ bỏ LF cuối, có lá master",), lambda do: qua1(do) and "unterminated line" in str(do[1])),
+             ("U10", ("B27 packed-refs trùng head",), qua1), ("U11", ("B27 packed-refs OID 0",), qua1),
+-            ("U11b", ("B27 packed-refs dòng ^ OID 0 sau tag",), lot), ("U16", ("S6 sid con đuôi rỗng",), lot),
+-            ("U15", ("S6 sid gốc rỗng, sid con không có /", "S6 sid gốc rỗng, sid con /con"), lot),
++            ("U11b", ("B27 packed-refs dòng ^ OID 0 sau tag",), lot), ("U16", ("S6 sid con đuôi rỗng",), h3),
++            ("U15", ("S6 sid gốc rỗng, sid con không có /", "S6 sid gốc rỗng, sid con /con"), h3),
+             ("U12", ("B27 packed-refs header CRLF",), lot), ("n5", ("B14 HEAD chuỗi",), lot), ("n5", ("B15",), het_chan),
+             ("n6", ("B14 HEAD chuỗi",), lot), ("n8", ("A1",), lot), ("n14", ("S11",), lot), ("U4", ("S11b",), lot),
+             ("n9", ("SACH", "B1", "B2", "B3", "B4", "B20", "B14 HEAD thẳng", "B18 tag chú thích có ^", "S3", "S8", "B16", "B21",

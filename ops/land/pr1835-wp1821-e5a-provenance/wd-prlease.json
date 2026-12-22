@@ -1,0 +1,21 @@
+{
+ "schema": "wd/1",
+ "repo": "ducthangho/tra-luat",
+ "run_id": 51098913228,
+ "loi_graphql": [],
+ "nguon": "ops/ci_provenance.py do-wd",
+ "run_attempt_luc_do": 1,
+ "event": "pull_request",
+ "node_id": "WFR_kwLOTNeRjc8AAAAL5buJzA",
+ "head_sha_rest": "5cc5c08ec19d372659c04f7da7c0530944421f33",
+ "run_number": 520,
+ "created_at": "2026-12-22T15:41:08Z",
+ "path": ".github/workflows/lease-pr.yml",
+ "repository_file_url": "https://github.com/ducthangho/tra-luat/blob/5cc5c08ec19d372659c04f7da7c0530944421f33/.github/workflows/lease-pr.yml",
+ "check_suite_commit": "5cc5c08ec19d372659c04f7da7c0530944421f33",
+ "oid_dinh_nghia": "5cc5c08ec19d372659c04f7da7c0530944421f33",
+ "blob": "7c83c19e739a15c4c4a8c703520a03bcd0719870",
+ "sha256": "c07f9d466f312e4f51b976e6bbbdd4a6869d80390402faad4e7665b6a96ec918",
+ "trang_thai": "passed",
+ "ly_do": null
+}

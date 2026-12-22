@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1777",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a918a1a89702b6c4eb481a751f949dc02c9457e7343af9bc5bdca81c6b18a65a",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "Z01",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P1"
+    },
+    {
+      "id": "Z06",
+      "class_slug": "snapshot-observation-domain",
+      "muc": "P2"
+    },
+    {
+      "id": "Z03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "muc": "P2"
+    },
+    {
+      "id": "Z07",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [
+        "Z01",
+        "Z06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "finding_ids": [
+        "Z03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [
+        "Z07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "Z06",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đổi sang danh sách cho phép H1-H5 trên proto3_L.diff đã chặn đủ 13/13 phản chứng RT-L của lượt 2 (kể cả RT-L03a ánh xạ thời gian -> H5, RT-L03b -> H5, RT-L05 -> H4), 5 phép phá ĐKC1, B2-B9, C5, C10, W1, RT-H1, RT-H2, Hai lượt cùng tên; đạt 60/60 lượt sạch Git 2.56.1 và chấp nhận bash exec; B1, B3c và RT-L05b đúng biên E3-8 mở rộng (7881609728). Tuy nhiên tự đo trên _anh_ref_nguon_fixture đầy đủ vẫn còn đường lách giá trị/kiểu ngoài E3-8 trả rc=0 da_chung_nhan: def_repo.worktree trỏ R' (NEW1) hoặc rỗng (NEW2), khóa JSON trùng \"code\":128,\"code\":0 ở exit con (NEW6), t_abs=NaN/-999.0 (NEW3), file rỗng/line=-1 (NEW4), cùng TypeError chưa bắt thoát khỏi H3/H5 khi version.sid=123 (bare) hoặc version.evt=[]/exe={}."
+    },
+    {
+      "finding_id_truoc": "Z01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r3 đã tách bốn kênh T (bản lưu, PID kernel so với trace L đọc, bộ đọc riêng, inotify), đặt socket AF_UNIX ngắn mỗi lệnh dưới /tmp (đo đạt dưới TMPDIR >110 byte), vá Ino (kiểm <0, IN_Q_OVERFLOW, IN_CREATE|IN_ISDIR, refs/ không khớp refs_evil, đóng fd), xác nhận E3-8 tách kênh (B1/B3c bị cả bản lưu và kernel bác; RT-L05b local/canh bị bản lưu bác, kernel OK), c11 hai bọc + khóa AST và t1/t2/t3/t4. Tuy nhiên việc đặt _fx1777_rang_buoc ở cuối bọc (sau _fx1758_goi_git, _fx1780_setup, _fx1776_phuc_vu) trong khi chỉ đo run6.py/mut.py độc lập đã sinh lỗi hợp đồng trên _anh_ref_nguon_fixture đầy đủ: đột biến h3c x ĐKC1(ii) bị _fx1776_phuc_vu chặn rc=12 trước H3 nên KHÔNG ra rc=0 (đột biến chết; chỉ đổi sid ở c.data mới giết được h3c -> rc=0); bảng nghiem_thu khai sai chẩn đoán L cho ĐKC1(ii) (thực đo tiến trình phục vụ, không H3), ĐKC1(iv) (thực đo tiến trình phục vụ và trace2 hỏng, không H1), Tiêu chí 10 L143 (hoán đổi R/R' và P/D bị setup/phuc_vu chặn trước H3-H5; t1/t2 trả rc=0 chứ không 12, cần tách ca 'dù L 12' bằng m1/n1a) và RT-L03b/c (vế 12 H5 và vế bộ đọc riêng thấy R'/D loại trừ nhau); ngoài ra h4a x RT-L04d (.19Z/.1Z ngoài cửa sổ lệnh) không giết được h4a (rc=12 H4) nếu L kiểm đúng nguyên văn 'mọi time trong [t0, t1]' thay vì chỉ tg[0]/tg[-1] (B8 giết sạch ở cả hai cách)."
+    },
+    {
+      "finding_id_truoc": "Z02",
+      "class_slug": "a3-1-migration-and-ast-gate-contract",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Áp proto3_L.diff (+126/-4) và proto3_T_ditru.diff (+40/-29) lên bản sao base 63fe7a2bf63d8a72d50b8cbea6b139f0598e1d17 (Git 2.56.1, Python 3.12.3): _kiem_a_wp1758() rc=0 ĐẠT, t258 1/1 (4 subprocess.*, 0 vi phạm), t270-t291 đạt 22/22 (đủ 5 ca S6 của t291 giữ đúng mo nhờ _fx1800_mo mới; _fx1800_argv giữ S1/S2/S3/S12 đo _fx1776_phuc_vu), t292 đạt 1/1 với đủ 37/37 đột biến bị giết (gồm n1b, n2 S1/S2/S10, U15/U16 đổi chẩn đoán sang H3, và n9 bước (1,1,1,4) không gãy R8). Khóa AST mới khớp 2/2 điểm gọi _fx1758_goi_git và _fx1777_rang_buoc. Điểm 8 (_fx_san git thật) đo đạt trên Linux (/usr/lib/git-core -> /usr/bin/git, trùng inode)."
+    },
+    {
+      "finding_id_truoc": "Z03",
+      "class_slug": "windows-platform-skip-and-runtime-contract",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r3 đã vá hai điểm lượt 2: quy tắc git --exec-path (parent.parent/bin/git(.exe)) đo đạt trên Linux (/usr/lib/git-core -> /usr/bin/git) và mô phỏng Windows (ucrt64/mingw64), khớp biên nhận windows_v2_dispatcher.md (DESKTOP-T9R33P2: 30/30 L_DAT với ucrt64\\bin\\git.exe, W1 cmd\\git.exe -> 12 H3); E3-5 lọc sys.platform=='win32', không SO_BO_QUA, in KHÔNG ĐO trong ca cho kênh 3 và 5 (gồm Cửa sổ inotify), chốt tổng đột biến khong_do={'t3','t4'} trên win32 và rỗng trên nền khác. Tuy nhiên nhánh win32 data_json mới của r3 sinh lỗi: mô phỏng sys.platform='win32' trên proto3_L._fx1777_rang_buoc cho data_json.nesting=True (bool, trái trực tiếp luật 'type(x) is int' L83), data_json.t_abs='bad' và data_json.t_rel=None đều lọt L_DAT rc=0; văn xuôi H5 (L83) bỏ sót ràng buộc kiểu repo/nesting/t_abs/t_rel cho data_json và bảng nghiem_thu/đột biến chưa có ca kiểm data_json."
+    }
+  ],
+  "luc": "2026-12-22T04:39:18Z",
+  "nguon": "Common Launch 93301ecf2b51453dae2e15e8c2610646 / agy --output-format text / stdout SHA-256 012e6518a547495a4d431132e294a0c130cc94cbaaaa79469635680c3af85bd0"
+}

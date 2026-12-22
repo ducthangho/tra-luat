@@ -1,0 +1,52 @@
+schema: personal_exclusive_write_grant.v1
+packet_issue: 1819
+packet_id: wp1819
+revision: 3
+generation: 1
+grant_id: wp1819-r3-g1-human
+status: active
+authority_class: E3_E5_governance_bootstrap
+execution_mode: human_direct_under_protocol_3_1_bootstrap
+responsible_person: ducthangho
+responsible_human: ducthangho
+agent_lease_issued: false
+decision_e5_url: https://github.com/ducthangho/tra-luat/issues/1819#issuecomment-7972014510
+decision_e5_sha256: f3bc86af075c1d67608880e818997331c22039fe65fdb105015c8a461815a62b
+e5a_m8_revocation_url: https://github.com/ducthangho/tra-luat/issues/1821#issuecomment-7961805107
+e5a_m8_revocation_sha256: 70a693cb1b8146a182345f1cadc1beff2f2c9674d61fb9c12d7b762922c092c8
+base_sha: da746b724e6c1abae0c375205e6b5e41b4f2289c
+base_tree: a05a7577b772fafd525b004fe001ad2630468051
+immutable_acceptance_baseline: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1819-r3-spec@7d33ededf443328fa564ed76d5dbb2f8fd54d83c
+spec_path: ops/specs/wp1819-r3.md
+spec_hash: da4733e80a73a5db6c0851549237023761079396cdacf75d1dd3e2d3761e5bc4
+spec_sha256_required: da4733e80a73a5db6c0851549237023761079396cdacf75d1dd3e2d3761e5bc4
+write_set:
+- ops/mission_shadow/start.py
+- ops/mission_shadow/test_start.py
+effective_write_set:
+- ops/mission_shadow/start.py
+- ops/mission_shadow/test_start.py
+overlap_check_ai_dang_giu: NGUOI_GIU_0_RC0_ON_BOTH_PATHS
+review_class: sensitive
+effective_review_class: sensitive
+windows: required
+independent_verifiers:
+- claude_code_api_common_launch_chon_reviewer
+- pr_connector_or_explicit_owner_gate_disposition
+- windows_m3_paired_gate_k6_python_312_313
+- ci_dot_bien_du_m9_gate_k7
+granted_at_utc: '2026-12-22T23:50:17Z'
+expires_at_utc: '2026-12-24T18:00:00Z'
+budget:
+  max_code_review_rounds: 5
+  max_codex_review_calls: 5
+  max_files_changed: 2
+  max_lines_added: 450
+  inherited_classes:
+    dot-bien-khong-tai-lap: 3
+revocation_method: 'Đăng biên nhận M8 + thu hồi quyền ghi bền trên #1819, chuyển status:
+  revoked trên ops/wp1819-r3-g1-personal-grant và đóng nhánh ứng viên trước khi trình
+  E5-C cho Packet L'
+live_authority_e4: false
+allows_packet_L: false

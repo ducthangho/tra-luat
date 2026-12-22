@@ -18726,6 +18726,260 @@ def _kiem_a_wp1758(ghi=None):
     return 0
 
 
+def _nap_benchmark_wp1837():
+    import importlib.util
+    p = Path(__file__).resolve().parent / "acceptance" / "wp1160-perf" / "benchmark.py"
+    bang(p.is_file(), f"thiếu tệp benchmark Pha B: {p}")
+    spec = importlib.util.spec_from_file_location("wp1837_benchmark", str(p))
+    mod_b = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod_b)
+    return mod_b, p
+
+
+@ca
+def t299_wp1837_b_workload_seed_va_cong_chung_nhan():
+    """Pha B (wp1837): dựng W1–W4b smoke cùng seed=1160 hai lần độc lập cho workload_sha256 khớp 100%,
+    xác nhận W4 tách P sạch không alternates vs R alternate store (POSIX/LF, KhoObject.alternates==1),
+    xác nhận giai_git_exe_that() tồn tại, và cổng chứng nhận nguồn dừng rc=12 khi chua_chung_nhan."""
+    bm, _ = _nap_benchmark_wp1837()
+    mod = bm.lp
+    git_exe = bm.giai_git_exe_that()
+    bang(Path(git_exe).is_file(), f"Git thật suy từ --exec-path phải tồn tại: {git_exe}")
+    with tempfile.TemporaryDirectory(prefix="t299_a_") as d1, tempfile.TemporaryDirectory(prefix="t299_b_") as d2:
+        for name in ("W1", "W2", "W3", "W4a", "W4b"):
+            wl1 = bm.dung_workload(Path(d1), name, "smoke", 1160, git_exe)
+            wl2 = bm.dung_workload(Path(d2), name, "smoke", 1160, git_exe)
+            bang(wl1["manifest"] == wl2["manifest"], f"{name}: manifest hai lần dựng khác nhau")
+            if name in ("W4a", "W4b"):
+                alt_p = wl1["P"] / "objects" / "info" / "alternates"
+                alt_r = wl1["R"] / ".git" / "objects" / "info" / "alternates"
+                bang(not alt_p.exists(), f"{name}: P KHÔNG được mang objects/info/alternates")
+                bang(alt_r.is_file(), f"{name}: R phải có objects/info/alternates")
+                raw_alt = alt_r.read_bytes()
+                bang(b"\r" not in raw_alt and b"\\" not in raw_alt and raw_alt.endswith(b"\n"),
+                     f"{name}: alternates phải dùng POSIX '/' + LF: {raw_alt!r}")
+                kho = mod.KhoObject(wl1["R"])
+                try:
+                    bang(len(kho.alternates) == 1, f"{name}: len(kho.alternates) phải bằng 1, thấy {len(kho.alternates)}")
+                    rt, _ = kho.commit(wl1["manifest"]["commits"][0])
+                    bang(rt in wl1["manifest"]["roots"], f"{name}: đọc commit từ alternate phải trả root hợp lệ")
+                finally:
+                    kho.dong()
+    # Cổng chứng nhận nguồn: khi nguon_chung_nhan != da_chung_nhan -> oracle bác O1 và fail-closed
+    rep_bad = bm.chay_benchmark(mode="smoke", seed=1160, repeats=1, tamper_nguon="chua_chung_nhan")
+    ok, ly_do = bm.kiem_dinh_oracle(rep_bad)
+    bang(not ok and "O1:nguon_chua_chung_nhan" in ly_do, f"cổng chứng nhận phải bác O1: {ok} {ly_do}")
+
+
+@ca
+def t300_wp1837_b_chay_smoke_baseline_vs_fixture_va_oracle():
+    """Pha B (wp1837): chạy CLI benchmark.py dưới PYTHONUTF8=0 PYTHONIOENCODING=cp1252 (cả --help ghi stdout
+    tiếng Việt để khóa ep_utf8_stdio() lẫn --mode smoke --out), kiểm đủ schema F04, p95_ms >= median_ms,
+    observed_real_spawn_count == Gw, và kiểm adapter Pha C `--candidate-callable` (sạch đạt, gian lận Popen đỏ)."""
+    import json
+    bm, bench_path = _nap_benchmark_wp1837()
+    with tempfile.TemporaryDirectory(prefix="t300_") as td:
+        env = dict(os.environ)
+        env["PYTHONUTF8"] = "0"
+        env["PYTHONIOENCODING"] = "cp1252"
+        # Khóa ep_utf8_stdio() trên sys.stdout tiếng Việt dưới cp1252 (xóa ep_utf8_stdio() -> UnicodeEncodeError rc=1)
+        ph = subprocess.run([sys.executable, str(bench_path), "--help"], capture_output=True, env=env)
+        bang(ph.returncode == 0 and "phản chứng".encode("utf-8") in ph.stdout,
+             f"CLI --help dưới cp1252 phải rc=0 và xuất UTF-8 stdout: rc={ph.returncode}")
+        out_json = Path(td) / "smoke.json"
+        p = subprocess.run(
+            [sys.executable, str(bench_path), "--mode", "smoke", "--seed", "1160", "--repeats", "2", "--out", str(out_json)],
+            capture_output=True, env=env,
+        )
+        bang(p.returncode == 0, f"CLI benchmark smoke phải rc=0, thấy {p.returncode}: "
+                                f"{p.stderr.decode('utf-8', 'replace')[:400]}")
+        rep = json.loads(out_json.read_text(encoding="utf-8"))
+        bang(rep["oracle"]["ok"] is True and rep["oracle"]["ly_do"] == [], f"oracle phải đạt: {rep['oracle']}")
+        bang(rep["meta"]["candidate_kind"] == "fixture_ref", f"candidate_kind phải là fixture_ref: {rep['meta']}")
+        for w in ("W1", "W2", "W3", "W4a", "W4b"):
+            b, c = rep["workloads"][w]["baseline"], rep["workloads"][w]["candidate"]
+            bang(b["p95_ms"] >= b["median_ms"] and c["p95_ms"] >= c["median_ms"],
+                 f"{w}: p95_ms phải >= median_ms: base={b['p95_ms']}/{b['median_ms']} cand={c['p95_ms']}/{c['median_ms']}")
+            bang(set(c["phases_present"]) == {"ancestry", "phase_1_lease", "phase_2_guard", "phase_3_forecast"},
+                 f"{w}: thiếu pha: {c['phases_present']}")
+            bang(c["observed_real_spawn_count"] == c["real_spawn_count"] == c["Gw"] and c["Dw"] == 0,
+                 f"{w}: lệch spawn/Dw: obs={c['observed_real_spawn_count']} real={c['real_spawn_count']} Gw={c['Gw']}")
+            bang(c["rc"] == 11 and c["holders"] == ["lease-shared-1160"], f"{w}: parity holder lệch: {c['rc']} {c['holders']}")
+        # Kiểm giao diện cắm Pha C (`--candidate-callable`): sạch -> rc=0; gian lận Popen ẩn -> rc=12
+        shim = Path(td) / "wp1837_shim.py"
+        shim.write_text(
+            "import subprocess, sys; sys.path.insert(0, " + repr(str(bench_path.parent)) + ")\n"
+            "import benchmark as _bm\n"
+            "def clean_prod(wl, idx):\n"
+            "    return _bm._fixture_ref_candidate(wl, idx)\n"
+            "def cheat_prod(wl, idx):\n"
+            "    res = _bm._fixture_ref_candidate(wl, idx)\n"
+            "    subprocess.run([wl['ghim']['git_exe'], '--version'], capture_output=True, check=True)\n"
+            "    return res\n",
+            encoding="utf-8",
+        )
+        env["PYTHONPATH"] = str(td) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        out_prod = Path(td) / "prod.json"
+        p2 = subprocess.run(
+            [sys.executable, str(bench_path), "--mode", "smoke", "--seed", "1160", "--repeats", "1",
+             "--candidate-callable", "wp1837_shim:clean_prod", "--out", str(out_prod)],
+            capture_output=True, env=env,
+        )
+        bang(p2.returncode == 0, f"--candidate-callable sạch phải rc=0, thấy {p2.returncode}")
+        rep2 = json.loads(out_prod.read_text(encoding="utf-8"))
+        bang(rep2["meta"]["candidate_kind"] == "production_reader" and rep2["oracle"]["ok"] is True,
+             f"adapter Pha C phải gán production_reader và đạt oracle: {rep2['meta']} {rep2['oracle']}")
+        # Phản chứng callable gian lận bơm subprocess.run ẩn trên W1 (trực tiếp qua chay_mot_candidate vòng ngoài)
+        git_exe = bm.giai_git_exe_that()
+        wl1 = bm.dung_workload(Path(td), "W1", "smoke", 1160, git_exe)
+        import importlib
+        sys.path.insert(0, str(td))
+        try:
+            shim_mod = importlib.import_module("wp1837_shim")
+            c_cheat = bm.chay_mot_candidate(wl1, 99, cand_fn=shim_mod.cheat_prod, cand_kind="production_reader")
+        finally:
+            sys.path.remove(str(td))
+        c_cheat["samples_ms"] = rep["workloads"]["W1"]["candidate"]["samples_ms"]
+        c_cheat["median_ms"] = rep["workloads"]["W1"]["candidate"]["median_ms"]
+        c_cheat["p95_ms"] = rep["workloads"]["W1"]["candidate"]["p95_ms"]
+        rep_cheat = json.loads(json.dumps(rep))
+        rep_cheat["workloads"]["W1"]["candidate"] = c_cheat
+        ok_ch, ly_ch = bm.kiem_dinh_oracle(rep_cheat)
+        bang(not ok_ch and "O6:W1:spawn_accounting" in ly_ch, f"callable gian lận Popen phải bị bác O6: {ly_ch}")
+
+
+@ca
+def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
+    """Pha B (wp1837): 19 đột biến phản chứng tối ưu giả (M2 reset memo thật, M3 bơm subprocess.Popen thật,
+    M5a bỏ thực thi thật phase_2_guard chạy trên 1 kho W1 duy nhất qua chay_mot_candidate; M1, M4–M15 khóa
+    đầy đủ mọi bất biến chéo O1–O6 theo 9 hàng F04 coverage.md:244–252; M16–M18 đóng B06 của wp1837/dac_ta/3).
+
+    M16–M18 đòi TẬP mã lý do BẰNG ĐÚNG tập kỳ vọng chứ không chỉ "có mã ấy": mỗi biến thể giữ nguyên mọi bất biến
+    cũ và chỉ lệch đúng chốt B06 đang thử, nên gỡ chốt ấy khỏi oracle là biến thể SỐNG (ok=True) và ca này ĐỎ."""
+    import copy
+    bm, _ = _nap_benchmark_wp1837()
+    base_rep = bm.chay_benchmark(mode="smoke", seed=1160, repeats=2)
+    ok0, ly0 = bm.kiem_dinh_oracle(base_rep)
+    bang(ok0 and ly0 == [], f"báo cáo gốc phải đạt oracle trước đột biến: {ly0}")
+
+    killed = 0
+    git_exe = bm.giai_git_exe_that()
+    with tempfile.TemporaryDirectory(prefix="t301_w1_") as td:
+        wl1 = bm.dung_workload(Path(td), "W1", "smoke", 1160, git_exe)
+        for tag, kw, exp_err in (
+            ("M2_real_reset_memo", {"reset_memo": True}, "O3:Dw_nonzero"),
+            ("M3_real_untracked_popen", {"inject_untracked_popen": True}, "O6:W1:spawn_accounting"),
+            ("M5a_real_skip_guard", {"skip_guard": True}, "O6:W1:expand_phase_missing:phase_2_guard"),
+        ):
+            r = copy.deepcopy(base_rep)
+            c_mut = bm.chay_mot_candidate(wl1, 70 + killed, **kw)
+            for k in ("samples_ms", "median_ms", "p95_ms"):
+                c_mut[k] = r["workloads"]["W1"]["candidate"][k]
+            r["workloads"]["W1"]["candidate"] = c_mut
+            ok_m, ly_m = bm.kiem_dinh_oracle(r)
+            bang(not ok_m and exp_err in ly_m, f"{tag} phải bị bác {exp_err!r}, thấy ok={ok_m} ly_do={ly_m}")
+            killed += 1
+
+    def _mut(fn):
+        r = copy.deepcopy(base_rep)
+        fn(r)
+        return bm.kiem_dinh_oracle(r)
+
+    cases = [
+        ("M1_drop_alias_pair", lambda r: r["workloads"]["W2"]["candidate"]["provenance_by_pair"].__setitem__(
+            next(iter(r["workloads"]["W2"]["candidate"]["provenance_by_pair"])), 12), "O2:provenance_delta:"),
+        ("M4_collapse_W3_roots", lambda r: r["workloads"]["W3"]["manifest"].__setitem__("distinct_roots", 7),
+         "O4:distinct_commits_roots"),
+        ("M5b_drop_sample", lambda r: r["workloads"]["W1"]["candidate"]["samples_ms"].pop(), "O6:W1.cand:samples_len"),
+        ("M6_warm_cache", lambda r: r["workloads"]["W1"]["candidate"].__setitem__("cold_invocation", False),
+         "O6:W1:cold_invocation"),
+        ("M7_W4b_no_miss_growth", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("sum_M", r["workloads"]["W4a"]["candidate"]["sum_M"]),
+            r["workloads"]["W4b"]["candidate"].__setitem__("Gw", r["workloads"]["W4a"]["candidate"]["Gw"])),
+         "O5:miss_or_Gw_delta_lt_2"),
+        ("M8_O1_unverified", lambda r: r.__setitem__("nguon_chung_nhan", "chua_chung_nhan"), "O1:nguon_chua_chung_nhan"),
+        ("M9_O4_shared_blob_reread", lambda r: r["workloads"]["W3"]["candidate"]["raw_key_counts"].__setitem__(
+            f"blob:{r['workloads']['W3']['manifest']['shared_blobs'][0]}", 2), "O4:shared_blob_reread:"),
+        ("M10_O5_store_or_superset", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("store_count", 1),
+            r["workloads"]["W4b"]["candidate"]["raw_keys"].pop(0)), "O5:store_count"),
+        ("M11_O3_gt_base", lambda r: r["workloads"]["W1"]["candidate"].__setitem__(
+            "Gw", r["workloads"]["W1"]["baseline"]["real_spawn_count"] + 1), "O3:W1_gt_baseline"),
+        ("M12_W4b_fake_Dw2_same_keys", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("raw_keys", list(r["workloads"]["W4a"]["candidate"]["raw_keys"])),
+            r["workloads"]["W4b"]["candidate"].__setitem__("Dw", 2)), "O5:Dw_nonzero"),
+        ("M13_W2_collapse_12_refs", lambda r: r["workloads"]["W2"].__setitem__(
+            "manifest", copy.deepcopy(r["workloads"]["W1"]["manifest"])), "O2:W2:ref_count_spec"),
+        ("M14_sum_M_fake_999", lambda r: r["workloads"]["W1"]["candidate"].__setitem__("sum_M", 999),
+         "O6:W1:sum_M_or_raw_keys_mismatch"),
+        ("M15_p95_lt_median", lambda r: r["workloads"]["W1"]["candidate"].__setitem__(
+            "p95_ms", round(r["workloads"]["W1"]["candidate"]["median_ms"] - 0.5, 3)), "O6:W1.cand:median_p95_mismatch"),
+    ]
+    for ten, fn, prefix in cases:
+        ok_m, ly_m = _mut(fn)
+        bang(not ok_m and any(x.startswith(prefix) for x in ly_m),
+             f"đột biến {ten} phải bị bác với tiền tố {prefix!r}, thấy ok={ok_m} ly_do={ly_m}")
+        killed += 1
+
+    GIA = "0" * 40   # oid không thuộc manifest nào
+
+    def _w3(r):
+        return r["workloads"]["W3"]["candidate"]
+
+    def _doi_khoa(r, i, moi):
+        _w3(r)["raw_keys"][i] = list(moi)
+
+    def _don_dem_am(r):
+        # Dồn số đếm sang pha khác cho một pha thành -1 mà TỔNG M_by_phase (nên cả sum_M, Gw) không đổi.
+        m = r["workloads"]["W1"]["candidate"]["M_by_phase"]
+        m["phase_1_lease"] += m["phase_3_forecast"] + 1
+        m["phase_3_forecast"] = -1
+
+    def _dem_0_nhat_quan(r):
+        # Khai một khoá "đọc 0 lần" rồi hạ ĐỒNG BỘ mọi tổng: sum_M, M_by_phase, Gw và hai số spawn vẫn khớp nhau.
+        c, sb = _w3(r), r["workloads"]["W3"]["manifest"]["shared_blobs"][0]
+        c["raw_key_counts"][next(k for k in c["raw_key_counts"] if k != f"blob:{sb}")] = 0
+        c["M_by_phase"]["phase_1_lease"] -= 1
+        for truong in ("sum_M", "Gw", "real_spawn_count", "observed_real_spawn_count"):
+            c[truong] -= 1
+
+    def _khoa_moi_gia(tp, truong):
+        # Thay khoá MỚI của W4b (commit/root chỉ có ở manifest W4b) bằng oid giả, giữ raw_keys khớp raw_key_counts.
+        def fn(r):
+            w = r["workloads"]
+            (oid,) = set(w["W4b"]["manifest"][truong]) - set(w["W4a"]["manifest"][truong])
+            c = w["W4b"]["candidate"]
+            c["raw_keys"][c["raw_keys"].index([tp, oid])] = [tp, GIA]
+            c["raw_key_counts"][f"{tp}:{GIA}"] = c["raw_key_counts"].pop(f"{tp}:{oid}")
+        return fn
+
+    cases_b06 = [
+        ("M16_raw_keys_lech_tap_khoa", (
+            (lambda r: _doi_khoa(r, 0, ("blob", GIA)), ["O6:W3:raw_keys_set"]),
+            (lambda r: _doi_khoa(r, 0, _w3(r)["raw_keys"][1]), ["O6:W3:raw_keys_dup", "O6:W3:raw_keys_set"]),
+            (lambda r: _w3(r)["raw_keys"].pop(0), ["O6:W3:raw_keys_set", "O6:W3:sum_M_or_raw_keys_mismatch"]),
+        )),
+        ("M17_so_dem_am_hoac_khoa_doc_0_lan", (
+            (_don_dem_am, ["O6:W1:count_range:M_by_phase"]),
+            (lambda r: r["workloads"]["W1"]["candidate"]["phase_hits"].__setitem__("phase_1_lease", -1),
+             ["O6:W1:count_range:phase_hits"]),
+            (_dem_0_nhat_quan, ["O6:W3:count_range:raw_key_counts"]),
+        )),
+        ("M18_W4b_khoa_moi_ngoai_manifest", (
+            (_khoa_moi_gia("commit", "commits"), ["O5:new_commit_not_in_manifest"]),
+            (_khoa_moi_gia("tree", "roots"), ["O5:new_tree_not_in_manifest"]),
+        )),
+    ]
+    for ten, bien_the in cases_b06:
+        for i, (fn, ky_vong) in enumerate(bien_the):
+            ok_m, ly_m = _mut(fn)
+            bang(not ok_m and sorted(ly_m) == sorted(ky_vong),
+                 f"đột biến {ten}[{i}] phải bị bác bởi ĐÚNG {ky_vong}, thấy ok={ok_m} ly_do={ly_m}")
+        killed += 1
+    bang(killed == 19, f"tổng đột biến bị giết phải bằng 19/19, thấy {killed}")
+
+
 def main(chon=None, nen=None, so=None) -> int:
     """`chon`/`nen`/`so` là SEAM của ca meta (`_chay_main_meta`): danh sách ca, nền, sổ bỏ ca — không vá
     `CA`/`os.name` toàn cục. Chạy thật (`sys.exit(main())`) thì cả ba là None ⇒ argv, `os.name`, `SO_BO_QUA`."""

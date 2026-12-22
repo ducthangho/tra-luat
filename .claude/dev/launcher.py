@@ -1683,9 +1683,7 @@ def _doc_trust_claude(ws, home=None) -> dict:
         hop_le = False
     if not hop_le:
         return kd("workspace_invalid")
-    m_ = _META_TRUST.get()
-    if m_ is not None:
-        m_["workspace"] = str(goc)
+    (m_ := _META_TRUST.get()) is not None and m_.update(workspace=str(goc))
     if "CLAUDE_CONFIG_DIR" in os.environ:
         m_ is not None and m_.update(profile_kind="custom")
         return kd("custom_profile")
@@ -6503,31 +6501,22 @@ _BANG_PREFLIGHT_CLAUDE = {("DAT", "exact_entry"): ("confirmed", "exact_entry", "
 
 
 def _phan_tich_preflight(args: list[str]) -> tuple[str, object]:
+    if args in (["-h"], ["--help"]): return ("help", None)
     da_thay, gt, i = set(), {}, 0
     while i < len(args):
         t = args[i]
-        if not isinstance(t, str):
-            return ("err", "tham so khong hop le")
-        if t in ("-h", "--help"):
-            return ("help", None)
+        if not isinstance(t, str): return ("err", "tham so khong hop le")
         if t == "--json":
-            if "json" in da_thay:
-                return ("err", "tham so bi lap")
+            if "json" in da_thay: return ("err", "tham so bi lap")
             da_thay.add("json"); i += 1
         elif t in ("--agent", "--workspace") or t.startswith(("--agent=", "--workspace=")):
-            if "=" in t:
-                k, v = t[2:].split("=", 1); i += 1
-            elif i + 1 >= len(args) or not isinstance(args[i + 1], str) or args[i + 1].startswith("-"):
-                return ("help", None) if i + 1 < len(args) and args[i + 1] in ("-h", "--help") else ("err", f"thieu --{t[2:]}")
-            else:
-                k, v = t[2:], args[i + 1]; i += 2
-            if k in da_thay:
-                return ("err", "tham so bi lap")
+            if "=" in t: k, v = t[2:].split("=", 1); i += 1
+            elif i + 1 >= len(args) or not isinstance(args[i + 1], str) or args[i + 1].startswith("-"): return ("err", f"thieu {t}")
+            else: k, v = t[2:], args[i + 1]; i += 2
+            if k in da_thay: return ("err", "tham so bi lap")
             da_thay.add(k); gt[k] = v
-        else:
-            return ("err", "tham so khong hop le")
-    if "agent" not in gt or "workspace" not in gt:
-        return ("err", "thieu --agent" if "agent" not in gt else "thieu --workspace")
+        else: return ("err", "tham so khong hop le")
+    if "agent" not in gt or "workspace" not in gt: return ("err", "thieu --agent" if "agent" not in gt else "thieu --workspace")
     return (("err", "--agent chi nhan claude, codex hoac agy") if gt["agent"] not in _PREFLIGHT_AGENTS else
             ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else ("ok", (gt["agent"], gt["workspace"], "json" in da_thay)))
 
@@ -6535,15 +6524,15 @@ def _phan_tich_preflight(args: list[str]) -> tuple[str, object]:
 def _chay_preflight_claude(ws: str) -> tuple[dict, tuple[str, str, str, int]]:
     meta, kq = {"workspace": None, "profile_kind": "unknown"}, None; tok = _META_TRUST.set(meta)
     try:
-        with contextlib.suppress(Exception):
-            kq = _doc_trust_claude(ws)
-    finally:
-        _META_TRUST.reset(tok)
-    meta["workspace"], meta["profile_kind"] = (meta["workspace"] if type(meta.get("workspace")) is str else None), (meta["profile_kind"] if meta.get("profile_kind") in ("unknown", "custom", "default") else "unknown")
+        with contextlib.suppress(Exception): kq = _doc_trust_claude(ws)
+    finally: _META_TRUST.reset(tok)
+    ws_g, pf_g = meta.get("workspace"), meta.get("profile_kind"); ws_ok = type(ws_g) is str and bool(ws_g)
     cap = (kq["trang_thai"], kq["chi_tiet"]) if type(kq) is dict and set(kq) == {"trang_thai", "chi_tiet"} and all(type(v) is str for v in kq.values()) else None
     ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)
-    hop = (meta["workspace"] is None and meta["profile_kind"] == "unknown") if ax[1] == "workspace_invalid" else (True if ax[1] == "internal_error" else (type(meta["workspace"]) is str and meta["profile_kind"] == ("custom" if ax[1] == "custom_profile" else "default")))
-    return meta, (ax if hop else _PREFLIGHT_LOI_NOI_BO)
+    if ax[1] == "workspace_invalid" and not (ws_g is None and pf_g == "unknown"): return {"workspace": None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    if ax[1] not in ("workspace_invalid", "internal_error") and not (ws_ok and pf_g == ("custom" if ax[1] == "custom_profile" else "default")):
+        return {"workspace": ws_g if ws_ok else None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    return {"workspace": ws_g if ws_ok else None, "profile_kind": pf_g if ws_ok and pf_g in ("custom", "default") else "unknown"}, ax
 
 
 def _thuc_thi_preflight(agent: str, ws: str, la_json: bool) -> int:
@@ -6551,7 +6540,7 @@ def _thuc_thi_preflight(agent: str, ws: str, la_json: bool) -> int:
                                if agent != "claude" else _chay_preflight_claude(ws))
     ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]
     du = {"schema_version": 1, "agent": agent, "workspace": ws_ra, "profile_kind": loai_pf, "trust": {"status": st, "reason": rs}, "authentication": {"status": "not_checked"}, "runtime_permissions": {"status": "not_checked"}, "next_action": act}
-    esc = "null" if ws_ra is None else "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in ws_ra)
+    esc = "null" if ws_ra is None else "".join(c if c.isprintable() else (f"\\u{ord(c):04x}" if ord(c) < 0x10000 else f"\\U{ord(c):08x}") for c in ws_ra)
     sys.stdout.write((json.dumps(du, ensure_ascii=True) + "\n") if la_json else f"schema_version: 1\nagent: {agent}\nworkspace: {esc}\nprofile_kind: {loai_pf}\ntrust: {st}/{rs}\nauthentication: not_checked\nruntime_permissions: not_checked\nnext_action: {act}\n")
     return ma
 
@@ -6570,9 +6559,7 @@ def build_parser():
     _them_chot(c)
     c.set_defaults(fn=lenh_check)
 
-    pf = sub.add_parser("preflight", help="tien kiem trust ngoai tuyen (chi doc)")
-    pf.add_argument("--agent", required=True, choices=_PREFLIGHT_AGENTS); pf.add_argument("--workspace", required=True); pf.add_argument("--json", action="store_true")
-    pf.set_defaults(fn=lambda a: (_ for _ in ()).throw(Chan(MA_THAM_SO, "preflight: --workspace khong duoc rong")) if a.workspace == "" else _thuc_thi_preflight(a.agent, a.workspace, bool(a.json)))
+    sub.add_parser("preflight", add_help=False, help="tien kiem trust ngoai tuyen (chi doc)")
 
     r = sub.add_parser("run", help="chay cac chot roi goi lenh dat sau --")
     _them_chot(r)
@@ -6624,6 +6611,16 @@ def build_parser():
     k.add_argument("--run-root", required=True)
     k.add_argument("--id", required=True)
     k.set_defaults(fn=lenh_stop)
+    pka_goc = ap.parse_known_args
+    def _pka_preflight(args=None, namespace=None):
+        ds = list(sys.argv[1:] if args is None else args)
+        if ds[:1] != ["preflight"] and ds[:2] != ["--", "preflight"]: return pka_goc(None if args is None else ds, namespace)
+        loai, du = _phan_tich_preflight(tail := ds[1 + (ds[0] == "--"):])
+        if loai == "ok":
+            ns = argparse.Namespace() if namespace is None else namespace
+            ns.lenh_con, (ns.agent, ns.workspace, ns.json), ns.fn = "preflight", du, (lambda a: _thuc_thi_preflight(a.agent, a.workspace, bool(a.json))); return ns, []
+        ap.exit(_chay_cli_preflight(tail))
+    ap.parse_known_args = _pka_preflight
     return ap
 
 
@@ -6646,30 +6643,24 @@ def _cung_hoa_dau_ra() -> None:
 def _chay_cli_preflight(args: list[str]) -> int:
     loai, du = _phan_tich_preflight(args)
     if loai == "err":
-        with contextlib.suppress(BrokenPipeError, OSError):
-            print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)
+        with contextlib.suppress(BrokenPipeError, OSError): print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)
         return MA_THAM_SO
     try:
-        sys.stdout.write(_PREFLIGHT_HELP) if loai == "help" else None
-        ma = MA_OK if loai == "help" else _thuc_thi_preflight(*du)
-        sys.stdout.flush()
-        return ma
+        sys.stdout.write(_PREFLIGHT_HELP) if loai == "help" else None; ma = MA_OK if loai == "help" else _thuc_thi_preflight(*du); sys.stdout.flush(); return ma
     except (BrokenPipeError, OSError):
-        with contextlib.suppress(OSError):
-            fd = os.open(os.devnull, os.O_WRONLY); os.dup2(fd, 1); os.close(fd)
+        with contextlib.suppress(OSError): fd = os.open(os.devnull, os.O_WRONLY); os.dup2(fd, 1); os.close(fd)
         return 141
 
 
 def main(argv=None) -> int:
     _cung_hoa_dau_ra()
     ds_argv = sys.argv[1:] if argv is None else list(argv)
-    if ds_argv and ds_argv[0] == "preflight":
-        return _chay_cli_preflight(ds_argv[1:])
+    if ds_argv[:1] == ["preflight"] or ds_argv[:2] == ["--", "preflight"]: return _chay_cli_preflight(ds_argv[1 + (ds_argv[0] == "--"):])
     a = build_parser().parse_args(argv)
     if getattr(a, "lenh", None) and a.lenh and a.lenh[0] == "--":
         a.lenh = a.lenh[1:]
     try:
-        if a.lenh_con not in ("run", "doctor", "chuan-bi"):
+        if a.lenh_con not in ("run", "doctor", "chuan-bi", "preflight"):
             os.environ.pop("CODEX_AUTH_JSON", None)
         ma = a.fn(a)
     except Chan as e:

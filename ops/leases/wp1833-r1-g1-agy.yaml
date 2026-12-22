@@ -44,8 +44,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1833#issuecomment-
 leased_at_utc: '2026-12-22T15:01:39Z'
 heartbeat_at: '2026-12-22T15:01:39Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-23T15:01:39Z'
-lease_expires_at_utc: '2026-12-23T15:01:39Z'
+lease_until: '2026-12-22T23:38:23Z'
+lease_expires_at_utc: '2026-12-22T23:38:23Z'
 max_lease_hours: 24
 max_run_minutes: 90
 packet_attempt: 1
@@ -60,3 +60,7 @@ thay_the_cho: []
 windows: required
 full_mutant_audit: true
 uy_quyen_merge: false
+
+withdrawn_at_utc: '2026-12-22T23:38:23Z'
+withdrawn_by: 'Antigravity Dispatcher Mission #1745 theo chi thi truc tiep chu kho ducthangho'
+withdrawn_reason: 'Chu kho ducthangho chi thi rut han wp1833-r1-g1-agy de giai phong ops/lease_publish_test.py cho Pha B wp1837 r3 (Mission #1745). Bien nhan: https://github.com/ducthangho/tra-luat/issues/1833#issuecomment-7972082547. Bao toan ho so va PR #1836.'

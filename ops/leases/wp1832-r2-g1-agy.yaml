@@ -46,8 +46,11 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1832#issuecomment-
 leased_at_utc: '2026-12-22T12:07:56Z'
 heartbeat_at: '2026-12-22T12:07:56Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-23T12:07:56Z'
-lease_expires_at_utc: '2026-12-23T12:07:56Z'
+lease_until: '2026-12-22T12:41:51Z'
+withdrawn_at_utc: '2026-12-22T12:41:51Z'
+withdrawn_by: 'Antigravity Dispatcher Mission #1745 theo lenh chu kho ducthangho'
+withdrawn_reason: 'Chu kho ducthangho chi thi rut han wp1832-r2-g1-agy de giai phong ops/lease_publish_test.py cho wp1830 (Mission #1745). Quyet dinh ghi ho: https://github.com/ducthangho/tra-luat/issues/1832#issuecomment-7951301816. Han cu 2026-12-23T12:07:56Z rut ve 2026-12-22T12:41:51Z. Khong doi spec_hash, write_set hay dieu cam.'
+lease_expires_at_utc: '2026-12-22T12:41:51Z'
 max_lease_hours: 24
 max_run_minutes: 90
 packet_attempt: 1

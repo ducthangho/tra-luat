@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1832",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f9c866ff650c3fd7c2c43f94d94d8841737b0a7a3dfe16665f4860c451591e10",
+  "luc": "2026-12-22T11:49:48Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1832-dac-ta-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "lich-dong-ho-tiem-khong-khop-chu-ky-loi-muc-tieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "danh-muc-dot-bien-thieu-cap-nhat-mau-so-ghim-va-tien-to-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "lich-dong-ho-tiem-khong-khop-chu-ky-loi-muc-tieu",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "danh-muc-dot-bien-thieu-cap-nhat-mau-so-ghim-va-tien-to-chot",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

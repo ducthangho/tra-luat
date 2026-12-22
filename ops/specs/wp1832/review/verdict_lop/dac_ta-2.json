@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1832",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "84759ee3b0781a91b80db3d27bab48f11422509409105539644e8e631477fb65",
+  "luc": "2026-12-22T12:06:36Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1832-dac-ta-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lich-dong-ho-tiem-khong-khop-chu-ky-loi-muc-tieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "danh-muc-dot-bien-thieu-cap-nhat-mau-so-ghim-va-tien-to-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1832-r2.md muc 3.1(a)-(c): chot() p.poll() is not None tuc thoi + vong cho <=1.0s ProcessLookupError + finally _giet_ca_cay & dong pipe; 10/10 QUA 0.83s, dot bien bi bat 0.213s"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "lich-dong-ho-tiem-khong-khop-chu-ky-loi-muc-tieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1832-r2.md muc 3.3: truyen deadline=110.0 co dinh va tach 2 lich bay_gio (2 nhip -> tai doc cat-file, 3 nhip -> tai cho pipe khop job 157566908151)"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "danh-muc-dot-bien-thieu-cap-nhat-mau-so-ghim-va-tien-to-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1832-r2.md muc 3.4 & 4 N2: neo duy nhat dong 1997 count==1, ghim dau tien to chot(), nang mau so t139 105->106 va 102->103 GIET"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1832",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "5811274444babdeee814bb91dde23e27e518b117",
+  "luc": "2026-12-22T13:18:47Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "KHONG_DO_DUOC"
+  },
+  "nguon": "ops/reviews/wp1832-ma-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1-wp1832-r2-g1",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [
+        "F1-wp1832-r2-g1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

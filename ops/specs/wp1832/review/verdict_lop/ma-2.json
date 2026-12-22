@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1832",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "c7ea02751778f9d2610bf5b15e7b9c1e6d5a92b1",
+  "luc": "2026-12-22T13:45:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "KHONG_DO_DUOC"
+  },
+  "nguon": "ops/reviews/wp1832-ma-review-2-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1-wp1832-r2-g1",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [
+        "F1-wp1832-r2-g1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1-wp1832-r2-g1",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã bịt đua fork 3.5ms và kiểm pgid==pid!=getpgid(0) trên Linux có /proc, nhưng _con_truc_tiep_posix gọi subprocess.run bên trong mock.patch.object(mod.subprocess, 'Popen', _ghi_popen) gây RecursionError trên POSIX không có /proc, và da_spawn.append đặt sau vòng dò cháu làm rò cây tiến trình nếu xảy ra ngoại lệ sau popen_that."
+    }
+  ]
+}

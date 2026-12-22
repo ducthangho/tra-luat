@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1737",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "19c2c17650636028a48bea2dba85e82f37aae20ddb6ed34fcc8b0a539c27eba1",
+  "luc": "2026-12-21T14:00:00Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/wp1737-spec-r3/review-claude-r3.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

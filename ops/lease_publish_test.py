@@ -6464,21 +6464,39 @@ _DAU_S8_CHUA_CHET = "S8 tiến trình cat-file im lặng chưa chết sau khi do
 
 def _tao_git_im_lang(s: Path) -> Path:
     if os.name == "nt":
-        im = s / "git-im-lang.cmd"
-        im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
+        im = s / "git-im-lang.cmd"; im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
     else:
-        im = s / "git-im-lang.sh"
-        im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+        im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
     return im
+
+
+def _con_truc_tiep_posix(pid: int) -> list[int]:
+    import contextlib
+    p_proc = Path(f"/proc/{pid}/task/{pid}/children")
+    if p_proc.is_file():
+        with contextlib.suppress(OSError, ValueError):
+            return [int(x) for x in p_proc.read_text(encoding="ascii").split() if x.isdigit()]
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        r = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, timeout=5)
+        if r.returncode == 0:
+            return [int(c[0]) for d in r.stdout.decode("ascii", "replace").splitlines()
+                    if len(c := d.split()) == 2 and c[0].isdigit() and c[1].isdigit() and int(c[1]) == pid]
+    return []
 
 
 def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit") -> tuple[int, str, float]:
     import contextlib, time
     from unittest import mock
-    popen_that, da_spawn = mod.subprocess.Popen, []
+    popen_that, da_spawn, co_posix = mod.subprocess.Popen, [], hasattr(os, "killpg") and hasattr(os, "getpgid")
 
     def _ghi_popen(*a, **k):
-        con = popen_that(*a, **k); da_spawn.append(con); return con
+        con = popen_that(*a, **k); pg, chau = None, []
+        if co_posix:
+            with contextlib.suppress(OSError): pg = os.getpgid(con.pid)
+            han_chau = time.monotonic() + 1.0
+            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid)) and time.monotonic() < han_chau:
+                time.sleep(0.002)
+        da_spawn.append((con, pg, chau)); return con
 
     try:
         t0 = time.monotonic()
@@ -6486,40 +6504,37 @@ def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit") -> tuple[int, str,
             rc, td = _ma_chan(mod, kho.doc, oid, loai)
         troi = time.monotonic() - t0
         chot(len(da_spawn) == 1, f"S8 phải spawn đúng 1 cat-file im lặng, được {len(da_spawn)}: rc={rc} td={td}")
-        chot(da_spawn[0].poll() is not None, f"{_DAU_S8_CHUA_CHET}: pid={da_spawn[0].pid} rc={rc} td={td}")
-        if hasattr(os, "killpg"):
+        con0, pg0, chau0 = da_spawn[0]
+        chot(con0.poll() is not None, f"{_DAU_S8_CHUA_CHET}: pid={con0.pid} rc={rc} td={td}")
+        if co_posix:
+            chot(pg0 == con0.pid and pg0 != os.getpgid(0), f"S8 cat-file không mở nhóm riêng: pid={con0.pid} pgid={pg0}")
+            chot(bool(chau0), f"S8 launcher im lặng chưa kịp sinh tiến trình cháu để đo nhóm: pid={con0.pid}")
             han_nhom, nhom_chet = time.monotonic() + 1.0, False
             while True:
-                try:
-                    os.killpg(da_spawn[0].pid, 0)
-                except ProcessLookupError:
-                    nhom_chet = True; break
-                if time.monotonic() >= han_nhom:
-                    break
+                try: os.killpg(con0.pid, 0)
+                except ProcessLookupError: nhom_chet = True; break
+                if time.monotonic() >= han_nhom: break
                 time.sleep(0.005)
-            chot(nhom_chet, f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={da_spawn[0].pid}")
+            chot(nhom_chet, f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={con0.pid}")
         return rc, td, troi
     finally:
-        for con in da_spawn:
-            co_pg = hasattr(os, "killpg") and hasattr(os, "getpgid") and con.pid != os.getpgid(0)
-            con_nhom = False
-            if co_pg:
-                with contextlib.suppress(OSError):
-                    os.killpg(con.pid, 0); con_nhom = True
-            if con.poll() is None or con_nhom:
-                _giet_ca_cay(con)
-            if co_pg:
-                with contextlib.suppress(OSError):
-                    os.killpg(con.pid, 9)
+        cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)()} | ({os.getpgid(0)} if co_posix else set())
+        for con, pg, chau in da_spawn:
+            nhom_rieng, con_nhom = co_posix and pg == con.pid and con.pid not in cam, False
+            if nhom_rieng:
+                with contextlib.suppress(OSError): os.killpg(con.pid, 0); con_nhom = True
+            if con.poll() is None or con_nhom: _giet_ca_cay(con)
+            if nhom_rieng:
+                with contextlib.suppress(OSError): os.killpg(con.pid, 9)
+            for pid_c in (chau if co_posix else ()):
+                if pid_c not in cam:
+                    with contextlib.suppress(OSError): os.kill(pid_c, 9)
             if con.poll() is None:
-                with contextlib.suppress(OSError):
-                    con.kill()
-                with contextlib.suppress(Exception):
-                    con.wait(timeout=2)
+                with contextlib.suppress(OSError): con.kill()
+                with contextlib.suppress(Exception): con.wait(timeout=2)
             for luong in (con.stdin, con.stdout, con.stderr):
                 if luong is not None and not luong.closed:
-                    with contextlib.suppress(OSError):
-                        luong.close()
+                    with contextlib.suppress(OSError): luong.close()
 
 
 @ca
@@ -6608,10 +6623,8 @@ def t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline():
         im = _tao_git_im_lang(s)
         kho = mod.KhoObject(cay, deadline=time.monotonic() + 0.6)
         try:
-            kho.git_exe = str(im)
-            rc, td, troi = _do_doc_im_lang(mod, kho, c3, "commit")
-            chot(rc == 12 and "KHÔNG_XÁC_ĐỊNH: hết deadline reader" in td and troi < 5,
-                 f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
+            kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c3, "commit")
+            chot(rc == 12 and "KHÔNG_XÁC_ĐỊNH: hết deadline reader" in td and troi < 5, f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
             # N1: một dòng ĐỌC ĐƯỢC chứng minh ca đã TỚI phần deadline/kill. "Không ném" không
             # phải bằng chứng — ca này từng chết trước đoạn này trên Windows mà suite vẫn chỉ
             # thấy một dòng ĐỎ không nói được nó chết ở đâu. Cố ý TẤT ĐỊNH (không giờ, không
@@ -15772,27 +15785,17 @@ def t259_wp1331_W1_harness_in_duoc_duoi_codepage_cp1252():
 
 @ca
 def t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay():
-    """#1832: đồng hồ tiêm vượt `self.deadline` ngay sau spawn (`đọc cat-file` hoặc `chờ pipe`) khi `hard_stop` còn xa
-    trong tương lai vẫn phải trả rc=12 và giết sạch tiến trình con + nhóm tiến trình im lặng."""
+    """#1832: đồng hồ tiêm vượt `self.deadline` ngay sau spawn (`đọc cat-file` / `chờ pipe`) vẫn trả 12 và giết cả nhóm."""
     mod = _nap_cong()
     with San() as s:
-        cay, (_c0, _c1, c2) = _kho_do_thi(s)
-        im = _tao_git_im_lang(s)
-        for so_nhip_con_han, mau_td in (
-            (2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "),
-            (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe "),
-        ):
+        cay, (_c0, _c1, c2) = _kho_do_thi(s); im = _tao_git_im_lang(s)
+        for so_nhip_con_han, mau_td in ((2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "),
+                                        (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe ")):
             nhip = [0]
-
-            def bay_gio(han=so_nhip_con_han):
-                nhip[0] += 1; return 100.0 if nhip[0] <= han else 200.0
-
-            kho = mod.KhoObject(cay, bay_gio=bay_gio, deadline=110.0)
+            kho = mod.KhoObject(cay, bay_gio=lambda han=so_nhip_con_han: (nhip.__setitem__(0, nhip[0] + 1) or (100.0 if nhip[0] <= han else 200.0)), deadline=110.0)
             try:
-                kho.git_exe = str(im)
-                rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit")
-                chot(rc == 12 and mau_td in td and troi < 5,
-                     f"lịch {so_nhip_con_han} nhịp đợi 12 + {mau_td!r} trong <5s, được rc={rc} sau {troi:.2f}s: {td}")
+                kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit")
+                chot(rc == 12 and mau_td in td and troi < 5, f"lịch {so_nhip_con_han} nhịp đợi 12 + {mau_td!r}, được rc={rc} sau {troi:.2f}s: {td}")
             finally:
                 kho.dong()
 

@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import contextvars
 import errno
 import hashlib
 import hmac
@@ -1662,9 +1663,12 @@ def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
     return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
 
 
+_META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META_TRUST", default=None)
+
+
 def _doc_trust_claude(ws, home=None) -> dict:
-    """wp1769 A1: bộ đọc trust NỘI BỘ, CHƯA kích hoạt — chỉ kiểm thử trực tiếp gọi; probe nền vẫn quyết định.
-    Dừng ở nguyên nhân đầu tiên, không cache, không ghi; trả mapping mới thuộc chín cặp đóng."""
+    """wp1769 A1 / wp1737 T1: bộ đọc trust ngoại tuyến Claude (chín cặp đóng, dừng ở nguyên nhân đầu, không cache/ghi).
+    `check`/`run` vẫn dùng probe cũ; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
     def kd(ct, tt="KHONG_DO_DUOC"):
         return {"trang_thai": tt, "chi_tiet": ct}
     def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
@@ -1679,8 +1683,13 @@ def _doc_trust_claude(ws, home=None) -> dict:
         hop_le = False
     if not hop_le:
         return kd("workspace_invalid")
+    m_ = _META_TRUST.get()
+    if m_ is not None:
+        m_["workspace"] = str(goc)
     if "CLAUDE_CONFIG_DIR" in os.environ:
+        m_ is not None and m_.update(profile_kind="custom")
         return kd("custom_profile")
+    m_ is not None and m_.update(profile_kind="default")
     try:
         nha = Path(Path.home() if home is None else home)
         nha_ok = nha.is_absolute() and nha.is_dir()
@@ -6484,6 +6493,69 @@ def _them_chot(p):
     p.add_argument("--json", action="store_true")
 
 
+_PREFLIGHT_AGENTS = ("claude", "codex", "agy")
+_PREFLIGHT_HELP = "usage: launcher.py preflight [-h] --agent {claude,codex,agy} --workspace DUONG_DAN [--json]\ntien kiem trust ngoai tuyen (chi doc, khong spawn, khong mang)\n"
+_PREFLIGHT_LOI_NOI_BO = ("unverified", "internal_error", "inspect_launcher_evidence", MA_PROBE)
+_BANG_PREFLIGHT_CLAUDE = {("DAT", "exact_entry"): ("confirmed", "exact_entry", "check_live_permissions", MA_OK), ("DO", "explicit_false"): ("denied", "explicit_false", "respect_native_denial", MA_PROBE),
+                          **{("KHONG_DO_DUOC", ct): ("unverified", ct, act, MA_PROBE) for ct, act in (
+                              ("workspace_invalid", "choose_exact_workspace"), ("custom_profile", "inspect_supported_profile"), ("profile_mismatch", "inspect_supported_profile"),
+                              ("config_missing", "inspect_supported_profile"), ("config_unreadable", "inspect_supported_profile"), ("config_invalid", "repair_native_state"), ("entry_missing", "confirm_native_exact_workspace"))}}
+
+
+def _phan_tich_preflight(args: list[str]) -> tuple[str, object]:
+    da_thay, gt, i = set(), {}, 0
+    while i < len(args):
+        t = args[i]
+        if not isinstance(t, str):
+            return ("err", "tham so khong hop le")
+        if t in ("-h", "--help"):
+            return ("help", None)
+        if t == "--json":
+            if "json" in da_thay:
+                return ("err", "tham so bi lap")
+            da_thay.add("json"); i += 1
+        elif t in ("--agent", "--workspace") or t.startswith(("--agent=", "--workspace=")):
+            if "=" in t:
+                k, v = t[2:].split("=", 1); i += 1
+            elif i + 1 >= len(args) or not isinstance(args[i + 1], str) or args[i + 1].startswith("-"):
+                return ("help", None) if i + 1 < len(args) and args[i + 1] in ("-h", "--help") else ("err", f"thieu --{t[2:]}")
+            else:
+                k, v = t[2:], args[i + 1]; i += 2
+            if k in da_thay:
+                return ("err", "tham so bi lap")
+            da_thay.add(k); gt[k] = v
+        else:
+            return ("err", "tham so khong hop le")
+    if "agent" not in gt or "workspace" not in gt:
+        return ("err", "thieu --agent" if "agent" not in gt else "thieu --workspace")
+    return (("err", "--agent chi nhan claude, codex hoac agy") if gt["agent"] not in _PREFLIGHT_AGENTS else
+            ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else ("ok", (gt["agent"], gt["workspace"], "json" in da_thay)))
+
+
+def _chay_preflight_claude(ws: str) -> tuple[dict, tuple[str, str, str, int]]:
+    meta, kq = {"workspace": None, "profile_kind": "unknown"}, None; tok = _META_TRUST.set(meta)
+    try:
+        with contextlib.suppress(Exception):
+            kq = _doc_trust_claude(ws)
+    finally:
+        _META_TRUST.reset(tok)
+    meta["workspace"], meta["profile_kind"] = (meta["workspace"] if type(meta.get("workspace")) is str else None), (meta["profile_kind"] if meta.get("profile_kind") in ("unknown", "custom", "default") else "unknown")
+    cap = (kq["trang_thai"], kq["chi_tiet"]) if type(kq) is dict and set(kq) == {"trang_thai", "chi_tiet"} and all(type(v) is str for v in kq.values()) else None
+    ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)
+    hop = (meta["workspace"] is None and meta["profile_kind"] == "unknown") if ax[1] == "workspace_invalid" else (True if ax[1] == "internal_error" else (type(meta["workspace"]) is str and meta["profile_kind"] == ("custom" if ax[1] == "custom_profile" else "default")))
+    return meta, (ax if hop else _PREFLIGHT_LOI_NOI_BO)
+
+
+def _thuc_thi_preflight(agent: str, ws: str, la_json: bool) -> int:
+    meta, (st, rs, act, ma) = (({"workspace": None, "profile_kind": "unknown"}, ("unsupported", "provider_not_supported", "unsupported_provider", MA_PROBE))
+                               if agent != "claude" else _chay_preflight_claude(ws))
+    ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]
+    du = {"schema_version": 1, "agent": agent, "workspace": ws_ra, "profile_kind": loai_pf, "trust": {"status": st, "reason": rs}, "authentication": {"status": "not_checked"}, "runtime_permissions": {"status": "not_checked"}, "next_action": act}
+    esc = "null" if ws_ra is None else "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in ws_ra)
+    sys.stdout.write((json.dumps(du, ensure_ascii=True) + "\n") if la_json else f"schema_version: 1\nagent: {agent}\nworkspace: {esc}\nprofile_kind: {loai_pf}\ntrust: {st}/{rs}\nauthentication: not_checked\nruntime_permissions: not_checked\nnext_action: {act}\n")
+    return ma
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="launcher.py", description=__doc__.split("\n")[0],
@@ -6497,6 +6569,10 @@ def build_parser():
     c = sub.add_parser("check", help="chi chay cac chot, khong goi gi")
     _them_chot(c)
     c.set_defaults(fn=lenh_check)
+
+    pf = sub.add_parser("preflight", help="tien kiem trust ngoai tuyen (chi doc)")
+    pf.add_argument("--agent", required=True, choices=_PREFLIGHT_AGENTS); pf.add_argument("--workspace", required=True); pf.add_argument("--json", action="store_true")
+    pf.set_defaults(fn=lambda a: (_ for _ in ()).throw(Chan(MA_THAM_SO, "preflight: --workspace khong duoc rong")) if a.workspace == "" else _thuc_thi_preflight(a.agent, a.workspace, bool(a.json)))
 
     r = sub.add_parser("run", help="chay cac chot roi goi lenh dat sau --")
     _them_chot(r)
@@ -6567,8 +6643,28 @@ def _cung_hoa_dau_ra() -> None:
             pass  # luồng bị thay bằng thứ không reconfigure được: thà chạy tiếp
 
 
+def _chay_cli_preflight(args: list[str]) -> int:
+    loai, du = _phan_tich_preflight(args)
+    if loai == "err":
+        with contextlib.suppress(BrokenPipeError, OSError):
+            print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)
+        return MA_THAM_SO
+    try:
+        sys.stdout.write(_PREFLIGHT_HELP) if loai == "help" else None
+        ma = MA_OK if loai == "help" else _thuc_thi_preflight(*du)
+        sys.stdout.flush()
+        return ma
+    except (BrokenPipeError, OSError):
+        with contextlib.suppress(OSError):
+            fd = os.open(os.devnull, os.O_WRONLY); os.dup2(fd, 1); os.close(fd)
+        return 141
+
+
 def main(argv=None) -> int:
     _cung_hoa_dau_ra()
+    ds_argv = sys.argv[1:] if argv is None else list(argv)
+    if ds_argv and ds_argv[0] == "preflight":
+        return _chay_cli_preflight(ds_argv[1:])
     a = build_parser().parse_args(argv)
     if getattr(a, "lenh", None) and a.lenh and a.lenh[0] == "--":
         a.lenh = a.lenh[1:]

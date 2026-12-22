@@ -9679,7 +9679,9 @@ def r1757_cach_ly():
     with _R1757San() as fx:
         repo, wt, claude, agy, rr, dau = tao_repo(fx.d), tao_worktree(fx.d), tao_claude_gia(fx.d), _bin_python_gia(fx.d / ("agy.exe" if LA_WINDOWS else "agy")), fx.d / "runs", fx.d / "bay-da-no"
         dat = lambda v: fx.dat({str(p.resolve()): _r1757_tr(v) for p in (repo, wt)})   # noqa: E731
-        nguon = Path(dang).read_text(encoding="utf-8"); dong = nguon.splitlines(keepends=True); fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 1)
+        nguon = Path(dang).read_text(encoding="utf-8"); dong = nguon.splitlines(keepends=True)
+        goi_doc = {n.name for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and any(isinstance(x, ast.Name) and x.id == "_doc_trust_claude" for x in ast.walk(n))}
+        fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 2 or goi_doc != {"_chay_preflight_claude"})
         nut = [n for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and n.name == "_doc_trust_claude"]; bang(len(nut) == 1, "r1757: bo doc phai la MOT ham cap module")
         a, b = nut[0].lineno - 1, nut[0].end_lineno; nen, bay = fx.d / "launcher_nen.py", fx.d / "launcher_bay.py"
         nen.write_text("".join(dong[:a] + dong[b + 2:]), encoding="utf-8"); LAUNCHER.with_name("codex_cred.py").is_file() and shutil.copy2(LAUNCHER.with_name("codex_cred.py"), fx.d)
@@ -9806,6 +9808,109 @@ R1757_DOT_BIEN = [("r1757_" + k, (c, mm), ["r1757_" + dich], *([("posix", "C11 c
         '(goc / ".git" / "hooks" / "pre-commit").read_bytes()', '(goc / ".mcp.json").read_bytes()'), 1)],
     ("K9_6", _R1757_IO, '    except OSError as e:\n        return kd(f"config_unreadable {e}")', "noi_dung"),
     ("AC1", '        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))', '        return _doc_trust_claude(ws, home)', "cach_ly"))]
+
+
+def _r1737_json(s, nhan="preflight"):
+    bang(s.endswith("\n") and s.count("\n") == 1, f"{nhan}: json phai dung 1 dong + newline: {s!r}")
+    try: d = json.loads(s)   # noqa: E701
+    except ValueError as e: bang(False, f"{nhan}: json hong: {e}")   # noqa: E701
+    bang(type(d) is dict and list(d) == ["schema_version", "agent", "workspace", "profile_kind", "trust", "authentication", "runtime_permissions", "next_action"] and d["schema_version"] == 1 and d["authentication"] == {"status": "not_checked"} and d["runtime_permissions"] == {"status": "not_checked"}, f"{nhan}: schema sai: {d!r}")
+    return d
+
+
+@ca
+def r1737_t1_1_cli_va_bo_doc():
+    """wp1737 R3 §5 T1.1: CLI + đối chứng A, đúng 1 lần đọc tệp khi tới bước đọc, veto sớm F=0, symlink đổi đích giữa chừng vẫn xuất đúng workspace đã quan sát."""
+    m, tr = _tai_launcher_thu(), _r1757_tr
+    with _R1757San() as fx:
+        T, d, lk, sw, d2, tep, vang = fx.T, fx.d, fx.d / "lk", fx.d / "sw", fx.d / "d2", fx.d / "tep", fx.d / "vang"
+        d2.mkdir(); tep.write_text("x", encoding="utf-8"); fx.lk(fx.W, lk, fx.LK[0]); fx.lk(fx.W, sw, fx.LK[0])
+        env_u = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"} | {"HOME": str(fx.U), "USERPROFILE": str(fx.U)}
+        trung = b'{"projects": {' + json.dumps(T).encode() + b': {"hasTrustDialogAccepted": true}, ' + json.dumps(T).encode() + b': {"hasTrustDialogAccepted": true}}}'
+        for nd, ws, ex, st, rs, act, rc, pf, w_ra in (
+                ({T: tr(True)}, str(lk), {}, "confirmed", "exact_entry", "check_live_permissions", 0, "default", T), ({T: tr(True)}, fx.W.name, {}, "confirmed", "exact_entry", "check_live_permissions", 0, "default", T),
+                ({T: tr(False)}, T, {}, "denied", "explicit_false", "respect_native_denial", 15, "default", T), ({T.swapcase(): tr(True)}, T, {}, "unverified", "entry_missing", "confirm_native_exact_workspace", 15, "default", T),
+                ({T: tr(True)}, T, {"CLAUDE_CONFIG_DIR": ""}, "unverified", "custom_profile", "inspect_supported_profile", 15, "custom", T), ({T: tr(True)}, T, {"CLAUDE_CONFIG_DIR": str(d2)}, "unverified", "custom_profile", "inspect_supported_profile", 15, "custom", T),
+                (None, T, {}, "unverified", "config_missing", "inspect_supported_profile", 15, "default", T), (trung, T, {}, "unverified", "config_invalid", "repair_native_state", 15, "default", T),
+                ({T: tr(True)}, str(vang), {}, "unverified", "workspace_invalid", "choose_exact_workspace", 15, "unknown", None), ({T: tr(True)}, str(tep), {}, "unverified", "workspace_invalid", "choose_exact_workspace", 15, "unknown", None)):
+            shutil.rmtree(fx.F, ignore_errors=True) if fx.F.is_dir() else fx.F.unlink(missing_ok=True); nd is not None and fx.dat(nd)
+            rj, rt = chay("preflight", "--agent", "claude", "--workspace", ws, "--json", cwd=d, env=env_u | ex), chay("preflight", "--agent", "claude", "--workspace", ws, cwd=d, env=env_u | ex)
+            j = _r1737_json(rj.stdout, rs)
+            bang(rj.returncode == rt.returncode == rc and rj.stderr == rt.stderr == "" and (j["agent"], j["workspace"], j["profile_kind"], j["trust"], j["next_action"]) == ("claude", w_ra, pf, {"status": st, "reason": rs}, act) and f"trust: {st}/{rs}\n" in rt.stdout and f"next_action: {act}\n" in rt.stdout, f"T1.1 lech {rs}: {rj.returncode}/{rt.returncode} {j!r}")
+        fx.F.unlink(missing_ok=True); fx.F.mkdir(); ru = chay("preflight", "--agent", "claude", "--workspace", T, "--json", env=env_u); shutil.rmtree(fx.F); fx.dat({T: tr(True)})
+        bang(ru.returncode == 15 and _r1737_json(ru.stdout)["trust"] == {"status": "unverified", "reason": "config_unreadable"}, f"T1.1 unreadable: {ru.stdout!r}")
+        for ws, kw, rs, H, F in ((str(vang), {}, "workspace_invalid", 0, 0), (fx.W, {"env": {"CLAUDE_CONFIG_DIR": ""}}, "custom_profile", 0, 0), (fx.W, {"nha": Path("rel")}, "profile_mismatch", 1, 0), (fx.W, {"he": "Windows"}, "exact_entry", 1, 1)):
+            fx.dat({T.replace("/", "\\"): tr(True)} if rs == "exact_entry" else {T: tr(True)})
+            kq, q = _r1757_doc(m, ws, fx, **kw, goi=lambda w=ws: m.main(["preflight", "--agent", "claude", "--workspace", str(w), "--json"]))
+            bang((kq, q["H"], q["F"], q["sk"]) == (0 if rs == "exact_entry" else 15, H, F, []) and _r1737_json(q["ra"])["trust"]["reason"] == rs, f"T1.1 dem {rs}: {kq} {q}")
+        fx.dat({T: tr(True), str(d2.resolve()): tr(False)}); mo_goc = io.open
+        def doi_lk(tep_mo, *a, **k):
+            shutil.rmtree(sw) if LA_WINDOWS and not sw.is_symlink() else sw.unlink(); fx.lk(d2, sw, fx.LK[0]); return mo_goc(tep_mo, *a, **k)
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.object(__import__("builtins"), "open", doi_lk), contextlib.redirect_stdout(ra := io.StringIO()):
+            ma = m.main(["preflight", "--agent", "claude", "--workspace", str(sw), "--json"])
+        j = _r1737_json(ra.getvalue(), "symlink-swap"); bang(ma == 0 and j["workspace"] == T and j["trust"] == {"status": "confirmed", "reason": "exact_entry"}, f"T1.1 TOCTOU: {j!r}")
+
+
+@ca
+def r1737_t1_2_bang_anh_xa_va_loc():
+    """wp1737 R3 §5 T1.2: tập đóng 11 hàng, thiếu key, DAT sai lý do, lỗi nội bộ giữ phần đã chứng minh, cú pháp rc=2 không echo sentinel, escape ký tự điều khiển."""
+    m, S = _tai_launcher_thu(), "SENTINEL-R1737-BI-MAT"
+    with _R1757San() as fx:
+        fx.dat({fx.T: _r1757_tr(True), "khac": S})
+        for ag in ("codex", "agy"):
+            kq, q = _r1757_doc(m, fx.d / "khong-co", fx, goi=lambda a=ag: m.main(["preflight", "--agent", a, "--workspace", str(fx.d / "khong-co"), "--json"]))
+            rj, rt = chay("preflight", "--agent", ag, "--workspace", str(fx.d / "khong-co"), "--json"), chay("preflight", "--agent", ag, "--workspace", str(fx.d / "khong-co"))
+            j = _r1737_json(rj.stdout, ag)
+            bang(kq == rj.returncode == rt.returncode == 15 and (q["H"], q["F"], q["rs"], q["sk"]) == (0, 0, [], []) and rj.stderr == rt.stderr == "" and (j["workspace"], j["profile_kind"], j["trust"], j["next_action"]) == (None, "unknown", {"status": "unsupported", "reason": "provider_not_supported"}, "unsupported_provider"), f"T1.2 {ag}: {j!r} {q}")
+        for gia, co_m in (({"trang_thai": "DAT", "chi_tiet": "Claude trust=true"}, True), ({"trang_thai": "DAT"}, True), ({"chi_tiet": "exact_entry"}, False), (None, False), (KeyError(S), False)):
+            def gia_doc(_ws, g=gia, cm=co_m):
+                cm and m._META_TRUST.get().update(workspace=fx.T, profile_kind="default"); return (_ for _ in ()).throw(g) if isinstance(g, Exception) else g
+            with mock.patch.object(m, "_doc_trust_claude", side_effect=gia_doc), contextlib.redirect_stdout(ra := io.StringIO()):
+                ma = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])
+            j = _r1737_json(ra.getvalue(), "ngoai-bang")
+            bang(ma == 15 and (j["workspace"], j["profile_kind"], j["trust"], j["next_action"]) == ((fx.T, "default") if co_m else (None, "unknown")) + ({"status": "unverified", "reason": "internal_error"}, "inspect_launcher_evidence") and S not in ra.getvalue(), f"T1.2 ngoai bang: {j!r}")
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.object(m.json, "loads", side_effect=KeyError(S)), contextlib.redirect_stdout(ra := io.StringIO()):
+            ma = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])
+        j = _r1737_json(ra.getvalue(), "loi-giua-chung"); bang(ma == 15 and (j["workspace"], j["profile_kind"], j["trust"]["reason"]) == (fx.T, "default", "internal_error") and S not in ra.getvalue(), f"T1.2 metadata mot phan: {j!r}")
+        rh = chay("preflight", "--help"); bang(rh.returncode == 0 and "preflight" in rh.stdout and rh.stderr == "", f"T1.2 help: {rh}")
+        for bad in (("--agent", "claude", "--workspace", ""), ("--agent", "codex", "--workspace", ""), ("--agent", "agy", "--workspace", ""), ("--agent", "claude", "--agent", "codex", "--workspace", fx.T),
+                    ("--agent", "claude", "--workspace", fx.T, "--workspace", fx.T), ("--agent", "claude", "--workspace", fx.T, "--json", "--json"), ("--agent", S, "--workspace", fx.T),
+                    ("--agent", "claude", "--workspace", fx.T, "--la", S), ("--agent", "claude", "--workspace", fx.T, S), ("--workspace", fx.T), ("--agent", "claude")):
+            r = chay("preflight", *bad); bang(r.returncode == 2 and r.stdout == "" and r.stderr != "" and S not in r.stdout + r.stderr, f"T1.2 cu phap {bad}: rc={r.returncode} err={r.stderr!r}")
+        with mock.patch.object(m, "_chay_preflight_claude", return_value=({"workspace": fx.T + "\x1b[31m\x07\n", "profile_kind": "default"}, ("confirmed", "exact_entry", "check_live_permissions", 0))):
+            with contextlib.redirect_stdout(rj := io.StringIO()): mj = m._thuc_thi_preflight("claude", "x", True)   # noqa: E701
+            with contextlib.redirect_stdout(rt := io.StringIO()): mt = m._thuc_thi_preflight("claude", "x", False)   # noqa: E701
+        bang(mj == mt == 0 and _r1737_json(rj.getvalue())["workspace"].endswith("\x1b[31m\x07\n") and "\\u001b[31m\\u0007\\u000a" in rt.getvalue() and all(c == "\n" or c.isprintable() for c in rt.getvalue()) and len(rt.getvalue().splitlines()) == 8, f"T1.2 escape: {rt.getvalue()!r}")
+
+
+@ca
+def r1737_t1_3_chi_doc_va_khong_cache():
+    """wp1737 R3 §5 T1.3: fixture filesystem cục bộ không ghi/tạo (kể cả ghi rồi hoàn nguyên), không spawn, không socket, không sửa env, không cache giữa hai lượt."""
+    m, tr = _tai_launcher_thu(), _r1757_tr
+    with _R1757San() as fx:
+        bang(fx.d.is_dir() and not str(fx.d).startswith("\\\\") and os.stat(fx.d).st_dev is not None, "T1.3: fixture phai o filesystem cuc bo")
+        fx.dat({fx.T: tr(True)}); truoc = fx.anh()
+        for argv in (["preflight", "--agent", "claude", "--workspace", fx.T, "--json"], ["preflight", "--agent", "claude", "--workspace", fx.T], ["preflight", "--agent", "codex", "--workspace", fx.T, "--json"], ["preflight", "--help"], ["preflight", "--agent", "sai", "--workspace", fx.T]):
+            kq, q = _r1757_doc(m, fx.W, fx, goi=lambda a=argv: m.main(a)); bang(kq in (0, 2, 15) and q["sk"] == [] and fx.anh() == truoc, f"T1.3 hook {argv}: kq={kq} sk={q['sk']}")
+        env_u = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"} | {"HOME": str(fx.U), "USERPROFILE": str(fx.U), "CODEX_AUTH_JSON": "INERT-GIU"}
+        r1 = chay("preflight", "--agent", "claude", "--workspace", fx.T, "--json", env=env_u); fx.dat({fx.T: tr(False)}); r2 = chay("preflight", "--agent", "claude", "--workspace", fx.T, "--json", env=env_u)
+        bang(r1.returncode == 0 and r2.returncode == 15 and _r1737_json(r2.stdout)["trust"]["reason"] == "explicit_false", "T1.3 cache CLI")
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.dict(os.environ, {"CODEX_AUTH_JSON": "INERT-GIU"}, clear=False):
+            os.environ.pop("CLAUDE_CONFIG_DIR", None); fx.dat({fx.T: tr(True)})
+            with contextlib.redirect_stdout(a1 := io.StringIO()): m1 = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])   # noqa: E701
+            os.environ["CLAUDE_CONFIG_DIR"] = ""
+            with contextlib.redirect_stdout(a2 := io.StringIO()): m2 = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])   # noqa: E701
+            bang(m1 == 0 and m2 == 15 and _r1737_json(a1.getvalue())["trust"]["status"] == "confirmed" and _r1737_json(a2.getvalue())["trust"]["reason"] == "custom_profile" and os.environ.get("CODEX_AUTH_JSON") == "INERT-GIU", "T1.3 cache/env")
+
+
+R1737_DOT_BIEN = [
+    ("r1737_echo_argv", ('print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)', 'print(f"CHAN [{MA_THAM_SO}]: preflight: {du} {args!r}", file=sys.stderr)'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_ws_rong_sau_provider", ('            ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else', '            ("ok", (gt["agent"], "", "json" in da_thay)) if gt["workspace"] == "" and gt["agent"] != "claude" else ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_bo_chot_lap", ('            if k in da_thay:\n                return ("err", "tham so bi lap")', '            if False:\n                return ("err", "tham so bi lap")'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_phan_giai_lai_ws", ('ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]', 'ws_ra, loai_pf = (str(Path(ws).resolve()) if meta["workspace"] else None), meta["profile_kind"]'), ["r1737_t1_1_cli_va_bo_doc"]),
+    ("r1737_dat_sai_ly_do", ('ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)', 'ax = _BANG_PREFLIGHT_CLAUDE.get(("DAT", "exact_entry") if cap and cap[0] == "DAT" else cap, _PREFLIGHT_LOI_NOI_BO)'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_khong_escape_ws", (r'c if c.isprintable() else f"\\u{ord(c):04x}"', 'c'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_codex_do_ws", ('if agent != "claude" else _chay_preflight_claude(ws))', 'if agent != "claude" and [Path(ws).resolve()] else _chay_preflight_claude(ws))'), ["r1737_t1_2_bang_anh_xa_va_loc"])]
 
 
 @ca
@@ -19310,6 +19415,7 @@ DOT_BIEN = [
       '    except OSError:\n        co_tep = None'),
      ['r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban']),
     *R1757_DOT_BIEN,   # wp1769 §5: 30 đơn vị trên launcher.py; K9.7 nằm ở DOT_BIEN_HARNESS
+    *R1737_DOT_BIEN,   # wp1737 R3 §5: 7 đơn vị trên preflight CLI của launcher.py
 ]
 
 

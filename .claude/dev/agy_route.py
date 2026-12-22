@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""agy hai chế độ: subscription (đăng nhập Google) trước, API key (GEMINI_API_KEY) sau — packet #1802, spec r8.
+"""agy chỉ chạy đường subscription (đăng nhập Google) — #1808 (Đơn vị 1b, B4).
 
-  order [sub,api|api,sub|sub|api] [--reset] [--json]   thứ tự ở tệp RIÊNG ~/.tra_luat_agy.json (TL_AGY_ORDER_FILE)
-  exec [--thu-tu …] -- <đối số agy …>                   chạy agy theo thứ tự hiệu lực
+  order [sub] [--reset] [--json]               thứ tự ở tệp RIÊNG ~/.tra_luat_agy.json (TL_AGY_ORDER_FILE)
+  exec [--thu-tu sub] -- <đối số agy …>        chạy agy qua đường sub
 
-Thứ tự (D1): --thu-tu > tệp > TL_AGY_ORDER > `sub,api`; tệp hỏng ⇒ rc 2. Chỉ chuyển đường TRƯỚC khi chạy (D2, D3):
-`agy models` rc≠0 (gọi TRƯỚC `/usage` vì `/usage` treo chờ OAuth khi chưa đăng nhập), hoặc `/usage` cho thấy bucket
-≤ TL_AGY_SUB_SAN; `/usage` hỏng ⇒ vẫn `sub`. Lượt đã chạy mà rc≠0 ⇒ rc 4, không chuyển đường (không đoán từ chữ).
-Khoá (D6): gỡ GEMINI_API_KEY/GOOGLE_API_KEY/TL_GEMINI_API_KEY; `api` đặt đúng một GEMINI_API_KEY từ TL_GEMINI_API_KEY,
-không có thì qua `tl agent-creds-exec --gemini`. Không in giá trị. Hướng dẫn đầy đủ: docs/GOI_AGENT_DA_NEN.md.
-Mã thoát: 0 xong · 2 cú pháp/cấu hình · 3 không đường nào dùng được · 4 agy đã chạy mà rc≠0 · 127 không thấy agy.
+Thứ tự: --thu-tu > tệp > TL_AGY_ORDER > `sub`; chỉ nhận `sub` (`api`, rỗng hay hỏng ⇒ `LoiCauHinh` / rc 2).
+Kiểm `agy models` TRƯỚC `/usage` (vì `/usage` treo chờ OAuth khi chưa đăng nhập); `models` rc≠0 hoặc bucket
+≤ TL_AGY_SUB_SAN ⇒ dừng trước khi chạy với rc 3 (không chuyển sang API). `/usage` hỏng ⇒ vẫn `sub`.
+Lượt đã chạy mà rc≠0 ⇒ rc 4, không chuyển đường, không nhắc chạy lại bằng API key.
+Khoá: luôn gỡ GEMINI_API_KEY/GOOGLE_API_KEY/TL_GEMINI_API_KEY khỏi env con. Hướng dẫn: docs/GOI_AGENT_DA_NEN.md.
+Mã thoát: 0 xong · 2 cú pháp/cấu hình · 3 sub không dùng được trước khi chạy · 4 agy đã chạy mà rc≠0 · 127 không thấy agy.
 """
 import argparse
 import json
@@ -24,8 +24,8 @@ for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="backslashreplace")
 
-DUONG_HOP_LE = ("sub", "api")
-MAC_DINH = ("sub", "api")
+DUONG_HOP_LE = ("sub",)
+MAC_DINH = ("sub",)
 BIEN_THU_TU = "TL_AGY_ORDER"
 BIEN_TEP = "TL_AGY_ORDER_FILE"
 BIEN_SAN = "TL_AGY_SUB_SAN"
@@ -35,7 +35,6 @@ BIEN_TL_CMD = "TL_AGY_ROUTE_TL"    # JSON list lệnh `tl` (mặc định: [pyth
 KHOA_GO = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
 NHOM_MAC_DINH = "Gemini Models"
 MODELS_TIMEOUT = 120
-SETTINGS_API = '{"modelProvider":"gemini"}'
 GOC_KHO = Path(__file__).resolve().parents[2]
 
 
@@ -47,7 +46,7 @@ def doc_thu_tu(gia_tri):
     tho = (gia_tri or "").replace(" ", "")
     ds = tuple(x for x in tho.split(",") if x)
     if not ds or any(x not in DUONG_HOP_LE for x in ds) or len(set(ds)) != len(ds):
-        raise LoiCauHinh(f"thu tu agy khong hop le: {gia_tri!r} (chi nhan sub,api — khong trung)")
+        raise LoiCauHinh(f"thu tu agy khong hop le: {gia_tri!r} (chi nhan sub)")
     return ds
 
 
@@ -77,7 +76,7 @@ def thu_tu_hieu_luc(cli, env):
         if not isinstance(d["thu_tu"], str):
             raise LoiCauHinh(f"tep {tep_thu_tu(env)}: khoa 'thu_tu' phai la chuoi")
         return doc_thu_tu(d["thu_tu"]), f"tep {tep_thu_tu(env)}"
-    if (env.get(BIEN_THU_TU) or "").strip():
+    if BIEN_THU_TU in env:
         return doc_thu_tu(env[BIEN_THU_TU]), f"bien {BIEN_THU_TU}"
     return MAC_DINH, "mac dinh"
 
@@ -129,12 +128,11 @@ def xoa_thu_tu(env):
     return False
 
 
-def dung_env(goc, duong):
-    """D6: gỡ cả ba biến khoá; `api` đặt lại đúng MỘT biến GEMINI_API_KEY từ TL_GEMINI_API_KEY của cha."""
-    env = {k: v for k, v in goc.items() if k.upper() not in KHOA_GO}   # Windows: tên biến không phân biệt hoa thường
-    if duong == "api" and (goc.get("TL_GEMINI_API_KEY") or "").strip():
-        env["GEMINI_API_KEY"] = goc["TL_GEMINI_API_KEY"]
-    return env
+def dung_env(goc, duong="sub"):
+    """Gỡ cả ba biến khoá (không phân biệt hoa thường); chỉ chấp nhận đường `sub`."""
+    if duong != "sub":
+        raise LoiCauHinh(f"duong agy khong hop le: {duong!r} (chi nhan sub)")
+    return {k: v for k, v in goc.items() if k.upper() not in KHOA_GO}   # Windows: tên biến không phân biệt hoa thường
 
 
 def _giet_cay(proc):
@@ -252,42 +250,28 @@ def lenh_exec(cli_thu_tu, doi_so, env_cha):
         print("agy_route: khong tim thay agy (PATH hoac TL_AGY_BIN)", file=sys.stderr)
         return 127
     model = _model_trong_doi_so(doi_so)
-    for duong in thu_tu:
-        if duong == "sub":
-            try:
-                k = kiem_sub(agy, env_cha, model)
-            except LoiCauHinh as e:
-                print(f"agy_route: {e}", file=sys.stderr)
-                return 2
-            if not k["dung"]:
-                print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)
-                continue
-            lenh, env, nhom, han_muc = [agy, *doi_so], dung_env(env_cha, "sub"), k["nhom"], k["han_muc"]
-        else:
-            env = dung_env(env_cha, "api")
-            lenh = [agy, "--settings", SETTINGS_API, *doi_so]
-            if "GEMINI_API_KEY" not in env:
-                try:
-                    lenh = [*_lenh_tl(env_cha), "agent-creds-exec", "--gemini", "--", *lenh]
-                except (LoiCauHinh, ValueError) as e:
-                    print(f"agy_route: {e}", file=sys.stderr)
-                    return 2
-            nhom, han_muc = "-", "-"
-        print(f"agy_route: duong={duong} nhom={nhom} han_muc={han_muc} nguon_thu_tu={nguon}", file=sys.stderr)
-        sys.stderr.flush()
-        try:
-            rc = subprocess.run(lenh, env=env).returncode
-        except OSError as e:
-            print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)
-            return 4
-        if rc == 0:
-            return 0
-        print(f"agy_route: luot {duong} da chay va rc={rc} — KHONG chuyen duong. Chay lai bang API key: "
-              f"python .claude/dev/agy_route.py exec --thu-tu api -- …", file=sys.stderr)
+    try:
+        k = kiem_sub(agy, env_cha, model)
+    except LoiCauHinh as e:
+        print(f"agy_route: {e}", file=sys.stderr)
+        return 2
+    if not k["dung"]:
+        print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)
+        print(f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu {','.join(thu_tu)}, nguon: {nguon})",
+              file=sys.stderr)
+        return 3
+    lenh, env, nhom, han_muc = [agy, *doi_so], dung_env(env_cha, "sub"), k["nhom"], k["han_muc"]
+    print(f"agy_route: duong=sub nhom={nhom} han_muc={han_muc} nguon_thu_tu={nguon}", file=sys.stderr)
+    sys.stderr.flush()
+    try:
+        rc = subprocess.run(lenh, env=env).returncode
+    except OSError as e:
+        print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)
         return 4
-    print(f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu {','.join(thu_tu)}, nguon: {nguon})",
-          file=sys.stderr)
-    return 3
+    if rc == 0:
+        return 0
+    print(f"agy_route: luot sub da chay va rc={rc} — dung, khong chuyen duong", file=sys.stderr)
+    return 4
 
 
 def lenh_order(a, env):
@@ -310,7 +294,7 @@ def lenh_order(a, env):
                           "mac_dinh": list(MAC_DINH), "san": san}, ensure_ascii=False))
     else:
         print(f"thu tu agy hieu luc: {','.join(thu_tu)}  (nguon: {nguon}) · san han muc sub: {san:g}")
-        print("  doi: order sub,api | api,sub | sub | api · ve mac dinh: order --reset")
+        print("  chi nhan: sub · ve mac dinh: order --reset")
     return 0
 
 

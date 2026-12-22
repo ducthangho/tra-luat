@@ -180,6 +180,8 @@ projection từ checkpoint/chuỗi journal hiện hành theo §3.3, không ghi t
 Lệnh đã đăng chỉ là đầu vào. Chỉ xét cấp lease theo §4 sau khi đọc lại event và projection, xác nhận biên nhận khớp
 đúng lệnh start và state hiện hành là `running` do lệnh đó, đúng revision, `plan_hash` và cửa sổ chạy đã duyệt.
 
+**Khởi tạo hạ tầng lần đầu khi chưa có bộ xử lý.** Khi có kiểm kê độc lập xác nhận chưa có bộ xử lý canonical, chủ kho có thể duyệt một chương trình hạ tầng §11 do con người thực hiện trực tiếp, tối đa hai packet tuần tự S (đối chứng ngoại tuyến) rồi L (thiết lập duy nhất bộ xử lý đó). Ngoại lệ chỉ đối với điều kiện có Mission running làm nguồn giao việc cho hai packet thủ công này. Thay lease agent bằng hồ sơ quyền ghi cá nhân độc quyền có cùng yêu cầu về phạm vi, kiểm giao, generation, thời hạn, ngân sách, readback và thu hồi cho mỗi packet. Không cấp lease cho agent, không cấp quyền vận hành từ lệnh start. Trước khi làm phải có quyết định E5 liên kết Issue, nền, băm đặc tả, đường dẫn chính xác, cá nhân chịu trách nhiệm, thời hạn UTC, ngân sách, cách thu hồi và một người kiểm độc lập. Giữ các cổng bảo vệ nhánh, review, audit, kiểm thử, CI và land. Nếu cổng không cho phép thì dừng. Không tự miễn cổng. Mọi thay đổi phạm vi hoặc hết hạn buộc dừng. Mỗi packet cần quyết định riêng. S phải hoàn tất và đã thu hồi quyền ghi trước L. Ngoại lệ chỉ áp dụng một lần cho chuỗi này, kết thúc khi hủy, hết hạn hoặc bàn giao thành công, không tái sử dụng quyết định. Triển khai và chuyển quyền ghi cần quyết định riêng E4/E5 trên đúng artifact. Chỉ bộ xử lý canonical sau bàn giao được xử lý inbox theo §3.1 và §3.3.
+
 #### 3.1.1 Mission Change Request
 
 Thay đổi material của Mission Plan không được sửa im lặng vào body đang chạy. Một Change Request bền tối thiểu có:

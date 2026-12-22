@@ -58,8 +58,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1808#issue
 leased_at_utc: '2026-12-21T13:05:48Z'
 heartbeat_at: '2026-12-21T13:05:48Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-22T13:05:48Z'
-lease_expires_at_utc: '2026-12-22T13:05:48Z'
+lease_until: '2026-12-22T03:07:26Z'
+lease_expires_at_utc: '2026-12-22T03:07:26Z'
 max_lease_hours: 24
 max_run_minutes: 90
 packet_attempt: 1
@@ -77,3 +77,6 @@ uy_quyen_merge: false
 recorded_by: Dispatcher Codex Cloud
 write_set_hash_rule: SHA-256 JSON compact of sorted NFC casefold paths
 model_note: Model chỉ định cho executor. Ghi nhận mức bằng chứng khi chạy theo ADR-0065.
+withdrawn_at_utc: '2026-12-22T03:06:26Z'
+withdrawn_by: 'Dispatcher Codex theo chỉ thị trực tiếp của chủ kho #1808'
+withdrawn_reason: 'Rút hạn lease đi để phiên agy kế thừa. Hạn cũ 2026-12-22T13:05:48Z. Giữ hồ sơ và ứng viên 26bc31f553cfa73d03dfebc8bbb1594c0be82c12. Không chuyển quyền ghi hoặc merge.'

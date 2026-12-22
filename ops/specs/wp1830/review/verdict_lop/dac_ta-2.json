@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1830",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "80524029489fb844e416594c67bd12c5354952fc4ef1d7a16db493961963fdd6",
+  "luc": "2026-12-22T12:24:29Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "Common Launch 4cabdae7999a40939beb335a2bcaadf3 / agy --output-format text / stdout SHA-256 5e8f36cff6ea14d4e08c2dd48ac01e43a68540fd690ba3f90a65309f58ac5400",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "snapshot-observation-domain",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "W01",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao thử base 63fe7a2b + proto1830_r2_L.diff/proto1830_r2_T_ditru.diff trên _anh_ref_nguon_fixture đầy đủ (Git 2.56.1, Python 3.12.3): RT-H5a (chỉ sửa g.start.argv, giữ def_repo.worktree=R và setup.txt R sạch) trả 12 H5 (chỉ argv gốc) và giết đột biến h5a -> rc=0 da_chung_nhan; RT-L03b giữ nguyên chặn cả argv gốc và def_repo (trên h5a vẫn 12 H5 def_repo); RT-L04e (chỉ xóa trường time) trả 12 H2 ở cả N.local và N.bare; RT-L01 (chèn child_start trong upload-pack) trả 12 H1 và T bác bằng bản lưu + PID kernel (đối chứng chèn start con thứ 2 trả 12 tiến trình phục vụ); B8 (đảo trường time c.start/c.exit trong [t0,t1], giữ thứ tự dòng) trả 12 H4 và giết h4a -> rc=0 (đối chứng đảo 2 dòng trả 12 H1); RT-L04d (dựng động ...19Z > ...1Z trong [p.t0,p.t1]) trả 12 H4 và giết đột biến so chuỗi -> rc=0; 24/24 đột biến trên _anh_ref_nguon_fixture đầy đủ bị giết đúng ca và kỳ vọng, 10/10 lượt sạch 4 kênh (cộng TMPDIR >110B) và 30/30 lượt sạch ổn định đạt."
+    },
+    {
+      "finding_id_truoc": "W02",
+      "class_slug": "snapshot-observation-domain",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên cả _fx1830_rang_buoc trực tiếp lẫn _anh_ref_nguon_fixture đầy đủ: RT-EXT1 (str(R)+\"\\x00\") trả 12 H5 def_repo không thoát ValueError; RT-EXT2b (str(symlink_to_R)+\"/\") trả 12 H5; worktree=\".\" khi cwd==R và worktree=\"..\" khi cwd==R/.git cùng 12 biến thể đường dẫn/kiểu biên khác (symlink trần/\\//., hậu tố / hoặc \\, lá ./.., tương đối, rỗng, R', int/None) đều 12 H5; đường tương đương cha_lk/R đạt rc=0 da_chung_nhan và t280 xanh. Mô phỏng sys.platform==\"win32\": 2/2 ca sạch (local/bare) rc=0, RT-WIN1 (data_json.repo=-1) trả 12 H5 ở cả gốc và con, 6/6 ca sai data_json (nesting=True, t_abs=\"bad\", t_rel=None, t_abs=-0.1, repo=True, key=\"windows/khac\") cùng 8/8 ca quét lớp bổ sung đều bị chặn đúng H5/H1, và h5f bị giết (rc=0) bởi win_bad_dj_nesting_bool cả trực tiếp lẫn trên _anh_ref_nguon_fixture đầy đủ. 25/25 ca red-team bổ sung trên H1-H5 đạt."
+    },
+    {
+      "finding_id_truoc": "W03",
+      "class_slug": "spec-metadata-and-lineage-consistency",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên bản sao thử base 63fe7a2b + 2 diff r2 (ops/lease_publish.py +156/-4, ops/lease_publish_test.py +42/-30): _kiem_a_wp1758() rc=0 ĐẠT, t258 1/1 (4 subprocess.*, 0 vi phạm), t270-t292 23/23 (24/24 tổng, đủ 37/37 đột biến t292, t285 m1+m2 đạt), AST đúng 2 lời gọi _fx1758_goi_git và 2 lời gọi _fx1830_rang_buoc (1 mỗi bọc), 0 import cấp module mới; số học dự toán khớp L 162 (156+6) + T 518 = 680, 680*1.25 = 850.0 <= 850; size_exception_sha256 = cc54ac7aa6607cd3659b663154803b779f4da54fe4ee7bfab47ad4a61a36398f khớp từng byte khối YAML nang_tran; làm rõ phần còn lại điểm 3 & điểm 8 áp ở candidate; 0 chuỗi wp1777: và 0 chuỗi A3-2c: trong hai diff prototype r2; chua_do_duoc nêu rõ proto1830_r2_L.diff chưa đo trên Windows thật; văn xuôi khớp 1-1 với §3.2 (revision: 2)."
+    }
+  ]
+}

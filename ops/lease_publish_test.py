@@ -6459,6 +6459,69 @@ def t130_S2_seam_bytes_lech_OID_12_va_parser_KHONG_nhan_byte():
             kho.dong()
 
 
+_DAU_S8_CHUA_CHET = "S8 tiến trình cat-file im lặng chưa chết sau khi doc() thoát"
+
+
+def _tao_git_im_lang(s: Path) -> Path:
+    if os.name == "nt":
+        im = s / "git-im-lang.cmd"
+        im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
+    else:
+        im = s / "git-im-lang.sh"
+        im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+    return im
+
+
+def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit") -> tuple[int, str, float]:
+    import contextlib, time
+    from unittest import mock
+    popen_that, da_spawn = mod.subprocess.Popen, []
+
+    def _ghi_popen(*a, **k):
+        con = popen_that(*a, **k); da_spawn.append(con); return con
+
+    try:
+        t0 = time.monotonic()
+        with mock.patch.object(mod.subprocess, "Popen", side_effect=_ghi_popen):
+            rc, td = _ma_chan(mod, kho.doc, oid, loai)
+        troi = time.monotonic() - t0
+        chot(len(da_spawn) == 1, f"S8 phải spawn đúng 1 cat-file im lặng, được {len(da_spawn)}: rc={rc} td={td}")
+        chot(da_spawn[0].poll() is not None, f"{_DAU_S8_CHUA_CHET}: pid={da_spawn[0].pid} rc={rc} td={td}")
+        if hasattr(os, "killpg"):
+            han_nhom, nhom_chet = time.monotonic() + 1.0, False
+            while True:
+                try:
+                    os.killpg(da_spawn[0].pid, 0)
+                except ProcessLookupError:
+                    nhom_chet = True; break
+                if time.monotonic() >= han_nhom:
+                    break
+                time.sleep(0.005)
+            chot(nhom_chet, f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={da_spawn[0].pid}")
+        return rc, td, troi
+    finally:
+        for con in da_spawn:
+            co_pg = hasattr(os, "killpg") and hasattr(os, "getpgid") and con.pid != os.getpgid(0)
+            con_nhom = False
+            if co_pg:
+                with contextlib.suppress(OSError):
+                    os.killpg(con.pid, 0); con_nhom = True
+            if con.poll() is None or con_nhom:
+                _giet_ca_cay(con)
+            if co_pg:
+                with contextlib.suppress(OSError):
+                    os.killpg(con.pid, 9)
+            if con.poll() is None:
+                with contextlib.suppress(OSError):
+                    con.kill()
+                with contextlib.suppress(Exception):
+                    con.wait(timeout=2)
+            for luong in (con.stdin, con.stdout, con.stderr):
+                if luong is not None and not luong.closed:
+                    with contextlib.suppress(OSError):
+                        luong.close()
+
+
 @ca
 def t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline():
     """Q4.5: bảy trần count/byte/depth biên INCLUSIVE — bound−1/bound/bound+1 ⇒ 12/0/0 (đo theo n = giá trị
@@ -6542,19 +6605,13 @@ def t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline():
         # không có System32); KHÔNG đọc stdin (sản phẩm ghi oid rồi `close()`); KHÔNG ghi stdout
         # (reader phải treo tới deadline). Đo được: ứng viên này chạy đúng dưới CHÍNH `self.env`
         # ấy, nên `SystemRoot`/`COMSPEC` vắng mặt không chặn — thủ phạm KHÔNG nằm ở mã sản phẩm.
-        if os.name == "nt":
-            im = s / "git-im-lang.cmd"
-            im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
-        else:
-            im = s / "git-im-lang.sh"
-            im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+        im = _tao_git_im_lang(s)
         kho = mod.KhoObject(cay, deadline=time.monotonic() + 0.6)
         try:
             kho.git_exe = str(im)
-            t0 = time.monotonic()
-            rc, td = _ma_chan(mod, kho.doc, c3, "commit")
-            troi = time.monotonic() - t0
-            chot(rc == 12 and "kill" in td and troi < 5, f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
+            rc, td, troi = _do_doc_im_lang(mod, kho, c3, "commit")
+            chot(rc == 12 and "KHÔNG_XÁC_ĐỊNH: hết deadline reader" in td and troi < 5,
+                 f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
             # N1: một dòng ĐỌC ĐƯỢC chứng minh ca đã TỚI phần deadline/kill. "Không ném" không
             # phải bằng chứng — ca này từng chết trước đoạn này trên Windows mà suite vẫn chỉ
             # thấy một dòng ĐỎ không nói được nó chết ở đâu. Cố ý TẤT ĐỊNH (không giờ, không
@@ -7236,6 +7293,8 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
          t192_S8_het_deadline_la_12_va_KHONG_spawn_cat_file_dem_bang_Popen, "GIET", "KhoObject._con_thoi_gian"),
         ("S8-bo-tran-tree-edges", "            if buoc > self.ngan_sach[\"max_tree_or_alias_edges\"]:\n", "            if False:\n",
          t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline, "GIET", "KhoObject.tim"),
+        ("S8-bo-kill-finally", "            if p.poll() is None or (not xong and hasattr(os, \"killpg\")):\n", "            if False:\n",
+         t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay, "GIET", "KhoObject.doc finally kill", _DAU_S8_CHUA_CHET),
         ("shallow-bo-chot", "        if self._git_nguon(goc_kho, \"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n",
          "        if False:\n", t132_shallow_va_object_thieu_la_12_khong_phai_vang, "GIET", "KhoObject.__init__"),
         ("M4-gan-luat-moi-som", "        if not SO_THU_HOI_KICH_HOAT and (thu_hoi_S or thu_hoi_T):\n", "        if False:\n",
@@ -7350,8 +7409,8 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
           f"tín dụng giả={len(ket['TIN_DUNG_GIA'])}")
     chot(not ket["TIN_DUNG_GIA"], f"mutant chết vì lỗi VÔ CAN (tín dụng giả): {ket['TIN_DUNG_GIA']}")
     chot(not ket["SAI_KY_VONG"], f"catalog lệch: {ket['SAI_KY_VONG']}")
-    chot(ket["GIET"] + ket["SONG"] == len(muts) == 105, f"mẫu số phải cố định 105 (37 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331): {ket}")
-    chot(ket["GIET"] == 102 and ket["SONG"] == 3, f"catalog kỳ vọng 102 giết / 3 SỐNG: {ket}")
+    chot(ket["GIET"] + ket["SONG"] == len(muts) == 106, f"mẫu số phải cố định 106 (38 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331): {ket}")
+    chot(ket["GIET"] == 103 and ket["SONG"] == 3, f"catalog kỳ vọng 103 giết / 3 SỐNG: {ket}")
 
 
 # wp488 review lượt 1: regression hints; fixture/control local, không mạng.
@@ -15709,6 +15768,33 @@ def t259_wp1331_W1_harness_in_duoc_duoi_codepage_cp1252():
     chot(p.returncode == 0 and "lease_publish: 1/1 đạt" in out and "UnicodeEncodeError" not in out + err,
          f"W1 harness dưới cp1252: rc={p.returncode} out={out[-300:]!r} err={err[-300:]!r}")
     chot("M3 chốt lớp AST:" in out, f"W2 print trong t258 dưới cp1252: {out[-300:]!r}")
+
+
+@ca
+def t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay():
+    """#1832: đồng hồ tiêm vượt `self.deadline` ngay sau spawn (`đọc cat-file` hoặc `chờ pipe`) khi `hard_stop` còn xa
+    trong tương lai vẫn phải trả rc=12 và giết sạch tiến trình con + nhóm tiến trình im lặng."""
+    mod = _nap_cong()
+    with San() as s:
+        cay, (_c0, _c1, c2) = _kho_do_thi(s)
+        im = _tao_git_im_lang(s)
+        for so_nhip_con_han, mau_td in (
+            (2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "),
+            (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe "),
+        ):
+            nhip = [0]
+
+            def bay_gio(han=so_nhip_con_han):
+                nhip[0] += 1; return 100.0 if nhip[0] <= han else 200.0
+
+            kho = mod.KhoObject(cay, bay_gio=bay_gio, deadline=110.0)
+            try:
+                kho.git_exe = str(im)
+                rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit")
+                chot(rc == 12 and mau_td in td and troi < 5,
+                     f"lịch {so_nhip_con_han} nhịp đợi 12 + {mau_td!r} trong <5s, được rc={rc} sau {troi:.2f}s: {td}")
+            finally:
+                kho.dong()
 
 
 # Bảng đột biến u8-m* (#1331 N1–N3), đăng ký vào catalog của t139: (ID, cũ, mới, [(ca đích, tiền tố `chot`)]).

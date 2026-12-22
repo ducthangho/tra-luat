@@ -6463,45 +6463,50 @@ _DAU_S8_CHUA_CHET = "S8 tiến trình cat-file im lặng chưa chết sau khi do
 
 
 def _tao_git_im_lang(s: Path) -> Path:
-    if os.name == "nt":
-        im = s / "git-im-lang.cmd"; im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
-    else:
-        im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+    if os.name == "nt": im = s / "git-im-lang.cmd"; im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
+    else: im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
     return im
 
 
-def _con_truc_tiep_posix(pid: int) -> list[int]:
+def _nhom_posix_da_chet(pid: int, tran: float = 1.0) -> bool:
+    import time
+    han = time.monotonic() + tran
+    while True:
+        try: os.killpg(pid, 0)
+        except ProcessLookupError: return True
+        if time.monotonic() >= han: return False
+        time.sleep(0.005)
+
+
+def _con_truc_tiep_posix(pid: int, popen_fn=subprocess.Popen, dung_proc: bool = True) -> list[int]:
     import contextlib
-    p_proc = Path(f"/proc/{pid}/task/{pid}/children")
-    if p_proc.is_file():
-        with contextlib.suppress(OSError, ValueError):
-            return [int(x) for x in p_proc.read_text(encoding="ascii").split() if x.isdigit()]
-    with contextlib.suppress(OSError, subprocess.SubprocessError):
-        r = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, timeout=5)
-        if r.returncode == 0:
-            return [int(c[0]) for d in r.stdout.decode("ascii", "replace").splitlines()
-                    if len(c := d.split()) == 2 and c[0].isdigit() and c[1].isdigit() and int(c[1]) == pid]
+    if dung_proc and (p_proc := Path(f"/proc/{pid}/task/{pid}/children")).is_file():
+        with contextlib.suppress(OSError, ValueError): return [int(x) for x in p_proc.read_text(encoding="ascii").split() if x.isdigit()]
+    with contextlib.suppress(OSError, subprocess.SubprocessError), popen_fn(["ps", "-A", "-o", "pid=,ppid="], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as p_ps:
+        try: out, _ = p_ps.communicate(timeout=5)
+        except BaseException: p_ps.kill(); p_ps.communicate(); raise
+        if p_ps.returncode == 0:
+            return [int(c[0]) for d in out.decode("ascii", "replace").splitlines() if len(c := d.split()) == 2 and c[0].isdigit() and c[1].isdigit() and int(c[1]) == pid and int(c[0]) != p_ps.pid]
     return []
 
 
-def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit") -> tuple[int, str, float]:
+def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit", dung_proc: bool = True) -> tuple[int, str, float]:
     import contextlib, time
     from unittest import mock
-    popen_that, da_spawn, co_posix = mod.subprocess.Popen, [], hasattr(os, "killpg") and hasattr(os, "getpgid")
+    popen_that, da_spawn, co_posix, sup_os = mod.subprocess.Popen, [], hasattr(os, "killpg") and hasattr(os, "getpgid"), contextlib.suppress
 
     def _ghi_popen(*a, **k):
-        con = popen_that(*a, **k); pg, chau = None, []
+        con = popen_that(*a, **k); muc = [con, None, []]; da_spawn.append(muc)
         if co_posix:
-            with contextlib.suppress(OSError): pg = os.getpgid(con.pid)
-            han_chau = time.monotonic() + 1.0
-            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid)) and time.monotonic() < han_chau:
-                time.sleep(0.002)
-        da_spawn.append((con, pg, chau)); return con
+            with sup_os(OSError): muc[1] = os.getpgid(con.pid)
+            han_chau, chau = time.monotonic() + 1.0, []
+            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid, popen_that, dung_proc)) and time.monotonic() < han_chau: time.sleep(0.002)
+            muc[2] = chau
+        return con
 
     try:
         t0 = time.monotonic()
-        with mock.patch.object(mod.subprocess, "Popen", side_effect=_ghi_popen):
-            rc, td = _ma_chan(mod, kho.doc, oid, loai)
+        with mock.patch.object(mod.subprocess, "Popen", side_effect=_ghi_popen): rc, td = _ma_chan(mod, kho.doc, oid, loai)
         troi = time.monotonic() - t0
         chot(len(da_spawn) == 1, f"S8 phải spawn đúng 1 cat-file im lặng, được {len(da_spawn)}: rc={rc} td={td}")
         con0, pg0, chau0 = da_spawn[0]
@@ -6509,32 +6514,22 @@ def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit") -> tuple[int, str,
         if co_posix:
             chot(pg0 == con0.pid and pg0 != os.getpgid(0), f"S8 cat-file không mở nhóm riêng: pid={con0.pid} pgid={pg0}")
             chot(bool(chau0), f"S8 launcher im lặng chưa kịp sinh tiến trình cháu để đo nhóm: pid={con0.pid}")
-            han_nhom, nhom_chet = time.monotonic() + 1.0, False
-            while True:
-                try: os.killpg(con0.pid, 0)
-                except ProcessLookupError: nhom_chet = True; break
-                if time.monotonic() >= han_nhom: break
-                time.sleep(0.005)
-            chot(nhom_chet, f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={con0.pid}")
+            chot(_nhom_posix_da_chet(con0.pid), f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={con0.pid}")
         return rc, td, troi
     finally:
+        def _im(fn, *a, ok=None):
+            with sup_os(Exception): v = fn(*a); return v if ok is None else ok
         cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)()} | ({os.getpgid(0)} if co_posix else set())
         for con, pg, chau in da_spawn:
-            nhom_rieng, con_nhom = co_posix and pg == con.pid and con.pid not in cam, False
-            if nhom_rieng:
-                with contextlib.suppress(OSError): os.killpg(con.pid, 0); con_nhom = True
-            if con.poll() is None or con_nhom: _giet_ca_cay(con)
-            if nhom_rieng:
-                with contextlib.suppress(OSError): os.killpg(con.pid, 9)
-            for pid_c in (chau if co_posix else ()):
-                if pid_c not in cam:
-                    with contextlib.suppress(OSError): os.kill(pid_c, 9)
-            if con.poll() is None:
-                with contextlib.suppress(OSError): con.kill()
-                with contextlib.suppress(Exception): con.wait(timeout=2)
-            for luong in (con.stdin, con.stdout, con.stderr):
-                if luong is not None and not luong.closed:
-                    with contextlib.suppress(OSError): luong.close()
+            if co_posix and pg is None: pg = _im(os.getpgid, con.pid)
+            chau_cuoi = list(chau) + ((_im(_con_truc_tiep_posix, con.pid, popen_that) or []) if co_posix and con.poll() is None else [])
+            nhom_rieng = co_posix and pg == con.pid and con.pid not in cam
+            if con.poll() is None or (nhom_rieng and _im(os.killpg, con.pid, 0, ok=True)): _giet_ca_cay(con)
+            if nhom_rieng: _im(os.killpg, con.pid, 9)
+            for pid_c in (p for p in (chau_cuoi if co_posix else ()) if p not in cam): _im(os.kill, pid_c, 9)
+            if con.poll() is None: _im(con.kill)
+            _im(con.wait, 2)
+            for luong in (x for x in (con.stdin, con.stdout, con.stderr) if x is not None and not x.closed): _im(luong.close)
 
 
 @ca
@@ -15786,18 +15781,27 @@ def t259_wp1331_W1_harness_in_duoc_duoi_codepage_cp1252():
 @ca
 def t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay():
     """#1832: đồng hồ tiêm vượt `self.deadline` ngay sau spawn (`đọc cat-file` / `chờ pipe`) vẫn trả 12 và giết cả nhóm."""
-    mod = _nap_cong()
+    from unittest import mock
+    mod, co_posix = _nap_cong(), hasattr(os, "killpg") and hasattr(os, "getpgid")
     with San() as s:
         cay, (_c0, _c1, c2) = _kho_do_thi(s); im = _tao_git_im_lang(s)
-        for so_nhip_con_han, mau_td in ((2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "),
-                                        (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe ")):
-            nhip = [0]
-            kho = mod.KhoObject(cay, bay_gio=lambda han=so_nhip_con_han: (nhip.__setitem__(0, nhip[0] + 1) or (100.0 if nhip[0] <= han else 200.0)), deadline=110.0)
+        for dung_proc in ((True, False) if co_posix else (True,)):
+            for so_nhip_con_han, mau_td in ((2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "), (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe ")):
+                nhip = [0]; kho = mod.KhoObject(cay, bay_gio=lambda han=so_nhip_con_han: (nhip.__setitem__(0, nhip[0] + 1) or (100.0 if nhip[0] <= han else 200.0)), deadline=110.0)
+                try:
+                    kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit", dung_proc=dung_proc)
+                    chot(rc == 12 and mau_td in td and troi < 5, f"proc={dung_proc} lịch {so_nhip_con_han} đợi 12 + {mau_td!r}, được rc={rc} sau {troi:.2f}s: {td}")
+                finally: kho.dong()
+        if co_posix:
+            kho, da_mo, popen_goc = mod.KhoObject(cay, deadline=1e12), [], mod.subprocess.Popen
             try:
-                kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit")
-                chot(rc == 12 and mau_td in td and troi < 5, f"lịch {so_nhip_con_han} nhịp đợi 12 + {mau_td!r}, được rc={rc} sau {troi:.2f}s: {td}")
-            finally:
-                kho.dong()
+                kho.git_exe = str(im)
+                with mock.patch.object(mod.subprocess, "Popen", side_effect=lambda *a, **k: [p := popen_goc(*a, **k), da_mo.append(p)][0]), mock.patch.dict(globals(), {"_con_truc_tiep_posix": mock.Mock(side_effect=RuntimeError("loi-do-chau"))}):
+                    try: _do_doc_im_lang(mod, kho, c2, "commit"); da_nem = False
+                    except RuntimeError as ex: da_nem = str(ex) == "loi-do-chau"
+                nhom_chet = len(da_mo) == 1 and _nhom_posix_da_chet(da_mo[0].pid)
+                chot(da_nem and nhom_chet and da_mo[0].poll() is not None and all(x.closed for x in (da_mo[0].stdin, da_mo[0].stdout, da_mo[0].stderr) if x), f"ngoại lệ sau spawn phải thu hồi ngay nhóm tiến trình và đóng pipe: da_nem={da_nem} da_mo={da_mo} nhom_chet={nhom_chet}")
+            finally: kho.dong()
 
 
 # Bảng đột biến u8-m* (#1331 N1–N3), đăng ký vào catalog của t139: (ID, cũ, mới, [(ca đích, tiền tố `chot`)]).

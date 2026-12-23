@@ -1,0 +1,37 @@
+schema_version: 2
+receipt_id: wp1847-r3-e5c-ma-review-3-gemini-20261223-d62df404
+kind: review_delivery_receipt
+packet_id: wp1847
+packet_issue: 1847
+revision: 3
+luot: 3
+role: reviewer
+assurance: cross_approved
+verdict: approve
+reviewed_sha: be9d5b41fb12567b4529ef03a123f84e81c8b76b
+reviewed_base: 79714f4311b04cc885468dead4b4c70dec325dde
+verdict_path: ops/reviews/wp1847-r3-e5c-ma-review-3-gemini/ket-qua.json
+verdict_sha256: d62df4046f5e5b5e8a40271a032cb1323dc488dc88c4eb2255bb8702ad5d5ccd
+evidence_url: https://github.com/ducthangho/tra-luat/blob/31d59c9fed35c361263294c4c6ec196dffb09423/ops/reviews/wp1847-r3-e5c-ma-review-3-gemini/ket-qua.json
+model_reviewer_identity:
+  provider: google_antigravity
+  surface: antigravity
+  transport: machine/local
+  session_run_id: 83bc944b1e8a4fc78eecb52b95d4666d
+  run_json: ops/reviews/wp1847-r3-e5c-ma-review-3-gemini/run.json
+  model_family: gemini
+  canonical_model: gemini-4-neon-xhigh
+  model_evidence: khai_co_audit
+  nguoi_audit: ducthangho
+  model_evidence_ref: ops/reviews/wp1847-r3-e5c-ma-review-3-gemini/agy-probe.json
+model_executor_identity:
+  provider: anthropic_claude
+  model_family: claude
+  model_evidence: khai_co_audit
+  nguoi_audit: ducthangho
+  ghi_chu: Chu kho ducthangho thuc hien truc tiep theo personal_exclusive_write_grant.v1 (wp1847-r3-g1-human) voi ho tro soan thao/kiem chung cuc bo ho Claude (claude-opus-5-6 via sub).
+github_submitter_identity:
+  actor: ducthangho
+anchor:
+  loai: canonical_ancestry
+  cuong_do: pinned_commit_blob

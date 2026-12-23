@@ -9689,7 +9689,7 @@ def r1757_cach_ly():
                  ("claude-bo-qua", False, run(repo, "--bo-qua-probe", "ly do", *cl), (0, True)), ("claude-ly-do-rong", False, run(repo, "--bo-qua-probe", "", *cl), (2, True)),
                  ("worktree", True, run(wt, *cl), (14, True)), ("worktree-bo-qua", True, run(wt, "--bo-qua-probe", "x", *cl), (0, True)),
                  ("vo-khai-agent", True, run(repo, "--agent", "claude", *py), (0, True)), ("codex", True, run(repo, "--agent", "codex", *py), (0, False)),
-                 ("khong", True, run(repo, *py), (0, False)), ("agy", True, run(repo, "--", str(agy), "-c", "pass"), (0, False)))
+                 ("khong", True, run(repo, *py), (0, False)), ("agy", True, run(repo, "--", str(agy), "-c", "pass"), (2, None)))   # #1808 3c: agy tran bi chan, 0 so
         nen_ca = [c for c in CA if c.__name__.startswith(("r01_", "r05_", "r09_", "r10_", "r11_", "r1335_ma_tran", "r1335_khop", "r1335_hanh_vi", "r484_g2_checkpoint_resume"))]
         fx.dk += ["truc_tiep", "chay_cac_probe", *(t[0] for t in tuyen), *("nen:" + c.__name__ for c in nen_ca)]
         def xong(ten, loi):

@@ -538,6 +538,20 @@ hoặc mâu thuẫn `rc` đều trả `KHONG_DO_DUOC`. Mã thoát quy về bản
 `12` `THIEU`, `13` `CHUA_XAC_THUC`, `15` `KHONG_DO_DUOC`/biên nhận/lỗi bước tải-giải mã-cấu hình-CLI, `124` quá hạn đã dọn cây, `125` chỉ khi lỗi dọn cây chưa xác minh);
 JSON giữ nguyên `rc_wrapper` và `rc_cli` gốc. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_api_test.py`.
 
+### Hợp đồng `launcher run` và kiểm kê caller (Đơn vị 3c)
+Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn `<python> <đường dẫn chuẩn tới .claude/dev/agy_route.py của kho> exec [--thu-tu sub] -- <đối số agy ...>` (đối chiếu đường dẫn thực — `os.path.samefile`, bắt cả symlink/hardlink — với `.claude/dev/agy_route.py` thuộc kho hiện tại; đường dẫn tương đối resolve theo gốc kho đã chốt, cùng cwd với tiến trình con; không suy provider từ tên Python trần). `run` từ chối fail-closed (mã `2`, 0 tiến trình agent con; chỉ đã chạy probe git chỉ-đọc của chốt workspace): gọi `agy` trần / đường dẫn tuyệt đối tới `agy`/`agy.exe`/`agy.cmd`; argv có BẤT KỲ token nào nhắc `agy_route` (tên tệp, module `-m`, chuỗi lệnh shell hay `-c`) hoặc resolve tới `agy_route.py` của kho mà không đúng khuôn chuẩn — gồm gọi trực tiếp, qua `-m`, ngoài kho, lồng trong lệnh khác, cờ Python không nhận diện (`-i`, `--`, `py -V:…`, `py -3.12-arm64`), trình thông dịch ngoài `py`/`python[N[.N]]` (`pythonw`, `python3.13t`), thiếu `exec`/`--`, sai `--thu-tu` hoặc kèm cờ ép provider; chuyển tiếp `scripts/tl.py agent-creds-exec --gemini`, kể cả mọi tiền tố viết tắt `--g`…`--gemin` mà argparse chấp nhận (dùng `thu-agy-api`; giữ nguyên nhánh `--claude` và `--gemini` nằm sau `--`); dùng `--agent` để vượt chốt hoặc đổi danh tính. Khi đúng khuôn, `run.json` ghi `agent_suy_ra: "agy"`, `provider: "google_antigravity"`, `execution_surface: "antigravity"`, `transport: "machine/local"`, `launcher_trung_gian: ".claude/dev/agy_route.py"`, `agy_route_sha256`, `agy_provider: "google"`, `agy_kenh: "sub"`, cùng `agy_model_khai_bao`/`agy_ho_model_khai_bao`/`agy_model_nguon` từ `--model` (không có `--model` thì `null`/`khong_co`, không bịa identity). `agent_suy_ra: "agy"` chỉ là giá trị ghi đè trong `run.json`, nằm ngoài `AGENT_CHO_PHEP` (`--agent agy` vẫn bị từ chối); probe vẫn theo `_quyet_dinh_agent` (`khong`). `transport_sha256` vẫn là băm trình thông dịch Python thực thi, KHÔNG phải băm `agy`; danh tính route nằm ở `agy_route_sha256`. Hợp đồng AST của `ops/bien_nhan_v2.py` không đổi.
+
+| Nơi gọi trong kho | Vai trò / trạng thái |
+|---|---|
+| `.claude/dev/agy_route.py` | Bộ định tuyến đường `sub` duy nhất (`exec`, `order`). |
+| `.claude/dev/launcher.py` | `doctor` (B2/B6/B8), `thu-agy-api` (lệnh thử B5 duy nhất gọi `agent-creds-exec --gemini`), `run` (cưỡng chế khuôn chuẩn). |
+| `.claude/hooks/session-start.sh`, `ops/cloud_agent_creds.py` | Cài/kiểm phiên bản (`--version`, env đã lọc) và chỉ đọc cảnh báo `settings.json`; giữ `rc 0`. |
+| `scripts/tl.py`, `scripts/tl_gws.py`, `.claude/hooks/pretooluse_guard.py` | Cài đặt/chặn subagent của `agent-creds-exec` (nhánh `--gemini` theo B5, nhánh `--claude` độc lập). |
+| `ops/environment/update-windows.ps1`, `update-linux.sh`, `login-windows.ps1` | `update-*` cài/cập nhật có kiểm sha256 (`agy --version` only); `login-windows.ps1` chỉ thêm PATH. |
+| `.github/` | Không có caller `agy`, `agy_route.py` hay `agent-creds-exec`. |
+
+**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` trong argv (ví dụ prompt nội tuyến cho `claude`); đưa nội dung ấy vào tệp prompt. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
+
 ## Các chốt
 
 Chạy trước khi gọi agent, hoặc gói luôn lượt gọi:

@@ -2800,6 +2800,154 @@ class _LayMauSandbox:
         ban_ghi["sandbox_gioi_han"] = _SANDBOX_GIOI_HAN % _CHU_KY_SANDBOX
 
 
+_PY_TEN_RE = re.compile(r"py|python(?:\d+(?:\.\d+)*)?", re.ASCII)
+_PY_CO_DOI_SO = frozenset({"-W", "-X", "--check-hash-based-pycs"})
+_PY_CUM_CO_RE = re.compile(r"-[BuEsSIOqbdvPRtx]+", re.ASCII)
+_PY_CO_PY_VER = re.compile(r"-\d+(?:\.\d+)*(?:-(?:32|64))?", re.ASCII)
+_PY_CO_M_RE = re.compile(r"-[BuEsSIOqbdvPRtx]*m(.*)", re.ASCII)
+_AGY_CO_CAM = frozenset({"--settings", "--provider", "--model-provider", "--api-key", "--apikey", "--auth", "--auth-type"})
+_TL_CO_GIA_TRI = frozenset({"--profile", "--prof", "--config", "--conf"})
+_ROUTE_TEN_RE = re.compile(r"agy_route(?!\w)", re.IGNORECASE)
+
+
+def _ho_model_agy(model: str) -> str | None:
+    t = model.lower().strip()
+    if "gemini" in t:
+        return "gemini"
+    if "claude" in t:
+        return "claude"
+    if "gpt" in t or "codex" in t or t in ("o1", "o3") or t.startswith(("o1-", "o3-")) or "/o1" in t or "/o3" in t:
+        return "gpt"
+    return None
+
+
+def _chan_tl_gemini(args: list[str]) -> None:
+    i = 0
+    while i < len(args) and args[i] != "--":
+        x = args[i]
+        if x in _TL_CO_GIA_TRI:
+            i += 2
+            continue
+        if x == "agent-creds-exec":
+            for y in args[i + 1:]:
+                if y == "--":
+                    break
+                ten = y.split("=", 1)[0]
+                if len(ten) > 2 and "--gemini".startswith(ten):   # subparser nhan viet tat --g/--gem... (P2-2)
+                    raise Chan(MA_THAM_SO, "tu choi chuyen tiep agent-creds-exec --gemini qua launcher run; dung `launcher.py thu-agy-api`")
+            return
+        i += 1
+
+
+def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str | None = None) -> dict | None:
+    """#1808 3c: chốt hợp đồng `launcher run` cho Antigravity; trả metadata danh tính hoặc None."""
+    if not lenh:
+        return None
+    ds = [str(x) for x in lenh]
+    ten0 = _ten_lenh_chuan(ds[0])
+    if ten0 == "agy":
+        raise Chan(MA_THAM_SO, "tu choi goi agy tran qua launcher run; dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
+    i = len(ds)   # vi tri script; khong phai Python => khong co script hop le
+    if _PY_TEN_RE.fullmatch(ten0):
+        i = 1
+        while i < len(ds):
+            fl = ds[i]
+            if fl in _PY_CO_DOI_SO:
+                i += 2
+                continue
+            if fl.startswith(("-W", "-X")) and len(fl) > 2:
+                i += 1
+                continue
+            if fl.startswith("--check-hash-based-pycs="):
+                i += 1
+                continue
+            if _PY_CUM_CO_RE.fullmatch(fl) or (ten0 == "py" and _PY_CO_PY_VER.fullmatch(fl)):
+                i += 1
+                continue
+            break
+    sc = ds[i] if i < len(ds) else ""
+    if ten0 in ("tl", "tl.py"):
+        _chan_tl_gemini(ds[1:])
+    elif m_co := _PY_CO_M_RE.fullmatch(sc):
+        rest = m_co.group(1)
+        mod = (rest if rest else (ds[i + 1] if i + 1 < len(ds) else "")).casefold()
+        if mod == "tl" or mod.endswith(".tl"):
+            _chan_tl_gemini(ds[(i + 1 if rest else i + 2):])
+    elif Path(sc).name.casefold() == "tl.py":
+        _chan_tl_gemini(ds[i + 1:])
+    route_that = Path(__file__).resolve().with_name("agy_route.py")
+    cwd_goc = os.path.abspath(os.path.expanduser(ws_hint)) if ws_hint else os.getcwd()
+
+    def _la_route(tk: str) -> bool:   # duong dan thuc (ca symlink/hardlink) trung agy_route.py cua kho
+        try:
+            return os.path.samefile(os.path.join(cwd_goc, tk), route_that)
+        except (OSError, ValueError):
+            return False
+    # P2-1: quet TOAN BO argv; token nao nhac/resolve toi agy_route ma sai khuon chuan => chan.
+    nhac = [k for k, tk in enumerate(ds) if _ROUTE_TEN_RE.search(tk) or _la_route(tk)]
+    if not nhac:
+        return None
+    if nhac[0] < i or not _la_route(sc):
+        raise Chan(MA_THAM_SO, "tu choi argv nhac agy_route sai khuon (truc tiep, -m, ngoai kho, co Python la, lenh khac); "
+                   "dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
+    if agent is not None:
+        raise Chan(MA_THAM_SO, "khong dung --agent khi goi agy_route.py exec qua launcher run")
+    sau = ds[i + 1:]
+    if not sau or sau[0] != "exec":
+        raise Chan(MA_THAM_SO, "agy_route.py qua launcher run chi chap nhan subcommand `exec`")
+    j = 1
+    while j < len(sau) and sau[j] != "--":
+        tk = sau[j]
+        if tk == "--thu-tu":
+            if j + 1 >= len(sau) or sau[j + 1] != "sub":
+                raise Chan(MA_THAM_SO, "agy_route.py exec chi chap nhan --thu-tu sub")
+            j += 2
+        elif tk.startswith("--thu-tu="):
+            if tk.split("=", 1)[1] != "sub":
+                raise Chan(MA_THAM_SO, "agy_route.py exec chi chap nhan --thu-tu sub")
+            j += 1
+        else:
+            raise Chan(MA_THAM_SO, f"co khong hop le truoc -- cua agy_route.py exec: {tk}")
+    if j >= len(sau) or sau[j] != "--" or j + 1 >= len(sau):
+        raise Chan(MA_THAM_SO, "agy_route.py exec bat buoc co `-- <doi so agy ...>`")
+    agy_args, model_khai, sau_sep, k = sau[j + 1:], None, False, 0
+    while k < len(agy_args):
+        x = agy_args[k]
+        if not sau_sep and x == "--":
+            sau_sep, k = True, k + 1
+            continue
+        ten_co = x.split("=", 1)[0].lower()
+        if ten_co in _AGY_CO_CAM:
+            raise Chan(MA_THAM_SO, f"tu choi co ep provider/settings trong agy_route.py exec: {ten_co}")
+        if not sau_sep and ten_co == "--model":
+            if model_khai is not None:
+                raise Chan(MA_THAM_SO, "co --model bi lap trong agy_route.py exec")
+            if "=" in x:
+                val = x.split("=", 1)[1].strip()
+            else:
+                if k + 1 >= len(agy_args):
+                    raise Chan(MA_THAM_SO, "co --model thieu gia tri")
+                val = agy_args[k + 1].strip()
+                k += 1
+            if not val or val.startswith("-"):
+                raise Chan(MA_THAM_SO, "co --model rong hoac sai gia tri")
+            model_khai = val
+        k += 1
+    try:
+        route_sha = hashlib.sha256(route_that.read_bytes()).hexdigest()
+    except OSError as e:
+        raise Chan(MA_THAM_SO, f"khong doc duoc agy_route.py: {type(e).__name__}") from None
+    return {
+        "launcher_trung_gian": ".claude/dev/agy_route.py",
+        "agy_route_sha256": route_sha,
+        "agy_provider": "google",
+        "agy_kenh": "sub",
+        "agy_model_khai_bao": model_khai,
+        "agy_ho_model_khai_bao": _ho_model_agy(model_khai) if model_khai else None,
+        "agy_model_nguon": "khai_bao_cli" if model_khai else "khong_co",
+    }
+
+
 def lenh_run(a) -> int:
     # Git/probes must never inherit the snapshot, including rejected resumes.
     snapshot = os.environ.pop("CODEX_AUTH_JSON", "")
@@ -2813,7 +2961,12 @@ def lenh_run(a) -> int:
                 "probe_bo_qua": qd["probe_bo_qua"]}
     kq = chay_cac_chot(a)
     resume_id = _kiem_checkpoint(a, kq)
+    agy_meta = _kiem_lenh_agy_run(a.lenh, agent, kq["workspace"])   # P3-2: resolve cung cwd voi tien trinh con
     dinh_danh = _dinh_danh_van_chuyen(a.lenh, agent, kq["workspace"])
+    if agy_meta:
+        dinh_danh.update(provider="google_antigravity", execution_surface="antigravity", transport="machine/local")
+        so_agent["agent_suy_ra"] = "agy"
+        so_agent.update(agy_meta)
     if snapshot:
         ket = chuan_bi_xac_thuc(that_su=True, snapshot=snapshot)
         snapshot = ""

@@ -235,7 +235,7 @@ tự cập nhật, bản mới hơn được giữ), đặt `modelProvider = "ge
 | `KHÔNG ĐO ĐƯỢC` | bootstrap thoát sớm/quá hạn/sai hợp đồng, sai khoá, mất mạng → đọc dòng `[bootstrap]` ngay trên, chạy tay `python scripts/tl.py bootstrap --env code --no-nlm` |
 | `BỎ QUA` | thiếu `TL_MASTER_KEY` → đặt biến rồi mở phiên MỚI |
 
-Dùng: `python scripts/tl.py agent-creds-exec --gemini -- agy models` (`GEMINI_API_KEY` CHỈ cho tiến trình con; `--claude` ⇒ `CLAUDE_CODE_OAUTH_TOKEN`).
+Dùng: thử khoá Gemini CHỈ qua `python .claude/dev/launcher.py thu-agy-api` (B5; không gọi trực tiếp `agent-creds-exec --gemini -- agy …`); `python scripts/tl.py agent-creds-exec --claude -- <lệnh>` ⇒ `CLAUDE_CODE_OAUTH_TOKEN` CHỈ cho tiến trình con.
 Đổi khoá: `tl secrets-keygen` → đặt khoá mới → `tl secrets-stage` (mã hoá lại) → `tl agent-creds-set --new --codex --claude-token-env
 --antigravity-key-env` (bundle MỚI; thiếu `--new` thì lệnh giải mã bản cũ bằng khoá mới ⇒ rc 3, 0 upload) → bật anyone-with-link, đặt
 `TL_AGENT_CREDS_FILEID=<fileId mới>` cùng `TL_MASTER_KEY` mới ở cả hai nền. Giới hạn Codex Cloud: secret chỉ có lúc *setup script*; lúc agent

@@ -4,7 +4,7 @@ packet_id: wp1847
 revision: 3
 generation: 1
 grant_id: wp1847-r3-g1-human
-status: active
+status: revoked
 authority_class: E3_E5_governance_bootstrap
 execution_mode: human_direct_under_protocol_3_1_bootstrap
 responsible_person: ducthangho
@@ -48,19 +48,21 @@ independent_verifiers:
 - windows_m3_paired_gate_k6_python_312_313
 - ci_dot_bien_du_m9_gate_k7
 granted_at_utc: '2026-12-23T12:11:58Z'
-expires_at_utc: '2026-12-25T18:00:00Z'
+expires_at_utc: '2026-12-23T19:59:29Z'
 nang_tran:
   ai_nang: ducthangho
-  can_cu: >-
-    Điều khoản #1821 R3 §2 giới hạn cứng chương trình khởi tạo hạ tầng ở tối đa 2 packet tuần tự S rồi L
-    (S đã hoàn tất, chỉ còn duy nhất 1 packet L — không thể tách L thành nhiều packet kế nhiệm mà không sửa §2).
-    Đối chứng thực tế từ S (PR #1843): mô hình thuần RAM không khóa OS, không parser thật, không GitHub adapter
-    và không Shadow Gate hai tiến trình đã chiếm 448/450 dòng (151 + 297). Sau phản biện dac_ta-1 và dac_ta-2,
-    để Packet L cài đặt đầy đủ, rõ ràng, không nén mã phản audit cho 6 tệp exact (schema ~320, gate ~260,
-    reconciler ~380, cli ~280, test_reconciler kèm 70 đột biến ~520, shadow_gate_l2 chạy 5 đột biến L2M ~340;
-    tổng dự trù ~2.100 dòng thêm bằng Python stdlib thuần), xin chủ kho duyệt trần 2.200 dòng thêm theo ADR-0053
-    và chép nguyên khối nang_tran này vào personal_exclusive_write_grant.v1 của E5-C.
-    (ADR-0069 Q3 chỉ cấm nang_tran trên 4 trục review của Q2, không cấm nâng trần kích thước ADR-0053.)
+  can_cu: 'Điều khoản #1821 R3 §2 giới hạn cứng chương trình khởi tạo hạ tầng ở tối
+    đa 2 packet tuần tự S rồi L (S đã hoàn tất, chỉ còn duy nhất 1 packet L — không
+    thể tách L thành nhiều packet kế nhiệm mà không sửa §2). Đối chứng thực tế từ
+    S (PR #1843): mô hình thuần RAM không khóa OS, không parser thật, không GitHub
+    adapter và không Shadow Gate hai tiến trình đã chiếm 448/450 dòng (151 + 297).
+    Sau phản biện dac_ta-1 và dac_ta-2, để Packet L cài đặt đầy đủ, rõ ràng, không
+    nén mã phản audit cho 6 tệp exact (schema ~320, gate ~260, reconciler ~380, cli
+    ~280, test_reconciler kèm 70 đột biến ~520, shadow_gate_l2 chạy 5 đột biến L2M
+    ~340; tổng dự trù ~2.100 dòng thêm bằng Python stdlib thuần), xin chủ kho duyệt
+    trần 2.200 dòng thêm theo ADR-0053 và chép nguyên khối nang_tran này vào personal_exclusive_write_grant.v1
+    của E5-C. (ADR-0069 Q3 chỉ cấm nang_tran trên 4 trục review của Q2, không cấm
+    nâng trần kích thước ADR-0053.)'
   tran_cu:
     tep: 6
     dong_them: 450
@@ -72,8 +74,14 @@ budget:
   max_codex_review_calls: 5
   max_files_changed: 6
   max_lines_added: 2200
-revocation_method: 'Đăng biên nhận M8 + thu hồi quyền ghi bền trên #1847 (và đối chiếu trên #1821), chuyển status: revoked trên ops/wp1847-r3-g1-personal-grant và đóng nhánh ứng viên trước khi trình quyết định E4 LIVE cho #1814'
+revocation_method: 'Đăng biên nhận M8 + thu hồi quyền ghi bền trên #1847 (và đối chiếu
+  trên #1821), chuyển status: revoked trên ops/wp1847-r3-g1-personal-grant và đóng
+  nhánh ứng viên trước khi trình quyết định E4 LIVE cho #1814'
 live_authority_e4: false
 allows_live_e4_1814: false
 lease_id: wp1847-r3-g1-human
-lease_until: '2026-12-25T18:00:00Z'
+lease_until: '2026-12-23T19:59:29Z'
+revoked_at_utc: '2026-12-23T19:59:29Z'
+revoked_reason: m8_completed_pr1855_merged_master_ci_51412390742_green
+merge_commit: c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+provenance_ref: refs/heads/ops/land-pr1855-wp1847-e5c@8d788c2fa0ce048622c169cb19c9cdc09943623a

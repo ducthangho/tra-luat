@@ -1,0 +1,78 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 7,
+  "doi_tuong": "3462ce95e8c94bdcb75cf1bd4c635df985a0e4b9",
+  "luc": "2026-12-23T17:50:30Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-7-claude/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "muc": "P3"
+    },
+    {
+      "id": "F15",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    },
+    {
+      "id": "F16",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": [
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "12 dạng gồm agy.exe\\., agy.exe/., agy.exe kèm khoảng trắng cuối, agy.exe. và agy.exe... nay cho tên agy, launcher run chạy thật đều rc 2; claude, codex, bash cùng dạng nhận đúng; không chặn nhầm lệnh thường. Còn agy.exe\\x\\.. và agy.exe::$DATA vẫn chạy thật rc 0, run.json ghi local_process; hai dạng này lọt cả ở nền và c763ed4b nên không phải hồi quy"
+    }
+  ]
+}

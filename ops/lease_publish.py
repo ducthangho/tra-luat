@@ -1758,7 +1758,11 @@ def _tls_tu_git_https_windows(git_exe: str, env: dict[str, str]) -> str | None:
     `git-remote-https.exe` nạp libcurl lúc chạy (`compat/lazyload-curl.c`): `libcurl-<http.sslBackend>-4.dll` nếu có
     cấu hình backend, không thì `libcurl-4.dll`. Adapter đọc nguồn KHÔNG đọc config máy (`GIT_CONFIG_NOSYSTEM`) và không
     đặt `http.sslBackend`, nên chỉ `libcurl-4.dll` là thứ nó dùng; `libcurl-openssl-4.dll` nằm cạnh đó mà đem khai thì
-    hồ sơ ghi một thư viện adapter không dùng. Bản chỉ có Schannel không có phiên bản ⇒ None ⇒ người gọi trả 12."""
+    hồ sơ ghi một thư viện adapter không dùng.
+
+    r2: bản chỉ có Schannel báo tên trần, không phiên bản. Schannel là thành phần của Windows nên phiên bản khai là của
+    chính Windows đang chạy (`sys.getwindowsversion()`). Không backend nào, hay không đọc được phiên bản ⇒ None ⇒ người
+    gọi trả 12."""
     if sys.platform != "win32":
         return None
     try:
@@ -1781,7 +1785,14 @@ def _tls_tu_git_https_windows(git_exe: str, env: dict[str, str]) -> str | None:
         # curl để backend KHÔNG hoạt động trong ngoặc, vd `(OpenSSL/3.5.0) Schannel` — bỏ đi trước khi trích.
         version = re.sub(r"\([^)]*\)", " ", curl.curl_version().decode("ascii"))
         tls = re.search(r"\b(OpenSSL|GnuTLS|mbedTLS)/([^\s]+)", version)
-        return f"{tls[1]} {tls[2]}" if tls else None
+        if tls:
+            return f"{tls[1]} {tls[2]}"
+        if not re.search(r"\bSchannel\b", version):
+            return None
+        v = sys.getwindowsversion()
+        if not all(type(x) is int and x >= 0 for x in (v.major, v.minor, v.build)):
+            return None
+        return f"Schannel {v.major}.{v.minor}.{v.build}"
     except (Chan, OSError, ValueError, AttributeError):   # chẩn đoán: không đo được ⇒ None, người gọi trả 12
         return None
 

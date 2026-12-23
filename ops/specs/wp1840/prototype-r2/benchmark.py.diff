@@ -1,0 +1,72 @@
+diff --git a/ops/acceptance/wp1160-perf/benchmark.py b/ops/acceptance/wp1160-perf/benchmark.py
+index 8af4063ad..2a17201fb 100644
+--- a/ops/acceptance/wp1160-perf/benchmark.py
++++ b/ops/acceptance/wp1160-perf/benchmark.py
+@@ -338,15 +338,49 @@ class _SpawnTracker:
+                 ev.pop("t0", None)
+ 
+ 
++_PRE_C_BASELINE_SHA = "28594ac54b9dc0b4f418542762ba5c75f8028716"
++_PRE_C_MOD_CACHE: dict[str, Any] = {}
++
++
++def _nap_baseline_mod() -> tuple[Any, bool]:
++    """Tải `ops/lease_publish.py` tiền Pha C để so baseline trung thực (fallback đường cũ nếu clone nông)."""
++    if "res" in _PRE_C_MOD_CACHE:
++        return _PRE_C_MOD_CACHE["res"]
++    p = subprocess.run([giai_git_exe_that(), "-C", str(ROOT_DIR), "show", f"{_PRE_C_BASELINE_SHA}:ops/lease_publish.py"],
++                       capture_output=True)
++    if p.returncode == 0 and p.stdout:
++        import atexit, importlib.util
++        td = Path(tempfile.mkdtemp(prefix="wp1160_base_"))
++        atexit.register(shutil.rmtree, td, True)
++        f = td / "lease_publish_pre_c.py"
++        f.write_bytes(p.stdout)
++        sp = importlib.util.spec_from_file_location("_lp_pre_c_baseline", f)
++        assert sp and sp.loader
++        mod = importlib.util.module_from_spec(sp)
++        sp.loader.exec_module(mod)
++        _PRE_C_MOD_CACHE["res"] = (mod, False)
++        return mod, False
++    _PRE_C_MOD_CACHE["res"] = (lp, True)
++    return lp, True
++
++
+ def _chay_baseline(wl: dict[str, Any], repeats: int) -> dict[str, Any]:
+-    """Chạy baseline in-process `ai-dang-giu --du-bao` trên kho wl['R']."""
++    """Chạy baseline in-process `ai-dang-giu --du-bao` (đường cũ tiền Pha C) trên kho wl['R']."""
++    base_mod, ep_duong_cu = _nap_baseline_mod()
+     samples_ms: list[float] = []
+     last_spawns, holders, rc, map_ref = 0, [], RC_FAIL, {}
+     for _ in range(repeats):
+         buf, tracker = io.StringIO(), _SpawnTracker()
+         t0 = time.monotonic()
+-        with tracker.active(), contextlib.redirect_stdout(buf):
+-            rc = lp.main(["ai-dang-giu", "--root", str(wl["R"]), "--du-bao", "--nhanh-mac-dinh", "master", TARGET_PATH])
++        goc_cu = getattr(base_mod, "_GOI_GIT_GOC", None)
++        if ep_duong_cu and hasattr(base_mod, "_GOI_GIT_GOC"):
++            base_mod._GOI_GIT_GOC = None
++        try:
++            with tracker.active(), contextlib.redirect_stdout(buf):
++                rc = base_mod.main(["ai-dang-giu", "--root", str(wl["R"]), "--du-bao", "--nhanh-mac-dinh", "master", TARGET_PATH])
++        finally:
++            if ep_duong_cu and hasattr(base_mod, "_GOI_GIT_GOC"):
++                base_mod._GOI_GIT_GOC = goc_cu
+         samples_ms.append(round((time.monotonic() - t0) * 1000.0, 3))
+         last_spawns = len(tracker.events)
+         holders, map_ref = [], {}
+@@ -562,8 +596,12 @@ def chay_mot_candidate(wl: dict[str, Any], luot_idx: int, *,
+                        **kwargs: Any) -> dict[str, Any]:
+     """Chạy 1 lượt candidate dưới `_SpawnTracker` vòng ngoài độc lập (bắt mọi Popen ẩn của callable)."""
+     outer = _SpawnTracker()
+-    with outer.active():
+-        res = cand_fn(wl, luot_idx) if cand_fn else _fixture_ref_candidate(wl, luot_idx, **kwargs)
++    wl["_spawn_count"] = lambda: len(outer.events)
++    try:
++        with outer.active():
++            res = cand_fn(wl, luot_idx) if cand_fn else _fixture_ref_candidate(wl, luot_idx, **kwargs)
++    finally:
++        wl.pop("_spawn_count", None)
+     res["candidate_kind"] = cand_kind
+     res["observed_real_spawn_count"] = len(outer.events)
+     return res

@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import contextvars
 import errno
 import hashlib
 import hmac
@@ -1662,9 +1663,12 @@ def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
     return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
 
 
+_META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META_TRUST", default=None)
+
+
 def _doc_trust_claude(ws, home=None) -> dict:
-    """wp1769 A1: bộ đọc trust NỘI BỘ, CHƯA kích hoạt — chỉ kiểm thử trực tiếp gọi; probe nền vẫn quyết định.
-    Dừng ở nguyên nhân đầu tiên, không cache, không ghi; trả mapping mới thuộc chín cặp đóng."""
+    """wp1769 A1 / wp1737 T1: bộ đọc trust ngoại tuyến Claude (chín cặp đóng, dừng ở nguyên nhân đầu, không cache/ghi).
+    `check`/`run` vẫn dùng probe cũ; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
     def kd(ct, tt="KHONG_DO_DUOC"):
         return {"trang_thai": tt, "chi_tiet": ct}
     def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
@@ -1679,8 +1683,11 @@ def _doc_trust_claude(ws, home=None) -> dict:
         hop_le = False
     if not hop_le:
         return kd("workspace_invalid")
+    (m_ := _META_TRUST.get()) is not None and m_.update(workspace=str(goc))
     if "CLAUDE_CONFIG_DIR" in os.environ:
+        m_ is not None and m_.update(profile_kind="custom")
         return kd("custom_profile")
+    m_ is not None and m_.update(profile_kind="default")
     try:
         nha = Path(Path.home() if home is None else home)
         nha_ok = nha.is_absolute() and nha.is_dir()
@@ -4961,7 +4968,52 @@ def _do_openai_llm(moi_truong: dict[str, str] | None = None,
     return ("CHUA_XAC_THUC", f"{ver} · kiem song HONG (rc={p_song.returncode}): {err_msg[:60]}")
 
 
+def _nap_agy_route():
+    """Chỉ nạp bản cạnh launcher, kể cả khi doctor chạy từ workspace khác."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location("agy_route", Path(__file__).with_name("agy_route.py"))
+        route = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(route)
+        if callable(route.dung_env) and callable(route.thu_tu_hieu_luc) and issubclass(route.LoiCauHinh, Exception):
+            return route
+    except Exception:
+        return None
+
+
+def _do_agy_thu_tu(mt):
+    route = _nap_agy_route()
+    if route is None:
+        return ("KHONG_DO_DUOC", "khong nap duoc agy_route")
+    try:
+        thu_tu, nguon = route.thu_tu_hieu_luc(None, _env_da_chuan(mt))
+    except route.LoiCauHinh:
+        return ("KHONG_DO_DUOC", "cau hinh thu tu agy khong hop le")
+    return ("DUNG_DUOC", f"{','.join(thu_tu)} ({nguon})")
+
+
+def _bang_chung_agy(duong_agy, cung_env):
+    # CONG_CU dùng env phiên. Chỉ tái sử dụng bằng chứng cùng lượt nếu sub không gỡ biến.
+    if cung_env:
+        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        return da_do
+    return None
+
+
 def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]:
+    mt = _env_da_chuan(moi_truong)
+    route = _nap_agy_route()
+    if route is None:
+        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
+        sub = {k: mt[k] for k in mt if k.upper() not in khoa}
+    else:
+        sub = route.dung_env(mt, "sub")
+    tt, mo_ta = _do_agy_sub(sub, len(sub) == len(mt))
+    return (tt, f"sub (dang nhap Google) · {mo_ta}")
+
+
+def _do_agy_sub(mt, cung_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
 
     Bốn trạng thái (Spec 6.2):
@@ -4970,7 +5022,6 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
       KHONG_DO_DUOC: timeout, OSError, models rc=0 không đầu ra, hoặc cả hai probe thất bại — không làm tròn thành THIEU
       THIEU: không thấy binary, kể cả sau đường lùi PATH trên Windows
     """
-    mt = _env_da_chuan(moi_truong)
     candidates = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
     if not candidates:
         return ("THIEU", "chua cai agy CLI — irm https://antigravity.google/cli/install.ps1 | iex (Windows) / curl -fsSL https://antigravity.google/cli/install.sh | bash")
@@ -4984,11 +5035,7 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
             la_fallback = not any(Path(p).resolve() == Path(duong_agy).parent.resolve() for p in path_items if Path(p).exists()) if path_items else True
         duoi_path = " · đã cài, PATH phiên này chưa thấy — mở terminal mới" if la_fallback else ""
 
-        # Probe 1: Thử `_xac_thuc` với subcommand `models` (Spec 6.2 & 6.3).
-        # Trong một lượt `doctor`, bảng `CONG_CU` (`xac_thuc: ["models"]`) ĐÃ chạy đúng
-        # lệnh này trên đúng đường dẫn này — đọc lại bằng chứng ấy thay vì chạy lần
-        # hai (P2 cross-review PR "#426" trên `4639462`). Ngoài `doctor` bảng rỗng.
-        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        da_do = _bang_chung_agy(duong_agy, cung_env)
         if da_do is not None:
             ok_xt, mo_ta_xt, qua_han_xt, ra_xt = da_do
         else:
@@ -5932,6 +5979,8 @@ KHA_NANG = [
     {"ten": "openai-llm", "do": lambda ws, ks=False: _do_openai_llm(_MOI_TRUONG_DA_DOC, ks),
      "vi_sao": "provider openai_api qua execution_surface llm_cli (§4, §5 ops/OPENAI_LLM_PROVIDER.md)",
      "khac_phuc": "pip install llm && export OPENAI_API_KEY=... (hoac llm keys set openai)"},
+    {"ten": "agy-thu-tu", "do": lambda ws, ks=False: _do_agy_thu_tu(_MOI_TRUONG_DA_DOC),
+     "vi_sao": "thu tu chon duong agy", "khac_phuc": "kiem tra TL_AGY_ORDER va tep thu tu agy"},
     {"ten": "antigravity", "do": lambda ws, ks=False: _do_antigravity(_MOI_TRUONG_DA_DOC),
      "vi_sao": "provider google_antigravity qua execution_surface antigravity (AG-T0-01B)",
      "khac_phuc": "cai agy CLI va chay `agy` (mo TUI de dang nhap)"},
@@ -6442,6 +6491,60 @@ def _them_chot(p):
     p.add_argument("--json", action="store_true")
 
 
+_PREFLIGHT_AGENTS = ("claude", "codex", "agy")
+_PREFLIGHT_HELP = "usage: launcher.py preflight [-h] --agent {claude,codex,agy} --workspace DUONG_DAN [--json]\ntien kiem trust ngoai tuyen (chi doc, khong spawn, khong mang)\n"
+_PREFLIGHT_LOI_NOI_BO = ("unverified", "internal_error", "inspect_launcher_evidence", MA_PROBE)
+_BANG_PREFLIGHT_CLAUDE = {("DAT", "exact_entry"): ("confirmed", "exact_entry", "check_live_permissions", MA_OK), ("DO", "explicit_false"): ("denied", "explicit_false", "respect_native_denial", MA_PROBE),
+                          **{("KHONG_DO_DUOC", ct): ("unverified", ct, act, MA_PROBE) for ct, act in (
+                              ("workspace_invalid", "choose_exact_workspace"), ("custom_profile", "inspect_supported_profile"), ("profile_mismatch", "inspect_supported_profile"),
+                              ("config_missing", "inspect_supported_profile"), ("config_unreadable", "inspect_supported_profile"), ("config_invalid", "repair_native_state"), ("entry_missing", "confirm_native_exact_workspace"))}}
+
+
+def _phan_tich_preflight(args: list[str]) -> tuple[str, object]:
+    if args in (["-h"], ["--help"]): return ("help", None)
+    da_thay, gt, i = set(), {}, 0
+    while i < len(args):
+        t = args[i]
+        if not isinstance(t, str): return ("err", "tham so khong hop le")
+        if t == "--json":
+            if "json" in da_thay: return ("err", "tham so bi lap")
+            da_thay.add("json"); i += 1
+        elif t in ("--agent", "--workspace") or t.startswith(("--agent=", "--workspace=")):
+            if "=" in t: k, v = t[2:].split("=", 1); i += 1
+            elif i + 1 >= len(args) or not isinstance(args[i + 1], str) or args[i + 1].startswith("-"): return ("err", f"thieu {t}")
+            else: k, v = t[2:], args[i + 1]; i += 2
+            if k in da_thay: return ("err", "tham so bi lap")
+            da_thay.add(k); gt[k] = v
+        else: return ("err", "tham so khong hop le")
+    if "agent" not in gt or "workspace" not in gt: return ("err", "thieu --agent" if "agent" not in gt else "thieu --workspace")
+    return (("err", "--agent chi nhan claude, codex hoac agy") if gt["agent"] not in _PREFLIGHT_AGENTS else
+            ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else ("ok", (gt["agent"], gt["workspace"], "json" in da_thay)))
+
+
+def _chay_preflight_claude(ws: str) -> tuple[dict, tuple[str, str, str, int]]:
+    meta, kq = {"workspace": None, "profile_kind": "unknown"}, None; tok = _META_TRUST.set(meta)
+    try:
+        with contextlib.suppress(Exception): kq = _doc_trust_claude(ws)
+    finally: _META_TRUST.reset(tok)
+    ws_g, pf_g = meta.get("workspace"), meta.get("profile_kind"); ws_ok = type(ws_g) is str and bool(ws_g)
+    cap = (kq["trang_thai"], kq["chi_tiet"]) if type(kq) is dict and set(kq) == {"trang_thai", "chi_tiet"} and all(type(v) is str for v in kq.values()) else None
+    ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)
+    if ax[1] == "workspace_invalid" and not (ws_g is None and pf_g == "unknown"): return {"workspace": None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    if ax[1] not in ("workspace_invalid", "internal_error") and not (ws_ok and pf_g == ("custom" if ax[1] == "custom_profile" else "default")):
+        return {"workspace": ws_g if ws_ok else None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    return {"workspace": ws_g if ws_ok else None, "profile_kind": pf_g if ws_ok and pf_g in ("custom", "default") else "unknown"}, ax
+
+
+def _thuc_thi_preflight(agent: str, ws: str, la_json: bool) -> int:
+    meta, (st, rs, act, ma) = (({"workspace": None, "profile_kind": "unknown"}, ("unsupported", "provider_not_supported", "unsupported_provider", MA_PROBE))
+                               if agent != "claude" else _chay_preflight_claude(ws))
+    ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]
+    du = {"schema_version": 1, "agent": agent, "workspace": ws_ra, "profile_kind": loai_pf, "trust": {"status": st, "reason": rs}, "authentication": {"status": "not_checked"}, "runtime_permissions": {"status": "not_checked"}, "next_action": act}
+    esc = "null" if ws_ra is None else "".join(c if c.isprintable() else (f"\\u{ord(c):04x}" if ord(c) < 0x10000 else f"\\U{ord(c):08x}") for c in ws_ra)
+    sys.stdout.write((json.dumps(du, ensure_ascii=True) + "\n") if la_json else f"schema_version: 1\nagent: {agent}\nworkspace: {esc}\nprofile_kind: {loai_pf}\ntrust: {st}/{rs}\nauthentication: not_checked\nruntime_permissions: not_checked\nnext_action: {act}\n")
+    return ma
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="launcher.py", description=__doc__.split("\n")[0],
@@ -6455,6 +6558,8 @@ def build_parser():
     c = sub.add_parser("check", help="chi chay cac chot, khong goi gi")
     _them_chot(c)
     c.set_defaults(fn=lenh_check)
+
+    sub.add_parser("preflight", add_help=False, help="tien kiem trust ngoai tuyen (chi doc)")
 
     r = sub.add_parser("run", help="chay cac chot roi goi lenh dat sau --")
     _them_chot(r)
@@ -6506,6 +6611,16 @@ def build_parser():
     k.add_argument("--run-root", required=True)
     k.add_argument("--id", required=True)
     k.set_defaults(fn=lenh_stop)
+    pka_goc = ap.parse_known_args
+    def _pka_preflight(args=None, namespace=None):
+        ds = list(sys.argv[1:] if args is None else args)
+        if ds[:1] != ["preflight"] and ds[:2] != ["--", "preflight"]: return pka_goc(None if args is None else ds, namespace)
+        loai, du = _phan_tich_preflight(tail := ds[1 + (ds[0] == "--"):])
+        if loai == "ok":
+            ns = argparse.Namespace() if namespace is None else namespace
+            ns.lenh_con, (ns.agent, ns.workspace, ns.json), ns.fn = "preflight", du, (lambda a: _thuc_thi_preflight(a.agent, a.workspace, bool(a.json))); return ns, []
+        ap.exit(_chay_cli_preflight(tail))
+    ap.parse_known_args = _pka_preflight
     return ap
 
 
@@ -6525,13 +6640,27 @@ def _cung_hoa_dau_ra() -> None:
             pass  # luồng bị thay bằng thứ không reconfigure được: thà chạy tiếp
 
 
+def _chay_cli_preflight(args: list[str]) -> int:
+    loai, du = _phan_tich_preflight(args)
+    if loai == "err":
+        with contextlib.suppress(BrokenPipeError, OSError): print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)
+        return MA_THAM_SO
+    try:
+        sys.stdout.write(_PREFLIGHT_HELP) if loai == "help" else None; ma = MA_OK if loai == "help" else _thuc_thi_preflight(*du); sys.stdout.flush(); return ma
+    except (BrokenPipeError, OSError):
+        with contextlib.suppress(OSError): fd = os.open(os.devnull, os.O_WRONLY); os.dup2(fd, 1); os.close(fd)
+        return 141
+
+
 def main(argv=None) -> int:
     _cung_hoa_dau_ra()
+    ds_argv = sys.argv[1:] if argv is None else list(argv)
+    if ds_argv[:1] == ["preflight"] or ds_argv[:2] == ["--", "preflight"]: return _chay_cli_preflight(ds_argv[1 + (ds_argv[0] == "--"):])
     a = build_parser().parse_args(argv)
     if getattr(a, "lenh", None) and a.lenh and a.lenh[0] == "--":
         a.lenh = a.lenh[1:]
     try:
-        if a.lenh_con not in ("run", "doctor", "chuan-bi"):
+        if a.lenh_con not in ("run", "doctor", "chuan-bi", "preflight"):
             os.environ.pop("CODEX_AUTH_JSON", None)
         ma = a.fn(a)
     except Chan as e:

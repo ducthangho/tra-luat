@@ -98,6 +98,18 @@ def GOI_GIT(*doi_so, cwd=None):
     return p
 
 
+_GOI_GIT_GOC = GOI_GIT
+_PHIEN_QUET_HIEN_TAI = None
+_OBSERVER_WP1160 = None
+
+
+def _phien_cho(goc: Path):
+    p = _PHIEN_QUET_HIEN_TAI
+    if p is not None and GOI_GIT is _GOI_GIT_GOC and p.khop_goc(goc):
+        return p
+    return None
+
+
 # Cùng danh sách với `.claude/dev/packet_loop.py`. Hai chỗ cưỡng chế CÙNG một luật
 # ("không tự cấp lease") ở hai tầng khác nhau: một tầng cục bộ lúc chạy máy trạng
 # thái, một tầng ở cửa đăng. Tầng nào thủng thì tầng kia còn đỡ.
@@ -214,8 +226,6 @@ def _kiem_provider_identity(lease):
         declared_executor_family = str(lease.get("executor_model_family") or "").strip()
         if lease.get("reviewer") and str(lease["reviewer"]).strip() != reviewer:
             raise Chan(RC_NOI_DUNG, "reviewer không khớp provider của lease reviewer")
-        executor_surface = str(lease.get("executor_execution_surface") or "").strip()
-        executor_transport = str(lease.get("executor_transport") or "").strip()
         reviewer_family = family
         executor_family = declared_executor_family or PROVIDER_FAMILIES.get(executor)
         if executor in PROVIDERS:
@@ -437,16 +447,40 @@ def _kiem_lop_review(lease: dict) -> None:
                    f"cổng tính được {can!r} cho role={role or '<thiếu>'!r}")
 
 
+# wp1846 H1: các dạng văn bản mà libyaml và `SafeLoader` cho kết quả KHÁC nhau (đo bằng fuzz, PyYAML 6.0.5): tab (libyaml
+# NHẬN tab sau dấu hai chấm, `SafeLoader` từ chối ⇒ nới cổng âm thầm) · BOM ngoài đầu tệp · tag `!` trần · `:` dính ngay
+# trước `,` `]` `}` · dòng chỉ thị `%`. Thêm `?` khi văn bản có `[`/`{` (xét ở `_yaml_safe_load`).
+_YAML_LECH = re.compile("[\t\ufeff]|!(?:\\s|$)|:[,\\]}]|(?:^|[\n\r\x85\u2028\u2029])%")
+
+
+def _yaml_safe_load(noi_dung):
+    """wp1846 H1: `yaml.safe_load` chạy bằng libyaml (`CSafeLoader`) khi có, KHÔNG đổi kết quả: văn bản chứa dạng ở
+    `_YAML_LECH`, hoặc không phải `str`, đi thẳng `SafeLoader`."""
+    import yaml
+    nhanh = (isinstance(noi_dung, str) and not _YAML_LECH.search(noi_dung)
+             and not ("?" in noi_dung and ("[" in noi_dung or "{" in noi_dung)))
+    return yaml.load(noi_dung, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader) if nhanh else yaml.SafeLoader)
+
+
+def _yaml_theo_blob(cache: dict, oid: str, noi_dung):
+    """wp1846 H1: phân tích YAML một lần cho mỗi `blob_oid` trong MỘT invocation; luôn trả bản sao sâu để người gọi
+    sửa kết quả không làm bẩn cache. Lỗi phân tích không được cache: ném nguyên cho người gọi tự phân loại."""
+    import copy
+    if oid not in cache:
+        cache[oid] = _yaml_safe_load(noi_dung)
+    return copy.deepcopy(cache[oid])
+
+
 def _doc_yaml(duong_dan: str) -> dict:
     p = Path(duong_dan)
     if not p.is_file():
         raise Chan(RC_THAM_SO, f"không thấy tệp lease: {duong_dan}")
     try:
-        import yaml
+        import yaml  # noqa: F401 — dò thiếu PyYAML để báo đúng mã; phân tích đi qua `_yaml_safe_load`
     except ImportError:  # pragma: no cover - môi trường thiếu pyyaml
         raise Chan(RC_THAM_SO, "thiếu PyYAML — `pip install pyyaml`") from None
     try:
-        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d = _yaml_safe_load(p.read_text(encoding="utf-8"))
     except Exception as e:  # YAMLError và cả lỗi decode
         # KHÔNG để traceback thô rơi ra ngoài: workflow đọc stderr, và một cái
         # traceback dài che mất dòng nói lý do thật.
@@ -540,8 +574,16 @@ def _ten_nhanh_may_chu(goc: Path) -> set[str]:
     return ket_qua
 
 
+def _for_each_ref_cuc_bo(goc: Path, dinh_dang: str) -> str:
+    """wp1840 (CI PR #1842): NGUỒN DUY NHẤT của phạm vi quét ref cục bộ — đường cũ lẫn `_PhienQuetKho` cùng gọi."""
+    return _git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")
+
+
 def _cac_ref_cuc_bo(goc: Path) -> tuple[set[str], list[str]]:
-    out = _git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return set(phien.ten_nhanh), list(phien.refs)
+    out = _for_each_ref_cuc_bo(goc, "%(refname)")
     ten_nhanh, refs = set(), []
     for ref in out.splitlines():
         ref = ref.strip()
@@ -579,6 +621,9 @@ def _ref_ton_tai(goc: Path, ref: str) -> bool:
             raise Chan(RC_KHONG_XAC_DINH,
                        f"KHÔNG_XÁC_ĐỊNH: ref có hình dạng không an toàn "
                        f"(bắt đầu bằng '-'): {ref}")
+        phien = _phien_cho(goc)
+        if phien is not None and ref in phien.refs_oid:
+            return True
         hinh_dang = GOI_GIT("check-ref-format", ref, cwd=goc)
         if hinh_dang.returncode != 0:
             ly = (hinh_dang.stderr or hinh_dang.stdout or "refname không hợp lệ").strip()
@@ -600,14 +645,18 @@ def _ref_ton_tai(goc: Path, ref: str) -> bool:
 
 def _nhanh_cuc_bo_tut_sau(goc: Path, refs: list[str]) -> list[tuple[str, str, int, int, str]]:
     """Phân loại nhánh theo upstream thật; chỉ trả các quan hệ phải chặn."""
-    out = _git(goc, "for-each-ref", "--format=%(refname)%09%(upstream)", "refs/heads")
-    upstream = {}
-    for dong in out.splitlines():
-        cot = dong.split("\t")
-        if len(cot) != 2 or not cot[0].startswith("refs/heads/"):
-            raise Chan(RC_KHONG_XAC_DINH,
-                       f"KHÔNG_XÁC_ĐỊNH: upstream có dòng hỏng: {dong!r}")
-        upstream[cot[0]] = cot[1]
+    phien = _phien_cho(goc)
+    if phien is not None:
+        upstream = phien.upstream
+    else:
+        out = _git(goc, "for-each-ref", "--format=%(refname)%09%(upstream)", "refs/heads")
+        upstream = {}
+        for dong in out.splitlines():
+            cot = dong.split("\t")
+            if len(cot) != 2 or not cot[0].startswith("refs/heads/"):
+                raise Chan(RC_KHONG_XAC_DINH,
+                           f"KHÔNG_XÁC_ĐỊNH: upstream có dòng hỏng: {dong!r}")
+            upstream[cot[0]] = cot[1]
     tap_ref, tut_sau, cau_hinh = set(refs), [], _doc_cau_hinh_git(goc)
     for ref in sorted(x for x in tap_ref if x.startswith("refs/heads/")):
         ten = ref.removeprefix("refs/heads/")
@@ -629,6 +678,8 @@ def _nhanh_cuc_bo_tut_sau(goc: Path, refs: list[str]) -> list[tuple[str, str, in
             raise Chan(RC_KHONG_XAC_DINH,
                        f"KHÔNG_XÁC_ĐỊNH: {ten} khai upstream không có ref: {doi_ung}")
         if not doi_ung:
+            continue
+        if phien is not None and phien.refs_oid.get(ref) and phien.refs_oid.get(ref) == phien.refs_oid.get(doi_ung):
             continue
         out = _git(goc, "rev-list", "--left-right", "--count", f"{ref}...{doi_ung}")
         try:
@@ -742,27 +793,41 @@ def _quet_lease_toan_kho(goc: Path, *, doi_chieu_ref=True,
                        "KHÔNG_XÁC_ĐỊNH: cache thiếu nhánh máy chủ: " + ", ".join(sorted(thieu)))
     da_doc, ket_qua = set(), []
     try:
-        import yaml
+        import yaml  # noqa: F401 — dò thiếu PyYAML để báo đúng mã; phân tích đi qua `_yaml_safe_load`
     except ImportError:
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: thiếu PyYAML") from None
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.dam_bao_kho()
+    cache_yaml = phien.yaml_theo_oid if phien is not None else {}
     for ref in refs:
-        out = _git(goc, "ls-tree", "-r", ref, "--", "ops/leases")
-        for dong in out.splitlines():
-            try:
-                meta, duong = dong.split("\t", 1)
-                _, loai, blob = meta.split()
-            except ValueError:
-                raise Chan(RC_KHONG_XAC_DINH,
-                           f"KHÔNG_XÁC_ĐỊNH: ls-tree có dòng hỏng: {dong!r}") from None
+        if phien is not None:
+            muc_ds = [(loai, oid, duong) for _m, loai, oid, duong in phien.liet_ke_tree(ref, "ops/leases", de_quy=True, pha="phase_1_lease")]
+        else:
+            out = _git(goc, "ls-tree", "-r", ref, "--", "ops/leases")
+            muc_ds = []
+            for dong in out.splitlines():
+                try:
+                    meta, duong = dong.split("\t", 1)
+                    _, loai, blob = meta.split()
+                except ValueError:
+                    raise Chan(RC_KHONG_XAC_DINH,
+                               f"KHÔNG_XÁC_ĐỊNH: ls-tree có dòng hỏng: {dong!r}") from None
+                muc_ds.append((loai, blob, duong))
+        for loai, blob, duong in muc_ds:
             if loai != "blob" or not duong.endswith((".yaml", ".yml")):
                 continue
+            if phien is not None:
+                phien.tang_rows()
             khoa = (blob, duong)
             if khoa in da_doc:
                 continue
             da_doc.add(khoa)
             try:
-                noi_dung = _git(goc, "cat-file", "-p", blob)
-                lease = yaml.safe_load(noi_dung)
+                noi_dung = phien.doc_blob_oid(blob, pha="phase_1_lease") if phien is not None else _git(goc, "cat-file", "-p", blob)
+                lease = _yaml_theo_blob(cache_yaml, blob, noi_dung)
+            except Chan:
+                raise
             except Exception as e:
                 raise Chan(RC_KHONG_XAC_DINH,
                            f"KHÔNG_XÁC_ĐỊNH: YAML hỏng tại {ref}:{duong}: {e}") from None
@@ -1831,6 +1896,21 @@ def so_map_cuc_bo(goc: Path, quang_ba: dict) -> dict:
     return cuc_bo
 
 
+# wp1846 H2: chỉ POSIX đọc pipe bằng fd không chặn + `select`. Trên Windows `select` chỉ nhận socket, nên ở đó hỏi
+# `PeekNamedPipe` trước rồi mới đọc đúng số byte đang có: không lời đọc nào chặn quá deadline, không cần luồng phụ.
+_PIPE_POSIX = os.name != "nt" and hasattr(os, "set_blocking")
+
+
+def _byte_san_trong_pipe(fd: int) -> int | None:
+    """Windows: số byte đọc được ngay từ pipe `fd`; ``None`` khi đầu ghi đã đóng (EOF)."""
+    import _winapi
+    import msvcrt
+    try:
+        return _winapi.PeekNamedPipe(msvcrt.get_osfhandle(fd), 0)[0]
+    except BrokenPipeError:
+        return None
+
+
 class KhoObject:
     """Q4.5 — API object-store đã xác minh: `GIT_DIR` tạm cô lập + `GIT_OBJECT_DIRECTORY` của kho nguồn
     (giải bằng API Git, không ghép literal), `cat-file --batch` với no-replace, băm lại từng object,
@@ -1841,7 +1921,7 @@ class KhoObject:
     """
 
     def __init__(self, goc_kho: Path, *, ngan_sach: dict | None = None, sau_cat_file=None,
-                 bay_gio=None, deadline: float | None = None):
+                 bay_gio=None, deadline: float | None = None, cho_phep_nong: bool = False):
         import tempfile
         import time
         self.ngan_sach = dict(NGAN_SACH_MAC_DINH, **(ngan_sach or {}))
@@ -1852,8 +1932,11 @@ class KhoObject:
         goc_kho = Path(goc_kho).resolve()
         # F09: preflight NGUỒN cũng đi bằng git tuyệt đối + env từ rỗng (không GIT_DIR/GIT_*/HOME của caller),
         # cùng biên cô lập với reader — giải bare/working/linked worktree bằng chính API Git qua `-C`.
+        # wp1840 (r812_nong_la_false): `cho_phep_nong` DÀNH CHO reader chỉ đọc tip commit/tree/blob, không duyệt cha;
+        # phép `rev-parse` vẫn chạy (đủ 3 spawn của ctor), object thiếu vẫn 12 ở `doc` (`missing`).
         if self._git_nguon(goc_kho, "rev-parse", "--is-shallow-repository").strip() == "true":
-            raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: kho nguồn shallow — object thiếu là hợp lệ, không đọc được đồ thị")
+            if not cho_phep_nong:
+                raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: kho nguồn shallow — object thiếu là hợp lệ, không đọc được đồ thị")
         obj = self._git_nguon(goc_kho, "rev-parse", "--git-path", "objects").strip()
         self.object_dir = str((goc_kho / obj).resolve()) if not Path(obj).is_absolute() else str(Path(obj).resolve())
         if not Path(self.object_dir).is_dir():
@@ -1865,6 +1948,8 @@ class KhoObject:
                              GIT_OBJECT_DIRECTORY=self.object_dir,
                              GIT_ALTERNATE_OBJECT_DIRECTORIES=os.pathsep.join(self.alternates))
         self.memo: dict = {}
+        self._loai_theo_oid: dict[str, str] = {}   # wp1846 H3: OID → type đã memo, tra O(1)
+        self._batch = None                         # wp1846 H2: `cat-file --batch` dài hạn, mở ở miss đầu tiên
         self.so_object = 0
         self.tong_bytes = 0
 
@@ -1908,10 +1993,66 @@ class KhoObject:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader tại {o_dau}")
         return con
 
+    def _mo_batch(self):
+        """Mở lazy tiến trình `cat-file --batch` dùng chung cho mọi miss của `KhoObject` này."""
+        # session riêng để kill được CẢ NHÓM (một helper con giữ pipe sẽ làm close() treo tới khi nó tự thoát);
+        # `start_new_session` là API POSIX — nền không có thì bỏ qua, chỉ còn kill tiến trình trực tiếp.
+        p = self._batch = subprocess.Popen([self.git_exe, "--no-replace-objects", "cat-file", "--batch"],
+                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                           env=self.env, start_new_session=hasattr(os, "killpg"))
+        if _PIPE_POSIX:
+            os.set_blocking(p.stdout.fileno(), False)
+        return p
+
+    def _dong_batch(self) -> None:
+        """Thu hồi cả cây tiến trình rồi đóng ba pipe. Kill TRƯỚC khi đóng: hậu duệ còn giữ pipe không làm close() treo."""
+        p, self._batch = self._batch, None
+        if p is None:
+            return
+        if p.poll() is None or hasattr(os, "killpg"):
+            try:
+                getattr(os, "killpg")(p.pid, 9)
+            except Exception:  # noqa: BLE001 — không có killpg / nhóm đã chết: kill trực tiếp
+                if p.poll() is None: p.kill()
+            if p.poll() is None: p.wait()
+        for luong in (p.stdin, p.stdout, p.stderr):
+            if luong is None or luong.closed:
+                continue
+            try:
+                luong.close()
+            except (OSError, ValueError):
+                pass
+
+    def _lay(self, fd: int, so: int, oid: str, hard_stop: float, header: bool = False) -> bytes:
+        """Đọc `so` byte (hoặc tới hết dòng header, hoặc EOF) dưới deadline cứng `hard_stop`."""
+        import select
+        import time
+        # One byte at a time until the header ends: size guards precede any body read.
+        got = bytearray()
+        while len(got) < so:
+            if time.monotonic() >= hard_stop: raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader {oid[:12]} (đã kill cat-file)")
+            self._con_thoi_gian(f"đọc cat-file {oid[:12]}")
+            can = 1 if header else min(65536, so - len(got))
+            san = can if _PIPE_POSIX else _byte_san_trong_pipe(fd)
+            try:
+                if san == 0: raise BlockingIOError
+                chunk = os.read(fd, min(can, san)) if san else b""
+            except BlockingIOError:
+                con_cho = min(self._con_thoi_gian(f"chờ pipe {oid[:12]}"), max(0.0, hard_stop - time.monotonic()))
+                # Trần 1 giờ mỗi nhịp: `select` ném OverflowError với thời hạn quá lớn; vòng lặp tự chờ tiếp.
+                if _PIPE_POSIX: select.select([fd], [], [], min(con_cho, 3600.0))
+                else: time.sleep(min(0.001, con_cho))
+                continue
+            if not chunk: break
+            got.extend(chunk)
+            if header and chunk == b"\n": break
+        return bytes(got)
+
     def doc(self, oid: str, loai_mong_doi: str) -> bytes:
         """Đọc MỘT object: framing → kiểm size (object VÀ tổng) trước khi nhận body → băm bằng OID → so type.
-        Deadline áp ở MỌI cửa: cache-hit, trước spawn, sau khi child hoàn tất, trước khi trả (F04). Child bị
-        kill/reap trong `finally` ở mọi đường thoát; rc≠0 của cat-file ⇒ 12 (F05)."""
+        Deadline áp ở MỌI cửa: cache-hit, trước spawn, trong lúc đọc, trước khi trả (F04). Tiến trình `cat-file` sống
+        qua nhiều lần đọc (wp1846 H2); mọi đường lỗi kill/reap nó và đóng pipe, nên byte thừa của lượt hỏng không
+        lọt sang lượt sau; nó thoát giữa chừng, với bất kỳ rc nào ⇒ 12 (F05)."""
         import time
         if not SHA40.match(oid or ""):
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: OID không hợp lệ {oid!r}")
@@ -1919,37 +2060,22 @@ class KhoObject:
         self._con_thoi_gian(f"memo {oid[:12]}")
         if khoa in self.memo:
             return self.memo[khoa]
-        if any(k[1] == oid and k[0] != loai_mong_doi for k in self.memo):
+        loai_cu = self._loai_theo_oid.get(oid)
+        if loai_cu is not None and loai_cu != loai_mong_doi and (loai_cu, oid) in self.memo:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: OID {oid[:12]} bị yêu cầu hai type khác nhau")
         if self.so_object + 1 > self.ngan_sach["max_unique_objects"]:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: > {self.ngan_sach['max_unique_objects']} object phân biệt")
         con = self._con_thoi_gian(f"trước spawn cat-file {oid[:12]}"); hard_stop = time.monotonic() + con
-        # session riêng để kill được CẢ NHÓM (một helper con giữ pipe sẽ làm close() treo tới khi nó tự thoát);
-        # `start_new_session` là API POSIX — nền không có thì bỏ qua, chỉ còn kill tiến trình trực tiếp.
-        p = subprocess.Popen([self.git_exe, "--no-replace-objects", "cat-file", "--batch"],
-                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env,
-                             start_new_session=hasattr(os, "killpg"))
-        fd = p.stdout.fileno(); xong = False
-        def _lay(so: int, header: bool = False) -> bytes:
-            # One byte at a time until the header ends: size guards precede any body read.
-            got = bytearray()
-            while len(got) < so:
-                if time.monotonic() >= hard_stop: raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader {oid[:12]} (đã kill cat-file)")
-                self._con_thoi_gian(f"đọc cat-file {oid[:12]}")
-                try: chunk = os.read(fd, 1 if header else min(65536, so - len(got)))
-                except BlockingIOError:
-                    time.sleep(min(0.005, self._con_thoi_gian(f"chờ pipe {oid[:12]}")))
-                    continue
-                if not chunk: break
-                got.extend(chunk)
-                if header and chunk == b"\n": break
-            return bytes(got)
-
+        xong = False
         try:
+            p = self._batch or self._mo_batch()
+            rc = p.poll()
+            if rc is not None:
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file đã thoát rc={rc} trước khi hỏi {oid[:12]}")
+            fd = p.stdout.fileno()
             try:
-                os.set_blocking(fd, False)
-                p.stdin.write((oid + "\n").encode("ascii")); p.stdin.close()
-                raw_header = _lay(256, header=True)
+                p.stdin.write((oid + "\n").encode("ascii")); p.stdin.flush()
+                raw_header = self._lay(fd, 256, oid, hard_stop, header=True)
                 dau = raw_header.decode("ascii", "replace").rstrip("\n")
                 cot = dau.split()
                 if not raw_header.endswith(b"\n"):
@@ -1960,17 +2086,13 @@ class KhoObject:
                         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: object {oid[:12]} {kich} B > max_object_bytes")
                     if self.tong_bytes + kich > self.ngan_sach["max_total_object_bytes"]:
                         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: vượt max_total_object_bytes")
-                    than = _lay(kich + 1)
+                    than = self._lay(fd, kich + 1, oid, hard_stop)
                 else:
                     than = b""
             except (OSError, ValueError) as e:
                 raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file lỗi I/O: {e!r}") from e
-            con2 = min(self._con_thoi_gian(f"chờ cat-file {oid[:12]} kết thúc"), max(0, hard_stop - time.monotonic()))
-            try:
-                rc = p.wait(timeout=con2)
-            except subprocess.TimeoutExpired:
-                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader chờ cat-file {oid[:12]} kết thúc") from None
-            if rc != 0:
+            rc = p.poll()   # stdin còn mở nên `cat-file` lành phải còn sống; thoát với BẤT KỲ rc nào cũng là lỗi
+            if rc is not None:
                 raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc} cho {oid[:12]} — không dùng bytes của tiến trình lỗi")
             if len(cot) != 3 or cot[0] != oid or not cot[2].isdigit():
                 raise Chan(RC_KHONG_XAC_DINH,
@@ -1991,22 +2113,11 @@ class KhoObject:
             self.so_object += 1
             self.tong_bytes += kich
             self.memo[khoa] = than
+            self._loai_theo_oid[oid] = loai_mong_doi
             xong = True
             return than
         finally:
-            if p.poll() is None or (not xong and hasattr(os, "killpg")):
-                try:
-                    getattr(os, "killpg")(p.pid, 9)
-                except Exception:  # noqa: BLE001 — không có killpg / nhóm đã chết: kill trực tiếp
-                    if p.poll() is None: p.kill()
-                if p.poll() is None: p.wait()
-            for luong in (p.stdin, p.stdout, p.stderr):
-                if luong is None or luong.closed:
-                    continue
-                try:
-                    luong.close()
-                except (OSError, ValueError):
-                    pass
+            if not xong: self._dong_batch()
 
     def commit(self, oid: str) -> tuple:
         """Trả ``(tree, [parents])`` từ header của bytes đã băm."""
@@ -2104,7 +2215,16 @@ class KhoObject:
         return {f"{thu_muc}/{ten}": (m, l, o) for m, ten, o, l in self.tree(oid)}
 
     def dong(self):
-        self._td.cleanup()
+        try:
+            self._dong_batch()
+        finally:
+            self._td.cleanup()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_loi):
+        self.dong()
 
 
 # ADR-0066 (packet THU-HOI-ADMISSION-MERGE-BASE-B r13) — bộ kiểm không còn đòi S là tổ tiên của H. Ba hàm dưới
@@ -2202,6 +2322,9 @@ def _ls_tree_z(goc: Path, ref: str, thu_muc: str, de_quy: bool = True) -> list[t
     Đi qua `GOI_GIT` (cùng cửa với luật cũ, để đồ giả trạng thái của bộ test thay được); tên không phải
     UTF-8 làm lớp text của cửa ấy ném ⇒ 12, không traceback. `de_quy=False` liệt kê ĐÚNG entry `thu_muc`
     (không `-r`) — dùng để hỏi kiểu của một tổ tiên."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return phien.liet_ke_tree(ref, thu_muc, de_quy=de_quy)
     try:
         if de_quy:
             p = GOI_GIT("ls-tree", "-r", "-z", ref, "--", thu_muc, cwd=goc)
@@ -2262,6 +2385,9 @@ def _kiem_to_tien_la_tree(goc: Path, ref: str, thu_muc: str) -> None:
 
 def _doc_blob_text_12(goc: Path, ref: str, duong: str):
     """Read exact blob bytes via GOI_GIT; absence returns None, I/O and encoding errors close."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return phien.doc_blob_duong(ref, duong)
     try:
         p = GOI_GIT("cat-file", "blob", f"{ref}:{duong}", cwd=goc)
     except (UnicodeDecodeError, OSError):
@@ -2337,18 +2463,24 @@ def _du_bao_check(lease: dict, goc: Path, nhanh_mac_dinh: str) -> list[str]:
 
 def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
     """Classify only the selected local canonical tree; never use a deduplicated ref label."""
-    import yaml
     khong_ro = {lid: "KHONG_XAC_DINH" for lid in ids}
     try:
-        pinned = GOI_GIT("rev-parse", "--verify", f"{ref}^{{tree}}", cwd=goc)
-        if pinned.returncode != 0 or not SHA40.fullmatch(pinned.stdout.strip()):
-            return khong_ro
-        tree = pinned.stdout.strip()  # all subsequent reads use this immutable tree, never the moving ref
+        phien = _phien_cho(goc)
+        if phien is not None:
+            tree = phien.tree_cua_ref(ref)
+            if not tree:
+                return khong_ro
+        else:
+            pinned = GOI_GIT("rev-parse", "--verify", f"{ref}^{{tree}}", cwd=goc)
+            if pinned.returncode != 0 or not SHA40.fullmatch(pinned.stdout.strip()):
+                return khong_ro
+            tree = pinned.stdout.strip()  # all subsequent reads use this immutable tree, never the moving ref
         _kiem_to_tien_la_tree(goc, tree, "ops/leases")
         entry = [x for x in _ls_tree_z(goc, tree, "ops/leases", de_quy=False) if x[3] == "ops/leases"]
         if any(loai != "tree" for _mode, loai, _oid, _path in entry):
             return khong_ro
         theo_id: dict[str, list[dict]] = {}
+        cache_yaml = phien.yaml_theo_oid if phien is not None else {}
         for mode, loai, _oid, duong in _ls_tree_z(goc, tree, "ops/leases"):
             if not duong.endswith((".yaml", ".yml")):
                 continue
@@ -2357,7 +2489,7 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
             raw = _doc_blob_text_12(goc, tree, duong)
             if raw is None:
                 return khong_ro
-            d = yaml.safe_load(raw)
+            d = _yaml_theo_blob(cache_yaml, _oid, raw.decode("utf-8"))
             if not isinstance(d, dict):
                 return khong_ro
             lid = _lease_id_quet(d.get("lease_id"))
@@ -2421,6 +2553,9 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
 def _du_bao_ai_dang_giu(goc: Path, refs: list[str], cac_lease: list[dict], nhanh_mac_dinh: str,
                         duong_dan: str | None = None, active_ids: set[str] | None = None) -> list[str]:
     """M2 dự báo: MAP_REF theo cặp (blob, path) và áp sổ canonical cục bộ theo lease_id — không đổi rc."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.dat_pha("phase_3_forecast")
     dong = [f"DU_BAO: chế độ CHƯA KÍCH HOẠT (SO_THU_HOI_KICH_HOAT={SO_THU_HOI_KICH_HOAT}); verdict sản phẩm = luật cũ"]
     ref = f"refs/remotes/origin/{nhanh_mac_dinh}"
     so_ids = set()
@@ -2434,6 +2569,9 @@ def _du_bao_ai_dang_giu(goc: Path, refs: list[str], cac_lease: list[dict], nhanh
         for mode, loai, oid, duong in _ls_tree_z(goc, r, "ops/leases"):
             if loai == "blob":
                 map_ref.setdefault((oid, duong), []).append(r)
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.ghi_map_ref(map_ref)
     for muc in cac_lease:
         # wp678 D8 (Q3): lease sai kiểu KHÔNG được ép sang chuỗi để tra sổ thu hồi (`1_000` từng tra ra `1000`).
         lid = _lease_id_quet(muc["lease"].get("lease_id"))
@@ -2595,12 +2733,29 @@ def lenh_kiem_github(a) -> int:
 
 
 def lenh_ai_dang_giu(a) -> int:
+    global _PHIEN_QUET_HIEN_TAI
     root = Path(a.goc or ".").resolve()
     print("PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau origin/<cùng tên> sẽ bị CHẶN")
+    phien = _PhienQuetKho(root) if (GOI_GIT is _GOI_GIT_GOC and _PHIEN_QUET_HIEN_TAI is None) else None
+    if phien is not None:
+        _PHIEN_QUET_HIEN_TAI = phien
+    try:
+        return _lenh_ai_dang_giu_than(a, root, phien)
+    finally:
+        if phien is not None:
+            _PHIEN_QUET_HIEN_TAI = None
+            phien.dong()
+
+
+def _lenh_ai_dang_giu_than(a, root: Path, phien=None) -> int:
+    if phien is not None:
+        phien.dat_pha("phase_1_lease")
     cac_lease = _quet_lease_toan_kho(root, chan_nhanh_tut_sau=True)
     # A0 (spec r9 M2): chế độ CHƯA KÍCH HOẠT — sổ thu hồi phải RỖNG trên mọi ref cục bộ (12 nếu không),
     # và luật mới CHỈ in ở `--du-bao`; verdict sản phẩm bên dưới vẫn là luật cũ (bia mộ hai chiều).
     _, refs_a0 = _cac_ref_cuc_bo(root)
+    if phien is not None:
+        phien.dat_pha("phase_2_guard")
     _kiem_so_rong_khi_chua_kich_hoat(root, refs_a0)
     nguoi_giu = {}
     active_ids = set()
@@ -2726,6 +2881,907 @@ def main(argv=None) -> int:
     except Chan as e:
         print(f"CHAN [{e.ma}]: {e.thong_diep}", file=sys.stderr)
         return e.ma
+
+
+# =====================================================================================
+# wp1758 A3-1 (A1–A2) — API NỘI BỘ chỉ dành cho fixture: chụp ref trên kho Git tạm DO HARNESS sở hữu.
+# Không cờ CLI nào tới được đây và không tuyến production nào gọi (A3 đo bằng sentinel). GIỚI HẠN TRUNG
+# THỰC của A3-1: API KHÔNG chứng nhận bản chụp đến từ đúng kho — mọi kết quả thành công mang ĐÚNG MỘT
+# cặp cấp đỉnh ("nguon_chung_nhan", "chua_chung_nhan"). Chứng nhận nguồn thực (P/D, R/R′, quan sát
+# PID/trace, HEAD vật lý tại P) thuộc A3-2, KHÔNG làm ở đây. API chỉ TRẢ DỮ LIỆU BẤT BIẾN: không kết
+# luận holder, không đọc object, không áp guard thật, không tra lại tên.
+# wp1779 (A3-2a1) THÊM đúng một nghĩa vụ: cạnh đầu `symbolic-ref --no-recurse` của alias local, đọc trong
+# bước local trước khóa ảnh (`_fx1779_canh_dau`). Giá trị cặp cấp đỉnh GIỮ NGUYÊN `chua_chung_nhan`.
+# =====================================================================================
+
+
+def _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, them):
+    """Một lời gọi Git cục bộ, env dựng TỪ RỖNG; HOME rỗng và trace đều nằm TRONG thư mục harness (harness dọn,
+    không rò thư mục tạm, không ghi biến toàn cục). Trace trùng tên ⇒ 12 (cấm chồng bước)."""
+    st, ev, nha = (Path(thu_muc_trace) / (nhan + duoi) for duoi in (".setup.txt", ".ev.json", ".home"))
+    if st.exists() or ev.exists() or nha.exists():
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace {nhan} đã tồn tại — cấm chồng bước hay chạy chồng")
+    git_exe = ghim["git_exe"]
+    try:
+        nha.mkdir()
+        ma = "tl-" + nhan + "-" + os.urandom(8).hex()
+        mt = _env_rong(git_exe, None, str(nha), GIT_TRACE_SETUP=str(st), GIT_TRACE2_EVENT=str(ev),
+                       GIT_CEILING_DIRECTORIES=ghim["duong"]["tran_discovery"], **them, GIT_TRACE2_PARENT_SID=ma)
+        p = _fx1830_chay([git_exe, *doi_so], mt)
+    except OSError as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} không khởi chạy được ({type(e).__name__})") from None
+    if p.returncode != 0 or (p.stderr or "").strip():
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: git {nhan} rc={p.returncode}: {(p.stderr or p.stdout or '').strip()[:160]}")
+    goc_tt, con = [], []
+    try:        # UTF-8 STRICT: byte lạ, JSON hỏng, bản ghi không phải object hay argv sai kiểu đều là trace2 hỏng
+        for d in [json.loads(dong) for dong in ev.read_text(encoding="utf-8").splitlines()]:
+            if d.get("event") in ("start", "child_start"):
+                if type(d["argv"]) is not list or not d["argv"] or any(type(x) is not str for x in d["argv"]):
+                    raise TypeError("argv")     # connector C03: chuỗi, dict, list số hay rỗng đều là trace2 hỏng
+                (goc_tt if d["event"] == "start" else con).append(tuple(d["argv"]))
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace2 của {nhan} hỏng, thiếu hoặc không phải UTF-8") from None
+    if len(goc_tt) < 1:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu bằng chứng trace2 cho bước {nhan}")
+    return p.stdout, (tuple(goc_tt), tuple(con), (ev, ma, p, nhan, ghim["dinh_danh_R"]["goc"]))
+
+
+def _fx1830_chay(lenh, env):
+    """A3-2c′: lệnh Git thật qua `subprocess.Popen` để có PID do hệ điều hành cấp (`Popen.pid`); đọc BYTES, decode UTF-8
+    strict, chuẩn hóa xuống dòng như `_chay_utf8`. Trả đối tượng có returncode, stdout, stderr, pid, t0, t1 (UTC)."""
+    import datetime
+    import types
+    t0 = datetime.datetime.now(datetime.timezone.utc)
+    pr = subprocess.Popen(lenh, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    ra, loi = pr.communicate()
+    t1 = datetime.datetime.now(datetime.timezone.utc)
+    try:
+        ra, loi = (x.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n") for x in (ra, loi))
+    except UnicodeDecodeError as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: output của `{Path(str(lenh[0])).name}` không phải UTF-8 "
+                                      f"({e.reason} tại byte {e.start}) — không đọc tiếp chuỗi đã thay ký tự") from None
+    return types.SimpleNamespace(returncode=pr.returncode, stdout=ra, stderr=loi, pid=pr.pid, t0=t0, t1=t1, lenh=list(lenh))
+
+
+def _fx1830_rang_buoc(ev, ma, p, nhan, goc_R):
+    """A3-2c′: trace2 của lệnh phải KHỚP TỪNG DÒNG hình dạng chuẩn tắc đã đo (Git 2.43/2.56 Linux, 2.56 Windows) — danh
+    sách CHO PHÉP, khóa chặt kiểu/giá trị/parser JSON/worktree R. Mọi lệch ⇒ `Chan` 12 mã H1–H5."""
+    import datetime
+    import math
+    import ntpath
+    i = 1
+    while i < len(p.lenh) - 1 and p.lenh[i] in ("-C", "-c"):
+        i += 2
+    ten = p.lenh[i] if i < len(p.lenh) else None
+    if ten not in ("for-each-ref", "symbolic-ref", "ls-remote"):
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: ràng buộc chứng cứ của {nhan}: H5 lệnh ngoài danh sách cho phép")
+    win, bare = sys.platform == "win32", ten == "ls-remote"
+    dj = [("g", "data_json")] if win else []
+    goc = [("g", "version"), ("g", "start"), *dj, ("g", "cmd_ancestry")]
+    if bare:
+        con = [("c", "version"), ("c", "start"), *[("c", "data_json")] * win, ("c", "cmd_ancestry"), ("c", "cmd_name"), ("c", "data")]
+        mau = [*goc, ("g", "cmd_name"), ("g", "child_start"), *con, ("g", "data"), *[("c", "data_json")] * win, ("c", "exit"),
+               ("c", "atexit"), ("g", "child_exit"), *dj, ("g", "exit"), ("g", "atexit")]
+    else:
+        mau = [*goc, ("g", "def_repo"), ("g", "cmd_name"), *dj, ("g", "exit"), ("g", "atexit")]
+    chung = {"event", "file", "line", "sid", "thread", "time"}
+    rieng = {"version": {"evt", "exe"}, "start": {"argv", "t_abs"}, "cmd_ancestry": {"ancestry"}, "def_repo": {"repo", "worktree"},
+             "cmd_name": {"name", "hierarchy"}, "child_start": {"argv", "child_class", "child_id", "use_shell"},
+             "data": {"category", "key", "nesting", "t_abs", "t_rel", "value"},
+             "data_json": {"category", "key", "nesting", "repo", "t_abs", "t_rel", "value"},
+             "child_exit": {"child_id", "code", "pid", "t_rel"}, "exit": {"code", "t_abs"}, "atexit": {"code", "t_abs"}}
+    so_nguyen = lambda x: type(x) is int  # noqa: E731
+    so_thuc = lambda x: type(x) is float and math.isfinite(x) and x >= 0.0  # noqa: E731
+    chuoi_ds = lambda x: type(x) is list and all(type(y) is str for y in x)  # noqa: E731
+
+    def loi(ma_kiem, ly_do):
+        return Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: ràng buộc chứng cứ của {nhan}: {ma_kiem} {ly_do}")
+
+    def khong_trung(cap):
+        d = {}
+        for k, v in cap:
+            if k in d:
+                raise ValueError("trùng khóa JSON")
+            d[k] = v
+        return d
+
+    def khong_hang(s):
+        raise ValueError(f"hằng JSON cấm: {s}")
+
+    try:
+        su = [json.loads(x, parse_constant=khong_hang, object_pairs_hook=khong_trung)
+              for x in Path(ev).read_text(encoding="utf-8").splitlines()]
+    except (OSError, ValueError) as e:
+        raise loi("H1", f"trace2 không đọc được ({type(e).__name__})") from None
+    if len(su) != len(mau) or any(type(d) is not dict or d.get("event") != m[1] for d, m in zip(su, mau)):
+        raise loi("H1", "chuỗi sự kiện khác hình dạng chuẩn tắc (thiếu, thừa, sai loại hay sai thứ tự dòng)")
+    for d, (_v, loai) in zip(su, mau):
+        if (set(d) != chung | rieng[loai] or type(d["file"]) is not str or not d["file"]
+                or not so_nguyen(d["line"]) or d["line"] < 1 or d["thread"] != "main"):
+            raise loi("H2", f"sự kiện {loai} sai tập khóa hay kiểu (file, line, thread)")
+    sid_re = r"[0-9]{8}T[0-9]{6}\.[0-9]{6}Z-H[0-9a-f]{8}-P([0-9a-f]{8})"
+    g = su[0]["sid"]
+    mg = re.fullmatch(re.escape(ma) + "/" + sid_re, g) if type(g) is str else None
+    c = next((d["sid"] for d, m in zip(su, mau) if m[0] == "c"), None)
+    mc = re.fullmatch(re.escape(g) + "/" + sid_re, c) if type(g) is str and type(c) is str else None
+    if not mg or int(mg.group(1), 16) != p.pid or (bare and (not mc or int(mc.group(1), 16) in (0, p.pid))):
+        raise loi("H3", "sid không mang mã lượt của lệnh, sai dạng, PID gốc khác PID hệ điều hành cấp hay PID con 0/trùng gốc")
+    if any(d["sid"] != (g if v == "g" else c) for d, (v, _l) in zip(su, mau)):
+        raise loi("H3", "sự kiện thuộc tiến trình ngoài cặp gốc/con của lệnh")
+    try:
+        tg = [datetime.datetime.strptime(d["time"], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=datetime.timezone.utc) for d in su]
+    except (TypeError, ValueError):
+        raise loi("H4", "time sai dạng") from None
+    if any(b < a for a, b in zip(tg, tg[1:])) or any(t < p.t0 or t > p.t1 for t in tg):
+        raise loi("H4", "time giảm theo thứ tự dòng hay nằm ngoài [lúc chạy, lúc nhận kết quả] của chính lệnh")
+    gia = {}
+    for d, (v, loai) in zip(su, mau):
+        gia.setdefault((v, loai), []).append(d)
+    vers = gia[("g", "version")] + gia.get(("c", "version"), [])
+    sai = []
+    if not all(type(d["evt"]) is str and type(d["exe"]) is str and d["exe"] for d in vers):
+        sai.append("version")
+    else:
+        evt, exe = {d["evt"] for d in vers}, {d["exe"] for d in vers}
+        if len(evt) != 1 or not evt <= {"3", "4"} or len(exe) != 1:
+            sai.append("version")
+    bg = gia[("g", "start")][0]
+    sai += ["argv gốc"] if bg["argv"] != p.lenh or not so_thuc(bg["t_abs"]) else []
+    cn = gia[("g", "cmd_name")][0]
+    sai += ["cmd_name gốc"] if (cn["name"], cn["hierarchy"]) != (ten, ten) else []
+    sai += ["ancestry"] if not all(chuoi_ds(d["ancestry"]) for k, ds in gia.items() if k[1] == "cmd_ancestry" for d in ds) else []
+    for k, ds in gia.items():
+        if k[1] in ("exit", "atexit") and any(not so_nguyen(d["code"]) or d["code"] != 0 or not so_thuc(d["t_abs"]) for d in ds):
+            sai.append(f"{k[1]} {k[0]}")
+    if not bare:
+        dr = gia[("g", "def_repo")][0]
+        wt_ok = False
+        wt = dr["worktree"]
+        if (so_nguyen(dr["repo"]) and dr["repo"] == 1 and type(wt) is str and wt
+                and os.path.isabs(wt) and not wt.endswith(("/", "\\")) and ntpath.basename(wt) not in (".", "..")):
+            try:
+                st_wt = os.lstat(wt)
+                wt_ok = (st_wt.st_dev, st_wt.st_ino) == tuple(goc_R)
+            except (OSError, ValueError):
+                wt_ok = False
+        if not wt_ok:
+            sai.append("def_repo")
+    else:
+        bc, cs, ce = gia[("c", "start")][0], gia[("g", "child_start")][0], gia[("g", "child_exit")][0]
+        q = bc["argv"][1] if chuoi_ds(bc["argv"]) and len(bc["argv"]) == 2 else None
+        sai += ["start con"] if (q is None or not so_thuc(bc["t_abs"])
+                                 or ntpath.basename(bc["argv"][0]).casefold() not in ("git-upload-pack", "git-upload-pack.exe")) else []
+        nc = gia[("c", "cmd_name")][0]
+        sai += ["cmd_name con"] if (nc["name"], nc["hierarchy"]) != ("upload-pack", "ls-remote/upload-pack") else []
+        mong_q = None if q is None or "'" in q else ("/" + q if win else q)
+        sai += ["child_start"] if (cs["argv"] != ["git-upload-pack '" + str(mong_q) + "'"] or mong_q is None
+                                   or cs["child_class"] != "transport/file" or not so_nguyen(cs["child_id"])
+                                   or cs["child_id"] != 0 or cs["use_shell"] is not True) else []
+        sai += ["child_exit"] if (not so_nguyen(ce["child_id"]) or ce["child_id"] != 0 or not so_nguyen(ce["code"]) or ce["code"] != 0
+                                  or not so_nguyen(ce["pid"]) or ce["pid"] <= 0 or ce["pid"] == p.pid
+                                  or not so_thuc(ce["t_rel"])) else []
+        for k in (("g", "data"), ("c", "data")):
+            dd = gia[k][0]
+            sai += [f"data {k[0]}"] if ((dd["category"], dd["key"], dd["value"], dd["nesting"]) != ("transfer", "negotiated-version", "2", 1)
+                                        or not so_nguyen(dd["nesting"]) or not so_thuc(dd["t_abs"])
+                                        or not so_thuc(dd["t_rel"])) else []
+    for k, ds in gia.items():
+        if k[1] == "data_json" and ([(d["category"], d["key"], d["nesting"]) for d in ds]
+                                    != [("process", "windows/ancestry", 1), ("process", "windows/memory", 1)]
+                                    or not all(so_nguyen(d["nesting"]) and so_nguyen(d["repo"]) and d["repo"] >= 0 and so_thuc(d["t_abs"]) and so_thuc(d["t_rel"]) for d in ds)
+                                    or not chuoi_ds(ds[0]["value"])
+                                    or type(ds[1]["value"]) is not dict):
+            sai.append(f"data_json {k[0]}")
+    if sai:
+        raise loi("H5", f"giá trị ngoài danh sách cho phép: {', '.join(sai)}")
+
+def _fx1780_bo_tri(ghim, nhan, kiem_config):
+    """A3-2a2 bước 1 và 4: bố trí đĩa của R phải ĐÚNG ghim `dinh_danh_R` — không tin đường dẫn, không `.resolve()`.
+
+    (a) `os.lstat` gốc R và `R/.git`: thư mục thật, không reparse point, đúng (dev, inode) ghim; (b) quét đệ quy
+    TOÀN `R/.git` bằng `os.scandir`/`os.lstat` KHÔNG theo liên kết: chỉ thư mục thường và tệp thường (symlink,
+    junction, thiết bị, FIFO đều bị bác), không mục nào tên `commondir` hay `gitdir` (so `casefold()`, kể cả
+    `COMMONDIR`), `refs` đúng ghim; (c) CHỈ SAU (a), (b) và khi `kiem_config` mới đọc byte `config` để so SHA-256.
+    Trả tập (đường tương đối, loại, dev, inode); lệch, thiếu hay không quét được ⇒ `Chan` 12, KHÔNG chạy Git.
+    """
+    import stat
+    dd, goc, tap = ghim["dinh_danh_R"], ghim["duong"]["kho_quan_sat"], set()
+    gitdir = os.path.join(goc, ".git")
+    try:
+        for ten, duong in (("goc", goc), ("gitdir", gitdir)):
+            tt = os.lstat(duong)
+            if (not stat.S_ISDIR(tt.st_mode) or getattr(tt, "st_file_attributes", 0) & 0x400
+                    or (tt.st_dev, tt.st_ino) != tuple(dd[ten])):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí {ten} của R ở {nhan} không phải thư mục thật "
+                                              "đúng (dev, inode) đã ghim — gitfile, liên kết hay kho khác")
+        cho = [(gitdir, "")]
+        while cho:
+            thu_muc, tien_to = cho.pop()
+            with os.scandir(thu_muc) as muc_con:
+                ds = [(m.name, m.path) for m in muc_con]
+            for ten, duong in ds:
+                st = os.lstat(duong)
+                la_tm = stat.S_ISDIR(st.st_mode)
+                if (not (la_tm or stat.S_ISREG(st.st_mode)) or getattr(st, "st_file_attributes", 0) & 0x400
+                        or ten.casefold() in ("commondir", "gitdir")):
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git ở {nhan} có mục ngoài hợp đồng "
+                                                  f"{tien_to + ten} — symlink, reparse point, thiết bị, commondir hay gitdir")
+                tap.add((tien_to + ten, "d" if la_tm else "f", st.st_dev, st.st_ino))
+                if la_tm:
+                    cho.append((duong, tien_to + ten + "/"))
+        if ("refs", "d", *dd["refs"]) not in tap:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git/refs ở {nhan} lệch (dev, inode) đã ghim")
+        if kiem_config and hashlib.sha256(Path(gitdir, "config").read_bytes()).hexdigest() != dd["config_sha256"]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: config của R ở {nhan} lệch SHA-256 đã ghim — include, "
+                                          "includeIf, core.worktree hay byte bất kỳ")
+    except OSError as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R ở {nhan} không quét được ({type(e).__name__})") from None
+    return frozenset(tap)
+
+
+def _fx1780_setup(ghim, thu_muc_trace, nhan):
+    """A3-2a2 bước 3: bằng chứng nguồn do CHÍNH tiến trình Git ghi (`GIT_TRACE_SETUP`) phải chỉ đúng R đã ghim.
+
+    Đọc `<nhan>.setup.txt` (UTF-8 strict). Bốn khóa `git_dir`, `git_common_dir`, `worktree`, `cwd` mỗi khóa ĐÚNG
+    một lần, khác rỗng và khác `(null)`; đường tương đối giải theo `cwd`. So bằng (dev, inode) của `os.lstat` với
+    ghim — KHÔNG so chuỗi đường dẫn (đường tương đương, `C:/…` hay tên 8.3 vẫn là đúng kho). Thiếu tệp, hỏng
+    UTF-8, thiếu hay trùng khóa, `(null)` hoặc khác ghim ⇒ `Chan` 12 trước discovery. Mức bằng chứng: Git tự ghi;
+    quan sát tầng hệ điều hành và PID thuộc A3-2c (E3-1).
+    """
+    dd, tri = ghim["dinh_danh_R"], {}
+    try:
+        for dong in (Path(thu_muc_trace) / (nhan + ".setup.txt")).read_text(encoding="utf-8").splitlines():
+            khoa, _tach, gia = dong.partition(" setup: ")[2].partition(": ")
+            if khoa in ("git_dir", "git_common_dir", "worktree", "cwd"):
+                if khoa in tri or not gia or gia == "(null)":
+                    raise ValueError(f"khóa {khoa} trùng, rỗng hoặc (null)")
+                tri[khoa] = gia
+        for khoa, ten_ghim in (("cwd", "goc"), ("worktree", "goc"), ("git_dir", "gitdir"), ("git_common_dir", "gitdir")):
+            st = os.lstat(os.path.join(tri["cwd"], tri[khoa]))
+            if (st.st_dev, st.st_ino) != tuple(dd[ten_ghim]):
+                raise ValueError(f"khóa {khoa} khác ghim {ten_ghim}")
+    except (OSError, ValueError, KeyError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: trace setup của {nhan} thiếu, hỏng, trùng khóa, (null) hoặc "
+                                      f"không chỉ đúng R đã ghim ({type(e).__name__}: {e})") from None
+
+
+def _fx1780_goi_git_R(ghim, doi_so, thu_muc_trace, nhan):
+    """A3-2a2: MỘT lệnh Git cục bộ (liệt kê hay đọc cạnh) với nguồn R được chứng minh, thứ tự CỐ ĐỊNH bốn bước:
+    (1) bố trí và băm config đúng ghim TRƯỚC khi chạy Git; (2) lệnh thật qua `_fx1758_goi_git`, env dựng từ rỗng,
+    không đặt GIT_DIR, GIT_COMMON_DIR, GIT_WORK_TREE hay GIT_NAMESPACE; (3) trace setup do Git ghi chỉ đúng R;
+    (4) quét lại bố trí, tập phải BẰNG tập trước lệnh — mọi lỗi của lần quét sau cũng là "đổi trong lệnh".
+    Không thêm lệnh Git nào; discovery không đi qua đây."""
+    truoc = _fx1780_bo_tri(ghim, nhan, True)
+    ket_qua_R = _fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, {})
+    _fx1780_setup(ghim, thu_muc_trace, nhan)
+    try:
+        sau = _fx1780_bo_tri(ghim, nhan, False)
+    except Chan as e:
+        sau = e.thong_diep
+    if sau != truoc:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí R/.git đổi trong lệnh {nhan}: "
+                                      f"{sau if type(sau) is str else sorted(x[0] for x in sau ^ truoc)[:5]}")
+    _fx1830_rang_buoc(*ket_qua_R[1][2])
+    return ket_qua_R
+
+
+def _fx1758_tach_remote(ten, remotes):
+    """F02: ghép tên remote theo ranh giới '/'; phải khớp ĐÚNG một cặp (remote ghim, phần nhánh khác rỗng)."""
+    duoi = ten[len("refs/remotes/"):]
+    cap = [(r, duoi[len(r) + 1:]) for r in remotes if duoi.startswith(r + "/") and duoi[len(r) + 1:]]
+    if len(cap) != 1:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} khớp {len(cap)} cặp (remote, nhánh) trong manifest — "
+                                      "không dùng ưu tiên đầu, cuối hay dài nhất")
+    return cap[0]
+
+
+def _fx1779_canh_dau(ghim, thu_muc_trace, luot, ban_ghi, canh):
+    """A3-2a1 (tiêu chí 8): thu CẠNH ĐẦU nguyên tên đầy đủ của từng alias, NGAY trong bước local — sau lệnh liệt
+    kê và TRƯỚC khi khóa ảnh.
+
+    `for-each-ref --format=%(symref)` chỉ cho ĐÍCH CUỐI (đo được trên git 2.43: alias → `refs/fixture/trung-gian`
+    → tracking vẫn báo thẳng tracking), nên cạnh đầu phải hỏi riêng bằng `git symbolic-ref --no-recurse <alias>`,
+    cùng cách ly và env rỗng như lệnh liệt kê. ĐÚNG MỘT lần đọc mỗi alias, KHÔNG lần theo chuỗi (không đọc tiếp
+    cạnh của ref trung gian). Cạnh đầu phải khớp manifest VÀ khớp bản ghi ĐÍCH TRỰC TIẾP trong CÙNG ảnh: ref
+    thường (không symref), đúng remote của alias, đúng tên đầy đủ và đúng OID. Cạnh trung gian dù trùng đích cuối,
+    alias ngoài danh mục, thiếu cạnh, cảnh báo (stderr) hay mất bản ghi đều ⇒ `Chan` 12 TRƯỚC discovery, KHÔNG ảnh
+    một phần. Trả SỐ lệnh cạnh đã chạy thật để `bang_chung` đếm đủ chi phí (mỗi lệnh có trace2 riêng).
+
+    A3-2a1 KHÔNG kết luận nguồn của từng lệnh; wp1780 (A3-2a2) kiểm nguồn R của TỪNG lệnh cạnh bằng cách cho nó
+    đi qua `_fx1780_goi_git_R`. Không quan sát tầng hệ điều hành; `_fx1758_goi_git` vẫn là đường Git duy nhất.
+    """
+    goc, remotes, so = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"]), 0
+    for ten in sorted(canh):
+        out, _tr = _fx1780_goi_git_R(ghim, ["-C", goc, "symbolic-ref", "--no-recurse", ten],
+                                     thu_muc_trace, luot + ".canh." + str(so))
+        so += 1
+        dong, mong = out.splitlines(), (ghim.get("alias_cho_phep") or {}).get(ten)
+        if len(dong) != 1 or not dong[0] or dong[0] != mong or dong[0] != canh[ten]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cạnh đầu của alias {ten} đọc được {dong!r} nhưng manifest "
+                                          f"ghim {mong!r} và đích cuối trong ảnh là {canh[ten]!r} — cạnh TRUNG GIAN dù "
+                                          "trùng đích cuối, gãy, vòng hay ngoài danh mục (KHÔNG lần theo chuỗi)")
+        oid = [b[1] for b in ban_ghi if b[0] == ten]
+        dich = [b for b in ban_ghi if b[0] == dong[0]]
+        if (len(oid) != 1 or len(dich) != 1 or dich[0][2] or dich[0][1] != oid[0]
+                or not dong[0].startswith("refs/remotes/")
+                or _fx1758_tach_remote(dong[0], remotes)[0] != _fx1758_tach_remote(ten, remotes)[0]):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cạnh đầu {dong[0]} của alias {ten} không phải bản ghi ĐÍCH "
+                                          "TRỰC TIẾP kiểu ref thường, đúng remote, đúng tên đầy đủ và đúng OID trong "
+                                          "CÙNG ảnh")
+    return so
+
+
+def _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot):
+    """Bước 1: ĐÚNG MỘT lần liệt kê refs/heads + refs/remotes, kèm ĐÍCH CUỐI của symref ngay trong lần ấy, rồi
+    ĐỌC CẠNH ĐẦU của từng alias (A3-2a1) trước khi khóa ảnh.
+
+    A3-1 chỉ có đích cuối, dùng cho alias, mapping và phân loại miền. wp1779 (A3-2a1) bổ sung cạnh đầu qua
+    `_fx1779_canh_dau`; wp1780 (A3-2a2) kiểm nguồn R của lệnh liệt kê qua `_fx1780_goi_git_R`. Không lookup lại
+    tên sau khi ảnh đã khóa.
+    """
+    goc, remotes = ghim["duong"]["kho_quan_sat"], tuple(ghim["remote_hop_le"])
+    out, _tr = _fx1780_goi_git_R(ghim, ["-C", goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(symref)",
+                                        "refs/heads", "refs/remotes"], thu_muc_trace, luot + ".local")
+    ban_ghi = []
+    for dong in out.splitlines():
+        cot = dong.split("\t")
+        if len(cot) != 3 or not cot[0].startswith(("refs/heads/", "refs/remotes/")):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bản ghi liệt kê cục bộ hỏng hay cắt cụt: {dong!r}")
+        if not SHA40.match(cot[1]) or cot[1] == "0" * 40:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: OID cục bộ không hợp lệ ở {cot[0]}: {cot[1]!r}")
+        ban_ghi.append((cot[0], cot[1], cot[2]))
+    if len({t for t, _o, _d in ban_ghi}) != len(ban_ghi):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: ảnh cục bộ có tên ref trùng")
+    canh = {}
+    for ten, oid, cuoi in ban_ghi:
+        la_alias = ten.startswith("refs/remotes/") and _fx1758_tach_remote(ten, remotes)[1] == "HEAD"
+        if la_alias and not cuoi:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} mang tên alias dành riêng nhưng là ref trực tiếp")
+        if cuoi and not la_alias:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} là symref ngoài hợp đồng (chỉ <remote>/HEAD)")
+        if not la_alias:
+            continue
+        mong = (ghim.get("alias_cho_phep") or {}).get(ten)
+        if mong is None or cuoi != mong:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: alias {ten} có đích cuối {cuoi!r}, manifest ghim {mong!r} "
+                                          "— gãy, vòng hay ngoài danh mục")
+        dich = [b for b in ban_ghi if b[0] == cuoi]
+        if (len(dich) != 1 or dich[0][2] or dich[0][1] != oid or not cuoi.startswith("refs/remotes/")
+                or _fx1758_tach_remote(cuoi, remotes)[0] != _fx1758_tach_remote(ten, remotes)[0]):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: đích cuối của {ten} không phải tracking thường cùng "
+                                          f"remote, cùng OID trong CÙNG ảnh ({cuoi})")
+        canh[ten] = cuoi
+    # `for-each-ref` BỎ LẶNG LẼ symref gãy hoặc vòng (đo được: rc=0, stderr rỗng, không có bản ghi nào) — nên
+    # thiếu bản ghi KHÔNG được coi là "không có alias". Mọi alias đã ghim phải có mặt ở ĐÂY.
+    if set(canh) != set(ghim.get("alias_cho_phep") or {}):
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: manifest ghim alias {sorted(ghim.get('alias_cho_phep') or {})} "
+                                      f"nhưng ảnh cục bộ chỉ chứng minh được {sorted(canh)} — gãy, vòng hoặc mất bản ghi")
+    # Cạnh đầu đọc TRONG bước local, sau lần liệt kê DUY NHẤT và TRƯỚC khi ảnh được khóa (trả về cho người gọi).
+    so_canh = _fx1779_canh_dau(ghim, thu_muc_trace, luot, tuple(ban_ghi), canh)
+    return tuple(ban_ghi), canh, so_canh
+
+
+def _fx1776_P(ghim, nhan):
+    """A3-2b′ (wp1800) bước 1 và 4: thư mục chạy discovery và bố trí đĩa của P phải ĐÚNG hợp đồng — chỉ đọc đĩa
+    (`os.lstat`, `os.scandir`, `os.listdir`, đọc byte), KHÔNG chạy Git và không theo liên kết.
+
+    (a0) `thu_muc_sach`, `tran_discovery`, `gitdir_P` ở dạng CHUẨN TẮC: `str`, `os.path.realpath(x) == x` (không liên
+    kết ở bất kỳ thành phần nào, không `..`, không dấu phân cách cuối) và không chứa `os.pathsep` (Git cắt trần
+    discovery theo ký tự ấy); (a) `thu_muc_sach` là thư mục thật RỖNG mà cha trực tiếp là `tran_discovery`; (b) P theo
+    DANH SÁCH CHO PHÉP: gốc thư mục thật đúng (dev, inode) ghim, mỗi mục cấp gốc thuộc tập biết trước và đúng loại
+    (`HEAD`, `config`, `objects`, `refs` bắt buộc), cây con `objects`, `hooks`, `info` theo mẫu tên cho phép (`branches`
+    phải rỗng), chỉ thư mục và tệp thường, không reparse point, MỖI thư mục đọc và duyệt được, mỗi tệp đọc được
+    (`os.access`: thiếu quyền duyệt thì upload-pack coi P không phải kho và rẽ sang `<P>.git`); `refs` đúng ghim;
+    SHA-256 byte `config` đúng ghim — P luôn là git dir hợp lệ, không `.git`, không alternates, nên `enter_repo` của
+    upload-pack dừng ngay ở P; (c) ref lá dưới `refs/heads` đúng một OID 40 hex khác 0 + LF; `packed-refs` rỗng hoặc
+    kết thúc LF, header chỉ ở dòng đầu, không trùng tên head, OID khác 0 (cả dòng `^`), `^` chỉ sau ref ngoài heads; lá thắng
+    packed; (d) `HEAD` đúng `ref: refs/heads/<X>` + LF và X là head vật lý (KHÔNG so X với default ghim ở đây).
+    Trả (tập bố trí, "refs/heads/<X>", ảnh heads dạng tuple đã sắp); lệch, thiếu hay không quét được ⇒ `Chan` 12."""
+    import stat
+    dd, d = ghim["dinh_danh_P"], ghim["duong"]
+    P, sach = d["gitdir_P"], d["thu_muc_sach"]
+    cho_phep = {"HEAD": "f", "config": "f", "objects": "d", "refs": "d", "packed-refs": "f?", "description": "f?",
+                "hooks": "d?", "info": "d?", "branches": "d?"}
+    mau_con = (("hooks/", r"[^/]+\.sample", "f"), ("info/", r"exclude", "f"),
+               ("objects/", r"pack|info|[0-9a-f]{2}", "d"), ("objects/pack/", r"pack-[0-9a-f]{40,64}\.(pack|idx|rev|bitmap)", "f"),
+               ("objects/", r"[0-9a-f]{2}/[0-9a-f]{38,62}", "f"), ("refs/", r".+", "df"))
+    def that(duong_tm):
+        tt = os.lstat(duong_tm)
+        return stat.S_ISDIR(tt.st_mode) and not getattr(tt, "st_file_attributes", 0) & 0x400, (tt.st_dev, tt.st_ino)
+    try:
+        if any(type(x) is not str or os.path.realpath(x) != x or os.pathsep in x for x in (sach, d["tran_discovery"], P)):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: đường dẫn fixture ở {nhan} không ở dạng chuẩn tắc (realpath, "
+                                          "không os.pathsep) — liên kết, '..', dấu phân cách cuối hay trần bị cắt")
+        if not that(sach)[0] or os.listdir(sach) or os.path.dirname(sach) != d["tran_discovery"] or not that(d["tran_discovery"])[0]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thư mục sạch ở {nhan} không phải thư mục thật RỖNG ngay dưới "
+                                          "tran_discovery — kho, kho bare hay kho cha có thể đổi đích discovery")
+        if that(P) != (True, tuple(dd["goc"])):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí goc của P ở {nhan} không phải thư mục thật đúng "
+                                          "(dev, inode) đã ghim — liên kết, junction hay kho khác")
+        tap, cho = set(), [(P, "")]
+        while cho:
+            tm_P, tien = cho.pop()
+            with os.scandir(tm_P) as muc_P:
+                ds_P = [(m.name, m.path) for m in muc_P]
+            for ten, duong_P in ds_P:
+                tt = os.lstat(duong_P)
+                loai = "d" if stat.S_ISDIR(tt.st_mode) else "f" if stat.S_ISREG(tt.st_mode) else ""
+                rel = tien + ten
+                hop = (cho_phep.get(rel, "")[:1] == loai) if not tien else any(
+                    rel.startswith(g) and re.fullmatch(m_, rel[len(g):]) and loai in l_ for g, m_, l_ in mau_con)
+                if (not loai or getattr(tt, "st_file_attributes", 0) & 0x400 or not hop
+                        or not os.access(duong_P, os.R_OK | (os.X_OK if loai == "d" else 0))):   # thiếu X: Git coi P không phải kho
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P ở {nhan} có mục ngoài danh sách cho phép "
+                                                  f"{rel} — .git, alternates, liên kết, reparse point, sai loại hay mất quyền đọc/duyệt")
+                tap.add((rel, loai, tt.st_dev, tt.st_ino))
+                cho += [(duong_P, rel + "/")] if loai == "d" else []
+        loai_P = {x[0]: x[1] for x in tap}
+        if (any(loai_P.get(k) != v for k, v in cho_phep.items() if not v.endswith("?"))
+                or ("refs", "d", *dd["refs"]) not in tap
+                or hashlib.sha256(Path(P, "config").read_bytes()).hexdigest() != dd["config_sha256"]):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu HEAD/config/objects/refs, hoặc refs hay config của P "
+                                          f"ở {nhan} lệch ghim")
+        anh, sau_ref, tho = {}, None, Path(P, "packed-refs").read_bytes() if "packed-refs" in loai_P else b""
+        for i, dong in enumerate(tho.split(b"\n")[:-1] if tho.endswith(b"\n") else [b"\r"] if tho else []):
+            k = re.fullmatch(rb"([0-9a-f]{40}) (refs/[^\s]+)|\^([0-9a-f]{40})|(# [^\r]*)", dong)
+            if (not k or (k.group(4) is not None and i) or (k.group(3) is not None
+                    and (sau_ref is None or sau_ref.startswith(b"refs/heads/"))) or k.group(1) == b"0" * 40
+                    or k.group(3) == b"0" * 40      # OID 0 ở dòng `^` (peel) cũng là packed-refs hỏng
+                    or (k.group(2) is not None and k.group(2).decode("utf-8") in anh)):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: packed-refs của P ở {nhan} hỏng, trùng, OID 0 hay head có "
+                                              "dòng ^ (loại vật lý)")
+            sau_ref = k.group(2)
+            if sau_ref and sau_ref.startswith(b"refs/heads/"):
+                anh[sau_ref.decode("utf-8")] = k.group(1).decode("ascii")
+        for ten, loai in sorted(loai_P.items()):
+            if ten.startswith("refs/heads/") and loai == "f":
+                gt = Path(P, ten).read_bytes()
+                if not re.fullmatch(rb"[0-9a-f]{40}\n", gt) or gt[:40] == b"0" * 40:
+                    raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: head {ten} của P ở {nhan} không phải ref thường "
+                                                  "một OID (symref, hỏng hay CRLF) — loại vật lý")
+                anh[ten] = gt[:40].decode("ascii")
+        k = re.fullmatch(rb"ref: (refs/heads/[^\n]+)\n", Path(P, "HEAD").read_bytes())
+        if not k or k.group(1).decode("utf-8") not in anh:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: HEAD vật lý của P ở {nhan} không phải symref TRỰC TIẾP tới một "
+                                          "head thường — detached, chuỗi qua ref ngoài heads, hỏng hay head không tồn tại")
+    except (OSError, ValueError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P ở {nhan} không quét được ({type(e).__name__})") from None
+    return frozenset(tap), k.group(1).decode("utf-8"), tuple(sorted(anh.items()))
+
+
+def _fx1776_phuc_vu(ghim, thu_muc_trace, nhan):
+    """A3-2b′ (wp1800) bước 3: bằng chứng do CHÍNH tiến trình phục vụ ghi (trace2) phải chỉ đúng P đã ghim.
+
+    Không có trace setup (discovery không mở kho cục bộ nào); trong `<nhan>.ev.json` ĐÚNG hai sự kiện `start`: gốc
+    và ĐÚNG một con có `sid` = `<sid gốc>/<đuôi>` (gốc, đuôi KHÁC RỖNG), mang ĐÚNG một `cmd_name` tên `upload-pack`,
+    `argv` hai phần tử với `ntpath.basename(argv[0]).casefold()` là `git-upload-pack` hoặc `git-upload-pack.exe`;
+    `argv[1]` không kết thúc bằng dấu phân cách hay `.`/`..` và `os.lstat(argv[1])` cùng (dev, inode) ghim của P — KHÔNG
+    so chuỗi. Sai ⇒ `Chan` 12. Đây là vế ĐỐI CHIẾU: `argv[1]` không lộ lối rẽ của `enter_repo`, chứng minh "chỉ mở P"
+    dựa trên bước 1(b). Mức bằng chứng: Git tự ghi; PID và quan sát tầng hệ điều hành thuộc A3-2c (E3-3)."""
+    import ntpath
+    tm = Path(thu_muc_trace)
+    try:
+        if (tm / (nhan + ".setup.txt")).exists():
+            raise ValueError("discovery đã mở một kho cục bộ (có trace setup)")
+        su = [json.loads(x) for x in (tm / (nhan + ".ev.json")).read_text(encoding="utf-8").splitlines()]
+        bd = [x for x in su if x["event"] == "start"]
+        con = bd[1:] if bd else []
+        ten_lenh = [x["name"] for x in su if x["event"] == "cmd_name" and con and x["sid"] == con[0]["sid"]]
+        if (len(con) != 1 or con[0]["sid"].rpartition("/")[0] != bd[0]["sid"] or ten_lenh != ["upload-pack"]
+                or not bd[0]["sid"] or not con[0]["sid"].rpartition("/")[2]     # sid gốc hay đuôi riêng của con RỖNG
+                or len(con[0]["argv"]) != 2
+                or ntpath.basename(con[0]["argv"][0]).casefold() not in ("git-upload-pack", "git-upload-pack.exe")):
+            raise ValueError("không đúng một tiến trình upload-pack con của lượt")
+        if con[0]["argv"][1].endswith(("/", "\\")) or ntpath.basename(con[0]["argv"][1]) in (".", ".."):
+            raise ValueError("argv[1] kết thúc bằng dấu phân cách hay thành phần `.`/`..` — lstat sẽ đi theo liên kết")
+        tt = os.lstat(con[0]["argv"][1])
+        if (tt.st_dev, tt.st_ino) != tuple(ghim["dinh_danh_P"]["goc"]):
+            raise ValueError("upload-pack phục vụ thư mục khác P đã ghim")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: tiến trình phục vụ của {nhan} không chứng minh được chỉ mở P "
+                                      f"({type(e).__name__}: {e})") from None
+
+
+def _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam):
+    """Bước 2: ĐÚNG MỘT lần discovery `ls-remote --symref` qua đường file:// tuyệt đối tới P của fixture.
+
+    wp1800 (A3-2b′) bọc lệnh ấy theo NĂM bước cố định, mọi chặn là `Chan` 12, không ảnh một phần và KHÔNG thêm lệnh
+    Git nào: (1) `_fx1776_P` TRƯỚC discovery (chặn ở đây thì không có trace `<luot>.bare.*`); (2) discovery như cũ;
+    (3) `_fx1776_phuc_vu` trên trace2 của chính lượt; (4) `_fx1776_P` lần hai phải BẰNG lần đầu — mọi lỗi của lần quét
+    sau cũng là "đổi trong discovery"; (5) parser A3-1 (`_fx1776_doc`, seam `quang_ba_tho` nếu có) rồi đối chiếu ba
+    nguồn trên advertisement THẬT: default quảng bá = HEAD vật lý, tập (tên, OID) heads quảng bá = ảnh heads vật lý.
+    Cổng CUỐI của lệnh là `_fx1830_rang_buoc` (wp1830). L không quan sát tầng hệ điều hành (E3-3).
+    """
+    truoc_P = _fx1776_P(ghim, luot + ".bare")
+    out, _tr = _fx1758_goi_git(ghim, ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always", "-C",
+                                      ghim["duong"]["thu_muc_sach"], "ls-remote", "--symref",
+                                      Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
+                               thu_muc_trace, luot + ".bare", {"GIT_ALLOW_PROTOCOL": "file"})
+    _fx1776_phuc_vu(ghim, thu_muc_trace, luot + ".bare")
+    try:
+        sau_P = _fx1776_P(ghim, luot + ".bare")
+    except Chan as e:
+        sau_P = e.thong_diep
+    if sau_P != truoc_P:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: bố trí P đổi trong discovery {luot}.bare: "
+                                      f"{sau_P if type(sau_P) is str else 'HEAD, heads hay mục thư mục'}")
+    _fx1830_rang_buoc(*_tr[2])
+    van = out if (seam or {}).get("quang_ba_tho") is None else seam["quang_ba_tho"]
+    mac_dinh, heads = _fx1776_doc(van)
+    md_that, hd_that = (mac_dinh, heads) if van is out else _fx1776_doc(out)
+    if md_that != truoc_P[1] or tuple(sorted(hd_that.items())) != truoc_P[2]:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: đối chiếu ba nguồn P ở {luot}.bare lệch — HEAD vật lý "
+                                      f"{truoc_P[1]!r}, default quảng bá {md_that!r}, heads vật lý ≠ heads quảng bá")
+    return mac_dinh, heads
+
+
+def _fx1776_doc(van):
+    """Parser advertisement của A3-1, chuyển NGUYÊN VĂN từ `_fx1758_quang_ba` (không đổi luật, không đổi thứ tự chẩn
+    đoán): trả (default, {tên head: OID}) hoặc `Chan` 12."""
+    mac_dinh, heads = None, {}
+    for dong in van.splitlines():
+        if dong.startswith("ref: "):
+            cot = dong[5:].split("\t")
+            if len(cot) != 2 or cot[1] != "HEAD" or not cot[0].startswith("refs/heads/"):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: dòng symref của advertisement hỏng hay ngoài HEAD: {dong!r}")
+            if mac_dinh is not None:
+                raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: advertisement có nhiều symref HEAD")
+            mac_dinh = cot[0]
+            continue
+        cot = dong.split("\t")
+        if len(cot) != 2 or not SHA40.match(cot[0]) or cot[0] == "0" * 40 or not cot[1]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: dòng advertisement hỏng, cắt cụt hay OID sai: {dong!r}")
+        if cot[1] in heads:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: advertisement trùng bản ghi {cot[1]}")
+        heads[cot[1]] = cot[0]
+    oid_head = heads.pop("HEAD", None)
+    if mac_dinh is None or oid_head is None or heads.get(mac_dinh) != oid_head:
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: máy chủ không quảng bá symref HEAD hợp lệ cùng OID")
+    if any(not t.startswith("refs/heads/") for t in heads):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: advertisement có ref ngoài refs/heads")
+    return mac_dinh, heads
+
+
+def _anh_ref_nguon_fixture(ghim, thu_muc_trace, luot, seam):
+    """A1/A2 — bản chụp BẤT BIẾN của hai miền ref trên fixture ghim, ĐÃ chứng nhận nguồn thực (wp1830, A3-2c′).
+
+    Trả tuple các cặp (khóa, giá trị) với ĐÚNG MỘT cặp cấp đỉnh ``("nguon_chung_nhan", "da_chung_nhan")`` ở vị trí
+    CUỐI, chỉ khi ĐỦ bằng chứng nguồn của MỌI lệnh: bố trí và trace setup chỉ R (wp1780); bố trí, tiến trình phục vụ,
+    HEAD vật lý chỉ P (wp1800); mã lượt riêng, PID do hệ điều hành cấp và hình dạng trace2 từng dòng (cổng CUỐI
+    `_fx1830_rang_buoc`). L không dùng năng lực riêng một nền. Giới hạn đã duyệt (E3-8): PID upload-pack giả nhất
+    quán, hay trace phát lại đã đổi mã, PID gốc và ánh xạ `time` vào cửa sổ của lệnh, L KHÔNG tự phát hiện. Mọi thiếu
+    hụt bằng chứng ⇒ `Chan` mã 12 và KHÔNG ảnh một phần. Thứ tự provenance theo bytes refname; giữ mọi alias cùng OID.
+    """
+    try:
+        duong = [thu_muc_trace, ghim["git_exe"], *(ghim["duong"][k] for k in ("kho_quan_sat", "thu_muc_sach", "gitdir_P", "tran_discovery"))]
+        if not all(type(d) is str and Path(d).is_absolute() for d in duong):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: mọi đường dẫn của fixture (cả git_exe) phải TUYỆT ĐỐI: {duong!r}")
+        _fx1758_kiem_kieu(ghim, luot)
+        return _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError, OSError) as e:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: manifest hoặc dữ liệu fixture hỏng hay thiếu "
+                                      f"({type(e).__name__}: {e}) — không trả ảnh một phần") from None
+
+
+def _fx1758_kiem_kieu(ghim, luot):
+    """Connector C02/C03: kiểu ĐÚNG của manifest và `luot` trước mọi lời gọi — không ép kiểu mềm (NaN, chuỗi tách ký tự,
+    dict thành cặp khóa) và `luot` là MỘT tên trơn nên trace không thoát khỏi thư mục harness."""
+    t, rm, up = ghim["tran_occurrence"], ghim["remote_hop_le"], ghim["upstream"]
+    if (type(luot) is not str or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", luot) or type(t) is not int or t < 1
+            or type(rm) not in (list, tuple) or not rm or any(type(r) is not str or not r for r in rm)
+            or type(ghim["remote_canonical"]) is not str or type(ghim["nhanh_mac_dinh"]) is not str or type(up) is not dict
+            or any(c is not None and (type(c) not in (list, tuple) or any(type(x) is not str for x in c)) for c in up.values())):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (tran_occurrence int ≥ 1, remote_hop_le danh sách "
+                                      "chuỗi, upstream dict cặp chuỗi) hoặc `luot` không phải một tên trơn")
+    dd = ghim.get("dinh_danh_R")    # A3-2a2: `.get` để THIẾU khóa cũng là "manifest sai kiểu", không rơi vào KeyError
+    if (type(dd) is not dict or set(dd) != {"goc", "gitdir", "refs", "config_sha256"}
+            or any(type(dd[k]) not in (list, tuple) or len(dd[k]) != 2 or any(type(x) is not int for x in dd[k])
+                   for k in ("goc", "gitdir", "refs"))
+            or type(dd["config_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", dd["config_sha256"])):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (dinh_danh_R phải là dict đúng bốn khóa: goc, "
+                                      "gitdir, refs là cặp (dev, inode) số nguyên; config_sha256 là 64 hex thường)")
+    dp = ghim.get("dinh_danh_P")    # A3-2b′ (wp1800): cùng luật kiểu với dinh_danh_R, ĐÚNG ba khóa, `.get` như trên
+    if (type(dp) is not dict or set(dp) != {"goc", "refs", "config_sha256"}
+            or any(type(dp[k]) not in (list, tuple) or len(dp[k]) != 2 or any(type(x) is not int for x in dp[k])
+                   for k in ("goc", "refs"))
+            or type(dp["config_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", dp["config_sha256"])):
+        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: manifest sai kiểu (dinh_danh_P phải là dict đúng ba khóa: goc, "
+                                      "refs là cặp (dev, inode) số nguyên; config_sha256 là 64 hex thường)")
+
+
+def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
+    """Thân của `_anh_ref_nguon_fixture`: khóa ảnh local, ĐÚNG MỘT discovery, đối chiếu chéo rồi mới phân miền."""
+    ban_ghi, canh, so_canh = _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot)
+    mac_dinh_ghim = "refs/heads/" + ghim["nhanh_mac_dinh"]
+    remotes, canonical = tuple(ghim["remote_hop_le"]), ghim["remote_canonical"]
+    # Đóng băng manifest upstream NGAY: bản sao tuple, không giữ tham chiếu mutable của người gọi.
+    up = {ten: cap if cap is None else tuple(cap) for ten, cap in ghim["upstream"].items()}
+    lech = set(up) ^ {ten for ten, _oid, _d in ban_ghi if ten.startswith("refs/heads/")}
+    if lech:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {sorted(lech)} thiếu khai báo upstream đã xác minh trong manifest "
+                                      "hoặc là nhánh ma không có trong ảnh cục bộ")
+    for ten, cap in up.items():
+        if cap is not None and (len(cap) != 2 or not cap[0].startswith("refs/remotes/")):
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} ghim là {cap} — phải là cặp (tracking "
+                                          "refs/remotes/…, OID); không trỏ nhánh local, không tự vòng")
+        if cap is not None and not [b for b in ban_ghi if (b[0], b[1], b[2]) == (cap[0], cap[1], "")]:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} ghim là {cap} nhưng ảnh cục bộ không "
+                                          "có cặp (tên đầy đủ, OID) ấy — không so bằng OID đơn độc")
+    mac_dinh, heads = _fx1758_quang_ba(ghim, thu_muc_trace, luot, seam)
+    if mac_dinh != mac_dinh_ghim:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: default được quảng bá {mac_dinh!r} khác default ghim "
+                                      f"{mac_dinh_ghim!r} — không tin ảnh local thay cho đối chiếu")
+    cuc_bo, tracking, du = {t: o for t, o, d in ban_ghi if not d}, {}, []
+    for ten, oid in sorted(heads.items()):
+        tr_ten = f"refs/remotes/{canonical}/{ten[len('refs/heads/'):]}"
+        if cuc_bo.get(tr_ten) != oid:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: server head {ten} ({oid[:12]}) thiếu tracking {tr_ten} "
+                                          f"đúng OID (cục bộ {(cuc_bo.get(tr_ten) or '<thiếu>')[:12]}); local không bù")
+        tracking[tr_ten] = oid
+    mac_dinh_tr = f"refs/remotes/{canonical}/{ghim['nhanh_mac_dinh']}"
+    if mac_dinh_tr not in tracking or canh.get(f"refs/remotes/{canonical}/HEAD") != mac_dinh_tr:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: thiếu tracking canonical {mac_dinh_tr} hoặc alias HEAD lệch đích")
+    for ten, cap in up.items():     # chỉ SAU đối chiếu server mới biết tracking canonical nào là stale
+        if cap is not None and _fx1758_tach_remote(cap[0], remotes)[0] == canonical and cap[0] not in tracking:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: upstream của {ten} trỏ vào tracking STALE {cap[0]} — "
+                                          "server không quảng bá head ấy")
+    xuat, lease, guard = [], [], []
+    for ten, oid, _d in sorted(ban_ghi, key=lambda b: b[0].encode("utf-8")):
+        cap = up.get(ten) if ten.startswith("refs/heads/") else None
+        if ten.startswith("refs/heads/"):
+            vai = "head_cuc_bo"
+        else:
+            remote, nhanh = _fx1758_tach_remote(ten, remotes)
+            vai = ("alias" if nhanh == "HEAD" else "tracking_remote_khac" if remote != canonical
+                   else "tracking_canonical" if ten in tracking else "tracking_stale")
+            du.append(ten) if vai == "tracking_stale" else None
+        xuat.append((len(xuat), ten, oid, "symref" if ten in canh else "thuong", vai, "cuc_bo", cap, canh.get(ten)))
+        lease.append(ten) if vai in ("head_cuc_bo", "tracking_canonical", "tracking_remote_khac") else None
+        guard.append(ten) if vai != "alias" else None
+    xuat.append((len(xuat), "HEAD", heads[mac_dinh], "symref", "server_HEAD", "quang_ba", None, mac_dinh))
+    for ten, oid in sorted(heads.items(), key=lambda kv: kv[0].encode("utf-8")):
+        xuat.append((len(xuat), ten, oid, "thuong", "server_head", "quang_ba", None, None))
+    tran = min(ghim["tran_occurrence"], 10000)       # manifest chỉ được HẠ cận (int ≥ 1, kiểm ở `_fx1758_kiem_kieu`)
+    if len(xuat) > tran:
+        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: fixture có {len(xuat)} occurrence > cận {tran}")
+    return (("occurrence", tuple(xuat)),
+            ("mien", (("lease", tuple(lease)), ("guard", tuple(guard)), ("stale", tuple(sorted(du))),
+                      ("canonical_goc", heads[mac_dinh]), ("mac_dinh", mac_dinh))),
+            # `so_lenh` = 2 bước nền (liệt kê + discovery) CỘNG số lệnh cạnh đầu đã chạy thật; `so_canh` là SỐ
+            # (không phải đường dẫn) nên ảnh vẫn so bằng nhau giữa hai fixture khác thư mục.
+            ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2 + so_canh),
+                            ("so_canh", so_canh))),
+            ("nguon_chung_nhan", "da_chung_nhan"))
+
+
+class _PhienQuetKho:
+    """Phiên quét lạnh cho một lượt `ai-dang-giu` (Pha C / #1160): 1 `for-each-ref` + 1 `KhoObject`
+    dùng chung memo qua ancestry → phase_1_lease → phase_2_guard → phase_3_forecast; fail-closed 12."""
+
+    def __init__(self, goc: Path):
+        self.goc, self.kho, self.obs, self.pha_hien_tai = goc.resolve(), None, _OBSERVER_WP1160, "ancestry"
+        self.ten_nhanh, self.refs, self.refs_oid, self.alias_oid, self.upstream = set(), [], {}, {}, {}
+        self.commit_to_root, self._cay_cache, self._expand_seen = {}, {}, set()
+        self.yaml_theo_oid: dict = {}   # wp1846 H1: một phiên = một invocation, chung cho phase_1_lease và dự báo
+        out = _for_each_ref_cuc_bo(self.goc, "%(refname)%09%(objectname)%09%(upstream)")
+        for dong in out.splitlines():
+            cot = dong.split("\t")
+            if len(cot) != 3 or not SHA40.fullmatch(cot[1]):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: for-each-ref có dòng hỏng: {dong!r}")
+            r, oid, up = cot[0].strip(), cot[1], cot[2]
+            if not r:
+                continue
+            if r.endswith("/HEAD"):
+                self.alias_oid[r] = oid
+                continue
+            self.refs.append(r); self.refs_oid[r] = oid
+            if r.startswith("refs/heads/"):
+                self.ten_nhanh.add(r[len("refs/heads/"):]); self.upstream[r] = up
+            elif r.startswith("refs/remotes/origin/"):
+                self.ten_nhanh.add(r[len("refs/remotes/origin/"):])
+
+    def khop_goc(self, goc: Path) -> bool:
+        return goc.resolve() == self.goc
+
+    def dat_pha(self, ten: str) -> None:
+        self.pha_hien_tai = ten
+        if self.obs is not None:
+            self.obs["phase"] = ten
+
+    def _giai_commit(self, oid: str) -> str:
+        if oid not in self.commit_to_root:
+            pha_cu = self.pha_hien_tai
+            if self.obs is not None: self.obs["phase"] = "ancestry"
+            try:
+                rt, parents = self.kho.commit(oid)
+            finally:
+                if self.obs is not None: self.obs["phase"] = pha_cu
+            self.commit_to_root[oid] = rt
+            if self.obs is not None: self.obs["edges"] += len(parents)
+        return self.commit_to_root[oid]
+
+    def dam_bao_kho(self) -> None:
+        if self.kho is not None:
+            return
+        if self.obs is not None: self.obs["on_ctor_start"]()
+        self.kho = KhoObject(self.goc, cho_phep_nong=True)   # chỉ đọc tip/tree/blob của từng ref, không gọi `to_tien`
+        if self.obs is not None: self.obs["on_ctor_end"](self.kho, len(self.refs))
+        for r in self.refs:
+            self._giai_commit(self.refs_oid[r])
+
+    def tree_cua_ref(self, ref_hoac_tree: str) -> str | None:
+        if SHA40.fullmatch(ref_hoac_tree):
+            return ref_hoac_tree
+        oid = self.refs_oid.get(ref_hoac_tree) or self.alias_oid.get(ref_hoac_tree)
+        if not oid:
+            return None
+        self.dam_bao_kho()
+        return self._giai_commit(oid)
+
+    def _doc_cay(self, rt: str, thu_muc: str, de_quy: bool, pha: str) -> list[tuple]:
+        pha_cu = self.obs["phase"] if self.obs is not None else pha
+        if self.obs is not None: self.obs["phase"] = pha
+        try:
+            muc = self.kho.tim(rt, thu_muc)
+            if muc is None:
+                return []
+            mode, oid, loai = muc
+            if not de_quy or loai != "tree":
+                return [(mode, loai, oid, thu_muc)]
+            ket, ngan = [], [(oid, thu_muc)]
+            while ngan:
+                t_oid, prefix = ngan.pop()
+                for m, ten, o, l in self.kho.tree(t_oid):
+                    duong = f"{prefix}/{ten}"
+                    ngan.append((o, duong)) if l == "tree" else ket.append((m, l, o, duong))
+            ket.sort(key=lambda x: x[3].encode("utf-8"))
+            return ket
+        finally:
+            if self.obs is not None: self.obs["phase"] = pha_cu
+
+    def liet_ke_tree(self, ref_hoac_tree: str, thu_muc: str, *, de_quy: bool = True,
+                     pha: str | None = None) -> list[tuple]:
+        self.dam_bao_kho()
+        rt = self.tree_cua_ref(ref_hoac_tree)
+        if not rt:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: không thấy ref/tree {ref_hoac_tree}")
+        pha_dung = pha or self.pha_hien_tai
+        k = (rt, thu_muc, de_quy)
+        if de_quy and thu_muc in ("ops/leases", THU_MUC_SO) and pha_dung in ("phase_1_lease", "phase_2_guard", "phase_3_forecast"):
+            if (rt, pha_dung) not in self._expand_seen:
+                self._expand_seen.add((rt, pha_dung))
+                if self.obs is not None: self.obs["expand_pairs"].append([rt, pha_dung])
+                self._cay_cache[k] = self._doc_cay(rt, thu_muc, de_quy, pha_dung)
+                return self._cay_cache[k]
+        if k not in self._cay_cache:
+            self._cay_cache[k] = self._doc_cay(rt, thu_muc, de_quy, pha_dung)
+        return self._cay_cache[k]
+
+    def doc_blob_oid(self, blob_oid: str, *, pha: str | None = None) -> str:
+        self.dam_bao_kho()
+        pha_cu = self.obs["phase"] if self.obs is not None else self.pha_hien_tai
+        if self.obs is not None: self.obs["phase"] = pha or self.pha_hien_tai
+        try:
+            return self.kho.doc(blob_oid, "blob").decode("utf-8")
+        except UnicodeDecodeError:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: blob {blob_oid[:12]} không phải UTF-8") from None
+        finally:
+            if self.obs is not None: self.obs["phase"] = pha_cu
+
+    def doc_blob_duong(self, ref_hoac_tree: str, duong: str):
+        self.dam_bao_kho()
+        rt = self.tree_cua_ref(ref_hoac_tree)
+        if not rt:
+            return None
+        if self.obs is not None: self.obs["phase"] = self.pha_hien_tai
+        muc = self.kho.tim(rt, duong)
+        if muc is None or muc[2] != "blob":
+            return None
+        raw = self.kho.doc(muc[1], "blob")
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {duong} tại {ref_hoac_tree} không phải UTF-8") from None
+        return raw
+
+    def tang_rows(self) -> None:
+        if self.obs is not None: self.obs["rows"] += 1
+
+    def ghi_map_ref(self, map_ref: dict) -> None:
+        if self.obs is not None:
+            self.obs["provenance_by_pair"] = {f"{oid}:{duong}": len(rlist) for (oid, duong), rlist in map_ref.items()}
+
+    def dong(self) -> None:
+        if self.kho is not None:
+            if self.obs is not None: self.obs["tong_bytes"] = self.kho.tong_bytes
+            self.kho.dong(); self.kho = None
+
+
+def _wp1160_benchmark_adapter(wl: dict, luot_idx: int) -> dict:
+    """Adapter cho benchmark Pha B (`--candidate-callable`): `_anh_ref_nguon_fixture` + production `ai-dang-giu`."""
+    global _OBSERVER_WP1160
+    import contextlib, io
+    phases = ("ancestry", "phase_1_lease", "phase_2_guard", "phase_3_forecast")
+    get_spawns = wl.get("_spawn_count") or (lambda: 0)
+    st: dict = {
+        "phase": "ancestry", "fw": 0, "ctor_s0": 0, "ctor_spawns": 0, "iw": 0,
+        "M_by_phase": {p: 0 for p in phases}, "phase_hits": {p: 0 for p in phases},
+        "raw_keys": [], "raw_key_counts": {}, "expand_pairs": [], "provenance_by_pair": {},
+        "doc_calls": 0, "failed_spawns": 0, "dwell_rereads": 0, "edges": 0, "rows": 0,
+        "tong_bytes": 0, "store_count": 0, "alternates_count": 0, "ref_count": 0,
+        "ngan_sach": dict(NGAN_SACH_MAC_DINH), "deadline": 0.0,
+    }
+
+    def on_ctor_start():
+        cur = get_spawns()
+        st["fw"] = cur
+        st["ctor_s0"] = cur
+
+    def on_ctor_end(kho: KhoObject, ref_count: int):
+        st["iw"] += 1; st["ctor_spawns"] += get_spawns() - st["ctor_s0"]
+        st["store_count"], st["alternates_count"] = 1 + len(kho.alternates), len(kho.alternates)
+        st["ref_count"], st["ngan_sach"], st["deadline"] = ref_count, dict(kho.ngan_sach), round(kho.deadline, 3)
+        orig_doc = kho.doc
+
+        def tracked_doc(oid: str, loai_mong_doi: str) -> bytes:
+            st["doc_calls"] += 1; key = (loai_mong_doi, oid); in_memo, before = key in kho.memo, get_spawns()
+            try:
+                res = orig_doc(oid, loai_mong_doi)
+            except Exception:
+                if get_spawns() > before: st["failed_spawns"] += 1
+                raise
+            if in_memo:
+                st["phase_hits"][st["phase"]] += 1
+            else:
+                st["M_by_phase"][st["phase"]] += 1; prev = st["raw_key_counts"].get(key, 0)
+                if prev > 0: st["dwell_rereads"] += 1
+                st["raw_key_counts"][key] = prev + 1
+                if prev == 0: st["raw_keys"].append([loai_mong_doi, oid])
+            return res
+
+        kho.doc = tracked_doc  # type: ignore[method-assign]
+
+    st["on_ctor_start"] = on_ctor_start
+    st["on_ctor_end"] = on_ctor_end
+    _OBSERVER_WP1160 = st
+    try:
+        bang = _anh_ref_nguon_fixture(wl["ghim"], str(wl["trace"]), f"c{luot_idx}", None)
+        nguon = str(bang[-1][1]) if (bang and isinstance(bang[-1], tuple) and bang[-1][0] == "nguon_chung_nhan") else "chua_chung_nhan"
+        if nguon != "da_chung_nhan":
+            return {"nguon_chung_nhan": nguon, "rc": RC_KHONG_XAC_DINH, "verdict": "LOI_CHUNG_NHAN"}
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["ai-dang-giu", "--root", str(wl["R"]), "--du-bao", "--nhanh-mac-dinh", "master", "ops/lease_publish.py"])
+        holders, map_ref = [], {}
+        for ln in buf.getvalue().splitlines():
+            if ln.startswith("NGƯỜI_GIỮ "):
+                rhs = ln.partition(": ")[2]
+                holders = [] if rhs == "không có" else [x.strip() for x in rhs.split(",") if x.strip()]
+            elif ln.startswith("DU_BAO: ") and "\tMAP_REF " in ln:
+                lid = ln[len("DU_BAO: "):].split("\t", 1)[0].split(" · ")[0].strip()
+                map_ref[lid] = int(ln.split("\tMAP_REF ", 1)[1].split(" ", 1)[0])
+        sum_m = sum(st["M_by_phase"].values())
+        fw = st["fw"]
+        verdict = "DANG_GIU" if rc == RC_DANG_GIU else ("KHONG_CO" if rc == RC_OK else "LOI")
+        return {
+            "candidate_kind": "production_reader", "nguon_chung_nhan": nguon,
+            "workload_sha256": wl["manifest"]["workload_sha256"], "seed": wl["manifest"]["seed"],
+            "ngan_sach": st["ngan_sach"], "deadline": st["deadline"],
+            "store_count": st["store_count"], "alternates_count": st["alternates_count"], "ref_count": st["ref_count"],
+            "rc": rc, "verdict": verdict, "holders": sorted(holders), "map_ref": map_ref,
+            "Fw": fw, "Iw": st["iw"], "ctor_spawns": st["ctor_spawns"],
+            "M_by_phase": st["M_by_phase"], "phase_hits": st["phase_hits"],
+            "sum_M": sum_m, "Gw": fw + 3 * st["iw"] + (1 if sum_m > 0 else 0), "Dw": st["dwell_rereads"],
+            "real_spawn_count": get_spawns(), "doc_calls": st["doc_calls"], "failed_spawns": st["failed_spawns"],
+            "tong_bytes": st["tong_bytes"], "edges": st["edges"], "rows": st["rows"],
+            "raw_keys": sorted(st["raw_keys"]),
+            "raw_key_counts": {f"{k[0]}:{k[1]}": v for k, v in sorted(st["raw_key_counts"].items())},
+            "expand_pairs": sorted(st["expand_pairs"]), "provenance_by_pair": st["provenance_by_pair"],
+            "cold_invocation": True,
+            "phases_present": [p for p in phases if (st["M_by_phase"][p] + st["phase_hits"][p]) > 0],
+        }
+    finally:
+        _OBSERVER_WP1160 = None
 
 
 if __name__ == "__main__":

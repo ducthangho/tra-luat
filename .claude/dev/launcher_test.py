@@ -16,6 +16,7 @@ import argparse
 import ast
 import contextlib
 import errno
+import gc
 import hashlib
 import hmac
 import importlib.util
@@ -9678,7 +9679,9 @@ def r1757_cach_ly():
     with _R1757San() as fx:
         repo, wt, claude, agy, rr, dau = tao_repo(fx.d), tao_worktree(fx.d), tao_claude_gia(fx.d), _bin_python_gia(fx.d / ("agy.exe" if LA_WINDOWS else "agy")), fx.d / "runs", fx.d / "bay-da-no"
         dat = lambda v: fx.dat({str(p.resolve()): _r1757_tr(v) for p in (repo, wt)})   # noqa: E731
-        nguon = Path(dang).read_text(encoding="utf-8"); dong = nguon.splitlines(keepends=True); fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 1)
+        nguon = Path(dang).read_text(encoding="utf-8"); dong = nguon.splitlines(keepends=True)
+        goi_doc = {n.name for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and any(isinstance(x, ast.Name) and x.id == "_doc_trust_claude" for x in ast.walk(n))}
+        fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 2 or goi_doc != {"_chay_preflight_claude"})
         nut = [n for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and n.name == "_doc_trust_claude"]; bang(len(nut) == 1, "r1757: bo doc phai la MOT ham cap module")
         a, b = nut[0].lineno - 1, nut[0].end_lineno; nen, bay = fx.d / "launcher_nen.py", fx.d / "launcher_bay.py"
         nen.write_text("".join(dong[:a] + dong[b + 2:]), encoding="utf-8"); LAUNCHER.with_name("codex_cred.py").is_file() and shutil.copy2(LAUNCHER.with_name("codex_cred.py"), fx.d)
@@ -9805,6 +9808,116 @@ R1757_DOT_BIEN = [("r1757_" + k, (c, mm), ["r1757_" + dich], *([("posix", "C11 c
         '(goc / ".git" / "hooks" / "pre-commit").read_bytes()', '(goc / ".mcp.json").read_bytes()'), 1)],
     ("K9_6", _R1757_IO, '    except OSError as e:\n        return kd(f"config_unreadable {e}")', "noi_dung"),
     ("AC1", '        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))', '        return _doc_trust_claude(ws, home)', "cach_ly"))]
+
+
+_R1737_FS_CUC_BO = {"ext2", "ext3", "ext4", "xfs", "btrfs", "tmpfs", "ramfs", "overlay", "overlayfs", "zfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "apfs", "hfs", "ufs"}
+def _r1737_json(s, nhan="preflight"):
+    bang(s.endswith("\n") and s.count("\n") == 1, f"{nhan}: json phai dung 1 dong + newline: {s!r}")
+    try: d = json.loads(s)
+    except ValueError as e: bang(False, f"{nhan}: json hong: {e}")
+    bang(type(d) is dict and list(d) == ["schema_version", "agent", "workspace", "profile_kind", "trust", "authentication", "runtime_permissions", "next_action"] and d["schema_version"] == 1 and d["authentication"] == {"status": "not_checked"} and d["runtime_permissions"] == {"status": "not_checked"}, f"{nhan}: schema sai: {d!r}"); return d
+def _r1737_doi(rj, rt, rc, ag, w_ra, pf, st, rs, act, w_txt=None):
+    j, esc = _r1737_json(rj.stdout, rs), ("null" if w_ra is None else (w_ra if w_txt is None else w_txt)); txt = f"schema_version: 1\nagent: {ag}\nworkspace: {esc}\nprofile_kind: {pf}\ntrust: {st}/{rs}\nauthentication: not_checked\nruntime_permissions: not_checked\nnext_action: {act}\n"
+    bang(rj.returncode == rt.returncode == rc and rj.stderr == rt.stderr == "" and (j["agent"], j["workspace"], j["profile_kind"], j["trust"], j["next_action"]) == (ag, w_ra, pf, {"status": st, "reason": rs}, act) and rt.stdout == txt, f"r1737 lech {rs}: {rj.returncode}/{rt.returncode} {j!r} txt={rt.stdout!r}")
+def _r1737_fs(p, mounts=None, dt=None) -> str:
+    s = str(p)
+    if not s or (s[4:].upper().startswith("UNC\\") if s.startswith("\\\\?\\") else s.startswith(("\\\\", "//"))): return ""
+    if dt is not None or (mounts is None and LA_WINDOWS):
+        anc = "C:\\" if dt is not None else Path(s[4:] if s.startswith("\\\\?\\") else s).anchor; loai = dt if dt is not None else (__import__("ctypes").windll.kernel32.GetDriveTypeW(str(anc)) if anc else 0); return f"win:drive={loai}" if loai in (2, 3, 6) else ""
+    raw = (Path("/proc/mounts").read_text(encoding="utf-8") if Path("/proc/mounts").is_file() else "") if mounts is None else mounts
+    khop = [(len(mp.rstrip("/")), i, ps[0], mp, ps[2]) for i, ln in enumerate(raw.splitlines()) if len(ps := ln.split()) >= 3 for mp in [ps[1].replace("\\040", " ").replace("\\011", "\t").replace("\\134", "\\")] if mp == "/" or s == mp or s.startswith(mp.rstrip("/") + "/")]
+    if not khop: return "posix:df-local" if mounts is None and not Path("/proc/mounts").is_file() and subprocess.run(["df", "-l", s], capture_output=True).returncode == 0 else ""
+    _, _, dev, mp, fst = max(khop); return f"posix:{fst}:{mp}" if fst in _R1737_FS_CUC_BO and not dev.startswith("//") and (dev.startswith("/") or ":" not in dev) else ""
+
+@ca
+def r1737_t1_1_cli_va_bo_doc():
+    """wp1737 R3 §5 T1.1: CLI + đối chứng A (đủ 9 hàng Claude cả JSON lẫn 8 dòng text), đúng 1 lần đọc tệp, veto sớm F=0, symlink đổi đích giữa chừng vẫn xuất đúng workspace đã quan sát."""
+    m, tr = _tai_launcher_thu(), _r1757_tr
+    with _R1757San() as fx:
+        T, d, lk, sw, d2, tep, vang = fx.T, fx.d, fx.d / "lk", fx.d / "sw", fx.d / "d2", fx.d / "tep", fx.d / "vang"; d2.mkdir(); tep.write_text("x", encoding="utf-8"); fx.lk(fx.W, lk, fx.LK[0]); fx.lk(fx.W, sw, fx.LK[0])
+        env_u, trung = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"} | {"HOME": str(fx.U), "USERPROFILE": str(fx.U)}, b'{"projects": {' + json.dumps(T).encode() + b': {"hasTrustDialogAccepted": true}, ' + json.dumps(T).encode() + b': {"hasTrustDialogAccepted": true}}}'
+        for nd, ws, ex, st, rs, act, rc, pf, w_ra in (({T: tr(True)}, str(lk), {}, "confirmed", "exact_entry", "check_live_permissions", 0, "default", T), ({T: tr(True)}, fx.W.name, {}, "confirmed", "exact_entry", "check_live_permissions", 0, "default", T), ({T: tr(False)}, T, {}, "denied", "explicit_false", "respect_native_denial", 15, "default", T),
+                                                       ({T.swapcase(): tr(True)}, T, {}, "unverified", "entry_missing", "confirm_native_exact_workspace", 15, "default", T), ({T: tr(True)}, T, {"CLAUDE_CONFIG_DIR": ""}, "unverified", "custom_profile", "inspect_supported_profile", 15, "custom", T), ({T: tr(True)}, T, {"CLAUDE_CONFIG_DIR": str(d2)}, "unverified", "custom_profile", "inspect_supported_profile", 15, "custom", T),
+                                                       ({T: tr(True)}, T, {"HOME": str(tep), "USERPROFILE": str(tep)}, "unverified", "profile_mismatch", "inspect_supported_profile", 15, "default", T), (None, T, {}, "unverified", "config_missing", "inspect_supported_profile", 15, "default", T), ("dir", T, {}, "unverified", "config_unreadable", "inspect_supported_profile", 15, "default", T),
+                                                       (trung, T, {}, "unverified", "config_invalid", "repair_native_state", 15, "default", T), ({T: tr(True)}, str(vang), {}, "unverified", "workspace_invalid", "choose_exact_workspace", 15, "unknown", None), ({T: tr(True)}, str(tep), {}, "unverified", "workspace_invalid", "choose_exact_workspace", 15, "unknown", None)):
+            shutil.rmtree(fx.F, ignore_errors=True) if fx.F.is_dir() else fx.F.unlink(missing_ok=True); fx.F.mkdir() if nd == "dir" else (nd is not None and fx.dat(nd))
+            _r1737_doi(chay("preflight", "--agent", "claude", "--workspace", ws, "--json", cwd=d, env=env_u | ex), chay("preflight", "--agent", "claude", "--workspace", ws, cwd=d, env=env_u | ex), rc, "claude", w_ra, pf, st, rs, act)
+        shutil.rmtree(fx.F, ignore_errors=True) if fx.F.is_dir() else fx.F.unlink(missing_ok=True)
+        for ws, kw, rs, H, F in ((str(vang), {}, "workspace_invalid", 0, 0), (fx.W, {"env": {"CLAUDE_CONFIG_DIR": ""}}, "custom_profile", 0, 0), (fx.W, {"nha": Path("rel")}, "profile_mismatch", 1, 0), (fx.W, {"he": "Windows"}, "exact_entry", 1, 1)):
+            fx.dat({T.replace("/", "\\"): tr(True)} if rs == "exact_entry" else {T: tr(True)}); kq, q = _r1757_doc(m, ws, fx, **kw, goi=lambda w=ws: m.main(["preflight", "--agent", "claude", "--workspace", str(w), "--json"]))
+            bang((kq, q["H"], q["F"], q["sk"]) == (0 if rs == "exact_entry" else 15, H, F, []) and _r1737_json(q["ra"])["trust"]["reason"] == rs, f"T1.1 dem {rs}: {kq} {q}")
+        fx.dat({T: tr(True), str(d2.resolve()): tr(False)}); mo_goc = io.open
+        def doi_lk(tep_mo, *a, **k): shutil.rmtree(sw) if LA_WINDOWS and not sw.is_symlink() else sw.unlink(); fx.lk(d2, sw, fx.LK[0]); return mo_goc(tep_mo, *a, **k)
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.object(__import__("builtins"), "open", doi_lk), contextlib.redirect_stdout(ra := io.StringIO()): ma = m.main(["preflight", "--agent", "claude", "--workspace", str(sw), "--json"])
+        j = _r1737_json(ra.getvalue(), "symlink-swap"); bang(ma == 0 and j["workspace"] == T and j["trust"] == {"status": "confirmed", "reason": "exact_entry"}, f"T1.1 TOCTOU: {j!r}")
+
+@ca
+def r1737_t1_2_bang_anh_xa_va_loc():
+    """wp1737 R3 §5 T1.2: tập đóng 11 hàng, thu hồi metadata mâu thuẫn về null/unknown, parser hợp nhất (CLI/-- preflight/build_parser) rc=2 không echo sentinel, --help độc lập, escape ngoài BMP."""
+    m, S, SN = _tai_launcher_thu(), "SENTINEL-R1737-BI-MAT", subprocess.CompletedProcess
+    with _R1757San() as fx:
+        fx.dat({fx.T: _r1757_tr(True), "khac": S})
+        for ag in ("codex", "agy"):
+            kq, q = _r1757_doc(m, fx.d / "khong-co", fx, goi=lambda a=ag: m.main(["preflight", "--agent", a, "--workspace", str(fx.d / "khong-co"), "--json"]))
+            _r1737_doi(chay("preflight", "--agent", ag, "--workspace", str(fx.d / "khong-co"), "--json"), chay("preflight", "--agent", ag, "--workspace", str(fx.d / "khong-co")), 15, ag, None, "unknown", "unsupported", "provider_not_supported", "unsupported_provider"); bang(kq == 15 and (q["H"], q["F"], q["rs"], q["sk"]) == (0, 0, [], []), f"T1.2 {ag} hook: {q}")
+        for gia, mt, w_ra, pf in (({"trang_thai": "DAT", "chi_tiet": "Claude trust=true"}, (fx.T, "default"), fx.T, "default"), ({"trang_thai": "DAT"}, (fx.T, "default"), fx.T, "default"), ({"chi_tiet": "exact_entry"}, (None, "unknown"), None, "unknown"),
+                                  (None, (None, "default"), None, "unknown"), (KeyError(S), ("", "custom"), None, "unknown"), ({"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "workspace_invalid"}, (fx.T, "default"), None, "unknown"),
+                                  ({"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "workspace_invalid"}, (None, "default"), None, "unknown"), ({"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "custom_profile"}, (fx.T, "default"), fx.T, "unknown"), ({"trang_thai": "DAT", "chi_tiet": "exact_entry"}, (fx.T, "custom"), fx.T, "unknown")):
+            def gia_doc(_ws, g=gia, u=mt): m._META_TRUST.get().update(workspace=u[0], profile_kind=u[1]); return (_ for _ in ()).throw(g) if isinstance(g, Exception) else g
+            with mock.patch.object(m, "_doc_trust_claude", side_effect=gia_doc):
+                with contextlib.redirect_stdout(rj := io.StringIO()): mj = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])
+                with contextlib.redirect_stdout(rt := io.StringIO()): mt_rc = m.main(["preflight", "--agent", "claude", "--workspace", fx.T])
+            _r1737_doi(SN([], mj, rj.getvalue(), ""), SN([], mt_rc, rt.getvalue(), ""), 15, "claude", w_ra, pf, "unverified", "internal_error", "inspect_launcher_evidence"); bang(S not in rj.getvalue() + rt.getvalue(), "T1.2 ro sentinel")
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.object(m.json, "loads", side_effect=KeyError(S)), contextlib.redirect_stdout(ra := io.StringIO()): ma = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])
+        j = _r1737_json(ra.getvalue(), "loi-giua-chung"); bang(ma == 15 and (j["workspace"], j["profile_kind"], j["trust"]["reason"]) == (fx.T, "default", "internal_error") and S not in ra.getvalue(), f"T1.2 metadata mot phan: {j!r}")
+        for hp in (("preflight", "--help"), ("preflight", "-h"), ("--", "preflight", "--help")): rh = chay(*hp); bang(rh.returncode == 0 and "preflight" in rh.stdout and rh.stderr == "", f"T1.2 help {hp}: {rh}")
+        with contextlib.redirect_stderr(io.StringIO()):
+            try: a_ok = m.build_parser().parse_args(["--", "preflight", "--agent=claude", f"--workspace={fx.T}", "--json"])
+            except SystemExit as e: a_ok = None; bang(False, f"T1.2 parse_args SystemExit({e.code})")
+        bang((a_ok.lenh_con, a_ok.agent, a_ok.workspace, a_ok.json) == ("preflight", "claude", fx.T, True), f"T1.2 parse_args ok: {a_ok}")
+        for bad in ((), ("--agent", "claude", "--workspace", ""), ("--agent", "codex", "--workspace", ""), ("--agent", "agy", "--workspace="), ("--agent=", "--workspace", fx.T), ("--agent", "claude", "--agent", "codex", "--workspace", fx.T), ("--agent", "claude", "--workspace", fx.T, "--workspace", fx.T), ("--agent", "claude", "--workspace", fx.T, "--json", "--json"),
+                    ("--ag", "claude", "--wo", fx.T), ("--agent", "claude", "--workspace", fx.T, "--js"), ("--agent", "claude", "--workspace", "--help"), ("--agent", "claude", "--workspace", "-h"), ("--agent", S, "--help"), ("--help", S), ("--agent", S, "--workspace", fx.T), ("--agent", "claude", "--workspace", fx.T, "--la", S), ("--agent", "claude", "--workspace", fx.T, S), ("--workspace", fx.T), ("--agent", "claude")):
+            for dau in (("preflight",), ("--", "preflight")):
+                with contextlib.redirect_stdout(bo := io.StringIO()), contextlib.redirect_stderr(be := io.StringIO()): rc_m = m.main([*dau, *bad])
+                with contextlib.redirect_stdout(po := io.StringIO()), contextlib.redirect_stderr(pe := io.StringIO()):
+                    try: m.build_parser().parse_args([*dau, *bad]); rc_p = -1
+                    except SystemExit as e: rc_p = e.code
+                bang(rc_m == rc_p == 2 and bo.getvalue() == po.getvalue() == "" and be.getvalue() == pe.getvalue() != "" and S not in be.getvalue(), f"T1.2 parser {dau+bad}: rc={rc_m}/{rc_p} err={be.getvalue()!r}")
+        for bad_cli in (("--agent", S, "--workspace", fx.T), ("--agent", "claude", "--workspace", "--help"), ("--ag", "claude", "--wo", fx.T)): r = chay("--", "preflight", *bad_cli); bang(r.returncode == 2 and r.stdout == "" and r.stderr != "" and S not in r.stdout + r.stderr, f"T1.2 cli {bad_cli}: {r}")
+        ws_esc, mong_esc = fx.T + "\x1b[31m\x07\n\ue0001\U000e0001", fx.T + "\\u001b[31m\\u0007\\u000a\\ue0001\\U000e0001"
+        with mock.patch.object(m, "_chay_preflight_claude", return_value=({"workspace": ws_esc, "profile_kind": "default"}, ("confirmed", "exact_entry", "check_live_permissions", 0))):
+            with contextlib.redirect_stdout(rj := io.StringIO()): mj = m._thuc_thi_preflight("claude", "x", True)
+            with contextlib.redirect_stdout(rt := io.StringIO()): mt_rc = m._thuc_thi_preflight("claude", "x", False)
+        _r1737_doi(SN([], mj, rj.getvalue(), ""), SN([], mt_rc, rt.getvalue(), ""), 0, "claude", ws_esc, "default", "confirmed", "exact_entry", "check_live_permissions", w_txt=mong_esc); bang(all(c == "\n" or c.isprintable() for c in rt.getvalue()) and len(rt.getvalue().splitlines()) == 8, f"T1.2 escape: {rt.getvalue()!r}")
+
+@ca
+def r1737_t1_3_chi_doc_va_khong_cache():
+    """wp1737 R3 §5 T1.3: xác minh filesystem cục bộ (kèm phản chứng UNC/NFS/DRIVE_REMOTE), không ghi/spawn/socket/sửa env, không cache khi đổi tệp/profile/workspace."""
+    m, tr, mnt = _tai_launcher_thu(), _r1757_tr, "overlay / overlay rw 0 0\nsrv:/exp /tmp/net nfs4 rw 0 0\n//s/x /tmp/smb cifs rw 0 0\nu@h:/p /tmp/ssh fuse.sshfs rw 0 0\n"
+    bang(all(_r1737_fs(x) == "" for x in ("", "\\\\srv\\sh\\w", "\\\\?\\UNC\\srv\\sh\\w", "//srv/sh/w")) and _r1737_fs("C:\\w", dt=4) == "" and _r1737_fs("C:\\w", dt=0) == "" and _r1737_fs("C:\\w", dt=3) == "win:drive=3" and all(_r1737_fs(p, mounts=mnt) == "" for p in ("/tmp/net/w", "/tmp/smb/w", "/tmp/ssh/w")) and _r1737_fs("/tmp/loc/w", mounts=mnt) == "posix:overlay:/", "T1.3 phan chung _r1737_fs")
+    with _R1757San() as fx:
+        fs_w, fs_u = _r1737_fs(fx.W), _r1737_fs(fx.U); fs_dk = f"ws={fs_w};profile={fs_u}"; bang(bool(fs_w and fs_u), f"T1.3: fixture khong tren FS cuc bo ({fs_dk})")
+        d2, sw = fx.d / "d2", fx.d / "sw"; d2.mkdir(); fx.lk(fx.W, sw, fx.LK[0]); fx.dat({fx.T: tr(True), str(d2.resolve()): tr(False)}); truoc = fx.anh()
+        for argv in (["preflight", "--agent", "claude", "--workspace", fx.T, "--json"], ["--", "preflight", "--agent", "claude", "--workspace", fx.T], ["preflight", "--agent", "codex", "--workspace", fx.T, "--json"], ["preflight", "--help"], ["preflight", "--agent", "sai", "--workspace", fx.T]):
+            kq, q = _r1757_doc(m, fx.W, fx, goi=lambda a=argv: m.main(a)); bang(kq in (0, 2, 15) and q["sk"] == [] and fx.anh() == truoc, f"T1.3 hook {argv} [{fs_dk}]: kq={kq} sk={q['sk']}")
+        env_u = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"} | {"HOME": str(fx.U), "USERPROFILE": str(fx.U), "CODEX_AUTH_JSON": "INERT-GIU"}
+        r1 = chay("preflight", "--agent", "claude", "--workspace", fx.T, "--json", env=env_u); fx.dat({fx.T: tr(False)}); r2 = chay("preflight", "--agent", "claude", "--workspace", fx.T, "--json", env=env_u); bang(r1.returncode == 0 and r2.returncode == 15 and _r1737_json(r2.stdout)["trust"]["reason"] == "explicit_false", f"T1.3 cache CLI [{fs_dk}]")
+        with mock.patch.object(Path, "home", lambda: fx.U), mock.patch.dict(os.environ, {"CODEX_AUTH_JSON": "INERT-GIU"}, clear=False):
+            os.environ.pop("CLAUDE_CONFIG_DIR", None); fx.dat({fx.T: tr(True), str(d2.resolve()): tr(False)})
+            with contextlib.redirect_stdout(w1 := io.StringIO()): mw1 = m.main(["--", "preflight", "--agent", "claude", "--workspace", str(sw), "--json"])
+            shutil.rmtree(sw) if LA_WINDOWS and not sw.is_symlink() else sw.unlink(); fx.lk(d2, sw, fx.LK[0])
+            with contextlib.redirect_stdout(w2 := io.StringIO()): mw2 = m.main(["--", "preflight", "--agent", "claude", "--workspace", str(sw), "--json"])
+            os.environ["CLAUDE_CONFIG_DIR"] = ""; jw1, jw2 = _r1737_json(w1.getvalue()), _r1737_json(w2.getvalue())
+            with contextlib.redirect_stdout(a2 := io.StringIO()): m2 = m.main(["preflight", "--agent", "claude", "--workspace", fx.T, "--json"])
+            bang((mw1, jw1["workspace"], jw1["trust"]["reason"]) == (0, fx.T, "exact_entry") and (mw2, jw2["workspace"], jw2["trust"]["reason"]) == (15, str(d2.resolve()), "explicit_false") and m2 == 15 and _r1737_json(a2.getvalue())["trust"]["reason"] == "custom_profile" and os.environ.get("CODEX_AUTH_JSON") == "INERT-GIU", f"T1.3 cache/ws/env [{fs_dk}]")
+
+R1737_DOT_BIEN = [
+    ("r1737_echo_argv", ('print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)', 'print(f"CHAN [{MA_THAM_SO}]: preflight: {du} {args!r}", file=sys.stderr)'), ["r1737_t1_2_bang_anh_xa_va_loc"]), ("r1737_help_sau_co", ('if args in (["-h"], ["--help"]): return ("help", None)', 'if "-h" in args or "--help" in args: return ("help", None)'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_pka_bo_qua", ('if ds[:1] != ["preflight"] and ds[:2] != ["--", "preflight"]:', 'if ds[:1] != ["preflight"]:'), ["r1737_t1_2_bang_anh_xa_va_loc"]), ("r1737_ws_rong_sau_provider", ('            ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else', '            ("ok", (gt["agent"], "", "json" in da_thay)) if gt["workspace"] == "" and gt["agent"] != "claude" else ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_bo_chot_lap", ('if k in da_thay: return ("err", "tham so bi lap")', 'if False: return ("err", "tham so bi lap")'), ["r1737_t1_2_bang_anh_xa_va_loc"]), ("r1737_phan_giai_lai_ws", ('ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]', 'ws_ra, loai_pf = (str(Path(ws).resolve()) if meta["workspace"] else None), meta["profile_kind"]'), ["r1737_t1_1_cli_va_bo_doc"]),
+    ("r1737_dat_sai_ly_do", ('ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)', 'ax = _BANG_PREFLIGHT_CLAUDE.get(("DAT", "exact_entry") if cap and cap[0] == "DAT" else cap, _PREFLIGHT_LOI_NOI_BO)'), ["r1737_t1_2_bang_anh_xa_va_loc"]), ("r1737_ro_meta_ban", ('return {"workspace": ws_g if ws_ok else None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO', 'return meta, _PREFLIGHT_LOI_NOI_BO'), ["r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_khong_escape_ws", (r'if ord(c) < 0x10000 else f"\\U{ord(c):08x}"', r'if True else f"\\u{ord(c):04x}"'), ["r1737_t1_2_bang_anh_xa_va_loc"]), ("r1737_text_null_sai", ('esc = "null" if ws_ra is None else', 'esc = "" if ws_ra is None else'), ["r1737_t1_1_cli_va_bo_doc", "r1737_t1_2_bang_anh_xa_va_loc"]),
+    ("r1737_cache_ws", ('goc = Path(ws).resolve(strict=True)', 'goc = _META_TRUST.__dict__.setdefault(str(ws), Path(ws).resolve(strict=True))'), ["r1737_t1_3_chi_doc_va_khong_cache"]), ("r1737_codex_do_ws", ('if agent != "claude" else _chay_preflight_claude(ws))', 'if agent != "claude" and [Path(ws).resolve()] else _chay_preflight_claude(ws))'), ["r1737_t1_2_bang_anh_xa_va_loc"])]
 
 
 @ca
@@ -16970,6 +17083,62 @@ _R1695_KHOA = ("ket_qua_tep", "ket_qua_trang_thai", "ket_qua_sha256", "ket_qua_b
 _R1695_LENH = lambda ma, *them: [PY, "-c", ma, "{KET_QUA_FILE}", *them]  # noqa: E731
 _R1695_HE = lambda m: (["dir_fd"] if m._CO_DIR_FD else []) + ["du_phong"]  # noqa: E731
 
+
+@ca
+def r1806_dong_fd_khi_doc_kq_nem():
+    """M07 (#1806): đóng fd ngay cả khi đọc kết quả ném KeyboardInterrupt."""
+    m = _tai_launcher_thu()
+    goc = m._doc_ket_qua
+    gc_bat = gc.isenabled()
+    ghim = []
+
+    def doc(thu_muc, dfd, danh_tinh):
+        # Giữ tham chiếu mạnh qua phép kiểm để __del__ không che lỗi thiếu finally.
+        ghim.append(dfd)
+        if dfd is not None:
+            os.fstat(dfd)  # phải còn mở khi bắt đầu đọc
+        if nem:
+            raise ngat
+        return goc(thu_muc, dfd, danh_tinh)
+
+    try:
+        gc.disable()
+        m._doc_ket_qua = doc
+        for nem in (False, True):
+            ghim.clear()
+            ngat = KeyboardInterrupt("tiem #1806")
+            with San() as s:
+                try:
+                    rc, _ = _r1695_trong(m, _r1252_kho(s), s / "runs", _R1695_LENH("pass"))
+                except KeyboardInterrupt as exc:
+                    if exc is not ngat:
+                        raise
+                else:
+                    bang(not nem and rc == 0, f"nem={nem}: rc={rc!r}"[:300])
+            bang(len(ghim) == 1, f"nem={nem}: so lan doc={len(ghim)}")
+            g = ghim[0]
+            if not m._CO_DIR_FD:
+                bang(g is None, f"khong dir_fd ma dfd_kq={g!r}")
+                continue
+            bang(g is not None, f"nem={nem}: thieu fd ghim")
+            dong = getattr(g, "da_dong", False) is True
+            try:
+                os.fstat(int(g))
+            except OSError as e:
+                ebadf = e.errno == errno.EBADF
+            else:
+                ebadf = False
+            bang(dong and ebadf, f"nem={nem}: fd ghim chua dong ngay (da_dong={dong} ebadf={ebadf})")
+    finally:
+        m._doc_ket_qua = goc
+        try:
+            for g in ghim:
+                if g is not None:
+                    g.dong()
+        finally:
+            (gc.enable if gc_bat else gc.disable)()
+
+
 def _r1695_trong(m, repo: Path, run_root: Path, lenh, chup=False, bo_qua_probe=True, them=()):
     """`m.lenh_run` TRONG tiến trình ⇒ `(rc | ngoại lệ, run.json ở TÊN gốc)`; ngoại lệ lạ trả về để ca biến thành `bang`."""
     a = m.build_parser().parse_args(["run", "--workspace", str(repo), "--run-root", str(run_root), *(["--bo-qua-probe", "r1695"] if bo_qua_probe else []),
@@ -17140,6 +17309,23 @@ DOT_BIEN = [
     ("r1695_bo_nonblock", ('os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)', 'os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)'), ["r1695_phan_loai"], ("posix", "FIFO chi POSIX (#1695 M02)")),
     ("r1695_mo_theo_duong_dan", ('fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)',
                                  'fd = os.open(str(thu_muc / _TEN_KET_QUA), os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0))'), ["r1695_phan_loai"], ("posix", "nhanh dir_fd (#1695 M02)")),
+    # M07 (#1806)
+    ("r1806_bo_try_finally_doc_kq",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        if dfd_kq is not None:\n            dfd_kq.dong()\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_bo_dong_trong_finally",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            pass\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_finally_thanh_except",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        except BaseException:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n            raise\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
+    ("r1806_dong_truoc_doc",
+     ('        try:\n            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n        finally:\n            if dfd_kq is not None:\n                dfd_kq.dong()\n', '        if dfd_kq is not None:\n            dfd_kq.dong()\n        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))\n'),
+     ["r1806_dong_fd_khi_doc_kq_nem"],
+     ("posix", "khong dir_fd thi dfd_kq luon None (#1806)")),
     ("r1695_bo_danh_tinh", ('if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:', 'if danh_tinh_truoc is None:'), ["r1695_phan_loai"]),
     ("r1695_khong_bat_oserror", ('    except OSError:\n        return kq("khong_doc_duoc")', '    except ZeroDivisionError:\n        return kq("khong_doc_duoc")'), ["r1695_phan_loai"]),
     ("r1695_doi_ma_thoat", ('        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))', '        ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq), ma_thoat=0)'), ["r1695_bam_dung"]),
@@ -19236,6 +19422,7 @@ DOT_BIEN = [
       '    except OSError:\n        co_tep = None'),
      ['r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban']),
     *R1757_DOT_BIEN,   # wp1769 §5: 30 đơn vị trên launcher.py; K9.7 nằm ở DOT_BIEN_HARNESS
+    *R1737_DOT_BIEN,   # wp1737 R3 §5: 12 đơn vị trên preflight CLI của launcher.py
 ]
 
 

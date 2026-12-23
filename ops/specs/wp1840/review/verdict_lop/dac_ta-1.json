@@ -1,0 +1,55 @@
+{
+  "packet_id": "wp1840",
+  "review_type": "dac_ta",
+  "round": 1,
+  "reviewed_sha": "62dbda5aeef8ac75c028bc4ec2d55e2febd79cf8",
+  "reviewed_tree": "f7e67df018b4c97ea2c213655a3ddfcbb80724df",
+  "spec_hash": "87573c8550a4e6cf35fb52ed59e1cfe55d2b6c240962f65edbe94041f92a8ec5",
+  "verdict": "changes_requested",
+  "provider": "google_antigravity",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "model": "gemini-4-neon-xhigh",
+  "findings": [
+    {
+      "id": "C01",
+      "severity": "P1",
+      "class": "ast-gate-va-dot-bien-cong-cu-vo",
+      "summary": "Thiết kế _wp1160_benchmark_adapter và nối _PhienQuetKho làm đỏ 3 ca bắt buộc t258, t259, t139 của gate-ops, mâu thuẫn với tuyên bố 't1..t291: 0 lỗi' ở §3.3.",
+      "evidence": "ops/specs/wp1840-r1.md:47,76 và ops/specs/wp1840/prototype-r1/lease_publish.py.diff:3609,3639,3641,3681. Đo trực tiếp trên bản sao scratch: t258 FAIL 4 vi phạm AST (_u8_quet cấm subprocess.Popen ngoài vị trí gọi trực tiếp và cấm .__setitem__), t259 FAIL (rc=1, 0/1 đạt), và t139 FAIL (C1-consumer-bo-kiem-to-tien: kỳ vọng GIET, thực SONG vì Pha 1 KhoObject.tim chặn ops=blob trước khi t151 chạm _quet_so_thu_hoi_moi_ref, đồng thời lỗi nền t258 tạo tín dụng giết giả cho các đột biến u8-m*).",
+      "fix": "Loại bỏ việc gán/lấy subprocess.Popen và .__setitem__ khỏi ops/lease_publish.py (dùng _SpawnTracker trong benchmark.py cung cấp bộ đếm đọc-chỉ cho adapter và dùng hàm def thường cho on_ctor_start, giữ nguyên độ chặt t258); cập nhật t151 trong ops/lease_publish_test.py để kiểm C1 cả trên nhánh không qua _PhienQuetKho (_quet_so_thu_hoi_moi_ref hoặc check --du-bao) nhằm giết thật C1-consumer-bo-kiem-to-tien; chạy lại đầy đủ t1..t304 gồm t139, t258, t259 và sửa §3.3."
+    },
+    {
+      "id": "C02",
+      "severity": "P1",
+      "class": "ref-ton-tai-fail-open-va-bo-sot-head",
+      "summary": "_ref_ton_tai dùng regex tự chế trả False sớm làm fail-open rc=0 với refname không hợp lệ và trả sai False với ref */HEAD đang tồn tại.",
+      "evidence": "ops/specs/wp1840/prototype-r1/lease_publish.py.diff:597-604 và ops/specs/wp1840-r1.md:37. Phản chứng trên scratch với `ai-dang-giu --du-bao --nhanh-mac-dinh`: các tên `.hidden`, `a.lock/b`, `bad.` trả NEW rc=0 thay vì OLD rc=12 (git check-ref-format rc=1); tên `HEAD` khi `refs/remotes/origin/HEAD` tồn tại bị báo nhầm không có trong cache thay vì đọc sổ như đường cũ (do _PhienQuetKho.__init__ loại `*/HEAD` khỏi refs_oid). Nhánh đoán False này cũng không tiết kiệm spawn nào trên W1–W4b.",
+      "fix": "Sửa đặc tả §2.1(4) và _ref_ton_tai để chỉ rút gọn chiều dương `if ref in phien.refs_oid: return True`; mọi ref không thuộc phien.refs_oid phải đi qua `git check-ref-format` và `git show-ref --verify` như đường cũ. Thêm ca kiểm thử khoá parity rc=12 cho refname sai dạng và parity cho `refs/remotes/origin/HEAD`."
+    },
+    {
+      "id": "C03",
+      "severity": "P2",
+      "class": "hach-toan-pha-va-spawn-f04-lech",
+      "summary": "Hạch toán pha/spawn chuẩn F04 bị lệch: phase_2_guard tràn sang phase_3_forecast, Fw tính trừ ngược che spawn lạc khỏi O6, và liet_ke_tree tiềm ẩn KeyError theo khoá cache.",
+      "evidence": "ops/specs/wp1840/prototype-r1/lease_publish.py.diff:2247,3550-3554,3573,3662,3668,3670 và full_benchmark_summary.json:32-93. Đo trên scratch khi KHÔNG bật `--du-bao`: kho sạch vẫn ghi phase_hits['phase_3_forecast']=1 (từ _kiem_to_tien_la_tree('ops/thu-hoi') gọi _ls_tree_z(..., 'ops', de_quy=False)), kho có metadata+policy ghi M_by_phase['phase_3_forecast']=4 và phase_hits['phase_3_forecast']=14 (do doc_blob_duong ghi cứng phase_3_forecast); W1/W3 trong full_benchmark_summary.json cộng nhầm 1/80 hit từ phase_2_guard. Đồng thời `fw = st['spawns'] - st['ctor_spawns'] - sum_m` khiến `Gw == real_spawn_count` đúng đại số và nuốt mọi spawn lạc ở Pha 1–3; dòng 3668 gán rc=12 thành 'KHONG_CO' thay vì 'LOI'; _expand_seen khoá (rt, pha) nhưng đọc _cay_cache[(rt, thu_muc, de_quy)].",
+      "fix": "Theo dõi pha hiện hành tường minh trên _PhienQuetKho tại đầu mỗi pha (phase_1_lease, phase_2_guard, phase_3_forecast, khôi phục trong finally) thay vì đoán theo thu_muc hay ghi cứng; tách điều kiện nạp _cay_cache[k] khỏi _expand_seen để tránh KeyError; chốt Fw tại on_ctor_start() trước khi dựng KhoObject (không trừ ngược ở cuối), sửa verdict cho rc=12 thành 'LOI', và tái sinh full_benchmark_summary.json."
+    },
+    {
+      "id": "C04",
+      "severity": "P2",
+      "class": "hop-dong-dac-ta-va-cong-adr",
+      "summary": "Đặc tả thiếu dòng khai chuẩn ADR-0053 (OID 40 hex) và ADR-0069, thiếu khối nang_tran đủ 4 trường + điều kiện duyệt MCR-1745-25 trước freeze, và gộp nhầm Windows M3 local với Windows CI.",
+      "evidence": "ops/specs/wp1840-r1.md:8,13-14,85,92-94 và ops/specs/wp1840/size-exception-r1.md:1-14 đối chiếu docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md:33-58 (thiếu dòng đứng riêng `^tran_kich_thuoc_sensitive: ADR-0053@([0-9a-f]{40})$` ⇒ fail-closed về trần 300 dòng; thiếu trường `ai_nang` và cấu trúc 4 trường `nang_tran`), docs/adr/0069-dung-som-vong-va.md:25-62 (thiếu dòng đứng riêng `tran_dung_som: ADR-0069` ở đầu đặc tả và mục `hinh_dang_ke_thua` liệt kê 5 class_slug F01–F05), và docs/adr/0060-dieu-kien-merge-va-moc-ready.md:50-74,188 (thiếu khai `windows: required` và gộp M3 hai-SHA với `gate-ops (windows-latest)` CI).",
+      "fix": "Thêm 2 dòng khai chuẩn ở đầu đặc tả r2 (`tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab` và `tran_dung_som: ADR-0069`), khai `windows: required`, bổ sung mục `hinh_dang_ke_thua` liệt kê đủ 5 class_slug kế thừa, bổ sung khối `nang_tran` đủ 4 trường (`ai_nang`, `can_cu`, `tran_cu`, `tran_moi`) cùng điều kiện chủ kho duyệt bền MCR-1745-25 và nang_tran trước Freeze/Lease G1, và tách rõ Windows CI với M3 Windows local hai-SHA (ADR-0057/0058/0059) ở §4 mục 5."
+    },
+    {
+      "id": "C05",
+      "severity": "P3",
+      "class": "kiem-thu-parity-va-canh-bien",
+      "summary": "t302 bỏ qua parity stderr và rò CHAN [12] ra stderr, t304 chưa cô lập stderr và lỗi KhoObject giữa lượt, _PhienQuetKho(root) chạy trước PHẠM_VI:, và _nap_baseline_mod gọi git trần.",
+      "evidence": "ops/specs/wp1840/prototype-r1/lease_publish_test.py.diff:18993-19005 (t302 chỉ redirect_stdout), 19039-19041 (t304 kiểm `out + err` và chỉ patch constructor KhoObject), lease_publish.py.diff:2658 (dựng _PhienQuetKho trước `print('PHẠM_VI: ...')` làm lệch stdout trên thư mục không phải git), và benchmark.py.diff:349 (gọi `['git', ...]` thay vì `giai_git_exe_that()`).",
+      "fix": "Đưa t302 qua `_goi_main` để đối chiếu đủ `(rc, stdout, stderr)`; in `PHẠM_VI:` trước hoặc khởi tạo phiên sau dòng này để bảo toàn parity lỗi sớm; siết t304 khẳng định thông điệp lỗi ở riêng `err`, `'NGƯỜI_GIỮ' not in out`, kèm thêm ca mô phỏng `KhoObject.doc` ném `Chan(12)` giữa Pha 1/2; dùng `giai_git_exe_that()` trong `_nap_baseline_mod()`."
+    }
+  ]
+}

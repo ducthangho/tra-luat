@@ -1,0 +1,55 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1856
+packet_id: agy-hai-che-do-c
+revision: 3
+generation: 1
+lease_id: agy-hai-che-do-c-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+reviewer: google_antigravity
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+reviewed_sha_required: 6ed46e2c2d202abfa005cffe84d6fb4b4d432169
+spec_path: ops/specs/agy-hai-che-do-c-r3.md
+spec_hash: 1e67cceecbdf0a8f26688f796c24cee798eb4556c970398aa12a458bd8b5f712
+write_set:
+- docs/GOI_AGENT_DA_NEN.md
+- ops/cloud_agent_creds.py
+- ops/cloud_agent_creds_test.py
+- ops/leases/agy-hai-che-do-c-r3-g1-claude.yaml
+- ops/reviews/agy-hai-che-do-c-review-1-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-c-review-1-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-c-review-2-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-c-review-2-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-c-review-3-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-c-review-3-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-c-review-4-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-c-review-4-antigravity/VERDICT.md
+- ops/reviews/agy-hai-che-do-c-review-5-antigravity/PROMPT.md
+- ops/reviews/agy-hai-che-do-c-review-5-antigravity/VERDICT.md
+- ops/specs/agy-hai-che-do-c-r3.md
+write_set_hash: 031105fce0e76ff44cea453d1969503589ce07b3cf8ef6940d56cda69db5b905
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp, nối bằng LF, kết thúc bằng LF
+write_set_note: 'Ma: gop_settings trong ops/cloud_agent_creds.py + ca test/dot bien trong ops/cloud_agent_creds_test.py; docs muc Tren phien cloud. Ho so review ma Antigravity (N<=5, ADR-0069 Q2). Khong sua hook phien, agy_route.py, launcher.py, references/RUNBOOK.md.'
+branch: claude/optimistic-clarke-xx75ij
+base_sha: 6ed46e2c2d202abfa005cffe84d6fb4b4d432169
+granted_by: ducthangho
+granted_on_instruction: 'chu kho 23-12-2026 trong phien session_015Gtxrcf3umP9p6Gtbm8ooN: "Lam C. Executor Opus 5.6, qua sub; Reviewer la agy Helium tro len. Va, review theo phan lop toi khi approve" + "Theo khuyen nghi. Rieng goi cac executor, reviewer goi launcher"; spec r3 Antigravity approve luot 3 (uy quyen "approve thi duyet bam")'
+recorded_by: 'phien session_015Gtxrcf3umP9p6Gtbm8ooN'
+thay_the_cho: []
+leased_at_utc: '2026-12-23T17:48:59Z'
+heartbeat_at: '2026-12-23T17:51:10Z'
+lease_until: '2026-12-23T18:16:31Z'
+lease_expires_at_utc: '2026-12-23T18:16:31Z'
+max_lease_hours: 8
+review_calls_limit: 5
+review_calls_used_truoc: 0
+inference_calls_limit: 0

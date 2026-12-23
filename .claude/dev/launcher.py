@@ -223,7 +223,8 @@ _CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep http
 
 def _ten_lenh_chuan(lenh0) -> str:
     # Cắt `/`, `\\` và ổ `C:` trên MỌI nền; không dùng `PureWindowsPath`: nó coi `//bin/agy` là gốc UNC, tên rỗng (#1808 F4).
-    ten = re.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()
+    # Windows bỏ thành phần `.` và dấu chấm, khoảng trắng cuối tên: `agy.exe\\.`, `agy.exe ` vẫn chạy đúng tệp `agy.exe`.
+    ten = re.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/. "))[-1].casefold()
     for duoi in HAU_TO_SHIM:
         if ten.endswith(duoi):
             return ten[:-len(duoi)]
@@ -5144,9 +5145,9 @@ def _bam_env_agy(mt: dict[str, str]) -> str:
 
 
 def _la_khoa_google(ten: str) -> bool:
-    """Cùng luật `agy_route._la_khoa_cam` (có ca so khớp): mọi tên khoá Gemini/Google và công tắc Vertex."""
+    """Cùng luật `agy_route._la_khoa_cam` (có ca so khớp): mọi tên khoá Gemini/Google và biến lái `agy` khỏi đăng nhập Google."""
     ku = ten.upper()
-    return ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
+    return ku in ("AGY_ADC_AUTH", "CLOUD_CODE_URL", "GOOGLE_GENAI_USE_VERTEXAI") or ku.startswith("AGY_LLM_GATEWAY") or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
 
 
 def _env_agy_sub(mt: dict[str, str]) -> dict[str, str]:

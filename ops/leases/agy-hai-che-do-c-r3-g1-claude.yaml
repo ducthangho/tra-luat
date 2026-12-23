@@ -47,8 +47,8 @@ recorded_by: 'phien session_015Gtxrcf3umP9p6Gtbm8ooN'
 thay_the_cho: []
 leased_at_utc: '2026-12-23T17:48:59Z'
 heartbeat_at: '2026-12-23T17:51:10Z'
-lease_until: '2026-12-24T01:48:59Z'
-lease_expires_at_utc: '2026-12-24T01:48:59Z'
+lease_until: '2026-12-23T18:16:31Z'
+lease_expires_at_utc: '2026-12-23T18:16:31Z'
 max_lease_hours: 8
 review_calls_limit: 5
 review_calls_used_truoc: 0

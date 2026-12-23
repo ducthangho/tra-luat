@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1819",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "c48780f430705bb5d88b1b112da43d90f13b5c1a",
+  "luc": "2026-12-23T05:13:06Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "claude"
+  },
+  "nguon": "Lượt review mã độc lập chỉ-đọc ma-2 bằng claude-opus-5-5-high qua agy sub (Common Launch, run d070d7bc3ad84e039b39868a9a920166; provider google_antigravity, execution_surface antigravity, transport machine/local) trên exact HEAD c48780f430705bb5d88b1b112da43d90f13b5c1a (tree 9a264a0f7c382109b495e807f561552ee965cc7d) đối chiếu base da746b724e6c1abae0c375205e6b5e41b4f2289c (tree a05a7577b772fafd525b004fe001ad2630468051, B0 30866b0807c382ffc6df4141e51f3938b1680bb0), spec da4733e80a73a5db6c0851549237023761079396cdacf75d1dd3e2d3761e5bc4 (wp1819 R3, E5-B Packet S) và ma-1 (93df41d6701843f98d82407dac73debe; tệp sha256 0c577974043fdc43269cea2cf21f059f7c1b5a91bf19e8e6fb41e11812161deb). Tự đo trên DESKTOP-T9R33P2 Windows Python 3.12.10: git status rỗng, numstat 150+287=437/0 hai tệp, diff --check rc=0, không CR; unittest discover rc=0, Ran 8, OK, 0 skip, 60 dòng MUTANT result=KILLED. Python 3.13 cục bộ not_run (đường dẫn py launcher 3.13.17 không tồn tại); Linux not_run cục bộ (S5 ASUS-LAPTOP/WSL chỉ tham khảo, không kết luận passed). Phản chứng ngoài kho: 43 mẫu AST, 13 phản chứng kiểu checkpoint/biên, 13 đột biến RAM bổ sung.",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1819-r3-ma1-F10",
+      "class_slug": "do-tac-dung-phu-thieu-lop",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "do-tac-dung-phu-thieu-lop",
+      "finding_ids": [
+        "wp1819-r3-ma1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "kiem-kieu-checkpoint-long",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "oracle-witness-chua-dong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "diem-ngat-thieu-bien-ghi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1819-r3-ma1-F10",
+      "class_slug": "do-tac-dung-phu-thieu-lop",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tác động P2 đã hết: check_ast_policy@c48780f từ chối cả 5 phản chứng ma-1 (sorted key=open, max key=exec, y.sort(key=print), min key=eval, x = open) và 35 mẫu thoát lớp tự thử ngoài kho (default=print/_copy/snapshot.get, {**open}, get(...,open), str.encode/dict.update/int.from_bytes không ràng buộc, t=type(x);t(), rò biến if/for/comprehension, [z for z in z], che builtin/hàm, walrus, f-string, lambda, global/del/try/while, getattr, iter, json.loads, hashlib.new, j = json, async def, def f[Q], default không hằng); bất biến Name(Load) chỉ thuộc biến gán chắc chắn/đích gọi/module ref/type ref nên không với tới callable có tác dụng phụ. Nhưng lớp chưa đóng: chặn theo TÊN key= thay vì đóng cơ chế callable qua đối số khóa. Mẫu chèn sau def reconcile: 'x = json.dumps(snapshot, default=type(snapshot))' và 'x = json.dumps(snapshot, cls=type(type(snapshot)))' được check_ast_policy trả True (truyền callable + json gọi gián tiếp), 'C = type(\"C\", (), {})' (tạo class động bằng type 3 đối số) cũng True — trái S4b/F04 'không truyền callable', 'cấm class, gọi gián tiếp'. Chỉ còn callable sinh từ type(...) trên dữ liệu built-in nên không đạt I/O/exec; hạ P3. Gợi ý: allowlist keyword theo đích (json.dumps: sort_keys, separators, ensure_ascii, allow_nan; sorted/sort: reverse) và giới hạn type đúng 1 đối số, thêm 3 mẫu trên vào s4b_negative_samples."
+    },
+    {
+      "finding_id_truoc": "wp1819-r3-ma1-F11",
+      "class_slug": "kiem-kieu-checkpoint-long",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "_valid_event kiểm kiểu toàn bộ trường event (_is_ne_str/_is_hex64/_is_pos_int) và checkpoint (_is_ne_str mission_id, _is_pos_int revision, _is_hex64 plan_hash, state == running, type(state_revision) is int, _is_nonneg_int budget, _is_ne_str last_consumed_event_id) trước mọi phép so. Phản chứng ngoài kho có băm và witness tính lại: cp revision=True, budget=True (genesis budget 1), budget=False (genesis 0), state_revision=True, mission_id=1, plan_hash hoa, last_consumed_event_id rỗng, state RUNNING, event object_id=True đều PAUSE; projection state_revision=True bị dựng lại thành cp int (RECOVERED); genesis budget=True, audit object_id=True, max_backlog=True đều PAUSE. Đột biến RAM bỏ riêng từng kiểm kiểu revision/budget/state_revision bị giết đúng nhãn s3_cp_bool_revision/s3_cp_bool_budget/s3_cp_bool_state_revision. Quét lớp: mọi biên khác (_valid_genesis, _valid_fact, audit, grant, evidence) đã so kiểu chính xác; _eq so type trước giá trị."
+    },
+    {
+      "finding_id_truoc": "wp1819-r3-ma1-F12",
+      "class_slug": "oracle-witness-chua-dong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "test_S3_faults_recovery_and_witness có đối chứng dương s3_witness_pos (s_ap một event hợp lệ và snap_aud2 hai audit đúng thứ tự đều IDLE) và kiểm tách từng lỗi trên từng mảng: witness None/[]/thiếu khóa/thừa khóa; events 123/\"bad\", phần tử 123/\"Z\"*64, thiếu digest, thừa digest 0→1 (_snap([])) và 1→2 (s_ap), sai nội dung \"f\"*64, event_hash thay H(event), đảo 2 event vượt miền; rejected 123/\"bad\", phần tử 123/\"Z\"*64, thiếu, thừa, sai nội dung, đảo [a2,a1]; tất cả PAUSE. Oracle witness tính độc lập bằng _h trong test. Đột biến RAM bổ sung: so rejected dạng multiset/set, prefix-only cho events/rejected, events dùng event_hash đều bị giết; riêng so events dạng multiset sống nhưng là đột biến tương đương (miền S chặn len(events) > 1). M3-5/M3-6 KILLED trong lần chạy 60 dòng."
+    },
+    {
+      "finding_id_truoc": "wp1819-r3-ma1-F13",
+      "class_slug": "diem-ngat-thieu-bien-ghi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Test kiểm trực tiếp before_audit và after_audit trên 1 fact bị từ chối: s_bau1 INTERRUPTED audit [] → retry DONE [a1] → IDLE; s_aau1 INTERRUPTED [a1] với witness rejected [H(a1)] tính độc lập → retry trên chính snapshot đầu ra IDLE giữ [a1] (M3-3 s3_dedup_rejected KILLED đúng nhãn); trang [f1,f2] before_audit → retry [a1,a2], after_audit tiền tố [a1] → retry DONE [a1,a2] → IDLE; before_append retry DONE → IDLE; after_append phục hồi RECOVERED 3 biến thể grant; after_projection → IDLE. Đột biến RAM bổ sung: before_audit chạy sau append, after_audit trả trước append, fault audit chỉ ngắt ở lần từ chối thứ hai — đều bị giết (s3_before_audit_1 / s3_after_audit_1)."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1819",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "932c450d0c12b906875929295c2bcbd21b1e9ed7",
+  "luc": "2026-12-23T04:38:07Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "claude"
+  },
+  "nguon": "Luot review ma doc lap chi-doc claude-opus-5-5-high qua agy sub (Common Launch; provider google_antigravity, execution_surface antigravity, transport machine/local) tren exact HEAD 932c450d0c12b906875929295c2bcbd21b1e9ed7 (tree 077d97a73644fcef42078a9057087f4e61a4da75) doi chieu base da746b724e6c1abae0c375205e6b5e41b4f2289c (B0 30866b0807c382ffc6df4141e51f3938b1680bb0) va spec da4733e80a73a5db6c0851549237023761079396cdacf75d1dd3e2d3761e5bc4 (wp1819 R3, E5-B Packet S). Py3.12.10 Windows: unittest rc=0, 8 ca, 0 skip, 60 dong MUTANT KILLED; Py3.13 va Linux not_run. Phan chung phan vi du ngoai kho: F10 check_ast_policy nhan sorted(x,key=exec)/key=open; F11 checkpoint revision=True/budget=True duoc RECOVERED; F12 dot bien nhan khoa thua witness song qua S3; F13 khong retry thuc tren dau ra before_audit/after_audit.",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1819-r3-ma1-F10",
+      "class_slug": "do-tac-dung-phu-thieu-lop",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1819-r3-ma1-F11",
+      "class_slug": "kiem-kieu-checkpoint-long",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1819-r3-ma1-F12",
+      "class_slug": "oracle-witness-chua-dong",
+      "muc": "P3"
+    },
+    {
+      "id": "wp1819-r3-ma1-F13",
+      "class_slug": "diem-ngat-thieu-bien-ghi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "do-tac-dung-phu-thieu-lop",
+      "finding_ids": [
+        "wp1819-r3-ma1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-kieu-checkpoint-long",
+      "finding_ids": [
+        "wp1819-r3-ma1-F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-witness-chua-dong",
+      "finding_ids": [
+        "wp1819-r3-ma1-F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "diem-ngat-thieu-bien-ghi",
+      "finding_ids": [
+        "wp1819-r3-ma1-F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

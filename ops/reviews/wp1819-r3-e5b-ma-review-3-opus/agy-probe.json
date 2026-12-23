@@ -1,0 +1,12 @@
+{
+  "run_id": "2488f884df7e4c06b2fc7c1a7460cc72",
+  "agy_sub_probe": {
+    "dung": true,
+    "ly_do": "khop --model claude-opus-5-5-high (Claude Opus 5.5)",
+    "nhom": "Claude and GPT models",
+    "han_muc": "0.763998"
+  },
+  "cli_model_arg": "claude-opus-5-5-high",
+  "session_id": null,
+  "stats": null
+}

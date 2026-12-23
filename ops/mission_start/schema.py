@@ -10,7 +10,7 @@ REJECTION_PRIORITY = ("invalid_schema", "revoked", "denied", "out_of_window", "m
 FACT_KINDS, PAUSE_REASONS = ("mission_start", "mission_resume", "incident"), ("overload_blocked", "integrity_violation")
 MARKERS = {"state_event": "<!-- tl-mission-state-event:v1 -->", "state_projection": "<!-- tl-mission-state-projection:v1 -->", "audit": "<!-- tl-mission-audit:v1 -->"}
 PROXY_HEADING, PLAN_HEADING = "Quyết định chủ kho — ghi hộ", "## Bản chuẩn để duyệt"
-DECISION_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/([1-9][0-9]*)#issuecomment-([1-9][0-9]*)")
+DECISION_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/([1-9][0-9]{0,18})#issuecomment-([1-9][0-9]{0,18})")
 
 class SchemaError(ValueError): """Dữ liệu sai hình dạng của một schema đóng."""
 class Hold(Exception): """Thiếu chứng cứ hoặc lỗi API: giữ chặn, không kết luận."""
@@ -21,7 +21,6 @@ class Reject(Exception):
     def __init__(self, code, detail=""):
         super().__init__(f"{code}: {detail}")
         self.code = code
-
 # --- Chuẩn hoá và băm -------------------------------------------------------------------------------------------
 def _check_canonical(value):
     if value is None or type(value) in (bool, int): return
@@ -58,7 +57,6 @@ def parse_utc(text):
     if type(text) is not str or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", text): raise SchemaError(f"không phải RFC3339 UTC: {text!r}")
     try: return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     except ValueError as exc: raise SchemaError(f"thời điểm không tồn tại: {text!r}") from exc
-
 # --- Vị từ và bộ kiểm schema đóng -------------------------------------------------------------------------------
 def _integer(minimum): return lambda v: type(v) is int and v >= minimum
 def _matches(pattern): return lambda v: type(v) is str and re.fullmatch(pattern, v) is not None
@@ -73,7 +71,7 @@ def _is_utc(value):
     except SchemaError: return False
     return True
 _HEX64, _OID40, _DIGITS = _matches(r"[0-9a-f]{64}"), _matches(r"[0-9a-f]{40}"), _matches(r"[1-9][0-9]*")
-_REPO, _URL = _matches(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"), _matches(DECISION_URL.pattern)
+_REPO, _URL = _matches(r"(?!\.{1,2}/)[A-Za-z0-9_.-]+/(?!\.{1,2}$)[A-Za-z0-9_.-]+"), _matches(DECISION_URL.pattern)
 _TYPES = {"text": _text, "hex64": _HEX64, "oid": _OID40, "repo": _REPO, "url": _URL, "utc": _is_utc, "bool": _boolean, "int0": _integer(0), "int1": _integer(1),
           "state": _one_of(*STATES), "texts": _list_of(_text), "ints": _list_of(_integer(1)), "zero": lambda v: type(v) is int and v == 0, "null": lambda v: v is None}
 def _spec(text, version=None, **extra):
@@ -86,9 +84,8 @@ CHECKPOINT = _spec("mission_id:text revision:int1 plan_hash:hex64 state:state st
                    "budget_limit:budget last_consumed_event_id:text?")
 _TYPES["checkpoint"] = _shape(CHECKPOINT)
 STATE_EVENT = _spec("event_id:text command_id:text? object_id:text? command_content_sha256:hex64? decision_url:url? actor:text activated_at_utc:utc "
-                    "activation_close_utc:utc? checkpoint:checkpoint state_hash:hex64 prev_event_hash:hex64 event_hash:hex64 evidence_hash:hex64?",
-                    "mission_state_event.v1", event_type=_one_of("start", "paused"), pause_reason=_nullable(_one_of(*PAUSE_REASONS)),
-                    invocation_mode=_one_of("manual", "scheduled", "auto"))
+                    "activation_close_utc:utc? checkpoint:checkpoint state_hash:hex64 prev_event_hash:hex64 event_hash:hex64 evidence_hash:hex64?", "mission_state_event.v1",
+                    event_type=_one_of("start", "paused"), pause_reason=_nullable(_one_of(*PAUSE_REASONS)), invocation_mode=_one_of("manual", "scheduled", "auto"))
 STATE_PROJECTION = _spec("checkpoint:checkpoint command_id:text event_id:text activation_close_utc:utc? state_hash:hex64", "mission_state_projection.v1")
 AUDIT = _spec("repo:repo mission_id:text object_id:text received_content_sha256:hex64 command_id:text? actor:text created_at_utc:utc block_id:text?",
               "mission_audit.v1", fact_kind=_one_of(*FACT_KINDS), decision_code=_one_of(*DECISION_CODES))
@@ -100,7 +97,8 @@ FENCE = _spec("fence_epoch:int1 holder_id:text acquired_at_utc:utc revoked_epoch
 E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 command_id:text code_commit_sha:oid code_tree_sha:oid "
                       "e5c_grant_revoked_ref:text l2_receipt_sha256:hex64 expires_at_utc:utc", "e4_live_activation.v1")
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
-MCR_APPROVED = _spec("repo:repo mission_id:text change_request_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"))
+MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
+                     change_request_id=_matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*"))
 DEDUP_PROOF = _spec("channel_id:text original_object_id:text linked_command_id:text decision_url:url actor:text verified_by:text")
 START_REQUIRED = _spec("command_id:text mission_id:text revision:int1 plan_hash:hex64 expected_state:state decision_url:url")
 START_OPTIONAL = _spec("repo:repo expected_state_revision:int0 generation:int1")
@@ -134,7 +132,7 @@ def validate_audit(record):
     unblocked = code == "resume_unblocked"
     if unblocked and kind != "mission_resume" or unblocked != (record["block_id"] is not None):
         raise SchemaError("audit: resume_unblocked và block_id chỉ đi cùng mission_resume")
-    if (kind == "incident") != (record["actor"] == "system") or kind == "incident" and code not in PAUSE_REASONS:
+    if kind == "incident" and (record["actor"] != "system" or code not in PAUSE_REASONS):  # "system" cũng là login công khai có thật
         raise SchemaError("audit: actor hoặc mã không hợp fact_kind")
     if kind != "incident" and not _DIGITS(record["object_id"]): raise SchemaError("audit: object_id phải là ID comment")
     if record["command_id"] is None and kind != "incident" and code != "invalid_schema": raise SchemaError("audit: thiếu command_id")
@@ -153,7 +151,6 @@ def parse_marker(kind, body):
     obj = _VALIDATORS[kind](loads_strict(lines[2]))
     if canonical_json(obj) != lines[2]: raise SchemaError(f"{kind}: JSON không ở dạng canonical")
     return obj
-
 # --- YAML phẳng, khối rào, lệnh và thân Mission Issue ------------------------------------------------------------
 def _scalar(raw):
     if raw[0] == '"':
@@ -167,7 +164,7 @@ def _scalar(raw):
         raise SchemaError(f"YAML ngoài tập con phẳng: {raw!r}")
     if raw in ("true", "false"): return raw == "true"
     if raw in ("null", "~"): return None
-    if re.fullmatch(r"-?(0|[1-9][0-9]*)", raw): return int(raw)
+    if re.fullmatch(r"-?(0|[1-9][0-9]{0,18})", raw): return int(raw)  # dài hơn thì int() có thể ném ValueError ngoài hợp đồng
     if re.fullmatch(r"[-+]?([0-9][0-9_]*|[0-9]*\.[0-9]*([eE][-+]?[0-9]+)?|\.(inf|nan))", raw, re.IGNORECASE): raise SchemaError(f"số không canonical: {raw!r}")
     return raw
 def parse_flat_yaml(text):
@@ -235,7 +232,6 @@ def parse_mission_issue(body):
 def genesis_hash(genesis, repo):
     return canonical_sha256({"repo": repo, "mission_id": genesis["mission_id"], "revision": genesis["revision"],
                              "plan_hash": genesis["plan_hash"], "state": "proposed", "state_revision": 0})
-
 # --- Thẩm quyền, cửa sổ và so khớp (§1.3) -------------------------------------------------------------------------
 def is_trusted(comment): return comment["user"]["type"] == "User" and comment["user"]["login"] in ALLOWLIST
 def check_actor(user):
@@ -247,7 +243,7 @@ def check_permission(status, permission):
 def check_decision_integrity(decision):
     if decision["updated_at"] != decision["created_at"]: raise Hold("comment quyết định đã bị sửa")
     lines = [line.strip() for line in decision["body"].split("\n")]
-    if PROXY_HEADING in lines:
+    if PROXY_HEADING in lines or decision["body"].lstrip().startswith(PROXY_HEADING):
         quoted = any(line.startswith(">") and line[1:].strip() for line in lines)
         if not quoted or not any(line.startswith("Ngữ cảnh") for line in lines): raise Hold("ghi hộ thiếu ngữ cảnh hoặc trích dẫn nguyên văn")
 def has_revocation_line(comments, decision_url): return any(line.strip() == f"bac: {decision_url}" for item in comments for line in item["body"].splitlines())
@@ -293,24 +289,22 @@ def check_match(command, genesis, repo, issue_number, decision, expected_generat
 def check_fresh(command, state, state_revision):
     if (command["expected_state"], state) != ("proposed", "proposed") or command.get("expected_state_revision", 0) != state_revision:
         raise Reject("stale", f"hiện trạng {state}@{state_revision}")
-
 # --- A1, A2 và F ------------------------------------------------------------------------------------------------
-INVENTORY_FIELDS = ("triggers", "service_endpoints", "write_principals", "entrypoints", "repo", "oid", "deployed_hash", "lock_domain",
-                    "durable_state_store", "grant_revoke_authority", "old_instance_revocation_proof", "checked_at_utc", "owner_confirmed",
-                    "infra_admin_verified", "active_writers_count", "ambiguous_writes_count")
+INVENTORY_LISTS = ("triggers", "service_endpoints", "write_principals", "entrypoints")
+INVENTORY_FIELDS = (*INVENTORY_LISTS, "repo", "oid", "deployed_hash", "lock_domain", "durable_state_store", "grant_revoke_authority", "old_instance_revocation_proof",
+                    "checked_at_utc", "owner_confirmed", "infra_admin_verified", "active_writers_count", "ambiguous_writes_count")
 def classify_service_inventory(record):
     """A1: "U" chưa rõ, "R" đúng một writer canonical, "N" chứng minh không có. Cả ba đều chưa cấp quyền ghi."""
     if type(record) is not dict or any(key not in record for key in INVENTORY_FIELDS): return "U"
-    get, listed = record.get, ("triggers", "service_endpoints", "write_principals", "entrypoints")
-    writers, unclear = get("active_writers_count"), get("ambiguous_writes_count")
-    common = (set(record) <= set(INVENTORY_FIELDS) and all(type(get(key)) is list for key in listed) and _REPO(get("repo"))
-              and _OID40(get("oid")) and _is_utc(get("checked_at_utc")) and _text(get("grant_revoke_authority"))
-              and _text(get("old_instance_revocation_proof")) and type(writers) is int and type(unclear) is int)
-    if not common or unclear != 0 or get("owner_confirmed") is not True: return "U"
+    get, writers, unclear = record.get, record["active_writers_count"], record["ambiguous_writes_count"]
+    common = (set(record) <= set(INVENTORY_FIELDS) and all(_list_of(_text)(get(key)) for key in INVENTORY_LISTS) and _REPO(get("repo")) and _OID40(get("oid"))
+              and _is_utc(get("checked_at_utc")) and _text(get("grant_revoke_authority")) and _text(get("old_instance_revocation_proof"))
+              and type(writers) is int and type(unclear) is int)
+    if not common or unclear != 0 or writers < 0 or get("owner_confirmed") is not True: return "U"
     if get("infra_admin_verified") is not True: return "U"
     if writers > 1: return "U"
-    if writers == 0: return "U" if any(get(key) for key in listed) or get("deployed_hash") is not None else "N"
-    proven = (all(get(key) for key in listed) and _HEX64(get("deployed_hash")) and _text(get("lock_domain")) and _text(get("durable_state_store")))
+    if writers == 0: return "U" if any(get(key) for key in INVENTORY_LISTS) or get("deployed_hash") is not None else "N"
+    proven = (all(get(key) for key in INVENTORY_LISTS) and _HEX64(get("deployed_hash")) and _text(get("lock_domain")) and _text(get("durable_state_store")))
     return "R" if proven else "U"
 GRANT = _spec("decision_e5_url:url packet_issue:int1 base_sha:oid spec_hash:hex64 responsible_person:text independent_verifier:text expires_at_utc:utc "
               "budget:budget revocation_method:text execution_mode:text decision_already_used:bool deploy_decision_url:url? write_set:texts",

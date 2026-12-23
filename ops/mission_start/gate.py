@@ -23,28 +23,23 @@ class WriteCapability:
     """Vé ghi dùng một lần; chỉ có giá trị khi token còn nằm trong sổ của chính cổng đã cấp."""
     __slots__ = ("kind", "holder_id", "fence_epoch", "_token")
     def __init__(self, kind, holder_id, fence_epoch, token): self.kind, self.holder_id, self.fence_epoch, self._token = kind, holder_id, fence_epoch, token
+def _os_lock(fd, hold):
+    if os.name == "nt":
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK if hold else msvcrt.LK_UNLCK, 1)
+    else: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB if hold else fcntl.LOCK_UN)
 def _lock_fd(fd):
-    try:
-        if os.name == "nt":
-            os.lseek(fd, 0, os.SEEK_SET)
-            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-        else: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try: _os_lock(fd, True)
     except OSError as exc:
         if isinstance(exc, (BlockingIOError, PermissionError)) or exc.errno in (errno.EACCES, errno.EDEADLK): raise BusyError("write.lock đang có chủ") from exc
         raise
-def _unlock_fd(fd):
-    if os.name == "nt":
-        os.lseek(fd, 0, os.SEEK_SET)
-        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-    else: fcntl.flock(fd, fcntl.LOCK_UN)
 
 class ProtectedWriteGate:
     def __init__(self, gate_dir, clock):
         self.dir, self.clock = Path(gate_dir), clock
         self.dir.mkdir(parents=True, exist_ok=True)
         self._fd, self._issued = None, {}
-    # --- Khoá OS và tệp bền ---
-    def _lock(self):
+    def _lock(self):  # --- Khoá OS và tệp bền ---
         if self._fd is not None: raise GateError("cổng này đang giữ khoá")
         fd = os.open(self.dir / "write.lock", os.O_CREAT | os.O_RDWR, 0o600)
         os.set_inheritable(fd, False)
@@ -57,7 +52,7 @@ class ProtectedWriteGate:
         if self._fd is not None:
             fd, self._fd = self._fd, None
             self._issued.clear()
-            try: _unlock_fd(fd)
+            try: _os_lock(fd, False)
             finally: os.close(fd)
     def _require_lock(self):
         if self._fd is None: raise StaleFenceError("không giữ write.lock")
@@ -97,8 +92,7 @@ class ProtectedWriteGate:
         self._rows(name)
         self._store(name, "ab", obj)
         self._sync_dir()
-    # --- Fence ---
-    def read_fence(self):
+    def read_fence(self):  # --- Fence ---
         fence = self._load("fence.json")
         if fence is None:
             if any((self.dir / name).exists() for name in ("intents.jsonl", "witness.json")): raise GateError("mất fence.json trong khi còn lịch sử ghi")
@@ -147,8 +141,7 @@ class ProtectedWriteGate:
             self._save_fence(revoked_holders=sorted({*fence["revoked_holders"], holder_id}), revoked_epochs=sorted({*fence["revoked_epochs"], fence["fence_epoch"]}),
                              fence_epoch=fence["fence_epoch"] + 1, dispatch_locked=True, writes_closed=True)
         finally: self.release()
-    # --- Capability ---
-    def _check_writer(self, holder_id, fence_epoch):
+    def _check_writer(self, holder_id, fence_epoch):  # --- Capability ---
         self._require_lock()
         fence = self.read_fence()
         if fence["writes_closed"]: raise WritesClosedError("cổng ghi đã đóng")
@@ -167,8 +160,7 @@ class ProtectedWriteGate:
         issued = self._issued.pop(cap._token, None) if type(cap) is WriteCapability else None
         if issued is None or issued != (kind, cap.holder_id, cap.fence_epoch): raise StaleFenceError("capability không do cổng cấp hoặc đã dùng")
         self._check_writer(cap.holder_id, cap.fence_epoch)
-    # --- Vòng đời intent ---
-    def intents(self):
+    def intents(self):  # --- Vòng đời intent ---
         latest = {}
         for row in self._rows("intents.jsonl"):
             if set(row) != INTENT_KEYS or row["kind"] not in KINDS or row["status"] not in STATUSES: raise GateError("intents.jsonl có bản ghi sai schema")
@@ -202,7 +194,7 @@ class ProtectedWriteGate:
         if fence is not None and fence["in_flight_intent_id"] == intent["intent_id"]: self._save_fence(in_flight_intent_id=None)
     def commit(self, intent):
         """Đã đọc lại thấy đúng băm trên nguồn bền. Projection sửa được nên không bao giờ là witness."""
-        if intent["status"] != "committed_verified": self._record(intent, "committed_verified")
+        if intent["status"] not in ("committed_verified", "settled"): self._record(intent, "committed_verified")
         column = "events" if intent["kind"] in EVENT_KINDS else "rejected" if intent["kind"] == "audit" else None
         witness = self.witness()
         if column is not None and intent["expected_object_sha256"] not in witness[column]:
@@ -211,7 +203,8 @@ class ProtectedWriteGate:
         block = self.read_fence()["ambiguous_block"]
         if block is not None and block["intent_id"] == intent["intent_id"]: self._save_fence(ambiguous_block=None)
     def settle(self, intent):
-        """Kết toán audit, hoặc projection cùng event cha; projection của paused đóng luôn cổng ghi."""
+        """Kết toán audit, hoặc projection cùng event cha; projection của paused đóng luôn cổng ghi.
+        Sổ trước, fence sau: hỏng ở giữa thì in_flight_intent_id vẫn còn để lượt sau kết toán lại, idempotent."""
         changes, rows = {"in_flight_intent_id": None}, [intent]
         if intent["kind"] == "state_projection":
             parent = intent["parent_event_id"]
@@ -220,8 +213,9 @@ class ProtectedWriteGate:
             if any(row["kind"] == "paused_event" for row in family): changes["writes_closed"] = True
             rows += [row for row in family if row["status"] in OPEN_STATUSES]
         elif intent["kind"] != "audit": raise GateError("event chỉ được kết toán cùng projection của nó")
+        for row in rows:
+            if row["status"] != "settled": self._record(row, "settled")
         self._save_fence(**changes)
-        for row in rows: self._record(row, "settled")
     def mark_ambiguous(self, intent):
         if self.read_fence()["ambiguous_block"] is None:
             self._save_fence(ambiguous_block={"intent_id": intent["intent_id"], "kind": intent["kind"], "detected_at_utc": self.clock()})
@@ -230,8 +224,7 @@ class ProtectedWriteGate:
         """Đã đọc thấy đúng một comment projection: PATCH lại nó là idempotent nên không còn bất định."""
         if intent["kind"] != "state_projection": raise GateError("chỉ projection mới được PATCH lại")
         self._save_fence(ambiguous_block=None)
-    # --- Witness, sự cố và chặn ngoài ---
-    def witness(self):
+    def witness(self):  # --- Witness, sự cố và chặn ngoài ---
         found = self._load("witness.json")
         if found is None: return {"events": [], "rejected": []}
         if type(found) is not dict or set(found) != {"events", "rejected"} or not all(type(column) is list for column in found.values()):

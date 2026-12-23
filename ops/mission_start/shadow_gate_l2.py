@@ -25,6 +25,14 @@ class L2Failure(AssertionError):
         self.label = label
 def check(condition, label, detail=""):
     if not condition: raise L2Failure(label, detail)
+MUTANT_LINE = "MUTANT {id} file={file} before={before} after={after} case={case} label={label} result={result}"
+def mutate(data, anchor, replacement):
+    """Thay đúng một mỏ neo nguyên văn; mỏ neo không duy nhất là lỗi của bảng đột biến."""
+    if data.count(anchor.encode("utf-8")) != 1: raise ValueError(f"mỏ neo không duy nhất: {anchor!r}")
+    return data.replace(anchor.encode("utf-8"), replacement.encode("utf-8"))
+def mutant_record(mutant, name, before, after, case, label):
+    return {"id": mutant, "file": f"ops/mission_start/{name}", "before": hashlib.sha256(before).hexdigest(),
+            "after": hashlib.sha256(after).hexdigest(), "case": case, "label": label, "result": "KILLED"}
 
 class Channel:
     """Issue giữ trạng thái như GitHub: comment, quyền, chứng cứ khử trùng, lỗi được bơm và nhật ký request."""
@@ -35,8 +43,10 @@ class Channel:
         self.lock, self.guard = threading.RLock(), lambda kind, obj: None
     def add(self, body, login=OWNER, at=NOW, oid=None, edited=None, kind="User"):
         self.next_id += 1
-        self.comments.append({"id": oid or self.next_id, "body": body, "created_at": at, "updated_at": edited or at, "user": {"login": login, "type": kind}})
-        return self.comments[-1]["id"]
+        oid = oid or self.next_id
+        self.comments.append({"id": oid, "html_url": f"https://github.com/{REPO}/issues/{self.number}#issuecomment-{oid}", "body": body,
+                              "created_at": at, "updated_at": edited or at, "user": {"login": login, "type": kind}})
+        return oid
     def get(self, oid): return next(item for item in self.comments if item["id"] == oid)
     def handle(self, method, path, payload=None, epoch=None):
         """Trả (status, dữ liệu, mất_phản_hồi)."""
@@ -100,7 +110,7 @@ class Mission(Channel):
             self.decision = self.add(DECISION_1814, at="2026-12-21T12:47:46Z", oid=7912476617)
             self.command = self.add(COMMAND_1814, at="2026-12-21T12:48:06Z", oid=7912485322)
         else: self.decision = self.add(f"Duyệt start gh-77 R{revision} theo plan_hash `{self.plan_hash}`.", at=OPEN)
-        self.url = f"https://github.com/{REPO}/issues/{self.number}#issuecomment-{self.decision}"
+        self.url = self.get(self.decision)["html_url"]
     def command_body(self, operation, command_id, over):
         fields = {"command_id": command_id, "mission_id": self.mission_id, "revision": self.revision, "repo": REPO,
                   "plan_hash": self.plan_hash, "expected_state": "proposed", "decision_url": self.url, "expected_state_revision": 0, **over}
@@ -132,7 +142,7 @@ def expected_readback(event):
 
 class Lab:
     """Một kênh, một gate_dir và các tiến trình cli.py thật; mọi thứ nằm trong thư mục tạm ngoài kho."""
-    logs, posts, killed = hashlib.sha256(), {}, []
+    logs, posts, killed, _lock = hashlib.sha256(), {}, [], threading.Lock()  # các kịch bản chạy song song cùng ghi vào đây
     def __init__(self, scenario, stage="empty", **options):
         """stage: "queued" có sẵn lệnh start chờ xử lý, "running" đã start xong một lượt."""
         self.scenario, self.stage, self.temporary = scenario, stage, tempfile.TemporaryDirectory(prefix="tl-l2-")
@@ -149,8 +159,7 @@ class Lab:
                 self.end_headers()
                 self.wfile.write(json.dumps(data).encode("utf-8"))
             do_GET = do_POST = do_PATCH = reply
-            def log_message(self, *arguments):
-                """Nhật ký chính thức là http_journal.jsonl."""
+            def log_message(self, *arguments): """Nhật ký chính thức là http_journal.jsonl."""
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
@@ -165,21 +174,22 @@ class Lab:
         self.server.shutdown()
         self.server.server_close()
         journal = self.dir / "http_journal.jsonl"
-        Lab.logs.update(journal.read_bytes() if journal.exists() else b"")
-        Lab.posts.setdefault(self.scenario, Counter()).update(f"{row['method']} {row['kind']}" for row in self.channel.entries if row["method"] != "GET")
+        with Lab._lock:
+            Lab.logs.update(journal.read_bytes() if journal.exists() else b"")
+            Lab.posts.setdefault(self.scenario, Counter()).update(f"{row['method']} {row['kind']}" for row in self.channel.entries if row["method"] != "GET")
         self.temporary.cleanup()
     def spawn(self, holder, *extra, pause=None, page=10):
         command = [sys.executable, "-B", str(HERE / "cli.py"), "--channel-url", self.url, "--expected-repo", REPO, "--mission-id", self.channel.mission_id,
                    "--issue", str(self.channel.number), "--holder-id", holder, "--gate-dir", str(self.gate_dir), "--process-page-size", str(page),
                    "--test-hook-now-utc", NOW, "--test-hook-budget-used", json.dumps(USED), "--test-hook-channels", json.dumps(CHANNELS), *extra]
         if pause: command += ["--barrier-dir", str(self.dir), "--test-hook-crash-at", pause]
-        environ = {key: value for key, value in os.environ.items() if not key.startswith("TL_MISSION_START")}
-        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environ)
+        environ = {key: value for key, value in os.environ.items() if not key.upper().startswith("TL_MISSION_START")}
+        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={**environ, "PYTHONDONTWRITEBYTECODE": "1"})
         self.children.append(child)
         return child
     def finish(self, child):
         out, err = child.communicate(timeout=4 * WAIT_S)
-        Lab.logs.update(out + err)
+        with Lab._lock: Lab.logs.update(out + err)
         try: result = json.loads(out)
         except ValueError: return f"CRASH rc={child.returncode} {err.decode('utf-8', 'replace')[-300:]}", False
         self.lease_readback = result["lease_readback"]
@@ -191,15 +201,14 @@ class Lab:
             check(child.poll() is None and time.monotonic() < deadline, "l2_barrier", f"{holder} rc={child.poll()}")
             time.sleep(0.005)
         return path.read_text(encoding="utf-8")
-    def go(self, *holders):
-        for holder in holders: (self.dir / f"{holder}.go").touch()
+    def go(self, holder): (self.dir / f"{holder}.go").touch()
     def kill_at(self, boundary, *extra):
         child = self.spawn("victim", *extra, pause=boundary)
         check(self.wait_ready("victim", child) == f"READY:{boundary}", "l2_boundary", boundary)
         child.kill()
         child.communicate(timeout=WAIT_S)
         check(child.returncode != 0, "l2_killed", boundary)
-        Lab.killed.append({"boundary": boundary, "pid": child.pid, "returncode": child.returncode})
+        with Lab._lock: Lab.killed.append({"boundary": boundary, "pid": child.pid, "returncode": child.returncode})
     def state(self, name):
         path = self.gate_dir / name
         if not path.exists(): return []
@@ -221,6 +230,9 @@ class Lab:
         projection, fence = self.channel.objects("state_projection"), self.state("fence.json")
         check(self.channel.counts() == (1, 1, 1) and [item["checkpoint"]["state"] for item in projection] == ["paused"]
               and fence["dispatch_locked"] and fence["writes_closed"], label, f"{self.channel.counts()} {fence}")
+    def expect_one_mismatch(self, label):
+        audit = self.channel.objects("audit")[0]
+        check(len(self.channel.writes("audit")) == 1 and (audit["decision_code"], audit["command_id"]) == ("mismatch", "c1"), label, str(audit))
 def scenario_1():
     """Tranh khoá hai tiến trình thật và fencing."""
     with Lab("L2-1", "queued") as lab:
@@ -247,7 +259,7 @@ def scenario_1():
     with Lab("L2-1", "queued") as lab:
         racers = [lab.spawn(name, pause="start") for name in ("r1", "r2")]
         for name, child in zip(("r1", "r2"), racers): lab.wait_ready(name, child)
-        lab.go("r1", "r2")
+        for name in ("r1", "r2"): lab.go(name)
         seen = {lab.finish(child)[0] for child in racers}
         check("DONE" in seen and seen <= {"DONE", "BUSY", "IDLE"}, "l2_race", str(seen))
         check(len(lab.channel.writes("state_event")) == 1, "l2_race_one_event")
@@ -273,11 +285,11 @@ def scenario_2():
             check(len(lab.channel.writes("state_event")) == 1, f"l2_{boundary}_posts")
     for boundary, outcome in (("before_audit", "DONE"), ("after_audit_before_response", "RECOVERED")):
         with Lab("L2-2") as lab:
-            lab.channel.start(plan_hash="0" * 64)
+            lab.channel.start(plan_hash="a" * 64)
             lab.kill_at(boundary)
             lab.expect(f"l2_{boundary}", (outcome, False), (0, 1, 0), "w2")
             lab.expect(f"l2_{boundary}_idle", ("IDLE", False), (0, 1, 0), "w3")
-            check(len(lab.channel.writes("audit")) == 1, f"l2_{boundary}_posts")
+            lab.expect_one_mismatch(f"l2_{boundary}_posts")
     with Lab("L2-2", "running", backlog=2) as lab:
         for index in range(2): lab.channel.start(f"late-{index}")
         lab.kill_at("after_paused_before_projection")
@@ -289,7 +301,7 @@ def scenario_3():
     for kind, fault, label in (("state_event", "drop_before_commit", "l2m_timeout_event"), ("state_event", "drop_after_commit", "l2_timeout_committed"),
                                ("audit", "hide_after_commit", "l2m_timeout_audit")):
         with Lab("L2-3") as lab:
-            oid = lab.channel.start(**({"plan_hash": "0" * 64} if kind == "audit" else {}))
+            oid = lab.channel.start(**({"plan_hash": "a" * 64} if kind == "audit" else {}))
             lab.channel.faults.append((kind, fault))
             check(lab.run() == ("AMBIGUOUS", False) and lab.state("fence.json")["ambiguous_block"], "l2_blocked", label)
             seen = lab.run("w2")
@@ -302,7 +314,7 @@ def scenario_3():
             if fault == "hide_after_commit":
                 lab.channel.hidden.clear()
                 lab.expect("l2_audit_revealed", ("RECOVERED", False), (0, 1, 0), "w3")
-                check(len(lab.channel.writes("audit")) == 1, label)
+                lab.expect_one_mismatch(label)
 def scenario_4():
     """Burst, phân trang, mất wake, B2 và F06."""
     with Lab("L2-4") as lab:
@@ -326,8 +338,7 @@ def scenario_4():
             lab.channel.resume("r1", lab.state("external_blocks.jsonl")[-1]["block_id"])
             lab.expect("l2_resume", ("UNBLOCKED", True), (0, 1, 0), "w1", "--allow-fixture-resume")
             audit = lab.channel.objects("audit")[0]
-            check((audit["fact_kind"], audit["decision_code"]) == ("mission_resume", "resume_unblocked")
-                  and not lab.channel.objects("state_projection"), "l2_resume_audit")
+            check((audit["fact_kind"], audit["decision_code"]) == ("mission_resume", "resume_unblocked") and not lab.channel.objects("state_projection"), "l2_resume_audit")
             if revoked:
                 lab.channel.permissions[OWNER] = (200, "read")
                 lab.expect("l2_resume_then_revoked", ("PAGE", True), (0, 2, 0), "w1", page=1)
@@ -394,71 +405,75 @@ def scenario_6():
         ProtectedWriteGate(lab.gate_dir, lambda: NOW).revoke("w1")
         for holder in ("w1", "w2"): lab.expect("l2_revoke_before", ("HOLD", False), (0, 0, 0), holder)
         check(not lab.channel.writes(), "l2_revoke_before_zero_post")
-    for name, options, change, code in negative_cases():
+    for name, options, change, code in decision_cases():
         with Lab("L2-6", "empty" if "genesis_1814" in options else "queued", **options) as lab:
             change(lab.channel)
             wanted = {"T": (1, 0, 0), "H": (0, 0, 0)}.get(code, (0, 1, 0))
-            lab.expect(f"l2_e_{name}", ("HOLD" if code == "H" else "DONE", False), wanted)
-            if wanted[1]: check(lab.channel.objects("audit")[0]["decision_code"] == code, f"l2_e_{name}", code)
-def negative_cases():
-    """(tên, cấu hình Mission, thay đổi, kết luận T, H hoặc decision_code), dùng chung cho unit và L2."""
-    genesis, cancelled = {"genesis_1814": True}, "```yaml\nschema: mission_cancelled.v1\nrepo: {}\nmission_id: gh-77\nreason: dừng\n{}```"
-    mcr = "```yaml\nschema: mcr_approved.v1\nrepo: {}\nmission_id: gh-77\nchange_request_id: mcr-77-1\nsupersedes_revision: 1\ndecision: approved\n```"
+            lab.expect(f"l2_{name}", ("HOLD" if code == "H" else "DONE", False), wanted)
+            if wanted[1]: check(lab.channel.objects("audit")[0]["decision_code"] == code, f"l2_{name}", code)
+MCR = f"```yaml\nschema: mcr_approved.v1\nrepo: {REPO}\nmission_id: gh-77\nchange_request_id: mcr-77-1\nsupersedes_revision: 1\ndecision: approved\n```"
+CANCELLED = f"```yaml\nschema: mission_cancelled.v1\nrepo: {REPO}\nmission_id: gh-77\nreason: dừng\n```"
+def decision_cases():
+    """(nhãn, cấu hình Mission, thay đổi, kết luận T, H hoặc decision_code), dùng chung cho unit và L2.
+    Thứ tự có nghĩa: ca đích của một đột biến đứng trước mọi ca khác mà đột biến ấy cũng làm đỏ."""
+    genesis, close = {"genesis_1814": True}, {"close": NOW}
     def permission(status, value=None): return lambda channel: channel.permissions.update({OWNER: (status, value)})
     def decision(**fields): return lambda channel: channel.get(channel.decision).update(fields)
-    def command(old, new): return lambda channel: channel.comments[-1].update(body=channel.comments[-1]["body"].replace(old, new))
-    def proxy(channel):
-        item = channel.get(channel.decision)
-        item["body"] = f"{S.PROXY_HEADING}\n\nNgữ cảnh: duyệt\n{item['body']}"
-    def stranger(channel):
-        proxy(channel)
-        channel.get(channel.decision)["user"] = {"login": "nguoi-la", "type": "User"}
+    def last(**fields): return lambda channel: channel.comments[-1].update(fields)
+    def command(old, new, **fields): return lambda channel: channel.comments[-1].update(body=channel.comments[-1]["body"].replace(old, new), **fields)
+    def add(body, *author): return lambda channel: channel.add(body.format(url=channel.url), *author)
+    def both(*changes): return lambda channel: [change(channel) for change in changes]
+    def proxy(suffix): return lambda channel: decision(body=f"{S.PROXY_HEADING}{suffix}\n{channel.get(channel.decision)['body']}")(channel)
+    def second_read_fails(channel):
+        answers = iter([(200, "admin"), (200, "read")])
+        channel.permissions[OWNER] = lambda: next(answers)
+    stranger, no_quote = {"login": "nguoi-la", "type": "User"}, proxy("\n\nNgữ cảnh: duyệt")
     return (
-        ("genesis_bac", genesis, lambda c: c.add(f"bac: {c.url}", "ai-do"), "revoked"),
-        ("genesis_edited", genesis, decision(updated_at="2026-12-21T12:50:00Z"), "H"),
-        ("revision_2_without_esr", {"revision": 2}, command("expected_state_revision: 0\n", ""), "invalid_schema"),
-        ("genesis_close_passed", {"close": NOW}, command("expected_state_revision: 0\n", ""), "out_of_window"),
-        ("http_500", {}, permission(500), "H"), ("http_timeout", {}, permission("drop"), "H"),
-        ("http_404", {}, permission(404), "denied"), ("http_read", {}, permission(200, "read"), "denied"),
-        ("proxy_without_quote", {}, proxy, "H"), ("proxy_stranger", {}, stranger, "denied"),
-        ("at_open", {}, lambda c: c.comments[-1].update(created_at=OPEN, updated_at=OPEN), "T"),
-        ("at_close", {"close": NOW}, lambda c: None, "out_of_window"),
-        ("cancelled", {}, lambda c: c.add(cancelled.format(REPO, "")), "revoked"),
-        ("mcr", {}, lambda c: c.add(mcr.format(REPO)), "revoked"),
-        ("cancelled_extra_key", {}, lambda c: c.add(cancelled.format(REPO, "them: 1\n")), "H"),
-        ("wrong_hash", {}, command("plan_hash: ", "plan_hash: " + "0" * 64 + "\nrisk: "), "invalid_schema"),
-        ("wrong_mission", {}, command("mission_id: gh-77", "mission_id: gh-78"), "mismatch"),
-        ("wrong_repo", {}, command(f"repo: {REPO}", "repo: a/b"), "mismatch"),
-        ("wrong_state", {}, command("expected_state: proposed", "expected_state: running"), "stale"),
-        ("wrong_state_revision", {}, command("expected_state_revision: 0", "expected_state_revision: 1"), "stale"))
+        ("g_positive", genesis, both(), "T"), ("g_bac_revoke", genesis, add("bac: {url}", "ai-do"), "revoked"),
+        ("g_proxy_edited", genesis, decision(updated_at="2026-12-21T12:50:00Z"), "H"),
+        ("g_non_genesis_esr", {"revision": 2}, command("expected_state_revision: 0\n", ""), "invalid_schema"),
+        ("g_close_utc_r1", close, command("expected_state_revision: 0\n", "", created_at=NOW, updated_at=NOW), "out_of_window"),
+        ("g_r1_without_close", {"close": None}, command("expected_state_revision: 0\n", ""), "T"), ("e_second_auth", {}, second_read_fails, "denied"),
+        ("e_user_type", {}, last(user={"login": OWNER, "type": "Bot"}), "denied"),
+        ("e_allowlist", {}, both(last(user=stranger), lambda c: c.permissions.update({"nguoi-la": (200, "admin")})), "denied"),
+        ("e_http_404_vs_500", {}, permission(404), "denied"), ("e_http_404_vs_500", {}, permission(500), "H"), ("e_http_timeout", {}, permission("drop"), "H"),
+        ("e_http_read", {}, permission(200, "read"), "denied"), ("e_bac_global", {}, add("bac: {url}", "ai-do"), "revoked"),
+        ("e_priority", {}, both(add("bac: {url}"), permission(200, "read")), "revoked"), ("e_close_boundary", close, both(), "out_of_window"),
+        ("e_at_open", {}, last(created_at=OPEN, updated_at=OPEN), "T"),
+        ("e_no_spoof", {}, lambda c: c.add(S.render_marker("audit", audit_sample(c)), "ke-gia-mao"), "T"), ("e_proxy_without_quote", {}, no_quote, "H"),
+        ("e_proxy_with_suffix", {}, proxy(" (phiên Codex)"), "H"), ("e_proxy_stranger", {}, both(no_quote, decision(user=stranger)), "denied"),
+        ("e_cancelled", {}, add(CANCELLED), "revoked"), ("e_cancelled_extra_key", {}, add(CANCELLED.replace("dừng", "dừng\nthem: 1")), "H"),
+        ("e_mcr", {}, add(MCR), "revoked"), ("e_mcr_bad_id", {}, add(MCR.replace("mcr-77-1", "77-1")), "H"), ("e_mcr_other_revision", {"revision": 2}, add(MCR), "T"),
+        ("e_mcr_superseded_command", {"revision": 2}, both(command("\nrevision: 2", "\nrevision: 1"), add(MCR)), "revoked"),
+        ("e_wrong_hash", {}, command("plan_hash: ", "plan_hash: " + "0" * 64 + "\nrisk: "), "invalid_schema"),
+        ("e_wrong_mission", {}, command("mission_id: gh-77", "mission_id: gh-78"), "mismatch"), ("e_wrong_repo", {}, command(f"repo: {REPO}", "repo: a/b"), "mismatch"),
+        ("e_wrong_state", {}, command("expected_state: proposed", "expected_state: running"), "stale"),
+        ("e_wrong_state_revision", {}, command("expected_state_revision: 0", "expected_state_revision: 1"), "stale"))
 SCENARIOS = {"L2-1": scenario_1, "L2-2": scenario_2, "L2-3": scenario_3, "L2-4": scenario_4, "L2-5": scenario_5, "L2-6": scenario_6}
 _ORDER = '        self._write(snap, "state_event", event, event_id)\n'
 _AMBIGUOUS = '            self.gate.mark_ambiguous(intent)\n            return "AMBIGUOUS", False\n'
 _RETRY = ('            if intent["kind"] != "{}":\n                return "AMBIGUOUS", False\n' '            self.gate._record(intent, "aborted_before_send")\n'
           '            self.gate._save_fence(in_flight_intent_id=None, ambiguous_block=None)\n')
+_REORDER = "        snap.events = [event]\n        self._project(snap)\n" + _ORDER
 L2_MUTANTS = (
     ("L2M-1", "gate.py", "try: _lock_fd(fd)", "try: pass", "L2-1", "l2m_lock"),
     ("L2M-2", "gate.py", 'if fence_epoch != fence["fence_epoch"]:', "if False:", "L2-1", "l2m_fence"),
-    ("L2M-3", "reconciler.py", _ORDER, "        snap.events = [event]\n        self._project(snap)\n" + _ORDER, "L2-1",
-     "l2m_order"),
+    ("L2M-3", "reconciler.py", _ORDER, _REORDER, "L2-1", "l2m_order"),
     ("L2M-4", "reconciler.py", _AMBIGUOUS, _RETRY.format("state_event"), "L2-3", "l2m_timeout_event"),
     ("L2M-5", "reconciler.py", _AMBIGUOUS, _RETRY.format("audit"), "L2-3", "l2m_timeout_audit"))
 def run_mutant(row):
     """Chạy trên bản sao tạm ngoài kho; chỉ KILLED khi kịch bản đích đỏ đúng nhãn đích."""
     mutant, name, anchor, replacement, scenario, label = row
     with tempfile.TemporaryDirectory(prefix="tl-l2m-") as directory:
-        target, receipt = Path(directory) / name, Path(directory) / "out.json"
         for path in HERE.glob("*.py"): shutil.copyfile(path, Path(directory) / path.name)
-        before = target.read_bytes()
-        check(before.count(anchor.encode("utf-8")) == 1, "l2m_anchor", mutant)
-        after = before.replace(anchor.encode("utf-8"), replacement.encode("utf-8"))
-        target.write_bytes(after)
-        done = subprocess.run([sys.executable, "-B", str(Path(directory) / "shadow_gate_l2.py"), "--only", scenario,
-                               "--out", str(receipt)], capture_output=True, check=False)
+        receipt, before = Path(directory) / "out.json", (HERE / name).read_bytes()
+        after = mutate(before, anchor, replacement)
+        (Path(directory) / name).write_bytes(after)
+        done = subprocess.run([sys.executable, "-B", str(Path(directory) / "shadow_gate_l2.py"), "--only", scenario, "--out", str(receipt)],
+                              capture_output=True, check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         failed = json.loads(receipt.read_text(encoding="utf-8"))["scenarios"] if receipt.exists() else {}
     killed = done.returncode == 1 and failed.get(scenario, {}).get("label") == label
-    return {"id": mutant, "file": f"ops/mission_start/{name}", "before": hashlib.sha256(before).hexdigest(), "after": hashlib.sha256(after).hexdigest(),
-            "case": scenario, "label": label, "result": "KILLED" if killed else "SURVIVED"}
+    return {**mutant_record(mutant, name, before, after, scenario, label), "result": "KILLED" if killed else "SURVIVED"}
 def run_scenario(name):
     try: SCENARIOS[name]()
     except L2Failure as exc: return {"result": "failed", "label": exc.label, "detail": str(exc)}
@@ -474,8 +489,7 @@ def main(argv=None):
         outcomes = dict(zip(names, pool.map(run_scenario, names)))
         mutants = list(pool.map(run_mutant, L2_MUTANTS)) if args.run_mutants else []
     for name in names: print(name, outcomes[name])
-    line = "MUTANT {id} file={file} before={before} after={after} case={case} label={label} result={result}"
-    for row in mutants: print(line.format(**row))
+    for row in mutants: print(MUTANT_LINE.format(**row))
     files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(HERE.glob("*.py"))}
     receipt = {"schema": "shadow_gate_l2_receipt.v1", "code_files_sha256": files, "code_sha256": S.canonical_sha256(files),
                "os": platform.platform(), "python": platform.python_version(), "scenarios": outcomes, "http_writes": {name: dict(tally) for name, tally in Lab.posts.items()},
@@ -485,7 +499,6 @@ def main(argv=None):
     Path(args.out).write_bytes(data)
     print(f"L2 passed={passed} receipt_sha256={hashlib.sha256(data).hexdigest()}")
     return 0 if passed else 1
-
 if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr): stream.reconfigure(encoding="utf-8")
     sys.exit(main())

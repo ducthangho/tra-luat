@@ -7,14 +7,13 @@ from gate import AmbiguousError, BusyError, StaleFenceError
 MAX_PAGES = 50
 FROZEN_COMMAND = ("gh-1814", "gh-1814-r1-start-7912476617")  # #1821 R3 §3.4: cấm gửi lại #1814
 MARKER_OF = {"state_event": "state_event", "paused_event": "state_event", "audit": "audit", "state_projection": "state_projection"}
-AFTER_POST = {"state_event": "after_append_before_response", "audit": "after_audit_before_response", "paused_event": "after_paused_before_response"}
+AFTER_POST = {"state_event": "after_append_before_response", "audit": "after_audit_before_response", "paused_event": "after_paused_before_response",
+              "state_projection": "after_projection_before_readback"}
 class IntegrityError(Exception): """Chuỗi bền không còn đáng tin: không được nối thêm bất cứ thứ gì vào nó."""
 def _order(comment): return S.parse_utc(comment["created_at"]), comment["id"]
 def _classify(snap, kind, item):
     try: obj = S.parse_marker(kind, item["body"])
-    except S.SchemaError as exc:
-        snap.broken.append(f"{kind} {item['id']}: {exc}")
-        return
+    except S.SchemaError as exc: return snap.broken.append(f"{kind} {item['id']}: {exc}")
     if kind != "state_projection" and item["updated_at"] != item["created_at"]: snap.broken.append(f"{kind} {item['id']} đã bị sửa")
     if kind == "state_projection": snap.projections.append((item["id"], obj))
     else: (snap.events if kind == "state_event" else snap.audits).append((_order(item), obj))
@@ -22,11 +21,8 @@ def _durable(snap, kind):
     objects = {"state_event": snap.events, "audit": snap.audits, "state_projection": [obj for _, obj in snap.projections]}[MARKER_OF[kind]]
     return [S.canonical_sha256(obj) for obj in objects]
 def _settled(snap):
-    """object_id -> băm nội dung đã kết toán, cho cả chấp nhận lẫn từ chối."""
-    settled = {event["object_id"]: event["command_content_sha256"] for event in snap.events[:1]}
-    for record in snap.audits:
-        if record["fact_kind"] != "incident": settled[record["object_id"]] = record["received_content_sha256"]
-    return settled
+    """object_id của mọi fact đã kết toán, cả chấp nhận lẫn từ chối."""
+    return {event["object_id"] for event in snap.events[:1]} | {record["object_id"] for record in snap.audits if record["fact_kind"] != "incident"}
 def _consumed_violation(snap):
     """Fact đã dùng bị sửa hoặc xoá. Chỉ xét actor trong allowlist, để người lạ xoá comment của mình không dừng được Mission."""
     used = [(event["object_id"], event["command_content_sha256"]) for event in snap.events[:1]]
@@ -45,9 +41,8 @@ def _projection(snap):
             "event_id": last["event_id"], "activation_close_utc": start["activation_close_utc"], "state_hash": last["state_hash"]}
 
 class MissionStartReconciler:
-    def __init__(self, gate, transport, repo, mission_id, *, holder_id, clock, invocation_mode="manual", mode="shadow-channel",
-                 allow_fixture_resume=False, fetch_page_size=100, process_page_size=10, expected_generation=None, approved_channels=None,
-                 budget_used=None, authorized_command=None, test_hook=None, test_backlog_count=None):
+    def __init__(self, gate, transport, repo, mission_id, *, holder_id, clock, invocation_mode="manual", mode="shadow-channel", allow_fixture_resume=False, fetch_page_size=100,
+                 process_page_size=10, expected_generation=None, approved_channels=None, budget_used=None, authorized_command=None, test_hook=None, test_backlog_count=None):
         if mode not in ("shadow-channel", "live"): raise ValueError(f"mode lạ: {mode}")
         if mode == "live" and (allow_fixture_resume or test_hook or test_backlog_count is not None or authorized_command is None):
             raise ValueError("--mode live cấm allow_fixture_resume, mọi hook thử nghiệm, và đòi đúng một lệnh đã được E4 cho phép")
@@ -70,8 +65,7 @@ class MissionStartReconciler:
         except (S.Hold, S.TransportError, StaleFenceError) as exc:
             self.observations.append(f"hold: {exc}")
             return "HOLD", False
-    # --- Đọc nguồn bền ---
-    def _read(self):
+    def _read(self):  # --- Đọc nguồn bền ---
         issue, comments, broken = self.transport.get_issue(), {}, []
         for page in range(1, MAX_PAGES + 1):
             batch = self.transport.list_comments(page, self.fetch_page_size)
@@ -83,9 +77,7 @@ class MissionStartReconciler:
         snap = SimpleNamespace(issue=issue, by_id=comments, broken=broken, events=[], audits=[], projections=[], facts=[], resumes=[])
         for item in comments.values():
             kind, heading = S.marker_kind(item["body"]), item["body"].split("\n", 1)[0].strip()
-            if kind is None:
-                snap.facts += [item] if heading == "/mission start" else []
-                snap.resumes += [item] if heading == "/mission resume" else []
+            if kind is None: {"/mission start": snap.facts, "/mission resume": snap.resumes}.get(heading, []).append(item)
             elif not S.is_trusted(item): self.observations.append(f"bỏ qua marker giả mạo {item['id']}")
             else: _classify(snap, kind, item)
         snap.events = [event for _, event in sorted(snap.events, key=lambda pair: pair[0])]
@@ -96,8 +88,7 @@ class MissionStartReconciler:
         if genesis["mission_id"] != self.mission_id or not S.is_trusted(snap.issue): raise S.Hold("thân Issue không phải Mission được giao hoặc không do chủ kho lập")
         if not snap.events and genesis["state"] != "proposed": raise S.Hold("chưa có event mà trạng thái bền khác proposed")
         return genesis
-    # --- Kiểm chuỗi, witness và fact đã tiêu thụ ---
-    def _verify_chain(self, snap, genesis):
+    def _verify_chain(self, snap, genesis):  # --- Kiểm chuỗi, witness và fact đã tiêu thụ ---
         if snap.broken: raise IntegrityError("; ".join(snap.broken))
         if len(snap.projections) > 1: raise IntegrityError("nhiều hơn một state-projection")
         previous = S.genesis_hash(genesis, self.repo)
@@ -115,9 +106,6 @@ class MissionStartReconciler:
         if len(set(keys)) != len(keys) or any((record["repo"], record["mission_id"]) != (self.repo, self.mission_id) for record in snap.audits):
             raise IntegrityError("audit trùng khoá hoặc sai Mission")
         if not snap.events and any(p["checkpoint"]["state"] != "proposed" for _, p in snap.projections): raise IntegrityError("có projection khác proposed trước start")
-    def _verify_witness(self, snap):
-        durable = {"events": _durable(snap, "state_event"), "rejected": _durable(snap, "audit")}
-        if self.gate.witness() != durable: raise IntegrityError("nguồn bền lệch witness.json")
     def _recover_in_flight(self, snap):
         """Đối chiếu chỉ-đọc lần ghi dở. Trả outcome để dừng, hoặc None khi được đi tiếp."""
         intent = self.gate.in_flight()
@@ -126,22 +114,22 @@ class MissionStartReconciler:
             self.gate.commit(intent)
             if intent["kind"] in ("audit", "state_projection"): self.gate.settle(intent)
         elif intent["kind"] == "state_projection" and snap.projections: self.gate.clear_ambiguous_projection(intent)
-        elif intent["status"] == "committed_verified": raise IntegrityError("event đã xác minh nay biến mất")
+        elif intent["status"] in ("committed_verified", "settled"): raise IntegrityError("event đã xác minh nay biến mất")
         else:
             self.gate.mark_ambiguous(intent)
             return "AMBIGUOUS", False
         self.gate.adopt(self.holder_id)
         self.recovered = True
         return None
-    # --- Một lượt dưới khoá ---
-    def _run_locked(self):
+    def _run_locked(self):  # --- Một lượt dưới khoá ---
         snap = self._read()
         genesis = self._genesis(snap)
         try:
             self._verify_chain(snap, genesis)
             halted = self._recover_in_flight(snap)
             if halted: return halted
-            self._verify_witness(snap)
+            durable = {"events": _durable(snap, "state_event"), "rejected": _durable(snap, "audit")}
+            if self.gate.witness() != durable: raise IntegrityError("nguồn bền lệch witness.json")
         except IntegrityError as exc: return self._chain_broken(snap, genesis, str(exc))
         settled, violation = _settled(snap), _consumed_violation(snap)
         pending = [fact for fact in snap.facts if str(fact["id"]) not in settled]
@@ -153,32 +141,38 @@ class MissionStartReconciler:
         if not pending: return "IDLE", False
         return self._process(snap, genesis, pending)
     def _after_start(self, snap, genesis, pending, violation, overloaded):
-        closed, paused = self.gate.read_fence()["writes_closed"], snap.events[-1]["event_type"] == "paused"
+        fence, paused = self.gate.read_fence(), snap.events[-1]["event_type"] == "paused"
         if [obj for _, obj in snap.projections] != [_projection(snap)]:
-            if closed: return "HOLD", False
+            if fence["writes_closed"]: return "HOLD", False
             self._project(snap)
             return ("PAUSED", False) if paused else ("RECOVERED", bool(pending or violation))
         if paused: return "PAUSED", False
-        if closed:
+        if fence["writes_closed"]:
             if violation: self.gate.incident("integrity_violation", violation)
             return ("HOLD" if pending or violation else "IDLE"), False
         unfinished = next((record for record in snap.audits if record["fact_kind"] == "incident"), None)
         if unfinished: return self._f06(snap, unfinished["decision_code"], None)
         if violation: return self._f06(snap, "integrity_violation", violation)
         if overloaded: return self._f06(snap, "overload_blocked", sorted(str(fact["id"]) for fact in pending))
+        # Đã khoá phát việc mà chưa có audit incident: F06 bị ngắt trước bước 2, xung đột còn trong hàng đợi thì làm nốt.
+        conflict = next((fact for fact in pending if self._redelivery(snap, fact) == "conflict"), None) if fence["dispatch_locked"] else None
+        if conflict: return self._handle(snap, genesis, conflict)
         if self.recovered: return "RECOVERED", bool(pending)
-        return ("BLOCKED", False) if self.gate.read_fence()["dispatch_locked"] else None
+        return ("BLOCKED", False) if fence["dispatch_locked"] else None
     def _before_start(self, snap, genesis, pending, violation, overloaded, count):
-        if violation:
-            self.gate.incident("integrity_violation", violation)
-            return self._block_external(snap, genesis, f"integrity: {violation}", "BLOCKED")
+        if violation: return self._violated(snap, genesis, violation)
         if self.gate.read_fence()["writes_closed"]: return ("HOLD" if pending else "IDLE"), False
         if overloaded: self._block_external(snap, genesis, f"backlog {count} >= {genesis['envelope']['max_inbox_backlog']}", "HOLD")
         block = self.gate.active_block()
         if block is not None:
-            resumed = self._resume(snap, genesis, block, pending, overloaded) if self.allow_fixture_resume else None
-            return resumed or ("BLOCKED" if block["reason"].startswith("integrity") else "HOLD", False)
+            if block["reason"].startswith("integrity"): return "BLOCKED", False
+            return self.allow_fixture_resume and self._resume(snap, genesis, block, pending, overloaded) or ("HOLD", False)
         return ("RECOVERED", bool(pending)) if self.recovered else None
+    def _violated(self, snap, genesis, detail):
+        """Fact bị xâm phạm trên chuỗi còn tin được: sau start là F06, trước start là chặn ngoài."""
+        if snap.events: return self._f06(snap, "integrity_violation", detail)
+        self.gate.incident("integrity_violation", detail)
+        return self._block_external(snap, genesis, f"integrity: {detail}", "BLOCKED")
     def _chain_broken(self, snap, genesis, reason):
         self.gate.incident("chain_broken", reason)
         if snap.events:
@@ -186,7 +180,10 @@ class MissionStartReconciler:
             return "BLOCKED", False
         return self._block_external(snap, genesis, f"integrity: {reason}", "BLOCKED")
     def _block_external(self, snap, genesis, reason, outcome):
-        """§3.7: chưa có start thì chặn ở ngoài chuỗi, giữ đủ mọi fact, không ghi event paused giả."""
+        """§3.7: chưa có start thì chặn ở ngoài chuỗi, giữ đủ mọi fact, không ghi event paused giả.
+        Khối đang mở giữ nguyên block_id; chỉ sự cố toàn vẹn mới được thay một khối quá tải."""
+        current = self.gate.active_block()
+        if current is not None and (current["reason"].startswith("integrity") or not reason.startswith("integrity")): return outcome, False
         facts = [{"object_id": str(fact["id"]), "content_sha256": S.raw_utf8_sha256(fact["body"])} for fact in sorted(snap.facts, key=_order)]
         receipt = {"schema": "external_block_receipt.v1", "repo": self.repo, "mission_id": self.mission_id, "prior_state": None if snap.events or snap.projections
                    else "proposed", "revision": genesis["revision"], "plan_hash": genesis["plan_hash"], "cursor": snap.audits[-1]["object_id"] if snap.audits else None,
@@ -195,8 +192,7 @@ class MissionStartReconciler:
         self.gate.block({**receipt, "block_id": block_id, "created_at_utc": self.clock()})
         return outcome, False
     def _budget(self): return self.gate.carried_budget() or self.initial_budget
-    # --- Xử lý fact ---
-    def _process(self, snap, genesis, pending):
+    def _process(self, snap, genesis, pending):  # --- Xử lý fact ---
         queue = sorted(pending, key=_order)
         for _ in range(min(self.process_page_size, len(queue))):
             fact = self._original_first(queue)
@@ -207,7 +203,7 @@ class MissionStartReconciler:
     def _key(self, fact):
         try: command = S.parse_start_command(fact["body"])
         except S.SchemaError: return None, None
-        return (self.repo, command["mission_id"], command["revision"], command["command_id"]), command
+        return (command.get("repo", self.repo), command["mission_id"], command["revision"], command["command_id"]), command
     def _original_first(self, queue):
         """Bản giao lại không được thế chỗ bản gốc còn chờ, kể cả khi nó đứng trước trong thứ tự."""
         head, (key, _) = queue[0], self._key(queue[0])
@@ -234,34 +230,28 @@ class MissionStartReconciler:
         return (self.approved_channels.get(proof["channel_id"]) == proof["verified_by"] and proof["original_object_id"] == str(original["id"]) and proof["actor"] == actor
                 and original["user"]["login"] == actor and proof["linked_command_id"] == command["command_id"] and proof["decision_url"] == command["decision_url"])
     def _handle(self, snap, genesis, fact):
+        """Trả outcome để dừng lượt chạy, hoặc None khi fact đã kết toán (audit hoặc start) và được xét fact kế tiếp."""
         relation = self._redelivery(snap, fact)
         if relation == "conflict":
-            detail = f"fact {fact['id']} trùng khoá lệnh, băm {S.raw_utf8_sha256(fact['body'])}, thiếu chứng cứ kênh"
-            if snap.events: return self._f06(snap, "integrity_violation", detail)
-            self.gate.incident("integrity_violation", detail)
-            return self._block_external(snap, genesis, f"integrity: {detail}", "BLOCKED")
-        if relation == "duplicate":
-            self._audit(snap, fact, "duplicate")
-            return None
+            return self._violated(snap, genesis, f"fact {fact['id']} trùng khoá lệnh, băm {S.raw_utf8_sha256(fact['body'])}, thiếu chứng cứ kênh")
+        if relation == "duplicate": return self._audit(snap, fact, "duplicate")
         try:
-            first = self._evaluate(snap, snap, genesis, fact, S.parse_start_command)
+            first = self._evaluate(snap, genesis, fact, S.parse_start_command)
             self.hook("before_intent")
             second = self._second_check(snap, genesis, fact, first)
-        except S.Reject as verdict:
-            self._audit(snap, fact, verdict.code)
-            return None
-        self._accept(snap, genesis, fact, second)
-        return None
+        except S.Reject as verdict: return self._audit(snap, fact, verdict.code)
+        return self._accept(snap, genesis, fact, second)
     def _second_check(self, snap, genesis, fact, first):
         """Mốc 2, ngay trước intent: đọc lại toàn bộ nguồn và xét lại đủ tiền điều kiện (A) và (B)."""
         fresh = self._read()
-        if fresh.broken or fresh.issue["body"] != snap.issue["body"] or fresh.by_id.get(fact["id"]) != fact: raise S.Hold("nguồn đổi giữa hai mốc kiểm")
-        second = self._evaluate(snap, fresh, genesis, fact, S.parse_start_command)
+        if (fresh.broken or fresh.issue["body"] != snap.issue["body"] or fresh.by_id.get(fact["id"]) != fact
+                or fresh.events != snap.events or fresh.projections != snap.projections): raise S.Hold("nguồn đổi giữa hai mốc kiểm")
+        second = self._evaluate(fresh, genesis, fact, S.parse_start_command)
         if second.decision_sha != first.decision_sha: raise S.Hold("quyết định đổi giữa hai mốc kiểm")
         return second
-    def _evaluate(self, snap, source, genesis, fact, parser):
+    def _evaluate(self, source, genesis, fact, parser):
         """Các bước chạy đúng theo REJECTION_PRIORITY; bước đầu tiên bác hoặc giữ là kết luận."""
-        point = snap.events[-1]["checkpoint"] if snap.events else {"state": "proposed", "state_revision": 0}
+        point = source.events[-1]["checkpoint"] if source.events else {"state": "proposed", "state_revision": 0}
         try:
             command = parser(fact["body"])
             S.check_command_context(command, genesis, point["state_revision"], self.expected_generation)
@@ -273,7 +263,8 @@ class MissionStartReconciler:
         for code in S.REJECTION_PRIORITY[1:]: getattr(self, f"_check_{code}")(case)
         return case
     def _check_revoked(self, case):
-        S.scan_revocations(list(case.source.by_id.values()), case.command["decision_url"], self.repo, self.mission_id, case.genesis["revision"])
+        revision = min(case.command["revision"], case.genesis["revision"])  # lệnh nhắm revision đã bị MCR thay là revoked, không phải mismatch
+        S.scan_revocations(list(case.source.by_id.values()), case.command["decision_url"], self.repo, self.mission_id, revision)
     def _check_denied(self, case):
         S.check_actor(case.fact["user"])
         if case.fact["updated_at"] != case.fact["created_at"]: raise S.Hold("comment lệnh đã bị sửa")
@@ -289,10 +280,9 @@ class MissionStartReconciler:
         if case.decision is not None: S.check_window(case.genesis, case.fact["created_at"], case.decision["created_at"], case.now)
     def _check_mismatch(self, case): S.check_match(case.command, case.genesis, self.repo, self.transport.issue_number, case.decision, self.expected_generation)
     def _check_stale(self, case): S.check_fresh(case.command, case.point["state"], case.point["state_revision"])
-    # --- Ghi hai pha ---
-    def _write(self, snap, kind, obj, target_key, parent_event_id=None):
-        """intent bền -> capability -> POST -> đọc lại -> witness. Không rõ kết quả thì chặn, không gửi lại."""
-        expected = S.canonical_sha256(obj)
+    def _write(self, snap, kind, obj, target_key, parent_event_id=None):  # --- Ghi hai pha ---
+        """kiểm schema -> intent bền -> capability -> POST -> đọc lại -> witness. Không rõ kết quả thì chặn, không gửi lại."""
+        expected, body = S.canonical_sha256(obj), S.render_marker(MARKER_OF[kind], obj)
         intent = self.gate.prepare(kind, expected, target_key, parent_event_id)
         fence = self.gate.read_fence()
         try: cap = self.gate.authorize_write(self.holder_id, fence["fence_epoch"], kind)
@@ -301,14 +291,10 @@ class MissionStartReconciler:
             raise
         self.gate.dispatch(intent)
         if kind == "state_event": self.hook("after_dispatched_before_append")
-        body = S.render_marker(MARKER_OF[kind], obj)
         try:
-            if kind == "state_projection":
-                self.transport.upsert_state_projection(cap, body, snap.projections[0][0] if snap.projections else None)
-                self.hook("after_projection_before_readback")
-            else:
-                getattr(self.transport, f"post_{kind}")(cap, body)
-                self.hook(AFTER_POST[kind])
+            if kind == "state_projection": self.transport.upsert_state_projection(cap, body, snap.projections[0][0] if snap.projections else None)
+            else: getattr(self.transport, f"post_{kind}")(cap, body)
+            self.hook(AFTER_POST[kind])
             fresh = self._read()
             if fresh.broken or expected not in _durable(fresh, kind): raise S.Hold("đọc lại không thấy bản ghi vừa gửi")
         except (S.TransportError, S.Hold) as exc:
@@ -317,16 +303,14 @@ class MissionStartReconciler:
         self.gate.commit(intent)
         if kind in ("audit", "state_projection"): self.gate.settle(intent)
         snap.events, snap.audits, snap.projections = fresh.events, fresh.audits, fresh.projections
-        return expected
     def _audit(self, snap, fact, code, fact_kind="mission_start", block_id=None):
-        return self._post_audit(snap, fact_kind, str(fact["id"]), S.raw_utf8_sha256(fact["body"]), code, fact["user"]["login"] or "ghost",
-                                S.extract_command_id(fact["body"]), block_id)
+        self._post_audit(snap, fact_kind, str(fact["id"]), S.raw_utf8_sha256(fact["body"]), code, (fact["user"]["login"] or "").strip() or "ghost",
+                         S.extract_command_id(fact["body"]), block_id)
     def _post_audit(self, snap, fact_kind, object_id, digest, code, actor, command_id=None, block_id=None):
         self.hook("before_audit")
         record = {"schema": "mission_audit.v1", "repo": self.repo, "mission_id": self.mission_id, "fact_kind": fact_kind, "object_id": object_id,
-                  "received_content_sha256": digest, "decision_code": code, "command_id": command_id, "actor": actor,
-                  "created_at_utc": self.clock(), "block_id": block_id}
-        return self._write(snap, "audit", record, S.audit_key(record))
+                  "received_content_sha256": digest, "decision_code": code, "command_id": command_id, "actor": actor, "created_at_utc": self.clock(), "block_id": block_id}
+        self._write(snap, "audit", record, S.audit_key(record))
     def _accept(self, snap, genesis, fact, case):
         command, digest = case.command, S.raw_utf8_sha256(fact["body"])
         authorized = {key: command[key] for key in ("command_id", "revision", "plan_hash")}
@@ -342,8 +326,7 @@ class MissionStartReconciler:
         self._write(snap, "state_event", event, event_id)
         self.hook("after_response_before_projection")
         self._project(snap)
-        expected = {**{key: point[key] for key in ("mission_id", "revision", "plan_hash")}, "event_id": event_id,
-                    "command_id": command["command_id"], "activation_close_utc": genesis["activation_close_utc"]}
+        expected = {**point, "event_id": event_id, "command_id": command["command_id"], "activation_close_utc": genesis["activation_close_utc"]}
         self.lease_readback = S.verify_lease_eligibility_readback(snap.events[-1], snap.projections[0][1], self.gate.read_fence(), expected, self.clock())
     def _project(self, snap):
         projection = _projection(snap)
@@ -354,8 +337,8 @@ class MissionStartReconciler:
         record = next((item for item in snap.audits if item["fact_kind"] == "incident"), None)
         if record is None:
             digest = S.canonical_sha256([code, evidence])
-            self._post_audit(snap, "incident", f"incident-{digest[:32]}", digest, code, "system")
             self.gate.incident(code, str(evidence))
+            self._post_audit(snap, "incident", f"incident-{digest[:32]}", digest, code, "system")
             record = next(item for item in snap.audits if item["fact_kind"] == "incident")
         last = snap.events[-1]
         event_id = f"paused-{S.canonical_sha256([last['event_hash'], S.audit_key(record)])[:32]}"
@@ -368,20 +351,22 @@ class MissionStartReconciler:
         self.hook("after_paused_before_projection")
         self._project(snap)
         return "PAUSED", False
-    # --- B2: chỉ trên fixture ---
-    def _resume(self, snap, genesis, block, pending, overloaded):
-        """Gỡ chặn ngoài, không phải start: vẫn proposed, không có t0, ngân sách giữ nguyên."""
+    def _resume(self, snap, genesis, block, pending, overloaded):  # --- B2: chỉ trên fixture ---
+        """Gỡ chặn ngoài, không phải start: vẫn proposed, không có t0, ngân sách giữ nguyên.
+        Chỉ audit bền mang đúng block_id (schema buộc nó là resume_unblocked) mới gỡ được, nên lượt sau crash gỡ nốt mà không ghi audit kép."""
         settled = _settled(snap)
-        for fact in sorted(snap.resumes, key=_order):
-            if str(fact["id"]) in settled: continue
+        queue = sorted((fact for fact in snap.resumes if str(fact["id"]) not in settled), key=_order)
+        while True:
+            approved = next((record for record in snap.audits if record["block_id"] == block["block_id"]), None)
+            if approved is not None:
+                digest = S.canonical_sha256(approved)
+                self.gate.clear_block(block["block_id"], digest, block["budget_used"])
+                return "UNBLOCKED", bool(pending)
+            if not queue: return None
+            fact = queue.pop(0)
             try:
-                case = self._evaluate(snap, snap, genesis, fact, S.parse_resume_command)
+                case = self._evaluate(snap, genesis, fact, S.parse_resume_command)
                 if case.command["block_id"] != block["block_id"]: raise S.Reject("mismatch", "block_id không hiện hành")
                 if overloaded: raise S.Reject("overload_blocked", "vẫn còn quá tải thật")
-            except S.Reject as verdict:
-                self._audit(snap, fact, verdict.code, "mission_resume")
-                continue
-            digest = self._audit(snap, fact, "resume_unblocked", "mission_resume", block["block_id"])
-            self.gate.clear_block(block["block_id"], digest, block["budget_used"])
-            return "UNBLOCKED", bool(pending)
-        return None
+            except S.Reject as verdict: self._audit(snap, fact, verdict.code, "mission_resume")
+            else: self._audit(snap, fact, "resume_unblocked", "mission_resume", block["block_id"])

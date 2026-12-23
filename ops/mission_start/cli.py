@@ -13,7 +13,6 @@ HERE = Path(__file__).resolve().parent
 TIMEOUT_S, MAX_PAGES, MAX_BYTES, BARRIER_TIMEOUT_S = 30, 50, 10 * 1024 * 1024, 15
 TEST_ENV_PREFIXES = ("TL_MISSION_START_HOOK", "TL_MISSION_START_TEST")
 EXIT_CODES = {"BUSY": 10, "HOLD": 11, "AMBIGUOUS": 12, "BLOCKED": 13, "PAUSED": 14}
-
 class ConfigError(Exception): """Cấu hình bị từ chối trước khi chạm gate_dir hay kênh."""
 
 class Transport:
@@ -32,10 +31,12 @@ class Transport:
             user = raw["user"] or {"login": "", "type": ""}
             item = {"id": raw["id"], "body": raw["body"] or "", "created_at": raw["created_at"],
                     "updated_at": raw["updated_at"], "user": {"login": user["login"], "type": user["type"]}}
-            S.parse_utc(item["created_at"])
+            for moment in (item["created_at"], item["updated_at"]): S.parse_utc(moment)
+            S.canonical_json(item)  # surrogate ở bất kỳ trường nào cũng không băm và không ghi lại được
         except (KeyError, TypeError, S.SchemaError) as exc: raise S.TransportError(f"comment thiếu trường: {exc}") from exc
-        if type(item["id"]) is not int or type(item["body"]) is not str: raise S.TransportError("comment sai kiểu")
-        return item
+        if type(item["id"]) is not int or item["id"] < 1 or any(type(text) is not str for text in (item["body"], *item["user"].values())):
+            raise S.TransportError("comment sai kiểu")
+        return {**item, "html_url": raw.get("html_url"), "issue_url": raw.get("issue_url")}
     def get_issue(self):
         raw = self._get(f"repos/{self.repo}/issues/{self.issue_number}")
         count = raw.get("comments") if type(raw) is dict else None
@@ -85,11 +86,14 @@ class GitHubApiTransport(Transport):
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         try: done = self.runner(command + (["--input", "-"] if data else []), input=data, capture_output=True, timeout=TIMEOUT_S, env=self.environ, check=False)
         except (OSError, subprocess.SubprocessError) as exc: raise S.TransportError(f"gh api hỏng: {type(exc).__name__}") from exc
-        head, _, body = done.stdout.replace(b"\r\n", b"\n").partition(b"\n\n")
-        first = head.split(b"\n", 1)[0].split()
-        if len(first) < 2 or not first[0].startswith(b"HTTP/") or not first[1].isdigit():
-            raise S.TransportError(f"gh api rc={done.returncode} không có dòng trạng thái HTTP")
-        return int(first[1]), _decode(body)
+        first, body = [], done.stdout
+        while body.startswith(b"HTTP/"):  # 100 Continue, proxy và 3xx đứng trước khối cuối; thân JSON không bao giờ mở đầu bằng HTTP/
+            head, _, body = body.replace(b"\r\n", b"\n").partition(b"\n\n")
+            first = head.split(b"\n", 1)[0].split()
+        if len(first) < 2 or not first[1].isdigit(): raise S.TransportError(f"gh api rc={done.returncode} không có dòng trạng thái HTTP")
+        status = int(first[1])
+        if 200 <= status < 300 and done.returncode != 0: raise S.TransportError(f"gh api rc={done.returncode} dù HTTP {status}")
+        return status, _decode(body)
 
 class LocalChannelTransport(Transport):
     """Kênh thử HTTP loopback; mang thêm X-Fence-Epoch để máy chủ tự kiểm fencing độc lập."""
@@ -114,7 +118,7 @@ class LocalChannelTransport(Transport):
 def code_identity():
     """(commit, tree của ops/mission_start) đang chạy; cây bẩn hoặc không đo được thì không có danh tính."""
     def git(*arguments):
-        done = subprocess.run(["git", "-C", str(HERE), *arguments], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
+        done = subprocess.run(["git", "-C", str(HERE), *arguments], capture_output=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_S, check=False)
         if done.returncode != 0: raise ConfigError(f"git {arguments[0]} rc={done.returncode}")
         return done.stdout.strip()
     if git("status", "--porcelain", "--ignored", "--", "."): raise ConfigError("cây ops/mission_start không sạch")
@@ -125,6 +129,9 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
     if target is None or target[1] != transport.repo: raise ConfigError("thiếu --e4-decision-url hợp lệ trên đúng repo")
     try:
         decision = transport.get_comment(int(target[3]))
+        # API phân giải ID comment trên toàn kho: không neo đúng Issue thì dòng bac ở Issue thật bị bỏ qua.
+        if decision["html_url"] != url and not str(decision["issue_url"]).endswith(f"/repos/{target[1]}/issues/{target[2]}"):
+            raise ConfigError("comment E4 không thuộc Issue ghi trong --e4-decision-url")
         S.check_actor(decision["user"])
         S.check_decision_integrity(decision)
         S.check_permission(*transport.get_permission(decision["user"]["login"]))
@@ -140,8 +147,7 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
         expired = S.parse_utc(now_utc) >= S.parse_utc(record["expires_at_utc"])
     except (S.SchemaError, S.Reject, S.Hold, S.TransportError) as exc: raise ConfigError(f"E4 không xác minh được: {exc}") from exc
     if (record["code_commit_sha"], record["code_tree_sha"]) != tuple(identity): raise ConfigError("cây mã đang chạy không phải cây được E4 duyệt")
-    if expired or (record["repo"], record["mission_id"]) != (transport.repo, mission_id) or any(
-            record[key] != genesis[key] for key in ("mission_id", "revision", "plan_hash")):
+    if expired or (record["repo"], record["mission_id"]) != (transport.repo, mission_id) or any(record[key] != genesis[key] for key in ("mission_id", "revision", "plan_hash")):
         raise ConfigError("E4 hết hạn hoặc không dành cho Mission này")
     return {key: record[key] for key in ("command_id", "revision", "plan_hash")}
 def utc_now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -171,7 +177,7 @@ def build_parser():
     for name in ("--allow-fixture-resume", "--allow-ci-live"): parser.add_argument(name, action="store_true")
     return parser
 def refuse_test_surface(args, environ):
-    flags = [name for name, value in vars(args).items() if value not in (None, False)
+    flags = [name for name, value in vars(args).items() if value is not None and value is not False
              and (name.startswith("test_hook_") or name in ("barrier_dir", "allow_fixture_resume", "channel_url"))]
     names = [name for name in environ if name.upper().startswith(TEST_ENV_PREFIXES)]
     if flags or names: raise ConfigError(f"--mode live cấm bề mặt thử nghiệm: {sorted(flags + names)}")
@@ -179,18 +185,18 @@ def main(argv=None, *, environ=None, runner=subprocess.run, identity=code_identi
     environ = os.environ if environ is None else environ
     args = build_parser().parse_args(argv)
     try:
+        if args.mode == "live": refuse_test_surface(args, environ)
+        if not S._REPO(args.expected_repo) or args.issue < 1: raise ConfigError("--expected-repo hoặc --issue không hợp lệ")
         if args.mode == "live":
-            refuse_test_surface(args, environ)
             if args.confirm_live_mission != args.mission_id: raise ConfigError("--confirm-live-mission phải khớp --mission-id")
             transport = GitHubApiTransport(args.expected_repo, args.issue, environ=environ, runner=runner, allow_ci=args.allow_ci_live)
             options = {"authorized_command": verify_e4(transport, args.e4_decision_url, args.mission_id, clock(), identity())}
         else:
             transport, fixed = LocalChannelTransport(args.channel_url or "", args.expected_repo, args.issue), args.test_hook_now_utc
             clock = (lambda: fixed) if fixed else clock
-            options = {"allow_fixture_resume": args.allow_fixture_resume, "test_backlog_count": args.test_hook_backlog_count,
-                       "test_hook": make_hook(args.barrier_dir, args.test_hook_crash_at, args.holder_id),
-                       "budget_used": json.loads(args.test_hook_budget_used or "null"),
-                       "approved_channels": json.loads(args.test_hook_channels or "null")}
+            budget, channels = (json.loads(text or "null") for text in (args.test_hook_budget_used, args.test_hook_channels))
+            options = {"allow_fixture_resume": args.allow_fixture_resume, "test_backlog_count": args.test_hook_backlog_count, "budget_used": budget,
+                       "approved_channels": channels, "test_hook": make_hook(args.barrier_dir, args.test_hook_crash_at, args.holder_id)}
         transport.gate = ProtectedWriteGate(args.gate_dir, clock)
         worker = MissionStartReconciler(transport.gate, transport, args.expected_repo, args.mission_id, holder_id=args.holder_id, clock=clock, mode=args.mode,
                                         invocation_mode=args.invocation_mode, fetch_page_size=args.fetch_page_size, process_page_size=args.process_page_size, **options)
@@ -205,5 +211,4 @@ def main(argv=None, *, environ=None, runner=subprocess.run, identity=code_identi
         return 3
     print(json.dumps({"outcome": outcome, "needs_wake": needs_wake, "lease_readback": worker.lease_readback, "observations": worker.observations}, ensure_ascii=True))
     return EXIT_CODES.get(outcome, 0)
-
 if __name__ == "__main__": sys.exit(main())

@@ -5,45 +5,41 @@ import ast, io, json, os, sys, tempfile, types, unittest
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
 from pathlib import Path
+from unittest import mock
 sys.dont_write_bytecode = True
-os.fsync = lambda fd: None  # độ bền trước mất điện không đo được ở đây; Shadow Gate L2 chạy fsync thật
 import shadow_gate_l2 as L2
 from shadow_gate_l2 import NOW, OWNER, REPO, USED, Mission
 HERE = Path(__file__).resolve().parent
 STACK = ("schema", "gate", "reconciler", "cli")
 SOURCES = {name: (HERE / name).read_bytes() for name in ("schema.py", "gate.py", "reconciler.py", "cli.py", "shadow_gate_l2.py")}
 
-class TargetFailure(AssertionError):
-    def __init__(self, label, detail=""):
-        super().__init__(f"{label}: {detail}")
-        self.label = label
+REAL_FSYNC, FAST_FSYNC = os.fsync, mock.patch("os.fsync", lambda fd: None)  # độ bền trước mất điện do Shadow Gate L2 đo bằng fsync thật
+def setUpModule(): FAST_FSYNC.start()
+def tearDownModule():
+    FAST_FSYNC.stop()
+    if os.fsync is not REAL_FSYNC: raise AssertionError("os.fsync chưa được hoàn nguyên")
+class TargetFailure(L2.L2Failure): """Chỉ các phép chk của bộ này ném, nên mã đang thử không giả được tín hiệu."""
 def load_stack(name=None, data=None):
-    """Nạp bốn module từ bytes trong RAM, thay đúng một tệp nếu có, rồi trả sys.modules về nguyên trạng."""
-    saved, stack = {key: sys.modules.pop(key, None) for key in STACK}, types.SimpleNamespace()
-    try:
+    """Nạp bốn module từ bytes trong RAM theo thứ tự phụ thuộc, thay đúng một tệp nếu có; ra khỏi khối with thì sys.modules về nguyên trạng."""
+    stack = types.SimpleNamespace()
+    with mock.patch.dict(sys.modules):
         for key in STACK:
             module = sys.modules[key] = types.ModuleType(key)
             module.__file__ = str(HERE / f"{key}.py")
             exec(compile(data if name == f"{key}.py" else SOURCES[f"{key}.py"], module.__file__, "exec"), module.__dict__)
             setattr(stack, key, module)
-    finally:
-        for key, module in saved.items():
-            sys.modules.pop(key, None)
-            if module is not None: sys.modules[key] = module
     return stack
 def isolated(source):
     """Phân tích tĩnh: không import mô hình bóng, không có đường import động nào để vòng qua phép kiểm này."""
     for node in ast.walk(ast.parse(source)):
-        names = [alias.name for alias in node.names] if isinstance(node, (ast.Import, ast.ImportFrom)) else []
-        names += [node.module or ""] if isinstance(node, ast.ImportFrom) else [node.id] if isinstance(node, ast.Name) else []
-        names += [node.value] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
-        if any("mission_shadow" in name or name.split(".")[0] in ("importlib", "runpy", "__import__") for name in names): return False
+        for text in (getattr(node, field, None) for field in ("id", "module", "name", "value")):  # Name, ImportFrom, alias, Constant
+            if type(text) is str and ("mission_shadow" in text or text.split(".")[0] in ("importlib", "runpy", "__import__")): return False
     return True
 
 class World:
     """Kênh trong RAM và một gate_dir tạm, chạy trên đúng bộ module đang được thử."""
     def __init__(self, case, **options):
-        self.m, self.channel = case.m, Mission(**options)
+        self.m, self.refuses, self.channel = case.m, case.refuses, Mission(**options)
         temporary = tempfile.TemporaryDirectory(prefix="tl-l1-")
         case.addCleanup(temporary.cleanup)
         self.dir, channel, m = Path(temporary.name) / "gate", self.channel, case.m
@@ -60,6 +56,11 @@ class World:
         return self.m.reconciler.MissionStartReconciler(self.transport.gate, self.transport, REPO, self.channel.mission_id, holder_id=holder,
                                                         clock=lambda: now, **{"budget_used": USED, "approved_channels": L2.CHANNELS, **options})
     def run(self, *arguments, **options): return self.worker(*arguments, **options).run()
+    def crash(self, boundary, **options):
+        """Dừng đột ngột tại một biên: KeyboardInterrupt không lớp nào trong bộ xử lý được phép nuốt."""
+        def hook(name):
+            if name == boundary: raise KeyboardInterrupt(boundary)
+        self.refuses(KeyboardInterrupt, lambda: self.run("victim", test_hook=hook, **options), f"crash_{boundary}")
     def verdict(self): return self.codes() or ["T" if self.channel.counts()[0] else "H"]
     def codes(self): return [record["decision_code"] for record in self.channel.objects("audit")]
     def state(self, name): return json.loads((self.dir / name).read_text(encoding="utf-8").splitlines()[-1])
@@ -102,20 +103,19 @@ class MissionStartTest(unittest.TestCase):
         self.chk((classify(INVENTORY), classify(ABSENT)) == ("R", "N"), "a1_positive")
         for key in INVENTORY:
             for base in (INVENTORY, ABSENT): self.chk(classify({name: value for name, value in base.items() if name != key}) == "U", "a1_missing_field", key)
-        self.chk(classify({**INVENTORY, "active_writers_count": 2}) == "U", "a1_multi_writer")
-        self.chk(classify({**ABSENT, "infra_admin_verified": False}) == "U", "a1_unverified_admin")
-        for change in ({"ambiguous_writes_count": 1}, {"owner_confirmed": False}, {"write_principals": ["p"]}, {"la": 1}):
-            self.chk(classify({**ABSENT, **change}) == "U", "a1_contradiction", str(change))
+        junk = [{key: [bad]} for key in self.m.schema.INVENTORY_LISTS for bad in ("", 123)]
+        for label, base, changes in (("a1_multi_writer", INVENTORY, [{"active_writers_count": 2}]), ("a1_unverified_admin", ABSENT, [{"infra_admin_verified": False}]),
+                                     ("a1_contradiction", ABSENT, [{"ambiguous_writes_count": 1}, {"owner_confirmed": False}, {"write_principals": ["p"]}, {"la": 1}]),
+                                     ("a1_bad_value", INVENTORY, [{"active_writers_count": -1}, *junk])):
+            for change in changes: self.chk(classify({**base, **change}) == "U", label, str(change))
     def test_A2_personal_grant(self):
-        closed = {"landed": True, "grant_revoked": True}
-        def valid(active=(), phase=closed, **change): return self.m.schema.validate_personal_write_grant({**GRANT, **change}, active, phase, NOW)[0]
+        def valid(active=(), s_revoked=True, **change):
+            return self.m.schema.validate_personal_write_grant({**GRANT, **change}, active, {"landed": True, "grant_revoked": s_revoked}, NOW)[0]
         self.chk(valid(), "a2_positive")
-        self.chk(not valid(execution_mode="agent_lease"), "a2_no_agent")
-        self.chk(not valid(active=[GRANT]), "a2_exclusive")
-        self.chk(not valid(phase={"landed": True, "grant_revoked": False}), "a2_s_before_l")
-        self.chk(not valid(expires_at_utc=NOW), "a2_expiry")
-        for change in ({"responsible_person": "la"}, {"decision_already_used": True}, {"stage": "deploy"}, {"write_set": []}, {"them": 1}):
-            self.chk(not valid(**change), "a2_other", str(change))
+        for label, change in (("a2_no_agent", {"execution_mode": "agent_lease"}), ("a2_exclusive", {"active": [GRANT]}), ("a2_expiry", {"expires_at_utc": NOW}),
+                              ("a2_s_before_l", {"s_revoked": False}), ("a2_person", {"responsible_person": "la"}),
+                              ("a2_reused", {"decision_already_used": True}), ("a2_deploy", {"stage": "deploy"}), ("a2_paths", {"write_set": []}), ("a2_extra", {"them": 1})):
+            self.chk(not valid(**change), label)
     def test_B_order_pages_and_wake(self):
         world = World(self)
         for index in (2, 0, 1): world.channel.start(f"c{index}", f"2026-12-21T12:3{index}:00Z")
@@ -123,8 +123,8 @@ class MissionStartTest(unittest.TestCase):
         self.chk(sum(world.channel.counts()) == 1, "b_page_size")
         self.chk([event["command_id"] for event in world.channel.objects("state_event")] == ["c0"], "b_order")
         self.chk(first == ("PAGE", True), "b_needs_wake", str(first))
-        self.chk([world.run(process_page_size=1) for _ in range(3)] == [("PAGE", True), ("DONE", False), ("IDLE", False)], "b_pages")
-        self.chk(world.channel.counts() == (1, 2, 0) and world.codes() == ["stale", "stale"], "b_result")
+        rest = [world.run(process_page_size=1) for _ in range(3)]
+        self.chk(rest == [("PAGE", True), ("DONE", False), ("IDLE", False)] and world.codes() == ["stale", "stale"], "b_pages", str(rest))
     def test_B_backlog_before_start(self):
         world = World(self, backlog=3)
         facts = [world.channel.start(f"c{index}") for index in range(3)]
@@ -179,9 +179,8 @@ class MissionStartTest(unittest.TestCase):
     def test_C_revoke_closes_writes(self):
         world, _ = self.started()
         world.gate().revoke("w1")
-        gate = world.gate()
-        self.refuses(self.m.gate.StaleFenceError, lambda: gate.acquire("w1"), "c_revoked_holder")
-        with gate.session("w2"):
+        self.refuses(self.m.gate.StaleFenceError, lambda: world.gate().acquire("w1"), "c_revoked_holder")
+        with world.gate().session("w2") as gate:
             fence = gate.read_fence()
             self.refuses(self.m.gate.WritesClosedError, lambda: gate.authorize_write("w2", fence["fence_epoch"], "audit"), "c_revoke_write_lock")
             self.chk(fence["dispatch_locked"] and fence["writes_closed"], "c_revoke_flags")
@@ -195,8 +194,7 @@ class MissionStartTest(unittest.TestCase):
         world.channel.guard = guard
         worker = world.worker()
         self.chk(worker.run() == ("DONE", False) and worker.lease_readback == (True, "ok"), "d1_done")
-        witness = world.state("witness.json")
-        self.chk(witness == {"events": [L2.S.canonical_sha256(world.channel.objects("state_event")[0])], "rejected": []}, "d1_witness")
+        self.chk(world.state("witness.json") == {"events": [L2.S.canonical_sha256(world.channel.objects("state_event")[0])], "rejected": []}, "d1_witness")
         with world.gate().session("doc") as gate: self.chk({row["status"] for row in gate.intents().values()} == {"settled"}, "d1_settled")
     def test_D1_readback_event(self):
         world, _ = self.queued()
@@ -214,8 +212,7 @@ class MissionStartTest(unittest.TestCase):
             world, _ = self.queued()
             world.channel.faults.append(fault)
             self.chk(world.run() == ("AMBIGUOUS", False), "d1_lost_response")
-            self.chk(world.run("w2") == ("RECOVERED", False) and world.run("w3") == ("IDLE", False), "d1_recovered", str(fault))
-            self.chk(world.channel.counts() == (1, 0, 0), "d1_one_event")
+            self.chk((world.run("w2"), world.run("w3"), world.channel.counts()) == (("RECOVERED", False), ("IDLE", False), (1, 0, 0)), "d1_recovered", str(fault))
     def test_D1_rebuild_projection(self):
         world, _ = self.started()
         world.channel.permissions[OWNER] = (500, None)
@@ -246,68 +243,92 @@ class MissionStartTest(unittest.TestCase):
             world, fact = self.started()
             if change == "edit": world.channel.get(fact)["body"] += " "
             else: world.channel.comments.remove(world.channel.get(fact))
-            outcome = world.run()
-            self.chk(world.state("fence.json")["dispatch_locked"] or world.channel.counts() != (1, 0, 0) or outcome != ("IDLE", False)
-                     or not self.violation_seen(world), "d2_f06_paused_v1", change)
-            self.chk(outcome == ("PAUSED", False) and world.channel.counts() == (1, 1, 1), "d2_consumed_fact", str(outcome))
+            self.chk(self.m.reconciler._consumed_violation(world.worker("probe")._read()) is not None, "d2_consumed_fact", change)
+            self.chk(world.run() == ("PAUSED", False) and world.channel.counts() == (1, 1, 1), "d2_f06_paused_v1", str(world.channel.counts()))
             fence, point = world.state("fence.json"), world.channel.objects("state_projection")[0]["checkpoint"]
             self.chk(fence["writes_closed"] and (point["state"], point["state_revision"]) == ("paused", 2), "d2_f06_closed")
             self.chk(world.run("w2") == ("PAUSED", False) and world.channel.counts() == (1, 1, 1), "d2_f06_once")
-    def violation_seen(self, world):
-        worker = world.worker("probe")
-        return self.m.reconciler._consumed_violation(worker._read()) is not None
-    def test_E_authority(self):
-        def verdict(label, wanted, prepare, login=OWNER, **options):
+    def test_D3_crash_then_converge(self):
+        world, _ = self.started()
+        world.channel.start(expected_state="running")  # cùng K với lệnh đã dùng nhưng khác nội dung
+        world.crash("before_audit")
+        self.chk(world.state("fence.json")["dispatch_locked"] and world.channel.counts() == (1, 0, 0), "d3_half_f06")
+        worker = world.worker("torn")
+        save = worker.gate._save_fence
+        def torn(**changes):
+            if "writes_closed" in changes: raise KeyboardInterrupt("đã ghi sổ settled, chưa ghi fence")
+            save(**changes)
+        with mock.patch.object(worker.gate, "_save_fence", torn): self.refuses(KeyboardInterrupt, worker.run, "d3_torn_settle")
+        journal = (world.dir / "intents.jsonl").read_bytes()
+        self.chk(world.state("intents.jsonl")["status"] == "settled" and world.state("fence.json")["in_flight_intent_id"], "d3_settled_before_fence")
+        self.chk(world.run("w2") == ("PAUSED", False) and world.channel.counts() == (1, 1, 1), "d3_f06_conflict", str(world.channel.counts()))
+        self.chk(world.state("fence.json")["writes_closed"] and (world.dir / "intents.jsonl").read_bytes() == journal, "d3_f06_closed_without_downgrade")
+    def test_D3_external_block_lifecycle(self):
+        (world, _), fixture = self.queued(), {"allow_fixture_resume": True}
+        world.run(test_backlog_count=4)
+        block = world.state("external_blocks.jsonl")["block_id"]
+        world.channel.start("c2")
+        self.chk(world.run(test_backlog_count=5) == ("HOLD", False) and world.state("external_blocks.jsonl")["block_id"] == block, "d3_keep_block_id")
+        world.channel.resume("r1", block)
+        world.crash("after_audit_before_response", **fixture)
+        self.chk(world.run("w2", **fixture) == ("UNBLOCKED", True) and world.codes() == ["resume_unblocked"]
+                 and world.state("external_blocks.jsonl")["schema"] == "external_block_cleared.v1", "d3_resume_after_crash", str(world.codes()))
+        world = World(self)
+        for change in ({"plan_hash": "a" * 64}, {}): world.channel.start(**change)
+        self.chk(world.run() == ("BLOCKED", False), "d3_integrity_block")
+        world.channel.resume("r1", world.state("external_blocks.jsonl")["block_id"])
+        self.chk(world.run(**fixture) == ("BLOCKED", False) and world.codes() == ["mismatch"], "d3_integrity_not_resumable", str(world.codes()))
+    def test_D3_reject_before_dispatch(self):
+        world = World(self)
+        for command_id, login in (("c0", "system"), ("c1", OWNER), ("c2", " ")): world.channel.start(command_id, login=login)
+        seen = [(row["actor"], row["decision_code"]) for row in world.channel.objects("audit")] if world.run() == ("DONE", False) else None
+        self.chk(seen == [("system", "denied"), ("ghost", "denied")] and world.channel.counts() == (1, 2, 0), "d3_public_login_system", str(seen))
+        worker, before = world.worker(), world.state("intents.jsonl")
+        with worker.gate.session("w1"): self.refuses(self.m.schema.SchemaError, lambda: worker._write(None, "audit", {}, "k"), "d3_render_first")
+        self.chk(world.state("intents.jsonl") == before and not world.state("fence.json")["in_flight_intent_id"], "d3_no_intent")
+        for marker in [row["body"] for row in world.channel.comments if L2.S.marker_kind(row["body"]) in ("state_event", "state_projection")]:
+            late, _ = self.queued()
+            self.chk(late.run(test_hook=lambda boundary: late.channel.add(marker) if boundary == "before_intent" else None) == ("HOLD", False)
+                     and not late.channel.writes(), "d3_changed_between_checks", marker[:40])
+        good = self.m.cli.Transport._comment(world.channel.comments[0])
+        for change in ({"id": 0}, {"updated_at": "x"}, {"body": "\ud800"}, {"user": {"login": None, "type": "User"}}, {"user": {"login": "a", "type": 1}}):
+            self.refuses(self.m.schema.TransportError, lambda c=change: self.m.cli.Transport._comment({**good, **c}), "d3_comment_shape")
+    def test_EG_decision_cases(self):
+        for name, options, change, wanted in L2.decision_cases():
             world = World(self, **options)
-            fact = world.channel.start(login=login)
-            prepare(world.channel, fact)
-            world.run()
-            self.chk(world.verdict() == [wanted], label, f"{world.verdict()} thay vì {wanted}")
-        flips = iter([(200, "admin"), (200, "read")])
-        verdict("e_second_auth", "denied", lambda c, f: c.permissions.update({OWNER: lambda: next(flips)}))
-        verdict("e_allowlist", "denied", lambda c, f: c.permissions.update({"nguoi-la": (200, "admin")}), login="nguoi-la")
-        verdict("e_http_404_vs_500", "denied", lambda c, f: c.permissions.update({OWNER: (404, None)}))
-        verdict("e_http_404_vs_500", "H", lambda c, f: c.permissions.update({OWNER: (500, None)}))
-        verdict("e_user_type", "denied", lambda c, f: c.get(f).update(user={"login": OWNER, "type": "Bot"}))
-        verdict("e_bac_global", "revoked", lambda c, f: c.add(f"bac: {c.url}", "ai-do"))
-        verdict("e_close_boundary", "out_of_window", lambda c, f: None, close=NOW)
-        verdict("e_priority", "revoked", lambda c, f: (c.add(f"bac: {c.url}"), c.permissions.update({OWNER: (200, "read")})))
-        def spoof(channel, fact): channel.add(L2.S.render_marker("audit", L2.audit_sample(channel)), "ke-gia-mao")
-        verdict("e_no_spoof", "T", spoof)
-    def test_E_shared_negative_cases(self):
-        for name, options, change, wanted in L2.negative_cases():
-            world = World(self, **options)
-            if not options.get("genesis_1814"): world.channel.start()
+            if "genesis_1814" not in options: world.channel.start()
             change(world.channel)
             world.run()
-            self.chk(world.verdict() == [wanted], f"e_{name}", str(world.codes()))
+            self.chk(world.verdict() == [wanted], name, f"{world.verdict()} thay vì {wanted}")
     def test_E_parsers(self):
         S, body = self.m.schema, L2.COMMAND_1814
-        for old, new in (("/mission start", "/mission start "), ("revision: 1", "revision: true"), ("revision: 1", "revision: 1.0"),
-                         ("revision: 1", "revision: &a 1"), ("revision: 1", "revision:"), ("revision: 1", "revision: 1\nrevision: 1"),
-                         ("revision: 1", "revision: 1\nla: 1"), ("revision: 1", "revision:\n  x: 1"), ("proposed\n", "proposed\n<<: *a\n"),
-                         ("command_id: gh", "command_id: \ud800gh"), ("\nĐầu vào", "\n```yaml\na: 1\n```\nĐầu vào")):
+        bad_revisions = ("true", "1.0", "9" * 5000, "&a 1", "", "1\nrevision: 1", "1\nla: 1", "\n  x: 1")
+        for old, new in (*(("revision: 1", f"revision: {value}") for value in bad_revisions), ("/mission start", "/mission start "),
+                         ("issues/1814", "issues/" + "9" * 5000), ("proposed\n", "proposed\n<<: *a\n"), ("command_id: gh", "command_id: \ud800gh"), ("\nĐầu vào", "\n```yaml\na: 1\n```\nĐầu vào")):
             self.refuses(S.SchemaError, lambda text=body.replace(old, new, 1): S.parse_start_command(text), "e_parser_closed")
         self.chk(S.parse_start_command(body.replace("state: proposed", "state: running"))["expected_state"] == "running", "e_syntax_only")
         for text in ('{"a":1.5}', '{"a":NaN}', '{"a":1,"a":2}', '"\\ud800"'): self.refuses(S.SchemaError, lambda t=text: S.loads_strict(t), "e_json")
         audit = L2.audit_sample(Mission())
-        for change in ({"decision_code": "resume_unblocked"}, {"block_id": "b"}, {"command_id": None}, {"them": 1}, {"actor": "system"}):
+        for change in ({"decision_code": "resume_unblocked"}, {"block_id": "b"}, {"command_id": None}, {"them": 1},
+                       {"fact_kind": "incident", "decision_code": "integrity_violation", "command_id": None}):
             self.refuses(S.SchemaError, lambda c=change: S.validate_audit({**audit, **c}), "e_audit_closed")
+        self.chk(S.validate_audit({**audit, "actor": "system"}), "e_audit_public_login")
+        self.chk([S._REPO(repo) for repo in ("a/b", "../b", "a/..", "a/.")] == [True, False, False, False], "e_repo_segments")
     def test_K_dedup(self):
         world, fact = self.started()
-        event = world.channel.objects("state_event")[0]
-        self.chk(event["command_content_sha256"] == sha256(world.channel.get(fact)["body"].encode("utf-8")).hexdigest(), "k_raw_utf8_hash")
+        digest = sha256(world.channel.get(fact)["body"].encode("utf-8")).hexdigest()
+        self.chk(world.channel.objects("state_event")[0]["command_content_sha256"] == digest, "k_raw_utf8_hash")
         world.channel.redeliver(fact)
         self.chk(world.run() == ("DONE", False) and world.codes() == ["duplicate"], "k_duplicate")
-        world.run()
-        self.chk(world.channel.counts() == (1, 1, 0), "k_no_dup_audit")
+        self.chk(world.run() == ("IDLE", False) and world.channel.counts() == (1, 1, 0), "k_no_dup_audit")
         for field in ("channel_id", "original_object_id", "linked_command_id", "actor", "verified_by"):
             world, fact = self.started()
             world.channel.redeliver(fact, **{field: "khac"})
             self.chk(world.run() == ("PAUSED", False) and world.channel.counts() == (1, 1, 1), "k_channel_proof", field)
-        world, _ = self.started()
-        world.channel.start(login="nguoi-la")
-        self.chk(world.run() == ("DONE", False) and world.codes() == ["denied"], "k_stranger_cannot_pause")
+        for change, code in (({"login": "nguoi-la"}, "denied"), ({"repo": "other/repo"}, "mismatch")):
+            world, _ = self.started()
+            world.channel.start(**change)
+            self.chk(world.run() == ("DONE", False) and world.codes() == [code], "k_other_key_cannot_pause", str(world.codes()))
     def test_K_settled_and_pending(self):
         world, _ = self.queued()
         world.channel.permissions[OWNER] = (200, "read")
@@ -315,8 +336,7 @@ class MissionStartTest(unittest.TestCase):
         world.channel.permissions[OWNER] = (200, "admin")
         self.chk(world.run() == ("IDLE", False) and world.codes() == ["denied"], "k_settled_before_auth")
         world, original = self.queued()
-        copy = world.channel.redeliver(original)
-        world.channel.get(copy).update(created_at="2026-12-21T12:29:00Z", updated_at="2026-12-21T12:29:00Z")
+        world.channel.get(world.channel.redeliver(original)).update(created_at="2026-12-21T12:29:00Z", updated_at="2026-12-21T12:29:00Z")
         world.run()
         self.chk(world.channel.objects("state_event")[0]["object_id"] == str(original), "k_pending_original")
         self.chk(world.codes() == ["duplicate"], "k_pending_copy")
@@ -337,29 +357,21 @@ class MissionStartTest(unittest.TestCase):
         S, plan = self.m.schema, L2.ISSUE_1814.split("```json\n")[1].split("\n")[0]
         digests = [S.raw_utf8_sha256(text)[:8] for text in (L2.ISSUE_1814, plan, L2.DECISION_1814, L2.COMMAND_1814)]
         self.chk(digests == ["f265be9c", "de906e5f", "a133be99", "3701d804"], "g_raw_bytes", str(digests))
-        genesis, no_esr = {"genesis_1814": True}, lambda c: c.start(expected_state_revision=None)
-        for label, wanted, options, change in (
-                ("g_positive", "T", genesis, lambda c: None), ("g_bac_revoke", "revoked", genesis, lambda c: c.add(f"bac: {c.url}")),
-                ("g_proxy_edited", "H", genesis, lambda c: c.get(c.decision).update(updated_at="2026-12-21T12:50:00Z")),
-                ("g_non_genesis_esr", "invalid_schema", {"revision": 2}, no_esr), ("g_close_utc_r1", "out_of_window", {"close": NOW}, no_esr),
-                ("g_r1_without_close", "T", {"close": None}, no_esr)):
-            world = World(self, **options)
-            change(world.channel)
-            world.run()
-            self.chk(world.verdict() == [wanted], label, str(world.verdict()))
+        world, _ = self.started(close=None)
         world.channel.start("c2", expected_state_revision=None)
         self.chk(world.run() == ("DONE", False) and world.codes() == ["invalid_schema"], "g_esr_after_start")
     def live(self, *extra, e4=True, environ=None, **changes):
         """Chạy main(--mode live) với gh giả; trả (rc, số lời gọi gh, kênh)."""
         (world, _), calls, identity = self.queued(), [], ("c" * 40, "d" * 40)
         channel = world.channel
-        record = {"schema": "e4_live_activation.v1", "repo": REPO, "mission_id": "gh-77", "revision": 1, "plan_hash": channel.plan_hash,
-                  "command_id": "c1", "code_commit_sha": identity[0], "code_tree_sha": identity[1], "e5c_grant_revoked_ref": "refs/x",
-                  "l2_receipt_sha256": "e" * 64, "expires_at_utc": L2.CLOSE, **changes}
+        record = {"schema": "e4_live_activation.v1", "repo": REPO, "mission_id": "gh-77", "revision": 1, "plan_hash": channel.plan_hash, "command_id": "c1",
+                  "code_commit_sha": identity[0], "code_tree_sha": identity[1], "e5c_grant_revoked_ref": "refs/x", "l2_receipt_sha256": "e" * 64, "expires_at_utc": L2.CLOSE, **changes}
         rows = "\n".join(f"{key}: {value}" for key, value in record.items())
         oid = channel.add(f"Duyệt E4\n```yaml\n{rows}\n```")
-        url = f"https://github.com/{REPO}/issues/77#issuecomment-{oid}"
+        url = channel.get(oid)["html_url"]
         if e4 == "revoked": channel.add(f"bac: {url}")
+        if e4 in ("other_issue", "no_origin"):  # API trả comment theo ID trên toàn kho; dòng bac thật nằm ở #1847, không nằm ở #77
+            channel.get(oid)["html_url"] = url.replace("/77#", "/1847#") if e4 == "other_issue" else None
         def runner(command, input=None, env=None, **options):
             calls.append((command, env))
             status, data, _ = channel.handle(command[6], command[7], json.loads(input) if input else None, channel.highest)
@@ -368,29 +380,38 @@ class MissionStartTest(unittest.TestCase):
                      "--gate-dir", str(world.dir), "--holder-id", "w1", *(["--e4-decision-url", url] if e4 else []), *extra]
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             code = self.m.cli.main(arguments, environ=environ or {}, runner=runner, identity=lambda: identity, clock=lambda: NOW)
+        self.chk(calls or not world.dir.exists(), "live_refused_before_gate_dir")
         return code, calls, channel
+    def test_LIVE_transport_framing(self):
+        def send(stdout, code=0):
+            done = types.SimpleNamespace(returncode=code, stdout=stdout)
+            return self.m.cli.GitHubApiTransport(REPO, 77, environ={}, runner=lambda *a, **k: done)._send("GET", "x")
+        final = b'HTTP/2.0 200 OK\r\nA: b\r\n\r\n{"a":\n\n"HTTP/1.1 500"}'
+        for prefix in (b"", b"HTTP/1.1 100 Continue\r\n\r\n", b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 302 Found\r\nLocation: y\r\n\r\n"):
+            self.chk(send(prefix + final) == (200, {"a": "HTTP/1.1 500"}), "live_multi_header", str(prefix))
+        self.chk(send(b"HTTP/2.0 404 Not Found\r\n\r\n", 1) == (404, None), "live_error_status")
+        for stdout, code in ((b"HTTP/2.0 200 OK\r\n\r\n", 1), (b"", 1), (b"{}", 0)):
+            self.refuses(self.m.schema.TransportError, lambda: send(stdout, code), "live_rc_mismatch")
     def test_LIVE_activation(self):
         code, calls, channel = self.live(environ={"GH_HOST": "evil.example", "GH_REPO": "a/b"})
         self.chk(all(env.get("GH_HOST") == "github.com" and "GH_REPO" not in env for _, env in calls), "live_pin_repo_host")
         self.chk(code == 0 and channel.counts() == (1, 0, 0) and all(f"repos/{REPO}/" in command[7] for command, _ in calls), "live_positive")
         self.chk(self.live(e4=False)[0] == 2, "live_require_e4")
         for field in ("code_commit_sha", "code_tree_sha"): self.chk(self.live(**{field: "f" * 40})[0] == 2, "live_e4_sha")
-        code, calls, _ = self.live("--allow-fixture-resume")
-        self.chk((code, calls) == (2, []), "b2_forbidden_live")
-        for extra, environ in ((("--test-hook-now-utc", NOW), {}), (("--barrier-dir", "x"), {}), ((), {"TL_MISSION_START_HOOK_X": "1"}),
-                               ((), {"TL_MISSION_START_TEST": "1"})):
-            code, calls, _ = self.live(*extra, environ=environ)
-            self.chk((code, calls) == (2, []), "live_forbid_hooks", str(extra or environ))
-        for options in ({"e4": "revoked"}, {"expires_at_utc": NOW}, {"mission_id": "gh-78"}, {"them": 1}, {"environ": {"CI": "true"}}):
+        for label, *extra in (("b2_forbidden_live", "--allow-fixture-resume"), ("live_forbid_hooks", "--test-hook-now-utc", NOW), ("live_forbid_hooks", "--barrier-dir", "x"),
+                              ("live_forbid_hooks", "--test-hook-backlog-count", "0"), ("live_bad_target", "--expected-repo", "a/.."), ("live_bad_target", "--issue", "0")):
+            self.chk(self.live(*extra)[:2] == (2, []), label, str(extra))
+        for name in ("TL_MISSION_START_HOOK_X", "TL_MISSION_START_TEST", "tl_mission_start_test"):
+            self.chk(self.live(environ={name: "1"})[:2] == (2, []), "live_forbid_hooks", name)
+        for options in ({"e4": "revoked"}, {"e4": "other_issue"}, {"e4": "no_origin"}, {"expires_at_utc": NOW}, {"mission_id": "gh-78"}, {"them": 1},
+                        {"environ": {"CI": "true"}}, {"command_id": "c9"}):  # c9: E4 hợp lệ nhưng cho lệnh khác nên giữ chặn (HOLD = 11), không phải lỗi cấu hình
             code, _, channel = self.live(**options)
-            self.chk(code == 2 and not channel.writes(), "live_e4_closed", str(options))
-        code, _, channel = self.live(command_id="c9")
-        self.chk(code == 11 and not channel.writes(), "live_only_authorized_command")
+            self.chk(code == (11 if "command_id" in options else 2) and not channel.writes(), "live_e4_closed", str(options))
     def test_LISO_static_isolation(self):
         for name, source in getattr(self, "sources", SOURCES).items(): self.chk(isolated(source), "liso_no_mission_shadow", name)
     def test_mutants(self):
         records = [run_mutant(row) for row in MUTANTS]
-        for record in records: print(MUTANT_LINE.format(**record))
+        for record in records: print(L2.MUTANT_LINE.format(**record))
         self.assertEqual([record["id"] for record in records if record["result"] != "KILLED"], [])
         self.assertTrue(verify_mutant_audit(records))
         first, last = (next(i for i, row in enumerate(records) if row["id"] == name) for name in ("LISO-1a", "LISO-1b"))
@@ -398,7 +419,6 @@ class MissionStartTest(unittest.TestCase):
         swapped[first], swapped[last] = {**records[last], "id": "LISO-1a"}, {**records[first], "id": "LISO-1b"}
         for name, bad in (("drop", records[:-1]), ("dup", records + [records[-1]]), ("swap_body", swapped),
                           ("extra_id", records + [{**records[-1], "id": "LISO-6a"}])): self.assertFalse(verify_mutant_audit(bad), name)
-MUTANT_LINE = "MUTANT {id} file={file} before={before} after={after} case={case} label={label} result={result}"
 FAMILIES = (("LA1", 3), ("LA2", 4), ("LB", 6), ("LB2", 5), ("LC", 5), ("LD1", 6), ("LD2", 6), ("LE", 8), ("LK", 5), ("LF", 4), ("LG", 4), ("LLIVE", 4))
 EXPECTED_IDS = [f"{family}-{i}" for family, count in FAMILIES for i in range(1, count + 1)] + [f"LISO-{i}{half}" for half in "ab" for i in range(1, 6)]
 S_, G_, R_, C_ = "schema.py", "gate.py", "reconciler.py", "cli.py"
@@ -428,40 +448,38 @@ MUTANTS = [
     ("LC-4", G_, "if not unresolved: self._rotate", "if True: self._rotate", "C_lock_fence_and_capability", "c_no_handoff_inflight"),
     ("LC-5", G_, 'if fence["writes_closed"]:', "if False:", "C_revoke_closes_writes", "c_revoke_write_lock"),
     ("LD1-1", R_, "self.gate.dispatch(intent)", "pass", "D1_write_order_and_intent", "d1_intent"),
-    ("LD1-2", R_, L2._ORDER, "        snap.events = [event]\n        self._project(snap)\n" + L2._ORDER, "D1_write_order_and_intent", "d1_write_order"),
+    ("LD1-2", R_, L2._ORDER, L2._REORDER, "D1_write_order_and_intent", "d1_write_order"),
     ("LD1-3", R_, "if fresh.broken or expected not in _durable(fresh, kind):", "if False:", "D1_readback_event", "d1_readback_event"),
     ("LD1-4", R_, L2._AMBIGUOUS, L2._RETRY.format("state_event"), "D1_ambiguous_and_recovery", "d1_no_retry_ambiguous"),
-    ("LD1-5", R_, '            self._project(snap)\n            return ("PAUSED"', '            S.check_permission(*self.transport.get_permission(snap.events[0]["actor"]))\n'
-     '            self._project(snap)\n            return ("PAUSED"', "D1_rebuild_projection", "d1_recover_no_auth"),
-    ("LD1-6", R_, '"checkpoint": last["checkpoint"],', '"checkpoint": {**last["checkpoint"], "budget_used": {"agent_invocations": 0, "cloud_minutes": 0}},',
-     "D1_rebuild_projection", "d1_preserve_t0_budget"),
+    ("LD1-5", R_, 'if fence["writes_closed"]: return "HOLD", False', 'S.check_permission(*self.transport.get_permission(snap.events[0]["actor"]))', "D1_rebuild_projection", "d1_recover_no_auth"),
+    ("LD1-6", R_, '"checkpoint": last["checkpoint"],', '"checkpoint": {**last["checkpoint"], "budget_used": last["checkpoint"]["budget_limit"]},', "D1_rebuild_projection", "d1_preserve_t0_budget"),
     ("LD2-1", R_, 'if event["prev_event_hash"] != previous:', "if False:", "D2_broken_chain", "d2_prev_hash"),
     ("LD2-2", R_, 'if event["state_hash"] != S.canonical_sha256(point) or event["event_hash"] != S.canonical_sha256(body):', "if False:", "D2_broken_chain", "d2_event_hash"),
     ("LD2-3", R_, "if self.gate.witness() != durable:", "if False:", "D2_broken_chain", "d2_witness"),
     ("LD2-4", R_, 'if fact is None or S.raw_utf8_sha256(fact["body"]) != stored:', "if False:", "D2_consumed_fact_f06", "d2_consumed_fact"),
     ("LD2-5", R_, 'if violation: return self._f06(snap, "integrity_violation", violation)', 'if violation: return "IDLE", False', "D2_consumed_fact_f06", "d2_f06_paused_v1"),
     ("LD2-6", R_, 'self.gate.lock_dispatch()\n            return "BLOCKED", False', 'return self._f06(snap, "integrity_violation", reason)', "D2_broken_chain", "d2_corrupt_no_append"),
-    ("LE-1", S_, 'if user["login"] not in ALLOWLIST:', "if False:", "E_authority", "e_allowlist"),
-    ("LE-2", R_, "second = self._second_check(snap, genesis, fact, first)", "second = first", "E_authority", "e_second_auth"),
-    ("LE-3", S_, "if status == 404 or status == 200 and", "if status == 200 and", "E_authority", "e_http_404_vs_500"),
-    ("LE-4", S_, 'if user["type"] != "User":', "if False:", "E_authority", "e_user_type"),
-    ("LE-5", R_, "S.scan_revocations(", 'case.genesis["has_close"] or S.scan_revocations(', "E_authority", "e_bac_global"),
-    ("LE-6", S_, "or now >= closing)", "or now > closing)", "E_authority", "e_close_boundary"),
-    ("LE-7", R_, "elif not S.is_trusted(item):", "elif False:", "E_authority", "e_no_spoof"),
-    ("LE-8", S_, 'REJECTION_PRIORITY = ("invalid_schema", "revoked", "denied",', 'REJECTION_PRIORITY = ("invalid_schema", "denied", "revoked",', "E_authority", "e_priority"),
+    ("LE-1", S_, 'if user["login"] not in ALLOWLIST:', "if False:", "EG_decision_cases", "e_allowlist"),
+    ("LE-2", R_, "second = self._second_check(snap, genesis, fact, first)", "second = first", "EG_decision_cases", "e_second_auth"),
+    ("LE-3", S_, "if status == 404 or status == 200 and", "if status == 200 and", "EG_decision_cases", "e_http_404_vs_500"),
+    ("LE-4", S_, 'if user["type"] != "User":', "if False:", "EG_decision_cases", "e_user_type"),
+    ("LE-5", R_, "S.scan_revocations(", 'case.genesis["has_close"] or S.scan_revocations(', "EG_decision_cases", "e_bac_global"),
+    ("LE-6", S_, "or now >= closing)", "or now > closing)", "EG_decision_cases", "e_close_boundary"),
+    ("LE-7", R_, "elif not S.is_trusted(item):", "elif False:", "EG_decision_cases", "e_no_spoof"),
+    ("LE-8", S_, 'REJECTION_PRIORITY = ("invalid_schema", "revoked", "denied",', 'REJECTION_PRIORITY = ("invalid_schema", "denied", "revoked",', "EG_decision_cases", "e_priority"),
     ("LK-1", R_, 'command, digest = case.command, S.raw_utf8_sha256(fact["body"])', 'command, digest = case.command, S.raw_utf8_sha256(fact["body"].strip())', "K_dedup", "k_raw_utf8_hash"),
     ("LK-2", R_, 'if str(fact["id"]) not in settled]', 'if str(fact["id"]) not in settled or not snap.events]', "K_settled_and_pending", "k_settled_before_auth"),
     ("LK-3", R_, "if frozen or not same or not self._proof_valid(fact, original, command):", "if frozen or not same:", "K_dedup", "k_channel_proof"),
-    ("LK-4", R_, 'if record["fact_kind"] != "incident": settled', 'if record["fact_kind"] != "incident" and record["decision_code"] != "duplicate": settled', "K_dedup", "k_no_dup_audit"),
+    ("LK-4", R_, 'snap.audits if record["fact_kind"] != "incident"}', 'snap.audits if record["fact_kind"] != "incident" and record["decision_code"] != "duplicate"}', "K_dedup", "k_no_dup_audit"),
     ("LK-5", R_, 'return next((fact for fact in twins if str(fact["id"]) == named), head)', "return head", "K_settled_and_pending", "k_pending_original"),
     ("LF-1", S_, 'for key in ("mission_id", "command_id", "event_id")):', "for key in ()):", "F_lease_readback", "f_cmd_event_id"),
     ("LF-2", S_, 'for key in ("revision", "plan_hash")):', "for key in ()):", "F_lease_readback", "f_plan_rev"),
     ("LF-3", S_, 'if closed or fence["dispatch_locked"] is not False or fence["writes_closed"] is not False:', "if False:", "F_lease_readback", "f_window_lock"),
     ("LF-4", S_, 'in (("event", state_event), ("projection", state_projection)):', 'in (("projection", state_projection),):', "F_lease_readback", "f_both_sources"),
-    ("LG-1", S_, "if has_revocation_line(comments, decision_url):", "if False:", "G_genesis_1814", "g_bac_revoke"),
-    ("LG-2", S_, 'if decision["updated_at"] != decision["created_at"]:', "if False:", "G_genesis_1814", "g_proxy_edited"),
-    ("LG-3", S_, 'if "expected_state_revision" not in command and (late or state_revision >= 1):', "if False:", "G_genesis_1814", "g_non_genesis_esr"),
-    ("LG-4", S_, "if closing is not None and (", 'if closing is not None and genesis["revision"] > 1 and (', "G_genesis_1814", "g_close_utc_r1"),
+    ("LG-1", S_, "if has_revocation_line(comments, decision_url):", "if False:", "EG_decision_cases", "g_bac_revoke"),
+    ("LG-2", S_, 'if decision["updated_at"] != decision["created_at"]:', "if False:", "EG_decision_cases", "g_proxy_edited"),
+    ("LG-3", S_, 'if "expected_state_revision" not in command and (late or state_revision >= 1):', "if False:", "EG_decision_cases", "g_non_genesis_esr"),
+    ("LG-4", S_, "if closing is not None and (", 'if closing is not None and genesis["revision"] > 1 and (', "EG_decision_cases", "g_close_utc_r1"),
     ("LLIVE-1", C_, "identity())}", "identity()) if args.e4_decision_url else {}}", "LIVE_activation", "live_require_e4"),
     ("LLIVE-2", C_, 'if (record["code_commit_sha"], record["code_tree_sha"]) != tuple(identity):', "if False:", "LIVE_activation", "live_e4_sha"),
     ("LLIVE-3", C_, "if flags or names:", "if flags:", "LIVE_activation", "live_forbid_hooks"),
@@ -471,32 +489,21 @@ MUTANTS = [
      for i, name in enumerate(SOURCES, 1)]
 def mutate(row):
     """Thay đúng một mỏ neo duy nhất, hoặc chèn đúng một dòng đầu khi mỏ neo là None."""
-    _, name, anchor, replacement, _, _ = row
-    source = SOURCES[name]
-    if anchor is None: return replacement.encode("utf-8") + source
-    if source.count(anchor.encode("utf-8")) != 1: raise ValueError(f"{row[0]}: mỏ neo không duy nhất")
-    return source.replace(anchor.encode("utf-8"), replacement.encode("utf-8"))
-def expected_record(row):
-    return {"id": row[0], "file": f"ops/mission_start/{row[1]}", "before": sha256(SOURCES[row[1]]).hexdigest(),
-            "after": sha256(mutate(row)).hexdigest(), "case": f"test_{row[4]}", "label": row[5], "result": "KILLED"}
+    source = SOURCES[row[1]]
+    return row[3].encode("utf-8") + source if row[2] is None else L2.mutate(source, row[2], row[3])
+def expected_record(row): return L2.mutant_record(row[0], row[1], SOURCES[row[1]], mutate(row), f"test_{row[4]}", row[5])
 def run_mutant(row):
-    record, data = expected_record(row), mutate(row)
-    fields, result = {"sources": {row[1]: data}} if row[2] is None else {"m": load_stack(row[1], data)}, unittest.TestResult()
-    case, caught = type("MutantCase", (MissionStartTest,), fields)(record["case"]), []
-    method = getattr(case, record["case"])
-    def observed():
-        try: method()
-        except BaseException as exc:
-            caught.append(exc)
-            raise
-    setattr(case, record["case"], observed)
-    case.run(result)
-    killed = len(caught) == 1 and type(caught[0]) is TargetFailure and caught[0].label == row[5]
-    return {**record, "result": "KILLED" if killed else f"SURVIVED({caught[0]!r})" if caught else "SURVIVED"}
+    record, data, caught = expected_record(row), mutate(row), None
+    fields = {"sources": {row[1]: data}} if row[2] is None else {"m": load_stack(row[1], data)}
+    case = type("MutantCase", (MissionStartTest,), fields)(record["case"])
+    try: getattr(case, record["case"])()
+    except Exception as exc: caught = exc
+    finally: case.doCleanups()
+    killed = type(caught) is TargetFailure and caught.label == row[5]
+    return {**record, "result": "KILLED" if killed else f"SURVIVED({caught!r})"}
 def verify_mutant_audit(records):
     """Dựng lại độc lập từng dòng từ bảng đóng: đủ 70 ID đúng thứ tự, đúng tệp, băm, ca và nhãn."""
     return [row[0] for row in MUTANTS] == EXPECTED_IDS and len(EXPECTED_IDS) == 70 and records == [expected_record(row) for row in MUTANTS]
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"): _stream.reconfigure(encoding="utf-8")
-
 if __name__ == "__main__": unittest.main()

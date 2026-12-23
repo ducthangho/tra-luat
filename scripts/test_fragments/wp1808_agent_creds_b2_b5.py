@@ -106,9 +106,13 @@ def _ca_b5(tg, st):
         for env, fm in (({"TL_AGENT_CREDS_FILEID": "bad&confirm=0"}, _SENT), ({"TL_AGENT_CREDS_FILEID": None}, "bad"), ({"TL_AGENT_CREDS_FILEID": None}, None)):
             rc, bn, _, err, tai, con = _chay_gem(tg, st, env=env, fid_mac=fm)
             assert rc == 2 and bn["buoc"] == "cau_hinh" and not tai and not con and "bad&confirm=0" not in err
-        bad_blob = st.encrypt(json.dumps({"schema": 1, "claude_oauth_token": _SEC_CL}).encode(), _MK)
+        _b = lambda **d: st.encrypt(json.dumps(d).encode(), _MK)  # noqa: E731
+        bad_blob = _b(schema=1, claude_oauth_token=_SEC_CL)
         for kw, mong_b in (({"curl": lambda f, t: None}, "tai"), ({"blob": b"corrupt"}, "giai_ma"),
-                           ({"blob": bad_blob}, "thieu_khoa"), ({"env": {"TL_MASTER_KEY": "wrong-key-1234567890"}}, "giai_ma")):
+                           ({"blob": bad_blob}, "thieu_khoa"), ({"blob": _b(schema=1, antigravity_api_key=" ")}, "thieu_khoa"),
+                           ({"blob": _b(schema=2, antigravity_api_key=_SEC_NEW)}, "giai_ma"),
+                           ({"blob": _b(schema=True, antigravity_api_key=_SEC_NEW)}, "giai_ma"),
+                           ({"env": {"TL_MASTER_KEY": "wrong-key-1234567890"}}, "giai_ma")):
             rc, bn, _, err, _, con = _chay_gem(tg, st, **kw)
             assert rc == 4 and bn["buoc"] == mong_b and not con and _SEC_NEW not in err and _SEC_CL not in err
         rc, bn, _, err, tai, con = _chay_gem(tg, st, env={"TL_AGENT_CREDS_FILEID": _FID_B}, fid_mac="bad!")
@@ -123,6 +127,7 @@ def _ca_b5(tg, st):
             (lambda a, **k: _FakeProc(0, b"", b"err"), 0, "cli", "KHONG_DO_DUOC", False),
             (lambda a, **k: _FakeProc(4, b"x", b""), 4, "cli", "KHONG_DO_DUOC", True),
             (lambda a, **k: _FakeProc(1, b"x", b""), 1, "cli", "KHONG_DO_DUOC", True),
+            (lambda a, **k: (_ for _ in ()).throw(PermissionError()), 126, "khoi_chay", "KHONG_DO_DUOC", False),
             (lambda a, **k: (_ for _ in ()).throw(FileNotFoundError()), 127, "khoi_chay", "THIEU", False)):
             rc, bn, _, _, _, _ = _chay_gem(tg, st, popen=fn)
             assert (rc, bn["buoc"], bn["trang_thai"], bn["co_stdout"]) == (m_rc, m_b, m_tt, m_out) and bn["trang_thai"] in _A3
@@ -136,8 +141,8 @@ def _ca_b5(tg, st):
         with mock.patch("urllib.request.urlopen", lambda u, timeout=0: (seen.append(u), _Resp(b"ok"))[1]):
             assert tg._public_curl_bytes(_FID_A) == b"ok"
         assert parse_qs(urlparse(seen[0]).query) == {"id": [_FID_A], "export": ["download"], "confirm": ["t"]}
-        t_rc, t_bn, _, _, _, _ = _chay_gem(tg, st, stdin=_hs(remaining_ms=250),
-                                           popen=lambda a, **k: _REAL_POPEN([sys.executable, "-c", "import time; time.sleep(5)"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE))
+        t_rc, t_bn, _, _, _, _ = _chay_gem(tg, st, stdin=_hs(remaining_ms=2000),
+                                           popen=lambda a, **k: _REAL_POPEN([sys.executable, "-c", "import time; time.sleep(30)"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE))
         assert t_rc == 124 and t_bn["buoc"] == "timeout" and t_bn["da_chay_cli"] and t_bn["rc_cli"] is None
         ra_c, err_c, c_con = io.StringIO(), io.StringIO(), []
         with mock.patch.dict(os.environ, {"TL_MASTER_KEY": _MK, "TL_AGENT_CREDS_FILEID": "AC1000"}, clear=True), \

@@ -21773,6 +21773,8 @@ def run() -> int:
     _t110("r973_secrets_keygen", _c973_c1)
 
     # ═══ r1000 — WP1038 CLOUD-SETUP-P2A-EXEC: agent-creds-exec · biến CHỈ cho tiến trình con · fail-close ═══
+    # #1808 B5: các ca dưới đo đường CHUNG `--claude`. `--gemini` không còn chạy lệnh tuỳ ý (argv cố định, handshake
+    # stdin, biên nhận JSON): a2 giữ chốt "khuôn cũ bị từ chối"; hành vi trong ở fragment `wp1808_agent_creds_b2_b5`.
     # Hermetic: tải công khai = đồ giả GIỮ TRẠNG THÁI đếm lời gọi; khoá/fileId là fixture (ghi đè biến thật của máy).
     import shutil as _sh1000, subprocess as _sp1000, builtins as _bi1000, io as _io1000, hashlib as _hl1000
     _K1000 = "k1000-khoa-gia-fixture-0123456789abcdef"
@@ -21822,25 +21824,24 @@ def run() -> int:
 
     def _c1000_a1(d, chay):
         sau = []   # _exec1000 xoá hai biến khỏi os.environ TRƯỚC lệnh ⇒ "trước đó vắng" là điều kiện dựng sẵn
-        rc, _, kq = chay(["--claude", "--gemini"], xem=lambda: sau.extend(v in _os973.environ for v in _V1000))
+        rc, _, kq = chay(["--claude"], xem=lambda: sau.extend(v in _os973.environ for v in _V1000))
         return rc == 0 and sau == [False, False] and kq["bien"] == {
-            "CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"]), "GEMINI_API_KEY": _h1000(_S1000["antigravity_api_key"])}
+            "CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])}
     _t110("r1000_exec_dat_bien_chi_cho_con", lambda: _con1000(_c1000_a1))
 
     def _c1000_a2(d, chay):
-        g, c = chay(["--gemini"])[2], chay(["--claude"])[2]
-        return (g["bien"] == {"GEMINI_API_KEY": _h1000(_S1000["antigravity_api_key"])}
-                and c["bien"] == {"CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])})
+        # Khuôn cũ (lệnh tuỳ ý sau `--gemini`, hoặc ghép hai cờ) ⇒ rc 2, con KHÔNG chạy (kq None), không tải gói.
+        cu = [(co, chay(co), _exec1000([*co, "--", "con1000"])) for co in (["--gemini"], ["--claude", "--gemini"])]
+        return (all(k[0] == 2 and k[2] is None and e[0] == 2 and e[2] == [] for _, k, e in cu)
+                and chay(["--claude"])[2]["bien"] == {"CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])})
     _t110("r1000_exec_chi_dat_khoa_duoc_yeu_cau", lambda: _con1000(_c1000_a2))
 
-    # nhánh fail-close: tải lỗi · thiếu khoá gốc · khoá sai · schema 2/true · thiếu khoá Claude/Gemini · khoá rỗng
+    # nhánh fail-close: tải lỗi · thiếu khoá gốc · khoá sai · schema 2/true · thiếu khoá Claude · khoá rỗng
+    # (thiếu/rỗng khoá Gemini và schema sai trên đường `--gemini`: fragment `wp1808_agent_creds_b2_b5`)
     _HONG1000 = (("tai_loi", {}, {}), ("thieu_master", {"TL_MASTER_KEY": None}, None),
                  ("khoa_sai", {}, {"AC1000": _blob1000(k="khoa-KHAC-" + _K1000)}),
                  ("schema_2", {}, {"AC1000": _blob1000({"schema": 2, **_S1000})}),
                  ("schema_true", {}, {"AC1000": _blob1000({"schema": True, **_S1000})}),   # review F02: True == 1
-                 ("thieu_gemini", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": "SENT1000-claude"})}),
-                 ("gemini_rong", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": "SENT1000-claude",
-                                                           "antigravity_api_key": ""})}),
                  ("thieu_khoa", {}, {"AC1000": _blob1000({"schema": 1, "antigravity_api_key": "SENT1000-gemini"})}),
                  ("khoa_rong", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": " ",
                                                          "antigravity_api_key": "SENT1000-gemini"})}))
@@ -21850,7 +21851,7 @@ def run() -> int:
         kq = []
         for ten, env, drv in _HONG1000:
             n = []
-            rc, out, _ = _exec1000(["--claude", "--gemini", "--", "con1000"], env, drv, which=lambda x: "/con1000",
+            rc, out, _ = _exec1000(["--claude", "--", "con1000"], env, drv, which=lambda x: "/con1000",
                                    run=lambda *a, **k: n.append(1) or _sp1000.CompletedProcess(a, 0))
             kq.append((ten, rc, len(n), out))
         n = []
@@ -21858,13 +21859,13 @@ def run() -> int:
                                run=lambda *a, **k: n.append(1) or _sp1000.CompletedProcess(a, 0))
         def _os_loi(*a, **k):
             raise OSError("exec1000")
-        rc2, out2, _ = _exec1000(["--claude", "--gemini", "--", "con1000"], which=lambda x: "/con1000", run=_os_loi)
+        rc2, out2, _ = _exec1000(["--claude", "--", "con1000"], which=lambda x: "/con1000", run=_os_loi)
         return kq + [("rc127", rc, len(n), out), ("rc126", rc2, 0, out2)]
 
     def _c1000_a3():
         kq = _nhanh1000()
-        return (len(kq) == 11 and all(rc == 4 and n == 0 for _, rc, n, _ in kq[:9])
-                and kq[9][1:3] == (127, 0) and kq[10][1] == 126)
+        return (len(kq) == 9 and all(rc == 4 and n == 0 for _, rc, n, _ in kq[:7])
+                and kq[7][1:3] == (127, 0) and kq[8][1] == 126)
     _t110("r1000_exec_fail_close", _c1000_a3)
 
     def _c1000_a4(d, chay):
@@ -21872,7 +21873,7 @@ def run() -> int:
     _t110("r1000_exec_tra_nguyen_rc_con", lambda: _con1000(_c1000_a4))
 
     def _c1000_a5(d, chay):
-        outs = [chay(["--claude", "--gemini"])[1]] + [x[3] for x in _nhanh1000()]
+        outs = [chay(co)[1] for co in (["--claude"], ["--gemini"], ["--claude", "--gemini"])] + [x[3] for x in _nhanh1000()]
         return len(outs) == 12 and all(s not in o for s in _S1000.values() for o in outs)
     _t110("r1000_exec_khong_in_gia_tri", lambda: _con1000(_c1000_a5))
 
@@ -21891,9 +21892,9 @@ def run() -> int:
         def _w(x):
             hoi.append(x)
             return {"con1000": "/duong/con1000"}.get(x)
-        rc1, _, _ = _exec1000(["--gemini", "--", "con1000", "-v"], which=_w,
+        rc1, _, _ = _exec1000(["--claude", "--", "con1000", "-v"], which=_w,
                               run=lambda a, **k: n.append(a) or _sp1000.CompletedProcess(a, 0))
-        rc2, _, _ = _exec1000(["--gemini", "--", "khong1000"], which=_w,
+        rc2, _, _ = _exec1000(["--claude", "--", "khong1000"], which=_w,
                               run=lambda a, **k: n.append(a) or _sp1000.CompletedProcess(a, 0))
         return (rc1, rc2) == (0, 127) and hoi == ["con1000", "khong1000"] and n == [["/duong/con1000", "-v"]]
     _t110("r1000_exec_resolve_which", _c1000_a8)
@@ -21908,7 +21909,7 @@ def run() -> int:
     def _c1000_a10():
         drv, tai = {"AC1000": _blob1000()}, []
         for _ in range(2):
-            tai += _exec1000(["--gemini", "--", "x"], drv=drv, which=lambda x: "/x",
+            tai += _exec1000(["--claude", "--", "x"], drv=drv, which=lambda x: "/x",
                              run=lambda a, **k: _sp1000.CompletedProcess(a, 0))[2]
         return tai == ["AC1000", "AC1000"]
     _t110("r1000_exec_tai_moi_lan", _c1000_a10)
@@ -21941,7 +21942,7 @@ def run() -> int:
             try:
                 for (m, n), la_ghi in goc.items():
                     setattr(m, n, _boc(o[(m, n)], la_ghi))
-                rc = _exec1000(["--claude", "--gemini", "--", "x"], which=lambda x: "/x",
+                rc = _exec1000(["--claude", "--", "x"], which=lambda x: "/x",
                                run=lambda a, env=None, **k: envs.append(env) or _sp1000.CompletedProcess(a, 0))[0]
             finally:
                 for (m, n), f in o.items():
@@ -21950,7 +21951,8 @@ def run() -> int:
                 _os973.chdir(cwd)
                 _env110_restore(sav)
             byte = [p.read_bytes() for x in dirs for p in x.rglob("*") if p.is_file()]
-        return (rc == 0 and ghi == [] and len(envs) == 1 and envs[0]["GEMINI_API_KEY"] == _S1000["antigravity_api_key"]
+        return (rc == 0 and ghi == [] and len(envs) == 1
+                and envs[0]["CLAUDE_CODE_OAUTH_TOKEN"] == _S1000["claude_oauth_token"] and "GEMINI_API_KEY" not in envs[0]
                 and not any(s.encode() in b for s in _S1000.values() for b in byte))
     _t110("r1000_exec_khong_ghi_dia", _c1000_a11)
 
@@ -22775,7 +22777,9 @@ def run() -> int:
         # KÊ KHAI SLOT (BUNDLED-TACH-MANH): 185 → **186** = + scripts/tl_test_fragments_bundled_2.py. Trần Package 200 (ZIP 187 entry).
         # KÊ KHAI SLOT (r380 — `tl llm-order`/`llm-khai-niem`, PR #1503): 186 → **187** = + `scripts/tl_core/llm_route.py`
         # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
-        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 187
+        # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
+        # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
+        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 188
         d = root / "docs"
         # chỉ TỆP thường VẬT LÝ dưới `docs/`: thư mục, symlink (hỏng hay trỏ tới tệp thật) và `docs/` là symlink
         # đều không được tính là còn docs (F1 review wp794 lượt 1–2).
@@ -22839,7 +22843,9 @@ def run() -> int:
             # KÊ KHAI SLOT (BUNDLED-TACH-MANH): 185 → **186** = + scripts/tl_test_fragments_bundled_2.py. Trần Package 200 (ZIP 187 entry).
             # KÊ KHAI SLOT (r380 — `tl llm-order`/`llm-khai-niem`, PR #1503): 186 → **187** = + `scripts/tl_core/llm_route.py`
             # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
-            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 187
+            # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
+            # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
+            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 188
         # RANG HAI CHIEU tren CAY TAM: khoa VAO => loai; go khoa RA => phai QUAY LAI vao goi.
         # Khong co ve thu hai thi ca chi chung minh "hang co chua chuoi", khong chung minh hang ay
         # CO HIEU LUC — va mot phep kiem khong the do thi khong phai bang chung.

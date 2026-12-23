@@ -36,8 +36,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1837#issuecomment-
 leased_at_utc: '2026-12-22T23:40:38Z'
 heartbeat_at: '2026-12-22T23:40:38Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-23T04:40:38Z'
-lease_expires_at_utc: '2026-12-23T04:40:38Z'
+lease_until: '2026-12-23T01:58:56Z'
+lease_expires_at_utc: '2026-12-23T01:58:56Z'
 access: read-write
 max_run_minutes: 60
 packet_attempt: 1
@@ -87,3 +87,7 @@ nang_tran:
   tran_moi:
     tep: 2
     dong_them: 1250
+
+withdrawn_at_utc: '2026-12-23T01:58:56Z'
+withdrawn_by: 'Antigravity Dispatcher Mission #1745 (ADR-0070 nha_lease sau merge PR #1839)'
+withdrawn_reason: 'PR #1839 da merge vao mission/1745/integration tai 1f7ac0ab856bcc14a6093aa2f7284a2319a59e63. Nha lease giai phong write set cho Pha C.'

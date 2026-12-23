@@ -23,9 +23,10 @@ NEN = {
 TAI_SAN_AGY = {"linux_amd64": "linux_x64", "linux_arm64": "linux_arm64", "linux_amd64_musl": "linux_x64_musl",
                "linux_arm64_musl": "linux_arm64_musl", "darwin_amd64": "mac_x64", "darwin_arm64": "mac_arm64"}
 def _la_khoa_an_agy(ten):
-    """Cùng luật `agy_route.dung_env` (#1808 F6): khoá/Vertex Gemini–Google, khoá gốc và biến trỏ gói không vào `agy`."""
+    """Cùng luật `agy_route.dung_env` (#1808 F6): khoá Gemini–Google, biến lái hướng, khoá gốc và biến trỏ gói không vào `agy`."""
     ku = ten.upper()
-    return (ku in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID", "GOOGLE_GENAI_USE_VERTEXAI")
+    return (ku in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID", "GOOGLE_GENAI_USE_VERTEXAI", "AGY_ADC_AUTH", "CLOUD_CODE_URL")
+            or ku.startswith("AGY_LLM_GATEWAY")
             or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS"))))
 def _bo_so(ban):
     return tuple(int(x) for x in ban.split("."))

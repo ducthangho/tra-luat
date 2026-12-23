@@ -475,7 +475,8 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư�
 - **Lượt agy đã chạy mà lỗi (kể cả hết hạn mức giữa chừng) thì DỪNG với rc 4**, không chuyển đường và không
   nhắc chạy lại bằng API key.
 - **Khoá:** `dung_env` là bộ lọc env duy nhất của đường `sub`: gỡ mọi biến có tên `GEMINI`/`GOOGLE` kèm `KEY`, `TOKEN` hoặc
-  `CREDENTIALS`, `GOOGLE_GENAI_USE_VERTEXAI`, cùng `TL_MASTER_KEY` và `TL_AGENT_CREDS_FILEID` (không phân biệt hoa thường).
+  `CREDENTIALS`, `GOOGLE_GENAI_USE_VERTEXAI`, các biến lái `agy` khỏi đăng nhập Google (`AGY_LLM_GATEWAY*`, `AGY_ADC_AUTH`,
+  `CLOUD_CODE_URL`), cùng `TL_MASTER_KEY` và `TL_AGENT_CREDS_FILEID` (không phân biệt hoa thường).
   Launcher (dự phòng khi không nạp được router) và `cai-agy` dùng cùng luật.
 - **Cài đặt cloud (`ops/cloud_agent_creds.py cai-agy`, Đơn vị 2a / B7):** giữ sàn `AGY_VER` (`1.5.16`) và
   kiểm băm sha512 khi cài, giữ bản tự cập nhật mới hơn, chạy `--version` trong env đã lọc (từ chối đầu ra
@@ -486,13 +487,24 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư�
   `~/.gemini/.env`, `~/.gemini/settings.json`, `~/.gemini/antigravity-cli/settings.json` và `.env`/`.gemini/settings.json`
   từ `cwd` tới gốc kho/nhà bao quanh, kèm `.gemini/.env` của từng thư mục ấy; ngoài cả hai chỉ kiểm tại `cwd`; `.env` nhận cả
   dạng `KHOA=…` lẫn `KHOA: …`), chặn thêm `selectedType`/`selectedAuthType`
-  (không phân biệt hoa thường, phòng khi chưa có P0) và `GOOGLE_GENAI_USE_VERTEXAI` trong `.env`, (3) `--version` đạt sàn `AGY_VER` qua
+  (không phân biệt hoa thường) và `GOOGLE_GENAI_USE_VERTEXAI` trong `.env`, (3) `--version` đạt sàn `AGY_VER` qua
   helper ở `ops/cloud_agent_creds.py` (chạy rời hoặc lỗi nạp ⇒ `rc=2`), (4) `models` rồi `/usage`. Bước (2) đặt ngay đầu
   `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
   `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
-  Trước prompt kiểm lại `binary_sha256` và `env_hash`; đường gửi prompt của `exec` chỉ mở khi có O1 hoặc biên bản P0 kèm
-  xác nhận chủ kho chấp nhận giới hạn `"cach ly theo danh muc, chua chung minh day du"` (gồm cửa sổ TOCTOU tệp cấu hình
-  giữa bước 2 và prompt, kho đăng nhập hệ điều hành, nguồn ngoài danh mục).
+  Trước prompt kiểm lại `binary_sha256` và `env_hash`. Đường gửi prompt của `exec` mở theo O1: `models`, `/usage` và prompt đều
+  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Bỏ hằng ấy thì
+  `exec` dừng `rc=2` trước prompt, trừ khi có biên bản P0 kèm xác nhận chủ kho chấp nhận giới hạn
+  `"cach ly theo danh muc, chua chung minh day du"` (O2, không dùng).
+- **Biên bản P0 (đo 23-12-2026, không prompt, khoá giả).** Linux, `agy` 1.5.16 (sha256 `05245f43…`), mạng tách `unshare -rn`, nhà tạm;
+  Windows, `agy` 1.6.3 (sha256 `9f3b942a…`), nhà tạm, mọi proxy trỏ cổng chết. Hai bản cho cùng kết quả:
+  - `agy` chỉ đi đường API key khi `~/.gemini/antigravity-cli/settings.json` (hoặc `--settings`) có `modelProvider` là `gemini` VÀ env có
+    `GEMINI_API_KEY`. Khi ấy thêm `--settings {"modelProvider":""}` thì về đường đăng nhập Google. Giá trị lạ bị từ chối với `rc=1`;
+    `--settings` lặp thì cờ sau thắng (chỉ đo 1.5.16).
+  - `AGY_LLM_GATEWAY_URL` thắng cả `--settings` ấy, nên phải gỡ khỏi env. Thư mục nhà: Linux chỉ `HOME`, Windows chỉ `USERPROFILE`.
+  - Chỉ đo 1.5.16: `agy` không mở `.env`, `~/.gemini/settings.json` hay `.gemini/settings.json` của dự án. Kiểm nguồn vẫn quét các tệp ấy.
+  - Đăng nhập thật trên Windows: `models` với cờ và env đã lọc trả `rc=0`, có các model chỉ đường đăng nhập mới có.
+  - Chưa đo: `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy (`/etc/antigravity/admin_settings.json`);
+    model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt; bản `agy` khác hai bản trên.
 - **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai · 3 đường `sub` không dùng được trước khi chạy ·
   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
 - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.

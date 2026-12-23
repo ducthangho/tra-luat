@@ -4,7 +4,7 @@ packet_id: wp1819
 revision: 3
 generation: 1
 grant_id: wp1819-r3-g1-human
-status: active
+status: revoked
 authority_class: E3_E5_governance_bootstrap
 execution_mode: human_direct_under_protocol_3_1_bootstrap
 responsible_person: ducthangho
@@ -37,7 +37,7 @@ independent_verifiers:
 - windows_m3_paired_gate_k6_python_312_313
 - ci_dot_bien_du_m9_gate_k7
 granted_at_utc: '2026-12-22T23:50:17Z'
-expires_at_utc: '2026-12-24T18:00:00Z'
+expires_at_utc: '2026-12-23T09:26:43Z'
 budget:
   max_code_review_rounds: 5
   max_codex_review_calls: 5
@@ -50,3 +50,9 @@ revocation_method: 'Đăng biên nhận M8 + thu hồi quyền ghi bền trên #
   E5-C cho Packet L'
 live_authority_e4: false
 allows_packet_L: false
+lease_id: wp1819-r3-g1-human
+lease_until: '2026-12-23T09:26:43Z'
+revoked_at_utc: '2026-12-23T09:26:43Z'
+revoked_reason: m8_completed_pr1843_merged_master_ci_51282078462_green
+merge_commit: 827aadfa9a8228a18ca0459ad6a50497ae0ad3e8
+provenance_ref: refs/heads/ops/land-pr1843-wp1819-e5b@9d4c504c5801fcc921606222f86a631830575dd7

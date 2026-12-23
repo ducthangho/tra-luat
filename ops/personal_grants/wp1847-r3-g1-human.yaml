@@ -1,0 +1,79 @@
+schema: personal_exclusive_write_grant.v1
+packet_issue: 1847
+packet_id: wp1847
+revision: 3
+generation: 1
+grant_id: wp1847-r3-g1-human
+status: active
+authority_class: E3_E5_governance_bootstrap
+execution_mode: human_direct_under_protocol_3_1_bootstrap
+responsible_person: ducthangho
+responsible_human: ducthangho
+agent_lease_issued: false
+decision_e5_url: https://github.com/ducthangho/tra-luat/issues/1847#issuecomment-7992011931
+decision_e5_sha256: 8e065c68ddcdcad7b7cfc4d3c1aee9c8ae8eacc458c13475c254d065f422485b
+e5b_m8_revocation_url: https://github.com/ducthangho/tra-luat/issues/1819#issuecomment-7987488475
+e5b_m8_revocation_sha256: 4c921074c895fcfcb0a64aff128c3d18b7a971d5134bb29430ea5f737824550f
+e5b_grant_revoked_ref: refs/heads/ops/wp1819-r3-g1-personal-grant@0e4c9d8df7e2e44708fc72366d6a10a01fb8af9a
+base_sha: 79714f4311b04cc885468dead4b4c70dec325dde
+base_tree: 602d349d836e21eb11edd29ea9bce29cc019af67
+immutable_acceptance_baseline: 30866b0807c382ffc6df4141e51f3938b1680bb0
+spec_ref: refs/heads/ops/wp1847-r3-spec@f8642411c27220aee2350270aad17569073895c1
+spec_path: ops/specs/wp1847-r3.md
+spec_hash: 990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a
+spec_sha256_required: 990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a
+spec_review_verdict_sha256: b7a8847ced8e77d4970b3ac35f548a1f2479035d2c551e5fec907ffbe8d4f511
+write_set:
+- ops/mission_start/schema.py
+- ops/mission_start/gate.py
+- ops/mission_start/reconciler.py
+- ops/mission_start/cli.py
+- ops/mission_start/test_reconciler.py
+- ops/mission_start/shadow_gate_l2.py
+effective_write_set:
+- ops/mission_start/schema.py
+- ops/mission_start/gate.py
+- ops/mission_start/reconciler.py
+- ops/mission_start/cli.py
+- ops/mission_start/test_reconciler.py
+- ops/mission_start/shadow_gate_l2.py
+overlap_check_ai_dang_giu: NGUOI_GIU_0_RC0_ON_ALL_6_PATHS_20261223T1149Z
+personal_grants_active_scan: ACTIVE_GRANTS_0_OF_696_REFS_20261223T1149Z
+review_class: sensitive
+effective_review_class: sensitive
+windows: required
+independent_verifiers:
+- agy_gemini_4_neon_xhigh_common_launch
+- shadow_gate_l2_3x_flake_free_external_http_journal
+- windows_m3_paired_gate_k6_python_312_313
+- ci_dot_bien_du_m9_gate_k7
+granted_at_utc: '2026-12-23T12:11:58Z'
+expires_at_utc: '2026-12-25T18:00:00Z'
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: >-
+    Điều khoản #1821 R3 §2 giới hạn cứng chương trình khởi tạo hạ tầng ở tối đa 2 packet tuần tự S rồi L
+    (S đã hoàn tất, chỉ còn duy nhất 1 packet L — không thể tách L thành nhiều packet kế nhiệm mà không sửa §2).
+    Đối chứng thực tế từ S (PR #1843): mô hình thuần RAM không khóa OS, không parser thật, không GitHub adapter
+    và không Shadow Gate hai tiến trình đã chiếm 448/450 dòng (151 + 297). Sau phản biện dac_ta-1 và dac_ta-2,
+    để Packet L cài đặt đầy đủ, rõ ràng, không nén mã phản audit cho 6 tệp exact (schema ~320, gate ~260,
+    reconciler ~380, cli ~280, test_reconciler kèm 70 đột biến ~520, shadow_gate_l2 chạy 5 đột biến L2M ~340;
+    tổng dự trù ~2.100 dòng thêm bằng Python stdlib thuần), xin chủ kho duyệt trần 2.200 dòng thêm theo ADR-0053
+    và chép nguyên khối nang_tran này vào personal_exclusive_write_grant.v1 của E5-C.
+    (ADR-0069 Q3 chỉ cấm nang_tran trên 4 trục review của Q2, không cấm nâng trần kích thước ADR-0053.)
+  tran_cu:
+    tep: 6
+    dong_them: 450
+  tran_moi:
+    tep: 6
+    dong_them: 2200
+budget:
+  max_code_review_rounds: 5
+  max_codex_review_calls: 5
+  max_files_changed: 6
+  max_lines_added: 2200
+revocation_method: 'Đăng biên nhận M8 + thu hồi quyền ghi bền trên #1847 (và đối chiếu trên #1821), chuyển status: revoked trên ops/wp1847-r3-g1-personal-grant và đóng nhánh ứng viên trước khi trình quyết định E4 LIVE cho #1814'
+live_authority_e4: false
+allows_live_e4_1814: false
+lease_id: wp1847-r3-g1-human
+lease_until: '2026-12-25T18:00:00Z'

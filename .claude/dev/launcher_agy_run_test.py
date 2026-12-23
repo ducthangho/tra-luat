@@ -115,7 +115,11 @@ def t02_metadata_model_va_co_hop_le(nguon, td):
 def t03_chan_agy_tran_va_duong_dan(nguon, td):
     m, root, _, _, _, _, _ = _tao_san(nguon, td)
     cac = (["agy"], ["agy", "-p", "hi"], ["AGY.EXE", "-p", "hi"], ["agy.cmd", "-p", "hi"],
-           ["/usr/local/bin/agy", "-p", "hi"], [r"C:\fake\agy.exe", "-p", "hi"], [r"C:\fake\agy.cmd"])
+           ["/usr/local/bin/agy", "-p", "hi"], [r"C:\fake\agy.exe", "-p", "hi"], [r"C:\fake\agy.cmd"],
+           # F5: lenh boc / vo shell / trinh chay goi dung truoc `agy`
+           ["timeout", "600", "agy", "-p", "hi"], ["nohup", "agy", "-p", "hi"], ["nice", "-n", "5", "/opt/agy", "-p", "hi"],
+           ["setsid", "--", "agy", "-p", "hi"], ["npx", "agy", "-p", "hi"], ["env", "A=1", "agy"], ["cmd", "/c", r"C:\fake\agy.cmd"],
+           ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "agy", "-p", "hi"])
     for lenh in cac:
         for ag in (None, "khong", "claude", "codex"):
             _doi_chan(lambda l=lenh, a=ag: m._kiem_lenh_agy_run(l, a, str(root)), "t03", f"{lenh}/{ag}")
@@ -180,6 +184,11 @@ def t05_chan_tl_gemini_giu_claude(nguon, td):
         ["tl.py", "agent-creds-exec", "--gemini", "--", "x"],
         ["python", "scripts/tl.py", "agent-creds-exec", "--g", "--", "agy", "models"],
         ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--gem", "--", "x"], ["tl", "agent-creds-exec", "--gemin", "--", "x"],
+        # F5: trinh thong dich/co Python/lenh boc khong nam trong danh sach da biet
+        *([*dau, "scripts/tl.py", "agent-creds-exec", "--gemini", "--", "x"] for dau in (
+            ["python", "-i"], ["python", "--"], ["pythonw"], ["python3.13t"], ["py", "-V:3.12"], ["py", "-3.12-arm64"],
+            ["uv", "run"], ["timeout", "90", "python"], ["nohup", "python3"])),
+        ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "python", "scripts/tl.py", "agent-creds-exec", "--gemini", "--", "x"],
     )
     for lenh in cam:
         for ag in (None, "khong", "claude", "codex"):
@@ -187,10 +196,11 @@ def t05_chan_tl_gemini_giu_claude(nguon, td):
     cho = (
         ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "x"],
         ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "x", "--gemini"],
-        ["python", "scripts/tl.py", "doctor", "--offline"],
+        ["python", "scripts/tl.py", "doctor", "--offline"], ["git", "log", "--", ".agy", "agy-ghim"],
     )
     for lenh in cho:
-        _chot(m._kiem_lenh_agy_run(lenh, None, str(root)) is None, "t05", f"chan oan: {lenh}")
+        kq = _cho(lambda l=lenh: m._kiem_lenh_agy_run(l, None, str(root)), "t05", str(lenh))
+        _chot(kq is None, "t05", f"chan oan: {lenh}")
 
 
 def t06_python_binh_thuong_khong_chan_oan(nguon, td):
@@ -242,7 +252,11 @@ CAC_CA = (
 )
 
 DOT_BIEN = (
-    ("bo_chan_agy_tran", 'if ten0 == "agy":', "if False:", t03_chan_agy_tran_va_duong_dan),
+    ("bo_chan_agy_tran", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):', "if False:", t03_chan_agy_tran_va_duong_dan),
+    ("chi_chan_agy_dau_lenh", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):',
+     'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds[:1]):', t03_chan_agy_tran_va_duong_dan),
+    ("tach_ten_theo_nen", "PureWindowsPath(str(lenh0)).name.casefold()", 'str(lenh0).rsplit("/", 1)[-1].casefold()',
+     t03_chan_agy_tran_va_duong_dan),
     ("bo_chan_script_khong_phai_route", "if nhac[0] < i or not _la_route(sc):", "if nhac[0] < i:", t04_chan_agy_route_sai_khuon),
     ("bo_chan_nhac_truoc_script", "if nhac[0] < i or not _la_route(sc):", "if not _la_route(sc):", t04_chan_agy_route_sai_khuon),
     ("bo_nhac_theo_ten", "if _ROUTE_TEN_RE.search(tk) or _la_route(tk)]", "if _la_route(tk)]", t04_chan_agy_route_sai_khuon),
@@ -274,9 +288,11 @@ DOT_BIEN = (
     ("bia_ho_model_mac_dinh", '"agy_ho_model_khai_bao": _ho_model_agy(model_khai) if model_khai else None,',
      '"agy_ho_model_khai_bao": _ho_model_agy(model_khai) if model_khai else "gemini",', t01_chap_nhan_khuon_chuan_va_khong_bia_model),
     ("bo_overlay_identity_run_json", "if agy_meta:", "if False:", t01_chap_nhan_khuon_chuan_va_khong_bia_model),
-    ("suy_google_khi_khong_nhac_route", "if not nhac:\n        return None",
-     'if not nhac:\n        return {"agy_kenh": "sub", "agy_provider": "google"}', t06_python_binh_thuong_khong_chan_oan),
-    ("bo_chan_py_m_tl_gemini", 'if mod == "tl" or mod.endswith(".tl"):', "if False:", t05_chan_tl_gemini_giu_claude),
+    ("suy_google_khi_khong_nhac_route", 'exec -- ...")\n        return None',
+     'exec -- ...")\n        return {"agy_kenh": "sub", "agy_provider": "google"}', t06_python_binh_thuong_khong_chan_oan),
+    ("bo_quet_tl_gemini", "    _chan_tl_gemini(ds)\n", "", t05_chan_tl_gemini_giu_claude),
+    ("quet_tl_gemini_qua_dau_gach", '            if y == "--":\n                break\n            ten = y',
+     "            ten = y", t05_chan_tl_gemini_giu_claude),
     ("sai_nguon_model_do_may", '"agy_model_nguon": "khai_bao_cli" if model_khai else "khong_co",',
      '"agy_model_nguon": "do_may" if model_khai else "khong_co",', t02_metadata_model_va_co_hop_le),
 )

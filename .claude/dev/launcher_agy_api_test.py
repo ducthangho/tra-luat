@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """#1808 Đơn vị 3b: test ngoại tuyến và đột biến cho `launcher.py thu-agy-api` (hợp đồng B5)."""
-import contextlib, io, json, os, subprocess, sys, tempfile, time, types
+import contextlib, io, json, os, shutil, subprocess, sys, tempfile, time, types
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):
@@ -17,7 +17,7 @@ raw = sys.stdin.buffer.read(4096)
 hs = json.loads(raw.decode("utf-8")) if raw.strip() else {}
 mode = e.get("MODE_3B", "ok")
 info = {"args": args, "hs": hs,
-        "khoa_cu": sorted(k for k in e if k.upper() in ("GEMINI_API_KEY","GOOGLE_API_KEY","TL_GEMINI_API_KEY","GOOGLE_GENAI_API_KEY")),
+        "khoa_cu": sorted(k for k in e if "GEMINI" in k.upper() or "GOOGLE" in k.upper()),
         "co_master": e.get("TL_MASTER_KEY") == "m-ok", "co_fid": e.get("TL_AGENT_CREDS_FILEID") == "fid_1234567890"}
 if e.get("LOG_3B"): __import__("pathlib").Path(e["LOG_3B"]).write_text(json.dumps(info), encoding="utf-8")
 ml = hs.get("ma_luot")
@@ -72,16 +72,23 @@ class LoiCa(AssertionError):
     pass
 
 
+def _viet_agy(agy, ban):   # `--version` thật của agy giả; mọi lệnh khác do wrapper giả lo
+    agy.write_text(f"@echo {ban}\n" if os.name == "nt" else f"#!/bin/sh\necho {ban}\n", encoding="utf-8"); agy.chmod(0o755)
+
+
 def _tao_san(nguon, td):
     root = Path(td)
     tl = root / "scripts" / "tl.py"; tl.parent.mkdir(parents=True); tl.write_text(WRAPPER, encoding="utf-8")
-    agy = root / ("agy.cmd" if os.name == "nt" else "agy"); agy.write_text("fake", encoding="utf-8")
+    agy = root / ("agy.cmd" if os.name == "nt" else "agy"); _viet_agy(agy, "1.6.0")
     ltep = root / ".claude" / "dev" / "launcher.py"; ltep.parent.mkdir(parents=True)
+    for rel in (".claude/dev/agy_route.py", "ops/cloud_agent_creds.py"):   # router và helper B1 THẬT cạnh launcher đang thử
+        (root / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(TEP.parents[2] / rel, root / rel)
+    nha = root / "nha"; nha.mkdir()
     m = types.ModuleType("launcher_3b_thu"); m.__file__ = str(ltep)
     exec(compile(nguon, m.__file__, "exec"), vars(m))
     m._cac_duong_dan = lambda c, mt: [("agy", str(agy))]
     log = root / "log.json"; pidf = root / "child.pid"
-    env = {"PATH": td, "TL_MASTER_KEY": "m-ok", "TL_AGENT_CREDS_FILEID": "fid_1234567890", "LOG_3B": str(log), "PID_3B": str(pidf)}
+    env = {"PATH": td, "HOME": str(nha), "USERPROFILE": str(nha), "TL_MASTER_KEY": "m-ok", "TL_AGENT_CREDS_FILEID": "fid_1234567890", "LOG_3B": str(log), "PID_3B": str(pidf)}
     if os.name == "nt": env["SystemRoot"] = os.environ.get("SystemRoot", "")
     return m, agy, tl, log, pidf, env
 
@@ -164,7 +171,8 @@ def t04_bien_nhan_gia(nguon, td):
 
 def t05_loc_khoa_cu(nguon, td):
     m, _, _, log, _, env = _tao_san(nguon, td)
-    e = dict(env); e.update(GEMINI_API_KEY=CANARY, google_api_key=CANARY, TL_GEMINI_API_KEY=CANARY, GOOGLE_GENAI_API_KEY=CANARY)
+    e = dict(env); e.update(GEMINI_API_KEY=CANARY, google_api_key=CANARY, TL_GEMINI_API_KEY=CANARY, GOOGLE_GENAI_API_KEY=CANARY,
+                              GOOGLE_APPLICATION_CREDENTIALS=CANARY, GOOGLE_GENAI_USE_VERTEXAI="1")
     kq = _chay(m, e, "ok")
     info = json.loads(log.read_text(encoding="utf-8"))
     _chot(kq["trang_thai"] == "CO_CREDENTIAL" and info["khoa_cu"] == [], "t05", f"lot khoa: {info['khoa_cu']}")
@@ -193,7 +201,7 @@ def t07_tham_so_va_cli(nguon, td):
     with contextlib.redirect_stdout(buf):
         rc = m.main(["thu-agy-api", "--json", "--timeout-giay", "5"])
     out = json.loads(buf.getvalue())
-    _chot(rc in (0, 12, 13, 15, 124, 125) and out["ma_thoat"] == rc and "trang_thai" in out, "t07", f"cli rc={rc}")
+    _chot(rc in (0, 2, 12, 13, 15, 124, 125) and out["ma_thoat"] == rc and "trang_thai" in out, "t07", f"cli rc={rc}")
     tl.unlink(); k_tl = m._chay_thu_agy_api(env, 5)
     _chot(k_tl["trang_thai"] == "THIEU" and k_tl["ma_thoat"] == 12, "t07", f"thieu tl.py: {k_tl}")
     m._cac_duong_dan = lambda c, mt: []; tl.write_text(WRAPPER, encoding="utf-8")
@@ -208,8 +216,33 @@ def t08_don_cay_loi_khong_dat(nguon, td):
     _chot(kq["trang_thai"] == "KHONG_DO_DUOC" and kq["loi_don_cay"] and kq["ma_thoat"] == 125, "t08", str(kq))
 
 
+def t09_kiem_nguon_va_san_truoc_wrapper(nguon, td):
+    """F7 review ma-4: nguồn bẩn, dưới sàn, vắng biến nhà hay binary đổi ⇒ rc 2 và 0 wrapper."""
+    def ban(ten, sua, **bo_env):
+        with tempfile.TemporaryDirectory() as sub:
+            m, agy, _, log, _, env = _tao_san(nguon, sub); nha = Path(env["HOME"])
+            sua(m, agy, nha); env = {k: v for k, v in {**env, **bo_env}.items() if v is not None}
+            kq = _chay(m, env, "ok")
+            _chot(kq["trang_thai"] == "KHONG_DO_DUOC" and kq["ma_thoat"] == 2 and kq["buoc"] == "kiem_nguon" and not log.exists(), "t09", f"{ten}: {kq}")
+            _chot(CANARY not in json.dumps(kq), "t09", f"{ten}: lo gia tri")
+    def ghi(rel, nd):
+        def f(m, agy, nha): (nha / rel).parent.mkdir(parents=True, exist_ok=True); (nha / rel).write_text(nd, encoding="utf-8")
+        return f
+    def doi_binary(m, agy, nha):
+        goc = m._kiem_truoc_thu_agy_api
+        def boc(*a):
+            kq = goc(*a); _viet_agy(agy, "1.6.1"); return kq
+        m._kiem_truoc_thu_agy_api = boc
+    ban("duoi san", lambda m, agy, nha: _viet_agy(agy, "1.1.17"))
+    ban("dotenv nha", ghi(".gemini/.env", f"GEMINI_API_KEY={CANARY}\n"))
+    ban("settings nha", ghi(".gemini/settings.json", json.dumps({"apiKey": CANARY})))
+    ban("vang bien nha", lambda *a: None, HOME=None, USERPROFILE=None)
+    ban("binary doi", doi_binary)
+    ban("thieu router", lambda m, agy, nha: Path(m.__file__).with_name("agy_route.py").unlink())
+
+
 CAC_CA = (t01_thanh_cong, t02_loi_truoc_cli, t03_cli_rc4_va_loi, t04_bien_nhan_gia,
-          t05_loc_khoa_cu, t06_timeout_don_cay, t07_tham_so_va_cli, t08_don_cay_loi_khong_dat)
+          t05_loc_khoa_cu, t06_timeout_don_cay, t07_tham_so_va_cli, t08_don_cay_loi_khong_dat, t09_kiem_nguon_va_san_truoc_wrapper)
 
 DOT_BIEN = (
     ("bo_kiem_ma_luot", 'obj["ma_luot"] != ma_luot', "False", t04_bien_nhan_gia),
@@ -226,7 +259,10 @@ DOT_BIEN = (
     ("bo_kiem_da_chay_cli", 'if not da_chay or type(rc_cli) is not int or rc_cli != rc:', "if rc_cli != rc:", t04_bien_nhan_gia),
     ("bo_kiem_da_chay_buoc", '(rc, tt, da_chay) not in _GEMINI_BUOC_CO_DINH[buoc]',
      '(rc, tt) not in {(a, b) for a, b, _ in _GEMINI_BUOC_CO_DINH[buoc]}', t04_bien_nhan_gia),
-    ("bo_loc_khoa_cu", 'if k.upper() not in _GEMINI_KHOA_CU', "if True", t05_loc_khoa_cu),
+    ("bo_loc_khoa_cu", 'if not _la_khoa_google(k)}\n\n\ndef _duong_agy', "if True}\n\n\ndef _duong_agy", t05_loc_khoa_cu),
+    ("bo_kiem_nguon_san", ("    if loi_kiem is not None: return loi_kiem\n", "    try: kiem_lai()\n"), ("", "    try: pass\n"),
+     t09_kiem_nguon_va_san_truoc_wrapper),
+    ("bo_kiem_lai_binary", "    try: kiem_lai()\n", "    try: pass\n", t09_kiem_nguon_va_san_truoc_wrapper),
     ("nang_nhan_dung_duoc", '"CO_CREDENTIAL", "da liet ke model qua goi Drive"',
      '"DUNG_DUOC", "da liet ke model qua goi Drive"', t01_thanh_cong),
     ("cho_rc0_rong_dat", 'if rc_cli == 0 and co_out:', "if rc_cli == 0:", t03_cli_rc4_va_loi),
@@ -247,8 +283,10 @@ def main() -> int:
         qua += 1
     giet = 0
     for ten, cu, moi, ca in DOT_BIEN:
-        assert NGUON.count(cu) == 1, f"mau dot bien {ten} khop {NGUON.count(cu)} cho"
-        bi = NGUON.replace(cu, moi, 1)
+        bi = NGUON
+        for c, mo in ((cu, moi),) if isinstance(cu, str) else zip(cu, moi):
+            assert NGUON.count(c) == 1, f"mau dot bien {ten} khop {NGUON.count(c)} cho"
+            bi = bi.replace(c, mo, 1)
         try:
             with tempfile.TemporaryDirectory() as td: ca(bi, td)
         except LoiCa:

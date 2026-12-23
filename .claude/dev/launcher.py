@@ -98,7 +98,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 VERSION = "1.6.2"
 
@@ -222,7 +222,7 @@ _CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep http
 
 
 def _ten_lenh_chuan(lenh0) -> str:
-    ten = Path(str(lenh0)).name.casefold()
+    ten = PureWindowsPath(str(lenh0)).name.casefold()   # cắt cả `/` lẫn `\\` trên MỌI nền (#1808 t03 trên POSIX)
     for duoi in HAU_TO_SHIM:
         if ten.endswith(duoi):
             return ten[:-len(duoi)]
@@ -2811,9 +2811,7 @@ _PY_TEN_RE = re.compile(r"py|python(?:\d+(?:\.\d+)*)?", re.ASCII)
 _PY_CO_DOI_SO = frozenset({"-W", "-X", "--check-hash-based-pycs"})
 _PY_CUM_CO_RE = re.compile(r"-[BuEsSIOqbdvPRtx]+", re.ASCII)
 _PY_CO_PY_VER = re.compile(r"-\d+(?:\.\d+)*(?:-(?:32|64))?", re.ASCII)
-_PY_CO_M_RE = re.compile(r"-[BuEsSIOqbdvPRtx]*m(.*)", re.ASCII)
 _AGY_CO_CAM = frozenset({"--settings", "--provider", "--model-provider", "--api-key", "--apikey", "--auth", "--auth-type"})
-_TL_CO_GIA_TRI = frozenset({"--profile", "--prof", "--config", "--conf"})
 _ROUTE_TEN_RE = re.compile(r"agy_route(?!\w)", re.IGNORECASE)
 
 
@@ -2828,22 +2826,17 @@ def _ho_model_agy(model: str) -> str | None:
     return None
 
 
-def _chan_tl_gemini(args: list[str]) -> None:
-    i = 0
-    while i < len(args) and args[i] != "--":
-        x = args[i]
-        if x in _TL_CO_GIA_TRI:
-            i += 2
+def _chan_tl_gemini(ds: list[str]) -> None:
+    """Quét TOÀN argv, không cần nhận ra trình thông dịch/lệnh bọc đứng trước (F5 review ma-4)."""
+    for i, x in enumerate(ds):
+        if x != "agent-creds-exec":
             continue
-        if x == "agent-creds-exec":
-            for y in args[i + 1:]:
-                if y == "--":
-                    break
-                ten = y.split("=", 1)[0]
-                if len(ten) > 2 and "--gemini".startswith(ten):   # subparser nhan viet tat --g/--gem... (P2-2)
-                    raise Chan(MA_THAM_SO, "tu choi chuyen tiep agent-creds-exec --gemini qua launcher run; dung `launcher.py thu-agy-api`")
-            return
-        i += 1
+        for y in ds[i + 1:]:
+            if y == "--":
+                break
+            ten = y.split("=", 1)[0]
+            if len(ten) > 2 and "--gemini".startswith(ten):   # subparser nhan viet tat --g/--gem... (P2-2)
+                raise Chan(MA_THAM_SO, "tu choi chuyen tiep agent-creds-exec --gemini qua launcher run; dung `launcher.py thu-agy-api`")
 
 
 def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str | None = None) -> dict | None:
@@ -2852,8 +2845,7 @@ def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str |
         return None
     ds = [str(x) for x in lenh]
     ten0 = _ten_lenh_chuan(ds[0])
-    if ten0 == "agy":
-        raise Chan(MA_THAM_SO, "tu choi goi agy tran qua launcher run; dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
+    _chan_tl_gemini(ds)
     i = len(ds)   # vi tri script; khong phai Python => khong co script hop le
     if _PY_TEN_RE.fullmatch(ten0):
         i = 1
@@ -2873,15 +2865,6 @@ def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str |
                 continue
             break
     sc = ds[i] if i < len(ds) else ""
-    if ten0 in ("tl", "tl.py"):
-        _chan_tl_gemini(ds[1:])
-    elif m_co := _PY_CO_M_RE.fullmatch(sc):
-        rest = m_co.group(1)
-        mod = (rest if rest else (ds[i + 1] if i + 1 < len(ds) else "")).casefold()
-        if mod == "tl" or mod.endswith(".tl"):
-            _chan_tl_gemini(ds[(i + 1 if rest else i + 2):])
-    elif Path(sc).name.casefold() == "tl.py":
-        _chan_tl_gemini(ds[i + 1:])
     route_that = Path(__file__).resolve().with_name("agy_route.py")
     cwd_goc = os.path.abspath(os.path.expanduser(ws_hint)) if ws_hint else os.getcwd()
 
@@ -2892,7 +2875,10 @@ def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str |
             return False
     # P2-1: quet TOAN BO argv; token nao nhac/resolve toi agy_route ma sai khuon chuan => chan.
     nhac = [k for k, tk in enumerate(ds) if _ROUTE_TEN_RE.search(tk) or _la_route(tk)]
-    if not nhac:
+    if not nhac:   # khong phai khuon chuan => token ten `agy` o BAT KY vi tri nao (timeout/nohup/npx/env... agy) deu chan (F5)
+        if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):
+            raise Chan(MA_THAM_SO, "tu choi goi agy tran (ca qua lenh boc) qua launcher run; "
+                       "dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
         return None
     if nhac[0] < i or not _la_route(sc):
         raise Chan(MA_THAM_SO, "tu choi argv nhac agy_route sai khuon (truc tiep, -m, ngoai kho, co Python la, lenh khac); "
@@ -5156,7 +5142,14 @@ def _bam_env_agy(mt: dict[str, str]) -> str:
     ).hexdigest()
 
 
+def _la_khoa_google(ten: str) -> bool:
+    """Cùng luật `agy_route._la_khoa_cam` (có ca so khớp): mọi tên khoá Gemini/Google và công tắc Vertex."""
+    ku = ten.upper()
+    return ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
+
+
 def _env_agy_sub(mt: dict[str, str]) -> dict[str, str]:
+    """Bộ lọc là `agy_route.dung_env`; luật dự phòng dưới đây CHỈ dùng khi không nạp/gọi được router."""
     route = _nap_agy_route()
     sub = None
     if route is not None:
@@ -5165,9 +5158,8 @@ def _env_agy_sub(mt: dict[str, str]) -> dict[str, str]:
         except Exception:
             sub = None
     if not isinstance(sub, dict):
-        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
-        sub = {k: mt[k] for k in mt if k.upper() not in khoa}
-    return {k: v for k, v in sub.items() if k.upper() != "TL_MASTER_KEY"}
+        sub = {k: mt[k] for k in mt if not (_la_khoa_google(k) or k.upper() in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"))}
+    return {**sub}   # không phải mapping thì NÉM, không đưa env lạ cho tiến trình con
 
 
 def _bang_chung_agy(duong_agy, bam_env):
@@ -5310,7 +5302,6 @@ def _agy_han_muc(route, agy, mt, ks, het_han):
         return _AGY_KHONG_DO
     tep = str(Path(__file__).with_name("agy_route.py"))
     lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy]
-    mt = {k: v for k, v in mt.items() if k.upper() != "TL_MASTER_KEY"}
     rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
     if rc != 0:
         return _AGY_KHONG_DO
@@ -6426,7 +6417,8 @@ def lenh_doctor(a) -> int:
     global _MOI_TRUONG_DA_DOC, _AGY_PHIEN_BAN_DA_DO, _AGY_NGUON_HOME_DA_DO
     _MOI_TRUONG_DA_DOC = moi_truong
     _XAC_THUC_DA_DO.clear()        # lượt mới, bằng chứng mới — không đọc ảnh chụp cũ
-    _XAC_THUC_ENV_BAM.clear()
+    # `_XAC_THUC_ENV_BAM` cố ý KHÔNG xoá ở đây: nó chỉ là khoá so cho bảng trên, xoá thêm sẽ che việc quên xoá bảng
+    # bằng chứng và làm đột biến `doctor_khong_xoa_bang_xac_thuc_luot_truoc` sống (đo 23-12-2026).
     _AGY_PHIEN_BAN_DA_DO = None
     _AGY_NGUON_HOME_DA_DO = None
     he = platform.system()
@@ -6861,8 +6853,6 @@ def lenh_doctor(a) -> int:
 _GEMINI_SETTINGS_CHUAN = '{"modelProvider":"gemini"}'
 _GEMINI_HAN_TOI_DA_GIAY, _GEMINI_HAN_DON_GIAY = 90, 5.0
 _GEMINI_BIEN_NHAN_MAX, _GEMINI_STDERR_MAX = 4096, 8192
-_GEMINI_KHOA_CU = frozenset({'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'TL_GEMINI_API_KEY',
-                             'GOOGLE_GENAI_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY', 'GOOGLE_GENAI_USE_VERTEXAI'})
 _GEMINI_TRANG_THAI_OK = frozenset({"CO_CREDENTIAL", "CHUA_XAC_THUC", "THIEU", "KHONG_DO_DUOC"})
 _GEMINI_BIEN_NHAN_KHOA = frozenset({"version", "ma_luot", "buoc", "trang_thai", "da_chay_cli", "rc_cli", "co_stdout"})
 _GEMINI_BUOC_CO_DINH = {
@@ -6876,7 +6866,8 @@ _GEMINI_BUOC_CO_DINH = {
 
 
 def _env_thu_agy_api(mt: dict[str, str]) -> dict[str, str]:
-    return {k: v for k, v in mt.items() if k.upper() not in _GEMINI_KHOA_CU}
+    # Giữ TL_MASTER_KEY/TL_AGENT_CREDS_FILEID cho wrapper giải mã gói; wrapper tự lọc env của `agy` theo B5.
+    return {k: v for k, v in mt.items() if not _la_khoa_google(k)}
 
 
 def _duong_agy_tuyet_doi(mt: dict[str, str]) -> str | None:
@@ -6964,6 +6955,21 @@ def _xac_minh_bien_nhan_gemini(raw: bytes, ma_luot: str, rc: int, *, tran=False,
                             buoc=buoc, da_chay_cli=da_chay, rc_wrapper=rc, bien_nhan_hop_le=True)
 
 
+def _kiem_truoc_thu_agy_api(mt: dict[str, str], agy_abs: str, het_han: float):
+    """B1 + B6 cho lệnh thử: kiểm nguồn HỢP, sàn phiên bản và băm binary TRƯỚC wrapper. Trả (kiem_lai, None) hoặc (None, kết quả lỗi)."""
+    route = _nap_agy_route()
+    if route is None or not callable(getattr(route, "chuan_bi_kiem_khoa", None)) or not callable(getattr(route, "kiem_lai_bien_nhan", None)):
+        return None, _ket_thu_agy_api("KHONG_DO_DUOC", "khong nap duoc agy_route de kiem nguon", MA_THAM_SO, buoc="kiem_nguon")
+    try:
+        _, _, bn = route.chuan_bi_kiem_khoa(mt, agy_bin=agy_abs, han=max(0.0, het_han - time.monotonic()))
+    except Exception as e:  # noqa: BLE001 — mọi lỗi kiểm nguồn đều đóng, 0 wrapper; LoiCauHinh chỉ nêu tên/đường dẫn, không giá trị
+        if het_han <= time.monotonic():
+            return None, _ket_thu_agy_api("KHONG_DO_DUOC", "het han khi kiem nguon/phien ban agy", MA_QUA_HAN, buoc="kiem_nguon")
+        ly = str(e) if isinstance(e, route.LoiCauHinh) else type(e).__name__
+        return None, _ket_thu_agy_api("KHONG_DO_DUOC", f"kiem nguon/phien ban agy khong dat: {ly}", MA_THAM_SO, buoc="kiem_nguon")
+    return (lambda: route.kiem_lai_bien_nhan(bn, mt)), None
+
+
 def _chay_thu_agy_api(mt: dict[str, str], timeout_giay: float = float(_GEMINI_HAN_TOI_DA_GIAY)) -> dict:
     if not (0 < timeout_giay <= _GEMINI_HAN_TOI_DA_GIAY):
         return _ket_thu_agy_api("KHONG_DO_DUOC", "timeout khong hop le (can 0 < s <= 90)", MA_THAM_SO)
@@ -6972,6 +6978,8 @@ def _chay_thu_agy_api(mt: dict[str, str], timeout_giay: float = float(_GEMINI_HA
     if not tl_py.is_file(): return _ket_thu_agy_api("THIEU", "thieu scripts/tl.py", MA_THIEU_CONG_CU)
     agy_abs = _duong_agy_tuyet_doi(env_con)
     if agy_abs is None: return _ket_thu_agy_api("THIEU", "khong tim thay binary agy tuyet doi hop le", MA_THIEU_CONG_CU)
+    kiem_lai, loi_kiem = _kiem_truoc_thu_agy_api(mt, agy_abs, het_han)
+    if loi_kiem is not None: return loi_kiem
     remaining_ms = min(_GEMINI_HAN_TOI_DA_GIAY * 1000, int((het_han - time.monotonic()) * 1000))
     if remaining_ms < 1: return _ket_thu_agy_api("KHONG_DO_DUOC", "het han truoc khi goi wrapper", MA_QUA_HAN)
     argv = [sys.executable, str(tl_py), "agent-creds-exec", "--gemini", "--",
@@ -6981,6 +6989,9 @@ def _chay_thu_agy_api(mt: dict[str, str], timeout_giay: float = float(_GEMINI_HA
     kw = {"env": env_con, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "shell": False}
     kw["creationflags" if os.name == "nt" else "start_new_session"] = (
         subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else True)
+    try: kiem_lai()
+    except Exception as e:  # noqa: BLE001
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"binary agy hoac env da doi truoc khi goi wrapper ({type(e).__name__})", MA_THAM_SO, buoc="kiem_nguon")
     try: proc = subprocess.Popen(argv, **kw)
     except OSError as e:
         return _ket_thu_agy_api("KHONG_DO_DUOC", f"khong khoi chay duoc wrapper ({type(e).__name__})", MA_PROBE)

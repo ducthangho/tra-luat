@@ -245,6 +245,9 @@ def rlagy_thu_tu(b):
     b.env["TL_AGY_ORDER"] = "api,sub"
     kiem()
     b.tep.write_text('{"thu_tu":"sub"}', encoding="utf-8")
+    kiem()   # biến cũ còn `api` phải lộ ra dù tệp ghi `sub` (A4)
+    b.chot(mong_tu_router() is None, "loi")
+    del b.env["TL_AGY_ORDER"]
     kiem()
     for du_lieu in ("{", json.dumps({"thu_tu": CANARY})):
         b.tep.write_text(du_lieu, encoding="utf-8")
@@ -332,6 +335,18 @@ def rlagy_dung_env_loi(b):
         b.chot(cc["xac_thuc_ok"] is False and kn[SUB]["trang_thai"] == MAT, diem)
         b.chot(kn[ORDER]["trang_thai"] == DUOC, diem)
         b.chot(all(bien == () for _, bien, _ in b.log), diem)
+
+
+def rlagy_khop_bo_loc(b):
+    """F6 review ma-4: luật dự phòng của launcher phải cho đúng tập env như `agy_route.dung_env`."""
+    cam = (*KHOA, "GOOGLE_GENAI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI",
+           "GOOGLE_APPLICATION_CREDENTIALS", "GEMINI_ACCESS_TOKEN", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")
+    giu = {"PATH": "p", "GOOGLE_CLOUD_PROJECT": "du-an", "ANTHROPIC_API_KEY": "khac", "TL_AGY_BIN": "x"}
+    for doi in (str.upper, str.lower):
+        mt = {**giu, **dict.fromkeys(map(doi, cam), CANARY)}
+        b.chot(b.m._nap_agy_route().dung_env(mt, "sub") == giu, "router")
+        with patch.object(b.m, "_nap_agy_route", return_value=None):
+            b.chot(b.m._env_agy_sub(mt) == giu, "khop")
 
 
 def do(b, api, song, tt, goi=(), chu="", han=15):
@@ -687,7 +702,7 @@ def rlagy_treo(b):
             if not da_don(3):
                 raise RuntimeError("CLI gia con song")
 
-CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi)
+CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi, rlagy_khop_bo_loc)
 DOT_BIEN = [
     ('sub = route.dung_env(mt, "sub")', 'sub = mt', rlagy_go, "go"),
     ('f"sub (dang nhap Google) · {mo_ta}"', 'f"api · {mo_ta}"', rlagy_sub, "nhan"),
@@ -700,7 +715,9 @@ DOT_BIEN = [
      'moi_truong = moi_truong_goc', rlagy_doctor, "tach"),
     ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', 'if False:', rlagy_doctor, "dem"),
     ('return None\n\n\ndef _do_agy_thu_tu', 'raise\n\n\ndef _do_agy_thu_tu', rlagy_nap_loi, "nap"),
-    ('if k.upper() not in khoa', 'if k not in khoa', rlagy_nap_loi, "go"),
+    ('    ku = ten.upper()\n', '    ku = ten\n', rlagy_nap_loi, "go"),
+    ('or k.upper() in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"))}', 'or k.upper() in ("TL_MASTER_KEY",))}', rlagy_khop_bo_loc, "khop"),
+    ('return ku == "GOOGLE_GENAI_USE_VERTEXAI" or', 'return', rlagy_khop_bo_loc, "khop"),
     ('"ten": "agy-thu-tu"', '"ten": "antigravity"', rlagy_doctor, "so_muc"),
     ('return (tt, f"sub (dang nhap Google)', 'return (tt, f"gia-1807-khong-duoc-in sub (dang nhap Google)',
      rlagy_doctor, "ro"),
@@ -708,7 +725,7 @@ DOT_BIEN = [
     ('if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:',
      f'{phep_tra}\n    if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:', rlagy_cam_tra, "tra")
     for phep_tra in ("duong_agy in _XAC_THUC_DA_DO", "_XAC_THUC_DA_DO[duong_agy]", "_XAC_THUC_DA_DO.pop(duong_agy, None)")
-] + [(f'"{k}"', '"KHOA_KHAC"', rlagy_nap_loi, "du_phong") for k in KHOA]
+] + [('("GEMINI" in ku or "GOOGLE" in ku)', f'("{t}" in ku)', rlagy_nap_loi, "du_phong") for t in ("GEMINI", "GOOGLE")]
 
 
 DOT_BIEN += [
@@ -733,8 +750,6 @@ DOT_BIEN += [
     ('not tl.is_file() or ', '', rlagy_api, "nhan"),
     (' or not (mt.get("TL_MASTER_KEY") or "").strip()', '', rlagy_api, "nhan"),
     ('(mt.get("TL_MASTER_KEY") or "").strip()', 'mt.get("TL_MASTER_KEY")', rlagy_api, "nhan"),
-    ('return {k: v for k, v in sub.items() if k.upper() != "TL_MASTER_KEY"}', 'return sub', rlagy_khoa_gia, "go"),
-    ('mt = {k: v for k, v in mt.items() if k.upper() != "TL_MASTER_KEY"}', '', rlagy_khoa_gia, "cli"),
     ('if callable(route.dung_env)', 'if callable(route.kiem_sub) and callable(route.dung_env)', rlagy_giao_dien, "cu"),
     ('mo = f"Gemini Models con', 'mo = route.kiem_sub(agy, mt, None)["ly_do"] + f"Gemini Models con', rlagy_kq, "ro"),
     ('if not ks:\n        return ("CO_MAT", "chua do han muc', 'if False:\n        return ("CO_MAT", "chua do han muc', rlagy_han, "nhan"),
@@ -753,11 +768,9 @@ DOT_BIEN += [
     ('    if route is not None:\n        try:\n            sub = route.dung_env(mt, "sub")\n        except Exception:\n            sub = None',
      '    if route is not None:\n        sub = route.dung_env(mt, "sub")',
      rlagy_dung_env_loi, "bat_loi"),
-    ('    if not isinstance(sub, dict):\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
-     '    if route is None:\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+    ('    if not isinstance(sub, dict):\n        sub = {k: mt[k]', '    if route is None:\n        sub = {k: mt[k]',
      rlagy_dung_env_loi, "kieu"),
-    ('    if not isinstance(sub, dict):\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
-     '    if sub is None:\n        khoa = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")',
+    ('    if not isinstance(sub, dict):\n        sub = {k: mt[k]', '    if sub is None:\n        sub = {k: mt[k]',
      rlagy_dung_env_loi, "kieu"),
     ('if k["ten"] not in _AGY_BO_SUNG:', 'if True:', rlagy_ket, "ket"),
     ('if k["ten"] in _AGY_BO_SUNG:\n            continue', 'if False: continue', rlagy_ket, "ket"),
@@ -795,6 +808,8 @@ DOT_BIEN += [
 ]
 
 DOT_BIEN_ROUTE = [
+    ('KHOA_GOI = ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")', 'KHOA_GOI = ()', rlagy_khoa_gia, "go"),
+    ('KHOA_GOI = ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")', 'KHOA_GOI = ("TL_MASTER_KEY",)', rlagy_khop_bo_loc, "router"),
     ('if not kq_nguon["sach"]:\n        return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",\n                "chan_nguon": True, "bien_nhan": bn}',
      'if False:\n        return {}', rlagy_b6_3a_nguon, "userprofile"),
     ('return tuple(kq)', 'return tuple(kq[:1])', rlagy_b6_3a_nguon, "hop_b"),

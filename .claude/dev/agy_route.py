@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,7 @@ BIEN_SAN = "TL_AGY_SUB_SAN"
 BIEN_USAGE_TIMEOUT = "TL_AGY_USAGE_TIMEOUT"
 BIEN_AGY = "TL_AGY_BIN"            # đường dẫn agy (mặc định: shutil.which("agy")); ca test trỏ vào agy giả
 BIEN_TL_CMD = "TL_AGY_ROUTE_TL"    # JSON list lệnh `tl` (mặc định: [python, scripts/tl.py]); ca test trỏ vào tl giả
-KHOA_GO = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY")
+KHOA_GOI = ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")   # khoá gốc và biến trỏ gói Drive: KHÔNG bao giờ vào `agy` (A2)
 NHOM_MAC_DINH = "Gemini Models"
 MODELS_TIMEOUT = 120
 HAN_VERSION = 15
@@ -74,16 +75,25 @@ def doc_tep(env):
 
 
 def thu_tu_hieu_luc(cli, env):
+    """A4: kiểm hợp lệ MỌI nguồn có mặt rồi mới chọn, để cấu hình cũ còn `api` không bị nguồn ưu tiên hơn che."""
+    co = []
     if cli is not None:
-        return doc_thu_tu(cli), "co --thu-tu"
+        co.append((doc_thu_tu(cli), "co --thu-tu"))
     d = doc_tep(env)
     if d is not None and "thu_tu" in d:
         if not isinstance(d["thu_tu"], str):
             raise LoiCauHinh(f"tep {tep_thu_tu(env)}: khoa 'thu_tu' phai la chuoi")
-        return doc_thu_tu(d["thu_tu"]), f"tep {tep_thu_tu(env)}"
+        co.append((_doc_nguon(d["thu_tu"], f"tep {tep_thu_tu(env)}"), f"tep {tep_thu_tu(env)}"))
     if BIEN_THU_TU in env:
-        return doc_thu_tu(env[BIEN_THU_TU]), f"bien {BIEN_THU_TU}"
-    return MAC_DINH, "mac dinh"
+        co.append((_doc_nguon(env[BIEN_THU_TU], f"bien {BIEN_THU_TU}"), f"bien {BIEN_THU_TU}"))
+    return co[0] if co else (MAC_DINH, "mac dinh")
+
+
+def _doc_nguon(gia_tri, nguon):
+    try:
+        return doc_thu_tu(gia_tri)
+    except LoiCauHinh as e:
+        raise LoiCauHinh(f"{nguon}: {e}") from e
 
 
 def doc_san(env):
@@ -134,10 +144,10 @@ def xoa_thu_tu(env):
 
 
 def dung_env(goc, duong="sub"):
-    """Gỡ cả ba biến khoá (không phân biệt hoa thường); chỉ chấp nhận đường `sub`."""
+    """Bộ lọc env DUY NHẤT của đường `sub`: gỡ mọi tên khoá/Vertex mà B6 cấm trong `.env`, cùng khoá gốc và biến trỏ gói."""
     if duong != "sub":
         raise LoiCauHinh(f"duong agy khong hop le: {duong!r} (chi nhan sub)")
-    return {k: v for k, v in goc.items() if k.upper() not in KHOA_GO}   # Windows: tên biến không phân biệt hoa thường
+    return {k: v for k, v in goc.items() if not (_la_khoa_cam(k) or k.upper() in KHOA_GOI)}   # không phân biệt hoa thường
 
 
 def _giet_cay(proc):
@@ -195,6 +205,9 @@ def _nap_helper_b1():
     return ver, doc_pb, dat
 
 
+_DOTENV_RE = re.compile(r"""\s*(?:export\s+)?["']?([\w.-]+)["']?\s*[=:]""")
+
+
 def _norm_case(p): return os.path.normcase(os.path.abspath(str(p)))
 
 
@@ -213,7 +226,7 @@ def tap_thu_muc_nha(mt):
 
 def _la_khoa_cam(ten):
     ku = ten.upper()
-    return ku in KHOA_GO or ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("API_KEY", "APIKEY", "KEY", "TOKEN", "CREDENTIALS")))
+    return ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
 
 
 def _la_cha_hoac_bang(cha, con):
@@ -227,13 +240,11 @@ def _quet_tep(p, nguon, loai):
     except (FileNotFoundError, NotADirectoryError): return ghi("vang")
     except OSError as e: ghi("chan"); return f"khong doc duoc {loai} {p} ({type(e).__name__})"
     try:
-        nd = p.read_text(encoding="utf-8")
+        nd = p.read_text(encoding="utf-8-sig")
         if loai == "dotenv":
-            for dong in nd.splitlines():
-                if not (s := dong.strip()) or s.startswith("#") or "=" not in s: continue
-                k = s.split("=", 1)[0].strip()
-                k = (k[7:].strip() if k.startswith("export ") else k).strip("\"' ")
-                if k and _la_khoa_cam(k): ghi("chan"); return f"nguon khoa dotenv ({k}) tai {p}"
+            for dong in nd.splitlines():   # hai dạng gán của dotenv: `KHOA=…` và `KHOA: …`
+                if not (m := _DOTENV_RE.match(dong)): continue
+                if _la_khoa_cam(k := m.group(1)): ghi("chan"); return f"nguon khoa dotenv ({k}) tai {p}"
         else:
             obj = json.loads(nd)
             if type(obj) is not dict: ghi("chan"); return f"settings khong phai JSON object tai {p}"
@@ -277,7 +288,8 @@ def kiem_nguon_sub(mt, cwd=None):
         cur = cwd_thuc
         while _norm_case(cur) not in enclosing and cur.parent != cur: dirs_env.append(cur := cur.parent)
     for d in dirs_env:
-        if (ly := _chon(d / ".env", "dotenv")) or (ly := _chon(d / ".gemini" / "settings.json", "settings")): return _chan(ly)
+        for tep, loai in ((d / ".env", "dotenv"), (d / ".gemini" / ".env", "dotenv"), (d / ".gemini" / "settings.json", "settings")):
+            if (ly := _chon(tep, loai)): return _chan(ly)
     return {"sach": True, "ly_do": "sach", "thu_muc_nha": ds_nha, "nguon": nguon, "cwd": str(cwd_thuc)}
 
 
@@ -330,6 +342,7 @@ def _kiem_doi_so_exec(doi_so):
             elif ten in _CO_GIA_TRI:
                 if ten in da_gap and ten != "--add-dir": raise LoiCauHinh(f"co lap: {ten}")
                 if "=" not in x and i + 1 >= len(doi_so): raise LoiCauHinh(f"co thieu gia tri: {ten}")
+                if (x.split("=", 1)[1] if "=" in x else doi_so[i + 1]).startswith("-"): raise LoiCauHinh(f"gia tri cua {ten} khong duoc bat dau bang '-'")
                 da_gap.add(ten); i += 1 if "=" in x else 2
             else: raise LoiCauHinh(f"co agy khong ho tro: {ten}")
         else:
@@ -338,8 +351,10 @@ def _kiem_doi_so_exec(doi_so):
 
 
 def _doc_usage_timeout(env_cha):
-    try: return float(env_cha.get(BIEN_USAGE_TIMEOUT) or 30)
+    try: tran = float(env_cha.get(BIEN_USAGE_TIMEOUT) or 30)
     except ValueError as e: raise LoiCauHinh(f"{BIEN_USAGE_TIMEOUT} khong phai so") from e
+    if not 0 < tran < float("inf"): raise LoiCauHinh(f"{BIEN_USAGE_TIMEOUT} phai la so duong huu han")   # cùng luật doctor
+    return tran
 
 
 def kiem_lai_bien_nhan(bn, env_cha):
@@ -347,7 +362,7 @@ def kiem_lai_bien_nhan(bn, env_cha):
         raise LoiCauHinh("binary agy hoac env da doi giua luc do va luc chay")
 
 
-def _chuan_bi_san_b1_b6(agy, env_cha, cwd=None):
+def _chuan_bi_san_b1_b6(agy, env_cha, cwd=None, han=None):
     """Thứ tự (1)–(3) cho exec và kiem-khoa-agy: helper B1, binary sha256, kiểm nguồn HỢP, `--version`."""
     _, doc_pb, dat = _nap_helper_b1()
     cwd_thuc = os.path.abspath(cwd if cwd is not None else os.getcwd())
@@ -356,17 +371,18 @@ def _chuan_bi_san_b1_b6(agy, env_cha, cwd=None):
     kq_nguon = kiem_nguon_sub(env_cha, cwd=cwd_thuc)
     bn = _tao_bien_nhan(agy_abs, sha_bin, None, env, cwd_thuc, kq_nguon)
     if not kq_nguon["sach"]: raise LoiCauHinh(kq_nguon["ly_do"])
-    rc_v, ra_v = _chay_tai([agy_abs, "--version"], env, HAN_VERSION, cwd_thuc)
+    rc_v, ra_v = _chay_tai([agy_abs, "--version"], env, HAN_VERSION if han is None else min(HAN_VERSION, han), cwd_thuc)
     pb = doc_pb(ra_v) if rc_v == 0 else None
     if rc_v != 0 or pb is None or not dat(pb): raise LoiCauHinh(f"agy --version khong dat san B1 (rc={rc_v})")
     bn["version"] = ".".join(str(n) for n in pb)
     return agy_abs, env, bn
 
 
-def chuan_bi_kiem_khoa(env_cha, agy_bin=None, cwd=None):
+def chuan_bi_kiem_khoa(env_cha, agy_bin=None, cwd=None, han=None):
+    """Bước (1)–(3) cho lệnh thử `launcher.py thu-agy-api`; `han` là số giây còn lại của lượt thử."""
     agy = agy_bin or shutil.which("agy")
     if not agy: raise LoiCauHinh("khong tim thay agy trong PATH")
-    return _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd)
+    return _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd, han=han)
 
 
 def _model_trong_doi_so(doi_so):

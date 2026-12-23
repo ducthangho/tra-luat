@@ -1323,6 +1323,7 @@ function httpRequestOnce(
     let connectTimer = null;
     let reusedPooledSocket = false;
     let gotResponse = false;
+    const respHeaders = {};
 
     const clearTimers = () => {
       if (totalTimer) {
@@ -1345,6 +1346,7 @@ function httpRequestOnce(
           dkmtStage: stage,
           dkmtReusedSocket: reusedPooledSocket,
           dkmtGotResponse: gotResponse,
+          dkmtHeaders: respHeaders,
         })
       );
     };
@@ -1370,7 +1372,6 @@ function httpRequestOnce(
           clearTimeout(connectTimer);
           connectTimer = null;
         }
-        const respHeaders = {};
         for (const [k, v] of Object.entries(res.headers || {})) {
           respHeaders[k.toLowerCase()] = Array.isArray(v) ? v.join(', ') : String(v || '');
         }
@@ -1614,7 +1615,14 @@ async function httpRequest(
   }
 }
 
-function parseRpcResponseBody(text, contentType, expectedRpcId = 1) {
+/** JSON object of a response body, or the matching JSON-RPC message of an event stream, or null. */
+function parseBodyObject(text, contentType, expectedRpcId = 1) {
+  try {
+    const obj = JSON.parse(text);
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : null;
+  } catch {
+    // Not one JSON document: maybe an event stream.
+  }
   const mediaType = String(contentType || '').split(';')[0].trim().toLowerCase();
   if (mediaType === 'text/event-stream') {
     let dataLines = [];
@@ -1648,29 +1656,13 @@ function parseRpcResponseBody(text, contentType, expectedRpcId = 1) {
         dataLines.push(val);
       }
     }
-    const found = flush();
-    if (found) return found;
-    throw new Error('Empty or invalid SSE payload');
+    return flush();
   }
-
-  const obj = JSON.parse(text);
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    throw new Error('Invalid RPC payload');
-  }
-  return obj;
+  return null;
 }
 
-function parseExecutedFalseBody(bodyText) {
-  if (!bodyText) return { executedFalse: false, message: '' };
-  let obj;
-  try {
-    obj = JSON.parse(bodyText);
-  } catch {
-    return { executedFalse: false, message: '' };
-  }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    return { executedFalse: false, message: '' };
-  }
+function parseExecutedFalse(obj) {
+  if (!obj) return { executedFalse: false, message: '' };
   const errObj = obj.error && typeof obj.error === 'object' ? obj.error : null;
   const errData = errObj && errObj.data && typeof errObj.data === 'object' ? errObj.data : null;
   const message = errObj && errObj.message ? String(errObj.message) : typeof obj.error === 'string' ? obj.error : '';
@@ -1691,35 +1683,40 @@ function buildHeaders(tunnel, expectedPc) {
   return headers;
 }
 
-function detectActualPc(respHeaders, rpcObj) {
-  if (respHeaders && respHeaders['x-dkmt-actual-computer']) {
-    return String(respHeaders['x-dkmt-actual-computer']).trim();
-  }
-  if (rpcObj && typeof rpcObj === 'object') {
-    if (rpcObj.result && rpcObj.result._dkmt && rpcObj.result._dkmt.pc) {
-      return String(rpcObj.result._dkmt.pc).trim();
-    }
-    if (rpcObj.error && rpcObj.error.data && rpcObj.error.data.actualPc) {
-      return String(rpcObj.error.data.actualPc).trim();
-    }
-  }
-  return '';
-}
+/** Another computer answered: stop, nothing more is sent anywhere. */
+class WrongPcError extends Error {}
 
-function isWrongPcResponse(expectedPc, respHeaders, rpcObj) {
-  const actualPc = detectActualPc(respHeaders, rpcObj);
-  if (actualPc && expectedPc && !namesMatch(actualPc, expectedPc)) {
-    return { wrong: true, message: `Wrong PC: expected ${expectedPc}, actual ${actualPc}` };
-  }
-  if (rpcObj && typeof rpcObj === 'object' && rpcObj.error && typeof rpcObj.error === 'object') {
-    if (rpcObj.error.code === -32003) {
-      return { wrong: true, message: String(rpcObj.error.message || 'Wrong PC') };
+/**
+ * `httpRequest` to a computer, with `body` parsed to an object or null, plus the name it gave as `pc`.
+ * The only place that checks who answered: it looks at every status and body, and at the headers of
+ * an answer whose body never arrived.
+ */
+async function askHost(device, method, url, headers, ...rest) {
+  const check = (respHeaders, body) => {
+    const top = body || {};
+    const err = top.error || {};
+    const places = [top, err, err.data || {}, (top.result && top.result._dkmt) || {}];
+    const names = String(respHeaders['x-dkmt-actual-computer'] || '')
+      .split(',')
+      .concat(...places.map((p) => [p.pc, p.actualPc]))
+      .filter((n) => typeof n === 'string' && n.trim())
+      .map((n) => n.trim());
+    const other = names.find((n) => !namesMatch(n, device.name));
+    if (other) throw new WrongPcError(`Wrong PC: expected ${device.name}, actual ${other}`);
+    if (places.some((p) => ['-32003', 'WRONG_PC'].includes(String(p.code).toUpperCase()))) {
+      throw new WrongPcError(String(err.message || 'Wrong PC'));
     }
-    if (rpcObj.error.data && String(rpcObj.error.data.code || '').toUpperCase() === 'WRONG_PC') {
-      return { wrong: true, message: String(rpcObj.error.message || 'Wrong PC') };
-    }
+    return names[0] || '';
+  };
+  let res;
+  try {
+    res = await httpRequest(method, url, headers, ...rest);
+  } catch (err) {
+    check((err && err.dkmtHeaders) || {}, null);
+    throw err;
   }
-  return { wrong: false, message: '' };
+  const body = parseBodyObject(res.body, res.headers['content-type'] || '', 1);
+  return { ...res, body, pc: check(res.headers, body) };
 }
 
 const REFRESHED_TOKENS_BY_ALIAS = new Map();
@@ -2179,7 +2176,7 @@ async function handleListDevices(devices, tunnels) {
         if (!isDirect(tun) && jwtIsExpiring(tun.token)) {
           await tryAutoRefreshTunnelToken(tun);
         }
-        const health = () => httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
+        const health = () => askHost(d, 'GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
         let res = await health();
         if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
           if (await tryAutoRefreshTunnelToken(tun)) {
@@ -2189,22 +2186,17 @@ async function handleListDevices(devices, tunnels) {
         if (res.status >= 300 && res.status < 400) {
           statusText = `Offline (Redirect HTTP ${res.status} blocked)`;
         } else if (res.status === 200) {
-          const data = JSON.parse(res.body);
-          const actualPc = String((data && data.pc) || res.headers['x-dkmt-actual-computer'] || '').trim();
-          if (actualPc && !namesMatch(actualPc, d.name)) {
-            statusText = 'Misconfigured (Wrong PC)';
-          } else if (data && data.ok && actualPc && data.mcpReady) {
-            statusText = `Online (${transportLabel(tun)})`;
-          } else if (data && data.ok && actualPc && !data.mcpReady) {
-            statusText = 'Degraded (MCP not ready)';
-          } else {
+          if (!res.body || res.body.ok !== true || !res.pc) {
             statusText = 'Offline';
+          } else {
+            statusText = res.body.mcpReady === true ? `Online (${transportLabel(tun)})` : 'Degraded (MCP not ready)';
           }
         } else {
           statusText = `Offline (HTTP ${res.status}, fallback to Remote Desktop Commander)`;
         }
-      } catch {
-        statusText = 'Offline (fallback to Remote Desktop Commander)';
+      } catch (err) {
+        statusText =
+          err instanceof WrongPcError ? 'Misconfigured (Wrong PC)' : 'Offline (fallback to Remote Desktop Commander)';
       }
     }
     return `${i + 1}. ${d.alias} (${d.name})\n   Status: ${statusText}`;
@@ -2364,7 +2356,8 @@ async function handleRequest(msg) {
       if (!isDirect(tunnel) && jwtIsExpiring(tunnel.token)) {
         await tryAutoRefreshTunnelToken(tunnel, secrets);
       }
-      let res = await httpRequest(
+      let res = await askHost(
+        device,
         'POST',
         mcpUrl,
         {
@@ -2380,7 +2373,8 @@ async function handleRequest(msg) {
       );
       if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
         if (await tryAutoRefreshTunnelToken(tunnel, secrets)) {
-          res = await httpRequest(
+          res = await askHost(
+            device,
             'POST',
             mcpUrl,
             {
@@ -2415,7 +2409,7 @@ async function handleRequest(msg) {
       }
 
       if (res.status < 200 || res.status >= 300) {
-        const execInfo = parseExecutedFalseBody(res.body);
+        const execInfo = parseExecutedFalse(res.body);
         if (CLIENT_REQ_HTTP_STATUSES.has(res.status) && execInfo.executedFalse) {
           const detail = execInfo.message ? `: ${sanitizeText(execInfo.message, secrets)}` : '';
           sendResponse({
@@ -2467,10 +2461,8 @@ async function handleRequest(msg) {
         return;
       }
 
-      let rpc;
-      try {
-        rpc = parseRpcResponseBody(res.body, res.headers['content-type'] || '', 1);
-      } catch {
+      const rpc = res.body;
+      if (!rpc) {
         if (!canAutoFallback(toolName, 'post_send')) {
           sendResponse({
             jsonrpc: '2.0',
@@ -2498,20 +2490,6 @@ async function handleRequest(msg) {
                 text: `FALLBACK_REQUIRED: invalid response from ${transportLabel(tunnel)} for ${device.alias} (${device.name}). Retry via Remote Desktop Commander MCP.`,
               },
             ],
-          },
-        });
-        return;
-      }
-
-      const wrongCheck = isWrongPcResponse(device.name, res.headers, rpc);
-      if (wrongCheck.wrong) {
-        sendResponse({
-          jsonrpc: '2.0',
-          id,
-          error: {
-            code: -32003,
-            message: sanitizeText(wrongCheck.message, secrets),
-            data: { code: 'WRONG_PC', executed: false },
           },
         });
         return;
@@ -2606,6 +2584,18 @@ async function handleRequest(msg) {
         },
       });
     } catch (err) {
+      if (err instanceof WrongPcError) {
+        sendResponse({
+          jsonrpc: '2.0',
+          id,
+          error: {
+            code: -32003,
+            message: sanitizeText(err.message, secrets),
+            data: { code: 'WRONG_PC', executed: false },
+          },
+        });
+        return;
+      }
       const stage = (err && err.dkmtStage) || 'post_send';
       const safeErr = sanitizeText(err ? err.message : 'unreachable', secrets);
       if (!canAutoFallback(toolName, stage)) {

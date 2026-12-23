@@ -6,7 +6,7 @@ use crate::basics::{is_loopback_host, parse_basic_url, EnvCtx, IdentityError};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use std::collections::HashMap;
-use std::io;
+use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream, ToSocketAddrs, UdpSocket};
 use std::sync::{mpsc, Mutex, OnceLock};
 use std::thread;
@@ -456,6 +456,66 @@ pub fn connect_tcp(
         }
         _ => Err("devtunnel_timeout".to_string()),
     }
+}
+
+/// Lower-case computer name the bridge on this loopback port puts on every reply, its refusal of
+/// a request without the secret included. Ask this before sending the secret: a dead host leaves
+/// its state file behind, and something else may own the port by now.
+///
+/// Same rules as `_port_owner` in dc-router.py: a well-formed HTTP answer that carries one name,
+/// complete within `limit` however slowly it trickles in.
+pub fn port_owner(port: u16, limit: Duration) -> Option<String> {
+    const CONNECT: Duration = Duration::from_millis(250);
+    const MAX_HEAD: usize = 16 * 1024;
+    let deadline = Instant::now() + limit;
+    let mut stream = TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), CONNECT).ok()?;
+    stream.set_write_timeout(Some(CONNECT)).ok()?;
+    let ask = format!(
+        "GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n",
+        port
+    );
+    stream.write_all(ask.as_bytes()).ok()?;
+
+    let mut head = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let end = loop {
+        if let Some(end) = head.windows(4).position(|w| w == b"\r\n\r\n") {
+            break end;
+        }
+        let left = deadline.checked_duration_since(Instant::now()).filter(|d| !d.is_zero())?;
+        stream.set_read_timeout(Some(left)).ok()?;
+        let n = stream.read(&mut chunk).ok()?;
+        if n == 0 || head.len() > MAX_HEAD {
+            return None;
+        }
+        head.extend_from_slice(&chunk[..n]);
+    };
+    owner_in_head(&String::from_utf8_lossy(&head[..end]))
+}
+
+fn owner_in_head(head: &str) -> Option<String> {
+    let mut lines = head.split("\r\n");
+    let status = lines.next()?.strip_prefix("HTTP/1.")?.as_bytes();
+    let is_http = matches!(status, [b'0' | b'1', b' ', b'2'..=b'5', b'0'..=b'9', b'0'..=b'9', rest @ ..]
+        if rest.first().map_or(true, |b| *b == b' '));
+    if !is_http {
+        return None;
+    }
+    let mut owner: Option<String> = None;
+    for line in lines {
+        let (key, value) = line.split_once(':')?;
+        if key.is_empty() || key != key.trim() {
+            return None;
+        }
+        if key.eq_ignore_ascii_case("x-dkmt-actual-computer") {
+            for name in value.split(',').map(|v| v.trim().to_lowercase()) {
+                if owner.get_or_insert_with(|| name.clone()) != &name {
+                    return None;
+                }
+            }
+        }
+    }
+    owner.filter(|name| !name.is_empty())
 }
 
 #[cfg(test)]

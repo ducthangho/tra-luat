@@ -108,8 +108,10 @@ Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. 
 
 Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio`) và `dc-router.py` nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. `call --json` ghi `transport: "loopback"`, `list_devices --json` ghi `preferred_transport: "loopback"`; `mcp-stdio` trả nguyên kết quả của host nên không có trường này.
 
-- Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đó tự xưng đúng tên máy này khi được hỏi `/health` không kèm khóa. Khóa và tham số chỉ được gửi sau bước hỏi này, vì tệp trạng thái của host đã tắt vẫn còn đó và cổng có thể đã thuộc về chương trình khác. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
-- Chỉ gửi lại qua kênh đã cấu hình khi host chắc chắn chưa chạy lệnh. Mất phản hồi của lệnh có tác dụng phụ vẫn trả mã `4`.
+- Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đó tự xưng đúng tên máy này. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
+- Bộ định tuyến hỏi tên cổng bằng `GET /health` không kèm khóa, rồi mới gửi khóa và tham số, vì tệp trạng thái của host đã tắt vẫn còn đó và cổng có thể đã thuộc về chương trình khác. Chỉ chấp nhận câu trả lời HTTP đúng dạng, mang đúng một tên trong header `X-DKMT-Actual-Computer`, và phần header đến đủ trong 0,75 giây tính cả lúc kết nối. Mã HTTP nào cũng được, vì host từ chối yêu cầu thiếu khóa vẫn xưng tên.
+- `call` chỉ gửi lại qua kênh đã cấu hình khi host chắc chắn chưa chạy lệnh. Mất phản hồi của lệnh có tác dụng phụ vẫn trả mã `4`. `list_devices` hỏi tiếp kênh đã cấu hình khi host cục bộ chưa sẵn sàng.
+- Sau bước hỏi tên, câu trả lời mang tên máy khác thì dừng như ở mọi kênh: `call` trả mã `3`, `list_devices` báo `blocked-wrong-pc`, `mcp-stdio` trả lỗi `-32003`. Không gửi lại qua relay.
 - `--force-transport devtunnel` và `benchmark` luôn đo kênh đã cấu hình. `DKMT_DISABLE_LOOPBACK=1` tắt đường tắt. `dc-mcp-server.mjs` chưa có đường tắt này.
 - Đo ngày 23-12-2026 bằng PowerShell trên từng máy, 5 lượt sau lượt đầu, cùng một lời gọi `get_file_info`: ASUS 51–138 ms so với 233–786 ms qua relay; Desktop 4–19 ms so với 113–523 ms. Đó là thời gian HTTP tới host, chưa gồm khởi động bộ định tuyến.
 
@@ -130,7 +132,7 @@ Mã nguồn Rust chuẩn đa nền tảng (**Windows SChannel** + **Linux/Ubuntu
 bash ./scripts/build-rust.sh            # biên dịch cả dkmt-hostd; thêm --install-rust nếu chưa có cargo
 ```
 
-`dkmt` chỉ dùng bản Rust khớp với mã nguồn hiện có. Khi chưa có, `list_devices`, `call` và `benchmark` chạy bằng `dc-router.py`, còn một tiến trình nền biên dịch bản Rust (nhật ký ở `~/.dkmt/bin/build.log`). Biên dịch lỗi thì không thử lại cho cùng mã nguồn; chạy `dkmt prepare` để thử lại. Trình biên dịch không nhận khóa nào của phiên.
+`dkmt` chỉ dùng bản Rust khớp với mã nguồn hiện có. Khi chưa có, `list_devices`, `call` và `benchmark` chạy bằng `dc-router.py`, còn một tiến trình nền biên dịch bản Rust (nhật ký ở `~/.dkmt/bin/build.log`). `--help` và `--version` không bao giờ biên dịch; các lệnh còn lại (`doctor`, `ui`, `daemon`, `mcp-stdio`) chờ biên dịch xong. Biên dịch lỗi thì không tự thử lại ở nền cho cùng mã nguồn; chạy `dkmt prepare` để thử lại. Nếu mã nguồn đổi trong lúc biên dịch, `dkmt` báo như vậy và chỉ cần chạy lại lệnh. Trình biên dịch không nhận khóa nào của phiên.
 
 Không dùng đích `x86_64-unknown-linux-musl`: bộ định tuyến nạp `libssl.so.3` của hệ thống lúc chạy, việc mà bản liên kết tĩnh musl không làm được.
 
@@ -173,7 +175,7 @@ python .\scripts\dc-router.py benchmark --device ASUS --iterations 5
 
 `ui` chỉ nghe trên `127.0.0.1` với cổng ngẫu nhiên, mở bằng mã dùng một lần trong 60 giây, không dùng cookie và không có API chạy lệnh. Token và secret đã lưu không bao giờ hiện lại. Riêng nút xuất mục ghép đôi của chính máy này có hỏi xác nhận. Tiến trình tự tắt khi đóng tab, sau 5 phút không thao tác (`ui.idleTimeoutSec`) hoặc khi không có phiên nào mở trong 90 giây. Trên Linux không có màn hình, `ui` từ chối chạy, hãy dùng `doctor`.
 
-- **Mã thoát (`dkmt-router` và `dc-router.py`):** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
+- **Mã thoát (`dkmt-router` và `dc-router.py`):** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (câu trả lời mang tên máy khác, dù mã HTTP là gì: dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
 
 Nếu muốn đăng ký thành máy chủ MCP stdio cục bộ để đạt độ trễ thấp nhất (~125–180 ms nhờ HTTP/HTTPS & Proxy Keep-Alive connection pooling và giữ đủ lược đồ 25 công cụ tương đồng Desktop Commander), trỏ cấu hình MCP tới `node <đường dẫn skill>/scripts/dc-mcp-server.mjs`.
 

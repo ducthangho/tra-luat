@@ -5,8 +5,8 @@ use crate::config::*;
 use crate::daemon::daemon_cooldown;
 use crate::gzip::accepts_gzip;
 use crate::http_pool::{HttpPool, MAX_RESPONSE_BYTES};
-use crate::netroute::{cooldown_remaining, read_system_proxy, Route};
-use crate::router::{health_pc, parallel_map, request_health, round1, secs, ExecOutput};
+use crate::netroute::{cooldown_remaining, port_owner, read_system_proxy, Route};
+use crate::router::{parallel_map, request_health, round1, secs, Answer, ExecOutput};
 use serde_json::{json, Map, Value};
 use std::fs;
 use std::path::Path;
@@ -355,14 +355,16 @@ pub fn local_host(env: &EnvCtx) -> (Value, &'static str, String) {
 
 /// Health of a bridge on loopback, or `Null`.
 fn probe_loopback(port: u16, secret: &str) -> Value {
-    if port == 0 || assert_header_safe_ascii(secret, "secret").is_err() {
+    let timeout = Duration::from_secs(2);
+    if assert_header_safe_ascii(secret, "secret").is_err()
+        || !port_owner(port, timeout).is_some_and(|pc| computer_names_match(&pc, &local_hostname()))
+    {
         return Value::Null;
     }
     let env = EnvCtx::default();
     let app = AppConfig::default();
     let url = format!("http://127.0.0.1:{}/health", port);
     let headers = [("X-DKMT-Secret".to_string(), secret.to_string())];
-    let timeout = Duration::from_secs(2);
     let res = HttpPool::new().request(
         &crate::http_pool::HttpReq {
             method: "GET",
@@ -419,7 +421,7 @@ pub fn check_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
 
     let mut secrets = cfg.secrets.clone();
     let before = tunnel.token.clone();
-    let (res, latency) = request_health(pool, cfg, &mut tunnel, &mut secrets, timeout);
+    let health = request_health(pool, cfg, device, &mut tunnel, &mut secrets, timeout);
     let token = if tunnel.direct {
         check("skip", "chế độ direct không dùng connect token".to_string())
     } else {
@@ -442,9 +444,14 @@ pub fn check_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
 
     let mut identity = check("skip", "chưa kết nối được".to_string());
     let mut gzip = identity.clone();
-    let connectivity = match &res {
-        Err(e) => check("fail", sanitize_text(&e.reason, &secrets)),
-        Ok(r) => {
+    let connectivity = match health {
+        Err(wrong) => {
+            out["latency_ms"] = json!(wrong.elapsed_ms);
+            identity = check("fail", sanitize_text(&wrong.msg, &secrets));
+            check("ok", format!("{} ms", wrong.elapsed_ms))
+        }
+        Ok((Err(e), _)) => check("fail", sanitize_text(&e.reason, &secrets)),
+        Ok((Ok(Answer { resp: r, body, pc }), latency)) => {
             let t = r.timings.unwrap_or_default();
             out["latency_ms"] = json!(latency);
             out["connect"] = json!({
@@ -454,14 +461,9 @@ pub fn check_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
                 "proxy_ms": round1(t.proxy_ms),
                 "tls_ms": round1(t.tls_ms),
             });
-            let pay: Value = serde_json::from_slice(&r.body).unwrap_or(Value::Null);
-            let actual = health_pc(&pay, &r.headers);
-            if r.status == 200 && !actual.is_empty() {
-                identity = if computer_names_match(&actual, &device.name) {
-                    check("ok", format!("đúng máy {}", actual))
-                } else {
-                    check("fail", format!("Wrong PC: expected {}, actual {}", device.name, actual))
-                };
+            let pay = body.unwrap_or(Value::Null);
+            if r.status == 200 && !pc.is_empty() {
+                identity = check("ok", format!("đúng máy {}", pc));
                 let yes = accepts_gzip(r.headers.get("accept-encoding").map(|s| s.as_str()));
                 out["gzip"] = json!(yes);
                 gzip = if yes {
@@ -474,7 +476,7 @@ pub fn check_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
             out["mcp_ready"] = json!(ready);
             out["dc_version"] = pay.get("dcVersion").cloned().unwrap_or(Value::Null);
             out["host_engine"] = pay.get("engine").cloned().unwrap_or(Value::Null);
-            if r.status != 200 || actual.is_empty() {
+            if r.status != 200 || pc.is_empty() {
                 check("fail", format!("HTTP {}", r.status))
             } else if !ready {
                 check("warn", format!("{} ms, Desktop Commander chưa sẵn sàng", latency))

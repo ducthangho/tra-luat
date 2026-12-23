@@ -95,18 +95,13 @@ pub fn effective_timeout(timeout_sec: f64, args: Option<&Value>) -> f64 {
     }
 }
 
-pub fn parse_executed_false(raw: &[u8]) -> (bool, String) {
-    let Ok(Value::Object(obj)) = serde_json::from_slice::<Value>(raw) else {
-        return (false, String::new());
-    };
-    let is_false = |v: Option<&Value>| v == Some(&Value::Bool(false));
-    let err = obj.get("error");
-    let nested = err.and_then(|e| e.get("data")).and_then(|d| d.get("executed"));
-    if !is_false(obj.get("executed")) && !is_false(nested) {
+pub fn parse_executed_false(body: Option<&Value>) -> (bool, String) {
+    let is_false = |path: &str| body.and_then(|b| b.pointer(path)) == Some(&Value::Bool(false));
+    if !is_false("/executed") && !is_false("/error/data/executed") {
         return (false, String::new());
     }
-    let msg = err
-        .and_then(|e| e.get("message").or(Some(e)))
+    let msg = body
+        .and_then(|b| b.pointer("/error/message").or(b.get("error")))
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .trim()
@@ -114,19 +109,16 @@ pub fn parse_executed_false(raw: &[u8]) -> (bool, String) {
     (true, msg)
 }
 
-pub fn parse_rpc_response_body(
-    raw: &[u8],
-    content_type: &str,
-    expected_id: &Value,
-) -> Result<Value, ()> {
+/// JSON object of a response body, or the matching JSON-RPC message of an event stream.
+fn parse_body_object(raw: &[u8], content_type: &str, expected_id: &Value) -> Option<Value> {
+    if let Ok(v) = serde_json::from_slice::<Value>(raw) {
+        return Some(v).filter(|v| v.is_object());
+    }
     let media = content_type.split(';').next().unwrap_or("").trim();
     if !media.eq_ignore_ascii_case("text/event-stream") {
-        return serde_json::from_slice::<Value>(raw)
-            .ok()
-            .filter(|v| v.is_object())
-            .ok_or(());
+        return None;
     }
-    let text = std::str::from_utf8(raw).map_err(|_| ())?;
+    let text = std::str::from_utf8(raw).ok()?;
     let mut data: Vec<&str> = Vec::new();
     for line in text.split('\n').chain(std::iter::once("")) {
         let line = line.strip_suffix('\r').unwrap_or(line);
@@ -135,53 +127,111 @@ pub fn parse_rpc_response_body(
         } else if line.is_empty() {
             let joined = std::mem::take(&mut data).join("\n");
             match serde_json::from_str::<Value>(joined.trim()) {
-                Ok(v) if matches_rpc_response(&v, expected_id) => return Ok(v),
+                Ok(v) if matches_rpc_response(&v, expected_id) => return Some(v),
                 _ => {}
             }
         }
     }
-    Err(())
+    None
 }
 
-pub fn detect_actual_pc(headers: &HashMap<String, String>, rpc: Option<&Value>) -> String {
-    let from_body = || {
-        let rpc = rpc?;
-        rpc.pointer("/result/_dkmt/pc")
-            .or_else(|| rpc.pointer("/error/data/actualPc"))?
-            .as_str()
+/// Another computer answered: exit 3, and nothing more is sent anywhere.
+#[derive(Debug)]
+pub struct WrongPc {
+    pub msg: String,
+    pub actual: String,
+    pub elapsed_ms: f64,
+}
+
+/// An answer from the expected computer, or from one that did not say its name.
+pub struct Answer {
+    pub resp: HttpResponse,
+    /// JSON object in the body, if there is one.
+    pub body: Option<Value>,
+    /// Computer name the answer carries, or empty.
+    pub pc: String,
+}
+
+/// `HttpPool::request` to a computer. The only place that checks who answered: it looks at every
+/// status and body, and at the headers of an answer whose body never arrived. `WrongPc` is the
+/// outer error, so no caller can reach the answer without dealing with it.
+fn ask(
+    pool: &HttpPool,
+    req: &HttpReq,
+    net: &NetCtx,
+    expected_pc: &str,
+) -> Result<Result<Answer, HttpError>, WrongPc> {
+    let t0 = Instant::now();
+    let check = |headers: &HashMap<String, String>, body: Option<&Value>| {
+        check_identity(expected_pc, headers, body).map_err(|(msg, actual)| WrongPc {
+            msg,
+            actual,
+            elapsed_ms: ms_since(t0),
+        })
     };
-    headers
-        .get("x-dkmt-actual-computer")
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .or_else(from_body)
-        .unwrap_or("")
-        .trim()
-        .to_string()
+    let resp = match pool.request(req, net) {
+        Ok(r) => r,
+        Err(e) => {
+            check(&e.headers, None)?;
+            return Ok(Err(e));
+        }
+    };
+    let content_type = resp.headers.get("content-type").map(|s| s.as_str()).unwrap_or("");
+    let id = req.expected_rpc_id.unwrap_or(&Value::Null);
+    let body = parse_body_object(&resp.body, content_type, id);
+    let pc = check(&resp.headers, body.as_ref())?;
+    Ok(Ok(Answer { resp, body, pc }))
 }
 
-pub fn is_wrong_pc_response(
+/// The name an answer carries (may be empty), or `(message, actual name)` when any part of it
+/// names another computer or reports WRONG_PC.
+fn check_identity(
     expected_pc: &str,
     headers: &HashMap<String, String>,
-    rpc: Option<&Value>,
-) -> Option<String> {
-    let actual = detect_actual_pc(headers, rpc);
-    if !actual.is_empty() && !expected_pc.is_empty() && !computer_names_match(&actual, expected_pc) {
-        return Some(format!("Wrong PC: expected {}, actual {}", expected_pc, actual));
+    body: Option<&Value>,
+) -> Result<String, (String, String)> {
+    let places: Vec<&Value> = ["", "/error", "/error/data", "/result/_dkmt"]
+        .iter()
+        .filter_map(|path| body?.pointer(path))
+        .collect();
+    let header = headers.get("x-dkmt-actual-computer").map(|s| s.as_str()).unwrap_or("");
+    let in_body = places
+        .iter()
+        .flat_map(|p| [p.get("pc"), p.get("actualPc")])
+        .filter_map(|v| v?.as_str());
+    let names: Vec<&str> = header
+        .split(',')
+        .chain(in_body)
+        .map(|n| n.trim())
+        .filter(|n| !n.is_empty())
+        .collect();
+    if let Some(other) = names.iter().find(|n| !computer_names_match(n, expected_pc)) {
+        let msg = format!("Wrong PC: expected {}, actual {}", expected_pc, other);
+        return Err((msg, other.to_string()));
     }
-    let err = rpc?.get("error")?.as_object()?;
-    let by_code = err.get("code").and_then(|c| c.as_i64()) == Some(-32003);
-    let by_data = err
-        .get("data")
-        .and_then(|d| d.get("code"))
-        .and_then(|c| c.as_str())
-        .is_some_and(|c| c.eq_ignore_ascii_case("WRONG_PC"));
-    (by_code || by_data).then(|| {
-        err.get("message")
+    let named = names.first().copied().unwrap_or("");
+    let refused = places.iter().filter_map(|p| p.get("code")).any(|c| {
+        c.as_i64() == Some(-32003)
+            || c.as_str().is_some_and(|s| s == "-32003" || s.eq_ignore_ascii_case("WRONG_PC"))
+    });
+    if refused {
+        let msg = body
+            .and_then(|b| b.pointer("/error/message"))
             .and_then(|m| m.as_str())
-            .unwrap_or("Wrong PC")
-            .to_string()
-    })
+            .unwrap_or("Wrong PC");
+        let actual = if named.is_empty() { expected_pc } else { named };
+        return Err((msg.to_string(), actual.to_string()));
+    }
+    Ok(named.to_string())
+}
+
+fn ms_since(t0: Instant) -> f64 {
+    round1(t0.elapsed().as_secs_f64() * 1000.0)
+}
+
+/// 401 from the relay itself, not from the host behind it: the connect token was refused.
+fn relay_refused_token(status: u16, headers: &HashMap<String, String>) -> bool {
+    status == 401 && !headers.contains_key("x-dkmt-actual-computer")
 }
 
 pub fn extract_content_text(result: &Value) -> String {
@@ -240,7 +290,9 @@ fn gzip_refused(url: &str) {
 pub struct McpHttpResult {
     pub ok: bool,
     pub http_status: u16,
-    pub resp_headers: HashMap<String, String>,
+    /// Computer name the answer carries, or empty.
+    pub pc: String,
+    pub relay_refused_token: bool,
     pub rpc: Value,
     pub err_reason: String,
     pub stage: Option<Stage>,
@@ -254,13 +306,6 @@ pub struct McpHttpResult {
 impl McpHttpResult {
     pub fn stage(&self) -> Stage {
         self.stage.unwrap_or(Stage::PostSend)
-    }
-
-    /// 401 from the relay itself (not from the host behind it): the connect token was refused.
-    pub fn relay_refused_token(&self) -> bool {
-        !self.ok
-            && self.http_status == 401
-            && !self.resp_headers.contains_key("x-dkmt-actual-computer")
     }
 
     pub fn result(&self) -> Option<&Value> {
@@ -281,6 +326,7 @@ pub struct Endpoint<'a> {
     pub headers: &'a [(String, String)],
     /// True for our own bridge: request bodies may be compressed once it advertised gzip.
     pub primary: bool,
+    pub expected_pc: &'a str,
     pub connect: Duration,
     pub read: Duration,
 }
@@ -291,7 +337,7 @@ pub fn call_mcp_http(
     ep: &Endpoint,
     tool_name: &str,
     arguments: &Value,
-) -> McpHttpResult {
+) -> Result<McpHttpResult, WrongPc> {
     let expected_id = json!(1);
     let payload = json!({
         "jsonrpc": "2.0",
@@ -306,7 +352,8 @@ pub fn call_mcp_http(
 
     let t0 = Instant::now();
     let send = |headers: &[(String, String)], body: &[u8]| {
-        pool.request(
+        ask(
+            pool,
             &HttpReq {
                 method: "POST",
                 url: ep.url,
@@ -319,43 +366,42 @@ pub fn call_mcp_http(
                 max_body: MAX_RESPONSE_BYTES,
             },
             net,
+            ep.expected_pc,
         )
     };
     let packed = (ep.primary && net.app.compression && host_inflates(ep.url))
         .then(|| compress_if_worth(&body, net.app.min_bytes))
         .flatten();
     let sent = match packed {
-        None => send(&headers, &body),
+        None => send(&headers, &body)?,
         Some(gz) => {
             let mut gz_headers = headers.clone();
             gz_headers.push(("Content-Encoding".to_string(), "gzip".to_string()));
-            match send(&gz_headers, &gz) {
+            match send(&gz_headers, &gz)? {
                 // The host refused the coding and did not run anything: resend plain, once.
-                Ok(r) if matches!(r.status, 400 | 415) && parse_executed_false(&r.body).0 => {
+                Ok(a)
+                    if matches!(a.resp.status, 400 | 415)
+                        && parse_executed_false(a.body.as_ref()).0 =>
+                {
                     gzip_refused(ep.url);
-                    send(&headers, &body)
+                    send(&headers, &body)?
                 }
                 other => other,
             }
         }
     };
-    if let (true, Ok(r)) = (ep.primary, &sent) {
-        if (200..300).contains(&r.status) {
-            let capable = accepts_gzip(r.headers.get("accept-encoding").map(|s| s.as_str()));
+    if let (true, Ok(a)) = (ep.primary, &sent) {
+        if (200..300).contains(&a.resp.status) {
+            let capable = accepts_gzip(a.resp.headers.get("accept-encoding").map(|s| s.as_str()));
             learn_gzip(ep.url, capable);
         }
     }
-    finish_mcp(sent, t0, &expected_id)
+    Ok(finish_mcp(sent, ms_since(t0)))
 }
 
-fn finish_mcp(
-    sent: Result<HttpResponse, HttpError>,
-    t0: Instant,
-    expected_id: &Value,
-) -> McpHttpResult {
-    let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
-    let resp = match sent {
-        Ok(r) => r,
+fn finish_mcp(sent: Result<Answer, HttpError>, elapsed_ms: f64) -> McpHttpResult {
+    let Answer { resp, body, pc } = match sent {
+        Ok(a) => a,
         Err(e) => {
             return McpHttpResult {
                 err_reason: e.reason,
@@ -368,6 +414,8 @@ fn finish_mcp(
     };
     let mut out = McpHttpResult {
         http_status: resp.status,
+        relay_refused_token: relay_refused_token(resp.status, &resp.headers),
+        pc,
         elapsed_ms,
         wire_bytes: resp.wire_bytes,
         body_bytes: resp.body.len(),
@@ -379,7 +427,7 @@ fn finish_mcp(
         out.err_reason = format!("redirect_rejected_http_{}", status);
         out.stage = Some(Stage::PreExec);
     } else if !(200..300).contains(&status) {
-        let (not_executed, msg) = parse_executed_false(&resp.body);
+        let (not_executed, msg) = parse_executed_false(body.as_ref());
         let suffix = if msg.is_empty() { String::new() } else { format!(": {}", msg) };
         if not_executed && matches!(status, 400 | 413 | 415) {
             out.err_reason = format!("http_{}_not_executed{}", status, suffix);
@@ -390,17 +438,12 @@ fn finish_mcp(
         } else {
             out.err_reason = format!("http_{}", status);
         }
+    } else if let Some(rpc) = body {
+        out.ok = true;
+        out.rpc = rpc;
     } else {
-        let ct = resp.headers.get("content-type").map(|s| s.as_str()).unwrap_or("");
-        match parse_rpc_response_body(&resp.body, ct, expected_id) {
-            Ok(rpc) => {
-                out.ok = true;
-                out.rpc = rpc;
-            }
-            Err(()) => out.err_reason = "invalid_json_or_sse_response".to_string(),
-        }
+        out.err_reason = "invalid_json_or_sse_response".to_string();
     }
-    out.resp_headers = resp.headers;
     out
 }
 
@@ -422,14 +465,15 @@ impl Loaded {
     }
 }
 
-/// `GET /health` with proactive and reactive connect-token refresh.
+/// `GET /health` with proactive and reactive connect-token refresh, and its time in ms.
 pub fn request_health(
     pool: &HttpPool,
     cfg: &Loaded,
+    device: &Device,
     tunnel: &mut TunnelEntry,
     secrets: &mut Vec<String>,
     timeout: Duration,
-) -> (Result<HttpResponse, HttpError>, f64) {
+) -> Result<(Result<Answer, HttpError>, f64), WrongPc> {
     if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
         try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
     }
@@ -439,7 +483,8 @@ pub fn request_health(
     let get = |tunnel: &TunnelEntry| {
         let t0 = Instant::now();
         let headers = build_tunnel_headers(tunnel, None, cfg.app.compression);
-        let res = pool.request(
+        let res = ask(
+            pool,
             &HttpReq {
                 method: "GET",
                 url: &url,
@@ -452,24 +497,25 @@ pub fn request_health(
                 max_body: MAX_RESPONSE_BYTES,
             },
             &net,
-        );
-        let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
+            &device.name,
+        )?;
+        let elapsed_ms = ms_since(t0);
         // The host advertises request compression here too, so the first large call can use it.
-        if let (true, Ok(r)) = (cfg.app.compression, &res) {
-            if (200..300).contains(&r.status) {
-                let capable = accepts_gzip(r.headers.get("accept-encoding").map(|s| s.as_str()));
+        if let (true, Ok(a)) = (cfg.app.compression, &res) {
+            if (200..300).contains(&a.resp.status) {
+                let capable = accepts_gzip(a.resp.headers.get("accept-encoding").map(|s| s.as_str()));
                 learn_gzip(&format!("{}/mcp", tunnel.url), capable);
             }
         }
-        (res, elapsed_ms)
+        Ok((res, elapsed_ms))
     };
-    let first = get(tunnel);
-    let refused = matches!(&first.0, Ok(r) if r.status == 401
-        && !r.headers.contains_key("x-dkmt-actual-computer"));
+    let first = get(tunnel)?;
+    let refused =
+        matches!(&first.0, Ok(a) if relay_refused_token(a.resp.status, &a.resp.headers));
     if refused && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
         return get(tunnel);
     }
-    first
+    Ok(first)
 }
 
 /// One device's health in the shape `list_devices --json` prints.
@@ -503,9 +549,18 @@ fn probe_channel(
     mut out: Value,
 ) -> Value {
     out["transport_mode"] = json!(tunnel.transport());
-    let (res, elapsed_ms) = request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout);
-    let resp = match res {
-        Ok(r) => r,
+    let health = request_health(pool, cfg, device, &mut tunnel, &mut Vec::new(), timeout);
+    let (res, elapsed_ms) = match health {
+        Ok(h) => h,
+        Err(wrong) => {
+            out["elapsed_ms"] = json!(wrong.elapsed_ms);
+            out["devtunnel_status"] = json!("Misconfigured (Wrong PC)");
+            out["preferred_transport"] = json!("blocked-wrong-pc");
+            return out;
+        }
+    };
+    let Answer { resp, body, pc } = match res {
+        Ok(a) => a,
         Err(e) => {
             out["devtunnel_status"] = json!("Offline");
             let reason = sanitize_text(&e.reason, &cfg.secrets);
@@ -514,13 +569,7 @@ fn probe_channel(
         }
     };
     out["elapsed_ms"] = json!(elapsed_ms);
-    let payload: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
-    let actual_pc = health_pc(&payload, &resp.headers);
-    if !actual_pc.is_empty() && !computer_names_match(&actual_pc, &device.name) {
-        out["devtunnel_status"] = json!("Misconfigured (Wrong PC)");
-        out["preferred_transport"] = json!("blocked-wrong-pc");
-        return out;
-    }
+    let payload = body.unwrap_or(Value::Null);
     if resp.status != 200 {
         out["devtunnel_status"] = json!(if (300..400).contains(&resp.status) {
             format!("Offline (Redirect HTTP {} blocked)", resp.status)
@@ -529,7 +578,7 @@ fn probe_channel(
         });
         return out;
     }
-    if payload.get("ok") != Some(&Value::Bool(true)) || actual_pc.is_empty() {
+    if payload.get("ok") != Some(&Value::Bool(true)) || pc.is_empty() {
         out["devtunnel_status"] = json!("Offline");
         return out;
     }
@@ -545,17 +594,6 @@ fn probe_channel(
         out["devtunnel_status"] = json!("Degraded (MCP not ready)");
     }
     out
-}
-
-pub fn health_pc(payload: &Value, headers: &HashMap<String, String>) -> String {
-    payload
-        .get("pc")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.trim().is_empty())
-        .or_else(|| headers.get("x-dkmt-actual-computer").map(|s| s.as_str()))
-        .unwrap_or("")
-        .trim()
-        .to_string()
 }
 
 /// Run `f` for every item on its own thread, a bounded batch at a time, keeping the order.
@@ -617,6 +655,10 @@ struct Outcome<'a> {
 }
 
 impl Outcome<'_> {
+    fn pc<'a>(&'a self, res: &'a McpHttpResult) -> &'a str {
+        if res.pc.is_empty() { &self.device.name } else { &res.pc }
+    }
+
     fn unknown(&self, reason: &str) -> ExecOutput {
         let reason = sanitize_text(reason, self.secrets);
         let msg = format!(
@@ -665,19 +707,18 @@ impl Outcome<'_> {
         )
     }
 
-    fn wrong_pc(&self, msg: &str, res: &McpHttpResult) -> ExecOutput {
-        let safe = sanitize_text(msg, self.secrets);
+    fn wrong_pc(&self, wrong: &WrongPc) -> ExecOutput {
+        let safe = sanitize_text(&wrong.msg, self.secrets);
         if !self.as_json {
             return ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", safe));
         }
-        let actual = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
         ExecOutput::json(
             EXIT_WRONG_PC,
             &json!({
                 "ok": false,
                 "transport": self.transport,
-                "pc": if actual.is_empty() { self.device.name.clone() } else { actual },
-                "elapsed_ms": res.elapsed_ms,
+                "pc": sanitize_text(&wrong.actual, self.secrets),
+                "elapsed_ms": wrong.elapsed_ms,
                 "error": safe,
                 "code": "WRONG_PC",
             }),
@@ -685,15 +726,14 @@ impl Outcome<'_> {
     }
 
     fn success(&self, res: &mut McpHttpResult, fallback_reason: Option<&str>) -> ExecOutput {
-        let detected = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
-        let verified = computer_names_match(&detected, &self.device.name);
+        let verified = computer_names_match(&res.pc, &self.device.name);
         let result = res.rpc.get_mut("result").map(Value::take).unwrap_or(Value::Null);
         let is_err = result.get("isError").and_then(|v| v.as_bool()).unwrap_or(false);
         if self.as_json {
             let mut out = json!({
                 "ok": !is_err,
                 "transport": self.transport,
-                "pc": if detected.is_empty() { self.device.name.clone() } else { detected },
+                "pc": self.pc(res),
                 "pc_verified": verified,
                 "alias": self.device.alias,
                 "tool": self.tool,
@@ -824,19 +864,19 @@ pub fn call_primary(
     clean_args: &Map<String, Value>,
     connect: Duration,
     read: Duration,
-) -> McpHttpResult {
+) -> Result<McpHttpResult, WrongPc> {
     if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
         try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
     }
     let url = format!("{}/mcp", tunnel.url);
     let net = cfg.net(&device.alias);
     if let Err(e) = net.check(&url) {
-        return McpHttpResult {
+        return Ok(McpHttpResult {
             err_reason: e.0,
             stage: Some(Stage::PreExec),
             is_identity_err: true,
             ..Default::default()
-        };
+        });
     }
     let mut args = clean_args.clone();
     args.insert("_expectedComputer".to_string(), json!(device.name));
@@ -847,16 +887,17 @@ pub fn call_primary(
             url: &url,
             headers: &headers,
             primary: true,
+            expected_pc: &device.name,
             connect,
             read,
         };
         call_mcp_http(pool, &net, &ep, tool, &args)
     };
-    let first = send(tunnel);
-    if first.relay_refused_token() && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
+    let first = send(tunnel)?;
+    if first.relay_refused_token && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
         return send(tunnel);
     }
-    first
+    Ok(first)
 }
 
 /// `call_primary`, but over loopback when the target is this very computer. On return `tunnel`
@@ -873,18 +914,19 @@ pub fn call_nearest(
     clean_args: &Map<String, Value>,
     connect: Duration,
     read: Duration,
-) -> McpHttpResult {
+) -> Result<McpHttpResult, WrongPc> {
     if let Some(mut local) = cfg.same_pc_tunnel(device) {
         if !secrets.contains(&local.local_secret) {
             secrets.push(local.local_secret.clone());
         }
-        let res = call_primary(
+        match call_primary(
             pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read,
-        );
-        let wrong_pc = is_wrong_pc_response(&device.name, &res.resp_headers, None).is_some();
-        if res.ok || wrong_pc || res.stage() != Stage::PreExec {
-            *tunnel = local;
-            return res;
+        ) {
+            Ok(res) if !res.ok && res.stage() == Stage::PreExec => {}
+            done => {
+                *tunnel = local;
+                return done;
+            }
         }
     }
     call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read)
@@ -1004,6 +1046,7 @@ pub fn execute_call(
             url: &fb_url,
             headers: &headers,
             primary: false,
+            expected_pc: &device.name,
             connect,
             read,
         };
@@ -1045,14 +1088,17 @@ pub fn execute_call(
 }
 
 /// `Ok` is the final answer; `Err` is the reason why the fallback may be tried.
-fn judge_primary(mut res: McpHttpResult, say: &Outcome) -> Result<ExecOutput, String> {
+fn judge_primary(
+    res: Result<McpHttpResult, WrongPc>,
+    say: &Outcome,
+) -> Result<ExecOutput, String> {
+    let mut res = match res {
+        Ok(r) => r,
+        Err(wrong) => return Ok(say.wrong_pc(&wrong)),
+    };
     if res.is_identity_err {
         let safe = sanitize_text(&res.err_reason, say.secrets);
         return Ok(ExecOutput::config_error(&IdentityError(safe)));
-    }
-    // Refusals name the computer too, so this comes before anything that may try another channel.
-    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
-        return Ok(say.wrong_pc(&msg, &res));
     }
     if !res.ok {
         return match res.stage() {
@@ -1088,13 +1134,12 @@ fn judge_primary(mut res: McpHttpResult, say: &Outcome) -> Result<ExecOutput, St
             if !say.as_json {
                 return Ok(ExecOutput::err_out(EXIT_TRANSPORT_ERROR, format!("{}\n", safe)));
             }
-            let actual = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
             Ok(ExecOutput::json(
                 EXIT_TRANSPORT_ERROR,
                 &json!({
                     "ok": false,
                     "transport": say.transport,
-                    "pc": if actual.is_empty() { say.device.name.clone() } else { actual },
+                    "pc": say.pc(&res),
                     "elapsed_ms": res.elapsed_ms,
                     "error": safe,
                 }),
@@ -1106,10 +1151,14 @@ fn judge_primary(mut res: McpHttpResult, say: &Outcome) -> Result<ExecOutput, St
 /// Same contract as `judge_primary`. `Err` leads to exit 20, so it is only returned when the
 /// fallback certainly did not run the tool or the tool is read-only.
 fn judge_fallback(
-    mut res: McpHttpResult,
+    res: Result<McpHttpResult, WrongPc>,
     say: &Outcome,
     why_fallback: &str,
 ) -> Result<ExecOutput, String> {
+    let mut res = match res {
+        Ok(r) => r,
+        Err(wrong) => return Ok(say.wrong_pc(&wrong)),
+    };
     if res.is_identity_err {
         let safe = sanitize_text(&res.err_reason, say.secrets);
         return Ok(ExecOutput::config_error(&IdentityError(safe)));
@@ -1122,9 +1171,6 @@ fn judge_fallback(
             }
             _ => Err(res.err_reason),
         };
-    }
-    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
-        return Ok(say.wrong_pc(&msg, &res));
     }
     if res.result().is_some() {
         return Ok(say.success(&mut res, Some(why_fallback)));
@@ -1186,21 +1232,32 @@ pub fn execute_benchmark(
         Ok(c) => c,
         Err(e) => return ExecOutput::config_error(&e),
     };
+    let mut secrets = cfg.secrets.clone();
+    benchmark(pool, &cfg, spec, &mut secrets).unwrap_or_else(|wrong| {
+        ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", sanitize_text(&wrong.msg, &secrets)))
+    })
+}
+
+fn benchmark(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    spec: &BenchSpec,
+    secrets: &mut Vec<String>,
+) -> Result<ExecOutput, WrongPc> {
     let device = match cfg.resolve(spec.target) {
         Ok(d) => d,
-        Err(e) => return ExecOutput::config_error(&e),
+        Err(e) => return Ok(ExecOutput::config_error(&e)),
     };
     let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
-        return ExecOutput::err_out(
+        return Ok(ExecOutput::err_out(
             EXIT_TRANSPORT_ERROR,
             "devtunnel is not configured for target device\n",
-        );
+        ));
     };
-    let mut secrets = cfg.secrets.clone();
     let connect = secs(spec.connect_timeout_sec);
     let read = secs(spec.timeout_sec);
     if let Err(e) = cfg.net(&device.alias).check(&tunnel.url) {
-        return ExecOutput::config_error(&IdentityError(sanitize_text(&e.0, &secrets)));
+        return Ok(ExecOutput::config_error(&IdentityError(sanitize_text(&e.0, secrets))));
     }
 
     let names = ["health", "get_config", "list_directory", "read_file", "start_process"];
@@ -1208,20 +1265,12 @@ pub fn execute_benchmark(
     let mut stats = PayloadStats::default();
     let mut dir_path = spec.sample_path.unwrap_or("").to_string();
     let mut file_path = String::new();
-    let wrong_pc = |msg: &str, secrets: &[String]| {
-        ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", sanitize_text(msg, secrets)))
-    };
 
     let iterations = spec.iterations.max(1);
     for _ in 0..iterations {
-        let (health, ms) = request_health(pool, &cfg, &mut tunnel, &mut secrets, connect.max(read));
-        if let Ok(resp) = health {
-            let pay: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
-            let actual = health_pc(&pay, &resp.headers);
-            if !actual.is_empty() && !computer_names_match(&actual, &device.name) {
-                let msg = format!("Wrong PC: expected {}, actual {}", device.name, actual);
-                return wrong_pc(&msg, &secrets);
-            }
+        let (health, ms) =
+            request_health(pool, cfg, &device, &mut tunnel, secrets, connect.max(read))?;
+        if let Ok(Answer { resp, body: Some(pay), .. }) = health {
             let yes = |k: &str| pay.get(k) == Some(&Value::Bool(true));
             if resp.status == 200 && yes("ok") && yes("mcpReady") {
                 samples[0].push(ms);
@@ -1240,15 +1289,8 @@ pub fn execute_benchmark(
             };
             let args = args.as_object().cloned().unwrap_or_default();
             let res = call_primary(
-                pool, &cfg, &mut tunnel, &mut secrets, &device, tool, &args, connect, read,
-            );
-            if res.ok {
-                if let Some(msg) =
-                    is_wrong_pc_response(&device.name, &res.resp_headers, Some(&res.rpc))
-                {
-                    return wrong_pc(&msg, &secrets);
-                }
-            }
+                pool, cfg, &mut tunnel, secrets, &device, tool, &args, connect, read,
+            )?;
             stats.add(&res);
             let Some(result) = res.good_result() else {
                 continue;
@@ -1266,24 +1308,24 @@ pub fn execute_benchmark(
     }
 
     if samples.iter().all(|s| s.is_empty()) {
-        return ExecOutput::err_out(
+        return Ok(ExecOutput::err_out(
             EXIT_TRANSPORT_ERROR,
             "Benchmark failed: no successful samples collected\n",
-        );
+        ));
     }
 
     // `list_processes` is read-only and returns tens of kilobytes of text on any real machine.
     let probe = call_primary(
         pool,
-        &cfg,
+        cfg,
         &mut tunnel,
-        &mut secrets,
+        secrets,
         &device,
         "list_processes",
         &Map::new(),
         connect,
         read,
-    );
+    )?;
     stats.add(&probe);
     let compression_probe = json!({
         "tool": "list_processes",
@@ -1325,7 +1367,7 @@ pub fn execute_benchmark(
         "compression_probe": compression_probe,
     });
     if spec.as_json {
-        return ExecOutput::json(EXIT_OK, &report);
+        return Ok(ExecOutput::json(EXIT_OK, &report));
     }
 
     let mut out = format!(
@@ -1351,7 +1393,7 @@ pub fn execute_benchmark(
         probe.wire_bytes,
         round2(probe.body_bytes as f64 / probe.wire_bytes.max(1) as f64)
     ));
-    ExecOutput::ok_out(out)
+    Ok(ExecOutput::ok_out(out))
 }
 
 fn extract_allowed_dir_from_config(result: &Value) -> String {
@@ -1427,10 +1469,11 @@ mod tests {
 
     #[test]
     fn executed_false_forms() {
-        assert_eq!(parse_executed_false(br#"{"executed":false,"error":"x"}"#), (true, "x".into()));
-        let nested = br#"{"error":{"message":"m","data":{"executed":false}}}"#;
-        assert_eq!(parse_executed_false(nested), (true, "m".into()));
-        assert!(!parse_executed_false(br#"{"executed":true}"#).0);
-        assert!(!parse_executed_false(b"").0);
+        let f = |v: Value| parse_executed_false(Some(&v));
+        assert_eq!(f(json!({"executed": false, "error": "x"})), (true, "x".into()));
+        let nested = json!({"error": {"message": "m", "data": {"executed": false}}});
+        assert_eq!(f(nested), (true, "m".into()));
+        assert!(!f(json!({"executed": true})).0);
+        assert!(!parse_executed_false(None).0);
     }
 }

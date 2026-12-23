@@ -1,0 +1,7 @@
+2026-12-23T08:03:54.8199438Z Image: ubuntu-26.04
+2026-12-23T08:03:55.4095912Z ##[group]Run actions/checkout@v4
+2026-12-23T08:04:05.9742033Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-23T08:04:05.9742184Z 827aadfa9a8228a18ca0459ad6a50497ae0ad3e8
+2026-12-23T08:04:07.7231921Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T08:04:07.7261994Z 827aadfa9a8228a18ca0459ad6a50497ae0ad3e8
+2026-12-23T08:04:07.7494025Z ##[group]Run python3 ops/ci_duong_nhanh.py

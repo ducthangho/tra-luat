@@ -226,8 +226,6 @@ def _kiem_provider_identity(lease):
         declared_executor_family = str(lease.get("executor_model_family") or "").strip()
         if lease.get("reviewer") and str(lease["reviewer"]).strip() != reviewer:
             raise Chan(RC_NOI_DUNG, "reviewer không khớp provider của lease reviewer")
-        executor_surface = str(lease.get("executor_execution_surface") or "").strip()
-        executor_transport = str(lease.get("executor_transport") or "").strip()
         reviewer_family = family
         executor_family = declared_executor_family or PROVIDER_FAMILIES.get(executor)
         if executor in PROVIDERS:
@@ -449,16 +447,40 @@ def _kiem_lop_review(lease: dict) -> None:
                    f"cổng tính được {can!r} cho role={role or '<thiếu>'!r}")
 
 
+# wp1846 H1: các dạng văn bản mà libyaml và `SafeLoader` cho kết quả KHÁC nhau (đo bằng fuzz, PyYAML 6.0.5): tab (libyaml
+# NHẬN tab sau dấu hai chấm, `SafeLoader` từ chối ⇒ nới cổng âm thầm) · BOM ngoài đầu tệp · tag `!` trần · `:` dính ngay
+# trước `,` `]` `}` · dòng chỉ thị `%`. Thêm `?` khi văn bản có `[`/`{` (xét ở `_yaml_safe_load`).
+_YAML_LECH = re.compile("[\t\ufeff]|!(?:\\s|$)|:[,\\]}]|(?:^|[\n\r\x85\u2028\u2029])%")
+
+
+def _yaml_safe_load(noi_dung):
+    """wp1846 H1: `yaml.safe_load` chạy bằng libyaml (`CSafeLoader`) khi có, KHÔNG đổi kết quả: văn bản chứa dạng ở
+    `_YAML_LECH`, hoặc không phải `str`, đi thẳng `SafeLoader`."""
+    import yaml
+    nhanh = (isinstance(noi_dung, str) and not _YAML_LECH.search(noi_dung)
+             and not ("?" in noi_dung and ("[" in noi_dung or "{" in noi_dung)))
+    return yaml.load(noi_dung, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader) if nhanh else yaml.SafeLoader)
+
+
+def _yaml_theo_blob(cache: dict, oid: str, noi_dung):
+    """wp1846 H1: phân tích YAML một lần cho mỗi `blob_oid` trong MỘT invocation; luôn trả bản sao sâu để người gọi
+    sửa kết quả không làm bẩn cache. Lỗi phân tích không được cache: ném nguyên cho người gọi tự phân loại."""
+    import copy
+    if oid not in cache:
+        cache[oid] = _yaml_safe_load(noi_dung)
+    return copy.deepcopy(cache[oid])
+
+
 def _doc_yaml(duong_dan: str) -> dict:
     p = Path(duong_dan)
     if not p.is_file():
         raise Chan(RC_THAM_SO, f"không thấy tệp lease: {duong_dan}")
     try:
-        import yaml
+        import yaml  # noqa: F401 — dò thiếu PyYAML để báo đúng mã; phân tích đi qua `_yaml_safe_load`
     except ImportError:  # pragma: no cover - môi trường thiếu pyyaml
         raise Chan(RC_THAM_SO, "thiếu PyYAML — `pip install pyyaml`") from None
     try:
-        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d = _yaml_safe_load(p.read_text(encoding="utf-8"))
     except Exception as e:  # YAMLError và cả lỗi decode
         # KHÔNG để traceback thô rơi ra ngoài: workflow đọc stderr, và một cái
         # traceback dài che mất dòng nói lý do thật.
@@ -771,12 +793,13 @@ def _quet_lease_toan_kho(goc: Path, *, doi_chieu_ref=True,
                        "KHÔNG_XÁC_ĐỊNH: cache thiếu nhánh máy chủ: " + ", ".join(sorted(thieu)))
     da_doc, ket_qua = set(), []
     try:
-        import yaml
+        import yaml  # noqa: F401 — dò thiếu PyYAML để báo đúng mã; phân tích đi qua `_yaml_safe_load`
     except ImportError:
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: thiếu PyYAML") from None
     phien = _phien_cho(goc)
     if phien is not None:
         phien.dam_bao_kho()
+    cache_yaml = phien.yaml_theo_oid if phien is not None else {}
     for ref in refs:
         if phien is not None:
             muc_ds = [(loai, oid, duong) for _m, loai, oid, duong in phien.liet_ke_tree(ref, "ops/leases", de_quy=True, pha="phase_1_lease")]
@@ -802,7 +825,7 @@ def _quet_lease_toan_kho(goc: Path, *, doi_chieu_ref=True,
             da_doc.add(khoa)
             try:
                 noi_dung = phien.doc_blob_oid(blob, pha="phase_1_lease") if phien is not None else _git(goc, "cat-file", "-p", blob)
-                lease = yaml.safe_load(noi_dung)
+                lease = _yaml_theo_blob(cache_yaml, blob, noi_dung)
             except Chan:
                 raise
             except Exception as e:
@@ -1873,6 +1896,21 @@ def so_map_cuc_bo(goc: Path, quang_ba: dict) -> dict:
     return cuc_bo
 
 
+# wp1846 H2: chỉ POSIX đọc pipe bằng fd không chặn + `select`. Trên Windows `select` chỉ nhận socket, nên ở đó hỏi
+# `PeekNamedPipe` trước rồi mới đọc đúng số byte đang có: không lời đọc nào chặn quá deadline, không cần luồng phụ.
+_PIPE_POSIX = os.name != "nt" and hasattr(os, "set_blocking")
+
+
+def _byte_san_trong_pipe(fd: int) -> int | None:
+    """Windows: số byte đọc được ngay từ pipe `fd`; ``None`` khi đầu ghi đã đóng (EOF)."""
+    import _winapi
+    import msvcrt
+    try:
+        return _winapi.PeekNamedPipe(msvcrt.get_osfhandle(fd), 0)[0]
+    except BrokenPipeError:
+        return None
+
+
 class KhoObject:
     """Q4.5 — API object-store đã xác minh: `GIT_DIR` tạm cô lập + `GIT_OBJECT_DIRECTORY` của kho nguồn
     (giải bằng API Git, không ghép literal), `cat-file --batch` với no-replace, băm lại từng object,
@@ -1910,6 +1948,8 @@ class KhoObject:
                              GIT_OBJECT_DIRECTORY=self.object_dir,
                              GIT_ALTERNATE_OBJECT_DIRECTORIES=os.pathsep.join(self.alternates))
         self.memo: dict = {}
+        self._loai_theo_oid: dict[str, str] = {}   # wp1846 H3: OID → type đã memo, tra O(1)
+        self._batch = None                         # wp1846 H2: `cat-file --batch` dài hạn, mở ở miss đầu tiên
         self.so_object = 0
         self.tong_bytes = 0
 
@@ -1953,10 +1993,66 @@ class KhoObject:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader tại {o_dau}")
         return con
 
+    def _mo_batch(self):
+        """Mở lazy tiến trình `cat-file --batch` dùng chung cho mọi miss của `KhoObject` này."""
+        # session riêng để kill được CẢ NHÓM (một helper con giữ pipe sẽ làm close() treo tới khi nó tự thoát);
+        # `start_new_session` là API POSIX — nền không có thì bỏ qua, chỉ còn kill tiến trình trực tiếp.
+        p = self._batch = subprocess.Popen([self.git_exe, "--no-replace-objects", "cat-file", "--batch"],
+                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                           env=self.env, start_new_session=hasattr(os, "killpg"))
+        if _PIPE_POSIX:
+            os.set_blocking(p.stdout.fileno(), False)
+        return p
+
+    def _dong_batch(self) -> None:
+        """Thu hồi cả cây tiến trình rồi đóng ba pipe. Kill TRƯỚC khi đóng: hậu duệ còn giữ pipe không làm close() treo."""
+        p, self._batch = self._batch, None
+        if p is None:
+            return
+        if p.poll() is None or hasattr(os, "killpg"):
+            try:
+                getattr(os, "killpg")(p.pid, 9)
+            except Exception:  # noqa: BLE001 — không có killpg / nhóm đã chết: kill trực tiếp
+                if p.poll() is None: p.kill()
+            if p.poll() is None: p.wait()
+        for luong in (p.stdin, p.stdout, p.stderr):
+            if luong is None or luong.closed:
+                continue
+            try:
+                luong.close()
+            except (OSError, ValueError):
+                pass
+
+    def _lay(self, fd: int, so: int, oid: str, hard_stop: float, header: bool = False) -> bytes:
+        """Đọc `so` byte (hoặc tới hết dòng header, hoặc EOF) dưới deadline cứng `hard_stop`."""
+        import select
+        import time
+        # One byte at a time until the header ends: size guards precede any body read.
+        got = bytearray()
+        while len(got) < so:
+            if time.monotonic() >= hard_stop: raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader {oid[:12]} (đã kill cat-file)")
+            self._con_thoi_gian(f"đọc cat-file {oid[:12]}")
+            can = 1 if header else min(65536, so - len(got))
+            san = can if _PIPE_POSIX else _byte_san_trong_pipe(fd)
+            try:
+                if san == 0: raise BlockingIOError
+                chunk = os.read(fd, min(can, san)) if san else b""
+            except BlockingIOError:
+                con_cho = min(self._con_thoi_gian(f"chờ pipe {oid[:12]}"), max(0.0, hard_stop - time.monotonic()))
+                # Trần 1 giờ mỗi nhịp: `select` ném OverflowError với thời hạn quá lớn; vòng lặp tự chờ tiếp.
+                if _PIPE_POSIX: select.select([fd], [], [], min(con_cho, 3600.0))
+                else: time.sleep(min(0.001, con_cho))
+                continue
+            if not chunk: break
+            got.extend(chunk)
+            if header and chunk == b"\n": break
+        return bytes(got)
+
     def doc(self, oid: str, loai_mong_doi: str) -> bytes:
         """Đọc MỘT object: framing → kiểm size (object VÀ tổng) trước khi nhận body → băm bằng OID → so type.
-        Deadline áp ở MỌI cửa: cache-hit, trước spawn, sau khi child hoàn tất, trước khi trả (F04). Child bị
-        kill/reap trong `finally` ở mọi đường thoát; rc≠0 của cat-file ⇒ 12 (F05)."""
+        Deadline áp ở MỌI cửa: cache-hit, trước spawn, trong lúc đọc, trước khi trả (F04). Tiến trình `cat-file` sống
+        qua nhiều lần đọc (wp1846 H2); mọi đường lỗi kill/reap nó và đóng pipe, nên byte thừa của lượt hỏng không
+        lọt sang lượt sau; nó thoát giữa chừng, với bất kỳ rc nào ⇒ 12 (F05)."""
         import time
         if not SHA40.match(oid or ""):
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: OID không hợp lệ {oid!r}")
@@ -1964,37 +2060,22 @@ class KhoObject:
         self._con_thoi_gian(f"memo {oid[:12]}")
         if khoa in self.memo:
             return self.memo[khoa]
-        if any(k[1] == oid and k[0] != loai_mong_doi for k in self.memo):
+        loai_cu = self._loai_theo_oid.get(oid)
+        if loai_cu is not None and loai_cu != loai_mong_doi and (loai_cu, oid) in self.memo:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: OID {oid[:12]} bị yêu cầu hai type khác nhau")
         if self.so_object + 1 > self.ngan_sach["max_unique_objects"]:
             raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: > {self.ngan_sach['max_unique_objects']} object phân biệt")
         con = self._con_thoi_gian(f"trước spawn cat-file {oid[:12]}"); hard_stop = time.monotonic() + con
-        # session riêng để kill được CẢ NHÓM (một helper con giữ pipe sẽ làm close() treo tới khi nó tự thoát);
-        # `start_new_session` là API POSIX — nền không có thì bỏ qua, chỉ còn kill tiến trình trực tiếp.
-        p = subprocess.Popen([self.git_exe, "--no-replace-objects", "cat-file", "--batch"],
-                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env,
-                             start_new_session=hasattr(os, "killpg"))
-        fd = p.stdout.fileno(); xong = False
-        def _lay(so: int, header: bool = False) -> bytes:
-            # One byte at a time until the header ends: size guards precede any body read.
-            got = bytearray()
-            while len(got) < so:
-                if time.monotonic() >= hard_stop: raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader {oid[:12]} (đã kill cat-file)")
-                self._con_thoi_gian(f"đọc cat-file {oid[:12]}")
-                try: chunk = os.read(fd, 1 if header else min(65536, so - len(got)))
-                except BlockingIOError:
-                    time.sleep(min(0.005, self._con_thoi_gian(f"chờ pipe {oid[:12]}")))
-                    continue
-                if not chunk: break
-                got.extend(chunk)
-                if header and chunk == b"\n": break
-            return bytes(got)
-
+        xong = False
         try:
+            p = self._batch or self._mo_batch()
+            rc = p.poll()
+            if rc is not None:
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file đã thoát rc={rc} trước khi hỏi {oid[:12]}")
+            fd = p.stdout.fileno()
             try:
-                os.set_blocking(fd, False)
-                p.stdin.write((oid + "\n").encode("ascii")); p.stdin.close()
-                raw_header = _lay(256, header=True)
+                p.stdin.write((oid + "\n").encode("ascii")); p.stdin.flush()
+                raw_header = self._lay(fd, 256, oid, hard_stop, header=True)
                 dau = raw_header.decode("ascii", "replace").rstrip("\n")
                 cot = dau.split()
                 if not raw_header.endswith(b"\n"):
@@ -2005,17 +2086,13 @@ class KhoObject:
                         raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: object {oid[:12]} {kich} B > max_object_bytes")
                     if self.tong_bytes + kich > self.ngan_sach["max_total_object_bytes"]:
                         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: vượt max_total_object_bytes")
-                    than = _lay(kich + 1)
+                    than = self._lay(fd, kich + 1, oid, hard_stop)
                 else:
                     than = b""
             except (OSError, ValueError) as e:
                 raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file lỗi I/O: {e!r}") from e
-            con2 = min(self._con_thoi_gian(f"chờ cat-file {oid[:12]} kết thúc"), max(0, hard_stop - time.monotonic()))
-            try:
-                rc = p.wait(timeout=con2)
-            except subprocess.TimeoutExpired:
-                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: hết deadline reader chờ cat-file {oid[:12]} kết thúc") from None
-            if rc != 0:
+            rc = p.poll()   # stdin còn mở nên `cat-file` lành phải còn sống; thoát với BẤT KỲ rc nào cũng là lỗi
+            if rc is not None:
                 raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc} cho {oid[:12]} — không dùng bytes của tiến trình lỗi")
             if len(cot) != 3 or cot[0] != oid or not cot[2].isdigit():
                 raise Chan(RC_KHONG_XAC_DINH,
@@ -2036,22 +2113,11 @@ class KhoObject:
             self.so_object += 1
             self.tong_bytes += kich
             self.memo[khoa] = than
+            self._loai_theo_oid[oid] = loai_mong_doi
             xong = True
             return than
         finally:
-            if p.poll() is None or (not xong and hasattr(os, "killpg")):
-                try:
-                    getattr(os, "killpg")(p.pid, 9)
-                except Exception:  # noqa: BLE001 — không có killpg / nhóm đã chết: kill trực tiếp
-                    if p.poll() is None: p.kill()
-                if p.poll() is None: p.wait()
-            for luong in (p.stdin, p.stdout, p.stderr):
-                if luong is None or luong.closed:
-                    continue
-                try:
-                    luong.close()
-                except (OSError, ValueError):
-                    pass
+            if not xong: self._dong_batch()
 
     def commit(self, oid: str) -> tuple:
         """Trả ``(tree, [parents])`` từ header của bytes đã băm."""
@@ -2149,7 +2215,16 @@ class KhoObject:
         return {f"{thu_muc}/{ten}": (m, l, o) for m, ten, o, l in self.tree(oid)}
 
     def dong(self):
-        self._td.cleanup()
+        try:
+            self._dong_batch()
+        finally:
+            self._td.cleanup()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_loi):
+        self.dong()
 
 
 # ADR-0066 (packet THU-HOI-ADMISSION-MERGE-BASE-B r13) — bộ kiểm không còn đòi S là tổ tiên của H. Ba hàm dưới
@@ -2388,7 +2463,6 @@ def _du_bao_check(lease: dict, goc: Path, nhanh_mac_dinh: str) -> list[str]:
 
 def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
     """Classify only the selected local canonical tree; never use a deduplicated ref label."""
-    import yaml
     khong_ro = {lid: "KHONG_XAC_DINH" for lid in ids}
     try:
         phien = _phien_cho(goc)
@@ -2406,6 +2480,7 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
         if any(loai != "tree" for _mode, loai, _oid, _path in entry):
             return khong_ro
         theo_id: dict[str, list[dict]] = {}
+        cache_yaml = phien.yaml_theo_oid if phien is not None else {}
         for mode, loai, _oid, duong in _ls_tree_z(goc, tree, "ops/leases"):
             if not duong.endswith((".yaml", ".yml")):
                 continue
@@ -2414,7 +2489,7 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
             raw = _doc_blob_text_12(goc, tree, duong)
             if raw is None:
                 return khong_ro
-            d = yaml.safe_load(raw)
+            d = _yaml_theo_blob(cache_yaml, _oid, raw.decode("utf-8"))
             if not isinstance(d, dict):
                 return khong_ro
             lid = _lease_id_quet(d.get("lease_id"))
@@ -3487,6 +3562,7 @@ class _PhienQuetKho:
         self.goc, self.kho, self.obs, self.pha_hien_tai = goc.resolve(), None, _OBSERVER_WP1160, "ancestry"
         self.ten_nhanh, self.refs, self.refs_oid, self.alias_oid, self.upstream = set(), [], {}, {}, {}
         self.commit_to_root, self._cay_cache, self._expand_seen = {}, {}, set()
+        self.yaml_theo_oid: dict = {}   # wp1846 H1: một phiên = một invocation, chung cho phase_1_lease và dự báo
         out = _for_each_ref_cuc_bo(self.goc, "%(refname)%09%(objectname)%09%(upstream)")
         for dong in out.splitlines():
             cot = dong.split("\t")
@@ -3695,7 +3771,7 @@ def _wp1160_benchmark_adapter(wl: dict, luot_idx: int) -> dict:
             "rc": rc, "verdict": verdict, "holders": sorted(holders), "map_ref": map_ref,
             "Fw": fw, "Iw": st["iw"], "ctor_spawns": st["ctor_spawns"],
             "M_by_phase": st["M_by_phase"], "phase_hits": st["phase_hits"],
-            "sum_M": sum_m, "Gw": fw + 3 * st["iw"] + sum_m, "Dw": st["dwell_rereads"],
+            "sum_M": sum_m, "Gw": fw + 3 * st["iw"] + (1 if sum_m > 0 else 0), "Dw": st["dwell_rereads"],
             "real_spawn_count": get_spawns(), "doc_calls": st["doc_calls"], "failed_spawns": st["failed_spawns"],
             "tong_bytes": st["tong_bytes"], "edges": st["edges"], "rows": st["rows"],
             "raw_keys": sorted(st["raw_keys"]),

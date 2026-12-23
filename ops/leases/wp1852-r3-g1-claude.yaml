@@ -46,8 +46,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1852#issuecomment-
 leased_at_utc: '2026-12-23T17:23:01Z'
 heartbeat_at: '2026-12-23T17:23:01Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-24T17:23:01Z'
-lease_expires_at_utc: '2026-12-24T17:23:01Z'
+lease_until: '2026-12-23T19:58:19Z'
+lease_expires_at_utc: '2026-12-23T19:58:19Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on: []
@@ -83,3 +83,11 @@ uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do ch
 land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7).
 - tệp lease KHÔNG vào nhánh mã; nhả lease trên nhánh ops/wp1852-r3-g1-lease sau land (ADR-0070).
+thu_hoi_bang_rut_han:
+  luc: '2026-12-23T19:52:19Z'
+  han_cu: '2026-12-24T17:23:01Z'
+  han_moi: '2026-12-23T19:58:19Z'
+  boi: Dispatcher Claude Code (session_015GtxrYExCsKSeTKZXdryuH)
+  ly_do: 'wp1852 r3/g1 đã land qua PR #1859 (merge 9b87c0b7), M8 tạm đã đọc lại, dọn đợt 1 đã ghi nhận theo ADR-0070'
+  duyet_m7: https://github.com/ducthangho/tra-luat/issues/1852#issuecomment-8006221895
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1852#issuecomment-8006555849

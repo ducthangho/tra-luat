@@ -1,12 +1,13 @@
 param(
-    [ValidateSet('start', 'status', 'stop', 'ensure-autostart', 'remove-autostart', 'export-client-entry')]
+    [ValidateSet('start', 'status', 'stop', 'ensure-autostart', 'remove-autostart', 'export-client-entry', 'refresh-token', 'ensure-watchdog', 'remove-watchdog')]
     [string]$Action = 'status',
     [int]$Port = 18765,
     [string]$TunnelId = '',
     [string]$Alias = '',
     [string]$TokenExpiration = '30d',
     [string]$StatePath = '',
-    [switch]$IncludeSecret
+    [switch]$IncludeSecret,
+    [switch]$ForceRefresh
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,6 +29,7 @@ $TunnelLogOut = Join-Path $ConfigDir 'dkmt-devtunnel-host.log'
 $TunnelLogErr = Join-Path $ConfigDir 'dkmt-devtunnel-host.err.log'
 $RunKeyPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $RunValueName = 'DKMTDevTunnelHost'
+$WatchdogTaskName = 'DKMTDevTunnelWatchdog'
 
 function Ensure-ConfigDir {
     param([string]$PathToDir)
@@ -661,6 +663,160 @@ function Invoke-HostAction {
                 }
             }
             Write-Output (([pscustomobject]$out) | ConvertTo-Json -Depth 4)
+        }
+
+        'refresh-token' {
+            $devtunnelExe = Find-DevTunnelExe
+            Assert-MicrosoftDevTunnelSignature -ExePath $devtunnelExe
+            $state = Read-HostState
+            if (-not $state -or -not $state.PSObject.Properties['tunnelId'] -or [string]::IsNullOrWhiteSpace([string]$state.tunnelId)) {
+                Invoke-HostAction -RunAction 'start'
+                return
+            }
+            $tid = [string]$state.tunnelId
+            $usePort = if ($state.PSObject.Properties['port'] -and $state.port) { [int]$state.port } else { $Port }
+            $secret = if ($state.PSObject.Properties['localSecret']) { [string]$state.localSecret } else { '' }
+            $mcpPid = if ($state.PSObject.Properties['mcpPid'] -and $state.mcpPid) { [int]$state.mcpPid } else { 0 }
+            $mcpStart = if ($state.PSObject.Properties['mcpStartFileTimeUtc'] -and $state.mcpStartFileTimeUtc) { [long]$state.mcpStartFileTimeUtc } else { [long]0 }
+            $tunnelPid = if ($state.PSObject.Properties['tunnelPid'] -and $state.tunnelPid) { [int]$state.tunnelPid } else { 0 }
+            $tunnelStart = if ($state.PSObject.Properties['tunnelStartFileTimeUtc'] -and $state.tunnelStartFileTimeUtc) { [long]$state.tunnelStartFileTimeUtc } else { [long]0 }
+
+            $health = Test-McpHealth -CheckPort $usePort -LocalSecret $secret
+            $mcpOk = [bool]($health -and ($health.ok -eq $true) -and ($health.mcpReady -eq $true))
+            $tunOk = Test-ProcessAlive -PidValue $tunnelPid -ExpectedNamePattern 'devtunnel' -ExpectedStartFileTimeUtc $tunnelStart
+            if (-not $mcpOk -or -not $tunOk) {
+                $Port = $usePort
+                Invoke-HostAction -RunAction 'start'
+                $state = Read-HostState
+            }
+
+            $remainingSec = [int64]0
+            $curTok = if ($state.PSObject.Properties['connectToken']) { [string]$state.connectToken } else { '' }
+            if (-not [string]::IsNullOrWhiteSpace($curTok)) {
+                try {
+                    $jwtParts = $curTok.Split('.')
+                    if ($jwtParts.Length -ge 2) {
+                        $b64 = $jwtParts[1].Replace('-', '+').Replace('_', '/')
+                        switch ($b64.Length % 4) {
+                            2 { $b64 += '==' }
+                            3 { $b64 += '=' }
+                        }
+                        $jwtJson = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($b64)) | ConvertFrom-Json
+                        if ($jwtJson -and $jwtJson.PSObject.Properties['exp']) {
+                            $remainingSec = [int64]$jwtJson.exp - [int64]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+                        }
+                    }
+                } catch {
+                    $remainingSec = 0
+                }
+            }
+
+            $refreshed = $false
+            if ($ForceRefresh -or $remainingSec -le 43200 -or [string]::IsNullOrWhiteSpace($curTok)) {
+                $tokenRes = Invoke-NativeCommand -FilePath $devtunnelExe -Arguments @('token', $tid, '--scopes', 'connect', '--json')
+                if ($tokenRes.ExitCode -ne 0) {
+                    throw "devtunnel token refresh failed (exit $($tokenRes.ExitCode)): $($tokenRes.Stderr.Trim())"
+                }
+                $newTok = Extract-TokenFromOutput -RawOutput $tokenRes.Stdout
+                if ([string]::IsNullOrWhiteSpace($newTok)) {
+                    throw 'Could not parse refreshed connect token.'
+                }
+                $state.connectToken = $newTok
+                $state.updatedAt = (Get-Date).ToUniversalTime().ToString('o')
+                Save-HostState -State $state
+                $curTok = $newTok
+                $refreshed = $true
+            }
+
+            # Sync refreshed token into local ~/.dkmt/dkmt-devtunnels.json if present
+            $clientPaths = @(
+                (Join-Path $HOME '.dkmt\dkmt-devtunnels.json')
+            )
+            $syncedFiles = 0
+            foreach ($cp in $clientPaths) {
+                if (Test-Path -LiteralPath $cp) {
+                    try {
+                        $rawClient = [System.IO.File]::ReadAllText($cp, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+                        if ($rawClient -and $rawClient.PSObject.Properties['devices'] -and $rawClient.devices) {
+                            $changedClient = $false
+                            foreach ($prop in $rawClient.devices.PSObject.Properties) {
+                                $entry = $prop.Value
+                                if ($entry -and (
+                                    ($entry.PSObject.Properties['url'] -and [string]$entry.url -eq [string]$state.url) -or
+                                    ($state.PSObject.Properties['alias'] -and -not [string]::IsNullOrWhiteSpace([string]$state.alias) -and $prop.Name.ToLowerInvariant() -eq ([string]$state.alias).ToLowerInvariant())
+                                )) {
+                                    if ([string]$entry.token -ne $curTok) {
+                                        $entry.token = $curTok
+                                        $changedClient = $true
+                                    }
+                                }
+                            }
+                            if ($changedClient) {
+                                $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+                                [System.IO.File]::WriteAllText($cp, (($rawClient | ConvertTo-Json -Depth 6) + "`n"), $utf8NoBom)
+                                $syncedFiles++
+                            }
+                        }
+                    } catch {
+                        # ignore malformed or locked client file
+                    }
+                }
+            }
+
+            Write-Output ([pscustomobject]@{
+                PC               = $env:COMPUTERNAME
+                Refreshed        = $refreshed
+                SyncedClientFile = $syncedFiles
+                Port             = $usePort
+                TunnelHostMasked = (Mask-TunnelHost -Url ([string]$state.url))
+            } | ConvertTo-Json -Compress)
+        }
+
+        'ensure-watchdog' {
+            $scriptFullPathResolved = (Resolve-Path -LiteralPath $ScriptFullPath).Path
+            $trArgs = @(
+                'powershell.exe',
+                '-NoProfile',
+                '-WindowStyle Hidden',
+                '-ExecutionPolicy Bypass',
+                "-File `"$scriptFullPathResolved`"",
+                '-Action refresh-token',
+                "-Port $Port"
+            )
+            if (-not [string]::IsNullOrWhiteSpace($Alias)) {
+                $trArgs += "-Alias `"$Alias`""
+            }
+            if ($CustomStatePathProvided) {
+                $trArgs += "-StatePath `"$StatePath`""
+            }
+            $trCmd = $trArgs -join ' '
+            $schtasksCmd = (Get-Command 'schtasks.exe' -ErrorAction Stop).Source
+            $res = Invoke-NativeCommand -FilePath $schtasksCmd -Arguments @(
+                '/Create', '/F',
+                '/SC', 'HOURLY', '/MO', '6',
+                '/TN', $WatchdogTaskName,
+                '/TR', $trCmd
+            )
+            if ($res.ExitCode -ne 0) {
+                throw "Failed to create Scheduled Task ${WatchdogTaskName}: $($res.Stderr.Trim())"
+            }
+            Write-Output ([pscustomobject]@{
+                PC        = $env:COMPUTERNAME
+                Watchdog  = $true
+                TaskName  = $WatchdogTaskName
+                IntervalH = 6
+                StatePath = $StatePath
+            } | ConvertTo-Json -Compress)
+        }
+
+        'remove-watchdog' {
+            $schtasksCmd = (Get-Command 'schtasks.exe' -ErrorAction Stop).Source
+            [void](Invoke-NativeCommand -FilePath $schtasksCmd -Arguments @('/Delete', '/F', '/TN', $WatchdogTaskName))
+            Write-Output ([pscustomobject]@{
+                PC       = $env:COMPUTERNAME
+                Watchdog = $false
+                TaskName = $WatchdogTaskName
+            } | ConvertTo-Json -Compress)
         }
 
         'start' {

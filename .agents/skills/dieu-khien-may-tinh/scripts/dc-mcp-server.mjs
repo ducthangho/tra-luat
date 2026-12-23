@@ -9,6 +9,7 @@
  * Zero external dependencies (Node.js >= 22 ESM).
  */
 
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -699,21 +700,27 @@ function loadDevices() {
 
 function loadTunnels(devices) {
   let raw = {};
+  let sourceFilePath = '';
   if (process.env.DKMT_TUNNELS_JSON) {
-    raw = loadJsonSource(process.env.DKMT_TUNNELS_JSON, 'tunnels config', {
-      isFilePath: false,
+    const rawEnv = process.env.DKMT_TUNNELS_JSON;
+    const asPath = !looksLikeNonPathConfig(rawEnv) && fs.existsSync(rawEnv);
+    raw = loadJsonSource(rawEnv, 'tunnels config', {
+      isFilePath: asPath,
       checkDevicesCaseDups: true,
     });
+    if (asPath) sourceFilePath = path.resolve(rawEnv);
   } else if (fs.existsSync(ALT_HOME_TUNNELS)) {
     raw = loadJsonSource(ALT_HOME_TUNNELS, 'tunnels config', {
       isFilePath: true,
       checkDevicesCaseDups: true,
     });
+    sourceFilePath = path.resolve(ALT_HOME_TUNNELS);
   } else if (fs.existsSync(DEFAULT_HOME_TUNNELS)) {
     raw = loadJsonSource(DEFAULT_HOME_TUNNELS, 'tunnels config', {
       isFilePath: true,
       checkDevicesCaseDups: true,
     });
+    sourceFilePath = path.resolve(DEFAULT_HOME_TUNNELS);
   }
 
   if (raw === null || raw === undefined) raw = {};
@@ -749,19 +756,24 @@ function loadTunnels(devices) {
     const localSecret = String(v.localSecret || '').trim();
     const fallbackMcpUrl = validateEndpointUrl(String(v.fallbackMcpUrl || '').trim(), 'device fallbackMcpUrl');
     const fallbackMcpToken = String(v.fallbackMcpToken || '').trim();
+    const tunnelId = String(v.tunnelId || '').trim();
     assertNoControlChars(name, 'tunnel device name');
     assertHeaderSafeAscii(token, 'tunnel token');
     assertHeaderSafeAscii(localSecret, 'localSecret');
     assertHeaderSafeAscii(fallbackMcpToken, 'device fallbackMcpToken');
+    assertNoControlChars(tunnelId, 'tunnelId');
 
+    const cachedTok = REFRESHED_TOKENS_BY_ALIAS.get(aliasL);
     byAlias.set(aliasL, {
       alias,
       name,
       url,
-      token,
+      token: cachedTok && cachedTok.url === url ? cachedTok.token : token,
       localSecret,
       fallbackMcpUrl,
       fallbackMcpToken,
+      tunnelId,
+      _sourceFile: sourceFilePath,
     });
   }
 
@@ -1500,6 +1512,129 @@ function isWrongPcResponse(expectedPc, respHeaders, rpcObj) {
   return { wrong: false, message: '' };
 }
 
+const REFRESHED_TOKENS_BY_ALIAS = new Map();
+const DEVTUNNEL_URL_ID_RE = /^https:\/\/([a-z0-9][a-z0-9-]*)-\d+\.([a-z0-9]+)\.devtunnels\.ms(?:\/|$)/i;
+const DEVTUNNEL_TID_RE = /^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$/i;
+
+function extractTunnelIdForRefresh(tun) {
+  if (!tun) return '';
+  const explicit = String(tun.tunnelId || '').trim();
+  if (explicit && DEVTUNNEL_TID_RE.test(explicit)) return explicit.toLowerCase();
+  const m = DEVTUNNEL_URL_ID_RE.exec(String(tun.url || '').trim());
+  if (m) return `${m[1].toLowerCase()}.${m[2].toLowerCase()}`;
+  return '';
+}
+
+function jwtIsExpiring(token, marginSec = 120) {
+  const parts = String(token || '').split('.');
+  if (parts.length < 2) return false;
+  let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4 !== 0) b64 += '=';
+  try {
+    const obj = JSON.parse(Buffer.from(b64, 'base64').toString('utf8'));
+    if (obj && typeof obj.exp === 'number') {
+      return obj.exp <= Math.floor(Date.now() / 1000) + marginSec;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+function findDevTunnelCli() {
+  const exeName = process.platform === 'win32' ? 'devtunnel.exe' : 'devtunnel';
+  const localBin = path.join(os.homedir(), '.local', 'bin', exeName);
+  if (fs.existsSync(localBin)) return localBin;
+  const pathDirs = String(process.env.PATH || '').split(path.delimiter);
+  for (const dir of pathDirs) {
+    if (!dir) continue;
+    const candidate = path.join(dir, exeName);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return '';
+}
+
+function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
+  if (!sourceFile || !fs.existsSync(sourceFile)) return;
+  try {
+    let rawText = fs.readFileSync(sourceFile, 'utf8');
+    if (rawText.startsWith('\ufeff')) rawText = rawText.slice(1);
+    const parsed = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== 'object' || !parsed.devices || typeof parsed.devices !== 'object') return;
+    let updated = false;
+    for (const [k, v] of Object.entries(parsed.devices)) {
+      if (String(k).trim().toLowerCase() === alias.toLowerCase() && v && typeof v === 'object') {
+        v.token = newToken;
+        updated = true;
+        break;
+      }
+    }
+    if (!updated) return;
+    const tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
+    fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+    fs.renameSync(tmpFile, sourceFile);
+  } catch {
+    // ignore persistence errors on read-only paths
+  }
+}
+
+function tryAutoRefreshTunnelToken(tun, secrets = null) {
+  return new Promise((resolve) => {
+    if (!tun || process.env.DKMT_DISABLE_TOKEN_AUTOREFRESH === '1') {
+      resolve(false);
+      return;
+    }
+    const tid = extractTunnelIdForRefresh(tun);
+    if (!tid) {
+      resolve(false);
+      return;
+    }
+    const exe = findDevTunnelCli();
+    if (!exe) {
+      resolve(false);
+      return;
+    }
+    execFile(
+      exe,
+      ['token', tid, '--scopes', 'connect', '--json'],
+      { timeout: 8000, windowsHide: true, encoding: 'utf8' },
+      (err, stdout) => {
+        if (err || !stdout) {
+          resolve(false);
+          return;
+        }
+        const brace = stdout.indexOf('{');
+        if (brace < 0) {
+          resolve(false);
+          return;
+        }
+        let newTok = '';
+        try {
+          const obj = JSON.parse(stdout.slice(brace));
+          newTok = String((obj && (obj.token || obj.accessToken)) || '').trim();
+          assertHeaderSafeAscii(newTok, 'refreshed tunnel token');
+        } catch {
+          resolve(false);
+          return;
+        }
+        if (!newTok || newTok === tun.token) {
+          resolve(false);
+          return;
+        }
+        tun.token = newTok;
+        if (tun.alias) {
+          REFRESHED_TOKENS_BY_ALIAS.set(tun.alias.toLowerCase(), { url: tun.url, token: newTok });
+        }
+        if (Array.isArray(secrets) && !secrets.includes(newTok)) {
+          secrets.push(newTok);
+        }
+        persistRefreshedTokenToFile(tun._sourceFile || '', tun.alias || '', newTok);
+        resolve(true);
+      }
+    );
+  });
+}
+
 function canAutoFallback(toolName, stage) {
   if (stage === 'pre_exec') return true;
   return READ_ONLY_TOOLS.has(toolName);
@@ -1520,7 +1655,15 @@ async function handleListDevices(devices, tunnels) {
     let statusText = 'Unconfigured (use Remote Desktop Commander fallback)';
     if (tun && tun.url && tun.token) {
       try {
-        const res = await httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000);
+        if (jwtIsExpiring(tun.token)) {
+          await tryAutoRefreshTunnelToken(tun);
+        }
+        let res = await httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000);
+        if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+          if (await tryAutoRefreshTunnelToken(tun)) {
+            res = await httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000);
+          }
+        }
         if (res.status >= 300 && res.status < 400) {
           statusText = `Offline (Redirect HTTP ${res.status} blocked)`;
         } else if (res.status === 200) {
@@ -1677,7 +1820,10 @@ async function handleRequest(msg) {
         method: 'tools/call',
         params: { name: toolName, arguments: cleanArgs },
       });
-      const res = await httpRequest(
+      if (jwtIsExpiring(tunnel.token)) {
+        await tryAutoRefreshTunnelToken(tunnel, secrets);
+      }
+      let res = await httpRequest(
         'POST',
         `${tunnel.url}/mcp`,
         {
@@ -1690,6 +1836,23 @@ async function handleRequest(msg) {
         1,
         READ_ONLY_TOOLS.has(toolName)
       );
+      if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+        if (await tryAutoRefreshTunnelToken(tunnel, secrets)) {
+          res = await httpRequest(
+            'POST',
+            `${tunnel.url}/mcp`,
+            {
+              ...buildHeaders(tunnel, device.name),
+              'Content-Type': 'application/json',
+            },
+            bodyStr,
+            effectiveTimeoutMs,
+            CONNECT_TIMEOUT_MS,
+            1,
+            READ_ONLY_TOOLS.has(toolName)
+          );
+        }
+      }
 
       if (res.status >= 300 && res.status < 400) {
         sendResponse({

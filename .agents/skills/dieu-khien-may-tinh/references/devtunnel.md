@@ -73,7 +73,10 @@ python .\scripts\dc-router.py benchmark --device ASUS --iterations 5
 
 Nếu muốn đăng ký thành máy chủ MCP stdio cục bộ để đạt độ trễ thấp nhất (~125–180 ms nhờ HTTP/HTTPS & Proxy Keep-Alive connection pooling và giữ đủ lược đồ 25 công cụ tương đồng Desktop Commander), trỏ cấu hình MCP tới `node <đường dẫn skill>/scripts/dc-mcp-server.mjs`.
 
-> **Lưu ý vận hành production:** `devtunnel-host.ps1` tự tái sử dụng `connectToken` hiện có khi thời hạn JWT còn trên 12 giờ (tránh làm lệch cấu hình máy khách khi khởi động lại máy) và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây. Nếu `connectToken` hết hạn (mặc định ~24 giờ của CLI Microsoft `devtunnel`), bộ định tuyến tự trả mã `20` để chuyển mượt sang `Remote Desktop Commander MCP` mà không gián đoạn công việc.
+> **Lưu ý vận hành production & tự động gia hạn token 24h:**
+> 1. **Tự gia hạn tức thời ở phía gọi (On-Demand Auto-Refresh):** Khi `connectToken` (thời hạn cố định 24 giờ của CLI Microsoft `devtunnel`) sắp/đã hết hạn hoặc bị relay trả HTTP `401`, cả `dc-router.py` lẫn `dc-mcp-server.mjs` tự động trích `tunnelId` từ URL `*.devtunnels.ms`, gọi `devtunnel token <tunnelId> --scopes connect --json` (nếu máy gọi đã đăng nhập cùng tài khoản Microsoft sở hữu tunnel), ghi đè nguyên tử token mới vào `dkmt-devtunnels.json` và thực thi tiếp lệnh trong ~0,8 giây mà không gián đoạn.
+> 2. **Watchdog & làm mới định kỳ phía host:** Có thể đăng ký tác vụ nền không cần quyền Admin bằng `.\scripts\devtunnel-host.ps1 -Action ensure-watchdog -Port 18765` (chạy `-Action refresh-token` mỗi 6 giờ để tự hồi phục tiến trình nếu dừng và làm mới token khi còn dưới 12 giờ). `devtunnel-host.ps1` cũng tái sử dụng token còn hạn `> 12 giờ` khi khởi động lại máy và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây.
+> 3. **Dự phòng mượt mà (Seamless Fallback):** Trên môi trường đám mây không cài `devtunnel` CLI (hoặc khi đặt `DKMT_DISABLE_TOKEN_AUTOREFRESH=1`), nếu token hết hạn, bộ định tuyến lập tức trả mã thoát `20` (`fallback_required: true`) trong ~1,2–1,7 giây để chuyển mượt sang `Remote Desktop Commander MCP`.
 
 ## 4. Quy tắc bảo mật bắt buộc
 

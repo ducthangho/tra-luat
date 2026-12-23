@@ -19,9 +19,11 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import socket
 import ssl
 import statistics
+import subprocess
 import sys
 import tempfile
 import time
@@ -370,30 +372,41 @@ def load_tunnels(
 ) -> tuple[dict[str, dict[str, str]], str, str]:
     """Return (by_alias_lower, global_fallback_url, global_fallback_token)."""
     data: Any = {}
+    source_file_path: str = ""
     if tunnels_file:
+        p_tf = Path(tunnels_file).expanduser()
         data = _load_json_source(
-            Path(tunnels_file).expanduser(),
+            p_tf,
             config_label="tunnels config",
             check_devices_case_dups=True,
         )
+        if p_tf.is_file():
+            source_file_path = str(p_tf.resolve())
     elif os.environ.get("DKMT_TUNNELS_JSON"):
+        raw_env_tun = os.environ["DKMT_TUNNELS_JSON"]
         data = _load_json_source(
-            os.environ["DKMT_TUNNELS_JSON"],
+            raw_env_tun,
             config_label="tunnels config",
             check_devices_case_dups=True,
         )
+        if not _looks_like_non_path_config(raw_env_tun):
+            p_env = Path(raw_env_tun).expanduser()
+            if p_env.is_file():
+                source_file_path = str(p_env.resolve())
     elif ALT_HOME_TUNNELS.is_file():
         data = _load_json_source(
             ALT_HOME_TUNNELS,
             config_label="tunnels config",
             check_devices_case_dups=True,
         )
+        source_file_path = str(ALT_HOME_TUNNELS.resolve())
     elif DEFAULT_HOME_TUNNELS.is_file():
         data = _load_json_source(
             DEFAULT_HOME_TUNNELS,
             config_label="tunnels config",
             check_devices_case_dups=True,
         )
+        source_file_path = str(DEFAULT_HOME_TUNNELS.resolve())
 
     if data is None:
         data = {}
@@ -427,10 +440,12 @@ def load_tunnels(
         t_secret = str(val.get("localSecret") or "").strip()
         t_fb_url = _validate_endpoint_url(str(val.get("fallbackMcpUrl") or "").strip(), "device fallbackMcpUrl")
         t_fb_tok = str(val.get("fallbackMcpToken") or "").strip()
+        t_tid = str(val.get("tunnelId") or "").strip()
         _assert_no_control_chars(t_name, "tunnel device name")
         _assert_header_safe_ascii(t_token, "tunnel token")
         _assert_header_safe_ascii(t_secret, "localSecret")
         _assert_header_safe_ascii(t_fb_tok, "device fallbackMcpToken")
+        _assert_no_control_chars(t_tid, "tunnelId")
 
         by_alias[alias_l] = {
             "alias": alias,
@@ -440,6 +455,8 @@ def load_tunnels(
             "localSecret": t_secret,
             "fallbackMcpUrl": t_fb_url,
             "fallbackMcpToken": t_fb_tok,
+            "tunnelId": t_tid,
+            "_sourceFile": source_file_path,
         }
 
     # Merge env vars DKMT_<ALIAS>_URL / _TOKEN / _SECRET / _NAME
@@ -985,6 +1002,133 @@ def _is_wrong_pc_response(
     return False, ""
 
 
+_DEVTUNNEL_URL_ID_RE = re.compile(
+    r"^https://([a-z0-9][a-z0-9-]*)-\d+\.([a-z0-9]+)\.devtunnels\.ms(?:/|$)",
+    re.IGNORECASE,
+)
+_DEVTUNNEL_TID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$", re.IGNORECASE)
+
+
+def _extract_tunnel_id_for_refresh(tunnel: dict[str, str] | None) -> str:
+    if not tunnel:
+        return ""
+    explicit = str(tunnel.get("tunnelId") or "").strip()
+    if explicit and _DEVTUNNEL_TID_RE.match(explicit):
+        return explicit.lower()
+    m = _DEVTUNNEL_URL_ID_RE.match(str(tunnel.get("url") or "").strip())
+    if m:
+        return f"{m.group(1).lower()}.{m.group(2).lower()}"
+    return ""
+
+
+def _jwt_is_expiring(token: str, margin_sec: int = 120) -> bool:
+    parts = (token or "").split(".")
+    if len(parts) < 2:
+        return False
+    b64 = parts[1].replace("-", "+").replace("_", "/")
+    pad = (-len(b64)) % 4
+    if pad:
+        b64 += "=" * pad
+    try:
+        payload = json.loads(base64.b64decode(b64).decode("utf-8"))
+        if isinstance(payload, dict) and isinstance(payload.get("exp"), (int, float)):
+            return float(payload["exp"]) <= (time.time() + margin_sec)
+    except Exception:
+        return False
+    return False
+
+
+def _find_devtunnel_cli() -> str:
+    local_bin = Path.home() / ".local" / "bin" / ("devtunnel.exe" if os.name == "nt" else "devtunnel")
+    if local_bin.is_file():
+        return str(local_bin)
+    found = shutil.which("devtunnel.exe" if os.name == "nt" else "devtunnel") or shutil.which("devtunnel")
+    return found or ""
+
+
+def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: str) -> None:
+    if not source_file:
+        return
+    p = Path(source_file)
+    if not p.is_file():
+        return
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8-sig"))
+        if not isinstance(raw, dict) or not isinstance(raw.get("devices"), dict):
+            return
+        updated = False
+        for k, v in raw["devices"].items():
+            if str(k).strip().lower() == alias.lower() and isinstance(v, dict):
+                v["token"] = new_token
+                updated = True
+                break
+        if not updated:
+            return
+        fd, tmp_name = tempfile.mkstemp(dir=str(p.parent), prefix=".dkmt-tok-", suffix=".json")
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            tmp_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(tmp_path, p)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def _try_auto_refresh_tunnel_token(
+    tunnel: dict[str, str] | None,
+    secrets: list[str] | None = None,
+) -> bool:
+    """Attempt to mint a fresh 24h connect token via local devtunnel CLI if logged into owner account."""
+    if not tunnel or os.environ.get("DKMT_DISABLE_TOKEN_AUTOREFRESH") == "1":
+        return False
+    tid = _extract_tunnel_id_for_refresh(tunnel)
+    if not tid:
+        return False
+    exe = _find_devtunnel_cli()
+    if not exe:
+        return False
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    try:
+        cp = subprocess.run(
+            [exe, "token", tid, "--scopes", "connect", "--json"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=8.0,
+            creationflags=creationflags,
+        )
+    except Exception:
+        return False
+    if cp.returncode != 0 or not cp.stdout:
+        return False
+    brace = cp.stdout.find("{")
+    new_tok = ""
+    if brace >= 0:
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(cp.stdout[brace:])
+            if isinstance(obj, dict):
+                new_tok = str(obj.get("token") or obj.get("accessToken") or "").strip()
+        except Exception:
+            new_tok = ""
+    if not new_tok:
+        return False
+    try:
+        _assert_header_safe_ascii(new_tok, "refreshed tunnel token")
+    except IdentityConfigError:
+        return False
+    if new_tok == tunnel.get("token"):
+        return False
+    tunnel["token"] = new_tok
+    if secrets is not None and new_tok not in secrets:
+        secrets.append(new_tok)
+    _persist_refreshed_token_to_file(str(tunnel.get("_sourceFile") or ""), tunnel.get("alias", ""), new_tok)
+    return True
+
+
 def _probe_single_device(
     device: dict[str, str],
     tunnel: dict[str, str] | None,
@@ -1002,6 +1146,9 @@ def _probe_single_device(
             "preferred_transport": "desktop-commander-mcp",
         }
 
+    if _jwt_is_expiring(tunnel.get("token", "")):
+        _try_auto_refresh_tunnel_token(tunnel)
+
     health_url = tunnel["url"] + "/health"
     headers = _build_tunnel_headers(tunnel)
     t0 = time.perf_counter()
@@ -1013,6 +1160,17 @@ def _probe_single_device(
             connect_timeout=timeout,
             read_timeout=timeout,
         )
+        if status == 401 and "x-dkmt-actual-computer" not in resp_headers:
+            if _try_auto_refresh_tunnel_token(tunnel):
+                headers = _build_tunnel_headers(tunnel)
+                t0 = time.perf_counter()
+                status, resp_headers, raw = _http_request(
+                    "GET",
+                    health_url,
+                    headers=headers,
+                    connect_timeout=timeout,
+                    read_timeout=timeout,
+                )
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
         if 300 <= status < 400:
             return {
@@ -1320,6 +1478,8 @@ def run_call(
     # Step 1: Priority 1 — Microsoft devtunnel
     if force_transport != "fallback":
         if tunnel and tunnel.get("url") and tunnel.get("token"):
+            if _jwt_is_expiring(tunnel.get("token", "")):
+                _try_auto_refresh_tunnel_token(tunnel, secrets)
             mcp_url = tunnel["url"] + "/mcp"
             _validate_proxy_for_url(mcp_url)
             call_args = dict(clean_args)
@@ -1334,6 +1494,17 @@ def run_call(
                 connect_timeout=connect_timeout,
                 read_timeout=effective_timeout,
             )
+            if not ok and http_status == 401 and "x-dkmt-actual-computer" not in resp_headers:
+                if _try_auto_refresh_tunnel_token(tunnel, secrets):
+                    headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
+                    ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = _call_mcp_http(
+                        mcp_url,
+                        headers=headers,
+                        tool_name=tool_name,
+                        arguments=call_args,
+                        connect_timeout=connect_timeout,
+                        read_timeout=effective_timeout,
+                    )
             if ok and rpc_obj is not None:
                 is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
                 if is_wrong_pc:

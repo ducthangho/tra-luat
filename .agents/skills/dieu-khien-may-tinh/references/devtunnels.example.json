@@ -4,13 +4,19 @@
       "name": "<asus-computer-name>",
       "url": "https://<tunnel-id-asus>-18765.asse.devtunnels.ms",
       "token": "<devtunnel-connect-token-asus>",
-      "localSecret": "<optional-x-dkmt-secret-asus>"
+      "localSecret": "<x-dkmt-secret-asus>"
     },
     "Desktop": {
       "name": "<desktop-computer-name>",
       "url": "https://<tunnel-id-desktop>-18765.asse.devtunnels.ms",
       "token": "<devtunnel-connect-token-desktop>",
-      "localSecret": "<optional-x-dkmt-secret-desktop>"
+      "localSecret": "<x-dkmt-secret-desktop>"
+    },
+    "NAS": {
+      "name": "<nas-computer-name>",
+      "transportMode": "direct",
+      "url": "https://<nas-https-hostname>",
+      "localSecret": "<x-dkmt-secret-nas-at-least-32-characters>"
     }
   }
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Local MCP Streamable HTTP <-> MCP Stdio bridge for Microsoft devtunnel.
+ * Local MCP Streamable HTTP <-> MCP Stdio bridge behind Microsoft devtunnel, or behind the user's
+ * own TLS reverse proxy (--transport-mode direct).
  *
  * Strictly reuses the official @wonderwhy-er/desktop-commander server over stdio.
  * Listens ONLY on 127.0.0.1. Zero external dependencies (Node.js >= 22 ESM).
@@ -11,6 +12,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 
@@ -19,16 +21,21 @@ const DEFAULT_CALL_TIMEOUT_MS = 60000;
 const INIT_TIMEOUT_MS = 60000;
 const HEALTH_RECOVERY_WAIT_MS = 1500;
 const DEFAULT_MAX_BODY_BYTES = 16 * 1024 * 1024;
+const DEFAULT_GZIP_MIN_BYTES = 1024;
+const GZIP_FAST_ABOVE_BYTES = 1024 * 1024;
+const HEADER_TIMEOUT_MS = 10000;
+const MAX_CONNECTIONS = 64;
+const MIN_DIRECT_SECRET = 32;
 const CLOSE_DRAIN_GRACE_MS = 500;
 const PAYLOAD_DRAIN_TIMEOUT_MS = 200;
 const PROTOCOL_VERSION = '2025-06-18';
-const CLIENT_INFO = { name: 'dkmt-devtunnel-vscode', version: '4.1.0' };
+const CLIENT_INFO = { name: 'dkmt-devtunnel-vscode', version: '4.2.0' };
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const DEVTUNNELS_HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.devtunnels\.ms(?::\d+)?$/i;
 
 const DEVICE_ID_SCHEMA = {
   type: 'string',
-  description: 'Target device ID or exact alias (ASUS/Desktop)',
+  description: 'Target device ID or exact configured alias (for example ASUS or Desktop)',
 };
 
 const LIST_DEVICES_TOOL = {
@@ -83,44 +90,83 @@ class BridgeCallError extends Error {
  */
 class LineSplitter {
   constructor() {
-    this.decoder = new StringDecoder('utf8');
-    this.buffer = '';
+    this.reset();
   }
 
+  /** Only the new chunk is searched, so a line of many megabytes costs O(n). */
   push(chunk, onLine) {
-    this.buffer += this.decoder.write(chunk);
-    let idx = this.buffer.indexOf('\n');
+    const text = this.decoder.write(chunk);
+    let start = 0;
+    let idx = text.indexOf('\n');
     while (idx !== -1) {
-      let line = this.buffer.slice(0, idx);
-      if (line.endsWith('\r')) {
-        line = line.slice(0, -1);
-      }
-      this.buffer = this.buffer.slice(idx + 1);
-      onLine(line);
-      idx = this.buffer.indexOf('\n');
+      this.parts.push(text.slice(start, idx));
+      this.emit(onLine);
+      start = idx + 1;
+      idx = text.indexOf('\n', start);
     }
+    if (start < text.length) this.parts.push(text.slice(start));
   }
 
   flush(onLine) {
-    this.buffer += this.decoder.end();
-    if (this.buffer.length > 0) {
-      let line = this.buffer;
-      if (line.endsWith('\r')) {
-        line = line.slice(0, -1);
-      }
-      this.buffer = '';
-      onLine(line);
-    }
+    this.parts.push(this.decoder.end());
+    if (this.parts.some(Boolean)) this.emit(onLine);
+    this.reset();
+  }
+
+  emit(onLine) {
+    const line = this.parts.join('');
+    this.parts = [];
+    onLine(line.endsWith('\r') ? line.slice(0, -1) : line);
   }
 
   reset() {
     this.decoder = new StringDecoder('utf8');
-    this.buffer = '';
+    this.parts = [];
   }
 }
 
+/** The host-side part of config.json: allowed hosts, transport mode and compression. */
+function loadHostConfig() {
+  const inline = (process.env.DKMT_CONFIG_JSON || '').trim();
+  const dir = (process.env.DKMT_CONFIG_DIR || '').trim() || path.join(os.homedir(), '.dkmt');
+  let text = '';
+  if (inline.startsWith('{')) {
+    text = inline;
+  } else {
+    const file = inline || path.join(dir, 'config.json');
+    if (!inline && !fs.existsSync(file)) return { host: {}, compression: {} };
+    text = fs.readFileSync(file, 'utf8').replace(/^\ufeff/, '');
+  }
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error('Invalid JSON syntax in config.json');
+  }
+  const host = (raw && raw.host) || {};
+  const compression = (raw && raw.compression) || {};
+  if (host.allowedHosts !== undefined && !Array.isArray(host.allowedHosts)) {
+    throw new Error('Invalid config.json: allowedHosts must be an array of strings');
+  }
+  return { host, compression };
+}
+
+/** Exact hostnames only: no wildcard, scheme, port or path. */
+function normalizeAllowedHost(raw) {
+  const h = String(raw).trim().replace(/\.$/, '').toLowerCase();
+  if (h.length > 253 || !/^[a-z0-9_-]{1,63}(?:\.[a-z0-9_-]{1,63})*$/.test(h)) {
+    throw new Error('allowedHosts entries must be exact hostnames (no wildcard, scheme, port or path)');
+  }
+  return h;
+}
+
 function parseArgs(argv) {
+  const config = loadHostConfig();
   const opts = {
+    allowedHosts: new Set((config.host.allowedHosts || []).map(normalizeAllowedHost)),
+    transportMode: config.host.transportMode || 'devtunnel',
+    compression: config.compression.mode !== 'off',
+    gzipMinBytes: Number(config.compression.minBytes || DEFAULT_GZIP_MIN_BYTES),
     port: Number(process.env.DKMT_MCP_PORT || DEFAULT_PORT),
     dcEntry: process.env.DKMT_DC_ENTRY || '',
     secret: process.env.DKMT_LOCAL_SECRET || '',
@@ -159,11 +205,21 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg.startsWith('--max-body-bytes=')) {
       opts.maxBodyBytes = Number(arg.slice('--max-body-bytes='.length));
+    } else if (arg === '--allowed-host' && i + 1 < argv.length) {
+      opts.allowedHosts.add(normalizeAllowedHost(argv[i + 1]));
+      i += 1;
+    } else if (arg.startsWith('--allowed-host=')) {
+      opts.allowedHosts.add(normalizeAllowedHost(arg.slice('--allowed-host='.length)));
+    } else if (arg === '--transport-mode' && i + 1 < argv.length) {
+      opts.transportMode = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--transport-mode=')) {
+      opts.transportMode = arg.slice('--transport-mode='.length);
     } else if (arg === '--allow-no-secret') {
       opts.allowNoSecret = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: mcp-devtunnel-server.mjs [--port N] [--dc-entry PATH] [--secret STR] [--allow-no-secret] [--call-timeout-ms MS]'
+        'Usage: mcp-devtunnel-server.mjs [--port N] [--dc-entry PATH] [--secret STR] [--allow-no-secret] [--transport-mode devtunnel|direct] [--allowed-host HOST]... [--call-timeout-ms MS]'
       );
       process.exit(0);
     }
@@ -178,6 +234,12 @@ function parseArgs(argv) {
   if (!Number.isInteger(opts.maxBodyBytes) || opts.maxBodyBytes <= 0) {
     throw new Error(`Invalid max-body-bytes: ${opts.maxBodyBytes}`);
   }
+  if (!['devtunnel', 'direct'].includes(opts.transportMode)) {
+    throw new Error('transport-mode must be devtunnel or direct');
+  }
+  if (!Number.isInteger(opts.gzipMinBytes) || opts.gzipMinBytes <= 0) {
+    throw new Error('Invalid config.json: compression.minBytes');
+  }
   if (opts.secret && hasControlChars(opts.secret)) {
     throw new Error('Control character forbidden in secret');
   }
@@ -186,13 +248,17 @@ function parseArgs(argv) {
       'Missing local secret: provide --secret / DKMT_LOCAL_SECRET (or pass --allow-no-secret explicitly for local testing)'
     );
   }
+  if (opts.transportMode === 'direct' && !opts.allowNoSecret && opts.secret.length < MIN_DIRECT_SECRET) {
+    throw new Error(`Direct mode requires a local secret of at least ${MIN_DIRECT_SECRET} characters`);
+  }
   return opts;
 }
 
 function buildChildEnv() {
   const childEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (key.toUpperCase().startsWith('DKMT_')) {
+    const name = key.toUpperCase();
+    if (name.startsWith('DKMT_') || name === 'TL_MASTER_KEY') {
       continue;
     }
     childEnv[key] = value;
@@ -331,7 +397,7 @@ function timingSafeEqualSecret(provided, expected) {
   return crypto.timingSafeEqual(providedBuf, expectedBuf) && providedStr.length > 0;
 }
 
-function isAllowedHostHeader(hostHeader) {
+function isAllowedHostHeader(hostHeader, allowedHosts) {
   if (!hostHeader || typeof hostHeader !== 'string') {
     return true;
   }
@@ -355,7 +421,7 @@ function isAllowedHostHeader(hostHeader) {
       hostname = trimmed.slice(0, colonIdx);
     }
   }
-  return LOOPBACK_HOSTS.has(hostname);
+  return LOOPBACK_HOSTS.has(hostname) || allowedHosts.has(hostname);
 }
 
 function isJsonContentType(headerValue) {
@@ -364,8 +430,27 @@ function isJsonContentType(headerValue) {
   return mediaType === 'application/json';
 }
 
+/** Equal ignoring case, or one side is the 15-character NetBIOS cut of the other's DNS name. */
+function namesMatch(a, b) {
+  const [short, long] = [a.trim().toLowerCase(), b.trim().toLowerCase()].sort((x, y) => x.length - y.length);
+  if (!short) return false;
+  return short === long || (short.length === 15 && long.length > 15 && long.startsWith(short));
+}
+
+/** True when an Accept-Encoding value allows gzip (`gzip;q=0` does not). */
+function acceptsGzip(value) {
+  return String(value || '')
+    .toLowerCase()
+    .split(',')
+    .some((part) => {
+      const [name, ...params] = part.split(';').map((p) => p.trim());
+      return name === 'gzip' && !params.some((p) => /^q=0(?:\.0*)?$/.test(p));
+    });
+}
+
 class DesktopCommanderBridge {
-  constructor(dcEntry, callTimeoutMs, secretsToRedact = []) {
+  constructor(dcEntry, callTimeoutMs, secretsToRedact = [], transport = 'devtunnel') {
+    this.transport = transport;
     this.dcEntry = dcEntry;
     this.callTimeoutMs = callTimeoutMs;
     this.secretsToRedact = secretsToRedact;
@@ -772,7 +857,7 @@ class DesktopCommanderBridge {
   buildMeta() {
     return {
       pc: this.hostname,
-      transport: 'devtunnel',
+      transport: this.transport,
     };
   }
 
@@ -789,7 +874,7 @@ class DesktopCommanderBridge {
     const text = [
       `1. ${this.hostname}`,
       `   Status: ${this.ready ? 'Online' : 'Degraded (MCP not ready)'}`,
-      '   Transport: devtunnel',
+      `   Transport: ${this.transport}`,
       `   App version: ${this.dcVersion}`,
     ].join('\n');
     return {
@@ -804,16 +889,44 @@ class DesktopCommanderBridge {
   }
 }
 
+/** Set once at startup from the command line and config.json. */
+const gzipOptions = { enabled: true, minBytes: DEFAULT_GZIP_MIN_BYTES };
+
 function sendJson(res, statusCode, body, extraHeaders = {}) {
-  const payload = JSON.stringify(body);
-  res.writeHead(statusCode, {
+  let payload = Buffer.from(JSON.stringify(body), 'utf8');
+  const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Content-Length': Buffer.byteLength(payload, 'utf8'),
     'Cache-Control': 'no-store',
     'X-DKMT-Actual-Computer': os.hostname(),
     ...extraHeaders,
-  });
+  };
+  if (gzipOptions.enabled) {
+    // RFC 7694: tells the client that compressed request bodies are welcome.
+    headers['Accept-Encoding'] = 'gzip';
+    headers.Vary = 'Accept-Encoding';
+    if (payload.length >= gzipOptions.minBytes && acceptsGzip(res.req.headers['accept-encoding'])) {
+      const packed = zlib.gzipSync(payload, { level: payload.length > GZIP_FAST_ABOVE_BYTES ? 1 : 6 });
+      if (packed.length < payload.length * 0.9) {
+        payload = packed;
+        headers['Content-Encoding'] = 'gzip';
+      }
+    }
+  }
+  headers['Content-Length'] = payload.length;
+  res.writeHead(statusCode, headers);
   res.end(payload);
+}
+
+/** Decode a request body. The size limit is enforced while inflating, and CRC32/ISIZE are checked. */
+function decodeRequestBody(buf, encoding, maxBodyBytes) {
+  const coding = String(encoding || '').trim().toLowerCase();
+  if (!coding || coding === 'identity') return buf;
+  try {
+    return zlib.gunzipSync(buf, { maxOutputLength: maxBodyBytes });
+  } catch (err) {
+    if (err && err.code === 'ERR_BUFFER_TOO_LARGE') throw new PayloadTooLargeError();
+    throw new Error('Invalid gzip request body');
+  }
 }
 
 function readBody(req, maxBodyBytes = DEFAULT_MAX_BODY_BYTES) {
@@ -838,7 +951,7 @@ function readBody(req, maxBodyBytes = DEFAULT_MAX_BODY_BYTES) {
     req.on('end', () => {
       if (settled) return;
       settled = true;
-      resolve(Buffer.concat(chunks).toString('utf8'));
+      resolve(Buffer.concat(chunks));
     });
     req.on('error', (err) => {
       if (settled) return;
@@ -964,7 +1077,7 @@ async function handleRpcMessage(msg, req, bridge) {
     const actualPc = os.hostname();
 
     for (const expected of [headerExpected, argExpected]) {
-      if (expected && expected.toLowerCase() !== actualPc.toLowerCase()) {
+      if (expected && !namesMatch(expected, actualPc)) {
         return {
           jsonrpc: '2.0',
           id,
@@ -1034,7 +1147,9 @@ async function main() {
   const dcEntry = findDesktopCommanderEntry(opts.dcEntry);
   const startedAt = Date.now();
   const secretsToRedact = opts.secret ? [opts.secret] : [];
-  const bridge = new DesktopCommanderBridge(dcEntry, opts.callTimeoutMs, secretsToRedact);
+  const bridge = new DesktopCommanderBridge(dcEntry, opts.callTimeoutMs, secretsToRedact, opts.transportMode);
+  gzipOptions.enabled = opts.compression;
+  gzipOptions.minBytes = opts.gzipMinBytes;
 
   // Kick off initial handshake immediately on startup
   bridge.ensureReady().catch((err) => {
@@ -1044,7 +1159,7 @@ async function main() {
   const server = http.createServer(async (req, res) => {
     try {
       // Host header (loopback + official *.devtunnels.ms) & Origin CSRF guards
-      if (!isAllowedHostHeader(req.headers.host)) {
+      if (!isAllowedHostHeader(req.headers.host, opts.allowedHosts)) {
         sendJson(res, 403, { ok: false, executed: false, error: 'Forbidden host header' });
         return;
       }
@@ -1071,7 +1186,7 @@ async function main() {
         const payload = {
           ok: true,
           pc: os.hostname(),
-          transport: 'devtunnel',
+          transport: opts.transportMode,
           mcpReady: bridge.ready,
           dcVersion: bridge.dcVersion,
           toolsCount: bridge.tools.length,
@@ -1099,9 +1214,21 @@ async function main() {
           return;
         }
 
+        const coding = String(req.headers['content-encoding'] || '').trim().toLowerCase();
+        if (!['', 'identity', 'gzip', 'x-gzip'].includes(coding)) {
+          sendJson(res, 415, {
+            jsonrpc: '2.0',
+            id: null,
+            executed: false,
+            error: { code: -32600, message: 'Unsupported Content-Encoding', data: { executed: false } },
+          });
+          return;
+        }
+
         let rawBody;
         try {
-          rawBody = await readBody(req, opts.maxBodyBytes);
+          const wire = await readBody(req, opts.maxBodyBytes);
+          rawBody = decodeRequestBody(wire, coding, opts.maxBodyBytes).toString('utf8');
         } catch (err) {
           if (err instanceof PayloadTooLargeError) {
             const drainPromise = drainRequestWithTimeout(req, PAYLOAD_DRAIN_TIMEOUT_MS);
@@ -1145,7 +1272,7 @@ async function main() {
             executed: false,
             error: {
               code: -32600,
-              message: 'Failed to read request body',
+              message: `Failed to read request body: ${bridge._sanitize(err.message)}`,
               data: { executed: false },
             },
           });
@@ -1213,6 +1340,9 @@ async function main() {
     }
   });
 
+  server.headersTimeout = HEADER_TIMEOUT_MS;
+  server.maxConnections = MAX_CONNECTIONS;
+
   const shutdown = () => {
     bridge.close();
     server.close(() => process.exit(0));
@@ -1232,7 +1362,7 @@ async function main() {
         host: '127.0.0.1',
         port: actualPort,
         pc: os.hostname(),
-        transport: 'devtunnel',
+        transport: opts.transportMode,
       })
     );
   });

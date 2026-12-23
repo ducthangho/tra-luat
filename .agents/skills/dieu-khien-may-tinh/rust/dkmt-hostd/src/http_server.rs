@@ -1,0 +1,687 @@
+//! Loopback HTTP front of the bridge: Host/Origin/secret guards, negotiated gzip in both
+//! directions, bounded connections and header deadlines.
+
+use crate::basics::{computer_names_match, has_control_chars, is_loopback_host, VERSION};
+use crate::bridge::{DesktopCommanderBridge, HEALTH_RECOVERY_WAIT_MS};
+use crate::gzip::{
+    accepts_gzip, compress_if_worth, gunzip_limited, parse_content_encoding, ContentCoding,
+    GunzipError,
+};
+use crate::sha256::timing_safe_equal_secret;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+const MAX_HEADER_BYTES: usize = 64 * 1024;
+const MAX_CONNECTIONS: usize = 64;
+/// Extra connections that are read just far enough to be told "busy"; beyond them, just closed.
+const MAX_BUSY_REPLIES: usize = 16;
+const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
+const BODY_TIMEOUT: Duration = Duration::from_secs(120);
+const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
+
+#[derive(Clone)]
+pub struct BridgeServerConfig {
+    pub port: u16,
+    pub secret: String,
+    pub allow_no_secret: bool,
+    pub max_body_bytes: usize,
+    /// Extra exact hostnames of a TLS reverse proxy in front of this server, lower case.
+    pub allowed_hosts: Vec<String>,
+    pub compression: bool,
+    pub min_bytes: usize,
+}
+
+fn is_allowed_host_header(host_hdr: Option<&str>, extra: &[String]) -> bool {
+    let Some(raw) = host_hdr else {
+        return true;
+    };
+    let host = raw.trim().to_ascii_lowercase();
+    let is_port = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
+    let name = if let Some(rest) = host.strip_prefix('[') {
+        let Some((inner, after)) = rest.split_once(']') else {
+            return false;
+        };
+        if !after.is_empty() && !after.strip_prefix(':').is_some_and(is_port) {
+            return false;
+        }
+        inner
+    } else {
+        match host.rsplit_once(':') {
+            Some((h, p)) if !h.contains(':') && is_port(p) => h,
+            Some(_) => return false,
+            None => host.as_str(),
+        }
+    };
+    if is_loopback_host(name) || extra.iter().any(|h| h == name) {
+        return !name.is_empty();
+    }
+    name.strip_suffix(".devtunnels.ms").is_some_and(|prefix| {
+        prefix.split('.').all(|seg| {
+            !seg.is_empty() && seg.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        })
+    })
+}
+
+fn is_json_content_type(ct: Option<&str>) -> bool {
+    ct.and_then(|c| c.split(';').next())
+        .is_some_and(|m| m.trim().eq_ignore_ascii_case("application/json"))
+}
+
+fn reason(status: u16) -> &'static str {
+    match status {
+        200 => "OK",
+        202 => "Accepted",
+        400 => "Bad Request",
+        401 => "Unauthorized",
+        403 => "Forbidden",
+        404 => "Not Found",
+        413 => "Payload Too Large",
+        415 => "Unsupported Media Type",
+        503 => "Service Unavailable",
+        _ => "Error",
+    }
+}
+
+/// How to answer the current request.
+struct Reply<'a> {
+    hostname: &'a str,
+    /// `Some(min_bytes)` when the client accepts gzip and compression is on.
+    gzip_from: Option<usize>,
+    advertise_gzip: bool,
+    close: bool,
+}
+
+impl Reply<'_> {
+    fn write(&self, stream: &mut TcpStream, status: u16, body: Option<&Value>) -> io::Result<()> {
+        let payload = body.map(|v| serde_json::to_vec(v).unwrap_or_default());
+        let packed = payload
+            .as_deref()
+            .zip(self.gzip_from)
+            .and_then(|(p, min)| compress_if_worth(p, min));
+        let encoded = packed.is_some();
+        let bytes = packed.or(payload).unwrap_or_default();
+
+        let mut out = format!("HTTP/1.1 {} {}\r\n", status, reason(status));
+        if body.is_some() {
+            out.push_str("Content-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\n");
+        }
+        if encoded {
+            out.push_str("Content-Encoding: gzip\r\n");
+        }
+        if self.advertise_gzip {
+            // RFC 7694: tells the client that compressed request bodies are welcome.
+            out.push_str("Accept-Encoding: gzip\r\nVary: Accept-Encoding\r\n");
+        }
+        out.push_str(&format!(
+            "Content-Length: {}\r\nX-DKMT-Actual-Computer: {}\r\nConnection: {}\r\n\r\n",
+            bytes.len(),
+            self.hostname,
+            if self.close { "close" } else { "keep-alive" }
+        ));
+        let mut out = out.into_bytes();
+        if bytes.len() <= 256 * 1024 {
+            out.extend_from_slice(&bytes);
+            stream.write_all(&out)?;
+        } else {
+            stream.write_all(&out)?;
+            stream.write_all(&bytes)?;
+        }
+        stream.flush()
+    }
+
+    /// Refuse a request that certainly did not run anything.
+    fn refuse(&self, stream: &mut TcpStream, status: u16, code: i64, message: &str) {
+        let body = json!({
+            "jsonrpc": "2.0",
+            "id": Value::Null,
+            "ok": false,
+            "executed": false,
+            "error": { "code": code, "message": message, "data": { "executed": false } }
+        });
+        let _ = self.write(stream, status, Some(&body));
+    }
+
+    fn refuse_plain(&self, stream: &mut TcpStream, status: u16, message: &str) {
+        let body = json!({ "ok": false, "executed": false, "error": message });
+        let _ = self.write(stream, status, Some(&body));
+    }
+}
+
+fn arm(reader: &BufReader<TcpStream>, deadline: Instant) -> io::Result<()> {
+    let left = deadline.saturating_duration_since(Instant::now());
+    if left.is_zero() {
+        return Err(io::ErrorKind::TimedOut.into());
+    }
+    reader.get_ref().set_read_timeout(Some(left))
+}
+
+/// One CRLF line, re-arming the timeout before every read so a trickle cannot extend it.
+fn read_line(
+    reader: &mut BufReader<TcpStream>,
+    deadline: Instant,
+    max: usize,
+) -> io::Result<String> {
+    let mut line = Vec::new();
+    loop {
+        if reader.buffer().is_empty() {
+            arm(reader, deadline)?;
+        }
+        let avail = reader.fill_buf()?;
+        if avail.is_empty() {
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
+        let nl = avail.iter().position(|&b| b == b'\n');
+        let take = nl.map_or(avail.len(), |i| i + 1);
+        line.extend_from_slice(&avail[..take]);
+        reader.consume(take);
+        if line.len() > max {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        if nl.is_some() {
+            let text = String::from_utf8_lossy(&line);
+            return Ok(text.trim_end_matches(['\r', '\n']).to_string());
+        }
+    }
+}
+
+fn read_full(reader: &mut BufReader<TcpStream>, mut buf: &mut [u8], deadline: Instant) -> io::Result<()> {
+    while !buf.is_empty() {
+        if reader.buffer().is_empty() {
+            arm(reader, deadline)?;
+        }
+        match reader.read(buf)? {
+            0 => return Err(io::ErrorKind::UnexpectedEof.into()),
+            n => buf = &mut buf[n..],
+        }
+    }
+    Ok(())
+}
+
+enum BodyError {
+    TooLarge,
+    Io,
+    BadGzip,
+    Unsupported,
+}
+
+impl From<io::Error> for BodyError {
+    fn from(_: io::Error) -> Self {
+        BodyError::Io
+    }
+}
+
+/// Request body after decoding. `max` limits both the bytes on the wire and the inflated size.
+fn read_request_body(
+    reader: &mut BufReader<TcpStream>,
+    headers: &HashMap<String, String>,
+    max: usize,
+) -> Result<Vec<u8>, BodyError> {
+    let coding = parse_content_encoding(headers.get("content-encoding").map(|s| s.as_str()));
+    if coding == ContentCoding::Unsupported {
+        return Err(BodyError::Unsupported);
+    }
+    let deadline = Instant::now() + BODY_TIMEOUT;
+    let is_chunked = headers
+        .get("transfer-encoding")
+        .is_some_and(|v| v.to_ascii_lowercase().contains("chunked"));
+    let raw = if is_chunked {
+        let mut out = Vec::new();
+        loop {
+            let line = read_line(reader, deadline, 1024)?;
+            let hex = line.split(';').next().unwrap_or("").trim();
+            let size = usize::from_str_radix(hex, 16).map_err(|_| BodyError::Io)?;
+            if size == 0 {
+                while !read_line(reader, deadline, MAX_HEADER_BYTES)?.is_empty() {}
+                break out;
+            }
+            if size > max - out.len() {
+                return Err(BodyError::TooLarge);
+            }
+            let start = out.len();
+            out.resize(start + size, 0);
+            read_full(reader, &mut out[start..], deadline)?;
+            read_full(reader, &mut [0u8; 2], deadline)?;
+        }
+    } else {
+        let len = match headers.get("content-length") {
+            Some(v) => v.trim().parse::<usize>().map_err(|_| BodyError::Io)?,
+            None => 0,
+        };
+        if len > max {
+            return Err(BodyError::TooLarge);
+        }
+        let mut buf = vec![0u8; len];
+        read_full(reader, &mut buf, deadline)?;
+        buf
+    };
+    if coding == ContentCoding::Identity {
+        return Ok(raw);
+    }
+    gunzip_limited(&raw, max).map_err(|e| match e {
+        GunzipError::TooLarge => BodyError::TooLarge,
+        GunzipError::Corrupt => BodyError::BadGzip,
+    })
+}
+
+/// Swallow a little of an oversized upload, so the client can read the 413 before the reset.
+fn drain_briefly(reader: &mut BufReader<TcpStream>) {
+    let mut sink = vec![0u8; 64 * 1024];
+    let deadline = Instant::now() + Duration::from_millis(400);
+    while arm(reader, deadline).is_ok() {
+        match reader.read(&mut sink) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => continue,
+        }
+    }
+}
+
+fn rpc_error(id: Value, code: i64, message: String, data: Value) -> Value {
+    let mut err = json!({ "code": code, "message": message });
+    if !data.is_null() {
+        err["data"] = data;
+    }
+    json!({ "jsonrpc": "2.0", "id": id, "error": err })
+}
+
+fn handle_rpc_message(
+    mut msg: Value,
+    headers: &HashMap<String, String>,
+    bridge: &Arc<DesktopCommanderBridge>,
+) -> Option<Value> {
+    let invalid = |id| Some(rpc_error(id, -32600, "Invalid Request".to_string(), Value::Null));
+    let Some(obj) = msg.as_object_mut() else {
+        return invalid(Value::Null);
+    };
+    // A message without id is a notification and gets no answer.
+    let id = obj.remove("id")?;
+    let version_ok = obj.get("jsonrpc").and_then(|v| v.as_str()) == Some("2.0");
+    let method = match obj.get("method").and_then(|v| v.as_str()) {
+        Some(m) if version_ok => m.to_string(),
+        _ => return invalid(id),
+    };
+    let reply = |id: Value, result: Value| Some(json!({ "jsonrpc": "2.0", "id": id, "result": result }));
+
+    match method.as_str() {
+        "ping" => reply(id, json!({})),
+        "initialize" | "tools/list" => match bridge.ensure_ready() {
+            Ok(()) if method == "initialize" => reply(id, bridge.build_initialize_result()),
+            Ok(()) => reply(id, json!({ "tools": bridge.get_tools() })),
+            Err(e) => Some(rpc_error(
+                id,
+                -32603,
+                format!("Bridge not ready: {}", bridge.sanitize(&e.message)),
+                json!({ "executed": false, "stage": "bridge_init" }),
+            )),
+        },
+        "tools/call" => {
+            let mut params = obj.remove("params").unwrap_or(Value::Null);
+            let tool = params.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            if tool.is_empty() {
+                let msg = "Invalid params: missing tool name".to_string();
+                return Some(rpc_error(id, -32602, msg, Value::Null));
+            }
+            let args = match params.get_mut("arguments").map(Value::take) {
+                Some(Value::Object(m)) => m,
+                _ => Default::default(),
+            };
+
+            let actual = &bridge.hostname;
+            let from_header = headers.get("x-dkmt-expected-computer").map(|s| s.as_str());
+            let from_args = args.get("_expectedComputer").and_then(|v| v.as_str());
+            for expected in [from_header, from_args].into_iter().flatten() {
+                let expected = expected.trim();
+                if !expected.is_empty() && !computer_names_match(expected, actual) {
+                    return Some(rpc_error(
+                        id,
+                        -32003,
+                        format!("Wrong PC: expected {}, actual {}", expected, actual),
+                        json!({
+                            "code": "WRONG_PC",
+                            "actualPc": actual,
+                            "expectedPc": expected,
+                            "executed": false
+                        }),
+                    ));
+                }
+            }
+
+            if tool == "list_devices" {
+                let _ = bridge.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS);
+                return reply(id, bridge.build_list_devices_result());
+            }
+            match bridge.call_tool(&tool, args) {
+                Ok(mut downstream) => {
+                    if let Some(err) = downstream.get_mut("error") {
+                        return Some(json!({ "jsonrpc": "2.0", "id": id, "error": err.take() }));
+                    }
+                    // Moved, not cloned: results can be many megabytes.
+                    let mut result = downstream
+                        .get_mut("result")
+                        .map(Value::take)
+                        .unwrap_or_else(|| json!({}));
+                    if let Some(map) = result.as_object_mut() {
+                        map.insert("_dkmt".to_string(), bridge.build_meta());
+                    }
+                    let mut out = json!({ "jsonrpc": "2.0", "id": id });
+                    out["result"] = result;
+                    Some(out)
+                }
+                Err(e) => Some(rpc_error(
+                    id,
+                    -32603,
+                    format!("Tool bridge error: {}", bridge.sanitize(&e.message)),
+                    json!({ "executed": e.executed.to_json(), "stage": e.stage }),
+                )),
+            }
+        }
+        other => Some(rpc_error(
+            id,
+            -32601,
+            format!("Method not found: {}", other),
+            Value::Null,
+        )),
+    }
+}
+
+fn health_payload(bridge: &Arc<DesktopCommanderBridge>, started_at: Instant) -> Value {
+    let mut snap = bridge.status_snapshot();
+    if !snap.0 {
+        let _ = bridge.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS);
+        snap = bridge.status_snapshot();
+    }
+    let (ready, dc_version, tools, last_error) = snap;
+    let mut payload = json!({
+        "ok": true,
+        "pc": bridge.hostname,
+        "transport": bridge.transport,
+        "mcpReady": ready,
+        "dcVersion": dc_version,
+        "toolsCount": tools,
+        "uptimeSec": started_at.elapsed().as_secs(),
+        "engine": "rust-dkmt-hostd",
+        "hostVersion": VERSION,
+    });
+    if !ready && !last_error.is_empty() {
+        payload["lastError"] = Value::String(last_error);
+    }
+    payload
+}
+
+struct RequestHead {
+    method: String,
+    path: String,
+    headers: HashMap<String, String>,
+}
+
+/// `None` closes the connection: idle keep-alive, slow or malformed header.
+fn read_head(reader: &mut BufReader<TcpStream>, idle: Duration) -> Option<RequestHead> {
+    let _ = reader.get_ref().set_read_timeout(Some(idle));
+    if reader.fill_buf().ok()?.is_empty() {
+        return None;
+    }
+    let deadline = Instant::now() + HEADER_TIMEOUT;
+    let mut line = read_line(reader, deadline, MAX_HEADER_BYTES).ok()?;
+    if line.is_empty() {
+        line = read_line(reader, deadline, MAX_HEADER_BYTES).ok()?;
+    }
+    let mut parts = line.split_whitespace();
+    let method = parts.next()?.to_ascii_uppercase();
+    let path = parts.next()?.split('?').next().unwrap_or("/").to_string();
+    let mut headers = HashMap::new();
+    let mut total = line.len();
+    loop {
+        let line = read_line(reader, deadline, MAX_HEADER_BYTES).ok()?;
+        if line.is_empty() {
+            break;
+        }
+        total += line.len();
+        if total > MAX_HEADER_BYTES {
+            return None;
+        }
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        }
+    }
+    Some(RequestHead {
+        method,
+        path,
+        headers,
+    })
+}
+
+fn handle_http_connection(
+    stream: TcpStream,
+    cfg: &BridgeServerConfig,
+    bridge: &Arc<DesktopCommanderBridge>,
+    started_at: Instant,
+) {
+    let _ = stream.set_nodelay(true);
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+    let mut reader = BufReader::with_capacity(64 * 1024, stream);
+    let mut idle = HEADER_TIMEOUT;
+
+    while let Some(head) = read_head(&mut reader, idle) {
+        idle = KEEP_ALIVE_IDLE;
+        let header = |k: &str| head.headers.get(k).map(|s| s.as_str());
+        let wants_close = header("connection").is_some_and(|v| v.to_ascii_lowercase().contains("close"));
+        let wants_gzip = cfg.compression && accepts_gzip(header("accept-encoding"));
+        let mut reply = Reply {
+            hostname: &bridge.hostname,
+            gzip_from: wants_gzip.then_some(cfg.min_bytes),
+            advertise_gzip: cfg.compression,
+            // Refusals below leave the body unread, so they always close.
+            close: true,
+        };
+
+        if !is_allowed_host_header(header("host"), &cfg.allowed_hosts) {
+            return reply.refuse_plain(reader.get_mut(), 403, "Forbidden host header");
+        }
+        if head.headers.contains_key("origin") {
+            let why = "Cross-origin requests are forbidden";
+            return reply.refuse_plain(reader.get_mut(), 403, why);
+        }
+        if !cfg.secret.is_empty()
+            && !timing_safe_equal_secret(header("x-dkmt-secret").unwrap_or(""), &cfg.secret)
+        {
+            return reply.refuse_plain(reader.get_mut(), 401, "Unauthorized");
+        }
+
+        let route = (head.method.as_str(), head.path.as_str());
+        let sent = match route {
+            ("GET", "/health") => {
+                reply.close = wants_close;
+                let payload = health_payload(bridge, started_at);
+                reply.write(reader.get_mut(), 200, Some(&payload))
+            }
+            ("POST", "/mcp") => {
+                if !is_json_content_type(header("content-type")) {
+                    let why = "Unsupported Media Type: Content-Type must be application/json";
+                    return reply.refuse(reader.get_mut(), 415, -32600, why);
+                }
+                let raw = match read_request_body(&mut reader, &head.headers, cfg.max_body_bytes) {
+                    Ok(b) => b,
+                    Err(e) => {
+                        let (status, why) = match e {
+                            BodyError::TooLarge => (413, "Request body too large"),
+                            BodyError::Io => (400, "Failed to read request body"),
+                            BodyError::BadGzip => (400, "Invalid gzip request body"),
+                            BodyError::Unsupported => (415, "Unsupported Content-Encoding"),
+                        };
+                        reply.refuse(reader.get_mut(), status, -32600, why);
+                        return drain_briefly(&mut reader);
+                    }
+                };
+                reply.close = wants_close;
+                answer_rpc(raw, &head.headers, bridge, &reply, reader.get_mut())
+            }
+            _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
+        };
+        if sent.is_err() || wants_close {
+            return;
+        }
+    }
+}
+
+fn answer_rpc(
+    raw: Vec<u8>,
+    headers: &HashMap<String, String>,
+    bridge: &Arc<DesktopCommanderBridge>,
+    reply: &Reply,
+    stream: &mut TcpStream,
+) -> io::Result<()> {
+    let parsed = serde_json::from_slice::<Value>(&raw);
+    drop(raw);
+    match parsed {
+        Err(_) => {
+            reply.refuse(stream, 400, -32700, "Parse error");
+            Ok(())
+        }
+        Ok(Value::Array(items)) if items.is_empty() => {
+            reply.refuse(stream, 400, -32600, "Invalid Request");
+            Ok(())
+        }
+        Ok(Value::Array(items)) => {
+            let answers: Vec<Value> = items
+                .into_iter()
+                .filter_map(|m| handle_rpc_message(m, headers, bridge))
+                .collect();
+            if answers.is_empty() {
+                return reply.write(stream, 202, None);
+            }
+            reply.write(stream, 200, Some(&Value::Array(answers)))
+        }
+        Ok(msg) => match handle_rpc_message(msg, headers, bridge) {
+            Some(answer) => reply.write(stream, 200, Some(&answer)),
+            None => reply.write(stream, 202, None),
+        },
+    }
+}
+
+/// Closing with unread input makes the OS discard our answer, and a client that never sees
+/// `executed: false` must assume its tool may have run. So read the request first.
+fn refuse_busy(stream: TcpStream, hostname: &str) {
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+    let mut reader = BufReader::new(stream);
+    let _ = read_line(&mut reader, Instant::now() + Duration::from_secs(1), MAX_HEADER_BYTES);
+    let busy = Reply {
+        hostname,
+        gzip_from: None,
+        advertise_gzip: false,
+        close: true,
+    };
+    busy.refuse_plain(reader.get_mut(), 503, "Too many connections");
+    drain_briefly(&mut reader);
+}
+
+/// Releases its connection slot when the handler thread ends, even by panic.
+struct Slot(Arc<AtomicUsize>);
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+pub fn run_bridge_http_server(
+    cfg: BridgeServerConfig,
+    bridge: Arc<DesktopCommanderBridge>,
+) -> Result<(), String> {
+    if has_control_chars(&cfg.secret) {
+        return Err("Control character forbidden in secret".to_string());
+    }
+    if cfg.secret.is_empty() && !cfg.allow_no_secret {
+        return Err(
+            "Missing local secret: provide --secret / DKMT_LOCAL_SECRET (or pass --allow-no-secret explicitly)"
+                .to_string(),
+        );
+    }
+
+    let listener = TcpListener::bind(("127.0.0.1", cfg.port))
+        .map_err(|e| format!("Failed binding 127.0.0.1:{}: {}", cfg.port, e))?;
+    let actual_port = listener.local_addr().map(|a| a.port()).unwrap_or(cfg.port);
+    let started_at = Instant::now();
+
+    let bridge_warm = Arc::clone(&bridge);
+    thread::spawn(move || {
+        if let Err(e) = bridge_warm.ensure_ready() {
+            eprintln!(
+                "[dkmt-hostd] Initial DC handshake warning: {}",
+                bridge_warm.sanitize(&e.message)
+            );
+        }
+    });
+
+    println!(
+        "{}",
+        json!({
+            "ok": true,
+            "event": "listening",
+            "host": "127.0.0.1",
+            "port": actual_port,
+            "pc": bridge.hostname,
+            "transport": bridge.transport,
+            "engine": "rust-dkmt-hostd"
+        })
+    );
+
+    let cfg = Arc::new(cfg);
+    let open = Arc::new(AtomicUsize::new(0));
+    for stream in listener.incoming().flatten() {
+        let slot = Slot(Arc::clone(&open));
+        let others = open.fetch_add(1, Ordering::SeqCst);
+        if others >= MAX_CONNECTIONS + MAX_BUSY_REPLIES {
+            continue;
+        }
+        let (cfg, bridge) = (Arc::clone(&cfg), Arc::clone(&bridge));
+        thread::spawn(move || {
+            let _slot = slot;
+            if others >= MAX_CONNECTIONS {
+                refuse_busy(stream, &bridge.hostname);
+            } else {
+                handle_http_connection(stream, &cfg, &bridge, started_at);
+            }
+        });
+    }
+    bridge.close();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_header_rules() {
+        let extra = vec!["nas.example.com".to_string()];
+        let ok = |h: &str| is_allowed_host_header(Some(h), &extra);
+        for good in [
+            "127.0.0.1:18765",
+            "localhost",
+            "[::1]:80",
+            "a-1.asse.devtunnels.ms:443",
+            "NAS.example.com:443",
+        ] {
+            assert!(ok(good), "{good}");
+        }
+        for bad in [
+            "",
+            "evil.example",
+            "x.nas.example.com",
+            "nas.example.com.evil.com",
+            "fake.devtunnels.ms.evil.com",
+            "evil-devtunnels.ms",
+            ".devtunnels.ms",
+            "nas.example.com:x",
+            "[::1",
+        ] {
+            assert!(!ok(bad), "{bad}");
+        }
+        assert!(is_allowed_host_header(None, &extra));
+    }
+}

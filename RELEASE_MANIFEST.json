@@ -5,10 +5,10 @@
   "skill_version": "1.36.71",
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
-  "file_count": 187,
-  "total_bytes": 9611509,
-  "package_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
-  "content_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
+  "file_count": 200,
+  "total_bytes": 9648437,
+  "package_hash": "0dabefef80bf97a87b598857ddf50796fa0c8c2a6f48a94a6866431d756fb8ed",
+  "content_hash": "0dabefef80bf97a87b598857ddf50796fa0c8c2a6f48a94a6866431d756fb8ed",
   "required_missing": [],
   "files": [
     {
@@ -20,6 +20,51 @@
       "path": ".gitignore",
       "size": 1282,
       "sha256": "28e4f7ee763a4bec4fc3ba130d85a77ad56d2c8c173644348fa79cbadd937d43"
+    },
+    {
+      "path": "41869eee/run.json",
+      "size": 2155,
+      "sha256": "b4ebeead1ad2ffdadb83300e8c4cf3e4fa3b4c37866c3c9532e8aa59da704c25"
+    },
+    {
+      "path": "41869eee/stderr.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "41869eee/stdout.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "5375b2b1/run.json",
+      "size": 2160,
+      "sha256": "2462fa9c3674a63b4d2114878f58137933852317d2806295019c546c2cf7becc"
+    },
+    {
+      "path": "5375b2b1/stderr.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "5375b2b1/stdout.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "9ebc3193/run.json",
+      "size": 2159,
+      "sha256": "fd89a6bfa25e6d6c6290ae3e03bff2cb1316221156539553a4035da3687b04ad"
+    },
+    {
+      "path": "9ebc3193/stderr.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "9ebc3193/stdout.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "AGENTS.md",
@@ -55,6 +100,16 @@
       "path": "agents/openai.yaml",
       "size": 224,
       "sha256": "37a33538a5cc2d9cf31089b74cb6f8a9f64b7ce08e9bc3880cf49ec3b8474843"
+    },
+    {
+      "path": "exec_3c.py",
+      "size": 320,
+      "sha256": "6f82fd5b5aeb3aca3146051131a162915daa4945eda8109c52733f07da8b04dc"
+    },
+    {
+      "path": "exec_3c_v2.py",
+      "size": 453,
+      "sha256": "14f51349e3713fae6bc28df80148d4fabb1b9e37321fd66861b09d5a1da65d4b"
     },
     {
       "path": "references/API_CONTRACT.md",
@@ -183,8 +238,8 @@
     },
     {
       "path": "references/RUNBOOK.md",
-      "size": 88992,
-      "sha256": "599ea708dfa5475bda69743f62b7048ef4c6d652095f27b9d4101ed92f100e51"
+      "size": 89106,
+      "sha256": "5ee822d5c78f03c5092b8f1d097e76475de08b11ca406314098291f1a5e0477a"
     },
     {
       "path": "references/SKILL_KERNEL_MAPPING.md",
@@ -517,6 +572,11 @@
       "sha256": "97733a880d95f8a900f39af2bcd1a59a3ecb357dfc928c01c7a06636b1b07657"
     },
     {
+      "path": "review_3c.py",
+      "size": 456,
+      "sha256": "fb7657b7c01217dc2ba24f158c74280299d3b273884608a43c99918177278f01"
+    },
+    {
       "path": "scripts/_fallback/README.md",
       "size": 818,
       "sha256": "94eda3fa7b69138e8e20fb5623b7a5911cc0ed79fa257aa06ad2a1097fe11106"
@@ -722,6 +782,11 @@
       "sha256": "ef986745f5279f866cd389819a687cfad012c5989f5b40329b6006d492ac4e5b"
     },
     {
+      "path": "scripts/tl_core/agent_creds_id.py",
+      "size": 3544,
+      "sha256": "b2408f86090cd1083b62bbc4d7a446e5013ce73c7f898d2f3f7ef4f8ca26ab08"
+    },
+    {
       "path": "scripts/tl_core/chunking.py",
       "size": 30849,
       "sha256": "9423abbfc862eff97d5670c6f4920755cefd3f9055f1a707b38446e36374774e"
@@ -883,8 +948,8 @@
     },
     {
       "path": "scripts/tl_gws.py",
-      "size": 170095,
-      "sha256": "be4054ad5cccc2bcdefe13a84f279e9d743caaec528a993b27e34d2ebce7a7b4"
+      "size": 180244,
+      "sha256": "885ed2402431508689d827ed5d81af814d9fd40d332dfa5fec823e32f9940ba7"
     },
     {
       "path": "scripts/tl_selftest.py",
@@ -893,8 +958,8 @@
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",
-      "size": 170024,
-      "sha256": "01bf1d2635a7ae8193878f54cd9f8127fb0ea6530ffe74626d1dd4c841c3f8cb"
+      "size": 185442,
+      "sha256": "1cb310ff81c0e6c8a01a5586827d34c4f33b148b93a9e743704b736ba141bac1"
     },
     {
       "path": "scripts/tl_test_fragments_bundled_2.py",

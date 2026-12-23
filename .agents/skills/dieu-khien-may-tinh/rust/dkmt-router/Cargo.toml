@@ -1,13 +1,19 @@
 [package]
 name = "dkmt-router"
-version = "4.1.0"
+version = "4.2.0"
 edition = "2021"
-description = "High-performance Rust CLI, Keep-Alive Multiplexer Daemon, and 25-tool MCP Stdio Router for dieu-khien-may-tinh 4.1"
+description = "CLI, keep-alive daemon, settings UI and MCP stdio router for dieu-khien-may-tinh 4.2"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 base64 = "0.22"
+# Pure Rust backend, pinned to releases that build on rustc 1.83 without a C compiler.
+flate2 = { version = "=1.0.34", default-features = false, features = ["rust_backend"] }
+miniz_oxide = "=0.8.0"
+crc32fast = "=1.4.2"
+adler2 = "=2.0.1"
+cfg-if = "=1.0.5"
 
 [target.'cfg(windows)'.dependencies]
 schannel = "=0.1.23"
@@ -17,3 +23,7 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# 200,000 PBKDF2 rounds take seconds in an unoptimized test build.
+[profile.test]
+opt-level = 2

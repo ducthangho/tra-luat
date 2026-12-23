@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt điều khiển máy tính</title>
+<link rel="icon" href="data:,">
+<style nonce="__CSP_NONCE__">
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f2; --card: #ffffff; --ink: #1d2320; --soft: #5d6862; --line: #d9ddd7;
+  --accent: #14685a; --accent-ink: #ffffff; --ok: #1c7a45; --warn: #9a6200; --bad: #b3261e;
+  --field: #ffffff; --hover: #eef1ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141816; --card: #1c211e; --ink: #e6ebe7; --soft: #9ba7a0; --line: #323a35;
+    --accent: #58b8a3; --accent-ink: #0c1613; --ok: #6cc991; --warn: #e0ae55; --bad: #f08a80;
+    --field: #141816; --hover: #252c28;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 20px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 0; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+p { margin: 4px 0; }
+.soft { color: var(--soft); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--hover); }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.main:hover:not(:disabled) { background: var(--accent); opacity: .9; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { display: block; font-size: 14px; }
+label > span { display: block; margin-bottom: 3px; }
+label.check { display: flex; gap: 8px; align-items: center; }
+label.check > span { margin: 0; }
+input, select, textarea { font: inherit; width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+input[type=checkbox] { width: auto; }
+textarea { min-height: 96px; font: 13px/1.45 ui-monospace, Consolas, monospace; resize: vertical; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 10px 0; align-items: end; }
+.wide { grid-column: 1 / -1; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 600; color: var(--soft); }
+th, td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td .soft { font-size: 13px; }
+td .row { flex-wrap: nowrap; justify-content: flex-end; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .fail { color: var(--bad); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.msg { margin-top: 10px; }
+.msg:empty { margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0; }
+dt { color: var(--soft); } dd { margin: 0; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cài đặt điều khiển máy tính</h1>
+    <span class="soft" id="where"></span>
+  </header>
+  <section id="ended" hidden>
+    <h2>Phiên đã kết thúc</h2>
+    <p id="endedText"></p>
+  </section>
+  <div id="app" hidden>
+    <section id="configError" hidden>
+      <h2 class="fail">Cấu hình đang lỗi</h2>
+      <p id="configErrorText"></p>
+    </section>
+
+    <section aria-labelledby="t1">
+      <div class="head"><h2 id="t1">Thiết bị</h2>
+        <div class="row"><button id="add">Thêm máy</button><button id="probe" class="main">Kiểm tra kết nối</button></div></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Máy</th><th>Kênh</th><th>Trạng thái</th><th>Độ trễ</th><th>Hạn token</th><th></th></tr></thead>
+        <tbody id="devices"></tbody></table></div>
+      <p class="msg" id="devicesMsg" role="status"></p>
+    </section>
+
+    <section id="editor" aria-labelledby="t2" hidden>
+      <div class="head"><h2 id="t2">Thêm máy</h2></div>
+      <label><span>Dán mục ghép đôi xuất từ máy đích (không bắt buộc)</span>
+        <textarea id="pair" spellcheck="false" placeholder='{"alias":"NAS","name":"NAS-PC","url":"https://...","token":"...","localSecret":"..."}'></textarea></label>
+      <div class="grid">
+        <label><span>Bí danh</span><input id="fAlias" autocomplete="off" maxlength="32"></label>
+        <label><span>Tên máy thật</span><input id="fName" autocomplete="off"></label>
+        <label><span>Kênh kết nối</span><select id="fMode">
+          <option value="devtunnel">Microsoft devtunnel</option>
+          <option value="direct">Trực tiếp qua HTTPS</option></select></label>
+        <label><span>Ứng dụng xem màn hình</span><select id="fGui">
+          <option value="">Không đặt</option><option value="anydesk">AnyDesk</option>
+          <option value="crd">Chrome Remote Desktop</option><option value="ultraviewer">UltraViewer</option></select></label>
+        <label class="wide"><span>Địa chỉ HTTPS</span><input id="fUrl" autocomplete="off" inputmode="url"></label>
+        <label id="tokenRow"><span>Connect token</span><input id="fToken" type="password" autocomplete="new-password"></label>
+        <label><span>Local secret</span><input id="fSecret" type="password" autocomplete="new-password"></label>
+        <label class="wide"><span>deviceId của Remote Desktop Commander (chỉ cần khi muốn dự phòng)</span><input id="fId" autocomplete="off"></label>
+      </div>
+      <p class="soft" id="editHint"></p>
+      <div class="row"><button id="save" class="main">Lưu máy</button><button id="cancel">Đóng</button></div>
+      <p class="msg" id="editMsg" role="status"></p>
+    </section>
+
+    <section aria-labelledby="t3">
+      <div class="head"><h2 id="t3">Proxy</h2></div>
+      <div class="grid">
+        <label><span>Chế độ</span><select id="pMode">
+          <option value="auto">Tự động: proxy hỏng thì đi thẳng</option>
+          <option value="direct">Luôn đi thẳng</option>
+          <option value="manual">Bắt buộc qua proxy</option></select></label>
+        <label><span>Địa chỉ proxy</span><input id="pUrl" autocomplete="off" placeholder="http://proxy:8080"></label>
+        <label><span>Không dùng proxy cho (cách nhau bằng dấu phẩy)</span><input id="pNo" autocomplete="off"></label>
+        <label><span>Chờ kết nối proxy (ms)</span><input id="pWait" type="number" min="50" max="60000"></label>
+        <label><span>Tạm nghỉ khi proxy hỏng (giây)</span><input id="pCool" type="number" min="0" max="3600"></label>
+      </div>
+      <label class="check"><input id="pSys" type="checkbox"><span>Dùng proxy hệ thống của Windows khi chưa đặt địa chỉ</span></label>
+      <label class="check" id="pClearRow" hidden><input id="pClear" type="checkbox"><span>Xóa địa chỉ proxy đang lưu</span></label>
+      <p class="soft" id="pInfo"></p>
+      <div class="row"><button id="pSave" class="main">Lưu proxy</button><button id="pTest">Thử proxy</button></div>
+      <p class="msg" id="pMsg" role="status"></p>
+    </section>
+
+    <section aria-labelledby="t4">
+      <div class="head"><h2 id="t4">Host trên máy này</h2></div>
+      <div id="host"></div>
+      <div class="row">
+        <button id="hRefresh">Gia hạn token</button>
+        <button id="hExport">Xuất mục ghép đôi</button>
+        <button id="hStop" class="danger">Dừng host</button>
+        <button id="tpl">Xuất mẫu biến môi trường Remote Agent</button>
+      </div>
+      <p class="msg" id="hMsg" role="status"></p>
+      <label id="outRow" hidden><span id="outLabel"></span><textarea id="out" readonly spellcheck="false"></textarea></label>
+    </section>
+
+    <section aria-labelledby="t5">
+      <div class="head"><h2 id="t5">Chẩn đoán</h2><button id="doctor" class="main">Chạy chẩn đoán</button></div>
+      <div id="report"></div>
+      <p class="msg" id="docMsg" role="status"></p>
+    </section>
+  </div>
+</main>
+<script nonce="__CSP_NONCE__">
+'use strict';
+const $ = (id) => document.getElementById(id);
+const KEY = 'dkmt-ui-token';
+const tab = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+let token = sessionStorage.getItem(KEY) || '';
+let state = null;
+let probes = {};
+let editing = null;
+let active = true;
+let over = false;
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') n.className = v;
+    else if (k === 'click') n.addEventListener('click', v);
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids) n.append(kid instanceof Node ? kid : document.createTextNode(kid ?? ''));
+  return n;
+}
+
+function say(id, text, kind) {
+  $(id).textContent = text || '';
+  $(id).className = 'msg ' + (kind || '');
+}
+
+function end(text) {
+  over = true;
+  sessionStorage.removeItem(KEY);
+  $('app').hidden = true;
+  $('ended').hidden = false;
+  $('endedText').textContent = text;
+}
+
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch(path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { 'X-DKMT-UI-Token': token, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
+    });
+  } catch {
+    end('Trang cài đặt đã tắt. Chạy lại "dkmt-router ui" để mở phiên mới.');
+    throw new Error('Trang cài đặt đã tắt');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) end('Phiên không còn hiệu lực. Chạy lại "dkmt-router ui" để mở phiên mới.');
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Lỗi HTTP ' + res.status), { status: res.status });
+  return data;
+}
+
+async function busy(button, msgId, waiting, work) {
+  button.disabled = true;
+  say(msgId, waiting);
+  try {
+    await work();
+  } catch (e) {
+    say(msgId, e.message, 'fail');
+    if (e.status === 409) {
+      await refresh().catch(() => {});
+      say(msgId, e.message + '. Trang đã nạp bản mới, hãy làm lại.', 'fail');
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+const hours = (h) => (h === null || h === undefined ? 'Không rõ' : h <= 0 ? 'Đã hết hạn' : h < 48 ? h + ' giờ' : Math.round(h / 24) + ' ngày');
+
+function renderDevices() {
+  const body = $('devices');
+  body.replaceChildren();
+  for (const d of state.devices) {
+    const p = probes[d.alias];
+    let status = d.configured ? 'Chưa kiểm tra' : 'Chưa cấu hình kênh chính';
+    let kind = d.configured ? 'soft' : 'warn';
+    if (p) {
+      status = p.online ? 'Trực tuyến' : p.devtunnel_status;
+      kind = p.online ? 'ok' : p.preferred_transport === 'blocked-wrong-pc' ? 'fail' : 'warn';
+    }
+    const statusCell = el('td', {}, el('div', { class: kind }, status));
+    if (p && p.reason) statusCell.append(el('div', { class: 'soft' }, p.reason));
+    const direct = d.transportMode === 'direct';
+    body.append(el('tr', {},
+      el('td', {}, el('strong', {}, d.alias), el('div', { class: 'soft' }, d.name)),
+      el('td', {}, direct ? 'Trực tiếp' : 'devtunnel', el('div', { class: 'soft' }, d.urlMasked)),
+      statusCell,
+      el('td', { class: 'num' }, p && p.elapsed_ms != null ? p.elapsed_ms + ' ms' : ''),
+      el('td', { class: 'num' }, direct || !d.tokenSet ? '' : hours(d.tokenExpiresInHours)),
+      el('td', {}, el('div', { class: 'row' },
+        el('button', { click: () => edit(d) }, 'Sửa'),
+        el('button', { class: 'danger', click: (ev) => remove(d, ev.target) }, 'Xóa')))));
+  }
+  if (!state.devices.length) body.append(el('tr', {}, el('td', { colspan: '6', class: 'soft' }, 'Chưa có máy nào. Chọn "Thêm máy" để bắt đầu.')));
+}
+
+function renderProxy() {
+  const p = state.proxy;
+  if (!p) return;
+  $('pMode').value = p.mode;
+  $('pUrl').value = '';
+  $('pUrl').placeholder = p.hasUrl ? 'Đã đặt (ẩn): ' + p.urlMasked : 'http://proxy:8080';
+  $('pNo').value = p.noProxy.join(', ');
+  $('pWait').value = p.connectTimeoutMs;
+  $('pCool').value = p.cooldownSec;
+  $('pSys').checked = p.useSystemProxy;
+  $('pClear').checked = false;
+  $('pClearRow').hidden = !p.hasUrl;
+  const info = [p.systemProxyEnabled ? 'Windows đang bật proxy hệ thống.' : 'Windows không bật proxy hệ thống.'];
+  if (p.pacConfigured) info.push('Windows có cấu hình PAC, công cụ chưa hỗ trợ PAC nên cần đặt địa chỉ proxy.');
+  if (state.hashes.config === null) info.push('Cấu hình lấy từ biến môi trường nên không sửa được ở đây.');
+  $('pInfo').textContent = info.join(' ');
+  $('pSave').disabled = state.hashes.config === null;
+}
+
+function renderHost() {
+  const h = state.host;
+  const box = $('host');
+  box.replaceChildren();
+  for (const id of ['hRefresh', 'hStop']) $(id).disabled = !h || !state.hostdFound;
+  $('hExport').disabled = !h;
+  if (h && h.transport_mode === 'direct') $('hRefresh').disabled = true;
+  if (!h) {
+    box.append(el('p', { class: 'soft' }, 'Máy này không chạy host, nên máy khác chưa điều khiển được nó.'));
+    return;
+  }
+  const rows = [
+    ['Trạng thái', h.mcp_ready ? 'Sẵn sàng' : h.running ? 'Đang khởi động Desktop Commander' : 'Không chạy'],
+    ['Cổng', h.port],
+    ['Kênh', h.transport_mode === 'direct' ? 'Trực tiếp' : 'devtunnel'],
+    ['Địa chỉ', h.url_masked || 'Chưa có'],
+    ['Local secret', h.has_secret ? 'Đã đặt (ẩn)' : 'Chưa đặt'],
+  ];
+  if (h.transport_mode !== 'direct') rows.push(['Hạn token', hours(h.token_expires_in_hours)]);
+  const dl = el('dl');
+  for (const [k, v] of rows) dl.append(el('dt', {}, k), el('dd', {}, String(v)));
+  box.append(dl);
+}
+
+async function refresh() {
+  state = await api('/api/state');
+  $('where').textContent = state.computer + ' · ' + state.version;
+  $('configError').hidden = !state.error;
+  $('configErrorText').textContent = state.error || '';
+  renderDevices();
+  renderProxy();
+  renderHost();
+}
+
+function modeChanged() {
+  $('tokenRow').hidden = $('fMode').value === 'direct';
+}
+
+function edit(d) {
+  editing = d;
+  $('editor').hidden = false;
+  $('t2').textContent = d ? 'Sửa ' + d.alias : 'Thêm máy';
+  $('pair').value = '';
+  $('fAlias').value = d ? d.alias : '';
+  $('fAlias').readOnly = Boolean(d);
+  $('fName').value = d ? d.name : '';
+  $('fMode').value = d ? d.transportMode : 'devtunnel';
+  $('fGui').value = d ? d.preferredGui : '';
+  const kept = (set) => (set ? 'Đã đặt (ẩn), để trống nếu giữ nguyên' : '');
+  for (const [id, hint] of [
+    ['fUrl', d && d.urlMasked ? 'Đang dùng ' + d.urlMasked + ', để trống nếu giữ nguyên' : 'https://...'],
+    ['fToken', kept(d && d.tokenSet)], ['fSecret', kept(d && d.secretSet)], ['fId', kept(d && d.hasDeviceId)],
+  ]) { $(id).value = ''; $(id).placeholder = hint; }
+  $('editHint').textContent = 'Kênh trực tiếp cần HTTPS và local secret từ 32 ký tự. Trang này không bao giờ hiện lại token hay secret đã lưu.';
+  say('editMsg', '');
+  modeChanged();
+  $('editor').scrollIntoView({ block: 'nearest' });
+  (d ? $('fName') : $('fAlias')).focus();
+}
+
+function fillFromPair() {
+  let v;
+  try { v = JSON.parse($('pair').value); } catch { return; }
+  if (!v || typeof v !== 'object') return;
+  const put = (id, x) => { if (typeof x === 'string' && x) $(id).value = x; };
+  if (!editing) put('fAlias', v.alias);
+  put('fName', v.name); put('fUrl', v.url); put('fToken', v.token); put('fSecret', v.localSecret);
+  $('fMode').value = v.transportMode === 'direct' ? 'direct' : 'devtunnel';
+  modeChanged();
+  $('pair').value = '';
+  say('editMsg', 'Đã điền từ mục ghép đôi. Kiểm tra lại rồi lưu.', 'ok');
+}
+
+async function remove(d, button) {
+  if (!confirm('Xóa ' + d.alias + ' khỏi cấu hình trên máy này?')) return;
+  await busy(button, 'devicesMsg', 'Đang xóa...', async () => {
+    await api('/api/device/delete', { alias: d.alias, confirm: true, devicesHash: state.hashes.devices, tunnelsHash: state.hashes.tunnels });
+    await refresh();
+    say('devicesMsg', 'Đã xóa ' + d.alias + '.', 'ok');
+  });
+}
+
+function showOut(label, value) {
+  $('outRow').hidden = false;
+  $('outLabel').textContent = label;
+  $('out').value = value;
+  $('out').focus();
+  $('out').select();
+}
+
+const on = (id, f) => $(id).addEventListener('click', f);
+on('add', () => edit(null));
+on('cancel', () => { $('editor').hidden = true; });
+$('fMode').addEventListener('change', modeChanged);
+$('pair').addEventListener('input', fillFromPair);
+
+on('probe', () => busy($('probe'), 'devicesMsg', 'Đang kiểm tra...', async () => {
+  const r = await api('/api/probe', {});
+  probes = Object.fromEntries(r.devices.map((d) => [d.alias, d]));
+  renderDevices();
+  const up = r.devices.filter((d) => d.online).length;
+  say('devicesMsg', up + '/' + r.devices.length + ' máy trực tuyến.', up === r.devices.length ? 'ok' : 'warn');
+}));
+
+on('save', () => busy($('save'), 'editMsg', 'Đang lưu...', async () => {
+  const alias = $('fAlias').value.trim();
+  await api('/api/device/save', {
+    isNew: !editing, alias, name: $('fName').value, transportMode: $('fMode').value, preferredGui: $('fGui').value,
+    url: $('fUrl').value, token: $('fToken').value, localSecret: $('fSecret').value, deviceId: $('fId').value,
+    devicesHash: state.hashes.devices, tunnelsHash: state.hashes.tunnels,
+  });
+  delete probes[alias];
+  await refresh();
+  $('editor').hidden = true;
+  say('devicesMsg', 'Đã lưu ' + alias + '.', 'ok');
+}));
+
+on('pSave', () => busy($('pSave'), 'pMsg', 'Đang lưu...', async () => {
+  await api('/api/proxy/save', {
+    mode: $('pMode').value, url: $('pUrl').value, clearUrl: $('pClear').checked,
+    noProxy: $('pNo').value.split(',').map((s) => s.trim()).filter(Boolean),
+    useSystemProxy: $('pSys').checked, connectTimeoutMs: Number($('pWait').value), cooldownSec: Number($('pCool').value),
+    configHash: state.hashes.config,
+  });
+  await refresh();
+  say('pMsg', 'Đã lưu proxy.', 'ok');
+}));
+
+on('pTest', () => busy($('pTest'), 'pMsg', 'Đang thử...', async () => {
+  const r = await api('/api/proxy/test', { url: $('pUrl').value });
+  if (r.via === 'direct') say('pMsg', 'Cấu hình hiện tại đi thẳng, không qua proxy.', 'ok');
+  else say('pMsg', r.detail, r.ok ? 'ok' : 'fail');
+}));
+
+on('hRefresh', () => busy($('hRefresh'), 'hMsg', 'Đang gia hạn...', async () => {
+  await api('/api/host/refresh-token', {});
+  await refresh();
+  say('hMsg', 'Đã kiểm tra và gia hạn token khi cần.', 'ok');
+}));
+
+on('hStop', () => {
+  if (!confirm('Dừng host? Các máy khác sẽ mất kết nối tới máy này.')) return;
+  busy($('hStop'), 'hMsg', 'Đang dừng...', async () => {
+    await api('/api/host/stop', { confirm: true });
+    await refresh();
+    say('hMsg', 'Đã dừng host.', 'ok');
+  });
+});
+
+on('hExport', () => {
+  if (!confirm('Mục ghép đôi chứa token và secret thật, ai có nó đều chạy được lệnh trên máy này. Hiện ra?')) return;
+  busy($('hExport'), 'hMsg', 'Đang xuất...', async () => {
+    const r = await api('/api/host/export', { confirm: true });
+    showOut('Mục ghép đôi (bí mật, chỉ dán vào máy của bạn)', JSON.stringify(r.entry, null, 2));
+    say('hMsg', '');
+  });
+});
+
+on('tpl', () => busy($('tpl'), 'hMsg', 'Đang tạo mẫu...', async () => {
+  const r = await api('/api/export-template', {});
+  showOut('Mẫu biến môi trường, hãy thay các chỗ <...>', Object.entries(r).map(([k, v]) => k + '=' + JSON.stringify(v)).join('\n\n'));
+  say('hMsg', '');
+}));
+
+on('doctor', () => busy($('doctor'), 'docMsg', 'Đang chẩn đoán...', async () => {
+  const r = await api('/api/doctor', {});
+  const names = { ok: 'Đạt', warn: 'Cảnh báo', fail: 'Lỗi', skip: 'Bỏ qua' };
+  const rows = r.checks.map((c) => el('tr', {}, el('td', {}, c.title),
+    el('td', { class: c.status === 'skip' ? 'soft' : c.status }, names[c.status] || c.status), el('td', {}, c.detail)));
+  $('report').replaceChildren(el('div', { class: 'scroll' }, el('table', {}, el('tbody', {}, ...rows))));
+  say('docMsg', r.ok ? 'Không có lỗi chặn.' : 'Có lỗi cần xử lý (mã ' + r.exit_code + ').', r.ok ? 'ok' : 'fail');
+}));
+
+for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { active = true; }, { passive: true });
+async function beat() {
+  if (over) return;
+  const was = active;
+  active = false;
+  await api('/api/heartbeat', { tab, active: was }).catch(() => {});
+}
+setInterval(beat, 20000);
+addEventListener('pagehide', () => {
+  if (!over && token) navigator.sendBeacon('/api/close', JSON.stringify({ tab, token }));
+});
+addEventListener('pageshow', (e) => { if (e.persisted) beat(); });
+
+(async () => {
+  const m = /^#t=([0-9a-f]{64})$/.exec(location.hash);
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  try {
+    if (m) {
+      token = (await api('/api/session', { nonce: m[1] })).sessionToken;
+      sessionStorage.setItem(KEY, token);
+    }
+    if (!token) {
+      end('Hãy chạy "dkmt-router ui" để mở trang này.');
+      return;
+    }
+    await beat();
+    await refresh();
+    if (!over) $('app').hidden = false;
+  } catch (e) {
+    if (!over) end(e.message);
+  }
+})();
+</script>
+</body>
+</html>

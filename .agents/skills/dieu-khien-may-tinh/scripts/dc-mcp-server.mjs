@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * Optional lightweight MCP stdio router for dieu-khien-may-tinh 4.1.
+ * Optional lightweight MCP stdio router for dieu-khien-may-tinh 4.2.
  *
- * Reads devices.json and ~/.gemini/config/dkmt-devtunnels.json (or DKMT_TUNNELS_JSON),
+ * Reads config.json, devices.json and dkmt-devtunnels.json from ~/.dkmt (or DKMT_*_JSON),
  * exposes Desktop Commander-compatible tool schemas, and forwards calls directly to
- * the target device's devtunnel MCP HTTP endpoint with strict exact-alias verification.
+ * the target device's MCP HTTP endpoint (devtunnel or direct) with strict exact-alias verification.
  *
  * Zero external dependencies (Node.js >= 22 ESM).
  */
 
 import { execFile } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -17,16 +18,28 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';
+import zlib from 'node:zlib';
 import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = path.resolve(SCRIPT_DIR, '..');
-const DEFAULT_HOME_DEVICES = path.join(os.homedir(), '.gemini', 'config', 'dkmt-devices.json');
-const ALT_HOME_TUNNELS = path.join(os.homedir(), '.dkmt', 'dkmt-devtunnels.json');
-const DEFAULT_HOME_TUNNELS = path.join(os.homedir(), '.gemini', 'config', 'dkmt-devtunnels.json');
+const HOME_DIR = os.homedir();
+const CONFIG_DIR = (process.env.DKMT_CONFIG_DIR || '').trim() || path.join(HOME_DIR, '.dkmt');
+const DEVICE_FILES = [
+  path.join(CONFIG_DIR, 'devices.json'),
+  path.join(SKILL_DIR, 'references', 'devices.json'),
+  path.join(HOME_DIR, '.gemini', 'config', 'dkmt-devices.json'),
+];
+const TUNNEL_FILES = [
+  path.join(CONFIG_DIR, 'dkmt-devtunnels.json'),
+  path.join(HOME_DIR, '.gemini', 'config', 'dkmt-devtunnels.json'),
+];
+const RESERVED_ALIASES = new Set(['local', 'mcp', 'devices', 'tunnels', 'fallback_mcp', 'config', 'state', 'creds']);
+const MIN_DIRECT_SECRET = 32;
+const MASTER_KEY_VARS = ['DKMT_MASTER_KEY', 'TL_MASTER_KEY'];
 const PROTOCOL_VERSION = '2025-06-18';
-const SERVER_INFO = { name: 'dkmt-devtunnel', version: '4.1.0' };
+const SERVER_INFO = { name: 'dkmt-devtunnel', version: '4.2.0' };
 const REQUEST_TIMEOUT_MS = Number(process.env.DKMT_CALL_TIMEOUT_MS || 65000);
 const CONNECT_TIMEOUT_MS = Number(process.env.DKMT_CONNECT_TIMEOUT_MS || 5000);
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
@@ -52,7 +65,7 @@ const READ_ONLY_TOOLS = new Set([
 
 const DEVICE_ID_PROP = {
   type: 'string',
-  description: 'Target device ID, exact alias (ASUS/Desktop), or exact computer name.',
+  description: 'Target device ID, exact configured alias (for example ASUS or Desktop), or exact computer name.',
 };
 
 const TOOL_SPECS = [
@@ -321,34 +334,38 @@ const TOOLS = TOOL_SPECS.map((spec) => ({
  */
 class LineSplitter {
   constructor() {
-    this.decoder = new StringDecoder('utf8');
-    this.buffer = '';
+    this.reset();
   }
 
+  /** Only the new chunk is searched, so a line of many megabytes costs O(n). */
   push(chunk, onLine) {
-    this.buffer += this.decoder.write(chunk);
-    let idx = this.buffer.indexOf('\n');
+    const text = this.decoder.write(chunk);
+    let start = 0;
+    let idx = text.indexOf('\n');
     while (idx !== -1) {
-      let line = this.buffer.slice(0, idx);
-      if (line.endsWith('\r')) {
-        line = line.slice(0, -1);
-      }
-      this.buffer = this.buffer.slice(idx + 1);
-      onLine(line);
-      idx = this.buffer.indexOf('\n');
+      this.parts.push(text.slice(start, idx));
+      this.emit(onLine);
+      start = idx + 1;
+      idx = text.indexOf('\n', start);
     }
+    if (start < text.length) this.parts.push(text.slice(start));
   }
 
   flush(onLine) {
-    this.buffer += this.decoder.end();
-    if (this.buffer.length > 0) {
-      let line = this.buffer;
-      if (line.endsWith('\r')) {
-        line = line.slice(0, -1);
-      }
-      this.buffer = '';
-      onLine(line);
-    }
+    this.parts.push(this.decoder.end());
+    if (this.parts.some(Boolean)) this.emit(onLine);
+    this.reset();
+  }
+
+  emit(onLine) {
+    const line = this.parts.join('');
+    this.parts = [];
+    onLine(line.endsWith('\r') ? line.slice(0, -1) : line);
+  }
+
+  reset() {
+    this.decoder = new StringDecoder('utf8');
+    this.parts = [];
   }
 }
 
@@ -578,6 +595,104 @@ function loadJsonSource(source, configLabel = 'config', { isFilePath = false, ch
   return parseJsonStrict(text, configLabel, checkDevicesCaseDups);
 }
 
+const DEFAULT_PROXY = Object.freeze({
+  mode: 'auto',
+  url: '',
+  noProxy: [],
+  connectTimeoutMs: 800,
+  cooldownSec: 45,
+});
+const DEFAULT_APP_CONFIG = Object.freeze({ proxy: DEFAULT_PROXY, deviceProxy: new Map(), compression: true, cloudBundle: {} });
+let appConfig = DEFAULT_APP_CONFIG;
+
+function configSection(obj, key) {
+  const val = obj[key];
+  if (val === undefined || val === null) return {};
+  if (typeof val !== 'object' || Array.isArray(val)) {
+    throw new Error(`Invalid config.json: ${key} must be an object`);
+  }
+  return val;
+}
+
+function parseProxySettings(obj, base) {
+  const bad = (why) => new Error(`Invalid config.json: ${why}`);
+  const has = (key) => obj[key] !== undefined && obj[key] !== null;
+  const integer = (key, low, high) => {
+    if (!has(key)) return base[key];
+    if (!Number.isInteger(obj[key]) || obj[key] < low || obj[key] > high) {
+      throw bad(`${key} must be an integer from ${low} to ${high}`);
+    }
+    return obj[key];
+  };
+  const mode = has('mode') ? String(obj.mode).trim().toLowerCase() : base.mode;
+  if (!['auto', 'direct', 'manual'].includes(mode)) throw bad('proxy.mode must be auto, direct or manual');
+  if (has('url') && typeof obj.url !== 'string') throw bad('url must be a string');
+  if (has('noProxy') && !(Array.isArray(obj.noProxy) && obj.noProxy.every((x) => typeof x === 'string'))) {
+    throw bad('noProxy must be an array of strings');
+  }
+  if (has('useSystemProxy') && typeof obj.useSystemProxy !== 'boolean') {
+    throw bad('proxy.useSystemProxy must be true or false');
+  }
+  return {
+    mode,
+    url: has('url') ? obj.url.trim() : base.url,
+    noProxy: has('noProxy') ? obj.noProxy : base.noProxy,
+    connectTimeoutMs: integer('connectTimeoutMs', 50, 60000),
+    cooldownSec: integer('cooldownSec', 0, 3600),
+  };
+}
+
+/** Read config.json. No file means defaults; an invalid file is a configuration error. */
+function loadAppConfig() {
+  let raw;
+  if ((process.env.DKMT_CONFIG_JSON || '').trim()) {
+    raw = loadJsonSource(process.env.DKMT_CONFIG_JSON, 'config.json');
+  } else {
+    const file = path.join(CONFIG_DIR, 'config.json');
+    if (!fs.existsSync(file)) return DEFAULT_APP_CONFIG;
+    raw = loadJsonSource(file, 'config.json', { isFilePath: true });
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Invalid config.json: top level must be an object');
+  }
+  if (raw.version !== undefined && raw.version !== 1) {
+    throw new Error('Invalid config.json: unsupported version');
+  }
+  const proxy = parseProxySettings(configSection(raw, 'proxy'), DEFAULT_PROXY);
+  const deviceProxy = new Map();
+  const devices = configSection(raw, 'devices');
+  for (const alias of Object.keys(devices)) {
+    const entry = configSection(devices, alias);
+    if (entry.proxy) deviceProxy.set(alias.trim().toLowerCase(), parseProxySettings(configSection(entry, 'proxy'), proxy));
+  }
+  const compression = configSection(raw, 'compression').mode;
+  if (![undefined, null, 'auto', 'off'].includes(compression)) {
+    throw new Error('Invalid config.json: compression.mode must be auto or off');
+  }
+  const cloudBundle = configSection(raw, 'cloudBundle');
+  if (['url', 'gdriveFileId', 'file'].some((k) => typeof (cloudBundle[k] ?? '') !== 'string')) {
+    throw new Error('Invalid config.json: cloudBundle entries must be strings');
+  }
+  return { proxy, deviceProxy, compression: compression !== 'off', cloudBundle };
+}
+
+/** Equal ignoring case, or one side is the 15-character NetBIOS cut of the other's DNS name. */
+function namesMatch(a, b) {
+  const [short, long] = [a.trim().toLowerCase(), b.trim().toLowerCase()].sort((x, y) => x.length - y.length);
+  if (!short) return false;
+  return short === long || (short.length === 15 && long.length > 15 && long.startsWith(short));
+}
+
+const isDirect = (tun) => Boolean(tun) && tun.transportMode === 'direct';
+const isConfigured = (tun) => Boolean(tun && tun.url && (isDirect(tun) ? tun.localSecret : tun.token));
+const transportLabel = (tun) => (isDirect(tun) ? 'direct' : 'devtunnel');
+
+function assertAliasAllowed(alias) {
+  if (RESERVED_ALIASES.has(alias.toLowerCase())) {
+    throw new Error(`Reserved device alias not allowed: ${alias.toLowerCase()}`);
+  }
+}
+
 function appendUrlAndHost(list, rawUrl) {
   const val = String(rawUrl || '').trim();
   if (!val) return;
@@ -594,7 +709,9 @@ function appendUrlAndHost(list, rawUrl) {
 }
 
 function collectSecrets(devices, tunnels, globalFallbackUrl = '', globalFallbackToken = '') {
-  const list = [];
+  const list = MASTER_KEY_VARS.map((k) => (process.env[k] || '').trim());
+  appendUrlAndHost(list, process.env.DKMT_CREDS_URL);
+  appendUrlAndHost(list, appConfig.cloudBundle.url);
   if (globalFallbackToken) list.push(globalFallbackToken);
   appendUrlAndHost(list, globalFallbackUrl);
   for (const d of devices || []) {
@@ -608,6 +725,17 @@ function collectSecrets(devices, tunnels, globalFallbackUrl = '', globalFallback
       for (const urlField of ['url', 'fallbackMcpUrl']) {
         if (t && t[urlField]) appendUrlAndHost(list, t[urlField]);
       }
+    }
+  }
+  const proxies = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy'].map((k) => process.env[k] || '');
+  proxies.push(appConfig.proxy.url, ...[...appConfig.deviceProxy.values()].map((p) => p.url));
+  for (const raw of proxies.map((p) => p.trim()).filter(Boolean)) {
+    list.push(raw);
+    const rest = raw.split('://').pop();
+    const at = rest.lastIndexOf('@');
+    if (at > 0) {
+      const userinfo = rest.slice(0, at);
+      list.push(userinfo, userinfo.slice(userinfo.indexOf(':') + 1));
     }
   }
   return [...new Set(list.filter((s) => typeof s === 'string' && s.length >= 4))].sort(
@@ -647,20 +775,27 @@ function loadDevices() {
   if (process.env.DKMT_DEVICES_JSON) {
     candidates.push({ value: process.env.DKMT_DEVICES_JSON, isFilePath: false });
   } else {
-    const skillDevices = path.join(SKILL_DIR, 'references', 'devices.json');
-    if (fs.existsSync(skillDevices)) candidates.push({ value: skillDevices, isFilePath: true });
-    if (fs.existsSync(DEFAULT_HOME_DEVICES)) candidates.push({ value: DEFAULT_HOME_DEVICES, isFilePath: true });
+    const found = DEVICE_FILES.find((f) => fs.existsSync(f));
+    if (found) candidates.push({ value: found, isFilePath: true });
   }
   if (candidates.length === 0) return { devices: [], hasDevicesSource: false };
 
   const raw = loadJsonSource(candidates[0].value, 'devices config', {
     isFilePath: candidates[0].isFilePath,
   });
+  return { devices: parseDevices(raw), hasDevicesSource: true };
+}
+
+/** Validate a devices document. */
+function parseDevices(raw) {
   let items;
+  let idOptional = false;
   if (Array.isArray(raw)) {
     items = raw;
   } else if (raw && typeof raw === 'object' && Array.isArray(raw.devices)) {
     items = raw.devices;
+    if (![undefined, 1, 2].includes(raw.version)) throw new Error('Unsupported devices JSON version');
+    idOptional = raw.version === 2;
   } else {
     throw new Error('Invalid devices JSON format');
   }
@@ -677,8 +812,15 @@ function loadDevices() {
     const alias = String(entry.alias || '').trim();
     const name = String(entry.name || '').trim();
     const deviceId = String(entry.deviceId || '').trim();
-    if (!alias || !name || !deviceId) {
+    if (idOptional && (!alias || !name)) {
+      throw new Error('Device entry missing alias or name');
+    }
+    if (!idOptional && (!alias || !name || !deviceId)) {
       throw new Error('Device entry missing alias, name, or deviceId');
+    }
+    assertAliasAllowed(alias);
+    if (!['', 'anydesk', 'crd', 'ultraviewer'].includes(String(entry.preferredGui || '').trim().toLowerCase())) {
+      throw new Error('preferredGui must be anydesk, crd or ultraviewer');
     }
     assertNoControlChars(alias, 'device alias');
     assertNoControlChars(name, 'device name');
@@ -686,7 +828,7 @@ function loadDevices() {
     const ak = alias.toLowerCase();
     const nk = name.toLowerCase();
     const ik = deviceId.toLowerCase();
-    if (seenAlias.has(ak) || seenName.has(nk) || seenId.has(ik)) {
+    if (seenAlias.has(ak) || seenName.has(nk) || (ik && seenId.has(ik))) {
       throw new Error('Duplicate alias, name, or deviceId in devices config');
     }
     seenAlias.add(ak);
@@ -695,7 +837,7 @@ function loadDevices() {
     devices.push({ alias, name, deviceId });
   }
 
-  return { devices, hasDevicesSource: true };
+  return devices;
 }
 
 function loadTunnels(devices) {
@@ -709,20 +851,18 @@ function loadTunnels(devices) {
       checkDevicesCaseDups: true,
     });
     if (asPath) sourceFilePath = path.resolve(rawEnv);
-  } else if (fs.existsSync(ALT_HOME_TUNNELS)) {
-    raw = loadJsonSource(ALT_HOME_TUNNELS, 'tunnels config', {
-      isFilePath: true,
-      checkDevicesCaseDups: true,
-    });
-    sourceFilePath = path.resolve(ALT_HOME_TUNNELS);
-  } else if (fs.existsSync(DEFAULT_HOME_TUNNELS)) {
-    raw = loadJsonSource(DEFAULT_HOME_TUNNELS, 'tunnels config', {
-      isFilePath: true,
-      checkDevicesCaseDups: true,
-    });
-    sourceFilePath = path.resolve(DEFAULT_HOME_TUNNELS);
+  } else {
+    const found = TUNNEL_FILES.find((f) => fs.existsSync(f));
+    if (found) {
+      raw = loadJsonSource(found, 'tunnels config', { isFilePath: true, checkDevicesCaseDups: true });
+      sourceFilePath = path.resolve(found);
+    }
   }
+  return parseTunnels(raw, sourceFilePath, devices, process.env);
+}
 
+/** Validate a tunnels document and merge the `DKMT_<ALIAS>_*` variables of `env` into it. */
+function parseTunnels(raw, sourceFilePath, devices, env) {
   if (raw === null || raw === undefined) raw = {};
   if (typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Invalid tunnels JSON format');
@@ -750,6 +890,11 @@ function loadTunnels(devices) {
     if (byAlias.has(aliasL)) {
       throw new Error('Duplicate device alias (case-insensitive) in tunnels config');
     }
+    assertAliasAllowed(alias);
+    const transportMode = String(v.transportMode || 'devtunnel').trim().toLowerCase();
+    if (!['devtunnel', 'direct'].includes(transportMode)) {
+      throw new Error('transportMode must be devtunnel or direct');
+    }
     const name = String(v.name || '').trim();
     const url = validateEndpointUrl(String(v.url || '').trim(), 'tunnel url');
     const token = String(v.token || '').trim();
@@ -768,22 +913,24 @@ function loadTunnels(devices) {
       alias,
       name,
       url,
-      token: cachedTok && cachedTok.url === url ? cachedTok.token : token,
+      // Only the exact token it superseded is replaced, so one written to the file later wins.
+      token: cachedTok && cachedTok.url === url && cachedTok.old === token ? cachedTok.token : token,
       localSecret,
       fallbackMcpUrl,
       fallbackMcpToken,
       tunnelId,
+      transportMode,
       _sourceFile: sourceFilePath,
     });
   }
 
   const aliases = new Set(byAlias.keys());
   for (const d of devices) aliases.add(d.alias.toLowerCase());
-  for (const key of Object.keys(process.env)) {
+  for (const key of Object.keys(env)) {
     for (const suffix of ['_URL', '_NAME']) {
       if (key.startsWith('DKMT_') && key.endsWith(suffix)) {
         const mid = key.slice('DKMT_'.length, -suffix.length);
-        if (mid && !['fallback_mcp', 'tunnels', 'devices'].includes(mid.toLowerCase())) {
+        if (mid && !RESERVED_ALIASES.has(mid.toLowerCase())) {
           aliases.add(mid.toLowerCase());
         }
       }
@@ -791,10 +938,10 @@ function loadTunnels(devices) {
   }
   for (const aliasL of aliases) {
     const prefix = `DKMT_${aliasL.toUpperCase()}_`;
-    const envUrlRaw = (process.env[prefix + 'URL'] || '').trim();
-    const envTok = (process.env[prefix + 'TOKEN'] || '').trim();
-    const envSec = (process.env[prefix + 'SECRET'] || '').trim();
-    const envName = (process.env[prefix + 'NAME'] || '').trim();
+    const envUrlRaw = (env[prefix + 'URL'] || '').trim();
+    const envTok = (env[prefix + 'TOKEN'] || '').trim();
+    const envSec = (env[prefix + 'SECRET'] || '').trim();
+    const envName = (env[prefix + 'NAME'] || '').trim();
     if (envUrlRaw || envTok || envSec || envName) {
       const cur = byAlias.get(aliasL) || {
         alias: aliasL.toUpperCase(),
@@ -832,6 +979,11 @@ function loadTunnels(devices) {
       }
       seenTunnelNames.add(normName);
     }
+    if (isDirect(entry) && (!entry.url || entry.localSecret.length < MIN_DIRECT_SECRET)) {
+      throw new Error(
+        `Direct transport for ${entry.alias} requires url and a localSecret of at least ${MIN_DIRECT_SECRET} characters`
+      );
+    }
   }
 
   return { tunnels: byAlias, globalFallbackUrl, globalFallbackToken };
@@ -839,7 +991,7 @@ function loadTunnels(devices) {
 
 function resolveDevice(target, devices, tunnels, hasDevicesSource = true) {
   const needle = String(target || '').trim().toLowerCase();
-  if (!needle) throw new Error('Missing deviceId (exact alias ASUS/Desktop or computer name)');
+  if (!needle) throw new Error('Missing deviceId (exact alias or computer name)');
   const matches = devices.filter(
     (d) =>
       d.alias.toLowerCase() === needle ||
@@ -872,154 +1024,195 @@ function resolveDevice(target, devices, tunnels, hasDevicesSource = true) {
   throw new Error('Unknown device target (exact alias or configured name required)');
 }
 
-function shouldBypassProxy(hostname, port) {
-  if (isLoopbackHost(hostname)) return true;
-  const noProxy = process.env.NO_PROXY || process.env.no_proxy || '';
-  if (!noProxy) return false;
-  const hostL = String(hostname).trim().replace(/^\[|\]$/g, '').toLowerCase();
-  for (const rawEntry of noProxy.split(',')) {
-    const entry = rawEntry.trim().toLowerCase();
-    if (!entry) continue;
-    if (entry === '*') return true;
-    let entryHost = entry;
-    let entryPort = null;
-    if (entry.startsWith('[')) {
-      const end = entry.indexOf(']');
-      if (end !== -1) {
-        entryHost = entry.slice(1, end);
-        const rest = entry.slice(end + 1);
-        if (rest.startsWith(':') && /^\d+$/.test(rest.slice(1))) {
-          entryPort = Number(rest.slice(1));
-        }
-      }
-    } else if (entry.split(':').length === 2) {
-      const [hPart, pPart] = entry.split(':');
-      if (/^\d+$/.test(pPart)) {
-        entryHost = hPart;
-        entryPort = Number(pPart);
-      }
+function bypassEntryMatches(rawEntry, hostL, port) {
+  const entry = rawEntry.trim().toLowerCase();
+  if (!entry) return false;
+  if (entry === '*') return true;
+  let entryHost = entry;
+  let entryPort = null;
+  if (entry.startsWith('[')) {
+    const end = entry.indexOf(']');
+    if (end !== -1) {
+      entryHost = entry.slice(1, end);
+      const rest = entry.slice(end + 1);
+      if (/^:\d+$/.test(rest)) entryPort = Number(rest.slice(1));
     }
-    if (entryPort !== null && entryPort !== port) continue;
-    if (entryHost.startsWith('.')) {
-      const suffix = entryHost.slice(1);
-      if (hostL === suffix || hostL.endsWith(entryHost)) return true;
-    } else if (hostL === entryHost || hostL.endsWith(`.${entryHost}`)) {
-      return true;
+  } else if (entry.split(':').length === 2) {
+    const [hPart, pPart] = entry.split(':');
+    if (/^\d+$/.test(pPart)) {
+      entryHost = hPart;
+      entryPort = Number(pPart);
     }
   }
-  return false;
-}
-
-function getProxyUrl(parsedUrl, port) {
-  if (shouldBypassProxy(parsedUrl.hostname, port)) return null;
-  if (parsedUrl.protocol === 'https:') {
-    return (
-      process.env.HTTPS_PROXY ||
-      process.env.https_proxy ||
-      process.env.HTTP_PROXY ||
-      process.env.http_proxy ||
-      null
-    );
+  if (entryPort !== null && entryPort !== port) return false;
+  if (entryHost.includes('*')) {
+    const pattern = entryHost.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+    return new RegExp(`^${pattern}$`).test(hostL);
   }
-  return process.env.HTTP_PROXY || process.env.http_proxy || null;
+  const bare = entryHost.replace(/^\./, '');
+  return hostL === bare || hostL.endsWith(`.${bare}`);
 }
 
-function openHttpsViaConnectProxy(proxyUrl, targetHost, targetPort, deadlineMs) {
+/** Reject a proxy URL that can never work. The message never contains any part of the URL. */
+function parseProxyUrl(raw) {
+  const text = String(raw).trim();
+  let parsed;
+  try {
+    assertHeaderSafeAscii(text, 'proxy URL');
+    parsed = new URL(text.includes('://') ? text : `http://${text}`);
+  } catch {
+    throw new Error('Invalid proxy URL');
+  }
+  if (
+    parsed.protocol !== 'http:' ||
+    !parsed.hostname ||
+    text.includes('#') ||
+    parsed.search ||
+    !['', '/'].includes(parsed.pathname) ||
+    parsed.port === '0'
+  ) {
+    throw new Error('Invalid proxy URL (only plain http://host:port proxy supported)');
+  }
+  return parsed;
+}
+
+/**
+ * Pick the proxy for a target: { url, mayGoDirect, settings }, url null meaning direct.
+ * Loopback never uses a proxy. WinINET is not read here; dkmt-router and dc-router.py do that.
+ */
+function chooseProxy(parsedUrl, port, alias) {
+  const settings = appConfig.deviceProxy.get(String(alias || '').toLowerCase()) || appConfig.proxy;
+  const direct = { url: null, mayGoDirect: true, settings };
+  const hostL = parsedUrl.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  if (isLoopbackHost(hostL) || settings.mode === 'direct') return direct;
+  if (settings.noProxy.some((e) => bypassEntryMatches(e, hostL, port))) return direct;
+  if (settings.mode === 'manual') {
+    if (!settings.url) throw new Error('proxy.mode is manual but proxy.url is empty');
+    parseProxyUrl(settings.url);
+    return { url: settings.url, mayGoDirect: false, settings };
+  }
+  const envBypass = process.env.NO_PROXY || process.env.no_proxy || '';
+  if (envBypass.split(',').some((e) => bypassEntryMatches(e, hostL, port))) return direct;
+  const keys = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy'].slice(parsedUrl.protocol === 'https:' ? 0 : 2);
+  const url = settings.url || keys.map((k) => (process.env[k] || '').trim()).find(Boolean);
+  if (!url) return direct;
+  parseProxyUrl(url);
+  return { url, mayGoDirect: true, settings };
+}
+
+/** Dead proxies rest for a while: key -> { until, period }. */
+const PROXY_COOLDOWN = new Map();
+const MAX_COOLDOWN_MS = 300000;
+
+function markProxyDead(url, settings) {
+  const previous = PROXY_COOLDOWN.get(url);
+  const period = Math.min(MAX_COOLDOWN_MS, previous ? previous.period * 2 : settings.cooldownSec * 1000);
+  if (period > 0) PROXY_COOLDOWN.set(url, { until: Date.now() + period, period });
+}
+
+function preExecError(message, extra = {}) {
+  return Object.assign(new Error(message), { dkmtStage: 'pre_exec', ...extra });
+}
+
+function connectTls(targetHost, targetPort, timeoutMs) {
   return new Promise((resolve, reject) => {
-    const rem = deadlineMs - Date.now();
-    if (rem <= 0) {
-      reject(Object.assign(new Error('Proxy connect timeout'), { dkmtStage: 'pre_exec' }));
-      return;
-    }
-    let pParsed;
-    try {
-      pParsed = new URL(proxyUrl.includes('://') ? proxyUrl : `http://${proxyUrl}`);
-    } catch {
-      reject(Object.assign(new Error('Invalid proxy URL'), { dkmtStage: 'pre_exec' }));
-      return;
-    }
-    if (pParsed.protocol !== 'http:' || !pParsed.hostname) {
-      reject(Object.assign(new Error('Unsupported proxy scheme'), { dkmtStage: 'pre_exec' }));
-      return;
-    }
-    const pPort = Number(pParsed.port || 80);
-    if (!Number.isInteger(pPort) || pPort <= 0 || pPort > 65535) {
-      reject(Object.assign(new Error('Invalid proxy port'), { dkmtStage: 'pre_exec' }));
-      return;
-    }
+    const servername = net.isIP(targetHost) ? undefined : targetHost;
+    const sock = tls.connect({ host: targetHost, port: targetPort, servername });
+    const timer = setTimeout(() => sock.destroy(preExecError('devtunnel_connect_timeout')), Math.max(50, timeoutMs));
+    sock.once('error', (err) => {
+      clearTimeout(timer);
+      reject(Object.assign(err, { dkmtStage: 'pre_exec' }));
+    });
+    sock.once('secureConnect', () => {
+      clearTimeout(timer);
+      resolve(sock);
+    });
+  });
+}
 
-    // Decode proxy credentials safely BEFORE opening socket so URIError cannot crash process
+/**
+ * TLS socket through the proxy. In auto mode a proxy that cannot be reached is skipped; an answer
+ * such as 403 or 407 is policy and is never bypassed.
+ */
+async function openViaRoute(route, targetHost, targetPort, connectTimeoutMs) {
+  try {
+    const sock = await openHttpsViaConnectProxy(route, targetHost, targetPort, connectTimeoutMs);
+    PROXY_COOLDOWN.delete(route.url);
+    return sock;
+  } catch (err) {
+    if (!err.dkmtProxyUnreachable || !route.mayGoDirect) throw err;
+    markProxyDead(route.url, route.settings);
+    return connectTls(targetHost, targetPort, connectTimeoutMs);
+  }
+}
+
+function openHttpsViaConnectProxy(route, targetHost, targetPort, connectTimeoutMs) {
+  return new Promise((resolve, reject) => {
+    const pParsed = parseProxyUrl(route.url);
+    // Decoded before the socket opens, so a URIError cannot crash the process.
     let proxyAuthHeader = '';
     if (pParsed.username) {
       try {
         const user = decodeURIComponent(pParsed.username);
         const pass = decodeURIComponent(pParsed.password || '');
-        const b64 = Buffer.from(`${user}:${pass}`, 'utf8').toString('base64');
-        proxyAuthHeader = `Proxy-Authorization: Basic ${b64}`;
+        proxyAuthHeader = `Proxy-Authorization: Basic ${Buffer.from(`${user}:${pass}`, 'utf8').toString('base64')}`;
       } catch {
-        reject(Object.assign(new Error('Invalid proxy credentials encoding'), { dkmtStage: 'pre_exec' }));
+        reject(preExecError('Invalid proxy credentials encoding'));
         return;
       }
     }
 
-    const connectTarget = targetHost.includes(':')
-      ? `[${targetHost}]:${targetPort}`
-      : `${targetHost}:${targetPort}`;
-
+    const connectTarget = targetHost.includes(':') ? `[${targetHost}]:${targetPort}` : `${targetHost}:${targetPort}`;
+    const deadlineMs = Date.now() + connectTimeoutMs;
+    const unreachable = (why) => preExecError(`proxy_unreachable: ${why}`, { dkmtProxyUnreachable: true });
     let settled = false;
-    const sock = net.connect({ host: pParsed.hostname, port: pPort });
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        sock.destroy();
-        reject(Object.assign(new Error('Proxy connect timeout'), { dkmtStage: 'pre_exec' }));
-      }
-    }, rem);
+    let answered = false;
+    let timer = null;
+    const sock = net.connect({ host: pParsed.hostname.replace(/^\[|\]$/g, ''), port: Number(pParsed.port || 80) });
 
     const fail = (err) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       sock.destroy();
-      reject(Object.assign(err, { dkmtStage: 'pre_exec' }));
+      reject(err);
     };
+    const failNetwork = (why) => fail(answered ? preExecError(why) : unreachable(why));
+    const arm = (ms, why) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => failNetwork(why), Math.max(50, ms));
+    };
+    const onError = (err) => failNetwork(err.code || err.message);
+    const onClose = () => failNetwork('Proxy closed connection during CONNECT');
 
-    sock.once('error', fail);
+    arm(Math.min(route.settings.connectTimeoutMs, connectTimeoutMs), 'Proxy connect timeout');
+    sock.on('error', onError);
+    sock.once('close', onClose);
     sock.once('connect', () => {
-      const headers = [
-        `CONNECT ${connectTarget} HTTP/1.1`,
-        `Host: ${connectTarget}`,
-      ];
-      if (proxyAuthHeader) {
-        headers.push(proxyAuthHeader);
-      }
+      arm(deadlineMs - Date.now(), 'Proxy CONNECT timeout');
+      const headers = [`CONNECT ${connectTarget} HTTP/1.1`, `Host: ${connectTarget}`];
+      if (proxyAuthHeader) headers.push(proxyAuthHeader);
       sock.write(`${headers.join('\r\n')}\r\n\r\n`);
     });
 
     let buf = Buffer.alloc(0);
     const onData = (chunk) => {
+      answered = true;
       buf = Buffer.concat([buf, chunk]);
       if (buf.length > MAX_PROXY_HEADER_BYTES) {
-        fail(new Error('Proxy CONNECT response header too large'));
+        fail(preExecError('Proxy CONNECT response header too large'));
         return;
       }
       const headerEnd = buf.indexOf('\r\n\r\n');
       if (headerEnd === -1) return;
       sock.removeListener('data', onData);
-      const statusLine = buf.subarray(0, headerEnd).toString('latin1').split('\r\n')[0];
-      const parts = statusLine.split(' ');
-      const code = Number(parts[1]);
-      if (code !== 200) {
-        fail(new Error(`proxy_connect_http_${Number.isFinite(code) ? code : 'unknown'}`));
+      const code = buf.subarray(0, headerEnd).toString('latin1').split('\r\n')[0].split(' ')[1];
+      if (code !== '200') {
+        fail(preExecError(`proxy_connect_http_${/^\d{3}$/.test(code || '') ? code : 'unknown'}`));
         return;
       }
-      const tlsRem = deadlineMs - Date.now();
-      if (tlsRem <= 0) {
-        fail(new Error('Proxy TLS handshake timeout'));
-        return;
-      }
-      const tlsSock = tls.connect({ socket: sock, servername: targetHost });
-      tlsSock.once('error', fail);
+      const tlsSock = tls.connect({ socket: sock, servername: net.isIP(targetHost) ? undefined : targetHost });
+      tlsSock.once('error', (err) => fail(preExecError(err.code || err.message)));
       tlsSock.once('secureConnect', () => {
         if (settled) {
           tlsSock.destroy();
@@ -1027,12 +1220,25 @@ function openHttpsViaConnectProxy(proxyUrl, targetHost, targetPort, deadlineMs) 
         }
         settled = true;
         clearTimeout(timer);
-        sock.removeListener('error', fail);
+        sock.removeListener('error', onError);
+        sock.removeListener('close', onClose);
         resolve(tlsSock);
       });
     };
     sock.on('data', onData);
   });
+}
+
+/** Decode a response body. The size limit is enforced while inflating. */
+function decodeBody(buf, encoding, limit) {
+  const coding = String(encoding || '').trim().toLowerCase();
+  if (!coding || coding === 'identity') return buf;
+  if (coding !== 'gzip' && coding !== 'x-gzip') throw new Error('unsupported_content_encoding');
+  try {
+    return zlib.gunzipSync(buf, { maxOutputLength: limit });
+  } catch (err) {
+    throw new Error(err && err.code === 'ERR_BUFFER_TOO_LARGE' ? 'response_body_too_large' : 'invalid_gzip_response');
+  }
 }
 
 const SHARED_HTTP_KEEPALIVE_AGENT = new http.Agent({
@@ -1049,8 +1255,8 @@ const SHARED_HTTPS_KEEPALIVE_AGENT = new https.Agent({
 });
 const PROXY_TUNNEL_AGENTS = new Map();
 
-function getOrCreateProxyKeepAliveAgent(proxyUrl, targetHost, targetPort) {
-  const key = `${proxyUrl}|${targetHost}:${targetPort}`;
+function getOrCreateProxyKeepAliveAgent(route, targetHost, targetPort) {
+  const key = `${route.url}|${route.mayGoDirect}|${targetHost}:${targetPort}`;
   let agent = PROXY_TUNNEL_AGENTS.get(key);
   if (agent) return agent;
   agent = new https.Agent({
@@ -1061,7 +1267,7 @@ function getOrCreateProxyKeepAliveAgent(proxyUrl, targetHost, targetPort) {
   });
   agent.createConnection = (opts, cb) => {
     const cTimeout = Number(opts && opts._dkmtConnectTimeoutMs) || CONNECT_TIMEOUT_MS;
-    openHttpsViaConnectProxy(proxyUrl, targetHost, targetPort, Date.now() + cTimeout)
+    openViaRoute(route, targetHost, targetPort, cTimeout)
       .then((tlsSock) => cb(null, tlsSock))
       .catch((err) => cb(err));
   };
@@ -1090,16 +1296,24 @@ function httpRequestOnce(
   timeoutMs = REQUEST_TIMEOUT_MS,
   connectTimeoutMs = CONNECT_TIMEOUT_MS,
   expectedRpcId = null,
-  forceFresh = false
+  forceFresh = false,
+  alias = '',
+  binaryLimit = 0
 ) {
+  // With `binaryLimit`, `body` of the answer is a Buffer of at most that many bytes.
+  const maxBytes = binaryLimit || MAX_RESPONSE_BYTES;
   validateEndpointUrl(url, 'endpoint');
   const parsed = new URL(url);
   const port = Number(parsed.port || (parsed.protocol === 'https:' ? 443 : 80));
   const targetHost = parsed.hostname.replace(/^\[|\]$/g, '');
   const reqPath = `${parsed.pathname || '/'}${parsed.search || ''}`;
   const isHttps = parsed.protocol === 'https:';
-  const proxyUrl = getProxyUrl(parsed, port);
-  const deadlineMs = Date.now() + Math.max(timeoutMs, connectTimeoutMs);
+  const route = chooseProxy(parsed, port, alias);
+  const resting = PROXY_COOLDOWN.get(route.url);
+  const useProxy = isHttps && route.url && !(route.mayGoDirect && resting && resting.until > Date.now());
+  // The time a dead proxy may cost does not count against the caller's budget.
+  const spare = useProxy ? route.settings.connectTimeoutMs : 0;
+  const deadlineMs = Date.now() + Math.max(timeoutMs, connectTimeoutMs) + spare;
   const connectDeadlineMs = Math.min(deadlineMs, Date.now() + connectTimeoutMs);
 
   return new Promise((resolve, reject) => {
@@ -1168,10 +1382,10 @@ function httpRequestOnce(
           statusCode >= 200 &&
           statusCode < 300 &&
           expectedRpcId !== null &&
-          expectedRpcId !== undefined
+          expectedRpcId !== undefined &&
+          !respHeaders['content-encoding']
         ) {
-          const decoder = new StringDecoder('utf8');
-          let lineBuf = '';
+          const splitter = new LineSplitter();
           let dataLines = [];
           let total = 0;
 
@@ -1192,8 +1406,7 @@ function httpRequestOnce(
             return null;
           };
 
-          const processLine = (rawLine) => {
-            const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+          const processLine = (line) => {
             if (!line) return flushEvent();
             if (line.startsWith(':')) return null;
             if (line.startsWith('data:')) {
@@ -1226,6 +1439,11 @@ function httpRequestOnce(
             });
           };
 
+          const onSseLine = (line) => {
+            if (settled) return;
+            const matched = processLine(line);
+            if (matched) finishSseMatch(matched);
+          };
           res.on('data', (chunk) => {
             if (settled) return;
             total += chunk.length;
@@ -1234,29 +1452,12 @@ function httpRequestOnce(
               finishErr(new Error('response_body_too_large'), 'post_send');
               return;
             }
-            lineBuf += decoder.write(chunk);
-            let idx = lineBuf.indexOf('\n');
-            while (idx !== -1) {
-              const rawLine = lineBuf.slice(0, idx);
-              lineBuf = lineBuf.slice(idx + 1);
-              const matched = processLine(rawLine);
-              if (matched) {
-                finishSseMatch(matched);
-                return;
-              }
-              idx = lineBuf.indexOf('\n');
-            }
+            splitter.push(chunk, onSseLine);
           });
           res.on('end', () => {
             if (settled) return;
-            lineBuf += decoder.end();
-            if (lineBuf.length > 0) {
-              const matched = processLine(lineBuf);
-              if (matched) {
-                finishSseMatch(matched);
-                return;
-              }
-            }
+            splitter.flush(onSseLine);
+            if (settled) return;
             const finalMatch = flushEvent();
             if (finalMatch) {
               finishSseMatch(finalMatch);
@@ -1272,7 +1473,7 @@ function httpRequestOnce(
         let total = 0;
         res.on('data', (chunk) => {
           total += chunk.length;
-          if (total > MAX_RESPONSE_BYTES) {
+          if (total > maxBytes) {
             req.destroy();
             finishErr(new Error('response_body_too_large'), 'post_send');
             return;
@@ -1281,13 +1482,17 @@ function httpRequestOnce(
         });
         res.on('end', () => {
           if (settled) return;
+          let body;
+          try {
+            body = decodeBody(Buffer.concat(chunks), respHeaders['content-encoding'], maxBytes);
+            if (!binaryLimit) body = body.toString('utf8');
+          } catch (err) {
+            finishErr(err, 'post_send');
+            return;
+          }
           settled = true;
           clearTimers();
-          resolve({
-            status: statusCode,
-            headers: respHeaders,
-            body: Buffer.concat(chunks).toString('utf8'),
-          });
+          resolve({ status: statusCode, headers: respHeaders, body });
         });
         res.on('error', (err) => finishErr(err, 'post_send'));
       });
@@ -1343,9 +1548,9 @@ function httpRequestOnce(
       req.end();
     };
 
-    if (isHttps && proxyUrl) {
+    if (useProxy) {
       if (forceFresh) {
-        openHttpsViaConnectProxy(proxyUrl, targetHost, port, connectDeadlineMs)
+        openViaRoute(route, targetHost, port, connectTimeoutMs)
           .then((tlsSock) => {
             const oneShotAgent = new https.Agent({ keepAlive: false });
             oneShotAgent.createConnection = () => tlsSock;
@@ -1353,7 +1558,7 @@ function httpRequestOnce(
           })
           .catch((err) => finishErr(err, 'pre_exec'));
       } else {
-        attachRequest(getOrCreateProxyKeepAliveAgent(proxyUrl, targetHost, port));
+        attachRequest(getOrCreateProxyKeepAliveAgent(route, targetHost, port));
       }
     } else if (forceFresh) {
       attachRequest(false);
@@ -1371,7 +1576,8 @@ async function httpRequest(
   timeoutMs = REQUEST_TIMEOUT_MS,
   connectTimeoutMs = CONNECT_TIMEOUT_MS,
   expectedRpcId = null,
-  allowStaleSocketRetry = false
+  allowStaleSocketRetry = false,
+  alias = ''
 ) {
   try {
     return await httpRequestOnce(
@@ -1382,7 +1588,8 @@ async function httpRequest(
       timeoutMs,
       connectTimeoutMs,
       expectedRpcId,
-      false
+      false,
+      alias
     );
   } catch (err) {
     const canRetryStale =
@@ -1401,7 +1608,8 @@ async function httpRequest(
       timeoutMs,
       connectTimeoutMs,
       expectedRpcId,
-      true
+      true,
+      alias
     );
   }
 }
@@ -1471,13 +1679,15 @@ function parseExecutedFalseBody(bodyText) {
 }
 
 function buildHeaders(tunnel, expectedPc) {
-  const headers = {
-    'X-Tunnel-Authorization': `tunnel ${tunnel.token}`,
-    'X-Tunnel-Skip-AntiPhishing-Page': 'true',
-    Accept: 'application/json, text/event-stream',
-  };
+  const headers = { Accept: 'application/json, text/event-stream' };
+  if (appConfig.compression) headers['Accept-Encoding'] = 'gzip';
+  if (!isDirect(tunnel)) {
+    headers['X-Tunnel-Authorization'] = `tunnel ${tunnel.token}`;
+    headers['X-Tunnel-Skip-AntiPhishing-Page'] = 'true';
+  }
   if (tunnel.localSecret) headers['X-DKMT-Secret'] = tunnel.localSecret;
-  if (expectedPc) headers['X-DKMT-Expected-Computer'] = expectedPc;
+  // Non-ASCII names cannot travel in a header; `_expectedComputer` in the body still carries them.
+  if (expectedPc && /^[\x20-\x7e]+$/.test(expectedPc)) headers['X-DKMT-Expected-Computer'] = expectedPc;
   return headers;
 }
 
@@ -1498,7 +1708,7 @@ function detectActualPc(respHeaders, rpcObj) {
 
 function isWrongPcResponse(expectedPc, respHeaders, rpcObj) {
   const actualPc = detectActualPc(respHeaders, rpcObj);
-  if (actualPc && expectedPc && actualPc.toLowerCase() !== expectedPc.toLowerCase()) {
+  if (actualPc && expectedPc && !namesMatch(actualPc, expectedPc)) {
     return { wrong: true, message: `Wrong PC: expected ${expectedPc}, actual ${actualPc}` };
   }
   if (rpcObj && typeof rpcObj === 'object' && rpcObj.error && typeof rpcObj.error === 'object') {
@@ -1517,7 +1727,7 @@ const DEVTUNNEL_URL_ID_RE = /^https:\/\/([a-z0-9][a-z0-9-]*)-\d+\.([a-z0-9]+)\.d
 const DEVTUNNEL_TID_RE = /^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$/i;
 
 function extractTunnelIdForRefresh(tun) {
-  if (!tun) return '';
+  if (!tun || isDirect(tun)) return '';
   const explicit = String(tun.tunnelId || '').trim();
   if (explicit && DEVTUNNEL_TID_RE.test(explicit)) return explicit.toLowerCase();
   const m = DEVTUNNEL_URL_ID_RE.exec(String(tun.url || '').trim());
@@ -1554,8 +1764,29 @@ function findDevTunnelCli() {
   return '';
 }
 
+/** Create `<file>.lock` exclusively, as dkmt-router, dkmt-hostd and dc-router.py do. */
+function acquireLock(lockFile) {
+  for (let i = 0; i < 100; i += 1) {
+    try {
+      fs.closeSync(fs.openSync(lockFile, 'wx'));
+      return true;
+    } catch (err) {
+      if (err.code !== 'EEXIST' && err.code !== 'EPERM') return false;
+      try {
+        if (Date.now() - fs.statSync(lockFile).mtimeMs > 15000) fs.rmSync(lockFile, { force: true });
+      } catch {
+        // released meanwhile
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+  return false;
+}
+
 function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
   if (!sourceFile || !fs.existsSync(sourceFile)) return;
+  const lockFile = `${sourceFile}.lock`;
+  if (!acquireLock(lockFile)) return;
   try {
     let rawText = fs.readFileSync(sourceFile, 'utf8');
     if (rawText.startsWith('\ufeff')) rawText = rawText.slice(1);
@@ -1571,27 +1802,23 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
     }
     if (!updated) return;
     const tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
-    fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+    const mode = fs.statSync(sourceFile).mode & 0o777;
+    fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, { encoding: 'utf8', mode });
     fs.renameSync(tmpFile, sourceFile);
   } catch {
     // ignore persistence errors on read-only paths
+  } finally {
+    fs.rmSync(lockFile, { force: true });
   }
 }
 
-function tryAutoRefreshTunnelToken(tun, secrets = null) {
+/** Fresh connect token from the local devtunnel CLI, or '' when that is not possible. */
+function mintConnectToken(tun) {
   return new Promise((resolve) => {
-    if (!tun || process.env.DKMT_DISABLE_TOKEN_AUTOREFRESH === '1') {
-      resolve(false);
-      return;
-    }
     const tid = extractTunnelIdForRefresh(tun);
-    if (!tid) {
-      resolve(false);
-      return;
-    }
-    const exe = findDevTunnelCli();
+    const exe = tid ? findDevTunnelCli() : '';
     if (!exe) {
-      resolve(false);
+      resolve('');
       return;
     }
     execFile(
@@ -1599,40 +1826,331 @@ function tryAutoRefreshTunnelToken(tun, secrets = null) {
       ['token', tid, '--scopes', 'connect', '--json'],
       { timeout: 8000, windowsHide: true, encoding: 'utf8' },
       (err, stdout) => {
-        if (err || !stdout) {
-          resolve(false);
-          return;
-        }
-        const brace = stdout.indexOf('{');
-        if (brace < 0) {
-          resolve(false);
-          return;
-        }
-        let newTok = '';
         try {
-          const obj = JSON.parse(stdout.slice(brace));
-          newTok = String((obj && (obj.token || obj.accessToken)) || '').trim();
-          assertHeaderSafeAscii(newTok, 'refreshed tunnel token');
+          if (err) throw err;
+          const obj = JSON.parse(stdout.slice(stdout.indexOf('{')));
+          const token = String(obj.token || obj.accessToken || '').trim();
+          assertHeaderSafeAscii(token, 'refreshed tunnel token');
+          resolve(token);
         } catch {
-          resolve(false);
-          return;
+          resolve('');
         }
-        if (!newTok || newTok === tun.token) {
-          resolve(false);
-          return;
-        }
-        tun.token = newTok;
-        if (tun.alias) {
-          REFRESHED_TOKENS_BY_ALIAS.set(tun.alias.toLowerCase(), { url: tun.url, token: newTok });
-        }
-        if (Array.isArray(secrets) && !secrets.includes(newTok)) {
-          secrets.push(newTok);
-        }
-        persistRefreshedTokenToFile(tun._sourceFile || '', tun.alias || '', newTok);
-        resolve(true);
       }
     );
   });
+}
+
+/** Replace a refused or expiring connect token: local devtunnel CLI first, then the cloud bundle. */
+async function tryAutoRefreshTunnelToken(tun, secrets = null) {
+  if (!tun || isDirect(tun) || process.env.DKMT_DISABLE_TOKEN_AUTOREFRESH === '1') return false;
+  let sourceFile = tun._sourceFile || '';
+  let bundle = null;
+  let newTok = await mintConnectToken(tun);
+  if (!newTok || newTok === tun.token) {
+    bundle = await bundleWithFreshToken(tun);
+    if (!bundle) return false;
+    newTok = bundle.tunnels.get(tun.alias.toLowerCase()).token;
+    if (sourceFile && isInsideGitRepo(sourceFile)) sourceFile = '';
+  }
+  const key = String(tun.alias || '').toLowerCase();
+  const prev = REFRESHED_TOKENS_BY_ALIAS.get(key);
+  const old = prev && prev.url === tun.url && prev.token === tun.token ? prev.old : tun.token;
+  tun.token = newTok;
+  REFRESHED_TOKENS_BY_ALIAS.set(key, { url: tun.url, old, token: newTok });
+  if (Array.isArray(secrets) && !secrets.includes(newTok)) secrets.push(newTok);
+  persistRefreshedTokenToFile(sourceFile, tun.alias || '', newTok);
+  if (bundle && sourceFile && !isInsideGitRepo(CONFIG_DIR)) {
+    try {
+      writeCloudState(bundle);
+    } catch {
+      // informational file only
+    }
+  }
+  return true;
+}
+
+// -- cloud credential bundle --------------------------------------------------------------------------
+//
+// An encrypted GWSC1 file that fills an empty ~/.dkmt and supplies rotated connect tokens on machines
+// without the devtunnel CLI. Inactive, without any network traffic, unless both a master key and a
+// bundle location are configured.
+
+const GWSC1_MAGIC = Buffer.from('GWSC1');
+const CLOUD_MAX_BYTES = 1048576;
+const CLOUD_REQUEST_TIMEOUT_MS = 8000;
+const CLOUD_TOTAL_TIMEOUT_MS = 15000;
+const CLOUD_REUSE_MS = 15000;
+const CLOUD_POINTER = 'references/cloud-bundle.json';
+const GIT_REFUSAL =
+  'Refusing to materialize cloud credentials inside a Git repository; set DKMT_CONFIG_DIR outside Git';
+
+/** No usable bundle was downloaded. Routing carries on without it. */
+class CloudUnavailable extends Error {}
+
+function gwsc1Keys(masterKey, salt) {
+  const dk = crypto.pbkdf2Sync(Buffer.from(masterKey, 'utf8'), salt, 200000, 64, 'sha256');
+  return [dk.subarray(0, 32), dk.subarray(32)];
+}
+
+const hmacSha256 = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
+
+function gwsc1Xor(data, encKey, nonce) {
+  const out = Buffer.from(data);
+  const msg = Buffer.concat([nonce, Buffer.alloc(8)]);
+  for (let off = 0; off < out.length; off += 32) {
+    msg.writeBigUInt64BE(BigInt(off / 32), 16);
+    const block = hmacSha256(encKey, msg);
+    for (let i = 0; i < 32 && off + i < out.length; i += 1) out[off + i] ^= block[i];
+  }
+  return out;
+}
+
+/** `salt` and `nonce` are random unless a test fixes them. */
+export function gwsc1Encrypt(plaintext, masterKey, salt = crypto.randomBytes(16), nonce = crypto.randomBytes(16)) {
+  const [encKey, macKey] = gwsc1Keys(masterKey, salt);
+  const body = Buffer.concat([GWSC1_MAGIC, salt, nonce, gwsc1Xor(plaintext, encKey, nonce)]);
+  return Buffer.concat([body, hmacSha256(macKey, body)]);
+}
+
+/** Plaintext, only after the tag was verified. Errors carry no detail about the content. */
+export function gwsc1Decrypt(blob, masterKey) {
+  if (blob.length < 69 || blob.length > CLOUD_MAX_BYTES || !blob.subarray(0, 5).equals(GWSC1_MAGIC)) {
+    throw new Error('Cannot decrypt cloud bundle: not a valid GWSC1 blob');
+  }
+  const body = blob.subarray(0, -32);
+  const [encKey, macKey] = gwsc1Keys(masterKey, body.subarray(5, 21));
+  if (!crypto.timingSafeEqual(blob.subarray(-32), hmacSha256(macKey, body))) {
+    throw new Error('Cannot decrypt cloud bundle: wrong master key or corrupted data');
+  }
+  return gwsc1Xor(body.subarray(37), encKey, body.subarray(21, 37));
+}
+
+function cloudMasterKey() {
+  if (process.env.DKMT_DISABLE_CLOUD_CREDS === '1') return '';
+  return MASTER_KEY_VARS.map((k) => (process.env[k] || '').trim()).find(Boolean) || '';
+}
+
+/** HTTPS, or plain HTTP on loopback. Error texts never contain the URL. */
+function checkCloudUrl(raw) {
+  const url = raw.trim();
+  assertHeaderSafeAscii(url, 'cloud bundle URL');
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Invalid cloud bundle URL');
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw new Error('Invalid cloud bundle URL: https:// address required');
+  }
+  if (parsed.username || parsed.password || /[#\s]/.test(url)) {
+    throw new Error('Invalid cloud bundle URL: credentials, fragments and spaces are not allowed');
+  }
+  if (parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)) {
+    throw new Error('Invalid cloud bundle URL: remote address must use https://');
+  }
+  return url;
+}
+
+function driveDownloadUrl(raw) {
+  const id = raw.trim();
+  if (!/^[A-Za-z0-9_-]{10,128}$/.test(id)) throw new Error('Invalid Google Drive file id for the cloud bundle');
+  return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+}
+
+function readCloudPointer() {
+  const file = path.join(SKILL_DIR, 'references', 'cloud-bundle.json');
+  if (!fs.existsSync(file)) return {};
+  const doc = loadJsonSource(file, CLOUD_POINTER, { isFilePath: true });
+  if (!doc || doc.version !== 1) throw new Error(`Unsupported version in ${CLOUD_POINTER}`);
+  return doc;
+}
+
+/** First configured bundle location: { url } or { file }, or null. */
+function locateCloudBundle() {
+  const text = (v) => (typeof v === 'string' ? v.trim() : '');
+  const local = (raw) => ({ file: /^~[\\/]/.test(raw) ? path.join(HOME_DIR, raw.slice(2)) : raw });
+  const { DKMT_CREDS_FILE, DKMT_CREDS_URL, DKMT_CREDS_FILEID } = process.env;
+  if (text(DKMT_CREDS_FILE)) return local(text(DKMT_CREDS_FILE));
+  if (text(DKMT_CREDS_URL)) return { url: checkCloudUrl(DKMT_CREDS_URL) };
+  if (text(DKMT_CREDS_FILEID)) return { url: driveDownloadUrl(DKMT_CREDS_FILEID) };
+  const cfg = appConfig.cloudBundle;
+  if (text(cfg.url)) return { url: checkCloudUrl(cfg.url) };
+  if (text(cfg.gdriveFileId)) return { url: driveDownloadUrl(cfg.gdriveFileId) };
+  if (text(cfg.file)) return local(text(cfg.file));
+  const pointer = readCloudPointer();
+  if (text(pointer.url)) return { url: checkCloudUrl(pointer.url) };
+  if (text(pointer.gdriveFileId)) return { url: driveDownloadUrl(pointer.gdriveFileId) };
+  return null;
+}
+
+/** True when `target` or a directory above it holds `.git`, also after resolving links. */
+function isInsideGitRepo(target) {
+  const hasGit = (start) => {
+    for (let dir = start; ; dir = path.dirname(dir)) {
+      if (fs.existsSync(path.join(dir, '.git'))) return true;
+      if (path.dirname(dir) === dir) return false;
+    }
+  };
+  const absolute = path.resolve(target);
+  let existing = absolute;
+  while (!fs.existsSync(existing) && path.dirname(existing) !== existing) existing = path.dirname(existing);
+  let real = existing;
+  try {
+    real = fs.realpathSync(existing);
+  } catch {
+    // keep the lexical path
+  }
+  return hasGit(absolute) || hasGit(real);
+}
+
+/** The only place that follows redirects: no credential is ever sent with this request. */
+async function fetchCloudBundleBytes(source) {
+  if (source.file) {
+    try {
+      if (fs.statSync(source.file).size > CLOUD_MAX_BYTES) throw new Error('too large');
+      return fs.readFileSync(source.file);
+    } catch {
+      throw new CloudUnavailable('bundle file unreadable');
+    }
+  }
+  const deadline = Date.now() + CLOUD_TOTAL_TIMEOUT_MS;
+  const headers = { Accept: 'application/octet-stream, */*', 'User-Agent': SERVER_INFO.name };
+  let { url } = source;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const left = Math.min(CLOUD_REQUEST_TIMEOUT_MS, deadline - Date.now());
+    if (left <= 0) break;
+    let res;
+    try {
+      res = await httpRequestOnce('GET', url, headers, null, left, left, null, true, '', CLOUD_MAX_BYTES);
+    } catch {
+      throw new CloudUnavailable('download failed');
+    }
+    if (res.status === 200) return res.body;
+    if (![301, 302, 303, 307, 308].includes(res.status)) throw new CloudUnavailable(`http_${res.status}`);
+    let next;
+    try {
+      const target = new URL(res.headers.location, url);
+      target.hash = '';
+      next = checkCloudUrl(target.href);
+    } catch {
+      throw new CloudUnavailable('redirect rejected');
+    }
+    if (next.startsWith('http:') && new URL(url).protocol === 'https:') throw new CloudUnavailable('redirect rejected');
+    url = next;
+  }
+  throw new CloudUnavailable('timeout or too many redirects');
+}
+
+function parseCloudBundle(plain) {
+  const label = 'cloud bundle';
+  const doc = parseJsonStrict(plain.toString('utf8'), label);
+  if (!doc || typeof doc !== 'object' || doc.schema !== 1) throw new Error(`Invalid ${label}: unsupported schema`);
+  if (!Number.isSafeInteger(doc.rev) || doc.rev < 1) throw new Error(`Invalid ${label}: rev must be a positive integer`);
+  if (!doc.tunnels || typeof doc.tunnels !== 'object') throw new Error(`Invalid ${label}: missing tunnels`);
+  const known = doc.devices === undefined || doc.devices === null ? [] : parseDevices(doc.devices);
+  // An empty environment: the bundle must be valid by itself.
+  const { tunnels } = parseTunnels(doc.tunnels, '', known, {});
+  const updatedAt = typeof doc.updatedAt === 'string' ? doc.updatedAt : '';
+  return { rev: doc.rev, updatedAt, rawDevices: doc.devices ?? null, rawTunnels: doc.tunnels, tunnels };
+}
+
+/** Last download: { id, at, promise }. Parallel calls share one, and so do calls shortly after it. */
+let lastCloudPull = null;
+
+function pullCloudBundle(key, source) {
+  const id = JSON.stringify([source, key]);
+  if (lastCloudPull && lastCloudPull.id === id && Date.now() - lastCloudPull.at < CLOUD_REUSE_MS) {
+    return lastCloudPull.promise;
+  }
+  const load = async () => {
+    const blob = await fetchCloudBundleBytes(source);
+    // A sign-in or error page is an outage, not a damaged bundle.
+    if (!blob.subarray(0, 5).equals(GWSC1_MAGIC)) throw new CloudUnavailable('not a GWSC1 bundle');
+    return parseCloudBundle(gwsc1Decrypt(blob, key));
+  };
+  const entry = { id, at: Infinity, promise: load() };
+  const settled = () => {
+    entry.at = Date.now();
+  };
+  entry.promise.then(settled, settled);
+  lastCloudPull = entry;
+  return entry.promise;
+}
+
+/** Atomic replacement; the new file is readable by its owner only (mode 0600 on Unix). */
+function writePrivateJson(file, value) {
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  try {
+    fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    fs.renameSync(tmp, file);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+function writeCloudState(bundle) {
+  const state = { rev: bundle.rev, updatedAt: bundle.updatedAt, fetchedAtEpoch: Math.floor(Date.now() / 1000) };
+  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state);
+}
+
+/** Tunnels go last, because that file marks the bootstrap as done. */
+function materializeCloudBundle(bundle) {
+  const target = path.join(CONFIG_DIR, 'dkmt-devtunnels.json');
+  fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  const lockFile = `${target}.lock`;
+  if (!acquireLock(lockFile)) return;
+  try {
+    if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return; // Another process was faster.
+    if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) {
+      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices);
+    }
+    writeCloudState(bundle);
+    writePrivateJson(target, bundle.rawTunnels);
+  } finally {
+    fs.rmSync(lockFile, { force: true });
+  }
+}
+
+/** Fill an empty config directory. Only a bundle that is present but unusable is an error. */
+async function bootstrapFromCloud() {
+  const key = cloudMasterKey();
+  if (!key || process.env.DKMT_TUNNELS_JSON) return;
+  const hasUrlVariable = Object.entries(process.env).some(([name, value]) => {
+    const m = /^DKMT_(.+)_URL$/.exec(name);
+    return m && !RESERVED_ALIASES.has(m[1].toLowerCase()) && value.trim();
+  });
+  if (hasUrlVariable || TUNNEL_FILES.some((f) => fs.existsSync(f))) return;
+  const source = locateCloudBundle();
+  if (!source) return;
+  if (isInsideGitRepo(CONFIG_DIR)) throw new Error(GIT_REFUSAL);
+  let bundle;
+  try {
+    bundle = await pullCloudBundle(key, source);
+  } catch (err) {
+    if (err instanceof CloudUnavailable) return;
+    throw err;
+  }
+  try {
+    materializeCloudBundle(bundle);
+  } catch {
+    // A read-only config directory leaves the tunnels unconfigured.
+  }
+}
+
+/** Bundle holding a usable token for this tunnel that differs from the current one, or null. */
+async function bundleWithFreshToken(tun) {
+  try {
+    const key = cloudMasterKey();
+    const source = key ? locateCloudBundle() : null;
+    if (!source) return null;
+    const bundle = await pullCloudBundle(key, source);
+    const entry = bundle.tunnels.get(String(tun.alias || '').toLowerCase());
+    if (!entry || entry.url !== tun.url || isDirect(entry)) return null;
+    return entry.token && entry.token !== tun.token && !jwtIsExpiring(entry.token, 0) ? bundle : null;
+  } catch {
+    return null;
+  }
 }
 
 function canAutoFallback(toolName, stage) {
@@ -1648,20 +2166,19 @@ async function handleListDevices(devices, tunnels) {
           .filter((t) => t.name)
           .map((t) => ({ alias: t.alias, name: t.name, deviceId: '' }));
 
-  const lines = [];
-  for (let i = 0; i < targets.length; i += 1) {
-    const d = targets[i];
+  const probe = async (d, i) => {
     const tun = tunnels.get(d.alias.toLowerCase());
     let statusText = 'Unconfigured (use Remote Desktop Commander fallback)';
-    if (tun && tun.url && tun.token) {
+    if (isConfigured(tun)) {
       try {
-        if (jwtIsExpiring(tun.token)) {
+        if (!isDirect(tun) && jwtIsExpiring(tun.token)) {
           await tryAutoRefreshTunnelToken(tun);
         }
-        let res = await httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000);
+        const health = () => httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
+        let res = await health();
         if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
           if (await tryAutoRefreshTunnelToken(tun)) {
-            res = await httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000);
+            res = await health();
           }
         }
         if (res.status >= 300 && res.status < 400) {
@@ -1669,10 +2186,10 @@ async function handleListDevices(devices, tunnels) {
         } else if (res.status === 200) {
           const data = JSON.parse(res.body);
           const actualPc = String((data && data.pc) || res.headers['x-dkmt-actual-computer'] || '').trim();
-          if (actualPc && actualPc.toLowerCase() !== d.name.toLowerCase()) {
+          if (actualPc && !namesMatch(actualPc, d.name)) {
             statusText = 'Misconfigured (Wrong PC)';
           } else if (data && data.ok && actualPc && data.mcpReady) {
-            statusText = 'Online (devtunnel)';
+            statusText = `Online (${transportLabel(tun)})`;
           } else if (data && data.ok && actualPc && !data.mcpReady) {
             statusText = 'Degraded (MCP not ready)';
           } else {
@@ -1685,8 +2202,9 @@ async function handleListDevices(devices, tunnels) {
         statusText = 'Offline (fallback to Remote Desktop Commander)';
       }
     }
-    lines.push(`${i + 1}. ${d.alias} (${d.name})\n   Status: ${statusText}`);
-  }
+    return `${i + 1}. ${d.alias} (${d.name})\n   Status: ${statusText}`;
+  };
+  const lines = await Promise.all(targets.map(probe));
   return {
     content: [{ type: 'text', text: lines.length > 0 ? lines.join('\n') : 'No devices configured.' }],
   };
@@ -1739,6 +2257,8 @@ async function handleRequest(msg) {
     let globalFallbackUrl = '';
     let globalFallbackToken = '';
     try {
+      appConfig = loadAppConfig();
+      await bootstrapFromCloud();
       const devRes = loadDevices();
       devices = devRes.devices;
       hasDevicesSource = devRes.hasDevicesSource;
@@ -1752,7 +2272,7 @@ async function handleRequest(msg) {
         id,
         result: {
           isError: true,
-          content: [{ type: 'text', text: `Configuration error: ${sanitizeText(err.message)}` }],
+          content: [{ type: 'text', text: `Configuration error: ${sanitizeText(err.message, collectSecrets([], null))}` }],
         },
       });
       return;
@@ -1770,7 +2290,7 @@ async function handleRequest(msg) {
     try {
       device = resolveDevice(rawArgs.deviceId, devices, tunnels, hasDevicesSource);
       const callerExpected = String(rawArgs._expectedComputer || '').trim();
-      if (callerExpected && callerExpected.toLowerCase() !== device.name.toLowerCase()) {
+      if (callerExpected && !namesMatch(callerExpected, device.name)) {
         throw new Error('Conflicting _expectedComputer and resolved target device');
       }
     } catch (err) {
@@ -1786,7 +2306,7 @@ async function handleRequest(msg) {
     }
 
     const tunnel = tunnels.get(device.alias.toLowerCase());
-    if (!tunnel || !tunnel.url || !tunnel.token) {
+    if (!isConfigured(tunnel)) {
       sendResponse({
         jsonrpc: '2.0',
         id,
@@ -1798,6 +2318,22 @@ async function handleRequest(msg) {
               text: `FALLBACK_REQUIRED: devtunnel is not configured for ${device.alias} (${device.name}). Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
             },
           ],
+        },
+      });
+      return;
+    }
+
+    const mcpUrl = `${tunnel.url}/mcp`;
+    try {
+      const target = new URL(mcpUrl);
+      chooseProxy(target, Number(target.port || (target.protocol === 'https:' ? 443 : 80)), device.alias);
+    } catch (err) {
+      sendResponse({
+        jsonrpc: '2.0',
+        id,
+        result: {
+          isError: true,
+          content: [{ type: 'text', text: `Configuration error: ${sanitizeText(err.message, secrets)}` }],
         },
       });
       return;
@@ -1820,12 +2356,12 @@ async function handleRequest(msg) {
         method: 'tools/call',
         params: { name: toolName, arguments: cleanArgs },
       });
-      if (jwtIsExpiring(tunnel.token)) {
+      if (!isDirect(tunnel) && jwtIsExpiring(tunnel.token)) {
         await tryAutoRefreshTunnelToken(tunnel, secrets);
       }
       let res = await httpRequest(
         'POST',
-        `${tunnel.url}/mcp`,
+        mcpUrl,
         {
           ...buildHeaders(tunnel, device.name),
           'Content-Type': 'application/json',
@@ -1834,13 +2370,14 @@ async function handleRequest(msg) {
         effectiveTimeoutMs,
         CONNECT_TIMEOUT_MS,
         1,
-        READ_ONLY_TOOLS.has(toolName)
+        READ_ONLY_TOOLS.has(toolName),
+        device.alias
       );
       if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
         if (await tryAutoRefreshTunnelToken(tunnel, secrets)) {
           res = await httpRequest(
             'POST',
-            `${tunnel.url}/mcp`,
+            mcpUrl,
             {
               ...buildHeaders(tunnel, device.name),
               'Content-Type': 'application/json',
@@ -1849,7 +2386,8 @@ async function handleRequest(msg) {
             effectiveTimeoutMs,
             CONNECT_TIMEOUT_MS,
             1,
-            READ_ONLY_TOOLS.has(toolName)
+            READ_ONLY_TOOLS.has(toolName),
+            device.alias
           );
         }
       }
@@ -1863,7 +2401,7 @@ async function handleRequest(msg) {
             content: [
               {
                 type: 'text',
-                text: `FALLBACK_REQUIRED: devtunnel for ${device.alias} (${device.name}) redirected (HTTP ${res.status}, blocked). Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
+                text: `FALLBACK_REQUIRED: ${transportLabel(tunnel)} for ${device.alias} (${device.name}) redirected (HTTP ${res.status}, blocked). Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
               },
             ],
           },
@@ -1916,7 +2454,7 @@ async function handleRequest(msg) {
             content: [
               {
                 type: 'text',
-                text: `FALLBACK_REQUIRED: devtunnel for ${device.alias} (${device.name}) returned HTTP ${res.status}. Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
+                text: `FALLBACK_REQUIRED: ${transportLabel(tunnel)} for ${device.alias} (${device.name}) returned HTTP ${res.status}. Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
               },
             ],
           },
@@ -1952,7 +2490,7 @@ async function handleRequest(msg) {
             content: [
               {
                 type: 'text',
-                text: `FALLBACK_REQUIRED: invalid response from devtunnel for ${device.alias} (${device.name}). Retry via Remote Desktop Commander MCP.`,
+                text: `FALLBACK_REQUIRED: invalid response from ${transportLabel(tunnel)} for ${device.alias} (${device.name}). Retry via Remote Desktop Commander MCP.`,
               },
             ],
           },
@@ -2057,7 +2595,7 @@ async function handleRequest(msg) {
           content: [
             {
               type: 'text',
-              text: `FALLBACK_REQUIRED: invalid response from devtunnel for ${device.alias} (${device.name}). Retry via Remote Desktop Commander MCP.`,
+              text: `FALLBACK_REQUIRED: invalid response from ${transportLabel(tunnel)} for ${device.alias} (${device.name}). Retry via Remote Desktop Commander MCP.`,
             },
           ],
         },
@@ -2089,7 +2627,7 @@ async function handleRequest(msg) {
           content: [
             {
               type: 'text',
-              text: `FALLBACK_REQUIRED: devtunnel for ${device.alias} (${device.name}) is unreachable (${safeErr}). Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
+              text: `FALLBACK_REQUIRED: ${transportLabel(tunnel)} for ${device.alias} (${device.name}) is unreachable (${safeErr}). Retry tool "${toolName}" via Remote Desktop Commander MCP with the verified deviceId.`,
             },
           ],
         },

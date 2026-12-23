@@ -1,4 +1,7 @@
-use serde_json::{json, Value};
+//! Desktop Commander child process: MCP over stdio, restarted on demand.
+
+use crate::basics::{local_hostname, EnvCtx, LineScanner, VERSION};
+use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::env;
 use std::fs;
@@ -75,33 +78,6 @@ pub fn sanitize_text(text: &str, secrets: &[String]) -> String {
     out
 }
 
-pub fn local_hostname() -> String {
-    if let Ok(c) = env::var("COMPUTERNAME") {
-        if !c.trim().is_empty() {
-            return c.trim().to_string();
-        }
-    }
-    if let Ok(h) = env::var("HOSTNAME") {
-        if !h.trim().is_empty() {
-            return h.trim().to_string();
-        }
-    }
-    Command::new("hostname")
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8(o.stdout).ok())
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "UNKNOWN-PC".to_string())
-}
-
-pub fn home_dir() -> PathBuf {
-    env::var("USERPROFILE")
-        .or_else(|_| env::var("HOME"))
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("."))
-}
-
 pub fn find_node_exe() -> Result<PathBuf, String> {
     let exe_name = if cfg!(windows) { "node.exe" } else { "node" };
     if let Ok(path_var) = env::var("PATH") {
@@ -136,10 +112,11 @@ pub fn find_desktop_commander_entry(explicit: &str) -> Result<PathBuf, String> {
         if !p.is_file() {
             return Err(format!("Desktop Commander entry not found: {}", p.display()));
         }
-        return Ok(fs::canonicalize(&p).unwrap_or(p));
+        // Not canonicalize: Node cannot load a script from the `\\?\` form it returns on Windows.
+        return Ok(std::path::absolute(&p).unwrap_or(p));
     }
 
-    let home = home_dir();
+    let home = EnvCtx::current().home_dir();
     let mut candidates: Vec<(PathBuf, SystemTime)> = Vec::new();
 
     let mut local_roots = Vec::new();
@@ -219,7 +196,7 @@ fn list_devices_tool_schema() -> Value {
             "properties": {
                 "deviceId": {
                     "type": "string",
-                    "description": "Target device ID or exact alias (ASUS/Desktop)"
+                    "description": "Target device ID or exact configured alias (for example ASUS or Desktop)"
                 }
             },
             "additionalProperties": false
@@ -261,7 +238,7 @@ fn enrich_tools(raw_tools: Option<&Value>) -> Vec<Value> {
                     "deviceId".to_string(),
                     json!({
                         "type": "string",
-                        "description": "Target device ID or exact alias (ASUS/Desktop)"
+                        "description": "Target device ID or exact configured alias (for example ASUS or Desktop)"
                     }),
                 );
             }
@@ -274,6 +251,65 @@ fn enrich_tools(raw_tools: Option<&Value>) -> Vec<Value> {
         result.insert(0, list_devices_tool_schema());
     }
     result
+}
+
+/// Make Windows end Desktop Commander when this process ends for any reason. Its PowerShell helper
+/// otherwise keeps it alive after the host was killed, and every restart leaves another copy.
+/// Programs that Desktop Commander starts for the user are not part of the job and survive.
+#[cfg(windows)]
+fn end_with_this_process(child: &Child) {
+    use core::ffi::c_void;
+    use std::os::windows::io::AsRawHandle;
+    use std::sync::OnceLock;
+
+    #[repr(C)]
+    #[derive(Default)]
+    struct ExtendedLimits {
+        process_time: i64,
+        job_time: i64,
+        flags: u32,
+        min_working_set: usize,
+        max_working_set: usize,
+        active_processes: u32,
+        affinity: usize,
+        priority_class: u32,
+        scheduling_class: u32,
+        io_counters: [u64; 6],
+        process_memory: usize,
+        job_memory: usize,
+        peak_process_memory: usize,
+        peak_job_memory: usize,
+    }
+    extern "system" {
+        fn CreateJobObjectW(attrs: *const c_void, name: *const u16) -> *mut c_void;
+        fn SetInformationJobObject(job: *mut c_void, class: i32, info: *const c_void, len: u32) -> i32;
+        fn AssignProcessToJobObject(job: *mut c_void, process: *mut c_void) -> i32;
+    }
+    const EXTENDED_LIMIT_INFORMATION: i32 = 9;
+    const SILENT_BREAKAWAY_OK: u32 = 0x1000;
+    const KILL_ON_JOB_CLOSE: u32 = 0x2000;
+
+    static JOB: OnceLock<usize> = OnceLock::new();
+    // SAFETY: documented kernel32 prototypes and struct layout. The job handle is kept open for the
+    // life of the process on purpose: closing it is what ends the child.
+    unsafe {
+        let job = *JOB.get_or_init(|| {
+            let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+            let limits = ExtendedLimits {
+                flags: SILENT_BREAKAWAY_OK | KILL_ON_JOB_CLOSE,
+                ..Default::default()
+            };
+            let len = std::mem::size_of::<ExtendedLimits>() as u32;
+            let info = &limits as *const ExtendedLimits as *const c_void;
+            if job.is_null() || SetInformationJobObject(job, EXTENDED_LIMIT_INFORMATION, info, len) == 0 {
+                return 0;
+            }
+            job as usize
+        });
+        if job != 0 {
+            AssignProcessToJobObject(job as *mut c_void, child.as_raw_handle() as *mut c_void);
+        }
+    }
 }
 
 struct PendingEntry {
@@ -299,6 +335,8 @@ pub struct DesktopCommanderBridge {
     call_timeout_ms: u64,
     secrets: Vec<String>,
     pub hostname: String,
+    /// `devtunnel` or `direct`, reported in `/health` and `_dkmt`.
+    pub transport: &'static str,
     next_id: AtomicU64,
     gen_counter: AtomicU64,
     shutting_down: AtomicBool,
@@ -310,7 +348,12 @@ pub struct DesktopCommanderBridge {
 }
 
 impl DesktopCommanderBridge {
-    pub fn new(dc_entry: PathBuf, call_timeout_ms: u64, secrets: Vec<String>) -> Result<Arc<Self>, String> {
+    pub fn new(
+        dc_entry: PathBuf,
+        call_timeout_ms: u64,
+        secrets: Vec<String>,
+        transport: &'static str,
+    ) -> Result<Arc<Self>, String> {
         let node_exe = find_node_exe()?;
         Ok(Arc::new(Self {
             dc_entry,
@@ -318,6 +361,7 @@ impl DesktopCommanderBridge {
             call_timeout_ms,
             secrets,
             hostname: local_hostname(),
+            transport,
             next_id: AtomicU64::new(1),
             gen_counter: AtomicU64::new(1),
             shutting_down: AtomicBool::new(false),
@@ -364,7 +408,7 @@ impl DesktopCommanderBridge {
     pub fn build_meta(&self) -> Value {
         json!({
             "pc": self.hostname,
-            "transport": "devtunnel",
+            "transport": self.transport,
         })
     }
 
@@ -399,9 +443,10 @@ impl DesktopCommanderBridge {
     pub fn build_list_devices_result(&self) -> Value {
         let (ready, ver, _, _) = self.status_snapshot();
         let text = format!(
-            "1. {}\n   Status: {}\n   Transport: devtunnel\n   App version: {}",
+            "1. {}\n   Status: {}\n   Transport: {}\n   App version: {}",
             self.hostname,
             if ready { "Online" } else { "Degraded (MCP not ready)" },
+            self.transport,
             ver
         );
         json!({
@@ -495,11 +540,12 @@ impl DesktopCommanderBridge {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
-        // Filter out all DKMT_* env vars so child never sees secrets
+        // Filter out DKMT_* and the master key so the child never sees secrets
         cmd.env_clear();
         let mut has_uv = false;
         for (k, v) in env::vars() {
-            if k.to_ascii_uppercase().starts_with("DKMT_") {
+            let up = k.to_ascii_uppercase();
+            if up.starts_with("DKMT_") || up == "TL_MASTER_KEY" {
                 continue;
             }
             if k.eq_ignore_ascii_case("UV_THREADPOOL_SIZE") {
@@ -525,6 +571,9 @@ impl DesktopCommanderBridge {
             }
             BridgeCallError::not_executed(safe, "bridge_init")
         })?;
+
+        #[cfg(windows)]
+        end_with_this_process(&child);
 
         let stdin_pipe = child.stdin.take().ok_or_else(|| {
             BridgeCallError::not_executed("Missing child stdin", "bridge_init")
@@ -553,44 +602,29 @@ impl DesktopCommanderBridge {
             });
         }
 
-        // Spawn strict '\n'-only stdout NDJSON reader thread
+        // NDJSON reader: splits on '\n' only, never on U+2028/U+2029.
         let bridge_weak = Arc::downgrade(self);
         let stdin_for_reader = Arc::clone(&stdin_arc);
         thread::spawn(move || {
             let mut rdr = stdout_pipe;
-            let mut buf: Vec<u8> = Vec::with_capacity(16 * 1024);
-            let mut chunk = [0u8; 8192];
+            let mut lines = LineScanner::default();
+            let mut chunk = vec![0u8; 64 * 1024];
             loop {
                 match rdr.read(&mut chunk) {
                     Ok(0) => break,
-                    Ok(n) => {
-                        buf.extend_from_slice(&chunk[..n]);
-                        while let Some(pos) = buf.iter().position(|&b| b == b'\n') {
-                            let mut line: Vec<u8> = buf.drain(..=pos).collect();
-                            if line.last() == Some(&b'\n') {
-                                line.pop();
-                            }
-                            if line.last() == Some(&b'\r') {
-                                line.pop();
-                            }
-                            if let Some(br) = bridge_weak.upgrade() {
-                                br.handle_child_line(gen_id, &line, &stdin_for_reader);
-                            } else {
-                                return;
-                            }
-                        }
-                    }
+                    Ok(n) => lines.push(&chunk[..n]),
                     Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
                     Err(_) => break,
                 }
+                while let Some(line) = lines.next_line() {
+                    let Some(br) = bridge_weak.upgrade() else {
+                        return;
+                    };
+                    br.handle_child_line(gen_id, &line, &stdin_for_reader);
+                }
             }
-            if !buf.is_empty() {
-                if buf.last() == Some(&b'\r') {
-                    buf.pop();
-                }
-                if let Some(br) = bridge_weak.upgrade() {
-                    br.handle_child_line(gen_id, &buf, &stdin_for_reader);
-                }
+            if let (Some(line), Some(br)) = (lines.take_rest(), bridge_weak.upgrade()) {
+                br.handle_child_line(gen_id, &line, &stdin_for_reader);
             }
             if let Some(br) = bridge_weak.upgrade() {
                 br.on_child_eof(gen_id);
@@ -600,24 +634,20 @@ impl DesktopCommanderBridge {
         // Spawn stderr drain thread
         thread::spawn(move || {
             let mut rdr = stderr_pipe;
-            let mut buf: Vec<u8> = Vec::with_capacity(4096);
+            let mut lines = LineScanner::default();
             let mut chunk = [0u8; 4096];
             loop {
                 match rdr.read(&mut chunk) {
                     Ok(0) => break,
-                    Ok(n) => {
-                        buf.extend_from_slice(&chunk[..n]);
-                        while let Some(pos) = buf.iter().position(|&b| b == b'\n') {
-                            let line: Vec<u8> = buf.drain(..=pos).collect();
-                            let s = String::from_utf8_lossy(&line);
-                            let t = s.trim();
-                            if !t.is_empty() {
-                                eprintln!("[dc-stderr] {}", t);
-                            }
-                        }
-                    }
+                    Ok(n) => lines.push(&chunk[..n]),
                     Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
                     Err(_) => break,
+                }
+                while let Some(line) = lines.next_line() {
+                    let s = String::from_utf8_lossy(&line);
+                    if !s.trim().is_empty() {
+                        eprintln!("[dc-stderr] {}", s.trim());
+                    }
                 }
             }
         });
@@ -630,7 +660,7 @@ impl DesktopCommanderBridge {
                 json!({
                     "protocolVersion": PROTOCOL_VERSION,
                     "capabilities": {},
-                    "clientInfo": { "name": "dkmt-devtunnel-vscode", "version": "4.1.0" }
+                    "clientInfo": { "name": "dkmt-devtunnel-vscode", "version": VERSION }
                 }),
                 INIT_TIMEOUT_MS,
                 "bridge_init",
@@ -737,14 +767,7 @@ impl DesktopCommanderBridge {
                 return;
             }
         }
-        let Ok(s) = std::str::from_utf8(raw_line) else {
-            return;
-        };
-        let trimmed = s.trim();
-        if trimmed.is_empty() {
-            return;
-        }
-        let Ok(msg) = serde_json::from_str::<Value>(trimmed) else {
+        let Ok(msg) = serde_json::from_slice::<Value>(raw_line) else {
             return;
         };
         let Some(obj) = msg.as_object() else {
@@ -832,7 +855,9 @@ impl DesktopCommanderBridge {
                 id,
                 PendingEntry {
                     tx,
-                    wrote: false,
+                    // Set before the write: if the child dies right after reading the line, the
+                    // outcome is unknown. A failed write is reported as not executed below.
+                    wrote: true,
                     stage: stage.to_string(),
                 },
             );
@@ -865,12 +890,6 @@ impl DesktopCommanderBridge {
             ));
         }
 
-        if let Ok(mut map) = self.pending.lock() {
-            if let Some(entry) = map.get_mut(&id) {
-                entry.wrote = true;
-            }
-        }
-
         match rx.recv_timeout(Duration::from_millis(timeout_ms)) {
             Ok(res) => res,
             Err(_) => {
@@ -890,7 +909,11 @@ impl DesktopCommanderBridge {
         }
     }
 
-    pub fn call_tool(self: &Arc<Self>, name: &str, raw_args: &Value) -> Result<Value, BridgeCallError> {
+    pub fn call_tool(
+        self: &Arc<Self>,
+        name: &str,
+        mut args: Map<String, Value>,
+    ) -> Result<Value, BridgeCallError> {
         self.ensure_ready()?;
 
         let stdin_arc = {
@@ -906,12 +929,11 @@ impl DesktopCommanderBridge {
             }
         };
 
-        let mut clean = raw_args.as_object().cloned().unwrap_or_default();
-        clean.remove("deviceId");
-        clean.remove("_expectedComputer");
+        args.remove("deviceId");
+        args.remove("_expectedComputer");
 
         let mut effective_ms = self.call_timeout_ms;
-        if let Some(tm) = clean.get("timeout_ms").and_then(|v| v.as_f64()) {
+        if let Some(tm) = args.get("timeout_ms").and_then(|v| v.as_f64()) {
             if tm > 0.0 {
                 effective_ms = effective_ms.max((tm.ceil() as u64) + 10_000);
             }
@@ -920,7 +942,7 @@ impl DesktopCommanderBridge {
         self.send_raw_request(
             &stdin_arc,
             "tools/call",
-            json!({ "name": name, "arguments": clean }),
+            json!({ "name": name, "arguments": args }),
             effective_ms,
             "downstream_inflight",
         )

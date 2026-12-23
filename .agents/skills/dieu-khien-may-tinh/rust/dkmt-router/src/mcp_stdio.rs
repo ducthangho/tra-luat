@@ -1,23 +1,28 @@
-use crate::config::{
-    build_tunnel_headers, collect_secrets, jwt_is_expiring, load_devices, load_tunnels,
-    resolve_device, sanitize_text, sanitize_value, try_auto_refresh_tunnel_token, Device,
-    EXIT_OK,
-};
-use crate::http_pool::{validate_proxy_for_url, HttpPool, Stage};
+//! MCP stdio server exposing the Desktop Commander tool set over the primary channel.
+
+use crate::basics::{LineScanner, VERSION};
+use crate::config::*;
+use crate::http_pool::{HttpPool, Stage};
 use crate::router::{
-    call_mcp_http, can_auto_fallback, is_wrong_pc_response,
+    call_primary, can_auto_fallback, effective_timeout, executed_flag, is_wrong_pc_response,
+    probe_all, secs, Executed,
 };
 use serde_json::{json, Value};
 use std::io::{self, Read, Write};
-use std::sync::{Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
 use std::time::Duration;
 
 const PROTOCOL_VERSION: &str = "2025-06-18";
+const DEFAULT_TIMEOUT_SEC: f64 = 65.0;
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Tool calls running at once; more wait in a queue while `ping` stays responsive.
+const WORKERS: usize = 8;
 
 fn build_tools_schema() -> Value {
     let dev_prop = json!({
         "type": "string",
-        "description": "Target device ID, exact alias (ASUS/Desktop), or exact computer name."
+        "description": "Target device ID, exact configured alias (for example ASUS or Desktop), or exact computer name."
     });
 
     let specs: Vec<(&str, &str, Value, Vec<&str>)> = vec![
@@ -66,458 +71,276 @@ fn build_tools_schema() -> Value {
     Value::Array(arr)
 }
 
-fn write_json_line(out_lock: &Mutex<io::Stdout>, msg: &Value) {
-    if let Ok(s) = serde_json::to_string(msg) {
-        if let Ok(mut guard) = out_lock.lock() {
-            let _ = guard.write_all(s.as_bytes());
-            let _ = guard.write_all(b"\n");
-            let _ = guard.flush();
-        }
+fn write_line(out: &Mutex<io::Stdout>, msg: &Value) {
+    let mut line = msg.to_string();
+    line.push('\n');
+    if let Ok(mut guard) = out.lock() {
+        let _ = guard.write_all(line.as_bytes());
+        let _ = guard.flush();
     }
 }
 
-pub fn run_mcp_stdio() -> i32 {
+fn reply(id: &Value, result: Value) -> Value {
+    json!({ "jsonrpc": "2.0", "id": id, "result": result })
+}
+
+fn error_reply(id: &Value, code: i64, message: &str) -> Value {
+    json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } })
+}
+
+fn text_result(text: String, is_error: bool) -> Value {
+    let mut out = json!({ "content": [{ "type": "text", "text": text }] });
+    if is_error {
+        out["isError"] = json!(true);
+    }
+    out
+}
+
+struct Job {
+    id: Value,
+    params: Value,
+}
+
+pub fn run_mcp_stdio(env: EnvCtx) -> i32 {
+    let env = Arc::new(env);
     let pool = Arc::new(HttpPool::new());
-    let out_lock = Arc::new(Mutex::new(io::stdout()));
-    let tools_schema = build_tools_schema();
+    let out = Arc::new(Mutex::new(io::stdout()));
+    let schema = build_tools_schema();
+    let (tx, rx) = mpsc::channel::<Job>();
+    let rx = Arc::new(Mutex::new(rx));
+    let workers: Vec<_> = (0..WORKERS)
+        .map(|_| {
+            let (rx, env) = (Arc::clone(&rx), Arc::clone(&env));
+            let (pool, out) = (Arc::clone(&pool), Arc::clone(&out));
+            thread::spawn(move || loop {
+                let job = match rx.lock().map(|r| r.recv()) {
+                    Ok(Ok(job)) => job,
+                    _ => return,
+                };
+                write_line(&out, &handle_tool_call(&env, &pool, &job));
+            })
+        })
+        .collect();
 
-    let mut stdin = io::stdin();
-    let mut buf: Vec<u8> = Vec::with_capacity(8192);
-    let mut chunk = [0u8; 4096];
-
+    let mut stdin = io::stdin().lock();
+    let mut lines = LineScanner::default();
+    let mut chunk = vec![0u8; 64 * 1024];
     loop {
-        let n = match stdin.read(&mut chunk) {
+        match stdin.read(&mut chunk) {
             Ok(0) => break,
-            Ok(n) => n,
+            Ok(n) => lines.push(&chunk[..n]),
             Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
             Err(_) => break,
-        };
-        buf.extend_from_slice(&chunk[..n]);
-        while let Some(pos) = buf.iter().position(|&b| b == b'\n') {
-            let mut line_bytes: Vec<u8> = buf.drain(..=pos).collect();
-            if line_bytes.last() == Some(&b'\n') {
-                line_bytes.pop();
-            }
-            if line_bytes.last() == Some(&b'\r') {
-                line_bytes.pop();
-            }
-            process_stdio_line(&line_bytes, &pool, &out_lock, &tools_schema);
+        }
+        while let Some(line) = lines.next_line() {
+            handle_line(&line, &out, &schema, &tx);
         }
     }
-    if !buf.is_empty() {
-        if buf.last() == Some(&b'\r') {
-            buf.pop();
-        }
-        process_stdio_line(&buf, &pool, &out_lock, &tools_schema);
+    if let Some(line) = lines.take_rest() {
+        handle_line(&line, &out, &schema, &tx);
+    }
+    // Finish everything that was accepted before the client closed stdin.
+    drop(tx);
+    for w in workers {
+        let _ = w.join();
     }
     EXIT_OK
 }
 
-fn process_stdio_line(
-    line_bytes: &[u8],
-    pool: &HttpPool,
-    out_lock: &Mutex<io::Stdout>,
-    tools_schema: &Value,
-) {
-    let Ok(line_str) = std::str::from_utf8(line_bytes) else {
-        write_json_line(
-            out_lock,
-            &json!({"jsonrpc": "2.0", "id": Value::Null, "error": {"code": -32700, "message": "Parse error"}}),
-        );
-        return;
-    };
-    let trimmed = line_str.trim();
-    if trimmed.is_empty() {
+fn handle_line(line: &[u8], out: &Mutex<io::Stdout>, schema: &Value, tx: &mpsc::Sender<Job>) {
+    if line.iter().all(|b| b.is_ascii_whitespace()) {
         return;
     }
-    let Ok(msg) = serde_json::from_str::<Value>(trimmed) else {
-        write_json_line(
-            out_lock,
-            &json!({"jsonrpc": "2.0", "id": Value::Null, "error": {"code": -32700, "message": "Parse error"}}),
-        );
+    let Ok(mut msg) = serde_json::from_slice::<Value>(line) else {
+        write_line(out, &error_reply(&Value::Null, -32700, "Parse error"));
         return;
     };
-    let Some(obj) = msg.as_object() else {
+    let Some(id) = msg.get("id").cloned() else {
         return;
     };
-    let Some(id) = obj.get("id").cloned() else {
-        return;
-    };
-    let method = obj.get("method").and_then(|v| v.as_str()).unwrap_or("");
-
-    match method {
-        "initialize" => {
-            write_json_line(
-                out_lock,
-                &json!({
-                    "jsonrpc": "2.0",
-                    "id": id,
-                    "result": {
-                        "protocolVersion": PROTOCOL_VERSION,
-                        "capabilities": { "tools": {} },
-                        "serverInfo": { "name": "dkmt-devtunnel", "version": "4.1.0" }
-                    }
-                }),
-            );
-        }
-        "ping" => {
-            write_json_line(out_lock, &json!({"jsonrpc": "2.0", "id": id, "result": {}}));
-        }
-        "tools/list" => {
-            write_json_line(
-                out_lock,
-                &json!({"jsonrpc": "2.0", "id": id, "result": { "tools": tools_schema }}),
-            );
-        }
+    let method = msg.get("method").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let resp = match method.as_str() {
+        "initialize" => reply(
+            &id,
+            json!({
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": { "tools": {} },
+                "serverInfo": { "name": "dkmt-devtunnel", "version": VERSION }
+            }),
+        ),
+        "ping" => reply(&id, json!({})),
+        "tools/list" => reply(&id, json!({ "tools": schema })),
         "tools/call" => {
-            let resp = handle_stdio_tool_call(pool, &id, obj.get("params"));
-            write_json_line(out_lock, &resp);
+            let params = msg.get_mut("params").map(Value::take).unwrap_or(Value::Null);
+            let _ = tx.send(Job { id, params });
+            return;
         }
-        _ => {
-            write_json_line(
-                out_lock,
-                &json!({
-                    "jsonrpc": "2.0",
-                    "id": id,
-                    "error": { "code": -32601, "message": format!("Method not found: {}", method) }
-                }),
-            );
+        other => error_reply(&id, -32601, &format!("Method not found: {}", other)),
+    };
+    write_line(out, &resp);
+}
+
+/// Long status text of `list_devices`, from the compact probe result.
+fn status_text(probe: &Value) -> String {
+    let status = probe["devtunnel_status"].as_str().unwrap_or("Offline");
+    if probe["online"] == json!(true) {
+        let via = probe["preferred_transport"].as_str().unwrap_or("devtunnel");
+        return format!("Online ({})", via);
+    }
+    match status {
+        "Unconfigured" => "Unconfigured (use Remote Desktop Commander fallback)".to_string(),
+        "Offline" => "Offline (fallback to Remote Desktop Commander)".to_string(),
+        s if s.starts_with("Offline (HTTP") => {
+            let head = s.trim_end_matches(')');
+            format!("{}, fallback to Remote Desktop Commander)", head)
         }
+        s => s.to_string(),
     }
 }
 
-fn handle_stdio_tool_call(pool: &HttpPool, id: &Value, params_opt: Option<&Value>) -> Value {
-    let params = params_opt.and_then(|v| v.as_object());
-    let tool_name = params
-        .and_then(|p| p.get("name"))
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
-    let raw_args = params
-        .and_then(|p| p.get("arguments"))
-        .and_then(|v| v.as_object())
-        .cloned()
-        .unwrap_or_default();
+fn list_devices_text(pool: &HttpPool, cfg: &Loaded) -> String {
+    let lines: Vec<String> = probe_all(pool, cfg, Duration::from_secs(3))
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            format!(
+                "{}. {} ({})\n   Status: {}",
+                i + 1,
+                p["alias"].as_str().unwrap_or(""),
+                p["name"].as_str().unwrap_or(""),
+                status_text(p)
+            )
+        })
+        .collect();
+    if lines.is_empty() {
+        return "No devices configured.".to_string();
+    }
+    lines.join("\n")
+}
 
-    let (devices, has_devices_source) = match load_devices(None) {
-        Ok(r) => r,
-        Err(e) => {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("Configuration error: {}", e.0)}]
-                }
-            });
-        }
-    };
-    let mut tun_cfg = match load_tunnels(None, &devices) {
-        Ok(t) => t,
-        Err(e) => {
-            let secs = collect_secrets(&devices, &Default::default());
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("Configuration error: {}", sanitize_text(&e.0, &secs))}]
-                }
-            });
-        }
-    };
-    let mut secrets = collect_secrets(&devices, &tun_cfg);
+fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
+    let id = &job.id;
+    let fail = |text: String| reply(id, text_result(text, true));
+    let tool = job.params.get("name").and_then(|v| v.as_str()).unwrap_or("");
+    let raw_args = job.params.get("arguments").filter(|v| v.is_object());
+    let mut args = raw_args.and_then(|v| v.as_object()).cloned().unwrap_or_default();
 
-    if tool_name == "list_devices" {
-        let mut targets: Vec<Device> = devices;
-        if targets.is_empty() {
-            for t in tun_cfg.tunnels.values() {
-                if !t.name.is_empty() {
-                    targets.push(Device {
-                        alias: t.alias.clone(),
-                        name: t.name.clone(),
-                        device_id: String::new(),
-                    });
-                }
-            }
-            targets.sort_by(|a, b| a.alias.cmp(&b.alias));
-        }
-        let mut lines = Vec::new();
-        for (idx, d) in targets.iter().enumerate() {
-            let alias_l = d.alias.to_ascii_lowercase();
-            let mut status_text = "Unconfigured (use Remote Desktop Commander fallback)".to_string();
-            if let Some(tun) = tun_cfg.tunnels.get_mut(&alias_l) {
-                if !tun.url.is_empty() && !tun.token.is_empty() {
-                    if jwt_is_expiring(&tun.token, 120) {
-                        let _ = try_auto_refresh_tunnel_token(tun, &mut secrets);
-                    }
-                    let h_url = format!("{}/health", tun.url);
-                    let mut hdrs = build_tunnel_headers(tun, None);
-                    let tm = Duration::from_secs(3);
-                    let mut res = pool.request("GET", &h_url, &hdrs, None, tm, tm, None, true);
-                    if let Ok(ref r) = res {
-                        if r.status == 401
-                            && !r.headers.contains_key("x-dkmt-actual-computer")
-                            && try_auto_refresh_tunnel_token(tun, &mut secrets)
-                        {
-                            hdrs = build_tunnel_headers(tun, None);
-                            res = pool.request("GET", &h_url, &hdrs, None, tm, tm, None, true);
-                        }
-                    }
-                    match res {
-                        Ok(r) if (300..400).contains(&r.status) => {
-                            status_text = format!("Offline (Redirect HTTP {} blocked)", r.status);
-                        }
-                        Ok(r) if r.status == 200 => {
-                            if let Ok(pay) = serde_json::from_slice::<Value>(&r.body) {
-                                let actual_pc = pay
-                                    .get("pc")
-                                    .and_then(|v| v.as_str())
-                                    .or_else(|| r.headers.get("x-dkmt-actual-computer").map(|s| s.as_str()))
-                                    .unwrap_or("")
-                                    .trim();
-                                if !actual_pc.is_empty() && !actual_pc.eq_ignore_ascii_case(&d.name) {
-                                    status_text = "Misconfigured (Wrong PC)".to_string();
-                                } else if pay.get("ok").and_then(|v| v.as_bool()) == Some(true)
-                                    && !actual_pc.is_empty()
-                                    && pay.get("mcpReady").and_then(|v| v.as_bool()) == Some(true)
-                                {
-                                    status_text = "Online (devtunnel)".to_string();
-                                } else if pay.get("ok").and_then(|v| v.as_bool()) == Some(true)
-                                    && !actual_pc.is_empty()
-                                {
-                                    status_text = "Degraded (MCP not ready)".to_string();
-                                } else {
-                                    status_text = "Offline".to_string();
-                                }
-                            } else {
-                                status_text = "Offline".to_string();
-                            }
-                        }
-                        Ok(r) => {
-                            status_text = format!(
-                                "Offline (HTTP {}, fallback to Remote Desktop Commander)",
-                                r.status
-                            );
-                        }
-                        Err(_) => {
-                            status_text = "Offline (fallback to Remote Desktop Commander)".to_string();
-                        }
-                    }
-                }
-            }
-            lines.push(format!("{}. {} ({})\n   Status: {}", idx + 1, d.alias, d.name, status_text));
-        }
-        let text = if lines.is_empty() {
-            "No devices configured.".to_string()
-        } else {
-            lines.join("\n")
-        };
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": { "content": [{"type": "text", "text": text}] }
-        });
+    // Loaded per call, so config edits apply without restarting the MCP client.
+    let cfg = match Loaded::load(env, &ConfigFiles::default()) {
+        Ok(c) => c,
+        Err(e) => return fail(format!("Configuration error: {}", e.0)),
+    };
+    if tool == "list_devices" {
+        return reply(id, text_result(list_devices_text(pool, &cfg), false));
     }
 
-    let dev_arg = raw_args
-        .get("deviceId")
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
-    let device = match resolve_device(dev_arg, &devices, &tun_cfg.tunnels, has_devices_source) {
+    let text = |k: &str| {
+        let v = args.get(k).and_then(|v| v.as_str()).unwrap_or("");
+        v.trim().to_string()
+    };
+    let device = match cfg.resolve(&text("deviceId")) {
         Ok(d) => d,
-        Err(e) => {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": sanitize_text(&e.0, &secrets)}]
-                }
-            });
-        }
+        Err(e) => return fail(e.0),
     };
-
-    if let Some(ce) = raw_args.get("_expectedComputer").and_then(|v| v.as_str()) {
-        if !ce.trim().is_empty() && !ce.trim().eq_ignore_ascii_case(&device.name) {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": "Conflicting _expectedComputer and resolved target device"}]
-                }
-            });
-        }
+    let expected = text("_expectedComputer");
+    if !expected.is_empty() && !computer_names_match(&expected, &device.name) {
+        return fail("Conflicting _expectedComputer and resolved target device".to_string());
     }
-
-    let alias_l = device.alias.to_ascii_lowercase();
-    let Some(tunnel) = tun_cfg.tunnels.get_mut(&alias_l) else {
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": {
-                "isError": true,
-                "content": [{"type": "text", "text": format!("FALLBACK_REQUIRED: devtunnel is not configured for {} ({}). Retry tool \"{}\" via Remote Desktop Commander MCP with the verified deviceId.", device.alias, device.name, tool_name)}]
-            }
-        });
-    };
-    if tunnel.url.is_empty() || tunnel.token.is_empty() {
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": {
-                "isError": true,
-                "content": [{"type": "text", "text": format!("FALLBACK_REQUIRED: devtunnel is not configured for {} ({}). Retry tool \"{}\" via Remote Desktop Commander MCP with the verified deviceId.", device.alias, device.name, tool_name)}]
-            }
-        });
-    }
-
-    if jwt_is_expiring(&tunnel.token, 120) {
-        let _ = try_auto_refresh_tunnel_token(tunnel, &mut secrets);
-    }
-
-    let mcp_url = format!("{}/mcp", tunnel.url);
-    if let Err(e) = validate_proxy_for_url(&mcp_url) {
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": {
-                "isError": true,
-                "content": [{"type": "text", "text": format!("Configuration error: {}", sanitize_text(&e.0, &secrets))}]
-            }
-        });
-    }
-
-    let mut clean_args = raw_args;
-    clean_args.remove("deviceId");
-    clean_args.insert("_expectedComputer".to_string(), Value::String(device.name.clone()));
-    let mut read_ms = 65000u64;
-    if let Some(tm) = clean_args.get("timeout_ms").and_then(|v| v.as_f64()) {
-        if tm > 0.0 {
-            read_ms = read_ms.max((tm as u64) + 15000);
-        }
-    }
-
-    let mut hdrs = build_tunnel_headers(tunnel, Some(&device.name));
-    let args_val = Value::Object(clean_args);
-    let mut res = call_mcp_http(
-        pool,
-        &mcp_url,
-        &hdrs,
-        tool_name,
-        &args_val,
-        Duration::from_secs(5),
-        Duration::from_millis(read_ms),
+    let at = format!("{} ({})", device.alias, device.name);
+    let retry = format!(
+        "Retry tool \"{}\" via Remote Desktop Commander MCP with the verified deviceId.",
+        tool
     );
-    if !res.ok
-        && res.http_status == 401
-        && !res.resp_headers.contains_key("x-dkmt-actual-computer")
-        && try_auto_refresh_tunnel_token(tunnel, &mut secrets)
-    {
-        hdrs = build_tunnel_headers(tunnel, Some(&device.name));
-        res = call_mcp_http(
-            pool,
-            &mcp_url,
-            &hdrs,
-            tool_name,
-            &args_val,
-            Duration::from_secs(5),
-            Duration::from_millis(read_ms),
-        );
-    }
+    let check = "check state before retrying to avoid duplicate execution.";
+    let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
+        return fail(format!(
+            "FALLBACK_REQUIRED: devtunnel is not configured for {}. {}",
+            at, retry
+        ));
+    };
+
+    args.remove("deviceId");
+    let mut secrets = cfg.secrets.clone();
+    let base_sec = env
+        .get("DKMT_CALL_TIMEOUT_MS")
+        .and_then(|s| s.trim().parse::<f64>().ok())
+        .filter(|ms| *ms > 0.0)
+        .map(|ms| ms / 1000.0)
+        .unwrap_or(DEFAULT_TIMEOUT_SEC);
+    let mut res = call_primary(
+        pool,
+        &cfg,
+        &mut tunnel,
+        &mut secrets,
+        &device,
+        tool,
+        &args,
+        CONNECT_TIMEOUT,
+        secs(effective_timeout(base_sec, raw_args)),
+    );
+    let channel = tunnel.transport();
 
     if !res.ok {
-        let safe_err = sanitize_text(&res.err_reason, &secrets);
-        if res.stage == Stage::ClientNotExecuted {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("REQUEST_NOT_EXECUTED (HTTP {}, executed: false): {}", res.http_status, safe_err)}]
-                }
-            });
+        let why = sanitize_text(&res.err_reason, &secrets);
+        if res.is_identity_err {
+            return fail(format!("Configuration error: {}", why));
         }
-        if !can_auto_fallback(tool_name, res.stage) {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("OUTCOME_UNKNOWN: request was sent to {} ({}) for tool \"{}\" but response was lost ({}); check state before retrying to avoid duplicate execution.", device.alias, device.name, tool_name, safe_err)}]
-                }
-            });
+        if res.stage() == Stage::ClientNotExecuted {
+            return fail(format!(
+                "REQUEST_NOT_EXECUTED (HTTP {}, executed: false): {}",
+                res.http_status, why
+            ));
         }
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": {
-                "isError": true,
-                "content": [{"type": "text", "text": format!("FALLBACK_REQUIRED: devtunnel for {} ({}) failed ({}). Retry tool \"{}\" via Remote Desktop Commander MCP with the verified deviceId.", device.alias, device.name, safe_err, tool_name)}]
-            }
-        });
+        if !can_auto_fallback(tool, res.stage()) {
+            return fail(format!(
+                "OUTCOME_UNKNOWN: request was sent to {} for tool \"{}\" but response was lost ({}); {}",
+                at, tool, why, check
+            ));
+        }
+        return fail(format!(
+            "FALLBACK_REQUIRED: {} for {} failed ({}). {}",
+            channel, at, why, retry
+        ));
     }
 
-    let rpc = res.rpc_obj.unwrap();
-    if let Some(wrong_msg) = is_wrong_pc_response(&device.name, &res.resp_headers, Some(&rpc)) {
-        return json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "error": {
-                "code": -32003,
-                "message": sanitize_text(&wrong_msg, &secrets),
-                "data": { "code": "WRONG_PC", "executed": false }
-            }
+    if let Some(msg) = is_wrong_pc_response(&device.name, &res.resp_headers, Some(&res.rpc)) {
+        let mut out = error_reply(id, -32003, &sanitize_text(&msg, &secrets));
+        out["error"]["data"] = json!({ "code": "WRONG_PC", "executed": false });
+        return out;
+    }
+    if let Some(result) = res.rpc.get_mut("result") {
+        return reply(id, result.take());
+    }
+    let may_repeat = can_auto_fallback(tool, Stage::PostSend);
+    let Some(err) = res.rpc.get("error") else {
+        return fail(if may_repeat {
+            format!("FALLBACK_REQUIRED: invalid response from {} for {}. {}", channel, at, retry)
+        } else {
+            format!(
+                "OUTCOME_UNKNOWN: request was sent to {} but the response had no result; {}",
+                at, check
+            )
         });
-    }
-    if let Some(r_val) = rpc.get("result") {
-        return json!({ "jsonrpc": "2.0", "id": id, "result": r_val });
-    }
-    if let Some(e_val) = rpc.get("error") {
-        let exec_flag = e_val.get("data").and_then(|d| d.get("executed"));
-        let msg = sanitize_text(
-            e_val.get("message").and_then(|m| m.as_str()).unwrap_or("bridge error"),
-            &secrets,
-        );
-        if exec_flag == Some(&Value::Bool(false)) {
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("FALLBACK_REQUIRED: bridge did not execute tool \"{}\" on {} ({}): {}. Retry via Remote Desktop Commander MCP.", tool_name, device.alias, device.name, msg)}]
-                }
-            });
+    };
+    let msg = sanitize_text(
+        err.get("message").and_then(|m| m.as_str()).unwrap_or("bridge error"),
+        &secrets,
+    );
+    match executed_flag(err) {
+        Executed::No => fail(format!(
+            "FALLBACK_REQUIRED: bridge did not execute tool \"{}\" on {}: {}. {}",
+            tool, at, msg, retry
+        )),
+        Executed::Unknown if may_repeat => fail(format!(
+            "FALLBACK_REQUIRED: bridge returned unknown outcome for read-only tool \"{}\" on {}: {}. {}",
+            tool, at, msg, retry
+        )),
+        Executed::Unknown => fail(format!(
+            "OUTCOME_UNKNOWN: request was sent to {} for tool \"{}\" but outcome is unknown ({}); {}",
+            at, tool, msg, check
+        )),
+        Executed::Unstated => {
+            json!({ "jsonrpc": "2.0", "id": id, "error": sanitize_value(err, &secrets) })
         }
-        if exec_flag.and_then(|v| v.as_str()) == Some("unknown") {
-            if !can_auto_fallback(tool_name, Stage::PostSend) {
-                return json!({
-                    "jsonrpc": "2.0",
-                    "id": id,
-                    "result": {
-                        "isError": true,
-                        "content": [{"type": "text", "text": format!("OUTCOME_UNKNOWN: request was sent to {} ({}) for tool \"{}\" but outcome is unknown ({}); check state before retrying to avoid duplicate execution.", device.alias, device.name, tool_name, msg)}]
-                    }
-                });
-            }
-            return json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "result": {
-                    "isError": true,
-                    "content": [{"type": "text", "text": format!("FALLBACK_REQUIRED: bridge returned unknown outcome for read-only tool \"{}\" on {} ({}): {}. Retry via Remote Desktop Commander MCP.", tool_name, device.alias, device.name, msg)}]
-                }
-            });
-        }
-        return json!({ "jsonrpc": "2.0", "id": id, "error": sanitize_value(e_val, &secrets) });
     }
-
-    json!({
-        "jsonrpc": "2.0",
-        "id": id,
-        "result": {
-            "isError": true,
-            "content": [{"type": "text", "text": "OUTCOME_UNKNOWN: empty RPC response"}]
-        }
-    })
 }

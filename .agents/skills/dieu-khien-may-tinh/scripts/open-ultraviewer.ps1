@@ -1,7 +1,7 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][ValidateSet('ASUS-LAPTOP','DESKTOP-T9R33P2')][string]$ExpectedComputer)
+param([Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9._-]{1,64}$')][string]$ExpectedComputer)
 $ErrorActionPreference='Stop';
-if($env:COMPUTERNAME -ne $ExpectedComputer){throw 'Wrong machine'};
+if($ExpectedComputer -notin @($env:COMPUTERNAME,[System.Net.Dns]::GetHostName())){throw 'Wrong machine'};
 $app=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'UltraViewer\UltraViewer_Desktop.exe';
 $sig=Get-AuthenticodeSignature -LiteralPath $app;
 if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.GetNameInfo('SimpleName',$false) -ne 'DUC FABULOUS CO.,LTD'){throw 'Unexpected publisher'};

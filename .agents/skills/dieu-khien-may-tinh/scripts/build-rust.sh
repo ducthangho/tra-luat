@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build native Linux / Ubuntu (x86_64-unknown-linux-gnu) binaries for dieu-khien-may-tinh 4.1
+# Build native Linux / Ubuntu (x86_64-unknown-linux-gnu) binaries for dieu-khien-may-tinh 4.2
 # Compatible with Antigravity Remote Agent (Ubuntu), Codex Cloud, Claude Code, and WSL Ubuntu.
 # Zero C/system header dependencies (uses dynamic dlopen of preinstalled libssl.so.3 / libssl.so.1.1).
 
@@ -35,8 +35,8 @@ mkdir -p "${OUT_BIN_DIR}"
 CARGO_TARGET_DIR="${TMPDIR:-/tmp}/dkmt-rust-target"
 export CARGO_TARGET_DIR
 
-cargo build --release --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
-cargo build --release --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
+cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
+cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
 
 # Stop existing daemon before replacing binary
 if [[ -x "${OUT_BIN_DIR}/dkmt-router" ]]; then
@@ -46,9 +46,10 @@ if [[ -x "${SCRIPT_DIR}/dkmt-router" ]]; then
   "${SCRIPT_DIR}/dkmt-router" daemon stop >/dev/null 2>&1 || true
 fi
 
-cp -f "${CARGO_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router"
-cp -f "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd"
-chmod 755 "${OUT_BIN_DIR}/dkmt-router" "${OUT_BIN_DIR}/dkmt-hostd"
+install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router.new"
+mv -f "${OUT_BIN_DIR}/dkmt-router.new" "${OUT_BIN_DIR}/dkmt-router"
+install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd.new"
+mv -f "${OUT_BIN_DIR}/dkmt-hostd.new" "${OUT_BIN_DIR}/dkmt-hostd"
 
 # Also place in scripts/ if skill directory is writable
 if [[ -w "${SCRIPT_DIR}" ]]; then

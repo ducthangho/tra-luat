@@ -1,15 +1,20 @@
-use crate::config::{
-    build_tunnel_headers, collect_secrets, jwt_is_expiring, load_devices, load_tunnels,
-    resolve_device, sanitize_text, sanitize_value, try_auto_refresh_tunnel_token, Device,
-    TunnelEntry, EXIT_FALLBACK_REQUIRED, EXIT_IDENTITY_ERROR, EXIT_OK,
-    EXIT_OUTCOME_UNKNOWN, EXIT_TOOL_ERROR, EXIT_TRANSPORT_ERROR, EXIT_WRONG_PC,
+//! Tool-call routing: primary channel (devtunnel or direct), then the Desktop Commander fallback,
+//! with exit codes that never invite repeating a side-effect tool blindly.
+
+use crate::config::*;
+use crate::gzip::{accepts_gzip, compress_if_worth};
+use crate::http_pool::{
+    matches_rpc_response, HttpError, HttpPool, HttpReq, HttpResponse, NetCtx, Stage,
+    MAX_RESPONSE_BYTES,
 };
-use crate::http_pool::{matches_rpc_response, validate_proxy_for_url, HttpPool, Stage};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
+
+const REFRESH_MARGIN_SEC: u64 = 120;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExecOutput {
@@ -20,9 +25,13 @@ pub struct ExecOutput {
 
 impl ExecOutput {
     pub fn ok_out(s: impl Into<String>) -> Self {
+        Self::out(EXIT_OK, s)
+    }
+
+    pub fn out(code: i32, stdout: impl Into<String>) -> Self {
         Self {
-            exit_code: EXIT_OK,
-            stdout: s.into(),
+            exit_code: code,
+            stdout: stdout.into(),
             stderr: String::new(),
         }
     }
@@ -33,6 +42,17 @@ impl ExecOutput {
             stdout: String::new(),
             stderr: stderr.into(),
         }
+    }
+
+    pub fn config_error(e: &IdentityError) -> Self {
+        Self::err_out(EXIT_IDENTITY_ERROR, format!("Configuration error: {}\n", e.0))
+    }
+
+    fn json(code: i32, v: &Value) -> Self {
+        Self::out(
+            code,
+            format!("{}\n", serde_json::to_string_pretty(v).unwrap_or_default()),
+        )
     }
 }
 
@@ -57,163 +77,111 @@ pub fn can_auto_fallback(tool_name: &str, stage: Stage) -> bool {
     stage == Stage::PreExec || is_read_only_tool(tool_name)
 }
 
-pub fn is_pre_exec_status(code: u16) -> bool {
-    matches!(code, 401 | 403 | 404 | 405 | 407 | 429)
+/// CLI seconds to `Duration`, safe for NaN, negative and absurdly large input.
+pub fn secs(v: f64) -> Duration {
+    Duration::from_secs_f64(v.clamp(0.1, 604_800.0).max(0.1))
 }
 
-pub fn is_client_req_status(code: u16) -> bool {
-    matches!(code, 400 | 413 | 415)
+/// Read timeout of one tool call. The CLI and the daemon both use this function.
+pub fn effective_timeout(timeout_sec: f64, args: Option<&Value>) -> f64 {
+    let base = if timeout_sec.is_finite() { timeout_sec.max(0.1) } else { 65.0 };
+    let tool_ms = args
+        .and_then(|a| a.get("timeout_ms"))
+        .and_then(|v| v.as_f64())
+        .filter(|ms| *ms > 0.0);
+    match tool_ms {
+        Some(ms) => base.max(ms / 1000.0 + 15.0),
+        None => base,
+    }
 }
 
 pub fn parse_executed_false(raw: &[u8]) -> (bool, String) {
-    if raw.is_empty() {
-        return (false, String::new());
-    }
-    let Ok(val) = serde_json::from_slice::<Value>(raw) else {
+    let Ok(Value::Object(obj)) = serde_json::from_slice::<Value>(raw) else {
         return (false, String::new());
     };
-    let Some(obj) = val.as_object() else {
+    let is_false = |v: Option<&Value>| v == Some(&Value::Bool(false));
+    let err = obj.get("error");
+    let nested = err.and_then(|e| e.get("data")).and_then(|d| d.get("executed"));
+    if !is_false(obj.get("executed")) && !is_false(nested) {
         return (false, String::new());
+    }
+    let msg = err
+        .and_then(|e| e.get("message").or(Some(e)))
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    (true, msg)
+}
+
+pub fn parse_rpc_response_body(
+    raw: &[u8],
+    content_type: &str,
+    expected_id: &Value,
+) -> Result<Value, ()> {
+    let media = content_type.split(';').next().unwrap_or("").trim();
+    if !media.eq_ignore_ascii_case("text/event-stream") {
+        return serde_json::from_slice::<Value>(raw)
+            .ok()
+            .filter(|v| v.is_object())
+            .ok_or(());
+    }
+    let text = std::str::from_utf8(raw).map_err(|_| ())?;
+    let mut data: Vec<&str> = Vec::new();
+    for line in text.split('\n').chain(std::iter::once("")) {
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        if let Some(rest) = line.strip_prefix("data:") {
+            data.push(rest.strip_prefix(' ').unwrap_or(rest));
+        } else if line.is_empty() {
+            let joined = std::mem::take(&mut data).join("\n");
+            match serde_json::from_str::<Value>(joined.trim()) {
+                Ok(v) if matches_rpc_response(&v, expected_id) => return Ok(v),
+                _ => {}
+            }
+        }
+    }
+    Err(())
+}
+
+pub fn detect_actual_pc(headers: &HashMap<String, String>, rpc: Option<&Value>) -> String {
+    let from_body = || {
+        let rpc = rpc?;
+        rpc.pointer("/result/_dkmt/pc")
+            .or_else(|| rpc.pointer("/error/data/actualPc"))?
+            .as_str()
     };
-    if obj.get("executed") == Some(&Value::Bool(false)) {
-        let msg = obj
-            .get("error")
-            .or_else(|| obj.get("message"))
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .trim()
-            .to_string();
-        return (true, msg);
-    }
-    if let Some(err_obj) = obj.get("error").and_then(|v| v.as_object()) {
-        if let Some(data_obj) = err_obj.get("data").and_then(|v| v.as_object()) {
-            if data_obj.get("executed") == Some(&Value::Bool(false)) {
-                let msg = err_obj
-                    .get("message")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .trim()
-                    .to_string();
-                return (true, msg);
-            }
-        }
-    }
-    (false, String::new())
-}
-
-pub fn parse_rpc_response_body(raw: &[u8], content_type: &str, expected_id: &Value) -> Result<Value, String> {
-    let media = content_type.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-    let text = std::str::from_utf8(raw).map_err(|_| "Invalid UTF-8 RPC response".to_string())?;
-    if media == "text/event-stream" {
-        let mut data_lines: Vec<&str> = Vec::new();
-        let flush = |lines: &mut Vec<&str>| -> Option<Value> {
-            if lines.is_empty() {
-                return None;
-            }
-            let joined = lines.join("\n");
-            lines.clear();
-            let t = joined.trim();
-            if t.is_empty() || t == "[DONE]" {
-                return None;
-            }
-            let val = serde_json::from_str::<Value>(t).ok()?;
-            if matches_rpc_response(&val, expected_id) {
-                return Some(val);
-            }
-            None
-        };
-        for raw_line in text.split('\n') {
-            let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
-            if line.is_empty() {
-                if let Some(found) = flush(&mut data_lines) {
-                    return Ok(found);
-                }
-                continue;
-            }
-            if line.starts_with(':') {
-                continue;
-            }
-            if let Some(rest) = line.strip_prefix("data:") {
-                data_lines.push(rest.strip_prefix(' ').unwrap_or(rest));
-            }
-        }
-        if let Some(found) = flush(&mut data_lines) {
-            return Ok(found);
-        }
-        return Err("Empty or invalid SSE payload".to_string());
-    }
-
-    let val = serde_json::from_str::<Value>(text).map_err(|_| "Invalid RPC JSON".to_string())?;
-    if !val.is_object() {
-        return Err("Invalid RPC object".to_string());
-    }
-    Ok(val)
-}
-
-pub fn detect_actual_pc(headers: &HashMap<String, String>, rpc_obj: Option<&Value>) -> String {
-    if let Some(h) = headers.get("x-dkmt-actual-computer") {
-        let t = h.trim();
-        if !t.is_empty() {
-            return t.to_string();
-        }
-    }
-    if let Some(obj) = rpc_obj.and_then(|v| v.as_object()) {
-        if let Some(meta_pc) = obj
-            .get("result")
-            .and_then(|r| r.get("_dkmt"))
-            .and_then(|m| m.get("pc"))
-            .and_then(|p| p.as_str())
-        {
-            let t = meta_pc.trim();
-            if !t.is_empty() {
-                return t.to_string();
-            }
-        }
-    }
-    String::new()
+    headers
+        .get("x-dkmt-actual-computer")
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .or_else(from_body)
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 pub fn is_wrong_pc_response(
     expected_pc: &str,
     headers: &HashMap<String, String>,
-    rpc_obj: Option<&Value>,
+    rpc: Option<&Value>,
 ) -> Option<String> {
-    let actual = detect_actual_pc(headers, rpc_obj);
-    if !actual.is_empty() && !expected_pc.is_empty() && !actual.eq_ignore_ascii_case(expected_pc) {
-        return Some(format!(
-            "Wrong PC: expected {}, actual {}",
-            expected_pc, actual
-        ));
+    let actual = detect_actual_pc(headers, rpc);
+    if !actual.is_empty() && !expected_pc.is_empty() && !computer_names_match(&actual, expected_pc) {
+        return Some(format!("Wrong PC: expected {}, actual {}", expected_pc, actual));
     }
-    if let Some(err_obj) = rpc_obj
-        .and_then(|v| v.get("error"))
-        .and_then(|e| e.as_object())
-    {
-        if err_obj.get("code").and_then(|c| c.as_i64()) == Some(-32003) {
-            return Some(
-                err_obj
-                    .get("message")
-                    .and_then(|m| m.as_str())
-                    .unwrap_or("Wrong PC")
-                    .to_string(),
-            );
-        }
-        if err_obj
-            .get("data")
-            .and_then(|d| d.get("code"))
-            .and_then(|c| c.as_str())
-            .is_some_and(|c| c.eq_ignore_ascii_case("WRONG_PC"))
-        {
-            return Some(
-                err_obj
-                    .get("message")
-                    .and_then(|m| m.as_str())
-                    .unwrap_or("Wrong PC")
-                    .to_string(),
-            );
-        }
-    }
-    None
+    let err = rpc?.get("error")?.as_object()?;
+    let by_code = err.get("code").and_then(|c| c.as_i64()) == Some(-32003);
+    let by_data = err
+        .get("data")
+        .and_then(|d| d.get("code"))
+        .and_then(|c| c.as_str())
+        .is_some_and(|c| c.eq_ignore_ascii_case("WRONG_PC"));
+    (by_code || by_data).then(|| {
+        err.get("message")
+            .and_then(|m| m.as_str())
+            .unwrap_or("Wrong PC")
+            .to_string()
+    })
 }
 
 pub fn extract_content_text(result: &Value) -> String {
@@ -221,173 +189,222 @@ pub fn extract_content_text(result: &Value) -> String {
         return s.to_string();
     }
     if let Some(arr) = result.get("content").and_then(|c| c.as_array()) {
-        let mut parts = Vec::new();
-        for item in arr {
-            if let Some(obj) = item.as_object() {
-                if obj.get("type").and_then(|t| t.as_str()) == Some("text") {
-                    if let Some(txt) = obj.get("text").and_then(|t| t.as_str()) {
-                        parts.push(txt.to_string());
-                    }
-                } else if let Ok(s) = serde_json::to_string(item) {
-                    parts.push(s);
+        let parts: Vec<String> = arr
+            .iter()
+            .map(|item| {
+                if item.get("type").and_then(|t| t.as_str()) == Some("text") {
+                    item.get("text").and_then(|t| t.as_str()).unwrap_or("").to_string()
+                } else {
+                    item.to_string()
                 }
-            }
-        }
-        if !parts.is_empty() {
-            return parts.join("\n");
-        }
+            })
+            .collect();
+        return parts.join("\n");
     }
     serde_json::to_string_pretty(result).unwrap_or_default()
 }
 
+/// Request-compression ability per endpoint, learned from `Accept-Encoding: gzip` in responses
+/// (RFC 7694). `Some(t)` means a compressed request was refused: do not try again before `t`.
+fn gzip_hosts() -> &'static Mutex<HashMap<String, Option<Instant>>> {
+    static MAP: OnceLock<Mutex<HashMap<String, Option<Instant>>>> = OnceLock::new();
+    MAP.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+const GZIP_REFUSED_FOR: Duration = Duration::from_secs(600);
+
+fn host_inflates(url: &str) -> bool {
+    gzip_hosts().lock().is_ok_and(|m| m.get(url) == Some(&None))
+}
+
+fn learn_gzip(url: &str, capable: bool) {
+    if let Ok(mut map) = gzip_hosts().lock() {
+        if matches!(map.get(url), Some(Some(until)) if Instant::now() < *until) {
+            return;
+        }
+        if capable {
+            map.insert(url.to_string(), None);
+        } else {
+            map.remove(url);
+        }
+    }
+}
+
+fn gzip_refused(url: &str) {
+    if let Ok(mut map) = gzip_hosts().lock() {
+        map.insert(url.to_string(), Some(Instant::now() + GZIP_REFUSED_FOR));
+    }
+}
+
+#[derive(Default)]
 pub struct McpHttpResult {
     pub ok: bool,
     pub http_status: u16,
     pub resp_headers: HashMap<String, String>,
-    pub rpc_obj: Option<Value>,
+    pub rpc: Value,
     pub err_reason: String,
-    pub stage: Stage,
+    pub stage: Option<Stage>,
     pub elapsed_ms: f64,
     pub is_identity_err: bool,
+    pub wire_bytes: usize,
+    pub body_bytes: usize,
+    pub gzipped: bool,
+}
+
+impl McpHttpResult {
+    pub fn stage(&self) -> Stage {
+        self.stage.unwrap_or(Stage::PostSend)
+    }
+
+    /// 401 from the relay itself (not from the host behind it): the connect token was refused.
+    pub fn relay_refused_token(&self) -> bool {
+        !self.ok
+            && self.http_status == 401
+            && !self.resp_headers.contains_key("x-dkmt-actual-computer")
+    }
+
+    pub fn result(&self) -> Option<&Value> {
+        self.rpc.get("result")
+    }
+
+    /// A successful, non-`isError` tool result.
+    fn good_result(&self) -> Option<&Value> {
+        self.result()
+            .filter(|r| self.ok && r.get("isError").and_then(|v| v.as_bool()) != Some(true))
+    }
+}
+
+/// Target endpoint plus the limits of one logical call.
+#[derive(Clone, Copy)]
+pub struct Endpoint<'a> {
+    pub url: &'a str,
+    pub headers: &'a [(String, String)],
+    /// True for our own bridge: request bodies may be compressed once it advertised gzip.
+    pub primary: bool,
+    pub connect: Duration,
+    pub read: Duration,
 }
 
 pub fn call_mcp_http(
     pool: &HttpPool,
-    url: &str,
-    headers: &[(String, String)],
+    net: &NetCtx,
+    ep: &Endpoint,
     tool_name: &str,
     arguments: &Value,
-    connect_timeout: Duration,
-    read_timeout: Duration,
 ) -> McpHttpResult {
     let expected_id = json!(1);
     let payload = json!({
         "jsonrpc": "2.0",
         "id": 1,
         "method": "tools/call",
-        "params": {
-            "name": tool_name,
-            "arguments": arguments,
-        }
+        "params": { "name": tool_name, "arguments": arguments }
     });
     let body = serde_json::to_vec(&payload).unwrap_or_default();
-    let mut req_headers = headers.to_vec();
-    req_headers.push(("Content-Type".to_string(), "application/json".to_string()));
+    drop(payload);
+    let mut headers = ep.headers.to_vec();
+    headers.push(("Content-Type".to_string(), "application/json".to_string()));
 
     let t0 = Instant::now();
-    let resp = match pool.request(
-        "POST",
-        url,
-        &req_headers,
-        Some(&body),
-        connect_timeout,
-        read_timeout,
-        Some(&expected_id),
-        is_read_only_tool(tool_name),
-    ) {
+    let send = |headers: &[(String, String)], body: &[u8]| {
+        pool.request(
+            &HttpReq {
+                method: "POST",
+                url: ep.url,
+                headers,
+                body: Some(body),
+                connect_timeout: ep.connect,
+                read_timeout: ep.read,
+                expected_rpc_id: Some(&expected_id),
+                allow_stale_retry: is_read_only_tool(tool_name),
+                max_body: MAX_RESPONSE_BYTES,
+            },
+            net,
+        )
+    };
+    let packed = (ep.primary && net.app.compression && host_inflates(ep.url))
+        .then(|| compress_if_worth(&body, net.app.min_bytes))
+        .flatten();
+    let sent = match packed {
+        None => send(&headers, &body),
+        Some(gz) => {
+            let mut gz_headers = headers.clone();
+            gz_headers.push(("Content-Encoding".to_string(), "gzip".to_string()));
+            match send(&gz_headers, &gz) {
+                // The host refused the coding and did not run anything: resend plain, once.
+                Ok(r) if matches!(r.status, 400 | 415) && parse_executed_false(&r.body).0 => {
+                    gzip_refused(ep.url);
+                    send(&headers, &body)
+                }
+                other => other,
+            }
+        }
+    };
+    if let (true, Ok(r)) = (ep.primary, &sent) {
+        if (200..300).contains(&r.status) {
+            let capable = accepts_gzip(r.headers.get("accept-encoding").map(|s| s.as_str()));
+            learn_gzip(ep.url, capable);
+        }
+    }
+    finish_mcp(sent, t0, &expected_id)
+}
+
+fn finish_mcp(
+    sent: Result<HttpResponse, HttpError>,
+    t0: Instant,
+    expected_id: &Value,
+) -> McpHttpResult {
+    let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
+    let resp = match sent {
         Ok(r) => r,
         Err(e) => {
             return McpHttpResult {
-                ok: false,
-                http_status: 0,
-                resp_headers: HashMap::new(),
-                rpc_obj: None,
                 err_reason: e.reason,
-                stage: e.stage,
-                elapsed_ms: round1(t0.elapsed().as_secs_f64() * 1000.0),
+                stage: Some(e.stage),
+                elapsed_ms,
                 is_identity_err: e.is_identity,
-            };
+                ..Default::default()
+            }
         }
     };
-    let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
-
-    if (300..400).contains(&resp.status) {
-        return McpHttpResult {
-            ok: false,
-            http_status: resp.status,
-            resp_headers: resp.headers,
-            rpc_obj: None,
-            err_reason: format!("redirect_rejected_http_{}", resp.status),
-            stage: Stage::PreExec,
-            elapsed_ms,
-            is_identity_err: false,
-        };
-    }
-
-    if !(200..300).contains(&resp.status) {
-        let (exec_false, err_msg) = parse_executed_false(&resp.body);
-        if is_client_req_status(resp.status) && exec_false {
-            let detail = if err_msg.is_empty() {
-                format!("http_{}_not_executed", resp.status)
-            } else {
-                format!("http_{}_not_executed: {}", resp.status, err_msg)
-            };
-            return McpHttpResult {
-                ok: false,
-                http_status: resp.status,
-                resp_headers: resp.headers,
-                rpc_obj: None,
-                err_reason: detail,
-                stage: Stage::ClientNotExecuted,
-                elapsed_ms,
-                is_identity_err: false,
-            };
+    let mut out = McpHttpResult {
+        http_status: resp.status,
+        elapsed_ms,
+        wire_bytes: resp.wire_bytes,
+        body_bytes: resp.body.len(),
+        gzipped: resp.gzipped,
+        ..Default::default()
+    };
+    let status = resp.status;
+    if (300..400).contains(&status) {
+        out.err_reason = format!("redirect_rejected_http_{}", status);
+        out.stage = Some(Stage::PreExec);
+    } else if !(200..300).contains(&status) {
+        let (not_executed, msg) = parse_executed_false(&resp.body);
+        let suffix = if msg.is_empty() { String::new() } else { format!(": {}", msg) };
+        if not_executed && matches!(status, 400 | 413 | 415) {
+            out.err_reason = format!("http_{}_not_executed{}", status, suffix);
+            out.stage = Some(Stage::ClientNotExecuted);
+        } else if not_executed || matches!(status, 401 | 403 | 404 | 405 | 407 | 429) {
+            out.err_reason = format!("http_{}{}", status, suffix);
+            out.stage = Some(Stage::PreExec);
+        } else {
+            out.err_reason = format!("http_{}", status);
         }
-        if exec_false || is_pre_exec_status(resp.status) {
-            let detail = if exec_false && !err_msg.is_empty() {
-                format!("http_{}: {}", resp.status, err_msg)
-            } else {
-                format!("http_{}", resp.status)
-            };
-            return McpHttpResult {
-                ok: false,
-                http_status: resp.status,
-                resp_headers: resp.headers,
-                rpc_obj: None,
-                err_reason: detail,
-                stage: Stage::PreExec,
-                elapsed_ms,
-                is_identity_err: false,
-            };
+    } else {
+        let ct = resp.headers.get("content-type").map(|s| s.as_str()).unwrap_or("");
+        match parse_rpc_response_body(&resp.body, ct, expected_id) {
+            Ok(rpc) => {
+                out.ok = true;
+                out.rpc = rpc;
+            }
+            Err(()) => out.err_reason = "invalid_json_or_sse_response".to_string(),
         }
-        return McpHttpResult {
-            ok: false,
-            http_status: resp.status,
-            resp_headers: resp.headers,
-            rpc_obj: None,
-            err_reason: format!("http_{}", resp.status),
-            stage: Stage::PostSend,
-            elapsed_ms,
-            is_identity_err: false,
-        };
     }
-
-    let ct = resp.headers.get("content-type").cloned().unwrap_or_default();
-    match parse_rpc_response_body(&resp.body, &ct, &expected_id) {
-        Ok(rpc_obj) => McpHttpResult {
-            ok: true,
-            http_status: resp.status,
-            resp_headers: resp.headers,
-            rpc_obj: Some(rpc_obj),
-            err_reason: String::new(),
-            stage: Stage::PostSend,
-            elapsed_ms,
-            is_identity_err: false,
-        },
-        Err(_) => McpHttpResult {
-            ok: false,
-            http_status: resp.status,
-            resp_headers: resp.headers,
-            rpc_obj: None,
-            err_reason: "invalid_json_or_sse_response".to_string(),
-            stage: Stage::PostSend,
-            elapsed_ms,
-            is_identity_err: false,
-        },
-    }
+    out.resp_headers = resp.headers;
+    out
 }
 
-fn round1(v: f64) -> f64 {
+pub fn round1(v: f64) -> f64 {
     (v * 10.0).round() / 10.0
 }
 
@@ -395,1141 +412,972 @@ fn round2(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
-fn probe_single_device(
-    pool: &HttpPool,
-    device: &Device,
-    tunnel_opt: Option<TunnelEntry>,
-    timeout: Duration,
-) -> Value {
-    let alias = &device.alias;
-    let name = &device.name;
-    let Some(mut tunnel) = tunnel_opt else {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Unconfigured",
-            "online": false,
-            "elapsed_ms": Value::Null,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    };
-    if tunnel.url.is_empty() || tunnel.token.is_empty() {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Unconfigured",
-            "online": false,
-            "elapsed_ms": Value::Null,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    }
-
-    let mut dummy_secrets = Vec::new();
-    if jwt_is_expiring(&tunnel.token, 120) {
-        let _ = try_auto_refresh_tunnel_token(&mut tunnel, &mut dummy_secrets);
-    }
-
-    let health_url = format!("{}/health", tunnel.url);
-    let mut headers = build_tunnel_headers(&tunnel, None);
-    let mut t0 = Instant::now();
-    let mut res = pool.request("GET", &health_url, &headers, None, timeout, timeout, None, true);
-    if let Ok(ref r) = res {
-        if r.status == 401 && !r.headers.contains_key("x-dkmt-actual-computer") {
-            if try_auto_refresh_tunnel_token(&mut tunnel, &mut dummy_secrets) {
-                headers = build_tunnel_headers(&tunnel, None);
-                t0 = Instant::now();
-                res = pool.request("GET", &health_url, &headers, None, timeout, timeout, None, true);
-            }
+impl Loaded {
+    pub fn net<'a>(&'a self, alias: &'a str) -> NetCtx<'a> {
+        NetCtx {
+            env: &self.env,
+            app: &self.app,
+            alias: Some(alias),
         }
     }
+}
 
-    let Ok(resp) = res else {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Offline",
-            "online": false,
-            "elapsed_ms": Value::Null,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    };
-    let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
-
-    if (300..400).contains(&resp.status) {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": format!("Offline (Redirect HTTP {} blocked)", resp.status),
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "preferred_transport": "desktop-commander-mcp",
-        });
+/// `GET /health` with proactive and reactive connect-token refresh.
+pub fn request_health(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    tunnel: &mut TunnelEntry,
+    secrets: &mut Vec<String>,
+    timeout: Duration,
+) -> (Result<HttpResponse, HttpError>, f64) {
+    if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
+        try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
     }
+    let url = format!("{}/health", tunnel.url);
+    let alias = tunnel.alias.clone();
+    let net = cfg.net(&alias);
+    let get = |tunnel: &TunnelEntry| {
+        let t0 = Instant::now();
+        let headers = build_tunnel_headers(tunnel, None, cfg.app.compression);
+        let res = pool.request(
+            &HttpReq {
+                method: "GET",
+                url: &url,
+                headers: &headers,
+                body: None,
+                connect_timeout: timeout,
+                read_timeout: timeout,
+                expected_rpc_id: None,
+                allow_stale_retry: true,
+                max_body: MAX_RESPONSE_BYTES,
+            },
+            &net,
+        );
+        let elapsed_ms = round1(t0.elapsed().as_secs_f64() * 1000.0);
+        // The host advertises request compression here too, so the first large call can use it.
+        if let (true, Ok(r)) = (cfg.app.compression, &res) {
+            if (200..300).contains(&r.status) {
+                let capable = accepts_gzip(r.headers.get("accept-encoding").map(|s| s.as_str()));
+                learn_gzip(&format!("{}/mcp", tunnel.url), capable);
+            }
+        }
+        (res, elapsed_ms)
+    };
+    let first = get(tunnel);
+    let refused = matches!(&first.0, Ok(r) if r.status == 401
+        && !r.headers.contains_key("x-dkmt-actual-computer"));
+    if refused && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
+        return get(tunnel);
+    }
+    first
+}
+
+/// One device's health in the shape `list_devices --json` prints.
+pub fn probe_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Duration) -> Value {
+    let mut out = json!({
+        "alias": device.alias,
+        "name": device.name,
+        "devtunnel_status": "Unconfigured",
+        "online": false,
+        "elapsed_ms": Value::Null,
+        "preferred_transport": "desktop-commander-mcp",
+    });
+    let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
+        return out;
+    };
+    out["transport_mode"] = json!(tunnel.transport());
+    let (res, elapsed_ms) = request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout);
+    let resp = match res {
+        Ok(r) => r,
+        Err(e) => {
+            out["devtunnel_status"] = json!("Offline");
+            out["reason"] = json!(sanitize_text(&e.reason, &cfg.secrets));
+            return out;
+        }
+    };
+    out["elapsed_ms"] = json!(elapsed_ms);
     if resp.status != 200 {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": format!("Offline (HTTP {})", resp.status),
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "preferred_transport": "desktop-commander-mcp",
+        out["devtunnel_status"] = json!(if (300..400).contains(&resp.status) {
+            format!("Offline (Redirect HTTP {} blocked)", resp.status)
+        } else {
+            format!("Offline (HTTP {})", resp.status)
         });
+        return out;
     }
-    let Ok(payload) = serde_json::from_slice::<Value>(&resp.body) else {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Offline",
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    };
-    let actual_pc = payload
+    let payload: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
+    let actual_pc = health_pc(&payload, &resp.headers);
+    if !actual_pc.is_empty() && !computer_names_match(&actual_pc, &device.name) {
+        out["devtunnel_status"] = json!("Misconfigured (Wrong PC)");
+        out["preferred_transport"] = json!("blocked-wrong-pc");
+        return out;
+    }
+    if payload.get("ok") != Some(&Value::Bool(true)) || actual_pc.is_empty() {
+        out["devtunnel_status"] = json!("Offline");
+        return out;
+    }
+    let ready = payload.get("mcpReady") == Some(&Value::Bool(true));
+    out["dc_version"] = json!(payload.get("dcVersion").and_then(|v| v.as_str()).unwrap_or(""));
+    out["mcp_ready"] = json!(ready);
+    out["tools_count"] = json!(payload.get("toolsCount").and_then(|v| v.as_i64()).unwrap_or(0));
+    if ready {
+        out["online"] = json!(true);
+        out["devtunnel_status"] = json!(format!("Online ({:.1} ms)", elapsed_ms));
+        out["preferred_transport"] = json!(tunnel.transport());
+    } else {
+        out["devtunnel_status"] = json!("Degraded (MCP not ready)");
+    }
+    out
+}
+
+pub fn health_pc(payload: &Value, headers: &HashMap<String, String>) -> String {
+    payload
         .get("pc")
         .and_then(|v| v.as_str())
-        .or_else(|| resp.headers.get("x-dkmt-actual-computer").map(|s| s.as_str()))
+        .filter(|s| !s.trim().is_empty())
+        .or_else(|| headers.get("x-dkmt-actual-computer").map(|s| s.as_str()))
         .unwrap_or("")
         .trim()
-        .to_string();
-    if !actual_pc.is_empty() && !actual_pc.eq_ignore_ascii_case(name) {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Misconfigured (Wrong PC)",
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "preferred_transport": "blocked-wrong-pc",
+        .to_string()
+}
+
+/// Run `f` for every item on its own thread, a bounded batch at a time, keeping the order.
+pub fn parallel_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let mut out = Vec::with_capacity(items.len());
+    for batch in items.chunks(16) {
+        thread::scope(|s| {
+            let handles: Vec<_> = batch.iter().map(|it| s.spawn(|| f(it))).collect();
+            out.extend(handles.into_iter().filter_map(|h| h.join().ok()));
         });
     }
-    let ok_flag = payload.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
-    if !ok_flag || actual_pc.is_empty() {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Offline",
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    }
-    let mcp_ready = payload
-        .get("mcpReady")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
-    let dc_ver = payload
-        .get("dcVersion")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .to_string();
-    let tools_cnt = payload
-        .get("toolsCount")
-        .and_then(|v| v.as_i64())
-        .unwrap_or(0);
-    if !mcp_ready {
-        return json!({
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Degraded (MCP not ready)",
-            "online": false,
-            "elapsed_ms": elapsed_ms,
-            "dc_version": dc_ver,
-            "mcp_ready": false,
-            "tools_count": tools_cnt,
-            "preferred_transport": "desktop-commander-mcp",
-        });
-    }
-    json!({
-        "alias": alias,
-        "name": name,
-        "devtunnel_status": format!("Online ({:.1} ms)", elapsed_ms),
-        "online": true,
-        "elapsed_ms": elapsed_ms,
-        "dc_version": dc_ver,
-        "mcp_ready": true,
-        "tools_count": tools_cnt,
-        "preferred_transport": "devtunnel",
-    })
+    out
+}
+
+pub fn probe_all(pool: &HttpPool, cfg: &Loaded, timeout: Duration) -> Vec<Value> {
+    parallel_map(&cfg.targets(), |d| probe_device(pool, cfg, d, timeout))
 }
 
 pub fn execute_list_devices(
     pool: &HttpPool,
-    devices_file: Option<&str>,
-    tunnels_file: Option<&str>,
+    env: &EnvCtx,
+    files: &ConfigFiles,
     connect_timeout_sec: f64,
     as_json: bool,
 ) -> ExecOutput {
-    let (devices, _) = match load_devices(devices_file) {
-        Ok(r) => r,
-        Err(e) => return ExecOutput::err_out(EXIT_IDENTITY_ERROR, format!("Configuration error: {}\n", e.0)),
+    let cfg = match Loaded::load(env, files) {
+        Ok(c) => c,
+        Err(e) => return ExecOutput::config_error(&e),
     };
-    let tun_cfg = match load_tunnels(tunnels_file, &devices) {
-        Ok(t) => t,
-        Err(e) => {
-            let secs = collect_secrets(&devices, &Default::default());
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!("Configuration error: {}\n", sanitize_text(&e.0, &secs)),
-            );
-        }
-    };
-
-    let mut targets: Vec<Device> = devices;
-    if targets.is_empty() {
-        for t in tun_cfg.tunnels.values() {
-            if !t.name.is_empty() {
-                targets.push(Device {
-                    alias: t.alias.clone(),
-                    name: t.name.clone(),
-                    device_id: String::new(),
-                });
-            }
-        }
-        targets.sort_by(|a, b| a.alias.cmp(&b.alias));
-    }
-
-    let timeout = Duration::from_secs_f64(connect_timeout_sec.max(0.1));
-    let results: Vec<Value> = thread::scope(|s| {
-        let mut handles = Vec::with_capacity(targets.len());
-        for d in &targets {
-            let tun = tun_cfg.tunnels.get(&d.alias.to_ascii_lowercase()).cloned();
-            handles.push(s.spawn(move || probe_single_device(pool, d, tun, timeout)));
-        }
-        handles
-            .into_iter()
-            .map(|h| h.join().unwrap_or_else(|_| json!({})))
-            .collect()
-    });
-
+    let results = probe_all(pool, &cfg, secs(connect_timeout_sec));
     if as_json {
-        let body = serde_json::to_string_pretty(&json!({ "devices": results })).unwrap_or_default();
-        return ExecOutput::ok_out(format!("{}\n", body));
+        return ExecOutput::json(EXIT_OK, &json!({ "devices": results }));
     }
     if results.is_empty() {
         return ExecOutput::ok_out("No devices configured.\n");
     }
     let mut lines = String::new();
     for (idx, item) in results.iter().enumerate() {
-        let alias = item.get("alias").and_then(|v| v.as_str()).unwrap_or("");
-        let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("");
-        let st = item
-            .get("devtunnel_status")
-            .and_then(|v| v.as_str())
-            .unwrap_or("Offline");
-        let pref = item
-            .get("preferred_transport")
-            .and_then(|v| v.as_str())
-            .unwrap_or("desktop-commander-mcp");
+        let s = |k: &str| item.get(k).and_then(|v| v.as_str()).unwrap_or("");
         lines.push_str(&format!(
             "{}. {} ({})\n   DevTunnel: {}\n   Preferred transport: {}\n",
             idx + 1,
-            alias,
-            name,
-            st,
-            pref
+            s("alias"),
+            s("name"),
+            s("devtunnel_status"),
+            s("preferred_transport")
         ));
     }
     ExecOutput::ok_out(lines)
 }
 
-fn emit_fallback_signal(
-    tool_name: &str,
-    device: &Device,
-    clean_args: &serde_json::Map<String, Value>,
-    reason: &str,
-    emit_mcp_fallback: bool,
-    secrets: &[String],
-) -> ExecOutput {
-    let mut out_args = clean_args.clone();
-    out_args.remove("_expectedComputer");
-    if emit_mcp_fallback && !device.device_id.is_empty() {
-        out_args.insert("deviceId".to_string(), Value::String(device.device_id.clone()));
-    } else {
-        out_args.remove("deviceId");
-    }
-    let payload = json!({
-        "fallback_required": true,
-        "transport": "desktop-commander-mcp",
-        "tool": tool_name,
-        "alias": device.alias,
-        "computer": device.name,
-        "reason": sanitize_text(reason, secrets),
-        "clean_arguments": out_args,
-    });
-    ExecOutput {
-        exit_code: EXIT_FALLBACK_REQUIRED,
-        stdout: format!("{}\n", serde_json::to_string_pretty(&payload).unwrap_or_default()),
-        stderr: String::new(),
-    }
+/// Everything needed to phrase the outcome of one call.
+struct Outcome<'a> {
+    tool: &'a str,
+    device: &'a Device,
+    transport: &'a str,
+    as_json: bool,
+    secrets: &'a [String],
 }
 
-fn emit_outcome_unknown(
-    tool_name: &str,
-    device: &Device,
-    reason: &str,
-    as_json: bool,
-    secrets: &[String],
-) -> ExecOutput {
-    let safe_reason = sanitize_text(reason, secrets);
-    let msg = format!(
-        "OUTCOME_UNKNOWN: request was sent to {} ({}) for tool '{}' but outcome is unknown ({}); check state before retrying to avoid duplicate execution",
-        device.alias, device.name, tool_name, safe_reason
-    );
-    if as_json {
-        let payload = json!({
-            "ok": false,
-            "outcome_unknown": true,
-            "fallback_required": false,
-            "transport": "devtunnel",
-            "tool": tool_name,
-            "alias": device.alias,
-            "pc": device.name,
-            "reason": safe_reason,
-            "error": msg,
-        });
-        ExecOutput {
-            exit_code: EXIT_OUTCOME_UNKNOWN,
-            stdout: format!("{}\n", serde_json::to_string_pretty(&payload).unwrap_or_default()),
-            stderr: String::new(),
-        }
-    } else {
-        ExecOutput::err_out(EXIT_OUTCOME_UNKNOWN, format!("{}\n", msg))
-    }
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn execute_call(
-    pool: &HttpPool,
-    tool_name: &str,
-    raw_args: &Value,
-    target_opt: Option<&str>,
-    force_transport: &str,
-    timeout_sec: f64,
-    connect_timeout_sec: f64,
-    as_json: bool,
-    emit_mcp_fallback: bool,
-    devices_file: Option<&str>,
-    tunnels_file: Option<&str>,
-) -> ExecOutput {
-    if tool_name == "list_devices" {
-        return execute_list_devices(pool, devices_file, tunnels_file, connect_timeout_sec, as_json);
-    }
-
-    let (devices, has_devices_source) = match load_devices(devices_file) {
-        Ok(r) => r,
-        Err(e) => return ExecOutput::err_out(EXIT_IDENTITY_ERROR, format!("Configuration error: {}\n", e.0)),
-    };
-    let mut tun_cfg = match load_tunnels(tunnels_file, &devices) {
-        Ok(t) => t,
-        Err(e) => {
-            let secs = collect_secrets(&devices, &Default::default());
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!("Configuration error: {}\n", sanitize_text(&e.0, &secs)),
-            );
-        }
-    };
-    let mut secrets = collect_secrets(&devices, &tun_cfg);
-
-    let Some(args_obj) = raw_args.as_object() else {
-        return ExecOutput::err_out(
-            EXIT_IDENTITY_ERROR,
-            "Configuration error: Tool arguments must be a JSON object\n",
+impl Outcome<'_> {
+    fn unknown(&self, reason: &str) -> ExecOutput {
+        let reason = sanitize_text(reason, self.secrets);
+        let msg = format!(
+            "OUTCOME_UNKNOWN: request was sent to {} ({}) for tool '{}' but outcome is unknown ({}); check state before retrying to avoid duplicate execution",
+            self.device.alias, self.device.name, self.tool, reason
         );
-    };
-
-    let arg_device = args_obj
-        .get("deviceId")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .trim();
-    let device = match (target_opt.map(|s| s.trim()).filter(|s| !s.is_empty()), !arg_device.is_empty()) {
-        (Some(t_opt), true) => {
-            let d1 = match resolve_device(t_opt, &devices, &tun_cfg.tunnels, has_devices_source) {
-                Ok(d) => d,
-                Err(e) => {
-                    return ExecOutput::err_out(
-                        EXIT_IDENTITY_ERROR,
-                        format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-                    )
-                }
-            };
-            let d2 = match resolve_device(arg_device, &devices, &tun_cfg.tunnels, has_devices_source) {
-                Ok(d) => d,
-                Err(e) => {
-                    return ExecOutput::err_out(
-                        EXIT_IDENTITY_ERROR,
-                        format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-                    )
-                }
-            };
-            if !d1.name.eq_ignore_ascii_case(&d2.name) {
-                return ExecOutput::err_out(
-                    EXIT_IDENTITY_ERROR,
-                    "Configuration error: Conflicting --device and arguments.deviceId\n",
-                );
-            }
-            d1
+        if !self.as_json {
+            return ExecOutput::err_out(EXIT_OUTCOME_UNKNOWN, format!("{}\n", msg));
         }
-        (Some(t_opt), false) => match resolve_device(t_opt, &devices, &tun_cfg.tunnels, has_devices_source) {
-            Ok(d) => d,
-            Err(e) => {
-                return ExecOutput::err_out(
-                    EXIT_IDENTITY_ERROR,
-                    format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-                )
-            }
-        },
-        (None, true) => match resolve_device(arg_device, &devices, &tun_cfg.tunnels, has_devices_source) {
-            Ok(d) => d,
-            Err(e) => {
-                return ExecOutput::err_out(
-                    EXIT_IDENTITY_ERROR,
-                    format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-                )
-            }
-        },
-        (None, false) => {
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                "Configuration error: Target device required via --device or arguments.deviceId\n",
-            )
-        }
-    };
-
-    if let Some(caller_exp) = args_obj.get("_expectedComputer").and_then(|v| v.as_str()) {
-        let ce = caller_exp.trim();
-        if !ce.is_empty() && !ce.eq_ignore_ascii_case(&device.name) {
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                "Configuration error: Conflicting _expectedComputer and resolved target device\n",
-            );
-        }
+        ExecOutput::json(
+            EXIT_OUTCOME_UNKNOWN,
+            &json!({
+                "ok": false,
+                "outcome_unknown": true,
+                "fallback_required": false,
+                "transport": self.transport,
+                "tool": self.tool,
+                "alias": self.device.alias,
+                "pc": self.device.name,
+                "reason": reason,
+                "error": msg,
+            }),
+        )
     }
 
-    let mut clean_args = args_obj.clone();
-    clean_args.remove("deviceId");
-    clean_args.remove("_expectedComputer");
-
-    let mut effective_timeout = timeout_sec.max(0.1);
-    if let Some(tm_ms) = clean_args.get("timeout_ms").and_then(|v| v.as_f64()) {
-        if tm_ms > 0.0 {
-            effective_timeout = effective_timeout.max(tm_ms / 1000.0 + 15.0);
-        }
-    }
-    let connect_dur = Duration::from_secs_f64(connect_timeout_sec.max(0.1));
-    let read_dur = Duration::from_secs_f64(effective_timeout);
-
-    let mut fallback_reason = "devtunnel_unconfigured".to_string();
-    let alias_l = device.alias.to_ascii_lowercase();
-
-    // Priority 1: Microsoft devtunnel
-    if force_transport != "fallback" {
-        if let Some(tunnel) = tun_cfg.tunnels.get_mut(&alias_l) {
-            if !tunnel.url.is_empty() && !tunnel.token.is_empty() {
-                if jwt_is_expiring(&tunnel.token, 120) {
-                    let _ = try_auto_refresh_tunnel_token(tunnel, &mut secrets);
-                }
-                let mcp_url = format!("{}/mcp", tunnel.url);
-                if let Err(e) = validate_proxy_for_url(&mcp_url) {
-                    return ExecOutput::err_out(
-                        EXIT_IDENTITY_ERROR,
-                        format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-                    );
-                }
-
-                let mut call_args = clean_args.clone();
-                call_args.insert(
-                    "_expectedComputer".to_string(),
-                    Value::String(device.name.clone()),
-                );
-                let call_args_val = Value::Object(call_args);
-                let mut headers = build_tunnel_headers(tunnel, Some(&device.name));
-
-                let mut res = call_mcp_http(
-                    pool,
-                    &mcp_url,
-                    &headers,
-                    tool_name,
-                    &call_args_val,
-                    connect_dur,
-                    read_dur,
-                );
-                if res.is_identity_err {
-                    return ExecOutput::err_out(
-                        EXIT_IDENTITY_ERROR,
-                        format!("Configuration error: {}\n", sanitize_text(&res.err_reason, &secrets)),
-                    );
-                }
-                if !res.ok
-                    && res.http_status == 401
-                    && !res.resp_headers.contains_key("x-dkmt-actual-computer")
-                    && try_auto_refresh_tunnel_token(tunnel, &mut secrets)
-                {
-                    headers = build_tunnel_headers(tunnel, Some(&device.name));
-                    res = call_mcp_http(
-                        pool,
-                        &mcp_url,
-                        &headers,
-                        tool_name,
-                        &call_args_val,
-                        connect_dur,
-                        read_dur,
-                    );
-                }
-
-                if res.ok {
-                    if let Some(ref rpc_obj) = res.rpc_obj {
-                        if let Some(wrong_msg) =
-                            is_wrong_pc_response(&device.name, &res.resp_headers, Some(rpc_obj))
-                        {
-                            let safe_wrong = sanitize_text(&wrong_msg, &secrets);
-                            let actual_pc = detect_actual_pc(&res.resp_headers, Some(rpc_obj));
-                            if as_json {
-                                let out = json!({
-                                    "ok": false,
-                                    "transport": "devtunnel",
-                                    "pc": if actual_pc.is_empty() { device.name.clone() } else { actual_pc },
-                                    "elapsed_ms": res.elapsed_ms,
-                                    "error": safe_wrong,
-                                    "code": "WRONG_PC",
-                                });
-                                return ExecOutput {
-                                    exit_code: EXIT_WRONG_PC,
-                                    stdout: format!("{}\n", serde_json::to_string(&out).unwrap_or_default()),
-                                    stderr: String::new(),
-                                };
-                            }
-                            return ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", safe_wrong));
-                        }
-
-                        if let Some(result_val) = rpc_obj.get("result") {
-                            let detected = detect_actual_pc(&res.resp_headers, Some(rpc_obj));
-                            let pc_verified = !detected.is_empty() && detected.eq_ignore_ascii_case(&device.name);
-                            let actual_pc = if detected.is_empty() {
-                                device.name.clone()
-                            } else {
-                                detected
-                            };
-                            let is_err = result_val
-                                .get("isError")
-                                .and_then(|v| v.as_bool())
-                                .unwrap_or(false);
-                            if as_json {
-                                let out = json!({
-                                    "ok": !is_err,
-                                    "transport": "devtunnel",
-                                    "pc": actual_pc,
-                                    "pc_verified": pc_verified,
-                                    "alias": device.alias,
-                                    "tool": tool_name,
-                                    "elapsed_ms": res.elapsed_ms,
-                                    "result": result_val,
-                                });
-                                return ExecOutput::ok_out(format!(
-                                    "{}\n",
-                                    serde_json::to_string_pretty(&out).unwrap_or_default()
-                                ));
-                            }
-                            let txt = extract_content_text(result_val);
-                            if is_err {
-                                return ExecOutput {
-                                    exit_code: EXIT_TOOL_ERROR,
-                                    stdout: format!("{}\n", txt),
-                                    stderr: "[MCP isError]\n".to_string(),
-                                };
-                            }
-                            return ExecOutput::ok_out(format!("{}\n", txt));
-                        }
-
-                        if let Some(err_val) = rpc_obj.get("error") {
-                            let exec_flag = err_val.get("data").and_then(|d| d.get("executed"));
-                            if exec_flag == Some(&Value::Bool(false)) {
-                                let st = err_val
-                                    .get("data")
-                                    .and_then(|d| d.get("stage"))
-                                    .and_then(|s| s.as_str())
-                                    .unwrap_or("bridge_init");
-                                let msg = err_val.get("message").and_then(|m| m.as_str()).unwrap_or("");
-                                fallback_reason = sanitize_text(
-                                    &format!("bridge_not_executed ({}): {}", st, msg),
-                                    &secrets,
-                                );
-                            } else if exec_flag.and_then(|v| v.as_str()) == Some("unknown") {
-                                let msg = err_val
-                                    .get("message")
-                                    .and_then(|m| m.as_str())
-                                    .unwrap_or("downstream_inflight");
-                                if !can_auto_fallback(tool_name, Stage::PostSend) {
-                                    return emit_outcome_unknown(
-                                        tool_name,
-                                        &device,
-                                        msg,
-                                        as_json,
-                                        &secrets,
-                                    );
-                                }
-                                fallback_reason = format!(
-                                    "downstream_unknown: {}",
-                                    sanitize_text(msg, &secrets)
-                                );
-                            } else {
-                                let safe_err = sanitize_value(err_val, &secrets);
-                                if as_json {
-                                    let out = json!({
-                                        "ok": false,
-                                        "transport": "devtunnel",
-                                        "pc": detect_actual_pc(&res.resp_headers, Some(rpc_obj)),
-                                        "elapsed_ms": res.elapsed_ms,
-                                        "error": safe_err,
-                                    });
-                                    return ExecOutput {
-                                        exit_code: EXIT_TRANSPORT_ERROR,
-                                        stdout: format!(
-                                            "{}\n",
-                                            serde_json::to_string_pretty(&out).unwrap_or_default()
-                                        ),
-                                        stderr: String::new(),
-                                    };
-                                }
-                                return ExecOutput::err_out(
-                                    EXIT_TRANSPORT_ERROR,
-                                    format!("{}\n", serde_json::to_string(&safe_err).unwrap_or_default()),
-                                );
-                            }
-                        } else {
-                            if !can_auto_fallback(tool_name, Stage::PostSend) {
-                                return emit_outcome_unknown(
-                                    tool_name,
-                                    &device,
-                                    "invalid_rpc_payload",
-                                    as_json,
-                                    &secrets,
-                                );
-                            }
-                            fallback_reason = "invalid_rpc_payload".to_string();
-                        }
-                    }
-                } else {
-                    let safe_reason = sanitize_text(&res.err_reason, &secrets);
-                    if res.stage == Stage::ClientNotExecuted {
-                        if as_json {
-                            let out = json!({
-                                "ok": false,
-                                "transport": "devtunnel",
-                                "pc": device.name,
-                                "executed": false,
-                                "outcome_unknown": false,
-                                "fallback_required": false,
-                                "http_status": res.http_status,
-                                "error": safe_reason,
-                            });
-                            return ExecOutput {
-                                exit_code: EXIT_TRANSPORT_ERROR,
-                                stdout: format!("{}\n", serde_json::to_string(&out).unwrap_or_default()),
-                                stderr: String::new(),
-                            };
-                        }
-                        return ExecOutput::err_out(
-                            EXIT_TRANSPORT_ERROR,
-                            format!("Request not executed (HTTP {}): {}\n", res.http_status, safe_reason),
-                        );
-                    }
-                    if !can_auto_fallback(tool_name, res.stage) {
-                        return emit_outcome_unknown(
-                            tool_name,
-                            &device,
-                            &safe_reason,
-                            as_json,
-                            &secrets,
-                        );
-                    }
-                    fallback_reason = safe_reason;
-                }
-            }
-        }
-
-        if force_transport == "devtunnel" {
-            let safe_fb = sanitize_text(&fallback_reason, &secrets);
-            if as_json {
-                let out = json!({
-                    "ok": false,
-                    "transport": "devtunnel",
-                    "pc": device.name,
-                    "error": safe_fb,
-                });
-                return ExecOutput {
-                    exit_code: EXIT_TRANSPORT_ERROR,
-                    stdout: format!("{}\n", serde_json::to_string(&out).unwrap_or_default()),
-                    stderr: String::new(),
-                };
-            }
+    fn not_executed(&self, res: &McpHttpResult) -> ExecOutput {
+        let reason = sanitize_text(&res.err_reason, self.secrets);
+        if !self.as_json {
             return ExecOutput::err_out(
                 EXIT_TRANSPORT_ERROR,
-                format!("devtunnel unavailable: {}\n", safe_fb),
+                format!("Request not executed (HTTP {}): {}\n", res.http_status, reason),
             );
         }
-    } else {
-        fallback_reason = "forced_fallback".to_string();
+        ExecOutput::json(
+            EXIT_TRANSPORT_ERROR,
+            &json!({
+                "ok": false,
+                "transport": self.transport,
+                "pc": self.device.name,
+                "executed": false,
+                "outcome_unknown": false,
+                "fallback_required": false,
+                "http_status": res.http_status,
+                "error": reason,
+            }),
+        )
     }
 
-    // Priority 2: Fallback to Desktop Commander HTTP endpoint (if configured) or exit 20
-    let fb_url = tun_cfg
-        .tunnels
-        .get(&alias_l)
-        .map(|t| t.fallback_mcp_url.as_str())
-        .filter(|s| !s.is_empty())
-        .unwrap_or(tun_cfg.global_fallback_url.as_str())
-        .to_string();
-    let fb_tok = tun_cfg
-        .tunnels
-        .get(&alias_l)
-        .map(|t| t.fallback_mcp_token.as_str())
-        .filter(|s| !s.is_empty())
-        .unwrap_or(tun_cfg.global_fallback_token.as_str())
-        .to_string();
+    fn wrong_pc(&self, msg: &str, res: &McpHttpResult) -> ExecOutput {
+        let safe = sanitize_text(msg, self.secrets);
+        if !self.as_json {
+            return ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", safe));
+        }
+        let actual = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
+        ExecOutput::json(
+            EXIT_WRONG_PC,
+            &json!({
+                "ok": false,
+                "transport": self.transport,
+                "pc": if actual.is_empty() { self.device.name.clone() } else { actual },
+                "elapsed_ms": res.elapsed_ms,
+                "error": safe,
+                "code": "WRONG_PC",
+            }),
+        )
+    }
 
+    fn success(&self, res: &mut McpHttpResult, fallback_reason: Option<&str>) -> ExecOutput {
+        let detected = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
+        let verified = computer_names_match(&detected, &self.device.name);
+        let result = res.rpc.get_mut("result").map(Value::take).unwrap_or(Value::Null);
+        let is_err = result.get("isError").and_then(|v| v.as_bool()).unwrap_or(false);
+        if self.as_json {
+            let mut out = json!({
+                "ok": !is_err,
+                "transport": self.transport,
+                "pc": if detected.is_empty() { self.device.name.clone() } else { detected },
+                "pc_verified": verified,
+                "alias": self.device.alias,
+                "tool": self.tool,
+                "elapsed_ms": res.elapsed_ms,
+            });
+            if let Some(why) = fallback_reason {
+                out["fallback_reason"] = json!(sanitize_text(why, self.secrets));
+            }
+            out["result"] = result;
+            return ExecOutput::json(EXIT_OK, &out);
+        }
+        let text = format!("{}\n", extract_content_text(&result));
+        if is_err {
+            return ExecOutput {
+                exit_code: EXIT_TOOL_ERROR,
+                stdout: text,
+                stderr: "[MCP isError]\n".to_string(),
+            };
+        }
+        ExecOutput::ok_out(text)
+    }
+}
+
+/// `executed` flag of a JSON-RPC error object.
+pub enum Executed {
+    No,
+    Unknown,
+    Unstated,
+}
+
+pub fn executed_flag(err: &Value) -> Executed {
+    match err.get("data").and_then(|d| d.get("executed")) {
+        Some(Value::Bool(false)) => Executed::No,
+        Some(Value::String(s)) if s == "unknown" => Executed::Unknown,
+        _ => Executed::Unstated,
+    }
+}
+
+fn rpc_message(err: &Value) -> String {
+    err.get("message")
+        .and_then(|m| m.as_str())
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| err.to_string())
+}
+
+pub struct CallSpec<'a> {
+    pub tool: &'a str,
+    pub args: &'a Value,
+    pub target: Option<&'a str>,
+    pub force_transport: &'a str,
+    pub timeout_sec: f64,
+    pub connect_timeout_sec: f64,
+    pub as_json: bool,
+    pub emit_mcp_fallback: bool,
+}
+
+/// Target device from `--device` and/or `arguments.deviceId`, rejecting contradictions.
+fn pick_device(cfg: &Loaded, spec: &CallSpec) -> Result<Device, IdentityError> {
+    let args = spec
+        .args
+        .as_object()
+        .ok_or_else(|| IdentityError("Tool arguments must be a JSON object".to_string()))?;
+    let text = |k: &str| args.get(k).and_then(|v| v.as_str()).unwrap_or("").trim();
+    let opt = spec.target.unwrap_or("").trim();
+    let arg = text("deviceId");
+    let device = match (opt.is_empty(), arg.is_empty()) {
+        (true, true) => {
+            return Err(IdentityError(
+                "Target device required via --device or arguments.deviceId".to_string(),
+            ))
+        }
+        (false, true) => cfg.resolve(opt)?,
+        (true, false) => cfg.resolve(arg)?,
+        (false, false) => {
+            let (a, b) = (cfg.resolve(opt)?, cfg.resolve(arg)?);
+            if !a.name.eq_ignore_ascii_case(&b.name) {
+                return Err(IdentityError(
+                    "Conflicting --device and arguments.deviceId".to_string(),
+                ));
+            }
+            a
+        }
+    };
+    let expected = text("_expectedComputer");
+    if !expected.is_empty() && !computer_names_match(expected, &device.name) {
+        return Err(IdentityError(
+            "Conflicting _expectedComputer and resolved target device".to_string(),
+        ));
+    }
+    Ok(device)
+}
+
+/// Exit 4 for a side-effect call whose daemon connection broke after the request was handed over.
+pub fn lost_in_daemon(env: &EnvCtx, spec: &CallSpec, reason: &str) -> ExecOutput {
+    let cfg = Loaded::load(env, &ConfigFiles::default());
+    let known = cfg.as_ref().ok().and_then(|c| pick_device(c, spec).ok());
+    let device = known.unwrap_or_else(|| Device {
+        alias: spec.target.unwrap_or("?").to_string(),
+        name: spec.target.unwrap_or("?").to_string(),
+        device_id: String::new(),
+        preferred_gui: String::new(),
+    });
+    let transport = cfg
+        .as_ref()
+        .ok()
+        .and_then(|c| c.tunnel(&device.alias))
+        .map(|t| t.transport())
+        .unwrap_or("devtunnel");
+    Outcome {
+        tool: spec.tool,
+        device: &device,
+        transport,
+        as_json: spec.as_json,
+        secrets: cfg.as_ref().map(|c| c.secrets.as_slice()).unwrap_or(&[]),
+    }
+    .unknown(&format!("daemon_connection_lost: {}", reason))
+}
+
+/// Call over the primary channel, refreshing the connect token before expiry or after a relay 401.
+#[allow(clippy::too_many_arguments)]
+pub fn call_primary(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    tunnel: &mut TunnelEntry,
+    secrets: &mut Vec<String>,
+    device: &Device,
+    tool: &str,
+    clean_args: &Map<String, Value>,
+    connect: Duration,
+    read: Duration,
+) -> McpHttpResult {
+    if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
+        try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
+    }
+    let url = format!("{}/mcp", tunnel.url);
+    let net = cfg.net(&device.alias);
+    if let Err(e) = net.check(&url) {
+        return McpHttpResult {
+            err_reason: e.0,
+            stage: Some(Stage::PreExec),
+            is_identity_err: true,
+            ..Default::default()
+        };
+    }
+    let mut args = clean_args.clone();
+    args.insert("_expectedComputer".to_string(), json!(device.name));
+    let args = Value::Object(args);
+    let send = |tunnel: &TunnelEntry| {
+        let headers = build_tunnel_headers(tunnel, Some(&device.name), cfg.app.compression);
+        let ep = Endpoint {
+            url: &url,
+            headers: &headers,
+            primary: true,
+            connect,
+            read,
+        };
+        call_mcp_http(pool, &net, &ep, tool, &args)
+    };
+    let first = send(tunnel);
+    if first.relay_refused_token() && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
+        return send(tunnel);
+    }
+    first
+}
+
+pub fn execute_call(
+    pool: &HttpPool,
+    env: &EnvCtx,
+    files: &ConfigFiles,
+    spec: &CallSpec,
+) -> ExecOutput {
+    if spec.tool == "list_devices" {
+        return execute_list_devices(pool, env, files, spec.connect_timeout_sec, spec.as_json);
+    }
+    let cfg = match Loaded::load(env, files) {
+        Ok(c) => c,
+        Err(e) => return ExecOutput::config_error(&e),
+    };
+    let device = match pick_device(&cfg, spec) {
+        Ok(d) => d,
+        Err(e) => return ExecOutput::config_error(&e),
+    };
+    let mut secrets = cfg.secrets.clone();
+    let mut clean_args = spec.args.as_object().cloned().unwrap_or_default();
+    clean_args.remove("deviceId");
+    clean_args.remove("_expectedComputer");
+    let connect = secs(spec.connect_timeout_sec);
+    let read = secs(effective_timeout(spec.timeout_sec, Some(spec.args)));
+    let tunnel_cfg = cfg.tunnel(&device.alias);
+    let transport = tunnel_cfg.map(|t| t.transport()).unwrap_or("devtunnel");
+
+    let fallback_reason = if spec.force_transport == "fallback" {
+        "forced_fallback".to_string()
+    } else {
+        let outcome = match tunnel_cfg.filter(|t| t.is_configured()).cloned() {
+            None => Err("devtunnel_unconfigured".to_string()),
+            Some(mut tunnel) => {
+                let res = call_primary(
+                    pool,
+                    &cfg,
+                    &mut tunnel,
+                    &mut secrets,
+                    &device,
+                    spec.tool,
+                    &clean_args,
+                    connect,
+                    read,
+                );
+                let say = Outcome {
+                    tool: spec.tool,
+                    device: &device,
+                    transport,
+                    as_json: spec.as_json,
+                    secrets: &secrets,
+                };
+                judge_primary(res, &say)
+            }
+        };
+        let reason = match outcome {
+            Ok(done) => return done,
+            Err(reason) => sanitize_text(&reason, &secrets),
+        };
+        if spec.force_transport == "devtunnel" {
+            if !spec.as_json {
+                return ExecOutput::err_out(
+                    EXIT_TRANSPORT_ERROR,
+                    format!("devtunnel unavailable: {}\n", reason),
+                );
+            }
+            return ExecOutput::json(
+                EXIT_TRANSPORT_ERROR,
+                &json!({
+                    "ok": false,
+                    "transport": transport,
+                    "pc": device.name,
+                    "error": reason,
+                }),
+            );
+        }
+        reason
+    };
+
+    let own = |f: fn(&TunnelEntry) -> &str| {
+        tunnel_cfg.map(f).filter(|s| !s.is_empty()).map(|s| s.to_string())
+    };
+    let fb_url = own(|t| &t.fallback_mcp_url)
+        .unwrap_or_else(|| cfg.tunnels.global_fallback_url.clone());
+    let fb_token = own(|t| &t.fallback_mcp_token)
+        .unwrap_or_else(|| cfg.tunnels.global_fallback_token.clone());
+
+    let mut reason = fallback_reason;
     if !fb_url.is_empty() {
         if device.device_id.is_empty() {
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!(
-                    "Configuration error: Cannot route {} to fallbackMcpUrl without verified deviceId in devices.json\n",
-                    device.alias
-                ),
-            );
+            return ExecOutput::config_error(&IdentityError(format!(
+                "Cannot route {} to fallbackMcpUrl without verified deviceId in devices config",
+                device.alias
+            )));
         }
-        if let Err(e) = validate_proxy_for_url(&fb_url) {
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-            );
+        let net = cfg.net(&device.alias);
+        if let Err(e) = net.check(&fb_url) {
+            return ExecOutput::config_error(&IdentityError(sanitize_text(&e.0, &secrets)));
         }
-        let mut fb_headers = vec![(
+        // No Accept-Encoding here: a compressed event stream could not be matched early.
+        let mut headers = vec![(
             "Accept".to_string(),
             "application/json, text/event-stream".to_string(),
         )];
-        if !fb_tok.is_empty() {
-            fb_headers.push(("Authorization".to_string(), format!("Bearer {}", fb_tok)));
+        if !fb_token.is_empty() {
+            headers.push(("Authorization".to_string(), format!("Bearer {}", fb_token)));
         }
-        let mut fb_args = clean_args.clone();
-        fb_args.insert("deviceId".to_string(), Value::String(device.device_id.clone()));
-        let fb_res = call_mcp_http(
-            pool,
-            &fb_url,
-            &fb_headers,
-            tool_name,
-            &Value::Object(fb_args),
-            connect_dur,
-            read_dur,
-        );
-        if fb_res.ok {
-            if let Some(ref rpc_obj) = fb_res.rpc_obj {
-                if let Some(wrong_msg) =
-                    is_wrong_pc_response(&device.name, &fb_res.resp_headers, Some(rpc_obj))
-                {
-                    let safe_wrong = sanitize_text(&wrong_msg, &secrets);
-                    return ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", safe_wrong));
-                }
-                if let Some(result_val) = rpc_obj.get("result") {
-                    let is_err = result_val
-                        .get("isError")
-                        .and_then(|v| v.as_bool())
-                        .unwrap_or(false);
-                    if as_json {
-                        let out = json!({
-                            "ok": !is_err,
-                            "transport": "desktop-commander-http",
-                            "pc": device.name,
-                            "pc_verified": false,
-                            "alias": device.alias,
-                            "tool": tool_name,
-                            "fallback_reason": sanitize_text(&fallback_reason, &secrets),
-                            "elapsed_ms": fb_res.elapsed_ms,
-                            "result": result_val,
-                        });
-                        return ExecOutput::ok_out(format!(
-                            "{}\n",
-                            serde_json::to_string_pretty(&out).unwrap_or_default()
-                        ));
-                    }
-                    let txt = extract_content_text(result_val);
-                    if is_err {
-                        return ExecOutput {
-                            exit_code: EXIT_TOOL_ERROR,
-                            stdout: format!("{}\n", txt),
-                            stderr: "[MCP isError]\n".to_string(),
-                        };
-                    }
-                    return ExecOutput::ok_out(format!("{}\n", txt));
-                }
-            }
-        } else if !can_auto_fallback(tool_name, fb_res.stage) {
-            return emit_outcome_unknown(
-                tool_name,
-                &device,
-                &format!("fallback_http: {}", fb_res.err_reason),
-                as_json,
-                &secrets,
-            );
+        let mut args = clean_args.clone();
+        args.insert("deviceId".to_string(), json!(device.device_id));
+        let ep = Endpoint {
+            url: &fb_url,
+            headers: &headers,
+            primary: false,
+            connect,
+            read,
+        };
+        let res = call_mcp_http(pool, &net, &ep, spec.tool, &Value::Object(args));
+        let say = Outcome {
+            tool: spec.tool,
+            device: &device,
+            transport: "desktop-commander-fallback",
+            as_json: spec.as_json,
+            secrets: &secrets,
+        };
+        match judge_fallback(res, &say, &reason) {
+            Ok(done) => return done,
+            Err(why) => reason = format!("{}; fallback_failed: {}", reason, why),
         }
-        fallback_reason = format!("{}; fallback_http_failed: {}", fallback_reason, fb_res.err_reason);
     }
 
-    if emit_mcp_fallback && device.device_id.is_empty() {
-        return ExecOutput::err_out(
-            EXIT_IDENTITY_ERROR,
-            format!(
-                "Configuration error: Cannot emit MCP fallback for {} without verified deviceId in devices.json\n",
-                device.alias
-            ),
-        );
+    if spec.emit_mcp_fallback && device.device_id.is_empty() {
+        return ExecOutput::config_error(&IdentityError(format!(
+            "Cannot emit MCP fallback for {} without verified deviceId in devices config",
+            device.alias
+        )));
     }
-
-    emit_fallback_signal(
-        tool_name,
-        &device,
-        &clean_args,
-        &fallback_reason,
-        emit_mcp_fallback,
-        &secrets,
+    if spec.emit_mcp_fallback {
+        clean_args.insert("deviceId".to_string(), json!(device.device_id));
+    }
+    ExecOutput::json(
+        EXIT_FALLBACK_REQUIRED,
+        &json!({
+            "fallback_required": true,
+            "transport": "desktop-commander-mcp",
+            "tool": spec.tool,
+            "alias": device.alias,
+            "computer": device.name,
+            "reason": sanitize_text(&reason, &secrets),
+            "clean_arguments": clean_args,
+        }),
     )
 }
 
-fn extract_allowed_dir_from_config(result: &Value) -> String {
-    let text = extract_content_text(result);
-    let mut candidates = vec![text.as_str()];
-    if let Some(idx) = text.find('{') {
-        if idx > 0 {
-            candidates.push(&text[idx..]);
-        }
+/// `Ok` is the final answer; `Err` is the reason why the fallback may be tried.
+fn judge_primary(mut res: McpHttpResult, say: &Outcome) -> Result<ExecOutput, String> {
+    if res.is_identity_err {
+        let safe = sanitize_text(&res.err_reason, say.secrets);
+        return Ok(ExecOutput::config_error(&IdentityError(safe)));
     }
-    for cand in candidates {
-        let s = cand.trim();
-        if !s.starts_with('{') {
-            continue;
-        }
-        let mut iter = serde_json::Deserializer::from_str(s).into_iter::<Value>();
-        if let Some(Ok(parsed)) = iter.next() {
-            if let Some(dirs) = parsed.get("allowedDirectories").and_then(|v| v.as_array()) {
-                for item in dirs {
-                    let v = item.as_str().unwrap_or("").trim();
-                    if !v.is_empty() {
-                        return v.to_string();
-                    }
-                }
-            }
-        }
+    if !res.ok {
+        return match res.stage() {
+            Stage::ClientNotExecuted => Ok(say.not_executed(&res)),
+            st if !can_auto_fallback(say.tool, st) => Ok(say.unknown(&res.err_reason)),
+            _ => Err(res.err_reason),
+        };
     }
-    String::new()
-}
-
-fn extract_first_file_from_listing(dir_path: &str, listing: &str) -> String {
-    for line in listing.lines() {
-        let s = line.trim();
-        if let Some(rel_raw) = s.strip_prefix("[FILE]") {
-            let rel = rel_raw.trim();
-            if !rel.is_empty() {
-                if dir_path.contains('\\') || dir_path.as_bytes().get(1) == Some(&b':') {
-                    return format!(
-                        "{}\\{}",
-                        dir_path.trim_end_matches(&['\\', '/'][..]),
-                        rel.trim_start_matches(&['\\', '/'][..]).replace('/', "\\")
-                    );
-                }
-                return format!(
-                    "{}/{}",
-                    dir_path.trim_end_matches('/'),
-                    rel.trim_start_matches('/')
-                );
-            }
-        }
+    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
+        return Ok(say.wrong_pc(&msg, &res));
     }
-    String::new()
-}
-
-fn summarize_samples(samples: &[f64]) -> Value {
-    if samples.is_empty() {
-        return json!({});
+    if res.result().is_some() {
+        return Ok(say.success(&mut res, None));
     }
-    let mut sorted = samples.to_vec();
-    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    let min_v = sorted[0];
-    let max_v = *sorted.last().unwrap();
-    let mean_v = sorted.iter().sum::<f64>() / (sorted.len() as f64);
-    let mid = sorted.len() / 2;
-    let median_v = if sorted.len() % 2 == 1 {
-        sorted[mid]
-    } else {
-        (sorted[mid - 1] + sorted[mid]) / 2.0
+    let may_repeat = can_auto_fallback(say.tool, Stage::PostSend);
+    let Some(err) = res.rpc.get("error") else {
+        return if may_repeat {
+            Err("invalid_rpc_payload".to_string())
+        } else {
+            Ok(say.unknown("invalid_rpc_payload"))
+        };
     };
-    json!({
-        "min_ms": round2(min_v),
-        "median_ms": round2(median_v),
-        "mean_ms": round2(mean_v),
-        "max_ms": round2(max_v),
-    })
+    match executed_flag(err) {
+        Executed::No => {
+            let stage = err.pointer("/data/stage").and_then(|s| s.as_str());
+            Err(format!(
+                "bridge_not_executed ({}): {}",
+                stage.unwrap_or("bridge_init"),
+                rpc_message(err)
+            ))
+        }
+        Executed::Unknown if may_repeat => Err(format!("downstream_unknown: {}", rpc_message(err))),
+        Executed::Unknown => Ok(say.unknown(&rpc_message(err))),
+        Executed::Unstated => {
+            let safe = sanitize_value(err, say.secrets);
+            if !say.as_json {
+                return Ok(ExecOutput::err_out(EXIT_TRANSPORT_ERROR, format!("{}\n", safe)));
+            }
+            let actual = detect_actual_pc(&res.resp_headers, Some(&res.rpc));
+            Ok(ExecOutput::json(
+                EXIT_TRANSPORT_ERROR,
+                &json!({
+                    "ok": false,
+                    "transport": say.transport,
+                    "pc": if actual.is_empty() { say.device.name.clone() } else { actual },
+                    "elapsed_ms": res.elapsed_ms,
+                    "error": safe,
+                }),
+            ))
+        }
+    }
 }
 
-#[allow(clippy::too_many_arguments)]
+/// Same contract as `judge_primary`. `Err` leads to exit 20, so it is only returned when the
+/// fallback certainly did not run the tool or the tool is read-only.
+fn judge_fallback(
+    mut res: McpHttpResult,
+    say: &Outcome,
+    why_fallback: &str,
+) -> Result<ExecOutput, String> {
+    if res.is_identity_err {
+        let safe = sanitize_text(&res.err_reason, say.secrets);
+        return Ok(ExecOutput::config_error(&IdentityError(safe)));
+    }
+    if !res.ok {
+        return match res.stage() {
+            Stage::ClientNotExecuted => Ok(say.not_executed(&res)),
+            st if !can_auto_fallback(say.tool, st) => {
+                Ok(say.unknown(&format!("fallback_failed: {}", res.err_reason)))
+            }
+            _ => Err(res.err_reason),
+        };
+    }
+    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
+        return Ok(say.wrong_pc(&msg, &res));
+    }
+    if res.result().is_some() {
+        return Ok(say.success(&mut res, Some(why_fallback)));
+    }
+    let may_repeat = can_auto_fallback(say.tool, Stage::PostSend);
+    match res.rpc.get("error") {
+        Some(err) if may_repeat || matches!(executed_flag(err), Executed::No) => {
+            Err(format!("rpc_error: {}", rpc_message(err)))
+        }
+        Some(err) => Ok(say.unknown(&format!("fallback_rpc_error: {}", rpc_message(err)))),
+        None if may_repeat => Err("fallback_invalid_rpc_payload".to_string()),
+        None => Ok(say.unknown("fallback_invalid_rpc_payload")),
+    }
+}
+
+pub struct BenchSpec<'a> {
+    pub target: &'a str,
+    pub iterations: usize,
+    pub sample_path: Option<&'a str>,
+    pub timeout_sec: f64,
+    pub connect_timeout_sec: f64,
+    pub as_json: bool,
+}
+
+/// Bytes before and after compression, summed over every response of a benchmark run.
+#[derive(Default)]
+struct PayloadStats {
+    wire: usize,
+    raw: usize,
+    gzipped: usize,
+    responses: usize,
+}
+
+impl PayloadStats {
+    fn add(&mut self, r: &McpHttpResult) {
+        if r.body_bytes > 0 {
+            self.wire += r.wire_bytes;
+            self.raw += r.body_bytes;
+            self.gzipped += usize::from(r.gzipped);
+            self.responses += 1;
+        }
+    }
+}
+
+fn ratio(raw: usize, wire: usize) -> Value {
+    if wire == 0 {
+        return Value::Null;
+    }
+    json!(round2(raw as f64 / wire as f64))
+}
+
 pub fn execute_benchmark(
     pool: &HttpPool,
-    target: &str,
-    iterations: usize,
-    sample_path: Option<&str>,
-    timeout_sec: f64,
-    connect_timeout_sec: f64,
-    as_json: bool,
-    devices_file: Option<&str>,
-    tunnels_file: Option<&str>,
+    env: &EnvCtx,
+    files: &ConfigFiles,
+    spec: &BenchSpec,
 ) -> ExecOutput {
-    let (devices, has_devices_source) = match load_devices(devices_file) {
-        Ok(r) => r,
-        Err(e) => return ExecOutput::err_out(EXIT_IDENTITY_ERROR, format!("Configuration error: {}\n", e.0)),
+    let cfg = match Loaded::load(env, files) {
+        Ok(c) => c,
+        Err(e) => return ExecOutput::config_error(&e),
     };
-    let mut tun_cfg = match load_tunnels(tunnels_file, &devices) {
-        Ok(t) => t,
-        Err(e) => {
-            let secs = collect_secrets(&devices, &Default::default());
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!("Configuration error: {}\n", sanitize_text(&e.0, &secs)),
-            );
-        }
-    };
-    let mut secrets = collect_secrets(&devices, &tun_cfg);
-    let device = match resolve_device(target, &devices, &tun_cfg.tunnels, has_devices_source) {
+    let device = match cfg.resolve(spec.target) {
         Ok(d) => d,
-        Err(e) => {
-            return ExecOutput::err_out(
-                EXIT_IDENTITY_ERROR,
-                format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-            )
-        }
+        Err(e) => return ExecOutput::config_error(&e),
     };
-    let alias_l = device.alias.to_ascii_lowercase();
-    let Some(tunnel) = tun_cfg.tunnels.get_mut(&alias_l) else {
+    let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
         return ExecOutput::err_out(
             EXIT_TRANSPORT_ERROR,
             "devtunnel is not configured for target device\n",
         );
     };
-    if tunnel.url.is_empty() || tunnel.token.is_empty() {
-        return ExecOutput::err_out(
-            EXIT_TRANSPORT_ERROR,
-            "devtunnel is not configured for target device\n",
-        );
-    }
-    if jwt_is_expiring(&tunnel.token, 120) {
-        let _ = try_auto_refresh_tunnel_token(tunnel, &mut secrets);
+    let mut secrets = cfg.secrets.clone();
+    let connect = secs(spec.connect_timeout_sec);
+    let read = secs(spec.timeout_sec);
+    if let Err(e) = cfg.net(&device.alias).check(&tunnel.url) {
+        return ExecOutput::config_error(&IdentityError(sanitize_text(&e.0, &secrets)));
     }
 
-    let health_url = format!("{}/health", tunnel.url);
-    let mcp_url = format!("{}/mcp", tunnel.url);
-    if let Err(e) = validate_proxy_for_url(&mcp_url) {
-        return ExecOutput::err_out(
-            EXIT_IDENTITY_ERROR,
-            format!("Configuration error: {}\n", sanitize_text(&e.0, &secrets)),
-        );
-    }
-    let headers = build_tunnel_headers(tunnel, Some(&device.name));
-    let connect_dur = Duration::from_secs_f64(connect_timeout_sec.max(0.1));
-    let read_dur = Duration::from_secs_f64(timeout_sec.max(0.1));
-
-    let mut dir_path = sample_path.unwrap_or("").to_string();
+    let names = ["health", "get_config", "list_directory", "read_file", "start_process"];
+    let mut samples: [Vec<f64>; 5] = Default::default();
+    let mut stats = PayloadStats::default();
+    let mut dir_path = spec.sample_path.unwrap_or("").to_string();
     let mut file_path = String::new();
-    let mut m_health = Vec::new();
-    let mut m_cfg = Vec::new();
-    let mut m_ls = Vec::new();
-    let mut m_read = Vec::new();
-    let mut m_proc = Vec::new();
+    let wrong_pc = |msg: &str, secrets: &[String]| {
+        ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", sanitize_text(msg, secrets)))
+    };
 
-    for _ in 0..iterations.max(1) {
-        let t0 = Instant::now();
-        if let Ok(resp) = pool.request("GET", &health_url, &headers, None, connect_dur, read_dur, None, true) {
-            let ms = t0.elapsed().as_secs_f64() * 1000.0;
-            if resp.status == 200 {
-                if let Ok(pay) = serde_json::from_slice::<Value>(&resp.body) {
-                    let actual_pc = pay
-                        .get("pc")
-                        .and_then(|v| v.as_str())
-                        .or_else(|| resp.headers.get("x-dkmt-actual-computer").map(|s| s.as_str()))
-                        .unwrap_or("")
-                        .trim();
-                    if !actual_pc.is_empty() && !actual_pc.eq_ignore_ascii_case(&device.name) {
-                        return ExecOutput::err_out(
-                            EXIT_WRONG_PC,
-                            format!(
-                                "{}\n",
-                                sanitize_text(
-                                    &format!("Wrong PC: expected {}, actual {}", device.name, actual_pc),
-                                    &secrets
-                                )
-                            ),
-                        );
-                    }
-                    if pay.get("ok").and_then(|v| v.as_bool()) == Some(true)
-                        && pay.get("mcpReady").and_then(|v| v.as_bool()) == Some(true)
-                    {
-                        m_health.push(ms);
-                    }
-                }
+    let iterations = spec.iterations.max(1);
+    for _ in 0..iterations {
+        let (health, ms) = request_health(pool, &cfg, &mut tunnel, &mut secrets, connect.max(read));
+        if let Ok(resp) = health {
+            let pay: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
+            let actual = health_pc(&pay, &resp.headers);
+            if !actual.is_empty() && !computer_names_match(&actual, &device.name) {
+                let msg = format!("Wrong PC: expected {}, actual {}", device.name, actual);
+                return wrong_pc(&msg, &secrets);
+            }
+            let yes = |k: &str| pay.get(k) == Some(&Value::Bool(true));
+            if resp.status == 200 && yes("ok") && yes("mcpReady") {
+                samples[0].push(ms);
             }
         }
 
-        let r_cfg = call_mcp_http(
-            pool,
-            &mcp_url,
-            &headers,
-            "get_config",
-            &json!({ "_expectedComputer": device.name }),
-            connect_dur,
-            read_dur,
-        );
-        if r_cfg.ok {
-            if let Some(ref rpc) = r_cfg.rpc_obj {
-                if let Some(w) = is_wrong_pc_response(&device.name, &r_cfg.resp_headers, Some(rpc)) {
-                    return ExecOutput::err_out(EXIT_WRONG_PC, format!("{}\n", sanitize_text(&w, &secrets)));
-                }
-                if let Some(res_val) = rpc.get("result") {
-                    if res_val.get("isError").and_then(|v| v.as_bool()) != Some(true) {
-                        m_cfg.push(r_cfg.elapsed_ms);
-                        if dir_path.is_empty() {
-                            dir_path = extract_allowed_dir_from_config(res_val);
-                        }
-                    }
-                }
-            }
-        }
-
-        let effective_dir = if dir_path.is_empty() { "." } else { dir_path.as_str() };
-        let r_ls = call_mcp_http(
-            pool,
-            &mcp_url,
-            &headers,
-            "list_directory",
-            &json!({ "path": effective_dir, "_expectedComputer": device.name }),
-            connect_dur,
-            read_dur,
-        );
-        if r_ls.ok {
-            if let Some(ref rpc) = r_ls.rpc_obj {
-                if let Some(res_val) = rpc.get("result") {
-                    if res_val.get("isError").and_then(|v| v.as_bool()) != Some(true) {
-                        m_ls.push(r_ls.elapsed_ms);
-                        if file_path.is_empty() {
-                            file_path = extract_first_file_from_listing(
-                                effective_dir,
-                                &extract_content_text(res_val),
-                            );
-                        }
-                    }
-                }
-            }
-        }
-
-        let r_pr = call_mcp_http(
-            pool,
-            &mcp_url,
-            &headers,
-            "start_process",
-            &json!({ "command": "python --version", "timeout_ms": 10000, "_expectedComputer": device.name }),
-            connect_dur,
-            read_dur,
-        );
-        if r_pr.ok {
-            if let Some(ref rpc) = r_pr.rpc_obj {
-                if let Some(res_val) = rpc.get("result") {
-                    if res_val.get("isError").and_then(|v| v.as_bool()) != Some(true) {
-                        m_proc.push(r_pr.elapsed_ms);
-                    }
-                }
-            }
-        }
-
-        if !file_path.is_empty() {
-            let r_rd = call_mcp_http(
-                pool,
-                &mcp_url,
-                &headers,
-                "read_file",
-                &json!({ "path": file_path, "length": 10, "_expectedComputer": device.name }),
-                connect_dur,
-                read_dur,
+        let steps = ["get_config", "list_directory", "start_process", "read_file"];
+        for tool in steps {
+            let dir = if dir_path.is_empty() { "." } else { dir_path.as_str() };
+            let args = match tool {
+                "list_directory" => json!({ "path": dir }),
+                "start_process" => json!({ "command": "python --version", "timeout_ms": 10000 }),
+                "read_file" if file_path.is_empty() => continue,
+                "read_file" => json!({ "path": file_path, "length": 10 }),
+                _ => json!({}),
+            };
+            let args = args.as_object().cloned().unwrap_or_default();
+            let res = call_primary(
+                pool, &cfg, &mut tunnel, &mut secrets, &device, tool, &args, connect, read,
             );
-            if r_rd.ok {
-                if let Some(ref rpc) = r_rd.rpc_obj {
-                    if let Some(res_val) = rpc.get("result") {
-                        if res_val.get("isError").and_then(|v| v.as_bool()) != Some(true) {
-                            m_read.push(r_rd.elapsed_ms);
-                        }
-                    }
+            if res.ok {
+                if let Some(msg) =
+                    is_wrong_pc_response(&device.name, &res.resp_headers, Some(&res.rpc))
+                {
+                    return wrong_pc(&msg, &secrets);
                 }
+            }
+            stats.add(&res);
+            let Some(result) = res.good_result() else {
+                continue;
+            };
+            if tool == "list_directory" && file_path.is_empty() {
+                file_path = extract_first_file_from_listing(dir, &extract_content_text(result));
+            }
+            if tool == "get_config" && dir_path.is_empty() {
+                dir_path = extract_allowed_dir_from_config(result);
+            }
+            if let Some(i) = names.iter().position(|n| *n == tool) {
+                samples[i].push(res.elapsed_ms);
             }
         }
     }
 
-    if m_health.is_empty() && m_cfg.is_empty() && m_ls.is_empty() && m_read.is_empty() && m_proc.is_empty() {
+    if samples.iter().all(|s| s.is_empty()) {
         return ExecOutput::err_out(
             EXIT_TRANSPORT_ERROR,
             "Benchmark failed: no successful samples collected\n",
         );
     }
 
-    let ordered = [
-        ("health", &m_health),
-        ("get_config", &m_cfg),
-        ("list_directory", &m_ls),
-        ("read_file", &m_read),
-        ("start_process", &m_proc),
-    ];
-    let mut metrics_map = serde_json::Map::new();
+    // `list_processes` is read-only and returns tens of kilobytes of text on any real machine.
+    let probe = call_primary(
+        pool,
+        &cfg,
+        &mut tunnel,
+        &mut secrets,
+        &device,
+        "list_processes",
+        &Map::new(),
+        connect,
+        read,
+    );
+    stats.add(&probe);
+    let compression_probe = json!({
+        "tool": "list_processes",
+        "ok": probe.good_result().is_some(),
+        "encoding": if probe.gzipped { "gzip" } else { "identity" },
+        "wire_bytes": probe.wire_bytes,
+        "uncompressed_bytes": probe.body_bytes,
+        "compression_ratio": ratio(probe.body_bytes, probe.wire_bytes),
+        "elapsed_ms": probe.elapsed_ms,
+    });
+
+    let mut metrics = Map::new();
     let mut skipped = Vec::new();
-    for (k, v) in ordered {
-        if v.is_empty() {
-            skipped.push(Value::String(k.to_string()));
+    for (name, s) in names.iter().zip(&samples) {
+        if s.is_empty() {
+            skipped.push(json!(name));
         } else {
-            metrics_map.insert(k.to_string(), summarize_samples(v));
+            metrics.insert(name.to_string(), summarize_samples(s));
         }
     }
-
-    let effective_dir = if dir_path.is_empty() { "." } else { dir_path.as_str() };
+    let dir = if dir_path.is_empty() { "." } else { dir_path.as_str() };
     let report = json!({
         "alias": device.alias,
         "computer": device.name,
-        "transport": "devtunnel",
+        "transport": tunnel.transport(),
+        "tunnel_masked": mask_url(&tunnel.url),
         "engine": "rust-dkmt-router",
-        "iterations": iterations.max(1),
-        "sample_dir": effective_dir,
-        "metrics": metrics_map,
+        "iterations": iterations,
+        "sample_dir": dir,
+        "metrics": metrics,
         "skipped_metrics": skipped,
+        "payload": {
+            "responses": stats.responses,
+            "gzip_responses": stats.gzipped,
+            "wire_bytes": stats.wire,
+            "uncompressed_bytes": stats.raw,
+            "compression_ratio": ratio(stats.raw, stats.wire),
+        },
+        "compression_probe": compression_probe,
     });
-
-    if as_json {
-        return ExecOutput::ok_out(format!(
-            "{}\n",
-            serde_json::to_string_pretty(&report).unwrap_or_default()
-        ));
+    if spec.as_json {
+        return ExecOutput::json(EXIT_OK, &report);
     }
 
     let mut out = format!(
-        "DevTunnel Benchmark (Rust) — {} ({}) [{} iterations]\n",
+        "DevTunnel Benchmark (Rust) - {} ({}) [{} iterations, {}]\n",
         device.alias,
         device.name,
-        iterations.max(1)
+        iterations,
+        tunnel.transport()
     );
-    for (k, v) in ordered {
-        if v.is_empty() {
-            continue;
-        }
-        let s = summarize_samples(v);
+    for (name, s) in &metrics {
+        let v = |k: &str| s[k].as_f64().unwrap_or(0.0);
         out.push_str(&format!(
             "  {:<16} median={:>7.2} ms | min={:>7.2} ms | max={:>7.2} ms\n",
-            k,
-            s["median_ms"].as_f64().unwrap_or(0.0),
-            s["min_ms"].as_f64().unwrap_or(0.0),
-            s["max_ms"].as_f64().unwrap_or(0.0),
+            name,
+            v("median_ms"),
+            v("min_ms"),
+            v("max_ms"),
         ));
     }
+    out.push_str(&format!(
+        "  compression      {} bytes -> {} bytes on the wire ({}x)\n",
+        probe.body_bytes,
+        probe.wire_bytes,
+        round2(probe.body_bytes as f64 / probe.wire_bytes.max(1) as f64)
+    ));
     ExecOutput::ok_out(out)
+}
+
+fn extract_allowed_dir_from_config(result: &Value) -> String {
+    let text = extract_content_text(result);
+    let Some(idx) = text.find('{') else {
+        return String::new();
+    };
+    let mut docs = serde_json::Deserializer::from_str(&text[idx..]).into_iter::<Value>();
+    let Some(Ok(parsed)) = docs.next() else {
+        return String::new();
+    };
+    parsed
+        .get("allowedDirectories")
+        .and_then(|v| v.as_array())
+        .and_then(|dirs| {
+            dirs.iter()
+                .filter_map(|d| d.as_str())
+                .map(|s| s.trim())
+                .find(|s| !s.is_empty())
+        })
+        .unwrap_or("")
+        .to_string()
+}
+
+fn extract_first_file_from_listing(dir_path: &str, listing: &str) -> String {
+    let Some(rel) = listing
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("[FILE]"))
+        .map(|r| r.trim())
+        .find(|r| !r.is_empty())
+    else {
+        return String::new();
+    };
+    if dir_path.contains('\\') || dir_path.as_bytes().get(1) == Some(&b':') {
+        return format!(
+            "{}\\{}",
+            dir_path.trim_end_matches(&['\\', '/'][..]),
+            rel.trim_start_matches(&['\\', '/'][..]).replace('/', "\\")
+        );
+    }
+    format!("{}/{}", dir_path.trim_end_matches('/'), rel.trim_start_matches('/'))
+}
+
+fn summarize_samples(samples: &[f64]) -> Value {
+    let mut sorted = samples.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let mid = sorted.len() / 2;
+    let median = if sorted.len() % 2 == 1 {
+        sorted[mid]
+    } else {
+        (sorted[mid - 1] + sorted[mid]) / 2.0
+    };
+    json!({
+        "min_ms": round2(sorted[0]),
+        "median_ms": round2(median),
+        "mean_ms": round2(sorted.iter().sum::<f64>() / sorted.len() as f64),
+        "max_ms": round2(sorted[sorted.len() - 1]),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn timeout_formula() {
+        assert_eq!(effective_timeout(10.0, Some(&json!({"timeout_ms": 40000}))), 55.0);
+        assert_eq!(effective_timeout(65.0, Some(&json!({"timeout_ms": 1000}))), 65.0);
+        assert_eq!(effective_timeout(1.0, None), 1.0);
+        assert!(secs(f64::NAN) >= Duration::from_millis(100));
+        assert!(secs(f64::INFINITY) <= Duration::from_secs(604_800));
+    }
+
+    #[test]
+    fn executed_false_forms() {
+        assert_eq!(parse_executed_false(br#"{"executed":false,"error":"x"}"#), (true, "x".into()));
+        let nested = br#"{"error":{"message":"m","data":{"executed":false}}}"#;
+        assert_eq!(parse_executed_false(nested), (true, "m".into()));
+        assert!(!parse_executed_false(br#"{"executed":true}"#).0);
+        assert!(!parse_executed_false(b"").0);
+    }
 }

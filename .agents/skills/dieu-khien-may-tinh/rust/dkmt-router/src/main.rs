@@ -1,409 +1,338 @@
+#[allow(dead_code)]
+#[path = "../../common/appconfig.rs"]
+mod appconfig;
+#[allow(dead_code)]
+#[path = "../../common/basics.rs"]
+mod basics;
+mod cloud;
 mod config;
+// `encrypt` exists for the format's own tests; the CLI only reads bundles.
+#[allow(dead_code)]
+#[path = "../../common/credstore.rs"]
+mod credstore;
 mod daemon;
+mod doctor;
+#[path = "../../common/gzip.rs"]
+mod gzip;
 mod http_pool;
 mod mcp_stdio;
+#[allow(dead_code)]
+#[path = "../../common/netroute.rs"]
+mod netroute;
+#[path = "../../common/osutil.rs"]
+mod osutil;
 mod router;
+#[path = "../../common/sha256.rs"]
+mod sha256;
+mod ui;
 
-use config::{EXIT_IDENTITY_ERROR, EXIT_OK};
-use daemon::{
-    can_use_daemon, daemon_status_json, daemon_stop, run_daemon_server, spawn_daemon_background,
-    try_execute_via_daemon, IpcRequest,
-};
+use basics::{EnvCtx, VERSION};
+use config::{ConfigFiles, EXIT_IDENTITY_ERROR, EXIT_OK, EXIT_TRANSPORT_ERROR};
+use daemon::{can_use_daemon, try_execute_via_daemon, IpcOutcome, IpcRequest};
 use http_pool::HttpPool;
-use router::{execute_benchmark, execute_call, execute_list_devices, ExecOutput};
+use router::{
+    execute_benchmark, execute_call, execute_list_devices, is_read_only_tool, lost_in_daemon,
+    BenchSpec, CallSpec, ExecOutput,
+};
 use serde_json::{json, Value};
 use std::env;
 use std::fs;
 use std::io::{self, Write};
 use std::process;
 
+const USAGE: &str = "\
+Usage (global options: [--devices-file F] [--tunnels-file F] [--config-file F] [--no-daemon]):
+  dkmt-router list_devices [--json] [--connect-timeout SEC]
+  dkmt-router call <tool> [args_json] [--args-file F] [--device TARGET]
+              [--force-transport auto|devtunnel|fallback] [--timeout SEC]
+              [--connect-timeout SEC] [--json] [--emit-mcp-fallback]
+  dkmt-router benchmark --device TARGET [--iterations N] [--sample-path DIR] [--json]
+  dkmt-router doctor [--device ALIAS] [--connect-timeout SEC] [--json]
+  dkmt-router ui [--port 0] [--no-open] [--print-url-json] [--idle-timeout SEC]
+  dkmt-router daemon <start|status|stop|serve>
+  dkmt-router mcp-stdio";
+
 fn print_and_exit(out: ExecOutput) -> ! {
-    if !out.stdout.is_empty() {
-        let _ = io::stdout().write_all(out.stdout.as_bytes());
-        let _ = io::stdout().flush();
-    }
-    if !out.stderr.is_empty() {
-        let _ = io::stderr().write_all(out.stderr.as_bytes());
-        let _ = io::stderr().flush();
-    }
+    let _ = io::stdout().write_all(out.stdout.as_bytes());
+    let _ = io::stdout().flush();
+    let _ = io::stderr().write_all(out.stderr.as_bytes());
+    let _ = io::stderr().flush();
     process::exit(out.exit_code);
 }
 
-fn load_tool_args(args_json: Option<&str>, args_file: Option<&str>) -> Result<Value, String> {
-    if let Some(af) = args_file {
-        let raw = fs::read_to_string(af)
-            .map_err(|_| "Cannot read --args-file".to_string())?;
-        let clean = raw.strip_prefix('\u{feff}').unwrap_or(&raw);
-        let v = serde_json::from_str::<Value>(clean)
-            .map_err(|_| "Invalid JSON in --args-file".to_string())?;
-        if !v.is_object() {
-            return Err("Tool arguments must be a JSON object".to_string());
+fn die(msg: impl std::fmt::Display) -> ! {
+    eprintln!("Configuration error: {}", msg);
+    process::exit(EXIT_IDENTITY_ERROR);
+}
+
+/// Options shared by every subcommand; each one reads only what it needs.
+struct Opts {
+    files: ConfigFiles,
+    no_daemon: bool,
+    json: bool,
+    device: Option<String>,
+    timeout: Option<f64>,
+    connect_timeout: Option<f64>,
+    args_file: Option<String>,
+    force_transport: String,
+    emit_mcp_fallback: bool,
+    iterations: usize,
+    sample_path: Option<String>,
+    port: u16,
+    no_open: bool,
+    print_url_json: bool,
+    idle_timeout: Option<u64>,
+    positional: Vec<String>,
+}
+
+fn parse_opts(args: &[String]) -> Opts {
+    let mut o = Opts {
+        files: ConfigFiles::default(),
+        no_daemon: false,
+        json: false,
+        device: None,
+        timeout: None,
+        connect_timeout: None,
+        args_file: None,
+        force_transport: "auto".to_string(),
+        emit_mcp_fallback: false,
+        iterations: 5,
+        sample_path: None,
+        port: 0,
+        no_open: false,
+        print_url_json: false,
+        idle_timeout: None,
+        positional: Vec::new(),
+    };
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        let (name, inline) = match arg.split_once('=') {
+            Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
+            _ => (arg.as_str(), None),
+        };
+        let mut value = || {
+            inline
+                .clone()
+                .or_else(|| it.next().cloned())
+                .unwrap_or_else(|| die(format!("Missing value for {}", name)))
+        };
+        fn number<T: std::str::FromStr>(name: &str, raw: String) -> T {
+            raw.trim()
+                .parse()
+                .unwrap_or_else(|_| die(format!("Invalid number for {}", name)))
         }
-        return Ok(v);
-    }
-    if let Some(aj) = args_json {
-        let clean = aj.strip_prefix('\u{feff}').unwrap_or(aj);
-        let v = serde_json::from_str::<Value>(clean)
-            .map_err(|_| "Invalid JSON in arguments".to_string())?;
-        if !v.is_object() {
-            return Err("Tool arguments must be a JSON object".to_string());
+        match name {
+            "--devices-file" => o.files.devices = Some(value()),
+            "--tunnels-file" => o.files.tunnels = Some(value()),
+            "--config-file" => o.files.config = Some(value()),
+            "--no-daemon" => o.no_daemon = true,
+            "--json" => o.json = true,
+            "--device" | "-d" => o.device = Some(value()),
+            "--timeout" => o.timeout = Some(number(name, value())),
+            "--connect-timeout" => o.connect_timeout = Some(number(name, value())),
+            "--args-file" => o.args_file = Some(value()),
+            "--force-transport" => {
+                o.force_transport = value();
+                if !matches!(o.force_transport.as_str(), "auto" | "devtunnel" | "fallback") {
+                    die("--force-transport must be auto, devtunnel or fallback");
+                }
+            }
+            "--emit-mcp-fallback" => o.emit_mcp_fallback = true,
+            "--iterations" | "-n" => o.iterations = number::<usize>(name, value()).clamp(1, 1000),
+            "--sample-path" => o.sample_path = Some(value()),
+            "--port" => o.port = number(name, value()),
+            "--no-open" => o.no_open = true,
+            "--print-url-json" => o.print_url_json = true,
+            "--idle-timeout" => o.idle_timeout = Some(number::<u64>(name, value()).max(1)),
+            n if n.starts_with("--") => die(format!("Unknown option {}", n)),
+            _ => o.positional.push(arg.clone()),
         }
-        return Ok(v);
     }
-    Ok(json!({}))
+    o
+}
+
+fn load_tool_args(inline: Option<&str>, file: Option<&str>) -> Result<Value, String> {
+    let (raw, label) = match (file, inline) {
+        (Some(f), _) => (
+            fs::read_to_string(f).map_err(|_| "Cannot read --args-file".to_string())?,
+            "--args-file",
+        ),
+        (None, Some(s)) => (s.to_string(), "arguments"),
+        (None, None) => return Ok(json!({})),
+    };
+    let v: Value = serde_json::from_str(raw.trim_start_matches('\u{feff}'))
+        .map_err(|_| format!("Invalid JSON in {}", label))?;
+    if !v.is_object() {
+        return Err("Tool arguments must be a JSON object".to_string());
+    }
+    Ok(v)
 }
 
 fn main() {
-    let raw_args: Vec<String> = env::args().skip(1).collect();
-    if raw_args.is_empty() || raw_args[0] == "--help" || raw_args[0] == "-h" {
-        println!(
-            "dkmt-router 4.1.0 (Rust CLI + Keep-Alive Multiplexer Daemon + 25-tool MCP Stdio)\n\
-             Usage:\n  \
-               dkmt-router [--devices-file F] [--tunnels-file F] [--no-daemon] list_devices [--json] [--connect-timeout SEC]\n  \
-               dkmt-router [--devices-file F] [--tunnels-file F] [--no-daemon] call <tool> [args_json] [--args-file F] [--device TARGET] [--force-transport auto|devtunnel|fallback] [--timeout SEC] [--connect-timeout SEC] [--json] [--emit-mcp-fallback]\n  \
-               dkmt-router [--devices-file F] [--tunnels-file F] [--no-daemon] benchmark --device TARGET [--iterations N] [--sample-path DIR] [--json]\n  \
-               dkmt-router daemon <start|status|stop|serve>\n  \
-               dkmt-router mcp-stdio"
-        );
-        process::exit(EXIT_OK);
+    let args: Vec<String> = env::args().skip(1).collect();
+    if args.is_empty() || matches!(args[0].as_str(), "--help" | "-h" | "help") {
+        println!("dkmt-router {}\n{}", VERSION, USAGE);
+        return;
     }
-
-    let mut devices_file: Option<String> = None;
-    let mut tunnels_file: Option<String> = None;
-    let mut no_daemon = false;
-
-    let mut i = 0usize;
-    while i < raw_args.len() {
-        match raw_args[i].as_str() {
-            "--devices-file" => {
-                if i + 1 >= raw_args.len() {
-                    eprintln!("Missing value for --devices-file");
-                    process::exit(EXIT_IDENTITY_ERROR);
-                }
-                devices_file = Some(raw_args[i + 1].clone());
-                i += 2;
-            }
-            "--tunnels-file" => {
-                if i + 1 >= raw_args.len() {
-                    eprintln!("Missing value for --tunnels-file");
-                    process::exit(EXIT_IDENTITY_ERROR);
-                }
-                tunnels_file = Some(raw_args[i + 1].clone());
-                i += 2;
-            }
-            "--no-daemon" => {
-                no_daemon = true;
-                i += 1;
-            }
-            _ => break,
-        }
+    if matches!(args[0].as_str(), "--version" | "-V") {
+        println!("dkmt-router {}", VERSION);
+        return;
     }
-
-    if i >= raw_args.len() {
-        eprintln!("Missing subcommand");
-        process::exit(EXIT_IDENTITY_ERROR);
+    let mut o = parse_opts(&args);
+    if o.positional.is_empty() {
+        die("Missing subcommand");
     }
+    let sub = o.positional.remove(0);
+    let max_positional = match sub.as_str() {
+        "call" => 2,
+        "daemon" => 1,
+        _ => 0,
+    };
+    if o.positional.len() > max_positional {
+        die(format!("Unexpected extra argument for {}", sub));
+    }
+    let env_ctx = EnvCtx::current();
+    let use_daemon = can_use_daemon(&env_ctx, &o.files, o.no_daemon);
 
-    let sub = raw_args[i].as_str();
-    let rest = &raw_args[i + 1..];
-
-    match sub {
-        "mcp-stdio" => {
-            process::exit(mcp_stdio::run_mcp_stdio());
-        }
-        "daemon" => {
-            let act = rest.first().map(|s| s.as_str()).unwrap_or("status");
-            match act {
-                "serve" => process::exit(run_daemon_server()),
-                "start" => {
-                    let ok = spawn_daemon_background();
-                    println!("{}", daemon_status_json());
-                    process::exit(if ok { EXIT_OK } else { 1 });
-                }
-                "stop" => {
-                    println!("{}", daemon_stop());
-                    process::exit(EXIT_OK);
-                }
-                _ => {
-                    println!("{}", daemon_status_json());
-                    process::exit(EXIT_OK);
-                }
-            }
-        }
+    match sub.as_str() {
+        "mcp-stdio" => process::exit(mcp_stdio::run_mcp_stdio(env_ctx)),
+        "daemon" => run_daemon_command(&env_ctx, o.positional.first().map(|s| s.as_str())),
+        "doctor" => print_and_exit(doctor::run(
+            &env_ctx,
+            &o.files,
+            o.device.as_deref(),
+            o.connect_timeout.or(o.timeout).unwrap_or(4.0),
+            o.json,
+        )),
+        "ui" => process::exit(ui::run(
+            env_ctx,
+            o.files,
+            ui::UiOptions {
+                port: o.port,
+                no_open: o.no_open,
+                print_url_json: o.print_url_json,
+                idle_timeout: o.idle_timeout,
+            },
+        )),
         "list_devices" => {
-            let mut as_json = false;
-            let mut connect_timeout = 3.0f64;
-            let mut j = 0;
-            while j < rest.len() {
-                match rest[j].as_str() {
-                    "--json" => {
-                        as_json = true;
-                        j += 1;
-                    }
-                    "--connect-timeout" if j + 1 < rest.len() => {
-                        connect_timeout = rest[j + 1].parse().unwrap_or(3.0);
-                        j += 2;
-                    }
-                    "--devices-file" if j + 1 < rest.len() => {
-                        devices_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--tunnels-file" if j + 1 < rest.len() => {
-                        tunnels_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--no-daemon" => {
-                        no_daemon = true;
-                        j += 1;
-                    }
-                    other => {
-                        eprintln!("Unknown argument for list_devices: {}", other);
-                        process::exit(EXIT_IDENTITY_ERROR);
-                    }
-                }
-            }
-
-            if can_use_daemon(devices_file.as_deref(), tunnels_file.as_deref(), no_daemon) {
+            let connect = o.connect_timeout.or(o.timeout).unwrap_or(3.0);
+            if use_daemon {
                 let req = IpcRequest {
                     action: "list_devices".to_string(),
-                    tool_name: None,
-                    raw_args: None,
-                    target_opt: None,
-                    force_transport: None,
-                    timeout_sec: connect_timeout,
-                    connect_timeout_sec: connect_timeout,
-                    as_json,
-                    emit_mcp_fallback: false,
-                    iterations: None,
-                    sample_path: None,
+                    timeout_sec: connect,
+                    connect_timeout_sec: connect,
+                    as_json: o.json,
+                    env: env_ctx.clone(),
+                    ..Default::default()
                 };
-                if let Some(out) = try_execute_via_daemon(&req) {
+                if let IpcOutcome::Done(out) = try_execute_via_daemon(&req) {
                     print_and_exit(out);
                 }
             }
-
-            let pool = HttpPool::new();
-            let out = execute_list_devices(
-                &pool,
-                devices_file.as_deref(),
-                tunnels_file.as_deref(),
-                connect_timeout,
-                as_json,
-            );
-            print_and_exit(out);
+            print_and_exit(execute_list_devices(
+                &HttpPool::new(),
+                &env_ctx,
+                &o.files,
+                connect,
+                o.json,
+            ));
         }
-        "call" => {
-            if rest.is_empty() {
-                eprintln!("Missing tool name for 'call'");
-                process::exit(EXIT_IDENTITY_ERROR);
-            }
-            let tool_name = rest[0].clone();
-            let mut positional_args_json: Option<String> = None;
-            let mut args_file: Option<String> = None;
-            let mut device_opt: Option<String> = None;
-            let mut force_transport = "auto".to_string();
-            let mut timeout_sec = 65.0f64;
-            let mut connect_timeout = 5.0f64;
-            let mut as_json = false;
-            let mut emit_mcp_fallback = false;
+        "call" => run_call(&env_ctx, &o, use_daemon),
+        "benchmark" => run_benchmark(&env_ctx, &o, use_daemon),
+        other => die(format!("Unknown subcommand: {}", other)),
+    }
+}
 
-            let mut j = 1;
-            while j < rest.len() {
-                match rest[j].as_str() {
-                    "--args-file" if j + 1 < rest.len() => {
-                        args_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--device" | "-d" if j + 1 < rest.len() => {
-                        device_opt = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--force-transport" if j + 1 < rest.len() => {
-                        let ft = rest[j + 1].as_str();
-                        if !matches!(ft, "auto" | "devtunnel" | "fallback") {
-                            eprintln!("Invalid --force-transport: {}", ft);
-                            process::exit(EXIT_IDENTITY_ERROR);
-                        }
-                        force_transport = ft.to_string();
-                        j += 2;
-                    }
-                    "--timeout" if j + 1 < rest.len() => {
-                        timeout_sec = rest[j + 1].parse().unwrap_or(65.0);
-                        j += 2;
-                    }
-                    "--connect-timeout" if j + 1 < rest.len() => {
-                        connect_timeout = rest[j + 1].parse().unwrap_or(5.0);
-                        j += 2;
-                    }
-                    "--json" => {
-                        as_json = true;
-                        j += 1;
-                    }
-                    "--emit-mcp-fallback" => {
-                        emit_mcp_fallback = true;
-                        j += 1;
-                    }
-                    "--devices-file" if j + 1 < rest.len() => {
-                        devices_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--tunnels-file" if j + 1 < rest.len() => {
-                        tunnels_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--no-daemon" => {
-                        no_daemon = true;
-                        j += 1;
-                    }
-                    s if !s.starts_with('-') && positional_args_json.is_none() => {
-                        positional_args_json = Some(s.to_string());
-                        j += 1;
-                    }
-                    other => {
-                        eprintln!("Unknown argument for call: {}", other);
-                        process::exit(EXIT_IDENTITY_ERROR);
-                    }
-                }
-            }
-
-            let parsed_args = match load_tool_args(positional_args_json.as_deref(), args_file.as_deref()) {
-                Ok(v) => v,
-                Err(msg) => {
-                    eprintln!("Configuration error: {}", msg);
-                    process::exit(EXIT_IDENTITY_ERROR);
-                }
-            };
-
-            if can_use_daemon(devices_file.as_deref(), tunnels_file.as_deref(), no_daemon) {
-                let req = IpcRequest {
-                    action: "call".to_string(),
-                    tool_name: Some(tool_name.clone()),
-                    raw_args: Some(parsed_args.clone()),
-                    target_opt: device_opt.clone(),
-                    force_transport: Some(force_transport.clone()),
-                    timeout_sec,
-                    connect_timeout_sec: connect_timeout,
-                    as_json,
-                    emit_mcp_fallback,
-                    iterations: None,
-                    sample_path: None,
-                };
-                if let Some(out) = try_execute_via_daemon(&req) {
-                    print_and_exit(out);
-                }
-            }
-
-            let pool = HttpPool::new();
-            let out = execute_call(
-                &pool,
-                &tool_name,
-                &parsed_args,
-                device_opt.as_deref(),
-                &force_transport,
-                timeout_sec,
-                connect_timeout,
-                as_json,
-                emit_mcp_fallback,
-                devices_file.as_deref(),
-                tunnels_file.as_deref(),
-            );
-            print_and_exit(out);
+fn run_daemon_command(env_ctx: &EnvCtx, action: Option<&str>) -> ! {
+    let show = |v: Value| println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
+    match action.unwrap_or("status") {
+        "serve" => process::exit(daemon::run_daemon_server(env_ctx)),
+        "start" => {
+            let ok = daemon::spawn_daemon_background(env_ctx);
+            show(daemon::daemon_status(env_ctx));
+            process::exit(if ok { EXIT_OK } else { 1 });
         }
-        "benchmark" => {
-            let mut device_opt: Option<String> = None;
-            let mut iterations = 5usize;
-            let mut sample_path: Option<String> = None;
-            let mut timeout_sec = 20.0f64;
-            let mut connect_timeout = 5.0f64;
-            let mut as_json = false;
+        "stop" => show(daemon::daemon_stop(env_ctx)),
+        "status" => show(daemon::daemon_status(env_ctx)),
+        other => die(format!("Unknown daemon action: {}", other)),
+    }
+    process::exit(EXIT_OK);
+}
 
-            let mut j = 0;
-            while j < rest.len() {
-                match rest[j].as_str() {
-                    "--device" | "-d" if j + 1 < rest.len() => {
-                        device_opt = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--iterations" | "-n" if j + 1 < rest.len() => {
-                        iterations = rest[j + 1].parse().unwrap_or(5);
-                        j += 2;
-                    }
-                    "--sample-path" if j + 1 < rest.len() => {
-                        sample_path = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--timeout" if j + 1 < rest.len() => {
-                        timeout_sec = rest[j + 1].parse().unwrap_or(20.0);
-                        j += 2;
-                    }
-                    "--connect-timeout" if j + 1 < rest.len() => {
-                        connect_timeout = rest[j + 1].parse().unwrap_or(5.0);
-                        j += 2;
-                    }
-                    "--json" => {
-                        as_json = true;
-                        j += 1;
-                    }
-                    "--devices-file" if j + 1 < rest.len() => {
-                        devices_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--tunnels-file" if j + 1 < rest.len() => {
-                        tunnels_file = Some(rest[j + 1].clone());
-                        j += 2;
-                    }
-                    "--no-daemon" => {
-                        no_daemon = true;
-                        j += 1;
-                    }
-                    other => {
-                        eprintln!("Unknown argument for benchmark: {}", other);
-                        process::exit(EXIT_IDENTITY_ERROR);
-                    }
-                }
+fn run_call(env_ctx: &EnvCtx, o: &Opts, use_daemon: bool) -> ! {
+    let Some(tool) = o.positional.first() else {
+        die("Missing tool name for 'call'");
+    };
+    let inline = o.positional.get(1).map(|s| s.as_str());
+    let args = load_tool_args(inline, o.args_file.as_deref()).unwrap_or_else(|e| die(e));
+    let spec = CallSpec {
+        tool,
+        args: &args,
+        target: o.device.as_deref(),
+        force_transport: &o.force_transport,
+        timeout_sec: o.timeout.unwrap_or(65.0),
+        connect_timeout_sec: o.connect_timeout.unwrap_or(5.0),
+        as_json: o.json,
+        emit_mcp_fallback: o.emit_mcp_fallback,
+    };
+    if use_daemon {
+        let req = IpcRequest {
+            action: "call".to_string(),
+            tool_name: Some(tool.clone()),
+            raw_args: Some(args.clone()),
+            target_opt: o.device.clone(),
+            force_transport: Some(o.force_transport.clone()),
+            timeout_sec: spec.timeout_sec,
+            connect_timeout_sec: spec.connect_timeout_sec,
+            as_json: o.json,
+            emit_mcp_fallback: o.emit_mcp_fallback,
+            env: env_ctx.clone(),
+            ..Default::default()
+        };
+        match try_execute_via_daemon(&req) {
+            IpcOutcome::Done(out) => print_and_exit(out),
+            // The tool may have run on the target. Never send a side-effect call again.
+            IpcOutcome::Lost(why) if !is_read_only_tool(tool) => {
+                print_and_exit(lost_in_daemon(env_ctx, &spec, &why))
             }
-
-            let Some(target) = device_opt else {
-                eprintln!("Configuration error: --device is required for benchmark");
-                process::exit(EXIT_IDENTITY_ERROR);
-            };
-
-            if can_use_daemon(devices_file.as_deref(), tunnels_file.as_deref(), no_daemon) {
-                let req = IpcRequest {
-                    action: "benchmark".to_string(),
-                    tool_name: None,
-                    raw_args: None,
-                    target_opt: Some(target.clone()),
-                    force_transport: None,
-                    timeout_sec,
-                    connect_timeout_sec: connect_timeout,
-                    as_json,
-                    emit_mcp_fallback: false,
-                    iterations: Some(iterations),
-                    sample_path: sample_path.clone(),
-                };
-                if let Some(out) = try_execute_via_daemon(&req) {
-                    print_and_exit(out);
-                }
-            }
-
-            let pool = HttpPool::new();
-            let out = execute_benchmark(
-                &pool,
-                &target,
-                iterations,
-                sample_path.as_deref(),
-                timeout_sec,
-                connect_timeout,
-                as_json,
-                devices_file.as_deref(),
-                tunnels_file.as_deref(),
-            );
-            print_and_exit(out);
-        }
-        other => {
-            eprintln!("Unknown subcommand: {}", other);
-            process::exit(EXIT_IDENTITY_ERROR);
+            IpcOutcome::Lost(_) | IpcOutcome::NotSent => {}
         }
     }
+    print_and_exit(execute_call(&HttpPool::new(), env_ctx, &o.files, &spec))
+}
+
+fn run_benchmark(env_ctx: &EnvCtx, o: &Opts, use_daemon: bool) -> ! {
+    let Some(target) = o.device.as_deref() else {
+        die("--device is required for benchmark");
+    };
+    let spec = BenchSpec {
+        target,
+        iterations: o.iterations,
+        sample_path: o.sample_path.as_deref(),
+        timeout_sec: o.timeout.unwrap_or(20.0),
+        connect_timeout_sec: o.connect_timeout.unwrap_or(5.0),
+        as_json: o.json,
+    };
+    if use_daemon {
+        let req = IpcRequest {
+            action: "benchmark".to_string(),
+            target_opt: Some(target.to_string()),
+            timeout_sec: spec.timeout_sec,
+            connect_timeout_sec: spec.connect_timeout_sec,
+            as_json: o.json,
+            iterations: o.iterations,
+            sample_path: o.sample_path.clone(),
+            env: env_ctx.clone(),
+            ..Default::default()
+        };
+        match try_execute_via_daemon(&req) {
+            IpcOutcome::Done(out) => print_and_exit(out),
+            IpcOutcome::Lost(why) => print_and_exit(ExecOutput::err_out(
+                EXIT_TRANSPORT_ERROR,
+                format!("Benchmark interrupted: {}\n", why),
+            )),
+            IpcOutcome::NotSent => {}
+        }
+    }
+    print_and_exit(execute_benchmark(&HttpPool::new(), env_ctx, &o.files, &spec))
 }

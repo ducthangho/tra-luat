@@ -1,6 +1,6 @@
-# Kênh ưu tiên Microsoft devtunnel (cùng giao diện Desktop Commander)
+# Kênh chính: Microsoft devtunnel hoặc HTTPS trực tiếp (cùng giao diện Desktop Commander)
 
-Skill `dieu-khien-may-tinh` 4.1 giữ nguyên tập công cụ và tham số của **Remote Desktop Commander MCP**, đồng thời bổ sung kênh **Microsoft devtunnel** làm ưu tiên 1:
+Skill `dieu-khien-may-tinh` 4.2 giữ nguyên tập công cụ và tham số của **Remote Desktop Commander MCP**, đồng thời bổ sung kênh **Microsoft devtunnel** làm ưu tiên 1:
 
 - Phía máy chủ (`scripts/dkmt-hostd.exe` bằng Rust, hoặc bản dự phòng Node `scripts/mcp-devtunnel-server.mjs`) chỉ lắng nghe trên `127.0.0.1:<port>` (mặc định `18765`), làm cầu nối **MCP Streamable HTTP ↔ MCP Stdio** tới gói chính thức `@wonderwhy-er/desktop-commander/dist/index.js` đã cài sẵn trên máy, đồng thời tự giám sát tiến trình `devtunnel.exe` và tự động xoay `connectToken` 24h trong bộ nhớ (~8–10 MB RAM). Nhờ đó toàn bộ 25 công cụ, phiên `PID`, phiên tìm kiếm và rào chắn bảo mật (`allowedDirectories`, `blockedCommands`, `defaultShell`) được giữ nguyên 100%.
 - Không bật truy cập anonymous cho tunnel; luôn dùng `connect token` qua header `X-Tunnel-Authorization: tunnel <connect-token>`, `X-Tunnel-Skip-AntiPhishing-Page: true`, và tuỳ chọn `X-DKMT-Secret` để xác thực nội bộ.
@@ -33,7 +33,21 @@ Xuất mục cấu hình cho máy khách (chỉ thêm `-IncludeSecret` khi nạp
 .\scripts\devtunnel-host.ps1 -Action export-client-entry -Alias ASUS -IncludeSecret
 ```
 
-Tệp trạng thái `$HOME\.gemini\config\dkmt-host-state.json` được khóa ACL chỉ cho người dùng hiện tại, SYSTEM và Administrators.
+Tệp trạng thái `dkmt-host-state.json` (trong `~/.dkmt`, hoặc `~/.gemini/config` với bản cài cũ) được khóa ACL chỉ cho người dùng hiện tại, SYSTEM và Administrators.
+
+## 1b. Host trực tiếp, không cần devtunnel hay tài khoản Microsoft
+
+Chế độ `direct` chỉ chạy cầu nối trên `127.0.0.1:<port>`. TLS do lớp đứng trước lo, ví dụ `tailscale serve`, Cloudflare Tunnel, Caddy hoặc Nginx:
+
+```powershell
+.\scripts\dkmt-hostd.exe start --transport-mode direct --alias NAS --port 18765 --public-url https://nas.example.com
+.\scripts\dkmt-hostd.exe export-client-entry --include-secret
+```
+
+- `--public-url` được lưu vào mục ghép đôi, và tên máy chủ của nó được chấp nhận trong header `Host`. Tên khác thêm bằng `--allowed-host HOST` hoặc `host.allowedHosts` trong `config.json`. Chỉ nhận tên chính xác, không có ký tự đại diện.
+- Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. Thiếu một trong các điều này, bộ định tuyến trả mã `2`. HTTP thuần chỉ được phép với `127.0.0.1`, `localhost` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích.
+- Chế độ `direct` không bao giờ gửi `X-Tunnel-Authorization`.
+- Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...` khi có sẵn `dkmt-hostd.exe`.
 
 ## 2. Cấu hình máy khách (`~/.dkmt/dkmt-devtunnels.json` hoặc `~/.gemini/config/dkmt-devtunnels.json`)
 
@@ -45,6 +59,54 @@ Copy-Item ".\references\devtunnels.example.json" "$HOME\.dkmt\dkmt-devtunnels.js
 ```
 
 Với **Antigravity Remote Agent** (hoặc môi trường đám mây không lưu tệp cục bộ), lưu toàn bộ nội dung JSON của `dkmt-devtunnels.json` vào **Network Secrets** dưới biến `DKMT_TUNNELS_JSON` và JSON định danh thiết bị vào `DKMT_DEVICES_JSON` (cần `deviceId` nếu muốn fallback sang `Remote Desktop Commander`). Hoặc có thể đặt các bộ biến riêng `DKMT_ASUS_URL`, `DKMT_ASUS_TOKEN`, `DKMT_ASUS_SECRET`, `DKMT_ASUS_NAME`, `DKMT_DESKTOP_URL`, `DKMT_DESKTOP_TOKEN`, `DKMT_DESKTOP_SECRET`, `DKMT_DESKTOP_NAME` (`DKMT_<ALIAS>_NAME` dùng để xác minh tên máy khi chỉ chạy thuần `devtunnel` không có `devices.json`/`DKMT_DEVICES_JSON`; lưu ý không thể fallback sang `fallbackMcpUrl` nếu thiếu `deviceId`).
+
+### Thứ tự tìm cấu hình
+
+| Tệp | Thứ tự |
+|---|---|
+| `devices.json` | `--devices-file`, `DKMT_DEVICES_JSON`, `~/.dkmt/devices.json`, `references/devices.json`, `~/.gemini/config/dkmt-devices.json` |
+| `dkmt-devtunnels.json` | `--tunnels-file`, `DKMT_TUNNELS_JSON`, `~/.dkmt/`, `~/.gemini/config/` |
+| `config.json` | `--config-file`, `DKMT_CONFIG_JSON`, `~/.dkmt/config.json` |
+
+`DKMT_CONFIG_DIR` thay cho `~/.dkmt` khi tìm cấu hình, `DKMT_STATE_DIR` thay cho `~/.dkmt` khi ghi trạng thái của daemon và host.
+
+`devices.json` có hai dạng. Dạng mảng cũ bắt buộc `deviceId` ở mọi mục. Dạng `{"version": 2, "devices": [...]}` cho phép bỏ `deviceId` với máy chỉ dùng kênh chính, và nhận thêm `preferredGui` (`anydesk`, `crd`, `ultraviewer`). Các bí danh `local`, `mcp`, `devices`, `tunnels`, `fallback_mcp`, `config`, `state`, `creds` bị cấm vì trùng biến môi trường của công cụ.
+
+### Gói cấu hình đám mây (tùy chọn, cho Remote Agent)
+
+Máy chủ có thể đăng một tệp mã hóa `dkmt_creds.enc` chứa `devices.json` và `dkmt-devtunnels.json`. Máy gọi có khóa và địa chỉ tệp sẽ tự tạo cấu hình khi `~/.dkmt` còn trống, và tự lấy connect token mới khi token cũ hết hạn mà không cần `devtunnel` CLI. Không đặt khóa hoặc địa chỉ thì tính năng này tắt hẳn, không có lượt gọi mạng nào.
+
+```powershell
+# Trên máy có cấu hình đầy đủ (ví dụ ASUS), sau khi đặt DKMT_MASTER_KEY hoặc TL_MASTER_KEY từ 16 ký tự:
+python .\scripts\dkmt-cloud-creds.py push --init                  # tạo tệp trên Google Drive bằng gws, in ra fileId
+python .\scripts\dkmt-cloud-creds.py push                         # cập nhật tệp đã tạo
+python .\scripts\dkmt-cloud-creds.py push --out-enc .\creds.enc   # chỉ ghi tệp, để tự đặt lên HTTPS của riêng bạn
+python .\scripts\dkmt-cloud-creds.py status
+
+# Trên máy khác, khi muốn tải thủ công (ghi đè cấu hình hiện có):
+python3 ./scripts/dkmt-cloud-creds.py pull
+```
+
+- **Khóa:** `DKMT_MASTER_KEY`, rồi tới `TL_MASTER_KEY`. `push --init` chia sẻ tệp cho bất kỳ ai có liên kết, nên khóa là lớp bảo vệ duy nhất. Hãy dùng khóa ngẫu nhiên dài, vì ai giải mã được gói này sẽ chạy được lệnh trên các máy.
+- **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `config.json`, `references/cloud-bundle.json` (mẫu `cloud-bundle.example.json`, tạo bằng `push --write-pointer`).
+- **Khi nào tự tạo cấu hình:** chỉ khi chưa có `--tunnels-file`, `DKMT_TUNNELS_JSON`, `DKMT_<BÍ_DANH>_URL` hay tệp `dkmt-devtunnels.json` nào. Không tải được gói thì coi như chưa cấu hình (`list_devices` báo `Unconfigured`, `call` trả `20`). Gói tải về nhưng sai khóa, bị sửa hoặc sai cấu trúc thì trả mã `2`.
+- **Không bao giờ ghi bản giải mã vào kho Git.** Nếu `DKMT_CONFIG_DIR` nằm trong một kho Git, công cụ từ chối với mã `2`.
+- **Tự đăng lại:** sau lần `push` đầu tiên lên Drive, `~/.dkmt/dkmt-cloud-sync.json` có `"enabled": true` và host tự chạy `push` mỗi khi xoay token. Đặt `false` để tắt. Lỗi đăng không ảnh hưởng tới host.
+- `DKMT_DISABLE_CLOUD_CREDS=1` tắt toàn bộ ở phía gọi. `doctor --json` báo trạng thái ở `config.cloud_bundle`.
+
+### Proxy (`config.json`, mẫu ở `references/config.example.json`)
+
+Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. Không có tệp thì dùng mặc định. Tệp sai cú pháp hoặc sai kiểu thì trả mã `2`.
+
+- `auto` (mặc định): lấy proxy theo thứ tự `devices.<BÍ_DANH>.proxy`, `proxy.url`, `HTTPS_PROXY`/`HTTP_PROXY`, proxy hệ thống của Windows. Không nối được tới proxy trong `connectTimeoutMs` thì đi thẳng ngay trong lượt gọi đó, và bỏ qua proxy trong `cooldownSec` giây (nhân đôi mỗi lần hỏng, tối đa 5 phút, xóa khi đổi mạng).
+- Proxy trả `403` hoặc `407` là chính sách của cơ quan, công cụ không đi vòng.
+- `manual`: luôn qua `proxy.url`, không bao giờ tự đi thẳng. `direct`: không dùng proxy.
+- Proxy hỏng cú pháp trả mã `2`. Địa chỉ loopback luôn bỏ qua proxy. PAC chưa được hỗ trợ, `doctor` sẽ báo nếu Windows đang dùng PAC.
+- `dc-mcp-server.mjs` không đọc proxy hệ thống của Windows. Nếu dùng nó, hãy đặt `proxy.url` hoặc `HTTPS_PROXY`.
+
+### Nén gzip
+
+Hai đầu tự thương lượng qua HTTP header, không cần bật. Host nén phản hồi từ 1 KB khi kết quả nhỏ hơn 90% bản gốc. `dkmt-router` chỉ nén yêu cầu sau khi host đã báo hỗ trợ, nên daemon hưởng lợi nhiều nhất. Giới hạn 16 MiB áp cho cả dữ liệu trên dây lẫn dữ liệu sau giải nén. Tắt bằng `"compression": {"mode": "off"}`. Đo thực tế bằng `benchmark --json`, trường `compression_probe` và `payload`.
 
 ## 3. Sử dụng bộ định tuyến (`dkmt-router` Rust trên Windows & Linux/Ubuntu, hoặc `dc-router.py` Python)
 
@@ -87,18 +149,28 @@ python .\scripts\dc-router.py call get_config --device Desktop --json --emit-mcp
 python .\scripts\dc-router.py benchmark --device ASUS --iterations 5
 ```
 
-- **Mã thoát của `dc-router.py`:** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
+### Chẩn đoán và trang cài đặt
+
+```powershell
+.\scripts\dkmt-router.exe doctor            # 7 mục, đã che token, UUID và địa chỉ
+.\scripts\dkmt-router.exe doctor --json --device NAS
+.\scripts\dkmt-router.exe ui                # mở trang cài đặt trong trình duyệt
+```
+
+`ui` chỉ nghe trên `127.0.0.1` với cổng ngẫu nhiên, mở bằng mã dùng một lần trong 60 giây, không dùng cookie và không có API chạy lệnh. Token và secret đã lưu không bao giờ hiện lại. Riêng nút xuất mục ghép đôi của chính máy này có hỏi xác nhận. Tiến trình tự tắt khi đóng tab, sau 5 phút không thao tác (`ui.idleTimeoutSec`) hoặc khi không có phiên nào mở trong 90 giây. Trên Linux không có màn hình, `ui` từ chối chạy, hãy dùng `doctor`.
+
+- **Mã thoát (`dkmt-router` và `dc-router.py`):** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
 
 Nếu muốn đăng ký thành máy chủ MCP stdio cục bộ để đạt độ trễ thấp nhất (~125–180 ms nhờ HTTP/HTTPS & Proxy Keep-Alive connection pooling và giữ đủ lược đồ 25 công cụ tương đồng Desktop Commander), trỏ cấu hình MCP tới `node <đường dẫn skill>/scripts/dc-mcp-server.mjs`.
 
 > **Lưu ý vận hành production & tự động gia hạn token 24h:**
 > 1. **Tự gia hạn tức thời ở phía gọi (On-Demand Auto-Refresh):** Khi `connectToken` (thời hạn cố định 24 giờ của CLI Microsoft `devtunnel`) sắp/đã hết hạn hoặc bị relay trả HTTP `401`, cả `dc-router.py` lẫn `dc-mcp-server.mjs` tự động trích `tunnelId` từ URL `*.devtunnels.ms`, gọi `devtunnel token <tunnelId> --scopes connect --json` (nếu máy gọi đã đăng nhập cùng tài khoản Microsoft sở hữu tunnel), ghi đè nguyên tử token mới vào `dkmt-devtunnels.json` và thực thi tiếp lệnh trong ~0,8 giây mà không gián đoạn.
 > 2. **Watchdog & làm mới định kỳ phía host:** Có thể đăng ký tác vụ nền không cần quyền Admin bằng `.\scripts\devtunnel-host.ps1 -Action ensure-watchdog -Port 18765` (chạy `-Action refresh-token` mỗi 6 giờ để tự hồi phục tiến trình nếu dừng và làm mới token khi còn dưới 12 giờ). `devtunnel-host.ps1` cũng tái sử dụng token còn hạn `> 12 giờ` khi khởi động lại máy và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây.
-> 3. **Dự phòng mượt mà (Seamless Fallback):** Trên môi trường đám mây không cài `devtunnel` CLI (hoặc khi đặt `DKMT_DISABLE_TOKEN_AUTOREFRESH=1`), nếu token hết hạn, bộ định tuyến lập tức trả mã thoát `20` (`fallback_required: true`) trong ~1,2–1,7 giây để chuyển mượt sang `Remote Desktop Commander MCP`.
+> 3. **Dự phòng mượt mà (Seamless Fallback):** Trên môi trường đám mây không cài `devtunnel` CLI và không có gói cấu hình đám mây (hoặc khi đặt `DKMT_DISABLE_TOKEN_AUTOREFRESH=1`), nếu token hết hạn, bộ định tuyến lập tức trả mã thoát `20` (`fallback_required: true`) trong ~1,2–1,7 giây để chuyển mượt sang `Remote Desktop Commander MCP`.
 
 ## 4. Quy tắc bảo mật bắt buộc
 
-- **Tuyệt đối không commit** `references/devices.json`, `~/.gemini/config/dkmt-devtunnels.json`, `~/.gemini/config/dkmt-host-state.json` hay bất kỳ `connect token` / `localSecret` / UUID thật nào lên Git công khai.
+- **Tuyệt đối không commit** `references/devices.json`, `~/.dkmt/*`, `~/.gemini/config/dkmt-devtunnels.json`, `~/.gemini/config/dkmt-host-state.json` hay bất kỳ `connect token` / `localSecret` / UUID thật nào lên Git công khai.
 - Không bật `--allow-anonymous` trên `devtunnel`.
 - Không in token, UUID hay URL tunnel đầy đủ vào log chia sẻ hoặc hội thoại.
 - Không chỉnh sửa proxy hệ thống, tường lửa hay tắt rào chắn bảo mật của `@wonderwhy-er/desktop-commander`.

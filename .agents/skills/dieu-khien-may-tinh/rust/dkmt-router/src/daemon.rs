@@ -1,22 +1,33 @@
-use crate::config::{home_dir, EXIT_OK};
+//! Keep-alive multiplexer daemon and its loopback IPC. The client always knows whether a request
+//! was handed over, so a lost reply is reported instead of being sent a second time.
+
+use crate::basics::{EnvCtx, VERSION};
+use crate::config::{ConfigFiles, EXIT_OK};
 use crate::http_pool::HttpPool;
-use crate::router::{execute_benchmark, execute_call, execute_list_devices, ExecOutput};
+use crate::netroute::cooldown_remaining;
+use crate::osutil::{atomic_write_private, FileLock};
+use crate::router::{
+    effective_timeout, execute_benchmark, execute_call, execute_list_devices, BenchSpec, CallSpec,
+    ExecOutput,
+};
+use crate::sha256::{generate_random_secret_hex, timing_safe_equal_secret};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::env;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
-use std::path::PathBuf;
+use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+#[cfg(not(windows))]
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const DAEMON_VERSION: &str = "4.1.0";
+const MAX_IPC_BODY: usize = 48 * 1024 * 1024;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct DaemonState {
     pub port: u16,
     pub pid: u32,
@@ -25,7 +36,8 @@ pub struct DaemonState {
     pub exe_mtime: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct IpcRequest {
     pub action: String,
     pub tool_name: Option<String>,
@@ -36,12 +48,57 @@ pub struct IpcRequest {
     pub connect_timeout_sec: f64,
     pub as_json: bool,
     pub emit_mcp_fallback: bool,
-    pub iterations: Option<usize>,
+    pub iterations: usize,
     pub sample_path: Option<String>,
+    /// Routing environment of the calling CLI; the daemon never uses its own.
+    pub env: EnvCtx,
 }
 
-pub fn daemon_state_path() -> PathBuf {
-    home_dir().join(".dkmt").join("dkmt-router-daemon.json")
+impl IpcRequest {
+    fn control(action: &str) -> Self {
+        Self {
+            action: action.to_string(),
+            timeout_sec: 1.0,
+            connect_timeout_sec: 1.0,
+            as_json: true,
+            ..Default::default()
+        }
+    }
+
+    /// Upper bound for the daemon to answer: every step it may take for this request, plus a
+    /// margin. It must exceed the daemon's own limits, or a slow success would look lost.
+    fn reply_timeout(&self) -> Duration {
+        // CLI token (8 s) twice, one bundle download (15 s) and a dead proxy.
+        const REFRESH_AND_PROXY: f64 = 45.0;
+        const MARGIN: f64 = 15.0;
+        let connect = self.connect_timeout_sec.clamp(0.1, 3600.0);
+        let total = match self.action.as_str() {
+            "call" => {
+                // Primary, one repeat (token refresh or stale socket), then the fallback endpoint.
+                let one = effective_timeout(self.timeout_sec, self.raw_args.as_ref()) + connect;
+                3.0 * one + REFRESH_AND_PROXY + MARGIN
+            }
+            "benchmark" => {
+                let one = 2.0 * (self.timeout_sec.clamp(0.1, 3600.0) + connect);
+                one * (5 * self.iterations.max(1) + 1) as f64 + REFRESH_AND_PROXY + MARGIN
+            }
+            _ => 2.0 * connect + REFRESH_AND_PROXY + MARGIN,
+        };
+        Duration::from_secs_f64(total.min(2_000_000.0))
+    }
+}
+
+/// What the client knows after talking to the daemon.
+pub enum IpcOutcome {
+    /// The daemon cannot have acted on the request: running it elsewhere is safe.
+    NotSent,
+    Done(ExecOutput),
+    /// The request was delivered but no complete reply came back.
+    Lost(String),
+}
+
+fn state_path(env: &EnvCtx) -> PathBuf {
+    env.state_dir().join("dkmt-router-daemon.json")
 }
 
 fn current_exe_mtime() -> u64 {
@@ -61,112 +118,97 @@ fn now_epoch() -> u64 {
         .unwrap_or(0)
 }
 
-fn generate_ipc_token() -> String {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let pid = std::process::id();
-    // Mix OS CSPRNG via std HashMap RandomState seeds (uses OS getrandom/BCryptGenRandom!)
-    use std::collections::hash_map::RandomState;
-    use std::hash::{BuildHasher, Hasher};
-    let mut out = String::with_capacity(64);
-    for i in 0..4u64 {
-        let rs = RandomState::new();
-        let mut h = rs.build_hasher();
-        h.write_u128(nanos);
-        h.write_u32(pid);
-        h.write_u64(i);
-        out.push_str(&format!("{:016x}", h.finish()));
-    }
-    out
+pub fn can_use_daemon(env: &EnvCtx, files: &ConfigFiles, no_daemon: bool) -> bool {
+    !no_daemon && !env.is_on("DKMT_NO_DAEMON") && !files.any()
 }
 
-pub fn can_use_daemon(devices_file: Option<&str>, tunnels_file: Option<&str>, no_daemon: bool) -> bool {
-    if no_daemon {
-        return false;
-    }
-    if env::var("DKMT_NO_DAEMON").ok().as_deref() == Some("1") {
-        return false;
-    }
-    if devices_file.is_some() || tunnels_file.is_some() {
-        return false;
-    }
-    if env::var("DKMT_DEVICES_JSON").is_ok() || env::var("DKMT_TUNNELS_JSON").is_ok() {
-        return false;
-    }
-    if env::var("DKMT_DISABLE_TOKEN_AUTOREFRESH").ok().as_deref() == Some("1") {
-        return false;
-    }
-    for (k, _) in env::vars() {
-        if k.starts_with("DKMT_")
-            && (k.ends_with("_URL")
-                || k.ends_with("_TOKEN")
-                || k.ends_with("_SECRET")
-                || k.ends_with("_NAME"))
-        {
-            return false;
-        }
-    }
-    true
+fn read_state(path: &Path) -> Option<DaemonState> {
+    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
 }
 
-fn read_daemon_state() -> Option<DaemonState> {
-    let p = daemon_state_path();
-    let txt = fs::read_to_string(p).ok()?;
-    serde_json::from_str::<DaemonState>(&txt).ok()
-}
-
-fn send_ipc(state: &DaemonState, req: &IpcRequest, timeout: Duration) -> Option<ExecOutput> {
-    let addr = format!("127.0.0.1:{}", state.port);
-    let sock_addr = addr.parse().ok()?;
-    let mut stream = TcpStream::connect_timeout(&sock_addr, Duration::from_millis(250)).ok()?;
+fn send_ipc(state: &DaemonState, req: &IpcRequest, timeout: Duration) -> IpcOutcome {
+    let Ok(body) = serde_json::to_vec(req) else {
+        return IpcOutcome::NotSent;
+    };
+    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, state.port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
+        return IpcOutcome::NotSent;
+    };
     let _ = stream.set_nodelay(true);
-    let _ = stream.set_read_timeout(Some(timeout));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
-
-    let body = serde_json::to_vec(req).ok()?;
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
     let hdr = format!(
         "POST /ipc HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nX-DKMT-IPC-Token: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         state.port,
         state.token,
         body.len()
     );
-    stream.write_all(hdr.as_bytes()).ok()?;
-    stream.write_all(&body).ok()?;
-    stream.flush().ok()?;
+    // The daemon acts only on a complete body, so a failed write means it did nothing.
+    if stream.write_all(hdr.as_bytes()).is_err() || stream.write_all(&body).is_err() {
+        return IpcOutcome::NotSent;
+    }
 
+    match read_ipc_reply(stream, Instant::now() + timeout) {
+        Ok((200, body)) => match serde_json::from_slice::<ExecOutput>(&body) {
+            Ok(out) => IpcOutcome::Done(out),
+            Err(_) => IpcOutcome::Lost("unreadable daemon reply".to_string()),
+        },
+        // Refused before dispatch (wrong token, malformed or oversized request).
+        Ok((400..=499, _)) => IpcOutcome::NotSent,
+        Ok((code, _)) => IpcOutcome::Lost(format!("daemon replied HTTP {}", code)),
+        Err(e) => IpcOutcome::Lost(match e.kind() {
+            std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock => {
+                "daemon reply timed out".to_string()
+            }
+            kind => format!("daemon closed the connection ({:?})", kind),
+        }),
+    }
+}
+
+fn read_ipc_reply(stream: TcpStream, deadline: Instant) -> std::io::Result<(u16, Vec<u8>)> {
+    use std::io::{Error, ErrorKind};
+    let arm = |s: &TcpStream| -> std::io::Result<()> {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(Error::from(ErrorKind::TimedOut));
+        }
+        s.set_read_timeout(Some(left))
+    };
     let mut reader = BufReader::new(stream);
-    let mut status_line = String::new();
-    if reader.read_line(&mut status_line).ok()? == 0 {
-        return None;
+    let mut line = String::new();
+    arm(reader.get_ref())?;
+    if reader.read_line(&mut line)? == 0 {
+        return Err(Error::from(ErrorKind::UnexpectedEof));
     }
-    if !status_line.contains(" 200 ") {
-        return None;
-    }
-    let mut cl = 0usize;
+    let code = line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|c| c.parse().ok())
+        .unwrap_or(0);
+    let mut len = 0usize;
     loop {
-        let mut line = String::new();
-        if reader.read_line(&mut line).ok()? == 0 {
-            return None;
+        line.clear();
+        arm(reader.get_ref())?;
+        if reader.read_line(&mut line)? == 0 {
+            return Err(Error::from(ErrorKind::UnexpectedEof));
         }
         let t = line.trim();
         if t.is_empty() {
             break;
         }
         if let Some((k, v)) = t.split_once(':') {
-            if k.trim().eq_ignore_ascii_case("content-length") {
-                cl = v.trim().parse::<usize>().unwrap_or(0);
+            if k.eq_ignore_ascii_case("content-length") {
+                len = v.trim().parse().unwrap_or(0);
             }
         }
     }
-    let mut resp_body = vec![0u8; cl];
-    reader.read_exact(&mut resp_body).ok()?;
-    serde_json::from_slice::<ExecOutput>(&resp_body).ok()
+    let mut body = vec![0u8; len];
+    arm(reader.get_ref())?;
+    reader.read_exact(&mut body)?;
+    Ok((code, body))
 }
 
 #[cfg(windows)]
-fn spawn_detached_no_inherit(exe: &std::path::Path) -> bool {
+fn spawn_detached(exe: &Path) -> bool {
     use std::ffi::c_void;
     use std::os::windows::ffi::OsStrExt;
     use std::ptr;
@@ -284,311 +326,350 @@ fn spawn_detached_no_inherit(exe: &std::path::Path) -> bool {
     true
 }
 
-pub fn spawn_daemon_background() -> bool {
+#[cfg(not(windows))]
+fn spawn_detached(exe: &Path) -> bool {
+    Command::new(exe)
+        .args(["daemon", "serve"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .is_ok()
+}
+
+fn is_current(st: &DaemonState) -> bool {
+    st.version == VERSION && st.exe_mtime == current_exe_mtime()
+}
+
+fn is_alive(st: &DaemonState) -> bool {
+    matches!(
+        send_ipc(st, &IpcRequest::control("ping"), Duration::from_millis(400)),
+        IpcOutcome::Done(_)
+    )
+}
+
+/// Start a daemon unless a current one already answers.
+pub fn spawn_daemon_background(env: &EnvCtx) -> bool {
+    let path = state_path(env);
+    if fs::create_dir_all(env.state_dir()).is_err() {
+        return false;
+    }
+    // Two CLIs starting together must not leave two daemons behind.
+    let Ok(_lock) = FileLock::acquire(&path, Duration::from_secs(3)) else {
+        return false;
+    };
+    let ready = || read_state(&path).is_some_and(|st| is_current(&st) && is_alive(&st));
+    if ready() {
+        return true;
+    }
     let Ok(exe) = env::current_exe() else {
         return false;
     };
-
-    #[cfg(windows)]
-    {
-        if !spawn_detached_no_inherit(&exe) {
-            return false;
-        }
+    if !spawn_detached(&exe) {
+        return false;
     }
-
-    #[cfg(not(windows))]
-    {
-        let mut cmd = Command::new(&exe);
-        cmd.args(["daemon", "serve"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
-        if cmd.spawn().is_err() {
-            return false;
-        }
-    }
-
-    let deadline = std::time::Instant::now() + Duration::from_millis(1200);
-    let expected_mtime = current_exe_mtime();
-    while std::time::Instant::now() < deadline {
-        if let Some(st) = read_daemon_state() {
-            if st.version == DAEMON_VERSION && st.exe_mtime == expected_mtime {
-                let ping = IpcRequest {
-                    action: "ping".to_string(),
-                    tool_name: None,
-                    raw_args: None,
-                    target_opt: None,
-                    force_transport: None,
-                    timeout_sec: 1.0,
-                    connect_timeout_sec: 1.0,
-                    as_json: true,
-                    emit_mcp_fallback: false,
-                    iterations: None,
-                    sample_path: None,
-                };
-                if send_ipc(&st, &ping, Duration::from_millis(400)).is_some() {
-                    return true;
-                }
-            }
+    let deadline = Instant::now() + Duration::from_millis(2000);
+    while Instant::now() < deadline {
+        if ready() {
+            return true;
         }
         thread::sleep(Duration::from_millis(20));
     }
     false
 }
 
-pub fn try_execute_via_daemon(req: &IpcRequest) -> Option<ExecOutput> {
-    let total_wait = Duration::from_secs_f64((req.timeout_sec + 20.0).max(15.0));
-    let expected_mtime = current_exe_mtime();
-
-    if let Some(st) = read_daemon_state() {
-        if st.version == DAEMON_VERSION && st.exe_mtime == expected_mtime {
-            if let Some(out) = send_ipc(&st, req, total_wait) {
-                return Some(out);
+pub fn try_execute_via_daemon(req: &IpcRequest) -> IpcOutcome {
+    let path = state_path(&req.env);
+    let timeout = req.reply_timeout();
+    if let Some(st) = read_state(&path) {
+        if is_current(&st) {
+            match send_ipc(&st, req, timeout) {
+                IpcOutcome::NotSent => {}
+                answered => return answered,
             }
         } else {
-            // Stop outdated daemon before spawning upgraded binary
-            let stop_req = IpcRequest {
-                action: "stop".to_string(),
-                tool_name: None,
-                raw_args: None,
-                target_opt: None,
-                force_transport: None,
-                timeout_sec: 1.0,
-                connect_timeout_sec: 1.0,
-                as_json: true,
-                emit_mcp_fallback: false,
-                iterations: None,
-                sample_path: None,
-            };
-            let _ = send_ipc(&st, &stop_req, Duration::from_millis(300));
+            let _ = send_ipc(&st, &IpcRequest::control("stop"), Duration::from_millis(400));
         }
     }
-
-    if spawn_daemon_background() {
-        if let Some(st) = read_daemon_state() {
-            return send_ipc(&st, req, total_wait);
+    if spawn_daemon_background(&req.env) {
+        if let Some(st) = read_state(&path) {
+            return send_ipc(&st, req, timeout);
         }
     }
-    None
+    IpcOutcome::NotSent
 }
 
-pub fn daemon_status_json() -> String {
-    if let Some(st) = read_daemon_state() {
-        let ping = IpcRequest {
-            action: "ping".to_string(),
-            tool_name: None,
-            raw_args: None,
-            target_opt: None,
-            force_transport: None,
-            timeout_sec: 1.0,
-            connect_timeout_sec: 1.0,
-            as_json: true,
-            emit_mcp_fallback: false,
-            iterations: None,
-            sample_path: None,
-        };
-        let alive = send_ipc(&st, &ping, Duration::from_millis(400)).is_some();
-        return serde_json::to_string_pretty(&json!({
-            "running": alive,
+pub fn daemon_status(env: &EnvCtx) -> Value {
+    match read_state(&state_path(env)) {
+        Some(st) => json!({
+            "running": is_alive(&st),
             "pid": st.pid,
             "port": st.port,
             "version": st.version,
-        }))
-        .unwrap_or_default();
+        }),
+        None => json!({ "running": false }),
     }
-    serde_json::to_string_pretty(&json!({ "running": false })).unwrap_or_default()
 }
 
-pub fn daemon_stop() -> String {
-    if let Some(st) = read_daemon_state() {
-        let stop_req = IpcRequest {
-            action: "stop".to_string(),
-            tool_name: None,
-            raw_args: None,
-            target_opt: None,
-            force_transport: None,
-            timeout_sec: 1.0,
-            connect_timeout_sec: 1.0,
-            as_json: true,
-            emit_mcp_fallback: false,
-            iterations: None,
-            sample_path: None,
-        };
-        let _ = send_ipc(&st, &stop_req, Duration::from_millis(400));
+/// Seconds left in the running daemon's cooldown for a proxy, for `doctor`.
+pub fn daemon_cooldown(env: &EnvCtx, proxy_key: &str) -> Option<f64> {
+    let st = read_state(&state_path(env)).filter(is_current)?;
+    let mut req = IpcRequest::control("cooldown");
+    req.target_opt = Some(proxy_key.to_string());
+    match send_ipc(&st, &req, Duration::from_millis(400)) {
+        IpcOutcome::Done(out) => out.stdout.trim().parse().ok(),
+        _ => None,
     }
-    let _ = fs::remove_file(daemon_state_path());
-    serde_json::to_string_pretty(&json!({ "stopped": true })).unwrap_or_default()
 }
 
-pub fn run_daemon_server() -> i32 {
+pub fn daemon_stop(env: &EnvCtx) -> Value {
+    let path = state_path(env);
+    if let Some(st) = read_state(&path) {
+        let _ = send_ipc(&st, &IpcRequest::control("stop"), Duration::from_millis(1000));
+        remove_state_of(&path, st.pid);
+    }
+    json!({ "stopped": true })
+}
+
+/// Remove the state file only while it still belongs to `pid`.
+fn remove_state_of(path: &Path, pid: u32) {
+    if read_state(path).is_some_and(|st| st.pid == pid) {
+        let _ = fs::remove_file(path);
+    }
+}
+
+struct Server {
+    pool: HttpPool,
+    token: String,
+    state_path: PathBuf,
+    last_active: AtomicU64,
+    in_flight: AtomicUsize,
+}
+
+impl Server {
+    fn drain_and_exit(&self, wait: Duration) -> ! {
+        let deadline = Instant::now() + wait;
+        while self.in_flight.load(Ordering::SeqCst) > 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(20));
+        }
+        std::process::exit(0);
+    }
+}
+
+/// Counts a request as running until it is dropped.
+struct InFlight<'a>(&'a Server);
+
+impl<'a> InFlight<'a> {
+    fn new(s: &'a Server) -> Self {
+        s.in_flight.fetch_add(1, Ordering::SeqCst);
+        Self(s)
+    }
+}
+
+impl Drop for InFlight<'_> {
+    fn drop(&mut self) {
+        self.0.last_active.store(now_epoch(), Ordering::Relaxed);
+        self.0.in_flight.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+pub fn run_daemon_server(env: &EnvCtx) -> i32 {
     let Ok(listener) = TcpListener::bind("127.0.0.1:0") else {
         return 1;
     };
     let Ok(local_addr) = listener.local_addr() else {
         return 1;
     };
-    let state_path = daemon_state_path();
-    if let Some(parent) = state_path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    let token = generate_ipc_token();
+    let pid = std::process::id();
+    let server = Arc::new(Server {
+        pool: HttpPool::new(),
+        token: generate_random_secret_hex(),
+        state_path: state_path(env),
+        last_active: AtomicU64::new(now_epoch()),
+        in_flight: AtomicUsize::new(0),
+    });
     let state = DaemonState {
         port: local_addr.port(),
-        pid: std::process::id(),
-        token: token.clone(),
-        version: DAEMON_VERSION.to_string(),
+        pid,
+        token: server.token.clone(),
+        version: VERSION.to_string(),
         exe_mtime: current_exe_mtime(),
     };
-    let Ok(state_json) = serde_json::to_string_pretty(&state) else {
-        return 1;
-    };
-    if fs::write(&state_path, state_json).is_err() {
+    let text = serde_json::to_string_pretty(&state).unwrap_or_default();
+    if atomic_write_private(&server.state_path, text.as_bytes()).is_err() {
         return 1;
     }
 
-    let idle_limit_sec = env::var("DKMT_DAEMON_IDLE_SEC")
-        .ok()
-        .and_then(|s| s.parse::<u64>().ok())
+    let idle_limit_sec = env
+        .get("DKMT_DAEMON_IDLE_SEC")
+        .and_then(|s| s.trim().parse::<u64>().ok())
         .unwrap_or(900);
-    let last_active = Arc::new(AtomicU64::new(now_epoch()));
-    let last_active_reaper = Arc::clone(&last_active);
-    let state_path_reaper = state_path.clone();
-
+    let watch = Arc::clone(&server);
     thread::spawn(move || loop {
-        thread::sleep(Duration::from_secs(15));
-        let last = last_active_reaper.load(Ordering::Relaxed);
-        if now_epoch().saturating_sub(last) > idle_limit_sec {
-            let _ = fs::remove_file(&state_path_reaper);
-            std::process::exit(0);
+        thread::sleep(Duration::from_secs(idle_limit_sec.clamp(1, 15)));
+        if watch.in_flight.load(Ordering::SeqCst) > 0 {
+            continue;
+        }
+        let idle = now_epoch().saturating_sub(watch.last_active.load(Ordering::Relaxed));
+        // A daemon whose state file is gone or taken over can no longer be reached.
+        let orphaned = !read_state(&watch.state_path).is_some_and(|st| st.pid == pid);
+        if idle > idle_limit_sec || orphaned {
+            remove_state_of(&watch.state_path, pid);
+            watch.drain_and_exit(Duration::from_secs(5));
         }
     });
 
-    let pool = Arc::new(HttpPool::new());
-    let token_arc = Arc::new(token);
-
-    for incoming in listener.incoming() {
-        let Ok(stream) = incoming else {
-            continue;
-        };
-        last_active.store(now_epoch(), Ordering::Relaxed);
-        let pool_cl = Arc::clone(&pool);
-        let tok_cl = Arc::clone(&token_arc);
-        let state_path_cl = state_path.clone();
-        let last_cl = Arc::clone(&last_active);
-
-        thread::spawn(move || {
-            handle_ipc_client(stream, &pool_cl, &tok_cl, &state_path_cl, &last_cl);
-        });
+    for stream in listener.incoming().flatten() {
+        let srv = Arc::clone(&server);
+        thread::spawn(move || handle_ipc_client(stream, &srv));
     }
     EXIT_OK
 }
 
-fn handle_ipc_client(
-    stream: TcpStream,
-    pool: &HttpPool,
-    expected_token: &str,
-    state_path: &PathBuf,
-    last_active: &AtomicU64,
-) {
+fn handle_ipc_client(stream: TcpStream, server: &Server) {
+    // Counted from the start, so an idle exit cannot race with a request still being read.
+    let guard = InFlight::new(server);
     let _ = stream.set_nodelay(true);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
-
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
     let mut reader = BufReader::new(stream);
-    let mut req_line = String::new();
-    if reader.read_line(&mut req_line).unwrap_or(0) == 0 {
-        return;
-    }
-    let mut got_token = String::new();
+    let mut token = String::new();
     let mut content_len = 0usize;
+    let mut line = String::new();
+    let mut header_bytes = 0usize;
+    let mut first = true;
     loop {
-        let mut line = String::new();
-        if reader.read_line(&mut line).unwrap_or(0) == 0 {
-            return;
+        line.clear();
+        match (&mut reader).take(8192).read_line(&mut line) {
+            Ok(n) if n > 0 => header_bytes += n,
+            _ => return,
         }
         let t = line.trim();
-        if t.is_empty() {
+        if t.is_empty() && !first {
             break;
+        }
+        first = false;
+        if header_bytes > 16 * 1024 {
+            return;
         }
         if let Some((k, v)) = t.split_once(':') {
             if k.trim().eq_ignore_ascii_case("x-dkmt-ipc-token") {
-                got_token = v.trim().to_string();
+                token = v.trim().to_string();
             } else if k.trim().eq_ignore_ascii_case("content-length") {
-                content_len = v.trim().parse::<usize>().unwrap_or(0);
+                content_len = v.trim().parse().unwrap_or(0);
             }
         }
     }
 
-    if got_token != expected_token || content_len > 16 * 1024 * 1024 {
-        let mut s = reader.into_inner();
-        let _ = s.write_all(b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-        return;
+    let refuse = |reader: BufReader<TcpStream>, status: &str| {
+        let msg = format!("HTTP/1.1 {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", status);
+        let _ = reader.into_inner().write_all(msg.as_bytes());
+    };
+    if !timing_safe_equal_secret(&token, &server.token) {
+        return refuse(reader, "401 Unauthorized");
     }
-
+    if content_len > MAX_IPC_BODY {
+        return refuse(reader, "413 Payload Too Large");
+    }
     let mut body = vec![0u8; content_len];
     if reader.read_exact(&mut body).is_err() {
         return;
     }
-    let Ok(ipc_req) = serde_json::from_slice::<IpcRequest>(&body) else {
-        return;
+    let Ok(req) = serde_json::from_slice::<IpcRequest>(&body) else {
+        return refuse(reader, "400 Bad Request");
     };
+    drop(body);
+    if req.action == "stop" {
+        remove_state_of(&server.state_path, std::process::id());
+        write_reply(reader, &ExecOutput::ok_out("stopped"));
+        drop(guard);
+        // Let running calls finish: killing them would turn their outcome into "unknown".
+        server.drain_and_exit(Duration::from_secs(120));
+    }
+    let out = dispatch(server, &req);
+    write_reply(reader, &out);
+}
 
-    last_active.store(now_epoch(), Ordering::Relaxed);
+fn write_reply(reader: BufReader<TcpStream>, out: &ExecOutput) {
+    let payload = serde_json::to_vec(out).unwrap_or_default();
+    let mut buf = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        payload.len()
+    )
+    .into_bytes();
+    buf.extend_from_slice(&payload);
+    let mut s = reader.into_inner();
+    let _ = s.write_all(&buf);
+    let _ = s.flush();
+}
 
-    let mut should_exit = false;
-    let out = match ipc_req.action.as_str() {
+fn dispatch(server: &Server, req: &IpcRequest) -> ExecOutput {
+    let files = ConfigFiles::default();
+    match req.action.as_str() {
         "ping" => ExecOutput::ok_out("pong"),
-        "stop" => {
-            should_exit = true;
-            let _ = fs::remove_file(state_path);
-            ExecOutput::ok_out("stopped")
+        "cooldown" => {
+            let key = req.target_opt.as_deref().unwrap_or("");
+            let left = cooldown_remaining(key).map(|d| d.as_secs_f64()).unwrap_or(0.0);
+            ExecOutput::ok_out(format!("{:.1}", left))
         }
         "list_devices" => execute_list_devices(
-            pool,
-            None,
-            None,
-            ipc_req.connect_timeout_sec,
-            ipc_req.as_json,
+            &server.pool,
+            &req.env,
+            &files,
+            req.connect_timeout_sec,
+            req.as_json,
         ),
-        "call" => execute_call(
-            pool,
-            ipc_req.tool_name.as_deref().unwrap_or(""),
-            ipc_req.raw_args.as_ref().unwrap_or(&json!({})),
-            ipc_req.target_opt.as_deref(),
-            ipc_req.force_transport.as_deref().unwrap_or("auto"),
-            ipc_req.timeout_sec,
-            ipc_req.connect_timeout_sec,
-            ipc_req.as_json,
-            ipc_req.emit_mcp_fallback,
-            None,
-            None,
-        ),
+        "call" => {
+            let empty = json!({});
+            execute_call(
+                &server.pool,
+                &req.env,
+                &files,
+                &CallSpec {
+                    tool: req.tool_name.as_deref().unwrap_or(""),
+                    args: req.raw_args.as_ref().unwrap_or(&empty),
+                    target: req.target_opt.as_deref(),
+                    force_transport: req.force_transport.as_deref().unwrap_or("auto"),
+                    timeout_sec: req.timeout_sec,
+                    connect_timeout_sec: req.connect_timeout_sec,
+                    as_json: req.as_json,
+                    emit_mcp_fallback: req.emit_mcp_fallback,
+                },
+            )
+        }
         "benchmark" => execute_benchmark(
-            pool,
-            ipc_req.target_opt.as_deref().unwrap_or(""),
-            ipc_req.iterations.unwrap_or(5),
-            ipc_req.sample_path.as_deref(),
-            ipc_req.timeout_sec,
-            ipc_req.connect_timeout_sec,
-            ipc_req.as_json,
-            None,
-            None,
+            &server.pool,
+            &req.env,
+            &files,
+            &BenchSpec {
+                target: req.target_opt.as_deref().unwrap_or(""),
+                iterations: req.iterations,
+                sample_path: req.sample_path.as_deref(),
+                timeout_sec: req.timeout_sec,
+                connect_timeout_sec: req.connect_timeout_sec,
+                as_json: req.as_json,
+            },
         ),
         _ => ExecOutput::err_out(2, "Unknown IPC action\n"),
-    };
+    }
+}
 
-    let resp_bytes = serde_json::to_vec(&out).unwrap_or_default();
-    let mut s = reader.into_inner();
-    let hdr = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        resp_bytes.len()
-    );
-    let _ = s.write_all(hdr.as_bytes());
-    let _ = s.write_all(&resp_bytes);
-    let _ = s.flush();
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    if should_exit {
-        thread::sleep(Duration::from_millis(20));
-        std::process::exit(0);
+    #[test]
+    fn reply_timeout_exceeds_the_daemon_side_limits() {
+        for (timeout, tool_ms) in [(10.0, 40_000), (65.0, 120_000), (1.0, 1000), (65.0, 0)] {
+            let req = IpcRequest {
+                action: "call".into(),
+                raw_args: Some(json!({ "timeout_ms": tool_ms })),
+                timeout_sec: timeout,
+                connect_timeout_sec: 5.0,
+                ..Default::default()
+            };
+            let one = effective_timeout(timeout, req.raw_args.as_ref());
+            assert!(req.reply_timeout().as_secs_f64() > 3.0 * one + 16.0);
+        }
     }
 }

@@ -6,6 +6,9 @@ param(
     [string]$Alias = '',
     [string]$TokenExpiration = '30d',
     [string]$StatePath = '',
+    [ValidateSet('', 'devtunnel', 'direct')]
+    [string]$TransportMode = '',
+    [string]$PublicUrl = '',
     [switch]$IncludeSecret,
     [switch]$ForceRefresh
 )
@@ -534,6 +537,43 @@ function Extract-TunnelIdFromOutput {
     return ''
 }
 
+# Client configuration of this machine, the same directory that dkmt-hostd and the routers use.
+function Get-ClientConfigDir {
+    if (-not [string]::IsNullOrWhiteSpace($env:DKMT_CONFIG_DIR)) {
+        return $env:DKMT_CONFIG_DIR
+    }
+    return (Join-Path $HOME '.dkmt')
+}
+
+# Best effort: publish a rotated token to the encrypted cloud bundle when this machine opted in with
+# dkmt-cloud-creds.py push. A failure never affects the host.
+function Invoke-CloudPush {
+    try {
+        $cloudDir = Get-ClientConfigDir
+        $syncFile = Join-Path $cloudDir 'dkmt-cloud-sync.json'
+        $pushScript = Join-Path $ScriptDir 'dkmt-cloud-creds.py'
+        if (-not (Test-Path -LiteralPath $syncFile) -or -not (Test-Path -LiteralPath $pushScript)) {
+            return
+        }
+        $sync = [System.IO.File]::ReadAllText($syncFile, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+        if ($sync.enabled -ne $true) {
+            return
+        }
+        $python = Get-Command 'python.exe', 'python3.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $python) {
+            return
+        }
+        $pushArgs = @($pushScript, 'push', '--quiet', '--config-dir', $cloudDir, '--host-state', $StatePath)
+        $proc = Start-Process -FilePath $python.Source -WindowStyle Hidden -PassThru `
+            -ArgumentList (($pushArgs | ForEach-Object { Format-NativeArg -Arg $_ }) -join ' ')
+        if (-not $proc.WaitForExit(45000)) {
+            $proc.Kill()
+        }
+    } catch {
+        # the host keeps running without the cloud copy
+    }
+}
+
 function Invoke-StatusOutput {
     param([psobject]$State)
     $usePort = $Port
@@ -571,9 +611,18 @@ function Invoke-HostAction {
     param([string]$RunAction)
 
     if ((Test-Path -LiteralPath $HostdExePath) -and ($env:DKMT_FORCE_PS_HOST -ne '1') -and ($RunAction -in @('start', 'status', 'stop', 'refresh-token', 'export-client-entry'))) {
-        $devExeCheck = Find-DevTunnelExe
-        Assert-MicrosoftDevTunnelSignature -ExePath $devExeCheck
+        # Direct mode has no devtunnel.exe to verify; dkmt-hostd keeps the mode in its state file.
+        $storedState = Read-HostState
+        $isDirect = $TransportMode -eq 'direct'
+        if (-not $TransportMode -and $storedState -and $storedState.PSObject.Properties['transportMode']) {
+            $isDirect = [string]$storedState.transportMode -eq 'direct'
+        }
+        if (-not $isDirect) {
+            Assert-MicrosoftDevTunnelSignature -ExePath (Find-DevTunnelExe)
+        }
         $hArgs = @($RunAction, '--port', "$Port", '--state-path', $StatePath)
+        if ($TransportMode) { $hArgs += @('--transport-mode', $TransportMode) }
+        if ($PublicUrl -and $RunAction -eq 'start') { $hArgs += @('--public-url', $PublicUrl) }
         if (-not [string]::IsNullOrWhiteSpace($Alias)) {
             $hArgs += @('--alias', $Alias)
         }
@@ -592,6 +641,10 @@ function Invoke-HostAction {
         }
         Write-Output ($hRes.Stdout.Trim())
         return
+    }
+
+    if ($TransportMode -eq 'direct') {
+        throw 'Direct mode requires scripts\dkmt-hostd.exe. Build it with scripts\build-rust.ps1.'
     }
 
     switch ($RunAction) {
@@ -755,7 +808,7 @@ function Invoke-HostAction {
 
             # Sync refreshed token into local ~/.dkmt/dkmt-devtunnels.json if present
             $clientPaths = @(
-                (Join-Path $HOME '.dkmt\dkmt-devtunnels.json')
+                (Join-Path (Get-ClientConfigDir) 'dkmt-devtunnels.json')
             )
             $syncedFiles = 0
             foreach ($cp in $clientPaths) {
@@ -787,6 +840,9 @@ function Invoke-HostAction {
                     }
                 }
             }
+            if ($refreshed) {
+                Invoke-CloudPush
+            }
 
             Write-Output ([pscustomobject]@{
                 PC               = $env:COMPUTERNAME
@@ -815,6 +871,23 @@ function Invoke-HostAction {
                 $trArgs += "-StatePath `"$StatePath`""
             }
             $trCmd = $trArgs -join ' '
+            # schtasks.exe silently cuts /TR at about 253 characters. A cut -StatePath made the task
+            # start a second host with an empty state every time, so long commands go into a launcher.
+            $maxTaskCommand = 240
+            if ($trCmd.Length -gt $maxTaskCommand) {
+                $quote = { param($Text) "'" + ([string]$Text).Replace("'", "''") + "'" }
+                $call = "& $(& $quote $scriptFullPathResolved) -Action refresh-token -Port $Port"
+                if (-not [string]::IsNullOrWhiteSpace($Alias)) { $call += " -Alias $(& $quote $Alias)" }
+                if ($CustomStatePathProvided) { $call += " -StatePath $(& $quote $StatePath)" }
+                Ensure-ConfigDir -PathToDir $ConfigDir
+                $launcher = Join-Path $ConfigDir 'dkmt-watchdog.ps1'
+                # The BOM lets Windows PowerShell 5.1 read non-ASCII paths.
+                [System.IO.File]::WriteAllText($launcher, "$call`n", (New-Object System.Text.UTF8Encoding $true))
+                $trCmd = "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`""
+                if ($trCmd.Length -gt $maxTaskCommand) {
+                    throw "State directory path is too long for a scheduled task: $ConfigDir"
+                }
+            }
             $schtasksCmd = (Get-Command 'schtasks.exe' -ErrorAction Stop).Source
             $res = Invoke-NativeCommand -FilePath $schtasksCmd -Arguments @(
                 '/Create', '/F',
@@ -824,6 +897,14 @@ function Invoke-HostAction {
             )
             if ($res.ExitCode -ne 0) {
                 throw "Failed to create Scheduled Task ${WatchdogTaskName}: $($res.Stderr.Trim())"
+            }
+            if (Get-Command 'Set-ScheduledTask' -ErrorAction SilentlyContinue) {
+                try {
+                    $battSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+                    Set-ScheduledTask -TaskName $WatchdogTaskName -Settings $battSettings -ErrorAction Stop | Out-Null
+                } catch {
+                    # ignore when mock schtasks is used in offline unit tests
+                }
             }
             Write-Output ([pscustomobject]@{
                 PC        = $env:COMPUTERNAME

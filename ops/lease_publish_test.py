@@ -51,15 +51,18 @@ def _han_ngoai_toi_thieu(han_actionlint, han_sc_tong, han_chan_doan, suite_do_du
     return han_actionlint + han_sc_tong + han_chan_doan + suite_do_duoc + du_phong
 
 
-AB_SUITE_DO_DUOC_GIAY = 350   # đo Windows M4 lượt 4: t125 = 344.438 s (lượt con = TOÀN suite trừ t125)
+# #1854, đo Windows run 51319994213 (job gate-ops): 347 ca ngoài t125 chạy MỘT MÌNH hết 1232.66 s, vượt số cũ 350 nên lượt
+# con bị cắt ở t286. Hai lượt con chạy SONG SONG nên chậm hơn: 322 ca đã xong hết 920.3 s, cùng tập ca ở lượt chính là
+# 761.5 s (×1.21) ⇒ cả suite trong lượt con ước ~1490 s, nằm trong AB_HAN_GIAY.
+AB_SUITE_DO_DUOC_GIAY = 1300
 AB_DU_PHONG_GIAY = 120
 # hạn MỖI lượt con của t125. Cross-review codex 11-09-2026 (P2): bản trước ghi tay 420 s, NHỎ HƠN tổng
 # hạn trong của riêng t137 (180 + 180×2 = 540) ⇒ con bị giết dù mọi lệnh còn trong hạn RIÊNG của nó, và
 # verdict lồng lệch verdict đứng một mình. Nay dẫn xuất, nên không sửa được một vế mà quên vế kia.
 AB_HAN_GIAY = _han_ngoai_toi_thieu(AL_HAN_GIAY, SC_HAN_TONG_GIAY, CD_HAN_TONG_GIAY,
-                                   AB_SUITE_DO_DUOC_GIAY, AB_DU_PHONG_GIAY)      # 950
-AB_TRAN_CUNG_GIAY = 1500   # trần CỨNG. Hạn ngoài phải nằm DƯỚI nó, và nó nằm dưới trần job 60 phút của
-#                            `ci.yml` — nâng hạn ngoài cho tới khi hết treo là đổi cổng lấy sự im lặng.
+                                   AB_SUITE_DO_DUOC_GIAY, AB_DU_PHONG_GIAY)      # 1900
+AB_TRAN_CUNG_GIAY = 2200   # trần CỨNG. Hạn ngoài phải nằm DƯỚI nó, và nó nằm dưới trần job (`timeout-minutes`) của
+#                            `ci.yml`, kể cả nếu trần ấy chỉ là 60 phút — nâng hạn ngoài cho tới khi hết treo là đổi cổng lấy sự im lặng.
 RC_CHON_CA_SAI = 3       # `--chi-ca=` rỗng hoặc không khớp ca nào ⇒ KHÔNG chạy gì và KHÔNG xanh
 WORKFLOW_DANG = HERE.parent / ".github" / "workflows" / "ops-publish-lease.yml"
 
@@ -19530,6 +19533,185 @@ def t309_wp1846_cac_ca_moi_chay_duoc_duoi_codepage_cp1252():
     ra = [p.communicate()[0].decode("utf-8", "replace") for p in con]
     for p, out in zip(con, ra):
         chot(p.returncode == 0 and "lease_publish: 1/1 đạt" in out and "UnicodeEncodeError" not in out, f"cp1252: rc={p.returncode} {out[-400:]!r}")
+
+
+@ca
+def t310_wp1854_tls_windows_do_tu_libcurl_cua_chinh_git_va_fail_closed():
+    """#1854 lỗi 1: `_tls_tu_git_https_windows` đọc TLS từ libcurl trong ĐÚNG cây của `git_exe`; mọi ca không đo được ⇒
+    None và `hoso_adapter_do` vẫn trả 12. Cây Git là đồ giả trên đĩa, `ctypes.CDLL` giả chỉ mở tệp CÓ THẬT.
+
+    `V_2_56_1` là dạng của `libcurl-4.dll` trong Git-2.56.1.2-64-bit (không liên kết OpenSSL, chỉ có Schannel; đọc bảng
+    import, KHÔNG chạy DLL): bản ấy phải ra None, không được mượn `libcurl-openssl-4.dll` nằm cạnh.
+    """
+    from unittest import mock
+    CHUAN = b"libcurl/8.9.0 OpenSSL/3.2.3 (Schannel) zlib/1.3.1"
+    V_2_56_1 = b"libcurl/8.23.0 Schannel zlib/1.3.1"
+
+    def do(mod, goc, dll, *, nen="win32", ep=None, rc_ep=0, ham="_tls_tu_git_https_windows", hong=False):
+        """`dll`: {đường tương đối so với `goc`: chuỗi curl_version | None = thiếu ký hiệu}."""
+        g = goc / "Git" / "cmd" / "git.exe"
+        for p in (g, *(goc / x for x in dll)):
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"gia")
+        core = goc / "Git" / "ucrt64" / "libexec" / "git-core"
+        core.mkdir(parents=True, exist_ok=True)
+        ban = {str((goc / k).resolve()): v for k, v in dll.items()}
+        mo, nk = [], []
+
+        class CDLL:
+            def __init__(self, duong):
+                mo.append(duong)
+                if hong or duong not in ban:
+                    raise OSError("không nạp được " + str(duong))
+                if ban[duong] is not None:
+                    self.curl_version = lambda: ban[duong]
+
+        def git(a):
+            if a[1:] == ["--exec-path"]:
+                return _u8_ra(rc_ep, out=(core.as_posix() if ep is None else ep) + "\n")
+            return _u8_ra(out="git version 2.56.1.windows.2\nlibcurl: 8.23.0\n")
+        with mock.patch.object(mod.subprocess, "run", _u8_gia(git, nk)), mock.patch.object(mod.sys, "platform", nen), \
+                mock.patch("ctypes.CDLL", CDLL):
+            rc, v = _ma_chan(mod, getattr(mod, ham), *((str(g), {}) if ham.startswith("_tls") else (str(g),)))
+        return rc, v, [Path(x).relative_to(goc.resolve()).as_posix() for x in mo], nk
+
+    CORE, BIN = "Git/ucrt64/libexec/git-core/", "Git/ucrt64/bin/"
+    CA_DO = [   # (nhãn, dll, tham số, kết quả mong, DLL phải mở)
+        ("D1 bin anh em", {BIN + "libcurl-4.dll": CHUAN}, {}, "OpenSSL 3.2.3", [BIN + "libcurl-4.dll"]),
+        ("D2 exec-path đi trước bin", {CORE + "libcurl-4.dll": CHUAN, BIN + "libcurl-4.dll": b"libcurl/8 OpenSSL/1.1.1"}, {},
+         "OpenSSL 3.2.3", [CORE + "libcurl-4.dll"]),
+        ("D3 libcurl.dll", {BIN + "libcurl.dll": b"libcurl/8 mbedTLS/3.6.2"}, {}, "mbedTLS 3.6.2", [BIN + "libcurl.dll"]),
+        ("A1 không có DLL", {}, {}, None, []),
+        ("A2 DLL không nạp được", {BIN + "libcurl-4.dll": CHUAN}, {"hong": True}, None, [BIN + "libcurl-4.dll"]),
+        ("A3 thiếu ký hiệu curl_version", {BIN + "libcurl-4.dll": None}, {}, None, [BIN + "libcurl-4.dll"]),
+        ("A4 chỉ Schannel, không mượn bản openssl", {BIN + "libcurl-4.dll": V_2_56_1, BIN + "libcurl-openssl-4.dll": CHUAN},
+         {}, None, [BIN + "libcurl-4.dll"]),
+        ("A5 OpenSSL không hoạt động", {BIN + "libcurl-4.dll": b"libcurl/8 (OpenSSL/3.2.3) Schannel"}, {}, None,
+         [BIN + "libcurl-4.dll"]),
+        ("A6 tên không phiên bản", {BIN + "libcurl-4.dll": b"libcurl/8 OpenSSL zlib/1"}, {}, None, [BIN + "libcurl-4.dll"]),
+        ("A7 byte ngoài ASCII", {BIN + "libcurl-4.dll": b"OpenSSL/3.2.3 \xff"}, {}, None, [BIN + "libcurl-4.dll"]),
+        ("A8 exec-path ngoài cây git_exe", {"Khac/libexec/git-core/libcurl-4.dll": CHUAN, "Khac/bin/libcurl-4.dll": CHUAN},
+         {"ep": "Khac/libexec/git-core"}, None, []),
+        ("A9 --exec-path rc khác 0", {BIN + "libcurl-4.dll": CHUAN}, {"rc_ep": 1}, None, []),
+        ("A10 --exec-path rỗng", {BIN + "libcurl-4.dll": CHUAN}, {"ep": ""}, None, []),
+        ("A11 nền không phải Windows", {BIN + "libcurl-4.dll": CHUAN}, {"nen": "linux"}, None, []),
+    ]
+
+    def chay_het(mod):
+        for nhan, dll, tham_so, mong, mong_mo in CA_DO:
+            with San() as s:
+                tham_so = dict(tham_so)
+                if tham_so.get("ep"):
+                    tham_so["ep"] = (s / tham_so["ep"]).as_posix()
+                rc, v, mo, nk = do(mod, s, dll, **tham_so)
+            chot((rc, v, mo) == (0, mong, mong_mo), f"{nhan}: rc={rc} {v!r} mở={mo}")
+            chot(nhan[:4] != "A11 " or nk == [], f"{nhan}: không được gọi tiến trình con: {nk}")
+        with San() as s:
+            rc, h, _, _ = do(mod, s, {BIN + "libcurl-4.dll": CHUAN}, ham="hoso_adapter_do")
+            if rc == 0:   # hồ sơ nối đúng đường Windows và qua NGUYÊN validator miền
+                rc, _tb = _ma_chan(mod, mod.kiem_mien_ho_so, h)
+        chot(rc == 0 and h["tls_thu_vien"] == "OpenSSL 3.2.3", f"H1 hoso_adapter_do: rc={rc} {h!r}")
+        with San() as s:
+            rc, tb, _, _ = do(mod, s, {BIN + "libcurl-4.dll": V_2_56_1}, ham="hoso_adapter_do")
+        chot(rc == 12 and "Git không báo tên và phiên bản TLS" in str(tb), f"H2 hoso_adapter_do phải 12: rc={rc} {tb!r}")
+
+    chay_het(_nap_cong())
+
+    if sys.platform == "win32":   # Git THẬT của runner: None (chỉ Schannel) hoặc đúng dạng; in ra để log CI có số đo
+        mod = _nap_cong()
+        g = mod._git_exe_toi_thieu()
+        that = mod._tls_tu_git_https_windows(g, {"PATH": str(Path(g).parent), "LC_ALL": "C"})
+        print(f"t310 TLS thật từ libcurl của {g}: {that!r}")
+        chot(that is None or re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS) \d\S*", that), f"T1 Git thật: {that!r}")
+
+    # Đột biến: mỗi chốt gỡ ra phải làm ĐÚNG khẳng định của nó đỏ.
+    with San() as s:
+        for i, (cu, moi, dau) in enumerate((
+                ("u.is_relative_to(cay) and u.is_file()", "u.is_file()", "A8 "),
+                ("curl_version().decode(\"ascii\"))\n        tls", "curl_version().decode(\"ascii\")).replace(\"Schannel\", "
+                 "\"OpenSSL/0\")\n        tls", "A4 "),
+                ('re.sub(r"\\([^)]*\\)", " ", curl.curl_version().decode("ascii"))', 'curl.curl_version().decode("ascii")', "A5 "),
+                ('("libcurl-4.dll", "libcurl.dll")', '("libcurl-openssl-4.dll", "libcurl-4.dll", "libcurl.dll")', "A4 "),
+                ("for d in (exec_dir, exec_dir.parent.parent / \"bin\")", "for d in (exec_dir.parent.parent / \"bin\", exec_dir)", "D2 "),
+                ('    if sys.platform != "win32":\n', "    if False:\n", "A11 "),
+                (" or _tls_tu_git_https_windows(git_exe, env)", "", "H1 "))):
+            mod = _fx_db(s, _nap_cong(), cu, moi, f"tls{i}")
+            try:
+                chay_het(mod)
+                ket = "SỐNG"
+            except TinHieuChotCa as ex:
+                ket = str(ex)
+            bang(ket.startswith(dau), f"đột biến {i} ({moi[:50]!r}) phải chết ở {dau!r}: {ket[:200]}")
+
+
+@ca
+def t311_wp1854_giai_nen_zip_chon_theo_may_DANG_CHAY_khong_theo_AL_NEN():
+    """#1854 lỗi 2: thiếu `unzip` thì chọn bộ giải nén theo `uname -s` của máy đang chạy, không theo `AL_NEN`.
+
+    t39 chỉ đo được tuyến này trên runner Windows (Linux có `unzip`). Ở đây PATH của tiến trình con chỉ gồm shim, `uname`
+    giả đổi máy, `pwsh`/`tar` giả ghi nhật ký rồi đặt binary vào thư mục hiện hành: ca đo VIỆC CHỌN, không đo extractor.
+    """
+    bash = _bash_cho_cai_actionlint()
+    kich = HERE.parent / "ops" / "cai_actionlint.sh"
+    VER = "1.7.7"
+    # Shim dựng TRONG bash (như t40): PATH kiểu POSIX và `type -P` đúng nền, không phụ thuộc symlink của Windows.
+    lenh = r"""set -euo pipefail
+doi() { if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1"; else printf '%s\n' "$1"; fi; }
+kich="$(doi "$1")"; d="$(doi "$2")"; may="$3"; co_pwsh="$4"
+mkdir -p "$d"
+for t in od cut cp mkdir chmod sha256sum shasum cygpath; do
+  if goc="$(type -P "$t")"; then printf '#!%s\nexec %q "$@"\n' "$BASH" "$goc" > "$d/$t"; fi
+done
+if [ "$may" = hong ]; then printf '#!%s\nexit 1\n' "$BASH" > "$d/uname"
+else printf '#!%s\necho %q\n' "$BASH" "$may" > "$d/uname"; fi
+for t in tar pwsh; do
+  if [ "$t" = pwsh ] && [ "$co_pwsh" != co ]; then continue; fi
+  printf '#!%s\necho "%s $*" >> %q\nprintf "#!%s\\necho 1.7.7\\n" > actionlint\n' "$BASH" "$t" "$d/nhat-ky" "$BASH" > "$d/$t"
+done
+chmod +x "$d"/*
+bash_that="$BASH"
+export PATH="$d"
+hash -r
+if type -P unzip >/dev/null; then exit 90; fi
+exec "$bash_that" "$kich"
+"""
+
+    def do(tam, script, may, al_nen, pwsh="co"):
+        tam.mkdir()
+        goi = _goi_actionlint_zip_gia(tam, VER)
+        mt = dict(os.environ, AL_VER=VER, AL_DICH=str(tam / "dich"), AL_NEN=al_nen, AL_GOI=str(goi), AL_SHA256=_bam_tep(goi))
+        mt.pop("GITHUB_PATH", None)
+        r = subprocess.run([bash, "-c", lenh, "t311", str(script), str(tam / "bin"), may, pwsh], env=mt, timeout=120,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+        nk = tam / "bin" / "nhat-ky"
+        return r.returncode, [x.split()[0] for x in nk.read_text(encoding="utf-8").splitlines()] if nk.is_file() else [], r.stdout
+
+    def chay_het(s, script):
+        for k, (may, al_nen, pwsh, mong) in enumerate((
+                ("MINGW64_NT-10.0-26100", "Linux", "co", (0, ["pwsh"])),      # đúng tình huống của t39 trên runner
+                ("MSYS_NT-10.0-26100", "Windows", "co", (0, ["pwsh"])),
+                ("Linux", "Windows", "co", (0, ["tar"])),
+                ("Linux", "Linux", "co", (0, ["tar"])),
+                ("hong", "Linux", "co", (0, ["tar"])),                        # `uname` hỏng ⇒ unknown ⇒ đường lui cũ
+                ("MINGW64_NT-10.0-26100", "Linux", "khong", (5, [])))):      # thiếu pwsh ⇒ 5, KHÔNG lùi về tar
+            rc, nk, ra = do(s / f"c{k}", script, may, al_nen, pwsh)
+            chot((rc, nk) == mong, f"L{k} máy={may} AL_NEN={al_nen} pwsh={pwsh}: rc={rc} gọi={nk}, chờ {mong}: {ra[-300:]}")
+            chot(rc != 5 or "khong tim thay pwsh de giai nen zip" in ra, f"L{k} sai lý do rc=5: {ra[-300:]}")
+
+    with San() as s:
+        chay_het(s, kich)
+    with San() as s:   # đột biến: quay về xét `NEN` ⇒ đỏ ngay ở tình huống của t39
+        goc = kich.read_text(encoding="utf-8")
+        cu = 'case "$HOST_NEN" in'
+        bang(goc.count(cu) == 1, f"neo đột biến không duy nhất ({goc.count(cu)})")
+        db = s / "cai_actionlint.sh"
+        db.write_bytes(goc.replace(cu, 'case "$NEN" in').encode("utf-8"))
+        try:
+            chay_het(s, db)
+            ket = "SỐNG"
+        except TinHieuChotCa as ex:
+            ket = str(ex)
+        bang(ket.startswith("L0 "), f"đột biến xét NEN phải chết ở L0: {ket[:300]}")
 
 
 def main(chon=None, nen=None, so=None) -> int:

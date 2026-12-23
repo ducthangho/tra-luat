@@ -71,7 +71,7 @@ def _chay_utf8(lenh, *, env=None):
     BẢY lời gọi thuộc M1 (GOI_GH, _repo_tam_co_lap, _tls_tu_git_https_linux ×2, hoso_adapter_do, kham_pha_nguon,
     KhoObject._git_nguon) đi qua đây: đọc BYTES, decode UTF-8 strict, rồi chuẩn hoá xuống dòng như chế độ text cũ
     (CRLF/CR → LF). KHÔNG qua đây: `GOI_GIT` tự decode UTF-8 và giữ `stdout_bytes` (t174_GOI_GIT_…), `Popen` của
-    `KhoObject.doc` đọc bytes thô. Byte không phải UTF-8 ⇒ `Chan(12)`, không bao giờ đi tiếp với chuỗi đã
+    `KhoObject.doc` đọc bytes thô. #1854 thêm lời gọi thứ tám: `_tls_tu_git_https_windows`. Byte không phải UTF-8 ⇒ `Chan(12)`, không bao giờ đi tiếp với chuỗi đã
     thay ký tự. Cố ý KHÔNG nhận `**kw`: `text=`/`encoding=` không có đường lọt vào `subprocess.run` (chốt AST t258)."""
     p = subprocess.run(lenh, capture_output=True, env=env)
     try:
@@ -1751,6 +1751,41 @@ def _tls_tu_git_https_linux(git_exe: str, env: dict[str, str]) -> str | None:
         return None
 
 
+def _tls_tu_git_https_windows(git_exe: str, env: dict[str, str]) -> str | None:
+    """#1854 (Git for Windows 2.56.1.windows.2 bỏ dòng TLS khỏi `--build-options`): đo TLS của libcurl mà CHÍNH Git này
+    nạp, không phải của `curl.exe` trên PATH.
+
+    `git-remote-https.exe` nạp libcurl lúc chạy (`compat/lazyload-curl.c`): `libcurl-<http.sslBackend>-4.dll` nếu có
+    cấu hình backend, không thì `libcurl-4.dll`. Adapter đọc nguồn KHÔNG đọc config máy (`GIT_CONFIG_NOSYSTEM`) và không
+    đặt `http.sslBackend`, nên chỉ `libcurl-4.dll` là thứ nó dùng; `libcurl-openssl-4.dll` nằm cạnh đó mà đem khai thì
+    hồ sơ ghi một thư viện adapter không dùng. Bản chỉ có Schannel không có phiên bản ⇒ None ⇒ người gọi trả 12."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        lenh = [git_exe, "--exec-path"]
+        p = _chay_utf8(lenh, env=env)
+        exec_dir = Path(p.stdout.strip())
+        if p.returncode != 0 or not exec_dir.is_absolute():
+            return None
+        exec_dir = exec_dir.resolve()
+        cay = Path(git_exe).resolve().parent.parent      # <Git>/cmd/git.exe, <Git>/bin/git.exe, <Git>/ucrt64/bin/git.exe
+        # Thứ tự như Git tìm: exec-path trước, rồi `bin` anh em (`<mingw64|ucrt64|clangarm64>/bin`).
+        ung_vien = [(d / ten).resolve() for ten in ("libcurl-4.dll", "libcurl.dll")
+                    for d in (exec_dir, exec_dir.parent.parent / "bin")]
+        dll = next((u for u in ung_vien if u.is_relative_to(cay) and u.is_file()), None)
+        if dll is None:
+            return None
+        curl = ctypes.CDLL(str(dll))      # đường tuyệt đối ⇒ DLL phụ thuộc được tìm trong chính thư mục của nó
+        curl.curl_version.restype = ctypes.c_char_p
+        # curl để backend KHÔNG hoạt động trong ngoặc, vd `(OpenSSL/3.5.0) Schannel` — bỏ đi trước khi trích.
+        version = re.sub(r"\([^)]*\)", " ", curl.curl_version().decode("ascii"))
+        tls = re.search(r"\b(OpenSSL|GnuTLS|mbedTLS)/([^\s]+)", version)
+        return f"{tls[1]} {tls[2]}" if tls else None
+    except (Chan, OSError, ValueError, AttributeError):   # chẩn đoán: không đo được ⇒ None, người gọi trả 12
+        return None
+
+
 def hoso_adapter_do(git_exe: str | None = None) -> dict:
     """Hồ sơ nền thực thi đo được từ deployment hiện tại (KHÔNG bí mật). Chỉ là INPUT để so với mỏ neo;
     đo rồi tự đưa vào `PROFILE_ADAPTER_DA_DUYET` là tự khai — bị cấm (ADR-0047 lớp 2)."""
@@ -1762,7 +1797,7 @@ def hoso_adapter_do(git_exe: str | None = None) -> dict:
     tls = next((line.split(":", 1)[1].strip() for line in p.stdout.splitlines()
                 if line.startswith(("OpenSSL:", "GnuTLS:", "mbedTLS:"))), None)
     if not tls:
-        tls = _tls_tu_git_https_linux(git_exe, env)
+        tls = _tls_tu_git_https_linux(git_exe, env) or _tls_tu_git_https_windows(git_exe, env)
     if not tls:
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo tên và phiên bản TLS")
     return {

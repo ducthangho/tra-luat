@@ -1,6 +1,6 @@
 # Cài và thử trên bốn nền tảng
 
-Gói dành riêng cho chủ máy. Tệp devices.json chứa hai định danh Desktop Commander để ngăn chọn nhầm máy. Không tải lên kho công khai. Các ID này không cấp quyền. Không có mật khẩu trong gói. Tên skill giống bản cũ, hãy giữ bản sao trước khi cập nhật và tránh nạp đồng thời hai phiên bản cùng tên.
+Gói dành riêng cho chủ máy. Tệp devices.json chứa định danh Desktop Commander của các máy để ngăn chọn nhầm máy, nên đặt ở `~/.dkmt/devices.json` thay vì trong gói. Không tải lên kho công khai. Các ID này không cấp quyền. Không có mật khẩu trong gói. Tên skill giống bản cũ, hãy giữ bản sao trước khi cập nhật và tránh nạp đồng thời hai phiên bản cùng tên.
 
 ## ChatGPT
 
@@ -19,13 +19,19 @@ Giải nén ZIP dự án riêng vào một thư mục mới, giữ cả các th�
 
 Hướng dẫn chính thức của [Codex](https://developers.openai.com/codex/skills/), [Claude Code](https://code.claude.com/docs/en/skills) và [Antigravity](https://antigravity.google/docs/skills/).
 
-## Kênh ưu tiên Microsoft devtunnel (4.1)
+## Kênh chính devtunnel hoặc trực tiếp (4.2)
 
-Từ bản 4.1, skill hỗ trợ kênh **Microsoft devtunnel** dùng cùng giao diện công cụ với Desktop Commander và tự động fallback sang Remote Desktop Commander khi máy đích tắt hoặc chưa cấu hình `devtunnel`. Xem hướng dẫn chi tiết tại `references/devtunnel.md` và mẫu cấu hình ẩn danh `references/devtunnels.example.json`.
+Từ bản 4.1, skill hỗ trợ kênh **Microsoft devtunnel** dùng cùng giao diện công cụ với Desktop Commander và tự động fallback sang Remote Desktop Commander khi máy đích tắt hoặc chưa cấu hình `devtunnel`. Từ bản 4.2 có thêm chế độ `direct` qua HTTPS của riêng bạn, số máy tùy ý, proxy tự lùi, nén gzip, `dkmt-router doctor` và trang cài đặt `dkmt-router ui`. Xem hướng dẫn chi tiết tại `references/devtunnel.md` và các mẫu ẩn danh `references/config.example.json`, `references/devices.example.json`, `references/devtunnels.example.json`.
 
 - **Tuyệt đối không commit** `references/devices.json`, `~/.gemini/config/dkmt-devtunnels.json` hay bất kỳ token/UUID thật nào lên Git công khai.
-- Trên máy chủ ASUS/Desktop, dùng `scripts/devtunnel-host.ps1` (hỗ trợ Windows PowerShell 5.1 và PowerShell 7+, đi qua HTTPS 443 kể cả sau proxy doanh nghiệp).
-- Trên Antigravity Remote Agent, nạp cấu hình qua biến `DKMT_TUNNELS_JSON` trong Network Secrets thay vì ghi tệp vào repo.
+- Trên máy đích, dùng `scripts/devtunnel-host.ps1` (hỗ trợ Windows PowerShell 5.1 và PowerShell 7+, đi qua HTTPS 443 kể cả sau proxy doanh nghiệp).
+- Trên Antigravity Remote Agent, nạp cấu hình qua biến `DKMT_TUNNELS_JSON` trong Network Secrets thay vì ghi tệp vào repo. Hoặc để máy tự lấy: chạy `python scripts/dkmt-cloud-creds.py push --init` một lần trên ASUS, rồi đặt `DKMT_MASTER_KEY` (hoặc `TL_MASTER_KEY`) và `DKMT_CREDS_FILEID` trên Remote Agent. Xem “Gói cấu hình đám mây” trong `references/devtunnel.md`.
+
+### Nâng cấp từ 4.1
+
+Tệp cấu hình 4.1 dùng được nguyên trạng, trừ khi có bí danh nay bị cấm (xem `references/devtunnel.md`). Nâng cấp máy nào trước cũng được, vì nén chỉ bật khi cả hai đầu hỗ trợ. Riêng máy đích có tên dài hơn 15 ký tự thì nâng cấp các máy gọi trước. Hai thay đổi hành vi cần biết: proxy từ biến môi trường nay tự lùi về đi thẳng khi không kết nối được (đặt `"mode": "manual"` nếu bắt buộc qua proxy), và host Rust báo tên DNS đầy đủ của máy. Tên dài hơn 15 ký tự ghi trong cấu hình cũ theo dạng 15 ký tự vẫn khớp.
+
+Nếu đã đăng ký watchdog ở bản 4.1, hãy chạy lại `devtunnel-host.ps1 -Action ensure-watchdog` với đúng `-Port`, `-Alias` và `-StatePath`. Bản cũ để Task Scheduler cắt cụt lệnh dài, khiến tác vụ dùng nhầm tệp trạng thái và mở thêm tunnel thừa. Dấu hiệu nhận biết là một tệp trạng thái có tên cụt như `dkmt-host-state.j` trong `~/.dkmt`.
 
 ## Kết nối khi cần điều khiển thật (Remote Desktop Commander fallback)
 

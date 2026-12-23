@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Unified routing CLI for dieu-khien-may-tinh 4.1.
+"""Unified routing CLI for dieu-khien-may-tinh 4.2.
 
 Routes Desktop Commander-compatible tool calls with priority:
-  1. Microsoft devtunnel MCP HTTP bridge (direct)
+  1. MCP HTTP bridge on the target, via Microsoft devtunnel or the user's own HTTPS endpoint
   2. Remote Desktop Commander fallback (direct HTTP endpoint if configured,
      or structured exit code 20 with fallback_required=true)
 
@@ -14,10 +14,14 @@ from __future__ import annotations
 import argparse
 import base64
 import concurrent.futures
+import fnmatch
+import hashlib
+import hmac
 import http.client
 import ipaddress
 import json
 import os
+import queue
 import re
 import shutil
 import socket
@@ -26,17 +30,18 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.parse
 import urllib.request
+import zlib
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from types import MappingProxyType
+from typing import Any, NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
-DEFAULT_HOME_DEVICES = Path.home() / ".gemini" / "config" / "dkmt-devices.json"
-ALT_HOME_TUNNELS = Path.home() / ".dkmt" / "dkmt-devtunnels.json"
-DEFAULT_HOME_TUNNELS = Path.home() / ".gemini" / "config" / "dkmt-devtunnels.json"
 
 EXIT_OK = 0
 EXIT_TOOL_ERROR = 1
@@ -154,17 +159,16 @@ def _parse_proxy_url_safe(proxy_url: str) -> tuple[str, str, int, str | None, st
         raise IdentityConfigError("Invalid proxy URL configuration") from exc
     if parsed.scheme != "http" or not parsed.hostname:
         raise IdentityConfigError("Unsupported proxy scheme or missing host")
+    if parsed.path not in ("", "/") or parsed.query or "#" in candidate:
+        raise IdentityConfigError("Invalid proxy URL configuration")
     return parsed.scheme, parsed.hostname, int(port), parsed.username, parsed.password
 
 
-def _validate_proxy_for_url(url: str) -> None:
+def _validate_proxy_for_url(url: str, alias: str | None = None) -> None:
     if not url:
         return
     parsed = urllib.parse.urlparse(url)
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
-    proxy_url = _get_proxy_url(parsed, port)
-    if proxy_url:
-        _parse_proxy_url_safe(proxy_url)
+    _choose_proxy(parsed, parsed.port or (443 if parsed.scheme == "https" else 80), alias)
 
 
 def _looks_like_non_path_config(value: str) -> bool:
@@ -237,6 +241,162 @@ def _load_json_source(
     return _parse_json_strict(text, config_label=config_label, check_devices_case_dups=check_devices_case_dups)
 
 
+RESERVED_ALIASES = {"local", "mcp", "devices", "tunnels", "fallback_mcp", "config", "state", "creds"}
+MIN_DIRECT_SECRET = 32
+MAX_COOLDOWN_SEC = 300.0
+
+
+def _home() -> Path:
+    raw = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
+    return Path(raw) if raw.strip() else Path.home()
+
+
+def _config_dir() -> Path:
+    raw = os.environ.get("DKMT_CONFIG_DIR", "").strip()
+    return Path(raw).expanduser() if raw else _home() / ".dkmt"
+
+
+def _device_file_candidates() -> list[Path]:
+    return [
+        _config_dir() / "devices.json",
+        SKILL_DIR / "references" / "devices.json",
+        _home() / ".gemini" / "config" / "dkmt-devices.json",
+    ]
+
+
+def _tunnel_file_candidates() -> list[Path]:
+    return [
+        _config_dir() / "dkmt-devtunnels.json",
+        _home() / ".gemini" / "config" / "dkmt-devtunnels.json",
+    ]
+
+
+class ProxySettings(NamedTuple):
+    mode: str = "auto"
+    url: str = ""
+    no_proxy: tuple[str, ...] = ()
+    use_system_proxy: bool = True
+    connect_timeout_ms: int = 800
+    cooldown_sec: int = 45
+
+
+class AppConfig(NamedTuple):
+    """Settings from config.json that matter to the calling side."""
+
+    proxy: ProxySettings = ProxySettings()
+    device_proxy: Mapping[str, ProxySettings] = MappingProxyType({})
+    compression: bool = True
+    cloud_bundle: Mapping[str, str] = MappingProxyType({})
+
+    def proxy_for(self, alias: str | None) -> ProxySettings:
+        return self.device_proxy.get((alias or "").lower(), self.proxy)
+
+
+_APP = AppConfig()
+
+
+def _config_error(why: str) -> IdentityConfigError:
+    return IdentityConfigError(f"Invalid config.json: {why}")
+
+
+def _section(obj: dict[str, Any], key: str) -> dict[str, Any]:
+    val = obj.get(key)
+    if val is None:
+        return {}
+    if not isinstance(val, dict):
+        raise _config_error(f"{key} must be an object")
+    return val
+
+
+def _parse_proxy_settings(obj: dict[str, Any], base: ProxySettings) -> ProxySettings:
+    changes: dict[str, Any] = {}
+
+    def integer(key: str, low: int, high: int) -> int:
+        val = obj[key]
+        if isinstance(val, bool) or not isinstance(val, int) or not low <= val <= high:
+            raise _config_error(f"{key} must be an integer from {low} to {high}")
+        return val
+
+    if obj.get("mode") is not None:
+        mode = str(obj["mode"]).strip().lower()
+        if mode not in {"auto", "direct", "manual"}:
+            raise _config_error("proxy.mode must be auto, direct or manual")
+        changes["mode"] = mode
+    if obj.get("url") is not None:
+        if not isinstance(obj["url"], str):
+            raise _config_error("url must be a string")
+        changes["url"] = obj["url"].strip()
+    if "noProxy" in obj:
+        items = obj["noProxy"] or []
+        if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
+            raise _config_error("noProxy must be an array of strings")
+        changes["no_proxy"] = tuple(items)
+    if obj.get("useSystemProxy") is not None:
+        if not isinstance(obj["useSystemProxy"], bool):
+            raise _config_error("proxy.useSystemProxy must be true or false")
+        changes["use_system_proxy"] = obj["useSystemProxy"]
+    if obj.get("connectTimeoutMs") is not None:
+        changes["connect_timeout_ms"] = integer("connectTimeoutMs", 50, 60_000)
+    if obj.get("cooldownSec") is not None:
+        changes["cooldown_sec"] = integer("cooldownSec", 0, 3600)
+    return base._replace(**changes)
+
+
+def load_app_config(config_file: str | None = None) -> AppConfig:
+    """Read config.json. No file means defaults; an invalid file is a configuration error."""
+    source: str | Path
+    if config_file:
+        source = Path(config_file).expanduser()
+    elif os.environ.get("DKMT_CONFIG_JSON", "").strip():
+        source = os.environ["DKMT_CONFIG_JSON"]
+    else:
+        source = _config_dir() / "config.json"
+        if not source.is_file():
+            return AppConfig()
+    raw = _load_json_source(source, config_label="config.json")
+    if not isinstance(raw, dict):
+        raise _config_error("top level must be an object")
+    if raw.get("version") not in (None, 1):
+        raise _config_error("unsupported version")
+    proxy = _parse_proxy_settings(_section(raw, "proxy"), ProxySettings())
+    per_device: dict[str, ProxySettings] = {}
+    for alias, entry in _section(raw, "devices").items():
+        if not isinstance(entry, dict):
+            raise _config_error("devices entries must be objects")
+        if entry.get("proxy") is not None:
+            per_device[str(alias).strip().lower()] = _parse_proxy_settings(_section(entry, "proxy"), proxy)
+    mode = _section(raw, "compression").get("mode")
+    if mode not in (None, "auto", "off"):
+        raise _config_error("compression.mode must be auto or off")
+    cloud = _section(raw, "cloudBundle")
+    if not all(isinstance(cloud.get(k) or "", str) for k in ("url", "gdriveFileId", "file")):
+        raise _config_error("cloudBundle entries must be strings")
+    return AppConfig(proxy=proxy, device_proxy=per_device, compression=mode != "off", cloud_bundle=cloud)
+
+
+def _names_match(a: str, b: str) -> bool:
+    """Equal ignoring case, or one side is the 15-character NetBIOS cut of the other's DNS name."""
+    x, y = a.strip().lower(), b.strip().lower()
+    if not x or not y:
+        return False
+    short, long = sorted((x, y), key=len)
+    return x == y or (len(short) == 15 and len(long) > 15 and long.startswith(short))
+
+
+def _is_direct(tunnel: dict[str, str] | None) -> bool:
+    return bool(tunnel) and tunnel.get("transportMode") == "direct"
+
+
+def _is_configured(tunnel: dict[str, str] | None) -> bool:
+    if not tunnel or not tunnel.get("url"):
+        return False
+    return bool(tunnel.get("localSecret") if _is_direct(tunnel) else tunnel.get("token"))
+
+
+def _transport_label(tunnel: dict[str, str] | None) -> str:
+    return "direct" if _is_direct(tunnel) else "devtunnel"
+
+
 def _mask_url(url: str) -> str:
     if not url:
         return ""
@@ -272,7 +432,9 @@ def _collect_secrets(
     global_fb_url: str = "",
     global_fb_token: str = "",
 ) -> list[str]:
-    items: list[str] = []
+    items: list[str] = [os.environ.get(k, "").strip() for k in MASTER_KEY_VARS]
+    _append_url_and_host(items, os.environ.get("DKMT_CREDS_URL", ""))
+    _append_url_and_host(items, _APP.cloud_bundle.get("url") or "")
     if global_fb_token:
         items.append(global_fb_token)
     _append_url_and_host(items, global_fb_url)
@@ -289,6 +451,14 @@ def _collect_secrets(
                     items.append(val)
             for url_field in ("url", "fallbackMcpUrl"):
                 _append_url_and_host(items, str(t.get(url_field) or ""))
+    proxies = [os.environ.get(k, "") for k in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")]
+    proxies += [_APP.proxy.url, *(p.url for p in _APP.device_proxy.values())]
+    for raw in filter(None, (p.strip() for p in proxies)):
+        items.append(raw)
+        userinfo, at, _host = raw.split("://", 1)[-1].rpartition("@")
+        if at:
+            items.append(userinfo)
+            items.append(userinfo.partition(":")[2])
     # Deduplicate and sort longest-first
     return sorted({s for s in items if len(s) >= 4}, key=len, reverse=True)
 
@@ -313,6 +483,11 @@ def _sanitize_obj(obj: Any, secrets: list[str] | None = None) -> Any:
     return obj
 
 
+def _assert_alias_allowed(alias: str) -> None:
+    if alias.strip().lower() in RESERVED_ALIASES:
+        raise IdentityConfigError(f"Reserved device alias not allowed: {alias.strip().lower()}")
+
+
 def load_devices(devices_file: str | None = None) -> tuple[list[dict[str, str]], bool]:
     """Return (devices_list, has_devices_source)."""
     sources: list[str | Path] = []
@@ -321,21 +496,25 @@ def load_devices(devices_file: str | None = None) -> tuple[list[dict[str, str]],
     elif os.environ.get("DKMT_DEVICES_JSON"):
         sources.append(os.environ["DKMT_DEVICES_JSON"])
     else:
-        skill_devices = SKILL_DIR / "references" / "devices.json"
-        if skill_devices.is_file():
-            sources.append(skill_devices)
-        if DEFAULT_HOME_DEVICES.is_file():
-            sources.append(DEFAULT_HOME_DEVICES)
+        sources.extend(p for p in _device_file_candidates() if p.is_file())
 
     if not sources:
         return [], False
 
-    raw = _load_json_source(sources[0], config_label="devices config")
+    return parse_devices(_load_json_source(sources[0], config_label="devices config")), True
+
+
+def parse_devices(raw: Any) -> list[dict[str, str]]:
+    """Validate a devices document."""
     items: list[Any]
+    id_optional = False
     if isinstance(raw, list):
         items = raw
     elif isinstance(raw, dict) and isinstance(raw.get("devices"), list):
         items = raw["devices"]
+        if raw.get("version") not in (None, 1, 2):
+            raise IdentityConfigError("Unsupported devices JSON version")
+        id_optional = raw.get("version") == 2
     else:
         raise IdentityConfigError("Invalid devices JSON format")
 
@@ -350,20 +529,26 @@ def load_devices(devices_file: str | None = None) -> tuple[list[dict[str, str]],
         alias = str(entry.get("alias") or "").strip()
         name = str(entry.get("name") or "").strip()
         device_id = str(entry.get("deviceId") or "").strip()
-        if not alias or not name or not device_id:
+        gui = str(entry.get("preferredGui") or "").strip().lower()
+        if id_optional and (not alias or not name):
+            raise IdentityConfigError("Device entry missing alias or name")
+        if not id_optional and (not alias or not name or not device_id):
             raise IdentityConfigError("Device entry missing alias, name, or deviceId")
+        _assert_alias_allowed(alias)
+        if gui not in {"", "anydesk", "crd", "ultraviewer"}:
+            raise IdentityConfigError("preferredGui must be anydesk, crd or ultraviewer")
         _assert_no_control_chars(alias, "device alias")
         _assert_no_control_chars(name, "device name")
         _assert_no_control_chars(device_id, "deviceId")
         ak, nk, ik = alias.lower(), name.lower(), device_id.lower()
-        if ak in seen_alias or nk in seen_name or ik in seen_id:
+        if ak in seen_alias or nk in seen_name or (ik and ik in seen_id):
             raise IdentityConfigError("Duplicate alias, name, or deviceId in devices config")
         seen_alias.add(ak)
         seen_name.add(nk)
         seen_id.add(ik)
         devices.append({"alias": alias, "name": name, "deviceId": device_id})
 
-    return devices, True
+    return devices
 
 
 def load_tunnels(
@@ -393,21 +578,26 @@ def load_tunnels(
             p_env = Path(raw_env_tun).expanduser()
             if p_env.is_file():
                 source_file_path = str(p_env.resolve())
-    elif ALT_HOME_TUNNELS.is_file():
-        data = _load_json_source(
-            ALT_HOME_TUNNELS,
-            config_label="tunnels config",
-            check_devices_case_dups=True,
-        )
-        source_file_path = str(ALT_HOME_TUNNELS.resolve())
-    elif DEFAULT_HOME_TUNNELS.is_file():
-        data = _load_json_source(
-            DEFAULT_HOME_TUNNELS,
-            config_label="tunnels config",
-            check_devices_case_dups=True,
-        )
-        source_file_path = str(DEFAULT_HOME_TUNNELS.resolve())
+    else:
+        for candidate in _tunnel_file_candidates():
+            if candidate.is_file():
+                data = _load_json_source(
+                    candidate,
+                    config_label="tunnels config",
+                    check_devices_case_dups=True,
+                )
+                source_file_path = str(candidate.resolve())
+                break
+    return parse_tunnels(data, source_file_path, known_devices, os.environ)
 
+
+def parse_tunnels(
+    data: Any,
+    source_file_path: str,
+    known_devices: list[dict[str, str]] | None,
+    env: Mapping[str, str],
+) -> tuple[dict[str, dict[str, str]], str, str]:
+    """Validate a tunnels document and merge the `DKMT_<ALIAS>_*` variables of `env` into it."""
     if data is None:
         data = {}
     if not isinstance(data, dict):
@@ -434,6 +624,10 @@ def load_tunnels(
         if alias_l in by_alias:
             raise IdentityConfigError("Duplicate device alias (case-insensitive) in tunnels config")
 
+        _assert_alias_allowed(alias)
+        t_mode = str(val.get("transportMode") or "devtunnel").strip().lower()
+        if t_mode not in {"devtunnel", "direct"}:
+            raise IdentityConfigError("transportMode must be devtunnel or direct")
         t_name = str(val.get("name") or "").strip()
         t_url = _validate_endpoint_url(str(val.get("url") or "").strip(), "tunnel url")
         t_token = str(val.get("token") or "").strip()
@@ -456,6 +650,7 @@ def load_tunnels(
             "fallbackMcpUrl": t_fb_url,
             "fallbackMcpToken": t_fb_tok,
             "tunnelId": t_tid,
+            "transportMode": t_mode,
             "_sourceFile": source_file_path,
         }
 
@@ -464,19 +659,19 @@ def load_tunnels(
     if known_devices:
         for d in known_devices:
             aliases_to_check.add(d["alias"].lower())
-    for env_key in os.environ:
+    for env_key in env:
         for suffix in ("_URL", "_NAME"):
             if env_key.startswith("DKMT_") and env_key.endswith(suffix):
                 mid = env_key[len("DKMT_") : -len(suffix)]
-                if mid and mid.lower() not in {"fallback_mcp", "tunnels", "devices"}:
+                if mid and mid.lower() not in RESERVED_ALIASES:
                     aliases_to_check.add(mid.lower())
 
     for alias_l in aliases_to_check:
         env_prefix = f"DKMT_{alias_l.upper()}_"
-        env_url_raw = os.environ.get(env_prefix + "URL", "").strip()
-        env_tok = os.environ.get(env_prefix + "TOKEN", "").strip()
-        env_sec = os.environ.get(env_prefix + "SECRET", "").strip()
-        env_name = os.environ.get(env_prefix + "NAME", "").strip()
+        env_url_raw = env.get(env_prefix + "URL", "").strip()
+        env_tok = env.get(env_prefix + "TOKEN", "").strip()
+        env_sec = env.get(env_prefix + "SECRET", "").strip()
+        env_name = env.get(env_prefix + "NAME", "").strip()
         if env_url_raw or env_tok or env_sec or env_name:
             entry = dict(
                 by_alias.get(
@@ -513,8 +708,314 @@ def load_tunnels(
             if t_name_norm in seen_tunnel_names:
                 raise IdentityConfigError("Duplicate device name (case-insensitive) in tunnels config")
             seen_tunnel_names.add(t_name_norm)
+        if _is_direct(entry) and (not entry["url"] or len(entry["localSecret"]) < MIN_DIRECT_SECRET):
+            raise IdentityConfigError(
+                f"Direct transport for {entry['alias']} requires url and a localSecret "
+                f"of at least {MIN_DIRECT_SECRET} characters"
+            )
 
     return by_alias, global_fallback_url, global_fallback_token
+
+
+# -- cloud credential bundle -------------------------------------------------------------------------
+#
+# An encrypted GWSC1 file that fills an empty ~/.dkmt and supplies rotated connect tokens on machines
+# without the devtunnel CLI. Inactive, without any network traffic, unless both a master key and a
+# bundle location are configured. `dkmt-cloud-creds.py` shares this code.
+
+MASTER_KEY_VARS = ("DKMT_MASTER_KEY", "TL_MASTER_KEY")
+GWSC1_MAGIC = b"GWSC1"
+CLOUD_MAX_BYTES = 1_048_576
+CLOUD_REQUEST_TIMEOUT = 5.0
+CLOUD_TOTAL_TIMEOUT = 10.0
+CLOUD_REUSE_SEC = 15.0
+CLOUD_POINTER = "references/cloud-bundle.json"
+GIT_REFUSAL = (
+    "Refusing to materialize cloud credentials inside a Git repository; set DKMT_CONFIG_DIR outside Git"
+)
+
+
+class CloudUnavailable(Exception):
+    """No usable bundle was downloaded. Routing carries on without it."""
+
+
+class CloudBundle(NamedTuple):
+    rev: int
+    updated_at: str
+    raw_devices: Any
+    raw_tunnels: dict[str, Any]
+    tunnels: dict[str, dict[str, str]]
+
+
+def _gwsc1_keys(master_key: str, salt: bytes) -> tuple[bytes, bytes]:
+    dk = hashlib.pbkdf2_hmac("sha256", master_key.encode("utf-8"), salt, 200_000, dklen=64)
+    return dk[:32], dk[32:]
+
+
+def _gwsc1_xor(data: bytes, enc_key: bytes, nonce: bytes) -> bytes:
+    blocks = range((len(data) + 31) // 32)
+    stream = b"".join(hmac.digest(enc_key, nonce + ctr.to_bytes(8, "big"), "sha256") for ctr in blocks)
+    return bytes(a ^ b for a, b in zip(data, stream))
+
+
+def gwsc1_encrypt(plaintext: bytes, master_key: str, salt: bytes = b"", nonce: bytes = b"") -> bytes:
+    """`salt` and `nonce` are random unless a test fixes them."""
+    salt, nonce = salt or os.urandom(16), nonce or os.urandom(16)
+    enc_key, mac_key = _gwsc1_keys(master_key, salt)
+    body = GWSC1_MAGIC + salt + nonce + _gwsc1_xor(plaintext, enc_key, nonce)
+    return body + hmac.digest(mac_key, body, "sha256")
+
+
+def gwsc1_decrypt(blob: bytes, master_key: str) -> bytes:
+    """Plaintext, only after the tag was verified. Errors carry no detail about the content."""
+    if not 69 <= len(blob) <= CLOUD_MAX_BYTES or not blob.startswith(GWSC1_MAGIC):
+        raise IdentityConfigError("Cannot decrypt cloud bundle: not a valid GWSC1 blob")
+    body, tag = blob[:-32], blob[-32:]
+    enc_key, mac_key = _gwsc1_keys(master_key, body[5:21])
+    if not hmac.compare_digest(tag, hmac.digest(mac_key, body, "sha256")):
+        raise IdentityConfigError("Cannot decrypt cloud bundle: wrong master key or corrupted data")
+    return _gwsc1_xor(body[37:], enc_key, body[21:37])
+
+
+def master_key() -> str:
+    if os.environ.get("DKMT_DISABLE_CLOUD_CREDS") == "1":
+        return ""
+    own = os.environ.get("DKMT_MASTER_KEY", "").strip()
+    if own:
+        return own
+    if os.environ.get("DKMT_ALLOW_TL_MASTER_KEY") == "1":
+        return os.environ.get("TL_MASTER_KEY", "").strip()
+    return ""
+
+
+def check_cloud_url(raw: str) -> str:
+    """HTTPS, or plain HTTP on loopback. Error texts never contain the URL."""
+    url = raw.strip()
+    _assert_header_safe_ascii(url, "cloud bundle URL")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        _ = parsed.port
+    except ValueError as exc:
+        raise IdentityConfigError("Invalid cloud bundle URL") from exc
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise IdentityConfigError("Invalid cloud bundle URL: https:// address required")
+    if "@" in parsed.netloc or "#" in url or " " in url:
+        raise IdentityConfigError("Invalid cloud bundle URL: credentials, fragments and spaces are not allowed")
+    if parsed.scheme == "http" and not _is_loopback_host(parsed.hostname):
+        raise IdentityConfigError("Invalid cloud bundle URL: remote address must use https://")
+    return url
+
+
+def check_drive_id(raw: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,128}", raw.strip()):
+        raise IdentityConfigError("Invalid Google Drive file id for the cloud bundle")
+    return raw.strip()
+
+
+def drive_download_url(file_id: str) -> str:
+    return f"https://drive.usercontent.google.com/download?id={check_drive_id(file_id)}&export=download&confirm=t"
+
+
+def read_cloud_pointer() -> dict[str, Any]:
+    path = SKILL_DIR / "references" / "cloud-bundle.json"
+    if not path.is_file():
+        return {}
+    doc = _load_json_source(path, config_label=CLOUD_POINTER)
+    if not isinstance(doc, dict) or doc.get("version") != 1:
+        raise IdentityConfigError(f"Unsupported version in {CLOUD_POINTER}")
+    return doc
+
+
+def locate_cloud_bundle() -> tuple[str | Path, str] | None:
+    """(URL or local path, label) of the first configured location."""
+
+    def text(doc: Mapping[str, Any], key: str) -> str:
+        val = doc.get(key)
+        return val.strip() if isinstance(val, str) else ""
+
+    env = {k: os.environ.get(k, "").strip() for k in ("DKMT_CREDS_FILE", "DKMT_CREDS_URL", "DKMT_CREDS_FILEID")}
+    if env["DKMT_CREDS_FILE"]:
+        return Path(env["DKMT_CREDS_FILE"]).expanduser(), "env:DKMT_CREDS_FILE"
+    if env["DKMT_CREDS_URL"]:
+        return check_cloud_url(env["DKMT_CREDS_URL"]), "env:DKMT_CREDS_URL"
+    if env["DKMT_CREDS_FILEID"]:
+        return drive_download_url(env["DKMT_CREDS_FILEID"]), "env:DKMT_CREDS_FILEID"
+    for load, label in ((lambda: _APP.cloud_bundle, "config.json"), (read_cloud_pointer, CLOUD_POINTER)):
+        doc = load()
+        if text(doc, "url"):
+            return check_cloud_url(text(doc, "url")), label
+        if text(doc, "gdriveFileId"):
+            return drive_download_url(text(doc, "gdriveFileId")), label
+        if label == "config.json" and text(doc, "file"):
+            return Path(text(doc, "file")).expanduser(), label
+    return None
+
+
+def is_inside_git_repo(path: Path) -> bool:
+    """True when `path` or a directory above it holds `.git`, also after resolving links."""
+    for base in {Path(os.path.abspath(path)), Path(os.path.realpath(path))}:
+        if any((d / ".git").exists() for d in (base, *base.parents)):
+            return True
+    return False
+
+
+def fetch_cloud_bundle_bytes(source: str | Path) -> bytes:
+    """Raw GWSC1 blob. The only place that follows redirects: no credential is ever sent here."""
+    if isinstance(source, Path):
+        try:
+            with open(source, "rb") as fh:
+                blob = fh.read(CLOUD_MAX_BYTES + 1)
+        except OSError as exc:
+            raise CloudUnavailable("bundle file unreadable") from exc
+    else:
+        blob = _download_cloud_bundle(source)
+    # A sign-in or error page is an outage, not a damaged bundle.
+    if not blob.startswith(GWSC1_MAGIC):
+        raise CloudUnavailable("the download is not a GWSC1 bundle")
+    return blob
+
+
+def _download_cloud_bundle(url: str) -> bytes:
+    deadline = time.monotonic() + CLOUD_TOTAL_TIMEOUT
+    headers = {"Accept": "application/octet-stream, */*", "User-Agent": "dc-router/4.2"}
+    for _ in range(4):
+        left = min(CLOUD_REQUEST_TIMEOUT, deadline - time.monotonic())
+        if left <= 0:
+            break
+        try:
+            status, resp_headers, data = _http_request(
+                "GET", url, headers, connect_timeout=left, read_timeout=left, max_body=CLOUD_MAX_BYTES
+            )
+        except Exception as exc:  # noqa: BLE001 - any network failure means "not available"
+            raise CloudUnavailable(f"download failed: {type(exc).__name__}") from exc
+        if status == 200:
+            return data
+        if status not in (301, 302, 303, 307, 308):
+            raise CloudUnavailable(f"http_{status}")
+        try:
+            target = check_cloud_url(urllib.parse.urldefrag(urllib.parse.urljoin(url, resp_headers["location"]))[0])
+        except (KeyError, ValueError, IdentityConfigError) as exc:
+            raise CloudUnavailable(f"redirect_rejected_http_{status}") from exc
+        if target.lower().startswith("http:") and url.lower().startswith("https:"):
+            raise CloudUnavailable(f"redirect_rejected_http_{status}")
+        url = target
+    raise CloudUnavailable("timeout or too many redirects")
+
+
+def parse_cloud_bundle(plain: bytes) -> CloudBundle:
+    label = "cloud bundle"
+    try:
+        doc = _parse_json_strict(plain.decode("utf-8"), config_label=label)
+    except UnicodeDecodeError as exc:
+        raise IdentityConfigError(f"Invalid {label}: not UTF-8") from exc
+    if not isinstance(doc, dict) or type(doc.get("schema")) is not int or doc["schema"] != 1:
+        raise IdentityConfigError(f"Invalid {label}: unsupported schema")
+    if type(doc.get("rev")) is not int or doc["rev"] < 1:
+        raise IdentityConfigError(f"Invalid {label}: rev must be a positive integer")
+    if not isinstance(doc.get("tunnels"), dict):
+        raise IdentityConfigError(f"Invalid {label}: missing tunnels")
+    known = [] if doc.get("devices") is None else parse_devices(doc["devices"])
+    # An empty environment: the bundle must be valid by itself.
+    tunnels, _, _ = parse_tunnels(doc["tunnels"], "", known, {})
+    updated = doc.get("updatedAt")
+    return CloudBundle(
+        doc["rev"], updated if isinstance(updated, str) else "", doc.get("devices"), doc["tunnels"], tunnels
+    )
+
+
+_CLOUD_LOCK = threading.Lock()
+_CLOUD_LAST: tuple[tuple[str, str], float, CloudBundle | None] | None = None
+
+
+def _pull_cloud_bundle(key: str, source: str | Path) -> CloudBundle:
+    """Download, decrypt and validate. Parallel probes share one download."""
+    global _CLOUD_LAST
+    ident = (str(source), key)
+    with _CLOUD_LOCK:
+        if _CLOUD_LAST and _CLOUD_LAST[0] == ident and time.monotonic() - _CLOUD_LAST[1] < CLOUD_REUSE_SEC:
+            if _CLOUD_LAST[2] is None:
+                raise CloudUnavailable("recent download failed")
+            return _CLOUD_LAST[2]
+        try:
+            blob = fetch_cloud_bundle_bytes(source)
+        except CloudUnavailable:
+            _CLOUD_LAST = (ident, time.monotonic(), None)
+            raise
+        bundle = parse_cloud_bundle(gwsc1_decrypt(blob, key))
+        _CLOUD_LAST = (ident, time.monotonic(), bundle)
+        return bundle
+
+
+def write_private_json(path: Path, value: Any) -> None:
+    """Atomic replacement; the new file is readable by its owner only (mode 0600 on Unix)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.tmp-")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        os.replace(tmp_name, path)
+    finally:
+        Path(tmp_name).unlink(missing_ok=True)
+
+
+def write_cloud_state(bundle: CloudBundle) -> None:
+    state = {"rev": bundle.rev, "updatedAt": bundle.updated_at, "fetchedAtEpoch": int(time.time())}
+    write_private_json(_config_dir() / "dkmt-cloud-state.json", state)
+
+
+def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False) -> None:
+    """Write the decrypted files; tunnels last, because that file marks the bootstrap as done."""
+    target = _config_dir() / "dkmt-devtunnels.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock = target.with_name(target.name + ".lock")
+    _acquire_lock(lock, 5.0)
+    try:
+        if not overwrite and any(p.exists() for p in _tunnel_file_candidates()):
+            return  # Another process was faster.
+        if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())):
+            write_private_json(_config_dir() / "devices.json", bundle.raw_devices)
+        write_cloud_state(bundle)
+        write_private_json(target, bundle.raw_tunnels)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def bootstrap_from_cloud(tunnels_file: str | None) -> None:
+    """Fill an empty config directory. Only a bundle that is present but unusable is an error."""
+    key = master_key()
+    if not key or tunnels_file or os.environ.get("DKMT_TUNNELS_JSON"):
+        return
+    for name, value in os.environ.items():
+        alias = name[len("DKMT_") : -len("_URL")] if name.startswith("DKMT_") and name.endswith("_URL") else ""
+        if alias and alias.lower() not in RESERVED_ALIASES and value.strip():
+            return
+    if any(p.exists() for p in _tunnel_file_candidates()):
+        return
+    located = locate_cloud_bundle()
+    if located is None:
+        return
+    if is_inside_git_repo(_config_dir()):
+        raise IdentityConfigError(GIT_REFUSAL)
+    try:
+        materialize_cloud_bundle(_pull_cloud_bundle(key, located[0]))
+    except (CloudUnavailable, OSError):
+        return
+
+
+def _bundle_with_fresh_token(tunnel: dict[str, str]) -> CloudBundle | None:
+    """Bundle holding a usable token for this tunnel that differs from the current one."""
+    key = master_key()
+    try:
+        located = locate_cloud_bundle() if key else None
+        bundle = _pull_cloud_bundle(key, located[0]) if located else None
+    except (CloudUnavailable, IdentityConfigError):
+        return None
+    entry = bundle.tunnels.get(tunnel["alias"].lower()) if bundle else None
+    if not entry or entry["url"] != tunnel["url"] or _is_direct(entry):
+        return None
+    if not entry["token"] or entry["token"] == tunnel.get("token") or _jwt_is_expiring(entry["token"], 0):
+        return None
+    return bundle
 
 
 def resolve_device(
@@ -573,108 +1074,288 @@ def _remaining_timeout(deadline: float) -> float:
     return rem
 
 
-def _should_bypass_proxy(hostname: str, port: int) -> bool:
-    if _is_loopback_host(hostname):
-        return True
-    no_proxy = os.environ.get("NO_PROXY") or os.environ.get("no_proxy") or ""
-    if not no_proxy:
+def _bypass_entry_matches(raw_entry: str, host_l: str, port: int) -> bool:
+    entry = raw_entry.strip().lower()
+    if not entry:
         return False
-    host_l = hostname.strip().strip("[]").lower()
-    for raw_entry in no_proxy.split(","):
-        entry = raw_entry.strip().lower()
-        if not entry:
-            continue
-        if entry == "*":
-            return True
-        entry_host = entry
-        entry_port: int | None = None
-        if entry.startswith("["):
-            end = entry.find("]")
-            if end != -1:
-                entry_host = entry[1:end]
-                rest = entry[end + 1 :]
-                if rest.startswith(":") and rest[1:].isdigit():
-                    entry_port = int(rest[1:])
-        elif entry.count(":") == 1:
-            h_part, p_part = entry.rsplit(":", 1)
-            if p_part.isdigit():
-                entry_host = h_part
-                entry_port = int(p_part)
-        if entry_port is not None and entry_port != port:
-            continue
-        if entry_host.startswith("."):
-            suffix = entry_host[1:]
-            if host_l == suffix or host_l.endswith(entry_host):
+    if entry == "*":
+        return True
+    entry_host = entry
+    entry_port: int | None = None
+    if entry.startswith("["):
+        end = entry.find("]")
+        if end != -1:
+            entry_host = entry[1:end]
+            rest = entry[end + 1 :]
+            if rest.startswith(":") and rest[1:].isdigit():
+                entry_port = int(rest[1:])
+    elif entry.count(":") == 1:
+        h_part, p_part = entry.rsplit(":", 1)
+        if p_part.isdigit():
+            entry_host = h_part
+            entry_port = int(p_part)
+    if entry_port is not None and entry_port != port:
+        return False
+    if "*" in entry_host:
+        return fnmatch.fnmatchcase(host_l, entry_host)
+    bare = entry_host.removeprefix(".")
+    return host_l == bare or host_l.endswith("." + bare)
+
+
+def _read_system_proxy() -> tuple[str, str]:
+    """(ProxyServer, ProxyOverride) of the current Windows user; empty when disabled."""
+    if os.name != "nt":
+        return "", ""
+    import winreg
+
+    path = r"Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
+
+            def value(name: str) -> Any:
+                try:
+                    return winreg.QueryValueEx(key, name)[0]
+                except OSError:
+                    return ""
+
+            if value("ProxyEnable") != 1:
+                return "", ""
+            return str(value("ProxyServer") or ""), str(value("ProxyOverride") or "")
+    except OSError:
+        return "", ""
+
+
+def _system_proxy_server(server: str, scheme: str) -> str:
+    """`host:port` for every scheme, or the matching entry of `http=...;https=...`."""
+    if "=" not in server:
+        return server.strip()
+    for part in server.split(";"):
+        key, _, val = part.partition("=")
+        if key.strip().lower() == scheme:
+            return val.strip()
+    return ""
+
+
+def _system_proxy_bypasses(override: str, host_l: str, port: int) -> bool:
+    for raw in override.split(";"):
+        entry = raw.strip().lower()
+        if entry == "<local>":
+            if "." not in host_l and ":" not in host_l:
                 return True
-        elif host_l == entry_host or host_l.endswith("." + entry_host):
+            continue
+        entry = entry.split("://", 1)[-1]
+        if ("*" in entry and _bypass_entry_matches(entry, host_l, port)) or (entry and entry == host_l):
             return True
     return False
 
 
-def _get_proxy_url(parsed: urllib.parse.ParseResult, port: int) -> str | None:
+def _choose_proxy(parsed: urllib.parse.ParseResult, port: int, alias: str | None) -> tuple[str | None, bool]:
+    """Return (proxy_url or None, may_go_direct). Loopback never uses a proxy.
+
+    A malformed proxy URL that applies to this target raises instead of being bypassed.
+    """
     hostname = parsed.hostname or ""
-    if _should_bypass_proxy(hostname, port):
-        return None
-    if parsed.scheme == "https":
-        return (
-            os.environ.get("HTTPS_PROXY")
-            or os.environ.get("https_proxy")
-            or os.environ.get("HTTP_PROXY")
-            or os.environ.get("http_proxy")
-            or None
+    cfg = _APP.proxy_for(alias)
+    if _is_loopback_host(hostname) or cfg.mode == "direct":
+        return None, True
+    host_l = hostname.strip().strip("[]").lower()
+    if any(_bypass_entry_matches(e, host_l, port) for e in cfg.no_proxy):
+        return None, True
+    if cfg.mode == "manual":
+        if not cfg.url:
+            raise IdentityConfigError("proxy.mode is manual but proxy.url is empty")
+        _parse_proxy_url_safe(cfg.url)
+        return cfg.url, False
+    env_bypass = os.environ.get("NO_PROXY") or os.environ.get("no_proxy") or ""
+    if any(_bypass_entry_matches(e, host_l, port) for e in env_bypass.split(",")):
+        return None, True
+    keys = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")
+    if parsed.scheme != "https":
+        keys = keys[2:]
+    chosen = cfg.url or next((os.environ[k] for k in keys if os.environ.get(k, "").strip()), "")
+    if chosen:
+        _parse_proxy_url_safe(chosen)
+        return chosen, True
+    if cfg.use_system_proxy:
+        server, override = _read_system_proxy()
+        chosen = _system_proxy_server(server, parsed.scheme)
+        if chosen and not _system_proxy_bypasses(override, host_l, port):
+            try:
+                _parse_proxy_url_safe(chosen)
+                return chosen, True
+            except IdentityConfigError:
+                pass  # A malformed system value is outside this tool's control.
+    return None, True
+
+
+class ProxyUnreachable(ConnectionError):
+    """Network failure before the proxy tunnel existed, so going direct is allowed in auto mode."""
+
+
+_COOLDOWN: dict[str, tuple[float, float]] = {}
+_COOLDOWN_LOCK = threading.Lock()
+
+
+def _proxy_in_cooldown(key: str) -> bool:
+    with _COOLDOWN_LOCK:
+        return _COOLDOWN.get(key, (0.0, 0.0))[0] > time.monotonic()
+
+
+def _mark_proxy_dead(key: str, base: float) -> None:
+    if base <= 0:
+        return
+    with _COOLDOWN_LOCK:
+        previous = _COOLDOWN.get(key)
+        period = min(MAX_COOLDOWN_SEC, previous[1] * 2 if previous else base)
+        _COOLDOWN[key] = (time.monotonic() + period, period)
+
+
+def _connect_tcp(host: str, port: int, timeout: float) -> socket.socket:
+    """TCP connect whose DNS lookup and per-address attempts share one deadline."""
+    deadline = time.monotonic() + timeout
+    box: queue.Queue[Any] = queue.Queue()
+
+    def lookup() -> None:
+        try:
+            box.put(socket.getaddrinfo(host, port, type=socket.SOCK_STREAM))
+        except Exception as exc:  # noqa: BLE001 - handed to the waiting thread
+            box.put(exc)
+
+    threading.Thread(target=lookup, daemon=True).start()
+    try:
+        found = box.get(timeout=timeout)
+    except queue.Empty:
+        raise TimeoutError("DNS lookup timed out") from None
+    if isinstance(found, Exception):
+        raise found
+    last: Exception = OSError("no addresses")
+    for i, (family, kind, proto, _name, addr) in enumerate(found):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("Connect timed out")
+        sock = socket.socket(family, kind, proto)
+        try:
+            sock.settimeout(left / (len(found) - i))
+            sock.connect(addr)
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            return sock
+        except OSError as exc:
+            sock.close()
+            last = exc
+    raise last
+
+
+def _open_https(
+    target_host: str,
+    target_port: int,
+    proxy_url: str | None,
+    may_go_direct: bool,
+    settings: ProxySettings,
+    connect_timeout: float,
+) -> ssl.SSLSocket:
+    """TLS socket to the target, via the proxy when one applies.
+
+    In auto mode an unreachable proxy is skipped and rested for a while. An answer from the proxy
+    (403, 407, ...) is policy and never bypassed; manual mode never goes direct at all.
+    """
+
+    def direct() -> ssl.SSLSocket:
+        deadline = time.monotonic() + connect_timeout
+        sock = _connect_tcp(target_host, target_port, connect_timeout)
+        return _wrap_tls(sock, target_host, deadline)
+
+    if not proxy_url:
+        return direct()
+    _scheme, p_host, p_port, _user, _pw = _parse_proxy_url_safe(proxy_url)
+    key = f"{p_host.lower()}:{p_port}"
+    if may_go_direct and _proxy_in_cooldown(key):
+        return direct()
+    try:
+        sock = _open_https_via_connect_proxy(
+            proxy_url, target_host, target_port, connect_timeout, settings.connect_timeout_ms / 1000.0
         )
-    return os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy") or None
+    except ProxyUnreachable:
+        if not may_go_direct:
+            raise
+        _mark_proxy_dead(key, float(settings.cooldown_sec))
+        return direct()
+    with _COOLDOWN_LOCK:
+        _COOLDOWN.pop(key, None)
+    return sock
+
+
+def _wrap_tls(sock: socket.socket, target_host: str, deadline: float) -> ssl.SSLSocket:
+    try:
+        sock.settimeout(_remaining_timeout(deadline))
+        return ssl.create_default_context().wrap_socket(sock, server_hostname=target_host)
+    except Exception:
+        sock.close()
+        raise
 
 
 def _open_https_via_connect_proxy(
     proxy_url: str,
     target_host: str,
     target_port: int,
-    deadline: float,
+    connect_timeout: float,
+    proxy_timeout: float,
 ) -> ssl.SSLSocket:
     _scheme, p_host, p_port, p_user, p_pass = _parse_proxy_url_safe(proxy_url)
     connect_target = f"[{target_host}]:{target_port}" if ":" in target_host else f"{target_host}:{target_port}"
+    lines = [f"CONNECT {connect_target} HTTP/1.1", f"Host: {connect_target}"]
+    if p_user is not None:
+        user = urllib.parse.unquote(p_user)
+        pw = urllib.parse.unquote(p_pass or "")
+        token = base64.b64encode(f"{user}:{pw}".encode("utf-8")).decode("ascii")
+        lines.append(f"Proxy-Authorization: Basic {token}")
+    req_bytes = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
 
-    sock = socket.create_connection((p_host, p_port), timeout=_remaining_timeout(deadline))
+    deadline = time.monotonic() + connect_timeout
+    buf = bytearray()
     try:
-        lines = [
-            f"CONNECT {connect_target} HTTP/1.1",
-            f"Host: {connect_target}",
-        ]
-        if p_user is not None:
-            user = urllib.parse.unquote(p_user)
-            pw = urllib.parse.unquote(p_pass or "")
-            token = base64.b64encode(f"{user}:{pw}".encode("utf-8")).decode("ascii")
-            lines.append(f"Proxy-Authorization: Basic {token}")
-        req_bytes = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
-        sock.settimeout(_remaining_timeout(deadline))
-        sock.sendall(req_bytes)
-
-        buf = bytearray()
-        while b"\r\n\r\n" not in buf:
-            if len(buf) > MAX_PROXY_HEADER_BYTES:
-                raise http.client.HTTPException("Proxy CONNECT response header too large")
+        sock = _connect_tcp(p_host, p_port, min(proxy_timeout, connect_timeout))
+    except OSError as exc:
+        raise ProxyUnreachable(f"proxy_unreachable: {type(exc).__name__}") from exc
+    try:
+        try:
             sock.settimeout(_remaining_timeout(deadline))
-            chunk = sock.recv(4096)
-            if not chunk:
-                raise ConnectionError("Proxy closed connection during CONNECT")
-            buf.extend(chunk)
-
+            sock.sendall(req_bytes)
+            while b"\r\n\r\n" not in buf:
+                if len(buf) > MAX_PROXY_HEADER_BYTES:
+                    raise http.client.HTTPException("Proxy CONNECT response header too large")
+                sock.settimeout(_remaining_timeout(deadline))
+                # The proxy stays silent until the client speaks TLS, so nothing is over-read.
+                chunk = sock.recv(4096)
+                if not chunk:
+                    raise ConnectionError("Proxy closed connection during CONNECT")
+                buf.extend(chunk)
+        except OSError as exc:
+            if buf:
+                raise http.client.HTTPException("proxy_connect_incomplete_response") from exc
+            raise ProxyUnreachable(f"proxy_unreachable: {type(exc).__name__}") from exc
         status_line = buf.split(b"\r\n", 1)[0].decode("latin-1", errors="replace")
         parts = status_line.split(" ", 2)
-        if len(parts) < 2 or not parts[1].isdigit() or int(parts[1]) != 200:
-            code = parts[1] if len(parts) >= 2 else "unknown"
+        if len(parts) < 2 or parts[1] != "200":
+            code = parts[1] if len(parts) >= 2 and parts[1].isdigit() else "unknown"
             raise http.client.HTTPException(f"proxy_connect_http_{code}")
-
-        ctx = ssl.create_default_context()
-        sock.settimeout(_remaining_timeout(deadline))
-        return ctx.wrap_socket(sock, server_hostname=target_host)
     except Exception:
-        try:
-            sock.close()
-        except Exception:
-            pass
+        sock.close()
         raise
+    return _wrap_tls(sock, target_host, deadline)
+
+
+def _gunzip_limited(data: bytes, limit: int) -> bytes:
+    """Inflate one gzip member, stopping once `limit` is exceeded and checking CRC32/ISIZE."""
+    dec = zlib.decompressobj(wbits=31)
+    try:
+        out = dec.decompress(data, limit + 1)
+    except zlib.error as exc:
+        raise http.client.HTTPException("invalid_gzip_response") from exc
+    if len(out) > limit:
+        raise http.client.HTTPException("response_body_too_large")
+    if not dec.eof or dec.unused_data:
+        raise http.client.HTTPException("invalid_gzip_response")
+    return out
 
 
 def _read_single_chunk(resp: http.client.HTTPResponse, sock: socket.socket | None, deadline: float) -> bytes:
@@ -772,7 +1453,9 @@ def _read_sse_until_match(
     raise ValueError("Empty or invalid SSE payload (no matching response id)")
 
 
-def _read_body_with_deadline(resp: http.client.HTTPResponse, sock: socket.socket | None, deadline: float) -> bytes:
+def _read_body_with_deadline(
+    resp: http.client.HTTPResponse, sock: socket.socket | None, deadline: float, limit: int
+) -> bytes:
     chunks: list[bytes] = []
     total = 0
     while True:
@@ -780,7 +1463,7 @@ def _read_body_with_deadline(resp: http.client.HTTPResponse, sock: socket.socket
         if not chunk:
             break
         total += len(chunk)
-        if total > MAX_RESPONSE_BYTES:
+        if total > limit:
             raise http.client.HTTPException("response_body_too_large")
         chunks.append(chunk)
     return b"".join(chunks)
@@ -794,10 +1477,13 @@ def _http_request(
     connect_timeout: float = 2.5,
     read_timeout: float = DEFAULT_READ_TIMEOUT,
     expected_rpc_id: Any = None,
+    alias: str | None = None,
+    max_body: int = MAX_RESPONSE_BYTES,
 ) -> tuple[int, dict[str, str], bytes]:
     """Perform HTTP/HTTPS request with total deadline, no redirects, and proxy CONNECT support.
 
-    Raises exceptions tagged with `.dkmt_stage = 'pre_exec' | 'post_send'`.
+    `_wire_bytes` and `_body_bytes` in the returned headers give the body size before and after
+    gzip decoding. Raises exceptions tagged with `.dkmt_stage = 'pre_exec' | 'post_send'`.
     """
     _validate_endpoint_url(url, "endpoint")
     parsed = urllib.parse.urlparse(url)
@@ -807,39 +1493,30 @@ def _http_request(
     if parsed.query:
         path = f"{path}?{parsed.query}"
 
-    total_deadline = time.monotonic() + max(connect_timeout, read_timeout)
-    connect_deadline = min(total_deadline, time.monotonic() + connect_timeout)
-
-    proxy_url = _get_proxy_url(parsed, port)
+    proxy_url, may_go_direct = _choose_proxy(parsed, port, alias)
+    settings = _APP.proxy_for(alias)
     conn: http.client.HTTPConnection | None = None
     sock: socket.socket | None = None
     phase = "pre_exec"
 
     try:
         if parsed.scheme == "https":
-            if proxy_url:
-                tls_sock = _open_https_via_connect_proxy(proxy_url, target_host, port, connect_deadline)
-                conn = http.client.HTTPSConnection(target_host, port, timeout=_remaining_timeout(total_deadline))
-                conn.sock = tls_sock
-            else:
-                conn = http.client.HTTPSConnection(
-                    target_host,
-                    port,
-                    timeout=_remaining_timeout(connect_deadline),
-                    context=ssl.create_default_context(),
-                )
-                conn.connect()
+            tls_sock = _open_https(target_host, port, proxy_url, may_go_direct, settings, connect_timeout)
+            conn = http.client.HTTPSConnection(target_host, port, timeout=read_timeout)
+            conn.sock = tls_sock
         else:
             conn = http.client.HTTPConnection(
                 target_host,
                 port,
-                timeout=_remaining_timeout(connect_deadline),
+                timeout=connect_timeout,
             )
             conn.connect()
 
         sock = conn.sock
+        # Connecting had its own budget; this one covers sending and the whole answer.
+        total_deadline = time.monotonic() + read_timeout
         if sock is not None:
-            sock.settimeout(_remaining_timeout(total_deadline))
+            sock.settimeout(read_timeout)
 
         # Sending request marks boundary to post_send for POST calls
         phase = "post_send" if method.upper() == "POST" else "pre_exec"
@@ -849,11 +1526,23 @@ def _http_request(
         resp = conn.getresponse()
         resp_headers = {k.lower(): v for k, v in resp.getheaders()}
         media_type = resp_headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        if media_type == "text/event-stream" and 200 <= resp.status < 300 and expected_rpc_id is not None:
+        coding = resp_headers.get("content-encoding", "").strip().lower()
+        if (
+            media_type == "text/event-stream"
+            and 200 <= resp.status < 300
+            and expected_rpc_id is not None
+            and coding in ("", "identity")
+        ):
             data = _read_sse_until_match(resp, sock, total_deadline, expected_rpc_id)
             resp_headers["content-type"] = "application/json; charset=utf-8"
         else:
-            data = _read_body_with_deadline(resp, sock, total_deadline)
+            data = _read_body_with_deadline(resp, sock, total_deadline, max_body)
+        resp_headers["_wire_bytes"] = str(len(data))
+        if coding in ("gzip", "x-gzip"):
+            data = _gunzip_limited(data, max_body)
+        elif coding not in ("", "identity"):
+            raise http.client.HTTPException("unsupported_content_encoding")
+        resp_headers["_body_bytes"] = str(len(data))
         return resp.status, resp_headers, data
     except Exception as exc:
         setattr(exc, "dkmt_stage", phase)
@@ -936,11 +1625,12 @@ def _parse_executed_false(raw: bytes) -> tuple[bool, str]:
 
 
 def _build_tunnel_headers(tunnel: dict[str, str], expected_pc: str | None = None) -> dict[str, str]:
-    headers = {
-        "X-Tunnel-Authorization": f"tunnel {tunnel['token']}",
-        "X-Tunnel-Skip-AntiPhishing-Page": "true",
-        "Accept": "application/json, text/event-stream",
-    }
+    headers = {"Accept": "application/json, text/event-stream"}
+    if _APP.compression:
+        headers["Accept-Encoding"] = "gzip"
+    if not _is_direct(tunnel):
+        headers["X-Tunnel-Authorization"] = f"tunnel {tunnel['token']}"
+        headers["X-Tunnel-Skip-AntiPhishing-Page"] = "true"
     if tunnel.get("localSecret"):
         headers["X-DKMT-Secret"] = tunnel["localSecret"]
     if expected_pc and _is_header_safe_ascii(expected_pc):
@@ -988,7 +1678,7 @@ def _is_wrong_pc_response(
     rpc_obj: dict[str, Any] | None,
 ) -> tuple[bool, str]:
     actual_pc = _detect_actual_pc(resp_headers, rpc_obj)
-    if actual_pc and expected_pc and actual_pc.lower() != expected_pc.lower():
+    if actual_pc and expected_pc and not _names_match(actual_pc, expected_pc):
         return True, f"Wrong PC: expected {expected_pc}, actual {actual_pc}"
 
     if isinstance(rpc_obj, dict):
@@ -1010,7 +1700,7 @@ _DEVTUNNEL_TID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$", re.IGNORECASE
 
 
 def _extract_tunnel_id_for_refresh(tunnel: dict[str, str] | None) -> str:
-    if not tunnel:
+    if not tunnel or _is_direct(tunnel):
         return ""
     explicit = str(tunnel.get("tunnelId") or "").strip()
     if explicit and _DEVTUNNEL_TID_RE.match(explicit):
@@ -1039,11 +1729,29 @@ def _jwt_is_expiring(token: str, margin_sec: int = 120) -> bool:
 
 
 def _find_devtunnel_cli() -> str:
-    local_bin = Path.home() / ".local" / "bin" / ("devtunnel.exe" if os.name == "nt" else "devtunnel")
+    local_bin = _home() / ".local" / "bin" / ("devtunnel.exe" if os.name == "nt" else "devtunnel")
     if local_bin.is_file():
         return str(local_bin)
     found = shutil.which("devtunnel.exe" if os.name == "nt" else "devtunnel") or shutil.which("devtunnel")
     return found or ""
+
+
+def _acquire_lock(lock: Path, wait: float = 3.0) -> None:
+    """Create `<file>.lock` exclusively, as dkmt-router and dkmt-hostd do."""
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            return
+        except (FileExistsError, PermissionError):
+            try:
+                if time.time() - lock.stat().st_mtime > 15.0:
+                    lock.unlink(missing_ok=True)
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.02)
 
 
 def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: str) -> None:
@@ -1051,6 +1759,11 @@ def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: st
         return
     p = Path(source_file)
     if not p.is_file():
+        return
+    lock = p.with_name(p.name + ".lock")
+    try:
+        _acquire_lock(lock)
+    except OSError:
         return
     try:
         raw = json.loads(p.read_text(encoding="utf-8-sig"))
@@ -1069,27 +1782,24 @@ def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: st
         tmp_path = Path(tmp_name)
         try:
             tmp_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if os.name != "nt":
+                os.chmod(tmp_path, p.stat().st_mode & 0o777)
             os.replace(tmp_path, p)
         finally:
             if tmp_path.exists():
                 tmp_path.unlink(missing_ok=True)
     except Exception:
         pass
+    finally:
+        lock.unlink(missing_ok=True)
 
 
-def _try_auto_refresh_tunnel_token(
-    tunnel: dict[str, str] | None,
-    secrets: list[str] | None = None,
-) -> bool:
-    """Attempt to mint a fresh 24h connect token via local devtunnel CLI if logged into owner account."""
-    if not tunnel or os.environ.get("DKMT_DISABLE_TOKEN_AUTOREFRESH") == "1":
-        return False
+def _mint_connect_token(tunnel: dict[str, str]) -> str:
+    """Fresh 24h connect token from the local devtunnel CLI, if it is signed in to the owner account."""
     tid = _extract_tunnel_id_for_refresh(tunnel)
-    if not tid:
-        return False
-    exe = _find_devtunnel_cli()
+    exe = _find_devtunnel_cli() if tid else ""
     if not exe:
-        return False
+        return ""
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
     try:
         cp = subprocess.run(
@@ -1101,31 +1811,42 @@ def _try_auto_refresh_tunnel_token(
             timeout=8.0,
             creationflags=creationflags,
         )
-    except Exception:
-        return False
-    if cp.returncode != 0 or not cp.stdout:
-        return False
-    brace = cp.stdout.find("{")
-    new_tok = ""
-    if brace >= 0:
-        try:
-            obj, _ = json.JSONDecoder().raw_decode(cp.stdout[brace:])
-            if isinstance(obj, dict):
-                new_tok = str(obj.get("token") or obj.get("accessToken") or "").strip()
-        except Exception:
-            new_tok = ""
-    if not new_tok:
-        return False
-    try:
+        if cp.returncode != 0:
+            return ""
+        obj, _ = json.JSONDecoder().raw_decode(cp.stdout[cp.stdout.index("{") :])
+        new_tok = str(obj.get("token") or obj.get("accessToken") or "").strip()
         _assert_header_safe_ascii(new_tok, "refreshed tunnel token")
-    except IdentityConfigError:
+        return new_tok
+    except Exception:
+        return ""
+
+
+def _try_auto_refresh_tunnel_token(
+    tunnel: dict[str, str] | None,
+    secrets: list[str] | None = None,
+) -> bool:
+    """Replace a refused or expiring connect token: local devtunnel CLI first, then the cloud bundle."""
+    if not tunnel or _is_direct(tunnel) or os.environ.get("DKMT_DISABLE_TOKEN_AUTOREFRESH") == "1":
         return False
-    if new_tok == tunnel.get("token"):
-        return False
+    source_file = str(tunnel.get("_sourceFile") or "")
+    bundle = None
+    new_tok = _mint_connect_token(tunnel)
+    if not new_tok or new_tok == tunnel.get("token"):
+        bundle = _bundle_with_fresh_token(tunnel)
+        if bundle is None:
+            return False
+        new_tok = bundle.tunnels[tunnel["alias"].lower()]["token"]
+        if source_file and is_inside_git_repo(Path(source_file)):
+            source_file = ""
     tunnel["token"] = new_tok
     if secrets is not None and new_tok not in secrets:
         secrets.append(new_tok)
-    _persist_refreshed_token_to_file(str(tunnel.get("_sourceFile") or ""), tunnel.get("alias", ""), new_tok)
+    _persist_refreshed_token_to_file(source_file, tunnel.get("alias", ""), new_tok)
+    if bundle is not None and source_file and not is_inside_git_repo(_config_dir()):
+        try:
+            write_cloud_state(bundle)
+        except OSError:
+            pass
     return True
 
 
@@ -1136,7 +1857,7 @@ def _probe_single_device(
 ) -> dict[str, Any]:
     alias = device["alias"]
     name = device["name"]
-    if not tunnel or not tunnel.get("url") or not tunnel.get("token"):
+    if not _is_configured(tunnel):
         return {
             "alias": alias,
             "name": name,
@@ -1146,7 +1867,7 @@ def _probe_single_device(
             "preferred_transport": "desktop-commander-mcp",
         }
 
-    if _jwt_is_expiring(tunnel.get("token", "")):
+    if not _is_direct(tunnel) and _jwt_is_expiring(tunnel.get("token", "")):
         _try_auto_refresh_tunnel_token(tunnel)
 
     health_url = tunnel["url"] + "/health"
@@ -1159,6 +1880,7 @@ def _probe_single_device(
             headers=headers,
             connect_timeout=timeout,
             read_timeout=timeout,
+            alias=alias,
         )
         if status == 401 and "x-dkmt-actual-computer" not in resp_headers:
             if _try_auto_refresh_tunnel_token(tunnel):
@@ -1170,6 +1892,7 @@ def _probe_single_device(
                     headers=headers,
                     connect_timeout=timeout,
                     read_timeout=timeout,
+                    alias=alias,
                 )
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
         if 300 <= status < 400:
@@ -1196,7 +1919,7 @@ def _probe_single_device(
             or resp_headers.get("x-dkmt-actual-computer")
             or ""
         ).strip()
-        if actual_pc and actual_pc.lower() != name.lower():
+        if actual_pc and not _names_match(actual_pc, name):
             return {
                 "alias": alias,
                 "name": name,
@@ -1235,7 +1958,7 @@ def _probe_single_device(
             "dc_version": str(payload.get("dcVersion") or ""),
             "mcp_ready": True,
             "tools_count": int(payload.get("toolsCount") or 0),
-            "preferred_transport": "devtunnel",
+            "preferred_transport": _transport_label(tunnel),
         }
     except Exception:
         return {
@@ -1292,6 +2015,7 @@ def _call_mcp_http(
     arguments: dict[str, Any],
     connect_timeout: float,
     read_timeout: float,
+    alias: str | None = None,
 ) -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
     """Return (ok_transport, http_status, resp_headers, rpc_obj, error_reason, stage, elapsed_ms).
 
@@ -1321,6 +2045,7 @@ def _call_mcp_http(
             connect_timeout=connect_timeout,
             read_timeout=read_timeout,
             expected_rpc_id=1,
+            alias=alias,
         )
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
     except (socket.timeout, TimeoutError) as exc:
@@ -1331,7 +2056,7 @@ def _call_mcp_http(
         return False, 0, {}, None, "invalid_json_or_sse_response", stage, round((time.perf_counter() - t0) * 1000, 1)
     except (ConnectionError, OSError, http.client.HTTPException, ssl.SSLError, IdentityConfigError) as exc:
         stage = getattr(exc, "dkmt_stage", "pre_exec")
-        reason = str(exc) if isinstance(exc, (http.client.HTTPException, IdentityConfigError)) else f"connection_error: {type(exc).__name__}"
+        reason = str(exc) if isinstance(exc, (http.client.HTTPException, IdentityConfigError, ProxyUnreachable)) else f"connection_error: {type(exc).__name__}"
         return False, 0, {}, None, reason, stage, round((time.perf_counter() - t0) * 1000, 1)
 
     if 300 <= status < 400:
@@ -1393,6 +2118,7 @@ def _emit_outcome_unknown(
     reason: str,
     as_json: bool,
     secrets: list[str] | None = None,
+    transport: str = "devtunnel",
 ) -> int:
     safe_reason = _sanitize_reason(reason, secrets)
     msg = (
@@ -1407,7 +2133,7 @@ def _emit_outcome_unknown(
                     "ok": False,
                     "outcome_unknown": True,
                     "fallback_required": False,
-                    "transport": "devtunnel",
+                    "transport": transport,
                     "tool": tool_name,
                     "alias": device["alias"],
                     "pc": device["name"],
@@ -1462,7 +2188,7 @@ def run_call(
 
     # Reject conflicting _expectedComputer instead of silently overwriting
     caller_expected = str(raw_args.get("_expectedComputer") or "").strip()
-    if caller_expected and caller_expected.lower() != device["name"].lower():
+    if caller_expected and not _names_match(caller_expected, device["name"]):
         raise IdentityConfigError("Conflicting _expectedComputer and resolved target device")
 
     tunnel = tunnels.get(device["alias"].lower())
@@ -1474,14 +2200,16 @@ def run_call(
     if isinstance(raw_tm, (int, float)) and not isinstance(raw_tm, bool) and raw_tm > 0:
         effective_timeout = max(timeout, float(raw_tm) / 1000.0 + 15.0)
     fallback_reason = "devtunnel_unconfigured"
+    channel = _transport_label(tunnel)
 
-    # Step 1: Priority 1 — Microsoft devtunnel
+    # Step 1: Priority 1 — devtunnel or direct
     if force_transport != "fallback":
-        if tunnel and tunnel.get("url") and tunnel.get("token"):
-            if _jwt_is_expiring(tunnel.get("token", "")):
+        if _is_configured(tunnel):
+            if channel == "devtunnel" and _jwt_is_expiring(tunnel.get("token", "")):
                 _try_auto_refresh_tunnel_token(tunnel, secrets)
             mcp_url = tunnel["url"] + "/mcp"
-            _validate_proxy_for_url(mcp_url)
+            alias = device["alias"]
+            _validate_proxy_for_url(mcp_url, alias)
             call_args = dict(clean_args)
             call_args["_expectedComputer"] = device["name"]
             headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
@@ -1493,6 +2221,7 @@ def run_call(
                 arguments=call_args,
                 connect_timeout=connect_timeout,
                 read_timeout=effective_timeout,
+                alias=alias,
             )
             if not ok and http_status == 401 and "x-dkmt-actual-computer" not in resp_headers:
                 if _try_auto_refresh_tunnel_token(tunnel, secrets):
@@ -1504,6 +2233,7 @@ def run_call(
                         arguments=call_args,
                         connect_timeout=connect_timeout,
                         read_timeout=effective_timeout,
+                        alias=alias,
                     )
             if ok and rpc_obj is not None:
                 is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
@@ -1515,7 +2245,7 @@ def run_call(
                             json.dumps(
                                 {
                                     "ok": False,
-                                    "transport": "devtunnel",
+                                    "transport": channel,
                                     "pc": actual_pc or device["name"],
                                     "elapsed_ms": elapsed_ms,
                                     "error": safe_wrong,
@@ -1531,7 +2261,7 @@ def run_call(
                 if "result" in rpc_obj:
                     result = rpc_obj["result"]
                     detected_pc = _detect_actual_pc(resp_headers, rpc_obj)
-                    pc_verified = bool(detected_pc and detected_pc.lower() == device["name"].lower())
+                    pc_verified = _names_match(detected_pc, device["name"])
                     actual_pc = detected_pc or device["name"]
                     is_err = bool(isinstance(result, dict) and result.get("isError"))
                     if as_json:
@@ -1539,7 +2269,7 @@ def run_call(
                             json.dumps(
                                 {
                                     "ok": not is_err,
-                                    "transport": "devtunnel",
+                                    "transport": channel,
                                     "pc": actual_pc,
                                     "pc_verified": pc_verified,
                                     "alias": device["alias"],
@@ -1573,7 +2303,7 @@ def run_call(
                         err_msg_raw = err_obj.get("message", "downstream_inflight") if isinstance(err_obj, dict) else "downstream_inflight"
                         err_msg = _sanitize_reason(str(err_msg_raw), secrets)
                         if not _can_auto_fallback(tool_name, "post_send"):
-                            return _emit_outcome_unknown(tool_name, device, err_msg, as_json, secrets)
+                            return _emit_outcome_unknown(tool_name, device, err_msg, as_json, secrets, channel)
                         fallback_reason = f"downstream_unknown: {err_msg}"
                     else:
                         safe_err_obj = _sanitize_obj(err_obj, secrets)
@@ -1582,7 +2312,7 @@ def run_call(
                                 json.dumps(
                                     {
                                         "ok": False,
-                                        "transport": "devtunnel",
+                                        "transport": channel,
                                         "pc": _detect_actual_pc(resp_headers, rpc_obj) or device["name"],
                                         "elapsed_ms": elapsed_ms,
                                         "error": safe_err_obj,
@@ -1596,7 +2326,7 @@ def run_call(
                         return EXIT_TRANSPORT_ERROR
                 else:
                     if not _can_auto_fallback(tool_name, "post_send"):
-                        return _emit_outcome_unknown(tool_name, device, "invalid_rpc_payload", as_json, secrets)
+                        return _emit_outcome_unknown(tool_name, device, "invalid_rpc_payload", as_json, secrets, channel)
                     fallback_reason = "invalid_rpc_payload"
             else:
                 safe_reason = _sanitize_reason(err_reason, secrets)
@@ -1606,7 +2336,7 @@ def run_call(
                             json.dumps(
                                 {
                                     "ok": False,
-                                    "transport": "devtunnel",
+                                    "transport": channel,
                                     "pc": device["name"],
                                     "executed": False,
                                     "outcome_unknown": False,
@@ -1622,7 +2352,7 @@ def run_call(
                     return EXIT_TRANSPORT_ERROR
                 # MUST return EXIT_OUTCOME_UNKNOWN for side-effect tools on post_send even with --force-transport devtunnel
                 if not _can_auto_fallback(tool_name, stage):
-                    return _emit_outcome_unknown(tool_name, device, safe_reason, as_json, secrets)
+                    return _emit_outcome_unknown(tool_name, device, safe_reason, as_json, secrets, channel)
                 fallback_reason = safe_reason
         else:
             fallback_reason = "devtunnel_unconfigured"
@@ -1633,7 +2363,7 @@ def run_call(
                     json.dumps(
                         {
                             "ok": False,
-                            "transport": "devtunnel",
+                            "transport": channel,
                             "pc": device["name"],
                             "error": _sanitize_reason(fallback_reason, secrets),
                         },
@@ -1659,7 +2389,7 @@ def run_call(
             fb_headers["Authorization"] = f"Bearer {fb_token}"
         fb_args = dict(clean_args)
         fb_args["deviceId"] = device["deviceId"]
-        _validate_proxy_for_url(fb_url)
+        _validate_proxy_for_url(fb_url, device["alias"])
 
         ok, fb_status, resp_headers, rpc_obj, fb_err, fb_stage, elapsed_ms = _call_mcp_http(
             fb_url,
@@ -1668,6 +2398,7 @@ def run_call(
             arguments=fb_args,
             connect_timeout=connect_timeout,
             read_timeout=effective_timeout,
+            alias=device["alias"],
         )
         if ok and rpc_obj is not None:
             is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
@@ -1677,7 +2408,7 @@ def run_call(
             if "result" in rpc_obj:
                 result = rpc_obj["result"]
                 detected_pc = _detect_actual_pc(resp_headers, rpc_obj)
-                pc_verified = bool(detected_pc and detected_pc.lower() == device["name"].lower())
+                pc_verified = _names_match(detected_pc, device["name"])
                 is_err = bool(isinstance(result, dict) and result.get("isError"))
                 if as_json:
                     print(
@@ -1714,6 +2445,7 @@ def run_call(
                         f"fallback_rpc_error: {err_obj.get('message', '') if isinstance(err_obj, dict) else err_obj}",
                         as_json,
                         secrets,
+                        "desktop-commander-fallback",
                     )
                 fb_err = f"rpc_error: {err_obj.get('message', '') if isinstance(err_obj, dict) else err_obj}"
             else:
@@ -1724,6 +2456,7 @@ def run_call(
                         "fallback_invalid_rpc_payload",
                         as_json,
                         secrets,
+                        "desktop-commander-fallback",
                     )
                 fb_err = "fallback_invalid_rpc_payload"
         else:
@@ -1749,7 +2482,7 @@ def run_call(
                     print(f"Fallback request not executed (HTTP {fb_status}): {safe_fb_err}", file=sys.stderr)
                 return EXIT_TRANSPORT_ERROR
             if not _can_auto_fallback(tool_name, fb_stage):
-                return _emit_outcome_unknown(tool_name, device, f"fallback_failed: {fb_err}", as_json, secrets)
+                return _emit_outcome_unknown(tool_name, device, f"fallback_failed: {fb_err}", as_json, secrets, "desktop-commander-fallback")
         fallback_reason = _sanitize_reason(f"{fallback_reason}; fallback_failed: {fb_err}", secrets)
 
     return _emit_fallback_signal(
@@ -1817,6 +2550,11 @@ def _extract_allowed_dir_from_config(result: Any) -> str:
     return ""
 
 
+def _body_sizes(resp_headers: dict[str, str]) -> tuple[int, int]:
+    """(bytes on the wire, bytes after decoding) as recorded by `_http_request`."""
+    return int(resp_headers.get("_wire_bytes", 0)), int(resp_headers.get("_body_bytes", 0))
+
+
 def run_benchmark(
     target: str,
     iterations: int,
@@ -1830,14 +2568,15 @@ def run_benchmark(
 ) -> int:
     device = resolve_device(target, devices, tunnels, has_devices_source=has_devices_source)
     tunnel = tunnels.get(device["alias"].lower())
-    if not tunnel or not tunnel.get("url") or not tunnel.get("token"):
+    if not _is_configured(tunnel):
         print("devtunnel is not configured for target device", file=sys.stderr)
         return EXIT_TRANSPORT_ERROR
 
     secrets = _collect_secrets(devices, tunnels)
     health_url = tunnel["url"] + "/health"
     mcp_url = tunnel["url"] + "/mcp"
-    _validate_proxy_for_url(mcp_url)
+    alias = device["alias"]
+    _validate_proxy_for_url(mcp_url, alias)
     headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
 
     dir_path = sample_path or ""
@@ -1851,6 +2590,16 @@ def run_benchmark(
         "start_process": [],
     }
 
+    payload_stats = {"responses": 0, "gzip_responses": 0, "wire_bytes": 0, "uncompressed_bytes": 0}
+
+    def count_bytes(resp_headers: dict[str, str]) -> None:
+        wire, plain = _body_sizes(resp_headers)
+        if plain:
+            payload_stats["responses"] += 1
+            payload_stats["gzip_responses"] += int(resp_headers.get("content-encoding", "") == "gzip")
+            payload_stats["wire_bytes"] += wire
+            payload_stats["uncompressed_bytes"] += plain
+
     for _ in range(max(1, iterations)):
         try:
             t0 = time.perf_counter()
@@ -1860,6 +2609,7 @@ def run_benchmark(
                 headers=headers,
                 connect_timeout=connect_timeout,
                 read_timeout=timeout,
+                alias=alias,
             )
             elapsed_ms = (time.perf_counter() - t0) * 1000
             if status == 200:
@@ -1869,7 +2619,7 @@ def run_benchmark(
                     or resp_headers.get("x-dkmt-actual-computer")
                     or ""
                 ).strip()
-                if actual_pc and actual_pc.lower() != device["name"].lower():
+                if actual_pc and not _names_match(actual_pc, device["name"]):
                     print(
                         _sanitize_reason(f"Wrong PC: expected {device['name']}, actual {actual_pc}", secrets),
                         file=sys.stderr,
@@ -1882,8 +2632,9 @@ def run_benchmark(
 
         # Call get_config first so we can discover allowedDirectories on the target machine
         ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-            mcp_url, headers, "get_config", {"_expectedComputer": device["name"]}, connect_timeout, timeout
+            mcp_url, headers, "get_config", {"_expectedComputer": device["name"]}, connect_timeout, timeout, alias
         )
+        count_bytes(resp_headers)
         if ok and rpc_obj is not None:
             is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
             if is_wrong_pc:
@@ -1902,8 +2653,9 @@ def run_benchmark(
             ("start_process", {"command": "python --version", "timeout_ms": 10000, "_expectedComputer": device["name"]}),
         ]:
             ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-                mcp_url, headers, name, args, connect_timeout, timeout
+                mcp_url, headers, name, args, connect_timeout, timeout, alias
             )
+            count_bytes(resp_headers)
             if ok and rpc_obj is not None:
                 is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
                 if is_wrong_pc:
@@ -1923,7 +2675,9 @@ def run_benchmark(
                 {"path": file_path, "length": 10, "_expectedComputer": device["name"]},
                 connect_timeout,
                 timeout,
+                alias,
             )
+            count_bytes(resp_headers)
             if ok and rpc_obj is not None:
                 is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
                 if is_wrong_pc:
@@ -1937,42 +2691,70 @@ def run_benchmark(
         print("Benchmark failed: no successful samples collected", file=sys.stderr)
         return EXIT_TRANSPORT_ERROR
 
+    # `list_processes` is read-only and returns tens of kilobytes of text on any real machine.
+    ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
+        mcp_url, headers, "list_processes", {"_expectedComputer": device["name"]}, connect_timeout, timeout, alias
+    )
+    count_bytes(resp_headers)
+    wire, plain = _body_sizes(resp_headers)
+    probe_result = rpc_obj.get("result") if ok and rpc_obj else None
+    compression_probe = {
+        "tool": "list_processes",
+        "ok": isinstance(probe_result, dict) and not probe_result.get("isError"),
+        "encoding": resp_headers.get("content-encoding") or "identity",
+        "wire_bytes": wire,
+        "uncompressed_bytes": plain,
+        "compression_ratio": round(plain / wire, 2) if wire else None,
+        "elapsed_ms": ms,
+    }
+
     skipped_metrics = [k for k, v in metrics.items() if not v]
     summary = {
         "alias": device["alias"],
         "computer": device["name"],
-        "transport": "devtunnel",
+        "transport": _transport_label(tunnel),
         "tunnel_masked": _mask_url(tunnel["url"]),
         "iterations": max(1, iterations),
         "sample_dir": dir_path or ".",
         "metrics": {k: _summarize_samples(v) for k, v in metrics.items() if v},
         "skipped_metrics": skipped_metrics,
+        "payload": {
+            **payload_stats,
+            "compression_ratio": (
+                round(payload_stats["uncompressed_bytes"] / payload_stats["wire_bytes"], 2)
+                if payload_stats["wire_bytes"]
+                else None
+            ),
+        },
+        "compression_probe": compression_probe,
     }
 
     if as_json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
-        print(f"Benchmark {device['alias']} ({device['name']}) via devtunnel ({iterations}x)")
+        print(f"Benchmark {device['alias']} ({device['name']}) via {_transport_label(tunnel)} ({iterations}x)")
         for name, stats in summary["metrics"].items():
             print(
                 f"  {name}: min={stats['min_ms']}ms median={stats['median_ms']}ms "
                 f"mean={stats['mean_ms']}ms max={stats['max_ms']}ms"
             )
+        print(f"  compression: {plain} bytes -> {wire} bytes on the wire")
         if skipped_metrics:
             print(f"  skipped_metrics: {', '.join(skipped_metrics)}")
     return EXIT_OK
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="dieu-khien-may-tinh 4.1 unified router")
+    parser = argparse.ArgumentParser(description="dieu-khien-may-tinh 4.2 unified router")
     parser.add_argument("--devices-file", help="Path to devices.json")
     parser.add_argument("--tunnels-file", help="Path to dkmt-devtunnels.json")
+    parser.add_argument("--config-file", help="Path to config.json (proxy, compression)")
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_list = sub.add_parser("list_devices", help="Probe devtunnel status for configured devices")
     p_list.add_argument("--json", action="store_true")
-    p_list.add_argument("--timeout", type=float, default=2.5)
+    p_list.add_argument("--timeout", "--connect-timeout", type=float, default=2.5)
 
     p_call = sub.add_parser("call", help="Route a Desktop Commander tool call")
     p_call.add_argument("tool_name")
@@ -2016,11 +2798,14 @@ def main(argv: list[str] | None = None) -> int:
     global_fb_url = ""
     global_fb_token = ""
 
+    global _APP
     try:
+        _APP = load_app_config(args.config_file)
+        bootstrap_from_cloud(args.tunnels_file)
         devices, has_devices_source = load_devices(args.devices_file)
         tunnels, global_fb_url, global_fb_token = load_tunnels(args.tunnels_file, devices)
     except IdentityConfigError as exc:
-        print(f"Configuration error: {_sanitize_reason(str(exc))}", file=sys.stderr)
+        print(f"Configuration error: {_sanitize_reason(str(exc), _collect_secrets())}", file=sys.stderr)
         return EXIT_IDENTITY_ERROR
     except Exception:
         print("Configuration error: invalid configuration", file=sys.stderr)

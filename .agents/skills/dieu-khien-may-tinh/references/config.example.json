@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "proxy": {
+    "mode": "auto",
+    "url": "",
+    "noProxy": [],
+    "useSystemProxy": true,
+    "connectTimeoutMs": 800,
+    "cooldownSec": 45
+  },
+  "devices": {
+    "NAS": {
+      "proxy": {
+        "mode": "direct"
+      }
+    }
+  },
+  "compression": {
+    "mode": "auto",
+    "minBytes": 1024
+  },
+  "host": {
+    "allowedHosts": []
+  },
+  "defaults": {
+    "checkAliases": [
+      "ASUS",
+      "Desktop"
+    ]
+  },
+  "ui": {
+    "idleTimeoutSec": 300
+  },
+  "cloudBundle": {
+    "url": "",
+    "gdriveFileId": "",
+    "file": ""
+  }
+}

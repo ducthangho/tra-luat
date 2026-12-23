@@ -1,7 +1,7 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][ValidateSet('ASUS-LAPTOP','DESKTOP-T9R33P2')][string]$ExpectedComputer,[switch]$ShowId)
+param([Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9._-]{1,64}$')][string]$ExpectedComputer,[switch]$ShowId)
 $ErrorActionPreference='Stop';
-if($env:COMPUTERNAME -ne $ExpectedComputer){throw 'Wrong PC'};
+if($ExpectedComputer -notin @($env:COMPUTERNAME,[System.Net.Dns]::GetHostName())){throw 'Wrong PC'};
 $crd=Get-Service chromoting -ErrorAction SilentlyContinue;
 $ad=Get-Service AnyDesk -ErrorAction SilentlyContinue;
 $status='Unknown';

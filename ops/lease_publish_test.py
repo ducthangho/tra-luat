@@ -14525,7 +14525,7 @@ def t231_a1a_A4_mutant_to_case_matrix():
         chot(observed == expected, f"A4 {mutant}: expected {expected}, observed {observed}")
 @ca
 def t232_a1a_M14_mutant_to_case_matrix_and_tree_pin():
-    from types import SimpleNamespace; from unittest import mock; import yaml
+    import hashlib; from types import SimpleNamespace; from unittest import mock; import yaml
     mod = _nap_cong()
     canon, oid = "refs/remotes/origin/master", "a" * 40
     current = {}
@@ -14554,7 +14554,8 @@ def t232_a1a_M14_mutant_to_case_matrix_and_tree_pin():
         if path == "ops/leases" and not de_quy:
             return [("120000" if current.get("bad_namespace") else "040000", "blob" if current.get("bad_namespace") else "tree", oid, path)]
         if path == "ops/leases":
-            return [("100644", "blob", oid, "ops/leases/" + name) for name, _ in current["entries"]]
+            # wp1846: OID theo NỘI DUNG như Git thật; một OID chung cho mọi blob làm cache theo blob_oid trả nhầm lease.
+            return [("100644", "blob", hashlib.sha1(repr(d).encode()).hexdigest(), "ops/leases/" + name) for name, d in current["entries"]]
         return []
     def blob(_root, ref, path):
         chot(ref == oid, f"M14 mixed a moving ref with pinned tree: {ref}")
@@ -19391,6 +19392,37 @@ def _git_tra_loi_roi(s: Path, sau: str) -> Path:
     return p
 
 
+def _peek_fionread(fd: int, chon):
+    """`PeekNamedPipe` giả trên POSIX: số byte đang có, 0 khi rỗng, ``None`` chỉ khi EOF. FIONREAD và `chon` là HAI lời gọi:
+    byte đến giữa chúng cũng làm fd "đọc được", nên phải hỏi lại FIONREAD; vẫn 0 mới là EOF (ta là đầu đọc duy nhất)."""
+    import array
+    import fcntl
+    import termios
+
+    def dem():
+        so = array.array("i", [0]); fcntl.ioctl(fd, termios.FIONREAD, so)
+        return so[0]
+
+    return dem() or ((dem() or None) if chon([fd], [], [], 0)[0] else 0)
+
+
+def _kiem_peek_fionread():
+    """Dựng TẤT ĐỊNH khe đua đã làm t309 đỏ trên CI (`framing ngắn (344064/524289)`): byte đến đúng giữa FIONREAD và select."""
+    import select
+    doc, ghi = os.pipe()
+    try:
+        chot(_peek_fionread(doc, select.select) == 0, "peek-gia: pipe rỗng, đầu ghi còn mở phải là 0")
+        def chon_dua(*a): os.write(ghi, b"abc"); return select.select(*a)
+        thay = _peek_fionread(doc, chon_dua)
+        chot(thay == 3, f"peek-gia: 3 byte đến giữa FIONREAD và select phải là 3, không phải EOF: {thay}")
+        os.close(ghi); ghi = None
+        chot(_peek_fionread(doc, select.select) == 3 and os.read(doc, 3) == b"abc", "peek-gia: đầu ghi đóng nhưng còn byte thì chưa phải EOF")
+        chot(_peek_fionread(doc, select.select) is None, "peek-gia: đầu ghi đóng và hết byte phải là EOF")
+    finally:
+        os.close(doc)
+        if ghi is not None: os.close(ghi)
+
+
 def _kiem_wp1846_batch(mod, duong_windows: bool = False):
     """Vòng đời `cat-file --batch` dài hạn. `duong_windows=True` (chỉ trên POSIX) ép nhánh hỏi-trước-đọc-sau của Windows,
     với `PeekNamedPipe` thay bằng FIONREAD, và cấm hẳn `os.set_blocking`/`select.select` trên nhánh ấy."""
@@ -19408,12 +19440,7 @@ def _kiem_wp1846_batch(mod, duong_windows: bool = False):
     def da_dong(p):
         return p.poll() is not None and all(x.closed for x in (p.stdin, p.stdout, p.stderr)) and (not co_posix or _nhom_posix_da_chet(p.pid))
 
-    def peek_gia(fd):
-        import array
-        import fcntl
-        import termios
-        so = array.array("i", [0]); fcntl.ioctl(fd, termios.FIONREAD, so)
-        return so[0] or (None if chon_that([fd], [], [], 0)[0] else 0)
+    def peek_gia(fd): return _peek_fionread(fd, chon_that)
 
     def cam(*_a, **_k): raise TinHieuChotCa("windows-api: nhánh Windows gọi `set_blocking`/`select` lên pipe")
 
@@ -19487,6 +19514,7 @@ def t308_wp1846_h2_cat_file_batch_dai_han_deadline_va_thu_hoi():
                   "                try: p.stdin.write((oid + \"\\n\").encode(\"ascii\")); p.stdin.flush()\n                except BrokenPipeError: raise Chan(RC_KHONG_XAC_DINH, \"\")\n", "broken-pipe")]
     _dot_bien_wp1846("h2", _kiem_wp1846_batch, muts)
     if hasattr(os, "killpg"):
+        _kiem_peek_fionread()
         _dot_bien_wp1846("h2_windows", lambda mod: _kiem_wp1846_batch(mod, duong_windows=True), [
             ("windows-dung-select", "                if _PIPE_POSIX: select.select(", "                if True: select.select(", "windows-api"),
             ("windows-dat-khong-chan", "        if _PIPE_POSIX:\n            os.set_blocking(", "        if True:\n            os.set_blocking(", "windows-api")])

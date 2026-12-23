@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 6,
+  "doi_tuong": "c763ed4b979d128a4fd7d823ad75ca185dafa2c1",
+  "luc": "2026-12-23T15:00:16Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-6-claude/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "han-ca-test-khong-tru-buoc-kiem-truoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bam-env-nem-voi-surrogate",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "//bin/agy, //bin/claude, //opt/codex, //bin/bash nay cho đúng tên; nhưng trên Windows agy.exe\\. bị chặn ở bbe94e33 lại qua chốt ở HEAD và launcher run chạy thật rc 0, run.json ghi local_process; claude.exe\\. bị suy là khong trong khi nền nhận đúng"
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "han-ca-test-khong-tru-buoc-kiem-truoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "t06 và t08 đạt 6/6 khi agy --version chậm 1 s, 6/6 khi 8 rồi 40 tiến trình chiếm 8 lõi; wrapper ghi pid tối đa 0,22 s trên hạn 2,5 s; trọn bộ 2/2 lượt xanh; đột biến của bước kiểm trước cho kết quả như bản trước vá"
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "bam-env-nem-voi-surrogate",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "agy_route.py exec với 4 giá trị có surrogate đều rc 2 ở HEAD, bbe94e33 ném UnicodeEncodeError ở 3/4; doctor giả rc 0; thu-agy-api giả rc 0; hai đột biến bỏ surrogatepass đều bị giết"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "ecd0429c6a30f30a5aad26f2675e009e91d029cf",
+  "luc": "2026-12-23T12:48:00Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-4-claude/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "muc": "P1"
+    },
+    {
+      "id": "F3",
+      "class_slug": "selftest-r1000-hop-dong-gemini-cu",
+      "muc": "P1"
+    },
+    {
+      "id": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "muc": "P1"
+    },
+    {
+      "id": "F5",
+      "class_slug": "chot-run-mo-khi-gap-dang-la",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "env-sub-chua-loc-du-khoa",
+      "muc": "P2"
+    },
+    {
+      "id": "F7",
+      "class_slug": "thu-agy-api-bo-kiem-nguon-va-san",
+      "muc": "P2"
+    },
+    {
+      "id": "F8",
+      "class_slug": "kiem-nguon-b6-bo-sot-dang",
+      "muc": "P3"
+    },
+    {
+      "id": "F9",
+      "class_slug": "co-cam-bi-nuot-lam-gia-tri",
+      "muc": "P3"
+    },
+    {
+      "id": "F10",
+      "class_slug": "thu-tu-cu-chua-api-bi-che",
+      "muc": "P3"
+    },
+    {
+      "id": "F11",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "finding_ids": [
+        "F1",
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "selftest-r1000-hop-dong-gemini-cu",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "chot-run-mo-khi-gap-dang-la",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "env-sub-chua-loc-du-khoa",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thu-agy-api-bo-kiem-nguon-va-san",
+      "finding_ids": [
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-nguon-b6-bo-sot-dang",
+      "finding_ids": [
+        "F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "co-cam-bi-nuot-lam-gia-tri",
+      "finding_ids": [
+        "F9"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-tu-cu-chua-api-bi-che",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

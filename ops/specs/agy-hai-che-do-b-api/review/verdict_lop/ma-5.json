@@ -1,0 +1,179 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "agy-hai-che-do-b-api",
+  "loai": "ma",
+  "luot": 5,
+  "doi_tuong": "bbe94e33e1ff9ed998d590692b68af030b94eff4",
+  "luc": "2026-12-23T14:17:53Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/agy-hai-che-do-b-api-ma-review-5-claude/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "F12",
+      "class_slug": "han-ca-test-khong-tru-buoc-kiem-truoc",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "bam-env-nem-voi-surrogate",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "selftest-r1000-hop-dong-gemini-cu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chot-run-mo-khi-gap-dang-la",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "env-sub-chua-loc-du-khoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thu-agy-api-bo-kiem-nguon-va-san",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-nguon-b6-bo-sot-dang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "co-cam-bi-nuot-lam-gia-tri",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thu-tu-cu-chua-api-bi-che",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "han-ca-test-khong-tru-buoc-kiem-truoc",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bam-env-nem-voi-surrogate",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "release-verify --strict ok=true, 188/188, extra_files và missing rỗng, package_hash khớp"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "kiem-ke-goi-lech-cay-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r291 và r357 PASS với số 188; golden-test 20 ca 0 đỏ và determinism-audit --strict rc 0 trên bản sao khớp blob HEAD"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "selftest-r1000-hop-dong-gemini-cu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "15/15 ca r1000 PASS trên bản sao HEAD; fragment wp1808_agent_creds_b2_b5 đạt 3/3 lượt"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "ten-lenh-tach-theo-nen-chay",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đường dẫn Windows nay tách đúng trên mọi nền, nhưng PureWindowsPath('//bin/agy').name là chuỗi rỗng nên chốt cho qua; //bin/claude, //opt/codex, //bin/bash cũng mất tên, trong khi nền nhận đúng"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "chot-run-mo-khi-gap-dang-la",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mọi dạng lệnh bọc, trình thông dịch và cờ Python lạ, --g=1, -m scripts.tl đều chặn rc 2; bộ run 8/8 ca, 31/31 đột biến"
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "env-sub-chua-loc-du-khoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "13 tên biến mồi không lọt vào --version, models, /usage; ba bản luật lọc cho cùng kết quả trên lưới tổ hợp tên"
+    },
+    {
+      "finding_id_truoc": "F7",
+      "class_slug": "thu-agy-api-bo-kiem-nguon-va-san",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dưới sàn, .env nhà, apiKey trong settings đều rc 2 và 0 wrapper; t09 phủ vắng biến nhà, binary đổi, thiếu router; bản vá sinh F12 thuộc lớp khác"
+    },
+    {
+      "finding_id_truoc": "F8",
+      "class_slug": "kiem-nguon-b6-bo-sot-dang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dạng KEY: v, export TAB, BOM, UTF-16, CR đơn và cwd/.gemini/.env đều bị chặn; dòng chú thích không bị chặn nhầm"
+    },
+    {
+      "finding_id_truoc": "F9",
+      "class_slug": "co-cam-bi-nuot-lam-gia-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mọi giá trị bắt đầu bằng gạch bị chặn, kể cả dạng dấu bằng; đối số hợp lệ cho qua"
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "thu-tu-cu-chua-api-bi-che",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mọi tổ hợp cờ, tệp, biến còn api hoặc biến rỗng ra rc 2 và nêu đúng nguồn"
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đoạn A0.4e của RUNBOOK và mục agy của GOI_AGENT_DA_NEN khớp mã về sàn 1.5.16, thứ tự hiệu lực và bộ lọc khoá; doc-claims-check --strict rc 0"
+    }
+  ]
+}

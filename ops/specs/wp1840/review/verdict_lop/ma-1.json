@@ -1,0 +1,15 @@
+{
+  "packet_id": "wp1840",
+  "review_type": "ma",
+  "round": 1,
+  "reviewed_sha": "435a6170136c02a61e5c8f9aaf7799c6a172b47d",
+  "reviewed_tree": "fd0aef171d451f450d3c65a52d364c8637e8602c",
+  "spec_hash": "2ca5f0382155ec99b3ddfe0dd35a68b2f68c681727d9f731185b10cbbcb59b7a",
+  "assurance": "cross_approved",
+  "verdict": "approve",
+  "provider": "google_antigravity",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "model": "gemini-4-neon-xhigh",
+  "findings": []
+}

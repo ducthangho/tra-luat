@@ -5303,8 +5303,8 @@ def t115_tag_khong_nam_trong_pham_vi_quet_lease_va_dot_bien():
     import importlib
     _kiem_tag_khong_nam_trong_pham_vi_quet_lease()
     nguon, ban_goc = SCRIPT.read_text(encoding="utf-8"), SCRIPT
-    cu = '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")'
-    moi = '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags")'
+    cu = '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")'
+    moi = '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes", "refs/tags")'
     bang(nguon.count(cu) == 1, "neo mutant mở phạm vi tag không duy nhất")
     with San() as s:  # mutant riêng một thư mục để không tái dùng nhầm bytecode
         p = s / "mut_mo_pham_vi_quet_tag.py"
@@ -5365,8 +5365,8 @@ def t116_ref_chinh_xac_hinh_dang_va_bon_dot_bien_bat_buoc():
         ("go-check-ref-format", 'hinh_dang = GOI_GIT("check-ref-format", ref, cwd=goc)',
          'hinh_dang = subprocess.CompletedProcess([], 0, "", "")', {"tagpeel", "refnamesai"}),
         ("mo-pham-vi-tag",
-         '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")',
-         '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags")',
+         '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")',
+         '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes", "refs/tags")',
          {"tag-khong-quet"}),
         ("chan-tag-that", "if p.returncode == 0:\n        return True",
          'if p.returncode == 0 and not ref.startswith("refs/tags/"):\n        return True', {"tagup"}),
@@ -7704,6 +7704,9 @@ def t151_review_codex_to_tien_non_tree_metadata_rac_va_khoa_lan_kieu():
         rc, o, e = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", cay)
         chot(rc == 12 and "không phải thư mục" in e and "Traceback" not in e,
              f"consumer: ops là blob phải 12, không suy sổ vắng: {rc} {e[-160:]!r}")
+        rc_so, msg_so = _ma_chan(mod, mod._quet_so_thu_hoi_moi_ref, Path(cay), ["refs/remotes/origin/ops-blob"])
+        chot(rc_so == 12 and "không phải thư mục" in str(msg_so),
+             f"consumer trực tiếp _quet_so_thu_hoi_moi_ref ops=blob phải 12: {rc_so} {msg_so!r}")
     # C2 — consumer: marker rác + policy `{}` ⇒ 12; positive control: marker đúng schema + `{}` ⇒ 0
     RET = "ops/thu-hoi/_ngoai-le-closure.retired.yaml"
     POL = ".github/coordination/change-impact.v1.json"
@@ -18978,6 +18981,140 @@ def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
                  f"đột biến {ten}[{i}] phải bị bác bởi ĐÚNG {ky_vong}, thấy ok={ok_m} ly_do={ly_m}")
         killed += 1
     bang(killed == 19, f"tổng đột biến bị giết phải bằng 19/19, thấy {killed}")
+
+
+@ca
+def t302_wp1840_c_parity_production_moi_vs_baseline_cu():
+    """Pha C (#1840): `ai-dang-giu` qua `_PhienQuetKho` khớp đủ `(rc, stdout, stderr)` với đường cũ
+    trên 4 tình huống × 2 chế độ cờ, cả refname sai dạng (`.hidden`, `bad.` ⇒ 12) và `refs/remotes/origin/HEAD`."""
+    mod = _nap_cong()
+    def _so(cay, *args):
+        moi = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay), *args)
+        goc_cu = mod._GOI_GIT_GOC
+        mod._GOI_GIT_GOC = None
+        try:
+            cu = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay), *args)
+        finally:
+            mod._GOI_GIT_GOC = goc_cu
+        bang(moi == cu, f"lệch parity Pha C {args}: mới={moi!r} vs cũ={cu!r}")
+        return moi
+    with San() as s:
+        kho = _fx_kho_tinh_huong(s)
+        for cay in kho.values():
+            for co in ((), ("--du-bao",)):
+                _so(cay, *co)
+        for ten_sai in (".hidden", "bad."):
+            rc_s, _o, _e = _so(kho["sach"], "--du-bao", "--nhanh-mac-dinh", ten_sai)
+            bang(rc_s == mod.RC_KHONG_XAC_DINH, f"refname sai dạng {ten_sai} phải rc=12, thấy {rc_s}")
+        _g_a0(kho["sach"], "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master")
+        _so(kho["sach"], "--du-bao", "--nhanh-mac-dinh", "HEAD")
+
+
+@ca
+def t303_wp1840_c_benchmark_smoke_tren_production_reader():
+    """Pha C (#1840): chạy `benchmark.py --mode smoke --candidate-callable ops.lease_publish:_wp1160_benchmark_adapter`
+    thật — bắt buộc `rc=0`, `candidate_kind=='production_reader'`, `oracle.ok==True`, `Dw==0`, `G_cand(W2)==G_cand(W1)<G_base(W2)`."""
+    import json
+    bench = SCRIPT.parent / "acceptance" / "wp1160-perf" / "benchmark.py"
+    env = dict(os.environ, PYTHONPATH=str(SCRIPT.parent.parent))
+    p = subprocess.run(
+        [sys.executable, str(bench), "--mode", "smoke", "--seed", "1160", "--repeats", "1",
+         "--candidate-callable", "ops.lease_publish:_wp1160_benchmark_adapter"],
+        capture_output=True, text=True, encoding="utf-8", env=env,
+    )
+    bang(p.returncode == 0, f"benchmark production_reader thất bại rc={p.returncode}: {p.stderr[:300]}")
+    rep = json.loads(p.stdout)
+    bang(rep["meta"]["candidate_kind"] == "production_reader", f"sai candidate_kind: {rep['meta']}")
+    bang(rep["oracle"]["ok"] is True and rep["oracle"]["ly_do"] == [], f"oracle đỏ: {rep['oracle']}")
+    w1c, w2c = rep["workloads"]["W1"]["candidate"], rep["workloads"]["W2"]["candidate"]
+    w2b = rep["workloads"]["W2"]["baseline"]
+    bang(w1c["Dw"] == 0 and w2c["Dw"] == 0 and w1c["Gw"] == w2c["Gw"] < w2b["real_spawn_count"],
+         f"không đạt bất biến/giảm spawn: W1={w1c['Gw']} W2={w2c['Gw']} base={w2b['real_spawn_count']}")
+
+
+@ca
+def t304_wp1840_c_fail_closed_khong_roi_ve_duong_cu():
+    """Pha C (#1840): khi `KhoObject` (lúc khởi tạo hoặc `doc` giữa lượt) ném `Chan(12)`, `ai-dang-giu` phải
+    fail-closed rc=12 trên `stderr`, không in `NGƯỜI_GIỮ` và không rơi ngầm về đường `ls-tree`/`cat-file` cũ."""
+    from unittest import mock
+    mod = _nap_cong()
+    with San() as s:
+        kho = _fx_kho_tinh_huong(s)
+        def hong_ctor(*_a, **_kw):
+            raise mod.Chan(mod.RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: KhoObject bị chặn mô phỏng")
+        with mock.patch.object(mod, "KhoObject", side_effect=hong_ctor):
+            rc, out, err = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), "--du-bao")
+        bang(rc == mod.RC_KHONG_XAC_DINH and "KhoObject bị chặn mô phỏng" in err and "NGƯỜI_GIỮ" not in out,
+             f"ctor fail-closed sai: rc={rc} out={out!r} err={err!r}")
+        def hong_doc(self, _oid, _loai):
+            raise mod.Chan(mod.RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: KhoObject.doc lỗi giữa lượt")
+        with mock.patch.object(mod.KhoObject, "doc", hong_doc):
+            rc2, out2, err2 = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), "--du-bao")
+        bang(rc2 == mod.RC_KHONG_XAC_DINH and "KhoObject.doc lỗi giữa lượt" in err2 and "NGƯỜI_GIỮ" not in out2,
+             f"mid-run doc fail-closed sai: rc={rc2} out={out2!r} err={err2!r}")
+
+
+def _kiem_wp1840_kho_nong(mod):
+    """Clone `--depth=1` THẬT của kho có lease còn hạn. Ba chốt, mỗi chốt một tiền tố riêng để đột biến chỉ đúng chỗ."""
+    with San() as s:
+        cay, g = _kho_thu(s)
+        _a1a_commit_leases(cay, g, "lease", {"L.yaml": _a1a_lease("L")})
+        g(cay, "push", "-q", "origin", "master")
+        nong = s / "nong"
+        subprocess.run(["git", "-c", "protocol.file.allow=always", "clone", "-q", "--depth=1",
+                        f"file://{s / 'origin.git'}", str(nong)], check=True, capture_output=True)
+        dau = _g_a0(nong, "rev-parse", "HEAD")
+        chot(_g_a0(nong, "rev-parse", "--is-shallow-repository") == "true", "fixture: clone phải là kho nông thật")
+        moi = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(nong))
+        goc_cu, mod._GOI_GIT_GOC = mod._GOI_GIT_GOC, None      # đường cũ (ls-tree/cat-file) làm oracle, như t302
+        try:
+            cu = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(nong))
+        finally:
+            mod._GOI_GIT_GOC = goc_cu
+        chot(cu[0] == mod.RC_DANG_GIU and "NGƯỜI_GIỮ 1: L" in cu[1], f"fixture: đường cũ phải ra 11 + L: {cu!r}")
+        chot(moi == cu, f"nong-parity: `ai-dang-giu` trên kho nông lệch đường cũ: mới={moi!r} cũ={cu!r}")
+        rc, td = _ma_chan(mod, lambda: mod.KhoObject(nong))
+        if rc == 0:
+            td.dong()
+        chot(rc == 12 and "shallow" in td, f"nong-mac-dinh: `KhoObject` KHÔNG khai `cho_phep_nong` vẫn phải 12: {rc} {td}")
+        kho = mod.KhoObject(nong, cho_phep_nong=True)
+        try:
+            _cay, cha = kho.commit(dau)                         # bytes thô vẫn khai cha: graft không che được
+            rc, td = _ma_chan(mod, kho.doc, cha[0], "commit") if len(cha) == 1 else (0, f"cha={cha}")
+            chot(rc == 12 and "missing" in td, f"nong-thieu-object: cha ngoài biên nông phải 12 'missing': {rc} {td}")
+        finally:
+            kho.dong()
+
+
+@ca
+def t305_wp1840_c_kho_nong_ai_dang_giu_khop_duong_cu_va_mac_dinh_van_12():
+    """wp1840 (`r812_nong_la_false` đỏ trên PR #1842): `_PhienQuetKho` mở `KhoObject(cho_phep_nong=True)` nên
+    `ai-dang-giu` trên kho nông ra đúng verdict của đường cũ; `KhoObject` mặc định vẫn 12 và object thiếu vẫn 12.
+    Hai đột biến tại chỗ, mỗi cái phải đỏ ở ĐÚNG chốt của nó (tiền tố thông điệp), không nhận lỗi vô can."""
+    import importlib
+    import importlib.util
+    _kiem_wp1840_kho_nong(_nap_cong())
+    nguon = SCRIPT.read_text(encoding="utf-8")
+    muts = (("phien-bo-cho-phep-nong", "KhoObject(self.goc, cho_phep_nong=True)", "KhoObject(self.goc)", "nong-parity"),
+            ("mac-dinh-thanh-cho-phep", "            if not cho_phep_nong:\n", "            if False:\n", "nong-mac-dinh"))
+    with San() as s:
+        sys.dont_write_bytecode = True
+        for i, (ten, cu, moi, dau) in enumerate(muts):
+            chot(nguon.count(cu) == 1, f"neo mutant {ten} không duy nhất ({nguon.count(cu)})")
+            p = s / f"lease_publish_wp1840_nong_{i}.py"
+            p.write_text(nguon.replace(cu, moi), encoding="utf-8")
+            importlib.invalidate_caches()
+            spec = importlib.util.spec_from_file_location(f"lp_wp1840_nong_{i}", p)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            try:
+                _kiem_wp1840_kho_nong(mod)
+                thuc = "SỐNG"
+            except TinHieuChotCa as ex:
+                thuc = "GIẾT" if str(ex).startswith(dau) else f"GIẾT SAI CHỖ: {str(ex)[:160]}"
+            except Exception as ex:  # noqa: BLE001 — lỗi vô can không được tính là giết
+                thuc = f"TÍN DỤNG GIẢ: {type(ex).__name__}: {str(ex)[:160]}"
+            print(f"đột biến wp1840 kho nông {ten}: {thuc}")
+            chot(thuc == "GIẾT", f"mutant {ten} phải chết ở chốt `{dau}`, thực tế: {thuc}")
 
 
 def main(chon=None, nen=None, so=None) -> int:

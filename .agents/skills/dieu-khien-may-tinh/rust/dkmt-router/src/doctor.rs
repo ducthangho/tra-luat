@@ -168,6 +168,7 @@ fn report_json(
         "ok": code == EXIT_OK,
         "exit_code": code,
         "version": VERSION,
+        "build": BUILD_ID,
         "engine": "rust-dkmt-router",
         "computer": local_hostname(),
         "checks": checks.0,

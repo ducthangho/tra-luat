@@ -14,9 +14,9 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 /// Limit for the whole download, redirects included.
-const TOTAL_TIMEOUT: Duration = Duration::from_secs(15);
+const TOTAL_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REDIRECTS: usize = 3;
 /// A bundle fetched less than this long ago is reused instead of being downloaded again.
 const REUSE_FOR: Duration = Duration::from_secs(15);
@@ -53,7 +53,13 @@ fn master_key(env: &EnvCtx) -> Option<&str> {
     if env.is_on("DKMT_DISABLE_CLOUD_CREDS") {
         return None;
     }
-    ["DKMT_MASTER_KEY", "TL_MASTER_KEY"].iter().find_map(|k| env.get(k)).map(|k| k.trim())
+    if let Some(k) = env.get("DKMT_MASTER_KEY") {
+        return Some(k.trim());
+    }
+    if env.is_on("DKMT_ALLOW_TL_MASTER_KEY") {
+        return env.get("TL_MASTER_KEY").map(|k| k.trim());
+    }
+    None
 }
 
 /// HTTPS, or plain HTTP on loopback. Error texts never contain the URL.

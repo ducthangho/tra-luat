@@ -13,6 +13,14 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const VERSION: &str = "4.2.0";
+pub const BUILD_ID: &str = match option_env!("DKMT_BUILD_ID") {
+    Some(s) => s,
+    None => "source",
+};
+
+pub fn version_with_build() -> String {
+    format!("{} ({})", VERSION, BUILD_ID)
+}
 
 #[derive(Debug, Clone)]
 pub struct IdentityError(pub String);

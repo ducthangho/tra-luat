@@ -15,7 +15,7 @@ use std::time::Duration;
 
 const PROTOCOL_VERSION: &str = "2025-06-18";
 const DEFAULT_TIMEOUT_SEC: f64 = 65.0;
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 /// Tool calls running at once; more wait in a queue while `ping` stays responsive.
 const WORKERS: usize = 8;
 

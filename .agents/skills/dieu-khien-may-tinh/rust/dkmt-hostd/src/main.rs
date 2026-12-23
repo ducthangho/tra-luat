@@ -19,7 +19,7 @@ mod sha256;
 mod supervisor;
 
 use appconfig::{normalize_allowed_host, parse_transport_mode, AppConfig};
-use basics::{EnvCtx, VERSION};
+use basics::{version_with_build, EnvCtx};
 use bridge::{find_desktop_commander_entry, DesktopCommanderBridge};
 use http_server::{run_bridge_http_server, BridgeServerConfig};
 use std::env;
@@ -119,11 +119,11 @@ fn main() {
     let first = args.first().map(|s| s.as_str()).unwrap_or("bridge");
     match first {
         "--help" | "-h" | "help" => {
-            println!("dkmt-hostd {}\n{}", VERSION, USAGE);
+            println!("dkmt-hostd {}\n{}", version_with_build(), USAGE);
             return;
         }
         "--version" | "-V" => {
-            println!("dkmt-hostd {}", VERSION);
+            println!("dkmt-hostd {}", version_with_build());
             return;
         }
         "ui" => delegate_ui(&args[1..]),

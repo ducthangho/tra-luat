@@ -6,9 +6,9 @@
   pull    download, decrypt and write those files on another machine
   status  show what is configured on this machine
 
-The key comes from DKMT_MASTER_KEY, else TL_MASTER_KEY. The Drive file is readable by everyone who has
-its link, so the key is the only protection: use a long random one. Output never contains the key,
-tokens, secrets, UUIDs or tunnel addresses.
+The key comes from DKMT_MASTER_KEY (separate from TL_MASTER_KEY unless DKMT_ALLOW_TL_MASTER_KEY=1 is set).
+The Drive file is readable by link, so keep both the fileId out of public Git repos and DKMT_MASTER_KEY
+random and private. Output never contains the key, tokens, secrets, UUIDs or tunnel addresses.
 
 Exit codes: 0 done, 2 configuration or refused, 10 network or upload failure.
 Standard library only (Python 3.10+). Format, validation and proxy handling are shared with dc-router.py.
@@ -234,7 +234,7 @@ def upload(args: argparse.Namespace, file_id: str, blob: bytes) -> str:
 def cmd_push(args: argparse.Namespace) -> dict[str, Any]:
     key = dc.master_key()
     if len(key) < MIN_KEY_LENGTH:
-        raise ConfigError(f"DKMT_MASTER_KEY or TL_MASTER_KEY with at least {MIN_KEY_LENGTH} characters is required")
+        raise ConfigError(f"DKMT_MASTER_KEY with at least {MIN_KEY_LENGTH} characters is required")
     # A plain --out-enc run stays offline unless Drive was asked for.
     offline = args.out_enc and not (args.file_id or args.init)
     file_id = "" if offline else configured_file_id(args.file_id)
@@ -275,7 +275,7 @@ def cmd_pull(args: argparse.Namespace) -> dict[str, Any]:
         raise ConfigError("Refusing to write decrypted credentials inside a Git repository")
     key = dc.master_key()
     if not key:
-        raise ConfigError("DKMT_MASTER_KEY or TL_MASTER_KEY is required")
+        raise ConfigError("DKMT_MASTER_KEY is required")
     if args.enc_file:
         source: str | Path = Path(args.enc_file).expanduser()
     elif args.url:

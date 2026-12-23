@@ -26,7 +26,7 @@ mod router;
 mod sha256;
 mod ui;
 
-use basics::{EnvCtx, VERSION};
+use basics::{version_with_build, EnvCtx};
 use config::{ConfigFiles, EXIT_IDENTITY_ERROR, EXIT_OK, EXIT_TRANSPORT_ERROR};
 use daemon::{can_use_daemon, try_execute_via_daemon, IpcOutcome, IpcRequest};
 use http_pool::HttpPool;
@@ -171,11 +171,11 @@ fn load_tool_args(inline: Option<&str>, file: Option<&str>) -> Result<Value, Str
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() || matches!(args[0].as_str(), "--help" | "-h" | "help") {
-        println!("dkmt-router {}\n{}", VERSION, USAGE);
+        println!("dkmt-router {}\n{}", version_with_build(), USAGE);
         return;
     }
     if matches!(args[0].as_str(), "--version" | "-V") {
-        println!("dkmt-router {}", VERSION);
+        println!("dkmt-router {}", version_with_build());
         return;
     }
     let mut o = parse_opts(&args);
@@ -271,7 +271,7 @@ fn run_call(env_ctx: &EnvCtx, o: &Opts, use_daemon: bool) -> ! {
         target: o.device.as_deref(),
         force_transport: &o.force_transport,
         timeout_sec: o.timeout.unwrap_or(65.0),
-        connect_timeout_sec: o.connect_timeout.unwrap_or(5.0),
+        connect_timeout_sec: o.connect_timeout.unwrap_or(4.0),
         as_json: o.json,
         emit_mcp_fallback: o.emit_mcp_fallback,
     };
@@ -310,7 +310,7 @@ fn run_benchmark(env_ctx: &EnvCtx, o: &Opts, use_daemon: bool) -> ! {
         iterations: o.iterations,
         sample_path: o.sample_path.as_deref(),
         timeout_sec: o.timeout.unwrap_or(20.0),
-        connect_timeout_sec: o.connect_timeout.unwrap_or(5.0),
+        connect_timeout_sec: o.connect_timeout.unwrap_or(4.0),
         as_json: o.json,
     };
     if use_daemon {

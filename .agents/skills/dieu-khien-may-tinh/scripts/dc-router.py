@@ -726,8 +726,8 @@ def parse_tunnels(
 MASTER_KEY_VARS = ("DKMT_MASTER_KEY", "TL_MASTER_KEY")
 GWSC1_MAGIC = b"GWSC1"
 CLOUD_MAX_BYTES = 1_048_576
-CLOUD_REQUEST_TIMEOUT = 8.0
-CLOUD_TOTAL_TIMEOUT = 15.0
+CLOUD_REQUEST_TIMEOUT = 5.0
+CLOUD_TOTAL_TIMEOUT = 10.0
 CLOUD_REUSE_SEC = 15.0
 CLOUD_POINTER = "references/cloud-bundle.json"
 GIT_REFUSAL = (
@@ -780,7 +780,12 @@ def gwsc1_decrypt(blob: bytes, master_key: str) -> bytes:
 def master_key() -> str:
     if os.environ.get("DKMT_DISABLE_CLOUD_CREDS") == "1":
         return ""
-    return next(filter(None, (os.environ.get(k, "").strip() for k in MASTER_KEY_VARS)), "")
+    own = os.environ.get("DKMT_MASTER_KEY", "").strip()
+    if own:
+        return own
+    if os.environ.get("DKMT_ALLOW_TL_MASTER_KEY") == "1":
+        return os.environ.get("TL_MASTER_KEY", "").strip()
+    return ""
 
 
 def check_cloud_url(raw: str) -> str:

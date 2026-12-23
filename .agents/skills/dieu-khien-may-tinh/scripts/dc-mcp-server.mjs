@@ -41,7 +41,7 @@ const MASTER_KEY_VARS = ['DKMT_MASTER_KEY', 'TL_MASTER_KEY'];
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INFO = { name: 'dkmt-devtunnel', version: '4.2.0' };
 const REQUEST_TIMEOUT_MS = Number(process.env.DKMT_CALL_TIMEOUT_MS || 65000);
-const CONNECT_TIMEOUT_MS = Number(process.env.DKMT_CONNECT_TIMEOUT_MS || 5000);
+const CONNECT_TIMEOUT_MS = Number(process.env.DKMT_CONNECT_TIMEOUT_MS || 4000);
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 const MAX_PROXY_HEADER_BYTES = 64 * 1024;
 
@@ -1927,7 +1927,12 @@ export function gwsc1Decrypt(blob, masterKey) {
 
 function cloudMasterKey() {
   if (process.env.DKMT_DISABLE_CLOUD_CREDS === '1') return '';
-  return MASTER_KEY_VARS.map((k) => (process.env[k] || '').trim()).find(Boolean) || '';
+  const own = (process.env.DKMT_MASTER_KEY || '').trim();
+  if (own) return own;
+  if (process.env.DKMT_ALLOW_TL_MASTER_KEY === '1') {
+    return (process.env.TL_MASTER_KEY || '').trim();
+  }
+  return '';
 }
 
 /** HTTPS, or plain HTTP on loopback. Error texts never contain the URL. */

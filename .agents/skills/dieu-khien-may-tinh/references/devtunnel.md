@@ -77,7 +77,7 @@ Với **Antigravity Remote Agent** (hoặc môi trường đám mây không lưu
 Máy chủ có thể đăng một tệp mã hóa `dkmt_creds.enc` chứa `devices.json` và `dkmt-devtunnels.json`. Máy gọi có khóa và địa chỉ tệp sẽ tự tạo cấu hình khi `~/.dkmt` còn trống, và tự lấy connect token mới khi token cũ hết hạn mà không cần `devtunnel` CLI. Không đặt khóa hoặc địa chỉ thì tính năng này tắt hẳn, không có lượt gọi mạng nào.
 
 ```powershell
-# Trên máy có cấu hình đầy đủ (ví dụ ASUS), sau khi đặt DKMT_MASTER_KEY hoặc TL_MASTER_KEY từ 16 ký tự:
+# Trên máy có cấu hình đầy đủ (ví dụ ASUS), sau khi đặt khóa riêng DKMT_MASTER_KEY (tối thiểu 16 ký tự, nên >= 32 ký tự ngẫu nhiên):
 python .\scripts\dkmt-cloud-creds.py push --init                  # tạo tệp trên Google Drive bằng gws, in ra fileId
 python .\scripts\dkmt-cloud-creds.py push                         # cập nhật tệp đã tạo
 python .\scripts\dkmt-cloud-creds.py push --out-enc .\creds.enc   # chỉ ghi tệp, để tự đặt lên HTTPS của riêng bạn
@@ -87,8 +87,8 @@ python .\scripts\dkmt-cloud-creds.py status
 python3 ./scripts/dkmt-cloud-creds.py pull
 ```
 
-- **Khóa:** `DKMT_MASTER_KEY`, rồi tới `TL_MASTER_KEY`. `push --init` chia sẻ tệp cho bất kỳ ai có liên kết, nên khóa là lớp bảo vệ duy nhất. Hãy dùng khóa ngẫu nhiên dài, vì ai giải mã được gói này sẽ chạy được lệnh trên các máy.
-- **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `config.json`, `references/cloud-bundle.json` (mẫu `cloud-bundle.example.json`, tạo bằng `push --write-pointer`).
+- **Khóa riêng biệt:** Mặc định **chỉ nhận `DKMT_MASTER_KEY`** (tách biệt hẳn với `TL_MASTER_KEY` để việc lộ hoặc cấp quyền khóa khác không cho phép điều khiển máy tính; chỉ khi đặt tường minh `DKMT_ALLOW_TL_MASTER_KEY=1` mới chấp nhận `TL_MASTER_KEY`). Hãy dùng khóa ngẫu nhiên dài (256-bit), vì ai giải mã được gói này sẽ chạy được lệnh trên các máy.
+- **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).
 - **Khi nào tự tạo cấu hình:** chỉ khi chưa có `--tunnels-file`, `DKMT_TUNNELS_JSON`, `DKMT_<BÍ_DANH>_URL` hay tệp `dkmt-devtunnels.json` nào. Không tải được gói thì coi như chưa cấu hình (`list_devices` báo `Unconfigured`, `call` trả `20`). Gói tải về nhưng sai khóa, bị sửa hoặc sai cấu trúc thì trả mã `2`.
 - **Không bao giờ ghi bản giải mã vào kho Git.** Nếu `DKMT_CONFIG_DIR` nằm trong một kho Git, công cụ từ chối với mã `2`.
 - **Tự đăng lại:** sau lần `push` đầu tiên lên Drive, `~/.dkmt/dkmt-cloud-sync.json` có `"enabled": true` và host tự chạy `push` mỗi khi xoay token. Đặt `false` để tắt. Lỗi đăng không ảnh hưởng tới host.

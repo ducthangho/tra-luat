@@ -53,6 +53,7 @@ class ProtectedWriteGate:
             fd, self._fd = self._fd, None
             self._issued.clear()
             try: _os_lock(fd, False)
+            except OSError: pass
             finally: os.close(fd)
     def _require_lock(self):
         if self._fd is None: raise StaleFenceError("không giữ write.lock")

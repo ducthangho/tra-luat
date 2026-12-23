@@ -36,7 +36,7 @@ class Transport:
         except (KeyError, TypeError, S.SchemaError) as exc: raise S.TransportError(f"comment thiếu trường: {exc}") from exc
         if type(item["id"]) is not int or item["id"] < 1 or any(type(text) is not str for text in (item["body"], *item["user"].values())):
             raise S.TransportError("comment sai kiểu")
-        return {**item, "html_url": raw.get("html_url"), "issue_url": raw.get("issue_url")}
+        return {**item, "html_url": raw.get("html_url")}
     def get_issue(self):
         raw = self._get(f"repos/{self.repo}/issues/{self.issue_number}")
         count = raw.get("comments") if type(raw) is dict else None
@@ -77,9 +77,9 @@ class GitHubApiTransport(Transport):
     def __init__(self, repo, issue_number, gate=None, *, environ=None, runner=subprocess.run, allow_ci=False):
         super().__init__(repo, issue_number, gate)
         source = os.environ if environ is None else environ
-        if not allow_ci and any(source.get(name, "").lower() == "true" for name in ("CI", "GITHUB_ACTIONS")):
+        if not allow_ci and any(value.lower() == "true" for key, value in source.items() if key.upper() in ("CI", "GITHUB_ACTIONS")):
             raise ConfigError("từ chối chạy live trong CI khi không có --allow-ci-live")
-        self.runner, self.environ = runner, {key: value for key, value in source.items() if key != "GH_REPO"}
+        self.runner, self.environ = runner, {key: value for key, value in source.items() if key.upper() not in ("GH_REPO", "GH_HOST")}
         self.environ["GH_HOST"] = "github.com"
     def _send(self, method, path, payload=None, fence_epoch=None):
         command = ["gh", "api", "--include", "--hostname", "github.com", "--method", method, path]
@@ -88,7 +88,8 @@ class GitHubApiTransport(Transport):
         except (OSError, subprocess.SubprocessError) as exc: raise S.TransportError(f"gh api hỏng: {type(exc).__name__}") from exc
         first, body = [], done.stdout
         while body.startswith(b"HTTP/"):  # 100 Continue, proxy và 3xx đứng trước khối cuối; thân JSON không bao giờ mở đầu bằng HTTP/
-            head, _, body = body.replace(b"\r\n", b"\n").partition(b"\n\n")
+            head, sep, body = body.replace(b"\r\n", b"\n").partition(b"\n\n")
+            if not sep: raise S.TransportError("phản hồi HTTP thiếu dấu kết thúc header")
             first = head.split(b"\n", 1)[0].split()
         if len(first) < 2 or not first[1].isdigit(): raise S.TransportError(f"gh api rc={done.returncode} không có dòng trạng thái HTTP")
         status = int(first[1])
@@ -129,9 +130,8 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
     if target is None or target[1] != transport.repo: raise ConfigError("thiếu --e4-decision-url hợp lệ trên đúng repo")
     try:
         decision = transport.get_comment(int(target[3]))
-        # API phân giải ID comment trên toàn kho: không neo đúng Issue thì dòng bac ở Issue thật bị bỏ qua.
-        if decision["html_url"] != url and not str(decision["issue_url"]).endswith(f"/repos/{target[1]}/issues/{target[2]}"):
-            raise ConfigError("comment E4 không thuộc Issue ghi trong --e4-decision-url")
+        # API phân giải ID comment trên toàn kho; html_url phải khớp chính xác để không nhận PR comment /pull/N qua issue_url /issues/N.
+        if decision["html_url"] != url: raise ConfigError("comment E4 không thuộc Issue ghi trong --e4-decision-url")
         S.check_actor(decision["user"])
         S.check_decision_integrity(decision)
         S.check_permission(*transport.get_permission(decision["user"]["login"]))

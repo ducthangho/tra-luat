@@ -160,8 +160,9 @@ class MissionStartTest(unittest.TestCase):
     def test_C_lock_fence_and_capability(self):
         world, G = World(self), self.m.gate
         first, second = world.gate(), world.gate()
-        with first.session("w1"): self.refuses(G.BusyError, lambda: second.acquire("w2"), "c_os_lock")
-        second.release()
+        try:
+            with first.session("w1"): self.refuses(G.BusyError, lambda: second.acquire("w2"), "c_os_lock")
+        finally: second.release()
         world.transport.gate, rogue = first, types.SimpleNamespace(fence_epoch=9)
         body = L2.S.render_marker("audit", L2.audit_sample(world.channel))
         self.refuses(G.StaleFenceError, lambda: world.transport.post_audit(rogue, body), "c_no_direct_write")
@@ -370,8 +371,9 @@ class MissionStartTest(unittest.TestCase):
         oid = channel.add(f"Duyệt E4\n```yaml\n{rows}\n```")
         url = channel.get(oid)["html_url"]
         if e4 == "revoked": channel.add(f"bac: {url}")
-        if e4 in ("other_issue", "no_origin"):  # API trả comment theo ID trên toàn kho; dòng bac thật nằm ở #1847, không nằm ở #77
-            channel.get(oid)["html_url"] = url.replace("/77#", "/1847#") if e4 == "other_issue" else None
+        if e4 in ("other_issue", "no_origin", "pr_alias"):  # API trả comment theo ID trên toàn kho; PR alias trả /pull/N dù issue_url là /issues/N
+            channel.get(oid)["html_url"] = url.replace("/77#", "/1847#") if e4 == "other_issue" else (url.replace("/issues/", "/pull/") if e4 == "pr_alias" else None)
+            if e4 == "pr_alias": channel.get(oid)["issue_url"] = f"https://api.github.com/repos/{REPO}/issues/77"; channel.add(f"bac: {channel.get(oid)['html_url']}")
         def runner(command, input=None, env=None, **options):
             calls.append((command, env))
             status, data, _ = channel.handle(command[6], command[7], json.loads(input) if input else None, channel.highest)
@@ -390,11 +392,11 @@ class MissionStartTest(unittest.TestCase):
         for prefix in (b"", b"HTTP/1.1 100 Continue\r\n\r\n", b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 302 Found\r\nLocation: y\r\n\r\n"):
             self.chk(send(prefix + final) == (200, {"a": "HTTP/1.1 500"}), "live_multi_header", str(prefix))
         self.chk(send(b"HTTP/2.0 404 Not Found\r\n\r\n", 1) == (404, None), "live_error_status")
-        for stdout, code in ((b"HTTP/2.0 200 OK\r\n\r\n", 1), (b"", 1), (b"{}", 0)):
+        for stdout, code in ((b"HTTP/2.0 200 OK\r\n\r\n", 1), (b"HTTP/2.0 200 OK\r\nA: b\r\n", 0), (b"", 1), (b"{}", 0)):
             self.refuses(self.m.schema.TransportError, lambda: send(stdout, code), "live_rc_mismatch")
     def test_LIVE_activation(self):
-        code, calls, channel = self.live(environ={"GH_HOST": "evil.example", "GH_REPO": "a/b"})
-        self.chk(all(env.get("GH_HOST") == "github.com" and "GH_REPO" not in env for _, env in calls), "live_pin_repo_host")
+        code, calls, channel = self.live(environ={"GH_HOST": "evil.example", "gh_host": "bad.example", "GH_REPO": "a/b", "gh_repo": "x/y"})
+        self.chk(all(env.get("GH_HOST") == "github.com" and all(k.upper() != "GH_REPO" and (k.upper() != "GH_HOST" or k == "GH_HOST") for k in env) for _, env in calls), "live_pin_repo_host")
         self.chk(code == 0 and channel.counts() == (1, 0, 0) and all(f"repos/{REPO}/" in command[7] for command, _ in calls), "live_positive")
         self.chk(self.live(e4=False)[0] == 2, "live_require_e4")
         for field in ("code_commit_sha", "code_tree_sha"): self.chk(self.live(**{field: "f" * 40})[0] == 2, "live_e4_sha")
@@ -403,7 +405,7 @@ class MissionStartTest(unittest.TestCase):
             self.chk(self.live(*extra)[:2] == (2, []), label, str(extra))
         for name in ("TL_MISSION_START_HOOK_X", "TL_MISSION_START_TEST", "tl_mission_start_test"):
             self.chk(self.live(environ={name: "1"})[:2] == (2, []), "live_forbid_hooks", name)
-        for options in ({"e4": "revoked"}, {"e4": "other_issue"}, {"e4": "no_origin"}, {"expires_at_utc": NOW}, {"mission_id": "gh-78"}, {"them": 1},
+        for options in ({"e4": "revoked"}, {"e4": "other_issue"}, {"e4": "no_origin"}, {"e4": "pr_alias"}, {"expires_at_utc": NOW}, {"mission_id": "gh-78"}, {"them": 1},
                         {"environ": {"CI": "true"}}, {"command_id": "c9"}):  # c9: E4 hợp lệ nhưng cho lệnh khác nên giữ chặn (HOLD = 11), không phải lỗi cấu hình
             code, _, channel = self.live(**options)
             self.chk(code == (11 if "command_id" in options else 2) and not channel.writes(), "live_e4_closed", str(options))

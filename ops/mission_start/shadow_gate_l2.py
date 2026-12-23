@@ -197,10 +197,11 @@ class Lab:
     def run(self, holder="w1", *extra, **options): return self.finish(self.spawn(holder, *extra, **options))
     def wait_ready(self, holder, child):
         path, deadline = self.dir / f"{holder}.ready", time.monotonic() + WAIT_S
-        while not path.exists():
-            check(child.poll() is None and time.monotonic() < deadline, "l2_barrier", f"{holder} rc={child.poll()}")
-            time.sleep(0.005)
-        return path.read_text(encoding="utf-8")
+        while True:
+            try: return path.read_text(encoding="utf-8")
+            except OSError:
+                check(child.poll() is None and time.monotonic() < deadline, "l2_barrier", f"{holder} rc={child.poll()}")
+                time.sleep(0.01)
     def go(self, holder): (self.dir / f"{holder}.go").touch()
     def kill_at(self, boundary, *extra):
         child = self.spawn("victim", *extra, pause=boundary)
@@ -485,7 +486,7 @@ def main(argv=None):
     parser.add_argument("--run-mutants", action="store_true")
     args = parser.parse_args(argv)
     names = [name for name in SCENARIOS if args.only in (None, name)]
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=1 if os.name == "nt" else 4) as pool:
         outcomes = dict(zip(names, pool.map(run_scenario, names)))
         mutants = list(pool.map(run_mutant, L2_MUTANTS)) if args.run_mutants else []
     for name in names: print(name, outcomes[name])

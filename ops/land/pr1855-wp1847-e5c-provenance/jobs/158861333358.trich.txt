@@ -1,0 +1,17 @@
+2026-12-23T18:58:03.1661304Z Image: ubuntu-26.04
+2026-12-23T18:58:03.8230336Z ##[group]Run git config --global core.autocrlf false
+2026-12-23T18:58:03.8820517Z ##[group]Run actions/checkout@v4
+2026-12-23T18:58:13.7317323Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-23T18:58:13.7318801Z c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+2026-12-23T18:58:14.8889044Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T18:58:14.8917770Z c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+2026-12-23T18:58:14.9094070Z ##[group]Run actions/setup-python@v5
+2026-12-23T18:58:15.0488567Z ##[group]Run python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+2026-12-23T18:58:17.7321549Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2026-12-23T18:58:20.7270032Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2026-12-23T18:58:24.7441260Z ##[group]Run python ops/ci_duong_nhanh_test.py
+2026-12-23T19:14:38.6765371Z ##[group]Run python ops/bien_nhan_v2_test.py
+2026-12-23T19:20:16.1793475Z ##[group]Run set -euo pipefail
+2026-12-23T19:31:40.2472264Z ##[group]Run bash ops/don_ref_chot_test.sh
+2026-12-23T19:31:43.7669647Z ##[group]Run pwsh -NoProfile -File scripts/don-nhanh_test.ps1
+2026-12-23T19:32:05.4471638Z ##[group]Run set -euo pipefail

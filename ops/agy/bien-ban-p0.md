@@ -29,6 +29,6 @@ Gọi chung: `cach ly theo danh muc, chua chung minh day du`.
 
 ## 3. Lời chấp nhận của chủ kho (O2)
 
-- Chủ kho chấp nhận ba giới hạn ở mục 2: comment trên Issue #1869 — `<URL comment, điền khi chủ kho đăng>`.
+- Chủ kho chấp nhận ba giới hạn ở mục 2: comment trên Issue #1869 — `https://github.com/ducthangho/tra-luat/issues/1869#issuecomment-8008505657`.
 - Phạm vi: mọi lượt `agy_route.py exec` sau khi packet này land. Muốn thu hẹp hay rút lại thì đổi tệp này (băm đổi ⇒
   đường gửi prompt đóng tới khi hằng được cập nhật qua một packet mới).

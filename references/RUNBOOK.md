@@ -224,7 +224,7 @@ Claude Code web → *Environment variables* của môi trường; Codex Cloud �
 `CLAUDE_CODE_REMOTE=true`) gọi `ops/cloud_agent_creds.py` `nap` rồi `cai-agy`; setup Codex chỉ gọi `nap`. `nap` chạy
 `tl bootstrap --env code --no-nlm` (hạn `TL_CLOUD_BOOTSTRAP_TIMEOUT_GIAY`, mặc định 180 s), che khoá, in ĐÚNG MỘT dòng
 `agent_creds: <trạng thái> — <chi tiết>`. `cai-agy` cài `agy` 1.5.16 ghim (sha512) vào `~/.local/bin/agy` khi chưa có bản >= 1.5.16 (bản ghim là SÀN; `agy` được
-tự cập nhật, bản mới hơn được giữ), đặt `modelProvider = "gemini"`. Cả hai luôn rc 0. Ghim lại bản mới nhất:
+tự cập nhật, bản mới hơn được giữ), chỉ ĐỌC `settings.json` để cảnh báo cấu hình ép provider/khoá, không ghi tệp ấy (#1808). Cả hai luôn rc 0. Ghim lại bản mới nhất:
 `python ops/cloud_agent_creds.py ghim-agy` (kiểm sha256 theo GitHub, in khối `AGY_VER`/`NEN` mới, không ghi tệp) ⇒ ra revision
 đặc tả mới (`ops/specs/cloud-setup-p2b-wire-r2.md` là bản hiện hành) rồi dán vào `ops/cloud_agent_creds.py`.
 
@@ -235,7 +235,7 @@ tự cập nhật, bản mới hơn được giữ), đặt `modelProvider = "ge
 | `KHÔNG ĐO ĐƯỢC` | bootstrap thoát sớm/quá hạn/sai hợp đồng, sai khoá, mất mạng → đọc dòng `[bootstrap]` ngay trên, chạy tay `python scripts/tl.py bootstrap --env code --no-nlm` |
 | `BỎ QUA` | thiếu `TL_MASTER_KEY` → đặt biến rồi mở phiên MỚI |
 
-Dùng: `python scripts/tl.py agent-creds-exec --gemini -- agy models` (`GEMINI_API_KEY` CHỈ cho tiến trình con; `--claude` ⇒ `CLAUDE_CODE_OAUTH_TOKEN`).
+Dùng: thử khoá Gemini CHỈ qua `python .claude/dev/launcher.py thu-agy-api` (B5; không gọi trực tiếp `agent-creds-exec --gemini -- agy …`); `python scripts/tl.py agent-creds-exec --claude -- <lệnh>` ⇒ `CLAUDE_CODE_OAUTH_TOKEN` CHỈ cho tiến trình con.
 Đổi khoá: `tl secrets-keygen` → đặt khoá mới → `tl secrets-stage` (mã hoá lại) → `tl agent-creds-set --new --codex --claude-token-env
 --antigravity-key-env` (bundle MỚI; thiếu `--new` thì lệnh giải mã bản cũ bằng khoá mới ⇒ rc 3, 0 upload) → bật anyone-with-link, đặt
 `TL_AGENT_CREDS_FILEID=<fileId mới>` cùng `TL_MASTER_KEY` mới ở cả hai nền. Giới hạn Codex Cloud: secret chỉ có lúc *setup script*; lúc agent

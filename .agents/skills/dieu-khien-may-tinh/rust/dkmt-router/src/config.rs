@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -56,6 +57,8 @@ pub struct TunnelEntry {
     pub fallback_mcp_token: String,
     pub tunnel_id: String,
     pub direct: bool,
+    /// Bridge on this same computer, reached without the relay (see `Loaded::same_pc_tunnel`).
+    pub loopback: bool,
     pub source_file: String,
 }
 
@@ -71,7 +74,9 @@ impl TunnelEntry {
 
     /// Label used in every `transport` field.
     pub fn transport(&self) -> &'static str {
-        if self.direct {
+        if self.loopback {
+            "loopback"
+        } else if self.direct {
             "direct"
         } else {
             "devtunnel"
@@ -162,6 +167,62 @@ impl Loaded {
     pub fn tunnel(&self, alias: &str) -> Option<&TunnelEntry> {
         self.tunnels.tunnels.get(&alias.to_ascii_lowercase())
     }
+
+    /// Shortcut for a target that is this very computer: the bridge on loopback, as recorded in
+    /// the host state file (readable only by the account that runs the host). `None` keeps the
+    /// configured channel. The name must match exactly, without the NetBIOS truncation rule,
+    /// because here the name alone selects the machine.
+    pub fn same_pc_tunnel(&self, device: &Device) -> Option<TunnelEntry> {
+        if self.env.is_on("DKMT_DISABLE_LOOPBACK") {
+            return None;
+        }
+        let entry = same_pc_entry(
+            self.tunnel(&device.alias)?,
+            device,
+            &local_hostname(),
+            &read_host_state(&self.env.host_state_path())?,
+        )?;
+        let port = parse_basic_url(&entry.url).ok()?.port;
+        // A dead host leaves its state file behind: ask the port before giving up the relay.
+        TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), LOOPBACK_CONNECT).ok()?;
+        Some(entry)
+    }
+}
+
+const LOOPBACK_CONNECT: Duration = Duration::from_millis(250);
+
+fn same_pc_entry(
+    configured: &TunnelEntry,
+    device: &Device,
+    this_pc: &str,
+    state: &Value,
+) -> Option<TunnelEntry> {
+    let text = |k: &str| state.get(k).and_then(|v| v.as_str()).unwrap_or("").trim();
+    let same = |name: &str| name.trim().eq_ignore_ascii_case(this_pc.trim());
+    let secret = text("localSecret");
+    let port = u16::try_from(state.get("port")?.as_u64()?).ok().filter(|p| *p != 0)?;
+    if this_pc.trim().is_empty()
+        || !same(&device.name)
+        || !same(text("pc"))
+        || secret.is_empty()
+        || assert_header_safe_ascii(secret, "localSecret").is_err()
+    {
+        return None;
+    }
+    Some(TunnelEntry {
+        url: format!("http://127.0.0.1:{}", port),
+        token: String::new(),
+        local_secret: secret.to_string(),
+        tunnel_id: String::new(),
+        direct: true,
+        loopback: true,
+        ..configured.clone()
+    })
+}
+
+pub fn read_host_state(path: &Path) -> Option<Value> {
+    let raw = fs::read_to_string(path).ok()?;
+    serde_json::from_str(raw.trim_start_matches('\u{feff}')).ok()
 }
 
 /// Tokens minted in this process, per alias. One only replaces the exact token it superseded,
@@ -382,6 +443,7 @@ pub fn parse_tunnels(
                 fallback_mcp_token: text_field(obj, "fallbackMcpToken"),
                 tunnel_id: text_field(obj, "tunnelId"),
                 direct: parse_transport_mode(&text_field(obj, "transportMode"))? == "direct",
+                loopback: false,
                 source_file: source_file.to_string(),
                 alias,
             };

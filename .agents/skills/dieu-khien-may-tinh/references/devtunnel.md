@@ -104,6 +104,15 @@ Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. 
 - Proxy hỏng cú pháp trả mã `2`. Địa chỉ loopback luôn bỏ qua proxy. PAC chưa được hỗ trợ, `doctor` sẽ báo nếu Windows đang dùng PAC.
 - `dc-mcp-server.mjs` không đọc proxy hệ thống của Windows. Nếu dùng nó, hãy đặt `proxy.url` hoặc `HTTPS_PROXY`.
 
+### Gọi chính máy này (loopback)
+
+Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio`) và `dc-router.py` nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. Kết quả ghi `transport: "loopback"`.
+
+- Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đang mở. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
+- Chỉ gửi lại qua kênh đã cấu hình khi host chắc chắn chưa chạy lệnh. Mất phản hồi của lệnh có tác dụng phụ vẫn trả mã `4`.
+- `--force-transport devtunnel` và `benchmark` luôn đo kênh đã cấu hình. `DKMT_DISABLE_LOOPBACK=1` tắt đường tắt. `dc-mcp-server.mjs` chưa có đường tắt này.
+- Đo ngày 23-12-2026 bằng PowerShell trên từng máy, 5 lượt sau lượt đầu, cùng một lời gọi `get_file_info`: ASUS 51–138 ms so với 233–786 ms qua relay; Desktop 4–19 ms so với 113–523 ms. Đó là thời gian HTTP tới host, chưa gồm khởi động bộ định tuyến.
+
 ### Nén gzip
 
 Hai đầu tự thương lượng qua HTTP header, không cần bật. Host nén phản hồi từ 1 KB khi kết quả nhỏ hơn 90% bản gốc. `dkmt-router` chỉ nén yêu cầu sau khi host đã báo hỗ trợ, nên daemon hưởng lợi nhiều nhất. Giới hạn 16 MiB áp cho cả dữ liệu trên dây lẫn dữ liệu sau giải nén. Tắt bằng `"compression": {"mode": "off"}`. Đo thực tế bằng `benchmark --json`, trường `compression_probe` và `payload`.
@@ -114,11 +123,16 @@ Mã nguồn Rust chuẩn đa nền tảng (**Windows SChannel** + **Linux/Ubuntu
 
 ```bash
 # Trên Linux / Ubuntu (Antigravity Remote Agent, Codex Cloud, WSL Ubuntu):
-# Biên dịch một lần ra ~/.dkmt/bin/dkmt-router + khởi chạy Keep-Alive Multiplexer Daemon:
-bash ./scripts/build-rust.sh            # thêm --install-rust nếu container chưa có cargo
-~/.dkmt/bin/dkmt-router list_devices
-~/.dkmt/bin/dkmt-router call get_config --device Desktop --json
+# Claude Code trên web cũng dùng cách này. Gọi được ngay trong container mới:
+./scripts/dkmt list_devices
+./scripts/dkmt call get_config --device Desktop --json
+./scripts/dkmt prepare                  # tùy chọn: chờ biên dịch xong, ví dụ trong Setup Script
+bash ./scripts/build-rust.sh            # biên dịch cả dkmt-hostd; thêm --install-rust nếu chưa có cargo
 ```
+
+`dkmt` chỉ dùng bản Rust khớp với mã nguồn hiện có. Khi chưa có, `list_devices`, `call` và `benchmark` chạy bằng `dc-router.py`, còn một tiến trình nền biên dịch bản Rust (nhật ký ở `~/.dkmt/bin/build.log`). Biên dịch lỗi thì không thử lại cho cùng mã nguồn; chạy `dkmt prepare` để thử lại. Trình biên dịch không nhận khóa nào của phiên.
+
+Không dùng đích `x86_64-unknown-linux-musl`: bộ định tuyến nạp `libssl.so.3` của hệ thống lúc chạy, việc mà bản liên kết tĩnh musl không làm được.
 
 ```powershell
 # Trên Windows (biên dịch lại từ mã nguồn khi cần bằng .\scripts\build-rust.ps1):

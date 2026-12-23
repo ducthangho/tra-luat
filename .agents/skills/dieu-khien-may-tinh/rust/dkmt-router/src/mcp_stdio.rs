@@ -4,7 +4,7 @@ use crate::basics::{LineScanner, VERSION};
 use crate::config::*;
 use crate::http_pool::{HttpPool, Stage};
 use crate::router::{
-    call_primary, can_auto_fallback, effective_timeout, executed_flag, is_wrong_pc_response,
+    call_nearest, can_auto_fallback, effective_timeout, executed_flag, is_wrong_pc_response,
     probe_all, secs, Executed,
 };
 use serde_json::{json, Value};
@@ -267,7 +267,7 @@ fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
         .filter(|ms| *ms > 0.0)
         .map(|ms| ms / 1000.0)
         .unwrap_or(DEFAULT_TIMEOUT_SEC);
-    let mut res = call_primary(
+    let mut res = call_nearest(
         pool,
         &cfg,
         &mut tunnel,

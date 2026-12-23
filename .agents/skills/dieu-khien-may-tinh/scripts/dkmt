@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Entry point for Linux sessions (Claude Code on the web, Antigravity Remote Agent, Codex Cloud, WSL):
+#   dkmt list_devices | dkmt call <tool> --device <alias> --args-file F | dkmt doctor | dkmt prepare
+# Answers at once in a fresh container: until the Rust router matching this source tree is built,
+# list_devices/call/benchmark run through dc-router.py (same arguments, output and exit codes)
+# while one background job compiles it. Nothing here retries a call.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+RUST_DIR="${SCRIPT_DIR}/../rust"
+BIN_DIR="${HOME}/.dkmt/bin"
+BIN="${BIN_DIR}/dkmt-router"
+STAMP="${BIN_DIR}/dkmt-router.src"
+FAILED="${BIN_DIR}/dkmt-router.failed"
+LOG="${BIN_DIR}/build.log"
+LOCK="${BIN_DIR}/build.lock"
+
+# Digest of the Rust sources: a binary left over from another checkout is never used.
+source_id() {
+  (cd "${RUST_DIR}" && find . -name target -prune -o -type f -print0 | LC_ALL=C sort -z \
+    | xargs -0 sha256sum | sha256sum | cut -c1-64)
+}
+ready() { [[ -x "$BIN" && "$(cat "$STAMP" 2>/dev/null)" == "$WANT" ]]; }
+
+# Runs under the lock, so a second caller waits and then finds the work done.
+build_locked() {
+  exec 9>"$LOCK"
+  flock "$@" 9 || return 0
+  if ready; then exec 9>&-; return 0; fi
+  # Compilers and crate build scripts get this list only, never the session's keys.
+  local v keep=()
+  while IFS= read -r v; do
+    if [[ "$v" =~ ^(HOME|PATH|TMPDIR|LANG|CARGO_.*|RUSTUP_.*|SSL_CERT_(FILE|DIR)|(https?|no|HTTPS?|NO|all|ALL)_(proxy|PROXY))$ \
+        && ! "$v" =~ (TOKEN|SECRET|KEY|PASSWORD) ]]; then
+      keep+=("${v}=${!v}")
+    fi
+  done < <(compgen -e)
+  local rc=0
+  env -i "${keep[@]}" bash "${SCRIPT_DIR}/build-rust.sh" --router-only --no-daemon \
+    9>&- </dev/null >"$LOG" 2>&1 || rc=1
+  if [[ "$rc" == 0 ]]; then
+    rm -f "$FAILED"
+    printf '%s\n' "$WANT" >"$STAMP"
+  else
+    printf '%s\n' "$WANT" >"$FAILED"
+  fi
+  exec 9>&-   # or the router's daemon would inherit the lock
+  return "$rc"
+}
+
+mkdir -p "$BIN_DIR"
+WANT="$(source_id)"
+
+case "${1:-}" in
+  prepare)
+    if build_locked && ready; then echo "$BIN"; exit 0; fi
+    echo "dkmt: build failed, see ${LOG}" >&2
+    exit 1 ;;
+  __build) build_locked -n; exit ;;
+esac
+
+ready && exec "$BIN" "$@"
+
+can_build=0
+command -v cargo >/dev/null 2>&1 || [[ -x "${HOME}/.cargo/bin/cargo" ]] && can_build=1
+
+# First word that is not a global option decides whether the Python router can serve this call.
+cmd="" skip=0
+for a in "$@"; do
+  if [[ "$skip" == 1 ]]; then skip=0; continue; fi
+  case "$a" in
+    --devices-file|--tunnels-file|--config-file) skip=1 ;;
+    -*) ;;
+    *) cmd="$a"; break ;;
+  esac
+done
+
+case "$cmd" in
+  list_devices|call|benchmark)
+    if [[ "$can_build" == 1 && "$(cat "$FAILED" 2>/dev/null)" != "$WANT" ]]; then
+      nohup setsid nice -n 10 bash "${BASH_SOURCE[0]}" __build </dev/null >/dev/null 2>&1 &
+    fi
+    args=()
+    for a in "$@"; do [[ "$a" == --no-daemon ]] || args+=("$a"); done
+    exec python3 "${SCRIPT_DIR}/dc-router.py" "${args[@]}" ;;
+esac
+
+# Everything else exists only in the Rust router, so wait for it.
+[[ "$can_build" == 1 ]] || { echo "dkmt: '${cmd}' needs the Rust router and cargo was not found" >&2; exit 1; }
+if ! build_locked || ! ready; then
+  echo "dkmt: build failed, see ${LOG}" >&2
+  exit 1
+fi
+exec "$BIN" "$@"

@@ -353,11 +353,6 @@ pub fn local_host(env: &EnvCtx) -> (Value, &'static str, String) {
     (out, "ok", format!("Đang chạy trên cổng {}", port))
 }
 
-pub fn read_host_state(path: &Path) -> Option<Value> {
-    let raw = fs::read_to_string(path).ok()?;
-    serde_json::from_str(raw.trim_start_matches('\u{feff}')).ok()
-}
-
 /// Health of a bridge on loopback, or `Null`.
 fn probe_loopback(port: u16, secret: &str) -> Value {
     if port == 0 || assert_header_safe_ascii(secret, "secret").is_err() {

@@ -485,8 +485,17 @@ pub fn probe_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
     let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
         return out;
     };
+    let mut probed = None;
+    if let Some(mut local) = cfg.same_pc_tunnel(device) {
+        let got = request_health(pool, cfg, &mut local, &mut Vec::new(), timeout);
+        if matches!(&got.0, Ok(r) if r.status == 200) {
+            tunnel = local;
+            probed = Some(got);
+        }
+    }
     out["transport_mode"] = json!(tunnel.transport());
-    let (res, elapsed_ms) = request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout);
+    let (res, elapsed_ms) = probed
+        .unwrap_or_else(|| request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout));
     let resp = match res {
         Ok(r) => r,
         Err(e) => {
@@ -841,6 +850,36 @@ pub fn call_primary(
     first
 }
 
+/// `call_primary`, but over loopback when the target is this very computer. On return `tunnel`
+/// is the entry that was used. The relay is tried after loopback only when the host certainly
+/// did not run the tool.
+#[allow(clippy::too_many_arguments)]
+pub fn call_nearest(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    tunnel: &mut TunnelEntry,
+    secrets: &mut Vec<String>,
+    device: &Device,
+    tool: &str,
+    clean_args: &Map<String, Value>,
+    connect: Duration,
+    read: Duration,
+) -> McpHttpResult {
+    if let Some(mut local) = cfg.same_pc_tunnel(device) {
+        if !secrets.contains(&local.local_secret) {
+            secrets.push(local.local_secret.clone());
+        }
+        let res = call_primary(
+            pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read,
+        );
+        if res.ok || res.stage() != Stage::PreExec {
+            *tunnel = local;
+            return res;
+        }
+    }
+    call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read)
+}
+
 pub fn execute_call(
     pool: &HttpPool,
     env: &EnvCtx,
@@ -865,7 +904,7 @@ pub fn execute_call(
     let connect = secs(spec.connect_timeout_sec);
     let read = secs(effective_timeout(spec.timeout_sec, Some(spec.args)));
     let tunnel_cfg = cfg.tunnel(&device.alias);
-    let transport = tunnel_cfg.map(|t| t.transport()).unwrap_or("devtunnel");
+    let mut transport = tunnel_cfg.map(|t| t.transport()).unwrap_or("devtunnel");
 
     let fallback_reason = if spec.force_transport == "fallback" {
         "forced_fallback".to_string()
@@ -873,7 +912,9 @@ pub fn execute_call(
         let outcome = match tunnel_cfg.filter(|t| t.is_configured()).cloned() {
             None => Err("devtunnel_unconfigured".to_string()),
             Some(mut tunnel) => {
-                let res = call_primary(
+                // `--force-transport devtunnel` keeps testing the configured channel itself.
+                let call = if spec.force_transport == "devtunnel" { call_primary } else { call_nearest };
+                let res = call(
                     pool,
                     &cfg,
                     &mut tunnel,
@@ -884,6 +925,7 @@ pub fn execute_call(
                     connect,
                     read,
                 );
+                transport = tunnel.transport();
                 let say = Outcome {
                     tool: spec.tool,
                     device: &device,

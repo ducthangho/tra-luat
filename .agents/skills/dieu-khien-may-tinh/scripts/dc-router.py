@@ -394,7 +394,48 @@ def _is_configured(tunnel: dict[str, str] | None) -> bool:
 
 
 def _transport_label(tunnel: dict[str, str] | None) -> str:
+    if tunnel and tunnel.get("loopback"):
+        return "loopback"
     return "direct" if _is_direct(tunnel) else "devtunnel"
+
+
+def _host_state_path() -> Path:
+    raw = os.environ.get("DKMT_STATE_DIR", "").strip()
+    primary = (Path(raw).expanduser() if raw else _home() / ".dkmt") / "dkmt-host-state.json"
+    if raw or primary.is_file():
+        return primary
+    return _home() / ".gemini" / "config" / "dkmt-host-state.json"
+
+
+def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> dict[str, str] | None:
+    """Loopback entry when the target is this very computer, else None (keep the usual channel).
+
+    Same rules as `Loaded::same_pc_tunnel` in dkmt-router: exact name (no NetBIOS truncation),
+    a host state file written by this PC, and a port that answers.
+    """
+    if not tunnel or os.environ.get("DKMT_DISABLE_LOOPBACK") == "1":
+        return None
+    this_pc = socket.gethostname().strip().lower()
+    if not this_pc or device["name"].strip().lower() != this_pc:
+        return None
+    try:
+        state = json.loads(_host_state_path().read_text(encoding="utf-8-sig"))
+        port, secret = state["port"], str(state.get("localSecret") or "").strip()
+        same_pc = str(state.get("pc") or "").strip().lower() == this_pc
+        if not same_pc or not secret or type(port) is not int or not 0 < port < 65536:
+            return None
+        _assert_header_safe_ascii(secret, "localSecret")
+        socket.create_connection(("127.0.0.1", port), timeout=0.25).close()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IdentityConfigError):
+        return None
+    return {
+        **tunnel,
+        "url": f"http://127.0.0.1:{port}",
+        "token": "",
+        "localSecret": secret,
+        "transportMode": "direct",
+        "loopback": "1",
+    }
 
 
 def _mask_url(url: str) -> str:
@@ -1867,6 +1908,17 @@ def _probe_single_device(
             "preferred_transport": "desktop-commander-mcp",
         }
 
+    local = _same_pc_tunnel(device, tunnel)
+    if local:
+        found = _probe_channel(device, local, timeout)
+        if found["online"] or found["preferred_transport"] == "blocked-wrong-pc":
+            return found
+    return _probe_channel(device, tunnel, timeout)
+
+
+def _probe_channel(device: dict[str, str], tunnel: dict[str, str], timeout: float) -> dict[str, Any]:
+    alias = device["alias"]
+    name = device["name"]
     if not _is_direct(tunnel) and _jwt_is_expiring(tunnel.get("token", "")):
         _try_auto_refresh_tunnel_token(tunnel)
 
@@ -2205,6 +2257,24 @@ def run_call(
     # Step 1: Priority 1 — devtunnel or direct
     if force_transport != "fallback":
         if _is_configured(tunnel):
+            # `--force-transport devtunnel` keeps testing the configured channel itself.
+            local = _same_pc_tunnel(device, tunnel) if force_transport != "devtunnel" else None
+            if local:
+                secrets.append(local["localSecret"])
+                done = _call_mcp_http(
+                    local["url"] + "/mcp",
+                    headers=_build_tunnel_headers(local, expected_pc=device["name"]),
+                    tool_name=tool_name,
+                    arguments={**clean_args, "_expectedComputer": device["name"]},
+                    connect_timeout=connect_timeout,
+                    read_timeout=effective_timeout,
+                    alias=device["alias"],
+                )
+                # Only a call that certainly did not run may be sent again over the relay.
+                if done[0] or done[5] != "pre_exec":
+                    tunnel, channel = local, "loopback"
+                else:
+                    local = None
             if channel == "devtunnel" and _jwt_is_expiring(tunnel.get("token", "")):
                 _try_auto_refresh_tunnel_token(tunnel, secrets)
             mcp_url = tunnel["url"] + "/mcp"
@@ -2214,7 +2284,7 @@ def run_call(
             call_args["_expectedComputer"] = device["name"]
             headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
 
-            ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = _call_mcp_http(
+            ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = done if local else _call_mcp_http(
                 mcp_url,
                 headers=headers,
                 tool_name=tool_name,

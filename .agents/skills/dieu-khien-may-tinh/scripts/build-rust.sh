@@ -12,10 +12,12 @@ OUT_BIN_DIR="${HOME}/.dkmt/bin"
 
 INSTALL_RUST=0
 START_DAEMON=1
+ROUTER_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --install-rust) INSTALL_RUST=1 ;;
     --no-daemon) START_DAEMON=0 ;;
+    --router-only) ROUTER_ONLY=1 ;;
   esac
 done
 
@@ -55,7 +57,9 @@ PY
 fi
 
 cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
-cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
+if [[ "$ROUTER_ONLY" -eq 0 ]]; then
+  cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
+fi
 
 # Stop existing daemon before replacing binary
 if [[ -x "${OUT_BIN_DIR}/dkmt-router" ]]; then
@@ -67,6 +71,12 @@ fi
 
 install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router.new"
 mv -f "${OUT_BIN_DIR}/dkmt-router.new" "${OUT_BIN_DIR}/dkmt-router"
+if [[ "$ROUTER_ONLY" -eq 1 ]]; then
+  # Calling side only: no host binary and nothing written into the skill (it may be a git checkout).
+  [[ "$START_DAEMON" -eq 0 ]] || "${OUT_BIN_DIR}/dkmt-router" daemon start >/dev/null 2>&1 || true
+  echo "{\"ok\":true,\"platform\":\"$(uname -s)-$(uname -m)\",\"router\":\"${OUT_BIN_DIR}/dkmt-router\"}"
+  exit 0
+fi
 install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd.new"
 mv -f "${OUT_BIN_DIR}/dkmt-hostd.new" "${OUT_BIN_DIR}/dkmt-hostd"
 

@@ -2971,7 +2971,6 @@ def t35_script_cai_actionlint_phai_TU_CHOI_ban_sai():
     """
     import os
     import re
-    import shutil
     import subprocess
     import tempfile
     import yaml
@@ -3031,7 +3030,7 @@ def t35_script_cai_actionlint_phai_TU_CHOI_ban_sai():
 
         # ——— CA ÂM: mỗi ca là một kiểu 'đã cài' mà KHÔNG phải 'đã cài ĐÚNG BẢN'.
         AM = [
-            ("bản SAI", f"#!/bin/sh\necho 0.0.0"),
+            ("bản SAI", "#!/bin/sh\necho 0.0.0"),
             # đúng phản chứng codex lượt 1 (`fd76921`): rc=0, tên đúng, bản bịa
             ("giả kiểu `actionlint fake-0.0.0`", "#!/bin/sh\necho 'actionlint fake-0.0.0'"),
             ("rc=0 mà không in gì", "#!/bin/sh\nexit 0"),
@@ -3162,7 +3161,6 @@ def t36_giai_nen_phai_chiu_duoc_duong_dan_mang_DAU_HAI_CHAM():
     bản vá rc=0, bản đột biến **rc=5** kèm đúng câu lỗi trên ⇒ ca này CÓ RĂNG.
     """
     import os
-    import shutil
     import subprocess
     import tempfile
     from pathlib import Path as _P
@@ -3235,7 +3233,6 @@ def t37_goi_tai_ve_phai_qua_DOI_CHIEU_BAM_truoc_khi_chay():
     `pip install X==1.2.3`, KHÔNG hơn.
     """
     import os
-    import shutil
     import subprocess
     import tempfile
     from pathlib import Path as _P
@@ -3320,7 +3317,6 @@ def t38_bam_phai_dung_khi_DUONG_DAN_co_dau_cheo_nguoc():
     huống đó.
     """
     import os
-    import shutil
     import subprocess
     import tempfile
     from pathlib import Path as _P
@@ -3375,7 +3371,6 @@ def t39_loai_archive_phai_do_NOI_DUNG_khong_doan_tu_ten():
     bytes. Có ca dương thật: binary sau giải nén phải chạy và khai đúng bản.
     """
     import os
-    import shutil
     import subprocess
     import tempfile
     from pathlib import Path as _P
@@ -4686,11 +4681,11 @@ def t92_A3_A4_A5_A6_so_tap_ten_ref():
 @ca
 def t94_A8_moi_ca_co_dot_bien_ma_san_pham_lam_DO():
     """Chạy mutant trên tệp riêng, tắt bytecode; in đủ số chạy/bị giết."""
-    import importlib, importlib.util, contextlib, io
+    import importlib, importlib.util
     nguon, chay_mut, giet = SCRIPT.read_text(encoding="utf-8"), 0, 0
     muts = [
         ("A1", "for ref in refs:", "for ref in refs[:1]:"),
-        ("A2", "lease = yaml.safe_load(noi_dung)", "lease = {}"),
+        ("A2", "lease = _yaml_theo_blob(cache_yaml, blob, noi_dung)", "lease = {}"),
         ("A2b-co", 'return "HẾT_HẠN" if han <= bay_gio else "CÒN_HẠN"', 'return "CÒN_HẠN"'),
         ("A2b-khong", 'return "HẾT_HẠN" if han <= bay_gio else "CÒN_HẠN"', 'return "KHÔNG_XÁC_ĐỊNH"'),
         ("A2c-giu", "da_chet = bia_mo is True", "da_chet = False"),
@@ -4828,7 +4823,7 @@ def t99_con_tro_treo_chan_xau_khong_chan_ten_truong_cua_spec_va_quet_nguoc():
     raw_tot = raw_xau.replace("TREO", "TOT").replace("write_set:", f"{truong}: x\nwrite_set:")
     raw_chet = raw_xau.replace("TREO", "DA_CHET") + "da_bi_thay_the: MOI\n"
     raw_goi_y = raw_xau.replace("TREO", "GOI-Y").replace(
-        f"{khoa}: [{truong}, {truong}]", f"ghi_chu: vùng_được_phép_chạm")
+        f"{khoa}: [{truong}, {truong}]", "ghi_chu: vùng_được_phép_chạm")
     git = _GitKhoGia({"a"}, {"a"}, [
         ("refs/remotes/origin/a", "ops/leases/xau.yaml", raw_xau),
         ("refs/remotes/origin/a", "ops/leases/cu.yaml", raw_cu),
@@ -7293,8 +7288,8 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
          t192_S8_het_deadline_la_12_va_KHONG_spawn_cat_file_dem_bang_Popen, "GIET", "KhoObject._con_thoi_gian"),
         ("S8-bo-tran-tree-edges", "            if buoc > self.ngan_sach[\"max_tree_or_alias_edges\"]:\n", "            if False:\n",
          t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline, "GIET", "KhoObject.tim"),
-        ("S8-bo-kill-finally", "            if p.poll() is None or (not xong and hasattr(os, \"killpg\")):\n", "            if False:\n",
-         t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay, "GIET", "KhoObject.doc finally kill", _DAU_S8_CHUA_CHET),
+        ("S8-bo-kill-finally", "        if p.poll() is None or hasattr(os, \"killpg\"):\n", "        if False:\n",
+         t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay, "GIET", "KhoObject._dong_batch kill", _DAU_S8_CHUA_CHET),
         ("shallow-bo-chot", "        if self._git_nguon(goc_kho, \"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n",
          "        if False:\n", t132_shallow_va_object_thieu_la_12_khong_phai_vang, "GIET", "KhoObject.__init__"),
         ("M4-gan-luat-moi-som", "        if not SO_THU_HOI_KICH_HOAT and (thu_hoi_S or thu_hoi_T):\n", "        if False:\n",
@@ -7344,10 +7339,10 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
         ("F04-bo-deadline-memo", "        self._con_thoi_gian(f\"memo {oid[:12]}\")\n", "",
          t144_review_F04_deadline_ap_cho_memo_va_luc_hoan_tat, "GIET", "KhoObject.doc cache-hit"),
         ("F04-bo-deadline-truoc-tra", "            self._con_thoi_gian(f\"trước khi trả {oid[:12]}\")\n", "",
-         t144_review_F04_deadline_ap_cho_memo_va_luc_hoan_tat, "GIET", "KhoObject.doc sau wait"),
+         t144_review_F04_deadline_ap_cho_memo_va_luc_hoan_tat, "GIET", "KhoObject.doc trước khi trả"),
         ("F05-bo-tong-tu-header", "                    if self.tong_bytes + kich > self.ngan_sach[\"max_total_object_bytes\"]:\n", "                    if False:\n",
          t146_review_F05_total_budget_truoc_doc_body_va_rc_cat_file, "GIET", "KhoObject.doc header"),
-        ("F05-bo-rc-cat-file", "            if rc != 0:\n                raise Chan(RC_KHONG_XAC_DINH, f\"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc}", "            if False:\n                raise Chan(RC_KHONG_XAC_DINH, f\"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc}",
+        ("F05-bo-rc-cat-file", "            if rc is not None:\n                raise Chan(RC_KHONG_XAC_DINH, f\"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc}", "            if False:\n                raise Chan(RC_KHONG_XAC_DINH, f\"KHÔNG_XÁC_ĐỊNH: cat-file rc={rc}",
          t146_review_F05_total_budget_truoc_doc_body_va_rc_cat_file, "GIET", "KhoObject.doc rc"),
         ("F06-schema-isinstance", "    if type(sv) is not int or sv != 1:   # `1.0`/`True`", "    if isinstance(sv, bool) or sv != 1:   # `1.0`/`True`",
          t147_review_F06_schema_version_la_integer_va_ngay_hop_le, "GIET", "kiem_ban_ghi_thu_hoi"),
@@ -7506,19 +7501,15 @@ def t144_review_F04_deadline_ap_cho_memo_va_luc_hoan_tat():
         finally:
             kho.dong()
         clock[0] = 100.0
-        kho = mod.KhoObject(cay, bay_gio=lambda: clock[0], deadline=101.0)
+        # wp1846 H2: `cat-file` sống dài hạn nên "hoàn tất" là lúc NHẬN ĐỦ body, không phải lúc child thoát. Seam chạy
+        # đúng ở đó: đẩy đồng hồ qua hạn, bytes giữ nguyên ⇒ chỉ chốt "trước khi trả" bắt được.
+        def qua_han(_oid, loai, kich, than):
+            clock[0] = 102.0
+            return loai, kich, than
+        kho = mod.KhoObject(cay, sau_cat_file=qua_han, bay_gio=lambda: clock[0], deadline=101.0)
         popen, children = mod.subprocess.Popen, []
         def theo_doi(*a, **kw):
-            p = popen(*a, **kw); children.append(p); poll, wait = p.poll, p.wait
-            def poll_sau(*a, **kw):
-                rc = poll(*a, **kw)
-                if rc is not None:
-                    clock[0] = 102.0
-                return rc
-            def wait_sau(*a, **kw):
-                rc = wait(*a, **kw); clock[0] = 102.0
-                return rc
-            p.poll, p.wait = poll_sau, wait_sau
+            p = popen(*a, **kw); children.append(p)
             return p
         try:
             with mock.patch.object(mod.subprocess, "Popen", theo_doi):
@@ -7582,24 +7573,20 @@ def t146_review_F05_total_budget_truoc_doc_body_va_rc_cat_file():
             chot(rc == 12 and not reads, f"total byte budget phải chặn trước body: {rc}, reads={reads}, {td}")
         finally:
             kho.dong()
-        # Không thay bytes hoặc nguồn. Tiêm riêng trạng thái kết thúc tiến trình.
+        # Không thay bytes hoặc nguồn. wp1846 H2: tiến trình phải còn sống khi trả lời xong, nên giết THẬT child ngay sau
+        # byte cuối của body: bytes đủ và băm đúng, chỉ trạng thái tiến trình là hỏng.
         kho = mod.KhoObject(cay)
-        def rc_khac_khong(*a, **kw):
-            p = popen(*a, **kw); poll, wait = p.poll, p.wait
-            def poll_sau(*a, **kw):
-                rc = poll(*a, **kw)
-                if rc is not None:
-                    p.returncode = 1
-                    return 1
-                return rc
-            def wait_sau(*a, **kw):
-                wait(*a, **kw); p.returncode = 1
-                return 1
-            p.poll, p.wait = poll_sau, wait_sau
-            return p
+        seen.clear(); nhan = bytearray()
+        def read_roi_giet(fd, n):
+            ra = raw_read(fd, n)
+            if seen and seen[-1].poll() is None and fd == seen[-1].stdout.fileno():
+                nhan.extend(ra)
+                if nhan.endswith(b" blob 4\nnen\n\n"): seen[-1].kill(); seen[-1].wait()
+            return ra
         try:
-            with mock.patch.object(mod.subprocess, "Popen", rc_khac_khong):
+            with mock.patch.object(mod.subprocess, "Popen", theo_doi), mock.patch.object(mod.os, "read", read_roi_giet):
                 rc, td = _ma_chan(mod, kho.doc, oid, "blob")
+            chot(nhan.endswith(b"nen\n\n") and seen[-1].returncode not in (None, 0), f"fixture: child phải chết sau khi trả đủ body: {bytes(nhan)!r}")
             chot(rc == 12, f"cat-file rc!=0 phải 12 dù bytes đã băm đúng: {rc} {td!r}")
         finally:
             kho.dong()
@@ -14743,7 +14730,7 @@ def t234_a1a_recursive_yaml_duplicate_unknown_and_cli_invariance():
         class BadEq:
             def __eq__(self, other): raise ValueError("comparison failed")
         duplicate = dict(_a1a_lease("L"), extra=BadEq())
-        with mock.patch.object(yaml, "safe_load", side_effect=[duplicate, dict(duplicate, extra=BadEq())]):
+        with mock.patch.object(mod, "_yaml_safe_load", side_effect=[duplicate, dict(duplicate, extra=BadEq())]):
             state = mod._doc_bia_mo_mac_dinh(cay, "refs/remotes/origin/master", {"L"})
         chot(state == {"L": "KHONG_XAC_DINH"}, f"comparison exception classified {state}")
 
@@ -18948,7 +18935,7 @@ def t300_wp1837_b_chay_smoke_baseline_vs_fixture_va_oracle():
 
 @ca
 def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
-    """Pha B (wp1837): 19 đột biến phản chứng tối ưu giả (M2 reset memo thật, M3 bơm subprocess.Popen thật,
+    """Pha B (wp1837, thêm M19–M24 của wp1846 H4): 25 đột biến phản chứng tối ưu giả (M2 reset memo thật, M3 bơm subprocess.Popen thật,
     M5a bỏ thực thi thật phase_2_guard chạy trên 1 kho W1 duy nhất qua chay_mot_candidate; M1, M4–M15 khóa
     đầy đủ mọi bất biến chéo O1–O6 theo 9 hàng F04 coverage.md:244–252; M16–M18 đóng B06 của wp1837/dac_ta/3).
 
@@ -19034,12 +19021,11 @@ def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
         m["phase_3_forecast"] = -1
 
     def _dem_0_nhat_quan(r):
-        # Khai một khoá "đọc 0 lần" rồi hạ ĐỒNG BỘ mọi tổng: sum_M, M_by_phase, Gw và hai số spawn vẫn khớp nhau.
+        # Khai một khoá "đọc 0 lần" rồi hạ ĐỒNG BỘ các tổng đếm miss; Gw và hai số spawn không theo sum_M (wp1846 H4).
         c, sb = _w3(r), r["workloads"]["W3"]["manifest"]["shared_blobs"][0]
         c["raw_key_counts"][next(k for k in c["raw_key_counts"] if k != f"blob:{sb}")] = 0
         c["M_by_phase"]["phase_1_lease"] -= 1
-        for truong in ("sum_M", "Gw", "real_spawn_count", "observed_real_spawn_count"):
-            c[truong] -= 1
+        c["sum_M"] -= 1
 
     def _khoa_moi_gia(tp, truong):
         # Thay khoá MỚI của W4b (commit/root chỉ có ở manifest W4b) bằng oid giả, giữ raw_keys khớp raw_key_counts.
@@ -19068,13 +19054,41 @@ def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
             (_khoa_moi_gia("tree", "roots"), ["O5:new_tree_not_in_manifest"]),
         )),
     ]
+    def _dat_spawn(ten_w, gia_tri):
+        # Đặt ĐỒNG BỘ Gw và hai số spawn, nên chỉ công thức Gw (và chặn dưới tương ứng) còn bắt được.
+        def fn(r):
+            c = r["workloads"][ten_w]["candidate"]
+            for truong in ("Gw", "real_spawn_count", "observed_real_spawn_count"): c[truong] = gia_tri(c)
+        return fn
+
+    def _ha_miss(ten_w, con):
+        # Giữ đúng `con` khoá đã đọc và mọi tổng khớp nhau: báo cáo nhất quán nhưng khai quá ít miss.
+        def fn(r):
+            c = r["workloads"][ten_w]["candidate"]
+            c["raw_keys"] = c["raw_keys"][:con]
+            c["raw_key_counts"] = {f"{t}:{o}": 1 for t, o in c["raw_keys"]}
+            c["M_by_phase"] = dict(dict.fromkeys(c["M_by_phase"], 0), ancestry=con); c["sum_M"] = con
+        return fn
+
+    cases_h4 = [
+        ("M19_mot_tien_trinh_moi_miss", _dat_spawn("W1", lambda c: c["Fw"] + 3 * c["Iw"] + c["sum_M"]), {"O6:W1:spawn_accounting"}),
+        ("M20_khong_mo_batch", _dat_spawn("W1", lambda c: c["Fw"] + 3 * c["Iw"]), {"O6:W1:spawn_accounting", "O3:W1_lower_bound"}),
+        ("M21_W3_khong_mo_batch", _dat_spawn("W3", lambda c: c["Fw"] + 3 * c["Iw"]), {"O6:W3:spawn_accounting", "O4:W3_lower_bound"}),
+        ("M22_W4b_them_tien_trinh", _dat_spawn("W4b", lambda c: c["Gw"] + 1), {"O6:W4b:spawn_accounting", "O5:miss_or_Gw_delta_lt_2"}),
+        ("M23_W1_mot_miss", _ha_miss("W1", 1), {"O3:W1_lower_bound"}),
+        ("M24_W3_thieu_miss", _ha_miss("W3", 2 * 8 - 1), {"O4:W3_lower_bound"}),
+    ]
+    for ten, fn, can_co in cases_h4:
+        ok_m, ly_m = _mut(fn)
+        bang(not ok_m and can_co <= set(ly_m), f"đột biến {ten} phải bị bác bởi {can_co}, thấy ok={ok_m} ly_do={ly_m}")
+        killed += 1
     for ten, bien_the in cases_b06:
         for i, (fn, ky_vong) in enumerate(bien_the):
             ok_m, ly_m = _mut(fn)
             bang(not ok_m and sorted(ly_m) == sorted(ky_vong),
                  f"đột biến {ten}[{i}] phải bị bác bởi ĐÚNG {ky_vong}, thấy ok={ok_m} ly_do={ly_m}")
         killed += 1
-    bang(killed == 19, f"tổng đột biến bị giết phải bằng 19/19, thấy {killed}")
+    bang(killed == 25, f"tổng đột biến bị giết phải bằng 25/25, thấy {killed}")
 
 
 @ca
@@ -19209,6 +19223,285 @@ def t305_wp1840_c_kho_nong_ai_dang_giu_khop_duong_cu_va_mac_dinh_van_12():
                 thuc = f"TÍN DỤNG GIẢ: {type(ex).__name__}: {str(ex)[:160]}"
             print(f"đột biến wp1840 kho nông {ten}: {thuc}")
             chot(thuc == "GIẾT", f"mutant {ten} phải chết ở chốt `{dau}`, thực tế: {thuc}")
+
+
+def _dot_bien_wp1846(nhom: str, kiem, muts) -> None:
+    """Chạy `kiem(mod)` trên bản thật (phải XANH) rồi trên từng đột biến ``(tên, cũ, mới, tiền tố chốt)``: chỉ
+    `TinHieuChotCa` mở đầu bằng đúng tiền tố mới được tính là giết; lỗi vô can là tín dụng giả ⇒ ĐỎ."""
+    import importlib
+    import importlib.util
+    kiem(_nap_cong())
+    nguon = SCRIPT.read_text(encoding="utf-8")
+    with San() as s:
+        sys.dont_write_bytecode = True
+        for i, (ten, cu, moi, dau) in enumerate(muts):
+            chot(nguon.count(cu) == 1, f"neo mutant {ten} không duy nhất ({nguon.count(cu)})")
+            p = s / f"lease_publish_wp1846_{nhom}_{i}.py"
+            p.write_text(nguon.replace(cu, moi), encoding="utf-8")
+            importlib.invalidate_caches()
+            spec = importlib.util.spec_from_file_location(f"lp_wp1846_{nhom}_{i}", p)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            try:
+                kiem(mod)
+                thuc = "SỐNG"
+            except TinHieuChotCa as ex:
+                thuc = "GIẾT" if str(ex).startswith(dau) else f"GIẾT SAI CHỖ: {str(ex)[:160]}"
+            except Exception as ex:  # noqa: BLE001 — lỗi vô can không được tính là giết
+                thuc = f"TÍN DỤNG GIẢ: {type(ex).__name__}: {str(ex)[:160]}"
+            chot(thuc == "GIẾT", f"mutant {ten} phải chết ở chốt `{dau}`, thực tế: {thuc}")
+    print(f"đột biến wp1846 {nhom}: {len(muts)}/{len(muts)} giết đúng chốt")
+
+
+# Mỗi dạng: `yaml.safe_load` là oracle — hoặc cùng giá trị (so `repr`, phân biệt 1 với True), hoặc cùng bị từ chối.
+_YAML_CANH_BIEN = (
+    "a: 0x1F", "a: 0b11", "a: 010", "a: 1:30:00", "a: 1_000", "a: yes", "a: on", "a: ~", "a: .inf", "a: 2026-01-01",
+    "a: 2026-01-01T00:00:00Z", "lease_id: 1_000", "lease_id: '1000'", "lease_id: !!str yes", "a: 1\na: 2", "", "- a\n- b",
+    "a: &x [1, 2]\nb: *x", "a: *x", "a: |\n  dòng\n  hai\n", "a: >-\n  x\n  y", "a: [", "[:", "a: b: c", "a: 'x", "<<: {a: 1}",
+    "a: 1\n---\nb: 2", "a: \x07", "a: !!python/name:os.system x", "a: \U0001F600", "a: tiếng Việt", "x" * 1025 + ": 1",
+    "a:\t1", "a: 1\t", "\ta: 1", "\ufeffa: 1", "\n\ufeff", "\n\ufeff[", "!", "a: !", "! x", "{é:}", "{.inf:}", "[a:]",
+    "{0x1F?0x1F, }", "[=010? a]", "%0x1F\u2028%YAML 1.1\n---\n-", b"a: 1", b"a: \xff",
+)
+
+
+def _kiem_wp1846_yaml(mod):
+    import yaml
+    from unittest import mock
+
+    def r(fn, x):
+        try: return "nhận", repr(fn(x))
+        except Exception:  # noqa: BLE001 — chỉ so NHẬN/TỪ CHỐI; lời văn lỗi của hai bộ quét khác nhau
+            return "từ chối", None
+
+    def loader_da_dung(x):
+        goi, that = [], yaml.load
+        with mock.patch.object(yaml, "load", side_effect=lambda v, Loader: goi.append(Loader) or that(v, Loader=Loader)):
+            mod._yaml_safe_load(x)
+        return goi
+
+    mau = list(_YAML_CANH_BIEN) + [p.read_text(encoding="utf-8") for p in sorted((HERE / "leases").glob("*.yaml"))[:25]]
+    for x in mau:
+        chot(r(mod._yaml_safe_load, x) == r(yaml.safe_load, x),
+             f"yaml-parity: {x[:40]!r}: {r(mod._yaml_safe_load, x)} khác {r(yaml.safe_load, x)}")
+    if hasattr(yaml, "CSafeLoader"):
+        chot(loader_da_dung("a: 1") == [yaml.CSafeLoader], "yaml-nhanh: văn bản thường phải đi `CSafeLoader`")
+    with mock.patch.object(yaml, "CSafeLoader", create=True):
+        del yaml.CSafeLoader                                   # PyYAML dựng không kèm libyaml
+        try: dung, loi = loader_da_dung("a: 1"), None
+        except AttributeError as ex: dung, loi = None, ex
+        chot(dung == [yaml.SafeLoader], f"yaml-lui: thiếu `CSafeLoader` phải lùi về `SafeLoader`: {dung} {loi!r}")
+
+    # Cache theo blob_oid: phân tích một lần, và bản trả về là của riêng người gọi.
+    cache, dem, that = {}, [], mod._yaml_safe_load
+    with mock.patch.object(mod, "_yaml_safe_load", side_effect=lambda x: dem.append(x) or that(x)):
+        d1 = mod._yaml_theo_blob(cache, "o1", "a: {b: [1]}")
+        d1["a"]["b"].append("BẨN"); d1["moi"] = 1
+        d2 = mod._yaml_theo_blob(cache, "o1", "a: {b: [1]}")
+    chot(d2 == {"a": {"b": [1]}}, f"cache-ro-ri: sửa kết quả của người gọi trước lọt sang người sau: {d2}")
+    chot(len(dem) == 1, f"cache-phan-tich: cùng blob_oid phải phân tích đúng 1 lần, thấy {len(dem)}")
+    chot(_im_ngoai_le(mod._yaml_theo_blob, cache, "o2", "a: [") is None and "o2" not in cache, "cache-loi: YAML hỏng không được cache")
+
+    # Sổ thu hồi vẫn đi loader riêng bắt khoá trùng (ngoài phạm vi H1).
+    rc, td = _ma_chan(mod, mod._nap_yaml_khong_trung_khoa, b"a: 1\na: 2\n")
+    chot(rc == 12 and "khoá trùng" in td, f"khoa-trung: sổ thu hồi phải bắt khoá trùng: {rc} {td}")
+
+    # Ba hợp đồng lỗi: đọc tệp ⇒ 8 · quét toàn kho ⇒ 12 · dự báo ⇒ KHONG_XAC_DINH, không ném.
+    with San() as s:
+        for i, xau in enumerate((b"a: [\n", b"a: \xff\n", b"- a\n", b"a:\t1\n")):
+            tep = s / f"xau{i}.yaml"; tep.write_bytes(xau)
+            rc, td = _ma_chan(mod, mod._doc_yaml, str(tep))
+            chot(rc == mod.RC_NOI_DUNG, f"hop-dong-8: _doc_yaml({xau!r}) phải 8: {rc} {td}")
+        cay, g = _kho_thu(s)
+        chung = _a1a_lease("L")
+        _a1a_commit_leases(cay, g, "chung blob", {"L.yaml": chung, "L-copy.yaml": chung})
+        g(cay, "push", "-q", "origin", "master")
+        phien = mod._PhienQuetKho(cay)
+        try:
+            with mock.patch.object(mod, "_PHIEN_QUET_HIEN_TAI", phien):
+                ds = [m for m in mod._quet_lease_toan_kho(cay) if m["lease"].get("lease_id") == "L"]
+                chot(len(ds) == 2 and ds[0]["blob"] == ds[1]["blob"], f"fixture: phải có hai đường dẫn chung một blob: {ds}")
+                ds[0]["lease"]["lease_id"] = "BẨN"; ds[0]["lease"]["write_set"].append("BẨN")
+                chot(ds[1]["lease"]["lease_id"] == "L" and "BẨN" not in ds[1]["lease"]["write_set"], "cache-ro-ri: hai lease chung blob dùng chung một dict")
+                tt = mod._doc_bia_mo_mac_dinh(cay, "refs/remotes/origin/master", {"L"})
+                chot(tt == {"L": "KHONG"}, f"cache-ro-ri: dự báo đọc phải bản đã bị sửa: {tt}")
+        finally:
+            phien.dong()
+        (cay / "ops/leases/L.yaml").write_bytes(b"lease_id:\tL\n")
+        g(cay, "add", "-A"); g(cay, "commit", "-qm", "tab"); g(cay, "push", "-q", "origin", "master")
+        rc, out, err = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay))
+        chot(rc == 12 and "YAML hỏng" in err and "Traceback" not in err, f"hop-dong-12: YAML hỏng khi quét phải 12: {rc} {err!r}")
+        tt = mod._doc_bia_mo_mac_dinh(cay, "refs/remotes/origin/master", {"L"})
+        chot(tt == {"L": "KHONG_XAC_DINH"}, f"hop-dong-du-bao: YAML hỏng phải KHONG_XAC_DINH: {tt}")
+
+
+@ca
+def t306_wp1846_h1_yaml_libyaml_giu_parity_va_cache_theo_blob():
+    """#1846 H1: `_yaml_safe_load` khớp `yaml.safe_load` ở cạnh biên (kể cả các dạng libyaml vốn nhận/đọc khác), lùi về
+    `SafeLoader` khi thiếu libyaml; cache theo blob_oid không rò mutation; ba hợp đồng lỗi 8/12/KHONG_XAC_DINH giữ nguyên."""
+    import yaml
+    muts = [("bo-deepcopy", "    return copy.deepcopy(cache[oid])\n", "    return cache[oid]\n", "cache-ro-ri"),
+            ("bo-cache", "    if oid not in cache:\n        cache[oid] = _yaml_safe_load", "    if True:\n        cache[oid] = _yaml_safe_load", "cache-phan-tich"),
+            ("loi-thanh-8", "                raise\n            except Exception as e:\n                raise Chan(RC_KHONG_XAC_DINH,\n                           f\"KHÔNG_XÁC_ĐỊNH: YAML hỏng",
+             "                raise\n            except Exception as e:\n                raise Chan(RC_NOI_DUNG,\n                           f\"KHÔNG_XÁC_ĐỊNH: YAML hỏng", "hop-dong-12")]
+    if hasattr(yaml, "CSafeLoader"):
+        muts += [("bo-chot-lech", "not _YAML_LECH.search(noi_dung)", "True", "yaml-parity"),
+                 ("bo-chot-hoi-cham", "             and not (\"?\" in noi_dung and (\"[\" in noi_dung or \"{\" in noi_dung)))\n", "             )\n", "yaml-parity"),
+                 ("bo-duong-nhanh", "\"CSafeLoader\", yaml.SafeLoader) if nhanh", "\"CSafeLoader\", yaml.SafeLoader) if False", "yaml-nhanh"),
+                 ("bo-duong-lui", "getattr(yaml, \"CSafeLoader\", yaml.SafeLoader)", "yaml.CSafeLoader", "yaml-lui")]
+    _dot_bien_wp1846("h1", _kiem_wp1846_yaml, muts)
+
+
+def _kiem_wp1846_hai_type(mod):
+    class MemoKhongDuyet(dict):
+        def __iter__(self): raise TinHieuChotCa("o1-duyet-memo: `doc` duyệt cả memo để tìm OID trùng")
+
+    with San() as s:
+        cay, (_c0, c1, c2) = _kho_do_thi(s)
+        with mod.KhoObject(cay) as kho:
+            kho.memo = MemoKhongDuyet()
+            kho.commit(c1); kho.commit(c2)
+            for _ in range(2):
+                rc, td = _ma_chan(mod, kho.doc, c2, "blob")
+                chot(rc == 12 and td == f"KHÔNG_XÁC_ĐỊNH: OID {c2[:12]} bị yêu cầu hai type khác nhau",
+                     f"hai-type: OID đã memo là commit, đòi blob phải 12 đúng lời cũ: {rc} {td}")
+            chot(kho.doc(c2, "commit") and kho.so_object == 2, "hai-type: lời từ chối không được làm mất memo")
+            kho.memo.clear()
+            rc, td = _ma_chan(mod, kho.doc, c2, "blob")
+            chot(rc == 12 and "mong đợi blob" in td, f"sau-clear: memo rỗng thì phải ĐỌC rồi so type thật, không tin chỉ mục cũ: {rc} {td}")
+            chot(kho.doc(c2, "commit").startswith(b"tree "), "sau-clear: type đúng phải đọc lại được")
+            rc, td = _ma_chan(mod, kho.doc, c2, "blob")
+            chot(rc == 12 and "hai type" in td, f"hai-type: đọc lại sau clear phải khôi phục chốt: {rc} {td}")
+
+
+@ca
+def t307_wp1846_h3_hai_type_tra_O1_ke_ca_sau_memo_clear():
+    """#1846 H3: chốt "một OID hai type" tra chỉ mục thay vì duyệt memo, giữ nguyên lời lỗi, và không tin chỉ mục khi memo đã clear."""
+    _dot_bien_wp1846("h3", _kiem_wp1846_hai_type, [
+        ("duyet-ca-memo", "        if loai_cu is not None and loai_cu != loai_mong_doi and (loai_cu, oid) in self.memo:\n",
+         "        if any(k[1] == oid and k[0] != loai_mong_doi for k in self.memo):\n", "o1-duyet-memo"),
+        ("bo-ghi-chi-muc", "            self._loai_theo_oid[oid] = loai_mong_doi\n", "", "hai-type"),
+        ("tin-chi-muc-cu", " and (loai_cu, oid) in self.memo:\n", ":\n", "sau-clear")])
+
+
+def _git_tra_loi_roi(s: Path, sau: str) -> Path:
+    """Launcher POSIX: chuyển MỘT câu hỏi cho git thật, rồi làm `sau` (im lặng / thoát) — mô phỏng `cat-file` hỏng giữa phiên."""
+    import shutil
+    p = s / f"git-{len(list(s.glob('git-*')))}.sh"
+    p.write_text(f"#!/bin/sh\nread -r oid\nprintf '%s\\n' \"$oid\" | '{shutil.which('git')}' \"$@\"\n{sau}\n", encoding="utf-8")
+    p.chmod(0o755)
+    return p
+
+
+def _kiem_wp1846_batch(mod, duong_windows: bool = False):
+    """Vòng đời `cat-file --batch` dài hạn. `duong_windows=True` (chỉ trên POSIX) ép nhánh hỏi-trước-đọc-sau của Windows,
+    với `PeekNamedPipe` thay bằng FIONREAD, và cấm hẳn `os.set_blocking`/`select.select` trên nhánh ấy."""
+    import contextlib
+    import select
+    from unittest import mock
+    co_posix, chon_that, mo = hasattr(os, "killpg"), select.select, []
+    popen_that = subprocess.Popen
+
+    def ghi_popen(*a, **k):
+        p = popen_that(*a, **k)
+        if "cat-file" in a[0] and "--batch" in a[0]: mo.append(p)      # bỏ qua git của fixture và của `__init__`
+        return p
+
+    def da_dong(p):
+        return p.poll() is not None and all(x.closed for x in (p.stdin, p.stdout, p.stderr)) and (not co_posix or _nhom_posix_da_chet(p.pid))
+
+    def peek_gia(fd):
+        import array
+        import fcntl
+        import termios
+        so = array.array("i", [0]); fcntl.ioctl(fd, termios.FIONREAD, so)
+        return so[0] or (None if chon_that([fd], [], [], 0)[0] else 0)
+
+    def cam(*_a, **_k): raise TinHieuChotCa("windows-api: nhánh Windows gọi `set_blocking`/`select` lên pipe")
+
+    va = contextlib.ExitStack(); va.enter_context(mock.patch.object(mod.subprocess, "Popen", side_effect=ghi_popen))
+    if duong_windows:
+        for dich, ten, thay in ((mod, "_PIPE_POSIX", False), (mod, "_byte_san_trong_pipe", peek_gia), (os, "set_blocking", cam), (select, "select", cam)):
+            va.enter_context(mock.patch.object(dich, ten, thay))
+    with San() as s, va:
+        cay, (c0, c1, c2) = _kho_do_thi(s)
+        (cay / "lon.bin").write_bytes(bytes(range(256)) * 2048)          # 512 KiB: lớn hơn bộ đệm pipe
+        _g_a0(cay, "add", "-A"); _g_a0(cay, "commit", "-qm", "lon")
+        lon = _g_a0(cay, "rev-parse", "HEAD:lon.bin"); readme = _g_a0(cay, "rev-parse", f"{c2}:README.md")
+        tree0 = _g_a0(cay, "rev-parse", f"{c0}^{{tree}}")
+        try:
+            with mod.KhoObject(cay) as kho:
+                chot(not mo, "mo-lazy: chưa đọc gì thì chưa mở `cat-file`")
+                chot(kho.to_tien(c0, c2) == 2 and len(kho.doc(lon, "blob")) == 524288 and kho.doc(readme, "blob") == b"nen\n", "noi-dung: đọc sai nội dung")
+                chot(len(mo) == 1 and mo[0].poll() is None, f"dung-lai: 5 object phải dùng chung MỘT tiến trình, thấy {len(mo)}")
+                # lỗi ở một object: thu hồi phiên, lượt sau mở phiên mới sạch
+                rc, td = _ma_chan(mod, kho.doc, "0" * 40, "blob")
+                chot(rc == 12 and "missing" in td and da_dong(mo[0]), f"loi-thu-hoi: `missing` phải 12 và thu hồi phiên: {rc} {td}")
+                # child chết giữa hai lần đọc
+                tree2 = kho.commit(c2)[0]; kho.tree(tree2)
+                chot(len(mo) == 2, f"dung-lai: sau lỗi phải mở đúng một phiên mới, thấy {len(mo)}")
+                mo[1].kill(); mo[1].wait()
+                rc, td = _ma_chan(mod, kho.tree, tree0)
+                chot(rc == 12 and "đã thoát" in td and da_dong(mo[1]), f"child-chet: phải 12 trước khi hỏi: {rc} {td}")
+                chot(kho.tree(tree0) and len(mo) == 3, "child-chet: lượt sau phải đọc lại được bằng phiên mới")
+            chot(da_dong(mo[2]), "dong-thu-hoi: `dong()` phải thu hồi tiến trình và đóng ba pipe")
+            # vượt trần kích thước: body chưa đọc còn trong pipe không được lọt sang lượt sau
+            with mod.KhoObject(cay, ngan_sach={"max_object_bytes": 1000}) as kho:
+                rc, td = _ma_chan(mod, kho.doc, lon, "blob")
+                chot(rc == 12 and "max_object_bytes" in td, f"byte-thua: object lớn phải 12: {rc} {td}")
+                rc, td = _ma_chan(mod, kho.doc, readme, "blob")
+                chot(rc == 0 and td == b"nen\n", f"byte-thua: lượt sau phải đọc sạch, không ăn body cũ: {rc} {str(td)[:80]!r}")
+            if not co_posix:
+                return
+            # EOF: child NHẬN câu hỏi thứ hai rồi mới thoát; thoát ngay sau câu đầu là đua với `poll()` của chính lượt đầu.
+            for ten, sau, dau_td in (("im lặng", "sleep 30", "hết deadline reader"), ("EOF", "read -r oid\nexit 3", "header")):
+                with mod.KhoObject(cay) as kho:
+                    kho.git_exe = str(_git_tra_loi_roi(s, sau))
+                    kho.commit(c2)
+                    kho.deadline = time.monotonic() + 0.4; t0 = time.monotonic()
+                    rc, td = _ma_chan(mod, kho.doc, c1, "commit"); troi = time.monotonic() - t0
+                    chot(rc == 12 and dau_td in str(td) and troi < 2.5, f"han-cung: child {ten} sau object đầu phải 12 trong hạn: {rc} sau {troi:.2f}s {td}")
+                    chot(da_dong(mo[-1]), f"loi-thu-hoi: child {ten} phải bị thu hồi cả nhóm")
+            # BrokenPipe thật: `poll` còn thấy sống nhưng đầu đọc stdin đã đóng
+            with mod.KhoObject(cay) as kho:
+                kho.git_exe = str(_git_tra_loi_roi(s, "exec <&-\necho xong >&2\nsleep 30"))
+                kho.commit(c2); mo[-1].stderr.readline()
+                rc, td = _ma_chan(mod, kho.doc, c1, "commit")
+                chot(rc == 12 and "BrokenPipeError" in td and da_dong(mo[-1]), f"broken-pipe: ghi vào stdin đã đóng phải 12: {rc} {td}")
+        finally:
+            for p in mo:
+                if p.poll() is None: _giet_ca_cay(p)
+                if co_posix: _im_ngoai_le(os.killpg, p.pid, 9)
+                for x in (p.stdin, p.stdout, p.stderr): _im_ngoai_le(x.close)
+
+
+@ca
+def t308_wp1846_h2_cat_file_batch_dai_han_deadline_va_thu_hoi():
+    """#1846 H2: một `KhoObject` dùng MỘT `cat-file --batch`; child im lặng, chết sớm, đóng stdin hay object lỗi đều 12 trong
+    hạn và thu hồi cả nhóm; không byte thừa nào lọt sang lượt sau. Kèm nhánh Windows (mô phỏng trên POSIX)."""
+    muts = [("moi-object-mot-tien-trinh", "            p = self._batch or self._mo_batch()\n", "            p = self._mo_batch()\n", "dung-lai"),
+            ("khong-thu-hoi-khi-loi", "            if not xong: self._dong_batch()\n", "            if not xong: pass\n", "loi-thu-hoi"),
+            ("dong-bo-quen-batch", "        try:\n            self._dong_batch()\n        finally:\n", "        if True:\n", "dong-thu-hoi"),
+            ("bo-poll-truoc-khi-hoi", "f\"KHÔNG_XÁC_ĐỊNH: cat-file đã thoát rc={rc} trước khi hỏi {oid[:12]}\")\n", "\"\")\n", "child-chet")]
+    if hasattr(os, "killpg"):
+        muts += [("select-bo-han", "[], [], min(con_cho, 3600.0))", "[], [], 5.0)", "han-cung"),
+                 ("nuot-broken-pipe", "                p.stdin.write((oid + \"\\n\").encode(\"ascii\")); p.stdin.flush()\n",
+                  "                try: p.stdin.write((oid + \"\\n\").encode(\"ascii\")); p.stdin.flush()\n                except BrokenPipeError: raise Chan(RC_KHONG_XAC_DINH, \"\")\n", "broken-pipe")]
+    _dot_bien_wp1846("h2", _kiem_wp1846_batch, muts)
+    if hasattr(os, "killpg"):
+        _dot_bien_wp1846("h2_windows", lambda mod: _kiem_wp1846_batch(mod, duong_windows=True), [
+            ("windows-dung-select", "                if _PIPE_POSIX: select.select(", "                if True: select.select(", "windows-api"),
+            ("windows-dat-khong-chan", "        if _PIPE_POSIX:\n            os.set_blocking(", "        if True:\n            os.set_blocking(", "windows-api")])
+
+
+@ca
+def t309_wp1846_cac_ca_moi_chay_duoc_duoi_codepage_cp1252():
+    """#1846: ba nhóm ca mới chạy trong tiến trình con `PYTHONUTF8=0 PYTHONIOENCODING=cp1252` như `t259`, đọc output bằng bytes."""
+    env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTOR", "PYTHONUTF8", "PYTHONIOENCODING")}
+    env.update(PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
+    con = [subprocess.Popen([sys.executable, "-u", str(Path(__file__).resolve()), CO_CHI_CA + ten], env=env,
+                            cwd=str(HERE.parent), stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for ten in ("t306_", "t307_", "t308_")]
+    ra = [p.communicate()[0].decode("utf-8", "replace") for p in con]
+    for p, out in zip(con, ra):
+        chot(p.returncode == 0 and "lease_publish: 1/1 đạt" in out and "UnicodeEncodeError" not in out, f"cp1252: rc={p.returncode} {out[-400:]!r}")
 
 
 def main(chon=None, nen=None, so=None) -> int:

@@ -106,6 +106,11 @@ def _xoa_chi_doc(path: Path) -> None:
         path.unlink()
 
 
+def _batch_spawns(sum_m: int) -> int:
+    """wp1846 H4: một `KhoObject` mở đúng MỘT `cat-file --batch` ở miss đầu tiên rồi dùng lại; không miss ⇒ không mở."""
+    return 1 if sum_m > 0 else 0
+
+
 def _lstat_dd(p: Path) -> tuple[int, int]:
     st = os.lstat(p)
     return (st.st_dev, st.st_ino)
@@ -549,7 +554,7 @@ def _fixture_ref_candidate(wl: dict[str, Any], luot_idx: int, *,
             }
             rc = lp.RC_DANG_GIU if holders else lp.RC_OK
             sum_m = sum(phase_misses.values())
-            gw = fw_count + 3 * iw_count + sum_m
+            gw = fw_count + 3 * iw_count + _batch_spawns(sum_m)
             phases_ran = [p for p in PHASES_REQUIRED if (phase_misses[p] + phase_hits[p]) > 0]
             return {
                 "candidate_kind": "fixture_ref",
@@ -735,7 +740,7 @@ def kiem_dinh_oracle(report: dict[str, Any]) -> tuple[bool, list[str]]:
                 ly_do.append(f"O6:{name}:count_range:{ten_dem}")
         if c.get("Dw") != sum(max(0, v - 1) for v in rkc.values()):
             ly_do.append(f"O6:{name}:Dw_mismatch")
-        gw_calc = int(c.get("Fw", -1)) + 3 * int(c.get("Iw", -1)) + sum_mbp
+        gw_calc = int(c.get("Fw", -1)) + 3 * int(c.get("Iw", -1)) + _batch_spawns(sum_mbp)
         obs = c.get("observed_real_spawn_count")
         if c.get("Gw") != gw_calc or c.get("real_spawn_count") != c.get("Gw") or obs != c.get("Gw"):
             ly_do.append(f"O6:{name}:spawn_accounting")
@@ -743,7 +748,7 @@ def kiem_dinh_oracle(report: dict[str, Any]) -> tuple[bool, list[str]]:
         _check_samples(f"{name}.cand", c, repeats, ly_do)
 
     # O2 provenance theo từng cặp (blob, path): W2 - W1 == cfg['w2'] - cfg['w1']
-    w1m, w2m = wls["W1"]["manifest"], wls["W2"]["manifest"]
+    w1m, _w2m = wls["W1"]["manifest"], wls["W2"]["manifest"]
     w1b, w2b = wls["W1"]["baseline"], wls["W2"]["baseline"]
     w1c, w2c = wls["W1"]["candidate"], wls["W2"]["candidate"]
     delta_refs = cfg["w2"] - cfg["w1"]
@@ -758,7 +763,7 @@ def kiem_dinh_oracle(report: dict[str, Any]) -> tuple[bool, list[str]]:
     # O3: W1 vs W2 alias invariance
     if w1c.get("Dw") != 0 or w2c.get("Dw") != 0:
         ly_do.append("O3:Dw_nonzero")
-    if w1c.get("Iw", 0) < 1 or w1c.get("Gw", 0) < w1c.get("Fw", 0) + 5:
+    if w1c.get("Iw", 0) < 1 or w1c.get("Gw", 0) < w1c.get("Fw", 0) + 4 or w1c.get("sum_M", 0) < 2:
         ly_do.append("O3:W1_lower_bound")
     if w1c.get("Gw", 10**9) > w1b.get("real_spawn_count", -1):
         ly_do.append("O3:W1_gt_baseline")
@@ -780,7 +785,7 @@ def kiem_dinh_oracle(report: dict[str, Any]) -> tuple[bool, list[str]]:
     raw_commits = {oid for tp, oid in (w3c.get("raw_keys") or []) if tp == "commit"}
     if len(raw_trees & set(w3m.get("roots") or ())) < exp_roots or len(raw_commits & set(w3m.get("commits") or ())) < exp_roots:
         ly_do.append("O4:raw_roots_or_commits_missing")
-    if w3c.get("Gw", 0) < w3c.get("Fw", 0) + 3 * w3c.get("Iw", 0) + 2 * exp_roots:
+    if w3c.get("Gw", 0) < w3c.get("Fw", 0) + 3 * w3c.get("Iw", 0) + 1 or w3c.get("sum_M", 0) < 2 * exp_roots:
         ly_do.append("O4:W3_lower_bound")
     if w3c.get("Gw", 10**9) > w3b.get("real_spawn_count", -1):
         ly_do.append("O4:W3_gt_baseline")
@@ -802,7 +807,8 @@ def kiem_dinh_oracle(report: dict[str, Any]) -> tuple[bool, list[str]]:
         ly_do.append("O5:Dw_nonzero")
     if (w4a.get("Fw"), w4a.get("Iw"), w4a.get("ref_count")) != (w4b.get("Fw"), w4b.get("Iw"), w4b.get("ref_count")):
         ly_do.append("O5:fixed_params_changed")
-    if w4b.get("sum_M", 0) - w4a.get("sum_M", 0) < 2 or w4b.get("Gw", 0) - w4a.get("Gw", 0) < 2:
+    # wp1846 H4: thêm commit/root ⇒ thêm MISS (sum_M), nhưng số tiến trình không đổi vì cùng một phiên batch.
+    if w4b.get("sum_M", 0) - w4a.get("sum_M", 0) < 2 or w4b.get("Gw") != w4a.get("Gw"):
         ly_do.append("O5:miss_or_Gw_delta_lt_2")
     s4a = {tuple(x) for x in (w4a.get("raw_keys") or ())}
     s4b = {tuple(x) for x in (w4b.get("raw_keys") or ())}

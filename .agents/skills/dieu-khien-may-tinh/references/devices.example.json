@@ -1,0 +1,12 @@
+[
+  {
+    "alias": "ASUS",
+    "name": "<asus-computer-name>",
+    "deviceId": "<desktop-commander-device-uuid-asus>"
+  },
+  {
+    "alias": "Desktop",
+    "name": "<desktop-computer-name>",
+    "deviceId": "<desktop-commander-device-uuid-desktop>"
+  }
+]

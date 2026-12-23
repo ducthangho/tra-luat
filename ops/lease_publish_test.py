@@ -5303,8 +5303,8 @@ def t115_tag_khong_nam_trong_pham_vi_quet_lease_va_dot_bien():
     import importlib
     _kiem_tag_khong_nam_trong_pham_vi_quet_lease()
     nguon, ban_goc = SCRIPT.read_text(encoding="utf-8"), SCRIPT
-    cu = '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")'
-    moi = '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags")'
+    cu = '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")'
+    moi = '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes", "refs/tags")'
     bang(nguon.count(cu) == 1, "neo mutant mở phạm vi tag không duy nhất")
     with San() as s:  # mutant riêng một thư mục để không tái dùng nhầm bytecode
         p = s / "mut_mo_pham_vi_quet_tag.py"
@@ -5365,8 +5365,8 @@ def t116_ref_chinh_xac_hinh_dang_va_bon_dot_bien_bat_buoc():
         ("go-check-ref-format", 'hinh_dang = GOI_GIT("check-ref-format", ref, cwd=goc)',
          'hinh_dang = subprocess.CompletedProcess([], 0, "", "")', {"tagpeel", "refnamesai"}),
         ("mo-pham-vi-tag",
-         '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")',
-         '_git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags")',
+         '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")',
+         '_git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes", "refs/tags")',
          {"tag-khong-quet"}),
         ("chan-tag-that", "if p.returncode == 0:\n        return True",
          'if p.returncode == 0 and not ref.startswith("refs/tags/"):\n        return True', {"tagup"}),
@@ -6459,6 +6459,71 @@ def t130_S2_seam_bytes_lech_OID_12_va_parser_KHONG_nhan_byte():
             kho.dong()
 
 
+_DAU_S8_CHUA_CHET, _POPEN_GOC = "S8 tiến trình cat-file im lặng chưa chết sau khi doc() thoát", subprocess.Popen
+def _tao_git_im_lang(s: Path) -> Path:
+    if os.name == "nt": im = s / "git-im-lang.cmd"; im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
+    else: im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+    return im
+def _nhom_posix_da_chet(pid: int, tran: float = 1.0) -> bool:
+    import time
+    han = time.monotonic() + tran
+    while True:
+        try: os.killpg(pid, 0)
+        except ProcessLookupError: return True
+        if time.monotonic() >= han: return False
+        time.sleep(0.005)
+def _con_truc_tiep_posix(pid: int, popen_fn=_POPEN_GOC, dung_proc: bool = True) -> list[int]:
+    import contextlib
+    if dung_proc and (p_proc := Path(f"/proc/{pid}/task/{pid}/children")).is_file():
+        with contextlib.suppress(OSError, ValueError): return [int(x) for x in p_proc.read_text(encoding="ascii").split() if x.isdigit()]
+    with contextlib.suppress(OSError, subprocess.SubprocessError), popen_fn(["ps", "-A", "-o", "pid=,ppid="], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as p_ps:
+        try: out, _ = p_ps.communicate(timeout=5)
+        except BaseException: p_ps.kill(); p_ps.communicate(); raise
+        if p_ps.returncode == 0:
+            return [int(c[0]) for d in out.decode("ascii", "replace").splitlines() if len(c := d.split()) == 2 and c[0].isdigit() and c[1].isdigit() and int(c[1]) == pid and int(c[0]) != p_ps.pid]
+    return []
+
+def _im_ngoai_le(fn, *a, ok=None):
+    try: v = fn(*a); return v if ok is None else ok
+    except Exception: return None
+
+def _do_doc_im_lang(mod, kho, oid: str, loai: str = "commit", dung_proc: bool = True) -> tuple[int, str, float]:
+    import contextlib, time; from unittest import mock
+    popen_that, da_spawn, co_posix, sup_os = mod.subprocess.Popen, [], hasattr(os, "killpg") and hasattr(os, "getpgid"), contextlib.suppress
+    def _ghi_popen(*a, **k):
+        con = popen_that(*a, **k); muc = [con, None, []]; da_spawn.append(muc)
+        if co_posix:
+            with sup_os(OSError): muc[1] = os.getpgid(con.pid)
+            han_chau, chau = time.monotonic() + 1.0, []
+            while con.poll() is None and not (chau := _con_truc_tiep_posix(con.pid, _POPEN_GOC, dung_proc)) and time.monotonic() < han_chau: time.sleep(0.002)
+            muc[2] = chau
+        return con
+    try:
+        t0 = time.monotonic()
+        with mock.patch.object(mod.subprocess, "Popen", side_effect=_ghi_popen): rc, td = _ma_chan(mod, kho.doc, oid, loai)
+        troi = time.monotonic() - t0
+        chot(len(da_spawn) == 1, f"S8 phải spawn đúng 1 cat-file im lặng, được {len(da_spawn)}: rc={rc} td={td}")
+        con0, pg0, chau0 = da_spawn[0]
+        chot(con0.poll() is not None, f"{_DAU_S8_CHUA_CHET}: pid={con0.pid} rc={rc} td={td}")
+        if co_posix:
+            chot(pg0 == con0.pid and pg0 != os.getpgid(0), f"S8 cat-file không mở nhóm riêng: pid={con0.pid} pgid={pg0}")
+            chot(bool(chau0), f"S8 launcher im lặng chưa kịp sinh tiến trình cháu để đo nhóm: pid={con0.pid}")
+            chot(_nhom_posix_da_chet(con0.pid), f"S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống sau 1.0s: pgid={con0.pid}")
+        return rc, td, troi
+    finally:
+        cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)()} | ({os.getpgid(0)} if co_posix else set())
+        for con, pg, chau in da_spawn:
+            if co_posix and pg is None: pg = _im_ngoai_le(os.getpgid, con.pid)
+            chau_cuoi = list(chau) + ((_im_ngoai_le(_con_truc_tiep_posix, con.pid, _POPEN_GOC) or []) if co_posix and con.poll() is None else [])
+            nhom_rieng = co_posix and pg == con.pid and con.pid not in cam
+            if con.poll() is None or (nhom_rieng and _im_ngoai_le(os.killpg, con.pid, 0, ok=True)): _giet_ca_cay(con)
+            if nhom_rieng: _im_ngoai_le(os.killpg, con.pid, 9)
+            for pid_c in (p for p in (chau_cuoi if co_posix else ()) if p not in cam): _im_ngoai_le(os.kill, pid_c, 9)
+            if con.poll() is None: _im_ngoai_le(con.kill)
+            _im_ngoai_le(con.wait, 2)
+            for luong in (x for x in (con.stdin, con.stdout, con.stderr) if x is not None and not x.closed): _im_ngoai_le(luong.close)
+
+
 @ca
 def t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline():
     """Q4.5: bảy trần count/byte/depth biên INCLUSIVE — bound−1/bound/bound+1 ⇒ 12/0/0 (đo theo n = giá trị
@@ -6542,19 +6607,11 @@ def t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline():
         # không có System32); KHÔNG đọc stdin (sản phẩm ghi oid rồi `close()`); KHÔNG ghi stdout
         # (reader phải treo tới deadline). Đo được: ứng viên này chạy đúng dưới CHÍNH `self.env`
         # ấy, nên `SystemRoot`/`COMSPEC` vắng mặt không chặn — thủ phạm KHÔNG nằm ở mã sản phẩm.
-        if os.name == "nt":
-            im = s / "git-im-lang.cmd"
-            im.write_text("@echo off\r\n:lap\r\ngoto lap\r\n", encoding="ascii")
-        else:
-            im = s / "git-im-lang.sh"
-            im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
+        im = _tao_git_im_lang(s)
         kho = mod.KhoObject(cay, deadline=time.monotonic() + 0.6)
         try:
-            kho.git_exe = str(im)
-            t0 = time.monotonic()
-            rc, td = _ma_chan(mod, kho.doc, c3, "commit")
-            troi = time.monotonic() - t0
-            chot(rc == 12 and "kill" in td and troi < 5, f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
+            kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c3, "commit")
+            chot(rc == 12 and "KHÔNG_XÁC_ĐỊNH: hết deadline reader" in td and troi < 5, f"subprocess im lặng phải bị kill trong deadline: rc={rc} sau {troi:.1f}s: {td}")
             # N1: một dòng ĐỌC ĐƯỢC chứng minh ca đã TỚI phần deadline/kill. "Không ném" không
             # phải bằng chứng — ca này từng chết trước đoạn này trên Windows mà suite vẫn chỉ
             # thấy một dòng ĐỎ không nói được nó chết ở đâu. Cố ý TẤT ĐỊNH (không giờ, không
@@ -7236,6 +7293,8 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
          t192_S8_het_deadline_la_12_va_KHONG_spawn_cat_file_dem_bang_Popen, "GIET", "KhoObject._con_thoi_gian"),
         ("S8-bo-tran-tree-edges", "            if buoc > self.ngan_sach[\"max_tree_or_alias_edges\"]:\n", "            if False:\n",
          t131_S8_tam_tran_bound_tru_1_bound_bound_cong_1_va_deadline, "GIET", "KhoObject.tim"),
+        ("S8-bo-kill-finally", "            if p.poll() is None or (not xong and hasattr(os, \"killpg\")):\n", "            if False:\n",
+         t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay, "GIET", "KhoObject.doc finally kill", _DAU_S8_CHUA_CHET),
         ("shallow-bo-chot", "        if self._git_nguon(goc_kho, \"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n",
          "        if False:\n", t132_shallow_va_object_thieu_la_12_khong_phai_vang, "GIET", "KhoObject.__init__"),
         ("M4-gan-luat-moi-som", "        if not SO_THU_HOI_KICH_HOAT and (thu_hoi_S or thu_hoi_T):\n", "        if False:\n",
@@ -7350,8 +7409,8 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
           f"tín dụng giả={len(ket['TIN_DUNG_GIA'])}")
     chot(not ket["TIN_DUNG_GIA"], f"mutant chết vì lỗi VÔ CAN (tín dụng giả): {ket['TIN_DUNG_GIA']}")
     chot(not ket["SAI_KY_VONG"], f"catalog lệch: {ket['SAI_KY_VONG']}")
-    chot(ket["GIET"] + ket["SONG"] == len(muts) == 105, f"mẫu số phải cố định 105 (37 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331): {ket}")
-    chot(ket["GIET"] == 102 and ket["SONG"] == 3, f"catalog kỳ vọng 102 giết / 3 SỐNG: {ket}")
+    chot(ket["GIET"] + ket["SONG"] == len(muts) == 106, f"mẫu số phải cố định 106 (38 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331): {ket}")
+    chot(ket["GIET"] == 103 and ket["SONG"] == 3, f"catalog kỳ vọng 103 giết / 3 SỐNG: {ket}")
 
 
 # wp488 review lượt 1: regression hints; fixture/control local, không mạng.
@@ -7704,6 +7763,9 @@ def t151_review_codex_to_tien_non_tree_metadata_rac_va_khoa_lan_kieu():
         rc, o, e = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", cay)
         chot(rc == 12 and "không phải thư mục" in e and "Traceback" not in e,
              f"consumer: ops là blob phải 12, không suy sổ vắng: {rc} {e[-160:]!r}")
+        rc_so, msg_so = _ma_chan(mod, mod._quet_so_thu_hoi_moi_ref, Path(cay), ["refs/remotes/origin/ops-blob"])
+        chot(rc_so == 12 and "không phải thư mục" in str(msg_so),
+             f"consumer trực tiếp _quet_so_thu_hoi_moi_ref ops=blob phải 12: {rc_so} {msg_so!r}")
     # C2 — consumer: marker rác + policy `{}` ⇒ 12; positive control: marker đúng schema + `{}` ⇒ 0
     RET = "ops/thu-hoi/_ngoai-le-closure.retired.yaml"
     POL = ".github/coordination/change-impact.v1.json"
@@ -15711,6 +15773,41 @@ def t259_wp1331_W1_harness_in_duoc_duoi_codepage_cp1252():
     chot("M3 chốt lớp AST:" in out, f"W2 print trong t258 dưới cp1252: {out[-300:]!r}")
 
 
+@ca
+def t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay():
+    """#1832: đồng hồ tiêm vượt `self.deadline` ngay sau spawn (`đọc cat-file` / `chờ pipe`) vẫn trả 12 và giết cả nhóm."""
+    from unittest import mock
+    mod, co_posix = _nap_cong(), hasattr(os, "killpg") and hasattr(os, "getpgid")
+    with San() as s:
+        cay, (_c0, _c1, c2) = _kho_do_thi(s); im = _tao_git_im_lang(s)
+        for dung_proc in ((True, False) if co_posix else (True,)):
+            for so_nhip_con_han, mau_td in ((2, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại đọc cat-file "), (3, "KHÔNG_XÁC_ĐỊNH: hết deadline reader tại chờ pipe ")):
+                nhip = [0]; kho = mod.KhoObject(cay, bay_gio=lambda han=so_nhip_con_han: (nhip.__setitem__(0, nhip[0] + 1) or (100.0 if nhip[0] <= han else 200.0)), deadline=110.0)
+                try:
+                    kho.git_exe = str(im); rc, td, troi = _do_doc_im_lang(mod, kho, c2, "commit", dung_proc=dung_proc)
+                    chot(rc == 12 and mau_td in td and troi < 5, f"proc={dung_proc} lịch {so_nhip_con_han} đợi 12 + {mau_td!r}, được rc={rc} sau {troi:.2f}s: {td}")
+                finally: kho.dong()
+        if co_posix:
+            kho, da_mo, chau_nl, popen_goc, con_goc = mod.KhoObject(cay, deadline=1e12), [], [], mod.subprocess.Popen, _con_truc_tiep_posix
+            def _nem_khi_co_chau(pid, *a, **k):
+                if not (ds := con_goc(pid, *a, **k)): return []
+                chau_nl.extend(x for x in ds if x not in chau_nl); raise RuntimeError("loi-do-chau")
+            try:
+                kho.git_exe = str(im)
+                with mock.patch.object(mod.subprocess, "Popen", side_effect=lambda *a, **k: [p := popen_goc(*a, **k), da_mo.append(p) if a and a[0] and str(a[0][0]) == str(im) else None][0]), mock.patch.dict(globals(), {"_con_truc_tiep_posix": _nem_khi_co_chau}):
+                    try: _do_doc_im_lang(mod, kho, c2, "commit"); da_nem = False
+                    except RuntimeError as ex: da_nem = str(ex) == "loi-do-chau"
+                nhom_chet = len(da_mo) == 1 and bool(chau_nl) and _nhom_posix_da_chet(da_mo[0].pid)
+                chot(da_nem and nhom_chet and da_mo[0].poll() is not None and all(x.closed for x in (da_mo[0].stdin, da_mo[0].stdout, da_mo[0].stderr) if x), f"ngoại lệ sau spawn phải thu hồi ngay nhóm tiến trình và đóng pipe: da_nem={da_nem} da_mo={da_mo} chau_nl={chau_nl} nhom_chet={nhom_chet}")
+            finally:
+                cam = {0, 1, os.getpid(), getattr(os, "getppid", lambda: 0)(), os.getpgid(0)}
+                for pid_c in (x for x in chau_nl if x not in cam): _im_ngoai_le(os.kill, pid_c, 9)
+                for p_mo in da_mo:
+                    _im_ngoai_le(_giet_ca_cay, p_mo); _im_ngoai_le(p_mo.wait, 2)
+                    for luong in (x for x in (p_mo.stdin, p_mo.stdout, p_mo.stderr) if x is not None and not x.closed): _im_ngoai_le(luong.close)
+                kho.dong()
+
+
 # Bảng đột biến u8-m* (#1331 N1–N3), đăng ký vào catalog của t139: (ID, cũ, mới, [(ca đích, tiền tố `chot`)]).
 _U8_TEXT = ", capture_output=True, text=True"
 _U8_DOT_BIEN = [
@@ -15774,6 +15871,3344 @@ _U8_DOT_BIEN = [
     ("u8-m13-tls-bo-bat-chan", "    except (OSError, ValueError, UnicodeError, Chan):", "    except (OSError, ValueError, UnicodeError):",
      [("t257_wp1331_M5_byte_khong_UTF8_duong_kiem_la_12_chan_doan_la_None", "F3 _tls_tu_git_https_linux")]),
 ]
+
+
+# ===== wp1758 A3-1 (F01/F02/F08) — fixture ref ghim, phân loại miền, parity ai-dang-giu, khóa AST ở chế
+# độ kiểm A riêng. A3-1 KHÔNG chứng nhận nguồn thực (P/D, R/R′, quan sát PID/trace, HEAD vật lý tại P):
+# phần ấy là nghĩa vụ của A3-2. wp1779 (A3-2a1) thêm ĐÚNG MỘT nghĩa vụ vào khối này: cạnh đầu
+# `symbolic-ref --no-recurse` của alias local (t278/t279 và các chốt đếm lệnh đã di trú). =====
+_FX_RM = ("origin", "khac")
+_FX_BLOB_NEN = "56a115ded154186ac33e3bd21ce37d3eb33c84bf"   # blob L tại base 0f784131 (A3/F01)
+_FX_MOC = "2040-01-01T00:00:00+00:00"    # THỜI ĐIỂM GHIM của fixture: ngày commit và "bây giờ" của hai module parity
+
+
+def _fx_g(d, *a):
+    """Git của fixture với ngày tác giả/commit GHIM: OID là hằng, không phụ thuộc giây đồng hồ lúc dựng."""
+    return subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=c", "-c", "commit.gpgsign=false",
+                           "-C", str(d), *a], capture_output=True, encoding="utf-8", errors="replace", check=True,
+                          env=dict(os.environ, GIT_AUTHOR_DATE=_FX_MOC, GIT_COMMITTER_DATE=_FX_MOC)).stdout.strip()
+
+
+def _fx_san(s, mod, dao_thu_tu=False):
+    """Dựng kho quan sát R và kho bare P của fixture rồi ghim manifest TRƯỚC mọi phép đo.
+
+    `dao_thu_tu` đảo THỨ TỰ TẠO ref để chứng minh ảnh không phụ thuộc thứ tự input.
+    """
+    import hashlib
+    R, sach, trace = s / "R", s / "sach", s / "trace"
+    sach.mkdir(); trace.mkdir()
+    _fx_g(s, "init", "-q", "-b", "master", str(R))
+    _fx_g(R, "config", "maintenance.auto", "false"); _fx_g(R, "config", "gc.auto", "0")
+    (R / "a.txt").write_text("a\n", encoding="utf-8")
+    _fx_g(R, "add", "-A"); _fx_g(R, "commit", "-qm", "c0")
+    _moc = int(datetime.fromisoformat(_FX_MOC).timestamp())   # so EPOCH: `%aI` in `Z` từ git 2.45, `+00:00` ở bản cũ
+    bang(_fx_g(R, "log", "-1", "--format=%at %ct") == f"{_moc} {_moc}",
+         "fixture phải GHIM thời điểm commit — OID không được phụ thuộc đồng hồ lúc dựng")
+    o = _fx_g(R, "rev-parse", "HEAD")
+    dat = ["refs/heads/chi-local", "refs/remotes/origin/master", "refs/remotes/khac/master",
+           "refs/remotes/origin/stale", "refs/remotes/origin/topic/HEAD"]
+    for ten in (dat[::-1] if dao_thu_tu else dat):
+        _fx_g(R, "update-ref", ten, o)
+    _fx_g(R, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master")
+    P = s / "P %41.git"      # khoảng trắng và '%41': URI ghép chuỗi thô bị Git giải mã sai, chỉ `as_uri()` tới đúng kho
+    _fx_g(s, "clone", "-q", "--bare", str(R), str(P))
+    for ten in _fx_g(P, "for-each-ref", "--format=%(refname)").splitlines():
+        if ten != "refs/heads/master":
+            _fx_g(P, "update-ref", "-d", ten)
+    _fx_g(P, "symbolic-ref", "HEAD", "refs/heads/master")
+    # wp1830 (điểm 8): Git THẬT suy từ `--exec-path` — trình khởi chạy (`cmd/git.exe`) có PID khác tiến trình ghi trace2 (W1).
+    ep = subprocess.run([mod._git_exe_toi_thieu(), "--exec-path"], capture_output=True, encoding="utf-8", check=True).stdout
+    git = Path(ep.strip()).parent.parent / "bin" / ("git.exe" if sys.platform == "win32" else "git")
+    bang(git.is_file(), f"Git thật suy từ --exec-path phải tồn tại: {git}")
+    ghim = {"git_exe": str(git),
+            # wp1800 (Y08): ba đường discovery ở dạng CHUẨN TẮC (bước 1a0) kể cả khi thư mục tạm đi qua liên kết;
+            # `kho_quan_sat` giữ nguyên như cũ (t278 so argv với chính chuỗi ấy).
+            "duong": {"kho_quan_sat": str(R), "thu_muc_sach": str(sach.resolve()), "gitdir_P": str(P.resolve()),
+                      "tran_discovery": str(s.resolve())},
+            "remote_hop_le": _FX_RM, "remote_canonical": "origin", "nhanh_mac_dinh": "master",
+            "upstream": {"refs/heads/master": ("refs/remotes/origin/master", o), "refs/heads/chi-local": None},
+            "alias_cho_phep": {"refs/remotes/origin/HEAD": "refs/remotes/origin/master"},
+            "tran_occurrence": 10000,
+            # wp1780: danh tính R do T TỰ ĐO (lstat gốc, .git, refs; SHA-256 byte config) ngay sau khi dựng R;
+            # wp1800: danh tính P (lstat gốc, refs; SHA-256 byte config) đo cùng cách ngay sau khi dựng P.
+            "dinh_danh_R": {"goc": _fx80_dd(R), "gitdir": _fx80_dd(R / ".git"), "refs": _fx80_dd(R / ".git/refs"),
+                            "config_sha256": hashlib.sha256((R / ".git/config").read_bytes()).hexdigest()},
+            "dinh_danh_P": {"goc": _fx80_dd(P), "refs": _fx80_dd(P / "refs"),
+                            "config_sha256": hashlib.sha256((P / "config").read_bytes()).hexdigest()}}
+    return ghim, o, trace
+
+
+def _fx_oracle(o):
+    """Oracle VIẾT TAY từ dữ liệu dựng fixture — KHÔNG sinh lại từ đầu ra của API."""
+    up = ("refs/remotes/origin/master", o)
+    return ((0, "refs/heads/chi-local", o, "thuong", "head_cuc_bo", "cuc_bo", None, None),
+            (1, "refs/heads/master", o, "thuong", "head_cuc_bo", "cuc_bo", up, None),
+            (2, "refs/remotes/khac/master", o, "thuong", "tracking_remote_khac", "cuc_bo", None, None),
+            (3, "refs/remotes/origin/HEAD", o, "symref", "alias", "cuc_bo", None, "refs/remotes/origin/master"),
+            (4, "refs/remotes/origin/master", o, "thuong", "tracking_canonical", "cuc_bo", None, None),
+            (5, "refs/remotes/origin/stale", o, "thuong", "tracking_stale", "cuc_bo", None, None),
+            (6, "refs/remotes/origin/topic/HEAD", o, "thuong", "tracking_stale", "cuc_bo", None, None),
+            (7, "HEAD", o, "symref", "server_HEAD", "quang_ba", None, "refs/heads/master"),
+            (8, "refs/heads/master", o, "thuong", "server_head", "quang_ba", None, None))
+
+
+def _fx_mien(o, *stale_them):
+    """Oracle VIẾT TAY của các miền: lease, guard và stale theo thứ tự bytes; alias origin/HEAD KHÔNG thuộc miền nào."""
+    lease = ("refs/heads/chi-local", "refs/heads/master", "refs/remotes/khac/master", "refs/remotes/origin/master")
+    stale = tuple(sorted(f"refs/remotes/origin/{x}" for x in ("stale", "topic/HEAD", *stale_them)))
+    return {"lease": lease, "guard": tuple(sorted(lease + stale)), "stale": stale, "canonical_goc": o,
+            "mac_dinh": "refs/heads/master"}
+
+
+def _fx_goi(mod, ghim, trace, luot, seam=None):
+    return _ma_chan(mod, mod._anh_ref_nguon_fixture, ghim, str(trace), luot, seam)
+
+
+def _fx_trace(trace, luot, duoi):
+    """T đọc THẲNG trace do chính tiến trình Git ghi, không qua lời khai của L (instrumentation argv/số lệnh)."""
+    p = Path(trace) / f"{luot}.{duoi}"
+    return p.read_text(encoding="utf-8", errors="replace") if p.exists() else ""
+
+
+def _fx_argv(trace, luot, duoi):
+    """argv THẬT của tiến trình Git gốc trong bước `duoi` của `luot`, lấy từ trace2 `start`.
+
+    wp1779: `duoi` nhận cả bước đọc cạnh `canh.<i>` (trace `<luot>.canh.<i>.ev.json`) bên cạnh `local`/`bare`.
+    """
+    import json
+    for dong in _fx_trace(trace, luot, duoi + ".ev.json").splitlines():
+        d = json.loads(dong)
+        if d.get("event") == "start":
+            return tuple(d.get("argv") or ())
+    return ()
+
+
+def _fx_so_buoc(trace, luot, loai=None):
+    """Số bước Git ĐÃ CHẠY của một lượt, đếm bằng tệp trace2 mà chính Git ghi ra.
+
+    wp1779: `loai` lọc theo LOẠI bước — `"local"` (liệt kê), `"canh"` (đọc cạnh đầu, tên `<luot>.canh.<i>`) hay
+    `"bare"` (discovery); `None` đếm tất cả. So theo TOKEN của phần đứng SAU tiền tố `<luot>.` (tên lượt không
+    lẫn vào token: lượt tên `canh` vẫn đếm đúng) nên bắt được cả bước lồng của đột biến (`<luot>.lai.local`,
+    `<luot>.lai.canh.<i>`), tức mọi lần đọc lại sau khóa mang token loại đều vào đúng loại của nó.
+    """
+    ten = [p.name[len(luot) + 1:-len(".ev.json")].split(".") for p in Path(trace).glob(f"{luot}.*.ev.json")]
+    return len(ten) if loai is None else len([x for x in ten if loai in x])
+
+
+def _fx_dem(trace, luot):
+    """`(local, canh, bare, TỔNG)` của một lượt. Mọi chốt đếm theo loại PHẢI đi kèm chốt tổng: bước mang nhãn
+    ngoài ba loại (đọc lại sau khóa dưới tên bất kỳ, như `<luot>.phu.0`) chỉ lộ ra ở tổng."""
+    return tuple(_fx_so_buoc(trace, luot, loai) for loai in ("local", "canh", "bare", None))
+
+
+def _fx_f08(anh):
+    """F08/tiêu chí 9: ĐÚNG một cặp cấp đỉnh ("nguon_chung_nhan", "da_chung_nhan" từ wp1830) và KHÔNG occurrence
+    nào (hay nhánh nào khác của tuple) mang giá trị chứng nhận khác."""
+    def quet(x):
+        if isinstance(x, tuple):
+            return sum(quet(y) for y in x)
+        return 1 if x in ("da_chung_nhan", "chua_chung_nhan") else 0
+    cap = [v for k, v in anh if k == "nguon_chung_nhan"]
+    return cap == ["da_chung_nhan"] and quet(anh) == 1
+
+
+def _fx_db(s, mod, cu, moi, i):
+    """Nạp BẢN SAO TẠM của L đã thay đúng một neo; mutation KHÔNG vào diff, hoàn nguyên bằng cách bỏ bản sao."""
+    import importlib.util
+    src = SCRIPT.read_text(encoding="utf-8")
+    bang(src.count(cu) == 1, f"neo đột biến không duy nhất ({src.count(cu)}): {cu!r}")
+    f = s / f"db{i}.py"
+    f.write_text(src.replace(cu, moi), encoding="utf-8")
+    sp = importlib.util.spec_from_file_location(f"lp_db1758_{i}", f)
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def _fx_q(R, o):
+    """OID thứ hai q ≠ o dựng bằng commit-tree — KHÔNG đụng ref nào trong ảnh đã ghim."""
+    return _fx_g(R, "commit-tree", f"{o}^{{tree}}", "-p", o, "-m", "q")
+
+
+def _fx_adv(ghim):
+    """Advertisement THẬT của P đọc NGOÀI phép đo, làm dữ liệu gốc cho các ca seam parser."""
+    return subprocess.run([ghim["git_exe"], "-c", "protocol.file.allow=always", "ls-remote", "--symref",
+                           Path(ghim["duong"]["gitdir_P"]).as_uri(), "HEAD", "refs/heads/*"],
+                          capture_output=True, encoding="utf-8", errors="replace", check=True).stdout   # M08: không theo cp1252
+
+
+def _fx_doi_head(kho, ten, o):
+    """Đổi MỘT head sang OID thứ hai dựng NGAY trong kho ấy — object phải có mặt tại chỗ mới update-ref được."""
+    q = _fx_q(kho, o)
+    _fx_g(kho, "update-ref", ten, q)
+    return q
+
+
+def _fx_them_phu(s, ghim, o, q):
+    """Server có head `phu`, local có refs/heads/phu ĐÚNG OID nhưng KHÔNG tracking — local không bù được."""
+    _fx_g(Path(ghim["duong"]["gitdir_P"]), "update-ref", "refs/heads/phu", o)
+    _fx_g(s / "R", "update-ref", "refs/heads/phu", o)
+    ghim["upstream"]["refs/heads/phu"] = None
+
+
+def _fx_lech_oid(s, ghim, o, q):
+    """Ảnh local TỰ NHẤT QUÁN ở q (tracking + upstream ghim) còn server vẫn quảng bá o — chỉ lệch khi đối chiếu."""
+    _fx_g(s / "R", "update-ref", "refs/remotes/origin/master", q)
+    ghim["upstream"]["refs/heads/master"] = ("refs/remotes/origin/master", q)
+
+
+def _fx_am(mod, ten, sua, manh, seam=None):
+    """Chạy MỘT ca âm trên fixture mới: phải trả đúng 12 kèm nguyên nhân và KHÔNG ảnh một phần."""
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        q = _fx_q(s / "R", o)
+        sua(s, ghim, o, q)
+        rc, tb = _fx_goi(mod, ghim, trace, "N", seam(s, ghim, o, q) if seam else None)
+        chot(rc == 12 and manh in str(tb) and not isinstance(tb, tuple),
+             f"ca âm {ten!r}: mong 12 chứa {manh!r} và KHÔNG ảnh một phần, thấy rc={rc} {tb!r}")
+
+
+def _fx_dot_bien(mod, s0, i, cu, moi, ten, sua, mong, seam=None):
+    """Nạp bản sao L đã thay đúng một neo rồi đo lại: `mong(rc, kq)` đúng nghĩa là ca thật ĐỎ dưới đột biến."""
+    m = _fx_db(s0, mod, cu, moi, i)
+    with San() as s:
+        ghim, o, trace = _fx_san(s, m)
+        q = _fx_q(s / "R", o)
+        sua(s, ghim, o, q)
+        rc, kq = _fx_goi(m, ghim, trace, "M", seam(s, ghim, o, q) if seam else None)
+        chot(mong(rc, kq), f"đột biến {ten!r} không làm đỏ ca tương ứng: rc={rc} {kq!r}")
+
+
+def _fx_seam_head_phu(s, ghim, o, q):
+    """Advertisement khai default là refs/heads/phu trong khi manifest ghim default vẫn là master."""
+    _fx_g(s / "R", "update-ref", "refs/remotes/origin/phu", o)
+    _fx_g(Path(ghim["duong"]["gitdir_P"]), "update-ref", "refs/heads/phu", o)
+    return {"quang_ba_tho": _fx_adv(ghim).replace("ref: refs/heads/master", "ref: refs/heads/phu")}
+
+
+# Neo đột biến dùng lại ở nhiều ca — giữ MỘT bản để neo luôn duy nhất trong nguồn candidate.
+def _fx_neo_tra_lai():
+    """Đột biến "tra lại tên SAU snapshot": chèn một lần liệt kê THỨ HAI sau khi ảnh đã chốt."""
+    return ("    xuat, lease, guard = [], [], []\n",
+            "    xuat, lease, guard = [], [], []\n"
+            "    ban_ghi = _fx1758_anh_cuc_bo(ghim, thu_muc_trace, luot + '.lai')[0]\n")
+
+
+@ca
+def t270_wp1758_a1_anh_bat_bien_oracle_doc_lap_argv_va_thu_tu_provenance():
+    """Tiêu chí 1 (A1/T): tuple từng occurrence khớp oracle VIẾT TAY và thứ tự baseline `_cac_ref_cuc_bo`, giữ mọi
+    alias cùng OID; argv và số lệnh đo bằng trace2 thật; đổi thứ tự tạo ref VÀ thứ tự input không đổi ảnh; sửa/xóa
+    ref hay sửa đầu vào mutable sau chụp không đổi bản đã trả còn lần gọi MỚI thấy thay đổi; bốn đột biến (tra lại
+    tên, bỏ alias cùng OID bằng dedup, canonical lên đầu, tham chiếu mutable) phải đỏ. F08 kiểm trên ca thành công."""
+    mod = _nap_cong()
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        up_list = ghim["upstream"]["refs/heads/master"] = list(ghim["upstream"]["refs/heads/master"])  # đầu vào MUTABLE
+        rc, anh = _fx_goi(mod, ghim, trace, "L1")
+        chot(rc == 0, f"tiêu chí 1 ca sạch phải thành công: rc={rc} {anh!r}")
+        d = dict(anh)
+        chot(d["occurrence"] == _fx_oracle(o) and dict(d["mien"]) == _fx_mien(o),
+             f"occurrence hoặc miền lệch oracle viết tay: {anh!r}")
+        cuc_bo, nen_refs = [x[1] for x in d["occurrence"] if x[5] == "cuc_bo"], mod._cac_ref_cuc_bo(s / "R")[1]
+        chot(cuc_bo == sorted(cuc_bo, key=str.encode) and [t for t in cuc_bo if t in nen_refs] == nen_refs
+             and [t for t in cuc_bo if t not in nen_refs] == ["refs/remotes/origin/HEAD", "refs/remotes/origin/topic/HEAD"],
+             "thứ tự provenance phải theo bytes refname và khớp baseline _cac_ref_cuc_bo; khác biệt CHỦ Ý chỉ gồm alias "
+             f"origin/HEAD và nhánh thường topic/HEAD mà baseline lọc theo hậu tố: {cuc_bo!r} vs {nen_refs!r}")
+        chot(len({x[2] for x in d["occurrence"]}) == 1 and len(d["occurrence"]) == 9,
+             "phải giữ MỌI alias/occurrence cùng OID, không dedup theo OID")
+        bc = dict(d["bang_chung"])
+        # wp1779 di trú: 2 bước nền + ĐÚNG một lệnh cạnh mỗi alias ⇒ `so_lenh` = 2 + `so_canh`, đếm THEO LOẠI.
+        chot(bc["so_lenh"] == 2 + bc["so_canh"] and bc["so_alias"] == 1 and bc["so_canh"] == 1
+             and _fx_dem(trace, "L1") == (1, 1, 1, 3),
+             f"đếm thao tác thật phải là 2 bước nền + 1 cạnh: {bc!r} bước (local, canh, bare, tổng)="
+             f"{_fx_dem(trace, 'L1')}")
+        chot("for-each-ref" in _fx_argv(trace, "L1", "local") and "ls-remote" in _fx_argv(trace, "L1", "bare")
+             and "--no-recurse" not in str(_fx_argv(trace, "L1", "local"))
+             and _fx_argv(trace, "L1", "canh.0")[-3:] == ("symbolic-ref", "--no-recurse", "refs/remotes/origin/HEAD")
+             and _fx_argv(trace, "L1", "canh.1") == (),
+             f"argv thật phải là liệt kê + ĐÚNG MỘT `symbolic-ref --no-recurse` cho alias duy nhất, cạnh đầu KHÔNG "
+             f"nằm trong lệnh liệt kê: {_fx_argv(trace, 'L1', 'local')!r} {_fx_argv(trace, 'L1', 'canh.0')!r}")
+        chot(mod._HOME_RONG is None and (trace / "L1.local.home").is_dir() and (trace / "L1.bare.home").is_dir()
+             and (trace / "L1.canh.0.home").is_dir(),
+             "HOME rỗng của Git phải nằm TRONG thư mục harness (harness dọn), không rò thư mục tạm toàn cục")
+        chot(isinstance(anh, tuple) and isinstance(d["occurrence"], tuple), "API phải trả dữ liệu bất biến")
+        chot(_fx_f08(anh), f"tiêu chí 9 trên ca thành công của tiêu chí 1: {anh[-1]!r}")
+        with San() as s2:
+            g2, o2, tr2 = _fx_san(s2, mod, dao_thu_tu=True)
+            g2.update(remote_hop_le=_FX_RM[::-1], upstream=dict(reversed(list(g2["upstream"].items()))))  # đảo INPUT
+            rc2, a2 = _fx_goi(mod, g2, tr2, "L1")
+            chot(rc2 == 0 and o2 == o and dict(a2)["occurrence"] == _fx_oracle(o2) and a2 == anh and _fx_f08(a2),
+                 f"đổi thứ tự tạo ref và thứ tự input phải cho CÙNG ảnh, đủ tám cột: rc={rc2} {a2!r}")
+        _fx_g(s / "R", "update-ref", "-d", "refs/remotes/origin/stale")
+        chot(dict(anh)["occurrence"] == _fx_oracle(o), "ảnh đã trả phải bất biến sau khi sửa/xóa ref")
+        rc3, a3 = _fx_goi(mod, ghim, trace, "L2")
+        chot(rc3 == 0 and len(dict(a3)["occurrence"]) == 8 and _fx_f08(a3),
+             f"lần gọi MỚI phải thấy thay đổi: rc={rc3} {a3!r}")
+        up_list[0] = "BI_SUA"       # sửa ĐẦU VÀO mutable sau chụp: không ảnh nào đã trả được đổi theo
+        chot(dict(anh)["occurrence"] == _fx_oracle(o) and dict(a3)["occurrence"][1][6] == _fx_oracle(o)[1][6],
+             f"ảnh đã trả không được giữ tham chiếu tới đầu vào mutable: {dict(a3)['occurrence'][1]!r}")
+        for i, (cu, moi, vi) in enumerate((
+                ('sorted(ban_ghi, key=lambda b: b[0].encode("utf-8"))',
+                 'sorted(ban_ghi, key=lambda b: (0 if b[0].startswith("refs/remotes/origin/") else 1, b[0]))',
+                 "thứ tự provenance"),
+                ('    for ten, oid, _d in sorted(ban_ghi, key=lambda b: b[0].encode("utf-8")):',
+                 '    for ten, oid, _d in sorted({b[1]: b for b in ban_ghi}.values(), key=lambda b: b[0]):',
+                 "bỏ alias cùng OID bằng dedup theo OID"),
+                ('return (("occurrence", tuple(xuat)),', 'return (("occurrence", xuat),', "tham chiếu mutable"),
+                (*_fx_neo_tra_lai(), "tra lại tên sau snapshot"))):
+            m = _fx_db(s, mod, cu, moi, f"a1{i}")
+            with San() as sx:
+                gx, ox, trx = _fx_san(sx, m)
+                rcx, ax = _fx_goi(m, gx, trx, "L1")
+                do = (rcx != 0 or dict(ax)["occurrence"] != _fx_oracle(ox)
+                      or not isinstance(dict(ax)["occurrence"], tuple)      # wp1779: đếm THEO LOẠI kèm TỔNG
+                      or _fx_dem(trx, "L1") != (1, 1, 1, 3))
+            chot(do, f"đột biến {vi!r} phải làm đỏ tiêu chí 1")
+
+
+@ca
+def t271_wp1758_a2_default_oid_tracking_upstream_va_du_lieu_hong_deu_chan_12():
+    """Tiêu chí 2 (A2/T): ĐỦ tám ô của tích default × OID × tracking, upstream sai/thiếu/stale/tự vòng/nhánh ma, alias
+    gãy hoặc vòng, ref thường thành symref, duplicate và advertisement hỏng/thiếu/trùng (kể cả dòng symref hỏng), Git
+    lỗi hay không khởi chạy được ở CẢ hai bước, trace2 hỏng, manifest thiếu khóa, đường dẫn tương đối — mỗi lỗi ĐÚNG
+    12 và KHÔNG ảnh một phần; ca dương khóa ĐÚNG tuple từng miền; bốn đột biến miền/đối chiếu phải đỏ."""
+    mod, khong = _nap_cong(), (lambda s, g, o, q: None)
+    sai_md = lambda s, g, o, q: g.update(nhanh_mac_dinh="phu")
+    for ten, sua, manh, seam in (
+            ("default ghim sai", sai_md, "khác default ghim", None),
+            ("tracking lệch OID (local tự nhất quán)", _fx_lech_oid, "thiếu tracking refs/remotes/origin/master", None),
+            ("tracking thiếu dù local đúng OID", _fx_them_phu, "thiếu tracking refs/remotes/origin/phu", None),
+            ("upstream ghim sai tên nhưng cùng OID", lambda s, g, o, q: g["upstream"].update(
+                {"refs/heads/master": ("refs/remotes/origin/khong-co", o)}), "không có cặp (tên đầy đủ, OID)", None),
+            ("thiếu khai báo upstream", lambda s, g, o, q: g["upstream"].pop("refs/heads/chi-local"),
+             "thiếu khai báo upstream", None),
+            ("upstream ghim vào tracking STALE đúng OID", lambda s, g, o, q: g["upstream"].update(
+                {"refs/heads/master": ("refs/remotes/origin/stale", o)}), "trỏ vào tracking STALE", None),
+            ("upstream tự vòng về nhánh local", lambda s, g, o, q: g["upstream"].update(
+                {"refs/heads/master": ("refs/heads/master", o)}), "không trỏ nhánh local, không tự vòng", None),
+            ("upstream khai nhánh ma", lambda s, g, o, q: g["upstream"].update({"refs/heads/ma": None}),
+             "nhánh ma không có trong ảnh cục bộ", None),
+            ("manifest thiếu khóa", lambda s, g, o, q: g.pop("remote_canonical"), "manifest hoặc dữ liệu fixture hỏng", None),
+            ("đường dẫn P tương đối", lambda s, g, o, q: g["duong"].update(gitdir_P="P.git"), "phải TUYỆT ĐỐI", None),
+            ("git_exe tương đối (connector C02)", lambda s, g, o, q: g.update(git_exe="git"), "phải TUYỆT ĐỐI", None),
+            *((f"manifest sai kiểu {k}={v!r} (connector C03)", lambda s, g, o, q, k=k, v=v: g.update({k: v}),
+               "manifest sai kiểu", None) for k, v in (("tran_occurrence", float("nan")), ("tran_occurrence", 10000.5),
+                ("tran_occurrence", True), ("remote_hop_le", "origin"), ("upstream", {"refs/heads/master": {"a": 1, "b": 2}}))),
+            *((f"manifest sai kiểu dinh_danh_R: {ten} (wp1780)", sua, "manifest sai kiểu (dinh_danh_R", None) for ten, sua in (
+                ("thiếu", lambda s, g, o, q: g.pop("dinh_danh_R")),
+                ("thiếu khóa refs", lambda s, g, o, q: g["dinh_danh_R"].pop("refs")),
+                ("phần tử bool", lambda s, g, o, q: g["dinh_danh_R"].update(goc=(True, g["dinh_danh_R"]["goc"][1]))),
+                ("băm không phải 64 hex thường", lambda s, g, o, q: g["dinh_danh_R"].update(
+                    config_sha256="A" + g["dinh_danh_R"]["config_sha256"][1:])),
+                *((ten, lambda s, g, o, q, k=k, f=f: g["dinh_danh_R"].update({k: f(g["dinh_danh_R"].get(k))})) for ten, k, f in (
+                    ("thừa khóa", "them", lambda v: 0), ("goc ba phần tử", "goc", lambda v: (*v, 0)),
+                    ("gitdir là dict", "gitdir", dict.fromkeys), ("refs phần tử float", "refs", lambda v: tuple(map(float, v))),
+                    ("băm 63 ký tự", "config_sha256", lambda v: v[1:]), ("băm kèm LF", "config_sha256", lambda v: v + "\n"),
+                    ("băm có g", "config_sha256", lambda v: "g" + v[1:]), ("băm là bytes", "config_sha256", str.encode))))),
+            # wp1800: các ô của `dinh_danh_P` song song `dinh_danh_R` — dict ĐÚNG ba khóa (không có `gitdir`), cùng luật kiểu.
+            *((f"manifest sai kiểu dinh_danh_P: {ten} (wp1800)", lambda s, g, o, q, f=f: f(g, g.get("dinh_danh_P")),
+               "manifest sai kiểu (dinh_danh_P", None) for ten, f in (
+                ("thiếu", lambda g, v: g.pop("dinh_danh_P")), ("là list", lambda g, v: g.update(dinh_danh_P=list(v.items()))),
+                ("thiếu khóa refs", lambda g, v: v.pop("refs")), ("thừa khóa gitdir", lambda g, v: v.update(gitdir=v["goc"])),
+                ("goc phần tử bool", lambda g, v: v.update(goc=(True, v["goc"][1]))),
+                ("goc ba phần tử", lambda g, v: v.update(goc=(*v["goc"], 0))),
+                ("goc là dict", lambda g, v: v.update(goc=dict.fromkeys(v["goc"]))),
+                ("refs phần tử float", lambda g, v: v.update(refs=tuple(map(float, v["refs"])))),
+                ("refs là chuỗi hai ký tự", lambda g, v: v.update(refs="ab")),
+                *((f"băm {ten}", lambda g, v, f=f: v.update(config_sha256=f(v["config_sha256"]))) for ten, f in (
+                    ("chữ hoa", lambda b: "A" + b[1:]), ("63 ký tự", lambda b: b[1:]), ("kèm LF", lambda b: b + "\n"),
+                    ("có g", lambda b: "g" + b[1:]), ("là bytes", str.encode))))),
+            ("Git không khởi chạy được", lambda s, g, o, q: g.update(git_exe=str(s / "khong-co-git")),
+             "git N.local không khởi chạy được", None),
+            ("alias gãy", lambda s, g, o, q: _fx_g(
+                s / "R", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/khong-co"),
+             "mất bản ghi", None),
+            ("alias vòng", lambda s, g, o, q: (s / "R/.git/refs/remotes/origin/HEAD").write_text(
+                "ref: refs/remotes/origin/HEAD\n", encoding="utf-8"), "mất bản ghi", None),
+            ("ref thường bị thay bằng symref", lambda s, g, o, q: _fx_g(
+                s / "R", "symbolic-ref", "refs/remotes/origin/stale", "refs/remotes/origin/master"),
+             "symref ngoài hợp đồng", None),
+            # wp1780: R đúng ghim, Git lỗi THẬT nhờ một ref lá hỏng (tệp thường); kho khác ghim là ca riêng ngay dưới.
+            ("Git lỗi ở bước local", lambda s, g, o, q: (s / "R/.git/refs/heads/hong").write_text(
+                "khong-phai-oid\n", encoding="utf-8"), "git N.local rc=", None),
+            ("kho_quan_sat trỏ sang thư mục khác ghim (wp1780)", lambda s, g, o, q: g["duong"].update(
+                kho_quan_sat=g["duong"]["thu_muc_sach"]), "bố trí goc của R ở N.local", None),
+            ("gitdir_P trỏ sang thư mục khác ghim (wp1800)", lambda s, g, o, q: g["duong"].update(
+                gitdir_P=g["duong"]["thu_muc_sach"]), "bố trí goc của P ở N.bare", None),
+            ("advertisement trùng bản ghi", khong, "trùng bản ghi",
+             lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + f"{o}\trefs/heads/master\n"}),
+            ("advertisement thiếu head", khong, "không quảng bá symref HEAD hợp lệ", lambda s, g, o, q: {
+                "quang_ba_tho": "\n".join(x for x in _fx_adv(g).splitlines() if x != f"{o}\trefs/heads/master")}),
+            ("advertisement nhiều symref HEAD", khong, "nhiều symref HEAD",
+             lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + "ref: refs/heads/master\tHEAD\n"}),
+            *((f"advertisement có dòng symref hỏng {x!r}", khong, "dòng symref của advertisement hỏng hay ngoài HEAD",
+               lambda s, g, o, q, x=x: {"quang_ba_tho": _fx_adv(g) + x + "\n"}) for x in (
+                "ref: rac-khong-co-tab", "ref: refs/heads/master\trefs/heads/phu", "ref: refs/heads/master\tHEAD\trac")),
+            ("advertisement malformed", khong, "dòng advertisement hỏng",
+             lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + "rac-khong-co-tab\n"}),
+            ("advertisement OID toàn 0", khong, "dòng advertisement hỏng",
+             lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g).replace(o, "0" * 40)}),
+            ("advertisement có ref ngoài refs/heads", khong, "ref ngoài refs/heads",
+             lambda s, g, o, q: {"quang_ba_tho": _fx_adv(g) + f"{o}\trefs/tags/v1\n"})):
+        _fx_am(mod, ten, sua, manh, seam)
+    # Bốn ô PHỐI HỢP còn lại của tích default × OID × tracking (1 = sai/thiếu); ô (0,0,0) là ca dương bên dưới, ba ô
+    # đơn lẻ nằm ở bảng trên. Chẩn đoán là lỗi ĐẦU TIÊN theo thứ tự kiểm của hợp đồng: default rồi mới tới tracking.
+    for md, oid, tr in ((1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)):
+        _fx_am(mod, f"tích default×OID×tracking = ({md}, {oid}, {tr})", lambda s, g, o, q: [
+            f(s, g, o, q) for f, bat in ((sai_md, md), (_fx_lech_oid, oid), (_fx_them_phu, tr)) if bat],
+               "khác default ghim" if md else "thiếu tracking refs/remotes/origin/master")
+    with San() as s:      # wp1800: Git lỗi THẬT ở discovery trên P đúng ghim — bọc lệnh thật, đặt rc 1 sau khi Git chạy
+        ghim, o, trace = _fx_san(s, mod)
+        with _fx79_boc(mod, {}, "N.bare", lambda p: setattr(p, "returncode", 1)):
+            rc, tb = _fx_goi(mod, ghim, trace, "N")
+        chot(rc == 12 and "git N.bare rc=1" in str(tb) and not isinstance(tb, tuple) and _fx_dem(trace, "N") == (1, 1, 1, 3),
+             f"Git lỗi ở bước discovery: mong 12 'git N.bare rc=1' sau đúng một discovery, thấy rc={rc} {tb!r}")
+    for ten, hong in (("trace2 có byte ngoài UTF-8 trong JSON hợp lệ", b'{"event": "x", "rac": "\xff"}\n'),
+                      ("trace2 có bản ghi không phải object", b"123\n"),
+                      ("trace2 có argv sai kiểu", b'{"event": "start", "argv": 7}\n'),
+                      *((f"trace2 argv {x!r} (connector C03)", b'{"event": "start", "argv": ' + x + b'}\n')
+                        for x in (b'"git"', b'{"a": 1}', b'[1, 2]', b'[]'))):
+        with San() as s:
+            ghim, o, trace = _fx_san(s, mod)
+            with _fx_boc_pha(mod, ghim, o, "", [], hong):
+                rc, tb = _fx_goi(mod, ghim, trace, "N")
+            chot(rc == 12 and "trace2 của N.local hỏng" in str(tb) and not isinstance(tb, tuple),
+                 f"ca âm {ten!r}: mong 12 và KHÔNG ảnh một phần, thấy rc={rc} {tb!r}")
+    for luot in ("../thoat", "/tuyet-doi", "a/b", ".an", ""):    # connector C02: `luot` thoát thư mục trace ⇒ 12, không tạo gì
+        with San() as s:
+            ghim, o, trace = _fx_san(s, mod)
+            truoc = sorted(p for p in s.rglob("*"))
+            rc, tb = _fx_goi(mod, ghim, trace, luot)
+            chot(rc == 12 and "tên trơn" in str(tb) and sorted(p for p in s.rglob("*")) == truoc,
+                 f"luot {luot!r}: mong 12 và không tạo tệp nào, thấy rc={rc} {tb!r}")
+    # Tổ hợp KHÔNG khả thi, ghi lại kèm lý do: (default ghim đúng × advertisement KHÔNG có default) không dựng
+    # được thành ca riêng — `ls-remote --symref` của Git luôn phát symref HEAD khi P có HEAD hợp lệ, nên vế ấy
+    # chỉ đạt tới được qua seam parser và đã nằm ở ca "advertisement thiếu head" trên.
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        rc, anh = _fx_goi(mod, ghim, trace, "D1")
+        chot(rc == 0 and dict(dict(anh)["mien"]) == _fx_mien(o) and _fx_f08(anh),
+             f"ca dương: ĐÚNG tuple từng miền — stale chỉ thuộc guard, alias ngoài mọi miền: rc={rc} {anh!r}")
+    with San() as s0:
+        for i, (cu_moi, ten, sua, mong, seam) in enumerate((
+                (("if cuc_bo.get(tr_ten) != oid:", "if tr_ten not in cuc_bo:"),
+                 "tin ảnh local thay vì đối chiếu server", _fx_lech_oid, lambda rc, kq: rc == 0, None),
+                (("    if mac_dinh != mac_dinh_ghim:", "    if False:"),
+                 "bỏ so default được quảng bá", lambda s, g, o, q: None, lambda rc, kq: rc == 0, _fx_seam_head_phu),
+                (('lease.append(ten) if vai in ("head_cuc_bo", "tracking_canonical", "tracking_remote_khac")',
+                  'lease.append(ten) if vai in ("head_cuc_bo", "tracking_canonical", "tracking_remote_khac", "tracking_stale")'),
+                 "đưa stale vào miền lease", lambda s, g, o, q: None,
+                 lambda rc, kq: rc == 0 and "refs/remotes/origin/stale" in dict(dict(kq)["mien"])["lease"], None),
+                (('guard.append(ten) if vai != "alias" else None',
+                  'guard.append(ten) if vai not in ("alias", "tracking_stale") else None'),
+                 "loại stale khỏi miền guard", lambda s, g, o, q: None,
+                 lambda rc, kq: rc == 0 and "refs/remotes/origin/stale" not in dict(dict(kq)["mien"])["guard"], None))):
+            _fx_dot_bien(mod, s0, f"a2{i}", cu_moi[0], cu_moi[1], ten, sua, mong, seam)
+
+
+@ca
+def t272_wp1758_a2_ba_bien_can_occurrence_qua_seam_parser():
+    """Tiêu chí 2 (cận): cận 10.000 occurrence vật lý CỘNG CẢ HAI miền — 9.999 và ĐÚNG cận phải nhận, 10.001 trả
+    12 và không ảnh. Ảnh local mang tracking thật, advertisement đi qua seam parser; đếm mỗi record một lần."""
+    mod = _nap_cong()
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        n = 4995            # 7 record nền + n tracking (ảnh local) + 1 HEAD server + 1 + n head quảng bá = 9.999
+        subprocess.run([ghim["git_exe"], "-C", ghim["duong"]["kho_quan_sat"], "update-ref", "--stdin"],
+                       input="".join(f"create refs/remotes/origin/b{i} {o}\n" for i in range(n)).encode(),
+                       check=True, capture_output=True)   # bytes: text=True trên Windows ghi \r\n, update-ref rc 128
+        seam = {"quang_ba_tho": _fx_adv(ghim) + "".join(f"{o}\trefs/heads/b{i}\n" for i in range(n))}
+        rc, anh = _fx_goi(mod, ghim, trace, "B1", seam)
+        chot(rc == 0 and len(dict(anh)["occurrence"]) == 9999 and _fx_f08(anh),
+             f"biên DƯỚI 9.999 phải nhận: rc={rc} {anh!r}"[:300])
+        for ten in ("chi-local-2", "chi-local-3"):
+            _fx_g(s / "R", "update-ref", f"refs/heads/{ten}", o)
+            ghim["upstream"][f"refs/heads/{ten}"] = None
+            if ten == "chi-local-2":
+                rc2, anh2 = _fx_goi(mod, ghim, trace, "B2", seam)
+                chot(rc2 == 0 and len(dict(anh2)["occurrence"]) == 10000 and _fx_f08(anh2),
+                     f"ĐÚNG cận phải nhận: rc={rc2} {anh2!r}"[:300])
+        ghim["tran_occurrence"] = 10 ** 6        # manifest KHÔNG nâng được cận hợp đồng 10.000
+        rc3, tb3 = _fx_goi(mod, ghim, trace, "B3", seam)
+        chot(rc3 == 12 and "10001 occurrence > cận 10000" in str(tb3) and not isinstance(tb3, tuple),
+             f"biên TRÊN 10.001 phải 12 và KHÔNG ảnh: {rc3} {tb3!r}")
+
+
+@ca
+def t273_wp1758_f02_mapping_duy_nhat_theo_ranh_gioi_ten_va_quyen_cua_tung_mien():
+    """Tiêu chí 3 (A2/T/F02): hai remote giao prefix, remote lạ, alias sai remote và origin/HEAD trực tiếp giả
+    alias đều 12, trong khi nhánh thường team/topic và topic/HEAD vẫn được GIỮ; gốc canonical duy nhất dù stale
+    nằm xen các occurrence cùng OID; đột biến prefix dài nhất và lọc MỌI hậu tố /HEAD đỏ ở hai ca khác nhau."""
+    mod = _nap_cong()
+    def giao_prefix(s, g, o, q):
+        g["remote_hop_le"] = ("origin", "origin/team", "khac")
+        _fx_g(s / "R", "update-ref", "refs/remotes/origin/team/topic", o)
+    for ten, sua, manh in (
+            ("hai remote giao prefix", giao_prefix, "khớp 2 cặp (remote, nhánh)"),
+            ("remote lạ ngoài manifest",
+             lambda s, g, o, q: _fx_g(s / "R", "update-ref", "refs/remotes/la/master", o),
+             "khớp 0 cặp (remote, nhánh)"),
+            ("alias trỏ sang remote khác", lambda s, g, o, q: (
+                _fx_g(s / "R", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/khac/master"),
+                g["alias_cho_phep"].update({"refs/remotes/origin/HEAD": "refs/remotes/khac/master"})),
+             "không phải tracking thường cùng "),
+            ("origin/HEAD là ref trực tiếp giả alias", lambda s, g, o, q: (
+                _fx_g(s / "R", "symbolic-ref", "-d", "refs/remotes/origin/HEAD"),
+                _fx_g(s / "R", "update-ref", "refs/remotes/origin/HEAD", o)),
+             "mang tên alias dành riêng nhưng là ref trực tiếp")):
+        _fx_am(mod, ten, sua, manh)
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        for ten in ("a-stale", "team/topic"):     # stale cùng OID đứng TRƯỚC và SAU origin/master theo bytes
+            _fx_g(s / "R", "update-ref", f"refs/remotes/origin/{ten}", o)
+        rc, anh = _fx_goi(mod, ghim, trace, "P1")
+        vai = {x[1]: x[4] for x in dict(anh)["occurrence"]}
+        chot(rc == 0 and vai["refs/remotes/origin/team/topic"] == "tracking_stale"
+             and vai["refs/remotes/origin/topic/HEAD"] == "tracking_stale"
+             and vai["refs/remotes/origin/HEAD"] == "alias"
+             and vai["refs/remotes/khac/master"] == "tracking_remote_khac" and _fx_f08(anh),
+             f"một remote duy nhất phải GIỮ nhánh thường team/topic và topic/HEAD: rc={rc} {anh!r}")
+        goc = [x for x in dict(anh)["occurrence"] if x[4] == "tracking_canonical"]
+        chot([x[1] for x in goc] == ["refs/remotes/origin/master"]
+             and dict(dict(anh)["mien"]) == _fx_mien(o, "a-stale", "team/topic"),
+             f"gốc canonical phải DUY NHẤT dù stale xen hai phía cùng OID; lease/guard/stale ĐÚNG tuple: {anh!r}")
+    with San() as s0:
+        for i, (cu, moi, ten, sua, mong) in enumerate((
+                ('    if len(cap) != 1:\n        raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {ten} khớp {len(cap)} '
+                 'cặp (remote, nhánh) trong manifest — "\n                                      "không dùng ưu tiên '
+                 'đầu, cuối hay dài nhất")\n    return cap[0]',
+                 '    if not cap:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: 0 cặp")\n'
+                 '    return max(cap, key=lambda c: len(c[0]))',
+                 "chọn prefix dài nhất", giao_prefix, lambda rc, kq: rc == 0),
+                ('_fx1758_tach_remote(ten, remotes)[1] == "HEAD"', 'ten.endswith("/HEAD")',
+                 "lọc MỌI hậu tố /HEAD", lambda s, g, o, q: None,
+                 lambda rc, kq: rc == 12 and "refs/remotes/origin/topic/HEAD" in str(kq)))):
+            _fx_dot_bien(mod, s0, f"f02{i}", cu, moi, ten, sua, mong)
+
+
+def _fx_pha(lenh):
+    """Pha THẬT của một lời gọi Git trong fixture, suy từ chính argv: discovery (`file://`), đọc cạnh đầu của
+    alias (`symbolic-ref`, wp1779) hay lệnh liệt kê cục bộ."""
+    if any(str(x).startswith("file://") for x in lenh):
+        return "bare"
+    return "canh" if "symbolic-ref" in lenh else "liet_ke"
+
+
+def _fx_boc_pha(m, ghim, o, khi, nhat_ky, hong_trace=b""):
+    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi thứ tự pha thật, chen đổi MỘT head của P theo `khi`,
+    hoặc nối `hong_trace` vào trace2 NGAY SAU khi Git thật ghi xong để đo trace hỏng."""
+    from unittest import mock
+    goc_ham, goc_P = m._fx1830_chay, m._fx1776_P
+    def doi_P():
+        nhat_ky.append("doi_P")
+        _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
+    def thay_P(g, nhan):      # wp1800: "sau" = sau khóa local, NGAY TRƯỚC bước 1 (bố trí P) của discovery
+        if khi == "sau" and "doi_P" not in nhat_ky:
+            doi_P()
+        return goc_P(g, nhan)
+    def thay(lenh, env):
+        pha = _fx_pha(lenh)       # wp1779: bước đọc cạnh đầu là pha RIÊNG, nằm giữa `liet_ke` và `bare`
+        if khi == "truoc" and "doi_P" not in nhat_ky and pha == "liet_ke":
+            doi_P()
+        nhat_ky.append(pha)
+        p = goc_ham(lenh, env)
+        if hong_trace:
+            with open(env["GIT_TRACE2_EVENT"], "ab") as f:
+                f.write(hong_trace)
+        return p
+    return mock.patch.multiple(m, _fx1830_chay=thay, _fx1776_P=thay_P)
+
+
+@ca
+def t274_wp1758_f02_chuyen_pha_khoa_local_xong_moi_thay_head_server():
+    """Tiêu chí 4 và hàng Chuyển pha: fixture dương giữ server trả ảnh đúng; fixture âm đổi ĐÚNG MỘT head server
+    sang q NGAY KHI bước chụp local kết thúc (giữ nguyên tracking và oracle gốc) ⇒ trace local-xong → đổi-server →
+    discovery → chặn lệch 12, không ảnh. Đảo thứ tự bị TRACE bắt dù cùng mã lỗi; lỗi local dừng TRƯỚC discovery;
+    chạy chồng cùng mã lượt bị chặn; sửa refs sau khi đối chiếu xong không đổi ảnh đã trả; hai đột biến (bỏ kiểm
+    chéo, đọc lại local) phải đỏ."""
+    mod = _nap_cong()
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        rc, anh = _fx_goi(mod, ghim, trace, "F0")
+        chot(rc == 0 and dict(anh)["occurrence"] == _fx_oracle(o) and dict(dict(anh)["mien"]) == _fx_mien(o)
+             and _fx_f08(anh) and _fx_dem(trace, "F0") == (1, 1, 1, 3),
+             f"fixture DƯƠNG phải trả ảnh và miền đúng sau ĐÚNG một liệt kê + một cạnh + một discovery (TỔNG 3), "
+             f"không đọc lại local dưới nhãn nào: rc={rc} bước={_fx_dem(trace, 'F0')} {anh!r}")
+        # Sửa refs CHỈ SAU khi cả hai lần đọc và đối chiếu đã xong ⇒ ảnh đã trả không đổi (so lại ORACLE độc lập).
+        _fx_doi_head(Path(ghim["duong"]["gitdir_P"]), "refs/heads/master", o)
+        _fx_doi_head(s / "R", "refs/remotes/origin/stale", o)
+        chot(dict(anh)["occurrence"] == _fx_oracle(o), "ảnh đã trả phải bất biến sau khi refs đổi hậu đối chiếu")
+    for khi, mong in (("sau", ["liet_ke", "canh", "doi_P", "bare"]),
+                      ("truoc", ["doi_P", "liet_ke", "canh", "bare"])):
+        with San() as s:
+            ghim, o, trace = _fx_san(s, mod)
+            nhat_ky = []
+            with _fx_boc_pha(mod, ghim, o, khi, nhat_ky):
+                rc, tb = _fx_goi(mod, ghim, trace, "F1")
+            chot(rc == 12 and "thiếu tracking" in str(tb) and not isinstance(tb, tuple) and nhat_ky == mong,
+                 f"chuyển pha {khi!r}: mong trace {mong} và 12 không ảnh, thấy rc={rc} trace={nhat_ky} {tb!r}")
+            # T giữ độc quyền cây và cấu hình từ sau thay đổi đến hết phục vụ: không ai khác đụng P.
+            chot(_fx_g(Path(ghim["duong"]["gitdir_P"]), "rev-parse", "refs/heads/master") != o,
+                 "head của P phải giữ nguyên giá trị T đặt cho tới hết lượt")
+            rc_chong, tb_chong = _fx_goi(mod, ghim, trace, "F1")
+            chot(rc_chong == 12 and "chạy chồng" in str(tb_chong),
+                 f"chạy chồng cùng mã lượt phải bị chặn: {rc_chong} {tb_chong!r}")
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        (s / "R/.git/refs/heads/hong").write_text("khong-phai-oid\n", encoding="utf-8")   # wp1780: R vẫn đúng ghim
+        rc, tb = _fx_goi(mod, ghim, trace, "F2")
+        chot(rc == 12 and "git F2.local rc=" in str(tb) and _fx_trace(trace, "F2", "bare.ev.json") == "",
+             f"lỗi local phải dừng TRƯỚC discovery: {rc} {tb!r}")
+        ghim["duong"]["kho_quan_sat"] = ghim["duong"]["thu_muc_sach"]      # wp1780: kho khác ghim ⇒ chặn TRƯỚC khi chạy Git
+        rc, tb = _fx_goi(mod, ghim, trace, "F4")
+        chot(rc == 12 and "bố trí" in str(tb) and _fx_dem(trace, "F4") == (0, 0, 0, 0) and not list(trace.glob("F4.*")),
+             f"kho quan sát khác ghim phải bị chặn 12 'bố trí' với 0 trace local: {rc} {_fx_dem(trace, 'F4')} {tb!r}")
+    with San() as s0:
+        _fx_dot_bien(mod, s0, "cp0", "if cuc_bo.get(tr_ten) != oid:", "if tr_ten not in cuc_bo:",
+                     "bỏ kiểm chéo local↔server", _fx_lech_oid, lambda rc, kq: rc == 0)
+        m = _fx_db(s0, mod, *_fx_neo_tra_lai(), "cp1")
+        with San() as s:
+            ghim, o, trace = _fx_san(s, m)
+            rc, kq = _fx_goi(m, ghim, trace, "F3")
+            chot(_fx_dem(trace, "F3") == (2, 2, 1, 5) or rc != 0,      # wp1779: số lệnh `local` = 2, kèm TỔNG
+                 f"đột biến ĐỌC LẠI local phải lộ lệnh liệt kê THỨ HAI: bước (local, canh, bare, tổng)="
+                 f"{_fx_dem(trace, 'F3')} rc={rc}")
+
+
+@ca
+def t276_wp1758_f08_moi_ket_qua_thanh_cong_deu_chua_chung_nhan_nguon():
+    """Tiêu chí 9 (A3-1/T/F08): mọi kết quả thành công mang ĐÚNG MỘT cặp cấp đỉnh ("nguon_chung_nhan",
+    "da_chung_nhan" — wp1830 lật giá trị) và KHÔNG nhánh nào khác mang giá trị chứng nhận; ba đột biến (xóa cặp, đổi
+    sang "chua_chung_nhan", thêm cặp thứ hai) phải làm đỏ đúng ca. Tên ca giữ nguyên để không đổi định danh."""
+    mod = _nap_cong()
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        rc, anh = _fx_goi(mod, ghim, trace, "H1")
+        chot(rc == 0 and [k for k, _v in anh].count("nguon_chung_nhan") == 1
+             and dict(anh)["nguon_chung_nhan"] == "da_chung_nhan" and _fx_f08(anh),
+             f"kết quả thành công phải mang đúng một cặp da_chung_nhan: rc={rc} {anh!r}")
+        chot(repr(anh).count("da_chung_nhan") == 1 and "chua_chung_nhan" not in repr(anh),
+             f"giá trị chứng nhận chỉ được nằm ở cặp cấp đỉnh, không ở occurrence nào: {anh!r}")
+    neo = '            ("nguon_chung_nhan", "da_chung_nhan"))'
+    with San() as s0:
+        for i, (cu, moi, ten) in enumerate((
+                (",\n" + neo, ")", "xóa cặp nguon_chung_nhan"),
+                (neo, '            ("nguon_chung_nhan", "chua_chung_nhan"))', "đổi giá trị sang chua_chung_nhan"),
+                (neo, neo[:-1] + ',\n            ("nguon_chung_nhan", "da_chung_nhan"))', "thêm cặp thứ hai"))):
+            m = _fx_db(s0, mod, cu, moi, f"f08{i}")
+            with San() as s:
+                ghim, o, trace = _fx_san(s, m)
+                rc, kq = _fx_goi(m, ghim, trace, "H2")
+            chot(rc == 0 and not _fx_f08(kq), f"đột biến {ten!r} phải làm đỏ chốt F08: rc={rc} {kq!r}")
+
+
+# ===== wp1779 A3-2a1 — CẠNH ĐẦU của alias local. A3-2a1 KHÔNG kiểm nguồn của từng lệnh (A3-2a2), không quan
+# sát tầng hệ điều hành và KHÔNG tạo symlink hệ thống tệp: chuỗi alias dựng bằng `git symbolic-ref`. =====
+def _fx79_hai_alias(s, ghim):
+    """Alias thứ hai trên remote `khac` để lặp hợp đồng cho remote ngoài canonical theo manifest."""
+    _fx_g(s / "R", "symbolic-ref", "refs/remotes/khac/HEAD", "refs/remotes/khac/master")
+    ghim["alias_cho_phep"]["refs/remotes/khac/HEAD"] = "refs/remotes/khac/master"
+
+
+def _fx79_chuoi(s, ghim, rm):
+    """Chuỗi alias → `refs/fixture/trung-gian` → tracking: ĐÍCH CUỐI và OID GIỮ NGUYÊN (đo được: `for-each-ref`
+    `%(symref)` vẫn báo thẳng tracking), ref trung gian nằm NGOÀI miền liệt kê nên tập ref không đổi. Fixture TỰ
+    ĐO điều ấy ở mỗi lần dựng: ảnh liệt kê trước và sau phải giống từng byte, chỉ CẠNH ĐẦU đổi sang trung gian."""
+    R, liet_ke = s / "R", ("for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes")
+    truoc = _fx_g(R, *liet_ke)
+    _fx_g(R, "symbolic-ref", "refs/fixture/trung-gian", f"refs/remotes/{rm}/master")
+    _fx_g(R, "symbolic-ref", f"refs/remotes/{rm}/HEAD", "refs/fixture/trung-gian")
+    bang(_fx_g(R, *liet_ke) == truoc
+         and _fx_g(R, "symbolic-ref", "--no-recurse", f"refs/remotes/{rm}/HEAD") == "refs/fixture/trung-gian",
+         f"ca chuỗi ở {rm!r} phải GIỮ NGUYÊN tên, tập ref trong miền liệt kê, đích cuối và OID; chỉ cạnh đầu đổi")
+
+
+def _fx79_boc(m, so, nhan, viec):
+    """Bọc LỆNH THẬT của fixture (không thêm hook vào L): ghi env THẬT của TỪNG lệnh Git vào `so` theo nhãn trace,
+    đúng thứ tự chạy, và chạy `viec(p)` NGAY SAU lệnh mang nhãn `nhan` — để T phá bằng chứng cạnh đúng giữa bước
+    liệt kê và bước đọc cạnh, hoặc gắn cảnh báo stderr (rc vẫn 0) vào ĐÚNG MỘT lệnh của bước local."""
+    from unittest import mock
+    goc_ham = m._fx1830_chay
+    def thay(lenh, env):
+        p = goc_ham(lenh, env)
+        ten = Path(env["GIT_TRACE2_EVENT"]).name[:-len(".ev.json")]
+        so[ten] = dict(env)
+        if ten == nhan:
+            viec(p)
+        return p
+    return mock.patch.object(m, "_fx1830_chay", thay)
+
+
+def _fx79_cau_truc(anh, luot, n):
+    """Tiêu chí riêng A3-2a1 trên MỘT kết quả thành công: ĐÚNG bốn cặp cấp đỉnh theo ĐÚNG thứ tự (không thêm cặp
+    mới), cặp CUỐI là ("nguon_chung_nhan", "da_chung_nhan") (wp1830 lật giá trị; `_fx_f08` đổi theo), và chi
+    phí cạnh nằm trong cặp `bang_chung` ĐÃ CÓ: tuple bất biến, bốn khóa theo thứ tự, `so_lenh` = 2 + `so_canh`,
+    đều là SỐ nguyên (không đường dẫn)."""
+    return (isinstance(anh, tuple)
+            and tuple(k for k, _v in anh) == ("occurrence", "mien", "bang_chung", "nguon_chung_nhan")
+            and anh[-1] == ("nguon_chung_nhan", "da_chung_nhan") and _fx_f08(anh)
+            and anh[2] == ("bang_chung", (("luot", luot), ("so_alias", n), ("so_lenh", 2 + n), ("so_canh", n)))
+            and all(type(v) is int for _k, v in anh[2][1][1:]))
+
+
+def _fx79_am(mod, ten, sua, manh, dem, nhan, viec):
+    """MỘT ca âm của bước cạnh trên fixture HAI alias: đúng 12 kèm nguyên nhân, KHÔNG ảnh một phần, chặn TRƯỚC
+    discovery (trace bare RỖNG) và số bước theo loại kèm tổng đúng `dem` — không lệnh nào chạy sau điểm chặn.
+    `nhan`/`viec` (nếu có) chen một việc NGAY SAU lệnh thật mang nhãn `N.<nhan>`."""
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        _fx79_hai_alias(s, ghim)
+        sua(s, ghim, o)
+        with _fx79_boc(mod, {}, nhan and f"N.{nhan}", lambda p: viec(s, p)):
+            rc, tb = _fx_goi(mod, ghim, trace, "N")
+        chot(rc == 12 and manh in str(tb) and not isinstance(tb, tuple)
+             and _fx_trace(trace, "N", "bare.ev.json") == "" and _fx_dem(trace, "N") == dem,
+             f"ca âm cạnh {ten!r}: mong 12 chứa {manh!r}, KHÔNG ảnh một phần, chặn TRƯỚC discovery với bước (local, "
+             f"canh, bare, tổng)={dem}; thấy rc={rc} bước={_fx_dem(trace, 'N')} {tb!r}")
+
+
+def _fx79_neo_sau_khoa():
+    """Đột biến "đọc cạnh SAU KHÓA" dưới nhãn NGOÀI ba loại: lookup lại tên alias sau khi ảnh local đã chốt — hợp
+    đồng cấm. Chốt đếm theo loại MÙ với nhãn này; chỉ chốt TỔNG số bước bắt được."""
+    return ("    xuat, lease, guard = [], [], []\n",
+            "    xuat, lease, guard = [], [], []\n"
+            "    _fx1758_goi_git(ghim, ['-C', ghim['duong']['kho_quan_sat'], 'symbolic-ref', '--no-recurse',\n"
+            "                           sorted(canh)[0]], thu_muc_trace, luot + '.phu.0', {})\n")
+
+
+@ca
+def t278_wp1779_a3_2a1_canh_dau_alias_local_tren_ca_hai_remote():
+    """Tiêu chí 8 (A2/T/F02, trừ vế "kiểm đúng nguồn của từng lệnh" và vế "hoặc sai nguồn" — A3-2a2): cặp DƯƠNG
+    origin/HEAD và khac/HEAD trỏ THẲNG tracking cùng remote phải đạt với ĐÚNG MỘT `git -C <R ghim> symbolic-ref
+    --no-recurse` mỗi alias, chạy SAU lần liệt kê duy nhất và TRƯỚC discovery, cùng cách ly env như lệnh liệt kê,
+    ghi trace và đếm trong `bang_chung` (cấu trúc tuple và cặp cuối giữ nguyên); namespace ref và cấu hình của R
+    nguyên vẹn suốt lượt. Bảng ca ÂM: chuỗi qua `refs/fixture/trung-gian` tới CÙNG đích cuối và CÙNG OID ở từng
+    remote, alias ngoài danh mục, mất bản ghi (gãy, vòng), sai remote, HEAD trực tiếp giả alias, trung gian trong
+    miền, THIẾU cạnh (Git lỗi hoặc đầu ra rỗng ở lệnh cạnh) và CẢNH BÁO stderr ở TỪNG lệnh của bước local — mỗi
+    ca đúng 12, không ảnh một phần, TRƯỚC discovery (trace bare rỗng), không lần theo chuỗi (đếm theo loại kèm
+    tổng). Đột biến đọc cạnh ĐỆ QUY (chỉ so đích cuối) phải làm đỏ đúng ca chuỗi ở cả hai remote dù OID không đổi."""
+    mod, alias = _nap_cong(), ("refs/remotes/khac/HEAD", "refs/remotes/origin/HEAD")
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        _fx79_hai_alias(s, ghim)
+        R, so = s / "R", {}
+        ns = lambda: (_fx_g(R, "for-each-ref", "--format=%(refname) %(objectname) %(symref)"),
+                      _fx_g(R, "config", "--local", "--list"))
+        truoc = ns()
+        with _fx79_boc(mod, so, None, None):
+            rc, anh = _fx_goi(mod, ghim, trace, "A1")
+        chot(rc == 0 and _fx79_cau_truc(anh, "A1", 2),
+             f"cặp alias THẲNG trên hai remote phải ĐẠT, giữ ĐÚNG bốn cặp cấp đỉnh với cặp CUỐI da_chung_nhan và "
+             f"đếm đủ chi phí cạnh trong bang_chung đã có: rc={rc} {anh!r}")
+        chot({x[1]: x[7] for x in dict(anh)["occurrence"] if x[4] == "alias"}
+             == {"refs/remotes/origin/HEAD": "refs/remotes/origin/master",
+                 "refs/remotes/khac/HEAD": "refs/remotes/khac/master"},
+             f"cạnh đầu ghi trong ảnh phải khớp manifest ở CẢ hai remote: {anh!r}")
+        # Mỗi alias ĐÚNG MỘT lệnh cạnh trên R ghim, theo thứ tự tên, SAU liệt kê và TRƯỚC discovery; KHÔNG lệnh nào
+        # khác dưới bất kỳ nhãn nào (tổng 4, danh sách lệnh thật đúng bốn nhãn theo thứ tự chạy).
+        chot(_fx_dem(trace, "A1") == (1, 2, 1, 4) and list(so) == ["A1.local", "A1.canh.0", "A1.canh.1", "A1.bare"]
+             and [_fx_argv(trace, "A1", f"canh.{i}")[1:] for i in range(3)]
+             == [("-C", str(R), "symbolic-ref", "--no-recurse", a) for a in alias] + [()],
+             f"phải có ĐÚNG MỘT `git -C <R> symbolic-ref --no-recurse` mỗi alias, trong bước local: bước (local, "
+             f"canh, bare, tổng)={_fx_dem(trace, 'A1')} lệnh={list(so)} "
+             f"argv={[_fx_argv(trace, 'A1', f'canh.{i}') for i in range(3)]!r}")
+        chung = lambda nhan: {k: v for k, v in so[nhan].items()
+                              if k not in ("HOME", "GIT_TRACE_SETUP", "GIT_TRACE2_EVENT", "GIT_TRACE2_PARENT_SID")}
+        chot(all(chung(f"A1.canh.{i}") == chung("A1.local") and (trace / f"A1.canh.{i}.home").is_dir()
+                 and so[f"A1.canh.{i}"]["HOME"] == str(trace / f"A1.canh.{i}.home") for i in (0, 1)),
+             f"lệnh cạnh phải dùng CÙNG env dựng từ rỗng như lệnh liệt kê, HOME rỗng RIÊNG trong harness: {so!r}")
+        ma = [so[n].get("GIT_TRACE2_PARENT_SID") for n in so]
+        chot(len(set(ma)) == len(so) == 4 and all(x and x.startswith(f"tl-{n}-") for x, n in zip(ma, so)),
+             f"wp1830: mỗi lệnh mang MÃ LƯỢT RIÊNG trong env của chính nó, đôi một khác nhau: {ma!r}")
+        chot(ns() == truoc, "namespace ref và cấu hình của R phải NGUYÊN VẸN từ trước lượt tới sau khi ảnh đã khóa")
+    khong = lambda s, g, o: None
+    xoa = lambda rm: (lambda s, p: _fx_g(s / "R", "symbolic-ref", "-d", f"refs/remotes/{rm}/HEAD"))
+    canh_bao = lambda s, p: setattr(p, "stderr", "warning: cảnh báo giả lập\n")
+    for ten, sua, manh, dem, nhan, viec in (
+            *((f"chuỗi qua trung gian ngoài miền ở {rm}", lambda s, g, o, rm=rm: _fx79_chuoi(s, g, rm),
+               f"cạnh đầu của alias refs/remotes/{rm}/HEAD đọc được ['refs/fixture/trung-gian']", dem, None, None)
+              for rm, dem in (("origin", (1, 2, 0, 3)), ("khac", (1, 1, 0, 2)))),
+            ("alias ngoài danh mục (manifest không ghim khac/HEAD)", lambda s, g, o: g["alias_cho_phep"].pop(alias[0]),
+             f"alias {alias[0]} có đích cuối 'refs/remotes/khac/master', manifest ghim None", (1, 0, 0, 1), None, None),
+            ("alias gãy (mất bản ghi)", lambda s, g, o: _fx_g(
+                s / "R", "symbolic-ref", alias[0], "refs/remotes/khac/khong-co"), "mất bản ghi", (1, 0, 0, 1), None, None),
+            ("alias vòng (mất bản ghi)", lambda s, g, o: (s / "R/.git" / alias[1]).write_text(
+                f"ref: {alias[1]}\n", encoding="utf-8"), "mất bản ghi", (1, 0, 0, 1), None, None),
+            ("alias trỏ sang remote khác", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", alias[1], "refs/remotes/khac/master"),
+                g["alias_cho_phep"].update({alias[1]: "refs/remotes/khac/master"})),
+             "không phải tracking thường cùng ", (1, 0, 0, 1), None, None),
+            ("origin/HEAD là ref trực tiếp giả alias", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", "-d", alias[1]), _fx_g(s / "R", "update-ref", alias[1], o)),
+             "mang tên alias dành riêng nhưng là ref trực tiếp", (1, 0, 0, 1), None, None),
+            ("trung gian TRONG miền liệt kê", lambda s, g, o: (
+                _fx_g(s / "R", "symbolic-ref", "refs/remotes/origin/trung-gian", "refs/remotes/origin/master"),
+                _fx_g(s / "R", "symbolic-ref", alias[1], "refs/remotes/origin/trung-gian")),
+             "refs/remotes/origin/trung-gian là symref ngoài hợp đồng", (1, 0, 0, 1), None, None),
+            # wp1780 di trú: xóa alias ngay sau lệnh liệt kê bị bước kiểm bố trí SAU lệnh của `N.local` bắt trước khi
+            # lệnh cạnh nào chạy; vế "lệnh cạnh rc khác 0" giữ bằng ca thay thế ngay dưới.
+            *((f"alias {rm}/HEAD biến mất ngay sau lệnh liệt kê", khong, "bố trí R/.git đổi trong lệnh N.local",
+               (1, 0, 0, 1), "local", xoa(rm)) for rm in ("khac", "origin")),
+            ("thiếu cạnh: lệnh cạnh rc khác 0", khong, "git N.canh.0 rc=1", (1, 1, 0, 2), "canh.0",
+             lambda s, p: setattr(p, "returncode", 1)),
+            ("thiếu cạnh: lệnh cạnh không in dòng nào", khong, f"cạnh đầu của alias {alias[0]} đọc được []",
+             (1, 1, 0, 2), "canh.0", lambda s, p: setattr(p, "stdout", "")),
+            ("lệnh cạnh in THỪA một dòng dù dòng đầu đúng", khong, f"cạnh đầu của alias {alias[0]} đọc được ['refs/"
+             "remotes/khac/master', 'refs/remotes/khac/master']", (1, 1, 0, 2), "canh.0",
+             lambda s, p: setattr(p, "stdout", p.stdout * 2)),
+            ("thiếu bằng chứng trace2 của lệnh cạnh", khong, "thiếu bằng chứng trace2 cho bước N.canh.1",
+             (1, 2, 0, 3), "canh.1", lambda s, p: (s / "trace/N.canh.1.ev.json").write_text("", encoding="utf-8")),
+            *((f"cảnh báo stderr (rc vẫn 0) ở lệnh {nhan}", khong, f"git N.{nhan} rc=0: warning: cảnh báo giả lập",
+               (1, i, 0, i + 1), nhan, canh_bao) for i, nhan in enumerate(("local", "canh.0", "canh.1")))):
+        _fx79_am(mod, ten, sua, manh, dem, nhan, viec)
+    with San() as s0:
+        for rm in _FX_RM:
+            _fx_dot_bien(mod, s0, f"c79{rm}", '"symbolic-ref", "--no-recurse", ten', '"symbolic-ref", ten',
+                         f"đọc cạnh ĐỆ QUY (chỉ so đích cuối) trên ca chuỗi ở {rm}",
+                         lambda s, g, o, q, rm=rm: (_fx79_hai_alias(s, g), _fx79_chuoi(s, g, rm)),
+                         lambda rc, kq: rc == 0)
+
+
+@ca
+def t279_wp1779_a3_2a1_local_heads_tracking_alias_khong_lookup_sau_khoa():
+    """Hàng nghiệm thu "Local heads, tracking và alias": ghi TỪNG ref thường và cạnh đầu symref trước khóa local
+    (oracle VIẾT TAY đủ tám cột cho hai remote); nhánh thường `topic/HEAD` ở CẢ hai remote vẫn được GIỮ và KHÔNG
+    tốn lệnh cạnh; sau khóa KHÔNG lookup lại tên — danh sách lệnh thật đúng bốn nhãn, TỔNG số bước khớp, và đột
+    biến đọc cạnh sau khóa dưới nhãn ngoài ba loại phải lộ ở tổng; tên lượt trùng token loại vẫn đếm đúng theo
+    tiền tố. Kiểm đích TRỰC TIẾP theo manifest: từng vế của phép so cạnh đầu (manifest, đích cuối trong ảnh, bản
+    ghi đích trực tiếp là ref thường, đúng remote, đúng tên, đúng OID trong cùng ảnh) đo bằng lời gọi THẲNG
+    `_fx1779_canh_dau` trên ảnh dựng tay, vì qua API các vế ấy bị kiểm đích cuối của A3-1 chặn trước. Các ca gãy,
+    vòng, sai remote và HEAD trực tiếp giả alias giữ nguyên ở t271/t273, lặp lại kèm chốt TRƯỚC discovery ở t278."""
+    mod = _nap_cong()
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        _fx79_hai_alias(s, ghim)
+        _fx_g(s / "R", "update-ref", "refs/remotes/khac/topic/HEAD", o)   # nhánh THƯỜNG hậu tố /HEAD ở remote khác
+        so = {}
+        with _fx79_boc(mod, so, None, None):
+            rc, anh = _fx_goi(mod, ghim, trace, "K1")
+        chot(rc == 0 and _fx79_cau_truc(anh, "K1", 2),
+             f"ca sạch hai remote phải ĐẠT, giữ ĐÚNG bốn cặp cấp đỉnh với cặp CUỐI da_chung_nhan: rc={rc} {anh!r}")
+        mong = [x[1:] for x in _fx_oracle(o)]       # oracle viết tay của fixture gốc + hai bản ghi của remote `khac`
+        mong[2:2] = [("refs/remotes/khac/HEAD", o, "symref", "alias", "cuc_bo", None, "refs/remotes/khac/master")]
+        mong[4:4] = [("refs/remotes/khac/topic/HEAD", o, "thuong", "tracking_remote_khac", "cuc_bo", None, None)]
+        oc = dict(anh)["occurrence"]
+        chot([x[0] for x in oc] == list(range(11)) and [x[1:] for x in oc] == mong,
+             f"từng ref thường và cạnh đầu của alias phải ghi đủ cho CẢ hai remote, topic/HEAD ở hai remote giữ "
+             f"nguyên là ref thường: {oc!r}")
+        chot(_fx_dem(trace, "K1") == (1, 2, 1, 4) and list(so) == ["K1.local", "K1.canh.0", "K1.canh.1", "K1.bare"]
+             and [_fx_argv(trace, "K1", f"canh.{i}")[-1] for i in (0, 1)]
+             == ["refs/remotes/khac/HEAD", "refs/remotes/origin/HEAD"],
+             f"sau khóa KHÔNG lookup lại tên và topic/HEAD KHÔNG tốn lệnh cạnh: bước (local, canh, bare, tổng)="
+             f"{_fx_dem(trace, 'K1')} lệnh={list(so)}")
+        rc2, a2 = _fx_goi(mod, ghim, trace, "canh")     # tên lượt TRÙNG token loại: đếm theo đúng tiền tố lượt
+        chot(rc2 == 0 and _fx79_cau_truc(a2, "canh", 2) and a2[:2] == anh[:2]
+             and _fx_dem(trace, "canh") == (1, 2, 1, 4) and _fx_dem(trace, "K1") == (1, 2, 1, 4),
+             f"lượt tên 'canh' phải đếm đúng theo tiền tố lượt: rc={rc2} bước={_fx_dem(trace, 'canh')} {a2!r}")
+    # Từng VẾ của phép so cạnh đầu, gọi THẲNG `_fx1779_canh_dau` trên ảnh dựng tay; hàng đầu là ảnh ĐÚNG (trả 1 lệnh).
+    with San() as s:
+        ghim, o, trace = _fx_san(s, mod)
+        q, a, d = _fx_q(s / "R", o), "refs/remotes/origin/HEAD", "refs/remotes/origin/master"
+        k, h, st = "refs/remotes/khac/master", "refs/heads/master", "refs/remotes/origin/stale"
+        for i, (ten, that, mong, bg, cuoi, manh) in enumerate((
+                ("ảnh đúng", d, d, ((a, o, d), (d, o, "")), d, None),
+                ("manifest lệch cạnh đọc được", d, st, ((a, o, d), (d, o, "")), d, "cạnh đầu của alias"),
+                ("đích cuối trong ảnh lệch cạnh đọc được", d, d, ((a, o, d), (d, o, "")), st, "cạnh đầu của alias"),
+                ("mất bản ghi đích trực tiếp", d, d, ((a, o, d),), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp là symref", d, d, ((a, o, d), (d, o, st)), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp lệch OID", d, d, ((a, o, d), (d, q, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("mất bản ghi của chính alias", d, d, ((d, o, ""),), d, "ĐÍCH TRỰC TIẾP"),
+                ("trùng bản ghi đích trực tiếp", d, d, ((a, o, d), (d, o, ""), (d, o, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("trùng bản ghi của chính alias", d, d, ((a, o, d), (a, o, d), (d, o, "")), d, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp sai remote", k, k, ((a, o, k), (k, o, "")), k, "ĐÍCH TRỰC TIẾP"),
+                ("đích trực tiếp ngoài refs/remotes", h, h, ((a, o, h), (h, o, "")), h, "ĐÍCH TRỰC TIẾP"))):
+            _fx_g(s / "R", "symbolic-ref", a, that)
+            ghim["alias_cho_phep"] = {a: mong}
+            try:
+                kq = _ma_chan(mod, mod._fx1779_canh_dau, ghim, str(trace), f"U{i}", bg, {a: cuoi})
+            except LookupError as e:        # vế bị bỏ làm L vấp chỉ số: vẫn phải ĐỎ kèm đúng tên vế
+                kq = (type(e).__name__, str(e))
+            chot((kq == (0, 1) if manh is None else kq[0] == 12 and manh in str(kq[1]))
+                 and _fx_dem(trace, f"U{i}") == (0, 1, 0, 1),
+                 f"vế {ten!r} của phép so cạnh đầu: mong {'1 lệnh cạnh' if manh is None else '12 chứa ' + repr(manh)} "
+                 f"sau ĐÚNG một lệnh cạnh, thấy {kq!r} bước={_fx_dem(trace, f'U{i}')}")
+    with San() as s0:
+        m = _fx_db(s0, mod, *_fx79_neo_sau_khoa(), "k79")
+        with San() as s:
+            ghim, o, trace = _fx_san(s, m)
+            rc, kq = _fx_goi(m, ghim, trace, "K2")
+            chot(rc == 0 and _fx_dem(trace, "K2") == (1, 1, 1, 4),
+                 f"đột biến ĐỌC CẠNH SAU KHÓA dưới nhãn ngoài ba loại phải lộ ở TỔNG (loại vẫn 1, 1, 1): bước "
+                 f"(local, canh, bare, tổng)={_fx_dem(trace, 'K2')} rc={rc} {kq!r}")
+
+
+# ===== wp1780 A3-2a2 — NGUỒN R (không R′) của TỪNG lệnh Git cục bộ, gồm lệnh đọc cạnh. Mức bằng chứng: trace setup
+# do CHÍNH Git ghi, T tự đọc và đối chiếu (dev, inode) với ghim của T (E3-1: quan sát tầng hệ điều hành và PID thuộc
+# A3-2c). Đối chứng ngoài lượt do T chạy THẲNG Git trong env dựng từ rỗng, cơ chế chọn THEO LOẠI BẪY. =====
+_FX80_BIEN = (("GIT_DIR", ".git", "git_dir"), ("GIT_COMMON_DIR", ".git", "git_common_dir"), ("GIT_WORK_TREE", "", "worktree"))
+_FX80_DIA = ("refs", "refs/heads", "refs/remotes", "refs/remotes/origin", "refs/remotes/origin/master",
+             "refs/remotes/origin/HEAD", "packed-refs", "config", "commondir", "gitfile", "COMMONDIR")
+_FX80_CONFIG = ("include.path", "includeIf", "core.worktree")
+_FX80_SETUP = {"tệp thiếu": "(FileNotFoundError", "hỏng UTF-8": "(UnicodeDecodeError",   # kiểu → MẢNH chẩn đoán riêng của kiểu
+               **{f"lệch ghim {k}": f"khóa {k} khác ghim" for k in ("cwd", "worktree", "git_dir", "git_common_dir")},
+               "thiếu khóa": "(KeyError: 'worktree'", "trùng khóa": "(ValueError: khóa git_dir trùng", "liên kết": "khóa git_dir "
+               "khác ghim", "(null)": "(ValueError: khóa git_common_dir trùng", "rỗng": "(ValueError: khóa worktree trùng"}
+# Đột biến m1–m10 của bảng vế → ca → đột biến: tên → các cặp (neo, thay) trên nguồn L. `t285` nạp BẢN SAO TẠM đã thay;
+# trình chạy lưu kèm handoff áp ĐÚNG bảng này lên bản sao cả hai tệp. m5 theo nền: Windows bỏ kiểm reparse point
+# (junction tường minh ở `refs/heads` giết), nền khác quét THEO liên kết (`os.stat` thay `os.lstat`).
+_FX80_GOI = "_fx1758_goi_git(ghim, doi_so, thu_muc_trace, nhan, {})"
+_FX80_DB = {
+    "m1": ((_FX80_GOI, _FX80_GOI.replace("{}", "dict(os.environ)")),),
+    "m2": (("    _fx1780_setup(ghim, thu_muc_trace, nhan)\n", ""),),
+    "m3": (("    truoc = _fx1780_bo_tri(ghim, nhan, True)\n", ""), ("    if sau != truoc:\n", "    if type(sau) is str:\n")),
+    "m4": (("                if la_tm:\n                    cho.append(", "                if False:\n                    cho.append("),),
+    "m5": (((' or getattr(st, "st_file_attributes", 0) & 0x400', ""),) if sys.platform == "win32" else
+           (("                st = os.lstat(duong)\n", "                st = os.stat(duong)\n"),)),
+    "m6": (("        if kiem_config and hashlib", "        if False and hashlib"),),
+    "m7": (("    if sau != truoc:\n", "    if False:\n"),),
+    "m8": (('_fx1780_goi_git_R(ghim, ["-C", goc, "symbolic-ref"', '_fx1758_goi_git(ghim, ["-C", goc, "symbolic-ref"'),
+           ('luot + ".canh." + str(so))', 'luot + ".canh." + str(so), {})')),
+    "m9": (("            if (st.st_dev, st.st_ino) != tuple(dd[ten_ghim]):\n",
+            '            if os.path.normpath(os.path.join(tri["cwd"], tri[khoa])) != os.path.normpath(os.path.join(\n'
+            '                    ghim["duong"]["kho_quan_sat"], ".git" if ten_ghim == "gitdir" else ".")):\n'),),
+    "m10": (("    return ket_qua_R\n", '    raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: m10 luôn trả 12")\n'),),
+}
+_FX80_DB["m1+m2"] = _FX80_DB["m1"] + _FX80_DB["m2"]
+
+
+def _fx80_db(s, ten):
+    """Nạp BẢN SAO TẠM của L đã thay MỌI neo của đột biến `ten` (mỗi neo duy nhất trong candidate); mutation KHÔNG
+    vào diff, hoàn nguyên bằng cách bỏ bản sao."""
+    import importlib.util
+    src, dinh = SCRIPT.read_text(encoding="utf-8"), ten.replace("+", "_")
+    for cu, moi in _FX80_DB.get(ten) or _FX1800_DB.get(ten) or _FX1830_DB[ten]:     # cùng bộ nạp cho wp1800, wp1830
+        bang(src.count(cu) == 1, f"neo đột biến {ten} không duy nhất ({src.count(cu)}): {cu!r}")
+        src = src.replace(cu, moi)
+    (s / f"db80_{dinh}.py").write_text(src, encoding="utf-8")
+    sp = importlib.util.spec_from_file_location(f"lp_db1780_{dinh}", s / f"db80_{dinh}.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def _fx80_dd(p):
+    """(dev, inode) theo `os.lstat` — phép đo RIÊNG của T, không qua L và không `.resolve()`."""
+    st = os.lstat(p)
+    return (st.st_dev, st.st_ino)
+
+
+def _fx80_setup(tep):
+    """Bộ đọc trace setup RIÊNG của T (không dùng mã L): bốn khóa, mỗi khóa ĐÚNG một lần, đường tương đối giải theo
+    `cwd`; trả {khóa: (dev, inode)} để so với ghim của T — không so chuỗi đường dẫn."""
+    d = {}
+    for dong in Path(tep).read_text(encoding="utf-8").splitlines():
+        m = re.search(r" setup: (git_dir|git_common_dir|worktree|cwd): (.+)$", dong)
+        if m:
+            bang(m.group(1) not in d, f"trace setup {tep} trùng khóa {m.group(1)}")
+            d[m.group(1)] = m.group(2)
+    bang(len(d) == 4, f"trace setup {tep} thiếu khóa, chỉ có {sorted(d)}")
+    return {k: _fx80_dd(os.path.join(d["cwd"], v)) for k, v in d.items()}
+
+
+def _fx80_git(ghim, s, doi_so, **them):
+    """ĐỐI CHỨNG NGOÀI LƯỢT: T chạy THẲNG Git (không qua L) trong env dựng TỪ RỖNG cộng đúng `them`; trả (stdout,
+    tệp trace setup của CHÍNH lệnh ấy)."""
+    st = s / f"dc{len(list(s.glob('dc*.setup.txt')))}.setup.txt"
+    p = subprocess.run([ghim["git_exe"], *doi_so], capture_output=True, encoding="utf-8", errors="replace",
+                       env={"PATH": str(Path(ghim["git_exe"]).parent), "HOME": str(s / "sach"), "LC_ALL": "C",
+                            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TRACE_SETUP": str(st), **them})
+    bang(p.returncode == 0, f"đối chứng ngoài lượt {doi_so!r} {them!r} phải chạy được: rc={p.returncode} {p.stderr!r}")
+    return p.stdout, st
+
+
+def _fx80_lk(dich, duong, kieu):
+    """Đặt liên kết `duong` → `dich` trên mọi nền. `kieu` "junction": Windows LUÔN dựng junction TƯỜNG MINH bằng
+    `_winapi.CreateJunction` (nhánh reparse point luôn được đo), nền khác dùng symlink; "tm": symlink thư mục,
+    Windows thiếu quyền thì junction; "tep": symlink tệp, Windows thiếu quyền ⇒ trả False (E3-2: vế KHÔNG ĐO).
+    Lọc ĐÚNG `sys.platform == "win32"` và `winerror == 1314`; mọi lỗi khác ném lên (ĐỎ)."""
+    junction = kieu == "junction" and sys.platform == "win32"
+    try:
+        if not junction:
+            os.symlink(str(dich), str(duong), target_is_directory=(kieu != "tep"))
+    except OSError as e:
+        if sys.platform != "win32" or getattr(e, "winerror", None) != 1314:
+            raise
+        if kieu == "tep":
+            return False
+        junction = True
+    if junction:
+        import _winapi
+        _winapi.CreateJunction(str(dich), str(duong))
+    return True
+
+
+def _fx80_Rp(s):
+    """R′: bản sao ĐỘC LẬP của R — trùng toàn bộ ảnh, alias và OID (fixture TỰ ĐO từng byte của lần liệt kê) nhưng là
+    kho KHÁC trên đĩa ((dev, inode) của gốc và gitdir khác R). Upstream do manifest ghim, dùng chung cho cả hai."""
+    import shutil
+    R, Rp, lk = s / "R", s / "Rp", ("for-each-ref", "--format=%(refname) %(objectname) %(symref)")
+    shutil.copytree(R, Rp)
+    bang(_fx_g(Rp, *lk) == _fx_g(R, *lk) and _fx80_dd(Rp) != _fx80_dd(R) and _fx80_dd(Rp / ".git") != _fx80_dd(R / ".git"),
+         "R′ phải trùng toàn bộ ảnh, alias và OID với R nhưng là kho KHÁC trên đĩa")
+
+
+def _fx80_lech(trace, luot, n, dd, so):
+    """Chốt ĐỘC LẬP của T trên MỌI lệnh local của một lượt (liệt kê + `n` lệnh cạnh): các (nhãn, khóa) mà trace setup
+    do Git ghi KHÔNG chỉ đúng (dev, inode) T đã ghim cho R, hoặc (nhãn, loại lỗi) khi T không đọc được bằng chứng
+    ấy; kèm (nhãn, biến) khi env THẬT của một lệnh (`so`) mang biến chọn kho. Rỗng nghĩa là mọi lệnh đọc đúng R."""
+    mong, lech = {"git_dir": dd["gitdir"], "git_common_dir": dd["gitdir"], "worktree": dd["goc"], "cwd": dd["goc"]}, [
+        (nhan, b) for nhan, mt in so.items() for b in sorted(mt) if b in (*(x[0] for x in _FX80_BIEN), "GIT_NAMESPACE")]
+    for nhan in (f"{luot}.local", *(f"{luot}.canh.{i}" for i in range(n))):
+        try:
+            thay = _fx80_setup(Path(trace) / f"{nhan}.setup.txt")
+        except (OSError, ValueError, AssertionError) as e:
+            lech.append((nhan, type(e).__name__))
+            continue
+        lech += [(nhan, k) for k in sorted(mong) if thay[k] != mong[k]]
+    return lech
+
+
+def _fx80_do(mod, sua, env=None, nhan=None, viec=None):
+    """MỘT lượt đo A3-2a2 trên fixture MỚI: hai alias, R′ trùng ảnh, ghim `dinh_danh_R` do T tự đo TRƯỚC mọi bẫy.
+    `sua(s, ghim, o)` đặt bẫy và chạy đối chứng ngoài lượt (trả False ⇒ vế KHÔNG ĐO theo E3-2, lượt không chạy);
+    `env(s)` đặt biến vào môi trường của TIẾN TRÌNH TEST suốt lượt; `viec(s, p)` chen NGAY SAU lệnh thật `N.<nhan>`.
+    Trả (rc, kết quả, bước (local, canh, bare, TỔNG), lệch nguồn theo chốt độc lập của T hoặc None khi lượt không
+    thành công, số mục trace của lượt)."""
+    from unittest import mock
+    with San() as s:
+        s = s.resolve()     # X01: MỘT lần ở chỗ dựng — mọi đường T đưa vào Git hay so với Git dẫn xuất từ gốc ĐÃ resolve
+        ghim, o, trace = _fx_san(s, mod)
+        _fx79_hai_alias(s, ghim)
+        _fx80_Rp(s)
+        dd, so = dict(ghim["dinh_danh_R"]), {}
+        if sua(s, ghim, o) is False:
+            return None
+        with mock.patch.dict(os.environ, env(s) if env else {}), \
+                _fx79_boc(mod, so, nhan and f"N.{nhan}", lambda p: viec(s, p)):
+            rc, kq = _fx_goi(mod, ghim, trace, "N")
+        lech = _fx80_lech(trace, "N", 2, dd, so) if rc == 0 else None
+        return rc, kq, _fx_dem(trace, "N"), lech, len(list(trace.glob("N.*")))
+
+
+def _fx80_dat(do):
+    """Lượt THÀNH CÔNG trên R: rc 0, cấu trúc A3-2a1 nguyên vẹn (cặp CUỐI `da_chung_nhan`, không thêm cặp cấp
+    đỉnh), bước (1, 2, 1) kèm TỔNG 4, và chốt độc lập của T không thấy lệnh local nào lệch nguồn."""
+    return do[0] == 0 and _fx79_cau_truc(do[1], "N", 2) and do[2] == (1, 2, 1, 4) and do[3] == []
+
+
+def _fx80_bay_bien(bien, con, khoa):
+    """Bẫy BIẾN chọn kho `bien` = R′ (hoặc R′/.git): đối chứng ngoài lượt chứng minh biến ấy ĐỔI khóa `khoa` của
+    trace setup sang đúng (dev, inode) của R′; trong lượt đo biến nằm trong môi trường của tiến trình test."""
+    gia = lambda s: (s / "Rp" / con).as_posix()
+    def doi_chung(s, ghim, o):
+        st = _fx80_git(ghim, s, ["-C", str(s / "R"), "for-each-ref"], **{bien: gia(s)})[1]
+        bang(_fx80_setup(st)[khoa] == _fx80_dd(gia(s)) != ghim["dinh_danh_R"]["goc" if khoa == "worktree" else "gitdir"],
+             f"đối chứng ngoài lượt: {bien} phải chuyển {khoa} của Git sang R′")
+    return {"sua": doi_chung, "env": lambda s: {bien: gia(s)}}
+
+
+def _fx80_bay_dia(vi_tri):
+    """Bẫy BỐ TRÍ ĐĨA tại `vi_tri` của R/.git kèm ĐỐI CHỨNG NGOÀI LƯỢT theo đúng loại bẫy: thư mục refs và
+    `packed-refs` bằng ref đánh dấu tạm ở R′; ref lá bằng OID q ≠ o; `origin/HEAD` bằng đích symref khác; `config`
+    liên kết, `commondir` và gitfile bằng trace setup. Thay đổi tạm về REF ở R′ được khôi phục TRƯỚC lượt đo (ảnh
+    vẫn trùng); `core.worktree` của R′ ở vế `config` GIỮ lại. Trả False khi symlink TỆP thiếu quyền trên Windows (E3-2)."""
+    def dat(s, ghim, o):
+        import shutil
+        R, Rp, dau = s / "R", s / "Rp", "refs/remotes/origin/dau_rp"
+        that, dich = R / ".git" / vi_tri, Rp / ".git" / vi_tri
+        doc = lambda *lenh: _fx80_git(ghim, s, ["-C", str(R), *(lenh or ("for-each-ref", "--format=%(refname) %(objectname)"))])
+        if vi_tri == "gitfile":
+            (R / ".git").rename(s / "git_cu_cua_R")
+            (R / ".git").write_text(f"gitdir: {(Rp / '.git').as_posix()}\n", encoding="utf-8")
+            ok = _fx80_setup(doc()[1])["git_dir"] == _fx80_dd(Rp / ".git")
+        elif vi_tri.casefold() == "commondir":  # `COMMONDIR`: hệ tệp KHÔNG phân biệt hoa thường mở nó như `commondir` (nguồn
+            that.write_text((Rp / ".git").as_posix() + "\n", encoding="utf-8")     # sang R′); hệ tệp phân biệt thì tên ấy TRƠ
+            ok = _fx80_setup(doc()[1])["git_common_dir"] == _fx80_dd((Rp if (R / ".git/commondir").exists() else R) / ".git")
+        elif dich.is_dir():     # bốn THƯ MỤC refs; junction TƯỜNG MINH đặt ở `refs/heads`, thư mục con KHÔNG được ghim
+            dau = "refs/heads/dau_rp" if vi_tri == "refs/heads" else dau
+            shutil.rmtree(that)
+            _fx80_lk(dich, that, "junction" if vi_tri == "refs/heads" else "tm")
+            _fx_g(Rp, "update-ref", dau, o)
+            ok = f"{dau} {o}" in doc()[0].splitlines()
+            _fx_g(Rp, "update-ref", "-d", dau)
+        else:                   # bốn symlink TỆP (E3-2)
+            if vi_tri == "packed-refs":
+                _fx_g(Rp, "update-ref", dau, o)
+                _fx_g(Rp, "pack-refs", "--all")
+            else:
+                that.unlink()
+            if not _fx80_lk(dich, that, "tep"):
+                return False
+            if vi_tri == "packed-refs":
+                ok = f"{dau} {o}" in doc()[0].splitlines()
+                _fx_g(Rp, "update-ref", "-d", dau)
+            elif vi_tri == "config":
+                _fx_g(Rp, "config", "core.worktree", Rp.as_posix())    # GIỮ tới hết lượt: đích liên kết KHÁC byte đã ghim
+                ok = _fx80_setup(doc()[1])["worktree"] == _fx80_dd(Rp)
+            elif vi_tri.endswith("/HEAD"):
+                _fx_g(Rp, "symbolic-ref", vi_tri, "refs/remotes/origin/stale")
+                ok = doc("symbolic-ref", "--no-recurse", vi_tri)[0].strip() == "refs/remotes/origin/stale"
+                _fx_g(Rp, "symbolic-ref", vi_tri, "refs/remotes/origin/master")
+            else:
+                q = _fx_q(Rp, o)
+                bang(_fx_q(R, o) == q != o, "OID q phải có mặt ở cả hai kho và khác o")
+                _fx_g(Rp, "update-ref", vi_tri, q)
+                ok = f"{vi_tri} {q}" in doc()[0].splitlines()
+                _fx_g(Rp, "update-ref", vi_tri, o)
+        bang(ok, f"đối chứng ngoài lượt: bẫy bố trí {vi_tri} phải thật sự đổi nguồn của Git sang R′ (tên TRƠ thì còn R)")
+    return dat
+
+
+def _fx80_bay_config(loai):
+    """Bẫy CONFIG bằng sửa BYTE `R/.git/config` (đường viết `.as_posix()` từ gốc ĐÃ resolve: Git so `gitdir:` trên
+    realpath; Windows dùng `gitdir/i:`), kèm đối chứng ngoài lượt: `include.path` và `includeIf` phải làm `git -C R
+    config --list --show-origin` (CHỈ ở T) nêu nguồn `R′/.git/config`; `core.worktree` = gốc R′ phải đổi `worktree`."""
+    def dat(s, ghim, o):
+        R, Rp, i = s / "R", s / "Rp", "/i" if sys.platform == "win32" else ""
+        cfg = (Rp / ".git/config").as_posix()
+        with open(R / ".git/config", "ab") as f:
+            f.write({"include.path": f"[include]\n\tpath = {cfg}\n",
+                     "includeIf": f'[includeIf "gitdir{i}:{R.as_posix()}/"]\n\tpath = {cfg}\n',
+                     "core.worktree": f"[core]\n\tworktree = {Rp.as_posix()}\n"}[loai].encode("utf-8"))
+        if loai == "core.worktree":
+            ok = _fx80_setup(_fx80_git(ghim, s, ["-C", str(R), "for-each-ref"])[1])["worktree"] == _fx80_dd(Rp)
+        else:
+            ok = f"file:{cfg}\t" in _fx80_git(ghim, s, ["-C", str(R), "config", "--list", "--show-origin"])[0]
+        bang(ok, f"đối chứng ngoài lượt: bẫy config {loai} phải thật sự kéo nguồn R′ vào lệnh Git trên R")
+    return dat
+
+
+def _fx80_hong_setup(kieu, nhan):
+    """`viec` của `_fx79_boc`: phá `N.<nhan>.setup.txt` NGAY SAU khi Git thật ghi xong, theo MỘT kiểu thiếu bằng chứng
+    của `_FX80_SETUP` — chỉ bước kiểm trace setup của ĐÚNG lệnh ấy bắt được. Kiểu sửa GIÁ TRỊ (`mot`) viết cả bốn
+    khóa thành đường TUYỆT ĐỐI về R rồi đổi ĐÚNG MỘT khóa: `(null)`, rỗng, sang R′ ("lệch ghim" TỪNG khóa, `cwd` lệch
+    đơn độc), hay sang symlink trỏ đúng `R/.git` ("liên kết": `os.lstat` không theo liên kết ở thành phần cuối)."""
+    def viec(s, p):
+        tep, R, Rp, khoa = s / "trace" / f"N.{nhan}.setup.txt", s / "R", s / "Rp", kieu.rpartition(" ")[2]
+        dong = tep.read_text(encoding="utf-8").splitlines(True)
+        mot = lambda k, gia: [re.sub(r"( setup: (git_dir|git_common_dir|worktree|cwd): ).*", lambda m: m.group(1) + (
+            gia if m.group(2) == k else (R / ".git" if "git" in m.group(2) else R).as_posix()), d) for d in dong]
+        if kieu == "tệp thiếu":
+            tep.unlink()
+        elif kieu == "hỏng UTF-8":
+            tep.write_bytes(tep.read_bytes() + b"\xff\n")
+        else:
+            if kieu == "liên kết":
+                _fx80_lk(R / ".git", s / "lk_git", "tm")
+            tep.write_text("".join({
+                "thiếu khóa": [d for d in dong if " setup: worktree: " not in d],
+                "trùng khóa": dong + [d for d in dong if " setup: git_dir: " in d],
+                "(null)": mot("git_common_dir", "(null)"), "rỗng": mot("worktree", ""),
+                "liên kết": mot("git_dir", (s / "lk_git").as_posix()),
+            }.get(kieu) or mot(khoa, (Rp / ".git" if "git" in khoa else Rp).as_posix())), encoding="utf-8")
+    return viec
+
+
+def _fx80_chen(s, p):
+    """`viec` của `_fx79_boc`: thay `refs/remotes/origin` của R bằng liên kết sang R′ NGAY SAU một lệnh thật (ảnh vẫn
+    trùng) — chỉ bước quét lại SAU lệnh của CHÍNH lệnh ấy bắt được trước khi lệnh kế tiếp hay discovery chạy."""
+    import shutil
+    shutil.rmtree(s / "R/.git/refs/remotes/origin")
+    _fx80_lk(s / "Rp/.git/refs/remotes/origin", s / "R/.git/refs/remotes/origin", "tm")
+
+
+def _fx80_tuong_duong(s, ghim, o):
+    """Đường TƯƠNG ĐƯƠNG: `kho_quan_sat` đi qua thư mục cha liên kết (`cha_lk` → thư mục chứa R; Windows thiếu quyền
+    dùng junction) — chuỗi đường dẫn KHÁC, (dev, inode) BẰNG; Git ghi `cwd`, `worktree` theo đường thật."""
+    _fx80_lk(s, s / "cha_lk", "tm")
+    ghim["duong"]["kho_quan_sat"] = str(s / "cha_lk" / "R")
+    bang(_fx80_dd(s / "cha_lk" / "R") == ghim["dinh_danh_R"]["goc"] and str(s / "cha_lk" / "R") != str(s / "R"),
+         "đường tương đương phải khác chuỗi nhưng cùng (dev, inode) với R đã ghim")
+
+
+@ca
+def t280_wp1780_a3_2a2_ca_sach_tren_R_chi_doi_R_chi_doi_Rp_va_duong_tuong_duong():
+    """Tiêu chí 7 (A2/T/F02, mức trace setup theo E3-1): R và R′ trùng toàn bộ ảnh, alias, OID và upstream, P đúng
+    không đổi. Ca sạch THÀNH CÔNG trên R và T tự đối chiếu trace setup của MỌI lệnh local (liệt kê + từng lệnh cạnh)
+    với (dev, inode) T đã ghim; chỉ đổi R′ vẫn thành công trên R (ảnh không mang OID của R′); chỉ đổi MỘT ref của R
+    trước chụp, giữ oracle cũ và R′, bị bắt 12 do lệch local TRƯỚC discovery; đường tương đương `cha_lk/R` (chuỗi
+    khác, (dev, inode) bằng) vẫn thành công. Cặp cấp đỉnh cuối giữ `da_chung_nhan` (`_fx79_cau_truc`, `_fx_f08`)."""
+    mod, giu = _nap_cong(), {}
+    do = _fx80_do(mod, lambda s, g, o: giu.update(o=o))
+    chot(_fx80_dat(do), f"ca sạch phải THÀNH CÔNG trên R, mọi lệnh local đọc đúng R theo chốt độc lập của T: {do!r}")
+    do = _fx80_do(mod, lambda s, g, o: giu.update(q=_fx_doi_head(s / "Rp", "refs/remotes/origin/master", o)))
+    chot(_fx80_dat(do) and {x[2] for x in dict(do[1])["occurrence"]} == {giu["o"]} and giu["q"] not in repr(do[1]),
+         f"chỉ đổi R′ phải vẫn thành công trên R, ảnh không mang OID của R′: {do!r}")
+    rc, tb, dem, _lech, _tr = _fx80_do(mod, lambda s, g, o: _fx_doi_head(s / "R", "refs/remotes/origin/master", o))
+    chot(rc == 12 and "ảnh cục bộ không có cặp" in str(tb) and not isinstance(tb, tuple) and dem == (1, 2, 0, 3),
+         f"chỉ đổi một ref của R (giữ oracle cũ và R′) phải bị bắt 12 do lệch local, TRƯỚC discovery: rc={rc} "
+         f"bước={dem} {tb!r}")
+    do = _fx80_do(mod, _fx80_tuong_duong)
+    chot(_fx80_dat(do), f"đường tương đương cha_lk/R (chuỗi khác, (dev, inode) bằng) phải thành công trên R: {do!r}")
+
+
+@ca
+def t281_wp1780_a3_2a2_bien_chon_kho_tro_sang_Rp_khong_doi_nguon_cua_lenh_local():
+    """Tiêu chí 7 và hàng Tiến trình local (cách ly biến): với GIT_DIR, GIT_COMMON_DIR hay GIT_WORK_TREE trỏ sang R′
+    CÙNG ẢNH, đối chứng ngoài lượt (T chạy thẳng Git, env rỗng cộng đúng biến ấy) chứng minh bẫy hoạt động: khóa
+    tương ứng của trace setup chuyển sang (dev, inode) của R′. Trong lượt đo biến nằm trong môi trường của tiến
+    trình test, L vẫn THÀNH CÔNG trên R (env dựng từ rỗng) và chốt độc lập của T thấy mọi lệnh local, kể cả lệnh
+    cạnh, chỉ đúng R. GIT_NAMESPACE vô hiệu với lệnh local: danh sách ref và trace setup không đổi, lượt vẫn đạt."""
+    mod = _nap_cong()
+    for bien, con, khoa in _FX80_BIEN:
+        do = _fx80_do(mod, **_fx80_bay_bien(bien, con, khoa))
+        chot(_fx80_dat(do), f"{bien}=R′ trong môi trường test: L phải thành công trên R và T thấy mọi lệnh local "
+                            f"đọc đúng R: {do!r}")
+    def vo_hieu(s, ghim, o):
+        lk = ["-C", str(s / "R"), "for-each-ref", "--format=%(refname) %(objectname) %(symref)"]
+        (a, sa), (b, sb) = _fx80_git(ghim, s, lk), _fx80_git(ghim, s, lk, GIT_NAMESPACE="x")
+        bang(a == b and o in a and _fx80_setup(sa) == _fx80_setup(sb),
+             f"đối chứng ngoài lượt: GIT_NAMESPACE phải VÔ HIỆU với lệnh local (ref và trace setup không đổi): {a!r} {b!r}")
+    do = _fx80_do(mod, vo_hieu, env=lambda s: {"GIT_NAMESPACE": "x"})
+    chot(_fx80_dat(do), f"GIT_NAMESPACE trong môi trường test không được đổi kết quả hay nguồn: {do!r}")
+
+
+@ca
+def t282_wp1780_a3_2a2_bay_bo_tri_dia_bi_chan_truoc_khi_chay_git():
+    """Tiêu chí 7 và gạch F02 local (chỉ chấp nhận bố trí đã ghim): mười một vị trí bẫy bố trí — bốn thư mục refs
+    (junction tường minh ở `refs/heads` trên Windows), ref lá, `origin/HEAD`, `packed-refs`, `config` liên kết, tệp
+    `commondir` (và `COMMONDIR`: tên so `casefold()`), gitfile — mỗi bẫy có đối chứng ngoài lượt theo loại, rồi L phải
+    trả 12 chứa "bố trí" TRƯỚC khi chạy Git: 0 bước và 0 mục trace của lượt. Windows thiếu quyền symlink: bốn vế
+    symlink TỆP in `KHÔNG ĐO (WinError 1314)` (E3-2), bảy vế còn lại vẫn đo dương; nền khác phải đo đủ mười một."""
+    mod, da_do = _nap_cong(), 0
+    for vi_tri in _FX80_DIA:
+        do = _fx80_do(mod, _fx80_bay_dia(vi_tri))
+        if do is None:
+            print(f"KHÔNG ĐO (WinError 1314): bẫy symlink tệp {vi_tri}")
+            continue
+        rc, tb, dem, _lech, tr = do
+        da_do += 1
+        chot(rc == 12 and "bố trí" in str(tb) and not isinstance(tb, tuple) and dem == (0, 0, 0, 0) and tr == 0,
+             f"bẫy bố trí {vi_tri}: mong 12 chứa 'bố trí' TRƯỚC khi chạy Git (0 bước, 0 mục trace), thấy rc={rc} "
+             f"bước={dem} trace={tr} {tb!r}")
+    chot(da_do >= 7 and (sys.platform == "win32" or da_do == len(_FX80_DIA)),
+         f"phải đo đủ mười một vị trí (Windows thiếu quyền: ít nhất bảy vế không phải symlink tệp), chỉ đo {da_do}")
+
+
+@ca
+def t283_wp1780_a3_2a2_bay_config_bi_chan_bang_bam_byte_da_ghim():
+    """Tiêu chí 7 (cách ly cấu hình): `include.path`, `includeIf "gitdir:…/"` trỏ `R′/.git/config` và `core.worktree`
+    = gốc R′, đặt bằng sửa BYTE `R/.git/config`. Đối chứng ngoài lượt chứng minh từng bẫy kéo nguồn R′ vào lệnh Git
+    trên R; L phải trả 12 chứa "config của R" TRƯỚC khi chạy Git (0 bước, 0 mục trace) nhờ SHA-256 byte đã ghim."""
+    mod = _nap_cong()
+    for loai in _FX80_CONFIG:
+        rc, tb, dem, _lech, tr = _fx80_do(mod, _fx80_bay_config(loai))
+        chot(rc == 12 and "config của R" in str(tb) and not isinstance(tb, tuple) and dem == (0, 0, 0, 0) and tr == 0,
+             f"bẫy config {loai}: mong 12 chứa 'config của R' TRƯỚC khi chạy Git (0 bước, 0 mục trace), thấy rc={rc} "
+             f"bước={dem} trace={tr} {tb!r}")
+
+
+@ca
+def t284_wp1780_a3_2a2_thieu_bang_chung_setup_va_bay_chen_o_tung_lenh_local():
+    """Vế "kiểm đúng nguồn của TỪNG lệnh" (tiêu chí 8) và "thiếu bằng chứng bắt 12 trước discovery" (tiêu chí 7): sáu
+    kiểu thiếu bằng chứng trace setup (tệp thiếu, hỏng UTF-8, thiếu khóa, trùng khóa, `(null)`, lệch ghim TỪNG khóa),
+    giá trị rỗng và `git_dir` là liên kết, cho CẢ `N.local` và `N.canh.0`, phá ngay sau lệnh thật; bẫy bố trí chen ngay
+    sau `N.local`, `N.canh.0` và lệnh local CUỐI `N.canh.1` (chỉ bước quét lại sau lệnh của chính lệnh ấy bắt được),
+    kèm thêm mục, đổi inode giữ tên, thứ tự bước 3 → 4. Mỗi ca đúng 12 nêu ĐÚNG nhãn lệnh và mảnh chẩn đoán của vế ấy,
+    không ảnh một phần, TRƯỚC discovery, số bước theo loại kèm TỔNG đúng điểm chặn."""
+    mod, khong = _nap_cong(), (lambda s, g, o: None)
+    for nhan, dem in (("local", (1, 0, 0, 1)), ("canh.0", (1, 1, 0, 2))):
+        for kieu, manh in _FX80_SETUP.items():
+            rc, tb, thay, _lech, _tr = _fx80_do(mod, khong, nhan=nhan, viec=_fx80_hong_setup(kieu, nhan))
+            chot(rc == 12 and f"trace setup của N.{nhan} " in str(tb) and manh in str(tb) and not isinstance(tb, tuple)
+                 and thay == dem,
+                 f"thiếu bằng chứng setup {kieu!r} ở N.{nhan}: mong 12 chứa 'trace setup của N.{nhan}' và {manh!r} với "
+                 f"bước (local, canh, bare, tổng)={dem}, thấy rc={rc} bước={thay} {tb!r}")
+    # Lệnh local CUỐI đứng đầu: sau `N.canh.1` không còn lệnh local nào quét lại, chỉ bước sau lệnh của nó bắt được.
+    doi, cuoi = "bố trí R/.git đổi trong lệnh N.{}: ", ("canh.1", (1, 2, 0, 3))
+    for (nhan, dem), ten, viec, manh in (
+            *((x, "bẫy chen", _fx80_chen, doi.format(x[0])) for x in (cuoi, ("local", (1, 0, 0, 1)), ("canh.0", (1, 1, 0, 2)))),
+            (cuoi, "thêm mục", lambda s, p: (s / "R/.git/moi").write_bytes(b""), doi.format("canh.1") + "['moi']"),
+            (cuoi, "cùng tên khác inode", lambda s, p: ((s / "HEAD_moi").write_bytes((s / "R/.git/HEAD").read_bytes()),
+                                                        os.replace(s / "HEAD_moi", s / "R/.git/HEAD")),
+             doi.format("canh.1") + "['HEAD', 'HEAD']"),
+            (cuoi, "thiếu setup kèm bẫy chen", lambda s, p: (_fx80_hong_setup("tệp thiếu", "canh.1")(s, p), _fx80_chen(s, p)),
+             "trace setup của N.canh.1 ")):
+        rc, tb, thay, _lech, _tr = _fx80_do(mod, khong, nhan=nhan, viec=viec)
+        chot(rc == 12 and manh in str(tb) and not isinstance(tb, tuple) and thay == dem,
+             f"{ten} ngay sau N.{nhan}: mong 12 chứa {manh!r} với bước (local, canh, bare, tổng)={dem}, thấy rc={rc} "
+             f"bước={thay} {tb!r}")
+
+
+@ca
+def t285_wp1780_a3_2a2_dot_bien_m1_den_m10_lam_do_dung_ca():
+    """Bảng vế → ca → đột biến: mỗi đột biến m1–m10 (và m1+m2) nạp trên BẢN SAO TẠM của L rồi chạy lại ĐÚNG kịch bản
+    của ca giết nó; vị từ nêu đúng lý do ca thật đỏ. m1 (env thừa kế): L chặn 12 ở trace setup thay vì thành công;
+    m1+m2: L trả ảnh, chốt độc lập của T bác nguồn ở mọi lệnh local; m2: thiếu bằng chứng setup lọt; m3: Git chạy
+    trước khi bị chặn hoặc bẫy config lọt; m4: bẫy từ tầng hai lọt; m5: liên kết thư mục không ghim lọt; m6: bẫy
+    include lọt; m7: bẫy sau lệnh local cuối lọt với bước (1, 2, 1, 4); m8: lệnh cạnh không còn được kiểm; m9: đường
+    tương đương bị bác; m10: ca sạch không còn thành công."""
+    khong, lot = (lambda s, g, o: None), (lambda do: do[0] == 0)
+    bien = [_fx80_bay_bien(*b) for b in _FX80_BIEN]
+    am = {n: [dict(sua=khong, nhan=n, viec=_fx80_hong_setup(k, n)) for k in _FX80_SETUP] for n in ("local", "canh.0")}
+    dia = lambda *vi_tri: [dict(sua=_fx80_bay_dia(v)) for v in vi_tri]
+    chen_cuoi = [dict(sua=khong, nhan="canh.1", viec=_fx80_chen)]
+    chan_setup = lambda do: do[0] == 12 and "trace setup của N.local " in str(do[1])
+    with San() as s0:
+        for ten, kich_ban, do_dung in (
+                ("m1", bien, chan_setup),
+                ("m1+m2", bien, lambda do: (do[0] == 0 and {n for n, _k in do[3]} == {"N.local", "N.canh.0", "N.canh.1"})
+                 or (do[0] == 12 and "ràng buộc chứng cứ của N.local: H5" in str(do[1]) and "def_repo" in str(do[1]))),
+                ("m2", am["local"] + am["canh.0"], lot),
+                ("m3", dia("refs/heads", "commondir", "gitfile"), lambda do: do[0] == 12 and do[4] > 0),
+                ("m3", [dict(sua=_fx80_bay_config(x)) for x in _FX80_CONFIG[:2]], lot),
+                ("m4", dia(*_FX80_DIA[1:6]), lot),
+                ("m5", dia("refs/heads"), lot),
+                ("m6", [dict(sua=_fx80_bay_config(x)) for x in _FX80_CONFIG[:2]], lot),
+                ("m7", chen_cuoi, lambda do: do[0] == 0 and do[2] == (1, 2, 1, 4)),
+                ("m8", am["canh.0"] + chen_cuoi, lot),
+                ("m9", [dict(sua=_fx80_tuong_duong)], chan_setup),
+                ("m10", [dict(sua=khong)], lambda do: do[0] == 12 and "m10 luôn trả 12" in str(do[1]))):
+            m = _fx80_db(s0, ten)
+            for i, kb in enumerate(kich_ban):
+                do = _fx80_do(m, **kb)
+                chot(do is None or do_dung(do), f"đột biến {ten} không làm đỏ đúng ca ở kịch bản thứ {i}: {do!r}")
+
+
+@ca
+def t286_wp1780_a3_2a2_tung_cau_phai_cua_buoc_1_va_goc_tam_qua_lien_ket():
+    """Từng câu "phải" của bước 1 chưa có bẫy R′ riêng — mỗi hàng gỡ ĐÚNG một câu mà các câu khác không che, mong 12
+    đúng mảnh chẩn đoán TRƯỚC khi chạy Git (0 bước, 0 mục trace): `.git`, `refs` là thư mục thường MỚI khác inode (mục
+    con giữ nguyên); gốc là liên kết tới R (ghim giữ nguyên, rồi ghim vào chính liên kết); gitfile được ghim; mục tên
+    `gitdir`; `.git` biến mất; FIFO. Rồi chạy LẠI t280–t284 dưới gốc tạm đi QUA liên kết (khóa lớp lệch realpath X01)."""
+    from unittest import mock
+    mod = _nap_cong()
+    def moi(s, con):        # thư mục thường MỚI (khác inode) thế chỗ `con` của R; mọi mục con chuyển sang, giữ nguyên inode
+        (s / "R" / con).rename(s / "cu")
+        (s / "R" / con).mkdir()
+        [m.rename(s / "R" / con / m.name) for m in (s / "cu").iterdir()]
+    def goc_lk(s, ghim, o):     # Windows: junction TƯỜNG MINH (S_ISDIR đúng, chỉ vế reparse point của bước 1a bắt được)
+        _fx80_lk(s / "R", s / "Rlk", "junction")
+        ghim["duong"]["kho_quan_sat"] = str(s / "Rlk")
+    for ten, sua, manh in (
+            ("`.git` mới khác inode", lambda s, g, o: moi(s, ".git"), "bố trí gitdir của R ở N.local"),
+            ("`refs` mới khác inode", lambda s, g, o: moi(s, ".git/refs"), "bố trí R/.git/refs ở N.local lệch"),
+            ("gốc là liên kết tới R", goc_lk, "bố trí goc của R ở N.local"),
+            ("gốc là liên kết ĐƯỢC GHIM", lambda s, g, o: (goc_lk(s, g, o), g["dinh_danh_R"].update(goc=_fx80_dd(s / "Rlk"))),
+             "bố trí goc của R ở N.local"),
+            ("gitfile ĐƯỢC GHIM", lambda s, g, o: (_fx80_bay_dia("gitfile")(s, g, o), g["dinh_danh_R"].update(
+                gitdir=_fx80_dd(s / "R/.git"))), "bố trí gitdir của R ở N.local"),
+            ("mục tên gitdir", lambda s, g, o: (s / "R/.git/gitdir").write_bytes(b"x"), "mục ngoài hợp đồng gitdir"),
+            ("`.git` biến mất", lambda s, g, o: (s / "R/.git").rename(s / "cu"), "không quét được (FileNotFoundError"),
+            ("FIFO", lambda s, g, o: hasattr(os, "mkfifo") and os.mkfifo(s / "R/.git/fifo"), "mục ngoài hợp đồng fifo")):
+        do = _fx80_do(mod, sua)
+        if do is None:      # `sua` trả False: chỉ vế FIFO, trên nền không có `os.mkfifo`
+            print(f"KHÔNG ĐO (nền không có os.mkfifo): vế {ten} của bước 1 (b)")
+            continue
+        chot(do[0] == 12 and manh in str(do[1]) and not isinstance(do[1], tuple) and do[2] == (0, 0, 0, 0) and do[4] == 0,
+             f"câu 'phải' của bước 1 {ten!r}: mong 12 chứa {manh!r} TRƯỚC khi chạy Git (0 bước, 0 mục trace), thấy {do!r}")
+    with San() as s0:
+        (s0 / "that").mkdir()
+        _fx80_lk(s0 / "that", s0 / "lk", "tm")
+        with mock.patch.object(tempfile, "tempdir", str(s0 / "lk")), San() as thu:
+            bang(thu != thu.resolve(), f"gốc tạm của San phải đi QUA liên kết: {thu}")
+            for f in [f for f in CA if f.__name__.startswith(("t280_", "t281_", "t282_", "t283_", "t284_"))]:
+                f()
+
+
+# ===== wp1800 A3-2b′ (kế nhiệm wp1776) — NGUỒN P (không D) của discovery và HEAD vật lý của P. Mức bằng chứng: chặn
+# TRƯỚC discovery bằng bố trí đĩa (bước 1), trace2 do CHÍNH upload-pack ghi đối chiếu (dev, inode) (bước 3), quét lại
+# sau discovery (bước 4) và đối chiếu ba nguồn HEAD (bước 5); quan sát tầng hệ điều hành và PID thuộc A3-2c (E3-3).
+# Mỗi mục của `_FX1800_KB` là MỘT hàng của bảng bẫy: `bay` đặt bẫy và chạy ĐỐI CHỨNG NGOÀI LƯỢT (T chạy thẳng Git,
+# không tính vào lượt đo), `viec` chen sau một lệnh thật, `mong` là kết quả của bảng trên L thật. =====
+_FX1800_SONG = []       # kết quả cổng gác quyền duyệt (E3-6): đo ĐÚNG MỘT lần mỗi tiến trình test
+
+
+def _fx1800_mo(tep, dd):
+    """Bộ đọc trace2 RIÊNG của T (không dùng mã L): `argv[1]` của MỌI `start` có `sid` chứa `/` (tiến trình con của
+    lượt), `os.stat` rồi so với (dev, inode) T TỰ ĐO của P và D. Trả danh sách "P", "D" hay "?" theo thứ tự ghi; tệp
+    vắng ⇒ rỗng (không tiến trình phục vụ nào chạy)."""
+    import json
+    mo, su = [], [json.loads(x) for x in (Path(tep).read_text(encoding="utf-8", errors="replace").splitlines()
+                                          if Path(tep).exists() else [])]
+    dau = next((i for i, d in enumerate(su) if d.get("event") == "start"), None)
+    for i, d in enumerate(su):
+        if d.get("event") == "start" and i != dau and "/" in d.get("sid", ""):
+            try:
+                st = os.stat(d["argv"][1])
+                mo.append(dd.get((st.st_dev, st.st_ino), "?"))
+            except OSError:
+                mo.append("?")
+    return mo
+
+
+def _fx1800_dc(k, kho=None, cwd=None, **them):
+    """ĐỐI CHỨNG NGOÀI LƯỢT: T chạy THẲNG `git [-C cwd] ls-remote --symref <URI của P> HEAD refs/heads/*` (không qua L)
+    với env dựng TỪ RỖNG: PATH, LC_ALL, GIT_CONFIG_NOSYSTEM, HOME rỗng riêng, trace2 RIÊNG, cộng ĐÚNG `them` của bẫy;
+    KHÔNG đặt GIT_CONFIG_GLOBAL. Có `cwd` (bẫy thư mục chạy) thì đặt CÙNG trần discovery như L. Trả tiến trình đã chạy
+    kèm `.mo` = kho mà upload-pack của CHÍNH lệnh ấy mở, theo bộ đọc riêng của T."""
+    ev, nha = k.s / f"dc{len(list(k.s.glob('dc*.ev.json')))}.ev.json", k.s / "dc_nha"
+    nha.mkdir(exist_ok=True)
+    p = subprocess.run([k.g["git_exe"], *(("-C", str(cwd)) if cwd else ()), "ls-remote", "--symref",
+                        Path(kho or k.P).as_uri(), "HEAD", "refs/heads/*"],
+                       capture_output=True, encoding="utf-8", errors="replace",
+                       env={"PATH": str(Path(k.g["git_exe"]).parent), "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
+                            "HOME": str(nha), "GIT_TRACE2_EVENT": str(ev),
+                            **({"GIT_CEILING_DIRECTORIES": k.g["duong"]["tran_discovery"]} if cwd else {}), **them})
+    p.mo = _fx1800_mo(ev, k.dd)
+    return p
+
+
+def _fx1800_dau(k, kho, **kw):
+    """Bằng chứng bẫy SỐNG bằng REF ĐÁNH DẤU: tạo tạm `refs/heads/dau-D` ở `kho` (D, hay bản sao D mà lối rẽ của
+    `enter_repo` dẫn tới) rồi chạy đối chứng ngoài lượt trên ĐƯỜNG CỦA P; True khi dấu hiện ra trong advertisement —
+    cách duy nhất thấy được lối rẽ mà `argv[1]` không lộ. Dấu được gỡ TRƯỚC lượt đo."""
+    _fx_g(kho, "update-ref", "refs/heads/dau-D", k.o)
+    thay = f"{k.o}\trefs/heads/dau-D" in _fx1800_dc(k, **kw).stdout.splitlines()
+    _fx_g(kho, "update-ref", "-d", "refs/heads/dau-D")
+    return thay
+
+
+def _fx1800_k(s, mod):
+    """Fixture A3-2b′ trên gốc ĐÃ resolve: P của `_fx_san` và D = `shutil.copytree(P)` — hai bare ĐỘC LẬP trùng HEAD,
+    toàn bộ tên và OID (advertisement thật giống từng byte), (dev, inode) do T TỰ ĐO phải khác nhau. `k.dd` là ghim
+    RIÊNG của T, đo TRƯỚC mọi bẫy; `k.khoa` giữ các thư mục bị đổi quyền để trả quyền trước khi harness dọn."""
+    import shutil
+    import types
+    ghim, o, trace = _fx_san(s, mod)
+    P, D = Path(ghim["duong"]["gitdir_P"]), s / "D %41.git"
+    shutil.copytree(P, D)
+    k = types.SimpleNamespace(s=s, g=ghim, o=o, trace=trace, P=P, D=D, R=s / "R", khoa=[],
+                              dd={_fx80_dd(P): "P", _fx80_dd(D): "D"})
+    cua_P, cua_D = _fx1800_dc(k), _fx1800_dc(k, D)
+    bang(len(k.dd) == 2 and cua_P.mo == ["P"] and cua_D.mo == ["D"] and f"{o}\tHEAD" in cua_P.stdout == cua_D.stdout
+         and (P / "HEAD").read_bytes() == (D / "HEAD").read_bytes() and ghim["dinh_danh_P"]["goc"] == _fx80_dd(P),
+         "P và D phải là hai kho KHÁC nhau trên đĩa, trùng HEAD, tên và OID; bộ đọc trace2 của T phải phân biệt được")
+    return k
+
+
+def _fx1800_do(mod, bay=None, env=None, viec=None, nhan="bare", mong=None):
+    """MỘT lượt đo A3-2b′ trên fixture MỚI. `bay(k)` đặt bẫy và chạy đối chứng ngoài lượt (trả False ⇒ vế KHÔNG ĐO
+    theo E3-4, lượt không chạy); `env(k)` đặt biến vào môi trường của TIẾN TRÌNH TEST suốt lượt, đồng thời gỡ
+    `GIT_CONFIG_GLOBAL` khỏi môi trường ấy; `viec(k, p)` chen NGAY SAU lệnh thật `N.<nhan>` (seam trace2, seam đầu ra
+    thật, đổi P sau khóa local hay sau discovery). Trả (rc, kết quả, bước (local, canh, bare, TỔNG), kho mà upload-pack
+    của lượt mở theo KIỂM ĐỘC LẬP của T, số tệp `N.bare.*`)."""
+    from unittest import mock
+    with San() as s:
+        k = _fx1800_k(s.resolve(), mod)     # X01/Y08: MỘT lần resolve ở chỗ dựng
+        try:
+            if bay and bay(k) is False:
+                return None
+            with mock.patch.dict(os.environ, env(k) if env else {}), \
+                    _fx79_boc(mod, {}, viec and f"N.{nhan}", lambda p: viec(k, p)):
+                os.environ.pop("GIT_CONFIG_GLOBAL", None)       # `patch.dict` trả lại nguyên trạng khi ra khỏi lượt
+                rc, kq = _fx_goi(mod, k.g, k.trace, "N")
+            return (rc, kq, _fx_dem(k.trace, "N"), _fx1800_mo(k.trace / "N.bare.ev.json", k.dd),
+                    len(list(k.trace.glob("N.bare.*"))))
+        finally:
+            for tm in k.khoa:
+                os.chmod(tm, 0o755)
+
+
+def _fx1800_dat(do):
+    """Lượt THÀNH CÔNG trên P: rc 0, cấu trúc nguyên vẹn (bốn cặp cấp đỉnh, cặp CUỐI `da_chung_nhan`, `_fx_f08`),
+    mọi occurrence cùng MỘT OID của P, ĐÚNG một discovery kèm TỔNG 3, và T tự thấy upload-pack mở đúng P."""
+    return (do[0] == 0 and _fx79_cau_truc(do[1], "N", 1) and len({x[2] for x in dict(do[1])["occurrence"]}) == 1
+            and do[2] == (1, 1, 1, 3) and do[3] == ["P"])
+
+
+def _fx1800_chan1(manh):
+    """Chặn Ở BƯỚC 1: 12 đúng mảnh chẩn đoán, không ảnh một phần, bước (1, 1, 0) kèm TỔNG 2, 0 tệp `N.bare.*` và
+    không tiến trình phục vụ nào chạy."""
+    return lambda do: (do[0] == 12 and manh in str(do[1]) and not isinstance(do[1], tuple) and do[2] == (1, 1, 0, 2)
+                       and do[3] == [] and do[4] == 0)
+
+
+def _fx1800_chan(manh, mo=("P",)):
+    """Chặn SAU đúng một discovery: 12 đúng mảnh chẩn đoán, không ảnh một phần, bước (1, 1, 1) kèm TỔNG 3; `mo` là
+    điều T tự đọc được trong trace2 của lượt (seam S1 cố ý ghi D để T bác độc lập)."""
+    return lambda do: (do[0] == 12 and manh in str(do[1]) and not isinstance(do[1], tuple) and do[2] == (1, 1, 1, 3)
+                       and tuple(do[3]) == tuple(mo))
+
+
+def _fx1800_cfg(tep, k):
+    """Bẫy insteadOf viết bằng URI (dạng duy nhất kích hoạt): NỐI vào config `tep` đoạn chuyển URI của P sang D."""
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    with open(tep, "ab") as f:
+        f.write(f'[url "{k.D.as_uri()}"]\n\tinsteadOf = {k.P.as_uri()}\n'.encode("utf-8"))
+
+
+def _fx1800_bay_env(loai):
+    """Bẫy insteadOf qua MÔI TRƯỜNG của tiến trình test: B1 `GIT_CONFIG_COUNT`, B2 `GIT_CONFIG_PARAMETERS`, B3
+    `HOME/.gitconfig` (đặt cả `USERPROFILE` cho Windows), B4 `XDG_CONFIG_HOME/git/config`. Đối chứng ngoài lượt: CÙNG
+    biến ấy làm upload-pack mở D; trong lượt đo L phải THÀNH CÔNG trên P (env của discovery dựng từ rỗng)."""
+    def bien(k):
+        khoa, nha = f"url.{k.D.as_uri()}.insteadOf", k.s / "nha_bay"
+        if loai in ("B3", "B4") and not nha.exists():
+            _fx1800_cfg(nha / (".gitconfig" if loai == "B3" else "git/config"), k)
+        return {"B1": {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": khoa, "GIT_CONFIG_VALUE_0": k.P.as_uri()},
+                "B2": {"GIT_CONFIG_PARAMETERS": f"'{khoa}'='{k.P.as_uri()}'"},
+                "B3": {"HOME": str(nha), "USERPROFILE": str(nha)}, "B4": {"XDG_CONFIG_HOME": str(nha)}}[loai]
+    return {"bay": lambda k: bang(_fx1800_dc(k, **bien(k)).mo == ["D"],
+                                  f"đối chứng ngoài lượt {loai}: insteadOf qua môi trường phải chuyển discovery sang D"),
+            "env": bien, "mong": _fx1800_dat}
+
+
+def _fx1800_kho_bay(k, kho, bare=False):
+    """Kho (thường hoặc bare) mang insteadOf chuyển P sang D trong config LOCAL của chính nó."""
+    _fx_g(k.s, "init", "-q", *(["--bare"] if bare else []), str(kho))
+    _fx1800_cfg(Path(kho) / ("config" if bare else ".git/config"), k)
+
+
+def _fx1800_cwd_D(k, sach, tran=None):
+    """Ghi bẫy THƯ MỤC CHẠY vào manifest (`thu_muc_sach`, và `tran_discovery` nếu có) rồi đối chứng ngoài lượt:
+    `git -C <đường ấy> ls-remote` dưới CÙNG trần discovery phải cho upload-pack mở D."""
+    k.g["duong"].update(thu_muc_sach=str(sach), **({"tran_discovery": str(tran)} if tran else {}))
+    bang(_fx1800_dc(k, cwd=sach).mo == ["D"], f"đối chứng ngoài lượt: thư mục chạy {sach} phải chuyển discovery sang D")
+
+
+def _fx1800_chuoi(kho):
+    """HEAD → `refs/fixture/trung-gian` → `refs/heads/master`: đích cuối, tập heads và OID giữ nguyên."""
+    _fx_g(kho, "symbolic-ref", "refs/fixture/trung-gian", "refs/heads/master")
+    _fx_g(kho, "symbolic-ref", "HEAD", "refs/fixture/trung-gian")
+
+
+def _fx1800_cap_head(k):
+    """B14: chuẩn bị ref trung gian NGOÀI heads (ở CẢ hai ca của cặp) và đối chứng ngoài lượt — advertisement THẬT của
+    cặp HEAD thẳng / HEAD chuỗi giống TỪNG BYTE; trả HEAD của P về cạnh thẳng trước lượt đo."""
+    _fx_g(k.P, "symbolic-ref", "refs/fixture/trung-gian", "refs/heads/master")
+    thang = _fx1800_dc(k).stdout
+    _fx_g(k.P, "symbolic-ref", "HEAD", "refs/fixture/trung-gian")
+    bang("ref: refs/heads/master\tHEAD\n" in thang and f"{k.o}\trefs/heads/master" in thang == _fx1800_dc(k).stdout,
+         "đối chứng ngoài lượt B14: advertisement của cặp HEAD thẳng / chuỗi phải giống từng byte, default là master")
+    _fx_g(k.P, "symbolic-ref", "HEAD", "refs/heads/master")
+    bang((k.P / "HEAD").read_bytes() == b"ref: refs/heads/master\n", "B14: trước lượt đo, HEAD vật lý của P phải về cạnh THẲNG")
+
+
+def _fx1800_canh_chuoi(k, p):
+    """`viec` sau lệnh local CUỐI: CHỈ đổi cạnh HEAD của P sang chuỗi, SAU khóa local. T ghi định danh tệp HEAD trước
+    và sau thao tác (đổi tên nguyên tử có thể thay inode), tự đọc cạnh vật lý và kiểm ghim gốc, refs của P không đổi."""
+    k.head = [_fx80_dd(k.P / "HEAD")]
+    _fx_g(k.P, "symbolic-ref", "HEAD", "refs/fixture/trung-gian")
+    k.head.append(_fx80_dd(k.P / "HEAD"))
+    bang((k.P / "HEAD").read_bytes() == b"ref: refs/fixture/trung-gian\n" and k.dd[_fx80_dd(k.P)] == "P"
+         and (_fx80_dd(k.P), _fx80_dd(k.P / "refs")) == (k.g["dinh_danh_P"]["goc"], k.g["dinh_danh_P"]["refs"]),
+         f"B14: sau thao tác chỉ cạnh HEAD vật lý được đổi, ghim gốc và refs của P giữ nguyên: HEAD {k.head}")
+
+
+def _fx1800_phu(k):
+    """B16, S11b: HEAD của P → `refs/heads/phu` CÓ THẬT, cùng OID, local có tracking `origin/phu`."""
+    _fx_g(k.P, "update-ref", "refs/heads/phu", k.o)
+    _fx_g(k.R, "update-ref", "refs/remotes/origin/phu", k.o)
+    _fx_g(k.P, "symbolic-ref", "HEAD", "refs/heads/phu")
+
+
+def _fx1800_lk_tep(k, x):
+    """B13: `P/<x>` là SYMLINK TỆP sang tệp cùng nội dung ở D. Trả False khi Windows thiếu quyền symlink (E3-4)."""
+    (k.D / x).write_bytes(k.o.encode() + b"\n") if x.endswith("/la") else (k.P / x).unlink()
+    return _fx80_lk(k.D / x, k.P / x, "tep")
+
+
+def _fx1800_P2(k):
+    """B19b: chuyển TOÀN BỘ nội dung P sang thư mục mới `P2` (mục con giữ inode), manifest trỏ `P2`."""
+    P2 = k.s / "P2 %41.git"
+    P2.mkdir()
+    for x in list(k.P.iterdir()):
+        x.rename(P2 / x.name)
+    k.g["duong"]["gitdir_P"] = str(P2)
+
+
+def _fx1800_xoa(cay):
+    """Xoá cây CÓ mục chỉ đọc (object rời 0444, thư mục đã đổi quyền). Windows từ chối `os.unlink`/`os.rmdir` trên mục
+    mang thuộc tính chỉ đọc (WinError 5) nên `shutil.rmtree` trần ném lên: mục nào vấp thì HẠ QUYỀN rồi xoá lại."""
+    import shutil
+    def ha_quyen(ham, duong, _loi):
+        os.chmod(duong, 0o700)
+        ham(duong)
+    shutil.rmtree(cay, **{"onexc" if sys.version_info >= (3, 12) else "onerror": ha_quyen})
+
+
+def _fx1800_alternates(k):
+    """B26: `P/objects/info/alternates` trỏ `D/objects`. Đối chứng ngoài lượt: head tạm của P trỏ một TAG chỉ có object
+    ở D — advertisement chỉ peel được (`^{}`) khi alternates có hiệu lực; head tạm được gỡ TRƯỚC lượt đo."""
+    _fx_g(k.D, "tag", "-a", "-m", "dau", "dau", k.o)
+    the, peel = _fx_g(k.D, "rev-parse", "refs/tags/dau"), f"{k.o}\trefs/heads/dau-D^{{}}"
+    _fx_g(k.D, "update-ref", "-d", "refs/tags/dau")
+    (k.P / "refs/heads/dau-D").write_bytes(the.encode() + b"\n")
+    truoc = peel in _fx1800_dc(k).stdout
+    (k.P / "objects/info/alternates").write_bytes((k.D / "objects").as_posix().encode("utf-8") + b"\n")
+    bang(not truoc and peel in _fx1800_dc(k).stdout, "đối chứng ngoài lượt B26: alternates phải cho P đọc object của D")
+    (k.P / "refs/heads/dau-D").unlink()
+
+
+def _fx1800_anh_em(k, kieu):
+    """B30 (FT1–FT5): xóa `P/objects` (hoặc thay bằng TỆP) khi có kho anh em `<P>.git` (hoặc `<P>.git/.git`) = bản sao
+    D, kể cả D có HEAD chuỗi. Đối chứng ngoài lượt: `objects` còn đó dù RỖNG thì dấu của kho anh em KHÔNG hiện;
+    mất `objects` thì dấu hiện ra — `enter_repo` đã rẽ. E3-7, CHỈ vế "tệp" và CHỈ trên Windows: Git của nền không rẽ
+    khi `objects` là tệp thì in `KHÔNG ĐO (Git <phiên bản> không rẽ khi objects là tệp): B30 tệp`, phần đối chứng của
+    vế ấy không tính đạt, lượt đo L VẪN chạy (không trả False). Chốt theo NỀN: nền khác không rẽ là ĐỎ; ba vế thiếu
+    `objects` đòi bẫy sống trên MỌI nền; `objects` rỗng mà dấu hiện ra là ĐỎ trên mọi nền."""
+    import shutil
+    anh_em = k.P.parent / (k.P.name + ".git")
+    re_toi = anh_em / ".git" if kieu == ".git/.git" else anh_em
+    if kieu == "chuỗi":
+        _fx1800_chuoi(k.D)
+    shutil.copytree(k.D, re_toi)
+    _fx1800_xoa(k.P / "objects")
+    (k.P / "objects").mkdir()
+    khong = _fx1800_dau(k, re_toi)
+    (k.P / "objects").rmdir()
+    if kieu == "tệp":
+        (k.P / "objects").write_bytes(b"x")
+    da_re = _fx1800_dau(k, re_toi)
+    if kieu == "tệp" and sys.platform == "win32" and not khong and not da_re:
+        pb = subprocess.run([k.g["git_exe"], "--version"], capture_output=True, encoding="utf-8", errors="replace").stdout.strip()
+        bang(pb.startswith("git version ") and pb[12:], f"B30 tệp: không đọc được phiên bản Git của nền, không được in KHÔNG ĐO: {pb!r}")
+        print(f"KHÔNG ĐO (Git {pb[12:]} không rẽ khi objects là tệp): B30 tệp")
+        return
+    bang(not khong and da_re, f"đối chứng ngoài lượt B30 {kieu}: mất objects phải làm Git rẽ sang kho anh em")
+
+
+def _fx1800_refs_moi(k):
+    """B31: `P/refs` thay bằng thư mục thường MỚI cùng nội dung — tên và nội dung giữ, (dev, inode) khác ghim."""
+    import shutil
+    shutil.copytree(k.P / "refs", k.s / "refs_moi")
+    (k.P / "refs").rename(k.s / "refs_cu")
+    (k.s / "refs_moi").rename(k.P / "refs")
+
+
+def _fx1800_quyen(k, vi_tri, che_do, rong=False, chuoi=False):
+    """Bẫy QUYỀN DUYỆT (B32, Y07): `chmod` thư mục `P/<vi_tri>` (làm RỖNG trước nếu `rong`, giữ inode) khi kho anh em
+    `<P>.git` = bản sao D (HEAD chuỗi nếu `chuoi`). Trả kết quả đối chứng ngoài lượt: True khi ref đánh dấu của kho anh
+    em hiện ra qua đường của P, tức Git coi P không phải kho và đã rẽ."""
+    import shutil
+    anh_em = k.P.parent / (k.P.name + ".git")
+    if chuoi:
+        _fx1800_chuoi(k.D)
+    shutil.copytree(k.D, anh_em)
+    for x in (list((k.P / vi_tri).iterdir()) if rong else []):
+        _fx1800_xoa(x)
+    k.khoa.append(k.P / vi_tri)
+    os.chmod(k.P / vi_tri, che_do)
+    return _fx1800_dau(k, anh_em)
+
+
+def _fx1800_song():
+    """CỔNG GÁC SỐNG DUY NHẤT của mọi vế phụ thuộc quyền duyệt (E3-6: B32 X1e, X2e, X3, X4 và đột biến U14), chạy MỘT
+    lần mỗi tiến trình test trên fixture RIÊNG: đặt bẫy X1e và chạy đối chứng ngoài lượt; SỐNG khi và chỉ khi ref đánh
+    dấu của D hiện ra. Trả (sống, lý do không sống). Fail-close: POSIX euid khác 0 mà không sống là ĐỎ."""
+    if not _FX1800_SONG:
+        with San() as s:
+            k = _fx1800_k(s.resolve(), _nap_cong())
+            try:
+                song = _fx1800_quyen(k, "objects", 0o444, True, True)
+            finally:
+                for tm in k.khoa:
+                    os.chmod(tm, 0o755)
+        ly_do = "" if song else "win32" if sys.platform == "win32" else "root có CAP_DAC_READ_SEARCH" if os.geteuid() == 0 else None
+        bang(ly_do is not None, "cổng gác quyền duyệt KHÔNG sống trên POSIX với euid khác 0: fail-close (E3-6)")
+        _FX1800_SONG.append((song, ly_do))
+    return _FX1800_SONG[0]
+
+
+def _fx1800_ev(sua):
+    """Seam trace2 (`viec` sau `N.bare`): sửa `N.bare.ev.json` SAU khi lệnh thật ghi xong, TRƯỚC khi L đọc. `sua(k, d)`
+    nhận từng bản ghi và trả danh sách bản ghi thế chỗ (rỗng = bỏ, hai = nhân đôi)."""
+    def viec(k, p):
+        import json
+        tep = k.trace / "N.bare.ev.json"
+        ds = [x for d in map(json.loads, tep.read_text(encoding="utf-8").splitlines()) for x in sua(k, d)]
+        tep.write_text("".join(json.dumps(x) + "\n" for x in ds), encoding="utf-8")
+    return viec
+
+
+def _fx1800_argv(i, gia):
+    """Seam trace2: đặt `argv[i]` của `start` CON (sid lồng) thành `gia(k)`, phần tử còn lại giữ nguyên. wp1830: với
+    `argv[1]` seam ghi NHẤT QUÁN cả `child_start` của gốc (`git-upload-pack '<đường>'`, Windows thêm `/` đầu) như Git
+    ghi, để seam vẫn đo luật đường dẫn của `_fx1776_phuc_vu` thay vì bị bộ kiểm hình dạng chặn vì tự mâu thuẫn."""
+    def sua(k, d):
+        if d.get("event") == "start" and d.get("sid", "").count("/") >= 2:
+            return [dict(d, argv=[gia(k) if j == i else x for j, x in enumerate(d["argv"])])]
+        if i == 1 and d.get("event") == "child_start":
+            return [dict(d, argv=["git-upload-pack '" + ("/" if sys.platform == "win32" else "") + gia(k) + "'"])]
+        return [d]
+    return _fx1800_ev(sua)
+
+
+def _fx1800_bang_kb():
+    """Bảng kịch bản B1–B32, S1–S12, S11b, A1, A2 của đặc tả: tên (mã hàng + vế) → `bay`, `env`, `viec`, `nhan`, `mong`."""
+    import shutil
+    a0, a, goc, ds = "không ở dạng chuẩn tắc", "thư mục sạch ở N.bare", "bố trí goc của P ở N.bare", "danh sách cho phép {} —"
+    ghim_lech, packed, head = "refs hay config của P ở N.bare lệch ghim", "packed-refs của P ở N.bare", "HEAD vật lý của P ở N.bare"
+    la, doi = "head refs/heads/{} của P ở N.bare", "bố trí P đổi trong discovery N.bare: "
+    pv = "tiến trình phục vụ của N.bare không chứng minh được chỉ mở P (ValueError: {}"
+    khac_P, sai_con = pv.format("upload-pack phục vụ thư mục khác P"), pv.format("không đúng một tiến trình upload-pack con")
+    con = lambda d, su="start": d.get("event") == su and d.get("sid", "").count("/") >= 2
+    noi = lambda k, ten, b: (k.P / ten).write_bytes((k.P / ten).read_bytes() + b if type(b) is bytes else b(k))
+    lk = lambda dich, ten, kieu: (lambda k: _fx80_lk(dich(k), k.s / ten, kieu))
+    quyen = lambda *a_: (lambda k: bang(_fx1800_quyen(k, *a_), f"đối chứng ngoài lượt B32 {a_[0]}: ref đánh dấu của D phải hiện ra"))
+    # Windows: Win32 rút gọn `..` THEO TỪ VỰNG trước khi đi qua liên kết (GetFullPathNameW) và thư mục chạy có thể không
+    # được resolve ⇒ B22 dùng `lk → cha` với `lk\deep\..\sach` (rút gọn xong VẪN qua `lk`), B23 đặt liên kết NGAY TRONG kho
+    # bẫy (cha từ vựng lẫn cha thật đều là kho bẫy). POSIX giữ nguyên hình học RT1, RT3c của đặc tả.
+    win = sys.platform == "win32"
+    kb = {"SACH ca sạch": {"mong": _fx1800_dat}, **{b: _fx1800_bay_env(b) for b in ("B1", "B2", "B3", "B4")},
+          "B5 thư mục sạch là kho thường": {"bay": lambda k: (_fx1800_kho_bay(k, k.s / "sach"), _fx1800_cwd_D(k, k.s / "sach")),
+                                            "mong": _fx1800_chan1(a)},
+          "B6 thư mục sạch là kho bare": {"bay": lambda k: (_fx1800_kho_bay(k, k.s / "sach", True), _fx1800_cwd_D(k, k.s / "sach")),
+                                          "mong": _fx1800_chan1(a)},
+          "B7 kho cha của thư mục sạch": {"bay": lambda k: (_fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/sach").mkdir(),
+                                                            _fx1800_cwd_D(k, k.s / "cha/sach")), "mong": _fx1800_chan1(a)},
+          "B8 thư mục sạch có một tệp": {"bay": lambda k: (k.s / "sach/x").write_bytes(b"x"), "mong": _fx1800_chan1(a)},
+          "B8 thư mục sạch là liên kết tới thư mục rỗng": {"bay": lambda k: (
+              (k.s / "rong").mkdir(), (k.s / "sach").rmdir(), _fx80_lk(k.s / "rong", k.s / "sach", "junction")), "mong": _fx1800_chan1(a0)},
+          "B9 P là liên kết tới D": {"bay": lambda k: (k.P.rename(k.s / "P_cu"), _fx80_lk(k.D, k.P, "tm"), bang(
+              _fx1800_dau(k, k.D), "đối chứng ngoài lượt B9: dấu của D phải hiện ra qua đường của P")), "mong": _fx1800_chan1(a0)},
+          "B10 P/refs/heads liên kết tới D/refs/heads": {"bay": lambda k: (
+              _fx1800_xoa(k.P / "refs/heads"), _fx80_lk(k.D / "refs/heads", k.P / "refs/heads", "junction"), bang(
+                  _fx1800_dau(k, k.D), "đối chứng ngoài lượt B10: dấu của D phải hiện ra qua đường của P")),
+              "mong": _fx1800_chan1(ds.format("refs/heads"))},
+          **{f"B11 tệp {x}": {"bay": lambda k, x=x: (k.P / x).write_bytes(str(k.D).encode("utf-8") + b"\n"),
+                              "mong": _fx1800_chan1(ds.format(x))} for x in ("commondir", "COMMONDIR", "gitdir")},
+          "B12 config đổi byte": {"bay": lambda k: noi(k, "config", b"\n"), "mong": _fx1800_chan1(ghim_lech)},
+          **{f"B13 symlink tệp {x}": {"bay": lambda k, x=x: _fx1800_lk_tep(k, x), "mong": _fx1800_chan1(ds.format(x))}
+             for x in ("HEAD", "packed-refs", "config", "refs/heads/la")},
+          "B14 HEAD thẳng": {"bay": _fx1800_cap_head, "mong": _fx1800_dat},
+          "B14 HEAD chuỗi": {"bay": _fx1800_cap_head, "viec": _fx1800_canh_chuoi, "nhan": "canh.0", "mong": _fx1800_chan1(head)},
+          **{f"B15 HEAD {ten}": {"bay": lambda k, b=b: (k.P / "HEAD").write_bytes(b(k)), "mong": _fx1800_chan1(head)} for ten, b in (
+              ("detached", lambda k: k.o.encode() + b"\n"), ("CRLF", lambda k: b"ref: refs/heads/master\r\n"),
+              ("tới head không tồn tại", lambda k: b"ref: refs/heads/khong-co\n"))},
+          "B16 HEAD tới head phu có thật": {"bay": _fx1800_phu, "mong": _fx1800_chan("khác default ghim")},
+          "B17 head là symref": {"bay": lambda k: (
+              _fx_g(k.P, "symbolic-ref", "refs/heads/phu", "refs/heads/master"), _fx_g(k.R, "update-ref", "refs/remotes/origin/phu", k.o),
+              bang("ref: refs/heads/master\trefs/heads/phu" in _fx1800_dc(k).stdout, "đối chứng ngoài lượt B17: advertisement có phu")),
+              "mong": _fx1800_chan1(la.format("phu"))},
+          **{f"B17 lá {ten}": {"bay": lambda k, x=x, b=b, dc=dc: (
+              (k.P / "refs/heads" / x).write_bytes(b(k)), bang(not dc or f"{'0' * 40}\trefs/heads/{x}" in _fx1800_dc(k).stdout,
+                                                                 "đối chứng ngoài lượt B17: Git quảng bá OID 0 cho lá này")),
+              "mong": _fx1800_chan1(la.format(x))} for ten, x, b, dc in (
+              ("hỏng", "hong", lambda k: b"khong-phai-oid\n", True), ("CRLF", "master", lambda k: k.o.encode() + b"\r\n", False),
+              ("OID 0", "z", lambda k: b"0" * 40 + b"\n", True))},
+          "B18 ^ sau head": {"bay": lambda k: noi(k, "packed-refs", f"^{k.o}\n".encode()), "mong": _fx1800_chan1(packed)},
+          "B18 tag chú thích có ^": {"bay": lambda k: noi(k, "packed-refs", f"{k.o} refs/tags/v1\n^{k.o}\n".encode()), "mong": _fx1800_dat},
+          "B19 manifest gitdir_P trỏ D": {"bay": lambda k: k.g["duong"].update(gitdir_P=str(k.D)), "mong": _fx1800_chan1(goc)},
+          "B19b nội dung P chuyển sang P2": {"bay": _fx1800_P2, "mong": _fx1800_chan1(goc)},
+          "B20 chỉ đổi D": {"bay": lambda k: _fx_doi_head(k.D, "refs/heads/master", k.o), "mong": _fx1800_dat},
+          "B21 chỉ đổi P sau khóa local": {"viec": lambda k, p: _fx_doi_head(k.P, "refs/heads/master", k.o), "nhan": "canh.0",
+                                           "mong": _fx1800_chan("thiếu tracking refs/remotes/origin/master")},
+          "B22 thư mục sạch qua lk/..": {"bay": lambda k: (
+              _fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/deep").mkdir(), (k.s / "cha/sach").mkdir(),
+              _fx80_lk(k.s / ("cha" if win else "cha/deep"), k.s / "lk", "tm"),
+              _fx1800_cwd_D(k, os.path.join(str(k.s), "lk", *(["deep"] if win else []), "..", "sach"))), "mong": _fx1800_chan1(a0)},
+          "B23 thư mục sạch là liên kết kèm dấu phân cách cuối, đích trong kho bẫy": {"bay": lambda k, lk_sach="cha/lk_sach" if win else "lk_sach": (
+              _fx1800_kho_bay(k, k.s / "cha"), (k.s / "cha/rong").mkdir(), _fx80_lk(k.s / "cha/rong", k.s / lk_sach, "tm"),
+              _fx1800_cwd_D(k, str(k.s / lk_sach) + os.sep)), "mong": _fx1800_chan1(a0)},
+          "B23 thư mục sạch là liên kết kèm dấu phân cách cuối, đích rỗng": {"bay": lambda k: (
+              (k.s / "rong").mkdir(), _fx80_lk(k.s / "rong", k.s / "lk_sach", "tm"),
+              k.g["duong"].update(thu_muc_sach=str(k.s / "lk_sach") + os.sep)), "mong": _fx1800_chan1(a0)},
+          "B24 trần chứa os.pathsep": {"bay": lambda k: (
+              _fx1800_kho_bay(k, k.s / f"a{os.pathsep}b"), (k.s / f"a{os.pathsep}b/sach").mkdir(),
+              _fx1800_cwd_D(k, k.s / f"a{os.pathsep}b/sach", k.s / f"a{os.pathsep}b")), "mong": _fx1800_chan1(a0)},
+          "B25 gitdir_P là liên kết tới P kèm dấu phân cách cuối": {"bay": lambda k: (
+              _fx80_lk(k.P, k.s / "lkP", "tm"), k.g["duong"].update(gitdir_P=str(k.s / "lkP") + os.sep)), "mong": _fx1800_chan1(a0)},
+          "B25 gitdir_P đi qua liên kết ở thành phần cha": {"bay": lambda k: (
+              _fx80_lk(k.s, k.s / "cha_lk", "tm"), k.g["duong"].update(gitdir_P=str(k.s / "cha_lk" / k.P.name))), "mong": _fx1800_chan1(a0)},
+          "B26 alternates trỏ D/objects": {"bay": _fx1800_alternates, "mong": _fx1800_chan1(ds.format("objects/info/alternates"))},
+          **{f"B27 packed-refs {ten}": {"bay": lambda k, b=b: noi(k, "packed-refs", b), "mong": _fx1800_chan1(packed)} for ten, b in (
+              ("một dòng không LF", lambda k: b"GARBAGE"), ("trùng head", lambda k: (k.P / "packed-refs").read_bytes() + f"{k.o} refs/heads/master\n".encode()),
+              ("OID 0", lambda k: (k.P / "packed-refs").read_bytes() + b"0" * 40 + b" refs/heads/z\n"),
+              ("dòng ^ OID 0 sau tag", lambda k: (k.P / "packed-refs").read_bytes() + f"{k.o} refs/tags/v1\n^{'0' * 40}\n".encode()),
+              ("header CRLF", lambda k: (k.P / "packed-refs").read_bytes().replace(b"\n", b"\r\n", 1)))},
+          "B27 packed-refs là thư mục": {"bay": lambda k: (
+              (k.P / "refs/heads/master").write_bytes(k.o.encode() + b"\n"), (k.P / "packed-refs").unlink(), (k.P / "packed-refs").mkdir()),
+              "mong": _fx1800_chan1(ds.format("packed-refs"))},
+          "B27 packed-refs hợp lệ bỏ LF cuối, có lá master": {"bay": lambda k: (
+              (k.P / "refs/heads/master").write_bytes(k.o.encode() + b"\n"),
+              noi(k, "packed-refs", lambda k: (k.P / "packed-refs").read_bytes().rstrip(b"\n")),
+              bang("unterminated line" in _fx1800_dc(k).stderr, "đối chứng ngoài lượt B27: Git phải báo unterminated line")),
+              "mong": _fx1800_chan1(packed)},
+          **{f"B28 gitfile {x} trỏ D{' có HEAD chuỗi' * ch}": {"bay": lambda k, x=x, ch=ch: (
+              ch and _fx1800_chuoi(k.D), (k.P / x).write_bytes(f"gitdir: {k.D.as_posix()}\n".encode("utf-8")),
+              bang(x != ".git" or _fx1800_dau(k, k.D), "đối chứng ngoài lượt B28: dấu của D phải hiện ra qua đường của P")),
+              "mong": _fx1800_chan1(ds.format(x))} for x, ch in ((".git", 0), (".git", 1), (".GIT", 0))},
+          "B29 thư mục kho P/.git": {"bay": lambda k: (
+              _fx1800_chuoi(k.D), shutil.copytree(k.D, k.P / ".git"),
+              bang(_fx1800_dau(k, k.P / ".git"), "đối chứng ngoài lượt B29: dấu của P/.git phải hiện ra qua đường của P")),
+              "mong": _fx1800_chan1(ds.format(".git"))},
+          **{f"B30 mất objects, kho anh em {kieu}": {"bay": lambda k, kieu=kieu: _fx1800_anh_em(k, kieu), "mong": _fx1800_chan1(manh)}
+             for kieu, manh in ((".git", "thiếu HEAD/config/objects/refs"), ("chuỗi", "thiếu HEAD/config/objects/refs"),
+                                (".git/.git", "thiếu HEAD/config/objects/refs"), ("tệp", ds.format("objects")))},
+          "B31 refs là thư mục mới khác inode": {"bay": _fx1800_refs_moi, "mong": _fx1800_chan1(ghim_lech)},
+          "B32 X1e objects rỗng 0444": {"bay": quyen("objects", 0o444, True, True), "mong": _fx1800_chan1(ds.format("objects"))},
+          "B32 X2e refs rỗng 0444": {"bay": quyen("refs", 0o444, True), "mong": _fx1800_chan1(ds.format("refs"))},
+          "B32 X3 refs/heads 0444": {"bay": lambda k: (_fx1800_quyen(k, "refs/heads", 0o444),),
+                                     "mong": _fx1800_chan1(ds.format("refs/heads"))},
+          "B32 X4 objects/pack 0000": {"bay": lambda k: (_fx1800_quyen(k, "objects/pack", 0),),
+                                       "mong": _fx1800_chan1(ds.format("objects/pack"))},
+          "S1 argv[1] là D": {"viec": _fx1800_argv(1, lambda k: str(k.D)), "mong": _fx1800_chan(khac_P, ("D",))},
+          "S2 argv[1] là liên kết tới P": {"bay": lk(lambda k: k.P, "lkP", "junction"), "viec": _fx1800_argv(1, lambda k: str(k.s / "lkP")),
+                                           "mong": _fx1800_chan(khac_P)},
+          "S3 argv[1] qua cha liên kết (dương)": {"bay": lk(lambda k: k.s, "cha_lk", "tm"), "mong": _fx1800_dat,
+                                                  "viec": _fx1800_argv(1, lambda k: str(k.s / "cha_lk" / k.P.name))},
+          "S4 bỏ start con": {"viec": _fx1800_ev(lambda k, d: [] if con(d) else [d]),
+                              "mong": _fx1800_chan(sai_con, ())},
+          "S5 nhân đôi start con": {"viec": _fx1800_ev(lambda k, d: [d, d] if con(d) else [d]),
+                                    "mong": _fx1800_chan(sai_con, ("P", "P"))},
+          **{f"S6 {ten}": {"viec": _fx1800_ev(lambda k, d, f=f: [dict(d, sid=f(d["sid"], d["sid"].count("/") >= 2))]),
+                           "mong": _fx1800_chan(sai_con, mo)} for ten, f, mo in (     # f(sid, là bản ghi của CON) → sid mới
+              ("sid con không lồng dưới gốc", lambda x, con_: "X/" + x.rpartition("/")[2] if con_ else x, ("P",)),
+              ("sid con không có /", lambda x, con_: "con" if con_ else x, ()),
+              ("sid gốc rỗng, sid con không có /", lambda x, con_: "con" if con_ else "", ()),
+              ("sid gốc rỗng, sid con /con", lambda x, con_: "/con" if con_ else "", ("P",)),
+              ("sid con đuôi rỗng", lambda x, con_: x.rpartition("/")[0] + "/" if con_ else x, ("P",)))},
+          "S7 cmd_name khác": {"viec": _fx1800_ev(lambda k, d: [dict(d, name="receive-pack") if con(d, "cmd_name") else d]),
+                               "mong": _fx1800_chan(sai_con)},
+          "S7 cmd_name thiếu": {"viec": _fx1800_ev(lambda k, d: [] if con(d, "cmd_name") else [d]),
+                                "mong": _fx1800_chan(sai_con)},
+          **{f"S8 argv[0] {x} (dương)": {"viec": _fx1800_argv(0, lambda k, x=x: x), "mong": _fx1800_dat}
+             for x in ("git-upload-pack.exe", "C:/x/libexec/git-core/git-upload-pack.exe")},
+          "S9 argv[0] git-receive-pack": {"viec": _fx1800_argv(0, lambda k: "git-receive-pack"),
+                                          "mong": _fx1800_chan(sai_con)},
+          "S10 có trace setup": {"viec": lambda k, p: (k.trace / "N.bare.setup.txt").write_bytes(b""),
+                                 "mong": _fx1800_chan(pv.format("discovery đã mở một kho cục bộ"))},
+          "S11 đầu ra thật thêm head ma": {"bay": lambda k: _fx_g(k.R, "update-ref", "refs/remotes/origin/ma", k.o),
+                                           "viec": lambda k, p: setattr(p, "stdout", p.stdout + f"{k.o}\trefs/heads/ma\n"),
+                                           "mong": _fx1800_chan("đối chiếu ba nguồn P ở N.bare lệch")},
+          "S11b đầu ra thật đổi default về master": {"bay": _fx1800_phu, "viec": lambda k, p: (
+              bang("ref: refs/heads/phu\tHEAD\n" in p.stdout, f"S11b: advertisement thật phải khai default phu: {p.stdout!r}"),
+              setattr(p, "stdout", p.stdout.replace("ref: refs/heads/phu\tHEAD\n", "ref: refs/heads/master\tHEAD\n"))),
+              "mong": _fx1800_chan("đối chiếu ba nguồn P ở N.bare lệch")},
+          **{f"S12 argv[1] là liên kết tới P kèm {ten}": {     # ba dạng đều khiến `os.lstat` POSIX đi THEO liên kết cuối
+              "bay": lk(lambda k: k.P, "lkP", "tm"), "viec": _fx1800_argv(1, lambda k, duoi=duoi: str(k.s / "lkP") + duoi),
+              "mong": _fx1800_chan(pv.format("argv[1] kết thúc bằng dấu phân cách"))}
+             for ten, duoi in (("dấu phân cách cuối", "/"), ("thành phần . cuối", "/."), ("thành phần .. cuối", "/refs/.."))},
+          "A1 đổi head của P sau discovery": {"viec": lambda k, p: _fx_doi_head(k.P, "refs/heads/master", k.o),
+                                              "mong": _fx1800_chan(doi + "HEAD, heads hay mục thư mục")},
+          "A2 P/HEAD thành symlink sau discovery": {
+              "bay": lk(lambda k: k.D / "HEAD", "lk_thu", "tep"), "mong": _fx1800_chan(doi + "KHÔNG_XÁC_ĐỊNH: bố trí P ở N.bare có mục ngoài"),
+              "viec": lambda k, p: ((k.P / "HEAD").unlink(), _fx80_lk(k.D / "HEAD", k.P / "HEAD", "tep"))}}
+    return kb
+
+
+_FX1800_KB = _fx1800_bang_kb()
+# Phân nhóm theo CA: mọi mã hàng của bảng thuộc ĐÚNG một nhóm (trình đột biến `t292` chốt hợp các nhóm = toàn bảng).
+_FX1800_NHOM = {"sach": ("SACH", "B1", "B2", "B3", "B4", "B20", "B21"),
+                "bo_tri": ("B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "B13", "B19", "B19b", "B22", "B23", "B24",
+                           "B25", "B26", "B28", "B29", "B30", "B31"),
+                "head": ("B14", "B15", "B16", "B17", "B18", "B27"), "quyen": ("B32",),
+                "seam": ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S11b", "S12", "A1", "A2")}
+
+
+def _fx1800_kb(*ma):
+    """Các kịch bản của `_FX1800_KB` theo MÃ HÀNG (token đầu của tên) hoặc theo tên đầy đủ; mỗi mã phải khớp ít nhất một."""
+    chon = [(ten, kb) for ten, kb in _FX1800_KB.items() if ten in ma or ten.split()[0] in ma]
+    bang(all(any(m in (ten, ten.split()[0]) for ten, _kb in chon) for m in ma),
+         f"mã kịch bản không khớp hàng nào của bảng: {ma!r}")
+    return chon
+
+
+def _fx1800_chay(mod, nhom):
+    """Chạy MỌI kịch bản của một nhóm trên L thật và đòi ĐÚNG kết quả bảng, kèm kiểm độc lập của T: T bác mọi lượt có
+    `argv[1]` là D kể cả khi L trả 12 — chỉ seam S1 (cố ý ghi D vào trace) phải bị T thấy là D. Vế symlink tệp thiếu
+    quyền trên Windows in `KHÔNG ĐO (WinError 1314)` và không tính đạt (E3-4); nền khác phải đo ĐỦ."""
+    vang = set()
+    for ten, kb in _fx1800_kb(*_FX1800_NHOM[nhom]):
+        do = _fx1800_do(mod, **kb)
+        if do is None:
+            print(f"KHÔNG ĐO (WinError 1314): {ten}")
+            vang.add(ten.split()[0])
+            continue
+        chot(kb["mong"](do) and ("D" in do[3]) == ten.startswith("S1 "),
+             f"{ten}: lệch kết quả bảng hoặc kiểm độc lập của T (rc, kết quả, bước (local, canh, bare, tổng), kho "
+             f"upload-pack mở, số tệp N.bare.*) = {do!r}")
+    chot(vang <= ({"B13", "A2"} if sys.platform == "win32" else set()),
+         f"nhóm {nhom}: phải đo đủ mọi kịch bản — chỉ vế SYMLINK TỆP (B13, A2) trên Windows thiếu quyền được vắng (E3-4): {sorted(vang)}")
+
+
+@ca
+def t287_wp1800_a3_2b_ca_sach_tren_P_bay_insteadOf_moi_truong_chi_doi_D_chi_doi_P():
+    """Tiêu chí 5, 6 (A2/T/F02) và hàng Tiến trình bare: P và D bare độc lập trùng HEAD, tên, OID; ca sạch THÀNH CÔNG
+    trên P với ĐÚNG một discovery. Bẫy insteadOf qua môi trường (B1 `GIT_CONFIG_COUNT`, B2 `GIT_CONFIG_PARAMETERS`,
+    B3 `HOME/.gitconfig`, B4 `XDG_CONFIG_HOME`): đối chứng ngoài lượt chứng minh bẫy chuyển THẬT sang D, trong lượt L
+    vẫn thành công và T tự đọc trace2 thấy upload-pack mở P. B20 chỉ đổi D: thành công trên P; B21 chỉ đổi P sau khóa
+    local: 12 do lệch OID, vẫn mở P. Hồi quy Y08: ca sạch đạt khi `tempfile.tempdir` đi QUA liên kết (`_fx_san` tự
+    đưa ba đường discovery qua `.resolve()`)."""
+    from unittest import mock
+    mod = _nap_cong()
+    _fx1800_chay(mod, "sach")
+    with San() as s0:
+        (s0 / "that").mkdir()
+        _fx80_lk(s0 / "that", s0 / "lk", "tm")
+        with mock.patch.object(tempfile, "tempdir", str(s0 / "lk")), San() as thu:
+            bang(thu != thu.resolve(), f"gốc tạm của San phải đi QUA liên kết: {thu}")
+            ghim, o, trace = _fx_san(thu, mod)
+            rc, anh = _fx_goi(mod, ghim, trace, "Y")
+            chot(rc == 0 and _fx79_cau_truc(anh, "Y", 1) and dict(anh)["occurrence"] == _fx_oracle(o)
+                 and _fx_dem(trace, "Y") == (1, 1, 1, 3) and ghim["duong"]["kho_quan_sat"] == str(thu / "R"),
+                 f"Y08: ca sạch dưới thư mục tạm qua liên kết phải đạt với đúng một discovery: rc={rc} {anh!r}")
+
+
+@ca
+def t288_wp1800_a3_2b_bay_bo_tri_va_duong_dan_bi_chan_o_buoc_1_khong_trace_bare():
+    """Tiêu chí 6 ("chặn 12 trước discovery nếu không bảo đảm được đích") và gạch fixture mục 1, 3: B5–B13, B19, B19b,
+    B22–B26, B28–B31 — thư mục chạy là kho hay nằm dưới kho bẫy, đường không chuẩn tắc (liên kết, `..`, dấu phân cách
+    cuối, `os.pathsep` cắt trần), P là liên kết, mục ngoài danh sách cho phép (`.git`, `.GIT`, `commondir`, `gitdir`,
+    alternates, symlink tệp, liên kết thư mục), thiếu `objects` khi có kho anh em, `refs` khác inode, `config` đổi byte,
+    manifest trỏ kho khác. Bẫy có cột đối chứng: đối chứng ngoài lượt chứng minh bẫy SỐNG (argv upload-pack chỉ D hoặc
+    ref đánh dấu hiện ra) TRƯỚC khi đo L. Mỗi bẫy: 12 đúng mảnh chẩn đoán của vế, bước (1, 1, 0, 2), 0 tệp `N.bare.*`.
+    E3-7: vế B30 "tệp" trên Windows mà Git không rẽ ⇒ in `KHÔNG ĐO (Git … không rẽ khi objects là tệp): B30 tệp`, phần
+    đối chứng không tính đạt, L vẫn phải chặn ở bước 1 với 0 tệp `N.bare.*`; nền khác (Linux) không rẽ là ĐỎ."""
+    _fx1800_chay(_nap_cong(), "bo_tri")
+
+
+@ca
+def t289_wp1800_a3_2b_head_vat_ly_va_loai_vat_ly_tung_head_cua_P():
+    """Tiêu chí 9 và hàng HEAD vật lý của P: cặp THẬT tại P — HEAD → refs/heads/master (thành công, đúng một discovery)
+    và HEAD → refs/fixture/trung-gian → refs/heads/master (12 vì CẠNH ĐẦU), ref trung gian ngoài heads có ở cả hai ca,
+    chỉ cạnh HEAD đổi SAU khóa local, advertisement thật của cặp giống từng byte (đối chứng ngoài lượt). B15 HEAD
+    detached, CRLF, tới head không tồn tại; B16 HEAD tới head khác có thật (12 "khác default ghim", vẫn mở P); B17 head
+    là symref, lá hỏng, CRLF, OID 0; B18 `^` sau head (12) và tag chú thích có `^` (thành công); B27 `packed-refs` không
+    LF, là thư mục, trùng head, OID 0, header CRLF, bỏ LF cuối."""
+    _fx1800_chay(_nap_cong(), "head")
+
+
+@ca
+def t290_wp1800_a3_2b_quyen_duyet_thu_muc_cua_P_theo_cong_gac_song():
+    """B32 (Y07, E3-6): `P/objects` hay `P/refs` rỗng `0444` khiến upload-pack coi P không phải kho và rẽ sang `<P>.git`
+    = D; `P/refs/heads` `0444`, `P/objects/pack` `0000`. MỘT cổng gác `_fx1800_song` quyết định cho cả bốn vế: sống ⇒
+    mỗi vế phải 12 ở bước 1 với 0 tệp `N.bare.*` (X1e, X2e kèm đối chứng ngoài lượt riêng); không sống (root có
+    capability, Windows) ⇒ in `KHÔNG ĐO`, không tính đạt, không chạy L. POSIX euid khác 0 mà không sống là ĐỎ."""
+    song, ly_do = _fx1800_song()
+    bang(song or sys.platform == "win32" or os.geteuid() == 0, "POSIX euid khác 0: cổng gác quyền duyệt phải sống")
+    if song:
+        return _fx1800_chay(_nap_cong(), "quyen")
+    for ten, _kb in _fx1800_kb(*_FX1800_NHOM["quyen"]):
+        print(f"KHÔNG ĐO (quyền duyệt không có hiệu lực: {ly_do}): {ten}")
+
+
+@ca
+def t291_wp1800_a3_2b_tien_trinh_phuc_vu_trace2_doi_sau_discovery_va_ba_nguon():
+    """Bước 3, 4, 5 và vế E3-3 (bằng chứng do chính upload-pack ghi): seam sửa `N.bare.ev.json` sau lệnh thật — S1
+    `argv[1]` là D (L 12, T bác độc lập), S2 liên kết tới P, S3 qua cha liên kết (DƯƠNG: so (dev, inode), không so
+    chuỗi), S4 bỏ `start` con, S5 nhân đôi, S6 `sid` không lồng, S7 `cmd_name` khác hoặc thiếu, S8 `argv[0]` dạng
+    Windows (DƯƠNG), S9 `git-receive-pack`, S10 có trace setup, S12 dấu phân cách cuối. Seam trên ĐẦU RA THẬT: S11 thêm
+    head có tracking, S11b đổi default quảng bá về default ghim khi HEAD vật lý là `phu` — 12 "đối chiếu ba nguồn".
+    Đổi SAU discovery: A1 đổi head của P, A2 thay `P/HEAD` bằng symlink — 12 "bố trí P đổi trong discovery"."""
+    _fx1800_chay(_nap_cong(), "seam")
+
+
+# Đột biến của bảng vế → ca → đột biến (33 mục của đặc tả + 4 mục vá lớp biên V03 của ma/1: U11b dòng `^` OID 0, U15
+# `sid` gốc rỗng, U16 đuôi `sid` con rỗng, U8b `argv[1]` kết thúc bằng `.`/`..`): tên → các cặp (neo, thay) trên nguồn L, nạp qua `_fx80_db` trên BẢN
+# SAO TẠM. Neo KHÔNG trùng neo `_FX80_DB`. n13 theo nền như `m5`: Windows bỏ kiểm reparse point, nền khác quét THEO
+# liên kết; cả hai neo đều phải duy nhất trong candidate (`t292` kiểm cả neo của nền không chạy).
+_FX1800_GOI = 'thu_muc_trace, luot + ".bare", {"GIT_ALLOW_PROTOCOL": "file"'
+_FX1800_PV = '    _fx1776_phuc_vu(ghim, thu_muc_trace, luot + ".bare")\n'
+_FX1800_N13 = {True: (('if (not loai or getattr(tt, "st_file_attributes", 0) & 0x400', "if (not loai"),),
+               False: (("                tt = os.lstat(duong_P)\n", "                tt = os.stat(duong_P)\n"),)}
+_FX1800_DB = {
+    "n1a": ((_FX1800_GOI + "})", _FX1800_GOI + ", **os.environ})"),),
+    "n1b": (("        p = _fx1830_chay([git_exe, *doi_so], mt)", "        p = _fx1830_chay([git_exe, *doi_so], {**{a: b for "
+             'a, b in mt.items() if a != "GIT_CONFIG_GLOBAL"}, **os.environ})'),),
+    "n2": ((_FX1800_PV, ""),),
+    "n3": (('        tt = os.lstat(con[0]["argv"][1])\n        if (tt.st_dev, tt.st_ino) != tuple(ghim["dinh_danh_P"]["goc"]):',
+            '        if con[0]["argv"][1] != ghim["duong"]["gitdir_P"]:'),),
+    "n4": (("        if not that(sach)[0] or os.listdir(sach) or ", "        if "),),
+    "n5": (('        if not k or k.group(1).decode("utf-8") not in anh:\n', "        if False:\n"),
+           ('    return frozenset(tap), k.group(1).decode("utf-8"),', "    return frozenset(tap), None,"),
+           ("    if md_that != truoc_P[1] or tuple", "    if False or tuple")),
+    "n6": (('Path(P, "HEAD").read_bytes())\n', '(lambda b: b if b.startswith(b"ref: refs/heads/") or not b.startswith(b"ref: ")'
+            ' else Path(P, b[5:].decode().strip()).read_bytes())(Path(P, "HEAD").read_bytes()))\n'),),
+    "n7a": (('                if not re.fullmatch(rb"[0-9a-f]{40}\\n", gt) or gt[:40] == b"0" * 40:', "                if False:"),),
+    "n7b": (('and (sau_ref is None or sau_ref.startswith(b"refs/heads/")))', "and False)"),),
+    "n8": (("    if sau_P != truoc_P:\n", "    if False:\n"),),
+    "n9": ((_FX1800_PV, '    _fx1758_goi_git(ghim, ["-C", ghim["duong"]["thu_muc_sach"], "ls-remote", "--symref", Path(ghim["duong"]'
+            '["gitdir_P"]).as_uri()], thu_muc_trace, luot + ".bare2", {"GIT_ALLOW_PROTOCOL": "file"})\n' + _FX1800_PV),),
+    "n10": (("    return mac_dinh, heads\n\n\ndef _fx1776_doc",
+             '    raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: n10 luôn trả 12")\n\n\ndef _fx1776_doc'),),
+    "n11": (('        if (tm / (nhan + ".setup.txt")).exists():', "        if False:"),),
+    "n12": (('        if that(P) != (True, tuple(dd["goc"])):', "        if not that(P)[0]:"),),
+    "n13": _FX1800_N13[sys.platform == "win32"],
+    "n14": (("or tuple(sorted(hd_that.items())) != truoc_P[2]:", "or False:"),),
+    "U1": (('                or ("refs", "d", *dd["refs"]) not in tap\n', ""),),
+    "U2": (('                or hashlib.sha256(Path(P, "config").read_bytes()).hexdigest() != dd["config_sha256"]):',
+            "                or False):"),),
+    "U3": (('hop = (cho_phep.get(rel, "")[:1] == loai) if not tien', "hop = True if not tien"),),
+    "U3b": (('("objects/", r"pack|info|[0-9a-f]{2}", "d")', '("objects/", r"pack|info|[0-9a-f]{2}", "d"), ("objects/info/", r".+", "f")'),),
+    "U4": (("    if md_that != truoc_P[1] or tuple", "    if False or tuple"),),
+    "U5": (('                cho += [(duong_P, rel + "/")] if loai == "d" else []', "                cho += []"),),
+    "U6": (("os.path.realpath(x) != x or ", ""),),
+    "U7": ((" or os.pathsep in x for x in", " for x in"),),
+    "U8": (('con[0]["argv"][1].endswith(("/", "\\\\")) or ', ""),),
+    "U8b": ((' or ntpath.basename(con[0]["argv"][1]) in (".", "..")', ""),),
+    "U9": (('if tho.endswith(b"\\n") else [b"\\r"] if tho else []', 'if tho.endswith(b"\\n") else []'),),
+    "U10": (('                    or (k.group(2) is not None and k.group(2).decode("utf-8") in anh)):', "                    ):"),),
+    "U11": ((' or k.group(1) == b"0" * 40', ""),),
+    "U11b": (('or k.group(3) == b"0" * 40', "or False"),),
+    "U12": (("(# [^\\r]*)", "(# .*)"),),
+    "U13": (('if (any(loai_P.get(k) != v for k, v in cho_phep.items() if not v.endswith("?"))', "if (False"),),
+    "U14": (('                        or not os.access(duong_P, os.R_OK | (os.X_OK if loai == "d" else 0))):', "                        ):"),),
+    "U15": (('or not bd[0]["sid"] or not con', "or not con"),),
+    "U16": ((' or not con[0]["sid"].rpartition("/")[2]', ""),),
+}
+_FX1800_DB.update({"n4+n11": _FX1800_DB["n4"] + _FX1800_DB["n11"], "n1a+n2": _FX1800_DB["n1a"] + _FX1800_DB["n2"]})
+
+
+def _fx1800_giet():
+    """Bảng vế → ca → đột biến: (đột biến, các kịch bản GIẾT nó, vị từ LÝ DO trên kết quả đo dưới đột biến). Vị từ nêu
+    đúng điều đặc tả đo được: bẫy LỌT (L trả ảnh), bước 1 không còn chặn (discovery đã chạy), Git đã MỞ D (T tự đọc
+    trace2), hay chẩn đoán đổi."""
+    lot = lambda do: do[0] == 0 and do[2] == (1, 1, 1, 3)
+    het_chan = lambda do: do[2] == (1, 1, 1, 3) and do[4] > 0
+    qua1 = lambda do: do[0] == 12 and het_chan(do)
+    mo_D = lambda do: qua1(do) and do[3] == ["D"]
+    # Windows CHƯA ĐO: `os.lstat("<liên kết>\\")` có thể KHÔNG đi theo liên kết (khác POSIX); khi ấy gỡ vế cấm dấu phân
+    # cách hay `.`/`..` cuối chỉ làm ĐỔI CHẨN ĐOÁN (kiểm kế tiếp bắt). Chỉ win32 mới nhận thêm đúng chẩn đoán kế tiếp ấy.
+    win = sys.platform == "win32"
+    u8 = lambda do: lot(do) or (win and qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1]))
+    # wp1830: U15, U16 gỡ vế sid của `_fx1776_phuc_vu`; cổng ràng buộc chứng cứ CUỐI lượt vẫn chặn (H3) ⇒ đột biến lộ ra
+    # bằng ĐỔI CHẨN ĐOÁN (từ tiến trình phục vụ sang H3), không phải bằng lọt.
+    h3 = lambda do: qua1(do) and "ràng buộc chứng cứ của N.bare: H3" in str(do[1])
+    u6 = lambda do: qua1(do) or (win and do[0] == 12 and do[2] == (1, 1, 0, 2) and "bố trí goc của P" in str(do[1]))
+    return (("n1a", ("B1", "B2"), mo_D), ("n1b", ("B3", "B4"), mo_D), ("n2", ("S1", "S2", "S10"), lot),
+            ("n3", ("S3",), lambda do: qua1(do) and "upload-pack phục vụ thư mục khác P" in str(do[1])),
+            ("U8", ("S12 argv[1] là liên kết tới P kèm dấu phân cách cuối",), u8), ("n11", ("S10",), lot),
+            ("U8b", ("S12 argv[1] là liên kết tới P kèm thành phần . cuối", "S12 argv[1] là liên kết tới P kèm thành phần .. cuối"), u8),
+            ("n4", ("B5", "B6"), mo_D), ("n4+n11", ("B5", "B6"), mo_D),
+            ("n4+n11", ("S10",), lot), ("U6", ("B25 gitdir_P là liên kết tới P kèm dấu phân cách cuối",), u6),
+            ("U6", ("B25 gitdir_P đi qua liên kết ở thành phần cha",), lot), ("U7", ("B24",), mo_D),
+            ("n12", ("B19b",), lambda do: qua1(do) and do[3] == ["?"]), ("U3", ("B11", "B28"), lot),
+            ("U3b", ("B26",), lot), ("U13", tuple(f"B30 mất objects, kho anh em {x}" for x in (".git", "chuỗi", ".git/.git")), lot), ("U5", ("B10", "B26", "A1"), lot),
+            ("n13", ("B10",) if win else ("B10", "B13"), het_chan), ("U1", ("B31",), lot), ("U2", ("B12",), lot),
+            ("n7a", ("B17",), het_chan), ("n7b", ("B18 ^ sau head",), qua1),
+            ("U9", ("B27 packed-refs hợp lệ bỏ LF cuối, có lá master",), lambda do: qua1(do) and "unterminated line" in str(do[1])),
+            ("U10", ("B27 packed-refs trùng head",), qua1), ("U11", ("B27 packed-refs OID 0",), qua1),
+            ("U11b", ("B27 packed-refs dòng ^ OID 0 sau tag",), lot), ("U16", ("S6 sid con đuôi rỗng",), h3),
+            ("U15", ("S6 sid gốc rỗng, sid con không có /", "S6 sid gốc rỗng, sid con /con"), h3),
+            ("U12", ("B27 packed-refs header CRLF",), lot), ("n5", ("B14 HEAD chuỗi",), lot), ("n5", ("B15",), het_chan),
+            ("n6", ("B14 HEAD chuỗi",), lot), ("n8", ("A1",), lot), ("n14", ("S11",), lot), ("U4", ("S11b",), lot),
+            ("n9", ("SACH", "B1", "B2", "B3", "B4", "B20", "B14 HEAD thẳng", "B18 tag chú thích có ^", "S3", "S8", "B16", "B21",
+                    "S1", "A1"), lambda do: do[2] == (1, 1, 1, 4) and do[4] == 2),
+            ("n10", ("SACH", "B1", "B2", "B3", "B4", "B20"), lambda do: do[0] == 12 and "n10 luôn trả 12" in str(do[1])),
+            ("U14", ("B32 X1e objects rỗng 0444", "B32 X2e refs rỗng 0444"), lot), ("n1a+n2", ("B1", "S1"), lambda do: do[0] == 0 and "D" in do[3]))
+
+
+@ca
+def t292_wp1800_a3_2b_dot_bien_33_muc_lam_do_dung_ca_dung_ly_do():
+    """Bảng vế → ca → đột biến của đặc tả (33 mục: n1a, n1b, n2–n14, U1–U14, U3b, n4+n11, n1a+n2) cộng bốn mục vá lớp
+    biên V03 của review ma/1 (U11b, U15, U16, U8b; tên ca giữ nguyên để không đổi định danh): mỗi đột biến gỡ ĐÚNG
+    một câu "phải" của hợp đồng L, nạp trên BẢN SAO TẠM rồi chạy lại ĐÚNG kịch bản giết nó — kết quả bảng của ca thật
+    phải ĐỎ và vị từ lý do phải đúng. CHỐT TỔNG: số đột biến bị giết = số khai − số `KHÔNG ĐO`; tập `KHÔNG ĐO` tường
+    minh, rỗng khi cổng gác quyền duyệt sống và đúng {"U14"} khi không sống (E3-6); POSIX euid khác 0 thì phải rỗng.
+    Đột biến khai ngoài tập ấy mà không bị giết là ĐỎ; kịch bản symlink tệp `KHÔNG ĐO` (E3-4) không tính là giết."""
+    (song, ly_do), khong_do, giet = _fx1800_song(), set(), {}
+    nguon, neo = SCRIPT.read_text(encoding="utf-8"), {cu for cap in _FX1800_DB.values() for cu, _moi in cap}
+    bang(not neo & {cu for cap in _FX80_DB.values() for cu, _moi in cap}
+         and all(nguon.count(cu) == 1 for cap in _FX1800_N13.values() for cu, _moi in cap),
+         "neo đột biến wp1800 phải không trùng neo _FX80_DB; neo n13 của CẢ hai nền phải duy nhất trong candidate")
+    bang({m for ds in _FX1800_NHOM.values() for m in ds} == {ten.split()[0] for ten in _FX1800_KB}
+         and sum(map(len, _FX1800_NHOM.values())) == len({ten.split()[0] for ten in _FX1800_KB}),
+         "mọi mã hàng của bảng kịch bản phải thuộc ĐÚNG một nhóm ca")
+    with San() as s0:
+        for ten, ma, ly_do_giet in _fx1800_giet():
+            kich_ban = _fx1800_kb(*ma)      # tra bảng TRƯỚC cổng gác: mã kịch bản sai phải đỏ cả khi vế ấy KHÔNG ĐO
+            if ten == "U14" and not song:
+                khong_do.add(ten)
+                print(f"KHÔNG ĐO (quyền duyệt không có hiệu lực: {ly_do}): đột biến {ten}")
+                continue
+            m = _fx80_db(s0, ten)
+            for ten_kb, kb in kich_ban:
+                do = _fx1800_do(m, **kb)
+                if do is None:
+                    print(f"KHÔNG ĐO (WinError 1314): đột biến {ten} × {ten_kb}")
+                    continue
+                chot(not kb["mong"](do) and ly_do_giet(do),
+                     f"đột biến {ten} không làm đỏ ĐÚNG ca {ten_kb!r} đúng lý do: {do!r}")
+                giet.setdefault(ten, []).append(ten_kb)
+                print(f"ĐỘT BIẾN {ten} × {ten_kb}: ĐỎ đúng lý do — rc={do[0]} bước={do[2]} mở={do[3]} bare={do[4]}")
+    chot(len(_FX1800_DB) == 37 and set(giet) == set(_FX1800_DB) - khong_do and khong_do == (set() if song else {"U14"})
+         and len(giet) == len(_FX1800_DB) - len(khong_do),
+         f"chốt tổng đột biến: giết {len(giet)}/{len(_FX1800_DB)}, KHÔNG ĐO {sorted(khong_do)} (cổng gác sống={song}); "
+         f"chưa giết {sorted(set(_FX1800_DB) - khong_do - set(giet))}")
+    bang(not khong_do or sys.platform == "win32" or os.geteuid() == 0, "POSIX euid khác 0: tập KHÔNG ĐO phải rỗng")
+
+
+# ===== wp1830 A3-2c′ (kế nhiệm wp1777) — RÀNG BUỘC CHỨNG CỨ: mã lượt riêng từng lệnh, PID do hệ điều hành cấp, hình dạng
+# trace2 từng dòng. T kiểm ĐỘC LẬP bằng BỐN kênh, mỗi kênh MỘT kết luận riêng (không gộp thành một "T bác"): bản lưu
+# byte (hai nền), PID do kernel gắn (Linux), bộ đọc riêng (hai nền), inotify (Linux). Windows (E3-5): kênh kernel và
+# inotify in `KHÔNG ĐO`. Các phép phá mang tên ĐKC1/B*/C*/RT-*/NEW*/TE* dựng theo cột "Phép phá" của bảng nghiem_thu. =====
+_FX1830_MA = set()      # mọi mã lượt T đã thấy trong tiến trình test: mã của lượt mới phải CHƯA từng xuất hiện
+_FX1830_KD = "KHÔNG ĐO (Windows: không có SO_PASSCRED và inotify — E3-5)"
+_FX1830_TG = "%Y-%m-%dT%H:%M:%S.%fZ"
+_FX1830_REFS = re.compile(r"packed-refs|refs(/.*)?")      # nơi lưu refs; `refs_evil/…` KHÔNG khớp
+
+
+def _fx1830_kernel(env):
+    """Kênh PID kernel (Linux): MỘT socket `AF_UNIX`/`SOCK_DGRAM` MỚI cho MỘT lệnh, trong `tempfile.mkdtemp(dir="/tmp")`
+    (đường ngắn, chịu được `TMPDIR` dài), `SO_PASSCRED` để KERNEL gắn PID người gửi vào từng datagram; Git ghi trace2
+    PERF vào đó. Trả (env bản sao, `dong()`): `dong()` gửi datagram RỖNG làm dấu hết, chờ luồng đọc có hạn, dọn trong
+    `finally` rồi trả {PID do kernel cấp: [tên sự kiện — cột 4 dòng PERF]} hoặc CHUỖI lỗi (datagram cụt `MSG_TRUNC`/
+    `MSG_CTRUNC`, thiếu đúng một `SCM_CREDENTIALS`, quá hạn, không có datagram nào)."""
+    import shutil
+    import socket
+    import struct
+    tm, kq, loi = tempfile.mkdtemp(dir="/tmp"), {}, []
+    sk = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    def doc():
+        try:
+            while True:
+                du, phu, co, _ng = sk.recvmsg(65536, socket.CMSG_SPACE(12))
+                cr = [x[2] for x in phu if x[:2] == (socket.SOL_SOCKET, socket.SCM_CREDENTIALS)]
+                if co & (socket.MSG_TRUNC | socket.MSG_CTRUNC) or len(cr) != 1 or len(cr[0]) != 12:
+                    return loi.append(f"datagram cụt hay thiếu thông tin người gửi (cờ {co}, {len(cr)} SCM_CREDENTIALS)")
+                pid = struct.unpack("3i", cr[0])[0]
+                if not du:      # dấu hết phải do CHÍNH tiến trình test gửi
+                    return None if pid == os.getpid() else loi.append(f"datagram rỗng từ PID lạ {pid}")
+                kq.setdefault(pid, []).extend(d.split("|")[3].strip() for d in du.decode("utf-8").splitlines())
+        except Exception as e:      # quá hạn hay dòng PERF sai dạng: kênh ĐỎ, không nuốt
+            loi.append(f"luồng đọc: {type(e).__name__}: {e}")
+    try:
+        sk.bind(tm + "/s"); sk.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1); sk.settimeout(30)
+        lu = threading.Thread(target=doc, daemon=True); lu.start()
+    except BaseException:
+        sk.close(); shutil.rmtree(tm, ignore_errors=True)
+        raise
+    def dong():
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as gui:
+                gui.sendto(b"", tm + "/s")
+            lu.join(35)
+            return loi[0] if loi else "luồng đọc quá hạn" if lu.is_alive() else kq or "không có datagram nào"
+        finally:
+            sk.close(); shutil.rmtree(tm, ignore_errors=True)
+    return {**env, "GIT_TRACE2_PERF": "af_unix:dgram:" + tm + "/s"}, dong
+
+
+def _fx1830_ino(kho):
+    """Kênh inotify (Linux): watch ĐỆ QUY mọi thư mục của từng kho trong `kho` {tên: gốc}. Trả (`rut()`, `dong()`):
+    `rut()` đọc hết hàng đợi, gắn watch cho thư mục MỚI tạo (`IN_CREATE | IN_ISDIR`) và trả [(tên kho, đường tương đối)].
+    `inotify_init1`/`inotify_add_watch` trả `< 0` hay hàng đợi tràn (`IN_Q_OVERFLOW`) ⇒ ĐỎ; `dong()` đóng fd."""
+    import ctypes
+    import struct
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd, wd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC), {}
+    bang(fd >= 0, f"inotify_init1 lỗi (errno {ctypes.get_errno()})")
+    def them(ten, goc, rel):
+        w = libc.inotify_add_watch(fd, os.fsencode(os.path.join(goc, rel)), 0x123)     # ACCESS | MODIFY | OPEN | CREATE
+        bang(w >= 0, f"inotify_add_watch {ten}:{rel!r} lỗi (errno {ctypes.get_errno()})")
+        wd[w] = (ten, goc, rel)
+        for con in [e.name for e in os.scandir(os.path.join(goc, rel)) if e.is_dir(follow_symlinks=False)]:
+            them(ten, goc, (rel + "/" if rel else "") + con)
+    def rut():
+        ra = []
+        while True:
+            try:
+                b = os.read(fd, 65536)
+            except BlockingIOError:
+                return ra
+            i = 0
+            while i < len(b):
+                w, mat_na, _c, n = struct.unpack_from("iIII", b, i)
+                ten_tep, i = b[i + 16:i + 16 + n].split(b"\0")[0].decode("utf-8", "surrogateescape"), i + 16 + n
+                bang(not mat_na & 0x4000, "inotify tràn hàng đợi (IN_Q_OVERFLOW): phép đo mất sự kiện")
+                ten, goc, rel = wd[w]
+                r = (rel + "/" if rel and ten_tep else rel) + ten_tep
+                if mat_na & 0x100 and mat_na & 0x40000000:
+                    them(ten, goc, r)
+                ra.append((ten, r))
+    try:
+        for ten, goc in kho.items():
+            them(ten, str(goc), "")
+    except BaseException:
+        os.close(fd)
+        raise
+    return rut, lambda: os.close(fd)
+
+
+def _fx1830_sid(tep):
+    """{PID ghi trong `sid`: [tên sự kiện]} của một tệp trace2 — vế đối chiếu của kênh PID kernel; không đọc được ⇒ chuỗi."""
+    import json
+    try:
+        kq = {}
+        for d in map(json.loads, Path(tep).read_text(encoding="utf-8").splitlines()):
+            kq.setdefault(int(d["sid"][-8:], 16), []).append(d["event"])
+        return kq
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return f"không đọc được ({type(e).__name__})"
+
+
+def _fx1830_ds(g):
+    """Các dòng trace2 (dict) của BẢN LƯU của lệnh `g` — byte T chụp ngay khi lệnh kết thúc."""
+    import json
+    return [json.loads(x) for x in g.luu["GIT_TRACE2_EVENT"].decode("utf-8").splitlines()]
+
+
+def _fx1830_k(s, mod):
+    """Fixture A3-2c′ = fixture A3-2b′ (R, P, D) cộng R′. GỐC TIN CẬY: T tự đo (dev, inode) của R, R′, bốn gitdir (R/.git,
+    R′/.git, P, D) và bốn nơi lưu refs TRƯỚC mọi bẫy — đôi một khác nhau, khớp manifest do chính T dựng."""
+    c = _fx1800_k(s, mod)
+    _fx80_Rp(s)
+    c.Rp, c.mod, c.cu, c.ghi, c.ngoai, c.rut, c.be = s / "Rp", mod, {}, {}, [], None, False
+    c.kho = {"R": c.R / ".git", "R′": c.Rp / ".git", "P": c.P, "D": c.D}
+    c.goc = {"R": _fx80_dd(c.R), "R′": _fx80_dd(c.Rp), **{t + "/": _fx80_dd(p) for t, p in c.kho.items()},
+             **{t + "/refs": _fx80_dd(p / "refs") for t, p in c.kho.items()}}
+    bang(len(set(c.goc.values())) == 10 and c.goc["R"] == tuple(c.g["dinh_danh_R"]["goc"])
+         and c.goc["R/refs"] == tuple(c.g["dinh_danh_R"]["refs"]) and c.goc["P/"] == tuple(c.g["dinh_danh_P"]["goc"]),
+         f"gốc tin cậy: (dev, inode) của R, R′, P, D và nơi lưu refs phải đôi một khác nhau, khớp manifest: {c.goc}")
+    return c
+
+
+def _fx1830_boc(m, c, ghi, nhan=None, viec=None):
+    """Bọc LỆNH THẬT (`_fx1830_chay`, không thêm hook vào L): mỗi lệnh ghi vào `ghi[nhãn]` mã lượt (`env.get`, không
+    `env[…]`: đột biến `c1` phải tới được H3), `Popen.pid`, pha, env, argv, PID kernel và cửa sổ inotify; chụp BẢN LƯU
+    byte của trace2 và trace setup NGAY khi lệnh kết thúc, RỒI MỚI chạy phép phá `viec(c, g)` của lệnh mang `nhan`.
+    `rut()` ngay trước `Popen`: sự kiện tới đó nằm NGOÀI cửa sổ của lệnh."""
+    import types
+    from unittest import mock
+    goc_ham = m._fx1830_chay
+    def thay(lenh, env):
+        ten = Path(env["GIT_TRACE2_EVENT"]).name[:-len(".ev.json")]
+        if c.be and _fx_pha(lenh) == "bare":       # ca "Cửa sổ inotify": discovery bị bẻ sang D ngay ở argv
+            lenh = [x.replace(c.P.as_uri(), c.D.as_uri()) for x in lenh]
+        env_k, dong = (env, None) if sys.platform == "win32" else _fx1830_kernel(env)
+        c.ngoai += c.rut() if c.rut else []
+        try:
+            p = goc_ham(lenh, env_k)
+        finally:
+            cua_so, kpid = c.rut() if c.rut else [], dong() if dong else None
+        doc = lambda b: Path(env[b]).read_bytes() if Path(env[b]).exists() else None
+        g = ghi[ten] = types.SimpleNamespace(ma=env.get("GIT_TRACE2_PARENT_SID"), p=p, pha=_fx_pha(lenh), env=dict(env),
+                                             lenh=list(lenh), kpid=kpid, ino=cua_so,
+                                             luu={b: doc(b) for b in ("GIT_TRACE2_EVENT", "GIT_TRACE_SETUP")})
+        if ten == nhan and viec:
+            viec(c, g)
+        return p
+    return mock.patch.object(m, "_fx1830_chay", thay)
+
+
+def _fx1830_nguon(c, g):
+    """Kênh BỘ ĐỌC RIÊNG trên MỘT lệnh, từ trace L đọc (không dùng mã L): mã trong `sid` = mã trong env của CHÍNH lệnh,
+    PID gốc = `Popen.pid`; discovery chỉ mở P (`_fx1800_mo`); lệnh local: trace setup chỉ R theo (dev, inode) T ghim.
+    Trả các điểm LỆCH: "mã", "PID", "R′", "D", "?" (không đọc được hay kho lạ)."""
+    import json
+    ev, lech = Path(g.env["GIT_TRACE2_EVENT"]), []
+    try:
+        sid = json.loads(ev.read_text(encoding="utf-8").splitlines()[0])["sid"].split("/")
+        lech += [x for x, sai in (("mã", g.ma is None or sid[0] != g.ma), ("PID", int(sid[1][-8:], 16) != g.p.pid)) if sai]
+        if g.pha == "bare":
+            mo = _fx1800_mo(ev, c.dd)
+            return lech + ([] if mo == ["P"] else mo or ["?"])
+        st = _fx80_setup(g.env["GIT_TRACE_SETUP"])
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, AssertionError):
+        return lech + ["?"]
+    ten = {v: k.rstrip("/") for k, v in c.goc.items()}
+    mong = {"git_dir": c.goc["R/"], "git_common_dir": c.goc["R/"], "worktree": c.goc["R"], "cwd": c.goc["R"]}
+    return lech + ([] if st == mong else sorted({ten.get(v, "?") for v in st.values()} - {"R"}) or ["?"])
+
+
+def _fx1830_do(mod, nhan="bare", viec=None, bay=None, env=None, be=False, win=False, db=None, **_bang):
+    """MỘT lượt đo A3-2c′ trên fixture MỚI: LƯỢT CŨ sạch cùng tên `N` ở harness khác (`c.cu`, nguồn của các phép phát
+    lại), `bay(c)` đặt bẫy, rồi lượt đo `N`; `env(c)` đặt biến vào môi trường tiến trình test, `db` nạp L đột biến trên
+    bản sao tạm, `be` bẻ discovery sang D, `win` mô phỏng `win32` cho ĐÚNG lệnh `N.local`. Trả rc, kết quả và KẾT LUẬN
+    RIÊNG từng kênh: `bl` nhãn có trace L đọc KHÁC bản lưu; `kn` nhãn có ánh xạ PID kernel → sự kiện KHÁC ánh xạ PID
+    trong `sid` → sự kiện của trace L đọc; `dr` (nhãn, điểm lệch) của bộ đọc riêng; `cs` số sự kiện refs trong CỬA SỔ
+    từng lệnh theo kho, `pos_ok` mọi lệnh có sự kiện refs ở ĐÚNG kho của nó, `am` số sự kiện của R′, D cả lượt."""
+    import types
+    from unittest import mock
+    with San() as s0:
+        c, noi, win32, dong = _fx1830_k(s0.resolve(), mod), os.getcwd(), sys.platform == "win32", None
+        m = _fx80_db(c.s, db) if db else mod
+        (c.s / "cu").mkdir()
+        goc_rb = m._fx1830_rang_buoc
+        def rang_buoc(*a):      # a[3] là nhãn lệnh; mô phỏng win32 không đụng lệnh nào khác
+            with mock.patch.object(sys, "platform", "win32" if win and a[3] == "N.local" else sys.platform):
+                return goc_rb(*a)
+        try:
+            with _fx1830_boc(m, c, c.cu):
+                rc_cu, kq_cu = _fx_goi(m, c.g, c.s / "cu", "N")
+            bang(db or (rc_cu == 0 and list(c.cu) == ["N.local", "N.canh.0", "N.bare"]), f"lượt cũ phải sạch: {rc_cu} {kq_cu!r}")
+            _FX1830_MA.update(g.ma for g in c.cu.values() if g.ma)
+            if bay:
+                bay(c)
+            if not win32:
+                c.rut, dong = _fx1830_ino(c.kho)      # dựng SAU bẫy; lần rút đầu bỏ sự kiện của chính việc gắn watch
+                c.rut()
+            c.be = be
+            with mock.patch.dict(os.environ, env(c) if env else {}), _fx1830_boc(m, c, c.ghi, f"N.{nhan}", viec), \
+                    mock.patch.object(m, "_fx1830_rang_buoc", rang_buoc):
+                os.environ.pop("GIT_CONFIG_GLOBAL", None)       # `patch.dict` trả lại nguyên trạng khi ra khỏi lượt
+                rc, kq = _fx_goi(m, c.g, c.trace, "N")
+            c.ngoai += c.rut() if c.rut else []
+            hong = [f"{t}: {g.kpid}" for t, g in (*c.cu.items(), *c.ghi.items()) if type(g.kpid) is str]
+            bang(not hong, f"kênh PID kernel hỏng (datagram cụt, thiếu người gửi, quá hạn hay không có): {hong}")
+            doc = lambda tep: Path(tep).read_bytes() if Path(tep).exists() else None
+            bl = sorted(t for t, g in c.ghi.items() if any(doc(g.env[b]) != x for b, x in g.luu.items()))
+            kn = None if win32 else sorted(t for t, g in c.ghi.items() if g.kpid != _fx1830_sid(g.env["GIT_TRACE2_EVENT"]))
+            ma = [g.ma for g in c.ghi.values()]
+            dr = [(t, x) for t, g in c.ghi.items() for x in _fx1830_nguon(c, g)] + (
+                [("lượt", "mã trùng")] if len(set(ma)) != len(ma) or set(ma) & (_FX1830_MA | {None}) else [])
+            _FX1830_MA.update(x for x in ma if x)
+            dem = lambda su: {k: sum(1 for kho, r in su if kho == k and _FX1830_REFS.fullmatch(r)) for k in c.kho}
+            cs = None if win32 else {t: dem(g.ino) for t, g in c.ghi.items()}
+            pos_ok = None if win32 else bool(cs) and all(v["P" if c.ghi[t].pha == "bare" else "R"] > 0 for t, v in cs.items())
+            tat = c.ngoai + [x for g in c.ghi.values() for x in g.ino]
+            am = None if win32 else {k: sum(1 for kho, _r in tat if kho == k) for k in ("R′", "D")}
+            tom = (f"L rc={rc}{'' if rc == 0 else ' ' + str(kq)[-150:]} | bản lưu: {bl or 'khớp'} | PID kernel: "
+                   f"{_FX1830_KD if win32 else kn or 'khớp'} | bộ đọc riêng: {dr or 'đúng nguồn'} | inotify: "
+                   + (_FX1830_KD if win32 else f"cửa sổ {cs}, dương {pos_ok}, âm {am}"))
+            return types.SimpleNamespace(rc=rc, kq=kq, ghi=c.ghi, c=c, bl=bl, kn=kn, dr=dr, cs=cs, pos_ok=pos_ok, am=am, tom=tom)
+        finally:
+            os.chdir(noi)
+            if dong:
+                dong()
+
+
+def _fx1830_dung(do, kb):
+    """Kết quả của MỘT hàng đúng bảng: L trả 12 kèm ĐÚNG mảnh chẩn đoán và không ảnh một phần (`manh` None ⇒ rc 0, cấu
+    trúc nguyên vẹn, cặp cuối `da_chung_nhan`), và TỪNG kênh khai trong `kenh` TỰ bác — `bl`, `kn`, `dr[:điểm lệch]`,
+    `ino:<kho>` (có sự kiện ở kho ấy), `cs` (cửa sổ discovery 0 sự kiện refs của P, D > 0). Hàng không khai kênh nào
+    thì KHÔNG kênh nào được bác. Kênh kernel và inotify trên Windows: KHÔNG ĐO (đã in trong `tom`), không tính."""
+    win, manh = sys.platform == "win32", kb["manh"]
+    def bac(k):
+        loai, _s, gi = k.partition(":")
+        if win and loai in ("kn", "ino", "cs"):
+            return True
+        return {"bl": lambda: bool(do.bl), "kn": lambda: bool(do.kn), "dr": lambda: any(not gi or x == gi for _t, x in do.dr),
+                "ino": lambda: do.am[gi] > 0,
+                "cs": lambda: not do.pos_ok and do.cs["N.bare"]["P"] == 0 < do.cs["N.bare"]["D"]}[loai]()
+    sach = not do.bl and not do.kn and not do.dr and (win or (do.pos_ok and not any(do.am.values())))
+    dung_L = (do.rc == 0 and _fx79_cau_truc(do.kq, "N", 1) if manh is None else do.rc == 12 and type(do.kq) is str
+              and (f"ràng buộc chứng cứ của N.{kb['nhan']}: {manh}" if manh[0] == "H" else manh) in do.kq)
+    return bool(dung_L and (all(map(bac, kb["kenh"].split())) if kb["kenh"] else sach))
+
+
+def _fx1830_sua(sua):
+    """`viec` sửa trace2 của CHÍNH lệnh vừa chạy, SAU khi T đã chụp bản lưu: `sua(c, g, ds)` nhận các dòng đã parse, sửa
+    tại chỗ hoặc trả danh sách dòng mới; phần tử `str` được ghi NGUYÊN VĂN (JSON thô, dùng cho ca trùng khóa)."""
+    import json
+    def viec(c, g):
+        tep = Path(g.env["GIT_TRACE2_EVENT"])
+        ds = [json.loads(x) for x in tep.read_text(encoding="utf-8").splitlines()]
+        moi = sua(c, g, ds)
+        tep.write_text("".join((d if type(d) is str else json.dumps(d)) + "\n" for d in (ds if moi is None else moi)),
+                       encoding="utf-8")
+    return viec
+
+
+def _fx1830_d(ds, loai, con=False):
+    """Dòng sự kiện `loai` ĐẦU TIÊN của tiến trình gốc (hay của upload-pack khi `con`: `sid` ba thành phần)."""
+    return next(d for d in ds if d["event"] == loai and (d["sid"].count("/") == 2) == con)
+
+
+def _fx1830_doi(ds, i, pid=None, ma=None, loc=lambda d: True):
+    """Sửa NHẤT QUÁN `sid` của mọi dòng qua `loc`: thành phần `i` (1 gốc, 2 upload-pack) mang PID `pid`; thành phần 0
+    mang mã `ma`. Dòng không có thành phần `i` giữ nguyên PID."""
+    for d in filter(loc, ds):
+        x = d["sid"].split("/")
+        if pid is not None and len(x) > i:
+            x[i] = x[i][:-8] + "%08x" % pid
+        d["sid"] = "/".join([x[0] if ma is None else ma, *x[1:]])
+
+
+def _fx1830_tg(ds, p):
+    """Ánh xạ TUYẾN TÍNH `time` của mọi dòng vào [t0 + 1µs, t1 − 1µs] của lệnh `p`, giữ thứ tự dòng."""
+    tg = [datetime.strptime(d["time"], _FX1830_TG).replace(tzinfo=timezone.utc) for d in ds]
+    lo, hi = p.t0 + timedelta(microseconds=1), p.t1 - timedelta(microseconds=1)
+    bang(hi > lo, "cửa sổ của lệnh quá hẹp để ánh xạ time")
+    for d, t in zip(ds, tg):
+        d["time"] = (lo + (hi - lo) * ((t - tg[0]) / (tg[-1] - tg[0]) if tg[-1] > tg[0] else 0)).strftime(_FX1830_TG)
+
+
+def _fx1830_phat(nhan, ma=True, pid=True, tg=False, cu=True):
+    """Phép phá PHÁT LẠI: bản lưu của lệnh `nhan` ở LƯỢT CŨ (hay của chính lượt khi `cu` False) thay trace vừa ghi; `ma`
+    đổi mã sang mã của lệnh mới, `pid` đổi PID gốc sang `Popen.pid` mới, `tg` ánh xạ `time` vào cửa sổ của lệnh mới."""
+    def sua(c, g, ds):
+        nguon = (c.cu if cu else c.ghi)[nhan]
+        bang(nguon.p.pid != g.p.pid, "lệnh nguồn và lệnh đích của phép phát lại phải khác PID gốc")
+        moi = _fx1830_ds(nguon)
+        _fx1830_doi(moi, 1, g.p.pid if pid else None, g.ma if ma else None)
+        if tg:
+            _fx1830_tg(moi, g.p)
+        return moi
+    return sua
+
+
+def _fx1830_dj(i=None, **kv):
+    """Phép phá `data_json` (chỉ có trên Windows): nền KHÁC Windows chèn hai bản ghi TỔNG HỢP đúng hình dạng đã đo
+    (`windows/ancestry` sau `start`, `windows/memory` trước `exit`) cho lượt mô phỏng `win32`; Windows dùng bản ghi
+    THẬT. Rồi đặt `kv` vào bản ghi `data_json` thứ `i` (None: đối chứng dương, không phá)."""
+    def sua(c, g, ds):
+        if sys.platform != "win32":
+            mau = lambda j, khoa, gia: {**{k: ds[j][k] for k in ("sid", "thread", "time", "file", "line")}, "event": "data_json",
+                                        "repo": 0, "t_abs": 0.001, "t_rel": 0.001, "nesting": 1, "category": "process",
+                                        "key": khoa, "value": gia}
+            ds.insert(2, mau(1, "windows/ancestry", ["git.exe", "python.exe"]))
+            ds.insert(len(ds) - 2, mau(-2, "windows/memory", {"PageFaultCount": 1}))
+        if i is not None:
+            [x for x in ds if x["event"] == "data_json"][i].update(kv)
+    return sua
+
+
+def _fx1830_bang():
+    """Bảng nghiem_thu của đặc tả wp1830 r2, chia theo ca: {ca: {"<mã hàng> <mô tả>": kịch bản}}. Kịch bản = lệnh bị phá
+    (`nhan`), phép phá trên trace2 đã parse (`sua`) hay việc khác (`viec`, `bay`, `env`, `be`, `win`, `db`), mảnh chẩn
+    đoán 12 của L trên `_anh_ref_nguon_fixture` đầy đủ (`manh`; None ⇒ rc 0) và các kênh T phải TỰ bác (`kenh`)."""
+    import json
+    d, doi, phat, dj = _fx1830_d, _fx1830_doi, _fx1830_phat, _fx1830_dj
+    K = lambda nhan, sua, manh, kenh, **kw: dict(nhan=nhan, viec=kw.pop("viec", None) or (sua and _fx1830_sua(sua)),
+                                                 manh=manh, kenh=kenh, **kw)
+    h5 = lambda x: "H5 giá trị ngoài danh sách cho phép: " + x
+    H1, H3, H4, PV, SETUP = "H1 chuỗi sự kiện", "H3 sid", "H4 time giảm", "tiến trình phục vụ của N.bare", "trace setup của N.local"
+    pid_con = lambda ds, loai: int(d(ds, loai, True)["sid"][-8:], 16) + 1       # PID upload-pack GIẢ: PID thật + 1
+    la = lambda loai: (lambda x: x["event"] == loai)
+    dat = lambda loai, con=False, **kv: (lambda c, g, ds: d(ds, loai, con).update(kv))
+    bo = lambda loai, khoa: (lambda c, g, ds: d(ds, loai).__delitem__(khoa))
+    wt = lambda f: (lambda c, g, ds: d(ds, "def_repo").update(worktree=f(c)))
+    sang = lambda dd, a, b: dd.update(argv=[x.replace(a, b) for x in dd["argv"]])
+    gio = lambda x: datetime.strptime(x["time"], _FX1830_TG)
+    git_dir, sang_D = (lambda c: {"GIT_DIR": str(c.Rp / ".git")}), _fx1800_bay_env("B1")["env"]
+    def trao(c, g):       # byte trace2 của lệnh liệt kê và của lệnh cạnh đổi chỗ cho nhau
+        a, b = (Path(c.ghi[n].env["GIT_TRACE2_EVENT"]) for n in ("N.local", "N.canh.0"))
+        x, y = a.read_bytes(), b.read_bytes()
+        a.write_bytes(y); b.write_bytes(x)
+    def dao_tg(c, g, ds):     # đảo TRƯỜNG time của c.start và c.exit, giữ nguyên thứ tự dòng
+        a, b = d(ds, "start", True), d(ds, "exit", True)
+        a["time"], b["time"] = b["time"], a["time"]
+    def ghep(c, g, ds):       # các dòng upload-pack của LƯỢT CŨ ghép vào nhóm sid của lệnh mới
+        con = iter([x for x in _fx1830_ds(c.cu["N.bare"]) if x["sid"].count("/") == 2])
+        return [{**next(con), "sid": x["sid"]} if x["sid"].count("/") == 2 else x for x in ds]
+    def l04d(c, g, ds):       # hai mốc mà thứ tự CHUỖI ngược thứ tự THỜI GIAN: `…19Z` đứng TRƯỚC `…1Z` (190 µs > 100 µs)
+        a, b = d(ds, "child_start"), d(ds, "version", True)
+        x = gio(a) + timedelta(microseconds=-gio(a).microsecond % 100)
+        dau = x.strftime(_FX1830_TG)[:-3]
+        bang(g.p.t0 <= x.replace(tzinfo=timezone.utc) and (x + timedelta(microseconds=19)).replace(tzinfo=timezone.utc) <= g.p.t1
+             and dau + "19Z" < dau + "1Z", "RT-L04d: hai mốc dựng động phải nằm trong [p.t0, p.t1] của lệnh")
+        a["time"], b["time"] = dau + "19Z", dau + "1Z"
+    def hoan(cap):        # chạy lại CHÍNH lệnh, CÙNG env và CÙNG mã, trên kho song sinh: bằng chứng do Git thật ghi
+        def viec(c, g):
+            for b in g.luu:
+                Path(g.env[b]).unlink(missing_ok=True)
+            p = subprocess.run([x.replace(*cap(c)) for x in g.lenh], env=g.env, capture_output=True)
+            bang(p.returncode == 0 and not p.stderr, f"lệnh hoán đổi phải chạy được: {p.stderr!r}")
+        return viec
+    def w1(c):        # trình khởi chạy: PID của nó KHÁC PID tiến trình Git ghi trace2
+        if sys.platform != "win32":
+            (c.s / "w1").mkdir()
+            (c.s / "w1/git").write_text(f'#!/bin/sh\n"{c.g["git_exe"]}" "$@"\nexit $?\n', encoding="utf-8")
+            os.chmod(c.s / "w1/git", 0o755)
+        c.g["git_exe"] = c.mod._git_exe_toi_thieu() if sys.platform == "win32" else str(c.s / "w1/git")
+    return {"t293": {
+        "Sạch lượt không bị phá": K("bare", None, None, ""),
+        "W1 git_exe là trình khởi chạy": K("local", None, H3, "dr:PID", bay=w1),
+        "ĐKC1-tồn-tại trace đã có": K("bare", None, "trace N.bare đã tồn tại", "", bay=lambda c: (c.trace / "N.bare.ev.json").touch())},
+            "t294": {
+        "ĐKC1(i) trace discovery của lượt khác": K("bare", phat("N.bare", ma=False, pid=False), H3, "bl kn"),
+        "ĐKC1(ii) đổi PID upload-pack chỉ ở start": K("bare", lambda c, g, ds: doi(ds, 2, pid_con(ds, "start"), loc=la("start")), PV, "bl kn"),
+        "RT-H3c đổi sid ở c.data": K("bare", lambda c, g, ds: doi(ds, 2, pid_con(ds, "data"), loc=la("data")), "H3 sự kiện", "bl kn"),
+        "ĐKC1(iii) cả nhóm sid nhất quán, mã khác": K("bare", lambda c, g, ds: doi(ds, 1, ma="tl-N.bare-" + "0" * 16), H3, "bl dr:mã"),
+        "ĐKC1(iv-a) xóa start của upload-pack": K("bare", lambda c, g, ds: ds.remove(d(ds, "start", True)), PV, "bl"),
+        "ĐKC1(iv-b) xóa tệp trace2": K("bare", None, "trace2 của N.bare hỏng", "bl", viec=lambda c, g: os.remove(g.env["GIT_TRACE2_EVENT"])),
+        "ĐKC1(v-a) tráo trace liệt kê và cạnh": K("canh.0", None, H3, "bl dr:mã", viec=trao),
+        "ĐKC1(v-b) tráo PID gốc": K("canh.0", lambda c, g, ds: doi(ds, 1, c.ghi["N.local"].p.pid), H3, "bl dr:PID"),
+        "B2 nhóm gốc PID giả": K("bare", lambda c, g, ds: doi(ds, 1, g.p.pid + 1), H3, "bl kn"),
+        "B3 phát lại đổi mã": K("bare", phat("N.bare", pid=False), H3, "bl kn"),
+        "B3b phát lại đổi mã và PID gốc": K("bare", phat("N.bare"), H4, "bl kn")}, "t295": {
+        "B4 con lạ ở lệnh local": K("local", lambda c, g, ds: ds.insert(4, {**ds[1], "event": "child_start"}), H1, "bl"),
+        "B7 xóa child_start": K("bare", lambda c, g, ds: ds.remove(d(ds, "child_start")), H1, "bl"),
+        "B9 child_start thừa": K("bare", lambda c, g, ds: ds.insert(4, dict(d(ds, "child_start"))), H1, "bl"),
+        "B5 upload-pack exit.code 128": K("bare", dat("exit", True, code=128), h5("exit c"), "bl"),
+        "B8 đảo trường time của c.start và c.exit": K("bare", dao_tg, H4, "bl"),
+        "C5 dời time 10 giây": K("bare", lambda c, g, ds: [x.update(time=(gio(x) + timedelta(seconds=10)).strftime(_FX1830_TG)) for x in ds] and None, H4, "bl"),
+        "C10 use_shell false": K("bare", dat("child_start", use_shell=False), h5("child_start"), "bl"),
+        "RT-L01 chèn child_start trong upload-pack": K("bare", lambda c, g, ds: ds.insert(
+            ds.index(d(ds, "data", True)), {**d(ds, "child_start"), "sid": d(ds, "data", True)["sid"]}), H1, "bl kn"),
+        "RT-L02a ghép upload-pack của lượt cũ": K("bare", ghep, H4, "bl"),
+        "RT-L02b đảo và dời child_start": K("bare", lambda c, g, ds: ds.insert(
+            ds.index(d(ds, "start", True)), ds.pop(ds.index(d(ds, "child_start")))), H1, "bl"),
+        "RT-L03a trace liệt kê vào cạnh, ánh xạ time": K("canh.0", phat("N.local", tg=True, cu=False), h5("argv gốc, cmd_name gốc"), "bl"),
+        "RT-L03b trace trên R′, setup R sạch": K("local", lambda c, g, ds: (sang(d(ds, "start"), str(c.R), str(c.Rp)), d(
+            ds, "def_repo").update(worktree=str(c.Rp))) and None, h5("argv gốc, def_repo"), "bl"),
+        "RT-L03c argv và child_start trỏ D, c.start sạch": K("bare", lambda c, g, ds: (sang(d(ds, "start"), c.P.as_uri(
+            ), c.D.as_uri()), sang(d(ds, "child_start"), c.P.name, c.D.name)) and None, h5("argv gốc, child_start"), "bl"),
+        "RT-H5a chỉ sửa g.start.argv": K("local", lambda c, g, ds: sang(d(ds, "start"), str(c.R), str(c.Rp)), h5("argv gốc"), "bl"),
+        "RT-L04a child_exit.pid là PID gốc": K("bare", lambda c, g, ds: d(ds, "child_exit").update(pid=g.p.pid), h5("child_exit"), "bl"),
+        "RT-L04b xóa child_exit.pid": K("bare", bo("child_exit", "pid"), "H2 sự kiện child_exit", "bl"),
+        "RT-L04c xóa child_id": K("bare", bo("child_start", "child_id"), "H2 sự kiện child_start", "bl"),
+        "RT-L04c1 child_exit.code false": K("bare", dat("child_exit", code=False), h5("child_exit"), "bl"),
+        "RT-L04c2 exit.code false": K("bare", dat("exit", code=False), h5("exit g"), "bl"),
+        "RT-L04d hai mốc …19Z > …1Z trong cửa sổ": K("bare", l04d, H4, "bl"),
+        "RT-L04e chỉ xóa trường time": K("bare", bo("cmd_name", "time"), "H2 sự kiện cmd_name", "bl"),
+        "RT-L04f sid con PID 0": K("bare", lambda c, g, ds: doi(ds, 2, 0), H3, "bl"),
+        "RT-L05 phát lại local cũ giữ time": K("local", phat("N.local"), H4, "bl"),
+        "RT-H1 atexit thừa": K("local", lambda c, g, ds: ds.append(dict(ds[-1])), H1, "bl"),
+        "RT-H2 khóa thừa trong version": K("local", dat("version", thua=1), "H2 sự kiện version", "bl")}, "t296": {
+        "NEW1 worktree là R′": K("local", wt(lambda c: str(c.Rp)), h5("def_repo"), "bl"),
+        "NEW2 worktree rỗng": K("local", wt(lambda c: ""), h5("def_repo"), "bl"),
+        "RT-EXT1 worktree là R kèm NUL": K("local", wt(lambda c: str(c.R) + "\x00"), h5("def_repo"), "bl"),
+        "RT-EXT2b worktree là liên kết tới R kèm dấu phân cách": K("local", wt(lambda c: str(c.s / "lkR") + "/"), h5("def_repo"), "bl",
+            bay=lambda c: bang(_fx80_lk(c.R, c.s / "lkR", "tm"), "liên kết thư mục tới R phải dựng được")),
+        "worktree-chấm worktree là . khi cwd là R": K("local", wt(lambda c: os.chdir(c.R) or "."), h5("def_repo"), "bl"),
+        "NEW3 t_abs NaN": K("local", dat("start", t_abs=float("nan")), "H1 trace2 không đọc được", "bl"),
+        "NEW4a t_abs âm": K("local", dat("start", t_abs=-999.0), h5("argv gốc"), "bl"),
+        "NEW4b file rỗng": K("local", dat("cmd_name", file=""), "H2 sự kiện cmd_name", "bl"),
+        "NEW4c line âm": K("local", dat("cmd_name", line=-1), "H2 sự kiện cmd_name", "bl"),
+        "NEW6 trùng khóa JSON code": K("local", lambda c, g, ds: [json.dumps(x).replace(
+            '"code": 0', '"code": 128, "code": 0') if x["event"] == "exit" else x for x in ds], "H1 trace2 không đọc được", "bl"),
+        "TE1 version.sid là số": K("bare", dat("version", sid=123), H3, "bl"),
+        "TE2 version.evt là danh sách": K("local", dat("version", evt=[]), h5("version"), "bl"),
+        "TE3 version.exe là dict": K("local", dat("version", exe={}), h5("version"), "bl"),
+        "WIN-sạch data_json đúng hình dạng (đối chứng dương)": K("local", dj(), None, "bl", win=True),
+        **{f"WIN-{ten} data_json": K("local", dj(i, **kv), h5("data_json g"), "bl", win=True) for ten, i, kv in (
+            ("nesting-bool", 0, {"nesting": True}), ("t_abs-chuỗi", 0, {"t_abs": "bad"}), ("t_rel-None", 1, {"t_rel": None}),
+            ("t_abs-âm", 1, {"t_abs": -0.1}), ("repo-bool", 0, {"repo": True}), ("repo-âm RT-WIN1", 1, {"repo": -1}),
+            ("key-khác", 0, {"key": "windows/khac"}))}}, "t297": {
+        "B1 PID upload-pack giả nhất quán cả nhóm sid (E3-8)": K("bare", lambda c, g, ds: doi(ds, 2, pid_con(ds, "start")), None, "bl kn"),
+        "B3c phát lại đổi mã, PID gốc, ánh xạ time (E3-8)": K("bare", phat("N.bare", tg=True), None, "bl kn"),
+        "RT-L05b phát lại local, ánh xạ time (E3-8)": K("local", phat("N.local", tg=True), None, "bl"),
+        "T10-hoán-R bằng chứng R′ cùng mã (ev + setup)": K("local", None, SETUP, "bl dr:R′", viec=hoan(lambda c: (str(c.R), str(c.Rp)))),
+        "T10-hoán-P bằng chứng D cùng mã": K("bare", None, PV, "bl dr:D", viec=hoan(lambda c: (c.P.as_uri(), c.D.as_uri()))),
+        "T10-m1 dù L 12: chỉ bỏ cách ly local, GIT_DIR=R′": K("local", None, SETUP, "dr:R′ ino:R′", db="m1", env=git_dir),
+        "T10-n1a dù L 12: chỉ bỏ cách ly discovery, insteadOf → D": K("bare", None, PV, "dr:D ino:D", db="n1a", env=sang_D),
+        "T10-t1 GIT_DIR=R′ trên L thật": K("local", None, None, "", env=git_dir),
+        "T10-t2 insteadOf → D trên L thật": K("bare", None, None, "", env=sang_D),
+        "CS cửa sổ inotify: L đọc P ngoài cửa sổ, discovery bị bẻ sang D": K("bare", None, PV, "cs dr:D", be=True),
+        "2-lượt hai lượt cùng tên, phát lại lượt đầu với PID gốc và time ánh xạ": K("local", phat("N.local", ma=False, tg=True), H3, "bl dr:mã")}}
+
+
+def _fx1830_chay_bang(ca_nao, so):
+    """Chạy MỌI hàng của nhóm `ca_nao` trên L thật; mỗi hàng in RIÊNG kết luận từng kênh và phải đúng bảng. `so` chốt
+    số hàng đã ĐO (nhóm rỗng hay lọc trượt là ĐỎ, không phải đạt)."""
+    mod, hang, kq = _nap_cong(), _fx1830_bang()[ca_nao], {}
+    for ten, kb in hang.items():
+        do = kq[ten.split(" ", 1)[0]] = _fx1830_do(mod, **kb)
+        chot(_fx1830_dung(do, kb), f"{ten}: kết quả không đúng bảng nghiem_thu (L {kb['manh']!r}, kênh {kb['kenh']!r}) — {do.tom}")
+        print(f"{ten}: {do.tom}")
+    chot(len(kq) == so, f"nhóm {ca_nao} phải đo đủ {so} hàng, thực đo {len(kq)}")
+    return kq
+
+
+@ca
+def t293_wp1830_a3_2c_luot_sach_da_chung_nhan_bon_kenh_goc_tin_cay_w1_va_cong_cuoi():
+    """A3-2c′ / T: lượt SẠCH trả rc 0 với đúng một cặp cấp đỉnh `("nguon_chung_nhan", "da_chung_nhan")` ở vị trí cuối,
+    ảnh khớp oracle viết tay, và KHÔNG kênh nào bác: trace L đọc byte-bằng bản lưu; ánh xạ PID do KERNEL gắn → sự kiện
+    bằng ánh xạ PID trong `sid` (PID gốc = `Popen.pid`; discovery có ĐÚNG hai tiến trình); mã lượt trong env của từng
+    lệnh dạng `tl-<nhãn>-<16 hex>`, đôi một khác nhau và chưa từng xuất hiện; mỗi lệnh có sự kiện refs ở ĐÚNG kho của
+    nó trong cửa sổ, R′ và D 0 sự kiện cả lượt. Gốc tin cậy do `_fx1830_k` ghim trước mọi bẫy. W1 (`git_exe` là trình
+    khởi chạy) ⇒ 12 H3, bộ đọc riêng thấy PID gốc khác `Popen.pid`. Tệp trace đã tồn tại ⇒ 12 và lệnh KHÔNG chạy.
+    Kênh inotify tự kiểm: thư mục tạo mới được gắn watch, `refs_evil/…` không khớp bộ lọc refs. Ca AST: nguồn L có
+    ĐÚNG hai lời gọi `_fx1758_goi_git` và ĐÚNG hai lời gọi `_fx1830_rang_buoc`, mỗi bọc lệnh một lời."""
+    import ast
+    kq, win = _fx1830_chay_bang("t293", 3), sys.platform == "win32"
+    do, ton_tai = kq["Sạch"], kq["ĐKC1-tồn-tại"]
+    chot(dict(do.kq)["occurrence"] == _fx_oracle(do.c.o) and list(do.ghi) == ["N.local", "N.canh.0", "N.bare"]
+         and all(re.fullmatch(re.escape(f"tl-{t}-") + "[0-9a-f]{16}", g.ma or "") for t, g in do.ghi.items())
+         and (win or all(g.p.pid in g.kpid and len(g.kpid) == 1 + (g.pha == "bare") for g in do.ghi.values())),
+         f"lượt sạch: ảnh khớp oracle, ba lệnh, mã riêng từng lệnh, PID kernel gốc = Popen.pid: {do.tom}")
+    chot(list(ton_tai.ghi) == ["N.local", "N.canh.0"], f"trace đã tồn tại: lệnh discovery KHÔNG được chạy: {list(ton_tai.ghi)}")
+    if win:
+        print(f"{_FX1830_KD}: tự kiểm kênh inotify")
+    else:
+        with San() as s:
+            (s / "refs").mkdir()
+            rut, dong = _fx1830_ino({"X": s})
+            try:
+                rut(); (s / "refs_evil/con").mkdir(parents=True); rut()
+                for tep in ("refs_evil/con/x", "refs/y", "packed-refs"):
+                    (s / tep).write_bytes(b"")
+                thay = {r for _k, r in rut()}
+            finally:
+                dong()
+        chot({"refs_evil/con/x", "refs/y", "packed-refs"} <= thay
+             and {r for r in thay if _FX1830_REFS.fullmatch(r)} == {"refs/y", "packed-refs"},
+             f"inotify: thư mục mới phải được gắn watch, bộ lọc refs không khớp refs_evil/: {sorted(thay)}")
+    goi = {}
+    for fn in ast.walk(ast.parse(SCRIPT.read_text(encoding="utf-8"))):
+        for x in ast.walk(fn) if isinstance(fn, ast.FunctionDef) else ():
+            if isinstance(x, ast.Call) and getattr(x.func, "id", None) in ("_fx1758_goi_git", "_fx1830_rang_buoc"):
+                goi.setdefault(x.func.id, []).append(fn.name)
+    chot(goi == {k: ["_fx1780_goi_git_R", "_fx1758_quang_ba"] for k in ("_fx1758_goi_git", "_fx1830_rang_buoc")},
+         f"cổng cuối phải nằm ở ĐÚNG hai bọc lệnh, mỗi bọc một lời gọi lệnh và một lời gọi ràng buộc: {goi}")
+
+
+@ca
+def t294_wp1830_a3_2c_dkc1_ma_luot_pid_goc_va_nhom_sid_tung_kenh_bac_rieng():
+    """ĐKC1 (i)–(v), RT-H3c, B2, B3, B3b: trace của lượt khác, PID upload-pack đổi lẻ, `sid` lệch ở `c.data`, cả nhóm
+    `sid` mang mã khác, mất `start` hay mất tệp, tráo trace liệt kê ↔ cạnh, tráo PID gốc, nhóm gốc PID giả, phát lại
+    đổi mã (kèm PID gốc) — mỗi hàng 12 đúng chẩn đoán, không ảnh một phần; từng kênh của cột "Kênh T phải bác" TỰ bác."""
+    _fx1830_chay_bang("t294", 11)
+
+
+@ca
+def t295_wp1830_a3_2c_hinh_dang_thoi_gian_va_gia_tri_trace2_tung_dong():
+    """B4, B7, B9, B5, B8, C5, C10, RT-L01, RT-L02a/b, RT-L03a/b/c, RT-H5a, RT-L04a..f (kèm RT-L04c2), RT-L05, RT-H1,
+    RT-H2: lệch hình dạng (H1), tập khóa (H2), `sid` (H3), `time` (H4) hay giá trị (H5) của trace2 — mỗi hàng 12 đúng
+    mã H và đúng trường của bảng; bản lưu bác mọi hàng, PID kernel bác thêm RT-L01."""
+    _fx1830_chay_bang("t295", 25)
+
+
+@ca
+def t296_wp1830_a3_2c_worktree_parser_json_kieu_va_data_json_win32():
+    """NEW1, NEW2, RT-EXT1, RT-EXT2b, worktree `.`, NEW3, NEW4, NEW6, TE1–TE3 và `win32 data_json`: `def_repo.worktree`
+    không phải đường tuyệt đối tới đúng R (NUL không thoát `ValueError`), hằng JSON cấm, trùng khóa JSON, kiểu sai
+    (không thoát `TypeError`) ⇒ 12 đúng mã. `data_json`: Windows phá bản ghi THẬT; nền khác mô phỏng `win32` cho đúng
+    lệnh `N.local` — đối chứng dương rc 0, bảy phép phá (gồm RT-WIN1) 12 H5; KHÔNG thay lượt Windows thật (M3)."""
+    _fx1830_chay_bang("t296", 21)
+
+
+@ca
+def t297_wp1830_a3_2c_gioi_han_e3_8_tieu_chi_10_cua_so_inotify_va_hai_luot_cung_ten():
+    """E3-8 (B1, B3c, RT-L05b): L trả rc 0 — giới hạn đã duyệt — và T bác bằng bản lưu (B1, B3c thêm PID kernel). Tiêu
+    chí 10: hoán đổi bằng chứng R/R′ và P/D CÙNG mã ⇒ 12, bộ đọc riêng thấy R′/D; đột biến chỉ bỏ cách ly env (`m1`
+    với GIT_DIR=R′, `n1a` với insteadOf → D) ⇒ L vẫn 12, bộ đọc riêng VÀ inotify thấy R′/D; cùng bẫy trên L thật ⇒ rc 0,
+    không kênh nào bác. Cửa sổ inotify: discovery bị bẻ sang D ⇒ cửa sổ discovery 0 sự kiện refs của P, D > 0 dù L đọc
+    P ngoài cửa sổ. Hai lượt cùng tên ở hai harness: phát lại trace lượt đầu ⇒ 12 H3 (mã lượt khác)."""
+    _fx1830_chay_bang("t297", 11)
+
+
+# Bảng đột biến wp1830 (24 mục): 20 mục + t1, t2 trên nguồn L (nạp qua `_fx80_db`, neo duy nhất trong candidate); t3, t4
+# là đột biến của CHÍNH T (`_fx1830_dbT`; neo viết TÁCH để chuỗi liền chỉ xuất hiện đúng một lần trong nguồn T).
+_FX1830_DB = {
+    "h1": (('    if len(su) != len(mau) or any(type(d) is not dict or d.get("event") != m[1] for d, m in zip(su, mau)):',
+            "    if False:"),),
+    "h2": (("set(d) != chung | rieng[loai] or ", ""),),
+    "h3a": (("int(mg.group(1), 16) != p.pid or ", ""),),
+    "h3b": (('re.fullmatch(re.escape(ma) + "/" + sid_re, g)', 're.fullmatch("[^/]+/" + sid_re, g)'),),
+    "h3c": (('    if any(d["sid"] != (g if v == "g" else c) for d, (v, _l) in zip(su, mau)):', "    if False:"),),
+    "h4a": (("any(b < a for a, b in zip(tg, tg[1:])) or ", ""),),
+    "h4b": (("any(t < p.t0 or t > p.t1 for t in tg)", "any(t > p.t1 for t in tg)"),),
+    "h4c": (("any(t < p.t0 or t > p.t1 for t in tg)", "any(t < p.t0 for t in tg)"),),
+    "h5a": (('bg["argv"] != p.lenh or ', ""),),
+    "h5b": ((' or d["code"] != 0 or not so_thuc(d["t_abs"]) for d in ds)', ' or not so_thuc(d["t_abs"]) for d in ds)'),),
+    "h5c": ((' or cs["use_shell"] is not True', ""),),
+    "h5d": ((' or ce["pid"] == p.pid', ""),),
+    "h5e": (('any(not so_nguyen(d["code"]) or d["code"] != 0', 'any(d["code"] != 0'),),
+    "h5f": ((' or not all(so_nguyen(d["nesting"]) and so_nguyen(d["repo"]) and d["repo"] >= 0 and so_thuc(d["t_abs"]) '
+             'and so_thuc(d["t_rel"]) for d in ds)\n', "\n"),),
+    "c1": (("**them, GIT_TRACE2_PARENT_SID=ma)", "**them)"),),
+    "c2": (('ma = "tl-" + nhan + "-" + os.urandom(8).hex()', 'ma = "tl-" + nhan'),),
+    "c11a": (("    _fx1830_rang_buoc(*ket_qua_R[1][2])\n", ""),),
+    "c11b": (("    _fx1830_rang_buoc(*_tr[2])\n", ""),),
+    "c12": (('("nguon_chung_nhan", "da_chung_nhan"))', '("nguon_chung_nhan", "chua_chung_nhan"))'),),
+    "c13": (('    if sai:\n        raise loi("H5"', '    if True:\n        raise loi("H5"'),),
+    "t1": _FX80_DB["m1+m2"] + (('        if not wt_ok:\n            sai.append("def_repo")\n', ""),),
+    "t2": _FX1800_DB["n1a+n2"],
+}
+_FX1830_T = {"t3": ("g.kpid != " + '_fx1830_sid(g.env["GIT_TRACE2_EVENT"])', "False"), "t4": ("dem(g.ino" + ")", "dem(g.ino + c.ngoai)")}
+
+
+def _fx1830_dbT(cu, moi):
+    """Đột biến CHÍNH T (t3, t4): biên dịch TRONG BỘ NHỚ bản sao nguồn T đã thay neo duy nhất — không ghi tệp nào, bản
+    T đang chạy không đổi. Trả `_fx1830_do` của bản sao."""
+    import warnings
+    nguon, ns = Path(__file__).read_text(encoding="utf-8"), {"__name__": "lp_t1830_db", "__file__": __file__}
+    bang(nguon.count(cu) == 1, f"neo đột biến T không duy nhất ({nguon.count(cu)}): {cu!r}")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")     # SyntaxWarning sẵn có của nguồn T, không thuộc phép đo
+        exec(compile(nguon.replace(cu, moi), __file__, "exec"), ns)
+    return ns["_fx1830_do"]
+
+
+@ca
+def t298_wp1830_a3_2c_dot_bien_24_muc_lam_do_dung_ca_dung_ly_do():
+    """Bảng vế → ca → đột biến của đặc tả wp1830 r2 (24 mục) trên `_anh_ref_nguon_fixture` đầy đủ: mỗi đột biến gỡ ĐÚNG
+    một câu "phải" (h1–h5f của cổng H1–H5; c1, c2 mã lượt; c11a, c11b cổng cuối của hai bọc lệnh; c12 cặp cuối; c13 luôn
+    12; t1, t2 bỏ cách ly kèm cổng setup/phục vụ; t3, t4 đột biến của CHÍNH T), chạy lại ĐÚNG hàng giết nó: kết quả
+    của bảng phải ĐỎ và vị từ lý do phải đúng — L lọt (rc 0, `da_chung_nhan`), đổi chẩn đoán, hay với t1/t2 L rc 0 mà
+    bộ đọc riêng và inotify của T thấy R′/D; t3 lật `kpid_ok`, t4 lật `ino_pos_ok` từ False sang True. CHỐT TỔNG: số
+    giết = 24 − số `KHÔNG ĐO`; tập `KHÔNG ĐO` là {"t3", "t4"} trên Windows (kênh kernel, inotify — E3-5), rỗng nền khác."""
+    mod, win, giet, khong_do = _nap_cong(), sys.platform == "win32", set(), set()
+    hang = {t.split(" ", 1)[0]: kb for nhom in _fx1830_bang().values() for t, kb in nhom.items()}
+    lot = lambda do: do.rc == 0 and _fx79_cau_truc(do.kq, "N", 1)
+    thay = lambda kho: lambda do: lot(do) and any(x == kho for _t, x in do.dr) and (win or do.am[kho] > 0)
+    h3 = lambda do: do.rc == 12 and "ràng buộc chứng cứ của N.local: H3" in str(do.kq)
+    bang_giet = (
+        ("h1", "RT-H1", lot), ("h2", "RT-H2", lot), ("h3a", "B2", lot), ("h3b", "ĐKC1(iii)", lot), ("h3c", "RT-H3c", lot),
+        ("h4a", "B8", lot), ("h4b", "RT-L05", lot), ("h4c", "C5", lot), ("h5a", "RT-H5a", lot), ("h5b", "B5", lot),
+        ("h5c", "C10", lot), ("h5d", "RT-L04a", lot), ("h5e", "RT-L04c2", lot), ("h5f", "WIN-nesting-bool", lot),
+        ("c1", "Sạch", h3), ("c2", "2-lượt", lot), ("c11a", "RT-L05", lot), ("c11b", "ĐKC1(i)", lot),
+        ("c12", "Sạch", lambda do: do.rc == 0 and do.kq[-1] == ("nguon_chung_nhan", "chua_chung_nhan")),
+        ("c13", "Sạch", lambda do: do.rc == 12 and "ràng buộc chứng cứ của N.local: H5" in str(do.kq)),
+        ("t1", "T10-t1", thay("R′")), ("t2", "T10-t2", thay("D")),
+        ("t3", "B1", lambda do: do.kn == []), ("t4", "CS", lambda do: do.pos_ok is True))
+    for ten, ma, ly_do in bang_giet:
+        kb = hang[ma]
+        if ten in _FX1830_T and win:
+            khong_do.add(ten)
+            print(f"{_FX1830_KD}: đột biến {ten} × {ma}")
+            continue
+        if ten in _FX1830_T:        # vị từ phải LẬT: sai trên T thật, đúng dưới đột biến
+            that = _fx1830_do(mod, **kb)
+            chot(_fx1830_dung(that, kb) and not ly_do(that), f"đột biến {ten}: vị từ phải SAI trên T thật — {that.tom}")
+            do = _fx1830_dbT(*_FX1830_T[ten])(mod, **kb)
+        else:
+            do = _fx1830_do(mod, **{**kb, "db": ten})
+        chot(not _fx1830_dung(do, kb) and ly_do(do), f"đột biến {ten} không làm đỏ ĐÚNG hàng {ma!r} đúng lý do — {do.tom}")
+        giet.add(ten)
+        print(f"ĐỘT BIẾN {ten} × {ma}: ĐỎ đúng lý do — {do.tom}")
+    chot(len(hang) == 71 and len(bang_giet) == 24 == len(_FX1830_DB) + len(_FX1830_T) and giet | khong_do == set(_FX1830_DB) | set(_FX1830_T)
+         and len(giet) == 24 - len(khong_do) and khong_do == ({"t3", "t4"} if win else set()),
+         f"chốt tổng đột biến: giết {len(giet)}/24, KHÔNG ĐO {sorted(khong_do)}; chưa giết "
+         f"{sorted((set(_FX1830_DB) | set(_FX1830_T)) - khong_do - giet)}")
+
+
+def _fx_nguon_nen():
+    """Nguồn L NỀN đúng blob 56a115d… của base, xác minh hash TRƯỚC khi dùng; mất blob thì KHÔNG kết luận đạt."""
+    b = subprocess.run(["git", "-C", str(HERE.parent), "cat-file", "blob", _FX_BLOB_NEN],
+                       capture_output=True, check=True).stdout
+    bam = subprocess.run(["git", "-C", str(HERE.parent), "hash-object", "--stdin"], input=b,
+                         capture_output=True, check=True).stdout.decode().strip()
+    bang(bam == _FX_BLOB_NEN, f"blob L nền không khớp hash: {bam}")
+    return b
+
+
+def _fx_nap_nen(s):
+    """Nạp L nền thành MODULE ĐỘC LẬP để so song song với candidate trên cùng fixture và cùng thời điểm."""
+    import importlib.util
+    f = s / "lease_publish_nen.py"
+    f.write_bytes(_fx_nguon_nen())
+    sp = importlib.util.spec_from_file_location("lp_nen_1758", f)
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def _fx_kho_tinh_huong(s):
+    """Bốn tình huống fixture độc lập, KHÔNG dùng dữ liệu thật: kho sạch, lease còn hạn, local tụt sau origin,
+    và GUARD STANDALONE của t134 (bản ghi thu hồi hợp lệ trên feature ĐÃ PUSH khi SO_THU_HOI_KICH_HOAT=False)."""
+    kho = {}
+    for ten in ("sach", "giu", "tut_sau", "standalone"):
+        d = s / ten
+        d.mkdir()
+        cay, g = _kho_thu(d)
+        if ten in ("giu", "tut_sau"):
+            # L còn hạn TẠI THỜI ĐIỂM GHIM; M còn hạn theo đồng hồ thật nhưng HẾT HẠN tại thời điểm ghim ⇒ bỏ ghim là đỏ.
+            _a1a_commit_leases(cay, g, "lease", {"M.yaml": _a1a_lease("M"), "L.yaml": dict(
+                _a1a_lease("L"), lease_expires_at_utc="2040-01-02T00:00:00Z")})
+            g(cay, "push", "-q", "origin", "master")
+        if ten == "tut_sau":
+            g(cay, "reset", "-q", "--hard", "HEAD~1")      # local tụt sau origin/master ⇒ guard chặn trước verdict
+        if ten == "standalone":
+            g(cay, "checkout", "-q", "-b", "feature")
+            (cay / "ops/thu-hoi").mkdir(parents=True, exist_ok=True)
+            (cay / "ops/thu-hoi/wp1-exec-1-codex-20260901.yaml").write_bytes(_yaml_bytes(_ban_ghi_thu_hoi()))
+            g(cay, "add", "-A"); g(cay, "commit", "-qm", "so"); g(cay, "push", "-q", "origin", "feature")
+        kho[ten] = cay
+    return kho
+
+
+_FX_QD = ("_quet_lease_toan_kho", "_kiem_so_rong_khi_chua_kich_hoat", "_phan_loai_lease", "_du_bao_ai_dang_giu")
+
+
+def _fx_adg(m, cay, co):
+    """Chạy `ai-dang-giu` qua main THẬT của MỘT module tại thời điểm ghim `_FX_MOC`; trả ((rc, stdout, stderr), vết)
+    với vết là thứ tự gọi THẬT các hàm quyết định `_FX_QD` (bọc hàm của chính module ấy, không thêm hook vào L)."""
+    import contextlib
+    from unittest import mock
+    vet = []
+    class Moc(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromisoformat(_FX_MOC).astimezone(tz)
+    with contextlib.ExitStack() as chong:
+        chong.enter_context(mock.patch.object(m, "datetime", Moc))
+        for ten in _FX_QD:
+            chong.enter_context(mock.patch.object(
+                m, ten, side_effect=lambda *a, _t=ten, _f=getattr(m, ten), **k: (vet.append(_t), _f(*a, **k))[1]))
+        return _goi_main(m, "ai-dang-giu", "ops/x.md", "--root", str(cay), *co), tuple(vet)
+
+
+def _fx_adg_vi_pham(kq, vet, co, rc_mong, manh, du_bao, vet_mong):
+    """Oracle VIẾT TAY của MỘT lượt ai-dang-giu, áp cho TỪNG module TRƯỚC khi so parity; rỗng nghĩa là đạt."""
+    (rc, out, err), lan, vi = kq, int(bool(co) and rc_mong != 12), []
+    if rc != rc_mong or any(x not in (err if rc_mong == 12 else out) for x in manh) or (rc_mong == 12 and "NGƯỜI_GIỮ" in out):
+        vi.append(f"mong rc={rc_mong} chứa {manh}; ca 12 không được có verdict holder")
+    if vet != vet_mong + _FX_QD[3:] * lan:
+        vi.append(f"vết hàm quyết định phải là {vet_mong} cộng ĐÚNG {lan} lần forecast ở cuối")
+    if any(x not in out for x in du_bao * lan) or (not lan and "DU_BAO" in out):
+        vi.append(f"bật cờ trên ca thành công phải in {du_bao}; tắt cờ hoặc guard chặn thì KHÔNG có DU_BAO")
+    return vi
+
+
+@ca
+def t275_wp1758_f01_parity_production_sentinel_guard_standalone_va_oracle_0_11_12():
+    """Tiêu chí 11 và 13 cộng điều kiện chặn 3: bốn tình huống × hai chế độ cờ, hai module độc lập cùng THỜI ĐIỂM GHIM,
+    mỗi module phải đạt ĐÚNG oracle viết tay (rc0 không holder, rc11 đúng ID và nguồn đại diện, rc12 local tụt sau,
+    rc12 GUARD STANDALONE nêu cờ và feature; DU_BAO với trạng thái sổ, MÙ 0, MAP_REF; vết hàm quyết định với đúng một
+    lần forecast khi bật cờ và 0 lần khi guard chặn) TRƯỚC khi so parity từng byte và từng vết. Sentinel bằng 0 trên
+    mọi tuyến production, dương khi gọi thẳng. Phản chứng: nối API vào production, gọi reader từ forecast, bỏ
+    forecast, hai phía cùng lỗi sớm và BỎ VETO đều phải bị bắt."""
+    from unittest import mock
+    mod = _nap_cong()
+    with San() as s:
+        nen, kho, dem = _fx_nap_nen(s), _fx_kho_tinh_huong(s), []
+        so = ("DU_BAO: chế độ CHƯA KÍCH HOẠT (SO_THU_HOI_KICH_HOAT=False)",
+              "DU_BAO: sổ tại refs/remotes/origin/master: 0 bản ghi", "DU_BAO: cu-het-han\tMAP_REF 2 ref", "DU_BAO: MÙ 0 · 2 ref")
+        bang_oracle = (
+            ("kho sạch", kho["sach"], 0, ("NGƯỜI_GIỮ 0: không có\n",), so, _FX_QD[:2]),
+            ("lease còn hạn", kho["giu"], 11, ("CÒN_HẠN\tL\trefs/heads/master:ops/leases/L.yaml\n", "NGƯỜI_GIỮ 1: L\n",
+                                              "HẾT_HẠN\tM\trefs/heads/master:ops/leases/M.yaml\n"),
+             (*so, "DU_BAO: L\tMAP_REF 2 ref", "DU_BAO: M\tMAP_REF 2 ref"), (*_FX_QD[:3], _FX_QD[2])),
+            ("local tụt sau", kho["tut_sau"], 12, ("NHÁNH_CỤC_BỘ_TỤT_SAU",), (), _FX_QD[:1]),
+            ("guard standalone", kho["standalone"], 12, ("SO_THU_HOI_KICH_HOAT=False", "tại refs/heads/feature"), (),
+             _FX_QD[:2]))
+        for ten, cay, *mong in bang_oracle:
+            for co in ((), ("--du-bao",)):
+                (a, va), (b, vb) = _fx_adg(mod, cay, co), _fx_adg(nen, cay, co)
+                # ORACLE trước, trên CẢ HAI module; parity chỉ được xét sau đó — hai phía cùng sai không lọt.
+                for phia, kq, vet in (("candidate", a, va), ("nền", b, vb)):
+                    vi = _fx_adg_vi_pham(kq, vet, co, *mong)
+                    chot(vi == [], f"oracle {ten} {co} phía {phia}: {vi}; thấy {kq!r} vết {vet}")
+                chot((a, va) == (b, vb), f"parity {ten} {co} lệch giữa nền và candidate: {a!r} {va} vs {b!r} {vb}")
+        def bao_loi(*a, **k):
+            dem.append(1)
+            raise RuntimeError("API fixture KHÔNG được nằm trên tuyến production")
+        with mock.patch.object(mod, "_anh_ref_nguon_fixture", bao_loi):
+            for cay in kho.values():
+                for co in ((), ("--du-bao",)):
+                    _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay), *co)
+            chot(dem == [], f"sentinel phải bằng 0 trên MỌI tuyến production đã chạy, thấy {len(dem)}")
+            try:
+                mod._anh_ref_nguon_fixture({}, "", "", None)
+            except RuntimeError:
+                pass
+        chot(len(dem) == 1, f"sentinel phải DƯƠNG khi gọi thẳng API fixture, thấy {len(dem)}")
+        # Phản chứng tiêu chí 11 và 13(a): nối API vào tuyến production, rồi gọi reader từ CHÍNH forecast.
+        for i, (neo, co) in enumerate((('    print("PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau', ()),
+                                       ("    map_ref: dict = {}\n", ("--du-bao",)))):
+            m = _fx_db(s, mod, neo, '    _anh_ref_nguon_fixture({}, "", "", None)\n' + neo, f"noi{i}")
+            try:
+                with mock.patch.object(m, "_anh_ref_nguon_fixture", bao_loi):
+                    kq = _goi_main(m, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), *co)
+                bat = f"nối được, không ai chặn: {kq!r}"
+            except RuntimeError:
+                bat = ""
+            chot(bat == "" and len(dem) == 2 + i, f"đột biến nối API vào tuyến {co} phải bị sentinel bắt: {bat} {len(dem)}")
+        # 13(b): BỎ forecast ⇒ chính ORACLE (không phải parity) phải đỏ trên ca thành công bật cờ.
+        mb = _fx_db(s, mod, '    if getattr(a, "du_bao", False):\n        for dong in _du_bao_ai_dang_giu(',
+                    "    if False:\n        for dong in _du_bao_ai_dang_giu(", "bo_du_bao")
+        chot(_fx_adg_vi_pham(*_fx_adg(mb, kho["sach"], ("--du-bao",)), ("--du-bao",), *bang_oracle[0][2:]) != [],
+             "đột biến BỎ forecast phải làm đỏ oracle forecast trước khi tới parity")
+        # 13(c): hai phía CÙNG lỗi sớm ⇒ parity vẫn bằng nhau, nên ORACLE phải là chốt bắt được.
+        with mock.patch.object(mod, "_quet_lease_toan_kho", side_effect=mod.Chan(12, "lỗi sớm")), \
+                mock.patch.object(nen, "_quet_lease_toan_kho", side_effect=nen.Chan(12, "lỗi sớm")):
+            (a, va), (b, vb) = _fx_adg(mod, kho["sach"], ()), _fx_adg(nen, kho["sach"], ())
+        chot((a, va) == (b, vb) and _fx_adg_vi_pham(a, va, (), *bang_oracle[0][2:]) != [],
+             f"hai phía cùng lỗi sớm: parity bằng nhau nhưng oracle PHẢI đỏ: {a!r} {b!r}")
+        # BỎ VETO standalone phải làm đỏ ĐÚNG oracle của ca guard standalone, không ca nào khác.
+        mv = _fx_db(s, mod, '    for muc in _quet_so_thu_hoi_moi_ref(goc, refs):\n        if muc["tuyen"] == "thu_hoi":',
+                    '    for muc in _quet_so_thu_hoi_moi_ref(goc, refs):\n        if False:', "veto")
+        chot(_fx_adg_vi_pham(*_fx_adg(mv, kho["standalone"], ()), (), *bang_oracle[3][2:]) != [],
+             "bỏ veto PHẢI làm đỏ oracle của ca guard standalone")
+        chot(_fx_adg_vi_pham(*_fx_adg(mv, kho["sach"], ()), (), *bang_oracle[0][2:]) == [],
+             "đột biến bỏ veto không được làm hỏng ca sạch (không phải lỗi upstream)")
+        (rc, o, e), v = _fx_adg(mod, kho["standalone"], ())     # connector C04: chẩn đoán 12 rơi sang stdout phải đỏ
+        chot(_fx_adg_vi_pham((rc, o, e), v, (), *bang_oracle[3][2:]) == [] != _fx_adg_vi_pham((rc, o + e, ""), v, (),
+             *bang_oracle[3][2:]), f"oracle 12 phải đòi chẩn đoán ở STDERR, không ở stdout: {o!r} {e!r}")
+
+
+def _fx_binding_module(cay):
+    """Thu ĐỦ binding mức module: def/class, mọi dạng gán, import, for/with/try ở THÂN module (verdict 6.2)."""
+    import ast
+    ten = set()
+    def nap(muc):
+        if isinstance(muc, ast.Name):
+            ten.add(muc.id)
+        elif isinstance(muc, (ast.Tuple, ast.List)):
+            for x in muc.elts:
+                nap(x)
+        elif isinstance(muc, ast.Starred):
+            nap(muc.value)
+    for x in cay.body:
+        if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            ten.add(x.name)
+        elif isinstance(x, ast.Assign):
+            for t in x.targets:
+                nap(t)
+        elif isinstance(x, (ast.AnnAssign, ast.AugAssign)):
+            nap(x.target)
+        elif isinstance(x, (ast.Import, ast.ImportFrom)):
+            for a in x.names:
+                ten.add((a.asname or a.name).split(".")[0])
+        elif isinstance(x, (ast.For, ast.AsyncFor)):
+            nap(x.target)
+        elif isinstance(x, (ast.With, ast.AsyncWith)):
+            for it in x.items:
+                nap(it.optional_vars) if it.optional_vars is not None else None
+        elif isinstance(x, ast.Try):
+            for h in x.handlers:
+                ten.add(h.name) if h.name else None
+    return ten
+
+
+def _fx_vi_pham_f01(nguon, ten_nen, goc_nen):
+    """Vi phạm F01 của một nguồn candidate so với AST nền; rỗng nghĩa là CHỈ thêm hàm private hợp lệ."""
+    import ast
+    cay, vi = ast.parse(nguon), []
+    moi = [i for i, x in enumerate(cay.body) if isinstance(x, ast.FunctionDef) and x.name not in ten_nen]
+    i_main = max(i for i, x in enumerate(cay.body) if isinstance(x, ast.If))
+    for i in moi:
+        f = cay.body[i]
+        if not f.name.startswith("_") or f.name.startswith("__") or i > i_main:
+            vi.append(f"{f.name}: không phải hàm private (một gạch dưới, không dunder) cấp module đứng trước khối main")
+        if (f.decorator_list or f.args.defaults or any(d is not None for d in f.args.kw_defaults)
+                or getattr(f, "type_params", None)):
+            vi.append(f"{f.name}: có decorator, tham số mặc định hoặc type parameter")
+        tham = [*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs,
+                *([f.args.vararg] if f.args.vararg else []), *([f.args.kwarg] if f.args.kwarg else [])]
+        if f.returns is not None or any(a.annotation is not None for a in tham):
+            vi.append(f"{f.name}: có annotation ở trả về hoặc ở một loại tham số bất kỳ")
+    if len({cay.body[i].name for i in moi}) != len(moi):
+        vi.append("tên hàm mới không duy nhất")
+    if [ast.dump(x) for i, x in enumerate(cay.body) if i not in set(moi)] != goc_nen:
+        vi.append("bỏ các định nghĩa mới KHÔNG khôi phục được AST nền đủ thứ tự")
+    return vi
+
+
+def _kiem_a_wp1758_f01_ast():
+    """Tiêu chí 12 (A3/T/F01): so AST TOÀN MODULE của candidate với blob nền 56a115d… — chỉ được thêm hàm private
+    cấp module TRƯỚC khối main, tên mới duy nhất không trùng BẤT KỲ binding nền, không decorator, tham số mặc
+    định, annotation (mọi loại tham số) hay type parameter, không thêm assignment/import mức module; bỏ đúng các
+    định nghĩa mới phải khôi phục AST nền đủ thứ tự, gồm dispatcher và mọi handler."""
+    import ast
+    nguon_nen = _fx_nguon_nen().decode("utf-8")
+    nen = ast.parse(nguon_nen)
+    ten_nen, goc_nen = _fx_binding_module(nen), [ast.dump(x) for x in nen.body]
+    bang(len(ten_nen) >= 23, f"phải thu ĐỦ binding mức module của nền, chỉ thấy {len(ten_nen)}")
+    ten_nen |= {n.id for n in ast.walk(nen) if isinstance(n, ast.Name)}   # cả TÊN ĐÃ DÙNG trong nền: __name__, __file__…
+    nguon = SCRIPT.read_text(encoding="utf-8")
+    vi = _fx_vi_pham_f01(nguon, ten_nen, goc_nen)
+    bang(vi == [], f"candidate vi phạm bất biến AST của F01: {vi}")
+    bang(_fx_vi_pham_f01(nguon_nen, ten_nen, goc_nen) == [],
+         "chính blob nền phải đạt bất biến (phép kiểm không được luôn đỏ)")
+    neo = 'if __name__ == "__main__":'
+    for ten, xau in (("gán lại binding handler check", nguon + "\nlenh_check = lenh_body\n"),
+                     ("import mức module", nguon.replace(neo, "import hashlib as _h1758\n\n\n" + neo)),
+                     ("decorator có hiệu ứng lúc nạp",
+                      nguon.replace(neo, "@staticmethod\ndef _fx1758_them(x):\n    return x\n\n\n" + neo)),
+                     ("annotation trên tham số *args",
+                      nguon.replace(neo, "def _fx1758_ann(*a: int):\n    return a\n\n\n" + neo)),
+                     ("tham số mặc định",
+                      nguon.replace(neo, "def _fx1758_md(x=1):\n    return x\n\n\n" + neo)),
+                     ("định nghĩa đè tên cũ", nguon + "\ndef lenh_check(a):\n    return 0\n"),
+                     *((f"định nghĩa trùng tên ĐÃ DÙNG trong nền {t}",
+                        nguon.replace(neo, f"def {t}():\n    return 1\n\n\n" + neo)) for t in ("__name__", "__file__")),
+                     ("tham số kw-only có mặc định", nguon.replace(neo, "def _fx1758_kw(*, x=1):\n    return x\n\n\n" + neo)),
+                     ("thay dispatch ngoài ai-dang-giu",
+                      nguon.replace('("check", lenh_check, "kiểm lease', '("check", lenh_body, "kiểm lease'))):
+        bang(xau != nguon and _fx_vi_pham_f01(xau, ten_nen, goc_nen) != [],
+             f"đột biến F01 {ten!r} phải bị bác bởi phép kiểm AST")
+
+
+
+@ca
+def t277_wp1758_m08_kiem_a_rieng_in_duoc_duoi_cp1252():
+    """M08 (ma/4, lớp windows-cp1252-stdio-encoding): lối gọi riêng của `_kiem_a_wp1758` không qua `__main__` nên phải
+    tự ép stdio UTF-8; dưới `PYTHONUTF8=0 PYTHONIOENCODING=cp1252` dòng kết luận tiếng Việt từng ném 'charmap', rc 1.
+    Chỉ đòi IN ĐƯỢC dòng kết luận (ĐẠT hay ĐỎ đều được): kiểm A cố ý không là ca, đòi ĐẠT ở đây sẽ khóa AST vĩnh viễn."""
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    env.update(PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
+    p = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'ops'); "
+                        "import lease_publish_test as t; sys.exit(t._kiem_a_wp1758())"],
+                       capture_output=True, env=env, cwd=str(HERE.parent))
+    out, err = p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+    chot(p.returncode in (0, 1) and "KIEM_A wp1758 tiêu chí 12 (F01/AST): " in out and "UnicodeEncodeError" not in err,
+         f"M08 kiểm A riêng dưới cp1252: rc={p.returncode} out={out[-300:]!r} err={err[-300:]!r}")
+
+def _kiem_a_wp1758(ghi=None):
+    """CHẾ ĐỘ KIỂM A RIÊNG của tiêu chí 12 — CỐ Ý không đăng ký trong `CA` (verdict dac_ta/3 mục 6.2).
+
+    Đăng ký như ca thường sẽ khóa VĨNH VIỄN toàn bộ AST của `lease_publish.py` và chặn cả thay đổi có thẩm
+    quyền của C; gate này chỉ chạy tại candidate và land A. Lối gọi riêng:
+
+        python -B -c "import sys; sys.path.insert(0, 'ops'); import lease_publish_test as t;
+                      sys.exit(t._kiem_a_wp1758())"
+    """
+    if ghi is None:
+        _ep_utf8_stdio()   # M08 (ma/4): lối gọi riêng không đi qua __main__, cp1252 ném 'charmap' ở print
+    in_ra = ghi or print
+    try:
+        _kiem_a_wp1758_f01_ast()
+    except AssertionError as ex:
+        in_ra(f"KIEM_A wp1758 tiêu chí 12 (F01/AST): ĐỎ — {ex}")
+        return 1
+    in_ra("KIEM_A wp1758 tiêu chí 12 (F01/AST): ĐẠT — chỉ thêm hàm private cấp module trước khối main")
+    return 0
+
+
+def _nap_benchmark_wp1837():
+    import importlib.util
+    p = Path(__file__).resolve().parent / "acceptance" / "wp1160-perf" / "benchmark.py"
+    bang(p.is_file(), f"thiếu tệp benchmark Pha B: {p}")
+    spec = importlib.util.spec_from_file_location("wp1837_benchmark", str(p))
+    mod_b = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod_b)
+    return mod_b, p
+
+
+@ca
+def t299_wp1837_b_workload_seed_va_cong_chung_nhan():
+    """Pha B (wp1837): dựng W1–W4b smoke cùng seed=1160 hai lần độc lập cho workload_sha256 khớp 100%,
+    xác nhận W4 tách P sạch không alternates vs R alternate store (POSIX/LF, KhoObject.alternates==1),
+    xác nhận giai_git_exe_that() tồn tại, và cổng chứng nhận nguồn dừng rc=12 khi chua_chung_nhan."""
+    bm, _ = _nap_benchmark_wp1837()
+    mod = bm.lp
+    git_exe = bm.giai_git_exe_that()
+    bang(Path(git_exe).is_file(), f"Git thật suy từ --exec-path phải tồn tại: {git_exe}")
+    with tempfile.TemporaryDirectory(prefix="t299_a_") as d1, tempfile.TemporaryDirectory(prefix="t299_b_") as d2:
+        for name in ("W1", "W2", "W3", "W4a", "W4b"):
+            wl1 = bm.dung_workload(Path(d1), name, "smoke", 1160, git_exe)
+            wl2 = bm.dung_workload(Path(d2), name, "smoke", 1160, git_exe)
+            bang(wl1["manifest"] == wl2["manifest"], f"{name}: manifest hai lần dựng khác nhau")
+            if name in ("W4a", "W4b"):
+                alt_p = wl1["P"] / "objects" / "info" / "alternates"
+                alt_r = wl1["R"] / ".git" / "objects" / "info" / "alternates"
+                bang(not alt_p.exists(), f"{name}: P KHÔNG được mang objects/info/alternates")
+                bang(alt_r.is_file(), f"{name}: R phải có objects/info/alternates")
+                raw_alt = alt_r.read_bytes()
+                bang(b"\r" not in raw_alt and b"\\" not in raw_alt and raw_alt.endswith(b"\n"),
+                     f"{name}: alternates phải dùng POSIX '/' + LF: {raw_alt!r}")
+                kho = mod.KhoObject(wl1["R"])
+                try:
+                    bang(len(kho.alternates) == 1, f"{name}: len(kho.alternates) phải bằng 1, thấy {len(kho.alternates)}")
+                    rt, _ = kho.commit(wl1["manifest"]["commits"][0])
+                    bang(rt in wl1["manifest"]["roots"], f"{name}: đọc commit từ alternate phải trả root hợp lệ")
+                finally:
+                    kho.dong()
+    # Cổng chứng nhận nguồn: khi nguon_chung_nhan != da_chung_nhan -> oracle bác O1 và fail-closed
+    rep_bad = bm.chay_benchmark(mode="smoke", seed=1160, repeats=1, tamper_nguon="chua_chung_nhan")
+    ok, ly_do = bm.kiem_dinh_oracle(rep_bad)
+    bang(not ok and "O1:nguon_chua_chung_nhan" in ly_do, f"cổng chứng nhận phải bác O1: {ok} {ly_do}")
+
+
+@ca
+def t300_wp1837_b_chay_smoke_baseline_vs_fixture_va_oracle():
+    """Pha B (wp1837): chạy CLI benchmark.py dưới PYTHONUTF8=0 PYTHONIOENCODING=cp1252 (cả --help ghi stdout
+    tiếng Việt để khóa ep_utf8_stdio() lẫn --mode smoke --out), kiểm đủ schema F04, p95_ms >= median_ms,
+    observed_real_spawn_count == Gw, và kiểm adapter Pha C `--candidate-callable` (sạch đạt, gian lận Popen đỏ)."""
+    import json
+    bm, bench_path = _nap_benchmark_wp1837()
+    with tempfile.TemporaryDirectory(prefix="t300_") as td:
+        env = dict(os.environ)
+        env["PYTHONUTF8"] = "0"
+        env["PYTHONIOENCODING"] = "cp1252"
+        # Khóa ep_utf8_stdio() trên sys.stdout tiếng Việt dưới cp1252 (xóa ep_utf8_stdio() -> UnicodeEncodeError rc=1)
+        ph = subprocess.run([sys.executable, str(bench_path), "--help"], capture_output=True, env=env)
+        bang(ph.returncode == 0 and "phản chứng".encode("utf-8") in ph.stdout,
+             f"CLI --help dưới cp1252 phải rc=0 và xuất UTF-8 stdout: rc={ph.returncode}")
+        out_json = Path(td) / "smoke.json"
+        p = subprocess.run(
+            [sys.executable, str(bench_path), "--mode", "smoke", "--seed", "1160", "--repeats", "2", "--out", str(out_json)],
+            capture_output=True, env=env,
+        )
+        bang(p.returncode == 0, f"CLI benchmark smoke phải rc=0, thấy {p.returncode}: "
+                                f"{p.stderr.decode('utf-8', 'replace')[:400]}")
+        rep = json.loads(out_json.read_text(encoding="utf-8"))
+        bang(rep["oracle"]["ok"] is True and rep["oracle"]["ly_do"] == [], f"oracle phải đạt: {rep['oracle']}")
+        bang(rep["meta"]["candidate_kind"] == "fixture_ref", f"candidate_kind phải là fixture_ref: {rep['meta']}")
+        for w in ("W1", "W2", "W3", "W4a", "W4b"):
+            b, c = rep["workloads"][w]["baseline"], rep["workloads"][w]["candidate"]
+            bang(b["p95_ms"] >= b["median_ms"] and c["p95_ms"] >= c["median_ms"],
+                 f"{w}: p95_ms phải >= median_ms: base={b['p95_ms']}/{b['median_ms']} cand={c['p95_ms']}/{c['median_ms']}")
+            bang(set(c["phases_present"]) == {"ancestry", "phase_1_lease", "phase_2_guard", "phase_3_forecast"},
+                 f"{w}: thiếu pha: {c['phases_present']}")
+            bang(c["observed_real_spawn_count"] == c["real_spawn_count"] == c["Gw"] and c["Dw"] == 0,
+                 f"{w}: lệch spawn/Dw: obs={c['observed_real_spawn_count']} real={c['real_spawn_count']} Gw={c['Gw']}")
+            bang(c["rc"] == 11 and c["holders"] == ["lease-shared-1160"], f"{w}: parity holder lệch: {c['rc']} {c['holders']}")
+        # Kiểm giao diện cắm Pha C (`--candidate-callable`): sạch -> rc=0; gian lận Popen ẩn -> rc=12
+        shim = Path(td) / "wp1837_shim.py"
+        shim.write_text(
+            "import subprocess, sys; sys.path.insert(0, " + repr(str(bench_path.parent)) + ")\n"
+            "import benchmark as _bm\n"
+            "def clean_prod(wl, idx):\n"
+            "    return _bm._fixture_ref_candidate(wl, idx)\n"
+            "def cheat_prod(wl, idx):\n"
+            "    res = _bm._fixture_ref_candidate(wl, idx)\n"
+            "    subprocess.run([wl['ghim']['git_exe'], '--version'], capture_output=True, check=True)\n"
+            "    return res\n",
+            encoding="utf-8",
+        )
+        env["PYTHONPATH"] = str(td) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        out_prod = Path(td) / "prod.json"
+        p2 = subprocess.run(
+            [sys.executable, str(bench_path), "--mode", "smoke", "--seed", "1160", "--repeats", "1",
+             "--candidate-callable", "wp1837_shim:clean_prod", "--out", str(out_prod)],
+            capture_output=True, env=env,
+        )
+        bang(p2.returncode == 0, f"--candidate-callable sạch phải rc=0, thấy {p2.returncode}")
+        rep2 = json.loads(out_prod.read_text(encoding="utf-8"))
+        bang(rep2["meta"]["candidate_kind"] == "production_reader" and rep2["oracle"]["ok"] is True,
+             f"adapter Pha C phải gán production_reader và đạt oracle: {rep2['meta']} {rep2['oracle']}")
+        # Phản chứng callable gian lận bơm subprocess.run ẩn trên W1 (trực tiếp qua chay_mot_candidate vòng ngoài)
+        git_exe = bm.giai_git_exe_that()
+        wl1 = bm.dung_workload(Path(td), "W1", "smoke", 1160, git_exe)
+        import importlib
+        sys.path.insert(0, str(td))
+        try:
+            shim_mod = importlib.import_module("wp1837_shim")
+            c_cheat = bm.chay_mot_candidate(wl1, 99, cand_fn=shim_mod.cheat_prod, cand_kind="production_reader")
+        finally:
+            sys.path.remove(str(td))
+        c_cheat["samples_ms"] = rep["workloads"]["W1"]["candidate"]["samples_ms"]
+        c_cheat["median_ms"] = rep["workloads"]["W1"]["candidate"]["median_ms"]
+        c_cheat["p95_ms"] = rep["workloads"]["W1"]["candidate"]["p95_ms"]
+        rep_cheat = json.loads(json.dumps(rep))
+        rep_cheat["workloads"]["W1"]["candidate"] = c_cheat
+        ok_ch, ly_ch = bm.kiem_dinh_oracle(rep_cheat)
+        bang(not ok_ch and "O6:W1:spawn_accounting" in ly_ch, f"callable gian lận Popen phải bị bác O6: {ly_ch}")
+
+
+@ca
+def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
+    """Pha B (wp1837): 19 đột biến phản chứng tối ưu giả (M2 reset memo thật, M3 bơm subprocess.Popen thật,
+    M5a bỏ thực thi thật phase_2_guard chạy trên 1 kho W1 duy nhất qua chay_mot_candidate; M1, M4–M15 khóa
+    đầy đủ mọi bất biến chéo O1–O6 theo 9 hàng F04 coverage.md:244–252; M16–M18 đóng B06 của wp1837/dac_ta/3).
+
+    M16–M18 đòi TẬP mã lý do BẰNG ĐÚNG tập kỳ vọng chứ không chỉ "có mã ấy": mỗi biến thể giữ nguyên mọi bất biến
+    cũ và chỉ lệch đúng chốt B06 đang thử, nên gỡ chốt ấy khỏi oracle là biến thể SỐNG (ok=True) và ca này ĐỎ."""
+    import copy
+    bm, _ = _nap_benchmark_wp1837()
+    base_rep = bm.chay_benchmark(mode="smoke", seed=1160, repeats=2)
+    ok0, ly0 = bm.kiem_dinh_oracle(base_rep)
+    bang(ok0 and ly0 == [], f"báo cáo gốc phải đạt oracle trước đột biến: {ly0}")
+
+    killed = 0
+    git_exe = bm.giai_git_exe_that()
+    with tempfile.TemporaryDirectory(prefix="t301_w1_") as td:
+        wl1 = bm.dung_workload(Path(td), "W1", "smoke", 1160, git_exe)
+        for tag, kw, exp_err in (
+            ("M2_real_reset_memo", {"reset_memo": True}, "O3:Dw_nonzero"),
+            ("M3_real_untracked_popen", {"inject_untracked_popen": True}, "O6:W1:spawn_accounting"),
+            ("M5a_real_skip_guard", {"skip_guard": True}, "O6:W1:expand_phase_missing:phase_2_guard"),
+        ):
+            r = copy.deepcopy(base_rep)
+            c_mut = bm.chay_mot_candidate(wl1, 70 + killed, **kw)
+            for k in ("samples_ms", "median_ms", "p95_ms"):
+                c_mut[k] = r["workloads"]["W1"]["candidate"][k]
+            r["workloads"]["W1"]["candidate"] = c_mut
+            ok_m, ly_m = bm.kiem_dinh_oracle(r)
+            bang(not ok_m and exp_err in ly_m, f"{tag} phải bị bác {exp_err!r}, thấy ok={ok_m} ly_do={ly_m}")
+            killed += 1
+
+    def _mut(fn):
+        r = copy.deepcopy(base_rep)
+        fn(r)
+        return bm.kiem_dinh_oracle(r)
+
+    cases = [
+        ("M1_drop_alias_pair", lambda r: r["workloads"]["W2"]["candidate"]["provenance_by_pair"].__setitem__(
+            next(iter(r["workloads"]["W2"]["candidate"]["provenance_by_pair"])), 12), "O2:provenance_delta:"),
+        ("M4_collapse_W3_roots", lambda r: r["workloads"]["W3"]["manifest"].__setitem__("distinct_roots", 7),
+         "O4:distinct_commits_roots"),
+        ("M5b_drop_sample", lambda r: r["workloads"]["W1"]["candidate"]["samples_ms"].pop(), "O6:W1.cand:samples_len"),
+        ("M6_warm_cache", lambda r: r["workloads"]["W1"]["candidate"].__setitem__("cold_invocation", False),
+         "O6:W1:cold_invocation"),
+        ("M7_W4b_no_miss_growth", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("sum_M", r["workloads"]["W4a"]["candidate"]["sum_M"]),
+            r["workloads"]["W4b"]["candidate"].__setitem__("Gw", r["workloads"]["W4a"]["candidate"]["Gw"])),
+         "O5:miss_or_Gw_delta_lt_2"),
+        ("M8_O1_unverified", lambda r: r.__setitem__("nguon_chung_nhan", "chua_chung_nhan"), "O1:nguon_chua_chung_nhan"),
+        ("M9_O4_shared_blob_reread", lambda r: r["workloads"]["W3"]["candidate"]["raw_key_counts"].__setitem__(
+            f"blob:{r['workloads']['W3']['manifest']['shared_blobs'][0]}", 2), "O4:shared_blob_reread:"),
+        ("M10_O5_store_or_superset", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("store_count", 1),
+            r["workloads"]["W4b"]["candidate"]["raw_keys"].pop(0)), "O5:store_count"),
+        ("M11_O3_gt_base", lambda r: r["workloads"]["W1"]["candidate"].__setitem__(
+            "Gw", r["workloads"]["W1"]["baseline"]["real_spawn_count"] + 1), "O3:W1_gt_baseline"),
+        ("M12_W4b_fake_Dw2_same_keys", lambda r: (
+            r["workloads"]["W4b"]["candidate"].__setitem__("raw_keys", list(r["workloads"]["W4a"]["candidate"]["raw_keys"])),
+            r["workloads"]["W4b"]["candidate"].__setitem__("Dw", 2)), "O5:Dw_nonzero"),
+        ("M13_W2_collapse_12_refs", lambda r: r["workloads"]["W2"].__setitem__(
+            "manifest", copy.deepcopy(r["workloads"]["W1"]["manifest"])), "O2:W2:ref_count_spec"),
+        ("M14_sum_M_fake_999", lambda r: r["workloads"]["W1"]["candidate"].__setitem__("sum_M", 999),
+         "O6:W1:sum_M_or_raw_keys_mismatch"),
+        ("M15_p95_lt_median", lambda r: r["workloads"]["W1"]["candidate"].__setitem__(
+            "p95_ms", round(r["workloads"]["W1"]["candidate"]["median_ms"] - 0.5, 3)), "O6:W1.cand:median_p95_mismatch"),
+    ]
+    for ten, fn, prefix in cases:
+        ok_m, ly_m = _mut(fn)
+        bang(not ok_m and any(x.startswith(prefix) for x in ly_m),
+             f"đột biến {ten} phải bị bác với tiền tố {prefix!r}, thấy ok={ok_m} ly_do={ly_m}")
+        killed += 1
+
+    GIA = "0" * 40   # oid không thuộc manifest nào
+
+    def _w3(r):
+        return r["workloads"]["W3"]["candidate"]
+
+    def _doi_khoa(r, i, moi):
+        _w3(r)["raw_keys"][i] = list(moi)
+
+    def _don_dem_am(r):
+        # Dồn số đếm sang pha khác cho một pha thành -1 mà TỔNG M_by_phase (nên cả sum_M, Gw) không đổi.
+        m = r["workloads"]["W1"]["candidate"]["M_by_phase"]
+        m["phase_1_lease"] += m["phase_3_forecast"] + 1
+        m["phase_3_forecast"] = -1
+
+    def _dem_0_nhat_quan(r):
+        # Khai một khoá "đọc 0 lần" rồi hạ ĐỒNG BỘ mọi tổng: sum_M, M_by_phase, Gw và hai số spawn vẫn khớp nhau.
+        c, sb = _w3(r), r["workloads"]["W3"]["manifest"]["shared_blobs"][0]
+        c["raw_key_counts"][next(k for k in c["raw_key_counts"] if k != f"blob:{sb}")] = 0
+        c["M_by_phase"]["phase_1_lease"] -= 1
+        for truong in ("sum_M", "Gw", "real_spawn_count", "observed_real_spawn_count"):
+            c[truong] -= 1
+
+    def _khoa_moi_gia(tp, truong):
+        # Thay khoá MỚI của W4b (commit/root chỉ có ở manifest W4b) bằng oid giả, giữ raw_keys khớp raw_key_counts.
+        def fn(r):
+            w = r["workloads"]
+            (oid,) = set(w["W4b"]["manifest"][truong]) - set(w["W4a"]["manifest"][truong])
+            c = w["W4b"]["candidate"]
+            c["raw_keys"][c["raw_keys"].index([tp, oid])] = [tp, GIA]
+            c["raw_key_counts"][f"{tp}:{GIA}"] = c["raw_key_counts"].pop(f"{tp}:{oid}")
+        return fn
+
+    cases_b06 = [
+        ("M16_raw_keys_lech_tap_khoa", (
+            (lambda r: _doi_khoa(r, 0, ("blob", GIA)), ["O6:W3:raw_keys_set"]),
+            (lambda r: _doi_khoa(r, 0, _w3(r)["raw_keys"][1]), ["O6:W3:raw_keys_dup", "O6:W3:raw_keys_set"]),
+            (lambda r: _w3(r)["raw_keys"].pop(0), ["O6:W3:raw_keys_set", "O6:W3:sum_M_or_raw_keys_mismatch"]),
+        )),
+        ("M17_so_dem_am_hoac_khoa_doc_0_lan", (
+            (_don_dem_am, ["O6:W1:count_range:M_by_phase"]),
+            (lambda r: r["workloads"]["W1"]["candidate"]["phase_hits"].__setitem__("phase_1_lease", -1),
+             ["O6:W1:count_range:phase_hits"]),
+            (_dem_0_nhat_quan, ["O6:W3:count_range:raw_key_counts"]),
+        )),
+        ("M18_W4b_khoa_moi_ngoai_manifest", (
+            (_khoa_moi_gia("commit", "commits"), ["O5:new_commit_not_in_manifest"]),
+            (_khoa_moi_gia("tree", "roots"), ["O5:new_tree_not_in_manifest"]),
+        )),
+    ]
+    for ten, bien_the in cases_b06:
+        for i, (fn, ky_vong) in enumerate(bien_the):
+            ok_m, ly_m = _mut(fn)
+            bang(not ok_m and sorted(ly_m) == sorted(ky_vong),
+                 f"đột biến {ten}[{i}] phải bị bác bởi ĐÚNG {ky_vong}, thấy ok={ok_m} ly_do={ly_m}")
+        killed += 1
+    bang(killed == 19, f"tổng đột biến bị giết phải bằng 19/19, thấy {killed}")
+
+
+@ca
+def t302_wp1840_c_parity_production_moi_vs_baseline_cu():
+    """Pha C (#1840): `ai-dang-giu` qua `_PhienQuetKho` khớp đủ `(rc, stdout, stderr)` với đường cũ
+    trên 4 tình huống × 2 chế độ cờ, cả refname sai dạng (`.hidden`, `bad.` ⇒ 12) và `refs/remotes/origin/HEAD`."""
+    mod = _nap_cong()
+    def _so(cay, *args):
+        moi = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay), *args)
+        goc_cu = mod._GOI_GIT_GOC
+        mod._GOI_GIT_GOC = None
+        try:
+            cu = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(cay), *args)
+        finally:
+            mod._GOI_GIT_GOC = goc_cu
+        bang(moi == cu, f"lệch parity Pha C {args}: mới={moi!r} vs cũ={cu!r}")
+        return moi
+    with San() as s:
+        kho = _fx_kho_tinh_huong(s)
+        for cay in kho.values():
+            for co in ((), ("--du-bao",)):
+                _so(cay, *co)
+        for ten_sai in (".hidden", "bad."):
+            rc_s, _o, _e = _so(kho["sach"], "--du-bao", "--nhanh-mac-dinh", ten_sai)
+            bang(rc_s == mod.RC_KHONG_XAC_DINH, f"refname sai dạng {ten_sai} phải rc=12, thấy {rc_s}")
+        _g_a0(kho["sach"], "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master")
+        _so(kho["sach"], "--du-bao", "--nhanh-mac-dinh", "HEAD")
+
+
+@ca
+def t303_wp1840_c_benchmark_smoke_tren_production_reader():
+    """Pha C (#1840): chạy `benchmark.py --mode smoke --candidate-callable ops.lease_publish:_wp1160_benchmark_adapter`
+    thật — bắt buộc `rc=0`, `candidate_kind=='production_reader'`, `oracle.ok==True`, `Dw==0`, `G_cand(W2)==G_cand(W1)<G_base(W2)`."""
+    import json
+    bench = SCRIPT.parent / "acceptance" / "wp1160-perf" / "benchmark.py"
+    env = dict(os.environ, PYTHONPATH=str(SCRIPT.parent.parent))
+    p = subprocess.run(
+        [sys.executable, str(bench), "--mode", "smoke", "--seed", "1160", "--repeats", "1",
+         "--candidate-callable", "ops.lease_publish:_wp1160_benchmark_adapter"],
+        capture_output=True, text=True, encoding="utf-8", env=env,
+    )
+    bang(p.returncode == 0, f"benchmark production_reader thất bại rc={p.returncode}: {p.stderr[:300]}")
+    rep = json.loads(p.stdout)
+    bang(rep["meta"]["candidate_kind"] == "production_reader", f"sai candidate_kind: {rep['meta']}")
+    bang(rep["oracle"]["ok"] is True and rep["oracle"]["ly_do"] == [], f"oracle đỏ: {rep['oracle']}")
+    w1c, w2c = rep["workloads"]["W1"]["candidate"], rep["workloads"]["W2"]["candidate"]
+    w2b = rep["workloads"]["W2"]["baseline"]
+    bang(w1c["Dw"] == 0 and w2c["Dw"] == 0 and w1c["Gw"] == w2c["Gw"] < w2b["real_spawn_count"],
+         f"không đạt bất biến/giảm spawn: W1={w1c['Gw']} W2={w2c['Gw']} base={w2b['real_spawn_count']}")
+
+
+@ca
+def t304_wp1840_c_fail_closed_khong_roi_ve_duong_cu():
+    """Pha C (#1840): khi `KhoObject` (lúc khởi tạo hoặc `doc` giữa lượt) ném `Chan(12)`, `ai-dang-giu` phải
+    fail-closed rc=12 trên `stderr`, không in `NGƯỜI_GIỮ` và không rơi ngầm về đường `ls-tree`/`cat-file` cũ."""
+    from unittest import mock
+    mod = _nap_cong()
+    with San() as s:
+        kho = _fx_kho_tinh_huong(s)
+        def hong_ctor(*_a, **_kw):
+            raise mod.Chan(mod.RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: KhoObject bị chặn mô phỏng")
+        with mock.patch.object(mod, "KhoObject", side_effect=hong_ctor):
+            rc, out, err = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), "--du-bao")
+        bang(rc == mod.RC_KHONG_XAC_DINH and "KhoObject bị chặn mô phỏng" in err and "NGƯỜI_GIỮ" not in out,
+             f"ctor fail-closed sai: rc={rc} out={out!r} err={err!r}")
+        def hong_doc(self, _oid, _loai):
+            raise mod.Chan(mod.RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: KhoObject.doc lỗi giữa lượt")
+        with mock.patch.object(mod.KhoObject, "doc", hong_doc):
+            rc2, out2, err2 = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), "--du-bao")
+        bang(rc2 == mod.RC_KHONG_XAC_DINH and "KhoObject.doc lỗi giữa lượt" in err2 and "NGƯỜI_GIỮ" not in out2,
+             f"mid-run doc fail-closed sai: rc={rc2} out={out2!r} err={err2!r}")
+
+
+def _kiem_wp1840_kho_nong(mod):
+    """Clone `--depth=1` THẬT của kho có lease còn hạn. Ba chốt, mỗi chốt một tiền tố riêng để đột biến chỉ đúng chỗ."""
+    with San() as s:
+        cay, g = _kho_thu(s)
+        _a1a_commit_leases(cay, g, "lease", {"L.yaml": _a1a_lease("L")})
+        g(cay, "push", "-q", "origin", "master")
+        nong = s / "nong"
+        subprocess.run(["git", "-c", "protocol.file.allow=always", "clone", "-q", "--depth=1",
+                        f"file://{s / 'origin.git'}", str(nong)], check=True, capture_output=True)
+        dau = _g_a0(nong, "rev-parse", "HEAD")
+        chot(_g_a0(nong, "rev-parse", "--is-shallow-repository") == "true", "fixture: clone phải là kho nông thật")
+        moi = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(nong))
+        goc_cu, mod._GOI_GIT_GOC = mod._GOI_GIT_GOC, None      # đường cũ (ls-tree/cat-file) làm oracle, như t302
+        try:
+            cu = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(nong))
+        finally:
+            mod._GOI_GIT_GOC = goc_cu
+        chot(cu[0] == mod.RC_DANG_GIU and "NGƯỜI_GIỮ 1: L" in cu[1], f"fixture: đường cũ phải ra 11 + L: {cu!r}")
+        chot(moi == cu, f"nong-parity: `ai-dang-giu` trên kho nông lệch đường cũ: mới={moi!r} cũ={cu!r}")
+        rc, td = _ma_chan(mod, lambda: mod.KhoObject(nong))
+        if rc == 0:
+            td.dong()
+        chot(rc == 12 and "shallow" in td, f"nong-mac-dinh: `KhoObject` KHÔNG khai `cho_phep_nong` vẫn phải 12: {rc} {td}")
+        kho = mod.KhoObject(nong, cho_phep_nong=True)
+        try:
+            _cay, cha = kho.commit(dau)                         # bytes thô vẫn khai cha: graft không che được
+            rc, td = _ma_chan(mod, kho.doc, cha[0], "commit") if len(cha) == 1 else (0, f"cha={cha}")
+            chot(rc == 12 and "missing" in td, f"nong-thieu-object: cha ngoài biên nông phải 12 'missing': {rc} {td}")
+        finally:
+            kho.dong()
+
+
+@ca
+def t305_wp1840_c_kho_nong_ai_dang_giu_khop_duong_cu_va_mac_dinh_van_12():
+    """wp1840 (`r812_nong_la_false` đỏ trên PR #1842): `_PhienQuetKho` mở `KhoObject(cho_phep_nong=True)` nên
+    `ai-dang-giu` trên kho nông ra đúng verdict của đường cũ; `KhoObject` mặc định vẫn 12 và object thiếu vẫn 12.
+    Hai đột biến tại chỗ, mỗi cái phải đỏ ở ĐÚNG chốt của nó (tiền tố thông điệp), không nhận lỗi vô can."""
+    import importlib
+    import importlib.util
+    _kiem_wp1840_kho_nong(_nap_cong())
+    nguon = SCRIPT.read_text(encoding="utf-8")
+    muts = (("phien-bo-cho-phep-nong", "KhoObject(self.goc, cho_phep_nong=True)", "KhoObject(self.goc)", "nong-parity"),
+            ("mac-dinh-thanh-cho-phep", "            if not cho_phep_nong:\n", "            if False:\n", "nong-mac-dinh"))
+    with San() as s:
+        sys.dont_write_bytecode = True
+        for i, (ten, cu, moi, dau) in enumerate(muts):
+            chot(nguon.count(cu) == 1, f"neo mutant {ten} không duy nhất ({nguon.count(cu)})")
+            p = s / f"lease_publish_wp1840_nong_{i}.py"
+            p.write_text(nguon.replace(cu, moi), encoding="utf-8")
+            importlib.invalidate_caches()
+            spec = importlib.util.spec_from_file_location(f"lp_wp1840_nong_{i}", p)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            try:
+                _kiem_wp1840_kho_nong(mod)
+                thuc = "SỐNG"
+            except TinHieuChotCa as ex:
+                thuc = "GIẾT" if str(ex).startswith(dau) else f"GIẾT SAI CHỖ: {str(ex)[:160]}"
+            except Exception as ex:  # noqa: BLE001 — lỗi vô can không được tính là giết
+                thuc = f"TÍN DỤNG GIẢ: {type(ex).__name__}: {str(ex)[:160]}"
+            print(f"đột biến wp1840 kho nông {ten}: {thuc}")
+            chot(thuc == "GIẾT", f"mutant {ten} phải chết ở chốt `{dau}`, thực tế: {thuc}")
 
 
 def main(chon=None, nen=None, so=None) -> int:

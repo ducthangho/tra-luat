@@ -1,0 +1,16 @@
+{
+  "devices": {
+    "ASUS": {
+      "name": "<asus-computer-name>",
+      "url": "https://<tunnel-id-asus>-18765.asse.devtunnels.ms",
+      "token": "<devtunnel-connect-token-asus>",
+      "localSecret": "<optional-x-dkmt-secret-asus>"
+    },
+    "Desktop": {
+      "name": "<desktop-computer-name>",
+      "url": "https://<tunnel-id-desktop>-18765.asse.devtunnels.ms",
+      "token": "<devtunnel-connect-token-desktop>",
+      "localSecret": "<optional-x-dkmt-secret-desktop>"
+    }
+  }
+}

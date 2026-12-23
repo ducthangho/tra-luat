@@ -1,0 +1,115 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1858
+packet_id: wp1858-instr-r5
+revision: 6
+generation: 1
+lease_id: wp1858-r6-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: local
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive (mã generator ngoài _BANG_LOP); executor họ claude qua subscription trên ASUS theo chủ kho 2026-12-23T17:42:03Z và 17:58:28Z; reviewer google_antigravity họ gemini (gemini-helium-high).'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1858-r6-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+start_from_sha: c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+start_from_ghi_chu: 'g1 từ origin/master đo lúc cấp (2026-12-23T19:05:39Z); đặc tả r6 ghi 6ed46e2c, đo lại theo L5: git diff trên write set, GOTCHAS, golden, templates, test_fragments rỗng.'
+reviewed_sha_required: c0ee6eedbd9d1849a33d0104b75267175e5bb89b
+spec_ref: refs/heads/ops/wp1858-spec@a3bda03e5566ed672c2d1b5603f3cb91851cfad3
+spec_path: ops/specs/wp1858-instr-r5-r6.md
+spec_hash: 019280bb115a8a7bdf34ca9878825e65dcbc29a312d5d79d648871f34be1c637
+spec_sha256_required: 019280bb115a8a7bdf34ca9878825e65dcbc29a312d5d79d648871f34be1c637
+spec_blob: 9b467ba06b83191c1d8e52133e768fff962bb72d
+prompt_path: ops/specs/wp1858-instr-r5-r6.md
+prompt_sha256_required: 019280bb115a8a7bdf34ca9878825e65dcbc29a312d5d79d648871f34be1c637
+van_ban_nhung:
+- {duong_dan: ops/specs/wp1858/instruction-r5.2.md, sha256: a200032c8f9eb209b3891e28a239971498f9c61a6b2f3370b7c0ce405a27c690, dich: templates/instruction_r5.md}
+- {duong_dan: ops/specs/wp1858/so-tay-r2.md, sha256: 4103c23003b575d973520c38b199eab1539888450b6df2b21a8249891790f042, dich: templates/so_tay_r5.md}
+huong_dan_thi_cong:
+- {id: H-01, muc: P3, nguon: 'https://github.com/ducthangho/tra-luat/issues/1858', noi_dung: 'A10 thêm ca: chỉ --so-tay-out (không --out) ⇒ stdout chỉ có instruction, không có dòng --- SO_TAY ---.'}
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud, thread instruction của kênh chính)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1858#issuecomment-8005205114
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1858#issuecomment-8005196475
+leased_at_utc: '2026-12-23T19:05:39Z'
+heartbeat_at: '2026-12-23T19:05:39Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-24T19:05:39Z'
+lease_expires_at_utc: '2026-12-24T19:05:39Z'
+max_run_minutes: 240
+packet_attempt: 2
+depends_on: []
+write_set:
+- scripts/gen_instructions.py
+- scripts/tl_core/cli.py
+- scripts/tl_core/ops_misc.py
+- templates/instruction_r5.md
+- templates/so_tay_r5.md
+- scripts/test_fragments/wp1858_instr_r5.py
+- VERSION
+- scripts/tl.py
+- SKILL.md
+- CHANGELOG.md
+- changelog.d/wp-1858.md
+- RELEASE_MANIFEST.json
+- references/golden/parser_surface.json
+- scripts/tl_selftest.py
+- scripts/tl_test_fragments_bundled.py
+- scripts/tl_test_fragments_bundled_2.py
+write_set_hash: 3dd5d56b339c0d4e513f2717025a913298d8e821c70f1987779bc41257644528
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: '16 tệp theo đặc tả r6 (NNNN = 1858); ai-dang-giu trên mirror đủ refs/heads lúc cấp: 0 người giữ cho cả 16 tệp và references/GOTCHAS.md (closure, không sửa). nang_tran E1 17 tệp / 900 dòng thêm duyệt cùng băm đặc tả r6.'
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'https://github.com/ducthangho/tra-luat/issues/1858#issuecomment-8005196475'
+  tran_cu: 'cặp trần sensitive của ADR-0053'
+  tran_moi: '17 tệp / 900 dòng thêm'
+effective_write_set:
+- scripts/gen_instructions.py
+- scripts/tl_core/cli.py
+- scripts/tl_core/ops_misc.py
+- templates/instruction_r5.md
+- templates/so_tay_r5.md
+- scripts/test_fragments/wp1858_instr_r5.py
+- VERSION
+- scripts/tl.py
+- SKILL.md
+- CHANGELOG.md
+- changelog.d/wp-1858.md
+- RELEASE_MANIFEST.json
+- references/golden/parser_surface.json
+- scripts/tl_selftest.py
+- scripts/tl_test_fragments_bundled.py
+- scripts/tl_test_fragments_bundled_2.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'lease khác revision, không thay thế theo generation; lease r4/g1 (nhánh ops/wp1858-r4-g1-lease) đã rút hạn 2026-12-23T18:31:38Z sau khi Executor lượt 1 dừng không có ứng viên (issuecomment-8004149433).'
+pham_vi_e: 'không chạm E4, E5; đóng băng do chủ kho duyệt băm r6 (E1 nâng trần cùng lần).'
+windows: required
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Antigravity approve trên head cuối, không P0/P1/P2 mở; P3 còn mở cần dòng mien_p3 của chủ kho neo head (ADR-0060 M1)'}
+- {id: M-2, dieu_kien: 'CI xanh trên head cuối, kể cả Windows (ADR-0060 M3)'}
+- {id: M-3, dieu_kien: 'nghiệm thu A1–A14 của đặc tả r6, mỗi đột biến làm đúng ca đỏ'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- tệp lease KHÔNG vào nhánh mã; nhả lease trên nhánh ops/wp1858-r6-g1-lease ngay sau land (ADR-0070), không để tự hết hạn.
+- gỡ dòng tin cậy C:/Users/admin/tl-work/wp1858 trong C:\Users\admin\.claude.json của ASUS và xoá bản sao lưu khi dọn gói.

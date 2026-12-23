@@ -98,7 +98,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 
 VERSION = "1.6.2"
 
@@ -222,7 +222,8 @@ _CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep http
 
 
 def _ten_lenh_chuan(lenh0) -> str:
-    ten = PureWindowsPath(str(lenh0)).name.casefold()   # cắt cả `/` lẫn `\\` trên MỌI nền (#1808 t03 trên POSIX)
+    # Cắt `/`, `\\` và ổ `C:` trên MỌI nền; không dùng `PureWindowsPath`: nó coi `//bin/agy` là gốc UNC, tên rỗng (#1808 F4).
+    ten = re.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()
     for duoi in HAU_TO_SHIM:
         if ten.endswith(duoi):
             return ten[:-len(duoi)]
@@ -5138,7 +5139,7 @@ def _do_agy_thu_tu(mt):
 
 def _bam_env_agy(mt: dict[str, str]) -> str:
     return hashlib.sha256(
-        json.dumps(sorted((str(k), str(v)) for k, v in mt.items()), ensure_ascii=False).encode("utf-8")
+        json.dumps(sorted((str(k), str(v)) for k, v in mt.items()), ensure_ascii=False).encode("utf-8", "surrogatepass")
     ).hexdigest()
 
 

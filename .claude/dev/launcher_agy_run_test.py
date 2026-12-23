@@ -119,6 +119,7 @@ def t03_chan_agy_tran_va_duong_dan(nguon, td):
            # F5: lenh boc / vo shell / trinh chay goi dung truoc `agy`
            ["timeout", "600", "agy", "-p", "hi"], ["nohup", "agy", "-p", "hi"], ["nice", "-n", "5", "/opt/agy", "-p", "hi"],
            ["setsid", "--", "agy", "-p", "hi"], ["npx", "agy", "-p", "hi"], ["env", "A=1", "agy"], ["cmd", "/c", r"C:\fake\agy.cmd"],
+           ["//bin/agy", "-p", "hi"], ["C:agy.exe", "-p", "hi"], ["timeout", "9", "//bin/agy/"],   # F4: UNC gia, o dia khong gach
            ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "agy", "-p", "hi"])
     for lenh in cac:
         for ag in (None, "khong", "claude", "codex"):
@@ -255,7 +256,9 @@ DOT_BIEN = (
     ("bo_chan_agy_tran", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):', "if False:", t03_chan_agy_tran_va_duong_dan),
     ("chi_chan_agy_dau_lenh", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):',
      'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds[:1]):', t03_chan_agy_tran_va_duong_dan),
-    ("tach_ten_theo_nen", "PureWindowsPath(str(lenh0)).name.casefold()", 'str(lenh0).rsplit("/", 1)[-1].casefold()',
+    ("tach_ten_kieu_unc", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()',
+     '__import__("pathlib").PureWindowsPath(str(lenh0)).name.casefold()', t03_chan_agy_tran_va_duong_dan),
+    ("tach_ten_theo_nen", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()', 'str(lenh0).rsplit("/", 1)[-1].casefold()',
      t03_chan_agy_tran_va_duong_dan),
     ("bo_chan_script_khong_phai_route", "if nhac[0] < i or not _la_route(sc):", "if nhac[0] < i:", t04_chan_agy_route_sai_khuon),
     ("bo_chan_nhac_truoc_script", "if nhac[0] < i or not _la_route(sc):", "if not _la_route(sc):", t04_chan_agy_route_sai_khuon),

@@ -293,7 +293,7 @@ def kiem_nguon_sub(mt, cwd=None):
     return {"sach": True, "ly_do": "sach", "thu_muc_nha": ds_nha, "nguon": nguon, "cwd": str(cwd_thuc)}
 
 
-def _bam_env(env): return hashlib.sha256(json.dumps(sorted(env.items()), ensure_ascii=False).encode("utf-8")).hexdigest()
+def _bam_env(env): return hashlib.sha256(json.dumps(sorted(env.items()), ensure_ascii=False).encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _bam_tep(duong_dan):

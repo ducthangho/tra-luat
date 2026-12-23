@@ -347,6 +347,11 @@ def rlagy_khop_bo_loc(b):
         b.chot(b.m._nap_agy_route().dung_env(mt, "sub") == giu, "router")
         with patch.object(b.m, "_nap_agy_route", return_value=None):
             b.chot(b.m._env_agy_sub(mt) == giu, "khop")
+    la = {"PATH": "p", "BIEN_LA": "\udce9"}   # F13: POSIX đọc byte không phải UTF-8 thành surrogate; băm env không được ném
+    for ham, nhan in ((b.m._bam_env_agy, "bam_launcher"), (b.m._nap_agy_route()._bam_env, "bam_router")):
+        try: bam = ham(la)
+        except UnicodeEncodeError: bam = None
+        b.chot(bam is not None and bam != ham({**la, "BIEN_LA": "x"}), nhan)
 
 
 def do(b, api, song, tt, goi=(), chu="", han=15):
@@ -729,6 +734,8 @@ DOT_BIEN = [
 
 
 DOT_BIEN += [
+    ('ensure_ascii=False).encode("utf-8", "surrogatepass")\n    ).hexdigest()', 'ensure_ascii=False).encode("utf-8")\n    ).hexdigest()',
+     rlagy_khop_bo_loc, "bam_launcher"),
     ('if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
      'if (mt.get("TL_GEMINI_API_KEY") or "").strip(): return ("CO_CREDENTIAL", "TL_GEMINI_API_KEY")\n    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():',
      rlagy_api, "nhan"),
@@ -813,6 +820,7 @@ DOT_BIEN_ROUTE = [
     ('if not kq_nguon["sach"]:\n        return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",\n                "chan_nguon": True, "bien_nhan": bn}',
      'if False:\n        return {}', rlagy_b6_3a_nguon, "userprofile"),
     ('return tuple(kq)', 'return tuple(kq[:1])', rlagy_b6_3a_nguon, "hop_b"),
+    ('.encode("utf-8", "surrogatepass")).hexdigest()', '.encode("utf-8")).hexdigest()', rlagy_khop_bo_loc, "bam_router"),
 ]
 
 def chay(ca, nguon, route_src=None):

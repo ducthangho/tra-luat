@@ -115,6 +115,11 @@ def _chay(m, env, mode, timeout=10.0):
     return m._chay_thu_agy_api(e, timeout)
 
 
+def _bo_kiem_truoc(m):
+    """Hạn ngắn của ca dọn cây đo wrapper và dọn cây; `agy --version` ở bước kiểm trước (t09 đo riêng) không được ăn vào hạn ấy."""
+    m._kiem_truoc_thu_agy_api = lambda mt, agy_abs, het_han: (lambda: None, None)
+
+
 def t01_thanh_cong(nguon, td):
     m, agy, _, log, _, env = _tao_san(nguon, td)
     kq = _chay(m, env, "ok")
@@ -183,12 +188,13 @@ def t06_timeout_don_cay(nguon, td):
     for mode in ("treo_con", "thoat_giu_pipe"):
         with tempfile.TemporaryDirectory() as sub:
             m, _, _, _, pidf, env = _tao_san(nguon, sub)
-            t0 = time.monotonic(); kq = _chay(m, env, mode, timeout=1.0); dt = time.monotonic() - t0
+            _bo_kiem_truoc(m)
+            t0 = time.monotonic(); kq = _chay(m, env, mode, timeout=2.5); dt = time.monotonic() - t0
             _chot(kq["trang_thai"] == "KHONG_DO_DUOC" and kq["ma_thoat"] == (125 if kq["loi_don_cay"] else 124) and dt < 10.0, "t06", f"{mode} dt={dt:.2f} kq={kq}")
-            if pidf.is_file():
-                pid = int(pidf.read_text(encoding="utf-8").strip()); het = time.monotonic() + 2.0
-                while _con_song(pid) and time.monotonic() < het: time.sleep(0.05)
-                if not kq["loi_don_cay"]: _chot(not _con_song(pid), "t06", f"{mode}: con {pid} van song")
+            _chot(pidf.is_file(), "t06", f"{mode}: wrapper chua kip chay, phep do vo nghia: {kq}")
+            pid = int(pidf.read_text(encoding="utf-8").strip()); het = time.monotonic() + 2.0
+            while _con_song(pid) and time.monotonic() < het: time.sleep(0.05)
+            if not kq["loi_don_cay"]: _chot(not _con_song(pid), "t06", f"{mode}: con {pid} van song")
             if mode == "thoat_giu_pipe": _chot("giu pipe" in kq["thong_diep"], "t06", f"thoat_giu_pipe: {kq}")
 
 
@@ -210,9 +216,11 @@ def t07_tham_so_va_cli(nguon, td):
 
 
 def t08_don_cay_loi_khong_dat(nguon, td):
-    m, _, _, _, _, env = _tao_san(nguon, td)
+    m, _, _, _, pidf, env = _tao_san(nguon, td)
+    _bo_kiem_truoc(m)
     m._giet_cay = lambda pid, khoa, job=None: m.KetGiet(False, False, "gia loi don")
-    kq = _chay(m, env, "treo_con", timeout=0.6)
+    kq = _chay(m, env, "treo_con", timeout=2.5)
+    _chot(pidf.is_file(), "t08", f"wrapper chua kip chay, phep do vo nghia: {kq}")
     _chot(kq["trang_thai"] == "KHONG_DO_DUOC" and kq["loi_don_cay"] and kq["ma_thoat"] == 125, "t08", str(kq))
 
 

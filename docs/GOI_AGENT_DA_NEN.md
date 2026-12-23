@@ -443,47 +443,119 @@ biến môi trường của environment.
 - **Key còn sống và còn credit hay không:** `python .claude/dev/launcher.py doctor
   --kiem-song`. Mục `anthropic-api` gửi MỘT lời gọi Messages nhỏ thật (đo 24-11-2026: 26
   token). Chỉ khi trả 2xx mới được nhãn `DUNG_DUOC`. Hết credit hoặc key bị từ chối thì
-  ra `CHUA_XAC_THUC`, kèm cách chữa. `doctor` không có `--kiem-song` thì KHÔNG gọi mạng:
-  có key chỉ là `CO_CREDENTIAL`, không có key là `THIEU`. Thiếu key không bị tính là
+  ra `CHUA_XAC_THUC`, kèm cách chữa. Khi thiếu `--kiem-song`, riêng mục `anthropic-api` không gọi mạng.
+  Có key chỉ là `CO_CREDENTIAL`, không có key là `THIEU`. Thiếu key không bị tính là
   cảnh báo, vì đường này tuỳ chọn.
 
-## agy: subscription hay API key (`.claude/dev/agy_route.py`, packet #1802)
+## agy chỉ chạy đường subscription (`.claude/dev/agy_route.py`, #1808)
 
-agy (Google Antigravity CLI) có hai cách xác thực: đăng nhập Google (gói Gemini, "subscription") và khoá
-`GEMINI_API_KEY` (tính tiền theo token). `.claude/dev/agy_route.py` chạy agy theo thứ tự hai đường, giống
-`tl llm-order` của Claude nhưng là công cụ dev-side, không nằm trong gói phát hành. Đặc tả:
-`ops/specs/agy-hai-che-do-a-r8.md`.
+agy (Google Antigravity CLI) có hai cách xác thực trong lịch sử `#1802`, nhưng từ `#1808` (Đơn vị 1b)
+`.claude/dev/agy_route.py` **chỉ chạy đường `sub`** (đăng nhập Google, thuê bao); không chuyển sang API key.
+Công cụ này là dev-side, không nằm trong gói phát hành.
 
 ```
 python .claude/dev/agy_route.py order                 # xem thứ tự hiệu lực và nguồn của nó
-python .claude/dev/agy_route.py order api,sub         # đặt (lưu bền), đổi lúc nào cũng được
-python .claude/dev/agy_route.py order --reset         # về mặc định sub,api
-python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo thứ tự
-python .claude/dev/agy_route.py exec --thu-tu api -- -p "câu hỏi"   # ép một lượt đi API key
+python .claude/dev/agy_route.py order sub             # đặt (lưu bền, chỉ nhận sub)
+python .claude/dev/agy_route.py order --reset         # về mặc định sub
+python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đường sub
 ```
 
 - **Thứ tự hiệu lực:** cờ `--thu-tu` > tệp `~/.tra_luat_agy.json` (đổi chỗ bằng `TL_AGY_ORDER_FILE`) > biến
-  `TL_AGY_ORDER` > mặc định `sub,api`. Tệp hỏng thì rc 2. Tệp này RIÊNG, không dùng chung
-  `~/.tra_luat_llm.json` của `tl llm-order`: lệnh ấy ghi đè và xoá cả tệp của nó.
-- **Chỉ chuyển đường TRƯỚC khi agy chạy.** Đường `sub` bị bỏ qua khi `agy models` (không khoá) trả rc khác 0,
-  tức chưa đăng nhập hoặc `settings.json` đang ép `modelProvider: gemini`, hoặc khi `agy -p /usage` cho thấy
-  nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng (`TL_AGY_SUB_SAN`, mặc định 0). Nhóm áp dụng: nhóm chứa
-  model của `--model`; không có `--model` thì `Gemini Models`. `/usage` hỏng hoặc quá `TL_AGY_USAGE_TIMEOUT`
-  giây (mặc định 30) thì vẫn chạy `sub`, dòng trạng thái ghi `han_muc=KHONG_DO_DUOC`.
+  `TL_AGY_ORDER` > mặc định `sub`. Chỉ nhận `sub`. MỌI nguồn có mặt đều được kiểm: chỉ cần cờ, tệp hoặc biến chứa
+  `api`, rỗng hay sai định dạng thì dừng với `rc=2` (`LoiCauHinh`, nêu đúng nguồn sai), kể cả khi nguồn ưu tiên hơn ghi `sub`. Tệp này RIÊNG, không dùng chung `~/.tra_luat_llm.json` của `tl llm-order`:
+  lệnh ấy ghi đè và xoá cả tệp của nó.
+- **Không chuyển sang API key khi `sub` không dùng được.** `settings.json`/`.env` ép provider hoặc chứa khoá thì bước kiểm
+  nguồn chặn trước, trả `rc=2`. Đường `sub` bị từ chối trước khi chạy (trả `rc=3`)
+  khi `agy models` (trong env đã lọc khoá) trả rc khác 0, thường là chưa đăng nhập, hoặc khi `agy -p /usage` cho thấy nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng
+  (`TL_AGY_SUB_SAN`, mặc định 0). Nhóm áp dụng: nhóm chứa model của `--model`; không có `--model` thì `Gemini Models`.
+  `/usage` hỏng hoặc quá `TL_AGY_USAGE_TIMEOUT` giây (mặc định 30) thì không bị coi là hết hạn mức: hạn mức ghi
+  `han_muc=KHONG_DO_DUOC` và lượt đi tiếp, nhưng vẫn phải qua điều kiện gửi prompt O1/O2 ở mục kiểm nguồn bên dưới.
 - **`agy models` được gọi trước `/usage`** vì khi chưa đăng nhập, `/usage` in URL OAuth rồi treo chờ; `models`
   trả rc 1 ngay. Mỗi lượt vì thế tốn thêm thời gian của một lần `agy models` (đo trên máy Windows: khoảng 8 giây).
-- **Lượt agy đã chạy mà lỗi (kể cả hết hạn mức giữa chừng) thì DỪNG với rc 4**, không tự sang API key, và in
-  lệnh chạy lại bằng `--thu-tu api`. Cùng chính sách với `tl llm-order`.
-- **Khoá:** cả hai đường gỡ `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY` khỏi env của agy. Đường `api`
-  đặt đúng một biến `GEMINI_API_KEY` lấy từ `TL_GEMINI_API_KEY` của bạn (Windows: `setx TL_GEMINI_API_KEY "..."`
-  rồi mở terminal mới); không có biến ấy thì đi qua `tl agent-creds-exec --gemini`, khoá giải mã trong bộ nhớ
-  từ `tl_agent_creds.enc`. Đường `api` luôn truyền `--settings '{"modelProvider":"gemini"}'` cho lượt ấy.
-- **Mã thoát:** 0 agy chạy xong · 2 cú pháp hoặc cấu hình sai · 3 không đường nào dùng được trước khi chạy ·
+- **Lượt agy đã chạy mà lỗi (kể cả hết hạn mức giữa chừng) thì DỪNG với rc 4**, không chuyển đường và không
+  nhắc chạy lại bằng API key.
+- **Khoá:** `dung_env` là bộ lọc env duy nhất của đường `sub`: gỡ mọi biến có tên `GEMINI`/`GOOGLE` kèm `KEY`, `TOKEN` hoặc
+  `CREDENTIALS`, `GOOGLE_GENAI_USE_VERTEXAI`, cùng `TL_MASTER_KEY` và `TL_AGENT_CREDS_FILEID` (không phân biệt hoa thường).
+  Launcher (dự phòng khi không nạp được router) và `cai-agy` dùng cùng luật.
+- **Cài đặt cloud (`ops/cloud_agent_creds.py cai-agy`, Đơn vị 2a / B7):** giữ sàn `AGY_VER` (`1.5.16`) và
+  kiểm băm sha512 khi cài, giữ bản tự cập nhật mới hơn, chạy `--version` trong env đã lọc (từ chối đầu ra
+  mâu thuẫn), chỉ đọc `settings.json` để cảnh báo cấu hình xung đột/hỏng mà không tạo/xóa/sửa `settings.json`
+  hay `CLAUDE_ENV_FILE`, và luôn giữ `rc 0` cho hook phiên (mã thoát hook không là tín hiệu cho phép chạy).
+- **Kiểm nguồn HỢP, biên nhận và sàn phiên bản (`1c`, B6 + B1):** `exec` chạy đúng thứ tự (1) giải binary + SHA-256,
+  (2) kiểm nguồn trên **HỢP** mọi thư mục nhà ứng viên (`HOME`, `USERPROFILE`, `HOMEDRIVE`+`HOMEPATH`, quét
+  `~/.gemini/.env`, `~/.gemini/settings.json`, `~/.gemini/antigravity-cli/settings.json` và `.env`/`.gemini/settings.json`
+  từ `cwd` tới gốc kho/nhà bao quanh, kèm `.gemini/.env` của từng thư mục ấy; ngoài cả hai chỉ kiểm tại `cwd`; `.env` nhận cả
+  dạng `KHOA=…` lẫn `KHOA: …`), chặn thêm `selectedType`/`selectedAuthType`
+  (không phân biệt hoa thường, phòng khi chưa có P0) và `GOOGLE_GENAI_USE_VERTEXAI` trong `.env`, (3) `--version` đạt sàn `AGY_VER` qua
+  helper ở `ops/cloud_agent_creds.py` (chạy rời hoặc lỗi nạp ⇒ `rc=2`), (4) `models` rồi `/usage`. Bước (2) đặt ngay đầu
+  `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
+  `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
+  Trước prompt kiểm lại `binary_sha256` và `env_hash`; đường gửi prompt của `exec` chỉ mở khi có O1 hoặc biên bản P0 kèm
+  xác nhận chủ kho chấp nhận giới hạn `"cach ly theo danh muc, chua chung minh day du"` (gồm cửa sổ TOCTOU tệp cấu hình
+  giữa bước 2 và prompt, kho đăng nhập hệ điều hành, nguồn ngoài danh mục).
+- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai · 3 đường `sub` không dùng được trước khi chạy ·
   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
-- **Trên phiên cloud** (tới khi packet C sửa `cai-agy`): hook phiên ghi `modelProvider: gemini` vào
-  `settings.json`, và container không giữ đăng nhập Google, nên `agy models` trả rc 1 và mọi lượt tự đi `api`.
 - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
 - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
+
+### Đọc kết quả agy trong doctor
+So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/dev/launcher.py doctor --json --kiem-song`.
+
+| Mục | Mặc định | Khi thêm `--kiem-song` |
+|---|---|---|
+| `antigravity` | Kiểm nguồn bước (2) B6 (quét HỢP nhà ứng viên; rỗng ⇒ không đọc `~/.gemini/*` thật, gắn `nguon_home: vang`), chạy `agy models` trong env đã lọc, gắn `san_phien_ban` theo B8 | Vẫn kiểm nguồn + đăng nhập Google trong env đã lọc |
+| `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub` (chỉ nhận `sub`; cấu hình chứa `api` báo `KHONG_DO_DUOC`) | Vẫn chỉ đọc cấu hình |
+| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy --settings`, wrapper hay API Gemini |
+| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC` |
+
+Trong `doctor` (cả mặc định lẫn `--kiem-song`), đường API của `antigravity-api` bị đóng: không dùng
+`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings`, không chạy `agent-creds-exec --gemini`, không
+`runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
+`CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY` (sau bước (2) kiểm nguồn HỢP B6;
+bẩn/lỗi đọc ⇒ `KHONG_DO_DUOC`, 0 `models`, 0 `--version`), và kết quả `models` chỉ tái dùng
+sang `antigravity` khi băm env đã lọc khớp. `san_phien_ban` (`dat`/`duoi_san`/`khong_doc_duoc`/`chua_do`, B8)
+chỉ bổ sung thông tin, không đổi `trang_thai`, `chi_tiet` hay mã thoát. Khi `mt` không có biến nhà
+(`HOME`, `USERPROFILE`, `HOMEDRIVE`+`HOMEPATH`), `doctor` mặc định giữ nguyên `trang_thai`, ghi `nguon_home: vang`
+và khai giới hạn `"doctor không quét ~/.gemini khi env không có biến nhà"` (JSON `gioi_han_da_khai` và chân trang);
+riêng `doctor --kiem-song` ở `agy-han-muc` vẫn chặn fail-closed `KHONG_DO_DUOC` (0 `models`, 0 `/usage`).
+Tệp `.enc` cục bộ không chứng minh đã có cấu hình.
+Phần còn lại thấp nhất bằng hoặc dưới sàn `TL_AGY_SUB_SAN` (mặc định 0) thì hiện `CO_MAT` và
+`het han muc`. Trên sàn thì hiện `DUNG_DUOC`. Khi không đo được, doctor hiện `KHONG_DO_DUOC`,
+dù `agy_route.py exec` vẫn có thể chọn `sub`. Không suy ra hết hạn mức từ lỗi đo.
+Hai mục API và hạn mức chỉ bổ sung thông tin, không thay đổi kết luận hoặc mã thoát kể cả với
+`--doi-kha-dung`. Khi không kiểm sống, hai mục này không gọi mạng, nhưng phép đo đăng nhập vẫn có thể gọi mạng.
+
+### Lệnh thử tường minh gói Drive (`thu-agy-api`, Đơn vị 3b / B5)
+Chỉ chạy khi chủ kho yêu cầu thử cho lượt cụ thể; `doctor` / `doctor --kiem-song` / `exec` vẫn đóng hoàn toàn đường API:
+
+```bash
+python .claude/dev/launcher.py thu-agy-api --json --timeout-giay 90
+```
+
+Trước wrapper, lệnh kiểm nguồn HỢP, sàn phiên bản và băm binary bằng `agy_route.chuan_bi_kiem_khoa` trong cùng hạn, rồi kiểm lại
+băm ngay trước khi gọi; nguồn bẩn, vắng biến nhà, dưới sàn hoặc binary đổi ⇒ `KHONG_DO_DUOC`, `buoc: "kiem_nguon"`, mã `2`, 0 wrapper.
+Sau đó lệnh tạo `ma_luot` ngẫu nhiên, lọc bỏ biến khóa API cũ (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY`, ...),
+gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua hai pipe
+tiêu chuẩn với handshake JSON v1 (`remaining_ms` ≤ 90000), thu đồng thời có giới hạn kích thước và dọn toàn cây khi quá hạn
+hoặc con giữ pipe. Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
+không chứng minh khóa hợp lệ, còn số dư hay chạy được prompt. Biên nhận giả, sai lượt, 2 dòng, cắt ngắn, thừa/thiếu trường
+hoặc mâu thuẫn `rc` đều trả `KHONG_DO_DUOC`. Mã thoát quy về bảng chuẩn launcher (`0` `CO_CREDENTIAL`, `2` tham số sai hoặc kiểm nguồn không đạt,
+`12` `THIEU`, `13` `CHUA_XAC_THUC`, `15` `KHONG_DO_DUOC`/biên nhận/lỗi bước tải-giải mã-cấu hình-CLI, `124` quá hạn đã dọn cây, `125` chỉ khi lỗi dọn cây chưa xác minh);
+JSON giữ nguyên `rc_wrapper` và `rc_cli` gốc. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_api_test.py`.
+
+### Hợp đồng `launcher run` và kiểm kê caller (Đơn vị 3c)
+Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn `<python> <đường dẫn chuẩn tới .claude/dev/agy_route.py của kho> exec [--thu-tu sub] -- <đối số agy ...>` (đối chiếu đường dẫn thực — `os.path.samefile`, bắt cả symlink/hardlink — với `.claude/dev/agy_route.py` thuộc kho hiện tại; đường dẫn tương đối resolve theo gốc kho đã chốt, cùng cwd với tiến trình con; không suy provider từ tên Python trần). `run` từ chối fail-closed (mã `2`, 0 tiến trình agent con; chỉ đã chạy probe git chỉ-đọc của chốt workspace): argv có token tên `agy`/`agy.exe`/`agy.cmd` ở BẤT KỲ vị trí nào khi không đúng khuôn chuẩn, kể cả đường dẫn tuyệt đối hay nằm sau lệnh bọc (`timeout`, `nohup`, `npx`, `env`…); argv có BẤT KỲ token nào nhắc `agy_route` (tên tệp, module `-m`, chuỗi lệnh shell hay `-c`) hoặc resolve tới `agy_route.py` của kho mà không đúng khuôn chuẩn — gồm gọi trực tiếp, qua `-m`, ngoài kho, lồng trong lệnh khác, cờ Python không nhận diện (`-i`, `--`, `py -V:…`, `py -3.12-arm64`), trình thông dịch ngoài `py`/`python[N[.N]]` (`pythonw`, `python3.13t`), thiếu `exec`/`--`, sai `--thu-tu` hoặc kèm cờ ép provider; chuyển tiếp `agent-creds-exec --gemini` ở bất kỳ vị trí nào, không phụ thuộc trình thông dịch hay lệnh bọc đứng trước, kể cả mọi tiền tố viết tắt `--g`…`--gemin` mà argparse chấp nhận (dùng `thu-agy-api`; giữ nguyên nhánh `--claude` và `--gemini` nằm sau `--`); dùng `--agent` để vượt chốt hoặc đổi danh tính. Khi đúng khuôn, `run.json` ghi `agent_suy_ra: "agy"`, `provider: "google_antigravity"`, `execution_surface: "antigravity"`, `transport: "machine/local"`, `launcher_trung_gian: ".claude/dev/agy_route.py"`, `agy_route_sha256`, `agy_provider: "google"`, `agy_kenh: "sub"`, cùng `agy_model_khai_bao`/`agy_ho_model_khai_bao`/`agy_model_nguon` từ `--model` (không có `--model` thì `null`/`khong_co`, không bịa identity). `agent_suy_ra: "agy"` chỉ là giá trị ghi đè trong `run.json`, nằm ngoài `AGENT_CHO_PHEP` (`--agent agy` vẫn bị từ chối); probe vẫn theo `_quyet_dinh_agent` (`khong`). `transport_sha256` vẫn là băm trình thông dịch Python thực thi, KHÔNG phải băm `agy`; danh tính route nằm ở `agy_route_sha256`. Hợp đồng AST của `ops/bien_nhan_v2.py` không đổi.
+
+| Nơi gọi trong kho | Vai trò / trạng thái |
+|---|---|
+| `.claude/dev/agy_route.py` | Bộ định tuyến đường `sub` duy nhất (`exec`, `order`). |
+| `.claude/dev/launcher.py` | `doctor` (B2/B6/B8), `thu-agy-api` (lệnh thử B5 duy nhất gọi `agent-creds-exec --gemini`), `run` (cưỡng chế khuôn chuẩn). |
+| `.claude/hooks/session-start.sh`, `ops/cloud_agent_creds.py` | Cài/kiểm phiên bản (`--version`, env đã lọc) và chỉ đọc cảnh báo `settings.json`; giữ `rc 0`. |
+| `scripts/tl.py`, `scripts/tl_gws.py`, `.claude/hooks/pretooluse_guard.py` | Cài đặt/chặn subagent của `agent-creds-exec` (nhánh `--gemini` theo B5, nhánh `--claude` độc lập). |
+| `ops/environment/update-windows.ps1`, `update-linux.sh`, `login-windows.ps1` | `update-*` cài/cập nhật có kiểm sha256 (`agy --version` only); `login-windows.ps1` chỉ thêm PATH. |
+| `.github/` | Không có caller `agy`, `agy_route.py` hay `agent-creds-exec`. |
+
+**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
 
 ## Các chốt
 

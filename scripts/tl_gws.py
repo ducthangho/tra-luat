@@ -401,8 +401,9 @@ def _public_curl_download(file_id, dest, timeout: float = 300.0):
 def _public_curl_bytes(file_id, timeout: float = 120.0):
     """Tải file PUBLIC qua drive.usercontent → RAW bytes trong RAM (cho file NHỎ: cred .enc, config). None nếu
     trang login (CHƯA public) / lỗi. Cred .enc nay public → curl raw rồi giải mã bằng token (KHÔNG cần master key)."""
-    import urllib.request as _u
-    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    import urllib.request as _u, urllib.parse as _up
+    q = _up.urlencode({"id": file_id, "export": "download", "confirm": "t"})
+    url = f"https://drive.usercontent.google.com/download?{q}"
     try:
         with _u.urlopen(url, timeout=timeout) as r:
             data = r.read()
@@ -1505,13 +1506,203 @@ def _bootstrap_agent_creds(master: str) -> tuple[str, str]:
 # WP1038 (spec CLOUD-SETUP-P2A-EXEC r1, vòng 1 Q3 phương án C): cờ → (khoá trong tl_agent_creds.enc, biến của tiến trình con)
 _AGENT_EXEC_BIEN = (("claude", "claude_oauth_token", "CLAUDE_CODE_OAUTH_TOKEN"),
                     ("gemini", "antigravity_api_key", "GEMINI_API_KEY"))
+_GEMINI_SETTINGS_CHUAN = '{"modelProvider":"gemini"}'
+_GEMINI_HANDSHAKE_MAX, _GEMINI_HANDSHAKE_TIMEOUT = 4096, 5.0
+_GEMINI_BUDGET_MAX_MS, _GEMINI_CLEANUP_TIMEOUT = 90000, 5.0
+_GEMINI_MA_LUOT_RE = re.compile(r"[A-Za-z0-9_-]{8,128}")
+_GEMINI_ENV_GIU = frozenset({
+    "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR",
+    "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA",
+    "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "USER", "LOGNAME",
+    "LANG", "LC_ALL", "LC_CTYPE", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "PYTHONIOENCODING", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
+})
+
+
+def _ghi_bien_nhan_gemini(ma_luot, buoc, trang_thai, da_chay_cli, rc_cli, co_stdout):
+    bn = {"version": 1, "ma_luot": ma_luot, "buoc": buoc, "trang_thai": trang_thai,
+          "da_chay_cli": bool(da_chay_cli), "rc_cli": rc_cli, "co_stdout": bool(co_stdout)}
+    sys.stdout.write(json.dumps(bn, ensure_ascii=True, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def _duong_agy_hop_le(p) -> bool:
+    if not (type(p) is str and bool(p) and not any(ch in p for ch in "\x00\r\n")):
+        return False
+    duong_ok = (p.startswith("/") and ".." not in p.split("/")) if os.name == "posix" else (_phan_loai_duong_nt(p)[0] == "o_tuyet_doi")
+    ten_ok = (os.path.basename(p) == "agy") if os.name == "posix" else (ntpath.basename(p).lower() in ("agy", "agy.exe", "agy.cmd"))
+    return duong_ok and ten_ok and Path(p).is_file()
+
+
+def _doc_handshake_gemini(stream):
+    """Đọc đúng một dòng JSON v1 từ stdin (bounded + timeout + EOF). Trả (dict, None) hoặc (None, lý_do)."""
+    import threading as _th
+    try:
+        if stream is None or stream.isatty():
+            return None, "stdin khong phai pipe"
+    except (OSError, ValueError, AttributeError):
+        return None, "stdin khong hop le"
+    kq = {}
+    def _doc():
+        try:
+            buf = getattr(stream, "buffer", None)
+            kq["raw"] = (buf if buf is not None else stream).read(_GEMINI_HANDSHAKE_MAX + 1)
+        except BaseException as exc:  # noqa: BLE001
+            kq["err"] = exc
+    t = _th.Thread(target=_doc, daemon=True)
+    t.start(); t.join(_GEMINI_HANDSHAKE_TIMEOUT)
+    if t.is_alive() or "err" in kq:
+        return None, "qua han doc handshake/thieu EOF" if t.is_alive() else "loi doc handshake"
+    try:
+        raw = kq.get("raw")
+        raw = raw.encode("utf-8") if isinstance(raw, str) else raw
+        if not isinstance(raw, (bytes, bytearray)) or not raw or len(raw) > _GEMINI_HANDSHAKE_MAX:
+            return None, "handshake rong/vuot gioi han"
+        txt = raw.decode("utf-8", "strict")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None, "handshake khong phai UTF-8"
+    txt = txt[:-2] if txt.endswith("\r\n") else (txt[:-1] if txt.endswith("\n") else txt)
+    if not txt or "\n" in txt or "\r" in txt:
+        return None, "handshake phai la dung mot dong"
+    def _khong_trung(cap):
+        d = {}
+        for k, v in cap:
+            if k in d: raise ValueError("trung khoa")
+            d[k] = v
+        return d
+    try:
+        obj = json.loads(txt, object_pairs_hook=_khong_trung)
+    except ValueError:
+        return None, "handshake JSON khong hop le/trung khoa"
+    if not isinstance(obj, dict) or set(obj.keys()) != {"version", "ma_luot", "muc_dich", "remaining_ms"}:
+        return None, "handshake sai tap truong"
+    ml, rm = obj["ma_luot"], obj["remaining_ms"]
+    if (type(obj["version"]) is not int or obj["version"] != 1 or obj["muc_dich"] != "models"
+            or type(ml) is not str or not ml.isascii() or not _GEMINI_MA_LUOT_RE.fullmatch(ml)
+            or type(rm) is not int or not (1 <= rm <= _GEMINI_BUDGET_MAX_MS)):
+        return None, "handshake sai kieu/gia tri"
+    return obj, None
+
+
+def _env_con_gemini(gem_key: str) -> dict[str, str]:
+    """Lọc khoá cũ khỏi môi trường cha, tạo môi trường con tối thiểu chỉ mang GEMINI_API_KEY mới."""
+    env = {k: v for k, v in os.environ.items() if k.upper() in _GEMINI_ENV_GIU}
+    env["GEMINI_API_KEY"] = gem_key
+    return env
+
+
+def _hut_luong_con(stream, co_du_lieu=None) -> None:
+    try:
+        while (buf := stream.read(4096)):
+            if co_du_lieu is not None and not co_du_lieu[0] and buf.strip():
+                co_du_lieu[0] = True
+    except (OSError, ValueError): pass
+    finally:
+        try: stream.close()
+        except (OSError, ValueError): pass
+
+
+def _giet_cay_con(proc, sp_mod) -> bool:
+    import signal as _sig, shutil as _sh
+    try:
+        if proc.poll() is not None: return True
+        if os.name == "nt":
+            sp_mod.run([_sh.which("taskkill") or "taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                       stdin=sp_mod.DEVNULL, stdout=sp_mod.DEVNULL, stderr=sp_mod.DEVNULL, timeout=_GEMINI_CLEANUP_TIMEOUT)
+        else: os.killpg(proc.pid, _sig.SIGKILL)
+    except (OSError, ProcessLookupError, PermissionError, sp_mod.SubprocessError): pass
+    try:
+        if proc.poll() is None: proc.kill()
+        proc.wait(timeout=_GEMINI_CLEANUP_TIMEOUT)
+    except (OSError, sp_mod.SubprocessError): pass
+    return proc.poll() is not None
+
+
+def _exec_gemini_b5(a, tag: str) -> int:
+    """Nhánh --gemini theo B2/B5: argv cố định, handshake stdin v1, ngân sách đơn điệu, biên nhận JSON v1."""
+    import subprocess as _sp, threading as _th, time as _t
+    t0, lenh = _t.monotonic(), list(getattr(a, "lenh", None) or [])
+
+    def _ket(rc, ma_luot, buoc, trang_thai, ly_do=None, da_chay=False, rc_cli=None, co_out=False):
+        if ly_do:
+            print(f"[{tag}] {ly_do}", file=sys.stderr, flush=True)
+        _ghi_bien_nhan_gemini(ma_luot, buoc, trang_thai, da_chay, rc_cli, co_out)
+        return rc
+
+    if (getattr(a, "claude", False) or lenh[:1] != ["--"] or len(lenh) != 5
+            or not _duong_agy_hop_le(lenh[1]) or lenh[2] != "--settings"
+            or lenh[3] != _GEMINI_SETTINGS_CHUAN or lenh[4] != "models"):
+        return _ket(2, None, "cu_phap", "KHONG_DO_DUOC", "✗ cú pháp/đối số --gemini không hợp lệ.")
+    hs, loi_hs = _doc_handshake_gemini(sys.stdin)
+    if loi_hs or hs is None:
+        return _ket(2, None, "handshake", "KHONG_DO_DUOC", f"✗ từ chối handshake ({loi_hs}).")
+    ma_luot, han = hs["ma_luot"], t0 + hs["remaining_ms"] / 1000.0
+    try:
+        from tl_core import agent_creds_id as _aci
+    except ImportError:
+        return _ket(2, ma_luot, "cau_hinh", "KHONG_DO_DUOC", "✗ thiếu helper B2 agent_creds_id.")
+    if not _aci.co_master(os.environ):
+        return _ket(4, ma_luot, "cau_hinh", "CHUA_XAC_THUC", "✗ thiếu TL_MASTER_KEY — không dò ID/không chạy CLI.")
+    try:
+        fid = _aci.chon_fileid(os.environ, globals().get("AGENT_CREDS_FILEID"))
+        _aci.dung_url_tai(fid)
+    except _aci.LoiCauHinhId as exc:
+        return _ket(2, ma_luot, "cau_hinh", "KHONG_DO_DUOC", f"✗ cấu hình fileId lỗi ({exc.loai}).")
+    if (cl := han - _t.monotonic()) <= 0:
+        return _ket(124, ma_luot, "timeout", "KHONG_DO_DUOC", "✗ hết hạn trước bước tải.")
+    blob = _public_curl_bytes(fid, timeout=min(120.0, cl))
+    if han - _t.monotonic() <= 0:
+        return _ket(124, ma_luot, "timeout", "KHONG_DO_DUOC", "✗ hết hạn khi tải gói.")
+    if blob is None:
+        return _ket(4, ma_luot, "tai", "KHONG_DO_DUOC", "✗ tải công khai gói thất bại.")
+    if han - _t.monotonic() <= 0:
+        return _ket(124, ma_luot, "timeout", "KHONG_DO_DUOC", "✗ hết hạn trước giải mã.")
+    try:
+        p = json.loads(_G("_imp")("gws_cred_store").decrypt(blob, _master_key()).decode("utf-8"))
+        if not isinstance(p, dict) or type(p.get("schema")) is not int or p["schema"] != 1:
+            raise ValueError("schema")
+    except Exception as e:  # noqa: BLE001
+        return _ket(4, ma_luot, "giai_ma", "KHONG_DO_DUOC", f"✗ giải mã/định dạng lỗi ({_safe_exc(e)}).")
+    gem_key = p.get("antigravity_api_key")
+    if not isinstance(gem_key, str) or not gem_key.strip():
+        return _ket(4, ma_luot, "thieu_khoa", "CHUA_XAC_THUC", "✗ gói thiếu/rỗng khoá antigravity_api_key.")
+    if (cl := han - _t.monotonic()) <= 0:
+        return _ket(124, ma_luot, "timeout", "KHONG_DO_DUOC", "✗ hết hạn trước khi chạy CLI.")
+    argv_con = lenh[1:]
+    kw = {"env": _env_con_gemini(gem_key), "stdin": _sp.DEVNULL, "stdout": _sp.PIPE, "stderr": _sp.PIPE, "shell": False}
+    kw["creationflags" if os.name == "nt" else "start_new_session"] = _sp.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else True
+    try:
+        proc = _sp.Popen(argv_con, **kw)
+    except FileNotFoundError:
+        return _ket(127, ma_luot, "khoi_chay", "THIEU", "✗ không tìm thấy binary agy.")
+    except OSError as e:
+        return _ket(126, ma_luot, "khoi_chay", "KHONG_DO_DUOC", f"✗ không chạy được binary agy ({_safe_exc(e)}).")
+    co_out = [False]
+    t_out = _th.Thread(target=_hut_luong_con, args=(proc.stdout, co_out), daemon=True)
+    t_err = _th.Thread(target=_hut_luong_con, args=(proc.stderr, None), daemon=True)
+    t_out.start(); t_err.start()
+    try:
+        if (cl := han - _t.monotonic()) <= 0:
+            raise _sp.TimeoutExpired(argv_con, 0)
+        rc_cli = proc.wait(timeout=cl)
+    except _sp.TimeoutExpired:
+        sach = _giet_cay_con(proc, _sp)
+        t_out.join(timeout=1.0); t_err.join(timeout=1.0)
+        return _ket(124, ma_luot, "timeout", "KHONG_DO_DUOC",
+                    "✗ CLI quá hạn (đã dừng cây)." if sach else "✗ CLI quá hạn (chưa xác minh dừng sạch).", da_chay=True)
+    t_out.join(timeout=1.0); t_err.join(timeout=1.0)
+    tt = "CO_CREDENTIAL" if rc_cli == 0 and co_out[0] else "KHONG_DO_DUOC"
+    msg = "✓ đã liệt kê model qua gói Drive." if tt == "CO_CREDENTIAL" else f"✗ CLI rc={rc_cli}, stdout={'co' if co_out[0] else 'rong'}."
+    return _ket(rc_cli, ma_luot, "cli", tt, msg, da_chay=True, rc_cli=rc_cli, co_out=co_out[0])
 
 
 def cmd_agent_creds_exec(a) -> int:
     """WP1038: `tl agent-creds-exec [--claude] [--gemini] -- <lệnh> …` — giải mã tl_agent_creds.enc TRONG BỘ NHỚ, đặt
     biến CHỈ cho tiến trình con (không export cho phiên, không ghi tệp, không bộ đệm — tải mỗi lần, vòng 3 Q16).
-    Fail-close: mọi lỗi tải/giải mã/thiếu khoá ⇒ rc 4, KHÔNG chạy con. Trả nguyên rc của con; không in giá trị."""
+    Nhánh --gemini tách riêng theo B2/B5 (không ghép --claude, handshake stdin v1, biên nhận JSON v1)."""
     tag = "agent-creds-exec"
+    if getattr(a, "gemini", False):
+        return _exec_gemini_b5(a, tag)
     can = [(khoa, bien) for co, khoa, bien in _AGENT_EXEC_BIEN if getattr(a, co, False)]
     lenh = list(getattr(a, "lenh", None) or [])
     if not can or lenh[:1] != ["--"] or len(lenh) < 2:

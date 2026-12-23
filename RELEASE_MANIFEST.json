@@ -5,10 +5,10 @@
   "skill_version": "1.36.71",
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
-  "file_count": 187,
-  "total_bytes": 9611509,
-  "package_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
-  "content_hash": "11351991b00f9e109eeedfccebbf9916e8d75a8e44c5170dbfbbf5537c4e0f74",
+  "file_count": 188,
+  "total_bytes": 9642067,
+  "package_hash": "7890fd818a790b0bb5e9813a4315c2eb2ed8fdabb047bdd7cab43662c6bedb03",
+  "content_hash": "7890fd818a790b0bb5e9813a4315c2eb2ed8fdabb047bdd7cab43662c6bedb03",
   "required_missing": [],
   "files": [
     {
@@ -183,8 +183,8 @@
     },
     {
       "path": "references/RUNBOOK.md",
-      "size": 88992,
-      "sha256": "599ea708dfa5475bda69743f62b7048ef4c6d652095f27b9d4101ed92f100e51"
+      "size": 89181,
+      "sha256": "5467e5ca9f983c13e39ef3d5dc8d6e01b215a73ef76791f70855751eb526723f"
     },
     {
       "path": "references/SKILL_KERNEL_MAPPING.md",
@@ -354,7 +354,7 @@
     {
       "path": "references/golden/workflow_audit.json",
       "size": 31010,
-      "sha256": "e79b27a64b1a98f7d103dbc1416b7f8287efcbf7a194025ab1311004028dd001"
+      "sha256": "5feccf12c1dd93f8e4526d5ed101b1ad68f9e289fa7e52d1d58a8a6182862d50"
     },
     {
       "path": "references/linhvuc_phapdien.json",
@@ -722,6 +722,11 @@
       "sha256": "ef986745f5279f866cd389819a687cfad012c5989f5b40329b6006d492ac4e5b"
     },
     {
+      "path": "scripts/tl_core/agent_creds_id.py",
+      "size": 3544,
+      "sha256": "b2408f86090cd1083b62bbc4d7a446e5013ce73c7f898d2f3f7ef4f8ca26ab08"
+    },
+    {
       "path": "scripts/tl_core/chunking.py",
       "size": 30849,
       "sha256": "9423abbfc862eff97d5670c6f4920755cefd3f9055f1a707b38446e36374774e"
@@ -883,18 +888,18 @@
     },
     {
       "path": "scripts/tl_gws.py",
-      "size": 170095,
-      "sha256": "be4054ad5cccc2bcdefe13a84f279e9d743caaec528a993b27e34d2ebce7a7b4"
+      "size": 180244,
+      "sha256": "885ed2402431508689d827ed5d81af814d9fd40d332dfa5fec823e32f9940ba7"
     },
     {
       "path": "scripts/tl_selftest.py",
-      "size": 2303158,
-      "sha256": "b0e79cf76226c106b9428ee00f8ded6e7385042113128293bb9d6a95bb067cc6"
+      "size": 2303962,
+      "sha256": "c7a31570d317d6bea4aac191bc236ae0976dbc96a67fd1e4c68642789571a974"
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",
-      "size": 170024,
-      "sha256": "01bf1d2635a7ae8193878f54cd9f8127fb0ea6530ffe74626d1dd4c841c3f8cb"
+      "size": 185896,
+      "sha256": "d5ffb7a08ba1a8fe5cb7b22aab995349d961b35c7d958304767a244b8a98894b"
     },
     {
       "path": "scripts/tl_test_fragments_bundled_2.py",

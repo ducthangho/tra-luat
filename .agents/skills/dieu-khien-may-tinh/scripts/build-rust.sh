@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Build native Linux / Ubuntu (x86_64-unknown-linux-gnu) binaries for dieu-khien-may-tinh 4.1
+# Compatible with Antigravity Remote Agent (Ubuntu), Codex Cloud, Claude Code, and WSL Ubuntu.
+# Zero C/system header dependencies (uses dynamic dlopen of preinstalled libssl.so.3 / libssl.so.1.1).
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+RUST_DIR="${SKILL_DIR}/rust"
+OUT_BIN_DIR="${HOME}/.dkmt/bin"
+
+INSTALL_RUST=0
+START_DAEMON=1
+for arg in "$@"; do
+  case "$arg" in
+    --install-rust) INSTALL_RUST=1 ;;
+    --no-daemon) START_DAEMON=0 ;;
+  esac
+done
+
+export PATH="${HOME}/.cargo/bin:${OUT_BIN_DIR}:${PATH}"
+
+if ! command -v cargo >/dev/null 2>&1; then
+  if [[ "$INSTALL_RUST" -eq 1 ]]; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+    export PATH="${HOME}/.cargo/bin:${PATH}"
+  else
+    echo "cargo not found. Pass --install-rust to install minimal Rust toolchain, or use: python3 ${SCRIPT_DIR}/dc-router.py" >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "${OUT_BIN_DIR}"
+CARGO_TARGET_DIR="${TMPDIR:-/tmp}/dkmt-rust-target"
+export CARGO_TARGET_DIR
+
+cargo build --release --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
+cargo build --release --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
+
+# Stop existing daemon before replacing binary
+if [[ -x "${OUT_BIN_DIR}/dkmt-router" ]]; then
+  "${OUT_BIN_DIR}/dkmt-router" daemon stop >/dev/null 2>&1 || true
+fi
+if [[ -x "${SCRIPT_DIR}/dkmt-router" ]]; then
+  "${SCRIPT_DIR}/dkmt-router" daemon stop >/dev/null 2>&1 || true
+fi
+
+cp -f "${CARGO_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router"
+cp -f "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd"
+chmod 755 "${OUT_BIN_DIR}/dkmt-router" "${OUT_BIN_DIR}/dkmt-hostd"
+
+# Also place in scripts/ if skill directory is writable
+if [[ -w "${SCRIPT_DIR}" ]]; then
+  cp -f "${CARGO_TARGET_DIR}/release/dkmt-router" "${SCRIPT_DIR}/dkmt-router" || true
+  cp -f "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${SCRIPT_DIR}/dkmt-hostd" || true
+  chmod 755 "${SCRIPT_DIR}/dkmt-router" "${SCRIPT_DIR}/dkmt-hostd" 2>/dev/null || true
+fi
+
+if [[ "$START_DAEMON" -eq 1 ]]; then
+  "${OUT_BIN_DIR}/dkmt-router" daemon start >/dev/null 2>&1 || true
+fi
+
+echo "{\"ok\":true,\"platform\":\"$(uname -s)-$(uname -m)\",\"router\":\"${OUT_BIN_DIR}/dkmt-router\",\"hostd\":\"${OUT_BIN_DIR}/dkmt-hostd\"}"

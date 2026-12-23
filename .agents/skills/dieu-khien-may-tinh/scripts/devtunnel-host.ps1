@@ -22,6 +22,7 @@ if (-not $CustomStatePathProvided) {
 $ScriptFullPath = $MyInvocation.MyCommand.Path
 $ScriptDir = Split-Path -Parent $ScriptFullPath
 $McpServerPath = Join-Path $ScriptDir 'mcp-devtunnel-server.mjs'
+$HostdExePath = Join-Path $ScriptDir 'dkmt-hostd.exe'
 $ConfigDir = Split-Path -Parent $StatePath
 $McpLogOut = Join-Path $ConfigDir 'dkmt-mcp-server.log'
 $McpLogErr = Join-Path $ConfigDir 'dkmt-mcp-server.err.log'
@@ -568,6 +569,30 @@ function Invoke-StatusOutput {
 
 function Invoke-HostAction {
     param([string]$RunAction)
+
+    if ((Test-Path -LiteralPath $HostdExePath) -and ($env:DKMT_FORCE_PS_HOST -ne '1') -and ($RunAction -in @('start', 'status', 'stop', 'refresh-token', 'export-client-entry'))) {
+        $devExeCheck = Find-DevTunnelExe
+        Assert-MicrosoftDevTunnelSignature -ExePath $devExeCheck
+        $hArgs = @($RunAction, '--port', "$Port", '--state-path', $StatePath)
+        if (-not [string]::IsNullOrWhiteSpace($Alias)) {
+            $hArgs += @('--alias', $Alias)
+        }
+        if (-not [string]::IsNullOrWhiteSpace($TunnelId) -and $RunAction -eq 'start') {
+            $hArgs += @('--tunnel-id', $TunnelId)
+        }
+        if ($IncludeSecret -and $RunAction -eq 'export-client-entry') {
+            $hArgs += '--include-secret'
+        }
+        if ($ForceRefresh -and $RunAction -eq 'refresh-token') {
+            $hArgs += '--force-refresh'
+        }
+        $hRes = Invoke-NativeCommand -FilePath $HostdExePath -Arguments $hArgs
+        if ($hRes.ExitCode -ne 0) {
+            throw "dkmt-hostd.exe $RunAction failed (exit $($hRes.ExitCode)): $($hRes.Stderr.Trim())"
+        }
+        Write-Output ($hRes.Stdout.Trim())
+        return
+    }
 
     switch ($RunAction) {
         'status' {

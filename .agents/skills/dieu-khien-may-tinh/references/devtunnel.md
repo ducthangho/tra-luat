@@ -2,7 +2,7 @@
 
 Skill `dieu-khien-may-tinh` 4.1 giữ nguyên tập công cụ và tham số của **Remote Desktop Commander MCP**, đồng thời bổ sung kênh **Microsoft devtunnel** làm ưu tiên 1:
 
-- Phía máy chủ (`scripts/mcp-devtunnel-server.mjs`) chỉ lắng nghe trên `127.0.0.1:<port>` (mặc định `18765`) và làm cầu nối **MCP Streamable HTTP ↔ MCP Stdio** tới gói chính thức `@wonderwhy-er/desktop-commander/dist/index.js` đã cài sẵn trên máy. Nhờ đó toàn bộ công cụ, phiên `PID`, phiên tìm kiếm và rào chắn bảo mật (`allowedDirectories`, `blockedCommands`, `defaultShell`) được giữ nguyên.
+- Phía máy chủ (`scripts/dkmt-hostd.exe` bằng Rust, hoặc bản dự phòng Node `scripts/mcp-devtunnel-server.mjs`) chỉ lắng nghe trên `127.0.0.1:<port>` (mặc định `18765`), làm cầu nối **MCP Streamable HTTP ↔ MCP Stdio** tới gói chính thức `@wonderwhy-er/desktop-commander/dist/index.js` đã cài sẵn trên máy, đồng thời tự giám sát tiến trình `devtunnel.exe` và tự động xoay `connectToken` 24h trong bộ nhớ (~8–10 MB RAM). Nhờ đó toàn bộ 25 công cụ, phiên `PID`, phiên tìm kiếm và rào chắn bảo mật (`allowedDirectories`, `blockedCommands`, `defaultShell`) được giữ nguyên 100%.
 - Không bật truy cập anonymous cho tunnel; luôn dùng `connect token` qua header `X-Tunnel-Authorization: tunnel <connect-token>`, `X-Tunnel-Skip-AntiPhishing-Page: true`, và tuỳ chọn `X-DKMT-Secret` để xác thực nội bộ.
 - Nếu `devtunnel` chưa cấu hình, tắt, bị từ chối ở tầng xác thực, hoặc cầu nối trả `executed: false` (cùng các công cụ chỉ đọc khi mất phản hồi), `scripts/dc-router.py` tự động fallback sang `Remote Desktop Commander` (gọi trực tiếp `fallbackMcpUrl` nếu có, hoặc trả mã thoát `20` kèm `fallback_required: true` để agent gọi MCP `remote-desktop-commander_dc` / `remote-desktop-commander`). Nếu lệnh có tác dụng phụ đã gửi đi mà mất phản hồi, bộ định tuyến trả mã thoát `4` (`outcome_unknown`) để tránh chạy lặp mù quáng.
 
@@ -46,10 +46,28 @@ Copy-Item ".\references\devtunnels.example.json" "$HOME\.dkmt\dkmt-devtunnels.js
 
 Với **Antigravity Remote Agent** (hoặc môi trường đám mây không lưu tệp cục bộ), lưu toàn bộ nội dung JSON của `dkmt-devtunnels.json` vào **Network Secrets** dưới biến `DKMT_TUNNELS_JSON` và JSON định danh thiết bị vào `DKMT_DEVICES_JSON` (cần `deviceId` nếu muốn fallback sang `Remote Desktop Commander`). Hoặc có thể đặt các bộ biến riêng `DKMT_ASUS_URL`, `DKMT_ASUS_TOKEN`, `DKMT_ASUS_SECRET`, `DKMT_ASUS_NAME`, `DKMT_DESKTOP_URL`, `DKMT_DESKTOP_TOKEN`, `DKMT_DESKTOP_SECRET`, `DKMT_DESKTOP_NAME` (`DKMT_<ALIAS>_NAME` dùng để xác minh tên máy khi chỉ chạy thuần `devtunnel` không có `devices.json`/`DKMT_DEVICES_JSON`; lưu ý không thể fallback sang `fallbackMcpUrl` nếu thiếu `deviceId`).
 
-## 3. Sử dụng bộ định tuyến `scripts/dc-router.py`
+## 3. Sử dụng bộ định tuyến (`dkmt-router` Rust trên Windows & Linux/Ubuntu, hoặc `dc-router.py` Python)
+
+Mã nguồn Rust chuẩn đa nền tảng (**Windows SChannel** + **Linux/Ubuntu OpenSSL `libssl.so.3` dynamic `dlopen`** — không cần cài `libssl-dev`, `pkg-config` hay `cmake`) nằm sẵn trong `rust/dkmt-router` và `rust/dkmt-hostd`:
+
+```bash
+# Trên Linux / Ubuntu (Antigravity Remote Agent, Codex Cloud, WSL Ubuntu):
+# Biên dịch một lần ra ~/.dkmt/bin/dkmt-router + khởi chạy Keep-Alive Multiplexer Daemon:
+bash ./scripts/build-rust.sh            # thêm --install-rust nếu container chưa có cargo
+~/.dkmt/bin/dkmt-router list_devices
+~/.dkmt/bin/dkmt-router call get_config --device Desktop --json
+```
 
 ```powershell
-# Dò trạng thái devtunnel (không in UUID hay token)
+# Trên Windows (biên dịch lại từ mã nguồn khi cần bằng .\scripts\build-rust.ps1):
+.\scripts\dkmt-router.exe list_devices
+.\scripts\dkmt-router.exe call get_config --device ASUS --json
+.\scripts\dkmt-router.exe daemon status
+
+# Quản lý Host Supervisor bằng Rust trên máy đích (dkmt-hostd.exe, hoặc qua devtunnel-host.ps1 tự gọi):
+.\scripts\dkmt-hostd.exe status --port 18765
+
+# Hoặc gọi ngay qua Python stdlib không cần biên dịch trên mọi HĐH:
 python .\scripts\dc-router.py list_devices
 
 # Gọi cùng giao diện Desktop Commander (ưu tiên devtunnel, tự fallback mã 20 khi an toàn)

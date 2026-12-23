@@ -522,6 +522,22 @@ dù `agy_route.py exec` vẫn có thể chọn `sub`. Không suy ra hết hạn 
 Hai mục API và hạn mức chỉ bổ sung thông tin, không thay đổi kết luận hoặc mã thoát kể cả với
 `--doi-kha-dung`. Khi không kiểm sống, hai mục này không gọi mạng, nhưng phép đo đăng nhập vẫn có thể gọi mạng.
 
+### Lệnh thử tường minh gói Drive (`thu-agy-api`, Đơn vị 3b / B5)
+Chỉ chạy khi chủ kho yêu cầu thử cho lượt cụ thể; `doctor` / `doctor --kiem-song` / `exec` vẫn đóng hoàn toàn đường API:
+
+```bash
+python .claude/dev/launcher.py thu-agy-api --json --timeout-giay 90
+```
+
+Lệnh tạo `ma_luot` ngẫu nhiên, lọc bỏ biến khóa API cũ (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY`, ...),
+gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua hai pipe
+tiêu chuẩn với handshake JSON v1 (`remaining_ms` ≤ 90000), thu đồng thời có giới hạn kích thước và dọn toàn cây khi quá hạn
+hoặc con giữ pipe. Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
+không chứng minh khóa hợp lệ, còn số dư hay chạy được prompt. Biên nhận giả, sai lượt, 2 dòng, cắt ngắn, thừa/thiếu trường
+hoặc mâu thuẫn `rc` đều trả `KHONG_DO_DUOC`. Mã thoát quy về bảng chuẩn launcher (`0` `CO_CREDENTIAL`, `2` tham số sai,
+`12` `THIEU`, `13` `CHUA_XAC_THUC`, `15` `KHONG_DO_DUOC`/biên nhận/lỗi bước tải-giải mã-cấu hình-CLI, `124` quá hạn đã dọn cây, `125` chỉ khi lỗi dọn cây chưa xác minh);
+JSON giữ nguyên `rc_wrapper` và `rc_cli` gốc. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_api_test.py`.
+
 ## Các chốt
 
 Chạy trước khi gọi agent, hoặc gói luôn lượt gọi:

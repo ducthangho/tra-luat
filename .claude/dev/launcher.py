@@ -6697,6 +6697,170 @@ def lenh_doctor(a) -> int:
     return ma_thoat
 
 
+# --------------------------------------------------- thử tường minh Gemini API (3b / B5)
+_GEMINI_SETTINGS_CHUAN = '{"modelProvider":"gemini"}'
+_GEMINI_HAN_TOI_DA_GIAY, _GEMINI_HAN_DON_GIAY = 90, 5.0
+_GEMINI_BIEN_NHAN_MAX, _GEMINI_STDERR_MAX = 4096, 8192
+_GEMINI_KHOA_CU = frozenset({'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'TL_GEMINI_API_KEY',
+                             'GOOGLE_GENAI_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY', 'GOOGLE_GENAI_USE_VERTEXAI'})
+_GEMINI_TRANG_THAI_OK = frozenset({"CO_CREDENTIAL", "CHUA_XAC_THUC", "THIEU", "KHONG_DO_DUOC"})
+_GEMINI_BIEN_NHAN_KHOA = frozenset({"version", "ma_luot", "buoc", "trang_thai", "da_chay_cli", "rc_cli", "co_stdout"})
+_GEMINI_BUOC_CO_DINH = {
+    "cu_phap": {(2, "KHONG_DO_DUOC", False)}, "handshake": {(2, "KHONG_DO_DUOC", False)},
+    "cau_hinh": {(2, "KHONG_DO_DUOC", False), (4, "CHUA_XAC_THUC", False)},
+    "tai": {(4, "KHONG_DO_DUOC", False)}, "giai_ma": {(4, "KHONG_DO_DUOC", False)},
+    "thieu_khoa": {(4, "CHUA_XAC_THUC", False)},
+    "khoi_chay": {(127, "THIEU", False), (126, "KHONG_DO_DUOC", False)},
+    "timeout": {(124, "KHONG_DO_DUOC", False), (124, "KHONG_DO_DUOC", True)},
+}
+
+
+def _env_thu_agy_api(mt: dict[str, str]) -> dict[str, str]:
+    return {k: v for k, v in mt.items() if k.upper() not in _GEMINI_KHOA_CU}
+
+
+def _duong_agy_tuyet_doi(mt: dict[str, str]) -> str | None:
+    ds_agy = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
+    if not ds_agy: return None
+    p = os.path.realpath(ds_agy[0][1])
+    if any(ch in p for ch in "\x00\r\n") or not os.path.isabs(p) or not Path(p).is_file(): return None
+    ok = (p.startswith("/") and ".." not in p.split("/") and os.path.basename(p) == "agy") if os.name == "posix" else (
+        bool(re.match(r"^[A-Za-z]:[\\/]", p)) and ".." not in re.split(r"[\\/]", p)
+        and os.path.basename(p).lower() in ("agy", "agy.exe", "agy.cmd"))
+    return p if ok else None
+
+
+def _doc_gioi_han(stream, gioi_han: int, kq: dict) -> None:
+    buf, tong = bytearray(), 0
+    try:
+        while (chunk := stream.read(4096)):
+            tong += len(chunk)
+            if len(buf) < gioi_han: buf.extend(chunk[:gioi_han - len(buf)])
+            if tong > gioi_han:
+                kq["tran"] = True; break
+    except (OSError, ValueError):
+        kq["loi"] = True
+    finally:
+        kq["data"] = bytes(buf)
+        with contextlib.suppress(OSError, ValueError): stream.close()
+
+
+def _gui_handshake(stream, payload: bytes) -> None:
+    try:
+        stream.write(payload); stream.flush()
+    except (OSError, ValueError): pass
+    finally:
+        with contextlib.suppress(OSError, ValueError): stream.close()
+
+
+def _ket_thu_agy_api(trang_thai, thong_diep, ma_thoat, *, buoc=None, da_chay_cli=False,
+                     rc_wrapper=None, rc_cli=None, co_stdout=False,
+                     bien_nhan_hop_le=False, loi_don_cay=False) -> dict:
+    return {"trang_thai": trang_thai, "thong_diep": thong_diep, "buoc": buoc,
+            "da_chay_cli": bool(da_chay_cli), "rc_wrapper": rc_wrapper, "rc_cli": rc_cli,
+            "co_stdout": bool(co_stdout), "bien_nhan_hop_le": bool(bien_nhan_hop_le),
+            "loi_don_cay": bool(loi_don_cay), "ma_thoat": ma_thoat}
+
+
+def _xac_minh_bien_nhan_gemini(raw: bytes, ma_luot: str, rc: int, *, tran=False, loi=False) -> dict:
+    def _sai(ly_do):
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"bien nhan khong hop le: {ly_do}", MA_PROBE, rc_wrapper=rc)
+    if tran or loi or not raw or len(raw) > _GEMINI_BIEN_NHAN_MAX: return _sai("rong/loi doc/vuot gioi han")
+    try: txt = raw.decode("utf-8", "strict")
+    except UnicodeDecodeError: return _sai("khong phai UTF-8")
+    txt = txt[:-2] if txt.endswith("\r\n") else (txt[:-1] if txt.endswith("\n") else txt)
+    if not txt or "\n" in txt or "\r" in txt: return _sai("phai dung 1 dong")
+    def _khong_trung(cap):
+        d = {}
+        for k, v in cap:
+            if k in d: raise ValueError("trung khoa")
+            d[k] = v
+        return d
+    try: obj = json.loads(txt, object_pairs_hook=_khong_trung)
+    except ValueError: return _sai("JSON hong hoac trung khoa")
+    if type(obj) is not dict or frozenset(obj.keys()) != _GEMINI_BIEN_NHAN_KHOA: return _sai("sai tap truong")
+    buoc, tt, da_chay, rc_cli, co_out = obj["buoc"], obj["trang_thai"], obj["da_chay_cli"], obj["rc_cli"], obj["co_stdout"]
+    if (type(obj["version"]) is not int or obj["version"] != 1
+            or type(obj["ma_luot"]) is not str or obj["ma_luot"] != ma_luot
+            or type(buoc) is not str or type(tt) is not str or tt not in _GEMINI_TRANG_THAI_OK
+            or type(da_chay) is not bool or (rc_cli is not None and type(rc_cli) is not int)
+            or type(co_out) is not bool):
+        return _sai("sai phien ban/ma luot/kieu truong")
+    if buoc == "cli":
+        if not da_chay or type(rc_cli) is not int or rc_cli != rc: return _sai("mau thuan trang thai cli/rc")
+        if rc_cli == 0 and co_out:
+            if tt != "CO_CREDENTIAL": return _sai("trang thai thanh cong khong hop le")
+            return _ket_thu_agy_api("CO_CREDENTIAL", "da liet ke model qua goi Drive", MA_OK,
+                                    buoc=buoc, da_chay_cli=True, rc_wrapper=rc, rc_cli=0, co_stdout=True, bien_nhan_hop_le=True)
+        if tt != "KHONG_DO_DUOC": return _sai("mau thuan trang thai loi cli")
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"CLI tra rc={rc_cli}, stdout={'co' if co_out else 'rong'}",
+                                MA_PROBE, buoc=buoc, da_chay_cli=True,
+                                rc_wrapper=rc, rc_cli=rc_cli, co_stdout=co_out, bien_nhan_hop_le=True)
+    if buoc not in _GEMINI_BUOC_CO_DINH or rc_cli is not None or co_out: return _sai("buoc hoac truong khong hop le")
+    if (rc, tt, da_chay) not in _GEMINI_BUOC_CO_DINH[buoc]: return _sai("mau thuan buoc/rc/da_chay_cli")
+    ma = (MA_QUA_HAN if buoc == "timeout" else MA_THIEU_CONG_CU if tt == "THIEU" else MA_CHUA_XAC_THUC if tt == "CHUA_XAC_THUC"
+          else MA_PROBE)
+    return _ket_thu_agy_api(tt, f"wrapper dung o buoc {buoc} (rc={rc})", ma,
+                            buoc=buoc, da_chay_cli=da_chay, rc_wrapper=rc, bien_nhan_hop_le=True)
+
+
+def _chay_thu_agy_api(mt: dict[str, str], timeout_giay: float = float(_GEMINI_HAN_TOI_DA_GIAY)) -> dict:
+    if not (0 < timeout_giay <= _GEMINI_HAN_TOI_DA_GIAY):
+        return _ket_thu_agy_api("KHONG_DO_DUOC", "timeout khong hop le (can 0 < s <= 90)", MA_THAM_SO)
+    het_han, ma_luot, env_con = time.monotonic() + timeout_giay, secrets.token_urlsafe(18), _env_thu_agy_api(mt)
+    tl_py = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
+    if not tl_py.is_file(): return _ket_thu_agy_api("THIEU", "thieu scripts/tl.py", MA_THIEU_CONG_CU)
+    agy_abs = _duong_agy_tuyet_doi(env_con)
+    if agy_abs is None: return _ket_thu_agy_api("THIEU", "khong tim thay binary agy tuyet doi hop le", MA_THIEU_CONG_CU)
+    remaining_ms = min(_GEMINI_HAN_TOI_DA_GIAY * 1000, int((het_han - time.monotonic()) * 1000))
+    if remaining_ms < 1: return _ket_thu_agy_api("KHONG_DO_DUOC", "het han truoc khi goi wrapper", MA_QUA_HAN)
+    argv = [sys.executable, str(tl_py), "agent-creds-exec", "--gemini", "--",
+            agy_abs, "--settings", _GEMINI_SETTINGS_CHUAN, "models"]
+    payload = (json.dumps({"version": 1, "ma_luot": ma_luot, "muc_dich": "models",
+                           "remaining_ms": remaining_ms}, separators=(",", ":")) + "\n").encode("utf-8")
+    kw = {"env": env_con, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "shell": False}
+    kw["creationflags" if os.name == "nt" else "start_new_session"] = (
+        subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else True)
+    try: proc = subprocess.Popen(argv, **kw)
+    except OSError as e:
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"khong khoi chay duoc wrapper ({type(e).__name__})", MA_PROBE)
+    job = _job_windows(proc.pid) if os.name == "nt" else None
+    khoa, out_kq, err_kq = _khoa_danh_tinh(proc.pid), {}, {}
+    t_in = threading.Thread(target=_gui_handshake, args=(proc.stdin, payload), daemon=True)
+    t_out = threading.Thread(target=_doc_gioi_han, args=(proc.stdout, _GEMINI_BIEN_NHAN_MAX, out_kq), daemon=True)
+    t_err = threading.Thread(target=_doc_gioi_han, args=(proc.stderr, _GEMINI_STDERR_MAX, err_kq), daemon=True)
+    t_in.start(); t_out.start(); t_err.start()
+
+    def _don_cay(thong_diep):
+        kg = _giet_cay(proc.pid, khoa, job=job)
+        with contextlib.suppress(subprocess.TimeoutExpired): proc.wait(timeout=_GEMINI_HAN_DON_GIAY)
+        han_don = time.monotonic() + 1.0
+        for t in (t_in, t_out, t_err): t.join(timeout=max(0.0, han_don - time.monotonic()))
+        sach = bool(kg.tron_ven and proc.poll() is not None)
+        return _ket_thu_agy_api("KHONG_DO_DUOC", thong_diep if sach else f"{thong_diep}; chua xac minh dung sach ({kg.mo_ta})",
+                                MA_QUA_HAN if sach else MA_GIET_HUT, loi_don_cay=not sach)
+    try:
+        try: rc = proc.wait(timeout=max(0.0, het_han - time.monotonic()))
+        except subprocess.TimeoutExpired: return _don_cay("qua han cha, da dung cay tien trinh")
+        han_ong = time.monotonic() + max(0.0, min(het_han - time.monotonic(), _GEMINI_HAN_DON_GIAY))
+        for t in (t_in, t_out, t_err): t.join(timeout=max(0.0, han_ong - time.monotonic()))
+        if t_out.is_alive() or t_err.is_alive() or time.monotonic() >= het_han:
+            return _don_cay("con giu pipe hoac qua han khi thu dau ra")
+        return _xac_minh_bien_nhan_gemini(out_kq.get("data", b""), ma_luot, rc,
+                                          tran=bool(out_kq.get("tran")), loi=bool(out_kq.get("loi")))
+    finally:
+        if job is not None:
+            import ctypes
+            ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(job))
+
+
+def lenh_thu_agy_api(a) -> int:
+    kq = _chay_thu_agy_api(dict(os.environ), getattr(a, "timeout_giay", float(_GEMINI_HAN_TOI_DA_GIAY)))
+    _in_an_toan(json.dumps(kq, ensure_ascii=False, indent=2) if getattr(a, "json", False)
+                else f"{kq['trang_thai']}: {kq['thong_diep']} (rc={kq['ma_thoat']})")
+    return int(kq["ma_thoat"])
+
+
 # ----------------------------------------------------------------------- CLI
 
 def _them_chot(p):
@@ -6780,6 +6944,13 @@ def build_parser():
     k.add_argument("--run-root", required=True)
     k.add_argument("--id", required=True)
     k.set_defaults(fn=lenh_stop)
+
+    ta = sub.add_parser("thu-agy-api",
+                        help="thu tuong minh liet ke model Gemini qua goi Drive (B5, toi da 90s)")
+    ta.add_argument("--json", action="store_true")
+    ta.add_argument("--timeout-giay", type=float, default=float(_GEMINI_HAN_TOI_DA_GIAY),
+                    help="han don dieu cha tinh bang giay (0 < x <= 90)")
+    ta.set_defaults(fn=lenh_thu_agy_api)
     return ap
 
 

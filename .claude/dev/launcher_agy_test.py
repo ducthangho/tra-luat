@@ -28,7 +28,8 @@ DUOC, CO, MAT = "DUNG_DUOC", "CO_CREDENTIAL", "CO_MAT"
 KHONG, CHUA = "KHONG_DO_DUOC", "CHUA_XAC_THUC"
 SET = ['--settings', '{"modelProvider":"gemini"}', 'models']
 NHOM = "Gemini Models"
-HAI = [[["models"], [], False], [["-p", "/usage", "--output-format", "json"], [], False]]
+O1 = ["--settings", '{"modelProvider":""}']   # cờ tăng cường của router (P0), đứng đầu mọi lệnh đo đường sub
+HAI = [[[*O1, "models"], [], False], [[*O1, "-p", "/usage", "--output-format", "json"], [], False]]
 ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """\n_goc = _chay
 def _chay(lenh, env, timeout):
     return _goc([sys.executable, *lenh], env, timeout)\n"""
@@ -43,7 +44,7 @@ with open(e["LOG"], "a") as f:
 if __file__.endswith("tl.py"):
     e["GEMINI_API_KEY"] = "wrapper"
     sys.exit(subprocess.call([sys.executable, *args[3:]]))
-buoc = args[-1] if args != ["models"] else "sub"
+buoc = "sub" if args[-1] == "models" and "gemini" not in " ".join(args) else args[-1]
 if kieu == buoc or (kieu == "cong" and buoc == "json"):
     for i in range(1000):
         if os.path.exists(e["LOG"]+".thoat"): break
@@ -340,7 +341,8 @@ def rlagy_dung_env_loi(b):
 def rlagy_khop_bo_loc(b):
     """F6 review ma-4: luật dự phòng của launcher phải cho đúng tập env như `agy_route.dung_env`."""
     cam = (*KHOA, "GOOGLE_GENAI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI",
-           "GOOGLE_APPLICATION_CREDENTIALS", "GEMINI_ACCESS_TOKEN", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")
+           "GOOGLE_APPLICATION_CREDENTIALS", "GEMINI_ACCESS_TOKEN", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID",
+           "AGY_LLM_GATEWAY_URL", "AGY_LLM_GATEWAY_API_KEY", "AGY_ADC_AUTH", "CLOUD_CODE_URL")
     giu = {"PATH": "p", "GOOGLE_CLOUD_PROJECT": "du-an", "ANTHROPIC_API_KEY": "khac", "TL_AGY_BIN": "x"}
     for doi in (str.upper, str.lower):
         mt = {**giu, **dict.fromkeys(map(doi, cam), CANARY)}
@@ -722,7 +724,9 @@ DOT_BIEN = [
     ('return None\n\n\ndef _do_agy_thu_tu', 'raise\n\n\ndef _do_agy_thu_tu', rlagy_nap_loi, "nap"),
     ('    ku = ten.upper()\n', '    ku = ten\n', rlagy_nap_loi, "go"),
     ('or k.upper() in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"))}', 'or k.upper() in ("TL_MASTER_KEY",))}', rlagy_khop_bo_loc, "khop"),
-    ('return ku == "GOOGLE_GENAI_USE_VERTEXAI" or', 'return', rlagy_khop_bo_loc, "khop"),
+    ('"CLOUD_CODE_URL", "GOOGLE_GENAI_USE_VERTEXAI")', '"CLOUD_CODE_URL")', rlagy_khop_bo_loc, "khop"),
+    (' or ku.startswith("AGY_LLM_GATEWAY")', '', rlagy_khop_bo_loc, "khop"),
+    ('return ku in ("AGY_ADC_AUTH", "CLOUD_CODE_URL", ', 'return ku in (', rlagy_khop_bo_loc, "khop"),
     ('"ten": "agy-thu-tu"', '"ten": "antigravity"', rlagy_doctor, "so_muc"),
     ('return (tt, f"sub (dang nhap Google)', 'return (tt, f"gia-1807-khong-duoc-in sub (dang nhap Google)',
      rlagy_doctor, "ro"),

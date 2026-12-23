@@ -36,7 +36,12 @@ MODELS_TIMEOUT = 120
 HAN_VERSION = 15
 GOC_KHO = Path(__file__).resolve().parents[2]
 O2_GIOI_HAN_DA_KHAI = "cach ly theo danh muc, chua chung minh day du"
-P0_BIEN_BAN = O2_CHAP_NHAN = TANG_CUONG_SETTINGS = _CWD_CHAY = None
+# O1 (biên bản P0 23-12-2026, mục "Biên bản P0" ở docs/GOI_AGENT_DA_NEN.md): `modelProvider` rỗng cho riêng phiên thắng settings trên đĩa.
+P0_BIEN_BAN = "p0-2026-12-23"
+TANG_CUONG_SETTINGS = '{"modelProvider":""}'
+O2_CHAP_NHAN = _CWD_CHAY = None
+# Biến lái `agy` khỏi đăng nhập Google mà O1 KHÔNG thắng được (P0): cổng model riêng, ADC, endpoint Cloud Code.
+TIEN_TO_LAI_HUONG, BIEN_LAI_HUONG = "AGY_LLM_GATEWAY", ("AGY_ADC_AUTH", "CLOUD_CODE_URL", "GOOGLE_GENAI_USE_VERTEXAI")
 GIOI_HAN_CACH_LY = ("cua so TOCTOU doi voi tep cau hinh tren dia giua buoc (2) va luc gui prompt",)
 _CO_CAM = frozenset({"--settings", "--provider", "--model-provider", "--api-key", "--apikey", "--auth", "--auth-type"})
 _CO_GIA_TRI = frozenset({"--model", "--effort", "--mode", "--output-format", "--input-format", "--json-schema", "--print-timeout", "--project", "--agent", "--conversation", "-r", "--resume", "--add-dir"})
@@ -144,7 +149,7 @@ def xoa_thu_tu(env):
 
 
 def dung_env(goc, duong="sub"):
-    """Bộ lọc env DUY NHẤT của đường `sub`: gỡ mọi tên khoá/Vertex mà B6 cấm trong `.env`, cùng khoá gốc và biến trỏ gói."""
+    """Bộ lọc env DUY NHẤT của đường `sub`: gỡ mọi tên khoá và biến lái hướng (Vertex, cổng model, ADC) mà B6 cấm trong `.env`, cùng khoá gốc và biến trỏ gói."""
     if duong != "sub":
         raise LoiCauHinh(f"duong agy khong hop le: {duong!r} (chi nhan sub)")
     return {k: v for k, v in goc.items() if not (_la_khoa_cam(k) or k.upper() in KHOA_GOI)}   # không phân biệt hoa thường
@@ -226,7 +231,7 @@ def tap_thu_muc_nha(mt):
 
 def _la_khoa_cam(ten):
     ku = ten.upper()
-    return ku == "GOOGLE_GENAI_USE_VERTEXAI" or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
+    return ku in BIEN_LAI_HUONG or ku.startswith(TIEN_TO_LAI_HUONG) or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
 
 
 def _la_cha_hoac_bang(cha, con):

@@ -552,11 +552,16 @@ def _ten_nhanh_may_chu(goc: Path) -> set[str]:
     return ket_qua
 
 
+def _for_each_ref_cuc_bo(goc: Path, dinh_dang: str) -> str:
+    """wp1840 (CI PR #1842): NGUỒN DUY NHẤT của phạm vi quét ref cục bộ — đường cũ lẫn `_PhienQuetKho` cùng gọi."""
+    return _git(goc, "for-each-ref", f"--format={dinh_dang}", "refs/heads", "refs/remotes")
+
+
 def _cac_ref_cuc_bo(goc: Path) -> tuple[set[str], list[str]]:
     phien = _phien_cho(goc)
     if phien is not None:
         return set(phien.ten_nhanh), list(phien.refs)
-    out = _git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    out = _for_each_ref_cuc_bo(goc, "%(refname)")
     ten_nhanh, refs = set(), []
     for ref in out.splitlines():
         ref = ref.strip()
@@ -1878,7 +1883,7 @@ class KhoObject:
     """
 
     def __init__(self, goc_kho: Path, *, ngan_sach: dict | None = None, sau_cat_file=None,
-                 bay_gio=None, deadline: float | None = None):
+                 bay_gio=None, deadline: float | None = None, cho_phep_nong: bool = False):
         import tempfile
         import time
         self.ngan_sach = dict(NGAN_SACH_MAC_DINH, **(ngan_sach or {}))
@@ -1889,8 +1894,11 @@ class KhoObject:
         goc_kho = Path(goc_kho).resolve()
         # F09: preflight NGUỒN cũng đi bằng git tuyệt đối + env từ rỗng (không GIT_DIR/GIT_*/HOME của caller),
         # cùng biên cô lập với reader — giải bare/working/linked worktree bằng chính API Git qua `-C`.
+        # wp1840 (r812_nong_la_false): `cho_phep_nong` DÀNH CHO reader chỉ đọc tip commit/tree/blob, không duyệt cha;
+        # phép `rev-parse` vẫn chạy (đủ 3 spawn của ctor), object thiếu vẫn 12 ở `doc` (`missing`).
         if self._git_nguon(goc_kho, "rev-parse", "--is-shallow-repository").strip() == "true":
-            raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: kho nguồn shallow — object thiếu là hợp lệ, không đọc được đồ thị")
+            if not cho_phep_nong:
+                raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: kho nguồn shallow — object thiếu là hợp lệ, không đọc được đồ thị")
         obj = self._git_nguon(goc_kho, "rev-parse", "--git-path", "objects").strip()
         self.object_dir = str((goc_kho / obj).resolve()) if not Path(obj).is_absolute() else str(Path(obj).resolve())
         if not Path(self.object_dir).is_dir():
@@ -3479,8 +3487,7 @@ class _PhienQuetKho:
         self.goc, self.kho, self.obs, self.pha_hien_tai = goc.resolve(), None, _OBSERVER_WP1160, "ancestry"
         self.ten_nhanh, self.refs, self.refs_oid, self.alias_oid, self.upstream = set(), [], {}, {}, {}
         self.commit_to_root, self._cay_cache, self._expand_seen = {}, {}, set()
-        out = _git(self.goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(upstream)",
-                   "refs/heads", "refs/remotes")
+        out = _for_each_ref_cuc_bo(self.goc, "%(refname)%09%(objectname)%09%(upstream)")
         for dong in out.splitlines():
             cot = dong.split("\t")
             if len(cot) != 3 or not SHA40.fullmatch(cot[1]):
@@ -3521,7 +3528,7 @@ class _PhienQuetKho:
         if self.kho is not None:
             return
         if self.obs is not None: self.obs["on_ctor_start"]()
-        self.kho = KhoObject(self.goc)
+        self.kho = KhoObject(self.goc, cho_phep_nong=True)   # chỉ đọc tip/tree/blob của từng ref, không gọi `to_tien`
         if self.obs is not None: self.obs["on_ctor_end"](self.kho, len(self.refs))
         for r in self.refs:
             self._giai_commit(self.refs_oid[r])

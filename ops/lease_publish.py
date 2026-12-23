@@ -98,6 +98,18 @@ def GOI_GIT(*doi_so, cwd=None):
     return p
 
 
+_GOI_GIT_GOC = GOI_GIT
+_PHIEN_QUET_HIEN_TAI = None
+_OBSERVER_WP1160 = None
+
+
+def _phien_cho(goc: Path):
+    p = _PHIEN_QUET_HIEN_TAI
+    if p is not None and GOI_GIT is _GOI_GIT_GOC and p.khop_goc(goc):
+        return p
+    return None
+
+
 # Cùng danh sách với `.claude/dev/packet_loop.py`. Hai chỗ cưỡng chế CÙNG một luật
 # ("không tự cấp lease") ở hai tầng khác nhau: một tầng cục bộ lúc chạy máy trạng
 # thái, một tầng ở cửa đăng. Tầng nào thủng thì tầng kia còn đỡ.
@@ -541,6 +553,9 @@ def _ten_nhanh_may_chu(goc: Path) -> set[str]:
 
 
 def _cac_ref_cuc_bo(goc: Path) -> tuple[set[str], list[str]]:
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return set(phien.ten_nhanh), list(phien.refs)
     out = _git(goc, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
     ten_nhanh, refs = set(), []
     for ref in out.splitlines():
@@ -579,6 +594,9 @@ def _ref_ton_tai(goc: Path, ref: str) -> bool:
             raise Chan(RC_KHONG_XAC_DINH,
                        f"KHÔNG_XÁC_ĐỊNH: ref có hình dạng không an toàn "
                        f"(bắt đầu bằng '-'): {ref}")
+        phien = _phien_cho(goc)
+        if phien is not None and ref in phien.refs_oid:
+            return True
         hinh_dang = GOI_GIT("check-ref-format", ref, cwd=goc)
         if hinh_dang.returncode != 0:
             ly = (hinh_dang.stderr or hinh_dang.stdout or "refname không hợp lệ").strip()
@@ -600,14 +618,18 @@ def _ref_ton_tai(goc: Path, ref: str) -> bool:
 
 def _nhanh_cuc_bo_tut_sau(goc: Path, refs: list[str]) -> list[tuple[str, str, int, int, str]]:
     """Phân loại nhánh theo upstream thật; chỉ trả các quan hệ phải chặn."""
-    out = _git(goc, "for-each-ref", "--format=%(refname)%09%(upstream)", "refs/heads")
-    upstream = {}
-    for dong in out.splitlines():
-        cot = dong.split("\t")
-        if len(cot) != 2 or not cot[0].startswith("refs/heads/"):
-            raise Chan(RC_KHONG_XAC_DINH,
-                       f"KHÔNG_XÁC_ĐỊNH: upstream có dòng hỏng: {dong!r}")
-        upstream[cot[0]] = cot[1]
+    phien = _phien_cho(goc)
+    if phien is not None:
+        upstream = phien.upstream
+    else:
+        out = _git(goc, "for-each-ref", "--format=%(refname)%09%(upstream)", "refs/heads")
+        upstream = {}
+        for dong in out.splitlines():
+            cot = dong.split("\t")
+            if len(cot) != 2 or not cot[0].startswith("refs/heads/"):
+                raise Chan(RC_KHONG_XAC_DINH,
+                           f"KHÔNG_XÁC_ĐỊNH: upstream có dòng hỏng: {dong!r}")
+            upstream[cot[0]] = cot[1]
     tap_ref, tut_sau, cau_hinh = set(refs), [], _doc_cau_hinh_git(goc)
     for ref in sorted(x for x in tap_ref if x.startswith("refs/heads/")):
         ten = ref.removeprefix("refs/heads/")
@@ -629,6 +651,8 @@ def _nhanh_cuc_bo_tut_sau(goc: Path, refs: list[str]) -> list[tuple[str, str, in
             raise Chan(RC_KHONG_XAC_DINH,
                        f"KHÔNG_XÁC_ĐỊNH: {ten} khai upstream không có ref: {doi_ung}")
         if not doi_ung:
+            continue
+        if phien is not None and phien.refs_oid.get(ref) and phien.refs_oid.get(ref) == phien.refs_oid.get(doi_ung):
             continue
         out = _git(goc, "rev-list", "--left-right", "--count", f"{ref}...{doi_ung}")
         try:
@@ -745,24 +769,37 @@ def _quet_lease_toan_kho(goc: Path, *, doi_chieu_ref=True,
         import yaml
     except ImportError:
         raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: thiếu PyYAML") from None
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.dam_bao_kho()
     for ref in refs:
-        out = _git(goc, "ls-tree", "-r", ref, "--", "ops/leases")
-        for dong in out.splitlines():
-            try:
-                meta, duong = dong.split("\t", 1)
-                _, loai, blob = meta.split()
-            except ValueError:
-                raise Chan(RC_KHONG_XAC_DINH,
-                           f"KHÔNG_XÁC_ĐỊNH: ls-tree có dòng hỏng: {dong!r}") from None
+        if phien is not None:
+            muc_ds = [(loai, oid, duong) for _m, loai, oid, duong in phien.liet_ke_tree(ref, "ops/leases", de_quy=True, pha="phase_1_lease")]
+        else:
+            out = _git(goc, "ls-tree", "-r", ref, "--", "ops/leases")
+            muc_ds = []
+            for dong in out.splitlines():
+                try:
+                    meta, duong = dong.split("\t", 1)
+                    _, loai, blob = meta.split()
+                except ValueError:
+                    raise Chan(RC_KHONG_XAC_DINH,
+                               f"KHÔNG_XÁC_ĐỊNH: ls-tree có dòng hỏng: {dong!r}") from None
+                muc_ds.append((loai, blob, duong))
+        for loai, blob, duong in muc_ds:
             if loai != "blob" or not duong.endswith((".yaml", ".yml")):
                 continue
+            if phien is not None:
+                phien.tang_rows()
             khoa = (blob, duong)
             if khoa in da_doc:
                 continue
             da_doc.add(khoa)
             try:
-                noi_dung = _git(goc, "cat-file", "-p", blob)
+                noi_dung = phien.doc_blob_oid(blob, pha="phase_1_lease") if phien is not None else _git(goc, "cat-file", "-p", blob)
                 lease = yaml.safe_load(noi_dung)
+            except Chan:
+                raise
             except Exception as e:
                 raise Chan(RC_KHONG_XAC_DINH,
                            f"KHÔNG_XÁC_ĐỊNH: YAML hỏng tại {ref}:{duong}: {e}") from None
@@ -2202,6 +2239,9 @@ def _ls_tree_z(goc: Path, ref: str, thu_muc: str, de_quy: bool = True) -> list[t
     Đi qua `GOI_GIT` (cùng cửa với luật cũ, để đồ giả trạng thái của bộ test thay được); tên không phải
     UTF-8 làm lớp text của cửa ấy ném ⇒ 12, không traceback. `de_quy=False` liệt kê ĐÚNG entry `thu_muc`
     (không `-r`) — dùng để hỏi kiểu của một tổ tiên."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return phien.liet_ke_tree(ref, thu_muc, de_quy=de_quy)
     try:
         if de_quy:
             p = GOI_GIT("ls-tree", "-r", "-z", ref, "--", thu_muc, cwd=goc)
@@ -2262,6 +2302,9 @@ def _kiem_to_tien_la_tree(goc: Path, ref: str, thu_muc: str) -> None:
 
 def _doc_blob_text_12(goc: Path, ref: str, duong: str):
     """Read exact blob bytes via GOI_GIT; absence returns None, I/O and encoding errors close."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        return phien.doc_blob_duong(ref, duong)
     try:
         p = GOI_GIT("cat-file", "blob", f"{ref}:{duong}", cwd=goc)
     except (UnicodeDecodeError, OSError):
@@ -2340,10 +2383,16 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
     import yaml
     khong_ro = {lid: "KHONG_XAC_DINH" for lid in ids}
     try:
-        pinned = GOI_GIT("rev-parse", "--verify", f"{ref}^{{tree}}", cwd=goc)
-        if pinned.returncode != 0 or not SHA40.fullmatch(pinned.stdout.strip()):
-            return khong_ro
-        tree = pinned.stdout.strip()  # all subsequent reads use this immutable tree, never the moving ref
+        phien = _phien_cho(goc)
+        if phien is not None:
+            tree = phien.tree_cua_ref(ref)
+            if not tree:
+                return khong_ro
+        else:
+            pinned = GOI_GIT("rev-parse", "--verify", f"{ref}^{{tree}}", cwd=goc)
+            if pinned.returncode != 0 or not SHA40.fullmatch(pinned.stdout.strip()):
+                return khong_ro
+            tree = pinned.stdout.strip()  # all subsequent reads use this immutable tree, never the moving ref
         _kiem_to_tien_la_tree(goc, tree, "ops/leases")
         entry = [x for x in _ls_tree_z(goc, tree, "ops/leases", de_quy=False) if x[3] == "ops/leases"]
         if any(loai != "tree" for _mode, loai, _oid, _path in entry):
@@ -2421,6 +2470,9 @@ def _doc_bia_mo_mac_dinh(goc: Path, ref: str, ids: set[str]) -> dict[str, str]:
 def _du_bao_ai_dang_giu(goc: Path, refs: list[str], cac_lease: list[dict], nhanh_mac_dinh: str,
                         duong_dan: str | None = None, active_ids: set[str] | None = None) -> list[str]:
     """M2 dự báo: MAP_REF theo cặp (blob, path) và áp sổ canonical cục bộ theo lease_id — không đổi rc."""
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.dat_pha("phase_3_forecast")
     dong = [f"DU_BAO: chế độ CHƯA KÍCH HOẠT (SO_THU_HOI_KICH_HOAT={SO_THU_HOI_KICH_HOAT}); verdict sản phẩm = luật cũ"]
     ref = f"refs/remotes/origin/{nhanh_mac_dinh}"
     so_ids = set()
@@ -2434,6 +2486,9 @@ def _du_bao_ai_dang_giu(goc: Path, refs: list[str], cac_lease: list[dict], nhanh
         for mode, loai, oid, duong in _ls_tree_z(goc, r, "ops/leases"):
             if loai == "blob":
                 map_ref.setdefault((oid, duong), []).append(r)
+    phien = _phien_cho(goc)
+    if phien is not None:
+        phien.ghi_map_ref(map_ref)
     for muc in cac_lease:
         # wp678 D8 (Q3): lease sai kiểu KHÔNG được ép sang chuỗi để tra sổ thu hồi (`1_000` từng tra ra `1000`).
         lid = _lease_id_quet(muc["lease"].get("lease_id"))
@@ -2595,12 +2650,29 @@ def lenh_kiem_github(a) -> int:
 
 
 def lenh_ai_dang_giu(a) -> int:
+    global _PHIEN_QUET_HIEN_TAI
     root = Path(a.goc or ".").resolve()
     print("PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau origin/<cùng tên> sẽ bị CHẶN")
+    phien = _PhienQuetKho(root) if (GOI_GIT is _GOI_GIT_GOC and _PHIEN_QUET_HIEN_TAI is None) else None
+    if phien is not None:
+        _PHIEN_QUET_HIEN_TAI = phien
+    try:
+        return _lenh_ai_dang_giu_than(a, root, phien)
+    finally:
+        if phien is not None:
+            _PHIEN_QUET_HIEN_TAI = None
+            phien.dong()
+
+
+def _lenh_ai_dang_giu_than(a, root: Path, phien=None) -> int:
+    if phien is not None:
+        phien.dat_pha("phase_1_lease")
     cac_lease = _quet_lease_toan_kho(root, chan_nhanh_tut_sau=True)
     # A0 (spec r9 M2): chế độ CHƯA KÍCH HOẠT — sổ thu hồi phải RỖNG trên mọi ref cục bộ (12 nếu không),
     # và luật mới CHỈ in ở `--du-bao`; verdict sản phẩm bên dưới vẫn là luật cũ (bia mộ hai chiều).
     _, refs_a0 = _cac_ref_cuc_bo(root)
+    if phien is not None:
+        phien.dat_pha("phase_2_guard")
     _kiem_so_rong_khi_chua_kich_hoat(root, refs_a0)
     nguoi_giu = {}
     active_ids = set()
@@ -3397,6 +3469,236 @@ def _fx1758_doi_chieu(ghim, thu_muc_trace, luot, seam):
             ("bang_chung", (("luot", luot), ("so_alias", len(canh)), ("so_lenh", 2 + so_canh),
                             ("so_canh", so_canh))),
             ("nguon_chung_nhan", "da_chung_nhan"))
+
+
+class _PhienQuetKho:
+    """Phiên quét lạnh cho một lượt `ai-dang-giu` (Pha C / #1160): 1 `for-each-ref` + 1 `KhoObject`
+    dùng chung memo qua ancestry → phase_1_lease → phase_2_guard → phase_3_forecast; fail-closed 12."""
+
+    def __init__(self, goc: Path):
+        self.goc, self.kho, self.obs, self.pha_hien_tai = goc.resolve(), None, _OBSERVER_WP1160, "ancestry"
+        self.ten_nhanh, self.refs, self.refs_oid, self.alias_oid, self.upstream = set(), [], {}, {}, {}
+        self.commit_to_root, self._cay_cache, self._expand_seen = {}, {}, set()
+        out = _git(self.goc, "for-each-ref", "--format=%(refname)%09%(objectname)%09%(upstream)",
+                   "refs/heads", "refs/remotes")
+        for dong in out.splitlines():
+            cot = dong.split("\t")
+            if len(cot) != 3 or not SHA40.fullmatch(cot[1]):
+                raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: for-each-ref có dòng hỏng: {dong!r}")
+            r, oid, up = cot[0].strip(), cot[1], cot[2]
+            if not r:
+                continue
+            if r.endswith("/HEAD"):
+                self.alias_oid[r] = oid
+                continue
+            self.refs.append(r); self.refs_oid[r] = oid
+            if r.startswith("refs/heads/"):
+                self.ten_nhanh.add(r[len("refs/heads/"):]); self.upstream[r] = up
+            elif r.startswith("refs/remotes/origin/"):
+                self.ten_nhanh.add(r[len("refs/remotes/origin/"):])
+
+    def khop_goc(self, goc: Path) -> bool:
+        return goc.resolve() == self.goc
+
+    def dat_pha(self, ten: str) -> None:
+        self.pha_hien_tai = ten
+        if self.obs is not None:
+            self.obs["phase"] = ten
+
+    def _giai_commit(self, oid: str) -> str:
+        if oid not in self.commit_to_root:
+            pha_cu = self.pha_hien_tai
+            if self.obs is not None: self.obs["phase"] = "ancestry"
+            try:
+                rt, parents = self.kho.commit(oid)
+            finally:
+                if self.obs is not None: self.obs["phase"] = pha_cu
+            self.commit_to_root[oid] = rt
+            if self.obs is not None: self.obs["edges"] += len(parents)
+        return self.commit_to_root[oid]
+
+    def dam_bao_kho(self) -> None:
+        if self.kho is not None:
+            return
+        if self.obs is not None: self.obs["on_ctor_start"]()
+        self.kho = KhoObject(self.goc)
+        if self.obs is not None: self.obs["on_ctor_end"](self.kho, len(self.refs))
+        for r in self.refs:
+            self._giai_commit(self.refs_oid[r])
+
+    def tree_cua_ref(self, ref_hoac_tree: str) -> str | None:
+        if SHA40.fullmatch(ref_hoac_tree):
+            return ref_hoac_tree
+        oid = self.refs_oid.get(ref_hoac_tree) or self.alias_oid.get(ref_hoac_tree)
+        if not oid:
+            return None
+        self.dam_bao_kho()
+        return self._giai_commit(oid)
+
+    def _doc_cay(self, rt: str, thu_muc: str, de_quy: bool, pha: str) -> list[tuple]:
+        pha_cu = self.obs["phase"] if self.obs is not None else pha
+        if self.obs is not None: self.obs["phase"] = pha
+        try:
+            muc = self.kho.tim(rt, thu_muc)
+            if muc is None:
+                return []
+            mode, oid, loai = muc
+            if not de_quy or loai != "tree":
+                return [(mode, loai, oid, thu_muc)]
+            ket, ngan = [], [(oid, thu_muc)]
+            while ngan:
+                t_oid, prefix = ngan.pop()
+                for m, ten, o, l in self.kho.tree(t_oid):
+                    duong = f"{prefix}/{ten}"
+                    ngan.append((o, duong)) if l == "tree" else ket.append((m, l, o, duong))
+            ket.sort(key=lambda x: x[3].encode("utf-8"))
+            return ket
+        finally:
+            if self.obs is not None: self.obs["phase"] = pha_cu
+
+    def liet_ke_tree(self, ref_hoac_tree: str, thu_muc: str, *, de_quy: bool = True,
+                     pha: str | None = None) -> list[tuple]:
+        self.dam_bao_kho()
+        rt = self.tree_cua_ref(ref_hoac_tree)
+        if not rt:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: không thấy ref/tree {ref_hoac_tree}")
+        pha_dung = pha or self.pha_hien_tai
+        k = (rt, thu_muc, de_quy)
+        if de_quy and thu_muc in ("ops/leases", THU_MUC_SO) and pha_dung in ("phase_1_lease", "phase_2_guard", "phase_3_forecast"):
+            if (rt, pha_dung) not in self._expand_seen:
+                self._expand_seen.add((rt, pha_dung))
+                if self.obs is not None: self.obs["expand_pairs"].append([rt, pha_dung])
+                self._cay_cache[k] = self._doc_cay(rt, thu_muc, de_quy, pha_dung)
+                return self._cay_cache[k]
+        if k not in self._cay_cache:
+            self._cay_cache[k] = self._doc_cay(rt, thu_muc, de_quy, pha_dung)
+        return self._cay_cache[k]
+
+    def doc_blob_oid(self, blob_oid: str, *, pha: str | None = None) -> str:
+        self.dam_bao_kho()
+        pha_cu = self.obs["phase"] if self.obs is not None else self.pha_hien_tai
+        if self.obs is not None: self.obs["phase"] = pha or self.pha_hien_tai
+        try:
+            return self.kho.doc(blob_oid, "blob").decode("utf-8")
+        except UnicodeDecodeError:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: blob {blob_oid[:12]} không phải UTF-8") from None
+        finally:
+            if self.obs is not None: self.obs["phase"] = pha_cu
+
+    def doc_blob_duong(self, ref_hoac_tree: str, duong: str):
+        self.dam_bao_kho()
+        rt = self.tree_cua_ref(ref_hoac_tree)
+        if not rt:
+            return None
+        if self.obs is not None: self.obs["phase"] = self.pha_hien_tai
+        muc = self.kho.tim(rt, duong)
+        if muc is None or muc[2] != "blob":
+            return None
+        raw = self.kho.doc(muc[1], "blob")
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError:
+            raise Chan(RC_KHONG_XAC_DINH, f"KHÔNG_XÁC_ĐỊNH: {duong} tại {ref_hoac_tree} không phải UTF-8") from None
+        return raw
+
+    def tang_rows(self) -> None:
+        if self.obs is not None: self.obs["rows"] += 1
+
+    def ghi_map_ref(self, map_ref: dict) -> None:
+        if self.obs is not None:
+            self.obs["provenance_by_pair"] = {f"{oid}:{duong}": len(rlist) for (oid, duong), rlist in map_ref.items()}
+
+    def dong(self) -> None:
+        if self.kho is not None:
+            if self.obs is not None: self.obs["tong_bytes"] = self.kho.tong_bytes
+            self.kho.dong(); self.kho = None
+
+
+def _wp1160_benchmark_adapter(wl: dict, luot_idx: int) -> dict:
+    """Adapter cho benchmark Pha B (`--candidate-callable`): `_anh_ref_nguon_fixture` + production `ai-dang-giu`."""
+    global _OBSERVER_WP1160
+    import contextlib, io
+    phases = ("ancestry", "phase_1_lease", "phase_2_guard", "phase_3_forecast")
+    get_spawns = wl.get("_spawn_count") or (lambda: 0)
+    st: dict = {
+        "phase": "ancestry", "fw": 0, "ctor_s0": 0, "ctor_spawns": 0, "iw": 0,
+        "M_by_phase": {p: 0 for p in phases}, "phase_hits": {p: 0 for p in phases},
+        "raw_keys": [], "raw_key_counts": {}, "expand_pairs": [], "provenance_by_pair": {},
+        "doc_calls": 0, "failed_spawns": 0, "dwell_rereads": 0, "edges": 0, "rows": 0,
+        "tong_bytes": 0, "store_count": 0, "alternates_count": 0, "ref_count": 0,
+        "ngan_sach": dict(NGAN_SACH_MAC_DINH), "deadline": 0.0,
+    }
+
+    def on_ctor_start():
+        cur = get_spawns()
+        st["fw"] = cur
+        st["ctor_s0"] = cur
+
+    def on_ctor_end(kho: KhoObject, ref_count: int):
+        st["iw"] += 1; st["ctor_spawns"] += get_spawns() - st["ctor_s0"]
+        st["store_count"], st["alternates_count"] = 1 + len(kho.alternates), len(kho.alternates)
+        st["ref_count"], st["ngan_sach"], st["deadline"] = ref_count, dict(kho.ngan_sach), round(kho.deadline, 3)
+        orig_doc = kho.doc
+
+        def tracked_doc(oid: str, loai_mong_doi: str) -> bytes:
+            st["doc_calls"] += 1; key = (loai_mong_doi, oid); in_memo, before = key in kho.memo, get_spawns()
+            try:
+                res = orig_doc(oid, loai_mong_doi)
+            except Exception:
+                if get_spawns() > before: st["failed_spawns"] += 1
+                raise
+            if in_memo:
+                st["phase_hits"][st["phase"]] += 1
+            else:
+                st["M_by_phase"][st["phase"]] += 1; prev = st["raw_key_counts"].get(key, 0)
+                if prev > 0: st["dwell_rereads"] += 1
+                st["raw_key_counts"][key] = prev + 1
+                if prev == 0: st["raw_keys"].append([loai_mong_doi, oid])
+            return res
+
+        kho.doc = tracked_doc  # type: ignore[method-assign]
+
+    st["on_ctor_start"] = on_ctor_start
+    st["on_ctor_end"] = on_ctor_end
+    _OBSERVER_WP1160 = st
+    try:
+        bang = _anh_ref_nguon_fixture(wl["ghim"], str(wl["trace"]), f"c{luot_idx}", None)
+        nguon = str(bang[-1][1]) if (bang and isinstance(bang[-1], tuple) and bang[-1][0] == "nguon_chung_nhan") else "chua_chung_nhan"
+        if nguon != "da_chung_nhan":
+            return {"nguon_chung_nhan": nguon, "rc": RC_KHONG_XAC_DINH, "verdict": "LOI_CHUNG_NHAN"}
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["ai-dang-giu", "--root", str(wl["R"]), "--du-bao", "--nhanh-mac-dinh", "master", "ops/lease_publish.py"])
+        holders, map_ref = [], {}
+        for ln in buf.getvalue().splitlines():
+            if ln.startswith("NGƯỜI_GIỮ "):
+                rhs = ln.partition(": ")[2]
+                holders = [] if rhs == "không có" else [x.strip() for x in rhs.split(",") if x.strip()]
+            elif ln.startswith("DU_BAO: ") and "\tMAP_REF " in ln:
+                lid = ln[len("DU_BAO: "):].split("\t", 1)[0].split(" · ")[0].strip()
+                map_ref[lid] = int(ln.split("\tMAP_REF ", 1)[1].split(" ", 1)[0])
+        sum_m = sum(st["M_by_phase"].values())
+        fw = st["fw"]
+        verdict = "DANG_GIU" if rc == RC_DANG_GIU else ("KHONG_CO" if rc == RC_OK else "LOI")
+        return {
+            "candidate_kind": "production_reader", "nguon_chung_nhan": nguon,
+            "workload_sha256": wl["manifest"]["workload_sha256"], "seed": wl["manifest"]["seed"],
+            "ngan_sach": st["ngan_sach"], "deadline": st["deadline"],
+            "store_count": st["store_count"], "alternates_count": st["alternates_count"], "ref_count": st["ref_count"],
+            "rc": rc, "verdict": verdict, "holders": sorted(holders), "map_ref": map_ref,
+            "Fw": fw, "Iw": st["iw"], "ctor_spawns": st["ctor_spawns"],
+            "M_by_phase": st["M_by_phase"], "phase_hits": st["phase_hits"],
+            "sum_M": sum_m, "Gw": fw + 3 * st["iw"] + sum_m, "Dw": st["dwell_rereads"],
+            "real_spawn_count": get_spawns(), "doc_calls": st["doc_calls"], "failed_spawns": st["failed_spawns"],
+            "tong_bytes": st["tong_bytes"], "edges": st["edges"], "rows": st["rows"],
+            "raw_keys": sorted(st["raw_keys"]),
+            "raw_key_counts": {f"{k[0]}:{k[1]}": v for k, v in sorted(st["raw_key_counts"].items())},
+            "expand_pairs": sorted(st["expand_pairs"]), "provenance_by_pair": st["provenance_by_pair"],
+            "cold_invocation": True,
+            "phases_present": [p for p in phases if (st["M_by_phase"][p] + st["phase_hits"][p]) > 0],
+        }
+    finally:
+        _OBSERVER_WP1160 = None
 
 
 if __name__ == "__main__":

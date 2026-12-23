@@ -244,7 +244,8 @@ def b11_helper_phien_ban_va_env_version():   # B1 + B9: helper thuần, từ ch�
         bang(m.doc_phien_ban(ra) is None and m.dat_san(m.doc_phien_ban(ra)) is False, f"lệch chuẩn {ra!r}: {m.doc_phien_ban(ra)}")
     sen = "SENTINEL-version-key-91a"
     env_goc = {"HOME": "/tmp/h", "TL_THUONG": "ok", "GEMINI_API_KEY": sen, "gemini_api_key": sen, "GOOGLE_API_KEY": sen,
-               "TL_GEMINI_API_KEY": sen, "TL_MASTER_KEY": sen, "TL_AGENT_CREDS_FILEID": sen}
+               "TL_GEMINI_API_KEY": sen, "TL_MASTER_KEY": sen, "TL_AGENT_CREDS_FILEID": sen,
+               "GOOGLE_GENAI_USE_VERTEXAI": sen, "GOOGLE_APPLICATION_CREDENTIALS": sen, "GOOGLE_GENAI_API_KEY": sen}
     env_sao, da_goi = dict(env_goc), []
     def _gia_popen(ra_b, rc):
         class _P:
@@ -264,6 +265,7 @@ def b11_helper_phien_ban_va_env_version():   # B1 + B9: helper thuần, từ ch�
             bang(len(da_goi) == 1 and isinstance(da_goi[0][1], dict), f"Popen không nhận env dict: {da_goi}")
             gui = da_goi[0][1]
             bang(all(k.upper() not in {"GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"} for k in gui), f"rò khóa vào --version: {gui}")
+            bang(set(gui) == {"HOME", "TL_THUONG"}, f"còn biến Google/khoá trong env của --version: {sorted(gui)}")
             bang(gui.get("TL_THUONG") == "ok" and env_goc == env_sao, "mất biến thường hoặc sửa env cha")
 def b12_nap_module_khong_side_effect():   # B1 + B9: nạp qua spec_from_file_location không sinh tiến trình, ghi tệp hay đổi môi trường
     cay = ast.parse(MA.read_text(encoding="utf-8"))
@@ -1362,6 +1364,7 @@ DOT_BIEN = (
     ("B1_nhan_hai_phien_ban", "ma", "    return next(iter(cac_ban)) if len(cac_ban) == 1 else None", "    return next(iter(cac_ban)) if cac_ban else None", "b11_helper_phien_ban_va_env_version"),
     ("B1_bo_chan_hau_to", "ma", '        elif re.search(r"[0-9]+\\.[0-9]+\\.[0-9]+", t):', "        elif False:", "b11_helper_phien_ban_va_env_version"),
     ("B1_ro_khoa_version", "ma", "env=_loc_env_agy(env), start_new_session", "env=None, start_new_session", "b11_helper_phien_ban_va_env_version"),
+    ("B1_lot_vertex_adc", "ma", 'return (ku in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID", "GOOGLE_GENAI_USE_VERTEXAI")', 'return (ku in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")', "b11_helper_phien_ban_va_env_version"),
     ("B1_tin_rc0", "ma", "    return p.returncode == 0 and dat_san(doc_phien_ban(ra))", "    return p.returncode == 0", "b11_helper_phien_ban_va_env_version"),
     ("B1_nap_module_side_effect", "ma", None, lambda s: s + 'os.environ["_CAC_SIDE_EFFECT"] = "1"\n', "b12_nap_module_khong_side_effect"),
     ("B5_roi_ve_linux_amd64", "ma", "    muc = NEN.get(k)", '    muc = NEN.get(k) or NEN["linux_amd64"]', "b5_nen_ngoai_bang"),

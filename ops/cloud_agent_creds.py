@@ -22,7 +22,11 @@ NEN = {
 }
 TAI_SAN_AGY = {"linux_amd64": "linux_x64", "linux_arm64": "linux_arm64", "linux_amd64_musl": "linux_x64_musl",
                "linux_arm64_musl": "linux_arm64_musl", "darwin_amd64": "mac_x64", "darwin_arm64": "mac_arm64"}
-_KHOA_AN_AGY = frozenset({"GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"})
+def _la_khoa_an_agy(ten):
+    """Cùng luật `agy_route.dung_env` (#1808 F6): khoá/Vertex Gemini–Google, khoá gốc và biến trỏ gói không vào `agy`."""
+    ku = ten.upper()
+    return (ku in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID", "GOOGLE_GENAI_USE_VERTEXAI")
+            or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS"))))
 def _bo_so(ban):
     return tuple(int(x) for x in ban.split("."))
 def doc_phien_ban(dau_ra):
@@ -45,12 +49,12 @@ def dat_san(bo_so):
             and bo_so >= _bo_so(AGY_VER))
 def _loc_env_agy(env=None):
     goc = os.environ if env is None else env
-    return {k: v for k, v in goc.items() if k.upper() not in _KHOA_AN_AGY}
+    return {k: v for k, v in goc.items() if not _la_khoa_an_agy(k)}
 def _che_bi_mat(chuoi, env=None):
     goc = os.environ if env is None else env
     ket = str(chuoi)
     for k, v in goc.items():
-        if isinstance(v, str) and len(v) >= 4 and (k.upper() in _KHOA_AN_AGY or any(s in k.upper() for s in ("KEY", "SECRET", "TOKEN", "PASSWORD"))):
+        if isinstance(v, str) and len(v) >= 4 and (_la_khoa_an_agy(k) or any(s in k.upper() for s in ("KEY", "SECRET", "TOKEN", "PASSWORD"))):
             ket = ket.replace(v, "***")
     return ket
 def doc_timeout(gia_tri):

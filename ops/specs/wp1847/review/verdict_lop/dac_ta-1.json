@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "dce30744fb6a060acede0298f483fdef7a76fc89414fe3eba6a36cebb7f6fa8f",
+  "luc": "2026-12-23T10:34:13Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-wp1847-r1/dac_ta_1_report.md (sha256=dce30744fb6a060acede0298f483fdef7a76fc89414fe3eba6a36cebb7f6fa8f, 36174B, 0 CRLF, K1 PASS, ADR-0053/0055 first-parent OK, windows=required M3 step 2; run d0e3ce62)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1847-r1-dt1-F01",
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r1-dt1-F02",
+      "class_slug": "genesis-va-xac-thuc-quyen-thieu-chat",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r1-dt1-F03",
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r1-dt1-F04",
+      "class_slug": "shadow-gate-l2-khong-khep-kin-va-de-flake",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1847-r1-dt1-F05",
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1847-r1-dt1-F06",
+      "class_slug": "so-lieu-can-cu-va-pham-vi-quyet-dinh-lech",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "finding_ids": [
+        "wp1847-r1-dt1-F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "genesis-va-xac-thuc-quyen-thieu-chat",
+      "finding_ids": [
+        "wp1847-r1-dt1-F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "finding_ids": [
+        "wp1847-r1-dt1-F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "shadow-gate-l2-khong-khep-kin-va-de-flake",
+      "finding_ids": [
+        "wp1847-r1-dt1-F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "finding_ids": [
+        "wp1847-r1-dt1-F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-lieu-can-cu-va-pham-vi-quyet-dinh-lech",
+      "finding_ids": [
+        "wp1847-r1-dt1-F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

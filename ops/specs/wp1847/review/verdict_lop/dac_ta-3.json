@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a",
+  "luc": "2026-12-23T11:28:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-wp1847-r3/dac_ta_3_report.md (sha256=990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a, 80120B, 358L, 0 CRLF, K1 PASS, ADR-0053/0055 first-parent OK, windows=required M3 step 2; run 44a32adb)",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F01",
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã tách rạch ròi dispatch_locked vs writes_closed trong fence.json (mission_write_fence.v1, 10 khóa JSON hợp lệ ở L177-L194): authorize_write (L197-L203) kiểm đủ 5 điều kiện gồm not fence.writes_closed; F06 4 bước (L249) đặt dispatch_locked=true ở bước (1) giữ writes_closed=false để ghi bước (2)-(4) rồi mới đặt writes_closed=true; revoke() (L217-L220) đặt cả hai cờ chặn 100% ghi mới kể cả holder mới gọi acquire(), đồng bộ ở F (L166), LC-5 (L310) và L2-6 (L293). Vòng đời intent (L205-L216) nối parent_event_id/in_flight_intent_id và phân loại thăng witness.json theo đúng kind: state_event/paused_event vào witness.events, audit vào witness.rejected, còn state_projection tuyệt đối không ghi vào witness.json (L209, L213, L215, L229, L254, L281, L325)."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F03",
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã bổ sung schema đóng mission_state_projection.v1 (6 khóa gồm checkpoint 9 khóa, command_id, event_id, activation_close_utc, state_hash ở L163), khớp phép dựng lại ở §3.1 (L231) và đồng bộ verify_lease_eligibility_readback F kiểm đủ 8 trường trên cả hai nguồn cùng dispatch_locked/writes_closed (L166, L255, L291, L293, LF-1..LF-4 L315, L-A L325; 0 vết '7 trường'). Bổ sung 'resume_unblocked' vào tập đóng 10 mã decision_code (L152, chỉ cho mission_resume fixture B2), schema đóng mission_audit.v1 11 khóa (L154-L155), schema đóng mission_state_event.v1 17 khóa kèm quy tắc nullable cho paused (L159-L162), và schema YAML đóng mission_cancelled.v1 (4 khóa) / mcr_approved.v1 (6 khóa, L167-L169) nối fail-closed H tại L137."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F05",
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã tách LISO (L318) thành đúng 10 ID cố định LISO-1a..LISO-5a và LISO-1b..LISO-5b theo thứ tự 1-1 cho 5 tệp mục tiêu schema.py, gate.py, reconciler.py, cli.py, shadow_gate_l2.py (loại test_reconciler.py; đã kiểm ast.parse sạch cho cả 2 mẫu chèn dòng 1), khớp chuẩn 1-ID-1-tệp-1-cặp-(before,after) ở L302 và swap_body ở L325. Tổng bảng đột biến khớp tuyệt đối 70 unit ID (LA1..LISO) + 5 L2M ID = 75 ID toàn văn (0 vết 62/67/LISO-1..LISO-2). Sửa L2M mục tiêu thành gate.py, reconciler.py (L319, L329), LB2 thành schema.py, reconciler.py, cli.py (L309, kèm phòng thủ chiều sâu ở reconciler.py L245), và L-D M3/K6 đủ 3 vế ADR-0060 M3(a)-(c) (L339)."
+    }
+  ]
+}

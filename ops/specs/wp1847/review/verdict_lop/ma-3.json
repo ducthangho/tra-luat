@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "be9d5b41fb12567b4529ef03a123f84e81c8b76b",
+  "luc": "2026-12-23T17:46:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-code-wp1847-m3/ma_3_report.md (HEAD=be9d5b41fb12567b4529ef03a123f84e81c8b76b, tree=a4dd2a2c43a848742553ee1c989392e4bcc06e33, head_ops_mission_start=6ab853a4e30993af608480b8f7809ae4613b2dc8, base=79714f4311b04cc885468dead4b4c70dec325dde, spec_sha256=990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a, run=83bc944b)",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1847-r3-m1-f01",
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "audit_m3.py (58/58 PASS), test_reconciler.py (28/28 OK, 70/70 KILLED, 4/4 âm verifier), shadow_gate_l2.py --run-mutants (3/3 lần passed=True, 6/6 kịch bản, 5/5 L2M KILLED, l2_m3_run.json sha256=81ced42d...) và ops/mission_shadow/test_start.py (8/8 OK, 60/60 KILLED) xác nhận trên HEAD=be9d5b41fb12567b4529ef03a123f84e81c8b76b: (1) EDGE-1 đã đóng dứt điểm tại cli.py:39,134 — bỏ trường issue_url và buộc khớp chặt decision['html_url'] == url nên comment PR /pull/77#issuecomment-777777 có issue_url .../issues/77 kèm bac: .../pull/77#issuecomment-777777 bị verify_e4 bác ConfigError và cli.main(--mode live) trả rc=2, 0 ghi kênh, không tạo gate_dir; (2) EDGE-7 đã đóng tại cli.py:91-92 — kiểm if not sep bác mọi header cắt cụt không có \\r\\n\\r\\n (cả đơn header lẫn sau 100 Continue/302, rc=0 và rc=1) bằng TransportError; (3) GitHubApiTransport.__init__ (cli.py:80,82-83) lọc không phân biệt hoa/thường cả CI/GITHUB_ACTIONS (18/18 tổ hợp chặn ConfigError) lẫn GH_REPO/GH_HOST trong khi vẫn giữ mỏ neo LLIVE-4 bị giết đúng nhãn live_pin_repo_host; (4) các sửa lỗi Windows M3 (gate.py:56 except OSError trong release(), shadow_gate_l2.py:200-204 wait_ready() & dòng 489 max_workers, test_reconciler.py:163-165 try/finally) không làm lỏng khóa OS, tôn trọng timeout/fail-fast và không gây hồi quy LC-1..5 hay L2M-1..5."
+    }
+  ]
+}

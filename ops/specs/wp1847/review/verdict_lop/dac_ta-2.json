@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "a453a94cb4a0414642f63f0825a559107bbf0f28c1765955b8049db93ca7330d",
+  "luc": "2026-12-23T10:52:10Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-wp1847-r2/dac_ta_2_report.md (sha256=a453a94cb4a0414642f63f0825a559107bbf0f28c1765955b8049db93ca7330d, 67927B, 0 CRLF, K1 PASS, ADR-0053/0055 first-parent OK, windows=required M3 step 2; run 4ae61267)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1847-r1-dt1-F01",
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r1-dt1-F03",
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1847-r1-dt1-F05",
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "finding_ids": [
+        "wp1847-r1-dt1-F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "genesis-va-xac-thuc-quyen-thieu-chat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "finding_ids": [
+        "wp1847-r1-dt1-F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "shadow-gate-l2-khong-khep-kin-va-de-flake",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "finding_ids": [
+        "wp1847-r1-dt1-F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-lieu-can-cu-va-pham-vi-quyet-dinh-lech",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F01",
+      "class_slug": "fencing-va-phuc-hoi-bat-dinh-mau-thuan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "6 biểu hiện r1 đã được xử lý kết cấu (L160-L191, L247-L252), nhưng bản vá sinh 2 mâu thuẫn trạng thái mới: (1) dispatch_locked ở L191 đòi chặn mọi ghi mới sau revoke() nhưng L219 (F06) lại đặt dispatch_locked=true ở bước (1) TRƯỚC khi ghi audit/paused/projection ở bước (2)-(4) và authorize_write (L177) không kiểm cờ đóng ghi; (2) vòng đời intent (L180-L181) thăng vô điều kiện expected_object_sha256 của cả state_projection vào witness.json dù witness.json (L175) chỉ chứa events và rejected."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F02",
+      "class_slug": "genesis-va-xac-thuc-quyen-thieu-chat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã đóng trọn 4 biểu hiện r1: tách tiền điều kiện toàn cục §1.3A (L128-L134) khỏi cửa sổ UTC & 5 mục Genesis R1 §1.3B (L135-L138) + LE-5; lọc chống spoof comment trạng thái trên Issue công khai §3.1 (L199) + LE-7; quy tắc máy đọc cho ghi hộ/bot/bac:/HTTP 404 vs 5xx/biên cửa sổ (L129-L138); hardening --mode live cấm cứng cờ/env hook và xác minh readback e4_live_activation.v1 11 khóa §3.5 (L227-L233) + LLIVE-1..4."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F03",
+      "class_slug": "hop-dong-bang-kiem-dong-a-f-thieu-chi-tiet",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã bổ sung A1/A2, resume 10 trường, 4 vế K, parser khớp #1814 và F06, nhưng còn 3 hở schema đóng ở §1.4: (1) thiếu schema đóng cho state-projection nên checkpoint (L149) thiếu 3/7 trường (command_id, event_id, activation_close_utc) mà verify_lease_eligibility_readback F (L153) đòi kiểm trên cả hai nguồn (và L153 thiếu mission_id của L3); (2) từ vựng đóng decision_code (L145) thiếu mã gỡ chặn cho audit B2 hợp lệ ở L152 và thiếu tập khóa JSON đóng của audit_record; (3) thiếu tập khóa đóng cho mcr_approved.v1 và mission_cancelled.v1 đã cam kết ở L51, L89, L130."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F04",
+      "class_slug": "shadow-gate-l2-khong-khep-kin-va-de-flake",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã đóng trọn 3 biểu hiện r1 trên §4 (L237-L265): L2-1 có barrier xác định lock_held.ready/release.go + pha đua start.go + fencing X-Fence-Epoch HTTP 409; L2-2 dùng bắt tay READY:<boundary> + timeout 15s + SIGKILL/TerminateProcess cho đủ 8 biên gồm cả audit và paused; L2-3 bổ sung nhánh (c) timeout audit; L2-1..L2-6 phủ trọn B, B2, C, D1, D2/F06, K, E, F, revoke và Genesis #1814 R1 nguyên byte."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F05",
+      "class_slug": "bang-dot-bien-va-nghiem-thu-chua-dong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "L-C đã hết tự mâu thuẫn (L301-L305) và L-D đã khai phạm vi ci.yml cùng nhãn chưa đo được (L306-L312), nhưng bảng đột biến mới viết và L-D tự sinh lỗi: (1) LISO (L288) ghi sai Tệp mục tiêu là test_reconciler.py (trái L304) và nén 2 dạng import x 5 tệp = 10 đột biến vào chỉ 2 ID LISO-1..LISO-2, phá chuẩn 1-ID-1-mỏ-neo-1-file-hash ở L272; (2) L2M (L289) ghi nhầm Tệp mục tiêu là shadow_gate_l2.py thay vì gate.py, reconciler.py; (3) LB2-5 (L279) thiếu cli.py trong Tệp mục tiêu; (4) L-D (L309) thu hẹp sai ADR-0060 M3(b) thành chỉ ca mới đỏ trong write_set."
+    },
+    {
+      "finding_id_truoc": "wp1847-r1-dt1-F06",
+      "class_slug": "so-lieu-can-cu-va-pham-vi-quyet-dinh-lech",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã đóng trọn 5 biểu hiện r1: L-D (L311) sửa về đúng 5 checks CHECK_BAT_BUOC (packet_loop.py:2566) + kiem-lease-pr; bổ sung quét ops/personal_grants/** trên 695 nhánh kèm ls-remote, mốc giờ UTC và lệnh đo lại trước E5-C (L23-L27, L326); dẫn đủ ref@OID (L15) và 5 mục dossiers/04; nang_tran bỏ dẫn chat Q3, thêm bảng 6 tệp cộng khớp 2.100/2.200 và yêu cầu chép vào personal_exclusive_write_grant.v1 (L58-L84); luat_dung bỏ chép số trần ADR-0069, đủ Q4(4) và E1-E3 ADR-0067, bỏ ghi chú cũ gemini-helium-* (L318-L328)."
+    }
+  ]
+}

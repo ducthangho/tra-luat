@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "da470cf9060bee0296f121df3d5fe2845f20f828",
+  "luc": "2026-12-23T17:10:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-code-wp1847-m2/ma_2_report.md (HEAD=da470cf9060bee0296f121df3d5fe2845f20f828, tree=7cc7e080aa0621e0981d2876d9a90bad0da24d8d, base=79714f4311b04cc885468dead4b4c70dec325dde, spec_sha256=990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a, run=0d2b2d67)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1847-r3-m1-f01",
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "finding_ids": [
+        "wp1847-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "xac-thuc-truoc-dispatch-va-phuc-hoi-chua-khep-kin",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "luat-khu-trung-thu-hoi-va-tham-dinh-schema-lech-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ve-sinh-bo-kiem-va-fixture-audit-shadow-gate",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1847-r3-m1-f01",
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "repro_audit_m2.py xác nhận ca #2 (--test-hook-backlog-count 0 -> rc=2, 0 API, không tạo gate_dir), ca #3 giả mạo Issue-sang-Issue (#1847->#77 -> ConfigError) và ca #9a/9b (100 Continue/200 Connection established/302 Found -> (200,...), rc=1 kèm HTTP 200 -> TransportError, code_identity UTF-8) đã đóng; tuy nhiên check_mutants_and_edges.py tái hiện dương tính EDGE-1 tại cli.py:125: mệnh đề `and not str(decision['issue_url']).endswith(...)` để issue_url ghi đè html_url đang có mặt nhưng mâu thuẫn, khiến comment trên PR (/pull/1850#issuecomment-777777 có issue_url .../repos/ducthangho/tra-luat/issues/1850 theo GitHub REST API thật) vẫn vượt qua verify_e4 với --e4-decision-url .../issues/1850#issuecomment-777777 và bỏ qua dòng thu hồi `bac: .../pull/1850#issuecomment-777777`; kèm EDGE-7 tại cli.py:91 bỏ qua kiểm `sep` nên header cắt cụt không có \\r\\n\\r\\n kèm rc=0 trả (200, None)."
+    },
+    {
+      "finding_id_truoc": "wp1847-r3-m1-f02",
+      "class_slug": "xac-thuc-truoc-dispatch-va-phuc-hoi-chua-khep-kin",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "repro_audit_m2.py xác nhận 100% đóng lớp trên da470cf: ca #1 login='system'/'   ' ghi audit ('system','denied')/('ghost','denied') và lệnh chủ kho start counts=(1,2,0), _write gọi render_marker trước gate.prepare/dispatch (intents.jsonl không đổi, in_flight=None); ca #4a B2 không gỡ khối chặn integrity: (out2=('BLOCKED',False)); ca #4b crash after_audit_before_response của resume_unblocked phục hồi ('UNBLOCKED',True) & external_block_cleared.v1 không ghi audit kép; ca #4c quá tải mới giữ nguyên block_id; ca #5 crash before_audit nhánh F06 conflict hội tụ ('PAUSED',False), counts=(1,1,1), writes_closed=True; check_mutants_and_edges.py EDGE-4/5/6 (torn audit settle, crash after_paused_before_response & after_projection_before_readback, conflict sau stale audit) và L-A 28/28, L-B 3/3 đều đạt."
+    },
+    {
+      "finding_id_truoc": "wp1847-r3-m1-f03",
+      "class_slug": "luat-khu-trung-thu-hoi-va-tham-dinh-schema-lech-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "repro_audit_m2.py xác nhận 100% đóng lớp trên da470cf: ca #6 _key dùng command.get('repo', self.repo) nên repo=other/repo cùng c1 sau start chỉ ghi audit mismatch counts=(1,1,0) không kích F06; ca #7 _check_revoked dùng min(command['revision'], genesis['revision']) nên lệnh revision=1 bị MCR supersedes_revision=1 bác ['revoked'] trước mismatch trong khi revision=2 đạt T; ca #8 classify_service_inventory trả 'U' cho active_writers_count=-1 và phần tử danh sách ''/'  '/123/None/False; ca #10 check_decision_integrity bắt dòng mở đầu ghi hộ có hậu tố '(phiên Codex)' kể cả khoảng trắng đầu và MCR_APPROVED.change_request_id chặn '77-1', nhận 'mcr-gh-77-1'."
+    },
+    {
+      "finding_id_truoc": "wp1847-r3-m1-f04",
+      "class_slug": "ve-sinh-bo-kiem-va-fixture-audit-shadow-gate",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "repro_audit_m2.py (f04_fsync_and_shadow_gate_hygiene), L-A (28/28 OK) và L-B (3/3 passed=True) xác nhận: test_reconciler.py vá os.fsync trong setUpModule/tearDownModule và hoàn nguyên đúng os.fsync is REAL_FSYNC; shadow_gate_l2.py đổi fixture L2-2/L2-3 sang plan_hash='a'*64 và kiểm (decision_code, command_id)==('mismatch','c1') qua expect_one_mismatch; lọc env dùng key.upper().startswith('TL_MISSION_START') kèm PYTHONDONTWRITEBYTECODE=1; Lab._lock đồng bộ ghi Lab.logs/Lab.posts/Lab.killed."
+    }
+  ]
+}

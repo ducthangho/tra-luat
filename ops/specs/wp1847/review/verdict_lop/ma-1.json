@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1847",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "81fdc4e487bc628a78fdee0edb3d97f5f61f8db0",
+  "luc": "2026-12-23T15:35:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "/tmp/tl-review-bundle-code-wp1847-m1/ma_1_report.md (HEAD=81fdc4e487bc628a78fdee0edb3d97f5f61f8db0, tree=2d9800528a9595ef65e693d1f0345a580608e1e1, base=79714f4311b04cc885468dead4b4c70dec325dde, spec_sha256=990a2ce8a020e33a6f54e38db8c1e37c6116428bcc86fc0d6e081d000578c13a, run=6c4994ac)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1847-r3-m1-f01",
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r3-m1-f02",
+      "class_slug": "xac-thuc-truoc-dispatch-va-phuc-hoi-chua-khep-kin",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1847-r3-m1-f03",
+      "class_slug": "luat-khu-trung-thu-hoi-va-tham-dinh-schema-lech-dac-ta",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1847-r3-m1-f04",
+      "class_slug": "ve-sinh-bo-kiem-va-fixture-audit-shadow-gate",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khoa-cung-live-va-xac-minh-e4-ho",
+      "finding_ids": [
+        "wp1847-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xac-thuc-truoc-dispatch-va-phuc-hoi-chua-khep-kin",
+      "finding_ids": [
+        "wp1847-r3-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "luat-khu-trung-thu-hoi-va-tham-dinh-schema-lech-dac-ta",
+      "finding_ids": [
+        "wp1847-r3-m1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ve-sinh-bo-kiem-va-fixture-audit-shadow-gate",
+      "finding_ids": [
+        "wp1847-r3-m1-f04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

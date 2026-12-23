@@ -1,0 +1,14 @@
+{
+  "run_id": "83bc944b1e8a4fc78eecb52b95d4666d",
+  "route": "agy_route.py exec --thu-tu api",
+  "cli_model_arg": "gemini-4-neon-xhigh",
+  "status": "SUCCESS",
+  "duration_seconds": 418.051060695,
+  "usage": {
+    "input_tokens": 214353,
+    "output_tokens": 50738,
+    "thinking_tokens": 26371,
+    "cache_read_tokens": 2124750,
+    "total_tokens": 265091
+  }
+}

@@ -36,6 +36,8 @@ build_locked() {
       keep+=("${v}=${!v}")
     fi
   done < <(compgen -e)
+  # The build replaces the binary before it is known to match, so the old stamp must not vouch for it.
+  rm -f "$STAMP"
   local rc=0
   env -i "${keep[@]}" bash "${SCRIPT_DIR}/build-rust.sh" --router-only --no-daemon \
     9>&- </dev/null >"$LOG" 2>&1 || rc=1
@@ -66,6 +68,7 @@ for a in "$@"; do
   case "$a" in
     --devices-file|--tunnels-file|--config-file) skip=1 ;;
     --devices-file=*|--tunnels-file=*|--config-file=*|--no-daemon) ;;
+    -h|--help) cmd=call; break ;;
     *) cmd="$a"; break ;;
   esac
 done

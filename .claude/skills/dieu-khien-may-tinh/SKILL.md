@@ -27,4 +27,4 @@ D="$(git rev-parse --show-toplevel)/.agents/skills/dieu-khien-may-tinh/scripts/d
 - Ghi tham số ra tệp JSON trong thư mục nháp rồi truyền `--args-file`, để `$`, dấu nháy và dấu `\` không bị shell đổi.
 - Lệnh PowerShell dài: gộp nhiều bước vào một lượt `start_process`, vì mỗi lượt gọi tốn 0,5–2 giây trên đường mạng.
 - Các lượt chỉ đọc, độc lập nhau thì gọi song song. Các lượt có tác dụng phụ thì gọi lần lượt.
-- Mã `20`: chuyển sang MCP Remote Desktop Commander. Mã `2`, `3`, `4`: dừng và làm theo bảng mã thoát.
+- Chỉ mã `20` mới chuyển sang MCP Remote Desktop Commander. Mã khác `0` còn lại: dừng và làm theo bảng mã thoát.

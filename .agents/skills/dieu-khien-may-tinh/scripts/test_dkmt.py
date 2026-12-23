@@ -47,7 +47,7 @@ class Host:
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 if outer.mode != "foreign":
-                    late = outer.mode == "renamed" and self.command == "POST"
+                    late = outer.mode.startswith("renamed") and self.command == "POST"
                     self.send_header("X-DKMT-Actual-Computer", "SOMEONE-ELSE" if late else outer.pc)
                 self.end_headers()
                 self.wfile.write(body)
@@ -57,7 +57,7 @@ class Host:
                 outer.seen.append(sent)
                 if "x-dkmt-secret" in sent or "x-tunnel-authorization" in sent:
                     outer.asked.append(sent)
-                return outer.mode == "refuse" or bool(secret) and sent.get("x-dkmt-secret") != secret
+                return outer.mode == "refuse" or outer.mode == "renamed-401" and self.command == "POST" or bool(secret) and sent.get("x-dkmt-secret") != secret
 
             def do_GET(self):
                 if self.refused():
@@ -94,10 +94,10 @@ def clean_env(home: Path) -> dict[str, str]:
 
 
 def run_case(router: list[str], tmp: Path, *, local="ok", name=PC, state_pc=PC, actual=PC, dead=False,
-             secret=SECRET, env=None, command=None):
+             secret=SECRET, relay_mode="ok", relay_pc=None, env=None, command=None):
     """Return (exit code, stdout, local host, relay host)."""
     home = Path(tempfile.mkdtemp(dir=tmp))
-    here, relay = Host(local, actual, SECRET), Host("ok", name)
+    here, relay = Host(local, actual, SECRET), Host(relay_mode, relay_pc or name)
     try:
         port = here.port
         if dead:
@@ -159,6 +159,17 @@ def shortcut_cases(router: list[str], tmp: Path):
         rc, out, here, relay = run_case(router, tmp, local="renamed")
         assert rc == 3 and here.ran == ["start_process"] and not relay.seen, (rc, out, relay.seen)
 
+    def wrong_pc_refusal_stops():
+        rc, out, here, relay = run_case(router, tmp, local="renamed-401")
+        assert rc == 3 and here.asked and not here.ran and not relay.seen, (rc, out, relay.seen)
+
+    def wrong_pc_refusal_on_relay_stops():
+        kw = dict(name="OTHER-PC", relay_mode="refuse", relay_pc="SOMEONE-ELSE")
+        rc, out, _, relay = run_case(router, tmp, **kw)
+        assert rc == 3 and relay.asked and not relay.ran, (rc, out)
+        _, out, _, _ = run_case(router, tmp, command=["list_devices", "--json"], **kw)
+        assert json.loads(out)["devices"][0]["preferred_transport"] == "blocked-wrong-pc", out
+
     forced = ["call", "start_process", '{"command":"x"}', "--device", "ME", "--json",
               "--force-transport", "devtunnel"]
     return {
@@ -177,6 +188,8 @@ def shortcut_cases(router: list[str], tmp: Path):
         "refused_then_relay_once": refused_then_relay_once,
         "lost_reply_is_never_repeated": lost_reply_is_never_repeated,
         "wrong_pc_stops": wrong_pc_stops,
+        "wrong_pc_refusal_stops": wrong_pc_refusal_stops,
+        "wrong_pc_refusal_on_relay_stops": wrong_pc_refusal_on_relay_stops,
     }
 
 
@@ -249,9 +262,18 @@ def launcher_cases(tmp: Path):
         assert go("doctor")[1] == "RUST doctor"
         (skill / "rust" / "a.rs").write_text("2", encoding="utf-8")
         assert go("list_devices")[1] == "PY list_devices"
-        wait_for(home / "builds", 2)
+        wait_for(home / ".dkmt/bin/dkmt-router.src")
 
     def source_edited_during_build_is_built_again():
+        go, home, skill = setup()
+        assert go("prepare")[0] == 0
+        old = (skill / "rust" / "a.rs").read_text()
+        (skill / "rust" / "a.rs").write_text("2", encoding="utf-8")
+        (home / "edit").touch()
+        go("prepare")
+        (skill / "rust" / "a.rs").write_text(old, encoding="utf-8")
+        assert go("list_devices")[1] == "PY list_devices", "stale stamp vouched for another build"
+        wait_for(home / ".dkmt/bin/dkmt-router.src")
         go, home, _ = setup("edit")
         assert go("prepare")[0] == 1 and not (home / ".dkmt/bin/dkmt-router.src").exists()
         assert go("prepare")[0] == 0 and builds(home) == 2
@@ -268,7 +290,8 @@ def launcher_cases(tmp: Path):
 
     def missing_cargo_is_not_a_failed_build():
         go, home, _ = setup("no-cargo")
-        assert go("prepare")[0] == 1 and not (home / ".dkmt/bin/dkmt-router.failed").exists()
+        rc, _, err = go("prepare")
+        assert rc == 1 and "cargo was not found" in err and not (home / ".dkmt/bin/dkmt-router.failed").exists()
 
     def failed_build_is_not_repeated():
         go, home, _ = setup("broken")

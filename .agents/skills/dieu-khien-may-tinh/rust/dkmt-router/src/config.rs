@@ -170,7 +170,7 @@ impl Loaded {
     }
 
     /// Shortcut for a target that is this very computer: the bridge on loopback, as recorded in
-    /// the host state file (readable only by the account that runs the host). `None` keeps the
+    /// the host state file. `None` keeps the
     /// configured channel. The name must match exactly, without the NetBIOS truncation rule,
     /// because here the name alone selects the machine.
     pub fn same_pc_tunnel(&self, device: &Device) -> Option<TunnelEntry> {

@@ -1963,6 +1963,15 @@ def _probe_channel(device: dict[str, str], tunnel: dict[str, str], timeout: floa
                     alias=alias,
                 )
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+        if status != 200 and _is_wrong_pc_response(name, resp_headers, None)[0]:
+            return {
+                "alias": alias,
+                "name": name,
+                "devtunnel_status": "Misconfigured (Wrong PC)",
+                "online": False,
+                "elapsed_ms": elapsed_ms,
+                "preferred_transport": "blocked-wrong-pc",
+            }
         if 300 <= status < 400:
             return {
                 "alias": alias,
@@ -2287,7 +2296,7 @@ def run_call(
                     alias=device["alias"],
                 )
                 # Only a call that certainly did not run may be sent again over the relay.
-                if done[0] or done[5] != "pre_exec":
+                if done[0] or done[5] != "pre_exec" or _is_wrong_pc_response(device["name"], done[2], None)[0]:
                     tunnel, channel = local, "loopback"
                 else:
                     local = None
@@ -2321,29 +2330,30 @@ def run_call(
                         read_timeout=effective_timeout,
                         alias=alias,
                     )
-            if ok and rpc_obj is not None:
-                is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-                if is_wrong_pc:
-                    safe_wrong = _sanitize_reason(wrong_msg, secrets)
-                    actual_pc = _detect_actual_pc(resp_headers, rpc_obj)
-                    if as_json:
-                        print(
-                            json.dumps(
-                                {
-                                    "ok": False,
-                                    "transport": channel,
-                                    "pc": actual_pc or device["name"],
-                                    "elapsed_ms": elapsed_ms,
-                                    "error": safe_wrong,
-                                    "code": "WRONG_PC",
-                                },
-                                ensure_ascii=False,
-                            )
+            # Refusals name the computer too, so this comes before anything that may try another channel.
+            is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
+            if is_wrong_pc:
+                safe_wrong = _sanitize_reason(wrong_msg, secrets)
+                actual_pc = _detect_actual_pc(resp_headers, rpc_obj)
+                if as_json:
+                    print(
+                        json.dumps(
+                            {
+                                "ok": False,
+                                "transport": channel,
+                                "pc": actual_pc or device["name"],
+                                "elapsed_ms": elapsed_ms,
+                                "error": safe_wrong,
+                                "code": "WRONG_PC",
+                            },
+                            ensure_ascii=False,
                         )
-                    else:
-                        print(safe_wrong, file=sys.stderr)
-                    return EXIT_WRONG_PC
+                    )
+                else:
+                    print(safe_wrong, file=sys.stderr)
+                return EXIT_WRONG_PC
 
+            if ok and rpc_obj is not None:
                 if "result" in rpc_obj:
                     result = rpc_obj["result"]
                     detected_pc = _detect_actual_pc(resp_headers, rpc_obj)

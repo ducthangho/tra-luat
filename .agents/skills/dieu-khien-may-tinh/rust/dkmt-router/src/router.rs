@@ -514,19 +514,19 @@ fn probe_channel(
         }
     };
     out["elapsed_ms"] = json!(elapsed_ms);
+    let payload: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
+    let actual_pc = health_pc(&payload, &resp.headers);
+    if !actual_pc.is_empty() && !computer_names_match(&actual_pc, &device.name) {
+        out["devtunnel_status"] = json!("Misconfigured (Wrong PC)");
+        out["preferred_transport"] = json!("blocked-wrong-pc");
+        return out;
+    }
     if resp.status != 200 {
         out["devtunnel_status"] = json!(if (300..400).contains(&resp.status) {
             format!("Offline (Redirect HTTP {} blocked)", resp.status)
         } else {
             format!("Offline (HTTP {})", resp.status)
         });
-        return out;
-    }
-    let payload: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
-    let actual_pc = health_pc(&payload, &resp.headers);
-    if !actual_pc.is_empty() && !computer_names_match(&actual_pc, &device.name) {
-        out["devtunnel_status"] = json!("Misconfigured (Wrong PC)");
-        out["preferred_transport"] = json!("blocked-wrong-pc");
         return out;
     }
     if payload.get("ok") != Some(&Value::Bool(true)) || actual_pc.is_empty() {
@@ -881,7 +881,8 @@ pub fn call_nearest(
         let res = call_primary(
             pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read,
         );
-        if res.ok || res.stage() != Stage::PreExec {
+        let wrong_pc = is_wrong_pc_response(&device.name, &res.resp_headers, None).is_some();
+        if res.ok || wrong_pc || res.stage() != Stage::PreExec {
             *tunnel = local;
             return res;
         }
@@ -1049,15 +1050,16 @@ fn judge_primary(mut res: McpHttpResult, say: &Outcome) -> Result<ExecOutput, St
         let safe = sanitize_text(&res.err_reason, say.secrets);
         return Ok(ExecOutput::config_error(&IdentityError(safe)));
     }
+    // Refusals name the computer too, so this comes before anything that may try another channel.
+    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
+        return Ok(say.wrong_pc(&msg, &res));
+    }
     if !res.ok {
         return match res.stage() {
             Stage::ClientNotExecuted => Ok(say.not_executed(&res)),
             st if !can_auto_fallback(say.tool, st) => Ok(say.unknown(&res.err_reason)),
             _ => Err(res.err_reason),
         };
-    }
-    if let Some(msg) = is_wrong_pc_response(&say.device.name, &res.resp_headers, Some(&res.rpc)) {
-        return Ok(say.wrong_pc(&msg, &res));
     }
     if res.result().is_some() {
         return Ok(say.success(&mut res, None));

@@ -280,6 +280,11 @@ fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
     );
     let channel = tunnel.transport();
 
+    if let Some(msg) = is_wrong_pc_response(&device.name, &res.resp_headers, Some(&res.rpc)) {
+        let mut out = error_reply(id, -32003, &sanitize_text(&msg, &secrets));
+        out["error"]["data"] = json!({ "code": "WRONG_PC", "executed": false });
+        return out;
+    }
     if !res.ok {
         let why = sanitize_text(&res.err_reason, &secrets);
         if res.is_identity_err {
@@ -303,11 +308,6 @@ fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
         ));
     }
 
-    if let Some(msg) = is_wrong_pc_response(&device.name, &res.resp_headers, Some(&res.rpc)) {
-        let mut out = error_reply(id, -32003, &sanitize_text(&msg, &secrets));
-        out["error"]["data"] = json!({ "code": "WRONG_PC", "executed": false });
-        return out;
-    }
     if let Some(result) = res.rpc.get_mut("result") {
         return reply(id, result.take());
     }

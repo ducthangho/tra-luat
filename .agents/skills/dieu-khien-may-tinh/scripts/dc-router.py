@@ -407,11 +407,24 @@ def _host_state_path() -> Path:
     return _home() / ".gemini" / "config" / "dkmt-host-state.json"
 
 
+def _port_owner(port: int) -> str:
+    """Computer name the bridge puts on every reply, its refusal of a request without the secret included."""
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=0.25)
+    try:
+        conn.connect()
+        conn.sock.settimeout(0.5)
+        conn.request("GET", "/health")
+        return (conn.getresponse().getheader("X-DKMT-Actual-Computer") or "").strip()
+    finally:
+        conn.close()
+
+
 def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> dict[str, str] | None:
     """Loopback entry when the target is this very computer, else None (keep the usual channel).
 
     Same rules as `Loaded::same_pc_tunnel` in dkmt-router: exact name (no NetBIOS truncation),
-    a host state file written by this PC, and a port that answers.
+    a host state file written by this PC, and a port that names this PC when asked without the
+    secret. The state file of a dead host stays behind and something else may own the port by now.
     """
     if not tunnel or os.environ.get("DKMT_DISABLE_LOOPBACK") == "1":
         return None
@@ -420,13 +433,16 @@ def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> di
         return None
     try:
         state = json.loads(_host_state_path().read_text(encoding="utf-8-sig"))
-        port, secret = state["port"], str(state.get("localSecret") or "").strip()
-        same_pc = str(state.get("pc") or "").strip().lower() == this_pc
-        if not same_pc or not secret or type(port) is not int or not 0 < port < 65536:
+        port, secret, pc = state["port"], state["localSecret"], state["pc"]
+        if not isinstance(secret, str) or not isinstance(pc, str) or type(port) is not int:
+            return None
+        secret = secret.strip()
+        if pc.strip().lower() != this_pc or len(secret) < MIN_DIRECT_SECRET or not 0 < port < 65536:
             return None
         _assert_header_safe_ascii(secret, "localSecret")
-        socket.create_connection(("127.0.0.1", port), timeout=0.25).close()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IdentityConfigError):
+        if _port_owner(port).lower() != this_pc:
+            return None
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException, IdentityConfigError):
         return None
     return {
         **tunnel,

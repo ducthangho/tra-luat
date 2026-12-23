@@ -8,11 +8,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const EXIT_OK: i32 = 0;
 pub const EXIT_TOOL_ERROR: i32 = 1;
@@ -183,13 +184,39 @@ impl Loaded {
             &read_host_state(&self.env.host_state_path())?,
         )?;
         let port = parse_basic_url(&entry.url).ok()?.port;
-        // A dead host leaves its state file behind: ask the port before giving up the relay.
-        TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), LOOPBACK_CONNECT).ok()?;
+        // A dead host leaves its state file behind and something else may own the port by now, so
+        // the secret and the arguments go there only after the port has said who it is.
+        port_owner(port).filter(|pc| pc.eq_ignore_ascii_case(&device.name))?;
         Some(entry)
     }
 }
 
 const LOOPBACK_CONNECT: Duration = Duration::from_millis(250);
+const LOOPBACK_REPLY: Duration = Duration::from_millis(500);
+
+/// Computer name the bridge on this loopback port puts on every reply, its refusal of a request
+/// without the secret included.
+fn port_owner(port: u16) -> Option<String> {
+    let mut stream =
+        TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), LOOPBACK_CONNECT).ok()?;
+    stream.set_read_timeout(Some(LOOPBACK_REPLY)).ok()?;
+    stream.set_write_timeout(Some(LOOPBACK_REPLY)).ok()?;
+    let ask = format!("GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n", port);
+    stream.write_all(ask.as_bytes()).ok()?;
+    let deadline = Instant::now() + LOOPBACK_REPLY;
+    for line in BufReader::new(stream.take(8192)).lines() {
+        let line = line.ok()?;
+        if line.is_empty() || Instant::now() > deadline {
+            return None;
+        }
+        if let Some((name, value)) = line.split_once(':') {
+            if name.eq_ignore_ascii_case("x-dkmt-actual-computer") {
+                return Some(value.trim().to_string());
+            }
+        }
+    }
+    None
+}
 
 fn same_pc_entry(
     configured: &TunnelEntry,
@@ -204,7 +231,7 @@ fn same_pc_entry(
     if this_pc.trim().is_empty()
         || !same(&device.name)
         || !same(text("pc"))
-        || secret.is_empty()
+        || secret.len() < MIN_DIRECT_SECRET
         || assert_header_safe_ascii(secret, "localSecret").is_err()
     {
         return None;
@@ -671,7 +698,7 @@ pub fn collect_secrets(
 pub fn sanitize_text(text: &str, secrets: &[String]) -> String {
     let mut res = text.to_string();
     for s in secrets {
-        if !s.is_empty() && res.contains(s.as_str()) {
+        if s.len() >= 4 && res.contains(s.as_str()) {
             res = res.replace(s.as_str(), "[REDACTED]");
         }
     }

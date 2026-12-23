@@ -474,7 +474,7 @@ pub fn request_health(
 
 /// One device's health in the shape `list_devices --json` prints.
 pub fn probe_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Duration) -> Value {
-    let mut out = json!({
+    let out = json!({
         "alias": device.alias,
         "name": device.name,
         "devtunnel_status": "Unconfigured",
@@ -482,25 +482,34 @@ pub fn probe_device(pool: &HttpPool, cfg: &Loaded, device: &Device, timeout: Dur
         "elapsed_ms": Value::Null,
         "preferred_transport": "desktop-commander-mcp",
     });
-    let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
+    let Some(tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()) else {
         return out;
     };
-    let mut probed = None;
-    if let Some(mut local) = cfg.same_pc_tunnel(device) {
-        let got = request_health(pool, cfg, &mut local, &mut Vec::new(), timeout);
-        if matches!(&got.0, Ok(r) if r.status == 200) {
-            tunnel = local;
-            probed = Some(got);
+    if let Some(local) = cfg.same_pc_tunnel(device) {
+        let found = probe_channel(pool, cfg, device, local, timeout, out.clone());
+        if found["online"] == true || found["preferred_transport"] == "blocked-wrong-pc" {
+            return found;
         }
     }
+    probe_channel(pool, cfg, device, tunnel.clone(), timeout, out)
+}
+
+fn probe_channel(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    device: &Device,
+    mut tunnel: TunnelEntry,
+    timeout: Duration,
+    mut out: Value,
+) -> Value {
     out["transport_mode"] = json!(tunnel.transport());
-    let (res, elapsed_ms) = probed
-        .unwrap_or_else(|| request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout));
+    let (res, elapsed_ms) = request_health(pool, cfg, &mut tunnel, &mut Vec::new(), timeout);
     let resp = match res {
         Ok(r) => r,
         Err(e) => {
             out["devtunnel_status"] = json!("Offline");
-            out["reason"] = json!(sanitize_text(&e.reason, &cfg.secrets));
+            let reason = sanitize_text(&e.reason, &cfg.secrets);
+            out["reason"] = json!(sanitize_text(&reason, &[tunnel.local_secret]));
             return out;
         }
     };

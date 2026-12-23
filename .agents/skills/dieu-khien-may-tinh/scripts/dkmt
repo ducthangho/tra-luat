@@ -20,18 +20,19 @@ source_id() {
   (cd "${RUST_DIR}" && find . -name target -prune -o -type f -print0 | LC_ALL=C sort -z \
     | xargs -0 sha256sum | sha256sum | cut -c1-64)
 }
+mark() { printf '%s\n' "$WANT" >"$1.tmp" && mv -f "$1.tmp" "$1"; }
 ready() { [[ -x "$BIN" && "$(cat "$STAMP" 2>/dev/null)" == "$WANT" ]]; }
 
 # Runs under the lock, so a second caller waits and then finds the work done.
 build_locked() {
   exec 9>"$LOCK"
-  flock "$@" 9 || return 0
+  flock "$@" 9 || { exec 9>&-; return 0; }
+  WANT="$(source_id)"
   if ready; then exec 9>&-; return 0; fi
-  # Compilers and crate build scripts get this list only, never the session's keys.
+  # Compilers and crate build scripts get these names only, never the session's keys.
   local v keep=()
   while IFS= read -r v; do
-    if [[ "$v" =~ ^(HOME|PATH|TMPDIR|LANG|CARGO_.*|RUSTUP_.*|SSL_CERT_(FILE|DIR)|(https?|no|HTTPS?|NO|all|ALL)_(proxy|PROXY))$ \
-        && ! "$v" =~ (TOKEN|SECRET|KEY|PASSWORD) ]]; then
+    if [[ "$v" =~ ^(HOME|PATH|TMPDIR|LANG|(CARGO|RUSTUP)_HOME|RUSTUP_TOOLCHAIN|CARGO_HTTP_CAINFO|SSL_CERT_(FILE|DIR)|(https?|no|HTTPS?|NO|all|ALL)_(proxy|PROXY))$ ]]; then
       keep+=("${v}=${!v}")
     fi
   done < <(compgen -e)
@@ -40,9 +41,10 @@ build_locked() {
     9>&- </dev/null >"$LOG" 2>&1 || rc=1
   if [[ "$rc" == 0 ]]; then
     rm -f "$FAILED"
-    printf '%s\n' "$WANT" >"$STAMP"
+    # Sources edited while cargo ran: leave the binary unstamped, so the next call builds again.
+    if [[ "$(source_id)" == "$WANT" ]]; then mark "$STAMP"; fi
   else
-    printf '%s\n' "$WANT" >"$FAILED"
+    mark "$FAILED"
   fi
   exec 9>&-   # or the router's daemon would inherit the lock
   return "$rc"
@@ -51,29 +53,24 @@ build_locked() {
 mkdir -p "$BIN_DIR"
 WANT="$(source_id)"
 
-case "${1:-}" in
-  prepare)
-    if build_locked && ready; then echo "$BIN"; exit 0; fi
-    echo "dkmt: build failed, see ${LOG}" >&2
-    exit 1 ;;
-  __build) build_locked -n; exit ;;
-esac
-
-ready && exec "$BIN" "$@"
+if [[ "${1:-}" == __build ]]; then build_locked -n; exit; fi
 
 can_build=0
 command -v cargo >/dev/null 2>&1 || [[ -x "${HOME}/.cargo/bin/cargo" ]] && can_build=1
 
-# First word that is not a global option decides whether the Python router can serve this call.
+# The subcommand decides whether the Python router can serve this call. It accepts no other option
+# before the subcommand, so any other one is left to the Rust router.
 cmd="" skip=0
 for a in "$@"; do
   if [[ "$skip" == 1 ]]; then skip=0; continue; fi
   case "$a" in
     --devices-file|--tunnels-file|--config-file) skip=1 ;;
-    -*) ;;
+    --devices-file=*|--tunnels-file=*|--config-file=*|--no-daemon) ;;
     *) cmd="$a"; break ;;
   esac
 done
+
+[[ "$cmd" != prepare ]] && ready && exec "$BIN" "$@"
 
 case "$cmd" in
   list_devices|call|benchmark)
@@ -91,4 +88,5 @@ if ! build_locked || ! ready; then
   echo "dkmt: build failed, see ${LOG}" >&2
   exit 1
 fi
+if [[ "$cmd" == prepare ]]; then echo "$BIN"; exit 0; fi
 exec "$BIN" "$@"

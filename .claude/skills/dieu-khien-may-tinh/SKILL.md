@@ -23,7 +23,7 @@ D="$(git rev-parse --show-toplevel)/.agents/skills/dieu-khien-may-tinh/scripts/d
 "$D" call start_process --device Desktop --args-file "$TEP_JSON"
 ```
 
-- Không cần cài gì trước. Khi chưa có bản Rust, `dkmt` trả lời ngay bằng bản Python và biên dịch ở nền khoảng 30 giây. Các lượt sau tự chuyển sang bản Rust. Đừng tự chạy `cargo build` hay chờ.
+- Không cần cài gì trước. Container chỉ cần `python3`; có thêm `cargo` thì `dkmt` tự biên dịch. Khi chưa có bản Rust, `dkmt` trả lời ngay bằng bản Python và biên dịch ở nền khoảng 30 giây. Các lượt sau tự chuyển sang bản Rust. Đừng tự chạy `cargo build` hay chờ. Nếu biên dịch hỏng, `dkmt` ở lại bản Python; xem `~/.dkmt/bin/build.log`, sửa xong thì chạy `dkmt prepare`.
 - Ghi tham số ra tệp JSON trong thư mục nháp rồi truyền `--args-file`, để `$`, dấu nháy và dấu `\` không bị shell đổi.
 - Lệnh PowerShell dài: gộp nhiều bước vào một lượt `start_process`, vì mỗi lượt gọi tốn 0,5–2 giây trên đường mạng.
 - Các lượt chỉ đọc, độc lập nhau thì gọi song song. Các lượt có tác dụng phụ thì gọi lần lượt.

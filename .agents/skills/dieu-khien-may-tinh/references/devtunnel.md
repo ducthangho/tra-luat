@@ -106,9 +106,9 @@ Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. 
 
 ### Gọi chính máy này (loopback)
 
-Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio`) và `dc-router.py` nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. Kết quả ghi `transport: "loopback"`.
+Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio`) và `dc-router.py` nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. `call --json` ghi `transport: "loopback"`, `list_devices --json` ghi `preferred_transport: "loopback"`; `mcp-stdio` trả nguyên kết quả của host nên không có trường này.
 
-- Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đang mở. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
+- Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đó tự xưng đúng tên máy này khi được hỏi `/health` không kèm khóa. Khóa và tham số chỉ được gửi sau bước hỏi này, vì tệp trạng thái của host đã tắt vẫn còn đó và cổng có thể đã thuộc về chương trình khác. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
 - Chỉ gửi lại qua kênh đã cấu hình khi host chắc chắn chưa chạy lệnh. Mất phản hồi của lệnh có tác dụng phụ vẫn trả mã `4`.
 - `--force-transport devtunnel` và `benchmark` luôn đo kênh đã cấu hình. `DKMT_DISABLE_LOOPBACK=1` tắt đường tắt. `dc-mcp-server.mjs` chưa có đường tắt này.
 - Đo ngày 23-12-2026 bằng PowerShell trên từng máy, 5 lượt sau lượt đầu, cùng một lời gọi `get_file_info`: ASUS 51–138 ms so với 233–786 ms qua relay; Desktop 4–19 ms so với 113–523 ms. Đó là thời gian HTTP tới host, chưa gồm khởi động bộ định tuyến.

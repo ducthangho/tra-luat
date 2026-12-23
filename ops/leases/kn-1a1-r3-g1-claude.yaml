@@ -16,8 +16,8 @@ recorder_is_dispatcher: true
 leased_at_utc: '2026-12-14T11:39:39Z'
 heartbeat_at: '2026-12-14T11:39:39Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-14T17:39:39Z'
-lease_expires_at_utc: '2026-12-14T17:39:39Z'
+lease_until: '2026-12-14T17:32:16Z'
+lease_expires_at_utc: '2026-12-14T17:32:16Z'
 role: executor
 provider: anthropic_claude
 executor: claude
@@ -73,3 +73,12 @@ cam_tuyet_doi:
 - Chỉ ghi trong worktree riêng và hai tệp của write set sau khi đọc lại lease.
 - Không sửa đặc tả, workflow hay quyền cấp lease. Không bỏ nháp, auto-merge, merge hoặc land.
 - Hết hạn lease thì ngừng ghi và bàn giao.
+thu_hoi_bang_rut_han:
+  luc: '2026-12-23T16:17:30Z'
+  han_cu: '2026-12-14T17:39:39Z'
+  han_moi: '2026-12-14T17:32:16Z'
+  boi: Land Operator Claude (Claude Duet), ghi ho chu kho
+  ly_do: 'KN-1A1 r3/g1 da land qua PR #1714 (merge 1e35948e luc 2026-12-14T17:32:16Z). Lease khong duoc rut sau land
+    va da tu het han luc 2026-12-14T17:39:39Z; ban nay ghi nha lease, rut han ve dung luc merge. M8 da dang va doc lai.'
+  duyet_m7: https://github.com/ducthangho/tra-luat/pull/1714#issuecomment-7707884464
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1687#issuecomment-7999402753

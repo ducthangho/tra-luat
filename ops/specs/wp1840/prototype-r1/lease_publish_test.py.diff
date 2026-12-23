@@ -1,0 +1,73 @@
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index 4e07d15d3..550f60af7 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -18980,6 +18980,68 @@ def t301_wp1837_b_dot_bien_chan_toi_uu_gia():
+     bang(killed == 19, f"tổng đột biến bị giết phải bằng 19/19, thấy {killed}")
+ 
+ 
++@ca
++def t302_wp1840_c_parity_production_moi_vs_baseline_cu():
++    """Pha C (#1840): `ai-dang-giu` qua `_PhienQuetKho` (KhoObject) khớp từng byte stdout & rc với đường cũ
++    trên 4 tình huống (sạch, đang giữ, tụt sau, guard standalone) × 2 chế độ cờ, đồng thời giảm spawn rõ rệt."""
++    import contextlib, io
++    mod = _nap_cong()
++    with San() as s:
++        kho = _fx_kho_tinh_huong(s)
++        for ten, cay in kho.items():
++            for co in ((), ("--du-bao",)):
++                buf_moi, buf_cu = io.StringIO(), io.StringIO()
++                with contextlib.redirect_stdout(buf_moi):
++                    rc_moi = mod.main(["ai-dang-giu", "ops/x.md", "--root", str(cay), *co])
++                goc_cu = mod._GOI_GIT_GOC
++                mod._GOI_GIT_GOC = None
++                try:
++                    with contextlib.redirect_stdout(buf_cu):
++                        rc_cu = mod.main(["ai-dang-giu", "ops/x.md", "--root", str(cay), *co])
++                finally:
++                    mod._GOI_GIT_GOC = goc_cu
++                bang((rc_moi, buf_moi.getvalue()) == (rc_cu, buf_cu.getvalue()),
++                     f"lệch parity Pha C ở {ten} {co}: rc {rc_moi} vs {rc_cu}")
++
++
++@ca
++def t303_wp1840_c_benchmark_smoke_tren_production_reader():
++    """Pha C (#1840): chạy `benchmark.py --mode smoke --candidate-callable ops.lease_publish:_wp1160_benchmark_adapter`
++    thật — bắt buộc `rc=0`, `candidate_kind=='production_reader'`, `oracle.ok==True`, `Dw==0`, `G_cand(W2)==G_cand(W1)<G_base(W2)`."""
++    import json
++    bench = SCRIPT.parent / "acceptance" / "wp1160-perf" / "benchmark.py"
++    env = dict(os.environ, PYTHONPATH=str(SCRIPT.parent.parent))
++    p = subprocess.run(
++        [sys.executable, str(bench), "--mode", "smoke", "--seed", "1160", "--repeats", "1",
++         "--candidate-callable", "ops.lease_publish:_wp1160_benchmark_adapter"],
++        capture_output=True, text=True, encoding="utf-8", env=env,
++    )
++    bang(p.returncode == 0, f"benchmark production_reader thất bại rc={p.returncode}: {p.stderr[:300]}")
++    rep = json.loads(p.stdout)
++    bang(rep["meta"]["candidate_kind"] == "production_reader", f"sai candidate_kind: {rep['meta']}")
++    bang(rep["oracle"]["ok"] is True and rep["oracle"]["ly_do"] == [], f"oracle đỏ: {rep['oracle']}")
++    w1c, w2c = rep["workloads"]["W1"]["candidate"], rep["workloads"]["W2"]["candidate"]
++    w2b = rep["workloads"]["W2"]["baseline"]
++    bang(w1c["Dw"] == 0 and w2c["Dw"] == 0 and w1c["Gw"] == w2c["Gw"] < w2b["real_spawn_count"],
++         f"không đạt bất biến/giảm spawn: W1={w1c['Gw']} W2={w2c['Gw']} base={w2b['real_spawn_count']}")
++
++
++@ca
++def t304_wp1840_c_fail_closed_khong_roi_ve_duong_cu():
++    """Pha C (#1840): khi `KhoObject` ném `Chan(12)` (shallow/hỏng store/quá ngân sách), `ai-dang-giu` phải fail-closed rc=12
++    chứ không âm thầm rơi về đường `ls-tree`/`cat-file` cũ."""
++    from unittest import mock
++    mod = _nap_cong()
++    with San() as s:
++        kho = _fx_kho_tinh_huong(s)
++        def hong_kho(*_a, **_kw):
++            raise mod.Chan(mod.RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: KhoObject bị chặn mô phỏng")
++        with mock.patch.object(mod, "KhoObject", side_effect=hong_kho):
++            rc, out, err = _goi_main(mod, "ai-dang-giu", "ops/x.md", "--root", str(kho["sach"]), "--du-bao")
++        bang(rc == mod.RC_KHONG_XAC_DINH and "KhoObject bị chặn mô phỏng" in (out + err),
++             f"phải fail-closed rc=12, thấy rc={rc} err={err!r}")
++
++
+ def main(chon=None, nen=None, so=None) -> int:
+     """`chon`/`nen`/`so` là SEAM của ca meta (`_chay_main_meta`): danh sách ca, nền, sổ bỏ ca — không vá
+     `CA`/`os.name` toàn cục. Chạy thật (`sys.exit(main())`) thì cả ba là None ⇒ argv, `os.name`, `SO_BO_QUA`."""

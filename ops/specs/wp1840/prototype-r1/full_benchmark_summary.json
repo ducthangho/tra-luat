@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "head_sha": "28594ac54b9dc0b4f418542762ba5c75f8028716",
+    "tree_sha": "bb98825a257674ecc8bb9b981eb506dc7273c643",
+    "seed": 1160,
+    "mode": "full",
+    "repeats": 3,
+    "candidate_kind": "production_reader",
+    "platform": "linux",
+    "git_version": "git version 2.56.1",
+    "python_version": "3.12.16"
+  },
+  "oracle": {
+    "ok": true,
+    "ly_do": []
+  },
+  "workloads": {
+    "W1": {
+      "ref_count": 120,
+      "distinct_roots": 1,
+      "store_count": 1,
+      "baseline_spawns": 500,
+      "baseline_median_ms": 1984.406,
+      "candidate_Gw": 15,
+      "candidate_observed_spawns": 15,
+      "candidate_median_ms": 155.062,
+      "Fw": 6,
+      "Iw": 1,
+      "sum_M": 6,
+      "Dw": 0,
+      "M_by_phase": {
+        "ancestry": 1,
+        "phase_1_lease": 5,
+        "phase_2_guard": 0,
+        "phase_3_forecast": 0
+      },
+      "phase_hits": {
+        "ancestry": 0,
+        "phase_1_lease": 0,
+        "phase_2_guard": 2,
+        "phase_3_forecast": 14
+      }
+    },
+    "W2": {
+      "ref_count": 790,
+      "distinct_roots": 1,
+      "store_count": 1,
+      "baseline_spawns": 3180,
+      "baseline_median_ms": 12587.014,
+      "candidate_Gw": 15,
+      "candidate_observed_spawns": 15,
+      "candidate_median_ms": 436.208,
+      "Fw": 6,
+      "Iw": 1,
+      "sum_M": 6,
+      "Dw": 0,
+      "M_by_phase": {
+        "ancestry": 1,
+        "phase_1_lease": 5,
+        "phase_2_guard": 0,
+        "phase_3_forecast": 0
+      },
+      "phase_hits": {
+        "ancestry": 0,
+        "phase_1_lease": 0,
+        "phase_2_guard": 2,
+        "phase_3_forecast": 14
+      }
+    },
+    "W3": {
+      "ref_count": 790,
+      "distinct_roots": 80,
+      "store_count": 1,
+      "baseline_spawns": 3180,
+      "baseline_median_ms": 12541.089,
+      "candidate_Gw": 173,
+      "candidate_observed_spawns": 173,
+      "candidate_median_ms": 1453.806,
+      "Fw": 6,
+      "Iw": 1,
+      "sum_M": 164,
+      "Dw": 0,
+      "M_by_phase": {
+        "ancestry": 80,
+        "phase_1_lease": 84,
+        "phase_2_guard": 0,
+        "phase_3_forecast": 0
+      },
+      "phase_hits": {
+        "ancestry": 0,
+        "phase_1_lease": 158,
+        "phase_2_guard": 160,
+        "phase_3_forecast": 330
+      }
+    },
+    "W4a": {
+      "ref_count": 120,
+      "distinct_roots": 1,
+      "store_count": 2,
+      "baseline_spawns": 500,
+      "baseline_median_ms": 2019.49,
+      "candidate_Gw": 15,
+      "candidate_observed_spawns": 15,
+      "candidate_median_ms": 152.959,
+      "Fw": 6,
+      "Iw": 1,
+      "sum_M": 6,
+      "Dw": 0,
+      "M_by_phase": {
+        "ancestry": 1,
+        "phase_1_lease": 5,
+        "phase_2_guard": 0,
+        "phase_3_forecast": 0
+      },
+      "phase_hits": {
+        "ancestry": 0,
+        "phase_1_lease": 0,
+        "phase_2_guard": 2,
+        "phase_3_forecast": 14
+      }
+    },
+    "W4b": {
+      "ref_count": 120,
+      "distinct_roots": 2,
+      "store_count": 2,
+      "baseline_spawns": 500,
+      "baseline_median_ms": 2075.63,
+      "candidate_Gw": 17,
+      "candidate_observed_spawns": 17,
+      "candidate_median_ms": 181.972,
+      "Fw": 6,
+      "Iw": 1,
+      "sum_M": 8,
+      "Dw": 0,
+      "M_by_phase": {
+        "ancestry": 2,
+        "phase_1_lease": 6,
+        "phase_2_guard": 0,
+        "phase_3_forecast": 0
+      },
+      "phase_hits": {
+        "ancestry": 0,
+        "phase_1_lease": 2,
+        "phase_2_guard": 4,
+        "phase_3_forecast": 18
+      }
+    }
+  }
+}

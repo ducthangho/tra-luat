@@ -1,0 +1,98 @@
+Reviewed commit: fc1425011968a810058e96feb43af25a45d3cbce
+
+## 1. Phạm vi đã đọc
+
+- Gói review: [prompt.snapshot](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/runs-ma3/4f71e5bc/prompt.snapshot), [wp1813-r2.md](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/wp1813-r2.md), [wp1813-r1.md](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/wp1813-r1.md), [diff-C-T.patch](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/diff-C-T.patch), [diff-B-T.patch](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/diff-B-T.patch), [diff-T1.patch](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/diff-T1.patch), [ma-1.json](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/ma-1.json), [ma-2.json](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/ma-2.json), [BAN-GIAO.md](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/BAN-GIAO.md).
+- Mã nguồn tại T: toàn bộ [launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py) (đặc biệt `_khoa_danh_tinh`, `_chup_cay`, `_song_windows`, `_api_job`, `_job_windows`, `_nhot_job_roi_tiep_tuc`, `_giet_windows`, `_giet_khong_job`, `_giet_qua_han`, `_giet_cay`, `lenh_run`, `_chay_agy_doctor`, `_chay_thu_agy_api`), [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_api_test.py), [agy_route.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/agy_route.py), cùng các ca/đột biến liên quan trong [launcher_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_test.py) (`t62`, `t69`, `t78`–`t83`, `t117`, `r387`, `r927`, `r1122`, `r1252`, `r1335`, `r1695`, `r1803`, `r1806`, `r1813`, bảng `DOT_BIEN`/`DOT_BIEN_HARNESS`) và các tệp gọi trong `.claude/dev/`, `.claude/hooks/`, `ops/`, `scripts/`.
+
+## 2. Kết quả kiểm tra trọng điểm (mục 1–4, 6)
+
+- **Dò nơi gọi (mục 1):** Ngoài `_giet_cay` ([launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L1590)) và `_chay_agy_doctor` ([launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L5400)), không còn nơi nào trong kho gọi `_giet_windows` hay `_giet_khong_job` (hàm `_giet_cay` của [agy_route.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/agy_route.py#L156-L167) độc lập). `_chay_thu_agy_api` gọi `_giet_cay(proc.pid, khoa, job=job)` ([launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L7180)). Các chỗ vá `_khoa_danh_tinh` trong bộ test không xung đột tham số `*, handle=None`.
+- **Ghép ngữ nghĩa T1 + mã mới sau `deda408b` (mục 2):**
+  - `lenh_run` ghép sạch với `#1695`/`#1806` (`dfd_kq` đóng trong nhánh lỗi `_nhot_job_roi_tiep_tuc` ở [launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L3316-L3317)) và `#1808` 3c (`agy_route.py exec` chạy bằng `python.exe`, tương thích `CREATE_SUSPENDED` + `NtResumeProcess`).
+  - `_chay_thu_agy_api` ([launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L7169-L7199)) không xấu đi so với B; ngược lại nhánh `thoat_giu_pipe` và hậu duệ lọt ngoài job được T1 xử lý chặt hơn (tìm con qua `con.get(pid)` khi mẹ đã mất khỏi Toolhelp, và kiểm `ngoai` khi job rỗng).
+  - `_api_job()` giữ nguyên mock `K32` của `t79`/`t80` nhờ `isinstance(k, ctypes.CDLL)`. Trong `_r387_don_dep` và `launcher_agy_api_test._con_song`, dù T1 không còn sửa `argtypes` trên singleton `ctypes.windll.kernel32`, handle kernel thật trên Windows bị chặn dưới `0x04000000` (giới hạn 2^24 handle/tiến trình) nên không tràn 32-bit (`suy luận`).
+- **Kiểm L1 (mục 3):**
+  - Handle `p._handle` của `Popen` còn mở suốt nhánh `TimeoutExpired`, nên Windows không tái dùng `p.pid`; truyền `_khoa_danh_tinh(p.pid)` rồi `p.poll()` → `p.kill()` qua handle `Popen` **không dừng nhầm tiến trình**, không treo vô hạn (giữ nguyên giới hạn 30s của `taskkill` từ B và `p.wait(timeout=3)`), không rò handle `job` (`finally` dùng `CloseHandle(c_void_p(job))`) và không báo thành công giả (`return None, ""` → `_agy_han_muc` trả `KHONG_DO_DUOC`). Khi `job=None` và `khoa=None`, hậu duệ có thể còn sống do chỉ dừng mẹ qua `Popen`, đúng thiết kế mục tiêu 2 của đặc tả và vẫn trả `(None, "")`. Tuy nhiên `p.kill()` trần thiếu `suppress(OSError)` (`F-11`).
+  - Hai đột biến của `rlagy_khong_job` ([launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_test.py#L729-L730)) đều có răng thật (đột biến bỏ khoá chết ở chốt `"khoa"`, đột biến bỏ `p.poll() is None` chết ở chốt `"me"`), nhưng thân ca còn hai điểm lỏng nhỏ (`F-12`).
+- **Kiểm L2 (mục 4):** Thay `m._job_windows` bằng `m._nhot_job_roi_tiep_tuc` ở [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_run_test.py#L59) **không làm mất độ phủ**: ở B `_job_windows` vốn đã trả `None`, 8 ca và 33 đột biến của bộ này chỉ đo `_kiem_lenh_agy_run` và metadata `run.json`, còn `_nhot_job_roi_tiep_tuc` được khoá bởi `r1803_windows_khong_tra_124_khi_con_hau_due` và đột biến `r1803_bo_gan_job`/`r1803_bo_treo`.
+- **Kích thước `B..T` (mục 6):** 4 tệp đúng `write_set`, khớp số dòng thêm `+534/-48` ≤ trần `nang_tran` 560 dòng. Không thấy lớp `phong-thu-giet-windows-sot-hau-due` tái xuất hiện.
+
+## 3. Đối chiếu tiêu chí A1–A9
+
+| Tiêu chí | Trạng thái | Ghi chú đối chiếu |
+|---|---|---|
+| A1 | chưa đo | Chưa chạy lặp 20 lượt H/F trên DESKTOP-T9R33P2 cho T; mã `r1252`, `t62`, `r927` giữ nguyên T1. |
+| A2 | chưa đo | Chưa chạy đột biến `xhigh`→`low` H/F trên T. |
+| A3 | chưa đo | Phần Windows H/F chưa đo; theo mã các mỏ neo đột biến A3 còn đủ và khớp duy nhất. |
+| A4 | đạt theo mã (CI/Ubuntu chưa đo) | Mã đủ 5 ID mới của T1, không chạm ca cũ; kết quả Linux container (491 ID) là lời khai bàn giao; Ubuntu CI chưa chạy. |
+| A5 | chưa đo | Chưa chạy cặp B/T Windows F cho trọn `launcher_test.py` và `launcher_agy_api_test.py`. |
+| A6 · F-08 | đạt theo mã (timing chưa đo) | Logic `_chup_cay` và ca/đột biến `r1813` mang nguyên từ T1; đối chứng timing Windows chưa chạy trên T. |
+| A7 · F-09 | đạt theo mã (Windows chưa đo) | Logic `_giet_windows` và 6 tổ hợp `job=None` mang nguyên từ T1; chưa chạy động trên T. |
+| A8 · L1, L2 | đạt theo mã (Windows chưa kiểm độc lập) | `rlagy_khong_job` + 2 đột biến + sửa chữ ký `rlagy_treo` và L2 khớp đặc tả; số đo sống Windows là lời khai bàn giao. |
+| A9 · ghép đúng | đạt theo mã (selftest/`diff --check` chưa đo) | So tĩnh `diff-B-T.patch` trừ `diff-C-T.patch` khớp đúng thứ tự từng dòng `+/-` của `diff-T1.patch`; `C..T` chỉ gồm L1, L2 và test/đột biến L1; selftest `scripts/tl.py` chưa có kết quả. |
+
+## 4. Finding
+
+### F-11 · `du-phong-kill-handle-bo-qua-oserror` · P3
+
+- **Vị trí:** [launcher.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher.py#L5401-L5402) (`_chay_agy_doctor`).
+- **Đường chạy / phản chứng:** Khi `_giet_windows` phát `TerminateJobObject` hoặc `taskkill /F`, tiến trình `p` có thể đang ở pha tự hủy nhân Windows (hoặc thoát với mã `259` `STILL_ACTIVE`) đúng lúc `p.poll()` trả `None`. Khi đó `p.kill()` gọi `TerminateProcess(p._handle, 1)` và trên Windows nhận `ERROR_ACCESS_DENIED` (`PermissionError`), mà `Popen.terminate()` của CPython chỉ nuốt khi `GetExitCodeProcess != 259` nên ném lại `PermissionError` (`suy luận` theo mã chuẩn CPython). Khác với `launcher.py:1070`, `launcher.py:3302`, `agy_route.py:165` và nhánh POSIX ngay dưới (`:5404`), dòng `:5402` không bọc `contextlib.suppress(OSError)`, khiến hàm bỏ qua `p.wait(timeout=3)` và ném ngoại lệ ra ngoài thay vì trả `(None, "")` (trong `doctor`, `finally` vẫn đóng `job` và `_do_agy_bo_sung` vẫn gom về `_AGY_KHONG_DO`).
+- **Hướng sửa:** Bọc `p.kill()` trong `with contextlib.suppress(OSError):`.
+
+### F-12 · `ca-gia-khong-khoa-pid-va-ket-qua-qua-han` · P3
+
+- **Vị trí:** [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/RV/.claude/dev/launcher_agy_test.py#L712-L724) (`rlagy_khong_job`).
+- **Phản chứng:** (1) Ca bỏ qua giá trị trả về của `m._chay_agy_doctor(...)` ở dòng `:723`, nên một đột biến làm nhánh `job=None` trả `(0, "")` thay vì `(None, "")` không bị ca này bắt. (2) `patch.object(m, "_khoa_danh_tinh", return_value=khoa)` trả cùng chuỗi `khoa` cho mọi đối số `pid`; nếu `_chay_agy_doctor` truyền nhầm PID khác `p.pid` (ví dụ `os.getpid()`), cả hai lời gọi `_khoa_danh_tinh` đều nhận `"win:7"` và ca vẫn xanh dù trên Windows thật `_giet_windows` sẽ từ chối `"PID me da doi"` và không diệt con bằng `taskkill /T`.
+- **Hướng sửa:** Khẳng định kết quả trả về bằng `(None, "")` và dùng `side_effect=lambda pid, handle=None: khoa if pid == 7 else "win:sai"`.
+
+## 5. Phần không kiểm được
+
+- Reviewer chỉ đọc, không chạy lệnh: không tự xác minh kết quả chạy trên Linux/Windows trong [BAN-GIAO.md](file:///F:/tl-win/session_015Gtxra8Yo8jUsUzWA15qEK/goi/BAN-GIAO.md), không chạy `git diff --check`, `scripts/tl.py --selftest`, `full_mutant_audit` hay CI.
+- Các phép đo Windows A1, A2, A3, A5, A6 (timing), A7 (Windows thật), Ubuntu CI và selftest chưa chạy trên T.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1813",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "fc1425011968a810058e96feb43af25a45d3cbce",
+  "luc": "2026-12-24T07:36:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/3",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F-11",
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "muc": "P3"
+    },
+    {
+      "id": "F-12",
+      "class_slug": "ca-gia-khong-khoa-pid-va-ket-qua-qua-han",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "finding_ids": ["F-11"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-gia-khong-khoa-pid-va-ket-qua-qua-han",
+      "finding_ids": ["F-12"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

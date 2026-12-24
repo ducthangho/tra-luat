@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1813",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "fc1425011968a810058e96feb43af25a45d3cbce",
+  "luc": "2026-12-24T07:43:39Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp1813-r2-g2/ma-3/reviewruns/4f71e5bc/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F-11",
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "muc": "P3"
+    },
+    {
+      "id": "F-12",
+      "class_slug": "ca-gia-khong-khoa-pid-va-ket-qua-qua-han",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "finding_ids": [
+        "F-11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-gia-khong-khoa-pid-va-ket-qua-qua-han",
+      "finding_ids": [
+        "F-12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -59,7 +59,7 @@ MAX_PROXY_HEADER_BYTES = 64 * 1024
 PORT_OWNER_TIMEOUT = 0.75
 MAX_PORT_OWNER_BYTES = 16 * 1024
 PC_HEADER = "x-dkmt-actual-computer"
-HELLO_LIMIT = 5.0  # for a computer to say its name, once connected
+HELLO_LIMIT = 5.0  # to say its name, once connected: the relay answers for a computer that is off
 
 PRE_EXEC_HTTP_STATUSES = {401, 403, 404, 405, 407, 429}
 CLIENT_REQ_HTTP_STATUSES = {400, 413, 415}
@@ -2099,8 +2099,6 @@ def _say_hello(
         if status == 401:
             return "http_401", renewed
         why = f"http_{status} without a computer name"
-    except TimeoutError:
-        why = "devtunnel_timeout"
     except Exception as exc:
         why = str(exc) if isinstance(exc, ProxyUnreachable) else f"connection_error: {type(exc).__name__}"
     return f"host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; {why}", renewed
@@ -2272,11 +2270,7 @@ def _call_primary(
     secrets: list[str] | None = None,
     hello: bool = True,
 ) -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
-    """`_call_mcp_http` on the bridge, renewing the connect token before expiry or after a relay 401.
-
-    The relay takes connections, and answers, for a computer that is off, so the computer is asked for
-    its name first: while the tool is not sent, it certainly did not run.
-    """
+    """`_call_mcp_http` on the bridge, renewing the connect token before expiry or after a relay 401."""
     url = tunnel["url"] + "/mcp"
     _validate_proxy_for_url(url, device["alias"])
     renewed = False

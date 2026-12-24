@@ -549,7 +549,7 @@ impl HttpPool {
         &self,
         req: &HttpReq,
         net: &NetCtx,
-        fresh: bool,
+        force_fresh: bool,
         keep: bool,
     ) -> Result<HttpResponse, HttpError> {
         let parsed = parse_basic_url(req.url).map_err(|e| HttpError::identity(e.0))?;
@@ -560,7 +560,7 @@ impl HttpPool {
             parsed.host.to_ascii_lowercase(),
             parsed.port
         );
-        let idle = if fresh {
+        let idle = if force_fresh {
             None
         } else {
             self.take_idle(&pool_key(&base_key, &route))
@@ -1310,8 +1310,7 @@ mod tests {
         heard.note(mcp, "PC-1", 0, true, now);
         assert!(heard.recently("https://a.example/health", "pc-1", now + Duration::from_secs(24)));
         assert!(!heard.recently(mcp, "PC-1", now + Duration::from_secs(26)));
-        assert!(!heard.recently("https://b.example/mcp", "PC-1", now));
-        assert!(!heard.recently(mcp, "PC-2", now));
+        assert!(!heard.recently("https://b.example/mcp", "PC-1", now) && !heard.recently(mcp, "PC-2", now));
         heard.note(mcp, "PC-1", 0, false, now);
         heard.note(mcp, "PC-1", 0, true, now);
         assert!(!heard.recently(mcp, "PC-1", now), "that request began before the loss");

@@ -461,6 +461,7 @@ class Far:
 
     def __init__(self, health, tool):
         self.seen, self.over, outer = [], threading.Event(), self
+        turn = {"health": iter(range(1, 99)), "tool": iter(range(1, 99))}
 
         class Handler(BaseHTTPRequestHandler):
             protocol_version, dead, log_message = "HTTP/1.1", False, lambda *_: None
@@ -468,7 +469,7 @@ class Far:
             def do_GET(self, kind="health", plan=health):
                 self.rfile.read(int(self.headers.get("Content-Length", 0)))
                 outer.seen.append((kind, self.client_address[1]))
-                a = CUT if self.dead else plan(outer.kinds().split().count(kind))
+                a = CUT if self.dead else plan(next(turn[kind]))
                 if a in (SILENT, CUT):
                     outer.over.wait(60 if a == SILENT else 1)
                     self.close_connection = True
@@ -510,18 +511,18 @@ def far_cases(router, tmp, kind):
         text = json.dumps(json.loads(answer), ensure_ascii=False)
         return 20 if "FALLBACK_REQUIRED" in text else 4 if "OUTCOME_UNKNOWN" in text else 0, text
 
-    def one_call(rc, kinds, health=ok, tool=ok, says="", mints=0, then=None, more=(), fallback=False, **env):
+    def one_call(rc, kinds, health=ok, tool=ok, says="", mints=0, then=None, more=(), fallback=False, cmd=None, **env):
         """`then` is the answer to every `/health` but the first."""
         far, mcp, t0 = Far(lambda n: then if then and n > 1 else health, lambda n: tool), kind == "mcp", time.monotonic()
         r = run_case(router, tmp, rc=0 if mcp else rc, name="FAR-PC", relay=far, fallback=fallback,
                      env={"DKMT_DAEMON_IDLE_SEC": "20", **env},
-                     command=[] if mcp else ["call", "start_process", json.dumps(args), "--device", "ME", "--json", *more],
+                     command=cmd or [] if mcp or cmd else ["call", "start_process", json.dumps(args), "--device", "ME", "--json", *more],
                      stdin=mcp_line("start_process", **args) if mcp else "", may_fall_back=fallback)
         code, text = as_code(r.stdout) if mcp else (rc, r.out)
         same = ("host_unreachable" in text) == (says == "host_unreachable")
         assert code == rc and says in text and same, f"{code}, expected {rc} {says}: {text}"
         assert (far.kinds(), r.mints, len(r.third.ran)) == (kinds, mints, int(fallback)), (far.seen, r.mints)
-        assert time.monotonic() - t0 < 12, time.monotonic() - t0
+        assert time.monotonic() - t0 < 12 + getattr(tool, "wait", 0), time.monotonic() - t0
 
     @contextmanager
     def session(health=lambda n: ok, tool=lambda n: ok, timeout=65):
@@ -584,20 +585,21 @@ def far_cases(router, tmp, kind):
         "named_401": partial(one_call, 0, "health tool", say(401)),
         "named_401_in_body": partial(one_call, 0, "health tool", say(401, named=False, body={"pc": "FAR-PC"}), **keep),
         "401_without_renewal": partial(one_call, 20, "health", no, says="http_401", **keep),
+        **({"late_answer": late_answer_does_not_hide_a_loss} if kind == "mcp" else {}),
     }
     if os.name == "posix":
         cases["401_then_new_token"] = partial(one_call, 0, "health health tool", no, then=ok, mints=1)
         cases["401_for_ever"] = partial(one_call, 20, "health health", no, says="http_401", mints=1)
+        cases["named_401_for_the_tool"] = partial(one_call, 20, "health tool", tool=say(401, named=False, body={"pc": "FAR-PC"}))
         cases["401_again_for_the_tool"] = partial(one_call, 20, "health health tool", no, no, then=ok, mints=1)
     if kind != "mcp":
+        cases["benchmark"] = partial(one_call, 0, "health" + 4 * " tool", say(named=False), cmd="benchmark --device ME --iterations 1".split())
         cases["silent:forced"] = partial(off, 10, "health", SILENT, more=["--force-transport", "devtunnel"])
         cases["other_channel"] = partial(off, 0, "health", say(502, named=False), fallback=True)
     if kind != "cli":
         cases["asked_once"] = asked_once
         cases["lost:silent"] = partial(lost_answer, SILENT)
         cases["lost:nameless"] = partial(lost_answer, say(502, named=False, last=True))
-    if kind == "mcp":
-        cases["late_answer"] = late_answer_does_not_hide_a_loss
     return {f"far:{n}": f for n, f in cases.items()}
 
 
@@ -1119,10 +1121,10 @@ def docs_name_one_entry_point():
 
 
 def exit_20_says_the_computer_may_be_off():
-    for name in ("SKILL.md", "references/devtunnel.md"):
+    for name, only in (("SKILL.md", "chắc chắn chưa thực thi trên máy đích"), ("references/devtunnel.md", "")):
         text = (SKILL / name).read_text(encoding="utf-8")
         part = " ".join(re.search(r"`20`:? `fallback_required`.*?(?=\n\n|\Z)", text, re.S)[0].split())
-        for say_so in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử"):
+        for say_so in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử", only):
             assert say_so in part, (name, say_so)
 
 

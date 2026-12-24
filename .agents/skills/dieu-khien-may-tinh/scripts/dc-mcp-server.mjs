@@ -1388,13 +1388,14 @@ function httpRequestOnce(
 
     const attachRequest = (agentVal) => {
       reqOpts.agent = agentVal;
-      const { maxSockets } = agentVal;
       if (hello) {
         for (const [name, idle] of Object.entries(agentVal.freeSockets)) {
           if (name.startsWith(`${targetHost}:${port}:`)) idle.forEach((sock) => sock.destroy());
         }
         // Do not queue behind commands that are still running.
+        const { maxSockets } = agentVal;
         agentVal.maxSockets = Infinity;
+        queueMicrotask(() => { agentVal.maxSockets = maxSockets; });
       }
       const req = transport.request(reqOpts, (res) => {
         gotResponse = true;
@@ -1527,8 +1528,6 @@ function httpRequestOnce(
         });
         res.on('error', (err) => finishErr(err, 'post_send'));
       });
-
-      if (hello) agentVal.maxSockets = maxSockets;
 
       const limitTotal = (ms) => {
         clearTimeout(totalTimer);
@@ -1773,7 +1772,7 @@ async function askHost(device, method, url, ...rest) {
   let pc = '';
   try {
     const res = await askHostOnce(device, method, url, ...rest);
-    pc = res.pc;
+    pc = res.body && res.pc;
     return res;
   } finally {
     if (!pc) Object.assign(heard, { losses: heard.losses + 1, at: -Infinity });

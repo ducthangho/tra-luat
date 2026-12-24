@@ -164,7 +164,7 @@ fn ask(
 ) -> Result<Result<Answer, HttpError>, WrongPc> {
     let began = pool.heard().entry(req.url, expected_pc).0;
     let asked = ask_once(pool, req, net, expected_pc, fresh);
-    let named = matches!(&asked, Ok(Ok(a)) if !a.pc.is_empty());
+    let named = matches!(&asked, Ok(Ok(a)) if a.body.is_some() && !a.pc.is_empty());
     pool.heard().note(req.url, expected_pc, began, named, Instant::now());
     asked
 }
@@ -929,8 +929,7 @@ pub fn lost_in_daemon(env: &EnvCtx, spec: &CallSpec, reason: &str) -> ExecOutput
 }
 
 /// Call over the primary channel, refreshing the connect token before expiry or after a relay 401.
-/// A computer that has not answered lately is asked for its name first: while the tool is not sent,
-/// it certainly did not run.
+/// With `hello`, a computer that has not answered lately is asked for its name before the tool is sent.
 #[allow(clippy::too_many_arguments)]
 pub fn call_primary(
     pool: &HttpPool,
@@ -942,6 +941,7 @@ pub fn call_primary(
     clean_args: &Map<String, Value>,
     connect: Duration,
     read: Duration,
+    hello: bool,
 ) -> Result<McpHttpResult, WrongPc> {
     if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
         try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
@@ -972,7 +972,7 @@ pub fn call_primary(
         call_mcp_http(pool, &net, &ep, tool, &args)
     };
     let mut renewed = false;
-    if !tunnel.loopback && !pool.heard().recently(&url, &device.name, Instant::now()) {
+    if hello && !tunnel.loopback && !pool.heard().recently(&url, &device.name, Instant::now()) {
         let limits = (connect, read.min(HELLO_LIMIT));
         let hello = ask_health(pool, cfg, device, tunnel, secrets, limits, true)?;
         if let Some(e) = not_there(hello.0) {
@@ -1007,7 +1007,7 @@ pub fn call_nearest(
             secrets.push(local.local_secret.clone());
         }
         match call_primary(
-            pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read,
+            pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read, false,
         ) {
             Ok(res) if !res.ok && res.stage() == Stage::PreExec => {}
             done => {
@@ -1016,7 +1016,7 @@ pub fn call_nearest(
             }
         }
     }
-    call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read)
+    call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read, true)
 }
 
 pub fn execute_call(
@@ -1052,18 +1052,11 @@ pub fn execute_call(
             None => Err("devtunnel_unconfigured".to_string()),
             Some(mut tunnel) => {
                 // `--force-transport devtunnel` keeps testing the configured channel itself.
-                let call = if spec.force_transport == "devtunnel" { call_primary } else { call_nearest };
-                let res = call(
-                    pool,
-                    &cfg,
-                    &mut tunnel,
-                    &mut secrets,
-                    &device,
-                    spec.tool,
-                    &clean_args,
-                    connect,
-                    read,
-                );
+                let res = if spec.force_transport == "devtunnel" {
+                    call_primary(pool, &cfg, &mut tunnel, &mut secrets, &device, spec.tool, &clean_args, connect, read, true)
+                } else {
+                    call_nearest(pool, &cfg, &mut tunnel, &mut secrets, &device, spec.tool, &clean_args, connect, read)
+                };
                 transport = tunnel.transport();
                 let say = Outcome {
                     tool: spec.tool,
@@ -1380,7 +1373,7 @@ fn benchmark(
             };
             let args = args.as_object().cloned().unwrap_or_default();
             let res = call_primary(
-                pool, cfg, &mut tunnel, secrets, &device, tool, &args, connect, read,
+                pool, cfg, &mut tunnel, secrets, &device, tool, &args, connect, read, false,
             )?;
             stats.add(&res);
             let Some(result) = res.good_result() else {
@@ -1416,6 +1409,7 @@ fn benchmark(
         &Map::new(),
         connect,
         read,
+        false,
     )?;
     stats.add(&probe);
     let compression_probe = json!({

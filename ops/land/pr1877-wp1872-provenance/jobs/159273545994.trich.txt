@@ -1,0 +1,10 @@
+2026-12-24T07:28:02.1029454Z Image: ubuntu-26.04
+2026-12-24T07:28:02.9220775Z ##[group]Run git config --global core.autocrlf false
+2026-12-24T07:28:02.9705971Z ##[group]Run actions/checkout@v4
+2026-12-24T07:28:14.4678104Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-24T07:28:14.4678528Z 5650b6483bfc5154e58bf6c9f961ebc4139b034e
+2026-12-24T07:28:16.1452420Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T07:28:16.1480789Z 5650b6483bfc5154e58bf6c9f961ebc4139b034e
+2026-12-24T07:28:16.1717557Z ##[group]Run actions/setup-python@v5
+2026-12-24T07:28:16.3438593Z ##[group]Run python ops/nhanh_don_duoc_test.py
+2026-12-24T07:28:58.4639248Z ##[group]Run actions/upload-artifact@v4

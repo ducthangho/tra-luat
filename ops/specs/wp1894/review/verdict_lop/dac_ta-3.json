@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1894",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b6a4cbd8eaa8976239e6e891c8c8006e8a935d77e51be5ab4f283fd000d77b84",
+  "luc": "2026-12-24T18:50:15Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1894-bundle-d3\\dac_ta_3_report.md | spec_sha256=b6a4cbd8eaa8976239e6e891c8c8006e8a935d77e51be5ab4f283fd000d77b84 | base_sha=c5e52890c1f0d0080e0e196d69d43f436c9c7c2f",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1894-r1-d1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1894-r1-d1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1894-r1-d1-f06",
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "finding_ids": [
+        "wp1894-r1-d1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "finding_ids": [
+        "wp1894-r1-d1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dac-ta-lexer-xung-dot-cu-phap-kho-that",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "finding_ids": [
+        "wp1894-r1-d1-f06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo bằng audit_r3_proto.py, audit_r3_adversarial.py và probe_bypasses_and_proto.py: đã vá sạch 21 báo giả pipefail, thêm đệ quy <(...)/${...}/$((...)), mở rộng bash -ec/sh -lc/dash -c và siết loại trừ #3 thành code.strip() == 'import pip', NHƯNG còn hở fail-open cùng cơ chế (đã chạy thật Python 3.12 trả rc=0, pip 25.0.1): (1) MAU_MPIP=^-mpip(?:[0-9.]*|\\..+)?$ bỏ lọt cờ ngắn CPython gộp với -m (-Bmpip, -Ompip, -Bumpip, -Impip, -Empip, -Bmpip.__main__); (2) luật -c <code> chỉ bắt -c rời, bỏ lọt -Bc 'import pip._internal...' và mã dính -c'import pip._internal...' / -Bc'import pip._internal...'; (3) luật shell -c L63 chỉ lấy 'đối số chuỗi lệnh tiếp theo' và tiền lọc chuỗi con 'pip'/'AL_VER', nên lọt bash -c -- 'pip install ...', bash -c -e 'pip install ...' và bash -c 'p\"i\"p install ...'."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo bằng audit_r3_proto.py, audit_r3_adversarial.py và probe_extra_checks.py: đã đóng nhóm ops/cong_cu.yaml (k.upper()=='AL_VER' trên cả cai.moi_truong lẫn cai.<os>.moi_truong) cùng printf -vAL_VER, local/typeset/declare -n một bước, select AL_VER, bash -ec/sh -lc, <(...) và AL_VER++/--; NHƯNG còn hở 3 đường cùng cơ chế: (1) luật eval/shell -c L63 & L83 bỏ lọt bash -c -- 'true; AL_VER=1.7.12', bash -c -e 'true; AL_VER=1.7.12' và bash -c 'AL_V\"E\"R=1.7.12'; (2) kiểm nameref L83 chỉ bắt gán một dòng =AL_VER, để hở nameref hai bước 'declare -n r; r=AL_VER; r=1.7.12' (0/165 đích POSIX kho thật dùng cờ -n); (3) §2 L53 tách đối số chuyển hướng I/O (>, >>, <, <<<) mà không chốt giữ expansions cho §3 L82, làm 'echo hi > \"${AL_VER:=1.7.12}\"' và 'cat <<< \"${AL_VER:=1.7.12}\"' lọt khi triển khai sát L53."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f03",
+      "class_slug": "dac-ta-lexer-xung-dot-cu-phap-kho-that",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo độc lập bằng audit_r3_proto.py và audit_r3_adversarial.py trên đủ 165/165 đích POSIX kho thật (master@c5e52890): 0 lỗi lex, 0 báo giả, A2 đạt 100%. Đã đóng đủ 4 điểm từ dac_ta-2: (a) luật escape tuần tự cho heredoc mở rộng <<EOF (\\\\, \\$, \\`, \\<newline>; \\\" không escape; quét đủ 4 dạng) cho ops/dung_goi_review.sh:186-221 qua 0 lỗi và chặn \\\\$(pip install ...)/\\\\`pip install ...`/\\\"$(pip install ...)\\\"; (b) <(...)/ >(...) phủ 5/5 vị trí kho thật; (c) (( ... )) cân bằng ngoặc phủ cai_actionlint.sh:72 và mọi dòng (( ... )) ở update-linux.sh, fail-closed trên ((pip install ...); (true)); (d) step.if từ chối ||, chuẩn hóa basename token đầu của shell và làm rõ ngữ cảnh ngoại lệ update-linux.sh ở A1(d)."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f06",
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo bằng verify_r3_citations.py, verify_r3_claims.py và verify_all_numbers_and_a4.py trên master@c5e52890: toàn bộ 33/33 con trỏ file:line duy nhất (45 lần xuất hiện, gồm đủ 8 nhóm con trỏ sai ở r2) đã khớp chính xác 100%; NHƯNG còn 2 con số đếm mô tả trong văn xuôi (chép từ báo cáo dac_ta-2) bị lệch: (1) ops/dung_goi_review.sh:189-219 thực tế có 42 dấu \\` (21 cặp: L189-199=22, L213-219=20), không phải 22 (r3 L29, L50, L115); (2) ops/environment/update-linux.sh ngoài <<'UPDATER_SELFTEST' thực tế có 16 dòng (( ... )) runtime (thiếu L362 'if (( ! apply )); then'), không phải 15 (r3 L29, L45, L114). Hạ mức từ P2 xuống P3."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1894",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2018944d7ae6f2c307db315145d1ae22b87adfa8210cd335f992d1058cbbc443",
+  "luc": "2026-12-24T18:10:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1894-bundle-d2\\dac_ta_2_report.md | spec_sha256=2018944d7ae6f2c307db315145d1ae22b87adfa8210cd335f992d1058cbbc443 | base_sha=c5e52890c1f0d0080e0e196d69d43f436c9c7c2f",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1894-r1-d1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1894-r1-d1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1894-r1-d1-f03",
+      "class_slug": "dac-ta-lexer-xung-dot-cu-phap-kho-that",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1894-r1-d1-f06",
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "finding_ids": [
+        "wp1894-r1-d1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "finding_ids": [
+        "wp1894-r1-d1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dac-ta-lexer-xung-dot-cu-phap-kho-that",
+      "finding_ids": [
+        "wp1894-r1-d1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "vuot-tran-kich-thuoc-adr0053-khong-kha-thi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lech-luat-dung-cung-adr0069-trong-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "finding_ids": [
+        "wp1894-r1-d1-f06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đo trên 165 đích POSIX kho thật (probe_semantics.py, probe_py_cli.py): đã vá 5 điểm cũ nhưng (1) luật fallback §3 L62 `basename pip*` trùng `pipefail` trong `set -euo pipefail` tại 21 vị trí sạch (6/6 script .sh + 15 bước workflow), làm A2 báo động giả tức thì; (2) thiếu đệ quy process substitution `<(...)`/`>(...)` và `bash`/`sh -c` bỏ lọt cờ gộp (`bash -ec`, `sh -lc`) & đường dẫn (`/bin/bash -c`, `dash -c`); (3) loại trừ #3 `-c 'import pip'` để hở `python -c \"import pip._internal.cli.main as m; m.main([...])\"` (đã chạy thật `--version` → rc=0, pip 25.0.1)."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã tách nhánh PowerShell sang B2a-2b và đóng 6 đường gán Bash chính từ dac_ta-1, nhưng còn hở: (1) §4 Nhóm 2 L93 chỉ kiểm khóa chữ hoa `moi_truong.AL_VER` ở nhánh nền, bỏ sót `k.upper() == 'AL_VER'` (`al_ver` trên Windows, xem test_khoa_thuc_te.py:160) và bỏ sót `cai.moi_truong` trực tiếp trên công cụ khác actionlint; (2) §3 mục 2 bỏ sót `printf -vAL_VER` dính cờ, `local -n`/`typeset -n`/`declare -gn`, `select AL_VER`, `bash -ec`/`sh -lc`/`/bin/bash -c`, và `(( AL_VER++ ))`/`(( ++AL_VER ))`."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f03",
+      "class_slug": "dac-ta-lexer-xung-dot-cu-phap-kho-that",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đo trực tiếp trên 165 đích POSIX kho thật (probe_lex_sh.py, probe_semantics.py): (1) quét `<<EOF` mở rộng thiếu luật escape `\\\\`/`\\$`/`\\``/`\\<newline>` khiến 22 dấu `\\`` trong ops/dung_goi_review.sh:189-219 gây crash `LexErr('unclosed backtick in heredoc')` (cần quét cả `$(( ))` và xử lý `\\\\$(...)`); (2) thiếu process substitution `<(...)`/`>(...)` có mặt tại 5 vị trí trên 3/6 script đích (cai_cong_cu.sh:109,136, codex_cloud_setup.sh:60, update-linux.sh:314,408); (3) thiếu cân bằng ngoặc cho `(( ... ))` độc lập tại cai_actionlint.sh:72 và 15 dòng update-linux.sh."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f04",
+      "class_slug": "vuot-tran-kich-thuoc-adr0053-khong-kha-thi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã tách thành Stable Slice B2a-2a thuần Bash/POSIX (1 tệp ops/tool_manager/test_ghim_sh.py <= 450 dòng) và chuyển trọn nhánh PowerShell sang packet kế nhiệm B2a-2b (<= 450 dòng); đối chiếu test_khoa_thuc_te.py (349 dòng) và prototype probe_lex_sh.py xác nhận dự toán ~415-445 dòng khả thi dưới trần ADR-0053 (biên hẹp, không cần nang_tran)."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f05",
+      "class_slug": "lech-luat-dung-cung-adr0069-trong-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu từng câu mục ## Chặn (wp1894-r2.md:138) với docs/adr/0069-dung-som-vong-va.md Q3/Q4/Q6: khớp 100% về đếm chung mọi loai, ghi sổ xet_lai_cach_lam mới ở mốc 3 và 4, dừng cứng ở lần 5 hoặc 2 chuyển tiếp hội tụ < 50% trong cùng loai, và tự quyết tách ghi sổ khac theo ADR-0067 (không hỏi chủ kho trừ E1/E3/E4/E5)."
+    },
+    {
+      "finding_id_truoc": "wp1894-r1-d1-f06",
+      "class_slug": "pham-vi-loai-tru-va-con-tro-kho-that-sai-lech",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã sửa launcher.py:3766, bổ sung tl_fetch.sh:104,151 và cap-nhat-cong-cu.ps1 cùng mỏ neo A4/đích tiêm doi_chieu.py & test_ghim_sh.py; nhưng đo trên master@c5e52890 (verify_citations.py) phát sinh 8 con trỏ dòng sai: cong_cu.py:322→320, dung_goi_review.sh:187→186, cai_cong_cu.sh:106-109→109-112, session-start.sh:102-108→99-104 & :560,574→563,580, update-linux.sh:11-252→11-243 & :262,545→264,554, ops-don-ref.yml:194,326,357,362→207,369,395,400, ci.yml:899-922→906,907,928, cap-nhat-cong-cu.ps1:465→473."
+    }
+  ]
+}

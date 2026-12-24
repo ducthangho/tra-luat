@@ -1,0 +1,76 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1879
+packet_id: kiem-dong-wp-gate-a2
+revision: 2
+generation: 1
+lease_id: kiem-dong-wp-gate-a2-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Executor họ claude (Claude Code Opus 5.6 xhigh qua gói đăng ký, G4 #1864 issuecomment-8020088319); reviewer mã Antigravity gemini-helium-xhigh qua launcher.py run trên máy Windows.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/kiem-dong-wp-gate-a2-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: e9f0d38190faeabe34ce207937b002adebd1af89
+start_from_sha: e9f0d38190faeabe34ce207937b002adebd1af89
+reviewed_sha_required: e9f0d38190faeabe34ce207937b002adebd1af89
+spec_ref: refs/heads/ops/kiem-dong-wp-gate-a2-spec-r1@580c07139ba6c7da0c55a438bc1289af7313dec7
+spec_path: ops/specs/kiem-dong-wp-gate-a2-r2.md
+spec_hash: 8c06f7ccc44c3976762513f691bbbec097c972fa3f9496115ddcb65a4e0b725a
+spec_sha256_required: 8c06f7ccc44c3976762513f691bbbec097c972fa3f9496115ddcb65a4e0b725a
+spec_blob: 32dc3b54f36ffcd780dfa474ad45e629d60d4df3
+prompt_path: ops/specs/kiem-dong-wp-gate-a2-r2.md
+prompt_sha256_required: 8c06f7ccc44c3976762513f691bbbec097c972fa3f9496115ddcb65a4e0b725a
+granted_by: ducthangho
+recorded_by: phien session_015Gtxrcf3umP9p6Gtbm8ooN
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1879#issuecomment-8049852434
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1879#issuecomment-8049852434
+leased_at_utc: '2026-12-24T23:45:03Z'
+heartbeat_at: '2026-12-24T23:45:03Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-25T23:45:03Z'
+lease_expires_at_utc: '2026-12-25T23:45:03Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- ops/kiem_dong_wp_gate.py
+- ops/kiem_dong_wp_gate_test.py
+write_set_hash: 9029536b252cbcdae8a42c897046270c67aabaa2018d9d01ed90473daa156bff
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/kiem_dong_wp_gate.py
+- ops/kiem_dong_wp_gate_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: Packet kế nhiệm của kiem-dong-wp-gate (#1864, ADR-0069 Q3 mục 2), sau A1 (#1878, land 679d621); A2 chưa có lease nào trước đây. Tệp 3 (đặc tả) ở nhánh ops/ riêng, executor không sửa.
+pham_vi_e: Chỉ E2. Không E1, E3, E4, E5.
+windows: required
+nang_tran:
+  ai_nang: ducthangho
+  duyet: https://github.com/ducthangho/tra-luat/issues/1879#issuecomment-8049852434
+  can_cu: chép nguyên từ mục 7 đặc tả r2 (sha256 8c06f7ccc44c3976762513f691bbbec097c972fa3f9496115ddcb65a4e0b725a)
+  tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
+  tran_moi: 3 tệp / 1.060 dòng thêm, trong đó tệp 1–2 ≤ 560 dòng và tệp 3 ≤ 500 dòng
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA H (ADR-0060 M7).
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
+- Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.

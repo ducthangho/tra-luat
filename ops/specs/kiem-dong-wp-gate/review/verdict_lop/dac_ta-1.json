@@ -1,0 +1,110 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "3e075bd1dd0971075c9a62e34f14a870d2d38b24777e4d9c127cb10e934368cb",
+  "luc": "2026-12-24T02:50:42Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-spec-review-1-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "sai-luat-hieu-luc-adr0062",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "trich-m8-don-rac-va-mien-cong-khong-kha-thi",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "an-ninh-workflow-va-vong-lap-dong-mo",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "write-set-tran-adr0053-va-tham-quyen-e5",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "sai-luat-hieu-luc-adr0062",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "trich-m8-don-rac-va-mien-cong-khong-kha-thi",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "an-ninh-workflow-va-vong-lap-dong-mo",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "write-set-tran-adr0053-va-tham-quyen-e5",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

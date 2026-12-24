@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-ghi-trang-thai-2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5c0206d94c073454971f8914eb18ac263c02db18104b8e2b916541d44e016679",
+  "luc": "2026-12-24T08:34:54Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-ghi-trang-thai-2/review/r2-l2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-2-r2.md:100-105,118,131-167,173-174,191-192,210; supervisor.rs:955; main.rs:89,152; devtunnel-host.ps1:635-636,853-890: một luật token lấy cả hai vế sau prepare_state ở start bước 4 đóng lỗi dính/rơi token khi đổi tunnelId; refresh-token lấy danh tính start trả về làm mốc cho nơi 7/8 và báo lỗi ngay khi --transport-mode khác đĩa trước /health và config.json; danh tính bốn phần gồm đã có tệp hay chưa đóng luôn góc biên tệp {} xuất hiện xen giữa ở supervise, start và refresh-token."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-2-r2.md:268,277,317,338-351,372,405,412: G15 bổ sung bắt buộc chạy refresh-token --force-refresh trên token còn hạn > 12 giờ kèm đột biến bỏ --force-refresh; G8 kiểm đủ ma trận 9 phép chuyển × 2 lượt (có nơi khác xoay token cũ trong lúc gọi mạng) cùng 8 đột biến token; G7 mở rộng từ 54 lên 68 đột biến phủ đủ nhóm (b) tệp {}, (c) xoá tệp khi tunnelId trống/cổng 0, (e) refresh-token --transport-mode khác đĩa trước /health và config.json, và (f) refresh-token chạy lại start kèm đổi tunnelId ngay sau start."
+    }
+  ]
+}

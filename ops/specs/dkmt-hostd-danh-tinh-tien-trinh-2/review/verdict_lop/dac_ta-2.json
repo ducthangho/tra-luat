@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh-2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "e495a11a1fa95061c8844a5ef9955c45529e79675785f77dba0dea6885472491",
+  "luc": "2026-12-24T08:34:54Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-danh-tinh-tien-trinh-2/review/r2-l2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": [
+        "S11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Cả 3 vế lượt 1 (T6 xoá 3 trường ở mã khớp/mã lệch, T3 thêm node.exe/node giờ khớp và sửa đếm 26 dòng, T8 thêm cầu nối KhongRo) đã vá ở ops/specs/dkmt-hostd-danh-tinh-tien-trinh-2-r2.md:208,278,283-318,322-332, nhưng bản vá sinh 3 lỗ mới cùng lớp: (1) bảng 26 dòng T3 (:307-308) thay devtunnel nơi lạ của r1 (2-r1.md:239) thành devtunnel.exe.old nên không còn dòng nào đúng tên cài đặt ở nơi lạ, khiến đột biến so tên thay cho đường dẫn (:318) để T3 xanh (trái :334 và L3); (2) bảng 7 dòng T6 (:276,322-332) rơi mất cổng trống lại của r1 (2-r1.md:242) và không thử cổng bận lần đầu rồi trống trong 5 giây (:125), để lọt đột biến bỏ vòng thử lại 5 giây qua cả T1-T11 lẫn G1-G20; (3) §6.3 dòng 11 (:264) khai ca có sẵn của #1874 cho refresh-token, status, luồng tunnel trong khi dkmt-hostd-ghi-trang-thai-2-r2.md:77,355-417 và supervisor.rs:1203-1259 không có ca nào kiểm status/TunnelReady còn G7/G9/G12/G15 không phân biệt được is_ours với hàm phân loại mới (trái L3)."
+    }
+  ]
+}

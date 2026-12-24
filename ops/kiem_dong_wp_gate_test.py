@@ -15,6 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 P, T, R = "ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", ".claude/dev/ci_dang_ky_test.py"
 CONG, LAUNCHER = ".claude/dev/packet_loop.py", ".claude/dev/launcher.py"
 SO_DOT_BIEN = 205  # đặc tả mục 6; bỏ một đột biến khỏi bảng ⇒ TONG: DO
+BI_MAT = re.compile(r"(?i)TOKEN|PAT(?!H)|SECRET|KEY|AUTH|^GIT_CONFIG_")  # giữ PATH; bỏ GIT_CONFIG_KEY_n mà để lại COUNT thì git nào cũng trả 128
+TEN_WIN = re.compile(r'(?i)(^|/)((con|prn|aux|nul|(com|lpt)[1-9¹²³]) *(\.[^/]*)?|[^/]*[. ])(/|$)|[<>:"|?*\\]')  # tên git hay Windows từ chối
 def nap_mo_dun(ten, tep):
     sys.path.insert(0, str((ROOT / tep).parent))
     spec = importlib.util.spec_from_file_location(ten, ROOT / tep)
@@ -67,6 +69,8 @@ def nap(kho, *cs):
         b += f"reset {ref}\ncommit {ref}\nmark :{i}\ncommitter t <t@t> {1700000000 + i} +0000\ndata 0\n".encode()
         b += f"from :{cha}\n".encode() if cha else b""
         for p, nd in tep.items():
+            if TEN_WIN.search(p):
+                raise RuntimeError(f"giàn: đường dẫn không dựng được trên Windows: {p}")
             mode, nd = nd if type(nd) is tuple else ("100644", nd)
             b += f"D {p}\n".encode() if nd is None else f"M {mode} inline {p}\ndata {len(nd)}\n".encode() + nd + b"\n"
     return g("fast-import", "--quiet", "--force", cwd=kho, nhap=b + "".join(f"get-mark :{i + 1}\n" for i in range(len(cs))).encode()).split()
@@ -157,12 +161,12 @@ class BoiCanh:
         s.chot(len(nk) == (mong == "DAT" or "cong_" in mong), ("số lần gọi cổng", len(nk), mong))
         return j, nk
     def di(s, bb, bien_nhan, *cms, mien=None, canh=None, **k):
-        """Vế "đi tiếp": DAT, và cổng nhận đúng byte khối M8 `bb`, đúng dãy biên nhận, đúng comment miễn; `canh` = số comment phải có trong canh_bao."""
+        """Vế "đi tiếp": DAT, và cổng nhận đúng byte khối M8 `bb`, đúng dãy biên nhận, đúng comment miễn; `canh` = số comment phải có trong canh_bao (None: rỗng)."""
         j, nk = s.ra("DAT", *cms, **k)
         t = {co: [x for c, x in nk[0]["tep"] if c == co] for co in ("--bien-ban", "--bien-nhan-don", "--chu-kho-comment")}
         s.chot(t["--bien-ban"] == [bb] and t["--bien-nhan-don"] == bien_nhan, ("cổng nhận", t, bb, bien_nhan))
         s.chot(t["--chu-kho-comment"] == ([json.dumps(mien)] if mien else []) and j["mien_url"] == (mien and mien["html_url"]), ("miễn", t, j))
-        s.chot(canh is None or any(f"#issuecomment-{canh}:" in x for x in j["canh_bao"]), ("canh_bao", canh, j))
+        s.chot(any(f"#issuecomment-{canh}:" in x for x in j["canh_bao"]) if canh else not j["canh_bao"], ("canh_bao", canh, j))
         return j, nk
 def KHAI(L): return f"x\ndieu_kien_merge: ADR-0060@{L}\ny\n"
 # ---------------------------------------------------------------- N1–N6: đặc tả
@@ -237,7 +241,7 @@ def rkdw_lease_doi_so(s):
         s.chot(rc == 2 and ra == "", (x, rc, ra))
 def rkdw_lease_blob(s):
     kho, m = s.kho, Y(m8())
-    s.di(m8(), [], m, lease=s.lease(duong="ops/leases/con/wp1.yml", mode="100755"))
+    s.di(m8(), [], m, lease=s.lease(duong="ops/leases/nhanh_con/wp1.yml", mode="100755"))
     b = g("hash-object", "-w", "--stdin", cwd=kho, nhap=ls())
     g("update-index", "--add", "--cacheinfo", f"120000,{b},ops/leases/lk.yaml", cwd=kho)
     cay = g("write-tree", cwd=kho)
@@ -353,7 +357,7 @@ def rkdw_don_rac_duong_rong(s):
               + [J(don(None, che_do="")), J(don(None, packet="")), J(don(None, packet=BO)), J(don(None, packet=True))] + [J(don(v)) for v in (BO, "", 0, False)]
               + [rao("", d1), Y(yn), Y("schema: don_rac.v1\npacket: [1")]):
         s.ra("khoi_hong", Y(a), J(d1), J(d2), x)
-    s.di(a, [], Y(a), Y(yn), canh=2)
+    s.di(a, [], Y(a), Y(yn), canh=2), s.di(a, [d1, d2], Y(a), Y(yn), J(d1), J(d2), canh=2)  # sai khuôn cũ hơn C[d] thì không chặn
     s.di(a, [d1, d2], Y(a), J(d1), J(d2), rao("", "$ grep don_rac.v1 ops"))
 # ---------------------------------------------------------------- N17: miễn
 def rkdw_mien(s):
@@ -368,7 +372,7 @@ def rkdw_mien(s):
     for x in (M + ",", M + "x"):
         s.di(m8(), [], cm(1, a), cm(2, f"mien_cong: {x} D5 — x"), canh=2)
     s.di(m8(), [], cm(1, a), cm(2, "<!--\n" + D5 + "\n-->"))
-    for than in (f"mien_cong: {M} D5 - lý do", "x\u2028" + D5, "```js`x\n" + D5, "<!-- a\u2028b -->\r\n" + D5):
+    for than in (f"mien_cong: {M} D5 - lý do", "x\u2028" + D5, "```js`x\n" + D5, "<!-- a\u2028b -->\r\n" + D5, "<!-- a\u2028b -->\r\n   " + D5):
         s.di(m8(), [], cm(1, a), c := cm(2, than), mien=c)
     for than in ("mien_cong:", "mien_cong:   ", "<!-- x --> " + D5):
         s.di(m8(), [], cm(1, a), c2, cm(3, than), mien=c2, canh=3, lbn=("IndexError",))
@@ -511,7 +515,7 @@ def rkdw_cong_khong_do(s):
 def rkdw_goi_cong(s):
     kho, bb, byte_lease = s.kho, "# chú thích\n" + m8(ghi="{a:  1}"), b"# ghi chu\n" + ls()
     (kho / CONG).write_text(CONG_GIA.replace('"master"', '"cay"'), encoding="utf-8")
-    _, nk = s.di(bb, [], Y(bb), lease=s.lease(nd=byte_lease))
+    _, nk = s.di(bb, [], Y(bb), lease=s.lease(nd=byte_lease), lbn=("FileNotFoundError",))  # xoá trước khi đóng: Linux mất tệp, Windows ra canh_bao
     n = nk[0]
     s.chot(dict(n["tep"])["--lease"].encode() == byte_lease and (n["ban"], n["lenh"], n["utf8"], n["stdin"]) == ("master", "kiem-dong-wp", "1", ""), n)
     s.chot(dict(n["co"])["--root"] == str(kho) and os.path.realpath(n["cwd"]) == os.path.realpath(kho), n)
@@ -528,7 +532,7 @@ def rkdw_goi_cong(s):
         with patch.object(C, "HET_GIO_CONG", tran):
             bat_dau = time.monotonic()
             rc, j, _ = s.chay(Y(m8()), tra={"ngu": 12})
-        s.chot((rc, j["ma_ly_do"]) == (10, "cong_qua_gio") and time.monotonic() - bat_dau < 15, (j, time.monotonic() - bat_dau))
+        s.chot((rc, j["ma_ly_do"], j["canh_bao"]) == (10, "cong_qua_gio", []) and time.monotonic() - bat_dau < 15, (j, time.monotonic() - bat_dau))
         if (s.gia / "nhip").exists():
             break
     else:
@@ -827,9 +831,10 @@ TU_KIEM = [  # (tên, sửa, kết quả mong đợi), ca đích rkdw_m8
     ("giet_that", _GIET, "GIET"),
 ]
 def chay_mot_ca(ten, tep):
-    """Tiến trình con: chạy đúng một ca rồi ghi kết quả vào `tep`. Token thật bị gỡ khỏi env: máy chủ giả ghi Authorization vào nhật ký mà ca đỏ in ra."""
-    for k in ("GITHUB_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
-        os.environ.pop(k, None)
+    """Tiến trình con: chạy đúng một ca rồi ghi kết quả vào `tep`. ENV_PROBE: `chay_con` phải lọc credential từ trước, vì mã đột biến đọc env ngay lúc
+    nạp và máy chủ giả ghi Authorization vào nhật ký mà ca đỏ in ra. Còn sót biến nào, kể cả mồi của `main`, thì ném, chỉ nêu TÊN."""
+    if sot := sorted(k for k, v in os.environ.items() if v == "moi-kdwg" or BI_MAT.search(k)):
+        raise RuntimeError(f"giàn: ENV_PROBE: tiến trình con còn thấy {sot}")
     os.environ.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", no_proxy="127.0.0.1", NO_PROXY="127.0.0.1",
                       **{f"GIT_{v}_{k}": "t@t" for v in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
@@ -854,7 +859,8 @@ def chay_con(ca, sua=()):
                 return "HONG", f"neo có {chu.count(cu)} chỗ: {cu}"
             (goc / tep).write_text(chu.replace(cu, moi), encoding="utf-8", newline="\n")
         try:
-            r = subprocess.run([sys.executable, "-B", str(goc / T), "--ca", ca, str(kq)], stdin=subprocess.DEVNULL, capture_output=True, timeout=900)
+            r = subprocess.run([sys.executable, "-B", str(goc / T), "--ca", ca, str(kq)], stdin=subprocess.DEVNULL, capture_output=True, timeout=900,
+                               env={k: v for k, v in os.environ.items() if not BI_MAT.search(k)})
         except subprocess.TimeoutExpired:
             return "HONG", "tiến trình con quá 900 giây"
         if r.returncode or r.stdout or r.stderr or not kq.exists():
@@ -867,6 +873,7 @@ def main(argv):
     if argv not in ([], ["--chi-tiet"]):
         print("dùng: kiem_dong_wp_gate_test.py [--chi-tiet]", file=sys.stderr)
         return 2
+    os.environ.update(dict.fromkeys(("kdwg_token", "KDWG_PAT", "kdwg_Secret", "KDWG_KEY", "kdwg_auth"), "moi-kdwg"))  # mồi của ENV_PROBE
     db = [(x[0], ca, [(R if x[0] == "MOI_mot_dong" else P, *x[i:i + 2]) for i in range(1, len(x), 2)]) for ca, ds in DOT_BIEN.items() for x in ds]
     with ThreadPoolExecutor(4) as ex:  # một hàng đợi chung: pha sau không chờ việc dài nhất của pha trước
         kq = list(ex.map(lambda v: chay_con(*v), [(t, ()) for t in CA] + [x[1:] for x in db] + [("rkdw_m8", x[1]) for x in TU_KIEM]))

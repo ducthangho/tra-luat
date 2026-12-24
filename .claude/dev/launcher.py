@@ -1776,27 +1776,28 @@ def _probe_spawn(chuong_trinh: str, ws: str) -> dict:
     return {"trang_thai": "DO", "chi_tiet": f"rc={p.returncode}; output={len(ra)} ky tu"}
 
 
+# wp1884 §2/§3.1: chín cặp đóng của bộ đọc trust; mục `claude_trust` ngoài tập này KHÔNG được sinh cặp thứ 10.
+_CAP_TRUST_CLAUDE = frozenset({("DAT", "exact_entry"), ("DO", "explicit_false"), *(("KHONG_DO_DUOC", c) for c in (
+    "workspace_invalid", "custom_profile", "profile_mismatch", "config_missing", "config_unreadable", "config_invalid", "entry_missing"))})
+
+
+def _chuan_hoa_trust_claude(kq) -> dict:
+    """Méo dạng (phi-dict, thiếu/phi-chuỗi `trang_thai`/`chi_tiet`, cặp ngoài bảng) ⇒ `config_invalid`; không ném."""
+    if (isinstance(kq, dict) and type(kq.get("trang_thai")) is str and type(kq.get("chi_tiet")) is str
+            and (kq["trang_thai"], kq["chi_tiet"]) in _CAP_TRUST_CLAUDE):
+        return kq
+    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "config_invalid"}
+
+
+def _trust_claude_dat(probe) -> bool:
+    """wp1884 §3.2: chỉ `DAT/exact_entry` cho phóng Claude; `--bo-qua-probe` không đổi được điều này."""
+    tr = probe.get("claude_trust") if isinstance(probe, dict) else None
+    return isinstance(tr, dict) and (tr.get("trang_thai"), tr.get("chi_tiet")) == ("DAT", "exact_entry")
+
+
 def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
-    try:
-        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))
-        # Claude writes Windows project keys with forward slashes. Only fold
-        # separators; do not broaden trust through case, parents or symlinks.
-        khoa = str(Path(ws).resolve())
-        chuan = (lambda p: p.replace("\\", "/")) if platform.system() == "Windows" else (lambda p: p)
-        cac_muc = [v for k, v in data.get("projects", {}).items() if chuan(k) == chuan(khoa)]
-        muc = cac_muc[0] if cac_muc else None
-    except (OSError, TypeError, AttributeError, json.JSONDecodeError):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "khong doc duoc trust Claude"}
-    if not isinstance(muc, dict) or "hasTrustDialogAccepted" not in muc:
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "thieu khoa trust Claude"}
-    if any(not isinstance(v, dict) or "hasTrustDialogAccepted" not in v
-           or v["hasTrustDialogAccepted"] is not muc["hasTrustDialogAccepted"] for v in cac_muc):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude co alias mau thuan"}
-    if muc["hasTrustDialogAccepted"] is True:
-        return {"trang_thai": "DAT", "chi_tiet": "Claude trust=true"}
-    if muc["hasTrustDialogAccepted"] is False:
-        return {"trang_thai": "DO", "chi_tiet": "Claude trust=false"}
-    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
+    # wp1884 §3.1: probe `run` đọc qua bộ đọc ngoại tuyến duy nhất; bộ đọc `.claude.json` cũ song song đã gỡ.
+    return _doc_trust_claude(ws, home)
 
 
 _META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META_TRUST", default=None)
@@ -1804,7 +1805,7 @@ _META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META
 
 def _doc_trust_claude(ws, home=None) -> dict:
     """wp1769 A1 / wp1737 T1: bộ đọc trust ngoại tuyến Claude (chín cặp đóng, dừng ở nguyên nhân đầu, không cache/ghi).
-    `check`/`run` vẫn dùng probe cũ; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
+    `run` đọc qua `_probe_trust_claude`, `check` không đọc trust; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
     def kd(ct, tt="KHONG_DO_DUOC"):
         return {"trang_thai": tt, "chi_tiet": ct}
     def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
@@ -1883,7 +1884,7 @@ def chay_cac_probe(ws: str, lenh: list[str], bo_qua: str | None,
     if dau and ds["spawn"].get("errno") is not None:
         dd.update(dau[0]); ds["spawn"] = dau[1]
     if "claude_trust" in qd["probe_can"]:
-        ds["claude_trust"] = _probe_trust_claude(ws)
+        ds["claude_trust"] = _chuan_hoa_trust_claude(_probe_trust_claude(ws))   # wp1884: méo dạng không làm vỡ `hong`
     ly_do = bo_qua.strip() if bo_qua is not None else None
     if bo_qua is not None and not ly_do:
         raise Chan(MA_THAM_SO, "--bo-qua-probe bat buoc co ly do khac rong", ds)
@@ -3105,8 +3106,13 @@ def lenh_run(a) -> int:
     if _la_codex(qd):
         if _cho_snapshot_hoac_chan():
             raise Chan(MA_CHUA_XAC_THUC, _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)
+    bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
     try:
         probe, ly_do_bo_qua = chay_cac_probe(kq["workspace"], a.lenh, a.bo_qua_probe, qd, dinh_danh)
+        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):
+            probe = {**probe, "claude_trust": _chuan_hoa_trust_claude(probe.get("claude_trust"))}
+            bo_qua_chan = ly_do_bo_qua
+            raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
     except Chan as e:
         if e.probe is None:
             raise
@@ -3119,7 +3125,7 @@ def lenh_run(a) -> int:
             "bat_dau_utc": luc, "ket_thuc_utc": luc, "ma_thoat": e.ma,
             "ly_do_dung": e.thong_diep, "pid": None, "khoa_danh_tinh": None,
             **kq, **dinh_danh, **so_agent, "probe_da_chay": sorted(e.probe),
-            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": None,
+            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": bo_qua_chan,
             **_khoa_chup_som(getattr(a, "chup_workspace", False), None),   # Codex lượt 5 F8
         })
         raise

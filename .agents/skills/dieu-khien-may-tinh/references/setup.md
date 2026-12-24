@@ -31,7 +31,7 @@ Từ bản 4.1, skill hỗ trợ kênh **Microsoft devtunnel** dùng cùng giao 
 
 Tệp cấu hình 4.1 dùng được nguyên trạng, trừ khi có bí danh nay bị cấm (xem `references/devtunnel.md`). Nâng cấp máy nào trước cũng được, vì nén chỉ bật khi cả hai đầu hỗ trợ. Riêng máy đích có tên dài hơn 15 ký tự thì nâng cấp các máy gọi trước. Hai thay đổi hành vi cần biết: proxy từ biến môi trường nay tự lùi về đi thẳng khi không kết nối được (đặt `"mode": "manual"` nếu bắt buộc qua proxy), và host Rust báo tên DNS đầy đủ của máy. Tên dài hơn 15 ký tự ghi trong cấu hình cũ theo dạng 15 ký tự vẫn khớp.
 
-`devtunnel-host.ps1` gọi `dkmt.cmd`, nên tham số của nó không được chứa chuỗi dạng `%TÊN_BIẾN%`: `cmd` sẽ thay bằng giá trị của biến. Ký tự `%20`, `&`, `!`, khoảng trắng và dấu tiếng Việt giữ nguyên.
+`devtunnel-host.ps1` gọi `dkmt.cmd`, nên tham số của nó không được chứa chuỗi dạng `%TÊN_BIẾN%`: `cmd` sẽ thay bằng giá trị của biến. Ký tự `^` ngoài dấu nháy kép cũng bị `cmd` bỏ mất. Ký tự `%20`, `&`, `!`, khoảng trắng và dấu tiếng Việt giữ nguyên.
 
 Nếu đã đăng ký watchdog ở bản 4.1, hãy chạy lại `devtunnel-host.ps1 -Action ensure-watchdog` với đúng `-Port`, `-Alias` và `-StatePath`. Bản cũ để Task Scheduler cắt cụt lệnh dài, khiến tác vụ dùng nhầm tệp trạng thái và mở thêm tunnel thừa. Dấu hiệu nhận biết là một tệp trạng thái có tên cụt như `dkmt-host-state.j` trong `~/.dkmt`.
 

@@ -779,14 +779,15 @@ def launcher_cases(tmp: Path):
         for f in ("dkmt", "dkmt.cmd"):
             shutil.copy(HERE / f, skill / "scripts" / f)
         (skill / "scripts" / "dc-router.py").write_text(
-            "import os, sys; print('PY', *sys.argv[1:], *({'STAGE', 'DIR', 'EXE', 'ID', 'HOMEBIN'} & set(os.environ)))", encoding="utf-8")
+            "import os, sys; print('PY', *sys.argv[1:], *({'STAGE', 'DIR', 'EXE', 'ID', 'HOMEBIN'} & set(os.environ)),"
+            " *{os.environ['TMPDIR']} - {'keep'})", encoding="utf-8")
         (skill / "references" / "devices.json").write_text('[{"alias": "FROM-SKILL", "name": "X-PC", "deviceId": "d"}]', encoding="utf-8")
         cargo = trap / ("cargo.cmd" if WINDOWS else "cargo")
         cargo.write_text("@echo x>\"%~dp0ran\"\n" if WINDOWS else '#!/bin/sh\ntouch "$(dirname "$0")/ran"\n', encoding="utf-8")
         cargo.chmod(0o755)
         change(skill)
         env = clean_env(home)
-        env["PATH"] = f"{trap}{os.pathsep}{env['PATH']}"
+        env.update(PATH=f"{trap}{os.pathsep}{env['PATH']}", TMPDIR="keep")
 
         def go(*args, rc=0, **more):
             cmd = ["cmd", "/d", "/c", "call", str(skill / "scripts" / "dkmt.cmd")] if WINDOWS else [str(skill / "scripts" / "dkmt")]
@@ -864,8 +865,9 @@ def launcher_cases(tmp: Path):
         assert build in go("--version", DKMT_FROM_SOURCE="1")[0]
         if WINDOWS:
             shutil.copy(os.environ["COMSPEC"], own / router)
-            names = {line.split("=")[0] for line in go("/d", "/c", "set", DKMT_FROM_SOURCE="1")[0].splitlines()}
-            assert "DKMT_SKILL_DIR" in names and not names & {"STAGE", "DIR", "EXE", "ID", "HOMEBIN"}, names
+            lines = go("/d", "/c", "set", DKMT_FROM_SOURCE="1")[0].splitlines()
+            names = {line.split("=")[0] for line in lines}
+            assert "DKMT_SKILL_DIR" in names and "TMPDIR=keep" in lines and not names & {"STAGE", "DIR", "EXE", "ID", "HOMEBIN"}, names
 
     cases = {f.__name__: f for f in (first_command_runs_rust, first_commands_at_the_same_time,
                                      failed_command_is_not_repeated, host_command, own_build_on_request)}
@@ -875,7 +877,8 @@ def launcher_cases(tmp: Path):
         "no_sums": lambda skill: (skill / "bin" / "SHA256SUMS").unlink(),
     }.items():
         cases[f"damaged:{name}"] = partial(damaged, change)
-    for bad in ("..", "bad-id", build + "0", build[:-1], build[:-1] + "g", "src-;" + build[5:], build + " x"):
+    for bad in ("", "..", "bad-id", "-src" + build[4:], "src-0123-56789ab", "src-0123 56789ab", 'src-0123456789a"',
+                'src-0123456789ab"&echo x&"', build + "0", build[:-1], build[:-1] + "g", "src-;" + build[5:], build + " x"):
         cases[f"damaged:build:{bad}"] = partial(damaged, edit_sums("^# build.*$", f"# build {bad}"))
     cases["other_machine"] = partial(damaged, other_machine, PROCESSOR_ARCHITECTURE="ARM64")
     return {f"launcher:{n}": f for n, f in cases.items()}

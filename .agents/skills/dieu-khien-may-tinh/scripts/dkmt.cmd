@@ -12,7 +12,11 @@ set "SUMS=%~dp0..\bin\SHA256SUMS"
 set "ID="
 set "WHY=bin\SHA256SUMS is missing or damaged"
 if exist "%SUMS%" for /f "usebackq tokens=1-2*" %%a in ("%SUMS%") do if "%%a %%b"=="# build" set "ID=%%c"
+if not defined ID goto fallback
+rem Exactly src- and 12 hex digits. A quote goes first: it would break the lines below.
+set "ID=%ID:"=X%"
 if not "%ID:~0,4%%ID:~16%"=="src-" goto fallback
+if not "%ID:-=%"=="src%ID:~4%" goto fallback
 if "%ID:~15%"=="" goto fallback
 for /f "eol=a delims=-0123456789abcdef" %%x in ("%ID:~3%") do goto fallback
 set "HOMEBIN=%USERPROFILE%\.dkmt\bin"

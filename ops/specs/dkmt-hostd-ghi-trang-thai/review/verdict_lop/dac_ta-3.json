@@ -1,0 +1,100 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-ghi-trang-thai",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c59e4f5ed2d847ae61a57f511995ed4b4a53687f8f5604bbb0495957f3f34018",
+  "luc": "2026-12-24T05:01:12Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-ghi-trang-thai/review/r3-l3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:61,87,97,103-105,138,140,142; supervisor.rs:109-118,832-873,936-945,1156-1180: ba lỗi cũ của F01 đã gỡ, nhưng thiết kế r3 sinh lỗi trượt chế độ (devtunnel <-> direct) không bị chặn ở start bước 3/4 (chỉ so tunnelId, không so chế độ ⇒ ghi đè vào trạng thái direct và tắt cầu nối direct sống ở bước 5) và ở supervise (đọc lúc chưa có tệp theo config.json direct ⇒ exe=None, rồi tệp devtunnel được tạo trước lần ghi mcpPid ⇒ ghi mcpPid mà không sinh hai luồng nền); kèm mâu thuẫn hành vi stop khi chưa có tệp giữa r3:61 và r3:142/supervisor.rs:937-938."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:107,115,119-121,217: bỏ hẳn so hạn jwt_exp sang thuần CAS theo token trước khi xin; bước 7 start đọc lại đĩa mới nhất rồi đồng bộ; bỏ qua đồng bộ máy khách khi direct, url trống hoặc token trống."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:62,68-72,205-206,219: mọi lệnh ghi đọc dưới FileLock, bỏ ReplaceFileW sang fs::rename có thử lại 15x30ms trên Windows, và đặt quyền trên tệp tạm 0 byte trước khi ghi bí mật và sync_all."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:62-64,206,218-219; osutil.rs:17,187-190: hợp nhất một đường ghi write_state trong FileLock cho cả tệp mới và tệp cũ, bỏ hẳn bước đặt lại quyền ngoài khoá; whoami chạy ngoài khoá một lần mỗi tiến trình, icacls trong khoá qua run_with_timeout 5s (giữ khoá tối đa ~9,5s < 15s)."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:187-198; supervisor.rs:120,126-166,367,379,487,498,536,547,561,593,867,912,924-929,1032-1053,1183: danh sách cô lập đã bao phủ đủ mọi lời gọi ra ngoài gồm relay_route, is_ours, devtunnel_exe, port show/create, whoami/đặt quyền, env::set_var, tìm Desktop Commander, format_status_output, tách supervise tới hết ghi mcpPid và cấm giữ cổng cố định 18765."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:61,105,111,115-116,119,132,189-192,207,212-215,217; ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:136-138; supervisor.rs:617-637,937-938: các lỗ lượt 2 ở G5/G8/G15 đã đóng, nhưng bản rút gọn §6 bỏ rơi ba kiểm tra đột biến theo điểm gọi từng có ở r2 (điều kiện chung !direct/tunnelId/cổng khi refresh-token ghi token, đặt mcpPid=0 có điều kiện ở start bước 5, và điều kiện ghi url ở luồng tunnel bước 4), tạo mâu thuẫn ở G4 giữa 'không gọi gì ra ngoài' với stop trả format_status_output(None, ...), đồng thời thiếu nhánh supervise direct tạo tệp và nhánh trượt chế độ của F01."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r3.md:146-159,180,229-238: đã đưa http_server.rs vào write_set (3/6 tệp, chiếu mục tiêu 4, giữ nguyên main.rs, đạt L2), tách bảng dòng thêm khớp 1320 dòng có mốc đo 04:21Z 24-12-2026 và khai đủ 4 trường nang_tran (1400 dòng thêm) theo ADR-0053 và soan-spec L5."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "44fca7e7e3dc2fd2ae1d44c9028c93536886ea603ce011be922000dde648b578",
+  "luc": "2026-12-24T04:58:46Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-danh-tinh-tien-trinh/review/r4-l4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": [
+        "S11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r4.md:52, 103, 107-116 kế thừa dkmt-hostd-ghi-trang-thai-r3.md:83-108 (start từ chối khi tunnelId/cổng/chế độ đổi hoặc chế độ đích direct mà còn tiến trình khác KhongCon, chỉ ghi cấu hình mới sau khi lời gọi mạng xong, bỏ hẳn bước 5 của r3 nên start không bao giờ tắt tunnel); r4.md:158, 199, 241 khai thẳng cửa sổ tunnel vừa mở chưa ghi PID kèm lệnh kiểm và đưa vào danh mục tài liệu bắt buộc T10; stop giữ thứ tự cầu nối trước, đọc lại tunnel sau khi cầu nối thoát rồi mới tắt tunnel."
+    },
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Các khe lượt 3 đã được đóng hoặc bỏ theo thu hẹp (T1 kiểm mã khớp đổi tên ở r4.md:190; T3 kiểm tên khác và không đọc được đường dẫn trên tệp cũ ở r4.md:192), nhưng viết lại bảng §6 sinh 4 hở/hồi quy mới: (1) bỏ ca và đột biến cho quy tắc Linux cắt đuôi ' (deleted)' trước ở r4.md:90 (từng có ở r3.md:184 T14); (2) T10 (r4.md:199, 202) bỏ vế dương fn kill( cho Linux (từng có ở r3.md:186 T16), vi phạm L6(a) để lọt Command::new(\"/bin/kill\"), và bỏ mất thời điểm đo nền (L5); (3) T5/T6/T7 (r4.md:194-196) không kiểm lỗi tắt cầu nối ở start (r4.md:109, supervisor.rs:863), không kiểm lỗi tắt tunnel ở stop (r4.md:116, supervisor.rs:939) sau khi T2 tách chờ quá hạn ra hàm riêng, và không kiểm start xoá đủ mcpStartId/mcpStartFileTimeUtc (r4.md:58, 109); (4) T3 (r4.md:192, 204) đòi liên kết tới cùng tệp trên cả hai nền (bỏ phạm vi Linux của r3.md:184), dễ lỗi quyền ERROR_PRIVILEGE_NOT_HELD trên máy Windows thường không bật Developer Mode."
+    }
+  ]
+}

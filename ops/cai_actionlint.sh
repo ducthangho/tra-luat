@@ -76,6 +76,9 @@ fi
 AL_DICH="${AL_DICH:-${RUNNER_TEMP:-/tmp}/actionlint}"
 AL_BASE_URL="${AL_BASE_URL:-https://github.com/rhysd/actionlint/releases/download}"
 NEN="${AL_NEN:-${RUNNER_OS:-$(uname -s 2>/dev/null || echo unknown)}}"
+# #1854: `NEN` la nen cua GOI can tai (`AL_NEN` ep duoc); `HOST_NEN` la may DANG CHAY script.
+# Cong cu giai nen thuoc ve may dang chay, nen phai chon theo `HOST_NEN`.
+HOST_NEN="$(uname -s 2>/dev/null || echo unknown)"
 
 case "$NEN" in
   Linux|linux|Linux*)      GOI="actionlint_${AL_VER}_linux_amd64.tar.gz" ;;
@@ -198,17 +201,20 @@ fi
 BO_GIAI_NEN=""
 # Chon bo giai nen theo LOAI DA DO TU NOI DUNG, khong theo ten tep. `unzip`
 # thuong khong co trong Git Bash. Windows dung bo doc ZIP cua PowerShell 7;
-# khong doan `tar` tren PATH biet ZIP. Cac nen khac giu duong lui cu.
+# khong doan `tar` tren PATH biet ZIP. Cac nen khac giu duong lui cu. Xet `HOST_NEN`
+# chu khong phai `NEN`: `t39` dat `AL_NEN=Linux` tren runner Windows, ban cu vi the goi
+# GNU tar cua MSYS2 voi mot tep ZIP va tra rc=5 (#1854, run 51319994213).
 case "$LOAI_GOI" in
   zip)
     if command -v unzip >/dev/null 2>&1; then
       ( cd "$AL_DICH" && unzip -q -o "$GOI_CUC_BO" ) || loi 5 "giai nen zip that bai"
     else
-      case "$NEN" in
+      case "$HOST_NEN" in
         Windows|Windows_NT|MINGW*|MSYS*|CYGWIN*)
           BO_GIAI_NEN="$(command -v pwsh)" || loi 5 "khong tim thay pwsh de giai nen zip"
           # cd trong Bash, de PowerShell lay duong dan native cua tien trinh.
           # Ten ZIP co dinh do ta dat; khong ghep duong dan dau vao vao ma PowerShell.
+          # shellcheck disable=SC2016  # bien trong nhay don la cua PowerShell, khong phai cua bash
           ( cd "$AL_DICH" && "$BO_GIAI_NEN" -NoLogo -NoProfile -NonInteractive \
             -Command '$ErrorActionPreference = "Stop"; Microsoft.PowerShell.Archive\Expand-Archive -LiteralPath "goi_giai_nen.zip" -DestinationPath "." -Force' \
           ) >&2 || loi 5 "giai nen zip bang PowerShell that bai"

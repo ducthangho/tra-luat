@@ -120,10 +120,14 @@ def t03_chan_agy_tran_va_duong_dan(nguon, td):
            ["timeout", "600", "agy", "-p", "hi"], ["nohup", "agy", "-p", "hi"], ["nice", "-n", "5", "/opt/agy", "-p", "hi"],
            ["setsid", "--", "agy", "-p", "hi"], ["npx", "agy", "-p", "hi"], ["env", "A=1", "agy"], ["cmd", "/c", r"C:\fake\agy.cmd"],
            ["//bin/agy", "-p", "hi"], ["C:agy.exe", "-p", "hi"], ["timeout", "9", "//bin/agy/"],   # F4: UNC gia, o dia khong gach
+           ["C:\\fake\\agy.exe\\.", "-p", "hi"], [r"C:\fake\agy.exe ", "-p", "hi"], [r"C:\fake\agy.exe.", "-p", "hi"],   # F4: Windows van chay
            ["python", "scripts/tl.py", "agent-creds-exec", "--claude", "--", "agy", "-p", "hi"])
     for lenh in cac:
         for ag in (None, "khong", "claude", "codex"):
             _doi_chan(lambda l=lenh, a=ag: m._kiem_lenh_agy_run(l, a, str(root)), "t03", f"{lenh}/{ag}")
+    for ten in ("claude", "codex", "bash"):
+        for dang in (f"C:\\x\\{ten}.exe\\.", f"{ten}.exe ", f"{ten}.exe.", f"//bin/{ten}"):
+            _chot(m._ten_lenh_chuan(dang) == ten, "t03", f"ten chuan cua {dang!r}: {m._ten_lenh_chuan(dang)!r}")
 
 
 def t04_chan_agy_route_sai_khuon(nguon, td):
@@ -256,9 +260,10 @@ DOT_BIEN = (
     ("bo_chan_agy_tran", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):', "if False:", t03_chan_agy_tran_va_duong_dan),
     ("chi_chan_agy_dau_lenh", 'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):',
      'if any(_ten_lenh_chuan(tk) == "agy" for tk in ds[:1]):', t03_chan_agy_tran_va_duong_dan),
-    ("tach_ten_kieu_unc", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()',
+    ("tach_ten_giu_duoi_cham", r'str(lenh0).rstrip("\\/. ")', r'str(lenh0).rstrip("\\/")', t03_chan_agy_tran_va_duong_dan),
+    ("tach_ten_kieu_unc", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/. "))[-1].casefold()',
      '__import__("pathlib").PureWindowsPath(str(lenh0)).name.casefold()', t03_chan_agy_tran_va_duong_dan),
-    ("tach_ten_theo_nen", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/"))[-1].casefold()', 'str(lenh0).rsplit("/", 1)[-1].casefold()',
+    ("tach_ten_theo_nen", r're.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/. "))[-1].casefold()', 'str(lenh0).rsplit("/", 1)[-1].casefold()',
      t03_chan_agy_tran_va_duong_dan),
     ("bo_chan_script_khong_phai_route", "if nhac[0] < i or not _la_route(sc):", "if nhac[0] < i:", t04_chan_agy_route_sai_khuon),
     ("bo_chan_nhac_truoc_script", "if nhac[0] < i or not _la_route(sc):", "if not _la_route(sc):", t04_chan_agy_route_sai_khuon),

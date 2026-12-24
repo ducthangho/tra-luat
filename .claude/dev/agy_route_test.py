@@ -38,7 +38,8 @@ with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
         ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY", "TL_CANH_THUONG")}, "stdin": stdin,
         "cam": sorted(k for k in os.environ if k.upper() in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID",
             "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_API_KEY",
-            "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_ACCESS_TOKEN")),
+            "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_ACCESS_TOKEN", "AGY_ADC_AUTH", "CLOUD_CODE_URL")
+            or k.upper().startswith("AGY_LLM_GATEWAY")),
         "khoa_thuong": sorted(k for k in os.environ if k != k.upper() and k.upper() in
                               ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TL_GEMINI_API_KEY"))}) + "\n")
 if kieu == "version":
@@ -140,10 +141,10 @@ class Ban:
         goc = self.d / f"ban-{ten}"
         tep = goc / ".claude" / "dev" / "agy_route.py"
         tep.parent.mkdir(parents=True, exist_ok=True)
-        nd = Path(self.modun).read_text(encoding="utf-8").replace(
-            "P0_BIEN_BAN = O2_CHAP_NHAN = TANG_CUONG_SETTINGS = _CWD_CHAY = None",
-            f"P0_BIEN_BAN = {p0}\nO2_CHAP_NHAN = {o2}\nTANG_CUONG_SETTINGS = {tc}\n_CWD_CHAY = None", 1)
-        tep.write_text(nd, encoding="utf-8")
+        nd = Path(self.modun).read_text(encoding="utf-8")
+        neo = "O2_CHAP_NHAN = _CWD_CHAY = None\n"   # gán lại ngay SAU ba hằng thật, nên bản này không phụ thuộc giá trị chúng
+        bang(self.ten, nd.count(neo) == 1, f"mat neo hang P0/O2: {nd.count(neo)}")
+        tep.write_text(nd.replace(neo, f"{neo}P0_BIEN_BAN = {p0}\nO2_CHAP_NHAN = {o2}\nTANG_CUONG_SETTINGS = {tc}\n"), encoding="utf-8")
         if co_b1:
             (goc / "ops").mkdir(exist_ok=True)
             shutil.copy2(GOC.parents[1] / "ops" / "cloud_agent_creds.py", goc / "ops" / "cloud_agent_creds.py")
@@ -320,7 +321,8 @@ def ragy_env_khoa(b):
     t = "ragy_env_khoa"
     e = dict(TL_GEMINI_API_KEY=SEN_TL, GEMINI_API_KEY=SEN_GEM, GOOGLE_API_KEY=SEN_GOO)
     e.update(dict.fromkeys(("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_APPLICATION_CREDENTIALS",
-                            "GOOGLE_GENAI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_ACCESS_TOKEN"), SEN_GEM))
+                            "GOOGLE_GENAI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_ACCESS_TOKEN", "AGY_LLM_GATEWAY_URL",
+                            "AGY_LLM_GATEWAY_API_KEY", "AGY_ADC_AUTH", "CLOUD_CODE_URL"), SEN_GEM))
     if os.name != "nt":   # Windows tự gộp hoa thường; trên POSIX dựng biến chữ thường để đo bộ lọc
         e.update(gemini_api_key=SEN_GEM, tl_master_key=SEN_GEM)
     rc, _, _, nk, _ = b.chay_o2(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), **e))
@@ -546,8 +548,12 @@ def ragy_kiem_nguon_hop_va_kiem_sub(b):
 
 def ragy_b1_san_phien_ban_va_bien_nhan(b):
     t = "ragy_b1_san_phien_ban_va_bien_nhan"
-    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()))
+    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=b.tao_ban("chua", p0="None", o2="None"))
     bang(t, rc == 2 and _dem(nk, "run") == 0 and "P0" in err, f"chua duyet O2 phai rc 2: rc={rc} {nk} {err}")
+    # Bản thật chạy theo O1 (P0): cờ tăng cường đứng ĐẦU mọi lệnh trừ `--version`, đúng giá trị P0 đã đo.
+    rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()))
+    bang(t, rc == 0 and [x["kieu"] for x in nk] == ["version", "models", "usage", "run"]
+         and all(x["argv"][:2] == ["--settings", '{"modelProvider":""}'] for x in nk[1:]), f"O1 that: rc={rc} {nk} {err}")
     for ver, rc_v, mong in (("1.5.16\n", "0", 0), ("1.7.0\n", "0", 0), ("1.5.15\n", "0", 2),
                             ("1.5.16-beta\n", "0", 2), ("1.5.16 1.6.0\n", "0", 2), ("1.6.0\n", "1", 2)):
         rc, _, _, nk, _ = b.chay_o2(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_VERSION_OUT=ver, FAKE_VERSION_RC=rc_v))
@@ -618,7 +624,13 @@ DB = [
     ("N9_bo_mot_ten_go", '(("GEMINI" in ku or "GOOGLE" in ku)', '(("GEMINI" in ku)', "ragy_env_khoa"),
     ("A2_khoa_goc_vao_agy", "or k.upper() in KHOA_GOI)", ")", "ragy_env_khoa"),
     ("A2_bien_tro_goi_vao_agy", 'KHOA_GOI = ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID")', 'KHOA_GOI = ("TL_MASTER_KEY",)', "ragy_env_khoa"),
-    ("A2_vertex_vao_agy", 'return ku == "GOOGLE_GENAI_USE_VERTEXAI" or', "return", "ragy_env_khoa"),
+    ("A2_vertex_vao_agy", '"CLOUD_CODE_URL", "GOOGLE_GENAI_USE_VERTEXAI")', '"CLOUD_CODE_URL")', "ragy_env_khoa"),
+    ("P0_cong_model_vao_agy", " or ku.startswith(TIEN_TO_LAI_HUONG)", "", "ragy_env_khoa"),
+    ("P0_adc_vao_agy", '("AGY_ADC_AUTH", ', "(", "ragy_env_khoa"),
+    ("P0_endpoint_vao_agy", '"CLOUD_CODE_URL", ', "", "ragy_env_khoa"),
+    ("P0_bo_tang_cuong", "TANG_CUONG_SETTINGS = '{\"modelProvider\":\"\"}'", "TANG_CUONG_SETTINGS = None", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("P0_tang_cuong_ep_khoa", "'{\"modelProvider\":\"\"}'", "'{\"modelProvider\":\"gemini\"}'", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("P0_tang_cuong_dung_sau", "[agy_abs, *_tang_cuong_co(), *doi_so]", "[agy_abs, *doi_so, *_tang_cuong_co()]", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("R2_loc_phan_biet_hoa_thuong", "    ku = ten.upper()\n", "    ku = ten\n", "ragy_env_khoa"),
     ("B6_dotenv_bo_hai_cham", "\\s*[=:]", "\\s*[=]", "ragy_kiem_nguon_hop_va_kiem_sub"),
     ("B6_bo_gemini_env_cua_cwd", '(d / ".gemini" / ".env", "dotenv"), ', "", "ragy_kiem_nguon_hop_va_kiem_sub"),

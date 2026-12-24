@@ -1,0 +1,26 @@
+python 3.12.10 2026-12-24T19:33:56Z
+B88 9e72107b9b027d2e367b0bed6ae0238a442b4428 sach=True
+T88 5636235547ec057f0f550f716bc9e6c7e919dcaf sach=True
+A4 B luot=1 os=nt kq=NEM_DUNG returncode=None so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 B luot=2 os=nt kq=NEM_DUNG returncode=None so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 B luot=3 os=nt kq=NEM_DUNG returncode=None so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 T luot=1 os=nt kq=(None, '') returncode=1 so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 T luot=2 os=nt kq=(None, '') returncode=1 so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 T luot=3 os=nt kq=(None, '') returncode=1 so_con=1 goi_kill=1 giay=1.0 con_song_sau=False rc=0 
+A4 XONG
+A5 B88 launcher_agy_test.py rc=0 123s launcher_agy tests: 19/19 ca QUA · 78/78 dot bien GIET
+A5 B88 launcher_agy_run_test.py rc=0 11s launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET
+A5 B88 launcher_agy_api_test.py rc=0 54s launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET
+B88 sach_sau=True
+A5 T88 launcher_agy_test.py rc=0 159s launcher_agy tests: 19/19 ca QUA · 82/82 dot bien GIET
+A5 T88 launcher_agy_run_test.py rc=0 33s launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET
+A5 T88 launcher_agy_api_test.py rc=0 146s launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET
+T88 sach_sau=True
+XONG
+2026-12-24T19:19:07Z DA LAY KHOA
+2026-12-24T19:30:07Z RC 0 giay=660
+2026-12-24T19:30:07Z DA NHA KHOA
+2026-12-24T19:33:56Z DA LAY KHOA
+2026-12-24T19:42:59Z RC 0 giay=543
+2026-12-24T19:43:00Z DA NHA KHOA
+

@@ -1,0 +1,67 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1815",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "e74e8818191fc1cc8d9c8b628002ebe1b28f73f4",
+  "luc": "2026-12-24T02:48:20Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1815-bundle-m2\\ma_2_report.md (HEAD=e74e8818191fc1cc8d9c8b628002ebe1b28f73f4, tree=f4c61b589da99580b269f1dd9a2fd8e52594a1f6, base_sha=6c047b9fe5294ae77abfcbb63c75e60403c38b4b, spec_sha256=adac7e7ace805676da0c9449b49814cb73046001e996f0dd12f6e694cf9d11f4)",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "fstat-check-after-read",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "test-stdout-buffer-unflushed",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "yaml-duplicate-nan-key",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "test-contract-coverage-gaps",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1815-r3-m1-f01",
+      "class_slug": "fstat-check-after-read",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm chứng độc lập trên H_A3 (e74e8818191fc1cc8d9c8b628002ebe1b28f73f4) bằng verify_ma2.py và unittest A1-A4: _doc_anh gọi _doi(_vet(dau) == _vet(truoc)) TRƯỚC f.read(), 8/8 phản chứng fstat1 lệch (S_IFIFO, S_IFCHR, S_IFDIR, S_IFLNK, dev, ino, size, mtime_ns) dừng với events=['lstat','fstat','close'] không gọi read(); 3/3 lỗi os.fdopen (OSError, MemoryError, KeyboardInterrupt) gọi đúng os.close(fd) và bảo toàn KeyboardInterrupt; test_tep_doi_giua_chung và test_doc_dung_mot_lan giết 9/9 đột biến mở rộng và 2/2 đột biến A4 (rc=1, ChotDo)."
+    },
+    {
+      "finding_id_truoc": "wp1815-r3-m1-f02",
+      "class_slug": "test-stdout-buffer-unflushed",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm chứng độc lập trên H_A3 (e74e8818191fc1cc8d9c8b628002ebe1b28f73f4): Goc.chay gọi ra.flush() trước ra.buffer.getvalue(); đột biến add_help=True bị giết ở doi_so_va_vung_loi (A4, rc=1, ChotDo), đồng thời các đột biến print('NOISE') ở nhánh thành công/lỗi và sys.stdout.write('X') không xuống dòng đều bị giết bằng verify_ma2.py (rc=1, 9-11 ca đỏ, ChotDo); không còn TextIOWrapper nào khác trong 2 tệp."
+    },
+    {
+      "finding_id_truoc": "wp1815-r3-m1-f03",
+      "class_slug": "yaml-duplicate-nan-key",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm chứng độc lập trên H_A3 (e74e8818191fc1cc8d9c8b628002ebe1b28f73f4): _BoNapChat.compose_mapping_node quy mọi float NaN về sentinel _NAN; 7/7 phản chứng CLI trùng NaN (!!float nan + !!float nan, .nan + !!float nan, -nan/+nan, NaN/NAN, !!set trùng NaN, mapping lồng) đều trả đúng (3, b'{\"error\":\"invalid_input\"}\\n', b''); đơn khóa !!float nan không bị báo oan (rc=0); đột biến bỏ _NAN bị giết tại trung_khoa (A4, rc=1, ChotDo)."
+    },
+    {
+      "finding_id_truoc": "wp1815-r3-m1-f04",
+      "class_slug": "test-contract-coverage-gaps",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm chứng độc lập trên H_A3 (e74e8818191fc1cc8d9c8b628002ebe1b28f73f4): test_trung_khoa thêm cặp ('\\u0390', '\\u0399\\u0308\\u0301') giết đột biến bỏ NFC lớp ngoài (A4, rc=1, trung_khoa, ChotDo) lẫn bỏ NFC lớp trong và bỏ casefold (verify_ma2.py); test_goi_ngoai phủ đủ nhánh thành công, lỗi quan sát và lỗi bản kê, giết đột biến os.system('tl-x') bị nuốt quanh cong_cu.doc_ban_ke (A4, rc=1, goi_ngoai, ChotDo) và ở nhánh lỗi _doc_quan_sat (verify_ma2.py)."
+    }
+  ]
+}

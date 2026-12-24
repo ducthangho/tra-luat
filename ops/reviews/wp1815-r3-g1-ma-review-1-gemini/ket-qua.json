@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1815",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "4d78ed593afa5a0ba5bea4dc37415aa35bcb186d",
+  "luc": "2026-12-23T21:09:17Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1815-bundle-m1\\ma_1_report.md (HEAD=4d78ed593afa5a0ba5bea4dc37415aa35bcb186d, tree=62c05a99fc61d93a7ff51377de66482947dc7cd1, base_sha=6c047b9fe5294ae77abfcbb63c75e60403c38b4b, spec_sha256=adac7e7ace805676da0c9449b49814cb73046001e996f0dd12f6e694cf9d11f4)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1815-r3-m1-f01",
+      "class_slug": "fstat-check-after-read",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1815-r3-m1-f02",
+      "class_slug": "test-stdout-buffer-unflushed",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1815-r3-m1-f03",
+      "class_slug": "yaml-duplicate-nan-key",
+      "muc": "P3"
+    },
+    {
+      "id": "wp1815-r3-m1-f04",
+      "class_slug": "test-contract-coverage-gaps",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "fstat-check-after-read",
+      "finding_ids": [
+        "wp1815-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "test-stdout-buffer-unflushed",
+      "finding_ids": [
+        "wp1815-r3-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "yaml-duplicate-nan-key",
+      "finding_ids": [
+        "wp1815-r3-m1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "test-contract-coverage-gaps",
+      "finding_ids": [
+        "wp1815-r3-m1-f04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

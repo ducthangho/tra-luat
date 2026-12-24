@@ -2,13 +2,13 @@
   "ok": true,
   "schema": "release_manifest.v1",
   "skill": "tra-luat",
-  "skill_version": "1.36.71",
+  "skill_version": "1.36.72",
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
-  "file_count": 188,
-  "total_bytes": 9642067,
-  "package_hash": "7890fd818a790b0bb5e9813a4315c2eb2ed8fdabb047bdd7cab43662c6bedb03",
-  "content_hash": "7890fd818a790b0bb5e9813a4315c2eb2ed8fdabb047bdd7cab43662c6bedb03",
+  "file_count": 190,
+  "total_bytes": 9699640,
+  "package_hash": "6735f7ceed697e3bf640eb75443558b7dfb0bf432b2052f7e3a2904d1c709e34",
+  "content_hash": "6735f7ceed697e3bf640eb75443558b7dfb0bf432b2052f7e3a2904d1c709e34",
   "required_missing": [],
   "files": [
     {
@@ -28,8 +28,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size": 1150944,
-      "sha256": "322c5067fb6a0d64b073859b5765ce9cd2d8c99a8fb24dd3a9506ae0ce4da7bb"
+      "size": 1152147,
+      "sha256": "aae59606068173091b62256c949722c35940a99cf24f152253dfd222ce4c2cce"
     },
     {
       "path": "CONTEXT.md",
@@ -44,12 +44,12 @@
     {
       "path": "SKILL.md",
       "size": 48087,
-      "sha256": "31ffdbd13e8febc55b01ba737022456478680cf780ea8a6d2b0eb06160f74312"
+      "sha256": "955162cd0b802e53c0fc58ed10766ef03d8bf572cbd5f61c5a0a62a39fd76175"
     },
     {
       "path": "VERSION",
       "size": 8,
-      "sha256": "9459a35c707a9a775500e5839776d29347173c46b740ab02949c9d0fa9044573"
+      "sha256": "52ecc85fd2ff130840fd3085c0d214a23a8f60828218a07b0f168bf11b1f686f"
     },
     {
       "path": "agents/openai.yaml",
@@ -324,7 +324,7 @@
     {
       "path": "references/golden/parser_surface.json",
       "size": 17314,
-      "sha256": "3bab5e8dd8f7c8119ebd7b5dd47b54c43149f5f999dae42539557cd0979aa1c1"
+      "sha256": "76f25ebc0014e7803324b0e99f0256201f9748623f853ef694cd3952b4432a82"
     },
     {
       "path": "references/golden/route_task_ingest_zip.json",
@@ -593,8 +593,8 @@
     },
     {
       "path": "scripts/gen_instructions.py",
-      "size": 73942,
-      "sha256": "7ebcb77404f6ad18884d3089c7e5a776d5db6fc2c54acf26b94d7453d1898412"
+      "size": 81383,
+      "sha256": "dfe2df686fccb8231bd92a8236f9ec1bde9bb68379454eab2282dc49581e0d86"
     },
     {
       "path": "scripts/gws_bridge.py",
@@ -709,7 +709,7 @@
     {
       "path": "scripts/tl.py",
       "size": 230634,
-      "sha256": "4e7fb689117db3f5e49c692359959b76c4ca8f9d67553aafb40751db109aec0d"
+      "sha256": "4cd76abe26b8b62b37f94ddbae87c49f54a89e0841b1c171178c2a1283598cb4"
     },
     {
       "path": "scripts/tl_boot.py",
@@ -738,8 +738,8 @@
     },
     {
       "path": "scripts/tl_core/cli.py",
-      "size": 55088,
-      "sha256": "d2c05471e9a3de41a1ba8463fe30c41c3e34d0b519ed6fb5b0989b7b44524e02"
+      "size": 56007,
+      "sha256": "94ec599162fdb7102ea222c223ba055c08eed7f509aa69f172926630e7aac218"
     },
     {
       "path": "scripts/tl_core/command_registry.py",
@@ -823,8 +823,8 @@
     },
     {
       "path": "scripts/tl_core/ops_misc.py",
-      "size": 198242,
-      "sha256": "c91b043b323363dc194ba80b2dc38efe2c05352a5fccffad66aab6ad192fb2a5"
+      "size": 201180,
+      "sha256": "ea10ceab5234c5e1788b92c4bb7d568bf08e69b0108406c30ab49d381ceed26e"
     },
     {
       "path": "scripts/tl_core/profile_env.py",
@@ -893,18 +893,18 @@
     },
     {
       "path": "scripts/tl_selftest.py",
-      "size": 2303962,
-      "sha256": "c7a31570d317d6bea4aac191bc236ae0976dbc96a67fd1e4c68642789571a974"
+      "size": 2304236,
+      "sha256": "2a87dfdbcbc8fa2dc7c8279c50ae78bb7f457221cc604fef29272902e4d1921d"
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",
-      "size": 185896,
-      "sha256": "d5ffb7a08ba1a8fe5cb7b22aab995349d961b35c7d958304767a244b8a98894b"
+      "size": 175564,
+      "sha256": "46ac79d30e77d6b3c694c7ef56df6fe357ccbe2278f97e9b876e58342ffb89cb"
     },
     {
       "path": "scripts/tl_test_fragments_bundled_2.py",
-      "size": 142890,
-      "sha256": "ef6f8368d411519031eaa312301a092053d694444f190ea5e431922af25d3a11"
+      "size": 171647,
+      "sha256": "6422bfcf9a07a33a53bc5ae5a695b4ba104457ac72990be897bf08e1f64d7899"
     },
     {
       "path": "scripts/tra_cuu.py",
@@ -935,6 +935,16 @@
       "path": "templates/MAU_BANG_TONG_HOP_PHAT_HIEN.json",
       "size": 2818,
       "sha256": "28e2c162d68de41931f26eb0d5a1a22c57e9c7663e3cddcd9bdad5afbd85ad8a"
+    },
+    {
+      "path": "templates/instruction_r5.md",
+      "size": 10006,
+      "sha256": "a200032c8f9eb209b3891e28a239971498f9c61a6b2f3370b7c0ce405a27c690"
+    },
+    {
+      "path": "templates/so_tay_r5.md",
+      "size": 16367,
+      "sha256": "1c9ac3f2b931de5a4a3f6b8076e74544c6aa9e9e0fa8dc2c264d1a78809b49ec"
     },
     {
       "path": "tl-setup.cmd",

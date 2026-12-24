@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-ghi-trang-thai",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "aa56721e194a0009b074c46dce25d4924cf73353e85d64256e388c4165432d7b",
+  "luc": "2026-12-24T03:17:08Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-ghi-trang-thai/review/r1-l1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "finding_ids": [
+        "F03",
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "finding_ids": [
+        "F05",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

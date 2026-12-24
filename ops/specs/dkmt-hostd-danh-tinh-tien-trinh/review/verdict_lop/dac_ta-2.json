@@ -1,0 +1,161 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d9fba67d849f142eaeb7aad54d814c3ecfdbe442c52c82055a6c435bd949a60b",
+  "luc": "2026-12-24T03:18:50Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-danh-tinh-tien-trinh/review/r2-l2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S02",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "muc": "P2"
+    },
+    {
+      "id": "S04",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "muc": "P2"
+    },
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "finding_ids": [
+        "S02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "finding_ids": [
+        "S04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chuyen-tiep-va-chuan-hoa-duong-dan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "vong-doi-tat-tien-trinh-va-tien-trinh-con",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": [
+        "S11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S01",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tách ghi đồng thời sang #1871 (dkmt-hostd-ghi-trang-thai-r1.md:33-60, r2.md:50, 142); nhúng PID vào mã khởi động ở r2.md:55; sửa lời khai PowerShell ở r2.md:147 khớp devtunnel-host.ps1:471-478, 615-672."
+    },
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2.md:105-112 đã kiểm trước khi tắt và tắt cầu nối trước tunnel, nhưng bước 5 của start và pha tunnel của stop không đọc lại tunnelPid/tunnelStartId từ đĩa sau khi cầu nối chết (bỏ sót tunnel mới do supervise_tunnel sinh trong cửa sổ tắt, supervisor.rs:836, 934, 1075-1135); bước 5 khi reusable chưa nêu xoá PID tunnel và bước 6 ghi chung xoá PID cũ."
+    },
+    {
+      "finding_id_truoc": "S03",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:66 so boot_id Linux trước khi mở /proc; r2.md:69 tra CreateToolhelp32Snapshot khi Windows từ chối quyền; r2.md:78, 97 tách quyền chỉ đọc/chờ khỏi PROCESS_TERMINATE; khoá bởi T12 (r2.md:183)."
+    },
+    {
+      "finding_id_truoc": "S04",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã đóng lỗi mở tunnel thứ hai ở r2.md:105, 118 và T7 (r2.md:178), nhưng đoạn viết lại refresh-token ở r2.md:122 và T15 (r2.md:186) bỏ mất nhánh chế độ direct của supervisor.rs:948-949 khiến chế độ direct (tunnelPid == 0 => KhongCon) luôn gọi start."
+    },
+    {
+      "finding_id_truoc": "S05",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:124-131 (§2.6) tách rõ hai hướng xử lý KhongRo không tắt nhầm tiến trình lạ và không lộ bí mật; r2.md:86 (§2.3 dòng 3) xử lý node lệch giờ trên Windows; khoá bởi T6, T15, T16 (r2.md:177, 186-187)."
+    },
+    {
+      "finding_id_truoc": "S06",
+      "class_slug": "chuyen-tiep-va-chuan-hoa-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:105, 107 chặn KhongRo trước và đòi cầu nối CuaMinh có mã khởi động có giá trị mới tái dùng; khớp nghiệm thu DESKTOP (r2.md:194) và T9 (r2.md:180)."
+    },
+    {
+      "finding_id_truoc": "S07",
+      "class_slug": "chuyen-tiep-va-chuan-hoa-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:75-76, 84, 87, 90 quy định đủ chuẩn hoá đường dẫn hai nền, tiền tố .exe.old, ba vị trí cài đặt (khớp build-rust.sh:66-76, build-rust.ps1:45-59) và điều kiện > 0; khoá bởi T4, T5, T6, T14 (r2.md:175-177, 185)."
+    },
+    {
+      "finding_id_truoc": "S08",
+      "class_slug": "vong-doi-tat-tien-trinh-va-tien-trinh-con",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:67-68, 77, 96-99 chốt đủ WaitForSingleObject(h, 0), nới bộ đệm đường dẫn, TerminateProcess khi tiến trình đã thoát, Linux syscall kill (SIGKILL) + ESRCH + Z/X, hạn chờ 10 giây và giữ PID khi quá hạn; khoá bởi T2, T13, T16 (r2.md:173, 184, 187)."
+    },
+    {
+      "finding_id_truoc": "S09",
+      "class_slug": "vong-doi-tat-tien-trinh-va-tien-trinh-con",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:148 khai trung thực phạm vi Job Object của bridge.rs:212-261 và giới hạn Desktop Commander con cho cầu nối node cũ và Linux; T16 (r2.md:187) bắt buộc ghi vào references/devtunnel.md."
+    },
+    {
+      "finding_id_truoc": "S10",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:164-168 truyền tham số không đổi env, dùng kỹ thuật tự sao tệp test + #[ignore] đã chạy trên Linux, tách hàm bước 1-6 của start và hàm một bước của supervise_tunnel; T8 dùng chế độ direct với KhongCon (r2.md:179)."
+    },
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "T10 (r2.md:181) kiểm hàm chuẩn bị tunnel không được gọi trong ca direct (rỗng, đột biến đổi bước 2 lên trước bước 1 vẫn xanh); T12 (r2.md:183) bỏ nhánh lỗi đọc giờ khi phân loại (§2.2 dòng 6); thiếu ca stop khi cầu nối xong và tunnel KhongRo (r2.md:112), ca start direct khi reusable (r2.md:109), quét Command::new(\"kill\") ở T16 (r2.md:98, 187, supervisor.rs:506) và nhánh bỏ CuaMinh ở T9 (r2.md:180)."
+    },
+    {
+      "finding_id_truoc": "S12",
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:150 gắn E4; r2.md:209-212 (§8) chốt đúng ADR-0069 Q2-Q4, PROTOCOL §3.2, E2 và E4 kèm đủ dữ kiện theo ADR-0067:20-35; r2.md:216 (§9) tách rõ chạm E4 và không chạm E5."
+    },
+    {
+      "finding_id_truoc": "S13",
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:227 đo đủ 6 vị trí cổng §20 (PROTOCOL_DA_PHIEN.md:1775) kèm commit và mốc UTC; T16 (r2.md:187, 190) dùng rg -ci 'taskkill' kèm vế dương TerminateProcess/WaitForSingleObject, đủ năm vế L6 và mốc đo nền; mọi số đo đều có giờ + ngày UTC theo L5."
+    },
+    {
+      "finding_id_truoc": "S14",
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2.md:140 phân rã ước lượng 7 khối tổng đúng 590 dòng sau khi tách #1871; r2.md:196-205 (§7) khai đủ bốn trường nang_tran theo ADR-0053:33-37 chờ chủ kho duyệt."
+    }
+  ]
+}

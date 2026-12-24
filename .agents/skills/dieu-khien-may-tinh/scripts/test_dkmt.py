@@ -696,9 +696,9 @@ def hostd_cases(hostd: str, tmp: Path):
     def tunnel_survives_a_refused_switch():
         with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
             exe = r.home / f"devtunnel{EXE}"
-            shutil.copy(shutil.which("ping" if WINDOWS else "sleep"), exe)
-            tunnel = subprocess.Popen([str(exe), *(["-n", "60", "127.0.0.1"] if WINDOWS else ["60"])],
-                                      stdout=subprocess.DEVNULL)
+            shutil.copy(shutil.which("ping" if WINDOWS else "sh"), exe)  # not sleep: one coreutils binary goes by its name
+            tunnel = subprocess.Popen([str(exe), *(["-n", "60", "127.0.0.1"] if WINDOWS else ["-c", "read x"])],
+                                      stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
             try:
                 r.state.write_text(json.dumps({**r.old, "transportMode": "devtunnel", "tunnelPid": tunnel.pid}), encoding="utf-8")
                 r.start(rc=1)

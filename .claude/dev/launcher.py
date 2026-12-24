@@ -5397,7 +5397,9 @@ def _chay_agy_doctor(lenh, env, het_han):
         except subprocess.TimeoutExpired:
             # Hạn dọn riêng. POSIX chưa thu hồi trưởng nhóm nên PID chưa tái sử dụng.
             if os.name == "nt":
-                _giet_windows(p.pid, job=job)
+                _giet_windows(p.pid, _khoa_danh_tinh(p.pid), job=job)
+                if p.poll() is None:   # #1813: _giet_windows co the tu choi; handle Popen con ghim PID nen kill dung me
+                    p.kill()
             else:
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(p.pid, signal.SIGKILL)

@@ -10,7 +10,7 @@ import tempfile
 import time
 import types
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -709,8 +709,25 @@ def rlagy_treo(b):
             if not da_don(3):
                 raise RuntimeError("CLI gia con song")
 
-CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi, rlagy_khop_bo_loc)
+def rlagy_khong_job(b):
+    """#1813: không gán được Job Object thì quá hạn vẫn phải dừng đúng cây của mình."""
+    m, api = b.m, Mock(**{"OpenProcess.return_value": 42})
+    he = Mock(wraps=os)
+    he.name = "nt"
+    for khoa, cay, con, me in (("win:7", [(7, "win:7")], 1, 0), ("win:7", [(7, "win:7")], None, 1), (None, [], None, 1)):
+        giet, p = [], Mock(pid=7, **{"poll.return_value": con, "wait.side_effect": [m.subprocess.TimeoutExpired("agy", 1), 0]})
+        with patch.object(m.subprocess, "Popen", return_value=p), patch.object(m, "os", he), \
+                patch.object(m, "_job_windows", return_value=None), patch.object(m, "_api_job", return_value=api), \
+                patch.object(m, "_khoa_danh_tinh", return_value=khoa), \
+                patch.object(m, "_giet_khong_job", lambda pid, k, anh: giet.append((pid, k))):
+            m._chay_agy_doctor(["agy"], {}, time.monotonic() + 5)
+        b.chot(giet == cay and p.kill.call_count == me, "me" if con is None else "khoa")
+
+
+CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_khong_job, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi, rlagy_khop_bo_loc)
 DOT_BIEN = [
+    ('_giet_windows(p.pid, _khoa_danh_tinh(p.pid), job=job)', '_giet_windows(p.pid, job=job)', rlagy_khong_job, "khoa"),
+    ('if p.poll() is None:   # #1813', 'if False:   # #1813', rlagy_khong_job, "me"),
     ('sub = route.dung_env(mt, "sub")', 'sub = mt', rlagy_go, "go"),
     ('f"sub (dang nhap Google) · {mo_ta}"', 'f"api · {mo_ta}"', rlagy_sub, "nhan"),
     ('route.thu_tu_hieu_luc(None, _env_da_chuan(mt))', 'route.thu_tu_hieu_luc(None, dict(mt, TL_AGY_ORDER_FILE=mt["PATH"]+"/vang"))', rlagy_thu_tu, "nguon"),
@@ -766,7 +783,7 @@ DOT_BIEN += [
     ('if not ks:\n        return ("CO_MAT", "chua do han muc', 'if False:\n        return ("CO_MAT", "chua do han muc', rlagy_han, "nhan"),
     ('rc = p.wait(timeout=max(0, het_han - time.monotonic()))', 'rc = p.wait(timeout=120)', rlagy_treo, "han"),
     ('if not callable(route.kiem_sub):', 'route.MODELS_TIMEOUT = 7\n    if not callable(route.kiem_sub):', rlagy_treo, "han"),
-    ('job = _job_windows(p.pid) if os.name == "nt" else None', 'job = None\n        _giet_windows = lambda pid, job: p.kill()', rlagy_treo, "don")
+    ('job = _job_windows(p.pid) if os.name == "nt" else None', 'job = None\n        _giet_windows = lambda pid, khoa, job: p.kill()', rlagy_treo, "don")
     if os.name == "nt" else ('os.killpg(p.pid, signal.SIGKILL)', 'p.kill()', rlagy_treo, "don"),
     ('tran and not 0 < float(tran) < float("inf")', 'tran and not 0 < float(tran)', rlagy_han, "cli"),
     ('not 0 < float(tran)', 'not -2 < float(tran)', rlagy_han, "cli"),

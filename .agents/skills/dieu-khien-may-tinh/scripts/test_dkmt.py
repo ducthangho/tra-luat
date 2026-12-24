@@ -718,7 +718,10 @@ def hostd_cases(hostd: str, tmp: Path):
     def only_one_drain_and_reading_is_refused():
         with Rig("SLOW") as r:
             first = in_background(r.post, "/shutdown")
-            assert "DKMT_REFUSED DRAINING" in r.call("read_process_output", pid=1)
+            end, seen = time.time() + 20, ""
+            while "DKMT_REFUSED DRAINING" not in seen and time.time() < end:
+                seen = r.call("read_process_output", pid=1)
+            assert "DKMT_REFUSED DRAINING" in seen, seen
             status, body = r.post("/shutdown")
             assert (status, body["error"]) == (409, "Already draining"), body
             assert first()[0] == 200

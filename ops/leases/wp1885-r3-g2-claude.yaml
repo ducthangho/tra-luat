@@ -40,10 +40,10 @@ recorded_by: Antigravity orchestrator (84d1f2b6-5933-40b0-be3d-da098d916e72)
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1885#issuecomment-8044148622
 freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1885#issuecomment-8043502522
 leased_at_utc: '2026-12-24T19:33:54Z'
-heartbeat_at: '2026-12-24T19:33:54Z'
+heartbeat_at: '2026-12-24T23:44:56Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T15:33:54Z'
-lease_expires_at_utc: '2026-12-25T15:33:54Z'
+lease_until: '2026-12-24T23:44:56Z'
+lease_expires_at_utc: '2026-12-24T23:44:56Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on:
@@ -52,7 +52,8 @@ write_set:
 - .claude/dev/launcher.py
 - .claude/dev/launcher_test.py
 write_set_hash: 5c33c0baee65d520313deebb38ac17f941b92cd189e47fe70ec72a175f51cbc7
-write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
 effective_write_set:
 - .claude/dev/launcher.py
 - .claude/dev/launcher_test.py
@@ -70,9 +71,11 @@ required_checks:
   - kiem-lease-pr
 merge_conditions:
 - id: M-1
-  dieu_kien: AGY (>= helium) approve đúng head (kiem-verdict rc=0); K4 hiện hành đạt theo bảng chuyển tiếp ADR-0067.
+  dieu_kien: AGY (>= helium) approve đúng head (kiem-verdict rc=0); K4 hiện hành đạt
+    theo bảng chuyển tiếp ADR-0067.
 - id: M-2
-  dieu_kien: required_checks xanh trên head cuối; Windows M3 cặp (base, H) đạt 17 ca bắt buộc 0 skipped.
+  dieu_kien: required_checks xanh trên head cuối; Windows M3 cặp (base, H) đạt 17
+    ca bắt buộc 0 skipped.
 - id: M-3
   dieu_kien: A1-A5 của đặc tả wp1885-r3.md và M9 ci-dot-bien-du.yml.
 uy_quyen_merge: false

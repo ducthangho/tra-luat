@@ -5,7 +5,7 @@
 - Reviewer: Antigravity trên DESKTOP-T9R33P2, đường đăng nhập Google, model `gemini-4-neon-xhigh`. Mức bằng chứng về model: `khai_bao_cli` (launcher ghi lời khai của CLI, không đo model thật).
 - Lượt chạy: `4f71e5bc6fa04fd4924dfb6a7cd5593a`, prompt sha256 `d00fc1c446a33b89ee11ffadd982464ce4df3ce7fc25608505423381a85aed55`, launcher tại B.
 - Đầu ra: `reviewruns/4f71e5bc/stdout.log`, 11.223 byte, sha256 `f561b5617367ccc3b601871ce0ba3144c9a9cf0f74100ca72c8293e9a79b573c`, ghi xong 07:43:39Z.
-- Workspace review là bản clone riêng ở đúng T, `git status` sạch trước và sau. Launcher ghi `snapshot_ket_qua: khong_do_duoc` (`chup_loi`), nên không dùng snapshot làm bằng chứng.
+- Launcher: `trang_thai: xong`, `ma_thoat: 0`, kết thúc 07:49:08Z, `snapshot_ket_qua: sach`, `log_bam_cay_da_chet: true`. Workspace là bản clone riêng ở đúng T, sạch trước và sau.
 - Kết luận: `approve`, 2 finding P3 mở. Biên nhận: `ops/specs/wp1813/review/verdict_lop/ma-3.json`. Trường `nguon` và `luc` do phiên giữ gói điền theo tệp đầu ra; phần còn lại nguyên văn của reviewer.
 
 | ID | Lớp | Mức | Xử lý |

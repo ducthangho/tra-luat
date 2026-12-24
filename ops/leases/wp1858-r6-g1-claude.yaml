@@ -49,8 +49,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1858#issuecomment-
 leased_at_utc: '2026-12-23T19:05:39Z'
 heartbeat_at: '2026-12-23T19:05:39Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-24T19:05:39Z'
-lease_expires_at_utc: '2026-12-24T19:05:39Z'
+lease_until: '2026-12-24T04:43:43Z'
+lease_expires_at_utc: '2026-12-24T04:43:43Z'
 max_run_minutes: 240
 packet_attempt: 2
 depends_on: []
@@ -113,3 +113,7 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7).
 - tệp lease KHÔNG vào nhánh mã; nhả lease trên nhánh ops/wp1858-r6-g1-lease ngay sau land (ADR-0070), không để tự hết hạn.
 - gỡ dòng tin cậy C:/Users/admin/tl-work/wp1858 trong C:\Users\admin\.claude.json của ASUS và xoá bản sao lưu khi dọn gói.
+da_bi_thay_the: wp1858-r7-g1-claude
+withdrawn_at_utc: '2026-12-24T04:43:43Z'
+withdrawn_by: Claude Code (phiên giữ gói)
+withdrawn_reason: 'ứng viên 7a41b6ed qua review mã có P2 sổ tay; chủ kho duyệt đặc tả r7 (issuecomment-8020845583), lease r7/g1 thay thế; rút hạn ngay, không để tự hết hạn.'

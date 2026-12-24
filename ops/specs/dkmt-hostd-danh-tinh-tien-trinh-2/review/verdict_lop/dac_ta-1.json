@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh-2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "e69ea7d7cec68dda8560ffaca9c8682cae9fd4cb7ffee7c03d43051d2f9e7a64",
+  "luc": "2026-12-24T06:14:44Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-danh-tinh-tien-trinh-2/review/r1-l1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": [
+        "S11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

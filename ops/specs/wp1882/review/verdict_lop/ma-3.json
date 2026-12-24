@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "12526e5973800732308c80c0c0684a7c727aabd2",
+  "luc": "2026-12-24T14:10:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-m3\\ma_3_report.md | HEAD=12526e5973800732308c80c0c0684a7c727aabd2 tree=3e8868674cdb3a0d13e03336597cae88d19526ff base_sha=8d3bbd76742e205b8da5d5c89b198ab1493a6501 spec_sha256=d8301a8cbaa6c5ad5f043b4c7d11747312711365f8e4ed58af8f9483d909f5c3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1882-r3-m1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r3-m1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "finding_ids": [
+        "wp1882-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "finding_ids": [
+        "wp1882-r3-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1882-r3-m1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "9/9 phản chứng ma-1 (L5, L6, L7, L8, L9, L10, L11, L20, ps_var_pip_exe) và 7/7 phản chứng ma-2 (NEW_PIP1, NEW_PIP1b, bash_backtick_cmdsub_in_pip, NEW_PIP2, NEW_PIP2b/2c, NEW_PIP2d, NEW_PIP2e) đều đã chết ChotDo (rc=1, 0 ERROR, 0 skipped), đồng thời apt-get install python3-pip và 14 workflow + 8 script thật không báo giả (probe_m3.py). Tuy nhiên H_B2a3 sinh hồi quy A/B báo động giả tại pip_ci() (test_khoa_thuc_te.py:161): bước Bash có '@(' (kể cả trong chú thích '# extglob @(a|b)') kèm nối dòng '\\' trên pip install từng ALLOW ở H_B2a2 nhưng bị H_B2a3 KILL bằng ChotDo (ab_probe_m3.py). Đồng thời mã mới của H_B2a3 còn 3 lỗ hổng fail-open trực tiếp (probe_m3.py, kiểm thực thi pwsh thật tại check_semantics.py): (1) dòng 107 dùng all(t in CO_AN_TOAN or t[:1] in '@$' ...) thay vì bất kỳ '@$' nào khiến '& pip @a \"requests==1\"', '& $PyTen @PyDau -m pip @a \"PyYAML==6.0.5\"', '& python -m pip @a \"PyYAML\"' (update-windows.ps1), '& python -m pip @a requests==1' (ci.yml pwsh) và 'CMD=install; python -m pip $CMD requests==1' (ci.yml bash) đều PASS rc=0; (2) bo_khoi (:63) chỉ trải '@(...)', bỏ lọt biểu thức con mảng PowerShell '$(...)' nhiều dòng ở chay-cong-windows.ps1 và update-windows.ps1 ('PyYAML', 'PyYAML>=6.0') đều PASS rc=0; (3) '(?<=[^\\s;|&({,])#[^\\n]*' ở PS (:63) ăn hết dòng sau 'a#b', làm mất tác dụng trải '@(...)' ('Noi a#b; & $PyTen @PyDau @(\\n ...\\n)' và 'Noi a#b; Run \"python\" @(\\n ...\\n)' đều PASS rc=0)."
+    },
+    {
+      "finding_id_truoc": "wp1882-r3-m1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "8/8 phản chứng ma-1 (L12, L13, L23, L25, dg_plus_eq, cw_alver_braced, cw_alver_plus_eq, cw_env_alver_plus_eq) và 10/10 phản chứng ma-2 (NEW_AL1, NEW_AL2, NEW_AL2b, NEW_AL3, NEW_AL4, NEW_AL4b, NEW_AL5, NEW_AL6, NEW_AL7, NEW_AL7b) đều đã chết ChotDo (rc=1, 0 ERROR, 0 skipped), đồng thời G10 và so sánh '==' Bash không báo giả (probe_m3.py). Tuy nhiên H_B2a3 sinh hồi quy A/B báo động giả tại bo_khoi (:63) do '(?<=[^\\s;|&({,])#[^\\n]*' nuốt phần còn lại của dòng: lệnh hợp lệ 'Noi a#b; $AlVer = \"1.7.7\" # ok' từng ALLOW ở H_B2a2 nay bị H_B2a3 KILL bằng ChotDo (ab_probe_m3.py), đồng thời chính regex đó vô hiệu hóa nối dòng nháy ngược khiến 'Noi a#b; $AlVer `\\n = \"1.7.12\"' và 'Noi a#b; $env:AL_VER `\\n = \"1.7.12\"' (chay-cong-windows.ps1, ci.yml pwsh — pwsh thật gán '1.7.12') đều PASS rc=0. Ngoài ra gia_tri (:137) áp lookahead dấu phẩy param '(?:,(?=\\s*[\\[$]))?' cho cả '$env:AL_VER' (cấm trong param) lẫn '$AlVer' ngoài param nên '$env:AL_VER = $AlVer,\\n $x', '$env:AL_VER = \"1.7.7\",\\n $x' và '$AlVer = \"1.7.7\",\\n $x' (pwsh thật đổi $env:AL_VER thành '1.7.7 0') đều PASS rc=0; cùng lớp còn sót gán song song PowerShell ('$AlVer, $x = \"1.7.12\", \"1.7.7\"', '$env:AL_VER, $x = ...' — pwsh thật xác nhận gán 1.7.12), 'Set-Item Env:/AL_VER \"1.7.12\"' và 'AL_VER\\\\\\n=1.7.12' ở Bash."
+    }
+  ]
+}

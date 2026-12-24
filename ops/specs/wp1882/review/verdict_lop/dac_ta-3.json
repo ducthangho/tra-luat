@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "d8301a8cbaa6c5ad5f043b4c7d11747312711365f8e4ed58af8f9483d909f5c3",
+  "luc": "2026-12-24T11:10:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-d3\\dac_ta_3_report.md | spec_sha256=d8301a8cbaa6c5ad5f043b4c7d11747312711365f8e4ed58af8f9483d909f5c3 | master=5650b6483bfc5154e58bf6c9f961ebc4139b034e",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f01",
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Quét toàn bộ 20.187 tệp theo dõi trên master@5650b6483bfc5154e58bf6c9f961ebc4139b034e (verify_wp1882_r3.py + quét chuỗi phiên bản nguyên văn 1.7.7/6.0.3/4.26.0/0.15.15) xác nhận R3 đã phủ 100% đủ 11 nguồn thực thi ghim pin thật (3 nguồn nhóm A: 14 workflow CI với 11 workflow PyYAML/6 jsonschema/2 ruff/7 vị trí env.AL_VER, ops/cong_cu.yaml, requirements.txt; và 8 script nhóm B gồm đủ 5 script mới: ops/codex_cloud_setup.sh:74-75, ops/environment/update-linux.sh:491,505 [tách sạch khối <<'UPDATER_SELFTEST' ... UPDATER_SELFTEST dòng 11-243 chứa fixture jsonschema==4.25.1 ở dòng 108], ops/environment/update-windows.ps1:280, ops/dung_goi_review.sh:125, .claude/dev/chay-cong-windows.ps1:115,382), không còn script thực thi ghim cứng nào bị sót (ops/vm/cap-nhat-cong-cu.ps1 đọc động qua Read-BanGhim từ ops/cong_cu.yaml), minh bạch 2 tham chiếu phi-installer (.claude/dev/launcher.py:3621, ops/do_sigpipe.sh:127), bổ sung đủ đột biến nguyên tử cho 5 script mới vào A4 và đưa đủ vào danh mục B2b. Chạy thử bản mẫu thực thi đầy đủ probe_r3_full.py (A1-A4 + 36 đột biến nguyên tử) đạt rc=0, 0 báo giả trên UPDATER_SELFTEST, 36/36 đột biến bị giết đúng tập ca đích qua ChotDo."
+    },
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f04",
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu thực tế trên master@5650b6483bfc5154e58bf6c9f961ebc4139b034e (verify_wp1882_r3.py) xác nhận toàn bộ tham chiếu dòng trong R3 đều khớp 100%: .claude/dev/ci_dang_ky_test.py:454,654 (chốt ruff==0.15.15), ops/cong_cu_test.py:2869, ops/lease_publish_test.py:7095, .claude/dev/launcher.py:3621 cùng mọi số dòng 11 nguồn thực thi và 2 ngoại lệ. Đo thực tế định dạng JSON 1 object/dòng: khoa_cong_cu.json=16 dòng, theo_doi_nguon.json=17 dòng (tổng 33 dòng, chừa 417 dòng dưới trần 450 của ADR-0053), đầu ra danh_muc_khoa.py trùng từng byte với indent=2 (176 dòng) tại +0s (rc=0, 3429B), +604800s (rc=0, 3429B) và +604801s (rc=3, 3296B); bản mẫu đầy đủ A1-A4 (36 đột biến) đạt tổng 16+17+379=412/450 dòng. Chạy thật đủ 4 chế độ unittest (probe_r3_full.py): chế độ 1-3 đạt rc=0 với danh_muc_khoa=False, doi_chieu=False, test_doi_chieu=False; chế độ 4 discover -s ops/tool_manager đạt rc=0 (42 ca phát hiện, 39/39 ca nền đồng sống 0 FAIL/0 ERR/0 SKIP) với delta(sys.path, sys.modules)==0, danh_muc_khoa=False, doi_chieu=False và test_doi_chieu=True do trình discover tự nạp nên không đỏ giả."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "f6cfca3b51abfcd426d4b88c6b081269088816f9",
+  "luc": "2026-12-24T12:06:41Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-m1\\ma_1_report.md | HEAD=f6cfca3b51abfcd426d4b88c6b081269088816f9 tree=0c2a81daf298f508475b5157dbaacb2fa0ab556e base_sha=8d3bbd76742e205b8da5d5c89b198ab1493a6501 spec_sha256=d8301a8cbaa6c5ad5f043b4c7d11747312711365f8e4ed58af8f9483d909f5c3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1882-r3-m1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r3-m1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r3-m1-f03",
+      "class_slug": "loi-cau-truc-ban-ke-nem-error-thay-vi-chotdo",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "finding_ids": [
+        "wp1882-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "finding_ids": [
+        "wp1882-r3-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-cau-truc-ban-ke-nem-error-thay-vi-chotdo",
+      "finding_ids": [
+        "wp1882-r3-m1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

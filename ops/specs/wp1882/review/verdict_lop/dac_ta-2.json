@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "e50657fe9edf5352fbab9caf240afc2d32dbafd91147fffd93e8bfc737bfd59a",
+  "luc": "2026-12-24T09:22:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-d2\\dac_ta_2_report.md | spec_sha256=e50657fe9edf5352fbab9caf240afc2d32dbafd91147fffd93e8bfc737bfd59a | master=5650b6483bfc5154e58bf6c9f961ebc4139b034e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1882-r1-d1-f01",
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r1-d1-f04",
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "finding_ids": [
+        "wp1882-r1-d1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cu-phap-doi-chieu-chi-bat-dang-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-dot-bien-a4-thieu-rang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "finding_ids": [
+        "wp1882-r1-d1-f04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f01",
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "R2 đã phủ đủ 4 điểm ghim nêu ở dac_ta-1 (7 vị trí env.AL_VER ở 3 workflow, bam_ghim() 3 khóa ở ops/cai_actionlint.sh:102-104, PyYAML==6.0.3 ở ops/cai_cong_cu.sh:99, AL_VER=\"1.7.7\" ở .claude/hooks/session-start.sh:71), nhưng §3.2 vẫn tuyên bố đối chiếu \"toàn bộ các điểm ghim thực thi thật trong kho\" trong khi quét toàn kho master@5650b6483bfc phát hiện thêm 5 script thực thi ghim cứng cùng 4 công cụ — 4 trong số đó chưa có test nào canh pin: ops/codex_cloud_setup.sh:75 (jsonschema==4.26.0, ruff==0.15.15), ops/environment/update-linux.sh:491,505 (PyYAML==6.0.3), ops/environment/update-windows.ps1:280 (PyYAML==6.0.3), ops/dung_goi_review.sh:125 (AL_VER=\"${AL_VER-1.7.7}\"), cùng .claude/dev/chay-cong-windows.ps1:115,382 (đã có chay-cong-windows_test.ps1 đối chiếu ci.yml nhưng thiếu trong biên §3.2 & danh mục B2b). Phản chứng counterexamples_wp1882_r2.py đột biến đồng thời cả 5 tệp vẫn cho A1+A2+A3 theo hợp đồng R2 trả rc=0."
+    },
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f02",
+      "class_slug": "cu-phap-doi-chieu-chi-bat-dang-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy probe_r2_contract.py và probe_a4_proto.py trên toàn bộ 14 workflow (21 bước pip install, 0 lệnh ghép &&/;/|), ops/cong_cu.yaml, ops/cai_cong_cu.sh (shlex.split xử lý sạch \"${PY[@]}\" -m pip install --quiet PyYAML==6.0.3 ở dòng 99) và requirements.txt: bộ tách pip fail-closed bắt đủ spec trần, dải >=, chữ thường PEP 503, gói lạ, nhiều gói cùng dòng, cờ -r/-c; requirements.txt cấm ==/=== trái chủ (chặn PyYAML==6.0.5); đẳng thức tập hai chiều keys(lock)==keys(watch)==keys(cong_cu)|keys(req)|keys(ci_pip) khớp tuyệt đối 11/11 (diff=set()), không báo giả."
+    },
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f03",
+      "class_slug": "hop-dong-dot-bien-a4-thieu-rang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 chuẩn hóa đầy đủ A4: bản sao cô lập trong TemporaryDirectory neo Path(__file__).resolve().parents[2], lượt nền sạch nen=(0, set(), [], False), tách nguyên tử đủ 13 nhóm đột biến (25 ca đột biến tách biệt BOM/CRLF lock/CRLF watch/thiếu LF/đảo thứ tự lock+watch/trùng khóa/drop lock/drop watch/sources>root/actionlint 1.7.12 vs rationale=null/PyYAML pin+approved=6.0.5/5 đột biến CI/4 đột biến ngoài workflow/3 đột biến requirements+bắc cầu) chạy song song ThreadPoolExecutor, kiểm đúng tập ca đích dich qua ChotDo (rc=1, 0 ERROR, 0 skipped, lọc tín dụng giả). Chạy thật probe_a4_proto.py đạt 25/25 đột biến chết đúng đích trên cả 3 kiểu gọi unittest (filepath, dotted, discover -p)."
+    },
+    {
+      "finding_id_truoc": "wp1882-r1-d1-f04",
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "R2 đã sửa đủ 3 điểm của dac_ta-1 (python 3.11/3.12/3.13 khớp launcher-windows.yml:65; lệnh Ruff đích ops/tool_manager/; đo JSON indent=2 bằng 115+61=176 dòng), nhưng khi bổ sung mục Ngoài phạm vi (dòng 125) đã đưa vào tham chiếu dòng sai với kho: .claude/dev/ci_dang_ky_test.py:424 thực chất là _KHUNG_SHELL (\"case\", \"esac\", ...), còn chốt khóa cứng ruff==0.15.15 nằm ở dòng 454 và 654; ngoài ra đo thử prototype probe_a4_proto.py cho test_khoa_thuc_te.py dài 293 dòng (176+293=469 > 450 với indent=2, còn 33+293=326 <= 450 với JSON 1 object/dòng), và chạy thử chế độ 4 unittest discover -s ops/tool_manager cho thấy loader tự nạp tên trần test_doi_chieu vào sys.modules nên câu A2 dòng 95 cần chốt kiểm delta thay vì assertNotIn tuyệt đối."
+    }
+  ]
+}

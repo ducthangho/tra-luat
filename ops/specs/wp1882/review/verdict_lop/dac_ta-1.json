@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "989723c1cb184badf02988316bec3fcc99cb1b1d9fe0da61d2923762c9edd2ff",
+  "luc": "2026-12-24T09:00:47Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-d1\\dac_ta_1_report.md | spec_sha256=989723c1cb184badf02988316bec3fcc99cb1b1d9fe0da61d2923762c9edd2ff | master=5650b6483bfc5154e58bf6c9f961ebc4139b034e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1882-r1-d1-f01",
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r1-d1-f02",
+      "class_slug": "cu-phap-doi-chieu-chi-bat-dang-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r1-d1-f03",
+      "class_slug": "hop-dong-dot-bien-a4-thieu-rang",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r1-d1-f04",
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-doi-chieu-thieu-diem-ghim-that",
+      "finding_ids": [
+        "wp1882-r1-d1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cu-phap-doi-chieu-chi-bat-dang-dung",
+      "finding_ids": [
+        "wp1882-r1-d1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hop-dong-dot-bien-a4-thieu-rang",
+      "finding_ids": [
+        "wp1882-r1-d1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chi-tiet-ky-thuat-va-pham-vi-lenh-lech-kho",
+      "finding_ids": [
+        "wp1882-r1-d1-f04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

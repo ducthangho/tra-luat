@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1882",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "1d70ba3e9b2e10508d1d498657161b5e9988c92b",
+  "luc": "2026-12-24T13:24:42Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1882-bundle-m2\\ma_2_report.md | HEAD=1d70ba3e9b2e10508d1d498657161b5e9988c92b tree=c0edaf7e162e4e64896617d0c5a128a4ba24e56d base_sha=8d3bbd76742e205b8da5d5c89b198ab1493a6501 spec_sha256=d8301a8cbaa6c5ad5f043b4c7d11747312711365f8e4ed58af8f9483d909f5c3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1882-r3-m1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1882-r3-m1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "finding_ids": [
+        "wp1882-r3-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "finding_ids": [
+        "wp1882-r3-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-cau-truc-ban-ke-nem-error-thay-vi-chotdo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1882-r3-m1-f01",
+      "class_slug": "bo-tach-pip-fail-open-duong-dan-va-cu-phap",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "9/9 phản chứng ma-1 (L5, L6, L7, L8, L9, L10, L11, L20, ps_var_pip_exe) đã chết ChotDo (rc=1, 0 ERROR) và apt-get install python3-pip cùng 14 workflow + 8 script thật không báo giả (probe_m2.py). Tuy nhiên thêm '`' vào dau (test_khoa_thuc_te.py:76) sinh hồi quy A/B mới: bước pwsh trong .github/workflows/ci.yml dùng nối dòng '`' ('python -m pip install PyYAML==6.0.3 `\\n  requests==1' và 'PyYAML==6.0.5') cùng 'python -m pip install PyYAML==6.0.3 `echo requests==1`' từng bị H_B2a1 GIẾT bằng ChotDo nhưng H_B2a2 cho PASS rc=0 (ab_probe_m2.py, probe_m2.py). Ngoài ra mảng PowerShell @(...) nhiều dòng không dấu phẩy cuối dòng (chay-cong-windows.ps1, update-windows.ps1 với 'PyYAML'/'PyYAML>=6.0'), có '# comment' sau dấu phẩy, và '& pip @(\\n \"install\",\"requests==1\"\\n)' vẫn PASS rc=0."
+    },
+    {
+      "finding_id_truoc": "wp1882-r3-m1-f02",
+      "class_slug": "gan-bien-al-ver-bo-lot-pwsh-va-noi-chuoi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "8/8 phản chứng ma-1 (L12, L13, L23, L25, dg_plus_eq, cw_alver_braced, cw_alver_plus_eq, cw_env_alver_plus_eq) đã chết ChotDo (rc=1, 0 ERROR) và G10 (<# $AlVer = '1.7.12' #>) cùng so sánh '==' Bash không báo giả (probe_m2.py). Tuy nhiên AL_SH và GAN_PS (test_khoa_thuc_te.py:129-130) đặt '+' ngoài nhóm bắt giá trị nên gan() đồng nhất '+=' với '=': 7/7 ca nối chuỗi dùng vế phải thuộc cho_phep (AL_VER+=\"1.7.7\" ở ci.yml và session-start.sh, AL_VER+=\"$AL_VER\" ở session-start.sh và dung_goi_review.sh, $AlVer += '1.7.7' và $env:AL_VER += $AlVer ở chay-cong-windows.ps1, $env:AL_VER += '1.7.7' ở ci.yml pwsh — đổi giá trị thực thành '1.7.71.7.7') đều PASS rc=0. Cùng lớp: bo_khoi bỏ sót '#' sau lệnh ('Noi \"ok\" # <#\\n$AlVer = \"1.7.12\"\\n#>') và gia_tri cắt sớm tại ';'/'#' trong chuỗi nháy ('$AlVer = \"1.7.7;1\"', '$AlVer = \"1.7.7#2\"') đều PASS rc=0."
+    },
+    {
+      "finding_id_truoc": "wp1882-r3-m1-f03",
+      "class_slug": "loi-cau-truc-ban-ke-nem-error-thay-vi-chotdo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "11/11 đột biến cấu trúc/cú pháp YAML/JSON (probe_m2.py: L17 xóa moi_truong của actionlint, moi_truong=[], đổi 'entries'->'muc', thiếu 'cong_cu'/'sources'/'checked_at_utc', JSON/YAML vỡ cú pháp, sai kiểu cai.lenh và pin) đều thất bại gọn bằng ChotDo (rc=1, 0 ERROR, 0 skipped) trên cả A2 và A3.test_khong_goi_ngoai (không còn ERROR). Lớp đóng hoàn toàn."
+    }
+  ]
+}

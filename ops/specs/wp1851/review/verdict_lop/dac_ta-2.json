@@ -1,0 +1,136 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1851",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "558725fc9de6fbfacae86d86a6760734949e4ee7ffac293433ef2f5f51bfd513",
+ "luc": "2026-12-23T20:54:12Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8008538927",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "R1-07",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "muc": "P3"
+  },
+  {
+   "id": "R2-02",
+   "class_slug": "tran-kich-thuoc",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "phep-so-do-gia",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "do-phu-ca-hanh-vi",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "lenh-kiem-chay-duoc",
+   "finding_ids": [
+    "R1-07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "tran-kich-thuoc",
+   "finding_ids": [
+    "R2-02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "tham-quyen-va-land",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "tich-hop-va-thu-tu",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "R1-01",
+   "class_slug": "phep-so-do-gia",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "chuanDT/chuanMong sắp khoá, kho Object.create(null); đối chứng D10, D11; F1 20/20 hai máy"
+  },
+  {
+   "finding_id_truoc": "R1-02",
+   "class_slug": "phep-so-do-gia",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "taoMa gắn thẻ kiểu, chặn vòng; lỗi nạp .gs ra HA TANG rc 2; goc đòi loiGoc khác null; D12–D20, K7–K9"
+  },
+  {
+   "finding_id_truoc": "R1-03",
+   "class_slug": "phep-so-do-gia",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "kiemTra đệ quy mong.tra cấm -0; bangVoHuong cho v211_props_sau; khuôn K4–K6"
+  },
+  {
+   "finding_id_truoc": "R1-04",
+   "class_slug": "do-phu-ca-hanh-vi",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "sáu ca Q09, Q10, S15–S18 suy từ .gs dòng 1437, 2346–2371; 48 ca, bộ sinh trùng byte"
+  },
+  {
+   "finding_id_truoc": "R1-05",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "S1 đúng parser launcher run, PYTHONDONTWRITEBYTECODE=1; run ee60d7f7 rc 0 xong sạch"
+  },
+  {
+   "finding_id_truoc": "R1-06",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "kiem_f kiểm rc tiến trình con, F3 trên cây đã commit, F5 đọc đặc tả, kiểm non-shallow"
+  },
+  {
+   "finding_id_truoc": "R1-07",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "ba biểu hiện cũ đã sửa, nhưng mốc giờ và số đo trong đặc tả, bàn giao lệch log đính kèm; mang sang id R1-07 (review gọi R2-01)"
+  },
+  {
+   "finding_id_truoc": "R1-08",
+   "class_slug": "tran-kich-thuoc",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "F5 đo ba phép Hiệu lực cho ADR-0060, 0055, 0053 có ba biến thể đỏ"
+  },
+  {
+   "finding_id_truoc": "R1-09",
+   "class_slug": "tham-quyen-va-land",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "B7 ai-dang-giu bốn đường rc 0; L2, L3 và C2 (E2)"
+  },
+  {
+   "finding_id_truoc": "R1-10",
+   "class_slug": "tham-quyen-va-land",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "câu chủ kho gom bảng C1–C11 đều E2, đủ ba cột; tách M3 khỏi CI; C4 trần 45"
+  },
+  {
+   "finding_id_truoc": "R1-11",
+   "class_slug": "tich-hop-va-thu-tu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "6b L1–L13 dựng từ mã cổng: spec_ref, M6, K3/C8, kiem-merge thử, D8 24 giờ, thứ tự ADR-0070 D1"
+  }
+ ]
+}

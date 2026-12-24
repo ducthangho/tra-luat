@@ -1,0 +1,139 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "c70451255fe0d2d95f11169db4fd5120a5b6c7079a3070137a0f2d4b54d59fff",
+ "luc": "2026-12-24T18:45:01Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/dkmt-may-tat/review/dac_ta-2.VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F3",
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "muc": "P2"
+  },
+  {
+   "id": "N1",
+   "class_slug": "force-fresh-closes-socket-breaks-a14-budget",
+   "muc": "P2"
+  },
+  {
+   "id": "N2",
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "muc": "P3"
+  },
+  {
+   "id": "N3",
+   "class_slug": "freshness-race-clock-granularity",
+   "muc": "P3"
+  },
+  {
+   "id": "N4",
+   "class_slug": "spec-list-omits-a9b-a9c",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "finding_ids": [
+    "F3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "force-fresh-closes-socket-breaks-a14-budget",
+   "finding_ids": [
+    "N1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "finding_ids": [
+    "N2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "freshness-race-clock-granularity",
+   "finding_ids": [
+    "N3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "spec-list-omits-a9b-a9c",
+   "finding_ids": [
+    "N4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "freshness-cache-missing-identity-and-race-contract",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "daemon-reply-timeout-out-of-sync",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "acceptance-criteria-unfalsifiable-or-unrunnable",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "baseline-and-doc-precision",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F1",
+   "class_slug": "freshness-cache-missing-identity-and-race-contract",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "D2, D6, M1, A7, A8, A15 của r2"
+  },
+  {
+   "finding_id_truoc": "F2",
+   "class_slug": "daemon-reply-timeout-out-of-sync",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "mục 4, 5, 7, D9, M8, A16 của r2"
+  },
+  {
+   "finding_id_truoc": "F3",
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "D4 cần mcp_stdio.rs ngoài write set; D8 chỉ xét header; sinh N1"
+  },
+  {
+   "finding_id_truoc": "F4",
+   "class_slug": "acceptance-criteria-unfalsifiable-or-unrunnable",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "A1-A16 của r2 đối chiếu test_dkmt.py"
+  },
+  {
+   "finding_id_truoc": "F5",
+   "class_slug": "baseline-and-doc-precision",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "mục 1, 3, 6, 8, 10 của r2"
+  }
+ ]
+}

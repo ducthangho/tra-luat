@@ -1,0 +1,139 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "dac_ta",
+ "luot": 4,
+ "doi_tuong": "456e76f756cb45bc4e6fa20fac48d218501e449fdb67b0dcbdb8eee189c18b90",
+ "luc": "2026-12-24T19:41:18Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/dkmt-may-tat/review/dac_ta-4.VERDICT.md",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "N2",
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "muc": "P3"
+  },
+  {
+   "id": "DA2",
+   "class_slug": "node-probe-timer-not-split-by-phase",
+   "muc": "P3"
+  },
+  {
+   "id": "NB4",
+   "class_slug": "d9-misses-proactive-refresh-and-read-only-stale-retry",
+   "muc": "P3"
+  },
+  {
+   "id": "DB1",
+   "class_slug": "a1-connect-timeout-ambiguous-for-mcp-stdio",
+   "muc": "P3"
+  },
+  {
+   "id": "DB2",
+   "class_slug": "r4-narrowed-dropped-goal-not-successor-packet",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "write-set-missing-constant-visibility",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "finding_ids": [
+    "N2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "node-probe-timer-not-split-by-phase",
+   "finding_ids": [
+    "DA2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "a10-counts-raw-health-instead-of-authenticated",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "no-pool-take-not-tested-for-health",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "d9-misses-proactive-refresh-and-read-only-stale-retry",
+   "finding_ids": [
+    "NB4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "a1-connect-timeout-ambiguous-for-mcp-stdio",
+   "finding_ids": [
+    "DB1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "r4-narrowed-dropped-goal-not-successor-packet",
+   "finding_ids": [
+    "DB2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "DA1",
+   "class_slug": "write-set-missing-constant-visibility",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng DA1"
+  },
+  {
+   "finding_id_truoc": "N2",
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng N2"
+  },
+  {
+   "finding_id_truoc": "DA2",
+   "class_slug": "node-probe-timer-not-split-by-phase",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng DA2"
+  },
+  {
+   "finding_id_truoc": "DA3",
+   "class_slug": "a10-counts-raw-health-instead-of-authenticated",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng DA3"
+  },
+  {
+   "finding_id_truoc": "NB2",
+   "class_slug": "no-pool-take-not-tested-for-health",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng NB2"
+  },
+  {
+   "finding_id_truoc": "NB4",
+   "class_slug": "d9-misses-proactive-refresh-and-read-only-stale-retry",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "dac_ta-4.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng NB4"
+  }
+ ]
+}

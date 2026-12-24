@@ -1,0 +1,152 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "74ca5d5a0490462f1fe9a9d4bc4a700c9caab5e6f85e518fa270784e80bf3fc4",
+ "luc": "2026-12-24T18:56:33Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/dkmt-may-tat/review/dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md (hai reviewer song song; NB1 gộp vào DA1, NB3 gộp vào DA2)",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "DA1",
+   "class_slug": "write-set-missing-constant-visibility",
+   "muc": "P2"
+  },
+  {
+   "id": "N2",
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "muc": "P2"
+  },
+  {
+   "id": "DA2",
+   "class_slug": "node-probe-timer-not-split-by-phase",
+   "muc": "P3"
+  },
+  {
+   "id": "DA3",
+   "class_slug": "a10-counts-raw-health-instead-of-authenticated",
+   "muc": "P3"
+  },
+  {
+   "id": "NB2",
+   "class_slug": "no-pool-take-not-tested-for-health",
+   "muc": "P3"
+  },
+  {
+   "id": "NB4",
+   "class_slug": "d9-misses-proactive-refresh-and-read-only-stale-retry",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "write-set-missing-constant-visibility",
+   "finding_ids": [
+    "DA1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "finding_ids": [
+    "N2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "node-probe-timer-not-split-by-phase",
+   "finding_ids": [
+    "DA2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "a10-counts-raw-health-instead-of-authenticated",
+   "finding_ids": [
+    "DA3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "no-pool-take-not-tested-for-health",
+   "finding_ids": [
+    "NB2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "d9-misses-proactive-refresh-and-read-only-stale-retry",
+   "finding_ids": [
+    "NB4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "force-fresh-closes-socket-breaks-a14-budget",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "freshness-race-clock-granularity",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "spec-list-omits-a9b-a9c",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F3",
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng F3"
+  },
+  {
+   "finding_id_truoc": "N1",
+   "class_slug": "force-fresh-closes-socket-breaks-a14-budget",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng N1"
+  },
+  {
+   "finding_id_truoc": "N2",
+   "class_slug": "daemon-timeout-budget-wording-and-source-drift",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng N2"
+  },
+  {
+   "finding_id_truoc": "N3",
+   "class_slug": "freshness-race-clock-granularity",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng N3"
+  },
+  {
+   "finding_id_truoc": "N4",
+   "class_slug": "spec-list-omits-a9b-a9c",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dac_ta-3a.VERDICT.md và dac_ta-3b.VERDICT.md, mục ĐỐI CHIẾU LƯỢT TRƯỚC, dòng N4"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "c6489fe6df9cfc1f853a9e4495d45c17f63b18c72303849f622d0de0446802f9",
+ "luc": "2026-12-24T18:36:10Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "ops/specs/dkmt-may-tat/review/dac_ta-1.VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F1",
+   "class_slug": "freshness-cache-missing-identity-and-race-contract",
+   "muc": "P1"
+  },
+  {
+   "id": "F2",
+   "class_slug": "daemon-reply-timeout-out-of-sync",
+   "muc": "P1"
+  },
+  {
+   "id": "F3",
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "muc": "P2"
+  },
+  {
+   "id": "F4",
+   "class_slug": "acceptance-criteria-unfalsifiable-or-unrunnable",
+   "muc": "P1"
+  },
+  {
+   "id": "F5",
+   "class_slug": "baseline-and-doc-precision",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "freshness-cache-missing-identity-and-race-contract",
+   "finding_ids": [
+    "F1"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "daemon-reply-timeout-out-of-sync",
+   "finding_ids": [
+    "F2"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "router-parity-and-transport-boundary-gaps",
+   "finding_ids": [
+    "F3"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "acceptance-criteria-unfalsifiable-or-unrunnable",
+   "finding_ids": [
+    "F4"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "baseline-and-doc-precision",
+   "finding_ids": [
+    "F5"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

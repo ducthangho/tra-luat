@@ -22,8 +22,7 @@ def bo_chan(dich=CHAN):
         dem[ten] += 1
         raise BiChan(ten)
     with contextlib.ExitStack() as ngan:
-        for chu, ten in dich:
-            ngan.enter_context(mock.patch.object(chu, ten, functools.partial(chan, ten)))
+        for chu, ten in dich: ngan.enter_context(mock.patch.object(chu, ten, functools.partial(chan, ten)))
         yield dem
 
 def nap():
@@ -47,19 +46,17 @@ class Goc(unittest.TestCase):
         self.tam = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.ke, self.qs = self.tam / "ke.yaml", self.tam / "qs.json"
     def ghi(self, k=KE, q=QS):
-        for tep, nd in ((self.ke, k), (self.qs, q)):
-            tep.write_bytes(nd if isinstance(nd, bytes) else nd.encode("utf-8"))
+        for tep, nd in ((self.ke, k), (self.qs, q)): tep.write_bytes(nd if isinstance(nd, bytes) else nd.encode("utf-8"))
     def chay(self, *doi_so, mod=None):
         """Gọi main trong tiến trình, LUÔN dưới bộ chặn; ngoại lệ thoát ra tương ứng rc=1 của CLI."""
         ra, err = io.TextIOWrapper(io.BytesIO(), encoding="cp1258"), io.StringIO()
         truoc = builtins.open, list(sys.path), dict(os.environ)
         doi_so = doi_so or ("--catalog", str(self.ke), "--observed", str(self.qs))
         with bo_chan() as self.dem, contextlib.redirect_stdout(ra), contextlib.redirect_stderr(err):
-            try:
-                ma = (mod or nap()).main(list(doi_so))
-            except (Exception, SystemExit) as e:
-                ma = f"1:{type(e).__name__}"
+            try: ma = (mod or nap()).main(list(doi_so))
+            except (Exception, SystemExit) as e: ma = f"1:{type(e).__name__}"
         self.assertEqual((builtins.open, sys.path, dict(os.environ)), truoc)
+        ra.flush()  # thiếu dòng này thì mọi print()/help ra stdout đều vô hình
         return ma, ra.buffer.getvalue(), err.getvalue()
     def hop(self, k, q, ma, *hang):
         self.ghi(k, q)
@@ -101,10 +98,11 @@ class A2(Goc):
         self.hop(ke(muc("\u00c9A", '"1"')), qs(("e\u0301a", "1")), 0, ("\u00c9A", "1", "1", "match"))
     def test_trung_khoa(self):
         for k in (KE + muc("a", '"1"'), ke(muc("a", '"1"', them='    ban_ghim: "1"\n'))): self.hong(k)
+        for x in ("!!float nan", ".nan"): self.hong(KE + f"extra:\n  {x}: 1\n  !!float nan: 2\n")
         for cu, moi in (("rows", "[]"), ("key", '"a"')): self.hong(q=QS.replace(f'"{cu}"', f'"{cu}": {moi}, "{cu}"'))
-        for x, y in (("a", "A"), ("\u00e9", "e\u0301"), ("\u00df", "SS"), ("\u1fb4", "\u03b1\u0345\u0301")):
-            self.hong(ke(muc(x), muc(y)))
-            self.hong(q=qs((x, "1"), (y, "1")))
+        for x, y in (("a", "A"), ("\u00e9", "e\u0301"), ("\u00df", "SS"), ("\u1fb4", "\u03b1\u0345\u0301"),
+                     ("\u0390", "\u0399\u0308\u0301")):
+            self.hong(ke(muc(x), muc(y))); self.hong(q=qs((x, "1"), (y, "1")))
         self.hop(KE + muc("b"), qs(("a", "1"), ("b", "1")), 0, ("a", "1", "1", "match"), ("b", None, "1", "unpinned"))
     def test_ban_ke_hong(self):
         for hong, lanh in (
@@ -117,8 +115,7 @@ class A2(Goc):
                 (KE.replace("probe:", "prob:"), KE), (KE.replace("(x)", "[[x]"), KE),
                 ("x: &n 1\n" + KE, "x: 1\n" + KE), ("x: &n 1\ny: *n\n" + KE, "x: 1\ny: 1\n" + KE),
                 (ke(muc("a", them="    <<: {z: 1}\n")), ke(muc("a", them='    "<<": {z: 1}\n')))):
-            self.hong(hong)
-            self.ghi(lanh)
+            self.hong(hong); self.ghi(lanh)
             self.assertRegex(self.chay()[1], b'^{"rows"', hong)
     def test_quan_sat_hong(self):
         for q in ("[]", "1", "", "{", b"\xef\xbb\xbf" + QS.encode(), QS.encode() + b"\xff", '{"rows":[]}',
@@ -151,9 +148,7 @@ class A2(Goc):
             if os.name == "posix":  # tệp đặc biệt THẬT; Windows đã có phần mô phỏng ở trên
                 tao += [(lambda: os.mkfifo(tep), tep.unlink), (lambda: tep.symlink_to(self.tam / "that"), tep.unlink)]
             for dung, don in tao:
-                dung()
-                self.assertEqual(self.chay(), LOI)
-                don()
+                dung(); self.assertEqual(self.chay(), LOI); don()
             (self.tam / "that").rename(tep)
         self.assertEqual(self.chay()[0], 0)
     def test_tep_doi_giua_chung(self):
@@ -164,15 +159,16 @@ class A2(Goc):
             ino = os.lstat(tep).st_ino
             for lech in [{(h, n): o} for h in that for n in (1, 2) for o in cac_o[h + str(n) == "lstat1":]] + [
                     {(h, n): "st_size" for h in that for n in (1, 2)}]:  # cả bốn mốc cùng sai độ dài
-                dem = collections.Counter()
+                dem, n = collections.Counter(), max(m for _, m in lech)  # lệch ở mốc 1: dừng TRƯỚC khi đọc
+                doc = type("Doc", (io.FileIO,), {"read": lambda f: dem.update(read=1) or f.readall()})
                 def gia(ham, p, *a, **k):
                     st = that[ham](p, *a, **k)
                     dem[ham] += st.st_ino == ino
                     o = lech.get((ham, dem[ham])) if st.st_ino == ino else None
                     return types.SimpleNamespace(**{c: getattr(st, c) + 4096 * (c == o) for c in cac_o})
-                with mock.patch.multiple(os, **{h: functools.partial(gia, h) for h in that}):
+                with mock.patch.multiple(os, fdopen=lambda fd, *_a: doc(fd), **{h: functools.partial(gia, h) for h in that}):
                     self.assertEqual(self.chay(), LOI, lech)
-                self.assertEqual(dem, {"lstat": 2, "fstat": 2})
+                self.assertEqual(dem, collections.Counter(lstat=n, fstat=n, read=n - 1 + (tep == self.qs)), lech)
     def test_doc_dung_mot_lan(self):
         self.ghi()
         dem, anh, nap_yaml = collections.Counter(), [], yaml.load
@@ -189,12 +185,14 @@ class A2(Goc):
         self.assertEqual((kq[0], dem[str(self.ke)], dem[str(self.qs)], anh), (0, 1, 1, [KE, KE]))
         doc_hong = type("DocHong", (io.FileIO,), {"read": mock.Mock(side_effect=OSError)})
         with mock.patch("os.fdopen", lambda fd, *_a: doc_hong(fd)): self.assertEqual(self.chay(), LOI)
+        with mock.patch("os.fdopen", side_effect=OSError) as mo_fd, mock.patch("os.close", wraps=os.close) as dong:
+            self.assertEqual(self.chay(), LOI)
+        self.assertEqual(dong.call_args_list, [mock.call(mo_fd.call_args.args[0])])  # đóng đúng fd, đúng một lần
     def test_open_rieng(self):
-        luong = io.StringIO("x")
+        luong, u8 = io.StringIO("x"), {"encoding": "utf-8"}
         with bo_chan(): mo = nap()._open_rieng("k", luong)
-        self.assertIs(mo("k", encoding="utf-8"), luong)
-        for a, k in ((("z",), {"encoding": "utf-8"}), (("k", "w"), {"encoding": "utf-8"}), (("k",), {})):
-            self.assertRaises(PermissionError, mo, *a, **k)
+        self.assertIs(mo("k", **u8), luong)
+        for a, k in ((("z",), u8), (("k", "w"), u8), (("k",), {})): self.assertRaises(PermissionError, mo, *a, **k)
     def test_unicode_xuat(self):
         for m in [m for e in THOAT for m in (muc(f'"a{e}"', '"1"'), muc("a", f'"1{e}"'))]: self.hong(ke(m))
         self.hop(ke(muc(f'"a{CUOI}"', '"1"')), qs((f"a{CUOI}", "1")), 0, (f"a{CUOI}", "1", "1", "match"))
@@ -224,9 +222,8 @@ class A3(Goc):
         lenh = [sys.executable, str(gia)]
         k = ke(muc("a", '"1"')).replace("[tl-khong-co]", json.dumps(lenh))
         def anh(): return [os.listdir(OPS), os.listdir(LENH.parent), self.ke.read_bytes(), self.qs.read_bytes()]
-        for q, ma in ((QS, 0), ("{", 3)):
-            self.ghi(k, q)
-            truoc = anh()
+        for kk, q, ma in ((k, QS, 0), (k, "{", 3), (k.replace("probe:", "prob:"), QS, 3)):
+            self.ghi(kk, q); truoc = anh()
             self.assertEqual((self.chay()[0], self.dem), (ma, {}))  # chặn đạt rồi mới chạy CLI thật
             kq = subprocess.run([sys.executable, "-B", str(LENH), "--catalog", str(self.ke), "--observed",
                                  str(self.qs)], capture_output=True, timeout=60)
@@ -256,13 +253,19 @@ DOT_BIEN = [  # (chuỗi gốc, chuỗi thay, ĐÚNG tập ca phải đỏ)
     ('getattr(self.peek_event(), "anchor", None) is None', "True", {"ban_ke_hong"}),
     ('not du_lieu.startswith(b"\\xef\\xbb\\xbf")', "True", {"ban_ke_hong"}),
     ('simplefilter("ignore")', "resetwarnings()", {"ban_ke_hong"}),
-    ("stat.S_ISREG(truoc.st_mode)", "True", {"loai_tep"}), ("len(vet) == 1", "True", {"tep_doi_giua_chung"}),
+    ("stat.S_ISREG(truoc.st_mode)", "True", {"loai_tep"}), ("_vet(cuoi) == _vet(sau) == _vet(truoc)", "True", {"tep_doi_giua_chung"}),
     ("len(du_lieu) == truoc.st_size", "True", {"tep_doi_giua_chung"}),
     ("cong_cu.open = _open_rieng(duong, luong)", "pass", {"doc_dung_mot_lan"}),
-    ("SystemExit):\n        return _xuat(3, loi)\n    return", "OSError): return _xuat(3, loi)\n    return", {"ban_ke_hong"}),
+    ("SystemExit):\n        return _xuat(3, loi)\n    return", "OSError): return _xuat(3, loi)\n    return", {"ban_ke_hong", "goi_ngoai"}),
     ("import yaml\n", "import yaml\n" + NUOT.format("if 1:\n    ", "import subprocess; subprocess.run(['tl-x'])"), {"goi_ngoai"}),
     ("    truoc = os.lstat(duong)\n", "    truoc = os.lstat(duong)\n" + NUOT.format(
-        "    ", "import socket; socket.create_connection(('127.0.0.1', 9))"), {"goi_ngoai"})]
+        "    ", "import socket; socket.create_connection(('127.0.0.1', 9))"), {"goi_ngoai"}),
+    ("        cong_cu.doc_ban_ke(duong)\n", "        try: cong_cu.doc_ban_ke(duong)\n        except SystemExit:\n            "
+     "try: os.system('tl-x')\n            except Exception: pass\n            raise\n", {"goi_ngoai"}),
+    ("_doi(_vet(dau) ==", "f.read(); f.seek(0); _doi(_vet(dau) ==", {"tep_doi_giua_chung"}),  # đọc rồi mới kiểm
+    ("os.close(fd); raise", "raise", {"doc_dung_mot_lan"}), ("add_help=False", "add_help=True", {"doi_so_va_vung_loi"}),
+    ("_NAN if isinstance(x, float) and x != x else x", "x", {"trung_khoa"}),
+    ('"NFC", unicodedata.normalize("NFC", ten).casefold()', '"NFC", ten).casefold(', {"trung_khoa"})]
 
 class A4(Goc):
     def chay_ban_sao(self, i, cu="", moi="", _dich=()):

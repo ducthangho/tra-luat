@@ -11,12 +11,11 @@ from pathlib import Path
 
 import yaml
 
+_NAN = object()  # nan != nan nên set() không thấy khóa NaN trùng; quy về một mốc
 CO_MO = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
 
 def _doi(dieu_kien, ly_do):
-    if not dieu_kien:
-        raise ValueError(ly_do)
-
+    if not dieu_kien: raise ValueError(ly_do)
 class _DoiSo(argparse.ArgumentParser):
     def error(self, message):  # argparse mặc định in ra stderr rồi thoát 2
         raise ValueError(message)
@@ -31,6 +30,7 @@ class _BoNapChat(yaml.SafeLoader):
         nut = super().compose_mapping_node(anchor)
         _doi(all(k.tag != "tag:yaml.org,2002:merge" for k, _ in nut.value), "merge key")
         khoa = [self.construct_object(k, deep=True) for k, _ in nut.value]
+        khoa = [_NAN if isinstance(x, float) and x != x else x for x in khoa]
         _doi(len(set(khoa)) == len(khoa), "khóa YAML trùng")
         return nut
 
@@ -42,17 +42,22 @@ def _nap_cong_cu():
     spec.loader.exec_module(mod)
     return mod
 
+def _vet(s):
+    return stat.S_IFMT(s.st_mode), s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns
 def _doc_anh(duong):
     """Đọc ĐÚNG MỘT LẦN một tệp thường, trả văn bản UTF-8 không BOM."""
     truoc = os.lstat(duong)
     _doi(stat.S_ISREG(truoc.st_mode), "không phải tệp thường")
-    with os.fdopen(os.open(duong, CO_MO), "rb") as f:
+    fd = os.open(duong, CO_MO)
+    try: f = os.fdopen(fd, "rb")
+    except BaseException: os.close(fd); raise
+    with f:
         dau = os.fstat(f.fileno())
+        _doi(_vet(dau) == _vet(truoc), "tệp đổi trước khi đọc")  # chưa khớp thì KHÔNG đọc: có thể là FIFO
         du_lieu = f.read()
         cuoi = os.fstat(f.fileno())
     sau = os.lstat(duong)
-    vet = {(stat.S_IFMT(s.st_mode), s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns) for s in (truoc, dau, cuoi, sau)}
-    _doi(len(vet) == 1, "tệp đổi trong lúc đọc")
+    _doi(_vet(cuoi) == _vet(sau) == _vet(truoc), "tệp đổi trong lúc đọc")
     _doi(len(du_lieu) == truoc.st_size, "độ dài không khớp")
     _doi(not du_lieu.startswith(b"\xef\xbb\xbf"), "có BOM")
     return du_lieu.decode("utf-8", "strict")
@@ -68,7 +73,6 @@ def _kiem_mien_chuoi(tai_lieu):
 
 def _chuoi_sach(s):
     return isinstance(s, str) and bool(s) and s == s.strip()
-
 def _chuan(ten):
     return unicodedata.normalize("NFC", unicodedata.normalize("NFC", ten).casefold())
 
@@ -103,7 +107,6 @@ def _cap_khong_trung(cap):
     d = dict(cap)
     _doi(len(d) == len(cap), "khóa JSON trùng")
     return d
-
 def _doc_quan_sat(duong):
     # parse_constant=int: int("NaN") và int("Infinity") ném ValueError, tức cấm hằng ngoài JSON.
     qs = json.loads(_doc_anh(duong), object_pairs_hook=_cap_khong_trung, parse_constant=int)
@@ -140,8 +143,7 @@ def _xuat(ma, tai_lieu):
 def main(argv=None):
     loi = {"error": "invalid_input"}
     ap = _DoiSo(add_help=False, allow_abbrev=False)
-    for ten in ("--catalog", "--observed"):
-        ap.add_argument(ten, required=True)
+    for ten in ("--catalog", "--observed"): ap.add_argument(ten, required=True)
     try:
         a = ap.parse_args(argv)
     except (Exception, SystemExit):

@@ -89,7 +89,7 @@ Tệp này đặt trong tài liệu project, đúng tên ở `{{TAI_LIEU_DI_KEM}
 | Vai trò | Công cụ hiện dùng | Chứng minh được | KHÔNG chứng minh được |
 |---|---|---|---|
 | Nguồn nguyên văn pháp luật | skill tra-luat (đầu phiên đọc SKILL.md, dùng bản hiện hành, không ghim số phiên bản) | đúng từng chữ của điều khoản trong kho | kho đã đủ; quan hệ văn bản chưa được ghi nhận; chuyển tiếp chưa phân giải |
-| Định vị trên kho | NotebookLM qua tra-luat (hỏi notebook của project trước; không thấy mới hỏi chéo theo thứ tự ở khối `manifest_fallback` của mục Kho tra-luat, ghi rõ kết quả lấy từ notebook nào) | có ứng viên nào trong kho đã nạp, nằm ở đâu | sự vắng mặt; nguyên văn; hiệu lực |
+| Định vị trên kho | NotebookLM qua tra-luat (hỏi notebook của project trước; không thấy, hoặc cần đối chiếu xuyên corpus, mới hỏi chéo theo thứ tự ở khối `manifest_fallback` của mục Kho tra-luat, ghi rõ kết quả lấy từ notebook nào) | có ứng viên nào trong kho đã nạp, nằm ở đâu | sự vắng mặt; nguyên văn; hiệu lực |
 | Phản biện độc lập (khác nhà cung cấp Anthropic) | Proxima; Codex hoặc Antigravity khi Proxima không chạy (ghi nhà cung cấp và mô hình đã trả lời) | chỗ hổng lập luận, giả thuyết chưa thử | bất cứ điều gì về nguồn |
 | Bảng tính, Word, slide | skill xlsx, docx, pptx | — | — |
 | Văn phong | skill humanizer (chỉ cho văn bản giao người đọc) | — | — |

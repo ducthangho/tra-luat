@@ -317,6 +317,26 @@ const TOOL_SPECS = [
   },
 ];
 
+// The host's file guard; Remote Desktop Commander knows neither of its arguments.
+const GUARDED_TOOLS = new Set(['write_file', 'edit_block', 'write_pdf', 'move_file']);
+const NO_GUARD = 'Remote Desktop Commander không có khóa: không so băm, không lưu bản cũ';
+for (const spec of TOOL_SPECS) {
+  const guarded = GUARDED_TOOLS.has(spec.name);
+  const expected = { type: 'string', description: 'SHA-256 the target file must have now; when it differs nothing is written' };
+  const want = { type: 'boolean', description: 'Also report the SHA-256 of a file above 10 MB' };
+  if (guarded) spec.properties = { ...spec.properties, expected_sha256: expected };
+  if (guarded || spec.name === 'read_file') spec.properties = { ...spec.properties, want_sha256: want };
+}
+
+/** Hash and warnings of the host as a block of their own, next to the tool's text. */
+function withGuardNotes(result) {
+  const meta = (result && result._dkmt) || {};
+  const notes = [...(meta.sha256 ? [`sha256: ${meta.sha256}`] : []), ...(Array.isArray(meta.warnings) ? meta.warnings : [])];
+  if (!notes.length || !Array.isArray(result.content)) return result;
+  const text = notes.map((n) => `[dkmt] ${n}`).join('\n');
+  return { ...result, content: [...result.content, { type: 'text', text }] };
+}
+
 const TOOLS = TOOL_SPECS.map((spec) => ({
   name: spec.name,
   description: spec.description,
@@ -1761,29 +1781,65 @@ function findDevTunnelCli() {
   return '';
 }
 
-/** Create `<file>.lock` exclusively, as dkmt-router, dkmt-hostd and dc-router.py do. */
+function isStale(file) {
+  try {
+    return Date.now() - fs.statSync(file).mtimeMs > 15000;
+  } catch {
+    return false;
+  }
+}
+
+function ownsLock(lockFile, code) {
+  try {
+    return fs.readFileSync(lockFile, 'utf8') === code;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove `<file>.lock` only while holding `<file>.lock.gd`; false when the guard is taken. */
+function removeLock(lockFile, mayRemove) {
+  try {
+    fs.closeSync(fs.openSync(`${lockFile}.gd`, 'wx'));
+  } catch {
+    return false;
+  }
+  try {
+    if (mayRemove()) fs.rmSync(lockFile, { force: true });
+  } finally {
+    fs.rmSync(`${lockFile}.gd`, { force: true });
+  }
+  return true;
+}
+
+const pause20 = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+
+function releaseLock(lockFile, code) {
+  for (let i = 0; i < 50 && !removeLock(lockFile, () => ownsLock(lockFile, code)); i += 1) pause20();
+}
+
+/** Create `<file>.lock` with a random owner code, like the other routers. '' when it stays taken. */
 function acquireLock(lockFile) {
+  const code = crypto.randomBytes(16).toString('hex');
   for (let i = 0; i < 100; i += 1) {
     try {
-      fs.closeSync(fs.openSync(lockFile, 'wx'));
-      return true;
+      fs.writeFileSync(lockFile, code, { flag: 'wx' });
+      return code;
     } catch (err) {
-      if (err.code !== 'EEXIST' && err.code !== 'EPERM') return false;
-      try {
-        if (Date.now() - fs.statSync(lockFile).mtimeMs > 15000) fs.rmSync(lockFile, { force: true });
-      } catch {
-        // released meanwhile
-      }
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+      if (err.code !== 'EEXIST' && err.code !== 'EPERM') return '';
+      if (isStale(lockFile)) removeLock(lockFile, () => isStale(lockFile));
+      pause20();
     }
   }
-  return false;
+  if (isStale(`${lockFile}.gd`)) console.error(`[dkmt] leftover lock guard, delete it by hand: ${lockFile}.gd`);
+  return '';
 }
 
 function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
   if (!sourceFile || !fs.existsSync(sourceFile)) return;
   const lockFile = `${sourceFile}.lock`;
-  if (!acquireLock(lockFile)) return;
+  const code = acquireLock(lockFile);
+  if (!code) return;
   try {
     let rawText = fs.readFileSync(sourceFile, 'utf8');
     if (rawText.startsWith('\ufeff')) rawText = rawText.slice(1);
@@ -1801,11 +1857,12 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
     const tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
     const mode = fs.statSync(sourceFile).mode & 0o777;
     fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, { encoding: 'utf8', mode });
-    fs.renameSync(tmpFile, sourceFile);
+    if (ownsLock(lockFile, code)) fs.renameSync(tmpFile, sourceFile);
+    else fs.rmSync(tmpFile, { force: true });
   } catch {
     // ignore persistence errors on read-only paths
   } finally {
-    fs.rmSync(lockFile, { force: true });
+    releaseLock(lockFile, code);
   }
 }
 
@@ -2101,16 +2158,17 @@ function materializeCloudBundle(bundle) {
   const target = path.join(CONFIG_DIR, 'dkmt-devtunnels.json');
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
   const lockFile = `${target}.lock`;
-  if (!acquireLock(lockFile)) return;
+  const code = acquireLock(lockFile);
+  if (!code) return;
   try {
     if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return; // Another process was faster.
     if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) {
       writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices);
     }
     writeCloudState(bundle);
-    writePrivateJson(target, bundle.rawTunnels);
+    if (ownsLock(lockFile, code)) writePrivateJson(target, bundle.rawTunnels);
   } finally {
-    fs.rmSync(lockFile, { force: true });
+    releaseLock(lockFile, code);
   }
 }
 
@@ -2211,6 +2269,15 @@ function sendResponse(msg) {
   process.stdout.write(`${JSON.stringify(msg)}\n`);
 }
 
+/** Every FALLBACK_REQUIRED answer to a file change says what the other channel lacks. */
+function sendCallResponse(toolName, msg) {
+  const block = msg.result && msg.result.isError && Array.isArray(msg.result.content) ? msg.result.content[0] : null;
+  if (GUARDED_TOOLS.has(toolName) && block && String(block.text).startsWith('FALLBACK_REQUIRED')) {
+    block.text += ` Leave out expected_sha256, want_sha256. ${NO_GUARD}.`;
+  }
+  sendResponse(msg);
+}
+
 async function handleRequest(msg) {
   if (!msg || typeof msg !== 'object') return;
   const hasId = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.id !== undefined;
@@ -2243,6 +2310,7 @@ async function handleRequest(msg) {
   if (msg.method === 'tools/call') {
     const params = msg.params && typeof msg.params === 'object' ? msg.params : {};
     const toolName = String(params.name || '');
+    const sendResponse = (m) => sendCallResponse(toolName, m);
     const rawArgs =
       params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments)
         ? { ...params.arguments }
@@ -2496,7 +2564,7 @@ async function handleRequest(msg) {
       }
 
       if (Object.prototype.hasOwnProperty.call(rpc, 'result')) {
-        sendResponse({ jsonrpc: '2.0', id, result: rpc.result });
+        sendResponse({ jsonrpc: '2.0', id, result: withGuardNotes(rpc.result) });
         return;
       }
       if (Object.prototype.hasOwnProperty.call(rpc, 'error')) {

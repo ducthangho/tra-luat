@@ -77,6 +77,7 @@ pub struct HostOptions {
     pub public_url: String,
     pub allowed_hosts: Vec<String>,
     pub dc_entry: String,
+    pub force: bool,
 }
 
 pub fn default_state_path() -> PathBuf {
@@ -127,6 +128,23 @@ fn load_config() -> Result<AppConfig, String> {
 
 #[cfg(windows)]
 fn lock_private_acl(path: &Path) -> Result<(), String> {
+    grant_only_us(path, "")
+}
+
+/// Everything created below the folder inherits the same three entries.
+#[cfg(windows)]
+pub fn lock_private_dir(path: &Path) -> Result<(), String> {
+    grant_only_us(path, "(OI)(CI)")
+}
+
+#[cfg(not(windows))]
+pub fn lock_private_dir(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).map_err(|e| format!("chmod 700 failed: {}", e))
+}
+
+#[cfg(windows)]
+fn grant_only_us(path: &Path, inherit: &str) -> Result<(), String> {
     // Use whoami /user or icacls for current user + SYSTEM + Administrators
     let who = Command::new("whoami")
         .args(["/user", "/fo", "csv", "/nh"])
@@ -141,15 +159,15 @@ fn lock_private_acl(path: &Path) -> Result<(), String> {
         .map(|s| s.trim().trim_matches('"'))
         .filter(|s| s.starts_with("S-1-"))
         .ok_or_else(|| "Could not determine current user SID".to_string())?;
-    let user_grant = format!("*{}:F", sid);
+    let grant = |who: &str| format!("*{}:{}F", who, inherit);
     let status = Command::new("icacls.exe")
         .args([
             &path.to_string_lossy().to_string(),
             "/inheritance:r",
             "/grant:r",
-            &user_grant,
-            "*S-1-5-18:F",
-            "*S-1-5-32-544:F",
+            &grant(sid),
+            &grant("S-1-5-18"),
+            &grant("S-1-5-32-544"),
         ])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -407,15 +425,21 @@ fn mask_tunnel_host(url: &str) -> String {
 }
 
 pub fn probe_local_health(port: u16, secret: &str) -> Option<Value> {
+    let (status, v) = ask_bridge(port, secret, "GET /health", Duration::from_millis(2500))?;
+    (status == 200 && v.get("ok") == Some(&Value::Bool(true))).then_some(v)
+}
+
+/// One request to the bridge on this machine; the secret goes only to a server with our name.
+fn ask_bridge(port: u16, secret: &str, route: &str, limit: Duration) -> Option<(u16, Value)> {
     port_owner(port, Duration::from_millis(2500))
         .filter(|pc| computer_names_match(pc, &local_hostname()))?;
     let addr = format!("127.0.0.1:{}", port).parse().ok()?;
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(1200)).ok()?;
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(2500)));
+    let _ = stream.set_read_timeout(Some(limit));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(1000)));
     let mut req = format!(
-        "GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n",
-        port
+        "{} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Length: 0\r\nConnection: close\r\n",
+        route, port
     );
     if !secret.is_empty() {
         req.push_str(&format!("X-DKMT-Secret: {}\r\n", secret));
@@ -426,17 +450,15 @@ pub fn probe_local_health(port: u16, secret: &str) -> Option<Value> {
     let mut rdr = BufReader::new(stream);
     let mut line = String::new();
     rdr.read_line(&mut line).ok()?;
-    if !line.contains(" 200 ") {
-        return None;
-    }
+    let status = line.split_whitespace().nth(1)?.parse().ok()?;
     while !line.trim().is_empty() {
         line.clear();
         rdr.read_line(&mut line).ok()?;
     }
     let mut body = Vec::new();
-    rdr.take(1024 * 1024).read_to_end(&mut body).ok()?;
-    let v: Value = serde_json::from_slice(&body).ok()?;
-    (v.get("ok") == Some(&Value::Bool(true))).then_some(v)
+    // A Windows host that exits right after its answer resets the connection.
+    let _ = rdr.take(1024 * 1024).read_to_end(&mut body);
+    Some((status, serde_json::from_slice(&body).unwrap_or(Value::Null)))
 }
 
 fn mcp_ready(health: Option<&Value>) -> bool {
@@ -512,6 +534,36 @@ fn stop_tracked(pid: u32, names: &[&str]) {
         c
     };
     let _ = run_with_timeout(&mut cmd, Duration::from_secs(10));
+}
+
+/// Let the running host finish its commands and exit by itself. Never ends it without `force`:
+/// other sessions may be using this PC.
+fn stop_bridge(pid: u32, port: u16, secret: &str, force: bool) -> Result<(), String> {
+    if force {
+        stop_tracked(pid, &BRIDGE_IMAGES);
+        return Ok(());
+    }
+    if pid == std::process::id() || !is_ours(pid, &BRIDGE_IMAGES) {
+        return Ok(());
+    }
+    let kept = |why: String| Err(format!("{}; the host (PID {}) keeps running, use --force to end it anyway", why, pid));
+    match ask_bridge(port, secret, "POST /shutdown", Duration::from_secs(45)) {
+        Some((200, _)) => {}
+        Some((404, _)) => return kept("This host version cannot finish its commands first".to_string()),
+        Some((status, v)) => {
+            let why = v.get("error").and_then(|e| e.as_str()).unwrap_or("Refused");
+            return kept(format!("{} (HTTP {}) {}", why, status, v.get("running").unwrap_or(&Value::Null)));
+        }
+        None => return kept(format!("No answer on port {}", port)),
+    }
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while is_ours(pid, &BRIDGE_IMAGES) {
+        if Instant::now() >= deadline {
+            return kept("It did not exit within 10s".to_string());
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+    Ok(())
 }
 
 fn jwt_remaining_secs(token: &str) -> f64 {
@@ -843,9 +895,6 @@ pub fn cmd_start(opts: &HostOptions, state_path: &Path) -> Result<String, String
     let direct = state.is_direct();
 
     let exe = if direct {
-        // Leaving devtunnel mode: its process must not keep this port published.
-        stop_tracked(state.tunnel_pid, &TUNNEL_IMAGES);
-        state.tunnel_pid = 0;
         None
     } else {
         let exe = devtunnel_exe()?;
@@ -862,8 +911,15 @@ pub fn cmd_start(opts: &HostOptions, state_path: &Path) -> Result<String, String
         && prev_port == port;
     if !reusable {
         // Replace the tracked bridge (Node or older Rust) so the new one can bind the port.
-        stop_tracked(state.mcp_pid, &BRIDGE_IMAGES);
+        stop_bridge(state.mcp_pid, prev_port, &state.local_secret, opts.force)?;
         state.mcp_pid = 0;
+    }
+    if direct {
+        // Leaving devtunnel mode: its process must not keep this port published.
+        stop_tracked(state.tunnel_pid, &TUNNEL_IMAGES);
+        state.tunnel_pid = 0;
+    }
+    if !reusable {
         thread::sleep(Duration::from_millis(250));
         save_host_state(state_path, &state)?;
         if !opts.dc_entry.is_empty() {
@@ -933,11 +989,12 @@ fn ensure_tunnel(exe: &Path, state: &mut HostState, state_path: &Path) -> Result
     Ok(())
 }
 
-pub fn cmd_stop(state_path: &Path, fallback_port: u16) -> Result<String, String> {
+pub fn cmd_stop(state_path: &Path, fallback_port: u16, force: bool) -> Result<String, String> {
     let Some(mut st) = read_host_state(state_path) else {
         return Ok(format_status_output(None, fallback_port));
     };
-    stop_tracked(st.mcp_pid, &BRIDGE_IMAGES);
+    let port = if st.port > 0 { st.port } else { fallback_port };
+    stop_bridge(st.mcp_pid, port, &st.local_secret, force)?;
     stop_tracked(st.tunnel_pid, &TUNNEL_IMAGES);
     st.mcp_pid = 0;
     st.tunnel_pid = 0;

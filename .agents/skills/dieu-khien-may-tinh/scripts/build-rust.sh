@@ -10,6 +10,24 @@ SKILL_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 RUST_DIR="${SKILL_DIR}/rust"
 OUT_BIN_DIR="${HOME}/.dkmt/bin"
 
+# The one digest of the Rust sources; its first 12 digits name a build.
+source_sha() {
+  python3 - "${RUST_DIR}" <<'PY'
+import hashlib, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+h = hashlib.sha256()
+files = sorted(
+    (p for p in root.rglob("*") if p.is_file() and "target" not in p.parts and p.suffix in {".rs", ".toml", ".lock", ".html"}),
+    key=lambda p: "/" + p.relative_to(root).as_posix(),
+)
+for p in files:
+    rel = "/" + p.relative_to(root).as_posix() + "\n"
+    h.update(rel.encode("utf-8"))
+    h.update(p.read_bytes().replace(b"\r\n", b"\n"))
+print(h.hexdigest())
+PY
+}
+
 INSTALL_RUST=0
 START_DAEMON=1
 ROUTER_ONLY=0
@@ -18,6 +36,7 @@ for arg in "$@"; do
     --install-rust) INSTALL_RUST=1 ;;
     --no-daemon) START_DAEMON=0 ;;
     --router-only) ROUTER_ONLY=1 ;;
+    --source-sha) source_sha; exit ;;
   esac
 done
 
@@ -37,23 +56,11 @@ mkdir -p "${OUT_BIN_DIR}"
 CARGO_TARGET_DIR="${TMPDIR:-/tmp}/dkmt-rust-target"
 export CARGO_TARGET_DIR
 
-if command -v python3 >/dev/null 2>&1; then
-  DKMT_BUILD_ID="$(python3 - "${RUST_DIR}" <<'PY'
-import hashlib, pathlib, sys
-root = pathlib.Path(sys.argv[1])
-h = hashlib.sha256()
-files = sorted(
-    (p for p in root.rglob("*") if p.is_file() and "target" not in p.parts and p.suffix in {".rs", ".toml", ".lock", ".html"}),
-    key=lambda p: "/" + p.relative_to(root).as_posix(),
-)
-for p in files:
-    rel = "/" + p.relative_to(root).as_posix() + "\n"
-    h.update(rel.encode("utf-8"))
-    h.update(p.read_bytes().replace(b"\r\n", b"\n"))
-print("src-" + h.hexdigest()[:12])
-PY
-)"
+if DKMT_BUILD_ID="$(source_sha 2>/dev/null)"; then
+  DKMT_BUILD_ID="src-${DKMT_BUILD_ID:0:12}"
   export DKMT_BUILD_ID
+else
+  unset DKMT_BUILD_ID
 fi
 
 cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"

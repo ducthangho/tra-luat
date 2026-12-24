@@ -38,7 +38,7 @@ import zlib
 from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, NamedTuple
+from typing import Any, Callable, NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
@@ -1058,16 +1058,17 @@ def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False) -> No
     target = _config_dir() / "dkmt-devtunnels.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     lock = target.with_name(target.name + ".lock")
-    _acquire_lock(lock, 5.0)
+    code = _acquire_lock(lock, 5.0)
     try:
         if not overwrite and any(p.exists() for p in _tunnel_file_candidates()):
             return  # Another process was faster.
         if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())):
             write_private_json(_config_dir() / "devices.json", bundle.raw_devices)
         write_cloud_state(bundle)
-        write_private_json(target, bundle.raw_tunnels)
+        if _owns_lock(lock, code):
+            write_private_json(target, bundle.raw_tunnels)
     finally:
-        lock.unlink(missing_ok=True)
+        _release_lock(lock, code)
 
 
 def bootstrap_from_cloud(tunnels_file: str | None) -> None:
@@ -1739,6 +1740,23 @@ def _extract_content_text(result: Any) -> str:
     return json.dumps(result, ensure_ascii=False)
 
 
+# The host's file guard; Remote Desktop Commander knows neither of its arguments.
+GUARD_ARGS = ("expected_sha256", "want_sha256")
+GUARDED_TOOLS = {"write_file", "edit_block", "write_pdf", "move_file"}
+NO_GUARD = "Remote Desktop Commander không có khóa: không so băm, không lưu bản cũ"
+
+
+def _print_guard_notes(result: Any, tool_name: str = "") -> None:
+    """Hash and warnings go to stderr: stdout stays the tool's own text."""
+    meta = _as_dict(_as_dict(result).get("_dkmt"))
+    if meta.get("sha256"):
+        print(f"[dkmt] sha256: {meta['sha256']}", file=sys.stderr)
+    for text in meta.get("warnings") or []:
+        print(f"[dkmt] {text}", file=sys.stderr)
+    if tool_name in GUARDED_TOOLS:
+        print(f"[dkmt] {NO_GUARD}", file=sys.stderr)
+
+
 def _identity_places(body: Any) -> list[dict[str, Any]]:
     """The parts of a /health, tool or error body where a bridge says who it is."""
     top = _as_dict(body)
@@ -1847,20 +1865,59 @@ def _find_devtunnel_cli() -> str:
     return found or ""
 
 
-def _acquire_lock(lock: Path, wait: float = 3.0) -> None:
-    """Create `<file>.lock` exclusively, as dkmt-router and dkmt-hostd do."""
+def _stale(path: Path) -> bool:
+    try:
+        return time.time() - path.stat().st_mtime > 15.0
+    except OSError:
+        return False
+
+
+def _owns_lock(lock: Path, code: str) -> bool:
+    try:
+        return lock.read_text(encoding="ascii") == code
+    except (OSError, ValueError):
+        return False
+
+
+def _remove_lock(lock: Path, may_remove: Callable[[], bool]) -> bool:
+    """Remove `<file>.lock` only while holding `<file>.lock.gd`; False when the guard is taken."""
+    guard = lock.with_name(lock.name + ".gd")
+    try:
+        os.close(os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except OSError:
+        return False
+    try:
+        if may_remove():
+            lock.unlink(missing_ok=True)
+    finally:
+        guard.unlink(missing_ok=True)
+    return True
+
+
+def _release_lock(lock: Path, code: str) -> None:
+    for _ in range(50):
+        if _remove_lock(lock, lambda: _owns_lock(lock, code)):
+            return
+        time.sleep(0.02)
+
+
+def _acquire_lock(lock: Path, wait: float = 3.0) -> str:
+    """Create `<file>.lock` with a random owner code, as dkmt-router and dkmt-hostd do."""
+    code = os.urandom(16).hex()
     deadline = time.monotonic() + wait
     while True:
         try:
-            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-            return
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, code.encode("ascii"))
+            os.close(fd)
+            return code
         except (FileExistsError, PermissionError):
-            try:
-                if time.time() - lock.stat().st_mtime > 15.0:
-                    lock.unlink(missing_ok=True)
-            except OSError:
-                pass
+            if _stale(lock):
+                _remove_lock(lock, lambda: _stale(lock))
             if time.monotonic() >= deadline:
+                guard = lock.with_name(lock.name + ".gd")
+                if _stale(guard):
+                    print(f"[dkmt] leftover lock guard, delete it by hand: {guard}", file=sys.stderr)
                 raise
             time.sleep(0.02)
 
@@ -1873,7 +1930,7 @@ def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: st
         return
     lock = p.with_name(p.name + ".lock")
     try:
-        _acquire_lock(lock)
+        code = _acquire_lock(lock)
     except OSError:
         return
     try:
@@ -1895,14 +1952,15 @@ def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: st
             tmp_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             if os.name != "nt":
                 os.chmod(tmp_path, p.stat().st_mode & 0o777)
-            os.replace(tmp_path, p)
+            if _owns_lock(lock, code):
+                os.replace(tmp_path, p)
         finally:
             if tmp_path.exists():
                 tmp_path.unlink(missing_ok=True)
     except Exception:
         pass
     finally:
-        lock.unlink(missing_ok=True)
+        _release_lock(lock, code)
 
 
 def _mint_connect_token(tunnel: dict[str, str]) -> str:
@@ -2238,6 +2296,8 @@ def _emit_fallback_signal(
         "reason": _sanitize_reason(reason, secrets),
         "clean_arguments": out_args,
     }
+    if tool_name in GUARDED_TOOLS:
+        payload["warning"] = NO_GUARD
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return EXIT_FALLBACK_REQUIRED
 
@@ -2395,6 +2455,7 @@ def run_call(
                         )
                         return EXIT_OK
                     print(_extract_content_text(result))
+                    _print_guard_notes(result)
                     if is_err:
                         print("[MCP isError]", file=sys.stderr)
                         return EXIT_TOOL_ERROR
@@ -2489,6 +2550,7 @@ def run_call(
         fallback_reason = "forced_fallback"
 
     # Step 2: Priority 2 — Fallback to Desktop Commander
+    clean_args = {k: v for k, v in clean_args.items() if k not in GUARD_ARGS}
     fb_url = (tunnel.get("fallbackMcpUrl") if tunnel else "") or global_fallback_url
     fb_token = (tunnel.get("fallbackMcpToken") if tunnel else "") or global_fallback_token
     if fb_url:
@@ -2531,6 +2593,7 @@ def run_call(
                                 "tool": tool_name,
                                 "elapsed_ms": elapsed_ms,
                                 "fallback_reason": _sanitize_reason(fallback_reason, secrets),
+                                **({"warning": NO_GUARD} if tool_name in GUARDED_TOOLS else {}),
                                 "result": result,
                             },
                             ensure_ascii=False,
@@ -2539,6 +2602,7 @@ def run_call(
                     )
                     return EXIT_OK
                 print(_extract_content_text(result))
+                _print_guard_notes(result, tool_name)
                 if is_err:
                     print("[MCP isError]", file=sys.stderr)
                     return EXIT_TOOL_ERROR

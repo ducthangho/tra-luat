@@ -5,17 +5,27 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc;
+use std::sync::{mpsc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Cross-process lock based on exclusively creating `<file>.lock`. The Python and Node routers
+/// Cross-process lock based on exclusively creating `<file>.lock` with a random owner code. Every
+/// removal happens while holding `<file>.lock.gd`: as long as the lock file exists nobody can create
+/// another one, so the file checked under the guard is the file removed. The Python and Node routers
 /// use the same convention, so all writers of a config file exclude each other.
 pub struct FileLock {
     path: PathBuf,
+    code: String,
 }
 
 const LOCK_STALE_AFTER: Duration = Duration::from_secs(15);
+
+/// Locks of this process, so that a write under a lost lock can be refused.
+static HELD: Mutex<Vec<(PathBuf, String)>> = Mutex::new(Vec::new());
+
+fn held() -> std::sync::MutexGuard<'static, Vec<(PathBuf, String)>> {
+    HELD.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 fn sibling(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
@@ -23,44 +33,86 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(name)
 }
 
+fn older_than_stale(path: &Path) -> bool {
+    let modified = fs::metadata(path).and_then(|m| m.modified()).ok();
+    modified.and_then(|t| t.elapsed().ok()).is_some_and(|age| age > LOCK_STALE_AFTER)
+}
+
+/// Remove the lock file if `ours_to_remove` still says so under the guard. `false`: guard taken.
+fn remove_guarded(lock: &Path, ours_to_remove: impl Fn() -> bool) -> bool {
+    let guard = sibling(lock, ".gd");
+    if OpenOptions::new().write(true).create_new(true).open(&guard).is_err() {
+        return false;
+    }
+    if ours_to_remove() {
+        let _ = fs::remove_file(lock);
+    }
+    let _ = fs::remove_file(&guard);
+    true
+}
+
+fn steal(lock: &Path) -> bool {
+    remove_guarded(lock, || older_than_stale(lock))
+}
+
 impl FileLock {
     pub fn acquire(target: &Path, wait: Duration) -> io::Result<Self> {
         let path = sibling(target, ".lock");
+        let code = crate::sha256::generate_random_secret_hex();
         let deadline = Instant::now() + wait;
         loop {
             match OpenOptions::new().write(true).create_new(true).open(&path) {
                 Ok(mut f) => {
-                    let _ = write!(f, "{}", std::process::id());
-                    return Ok(Self { path });
+                    let _ = f.write_all(code.as_bytes());
+                    held().push((path.clone(), code.clone()));
+                    return Ok(Self { path, code });
                 }
                 Err(e) => {
-                    // A crashed owner leaves the file behind; steal it once it is clearly stale.
-                    let stale = fs::metadata(&path)
-                        .and_then(|m| m.modified())
-                        .ok()
-                        .and_then(|t| t.elapsed().ok())
-                        .is_some_and(|age| age > LOCK_STALE_AFTER);
-                    if stale {
-                        let _ = fs::remove_file(&path);
+                    // A crashed owner leaves the file behind.
+                    if older_than_stale(&path) {
+                        steal(&path);
                     }
                     let retryable = matches!(
                         e.kind(),
                         io::ErrorKind::AlreadyExists | io::ErrorKind::PermissionDenied
                     );
-                    if !retryable || Instant::now() >= deadline {
-                        return Err(e);
+                    if retryable && Instant::now() < deadline {
+                        thread::sleep(Duration::from_millis(20));
+                        continue;
                     }
-                    thread::sleep(Duration::from_millis(20));
+                    let guard = sibling(&path, ".gd");
+                    if older_than_stale(&guard) {
+                        let text = format!("leftover lock guard, delete it by hand: {}", guard.display());
+                        eprintln!("[dkmt] {}", text);
+                        return Err(io::Error::new(e.kind(), text));
+                    }
+                    return Err(e);
                 }
             }
         }
     }
 }
 
+fn owns(lock: &Path, code: &str) -> bool {
+    fs::read_to_string(lock).is_ok_and(|text| text == code)
+}
+
 impl Drop for FileLock {
     fn drop(&mut self) {
-        let _ = fs::remove_file(&self.path);
+        held().retain(|(_, code)| *code != self.code);
+        for _ in 0..50 {
+            if remove_guarded(&self.path, || owns(&self.path, &self.code)) {
+                return;
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
     }
+}
+
+/// `false` when a lock this process took next to `path` belongs to somebody else by now.
+fn locks_intact(path: &Path) -> bool {
+    let near: Vec<_> = held().iter().filter(|(l, _)| l.parent() == path.parent()).cloned().collect();
+    near.iter().all(|(lock, code)| owns(lock, code))
 }
 
 /// Replace `path` atomically. An existing file keeps its ACL (Windows) or mode (Unix);
@@ -90,7 +142,12 @@ pub fn atomic_write_private(path: &Path, bytes: &[u8]) -> io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()
     });
-    let result = written.and_then(|_| replace_file(&tmp, &target));
+    let result = written.and_then(|_| {
+        if !locks_intact(path) {
+            return Err(io::Error::new(io::ErrorKind::Other, "config lock lost, nothing written"));
+        }
+        replace_file(&tmp, &target)
+    });
     if result.is_err() {
         let _ = fs::remove_file(&tmp);
     }
@@ -124,7 +181,7 @@ fn replace_file(tmp: &Path, target: &Path) -> io::Result<()> {
 }
 
 #[cfg(windows)]
-fn replace_keeping_acl(tmp: &Path, target: &Path) -> io::Result<()> {
+pub fn replace_keeping_acl(tmp: &Path, target: &Path) -> io::Result<()> {
     use std::ffi::c_void;
     use std::os::windows::ffi::OsStrExt;
     extern "system" {
@@ -252,6 +309,31 @@ mod tests {
         drop(lock);
         assert!(FileLock::acquire(&f, Duration::from_millis(100)).is_ok());
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+
+        let path = sibling(&f, ".lock");
+        let age = |p: &Path| {
+            let old = std::time::SystemTime::now() - Duration::from_secs(60);
+            OpenOptions::new().write(true).open(p).unwrap().set_modified(old).unwrap();
+        };
+        // A thief that saw a stale lock comes back after somebody else took it freshly.
+        let lock = FileLock::acquire(&f, Duration::ZERO).unwrap();
+        assert!(steal(&path));
+        assert!(owns(&path, &lock.code));
+        // Stolen from us: neither our write nor our release touches the new owner's work.
+        fs::write(&path, b"").unwrap();
+        assert!(atomic_write_private(&f, b"three").is_err());
+        drop(lock);
+        assert_eq!((fs::read(&f).unwrap(), path.exists()), (b"two".to_vec(), true));
+        age(&path);
+        drop(FileLock::acquire(&f, Duration::from_millis(100)).unwrap());
+        // A leftover guard is named, not removed.
+        let guard = sibling(&path, ".gd");
+        for p in [&path, &guard] {
+            fs::write(p, b"").unwrap();
+            age(p);
+        }
+        let err = FileLock::acquire(&f, Duration::from_millis(60)).err().unwrap();
+        assert!(err.to_string().contains(".lock.gd") && guard.exists() && path.exists());
         fs::remove_dir_all(&dir).unwrap();
     }
 }

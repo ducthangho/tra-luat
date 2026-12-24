@@ -4,7 +4,8 @@ use crate::basics::{LineScanner, VERSION};
 use crate::config::*;
 use crate::http_pool::{HttpPool, Stage};
 use crate::router::{
-    call_nearest, can_auto_fallback, effective_timeout, executed_flag, probe_all, secs, Executed,
+    call_nearest, can_auto_fallback, effective_timeout, executed_flag, guard_notes, is_guarded_tool,
+    probe_all, secs, Executed, GUARD_ARGS, NO_GUARD,
 };
 use serde_json::{json, Value};
 use std::io::{self, Read, Write};
@@ -54,7 +55,13 @@ fn build_tools_schema() -> Value {
 
     let arr: Vec<Value> = specs
         .into_iter()
-        .map(|(name, desc, props, req)| {
+        .map(|(name, desc, mut props, req)| {
+            if is_guarded_tool(name) {
+                props["expected_sha256"] = json!({"type": "string", "description": "SHA-256 the target file must have now; when it differs nothing is written"});
+            }
+            if is_guarded_tool(name) || name == "read_file" {
+                props["want_sha256"] = json!({"type": "boolean", "description": "Also report the SHA-256 of a file above 10 MB"});
+            }
             json!({
                 "name": name,
                 "description": desc,
@@ -246,10 +253,13 @@ fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
         return fail("Conflicting _expectedComputer and resolved target device".to_string());
     }
     let at = format!("{} ({})", device.alias, device.name);
-    let retry = format!(
+    let mut retry = format!(
         "Retry tool \"{}\" via Remote Desktop Commander MCP with the verified deviceId.",
         tool
     );
+    if is_guarded_tool(tool) {
+        retry.push_str(&format!(" Leave out {}. {}.", GUARD_ARGS.join(", "), NO_GUARD));
+    }
     let check = "check state before retrying to avoid duplicate execution.";
     let Some(mut tunnel) = cfg.tunnel(&device.alias).filter(|t| t.is_configured()).cloned() else {
         return fail(format!(
@@ -311,7 +321,12 @@ fn handle_tool_call(env: &EnvCtx, pool: &HttpPool, job: &Job) -> Value {
     }
 
     if let Some(result) = res.rpc.get_mut("result") {
-        return reply(id, result.take());
+        let mut result = result.take();
+        let notes = guard_notes(&result);
+        if let (false, Some(blocks)) = (notes.is_empty(), result.get_mut("content").and_then(|c| c.as_array_mut())) {
+            blocks.push(json!({ "type": "text", "text": notes.trim_end() }));
+        }
+        return reply(id, result);
     }
     let may_repeat = can_auto_fallback(tool, Stage::PostSend);
     let Some(err) = res.rpc.get("error") else {

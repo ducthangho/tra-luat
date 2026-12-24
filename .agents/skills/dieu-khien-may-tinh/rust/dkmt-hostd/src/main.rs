@@ -5,6 +5,7 @@ mod appconfig;
 #[path = "../../common/basics.rs"]
 mod basics;
 mod bridge;
+mod fileguard;
 #[path = "../../common/gzip.rs"]
 mod gzip;
 mod http_server;
@@ -38,7 +39,8 @@ Usage:
              [--call-timeout-ms MS] [--max-body-bytes N]
   dkmt-hostd start [--port N] [--alias ALIAS] [--tunnel-id TID] [--state-path PATH]
              [--transport-mode devtunnel|direct] [--public-url HTTPS_URL] [--allowed-host HOST]...
-  dkmt-hostd status|stop [--port N] [--state-path PATH]
+  dkmt-hostd status|stop [--port N] [--state-path PATH] [--force]
+             start and stop let running commands finish first; --force ends them
   dkmt-hostd refresh-token [--port N] [--alias ALIAS] [--state-path PATH] [--force-refresh]
   dkmt-hostd export-client-entry [--alias ALIAS] [--state-path PATH] [--include-secret]
   dkmt-hostd supervise [--port N] [--state-path PATH] [--dc-entry PATH] [--transport-mode MODE]
@@ -96,6 +98,7 @@ fn parse_opts(args: &[String]) -> Opts {
             "--path" => o.path = value(),
             "--secret" => o.secret = Some(value()),
             "--include-secret" | "-IncludeSecret" => o.include_secret = true,
+            "--force" => o.host.force = true,
             "--force-refresh" | "-ForceRefresh" => o.force_refresh = true,
             "--allow-no-secret" => o.allow_no_secret = true,
             "--call-timeout-ms" => o.call_timeout_ms = Some(number(value())),
@@ -111,7 +114,8 @@ fn env_number(key: &str) -> Option<i64> {
 }
 
 fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
+    // `dkmt host ...` passes its own first word on.
+    let args: Vec<String> = env::args().skip(1).enumerate().filter(|(i, a)| *i > 0 || a != "host").map(|x| x.1).collect();
     // Scrubbed first, so no child process can inherit the secret.
     let env_secret = env::var("DKMT_LOCAL_SECRET").unwrap_or_default();
     env::remove_var("DKMT_LOCAL_SECRET");
@@ -150,7 +154,7 @@ fn main() {
             o.host.port,
         )),
         "start" => cmd_start(&o.host, &state_path),
-        "stop" => cmd_stop(&state_path, o.host.port),
+        "stop" => cmd_stop(&state_path, o.host.port, o.host.force),
         "refresh-token" => cmd_refresh_token(&o.host, &state_path, o.force_refresh),
         "export-client-entry" => {
             cmd_export_client_entry(&o.host.alias, &state_path, o.include_secret)

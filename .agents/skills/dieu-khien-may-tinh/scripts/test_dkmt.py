@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Offline checks for the routers (dc-router.py, dkmt-router, dc-mcp-server.mjs) and the `dkmt` launcher.
+"""Offline checks for the routers (dc-router.py, dkmt-router, dc-mcp-server.mjs), dkmt-hostd and `dkmt`.
 
-  python3 scripts/test_dkmt.py [--router PATH_TO_dkmt-router] [--only TEXT]
+  python3 scripts/test_dkmt.py [--router PATH] [--hostd PATH] [--only TEXT]
 
-Every router case runs against both routers with identical input, so they cannot drift apart.
-Without a built Rust router the run fails: pass `--python-only` to accept that explicitly.
+Every router case runs against both routers with identical input, so they cannot drift apart. Needs node.
+The programs of ../bin are tested; dkmt-hostd has none for Linux, so build it there with `cargo build`.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -24,8 +25,14 @@ from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
 
 HERE = Path(__file__).resolve().parent
+SKILL = HERE.parent
+WINDOWS = os.name == "nt"
+BIN = SKILL / "bin" / ("windows-x64" if WINDOWS else "linux-x64")
+EXE = ".exe" if WINDOWS else ""
 PC = socket.gethostname()
 OTHER = "SOMEONE-ELSE"
 SECRET = "s" * 40
@@ -60,9 +67,10 @@ class Host:
     counts the requests that still came after that.
     """
 
-    def __init__(self, mode="ok", pc=PC, secret="", wrong=None, health=None):
+    def __init__(self, mode="ok", pc=PC, secret="", wrong=None, health=None, result=None):
         self.mode, self.pc, self.wrong, self.health = mode, pc, wrong, health
-        self.seen, self.asked, self.ran, self.wrong_sent, self.late = [], [], [], 0, 0
+        self.seen, self.asked, self.ran, self.args, self.wrong_sent, self.late = [], [], [], [], 0, 0
+        result = result or {"content": [{"type": "text", "text": "hi"}]}
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -133,12 +141,12 @@ class Host:
                 if self.handled(tool):
                     return
                 outer.ran.append(tool)
+                outer.args.append(req["params"]["arguments"])
                 if outer.mode == "drop":
                     self.connection.shutdown(socket.SHUT_RDWR)
                     self.close_connection = True
                     return
-                self.answer(200, {"jsonrpc": "2.0", "id": req["id"],
-                                  "result": {"content": [{"type": "text", "text": "hi"}]}})
+                self.answer(200, {"jsonrpc": "2.0", "id": req["id"], "result": result})
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
@@ -225,14 +233,14 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
         assert not any(c in out for c in CREDENTIALS), f"a credential was printed: {out}"
         assert may_fall_back or not third.seen, "the fallback service was asked"
         mints = len(minted.read_text().splitlines()) if minted.exists() else 0
-        return SimpleNamespace(out=out, here=here, relay=relay, third=third, mints=mints)
+        return SimpleNamespace(out=out, stdout=p.stdout, stderr=p.stderr, here=here, relay=relay, third=third, mints=mints)
     finally:
         for host in (relay, third) if dead else (relay, third, here):
             host.close()
 
 
-def mcp_line(tool: str) -> str:
-    args = {"name": tool, "arguments": {"deviceId": "ME", "command": "x"}}
+def mcp_line(tool: str, **more) -> str:
+    args = {"name": tool, "arguments": {"deviceId": "ME", "command": "x", **more}}
     return json.dumps({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": args}) + "\n"
 
 
@@ -431,165 +439,472 @@ def router_cases(router, tmp):
     return cases
 
 
-FAKE_BUILD = """#!/usr/bin/env bash
-echo run >> "$HOME/builds"; env > "$HOME/build-env"
-[ -e "$HOME/slow" ] && sleep 1
-[ -e "$HOME/broken" ] && exit 1
-[ -e "$HOME/edit" ] && rm "$HOME/edit" && echo 3 > "$HOME/../skill/rust/a.rs"
-printf '#!/bin/sh\\necho RUST "$@"\\nexit "${RC:-0}"\\n' > "$HOME/.dkmt/bin/dkmt-router"
-chmod +x "$HOME/.dkmt/bin/dkmt-router"
+REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "BAD_PATH", "DRAINING")
+GUARD_ARGS = {"path": "t", "content": "x", "expected_sha256": "ab" * 32, "want_sha256": True}
+NO_GUARD = "không có khóa"
+
+
+def guard_cases(router, tmp, kind):
+    """What the host's file guard says reaches the caller, and never becomes a write without it."""
+    run = partial(run_case, router, tmp, name="OTHER-PC")
+    write = ["call", "write_file", json.dumps(GUARD_ARGS), "--device", "ME"]
+    line = mcp_line("write_file", **GUARD_ARGS)
+    note = "copy kept at X"
+
+    def host(text, **meta):
+        result = {"content": [{"type": "text", "text": text}], "_dkmt": meta}
+        return Host(pc="OTHER-PC", result={**result, "isError": True} if "refused" in meta else result)
+
+    def refusal(code):
+        text = f"DKMT_REFUSED {code}: x"
+        if kind != "cli":
+            r = run(relay=host(text, refused=code), stdin=line, command=[])
+            assert json.loads(r.stdout)["result"]["isError"] is True and text in r.stdout, r.out
+        else:
+            r = run(relay=host(text, refused=code), command=write, rc=1)
+            assert text in r.stdout and r.relay.ran == ["write_file"], r.out
+            r = run(relay=host(text, refused=code), command=write + ["--json"])
+            assert json.loads(r.stdout)["ok"] is False, r.out
+        assert r.relay.ran == ["write_file"] and r.relay.args[0]["expected_sha256"] == "ab" * 32, r.relay.args
+
+    def hash_and_warnings():
+        if kind != "cli":
+            r = run(relay=host("done", sha256="c" * 64, warnings=[note]), stdin=line, command=[])
+            blocks = json.loads(r.stdout)["result"]["content"]
+            assert blocks[0]["text"] == "done" and len(blocks) == 2, blocks
+            assert "c" * 64 in blocks[1]["text"] and note in blocks[1]["text"], blocks
+            return
+        r = run(relay=host("done", sha256="c" * 64, warnings=[note]), command=write)
+        assert r.stdout == "done\n" and "c" * 64 in r.stderr and note in r.stderr, r.out
+        r = run(relay=host("done", sha256="c" * 64), command=write + ["--json"])
+        assert json.loads(r.stdout)["result"]["_dkmt"]["sha256"] == "c" * 64, r.out
+
+    def other_channel_gets_no_guard_arguments():
+        alone = {"DKMT_TUNNELS_JSON": "{}"}
+        if kind != "cli":
+            r = run(stdin=line, command=[], env=alone)
+            text = json.loads(r.stdout)["result"]["content"][0]["text"]
+            assert "FALLBACK_REQUIRED" in text and "Leave out expected_sha256, want_sha256" in text, text
+            assert NO_GUARD in text, text
+            return
+        r = run(command=write + ["--force-transport", "fallback"], may_fall_back=True)
+        assert set(r.third.args[0]) == {"path", "content", "deviceId"} and NO_GUARD in r.stderr, (r.third.args, r.out)
+        r = run(command=write + ["--force-transport", "fallback", "--json"], may_fall_back=True)
+        assert NO_GUARD in json.loads(r.stdout)["warning"], r.out
+        r = run(command=write, env=alone, rc=20)
+        obj = json.loads(r.stdout)
+        assert set(obj["clean_arguments"]) == {"path", "content"} and NO_GUARD in obj["warning"], r.out
+
+    return {**{f"guard:refusal:{c}": partial(refusal, c) for c in REFUSALS},
+            "guard:hash_and_warnings": hash_and_warnings,
+            "guard:other_channel": other_channel_gets_no_guard_arguments}
+
+
+PY_LOCK = """import runpy, pathlib
+lock, target = pathlib.Path({lock!r}), {target!r}
+g = runpy.run_path({script!r})['_acquire_lock'].__globals__
+def take(wait=0.1):
+    try:
+        return g['_acquire_lock'](lock, wait)
+    except OSError:
+        return ''
 """
-FAKE_PYTHON = "import os, sys; print('PY', *sys.argv[1:]); sys.exit(int(os.environ.get('RC', 0)))"
-HELP_FORMS = ([], ["--help"], ["-h"], ["help"], ["--no-daemon", "--help"], ["--config-file", "c", "-h"],
-              ["--tunnels-file=t", "help"], ["--version"], ["-V"], ["--no-daemon", "--version"])
+JS_LOCK = """const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const lock = {lock}, target = {target}, take = () => acquireLock(lock);
+"""
+# The old lock is released and taken by a third party just before the thief gets the guard.
+LATE_THIEF = {"py": """real = g['_remove_lock']
+def swapped(p, may_remove):
+    g['_remove_lock'] = real
+    p.unlink(); p.write_text('third')
+    return real(p, may_remove)
+g['_remove_lock'] = swapped
+print(take())""", "mjs": """const real = removeLock;
+removeLock = (f, may) => { removeLock = real; fs.rmSync(f); fs.writeFileSync(f, 'third'); return real(f, may); };
+console.log(take());"""}
+LOST_LOCK = {"py": "g['_acquire_lock'] = lambda *a: 'mine'; g['_persist_refreshed_token_to_file'](target, 'ME', 'b')",
+             "mjs": "acquireLock = () => 'mine'; persistRefreshedTokenToFile(target, 'ME', 'b');"}
+
+
+def lock_cases(tmp: Path):
+    """The lock of the configuration files, in dc-router.py and dc-mcp-server.mjs."""
+    js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+    js = js[js.index("function isStale("):js.index("/** Fresh connect token")]
+
+    def run(kind, body, text="old", age=20.0, guard=False):
+        lock = Path(tempfile.mkdtemp(dir=tmp)) / "c.json.lock"
+        target = lock.with_name("c.json")
+        target.write_text('{"devices": {"ME": {"token": "a"}}}', encoding="utf-8")
+        for f in [lock, Path(f"{lock}.gd")][:1 + guard]:
+            f.write_text(text, encoding="ascii")
+            os.utime(f, (time.time() - age,) * 2)
+        if kind == "py":
+            head = PY_LOCK.format(lock=str(lock), target=str(target), script=str(HERE / "dc-router.py"))
+            cmd = [sys.executable, "-c", head + body]
+        else:
+            cmd = ["node", "-e", JS_LOCK.format(lock=json.dumps(str(lock)), target=json.dumps(str(target))) + js + body]
+        p = subprocess.run(cmd, env=clean_env(tmp), capture_output=True, text=True, encoding="utf-8", timeout=30)
+        assert p.returncode == 0, p.stderr
+        return p.stdout.strip(), p.stderr, lock.exists() and lock.read_text(encoding="ascii"), target.read_text(encoding="utf-8")
+
+    def late_thief(kind):
+        code, _, now, _ = run(kind, LATE_THIEF[kind])
+        assert (code, now) == ("", "third"), "the thief removed a lock that was in use"
+
+    def guard_is_respected(kind):
+        code, err, now, _ = run(kind, "print(take())" if kind == "py" else "console.log(take());", guard=True)
+        assert (code, now) == ("", "old") and "c.json.lock.gd" in err, (code, now, err)
+
+    def empty_lock_is_taken_again(kind):
+        code, _, now, _ = run(kind, "print(take(3))" if kind == "py" else "console.log(take());", text="")
+        assert len(code) == 32 and now == code, (code, now)
+
+    def lost_lock_writes_nothing(kind):
+        _, _, now, config = run(kind, LOST_LOCK[kind], text="third", age=0)
+        assert '"token": "a"' in config and now == "third", (now, config)
+
+    return {f"lock:{kind}:{f.__name__}": partial(f, kind) for kind in ("py", "mjs")
+            for f in (late_thief, guard_is_respected, empty_lock_is_taken_again, lost_lock_writes_nothing)}
+
+
+def hostd_cases(hostd: str, tmp: Path):
+    """Stopping or replacing the host never cuts off a command unless --force says so."""
+    source = (SKILL / "rust/dkmt-hostd/src/bridge.rs").read_text(encoding="utf-8")
+    fake_dc = re.search(r'const SCRIPT: &str = r#"(.*?)"#;', source, re.S).group(1)
+
+    class Rig:
+        def __init__(self, sessions="", tail=""):
+            self.home = Path(tempfile.mkdtemp(dir=tmp))
+            self.dc, self.state = self.home / "dc.js", self.home / "state.json"
+            self.dc.write_text(fake_dc + f"\nfs.appendFileSync({json.dumps(str(self.home / 'pids'))}, process.pid + '\\n');{tail}",
+                               encoding="utf-8")
+            if sessions:
+                (self.home / "dc.js.sessions").write_text(sessions, encoding="utf-8")
+
+        def __enter__(self):
+            self.start()
+            self.old = json.loads(self.state.read_text(encoding="utf-8"))
+            return self
+
+        def __exit__(self, *_):
+            self.state.write_text(json.dumps(self.old), encoding="utf-8")
+            self.run("stop", "--force", rc=None)
+            now = self.home / "second"
+            if now.exists():
+                self.state.write_text(now.read_text(encoding="utf-8"), encoding="utf-8")
+                self.run("stop", "--force", rc=None)
+
+        def run(self, *args, rc=0):
+            with open(self.home / "out", "w+", encoding="utf-8") as out:
+                p = subprocess.run([hostd, "host", *args, "--state-path", str(self.state)], env=clean_env(self.home),
+                                   stdin=subprocess.DEVNULL, stdout=out, stderr=out, timeout=100)
+                out.seek(0)
+                text = out.read()
+            assert rc is None or p.returncode == rc, f"{args}: exit code {p.returncode}: {text}"
+            return text
+
+        def start(self, rc=0):
+            with socket.create_server(("127.0.0.1", 0)) as s:
+                port = s.getsockname()[1]
+            return self.run("start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME",
+                            "--port", str(port), "--dc-entry", str(self.dc), rc=rc)
+
+        def post(self, route, body=None, secret=None):
+            req = Request(f"http://127.0.0.1:{self.old['port']}{route}", json.dumps(body).encode() if body else b"", {
+                "Content-Type": "application/json", "X-DKMT-Secret": self.old["localSecret"] if secret is None else secret})
+            try:
+                with build_opener(ProxyHandler({})).open(req, timeout=60) as r:
+                    return r.status, json.load(r)
+            except HTTPError as e:
+                return e.code, json.loads(e.read() or b"{}")
+
+        def call(self, tool, **args):
+            _, v = self.post("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                      "params": {"name": tool, "arguments": args}})
+            return v["result"]["content"][0]["text"] if "result" in v else json.dumps(v)
+
+        def works(self):
+            return self.call("echo", text="still here") == "still here"
+
+        def children_gone(self):
+            pids = [int(p) for p in (self.home / "pids").read_text().split()]
+            end = time.time() + 5
+            while any(alive(p) for p in pids) and time.time() < end:
+                time.sleep(0.05)
+            return pids and not any(alive(p) for p in pids)
+
+    def alive(pid):
+        if WINDOWS:
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+            return str(pid) in out
+        try:
+            return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+        except OSError:
+            return False
+
+    def in_background(fn, *args, **kw):
+        box = []
+
+        def work():
+            try:
+                box.append(fn(*args, **kw))
+            except OSError as e:
+                box.append(repr(e))
+        t = threading.Thread(target=work)
+        t.start()
+        time.sleep(0.5)
+        return lambda: (t.join(60), box[0] if box else None)[1]
+
+    def waits_for_the_command(replace):
+        # This child outlives its stdin, so only the host can end it.
+        with Rig(tail="" if replace else "rl.removeAllListeners('close'); setTimeout(() => {}, 30000);") as r:
+            answer = in_background(r.call, "echo", text="done", late_ms=2500)
+            r.start() if replace else r.run("stop")
+            if replace:
+                (r.home / "second").write_text(r.state.read_text(encoding="utf-8"), encoding="utf-8")
+            assert answer() == "done", "the command was cut off"
+            if not replace:
+                assert r.children_gone(), "Desktop Commander is still running"
+
+    def open_terminal_keeps_the_host(replace):
+        with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
+            out = r.start(rc=1) if replace else r.run("stop", rc=1)
+            assert "Terminal sessions still open" in out and "--force" in out and r.works(), out
+
+    def unsure_means_no(reply):
+        """An older host without /shutdown, or one that does not answer: nothing is ended."""
+        with Rig() as r:
+            port = RawPort(reply)
+            try:
+                r.state.write_text(json.dumps({**r.old, "port": port.port}), encoding="utf-8")
+                r.run("stop", rc=1)
+                assert SECRET not in str(port.got) and r.works()
+                r.start(rc=1)
+                assert r.works()
+            finally:
+                port.close()
+
+    def tunnel_survives_a_refused_switch():
+        with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
+            exe = r.home / f"devtunnel{EXE}"
+            shutil.copy(shutil.which("ping" if WINDOWS else "sleep"), exe)
+            tunnel = subprocess.Popen([str(exe), *(["-n", "60", "127.0.0.1"] if WINDOWS else ["60"])],
+                                      stdout=subprocess.DEVNULL)
+            try:
+                r.state.write_text(json.dumps({**r.old, "transportMode": "devtunnel", "tunnelPid": tunnel.pid}), encoding="utf-8")
+                r.start(rc=1)
+                time.sleep(0.2)
+                assert tunnel.poll() is None, "the tunnel was ended although the host stays"
+            finally:
+                tunnel.kill()
+                tunnel.wait()
+
+    def force_stops_at_once():
+        with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
+            in_background(r.call, "echo", text="x", hang=True)
+            t0 = time.monotonic()
+            r.run("stop", "--force")
+            assert time.monotonic() - t0 < 10 and r.children_gone()
+
+    def only_one_drain_and_reading_is_refused():
+        with Rig("SLOW") as r:
+            first = in_background(r.post, "/shutdown")
+            assert "DKMT_REFUSED DRAINING" in r.call("read_process_output", pid=1)
+            status, body = r.post("/shutdown")
+            assert (status, body["error"]) == (409, "Already draining"), body
+            assert first()[0] == 200
+
+    def late_command_reopens_the_gate():
+        with Rig() as r:
+            in_background(r.call, "echo", text="x", late_ms=34000)
+            status, body = r.post("/shutdown")
+            assert status == 409 and body["running"] == ["echo"] and r.works(), body
+
+    def shutdown_needs_the_secret():
+        with Rig() as r:
+            for bad in ("", "w" * 40):
+                assert r.post("/shutdown", secret=bad)[0] in (401, 403) and r.works()
+        home = Path(tempfile.mkdtemp(dir=tmp))
+        (home / "dc.js").write_text(fake_dc, encoding="utf-8")
+        with socket.create_server(("127.0.0.1", 0)) as s:
+            port = s.getsockname()[1]
+        p = subprocess.Popen([hostd, "bridge", "--allow-no-secret", "--port", str(port), "--dc-entry", str(home / "dc.js")],
+                             env=clean_env(home), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            r = Rig()
+            r.old = {"port": port, "localSecret": ""}
+            for _ in range(100):
+                try:
+                    status = r.post("/shutdown")[0]
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            assert status == 403 and p.poll() is None
+        finally:
+            p.kill()
+            p.wait()
+
+    cases = {f.__name__: f for f in (
+        tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
+        late_command_reopens_the_gate, shutdown_needs_the_secret)}
+    for name, replace in (("stop", False), ("start", True)):
+        cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
+        cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)
+    named = PC_HEADER.encode() + b": " + PC.encode() + b"\r\n"
+    cases["unsure_means_no:old_host"] = partial(
+        unsure_means_no, b"HTTP/1.1 404 Not Found\r\n" + named + b"Content-Length: 2\r\n\r\n{}")
+    cases["unsure_means_no:no_answer"] = partial(unsure_means_no, b"")
+    return {f"hostd:{n}": f for n, f in cases.items()}
 
 
 def launcher_cases(tmp: Path):
-    def setup(*flags: str):
-        root = Path(tempfile.mkdtemp(dir=tmp))
-        home, skill = root / "home", root / "skill"
-        (skill / "scripts").mkdir(parents=True)
-        (skill / "rust").mkdir()
-        (skill / "rust" / "a.rs").write_text("1", encoding="utf-8")
-        home.mkdir()
-        for f in flags:
-            (home / f).touch()
-        shutil.copy(HERE / "dkmt", skill / "scripts" / "dkmt")
-        (skill / "scripts" / "build-rust.sh").write_text(FAKE_BUILD, encoding="utf-8")
-        python = (HERE / "dc-router.py").read_text(encoding="utf-8") if "real-python" in flags else FAKE_PYTHON
-        (skill / "scripts" / "dc-router.py").write_text(python, encoding="utf-8")
-        cargo = root / "bin" / "cargo"
-        cargo.parent.mkdir()
-        cargo.write_text("#!/bin/sh\n", encoding="utf-8")
+    """`dkmt` and `dkmt.cmd` in a new home, with a cargo that must never run."""
+    router = f"dkmt-router{EXE}"
+
+    def setup(change=lambda skill: None):
+        root = Path(tempfile.mkdtemp(dir=tmp)) / "có dấu & cách"
+        home, skill, trap = root / "home", root / "skill", root / "trap"
+        for d in (home, skill / "scripts", skill / "references", trap):
+            d.mkdir(parents=True)
+        shutil.copytree(SKILL / "bin", skill / "bin")
+        for f in ("dkmt", "dkmt.cmd"):
+            shutil.copy(HERE / f, skill / "scripts" / f)
+        (skill / "scripts" / "dc-router.py").write_text("import sys; print('PY', *sys.argv[1:])", encoding="utf-8")
+        (skill / "references" / "devices.json").write_text('[{"alias": "FROM-SKILL", "name": "X-PC", "deviceId": "d"}]', encoding="utf-8")
+        cargo = trap / ("cargo.cmd" if WINDOWS else "cargo")
+        cargo.write_text("@echo x>\"%~dp0ran\"\n" if WINDOWS else '#!/bin/sh\ntouch "$(dirname "$0")/ran"\n', encoding="utf-8")
         cargo.chmod(0o755)
+        change(skill)
         env = clean_env(home)
-        path = f"{cargo.parent}:{env['PATH']}"
-        if "no-cargo" in flags:
-            path = ":".join(d for d in env["PATH"].split(":") if not (Path(d) / "cargo").exists())
-        env.update(PATH=path, DKMT_MASTER_KEY="k3y", GITHUB_PAT="k3y",
-                   CARGO_REGISTRY_TOKEN="k3y", CARGO_registry_token="k3y", CARGO_REGISTRIES_X_CREDENTIAL="k3y")
+        env["PATH"] = f"{trap}{os.pathsep}{env['PATH']}"
 
-        def go(*args: str, rc: int = 0, router_rc: int = 0):
-            """(stdout, stderr) of `dkmt args`, which must exit with `rc`."""
-            p = subprocess.run([str(skill / "scripts" / "dkmt"), *args], env={**env, "RC": str(router_rc)},
-                               capture_output=True, text=True, timeout=30)
+        def go(*args, rc=0, **more):
+            cmd = ["cmd", "/d", "/c", "call", str(skill / "scripts" / "dkmt.cmd")] if WINDOWS else [str(skill / "scripts" / "dkmt")]
+            p = subprocess.run([*cmd, *args], env={**env, **more}, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
             assert p.returncode == rc, f"dkmt {args}: exit code {p.returncode}, expected {rc}: {p.stdout}{p.stderr}"
+            assert not (trap / "ran").exists(), "dkmt started a build"
             return p.stdout.strip(), p.stderr
-        return go, home, skill
+        return go, home / ".dkmt" / "bin", skill
 
-    def builds(home: Path) -> int:
-        f = home / "builds"
-        return len(f.read_text().splitlines()) if f.exists() else 0
+    build = re.search(r"^# build (src-[0-9a-f]{12})$", (SKILL / "bin/SHA256SUMS").read_text(encoding="utf-8"), re.M).group(1)
 
-    def source_id(skill: Path) -> str:
-        lines = [f"{hashlib.sha256(f.read_bytes()).hexdigest()}  ./{f.relative_to(skill / 'rust').as_posix()}\n"
-                 for f in sorted((skill / "rust").rglob("*")) if f.is_file()]
-        return hashlib.sha256("".join(lines).encode()).hexdigest()
+    def first_command_runs_rust():
+        go, installed, _ = setup()
+        out, err = go("list_devices", "--json")
+        assert '"FROM-SKILL"' in out and not err, (out, err)
+        assert build in go("--version")[0] and [d.name for d in installed.iterdir()] == [build]
 
-    def wait_for(home: Path, skill: Path, mark: str = "src"):
-        """Until the mark says it belongs to the current sources; an old mark does not count."""
-        path, want, end = home / f".dkmt/bin/dkmt-router.{mark}", source_id(skill), time.time() + 15
-        while not path.exists() or path.read_text().strip() != want:
-            assert time.time() < end, f"{path.name} never matched the sources"
-            time.sleep(0.05)
+    def first_commands_at_the_same_time():
+        go, installed, _ = setup()
+        with ThreadPoolExecutor(4) as pool:
+            for out, err in pool.map(lambda _: go("--version"), range(4)):
+                assert build in out and not err, (out, err)
+        assert [d.name for d in installed.iterdir()] == [build]
 
-    def first_call_does_not_wait():
-        go, home, skill = setup("slow")
-        assert go("--no-daemon", "list_devices", "--json")[0] == "PY --no-daemon list_devices --json"
-        assert not (home / ".dkmt/bin/dkmt-router.src").exists(), "call waited for the build"
-        go("list_devices")
-        wait_for(home, skill)
-        assert builds(home) == 1, "two callers started two builds"
-        assert go("call", "x")[0] == "RUST call x"
+    def damaged(change):
+        go, installed, _ = setup(change)
+        out, err = go("list_devices", "--json")
+        assert out == "PY list_devices --json" and err.startswith("dkmt: ") and err.count("\n") == 1, (out, err)
+        assert not installed.exists() or not list(installed.iterdir()), "a rejected copy was left behind"
 
-    def build_never_sees_keys():
-        go, home, _ = setup()
-        go("prepare")
-        assert "k3y" not in (home / "build-env").read_text()
+    def flip_a_byte(skill):
+        f = skill / "bin" / BIN.name / router
+        data = bytearray(f.read_bytes())
+        data[-1] ^= 1
+        f.write_bytes(data)
 
-    def changed_source_is_not_served_by_old_binary():
-        go, home, skill = setup()
-        go("prepare")
-        assert go("doctor")[0] == "RUST doctor"
-        (skill / "rust" / "a.rs").write_text("2", encoding="utf-8")
-        assert go("list_devices")[0] == "PY list_devices"
-        wait_for(home, skill)
-        assert builds(home) == 2 and go("list_devices")[0] == "RUST list_devices"
+    def edit_sums(old, new):
+        def change(skill):
+            f = skill / "bin" / "SHA256SUMS"
+            f.write_text(re.sub(old, new, f.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8", newline="\n")
+        return change
 
-    def source_edited_during_build_is_built_again():
-        go, home, skill = setup()
-        go("prepare")
-        old = (skill / "rust" / "a.rs").read_text()
-        (skill / "rust" / "a.rs").write_text("2", encoding="utf-8")
-        (home / "edit").touch()
-        _, err = go("prepare", rc=1)
-        assert "changed during the build" in err and "build failed" not in err, err
-        assert not (home / ".dkmt/bin/dkmt-router.failed").exists(), "a good build was marked as failed"
-        (skill / "rust" / "a.rs").write_text(old, encoding="utf-8")
-        assert go("list_devices")[0] == "PY list_devices", "stale stamp vouched for another build"
-        wait_for(home, skill)
-        go, home, _ = setup("edit")
-        go("doctor", rc=1)
-        assert not (home / ".dkmt/bin/dkmt-router.src").exists()
-        go("prepare")
-        assert builds(home) == 2
+    def cannot_run(skill):
+        f = skill / "bin" / BIN.name / router
+        f.write_bytes(b"not a program")
+        edit_sums(rf"^\w+(?=  {BIN.name}/{re.escape(router)}$)", hashlib.sha256(f.read_bytes()).hexdigest())(skill)
 
-    def options_before_the_command():
+    def failed_command_is_not_repeated():
         go, _, _ = setup()
-        assert go("--config-file=c", "--tunnels-file", "t", "list_devices")[0] == \
-            "PY --config-file=c --tunnels-file t list_devices"
-        go, home, _ = setup()
-        assert go("--no-daemon", "prepare")[0] == str(home / ".dkmt/bin/dkmt-router")
+        out, err = go("call", "x", "--device", "nobody", rc=2)
+        assert "PY" not in out and "dc-router" not in err, (out, err)
+
+    def host_command():
         go, _, _ = setup()
-        assert go("-d", "ASUS", "list_devices")[0] == "RUST -d ASUS list_devices"
+        if WINDOWS:
+            assert go("host", "--version")[0].startswith("dkmt-hostd ")
+        else:
+            assert "no prebuilt dkmt-hostd" in go("host", "status", rc=1)[1]
+        go, _, _ = setup(edit_sums("^# build.*$", ""))
+        out, err = go("host", "status", rc=1)
+        assert "PY" not in out and err.startswith("dkmt: "), (out, err)
 
-    def help_and_version_never_build():
-        for flags in ((), ("no-cargo",), ("slow",), ("broken",), ("real-python",)):
-            go, home, _ = setup(*flags)
-            for args in HELP_FORMS:
-                out, _ = go(*args)
-                assert "real-python" in flags or out == " ".join(["PY", *args]), (args, out)
-            time.sleep(0.2)
-            assert not builds(home) and not (home / ".dkmt").exists(), f"help started a build: {flags}"
-        go, home, _ = setup()
-        go("prepare")
-        for args in HELP_FORMS:
-            assert go(*args)[0] == " ".join(["RUST", *args]), args
-        assert builds(home) == 1
+    def own_build_on_request():
+        go, installed, skill = setup()
+        own = skill / "scripts" if WINDOWS else installed
+        own.mkdir(parents=True, exist_ok=True)
+        shutil.copy(BIN / router, own / router)
+        flip_a_byte(skill)
+        assert build in go("--version", DKMT_FROM_SOURCE="1")[0]
 
-    def exit_codes_pass_through():
-        go, home, skill = setup()
-        for code in (1, 2, 3, 4, 10, 20):
-            assert go("call", "x", rc=code, router_rc=code)[0].endswith("call x")
-        wait_for(home, skill)
-        for code in (1, 2, 3, 4, 10, 20):
-            assert go("call", "x", rc=code, router_rc=code)[0] == "RUST call x"
+    cases = {f.__name__: f for f in (first_command_runs_rust, first_commands_at_the_same_time,
+                                     failed_command_is_not_repeated, host_command, own_build_on_request)}
+    for name, change in {
+        "byte": flip_a_byte, "cannot_run": cannot_run, "no_build_line": edit_sums("^# build.*$", ""),
+        "wrong_hash": edit_sums(r"^\w{4}(?=\w+  )", "0000"), "no_hash": edit_sums(r"^\w+  .*$", ""),
+        "no_sums": lambda skill: (skill / "bin" / "SHA256SUMS").unlink(),
+    }.items():
+        cases[f"damaged:{name}"] = partial(damaged, change)
+    return {f"launcher:{n}": f for n, f in cases.items()}
 
-    def missing_cargo_is_not_a_failed_build():
-        go, home, _ = setup("no-cargo")
-        _, err = go("prepare", rc=1)
-        assert "cargo was not found" in err and not (home / ".dkmt/bin/dkmt-router.failed").exists()
-        assert go("list_devices")[0] == "PY list_devices"
 
-    def failed_build_is_not_repeated():
-        go, home, skill = setup("broken")
-        go("list_devices")
-        wait_for(home, skill, "failed")
-        for _ in range(3):
-            assert go("list_devices")[0] == "PY list_devices"
-        time.sleep(0.5)
-        assert builds(home) == 1, builds(home)
+def bin_matches_its_sums():
+    sums = (SKILL / "bin/SHA256SUMS").read_text(encoding="utf-8")
+    files = dict(reversed(line.split("  ")) for line in sums.splitlines() if not line.startswith("#"))
+    assert set(files) == {"linux-x64/dkmt-router", "windows-x64/dkmt-router.exe", "windows-x64/dkmt-hostd.exe"}, files
+    for name, sha in files.items():
+        assert hashlib.sha256((SKILL / "bin" / name).read_bytes()).hexdigest() == sha, name
+    if not WINDOWS:
+        p = subprocess.run(["bash", str(HERE / "build-rust.sh"), "--source-sha"], capture_output=True, text=True, check=True)
+        assert f"# source {p.stdout.strip()}\n" in sums, "rust/ changed: run build-release.sh"
+    flow = (SKILL.parents[2] / ".github/workflows/dkmt-bin.yml").read_text(encoding="utf-8")
+    for path in (".agents/skills/dieu-khien-may-tinh/**", ".claude/skills/dieu-khien-may-tinh/**",
+                 ".github/workflows/dkmt-bin.yml"):
+        assert flow.count(f"- '{path}'") == 2, path
 
-    def rust_only_command_waits_and_reports():
-        go, _, _ = setup("slow")
-        assert go("doctor")[0] == "RUST doctor"
-        go, _, _ = setup("broken")
-        assert "build failed" in go("doctor", rc=1)[1]
 
-    return [first_call_does_not_wait, build_never_sees_keys, changed_source_is_not_served_by_old_binary,
-            source_edited_during_build_is_built_again, options_before_the_command, help_and_version_never_build,
-            exit_codes_pass_through, missing_cargo_is_not_a_failed_build, failed_build_is_not_repeated,
-            rust_only_command_waits_and_reports]
+RULES = (
+    "thư mục hoặc worktree riêng", "đọc lại rồi gửi kèm `expected_sha256`, hoặc dùng `edit_block`",
+    "PID do chính phiên mở", "Không gọi `set_config_value`", "Gặp mã `4` thì kiểm tra trạng thái",
+)
+
+
+def sections(text: str):
+    """(heading, joined paragraphs) of a Markdown file; a `#` inside a code block is no heading."""
+    out, code = [["", ""]], False
+    for line in text.splitlines():
+        code ^= line.startswith("```")
+        if line.startswith("#") and not code:
+            out.append([line, ""])
+        else:
+            out[-1][1] += line.strip() + " " if line.strip() else "\n"
+    return out
+
+
+def docs_name_one_entry_point():
+    main_file, claude = SKILL / "SKILL.md", SKILL.parents[2] / ".claude/skills/dieu-khien-may-tinh/SKILL.md"
+    for f in (main_file, SKILL / "references/devtunnel.md", SKILL / "references/setup.md", claude):
+        text = f.read_text(encoding="utf-8")
+        assert "scripts/dkmt" in text and "dkmt.cmd" in text, f"{f}: the entry points are missing"
+        for heading, body in sections(text):
+            assert "dc-router.py" not in body or "dự phòng" in heading.lower(), f"{f}: dc-router.py under {heading}"
+            for old in ("tự biên dịch", "biên dịch ở nền", "dkmt prepare", "dkmt-router.exe", "dkmt-hostd.exe", "build.log"):
+                assert old not in body, f"{f}: '{old}' under {heading}"
+    shared = [b for h, b in sections(main_file.read_text(encoding="utf-8")) if "dùng chung" in h.lower()]
+    for rule in RULES:
+        assert len(shared) == 1 and rule in shared[0], f"SKILL.md: missing rule '{rule}'"
+    assert main_file.read_text(encoding="utf-8").count("Google Drive") == 1
 
 
 def loopback_is_described_once_and_matches_the_code():
@@ -606,31 +921,28 @@ def loopback_is_described_once_and_matches_the_code():
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--router", default=str(Path.home() / ".dkmt" / "bin" / "dkmt-router"))
-    ap.add_argument("--python-only", action="store_true")
+    ap.add_argument("--router", default=str(BIN / f"dkmt-router{EXE}"))
+    ap.add_argument("--hostd", default=str(BIN / "dkmt-hostd.exe" if WINDOWS
+                                           else SKILL / "rust/dkmt-hostd/target/debug/dkmt-hostd"))
     ap.add_argument("--only")
     a = ap.parse_args()
     cases = {}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) \
             else tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
-        routers = {"py": [sys.executable, str(HERE / "dc-router.py")]}
-        mcp = {}
-        if not a.python_only:
-            routers["rust"] = [a.router, "--no-daemon"]
-            mcp["rust-mcp"] = ([a.router, "mcp-stdio"], "mcp-rust")
-        if shutil.which("node"):
-            mcp["node-mcp"] = (["node", str(HERE / "dc-mcp-server.mjs")], "mcp-node")
-        else:
-            print("SKIP node-mcp: node was not found")
+        routers = {"py": [sys.executable, str(HERE / "dc-router.py")], "rust": [a.router, "--no-daemon"]}
+        mcp = {"rust-mcp": ([a.router, "mcp-stdio"], "mcp-rust"),
+               "node-mcp": (["node", str(HERE / "dc-mcp-server.mjs")], "mcp-node")}
         for label, cmd in routers.items():
-            found = {**router_cases(cmd, tmp), **wrong_pc_cases(cmd, tmp, "cli")}
+            found = {**router_cases(cmd, tmp), **guard_cases(cmd, tmp, "cli"), **wrong_pc_cases(cmd, tmp, "cli")}
             cases.update({f"{label}:{n}": f for n, f in found.items()})
         for label, (cmd, kind) in mcp.items():
-            cases.update({f"{label}:{n}": f for n, f in wrong_pc_cases(cmd, tmp, kind).items()})
+            found = {**guard_cases(cmd, tmp, kind), **wrong_pc_cases(cmd, tmp, kind)}
+            cases.update({f"{label}:{n}": f for n, f in found.items()})
         cases["docs:loopback"] = loopback_is_described_once_and_matches_the_code
-        if os.name == "posix":
-            cases.update({f"launcher:{f.__name__}": f for f in launcher_cases(tmp)})
+        cases["docs:one_entry_point"] = docs_name_one_entry_point
+        cases["bin:matches_its_sums"] = bin_matches_its_sums
+        cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 
         def attempt(item) -> bool:

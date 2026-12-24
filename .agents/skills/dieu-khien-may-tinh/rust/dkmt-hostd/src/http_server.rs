@@ -1,8 +1,9 @@
 //! Loopback HTTP front of the bridge: Host/Origin/secret guards, negotiated gzip in both
 //! directions, bounded connections and header deadlines.
 
-use crate::basics::{computer_names_match, has_control_chars, is_loopback_host, VERSION};
+use crate::basics::{computer_names_match, has_control_chars, is_loopback_host, EnvCtx, VERSION};
 use crate::bridge::{DesktopCommanderBridge, HEALTH_RECOVERY_WAIT_MS};
+use crate::fileguard::{refusal, Backup, Drain, FileGuard, Ticket, Timing};
 use crate::gzip::{
     accepts_gzip, compress_if_worth, gunzip_limited, parse_content_encoding, ContentCoding,
     GunzipError,
@@ -21,6 +22,7 @@ const MAX_HEADER_BYTES: usize = 64 * 1024;
 const MAX_CONNECTIONS: usize = 64;
 /// Extra connections that are read just far enough to be told "busy"; beyond them, just closed.
 const MAX_BUSY_REPLIES: usize = 16;
+const DRAIN_LIMIT: Duration = Duration::from_secs(30);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
 const BODY_TIMEOUT: Duration = Duration::from_secs(120);
 const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
@@ -81,6 +83,7 @@ fn reason(status: u16) -> &'static str {
         401 => "Unauthorized",
         403 => "Forbidden",
         404 => "Not Found",
+        409 => "Conflict",
         413 => "Payload Too Large",
         415 => "Unsupported Media Type",
         503 => "Service Unavailable",
@@ -293,6 +296,8 @@ fn handle_rpc_message(
     mut msg: Value,
     headers: &HashMap<String, String>,
     bridge: &Arc<DesktopCommanderBridge>,
+    guard: &FileGuard,
+    tickets: &mut Vec<Ticket>,
 ) -> Option<Value> {
     let invalid = |id| Some(rpc_error(id, -32600, "Invalid Request".to_string(), Value::Null));
     let Some(obj) = msg.as_object_mut() else {
@@ -351,12 +356,17 @@ fn handle_rpc_message(
                 }
             }
 
+            let Some(ticket) = guard.gate.enter(&tool) else {
+                let why = "máy đích đang dừng hoặc khởi động lại Desktop Commander; thử lại sau vài giây";
+                return reply(id, refusal("DRAINING", why)["result"].take());
+            };
+            tickets.push(ticket);
             if tool == "list_devices" {
                 let _ = bridge.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS);
                 return reply(id, bridge.build_list_devices_result());
             }
-            match bridge.call_tool(&tool, args) {
-                Ok(mut downstream) => {
+            match guard.call(&tool, args) {
+                Ok((mut downstream, found)) => {
                     if let Some(err) = downstream.get_mut("error") {
                         return Some(json!({ "jsonrpc": "2.0", "id": id, "error": err.take() }));
                     }
@@ -366,7 +376,12 @@ fn handle_rpc_message(
                         .map(Value::take)
                         .unwrap_or_else(|| json!({}));
                     if let Some(map) = result.as_object_mut() {
-                        map.insert("_dkmt".to_string(), bridge.build_meta());
+                        let mut meta = map.remove("_dkmt").filter(Value::is_object).unwrap_or_else(|| json!({}));
+                        if let (Some(m), Value::Object(own)) = (meta.as_object_mut(), bridge.build_meta()) {
+                            m.extend(own);
+                            m.extend(found);
+                        }
+                        map.insert("_dkmt".to_string(), meta);
                     }
                     let mut out = json!({ "jsonrpc": "2.0", "id": id });
                     out["result"] = result;
@@ -455,10 +470,32 @@ fn read_head(reader: &mut BufReader<TcpStream>, idle: Duration) -> Option<Reques
     })
 }
 
+/// Finish what runs, then end this process. Any reason not to reopens the gate before the answer.
+fn shut_down(guard: &FileGuard, bridge: &DesktopCommanderBridge, cfg: &BridgeServerConfig) -> Result<Drain, (u16, Value)> {
+    let no = |status: u16, reason: &str, more: Value| {
+        Err((status, json!({ "ok": false, "error": reason, "running": more })))
+    };
+    if cfg.secret.is_empty() {
+        return no(403, "Shutdown needs a server secret", Value::Null);
+    }
+    let Some(drain) = guard.gate.begin_drain() else {
+        return no(409, "Already draining", Value::Null);
+    };
+    if let Err(tools) = drain.seal(DRAIN_LIMIT) {
+        return no(409, "Commands still running", json!(tools));
+    }
+    match bridge.list_sessions(Duration::from_secs(5)) {
+        Ok(open) if open.is_empty() => Ok(drain),
+        Ok(open) => no(409, "Terminal sessions still open", json!(open)),
+        Err(e) => no(409, "Cannot tell whether terminal sessions are open", json!([e])),
+    }
+}
+
 fn handle_http_connection(
     stream: TcpStream,
     cfg: &BridgeServerConfig,
     bridge: &Arc<DesktopCommanderBridge>,
+    guard: &FileGuard,
     started_at: Instant,
 ) {
     let _ = stream.set_nodelay(true);
@@ -518,8 +555,19 @@ fn handle_http_connection(
                     }
                 };
                 reply.close = wants_close;
-                answer_rpc(raw, &head.headers, bridge, &reply, reader.get_mut())
+                answer_rpc(raw, &head.headers, bridge, guard, &reply, reader.get_mut())
             }
+            ("POST", "/shutdown") => match shut_down(guard, bridge, cfg) {
+                Ok(_sealed) => {
+                    let _ = reply.write(reader.get_mut(), 200, Some(&json!({ "ok": true, "exiting": true })));
+                    bridge.close();
+                    std::process::exit(0);
+                }
+                Err((status, body)) => {
+                    let _ = reply.write(reader.get_mut(), status, Some(&body));
+                    return;
+                }
+            },
             _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
         };
         if sent.is_err() || wants_close {
@@ -532,9 +580,12 @@ fn answer_rpc(
     raw: Vec<u8>,
     headers: &HashMap<String, String>,
     bridge: &Arc<DesktopCommanderBridge>,
+    guard: &FileGuard,
     reply: &Reply,
     stream: &mut TcpStream,
 ) -> io::Result<()> {
+    // Dropped after the answer is written: a drain also waits for that.
+    let mut tickets = Vec::new();
     let parsed = serde_json::from_slice::<Value>(&raw);
     drop(raw);
     match parsed {
@@ -549,14 +600,14 @@ fn answer_rpc(
         Ok(Value::Array(items)) => {
             let answers: Vec<Value> = items
                 .into_iter()
-                .filter_map(|m| handle_rpc_message(m, headers, bridge))
+                .filter_map(|m| handle_rpc_message(m, headers, bridge, guard, &mut tickets))
                 .collect();
             if answers.is_empty() {
                 return reply.write(stream, 202, None);
             }
             reply.write(stream, 200, Some(&Value::Array(answers)))
         }
-        Ok(msg) => match handle_rpc_message(msg, headers, bridge) {
+        Ok(msg) => match handle_rpc_message(msg, headers, bridge, guard, &mut tickets) {
             Some(answer) => reply.write(stream, 200, Some(&answer)),
             None => reply.write(stream, 202, None),
         },
@@ -607,6 +658,7 @@ pub fn run_bridge_http_server(
     let actual_port = listener.local_addr().map(|a| a.port()).unwrap_or(cfg.port);
     let started_at = Instant::now();
 
+    let guard = FileGuard::new(Arc::clone(&bridge), Backup::new(&EnvCtx::current()), Timing::default());
     let bridge_warm = Arc::clone(&bridge);
     thread::spawn(move || {
         if let Err(e) = bridge_warm.ensure_ready() {
@@ -638,13 +690,13 @@ pub fn run_bridge_http_server(
         if others >= MAX_CONNECTIONS + MAX_BUSY_REPLIES {
             continue;
         }
-        let (cfg, bridge) = (Arc::clone(&cfg), Arc::clone(&bridge));
+        let (cfg, bridge, guard) = (Arc::clone(&cfg), Arc::clone(&bridge), Arc::clone(&guard));
         thread::spawn(move || {
             let _slot = slot;
             if others >= MAX_CONNECTIONS {
                 refuse_busy(stream, &bridge.hostname);
             } else {
-                handle_http_connection(stream, &cfg, &bridge, started_at);
+                handle_http_connection(stream, &cfg, &bridge, &guard, started_at);
             }
         });
     }

@@ -894,7 +894,7 @@ def bin_matches_its_sums():
     for name, sha in files.items():
         assert hashlib.sha256((SKILL / "bin" / name).read_bytes()).hexdigest() == sha, name
     if not WINDOWS:
-        p = subprocess.run(["bash", str(HERE / "build-rust.sh"), "--source-sha"], capture_output=True, text=True, check=True)
+        p = subprocess.run([str(HERE / "build-rust.sh"), "--source-sha"], capture_output=True, text=True, check=True)
         assert f"# source {p.stdout.strip()}\n" in sums, "rust/ changed: run build-release.sh"
     flow = (SKILL.parents[2] / ".github/workflows/dkmt-bin.yml").read_text(encoding="utf-8")
     for path in (".agents/skills/dieu-khien-may-tinh/**", ".claude/skills/dieu-khien-may-tinh/**",

@@ -6,9 +6,9 @@
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
   "file_count": 190,
-  "total_bytes": 9699640,
-  "package_hash": "6735f7ceed697e3bf640eb75443558b7dfb0bf432b2052f7e3a2904d1c709e34",
-  "content_hash": "6735f7ceed697e3bf640eb75443558b7dfb0bf432b2052f7e3a2904d1c709e34",
+  "total_bytes": 9701581,
+  "package_hash": "d39e6942430ef0a0c495fde2eafc0217b871905efe44f75276fd72b6aac8f5c8",
+  "content_hash": "d39e6942430ef0a0c495fde2eafc0217b871905efe44f75276fd72b6aac8f5c8",
   "required_missing": [],
   "files": [
     {
@@ -898,8 +898,8 @@
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",
-      "size": 175564,
-      "sha256": "46ac79d30e77d6b3c694c7ef56df6fe357ccbe2278f97e9b876e58342ffb89cb"
+      "size": 177357,
+      "sha256": "8d8ba4c3a9a7c5d3a2b7bb933ab788153ba28b51a2cbaeb6a603255d0798b838"
     },
     {
       "path": "scripts/tl_test_fragments_bundled_2.py",
@@ -943,8 +943,8 @@
     },
     {
       "path": "templates/so_tay_r5.md",
-      "size": 16367,
-      "sha256": "1c9ac3f2b931de5a4a3f6b8076e74544c6aa9e9e0fa8dc2c264d1a78809b49ec"
+      "size": 16515,
+      "sha256": "66eb50db7eb3a315b170449eed4bf756619e0f649bc0aac35e551c061445aac0"
     },
     {
       "path": "tl-setup.cmd",

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """wp1858 — `tl instructions --tier r5`: instruction dùng chung ChatGPT và Claude, kèm sổ tay (#1858).
 
-Mỗi hàm `_a…` là một tiêu chí nghiệm thu của đặc tả (A1–A11, A13), thêm H-01 của lease nằm trong A10. A12 là cả bộ
-selftest; A14 do ca kiểm số tệp phát hành và `test-fragments-check` đo. "Ký tự" = độ dài sau chuẩn hoá NFC.
+Mỗi hàm `_a…` là một tiêu chí nghiệm thu của đặc tả (A1–A11, A13, A15), thêm H-01 của lease nằm trong A10. A12 là
+cả bộ selftest; A14 do ca kiểm số tệp phát hành và `test-fragments-check` đo. "Ký tự" = độ dài sau chuẩn hoá NFC.
 Hàm trả danh sách điều lệch; rỗng là đạt. Ngoại lệ trong một ca là ca ấy ĐỎ, không nuốt các ca sau.
 """
 
@@ -19,7 +19,7 @@ import unicodedata
 TEST_ID = "wp1858_instr_r5"
 
 _SHA_INSTR = "a200032c8f9eb209b3891e28a239971498f9c61a6b2f3370b7c0ce405a27c690"
-_SHA_SO_TAY = "4103c23003b575d973520c38b199eab1539888450b6df2b21a8249891790f042"
+_SHA_SO_TAY = "af0f0e0593677ef3a8252249a4cef509ac1d012d8eef0ba5a109de78c15c522a"
 _O_PB = "{{PHIEN_BAN_SO_TAY}}"
 _BAY = ("NGUOI_DUNG", "MO_TA_VIEC", "SAN_PHAM", "NGUOI_NHAN", "NGAY_CHOT", "TEP_CHUAN", "TEN_TAC_GIA")
 _PROFILE = (("vbqppl", None), ("kx_profile", "NBPROFILEX"))
@@ -85,9 +85,9 @@ def _a1(m):
 
 def _a2(m):
     b = (m.mau / "so_tay_r5.md").read_bytes()
-    goc = b.replace(_O_PB.encode(), "Phiên bản: so-tay-r2 (13/12/2026)".encode("utf-8"))
+    goc = b.replace(_O_PB.encode(), "Phiên bản: so-tay-r2.1 (24/12/2026)".encode("utf-8"))
     lech = [] if b.count(_O_PB.encode()) == 2 else ["số ô phiên bản = %d, đòi 2" % b.count(_O_PB.encode())]
-    return lech + ([] if _sha(goc) == _SHA_SO_TAY else ["mẫu sổ tay lệch byte so-tay-r2"])
+    return lech + ([] if _sha(goc) == _SHA_SO_TAY else ["mẫu sổ tay lệch byte so-tay-r2.1"])
 
 
 def _r1858_size_8000(m):
@@ -300,16 +300,43 @@ def _r1858_so_tay_bien(m):
     for ten, i, s in (("(i) instruction đã điền tên, sổ tay chưa", ins, st0),
                       ("(ii) dòng 5 mất tên ô", ins0, st0.replace(_TEN_O[1], "`x`")),
                       ("(iii) còn ô định vị", ins0, st0.replace("`không áp dụng`", "`%s`" % o_dv)),
-                      ("(iv) tên ô dòng 5 nằm ở dòng khác", ins0, st0 + _TEN_O[0])):
-        if s in (st, "") or m.g.audit_r5(i, s)["ok"]:
+                      ("(iv) bản sao tên ô dòng 5 ở dòng khác", ins0, st0 + _TEN_O[0])):
+        # (i) cố ý dùng st0 với instruction khác; các ca kia mà s vẫn là st0 thì phép sửa không có tác dụng
+        if (i is ins0 and s in (st0, "")) or m.g.audit_r5(i, s)["ok"]:
             lech.append("audit_r5 bỏ lọt %s" % ten)
+    return lech
+
+
+def _r1858_so_tay_hoi_cheo(m):
+    """A15: hàng "Định vị trên kho" và khối manifest_fallback cùng nói hỏi project trước, không thấy mới hỏi chéo."""
+    lech = []
+    for prof, nb in _PROFILE:
+        st = unicodedata.normalize("NFC", _cap(m, prof, nb)[1])
+        dong = st.split("\n")
+        if "không hỏi chéo" in st.lower():
+            lech.append("%s: (i) còn câu cấm hỏi chéo" % prof)
+        hang = [d for d in dong if d.startswith("| Định vị trên kho |")]
+        if len(hang) != 1 or any(c not in hang[0] for c in ("hỏi notebook của project trước", "manifest_fallback")):
+            lech.append("%s: (ii) hàng Định vị trên kho sai (%d hàng)" % (prof, len(hang)))
+        dau = [i for i, d in enumerate(dong) if d.startswith(_KHO)]
+        if len(dau) != 1 or dong.count(_CHATGPT) != 1:
+            lech.append("%s: (iii) mốc mục Kho tra-luat không duy nhất" % prof)
+            continue
+        doan = dong[dau[0]:dong.index(_CHATGPT)]
+        if doan.count("#### manifest_fallback") != 1:
+            lech.append("%s: (iii) mục Kho tra-luat phải có đúng một khối manifest_fallback" % prof)
+            continue
+        khoi = doan[doan.index("#### manifest_fallback") + 1:]
+        het = next((i for i, d in enumerate(khoi) if d.startswith("#### ")), len(khoi))
+        if "cross_notebook_query" not in "\n".join(khoi[:het]):
+            lech.append("%s: (iii) khối manifest_fallback thiếu cross_notebook_query" % prof)
     return lech
 
 
 _CA = (("A1", _a1), ("A2", _a2), ("A3", _r1858_size_8000), ("A3b", _r1858_tran_8000_hang), ("A4", _r1858_cau_neo),
        ("A5", _r1858_so_tay_required_project), ("A6", _r1858_vi_tri_khoi), ("A7", _r1858_phien_ban_khop),
        ("A8", _r1858_con_trong), ("A9", _r1858_cli_chan), ("A10", _r1858_cli_ghi_tep), ("A11", _r1858_dau_ra_cu),
-       ("A13", _r1858_so_tay_bien))
+       ("A13", _r1858_so_tay_bien), ("A15", _r1858_so_tay_hoi_cheo))
 
 
 class _Moi:

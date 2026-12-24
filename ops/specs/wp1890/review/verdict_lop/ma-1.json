@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1890",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "f61d9dfbfdad38fd9792fbb8ae1cddfe5aabf767",
+  "luc": "2026-12-24T15:49:39Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1890-bundle-m1\\ma_1_report.md | HEAD=f61d9dfbfdad38fd9792fbb8ae1cddfe5aabf767 tree=d94e91fa7da096bade9f59bab82e973c04b8c851 base_sha=45e4593340b38c88d25b2e500ea8262738d40778 spec_sha256=ebbdc396d71fb938d3d8a278c2a191eaca6ba118f72360c8df2420e37f4e8c1d",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1890-r2-m1-f01",
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1890-r2-m1-f02",
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1890-r2-m1-f03",
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "finding_ids": [
+        "wp1890-r2-m1-f01",
+        "wp1890-r2-m1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "finding_ids": [
+        "wp1890-r2-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

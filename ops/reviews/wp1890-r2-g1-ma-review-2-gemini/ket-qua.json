@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1890",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "d12f4c867dd530697a781668816d1df458f72dc5",
+  "luc": "2026-12-24T16:31:55Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1890-bundle-m2\\ma_2_report.md | HEAD=d12f4c867dd530697a781668816d1df458f72dc5 tree=54d07bf7ca5654e4b40b1d3d016121eb442293f8 base_sha=45e4593340b38c88d25b2e500ea8262738d40778 spec_sha256=ebbdc396d71fb938d3d8a278c2a191eaca6ba118f72360c8df2420e37f4e8c1d",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1890-r2-m1-f01",
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên H2 (kiem_chung_m2.py & kiem_chi_tiet_m2.py): vet_nap() đã chụp {t: m} theo định danh đối tượng, thêm setUpModule() chụp VET_CHAY trước A1, A2.test_cach_ly kiểm vet_nap() == (VET_CHAY or VET_SAU), A4 #14 bổ sung 14 spec/setdefault/cong_cu/trao. Cả 12 phản chứng rò (sys.modules[spec.name], setdefault('doi_chieu_leaked'), test_doi_chieu, doi_chieu->cong_cu, doi_chieu->spec.name, sys.path 1 lần, tráo sys.modules['yaml'] 1 lần) đều chết bằng ChotDo (0 ERROR) trong A1+A2+A3 (fails=['cach_ly','khong_goi_ngoai'], chot=2), trong chạy trọn bộ gồm A4 (fails=['cach_ly','dot_bien','khong_goi_ngoai'], chot=3), trong discover -s ops/tool_manager (test_doi_chieu: rc=1, chot=20, 0 ERROR) và khi chạy lẻ A2.test_cach_ly (3/3 rc=1). Meta-mutant xóa vet_nap()==VET_CHAY chết ở A4 [14 setdefault] (rc=1); hạ vet_nap() về tập tên chết ở A4 [14 trao] (rc=1). Cả 4 chế độ unittest (11/11 × 3 và 49/49 discover all, 60 đột biến A4), 3 hoán vị thứ tự nạp module (46/46 × 3) và gọi trực tiếp không qua setUpModule đều rc=0."
+    },
+    {
+      "finding_id_truoc": "wp1890-r2-m1-f02",
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên H2 (kiem_chung_m2.py & kiem_chi_tiet_m2.py): A2.test_ban_ke() đã kiểm isinstance(moi_truong, dict) và all(isinstance(k, str)), đòi [k for k in moi_truong if k.upper() == 'AL_VER'] == ['AL_VER'] và type(v) is str and v == pin_al(khoa); A4 nhóm 10b bổ sung 'hai khoa', 'chu thuong', 'khoa so'. Cả 11 đột biến ops/cong_cu.yaml ({AL_VER:'1.7.7', al_ver:'1.7.12'}, {AL_VER:'1.7.7', al_ver:'1.7.7'}, {al_ver:'1.7.7'}, {AL_VER:'1.7.7', 1:'bad'}, {}, float/bool/null value, str/list/null container) đều chết đúng fails=['ban_ke','khong_goi_ngoai'] bằng ChotDo (rc=1, errs=[], chot=2). Đối chứng dương {AL_VER:'1.7.7', FOO:'bar'} xanh rc=0 (0 báo giả). Meta-mutant hoàn nguyên test_ban_ke về H1 chết ở A4 [10b hai khoa] và [10b khoa so] (rc=1)."
+    },
+    {
+      "finding_id_truoc": "wp1890-r2-m1-f03",
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên H2 (kiem_chung_m2.py & kiem_chi_tiet_m2.py): moc_chup() đã bọc riêng phép cộng timedelta bằng except OverflowError -> raise ChotDo và A4 bổ sung '7 tran bien'. Các đột biến gốc checked_at_utc='9999-12-31T00:00:00Z' (riêng gốc và cả gốc+sources) cùng '9999-12-25T00:00:00Z' đều chết sạch bằng ChotDo (rc=1, fails=['khong_goi_ngoai','qua_han','trong_han'], errs=[], chot=3; hết hoàn toàn 2 OverflowError của H1); biên năm '0001-01-01T00:00:00Z' cũng 0 ERROR. Meta-mutant xóa except OverflowError chết ở A4 [7 tran bien] (rc=1). Đồng thời MAU_MENH_DE siết [ \\t]* + A4 '12g trang': cả 4 khoảng trắng ngoài ASCII/dọc (\\u3000, \\u00a0, \\x0b, \\x0c) ở cả unpinned và pinned đều chết bằng ChotDo (0 ERROR), còn space/tab ASCII vẫn hợp lệ theo PEP 508; meta-mutant hoàn nguyên \\s* chết ở A4 [12g trang] (rc=1)."
+    }
+  ]
+}

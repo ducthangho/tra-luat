@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1890",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ebbdc396d71fb938d3d8a278c2a191eaca6ba118f72360c8df2420e37f4e8c1d",
+  "luc": "2026-12-24T15:03:57Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1890-bundle-d2\\dac_ta_2_report.md | spec_sha256=ebbdc396d71fb938d3d8a278c2a191eaca6ba118f72360c8df2420e37f4e8c1d | base_sha=45e4593340b38c88d25b2e500ea8262738d40778",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cu-phap-requirements-fail-open-menh-de-kep-va-trung-goi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1890-r1-d1-f01",
+      "class_slug": "kiem-yaml-al-ver-mau-thuan-kieu-va-ho-fail-open",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1890-r2.md §3.3 (L77-L81), §3.5 (L88-L91), A2 (L99), A4 #11(d..g) (L118) đã chuyển toàn bộ nạp YAML sang doi_chieu._doc_anh + _BoNapChat + _kiem_mien_chuoi, chốt duy nhất type(v) is str and v == lock_al_pin, quét cả *.yml lẫn *.yaml, bắt k.upper() == 'AL_VER', và kiểm fail-closed mọi container YAML (root/jobs/job/steps/env). Tự đo bằng verify_wp1890_d2.py và stress_test_r2.py: 14/14 workflow thật + ops/cong_cu.yaml trên master@45e4593340b3 đạt, và 10/10 đột biến A4 #11(a..g) chết đúng đích bằng ChotDo, rc=1, 0 ERROR."
+    },
+    {
+      "finding_id_truoc": "wp1890-r1-d1-f02",
+      "class_slug": "cu-phap-requirements-fail-open-menh-de-kep-va-trung-goi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1890-r2.md §3.4 (L82-L87) và A4 #12(e..g) (L119) đã đọc requirements.txt qua doi_chieu._doc_anh, khóa ngữ pháp PEP 440 đóng theo từng mệnh đề phẩy (cấm @, ;, # cuối dòng, \\, khoảng trắng đối số, cờ -*/--*, mệnh đề rỗng), cấm trùng _chuan(pkg) giữa các dòng, kiểm ==/=== trên từng mệnh đề và đòi đúng 1 mệnh đề ==<pin> không wildcard khi requirements.txt giữ pin. Tự đo bằng verify_wp1890_d2.py (28/28 ca biên khớp 100%) và stress_test_r2.py (8/8 đột biến A4 #12(a..g) chết đúng đích bằng ChotDo, rc=1, 0 ERROR)."
+    },
+    {
+      "finding_id_truoc": "wp1890-r1-d1-f03",
+      "class_slug": "ngoai-le-chotdo-va-rang-dot-bien-a2-a4-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1890-r2.md §3 mở đầu (L70) giới hạn (yaml.YAMLError, ValueError, OSError) tại hàm đọc/giải mã → ChotDo; §3.2 (L76) tách kiểm 1 object/dòng bằng len(entries)+5 / len(sources)+6 kèm A4 #3(a..c), #5(a..b); §3.6 (L92-L96) chuẩn hóa _chuan kèm A4 #13(c) công cụ ma ci_workflow chưa pin; A2 (L99-L102) lọc sys.stdlib_module_names + khẳng định trực tiếp tên trần; A4 (L106) chỉ chạy A1 A2 A3 trong tiến trình con; cập nhật dự trù ~220-300 dòng (~253-333/450). Tự đo bằng stress_test_r2.py: 44/44 đột biến A4 chết đúng đích bằng ChotDo (0 ERROR, 0 skipped), 4/4 chế độ unittest xanh, bản mẫu tổng 378/450 dòng."
+    }
+  ]
+}

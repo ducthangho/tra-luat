@@ -56,7 +56,7 @@ def _chay_lenh_run_gia(m, ws, rr, lenh, agent=None, ws_chot=None):
     m._doc_so = lambda thu_muc: {}
     m._cho_cay_chet_truoc_bam = lambda *a, **k: True
     m._khoa_danh_tinh = lambda pid: "k"
-    m._job_windows = lambda pid: None
+    m._nhot_job_roi_tiep_tuc = lambda p: None   # #1813: con gia khong co handle Windows de tiep tuc
     m._la_codex = lambda qd: False
     m._cho_snapshot_hoac_chan = lambda: False
     m._cap_id = lambda r: ((r / "sid-1").mkdir(parents=True, exist_ok=True) or ("rid-1", "sid-1"))

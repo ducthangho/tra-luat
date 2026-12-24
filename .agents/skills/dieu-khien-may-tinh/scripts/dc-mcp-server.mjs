@@ -1392,12 +1392,17 @@ function httpRequestOnce(
         for (const [name, idle] of Object.entries(agentVal.freeSockets)) {
           if (name.startsWith(`${targetHost}:${port}:`)) idle.forEach((sock) => sock.destroy());
         }
-        // Do not queue behind commands that are still running.
-        const { maxSockets } = agentVal;
-        agentVal.maxSockets = Infinity;
-        queueMicrotask(() => { agentVal.maxSockets = maxSockets; });
       }
-      const req = transport.request(reqOpts, (res) => {
+      const send = (onAnswer) => {
+        const { maxSockets } = agentVal;
+        if (hello) agentVal.maxSockets = Infinity; // do not queue behind commands that are still running
+        try {
+          return transport.request(reqOpts, onAnswer);
+        } finally {
+          if (hello) agentVal.maxSockets = maxSockets;
+        }
+      };
+      const req = send((res) => {
         gotResponse = true;
         if (connectTimer) {
           clearTimeout(connectTimer);
@@ -1739,18 +1744,15 @@ function heardFrom(device, url) {
   return HEARD.get(key);
 }
 
-/**
- * Ask for the computer's name unless it answered lately. The relay takes connections, and answers,
- * for a computer that is off; while the tool is not sent, it certainly did not run.
- * True when a 401 renewed the token.
- */
+// Ask for the computer's name unless it answered lately: the relay takes connections, and answers, for
+// a computer that is off. While the tool is not sent, it did not run. True when a 401 renewed the token.
 async function sayHello(device, tunnel, limitMs, secrets) {
   const url = `${tunnel.url}/health`;
   if (performance.now() - heardFrom(device, url).at <= HEARD_FOR_MS) return false;
   const ask = () =>
     askHost(device, 'GET', url, buildHeaders(tunnel), null, limitMs, CONNECT_TIMEOUT_MS, null, false, device.alias, true);
   const off = (why) => preExecError(`host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; ${why}`);
-  const notThere = (err) => Promise.reject(err instanceof WrongPcError ? err : off(err.message));
+  const notThere = (err) => Promise.reject(err instanceof WrongPcError || /^Invalid /.test(err.message) ? err : off(err.message));
   let res = await ask().catch(notThere);
   const renewed = relayRefusedToken(res) && (await tryAutoRefreshTunnelToken(tunnel, secrets));
   if (renewed) res = await ask().catch(notThere);

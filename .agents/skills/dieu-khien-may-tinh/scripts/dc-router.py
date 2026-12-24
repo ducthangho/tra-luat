@@ -2100,7 +2100,8 @@ def _say_hello(
             return "http_401", renewed
         why = f"http_{status} without a computer name"
     except Exception as exc:
-        why = str(exc) if isinstance(exc, ProxyUnreachable) else f"connection_error: {type(exc).__name__}"
+        why = "devtunnel_timeout" if isinstance(exc, TimeoutError) else f"connection_error: {type(exc).__name__}"
+        why = str(exc) if isinstance(exc, ProxyUnreachable) else why
     return f"host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; {why}", renewed
 
 

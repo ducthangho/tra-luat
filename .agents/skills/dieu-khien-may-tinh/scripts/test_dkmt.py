@@ -445,22 +445,19 @@ def router_cases(router, tmp):
 REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "BAD_PATH", "DRAINING")
 GUARD_ARGS = {"path": "t", "content": "x", "expected_sha256": "ab" * 32, "want_sha256": True}
 NO_GUARD = "không có khóa"
-
-
 SILENT, CUT = "silent", "cut"
 
 
 def say(status=200, wait=0.0, named=True, body=None, last=False):
-    """One answer of `Far`: with the header that names it or not; after a `last` one the connection is dead."""
+    """One answer of `Far`, naming it in a header or not. After a `last` one the connection is dead."""
     return SimpleNamespace(status=status, wait=wait, named=named, body=body or {}, last=last)
 
 
 class Far:
-    """A computer behind a relay, over HTTP/1.1. `health` and `tool` turn the number of a request of their
-    kind (1, 2...) into an answer. `seen` has (kind, port of the caller) of every request."""
+    """A computer behind a relay. `health` and `tool` turn the number of a request of their kind into an answer."""
 
     def __init__(self, health, tool):
-        self.seen, self.over, outer = [], threading.Event(), self
+        self.seen, self.over, outer = [], threading.Event(), self  # seen: (kind, port of the caller)
         turn = {"health": iter(range(1, 99)), "tool": iter(range(1, 99))}
 
         class Handler(BaseHTTPRequestHandler):
@@ -476,7 +473,7 @@ class Far:
                     return
                 time.sleep(a.wait)
                 self.dead = a.last
-                body = json.dumps({"id": 1, "result": {"content": []}, **a.body}).encode()
+                body = b"{" if a.body == CUT else json.dumps({"id": 1, "result": {"content": []}, **a.body}).encode()
                 self.send_response(a.status)
                 self.send_header("Content-Length", str(len(body)))
                 if a.named:
@@ -501,10 +498,7 @@ class Far:
 
 
 def far_cases(router, tmp, kind):
-    """The relay takes requests for a computer that is off: nothing may be sent before it gave its name.
-
-    `kind`: "cli", "daemon" or "mcp". The answers of an MCP router are read as exit codes.
-    """
+    """Nothing may be sent before the computer gave its name. An MCP router's answers are read as exit codes."""
     ok, args = say(), {"command": "x", "timeout_ms": 120000}
 
     def as_code(answer):
@@ -519,7 +513,7 @@ def far_cases(router, tmp, kind):
                      command=cmd or [] if mcp or cmd else ["call", "start_process", json.dumps(args), "--device", "ME", "--json", *more],
                      stdin=mcp_line("start_process", **args) if mcp else "", may_fall_back=fallback)
         code, text = as_code(r.stdout) if mcp else (rc, r.out)
-        same = ("host_unreachable" in text) == (says == "host_unreachable")
+        same = ("host_unreachable" in text) == (says == "host_unreachable") and (health != SILENT or "devtunnel_timeout" in text)
         assert code == rc and says in text and same, f"{code}, expected {rc} {says}: {text}"
         assert (far.kinds(), r.mints, len(r.third.ran)) == (kinds, mints, int(fallback)), (far.seen, r.mints)
         assert time.monotonic() - t0 < 12 + getattr(tool, "wait", 0), time.monotonic() - t0
@@ -538,16 +532,11 @@ def far_cases(router, tmp, kind):
         else:
             server = subprocess.Popen(router, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
 
-        def ask():
-            server.stdin.write(mcp_line("start_process"))
-            server.stdin.flush()
+        def ask(n=1):
+            print(end=n * mcp_line("start_process"), file=server.stdin, flush=True)
 
-        def call():
-            if kind == "daemon":
-                return run(router + CALL + ["--timeout", str(timeout)]).returncode
-            ask()
-            return far.answer()
-        far.call, far.ask, far.answer = call, ask, lambda: as_code(server.stdout.readline())[0]
+        far.ask, far.answer = ask, lambda: as_code(server.stdout.readline())[0]
+        far.call = lambda: run(router + CALL + ["--timeout", str(timeout)]).returncode if kind == "daemon" else ask() or far.answer()
         try:
             yield far
         finally:
@@ -566,12 +555,18 @@ def far_cases(router, tmp, kind):
 
     def late_answer_does_not_hide_a_loss():
         with session(tool=lambda n: {2: say(wait=3), 3: CUT}.get(n, ok)) as far:
-            far.call()
-            far.ask()
+            assert far.call() == 0 and far.ask() is None
             time.sleep(0.5)
             far.ask()
             assert [far.answer(), far.answer(), far.call()] == [4, 0, 0], far.seen
             assert far.kinds() == "health tool tool tool health tool", far.seen
+
+    def the_limit_of_connections_comes_back():
+        with session(tool=lambda n: say(wait=0.5)) as far:
+            for n in (2, 10):
+                far.ask(n)
+                assert [far.answer() for _ in range(n)] == n * [0], far.seen
+            assert len({port for _, port in far.seen}) == 8, far.seen
 
     no, keep = say(401, named=False), {"DKMT_DISABLE_TOKEN_AUTOREFRESH": "1"}
     off = partial(one_call, says="host_unreachable")
@@ -582,10 +577,11 @@ def far_cases(router, tmp, kind):
         **{f"nameless:{s}": partial(off, 20, "health", say(s, named=False)) for s in (200, 404, 502)},
         "slow_tool": partial(one_call, 0, "health tool", tool=say(wait=7)),
         "not_ready": partial(one_call, 0, "health tool", say(body={"mcpReady": False})),
-        "named_401": partial(one_call, 0, "health tool", say(401)),
+        "named_401": partial(one_call, 0, "health tool", say(401, body=CUT)),
         "named_401_in_body": partial(one_call, 0, "health tool", say(401, named=False, body={"pc": "FAR-PC"}), **keep),
         "401_without_renewal": partial(one_call, 20, "health", no, says="http_401", **keep),
         **({"late_answer": late_answer_does_not_hide_a_loss} if kind == "mcp" else {}),
+        **({"limit": the_limit_of_connections_comes_back} if "node" in router[0] else {}),
     }
     if os.name == "posix":
         cases["401_then_new_token"] = partial(one_call, 0, "health health tool", no, then=ok, mints=1)
@@ -599,6 +595,7 @@ def far_cases(router, tmp, kind):
     if kind != "cli":
         cases["asked_once"] = asked_once
         cases["lost:silent"] = partial(lost_answer, SILENT)
+        cases["lost:broken"] = partial(lost_answer, say(body=CUT))
         cases["lost:nameless"] = partial(lost_answer, say(502, named=False, last=True))
     return {f"far:{n}": f for n, f in cases.items()}
 
@@ -1124,8 +1121,7 @@ def exit_20_says_the_computer_may_be_off():
     for name, only in (("SKILL.md", "chắc chắn chưa thực thi trên máy đích"), ("references/devtunnel.md", "")):
         text = (SKILL / name).read_text(encoding="utf-8")
         part = " ".join(re.search(r"`20`:? `fallback_required`.*?(?=\n\n|\Z)", text, re.S)[0].split())
-        for say_so in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử", only):
-            assert say_so in part, (name, say_so)
+        assert all(s in part for s in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử", only)), (name, part)
 
 
 def loopback_is_described_once_and_matches_the_code():

@@ -729,6 +729,7 @@ impl Outcome<'_> {
         let verified = computer_names_match(&res.pc, &self.device.name);
         let result = res.rpc.get_mut("result").map(Value::take).unwrap_or(Value::Null);
         let is_err = result.get("isError").and_then(|v| v.as_bool()).unwrap_or(false);
+        let unguarded = fallback_reason.is_some() && is_guarded_tool(self.tool);
         if self.as_json {
             let mut out = json!({
                 "ok": !is_err,
@@ -742,19 +743,46 @@ impl Outcome<'_> {
             if let Some(why) = fallback_reason {
                 out["fallback_reason"] = json!(sanitize_text(why, self.secrets));
             }
+            if unguarded {
+                out["warning"] = json!(NO_GUARD);
+            }
             out["result"] = result;
             return ExecOutput::json(EXIT_OK, &out);
         }
         let text = format!("{}\n", extract_content_text(&result));
+        let mut stderr = guard_notes(&result);
+        if unguarded {
+            stderr.push_str(&format!("[dkmt] {}\n", NO_GUARD));
+        }
         if is_err {
             return ExecOutput {
                 exit_code: EXIT_TOOL_ERROR,
                 stdout: text,
-                stderr: "[MCP isError]\n".to_string(),
+                stderr: format!("{}[MCP isError]\n", stderr),
             };
         }
-        ExecOutput::ok_out(text)
+        ExecOutput { stderr, ..ExecOutput::ok_out(text) }
     }
+}
+
+/// Arguments of the host's file guard; Remote Desktop Commander does not know them.
+pub const GUARD_ARGS: [&str; 2] = ["expected_sha256", "want_sha256"];
+pub const NO_GUARD: &str = "Remote Desktop Commander không có khóa: không so băm, không lưu bản cũ";
+
+pub fn is_guarded_tool(tool: &str) -> bool {
+    matches!(tool, "write_file" | "edit_block" | "write_pdf" | "move_file")
+}
+
+/// Hash and warnings of the host's file guard, one line each. Never part of the tool's own text.
+pub fn guard_notes(result: &Value) -> String {
+    let meta = result.get("_dkmt");
+    let sha = meta.and_then(|m| m.get("sha256")).and_then(|s| s.as_str());
+    let warnings = meta.and_then(|m| m.get("warnings")).and_then(|w| w.as_array());
+    let mut out = sha.map(|s| format!("[dkmt] sha256: {}\n", s)).unwrap_or_default();
+    for w in warnings.into_iter().flatten().filter_map(|w| w.as_str()) {
+        out.push_str(&format!("[dkmt] {}\n", w));
+    }
+    out
 }
 
 /// `executed` flag of a JSON-RPC error object.
@@ -1020,6 +1048,9 @@ pub fn execute_call(
     let fb_token = own(|t| &t.fallback_mcp_token)
         .unwrap_or_else(|| cfg.tunnels.global_fallback_token.clone());
 
+    for name in GUARD_ARGS {
+        clean_args.remove(name);
+    }
     let mut reason = fallback_reason;
     if !fb_url.is_empty() {
         if device.device_id.is_empty() {
@@ -1073,18 +1104,19 @@ pub fn execute_call(
     if spec.emit_mcp_fallback {
         clean_args.insert("deviceId".to_string(), json!(device.device_id));
     }
-    ExecOutput::json(
-        EXIT_FALLBACK_REQUIRED,
-        &json!({
-            "fallback_required": true,
-            "transport": "desktop-commander-mcp",
-            "tool": spec.tool,
-            "alias": device.alias,
-            "computer": device.name,
-            "reason": sanitize_text(&reason, &secrets),
-            "clean_arguments": clean_args,
-        }),
-    )
+    let mut out = json!({
+        "fallback_required": true,
+        "transport": "desktop-commander-mcp",
+        "tool": spec.tool,
+        "alias": device.alias,
+        "computer": device.name,
+        "reason": sanitize_text(&reason, &secrets),
+        "clean_arguments": clean_args,
+    });
+    if is_guarded_tool(spec.tool) {
+        out["warning"] = json!(NO_GUARD);
+    }
+    ExecOutput::json(EXIT_FALLBACK_REQUIRED, &out)
 }
 
 /// `Ok` is the final answer; `Err` is the reason why the fallback may be tried.

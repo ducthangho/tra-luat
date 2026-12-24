@@ -9,13 +9,20 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{mpsc, Arc, Condvar, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex, MutexGuard, PoisonError, Weak};
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 pub const PROTOCOL_VERSION: &str = "2025-06-18";
 pub const INIT_TIMEOUT_MS: u64 = 60_000;
 pub const HEALTH_RECOVERY_WAIT_MS: u64 = 1_500;
+/// Let the reader thread hand over what an exited child had already printed.
+const LAST_OUTPUT_GRACE: Duration = Duration::from_millis(500);
+
+/// Lock that survives a panic in another thread: every critical section here leaves valid data.
+pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 #[derive(Debug, Clone)]
 pub enum ExecutedFlag {
@@ -242,6 +249,10 @@ fn enrich_tools(raw_tools: Option<&Value>) -> Vec<Value> {
                     }),
                 );
             }
+            for (key, about) in crate::fileguard::extra_arguments(name) {
+                let kind = if *key == "want_sha256" { "boolean" } else { "string" };
+                props.insert(key.to_string(), json!({ "type": kind, "description": about }));
+            }
             schema.insert("properties".to_string(), Value::Object(props));
             tool_clone.insert("inputSchema".to_string(), Value::Object(schema));
             result.push(Value::Object(tool_clone));
@@ -314,14 +325,28 @@ fn end_with_this_process(child: &Child) {
 
 struct PendingEntry {
     tx: mpsc::Sender<Result<Value, BridgeCallError>>,
-    wrote: bool,
+    gen_id: u64,
     stage: String,
+    /// Set by the file guard, which must learn when a write that timed out can no longer happen.
+    token: Option<u64>,
+}
+
+#[derive(Default)]
+struct Pending {
+    waiting: HashMap<u64, PendingEntry>,
+    /// Request id -> (generation, token) of guarded calls whose caller stopped waiting.
+    late: HashMap<u64, (u64, u64)>,
+}
+
+#[derive(Clone)]
+struct ChildLink {
+    gen_id: u64,
+    stdin: Arc<Mutex<Option<ChildStdin>>>,
 }
 
 struct ChildProcessState {
-    gen_id: u64,
+    link: ChildLink,
     child: Child,
-    stdin: Arc<Mutex<Option<ChildStdin>>>,
     ready: bool,
     protocol_version: String,
     server_info: Value,
@@ -335,18 +360,51 @@ pub struct DesktopCommanderBridge {
     call_timeout_ms: u64,
     secrets: Vec<String>,
     pub hostname: String,
+    /// Set for the child, so both sides resolve a relative path the same way.
+    pub cwd: PathBuf,
     /// `devtunnel` or `direct`, reported in `/health` and `_dkmt`.
     pub transport: &'static str,
     next_id: AtomicU64,
     gen_counter: AtomicU64,
     shutting_down: AtomicBool,
-    pending: Arc<Mutex<HashMap<u64, PendingEntry>>>,
+    pending: Mutex<Pending>,
+    settled: Mutex<Option<mpsc::Sender<u64>>>,
     state: Mutex<Option<ChildProcessState>>,
     init_lock: Mutex<bool>,
     init_cv: Condvar,
     last_error: Mutex<String>,
+    #[cfg(test)]
+    pub panic_on_start: AtomicBool,
+    #[cfg(test)]
+    pub before_store: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
 
+/// The single start slot. Handed back on every exit path, a panic included.
+struct StartTurn<'a>(&'a DesktopCommanderBridge);
+
+impl Drop for StartTurn<'_> {
+    fn drop(&mut self) {
+        *lock(&self.0.init_lock) = false;
+        self.0.init_cv.notify_all();
+    }
+}
+
+/// Reports the end of a generation when its reader thread stops for any reason.
+struct ReaderEnd {
+    bridge: Weak<DesktopCommanderBridge>,
+    gen_id: u64,
+}
+
+impl Drop for ReaderEnd {
+    fn drop(&mut self) {
+        if let Some(br) = self.bridge.upgrade() {
+            br.retire(Some(self.gen_id), "Desktop Commander exited unexpectedly", None);
+        }
+    }
+}
+
+/// Lock order of the whole program: drain gate, file locks, `init_lock`, `state`, `pending`.
+/// Nothing here calls into the file guard; it only sends settled tokens to its channel.
 impl DesktopCommanderBridge {
     pub fn new(
         dc_entry: PathBuf,
@@ -361,15 +419,21 @@ impl DesktopCommanderBridge {
             call_timeout_ms,
             secrets,
             hostname: local_hostname(),
+            cwd: env::current_dir().unwrap_or_else(|_| EnvCtx::current().home_dir()),
             transport,
             next_id: AtomicU64::new(1),
             gen_counter: AtomicU64::new(1),
             shutting_down: AtomicBool::new(false),
-            pending: Arc::new(Mutex::new(HashMap::new())),
+            pending: Mutex::new(Pending::default()),
+            settled: Mutex::new(None),
             state: Mutex::new(None),
             init_lock: Mutex::new(false),
             init_cv: Condvar::new(),
             last_error: Mutex::new(String::new()),
+            #[cfg(test)]
+            panic_on_start: AtomicBool::new(false),
+            #[cfg(test)]
+            before_store: Mutex::new(None),
         }))
     }
 
@@ -377,32 +441,41 @@ impl DesktopCommanderBridge {
         sanitize_text(msg, &self.secrets)
     }
 
+    /// Receives the token of every guarded call once Desktop Commander is done with it.
+    pub fn set_settled_sink(&self, tx: mpsc::Sender<u64>) {
+        *lock(&self.settled) = Some(tx);
+    }
+
     pub fn status_snapshot(&self) -> (bool, String, usize, String) {
         let mut ready = false;
         let mut ver = "unknown".to_string();
         let mut tools_cnt = 1usize;
-        if let Ok(mut guard) = self.state.lock() {
-            if let Some(ref mut st) = *guard {
-                if let Ok(None) = st.child.try_wait() {
-                    ready = st.ready;
-                    ver = st
-                        .server_info
-                        .get("version")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("unknown")
-                        .to_string();
-                    tools_cnt = st.tools.len();
-                } else {
-                    st.ready = false;
+        let mut exited = None;
+        if let Some(ref mut st) = *lock(&self.state) {
+            if let Ok(None) = st.child.try_wait() {
+                ready = st.ready;
+                if let Some(v) = st.server_info.get("version").and_then(|v| v.as_str()) {
+                    ver = v.to_string();
                 }
+                tools_cnt = st.tools.len();
+            } else {
+                st.ready = false;
+                exited = Some(st.link.gen_id);
             }
         }
-        let last_err = self
-            .last_error
-            .lock()
-            .map(|s| s.clone())
-            .unwrap_or_default();
-        (ready, ver, tools_cnt, last_err)
+        if let Some(gen_id) = exited {
+            // A program started by the child can keep its stdout open, so the reader may never end.
+            let deadline = Instant::now() + LAST_OUTPUT_GRACE;
+            while self.current_gen() == Some(gen_id) && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(5));
+            }
+            self.retire(Some(gen_id), "Desktop Commander exited unexpectedly", None);
+        }
+        (ready, ver, tools_cnt, lock(&self.last_error).clone())
+    }
+
+    pub fn current_gen(&self) -> Option<u64> {
+        lock(&self.state).as_ref().map(|st| st.link.gen_id)
     }
 
     pub fn build_meta(&self) -> Value {
@@ -413,15 +486,13 @@ impl DesktopCommanderBridge {
     }
 
     pub fn build_initialize_result(&self) -> Value {
-        if let Ok(guard) = self.state.lock() {
-            if let Some(ref st) = *guard {
-                return json!({
-                    "protocolVersion": st.protocol_version,
-                    "capabilities": st.capabilities,
-                    "serverInfo": st.server_info,
-                    "_dkmt": self.build_meta(),
-                });
-            }
+        if let Some(ref st) = *lock(&self.state) {
+            return json!({
+                "protocolVersion": st.protocol_version,
+                "capabilities": st.capabilities,
+                "serverInfo": st.server_info,
+                "_dkmt": self.build_meta(),
+            });
         }
         json!({
             "protocolVersion": PROTOCOL_VERSION,
@@ -432,10 +503,8 @@ impl DesktopCommanderBridge {
     }
 
     pub fn get_tools(&self) -> Vec<Value> {
-        if let Ok(guard) = self.state.lock() {
-            if let Some(ref st) = *guard {
-                return st.tools.clone();
-            }
+        if let Some(ref st) = *lock(&self.state) {
+            return st.tools.clone();
         }
         vec![list_devices_tool_schema()]
     }
@@ -471,42 +540,77 @@ impl DesktopCommanderBridge {
     }
 
     pub fn ensure_ready(self: &Arc<Self>) -> Result<(), BridgeCallError> {
-        if self.shutting_down.load(Ordering::SeqCst) {
-            return Err(BridgeCallError::not_executed("Bridge is shutting down", "bridge_init"));
-        }
-        if self.status_snapshot().0 {
+        if self.status_snapshot().0 && !self.shutting_down.load(Ordering::SeqCst) {
             return Ok(());
         }
-
-        // Single-flight handshake serialization
-        {
-            let mut in_prog = self.init_lock.lock().unwrap();
-            if *in_prog {
-                while *in_prog {
-                    in_prog = self.init_cv.wait(in_prog).unwrap();
-                }
-                if self.status_snapshot().0 {
-                    return Ok(());
-                }
-            }
-            *in_prog = true;
-        }
-
-        let res = self.start_and_handshake();
-
-        {
-            let mut in_prog = self.init_lock.lock().unwrap();
-            *in_prog = false;
-            self.init_cv.notify_all();
-        }
-        res
+        self.ensure_ready_in_turn()
     }
 
-    fn fail_all_pending(&self, reason: &str) {
+    /// Everything after the unlocked check. A caller that comes late must look again here:
+    /// starting without looking would end the child another caller has just started.
+    fn ensure_ready_in_turn(self: &Arc<Self>) -> Result<(), BridgeCallError> {
+        let _turn = {
+            let mut in_prog = lock(&self.init_lock);
+            while *in_prog {
+                in_prog = self.init_cv.wait(in_prog).unwrap_or_else(PoisonError::into_inner);
+            }
+            if self.shutting_down.load(Ordering::SeqCst) {
+                return Err(BridgeCallError::not_executed("Bridge is shutting down", "bridge_init"));
+            }
+            if self.status_snapshot().0 {
+                return Ok(());
+            }
+            *in_prog = true;
+            StartTurn(self)
+        };
+        self.start_and_handshake()
+    }
+
+    /// End one generation (`None`: whichever runs now) and fail only its own requests.
+    /// Does nothing when another generation runs already. `grace` lets the child exit by itself.
+    fn retire(&self, gen_id: Option<u64>, reason: &str, grace: Option<Duration>) {
         let safe = self.sanitize(reason);
-        if let Ok(mut map) = self.pending.lock() {
-            for (_, entry) in map.drain() {
-                let err = if entry.stage == "bridge_init" || !entry.wrote {
+        let mut st = {
+            let mut guard = lock(&self.state);
+            match guard.take() {
+                Some(st) if gen_id.is_none() || gen_id == Some(st.link.gen_id) => st,
+                other => {
+                    *guard = other;
+                    return;
+                }
+            }
+        };
+        let gen_id = st.link.gen_id;
+        if let Some(grace) = grace {
+            let deadline = Instant::now() + grace;
+            // try_lock: a writer blocked on a full pipe holds this until the child is gone.
+            while Instant::now() < deadline {
+                if let Ok(mut sin) = st.link.stdin.try_lock() {
+                    let _ = sin.take();
+                }
+                if !matches!(st.child.try_wait(), Ok(None)) {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+        }
+        let _ = st.child.kill();
+        // Closed before the requests fail: a request added later then fails on its own write.
+        let _ = lock(&st.link.stdin).take();
+        *lock(&self.last_error) = safe.clone();
+        let mut settled = Vec::new();
+        {
+            let mut p = lock(&self.pending);
+            p.late.retain(|_, (g, token)| {
+                if *g == gen_id {
+                    settled.push(*token);
+                }
+                *g != gen_id
+            });
+            let ids: Vec<u64> = p.waiting.iter().filter(|(_, e)| e.gen_id == gen_id).map(|(id, _)| *id).collect();
+            for entry in ids.iter().filter_map(|id| p.waiting.remove(id)) {
+                settled.extend(entry.token);
+                let err = if entry.stage == "bridge_init" {
                     BridgeCallError::not_executed(&safe, &entry.stage)
                 } else {
                     BridgeCallError::unknown(&safe, &entry.stage)
@@ -514,28 +618,28 @@ impl DesktopCommanderBridge {
                 let _ = entry.tx.send(Err(err));
             }
         }
+        let _ = st.child.wait();
+        // Only now can none of its writes happen any more.
+        settled.into_iter().for_each(|t| self.report_settled(t));
     }
 
-    fn terminate_current_child(&self, reason: &str) {
-        if let Ok(mut guard) = self.state.lock() {
-            if let Some(mut st) = guard.take() {
-                st.ready = false;
-                if let Ok(mut sin) = st.stdin.lock() {
-                    let _ = sin.take();
-                }
-                let _ = st.child.kill();
-                let _ = st.child.wait();
-            }
+    fn report_settled(&self, token: u64) {
+        if let Some(tx) = lock(&self.settled).as_ref() {
+            let _ = tx.send(token);
         }
-        self.fail_all_pending(reason);
     }
 
     fn start_and_handshake(self: &Arc<Self>) -> Result<(), BridgeCallError> {
-        self.terminate_current_child("Restarting Desktop Commander child");
+        self.retire(None, "Restarting Desktop Commander child", None);
+        #[cfg(test)]
+        if self.panic_on_start.swap(false, Ordering::SeqCst) {
+            panic!("injected");
+        }
 
         let mut cmd = Command::new(&self.node_exe);
         cmd.arg(&self.dc_entry)
             .arg("--no-onboarding")
+            .current_dir(&self.cwd)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -566,9 +670,7 @@ impl DesktopCommanderBridge {
 
         let mut child = cmd.spawn().map_err(|e| {
             let safe = self.sanitize(&format!("Desktop Commander spawn error: {}", e));
-            if let Ok(mut le) = self.last_error.lock() {
-                *le = safe.clone();
-            }
+            *lock(&self.last_error) = safe.clone();
             BridgeCallError::not_executed(safe, "bridge_init")
         })?;
 
@@ -586,14 +688,27 @@ impl DesktopCommanderBridge {
         })?;
 
         let gen_id = self.gen_counter.fetch_add(1, Ordering::SeqCst);
-        let stdin_arc = Arc::new(Mutex::new(Some(stdin_pipe)));
+        let link = ChildLink {
+            gen_id,
+            stdin: Arc::new(Mutex::new(Some(stdin_pipe))),
+        };
 
+        #[cfg(test)]
+        if let Some(hook) = lock(&self.before_store).take() {
+            hook();
+        }
         {
-            let mut guard = self.state.lock().unwrap();
+            let mut guard = lock(&self.state);
+            // `close` sets the flag first and then empties `state`, so one of the two sees the child.
+            if self.shutting_down.load(Ordering::SeqCst) {
+                drop(guard);
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(BridgeCallError::not_executed("Bridge is shutting down", "bridge_init"));
+            }
             *guard = Some(ChildProcessState {
-                gen_id,
+                link: link.clone(),
                 child,
-                stdin: Arc::clone(&stdin_arc),
                 ready: false,
                 protocol_version: PROTOCOL_VERSION.to_string(),
                 server_info: json!({ "name": "desktop-commander", "version": "unknown" }),
@@ -603,8 +718,11 @@ impl DesktopCommanderBridge {
         }
 
         // NDJSON reader: splits on '\n' only, never on U+2028/U+2029.
-        let bridge_weak = Arc::downgrade(self);
-        let stdin_for_reader = Arc::clone(&stdin_arc);
+        let end = ReaderEnd {
+            bridge: Arc::downgrade(self),
+            gen_id,
+        };
+        let reader_link = link.clone();
         thread::spawn(move || {
             let mut rdr = stdout_pipe;
             let mut lines = LineScanner::default();
@@ -617,17 +735,14 @@ impl DesktopCommanderBridge {
                     Err(_) => break,
                 }
                 while let Some(line) = lines.next_line() {
-                    let Some(br) = bridge_weak.upgrade() else {
+                    let Some(br) = end.bridge.upgrade() else {
                         return;
                     };
-                    br.handle_child_line(gen_id, &line, &stdin_for_reader);
+                    br.handle_child_line(&line, &reader_link);
                 }
             }
-            if let (Some(line), Some(br)) = (lines.take_rest(), bridge_weak.upgrade()) {
-                br.handle_child_line(gen_id, &line, &stdin_for_reader);
-            }
-            if let Some(br) = bridge_weak.upgrade() {
-                br.on_child_eof(gen_id);
+            if let (Some(line), Some(br)) = (lines.take_rest(), end.bridge.upgrade()) {
+                br.handle_child_line(&line, &reader_link);
             }
         });
 
@@ -652,121 +767,58 @@ impl DesktopCommanderBridge {
             }
         });
 
-        // Handshake: initialize -> notifications/initialized -> tools/list
-        let init_resp = self
-            .send_raw_request(
-                &stdin_arc,
-                "initialize",
-                json!({
-                    "protocolVersion": PROTOCOL_VERSION,
-                    "capabilities": {},
-                    "clientInfo": { "name": "dkmt-devtunnel-vscode", "version": VERSION }
-                }),
-                INIT_TIMEOUT_MS,
-                "bridge_init",
-            )
-            .map_err(|e| {
-                self.on_handshake_failed(gen_id, &e.message);
-                BridgeCallError::not_executed(self.sanitize(&e.message), "bridge_init")
-            })?;
-
-        if let Some(err_v) = init_resp.get("error") {
-            let msg = format!("DC initialize failed: {}", err_v);
-            self.on_handshake_failed(gen_id, &msg);
-            return Err(BridgeCallError::not_executed(self.sanitize(&msg), "bridge_init"));
+        let ready = self.handshake(&link).map_err(|msg| {
+            let safe = self.sanitize(&msg);
+            self.retire(Some(gen_id), &safe, None);
+            BridgeCallError::not_executed(safe, "bridge_init")
+        });
+        if ready.is_ok() {
+            lock(&self.last_error).clear();
         }
+        ready
+    }
 
-        let init_res = init_resp.get("result").cloned().unwrap_or_else(|| json!({}));
-        self.send_notification(&stdin_arc, "notifications/initialized", json!({}));
-
-        let tools_resp = self
-            .send_raw_request(&stdin_arc, "tools/list", json!({}), INIT_TIMEOUT_MS, "bridge_init")
-            .map_err(|e| {
-                self.on_handshake_failed(gen_id, &e.message);
-                BridgeCallError::not_executed(self.sanitize(&e.message), "bridge_init")
-            })?;
-
-        if let Some(err_v) = tools_resp.get("error") {
-            let msg = format!("DC tools/list failed: {}", err_v);
-            self.on_handshake_failed(gen_id, &msg);
-            return Err(BridgeCallError::not_executed(self.sanitize(&msg), "bridge_init"));
-        }
-
-        let enriched = enrich_tools(tools_resp.get("result").and_then(|r| r.get("tools")));
-        {
-            let mut guard = self.state.lock().unwrap();
-            if let Some(ref mut st) = *guard {
-                if st.gen_id == gen_id {
-                    if let Some(pv) = init_res.get("protocolVersion").and_then(|v| v.as_str()) {
-                        st.protocol_version = pv.to_string();
-                    }
-                    if let Some(si) = init_res.get("serverInfo") {
-                        if si.is_object() {
-                            st.server_info = si.clone();
-                        }
-                    }
-                    if let Some(cap) = init_res.get("capabilities") {
-                        if cap.is_object() {
-                            st.capabilities = cap.clone();
-                        }
-                    }
-                    st.tools = enriched;
-                    st.ready = true;
-                }
+    /// initialize -> notifications/initialized -> tools/list
+    fn handshake(&self, link: &ChildLink) -> Result<(), String> {
+        let ask = |method: &str, params: Value| -> Result<Value, String> {
+            let mut resp = self
+                .send_raw_request(link, method, params, INIT_TIMEOUT_MS, "bridge_init", None)
+                .map_err(|e| e.message)?;
+            match resp.get("error") {
+                Some(err) => Err(format!("DC {} failed: {}", method, err)),
+                None => Ok(resp.get_mut("result").map(Value::take).unwrap_or_else(|| json!({}))),
             }
+        };
+        let init = ask(
+            "initialize",
+            json!({
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": { "name": "dkmt-devtunnel-vscode", "version": VERSION }
+            }),
+        )?;
+        self.send_notification(link, "notifications/initialized", json!({}));
+        let tools = enrich_tools(ask("tools/list", json!({}))?.get("tools"));
+
+        let mut guard = lock(&self.state);
+        let Some(st) = guard.as_mut().filter(|st| st.link.gen_id == link.gen_id) else {
+            return Err("Desktop Commander exited while starting".to_string());
+        };
+        if let Some(pv) = init.get("protocolVersion").and_then(|v| v.as_str()) {
+            st.protocol_version = pv.to_string();
         }
-        if let Ok(mut le) = self.last_error.lock() {
-            le.clear();
+        if let Some(si) = init.get("serverInfo").filter(|v| v.is_object()) {
+            st.server_info = si.clone();
         }
+        if let Some(cap) = init.get("capabilities").filter(|v| v.is_object()) {
+            st.capabilities = cap.clone();
+        }
+        st.tools = tools;
+        st.ready = true;
         Ok(())
     }
 
-    fn on_handshake_failed(&self, gen_id: u64, msg: &str) {
-        let safe = self.sanitize(msg);
-        if let Ok(mut le) = self.last_error.lock() {
-            *le = safe.clone();
-        }
-        let mut matches_gen = false;
-        if let Ok(guard) = self.state.lock() {
-            if let Some(ref st) = *guard {
-                matches_gen = st.gen_id == gen_id;
-            }
-        }
-        if matches_gen {
-            self.terminate_current_child(&safe);
-        }
-    }
-
-    fn on_child_eof(&self, gen_id: u64) {
-        let mut should_clean = false;
-        if let Ok(mut guard) = self.state.lock() {
-            if let Some(ref mut st) = *guard {
-                if st.gen_id == gen_id {
-                    st.ready = false;
-                    should_clean = true;
-                }
-            }
-        }
-        if should_clean {
-            let msg = "Desktop Commander exited unexpectedly";
-            if let Ok(mut le) = self.last_error.lock() {
-                *le = msg.to_string();
-            }
-            self.terminate_current_child(msg);
-        }
-    }
-
-    fn handle_child_line(
-        &self,
-        gen_id: u64,
-        raw_line: &[u8],
-        stdin_arc: &Arc<Mutex<Option<ChildStdin>>>,
-    ) {
-        if let Ok(guard) = self.state.lock() {
-            if guard.as_ref().map(|s| s.gen_id) != Some(gen_id) {
-                return;
-            }
-        }
+    fn handle_child_line(&self, raw_line: &[u8], link: &ChildLink) {
         let Ok(msg) = serde_json::from_slice::<Value>(raw_line) else {
             return;
         };
@@ -790,11 +842,9 @@ impl DesktopCommanderBridge {
                     })
                 };
                 if let Ok(serialized) = serde_json::to_string(&reply) {
-                    if let Ok(mut sin_guard) = stdin_arc.lock() {
-                        if let Some(ref mut sin) = *sin_guard {
-                            let _ = sin.write_all(format!("{}\n", serialized).as_bytes());
-                            let _ = sin.flush();
-                        }
+                    if let Some(ref mut sin) = *lock(&link.stdin) {
+                        let _ = sin.write_all(format!("{}\n", serialized).as_bytes());
+                        let _ = sin.flush();
                     }
                 }
             }
@@ -803,38 +853,36 @@ impl DesktopCommanderBridge {
 
         if let Some(resp_id) = id_opt.and_then(|v| v.as_u64()) {
             if obj.contains_key("result") || obj.contains_key("error") {
-                if let Ok(mut map) = self.pending.lock() {
-                    if let Some(entry) = map.remove(&resp_id) {
-                        let _ = entry.tx.send(Ok(msg));
-                    }
+                let mut p = lock(&self.pending);
+                let late = p.late.remove(&resp_id);
+                let entry = p.waiting.remove(&resp_id);
+                drop(p);
+                if let Some(token) = late.map(|l| l.1).or(entry.as_ref().and_then(|e| e.token)) {
+                    self.report_settled(token);
+                }
+                if let Some(entry) = entry {
+                    let _ = entry.tx.send(Ok(msg));
                 }
             }
         }
     }
 
-    fn send_notification(&self, stdin_arc: &Arc<Mutex<Option<ChildStdin>>>, method: &str, params: Value) {
-        let payload = json!({
-            "jsonrpc": "2.0",
-            "method": method,
-            "params": params,
-        });
-        if let Ok(s) = serde_json::to_string(&payload) {
-            if let Ok(mut guard) = stdin_arc.lock() {
-                if let Some(ref mut sin) = *guard {
-                    let _ = sin.write_all(format!("{}\n", s).as_bytes());
-                    let _ = sin.flush();
-                }
-            }
+    fn send_notification(&self, link: &ChildLink, method: &str, params: Value) {
+        let payload = json!({ "jsonrpc": "2.0", "method": method, "params": params });
+        if let Some(ref mut sin) = *lock(&link.stdin) {
+            let _ = sin.write_all(format!("{}\n", payload).as_bytes());
+            let _ = sin.flush();
         }
     }
 
     fn send_raw_request(
         &self,
-        stdin_arc: &Arc<Mutex<Option<ChildStdin>>>,
+        link: &ChildLink,
         method: &str,
         params: Value,
         timeout_ms: u64,
         stage: &str,
+        token: Option<u64>,
     ) -> Result<Value, BridgeCallError> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let payload = json!({
@@ -843,91 +891,83 @@ impl DesktopCommanderBridge {
             "method": method,
             "params": params,
         });
-        let line = format!(
-            "{}\n",
-            serde_json::to_string(&payload).unwrap_or_default()
-        );
+        let line = format!("{}\n", serde_json::to_string(&payload).unwrap_or_default());
 
         let (tx, rx) = mpsc::channel();
-        {
-            let mut map = self.pending.lock().unwrap();
-            map.insert(
-                id,
-                PendingEntry {
-                    tx,
-                    // Set before the write: if the child dies right after reading the line, the
-                    // outcome is unknown. A failed write is reported as not executed below.
-                    wrote: true,
-                    stage: stage.to_string(),
-                },
-            );
-        }
+        // Added before the write: if the child dies right after reading the line, the outcome is
+        // unknown. A failed write is reported as not executed below.
+        lock(&self.pending).waiting.insert(
+            id,
+            PendingEntry {
+                tx,
+                gen_id: link.gen_id,
+                stage: stage.to_string(),
+                token,
+            },
+        );
 
-        let write_res = {
-            let mut sin_guard = stdin_arc.lock().unwrap();
-            if let Some(ref mut sin) = *sin_guard {
-                sin.write_all(line.as_bytes()).and_then(|_| sin.flush())
-            } else {
-                Err(io::Error::new(
-                    io::ErrorKind::BrokenPipe,
-                    "Desktop Commander child is not running",
-                ))
-            }
+        let write_res = match *lock(&link.stdin) {
+            Some(ref mut sin) => sin.write_all(line.as_bytes()).and_then(|_| sin.flush()),
+            None => Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                "Desktop Commander child is not running",
+            )),
         };
-
         if let Err(e) = write_res {
-            if let Ok(mut map) = self.pending.lock() {
-                map.remove(&id);
-            }
-            let st_name = if stage == "bridge_init" {
-                "bridge_init"
-            } else {
-                "bridge_write"
-            };
+            lock(&self.pending).waiting.remove(&id);
+            token.into_iter().for_each(|t| self.report_settled(t));
+            let st_name = if stage == "bridge_init" { stage } else { "bridge_write" };
             return Err(BridgeCallError::not_executed(
                 self.sanitize(&format!("Failed writing to Desktop Commander stdin: {}", e)),
                 st_name,
             ));
         }
 
-        match rx.recv_timeout(Duration::from_millis(timeout_ms)) {
-            Ok(res) => res,
-            Err(_) => {
-                let mut wrote = true;
-                if let Ok(mut map) = self.pending.lock() {
-                    if let Some(entry) = map.remove(&id) {
-                        wrote = entry.wrote;
-                    }
+        if let Ok(res) = rx.recv_timeout(Duration::from_millis(timeout_ms)) {
+            return res;
+        }
+        {
+            let mut p = lock(&self.pending);
+            match p.waiting.remove(&id) {
+                Some(PendingEntry { token: Some(t), .. }) => {
+                    p.late.insert(id, (link.gen_id, t));
                 }
-                let msg = format!("Timeout waiting for {} after {}ms", method, timeout_ms);
-                if stage == "bridge_init" || !wrote {
-                    Err(BridgeCallError::not_executed(msg, stage))
-                } else {
-                    Err(BridgeCallError::unknown(msg, stage))
+                Some(_) => {}
+                // The answer came in while this thread was giving up.
+                None => {
+                    if let Ok(res) = rx.recv_timeout(Duration::from_secs(1)) {
+                        return res;
+                    }
                 }
             }
         }
+        let msg = format!("Timeout waiting for {} after {}ms", method, timeout_ms);
+        if stage == "bridge_init" {
+            Err(BridgeCallError::not_executed(msg, stage))
+        } else {
+            Err(BridgeCallError::unknown(msg, stage))
+        }
     }
 
+    fn ready_link(&self) -> Result<ChildLink, BridgeCallError> {
+        match *lock(&self.state) {
+            Some(ref st) if st.ready => Ok(st.link.clone()),
+            _ => Err(BridgeCallError::not_executed(
+                "Desktop Commander child is not ready",
+                "bridge_init",
+            )),
+        }
+    }
+
+    /// `token`: reported to the settled sink when this call is over, however late that is.
     pub fn call_tool(
         self: &Arc<Self>,
         name: &str,
         mut args: Map<String, Value>,
+        token: Option<u64>,
     ) -> Result<Value, BridgeCallError> {
         self.ensure_ready()?;
-
-        let stdin_arc = {
-            let guard = self.state.lock().unwrap();
-            match *guard {
-                Some(ref st) if st.ready => Arc::clone(&st.stdin),
-                _ => {
-                    return Err(BridgeCallError::not_executed(
-                        "Desktop Commander child is not ready",
-                        "bridge_init",
-                    ))
-                }
-            }
-        };
+        let link = self.ready_link()?;
 
         args.remove("deviceId");
         args.remove("_expectedComputer");
@@ -940,16 +980,254 @@ impl DesktopCommanderBridge {
         }
 
         self.send_raw_request(
-            &stdin_arc,
+            &link,
             "tools/call",
             json!({ "name": name, "arguments": args }),
             effective_ms,
             "downstream_inflight",
+            token,
         )
+    }
+
+    /// Programs still attached to a terminal session, one line each. Without a running child
+    /// there are none, and none is started just to ask.
+    pub fn list_sessions(&self, timeout: Duration) -> Result<Vec<String>, String> {
+        if self.current_gen().is_none() {
+            return Ok(Vec::new());
+        }
+        let link = self.ready_link().map_err(|e| e.message)?;
+        let params = json!({ "name": "list_sessions", "arguments": {} });
+        let ms = timeout.as_millis() as u64;
+        let answer = self
+            .send_raw_request(&link, "tools/call", params, ms, "downstream_inflight", None)
+            .map_err(|e| e.message)?;
+        let result = answer.get("result").filter(|r| r.get("isError") != Some(&Value::Bool(true)));
+        let text = result
+            .and_then(|r| r.pointer("/content/0/text"))
+            .and_then(|t| t.as_str())
+            .ok_or("list_sessions returned an error")?;
+        let pids: Vec<String> =
+            text.lines().map(str::trim).filter(|l| l.starts_with("PID:")).map(String::from).collect();
+        if pids.is_empty() && !text.contains("No active sessions") {
+            return Err("list_sessions returned an unknown format".to_string());
+        }
+        Ok(pids)
+    }
+
+    /// End the child although it runs; only for a caller that holds the sealed gate.
+    pub fn stop_child(&self, reason: &str) {
+        self.retire(None, reason, None);
     }
 
     pub fn close(&self) {
         self.shutting_down.store(true, Ordering::SeqCst);
-        self.terminate_current_child("Bridge shutting down");
+        self.retire(None, "Bridge shutting down", Some(Duration::from_secs(5)));
+    }
+}
+
+/// A stand-in for Desktop Commander, driven by extra arguments and by files next to it.
+#[cfg(test)]
+pub mod fake {
+    use super::*;
+
+    const SCRIPT: &str = r#"
+const fs = require('fs'), rl = require('readline').createInterface({ input: process.stdin });
+const say = (id, text, isError) => console.log(JSON.stringify(
+  { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], ...(isError ? { isError } : {}) } }));
+const work = {
+  write_file: a => { a.mode === 'append' ? fs.appendFileSync(a.path, a.content) : fs.writeFileSync(a.path, a.content); return 'wrote ' + a.path; },
+  write_pdf: a => { fs.writeFileSync(a.outputPath || a.path, a.content); return 'wrote ' + (a.outputPath || a.path); },
+  edit_block: a => { fs.writeFileSync(a.file_path, fs.readFileSync(a.file_path, 'utf8').replace(a.old_string, a.new_string)); return 'edited'; },
+  move_file: a => { fs.renameSync(a.source, a.destination); return 'moved'; },
+  read_file: a => fs.readFileSync(a.path, 'utf8').slice(0, 100),
+  echo: a => a.text,
+};
+rl.on('close', () => process.exit(0));
+rl.on('line', line => {
+  const m = JSON.parse(line), p = m.params || {}, a = p.arguments || {};
+  if (m.method === 'initialize') return console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { serverInfo: { version: 'fake' } } }));
+  if (m.method === 'tools/list') return console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { tools: [{ name: 'write_file' }] } }));
+  if (m.method !== 'tools/call') return;
+  fs.appendFileSync(__filename + '.log', line + '\n');
+  if (p.name === 'exit') return process.exit(1);
+  if (p.name === 'last_words') {
+    const bye = JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: 'bye' }] } });
+    return process.stdout.write('-\n'.repeat(30000) + bye + '\n', () => process.exit(1));
+  }
+  if (p.name === 'exit_keeping_stdout') {
+    require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 15000)'], { stdio: ['ignore', 'inherit', 'ignore'], detached: true }).unref();
+    return setTimeout(() => process.exit(1), 100);
+  }
+  if (p.name === 'list_sessions') {
+    let t = 'No active sessions';
+    try { t = fs.readFileSync(__filename + '.sessions', 'utf8'); } catch {}
+    if (t === 'SLOW') return setTimeout(() => say(m.id, 'No active sessions'), 1500);
+    return say(m.id, t, t === 'ERROR');
+  }
+  if (a.hang) return;
+  setTimeout(() => {
+    try {
+      const text = work[p.name](a);
+      if (a.meddle) fs.writeFileSync(a.meddle, 'outside');
+      say(m.id, text);
+    } catch (e) { say(m.id, String(e), true); }
+  }, a.late_ms || 0);
+});
+"#;
+
+    pub struct Fake {
+        pub bridge: Arc<DesktopCommanderBridge>,
+        pub dir: PathBuf,
+    }
+
+    impl Fake {
+        pub fn new(call_ms: u64) -> Self {
+            static SEQ: AtomicU64 = AtomicU64::new(0);
+            let n = SEQ.fetch_add(1, Ordering::SeqCst);
+            let dir = env::temp_dir().join(format!("dkmt-fake-{}-{}", std::process::id(), n));
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("dc.js"), SCRIPT).unwrap();
+            let bridge = DesktopCommanderBridge::new(dir.join("dc.js"), call_ms, vec![], "devtunnel");
+            Self { bridge: bridge.unwrap(), dir }
+        }
+
+        pub fn sessions(&self, text: &str) {
+            fs::write(self.dir.join("dc.js.sessions"), text).unwrap();
+        }
+
+        pub fn log(&self) -> String {
+            fs::read_to_string(self.dir.join("dc.js.log")).unwrap_or_default()
+        }
+    }
+
+    impl Drop for Fake {
+        fn drop(&mut self) {
+            self.bridge.close();
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    pub fn obj(v: Value) -> Map<String, Value> {
+        v.as_object().cloned().unwrap_or_default()
+    }
+
+    pub fn wait_for(ok: impl Fn() -> bool) -> bool {
+        let end = Instant::now() + Duration::from_secs(8);
+        while !ok() {
+            if Instant::now() > end {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fake::{obj, wait_for, Fake};
+    use super::*;
+
+    fn text(r: Result<Value, BridgeCallError>) -> String {
+        match r {
+            Ok(v) => v.pointer("/result/content/0/text").and_then(|t| t.as_str()).unwrap_or("?").to_string(),
+            Err(e) => format!("{} {}", e.executed.to_json(), e.message),
+        }
+    }
+
+    fn echo(br: &Arc<DesktopCommanderBridge>, ms: u64) -> String {
+        text(br.call_tool("echo", obj(json!({ "text": "hi", "late_ms": ms })), None))
+    }
+
+    /// N1 and N2: neither a late starter nor the end of an old child disturbs the running one.
+    #[test]
+    fn a_running_child_is_left_alone() {
+        let f = Fake::new(5000);
+        let br = &f.bridge;
+        assert_eq!(echo(br, 0), "hi");
+        thread::scope(|s| {
+            let busy = s.spawn(|| echo(br, 400));
+            assert!(wait_for(|| lock(&br.pending).waiting.len() == 1));
+            br.ensure_ready_in_turn().unwrap();
+            br.retire(Some(0), "old generation", None);
+            assert_eq!(busy.join().unwrap(), "hi");
+        });
+        assert_eq!(br.current_gen(), Some(1));
+        // A request that belongs to another generation keeps waiting when this one ends.
+        let (tx, rx) = mpsc::channel();
+        let other = PendingEntry { tx, gen_id: 9, stage: "x".into(), token: None };
+        lock(&br.pending).waiting.insert(u64::MAX, other);
+        br.retire(Some(1), "gone", None);
+        assert!(rx.try_recv().is_err() && br.current_gen().is_none());
+        assert_eq!(echo(br, 0), "hi");
+    }
+
+    #[test]
+    fn closing_during_a_start_leaves_no_child() {
+        let f = Fake::new(5000);
+        let br = Arc::clone(&f.bridge);
+        *lock(&f.bridge.before_store) = Some(Box::new(move || br.close()));
+        assert!(echo(&f.bridge, 0).contains("shutting down"));
+        assert_eq!(f.bridge.current_gen(), None);
+        *lock(&f.bridge.before_store) = None;
+    }
+
+    /// N3
+    #[test]
+    fn one_new_child_for_many_callers() {
+        let f = Fake::new(5000);
+        let br = &f.bridge;
+        for round in 1..=5 {
+            assert_eq!(echo(br, 0), "hi");
+            assert_eq!(br.current_gen(), Some(round));
+            assert!(text(br.call_tool("exit", Map::new(), None)).starts_with("\"unknown\""));
+            thread::scope(|s| {
+                let all: Vec<_> = (0..8).map(|_| s.spawn(|| echo(br, 0))).collect();
+                all.into_iter().for_each(|t| assert_eq!(t.join().unwrap(), "hi"));
+            });
+        }
+    }
+
+    /// N3: a status query that sees the exit first does not throw away the last answer.
+    #[test]
+    fn last_words_of_a_child_arrive() {
+        let f = Fake::new(20_000);
+        for round in 0..10 {
+            thread::scope(|s| {
+                let call = s.spawn(|| text(f.bridge.call_tool("last_words", Map::new(), None)));
+                while !call.is_finished() {
+                    f.bridge.status_snapshot();
+                }
+                assert_eq!(call.join().unwrap(), "bye", "round {round}");
+            });
+            // The next call must not reach a child that has answered and is about to exit.
+            assert!(wait_for(|| !f.bridge.status_snapshot().0));
+        }
+    }
+
+    #[test]
+    fn a_dead_child_with_an_open_stdout_is_noticed() {
+        let f = Fake::new(20_000);
+        thread::scope(|s| {
+            let call = s.spawn(|| text(f.bridge.call_tool("exit_keeping_stdout", Map::new(), None)));
+            assert!(wait_for(|| f.log().contains("exit_keeping")));
+            thread::sleep(Duration::from_millis(400));
+            let t0 = Instant::now();
+            assert!(!f.bridge.status_snapshot().0);
+            assert!(call.join().unwrap().starts_with("\"unknown\""));
+            assert!(t0.elapsed() < Duration::from_secs(5));
+        });
+    }
+
+    #[test]
+    fn a_panic_while_starting_frees_the_next_caller() {
+        let f = Fake::new(5000);
+        f.bridge.panic_on_start.store(true, Ordering::SeqCst);
+        let br = Arc::clone(&f.bridge);
+        assert!(thread::spawn(move || br.ensure_ready()).join().is_err());
+        let (tx, rx) = mpsc::channel();
+        let br = Arc::clone(&f.bridge);
+        thread::spawn(move || tx.send(echo(&br, 0)));
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), "hi");
     }
 }

@@ -2,9 +2,9 @@
 
 Skill `dieu-khien-may-tinh` 4.2 giữ nguyên tập công cụ và tham số của **Remote Desktop Commander MCP**, đồng thời bổ sung kênh **Microsoft devtunnel** làm ưu tiên 1:
 
-- Phía máy chủ (`scripts/dkmt-hostd.exe` bằng Rust, hoặc bản dự phòng Node `scripts/mcp-devtunnel-server.mjs`) chỉ lắng nghe trên `127.0.0.1:<port>` (mặc định `18765`), làm cầu nối **MCP Streamable HTTP ↔ MCP Stdio** tới gói chính thức `@wonderwhy-er/desktop-commander/dist/index.js` đã cài sẵn trên máy, đồng thời tự giám sát tiến trình `devtunnel.exe` và tự động xoay `connectToken` 24h trong bộ nhớ (~8–10 MB RAM). Nhờ đó toàn bộ 25 công cụ, phiên `PID`, phiên tìm kiếm và rào chắn bảo mật (`allowedDirectories`, `blockedCommands`, `defaultShell`) được giữ nguyên 100%.
+- Phía máy chủ (`dkmt host` bằng Rust, hoặc bản dự phòng Node `scripts/mcp-devtunnel-server.mjs`, bản này không có khóa tệp và không lưu bản cũ) chỉ lắng nghe trên `127.0.0.1:<port>` (mặc định `18765`), làm cầu nối **MCP Streamable HTTP ↔ MCP Stdio** tới gói chính thức `@wonderwhy-er/desktop-commander/dist/index.js` đã cài sẵn trên máy, đồng thời tự giám sát tiến trình `devtunnel.exe` và tự động xoay `connectToken` 24h trong bộ nhớ (~8–10 MB RAM). Nhờ đó toàn bộ 25 công cụ, phiên `PID`, phiên tìm kiếm và rào chắn bảo mật (`allowedDirectories`, `blockedCommands`, `defaultShell`) được giữ nguyên 100%.
 - Không bật truy cập anonymous cho tunnel; luôn dùng `connect token` qua header `X-Tunnel-Authorization: tunnel <connect-token>`, `X-Tunnel-Skip-AntiPhishing-Page: true`, và tuỳ chọn `X-DKMT-Secret` để xác thực nội bộ.
-- Nếu `devtunnel` chưa cấu hình, tắt, bị từ chối ở tầng xác thực, hoặc cầu nối trả `executed: false` (cùng các công cụ chỉ đọc khi mất phản hồi), `scripts/dc-router.py` tự động fallback sang `Remote Desktop Commander` (gọi trực tiếp `fallbackMcpUrl` nếu có, hoặc trả mã thoát `20` kèm `fallback_required: true` để agent gọi MCP `remote-desktop-commander_dc` / `remote-desktop-commander`). Nếu lệnh có tác dụng phụ đã gửi đi mà mất phản hồi, bộ định tuyến trả mã thoát `4` (`outcome_unknown`) để tránh chạy lặp mù quáng.
+- Nếu `devtunnel` chưa cấu hình, tắt, bị từ chối ở tầng xác thực, hoặc cầu nối trả `executed: false` (cùng các công cụ chỉ đọc khi mất phản hồi), `dkmt` tự động fallback sang `Remote Desktop Commander` (gọi trực tiếp `fallbackMcpUrl` nếu có, hoặc trả mã thoát `20` kèm `fallback_required: true` để agent gọi MCP `remote-desktop-commander_dc` / `remote-desktop-commander`). Nếu lệnh có tác dụng phụ đã gửi đi mà mất phản hồi, bộ định tuyến trả mã thoát `4` (`outcome_unknown`) để tránh chạy lặp mù quáng.
 
 ## 1. Bật host trên ASUS và Desktop
 
@@ -40,14 +40,15 @@ Tệp trạng thái `dkmt-host-state.json` (trong `~/.dkmt`, hoặc `~/.gemini/c
 Chế độ `direct` chỉ chạy cầu nối trên `127.0.0.1:<port>`. TLS do lớp đứng trước lo, ví dụ `tailscale serve`, Cloudflare Tunnel, Caddy hoặc Nginx:
 
 ```powershell
-.\scripts\dkmt-hostd.exe start --transport-mode direct --alias NAS --port 18765 --public-url https://nas.example.com
-.\scripts\dkmt-hostd.exe export-client-entry --include-secret
+.\scripts\dkmt.cmd host start --transport-mode direct --alias NAS --port 18765 --public-url https://nas.example.com
+.\scripts\dkmt.cmd host export-client-entry --include-secret
 ```
 
 - `--public-url` được lưu vào mục ghép đôi, và tên máy chủ của nó được chấp nhận trong header `Host`. Tên khác thêm bằng `--allowed-host HOST` hoặc `host.allowedHosts` trong `config.json`. Chỉ nhận tên chính xác, không có ký tự đại diện.
 - Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. Thiếu một trong các điều này, bộ định tuyến trả mã `2`. HTTP thuần chỉ được phép với `127.0.0.1`, `localhost` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích.
 - Chế độ `direct` không bao giờ gửi `X-Tunnel-Authorization`.
-- Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...` khi có sẵn `dkmt-hostd.exe`.
+- Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...`.
+- `stop`, và `start` khi phải thay host đang chạy, chờ lệnh đang chạy xong (tối đa 30 giây) rồi mới dừng. Còn lệnh hoặc cửa sổ lệnh đang mở thì host chạy tiếp và lệnh báo lỗi; `dkmt host stop --force` ngắt tất cả.
 
 ## 2. Cấu hình máy khách (`~/.dkmt/dkmt-devtunnels.json` hoặc `~/.gemini/config/dkmt-devtunnels.json`)
 
@@ -106,7 +107,7 @@ Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. 
 
 ### Gọi chính máy này (loopback)
 
-Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio`) và `dc-router.py` nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. `call --json` ghi `transport: "loopback"`, `list_devices --json` ghi `preferred_transport: "loopback"`; `mcp-stdio` trả nguyên kết quả của host nên không có trường này.
+Khi máy đích chính là máy đang gọi, `dkmt` (kể cả `dkmt mcp-stdio`) nối thẳng tới host trên `127.0.0.1` thay vì đi vòng qua relay của Microsoft. `call --json` ghi `transport: "loopback"`, `list_devices --json` ghi `preferred_transport: "loopback"`; `mcp-stdio` trả nguyên kết quả của host nên không có trường này.
 
 - Điều kiện: tên máy khớp hoàn toàn (không áp dụng quy tắc 15 ký tự), tệp trạng thái host do chính máy này ghi, và cổng đó tự xưng đúng tên máy này. Thiếu một điều kiện thì đi kênh đã cấu hình như cũ.
 - Bộ định tuyến hỏi tên cổng bằng `GET /health` không kèm khóa, rồi mới gửi khóa và tham số, vì tệp trạng thái của host đã tắt vẫn còn đó và cổng có thể đã thuộc về chương trình khác. Chỉ chấp nhận câu trả lời HTTP đúng dạng, mang đúng một tên trong header `X-DKMT-Actual-Computer`, và phần header đến đủ trong 0,75 giây tính cả lúc kết nối. Mã HTTP nào cũng được, vì host từ chối yêu cầu thiếu khóa vẫn xưng tên.
@@ -117,70 +118,42 @@ Khi máy đích chính là máy đang gọi, `dkmt-router` (kể cả `mcp-stdio
 
 ### Nén gzip
 
-Hai đầu tự thương lượng qua HTTP header, không cần bật. Host nén phản hồi từ 1 KB khi kết quả nhỏ hơn 90% bản gốc. `dkmt-router` chỉ nén yêu cầu sau khi host đã báo hỗ trợ, nên daemon hưởng lợi nhiều nhất. Giới hạn 16 MiB áp cho cả dữ liệu trên dây lẫn dữ liệu sau giải nén. Tắt bằng `"compression": {"mode": "off"}`. Đo thực tế bằng `benchmark --json`, trường `compression_probe` và `payload`.
+Hai đầu tự thương lượng qua HTTP header, không cần bật. Host nén phản hồi từ 1 KB khi kết quả nhỏ hơn 90% bản gốc. `dkmt` chỉ nén yêu cầu sau khi host đã báo hỗ trợ, nên daemon hưởng lợi nhiều nhất. Giới hạn 16 MiB áp cho cả dữ liệu trên dây lẫn dữ liệu sau giải nén. Tắt bằng `"compression": {"mode": "off"}`. Đo thực tế bằng `benchmark --json`, trường `compression_probe` và `payload`.
 
-## 3. Sử dụng bộ định tuyến (`dkmt-router` Rust trên Windows & Linux/Ubuntu, hoặc `dc-router.py` Python)
-
-Mã nguồn Rust chuẩn đa nền tảng (**Windows SChannel** + **Linux/Ubuntu OpenSSL `libssl.so.3` dynamic `dlopen`** — không cần cài `libssl-dev`, `pkg-config` hay `cmake`) nằm sẵn trong `rust/dkmt-router` và `rust/dkmt-hostd`:
+## 3. Sử dụng bộ định tuyến (`dkmt`)
 
 ```bash
-# Trên Linux / Ubuntu (Antigravity Remote Agent, Codex Cloud, WSL Ubuntu):
-# Claude Code trên web cũng dùng cách này. Gọi được ngay trong container mới:
-./scripts/dkmt list_devices
-./scripts/dkmt call get_config --device Desktop --json
-./scripts/dkmt prepare                  # tùy chọn: chờ biên dịch xong, ví dụ trong Setup Script
-bash ./scripts/build-rust.sh            # biên dịch cả dkmt-hostd; thêm --install-rust nếu chưa có cargo
+./scripts/dkmt list_devices                              # Linux; trên Windows: .\scripts\dkmt.cmd list_devices
+./scripts/dkmt call list_directory --args-file args.json --device Desktop
+./scripts/dkmt call get_config --device Desktop --json --emit-mcp-fallback   # deviceId cho MCP fallback
+./scripts/dkmt benchmark --device ASUS --iterations 5
 ```
 
-`dkmt` chỉ dùng bản Rust khớp với mã nguồn hiện có. Khi chưa có, `list_devices`, `call` và `benchmark` chạy bằng `dc-router.py`, còn một tiến trình nền biên dịch bản Rust (nhật ký ở `~/.dkmt/bin/build.log`). `--help` và `--version` không bao giờ biên dịch; các lệnh còn lại (`doctor`, `ui`, `daemon`, `mcp-stdio`) chờ biên dịch xong. Biên dịch lỗi thì không tự thử lại ở nền cho cùng mã nguồn; chạy `dkmt prepare` để thử lại. Nếu mã nguồn đổi trong lúc biên dịch, `dkmt` báo như vậy và chỉ cần chạy lại lệnh. Trình biên dịch không nhận khóa nào của phiên.
+- Lần đầu, `dkmt` chép bản dựng sẵn của nền này từ `bin/` sang `~/.dkmt/bin/<mã bản dựng>`, kiểm băm theo `bin/SHA256SUMS` rồi chạy. Nó không bao giờ biên dịch.
+- Trên Windows luôn truyền tham số JSON bằng `--args-file`, vì `cmd` sửa dấu `%` và dấu nháy.
+- Bản dựng sẵn có cho Windows x64 và Linux x64. Linux chưa có host dựng sẵn.
+- Muốn chạy bản tự dựng: `scripts/build-rust.sh` hoặc `scripts/build-rust.ps1`, rồi đặt `DKMT_FROM_SOURCE=1`. Không dùng đích musl, vì bộ định tuyến nạp `libssl.so.3` của hệ thống lúc chạy. Bản trong `bin/` do `scripts/build-release.sh` dựng, và CI dựng lại để so từng byte.
 
-Không dùng đích `x86_64-unknown-linux-musl`: bộ định tuyến nạp `libssl.so.3` của hệ thống lúc chạy, việc mà bản liên kết tĩnh musl không làm được.
+### Dự phòng bằng Python
 
-```powershell
-# Trên Windows (biên dịch lại từ mã nguồn khi cần bằng .\scripts\build-rust.ps1):
-.\scripts\dkmt-router.exe list_devices
-.\scripts\dkmt-router.exe call get_config --device ASUS --json
-.\scripts\dkmt-router.exe daemon status
-
-# Quản lý Host Supervisor bằng Rust trên máy đích (dkmt-hostd.exe, hoặc qua devtunnel-host.ps1 tự gọi):
-.\scripts\dkmt-hostd.exe status --port 18765
-
-# Hoặc gọi ngay qua Python stdlib không cần biên dịch trên mọi HĐH:
-python .\scripts\dc-router.py list_devices
-
-# Gọi cùng giao diện Desktop Commander (ưu tiên devtunnel, tự fallback mã 20 khi an toàn)
-python .\scripts\dc-router.py call get_config --device ASUS --json
-
-# Khuyến nghị dùng --args-file để tương thích an toàn trên cả Windows PowerShell 5.1 và PowerShell 7+
-@'
-{"path":"C:\\Users"}
-'@ | Set-Content -Encoding UTF8 .\args.json
-python .\scripts\dc-router.py call list_directory --args-file .\args.json --device Desktop
-Remove-Item .\args.json -Force
-
-# Khi cần lấy deviceId chuẩn trong clean_arguments để gọi MCP fallback
-python .\scripts\dc-router.py call get_config --device Desktop --json --emit-mcp-fallback
-
-# Đo độ trễ thực tế qua devtunnel
-python .\scripts\dc-router.py benchmark --device ASUS --iterations 5
-```
+Khi máy không phải x64 hoặc bản dựng sẵn không chạy được, `dkmt` tự dùng `scripts/dc-router.py` với cùng tham số, kết quả và mã thoát, và báo một dòng ra `stderr`. Lệnh đã giao cho bản Rust thì không chạy lại bằng Python.
 
 ### Chẩn đoán và trang cài đặt
 
 ```powershell
-.\scripts\dkmt-router.exe doctor            # 7 mục, đã che token, UUID và địa chỉ
-.\scripts\dkmt-router.exe doctor --json --device NAS
-.\scripts\dkmt-router.exe ui                # mở trang cài đặt trong trình duyệt
+.\scripts\dkmt.cmd doctor            # 7 mục, đã che token, UUID và địa chỉ
+.\scripts\dkmt.cmd doctor --json --device NAS
+.\scripts\dkmt.cmd ui                # mở trang cài đặt trong trình duyệt
 ```
 
 `ui` chỉ nghe trên `127.0.0.1` với cổng ngẫu nhiên, mở bằng mã dùng một lần trong 60 giây, không dùng cookie và không có API chạy lệnh. Token và secret đã lưu không bao giờ hiện lại. Riêng nút xuất mục ghép đôi của chính máy này có hỏi xác nhận. Tiến trình tự tắt khi đóng tab, sau 5 phút không thao tác (`ui.idleTimeoutSec`) hoặc khi không có phiên nào mở trong 90 giây. Trên Linux không có màn hình, `ui` từ chối chạy, hãy dùng `doctor`.
 
-- **Mã thoát (`dkmt-router` và `dc-router.py`):** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (câu trả lời mang tên máy khác, dù mã HTTP là gì: dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
+- **Mã thoát của `dkmt`:** `0` thành công (kiểm tra thêm `ok` và `pc_verified` ở chế độ `--json`), `1` lỗi công cụ (`[MCP isError]`, chế độ văn bản), `2` lỗi danh tính/cấu hình (dừng; kể cả trường hợp thiếu `deviceId` khi cần fallback), `3` `Wrong PC` (câu trả lời mang tên máy khác, dù mã HTTP là gì: dừng ngay, cấm fallback), `4` `outcome_unknown` (lệnh có tác dụng phụ đã gửi đi — kiểm tra trạng thái trước, cấm chạy lặp, kể cả khi dùng `--force-transport devtunnel`), `10` lỗi vận chuyển/yêu cầu (`--force-transport devtunnel`, `benchmark`, lỗi `400`/`413`/`415` có `executed: false`, hoặc lỗi RPC không có `executed: false` — với lệnh chỉ đọc có thể kiểm tra cấu hình/chuyển kênh, còn với lệnh có tác dụng phụ chưa rõ trạng thái phải **dừng và kiểm tra trạng thái thực tế trên máy đích, cấm chạy lặp**), `20` `fallback_required` (chuyển sang `Remote Desktop Commander MCP`).
 
 Nếu muốn đăng ký thành máy chủ MCP stdio cục bộ để đạt độ trễ thấp nhất (~125–180 ms nhờ HTTP/HTTPS & Proxy Keep-Alive connection pooling và giữ đủ lược đồ 25 công cụ tương đồng Desktop Commander), trỏ cấu hình MCP tới `node <đường dẫn skill>/scripts/dc-mcp-server.mjs`.
 
 > **Lưu ý vận hành production & tự động gia hạn token 24h:**
-> 1. **Tự gia hạn tức thời ở phía gọi (On-Demand Auto-Refresh):** Khi `connectToken` (thời hạn cố định 24 giờ của CLI Microsoft `devtunnel`) sắp/đã hết hạn hoặc bị relay trả HTTP `401`, cả `dc-router.py` lẫn `dc-mcp-server.mjs` tự động trích `tunnelId` từ URL `*.devtunnels.ms`, gọi `devtunnel token <tunnelId> --scopes connect --json` (nếu máy gọi đã đăng nhập cùng tài khoản Microsoft sở hữu tunnel), ghi đè nguyên tử token mới vào `dkmt-devtunnels.json` và thực thi tiếp lệnh trong ~0,8 giây mà không gián đoạn.
+> 1. **Tự gia hạn tức thời ở phía gọi (On-Demand Auto-Refresh):** Khi `connectToken` (thời hạn cố định 24 giờ của CLI Microsoft `devtunnel`) sắp/đã hết hạn hoặc bị relay trả HTTP `401`, cả `dkmt` lẫn `dc-mcp-server.mjs` tự động trích `tunnelId` từ URL `*.devtunnels.ms`, gọi `devtunnel token <tunnelId> --scopes connect --json` (nếu máy gọi đã đăng nhập cùng tài khoản Microsoft sở hữu tunnel), ghi đè nguyên tử token mới vào `dkmt-devtunnels.json` và thực thi tiếp lệnh trong ~0,8 giây mà không gián đoạn.
 > 2. **Watchdog & làm mới định kỳ phía host:** Có thể đăng ký tác vụ nền không cần quyền Admin bằng `.\scripts\devtunnel-host.ps1 -Action ensure-watchdog -Port 18765` (chạy `-Action refresh-token` mỗi 6 giờ để tự hồi phục tiến trình nếu dừng và làm mới token khi còn dưới 12 giờ). `devtunnel-host.ps1` cũng tái sử dụng token còn hạn `> 12 giờ` khi khởi động lại máy và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây.
 > 3. **Dự phòng mượt mà (Seamless Fallback):** Trên môi trường đám mây không cài `devtunnel` CLI và không có gói cấu hình đám mây (hoặc khi đặt `DKMT_DISABLE_TOKEN_AUTOREFRESH=1`), nếu token hết hạn, bộ định tuyến lập tức trả mã thoát `20` (`fallback_required: true`) trong ~1,2–1,7 giây để chuyển mượt sang `Remote Desktop Commander MCP`.
 

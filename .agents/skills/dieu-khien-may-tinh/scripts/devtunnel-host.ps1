@@ -25,7 +25,7 @@ if (-not $CustomStatePathProvided) {
 $ScriptFullPath = $MyInvocation.MyCommand.Path
 $ScriptDir = Split-Path -Parent $ScriptFullPath
 $McpServerPath = Join-Path $ScriptDir 'mcp-devtunnel-server.mjs'
-$HostdExePath = Join-Path $ScriptDir 'dkmt-hostd.exe'
+$HostdPath = Join-Path $ScriptDir 'dkmt.cmd'
 $ConfigDir = Split-Path -Parent $StatePath
 $McpLogOut = Join-Path $ConfigDir 'dkmt-mcp-server.log'
 $McpLogErr = Join-Path $ConfigDir 'dkmt-mcp-server.err.log'
@@ -610,7 +610,7 @@ function Invoke-StatusOutput {
 function Invoke-HostAction {
     param([string]$RunAction)
 
-    if ((Test-Path -LiteralPath $HostdExePath) -and ($env:DKMT_FORCE_PS_HOST -ne '1') -and ($RunAction -in @('start', 'status', 'stop', 'refresh-token', 'export-client-entry'))) {
+    if ((Test-Path -LiteralPath $HostdPath) -and ($env:DKMT_FORCE_PS_HOST -ne '1') -and ($RunAction -in @('start', 'status', 'stop', 'refresh-token', 'export-client-entry'))) {
         # Direct mode has no devtunnel.exe to verify; dkmt-hostd keeps the mode in its state file.
         $storedState = Read-HostState
         $isDirect = $TransportMode -eq 'direct'
@@ -620,7 +620,7 @@ function Invoke-HostAction {
         if (-not $isDirect) {
             Assert-MicrosoftDevTunnelSignature -ExePath (Find-DevTunnelExe)
         }
-        $hArgs = @($RunAction, '--port', "$Port", '--state-path', $StatePath)
+        $hArgs = @('host', $RunAction, '--port', "$Port", '--state-path', $StatePath)
         if ($TransportMode) { $hArgs += @('--transport-mode', $TransportMode) }
         if ($PublicUrl -and $RunAction -eq 'start') { $hArgs += @('--public-url', $PublicUrl) }
         if (-not [string]::IsNullOrWhiteSpace($Alias)) {
@@ -635,16 +635,16 @@ function Invoke-HostAction {
         if ($ForceRefresh -and $RunAction -eq 'refresh-token') {
             $hArgs += '--force-refresh'
         }
-        $hRes = Invoke-NativeCommand -FilePath $HostdExePath -Arguments $hArgs
+        $hRes = Invoke-NativeCommand -FilePath $HostdPath -Arguments $hArgs
         if ($hRes.ExitCode -ne 0) {
-            throw "dkmt-hostd.exe $RunAction failed (exit $($hRes.ExitCode)): $($hRes.Stderr.Trim())"
+            throw "dkmt host $RunAction failed (exit $($hRes.ExitCode)): $($hRes.Stderr.Trim())"
         }
         Write-Output ($hRes.Stdout.Trim())
         return
     }
 
     if ($TransportMode -eq 'direct') {
-        throw 'Direct mode requires scripts\dkmt-hostd.exe. Build it with scripts\build-rust.ps1.'
+        throw 'Direct mode requires scripts\dkmt.cmd.'
     }
 
     switch ($RunAction) {

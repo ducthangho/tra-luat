@@ -20,9 +20,8 @@ Soạn 24-12-2026 15:10 giờ Việt Nam. Mọi dòng dưới đây là ghi nh�
 - 02:02 "Soạn đặc tả".
 - 14:05 "Duyệt băm 5e79e8ea, trần 560" (gồm đúng một cặp A5 trên DESKTOP).
 - 14:11 "Cấp lease r2/g2" (gồm ghép mã, bộ kiểm Linux, đẩy nhánh, gọi Antigravity review).
-- 14:59 "Chưa đóng" (về đóng Chrome, ChatGPT, Antigravity). 15:00 "Đóng gpt, antigravity trên Desktop".
-- 15:04 "Cứ làm đi." Lời này không nêu Chrome, nên vẫn coi Chrome là chưa được tắt cho tới khi chủ kho nói rõ.
-- 15:04 "cho tôi phiên ở trên claude code làm việc này. Tôi sẽ theo dõi trên Claude Code."
+- 15:00 chủ kho cho đóng ChatGPT và Antigravity trên DESKTOP. Chrome chưa được cho tắt: hỏi rõ trước khi làm.
+- 15:04 chủ kho yêu cầu chuyển gói sang một phiên Claude Code riêng.
 
 ## Tiếp quản
 - Phiên mới comment trên Issue #1813 rằng đã nhận gói. Tới lúc đó phiên cũ (`session_015Gtxra8Yo8jUsUzWA15qEK`) vẫn giữ gói; thấy comment thì phiên cũ ngừng ghi và bỏ theo dõi PR #1880.

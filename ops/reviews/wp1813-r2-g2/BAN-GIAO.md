@@ -16,6 +16,18 @@ Soạn 24-12-2026 15:10 giờ Việt Nam. Mọi dòng dưới đây là ghi nh�
 - Bộ đo dựng bằng `F:\tl-win\session_015Gtxra8Yo8jUsUzWA15qEK\dung_do.py` từ bộ r1 và bộ khung r7e (manifest `ad428641…`).
 - Lúc 15:04 commit trống 2,78 GB. Chủ kho đã cho đóng ChatGPT và Antigravity (đã đóng). Chrome chiếm khoảng 1 GB: chủ kho CHƯA cho đóng, em đã hỏi lại, chưa có lời.
 
+## Lời chủ kho đã nói cho gói này (24-12-2026, giờ Việt Nam)
+- 02:02 "Soạn đặc tả".
+- 14:05 "Duyệt băm 5e79e8ea, trần 560" (gồm đúng một cặp A5 trên DESKTOP).
+- 14:11 "Cấp lease r2/g2" (gồm ghép mã, bộ kiểm Linux, đẩy nhánh, gọi Antigravity review).
+- 14:59 "Chưa đóng" (về đóng Chrome, ChatGPT, Antigravity). 15:00 "Đóng gpt, antigravity trên Desktop".
+- 15:04 "Cứ làm đi." Lời này không nêu Chrome, nên vẫn coi Chrome là chưa được tắt cho tới khi chủ kho nói rõ.
+- 15:04 "cho tôi phiên ở trên claude code làm việc này. Tôi sẽ theo dõi trên Claude Code."
+
+## Tiếp quản
+- Phiên mới comment trên Issue #1813 rằng đã nhận gói. Tới lúc đó phiên cũ (`session_015Gtxra8Yo8jUsUzWA15qEK`) vẫn giữ gói; thấy comment thì phiên cũ ngừng ghi và bỏ theo dõi PR #1880.
+- Khoá máy do `cho.py` ghi mang tên phiên cũ. Đó là lượt đo của gói này, phiên mới đọc kết quả, không coi là khoá bỏ rơi.
+
 ## Việc còn lại
 1. Có số đo: lập bảng từng ID (B, T, lý do bỏ qua, kết quả Linux trên T), ghi hồ sơ và Issue #1813. A5 đỏ ca mới thì dừng, trình E2.
 2. CI và đột biến đủ xanh trên đúng T.

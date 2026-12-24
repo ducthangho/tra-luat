@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1872
+packet_id: wp1872
+revision: 2
+generation: 1
+lease_id: wp1872-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: remote_vm
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive (ops/tool_manager/*.py); executor claude-opus-5-6 qua sub / Common Launch; reviewer doc lap agy gemini-4-neon-xhigh qua Common Launch.'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1872-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f3dd70f8bd308466df603ced47b087ba469248cd
+start_from_sha: f3dd70f8bd308466df603ced47b087ba469248cd
+immutable_acceptance_baseline: 30866b0807c382ffc6df4141e51f3938b1680bb0
+reviewed_sha_required: f3dd70f8bd308466df603ced47b087ba469248cd
+spec_ref: refs/heads/ops/wp1872-r2-spec@667f85561fd4d57455f281040fb7d448c657f445
+spec_path: ops/specs/wp1872-r2.md
+spec_hash: 472f9cf95eeef37141f6977dd5e87c72423fcc9c5eeea2029079dffa763fa31e
+spec_sha256_required: 472f9cf95eeef37141f6977dd5e87c72423fcc9c5eeea2029079dffa763fa31e
+spec_blob: c4a57fc0f325b02ac58b56c2c5fd6ba029f5df33
+prompt_path: ops/specs/wp1872-r2.md
+prompt_sha256_required: 472f9cf95eeef37141f6977dd5e87c72423fcc9c5eeea2029079dffa763fa31e
+granted_by: ducthangho
+recorded_by: 'Antigravity Remote coordinator (Mission #1814 running)'
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1872#issuecomment-8022376952
+mission_issue: 1814
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006958134
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006986982
+leased_at_utc: '2026-12-24T05:45:50Z'
+heartbeat_at: '2026-12-24T05:45:50Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-25T05:45:50Z'
+lease_expires_at_utc: '2026-12-25T05:45:50Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on:
+- wp1815
+write_set:
+- ops/tool_manager/danh_muc_khoa.py
+- ops/tool_manager/test_danh_muc_khoa.py
+write_set_hash: ad3f451663f98e7af64d69b46fc61599229d050030c40f640899fd3372706026
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/tool_manager/danh_muc_khoa.py
+- ops/tool_manager/test_danh_muc_khoa.py
+effective_write_set_nguon: khai_bao_vi_policy_vang
+change_policy_sha: null
+e5_exception_url: https://github.com/ducthangho/tra-luat/issues/1872#issuecomment-8022376952
+e5_exception_sha256: 0da747f6a89e940863831947fce236edc935f483c5c47cbfd3cd2f6fc0dd67bc
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: 'E5 change-impact exception on f3dd70f8b at #1872#issuecomment-8022376952; Pha B1 khong sua pin/CI/cai dat.'
+windows: required
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Antigravity approve trên head cuối, 0 P0-P3 mở (ADR-0060 M1)'}
+- {id: M-2, dieu_kien: 'CI PR xanh đủ check, Windows tập trung M3 (K6) Python 3.12+3.13 đạt 100%, K3/K7 đạt hoặc có quyết định chủ kho'}
+- {id: M-3, dieu_kien: 'nghiệm thu A1-A4 của wp1872-r2.md (kể cả đột biến và A3 chặn thực thi), tổng dòng thêm <= 450'}
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1872-r2-g1-lease ngay sau merge/land.

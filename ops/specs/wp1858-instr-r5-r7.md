@@ -20,7 +20,7 @@ Trạng thái: dự thảo r7, bản sau review đặc tả lượt 7 (Antigravi
 - Dòng khai trần đo lại 2026-12-24T04:36:29Z trên `origin/master` `d6177c913f37a143812fdd10368befe4bae08caa`, cùng ba phép như r6: với `d2e3052d…` (ADR-0055) và `8ab10079…` (ADR-0053), phép 1 rc 0, phép 2 rc 128, phép 3 rc 0 cho cả hai.
 
 ## Văn bản đóng băng thay cho sổ tay r6
-- Thay `so-tay-r2.md` (sha256 `4103c230…`) bằng `ops/specs/wp1858/so-tay-r2.1.md`, sha256 `af0f0e0593677ef3a8252249a4cef509ac1d012d8eef0ba5a109de78c15c522a`. 103 dòng. 12.706 ký tự NFC. Khác so-tay-r2 đúng ba dòng (xem `so-tay-r2-r2.1.diff`):
+- Thay `so-tay-r2.md` (sha256 `4103c230…`) bằng `ops/specs/wp1858/so-tay-r2.1.md`, sha256 `af0f0e0593677ef3a8252249a4cef509ac1d012d8eef0ba5a109de78c15c522a`, 103 dòng, 12.706 ký tự NFC. Khác so-tay-r2 đúng ba dòng (xem `so-tay-r2-r2.1.diff`):
   - dòng 1 và chuỗi trích ở dòng 5: `Phiên bản: so-tay-r2 (13/12/2026)` ⇒ `Phiên bản: so-tay-r2.1 (24/12/2026)`;
   - dòng 92, ô "Công cụ hiện dùng" của hàng "Định vị trên kho": `NotebookLM qua tra-luat (hỏi đúng notebook của project; không hỏi chéo dự phòng nhiều notebook)` ⇒ `NotebookLM qua tra-luat (hỏi notebook của project trước; không thấy, hoặc cần đối chiếu xuyên corpus, mới hỏi chéo theo thứ tự ở khối `manifest_fallback` của mục Kho tra-luat, ghi rõ kết quả lấy từ notebook nào)` (khớp điều kiện "MISS hoặc cần đối chiếu xuyên corpus" của cả hai nhánh `_manifest_fallback`).
 - `templates/instruction_r5.md` không đổi (r5.2, `a200032c…`).

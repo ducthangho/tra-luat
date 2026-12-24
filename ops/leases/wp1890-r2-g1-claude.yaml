@@ -55,14 +55,17 @@ packet_attempt: 1
 depends_on:
 - wp1815
 - wp1872
-write_set: &id001
+write_set:
 - ops/tool_manager/khoa_cong_cu.json
 - ops/tool_manager/theo_doi_nguon.json
 - ops/tool_manager/test_khoa_thuc_te.py
 write_set_hash: 67b9c743838eb5f3a750f3e8d90ba666b9fcb2e9d018947f7de0d51a2156007c
 write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
   duong dan da chuan hoa NFC, casefold, sap xep
-effective_write_set: *id001
+effective_write_set:
+- ops/tool_manager/khoa_cong_cu.json
+- ops/tool_manager/theo_doi_nguon.json
+- ops/tool_manager/test_khoa_thuc_te.py
 effective_write_set_nguon: khai_bao_vi_policy_vang
 change_policy_sha: null
 e5_exception_url: https://github.com/ducthangho/tra-luat/issues/1890#issuecomment-8037436107

@@ -441,13 +441,13 @@ fn another_request(reader: &BufReader<TcpStream>, leaving: &AtomicBool) -> bool 
     let until = Instant::now() + KEEP_ALIVE_IDLE;
     let _ = reader.get_ref().set_read_timeout(Some(Duration::from_millis(250)));
     while reader.buffer().is_empty() {
+        if leaving.load(Ordering::SeqCst) || Instant::now() >= until {
+            return false;
+        }
         match reader.get_ref().peek(&mut [0]) {
             Ok(n) => return n > 0,
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {}
             Err(_) => return false,
-        }
-        if leaving.load(Ordering::SeqCst) || Instant::now() >= until {
-            return false;
         }
     }
     true
@@ -575,10 +575,13 @@ fn handle_http_connection(
                 reply.close = wants_close;
                 answer_rpc(raw, &head.headers, bridge, guard, &reply, reader.get_mut())
             }
+            // Before the gate closes: closing with unread input would lose the answer.
+            ("POST", "/shutdown") if read_request_body(&mut reader, &head.headers, cfg.max_body_bytes).is_err() => {
+                reply.refuse_plain(reader.get_mut(), 400, "Bad request body");
+                return drain_briefly(&mut reader);
+            }
             ("POST", "/shutdown") => match shut_down(guard, bridge, cfg) {
                 Ok(_sealed) => {
-                    // Closing with unread input would lose the answer.
-                    let _ = read_request_body(&mut reader, &head.headers, cfg.max_body_bytes);
                     let _ = reply.write(reader.get_mut(), 200, Some(&json!({ "ok": true, "exiting": true })));
                     drop(reader);
                     bridge.close();

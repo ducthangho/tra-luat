@@ -744,7 +744,7 @@ def hostd_cases(hostd: str, tmp: Path):
             with socket.create_connection(("127.0.0.1", r.old["port"]), 30):  # delays the end of the host
                 time.sleep(1)
                 read_late.append((ask("/shutdown", bytes(200000)), b'"exiting":true'))
-                time.sleep(1)
+                time.sleep(0.5)
                 read_late.append((rpc("tools/call", name="echo", arguments={}), b"DKMT_REFUSED DRAINING"))
                 time.sleep(3)
             for s, want in read_late:

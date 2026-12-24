@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {"key": "actionlint", "owner_source": "ops/cong_cu.yaml", "pin": "1.7.7", "approved_version": "1.7.7", "verified": true, "evidence_ref": "ci-master-51536013681", "transitive_of": null, "rationale": "Bất biến Mission #1814: giữ cứng 1.7.7 dù upstream đã có 1.7.12"},
+    {"key": "bash", "owner_source": "ops/cong_cu.yaml", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "Shell hệ thống theo máy/runner; ops/cong_cu.yaml để ban_ghim: null"},
+    {"key": "cffi", "owner_source": "requirements.txt", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": "pypdf", "rationale": "Phụ thuộc bắc cầu của pypdf (r337): thiếu _cffi_backend thì import pypdf chết vì pyo3 panic"},
+    {"key": "git", "owner_source": "ops/cong_cu.yaml", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "Công cụ hệ thống theo máy/runner; ops/cong_cu.yaml để ban_ghim: null"},
+    {"key": "jsonschema", "owner_source": "ops/cong_cu.yaml", "pin": "4.26.0", "approved_version": "4.26.0", "verified": true, "evidence_ref": "ci-master-51536013681", "transitive_of": null, "rationale": null},
+    {"key": "pypdf", "owner_source": "requirements.txt", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "requirements.txt khai pypdf>=4.0, chưa ghim cứng"},
+    {"key": "python", "owner_source": "ops/cong_cu.yaml", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "Thông dịch viên Python 3.11/3.12/3.13 theo nền tảng CI; ops/cong_cu.yaml để ban_ghim: null"},
+    {"key": "PyYAML", "owner_source": "ci_workflow", "pin": "6.0.3", "approved_version": "6.0.3", "verified": true, "evidence_ref": "ci-master-51536013681", "transitive_of": null, "rationale": "11 workflow CI giữ quyền ghim PyYAML==6.0.3 (ops/cong_cu.yaml để ban_ghim: null, requirements.txt để PyYAML>=6.0); bản 6.0.5 chờ Pha B2b kiểm thử nâng cấp"},
+    {"key": "rg", "owner_source": "ops/cong_cu.yaml", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "ripgrep theo gói hệ điều hành; ops/cong_cu.yaml để ban_ghim: null"},
+    {"key": "ruff", "owner_source": "ci_workflow", "pin": "0.15.15", "approved_version": "0.15.15", "verified": true, "evidence_ref": "ci-master-51536013681", "transitive_of": null, "rationale": "ci.yml và ci-dot-bien-du.yml giữ quyền ghim ruff==0.15.15 (ngoài ops/cong_cu.yaml); bản 0.17.8 chờ Pha B2b kiểm thử lint toàn kho"},
+    {"key": "shellcheck", "owner_source": "ops/cong_cu.yaml", "pin": null, "approved_version": null, "verified": false, "evidence_ref": null, "transitive_of": null, "rationale": "Công cụ bổ trợ canary của actionlint theo gói hệ điều hành; ops/cong_cu.yaml để ban_ghim: null"}
+  ]
+}

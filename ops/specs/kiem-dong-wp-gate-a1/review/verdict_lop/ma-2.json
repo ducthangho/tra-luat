@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-a1",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "5eadd3ce4b37974f235009a1b8b1246609b060c5",
+  "luc": "2026-12-24T18:48:58Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-a1-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "duong-dan-khong-tuong-thich-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ro-token-env-tien-trinh-con-test",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "duong-dan-khong-tuong-thich-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2 mã, hàng F01, đo trên Windows thật"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ro-token-env-tien-trinh-con-test",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2 mã, hàng F02, đo trên Windows thật"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2 mã, hàng F03, đo trên Windows thật"
+    }
+  ]
+}

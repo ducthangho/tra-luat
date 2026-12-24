@@ -187,7 +187,7 @@ class A2(Goc):
         with mock.patch("os.fdopen", lambda fd, *_a: doc_hong(fd)): self.assertEqual(self.chay(), LOI)
         with mock.patch("os.fdopen", side_effect=OSError) as mo_fd, mock.patch("os.close", wraps=os.close) as dong:
             self.assertEqual(self.chay(), LOI)
-        self.assertEqual(dong.call_args_list, [mock.call(mo_fd.call_args.args[0])])  # đóng đúng fd, đúng một lần
+        fd = mo_fd.call_args.args[0]; dong.call_count or os.close(fd); self.assertEqual(dong.call_args_list, [mock.call(fd)])
     def test_open_rieng(self):
         luong, u8 = io.StringIO("x"), {"encoding": "utf-8"}
         with bo_chan(): mo = nap()._open_rieng("k", luong)

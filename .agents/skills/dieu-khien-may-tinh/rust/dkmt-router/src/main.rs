@@ -85,6 +85,14 @@ struct Opts {
     positional: Vec<String>,
 }
 
+fn show_and_exit(usage: bool) -> ! {
+    println!("dkmt-router {}", version_with_build());
+    if usage {
+        println!("{}", USAGE);
+    }
+    process::exit(EXIT_OK);
+}
+
 fn parse_opts(args: &[String]) -> Opts {
     let mut o = Opts {
         files: ConfigFiles::default(),
@@ -144,6 +152,8 @@ fn parse_opts(args: &[String]) -> Opts {
             "--no-open" => o.no_open = true,
             "--print-url-json" => o.print_url_json = true,
             "--idle-timeout" => o.idle_timeout = Some(number::<u64>(name, value()).max(1)),
+            "--help" | "-h" => show_and_exit(true),
+            "--version" | "-V" => show_and_exit(false),
             n if n.starts_with("--") => die(format!("Unknown option {}", n)),
             _ => o.positional.push(arg.clone()),
         }
@@ -170,15 +180,10 @@ fn load_tool_args(inline: Option<&str>, file: Option<&str>) -> Result<Value, Str
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.is_empty() || matches!(args[0].as_str(), "--help" | "-h" | "help") {
-        println!("dkmt-router {}\n{}", version_with_build(), USAGE);
-        return;
-    }
-    if matches!(args[0].as_str(), "--version" | "-V") {
-        println!("dkmt-router {}", version_with_build());
-        return;
-    }
     let mut o = parse_opts(&args);
+    if args.is_empty() || o.positional.first().is_some_and(|c| c == "help") {
+        show_and_exit(true);
+    }
     if o.positional.is_empty() {
         die("Missing subcommand");
     }

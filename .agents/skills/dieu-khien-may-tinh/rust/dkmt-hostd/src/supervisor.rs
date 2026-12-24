@@ -3,12 +3,12 @@
 
 use crate::appconfig::{normalize_allowed_host, parse_transport_mode, AppConfig, ProxyMode};
 use crate::basics::{
-    jwt_exp, local_hostname, mask_host, now_epoch_f64, parse_basic_url, validate_endpoint_url,
-    EnvCtx,
+    computer_names_match, jwt_exp, local_hostname, mask_host, now_epoch_f64, parse_basic_url,
+    validate_endpoint_url, EnvCtx,
 };
 use crate::bridge::{find_desktop_commander_entry, DesktopCommanderBridge};
 use crate::http_server::{run_bridge_http_server, BridgeServerConfig};
-use crate::netroute::{choose_route, connect_tcp, ConnectTimings, Route};
+use crate::netroute::{choose_route, connect_tcp, port_owner, ConnectTimings, Route};
 use crate::osutil::{atomic_write_private, find_executable, run_with_timeout, FileLock};
 use crate::sha256::generate_random_secret_hex;
 use serde::{Deserialize, Serialize};
@@ -407,6 +407,8 @@ fn mask_tunnel_host(url: &str) -> String {
 }
 
 pub fn probe_local_health(port: u16, secret: &str) -> Option<Value> {
+    port_owner(port, Duration::from_millis(2500))
+        .filter(|pc| computer_names_match(pc, &local_hostname()))?;
     let addr = format!("127.0.0.1:{}", port).parse().ok()?;
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(1200)).ok()?;
     let _ = stream.set_read_timeout(Some(Duration::from_millis(2500)));
@@ -1200,6 +1202,34 @@ pub fn run_supervise_daemon(opts: &HostOptions, state_path: &Path) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn health_probe_sends_the_secret_only_to_a_bridge() {
+        let probe = |reply: String| {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let got = Arc::new(Mutex::new(String::new()));
+            let log = Arc::clone(&got);
+            thread::spawn(move || {
+                for mut conn in listener.incoming().flatten() {
+                    let mut buf = [0u8; 2048];
+                    let n = conn.read(&mut buf).unwrap_or(0);
+                    log.lock().unwrap().push_str(&String::from_utf8_lossy(&buf[..n]));
+                    let _ = conn.write_all(reply.as_bytes());
+                }
+            });
+            let health = probe_local_health(port, "the-secret");
+            let sent = got.lock().unwrap().contains("the-secret");
+            (health.is_some(), sent)
+        };
+        let answer = |name: &str| {
+            let head = "HTTP/1.1 200 OK\r\nX-DKMT-Actual-Computer: ";
+            format!("{}{}\r\nContent-Length: 11\r\n\r\n{{\"ok\":true}}", head, name)
+        };
+        assert_eq!(probe(answer(&local_hostname())), (true, true));
+        assert_eq!(probe(answer("SOMEONE-ELSE")), (false, false));
+        assert_eq!(probe("HTTP/1.1 200 OK\r\n\r\n{\"ok\":true}".to_string()), (false, false));
+    }
 
     #[test]
     fn cloud_push_runs_only_when_enabled() {

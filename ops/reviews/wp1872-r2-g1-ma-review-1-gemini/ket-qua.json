@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1872",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "d5719f652790a0c829d189825bc68b55e219632d",
+  "luc": "2026-12-24T06:20:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1872-bundle-m1\\ma_1_report.md | HEAD=d5719f652790a0c829d189825bc68b55e219632d | tree=75d45ea66adab95bfd26daa66ee6c9f95218f36d | base_sha=f3dd70f8bd308466df603ced47b087ba469248cd | spec_sha256=472f9cf95eeef37141f6977dd5e87c72423fcc9c5eeea2029079dffa763fa31e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1872-r2-m1-f01",
+      "class_slug": "import-sibling-phu-thuoc-sys-path",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1872-r2-m1-f02",
+      "class_slug": "do-phu-ca-bien-va-dot-bien-a1-a4",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "import-sibling-phu-thuoc-sys-path",
+      "finding_ids": [
+        "wp1872-r2-m1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "do-phu-ca-bien-va-dot-bien-a1-a4",
+      "finding_ids": [
+        "wp1872-r2-m1-f02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

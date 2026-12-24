@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1872",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "caf0e060a67857e9b4d4fdbaa8d12c2d04bc2fdc",
+  "luc": "2026-12-24T06:46:55Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1872-bundle-m2\\ma_2_report.md | HEAD=caf0e060a67857e9b4d4fdbaa8d12c2d04bc2fdc | tree=ca0ea226e7999df8d1d0b2c5337a096538a0f74f | base_sha=f3dd70f8bd308466df603ced47b087ba469248cd | spec_sha256=472f9cf95eeef37141f6977dd5e87c72423fcc9c5eeea2029079dffa763fa31e",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "import-sibling-phu-thuoc-sys-path",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "do-phu-ca-bien-va-dot-bien-a1-a4",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1872-r2-m1-f01",
+      "class_slug": "import-sibling-phu-thuoc-sys-path",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "test_danh_muc_khoa.py nap test_doi_chieu.py qua spec_from_file_location (nap('_tl_test_doi_chieu', ...)), 0 import tran test_doi_chieu, sys.modules sach (has_bare_test_doi_chieu=false, has_tl_test_doi_chieu=false); du 4 kieu goi unittest tu goc kho wp1872-review (filepath A1-A3: 17/17 OK; dotted A1: 7/7 OK va A1-A3: 17/17 OK; discover -k test_tung_trang_thai: 2/2 OK; discover -p test_danh_muc_khoa.py -v: 18/18 OK, 0 skipped, 51/51 A4 ChotDo) va chay ngoai kho/duong dan Unicode Windows deu rc=0."
+    },
+    {
+      "finding_id_truoc": "wp1872-r2-m1-f02",
+      "class_slug": "do-phu-ca-bien-va-dot-bien-a1-a4",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiem chung truc tiep tren ban sao tam ngoai kho: 5 dot bien ma-1 (M5, M6, M7, M22, M18 ca bien the gan lan setdefault) va 4 dot bien bo sung (M23-M25, cong_cu_leaked) deu bi A1-A3 giet bang ChotDo (rc=1, 0 ERROR, 0 skipped, 0 tin dung gia); A4 giet tron 51/51 dot bien duy nhat; 17/17 ca don le va thu tu dao nguoc deu rc=0; hoi quy test_doi_chieu.py dat 19/19 OK; tong kich thuoc 442/450 dong (<= ADR-0053) va danh_muc_khoa.py bat bien byte so voi H_B1."
+    }
+  ]
+}

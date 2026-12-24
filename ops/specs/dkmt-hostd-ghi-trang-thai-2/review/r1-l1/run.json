@@ -1,0 +1,95 @@
+{
+  "version": "1.6.2",
+  "run_id": "7073cc727348411989304d960a258208",
+  "short_id": "7073cc72",
+  "ten": "rv1874-1b-PA",
+  "lenh": {
+    "chuong_trinh": "python.exe",
+    "so_doi_so": 7,
+    "van_tay": "5d05ab76b3a496b8"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-24T06:22:59.589182+00:00",
+  "ket_thuc_utc": "2026-12-24T06:46:04.314014+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 17172,
+  "khoa_danh_tinh": "win:134425671370350408",
+  "workspace": "C:\\tl-win\\session_015GtxraFkPSaDHtQF83oYdM\\rv1867-1\\cay-kho",
+  "head": "5a97aa6642a4a335711571ab3410029517c5798b",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "5c17319099375082ebd3d3ddc26c2146c1b589aca64a4ae7284eb050f9a4d719",
+  "deadline_utc": "2026-12-24T07:22:59+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=15B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "google_antigravity",
+  "execution_surface": "antigravity",
+  "transport": "machine/local",
+  "transport_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+  "thuc_thi_duong_dan": "C:\\Program Files\\Python312\\python.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "agy",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "launcher_trung_gian": ".claude/dev/agy_route.py",
+  "agy_route_sha256": "457db6ea6bf55f77a0ec6f4782e5f66415eb522c39b1a87dec7ed1c7b18a8fdb",
+  "agy_provider": "google",
+  "agy_kenh": "sub",
+  "agy_model_khai_bao": "gemini-4-neon-xhigh",
+  "agy_ho_model_khai_bao": "gemini",
+  "agy_model_nguon": "khai_bao_cli",
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "36956b3be14cd3ab91f2e52cc7ed11750634dfbbf08c6afd8ed3e01b5fc75c50",
+  "snapshot_sau_sha256": "36956b3be14cd3ab91f2e52cc7ed11750634dfbbf08c6afd8ed3e01b5fc75c50",
+  "snapshot_so_muc": {
+    "truoc": 22029,
+    "sau": 22029
+  },
+  "tep_doi_tong": 0,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [],
+  "snapshot_ket_qua": "sach",
+  "snapshot_ly_do": null,
+  "checkpoint_sha256": "553b8b1fc11f903a4a5b08808c5b4b16304f4268b13428aec9895af890d8ed25",
+  "prompt_ban_chup": "C:\\tl-win\\session_015GtxraFkPSaDHtQF83oYdM\\rv1874-1b\\runs-PA\\7073cc72\\prompt.snapshot",
+  "prompt_kin_hoan_toan": false,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.0,
+  "thoi_luong_giay": 1384.725,
+  "log_bam_luc_utc": "2026-12-24T06:46:04.322578+00:00",
+  "stdout_byte": 42211,
+  "stdout_sha256": "939ee0e4c73b036f216ac7ccb9e7db3e39dbf91d0b2938a5b56464980254cc04",
+  "stderr_byte": 80,
+  "stderr_sha256": "ddf1b575473d8f1c2217368912ed0ab9cd40490543d0a9844fa8c8647878378f"
+}

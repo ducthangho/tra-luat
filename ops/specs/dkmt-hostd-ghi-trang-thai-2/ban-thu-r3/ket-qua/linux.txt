@@ -1,0 +1,41 @@
+== router 18:23:44Z
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.52s
+== test_dkmt 18:23:46Z
+test_dkmt: 1681/1681 
+test_dkmt: 1681/1681 
+test_dkmt: 1681/1681 
+test_dkmt: 1681/1681 
+test_dkmt: 1681/1681 
+== tach-roi 18:30:01Z
+11
+   gui do   stop | tra loi   -   | Desktop Commander het  0.42 | host het  2.44 | xong  2.48 | cho PID   -   | cong nha sau 0.00 | start truoc do  0.42
+DAT  D 9 lan, lan nao PID cu cung het va cong nha ngay khi lenh stop xong, roi start mo lai duoc
+DAT  D phan cho PID lau nhat khong qua nua han (10,5 giay) | 2.5s; lenh stop lau nhat 2.6s; start lau nhat 0.6s
+DAT  E khong con tep khoa hay tep tam
+KET QUA: DAT
+== zombie 18:31:16Z
+host la con cua A: True
+moi | stop rc 0 giay 0.1 | /proc cua host ngay sau stop: Z | ok | start A rc 1 giay 65.0 [dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port 25120 within 65s | song 0
+host la con cua A: True
+truoc | stop rc 1 giay 21.0 | /proc cua host ngay sau stop: Z | -hostd] Error: The host (PID 20739) agreed to stop but is still ending after 21s. It runs no command any more: run this command again, or with --force | start A rc 1 giay 65.1 [dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port 25110 within 65s | song 0
+host la con cua A: True
+nen | stop rc 1 giay 10.0 | /proc cua host ngay sau stop: Z | [dkmt-hostd] Error: It did not exit within 10s; the host (PID 20763) keeps running, use --force to end it anyway | start A rc 1 giay 65.4 [dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port 25100 within 65s | song 0
+== cargo-test 18:32:22Z
+giu ('127.0.0.1', 18765)
+giu ('127.0.0.1', 18766)
+     10 cuoi test result: ok. 52 passed; 0 failed; 0 ig 
+== 60x16 18:33:44Z
+ket noi toi: 0
+ket noi toi: 0
+     60 test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 
+== dua 18:40:04Z
+nen | mo coi 12 /12 | PID tren dia sai 0 | 0 host 0 | rc Counter({(0, 1): 11, (0, 0): 1}) | giay [0.5, 65.3, 65.4, 65.4, 65.4, 65.4, 65.4, 65.4, 65.4, 65.5, 65.5, 65.5]
+   loi Counter({'[dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port N within 65s': 11})
+truoc | mo coi 0 /12 | PID tren dia sai 0 | 0 host 0 | rc Counter({(0, 1): 12}) | giay [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 65.1]
+   loi Counter({'ll opened through this host counts as open: from there, run this as a detached process and close the shell. --force ends the commands of every session': 9, '[dkmt-hostd] Error: Another command changed the tunnel, port or transport mode; run this command again': 2, '[dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port N within 65s': 1})
+moi | mo coi 0 /12 | PID tren dia sai 0 | 0 host 0 | rc Counter({(0, 1): 12}) | giay [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 65.1, 65.1]
+   loi Counter({'ll opened through this host counts as open: from there, run this as a detached process and close the shell. --force ends the commands of every session': 7, '[dkmt-hostd] Error: Another command changed the tunnel, port or transport mode; run this command again': 3, '[dkmt-hostd] Error: dkmt-hostd MCP bridge did not become ready on port N within 65s': 2})
+== dot-bien 18:42:17Z
+tong 257 bad 0
+== HET 18:53:27Z

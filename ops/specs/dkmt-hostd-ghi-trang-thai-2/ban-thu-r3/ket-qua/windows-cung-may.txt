@@ -1,0 +1,55 @@
+Process started with PID 34736 (shell: powershell.exe)
+Initial output:
+bam khop 2 | 18765 truoc ['41544']
+router ['<USERPROFILE>\\.dkmt\\bin\\src-87ee111ffc2c\\dkmt-router.exe']
+2026-12-24T17:59:40Z cm rc 0 43.1 s []
+mo DC truc tiep: 1019 ms
+
+mo hostd #1883: 1878 ms
+
+mo hostd #1874: 1272 ms
+
+chay lenh echo       DC truc tiep   trung vi   347.75 p95   402.36 ms  n=11
+
+chay lenh echo       hostd #1874    trung vi   338.47 p95   431.44 ms  n=11
+
+chay lenh echo       hostd #1883    trung vi   337.83 p95   391.90 ms  n=11
+
+doc tep 4 KB         DC truc tiep   trung vi    21.77 p95    45.44 ms  n=40
+
+doc tep 4 KB         hostd #1874    trung vi    19.89 p95    34.46 ms  n=40
+
+doc tep 4 KB         hostd #1883    trung vi    22.14 p95   412.41 ms  n=40
+
+doc thong tin tep    DC truc tiep   trung vi     4.09 p95    16.47 ms  n=40
+
+doc thong tin tep    hostd #1874    trung vi     2.89 p95    18.52 ms  n=40
+
+doc thong tin tep    hostd #1883    trung vi     3.13 p95    10.88 ms  n=40
+
+ghi tep 4 KB         DC truc tiep   trung vi    19.90 p95    35.38 ms  n=40
+
+ghi tep 4 KB         hostd #1874    trung vi    29.56 p95   364.71 ms  n=40
+
+ghi tep 4 KB         hostd #1883    trung vi    32.64 p95   686.82 ms  n=40
+
+stop rc 0
+
+stop rc 0
+
+router cung may, loopback rc 0 transport loopback
+
+router cung may, loopback: trung vi 14 max 16 ms n=6
+
+router cung may, vong qua relay rc 0 transport devtunnel
+
+router cung may, vong qua relay: trung vi 322 max 404 ms n=6
+
+XONG
+
+
+18765 sau ['41544']
+khoa da nha
+XONG
+
+✅ Process 34736 has finished execution

@@ -1,0 +1,105 @@
+Process started with PID 6440 (shell: powershell.exe)
+Initial output:
+bam khop 6 | 18765 truoc ['41544']
+2026-12-24T18:26:39Z bo-1 rc 101 16.1 s ['test fileguard::tests::a_stuck_direct_write_blocks_only_its_file ... FAILED', 'test result: FAILED. 52 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.29s']
+2026-12-24T18:26:54Z bo-2 rc 0 15.2 s ['test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s']
+2026-12-24T18:27:10Z bo-3 rc 0 15.3 s ['test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.64s']
+2026-12-24T18:27:11Z bo-dat-quyen rc 101 0.4 s ['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.16s']
+
+running 1 test
+test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+failures:
+
+---- supervisor::tests::g16_windows_permissions_and_busy_file stdout ----
+thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2951:13:
+state.json
+
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    supervisor::tests::g16_windows_permissions_and_busy_file
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.16s
+
+
+2026-12-24T18:27:12Z bo-thu-lai rc 101 0.4 s ['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.32s']
+
+running 1 test
+test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+failures:
+
+---- supervisor::tests::g16_windows_permissions_and_busy_file stdout ----
+thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2977:18:
+called `Result::unwrap()` on an `Err` value: "Cannot write host state <USERPROFILE>\\AppData\\Local\\Temp\\dkmt-state-29988-0-g16\\state.json: permission denied"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    supervisor::tests::g16_windows_permissions_and_busy_file
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.32s
+
+
+dc-entry 1
+2026-12-24T18:29:28Z tach-roi rc 0 136.1 s []
+DAT  0 mo host tren cong rieng | rc=0 4.1s 
+
+DAT  A stop roi start trong mot script, chay thang trong cua so lenh: ca hai bi tu choi, tep nguyen byte
+
+DAT  A host cu van tra loi
+
+DAT  B start tach roi: thanh cong, sang cong moi
+
+DAT  B cong cu da nha
+
+DAT  B host cu da het, khong bi bo lai
+
+DAT  C con cua so khac dang mo: bi tu choi, tep nguyen byte
+
+DAT  C stop --force dung duoc | 0.9s
+
+
+
+D: stop roi start lai ngay tren cung cong. Ba loai ket noi chay song song, moi loai mot host rieng, 3 lan.
+
+   'stop' la lenh that; 'tay' la script tu goi POST /shutdown, nen tach duoc luc host tra loi voi luc host thoat.
+
+   Moi so tinh bang giay tu luc goi; cho PID = tu cau tra loi toi khi host thoat (han cua lenh stop: 21).
+
+   khong co stop | tra loi   -   | Desktop Commander het  5.17 | host het  5.17 | xong  6.00 | cho PID   -   | cong nha sau 0.00 | start truoc do  4.08
+
+   ranh     stop | tra loi   -   | Desktop Commander het  5.62 | host het  5.62 | xong  6.88 | cho PID   -   | cong nha sau 0.00 | start truoc do  4.78
+
+   gui do   stop | tra loi   -   | Desktop Commander het  5.25 | host het  7.25 | xong  8.08 | cho PID   -   | cong nha sau 0.00 | start truoc do  4.88
+
+   ranh     tay  | tra loi  0.22 | Desktop Commander het  5.28 | host het  5.28 | xong  5.27 | cho PID  5.06 | cong nha sau 0.00 | start truoc do  1.98
+
+   khong co tay  | tra loi  0.20 | Desktop Commander het  5.25 | host het  5.25 | xong  5.25 | cho PID  5.05 | cong nha sau 0.00 | start truoc do  2.25
+
+   gui do   tay  | tra loi  0.30 | Desktop Commander het  5.33 | host het  7.33 | xong  7.33 | cho PID  7.03 | cong nha sau 0.00 | start truoc do  2.55
+
+   ranh     stop | tra loi   -   | Desktop Commander het  5.33 | host het  5.33 | xong  5.81 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.36
+
+   khong co stop | tra loi   -   | Desktop Commander het  5.44 | host het  5.44 | xong  6.39 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.47
+
+   gui do   stop | tra loi   -   | Desktop Commander het  5.19 | host het  7.19 | xong  7.84 | cho PID   -   | cong nha sau 0.00 | start truoc do  2.42
+
+DAT  D 9 lan, lan nao PID cu cung het va cong nha ngay khi lenh stop xong, roi start mo lai duoc
+
+DAT  D phan cho PID lau nhat khong qua nua han (10,5 giay) | 7.0s; lenh stop lau nhat 8.1s; start lau nhat 4.9s
+
+DAT  E khong con tep khoa hay tep tam
+
+KET QUA: DAT
+
+
+18765 sau ['41544']
+khoa da nha
+XONG
+
+✅ Process 6440 has finished execution

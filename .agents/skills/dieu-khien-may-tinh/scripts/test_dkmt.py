@@ -736,14 +736,21 @@ def hostd_cases(hostd: str, tmp: Path):
                 s.sendall((f"POST {route} HTTP/1.1\r\nHost: localhost\r\nX-DKMT-Secret: {r.old['localSecret']}\r\n"
                            f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n").encode() + body)
                 return s
-            idle = ask("/mcp", b'{"jsonrpc":"2.0","id":1,"method":"ping"}')
-            time.sleep(0.5)
-            last = ask("/shutdown")
-            time.sleep(1)
-            for s, want in ((idle, b'"result":{}'), (last, b'"exiting":true')):
+            def rpc(method, **params):
+                return ask("/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode())
+            big = "x" * 1000000
+            read_late = [(rpc("ping"), b'"result":{}'),
+                         (rpc("tools/call", name="echo", arguments={"text": big}), big.encode())]
+            with socket.create_connection(("127.0.0.1", r.old["port"]), 30):  # delays the end of the host
+                time.sleep(1)
+                read_late.append((ask("/shutdown", bytes(200000)), b'"exiting":true'))
+                time.sleep(1)
+                read_late.append((rpc("tools/call", name="echo", arguments={}), b"DKMT_REFUSED DRAINING"))
+                time.sleep(3)
+            for s, want in read_late:
                 with s, s.makefile("rb") as f:
                     text = f.read()
-                assert want in text, text
+                assert want in text, text[:600]
 
     def late_command_reopens_the_gate():
         with Rig() as r:

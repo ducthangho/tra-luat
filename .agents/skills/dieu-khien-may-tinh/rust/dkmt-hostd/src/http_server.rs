@@ -12,7 +12,8 @@ use crate::sha256::timing_safe_equal_secret;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Shutdown, TcpListener, TcpStream};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -25,7 +26,7 @@ const DRAIN_LIMIT: Duration = Duration::from_secs(30);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
 const BODY_TIMEOUT: Duration = Duration::from_secs(120);
 const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
-/// How long the end of this process waits for clients to read their last answer.
+/// How long the end of this process waits for open connections to get their last answer.
 const LEAVE_LIMIT: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
@@ -435,9 +436,26 @@ struct RequestHead {
     headers: HashMap<String, String>,
 }
 
-/// `None` closes the connection: idle keep-alive, slow or malformed header.
-fn read_head(reader: &mut BufReader<TcpStream>, idle: Duration) -> Option<RequestHead> {
-    let _ = reader.get_ref().set_read_timeout(Some(idle));
+/// Wait for the next request without taking any of it. `false` once this process is leaving.
+fn another_request(reader: &BufReader<TcpStream>, leaving: &AtomicBool) -> bool {
+    let until = Instant::now() + KEEP_ALIVE_IDLE;
+    let _ = reader.get_ref().set_read_timeout(Some(Duration::from_millis(250)));
+    while reader.buffer().is_empty() {
+        match reader.get_ref().peek(&mut [0]) {
+            Ok(n) => return n > 0,
+            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {}
+            Err(_) => return false,
+        }
+        if leaving.load(Ordering::SeqCst) || Instant::now() >= until {
+            return false;
+        }
+    }
+    true
+}
+
+/// `None` closes the connection: slow or malformed header.
+fn read_head(reader: &mut BufReader<TcpStream>) -> Option<RequestHead> {
+    let _ = reader.get_ref().set_read_timeout(Some(HEADER_TIMEOUT));
     if reader.fill_buf().ok()?.is_empty() {
         return None;
     }
@@ -503,10 +521,8 @@ fn handle_http_connection(
     let _ = stream.set_nodelay(true);
     let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
     let mut reader = BufReader::with_capacity(64 * 1024, stream);
-    let mut idle = HEADER_TIMEOUT;
 
-    while let Some(head) = read_head(&mut reader, idle) {
-        idle = KEEP_ALIVE_IDLE;
+    while let Some(head) = read_head(&mut reader) {
         let header = |k: &str| head.headers.get(k).map(|s| s.as_str());
         let wants_close = header("connection").is_some_and(|v| v.to_ascii_lowercase().contains("close"));
         let wants_gzip = cfg.compression && accepts_gzip(header("accept-encoding"));
@@ -561,11 +577,12 @@ fn handle_http_connection(
             }
             ("POST", "/shutdown") => match shut_down(guard, bridge, cfg) {
                 Ok(_sealed) => {
+                    // Closing with unread input would lose the answer.
+                    let _ = read_request_body(&mut reader, &head.headers, cfg.max_body_bytes);
                     let _ = reply.write(reader.get_mut(), 200, Some(&json!({ "ok": true, "exiting": true })));
                     drop(reader);
                     bridge.close();
-                    slot.close_all();
-                    std::process::exit(0);
+                    slot.0.leave();
                 }
                 Err((status, body)) => {
                     let _ = reply.write(reader.get_mut(), status, Some(&body));
@@ -574,7 +591,7 @@ fn handle_http_connection(
             },
             _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
         };
-        if sent.is_err() || wants_close {
+        if sent.is_err() || wants_close || !another_request(&reader, &slot.0.leaving) {
             return;
         }
     }
@@ -634,33 +651,41 @@ fn refuse_busy(stream: TcpStream, hostname: &str) {
     drain_briefly(&mut reader);
 }
 
-/// A second handle of every open connection. A process that ends with an open socket resets it, and
-/// Windows then throws away whatever the client has not read yet.
-type Connections = Mutex<HashMap<u64, TcpStream>>;
+/// A process that ends with an open socket resets it, and Windows then throws away whatever the
+/// client has not read yet. So every thread closes its own connection before the process ends.
+#[derive(Default)]
+struct Connections {
+    open: Mutex<usize>,
+    leaving: AtomicBool,
+}
 
-/// Releases its connection when the handler thread ends, even by panic.
-struct Slot(u64, Arc<Connections>);
-
-impl Slot {
-    fn all(&self) -> MutexGuard<'_, HashMap<u64, TcpStream>> {
-        self.1.lock().unwrap_or_else(PoisonError::into_inner)
+impl Connections {
+    fn count(&self) -> MutexGuard<'_, usize> {
+        self.open.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Close every connection in order; the caller has dropped its own stream.
-    fn close_all(&self) {
-        self.all().remove(&self.0);
-        self.all().values().for_each(|s| drop(s.shutdown(Shutdown::Write)));
-        // A client that has read everything closes its end, which ends the handler thread.
+    /// End this process once only the caller's connection is left, which it has closed already.
+    fn leave(&self) -> ! {
+        self.leaving.store(true, Ordering::SeqCst);
         let deadline = Instant::now() + LEAVE_LIMIT;
-        while !self.all().is_empty() && Instant::now() < deadline {
+        loop {
+            // Held until the end, so that no new connection gets an answer that would be lost.
+            let open = self.count();
+            if *open <= 1 || Instant::now() >= deadline {
+                std::process::exit(0);
+            }
+            drop(open);
             thread::sleep(Duration::from_millis(10));
         }
     }
 }
 
+/// Releases its connection when the handler thread ends, even by panic.
+struct Slot(Arc<Connections>);
+
 impl Drop for Slot {
     fn drop(&mut self) {
-        self.all().remove(&self.0);
+        *self.0.count() -= 1;
     }
 }
 
@@ -709,11 +734,13 @@ pub fn run_bridge_http_server(
 
     let cfg = Arc::new(cfg);
     let open = Arc::new(Connections::default());
-    for (id, stream) in (0..).zip(listener.incoming().flatten()) {
-        let Ok(second) = stream.try_clone() else { continue };
-        let slot = Slot(id, Arc::clone(&open));
-        let others = slot.all().len();
-        slot.all().insert(id, second);
+    for stream in listener.incoming().flatten() {
+        let others = {
+            let mut n = open.count();
+            *n += 1;
+            *n - 1
+        };
+        let slot = Slot(Arc::clone(&open));
         if others >= MAX_CONNECTIONS + MAX_BUSY_REPLIES {
             continue;
         }

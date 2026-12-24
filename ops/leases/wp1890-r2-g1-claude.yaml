@@ -48,8 +48,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-24T15:14:18Z'
 heartbeat_at: '2026-12-24T15:14:18Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T15:14:18Z'
-lease_expires_at_utc: '2026-12-25T15:14:18Z'
+lease_until: '2026-12-24T17:04:40Z'
+lease_expires_at_utc: '2026-12-24T17:04:40Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on:
@@ -89,3 +89,7 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7).
 - tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1890-r2-g1-lease ngay
   sau merge/land.
+status: withdrawn
+withdrawn_at_utc: '2026-12-24T17:05:40Z'
+withdrawn_reason: 'PR #1892 merged to master at c5e52890c1f0d0080e0e196d69d43f436c9c7c2f
+  (Pha B2a-1); lease withdrawn per M8/ADR-0060.'

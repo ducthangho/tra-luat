@@ -8,10 +8,17 @@ from pathlib import Path
 from unittest import mock
 
 import yaml
-from test_doi_chieu import CHAN, CUOI, LOI, BiChan, ChotDo, bo_chan, ke, muc
 
 OPS = Path(__file__).resolve().parents[1]
 LENH = OPS / "tool_manager" / "danh_muc_khoa.py"
+def nap(ten="danh_muc_khoa_thu", tep=LENH):
+    """Nạp bản riêng theo VỊ TRÍ tệp: gọi unittest từ thư mục nào cũng được, không đụng sys.path hay sys.modules."""
+    spec = importlib.util.spec_from_file_location(ten, tep)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+PHA_A = nap("_tl_test_doi_chieu", Path(__file__).resolve().with_name("test_doi_chieu.py"))
+CHAN, CUOI, LOI, BiChan, ChotDo, bo_chan, ke, muc = (getattr(PHA_A, t) for t in "CHAN CUOI LOI BiChan ChotDo bo_chan ke muc".split())
 CK, CI, REQ = "ops/cong_cu.yaml", "ci_workflow", "requirements.txt"
 PV, UN, ST, UP, UE, OK = "policy_violation unexplained stale update_available unpinned_explained ok".split()
 TUAN, VET = 604800, ("st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns")
@@ -48,7 +55,8 @@ class Goc(unittest.TestCase):
     def chay(self, *doi_so, mod=None):
         """Gọi main trong tiến trình, LUÔN dưới bộ chặn; ngoại lệ thoát ra tương ứng rc=1 của CLI."""
         ra, err = io.TextIOWrapper(io.BytesIO(), encoding="cp1258"), io.StringIO()
-        def nen(): return builtins.open, list(sys.path), dict(os.environ), [m for m in sys.modules if m.startswith("_tl_")]
+        def nen(): return builtins.open, list(sys.path), dict(os.environ), {  # stdlib nạp lần đầu là hợp lệ, tên khác là rò rỉ
+            t: m for t, m in sys.modules.items() if t.partition(".")[0] not in sys.stdlib_module_names}
         truoc = nen()
         with bo_chan() as self.dem, contextlib.redirect_stdout(ra), contextlib.redirect_stderr(err):
             try: ma = (mod or nap()).main(list(doi_so) or self.doi_so())
@@ -71,12 +79,6 @@ class Goc(unittest.TestCase):
     def hong(self, *nd):
         self.ghi(*nd)
         self.assertEqual(self.chay(), LOI, nd)
-
-def nap():
-    spec = importlib.util.spec_from_file_location("danh_muc_khoa_thu", LENH)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 class A1(Goc):
     def test_tung_trang_thai(self):
@@ -105,27 +107,29 @@ class A1(Goc):
     def test_actionlint(self):
         al, w = "actionlint", [td("actionlint", "1.7.7")]
         self.hop({al: "1.7.7"}, [kh(al, "1.7.7")], w, 0, {al: OK})
-        for sai in ("1.7.8", "1.7.7-rc1"):
+        for sai in ("1.7.8", "1.7.7-rc1", None):
             self.hop({al: sai}, [kh(al, sai)], [td(al, sai)], 2, {al: PV})
             self.hop({al: sai}, [], w, 2, {al: PV})
-            for m in (kh(al, sai), kh(al, "1.7.7", approved_version=sai)): self.hop({al: "1.7.7"}, [m], w, 2, {al: PV})
+            for m in (kh(al, sai), kh(al, "1.7.7", approved_version=sai, verified=bool(sai))): self.hop({al: "1.7.7"}, [m], w, 2, {al: PV})
+        self.hop({"a": "1"}, [kh("a")], [td("a"), *w], 2, {"a": OK, al: UN})  # chỉ có trong theo dõi nguồn
         for chu in (CI, CK):  # vắng bản kê: không chủ sở hữu nào hợp lệ
             self.hop({"a": "1"}, [kh("a"), kh(al, "1.7.7", owner_source=chu, rationale="r")], [td("a"), *w], 2, {"a": OK, al: PV})
     def test_mot_chu_so_huu(self):
         for ten, pin, m in (("jsonschema", "4", kh("jsonschema", "4", owner_source=CI, rationale="r")),
                             ("jsonschema", "4", kh("jsonschema", "5", rationale="r")), ("PyYAML", None, kh("PyYAML", "6", rationale="r")),
                             ("a", "1", kh("a", verified=False)), ("a", None, kh("a", None, approved_version="1", rationale="r")),
-                            ("a", "1", kh("a", approved_version="1-rc1", rationale="r")),
+                            ("a", "1", kh("a", approved_version="1-rc1", rationale="r")), ("a", "1-RC1", kh("a", "1-rc1", rationale="r")),
+                            ("a", "1-RC1", kh("a", "1-RC1", approved_version="1-rc1", rationale="r")),
                             ("a", "1", kh("a", approved_version=None, verified=False, rationale="r"))):
             self.hop({ten: pin}, [m], [td(ten, m["approved_version"])], 2, {ten: PV})
         for pin in ("1", None):  # `ruff` không có trong bản kê mà nhận bản kê là chủ
             self.hop({"a": "1"}, [kh("a"), kh("ruff", pin, rationale="r")], [td("a"), td("ruff")], 2, {"a": OK, "ruff": PV})
-        self.hop({"PyYAML": None}, [kh("PyYAML", "6", owner_source=CI, rationale="r")], [td("pyyaml", "6")], 0, {"PyYAML": OK})
+        self.hop({"PyYAML": None}, [kh("pyyaml", "6", owner_source=CI, rationale="r")], [td("pyyaml", "6")], 0, {"PyYAML": OK})
     def test_giai_trinh(self):
         cha = [kh("p")]
         for cat, m, w, sau in (({"a": None}, kh("a", None), td("a"), UE), ({"a": None}, kh("a", owner_source=CI), td("a"), OK),
                                ({"a": "1"}, kh("a", transitive_of="p"), td("a"), OK), ({"a": "1"}, kh("a"), td("a", "2"), UP),
-                               ({}, kh("a", owner_source=REQ), td("a"), OK), ({"a": None}, kh("a", None), td("a", None), ST)):
+                               ({"a": "1-RC1"}, kh("a", "1-RC1"), td("a", "1-rc1"), UP), ({}, kh("a", owner_source=REQ), td("a"), OK), ({"a": None}, kh("a", None), td("a", None), ST)):
             for ly_do, ma, s in ((None, 2, UN), ("r", 3 if sau == ST else 0, sau)):
                 self.hop({**cat, "p": "1"}, [{**m, "rationale": ly_do}, *cha], [w, td("p")], ma, {"a": s, "p": OK})
     def test_bac_cau(self):
@@ -246,13 +250,16 @@ VONG, CHA = 'dc._doi(k not in vet, "chu trình transitive_of")', "cha[k] not in 
 def nuot(goi): return f"with __import__('contextlib').suppress(Exception): {goi}\n"
 DOT_BIEN = [  # (chuỗi gốc, chuỗi thay, ĐÚNG tập ca phải đỏ)
     ('"actionlint" and k in ke and pin != ACTIONLINT', '"-"', "actionlint"), ('"actionlint" and (chu', '"-" and (chu', "actionlint"),
+    ("k in ke and pin != ACTIONLINT", "pin != ACTIONLINT", "actionlint"), ("k in ke and pin !=", "k in ke and pin is not None and pin !=", "actionlint"),
     ("(chu, ghim, duyet) != (CHU, ACTIONLINT, ACTIONLINT)", "ghim != ACTIONLINT", "actionlint"),
     ('duyet is not None and not muc["verified"]', "False", "mot_chu_so_huu"),
     ("pin is not None and chu != CHU ", "False ", "mot_chu_so_huu uu_tien"),
     ("(k not in ke or ghim != pin)", "k not in ke", "mot_chu_so_huu tung_trang_thai"),
     ("(k not in ke or ghim != pin)", "ghim != pin", "mot_chu_so_huu"), ("ghim is not None and duyet != ghim", "False", "mot_chu_so_huu"),
+    ('ke[k][0] if k in ke else (muc or theo_doi)["key"]', '(muc or theo_doi or {"key": ke[k][0]})["key"]', "mot_chu_so_huu"),
+    ("    spec.loader.exec_module(mod)\n", "    spec.loader.exec_module(mod)\n    sys.modules.setdefault('doi_chieu_leaked', mod)\n", "actionlint"),  # chỉ ca đầu thấy tên MỚI
     ("ghim is not None and duyet != ghim", "ghim is not None and not (duyet or '').startswith(ghim)", "mot_chu_so_huu"),
-    (CHA, "False", "bac_cau"), (CHA, CHA + " | nguon.keys()", "bac_cau"),
+    ("ghim != pin)", "str(ghim).lower() != str(pin).lower())", "mot_chu_so_huu"), (CHA, "False", "bac_cau"), (CHA, CHA + " | nguon.keys()", "bac_cau"),
     ("or ghim is None or", "or", "giai_trinh"), ("or k in cha or", "or", "giai_trinh"), ("or chu != CHU\n", "\n", "giai_trinh"),
     ("or None not in (moi, duyet) and moi != duyet)", ")", "giai_trinh"), ('if can_giai_trinh and muc["rationale"] is None', "if False", "giai_trinh"),
     ("if cu or k in nguon and moi is None", "if cu", "giai_trinh han_bay_ngay"),
@@ -285,8 +292,8 @@ class A4(Goc):
             (goc / t).write_bytes((OPS / t).read_bytes())
         self.assertEqual(ma.count(cu) if cu else 1, 1, cu)
         (goc / "tool_manager/danh_muc_khoa.py").write_bytes((ma.replace(cu, moi) if cu else ma).encode("utf-8"))
-        kq = subprocess.run([sys.executable, "-B", "-m", "unittest", *(f"test_danh_muc_khoa.A{c}" for c in (1, 2, 3))],
-                            cwd=goc / "tool_manager", capture_output=True, timeout=300)
+        kq = subprocess.run([sys.executable, "-B", "-m", "unittest", *(f"ops.tool_manager.test_danh_muc_khoa.A{c}" for c in (1, 2, 3))],
+                            cwd=goc.parent, capture_output=True, timeout=300)
         ra = kq.stderr.decode("utf-8", "replace")
         # mutant hỏng vì NameError, SyntaxError, TypeError… được `chay` đổi thành chuỗi "1:…": đó là tín dụng giả
         return (kq.returncode, set(re.findall(r"^FAIL: test_(\w+)", ra, re.M)),

@@ -1,0 +1,108 @@
+Reviewed SHA: 5636235547ec057f0f550f716bc9e6c7e919dcaf
+
+## Đã đọc gì
+
+- Gói review: [wp1888-r4.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi88m/wp1888-r4.md), [BT.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi88m/BT.patch), [so-do-ma.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi88m/so-do-ma.md) (lời khai), [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi88m/ma3-stdout.log).
+- Mã đích ở T: trọn bộ [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher.py) (7417 dòng, đặc biệt `_khoa_danh_tinh` `:488-549`, `_api_job` `:957-972`, `_job_windows` `:975-1046`, `_giet_windows` `:1387-1461`, `_giet_khong_job` `:1464-1507`, `_chay_agy_doctor` `:5393-5423`, `_agy_han_muc` `:5446-5468`, `_do_agy_bo_sung` `:5470-5486`), trọn bộ [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher_agy_test.py) (`TinHieuChotCa` `:73`, `San` `:77-178`, `rlagy_khong_job` `:712-735`, `DOT_BIEN` `:739-856`, `DOT_BIEN_ROUTE` `:858-866`, `chay`/`main` `:868-900`), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher_agy_api_test.py), [agy_route.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/agy_route.py), bảng `DOT_BIEN` của [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher_test.py#L17761-L21073).
+- Quy tắc/cổng: [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/docs/PROTOCOL_DA_PHIEN.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/docs/THE_VONG_VA_REVIEW.md), [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/ops/lease_publish.py), [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/packet_loop.py), [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.github/workflows/ci.yml).
+
+## Đánh giá mã
+
+Diff [BT.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi88m/BT.patch) chạm đúng 2 tệp trong `write_set`, tổng `+20/-4`: [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher.py#L5408-L5409) (`+2/-1`) và [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T88/.claude/dev/launcher_agy_test.py#L717-L744) (`+18/-3`), không chạm gì ngoài `muc_tieu` F-11.
+
+- **Đường đi nhánh quá hạn của `_chay_agy_doctor` (`launcher.py:5404-5420`):**
+  - `os.name == "nt"`, `p.poll() is None`, `p.kill()` thành công hoặc ném `OSError` (gồm `PermissionError`): `contextlib.suppress(OSError)` nuốt đúng họ `OSError` (`contextlib` đã nhập tại `:77`), hàm chạy tiếp `with contextlib.suppress(subprocess.TimeoutExpired): p.wait(timeout=3)` và trả `(None, "")`.
+  - `p.kill()` ném lỗi ngoài `OSError` (như `RuntimeError`, `BaseException`): thoát ra nguyên đối tượng, không bị nuốt.
+  - Tài nguyên: không tạo ống (`stdin=DEVNULL`, `stderr=DEVNULL`, `stdout=ra` là `TemporaryFile` đóng bởi `with` trên mọi đường trả về/ngoại lệ); handle `job` luôn đóng trong `finally` (`CloseHandle`) kể cả khi lỗi ngoài `OSError` thoát ra.
+- **Nơi gọi và thành công giả:** `_agy_han_muc` (`:5453`) là nơi duy nhất gọi `_chay_agy_doctor` trong `launcher.py`. Khi trả `(None, "")`, `rc != 0` trả `_AGY_KHONG_DO` (`KHONG_DO_DUOC`). Khi ngoại lệ thoát ra, `_do_agy_bo_sung` (`:5481`) bắt `(Exception, SystemExit)` và trả `_AGY_KHONG_DO`. Không có đường nào biến lỗi thành thành công giả.
+- **Chú thích:** `# #1888: tien trinh dang tu thoat thi TerminateProcess bao tu choi` đúng sự thật về cơ chế lỗi ở CPython 3.13 trên Windows nêu trong `ma3-stdout.log` và `wp1888-r4.md`; bắt `OSError` bao phủ cả `PermissionError` và các lỗi HĐH khác từ `TerminateProcess` mà không nuốt lỗi lập trình.
+- **Có sẵn ở B / `ngoai_pham_vi` (đã biết, T không làm xấu đi, không tính finding):** F-12 (`_khoa_danh_tinh` giả không theo PID và 3 tổ hợp cũ không chốt `(None, "")`, chuyển packet kế nhiệm); ca con còn sống khi mọi đường dừng đều hỏng và `p.wait(timeout=3)` quá hạn; khe sinh con rồi mới gán Job Object (wp1813); nhánh POSIX `os.killpg` chỉ bọc `ProcessLookupError` (`:5412`) và `p.kill()` trần trong `San.chay_cli` (`launcher_agy_test.py:154`).
+
+## Bảng tổ hợp và đột biến
+
+Tất cả 6 tổ hợp của `rlagy_khong_job` (`launcher_agy_test.py:717-735`) và 4 đột biến mới M1–M4 (`:741-744`):
+
+| Tổ hợp / Đột biến | Dữ liệu / Thay đổi | Đường chạy & kết quả tự lần | Chốt giết (`TinHieuChotCa`) |
+|---|---|---|---|
+| C1–C3 (cũ) | 3 tổ hợp cũ giữ nguyên, thêm `nem=None` | Giống hệt B; `nem is None` cho qua chốt `"kq"`; C1 giết đột biến cũ `"khoa"`, C2 giết `"me"` | Giữ nguyên răng 3 tổ hợp cũ |
+| C4 (`loi`) | `PermissionError(13, "gia #1888")` | Trên T: nuốt, `p.wait` 2 lần, trả `(None, "")` → qua hết 5 chốt | Trên **B** và **M1** (`if True:`): thoát `loi` → chết ở `("rlagy_khong_job", "nem")` |
+| C5 (`hep`) | `OSError(22, "gia #1888")` (plain `OSError`, không phải `PermissionError` trên Linux/Windows) | Trên T: nuốt, `p.wait` 2 lần, trả `(None, "")` → qua hết 5 chốt | Trên **M3** (`suppress(PermissionError)`): C4 qua, C5 thoát `hep` → chết ở `("rlagy_khong_job", "hep")` |
+| C6 (`la`) | `RuntimeError("gia #1888")` | Trên T: thoát nguyên đối tượng `la`, `kq is la` → qua hết 5 chốt | Trên **M2** (`suppress(Exception)`): C4–C5 qua, C6 bị nuốt trả `(None, "")` → chết ở `("rlagy_khong_job", "rong")` |
+| M4 (`kq`) | Đổi `p.wait(timeout=3)` thành `pass` | C1–C3 qua (`nem is None`); C4 có `p.wait.call_count == 1 != 2` (trên T cả C4, C5 đều kiểm đủ `kq == (None, "") and p.wait.call_count == 2`) | Chết tại C4 ở `("rlagy_khong_job", "kq")` |
+
+- **Không có chốt luôn đúng:** cả 6 chốt (`nem`, `hep`, `rong`, `kq`, `khoa`, `me`) đều có đột biến làm sai.
+- **Không chết vô can, không che tổ hợp:** `except (OSError, RuntimeError) as e: if e is not nem: raise` chỉ bắt đúng đối tượng `nem` do ca tạo, lỗi lạ thoát ra (không thành `TinHieuChotCa`). C4 không che C5 ở M3 (`PermissionError` bị M3 nuốt) và C4–C5 không che C6 ở M2 (`OSError` bị M2 nuốt).
+- **78 đột biến cũ và 19 ca:** `CAC_CA` giữ đủ 19 ca; `DOT_BIEN` (77) + `DOT_BIEN_ROUTE` (5) = 82 đột biến (đủ 78 cũ + M1–M4), không sửa/bỏ mục cũ, không trùng mỏ neo (đều khớp duy nhất 1 chỗ trong `launcher.py`).
+- **Độc lập nền:** `rlagy_khong_job` giả lập `os` (`he.name = "nt"`), `Popen`, `_job_windows=None`, `_api_job`, `_khoa_danh_tinh`, `_giet_khong_job`; bỏ qua `ctypes.windll` trong `finally` vì `job is None`. Chạy như nhau trên Linux và Windows.
+
+## Bảng tiêu chí
+
+| Tiêu chí | Kiểm được bằng đọc trên T | Còn chờ số đo (không phải finding) |
+|---|---|---|
+| **A1 · F-11** | Logic `rlagy_khong_job`, M1–M4 và đối chứng B khớp đặc tả. | Chạy thực thi T, M1–M4 và đối chứng B (`so-do-ma.md` chỉ là lời khai). |
+| **A3 · Linux** | `launcher_agy_test.py` có 19 ca / 82 đột biến (78 cũ + 4 mới); `launcher_agy_run_test.py` (8/33) và `launcher_agy_api_test.py` (9/22) không đổi. | Chạy thực thi 3 bộ agy và `launcher_test.py` trọn vẹn trên B rồi T (Linux). |
+| **A4 · Windows thật** | Mã `_chay_agy_doctor` gọi `p.wait(timeout=3)` sau `suppress(OSError)` nên cập nhật `p.returncode` và trả `(None, "")`. | 3 lượt B + 3 lượt T tiến trình thật trên `DESKTOP-T9R33P2`. |
+| **A5 · Cặp Windows** | `rlagy_khong_job` không phụ thuộc API thật của OS. | Cặp B/T trên `DESKTOP-T9R33P2` (`launcher_test.py` + 3 bộ agy). |
+| **A6 · Phạm vi** | `BT.patch` đúng 2 tệp `write_set`, chỉ sửa `_chay_agy_doctor` trong `launcher.py`, không khoảng trắng thừa, không sinh lỗi Ruff nhóm `F` rõ ràng trong diff; `ci.yml:178` ghim `ruff==0.15.15`. | Chạy `git diff --name-only/check`, `ruff --select F` trên B & T, `scripts/tl.py --selftest`, CI PR, `full_mutant_audit`. |
+
+## Phân loại Windows, `review_class`, `full_mutant_audit`
+
+- **Windows (ADR-0060 M3, theo đúng thứ tự):**
+  - Bước 1 (PR thuộc làn lưu trữ M8 — chỉ tệp thụ động `ops/reviews/**`, `ops/land/**`): **không khớp** vì diff sửa mã trong `.claude/dev/`.
+  - Bước 2 (`required`): **KHỚP ĐẦU TIÊN** trên cả ba điều kiện độc lập: (i) diff chạm `.claude/dev/**` (`.claude/dev/launcher.py`, `.claude/dev/launcher_agy_test.py`); (ii) diff thêm dòng chứa `subprocess` trong tệp `.py` (`launcher_agy_test.py:720`, `m.subprocess.TimeoutExpired`); (iii) đặc tả `wp1888-r4.md:20` khai `windows: required`. Dừng tại bước 2 ⇒ **`windows: required`**.
+- **`review_class`:** **`sensitive`** (`ops/lease_publish.py::_BANG_LOP` xếp `.claude/dev/launcher.py` là `sensitive`, tệp test `.claude/dev/launcher_agy_test.py` không thuộc bảng nên fail-closed về `sensitive`; khớp đặc tả).
+- **`full_mutant_audit`:** **`required`** (ADR-0060 M9 và `packet_loop.py::_cham_m9`: diff chạm `.claude/dev/**`; khớp đặc tả).
+
+## Finding
+
+Không có finding (0 P0, 0 P1, 0 P2, 0 P3). Các hạng mục đã liệt kê ở `ngoai_pham_vi` (gồm F-12 và ca con còn sống sau khi mọi đường dừng đều hỏng) không bị T làm xấu đi.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / ghi chú |
+|---|---|---|---|---|
+| `du-phong-kill-handle-bo-qua-oserror` | (không) | sạch | Toàn bộ `launcher.py` (`:794`, `:1068`, `:1670`, `:1690`, `:3302`, `:5408-5409`, `:5412`) và `agy_route.py` (`:164-166`). Ghi nhận sẵn ở B ngoài phạm vi T: `launcher_agy_test.py:154` (`San.chay_cli`) và `launcher.py:5412` (POSIX `killpg`). | Mọi vị trí `p.kill()` trong mã chạy `launcher.py`/`agy_route.py` đều đã bọc `OSError`. |
+| `ca-gia-khong-khoa-pid-va-ket-qua-qua-han` | (không — `ngoai_pham_vi`) | không tính finding | `launcher_agy_test.py:712-735` (`rlagy_khong_job`). | F-12 đã tách sang packet kế nhiệm theo r4; T không làm xấu đi. |
+| `mo-neo-dot-bien-trung-hoac-chet-oan` | (không) | sạch | Toàn bộ bảng `DOT_BIEN`/`DOT_BIEN_ROUTE` của `launcher_agy_test.py` (82), `launcher_agy_run_test.py` (33), `launcher_agy_api_test.py` (22) và `launcher_test.py`. | Không trùng mỏ neo, không đột biến tương đương hay chết oan. |
+
+## Bảng săn
+
+| # | Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|---|
+| 1 | Sửa `_chay_agy_doctor` làm trùng hoặc gãy mỏ neo `DOT_BIEN` ở 4 bộ test. | `launcher.py:5393-5423`, toàn bộ `DOT_BIEN` ở `launcher_agy*_test.py` và `launcher_test.py:17761-21073`. | KHÔNG PHẢI LỖI |
+| 2 | Còn chỗ `.kill()` khác trong mã chạy bỏ sót `suppress(OSError)` cùng lớp F-11. | Toàn bộ `launcher.py` (7417 dòng), `agy_route.py` (562 dòng), `launcher_agy_test.py:154`. | KHÔNG PHẢI LỖI (chỉ có harness `San.chay_cli:154` sẵn ở B, ngoài phạm vi T) |
+| 3 | `OSError(22, ...)` có bị CPython ánh xạ thành `PermissionError` khiến M3 chết sai chốt. | `launcher_agy_test.py:717`, đối chiếu bảng ánh xạ errno Python (`EINVAL=22` → `OSError` thuần trên cả Linux/Windows). | KHÔNG PHẢI LỖI |
+| 4 | Rò `job`/tệp tạm `ra` hoặc thành công giả khi `p.kill()` ném `RuntimeError`/`BaseException`. | `launcher.py:5393-5423`, `_agy_han_muc:5446-5468`, `_do_agy_bo_sung:5470-5486`. | KHÔNG PHẢI LỖI |
+| 5 | Lỗi thứ tự toán tử (`or`/`and`) ở chốt `"kq"` hoặc nuốt ngoại lệ lạ trong `rlagy_khong_job`. | `launcher_agy_test.py:725-735` (`and` ưu tiên hơn `or`; `if e is not nem: raise`). | KHÔNG PHẢI LỖI |
+| 6 | Phép đo động Ruff `--select F` (bản 0.15.15) và `git diff --check` có cảnh báo tăng hay lỗi định dạng. | `BT.patch`, `launcher.py:77,5405-5410`, `launcher_agy_test.py:712-745`, `ci.yml:178` (kiểm tĩnh sạch, không chạy được lệnh). | KHÔNG ĐO ĐƯỢC |
+| 7 | `rlagy_khong_job` lệch hành vi giữa Linux/Windows hoặc chú thích `#1888` sai cơ chế. | `launcher_agy_test.py:712-735`, `launcher.py:5408`, `ma3-stdout.log`, `wp1888-r4.md`. | KHÔNG PHẢI LỖI |
+
+## Phần không kiểm được
+
+Phiên review chỉ đọc, không chạy lệnh, không mạng và không đọc `.git`, nên chưa tự đo được:
+- Chạy thực tế A1, A3 trên Linux (`launcher_agy_test.py`, `launcher_agy_run_test.py`, `launcher_agy_api_test.py`, đối chứng B, `launcher_test.py` trọn bộ); số liệu trong `so-do-ma.md` là lời khai của Executor.
+- Chạy thực tế A4 (6 lượt tiến trình thật) và A5 (cặp Windows B/T) trên `DESKTOP-T9R33P2`.
+- Chạy `git diff --name-only/check B T`, `ruff 0.15.15 --select F`, `scripts/tl.py --selftest`, CI của PR và `full_mutant_audit` trên T.
+- Kiểm trực tiếp OID commit/tree/blob trong `.git` (dựa vào preflight của launcher và `BT.patch` do gói cung cấp).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "5636235547ec057f0f550f716bc9e6c7e919dcaf",
+  "luc": "2026-12-24T19:02:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

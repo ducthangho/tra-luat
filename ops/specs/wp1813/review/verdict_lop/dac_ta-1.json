@@ -1,0 +1,136 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1813",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "81dd66513a2b6f6e216a6c8b5706253aaacc60242e3a4c38245628a4fcb6e21d",
+  "luc": "2026-12-23T19:16:00Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/wp1813-r2-dac-ta/luot-1.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "spec-can-cu-nang-tran-sai",
+      "muc": "P2"
+    },
+    {
+      "id": "F-04",
+      "class_slug": "spec-ke-thua-r1-bo-sot",
+      "muc": "P2"
+    },
+    {
+      "id": "F-05",
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "muc": "P2"
+    },
+    {
+      "id": "F-06",
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "muc": "P3"
+    },
+    {
+      "id": "F-07",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P3"
+    },
+    {
+      "id": "F-08",
+      "class_slug": "spec-hinh-dang-ke-thua-thieu",
+      "muc": "P3"
+    },
+    {
+      "id": "F-09",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "F-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-can-cu-nang-tran-sai",
+      "finding_ids": [
+        "F-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-ke-thua-r1-bo-sot",
+      "finding_ids": [
+        "F-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "finding_ids": [
+        "F-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "finding_ids": [
+        "F-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [
+        "F-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-hinh-dang-ke-thua-thieu",
+      "finding_ids": [
+        "F-08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [
+        "F-09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

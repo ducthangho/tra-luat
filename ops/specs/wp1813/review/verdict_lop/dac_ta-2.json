@@ -1,0 +1,141 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1813",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5e79e8ea0267b8811ded71218a3b6b920610a94468e9dddae4e41471d1e54aca",
+  "luc": "2026-12-23T19:23:00Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/reviews/wp1813-r2-dac-ta/luot-2.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "N-01",
+      "class_slug": "spec-nghiem-thu-ghep-khong-phu-tep-ngoai-T1",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-can-cu-nang-tran-sai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-ke-thua-r1-bo-sot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-hinh-dang-ke-thua-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-ghep-khong-phu-tep-ngoai-T1",
+      "finding_ids": [
+        "N-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A9 so dãy theo thứ tự; A4, A5 đòi tập ID T = B + ID mới của T1. Xoá một dòng @ca: so dãy khác, so tập vẫn bằng."
+    },
+    {
+      "finding_id_truoc": "F-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A9 tách B..C (so dãy với T1) khỏi C..T (hunk L1, L2, finding có ID)."
+    },
+    {
+      "finding_id_truoc": "F-03",
+      "class_slug": "spec-can-cu-nang-tran-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "can_cu nói tách được và nêu cái giá; đo +534/-48, T1 +510/-43."
+    },
+    {
+      "finding_id_truoc": "F-04",
+      "class_slug": "spec-ke-thua-r1-bo-sot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Có câu kế thừa r1 và đặc tả cha, đủ các nghĩa vụ; A5 ghi môi trường F."
+    },
+    {
+      "finding_id_truoc": "F-05",
+      "class_slug": "governance-executor-and-reviewer-assurance-conflict",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Reviewer phải khác họ claude và openai, khai model_family kèm mức bằng chứng; câu đọc lại trước land đã trở lại."
+    },
+    {
+      "finding_id_truoc": "F-06",
+      "class_slug": "kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục tiêu 2 và A8 phủ mọi lý do p chưa thoát."
+    },
+    {
+      "finding_id_truoc": "F-07",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Duyệt băm cho đúng một cặp, từ cặp thứ hai hỏi E2."
+    },
+    {
+      "finding_id_truoc": "F-08",
+      "class_slug": "spec-hinh-dang-ke-thua-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã thêm, khớp wp1803 ma-2.json."
+    },
+    {
+      "finding_id_truoc": "F-09",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Có permalink c66b07bd, nhóm ID và bốn ca lai."
+    }
+  ]
+}

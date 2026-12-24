@@ -461,7 +461,8 @@ impl Backup {
             return Err(format!("tệp cũ quá lớn để lưu lại ({} MB)", len / MB));
         }
         let (day, time) = utc(now);
-        let secret = names.iter().any(|n| self.is_secret(n));
+        let real = real_path(src).ok();
+        let secret = names.iter().copied().chain(real.as_deref()).any(|n| self.is_secret(n));
         let dir = self.root.join(if secret { "secret" } else { &day });
         self.make_dir(&dir)?;
         if (self.free_bytes)(&dir).is_some_and(|free| free < len + self.keep_free) {
@@ -586,7 +587,7 @@ pub struct FileGuard {
     released: Condvar,
     next_token: AtomicU64,
     #[cfg(test)]
-    swap_blocked: AtomicBool,
+    swap_blocked: Mutex<Option<&'static str>>,
 }
 
 struct Held<'a> {
@@ -625,7 +626,7 @@ impl FileGuard {
             released: Condvar::new(),
             next_token: AtomicU64::new(1),
             #[cfg(test)]
-            swap_blocked: AtomicBool::new(false),
+            swap_blocked: Mutex::new(None),
         });
         let weak = Arc::downgrade(&guard);
         let tick = guard.timing.tick;
@@ -963,8 +964,15 @@ impl FileGuard {
         let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
         let tmp_name = format!(".dkmt-tmp-{}{}", &generate_random_secret_hex()[..16], ext);
         let tmp = path.with_file_name(&tmp_name);
-        // Created here so that it never has wider access rights than the file it replaces.
-        let made = OpenOptions::new().write(true).create_new(true).open(&tmp);
+        // Created here so that on Unix it never has wider access rights than the file it replaces.
+        // On Windows it has the rights of the folder until the swap; setting them would cost a process.
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        if target.old.is_some() {
+            std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
+        }
+        let made = opts.open(&tmp);
         #[cfg(unix)]
         let made = made.and_then(|f| match fs::metadata(path) {
             Ok(old) => f.set_permissions(old.permissions()),
@@ -1002,8 +1010,11 @@ impl FileGuard {
             return Err(changed("tệp vừa bị chương trình khác sửa hoặc tạo ra"));
         }
         #[cfg(test)]
-        if self.swap_blocked.load(Ordering::SeqCst) {
+        if let Some(text) = *lock(&self.swap_blocked) {
             drop_tmp();
+            if !text.is_empty() {
+                fs::write(path, text).unwrap();
+            }
             return Ok(None);
         }
         let placed = if target.old.is_some() { swap_in(&tmp, path) } else { place_new(&tmp, path) };
@@ -1074,7 +1085,7 @@ mod tests {
             let timing = Timing {
                 lock_wait: Duration::from_secs(3),
                 ask_sessions: Duration::from_millis(500),
-                restart_gap: Duration::from_millis(300),
+                restart_gap: Duration::from_millis(1500),
                 tick: Duration::from_millis(30),
             };
             let guard = FileGuard::new(Arc::clone(&fake.bridge), backup, timing);
@@ -1094,6 +1105,7 @@ mod tests {
                 Ok((v, meta)) => {
                     let text = v.pointer("/result/content/0/text").and_then(|t| t.as_str()).unwrap_or("");
                     let code = text.strip_prefix("DKMT_REFUSED ").and_then(|t| t.split(':').next());
+                    assert!(code.is_none() || (failed(&v) && v.get("error").is_none()), "{v}");
                     (code.unwrap_or(text).to_string(), meta)
                 }
                 Err(e) => (format!("ERR {}", e.executed.to_json()), Meta::new()),
@@ -1201,7 +1213,7 @@ mod tests {
     #[test]
     fn writes_directly_when_the_file_cannot_be_swapped() {
         let r = Rig::new(5000);
-        r.guard.swap_blocked.store(true, Ordering::SeqCst);
+        *lock(&r.guard.swap_blocked) = Some("");
         for hash in [Some(sha("old")), None] {
             let t = r.file("open.txt", "old");
             let n = r.copies().len();
@@ -1209,9 +1221,13 @@ mod tests {
             assert_eq!((read(&t).as_str(), r.copies().len()), ("new", n + 1), "{text}");
             assert!(meta["warnings"].to_string().contains("ghi thẳng"));
         }
+        *lock(&r.guard.swap_blocked) = Some("outside");
+        let t = r.file("open.txt", "old");
+        let (code, _) = r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") }));
+        assert_eq!((code.as_str(), read(&t).as_str()), ("HASH_MISMATCH", "outside"));
         assert!(r.no_temp_left());
         let full = Rig::with(5000, |b| b.max_file = 2);
-        full.guard.swap_blocked.store(true, Ordering::SeqCst);
+        *lock(&full.guard.swap_blocked) = Some("");
         let t = full.file("open.txt", "old");
         for hash in [Some(sha("old")), None] {
             let (code, _) = full.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": hash }));
@@ -1299,6 +1315,9 @@ mod tests {
             use std::os::unix::fs::PermissionsExt;
             let mode = |p: &Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
             assert_eq!((mode(&r.copies()[0]), mode(&b.root)), (0o600, 0o700));
+            let link = r.dir.join("harmless.txt");
+            std::os::unix::fs::symlink(r.file("k.pem", "s"), &link).unwrap();
+            assert!(b.save(&link, &[link.as_path()], now).unwrap().0.to_string_lossy().contains("secret"));
         }
         #[cfg(windows)]
         {
@@ -1329,6 +1348,16 @@ mod tests {
             symlink(r.dir.join("nowhere"), r.dir.join("broken")).unwrap();
             assert_eq!(r.call("write_file", json!({ "path": r.dir.join("broken"), "content": "x" })).0, "BAD_PATH");
         }
+        #[cfg(windows)]
+        {
+            let p = r.file("m.txt", "old");
+            let icacls = |args: &[&str]| std::process::Command::new("icacls.exe").arg(&p).args(args).output().unwrap().stdout;
+            icacls(&["/inheritance:r", "/grant:r", &format!("{}:F", std::env::var("USERNAME").unwrap())]);
+            let before = icacls(&[]);
+            assert!(!String::from_utf8_lossy(&before).contains("(I)"));
+            r.call("write_file", json!({ "path": p, "content": "new" }));
+            assert_eq!((read(&p).as_str(), icacls(&[])), ("new", before));
+        }
     }
 
     /// N8: a write beside the target that wakes up late touches nothing.
@@ -1352,13 +1381,21 @@ mod tests {
         assert_eq!(r.call("write_file", json!({ "path": t, "mode": "append", "content": "x", "hang": true })).0, "ERR \"unknown\"");
         assert_eq!(r.call("write_file", json!({ "path": t, "content": "x" })).0, "STUCK_WRITE");
         assert!(r.call("write_file", json!({ "path": u, "content": "x" })).0.contains("wrote"));
-        // An error answer is not "no session": no restart.
-        thread::sleep(Duration::from_millis(700));
-        assert_eq!(r.fake.bridge.current_gen(), Some(1));
+        // An error answer is not "no session", and a running command must not be cut off: no restart.
+        for answer in ["ERROR", "PID: 7, Blocked: false, Runtime: 1s"] {
+            r.fake.sessions(answer);
+            thread::sleep(Duration::from_millis(700));
+            assert_eq!(r.fake.bridge.current_gen(), Some(1), "{answer}");
+        }
         r.fake.sessions("No active sessions");
         assert!(wait_for(|| r.guard.late_writes() == 0 && r.guard.gate.try_seal().is_some()));
         assert!(r.call("write_file", json!({ "path": t, "content": "free" })).0.contains("wrote"));
         assert_eq!((read(&t).as_str(), r.fake.bridge.current_gen()), ("free", Some(2)));
+        // The next restart keeps its distance.
+        r.call("write_file", json!({ "path": t, "mode": "append", "content": "x", "hang": true }));
+        thread::sleep(Duration::from_millis(500));
+        assert_eq!(r.fake.bridge.current_gen(), Some(2));
+        assert!(wait_for(|| r.guard.late_writes() == 0));
     }
 
     #[test]

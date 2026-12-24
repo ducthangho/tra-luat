@@ -11,8 +11,10 @@ if "%DKMT_FROM_SOURCE%"=="1" goto run
 set "SUMS=%~dp0..\bin\SHA256SUMS"
 set "ID="
 set "WHY=bin\SHA256SUMS is missing or damaged"
-if exist "%SUMS%" for /f "usebackq tokens=1-3" %%a in ("%SUMS%") do if "%%a %%b"=="# build" set "ID=%%c"
-if not defined ID goto fallback
+if exist "%SUMS%" for /f "usebackq tokens=1-2*" %%a in ("%SUMS%") do if "%%a %%b"=="# build" set "ID=%%c"
+if not "%ID:~0,4%%ID:~16%"=="src-" goto fallback
+if "%ID:~15%"=="" goto fallback
+for /f "eol=a delims=-0123456789abcdef" %%x in ("%ID:~3%") do goto fallback
 set "HOMEBIN=%USERPROFILE%\.dkmt\bin"
 set "DIR=%HOMEBIN%\%ID%"
 if exist "%DIR%\%EXE%" goto run
@@ -26,20 +28,20 @@ set /a TRY=0
 :newtmp
 set /a TRY+=1
 if %TRY% gtr 20 goto fallback
-set "TMPDIR=%DIR%.%RANDOM%%RANDOM%"
-md "%TMPDIR%" 2>nul || goto newtmp
+set "STAGE=%DIR%.%RANDOM%%RANDOM%"
+md "%STAGE%" 2>nul || goto newtmp
 call :add dkmt-router.exe && call :add dkmt-hostd.exe || goto drop
 set /a TRY=0
 :rename
-ren "%TMPDIR%" "%ID%" 2>nul && goto run
+ren "%STAGE%" "%ID%" 2>nul && goto run
 if exist "%DIR%\%EXE%" goto drop
 set /a TRY+=1
 set "WHY=cannot create %DIR%"
 rem A virus scanner may still hold the new files.
 if %TRY% leq 5 ping -n 2 127.0.0.1 >nul & goto rename
 :drop
-del /q "%TMPDIR%\*.exe" 2>nul
-rd "%TMPDIR%" 2>nul
+del /q "%STAGE%\*.exe" 2>nul
+rd "%STAGE%" 2>nul
 if exist "%DIR%\%EXE%" goto run
 
 :fallback
@@ -47,22 +49,23 @@ if "%EXE%"=="dkmt-hostd.exe" >&2 echo dkmt: %WHY%; dkmt host needs the prebuilt 
 >&2 echo dkmt: %WHY%; using dc-router.py
 set "PY=py -3"
 python --version >nul 2>&1 && set "PY=python"
-%PY% "%~dp0dc-router.py" %*
+endlocal & setlocal DisableDelayedExpansion & set "DKMT_SKILL_DIR=%DKMT_SKILL_DIR%" & %PY% "%~dp0dc-router.py" %*
 exit /b %ERRORLEVEL%
 
 :run
-"%DIR%\%EXE%" %*
+rem The program must not inherit the variables of this file.
+endlocal & setlocal DisableDelayedExpansion & set "DKMT_SKILL_DIR=%DKMT_SKILL_DIR%" & "%DIR%\%EXE%" %*
 exit /b %ERRORLEVEL%
 
 :add
 set "WHY=bin\windows-x64\%1 does not match SHA256SUMS"
 set "WANT="
 set "GOT="
-copy /b "%~dp0..\bin\windows-x64\%1" "%TMPDIR%\%1" >nul 2>&1 || exit /b 1
+copy /b "%~dp0..\bin\windows-x64\%1" "%STAGE%\%1" >nul 2>&1 || exit /b 1
 for /f "usebackq tokens=1,2" %%a in ("%SUMS%") do if "%%b"=="windows-x64/%1" set "WANT=%%a"
-for /f "skip=1 delims=" %%h in ('certutil -hashfile "%TMPDIR%\%1" SHA256') do if not defined GOT set "GOT=%%h"
+for /f "skip=1 delims=" %%h in ('certutil -hashfile "%STAGE%\%1" SHA256') do if not defined GOT set "GOT=%%h"
 if not defined WANT exit /b 1
 if /i not "%GOT: =%"=="%WANT%" exit /b 1
 set "WHY=the prebuilt %1 does not run here"
-"%TMPDIR%\%1" --version >nul 2>&1 || exit /b 1
+"%STAGE%\%1" --version >nul 2>&1 || exit /b 1
 exit /b 0

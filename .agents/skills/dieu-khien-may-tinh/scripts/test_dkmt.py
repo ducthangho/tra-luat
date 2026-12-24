@@ -522,14 +522,23 @@ g['_remove_lock'] = swapped
 print(take())""", "mjs": """const real = removeLock;
 removeLock = (f, may) => { removeLock = real; fs.rmSync(f); fs.writeFileSync(f, 'third'); return real(f, may); };
 console.log(take());"""}
-LOST_LOCK = {"py": "g['_acquire_lock'] = lambda *a: 'mine'; g['_persist_refreshed_token_to_file'](target, 'ME', 'b')",
-             "mjs": "acquireLock = () => 'mine'; persistRefreshedTokenToFile(target, 'ME', 'b');"}
+# Neither a refreshed token nor any file of a cloud bundle may be written; prints the bundle files that were.
+LOST_LOCK = {"py": """g['_acquire_lock'] = lambda *a: 'mine'; g['_persist_refreshed_token_to_file'](target, 'ME', 'b')
+cfg, SN = lock.parent / 'cfg', __import__('types').SimpleNamespace
+g['_config_dir'] = lambda: cfg
+g['materialize_cloud_bundle'](SN(raw_devices={}, raw_tunnels={}, rev=1, updated_at=''), True)
+print([p.name for p in cfg.iterdir()])""",
+             "mjs": """acquireLock = () => 'mine'; persistRefreshedTokenToFile(target, 'ME', 'b');
+const CONFIG_DIR = path.join(path.dirname(target), 'cfg'), TUNNEL_FILES = [], DEVICE_FILES = [];
+materializeCloudBundle({ rawDevices: {}, rawTunnels: {}, rev: 1, updatedAt: '' });
+console.log(JSON.stringify(fs.readdirSync(CONFIG_DIR)));"""}
 
 
 def lock_cases(tmp: Path):
     """The lock of the configuration files, in dc-router.py and dc-mcp-server.mjs."""
     js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
-    js = js[js.index("function isStale("):js.index("/** Fresh connect token")]
+    js = "".join(js[js.index(a):js.index(b)] for a, b in (
+        ("function isStale(", "/** Fresh connect token"), ("/** Atomic replacement", "/** Fill an empty config")))
 
     def run(kind, body, text="old", age=20.0, guard=False):
         lock = Path(tempfile.mkdtemp(dir=tmp)) / "c.json.lock"
@@ -560,8 +569,8 @@ def lock_cases(tmp: Path):
         assert len(code) == 32 and now == code, (code, now)
 
     def lost_lock_writes_nothing(kind):
-        _, _, now, config = run(kind, LOST_LOCK[kind], text="third", age=0)
-        assert '"token": "a"' in config and now == "third", (now, config)
+        files, _, now, config = run(kind, LOST_LOCK[kind], text="third", age=0)
+        assert '"token": "a"' in config and (now, files) == ("third", "[]"), (now, config, files)
 
     return {f"lock:{kind}:{f.__name__}": partial(f, kind) for kind in ("py", "mjs")
             for f in (late_thief, guard_is_respected, empty_lock_is_taken_again, lost_lock_writes_nothing)}
@@ -769,7 +778,8 @@ def launcher_cases(tmp: Path):
         shutil.copytree(SKILL / "bin", skill / "bin")
         for f in ("dkmt", "dkmt.cmd"):
             shutil.copy(HERE / f, skill / "scripts" / f)
-        (skill / "scripts" / "dc-router.py").write_text("import sys; print('PY', *sys.argv[1:])", encoding="utf-8")
+        (skill / "scripts" / "dc-router.py").write_text(
+            "import os, sys; print('PY', *sys.argv[1:], *({'STAGE', 'DIR', 'EXE', 'ID', 'HOMEBIN'} & set(os.environ)))", encoding="utf-8")
         (skill / "references" / "devices.json").write_text('[{"alias": "FROM-SKILL", "name": "X-PC", "deviceId": "d"}]', encoding="utf-8")
         cargo = trap / ("cargo.cmd" if WINDOWS else "cargo")
         cargo.write_text("@echo x>\"%~dp0ran\"\n" if WINDOWS else '#!/bin/sh\ntouch "$(dirname "$0")/ran"\n', encoding="utf-8")
@@ -802,9 +812,9 @@ def launcher_cases(tmp: Path):
                 assert build in out and not err, (out, err)
         assert [d.name for d in installed.iterdir()] == [build]
 
-    def damaged(change):
+    def damaged(change, **env):
         go, installed, _ = setup(change)
-        out, err = go("list_devices", "--json")
+        out, err = go("list_devices", "--json", **env)
         assert out == "PY list_devices --json" and err.startswith("dkmt: ") and err.count("\n") == 1, (out, err)
         assert not installed.exists() or not list(installed.iterdir()), "a rejected copy was left behind"
 
@@ -824,6 +834,11 @@ def launcher_cases(tmp: Path):
         f = skill / "bin" / BIN.name / router
         f.write_bytes(b"not a program")
         edit_sums(rf"^\w+(?=  {BIN.name}/{re.escape(router)}$)", hashlib.sha256(f.read_bytes()).hexdigest())(skill)
+
+    def other_machine(skill):
+        if not WINDOWS:
+            (skill.parent / "trap" / "uname").write_text("#!/bin/sh\necho Linux aarch64\n", encoding="utf-8")
+            (skill.parent / "trap" / "uname").chmod(0o755)
 
     def failed_command_is_not_repeated():
         go, _, _ = setup()
@@ -847,6 +862,10 @@ def launcher_cases(tmp: Path):
         shutil.copy(BIN / router, own / router)
         flip_a_byte(skill)
         assert build in go("--version", DKMT_FROM_SOURCE="1")[0]
+        if WINDOWS:
+            shutil.copy(os.environ["COMSPEC"], own / router)
+            names = {line.split("=")[0] for line in go("/d", "/c", "set", DKMT_FROM_SOURCE="1")[0].splitlines()}
+            assert "DKMT_SKILL_DIR" in names and not names & {"STAGE", "DIR", "EXE", "ID", "HOMEBIN"}, names
 
     cases = {f.__name__: f for f in (first_command_runs_rust, first_commands_at_the_same_time,
                                      failed_command_is_not_repeated, host_command, own_build_on_request)}
@@ -856,6 +875,9 @@ def launcher_cases(tmp: Path):
         "no_sums": lambda skill: (skill / "bin" / "SHA256SUMS").unlink(),
     }.items():
         cases[f"damaged:{name}"] = partial(damaged, change)
+    for bad in ("..", "bad-id", build + "0", build[:-1], build[:-1] + "g", "src-;" + build[5:], build + " x"):
+        cases[f"damaged:build:{bad}"] = partial(damaged, edit_sums("^# build.*$", f"# build {bad}"))
+    cases["other_machine"] = partial(damaged, other_machine, PROCESSOR_ARCHITECTURE="ARM64")
     return {f"launcher:{n}": f for n, f in cases.items()}
 
 

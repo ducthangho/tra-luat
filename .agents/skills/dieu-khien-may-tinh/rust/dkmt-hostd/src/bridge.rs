@@ -1050,6 +1050,10 @@ rl.on('line', line => {
   if (m.method !== 'tools/call') return;
   fs.appendFileSync(__filename + '.log', line + '\n');
   if (p.name === 'exit') return process.exit(1);
+  if (p.name === 'last_words') {
+    const bye = JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: 'bye' }] } });
+    return process.stdout.write('-\n'.repeat(30000) + bye + '\n', () => process.exit(1));
+  }
   if (p.name === 'exit_keeping_stdout') {
     require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 15000)'], { stdio: ['ignore', 'inherit', 'ignore'], detached: true }).unref();
     return setTimeout(() => process.exit(1), 100);
@@ -1180,6 +1184,21 @@ mod tests {
             thread::scope(|s| {
                 let all: Vec<_> = (0..8).map(|_| s.spawn(|| echo(br, 0))).collect();
                 all.into_iter().for_each(|t| assert_eq!(t.join().unwrap(), "hi"));
+            });
+        }
+    }
+
+    /// N3: a status query that sees the exit first does not throw away the last answer.
+    #[test]
+    fn last_words_of_a_child_arrive() {
+        let f = Fake::new(20_000);
+        for round in 0..10 {
+            thread::scope(|s| {
+                let call = s.spawn(|| text(f.bridge.call_tool("last_words", Map::new(), None)));
+                while !call.is_finished() {
+                    f.bridge.status_snapshot();
+                }
+                assert_eq!(call.join().unwrap(), "bye", "round {round}");
             });
         }
     }

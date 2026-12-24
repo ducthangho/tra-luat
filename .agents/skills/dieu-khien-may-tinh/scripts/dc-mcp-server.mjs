@@ -2137,20 +2137,20 @@ function pullCloudBundle(key, source) {
   return entry.promise;
 }
 
-/** Atomic replacement; the new file is readable by its owner only (mode 0600 on Unix). */
-function writePrivateJson(file, value) {
+/** Atomic replacement, not done once the lock `held` [file, code] is lost. The new file is readable by its owner only (mode 0600 on Unix). */
+function writePrivateJson(file, value, held) {
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
   try {
     fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    fs.renameSync(tmp, file);
+    if (!held || ownsLock(...held)) fs.renameSync(tmp, file);
   } finally {
     fs.rmSync(tmp, { force: true });
   }
 }
 
-function writeCloudState(bundle) {
+function writeCloudState(bundle, held) {
   const state = { rev: bundle.rev, updatedAt: bundle.updatedAt, fetchedAtEpoch: Math.floor(Date.now() / 1000) };
-  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state);
+  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state, held);
 }
 
 /** Tunnels go last, because that file marks the bootstrap as done. */
@@ -2163,10 +2163,10 @@ function materializeCloudBundle(bundle) {
   try {
     if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return; // Another process was faster.
     if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) {
-      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices);
+      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices, [lockFile, code]);
     }
-    writeCloudState(bundle);
-    if (ownsLock(lockFile, code)) writePrivateJson(target, bundle.rawTunnels);
+    writeCloudState(bundle, [lockFile, code]);
+    writePrivateJson(target, bundle.rawTunnels, [lockFile, code]);
   } finally {
     releaseLock(lockFile, code);
   }

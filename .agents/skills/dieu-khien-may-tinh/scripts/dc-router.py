@@ -1036,21 +1036,22 @@ def _pull_cloud_bundle(key: str, source: str | Path) -> CloudBundle:
         return bundle
 
 
-def write_private_json(path: Path, value: Any) -> None:
-    """Atomic replacement; the new file is readable by its owner only (mode 0600 on Unix)."""
+def write_private_json(path: Path, value: Any, held: tuple = ()) -> None:
+    """Atomic replacement, not done once the lock `held` (path, code) is lost; the new file is readable by its owner only (mode 0600 on Unix)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.tmp-")
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        os.replace(tmp_name, path)
+        if not held or _owns_lock(*held):
+            os.replace(tmp_name, path)
     finally:
         Path(tmp_name).unlink(missing_ok=True)
 
 
-def write_cloud_state(bundle: CloudBundle) -> None:
+def write_cloud_state(bundle: CloudBundle, held: tuple = ()) -> None:
     state = {"rev": bundle.rev, "updatedAt": bundle.updated_at, "fetchedAtEpoch": int(time.time())}
-    write_private_json(_config_dir() / "dkmt-cloud-state.json", state)
+    write_private_json(_config_dir() / "dkmt-cloud-state.json", state, held)
 
 
 def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False) -> None:
@@ -1063,10 +1064,9 @@ def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False) -> No
         if not overwrite and any(p.exists() for p in _tunnel_file_candidates()):
             return  # Another process was faster.
         if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())):
-            write_private_json(_config_dir() / "devices.json", bundle.raw_devices)
-        write_cloud_state(bundle)
-        if _owns_lock(lock, code):
-            write_private_json(target, bundle.raw_tunnels)
+            write_private_json(_config_dir() / "devices.json", bundle.raw_devices, (lock, code))
+        write_cloud_state(bundle, (lock, code))
+        write_private_json(target, bundle.raw_tunnels, (lock, code))
     finally:
         _release_lock(lock, code)
 

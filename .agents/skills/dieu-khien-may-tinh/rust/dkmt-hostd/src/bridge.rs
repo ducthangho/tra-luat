@@ -1200,6 +1200,8 @@ mod tests {
                 }
                 assert_eq!(call.join().unwrap(), "bye", "round {round}");
             });
+            // The next call must not reach a child that has answered and is about to exit.
+            assert!(wait_for(|| !f.bridge.status_snapshot().0));
         }
     }
 

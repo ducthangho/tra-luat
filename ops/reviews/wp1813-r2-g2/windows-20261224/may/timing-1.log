@@ -1,0 +1,78 @@
+2026-12-24T10:18:03Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:03Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:03Z\n'}
+2026-12-24T10:18:04Z {'key': 'T', 'identity': ['fc1425011968a810058e96feb43af25a45d3cbce', '7ceeb774464b4d717d923a0ed4cc49dcdbc41cb4', '3dd15c054cdddb586c47f106dfdb55b3ed4eb391'], 'clean': True}
+2026-12-24T10:18:11Z {'host': 'DESKTOP-T9R33P2', 'python': 'C:\\Program Files\\Python312\\python.exe', 'script': '6638d8f165f4e0168ae94d712806772edea5829c2131592c53bb67d8af5a0e12', 'plan': '3 rounds of between/masked/held, controlled, not acceptance'}
+2026-12-24T10:18:11Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:11Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:11Z\n'}
+short_id  : bb72ddad
+run_id    : bb72ddad958b401899004a5d71350e3d
+so        : C:\Users\<user>\AppData\Local\Temp\lt_ykym4mlt\runs\bb72ddad
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.195s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:16Z {'mode': 'between', 'id': '1-between', 'keys': [[7292, 'win:134425810925807296'], [7292, 'win:134425810925807296'], [7292, 'win:134425810925807296'], [24832, None], [16308, 'win:134425810927915692']], 'root': 7292, 'middle': 24832, 'child': 16308, 'in_snapshot
+2026-12-24T10:18:16Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:16Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:16Z\n'}
+short_id  : 4784265f
+run_id    : 4784265f28d34b8cbee24d3d7707ef28
+so        : C:\Users\<user>\AppData\Local\Temp\lt_zg_jr4hq\runs\4784265f
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.228s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-24T10:18:21Z {'mode': 'masked', 'id': '1-masked', 'keys': [[12968, 'win:134425810974985513'], [12968, 'win:134425810974985513'], [12968, 'win:134425810974985513'], [23140, 'win:134425810975683834'], [23140, None]], 'root': 12968, 'middle': 23140, 'child': 28572, 'in_snapsh
+2026-12-24T10:18:21Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:21Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:21Z\n'}
+short_id  : cc91d7a3
+run_id    : cc91d7a36a3241fdaf41a0d933bf242e
+so        : C:\Users\<user>\AppData\Local\Temp\lt_6mobv5l_\runs\cc91d7a3
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.114s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:26Z {'mode': 'held', 'id': '1-held', 'keys': [[25708, 'win:134425811032294959'], [25708, 'win:134425811032294959'], [25708, 'win:134425811032294959'], [27092, 'win:134425811038366733'], [27092, 'win:134425811038366733'], [18412, 'win:134425811039146525']], 'root':
+2026-12-24T10:18:27Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:26Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:26Z\n'}
+short_id  : 8342834c
+run_id    : 8342834cc3634d8fb46ad7695dfc9f06
+so        : C:\Users\<user>\AppData\Local\Temp\lt_29je5ugo\runs\8342834c
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.114s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-24T10:18:31Z {'mode': 'masked', 'id': '2-masked', 'keys': [[29260, 'win:134425811076609046'], [29260, 'win:134425811076609046'], [29260, 'win:134425811076609046'], [26244, 'win:134425811077274088'], [26244, None]], 'root': 29260, 'middle': 26244, 'child': 23920, 'in_snapsh
+2026-12-24T10:18:31Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:31Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:31Z\n'}
+short_id  : e4d13fbf
+run_id    : e4d13fbf7f304b62a23725a6c848a75c
+so        : C:\Users\<user>\AppData\Local\Temp\lt_ubl6n5wg\runs\e4d13fbf
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.111s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:37Z {'mode': 'held', 'id': '2-held', 'keys': [[22652, 'win:134425811133651760'], [22652, 'win:134425811133651760'], [22652, 'win:134425811133651760'], [24204, 'win:134425811134266994'], [24204, 'win:134425811134266994'], [21120, 'win:134425811140156877']], 'root':
+2026-12-24T10:18:37Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:37Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:37Z\n'}
+short_id  : a6411e6a
+run_id    : a6411e6afb8c4d2e8d133d1d84481b99
+so        : C:\Users\<user>\AppData\Local\Temp\lt_a9jevuc6\runs\a6411e6a
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.352s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:43Z {'mode': 'between', 'id': '2-between', 'keys': [[13728, 'win:134425811183473636'], [13728, 'win:134425811183473636'], [13728, 'win:134425811183473636'], [14412, None], [27864, 'win:134425811185226702']], 'root': 13728, 'middle': 14412, 'child': 27864, 'in_snap
+2026-12-24T10:18:43Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:43Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:43Z\n'}
+short_id  : c9d59e36
+run_id    : c9d59e36a65a4bae84017277de554013
+so        : C:\Users\<user>\AppData\Local\Temp\lt_zi054v2h\runs\c9d59e36
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.027s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:48Z {'mode': 'held', 'id': '3-held', 'keys': [[5388, 'win:134425811245348425'], [5388, 'win:134425811245348425'], [5388, 'win:134425811245348425'], [21860, 'win:134425811245993099'], [21860, 'win:134425811245993099'], [25992, 'win:134425811246572343']], 'root': 53
+2026-12-24T10:18:48Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:48Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:48Z\n'}
+short_id  : 2aac0df2
+run_id    : 2aac0df2bf8a46f8b21cd554efd53cdd
+so        : C:\Users\<user>\AppData\Local\Temp\lt_tsyk5fva\runs\2aac0df2
+trang thai: qua_han  ma_thoat=124
+thoi luong: 3.042s  stdout=0B  stderr=0B
+ly do     : qua han: job: da tat ca cay
+2026-12-24T10:18:53Z {'mode': 'between', 'id': '3-between', 'keys': [[6440, 'win:134425811294622560'], [6440, 'win:134425811294622560'], [6440, 'win:134425811294622560'], [8804, None], [1500, 'win:134425811295897720']], 'root': 6440, 'middle': 8804, 'child': 1500, 'in_snapshot': T
+2026-12-24T10:18:53Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:18:03Z\t2026-12-24T12:08:53Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:18:53Z\n'}
+short_id  : e79521e4
+run_id    : e79521e43ffb40c8b27be3310d60085d
+so        : C:\Users\<user>\AppData\Local\Temp\lt_cs446ff_\runs\e79521e4
+trang thai: qua_han  ma_thoat=125
+thoi luong: 3.101s  stdout=0B  stderr=0B
+ly do     : qua han: job rong, anh chup khong do duoc
+2026-12-24T10:18:57Z {'mode': 'masked', 'id': '3-masked', 'keys': [[28724, 'win:134425811341950969'], [28724, 'win:134425811341950969'], [28724, 'win:134425811341950969'], [27024, 'win:134425811342703986'], [27024, None]], 'root': 28724, 'middle': 27024, 'child': 15328, 'in_snapsh
+2026-12-24T10:18:57Z {'key': 'T', 'identity': ['fc1425011968a810058e96feb43af25a45d3cbce', '7ceeb774464b4d717d923a0ed4cc49dcdbc41cb4', '3dd15c054cdddb586c47f106dfdb55b3ed4eb391'], 'clean': True}
+2026-12-24T10:18:57Z {'timing_done': True}
+2026-12-24T10:18:57Z {'lock': ''}

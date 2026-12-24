@@ -1,0 +1,30 @@
+2026-12-24T10:24:08Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:14:08Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:24:08Z\n'}
+2026-12-24T10:24:09Z {'key': 'B', 'identity': ['72a409fc6b83d89cae023f547bcf449ad2facd66', '0dc7c2b7a1de071ada62f5e6ad2c08afda65a400', '6c047b9fe5294ae77abfcbb63c75e60403c38b4b', '3462ce95e8c94bdcb75cf1bd4c635df985a0e4b9'], 'clean': True}
+2026-12-24T10:24:09Z {'key': 'T', 'identity': ['fc1425011968a810058e96feb43af25a45d3cbce', '7ceeb774464b4d717d923a0ed4cc49dcdbc41cb4', '3dd15c054cdddb586c47f106dfdb55b3ed4eb391'], 'clean': True}
+2026-12-24T10:24:09Z {'pid': 22708, 'cmd': ['measure.py', 'group'], 'baseline': '72a409fc6b83d89cae023f547bcf449ad2facd66', 'target': 'fc1425011968a810058e96feb43af25a45d3cbce', 'source': '575987cb2bca764dbbc02ba57938bff81f9fca18408e9c47d581a5ec13cb3265', 'preexisting_python': '',
+2026-12-24T10:24:09Z {'pair': 'M3', 'sequence': ['B', 'T'], 'suite': 'launcher_test', 'mode': 'F'}
+2026-12-24T10:24:09Z {'key': 'B', 'identity': ['72a409fc6b83d89cae023f547bcf449ad2facd66', '0dc7c2b7a1de071ada62f5e6ad2c08afda65a400', '6c047b9fe5294ae77abfcbb63c75e60403c38b4b', '3462ce95e8c94bdcb75cf1bd4c635df985a0e4b9'], 'clean': True}
+2026-12-24T10:24:09Z {'begin': 'full-B', 'cmd': ['C:\\Program Files\\Python312\\python.exe', '-B', '-u', 'F:\\tl-win\\session_015Gtxra8Yo8jUsUzWA15qEK\\B\\.claude\\dev\\launcher_test.py', '--nhat-ky', 'C:\\tl-win\\session_015Gtxra8Yo8jUsUzWA15qEK\\out\\full-B.journal'], 'mode': 'F
+2026-12-24T10:29:09Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:19:09Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:29:09Z\n'}
+2026-12-24T10:34:09Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:24:09Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:34:09Z\n'}
+2026-12-24T10:39:09Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:29:09Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:39:09Z\n'}
+2026-12-24T10:44:09Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:34:09Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:44:09Z\n'}
+2026-12-24T10:44:19Z {'end': 'full-B', 'mode': 'F', 'rc': 0, 'seconds': 1209.86, 'complete': True, 'passed': 375, 'skipped': 111, 'failed': [], 'total': 486, 'signature': False, 'skip_exact': True, 'log_sha256': '7c6733de4023bbe5a02f0d1bc3fdd821bf1676c8c42e8064fcce476b414e23be', '
+2026-12-24T10:44:20Z {'key': 'B', 'identity': ['72a409fc6b83d89cae023f547bcf449ad2facd66', '0dc7c2b7a1de071ada62f5e6ad2c08afda65a400', '6c047b9fe5294ae77abfcbb63c75e60403c38b4b', '3462ce95e8c94bdcb75cf1bd4c635df985a0e4b9'], 'clean': True}
+2026-12-24T10:44:20Z {'key': 'T', 'identity': ['fc1425011968a810058e96feb43af25a45d3cbce', '7ceeb774464b4d717d923a0ed4cc49dcdbc41cb4', '3dd15c054cdddb586c47f106dfdb55b3ed4eb391'], 'clean': True}
+2026-12-24T10:44:20Z {'begin': 'full-T', 'cmd': ['C:\\Program Files\\Python312\\python.exe', '-B', '-u', 'F:\\tl-win\\session_015Gtxra8Yo8jUsUzWA15qEK\\T\\.claude\\dev\\launcher_test.py', '--nhat-ky', 'C:\\tl-win\\session_015Gtxra8Yo8jUsUzWA15qEK\\out\\full-T.journal'], 'mode': 'F
+2026-12-24T10:49:09Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:39:09Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:49:09Z\n'}
+2026-12-24T10:54:10Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:44:10Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:54:10Z\n'}
+2026-12-24T10:59:10Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:49:10Z\t#1813 r2 nghiem thu Windows\t2026-12-24T10:59:10Z\n'}
+2026-12-24T11:04:10Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:54:10Z\t#1813 r2 nghiem thu Windows\t2026-12-24T11:04:10Z\n'}
+2026-12-24T11:04:24Z {'end': 'full-T', 'mode': 'F', 'rc': 0, 'seconds': 1203.83, 'complete': True, 'passed': 380, 'skipped': 111, 'failed': [], 'total': 491, 'signature': False, 'skip_exact': True, 'log_sha256': '635669ee1521d30adb265bdb3a756778371543ec7334349a53b6ec322652b155', '
+2026-12-24T11:04:24Z {'key': 'T', 'identity': ['fc1425011968a810058e96feb43af25a45d3cbce', '7ceeb774464b4d717d923a0ed4cc49dcdbc41cb4', '3dd15c054cdddb586c47f106dfdb55b3ed4eb391'], 'clean': True}
+2026-12-24T11:06:58Z {'bo': 'launcher_agy', 'key': 'B', 'rc': 0, 'cuoi': ['launcher_agy tests: 18/18 ca QUA · 76/76 dot bien GIET'], 'sha256': '8e89fdcaa731bb469bd04219621f4f270f8df561b65eb6c3e3b0bafbd8309001'}
+2026-12-24T11:09:10Z {'lock': 'session_015Gtxra8Yo8jUsUzWA15qEK\t2026-12-24T10:24:08Z\t2026-12-24T12:59:10Z\t#1813 r2 nghiem thu Windows\t2026-12-24T11:09:10Z\n'}
+2026-12-24T11:09:15Z {'bo': 'launcher_agy', 'key': 'T', 'rc': 0, 'cuoi': ['launcher_agy tests: 19/19 ca QUA · 78/78 dot bien GIET'], 'sha256': '571cb90a71b44352fe27f1d9761dd44517c0ed27e888851411944d677b524f3a'}
+2026-12-24T11:09:23Z {'bo': 'launcher_agy_run', 'key': 'B', 'rc': 0, 'cuoi': ['launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET'], 'sha256': 'b6de84455884c6530894d739445d9a09a3c84e866778f9aea680b4415fdf4ef5'}
+2026-12-24T11:09:29Z {'bo': 'launcher_agy_run', 'key': 'T', 'rc': 0, 'cuoi': ['launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET'], 'sha256': 'b6de84455884c6530894d739445d9a09a3c84e866778f9aea680b4415fdf4ef5'}
+2026-12-24T11:10:22Z {'bo': 'launcher_agy_api', 'key': 'B', 'rc': 0, 'cuoi': ['launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET'], 'sha256': '0ce143c66504c799c1aae9fc32b8b5eafa5a24549440c26de6ba689b62ff1b2b'}
+2026-12-24T11:11:13Z {'bo': 'launcher_agy_api', 'key': 'T', 'rc': 0, 'cuoi': ['launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET'], 'sha256': '0ce143c66504c799c1aae9fc32b8b5eafa5a24549440c26de6ba689b62ff1b2b'}
+2026-12-24T11:11:13Z {'done': 'a5'}
+2026-12-24T11:11:13Z {'lock': ''}

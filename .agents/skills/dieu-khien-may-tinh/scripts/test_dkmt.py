@@ -671,7 +671,8 @@ def hostd_cases(hostd: str, tmp: Path):
             r.start() if replace else r.run("stop")
             if replace:
                 (r.home / "second").write_text(r.state.read_text(encoding="utf-8"), encoding="utf-8")
-            assert answer() == "done", "the command was cut off"
+            text = answer()
+            assert text == "done", f"the command was cut off: {text}"
             if not replace:
                 assert r.children_gone(), "Desktop Commander is still running"
 
@@ -724,7 +725,25 @@ def hostd_cases(hostd: str, tmp: Path):
             assert "DKMT_REFUSED DRAINING" in seen, seen
             status, body = r.post("/shutdown")
             assert (status, body["error"]) == (409, "Already draining"), body
-            assert first()[0] == 200
+            answer = first()
+            assert answer[0] == 200, answer
+
+    def answers_outlive_the_host():
+        # Windows drops what a client has not read yet when the process ends with the connection open.
+        with Rig() as r:
+            def ask(route, body=b""):
+                s = socket.create_connection(("127.0.0.1", r.old["port"]), 30)
+                s.sendall((f"POST {route} HTTP/1.1\r\nHost: localhost\r\nX-DKMT-Secret: {r.old['localSecret']}\r\n"
+                           f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n").encode() + body)
+                return s
+            idle = ask("/mcp", b'{"jsonrpc":"2.0","id":1,"method":"ping"}')
+            time.sleep(0.5)
+            last = ask("/shutdown")
+            time.sleep(1)
+            for s, want in ((idle, b'"result":{}'), (last, b'"exiting":true')):
+                with s, s.makefile("rb") as f:
+                    text = f.read()
+                assert want in text, text
 
     def late_command_reopens_the_gate():
         with Rig() as r:
@@ -758,7 +777,7 @@ def hostd_cases(hostd: str, tmp: Path):
 
     cases = {f.__name__: f for f in (
         tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
-        late_command_reopens_the_gate, shutdown_needs_the_secret)}
+        answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret)}
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
         cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)

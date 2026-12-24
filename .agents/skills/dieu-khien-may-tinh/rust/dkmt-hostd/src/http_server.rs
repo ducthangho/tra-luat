@@ -12,9 +12,8 @@ use crate::sha256::timing_safe_equal_secret;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::net::{Shutdown, TcpListener, TcpStream};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -26,6 +25,8 @@ const DRAIN_LIMIT: Duration = Duration::from_secs(30);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
 const BODY_TIMEOUT: Duration = Duration::from_secs(120);
 const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
+/// How long the end of this process waits for clients to read their last answer.
+const LEAVE_LIMIT: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
 pub struct BridgeServerConfig {
@@ -496,6 +497,7 @@ fn handle_http_connection(
     cfg: &BridgeServerConfig,
     bridge: &Arc<DesktopCommanderBridge>,
     guard: &FileGuard,
+    slot: &Slot,
     started_at: Instant,
 ) {
     let _ = stream.set_nodelay(true);
@@ -560,7 +562,9 @@ fn handle_http_connection(
             ("POST", "/shutdown") => match shut_down(guard, bridge, cfg) {
                 Ok(_sealed) => {
                     let _ = reply.write(reader.get_mut(), 200, Some(&json!({ "ok": true, "exiting": true })));
+                    drop(reader);
                     bridge.close();
+                    slot.close_all();
                     std::process::exit(0);
                 }
                 Err((status, body)) => {
@@ -630,12 +634,33 @@ fn refuse_busy(stream: TcpStream, hostname: &str) {
     drain_briefly(&mut reader);
 }
 
-/// Releases its connection slot when the handler thread ends, even by panic.
-struct Slot(Arc<AtomicUsize>);
+/// A second handle of every open connection. A process that ends with an open socket resets it, and
+/// Windows then throws away whatever the client has not read yet.
+type Connections = Mutex<HashMap<u64, TcpStream>>;
+
+/// Releases its connection when the handler thread ends, even by panic.
+struct Slot(u64, Arc<Connections>);
+
+impl Slot {
+    fn all(&self) -> MutexGuard<'_, HashMap<u64, TcpStream>> {
+        self.1.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Close every connection in order; the caller has dropped its own stream.
+    fn close_all(&self) {
+        self.all().remove(&self.0);
+        self.all().values().for_each(|s| drop(s.shutdown(Shutdown::Write)));
+        // A client that has read everything closes its end, which ends the handler thread.
+        let deadline = Instant::now() + LEAVE_LIMIT;
+        while !self.all().is_empty() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+}
 
 impl Drop for Slot {
     fn drop(&mut self) {
-        self.0.fetch_sub(1, Ordering::SeqCst);
+        self.all().remove(&self.0);
     }
 }
 
@@ -683,20 +708,22 @@ pub fn run_bridge_http_server(
     );
 
     let cfg = Arc::new(cfg);
-    let open = Arc::new(AtomicUsize::new(0));
-    for stream in listener.incoming().flatten() {
-        let slot = Slot(Arc::clone(&open));
-        let others = open.fetch_add(1, Ordering::SeqCst);
+    let open = Arc::new(Connections::default());
+    for (id, stream) in (0..).zip(listener.incoming().flatten()) {
+        let Ok(second) = stream.try_clone() else { continue };
+        let slot = Slot(id, Arc::clone(&open));
+        let others = slot.all().len();
+        slot.all().insert(id, second);
         if others >= MAX_CONNECTIONS + MAX_BUSY_REPLIES {
             continue;
         }
         let (cfg, bridge, guard) = (Arc::clone(&cfg), Arc::clone(&bridge), Arc::clone(&guard));
         thread::spawn(move || {
-            let _slot = slot;
+            let slot = slot;
             if others >= MAX_CONNECTIONS {
                 refuse_busy(stream, &bridge.hostname);
             } else {
-                handle_http_connection(stream, &cfg, &bridge, &guard, started_at);
+                handle_http_connection(stream, &cfg, &bridge, &guard, &slot, started_at);
             }
         });
     }

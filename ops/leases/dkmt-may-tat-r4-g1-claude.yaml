@@ -1,0 +1,96 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1895
+packet_id: dkmt-may-tat
+revision: 4
+generation: 1
+lease_id: dkmt-may-tat-r4-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/dazzling-curie-1y54a7
+target_branch: master
+base_sha: 679d621a0f2a48bc47a15afc313e052aace76070
+start_from_sha: 679d621a0f2a48bc47a15afc313e052aace76070
+reviewed_sha_required: 679d621a0f2a48bc47a15afc313e052aace76070
+spec_sha256_required: 456e76f756cb45bc4e6fa20fac48d218501e449fdb67b0dcbdb8eee189c18b90
+prompt_path: ops/specs/dkmt-may-tat.md
+prompt_sha256_required: 456e76f756cb45bc4e6fa20fac48d218501e449fdb67b0dcbdb8eee189c18b90
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1895#issuecomment-8045872830
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1895#issuecomment-8045052687
+leased_at_utc: '2026-12-24T20:45:55Z'
+heartbeat_at: '2026-12-24T20:45:55Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-25T20:45:55Z'
+lease_expires_at_utc: '2026-12-25T20:45:55Z'
+access: read-write
+max_run_minutes: 1200
+packet_attempt: 1
+work_order_id: dkmt-may-tat-r4-g1-a1-claude
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/dkmt-may-tat@91f5e8355b88a22fabdb914ea0a625be3b6aa448
+spec_path: ops/specs/dkmt-may-tat.md
+spec_hash: 456e76f756cb45bc4e6fa20fac48d218501e449fdb67b0dcbdb8eee189c18b90
+spec_blob: 32ee68f2cd22b41421ecd8b9f0a21629340e9c8b
+write_set_hash: 0b9402df1a074de85686feb12947eb7fc62a84a33edb06bd9b9437c5b89f2067
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: chủ kho duyệt khối nang_tran của đặc tả r4 ngày 24-12-2026, issuecomment-8045052687
+  tran_cu: 6 tệp / 450 dòng thêm
+  tran_moi: 11 tệp / 450 dòng thêm
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+thay_the_cho: []
+land_obligations:
+- Chủ kho duyệt merge neo đúng SHA; phiên không tự merge.
+- Cài router mới lên từng máy phải hỏi chủ kho riêng.
+- Đặc tả và lease không đưa vào PR mã.
+write_set:
+- .agents/skills/dieu-khien-may-tinh/SKILL.md
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/http_pool.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/router.rs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+effective_write_set:
+- .agents/skills/dieu-khien-may-tinh/SKILL.md
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/http_pool.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/router.rs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py

@@ -1,0 +1,132 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-ghi-trang-thai",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2ee1acf04445f7d9b7e8fee208b5bc95d8a08f089f7d00ad3624ab0d93f802f1",
+  "luc": "2026-12-24T03:41:01Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-ghi-trang-thai/review/r2-l2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "finding_ids": [
+        "F03",
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "finding_ids": [
+        "F05",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:86,89-90,93-95,102-103; http_server.rs:604 tự bind cổng ngoài write_set gây khe TOCTOU đè mcpPid và kéo luồng tunnel vào vòng tự giết; r2:93 thay cầu nối trước khi tắt tunnel cũ làm cầu nối mới nhận nhầm tunnelPid cũ (supervisor.rs:1080); ghi tunnelId mới trước ensure_tunnel làm lỗi mạng khiến lần chạy lại dính reusable==true (supervisor.rs:854-857); thiếu kiểm điều kiện Hàng 5 trước spawn."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "dieu-kien-ghi-truong-va-chuyen-trang-thai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:72-75,77,79,86; supervisor.rs:514,561-589,1012: chưa cấm đồng bộ máy khách khi trạng thái trên đĩa đã chuyển sang direct (rò connectToken cũ vào mục direct); vế 2 của §2.3 chưa chốt phép so khi đĩa đã đổi và một bên có jwt_exp==None; cmd_start có thể dùng bản trả về có url rỗng nếu supervise_tunnel điền url trước."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:51,60,62; osutil.rs:138: đọc ngoài khoá trên Windows chỉ thử lại ở nhánh lỗi (không nêu mã OS 32/33/5) nên gặp ERROR_FILE_NOT_FOUND tạm thời của ReplaceFileW bị xếp nhầm thành chua_co_tep; r2:51 ghi bí mật vào tệp tạm trước khi khoá quyền trên tệp tạm."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "khoa-va-ghi-nguyen-tu-tep-trang-thai",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:52; osutil.rs:101-104,138: start đặt lại quyền tệp đã có ngoài FileLock gây race mới — trên Linux replace_file sao quyền cũ đè ngược chmod 0600, trên Windows icacls không thử lại đụng ReplaceFileW làm lỗi start."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:130; supervisor.rs:367,487,867,922-927,955,1032-1053,1080,1085,1206-1228: danh sách tiêm phụ thuộc ở §6 bỏ sót relay_route() (gọi EnvCtx::current(), đọc ~/.dkmt/config.json, mở connect_tcp thật và race với cloud_push_runs_only_when_enabled), is_ours (dò PID thật làm hỏng G3 cmd_refresh_token), devtunnel_exe(), port show/create, lock_private_acl và env::set_var DKMT_DC_ENTRY."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:136,139-140,143-148,152; supervisor.rs:13,106,585,802: đột biến bỏ kiểm trống localSecret ở prepare_state lọt qua G7 và G11; G10 sót atomic_write_private( và thiếu vế dương L6(a) run_with_timeout( (lọt .spawn()?.wait()); G6/G13 sót tệp JSON hỏng ở supervise_tunnel/rotate_token; thiếu ca/đột biến cho thử lại đọc Windows, chữa quyền tệp đã có trong start/0 lần icacls khi ghi thường, đồng bộ dùng bản trả về/bỏ qua token rỗng & direct, và dòng/cột + url ở G15."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/dkmt-hostd-ghi-trang-thai-r2.md:102-105,158; ADR-0053; soan-spec L2, L5: đã sửa §1, G16, §11 nhưng ước lượng 415 dòng (mã 170, test 230) để giữ §7 nang_tran RỖNG thấp hơn thực tế khoảng 2 lần (tối thiểu ~835-1150 dòng thêm cho mã sản xuất + 14 nhóm ca/tiêm phụ thuộc), và write_set thiếu http_server.rs cho cam kết giữ cổng ở §2.4 Hàng 4."
+    }
+  ]
+}

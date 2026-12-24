@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "ee8c6dde2a84de1eda97f7adf079de93ea632b48086552e30d077a21228329bb",
+  "luc": "2026-12-24T03:36:27Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/dkmt-hostd-danh-tinh-tien-trinh/review/r3-l3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S02",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "muc": "P2"
+    },
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "finding_ids": [
+        "S02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": [
+        "S11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r3.md:102-106 đã thêm đọc lại tunnel từ đĩa sau khi cầu nối thoát và chỉ rõ bước xoá PID từng vai, nhưng còn 3 hở cùng cơ chế: (1) bước 2 ghi sớm tunnelId mới theo dkmt-hostd-ghi-trang-thai-r2.md:71, 85 trước bước 4-5 nên lỗi ở bước 2/4/5 khiến lần start sau thấy tunnelId không đổi và dùng lại cầu nối cũ hoặc nhận lại tunnel của tunnelId cũ (r3.md:100-103, supervisor.rs:1158-1161); (2) r3.md:103 viết 'Chuyển sang direct' mâu thuẫn T10(e) (r3.md:180) và bỏ sót tunnel khi thử lại sau lần lỗi đã ghi direct (http_server.rs:64 vẫn nhận *.devtunnels.ms); (3) cửa sổ supervise_tunnel vừa spawn devtunnel chưa kịp ghi PID trước TerminateProcess/SIGKILL (kéo dài bởi vòng thử lại ghi ở dkmt-hostd-ghi-trang-thai-r2.md:94) chưa bị khép và chưa khai ở §2.5/§4/T16."
+    },
+    {
+      "finding_id_truoc": "S04",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r3.md:116-119 tách chế độ trước trong refresh-token: direct bỏ qua tunnel, không xử lý token, chỉ gọi start khi cầu nối không khoẻ (khớp supervisor.rs:948-962); devtunnel giữ xoay token khi cầu nối khoẻ và tunnel CuaMinh hoặc KhongRo (kèm cảnh báo §2.6 khi KhongRo); T15 (r3.md:185) đã phủ nhánh direct và đột biến bỏ tham số chế độ."
+    },
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r3.md:173, 179-180, 182, 186 đã vá đủ 6 khe nêu ở lượt 2, nhưng 4 quy tắc bắt buộc ở §2 vẫn không có đột biến làm ca đỏ: (1) nhánh mới tunnelId vừa đổi và nhánh KhongCon thì chỉ xoá ở bước 5 (r3.md:103) vắng ở T10 (r3.md:180); (2) §2.2 dòng 7 không xét tên khi mã khớp (r3.md:65, 69) và §2.3 dòng 2 tệp cũ tên khác => KhongCon (r3.md:79) không có ca nào kiểm; (3) §2.2 gạch 3 lỗi đọc đường dẫn không đổi thành chuỗi rỗng (r3.md:71, supervisor.rs:468) không được kiểm trên tệp cũ ở T12 (r3.md:182); (4) T15 (r3.md:185) gộp CuaMinh và KhongRo ở refresh-token, bỏ sót kiểm phát cảnh báo §2.6 (r3.md:119)."
+    }
+  ]
+}

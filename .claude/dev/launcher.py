@@ -1862,6 +1862,23 @@ def _doc_trust_claude(ws, home=None) -> dict:
     return kd("exact_entry", "DAT") if gts[0] else kd("explicit_false", "DO")
 
 
+_BIEN_PROFILE_CLAUDE = ("CLAUDE_CONFIG_DIR", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")   # wp1885 F19
+_LY_DO_TROI_PROFILE = "moi truong profile Claude thay doi giua probe va phong"   # cố định: không tên, không giá trị biến
+
+
+def _chup_bien_profile(env, windows=None) -> tuple:
+    """wp1885 F19: dấu `(tên, có mặt, giá trị)` của 5 biến profile Claude — vắng ≠ chuỗi rỗng ≠ giá trị.
+    `os.environ` Windows đã tự gấp hoa thường; mapping thường trên Windows gấp theo `upper()`, trùng khoá ⇒ CONFLICT."""
+    win = (platform.system() == "Windows") if windows is None else bool(windows)
+    if not win or env is os.environ:
+        return tuple((k, k in env, env.get(k)) for k in _BIEN_PROFILE_CLAUDE)
+    nhom = {k: [] for k in _BIEN_PROFILE_CLAUDE}
+    for ten, gia_tri in env.items():
+        nhom.get(str(ten).upper(), []).append(gia_tri)
+    return tuple((k, False, None) if not v else (k, True, v[0]) if len(v) == 1 else (k, "CONFLICT", None)
+                 for k, v in nhom.items())   # CONFLICT: fail-closed, luôn khác dấu chụp từ os.environ (chỉ mang bool)
+
+
 def _probe_cho_so(ds: dict) -> dict:
     return {ten: {"trang_thai": kq["trang_thai"], "chi_tiet": kq["chi_tiet"]}
             for ten, kq in ds.items()}
@@ -3106,6 +3123,8 @@ def lenh_run(a) -> int:
     if _la_codex(qd):
         if _cho_snapshot_hoac_chan():
             raise Chan(MA_CHUA_XAC_THUC, _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)
+    # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc `_doc_trust_claude` đọc env); chỉ ở biến cục bộ, không vào sổ
+    dau_profile = _chup_bien_profile(os.environ) if "claude_trust" in qd["probe_can"] else None
     bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
     try:
         probe, ly_do_bo_qua = chay_cac_probe(kq["workspace"], a.lenh, a.bo_qua_probe, qd, dinh_danh)
@@ -3288,6 +3307,20 @@ def lenh_run(a) -> int:
     if ban_ghi["chup_workspace"]:
         with contextlib.suppress(OSError):
             dfd_luot = _mo_thu_muc_luot(thu_muc)
+    if dau_profile is not None:   # wp1885 F19: env con thừa kế phải trùng dấu đã chụp trước probe trust
+        env_con = them["env"] if "env" in them else os.environ
+        if _chup_bien_profile(env_con) != dau_profile:
+            ban_ghi.pop("void_reason", None)   # wp1885 F19: drift tiền phóng không được chứng nhận machine-void
+            ban_ghi.update(trang_thai="hong", giai_doan="truoc_phong", ma_thoat=MA_PROBE, ly_do_dung=_LY_DO_TROI_PROFILE,
+                           ket_thuc_utc=_bay_gio().isoformat(),
+                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8
+            _ghi_so(thu_muc, ban_ghi, khoa_ky)
+            f_out.close(); f_err.close()
+            if dfd_luot is not None:
+                os.close(dfd_luot)
+            if dfd_kq is not None:
+                dfd_kq.dong()
+            raise Chan(MA_PROBE, _LY_DO_TROI_PROFILE)
     p = job = None
     try:
         p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],

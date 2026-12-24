@@ -60,21 +60,32 @@ def ghim(ten): return khoa().get(ten, {}).get("pin")
 
 CO_AN_TOAN = {"-q", "--quiet", "--disable-pip-version-check"}
 PIP = r"(?:(?<![a-z])|m)pip[\d.]*(?![a-z])"  # nhận rộng (`$MY_PIP`, `pip.__main__`, `-mpip`…): thà đỏ còn hơn bỏ lọt
-def bo_khoi(van_ban):  # chú thích PowerShell: khối `<# #>` và dòng `#` (dòng `# <#` không mở khối)
-    return re.sub(r"^[ \t]*#.*|<#[\s\S]*?#>", "", van_ban, flags=re.M)
-def dong_logic(van_ban, ps):
-    """Nối dòng theo `\\` (sh) hoặc dấu nháy ngược (PowerShell); dòng có chú thích thì KHÔNG nối: shell cũng vậy."""
-    noi, ra = "`" if ps else "\\", []
-    for d in (bo_khoi(van_ban) if ps else van_ban).splitlines():
+PS = re.compile(r"""(?P<giu>@(['"])[ \t]*\r?\n[\s\S]*?\n\2@|'[^']*'|"(?:`[\s\S]|[^`"])*"|`(?!\r?\n).|(?<=[^\s;|&({,])#[^\n]*)|<#[\s\S]*?#>|#[^\n]*|`\r?\n|@?\(|[);\n]""")
+def bo_khoi(van_ban):
+    """PowerShell: bỏ chú thích, nối dòng nháy ngược, trải mảng `@(...)` thành một dòng; giữ chuỗi nháy và `#` dính sau từ (thà đỏ)."""
+    ngoac = []
+    def thay(m):
+        t, trong = m[0], "@(" in ngoac
+        if m["giu"]: return t
+        if t in ("(", "@("): ngoac.append(t)
+        elif t == ")" and ngoac: ngoac.pop()
+        return t if t in "();\n" and not trong else " "
+    ra = PS.sub(thay, van_ban)
+    doi("@(" not in ngoac, "mảng `@(` chưa đóng")
+    return ra
+def dong_logic(van_ban):
+    """Nối dòng sh theo `\\`; dòng có chú thích thì KHÔNG nối: shell cũng vậy."""
+    ra = []
+    for d in van_ban.splitlines():
         cuoi = ra[-1] if ra else ""
-        if (len(cuoi) - len(cuoi.rstrip(noi))) % 2 and not re.search(r"(?:^|[\s;&|()])#", cuoi): ra[-1] = cuoi[:-1] + d
+        if (len(cuoi) - len(cuoi.rstrip("\\"))) % 2 and not re.search(r"(?:^|[\s;&|()])#", cuoi): ra[-1] = cuoi[:-1] + d
         else: ra.append(d)
     return ra
 def lenh_pip(van_ban, ps=False):
     """→ [đối số đứng sau `install`] của từng lệnh `pip install`; dòng ứng viên không tách nổi thì đỏ."""
     doi(isinstance(van_ban, str), f"lệnh không phải chuỗi: {van_ban!r}")
-    ra, dau = [], ";&|()" + "`" * (not ps)
-    for d in dong_logic(van_ban, ps):
+    ra, dau = [], ";&|()"
+    for d in bo_khoi(van_ban).splitlines() if ps else dong_logic(van_ban):
         if not re.search(PIP, d, re.I): continue
         # shlex coi `#` GIỮA từ là chú thích, shell thì không: `echo a#b; pip install x` sẽ bị giấu
         d = re.sub(r"(?<=[^\s;&|()])#", "_", d)
@@ -84,16 +95,17 @@ def lenh_pip(van_ban, ps=False):
         if ps: lx.escape = ""  # `\` là dấu phân cách đường dẫn, không phải ký tự thoát
         try: tu = list(lx)
         except ValueError as e: raise ChotDo(f"không tách được dòng pip: {d!r} ({e})") from None
+        doi(ps or all("`" not in t for t in tu), f"dấu nháy ngược trên dòng pip: {d!r}")  # sh: thế lệnh; pwsh trong workflow: nối dòng
         doan = [[]]
         for t in tu:
             doi(not re.search(PIP + r".*\binstall\b", t, re.I), f"pip install lồng trong chuỗi: {d!r}")
-            if t and set(t) <= set(dau): doan.append([])
+            if t and set(t) <= set(dau + "{}" * ps): doan.append([])
             else: doan[-1].append(t)
         for x in doan:
             i = next((i for i, t in enumerate(x) if re.search(PIP, t, re.I)), len(x))
             j = next((j for j in range(i + 1, len(x)) if re.search(r"\binstall\b", x[j])), None)
-            if j is None:  # `pip` đứng cuối dòng: `install` có thể nằm ở dòng sau của một mảng
-                doi(not (x[i:] and re.fullmatch(r"(?:-\w*m|.*[/\\])?pip[\d.]*(?:\.exe)?", x[i], re.I) and set(x[i + 1:]) <= CO_AN_TOAN), f"lệnh pip dở dang: {d!r}")
+            if j is None:  # `install` có thể nằm ở dòng sau hoặc trong biến, mảng (`pip @a`)
+                doi(not (x[i:] and re.fullmatch(r"(?:-\w*m|.*[/\\])?pip[\d.]*(?:\.exe)?", x[i], re.I) and all(t in CO_AN_TOAN or t[:1] in "@$" for t in x[i + 1:])), f"lệnh pip dở dang: {d!r}")
                 continue
             doi(x[j] == "install" and set(x[i + 1:j]) <= CO_AN_TOAN, f"cờ lạ trước install: {d!r}")
             doi(not set(x[j + 1:]) <= CO_AN_TOAN and not (ps and d.rstrip().endswith(",")), f"install thiếu gói hoặc còn dòng sau: {d!r}")
@@ -118,15 +130,15 @@ def khop_pyyaml(van_ban, it_nhat, ps=False):
     doi(len(lenh) >= it_nhat, f"chỉ thấy {len(lenh)} lệnh cài PyYAML, cần {it_nhat}")
     khop(lenh, {"pyyaml"})
 def dong_chay(van_ban, ps=False):
-    return "\n".join(d for d in (bo_khoi(van_ban) if ps else van_ban).splitlines() if not d.lstrip().startswith("#"))
+    return bo_khoi(van_ban) if ps else "\n".join(d for d in van_ban.splitlines() if not d.lstrip().startswith("#"))
 def gan(van_ban, bien, *cho_phep, can=1, ps=False):
     """Mọi phép gán của biến trên dòng thực thi phải thuộc `cho_phep`; giá trị ĐẦU phải có mặt ít nhất `can` lần.
-    PowerShell lấy trọn biểu thức tới hết câu lệnh: `'1.7.7' + '0'` không được đọc thành `1.7.7`."""
-    gia_tri = r"([^;\n]*?)(?=,?\s*(?:$|[;)#}]))" if ps else r"""((?:"[^"]*"|'[^']*'|[^\s;,)"'])*)"""
-    gt = [re.sub("[\"']", "", v) for v in re.findall(bien + gia_tri, dong_chay(van_ban, ps), re.I | re.M)]
+    PowerShell lấy trọn biểu thức tới hết câu lệnh: `'1.7.7' + '0'` không được đọc thành `1.7.7`. Chỉ bỏ cặp nháy bao trọn."""
+    gia_tri = r"""((?:"[^"]*"|'[^']*'|""" + (r"""[^;\n)}])*?)(?=(?:,(?=\s*[\[$]))?\s*(?:$|[;)}]))""" if ps else r"""[^\s;)"'])*)""")
+    gt = [re.sub(r"""^(?:"([^"'`]*)"|'([^"'$]*)')$""", r"\1\2", v) for v in re.findall(bien + gia_tri, dong_chay(van_ban, ps), re.I | re.M)]
     doi(set(gt) <= set(cho_phep) and gt.count(cho_phep[0]) >= can, f"{bien}: {gt} khác {cho_phep}")
-AL_SH = r"(?<![\w$-])AL_VER[:+]?="  # không loại `==`: trong sh, `AL_VER==x` vẫn là phép gán
-GAN_PS = r"\s*(?:\+|\?\?)?=(?!=)\s*"
+AL_SH = r"(?<![\w$-])AL_VER(?::?=|(?=\+=))"  # `==` trong sh vẫn là gán; `+=` nằm lại trong giá trị nên không thuộc `cho_phep`
+GAN_PS = r"\s*(?:(?:\?\?)?=(?!=)\s*|(?=[-+*/%]=))"
 AL_BIEN = r"\$\{?(?:\w+:)?AlVer\}?" + GAN_PS
 AL_PS = (r"(?:\$\{?env:AL_VER\}?" + GAN_PS +  # rồi `Set-Item Env:AL_VER …` và `SetEnvironmentVariable('AL_VER', …)`
          r"""|(?<![${])\benv:\\?AL_VER\b\s*|SetEnvironmentVariable\(\s*["']AL_VER["']\s*,\s*)""")
@@ -146,7 +158,7 @@ def workflow():
     """→ (các chuỗi `run`, các giá trị AL_VER khai trong YAML) của mọi workflow."""
     cap = [c for p in sorted((KHO / WF).iterdir()) if p.suffix in (".yml", ".yaml") for c in nut(doc_yaml(p))]
     return [v for k, v in cap if k == "run" and isinstance(v, str)], [str(v) for k, v in cap if k == "AL_VER"]
-def pip_ci(): return [x for r in workflow()[0] for x in lenh_pip(r)]
+def pip_ci(): return [x for r in workflow()[0] for ps in (False, True)[:1 + ("@(" in r)] for x in lenh_pip(r, ps)]  # có `@(`: xét cả kiểu pwsh
 def ban_ke():
     kc = lay(doc_yaml(KE), "cong_cu")
     doi(isinstance(kc, dict) and all(isinstance(t, str) and isinstance(d, dict) for t, d in kc.items()), f"{KE}: cong_cu sai kiểu")
@@ -215,7 +227,7 @@ class A2(Goc):
         for s, ps, dung in (("python -m pip install -q PyYAML==6.0.3 'ruff==1' # x", False, [[("pyyaml", "6.0.3"), ("ruff", "1")]]),
                             ('"${PY[@]}" -m pip install \\\n  --quiet a_B.c==1 && pip3 install d==2;', False, [[("a-b-c", "1")], [("d", "2")]]),
                             ("Run 'python' @('-m','pip','install','x==1') }\n& $Py @Dau -m pip install `\n y==2", True, [[("x", "1")], [("y", "2")]]),
-                            ("apt-get install python3-pip\n# pip install x\npip --version; echo 'import pip'", False, [])):
+                            ("apt-get install python3-pip\n# pip install x\npip --version; echo 'import pip'", False, []), ("& pip @(\n 'install','x==1'\n) y==2", True, [[("x", "1"), ("y", "2")]])):
             self.assertEqual([goi_ghim(x) for x in lenh_pip(s, ps)], dung, s)
         for s in ("", "x", "'x>=1'", "x~=1", "x!=1", "x===1", "x==", "==1", "x==1.*", "x==$V", "'x==1", "x==1 y", "x==1#y", "x==1 -r r.txt", "x==1 -rr.txt",
                   "x==1 -c c.txt", "x==1 -U", "x==1 --index-url=u", "git+https://h/x", "x[y]==1", "\\\n x"):
@@ -223,27 +235,28 @@ class A2(Goc):
                         "echo a\\\\\npip install ", "$PIP -q install ", "python -mpip install ",
                         "python -m pip.__main__ install ", "${PIP:-pip} install ", "pip-3.12 install ", "$MY_PIP install ", "& C:\\py\\pip.exe install "):
                 with self.assertRaises(ChotDo, msg=dau + s): [goi_ghim(x) for x in lenh_pip(dau + s)]
-        for s in ("bash -c 'pip install x==1'", "pip --proxy p install x==1", "A=(-m pip\n install x==1)", 'O="`pip install x==1`"', None): self.assertRaises(ChotDo, lenh_pip, s)
-        self.assertEqual(lenh_pip("OUT=`pip install x`"), [["x"]])
+        for s in ("bash -c 'pip install x==1'", "pip --proxy p install x==1", "A=(-m pip\n install x==1)", 'O="`pip install x==1`"', None,
+                  "OUT=`pip install x`", "pip install x==1 `echo y==1`", "pip install x==1 `\n  y==1", "& pip @(\n 'install','y==1'\n)"): self.assertRaises(ChotDo, lenh_pip, s)
         for dau in (r"C:\Python312\Scripts\pip.exe", r".\venv\Scripts\pip.exe", r"$toolVenv\Scripts\pip.exe", r"C:\venv\Scripts\pip3.exe", r"'C:\a b\pip.exe'"):
             self.assertEqual(lenh_pip(f"& {dau} install x==1 y # z", ps=True), [["x==1", "y"]], dau)
         for s in ("'-m','pip','install',\n 'x==1'", "'-m','pip','install'\n 'x==1'", "'-m','pip','install','-q',\n 'x==1'", "'-m','pip',\n 'install','x==1'",
-                  "'-m','pip','install','uv',\n 'x==1'", "'-m'\n 'pip'\n 'install'\n 'x==1'"):
-            self.assertRaises(ChotDo, lenh_pip, f"Run 'python' @(\n {s}\n)", True)
-        self.assertRaises(ChotDo, lenh_pip, "Start-Process pip -ArgumentList 'install x==1'", True)
+                  "'-m','pip','install','uv',\n 'x==1'", "'-m'\n 'pip'\n 'install'\n 'x==1'", "'-m','pip','install','y==1', # c)\n 'x==1'", "'-m','pip','install','y==1'; ('x==1')"):
+            self.assertEqual(lenh_pip(f"Run 'python' @(\n {s}\n) }}", True)[0][-1], "x==1", s)
+        for s in ("Start-Process pip -ArgumentList 'install x==1'", "& pip @(\n 'install','x==1'", "& pip @a", "& pip install x==1, # c\n y"): self.assertRaises(ChotDo, lenh_pip, s, True)
         v = ghim("pyyaml")
         khop_pyyaml(f"pip install PyYAML=={v}\npip install uv", 1)
-        self.assertRaises(ChotDo, khop_pyyaml, f"& pip install PyYAML=={v}\nRun py @('-m','pip','install','uv'\n 'PyYAML==0')", 1, True)
+        self.assertRaises(ChotDo, khop_pyyaml, f"& pip install PyYAML=={v}\nRun py @('-m','pip','install','uv'\n 'PyYAML')", 1, True)
     def test_bat_gan(self):
         nen_cw = "[string]$AlVer = '1.7.7',\n$env:AL_VER = $AlVer; x\nif ($AlVer -eq '1') { $env:AL_VER }\n"
         for s in ("", "<# $AlVer = '1.7.12'\n$env:AL_VER = '1.7.12' #>", "# <#\n${AlVer} = '1.7.7' # x\n${env:AL_VER} = $AlVer"): gan_cw(nen_cw + s, "1.7.7")
-        for s in ("$AlVer = '1.7.12'", "${AlVer} = '1.7.12'", "$script:AlVer='1.7.12'", "$AlVer += '0'", "$alver = '1.7.7' + '0'", "# <#\n$AlVer = '1'\n#>"): self.assertRaises(ChotDo, gan_cw, nen_cw + s, "1.7.7")
-        for s in ("$env:AL_VER = '1.7.12'", "${env:AL_VER} = '1.7.12'", "$env:AL_VER += '0'", "${Env:al_ver}+='0'", "$env:AL_VER = $AlVer + '0'", "$env:AL_VER =\n '1'",
+        for s in ("$AlVer = '1.7.12'", "${AlVer} = '1.7.12'", "$script:AlVer='1.7.12'", "$AlVer += '0'", "$alver = '1.7.7' + '0'", "# <#\n$AlVer = '1'\n#>", "x 'ok' # <#\n$AlVer = '1.7.12'\n#>", "x a#b; $AlVer = '1'",
+                  "$AlVer += '1.7.7'", "$AlVer *= 2", "$AlVer `\n = '1'", "$AlVer = '1.7.7;1'", "$AlVer = '1.7.7#2'", '$AlVer = "1.7.7;1"', '$AlVer = "1.7.7#2"', "$AlVer = '1.7.7',\n '2'"): self.assertRaises(ChotDo, gan_cw, nen_cw + s, "1.7.7")
+        for s in ("$env:AL_VER = '1.7.12'", "${env:AL_VER} = '1.7.12'", "$env:AL_VER += '1.7.7'", "$env:AL_VER += $AlVer", "${Env:al_ver}+='0'", "$env:AL_VER = '$AlVer'", "$env:AL_VER = $AlVer + '0'", "$env:AL_VER =\n '1'",
                   "Set-Item Env:AL_VER '1.7.12'", "Set-Item -Path Env:\\AL_VER -Value 1.7.12", "[Environment]::SetEnvironmentVariable('AL_VER', '1.7.12')"):
             for ham, dau in ((gan_cw, nen_cw), (gan_run, "x\n")): self.assertRaises(ChotDo, ham, dau + s, "1.7.7")
-        for s in ('AL_VER+="0"', "AL_VER=1.7.12 bash x", 'export AL_VER="1.7.7"0', "AL_VER==1.7.7", ': "${AL_VER:=1.7.12}"'):
+        for s in ('AL_VER+="0"', 'AL_VER+="1.7.7"', "AL_VER=1.7.7,1", "AL_VER=1.7.12 bash x", 'export AL_VER="1.7.7"0', "AL_VER==1.7.7", ': "${AL_VER:=1.7.12}"'):
             for ham, *a in ((gan_run, s), (gan, 'AL_VER="1.7.7"\n' + s, AL_SH)): self.assertRaises(ChotDo, ham, *a, "1.7.7")
-        gan_run('[ "$AL_VER" == 1 ] || echo "$env:AL_VER ${AL_VER}"\n# AL_VER=1\n<# $env:AL_VER = 1 #>', "1.7.7")
+        gan_run('[ "$AL_VER" == 1 ] || echo "$env:AL_VER ${AL_VER}"\n# AL_VER=1\n<# $env:AL_VER = 1 #>\n[ AL_VER == 1 ]; [[ $AL_VER == 1.7.7 ]]', "1.7.7")
     def test_workflow(self):
         chay, al = workflow()
         khop(pip_ci(), {"pyyaml", "jsonschema", "ruff"})
@@ -348,14 +361,18 @@ DOT_BIEN = [  # (tệp, regex khớp ĐÚNG một chỗ — riêng `\n` là mọ
     (DG, r"(?<=\{AL_VER-)1\.7\.7(?=\})", "1.7.12", "dung_goi_review"), (CW, "PyYAML==6.0.3", "PyYAML==6.0.5", "chay_cong_windows"),
     (CW, r"(?<=\$AlVer = ')1\.7\.7", "1.7.12", "chay_cong_windows"), (KHOA, '"transitive_of": "pypdf"', '"transitive_of": null', "requirements"),
     (REQ, "(?m)^PyYAML>=6.0", "PyYAML==6.0.5", "requirements"), (REQ, "(?m)^cffi$", "cffi\nfoo>=1.0", "requirements tap_khoa"),
-    *((WFT, "(?<=--version)", "\n          " + s, "workflow tap_khoa") for s in (  # từ đây: các dạng ma-1 thấy lọt (f01 pip, f02 AL_VER, f03 cấu trúc)
-        "python -m pip.__main__ install requests==1", "OUT=`pip install requests==1`", "${PIP:-pip} install requests==1", "pip-3.12 install requests==1")),
+    *((WFT, "(?<=--version)", "\n          " + s, "workflow tap_khoa") for s in (  # từ đây: các dạng ma-1, ma-2 thấy lọt (f01 pip, f02 AL_VER, f03 cấu trúc)
+        "python -m pip.__main__ install requests==1", "OUT=`pip install requests==1`", "${PIP:-pip} install requests==1", "pip-3.12 install requests==1",
+        "python -m pip install PyYAML==6.0.3 `\n            requests==1", "python -m pip install PyYAML==6.0.3 `echo requests==1`")),
+    *((CW, r"(?m)^(    )(?=& \$PyTen @PyDau -m pip install )", rf"\1& {s}\n 'requests==1'\n)\n\1", "chay_cong_windows") for s in (
+        "$PyTen @PyDau @(\n '-m','pip','install','PyYAML==6.0.3'", "$PyTen @PyDau @(\n '-m','pip','install','PyYAML==6.0.3', # x", "pip @(\n 'install'")),
     (CW, r"(?m)^(    & \$PyTen @PyDau -m pip install .*)$", r"\1\n    & C:\\venv\\Scripts\\pip3.exe install requests==1", "chay_cong_windows"),
-    *((UW, r"\Z", s, "update_windows") for s in ("\n& .\\\\venv\\\\Scripts\\\\pip.exe install PyYAML==6.0.3 requests\n", "\nRun 'python' @(\n '-m','pip','install',\n 'PyYAML==6.0.3'\n)\n")),
-    *((WFT, "(?<=--version)", "\n          " + s, "workflow") for s in ("$env:AL_VER = '1.7.12'", "${env:AL_VER} = '1.7.12'", 'AL_VER+="0"')),
-    (SS, r'(?m)^(AL_VER="1\.7\.7")', r'\1\nAL_VER+="0"', "session_start"), (DG, r'(?m)^(AL_VER="\$\{AL_VER-.*)$', r'\1\nAL_VER+="0"', "dung_goi_review"),
+    *((UW, r"\Z", s, "update_windows") for s in ("\n& .\\\\venv\\\\Scripts\\\\pip.exe install PyYAML==6.0.3 requests\n", "\nRun 'python' @(\n '-m','pip','install',\n 'PyYAML==6.0.5'\n)\n",
+                                                      "\nRun 'python' @(\n '-m','pip','install','uv'\n 'PyYAML'\n)\n")),
+    *((WFT, "(?<=--version)", "\n          " + s, "workflow") for s in ("$env:AL_VER = '1.7.12'", "${env:AL_VER} = '1.7.12'", 'AL_VER+="1.7.7"', "$env:AL_VER += '1.7.7'")),
+    (SS, r'(?m)^(AL_VER="1\.7\.7")', r'\1\nAL_VER+="1.7.7"', "session_start"), (DG, r'(?m)^(AL_VER="\$\{AL_VER-.*)$', r'\1\nAL_VER+="$AL_VER"', "dung_goi_review"),
     *((CW, r"(?m)^(        )\$env:AL_VER = \$AlVer", r"\1" + s, "chay_cong_windows") for s in (
-        "${env:AL_VER} = '1.7.12'", "${AlVer} = '1.7.12'", "$AlVer += '0'", "$env:AL_VER += '0'")),
+        "${env:AL_VER} = '1.7.12'", "${AlVer} = '1.7.12'", "$AlVer += '1.7.7'", "$env:AL_VER += $AlVer", "Noi 'ok' # <#\n$AlVer = '1.7.12'\n#>", "$AlVer = '1.7.7;1'", "$AlVer = '1.7.7#2'")),
     (KE, r', moi_truong: \{AL_VER: "1\.7\.7"\}', "", "ban_ke"), (KE, r'(?<=moi_truong: )\{AL_VER: "1\.7\.7"\}', "[]", "ban_ke"),
     (KHOA, '"entries"', '"muc"', TT + AL_CA + " ve_sinh tap_khoa tach_pip requirements cai_cong_cu codex_cloud update_linux update_windows"),
     # ngoài danh mục 1–13: phản chứng cho bộ chặn (lời gọi bị nuốt lỗi vẫn phải bị đếm) và cho nạp cách ly

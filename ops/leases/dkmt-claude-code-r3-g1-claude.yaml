@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1870#issuecomment-
 leased_at_utc: '2026-12-24T04:13:49Z'
 heartbeat_at: '2026-12-24T04:13:49Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T04:13:49Z'
-lease_expires_at_utc: '2026-12-25T04:13:49Z'
+lease_until: '2026-12-24T05:23:23Z'
+lease_expires_at_utc: '2026-12-24T05:23:23Z'
 access: read-write
 max_run_minutes: 600
 packet_attempt: 1
@@ -110,3 +110,11 @@ effective_write_set:
 - .agents/skills/dieu-khien-may-tinh/scripts/dkmt
 - .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
 - .claude/skills/dieu-khien-may-tinh/SKILL.md
+thu_hoi_bang_rut_han:
+  luc: '2026-12-24T05:18:23Z'
+  han_cu: '2026-12-25T04:13:49Z'
+  han_moi: '2026-12-24T05:23:23Z'
+  boi: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+  ly_do: 'dkmt-claude-code r3/g1 đã land qua PR #1863 (merge d6177c91), CI master xanh, M8 đã đọc lại; chủ kho yêu cầu nhả lease'
+  duyet_m7: https://github.com/ducthangho/tra-luat/pull/1863#issuecomment-8020317958
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1870#issuecomment-8021720813

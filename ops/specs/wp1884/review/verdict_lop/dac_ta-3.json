@@ -1,0 +1,37 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1884",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "255aa8bf897ff5703b08ebbe484eff1d78baa91d5ee560f90f2834a24c69e7fe",
+  "luc": "2026-12-24T13:44:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "launcher_run:wp1884-dac_ta-3:b9b209d7",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1884-r3.md §3.4 hàng C23–C24 đã thay side_effect=AssertionError bằng mock.patch.object(m, \"_doc_trust_claude\", wraps=m._doc_trust_claude) as spy và khẳng định bằng bang(spy.call_count == 0, \"check khong duoc goi trust\"). Đo thực tế launcher_test.py:217-277 và 11426-11444: bang() ném TinHieuChotCa (không dùng AssertionError trần nên qua r1122_khong_assert_tran_trong_ca), _doc_trust_claude luôn trả dict không ném ngoại lệ nên khi r1884_K1 chèn _doc_trust_claude(kq[\"workspace\"]) vào lenh_check (launcher.py:2245), spy.call_count == 1 khiến cham_mot_ca trả giet và ket_luan_mutant kết luận OK."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1884-r3.md §3.4 hàng C08–C11 đã bỏ hoàn toàn việc giả lập platform.system()==\"Windows\" qua m.main([\"run\", ...]) trên POSIX: Windows chạy CLI native C08–C10 (bỏ C11), POSIX chạy CLI native C11 và khóa C08–C10 qua run sau if LA_WINDOWS:. Đo thực tế launcher.py:3239-3332 và 507/1057: không còn kích nhánh creationflags/Win32 Popen/_nhot_job_roi_tiep_tuc/_khoa_danh_tinh trên Linux; phần gộp dấu Windows trên POSIX vẫn được đo và giết đột biến độc lập qua r1757_noi_dung (launcher_test.py:9564-9598, r1757_K3_4/K3_6) và r484_g6_trust_windows_separator_aliases (L9349-9379, g6_trust_windows_separator_disabled/g6_trust_conflicting_alias_ignored), giữ đủ 61/61 Linux và 59/59 + 2 posix khong_do Windows ở A4, còn toàn tuyến C08–C10 qua run đo native trên Windows ở A6 M3/N1."
+    }
+  ]
+}

@@ -9970,7 +9970,88 @@ def r1884_c23_c24_bao_toan():
             bang((rc, d and con) == mong and "claude_trust" not in (d or {}).get("probe_da_chay", ()), f"{ma}: mong {mong}, rc={rc} con={con} {loi[-200:]}")
 
 
-_R1884_CHOT = '        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):'
+_R1885_BI_MAT, _R1885_XOA = "SENTINEL_WP1885_SECRET", object()
+def _r1885_vao(m, ra, troi=None, ct=None, them=()):
+    """wp1885 §3.1: `main` bọc (thay lệnh bằng `ct`, nối `them`, giữ stdout vào `ra`); hook `chay_cac_probe` làm trôi env SAU probe, TRƯỚC `_phong`."""
+    goc_main, goc_probe = m.main, m.chay_cac_probe
+    def main(argv):
+        argv = list(argv); ct and argv.__setitem__(argv.index("--") + 1, str(ct)); buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                return goc_main(argv + list(them))
+        finally:
+            ra.append(buf.getvalue())
+    def probe(*a, **k):
+        kq = goc_probe(*a, **k)
+        for ten, gia in (troi or {}).items():
+            os.environ.pop(ten, None) if gia is _R1885_XOA else os.environ.__setitem__(ten, gia)
+        return kq
+    return [mock.patch.object(m, "main", main), mock.patch.object(m, "chay_cac_probe", probe)]
+
+
+@ca
+def r1885_f19_troi_env():
+    """wp1885 F19 (§3.1, A1): trôi 5 biến profile giữa probe và phóng ⇒ rc=15 `truoc_phong`, 0 `_phong`, 0 rò giá trị, F8/void/HMAC/fd; helper gấp hoa thường."""
+    m, B = _tai_launcher_thu(), _R1885_BI_MAT
+    f = m._chup_bien_profile
+    for w in (False, True):   # (2) helper trực tiếp: đủ 5 biến, vắng ≠ "" ≠ giá trị, cả hai nền
+        goc = {k: "v" + k for k in m._BIEN_PROFILE_CLAUDE}
+        for i, k in enumerate(m._BIEN_PROFILE_CLAUDE):
+            bot = {x: v for x, v in goc.items() if x != k}
+            bang(f(goc, w)[i] == (k, True, "v" + k) and f(bot, w)[i] == (k, False, None) and f(bot | {k: ""}, w)[i] == (k, True, "")
+                 and len({f(goc, w), f(bot, w), f(bot | {k: ""}, w), f(goc | {k: B}, w)}) == 4, f"helper w={w} {k}: {f(bot, w)} {f(bot | {k: ''}, w)}")
+    bang(f({"claude_config_dir": "x"}, True)[0] == ("CLAUDE_CONFIG_DIR", True, "x") != f({}, True)[0] and f({"claude_config_dir": "x"}, False)[0][1] is False
+         and f({"HOME": "a", "home": "b"}, True)[1] == ("HOME", "CONFLICT", None) and f(os.environ) == f(os.environ, LA_WINDOWS), "helper: gap hoa thuong / CONFLICT")
+    with San() as s:
+        W = tao_repo(s); U = s / "U"; U.mkdir(); o, duong = os.path.splitdrive(str(U))
+        (U / ".claude.json").write_text(json.dumps({"projects": {str(W.resolve()): _r1757_tr(True)}}), encoding="utf-8")
+        nen, nha_os = _r1884_env(U, HOMEDRIVE=o, HOMEPATH=duong), ("USERPROFILE" if LA_WINDOWS else "HOME")
+        def chay1(ten, troi, *x, bo=None, ct=None, them=(), env=None, vao=()):
+            ra = []; e = {k: v for k, v in (env or nen).items() if k != bo}
+            vao = [*_r1885_vao(m, ra, troi, ct, them), *vao, *([mock.patch.object(Path, "home", lambda: U)] if bo == nha_os else [])]
+            kq = _r1884_trong(m, s, W, U, ten, *x, vao=vao, env=e)
+            return kq, "".join(ra) + kq[3] + json.dumps(kq[1] or {})
+        def chan(ten, kq, lo):
+            so = kq[1] or {}
+            bang(kq[0] == MA_PROBE and kq[2:3] == (False,) and kq[5] == 0 and B not in lo and m._LY_DO_TROI_PROFILE in kq[3]
+                 and (so.get("trang_thai"), so.get("giai_doan"), so.get("ma_thoat"), so.get("ly_do_dung")) == ("hong", "truoc_phong", MA_PROBE, m._LY_DO_TROI_PROFILE),
+                 f"{ten}: rc={kq[0]} con={kq[2]} phong={kq[5]} ro={B in lo} so={[so.get(k) for k in ('trang_thai', 'giai_doan', 'ma_thoat', 'ly_do_dung')]} {kq[3][-200:]}")
+        hang = [("CLAUDE_CONFIG_DIR", None, ""), ("CLAUDE_CONFIG_DIR", None, B)]   # (1) có mặt bị veto ngay ở probe ⇒ chỉ bắt đầu vắng
+        hang += [(k, tu, toi) for k in m._BIEN_PROFILE_CLAUDE[1:] for tu, toi in (("co", _R1885_XOA), ("co", B), (None, ""), (None, B))]
+        for k, tu, toi in hang:
+            ten = f"{k}-{'co' if tu else 'vang'}-{'xoa' if toi is _R1885_XOA else len(toi)}"
+            kq, lo = chay1(ten, {k: toi}, bo=None if tu else k)
+            chan(ten, kq, lo)
+            bang((kq[1] or {}).get("chup_workspace") is False and not [x for x in _R1252_KHOA if x in (kq[1] or {})], f"{ten}: F8 tat co khoa snapshot")
+        st, khoa, fds = s / "st.json", "2" * 64, []   # (3) bật chụp + {KET_QUA_FILE} + --attempt-state/--void-reason; fd ghim theo nền
+        st.write_text(json.dumps({"attempt_open": True, "hmac_key": khoa, "attempt_anchor": {"attempt": 1, "nonce": "1" * 32, "consumed": False}}), encoding="utf-8")
+        goc_mo = m._mo_thu_muc_luot
+        kq, lo = chay1("vong-doi", {"CLAUDE_CONFIG_DIR": B}, "--chup-workspace", "--attempt-state", str(st), "--void-reason", "infrastructure", them=("{KET_QUA_FILE}",),
+                      vao=[mock.patch.object(m, "_mo_thu_muc_luot", lambda d: (fds.append(goc_mo(d)), fds[-1])[1])])
+        chan("vong-doi", kq, lo); so = dict(kq[1] or {}); ky = so.pop("chu_ky", None)
+        than = json.dumps(so, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        bang(all(x in so for x in _R1252_KHOA) and so.get("snapshot_truoc_sha256") is not None and so.get("snapshot_ket_qua") == "khong_do_duoc",
+             f"F8 bat: {[so.get(x) for x in ('snapshot_truoc_sha256', 'snapshot_ket_qua')]}")
+        bang("void_reason" not in so and ky == hmac.new(bytes.fromhex(khoa), than, hashlib.sha256).hexdigest() and so.get("ket_qua_trang_thai") == "khong_chay",
+             f"void/HMAC/ket_qua: void={so.get('void_reason')!r} ky={bool(ky)} kq={so.get('ket_qua_trang_thai')}")
+        fds = [x for x in fds if x is not None]   # Windows: `_mo_thu_muc_luot` trả None (không dir_fd)
+        bang(len(fds) == (2 if m._CO_DIR_FD else 0), f"fd ghim: {fds} CO_DIR_FD={m._CO_DIR_FD}")
+        for fd in fds:
+            with contextlib.suppress(OSError):
+                bang(not os.fstat(fd), f"fd {fd} con mo sau khi chan F19")
+        try:
+            shutil.rmtree(s / "runs-vong-doi")
+        except PermissionError as e:
+            bang(False, f"handle con mo (WinError 32?): {e}")
+        # (4) đối chứng dương & tuyến ngoài Claude
+        kq, lo = chay1("duong", None)
+        bang(kq[0] == 0 and kq[2] and kq[5] == 1, f"doi chung: rc={kq[0]} con={kq[2]} phong={kq[5]} {kq[3][-200:]}")
+        for ten, x in (("codex", ("--agent", "codex")), ("khong", ("--agent", "khong"))):
+            kq, lo = chay1(ten, {"HOME": B, "CLAUDE_CONFIG_DIR": B}, *x, ct=PY, env=nen | {"CODEX_HOME": str(s / "codex-home-vang")})
+            bang(kq[0] == 0 and kq[2] and kq[5] == 1, f"{ten}: F19 khong duoc chan: rc={kq[0]} con={kq[2]} phong={kq[5]} {kq[3][-200:]}")
+
+
+_R1884_CHOT ='        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):'
 R1884_DOT_BIEN = [("r1884_" + k, cap, dich) for k, cap, dich in (   # wp1884 §3.5
     ("K1", ("def lenh_check(a) -> int:\n    kq = chay_cac_chot(a)\n", 'def lenh_check(a) -> int:\n    kq = chay_cac_chot(a)\n    _doc_trust_claude(kq["workspace"])\n'), ["r1884_c23_c24_bao_toan"]),
     ("K2", ("    return _doc_trust_claude(ws, home)", '    return {"trang_thai": "DAT", "chi_tiet": "exact_entry"}'), ["r1884_c01_c19_qua_run"]),
@@ -9982,6 +10063,13 @@ R1884_DOT_BIEN = [("r1884_" + k, cap, dich) for k, cap, dich in (   # wp1884 §3
      ["r1884_c20_c22_phoi_hop"]),
     ("K6", (_R1884_CHOT, "        if not _trust_claude_dat(probe):"), ["r1335_khop_hai_cua_15_to_hop", "r1884_c23_c24_bao_toan"]),
     ("K7", ('"bo_qua_probe_ly_do": bo_qua_chan,', '"bo_qua_probe_ly_do": None,'), ["r09_run_json_giu_ba_trang_thai_probe", "r1884_c20_c22_phoi_hop"]))]
+_R1885_HELPER = "        return tuple((k, k in env, env.get(k)) for k in _BIEN_PROFILE_CLAUDE)"
+R1885_DOT_BIEN = [("r1885_" + k, cap, ["r1885_f19_troi_env"]) for k, cap in (   # wp1885 §3.2: mỗi đột biến đúng một bất biến F19
+    ("K8", (_R1885_HELPER, _R1885_HELPER.replace("k in env, env.get(k)", 'bool(env.get(k)), env.get(k) or ""'))),
+    ("K8b", (_R1885_HELPER, _R1885_HELPER.replace("k in env, env.get(k)", "k in env"))),
+    ("K9", ("ly_do_dung=_LY_DO_TROI_PROFILE,", 'ly_do_dung=_LY_DO_TROI_PROFILE + str(env_con.get("HOME")),')),
+    ("K9b", ('**_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8', ")")),
+    ("K9c", ('ban_ghi.pop("void_reason", None)   # wp1885 F19', "None   # wp1885 F19")))]
 
 _R1737_FS_CUC_BO = {"ext2", "ext3", "ext4", "xfs", "btrfs", "tmpfs", "ramfs", "overlay", "overlayfs", "zfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "apfs", "hfs", "ufs"}
 def _r1737_json(s, nhan="preflight"):
@@ -19888,6 +19976,7 @@ DOT_BIEN = [
     *R1757_DOT_BIEN,   # wp1769 §5: 30 đơn vị trên launcher.py; K9.7 nằm ở DOT_BIEN_HARNESS
     *R1737_DOT_BIEN,   # wp1737 R3 §5: 12 đơn vị trên preflight CLI của launcher.py
     *R1884_DOT_BIEN,   # wp1884 §3.5: K1–K7 trên chốt trust của `run`
+    *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
 ]
 
 

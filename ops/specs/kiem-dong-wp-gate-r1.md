@@ -24,16 +24,17 @@ trang_thai: nhap              # NHÁP — chạm E4 (sửa ADR-0060 M11): chủ 
   {`claude.ai`, `oauth_token`}, `apiProvider: "firstParty"`. Write set có `.github/workflows/**` và `.claude/dev/**`:
   nếu `acceptEdits` chặn ghi dưới `.claude/` (đo 20-12, ghi chú memory của kho), executor dừng và báo, phiên điều phối
   áp diff đó tay từ bản executor viết ra ngoài cây — không nới quyền.
-- `reviewer_provider`: `google_antigravity` — model `gemini-4-neon-xhigh`. Lệnh: `launcher.py run --agent khong … --
-  env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u TL_ANTHROPIC_API_KEY -u CLAUDE_CODE_OAUTH_TOKEN python3
-  scripts/tl.py agent-creds-exec --gemini -- agy -p <prompt> --model gemini-4-neon-xhigh --settings
-  '{"modelProvider":"gemini"}' --dangerously-skip-permissions --output-format json` (sau #1808 `agy_route.py` chỉ còn
-  đường `sub`). Biên nhận review khai `provider: google_antigravity`, `model_family: gemini`, `execution_surface:
-  antigravity`, `transport: machine/local`, kèm `run.json`; `verdict_lop.v1` chỉ hai khoá `reviewer: {provider, model_family}`.
+- `reviewer_provider`: `google_antigravity` — model `gemini-4-neon-xhigh`, đường `sub` (đăng nhập Google) trên ASUS qua
+  `dkmt-router`, giữ `D:\tl-win\KHOA.txt` (ADR-0057). Lệnh: `python .claude/dev/launcher.py run … --json -- python
+  .claude/dev/agy_route.py exec --thu-tu sub -- -p <prompt> --model gemini-4-neon-xhigh --output-format json`
+  (`launcher.py run` từ chối `--agent` với `agy_route.py` và từ chối chuyển tiếp `agent-creds-exec --gemini`; router từ
+  chối `--dangerously-skip-permissions`). Đường gửi prompt mở theo O1 từ PR #1861. Biên nhận review khai `provider:
+  google_antigravity`, `model_family: gemini`, `execution_surface: antigravity`, `transport: machine/local`, kèm
+  `run.json`; `verdict_lop.v1` chỉ hai khoá `reviewer: {provider, model_family}`.
 - `nguon_cap_viec`: chủ kho yêu cầu trong phiên `session_015Gtxrcf3umP9p6Gtbm8ooN` (23-12-2026) sau đề xuất "workflow
   `issues: closed` chạy `kiem-dong-wp`"; `docs/adr/0060-dieu-kien-merge-va-moc-ready.md` mục *Cưỡng chế — M11*.
 - `review_class`: **`sensitive`** — chạm `.github/workflows/**`, `.claude/dev/**`, ADR.
-- `continuation_base` dự kiến: `6c047b9` (`origin/master`, đo 20:08Z 23-12-2026). Đo lại lúc cấp lease (L5).
+- `continuation_base` dự kiến: `bc3ae80` (`origin/master`, đo 2026-12-24T02:15Z; soạn ban đầu trên `6c047b9`). Đo lại lúc cấp lease (L5).
 - `depends_on`: `[]`.
 
 ## 1. Phép đo nền (đo 20:08–20:15Z 23-12-2026, `origin/master` `6c047b9`)
@@ -55,7 +56,7 @@ trang_thai: nhap              # NHÁP — chạm E4 (sửa ADR-0060 M11): chủ 
 | Q2 | Tìm lease: quét `ops/leases/*.yaml` trên `refs/heads/ops/**` và `master` bằng bộ đọc của `ops/lease_publish.py`; chọn lease có `packet_issue` = số Issue, revision rồi generation cao nhất. Đặc tả mà `spec_path`/`spec_hash` của lease trỏ tới không có đúng một dòng `dieu_kien_merge: ADR-0060@…` ⇒ không áp: đăng một comment "không áp ADR-0060", không mở lại. Không thấy lease ⇒ `KHÔNG ĐO ĐƯỢC`. |
 | Q3 | Biên bản M8 và biên nhận `don_rac.v1` lấy từ comment của chính Issue, chỉ comment do `ducthangho` hoặc `github-actions[bot]` đăng; nhiều bản thì bản mới nhất theo `created_at`. Executor đo dấu nhận diện thật của các bản M8 đã đăng và ghi vào docstring + một ca test; dòng `mien_cong:` của chủ kho truyền vào `--chu-kho-comment`. |
 | Q4 | Cổng ĐỎ hoặc `KHÔNG ĐO ĐƯỢC` ⇒ mở lại Issue + một comment nêu mốc thiếu (fail-closed). ĐẠT ⇒ một comment xác nhận. `permissions:` chỉ `issues: write`, `contents: read`. Một comment mỗi lượt chạy. |
-| Q5 | Executor/reviewer như hai dòng ở đầu tệp. |
+| Q5 | Executor/reviewer như hai dòng ở đầu tệp (reviewer cập nhật 24-12 theo khuôn `launcher.py run` mới; lượt review #1869 đã chạy trọn qua đường này). |
 | Q6 | Chủ kho cho phép một lần cho cả packet: mỗi lượt executor ghi tạm `hasTrustDialogAccepted` cho đúng thư mục clone của lượt trong `~/.claude.json`, gỡ ngay sau lượt. |
 | Q7 | Windows M3 trên ASUS qua `dkmt-router` (skill 4.2), giữ `D:\tl-win\KHOA.txt` (ADR-0057). `full_mutant_audit` gọi `ci-dot-bien-du.yml` bằng `workflow_dispatch` đúng head. |
 | Q8 | Chỉ sửa mục *Cưỡng chế — M11* của ADR-0060 (thêm workflow vào bảng vị trí cổng, câu "1 cổng" thành có workflow gọi) và một dòng ở `docs/PROTOCOL_DA_PHIEN.md` §20. Chạm E4 ⇒ chủ kho duyệt băm. |

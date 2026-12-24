@@ -21,11 +21,11 @@ KY_VONG = {  # khóa → (trạng thái tại mốc chụp, bản đã duyệt)
     "shellcheck": (UE, None)}
 TEN = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
 MAU_GOI = re.compile(rf"({TEN})(?:\[{TEN}(?:,{TEN})*\])?(.*)")
-MAU_MENH_DE = re.compile(r"(===|==|~=|!=|<=|>=|<|>)\s*([0-9A-Za-z._+*!-]+)")
+MAU_MENH_DE = re.compile(r"(===|==|~=|!=|<=|>=|<|>)[ \t]*([0-9A-Za-z._+*!-]+)")
 
 def vet_nap():
-    """(sys.path, tên module ngoài stdlib): nạp lười của stdlib (vd encodings.cp1258) không phải rò rỉ."""
-    return list(sys.path), {t for t in sys.modules if t.partition(".")[0] not in sys.stdlib_module_names}
+    """(sys.path, {tên: module} ngoài stdlib): nạp lười của stdlib (vd encodings.cp1258) không phải rò rỉ."""
+    return list(sys.path), {t: m for t, m in sys.modules.items() if t.partition(".")[0] not in sys.stdlib_module_names}
 def nap(ten):
     """Nạp bản riêng theo VỊ TRÍ tệp, không đụng sys.path hay sys.modules."""
     spec = importlib.util.spec_from_file_location(f"_tl_khoa_thuc_te_{ten}", TM / f"{ten}.py")
@@ -35,6 +35,11 @@ def nap(ten):
 VET_DAU = vet_nap()
 PHA_A, DC, DMK = nap("test_doi_chieu"), nap("doi_chieu"), nap("danh_muc_khoa")
 VET_SAU = vet_nap()  # chụp ngay tại đây: không phụ thuộc tệp test nào được discover nạp trước hoặc sau
+VET_CHAY = None
+def setUpModule():
+    """Mốc sau khi discover nạp xong mọi tệp test, TRƯỚC ca đầu tiên: rò từ A1 không thể lẫn vào mốc."""
+    global VET_CHAY
+    VET_CHAY = vet_nap()
 CHAN, BiChan, ChotDo, bo_chan = PHA_A.CHAN, PHA_A.BiChan, PHA_A.ChotDo, PHA_A.bo_chan
 
 def doi(dieu_kien, ly_do):
@@ -114,7 +119,8 @@ def chay_trong(now, mod=DMK):
     return ma, ra.buffer.getvalue(), err.getvalue()
 def moc_chup(giay=0):
     luc = giai_ma(DMK._doc_utc, DC, doc_nguon()[0].get("checked_at_utc"))
-    return (luc + timedelta(seconds=giay)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try: return (luc + timedelta(seconds=giay)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except OverflowError as e: raise ChotDo(f"mốc chụp tràn biên: {e}") from None
 
 class Goc(unittest.TestCase):
     failureException = ChotDo
@@ -166,7 +172,11 @@ class A2(Goc):
         self.assertEqual((al.get("ban_ghim"), pin_al(khoa)), ("1.7.7", "1.7.7"))
         cai = al.get("cai")
         moi_truong = cai.get("moi_truong") if isinstance(cai, dict) else None
-        v = moi_truong.get("AL_VER") if isinstance(moi_truong, dict) else None
+        nhan = f"cai.moi_truong: {moi_truong!r}"
+        self.assertTrue(isinstance(moi_truong, dict) and all(isinstance(k, str) for k in moi_truong), nhan)
+        # Windows gộp `al_ver` với `AL_VER`, Linux chỉ đọc `AL_VER`: đòi đúng một khóa, đúng chữ hoa
+        self.assertEqual([k for k in moi_truong if k.upper() == "AL_VER"], ["AL_VER"], nhan)
+        v = moi_truong["AL_VER"]
         self.assertTrue(type(v) is str and v == pin_al(khoa), f"cai.moi_truong.AL_VER: {v!r}")
     def test_yeu_cau(self):
         khoa, yeu_cau = doc_khoa(), doc_yeu_cau()
@@ -201,7 +211,7 @@ class A2(Goc):
         truoc = vet_nap()
         chay_trong(moc_chup(), nap("danh_muc_khoa"))
         self.assertEqual(vet_nap(), truoc)
-        self.assertEqual(sys.path, VET_DAU[0])  # rò từ ca chạy TRƯỚC ca này cũng phải lộ
+        self.assertEqual(vet_nap(), VET_CHAY or VET_SAU)  # rò từ ca chạy TRƯỚC ca này cũng phải lộ
         for t in ("danh_muc_khoa", "doi_chieu"): self.assertNotIn(t, sys.modules)
 
 class A3(Goc):
@@ -258,6 +268,7 @@ def bang_dot_bien():
     a1, doc_k = "trong_han qua_han", "ve_sinh ban_ke yeu_cau al_ver tap_khoa"
     v12, Y, moi_truong = "{AL_VER: 1.7.12}", "PyYAML>=6.0\n", ', moi_truong: {AL_VER: "1.7.7"}'
     nap_dc = "    spec.loader.exec_module(mod)\n"
+    def ro(ten, tep, lenh): return f"14 {ten}", [(tep, nap_dc, f"{nap_dc}    {lenh}\n")], "cach_ly"
     return [
         ("1", [(K, None, lambda b: b"\xef\xbb\xbf" + b)], f"{a1} {doc_k}"),
         *((f"2 {t[17:]}", [(t, None, lambda b: b.replace(b"\n", b"\r\n"))], "ve_sinh") for t in (K, N)),
@@ -268,11 +279,15 @@ def bang_dot_bien():
         ("5b", [(K, '"schema_version": 1', '"schema_version": NaN')], f"{a1} {doc_k}"),
         ("6 lock", [bo(K)], f"{a1} tap_khoa"), ("6 watch", [bo(N)], "trong_han tap_khoa"),
         ("7", [sua(N, "actionlint", checked_at_utc="2026-12-24T08:37:01Z")], a1),
+        ("7 tran bien", [(N, None, lambda b: re.sub(rb'"checked_at_utc": "[^"]*"', b'"checked_at_utc": "9999-12-31T00:00:00Z"', b, count=1))],
+         f"{a1} khong_goi_ngoai"),
         ("8 pin", [sua(K, "actionlint", pin="1.7.12", approved_version="1.7.12")], f"{a1} ban_ke al_ver"),
         ("8 rationale", [sua(K, "actionlint", rationale=None)], a1),
         ("9 jsonschema", [sua(K, "jsonschema", pin="4.25.0", approved_version="4.25.0")], f"{a1} ban_ke"),
         ("9 PyYAML", [sua(K, "PyYAML", approved_version="6.0.5")], f"{a1} tap_khoa"),
         ("10a", [(B, moi_truong, moi_truong.replace("1.7.7", "1.7.12"))], "ban_ke"), ("10b", [(B, moi_truong, "")], "ban_ke"),
+        *((f"10b {x}", [(B, moi_truong, f", moi_truong: {{{y}}}")], "ban_ke") for x, y in (
+            ("hai khoa", 'AL_VER: "1.7.7", al_ver: "1.7.12"'), ("chu thuong", 'al_ver: "1.7.7"'), ("khoa so", 'AL_VER: "1.7.7", 1: "bad"'))),
         ("10c", [(B, "\ncong_cu:\n", "\ncong_cu_x:\n")], f"{a1} ban_ke tap_khoa"),
         ("10d", [(B, "\ncong_cu:\n", "\ncong_cu: [\n")], f"{a1} ban_ke tap_khoa"),
         ("11a goc", [al("1.7.7", v12, "goc")], "al_ver"), ("11a job", [al("1.7.7", v12, "job")], "al_ver"),
@@ -287,14 +302,19 @@ def bang_dot_bien():
         ("12c", [(R, Y, Y + "foo>=1.0\n")], "yeu_cau tap_khoa"), ("12d", [(R, Y, Y + "-r extra.txt\n")], "yeu_cau tap_khoa"),
         ("12e", [(R, Y, "PyYAML>=6.0,==6.0.5\n")], "yeu_cau"), ("12f", [(R, Y, "PyYAML==6.0.5\n" + Y)], "yeu_cau tap_khoa"),
         ("12g co", [(R, Y, "PyYAML>=6.0 -r extra.txt\n")], "yeu_cau tap_khoa"),
+        ("12g trang", [(R, Y, "PyYAML>=\N{IDEOGRAPHIC SPACE}6.0\n")], "yeu_cau tap_khoa"),
         ("12g url", [(R, Y, "PyYAML @ https://example.invalid/x.whl\n")], "yeu_cau tap_khoa"),
         # requirements.txt là chủ của pin: `==<pin>` đạt (A1 đỏ vì phân bố đổi), mọi dạng khác đỏ ở yeu_cau
         ("12h dat", [ghim, (R, "pypdf>=4.0\n", "pypdf==7.4.2\n")], "trong_han"),
         *((f"12h {x}", [ghim, (R, "pypdf>=4.0\n", f"pypdf{x}\n")], "trong_han yeu_cau") for x in (">=4.0", "===7.4.2", "==7.4.*")),
         ("13a", ma(owner_source=CK), f"{a1} ban_ke tap_khoa"), ("13b", ma(owner_source=REQ), f"{a1} yeu_cau tap_khoa"),
         ("13c", ma(owner_source=CI), f"{a1} tap_khoa"),
-        ("14 modules", [(D, nap_dc, nap_dc + "    sys.modules['doi_chieu'] = mod\n")], "cach_ly"),
-        ("14 path", [(D, nap_dc, nap_dc + "    sys.path.append('tl-x')\n")], "cach_ly"),
+        ro("modules", D, "sys.modules['doi_chieu'] = mod"), ro("path", D, "sys.path.append('tl-x')"),
+        # tên ngoài danh sách cấm cứng; `setdefault` giữ nguyên đối tượng nên chỉ mốc VET_CHAY thấy được
+        ro("spec", D, "sys.modules[spec.name] = mod"), ro("setdefault", D, "sys.modules.setdefault('doi_chieu_leaked', mod)"),
+        ro("cong_cu", SAO[3], "sys.modules['cong_cu'] = mod"),
+        # khóa có sẵn bị tráo đối tượng: chỉ phép so định danh thấy được
+        ro("trao", D, "y = type(sys)('yaml'); y.__dict__.update(mod.yaml.__dict__); sys.modules['yaml'] = y"),
         ("A3", [(D, nap_dc, nap_dc + "    with __import__('contextlib').suppress(Exception): __import__('subprocess').run(['tl-x'])\n")], "khong_goi_ngoai")]
 
 class A4(Goc):

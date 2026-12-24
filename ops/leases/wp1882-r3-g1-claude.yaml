@@ -48,8 +48,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-24T11:24:09Z'
 heartbeat_at: '2026-12-24T11:24:09Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T11:24:09Z'
-lease_expires_at_utc: '2026-12-25T11:24:09Z'
+lease_until: '2026-12-24T14:25:53Z'
+lease_expires_at_utc: '2026-12-24T14:25:53Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on:
@@ -86,3 +86,7 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7).
 - tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1882-r3-g1-lease ngay
   sau merge/land.
+withdrawn_at_utc: '2026-12-24T14:25:53Z'
+withdrawn_reason: 'ADR-0069 Q4.4 hard stop (two consecutive |F|/|U| < 50%: ma-1->ma-2
+  33.3%, ma-2->ma-3 0.0%) and Q3.2 split into successor Stable Slice packets B2a-1
+  and B2a-2; PR #1886 closed without merge.'

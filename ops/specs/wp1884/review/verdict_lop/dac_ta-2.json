@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1884",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ccc4add9394d8f0ebed3bc8a1caecea8564ac675b1357f141ec42cc5adf34b57",
+  "luc": "2026-12-24T13:14:18Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "launcher_run:wp1884-dac_ta-2:e1fcdb4e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "finding_ids": [
+        "F02",
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-nghia-hoan-tat-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1884-r2.md §2, §3.1, §3.2 chốt _CAP_TRUST_CLAUDE (9 cặp đóng khớp _BANG_PREFLIGHT_CLAUDE launcher.py:7205-7209), _chuan_hoa_trust_claude và _trust_claude_dat; chuẩn hoá cả tại chay_cac_probe (L1869) trước kq[trang_thai] lẫn trong try của lenh_run (L3108-3125) trước _probe_cho_so(e.probe), giữ nguyên _probe_cho_so (L1864-1866, neo m6b) và neo m6c/r1252/m6."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1884-r2.md §3.5 đã bỏ chữ hoặc ở r1884_K1 và §3.4 C23-C24 đã thêm lượt in-process m.lenh_check(...), nhưng chỉ định mock.patch.object(m, \"_doc_trust_claude\", side_effect=AssertionError(...)). Đo thực tế launcher_test.py:242-277 (cham_mot_ca, ket_luan_mutant): chỉ TinHieuChotCa được tính là giet (#1079 F01), AssertionError trần bị xếp loi (tín dụng giả) khiến r1884_K1 trả SAI (hong+=1) thay vì bị giết (xem thêm r1122_khong_assert_tran_trong_ca L11426-11444)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "thiet-ke-chua-chot-truoc-dong-bang",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1884-r2.md §3.4 C08-C11 đã tách OS nhưng chỉ định trên POSIX chạy C08-C10 bằng in-process m.main([\"run\", ...]) kèm mock.patch.object(m.platform, \"system\", return_value=\"Windows\"). Đo thực tế launcher.py:3239-3332 và 1049-1076: khi giả lập platform.system()==Windows trên Linux qua lenh_run, ca dương C08/C09 (exact_entry) vào nhánh Windows đặt creationflags=_co_sinh_con_windows() tại L3239 khiến subprocess.Popen tại L3292 ném ValueError (creationflags chỉ hỗ trợ Windows) -> bị bắt ở L3298 trả rc=2 (0 phóng con), chưa kể _nhot_job_roi_tiep_tuc (L1057 ctypes.windll) và _khoa_danh_tinh (L507 ctypes.WinDLL) đều hỏng trên POSIX."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "dinh-nghia-hoan-tat-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1884-r2.md A4 phân nền rõ: Linux 61/61 bị giết (hong=0, khong_do=0); Windows 59/59 áp dụng bị giết (hong=0) và đúng 2 mục rào posix hợp lệ là khong_do (r1757_K3_3 tại launcher_test.py:9802/9815 và g6_trust_posix_separator_folded tại L18462-18464), khớp tổng 30+7+12+3+4+5=61 đo trên nền 48733491."
+    }
+  ]
+}

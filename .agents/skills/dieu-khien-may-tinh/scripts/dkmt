@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Entry point for Linux sessions (Claude Code on the web, Antigravity Remote Agent, Codex Cloud, WSL):
+#   dkmt list_devices | dkmt call <tool> --device <alias> --args-file F | dkmt doctor | dkmt prepare
+# Answers at once in a fresh container: until the Rust router matching this source tree is built,
+# dc-router.py serves what it can (same arguments, output and exit codes). Nothing here retries a call.
+#
+#   command                              Rust router ready   not ready yet
+#   help, --version, no arguments        Rust                Python, no build
+#   list_devices, call, benchmark        Rust                Python, build in the background
+#   prepare                              print its path      build, then print its path
+#   anything else                        Rust                build, then Rust
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+RUST_DIR="${SCRIPT_DIR}/../rust"
+BIN_DIR="${HOME}/.dkmt/bin"
+BIN="${BIN_DIR}/dkmt-router"
+STAMP="${BIN_DIR}/dkmt-router.src"
+FAILED="${BIN_DIR}/dkmt-router.failed"
+LOG="${BIN_DIR}/build.log"
+LOCK="${BIN_DIR}/build.lock"
+EXIT_SOURCES_CHANGED=75
+
+# Digest of the Rust sources: a binary left over from another checkout is never used.
+source_id() {
+  (cd "${RUST_DIR}" && find . -name target -prune -o -type f -print0 | LC_ALL=C sort -z \
+    | xargs -0 sha256sum | sha256sum | cut -c1-64)
+}
+mark() { printf '%s\n' "$WANT" >"$1.tmp" && mv -f "$1.tmp" "$1"; }
+ready() { [[ -x "$BIN" && "$(cat "$STAMP" 2>/dev/null)" == "$WANT" ]]; }
+
+# Runs under the lock, so a second caller waits and then finds the work done.
+build_locked() {
+  mkdir -p "$BIN_DIR"
+  exec 9>"$LOCK"
+  flock "$@" 9 || { exec 9>&-; return 0; }
+  WANT="$(source_id)"
+  if ready; then exec 9>&-; return 0; fi
+  # Compilers and crate build scripts get these names only, never the session's keys.
+  local v keep=()
+  while IFS= read -r v; do
+    if [[ "$v" =~ ^(HOME|PATH|TMPDIR|LANG|(CARGO|RUSTUP)_HOME|RUSTUP_TOOLCHAIN|CARGO_HTTP_CAINFO|SSL_CERT_(FILE|DIR)|(https?|no|HTTPS?|NO|all|ALL)_(proxy|PROXY))$ ]]; then
+      keep+=("${v}=${!v}")
+    fi
+  done < <(compgen -e)
+  # The build replaces the binary before it is known to match, so the old stamp must not vouch for it.
+  rm -f "$STAMP"
+  local rc=0
+  env -i "${keep[@]}" bash "${SCRIPT_DIR}/build-rust.sh" --router-only --no-daemon \
+    9>&- </dev/null >"$LOG" 2>&1 || rc=1
+  if [[ "$rc" != 0 ]]; then
+    mark "$FAILED"
+  else
+    rm -f "$FAILED"
+    # Sources edited while cargo ran: nobody knows which version the binary holds, so no stamp.
+    if [[ "$(source_id)" == "$WANT" ]]; then mark "$STAMP"; else rc=$EXIT_SOURCES_CHANGED; fi
+  fi
+  exec 9>&-   # or the router's daemon would inherit the lock
+  return "$rc"
+}
+
+WANT="$(source_id)"
+
+if [[ "${1:-}" == __build ]]; then build_locked -n; exit; fi
+
+# The command is the first word after the global options.
+cmd="" skip=0
+for a in "$@"; do
+  if [[ "$skip" == 1 ]]; then skip=0; continue; fi
+  case "$a" in
+    --devices-file|--tunnels-file|--config-file) skip=1 ;;
+    --devices-file=*|--tunnels-file=*|--config-file=*|--no-daemon) ;;
+    *) cmd="$a"; break ;;
+  esac
+done
+
+case "$cmd" in
+  ""|help|--help|-h|--version|-V) without_rust=python ;;
+  list_devices|call|benchmark) without_rust=python_and_build ;;
+  *) without_rust=build ;;
+esac
+
+[[ "$cmd" != prepare ]] && ready && exec "$BIN" "$@"
+
+can_build=0
+if command -v cargo >/dev/null 2>&1 || [[ -x "${HOME}/.cargo/bin/cargo" ]]; then can_build=1; fi
+
+if [[ "$without_rust" != build ]]; then
+  if [[ "$without_rust" == python_and_build && "$can_build" == 1 && "$(cat "$FAILED" 2>/dev/null)" != "$WANT" ]]; then
+    nohup setsid nice -n 10 bash "${BASH_SOURCE[0]}" __build </dev/null >/dev/null 2>&1 &
+  fi
+  exec python3 "${SCRIPT_DIR}/dc-router.py" "$@"
+fi
+
+[[ "$can_build" == 1 ]] || { echo "dkmt: '${cmd}' needs the Rust router and cargo was not found" >&2; exit 1; }
+rc=0
+build_locked || rc=$?
+if [[ "$rc" == "$EXIT_SOURCES_CHANGED" ]]; then
+  echo "dkmt: the Rust sources changed during the build, run the command again" >&2
+  exit 1
+elif [[ "$rc" != 0 ]] || ! ready; then
+  echo "dkmt: build failed, see ${LOG}" >&2
+  exit 1
+fi
+if [[ "$cmd" == prepare ]]; then echo "$BIN"; exit 0; fi
+exec "$BIN" "$@"

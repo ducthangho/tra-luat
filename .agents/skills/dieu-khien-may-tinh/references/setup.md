@@ -14,7 +14,7 @@ Giải nén ZIP dự án riêng vào một thư mục mới, giữ cả các th�
 | Nền tảng | Thư mục tương đối | Cách gọi |
 |---|---|---|
 | Codex | .agents/skills/dieu-khien-may-tinh | $dieu-khien-may-tinh tự kiểm tra skill |
-| Claude Code | .claude/skills/dieu-khien-may-tinh | /dieu-khien-may-tinh tự kiểm tra skill |
+| Claude Code | .claude/skills/dieu-khien-may-tinh (trong kho tra-luat đã có sẵn tệp dẫn về .agents/skills) | /dieu-khien-may-tinh tự kiểm tra skill |
 | Antigravity | .agents/skills/dieu-khien-may-tinh | Dùng skill dieu-khien-may-tinh để tự kiểm tra skill |
 
 Hướng dẫn chính thức của [Codex](https://developers.openai.com/codex/skills/), [Claude Code](https://code.claude.com/docs/en/skills) và [Antigravity](https://antigravity.google/docs/skills/).

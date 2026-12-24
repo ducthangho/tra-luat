@@ -43,6 +43,8 @@ from typing import Any, NamedTuple
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 
+VERSION = "4.2.0"
+
 EXIT_OK = 0
 EXIT_TOOL_ERROR = 1
 EXIT_IDENTITY_ERROR = 2
@@ -54,6 +56,9 @@ EXIT_FALLBACK_REQUIRED = 20
 DEFAULT_READ_TIMEOUT = 65.0
 MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 MAX_PROXY_HEADER_BYTES = 64 * 1024
+PORT_OWNER_TIMEOUT = 0.75
+MAX_PORT_OWNER_BYTES = 16 * 1024
+PC_HEADER = "x-dkmt-actual-computer"
 
 PRE_EXEC_HTTP_STATUSES = {401, 403, 404, 405, 407, 429}
 CLIENT_REQ_HTTP_STATUSES = {400, 413, 415}
@@ -76,6 +81,17 @@ READ_ONLY_TOOLS = {
 
 class IdentityConfigError(Exception):
     """Raised for configuration, validation, or target-identity errors."""
+
+
+class WrongPc(BaseException):
+    """The answer came from another computer: exit 3, and nothing more is sent anywhere.
+
+    Not an `Exception`, so a broad handler on the way cannot turn it into a retry or a fallback.
+    """
+
+    def __init__(self, message: str, actual: str, transport: str, elapsed_ms: float) -> None:
+        super().__init__(message)
+        self.actual, self.transport, self.elapsed_ms = actual, transport, elapsed_ms
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -394,7 +410,81 @@ def _is_configured(tunnel: dict[str, str] | None) -> bool:
 
 
 def _transport_label(tunnel: dict[str, str] | None) -> str:
+    if tunnel and tunnel.get("loopback"):
+        return "loopback"
     return "direct" if _is_direct(tunnel) else "devtunnel"
+
+
+def _host_state_path() -> Path:
+    raw = os.environ.get("DKMT_STATE_DIR", "").strip()
+    primary = (Path(raw).expanduser() if raw else _home() / ".dkmt") / "dkmt-host-state.json"
+    if raw or primary.is_file():
+        return primary
+    return _home() / ".gemini" / "config" / "dkmt-host-state.json"
+
+
+def _port_owner(port: int) -> str:
+    """Lower-case computer name the bridge on this loopback port puts on every reply, or "".
+
+    The bridge names itself even when it refuses a request without the secret. Same rules as
+    `port_owner` in rust/common/netroute.rs: a well-formed HTTP answer, one name, one deadline.
+    """
+    deadline = time.monotonic() + PORT_OWNER_TIMEOUT
+    head = b""
+    with socket.create_connection(("127.0.0.1", port), timeout=0.25) as sock:
+        sock.sendall(f"GET /health HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode())
+        while b"\r\n\r\n" not in head:
+            sock.settimeout(_remaining_timeout(deadline))
+            chunk = sock.recv(4096)
+            if not chunk or len(head) > MAX_PORT_OWNER_BYTES:
+                return ""
+            head += chunk
+    status, *lines = head.split(b"\r\n\r\n", 1)[0].decode("utf-8", errors="replace").split("\r\n")
+    if not re.match(r"HTTP/1\.[01] [2-5][0-9][0-9]( |$)", status):
+        return ""
+    names: set[str] = set()
+    for line in lines:
+        key, colon, value = line.partition(":")
+        if not colon or not key or key != key.strip():
+            return ""
+        if key.lower() == PC_HEADER:
+            names.update(v.strip().lower() for v in value.split(","))
+    return names.pop() if len(names) == 1 else ""
+
+
+def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> dict[str, str] | None:
+    """Loopback entry when the target is this very computer, else None (keep the usual channel).
+
+    Same rules as `Loaded::same_pc_tunnel` in dkmt-router: exact name (no NetBIOS truncation),
+    a host state file written by this PC, and a port that names this PC when asked without the
+    secret. The state file of a dead host stays behind and something else may own the port by now.
+    """
+    if not tunnel or os.environ.get("DKMT_DISABLE_LOOPBACK") == "1":
+        return None
+    this_pc = socket.gethostname().strip().lower()
+    if not this_pc or device["name"].strip().lower() != this_pc:
+        return None
+    try:
+        state = json.loads(_host_state_path().read_text(encoding="utf-8-sig"))
+        port, secret, pc = state["port"], state["localSecret"], state["pc"]
+        if not isinstance(secret, str) or not isinstance(pc, str) or type(port) is not int:
+            return None
+        secret = secret.strip()
+        if pc.strip().lower() != this_pc or len(secret) < MIN_DIRECT_SECRET or not 0 < port < 65536:
+            return None
+        _assert_header_safe_ascii(secret, "localSecret")
+        if _port_owner(port) != this_pc:
+            return None
+    except (OSError, ValueError, KeyError, TypeError, IdentityConfigError):
+        return None
+    return {
+        **tunnel,
+        "url": f"http://127.0.0.1:{port}",
+        "token": "",
+        "localSecret": secret,
+        "transportMode": "direct",
+        "loopback": "1",
+    }
 
 
 def _mask_url(url: str) -> str:
@@ -1483,7 +1573,8 @@ def _http_request(
     """Perform HTTP/HTTPS request with total deadline, no redirects, and proxy CONNECT support.
 
     `_wire_bytes` and `_body_bytes` in the returned headers give the body size before and after
-    gzip decoding. Raises exceptions tagged with `.dkmt_stage = 'pre_exec' | 'post_send'`.
+    gzip decoding. Raises exceptions tagged with `.dkmt_stage = 'pre_exec' | 'post_send'` and
+    `.dkmt_headers`, the headers that had already arrived.
     """
     _validate_endpoint_url(url, "endpoint")
     parsed = urllib.parse.urlparse(url)
@@ -1498,6 +1589,7 @@ def _http_request(
     conn: http.client.HTTPConnection | None = None
     sock: socket.socket | None = None
     phase = "pre_exec"
+    resp_headers: dict[str, str] = {}
 
     try:
         if parsed.scheme == "https":
@@ -1524,7 +1616,9 @@ def _http_request(
         if sock is not None:
             sock.settimeout(_remaining_timeout(total_deadline))
         resp = conn.getresponse()
-        resp_headers = {k.lower(): v for k, v in resp.getheaders()}
+        for k, v in resp.getheaders():
+            k = k.lower()
+            resp_headers[k] = f"{resp_headers[k]}, {v}" if k in resp_headers else v
         media_type = resp_headers.get("content-type", "").split(";", 1)[0].strip().lower()
         coding = resp_headers.get("content-encoding", "").strip().lower()
         if (
@@ -1546,6 +1640,7 @@ def _http_request(
         return resp.status, resp_headers, data
     except Exception as exc:
         setattr(exc, "dkmt_stage", phase)
+        setattr(exc, "dkmt_headers", resp_headers)
         raise
     finally:
         if conn is not None:
@@ -1555,9 +1650,16 @@ def _http_request(
                 pass
 
 
-def _parse_rpc_response_body(raw: bytes, content_type: str, expected_id: Any = 1) -> dict[str, Any]:
-    """Parse JSON or SSE (text/event-stream) MCP response body into a JSON-RPC dict."""
-    text = raw.decode("utf-8")
+def _parse_body_object(raw: bytes, content_type: str, expected_id: Any = 1) -> dict[str, Any] | None:
+    """JSON object of a response body, or the matching JSON-RPC message of an event stream."""
+    try:
+        text = raw.decode("utf-8")
+        obj = json.loads(text)
+        return obj if isinstance(obj, dict) else None
+    except UnicodeDecodeError:
+        return None
+    except (ValueError, RecursionError):
+        pass
     media_type = (content_type or "").split(";", 1)[0].strip().lower()
 
     if media_type == "text/event-stream":
@@ -1592,36 +1694,20 @@ def _parse_rpc_response_body(raw: bytes, content_type: str, expected_id: Any = 1
                 if val.startswith(" "):
                     val = val[1:]
                 data_lines.append(val)
-        found = flush_event()
-        if found is not None:
-            return found
-        raise ValueError("Empty or invalid SSE payload")
-
-    obj = json.loads(text)
-    if not isinstance(obj, dict):
-        raise ValueError("Invalid RPC payload")
-    return obj
+        return flush_event()
+    return None
 
 
-def _parse_executed_false(raw: bytes) -> tuple[bool, str]:
-    if not raw:
+def _as_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _parse_executed_false(obj: Any) -> tuple[bool, str]:
+    body = _as_dict(obj)
+    err = body.get("error")
+    if body.get("executed") is not False and _as_dict(_as_dict(err).get("data")).get("executed") is not False:
         return False, ""
-    try:
-        obj = json.loads(raw.decode("utf-8"))
-    except Exception:
-        return False, ""
-    if not isinstance(obj, dict):
-        return False, ""
-    err_obj = obj.get("error")
-    err_data = err_obj.get("data") if isinstance(err_obj, dict) else None
-    err_msg = ""
-    if isinstance(err_obj, dict) and err_obj.get("message"):
-        err_msg = str(err_obj["message"])
-    elif isinstance(obj.get("error"), str):
-        err_msg = obj["error"]
-    if obj.get("executed") is False or (isinstance(err_data, dict) and err_data.get("executed") is False):
-        return True, err_msg
-    return False, ""
+    return True, str(_as_dict(err).get("message") or (err if isinstance(err, str) else ""))
 
 
 def _build_tunnel_headers(tunnel: dict[str, str], expected_pc: str | None = None) -> dict[str, str]:
@@ -1653,43 +1739,68 @@ def _extract_content_text(result: Any) -> str:
     return json.dumps(result, ensure_ascii=False)
 
 
-def _detect_actual_pc(resp_headers: dict[str, str] | None, rpc_obj: dict[str, Any] | None) -> str:
-    if resp_headers:
-        hdr = str(resp_headers.get("x-dkmt-actual-computer") or "").strip()
-        if hdr:
-            return hdr
-    if isinstance(rpc_obj, dict):
-        res = rpc_obj.get("result")
-        if isinstance(res, dict) and isinstance(res.get("_dkmt"), dict):
-            pc = str(res["_dkmt"].get("pc") or "").strip()
-            if pc:
-                return pc
-        err = rpc_obj.get("error")
-        if isinstance(err, dict) and isinstance(err.get("data"), dict):
-            pc = str(err["data"].get("actualPc") or "").strip()
-            if pc:
-                return pc
-    return ""
+def _identity_places(body: Any) -> list[dict[str, Any]]:
+    """The parts of a /health, tool or error body where a bridge says who it is."""
+    top = _as_dict(body)
+    err = _as_dict(top.get("error"))
+    return [top, err, _as_dict(err.get("data")), _as_dict(_as_dict(top.get("result")).get("_dkmt"))]
 
 
-def _is_wrong_pc_response(
+def _answer_names(resp_headers: dict[str, str], body: Any) -> list[str]:
+    """Every computer name an answer carries."""
+    header = resp_headers.get(PC_HEADER, "")
+    try:
+        header = header.encode("latin-1").decode("utf-8")  # http.client decodes headers as Latin-1
+    except UnicodeError:
+        pass
+    found: list[Any] = list(header.split(","))
+    found += [place.get(key) for place in _identity_places(body) for key in ("pc", "actualPc")]
+    return [n.strip() for n in found if isinstance(n, str) and n.strip()]
+
+
+def _detect_actual_pc(resp_headers: dict[str, str], body: Any) -> str:
+    return next(iter(_answer_names(resp_headers, body)), "")
+
+
+def _ask(
+    method: str,
+    url: str,
+    headers: dict[str, str],
     expected_pc: str,
-    resp_headers: dict[str, str] | None,
-    rpc_obj: dict[str, Any] | None,
-) -> tuple[bool, str]:
-    actual_pc = _detect_actual_pc(resp_headers, rpc_obj)
-    if actual_pc and expected_pc and not _names_match(actual_pc, expected_pc):
-        return True, f"Wrong PC: expected {expected_pc}, actual {actual_pc}"
+    transport: str,
+    **options: Any,
+) -> tuple[int, dict[str, str], dict[str, Any] | None]:
+    """`_http_request` to a computer: (status, headers, JSON body or None).
 
-    if isinstance(rpc_obj, dict):
-        err = rpc_obj.get("error")
-        if isinstance(err, dict):
-            if err.get("code") == -32003:
-                return True, str(err.get("message") or "Wrong PC")
-            data = err.get("data")
-            if isinstance(data, dict) and str(data.get("code") or "").upper() == "WRONG_PC":
-                return True, str(err.get("message") or "Wrong PC")
-    return False, ""
+    The only place that checks who answered. It looks at every status and body, and at the headers
+    of an answer whose body never arrived, and raises `WrongPc` when any name is not `expected_pc`.
+    """
+    t0 = time.perf_counter()
+
+    def check(resp_headers: dict[str, str], body: Any) -> None:
+        names = _answer_names(resp_headers, body)
+        other = next((n for n in names if not _names_match(n, expected_pc)), "")
+        codes = {str(place.get("code")).upper() for place in _identity_places(body)}
+        if other:
+            message = f"Wrong PC: expected {expected_pc}, actual {other}"
+        elif codes & {"-32003", "WRONG_PC"}:
+            message = str(_as_dict(_as_dict(body).get("error")).get("message") or "Wrong PC")
+        else:
+            return
+        sent = [headers.get("X-DKMT-Secret", "")]
+        sent += [headers.get(k, "").partition(" ")[2] for k in ("X-Tunnel-Authorization", "Authorization")]
+        actual = other or (names[0] if names else expected_pc)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+        raise WrongPc(_sanitize_reason(message, sent), _sanitize_reason(actual, sent), transport, elapsed_ms)
+
+    try:
+        status, resp_headers, raw = _http_request(method, url, headers, **options)
+    except Exception as exc:
+        check(getattr(exc, "dkmt_headers", {}), None)
+        raise
+    body = _parse_body_object(raw, resp_headers.get("content-type", ""))
+    check(resp_headers, body)
+    return status, resp_headers, body
 
 
 _DEVTUNNEL_URL_ID_RE = re.compile(
@@ -1867,108 +1978,93 @@ def _probe_single_device(
             "preferred_transport": "desktop-commander-mcp",
         }
 
-    if not _is_direct(tunnel) and _jwt_is_expiring(tunnel.get("token", "")):
-        _try_auto_refresh_tunnel_token(tunnel)
+    local = _same_pc_tunnel(device, tunnel)
+    if local:
+        found = _probe_channel(device, local, timeout)
+        if found["online"] or found["preferred_transport"] == "blocked-wrong-pc":
+            return found
+    return _probe_channel(device, tunnel, timeout)
 
-    health_url = tunnel["url"] + "/health"
-    headers = _build_tunnel_headers(tunnel)
-    t0 = time.perf_counter()
-    try:
-        status, resp_headers, raw = _http_request(
+
+def _refresh_if_expiring(tunnel: dict[str, str], secrets: list[str] | None) -> None:
+    if not _is_direct(tunnel) and _jwt_is_expiring(tunnel.get("token", "")):
+        _try_auto_refresh_tunnel_token(tunnel, secrets)
+
+
+def _relay_refused_token(status: int, resp_headers: dict[str, str]) -> bool:
+    """401 from the relay itself, not from the host behind it: the connect token was refused."""
+    return status == 401 and PC_HEADER not in resp_headers
+
+
+def _request_health(
+    device: dict[str, str],
+    tunnel: dict[str, str],
+    connect_timeout: float,
+    read_timeout: float,
+    secrets: list[str] | None = None,
+) -> tuple[int, dict[str, Any], str, float]:
+    """GET /health as (status, JSON body, computer name, elapsed_ms), renewing the connect token if needed."""
+    _refresh_if_expiring(tunnel, secrets)
+
+    def get() -> tuple[int, dict[str, str], dict[str, Any] | None, float]:
+        t0 = time.perf_counter()
+        found = _ask(
             "GET",
-            health_url,
-            headers=headers,
-            connect_timeout=timeout,
-            read_timeout=timeout,
-            alias=alias,
+            tunnel["url"] + "/health",
+            _build_tunnel_headers(tunnel),
+            device["name"],
+            _transport_label(tunnel),
+            connect_timeout=connect_timeout,
+            read_timeout=read_timeout,
+            alias=device["alias"],
         )
-        if status == 401 and "x-dkmt-actual-computer" not in resp_headers:
-            if _try_auto_refresh_tunnel_token(tunnel):
-                headers = _build_tunnel_headers(tunnel)
-                t0 = time.perf_counter()
-                status, resp_headers, raw = _http_request(
-                    "GET",
-                    health_url,
-                    headers=headers,
-                    connect_timeout=timeout,
-                    read_timeout=timeout,
-                    alias=alias,
-                )
-        elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
-        if 300 <= status < 400:
-            return {
-                "alias": alias,
-                "name": name,
-                "devtunnel_status": f"Offline (Redirect HTTP {status} blocked)",
-                "online": False,
-                "elapsed_ms": elapsed_ms,
-                "preferred_transport": "desktop-commander-mcp",
-            }
-        if status != 200:
-            return {
-                "alias": alias,
-                "name": name,
-                "devtunnel_status": f"Offline (HTTP {status})",
-                "online": False,
-                "elapsed_ms": elapsed_ms,
-                "preferred_transport": "desktop-commander-mcp",
-            }
-        payload = json.loads(raw.decode("utf-8"))
-        actual_pc = str(
-            (payload.get("pc") if isinstance(payload, dict) else "")
-            or resp_headers.get("x-dkmt-actual-computer")
-            or ""
-        ).strip()
-        if actual_pc and not _names_match(actual_pc, name):
-            return {
-                "alias": alias,
-                "name": name,
-                "devtunnel_status": "Misconfigured (Wrong PC)",
-                "online": False,
-                "elapsed_ms": elapsed_ms,
-                "preferred_transport": "blocked-wrong-pc",
-            }
-        if not isinstance(payload, dict) or not payload.get("ok") or not actual_pc:
-            return {
-                "alias": alias,
-                "name": name,
-                "devtunnel_status": "Offline",
-                "online": False,
-                "elapsed_ms": elapsed_ms,
-                "preferred_transport": "desktop-commander-mcp",
-            }
-        if not payload.get("mcpReady"):
-            return {
-                "alias": alias,
-                "name": name,
-                "devtunnel_status": "Degraded (MCP not ready)",
-                "online": False,
-                "elapsed_ms": elapsed_ms,
-                "dc_version": str(payload.get("dcVersion") or ""),
-                "mcp_ready": False,
-                "tools_count": int(payload.get("toolsCount") or 0),
-                "preferred_transport": "desktop-commander-mcp",
-            }
-        return {
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": f"Online ({elapsed_ms:.1f} ms)",
-            "online": True,
-            "elapsed_ms": elapsed_ms,
-            "dc_version": str(payload.get("dcVersion") or ""),
-            "mcp_ready": True,
-            "tools_count": int(payload.get("toolsCount") or 0),
-            "preferred_transport": _transport_label(tunnel),
-        }
+        return (*found, round((time.perf_counter() - t0) * 1000, 1))
+
+    status, resp_headers, body, elapsed_ms = get()
+    if _relay_refused_token(status, resp_headers) and _try_auto_refresh_tunnel_token(tunnel, secrets):
+        status, resp_headers, body, elapsed_ms = get()
+    return status, _as_dict(body), _detect_actual_pc(resp_headers, body), elapsed_ms
+
+
+def _probe_channel(device: dict[str, str], tunnel: dict[str, str], timeout: float) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "alias": device["alias"],
+        "name": device["name"],
+        "devtunnel_status": "Offline",
+        "online": False,
+        "elapsed_ms": None,
+        "preferred_transport": "desktop-commander-mcp",
+    }
+    try:
+        status, payload, actual_pc, elapsed_ms = _request_health(device, tunnel, timeout, timeout)
+    except WrongPc as wrong:
+        out.update(
+            devtunnel_status="Misconfigured (Wrong PC)",
+            elapsed_ms=wrong.elapsed_ms,
+            preferred_transport="blocked-wrong-pc",
+        )
+        return out
     except Exception:
-        return {
-            "alias": alias,
-            "name": name,
-            "devtunnel_status": "Offline",
-            "online": False,
-            "elapsed_ms": None,
-            "preferred_transport": "desktop-commander-mcp",
-        }
+        return out
+    out["elapsed_ms"] = elapsed_ms
+    if status != 200:
+        redirect = 300 <= status < 400
+        out["devtunnel_status"] = f"Offline (Redirect HTTP {status} blocked)" if redirect else f"Offline (HTTP {status})"
+        return out
+    if payload.get("ok") is not True or not actual_pc:
+        return out
+    ready = payload.get("mcpReady") is True
+    version, tools = payload.get("dcVersion"), payload.get("toolsCount")
+    out["dc_version"] = version if isinstance(version, str) else ""
+    out["mcp_ready"] = ready
+    out["tools_count"] = tools if type(tools) is int else 0
+    if ready:
+        out["online"] = True
+        out["devtunnel_status"] = f"Online ({elapsed_ms:.1f} ms)"
+        out["preferred_transport"] = _transport_label(tunnel)
+    else:
+        out["devtunnel_status"] = "Degraded (MCP not ready)"
+    return out
 
 
 def run_list_devices(
@@ -2015,11 +2111,13 @@ def _call_mcp_http(
     arguments: dict[str, Any],
     connect_timeout: float,
     read_timeout: float,
-    alias: str | None = None,
+    device: dict[str, str],
+    transport: str,
 ) -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
     """Return (ok_transport, http_status, resp_headers, rpc_obj, error_reason, stage, elapsed_ms).
 
     stage is 'pre_exec' when definitely not executed on target, or 'post_send' when ambiguous.
+    Raises `WrongPc` when another computer answered.
     """
     payload = {
         "jsonrpc": "2.0",
@@ -2037,15 +2135,17 @@ def _call_mcp_http(
 
     t0 = time.perf_counter()
     try:
-        status, resp_headers, raw = _http_request(
+        status, resp_headers, rpc_obj = _ask(
             "POST",
             url,
-            headers=req_headers,
+            req_headers,
+            device["name"],
+            transport,
             body=body,
             connect_timeout=connect_timeout,
             read_timeout=read_timeout,
             expected_rpc_id=1,
-            alias=alias,
+            alias=device["alias"],
         )
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
     except (socket.timeout, TimeoutError) as exc:
@@ -2063,7 +2163,7 @@ def _call_mcp_http(
         return False, status, resp_headers, None, f"redirect_rejected_http_{status}", "pre_exec", elapsed_ms
 
     if status < 200 or status >= 300:
-        exec_false, err_msg = _parse_executed_false(raw)
+        exec_false, err_msg = _parse_executed_false(rpc_obj)
         if status in CLIENT_REQ_HTTP_STATUSES and exec_false:
             detail = f"http_{status}_not_executed"
             if err_msg:
@@ -2076,12 +2176,42 @@ def _call_mcp_http(
             return False, status, resp_headers, None, detail, "pre_exec", elapsed_ms
         return False, status, resp_headers, None, f"http_{status}", "post_send", elapsed_ms
 
-    try:
-        rpc_obj = _parse_rpc_response_body(raw, resp_headers.get("content-type", ""), expected_id=1)
-    except Exception:
+    if rpc_obj is None:
         return False, status, resp_headers, None, "invalid_json_or_sse_response", "post_send", elapsed_ms
 
     return True, status, resp_headers, rpc_obj, "", "done", elapsed_ms
+
+
+def _call_primary(
+    device: dict[str, str],
+    tunnel: dict[str, str],
+    tool_name: str,
+    clean_args: dict[str, Any],
+    connect_timeout: float,
+    read_timeout: float,
+    secrets: list[str] | None = None,
+) -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
+    """`_call_mcp_http` on the bridge, renewing the connect token before expiry or after a relay 401."""
+    _refresh_if_expiring(tunnel, secrets)
+    url = tunnel["url"] + "/mcp"
+    _validate_proxy_for_url(url, device["alias"])
+
+    def send() -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
+        return _call_mcp_http(
+            url,
+            _build_tunnel_headers(tunnel, expected_pc=device["name"]),
+            tool_name,
+            {**clean_args, "_expectedComputer": device["name"]},
+            connect_timeout,
+            read_timeout,
+            device,
+            _transport_label(tunnel),
+        )
+
+    done = send()
+    if _relay_refused_token(done[1], done[2]) and _try_auto_refresh_tunnel_token(tunnel, secrets):
+        done = send()
+    return done
 
 
 def _emit_fallback_signal(
@@ -2149,6 +2279,23 @@ def _emit_outcome_unknown(
     return EXIT_OUTCOME_UNKNOWN
 
 
+def _emit_wrong_pc(wrong: WrongPc, as_json: bool, secrets: list[str]) -> int:
+    message = _sanitize_reason(str(wrong), secrets)
+    if as_json:
+        payload = {
+            "ok": False,
+            "transport": wrong.transport,
+            "pc": _sanitize_reason(wrong.actual, secrets),
+            "elapsed_ms": wrong.elapsed_ms,
+            "error": message,
+            "code": "WRONG_PC",
+        }
+        print(json.dumps(payload, ensure_ascii=False))
+    else:
+        print(message, file=sys.stderr)
+    return EXIT_WRONG_PC
+
+
 def _can_auto_fallback(tool_name: str, stage: str) -> bool:
     if stage == "pre_exec":
         return True
@@ -2205,59 +2352,24 @@ def run_call(
     # Step 1: Priority 1 — devtunnel or direct
     if force_transport != "fallback":
         if _is_configured(tunnel):
-            if channel == "devtunnel" and _jwt_is_expiring(tunnel.get("token", "")):
-                _try_auto_refresh_tunnel_token(tunnel, secrets)
-            mcp_url = tunnel["url"] + "/mcp"
-            alias = device["alias"]
-            _validate_proxy_for_url(mcp_url, alias)
-            call_args = dict(clean_args)
-            call_args["_expectedComputer"] = device["name"]
-            headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
-
-            ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = _call_mcp_http(
-                mcp_url,
-                headers=headers,
-                tool_name=tool_name,
-                arguments=call_args,
-                connect_timeout=connect_timeout,
-                read_timeout=effective_timeout,
-                alias=alias,
+            # `--force-transport devtunnel` keeps testing the configured channel itself.
+            local = _same_pc_tunnel(device, tunnel) if force_transport != "devtunnel" else None
+            done = None
+            if local:
+                secrets.append(local["localSecret"])
+                done = _call_primary(
+                    device, local, tool_name, clean_args, connect_timeout, effective_timeout, secrets
+                )
+                # Only a call that certainly did not run may be sent again over the relay.
+                if done[0] or done[5] != "pre_exec":
+                    tunnel, channel = local, "loopback"
+                else:
+                    done = None
+            ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = done or _call_primary(
+                device, tunnel, tool_name, clean_args, connect_timeout, effective_timeout, secrets
             )
-            if not ok and http_status == 401 and "x-dkmt-actual-computer" not in resp_headers:
-                if _try_auto_refresh_tunnel_token(tunnel, secrets):
-                    headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
-                    ok, http_status, resp_headers, rpc_obj, err_reason, stage, elapsed_ms = _call_mcp_http(
-                        mcp_url,
-                        headers=headers,
-                        tool_name=tool_name,
-                        arguments=call_args,
-                        connect_timeout=connect_timeout,
-                        read_timeout=effective_timeout,
-                        alias=alias,
-                    )
-            if ok and rpc_obj is not None:
-                is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-                if is_wrong_pc:
-                    safe_wrong = _sanitize_reason(wrong_msg, secrets)
-                    actual_pc = _detect_actual_pc(resp_headers, rpc_obj)
-                    if as_json:
-                        print(
-                            json.dumps(
-                                {
-                                    "ok": False,
-                                    "transport": channel,
-                                    "pc": actual_pc or device["name"],
-                                    "elapsed_ms": elapsed_ms,
-                                    "error": safe_wrong,
-                                    "code": "WRONG_PC",
-                                },
-                                ensure_ascii=False,
-                            )
-                        )
-                    else:
-                        print(safe_wrong, file=sys.stderr)
-                    return EXIT_WRONG_PC
 
+            if ok and rpc_obj is not None:
                 if "result" in rpc_obj:
                     result = rpc_obj["result"]
                     detected_pc = _detect_actual_pc(resp_headers, rpc_obj)
@@ -2398,13 +2510,10 @@ def run_call(
             arguments=fb_args,
             connect_timeout=connect_timeout,
             read_timeout=effective_timeout,
-            alias=device["alias"],
+            device=device,
+            transport="desktop-commander-fallback",
         )
         if ok and rpc_obj is not None:
-            is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-            if is_wrong_pc:
-                print(_sanitize_reason(wrong_msg, secrets), file=sys.stderr)
-                return EXIT_WRONG_PC
             if "result" in rpc_obj:
                 result = rpc_obj["result"]
                 detected_pc = _detect_actual_pc(resp_headers, rpc_obj)
@@ -2573,11 +2682,7 @@ def run_benchmark(
         return EXIT_TRANSPORT_ERROR
 
     secrets = _collect_secrets(devices, tunnels)
-    health_url = tunnel["url"] + "/health"
-    mcp_url = tunnel["url"] + "/mcp"
-    alias = device["alias"]
-    _validate_proxy_for_url(mcp_url, alias)
-    headers = _build_tunnel_headers(tunnel, expected_pc=device["name"])
+    _validate_proxy_for_url(tunnel["url"], device["alias"])
 
     dir_path = sample_path or ""
     file_path = ""
@@ -2592,115 +2697,59 @@ def run_benchmark(
 
     payload_stats = {"responses": 0, "gzip_responses": 0, "wire_bytes": 0, "uncompressed_bytes": 0}
 
-    def count_bytes(resp_headers: dict[str, str]) -> None:
+    def run(tool: str, args: dict[str, Any]) -> tuple[bool, dict[str, str], Any, float]:
+        """(tool succeeded, headers, result, elapsed_ms), with the bytes counted."""
+        ok, _, resp_headers, rpc_obj, _, _, ms = _call_primary(
+            device, tunnel, tool, args, connect_timeout, timeout, secrets
+        )
         wire, plain = _body_sizes(resp_headers)
         if plain:
             payload_stats["responses"] += 1
             payload_stats["gzip_responses"] += int(resp_headers.get("content-encoding", "") == "gzip")
             payload_stats["wire_bytes"] += wire
             payload_stats["uncompressed_bytes"] += plain
+        rpc = _as_dict(rpc_obj)
+        result = rpc.get("result")
+        return ok and "result" in rpc and not _as_dict(result).get("isError"), resp_headers, result, ms
 
     for _ in range(max(1, iterations)):
         try:
-            t0 = time.perf_counter()
-            status, resp_headers, raw = _http_request(
-                "GET",
-                health_url,
-                headers=headers,
-                connect_timeout=connect_timeout,
-                read_timeout=timeout,
-                alias=alias,
-            )
-            elapsed_ms = (time.perf_counter() - t0) * 1000
-            if status == 200:
-                payload = json.loads(raw.decode("utf-8"))
-                actual_pc = str(
-                    (payload.get("pc") if isinstance(payload, dict) else "")
-                    or resp_headers.get("x-dkmt-actual-computer")
-                    or ""
-                ).strip()
-                if actual_pc and not _names_match(actual_pc, device["name"]):
-                    print(
-                        _sanitize_reason(f"Wrong PC: expected {device['name']}, actual {actual_pc}", secrets),
-                        file=sys.stderr,
-                    )
-                    return EXIT_WRONG_PC
-                if isinstance(payload, dict) and payload.get("ok") and payload.get("mcpReady"):
-                    metrics["health"].append(elapsed_ms)
+            status, payload, _, ms = _request_health(device, tunnel, connect_timeout, timeout, secrets)
+            if status == 200 and payload.get("ok") is True and payload.get("mcpReady") is True:
+                metrics["health"].append(ms)
         except Exception:
             pass
 
-        # Call get_config first so we can discover allowedDirectories on the target machine
-        ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-            mcp_url, headers, "get_config", {"_expectedComputer": device["name"]}, connect_timeout, timeout, alias
-        )
-        count_bytes(resp_headers)
-        if ok and rpc_obj is not None:
-            is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-            if is_wrong_pc:
-                print(_sanitize_reason(wrong_msg, secrets), file=sys.stderr)
-                return EXIT_WRONG_PC
-            res = rpc_obj.get("result")
-            if "result" in rpc_obj and not (isinstance(res, dict) and res.get("isError")):
-                metrics["get_config"].append(ms)
-                if not dir_path:
-                    dir_path = _extract_allowed_dir_from_config(res)
-
-        effective_dir = dir_path or "."
-
-        for name, args in [
-            ("list_directory", {"path": effective_dir, "_expectedComputer": device["name"]}),
-            ("start_process", {"command": "python --version", "timeout_ms": 10000, "_expectedComputer": device["name"]}),
-        ]:
-            ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-                mcp_url, headers, name, args, connect_timeout, timeout, alias
-            )
-            count_bytes(resp_headers)
-            if ok and rpc_obj is not None:
-                is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-                if is_wrong_pc:
-                    print(_sanitize_reason(wrong_msg, secrets), file=sys.stderr)
-                    return EXIT_WRONG_PC
-                res = rpc_obj.get("result")
-                if "result" in rpc_obj and not (isinstance(res, dict) and res.get("isError")):
-                    metrics[name].append(ms)
-                    if name == "list_directory" and not file_path:
-                        file_path = _extract_first_file_from_listing(effective_dir, _extract_content_text(res))
-
-        if file_path:
-            ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-                mcp_url,
-                headers,
-                "read_file",
-                {"path": file_path, "length": 10, "_expectedComputer": device["name"]},
-                connect_timeout,
-                timeout,
-                alias,
-            )
-            count_bytes(resp_headers)
-            if ok and rpc_obj is not None:
-                is_wrong_pc, wrong_msg = _is_wrong_pc_response(device["name"], resp_headers, rpc_obj)
-                if is_wrong_pc:
-                    print(_sanitize_reason(wrong_msg, secrets), file=sys.stderr)
-                    return EXIT_WRONG_PC
-                res = rpc_obj.get("result")
-                if "result" in rpc_obj and not (isinstance(res, dict) and res.get("isError")):
-                    metrics["read_file"].append(ms)
+        # get_config comes first: it tells which directory may be listed on the target machine.
+        for tool in ("get_config", "list_directory", "start_process", "read_file"):
+            effective_dir = dir_path or "."
+            if tool == "read_file" and not file_path:
+                continue
+            args = {
+                "get_config": {},
+                "list_directory": {"path": effective_dir},
+                "start_process": {"command": "python --version", "timeout_ms": 10000},
+                "read_file": {"path": file_path, "length": 10},
+            }[tool]
+            good, _, result, ms = run(tool, args)
+            if not good:
+                continue
+            metrics[tool].append(ms)
+            if tool == "get_config" and not dir_path:
+                dir_path = _extract_allowed_dir_from_config(result)
+            if tool == "list_directory" and not file_path:
+                file_path = _extract_first_file_from_listing(effective_dir, _extract_content_text(result))
 
     if not any(metrics.values()):
         print("Benchmark failed: no successful samples collected", file=sys.stderr)
         return EXIT_TRANSPORT_ERROR
 
     # `list_processes` is read-only and returns tens of kilobytes of text on any real machine.
-    ok, _, resp_headers, rpc_obj, _, _, ms = _call_mcp_http(
-        mcp_url, headers, "list_processes", {"_expectedComputer": device["name"]}, connect_timeout, timeout, alias
-    )
-    count_bytes(resp_headers)
+    good, resp_headers, _, ms = run("list_processes", {})
     wire, plain = _body_sizes(resp_headers)
-    probe_result = rpc_obj.get("result") if ok and rpc_obj else None
     compression_probe = {
         "tool": "list_processes",
-        "ok": isinstance(probe_result, dict) and not probe_result.get("isError"),
+        "ok": good,
         "encoding": resp_headers.get("content-encoding") or "identity",
         "wire_bytes": wire,
         "uncompressed_bytes": plain,
@@ -2750,7 +2799,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tunnels-file", help="Path to dkmt-devtunnels.json")
     parser.add_argument("--config-file", help="Path to config.json (proxy, compression)")
 
+    parser.add_argument("--version", "-V", action="version", version=f"dc-router {VERSION} (python)")
+
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("help", help="Show this help").add_argument("topic", nargs="*")
 
     p_list = sub.add_parser("list_devices", help="Probe devtunnel status for configured devices")
     p_list.add_argument("--json", action="store_true")
@@ -2790,8 +2842,13 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:
                 pass
 
+    argv = sys.argv[1:] if argv is None else argv
     parser = build_parser()
-    args = parser.parse_args(argv)
+    # Same command line as dkmt-router: no arguments ask for help, and there is no daemon to skip here.
+    args = parser.parse_args([a for a in argv if a != "--no-daemon"] or ([] if argv else ["help"]))
+    if args.command == "help":
+        parser.print_help()
+        return EXIT_OK
 
     devices: list[dict[str, str]] = []
     tunnels: dict[str, dict[str, str]] = {}
@@ -2853,6 +2910,9 @@ def main(argv: list[str] | None = None) -> int:
                 tunnels=tunnels,
                 has_devices_source=has_devices_source,
             )
+    except WrongPc as wrong:
+        secrets = _collect_secrets(devices, tunnels, global_fb_url, global_fb_token)
+        return _emit_wrong_pc(wrong, args.command == "call" and args.json, secrets)
     except IdentityConfigError as exc:
         secrets = _collect_secrets(devices, tunnels, global_fb_url, global_fb_token)
         print(f"Identity/argument error: {_sanitize_reason(str(exc), secrets)}", file=sys.stderr)

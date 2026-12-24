@@ -68,6 +68,8 @@ pub struct HttpError {
     pub is_identity: bool,
     pub reused_socket: bool,
     pub got_response: bool,
+    /// Headers of an answer whose body could not be read.
+    pub headers: HashMap<String, String>,
 }
 
 impl HttpError {
@@ -78,6 +80,7 @@ impl HttpError {
             is_identity: false,
             reused_socket: false,
             got_response: false,
+            headers: HashMap::new(),
         }
     }
 
@@ -90,11 +93,10 @@ impl HttpError {
 
     fn after_headers(reason: impl Into<String>, stage: Stage, reused: bool) -> Self {
         Self {
-            reason: reason.into(),
             stage,
-            is_identity: false,
             reused_socket: reused,
             got_response: true,
+            ..Self::pre(reason)
         }
     }
 }
@@ -569,11 +571,7 @@ impl HttpPool {
             req_buf.extend_from_slice(b);
         }
 
-        let send_stage = if req.method == "POST" {
-            Stage::PostSend
-        } else {
-            Stage::PreExec
-        };
+        let send_stage = stage_after_send(req.method);
         let sent = {
             let w = reader.get_mut();
             w.write_all(&req_buf).and_then(|_| w.flush())
@@ -645,7 +643,8 @@ impl HttpPool {
             }
         }
 
-        let mut resp = HttpResponse {
+        // Redirects are reported, never followed, so auth headers cannot leak to another host.
+        let resp = HttpResponse {
             status,
             headers,
             body: Vec::new(),
@@ -654,11 +653,24 @@ impl HttpPool {
             timings,
             via,
         };
-        // Redirects are reported, never followed, so auth headers cannot leak to another host.
-        if (300..400).contains(&status) {
-            return Ok(resp);
-        }
+        let headers = resp.headers.clone();
+        self.read_body(req, resp, reader, deadline, reused, force_fresh, key)
+            .map_err(|e| HttpError { headers, ..e })
+    }
 
+    #[allow(clippy::too_many_arguments)]
+    fn read_body(
+        &self,
+        req: &HttpReq,
+        mut resp: HttpResponse,
+        mut reader: BufReader<StreamInner>,
+        deadline: Instant,
+        reused: bool,
+        force_fresh: bool,
+        key: String,
+    ) -> Result<HttpResponse, HttpError> {
+        let status = resp.status;
+        let send_stage = stage_after_send(req.method);
         let has = |name: &str, needle: &str| {
             resp.headers
                 .get(name)
@@ -712,7 +724,7 @@ impl HttpPool {
             (read_to_eof(&mut reader, req.max_body, deadline, send_stage, reused)?, false)
         };
         if reusable {
-            self.put_idle(key, reader, via);
+            self.put_idle(key, reader, resp.via);
         }
 
         resp.wire_bytes = body.len();
@@ -737,6 +749,14 @@ impl HttpPool {
             }
         };
         Ok(resp)
+    }
+}
+
+fn stage_after_send(method: &str) -> Stage {
+    if method == "POST" {
+        Stage::PostSend
+    } else {
+        Stage::PreExec
     }
 }
 
@@ -1004,11 +1024,8 @@ fn remaining(
     let now = Instant::now();
     if now >= deadline {
         return Err(HttpError {
-            reason: "devtunnel_timeout".to_string(),
-            stage,
-            is_identity: false,
-            reused_socket: reused,
             got_response,
+            ..HttpError::after_headers("devtunnel_timeout", stage, reused)
         });
     }
     Ok(deadline - now)
@@ -1019,16 +1036,14 @@ fn map_io_err(e: io::Error, stage: Stage, reused: bool, got_response: bool) -> H
         e.kind(),
         io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
     );
+    let reason = if is_to {
+        "devtunnel_timeout".to_string()
+    } else {
+        format!("connection_error: {:?}", e.kind())
+    };
     HttpError {
-        reason: if is_to {
-            "devtunnel_timeout".to_string()
-        } else {
-            format!("connection_error: {:?}", e.kind())
-        },
-        stage,
-        is_identity: false,
-        reused_socket: reused,
         got_response,
+        ..HttpError::after_headers(reason, stage, reused)
     }
 }
 
@@ -1044,13 +1059,7 @@ fn read_exact_deadline(
         reader.get_ref().set_timeouts(Some(rem));
         match reader.read(buf) {
             Ok(0) => {
-                return Err(HttpError {
-                    reason: "connection_error: UnexpectedEof".to_string(),
-                    stage,
-                    is_identity: false,
-                    reused_socket: reused,
-                    got_response: true,
-                });
+                return Err(HttpError::after_headers("connection_error: UnexpectedEof", stage, reused));
             }
             Ok(n) => buf = &mut buf[n..],
             Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
@@ -1077,22 +1086,11 @@ fn read_chunked_body(
             .read_line(&mut line)
             .map_err(|e| map_io_err(e, stage, reused, true))?;
         if n == 0 {
-            return Err(HttpError {
-                reason: "connection_error: ChunkEof".to_string(),
-                stage,
-                is_identity: false,
-                reused_socket: reused,
-                got_response: true,
-            });
+            return Err(HttpError::after_headers("connection_error: ChunkEof", stage, reused));
         }
         let size_hex = line.trim().split(';').next().unwrap_or("").trim();
-        let chunk_len = usize::from_str_radix(size_hex, 16).map_err(|_| HttpError {
-            reason: "invalid_chunk_size".to_string(),
-            stage,
-            is_identity: false,
-            reused_socket: reused,
-            got_response: true,
-        })?;
+        let chunk_len = usize::from_str_radix(size_hex, 16)
+            .map_err(|_| HttpError::after_headers("invalid_chunk_size", stage, reused))?;
         if chunk_len == 0 {
             // Drain trailer lines up to empty line
             loop {
@@ -1109,13 +1107,7 @@ fn read_chunked_body(
             break;
         }
         if chunk_len > limit - out.len() {
-            return Err(HttpError {
-                reason: "response_body_too_large".to_string(),
-                stage,
-                is_identity: false,
-                reused_socket: reused,
-                got_response: true,
-            });
+            return Err(HttpError::after_headers("response_body_too_large", stage, reused));
         }
         let prev = out.len();
         out.resize(prev + chunk_len, 0);
@@ -1142,13 +1134,7 @@ fn read_to_eof(
             Ok(0) => break,
             Ok(n) => {
                 if out.len() + n > limit {
-                    return Err(HttpError {
-                        reason: "response_body_too_large".to_string(),
-                        stage,
-                        is_identity: false,
-                        reused_socket: reused,
-                        got_response: true,
-                    });
+                    return Err(HttpError::after_headers("response_body_too_large", stage, reused));
                 }
                 out.extend_from_slice(&tmp[..n]);
             }

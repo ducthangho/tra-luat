@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1900#issuecomment-
 leased_at_utc: '2026-12-25T01:51:41Z'
 heartbeat_at: '2026-12-25T01:51:41Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-26T01:51:41Z'
-lease_expires_at_utc: '2026-12-26T01:51:41Z'
+lease_until: '2026-12-25T03:43:17Z'
+lease_expires_at_utc: '2026-12-25T03:43:17Z'
 access: read-write
 max_run_minutes: 1200
 packet_attempt: 1
@@ -79,3 +79,9 @@ effective_write_set:
 - .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
 - .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/bridge.rs
 - .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+thu_hoi_bang_rut_han:
+  luc: '2026-12-25T03:39:17Z'
+  han_cu: '2026-12-26T01:51:41Z'
+  han_moi: '2026-12-25T03:43:17Z'
+  boi: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+  ly_do: 'dkmt-hostd-test-chap-chon r2/g1 đã merge qua PR #1910 (d5bc664e), M8 đã đọc lại, chủ kho miễn CI hậu merge và yêu cầu dọn theo quy trình'

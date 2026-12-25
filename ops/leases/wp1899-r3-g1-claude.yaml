@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1899
+packet_id: PROVIDER-DEEPSEEK-THI-CONG
+revision: 3
+generation: 1
+lease_id: wp1899-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: remote_vm
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'Chỉ định của chủ kho trong chat 25-12-2026, nguyên văn: "Executor opus 5.6, reviewer
+  agy, vá, review theo phân lớp"'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1899-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: c423f998134f896196a5a0606337c65df45194d0
+start_from_sha: c423f998134f896196a5a0606337c65df45194d0
+reviewed_sha_required: c423f998134f896196a5a0606337c65df45194d0
+spec_ref: refs/heads/ops/wp1899-r1-spec@ef1b6bcee9e8504b739f3800785ac219ec98c2e1
+spec_path: ops/specs/PROVIDER-DEEPSEEK-THI-CONG-r3.md
+spec_hash: b00a93c129b63942059e74ffe1577bb978672c30e60116ea3d3df19129d78186
+spec_sha256_required: b00a93c129b63942059e74ffe1577bb978672c30e60116ea3d3df19129d78186
+spec_blob: 4630641ea048d7329629bde10ea42ecadd362b54
+prompt_path: ops/specs/PROVIDER-DEEPSEEK-THI-CONG-r3.md
+prompt_sha256_required: b00a93c129b63942059e74ffe1577bb978672c30e60116ea3d3df19129d78186
+granted_by: ducthangho
+recorded_by: phien Claude Code, ghi ho theo ADR-0067
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1899#issuecomment-8054553651
+leased_at_utc: '2026-12-25T03:22:23Z'
+heartbeat_at: '2026-12-25T03:22:23Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T03:22:23Z'
+lease_expires_at_utc: '2026-12-26T03:22:23Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+write_set_hash: f92c4f08dd5f178b61bc6014b9184cb78d63c003a88073803a78f50318b782cf
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan
+  hoa NFC, casefold, sap xep
+thay_the_cho: []
+pham_vi_e: 'E5: doi cong cap lease va may trang thai; chu kho duyet bam va cap lease; audit human_audited;
+  merge can chu kho duyet neo SHA'
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, 0 P0-P2 mở
+- id: M-2
+  dieu_kien: CI PR xanh, Windows đạt theo ADR-0060 M3
+- id: M-3
+  dieu_kien: nghiệm thu mục 6 của đặc tả r3, tổng dòng thêm <= 450
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7)
+- tệp lease KHÔNG vào nhánh mã; rút lease ngay sau land

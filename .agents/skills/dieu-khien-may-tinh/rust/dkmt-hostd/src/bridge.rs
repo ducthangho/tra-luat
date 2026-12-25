@@ -1145,21 +1145,30 @@ mod tests {
         text(br.call_tool("echo", obj(json!({ "text": "hi" })), None))
     }
 
+    /// Removes its file when dropped, so that a test that fails does not wait for `until_gone`.
+    struct Held(PathBuf);
+
+    impl Drop for Held {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(&self.0);
+        }
+    }
+
     /// N1 and N2: neither a late starter nor the end of an old child disturbs the running one.
     #[test]
     fn a_running_child_is_left_alone() {
         let f = Fake::new(SLOW_MS);
         let br = &f.bridge;
         assert_eq!(echo(br), "hi");
-        let hold = f.dir.join("hold");
-        fs::write(&hold, "").unwrap();
         thread::scope(|s| {
-            let args = obj(json!({ "text": "hi", "until_gone": hold }));
+            let held = Held(f.dir.join("hold"));
+            fs::write(&held.0, "").unwrap();
+            let args = obj(json!({ "text": "hi", "until_gone": held.0 }));
             let busy = s.spawn(|| text(br.call_tool("echo", args, None)));
             assert!(wait_for(|| lock(&br.pending).waiting.len() == 1));
             br.ensure_ready_in_turn().unwrap();
             br.retire(Some(0), "old generation", None);
-            fs::remove_file(&hold).unwrap();
+            drop(held);
             assert_eq!(busy.join().unwrap(), "hi");
         });
         assert_eq!(br.current_gen(), Some(1));
@@ -1239,6 +1248,7 @@ mod tests {
         let (tx, rx) = mpsc::channel();
         let br = Arc::clone(&f.bridge);
         thread::spawn(move || tx.send(echo(&br)));
-        assert_eq!(rx.recv_timeout(Duration::from_millis(3 * SLOW_MS)).unwrap(), "hi");
+        // Three requests of one limit each (`initialize`, `tools/list`, `echo`), and one more to spare.
+        assert_eq!(rx.recv_timeout(Duration::from_millis(4 * SLOW_MS)).unwrap(), "hi");
     }
 }

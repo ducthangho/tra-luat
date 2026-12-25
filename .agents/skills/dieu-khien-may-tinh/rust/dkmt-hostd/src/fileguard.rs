@@ -1143,7 +1143,7 @@ mod tests {
                 *ticket.borrow_mut() = self.guard.gate.enter(tool);
                 ticket.borrow().is_some()
             };
-            // Shut while Desktop Commander is asked, ended and started again: three limits.
+            // Shut while Desktop Commander is asked for its sessions and ended: well under three limits.
             assert!((0..3).any(|_| wait_for(open)), "gate");
             match self.guard.call(tool, args) {
                 Ok((v, meta)) => {

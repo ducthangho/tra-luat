@@ -1917,8 +1917,7 @@ def _khoa_cau_hinh_claude(tep: Path):
         raise _LoiTrustTam(f"khong sua duoc .claude.json hoac so trust tam: {type(e).__name__}") from None
     finally:
         with contextlib.suppress(OSError):
-            if con_giu(float("inf")):   # bị tiến trình khác chiếm lại thì khoá ấy không còn là của ta
-                os.rmdir(khoa)
+            if con_giu(float("inf")): os.rmdir(khoa)   # noqa: E701 — bị tiến trình khác chiếm lại thì khoá ấy không còn là của ta
 
 
 def _doc_cau_hinh_claude(tho: bytes) -> dict:
@@ -1978,7 +1977,7 @@ def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
     for ten in sorted(x for x in os.listdir(d) if x.endswith(".json")):
         try:
             so = json.loads((d / ten).read_text(encoding="utf-8"))
-            dung = type(so) is dict and all(type(so.get(k)) is t and (t is bool or so[k]) for k, t in _KIEU_SO_TRUST.items()) and so["pid"] > 0 and so["pha"] in ("cho_them", "da_them", "cho_go")
+            dung = type(so) is dict and all(type(so.get(k)) is t and (t is bool or so[k]) for k, t in _KIEU_SO_TRUST.items()) and 0 < so["pid"] < 2**31 and so["pha"] in ("cho_them", "da_them", "cho_go")
         except ValueError:
             dung = False
         ra.append((d / ten, so if dung else None))
@@ -1987,20 +1986,17 @@ def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
 
 def _launcher_da_chet(so: dict) -> bool:
     """True chỉ khi CHỨNG MINH được: PID không còn, hoặc PID đã thuộc tiến trình khác. Không đo được ⇒ False."""
-    if so["may"] != platform.node():
-        return False
-    if platform.system() == "Windows":
-        return _song_windows(so["pid"], so["khoa"]) is False
-    try:
-        os.kill(so["pid"], 0)
-    except OSError as e:
-        return isinstance(e, ProcessLookupError)
+    if so["may"] != platform.node(): return False   # noqa: E701
+    if platform.system() == "Windows": return _song_windows(so["pid"], so["khoa"]) is False   # noqa: E701
+    try: os.kill(so["pid"], 0)   # noqa: E701
+    except OSError as e: return isinstance(e, ProcessLookupError)   # noqa: E701
     hien = _khoa_danh_tinh(so["pid"])
     return bool(hien) and hien != so["khoa"]
 
 
 def _ghi_so_trust(p: Path, so: dict, pha: str, a: bytes, b: bytes) -> None:
     so.update(pha=pha, sha_a=hashlib.sha256(a).hexdigest(), sha_b=hashlib.sha256(b).hexdigest())
+    p.parent.mkdir(mode=0o700, exist_ok=True)   # con đang chạy có thể đã xoá thư mục sổ
     _ghi_tep_0600(p, json.dumps(so, ensure_ascii=False).encode("utf-8"))
 
 
@@ -2028,8 +2024,8 @@ def _go_mot_trust_tam(tep: Path, p: Path, so: dict, con_giu, cua_ta=False) -> bo
         _thay_cau_hinh_claude(tep, tho, moi, con_giu)
         if _nhom_trust(_doc_cau_hinh_claude(tep.read_bytes()), so["goc"], True):
             raise ValueError("trust van con")
-    _xoa_so_trust(p)
-    return True
+    with contextlib.suppress(OSError): _xoa_so_trust(p)   # noqa: E701 — trust đã gỡ rồi; sổ xoá không được thì còn trong danh sách sót
+    return not os.path.lexists(p)
 
 
 def _don_trust_tam(nha: Path, con_giu) -> list[tuple[Path, dict | None]]:
@@ -2043,20 +2039,17 @@ def _chan_neu_vuong(con: list, goc: str) -> None:
 
 
 def _chan_dung_ke_trust(ws: str, probe: dict, co_so: bool, tep: str) -> None:
-    """Lượt KHÔNG cờ. Có thư mục sổ: xét sổ và đọc lại trust trong một lần giữ khoá. Không có: đọc lại không khoá, chỉ nhận khi sau đó vẫn
+    """Lượt không tự xét sổ. Có thư mục sổ: xét sổ và đọc lại trust trong một lần giữ khoá. Không có: đọc lại không khoá, chỉ nhận khi sau đó vẫn
     không có thư mục sổ và cấu hình chưa đổi từ trước lần đọc (cấp hay gỡ trust tạm nào cũng thay tệp; sổ có trước và mất sau trust)."""
     nha = Path.home()
     try:
         for _ in range(20):
             dau = _dau_cau_hinh_claude(tep)
             with _khoa_cau_hinh_claude(_tep_trust(nha)[0]) if co_so else contextlib.nullcontext():
-                if co_so:
-                    _chan_neu_vuong(_doc_so_trust(nha), str(Path(ws).resolve()))
+                if co_so: _chan_neu_vuong(_doc_so_trust(nha), str(Path(ws).resolve()))   # noqa: E701
                 probe["claude_trust"] = _probe_trust_claude(ws, nha)
-                if not _trust_claude_dat(probe):
-                    raise _LoiTrustTam("trust cua workspace vua bi go")
-            if co_so or not ((co_so := _co_so_trust()) or dau != _dau_cau_hinh_claude(tep)):
-                return
+                if not _trust_claude_dat(probe): raise _LoiTrustTam("doc lai trust cua workspace khong con dat")   # noqa: E701
+            if co_so or not ((co_so := _co_so_trust()) or dau != _dau_cau_hinh_claude(tep)): return   # noqa: E701
         raise _LoiTrustTam(".claude.json doi lien tuc")
     except _LoiTrustTam as e:
         raise Chan(MA_PROBE, f"trust tam: {e}", probe) from None
@@ -2070,15 +2063,13 @@ class _TrustTam:
     def cap(self, ws: str) -> None:
         """`entry_missing` thì thêm, `exact_entry` thì xét sổ rồi giữ; kết quả khác để chốt trust sẵn có quyết."""
         kq = _probe_trust_claude(ws)
-        if kq["chi_tiet"] not in ("entry_missing", "exact_entry"):
-            return
+        if kq["chi_tiet"] not in ("entry_missing", "exact_entry"): return   # noqa: E701
         self.nha, self.goc = Path.home(), str(Path(ws).resolve())
         try:
             with _khoa_cau_hinh_claude(_tep_trust(self.nha)[0]) as con_giu:
                 _chan_neu_vuong(_don_trust_tam(self.nha, con_giu), self.goc)
                 kq = _probe_trust_claude(ws, self.nha)
-                if kq["chi_tiet"] == "entry_missing":
-                    self._them(con_giu)
+                if kq["chi_tiet"] == "entry_missing": self._them(con_giu)   # noqa: E701
         except _LoiTrustTam as e:
             raise Chan(MA_PROBE, f"trust tam: {e}", {"claude_trust": kq}) from None
 
@@ -2087,12 +2078,11 @@ class _TrustTam:
         tho = tep.read_bytes()
         du = _doc_cau_hinh_claude(tho)
         nhom, toi = _nhom_trust(du, self.goc), _khoa_danh_tinh(os.getpid())
-        if not toi:
-            raise ValueError("khong do duoc danh tinh launcher")
+        if not toi or any(_KHOA_TRUST in du["projects"][k] for k in nhom):   # vế hai: có người vừa đặt trust sau lần hỏi, không ghi đè
+            raise ValueError("khong do duoc danh tinh launcher, hoac trust vua doi")
         so = {"goc": self.goc, "pid": os.getpid(), "khoa": toi, "may": platform.node(), "co_muc": bool(nhom), "co_projects": "projects" in du}
         du.setdefault("projects", {}).setdefault(nhom[0] if nhom else _gap_duong(self.goc), {})[_KHOA_TRUST] = True
         moi = _dung_cau_hinh_claude(du)
-        thu_muc.mkdir(mode=0o700, exist_ok=True)
         p, con_giu.da_thay = thu_muc / f"{uuid.uuid4().hex}.json", False
         try:
             _ghi_so_trust(p, so, "cho_them", tho, moi)
@@ -2109,30 +2099,28 @@ class _TrustTam:
 
     def go(self) -> dict:
         """Gỡ, chứng minh bằng đọc lại trong khoá; không ném. Mỗi lượt chỉ thử MỘT lần: sổ, đầu ra và mã thoát nói cùng một kết quả."""
-        if self.giu is None:
-            return self.so
+        if self.giu is None: return self.so   # noqa: E701
         tep = _tep_trust(self.nha)[0]
         try:
             with _khoa_cau_hinh_claude(tep) as con_giu:
                 _go_mot_trust_tam(tep, *self.giu, con_giu, cua_ta=True)
             self.giu, self.so["tam_trust_da_go"] = None, True
-        except _LoiTrustTam as e:
+        except (_LoiTrustTam, KeyboardInterrupt) as e:
             self.so["tam_trust_da_go"] = False
-            print(f"CANH BAO: chua go duoc trust tam Claude ({e}); chay `launcher.py don-trust-tam`", file=sys.stderr)
+            with contextlib.suppress(OSError): print(f"CANH BAO: chua go duoc trust tam Claude ({e}); chay `launcher.py don-trust-tam`", file=sys.stderr)   # noqa: E701
         self.so["tam_trust_preflight_sau"] = _probe_trust_claude(self.goc, self.nha)["chi_tiet"]
         return self.so
 
     def chot(self) -> None:
         """Lưới cuối của `run`: đường thoát sớm nào chưa thử gỡ thì gỡ, rồi ghi bù vào sổ lượt."""
         if self.giu is not None and self.so["tam_trust_da_go"] is None and self.go() and self.luot and (so := _doc_so(self.luot[0])):
-            _ghi_so(self.luot[0], {**so, **self.so}, self.luot[1])
+            with contextlib.suppress(OSError): _ghi_so(self.luot[0], {**so, **self.so}, self.luot[1])   # noqa: E701 — không che lỗi gốc
 
 
 def _voi_trust_tam(ham):
     @functools.wraps(ham)
     def boc(a):
-        if (ly_do := getattr(a, "tam_trust_claude", None)) is None:
-            return ham(a)
+        if (ly_do := getattr(a, "tam_trust_claude", None)) is None: return ham(a)   # noqa: E701
         if not ly_do.strip() or not ly_do.isprintable():
             raise Chan(MA_THAM_SO, "--tam-trust-claude can ly do khac rong, mot dong")
         if not (a.expected_repo and a.expected_root_commit and a.require_clean):
@@ -2151,8 +2139,9 @@ def lenh_don_trust_tam(a) -> int:
         try:
             with _khoa_cau_hinh_claude(_tep_trust(Path.home())[0]) as con_giu:
                 con = _don_trust_tam(Path.home(), con_giu)
+                con or shutil.rmtree(_tep_trust(Path.home())[1], ignore_errors=True)   # không còn sổ: thư mục rỗng hay tệp ghi dở của lượt chết
         except _LoiTrustTam as e:
-            raise Chan(MA_TRUST_TAM_CHUA_GO, f"trust tam: {e}") from None
+            raise Chan(MA_TRUST_TAM_CHUA_GO, f"trust tam: {e}; so con lai: {sorted(map(str, _tep_trust(Path.home())[1].glob('*.json')))}") from None
     for p, _ in con:
         print(f"CON SOT    : {p} (luot dang song, may khac, so hong, hoac khong chac trust cua ai: tu xem roi xoa tep nay)")
     print(f"KET LUAN  : con {len(con)} trust tam")
@@ -3419,7 +3408,7 @@ def lenh_run(a) -> int:
             probe = {**probe, "claude_trust": _chuan_hoa_trust_claude(probe.get("claude_trust"))}
             bo_qua_chan = ly_do_bo_qua
             raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
-        if xet_ke and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác
+        if (xet_ke or tam and tam.nha is None) and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác, kể cả lượt có cờ mà `cap` không vào khoá
             _chan_dung_ke_trust(kq["workspace"], probe, co_so, tep_ch)
     except Chan as e:
         if e.probe is None:

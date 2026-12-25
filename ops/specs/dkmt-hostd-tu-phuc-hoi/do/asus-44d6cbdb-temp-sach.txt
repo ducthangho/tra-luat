@@ -1,0 +1,51 @@
+Process started with PID 28780 (shell: D:\Program Files\PowerShell\7\pwsh.exe)
+Initial output:
+bam khop 3 | 18765 truoc [] | hostd 3096daa63fdc3616
+dc-entry ['C:\\Users\\admin\\AppData\\Local\\npm-cache\\_npx\\4b4c857f6efdfb61\\node_modules\\@wonderwhy-er\\desktop-commander\\dist\\index.js']
+== 2026-12-25T11:05:48Z chay-u rc 0 178.3 s
+-01 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.20s
+
+11:03:10Z dkmt-router-01 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+11:03:26Z dkmt-hostd-02 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.64s
+
+11:03:27Z dkmt-router-02 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+11:03:44Z dkmt-hostd-03 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.06s
+
+11:03:45Z dkmt-router-03 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+11:04:03Z dkmt-hostd-04 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.26s
+
+11:04:04Z dkmt-router-04 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+11:04:22Z dkmt-hostd-05 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.23s
+
+11:04:23Z dkmt-router-05 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+11:04:40Z dkmt-hostd-06 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.03s
+
+11:04:41Z dkmt-router-06 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+11:04:58Z dkmt-hostd-07 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.69s
+
+11:04:58Z dkmt-router-07 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+11:05:14Z dkmt-hostd-08 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.42s
+
+11:05:15Z dkmt-router-08 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+11:05:31Z dkmt-hostd-09 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.50s
+
+11:05:31Z dkmt-router-09 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+11:05:47Z dkmt-hostd-10 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.25s
+
+11:05:48Z dkmt-router-10 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+ �?T
+
+18765 sau []
+XONG
+
+✅ Process 28780 has finished execution

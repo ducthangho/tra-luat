@@ -1,0 +1,106 @@
+Process started with PID 24784 (shell: D:\Program Files\PowerShell\7\pwsh.exe)
+Initial output:
+bam khop 3 | 18765 truoc [] | hostd 3096daa63fdc3616
+dc-entry ['C:\\Users\\admin\\AppData\\Local\\npm-cache\\_npx\\4b4c857f6efdfb61\\node_modules\\@wonderwhy-er\\desktop-commander\\dist\\index.js']
+== 2026-12-25T10:45:42Z do-tay rc 0 68.4 s
+DAT   mo host thu
+
+DAT   khoe luc dau
+
+DAT   treo DC [30948]
+
+DAT   (b) treo thi mcpReady false sau 59.3 s: Desktop Commander has not answered for 45 s
+
+DAT   (a) thieu goi: start loi, host cu chay tiep [dkmt-hostd] Error: Desktop Commander entry not found: C:\Users\admin\AppData\Local\Temp\dkmt1907-ejxky252\goi\index.mjs; the host (PID 30932) keeps running
+
+DAT   bo treo
+
+DAT   (b) bo treo thi mcpReady true, van DC cu sau 1.3 s
+
+DAT   don dep
+
+KET QUA DAT 8
+
+
+== 2026-12-25T10:48:38Z test_dkmt rc 0 175.0 s
+['test_dkmt: 2052/2052']
+== 2026-12-25T10:51:55Z chay-u rc 1 197.2 s
+ivate ... FAILED
+
+KH�NG �?T dkmt-hostd-07: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+KH�NG �?T dkmt-hostd-07: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.48s
+
+10:50:51Z dkmt-hostd-07 rc 101 test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.48s
+
+10:50:52Z dkmt-router-07 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+KH�NG �?T dkmt-hostd-08: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+
+KH�NG �?T dkmt-hostd-08: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+KH�NG �?T dkmt-hostd-08: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.67s
+
+10:51:12Z dkmt-hostd-08 rc 101 test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.67s
+
+10:51:13Z dkmt-router-08 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+KH�NG �?T dkmt-hostd-09: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+
+KH�NG �?T dkmt-hostd-09: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+KH�NG �?T dkmt-hostd-09: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.30s
+
+10:51:34Z dkmt-hostd-09 rc 101 test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.30s
+
+10:51:35Z dkmt-router-09 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+KH�NG �?T dkmt-hostd-10: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+
+KH�NG �?T dkmt-hostd-10: test osutil::tests::atomic_write_and_lock_exclusion ... FAILED
+
+KH�NG �?T dkmt-hostd-10: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+
+KH�NG �?T dkmt-hostd-10: rc=101, 59/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 59 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.54s
+
+10:51:54Z dkmt-hostd-10 rc 101 test result: FAILED. 59 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.54s
+
+10:51:55Z dkmt-router-10 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+ KH�NG �?T
+dkmt-hostd-01: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-01: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-01: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.55s
+dkmt-hostd-02: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-02: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-02: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.51s
+dkmt-hostd-03: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-03: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-03: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.42s
+dkmt-hostd-04: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-04: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-04: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.74s
+dkmt-hostd-05: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-05: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-05: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.23s
+dkmt-hostd-06: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-06: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-06: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.92s
+dkmt-hostd-07: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-07: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-07: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.48s
+dkmt-hostd-08: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-08: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-08: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.67s
+dkmt-hostd-09: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-09: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-09: rc=101, 60/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 60 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.30s
+dkmt-hostd-10: test fileguard::tests::copies_expire_and_stay_private ... FAILED
+dkmt-hostd-10: test osutil::tests::atomic_write_and_lock_exclusion ... FAILED
+dkmt-hostd-10: test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED
+dkmt-hostd-10: rc=101, 59/62 ca xanh, 1 d?ng t?ng, d?ng cu?i: test result: FAILED. 59 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.54s
+
+18765 sau []
+XONG
+
+✅ Process 24784 has finished execution

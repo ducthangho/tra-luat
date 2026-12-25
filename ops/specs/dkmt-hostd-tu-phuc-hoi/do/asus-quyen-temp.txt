@@ -1,0 +1,20 @@
+Process started with PID 30816 (shell: D:\Program Files\PowerShell\7\pwsh.exe)
+Initial output:
+LAY
+TAO C:\Users O:S-1-5-21-2702401867-780056461-3318570620-1001G:S-1-5-21-2702401867-780056461-3318570620-1001D:(A;;0x1200a9;;;S-1-5-21-2702401867-780056461-3318570620-1003)(A;ID;FA;;;S-1-15-3-600613-1-3-3142516556-2791525208-1402255042)(A;ID;0x1301bf;;;S-1-5-21-2298537063-1932067191-3705076211-2922666085)(A;ID;0x1301bf;;;S-1-5-21-2517144577-1058330661-3895630794-4129171873)(A;ID;0x1301bf;;;S-1-5-21-3473166827-1848293101-2452421660-1193587359)(A;ID;0x1301bf;;;S-1-5-21-810212989-620398547-1874044608-3728616558)(A;ID;0x1301bf;;;S-1-5-21-2702401867-780056461-3318570620-1003)(A;ID;0x1301bf;;;S-1-5-21-70556631-1416074186-9970681-3654475546)(A;ID;0x1301ff;;;S-1-5-21-1756538876-3254202583-686098282-1147439036)(A;ID;0x1301ff;;;S-1-5-21-1861266394-2874677816-2361118445-2356212118)(A;ID;0x1301ff;;;S-1-5-21-1096130678-2474927726-4222723610-1346493266)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2702401867-780056461-3318570620-1001)(A;ID;FA;;;S-1-15-3-3557520199-3666692283-3112367039-3524159787-2791857073-3163583606-3692855932)
+KHOA O:S-1-5-21-2702401867-780056461-3318570620-1001G:S-1-5-21-2702401867-780056461-3318570620-1001D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2702401867-780056461-3318570620-1001)(A;;0x1200a9;;;S-1-5-21-2702401867-780056461-3318570620-1003)
+TAO D:\tl-wi O:S-1-5-21-2702401867-780056461-3318570620-1001G:S-1-5-21-2702401867-780056461-3318570620-1001D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)
+KHOA O:S-1-5-21-2702401867-780056461-3318570620-1001G:S-1-5-21-2702401867-780056461-3318570620-1001D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2702401867-780056461-3318570620-1001)
+nen: D:\tl-win\session_015GtxraG2kdDCTP7ZBUZXbw\w1902b\u-dkmt-hostd.exe D:\tl-win\session_015GtxraG2kdDCTP7ZBUZXbw\w1902\u-dkmt-hostd.exe
+\w1902b\u-dkmt-hostd.exe | C:\Users\adm | test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED ; test fileguard::tests::copies_expire_and_stay_private ... FAILED ; test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.29s
+\w1902b\u-dkmt-hostd.exe | D:\tl-win\se | test fileguard::tests::copies_expire_and_stay_private ... ok ; test supervisor::tests::g16_windows_permissions_and_busy_file ... ok ; test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 1.01s
+\w1907\u-dkmt-hostd.exe | C:\Users\adm | test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED ; test fileguard::tests::copies_expire_and_stay_private ... FAILED ; test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 60 filtered out; finished in 0.26s
+\w1907\u-dkmt-hostd.exe | D:\tl-win\se | test fileguard::tests::copies_expire_and_stay_private ... ok ; test supervisor::tests::g16_windows_permissions_and_busy_file ... ok ; test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 60 filtered out; finished in 1.17s
+NHA
+
+✅ Process 30816 has finished execution
+
+Note: the blocklist could not check the program this command runs ($e), because it is only known when the command runs.
+
+
+[exited with code 0]

@@ -1,0 +1,43 @@
+('T1c-supervise-tu-tim', 'GIET', 101, ['src/supervisor.rs:2426:9'], 4)
+('T1-bo-mo-thu', 'GIET', 101, ['src/supervisor.rs:2417:105'], 4)
+('T1b-refresh-roi-goi', 'GIET', 101, ['src/supervisor.rs:2425:9'], 4)
+('T1-bo-chot-goi', 'GIET', 101, ['src/supervisor.rs:2418:105'], 4)
+('T5c-bo-muc-5', 'GIET', 101, ['src/supervisor.rs:2445:63'], 2)
+('T5-luon-thu', 'GIET', 101, ['src/supervisor.rs:2435:9'], 2)
+('T5b-doc-truoc-thu', 'GIET', 101, ['src/supervisor.rs:2441:9'], 3)
+('T3-force-bo-thu', 'GIET', 101, ['src/supervisor.rs:2418:105'], 3)
+('T6-im-2', 'GIET', 101, ['src/bridge.rs:1413:9'], 2)
+('T4-khong-dong', 'GIET', 101, ['src/supervisor.rs:2463:17'], 2)
+('T7-health-cho', 'GIET', 101, ['src/http_server.rs:788:9'], 3)
+('T6-im-4', 'GIET', 101, ['src/bridge.rs:1416:9'], 2)
+('T7-ensure-ca-hai', 'GIET', 101, ['src/bridge.rs:1423:79'], 1)
+('T9-ghi-last-error', 'GIET', 101, ['src/bridge.rs:1427:9'], 1)
+('T2b-bo-che-secret', 'GIET', 101, ['src/supervisor.rs:2460:13'], 8)
+('T6-ok-theo', 'GIET', 101, ['src/http_server.rs:786:9'], 1)
+('T4c-bo-cau-het-han', 'GIET', 101, ['src/supervisor.rs:2460:13'], 13)
+('T6-health-cau-cu', 'GIET', 101, ['src/http_server.rs:786:9'], 1)
+('T7-list-cau-cu', 'GIET', 101, ['src/bridge.rs:1420:13'], 1)
+('T10-39', 'GIET', 101, ['src/bridge.rs:1449:13'], 1)
+('T9-khong-ve-0', 'GIET', 101, ['src/bridge.rs:1426:9'], 61)
+('T10-bo-thay', 'GIET', 101, ['src/bridge.rs:1452:9'], 2)
+('T10-bo-retire', 'GIET', 101, ['src/bridge.rs:1452:9'], 62)
+('T13-dong-ho', 'GIET', 101, ['src/bridge.rs:1500:13'], 2)
+('T8-bo-tu-choi', 'GIET', 101, ['src/bridge.rs:1424:9'], 62)
+('T16-bo-so-doi', 'GIET', 101, ['src/bridge.rs:1458:9'], 2)
+('T14-loi-la-khong-con', 'GIET', 101, ['src/http_server.rs:789:61'], 7)
+('T11-chi-dong-tron', 'GIET', 101, ['src/bridge.rs:1466:13'], 62)
+('T15-bo-thoat-theo-doi', 'GIET', 101, ['src/bridge.rs:1517:9'], 3)
+('T10-41', 'GIET', 101, ['src/bridge.rs:1453:9'], 61)
+('T12-ping-tai-cho', 'GIET', 101, ['src/bridge.rs:1488:13'], 62)
+('T15-bo-thoat-khi-dong', 'GIET', 101, ['src/bridge.rs:1521:9'], 6)
+TONG 32 / 32
+
+real	3m26.813s
+user	1m1.889s
+sys	0m12.482s
+goc 0 ['test_dkmt: 1/1']
+T17-6-gio 1 ["FAIL docs:watchdog: AssertionError: '/SC', 'MINUTE', '/MO', '30'", 'test_dkmt: 0/1']
+T17-interval 1 ['FAIL docs:watchdog: AssertionError: IntervalMin = 30', 'test_dkmt: 0/1']
+T18-6 1 ["FAIL docs:watchdog: AssertionError: ['> **Lưu ý vận hành production & tự động gia hạn token 24h:** 1. **Tự gia hạn tức thời ở phía gọi (On-D", 'test_dkmt: 0/1']
+T18-sau 1 ["FAIL docs:watchdog: AssertionError: ['> **Lưu ý vận hành production & tự động gia hạn token 24h:** 1. **Tự gia hạn tức thời ở phía gọi (On-D", 'test_dkmt: 0/1']
+T18-ngat-dong(xanh) 0 ['test_dkmt: 1/1']

@@ -1,0 +1,73 @@
+Process started with PID 5760 (shell: powershell.exe)
+Initial output:
+bam khop 3 | 18765 truoc ['1708'] | hostd 3096daa63fdc3616
+dc-entry ['C:\\Users\\ThangHD\\AppData\\Local\\npm-cache\\_npx\\4b4c857f6efdfb61\\node_modules\\@wonderwhy-er\\desktop-commander\\dist\\index.js']
+== 2026-12-25T10:46:42Z do-tay rc 0 69.7 s
+DAT   mo host thu
+
+DAT   khoe luc dau
+
+DAT   treo DC [19984]
+
+DAT   (b) treo thi mcpReady false sau 59.9 s: Desktop Commander has not answered for 45 s
+
+DAT   (a) thieu goi: start loi, host cu chay tiep [dkmt-hostd] Error: Desktop Commander entry not found: C:\Users\ThangHD\AppData\Local\Temp\dkmt1907-lchxi_05\goi\index.mjs; the host (PID 16932) keeps running
+
+DAT   bo treo
+
+DAT   (b) bo treo thi mcpReady true, van DC cu sau 1.0 s
+
+DAT   don dep
+
+KET QUA DAT 8
+
+
+== 2026-12-25T10:50:38Z test_dkmt rc 0 235.0 s
+['test_dkmt: 2052/2052']
+== 2026-12-25T10:53:09Z chay-u rc 0 151.7 s
+-01 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.78s
+
+10:50:53Z dkmt-router-01 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+10:51:06Z dkmt-hostd-02 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.83s
+
+10:51:07Z dkmt-router-02 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+10:51:20Z dkmt-hostd-03 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.94s
+
+10:51:21Z dkmt-router-03 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+10:51:34Z dkmt-hostd-04 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.86s
+
+10:51:34Z dkmt-router-04 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+10:51:50Z dkmt-hostd-05 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.18s
+
+10:51:50Z dkmt-router-05 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+10:52:05Z dkmt-hostd-06 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.85s
+
+10:52:06Z dkmt-router-06 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+10:52:21Z dkmt-hostd-07 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.19s
+
+10:52:23Z dkmt-router-07 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+10:52:38Z dkmt-hostd-08 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.60s
+
+10:52:38Z dkmt-router-08 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+10:52:54Z dkmt-hostd-09 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.41s
+
+10:52:54Z dkmt-router-09 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+10:53:09Z dkmt-hostd-10 rc 0 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.08s
+
+10:53:09Z dkmt-router-10 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+ D?T
+
+18765 sau ['1708']
+XONG
+
+✅ Process 5760 has finished execution

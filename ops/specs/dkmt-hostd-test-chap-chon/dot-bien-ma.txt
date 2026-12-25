@@ -1,0 +1,15 @@
+quen_moc_sau_lan_mo_lai: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (1, Some(2)), "too early");'}
+khong_bao_gio_mo_lan_hai: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (0, Some(3)), "after the gap");'}
+quen_moc_moi_vong: ĐỎ đúng {'a_late_temporary_write_is_harmless': 'assert!(r.fake.log().matches("list_sessions").count() <= 1);'}
+khong_giu_khoang: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (1, Some(2)), "too early");', 'a_late_temporary_write_is_harmless': 'assert!(r.fake.log().matches("list_sessions").count() <= 1);'}
+khong_tran_ghi_treo: ĐỎ đúng {'four_late_writes_stop_all_writes': 'assert_eq!(r.call("write_file", json!({ "path": r.dir.join("z"), "content": "x" })).0, "STUCK_WRITE");'}
+mo_lai_khi_loi: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!(r.fake.bridge.current_gen(), Some(1), "{answer}");'}
+khong_cho_loi_cuoi: ĐỎ đúng {'last_words_of_a_child_arrive': 'assert_eq!(call.join().unwrap(), "bye", "round {round}");'}
+khong_giu_tep_ket: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!(r.call("write_file", json!({ "path": t, "content": "x" })).0, "STUCK_WRITE");'}
+dung_nham_doi: ĐỎ đúng {'a_running_child_is_left_alone': 'assert_eq!(busy.join().unwrap(), "hi");'}
+khong_don_tep_tam: ĐỎ đúng {'a_late_temporary_write_is_harmless': 'assert!(wait_for(|| r.guard.late_writes() == 0 && r.no_temp_left()));', 'four_late_writes_stop_all_writes': 'assert!(wait_for(|| r.guard.late_writes() == 0 && r.no_temp_left()));'}
+mo_lai_du_dang_chay: ĐỎ đúng {'a_running_child_is_left_alone': 'assert_eq!(busy.join().unwrap(), "hi");', 'one_new_child_for_many_callers': 'all.into_iter().for_each(|t| assert_eq!(t.join().unwrap(), "hi"));'}
+hoang_loan_khong_nha: ĐỎ đúng {'a_panic_while_starting_frees_the_next_caller': 'assert_eq!(rx.recv_timeout(Duration::from_millis(4 * SLOW_MS)).unwrap(), "hi");'}
+mo_lai_khi_con_phien: ĐỎ đúng {'a_stuck_direct_write_blocks_only_its_file': 'assert_eq!(r.fake.bridge.current_gen(), Some(1), "{answer}");', 'a_late_temporary_write_is_harmless': 'assert_eq!((read(&t).as_str(), r.fake.bridge.current_gen()), ("second", Some(1)));'}
+khong_thay_con_chet: ĐỎ đúng {'a_dead_child_with_an_open_stdout_is_noticed': 'assert!(wait_for(|| !f.bridge.status_snapshot().0));'}
+ĐẠT 14 đột biến

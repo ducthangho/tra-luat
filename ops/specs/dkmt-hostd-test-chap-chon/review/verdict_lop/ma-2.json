@@ -1,0 +1,55 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-hostd-test-chap-chon",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "e4e626012c7ea4af1cd2e88fef5d88cfe78e646c",
+ "luc": "2026-12-25T02:15:13Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "test-phu-thuoc-toc-do-may",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "test-treo-hoac-ro-ri",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "pham-vi-va-trinh-bay",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "test-phu-thuoc-toc-do-may",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "bridge.rs:1251-1252 (nâng hạn recv_timeout từ 3 * SLOW_MS lên 4 * SLOW_MS = 240 s, dư 57 s so với 3 RPC 60 s + 3×1 s)"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "test-treo-hoac-ro-ri",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "bridge.rs:1148-1155, 1163-1173 (struct Held có Drop guard xoá tệp hold trong closure của thread::scope trước khi join busy)"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "pham-vi-va-trinh-bay",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "fileguard.rs:1146 (chú thích khớp drop(sealed) ở fileguard.rs:743 trước ensure_ready() ở fileguard.rs:744)"
+  }
+ ]
+}

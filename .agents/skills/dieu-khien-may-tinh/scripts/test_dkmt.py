@@ -970,7 +970,8 @@ def hostd_cases(hostd: str, tmp: Path):
 
             def shut_down():
                 """With `hold`, the host gives up asking for its sessions after 5 s, and opens again."""
-                while (answer := r.post("/shutdown"))[0] != 200:
+                late = "Cannot tell whether terminal sessions are open", "Commands still running"
+                while (answer := r.post("/shutdown"))[0] == 409 and answer[1]["error"] in late:
                     pass
                 return answer
             done = in_background(shut_down)
@@ -982,7 +983,8 @@ def hostd_cases(hostd: str, tmp: Path):
             assert command() == "x"
             wait_until(lambda: "DKMT_REFUSED DRAINING" in r.call("read_process_output", pid=1), "reading is not refused")
             hold.unlink()
-            assert done()[0] == 200
+            answer = done()
+            assert answer and answer[0] == 200, answer
 
     def answers_outlive_the_host():
         # Windows drops what a client has not read yet when the process ends with the connection open.

@@ -1908,8 +1908,7 @@ def _khoa_cau_hinh_claude(tep: Path):
             if not isinstance(e, (FileExistsError, PermissionError)) or time.monotonic() >= het:
                 raise _LoiTrustTam("khong lay duoc khoa .claude.json.lock") from None
             with contextlib.suppress(OSError):
-                if time.time() - os.stat(khoa).st_mtime > _KHOA_CU_GIAY:
-                    os.rmdir(khoa)
+                if time.time() - os.stat(khoa).st_mtime > _KHOA_CU_GIAY: os.rmdir(khoa)   # noqa: E701
             time.sleep(0.05)
     con_giu = lambda han=_GIU_KHOA_TOI_DA_GIAY: dau() == cua_ta and time.monotonic() - bat_dau < han   # noqa: E731
     try:
@@ -1924,8 +1923,7 @@ def _khoa_cau_hinh_claude(tep: Path):
 
 def _doc_cau_hinh_claude(tho: bytes) -> dict:
     def khong_trung(muc):
-        if len(dict(muc)) != len(muc):
-            raise ValueError("khoa trung")
+        if len(dict(muc)) != len(muc): raise ValueError("khoa trung")   # noqa: E701
         return dict(muc)
     du = json.loads(tho.decode("utf-8"), object_pairs_hook=khong_trung, parse_constant=int)
     if not all(isinstance(x, dict) for x in (du, du.get("projects", {}), *du.get("projects", {}).values())):
@@ -1935,8 +1933,7 @@ def _doc_cau_hinh_claude(tho: bytes) -> dict:
 
 def _dung_cau_hinh_claude(du: dict) -> bytes:
     moi = json.dumps(du, ensure_ascii=False, indent=2).encode("utf-8")
-    if _doc_cau_hinh_claude(moi) != du:
-        raise ValueError("ghi lai lech")
+    if _doc_cau_hinh_claude(moi) != du: raise ValueError("ghi lai lech")   # noqa: E701
     return moi
 
 
@@ -1955,14 +1952,12 @@ def _thay_cau_hinh_claude(tep: Path, tho: bytes, moi: bytes, con_giu) -> None:
             return _ghi_tep_0600(tep, moi)
         except OSError as e:   # ném trước `os.replace` xong ⇒ tệp chưa đổi. Windows: tệp đang được tiến trình khác mở thì thử lại
             con_giu.da_thay = False
-            if not con_lai or not isinstance(e, PermissionError):
-                raise
+            if not con_lai or not isinstance(e, PermissionError): raise   # noqa: E701
             time.sleep(0.05)
 
 
 def _dau_cau_hinh_claude(tep: str):
-    with contextlib.suppress(OSError):
-        return (lambda s: (s.st_ino, s.st_mtime_ns))(os.stat(tep))
+    with contextlib.suppress(OSError): return (lambda s: (s.st_ino, s.st_mtime_ns))(os.stat(tep))   # noqa: E701
 
 
 def _co_so_trust() -> bool:
@@ -1976,10 +1971,8 @@ def _co_so_trust() -> bool:
 def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
     """Mọi sổ trust tạm; sổ hỏng ⇒ None. Thư mục sổ là liên kết hay không đọc được ⇒ ném."""
     d, ra = _tep_trust(nha)[1], []
-    try:
-        st = os.lstat(d)
-    except FileNotFoundError:
-        return ra
+    try: st = os.lstat(d)   # noqa: E701
+    except FileNotFoundError: return ra   # noqa: E701
     if not stat.S_ISDIR(st.st_mode) or getattr(st, "st_file_attributes", 0) & 0x400:
         raise ValueError("khong phai thu muc that")
     for ten in sorted(x for x in os.listdir(d) if x.endswith(".json")):
@@ -2000,10 +1993,8 @@ def _launcher_da_chet(so: dict) -> bool:
         return _song_windows(so["pid"], so["khoa"]) is False
     try:
         os.kill(so["pid"], 0)
-    except ProcessLookupError:
-        return True
-    except OSError:
-        return False
+    except OSError as e:
+        return isinstance(e, ProcessLookupError)
     hien = _khoa_danh_tinh(so["pid"])
     return bool(hien) and hien != so["khoa"]
 
@@ -2016,8 +2007,7 @@ def _ghi_so_trust(p: Path, so: dict, pha: str, a: bytes, b: bytes) -> None:
 def _xoa_so_trust(p: Path) -> None:
     p.with_suffix(".bak").unlink(missing_ok=True)   # `.json` xoá sau cùng: không bao giờ còn `.bak` mồ côi
     p.unlink(missing_ok=True)
-    with contextlib.suppress(OSError):
-        p.parent.rmdir()
+    with contextlib.suppress(OSError): p.parent.rmdir()   # noqa: E701
 
 
 def _go_mot_trust_tam(tep: Path, p: Path, so: dict, con_giu, cua_ta=False) -> bool:
@@ -2031,10 +2021,8 @@ def _go_mot_trust_tam(tep: Path, p: Path, so: dict, con_giu, cua_ta=False) -> bo
         pj = du["projects"]
         for k in bat:
             del pj[k][_KHOA_TRUST]
-            if not pj[k] and not so["co_muc"]:
-                del pj[k]
-        if not pj and not so["co_projects"]:
-            del du["projects"]
+            if not pj[k] and not so["co_muc"]: del pj[k]   # noqa: E701
+        if not pj and not so["co_projects"]: del du["projects"]   # noqa: E701
         moi = _dung_cau_hinh_claude(du)
         _ghi_so_trust(p, so, "cho_go", tho, moi)
         _thay_cau_hinh_claude(tep, tho, moi, con_giu)
@@ -2054,16 +2042,22 @@ def _chan_neu_vuong(con: list, goc: str) -> None:
         raise _LoiTrustTam("workspace dang co trust tam cua luot khac hoac co so hong; chay `launcher.py don-trust-tam`")
 
 
-def _chan_dung_ke_trust(ws: str, probe: dict, co_so: bool) -> None:
-    """Lượt KHÔNG cờ. Có thư mục sổ: xét sổ và đọc lại trust trong một lần giữ khoá. Không có: chỉ đọc lại trust, không khoá."""
+def _chan_dung_ke_trust(ws: str, probe: dict, co_so: bool, tep: str) -> None:
+    """Lượt KHÔNG cờ. Có thư mục sổ: xét sổ và đọc lại trust trong một lần giữ khoá. Không có: đọc lại không khoá, chỉ nhận khi sau đó vẫn
+    không có thư mục sổ và cấu hình chưa đổi từ trước lần đọc (cấp hay gỡ trust tạm nào cũng thay tệp; sổ có trước và mất sau trust)."""
     nha = Path.home()
     try:
-        with _khoa_cau_hinh_claude(_tep_trust(nha)[0]) if co_so else contextlib.nullcontext():
-            if co_so:
-                _chan_neu_vuong(_doc_so_trust(nha), str(Path(ws).resolve()))
-            probe["claude_trust"] = _probe_trust_claude(ws, nha)
-            if not _trust_claude_dat(probe):
-                raise _LoiTrustTam("trust cua workspace vua bi go")
+        for _ in range(20):
+            dau = _dau_cau_hinh_claude(tep)
+            with _khoa_cau_hinh_claude(_tep_trust(nha)[0]) if co_so else contextlib.nullcontext():
+                if co_so:
+                    _chan_neu_vuong(_doc_so_trust(nha), str(Path(ws).resolve()))
+                probe["claude_trust"] = _probe_trust_claude(ws, nha)
+                if not _trust_claude_dat(probe):
+                    raise _LoiTrustTam("trust cua workspace vua bi go")
+            if co_so or not ((co_so := _co_so_trust()) or dau != _dau_cau_hinh_claude(tep)):
+                return
+        raise _LoiTrustTam(".claude.json doi lien tuc")
     except _LoiTrustTam as e:
         raise Chan(MA_PROBE, f"trust tam: {e}", probe) from None
 
@@ -2107,16 +2101,14 @@ class _TrustTam:
             self.giu = (p, so)
             _ghi_so_trust(p, so, "da_them", tho, moi)
         except BaseException:   # chưa thay cấu hình ⇒ chỉ bỏ sổ, KHÔNG đụng trust đang có trong tệp (kể cả khi trùng byte với bản của ta)
-            if self.giu is None and not (con_giu.da_thay and tep.read_bytes() == moi):
-                _xoa_so_trust(p)
-            else:
-                self.giu = (p, so)
+            if self.giu is None and not (con_giu.da_thay and tep.read_bytes() == moi): _xoa_so_trust(p)   # noqa: E701
+            else: self.giu = (p, so)   # noqa: E701
             raise
         finally:
             self.so["tam_trust_da_them"] = self.giu is not None
 
     def go(self) -> dict:
-        """Gỡ, chứng minh bằng đọc lại trong khoá; không ném. Gọi lần hai chỉ làm khi lần trước chưa gỡ được."""
+        """Gỡ, chứng minh bằng đọc lại trong khoá; không ném. Mỗi lượt chỉ thử MỘT lần: sổ, đầu ra và mã thoát nói cùng một kết quả."""
         if self.giu is None:
             return self.so
         tep = _tep_trust(self.nha)[0]
@@ -2131,8 +2123,8 @@ class _TrustTam:
         return self.so
 
     def chot(self) -> None:
-        """Lưới cuối của `run`: đường thoát sớm nào cũng gỡ, rồi ghi bù vào sổ lượt."""
-        if self.giu is not None and self.go() and self.luot and (so := _doc_so(self.luot[0])):
+        """Lưới cuối của `run`: đường thoát sớm nào chưa thử gỡ thì gỡ, rồi ghi bù vào sổ lượt."""
+        if self.giu is not None and self.so["tam_trust_da_go"] is None and self.go() and self.luot and (so := _doc_so(self.luot[0])):
             _ghi_so(self.luot[0], {**so, **self.so}, self.luot[1])
 
 
@@ -3428,7 +3420,7 @@ def lenh_run(a) -> int:
             bo_qua_chan = ly_do_bo_qua
             raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
         if xet_ke and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác
-            _chan_dung_ke_trust(kq["workspace"], probe, co_so)
+            _chan_dung_ke_trust(kq["workspace"], probe, co_so, tep_ch)
     except Chan as e:
         if e.probe is None:
             raise
@@ -3863,10 +3855,9 @@ def lenh_run(a) -> int:
         except OSError:
             ban_ghi[ten] = None
             ban_ghi[ten_bam] = None
-    if tam:
-        ban_ghi.update(tam.go())
-        if ban_ghi["tam_trust_da_go"] is False and ban_ghi["trang_thai"] == "xong":
-            ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO
+    ban_ghi.update(tam.go() if tam else {})
+    if ban_ghi.get("tam_trust_da_go") is False and ban_ghi["trang_thai"] == "xong":
+        ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO
     _ghi_so(thu_muc, ban_ghi, khoa_ky)
     if a.json:
         print(_json_an_toan(ban_ghi))

@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1897",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "155af4fcb4ff33205b87318b7bfe276897d3a947",
+  "luc": "2026-12-25T07:16:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1897-bundle-ma1\\ma_1_report.md | reviewed_sha=155af4fcb4ff33205b87318b7bfe276897d3a947 | spec_sha256=8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

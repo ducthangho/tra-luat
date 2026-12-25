@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1897",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c46f4bc93f4ebf08066d581ccaa859158940751c43c887eb0739c233ccb16ac5",
+  "luc": "2026-12-24T20:18:29Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1897-bundle-d1b\\dac_ta_1_report.md | spec_sha256=c46f4bc93f4ebf08066d581ccaa859158940751c43c887eb0739c233ccb16ac5 | base_sha=9e72107b9b027d2e367b0bed6ae0238a442b4428",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1897-r1-d1-f01",
+      "class_slug": "thieu-cap-nhat-dau-van-chay-cong-windows",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1897-r1-d1-f02",
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "muc": "P1"
+    },
+    {
+      "id": "wp1897-r1-d1-f03",
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1897-r1-d1-f04",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1897-r1-d1-f05",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1897-r1-d1-f06",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1897-r1-d1-f07",
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-cap-nhat-dau-van-chay-cong-windows",
+      "finding_ids": [
+        "wp1897-r1-d1-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "finding_ids": [
+        "wp1897-r1-d1-f02",
+        "wp1897-r1-d1-f03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "finding_ids": [
+        "wp1897-r1-d1-f04",
+        "wp1897-r1-d1-f05",
+        "wp1897-r1-d1-f06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "finding_ids": [
+        "wp1897-r1-d1-f07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

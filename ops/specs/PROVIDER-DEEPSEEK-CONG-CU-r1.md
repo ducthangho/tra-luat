@@ -29,7 +29,7 @@ Quyết định của chủ kho ở #1899 mà công cụ phải giữ: DeepSeek 
 
 | Điều đo | Kết quả | Lúc |
 |---|---|---|
-| Lease còn hiệu lực giữ một tệp của §3 (`ai-dang-giu`, mọi nhánh, đệm nhánh khớp máy chủ) | 0 người giữ, mã 0; riêng `ci_dang_ky_test.py` đo lại trước khi cấp lease | 12:52Z |
+| Lease còn hiệu lực giữ một tệp của §3 (`ai-dang-giu`, mọi nhánh, đệm nhánh khớp máy chủ) | 0 người giữ, mã 0 cả năm; đo lại trước khi cấp lease | 12:52Z tới 13:00Z |
 | API trả lời qua proxy của môi trường khi header mang chữ giả | có, mã 200, dạng SSE, có `finish_reason`, `usage`, `model` | 12:54Z |
 | Bản vá thật theo dạng §2.4, ba việc nhỏ trên ba tệp của kho | 3/3 tách và áp được, đúng yêu cầu; mỗi lượt khoảng 3 giây | 12:57Z |
 | Kích thước hai tệp lớn nhất có thể nằm trong write set | `packet_loop.py` 521.155 byte, `packet_loop_test.py` 1.572.765 byte: cần gửi theo đoạn | 12:54Z |
@@ -86,14 +86,14 @@ Tệp `ops/deepseek_ban_va.py`, ba lệnh `goi`, `ap`, `kiem`. Cả ba nhận `-
 4. `docs/adr/0071-deepseek-executor-chi-soan-ban-va.md`
 5. `docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md`
 
-Bản thử: 412, 354, 1, 8 và 1 dòng thêm, tổng 776 (`git diff --numstat`, 12:56Z). Vượt 450 của `ADR-0053`:
+Bản thử: 414, 363, 1, 8 và 1 dòng thêm, tổng 787 (`git diff --numstat`, 13:04Z), chép ở `ops/specs/PROVIDER-DEEPSEEK-CONG-CU/ban-thu.patch` của nhánh đặc tả. Vượt 450 của `ADR-0053`:
 
 ```yaml
 nang_tran:
   ai_nang: ducthangho   # CHƯA DUYỆT; chỉ có hiệu lực khi chủ kho duyệt băm đặc tả này kèm khối này
   can_cu: >-
-    Hai tệp mới của một công cụ chiếm 766 trong 776 dòng. Tách goi khỏi ap và kiem thì mỗi nửa vẫn cần phần đọc lease, đọc hồ sơ
-    và giàn kho git cùng API giả; nửa goi còn khoảng 600 dòng, vẫn vượt 450. Diff trên tệp có sẵn chỉ 10 dòng.
+    Hai tệp mới của một công cụ chiếm 777 trong 787 dòng. Tách goi khỏi ap và kiem thì mỗi nửa vẫn cần phần đọc lease, đọc hồ sơ
+    và giàn kho git cùng API giả; nửa goi ước tính còn khoảng 600 dòng, vẫn vượt 450. Diff trên tệp có sẵn chỉ 10 dòng.
     Tiền lệ cùng loại: #1878, 1.549 dòng, 3 tệp.
   tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
   tran_moi: 5 tệp / 900 dòng thêm
@@ -129,7 +129,7 @@ Mỗi ca chạy trên kho git tạm có origin bare thật, cổng lease thật 
 | `so_tren_origin` | §2.3 mục 5 | bỏ quét origin; bỏ so biên nhận |
 | `log_bi_mat` | §2.2 mục 4, ba vế; không chạm API khi bị chặn | ba đột biến, mỗi vế một |
 | `nguon_cong_khai` | §2.1 mục 4, §2.2 mục 3 | bỏ phép tổ tiên; đọc cây làm việc |
-| `lease_sai` | §2.1 mục 2, 3, 5, tám đầu vào; không chạm API | bỏ hạn; bỏ cổng lease; chưa đăng vẫn qua; mọi provider; mọi vai; bỏ `spec_hash`; bỏ phép đường dẫn; bỏ dạng tên |
+| `lease_sai` | §2.1 mục 2, 3, 5, chín đầu vào, kể cả YAML hỏng không được sập; không chạm API | bỏ hạn; bỏ cổng lease; chưa đăng vẫn qua; mọi provider; mọi vai; bỏ `spec_hash`; bỏ phép đường dẫn; bỏ dạng tên; lease hỏng làm sập |
 | `ho_canon` | §2.3 mục 7, kể cả khi chữ `deepseek` chỉ nằm trong chú thích | bỏ chốt; khớp cả chú thích |
 | `nguon_yeu_cau` | §2.2 mục 1, 2; ADR thiếu; CR; đường dẫn bẩn | bốn đột biến, mỗi vế một |
 | `ban_va_sai` | §2.4 mục 1, 3, chín bản vá sai; hai cụm áp lần lượt; dòng dữ liệu mở đầu bằng `@@` | ngoài write set; nhiều chỗ; khớp giữa dòng; ghi đè tệp cũ; không đổi gì; bản vá cụt |
@@ -137,14 +137,14 @@ Mỗi ca chạy trên kho git tạm có origin bare thật, cổng lease thật 
 
 Tiêu chí:
 
-| Mã | Phép đo | Nền | Bản thử (12:56Z) | Làm nó đỏ |
+| Mã | Phép đo | Nền | Bản thử (13:04Z) | Làm nó đỏ |
 |---|---|---|---|---|
-| T1 | `python ops/deepseek_ban_va_test.py` | không có tệp | `12/12 ca QUA · 46/46 dot bien GIET`, 16 giây | bất kỳ đột biến nào trong bảng |
+| T1 | `python ops/deepseek_ban_va_test.py` | không có tệp | `12/12 ca QUA · 47/47 dot bien GIET`, 16 giây | bất kỳ đột biến nào trong bảng |
 | T2 | `python .claude/dev/ci_dang_ky_test.py`: dòng `ĐĂNG KÝ` có hai số bằng nhau | 42/42 | 43/43 | bỏ dòng đăng ký khi tệp test còn |
 | T3 | `packet_loop.py adr-song` và `doctrine-scan` | sạch | sạch | cổng sẵn có, không thử đột biến riêng |
 | T4 | `ruff check --select F` trên ba tệp mã | delta 0 | delta 0 | biến không dùng |
 | T5 | reviewer đối chiếu bốn điểm của §2.6 với hai tệp tài liệu, và điều k với mã | chưa sửa | đủ bốn | phép đọc của reviewer, không có máy đo |
-| T6 | số dòng thêm của PR, `git diff --numstat` | không áp dụng | 776 | vượt 900 thì dừng trước review |
+| T6 | số dòng thêm của PR, `git diff --numstat` | không áp dụng | 787 | vượt 900 thì dừng trước review |
 
 ## 7. luat_dung
 
@@ -157,7 +157,7 @@ Tiêu chí:
 - **E4: coi là chạm.** Công cụ gửi nội dung kho tới một dịch vụ ngoài khi được chạy. Nội dung ấy đã công khai, nhưng gửi rồi thì không thu lại được, nên khai theo hướng chặt.
 - **E5: không chạm.** Không sửa cổng cấp lease, cổng merge hay danh sách người có thẩm quyền. Điều c của `ADR-0071` có thêm câu giải thích cách đếm; chủ kho duyệt câu ấy cùng lúc duyệt băm.
 - Hệ quả theo `ADR-0067`: chủ kho duyệt băm sau khi review approve; chủ kho cấp lease; audit `human_audited`; chủ kho duyệt merge neo SHA, không tự merge.
-- Hỏi duyệt băm, `nang_tran` và cấp lease trong một lượt. Mang theo: băm; năm tệp và số dòng; lệnh `goi` là hành động ra ngoài, đích là `api.deepseek.com`, không hoàn tác được phần đã gửi; đã dùng 776 trên trần cũ 450.
+- Hỏi duyệt băm, `nang_tran` và cấp lease trong một lượt. Mang theo: băm; năm tệp và số dòng; lệnh `goi` là hành động ra ngoài, đích là `api.deepseek.com`, không hoàn tác được phần đã gửi; cần 787 dòng trên trần cũ 450.
 - Review và test của packet này không gọi API thật.
 
 ## 9. hinh_dang_ke_thua

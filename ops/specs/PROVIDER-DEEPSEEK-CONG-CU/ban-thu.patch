@@ -61,10 +61,10 @@ index e004860..b91100b 100644
  AG không giữ vai land. Họ model của AG lấy từ lượt chạy thực tế; Codex có surface
 diff --git a/ops/deepseek_ban_va.py b/ops/deepseek_ban_va.py
 new file mode 100644
-index 0000000..6c63307
+index 0000000..11eea73
 --- /dev/null
 +++ b/ops/deepseek_ban_va.py
-@@ -0,0 +1,412 @@
+@@ -0,0 +1,414 @@
 +#!/usr/bin/env python3
 +"""deepseek_ban_va (#1927, ADR-0071) — DeepSeek soạn bản vá; công cụ này gửi yêu cầu, giữ biên nhận, áp nguyên văn và kiểm lại.
 +
@@ -151,7 +151,6 @@ index 0000000..6c63307
 +
 +def doc_lease(goc, chuoi, con_han=True):
 +    """Lease đọc từ nhánh VỪA fetch, qua mọi chốt của cổng lease kể cả dấu đã đăng trên Issue."""
-+    import yaml
 +    m = re.fullmatch(r"origin/([A-Za-z0-9._/-]+):(ops/leases/[A-Za-z0-9._-]+\.ya?ml)", chuoi)
 +    if not m or ".." in chuoi:
 +        raise Dung(RC_ARG, "--lease phải là origin/<nhánh>:ops/leases/<tên>.yaml")
@@ -167,7 +166,7 @@ index 0000000..6c63307
 +            tep = cay / m[2]
 +            if not tep.is_file():
 +                raise Dung(RC_LEASE, f"không có {m[2]} tại {oid[:12]}")
-+            lease = yaml.safe_load(tep.read_bytes())
++            lease = lp._doc_yaml(tep)
 +            if not isinstance(lease, dict) or lease.get("role") != "executor" or lease.get("provider") != "deepseek":
 +                raise Dung(RC_LEASE, "không phải lease executor của deepseek")
 +            os.environ.setdefault("GITHUB_REPOSITORY", KHO)
@@ -200,7 +199,7 @@ index 0000000..6c63307
 +def doc_so(goc, ho_so, l):
 +    """[(số, biên nhận)] của lease; từ chối khi bản trên một nhánh origin nào đó có lượt mà hồ sơ này thiếu hoặc khác."""
 +    tm, ra = Path(ho_so) / _thu_muc(l), []
-+    for d in sorted(tm.glob("goi-*"), key=lambda p: int(p.name[4:])) if tm.is_dir() else []:
++    for d in sorted((p for p in tm.glob("goi-*") if p.name[4:].isdecimal()), key=lambda p: int(p.name[4:])):
 +        try:
 +            bn = json.loads((d / "bien_nhan.json").read_text(encoding="utf-8"))
 +        except (OSError, ValueError):
@@ -473,16 +472,19 @@ index 0000000..6c63307
 +    except Dung as e:
 +        print(f"DUNG [{e.ma}]: {e}", file=sys.stderr)
 +        return e.ma
++    except (lp.Chan, OSError) as e:  # lease không đọc được; hồ sơ hay worktree không ghi được; hai phiên giành một số lượt
++        print(f"DUNG [{RC_LEASE}]: {type(e).__name__}: {e}", file=sys.stderr)
++        return RC_LEASE
 +    return 0
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
 diff --git a/ops/deepseek_ban_va_test.py b/ops/deepseek_ban_va_test.py
 new file mode 100644
-index 0000000..efa3698
+index 0000000..dcb2724
 --- /dev/null
 +++ b/ops/deepseek_ban_va_test.py
-@@ -0,0 +1,354 @@
+@@ -0,0 +1,363 @@
 +#!/usr/bin/env python3
 +"""Phản chứng của ops/deepseek_ban_va.py (#1927). Kho git tạm có origin bare thật; API giả và `gh` giả GIỮ TRẠNG THÁI: ghi mọi yêu cầu nhận
 +được, trả lời theo hàng đợi. Cổng lease và bộ quét bí mật là bản thật của kho. Đột biến nạp từ nguồn đã sửa trong bộ nhớ; chỉ tính GIET khi
@@ -594,7 +596,10 @@ index 0000000..efa3698
 +    def chay(self, rc, noi, *a):
 +        ra, loi = io.StringIO(), io.StringIO()
 +        with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
-+            that = self.m.main([a[0], "--lease", f"origin/ops/hs:{LEASE}", "--ho-so", str(self.hs), "--goc", str(self.goc), *a[1:]])
++            try:
++                that = self.m.main([a[0], "--lease", f"origin/ops/hs:{LEASE}", "--ho-so", str(self.hs), "--goc", str(self.goc), *a[1:]])
++            except Exception as e:  # noqa: BLE001 — CLI sập là vi phạm hợp đồng mã thoát: rc nào cũng không bằng tên ngoại lệ
++                that = f"sập {type(e).__name__}"
 +        self.chot(that == rc and noi in ra.getvalue() + loi.getvalue(), f"{a}: đòi rc={rc} kèm {noi!r}, được rc={that}: {loi.getvalue()[-400:]}")
 +        return ra.getvalue()
 +
@@ -643,6 +648,8 @@ index 0000000..efa3698
 +    tin = [t["content"] for t in c.may.nhan[2][1]["messages"]]
 +    c.chot(len(tin) == 6 and "LOI-CUA-TEST" in tin[3] and "LOG-BA" in tin[5], "lượt ba phải kể lại đủ hai lượt trước")
 +    c.commit(c.hs, "ops/hs")
++    c.goi(9, "3/3", *c.log())
++    (c.hs / SO / "goi-x").mkdir()
 +    c.goi(9, "3/3", *c.log())
 +    c.chot(len(c.may.nhan) == 3, "lượt bốn không được chạm API")
 +
@@ -700,6 +707,9 @@ index 0000000..efa3698
 +                     ("lệch spec_hash", {"spec_hash": "0" * 64}), ("sai dạng", {"write_set": ["../x"]}), ("sai dạng", {"packet_id": "../x"})):
 +        c.lease(**doi)
 +        c.goi(4, noi)
++    ghi(c.hs, **{LEASE: "a: [1\n"})
++    c.commit(c.hs, "ops/hs")
++    c.goi(4, "Chan")
 +    c.co_dau = False
 +    c.lease()
 +    c.goi(4, "chưa đăng")
@@ -784,6 +794,7 @@ index 0000000..efa3698
 +    ("bo_han", "if con_han and", "if False and", "lease_sai"),
 +    ("bo_cong_lease", "if c.ma != lp.RC_DA_DANG:", "if False:", "lease_sai"),
 +    ("chua_dang_duoc_qua", 'raise Dung(RC_LEASE, "lease chưa đăng trên Packet Issue")', "pass", "lease_sai"),
++    ("lease_hong_sap", "except (lp.Chan, OSError) as e:", "except OSError as e:", "lease_sai"),
 +    ("moi_provider", 'or lease.get("provider") != "deepseek":', "or False:", "lease_sai"),
 +    ("moi_vai", 'or lease.get("role") != "executor" or', "or", "lease_sai"),
 +    ("bo_spec_hash", 'or hashlib.sha256(dac_ta[1]).hexdigest() != lease.get("spec_hash"):', "or False:", "lease_sai"),

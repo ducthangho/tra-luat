@@ -241,6 +241,18 @@ def has_a_hidden_console(pid):
     assert p.stdout.strip() == "hidden", f"the console of {pid}: {p.stdout}{p.stderr}"
 
 
+def run_within(limit, args, **kw):
+    """Like subprocess.run, which on Windows waits for ever when a program that stays behind keeps the pipe."""
+    p, out = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, encoding="utf-8", **kw), []
+    reader = threading.Thread(target=lambda: out.extend(p.stdout), daemon=True)
+    reader.start()
+    reader.join(limit)
+    if reader.is_alive():
+        p.kill()
+        raise TimeoutError(f"{args[1:3]} or a program it started kept the pipe for {limit} s: {''.join(out)}")
+    return subprocess.CompletedProcess(args, p.wait(limit), "".join(out))
+
+
 def clean_env(home: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
@@ -609,8 +621,7 @@ def far_cases(router, tmp, kind):
         env["DKMT_TUNNELS_JSON"] = json.dumps(
             {"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{far.port}", "token": "relay-token"}}})
         if kind == "daemon":
-            run = partial(subprocess.run, env=env, stdout=subprocess.PIPE, encoding="utf-8", timeout=60)
-            run(router + ["daemon", "start"], stderr=subprocess.PIPE)  # hangs when the daemon keeps these pipes
+            run = partial(run_within, 60, env=env)
             far.status = lambda: json.loads(run(router + ["daemon", "status"]).stdout)
         else:
             server = subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
@@ -621,6 +632,9 @@ def far_cases(router, tmp, kind):
         far.ask, far.answer = ask, lambda: as_code(server.stdout.readline())[0]
         far.call = lambda: run(router + CALL + ["--timeout", str(timeout)]).returncode if kind == "daemon" else ask() or far.answer()
         try:
+            if kind == "daemon":
+                p = run(router + ["daemon", "start"], stderr=subprocess.STDOUT)
+                assert p.returncode == 0, p.stdout
             yield far
         finally:
             far.close()
@@ -628,8 +642,9 @@ def far_cases(router, tmp, kind):
 
     def hidden_console():
         with session() as far:
-            wait_until(lambda: far.status()["running"], "the daemon has not started")
-            has_a_hidden_console(far.status()["pid"])
+            seen = {}
+            wait_until(lambda: seen.update(far.status()) or seen["running"], "the daemon has not started")
+            has_a_hidden_console(seen["pid"])
 
     def asked_once():
         with session() as far:
@@ -871,9 +886,8 @@ def hostd_cases(hostd: str, tmp: Path):
                 self.run("stop", "--force", rc=None)
 
         def run(self, *args, rc=0):
-            # Hangs when the host keeps this pipe.
-            p = subprocess.run([hostd, "host", *args, "--state-path", str(self.state)], env=clean_env(self.home), timeout=100,
-                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
+            p = run_within(100, [hostd, "host", *args, "--state-path", str(self.state)], env=clean_env(self.home),
+                           stderr=subprocess.STDOUT)
             assert rc is None or p.returncode == rc, f"{args}: exit code {p.returncode}: {p.stdout}"
             return p.stdout
 
@@ -1289,6 +1303,18 @@ def loopback_is_described_once_and_matches_the_code():
         assert text in section, f"{text} is missing from the loopback section"
 
 
+def watchdog_runs_every_30_minutes():
+    code = (HERE / "devtunnel-host.ps1").read_text(encoding="utf-8")
+    task = code.split("'ensure-watchdog' {")[1].split("'remove-watchdog' {")[0]
+    for once in ("'/SC', 'MINUTE', '/MO', '30'", "IntervalMin = 30"):
+        assert task.count(once) == 1, once
+    assert "HOURLY" not in task and "IntervalH" not in task
+    text = (SKILL / "references/devtunnel.md").read_text(encoding="utf-8")
+    about = [p for p in (" ".join(p.replace("\n>", "\n").split()) for p in text.split("\n\n")) if "watchdog" in p.lower()]
+    assert any("ensure-watchdog" in p and "mỗi 30 phút" in p for p in about), about
+    assert not [p for p in about if re.search(r"(?<!\d)(6|sáu) giờ", p)], about
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--router", default=str(BIN / f"dkmt-router{EXE}"))
@@ -1317,6 +1343,7 @@ def main() -> int:
         cases["docs:loopback"] = loopback_is_described_once_and_matches_the_code
         cases["docs:exit_20"] = exit_20_says_the_computer_may_be_off
         cases["docs:one_entry_point"] = docs_name_one_entry_point
+        cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
         cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}

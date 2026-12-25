@@ -3123,7 +3123,7 @@ def lenh_run(a) -> int:
     if _la_codex(qd):
         if _cho_snapshot_hoac_chan():
             raise Chan(MA_CHUA_XAC_THUC, _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)
-    # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc `_doc_trust_claude` đọc env); chỉ ở biến cục bộ, không vào sổ
+    # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc probe trust đọc env); chỉ ở biến cục bộ, không vào sổ
     dau_profile = _chup_bien_profile(os.environ) if "claude_trust" in qd["probe_can"] else None
     bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
     try:

@@ -23,33 +23,39 @@ def chay(ra, luot, crate, in_ra=print):
 
     def hong(vi_sao):
         loi.append(vi_sao)
-        in_ra(ghi("KHÔNG ĐẠT"), vi_sao)
+        in_ra(ghi("KHÔNG ĐẠT"), vi_sao, flush=True)
 
     ghi("CHƯA ĐO")
+    if luot < 1:
+        hong(f"số lượt {luot}")
     so_ca = {}
     for ten, lenh in crate.items():
         r = subprocess.run([*lenh, "--list"], stdin=subprocess.DEVNULL, capture_output=True)
         (ra / f"{ten}.list").write_bytes(r.stdout)
-        so_ca[ten] = len(re.findall(rb"(?m)^\S+: test\r?$", r.stdout))
+        so_ca[ten] = sorted(x.decode() for x in re.findall(rb"(?m)^(\S+): test\r?$", r.stdout))
         if r.returncode or not so_ca[ten]:
-            hong(f"{ten} --list: rc={r.returncode}, {so_ca[ten]} ca")
+            hong(f"{ten} --list: rc={r.returncode}, {len(so_ca[ten])} ca")
+    if loi:
+        return "KHÔNG ĐẠT"
     for i in range(1, luot + 1):
         for ten, lenh in crate.items():
             la = f"{ten}-{i:02d}"
             with open(ra / f"{la}.log", "wb") as log, open(ra / f"{la}.err", "wb") as err:
                 p = subprocess.Popen(lenh, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err)
-                cuoi = ""
+                cuoi, tong, xanh = "", 0, []
                 for dong in p.stdout:
                     log.write(dong)
                     log.flush()
                     chu = dong.decode("utf-8", "replace").strip()
                     cuoi = chu or cuoi
+                    tong += chu.startswith("test result:")
+                    xanh += re.findall(r"^test (\S+)(?: - should panic)? \.\.\. ok$", chu)
                     if chu.startswith("test ") and chu.endswith("FAILED"):
                         hong(f"{la}: {chu}")
                 rc = p.wait()
             dat = re.fullmatch(TONG, cuoi)
-            if rc or not dat or int(dat[1]) != so_ca[ten]:
-                hong(f"{la}: rc={rc}, {so_ca[ten]} ca trong danh sách, dòng cuối: {cuoi}")
+            if rc or not dat or int(dat[1]) != len(so_ca[ten]) or tong != 1 or sorted(xanh) != so_ca[ten]:
+                hong(f"{la}: rc={rc}, {len(xanh)}/{len(so_ca[ten])} ca xanh, {tong} dòng tổng, dòng cuối: {cuoi}")
             in_ra(time.strftime("%H:%M:%SZ", time.gmtime()), la, "rc", rc, cuoi, flush=True)
     return ghi("KHÔNG ĐẠT" if loi else "ĐẠT")
 
@@ -72,6 +78,8 @@ if kieu == "rc": print("test b::y ... ok"); tong(); sys.exit(3)
 if kieu == "chet": sys.stdout.flush(); os._exit(7)
 if kieu == "khong_tong": print("test b::y ... ok"); sys.exit(0)
 if kieu == "khong_ca": tong(0); sys.exit(0)
+if kieu == "hai_tong": print("test b::y ... ok"); tong(1, 1); tong(); sys.exit(0)
+if kieu == "trung_ten": print("test a::x ... ok"); tong(); sys.exit(0)
 if kieu == "loc": tong(1, l=1); sys.exit(0)
 if kieu == "bo_qua": tong(1, i=1); sys.exit(0)
 if kieu == "do_toc": tong(2, m=1); sys.exit(0)
@@ -80,7 +88,7 @@ if kieu == "do_toc": tong(2, m=1); sys.exit(0)
 
 def tu_kiem():
     muon = {"sach": "ĐẠT", "treo": "CHƯA ĐO"}
-    kieu = "sach rong list_hong do do_roi_treo treo do_roi_ok rc chet khong_tong khong_ca loc bo_qua do_toc".split()
+    kieu = "sach rong list_hong do do_roi_treo treo do_roi_ok rc chet khong_tong khong_ca loc bo_qua do_toc hai_tong trung_ten khong_luot".split()
     sai = []
     for k in kieu:
         for cho in ("dkmt-hostd", "dkmt-router"):
@@ -96,7 +104,7 @@ def tu_kiem():
                 p.kill()
                 p.wait()
             else:
-                chay(goc / "ra", 3, lenh, lambda *a, **b: None)
+                chay(goc / "ra", 0 if k == "khong_luot" else 3, lenh, lambda *a, **b: None)
             co = (goc / "ra" / "KET-QUA.txt").read_text("utf-8").splitlines()[0]
             if co != muon.get(k, "KHÔNG ĐẠT"):
                 sai.append(f"{cho} {k}: {co}")
@@ -110,5 +118,6 @@ if __name__ == "__main__":
         sys.exit(tu_kiem())
     ra, luot, hostd, bam_h, router, bam_r = sys.argv[1:]
     for tep, bam in ((hostd, bam_h), (router, bam_r)):
-        assert hashlib.sha256(Path(tep).read_bytes()).hexdigest() == bam.lower(), f"băm lệch: {tep}"
+        if hashlib.sha256(Path(tep).read_bytes()).hexdigest() != bam.lower():
+            sys.exit(f"băm lệch: {tep}")
     sys.exit(chay(Path(ra), int(luot), {"dkmt-hostd": [hostd], "dkmt-router": [router]}) != "ĐẠT")

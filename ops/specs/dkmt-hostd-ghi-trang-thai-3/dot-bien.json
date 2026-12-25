@@ -1,0 +1,2860 @@
+[
+ {
+  "ten": "start-ghi-chinh: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {\n        setup.check(st)?;",
+    "    let state = update_host_state(io, path, true, |st| {\n        Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-chinh: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {\n        setup.check(st)?;",
+    "    let state = update_host_state(io, path, true, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(start(&f, &direct(), &f.path, None).map(|_| ()).unwrap_err().contains(\"Another command\"), \"{text}\");"
+ },
+ {
+  "ten": "start-ghi-chinh: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {\n        setup.check(st)?;",
+    "    let state = update_host_state(io, path, true, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-chinh: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {\n        setup.check(st)?;",
+    "    let state = update_host_state(io, path, true, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-chinh: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {\n        setup.check(st)?;",
+    "    let state = update_host_state(io, path, true, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-sau-san-sang: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "    setup.check(&latest)?;",
+    "    Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert!(done.is_err() || (row >= 10 && f.warned(\"Another command\") + (row == 11) as usize == 1), \"row {row}\");"
+ },
+ {
+  "ten": "start-sau-san-sang: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "    setup.check(&latest)?;",
+    "    { let __r = setup.clone(); let __s = (latest).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(done.is_err() || (row >= 10 && f.warned(\"Another command\") + (row == 11) as usize == 1), \"row {row}\");"
+ },
+ {
+  "ten": "start-sau-san-sang: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "    setup.check(&latest)?;",
+    "    { let __r = setup.clone(); let __s = (latest).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-sau-san-sang: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "    setup.check(&latest)?;",
+    "    { let __r = setup.clone(); let __s = (latest).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-url: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        setup.check(st)?;",
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "ghi-url: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        setup.check(st)?;",
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "ghi-url: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        setup.check(st)?;",
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-url: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        setup.check(st)?;",
+    "fn store_url(io: &dyn HostIo, path: &Path, setup: &Setup, url: &str) -> Result<HostState, String> {\n    update_host_state(io, path, false, |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-token: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "Setup::of(seen).check(st)?;",
+    "Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-token: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "Setup::of(seen).check(st)?;",
+    "{ let __r = &Setup::of(seen).clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-token: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "Setup::of(seen).check(st)?;",
+    "{ let __r = &Setup::of(seen).clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "ghi-token: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "Setup::of(seen).check(st)?;",
+    "{ let __r = &Setup::of(seen).clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "refresh-truoc-khi-dong-bo: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &opts(), &f.path, false).is_err());"
+ },
+ {
+  "ten": "refresh-truoc-khi-dong-bo: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            { let __r = &Setup::of(&st).clone(); let __s = (latest).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &opts(), &f.path, false).unwrap_err().contains(\"Another command\"));"
+ },
+ {
+  "ten": "refresh-truoc-khi-dong-bo: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            { let __r = &Setup::of(&st).clone(); let __s = (latest).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &opts(), &f.path, false).is_err());"
+ },
+ {
+  "ten": "refresh-truoc-khi-dong-bo: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            { let __r = &Setup::of(&st).clone(); let __s = (latest).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &opts(), &f.path, false).is_err());"
+ },
+ {
+  "ten": "refresh-truoc-khi-dong-bo: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            { let __r = &Setup::of(&st).clone(); let __s = (latest).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &opts(), &f.path, false).is_err());"
+ },
+ {
+  "ten": "refresh-goi-start: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "known.map_or(Ok(()), |k| k.check(&before))?;",
+    "known.map_or(Ok(()), |k| Ok::<(), String>(()))?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "refresh-goi-start: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "known.map_or(Ok(()), |k| k.check(&before))?;",
+    "known.map_or(Ok(()), |k| { let __r = k.clone(); let __s = (before).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) })?;"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"Another command\"), \"{call}\");"
+ },
+ {
+  "ten": "refresh-goi-start: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "known.map_or(Ok(()), |k| k.check(&before))?;",
+    "known.map_or(Ok(()), |k| { let __r = k.clone(); let __s = (before).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) })?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "refresh-goi-start: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "known.map_or(Ok(()), |k| k.check(&before))?;",
+    "known.map_or(Ok(()), |k| { let __r = k.clone(); let __s = (before).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) })?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "refresh-goi-start: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "known.map_or(Ok(()), |k| k.check(&before))?;",
+    "known.map_or(Ok(()), |k| { let __r = k.clone(); let __s = (before).clone(); __r.check(&HostState { port: __r.port, ..__s }) })?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "supervise: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        setup.check(st)?;",
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        Ok::<(), String>(())?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "supervise: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        setup.check(st)?;",
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"Another command\"), \"{call}\");"
+ },
+ {
+  "ten": "supervise: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        setup.check(st)?;",
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "supervise: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        setup.check(st)?;",
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "supervise: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        setup.check(st)?;",
+    "    let st = update_host_state(io, path, mode == \"direct\", |st| {\n        { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "luong-truoc-khi-lam: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "setup.check(&st).map(|_| st)",
+    "Ok::<(), String>(()).map(|_| st)"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "luong-truoc-khi-lam: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "setup.check(&st).map(|_| st)",
+    "{ let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }.map(|_| st)"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "luong-truoc-khi-lam: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "setup.check(&st).map(|_| st)",
+    "{ let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }.map(|_| st)"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "luong-truoc-khi-lam: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "setup.check(&st).map(|_| st)",
+    "{ let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }.map(|_| st)"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "luong-ghi-tunnelPid: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "let ok = setup.check(st).is_ok() && st.tunnel_pid == seen;",
+    "let ok = Ok::<(), String>(()).is_ok() && st.tunnel_pid == seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "luong-ghi-tunnelPid: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "let ok = setup.check(st).is_ok() && st.tunnel_pid == seen;",
+    "let ok = { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }.is_ok() && st.tunnel_pid == seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "luong-ghi-tunnelPid: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "let ok = setup.check(st).is_ok() && st.tunnel_pid == seen;",
+    "let ok = { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }.is_ok() && st.tunnel_pid == seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "luong-ghi-tunnelPid: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "let ok = setup.check(st).is_ok() && st.tunnel_pid == seen;",
+    "let ok = { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }.is_ok() && st.tunnel_pid == seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), *f.taken.lock().unwrap(), \"row {row}\");"
+ },
+ {
+  "ten": "khong khoa khi ghi",
+  "ca": "g1",
+  "thay": [
+   [
+    "    io.prepare_acl()?;\n    let _lock = lock_state(path, io.lock_wait())?;",
+    "    io.prepare_acl()?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(st.alias, \"B\");"
+ },
+ {
+  "ten": "khoa sai ten",
+  "ca": "g1",
+  "thay": [
+   [
+    "    FileLock::acquire(path, wait)",
+    "    FileLock::acquire(&path.with_extension(\"khac\"), wait)"
+   ]
+  ],
+  "phep_so": "assert_eq!(st.alias, \"B\");"
+ },
+ {
+  "ten": "xoa alias khi khong truyen",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if !opts.alias.trim().is_empty() {",
+    "    if true {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "xoa tunnelId khi khong truyen",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if !opts.tunnel_id.trim().is_empty() {",
+    "    if true {"
+   ]
+  ],
+  "phep_so": "claim_host(&f, &opts(), &f.path).unwrap();"
+ },
+ {
+  "ten": "thay allowedHosts thay vi them",
+  "ca": "g8",
+  "thay": [
+   [
+    "    for h in &opts.allowed_hosts {",
+    "    st.allowed_hosts.clear();\n    for h in &opts.allowed_hosts {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "luong: khong dong bo",
+  "ca": "g15",
+  "thay": [
+   [
+    "            sync_client(io, &st);\n            io.push(path);\n        }\n        Ok((_, false))",
+    "            io.push(path);\n        }\n        Ok((_, false))"
+   ]
+  ],
+  "phep_so": "assert!(f.calls().contains(&format!(\"sync https://u1.devtunnels.ms {}\", minted)));"
+ },
+ {
+  "ten": "khong khoa khi doc",
+  "ca": "g2",
+  "thay": [
+   [
+    "        return Ok(None);\n    }\n    let _lock = lock_state(path, io.lock_wait())?;",
+    "        return Ok(None);\n    }"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.starts_with(\"Cannot lock\")), \"G2 held: {e:?} {:?}\", left(&f));"
+ },
+ {
+  "ten": "cho khoa 10s",
+  "ca": "g2",
+  "thay": [
+   [
+    "const LOCK_WAIT: Duration = Duration::from_secs(20)",
+    "const LOCK_WAIT: Duration = Duration::from_secs(10)"
+   ]
+  ],
+  "phep_so": "assert!(RealIo.lock_wait() > Duration::from_secs(15));"
+ },
+ {
+  "ten": "ghi khi sua loi",
+  "ca": "g2",
+  "thay": [
+   [
+    "    if edit(&mut st)? {\n        write_state(io, path, &st)?;\n        st.on_disk = true;\n    }\n    Ok(st)",
+    "    let r = edit(&mut st);\n    write_state(io, path, &st)?;\n    r?;\n    Ok(st)"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.bytes(), before);"
+ },
+ {
+  "ten": "quyen sau noi dung",
+  "ca": "g3",
+  "thay": [
+   [
+    "        io.lock_acl(&tmp)?;\n        f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(fail)?;",
+    "        f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(fail)?;\n        io.lock_acl(&tmp)?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(fs::read(path).unwrap(), b\"\", \"secret written before the permissions\");"
+ },
+ {
+  "ten": "khong dat quyen",
+  "ca": "g3",
+  "thay": [
+   [
+    "        io.lock_acl(&tmp)?;\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert!(update_host_state(&f, &f.path, true, |_| Ok(true)).is_err());"
+ },
+ {
+  "ten": "khong don tep tam",
+  "ca": "g3",
+  "thay": [
+   [
+    "        let _ = fs::remove_file(&tmp);\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(f.files(), 0);"
+ },
+ {
+  "ten": "khong canonicalize",
+  "ca": "g3",
+  "thay": [
+   [
+    "fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())",
+    "path.to_path_buf()"
+   ]
+  ],
+  "phep_so": "assert!(fs::symlink_metadata(&link).unwrap().is_symlink());"
+ },
+ {
+  "ten": "whoami trong khoa",
+  "ca": "g3",
+  "thay": [
+   [
+    "    io.prepare_acl()?;\n    let _lock = lock_state(path, io.lock_wait())?;",
+    "    let _lock = lock_state(path, io.lock_wait())?;\n    io.prepare_acl()?;"
+   ]
+  ],
+  "phep_so": ".on(\"sid\", |f| assert!(!f.dir.join(\"state.json.lock\").exists()))"
+ },
+ {
+  "ten": "supervise devtunnel duoc tao",
+  "ca": "g4",
+  "thay": [
+   [
+    "update_host_state(io, path, mode == \"direct\", |st| {",
+    "update_host_state(io, path, true, |st| {"
+   ]
+  ],
+  "phep_so": "assert!(claim_host(&f, &opts(), &path).is_err());"
+ },
+ {
+  "ten": "supervise direct khong duoc tao",
+  "ca": "g4",
+  "thay": [
+   [
+    "update_host_state(io, path, mode == \"direct\", |st| {",
+    "update_host_state(io, path, false, |st| {"
+   ]
+  ],
+  "phep_so": "claim_host(&f, &HostOptions { transport_mode: \"direct\".into(), ..opts() }, &f.path).unwrap();"
+ },
+ {
+  "ten": "start khong tao tep khi tao tunnel",
+  "ca": "g4",
+  "thay": [
+   [
+    "            let made = update_host_state(io, path, true, |st| {",
+    "            let made = update_host_state(io, path, false, |st| {"
+   ]
+  ],
+  "phep_so": "start(&f, &opts(), &path, None).unwrap();"
+ },
+ {
+  "ten": "start direct khong tao tep",
+  "ca": "g9",
+  "thay": [
+   [
+    "    let state = update_host_state(io, path, true, |st| {",
+    "    let state = update_host_state(io, path, false, |st| {"
+   ]
+  ],
+  "phep_so": "start(&f, &opts(), &f.path, None).unwrap();"
+ },
+ {
+  "ten": "doc tao thu muc",
+  "ca": "g4",
+  "thay": [
+   [
+    "    if !state_dir(path).is_some_and(|p| p.is_dir()) {\n        return Ok(None);\n    }",
+    "    let _ = fs::create_dir_all(path.parent().unwrap());"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.files(), f.calls().len()), (0, 0), \"{:?}\", f.calls());"
+ },
+ {
+  "ten": "stop loi khi chua co tep",
+  "ca": "g4",
+  "thay": [
+   [
+    "        return Ok(status_json(io, None, fallback_port));",
+    "        return Err(\"missing\".into());"
+   ]
+  ],
+  "phep_so": "let out: Value = serde_json::from_str(&stop(&f, &path, 4321, false).unwrap()).unwrap();"
+ },
+ {
+  "ten": "stop tra cong 0",
+  "ca": "g4",
+  "thay": [
+   [
+    "        return Ok(status_json(io, None, fallback_port));",
+    "        return Ok(status_json(io, None, 0));"
+   ]
+  ],
+  "phep_so": "assert_eq!((out[\"Port\"].as_u64(), out[\"McpPid\"].as_u64()), (Some(4321), Some(0)));"
+ },
+ {
+  "ten": "refresh loi khi chua co tep",
+  "ca": "g4",
+  "thay": [
+   [
+    "        return start(io, opts, path, Some(&no_file)).map(|st| status_json(io, Some(&st), st.port));",
+    "        let _ = no_file;\n        return Err(\"missing\".into());"
+   ]
+  ],
+  "phep_so": "refresh_token(&f, &opts(), &f.path, false).unwrap();"
+ },
+ {
+  "ten": "luong coi chua co tep la mac dinh hop le",
+  "ca": "g4",
+  "thay": [
+   [
+    "        let st = st.unwrap_or_default();\n        setup.check(&st).map(|_| st)",
+    "        let Some(st) = st else { return Ok(HostState::default()); };\n        setup.check(&st).map(|_| st)"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.files(), f.calls().len()), (0, 0), \"{:?}\", f.calls());"
+ },
+ {
+  "ten": "hong = chua co",
+  "ca": "g5",
+  "thay": [
+   [
+    "    read.map(|st| Some(HostState { on_disk: true, ..st })).map_err(|e| {\n        format!(\"Host state {} is damaged at line {} column {}\", shown, e.line(), e.column())\n    })",
+    "    let _ = shown;\n    Ok(read.ok().map(|st| HostState { on_disk: true, ..st }))"
+   ]
+  ],
+  "phep_so": "start(&f, &opts(), &f.path, None).map(|_| ()).unwrap_err(),"
+ },
+ {
+  "ten": "chep loi serde",
+  "ca": "g5",
+  "thay": [
+   [
+    "shown, e.line(), e.column())",
+    "shown, e.line(), e.column()) + &e.to_string()"
+   ]
+  ],
+  "phep_so": "assert!(marks.iter().all(|m| !e.contains(m)), \"{e}\");"
+ },
+ {
+  "ten": "bo cot",
+  "ca": "g5",
+  "thay": [
+   [
+    "column {}\", shown, e.line(), e.column())",
+    "\", shown, e.line())"
+   ]
+  ],
+  "phep_so": "assert!(e.contains(&f.path.display().to_string()) && e.contains(at), \"{e}\");"
+ },
+ {
+  "ten": "lien ket hong = chua co",
+  "ca": "g5",
+  "thay": [
+   [
+    " && fs::symlink_metadata(path).is_err()",
+    ""
+   ]
+  ],
+  "phep_so": "assert!(start(&f, &opts(), &f.path, None).is_err());"
+ },
+ {
+  "ten": "luong nen im khi loi",
+  "ca": "g5",
+  "thay": [
+   [
+    "read.map_err(|e| io.warn(&e)).ok()",
+    "read.ok()"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.warned(at), 2);"
+ },
+ {
+  "ten": "thong bao sai cong",
+  "ca": "g6",
+  "thay": [
+   [
+    "            old.port, old.mcp_pid, old.tunnel_pid",
+    "            new.port, old.mcp_pid, old.tunnel_pid"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "thong bao thieu PID cau noi",
+  "ca": "g6",
+  "thay": [
+   [
+    "            old.port, old.mcp_pid, old.tunnel_pid",
+    "            old.port, 0, old.tunnel_pid"
+   ]
+  ],
+  "phep_so": "assert!([\"host stop\", \"port 18765\", \"bridge PID 100\", \"tunnel PID 200\"].iter().all(|w| e.contains(w)), \"{e}\");"
+ },
+ {
+  "ten": "thong bao thieu PID tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "            old.port, old.mcp_pid, old.tunnel_pid",
+    "            old.port, old.mcp_pid, 0"
+   ]
+  ],
+  "phep_so": "assert!([\"host stop\", \"port 18765\", \"bridge PID 100\", \"tunnel PID 200\"].iter().all(|w| e.contains(w)), \"{e}\");"
+ },
+ {
+  "ten": "Setup bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "on_disk: st.on_disk, direct",
+    "on_disk: true, direct"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"Another command\"), \"{call}\");"
+ },
+ {
+  "ten": "Setup bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "direct: st.is_direct(), tunnel_id",
+    "direct: false, tunnel_id"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "Setup bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "tunnel_id: st.tunnel_id.clone(), port: st.port }",
+    "tunnel_id: String::new(), port: st.port }"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "Setup bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "port: st.port }\n",
+    "port: 0 }\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "bo canh bao tunnel thua",
+  "ca": "g7",
+  "thay": [
+   [
+    "            if made.is_err() {",
+    "            if false {"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.warned(\"The new tunnel new was not stored\"), (row == 0) as usize);"
+ },
+ {
+  "ten": "luong khong tat con khi lech",
+  "ca": "g7",
+  "thay": [
+   [
+    "Ok(st) if st.tunnel_pid != pid => return child.kill(),",
+    "Ok(st) if st.tunnel_pid != pid => return,"
+   ]
+  ],
+  "phep_so": "assert_eq!(KILLED.with(|k| k.get()), (row == 11) as u32);"
+ },
+ {
+  "ten": "supervise duoc doi setup",
+  "ca": "g7",
+  "thay": [
+   [
+    "    if stored.is_some() && Setup::of(&plan) != setup {",
+    "    if false {"
+   ]
+  ],
+  "phep_so": "assert!(claim_host(&f, &o, &f.path).is_err());"
+ },
+ {
+  "ten": "ghi truoc loi goi mang",
+  "ca": "g8",
+  "thay": [
+   [
+    "        ensure_port(io, &e, &plan.tunnel_id, plan.port);",
+    "        update_host_state(io, path, true, |st| prepare_state(io, &opts, mode, &secret, st).map(|_| true))?;\n        ensure_port(io, &e, &plan.tunnel_id, plan.port);"
+   ]
+  ],
+  "phep_so": "start(&f, &o, &f.path, None).unwrap();"
+ },
+ {
+  "ten": "de localSecret",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if st.local_secret.trim().is_empty() {",
+    "    if true {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "dung lai du setup vua doi",
+  "ca": "g8",
+  "thay": [
+   [
+    "\n        && first == Setup::of(&plan);",
+    ";"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"spawn\"), spawned);"
+ },
+ {
+  "ten": "dung lai khac che do",
+  "ca": "g8",
+  "thay": [
+   [
+    "\n        && field(\"transport\") == Some(mode)",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"spawn\"), spawned);"
+ },
+ {
+  "ten": "dung lai khac engine",
+  "ca": "g8",
+  "thay": [
+   [
+    "\n        && field(\"engine\") == Some(\"rust-dkmt-hostd\")",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"spawn\"), spawned);"
+ },
+ {
+  "ten": "dung lai khi chua san sang",
+  "ca": "g8",
+  "thay": [
+   [
+    "let reusable = mcp_ready(health.as_ref())\n        && ",
+    "let reusable = health.is_none() || "
+   ]
+  ],
+  "phep_so": "start(&f, &o, &f.path, None).unwrap();"
+ },
+ {
+  "ten": "refresh theo config",
+  "ca": "g9",
+  "thay": [
+   [
+    "            transport_mode: mode.to_string(),",
+    "            transport_mode: opts.transport_mode.clone(),"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().is_direct(), f.disk().port, f.count(\"spawn\")), (direct, 19000, 1));"
+ },
+ {
+  "ten": "supervise theo config",
+  "ca": "g9",
+  "thay": [
+   [
+    "Some(st) => kept_mode(&opts.transport_mode, st)?,",
+    "Some(st) => pick_mode(&opts.transport_mode, Some(st), &io.config()?)?,"
+   ]
+  ],
+  "phep_so": "let (_, st, ..) = claim_host(&f, &HostOptions { port: 19000, ..opts() }, &f.path).unwrap();"
+ },
+ {
+  "ten": "start bo config",
+  "ca": "g9",
+  "thay": [
+   [
+    "stored.as_ref(), &io.config()?)?;",
+    "stored.as_ref(), &AppConfig::default())?;"
+   ]
+  ],
+  "phep_so": "assert!(f.disk().is_direct());"
+ },
+ {
+  "ten": "ghi truoc cong",
+  "ca": "g10",
+  "thay": [
+   [
+    "    let listener = hold_port(io, opts.port)?;\n",
+    "    update_host_state(io, path, true, |st| { st.mcp_pid = std::process::id(); Ok(true) })?;\n    let listener = hold_port(io, opts.port)?;\n"
+   ]
+  ],
+  "phep_so": "let f = stopped(\"g10\").on(\"bind\", |f| assert_ne!(f.disk().mcp_pid, std::process::id()));"
+ },
+ {
+  "ten": "tha cong",
+  "ca": "g10",
+  "thay": [
+   [
+    "    Ok((listener, st, exe, dc_entry))",
+    "    drop(listener);\n    let listener = TcpListener::bind((\"127.0.0.1\", 0)).unwrap();\n    Ok((listener, st, exe, dc_entry))"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(&format!(\"bind 18765 as {}\", port)), 1);"
+ },
+ {
+  "ten": "giu nham cong",
+  "ca": "g10",
+  "thay": [
+   [
+    "hold_port(io, opts.port)?",
+    "hold_port(io, opts.port + 1)?"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(&format!(\"bind 18765 as {}\", port)), 1);"
+ },
+ {
+  "ten": "nghe moi dia chi",
+  "ca": "g10",
+  "thay": [
+   [
+    "        TcpListener::bind((\"127.0.0.1\", port))",
+    "        TcpListener::bind((\"0.0.0.0\", port))"
+   ]
+  ],
+  "phep_so": "assert!(RealIo.bind(0).unwrap().local_addr().unwrap().ip().is_loopback());"
+ },
+ {
+  "ten": "tim DC sau khi ghi",
+  "ca": "g10",
+  "thay": [
+   [
+    "    let dc_entry = io.dc_entry(&opts.dc_entry)?;\n",
+    "    update_host_state(io, path, false, |st| { st.mcp_pid = std::process::id(); Ok(true) })?;\n    let dc_entry = io.dc_entry(&opts.dc_entry)?;\n"
+   ]
+  ],
+  "phep_so": "let f = stopped(\"g10\").on(\"bind\", |f| assert_ne!(f.disk().mcp_pid, std::process::id()));"
+ },
+ {
+  "ten": "tim devtunnel sau khi ghi",
+  "ca": "g10",
+  "thay": [
+   [
+    "    let exe = if mode == \"direct\" { None } else { Some(io.devtunnel_exe()?) };",
+    "    let _ = update_host_state(io, path, false, |st| { st.mcp_pid = std::process::id(); Ok(true) });\n    let exe = if mode == \"direct\" { None } else { Some(io.devtunnel_exe()?) };"
+   ]
+  ],
+  "phep_so": "let f = stopped(\"g10\").on(\"bind\", |f| assert_ne!(f.disk().mcp_pid, std::process::id()));"
+ },
+ {
+  "ten": "stop: tunnelPid 0 vo dieu kien",
+  "ca": "g11",
+  "thay": [
+   [
+    "let same = st.tunnel_pid == tunnel;",
+    "let same = true;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().mcp_pid, f.disk().tunnel_pid), (101, 202));"
+ },
+ {
+  "ten": "bo so tunnelPid da thay",
+  "ca": "g12",
+  "thay": [
+   [
+    "setup.check(st).is_ok() && st.tunnel_pid == seen;",
+    "setup.check(st).is_ok();"
+   ]
+  ],
+  "phep_so": "assert_eq!((KILLED.with(|k| k.get()), f.disk().tunnel_pid), (1, 201));"
+ },
+ {
+  "ten": "khong tat con thua",
+  "ca": "g12",
+  "thay": [
+   [
+    "Ok(st) if st.tunnel_pid != pid => return child.kill(),",
+    "Ok(st) if st.tunnel_pid != pid => return,"
+   ]
+  ],
+  "phep_so": "assert_eq!((KILLED.with(|k| k.get()), f.disk().tunnel_pid), (1, 201));"
+ },
+ {
+  "ten": "mo du dang co tunnel",
+  "ca": "g12",
+  "thay": [
+   [
+    "    if io.running(seen, &TUNNEL_IMAGES) {\n        return io",
+    "    if false {\n        return io"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.count(\"open\"), f.disk().tunnel_pid), (0, 200));"
+ },
+ {
+  "ten": "url truoc pid",
+  "ca": "g13",
+  "thay": [
+   [
+    "    let (mut recorded, mut ticks",
+    "    let _ = resolve_port_url(io, exe, &setup.tunnel_id, setup.port);\n    let (mut recorded, mut ticks"
+   ]
+  ],
+  "phep_so": "let f = stopped(\"g13\").on(\"show\", |f| assert_eq!(f.disk().tunnel_pid, 777));"
+ },
+ {
+  "ten": "start: url de url",
+  "ca": "g13",
+  "thay": [
+   [
+    "            latest = store_url(io, path, &setup, &url)?;",
+    "            latest = update_host_state(io, path, false, |st| { setup.check(st)?; st.url = url.clone(); Ok(true) })?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(start(&f, &opts(), &f.path, None).unwrap().url, want);"
+ },
+ {
+  "ten": "luong: url de url",
+  "ca": "g13",
+  "thay": [
+   [
+    "if let Err(e) = store_url(io, path, setup, &url) {",
+    "if let Err(e) = update_host_state(io, path, false, |st| { setup.check(st)?; st.url = url.clone(); Ok(true) }) {"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.count(\"show\"), f.disk().url.as_str()), (1, want));"
+ },
+ {
+  "ten": "start: ghi ban cu",
+  "ca": "g13",
+  "thay": [
+   [
+    "            latest = store_url(io, path, &setup, &url)?;",
+    "            latest.url = url.clone();\n            update_host_state(io, path, false, |st| { let u = st.url.clone(); setup.check(st)?; *st = latest.clone(); if !u.is_empty() { st.url = u; } Ok(true) })?;"
+   ]
+  ],
+  "phep_so": "assert_eq!(start(&f, &opts(), &f.path, None).unwrap().url, want);"
+ },
+ {
+  "ten": "luong: ghi ban cu",
+  "ca": "g13",
+  "thay": [
+   [
+    "if let Err(e) = store_url(io, path, setup, &url) {",
+    "if let Err(e) = update_host_state(io, path, false, |d| { let u = d.url.clone(); setup.check(d)?; *d = st.clone(); d.url = if u.is_empty() { url.clone() } else { u }; Ok(true) }) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().alias, if want == \"https://other\" { \"A\" } else { \"B\" });"
+ },
+ {
+  "ten": "bo thu lai",
+  "ca": "g14",
+  "thay": [
+   [
+    "                Err(e) => io.warn(&format!(\"Tunnel PID not stored yet: {}\", e)),",
+    "                Err(_) => recorded = true,"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.warned(\"Tunnel PID not stored yet\"), 1);"
+ },
+ {
+  "ten": "start: day vo dieu kien",
+  "ca": "g15",
+  "thay": [
+   [
+    "        if stored_token {",
+    "        if true {"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "refresh: day vo dieu kien",
+  "ca": "g15",
+  "thay": [
+   [
+    "        if refreshed {",
+    "        if true {"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "luong: day vo dieu kien",
+  "ca": "g15",
+  "thay": [
+   [
+    "        Ok((_, false)) => {}\n",
+    "        Ok((_, false)) => io.push(path),\n"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "Refreshed luon true",
+  "ca": "g15",
+  "thay": [
+   [
+    "            (st, refreshed) = store_token(io, path, &st, &fresh)?;",
+    "            (st, _) = store_token(io, path, &st, &fresh)?;\n            refreshed = true;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "start: chi dong bo khi co token moi",
+  "ca": "g15",
+  "thay": [
+   [
+    "        sync_client(io, &latest);\n        if stored_token {",
+    "        if stored_token {\n            sync_client(io, &latest);"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls().contains(&\"sync https://u1.devtunnels.ms T3\".to_string()), step != \"rotate\");"
+ },
+ {
+  "ten": "refresh: chi dong bo khi co token moi",
+  "ca": "g15",
+  "thay": [
+   [
+    "        synced = sync_client(io, &st);\n        if refreshed {",
+    "        if refreshed {\n            synced = sync_client(io, &st);"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls().contains(&\"sync https://u1.devtunnels.ms T3\".to_string()), step != \"rotate\");"
+ },
+ {
+  "ten": "luong: day khi ghi loi",
+  "ca": "g15",
+  "thay": [
+   [
+    "        Err(e) => io.warn(&format!(\"Token not rotated: {}\", e)),",
+    "        Err(_) => io.push(path),"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.count(\"push\") + f.synced(), f.warned(\"Token not rotated\")), (0, (step == \"rotate\") as usize));"
+ },
+ {
+  "ten": "luong: xin token du con han",
+  "ca": "g15",
+  "thay": [
+   [
+    "    if jwt_remaining_secs(&st.connect_token) > REFRESH_BELOW_SEC {\n        return;\n    }\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"lock\"), 0);"
+ },
+ {
+  "ten": "sync o direct",
+  "ca": "g17",
+  "thay": [
+   [
+    "st.is_direct() || st.url.is_empty() || st.connect_token.is_empty()",
+    "st.url.is_empty() || st.connect_token.is_empty()"
+   ]
+  ],
+  "phep_so": "assert_eq!((sync_client(&f, &st), f.synced()), (0, 0));"
+ },
+ {
+  "ten": "sync url rong",
+  "ca": "g17",
+  "thay": [
+   [
+    "st.is_direct() || st.url.is_empty() || st.connect_token.is_empty()",
+    "st.is_direct() || st.connect_token.is_empty()"
+   ]
+  ],
+  "phep_so": "assert_eq!((sync_client(&f, &st), f.synced()), (0, 0));"
+ },
+ {
+  "ten": "sync token rong",
+  "ca": "g17",
+  "thay": [
+   [
+    "st.is_direct() || st.url.is_empty() || st.connect_token.is_empty()",
+    "st.is_direct() || st.url.is_empty()"
+   ]
+  ],
+  "phep_so": "assert_eq!((sync_client(&f, &st), f.synced()), (0, 0));"
+ },
+ {
+  "ten": "refresh dong bo ban doc dau lenh",
+  "ca": "g17",
+  "thay": [
+   [
+    "            st = latest;\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert!(f.calls().contains(&format!(\"sync https://u1.devtunnels.ms {}\", f.disk().connect_token)));"
+ },
+ {
+  "ten": "sync ban doc truoc khi co url",
+  "ca": "g17",
+  "thay": [
+   [
+    "        sync_client(io, &latest);\n        if stored",
+    "        sync_client(io, &state);\n        if stored"
+   ]
+  ],
+  "phep_so": "assert!(f.calls().contains(&format!(\"sync https://late {}\", f.minted)));"
+ },
+ {
+  "ten": "bo tu choi tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "runs && (changed || needs_tunnel)",
+    "(runs && (old.is_direct() != new.is_direct() || old.port != new.port || needs_tunnel))"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "bo tu choi cong",
+  "ca": "g6",
+  "thay": [
+   [
+    "runs && (changed || needs_tunnel)",
+    "(runs && (old.is_direct() != new.is_direct() || old.tunnel_id != new.tunnel_id || needs_tunnel))"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "bo tu choi che do",
+  "ca": "g6",
+  "thay": [
+   [
+    "runs && (changed || needs_tunnel)",
+    "(runs && (old.tunnel_id != new.tunnel_id || old.port != new.port || needs_tunnel))"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "bo tu choi khi sap co tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "runs && (changed || needs_tunnel)",
+    "(runs && changed)"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes(), f.calls().len()), (before, 0));"
+ },
+ {
+  "ten": "cong 0 khong tinh la doi",
+  "ca": "g6",
+  "thay": [
+   [
+    "runs && (changed || needs_tunnel)",
+    "(runs && ((changed && old.port > 0) || needs_tunnel))"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "khong xoa token",
+  "ca": "g8",
+  "thay": [
+   [
+    "        st.connect_token.clear();\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa token khi tunnelId cu trong",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if old.tunnel_id != st.tunnel_id {",
+    "    if !old.tunnel_id.is_empty() && old.tunnel_id != st.tunnel_id {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "xoa token khi doi cong",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if old.tunnel_id != st.tunnel_id {",
+    "    if old.tunnel_id != st.tunnel_id || old.port != st.port {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "xoa token khi doi che do",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if old.tunnel_id != st.tunnel_id {",
+    "    if old.tunnel_id != st.tunnel_id || old.is_direct() != direct {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi doi tunnel",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if (old.is_direct() != direct || old.port != st.port) && !(direct && old.is_direct()) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi doi cong",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if (old.is_direct() != direct || old.tunnel_id != st.tunnel_id) && !(direct && old.is_direct()) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi doi che do",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if (old.port != st.port || old.tunnel_id != st.tunnel_id) && !(direct && old.is_direct()) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi cong cu la 0",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if Setup::of(&old) != Setup::of(st) && old.port > 0 && !(direct && old.is_direct()) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi tunnelId cu trong",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if Setup::of(&old) != Setup::of(st) && !old.tunnel_id.is_empty() && !(direct && old.is_direct()) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "xoa url o direct",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if Setup::of(&old) != Setup::of(st) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "khong xoa url khi sang direct",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {",
+    "    if Setup::of(&old) != Setup::of(st) && !direct {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "tunnelId moi khong qua buoc chuan bi",
+  "ca": "g8",
+  "thay": [
+   [
+    "            opts.tunnel_id = create_tunnel(io, &e)?;\n            let made = update_host_state(io, path, true, |st| {\n                setup.check(st)?;\n                prepare_write(io, &opts, mode, &secret, st)?;\n",
+    "            let tid = create_tunnel(io, &e)?;\n            let made = update_host_state(io, path, true, |st| {\n                setup.check(st)?;\n                prepare_write(io, &opts, mode, &secret, st)?;\n                st.tunnel_id = tid.clone();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "luat token: bo phep so",
+  "ca": "g15",
+  "thay": [
+   [
+    "    let write = st.connect_token == seen.connect_token;",
+    "    let write = true;\n    let _ = seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "luat token: so han",
+  "ca": "g15",
+  "thay": [
+   [
+    "    let write = st.connect_token == seen.connect_token;",
+    "    let write = jwt_remaining_secs(fresh) > jwt_remaining_secs(&st.connect_token);\n    let _ = seen;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "luat token: khong bao gio ghi",
+  "ca": "g15",
+  "thay": [
+   [
+    "    let write = st.connect_token == seen.connect_token;",
+    "    let write = st.connect_token.is_empty() && seen.connect_token.is_empty();"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().connect_token, minted);"
+ },
+ {
+  "ten": "start: bo so token",
+  "ca": "g15",
+  "thay": [
+   [
+    "fresh.is_some_and(|t| put_token(st, &plan, &t))",
+    "fresh.is_some_and(|t| { st.connect_token = t; true })"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "refresh: bo so token",
+  "ca": "g15",
+  "thay": [
+   [
+    "store_token(io, path, &st, &fresh)?",
+    "store_token(io, path, &read_state(io, path)?.unwrap_or_default(), &fresh)?"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "luong: bo so token",
+  "ca": "g15",
+  "thay": [
+   [
+    "store_token(io, path, &st, &t)",
+    "store_token(io, path, &read_state(io, path)?.unwrap_or_default(), &t)"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "start: so token truoc buoc chuan bi, voi token doc luc dau",
+  "ca": "g8",
+  "thay": [
+   [
+    "        setup.check(st)?;\n        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));",
+    "        setup.check(st)?;\n        let raw_seen = RAW.with(|r| r.borrow().clone());\n        let on_disk = st.connect_token.clone();\n        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token = on_disk == raw_seen && fresh.is_some_and(|t| { st.connect_token = t; true });"
+   ],
+   [
+    "    let mut plan = before.clone();",
+    "    RAW.with(|r| *r.borrow_mut() = before.connect_token.clone()); let mut plan = before.clone();"
+   ],
+   [
+    "struct RealIo;",
+    "thread_local!(static RAW: std::cell::RefCell<String> = std::cell::RefCell::new(String::new())); struct RealIo;"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "start: so token truoc buoc chuan bi, voi token sau chuan bi",
+  "ca": "g8",
+  "thay": [
+   [
+    "        setup.check(st)?;\n        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));",
+    "        setup.check(st)?;\n        let on_disk = st.connect_token.clone();\n        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token = on_disk == plan.connect_token && fresh.is_some_and(|t| { st.connect_token = t; true });"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "start: giu token tren dia cua tunnel cu",
+  "ca": "g8",
+  "thay": [
+   [
+    "        setup.check(st)?;\n        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));",
+    "        setup.check(st)?;\n        let on_disk = st.connect_token.clone();\n        prepare_write(io, &opts, mode, &secret, st)?;\n        let kept = on_disk != plan.connect_token && !on_disk.is_empty() && fresh.is_some();\n        stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));\n        if kept { st.connect_token = on_disk; }"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "refresh: bo --force-refresh",
+  "ca": "g15",
+  "thay": [
+   [
+    "        if force || jwt",
+    "        if jwt"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().connect_token, minted);"
+ },
+ {
+  "ten": "refresh: moc cu sau start, luc ghi token",
+  "ca": "g7",
+  "thay": [
+   [
+    "            (st, refreshed) = store_token(io, path, &st, &fresh)?;",
+    "            let mut old = st.clone();\n            (old.tunnel_id, old.port) = (seen.tunnel_id, seen.port);\n            (st, refreshed) = store_token(io, path, &old, &fresh)?;"
+   ],
+   [
+    "    let healthy = mcp",
+    "    let seen = Setup::of(&st); let healthy = mcp"
+   ]
+  ],
+  "phep_so": "assert_eq!(done.map_or_else(|e| e.contains(\"Another command\"), |_| false), taken, \"{tunnel} {port} {force}\");"
+ },
+ {
+  "ten": "refresh: moc cu sau start, truoc dong bo",
+  "ca": "g7",
+  "thay": [
+   [
+    "            Setup::of(&st).check(&latest)?;",
+    "            seen.check(&latest)?;"
+   ],
+   [
+    "    let healthy = mcp",
+    "    let seen = Setup::of(&st); let healthy = mcp"
+   ]
+  ],
+  "phep_so": "assert_eq!(done.map_or_else(|e| e.contains(\"Another command\"), |_| false), taken, \"{tunnel} {port} {force}\");"
+ },
+ {
+  "ten": "refresh: doc lai dia lam moc",
+  "ca": "g7",
+  "thay": [
+   [
+    "        st = start(io, &restart, path, Some(&Setup::of(&st)))?;",
+    "        start(io, &restart, path, Some(&Setup::of(&st)))?;\n        st = read_state(io, path)?.unwrap_or_default();"
+   ]
+  ],
+  "phep_so": "assert_eq!(done.map_or_else(|e| e.contains(\"Another command\"), |_| false), taken, \"{tunnel} {port} {force}\");"
+ },
+ {
+  "ten": "nhan co che do khac dia",
+  "ca": "g7",
+  "thay": [
+   [
+    "        return Err(ONLY_START.to_string());\n    }\n    Ok(stored)",
+    "        return parse_transport_mode(flag).map_err(|e| e.0);\n    }\n    Ok(stored)"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &o, &f.path, true).unwrap_err().contains(\"Only `dkmt-hostd start`\"));"
+ },
+ {
+  "ten": "refresh: bo qua co che do khac dia",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let mode = kept_mode(&opts.transport_mode, &st)?;",
+    "    let mode = kept_mode(\"\", &st)?;"
+   ]
+  ],
+  "phep_so": "assert!(refresh_token(&f, &o, &f.path, true).unwrap_err().contains(\"Only `dkmt-hostd start`\"));"
+ },
+ {
+  "ten": "supervise: bo qua co che do khac dia",
+  "ca": "g7",
+  "thay": [
+   [
+    "Some(st) => kept_mode(&opts.transport_mode, st)?,",
+    "Some(st) => kept_mode(\"\", st)?,"
+   ]
+  ],
+  "phep_so": "assert!(claim_host(&f, &o, &f.path).is_err());"
+ },
+ {
+  "ten": "refresh: hoi /health truoc khi xet co",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let mode = kept_mode(&opts.transport_mode, &st)?;",
+    "    let _ = io.health(port, &st.local_secret);\n    let mode = kept_mode(&opts.transport_mode, &st)?;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes(), f.log.lock().unwrap().as_slice()), (before, [\"lock\".to_string()].as_slice()));"
+ },
+ {
+  "ten": "refresh chua co tep: khong giao moc cho start",
+  "ca": "g7",
+  "thay": [
+   [
+    "Some(&no_file)",
+    "None.or_else(|| { let _ = &no_file; None })"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"Another command\"), \"{call}\");"
+ },
+ {
+  "ten": "khong san sang van chay tiep",
+  "ca": "g8",
+  "thay": [
+   [
+    "            return Err(format!(\n                \"dkmt-hostd MCP bridge",
+    "            break;\n            #[allow(unreachable_code)]\n            return Err(format!(\n                \"dkmt-hostd MCP bridge"
+   ]
+  ],
+  "phep_so": "assert!(start(&f, &opts(), &f.path, None).map(|_| ()).unwrap_err().contains(\"did not become ready\"));"
+ },
+ {
+  "ten": "refresh: dung cong cua dong lenh",
+  "ca": "g9",
+  "thay": [
+   [
+    "    let port = if st.port > 0 { st.port } else { opts.port };\n    let mode",
+    "    let port = opts.port;\n    let mode"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().is_direct(), f.disk().port, f.count(\"spawn\")), (direct, 19000, 1));"
+ },
+ {
+  "ten": "cho cong 50s",
+  "ca": "g10",
+  "thay": [
+   [
+    "    fn port_wait(&self) -> Duration {\n        Duration::from_secs(5)",
+    "    fn port_wait(&self) -> Duration {\n        Duration::from_secs(50)"
+   ]
+  ],
+  "phep_so": "assert_eq!((RealIo.port_wait(), RealIo.ready_wait()), (Duration::from_secs(5), Duration::from_secs(65)));"
+ },
+ {
+  "ten": "cho san sang 6s",
+  "ca": "g10",
+  "thay": [
+   [
+    "Duration::from_secs(65)",
+    "Duration::from_secs(6)"
+   ]
+  ],
+  "phep_so": "assert_eq!((RealIo.port_wait(), RealIo.ready_wait()), (Duration::from_secs(5), Duration::from_secs(65)));"
+ },
+ {
+  "ten": "start tra ban cu",
+  "ca": "g13",
+  "thay": [
+   [
+    "    Ok(latest)\n}",
+    "    Ok(state)\n}"
+   ]
+  ],
+  "phep_so": "assert_eq!(start(&f, &opts(), &f.path, None).unwrap().url, want);"
+ },
+ {
+  "ten": "luong token im khi ghi loi",
+  "ca": "g15",
+  "thay": [
+   [
+    "        Err(e) => io.warn(&format!(\"Token not rotated: {}\", e)),",
+    "        Err(_) => {}"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.count(\"push\") + f.synced(), f.warned(\"Token not rotated\")), (0, (step == \"rotate\") as usize));"
+ },
+ {
+  "ten": "khong dien localSecret",
+  "ca": "g4",
+  "thay": [
+   [
+    "        st.local_secret = fresh_secret.to_string();",
+    "        let _ = fresh_secret;"
+   ]
+  ],
+  "phep_so": "claim_host(&f, &HostOptions { transport_mode: \"direct\".into(), ..opts() }, &f.path).unwrap();"
+ },
+ {
+  "ten": "supervise xoa ca token",
+  "ca": "g8",
+  "thay": [
+   [
+    "        st.mcp_pid = std::process::id();\n",
+    "        st.mcp_pid = std::process::id();\n        st.connect_token.clear();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "supervise xoa ca url",
+  "ca": "g8",
+  "thay": [
+   [
+    "        st.mcp_pid = std::process::id();\n",
+    "        st.mcp_pid = std::process::id();\n        st.url.clear();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "luong tunnel xoa ca token",
+  "ca": "g8",
+  "thay": [
+   [
+    "                    st.tunnel_pid = pid;\n",
+    "                    st.tunnel_pid = pid;\n                    st.connect_token.clear();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "ghi token xoa ca url",
+  "ca": "g8",
+  "thay": [
+   [
+    "        st.connect_token = fresh.to_string();\n",
+    "        st.connect_token = fresh.to_string();\n        st.url.clear();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "ghi url xoa ca token",
+  "ca": "g8",
+  "thay": [
+   [
+    "            st.url = url.to_string();\n",
+    "            st.url = url.to_string();\n            st.connect_token.clear();\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "lam rong tep that truoc khi ghi",
+  "ca": "g3",
+  "thay": [
+   [
+    "        io.lock_acl(&tmp)?;\n",
+    "        let _ = fs::write(&target, \"\");\n        io.lock_acl(&tmp)?;\n"
+   ]
+  ],
+  "phep_so": ".on(\"acl\", |f| assert!(f.bytes().map_or(true, |b| !b.is_empty())));"
+ },
+ {
+  "ten": "ghi xong khong nho la da co tep",
+  "ca": "g4",
+  "thay": [
+   [
+    "        st.on_disk = true;\n",
+    ""
+   ]
+  ],
+  "phep_so": "start(&f, &opts(), &path, None).unwrap();"
+ },
+ {
+  "ten": "start-ghi-tunnel: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "                setup.check(st)?;\n                prepare_write",
+    "                Ok::<(), String>(())?;\n                prepare_write"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-tunnel: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "                setup.check(st)?;\n                prepare_write",
+    "                { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;\n                prepare_write"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"Another command\"), \"{call}\");"
+ },
+ {
+  "ten": "start-ghi-tunnel: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "                setup.check(st)?;\n                prepare_write",
+    "                { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;\n                prepare_write"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-tunnel: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "                setup.check(st)?;\n                prepare_write",
+    "                { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;\n                prepare_write"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-ghi-tunnel: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "                setup.check(st)?;\n                prepare_write",
+    "                { let __r = setup.clone(); let __s = (st).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;\n                prepare_write"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-dung-cau: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        let old_port",
+    "        Ok::<(), String>(())?;\n        let old_port"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-dung-cau: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        let old_port",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;\n        let old_port"
+   ]
+  ],
+  "phep_so": "assert!(start(&f, &direct(), &f.path, None).map(|_| ()).unwrap_err().contains(\"Another command\"), \"{text}\");"
+ },
+ {
+  "ten": "start-truoc-khi-dung-cau: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        let old_port",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;\n        let old_port"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-dung-cau: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        let old_port",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;\n        let old_port"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-dung-cau: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        let old_port",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;\n        let old_port"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-tat-tunnel: bo so",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        io.kill",
+    "        Ok::<(), String>(())?;\n        io.kill"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-tat-tunnel: bo co tep",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        io.kill",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { on_disk: __r.on_disk, ..__s }) }?;\n        io.kill"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes().unwrap(), f.calls()), (text.as_bytes().to_vec(), vec![]), \"{text}\");"
+ },
+ {
+  "ten": "start-truoc-khi-tat-tunnel: bo che do",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        io.kill",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { transport_mode: if __r.direct { \"direct\".into() } else { String::new() }, ..__s }) }?;\n        io.kill"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-tat-tunnel: bo tunnelId",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        io.kill",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { tunnel_id: __r.tunnel_id.clone(), ..__s }) }?;\n        io.kill"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start-truoc-khi-tat-tunnel: bo cong",
+  "ca": "g7",
+  "thay": [
+   [
+    "        setup.check(&now)?;\n        io.kill",
+    "        { let __r = setup.clone(); let __s = (now).clone(); __r.check(&HostState { port: __r.port, ..__s }) }?;\n        io.kill"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "chi xet tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "io.running(old.tunnel_pid, &TUNNEL_IMAGES) || bridge_runs(io, old.mcp_pid)",
+    "io.running(old.tunnel_pid, &TUNNEL_IMAGES)"
+   ]
+  ],
+  "phep_so": "let e = start(&f, &o, &f.path, None).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "chi xet cau noi (r3)",
+  "ca": "g6",
+  "thay": [
+   [
+    "io.running(old.tunnel_pid, &TUNNEL_IMAGES) || bridge_runs(io, old.mcp_pid)",
+    "bridge_runs(io, old.mcp_pid)"
+   ]
+  ],
+  "phep_so": "let e = start(&f, &o, &f.path, None).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "khong xet lai khi ghi chinh",
+  "ca": "g6",
+  "thay": [
+   [
+    "        prepare_write(io, &opts, mode, &secret, st)?;\n        stored_token",
+    "        prepare_state(io, &opts, mode, &secret, st)?;\n        stored_token"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "khong xet lai khi ghi tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "                prepare_write(io, &opts, mode, &secret, st)?;",
+    "                prepare_state(io, &opts, mode, &secret, st)?;"
+   ]
+  ],
+  "phep_so": "assert!(e.as_ref().is_some_and(|e| e.contains(&says)), \"race {n}: {e:?}\");"
+ },
+ {
+  "ten": "khong xet truoc khi tao tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "            refuse_running(io, &before, &plan)?;\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes(), f.calls().len()), (before, 0));"
+ },
+ {
+  "ten": "coi PID cua chinh minh la con chay",
+  "ca": "g6",
+  "thay": [
+   [
+    "pid != std::process::id() && io.running",
+    "io.running"
+   ]
+  ],
+  "phep_so": "start(&f, &change[0], &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: tat tunnel truoc cau noi",
+  "ca": "g6",
+  "thay": [
+   [
+    "    if !reusable {\n        let now = read_state(io, path)?.unwrap_or_default();\n        setup.check(&now)?;\n        let old_port = if now.port > 0 { now.port } else { port };\n        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n        bridge = now.mcp_pid;\n    }\n    if direct || first != Setup::of(&plan) {\n        // The old tunnel process would publish the old port, or be adopted for the new tunnel.\n        let now = read_state(io, path)?.unwrap_or_default();\n        setup.check(&now)?;\n        io.kill(now.tunnel_pid, &TUNNEL_IMAGES);\n        tunnel = now.tunnel_pid;\n    }\n",
+    "    if direct || first != Setup::of(&plan) {\n        // The old tunnel process would publish the old port, or be adopted for the new tunnel.\n        let now = read_state(io, path)?.unwrap_or_default();\n        setup.check(&now)?;\n        io.kill(now.tunnel_pid, &TUNNEL_IMAGES);\n        tunnel = now.tunnel_pid;\n    }\n    if !reusable {\n        let now = read_state(io, path)?.unwrap_or_default();\n        setup.check(&now)?;\n        let old_port = if now.port > 0 { now.port } else { port };\n        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n        bridge = now.mcp_pid;\n    }\n"
+   ]
+  ],
+  "phep_so": "assert!(at(\"kill 200\").is_none() || at(ended) < at(\"kill 200\"));"
+ },
+ {
+  "ten": "start: tat tunnel truoc khi hoi cau noi",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        io.kill(now.tunnel_pid, &TUNNEL_IMAGES);\n        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n"
+   ]
+  ],
+  "phep_so": "assert!(at(\"kill 200\").is_none() || at(ended) < at(\"kill 200\"));"
+ },
+ {
+  "ten": "start: ghi truoc khi dung",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        update_host_state(io, path, true, |st| prepare_state(io, &opts, mode, &secret, st).map(|_| true))?;\n        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n"
+   ]
+  ],
+  "phep_so": "done.unwrap();"
+ },
+ {
+  "ten": "start: xoa mcpPid truoc khi dung",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        update_host_state(io, path, true, |st| { st.mcp_pid = 0; Ok(true) })?;\n        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes(), f.alive.lock().unwrap().clone()), (before, alive.clone()), \"{n}\");"
+ },
+ {
+  "ten": "start: bo qua loi tu choi",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        let _ = io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force);\n"
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"--force\"));"
+ },
+ {
+  "ten": "start: dung host truoc loi goi mang",
+  "ca": "g7",
+  "thay": [
+   [
+    "    let (mut exe, mut fresh, mut opts) = (None, None, opts.clone());\n",
+    "    io.stop_bridge(before.mcp_pid, before.port, &before.local_secret, opts.force)?;\n    let (mut exe, mut fresh, mut opts) = (None, None, opts.clone());\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), allowed, \"row {row}\");"
+ },
+ {
+  "ten": "start: khong dung cau noi",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    ""
+   ]
+  ],
+  "phep_so": "done.unwrap();"
+ },
+ {
+  "ten": "start: luon ngat",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, true)?;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(at(ended).is_some(), alive.contains(&100), \"{n} {calls:?}\");"
+ },
+ {
+  "ten": "start: bo --force",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, false)?;\n"
+   ]
+  ],
+  "phep_so": "done.unwrap();"
+ },
+ {
+  "ten": "start: dung bang cong moi",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        io.stop_bridge(now.mcp_pid, port, &now.local_secret, opts.force)?;\n"
+   ]
+  ],
+  "phep_so": "done.unwrap();"
+ },
+ {
+  "ten": "start: cong 0 tren dia",
+  "ca": "g6",
+  "thay": [
+   [
+    "let old_port = if now.port > 0 { now.port } else { port };",
+    "let old_port = now.port;"
+   ]
+  ],
+  "phep_so": "start(&f, &opts(), &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: secret doc luc dau",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n",
+    "        io.stop_bridge(now.mcp_pid, old_port, &plan.local_secret, opts.force)?;\n"
+   ]
+  ],
+  "phep_so": "start(&f, &change[1], &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: PID cau noi doc luc dau",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;\n        bridge = now.mcp_pid;",
+    "        io.stop_bridge(before.mcp_pid, old_port, &now.local_secret, opts.force)?;\n        bridge = before.mcp_pid;"
+   ]
+  ],
+  "phep_so": "start(&f, &change[1], &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: PID tunnel doc luc dau",
+  "ca": "g6",
+  "thay": [
+   [
+    "        io.kill(now.tunnel_pid, &TUNNEL_IMAGES);\n        tunnel = now.tunnel_pid;\n",
+    "        io.kill(before.tunnel_pid, &TUNNEL_IMAGES);\n        tunnel = before.tunnel_pid;\n"
+   ]
+  ],
+  "phep_so": "start(&f, &change[1], &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: khong tat tunnel khi doi danh tinh",
+  "ca": "g6",
+  "thay": [
+   [
+    "    if direct || first != Setup::of(&plan) {",
+    "    if direct {"
+   ]
+  ],
+  "phep_so": "assert_eq!((st.mcp_pid, st.tunnel_pid), (0, if n < 3 { 0 } else { 200 }), \"{n}\");"
+ },
+ {
+  "ten": "start: khong tat tunnel o direct",
+  "ca": "g6",
+  "thay": [
+   [
+    "    if direct || first != Setup::of(&plan) {",
+    "    if first != Setup::of(&plan) {"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.calls(), f.disk().mcp_pid, f.disk().tunnel_pid), (vec![\"kill 200\".to_string()], 100, 0));"
+ },
+ {
+  "ten": "start: luon tat tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "    if direct || first != Setup::of(&plan) {",
+    "    if true {"
+   ]
+  ],
+  "phep_so": "assert_eq!((st.mcp_pid, st.tunnel_pid), (0, if n < 3 { 0 } else { 200 }), \"{n}\");"
+ },
+ {
+  "ten": "start: vua tao tunnel khong tinh la doi",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if direct || first != Setup::of(&plan) {",
+    "    if direct || setup != Setup::of(&plan) {"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "start: khong cho tien trinh het",
+  "ca": "g6",
+  "thay": [
+   [
+    "    let mut looks = 0;\n    while bridge_runs(io, bridge) || io.running(tunnel, &TUNNEL_IMAGES) {\n        if looks == 50 {\n            return Err(format!(\"The old host did not end (bridge PID {}, tunnel PID {})\", bridge, tunnel));\n        }\n        looks += 1;\n        io.pause(Duration::from_millis(100));\n    }\n",
+    ""
+   ]
+  ],
+  "phep_so": "let e = start(&f, &HostOptions { force: true, ..o.clone() }, &f.path, None).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "start: het cho van ghi",
+  "ca": "g6",
+  "thay": [
+   [
+    "        if looks == 50 {",
+    "        if looks == 50 { break; }\n        if false {"
+   ]
+  ],
+  "phep_so": "let e = start(&f, &HostOptions { force: true, ..o.clone() }, &f.path, None).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "start: cho qua ngan",
+  "ca": "g6",
+  "thay": [
+   [
+    "        if looks == 50 {",
+    "        if looks == 5 {"
+   ]
+  ],
+  "phep_so": "start(&f, &change[1], &f.path, None).unwrap();"
+ },
+ {
+  "ten": "start: chi cho cau noi",
+  "ca": "g6",
+  "thay": [
+   [
+    "while bridge_runs(io, bridge) || io.running(tunnel, &TUNNEL_IMAGES) {",
+    "while bridge_runs(io, bridge) {"
+   ]
+  ],
+  "phep_so": "assert!(e.contains(\"did not end\") && e.contains(&stuck.to_string()), \"{e}\");"
+ },
+ {
+  "ten": "start: chi cho tunnel",
+  "ca": "g6",
+  "thay": [
+   [
+    "while bridge_runs(io, bridge) || io.running(tunnel, &TUNNEL_IMAGES) {",
+    "while io.running(tunnel, &TUNNEL_IMAGES) {"
+   ]
+  ],
+  "phep_so": "let e = start(&f, &HostOptions { force: true, ..o.clone() }, &f.path, None).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "start: mcpPid 0 vo dieu kien",
+  "ca": "g11",
+  "thay": [
+   [
+    "        if st.mcp_pid == bridge {\n            st.mcp_pid = 0;\n        }\n",
+    "        st.mcp_pid = 0;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().mcp_pid, 101);"
+ },
+ {
+  "ten": "start: khong xoa mcpPid",
+  "ca": "g11",
+  "thay": [
+   [
+    "        if st.mcp_pid == bridge {\n            st.mcp_pid = 0;\n        }\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().mcp_pid, 0);"
+ },
+ {
+  "ten": "start: tunnelPid 0 vo dieu kien",
+  "ca": "g11",
+  "thay": [
+   [
+    "        if st.tunnel_pid == tunnel {\n            st.tunnel_pid = 0;\n        }\n",
+    "        st.tunnel_pid = 0;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.disk().tunnel_pid, 202);"
+ },
+ {
+  "ten": "start: khong xoa tunnelPid",
+  "ca": "g6",
+  "thay": [
+   [
+    "        if st.tunnel_pid == tunnel {\n            st.tunnel_pid = 0;\n        }\n",
+    ""
+   ]
+  ],
+  "phep_so": "assert_eq!((st.mcp_pid, st.tunnel_pid), (0, if n < 3 { 0 } else { 200 }), \"{n}\");"
+ },
+ {
+  "ten": "stop: bo qua loi tu choi",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    let _ = io.stop_bridge(bridge, port, &st.local_secret, force);\n"
+   ]
+  ],
+  "phep_so": "assert!(stop(&f, &f.path, 18765, false).unwrap_err().contains(\"--force\"));"
+ },
+ {
+  "ten": "stop: luon ngat",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    io.stop_bridge(bridge, port, &st.local_secret, true)?;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), [\"stop 100\", \"kill 201\"]);"
+ },
+ {
+  "ten": "stop: bo --force",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    io.stop_bridge(bridge, port, &st.local_secret, false)?;\n"
+   ]
+  ],
+  "phep_so": "stop(&f, &f.path, 18765, true).unwrap();"
+ },
+ {
+  "ten": "stop: cong dong lenh thang dia",
+  "ca": "g11",
+  "thay": [
+   [
+    "(st.mcp_pid, if st.port > 0 { st.port } else { fallback_port })",
+    "(st.mcp_pid, fallback_port)"
+   ]
+  ],
+  "phep_so": "stop(&f, &f.path, given, false).unwrap();"
+ },
+ {
+  "ten": "stop: cong 0 tren dia",
+  "ca": "g11",
+  "thay": [
+   [
+    "(st.mcp_pid, if st.port > 0 { st.port } else { fallback_port })",
+    "(st.mcp_pid, st.port)"
+   ]
+  ],
+  "phep_so": "stop(&f, &f.path, given, false).unwrap();"
+ },
+ {
+  "ten": "stop: khong dua secret",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    io.stop_bridge(bridge, port, \"\", force)?;\n"
+   ]
+  ],
+  "phep_so": "stop(&f, &f.path, 18765, false).unwrap();"
+ },
+ {
+  "ten": "stop: tat tunnel truoc khi hoi",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    io.kill(st.tunnel_pid, &TUNNEL_IMAGES);\n    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), [\"stop 100\", \"kill 201\"]);"
+ },
+ {
+  "ten": "stop: xoa mcpPid truoc khi hoi",
+  "ca": "g11",
+  "thay": [
+   [
+    "    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n",
+    "    update_host_state(io, path, false, |st| { st.mcp_pid = 0; Ok(true) })?;\n    io.stop_bridge(bridge, port, &st.local_secret, force)?;\n"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.bytes(), f.runs(100), f.runs(200)), (before, true, true));"
+ },
+ {
+  "ten": "stop: dung tunnelPid cu",
+  "ca": "g11",
+  "thay": [
+   [
+    "    let tunnel = forgotten.tunnel_pid;",
+    "    let _ = forgotten;\n    let tunnel = st.tunnel_pid;"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.calls(), [\"stop 100\", \"kill 201\"]);"
+ },
+ {
+  "ten": "stop: mcpPid 0 vo dieu kien",
+  "ca": "g11",
+  "thay": [
+   [
+    "        let same = st.mcp_pid == bridge;",
+    "        let same = true;"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().mcp_pid, f.disk().tunnel_pid), (101, 202));"
+ },
+ {
+  "ten": "stop: khong xoa mcpPid",
+  "ca": "g11",
+  "thay": [
+   [
+    "            st.mcp_pid = 0;\n        }\n        Ok(same)",
+    "        }\n        Ok(same)"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().mcp_pid, f.disk().tunnel_pid), (0, 0));"
+ },
+ {
+  "ten": "stop: khong xoa tunnelPid",
+  "ca": "g11",
+  "thay": [
+   [
+    "            st.tunnel_pid = 0;\n        }\n        Ok(same)",
+    "        }\n        Ok(same)"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().mcp_pid, f.disk().tunnel_pid), (0, 0));"
+ },
+ {
+  "ten": "stop so danh tinh",
+  "ca": "g11",
+  "thay": [
+   [
+    "    let forgotten = update_host_state(io, path, false, |st| {",
+    "    let seen = Setup::of(&st);\n    let forgotten = update_host_state(io, path, false, |st| {\n        seen.check(st)?;"
+   ]
+  ],
+  "phep_so": "stop(&f, &f.path, 18765, false).unwrap();"
+ },
+ {
+  "ten": "stop xoa ca token",
+  "ca": "g8",
+  "thay": [
+   [
+    "            st.tunnel_pid = 0;\n        }\n        Ok(same)",
+    "            st.tunnel_pid = 0;\n            st.connect_token.clear();\n        }\n        Ok(same)"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "stop xoa ca url",
+  "ca": "g8",
+  "thay": [
+   [
+    "            st.tunnel_pid = 0;\n        }\n        Ok(same)",
+    "            st.tunnel_pid = 0;\n            st.url.clear();\n        }\n        Ok(same)"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(f.disk()).unwrap(), serde_json::to_value(&want).unwrap(), \"{call}\");"
+ },
+ {
+  "ten": "refresh: chuyen tiep --force",
+  "ca": "g9",
+  "thay": [
+   [
+    "            // Never `force`: this runs on a schedule.\n",
+    "            force: opts.force,\n"
+   ]
+  ],
+  "phep_so": "let e = refresh_token(&f, &HostOptions { force: true, ..opts() }, &f.path, true).unwrap_err();"
+ },
+ {
+  "ten": "refresh: tu them --force",
+  "ca": "g9",
+  "thay": [
+   [
+    "            // Never `force`: this runs on a schedule.\n",
+    "            force: true,\n"
+   ]
+  ],
+  "phep_so": "let e = refresh_token(&f, &HostOptions { force: true, ..opts() }, &f.path, true).unwrap_err();"
+ },
+ {
+  "ten": "khong kiem con giu khoa",
+  "ca": "g2",
+  "thay": [
+   [
+    "        let swap = || match locks_intact(path) {",
+    "        let swap = || match true || locks_intact(path) {"
+   ]
+  ],
+  "phep_so": "let e = set_port(&f).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "kiem khoa truoc khi chuan bi tep",
+  "ca": "g2",
+  "thay": [
+   [
+    "        io.lock_acl(&tmp)?;\n",
+    "        let mine = locks_intact(path);\n        io.lock_acl(&tmp)?;\n"
+   ],
+   [
+    "        let swap = || match locks_intact(path) {",
+    "        let swap = || match mine {"
+   ]
+  ],
+  "phep_so": "let e = set_port(&f).map(|_| ()).unwrap_err();"
+ },
+ {
+  "ten": "loi khoa chi con loai loi",
+  "ca": "g2",
+  "thay": [
+   [
+    "\"Cannot lock host state {}: {}\", path.display(), e)",
+    "\"Cannot lock host state {}: {}\", path.display(), e.kind())"
+   ]
+  ],
+  "phep_so": "assert!(e.contains(\"state.json.lock.gd\") && f.bytes() == before, \"{e}\");"
+ },
+ {
+  "ten": "luong nen doc co khoa",
+  "ca": "g12",
+  "thay": [
+   [
+    "    let read = load_host_state(path).and_then",
+    "    let read = read_state(io, path).and_then"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"lock\"), 0);"
+ },
+ {
+  "ten": "luong token doc co khoa",
+  "ca": "g15",
+  "thay": [
+   [
+    "    let read = load_host_state(path).and_then",
+    "    let read = read_state(io, path).and_then"
+   ]
+  ],
+  "phep_so": "assert_eq!(f.count(\"lock\"), 0);"
+ },
+ {
+  "ten": "F03: supervise chi ghi khi PID chua doi",
+  "ca": "g10",
+  "thay": [
+   [
+    "        st.mcp_pid = std::process::id();\n",
+    "        if st.mcp_pid == stored.as_ref().map_or(0, |s| s.mcp_pid) {\n            st.mcp_pid = std::process::id();\n        }\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(g.disk().mcp_pid, std::process::id());"
+ },
+ {
+  "ten": "F04: xoa url sau --public-url",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {\n        st.url.clear();\n    }\n    for h in &opts.allowed_hosts {\n        let h = normalize_allowed_host(h).map_err(|e| e.0)?;\n        if !st.allowed_hosts.contains(&h) {\n            st.allowed_hosts.push(h);\n        }\n    }\n    if direct {\n        if st.local_secret.len() < MIN_DIRECT_SECRET {\n            return Err(format!(\n                \"Direct mode requires a localSecret of at least {} characters\",\n                MIN_DIRECT_SECRET\n            ));\n        }\n        if !opts.public_url.trim().is_empty() {\n            let url = validate_endpoint_url(&opts.public_url, \"public url\").map_err(|e| e.0)?;\n            // The proxy forwards this name in the Host header, so accept exactly it.\n            if let Some(h) = parse_basic_url(&url).ok().and_then(|u| normalize_allowed_host(&u.host).ok()) {\n                if !st.allowed_hosts.contains(&h) {\n                    st.allowed_hosts.push(h);\n                }\n            }\n            st.url = url;\n        }\n    } else if !opts.public_url.trim().is_empty() {\n        return Err(\"--public-url is only valid with --transport-mode direct\".to_string());\n    }\n",
+    "    for h in &opts.allowed_hosts {\n        let h = normalize_allowed_host(h).map_err(|e| e.0)?;\n        if !st.allowed_hosts.contains(&h) {\n            st.allowed_hosts.push(h);\n        }\n    }\n    if direct {\n        if st.local_secret.len() < MIN_DIRECT_SECRET {\n            return Err(format!(\n                \"Direct mode requires a localSecret of at least {} characters\",\n                MIN_DIRECT_SECRET\n            ));\n        }\n        if !opts.public_url.trim().is_empty() {\n            let url = validate_endpoint_url(&opts.public_url, \"public url\").map_err(|e| e.0)?;\n            // The proxy forwards this name in the Host header, so accept exactly it.\n            if let Some(h) = parse_basic_url(&url).ok().and_then(|u| normalize_allowed_host(&u.host).ok()) {\n                if !st.allowed_hosts.contains(&h) {\n                    st.allowed_hosts.push(h);\n                }\n            }\n            st.url = url;\n        }\n    } else if !opts.public_url.trim().is_empty() {\n        return Err(\"--public-url is only valid with --transport-mode direct\".to_string());\n    }\n    if Setup::of(&old) != Setup::of(st) && !(direct && old.is_direct()) {\n        st.url.clear();\n    }\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "F04: --public-url khong thay url cu",
+  "ca": "g8",
+  "thay": [
+   [
+    "            st.url = url;\n",
+    "            if st.url.is_empty() { st.url = url; }\n"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "F04: --public-url khong them vao allowedHosts",
+  "ca": "g8",
+  "thay": [
+   [
+    "                if !st.allowed_hosts.contains(&h) {\n                    st.allowed_hosts.push(h);\n                }\n            }\n            st.url",
+    "                let _ = h;\n            }\n            st.url"
+   ]
+  ],
+  "phep_so": "assert_eq!(serde_json::to_value(&st).unwrap(), serde_json::to_value(&want).unwrap(), \"row {n} {renewed}\");"
+ },
+ {
+  "ten": "tu choi: thieu cach --force",
+  "ca": "g6",
+  "thay": [
+   [
+    "--force ends the commands of every session",
+    ""
+   ]
+  ],
+  "phep_so": "assert!(done.unwrap_err().contains(\"--force\"));"
+ },
+ {
+  "ten": "tu choi: thieu cach chay tach roi",
+  "ca": "g6",
+  "thay": [
+   [
+    "from there, run this as a detached process and close the shell",
+    ""
+   ]
+  ],
+  "phep_so": "assert!(e.contains(part), \"{}\", e);"
+ },
+ {
+  "ten": "tu choi: noi host con chay",
+  "ca": "g6",
+  "thay": [
+   [
+    "this command did not stop the host (PID {})",
+    "the host (PID {}) keeps running"
+   ]
+  ],
+  "phep_so": "assert!(e.contains(part), \"{}\", e);"
+ },
+ {
+  "ten": "F03: hoi dia chi ca o direct",
+  "ca": "g8",
+  "thay": [
+   [
+    "    if let Some(exe) = exe {\n        for _ in 0..8 {",
+    "    {\n        let exe = exe.unwrap_or_default();\n        for _ in 0..8 {"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.count(\"show\"), f.disk().url.as_str()), (0, \"\"));"
+ },
+ {
+  "ten": "F03: tunnel vua tao thi luon ghi token cua minh",
+  "ca": "g15",
+  "thay": [
+   [
+    "fresh.is_some_and(|t| put_token(st, &plan, &t))",
+    "fresh.is_some_and(|t| if first.tunnel_id.is_empty() { st.connect_token = t; true } else { put_token(st, &plan, &t) })"
+   ]
+  ],
+  "phep_so": "assert_eq!((f.disk().connect_token.as_str(), f.count(\"push\")), (\"T3\", 0));"
+ },
+ {
+  "ten": "thoat: han chi 10 giay",
+  "ca": "g21",
+  "thay": [
+   [
+    "Duration::from_secs(3 * (CLOSE_GRACE.as_secs() + LEAVE_LIMIT.as_secs()))",
+    "Duration::from_secs(10)"
+   ]
+  ],
+  "phep_so": "assert!(EXIT_WAIT >= 2 * (close + LEAVE_LIMIT), \"{close:?}\");"
+ },
+ {
+  "ten": "thoat: han quen thoi gian dong Desktop Commander",
+  "ca": "g21",
+  "thay": [
+   [
+    "3 * (CLOSE_GRACE.as_secs() + LEAVE_LIMIT.as_secs())",
+    "5 * LEAVE_LIMIT.as_secs()"
+   ]
+  ],
+  "phep_so": "assert!(EXIT_WAIT >= 2 * (close + LEAVE_LIMIT), \"{close:?}\");"
+ },
+ {
+  "ten": "thoat: khong cho",
+  "ca": "g21",
+  "thay": [
+   [
+    "    let deadline = Instant::now() + exit_wait;\n",
+    "    if exit_wait > Duration::ZERO { return Ok(()); }\n    let deadline = Instant::now() + exit_wait;\n"
+   ]
+  ],
+  "phep_so": "assert!(!is_ours(pid, &BRIDGE_IMAGES) && child.0.try_wait().unwrap().is_some());"
+ },
+ {
+  "ten": "thoat: ban that khong cho",
+  "ca": "g21",
+  "thay": [
+   [
+    "stop_bridge(pid, port, secret, force, EXIT_WAIT)",
+    "stop_bridge(pid, port, secret, force, Duration::ZERO)"
+   ]
+  ],
+  "phep_so": "RealIo.stop_bridge(pid, port, \"s\", false).unwrap();"
+ },
+ {
+  "ten": "thoat: bo qua han duoc truyen",
+  "ca": "g21",
+  "thay": [
+   [
+    "    let deadline = Instant::now() + exit_wait;\n",
+    "    let deadline = Instant::now() + EXIT_WAIT;\n"
+   ]
+  ],
+  "phep_so": "assert!(t0.elapsed() < Duration::from_secs(8));"
+ },
+ {
+  "ten": "thoat: het han coi nhu xong",
+  "ca": "g21",
+  "thay": [
+   [
+    "            return Err(format!(\n                \"The host (PID {}) agreed",
+    "            return Ok(());\n            #[allow(unreachable_code)]\n            return Err(format!(\n                \"The host (PID {}) agreed"
+   ]
+  ],
+  "phep_so": "let why = stop_bridge(pid, port, \"s\", false, Duration::from_millis(200)).unwrap_err();"
+ },
+ {
+  "ten": "thoat: noi host tu choi",
+  "ca": "g21",
+  "thay": [
+   [
+    "\"The host (PID {}) agreed to stop but is still ending after {}s. It runs no command any more: run this command again, or with --force\"",
+    "\"PID {} {}; this command did not stop the host --force\""
+   ]
+  ],
+  "phep_so": "assert!(why.contains(says) && !why.contains(never) && why.contains(\"--force\"), \"{why}\");"
+ },
+ {
+  "ten": "thoat: khong neu cach lam tiep",
+  "ca": "g21",
+  "thay": [
+   [
+    ": run this command again, or with --force\"",
+    "\""
+   ]
+  ],
+  "phep_so": "assert!(why.contains(says) && !why.contains(never) && why.contains(\"--force\"), \"{why}\");"
+ },
+ {
+  "ten": "thoat: tu choi bi bao la dang thoat",
+  "ca": "g21",
+  "thay": [
+   [
+    "{}; this command did not stop the host (PID {}). A",
+    "{}; agreed to stop (PID {}). A"
+   ]
+  ],
+  "phep_so": "assert!(why.contains(says) && !why.contains(never) && why.contains(\"--force\"), \"{why}\");"
+ },
+ {
+  "ten": "han cau tra loi shutdown bang han xa lenh",
+  "ca": "g21",
+  "thay": [
+   [
+    "const SHUTDOWN_ANSWER: Duration = Duration::from_secs(45);",
+    "const SHUTDOWN_ANSWER: Duration = Duration::from_secs(30);"
+   ]
+  ],
+  "phep_so": "assert!(SHUTDOWN_ANSWER >= crate::http_server::DRAIN_LIMIT + Duration::from_secs(10));"
+ },
+ {
+  "ten": "zombie: tinh la con chay",
+  "ca": "g21",
+  "thay": [
+   [
+    "(!rest.starts_with('Z') || threads > 1)",
+    "(!rest.starts_with('?') || threads > 1)"
+   ]
+  ],
+  "phep_so": "RealIo.stop_bridge(pid, port, \"s\", false).unwrap();"
+ },
+ {
+  "ten": "zombie: luong khac con chay ma tinh la het",
+  "ca": "g21",
+  "thay": [
+   [
+    "(!rest.starts_with('Z') || threads > 1)",
+    "(!rest.starts_with('Z'))"
+   ]
+  ],
+  "phep_so": "assert_eq!(image_from_stat(&stat).as_deref(), runs.then_some(\"node\"), \"{stat}\");"
+ },
+ {
+  "ten": "zombie: het han roi van tinh con chay khi con mot luong",
+  "ca": "g21",
+  "thay": [
+   [
+    "threads > 1)",
+    "threads > 0)"
+   ]
+  ],
+  "phep_so": "RealIo.stop_bridge(pid, port, \"s\", false).unwrap();"
+ },
+ {
+  "ten": "state_dir: ten tep tran khong co thu muc",
+  "ca": "g4",
+  "thay": [
+   [
+    "if p.as_os_str().is_empty() { Path::new(\".\") } else { p }",
+    "p"
+   ]
+  ],
+  "phep_so": "assert_eq!(dirs, [Some(Path::new(\".\")), Some(Path::new(\"sub\"))]);"
+ }
+]

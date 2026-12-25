@@ -1,0 +1,185 @@
+bam khop 9 | 18765 truoc [] | hostd 41dacf4b9e3c9022
+dc-entry ['C:\\Users\\admin\\AppData\\Local\\npm-cache\\_npx\\4b4c857f6efdfb61\\node_modules\\@wonderwhy-er\\desktop-commander\\dist\\index.js']
+== 2026-12-25T08:18:14Z tach-roi rc 0 110.7 s
+DAT  0 mo host tren cong rieng | rc=0 2.5s
+
+DAT  A stop roi start trong mot script, chay thang trong cua so lenh: ca hai bi tu choi, tep nguyen byte
+
+DAT  A host cu van tra loi
+
+DAT  B start tach roi: thanh cong, sang cong moi
+
+DAT  B cong cu da nha
+
+DAT  B host cu da het, khong bi bo lai
+
+DAT  C con cua so khac dang mo: bi tu choi, tep nguyen byte
+
+DAT  C stop --force dung duoc | 1.1s
+
+
+
+D: stop roi start lai ngay tren cung cong. Ba loai ket noi chay song song, moi loai mot host rieng, 3 lan.
+
+   'stop' la lenh that; 'tay' la script tu goi POST /shutdown, nen tach duoc luc host tra loi voi luc host thoat.
+
+   Moi so tinh bang giay tu luc goi; cho PID = tu cau tra loi toi khi host thoat (han cua lenh stop: 21).
+
+   ranh     stop | tra loi   -   | Desktop Commander het  1.69 | host het  1.70 | xong  2.17 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.80
+
+   khong co stop | tra loi   -   | Desktop Commander het  1.72 | host het  1.72 | xong  2.17 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.85
+
+   gui do   stop | tra loi   -   | Desktop Commander het  1.65 | host het  3.68 | xong  4.20 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.80
+
+   ranh     tay  | tra loi  0.20 | Desktop Commander het  1.43 | host het  1.45 | xong  1.46 | cho PID  1.26 | cong nha sau 0.00 | start truoc do  1.61
+
+   khong co tay  | tra loi  0.13 | Desktop Commander het  1.35 | host het  1.36 | xong  1.36 | cho PID  1.24 | cong nha sau 0.00 | start truoc do  1.69
+
+   khong co stop | tra loi   -   | Desktop Commander het  1.67 | host het  1.69 | xong  2.17 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.95
+
+   ranh     stop | tra loi   -   | Desktop Commander het  1.78 | host het  1.80 | xong  2.31 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.84
+
+   gui do   tay  | tra loi  0.21 | Desktop Commander het  2.04 | host het  4.06 | xong  4.06 | cho PID  3.85 | cong nha sau 0.00 | start truoc do  1.87
+
+   gui do   stop | tra loi   -   | Desktop Commander het  1.09 | host het  3.12 | xong  3.60 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.81
+
+DAT  D 9 lan, lan nao PID cu cung het va cong nha ngay khi lenh stop xong, roi start mo lai duoc
+
+DAT  D phan cho PID lau nhat khong qua nua han (10,5 giay) | 3.9s; lenh stop lau nhat 4.2s; start lau nhat 2.0s
+
+DAT  E khong con tep khoa hay tep tam
+
+KET QUA: DAT
+
+
+== 2026-12-25T08:20:46Z chay-u rc 0 152.0 s
+-01 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.78s
+
+08:18:32Z dkmt-router-01 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+08:18:46Z dkmt-hostd-02 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+
+08:18:47Z dkmt-router-02 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+08:19:01Z dkmt-hostd-03 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.15s
+
+08:19:02Z dkmt-router-03 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+08:19:16Z dkmt-hostd-04 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.73s
+
+08:19:17Z dkmt-router-04 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+08:19:30Z dkmt-hostd-05 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.77s
+
+08:19:31Z dkmt-router-05 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+08:19:45Z dkmt-hostd-06 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.71s
+
+08:19:46Z dkmt-router-06 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+08:19:59Z dkmt-hostd-07 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.63s
+
+08:20:00Z dkmt-router-07 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+08:20:16Z dkmt-hostd-08 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.40s
+
+08:20:16Z dkmt-router-08 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+08:20:31Z dkmt-hostd-09 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.41s
+
+08:20:32Z dkmt-router-09 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+08:20:45Z dkmt-hostd-10 rc 0 test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.12s
+
+08:20:46Z dkmt-router-10 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+ �?T
+
+== 2026-12-25T08:20:53Z chay-n rc 0 7.0 s
+08:20:52Z dkmt-hostd-01 rc 0 test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.05s
+
+08:20:53Z dkmt-router-01 rc 0 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+ �?T
+
+== 2026-12-25T08:20:54Z g16-bo-dat-quyen-1 rc 101 1.0 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2982:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.16s']
+== 2026-12-25T08:20:54Z g16-bo-dat-quyen-2 rc 101 0.2 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2982:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.15s']
+== 2026-12-25T08:20:54Z g16-bo-dat-quyen-3 rc 101 0.1 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2982:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.12s']
+== 2026-12-25T08:20:55Z g16-moi-nguoi-1 rc 101 1.0 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2990:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.17s']
+== 2026-12-25T08:20:55Z g16-moi-nguoi-2 rc 101 0.2 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2990:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.17s']
+== 2026-12-25T08:20:55Z g16-moi-nguoi-3 rc 101 0.1 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:2990:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.12s']
+== 2026-12-25T08:20:57Z g16-bo-thu-lai-1 rc 101 1.2 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:3012:18:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.36s']
+== 2026-12-25T08:20:57Z g16-bo-thu-lai-2 rc 101 0.4 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:3012:18:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.33s']
+== 2026-12-25T08:20:57Z g16-bo-thu-lai-3 rc 101 0.4 s
+['test supervisor::tests::g16_windows_permissions_and_busy_file ... FAILED', "thread 'supervisor::tests::g16_windows_permissions_and_busy_file' panicked at src/supervisor.rs:3012:18:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.35s']
+== 2026-12-25T08:20:59Z g21-is-ours-1 rc 101 2.0 s
+['test supervisor::tests::g21_waits_for_the_end_of_the_host ... FAILED', "thread 'supervisor::tests::g21_waits_for_the_end_of_the_host' panicked at src/supervisor.rs:3067:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 1.20s']
+== 2026-12-25T08:21:00Z g21-is-ours-2 rc 101 1.1 s
+['test supervisor::tests::g21_waits_for_the_end_of_the_host ... FAILED', "thread 'supervisor::tests::g21_waits_for_the_end_of_the_host' panicked at src/supervisor.rs:3047:9:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 1.12s']
+== 2026-12-25T08:21:02Z g21-is-ours-3 rc 101 1.2 s
+['test supervisor::tests::g21_waits_for_the_end_of_the_host ... FAILED', "thread 'supervisor::tests::g21_waits_for_the_end_of_the_host' panicked at src/supervisor.rs:3067:13:", 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 1.19s']
+== 2026-12-25T08:23:49Z tach-roi-2 rc 1 167.7 s
+DAT  0 mo host tren cong rieng | rc=0 21.6s
+
+HONG A stop roi start trong mot script, chay thang trong cua so lenh: ca hai bi tu choi, tep nguyen byte | tep nguyen=True 91s  | Error: Command not allowed: the check for blocked commands failed (PowerShell did not answer in 15 seconds), so nothing was run.
+
+DAT  A host cu van tra loi
+
+DAT  B start tach roi: thanh cong, sang cong moi
+
+DAT  B cong cu da nha
+
+DAT  B host cu da het, khong bi bo lai
+
+DAT  C con cua so khac dang mo: bi tu choi, tep nguyen byte
+
+DAT  C stop --force dung duoc | 1.1s
+
+
+
+D: stop roi start lai ngay tren cung cong. Ba loai ket noi chay song song, moi loai mot host rieng, 3 lan.
+
+   'stop' la lenh that; 'tay' la script tu goi POST /shutdown, nen tach duoc luc host tra loi voi luc host thoat.
+
+   Moi so tinh bang giay tu luc goi; cho PID = tu cau tra loi toi khi host thoat (han cua lenh stop: 21).
+
+   khong co stop | tra loi   -   | Desktop Commander het  1.63 | host het  1.65 | xong  2.17 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.84
+
+   ranh     stop | tra loi   -   | Desktop Commander het  1.65 | host het  1.65 | xong  2.13 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.87
+
+   gui do   stop | tra loi   -   | Desktop Commander het  1.67 | host het  3.74 | xong  4.18 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.82
+
+   khong co tay  | tra loi  0.19 | Desktop Commander het  1.39 | host het  1.42 | xong  1.42 | cho PID  1.22 | cong nha sau 0.00 | start truoc do  1.48
+
+   ranh     tay  | tra loi  0.12 | Desktop Commander het  1.37 | host het  1.38 | xong  1.38 | cho PID  1.27 | cong nha sau 0.00 | start truoc do  1.50
+
+   khong co stop | tra loi   -   | Desktop Commander het  1.33 | host het  1.34 | xong  1.80 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.57
+
+   ranh     stop | tra loi   -   | Desktop Commander het  1.33 | host het  1.35 | xong  1.82 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.60
+
+   gui do   tay  | tra loi  0.13 | Desktop Commander het  1.29 | host het  3.32 | xong  3.32 | cho PID  3.19 | cong nha sau 0.00 | start truoc do  1.70
+
+   gui do   stop | tra loi   -   | Desktop Commander het  1.06 | host het  3.08 | xong  3.54 | cho PID   -   | cong nha sau 0.00 | start truoc do  1.71
+
+DAT  D 9 lan, lan nao PID cu cung het va cong nha ngay khi lenh stop xong, roi start mo lai duoc
+
+DAT  D phan cho PID lau nhat khong qua nua han (10,5 giay) | 3.2s; lenh stop lau nhat 4.2s; start lau nhat 1.9s
+
+DAT  E khong con tep khoa hay tep tam
+
+KET QUA: HONG A stop roi start trong mot script, chay thang trong cua so lenh: ca hai bi tu choi, tep nguyen byte
+
+
+== 2026-12-25T08:26:38Z test_dkmt rc 0 169.1 s
+['test_dkmt: 2051/2051']
+18765 sau []
+XONG
+

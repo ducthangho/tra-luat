@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "2c66a92c7eb75ad4078ceb83fa416d9eca0d926102a2758a257a03a38dc833d0",
+  "luc": "2026-12-25T13:44:41Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/PROVIDER-DEEPSEEK-CONG-CU/review/dt-l1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "muc": "P1"
+    },
+    {
+      "id": "C02",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "muc": "P1"
+    },
+    {
+      "id": "C03",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "muc": "P1"
+    },
+    {
+      "id": "C04",
+      "class_slug": "ap-ban-va-khong-nguyen-van-va-eol",
+      "muc": "P1"
+    },
+    {
+      "id": "C05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "muc": "P2"
+    },
+    {
+      "id": "C06",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "finding_ids": [
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ap-ban-va-khong-nguyen-van-va-eol",
+      "finding_ids": [
+        "C04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "finding_ids": [
+        "C05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [
+        "C06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -715,12 +715,13 @@ def rlagy_khong_job(b):
     he = Mock(wraps=os)
     he.name = "nt"
     loi, hep, la = PermissionError(13, "gia #1888"), OSError(22, "gia #1888"), RuntimeError("gia #1888")
-    for khoa, cay, con, me, nem in (("win:7", [(7, "win:7")], 1, 0, None), ("win:7", [(7, "win:7")], None, 1, None), (None, [], None, 1, None),
-                                    *(("win:7", [(7, "win:7")], None, 1, x) for x in (loi, hep, la))):
-        giet, p = [], Mock(pid=7, **{"poll.return_value": con, "wait.side_effect": [m.subprocess.TimeoutExpired("agy", 1), 0], "kill.side_effect": nem})
+    so, sau = os.getpid() + 1, []   # #1891: PID gia khac PID cua chinh bo test; chot moi doi het vong lap de dot bien cu van chet o chot cu
+    for khoa, cay, con, me, nem in (("win:7", [(so, "win:7")], 1, 0, None), ("win:7", [(so, "win:7")], None, 1, None), (None, [], None, 1, None),
+                                    *(("win:7", [(so, "win:7")], None, 1, x) for x in (loi, hep, la))):
+        giet, p = [], Mock(pid=so, **{"poll.return_value": con, "wait.side_effect": [m.subprocess.TimeoutExpired("agy", 1), 0], "kill.side_effect": nem})
         with patch.object(m.subprocess, "Popen", return_value=p), patch.object(m, "os", he), \
                 patch.object(m, "_job_windows", return_value=None), patch.object(m, "_api_job", return_value=api), \
-                patch.object(m, "_khoa_danh_tinh", return_value=khoa), \
+                patch.object(m, "_khoa_danh_tinh", lambda pid, handle=None: khoa if pid == so else "win:sai"), \
                 patch.object(m, "_giet_khong_job", lambda pid, k, anh: giet.append((pid, k))):
             try:
                 kq = m._chay_agy_doctor(["agy"], {}, time.monotonic() + 5)
@@ -733,6 +734,10 @@ def rlagy_khong_job(b):
         b.chot(nem is not la or kq is la, "rong")
         b.chot(nem is None or nem is la or kq == (None, "") and p.wait.call_count == 2, "kq")
         b.chot(giet == cay and p.kill.call_count == me, "me" if con is None else "khoa")
+        sau.append((kq, p.wait.call_count))
+    for i, (kq, cho) in enumerate(sau[:3], 1):
+        b.chot(kq == (None, ""), f"tra{i}")
+        b.chot(i == 1 or cho == 2, f"cho{i}")
 
 
 CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_khong_job, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi, rlagy_khop_bo_loc)
@@ -742,6 +747,12 @@ DOT_BIEN = [
     ('with contextlib.suppress(OSError):   # #1888', 'with contextlib.suppress(Exception):   # #1888', rlagy_khong_job, "rong"),
     ('with contextlib.suppress(OSError):   # #1888', 'with contextlib.suppress(PermissionError):   # #1888', rlagy_khong_job, "hep"),
     ('                p.wait(timeout=3)\n            return None, ""\n        finally:', '                pass\n            return None, ""\n        finally:', rlagy_khong_job, "kq"),
+    ('_khoa_danh_tinh(p.pid), job=job)', '_khoa_danh_tinh(os.getpid()), job=job)', rlagy_khong_job, "khoa"),
+    ('return None, ""\n        finally:', 'return (None if p.poll() is None else 0), ""\n        finally:', rlagy_khong_job, "tra1"),
+    ('                        p.kill()\n', '                        p.kill()\n                        p.wait(timeout=3)\n                        return 0, ""\n', rlagy_khong_job, "tra2"),
+    ('                        p.kill()\n', '                        p.kill()\n                        return None, ""\n', rlagy_khong_job, "cho2"),
+    ('                        p.kill()\n', '                        p.kill()\n                        if _khoa_danh_tinh(p.pid) is None:\n                            p.wait(timeout=3)\n                            return 0, ""\n', rlagy_khong_job, "tra3"),
+    ('                        p.kill()\n', '                        p.kill()\n                        if _khoa_danh_tinh(p.pid) is None:\n                            return None, ""\n', rlagy_khong_job, "cho3"),
     ('if p.poll() is None:   # #1813', 'if False:   # #1813', rlagy_khong_job, "me"),
     ('sub = route.dung_env(mt, "sub")', 'sub = mt', rlagy_go, "go"),
     ('f"sub (dang nhap Google) · {mo_ta}"', 'f"api · {mo_ta}"', rlagy_sub, "nhan"),

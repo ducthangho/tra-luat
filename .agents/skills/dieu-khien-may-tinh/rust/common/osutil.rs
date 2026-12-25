@@ -110,7 +110,7 @@ impl Drop for FileLock {
 }
 
 /// `false` when a lock this process took next to `path` belongs to somebody else by now.
-fn locks_intact(path: &Path) -> bool {
+pub fn locks_intact(path: &Path) -> bool {
     let near: Vec<_> = held().iter().filter(|(l, _)| l.parent() == path.parent()).cloned().collect();
     near.iter().all(|(lock, code)| owns(lock, code))
 }

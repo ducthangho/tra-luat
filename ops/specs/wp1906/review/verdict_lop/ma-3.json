@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "45630c41328c57c2aba274bfe4519d5c73384efc",
+  "luc": "2026-12-25T10:59:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "session:4dfbe14f-ef79-42f2-8fd9-6ef00226a045",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trong lenh_run (launcher.py:3402-3412), xet_ke áp cho mọi lượt có probe claude_trust, co_so và dau_ch chụp trước tam.cap(), và chốt chống dùng ké dùng đúng bất biến `xet_ke and not (tam and tam.giu)`. Tự đo trên 45630c41328c57c2aba274bfe4519d5c73384efc: PROOF_FLAGGED_CAP_FREERIDE_TRANSIENT (rc=15, child_ran=False, reads=3, so_exists=True, bon=[False, None, None], has_msg=True); PROOF_FLAGGED_CAP_FREERIDE_AFTER_USER_TRUST (rc=15, child_ran=False, reads=3, so_exists=True, bon=[False, None, None], has_msg=True); các biến thể trọn chu kỳ khi lượt khác kịp gỡ và xoá sổ trước dòng 3411 (PROOF_FLAGGED_CAP_FREERIDE_FULL_CYCLE rc=15, reads=4; PROOF_FLAGGED_OUTER_TRANSIENT_FULL_CYCLE rc=15, reads=3; PROOF_FLAGGED_AFTER_USER_TRUST_FULL_CYCLE rc=15, reads=4) cùng hai ca đọc lại không khoá cho lượt có cờ (PROOF_FLAGGED_REREAD_NO_LOCK_BYPASS het_so=0/1 đều rc=15, child_ran=False) và lượt không cờ (PROOF_A4_REREAD_NO_LOCK_BYPASS het_so=0/1 đều rc=15, child_ran=False) đều bị chặn; lượt có cờ gặp trust người dùng ổn định (PROOF_FLAGGED_USER_TRUST_STABLE) đạt rc=0, child_ran=True, reads=3 (không tốn thêm lần đọc). Đột biến r1906_co_co_dung_ke và r1906_co_co_dung_ke_trong_khoa đều đạt OK giet 1/1 (r1906_phuc_hoi)."
+    }
+  ]
+}

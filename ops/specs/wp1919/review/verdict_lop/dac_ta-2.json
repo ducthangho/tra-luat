@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1919",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "7852da7b97bfa1edf3a8c229d6480c81edfc7ecbd079c326260a4dfa3f45217e",
+  "luc": "2026-12-25T14:54:12Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1919/review/dac_ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "chi-tiet-do-luong-va-co-lap-nho",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-windows-hep-hon-m3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-a2-tap-ca-dot-bien-khong-do-duoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-dot-bien-tu-khop-ban-nhap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chi-tiet-do-luong-va-co-lap-nho",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "tieu-chi-windows-hep-hon-m3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1919-r2.md:48 (A7) đòi trọn mọi ca main() áp dụng trên Windows cho cả base và ứng viên, kèm test ID và kết quả theo ADR-0060 M3(a)/(b), 15 ca void_* passed trên ứng viên, ca đỏ sẵn thuộc write set về M3(c); khớp main() tại packet_loop_test.py:15880-16350."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "tieu-chi-a2-tap-ca-dot-bien-khong-do-duoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1919-r2.md:43 (A2) đòi chạy từng đột biến void_* (9 đột biến) qua _legacy_main trên đúng phai_chet đã khai cộng đối chứng khác họ, kèm moc_dot_bien_phai_khop_DUNG_MOT_CHO; khớp packet_loop_test.py:4210-4500 và 12600-12820."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "neo-dot-bien-tu-khop-ban-nhap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1919-r2.md:36,43,72 buộc mốc khớp đúng 1 chỗ bằng tách + và kiểm mốc trong A2; goi/ban-nhap-wp1919.patch:78-81 đã tách '\"--workspace\", ' + 'str(ws),' nên không còn tự khớp trong MUTANTS."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "chi-tiet-do-luong-va-co-lap-nho",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã vá A4/A6/A8 và ghi nhận duyệt băm ở mục 8 (ops/specs/wp1919-r2.md:45,47,49,8); còn sót cờ --ra/--gom THU_MUC --n 16/KQ_MANH=success và xung đột '--gom đạt' khi nền đỏ ở A5 (packet_loop_test_manh.py:1-179), câu chữ M4/A7/§7, và chi tiết bản nháp (_kho_mot_commit gọi nhầm chot_kho thay vì chot_head, thiếu env cô lập tường minh, ws.is_dir(), thiếu PYTHONDONTWRITEBYTECODE=1)."
+    }
+  ]
+}

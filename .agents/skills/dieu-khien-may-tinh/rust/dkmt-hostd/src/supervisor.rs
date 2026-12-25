@@ -126,9 +126,14 @@ fn lock_state(path: &Path, wait: Duration) -> Result<FileLock, String> {
         .map_err(|e| format!("Cannot lock host state {}: {}", path.display(), e))
 }
 
+/// A bare file name is in the current directory, but its `parent` is empty, which is no directory.
+fn state_dir(path: &Path) -> Option<&Path> {
+    path.parent().map(|p| if p.as_os_str().is_empty() { Path::new(".") } else { p })
+}
+
 /// Read under the lock, so a writer replacing the file is never mistaken for a missing file.
 fn read_state(io: &dyn HostIo, path: &Path) -> Result<Option<HostState>, String> {
-    if !path.parent().is_some_and(|p| p.is_dir()) {
+    if !state_dir(path).is_some_and(|p| p.is_dir()) {
         return Ok(None);
     }
     let _lock = lock_state(path, io.lock_wait())?;
@@ -143,11 +148,11 @@ fn update_host_state(
     edit: impl FnOnce(&mut HostState) -> Result<bool, String>,
 ) -> Result<HostState, String> {
     if create {
-        if let Some(parent) = path.parent() {
+        if let Some(parent) = state_dir(path) {
             fs::create_dir_all(parent)
                 .map_err(|e| format!("Cannot create {}: {}", parent.display(), e.kind()))?;
         }
-    } else if !path.parent().is_some_and(|p| p.is_dir()) {
+    } else if !state_dir(path).is_some_and(|p| p.is_dir()) {
         return Err(format!("Host state missing at {}", path.display()));
     }
     io.prepare_acl()?;
@@ -2163,6 +2168,9 @@ mod tests {
 
     #[test]
     fn g4_who_may_create_the_file() {
+        // The working directory is shared by all tests, so a bare name is checked without a file.
+        let dirs = ["state.json", "sub/state.json"].map(|p| state_dir(Path::new(p)));
+        assert_eq!(dirs, [Some(Path::new(".")), Some(Path::new("sub"))]);
         for parent in ["sub", "."] {
             let f = Fake::new("g4");
             let path = f.dir.join(parent).join("state.json");
@@ -3008,6 +3016,14 @@ mod tests {
 
     #[test]
     fn g21_waits_for_the_end_of_the_host() {
+        // A failed check leaves no process behind.
+        struct Node(std::process::Child);
+        impl Drop for Node {
+            fn drop(&mut self) {
+                let _ = self.0.kill();
+                let _ = self.0.wait();
+            }
+        }
         // A process with an allowed image name that answers like a host and ends `linger` ms later.
         let host = |status: u16, linger: u32| {
             let js = format!(
@@ -3020,15 +3036,15 @@ mod tests {
                 local_hostname()
             );
             let node = crate::bridge::find_node_exe().unwrap();
-            let mut child = Command::new(node).args(["-e", &js]).stdout(Stdio::piped()).spawn().unwrap();
+            let mut child = Node(Command::new(node).args(["-e", &js]).stdout(Stdio::piped()).spawn().unwrap());
             let mut line = String::new();
-            BufReader::new(child.stdout.take().unwrap()).read_line(&mut line).unwrap();
-            (child.id(), line.trim().parse::<u16>().unwrap(), child)
+            BufReader::new(child.0.stdout.take().unwrap()).read_line(&mut line).unwrap();
+            (child.0.id(), line.trim().parse::<u16>().unwrap(), child)
         };
         let (pid, port, mut child) = host(200, 900);
         // Its parent does not look after it meanwhile, so on Linux it ends as a zombie.
         RealIo.stop_bridge(pid, port, "s", false).unwrap();
-        assert!(!is_ours(pid, &BRIDGE_IMAGES) && child.try_wait().unwrap().is_some());
+        assert!(!is_ours(pid, &BRIDGE_IMAGES) && child.0.try_wait().unwrap().is_some());
         for (wait, code, named, want) in [
             (258, Some(259), true, Some("node")),
             (258, Some(0), true, Some("node")),
@@ -3048,7 +3064,7 @@ mod tests {
             let (pid, port, mut child) = host(200, 0);
             assert!(ask_bridge(port, "s", "POST /shutdown", SHUTDOWN_ANSWER).is_some());
             while is_ours(pid, &BRIDGE_IMAGES) {}
-            assert!(child.try_wait().unwrap().is_some(), "counted as ended while it still was ending");
+            assert!(child.0.try_wait().unwrap().is_some(), "counted as ended while it still was ending");
         }
         #[cfg(not(windows))]
         for (state, threads, runs) in [("S", 1, true), ("Z", 2, true), ("Z", 1, false), ("Z", 0, false)] {
@@ -3064,7 +3080,7 @@ mod tests {
             assert!(why.contains(says) && !why.contains(never) && why.contains("--force"), "{why}");
             assert!(why.contains(&format!("PID {pid}")), "{why}");
             stop_bridge(pid, port, "s", true, Duration::ZERO).unwrap();
-            child.wait().unwrap();
+            child.0.wait().unwrap();
         }
 
         // The longest close there is: a Desktop Commander that ignores the end of its input.

@@ -1,0 +1,839 @@
+diff --git a/.claude/dev/ci_dang_ky_test.py b/.claude/dev/ci_dang_ky_test.py
+index d426b29..d58f7b6 100644
+--- a/.claude/dev/ci_dang_ky_test.py
++++ b/.claude/dev/ci_dang_ky_test.py
+@@ -86,6 +86,7 @@ MOI = {
+     "ops/gate_output_doi_chieu_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
+     "ops/canh_tuoi_audit_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
+     "ops/canh_do_lien_tiep_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
++    "ops/deepseek_ban_va_test.py": r'^deepseek_ban_va tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',   # #1927
+     "ops/kiem_dong_wp_gate_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
+ }
+ # Tap mau THAY THE, chi dung khi nen dang chay la Windows. Windows nhan HAI dang:
+diff --git a/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md b/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+index bb534d8..bd63ac2 100644
+--- a/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
++++ b/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+@@ -14,7 +14,8 @@ a. **Cách làm.** DeepSeek nhận văn bản và trả bản vá. Nó không ch
+ b. **Ai áp bản vá.** Phiên Claude áp nguyên văn, chạy test, commit, gửi lại log. Cần sửa tay một chữ thì packet không còn là của
+    DeepSeek: dừng; việc còn lại chờ lease mới cho Claude, cấp theo §4 protocol.
+ c. **Số lần gọi.** Mỗi lease tối đa ba lời gọi DeepSeek: một lần soạn, hai lần sửa, tính cả lần sửa sau review. Hết mà chưa đạt
+-   thì dừng như điều b.
++   thì dừng như điều b. Yêu cầu mà API từ chối bằng lỗi HTTP, hoặc chưa gửi xong vì lỗi nối mạng, không tính là một lời gọi; mọi
++   trường hợp khác đều tính, kể cả khi câu trả lời bị cắt hoặc đường truyền đứt giữa chừng (#1927).
+ d. **Gửi gì.** Gửi kèm mọi ADR mà đặc tả viện dẫn. Vòng sửa chạy mọi ca cũ của tệp test trong write set, không chỉ ca mới. Chỉ gửi
+    nội dung đã có trên kho công khai và log test đã qua `scripts/pkg_secret_scan.py`; không gửi bí mật, hồ sơ dự thảo hay tài liệu nội bộ.
+ e. **Cỡ việc.** Trần 100 dòng áp cho số dự kiến. Dòng thêm thật ghi vào evidence; vượt thì ghi rõ, không tự dừng.
+@@ -26,15 +27,17 @@ f. **Điều kiện lease.** Lease Executor khai `du_kien_dong_them` (số nguy
+ g. **Người đọc lại.** Lượt duyệt merge của chủ kho neo SHA (`ADR-0060` M7) là lượt đọc lại mà `ADR-0045` đòi. Câu hỏi
+    duyệt mang mã E2, vì quyền ấy chỉ chủ kho có; packet chạm E4 hay E5 thì mang mã đó. Packet DeepSeek không đi đường tự merge
+    của `ADR-0067`.
+-h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi packet kế tiếp (công cụ và biên nhận) land. Vế này là kỷ luật: cổng
++h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận. Vế này là kỷ luật: cổng
+    lease vẫn nhận một lease `deepseek` đúng mẫu. Cổng máy chỉ chặn ở `record-review`, `mo-lai`, `accept`: mã 11 chừng nào `HO_CANON`
+-   chưa có họ `deepseek`; packet kế tiếp thêm họ ấy thì các chốt tự hết.
++   chưa có họ `deepseek`; packet biên nhận thêm họ ấy thì các chốt tự hết.
+ i. **Xem lại.** Sau ba packet DeepSeek đã land hoặc đã dừng, chủ kho xem lại: giữ hay thu quyền của executor này (mã E5).
+    Trước đó không cấp lease thứ tư.
+ k. **Cổng nào đọc.** Bộ bốn, vai và điều f (trừ vế chủ kho chỉ định và vế ngân sách): `_kiem_deepseek` của `ops/lease_publish.py`;
+    `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều h, riêng vế ghi kết quả review:
+-   `record-review` và `_doi_ho_canon`. Hai vế trừ ra của điều f, điều b, c, d, e, g, i, phần còn lại của điều a và h: 0 cổng lúc
+-   land, là kỷ luật cho tới khi packet kế tiếp đưa phần đo được vào công cụ.
++   `record-review` và `_doi_ho_canon`. Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c;
++   điều d, trừ vế chạy mọi ca cũ; điều e, vế ghi dòng thêm thật (`kiem`); điều h, `goi` dừng khi `HO_CANON` trên master chưa có họ
++   `deepseek`. Nó chỉ giữ được khi phiên gọi API qua nó. Hai vế trừ ra của điều f, điều g, i và phần còn lại của điều a, b, d, h: 0 cổng,
++   là kỷ luật.
+ 
+ ## Giới hạn
+ 
+diff --git a/docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md b/docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+index e004860..b91100b 100644
+--- a/docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
++++ b/docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+@@ -43,7 +43,7 @@ superseded_identity: <sha/generation-or-null>
+ stop_conditions: []
+ ```
+ 
+-Provider được phép theo vai: `executor` = `claude | codex | google_antigravity`;
++Provider được phép theo vai: `executor` = `claude | codex | google_antigravity | deepseek` (`deepseek` chỉ soạn bản vá, `ADR-0071`);
+ `reviewer` = `claude | codex | google_antigravity | human` (human chỉ với
+ `human_audited` hoặc fallback được khai); `land_operator` = `claude | codex | human`.
+ AG không giữ vai land. Họ model của AG lấy từ lượt chạy thực tế; Codex có surface
+diff --git a/ops/deepseek_ban_va.py b/ops/deepseek_ban_va.py
+new file mode 100644
+index 0000000..6c63307
+--- /dev/null
++++ b/ops/deepseek_ban_va.py
+@@ -0,0 +1,412 @@
++#!/usr/bin/env python3
++"""deepseek_ban_va (#1927, ADR-0071) — DeepSeek soạn bản vá; công cụ này gửi yêu cầu, giữ biên nhận, áp nguyên văn và kiểm lại.
++
++  goi  --lease origin/NHANH:ops/leases/X.yaml --ho-so CAY --model TEN [--tep P]… [--doan P:A-B]… [--log TEP]…
++  ap   --lease … --ho-so CAY --cay CAY_MA        áp bản vá của lượt cuối lên worktree sạch
++  kiem --lease … --ho-so CAY --commit SHA        commit có ĐÚNG BẰNG nền cộng bản vá của lượt cuối không
++
++`CAY` là worktree của nhánh hồ sơ. Mỗi lời gọi để lại ops/specs/<packet_id>/deepseek/<lease_id>/goi-N/ gồm bien_nhan.json, tra_loi.txt và
++log đã gửi. Lượt sau chỉ chạy khi mọi lượt trước đã ở trên origin. Mọi thứ gửi đi đọc từ object git của commit trên origin, không đọc cây
++làm việc; riêng log phải qua scripts/pkg_secret_scan.py và không chứa giá trị biến môi trường bí mật.
++Mã thoát: 0 đạt · 2 sai đối số · 4 lease hoặc hồ sơ không cho phép · 7 nội dung không được gửi · 9 hết lượt · 10 API từ chối (không tính
++lượt) · 11 lượt gọi không dùng được (đã tính) · 12 bản vá sai dạng hoặc không áp được · 13 commit khác bản vá."""
++import argparse
++import contextlib
++import hashlib
++import http.client
++import json
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import time
++import urllib.error
++import urllib.request
++from datetime import datetime, timezone
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "ops"))
++import lease_publish as lp  # noqa: E402
++
++URL = "https://api.deepseek.com/chat/completions"
++KHO = lp.KHO_CANONICAL.partition("/")[2]
++KHOA_GIA = "Bearer proxy-thay-khoa-that"  # proxy của môi trường thay header này; công cụ không đọc khoá
++TRAN_LUOT, TRAN_BYTE, TRAN_LOG, MAX_TOKENS = 3, 2_500_000, 400_000, 200_000
++HET_GIO_DOC, HET_GIO_LUOT = 300, 3000
++RC_ARG, RC_LEASE, RC_GUI, RC_HET, RC_API, RC_LUOT, RC_VA, RC_KIEM = 2, 4, 7, 9, 10, 11, 12, 13
++TEN_BI_MAT = re.compile(r"(?i)TOKEN|SECRET|PASS|KEY|PAT$|CRED|AUTH|COOKIE")
++HE_THONG = """Bạn là người soạn bản vá. Bạn không có công cụ, không chạy được lệnh; chỉ có văn bản dưới đây.
++Làm đúng đặc tả, chỉ sửa tệp trong write set. Phần trả lời cuối phải gồm TOÀN BỘ bản vá so với NỀN, kể cả ở lượt sửa, theo đúng dạng:
++{d} TEP đường/dẫn
++{d} TIM
++các dòng nguyên văn của tệp, đủ để chỉ khớp đúng một chỗ
++{d} THAY
++các dòng thay vào
++{d} HET
++Mỗi dòng bắt đầu bằng {d} đứng riêng một dòng. Một tệp sửa nhiều chỗ thì lặp lại cụm TIM/THAY/HET dưới cùng dòng TEP; các cụm áp lần
++lượt từ trên xuống. Tệp mới: để TIM rỗng. Không bọc bản vá trong khối mã. Không xoá tệp. Chữ ngoài các cụm bị bỏ qua."""
++
++class Dung(Exception):
++    def __init__(self, ma, ly_do):
++        super().__init__(ly_do)
++        self.ma = ma
++
++def _git(goc, *a, vao=None, rc_ok=(0,)):
++    p = subprocess.run(["git", "-C", str(goc), *a], input=vao, capture_output=True)
++    if p.returncode not in rc_ok:
++        raise Dung(RC_LEASE, f"git {a[0]} rc={p.returncode}: {p.stderr.decode('utf-8', 'replace').strip()[-300:]}")
++    return p.stdout
++
++def _blob(goc, commit, duong):
++    """(mode, bytes) của tệp thường; None khi commit không có đường ấy."""
++    ra = _git(goc, "ls-tree", "-z", commit, "--", f":(literal){duong}")
++    if not ra:
++        return None
++    mode, loai, oid = ra.split(b"\t")[0].decode().split()
++    if loai != "blob" or mode not in ("100644", "100755"):
++        raise Dung(RC_VA, f"{duong}: không phải tệp thường ({mode})")
++    return mode, _git(goc, "cat-file", "blob", oid)
++
++def _van(b, ten):
++    try:
++        t = b.decode("utf-8")
++    except UnicodeDecodeError:
++        raise Dung(RC_GUI, f"{ten}: không phải UTF-8") from None
++    if "\r" in t:
++        raise Dung(RC_GUI, f"{ten}: có CR, công cụ chỉ nhận tệp LF")
++    return t
++
++def _duong_sach(p):
++    return isinstance(p, str) and bool(p) and "\\" not in p and p.isprintable() and not {"", ".", "..", ".git"} & {
++        x.casefold() for x in p.split("/")}
++
++def doc_lease(goc, chuoi, con_han=True):
++    """Lease đọc từ nhánh VỪA fetch, qua mọi chốt của cổng lease kể cả dấu đã đăng trên Issue."""
++    import yaml
++    m = re.fullmatch(r"origin/([A-Za-z0-9._/-]+):(ops/leases/[A-Za-z0-9._-]+\.ya?ml)", chuoi)
++    if not m or ".." in chuoi:
++        raise Dung(RC_ARG, "--lease phải là origin/<nhánh>:ops/leases/<tên>.yaml")
++    _git(goc, "fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*")
++    dong = _git(goc, "ls-remote", "origin", f"refs/heads/{m[1]}").decode().split()
++    if not dong:
++        raise Dung(RC_LEASE, f"origin không có nhánh {m[1]}")
++    oid = dong[0]
++    with tempfile.TemporaryDirectory(prefix="ds_lease_") as td:
++        cay = Path(td) / "cay"
++        _git(goc, "worktree", "add", "-q", "--detach", str(cay), oid)
++        try:
++            tep = cay / m[2]
++            if not tep.is_file():
++                raise Dung(RC_LEASE, f"không có {m[2]} tại {oid[:12]}")
++            lease = yaml.safe_load(tep.read_bytes())
++            if not isinstance(lease, dict) or lease.get("role") != "executor" or lease.get("provider") != "deepseek":
++                raise Dung(RC_LEASE, "không phải lease executor của deepseek")
++            os.environ.setdefault("GITHUB_REPOSITORY", KHO)
++            try:
++                lp.kiem_github(lease, tep, cay)
++                raise Dung(RC_LEASE, "lease chưa đăng trên Packet Issue")
++            except lp.Chan as c:
++                if c.ma != lp.RC_DA_DANG:
++                    raise Dung(RC_LEASE, f"cổng lease từ chối (rc={c.ma}): {c.thong_diep}") from None
++            if con_han and lp._doc_han(lease["lease_expires_at_utc"]) <= datetime.now(timezone.utc):
++                raise Dung(RC_LEASE, "lease đã hết hạn")
++        finally:
++            _git(goc, "worktree", "remove", "--force", str(cay))
++    ws = [str(x).removeprefix("planned:") for x in lease.get("write_set") or []]
++    nen = str(lease.get("start_from_sha") or lease.get("base_sha") or "")
++    if not ws or not all(map(_duong_sach, ws)) or not re.fullmatch(r"[0-9a-f]{40}", nen) \
++            or not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", str(lease.get(k) or "")) for k in ("packet_id", "lease_id")):
++        raise Dung(RC_LEASE, "write_set, start_from_sha, packet_id hoặc lease_id sai dạng")
++    if subprocess.run(["git", "-C", str(goc), "merge-base", "--is-ancestor", nen, "refs/remotes/origin/master"], capture_output=True).returncode:
++        raise Dung(RC_GUI, f"nền {nen[:12]} không nằm trên origin/master: chưa chắc đã công khai")
++    dac_ta = _blob(goc, oid, str(lease.get("spec_path")))
++    if dac_ta is None or hashlib.sha256(dac_ta[1]).hexdigest() != lease.get("spec_hash"):
++        raise Dung(RC_LEASE, "đặc tả tại nhánh lease lệch spec_hash")
++    return {"lease": lease, "oid": oid, "ws": ws, "nen": nen, "dac_ta": _van(dac_ta[1], "đặc tả"),
++            "dau": "@@" + hashlib.sha256(str(lease["lease_id"]).encode()).hexdigest()[:8]}
++
++def _thu_muc(l):
++    return f"ops/specs/{l['lease']['packet_id']}/deepseek/{l['lease']['lease_id']}"
++
++def doc_so(goc, ho_so, l):
++    """[(số, biên nhận)] của lease; từ chối khi bản trên một nhánh origin nào đó có lượt mà hồ sơ này thiếu hoặc khác."""
++    tm, ra = Path(ho_so) / _thu_muc(l), []
++    for d in sorted(tm.glob("goi-*"), key=lambda p: int(p.name[4:])) if tm.is_dir() else []:
++        try:
++            bn = json.loads((d / "bien_nhan.json").read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            bn = {"trang_thai": "hong"}
++        ra.append((int(d.name[4:]), bn if isinstance(bn, dict) else {"trang_thai": "hong"}))
++    if [n for n, _ in ra] != list(range(1, len(ra) + 1)):
++        raise Dung(RC_LEASE, "hồ sơ thiếu một lượt ở giữa")
++    refs = _git(goc, "for-each-ref", "--format=%(refname)", "refs/remotes/origin").decode().split()
++    hoi = [(r, n) for r in refs for n in range(1, len(ra) + 2)]
++    kq = _git(goc, "cat-file", "--batch-check=%(objectname)", vao="".join(f"{r}:{_thu_muc(l)}/goi-{n}/bien_nhan.json\n" for r, n in hoi).encode())
++    xa = {(n, oid) for (_, n), oid in zip(hoi, kq.decode().splitlines()) if not oid.endswith("missing")}
++    if any(n > len(ra) for n, _ in xa):
++        raise Dung(RC_LEASE, "origin có lượt gọi mà hồ sơ này chưa có: kéo nhánh hồ sơ về trước")
++    for n, bn in ra:
++        tai_cho = _git(goc, "hash-object", "--no-filters", str(tm / f"goi-{n}" / "bien_nhan.json")).decode().strip() if bn["trang_thai"] != "hong" else ""
++        bn["_da_day"] = (n, tai_cho) in xa
++        if not bn["_da_day"] and any(m == n for m, _ in xa):
++            raise Dung(RC_LEASE, f"biên nhận lượt {n} khác bản trên origin")
++    return ra
++
++def _tinh(so):
++    return [(n, bn) for n, bn in so if bn.get("trang_thai") != "api_tu_choi"]
++
++def _quet_log(teps):
++    ra = []
++    for t in teps:
++        try:
++            b = Path(t).read_bytes()
++        except OSError as e:
++            raise Dung(RC_ARG, f"không đọc được log: {e}") from None
++        if len(b) > TRAN_LOG:
++            raise Dung(RC_GUI, f"log {t} dài {len(b)} byte, trần {TRAN_LOG}: cắt còn phần lỗi")
++        ra.append(b.decode("utf-8", "replace"))
++    with tempfile.TemporaryDirectory(prefix="ds_log_") as td:
++        for i, v in enumerate(ra, 1):
++            (Path(td) / f"log-{i}.txt").write_text(v, encoding="utf-8")
++        p = subprocess.run([sys.executable, str(ROOT / "scripts" / "pkg_secret_scan.py"), td], capture_output=True)
++    if p.returncode:
++        raise Dung(RC_GUI, f"pkg_secret_scan rc={p.returncode}: {p.stdout.decode('utf-8', 'replace').strip()[:300]}")
++    lo = sorted(k for k, v in os.environ.items() if TEN_BI_MAT.search(k) and len(v) >= 12 and any(v in x for x in ra))
++    if lo:
++        raise Dung(RC_GUI, f"log chứa giá trị của biến môi trường {', '.join(lo)}")
++    return ra
++
++def dung_yeu_cau(goc, l, them, doan):
++    """(văn bản lượt đầu, danh sách nguồn). Tệp write set gửi nguyên, trừ tệp có --doan."""
++    doan_theo = {}
++    for x in doan:
++        m = re.fullmatch(r"(.+):(\d+)-(\d+)", x)
++        if not m or not 1 <= int(m[2]) <= int(m[3]):
++            raise Dung(RC_ARG, f"--doan phải là <tệp>:<dòng đầu>-<dòng cuối>: {x!r}")
++        doan_theo.setdefault(m[1], []).append((int(m[2]), int(m[3])))
++    adr = []
++    co = _git(goc, "ls-tree", "-z", "--name-only", l["nen"], "docs/adr/").decode().split("\0")
++    for so in sorted(set(re.findall(r"ADR-(\d{4})(?!\d)", l["dac_ta"]))):
++        khop = [p for p in co if p.startswith(f"docs/adr/{so}-")]
++        if len(khop) != 1:
++            raise Dung(RC_GUI, f"đặc tả viện dẫn ADR-{so} mà nền có {len(khop)} tệp")
++        adr += khop
++    phan = [f"# ĐẶC TẢ\n\n{l['dac_ta']}", "# WRITE SET\n\n" + "\n".join(l["ws"])]
++    nguon = [{"tep": l["lease"]["spec_path"], "commit": l["oid"], "sha256": l["lease"]["spec_hash"]}]
++    for p in dict.fromkeys([*l["ws"], *them, *doan_theo, *adr]):
++        if not _duong_sach(p):
++            raise Dung(RC_ARG, f"đường dẫn không sạch: {p!r}")
++        b = _blob(goc, l["nen"], p)
++        if b is None:
++            if p not in l["ws"]:
++                raise Dung(RC_ARG, f"{p} không có ở nền {l['nen'][:12]}")
++            phan.append(f"# TỆP {p}\n\n(chưa có, tạo mới)")
++            continue
++        t, muc = _van(b[1], p), {"tep": p, "commit": l["nen"], "sha256": hashlib.sha256(b[1]).hexdigest()}
++        if p in doan_theo:
++            dong, muc["doan"] = t.split("\n"), sorted(doan_theo[p])
++            if muc["doan"][-1][1] > len(dong):
++                raise Dung(RC_ARG, f"--doan vượt cuối tệp {p} ({len(dong)} dòng)")
++            t = "\n\n".join(f"## dòng {a} tới {z}\n" + "\n".join(dong[a - 1:z]) for a, z in muc["doan"])
++        phan.append(f"# TỆP {p}\n\n{t}")
++        nguon.append(muc)
++    return "\n\n".join(phan), nguon
++
++def goi_api(model, tin):
++    """(biên nhận một phần, chữ trả lời). API trả lỗi HTTP hoặc yêu cầu chưa gửi xong ⇒ api_tu_choi; còn lại đều tính một lượt."""
++    than = json.dumps({"model": model, "messages": tin, "stream": True, "stream_options": {"include_usage": True},
++                       "max_tokens": MAX_TOKENS}, ensure_ascii=False).encode()
++    bn, chu = {"yeu_cau_sha256": hashlib.sha256(than).hexdigest(), "yeu_cau_byte": len(than), "trang_thai": "dut"}, []
++    hoi = urllib.request.Request(URL, than, {"Content-Type": "application/json", "Authorization": KHOA_GIA})
++    het = time.monotonic() + HET_GIO_LUOT
++    try:
++        with urllib.request.urlopen(hoi, timeout=HET_GIO_DOC) as r:
++            bn["http"] = r.status
++            for dong in r:
++                if time.monotonic() > het:
++                    raise TimeoutError(f"quá {HET_GIO_LUOT}s")
++                dong = dong.strip()
++                if dong == b"data: [DONE]":
++                    break
++                if not dong.startswith(b"data: "):
++                    continue
++                d = json.loads(dong[6:])
++                bn.update({k: d[g] for k, g in (("id", "id"), ("model_tra_ve", "model"), ("usage", "usage")) if d.get(g)})
++                for c in d.get("choices") or []:
++                    chu.append((c.get("delta") or {}).get("content") or "")
++                    if c.get("finish_reason"):
++                        bn["finish_reason"] = c["finish_reason"]
++        bn["trang_thai"] = {"stop": "xong", "length": "bi_cat"}.get(bn.get("finish_reason"), "dut")
++    except urllib.error.HTTPError as e:
++        bn.update(http=e.code, trang_thai="api_tu_choi", loi=e.read(300).decode("utf-8", "replace"))
++    except urllib.error.URLError as e:  # urllib chỉ bọc lỗi nối và lỗi gửi: yêu cầu chưa tới API trọn vẹn
++        bn.update(http=None, trang_thai="api_tu_choi", loi=str(e.reason)[:300])
++    except (OSError, http.client.HTTPException, ValueError, AttributeError, TypeError) as e:
++        bn["loi"] = f"{type(e).__name__}: {e}"[:300]
++    return bn, "".join(chu)
++
++def tach_ban_va(dau, chu):
++    """[(tệp, tìm, thay)] theo thứ tự; dòng dấu sai chỗ ⇒ từ chối cả bản vá."""
++    ra, tep, o, gom = [], None, None, {}
++    for dong in chu.split("\n"):
++        if not dong.startswith(dau):
++            if o:
++                gom[o].append(dong)
++            continue
++        lenh = dong[len(dau):].strip()
++        if o is None and lenh.startswith("TEP "):
++            tep = lenh[4:].strip()
++        elif o is None and lenh == "TIM" and tep:
++            o, gom = "TIM", {"TIM": [], "THAY": []}
++        elif o == "TIM" and lenh == "THAY":
++            o = "THAY"
++        elif o == "THAY" and lenh == "HET":
++            ra.append((tep, *("".join(x + "\n" for x in gom[k]) for k in ("TIM", "THAY"))))
++            o = None
++        else:
++            raise Dung(RC_VA, f"dòng dấu sai chỗ: {dong!r}")
++    if o or not ra:
++        raise Dung(RC_VA, "bản vá cụt hoặc không có cụm nào")
++    return ra
++
++def tinh_dich(goc, l, chu):
++    """{tệp trong write set: (mode, bytes) hoặc None} sau khi áp bản vá lên nền."""
++    dich = {p: _blob(goc, l["nen"], p) for p in l["ws"]}
++    for tep, tim, thay in tach_ban_va(l["dau"], chu):
++        if tep not in dich:
++            raise Dung(RC_VA, f"bản vá chạm tệp ngoài write set: {tep!r}")
++        cu = dich[tep]
++        if not tim:
++            if cu is not None:
++                raise Dung(RC_VA, f"{tep}: TIM rỗng nhưng tệp đã có")
++            dich[tep] = ("100644", thay.encode())
++            continue
++        if cu is None:
++            raise Dung(RC_VA, f"{tep}: tệp chưa có mà TIM không rỗng")
++        van, thieu = _van(cu[1], tep), not cu[1].endswith(b"\n")
++        van = "\n" + van + "\n" * thieu
++        if (n := sum(van.startswith("\n" + tim, i) for i in range(len(van)) if van[i] == "\n")) != 1:
++            raise Dung(RC_VA, f"{tep}: cụm TIM khớp {n} chỗ, đòi đúng 1: {tim[:120]!r}")
++        van = van.replace("\n" + tim, "\n" + thay, 1)[1:]
++        dich[tep] = (cu[0], (van[:-1] if thieu and van.endswith("\n") else van).encode())
++    if all(dich[p] == _blob(goc, l["nen"], p) for p in dich):
++        raise Dung(RC_VA, "bản vá không đổi gì so với nền")
++    return dich
++
++def _luot_cuoi(goc, a, l):
++    so = _tinh(doc_so(goc, a.ho_so, l))
++    if not so:
++        raise Dung(RC_LEASE, "lease này chưa có lời gọi nào")
++    n, bn = so[-1]
++    b = b"" if bn.get("trang_thai") != "xong" else (Path(a.ho_so) / _thu_muc(l) / f"goi-{n}" / "tra_loi.txt").read_bytes()
++    if hashlib.sha256(b).hexdigest() != bn.get("tra_loi_sha256") or not b:
++        raise Dung(RC_LUOT, f"lượt {n} không dùng được (trạng thái {bn.get('trang_thai')!r}, hoặc tra_loi.txt lệch băm)")
++    return n, b.decode("utf-8")
++
++def lenh_goi(a, goc):
++    l = doc_lease(goc, a.lease)
++    may = _blob(goc, "refs/remotes/origin/master", ".claude/dev/packet_loop.py")
++    if not may or not re.search(rb'(?m)^HO_CANON = \{[^\n}]*"deepseek"', may[1]):
++        raise Dung(RC_LEASE, "HO_CANON trên origin/master chưa có họ deepseek (ADR-0071 điều h)")
++    so = doc_so(goc, a.ho_so, l)
++    tinh = _tinh(so)
++    if len(tinh) >= TRAN_LUOT:
++        raise Dung(RC_HET, f"lease {l['lease']['lease_id']} đã dùng {len(tinh)}/{TRAN_LUOT} lời gọi (ADR-0071 điều c)")
++    if chua := [n for n, bn in tinh if not bn["_da_day"]]:
++        raise Dung(RC_LEASE, f"lượt {chua} chưa ở trên origin: commit và đẩy hồ sơ trước khi gọi tiếp")
++    if bool(tinh) != bool(a.log):
++        raise Dung(RC_ARG, "lượt sửa cần --log; lượt soạn đầu không nhận --log")
++    log, tm = _quet_log(a.log), Path(a.ho_so) / _thu_muc(l)
++    dau, nguon = dung_yeu_cau(goc, l, a.tep, a.doan)
++    tin = [{"role": "system", "content": HE_THONG.format(d=l["dau"])}, {"role": "user", "content": dau}]
++    ghep = lambda ds: "# LOG VÀ GÓP Ý\n\nTrả lại TOÀN BỘ bản vá so với NỀN, đã sửa.\n\n" + "\n\n".join(ds)  # noqa: E731
++    for i, (n, bn) in enumerate(tinh):
++        if i:
++            tin.append({"role": "user", "content": ghep([p.read_bytes().decode() for p in sorted((tm / f"goi-{n}").glob("log-*.txt"))])})
++        if bn["trang_thai"] == "xong":
++            tin.append({"role": "assistant", "content": (tm / f"goi-{n}" / "tra_loi.txt").read_bytes().decode()})
++    if log:
++        tin.append({"role": "user", "content": ghep(log)})
++    if (dai := sum(len(t["content"].encode()) for t in tin)) > TRAN_BYTE:
++        raise Dung(RC_GUI, f"yêu cầu dài {dai} byte, trần {TRAN_BYTE}: dùng --doan cho tệp lớn")
++    n = len(so) + 1
++    d = tm / f"goi-{n}"
++    bn = {"schema": "deepseek_goi.v1", "lease_id": l["lease"]["lease_id"], "lease_oid": l["oid"], "nen": l["nen"], "luot": len(tinh) + 1,
++          "provider": "deepseek", "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine", "model_yeu_cau": a.model,
++          "bat_dau": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "trang_thai": "dang_goi", "nguon": nguon,
++          "log_sha256": [hashlib.sha256(x.encode()).hexdigest() for x in log]}
++    ghi = lambda: (d / "bien_nhan.json").write_bytes(json.dumps(bn, ensure_ascii=False, indent=1, sort_keys=True).encode() + b"\n")  # noqa: E731
++    d.mkdir(parents=True)  # có sẵn ⇒ FileExistsError: hai phiên không giữ chung một số lượt
++    for i, x in enumerate(log, 1):
++        (d / f"log-{i}.txt").write_bytes(x.encode())
++    ghi()  # giữ lượt TRƯỚC khi chạm mạng: chết giữa chừng vẫn tính
++    kq, chu = goi_api(a.model, tin)
++    (d / "tra_loi.txt").write_bytes(chu.encode())
++    bn.update(kq, tra_loi_sha256=hashlib.sha256(chu.encode()).hexdigest(), xong_luc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++    ghi()
++    print(f"lượt {n}: {bn['trang_thai']} — {d}")
++    if bn["trang_thai"] == "api_tu_choi":
++        raise Dung(RC_API, f"HTTP {bn['http']}: {bn['loi']}")
++    if bn["trang_thai"] != "xong":
++        raise Dung(RC_LUOT, f"lượt gọi không trọn: {bn.get('loi') or bn.get('finish_reason')}")
++    tinh_dich(goc, l, chu)
++    print("bản vá áp được lên nền")
++
++def lenh_ap(a, goc):
++    l = doc_lease(goc, a.lease)
++    n, chu = _luot_cuoi(goc, a, l)
++    dich = tinh_dich(goc, l, chu)
++    if _git(a.cay, "status", "--porcelain", "--untracked-files=all"):
++        raise Dung(RC_VA, f"{a.cay} không sạch")
++    for p, x in dich.items():
++        if x is None:
++            _git(a.cay, "rm", "-q", "--ignore-unmatch", "--", f":(literal){p}")
++            continue
++        oid = _git(a.cay, "hash-object", "-w", "--stdin", vao=x[1]).decode().strip()
++        _git(a.cay, "update-index", "--add", "--cacheinfo", f"{x[0]},{oid},{p}")
++        _git(a.cay, "checkout-index", "-q", "-f", "--", p)
++    print(f"đã áp nguyên văn bản vá lượt {n} vào {a.cay}")
++
++def lenh_kiem(a, goc):
++    l = doc_lease(goc, a.lease, con_han=False)
++    n, chu = _luot_cuoi(goc, a, l)
++    if not re.fullmatch(r"[0-9a-f]{40}", a.commit):
++        raise Dung(RC_ARG, "--commit phải là SHA 40 ký tự")
++    lech = [p for p, x in tinh_dich(goc, l, chu).items() if _blob(goc, a.commit, p) != x]
++    lech += [p for p in _git(goc, "diff", "--name-only", "--no-renames", "-z", l["nen"], a.commit).decode().split("\0") if p and p not in l["ws"]]
++    if lech:
++        raise Dung(RC_KIEM, f"commit khác nền cộng bản vá lượt {n} ở: {', '.join(lech)}")
++    them = sum(int(x.split("\t")[0]) for x in _git(goc, "diff", "--numstat", "--no-renames", l["nen"], a.commit).decode().splitlines())
++    print(json.dumps({"schema": "deepseek_kiem.v1", "commit": a.commit, "luot": n, "khop": True, "dong_them": them,
++                      "du_kien_dong_them": l["lease"]["du_kien_dong_them"]}, ensure_ascii=False))
++
++def main(argv=None):
++    for s in (sys.stdout, sys.stderr):
++        with contextlib.suppress(AttributeError):
++            s.reconfigure(encoding="utf-8", errors="backslashreplace")
++    ap = argparse.ArgumentParser(prog="deepseek_ban_va.py")
++    con = ap.add_subparsers(dest="lenh", required=True)
++    for ten, ham in (("goi", lenh_goi), ("ap", lenh_ap), ("kiem", lenh_kiem)):
++        p = con.add_parser(ten)
++        p.set_defaults(ham=ham)
++        p.add_argument("--lease", required=True)
++        p.add_argument("--ho-so", required=True)
++        p.add_argument("--goc", default=str(ROOT))
++        if ten == "goi":
++            p.add_argument("--model", required=True)
++            for co in ("--tep", "--doan", "--log"):
++                p.add_argument(co, action="append", default=[])
++        else:
++            p.add_argument("--cay" if ten == "ap" else "--commit", required=True)
++    a = ap.parse_args(argv)
++    try:
++        a.ham(a, a.goc)
++    except Dung as e:
++        print(f"DUNG [{e.ma}]: {e}", file=sys.stderr)
++        return e.ma
++    return 0
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/ops/deepseek_ban_va_test.py b/ops/deepseek_ban_va_test.py
+new file mode 100644
+index 0000000..efa3698
+--- /dev/null
++++ b/ops/deepseek_ban_va_test.py
+@@ -0,0 +1,354 @@
++#!/usr/bin/env python3
++"""Phản chứng của ops/deepseek_ban_va.py (#1927). Kho git tạm có origin bare thật; API giả và `gh` giả GIỮ TRẠNG THÁI: ghi mọi yêu cầu nhận
++được, trả lời theo hàng đợi. Cổng lease và bộ quét bí mật là bản thật của kho. Đột biến nạp từ nguồn đã sửa trong bộ nhớ; chỉ tính GIET khi
++ca đích ném `TinHieuChotCa` mang đúng tên nó. Dòng tổng: `deepseek_ban_va tests: N/N ca QUA · M/M dot bien GIET`."""
++import contextlib
++import hashlib
++import http.server
++import io
++import json
++import os
++import subprocess
++import sys
++import tempfile
++import threading
++import types
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++
++for _s in (sys.stdout, sys.stderr):
++    if hasattr(_s, "reconfigure"):
++        _s.reconfigure(encoding="utf-8", errors="backslashreplace")
++ROOT = Path(__file__).resolve().parents[1]
++MA = ROOT / "ops" / "deepseek_ban_va.py"
++NGUON = MA.read_text(encoding="utf-8")
++SPEC, LEASE, SO = "ops/specs/P.md", "ops/leases/l.yaml", "ops/specs/P/deepseek/L1"
++A0 = "mot\nhai\nba\nhai\n"
++os.environ.update(GITHUB_ACTOR="", GITHUB_REPOSITORY="ducthangho/tra-luat", no_proxy="127.0.0.1", NO_PROXY="127.0.0.1", GIT_CONFIG_GLOBAL=os.devnull,
++                  **{f"GIT_{v}_{k}": "t@t" for v in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")})
++
++class TinHieuChotCa(AssertionError):
++    def __init__(self, ca, msg):
++        super().__init__(f"{ca}: {msg}")
++        self.ca = ca
++
++def g(goc, *a):
++    return subprocess.run(["git", "-C", str(goc), "-c", "core.autocrlf=false", *a], check=True, capture_output=True).stdout.decode().strip()
++
++def ghi(goc, **tep):
++    for p, v in tep.items():
++        (f := Path(goc) / p).parent.mkdir(parents=True, exist_ok=True)
++        f.write_bytes(v if isinstance(v, bytes) else v.encode())
++
++def nap(nguon):
++    m = types.ModuleType("dsbv")
++    m.__file__ = str(MA)
++    exec(compile(nguon, str(MA), "exec"), m.__dict__)
++    return m
++
++def va(dau, *cum):
++    """[(tệp, tìm, thay)] → bản vá đúng dạng."""
++    return "lời dẫn\n" + "".join(f"{dau} TEP {p}\n{dau} TIM\n{t}{dau} THAY\n{m}{dau} HET\n" for p, t, m in cum) + "hết"
++
++class May(http.server.BaseHTTPRequestHandler):
++    def log_message(self, *_):
++        pass
++
++    def do_POST(self):
++        s = self.server
++        s.nhan.append((dict(self.headers), json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
++        if s.khi_nhan:
++            s.khi_nhan()
++        ma, chu, ly_do = s.hang.pop(0)
++        self.send_response(ma)
++        self.end_headers()
++        manh = [{"model": "m-that", "id": "i", "choices": [{"delta": {"content": x}}]} for x in chu]
++        manh += [{"choices": [{"delta": {}, "finish_reason": ly_do}], "usage": {"total_tokens": 7}}] if ly_do else []
++        self.wfile.write("".join(f"data: {json.dumps(x)}\n\n" for x in manh).encode() if ma == 200 else chu.encode())
++
++class Ca:
++    """Một kho tạm: origin bare, clone `goc`, worktree hồ sơ `hs`, worktree mã `cay`."""
++    def __init__(self, ten, nguon, tm):
++        self.ten, self.m, self.tm = ten, nap(nguon), Path(tm)
++        self.goc, self.hs, self.cay = self.tm / "goc", self.tm / "hs", self.tm / "cay"
++        g(self.tm, "init", "-q", "--bare", "-b", "master", "xa.git")
++        g(self.tm, "init", "-q", "-b", "master", "goc")
++        g(self.goc, "remote", "add", "origin", str(self.tm / "xa.git"))
++        ghi(self.goc, **{"a.txt": A0, "b.txt": "x\n", "c.txt": "ngoai\n", "crlf.txt": b"a\r\n", "to.txt": "".join(f"d{i}\n" for i in range(1, 10)),
++                         "docs/adr/0071-x.md": "LUAT-BAY-MOT\n", ".claude/dev/packet_loop.py": 'HO_CANON = {"deepseek": "deepseek"}\n'})
++        self.nen = self.commit(self.goc, "master")
++        g(self.goc, "worktree", "add", "-q", "-b", "ops/hs", str(self.hs))
++        g(self.goc, "worktree", "add", "-q", "-b", "agent/x", str(self.cay))
++        self.co_dau, self.dau = True, "@@" + hashlib.sha256(b"L1").hexdigest()[:8]
++        self.m.lp.GOI_GH = lambda *a: subprocess.CompletedProcess(a, 0, json.dumps(
++            [[{"id": 1, "user": {"login": "github-actions[bot]" if self.co_dau else "ai-do"}, "body": "**Lease `L1`** x"}]]
++            if "comments" in " ".join(a) else {"html_url": "https://github.com/ducthangho/tra-luat/issues/5"}), "")
++        self.may = http.server.HTTPServer(("127.0.0.1", 0), May)
++        self.may.nhan, self.may.hang, self.may.khi_nhan = [], [], None
++        threading.Thread(target=self.may.serve_forever, args=(0.01,), daemon=True).start()
++        self.m.URL = f"http://127.0.0.1:{self.may.server_port}/"
++        self.lease()
++
++    def commit(self, cay, nhanh):
++        g(cay, "add", "-A")
++        g(cay, "commit", "-q", "--allow-empty", "-m", "x")
++        g(cay, "push", "-q", "origin", f"HEAD:refs/heads/{nhanh}")
++        return g(cay, "rev-parse", "HEAD")
++
++    def lease(self, spec="Theo ADR-0071.\n", **doi):
++        han = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
++        l = {"packet_issue": 5, "packet_id": "P", "lease_id": "L1", "role": "executor", "provider": "deepseek", "executor": "deepseek",
++             "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine", "reviewer": "google_antigravity",
++             "reviewer_model_family": "gemini", "reviewer_execution_surface": "antigravity", "reviewer_transport": "machine/local",
++             "du_kien_dong_them": 5, "chi_dinh_executor": "deepseek@ADR-0071", "granted_by": "ducthangho", "lease_expires_at_utc": han,
++             "review_class": "sensitive", "effective_review_class": "sensitive", "reviewed_sha_required": self.nen, "start_from_sha": self.nen,
++             "write_set": ["a.txt", "planned:moi.txt"], "spec_path": SPEC, "spec_hash": hashlib.sha256(spec.encode()).hexdigest(), **doi}
++        ghi(self.hs, **{SPEC: spec, LEASE: json.dumps({k: v for k, v in l.items() if v is not None})})
++        self.commit(self.hs, "ops/hs")
++
++    def chay(self, rc, noi, *a):
++        ra, loi = io.StringIO(), io.StringIO()
++        with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
++            that = self.m.main([a[0], "--lease", f"origin/ops/hs:{LEASE}", "--ho-so", str(self.hs), "--goc", str(self.goc), *a[1:]])
++        self.chot(that == rc and noi in ra.getvalue() + loi.getvalue(), f"{a}: đòi rc={rc} kèm {noi!r}, được rc={that}: {loi.getvalue()[-400:]}")
++        return ra.getvalue()
++
++    def goi(self, rc=0, noi="", *a, tra=None):
++        if tra is not None:
++            self.may.hang.append(tra)
++        return self.chay(rc, noi, "goi", "--model", "m", *a)
++
++    def chot(self, dk, msg):
++        if not dk:
++            raise TinHieuChotCa(self.ten, msg)
++
++    def tot(self, *cum):
++        return 200, va(self.dau, *(cum or [("a.txt", "mot\n", "MOT\n"), ("moi.txt", "", "m\n")])), "stop"
++
++    def log(self, chu="LOI-CUA-TEST\n"):
++        ghi(self.tm, log=chu)
++        return "--log", str(self.tm / "log")
++
++    def bn(self, n):
++        return json.loads((self.hs / SO / f"goi-{n}" / "bien_nhan.json").read_text(encoding="utf-8"))
++
++def ca_goi_du(c):
++    c.goi(tra=c.tot())
++    (dau, than), = c.may.nhan
++    chu = than["messages"][1]["content"]
++    for x in ("Theo ADR-0071.", "LUAT-BAY-MOT", A0, "moi.txt"):
++        c.chot(x in chu, f"yêu cầu thiếu {x!r}")
++    c.chot("ngoai" not in chu, "gửi tệp không ai yêu cầu")
++    c.chot(dau["Authorization"] == "Bearer proxy-thay-khoa-that", "header khoá phải là chữ giả cố định")
++    b = c.bn(1)
++    c.chot((b["trang_thai"], b["luot"], b["model_tra_ve"], b["usage"], b["nen"]) == ("xong", 1, "m-that", {"total_tokens": 7}, c.nen), f"biên nhận {b}")
++    c.chot(b["tra_loi_sha256"] == hashlib.sha256((c.hs / SO / "goi-1/tra_loi.txt").read_bytes()).hexdigest(), "băm trả lời")
++    c.chot({x["tep"] for x in b["nguon"]} == {SPEC, "a.txt", "docs/adr/0071-x.md"}, f"nguồn {b['nguon']}")
++
++def ca_ba_luot(c):
++    c.goi(tra=c.tot())
++    c.goi(4, "chưa ở trên origin", *c.log())
++    c.commit(c.hs, "ops/hs")
++    c.goi(2, "lượt sửa cần --log")
++    c.goi(0, "", *c.log(), tra=c.tot())
++    tin = [(t["role"], t["content"]) for t in c.may.nhan[1][1]["messages"]]
++    c.chot([r for r, _ in tin] == ["system", "user", "assistant", "user"] and tin[2][1] == c.tot()[1] and "LOI-CUA-TEST" in tin[3][1], f"hội thoại {tin}")
++    c.commit(c.hs, "ops/hs")
++    c.goi(0, "", *c.log("LOG-BA\n"), tra=c.tot())
++    tin = [t["content"] for t in c.may.nhan[2][1]["messages"]]
++    c.chot(len(tin) == 6 and "LOI-CUA-TEST" in tin[3] and "LOG-BA" in tin[5], "lượt ba phải kể lại đủ hai lượt trước")
++    c.commit(c.hs, "ops/hs")
++    c.goi(9, "3/3", *c.log())
++    c.chot(len(c.may.nhan) == 3, "lượt bốn không được chạm API")
++
++def ca_log_luot_dau(c):
++    c.goi(2, "lượt soạn đầu không nhận --log", *c.log())
++
++def ca_tinh_luot(c):
++    c.goi(10, "HTTP 402", tra=(402, "het tien", None))
++    c.may.khi_nhan = lambda: c.chot(c.bn(2)["trang_thai"] == "dang_goi", "phải giữ lượt trước khi chạm mạng")
++    c.goi(11, "length", tra=(200, "cut", "length"))
++    c.may.khi_nhan = None
++    c.commit(c.hs, "ops/hs")
++    c.goi(11, "không trọn", *c.log(), tra=(200, "cut", None))
++    c.chot([c.bn(n)["trang_thai"] for n in (1, 2, 3)] == ["api_tu_choi", "bi_cat", "dut"] and c.bn(3)["luot"] == 2, "trạng thái các lượt")
++    c.chay(11, "không dùng được", "ap", "--cay", str(c.cay))
++    c.commit(c.hs, "ops/hs")
++    url, c.m.URL = c.m.URL, "http://127.0.0.1:1/"
++    c.goi(10, "HTTP None", *c.log())
++    c.m.URL = url
++    c.goi(12, "ngoài write set", *c.log(), tra=c.tot(("c.txt", "ngoai\n", "x\n")))
++    c.commit(c.hs, "ops/hs")
++    c.goi(9, "3/3", *c.log())
++
++def ca_so_tren_origin(c):
++    c.goi(tra=c.tot())
++    c.commit(c.hs, "ops/khac")
++    g(c.hs, "reset", "-q", "--hard", "HEAD~1")
++    c.goi(4, "origin có lượt gọi mà hồ sơ này chưa có")
++    g(c.hs, "reset", "-q", "--hard", "ORIG_HEAD")
++    p = c.hs / SO / "goi-1/bien_nhan.json"
++    p.write_bytes(p.read_bytes().replace(b'"xong"', b'"api_tu_choi"'))
++    c.goi(4, "khác bản trên origin")
++
++def ca_log_bi_mat(c):
++    c.goi(tra=c.tot())
++    c.commit(c.hs, "ops/hs")
++    c.goi(7, "pkg_secret_scan rc=1", *c.log("x GOCSPX-" + "a" * 24 + "\n"))
++    os.environ["CA_THU_TOKEN"] = "gia-tri-bi-mat-1927"
++    c.goi(7, "CA_THU_TOKEN", *c.log("in ra gia-tri-bi-mat-1927\n"))
++    del os.environ["CA_THU_TOKEN"]
++    c.goi(7, "trần", *c.log("x" * 400_001))
++    c.chot(len(c.may.nhan) == 1, "log bị chặn thì không gọi API")
++
++def ca_nguon_cong_khai(c):
++    ghi(c.goc, **{"a.txt": "BI-MAT-CUC-BO\n"})
++    c.goi(tra=c.tot())
++    c.chot("BI-MAT-CUC-BO" not in json.dumps(c.may.nhan[0][1]), "đọc từ cây làm việc thay vì commit")
++    g(c.goc, "commit", "-qam", "cuc bo")
++    c.lease(start_from_sha=g(c.goc, "rev-parse", "HEAD"))
++    c.goi(7, "không nằm trên origin/master")
++
++def ca_lease_sai(c):
++    for noi, doi in (("chi_dinh_executor", {"chi_dinh_executor": None}), ("hết hạn", {"lease_expires_at_utc": "2026-01-01T00:00:00Z"}),
++                     ("lease executor của deepseek", {"provider": "claude"}), ("lease executor của deepseek", {"role": "reviewer"}),
++                     ("lệch spec_hash", {"spec_hash": "0" * 64}), ("sai dạng", {"write_set": ["../x"]}), ("sai dạng", {"packet_id": "../x"})):
++        c.lease(**doi)
++        c.goi(4, noi)
++    c.co_dau = False
++    c.lease()
++    c.goi(4, "chưa đăng")
++    c.chot(not c.may.nhan, "lease sai thì không gọi API")
++
++def ca_ho_canon(c):
++    ghi(c.goc, **{".claude/dev/packet_loop.py": 'HO_CANON = {"claude": "claude"}  # "deepseek"\n'})
++    c.commit(c.goc, "master")
++    c.goi(4, "điều h")
++
++def ca_nguon_yeu_cau(c):
++    for noi, a in (("vượt cuối", "a.txt:1-99"), ("phải là", "a.txt:3-2"), ("phải là", "a.txt")):
++        c.goi(2, noi, "--doan", a)
++    c.goi(2, "không có ở nền", "--tep", "khong.txt")
++    c.goi(2, "không sạch", "--tep", "docs/../b.txt")
++    c.goi(7, "có CR", "--tep", "crlf.txt")
++    c.lease(spec="Theo ADR-0071 và ADR-0099.\n")
++    c.goi(7, "ADR-0099")
++    c.lease()
++    c.goi(0, "", "--doan", "a.txt:2-3", "--doan", "to.txt:4-5", "--tep", "b.txt", tra=c.tot())
++    chu = c.may.nhan[0][1]["messages"][1]["content"]
++    c.chot("# TỆP a.txt\n\n## dòng 2 tới 3\nhai\nba\n" in chu and "mot" not in chu and "d4\nd5" in chu and "d6" not in chu and "# TỆP b.txt\n\nx\n" in chu, chu)
++
++def ca_ban_va_sai(c):
++    d = c.dau
++    c.goi(tra=c.tot())
++    l = {"lease": {"lease_id": "L1"}, "nen": c.nen, "ws": ["a.txt", "moi.txt"], "dau": d}
++    for noi, chu in (("khớp 2 chỗ", va(d, ("a.txt", "hai\n", "x\n"))), ("khớp 0 chỗ", va(d, ("a.txt", "ot\n", "x\n"))),
++                     ("ngoài write set", va(d, ("c.txt", "ngoai\n", "x\n"))), ("TIM rỗng", va(d, ("a.txt", "", "x\n"))),
++                     ("chưa có", va(d, ("moi.txt", "x\n", "y\n"))), ("không đổi gì", va(d, ("a.txt", "mot\n", "mot\n"))),
++                     ("không có cụm nào", "chữ"), ("cụt", va(d, ("a.txt", "mot\n", "x\n"), ("a.txt", "ba\n", "y\n")).rpartition(f"{d} HET")[0]),
++                     ("sai chỗ", va(d, ("a.txt", "mot\n", f"{d} TIM\n")))):
++        try:
++            c.m.tinh_dich(c.goc, l, chu)
++            c.chot(False, f"{noi}: bản vá sai được nhận")
++        except c.m.Dung as e:
++            c.chot(e.ma == 12 and noi in str(e), f"{noi}: {e.ma} {e}")
++    dich = c.m.tinh_dich(c.goc, l, va(d, ("a.txt", "hai\nba\n", ""), ("a.txt", "mot\nhai\n", "@@ y\n")))
++    c.chot(dich == {"a.txt": ("100644", b"@@ y\n"), "moi.txt": None}, f"hai cụm áp lần lượt: {dich}")
++
++def ca_ap_kiem(c):
++    c.goi(tra=c.tot())
++    c.chay(0, "đã áp", "ap", "--cay", str(c.cay))
++    c.chot((c.cay / "a.txt").read_bytes() == b"MOT\nhai\nba\nhai\n" and (c.cay / "moi.txt").read_bytes() == b"m\n", "nội dung áp")
++    c.chay(12, "không sạch", "ap", "--cay", str(c.cay))
++    h1 = c.commit(c.cay, "agent/x")
++    ra = json.loads(c.chay(0, "", "kiem", "--commit", h1))
++    c.chot((ra["commit"], ra["luot"], ra["dong_them"], ra["du_kien_dong_them"]) == (h1, 1, 2, 5), f"kiem: {ra}")
++    c.commit(c.hs, "ops/hs")
++    c.goi(0, "", *c.log(), tra=c.tot(("a.txt", "ba\n", "BA\n")))
++    c.chay(13, "a.txt, moi.txt", "kiem", "--commit", h1)
++    c.chay(0, "lượt 2", "ap", "--cay", str(c.cay))
++    c.chot((c.cay / "a.txt").read_bytes() == b"mot\nhai\nBA\nhai\n" and not (c.cay / "moi.txt").exists(), "lượt sau áp lên nền, không chồng lượt trước")
++    c.chay(0, '"khop": true', "kiem", "--commit", c.commit(c.cay, "agent/x"))
++    ghi(c.cay, **{"b.txt": "them\n"})
++    c.chay(13, "b.txt", "kiem", "--commit", c.commit(c.cay, "agent/x"))
++    p = c.hs / SO / "goi-2/tra_loi.txt"
++    p.write_bytes(p.read_bytes() + b" ")
++    c.chay(11, "lệch băm", "ap", "--cay", str(c.cay))
++
++CA = {k[3:]: v for k, v in list(globals().items()) if k.startswith("ca_")}
++DB = (  # (tên, chuỗi cũ, chuỗi mới, ca đích)
++    ("tran_4", "TRAN_LUOT, TRAN_BYTE, TRAN_LOG, MAX_TOKENS = 3,", "TRAN_LUOT, TRAN_BYTE, TRAN_LOG, MAX_TOKENS = 4,", "ba_luot"),
++    ("bo_doi_day", "if chua := [n for n, bn in tinh if not bn[\"_da_day\"]]:", "if chua := []:", "ba_luot"),
++    ("bo_doi_log", "if bool(tinh) != bool(a.log):", "if a.log and not tinh:", "ba_luot"),
++    ("nhan_log_luot_dau", "if bool(tinh) != bool(a.log):", "if tinh and not a.log:", "log_luot_dau"),
++    ("bo_lich_su", "for i, (n, bn) in enumerate(tinh):", "for i, (n, bn) in enumerate(tinh[-1:]):", "ba_luot"),
++    ("bo_log_cu", "        if i:\n", "        if False:\n", "ba_luot"),
++    ("tinh_ca_tu_choi", 'if bn.get("trang_thai") != "api_tu_choi"]', "]", "tinh_luot"),
++    ("chi_tinh_luot_xong", 'if bn.get("trang_thai") != "api_tu_choi"]', 'if bn.get("trang_thai") == "xong"]', "tinh_luot"),
++    ("ghi_sau_mang", "    ghi()  # giữ lượt", "    # giữ lượt", "tinh_luot"),
++    ("cut_thanh_xong", '{"stop": "xong", "length": "bi_cat"}', '{"stop": "xong", "length": "xong"}', "tinh_luot"),
++    ("dut_thanh_xong", '.get(bn.get("finish_reason"), "dut")', '.get(bn.get("finish_reason"), "xong")', "tinh_luot"),
++    ("loi_noi_tinh_luot", "bn.update(http=None, trang_thai=\"api_tu_choi\"", "bn.update(http=None, trang_thai=\"dut\"", "tinh_luot"),
++    ("bo_quet_origin", "    if any(n > len(ra) for n, _ in xa):", "    if False:", "so_tren_origin"),
++    ("bo_so_bien_nhan", '        if not bn["_da_day"] and any(m == n for m, _ in xa):', "        if False:", "so_tren_origin"),
++    ("bo_quet_bi_mat", "    if p.returncode:\n        raise Dung(RC_GUI, f\"pkg", "    if False:\n        raise Dung(RC_GUI, f\"pkg", "log_bi_mat"),
++    ("bo_quet_env", "    if lo:\n", "    if False:\n", "log_bi_mat"),
++    ("bo_tran_log", "if len(b) > TRAN_LOG:", "if False:", "log_bi_mat"),
++    ("bo_to_tien", '"refs/remotes/origin/master"], capture_output=True).returncode:', '"refs/remotes/origin/master"], capture_output=True).returncode and False:', "nguon_cong_khai"),
++    ("doc_cay_lam_viec", 'return mode, _git(goc, "cat-file", "blob", oid)', "t = Path(goc) / duong\n    return mode, t.read_bytes() if t.is_file() else _git(goc, 'cat-file', 'blob', oid)", "nguon_cong_khai"),
++    ("bo_han", "if con_han and", "if False and", "lease_sai"),
++    ("bo_cong_lease", "if c.ma != lp.RC_DA_DANG:", "if False:", "lease_sai"),
++    ("chua_dang_duoc_qua", 'raise Dung(RC_LEASE, "lease chưa đăng trên Packet Issue")', "pass", "lease_sai"),
++    ("moi_provider", 'or lease.get("provider") != "deepseek":', "or False:", "lease_sai"),
++    ("moi_vai", 'or lease.get("role") != "executor" or', "or", "lease_sai"),
++    ("bo_spec_hash", 'or hashlib.sha256(dac_ta[1]).hexdigest() != lease.get("spec_hash"):', "or False:", "lease_sai"),
++    ("bo_duong_ws", "not all(map(_duong_sach, ws))", "False", "lease_sai"),
++    ("bo_dang_ten", 'for k in ("packet_id", "lease_id")):', 'for k in ("lease_id",)):', "lease_sai"),
++    ("bo_ho_canon", "if not may or not re.search(", "if False and not re.search(", "ho_canon"),
++    ("ho_canon_ca_chu_thich", '\\{[^\\n}]*"deepseek"', '.*"deepseek"', "ho_canon"),
++    ("bo_adr", "        adr += khop\n", "", "goi_du"),
++    ("adr_thieu_duoc_qua", "if len(khop) != 1:", "if len(khop) > 1:", "nguon_yeu_cau"),
++    ("bo_vuot_cuoi", 'if muc["doan"][-1][1] > len(dong):', "if False:", "nguon_yeu_cau"),
++    ("bo_chot_cr", 'if "\\r" in t:', "if False:", "nguon_yeu_cau"),
++    ("bo_duong_them", "        if not _duong_sach(p):", "        if False:", "nguon_yeu_cau"),
++    ("khoa_that", '"Authorization": KHOA_GIA', '"Authorization": "Bearer " + os.environ.get("DEEPSEEK_API_KEY", "")', "goi_du"),
++    ("bo_chot_ws", "if tep not in dich:", "if dich.setdefault(tep, _blob(goc, l[\"nen\"], tep)) == 0:", "ban_va_sai"),
++    ("khop_nhieu_cho", "for i in range(len(van)) if van[i] == \"\\n\")) != 1:", "for i in range(len(van)) if van[i] == \"\\n\")) < 1:", "ban_va_sai"),
++    ("khop_giua_dong", '"\\n" + tim, i) for i in range(len(van)) if van[i] == "\\n")', "tim, i) for i in range(len(van)))", "ban_va_sai"),
++    ("ghi_de_tep_cu", "            if cu is not None:", "            if False:", "ban_va_sai"),
++    ("khong_doi_duoc_qua", "    if all(dich[p] == _blob", "    if False and all(dich[p] == _blob", "ban_va_sai"),
++    ("nhan_ban_va_cut", "    if o or not ra:", "    if not ra:", "ban_va_sai"),
++    ("bo_chot_sach", 'if _git(a.cay, "status", "--porcelain", "--untracked-files=all"):', "if False:", "ap_kiem"),
++    ("de_lai_tep_luot_truoc", '            _git(a.cay, "rm", "-q", "--ignore-unmatch", "--", f":(literal){p}")\n', "", "ap_kiem"),
++    ("kiem_bo_noi_dung", "if _blob(goc, a.commit, p) != x]", "if False]", "ap_kiem"),
++    ("kiem_bo_ngoai_ws", 'if p and p not in l["ws"]]', "if False]", "ap_kiem"),
++    ("bo_bam_tra_loi", 'if hashlib.sha256(b).hexdigest() != bn.get("tra_loi_sha256") or not b:', "if not b:", "ap_kiem"),
++)
++
++def chay_ca(ten, nguon=NGUON):
++    with tempfile.TemporaryDirectory(prefix="dsbv_", ignore_cleanup_errors=True) as tm:
++        c = None
++        try:
++            c = Ca(ten, nguon, tm)
++            CA[ten](c)
++        except Exception as e:  # noqa: BLE001 — trả nguyên ngoại lệ, không đổi kiểu
++            return e
++        finally:
++            if c:
++                c.may.shutdown()
++                c.may.server_close()
++
++def main():
++    hong = [(t, e) for t in CA if (e := chay_ca(t))]
++    song = []
++    for ten, cu, moi, dich in DB:
++        e = chay_ca(dich, NGUON.replace(cu, moi)) if NGUON.count(cu) == 1 and dich in CA else f"mốc khớp {NGUON.count(cu)} lần"
++        if not (isinstance(e, TinHieuChotCa) and e.ca == dich):
++            song.append((ten, e))
++    for t, e in hong + song:
++        print("HONG", t, type(e).__name__, str(e)[:600])
++    print(f"deepseek_ban_va tests: {len(CA) - len(hong)}/{len(CA)} ca QUA · {len(DB) - len(song)}/{len(DB)} dot bien GIET")
++    return 1 if hong or song else 0
++
++if __name__ == "__main__":
++    sys.exit(main())

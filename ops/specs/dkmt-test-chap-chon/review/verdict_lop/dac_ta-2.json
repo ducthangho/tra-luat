@@ -1,0 +1,79 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-test-chap-chon",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b6caa23360d801b25dcd8dcf580e831fa6b269a7382ef3863c74c0dcfe3547b8",
+  "luc": "2026-12-25T03:31:03Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "test-phu-thuoc-toc-do-may",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dung-cong-da-nha",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-cau-hinh-bao-sai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-test-mat-rang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dung-cong-da-nha",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/ban-thu.patch @@ -59,6 +60,37 @@ (closed_port giu UDP trong HELD_PORTS, dai 20000..31999); IN/va-cham.py:48-51; IN/r2.md:83-85,178-180"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "test-phu-thuoc-toc-do-may",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/ban-thu.patch @@ -732,6 +817,11 @@, @@ -865,22 +956,33 @@, @@ -918,20 +1027,22 @@, @@ -784,15 +872,21 @@, @@ -629,7 +629,21 @@, @@ -496,6 +532,20 @@, @@ -548,22 +614,33 @@; IN/may-cham.sh:7-10; IN/r2.md:101-110"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "loi-cau-hinh-bao-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/ban-thu.patch @@ -2099,6 +2099,8 @@ (dc-router.py _say_hello tra str(exc), renewed); IN/ban-thu.patch @@ -1122,6 +1233,20 @@ (py:wrong_setting rc=20); dc-router.py:2236-2239; IN/r2.md:88-95"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "ca-test-mat-rang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/dot-bien.py:24,31-33; IN/ban-thu.patch @@ -1122,6 +1233,20 @@; dc-mcp-server.mjs:1363,2464; IN/r2.md:94-95"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:49,72-73,125,129-130,145; IN/ten-ca.py:1-15"
+    }
+  ]
+}

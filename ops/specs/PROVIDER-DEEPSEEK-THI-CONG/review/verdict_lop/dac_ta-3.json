@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-THI-CONG",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b00a93c129b63942059e74ffe1577bb978672c30e60116ea3d3df19129d78186",
+  "luc": "2026-12-25T03:14:13Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/PROVIDER-DEEPSEEK-THI-CONG/review/r3-l3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "S08",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cong-bien-nhan-luong-ngu-va-ho-canon",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [
+        "S08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S02",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/PROVIDER-DEEPSEEK-THI-CONG-r3.md:109,113,119-121,126,207,209-215 neo _ds_hop_le trước _1174_same_family (.claude/dev/packet_loop.py:675) trong khối try ném ValueError ra 8, khai đủ phạm vi 6 trường danh tính không phân biệt hoa thường cùng 2 gốc claude/AG trong P06, neo chốt vai cmd_init (4) trước _identity (:785-788), và khớp thứ tự hình dạng (2) -> cổng lease (7) -> so state (4) ở _verify_lease_ref (:2803-2869)."
+    },
+    {
+      "finding_id_truoc": "S03",
+      "class_slug": "cong-bien-nhan-luong-ngu-va-ho-canon",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/PROVIDER-DEEPSEEK-THI-CONG-r3.md:111,122-124,128,217-222 bổ sung _doi_ho_canon(nc) ngay trước dòng ho = lambda (.claude/dev/packet_loop.py:2929, giữ nguyên ký tự cho r812_ho_theo_ten_provider) bảo vệ cả ba cửa gọi _du_dieu_kien_approve (record-review, mo-lai, accept/_slug_connector), thêm _doi_ho_canon(nc) ngay sau slug_cn (:3156) trong cmd_accept cho nhánh connector sạch mà không đổi hành vi họ cũ, và khoá bằng P09a-P09d."
+    },
+    {
+      "finding_id_truoc": "S06",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/PROVIDER-DEEPSEEK-THI-CONG-r3.md:29,74,130,136,139-140,244-252,287-292 gỡ lời chat ngày 24-12-2026 khỏi căn cứ đóng băng và cấp lease, đòi chủ kho duyệt đúng spec_sha256 (QĐ2, khớp nguồn dẫn ADR-0071), human_audited (QĐ3), duyệt merge neo SHA (QĐ4), chủ kho cấp lease không dùng uỷ quyền thường trực (QĐ5) với bản ghi hộ đúng docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md:182-188 và bổ sung bảng đối chiếu A6."
+    }
+  ]
+}

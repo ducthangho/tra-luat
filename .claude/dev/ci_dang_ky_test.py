@@ -452,7 +452,7 @@ def _cai_truc_tiep(args):
         return _LenhRuff("KHONG" if valid else "KHONG_PHAN_TICH_DUOC", related=True)
     if len(reqs) != 1:
         return _LenhRuff("KHONG_PHAN_TICH_DUOC", related=True)
-    return _LenhRuff("GHIM" if ruff[0][3] == "==0.15.15" else "KHONG_GHIM", related=True)
+    return _LenhRuff("GHIM" if ruff[0][3] == "==0.17.8" else "KHONG_GHIM", related=True)
 
 
 def _nhan_lenh(tok):
@@ -652,7 +652,7 @@ def loi_ruff_ci(source=None):
     outside = [f"{jn}/bước {i + 1}" for jn, ks in kinds.items() for i, k in enumerate(ks) if k == "KHONG_PHAN_TICH_DUOC"]
     reason = f"; ngoài miền cú pháp: {outside}" if outside else ""
     checks = [
-        (installs and not bad_pin, f"CI không chứng minh ghim Ruff 0.15.15 (job: {bad_pin or 'không job nào cài Ruff'}{reason})"),
+        (installs and not bad_pin, f"CI không chứng minh ghim Ruff 0.17.8 (job: {bad_pin or 'không job nào cài Ruff'}{reason})"),
         (installs and not bad_probe, f"CI không in probe Ruff --version (job: {bad_probe or 'không job nào cài Ruff'})"),
         (before, "CI không provision Ruff trước test registry trong cùng job "
                  f"(job chạy test registry: {callers or 'KHÔNG CÓ'})"),
@@ -868,10 +868,10 @@ LENH_REGISTRY = frozenset({"git config --global core.autocrlf false", "git confi
                            "git config --global core.abbrev 7", "actions/checkout@v4", "actions/setup-python@v5",
                            "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
                            "bash ops/cai_cong_cu.sh shellcheck", "bash ops/cai_cong_cu.sh rg",
-                           "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.15.15",
+                           "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.17.8",
                            "ruff --version", "python .claude/dev/ci_dang_ky_test.py --chay"})
 # wp1113: gan `if:` duong nhanh + buoc liet ke buoc bo (rà vung: chi echo dung mau, xem _bo_che_do_job).
-BAM_GATE_REGISTRY = "3a7d54b26d667dab3d3dbc10cb98eb6697d42e12e903b65252736b55ab90abe2"
+BAM_GATE_REGISTRY = "04baa0e310ff9682467d727b89b0a7d9f599130c997aea57f9905d71edae7889"
 # WP748 r16: hai job nay la `targeted_mutant_gate` (NHANH_DON_DUOC_DICH, gom `--gop-dich`, tran 30 phut).
 # #910 pha B (PR #917, a7da463): tran job manh 30 -> 150; job gom van 10.
 # wp1113: hai job mang `if:` duong nhanh o buoc + buoc liet ke / gom KHONG DO.
@@ -4034,16 +4034,16 @@ def phan_chung():
     # Doi DUNG LOAI thong diep, khong phai `bool(loi)`: bo ghim lam CA ghim LAN probe do, nen ca
     # cu van xanh khi da XOA HAN chot ghim — do duoc 102/102 (luot 8, P2 #2).
     _them("ruff-pin-required", bool(ci_source) and any("ghim Ruff" in m for m in
-          loi_ruff_ci(ci_source.replace("ruff==0.15.15", "ruff", 1))[0]))
+          loi_ruff_ci(ci_source.replace("ruff==0.17.8", "ruff", 1))[0]))
     _them("ruff-version-probe-required", bool(ci_source) and any("probe Ruff" in m for m in
           loi_ruff_ci(ci_source.replace("ruff --version", "ruff --help", 1))[0]))
-    _ruff = {"name": "cài Ruff 0.15.15 và in probe dương",
-             "run": "python -m pip install --quiet ruff==0.15.15\nruff --version\n"}
+    _ruff = {"name": "cài Ruff 0.17.8 và in probe dương",
+             "run": "python -m pip install --quiet ruff==0.17.8\nruff --version\n"}
     _reg = {"name": "test registry", "run": "python .claude/dev/ci_dang_ky_test.py --chay"}
     _khac = {"name": "khác", "run": "python x.py"}
     def _p(lenh): return {"name": "cài Ruff (biến thể)", "run": lenh + "\nruff --version\n"}
     _probe_truoc = {"name": "cài Ruff (probe trước)",  # probe dat TRUOC lenh cai
-                    "run": "ruff --version\npython -m pip install --quiet ruff==0.15.15\n"}
+                    "run": "ruff --version\npython -m pip install --quiet ruff==0.17.8\n"}
     def _wf(jobs, env=None, defaults=None):
         d = {"on": "push", "jobs": jobs}
         if env: d["env"] = env
@@ -4060,14 +4060,14 @@ def phan_chung():
                              "gate-registry": {"steps": [_probe_truoc, _reg]}}, None, 1),
     ]
     _g = {"steps": [_ruff, _khac]}
-    _pm = dict(_ruff, run="python -m pip install --quiet ruff==0.15.15\npython -m ruff --version\n")
-    _pc = dict(_ruff, run="python -m pip install --quiet ruff==0.15.15\nruff   --version\n")
-    _toml = dict(_ruff, run='python -m pip install --quiet ruff==0.15.15\nprintf "%s\\n" "[lint]\n'
+    _pm = dict(_ruff, run="python -m pip install --quiet ruff==0.17.8\npython -m ruff --version\n")
+    _pc = dict(_ruff, run="python -m pip install --quiet ruff==0.17.8\nruff   --version\n")
+    _toml = dict(_ruff, run='python -m pip install --quiet ruff==0.17.8\nprintf "%s\\n" "[lint]\n'
                             'select = [\\"E\\"]  # chu thich" > ruff.toml\nruff --version\n')
-    _nhay = dict(_ruff, run='python -m pip install --quiet ruff==0.15.15\necho "a ; b && c | d"\n'
+    _nhay = dict(_ruff, run='python -m pip install --quiet ruff==0.17.8\necho "a ; b && c | d"\n'
                             'ruff --version\n')
     _tab = dict(_reg, run="python .claude/dev/ci_dang_ky_test.py\t--chay")
-    _pmm = dict(_ruff, run="python -m pip install --quiet ruff==0.15.15\npython -mruff --version\n")
+    _pmm = dict(_ruff, run="python -m pip install --quiet ruff==0.17.8\npython -mruff --version\n")
     _FX += [
         ("probe-dang-module", {"gate": _g, "gate-registry": {"steps": [_pm, _reg]}}, None, 0),
         ("probe-thua-khoang-trang", {"gate": _g, "gate-registry": {"steps": [_pc, _reg]}}, None, 0),
@@ -4081,23 +4081,23 @@ def phan_chung():
                    ("if-chi-linux", {"if": "runner.os == 'Linux'"})]:
         _FX.append((_t, {"gate": {"steps": [_ruff]},
                          "gate-registry": {"steps": [dict(_ruff, **_b), _reg]}}, None, 1))
-    _PIN = "python -m pip install ruff==0.15.15"
+    _PIN = "python -m pip install ruff==0.17.8"
     _KPT = "KHONG_PHAN_TICH_DUOC"
     for _t, _run, _nhan in [
             ("ghim-chuan", _PIN, "GHIM"),
-            ("tien-to-pip", "pip install ruff==0.15.15", "GHIM"),
-            ("tien-to-pip3", "pip3 install ruff==0.15.15", "GHIM"),
-            ("tien-to-uv-pip", "uv pip install ruff==0.15.15", "GHIM"),
-            ("tien-to-python3", "python3 -m pip install ruff==0.15.15", "GHIM"),
-            ("tuy-chon-quiet", "python -m pip install --quiet ruff==0.15.15", "GHIM"),
-            ("tuy-chon-q", "python -m pip install -q ruff==0.15.15", "GHIM"),
-            ("tuy-chon-no-cache-dir", "python -m pip install --no-cache-dir ruff==0.15.15", "GHIM"),
+            ("tien-to-pip", "pip install ruff==0.17.8", "GHIM"),
+            ("tien-to-pip3", "pip3 install ruff==0.17.8", "GHIM"),
+            ("tien-to-uv-pip", "uv pip install ruff==0.17.8", "GHIM"),
+            ("tien-to-python3", "python3 -m pip install ruff==0.17.8", "GHIM"),
+            ("tuy-chon-quiet", "python -m pip install --quiet ruff==0.17.8", "GHIM"),
+            ("tuy-chon-q", "python -m pip install -q ruff==0.17.8", "GHIM"),
+            ("tuy-chon-no-cache-dir", "python -m pip install --no-cache-dir ruff==0.17.8", "GHIM"),
             ("tuy-chon-disable-pip-version-check",
-             "python -m pip install --disable-pip-version-check ruff==0.15.15", "GHIM"),
-            ("tuy-chon-no-input", "python -m pip install --no-input ruff==0.15.15", "GHIM"),
-            ("ten-hoa-thuong", "python -m pip install Ruff==0.15.15", "GHIM"),
-            ("extras", 'python -m pip install "ruff[all]==0.15.15"', "GHIM"),
-            ("noi-dong", "python -m pip install \\\n  ruff==0.15.15", "GHIM"),
+             "python -m pip install --disable-pip-version-check ruff==0.17.8", "GHIM"),
+            ("tuy-chon-no-input", "python -m pip install --no-input ruff==0.17.8", "GHIM"),
+            ("ten-hoa-thuong", "python -m pip install Ruff==0.17.8", "GHIM"),
+            ("extras", 'python -m pip install "ruff[all]==0.17.8"', "GHIM"),
+            ("noi-dong", "python -m pip install \\\n  ruff==0.17.8", "GHIM"),
             ("chay-ruff-khong-phai-cai", "ruff check .", "KHONG"),
             ("chay-module", "python -m ruff --version", "KHONG"),
             ("chay-module-py3", "python3 -m ruff check .", "KHONG"),
@@ -4114,15 +4114,15 @@ def phan_chung():
             ("toan-tu-lon-hon", 'python -m pip install "ruff>=0.16"', "KHONG_GHIM"),
             ("toan-tu-la", 'python -m pip install "ruff<>0.16"', "KHONG_GHIM"),
             ("extras-khong-ghim", 'python -m pip install "ruff[all]"', "KHONG_GHIM"),
-            ("co-gan-bang", "python -m pip install --target=tmp ruff==0.15.15", _KPT),
-            ("co-ngan-lien", "python -m pip install -ttmp ruff==0.15.15", _KPT),
-            ("co-chua-biet", "python -m pip install --no-such-flag ruff==0.15.15", _KPT),
+            ("co-gan-bang", "python -m pip install --target=tmp ruff==0.17.8", _KPT),
+            ("co-ngan-lien", "python -m pip install -ttmp ruff==0.17.8", _KPT),
+            ("co-chua-biet", "python -m pip install --no-such-flag ruff==0.17.8", _KPT),
             ("cai-them-goi-khac", _PIN + " requests", _KPT),
             ("hai-ban-ruff", _PIN + ' "ruff>=0.16"', _KPT),
             ("go-cai", _PIN + "\npip uninstall -y ruff", _KPT),
             ("trinh-ngoai-khuon", _PIN + "\npdm remove ruff", _KPT),
             ("upgrade-sau-ghim", _PIN + "\npython -m pip install --upgrade ruff", _KPT),
-            ("tuy-chon-truoc-install", "python -m pip --quiet install ruff==0.15.15", _KPT)]:
+            ("tuy-chon-truoc-install", "python -m pip --quiet install ruff==0.17.8", _KPT)]:
         _them("nhan-" + _t, _phan_loai_cai_ruff(_run + "\nruff --version\n")[0] == _nhan)
     _them("tap-tien-to-khop-ky-vong", list(_TIEN_TO_CAI) == [
         ["pip"], ["pip3"], ["uv", "pip"], ["python", "-m", "pip"], ["python3", "-m", "pip"]])
@@ -4134,22 +4134,22 @@ def phan_chung():
         ("module-extras", _PIN + "\npython -m 'ruff[all]' --version", 1),
         ("probe-help-version", _PIN + "\nruff --help --version", 1),
         ("probe-subcommand-version", _PIN + "\nruff check --version", 1),
-        ("extras-sai-ky-tu", "pip install 'ruff[!]==0.15.15'\nruff --version", 1),
-        ("extras-dau-phay-treo", "pip install 'ruff[all,]==0.15.15'\nruff --version", 1),
+        ("extras-sai-ky-tu", "pip install 'ruff[!]==0.17.8'\nruff --version", 1),
+        ("extras-dau-phay-treo", "pip install 'ruff[all,]==0.17.8'\nruff --version", 1),
         ("quote-chua-dong", _PIN + "\nruff --version\n'", 1),
-        ("noi-giua-token", "pi\\\np install ruff==0.15.15\nruff --version", 0),
-        ("ansi-c-ngoai-mien", "pip install $'ruff==0.15.15'\nruff --version", 1),
+        ("noi-giua-token", "pi\\\np install ruff==0.17.8\nruff --version", 0),
+        ("ansi-c-ngoai-mien", "pip install $'ruff==0.17.8'\nruff --version", 1),
         ("probe-truoc-va-sau", "ruff --version\n" + _PIN + "\nruff --version", 0),
         ("or-ngoai-mien", _PIN + " || ruff --version", 1),
         ("pipe-ngoai-mien", _PIN + " | ruff --version", 1),
         ("background-ngoai-mien", _PIN + " & ruff --version", 1),
         ("requirement-dong", 'pip install "$PACKAGE"\nruff --version', 1),
-        ("extras-glob-khong-quote", "pip install ruff[all]==0.15.15\nruff --version", 1),
+        ("extras-glob-khong-quote", "pip install ruff[all]==0.17.8\nruff --version", 1),
     ]:
         _FX.append((_t, {"gate": {"steps": [{"run": _run}, _reg]}}, None, _want))
     for _t, _run in [("and-thieu-trai", "&& " + _PIN), ("and-thieu-phai", _PIN + " &&"),
                      ("than-ham", "f() {\n" + _PIN + "\n}"), ("nhom-lenh", "{\n" + _PIN + "\n}"),
-                     ("ten-goi-dong", 'pip install "r${X}ff==0.15.15"'), ("dau-cham-phay-rong", "; " + _PIN)]:
+                     ("ten-goi-dong", 'pip install "r${X}ff==0.17.8"'), ("dau-cham-phay-rong", "; " + _PIN)]:
         _FX.append((_t, {"gate": {"steps": [_ruff, {"run": _run}, _reg]}}, None, 1))
     _FX += [
         ("registry-module", {"gate": {"steps": [_ruff, {"run": "python -m ci_dang_ky_test --chay"}]}}, None, 0),
@@ -4198,7 +4198,7 @@ def phan_chung():
     for _t, _prefix in [("python-u", "python -u -m pip"), ("python-X", "python -X utf8 -m pip"),
                         ("python-B", "python3 -B -m pip"), ("python-minor", "python3.12 -m pip"),
                         ("mpip-lien", "python -mpip")]:
-        _FX.append((_t, {"gate": {"steps": [_p(_prefix + " install ruff==0.15.15"), _reg]}}, None, 0))
+        _FX.append((_t, {"gate": {"steps": [_p(_prefix + " install ruff==0.17.8"), _reg]}}, None, 0))
     _install, _probe = {"run": _PIN}, {"run": "ruff --version"}
     for _t, _steps, _want in [
         ("probe-buoc-sau", [_install, _probe, _reg], 0),
@@ -4282,10 +4282,10 @@ def phan_chung():
               any("ngoài miền cú pháp" in m and "gate/bước 2" in m for m in _errors))
     # R13 lexical-boundary: consumer tự từ chối; không mượn lỗi runtime của shell.
     for _t, _run in [
-        ("cr-installer", "pip\rinstall ruff==0.15.15\nruff --version"),
+        ("cr-installer", "pip\rinstall ruff==0.17.8\nruff --version"),
         ("cr-probe", _PIN + "\nruff\r--version"),
         ("cr-pin", _PIN + "\r\nruff --version"),
-        ("cr-prefix", "python\r-m\rpip install ruff==0.15.15\nruff --version"),
+        ("cr-prefix", "python\r-m\rpip install ruff==0.17.8\nruff --version"),
     ]:
         _FX.append((_t, {"gate": {"steps": [{"run": _run}, _reg]}}, None, 1))
     for _t, _run, _want in [

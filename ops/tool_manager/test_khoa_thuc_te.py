@@ -17,7 +17,7 @@ TRUONG = {"key", "owner_source", "pin", "approved_version", "verified", "evidenc
 UP, UE, OK = "update_available", "unpinned_explained", "ok"
 KY_VONG = {  # khóa → (trạng thái tại mốc chụp, bản đã duyệt)
     "actionlint": (UP, "1.7.7"), "bash": (UE, None), "cffi": (UE, None), "git": (UE, None), "jsonschema": (OK, "4.26.0"),
-    "pypdf": (UE, None), "python": (UE, None), "PyYAML": (UP, "6.0.3"), "rg": (UE, None), "ruff": (UP, "0.15.15"),
+    "pypdf": (UE, None), "python": (UE, None), "PyYAML": (UP, "6.0.3"), "rg": (UE, None), "ruff": (OK, "0.17.8"),
     "shellcheck": (UE, None)}
 TEN = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
 MAU_GOI = re.compile(rf"({TEN})(?:\[{TEN}(?:,{TEN})*\])?(.*)")

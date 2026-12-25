@@ -79,9 +79,9 @@ jobs:
       - name: G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6 #637)
         shell: bash
         run: python ops/cong_cu.py kiem-tra --json
-      - name: cài Ruff 0.15.15 và in probe dương
+      - name: cài Ruff 0.17.8 và in probe dương
         run: |
-          python -m pip install --quiet ruff==0.15.15
+          python -m pip install --quiet ruff==0.17.8
           ruff --version
       # KHÔNG có CI_DANG_KY_SU_KIEN/GOC/DAU: vắng biến diff ⇒ kế hoạch ĐỦ cho mọi bộ (fail-closed #643).
       - name: test registry (phạm vi + các bộ chưa được nối)

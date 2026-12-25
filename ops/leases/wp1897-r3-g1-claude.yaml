@@ -48,8 +48,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-25T00:58:00Z'
 heartbeat_at: '2026-12-25T00:58:00Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T09:00:47Z'
-lease_expires_at_utc: '2026-12-25T12:58:00Z'
+lease_until: '2026-12-25T09:00:59Z'
+lease_expires_at_utc: '2026-12-25T09:00:59Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on:
@@ -115,5 +115,6 @@ land_obligations:
 - tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1897-r3-g1-lease ngay
   sau merge/land.
 status: withdrawn
-withdrawn_at_utc: '2026-12-25T09:00:47Z'
-withdrawn_reason: 'PR #1921 merged at 6aa6ba8b7a865b2f4b957596a3b0ecbe814fc7f3'
+withdrawn_at_utc: '2026-12-25T09:01:59Z'
+withdrawn_reason: 'PR #1921 merged to master at 6aa6ba8b7a865b2f4b957596a3b0ecbe814fc7f3
+  (Pha B2b-1 Ruff 0.17.8); lease withdrawn per M8/ADR-0060.'

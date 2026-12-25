@@ -399,13 +399,18 @@ function assertNoControlChars(value, label) {
   }
 }
 
+/** A setting that can never work: nothing was sent, and waiting for the computer does not help. */
+class ConfigError extends Error {
+  dkmtStage = 'pre_exec';
+}
+
 function assertHeaderSafeAscii(value, label) {
   if (!value) return;
   const str = String(value);
   for (let i = 0; i < str.length; i += 1) {
     const code = str.charCodeAt(i);
     if (code < 0x20 || code > 0x7e) {
-      throw new Error(`Invalid non-ASCII or control character in ${label}`);
+      throw new ConfigError(`Invalid non-ASCII or control character in ${label}`);
     }
   }
 }
@@ -426,13 +431,13 @@ function validateEndpointUrl(url, label) {
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error(`Invalid ${label} URL`);
+    throw new ConfigError(`Invalid ${label} URL`);
   }
   if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
-    throw new Error(`Invalid ${label} URL scheme or host`);
+    throw new ConfigError(`Invalid ${label} URL scheme or host`);
   }
   if (parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)) {
-    throw new Error(`Remote ${label} must use https://`);
+    throw new ConfigError(`Remote ${label} must use https://`);
   }
   return url.replace(/\/+$/, '');
 }
@@ -1081,7 +1086,7 @@ function parseProxyUrl(raw) {
     assertHeaderSafeAscii(text, 'proxy URL');
     parsed = new URL(text.includes('://') ? text : `http://${text}`);
   } catch {
-    throw new Error('Invalid proxy URL');
+    throw new ConfigError('Invalid proxy URL');
   }
   if (
     parsed.protocol !== 'http:' ||
@@ -1091,7 +1096,7 @@ function parseProxyUrl(raw) {
     !['', '/'].includes(parsed.pathname) ||
     parsed.port === '0'
   ) {
-    throw new Error('Invalid proxy URL (only plain http://host:port proxy supported)');
+    throw new ConfigError('Invalid proxy URL (only plain http://host:port proxy supported)');
   }
   return parsed;
 }
@@ -1107,7 +1112,7 @@ function chooseProxy(parsedUrl, port, alias) {
   if (isLoopbackHost(hostL) || settings.mode === 'direct') return direct;
   if (settings.noProxy.some((e) => bypassEntryMatches(e, hostL, port))) return direct;
   if (settings.mode === 'manual') {
-    if (!settings.url) throw new Error('proxy.mode is manual but proxy.url is empty');
+    if (!settings.url) throw new ConfigError('proxy.mode is manual but proxy.url is empty');
     parseProxyUrl(settings.url);
     return { url: settings.url, mayGoDirect: false, settings };
   }
@@ -1177,7 +1182,7 @@ function openHttpsViaConnectProxy(route, targetHost, targetPort, connectTimeoutM
         const pass = decodeURIComponent(pParsed.password || '');
         proxyAuthHeader = `Proxy-Authorization: Basic ${Buffer.from(`${user}:${pass}`, 'utf8').toString('base64')}`;
       } catch {
-        reject(preExecError('Invalid proxy credentials encoding'));
+        reject(new ConfigError('Invalid proxy credentials encoding'));
         return;
       }
     }
@@ -1752,7 +1757,7 @@ async function sayHello(device, tunnel, limitMs, secrets) {
   const ask = () =>
     askHost(device, 'GET', url, buildHeaders(tunnel), null, limitMs, CONNECT_TIMEOUT_MS, null, false, device.alias, true);
   const off = (why) => preExecError(`host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; ${why}`);
-  const notThere = (err) => Promise.reject(err instanceof WrongPcError || /^Invalid /.test(err.message) ? err : off(err.message));
+  const notThere = (err) => Promise.reject(err instanceof WrongPcError || err instanceof ConfigError ? err : off(err.message));
   let res = await ask().catch(notThere);
   const renewed = relayRefusedToken(res) && (await tryAutoRefreshTunnelToken(tunnel, secrets));
   if (renewed) res = await ask().catch(notThere);

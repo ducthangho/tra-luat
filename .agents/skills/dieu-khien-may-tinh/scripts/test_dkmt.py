@@ -224,6 +224,23 @@ class RawPort:
         self.sock.close()
 
 
+CONSOLE_OF = """import ctypes, sys
+k, u = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("user32")
+k.GetConsoleWindow.restype, u.IsWindowVisible.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+k.FreeConsole()
+if k.AttachConsole(int(sys.argv[1])):
+    print("visible" if u.IsWindowVisible(k.GetConsoleWindow()) else "hidden")
+else:
+    print("none, error", ctypes.get_last_error())
+"""
+
+
+def has_a_hidden_console(pid):
+    """Without a console of its own, a background program opens a window for each console program it runs."""
+    p = subprocess.run([sys.executable, "-c", CONSOLE_OF, str(pid)], capture_output=True, encoding="utf-8", timeout=60)
+    assert p.stdout.strip() == "hidden", f"the console of {pid}: {p.stdout}{p.stderr}"
+
+
 def clean_env(home: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
@@ -593,7 +610,8 @@ def far_cases(router, tmp, kind):
             {"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{far.port}", "token": "relay-token"}}})
         if kind == "daemon":
             run = partial(subprocess.run, env=env, stdout=subprocess.PIPE, encoding="utf-8", timeout=60)
-            run(router + ["daemon", "start"], stdout=subprocess.DEVNULL)
+            run(router + ["daemon", "start"], stderr=subprocess.PIPE)  # hangs when the daemon keeps these pipes
+            far.status = lambda: json.loads(run(router + ["daemon", "status"]).stdout)
         else:
             server = subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
 
@@ -607,6 +625,11 @@ def far_cases(router, tmp, kind):
         finally:
             far.close()
             run(router + ["daemon", "stop"]) if kind == "daemon" else server.communicate(timeout=30)
+
+    def hidden_console():
+        with session() as far:
+            wait_until(lambda: far.status()["running"], "the daemon has not started")
+            has_a_hidden_console(far.status()["pid"])
 
     def asked_once():
         with session() as far:
@@ -678,6 +701,8 @@ def far_cases(router, tmp, kind):
         cases["lost:silent"] = partial(lost_answer, SILENT)
         cases["lost:broken"] = partial(lost_answer, say(body=CUT))
         cases["lost:nameless"] = partial(lost_answer, say(502, named=False, last=True))
+    if kind == "daemon" and WINDOWS:
+        cases["hidden_console"] = hidden_console
     return {f"far:{n}": f for n, f in cases.items()}
 
 
@@ -846,13 +871,11 @@ def hostd_cases(hostd: str, tmp: Path):
                 self.run("stop", "--force", rc=None)
 
         def run(self, *args, rc=0):
-            with open(self.home / "out", "w+", encoding="utf-8") as out:
-                p = subprocess.run([hostd, "host", *args, "--state-path", str(self.state)], env=clean_env(self.home),
-                                   stdin=subprocess.DEVNULL, stdout=out, stderr=out, timeout=100)
-                out.seek(0)
-                text = out.read()
-            assert rc is None or p.returncode == rc, f"{args}: exit code {p.returncode}: {text}"
-            return text
+            # Hangs when the host keeps this pipe.
+            p = subprocess.run([hostd, "host", *args, "--state-path", str(self.state)], env=clean_env(self.home), timeout=100,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
+            assert rc is None or p.returncode == rc, f"{args}: exit code {p.returncode}: {p.stdout}"
+            return p.stdout
 
         def start(self, rc=0):
             return self.run("start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME",
@@ -1055,6 +1078,11 @@ def hostd_cases(hostd: str, tmp: Path):
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
         cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)
+    if WINDOWS:
+        def hidden_console():
+            with Rig() as r:
+                has_a_hidden_console(r.old["mcpPid"])
+        cases["hidden_console"] = hidden_console
     named = PC_HEADER.encode() + b": " + PC.encode() + b"\r\n"
     cases["unsure_means_no:old_host"] = partial(
         unsure_means_no, b"HTTP/1.1 404 Not Found\r\n" + named + b"Content-Length: 2\r\n\r\n{}")

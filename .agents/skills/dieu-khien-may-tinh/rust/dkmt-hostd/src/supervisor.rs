@@ -796,7 +796,9 @@ fn spawn_supervise_detached(exe: &Path, port: u16, state_path: &Path) -> Result<
             ptr::null(),
             ptr::null(),
             0,
-            0x0800_0000 | 0x0000_0008 | 0x0000_0200,
+            // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP. Never add DETACHED_PROCESS: Windows then ignores
+            // CREATE_NO_WINDOW, and every console program the host runs opens a window of its own.
+            0x0800_0000 | 0x0000_0200,
             ptr::null(),
             ptr::null(),
             &si,

@@ -1,0 +1,64 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-hostd-ghi-trang-thai-3",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "3b9de57e63264a48f73e455e1290efbeb47402dba90d76b96945b984d3a3e08a",
+ "luc": "2026-12-24T23:44:22Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "muc": "P2"
+  },
+  {
+   "id": "F03",
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "finding_ids": [
+    "F01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "IN/r2.md:537,571,576-584 da sua chu, nhung IN/cham.py:14-16,27,33 va IN/chay.py:17 van con lo hong: dict() ghi de FAILED bang ok, bo qua 'panicked at' khi rc is None, xep .list rc!=0 vao CHUA DO, bo sot measured va neo cuoi dong, gop stderr vao stdout trong khi IN/bridge.rs:1232 va IN/osutil.rs:86 ghi stderr ngoai bo bat."
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/r2.md:534 va IN/supervisor.rs:2978-2986 kiem SID nguoi dung (LA cho -500) kem dot bien S-1-1-0; IN/r2.md:536,563 quet thu tu Win32 khop IN/supervisor.rs:714,716,717; IN/r2.md:78,537 chot phep do so dong ^warning tu cargo +1.83.0 test --locked --no-run."
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "Da va tai IN/r2.md:83,292,300,385,614,623,624,632 va IN/supervisor.rs:1197; con sot (18:13Z) thieu ngay tai IN/r2.md:295 va phat sinh lech tach ma/ca giua IN/r2.md:73 voi IN/r2.md:327-329, ghi chu L6 o IN/r2.md:565, thu muc luot nen o IN/r2.md:571,584."
+  }
+ ]
+}

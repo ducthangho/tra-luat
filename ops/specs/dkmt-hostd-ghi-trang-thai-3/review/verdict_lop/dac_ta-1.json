@@ -1,0 +1,51 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-hostd-ghi-trang-thai-3",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "cb55604fdfd9c2dfa5fb8bef8ff7639236c30a7d9d299a2bc5f0c1dd9c27b735",
+ "luc": "2026-12-24T21:50:24Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F01",
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "muc": "P2"
+  },
+  {
+   "id": "F02",
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "muc": "P2"
+  },
+  {
+   "id": "F03",
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+   "finding_ids": [
+    "F01",
+    "F02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

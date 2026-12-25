@@ -1,0 +1,6 @@
+Bản thử = ma-thu.patch (trên c423bf06d88f3fbf4b915995f9545c6619d6cdbd) + ops/specs/dkmt-hostd-test-chap-chon/ban-thu.patch (#1900).
+Tệp test cho Windows, dựng theo §6.6 (22:12Z 24-12-2026):
+e3b8614bf4d7dd9ef5ac841a8125b21610b8f1409c615e71936afc48c9e43959  kn2-hostd.exe
+4582077be2562cf8a88e244e5afe98e749a9ac4e4a00be3a2bcdff0936d5a874  kn2-router.exe
+windows/asus-10-luot.zip: đầu ra nguyên văn của chay.py trên ASUS, 00:02Z tới 00:05Z 25-12-2026.
+Đột biến G16 cấp quyền cho mọi người: tệp test sha256 6df1c548fe8ea718e0af889904107e19063191ec92a14a9c8a35ca575a9389a5.

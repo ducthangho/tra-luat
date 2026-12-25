@@ -22,12 +22,12 @@ const MAX_HEADER_BYTES: usize = 64 * 1024;
 const MAX_CONNECTIONS: usize = 64;
 /// Extra connections that are read just far enough to be told "busy"; beyond them, just closed.
 const MAX_BUSY_REPLIES: usize = 16;
-const DRAIN_LIMIT: Duration = Duration::from_secs(30);
+pub const DRAIN_LIMIT: Duration = Duration::from_secs(30);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
 const BODY_TIMEOUT: Duration = Duration::from_secs(120);
 const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
 /// How long the end of this process waits for open connections to get their last answer.
-const LEAVE_LIMIT: Duration = Duration::from_secs(2);
+pub const LEAVE_LIMIT: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
 pub struct BridgeServerConfig {
@@ -696,6 +696,17 @@ pub fn run_bridge_http_server(
     cfg: BridgeServerConfig,
     bridge: Arc<DesktopCommanderBridge>,
 ) -> Result<(), String> {
+    let listener = TcpListener::bind(("127.0.0.1", cfg.port))
+        .map_err(|e| format!("Failed binding 127.0.0.1:{}: {}", cfg.port, e))?;
+    serve_bridge(listener, cfg, bridge)
+}
+
+/// Same server on a port the caller already holds.
+pub fn serve_bridge(
+    listener: TcpListener,
+    cfg: BridgeServerConfig,
+    bridge: Arc<DesktopCommanderBridge>,
+) -> Result<(), String> {
     if has_control_chars(&cfg.secret) {
         return Err("Control character forbidden in secret".to_string());
     }
@@ -706,8 +717,6 @@ pub fn run_bridge_http_server(
         );
     }
 
-    let listener = TcpListener::bind(("127.0.0.1", cfg.port))
-        .map_err(|e| format!("Failed binding 127.0.0.1:{}: {}", cfg.port, e))?;
     let actual_port = listener.local_addr().map(|a| a.port()).unwrap_or(cfg.port);
     let started_at = Instant::now();
 

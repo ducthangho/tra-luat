@@ -11,6 +11,7 @@ u = ctypes.WinDLL("user32")
 GOI = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
 u.GetClassNameW.argtypes = [w.HWND, w.LPWSTR, ctypes.c_int]
 u.IsWindowVisible.argtypes = [w.HWND]
+u.EnumWindows.argtypes = [GOI, w.LPARAM]
 
 
 def cua_so():
@@ -49,3 +50,5 @@ n, r = dem(lambda: subprocess.run([sys.executable, "-B", sys.argv[1] + "/test_dk
                                   capture_output=True, encoding="utf-8", errors="replace"))
 print(f"doi chung {thu}; cua so moi: {n}")
 print("\n".join(l[:260] for l in r.stdout.splitlines()))
+print(r.stderr[-1500:], file=sys.stderr)
+sys.exit(r.returncode)

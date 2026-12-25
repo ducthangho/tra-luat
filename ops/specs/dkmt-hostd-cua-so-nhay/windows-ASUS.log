@@ -1,0 +1,11 @@
+HEAD a99b22001c5b48008d6dd905a961e8864524d6bf ban 0
+== DEM hidden_console 2026-12-25T05:57:21Z 0 doi chung 1; cua so moi: 0
+test_dkmt: 2/2
+== DEM hostd: 2026-12-25T05:57:59Z 0 doi chung 1; cua so moi: 0
+test_dkmt: 13/13
+== SONG MOI 2026-12-25T05:58:07Z 0 �?T {'pid': 6324, 'doi_chung_da_tat': True, 'con_song': True, 'dc_khong_mo_lai': True, 'stop_rc': 0}
+== SONG MUT 2026-12-25T05:58:17Z 1 KH�NG �?T {'pid': 31504, 'doi_chung_da_tat': True, 'con_song': False, 'dc_khong_mo_lai': False, 'stop_rc': 0}
+== SONG MOI 2026-12-25T05:58:24Z 0 �?T {'pid': 24104, 'doi_chung_da_tat': True, 'con_song': True, 'dc_khong_mo_lai': True, 'stop_rc': 0}
+== TRON 2026-12-25T06:01:24Z 0 cua so 0 test_dkmt: 2051/2051
+== TRON 2026-12-25T06:04:21Z 0 cua so 0 test_dkmt: 2051/2051
+== TRON 2026-12-25T06:07:25Z 0 cua so 1 test_dkmt: 2051/2051

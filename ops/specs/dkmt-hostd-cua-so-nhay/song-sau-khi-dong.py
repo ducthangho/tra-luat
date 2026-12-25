@@ -4,7 +4,7 @@
 Mở host từ một cửa sổ console riêng, rồi đóng cửa sổ ấy như khi bấm nút X. Đối chứng: một lệnh ping
 gắn với chính cửa sổ ấy phải tắt theo. Đạt khi host vẫn trả lời và dừng được bằng lệnh stop thường.
 """
-import json, runpy, subprocess, sys, tempfile, time
+import json, runpy, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -13,7 +13,8 @@ g = runpy.run_path(sys.argv[1] + "/test_dkmt.py")
 hostd = str(Path(sys.argv[2]).resolve())
 nha = Path(tempfile.mkdtemp())
 nguon = (Path(sys.argv[1]).parent / "rust/dkmt-hostd/src/bridge.rs").read_text(encoding="utf-8")
-(nha / "dc.js").write_text(nguon.split('const SCRIPT: &str = r#"')[1].split('"#;')[0], encoding="utf-8")
+(nha / "dc.js").write_text(nguon.split('const SCRIPT: &str = r#"')[1].split('"#;')[0]
+                          + f"\nfs.appendFileSync({json.dumps(str(nha / 'pids'))}, process.pid + '\\n');", encoding="utf-8")
 tt, cong = nha / "state.json", g["closed_port"]()
 lenh = [hostd, "host", "start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME", "--port", str(cong),
         "--dc-entry", str(nha / "dc.js"), "--state-path", str(tt)]
@@ -35,7 +36,7 @@ def khoe():
     try:
         ma = json.loads(tt.read_text(encoding="utf-8"))["localSecret"]
         with build_opener(ProxyHandler({})).open(Request(f"http://127.0.0.1:{cong}/health", headers={"X-DKMT-Secret": ma}), timeout=3) as r:
-            return r.status == 200
+            return r.status == 200 and json.load(r).get("mcpReady") is True
     except (OSError, ValueError, KeyError):
         return False
 
@@ -49,12 +50,20 @@ def con(p):
     return str(p) in subprocess.run(["tasklist", "/FI", f"PID eq {p}", "/NH"], capture_output=True, text=True).stdout
 
 
-assert con(ping), "đối chứng chưa chạy"
-(nha / "dong").touch()
-cha.wait(30)
-g["wait_until"](lambda: not con(ping), "đối chứng không tắt theo cửa sổ", 20)
-time.sleep(5)
-song = khoe()
-dung = subprocess.run([hostd, "host", "stop", "--state-path", str(tt)], env=g["clean_env"](nha), capture_output=True, timeout=60).returncode
-print("ĐẠT" if song and dung == 0 else "KHÔNG ĐẠT", {"pid": pid, "doi_chung_da_tat": True, "con_song": song, "stop_rc": dung})
-sys.exit(not (song and dung == 0))
+try:
+    assert con(ping), "đối chứng chưa chạy"
+    dc = (nha / "pids").read_text().split()
+    (nha / "dong").touch()
+    cha.wait(30)
+    g["wait_until"](lambda: not con(ping), "đối chứng không tắt theo cửa sổ", 20)
+    time.sleep(5)
+    song, dc_sau = khoe(), (nha / "pids").read_text().split()
+    dc_con = dc == dc_sau and all(con(p) for p in dc)
+finally:
+    dung = subprocess.run([hostd, "host", "stop", "--state-path", str(tt)], env=g["clean_env"](nha), capture_output=True, timeout=60).returncode
+    if cha.poll() is None:
+        cha.kill()
+dat = song and dc_con and dung == 0
+print("ĐẠT" if dat else "KHÔNG ĐẠT", {"pid": pid, "doi_chung_da_tat": True, "con_song": song, "dc_khong_mo_lai": dc_con, "stop_rc": dung})
+shutil.rmtree(nha, ignore_errors=True)
+sys.exit(not dat)

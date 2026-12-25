@@ -1,0 +1,107 @@
+diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+index 1ece3e0..f330629 100644
+--- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
++++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+@@ -796,7 +796,9 @@ fn spawn_supervise_detached(exe: &Path, port: u16, state_path: &Path) -> Result<
+             ptr::null(),
+             ptr::null(),
+             0,
+-            0x0800_0000 | 0x0000_0008 | 0x0000_0200,
++            // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP. Never add DETACHED_PROCESS: Windows then ignores
++            // CREATE_NO_WINDOW, and every console program the host runs opens a window of its own.
++            0x0800_0000 | 0x0000_0200,
+             ptr::null(),
+             ptr::null(),
+             &si,
+diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/daemon.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/daemon.rs
+index 03a186f..7670c35 100644
+--- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/daemon.rs
++++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/daemon.rs
+@@ -259,8 +259,9 @@ fn spawn_detached(exe: &Path) -> bool {
+         fn CloseHandle(h_object: *mut c_void) -> i32;
+     }
+ 
+-    const DETACHED_PROCESS: u32 = 0x0000_0008;
+     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
++    // Never add DETACHED_PROCESS: Windows then ignores CREATE_NO_WINDOW, and every console program
++    // the daemon runs opens a window of its own.
+     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+ 
+     let mut app_wide: Vec<u16> = exe.as_os_str().encode_wide().collect();
+@@ -305,7 +306,7 @@ fn spawn_detached(exe: &Path) -> bool {
+             ptr::null(),
+             ptr::null(),
+             0,
+-            CREATE_NO_WINDOW | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
++            CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
+             ptr::null(),
+             ptr::null(),
+             &si,
+diff --git a/.agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py b/.agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+index 03e98a9..9135d0b 100644
+--- a/.agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
++++ b/.agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+@@ -224,6 +224,23 @@ class RawPort:
+         self.sock.close()
+ 
+ 
++CONSOLE_OF = """import ctypes, sys
++k, u = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("user32")
++k.GetConsoleWindow.restype, u.IsWindowVisible.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
++k.FreeConsole()
++if k.AttachConsole(int(sys.argv[1])):
++    print("visible" if u.IsWindowVisible(k.GetConsoleWindow()) else "hidden")
++else:
++    print("none, error", ctypes.get_last_error())
++"""
++
++
++def has_a_hidden_console(pid):
++    """Without a console of its own, a background program opens a window for each console program it runs."""
++    p = subprocess.run([sys.executable, "-c", CONSOLE_OF, str(pid)], capture_output=True, encoding="utf-8", timeout=60)
++    assert p.stdout.strip() == "hidden", f"the console of {pid}: {p.stdout}{p.stderr}"
++
++
+ def clean_env(home: Path) -> dict[str, str]:
+     env = {k: v for k, v in os.environ.items()
+            if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
+@@ -594,6 +611,7 @@ def far_cases(router, tmp, kind):
+         if kind == "daemon":
+             run = partial(subprocess.run, env=env, stdout=subprocess.PIPE, encoding="utf-8", timeout=60)
+             run(router + ["daemon", "start"], stdout=subprocess.DEVNULL)
++            far.pid = lambda: json.loads(run(router + ["daemon", "status"]).stdout)["pid"]
+         else:
+             server = subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
+ 
+@@ -608,6 +626,10 @@ def far_cases(router, tmp, kind):
+             far.close()
+             run(router + ["daemon", "stop"]) if kind == "daemon" else server.communicate(timeout=30)
+ 
++    def hidden_console():
++        with session() as far:
++            has_a_hidden_console(far.pid())
++
+     def asked_once():
+         with session() as far:
+             assert (far.call(), far.call(), far.kinds()) == (0, 0, "health tool tool"), far.seen
+@@ -678,6 +700,8 @@ def far_cases(router, tmp, kind):
+         cases["lost:silent"] = partial(lost_answer, SILENT)
+         cases["lost:broken"] = partial(lost_answer, say(body=CUT))
+         cases["lost:nameless"] = partial(lost_answer, say(502, named=False, last=True))
++    if kind == "daemon" and WINDOWS:
++        cases["hidden_console"] = hidden_console
+     return {f"far:{n}": f for n, f in cases.items()}
+ 
+ 
+@@ -1055,6 +1079,11 @@ def hostd_cases(hostd: str, tmp: Path):
+     for name, replace in (("stop", False), ("start", True)):
+         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
+         cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)
++    if WINDOWS:
++        def hidden_console():
++            with Rig() as r:
++                has_a_hidden_console(r.old["mcpPid"])
++        cases["hidden_console"] = hidden_console
+     named = PC_HEADER.encode() + b": " + PC.encode() + b"\r\n"
+     cases["unsure_means_no:old_host"] = partial(
+         unsure_means_no, b"HTTP/1.1 404 Not Found\r\n" + named + b"Content-Length: 2\r\n\r\n{}")

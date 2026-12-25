@@ -1,0 +1,94 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "816a454d1da641d83583daf94cb882a6d41e018f6b51a7b82054592e40188a80",
+  "luc": "2026-12-25T14:36:43Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/PROVIDER-DEEPSEEK-CONG-CU/review/dt-l3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "muc": "P3"
+    },
+    {
+      "id": "C05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "finding_ids": [
+        "C05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Cac vecto P1/P2 da dong: m['lease'] != lease (ban-thu.patch:171,884-888), fetch --prune (:185), THUONG (:189), GH_HOST (:191), kiem kieu trang (:202-205), khai SO_THU_HOI_KICH_HOAT (r3:210). Con P3: r3:49 viet sai 'lease_until khong ai doc' trai docs/PROTOCOL_DA_PHIEN.md:362; _kiem_hieu_luc khong quet refs/tags/luu-tru/*; lp._quet_lease_toan_kho goi GOI_GIT khong co --no-replace-objects (ops/lease_publish.py:92) hep hon r3:54."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "rev-list kiem to tien nen di qua _git() co --no-replace-objects (ban-thu.patch:216); goi_api dung _KhongChuyenHuong chan moi redirect 3xx (ban-thu.patch:333-335,346); _quet_log ghi tep tam bang write_bytes LF (ban-thu.patch:284); cac chot object git, bam, bo than loi va tran tong 400000 giu nguyen."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "doc_so kiem schema, lease_id, nen, goi, trang_thai in TRANG_THAI, UTF-8, tap tep va sha256 (ban-thu.patch:259-264), quet refs/tags/luu-tru (:237), fetch --prune (:185), tu choi _thu_muc khac tree (:240-241); goi_api loai 408/499 (:366) va dung danh sach dong CHUA_NOI + Tunnel connection failed (:370)."
+    },
+    {
+      "finding_id_truoc": "C05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Da va du 7 muc luot 2 (15 ca / 89 dot bien, gom bo_base_sha, bo_ban_khac, gh_host_la, trang_lech_sap, mien_408, mien_499, kiem_bo_mode, bo_trang_thai, bo_khoa_schema, bo_khoa_goi, sua hang bo_chot_cr). Con P3: May thieu do_GET nen assert not may2.nhan o ban-thu.patch:769 vo hieu voi 302 (theo_chuyen_huong chet nho HTTP 501); ca_loi_may_chu (:770-771) thieu socket.gaierror va ssl.SSLCertVerificationError; thieu ca/dot bien cho tep lease symlink."
+    },
+    {
+      "finding_id_truoc": "C06",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ADR-0071 dieu k (ban-thu.patch:38-45) da neu du 3 dieu kien (gom chay kiem tren commit cuoi vi khong cong merge nao goi) va dua dac ta khong quet bi mat vao ky luat; dieu c (:17-18) khop §2.3 muc 5; §8 (r3:184) neu ly do sua dieu c, diff ADR-0071 va so vuot 586; D0 (docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md:17,46) khop protocol §7."
+    }
+  ]
+}

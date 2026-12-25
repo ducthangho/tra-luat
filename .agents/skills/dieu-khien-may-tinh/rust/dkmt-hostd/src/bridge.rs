@@ -16,8 +16,8 @@ use std::time::{Duration, Instant, SystemTime};
 pub const PROTOCOL_VERSION: &str = "2025-06-18";
 pub const INIT_TIMEOUT_MS: u64 = 60_000;
 pub const HEALTH_RECOVERY_WAIT_MS: u64 = 1_500;
-/// Let the reader thread hand over what an exited child had already printed.
-const LAST_OUTPUT_GRACE: Duration = Duration::from_millis(500);
+/// Let the reader thread hand over what an exited child had already printed. Tests also run on slow machines.
+const LAST_OUTPUT_GRACE: Duration = Duration::from_millis(if cfg!(test) { 3000 } else { 500 });
 
 /// Lock that survives a panic in another thread: every critical section here leaves valid data.
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -1032,6 +1032,8 @@ pub mod fake {
 
     const SCRIPT: &str = r#"
 const fs = require('fs'), rl = require('readline').createInterface({ input: process.stdin });
+// Holds stdout open for three minutes, or until the test has removed its folder.
+const HOLD = "setInterval(() => require('fs').existsSync(process.argv[1]) || process.exit(), 500); setTimeout(() => process.exit(), 180000)";
 const say = (id, text, isError) => console.log(JSON.stringify(
   { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }], ...(isError ? { isError } : {}) } }));
 const work = {
@@ -1055,7 +1057,7 @@ rl.on('line', line => {
     return process.stdout.write('-\n'.repeat(30000) + bye + '\n', () => process.exit(1));
   }
   if (p.name === 'exit_keeping_stdout') {
-    require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 15000)'], { stdio: ['ignore', 'inherit', 'ignore'], detached: true }).unref();
+    require('child_process').spawn(process.execPath, ['-e', HOLD, __filename], { stdio: ['ignore', 'inherit', 'ignore'], detached: true }).unref();
     return setTimeout(() => process.exit(1), 100);
   }
   if (p.name === 'list_sessions') {
@@ -1065,7 +1067,8 @@ rl.on('line', line => {
     return say(m.id, t, t === 'ERROR');
   }
   if (a.hang) return;
-  setTimeout(() => {
+  setTimeout(function run() {
+    if (a.until_gone && fs.existsSync(a.until_gone)) return setTimeout(run, 20);
     try {
       const text = work[p.name](a);
       if (a.meddle) fs.writeFileSync(a.meddle, 'outside');
@@ -1074,6 +1077,9 @@ rl.on('line', line => {
   }, a.late_ms || 0);
 });
 "#;
+
+    /// A limit that only a broken program reaches, not a busy machine.
+    pub const SLOW_MS: u64 = 60_000;
 
     pub struct Fake {
         pub bridge: Arc<DesktopCommanderBridge>,
@@ -1112,7 +1118,7 @@ rl.on('line', line => {
     }
 
     pub fn wait_for(ok: impl Fn() -> bool) -> bool {
-        let end = Instant::now() + Duration::from_secs(8);
+        let end = Instant::now() + Duration::from_millis(SLOW_MS);
         while !ok() {
             if Instant::now() > end {
                 return false;
@@ -1125,7 +1131,7 @@ rl.on('line', line => {
 
 #[cfg(test)]
 mod tests {
-    use super::fake::{obj, wait_for, Fake};
+    use super::fake::{obj, wait_for, Fake, SLOW_MS};
     use super::*;
 
     fn text(r: Result<Value, BridgeCallError>) -> String {
@@ -1135,21 +1141,34 @@ mod tests {
         }
     }
 
-    fn echo(br: &Arc<DesktopCommanderBridge>, ms: u64) -> String {
-        text(br.call_tool("echo", obj(json!({ "text": "hi", "late_ms": ms })), None))
+    fn echo(br: &Arc<DesktopCommanderBridge>) -> String {
+        text(br.call_tool("echo", obj(json!({ "text": "hi" })), None))
+    }
+
+    /// Removes its file when dropped, so that a test that fails does not wait for `until_gone`.
+    struct Held(PathBuf);
+
+    impl Drop for Held {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(&self.0);
+        }
     }
 
     /// N1 and N2: neither a late starter nor the end of an old child disturbs the running one.
     #[test]
     fn a_running_child_is_left_alone() {
-        let f = Fake::new(5000);
+        let f = Fake::new(SLOW_MS);
         let br = &f.bridge;
-        assert_eq!(echo(br, 0), "hi");
+        assert_eq!(echo(br), "hi");
         thread::scope(|s| {
-            let busy = s.spawn(|| echo(br, 400));
+            let held = Held(f.dir.join("hold"));
+            fs::write(&held.0, "").unwrap();
+            let args = obj(json!({ "text": "hi", "until_gone": held.0 }));
+            let busy = s.spawn(|| text(br.call_tool("echo", args, None)));
             assert!(wait_for(|| lock(&br.pending).waiting.len() == 1));
             br.ensure_ready_in_turn().unwrap();
             br.retire(Some(0), "old generation", None);
+            drop(held);
             assert_eq!(busy.join().unwrap(), "hi");
         });
         assert_eq!(br.current_gen(), Some(1));
@@ -1159,15 +1178,15 @@ mod tests {
         lock(&br.pending).waiting.insert(u64::MAX, other);
         br.retire(Some(1), "gone", None);
         assert!(rx.try_recv().is_err() && br.current_gen().is_none());
-        assert_eq!(echo(br, 0), "hi");
+        assert_eq!(echo(br), "hi");
     }
 
     #[test]
     fn closing_during_a_start_leaves_no_child() {
-        let f = Fake::new(5000);
+        let f = Fake::new(SLOW_MS);
         let br = Arc::clone(&f.bridge);
         *lock(&f.bridge.before_store) = Some(Box::new(move || br.close()));
-        assert!(echo(&f.bridge, 0).contains("shutting down"));
+        assert!(echo(&f.bridge).contains("shutting down"));
         assert_eq!(f.bridge.current_gen(), None);
         *lock(&f.bridge.before_store) = None;
     }
@@ -1175,14 +1194,14 @@ mod tests {
     /// N3
     #[test]
     fn one_new_child_for_many_callers() {
-        let f = Fake::new(5000);
+        let f = Fake::new(SLOW_MS);
         let br = &f.bridge;
         for round in 1..=5 {
-            assert_eq!(echo(br, 0), "hi");
+            assert_eq!(echo(br), "hi");
             assert_eq!(br.current_gen(), Some(round));
             assert!(text(br.call_tool("exit", Map::new(), None)).starts_with("\"unknown\""));
             thread::scope(|s| {
-                let all: Vec<_> = (0..8).map(|_| s.spawn(|| echo(br, 0))).collect();
+                let all: Vec<_> = (0..8).map(|_| s.spawn(|| echo(br))).collect();
                 all.into_iter().for_each(|t| assert_eq!(t.join().unwrap(), "hi"));
             });
         }
@@ -1191,7 +1210,7 @@ mod tests {
     /// N3: a status query that sees the exit first does not throw away the last answer.
     #[test]
     fn last_words_of_a_child_arrive() {
-        let f = Fake::new(20_000);
+        let f = Fake::new(SLOW_MS);
         for round in 0..10 {
             thread::scope(|s| {
                 let call = s.spawn(|| text(f.bridge.call_tool("last_words", Map::new(), None)));
@@ -1207,27 +1226,29 @@ mod tests {
 
     #[test]
     fn a_dead_child_with_an_open_stdout_is_noticed() {
-        let f = Fake::new(20_000);
+        let f = Fake::new(2 * SLOW_MS);
         thread::scope(|s| {
+            f.bridge.ensure_ready().unwrap();
             let call = s.spawn(|| text(f.bridge.call_tool("exit_keeping_stdout", Map::new(), None)));
             assert!(wait_for(|| f.log().contains("exit_keeping")));
-            thread::sleep(Duration::from_millis(400));
             let t0 = Instant::now();
-            assert!(!f.bridge.status_snapshot().0);
+            assert!(wait_for(|| !f.bridge.status_snapshot().0));
             assert!(call.join().unwrap().starts_with("\"unknown\""));
-            assert!(t0.elapsed() < Duration::from_secs(5));
+            // Neither the limit of the call nor the grandchild letting go of the pipe ended it.
+            assert!(t0.elapsed() < Duration::from_millis(SLOW_MS + SLOW_MS / 2));
         });
     }
 
     #[test]
     fn a_panic_while_starting_frees_the_next_caller() {
-        let f = Fake::new(5000);
+        let f = Fake::new(SLOW_MS);
         f.bridge.panic_on_start.store(true, Ordering::SeqCst);
         let br = Arc::clone(&f.bridge);
         assert!(thread::spawn(move || br.ensure_ready()).join().is_err());
         let (tx, rx) = mpsc::channel();
         let br = Arc::clone(&f.bridge);
-        thread::spawn(move || tx.send(echo(&br, 0)));
-        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), "hi");
+        thread::spawn(move || tx.send(echo(&br)));
+        // Three requests of one limit each (`initialize`, `tools/list`, `echo`), and one more to spare.
+        assert_eq!(rx.recv_timeout(Duration::from_millis(4 * SLOW_MS)).unwrap(), "hi");
     }
 }

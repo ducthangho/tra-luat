@@ -1061,8 +1061,11 @@ fn rename_in(v: &mut Value, from: &str, to: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bridge::fake::{obj, wait_for, Fake};
+    use crate::bridge::fake::{obj, wait_for, Fake, SLOW_MS};
     use std::sync::atomic::AtomicU32;
+
+    /// Longer than any test runs.
+    const NEVER: Duration = Duration::from_secs(24 * 3600);
 
     struct Rig {
         fake: Fake,
@@ -1076,6 +1079,36 @@ mod tests {
         }
 
         fn with(call_ms: u64, tune: impl Fn(&mut Backup)) -> Self {
+            Self::build(call_ms, Duration::from_millis(1500), tune, FileGuard::new)
+        }
+
+        /// Without the thread of the guard: the test calls `free_stuck_files` itself.
+        fn by_hand(call_ms: u64) -> (Self, mpsc::Receiver<u64>) {
+            let (tx, settled) = mpsc::channel();
+            let rig = Self::build(call_ms, NEVER, |_| {}, |bridge, backup, timing| {
+                bridge.set_settled_sink(tx);
+                Arc::new(FileGuard {
+                    cwd: bridge.cwd.clone(),
+                    bridge,
+                    gate: Gate::new(),
+                    backup,
+                    timing,
+                    home: EnvCtx::current().home_dir(),
+                    table: Mutex::default(),
+                    released: Condvar::new(),
+                    next_token: AtomicU64::new(1),
+                    swap_blocked: Mutex::new(None),
+                })
+            });
+            (rig, settled)
+        }
+
+        fn build(
+            call_ms: u64,
+            restart_gap: Duration,
+            tune: impl Fn(&mut Backup),
+            start: impl FnOnce(Arc<DesktopCommanderBridge>, Backup, Timing) -> Arc<FileGuard>,
+        ) -> Self {
             let fake = Fake::new(call_ms);
             let dir = fake.dir.clone();
             let mut backup = Backup::new(&EnvCtx::current());
@@ -1083,12 +1116,12 @@ mod tests {
             backup.config_dirs = vec![dir.join("home").join(".dkmt")];
             tune(&mut backup);
             let timing = Timing {
-                lock_wait: Duration::from_secs(3),
-                ask_sessions: Duration::from_millis(500),
-                restart_gap: Duration::from_millis(1500),
+                lock_wait: Duration::from_millis(SLOW_MS),
+                ask_sessions: Duration::from_millis(SLOW_MS),
+                restart_gap,
                 tick: Duration::from_millis(30),
             };
-            let guard = FileGuard::new(Arc::clone(&fake.bridge), backup, timing);
+            let guard = start(Arc::clone(&fake.bridge), backup, timing);
             Self { fake, guard, dir }
         }
 
@@ -1098,10 +1131,21 @@ mod tests {
             p
         }
 
-        /// The text of the answer, or the refusal code.
+        /// The text of the answer, or the refusal code. Only a call that must time out runs with the
+        /// short limit of the rig; the gate is shut for a moment while the sessions are asked for.
         fn call(&self, tool: &str, args: Value) -> (String, Meta) {
-            let _ticket = self.guard.gate.enter(tool).expect("gate");
-            match self.guard.call(tool, obj(args)) {
+            let mut args = obj(args);
+            if !args.contains_key("hang") && !args.contains_key("too_late") {
+                args.insert("timeout_ms".to_string(), json!(SLOW_MS));
+            }
+            let ticket = std::cell::RefCell::new(None);
+            let open = || {
+                *ticket.borrow_mut() = self.guard.gate.enter(tool);
+                ticket.borrow().is_some()
+            };
+            // Shut while Desktop Commander is asked for its sessions and ended: well under three limits.
+            assert!((0..3).any(|_| wait_for(open)), "gate");
+            match self.guard.call(tool, args) {
                 Ok((v, meta)) => {
                     let text = v.pointer("/result/content/0/text").and_then(|t| t.as_str()).unwrap_or("");
                     let code = text.strip_prefix("DKMT_REFUSED ").and_then(|t| t.split(':').next());
@@ -1133,7 +1177,7 @@ mod tests {
     /// N4: what each tool does with a matching, missing and wrong hash.
     #[test]
     fn replaces_refuses_and_keeps_copies() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         let writers: [(&str, &str, Value); 5] = [
             ("write_file", "path", json!({ "mode": "rewrite", "content": "new" })),
             ("write_file", "path", json!({ "content": "new" })),
@@ -1197,7 +1241,7 @@ mod tests {
 
     #[test]
     fn a_change_from_outside_during_the_write_wins() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         for (old, name) in [(Some("old"), "a.txt"), (None, "b.txt")] {
             let t = r.dir.join(name);
             if let Some(text) = old {
@@ -1212,7 +1256,7 @@ mod tests {
     /// B8b: always a copy, even when the hash matches; a new comparison; then a direct write.
     #[test]
     fn writes_directly_when_the_file_cannot_be_swapped() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         *lock(&r.guard.swap_blocked) = Some("");
         for hash in [Some(sha("old")), None] {
             let t = r.file("open.txt", "old");
@@ -1226,7 +1270,7 @@ mod tests {
         let (code, _) = r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") }));
         assert_eq!((code.as_str(), read(&t).as_str()), ("HASH_MISMATCH", "outside"));
         assert!(r.no_temp_left());
-        let full = Rig::with(5000, |b| b.max_file = 2);
+        let full = Rig::with(SLOW_MS, |b| b.max_file = 2);
         *lock(&full.guard.swap_blocked) = Some("");
         let t = full.file("open.txt", "old");
         for hash in [Some(sha("old")), None] {
@@ -1238,7 +1282,7 @@ mod tests {
     /// N5: same hash from two sessions, also through two names of one file and for a new file.
     #[test]
     fn two_sessions_never_lose_a_version() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         for round in 0..20 {
             for twin in [false, true] {
                 let a = r.file(&format!("s{round}{twin}.txt"), "old");
@@ -1275,7 +1319,7 @@ mod tests {
     /// N6: limits, secret files, names, rights.
     #[test]
     fn copies_expire_and_stay_private() {
-        let r = Rig::with(5000, |b| {
+        let r = Rig::with(SLOW_MS, |b| {
             b.max_total = 10;
             b.max_file = 6;
         });
@@ -1305,7 +1349,7 @@ mod tests {
         let names: Vec<_> = r.copies().iter().map(|c| c.to_string_lossy().into_owned()).collect();
         assert!(names.len() == 2 && names.iter().all(|n| n.ends_with("2.txt") || n.ends_with("3.txt")), "{names:?}");
         assert!(save("big.txt", "1234567").is_err());
-        let full = Rig::with(5000, |b| b.free_bytes = |_| Some(100 * MB));
+        let full = Rig::with(SLOW_MS, |b| b.free_bytes = |_| Some(100 * MB));
         let t = full.file("t.txt", "old");
         let (code, _) = full.call("write_file", json!({ "path": t, "content": "new" }));
         assert_eq!((code.as_str(), read(&t).as_str()), ("BACKUP_FAILED", "old"));
@@ -1329,7 +1373,7 @@ mod tests {
 
     #[test]
     fn keeps_mode_and_links() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         let t = r.file("t.txt", "old");
         let hard = r.dir.join("hard.txt");
         fs::hard_link(&t, &hard).unwrap();
@@ -1363,19 +1407,21 @@ mod tests {
     /// N8: a write beside the target that wakes up late touches nothing.
     #[test]
     fn a_late_temporary_write_is_harmless() {
-        let r = Rig::new(150);
+        let r = Rig::build(150, NEVER, |_| {}, FileGuard::new);
         r.fake.sessions("PID: 7, Blocked: false, Runtime: 1s");
         let t = r.file("t.txt", "old");
-        let args = json!({ "path": t, "content": "late", "late_ms": 500, "expected_sha256": sha("old") });
+        let args = json!({ "path": t, "content": "late", "late_ms": 2000, "too_late": true, "expected_sha256": sha("old") });
         assert_eq!(r.call("write_file", args).0, "WRITE_TIMEOUT");
         assert!(r.call("write_file", json!({ "path": t, "content": "second" })).0.contains("wrote"));
         assert!(wait_for(|| r.guard.late_writes() == 0 && r.no_temp_left()));
         assert_eq!((read(&t).as_str(), r.fake.bridge.current_gen()), ("second", Some(1)));
+        // The thread of the guard remembers when it last asked.
+        assert!(r.fake.log().matches("list_sessions").count() <= 1);
     }
 
     #[test]
     fn a_stuck_direct_write_blocks_only_its_file() {
-        let r = Rig::new(150);
+        let (mut r, settled) = Rig::by_hand(150);
         r.fake.sessions("ERROR");
         let (t, u) = (r.file("t.txt", "old"), r.file("u.txt", "old"));
         assert_eq!(r.call("write_file", json!({ "path": t, "mode": "append", "content": "x", "hang": true })).0, "ERR \"unknown\"");
@@ -1384,18 +1430,22 @@ mod tests {
         // An error answer is not "no session", and a running command must not be cut off: no restart.
         for answer in ["ERROR", "PID: 7, Blocked: false, Runtime: 1s"] {
             r.fake.sessions(answer);
-            thread::sleep(Duration::from_millis(700));
+            r.guard.free_stuck_files(&mut None, &settled);
             assert_eq!(r.fake.bridge.current_gen(), Some(1), "{answer}");
         }
         r.fake.sessions("No active sessions");
-        assert!(wait_for(|| r.guard.late_writes() == 0 && r.guard.gate.try_seal().is_some()));
+        let mut last = None;
+        r.guard.free_stuck_files(&mut last, &settled);
+        assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (0, Some(2)));
         assert!(r.call("write_file", json!({ "path": t, "content": "free" })).0.contains("wrote"));
-        assert_eq!((read(&t).as_str(), r.fake.bridge.current_gen()), ("free", Some(2)));
+        assert_eq!(read(&t), "free");
         // The next restart keeps its distance.
         r.call("write_file", json!({ "path": t, "mode": "append", "content": "x", "hang": true }));
-        thread::sleep(Duration::from_millis(500));
-        assert_eq!(r.fake.bridge.current_gen(), Some(2));
-        assert!(wait_for(|| r.guard.late_writes() == 0));
+        r.guard.free_stuck_files(&mut last, &settled);
+        assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (1, Some(2)), "too early");
+        Arc::get_mut(&mut r.guard).unwrap().timing.restart_gap = Duration::ZERO;
+        r.guard.free_stuck_files(&mut last, &settled);
+        assert_eq!((r.guard.late_writes(), r.fake.bridge.current_gen()), (0, Some(3)), "after the gap");
     }
 
     #[test]
@@ -1413,7 +1463,7 @@ mod tests {
     /// The hash belongs to the text the caller saw, and big files are hashed on request only.
     #[test]
     fn read_reports_the_hash() {
-        let r = Rig::new(5000);
+        let r = Rig::new(SLOW_MS);
         let t = r.file("t.txt", "old");
         assert_eq!(r.call("read_file", json!({ "path": t })).1["sha256"], json!(sha("old")));
         let big = r.file("big.txt", &"b".repeat(HASH_UP_TO as usize + 1));

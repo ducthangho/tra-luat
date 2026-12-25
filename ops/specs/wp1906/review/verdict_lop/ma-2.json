@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "add1374f40a944a9944545858a73dd74140fb1d6",
+  "luc": "2026-12-25T10:38:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "session:65fd67f2-baff-4831-89f6-e10da95dea07",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "go-lai-trong-finally-lam-lech-so-luot-va-gap-doi-han-khoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "lo-hong-do-phu-nghiem-thu-chot-muc-3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "go-lai-trong-finally-lam-lech-so-luot-va-gap-doi-han-khoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "chot() đã chặn gọi lại bằng điều kiện `self.so[\"tam_trust_da_go\"] is None`, và mọi điểm gọi tường minh `tam.go()` trong `lenh_run` (dòng 3443 và 3847) loại trừ nhau. Tự đo trên add1374f40a944a9944545858a73dd74140fb1d6: PROOF_DOUBLE_GO_TRANSIENT (rc=18, go_calls=1, stdout và run.json khớp trang_thai='trust_tam_chua_go', tam_trust_da_go=False, sach_after=False, canh_bao_count=1); PROOF_DOUBLE_GO_LOCK_2X (rc=18, lock_attempts=2, lock_waits_sec=[0.0, 0.328], canh_bao_count=1); PROOF_DOUBLE_GO_PROBE_FAIL (rc=15, go_calls=1, run_json_da_go=False, sach_after=False, canh_bao_count=1); đột biến r1906_go_hai_lan đạt OK giet 1/1 (r1906_go_moi_duong)."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Khe cũ của lượt không cờ trong `_chan_dung_ke_trust` đã đóng thật: PROOF_A4_REREAD_NO_LOCK_BYPASS(het_so=0) ra rc=15, child_ran=False, reads=2; PROOF_A4_REREAD_NO_LOCK_BYPASS(het_so=1) ra rc=15, child_ran=False, reads=3; đột biến r1906_dung_ke_doc_lai và r1906_dung_ke_doc_lai_het_so đều OK giet 1/1. Tuy nhiên điều kiện chống dùng ké mới thêm cho lượt CÓ cờ ở launcher.py:3427 chỉ kiểm `tam.nha is None` thay vì `tam.giu is None`, nên vẫn còn khe hẹp mức P3 cùng lớp khi `tam.cap()` đã gán `self.nha` rồi trả về mà không thêm trust (`tam.giu is None`): PROOF_FLAGGED_CAP_FREERIDE_TRANSIENT (lỗi thoáng qua trong khoá của `cap`, sau đó lượt khác cấp trust tạm trước `chay_cac_probe`) và PROOF_FLAGGED_CAP_FREERIDE_AFTER_USER_TRUST (trust người dùng tồn tại trong `cap`, rồi bị thay bằng trust tạm của lượt khác trước `chay_cac_probe`) đều cho rc=0, child_ran=True, so_exists=True, bon=[False, None, None]."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "lo-hong-do-phu-nghiem-thu-chot-muc-3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả 6 chốt còn thiếu phép đo ở lượt 1 đã có ca kiểm và đột biến riêng trong R1906_DOT_BIEN (50 mục, nối đủ vào DOT_BIEN, bad_anchors=[]). Chạy lại SURVIVAL_COMBO_F03 (gỡ đồng thời cả 6 chốt trên bản sao tạm): 3/4 ca r1906_* đều đỏ (r1906_vong_doi rc=1, r1906_go_moi_duong rc=1, r1906_phuc_hoi rc=1), khác hẳn lượt 1 (4/4 xanh). Tự đo đột biến: r1906_bo_doc_lai_sau_go OK giet 1/1 (nguyên bản); 5 mục thuộc r1906_phuc_hoi (r1906_so_khong_do_duoc, r1906_so_lien_ket, r1906_khoa_trung, r1906_nan, r1906_ghi_lai_lech) cùng toàn bộ 18 mục r1906_phuc_hoi còn lại đều OK giet 1/1 hoặc 2/2 trên bản sao tạm (chỉ thay CreateJunction->os.symlink do AppContainer sandbox chặn WinError 5, tương tự r1757_workspace ở nền); tổng 48/48 mục đo được trên Windows đều OK giet, 2 mục posix bỏ qua sạch."
+    }
+  ]
+}

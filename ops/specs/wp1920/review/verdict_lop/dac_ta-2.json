@@ -1,0 +1,87 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1920",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "eb244e9fcf3f80963908e58cc48b08df4f559209dcc4c51606aef1706c12c8fc",
+  "luc": "2026-12-25T14:54:43Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1920/review/dac_ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "sieu-du-lieu-dac-ta-va-luat-loai-tru-chua-chinh-xac",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngan-sach-han-va-nap-launcher-trong-vong-cho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-windows-m3-khong-hop-le-tren-base",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-tieu-chi-dot-bien-va-lenh-do-con-mo-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sieu-du-lieu-dac-ta-va-luat-loai-tru-chua-chinh-xac",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1920-r2.md:27 hạ [] thành quan sát một lần quét; M1 (:35) chỉ nhận [] trước hạn; §5 (:61-62) khai đủ 3 giới hạn của launcher.py:573-608 và macOS chưa đo."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ngan-sach-han-va-nap-launcher-trong-vong-cho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M1 (:35) nạp _nap_launcher_thu_hoi trước hạn và loại [] về sau hạn; M2 (:36) và A2 (:44) thêm nhánh giả và đột biến thứ tư; bản nháp hunk 1 và 4 khớp."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "tieu-chi-windows-m3-khong-hop-le-tren-base",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A7 (:49) chạy trọn ops/lease_publish_test.py ở base và ứng viên trong một lệnh, xuất danh sách ID kèm kết quả, tách t313 khỏi base tránh rc=3 (:19864-19866), nêu rõ phần thật chỉ Linux."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "neo-tieu-chi-dot-bien-va-lenh-do-con-mo-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M3 (:37) siết tiền tố loi-thu-hoi: child im lặng (:19493, loại :19468); A3 (:45) so tập PID sleep 30; A1 (:43) nêu rõ thứ làm t131/t313 đỏ; A6 (:48) thêm đường dẫn ruff và rẽ từ base_sha."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "sieu-du-lieu-dac-ta-va-luat-loai-tru-chua-chinh-xac",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã vá sys.platform (:10), create=True (:36), ADR-0067 QĐ2 (:8), merge 1a7f6aa (:59); nhưng dòng E3 (:72) vẫn thiếu 3 trường bắt buộc ADR-0067 (quyết định nào, bằng chứng, hậu quả nếu giữ nguyên) và §8 (:78) ghi 13:2xZ chưa rõ phút."
+    }
+  ]
+}

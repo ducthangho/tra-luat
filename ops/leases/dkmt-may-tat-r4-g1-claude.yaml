@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1895#issuecomment-
 leased_at_utc: '2026-12-24T20:45:55Z'
 heartbeat_at: '2026-12-24T20:45:55Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T20:45:55Z'
-lease_expires_at_utc: '2026-12-25T20:45:55Z'
+lease_until: '2026-12-25T01:43:15Z'
+lease_expires_at_utc: '2026-12-25T01:43:15Z'
 access: read-write
 max_run_minutes: 1200
 packet_attempt: 1
@@ -94,3 +94,11 @@ effective_write_set:
 - .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
 - .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
 - .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+thu_hoi_bang_rut_han:
+  luc: '2026-12-25T01:39:15Z'
+  han_cu: '2026-12-25T20:45:55Z'
+  han_moi: '2026-12-25T01:43:15Z'
+  boi: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+  ly_do: 'dkmt-may-tat r4/g1 đã merge qua PR #1904 (5d0dbd4b), M8 đã đọc lại, chủ kho miễn CI hậu merge và yêu cầu nhả lease'
+  duyet_m7: https://github.com/ducthangho/tra-luat/pull/1904#issuecomment-8052362151
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1895#issuecomment-8052391181

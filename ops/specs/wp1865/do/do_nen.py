@@ -1,8 +1,9 @@
-"""python do_nen.py <kho> <B>: B có còn là nền mà đặc tả wp1865 đã đo không. rc 0 khi khớp."""
+"""python do_nen.py <kho> <B>: phần TĨNH của "B hợp lệ" ở đặc tả wp1865. rc 0 khi khớp.
+Phần còn lại của launcher.py được phép đổi; khi ấy đặc tả đòi đo lại hành vi trên B."""
 import ast, subprocess, sys
 kho, B = sys.argv[1:3]; S = "c404dd5c7673b923dd0a7e37f5acb8da66468a68"
 TEP = (".claude/dev/agy_route.py", ".claude/dev/agy_route_test.py", ".claude/dev/launcher_agy_test.py", "docs/GOI_AGENT_DA_NEN.md",
-       ".claude/dev/launcher_agy_run_test.py", ".claude/dev/launcher_agy_api_test.py", "ops/cloud_agent_creds.py")
+       ".claude/dev/launcher_agy_run_test.py", ".claude/dev/launcher_agy_api_test.py", "ops/cloud_agent_creds.py", "scripts/tl_core/agent_creds_id.py")
 g = lambda *a: subprocess.run(["git", "-C", kho, *a], check=True, capture_output=True).stdout
 def muc(oid):
     """Mọi hàm và phép gán mức module của launcher.py có `agy` trong tên, cùng `_ten_lenh_chuan`."""

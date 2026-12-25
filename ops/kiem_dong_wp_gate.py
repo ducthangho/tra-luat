@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """kiem-dong-wp-gate-a1 (#1878) — bộ thu đầu vào và quyết định cho `kiem-dong-wp`. Đặc tả: ops/specs/kiem-dong-wp-gate-a1-r2.md
-(sha256 2bbfde35…cd19); Q…, QR, QL trong chú thích là số mục của nó. CLI chạy tay, không gọi API ghi:
+(sha256 2bbfde35…cd19); Q…, QR, QL trong chú thích là số mục của nó, riêng Q3 là của kiem-dong-wp-gate-a2-r2.md (#1879, sha256
+8c06f7cc…725a). CLI chạy tay, không gọi API ghi:
   --lay --issue N --readback DIR [--repo O/R]                       GET Issue và comment vào DIR; stdout rỗng; mã 0 · 10 · 2
-  --issue N --readback DIR --lease OID40:ops/leases/X.yaml [--root .]  một dòng JSON `kiem_dong_wp_gate.v1`; mã 0 DAT · 12 DO ·
+  --issue N --readback DIR [--lease OID40:ops/leases/X.yaml] [--root .]  một dòng JSON `kiem_dong_wp_gate.v1`; mã 0 DAT · 12 DO ·
                                                                     10 KHONG_DO_DUOC · 2 sai đối số (stdout rỗng)
-Không chứng minh lease được đưa là lease cuối: D4 của cổng so nó với `lease_cuoi`, người đọc thấy `lease_nguon`."""
+Vắng `--lease` thì `tim_lease` tự tìm trên mọi ref của máy chủ. Không chứng minh lease ấy là lease cuối: D4 của cổng so nó với
+`lease_cuoi`, người đọc thấy `lease_nguon`."""
+import contextlib
 import hashlib
 import http.client
 import json
@@ -86,7 +89,7 @@ def doc_doi_so(argv):
         if co != "--lay" and (not con or not con[0] or con[0].startswith("--")):
             raise DoiSoSai(f"thiếu giá trị của {co}")
         ds[co] = "" if co == "--lay" else con.pop(0)
-    can, them = ({"--lay", "--issue", "--readback"}, {"--repo"}) if "--lay" in ds else ({"--issue", "--readback", "--lease"}, {"--root"})
+    can, them = ({"--lay", "--issue", "--readback"}, {"--repo"}) if "--lay" in ds else ({"--issue", "--readback"}, {"--lease", "--root"})
     if not can <= set(ds):
         raise DoiSoSai("thiếu cờ " + " ".join(sorted(can - set(ds))))
     if set(ds) - can - them:
@@ -96,7 +99,7 @@ def doc_doi_so(argv):
     repo = ds.setdefault("--repo", KHO_MAC_DINH)
     if not _khop(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or {".", ".."} & set(repo.split("/")):
         raise DoiSoSai("--repo phải là chủ/kho")
-    if "--lay" not in ds:
+    if "--lease" in ds:
         tach_lease(ds["--lease"])
     return ds
 
@@ -113,10 +116,10 @@ def _diet_cay(p):
     except (OSError, subprocess.SubprocessError):
         pass
 
-def _chay(lenh, tran, ra, loi, cwd=None, env=None, canh=None):
+def _chay(lenh, tran, ra, loi, cwd=None, env=None, canh=None, vao=subprocess.DEVNULL):
     """Nhóm tiến trình riêng, đầu ra vào TỆP: cháu giữ ống thì lần đọc sau khi diệt sẽ treo. Quá `tran` giây ⇒ diệt cây rồi ném."""
     nhom = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-    p = subprocess.Popen(lenh, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=ra, stderr=loi, **nhom)
+    p = subprocess.Popen(lenh, cwd=cwd, env=env, stdin=vao, stdout=ra, stderr=loi, **nhom)
     try:
         return p.wait(tran)
     except BaseException:
@@ -128,11 +131,14 @@ def _chay(lenh, tran, ra, loi, cwd=None, env=None, canh=None):
                 canh.append(f"tiến trình {p.pid} chưa thoát sau khi diệt {CHO_THOAT} giây")
         raise
 
-def git(root, *a, nhan=(0,)):
-    """(rc, stdout). Không chạy được, quá HET_GIO_GIT, hay rc ngoài `nhan` (None = nhận mọi rc) ⇒ `git_loi` (QR.2)."""
-    with tempfile.TemporaryFile() as ra:
+def git(root, *a, nhan=(0,), vao=None):
+    """(rc, stdout). Không chạy được, quá HET_GIO_GIT, hay rc ngoài `nhan` (None = nhận mọi rc) ⇒ `git_loi` (QR.2). `vao`: byte cho
+    stdin, đi qua tệp tạm (Q3.2)."""
+    with tempfile.TemporaryFile() as ra, tempfile.TemporaryFile() as tv:
+        tv.write(vao or b"")
+        tv.seek(0)
         try:
-            rc = _chay(["git", "-C", root, *a], HET_GIO_GIT, ra, subprocess.DEVNULL)
+            rc = _chay(["git", "-C", root, *a], HET_GIO_GIT, ra, subprocess.DEVNULL, vao=subprocess.DEVNULL if vao is None else tv)
         except (OSError, subprocess.SubprocessError) as e:
             raise KhongDoDuoc("git_loi", f"git {a[0]} không xong: {type(e).__name__}") from None
         ra.seek(0)
@@ -557,6 +563,193 @@ def thu_mien(cm, M, canh):
             chon = c
     return chon
 
+# ---------------------------------------------------------------- Q3 (đặc tả A2): tự tìm lease của Issue trên mọi ref của R
+DANH_TINH = ("lease_id", "spec_hash", "spec_path", "spec_ref", "spec_sha256_required")  # Q3.9
+TRUONG = DANH_TINH + ("packet_issue", "role", "packet_id", "revision", "generation", "da_bi_thay_the", "leased_at_utc", "lease_until",
+                      "lease_expires_at_utc")  # Q3.3: mười bốn trường bước quét đọc
+VAI, VAI_BO = ("executor", "operator"), ("reviewer", "executor_dispatcher", "operator_dispatcher")  # Q3.5
+SAI_KIEU = object()  # giá trị không phải scalar thường, khác mọi giá trị thật
+TRAN_NGUON = 5  # Q3.10
+_TAG = "tag:yaml.org,2002:"
+_TAG_THUONG = tuple(_TAG + x for x in ("str", "int", "float", "bool", "null"))
+_DAU_VAT = re.compile(rb"([0-9a-f]{40}) (commit|tree|blob|tag) ([0-9]+)\n")
+_MUC_CAY = re.compile(rb"([0-7]+) ([^\0]+)\0(.{20})", re.S)
+_BAN_GHI = re.compile(r":[0-7]{6} [0-7]{6} ([0-9a-f]{40}) ([0-9a-f]{40}) ([A-Z])\0([^\0]+)\0")
+_DONG_ISSUE = re.compile(rb"^packet_issue:[ \t]*([1-9][0-9]*)[ \t]*(?:#[^\r\n]*)?\r?$", re.M)  # với byte, ^ và $ chỉ nhận b"\n"
+
+def _byte(s):
+    return s.encode("utf-8", "surrogateescape")
+
+def _lo(root, ten, loai=None, lenh="--batch"):
+    """Một lượt `git cat-file` cho mọi tên: [(oid, loại, byte)], vắng là (None, None, b""). Có `loai` ⇒ mục khác loại ấy là `git_loi`."""
+    b, i, ra = git(root, "cat-file", lenh, vao="".join(f"{x}\n" for x in ten).encode())[1], 0, []
+    for x in ten:
+        m = _DAU_VAT.match(b, i)
+        i = m.end() if m else b.find(b"\n", i) + 1
+        dai = int(m[3]) if m and lenh == "--batch" else 0
+        ra.append((m[1].decode(), m[2].decode(), b[i:i + dai]) if m else (None, None, b""))
+        i += dai + 1 if m and lenh == "--batch" else 0
+        if loai and ra[-1][1] != loai:
+            raise KhongDoDuoc("git_loi", f"{x} không phải {loai}")
+    return ra
+
+def _ly_do(luat, viec, nguon):
+    """Q3.10: số mục của luật đã dừng, tối đa TRAN_NGUON nguồn chép thẳng được vào `--lease`, rồi số còn lại."""
+    con = len(nguon) - TRAN_NGUON
+    return f"{luat}: {viec}: " + ", ".join(nguon[:TRAN_NGUON]) + (f"; còn {con} nguồn" if con > 0 else "")
+
+def _quet(root, R):
+    """Q3.2. Trả ([(ref, commit đã lột tag, {đường dẫn: oid blob})] xếp theo byte của tên ref, {oid blob: byte}). Đọc cây `ops` rồi mới tới
+    `leases`, vì hỏi thẳng `<oid>:ops/leases` thì gitlink cũng ra "missing" như khi vắng."""
+    ref, cay, tep = sorted(R, key=_byte), {}, {}
+    cm = [x[0] for x in _lo(root, [R[r] + "^{commit}" for r in ref], "commit", "--batch-check")]
+    ops = [x[0] if x[1] == "tree" else None for x in _lo(root, [f"{c}:ops" for c in cm], None, "--batch-check")]
+    def doc(cho):
+        cho = sorted(cho - cay.keys())
+        for o, x in zip(cho, _lo(root, cho, "tree")):
+            cay[o] = {sys.intern(t.decode("utf-8", "surrogateescape")): (m, sys.intern(h.hex())) for m, t, h in _MUC_CAY.findall(x[2])}
+    doc({o for o in ops if o})
+    goc = [cay[o].get("leases") if o else None for o in ops]
+    if la := [f"{c}:ops/leases" for c, x in zip(cm, goc) if x and x[0] != b"40000"]:
+        raise KhongDoDuoc("lease_hong", _ly_do("Q3.2", "ops/leases không phải cây", la))
+    cho = {x[1] for x in goc if x}
+    while cho:
+        doc(cho)
+        cho = {h for o in cho for m, h in cay[o].values() if m == b"40000"} - cay.keys()
+    for g in {x[1] for x in goc if x}:
+        tep[g], ngan = {}, [("ops/leases/", g)]
+        while ngan:
+            td, o = ngan.pop()
+            for t, (m, h) in cay[o].items():
+                if m == b"40000":
+                    ngan.append((f"{td}{t}/", h))
+                elif m in (b"100644", b"100755") and t.endswith((".yaml", ".yml")):
+                    tep[g][sys.intern(td + t)] = h
+    blob = sorted({h for t in tep.values() for h in t.values()})
+    return [(r, c, tep[x[1]]) for r, c, x in zip(ref, cm, goc) if x], {o: x[2] for o, x in zip(blob, _lo(root, blob, "blob"))}
+
+def doc_noi(b):
+    """Q3.3, bộ đọc nới, chỉ dùng để quét: {trường: giá trị} của TRUONG ở mức đỉnh. Không đọc được ⇒ {}, tức cũng là không rõ chủ."""
+    import yaml
+    try:
+        nap, ra = yaml.SafeLoader(b.decode("utf-8")), {}
+        nap.yaml_implicit_resolvers = {k: [r for r in v if r[0] != _TAG + "timestamp"] for k, v in nap.yaml_implicit_resolvers.items()}
+        n = nap.get_single_node()
+        for k, v in n.value if isinstance(n, yaml.MappingNode) else ():
+            if k.tag == _TAG + "merge":
+                raise ValueError("khoá gộp")
+            if k.tag != _TAG + "str" or k.value not in TRUONG:
+                continue
+            if k.value in ra:
+                raise ValueError("khoá trùng")
+            ra[k.value] = SAI_KIEU
+            if isinstance(v, yaml.ScalarNode) and v.tag in _TAG_THUONG:
+                with contextlib.suppress(Exception):  # dựng ném lỗi (`!!int abc`) thì vẫn là SAI_KIEU
+                    ra[k.value] = nap.construct_object(v)
+        return ra
+    except Exception:  # kể cả RecursionError, alias không có neo, hai tài liệu, byte không phải UTF-8
+        return {}
+
+def _cua_ai(b, so):
+    """Q3.3: ("khac" | "N" | "hong" | "bo", trường). Số N chỉ dò ở blob không rõ chủ, vì `1_852` không chứa chữ `1852`."""
+    nhanh = _DONG_ISSUE.findall(b)
+    if b.count(b"packet_issue") == 1 and nhanh and nhanh[0] != b"%d" % so:
+        return "khac", {}
+    d = doc_noi(b)
+    p = d.get("packet_issue")
+    if type(p) is int:
+        return ("N" if p == so else "khac"), d
+    return ("hong" if re.search(rb"(?<![0-9])%d(?![0-9])" % so, b) else "bo"), d
+
+def _ban_cu(root, dau, duong):
+    """Q3.4: các blob đã có bản sau của chính tệp ấy. Cạnh cũ → mới chỉ từ bản ghi `M`, riêng từng đường dẫn, xét mọi blob ở đầu ref."""
+    o = {p: {t[p] for _, _, t in dau if p in t} for p in duong}
+    nhieu, canh, cu = sorted(p for p in o if len(o[p]) > 1), {}, set()
+    if not nhieu:
+        return cu
+    vao = "".join(sorted({f"{c}\n" for _, c, t in dau if any(p in t for p in nhieu)})).encode()
+    b = git(root, "--literal-pathspecs", "-c", "log.follow=false", "-c", "log.showSignature=false", "log", "--stdin", "--no-merges",
+            "--full-history", "--raw", "-z", "--no-abbrev", "--no-renames", "--no-color", "--format=", "--", *nhieu, vao=vao)[1]
+    for x, y, loai, p in _BAN_GHI.findall(b.decode("utf-8", "surrogateescape")):
+        if loai == "M" and x != y and "0" * 40 not in (x, y):
+            canh.setdefault((p, x), set()).add(y)
+    def toi(p, x):
+        da, cho = set(), [x]
+        while cho:
+            moi = canh.get((p, cho.pop()), set()) - da
+            da |= moi
+            cho += moi
+        return da
+    for p in nhieu:
+        den = {x: toi(p, x) for x in o[p]}
+        cu |= {x for x in den for y in den if x != y and y in den[x] and x not in den[y]}
+    return cu
+
+def _sai_truong(d):
+    """Q3.6; vế cuối phủ đủ mười hai trường còn lại vì `packet_issue` và `role` đã qua Q3.3, Q3.5."""
+    return not (all(type(x) is str and x and x == x.strip() for x in (d.get("lease_id"), d.get("packet_id")))
+                and all(type(x) is int and x >= 1 for x in (d.get("revision"), d.get("generation")))
+                and type(d.get("da_bi_thay_the")) in (str, type(None)) and SAI_KIEU not in d.values())
+
+def tim_lease(root, so, R, nha_lease):
+    """Q3.2–Q3.10. Trả "<OID40>:<đường dẫn>" của lease cuối của Issue `so`; không chắc thì ném mã, `ly_do` nêu nguồn để đưa `--lease`."""
+    dau, tep = _quet(root, R)
+    ai = {x: _cua_ai(b, so) for x, b in tep.items()}
+    cua_n, hong = ({x: d for x, (t, d) in ai.items() if t == k} for k in ("N", "hong"))
+    def nguon(x):
+        return next((c, min((p for p in t if t[p] == x), key=_byte)) for _, c, t in dau if x in t.values())
+    def ke(luat, viec, ds):
+        ng = {x: nguon(x) for x in ds}
+        return _ly_do(luat, viec, [":".join(ng[x]) for x in sorted(ng, key=lambda x: (_byte(ng[x][1]), x))])
+    cu = _ban_cu(root, dau, {p for _, _, t in dau for p, x in t.items() if x in cua_n or x in hong})
+    if sai := [x for x in hong if x not in cu]:
+        raise KhongDoDuoc("lease_hong", ke("Q3.4", "blob hỏng có dấu vết của Issue", sai))
+    con = {x: d for x, d in cua_n.items() if x not in cu}
+    if sai := [x for x, d in con.items() if d.get("role", "executor") not in VAI + VAI_BO]:
+        raise KhongDoDuoc("lease_hong", ke("Q3.5", "role lạ", sai))
+    uv = {x: d for x, d in con.items() if d.get("role", "executor") in VAI}
+    if not uv:
+        raise KhongDoDuoc("khong_thay_lease", f"Q3.5: không ref nào của máy chủ có lease executor hay operator của Issue {so}")
+    if sai := [x for x, d in uv.items() if _sai_truong(d)]:
+        raise KhongDoDuoc("lease_hong", ke("Q3.6", "ứng viên có trường thiếu hay sai kiểu", sai))
+    dich = {}  # Q3.7: {lease_id: tập đích}, gom từ mọi blob còn lại của lease ấy
+    for d in uv.values():
+        t = (d.get("da_bi_thay_the") or "").strip()
+        if t and t != d["lease_id"]:
+            dich.setdefault(d["lease_id"], set()).add(t)
+    ten = {d["lease_id"] for d in uv.values()}
+    dung = {x: d for x, d in uv.items() if not dich.get(d["lease_id"], set()) & ten}
+    if not dung:
+        raise KhongDoDuoc("lease_mo_ho", ke("Q3.7", "mọi ứng viên đều có bia mộ trỏ nhau", uv))
+    if len({d["packet_id"] for d in dung.values()}) > 1:
+        raise KhongDoDuoc("lease_mo_ho", ke("Q3.8", "nhiều packet_id, khoá không so được", dung))
+    khoa = {x: (d["revision"], d["generation"]) for x, d in dung.items()}
+    S = [x for x in dung if khoa[x] == max(khoa.values())]
+    gio = {x: d.get("leased_at_utc") for x, d in dung.items() if _ngay(d.get("leased_at_utc"))}
+    gio_s = [gio[x] for x in S if x in gio]
+    if gio_s and any(gio[x] > max(gio_s) for x in gio if x not in S):
+        raise KhongDoDuoc("lease_mo_ho", ke("Q3.8", "khoá và giờ cấp nói ngược nhau", dung))
+    if len({tuple((type(v), v) for v in (dung[x].get(k, _VANG) for k in DANH_TINH)) for x in S}) > 1:
+        raise KhongDoDuoc("lease_mo_ho", ke("Q3.9", "đồng hạng mà khác danh tính", S))
+    chon = S[0]
+    if len(S) > 1:
+        duong = sorted({p for _, _, t in dau for p, x in t.items() if x in S}, key=_byte) if nha_lease else []
+        nha = [x for x in (doc_blob(root, nha_lease, p)[1] for p in duong) if x in S]
+        han = {x: dung[x].get("lease_until") or dung[x].get("lease_expires_at_utc") for x in S}  # như `_d5_lease_until` của cổng
+        if not nha and not all(_ngay(h) for h in han.values()):
+            raise KhongDoDuoc("lease_hong", ke("Q3.9", "hạn của lease đồng hạng không đọc được", S))
+        chon = nha[0] if nha else min(x for x in S if han[x] == max(han.values()))
+    a = dung[chon]["lease_id"]
+    def packet_khac(D):  # Q3.7 mục 2; D dựng từ chuỗi thoát có thể mang surrogate lẻ
+        b = D.encode("utf-8", "surrogatepass")
+        if any(d.get("lease_id") == D for d in cua_n.values()) or any(b in tep[x] for x in hong):
+            return False
+        ngoai = (doc_noi(tep[x]) for x, (t, _) in ai.items() if t == "khac" and b in tep[x])
+        return any(type(d.get("packet_issue")) is int and d["packet_issue"] != so and d.get("lease_id") == D for d in ngoai)
+    if not all(packet_khac(D) for D in dich.get(a, ())):
+        raise KhongDoDuoc("lease_mo_ho", ke("Q3.7", "bia mộ trỏ lease không thấy ở packet khác", [x for x in uv if uv[x]["lease_id"] == a]))
+    return ":".join(nguon(chon))
+
 # ---------------------------------------------------------------- Q5: gọi cổng, kết luận
 def goi_cong(root, master, m8, lease, don, mien, canh):
     """Chạy cổng của `master` trong thư mục tạm. Trả (rc, dòng stdout, dòng stderr đã thay đường dẫn tạm bằng <tam>)."""
@@ -645,7 +838,8 @@ def main(argv=None):
     except Exception as e:  # --lay: stdout rỗng cả khi lỗi bất ngờ
         print(f"loi_bat_ngo: {type(e).__name__}", file=sys.stderr)
         return 10
-    return xuat(quyet_dinh(os.path.abspath(ds.get("--root", ".")), int(ds["--issue"]), ds["--readback"], lambda *_: ds["--lease"]))
+    tim = (lambda *_: ds["--lease"]) if "--lease" in ds else tim_lease  # Q3.1: có --lease thì không quét gì
+    return xuat(quyet_dinh(os.path.abspath(ds.get("--root", ".")), int(ds["--issue"]), ds["--readback"], tim))
 
 if __name__ == "__main__":
     for _s in (sys.stdout, sys.stderr):

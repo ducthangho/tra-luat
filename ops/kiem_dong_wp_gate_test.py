@@ -14,7 +14,7 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P, T, R = "ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", ".claude/dev/ci_dang_ky_test.py"
 CONG, LAUNCHER = ".claude/dev/packet_loop.py", ".claude/dev/launcher.py"
-SO_DOT_BIEN = 205  # đặc tả mục 6; bỏ một đột biến khỏi bảng ⇒ TONG: DO
+SO_DOT_BIEN = 304  # đặc tả mục 6; bỏ một đột biến khỏi bảng ⇒ TONG: DO
 BI_MAT = re.compile(r"(?i)TOKEN|PAT(?!H)|SECRET|KEY|AUTH|^GIT_CONFIG_")  # giữ PATH; bỏ GIT_CONFIG_KEY_n mà để lại COUNT thì git nào cũng trả 128
 TEN_WIN = re.compile(r'(?i)(^|/)((con|prn|aux|nul|(com|lpt)[1-9¹²³]) *(\.[^/]*)?|[^/]*[. ])(/|$)|[<>:"|?*\\]')  # tên git hay Windows từ chối
 def nap_mo_dun(ten, tep):
@@ -236,7 +236,7 @@ def rkdw_ref(s):
     s.ra("ref_lech", m, lease=s.lease(DAC_TA))
 def rkdw_lease_doi_so(s):
     kho, d = s.kho, s.doc_vao([Y(m8())])
-    for x in (f"HEAD:{LEASE}", f"{s.o[4][:39]}:{LEASE}", f"{s.o[4]}:ops/specs/s.yaml", f"{s.o[4]}:ops/leases/../leases/wp1.yaml", f"{s.o[4]}:ops/leases/wp1.json", None):
+    for x in (f"HEAD:{LEASE}", f"{s.o[4][:39]}:{LEASE}", f"{s.o[4]}:ops/specs/s.yaml", f"{s.o[4]}:ops/leases/../leases/wp1.yaml", f"{s.o[4]}:ops/leases/wp1.json"):
         rc, ra, _ = s.goi(lambda: C.main(["--issue", "1", "--readback", str(d), "--root", str(kho)] + (["--lease", x] if x else [])))
         s.chot(rc == 2 and ra == "", (x, rc, ra))
 def rkdw_lease_blob(s):
@@ -543,7 +543,7 @@ def rkdw_goi_cong(s):
 
 DO_, KDD = {"cong_do", "dieu_kien_merge_sai", "spec_hash_lech", "spec_ref_sai"}, {
     "readback_hong", "la_pr", "kho_nong", "ref_lech", "git_loi", "lease_hong", "khong_co_m8", "khoi_hong", "khong_doc_duoc_dac_ta", "cong_khong_do_duoc",
-    "cong_khong_ro", "cong_qua_gio", "loi_bat_ngo"}
+    "cong_khong_ro", "cong_qua_gio", "loi_bat_ngo", "khong_thay_lease", "lease_mo_ho"}
 KIEU = {"schema": str, "issue": int, "quyet_dinh": str, "thieu": list, "canh_bao": list, "don_rac_url": list, "gate_rc": (int, type(None)), **dict.fromkeys(
     ("ma_ly_do", "ly_do", "lease_nguon", "lease_blob", "lease_id", "packet", "merge_commit", "m8_url", "mien_url", "master_oid", "dong_cong"), (str, type(None)))}
 def rkdw_dau_ra(s):
@@ -573,6 +573,162 @@ def rkdw_dang_ky(s):
     for v in ("FAIL\n" + x, "TONG: DO\n" + x, x + "rac\n", x.replace("28/28", "16/17"), x.replace("28/28", "0/0"), x.replace("205/205", "89/90"), x.replace("205/205", "0/0"),
               re.sub("TU KIEM.*\n", "", x), x.replace("(8 ", "(0 "), x.replace("HANG: DAT", "HANG: DO"), x.replace("TONG: DAT", "TONG: DO"), x.replace("\n", "\r\n"), ""):
         s.chot(not m["bang_chung_xanh"](v, mau), ("mẫu nhận đầu ra sai", v))
+
+# ---------------------------------------------------------------- A2 (#1879, ops/specs/kiem-dong-wp-gate-a2-r2.md mục 6): N1–N12, tự tìm lease
+MA, H1, H2, H3 = "refs/heads/master", "2026-12-01T00:00:00Z", "2026-12-02T00:00:00Z", "2026-12-03T00:00:00Z"
+def LS(r=1, g=1, **k): return ls(**{"lease_id": f"wp1-r{r}-g{g}", "revision": r, "generation": g, **k})
+L1, L2, HONG = LS(), LS(2), b"x: [ 1\n"  # HONG: YAML hỏng, có số 1 đứng riêng, không khai Issue
+def oid(b): return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+def hai(a, b): return {"a.yaml": a, "b.yaml": b}
+def dong_bo(s): g("fetch", "-q", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*", "+refs/tags/luu-tru/*:refs/tags/luu-tru/*", cwd=s.kho)
+def dung(s, *cs):
+    """Thay MỌI ref của remote rồi đồng bộ bộ đệm; trả OID từng commit. `cs`: dict = commit kế tiếp của master; (ref, cha, dict) = commit của ref khác, `cha` là
+    số thứ tự như `nap`. Khoá của dict là đường dẫn dưới ops/leases/, hay tính từ gốc kho khi mở đầu bằng `/`."""
+    xa, nen = s.kho and s.td / "xa.git", {"/" + CONG: CONG_GIA.encode(), "/" + LAUNCHER: b"x", "/" + SPEC: DAC_TA}
+    g("update-ref", "--stdin", cwd=xa, nhap=(g("for-each-ref", "--format=delete %(refname)", cwd=xa) + "\n").encode())
+    cs = [(MA, i or None, c if i else {**nen, **c}) if type(c) is dict else ("refs/" + c[0], *c[1:]) for i, c in enumerate(cs)]
+    o = nap(xa, *((r, cha, {p[1:] if p[0] == "/" else "ops/leases/" + p: nd for p, nd in t.items()}) for r, cha, t in cs))
+    dong_bo(s)
+    return o
+def tim(s, mong, *cs, nha=None, luat="", cuoi="None", lbn=()):
+    """Một vế: dựng `cs` (không có thì giữ ref đang có), chạy CLI KHÔNG `--lease`. `mong`: byte của lease phải được chọn, hay mã như `ra`. `nha`: commit thứ mấy vào
+    `nha_lease`. Ra mã thì `lease_nguon` là null (trừ khi khai `cuoi`): `doc_lease` của A1 cũng nói `lease_hong`, không được để nó đỡ hộ."""
+    o = dung(s, *cs) if cs else []
+    with patch.object(C, "main", lambda co, goc=C.main: goc(co[:4] + co[6:])):  # `chay` của A1 luôn đặt --lease ở co[4:6]
+        j, _ = s.ra("DAT" if type(mong) is bytes else mong, Y(m8()), *([J(don(1)), J(don(2, nha_lease=o[nha - 1]))] if nha else []), lbn=lbn)
+    if type(mong) is bytes:
+        s.chot((j["lease_blob"], j["lease_id"]) == (oid(mong), re.search(rb'(?m)^ *"?lease_id"?: "([^"]+)"', mong)[1].decode()), (mong, j))
+    else:
+        s.chot(str(j["lease_nguon"]).endswith(cuoi) and j["ly_do"].startswith(luat), (luat, j))
+    return j, o
+def qua(s, *nds): return tim(s, L2, {"a.yaml": L2, **{f"x{i}.yaml": nd for i, nd in enumerate(nds)}})  # mỗi blob một tệp, tệp nào cũng phải đi tiếp
+def bac(s, luat, *nds):
+    for nd in nds:  # từng blob một, cạnh một lease đúng khoá (2, 1): nuốt lỗi thì ra DAT
+        tim(s, "lease_hong", hai(L2, nd), luat=luat)
+def thang(s, so, R):
+    try:
+        return C.tim_lease(str(s.kho), so, R, None)
+    except C.KhongDoDuoc as e:
+        return e.ma
+def rkdw_tim_tu_dong(s):
+    (j, o), tho = tim(s, L2, hai(L1, L2)), s.tho
+    s.ra("DAT", Y(m8()), lease=j["lease_nguon"])
+    s.chot(s.tho == tho, (tho, s.tho))
+    j, _ = s.ra("DAT", Y(m8()), lease=f"{o[0]}:ops/leases/a.yaml")
+    s.chot(j["lease_blob"] == oid(L1), j)
+def rkdw_tim_ref(s):
+    kho, xa, cu, goc = s.kho, s.td / "xa.git", {"a.yaml": L1}, C._chay
+    tim(s, L2, cu, ("tags/luu-tru/x", None, {"b.yaml": L2}))
+    o = dung(s, cu, ("heads/t", None, {"b.yaml": L2}))
+    s.chot(thang(s, 1, {MA: o[0]}) == f"{o[0]}:ops/leases/a.yaml", "đọc ref ngoài R")
+    g("tag", "-a", "-m", "x", "luu-tru/x", o[1], cwd=xa), g("update-ref", "-d", "refs/heads/t", cwd=xa), dong_bo(s)
+    s.chot(tim(s, L2)[0]["lease_nguon"] == f"{o[1]}:ops/leases/b.yaml", o)
+    tim(s, L2, {"a.yaml": L2}, ("heads/k", None, {"/a": b"1"}), ("heads/l", None, {"/ops/a": b"1"}))
+    j, o = tim(s, "lease_hong", {"a.yaml": L2}, ("heads/k", None, {"/ops/leases": b"x"}), luat="Q3.2:")
+    s.chot(f"{o[1]}:ops/leases" in j["ly_do"], j)
+    t = g("mktree", cwd=xa, nhap=b"160000 commit %s\tleases\n" % o[0].encode())  # gitlink: hỏi thẳng <oid>:ops/leases thì trông như vắng
+    t = g("commit-tree", "-m", "x", g("mktree", cwd=xa, nhap=b"040000 tree %s\tops\n" % t.encode()), cwd=xa)
+    g("update-ref", "refs/heads/k", t, cwd=xa), dong_bo(s), tim(s, "lease_hong", luat="Q3.2:")
+    dung(s, {"a.yaml": L2}), g("tag", "luu-tru/b", oid(L2), cwd=xa), dong_bo(s), tim(s, "git_loi")
+    dung(s, {"a.yaml": L2}, ("heads/k", None, {"b.yaml": L1}))
+    with patch.object(C, "_chay", lambda lenh, *a, **k: goc(lenh, *a, **k) or 128 * ("--batch" in lenh)):  # đầu ra đủ mà rc 128
+        tim(s, "git_loi")
+    with tiem_git("--batch", subprocess.TimeoutExpired("git", 1)):
+        tim(s, "git_loi")
+    g("update-ref", "refs/remotes/origin/cu", nap(kho, ("refs/tam/l", None, {"ops/leases/z.yaml": LS(9)}))[0], cwd=kho), tim(s, "ref_lech")
+    g("update-ref", "-d", MA, cwd=xa), dong_bo(s), tim(s, "ref_lech")
+def rkdw_tim_cay(s):
+    for ten, nd in (("sau/b.yaml", L2), ("b.yml", L2), ("b.yaml", ("100755", L2))):
+        tim(s, L2, {"a.yaml": L1, ten: nd})
+    for ten, nd in (("b.yaml", ("120000", L2)), ("b.nhap", L2)):
+        tim(s, L1, {"a.yaml": L1, ten: nd})
+def rkdw_tim_chu(s):
+    vang, js = LS(2, packet_issue=BO), json.dumps({k: json.loads(v) for k, v in (x.split(": ", 1) for x in L2.decode().splitlines())}, indent=2).encode()
+    qua(s, b"packet_issue: 2\n" + HONG, b"x: [ a\n", b"x: [ 10, 21\n")
+    bac(s, "Q3.4:", HONG, *(ls(packet_issue=v) for v in ("1", 1.0, True, [1], BO, None)), b"# x\fpacket_issue: 2\nx: 1\n")
+    for nd in (vang + b"packet_issue: 0x1\n", js, b'x: "a\npacket_issue: 2\nb"\n"packet_issue": 1\n' + vang):
+        tim(s, nd, hai(L1, nd))
+    o = dung(s, {"a.yaml": vang + b"packet_issue: 1_852\n"})
+    s.chot(thang(s, 1852, {MA: o[0]}) == f"{o[0]}:ops/leases/a.yaml", "1_852 là 1852")
+    o = dung(s, hai(ls(packet_issue=2), b"packet_issue: true\nx: 1\n"))
+    s.chot(thang(s, 2, {MA: o[0]}) == f"{o[0]}:ops/leases/a.yaml", "true không phải số 2")
+def rkdw_tim_yaml(s):
+    qua(s, L1 + b"x: &n 1\ny: *n\n", L1 + b'"<<": {a: b}\n', L1 + b"posted_comment_id: 1\nposted_comment_id: 2\nx: {a: 1, a: 2}\n", LS(3, role="reviewer", spec_hash=[]),
+        LS(3, role="reviewer", revision=BO) + b"revision: !!int x\n", *(L1 + x for x in (b"1: x\n", b"? [a]\n: x\n", b"x: !la y\n", b"x: &a [*a]\n")))
+    tim(s, "lease_hong", hai(L1, L2 + b"x: &n 1\n"), luat="lease không đọc được", cuoi=":ops/leases/b.yaml")
+    bac(s, "Q3.4:", b"revision: 9\n" + L1, L1 + b"<<: {da_bi_thay_the: wp1-r2-g1}\n")
+    bac(s, "Q3.6:", ls(spec_ref={}), ls(leased_at_utc=[]), ls(lease_until={}), ls(spec_path=BO) + b"spec_path: &a [*a]\n")
+def rkdw_tim_ban_sau(s):
+    b, c, cu = ls(spec_hash="2" * 64), ls(spec_hash="3" * 64), ("heads/ops/x", 1, {})
+    tim(s, L1, {"a.yaml": b}, {"a.yaml": c}, {"a.yaml": L1}, cu)  # (a) hình #1547
+    tho = s.tho
+    g("update-ref", "-d", "refs/heads/ops/x", cwd=s.td / "xa.git"), dong_bo(s), tim(s, L1)
+    s.chot(s.tho == tho, (tho, s.tho))
+    tim(s, LS(1, 2), hai(LS(1, 9), LS(1, 2)), {"a.yaml": L1}, cu)
+    tim(s, L1, {"a.yaml": HONG}, {"a.yaml": L1}, cu)
+    tim(s, "lease_mo_ho", {"a.yaml": L1}, {"a.yaml": b}, {"a.yaml": L1}, ("heads/ops/x", 2, {}), luat="Q3.9:")
+    tim(s, "khong_thay_lease", {"a.yaml": L1}, {"a.yaml": ls(packet_issue=2)}, cu)
+    tim(s, "lease_mo_ho", {"a.yaml": L1}, {"a.yaml": None}, {"a.yaml": b}, cu, luat="Q3.9:")
+def rkdw_tim_vai(s):
+    tim(s, L1, {"a.yaml": L1})
+    tim(s, LS(2, role="operator"), hai(ls(role="executor"), LS(2, role="operator")))
+    qua(s, *(LS(3, role=v) for v in ("reviewer", "executor_dispatcher", "operator_dispatcher")), LS(3, role="reviewer", generation=BO, packet_id=None))
+    bac(s, "Q3.5:", *(ls(role=v) for v in ("Executor", "x", "", 5, ["executor"], None)))
+def rkdw_tim_truong(s):
+    bac(s, "Q3.6:", *(ls(lease_id=v) for v in (None, "", 5)), *(ls(**{k: v}) for k in ("lease_id", "packet_id") for v in ("   ", " wp1 ")),
+        *(ls(**{k: v}) for k in ("revision", "generation") for v in (True, "1", BO, None, 0)))
+def rkdw_tim_khoa(s):
+    tim(s, L2, hai(L1, L2)), tim(s, LS(3), hai(LS(3), LS(2, 5)))
+    tim(s, "lease_mo_ho", hai(ls(packet_id="wp0"), L2), luat="Q3.8:")
+    tim(s, L2, hai(ls(packet_id="wp0", da_bi_thay_the="wp1-r2-g1"), L2))  # hình #1655
+    tim(s, "lease_mo_ho", hai(*(nd + f"leased_at_utc: {h}\n".encode() for nd, h in ((L1, H2), (L2, H1)))), luat="Q3.8:")  # hình #1236, giờ không nháy như lease thật
+    for v in (BO, "hôm qua", "2026-12-01", H2):
+        tim(s, LS(2, leased_at_utc=v), hai(ls(leased_at_utc=H2), LS(2, leased_at_utc=v)))
+def rkdw_tim_bia_mo(s):
+    A, B, i2 = LS(2, da_bi_thay_the="wp2-r2"), ls(lease_id="b"), b"packet_issue: 2\n"
+    tim(s, B, hai(ls(da_bi_thay_the="b"), B)), tim(s, B, hai(LS(2, da_bi_thay_the="b"), B))
+    tim(s, "lease_mo_ho", hai(ls(da_bi_thay_the="b"), ls(lease_id="b", da_bi_thay_the="wp1-r1-g1")), luat="Q3.7:")
+    for v in ("wp1-r2-g1", None, "", "  "):
+        tim(s, LS(2, da_bi_thay_the=v), hai(L1, LS(2, da_bi_thay_the=v)))
+    bac(s, "Q3.6:", ls(da_bi_thay_the=["b"]), ls(da_bi_thay_the=5))
+    D, vai, cu = i2 + b"lease_id: wp2-r2\n", ls(role="reviewer", lease_id="wp2-r2"), ("heads/ops/x", 1, {})
+    for nd in (D, b'{\n  "packet_issue": 2,\n  "lease_id": "wp2-r2",\n  "x": 3\n}\n', i2 + b"lease_id: 'wp2-r2'  # ct\n", i2 + b'lease_id: "wp2-r2"\n'):
+        tim(s, A, hai(A, nd))
+    tim(s, A, hai(A, D), {"b.yaml": i2 + b"lease_id: khac\n"}, cu)  # đích chỉ còn ở bản cũ, trên một nhánh
+    for t in ([hai(A, i2 + x) for x in (b"# lease_id: wp2-r2\n", b"granted_on_instruction_readback: thay lease_id wp2-r2\n", b"previous_lease_id_expired: wp2-r2\n",
+                                        b"x:\n  lease_id: wp2-r2\n", b"lease_id: wp2-r2-g1\n")]
+              + [hai(A, b"lease_id: wp2-r2\n"), hai(A, vai), {**hai(A, vai), "c.yaml": D}, {"a.yaml": A}, {"a.yaml": LS(2, da_bi_thay_the="\ud800")}]):
+        tim(s, "lease_mo_ho", t, luat="Q3.7:")
+    tim(s, "lease_mo_ho", {**hai(A, HONG + b"# wp2-r2\n"), "c.yaml": D}, {"b.yaml": L1}, cu, luat="Q3.7:")  # blob hỏng của N, dù đã có bản sau, còn nhắc D
+    a = [("heads/" + n, 1, {"a.yaml": LS(2, lease_until=h, da_bi_thay_the=v)}) for n, h, v in (("a", H1, BO), ("b", H2, "wp2-r2"))]
+    tim(s, "lease_mo_ho", {}, *a, nha=2, luat="Q3.7:")
+def rkdw_tim_dong_hang(s):
+    for x, y in [({}, {k: v}) for k, v in (("lease_id", "b"), ("spec_hash", "0" * 64), ("spec_path", "x"), ("spec_ref", None))] + [
+            ({k: v}, {k: w}) for k, v, w in (("spec_ref", "x", "y"), ("spec_sha256_required", "x", "y"), ("spec_ref", 1, True))]:
+        tim(s, "lease_mo_ho", hai(ls(**x), ls(**y)), luat="Q3.9:")
+    tim(s, "lease_mo_ho", hai(L1, ls(spec_hash=BO) + b"spec_hash: 0x" + b"f" * 5000 + b"\n"), luat="Q3.9:")  # số quá dài để đổi ra chữ vẫn phải ra mã
+    som, muon, hong = (ls(lease_until=h) for h in (H1, H2, "x"))
+    p1, p2 = (ls(lease_expires_at_utc=h, **k) for h, k in ((H1, {}), (H2, {"lease_until": ""})))
+    c1, c2 = (ls(lease_until=H1, x=v) for v in (1, 2))
+    for mong, x, y, nha in ((som, som, muon, 2), (som, som, hong, 2), (muon, som, muon, 1), (muon, som, muon, 4), (muon, som, muon, None), (p2, p1, p2, None),
+                            ("lease_hong", som, hong, None), (min(c1, c2, key=oid), c1, c2, None)):  # commit 1 mang blob ngoài S, commit 4 là symlink cùng OID
+        tim(s, mong, {"a.yaml": ls(lease_until=H3)}, ("heads/a", 1, {"a.yaml": x}), ("heads/b", 1, {"a.yaml": y}),
+            ("tags/luu-tru/s", None, {"a.yaml": ("120000", x)}), nha=nha, luat="" if type(mong) is bytes else "Q3.9:", lbn=("KeyError",))
+def rkdw_tim_ket_qua(s):
+    def nguon(j): return re.findall(r"[0-9a-f]{40}:ops/leases/\w+\.yaml", j["ly_do"])
+    def nhieu(n, k, t): return {**t, **{f"x{i}.yaml": ls(lease_id=f"b{i}", **k) for i in range(n)}}
+    j, o = tim(s, L2, {"a.yaml": L2}, ("tags/luu-tru/a", None, {"a.yaml": L2}), ("heads/a", None, {"a.yaml": L2}))
+    s.chot(j["lease_nguon"] == f"{o[2]}:ops/leases/a.yaml", (j, o))
+    tim(s, "khong_thay_lease", {"a.yaml": ls(role="reviewer")})
+    for ma, luat, k, t, lai in (("lease_mo_ho", "Q3.9:", {}, {}, "DAT"), ("lease_hong", "Q3.6:", {"generation": BO}, {"a.yaml": L2}, "lease_hong")):
+        j, o = tim(s, ma, nhieu(2, k, t), luat=luat)
+        s.chot(nguon(j) == [f"{o[0]}:ops/leases/x{i}.yaml" for i in (0, 1)] and "còn" not in j["ly_do"], j)
+        for x in nguon(j):
+            s.chot(s.ra(lai, Y(m8()), lease=x)[0]["lease_nguon"] == x, x)
+        j, _ = tim(s, ma, nhieu(7, k, t), luat=luat)
+        s.chot(len(nguon(j)) == 5 and j["ly_do"].endswith("còn 2 nguồn"), j)
+    j, o = tim(s, "lease_hong", hai(L2, HONG), ("heads/a", None, {"b.yaml": HONG}), luat="Q3.4:")
+    s.chot(nguon(j) == [f"{o[1]}:ops/leases/b.yaml"], (j, o))
 
 CA = {k: v for k, v in dict(globals()).items() if k.startswith("rkdw_")}
 # ---------------------------------------------------------------- đột biến: {ca đích: [(tên, cũ, mới[, cũ, mới…])]}, neo phải có đúng một chỗ trong tệp 1
@@ -624,8 +780,7 @@ DOT_BIEN = {
         ("QR_giu_dong_lot_tag", ' if not ref.endswith("^{}")', "")],
     "rkdw_lease_doi_so": [
         ("QL_nhan_ten_ref", '"([0-9a-f]{40}):(ops/leases/', '"([^:]+):(ops/leases/'),
-        ("QL_bo_rao_thu_muc", ":(ops/leases/.+", ":(.+"),
-        ("QL_thieu_lease_la_10", "        return 2\n", '        return 10 if str(e) == "thiếu cờ --lease" else 2\n')],
+        ("QL_bo_rao_thu_muc", ":(ops/leases/.+", ":(.+")],
     "rkdw_lease_blob": [
         ("QL_nhan_symlink", "(?:100644|100755)", "(?:100644|100755|120000)"),
         ("QL_nhan_oid_khong_phai_commit", ' or b.strip() != b"commit"', ""),
@@ -817,6 +972,126 @@ DOT_BIEN = {
         ("Q5_loi_bat_ngo_lot", "except Exception as e:  # Q5.4", "except ZeroDivisionError as e:  # Q5.4")],
     "rkdw_dang_ky": [("MOI_mot_dong", f'"{T}": r"{MAU}"', f'"{T}": r"^{MAU[2:-2]}$"')],
 }
+_CO_ISSUE, _VET, _NUT = 'if b.count(b"packet_issue") == 1 and nhanh and', '    return ("hong" if re.search(', "        n = nap.get_single_node()\n"
+_GOP, _VAI2, _HONG6 = 'if k.tag == _TAG + "merge":', '("executor", "operator"), ("reviewer",', "    if sai := [x for x, d in uv.items() if _sai_truong(d)]:"
+_SO, _DICH, _KHAC = "type(x) is int and x >= 1", "if not all(packet_khac(D) for D in dich.get(a, ())):", 'if t == "khac" and b in tep[x])'
+DOT_BIEN.update({  # A2: neo là chữ của Q3 trong tệp 1
+    "rkdw_tim_tu_dong": [
+        ("Q3_lease_van_bat_buoc", '({"--issue", "--readback"}, {"--lease", "--root"})', '({"--issue", "--readback", "--lease"}, {"--root"})'),
+        ("Q3_co_lease_van_tim", 'if "--lease" in ds else tim_lease', "if False else tim_lease")],
+    "rkdw_tim_ref": [
+        ("Q3_chi_quet_nhanh", "sorted(R, key=_byte)", 'sorted((r for r in R if "/heads/" in r), key=_byte)'),
+        ("Q3_tra_oid_tag", "    ops = [x[0] if", "    cm = [R[r] for r in ref]\n    ops = [x[0] if"),
+        ("Q3_quet_ngoai_R", "    ref, cay, tep = ", '    R = {**dict(x.split() for x in git(root, "for-each-ref", "--format=%(refname) %(objectname)", "refs/remotes/origin")[1].decode()'
+         '.splitlines()), **R}\n    ref, cay, tep = '),
+        ("Q3_vang_cay_la_hong", 'if x and x[0] != b"40000"]:', 'if not x or x[0] != b"40000"]:'),
+        ("Q3_cay_la_tep_bo_qua", "    if la := [", '    goc = [x if x and x[0] == b"40000" else None for x in goc]\n    if la := ['),
+        ("Q3_dau_ref_la_bo_qua", "    cm = [x[0] for x in", '    ref = [r for r in ref if _lo(root, [R[r] + "^{commit}"], None, "--batch-check")[0][0]]\n    cm = [x[0] for x in'),
+        ("Q3_nuot_loi_cat_file", "for x in ten).encode())[1]", "for x in ten).encode(), nhan=None)[1]")],
+    "rkdw_tim_cay": [
+        ("Q3_bo_thu_muc_con", 'ngan.append((f"{td}{t}/", h))', "pass"),
+        ("Q3_chi_yaml", 't.endswith((".yaml", ".yml"))', 't.endswith(".yaml")'),
+        ("Q3_nhan_symlink", '(b"100644", b"100755")', '(b"100644", b"100755", b"120000")'),
+        ("Q3_nhan_duoi_la", ' and t.endswith((".yaml", ".yml")):', ":")],
+    "rkdw_tim_chu": [
+        ("Q3_bo_duong_nhanh", _CO_ISSUE, "if False and"),
+        ("Q3_nuot_hong_cua_n", _VET, '    return ("bo" if re.search('),
+        ("Q3_hong_la_cua_moi_n", 'b) else "bo"), d', 'b) else "hong"), d'),
+        ("Q3_vet_dinh_so", "(?<![0-9])%d(?![0-9])", "%d"),
+        ("Q3_nuot_issue_sai_kieu", _VET, '    if p is not None:\n        return "bo", d\n' + _VET),
+        ("Q3_issue_so_bang_khong_kieu", "    if type(p) is int:\n", "    if p == so or type(p) is int:\n"),
+        ("Q3_vang_issue_bo_qua", _VET, '    if d and p is None:\n        return "bo", d\n' + _VET),
+        ("Q3_chi_so_thap_phan", "= nap.construct_object(v)", '= v.value if v.tag == _TAG + "int" and not v.value.isdigit() else nap.construct_object(v)'),
+        ("Q3_do_vet_truoc_khi_doc", "    d = doc_noi(b)\n", '    if b"%d" % so not in b:\n        return "bo", {}\n    d = doc_noi(b)\n'),
+        ("Q3_tach_dong_rong", 're.compile(rb"^packet_issue:', 're.compile(rb"(?:^|\\f)packet_issue:'),
+        ("Q3_dong_dau_la_chu", _CO_ISSUE, "if nhanh and")],
+    "rkdw_tim_yaml": [
+        ("Q3_quet_bac_neo", _NUT, '        if any(getattr(e, "anchor", None) for e in yaml.parse(b.decode("utf-8"))):\n            raise ValueError("neo")\n' + _NUT),
+        ("Q3_bo_qua_lease_co_neo", "    nhanh = _DONG", '    if b": &" in b:\n        return "bo", {}\n    nhanh = _DONG'),
+        ("Q3_nhan_khoa_trung", "if k.value in ra:", "if False:"),
+        ("Q3_bo_khoa_gop", _GOP, "if False:"),
+        ("Q3_khoa_gop_theo_chu", _GOP, 'if k.value == "<<":'),
+        ("Q3_trung_khoa_phu_la_hong", _NUT, _NUT + '        if len({str(k.value) for k, _ in n.value}) < len(n.value):\n            raise ValueError("trùng")\n'),
+        ("Q3_sai_kieu_la_khong_doc_duoc", "ra[k.value] = SAI_KIEU\n",
+         'ra[k.value] = SAI_KIEU\n            if not isinstance(v, yaml.ScalarNode):\n                raise ValueError("kiểu")\n'),
+        ("Q3_tag_hong_la_khong_doc_duoc", "contextlib.suppress(Exception)", "contextlib.suppress(ZeroDivisionError)"),
+        ("Q3_ung_vien_nhan_sai_kieu", " and SAI_KIEU not in d.values())", ")"),
+        ("Q3_khoa_khong_chuoi_la_hong", _GOP, 'if k.tag != _TAG + "str":'),
+        ("Q3_dung_ca_tai_lieu", _NUT, _NUT + "        nap.construct_document(n)\n")],
+    "rkdw_tim_ban_sau": [
+        ("Q3_bo_ban_sau", "    if not nhieu:", "    if True:"),
+        ("Q3_ban_sau_mot_buoc", "            cho += moi\n", ""),
+        ("Q3_ban_sau_sau_khoa", "cua_n.items() if x not in cu}", "cua_n.items()}",
+         "    gio = {", "    S = [x for x in S if x not in cu] or [min(dung.keys() - cu, key=khoa.get)]\n    gio = {"),
+        ("Q3_ban_sau_bo_ban_hong", "[x for x in hong if x not in cu]", "list(hong)"),
+        ("Q3_vong_sua_bo_ca_hai", " and x not in den[y]}", "}"),
+        ("Q3_ban_sau_chi_cung_issue", "_ban_cu(root, dau, {", "_ban_cu(root, [(r, c, {p: x for p, x in t.items() if x in cua_n or x in hong}) for r, c, t in dau], {"),
+        ("Q3_canh_qua_xoa", 'if loai == "M" and x != y and "0" * 40 not in (x, y):', "if True:")],
+    "rkdw_tim_vai": [
+        ("Q3_vai_vang_la_hong", 'd.get("role", "executor") not in', 'd.get("role") not in'),
+        ("Q3_bo_operator", _VAI2, '("executor",), ("operator", "reviewer",'),
+        ("Q3_nhan_reviewer", _VAI2, '("executor", "operator", "reviewer"), ('),
+        ("Q3_nhan_dispatcher", _VAI2 + ' "executor_dispatcher", "operator_dispatcher")', '("executor", "operator", "executor_dispatcher", "operator_dispatcher"), ("reviewer",)'),
+        ("Q3_kiem_truong_truoc_vai", _HONG6, _HONG6.replace("uv.items", "con.items")),
+        ("Q3_vai_la_bo_qua", '[x for x, d in con.items() if d.get("role", "executor") not in VAI + VAI_BO]', "[]"),
+        ("Q3_vai_null_la_vang", "    con = {x: d for", '    con = {x: {k: v for k, v in d.items() if k != "role" or v is not None} for')],
+    "rkdw_tim_truong": [
+        ("Q3_nhan_ten_khong_chuoi", "type(x) is str and x and", "type(x) is not str or x and"),
+        ("Q3_nhan_ten_khoang_trang", " and x == x.strip() for x", " for x"),
+        ("Q3_nhan_bool_khoa", _SO, "isinstance(x, int) and x >= 1"),
+        ("Q3_ep_so_khoa", _SO, "str(x).isdigit() and int(x) >= 1", '(d["revision"], d["generation"])', '(int(d["revision"]), int(d["generation"]))'),
+        ("Q3_khoa_hong_bo_qua", _HONG6, '    uv = {x: d for x, d in uv.items() if all(type(d.get(k)) is int and d[k] > 0 for k in ("revision", "generation"))}\n' + _HONG6),
+        ("Q3_chi_kiem_revision", '(d.get("revision"), d.get("generation"))', '(d.get("revision"),)')],
+    "rkdw_tim_khoa": [
+        ("Q3_lay_ban_dau", "== max(khoa.values())", "== min(khoa.values())"),
+        ("Q3_so_generation_truoc", '(d["revision"], d["generation"])', '(d["generation"], d["revision"])'),
+        ("Q3_bo_kiem_packet_id", 'if len({d["packet_id"] for d in dung.values()}) > 1:', "if False:"),
+        ("Q3_packet_id_truoc_bia_mo", 'd["packet_id"] for d in dung.values()', 'd["packet_id"] for d in uv.values()'),
+        ("Q3_bo_gio_cap", "if gio_s and any(", "if False and any("),
+        ("Q3_gio_cap_vang_la_mo_ho", "if gio_s and any(gio[x] > max(gio_s)", 'if any(gio[x] > max(gio_s, default="")'),
+        ("Q3_gio_cap_bang_la_muon", "gio[x] > max(gio_s)", "gio[x] >= max(gio_s)")],
+    "rkdw_tim_bia_mo": [
+        ("Q3_bo_bia_mo", ' if not dich.get(d["lease_id"], set()) & ten}', "}"),
+        ("Q3_bia_mo_chi_cung_khoa", "set()) & ten}", 'set()) & {e["lease_id"] for e in uv.values() if (e["revision"], e["generation"]) == (d["revision"], d["generation"])}}'),
+        ("Q3_vong_bia_mo_chon_bua", 'raise KhongDoDuoc("lease_mo_ho", ke("Q3.7", "mọi ứng viên đều có bia mộ trỏ nhau", uv))', 'return ":".join(nguon(min(uv)))'),
+        ("Q3_bia_mo_tro_minh", ' and t != d["lease_id"]:', ":"),
+        ("Q3_bia_mo_sai_kieu_bo_qua", 'type(d.get("da_bi_thay_the")) in (str, type(None)) and SAI_KIEU not in d.values()', "True",
+         '(d.get("da_bi_thay_the") or "").strip()', '(d["da_bi_thay_the"] if type(d.get("da_bi_thay_the")) is str else "").strip()'),
+        ("Q3_bia_mo_rong_la_co", "if t and t != ", 'if d.get("da_bi_thay_the") is not None and t != '),
+        ("Q3_bia_mo_issue_khac_la_mo_ho", _DICH, "if dich.get(a):"),
+        ("Q3_bia_mo_vai_bi_bo_la_dung", _DICH, 'if not all(packet_khac(D) or D in [d.get("lease_id") for x, d in con.items() if x not in uv] for D in dich.get(a, ())):'),
+        ("Q3_bia_mo_mu_la_dung", _DICH, "if not all(packet_khac(D) or not any(D.encode() in b for x, b in tep.items() if x not in uv) for D in dich.get(a, ())):"),
+        ("Q3_dich_chi_dong_tran", _KHAC, 'if t == "khac" and re.search(rb"(?m)^lease_id: " + re.escape(b) + rb"$", tep[x]))'),
+        ("Q3_dich_bo_ban_cu", _KHAC, _KHAC[:-1] + ' and x in dict((r, t) for r, _, t in dau)["refs/heads/master"].values())'),
+        ("Q3_dich_khop_chuoi_con", "return any(type(d.get", "return bool(list(ngoai)) or any(type(d.get"),
+        ("Q3_dich_tang_trong", "return any(type(d.get",
+         'return any(t == "khac" and re.search(rb"(?m)^ +lease_id: " + re.escape(b) + rb"$", tep[x]) for x, (t, _) in ai.items()) or any(type(d.get'),
+        ("Q3_dich_khop_tien_to", 'd.get("lease_id") == D for d in ngoai', 'str(d.get("lease_id")).startswith(D) for d in ngoai'),
+        ("Q3_dich_nhan_khong_ro_chu", _KHAC, 'if t in ("khac", "bo") and b in tep[x])',
+         'type(d.get("packet_issue")) is int and d["packet_issue"] != so', 'd.get("packet_issue") != so'),
+        ("Q3_dich_bo_loai_cua_n", 'if any(d.get("lease_id") == D for d in cua_n.values()) or any(b in tep[x] for x in hong):', "if False:"),
+        ("Q3_dich_chi_blob_chon", _DICH, 'if dung[chon].get("da_bi_thay_the") and not all(packet_khac(D) for D in dich.get(a, ())):')],
+    "rkdw_tim_dong_hang": [
+        *((f"Q3_dt_bo_{ten}", "for k in DANH_TINH))", f'for k in DANH_TINH if k != "{k}"))') for ten, k in (
+            ("lease_id",) * 2, ("spec_hash",) * 2, ("spec_path",) * 2, ("spec_ref",) * 2, ("sha_required", "spec_sha256_required"))),
+        ("Q3_dt_vang_la_null", "dung[x].get(k, _VANG)", "dung[x].get(k)"),
+        ("Q3_dt_bo_kieu", "tuple((type(v), v) for v in (", "tuple(v for v in ("),
+        ("Q3_bo_ban_nha", "chon = nha[0] if nha else", "chon = nha[0] if False else"),
+        ("Q3_tin_nha_ngoai_s", "for p in duong) if x in S]", "for p in duong) if x]"),
+        ("Q3_nha_nhan_symlink", "doc_blob(root, nha_lease, p)[1] for p", 'git(root, "rev-parse", f"{nha_lease}:{p}", nhan=None)[1].decode().strip() for p'),
+        ("Q3_lay_han_som", "== max(han.values())", "== min(han.values())"),
+        ("Q3_bo_han_du_phong", ' or dung[x].get("lease_expires_at_utc")', ""),
+        ("Q3_nuot_han_hong", "        if not nha and not all(_ngay(h)", '        han = {x: h if _ngay(h) else "" for x, h in han.items()}\n        if False and not all(_ngay(h)'),
+        ("Q3_hoa_lay_oid_lon", "else min(x for x in S if han", "else max(x for x in S if han")],
+    "rkdw_tim_ket_qua": [
+        ("Q3_ref_ten_lon_nhat", "in dau if x in t.values())", "in reversed(dau) if x in t.values())"),
+        ("Q3_khong_thay_la_mo_ho", 'KhongDoDuoc("khong_thay_lease"', 'KhongDoDuoc("lease_mo_ho"'),
+        ("Q3_ly_do_thieu_nguon", "nguon[:TRAN_NGUON]", "nguon[:1]"),
+        ("Q3_ly_do_khong_tran", "nguon[:TRAN_NGUON]", "nguon"),
+        ("Q3_ly_do_bo_so_luat", 'f"{luat}: {viec}: "', 'f"{viec}: "'),
+        ("Q3_ly_do_bo_so_con_lai", ' + (f"; còn {con} nguồn" if con > 0 else "")', ""),
+        ("Q3_hong_chi_nguon_dau", 'thiếu hay sai kiểu", sai)', 'thiếu hay sai kiểu", sai[:1])')],
+})
 _GIET = [(P, "tot = (khoa, nd, d, c)", "tot = tot or (khoa, nd, d, c)")]  # đột biến giết thật, nền của tự kiểm
 _TOT = "    tot = hong = None\n"
 TU_KIEM = [  # (tên, sửa, kết quả mong đợi), ca đích rkdw_m8

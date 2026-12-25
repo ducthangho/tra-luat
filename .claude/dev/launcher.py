@@ -3399,7 +3399,7 @@ def lenh_run(a) -> int:
     # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc probe trust đọc env); chỉ ở biến cục bộ, không vào sổ
     dau_profile = _chup_bien_profile(os.environ) if "claude_trust" in qd["probe_can"] else None
     bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
-    xet_ke, tep_ch = "claude_trust" in qd["probe_can"] and not tam, os.path.expanduser("~/.claude.json")   # ghim đường dẫn: trôi nhà là việc của F19
+    xet_ke, tep_ch = "claude_trust" in qd["probe_can"], os.path.expanduser("~/.claude.json")   # ghim đường dẫn: trôi nhà là việc của F19
     co_so, dau_ch = xet_ke and _co_so_trust(), xet_ke and _dau_cau_hinh_claude(tep_ch)
     try:
         tam and tam.cap(kq["workspace"])   # wp1906: cấp TRƯỚC, để chính chốt trust bên dưới xác nhận
@@ -3408,7 +3408,7 @@ def lenh_run(a) -> int:
             probe = {**probe, "claude_trust": _chuan_hoa_trust_claude(probe.get("claude_trust"))}
             bo_qua_chan = ly_do_bo_qua
             raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
-        if (xet_ke or tam and tam.nha is None) and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác, kể cả lượt có cờ mà `cap` không vào khoá
+        if xet_ke and not (tam and tam.giu) and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác, kể cả lượt có cờ mà không tự thêm trust
             _chan_dung_ke_trust(kq["workspace"], probe, co_so, tep_ch)
     except Chan as e:
         if e.probe is None:

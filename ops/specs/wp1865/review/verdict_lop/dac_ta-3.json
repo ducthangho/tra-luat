@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6541cdb59ec1e719fc5774767d2617c4d71d97956e10107aacd29e9c92f81e94",
+  "luc": "2026-12-25T14:45:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1865/review/dac_ta-3/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp1865-r3.md:74-110 đã khoá sentinel ở cả hai bảng, hàng dòng hai + khoảng trắng sau --settings, biên 64 KiB (65000/65536), rò stderr thực từ dau_loi và stat.S_ISREG trên loi trao cho _chay kèm 12 đột biến; chỉ còn khe P3 hẹp là bảng 2 mock _chay nên không kiểm Popen(..., stderr=loi) trong _chay, và đột biến open(os.devnull, 'w+b') ở ban-thu-r3.patch:139 chết ở bảng 1 trước khi tới chốt S_ISREG ở bảng 2."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_nen.py:4-18 đã khoá byte 8 tệp (thêm scripts/tl_core/agent_creds_id.py) cùng mọi ký hiệu agy/antigravity và _ten_lenh_chuan trong launcher.py; wp1865-r3.md:33-36 bổ sung phần hành vi bắt buộc trên B sạch trước lease (tung_ca.py 56/56 passed, bốn bộ A4 đạt 70/88/33/22 đột biến, goc_cham.py khớp cột B bảng A2), và nhánh Windows của B tiếp tục đo trực tiếp ở cặp B/T của A4 và A2."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "tai-lieu.patch:1-78 đã đồng bộ GOI_AGENT_DA_NEN.md:469, nêu đủ ranh giới ':'/khoảng trắng và trần 64 KiB đúng Mục tiêu 1, gắn rõ bản đo ở từng gạch P0, tách mục Đo thêm 25-12-2026 (Linux 1.6.4, sha256 043f28fe...) khỏi câu 'hai bản ấy, trừ dòng dưới', sửa cả hai câu doctor và bảng Mã thoát; không câu nào rộng hơn verdict-7.md hay Mục tiêu 1."
+    },
+    {
+      "finding_id_truoc": "D-10",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1865-r3.md:111-118 tính rõ 3 giây do _chay_agy_doctor chờ trước (ngưỡng 3+8=11s) và dùng D=9 (xanh) cùng D=15 (TinHieuChotCa ở don kèm goc da thoat=False) để kẹp hạn chờ gốc trong [6, 12]s; giữ D=60 kèm đối chứng pass để khoá finally: khi goc_xong(4) quá hạn; Mục tiêu 3 (L54) cấm đoản mạch phép chờ trong finally: và suất Windows (L155) gồm đủ bảng A2 kèm đối chứng."
+    },
+    {
+      "finding_id_truoc": "D-11",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1865-r3.md:123 khoá CHI_POSIX của T bằng đúng CHI_POSIX của B (hai tên R2_loc_phan_biet_hoa_thuong, R8_bo_kill_truc_tiep), cấm đưa đột biến mới vào CHI_POSIX và chốt số đột biến Windows của agy_route_test.py ở T bằng B+12 (68+12=80)."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1912
+packet_id: dkmt-test-chap-chon
+revision: 2
+generation: 1
+lease_id: dkmt-test-chap-chon-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/dazzling-curie-1y54a7
+target_branch: master
+base_sha: d5bc664effc7ea9dac2bb3e038cb137fec124498
+start_from_sha: d5bc664effc7ea9dac2bb3e038cb137fec124498
+reviewed_sha_required: d5bc664effc7ea9dac2bb3e038cb137fec124498
+spec_sha256_required: b6caa23360d801b25dcd8dcf580e831fa6b269a7382ef3863c74c0dcfe3547b8
+prompt_path: ops/specs/dkmt-test-chap-chon.md
+prompt_sha256_required: b6caa23360d801b25dcd8dcf580e831fa6b269a7382ef3863c74c0dcfe3547b8
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1912#issuecomment-8054940741
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1912#issuecomment-8054901674
+leased_at_utc: '2026-12-25T03:41:18Z'
+heartbeat_at: '2026-12-25T03:41:18Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T03:41:18Z'
+lease_expires_at_utc: '2026-12-26T03:41:18Z'
+access: read-write
+max_run_minutes: 1200
+packet_attempt: 1
+work_order_id: dkmt-test-chap-chon-r2-g1-a1-claude
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/dkmt-test-chap-chon@413dbdbce42db852d8373707d0d6799b18c959bc
+spec_path: ops/specs/dkmt-test-chap-chon.md
+spec_hash: b6caa23360d801b25dcd8dcf580e831fa6b269a7382ef3863c74c0dcfe3547b8
+spec_blob: 97557efd77912ae91a7bd652b905032cb202716e
+write_set_hash: 72a97603a01be790bd655b7643cbbae2f8dd9af55ecce6fda380feeb7baed146
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+thay_the_cho: []
+land_obligations:
+- Chủ kho duyệt merge neo đúng SHA; phiên không tự merge.
+- Không cài gì lên máy nào.
+- Đặc tả và lease không đưa vào PR mã.
+write_set:
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+effective_write_set:
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py

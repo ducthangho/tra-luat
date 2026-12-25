@@ -1,0 +1,88 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1902
+packet_id: dkmt-hostd-ghi-trang-thai-3
+revision: 3
+generation: 1
+lease_id: dkmt-hostd-ghi-trang-thai-3-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/dazzling-curie-1y54a7
+target_branch: master
+base_sha: 5dd65cfa94d408c0cee009ff0f5de0e26fd385e0
+start_from_sha: 5dd65cfa94d408c0cee009ff0f5de0e26fd385e0
+reviewed_sha_required: 5dd65cfa94d408c0cee009ff0f5de0e26fd385e0
+spec_sha256_required: 6053332563d1751a5f65a06bf3795ca307d343005c588a3620bd6bb90ed4569e
+prompt_path: ops/specs/dkmt-hostd-ghi-trang-thai-3.md
+prompt_sha256_required: 6053332563d1751a5f65a06bf3795ca307d343005c588a3620bd6bb90ed4569e
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1902#issuecomment-8059926531
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1902#issuecomment-8052045848
+leased_at_utc: '2026-12-25T07:38:02Z'
+heartbeat_at: '2026-12-25T07:38:02Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T07:38:02Z'
+lease_expires_at_utc: '2026-12-26T07:38:02Z'
+access: read-write
+max_run_minutes: 1200
+packet_attempt: 1
+work_order_id: dkmt-hostd-ghi-trang-thai-3-r3-g1-a1-claude
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/dkmt-hostd-ghi-trang-thai-3@fdefe196d5c7e5add2430c3f78d5da894e9f6e64
+spec_path: ops/specs/dkmt-hostd-ghi-trang-thai-3.md
+spec_hash: 6053332563d1751a5f65a06bf3795ca307d343005c588a3620bd6bb90ed4569e
+spec_blob: 7ec251d86d7505689628347a12c016b97cd5c3f4
+write_set_hash: f641e300385811e8e63ac0acff274a28b2c74e612b835426ac3c3a54e93464cf
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+thay_the_cho: []
+land_obligations:
+- Chủ kho duyệt merge neo đúng SHA; phiên không tự merge.
+- Không cài gì lên máy nào.
+- Đặc tả và lease không đưa vào PR mã.
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/common/osutil.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+effective_write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/common/osutil.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+nang_tran:
+  ai_nang: chủ kho
+  can_cu: bốn trong bảy tệp là bin/, do máy sinh; các nơi ghi cùng một tệp nên khó tách, khoảng 64% số dòng là ca kiểm thử; https://github.com/ducthangho/tra-luat/issues/1902#issuecomment-8052045848
+  tran_cu: 6 tệp, 450 dòng thêm
+  tran_moi: 7 tệp, 2200 dòng thêm

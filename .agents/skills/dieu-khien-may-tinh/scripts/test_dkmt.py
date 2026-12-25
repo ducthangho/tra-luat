@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import socket
@@ -57,6 +58,37 @@ FORMS = {
     "both": ([OTHER], "names", False),
 }
 STATUSES = (200, 302, 400, 401, 403, 404, 429, 500)
+
+
+HELD_PORTS = []
+
+
+def closed_port() -> int:
+    """A port nobody listens on, and that no other case or test run on this computer gets either.
+
+    It lies below the range from which the system hands out ports, so a server on port 0 never lands on it.
+    Test runs keep out of each other's way by the UDP port of the same number, held until the run ends.
+    """
+    for port in random.sample(range(20000, 32000), 500):
+        mine = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            mine.bind(("127.0.0.1", port))
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", port))
+        except OSError:
+            mine.close()
+            continue
+        HELD_PORTS.append(mine)
+        return port
+    raise AssertionError("no free port")
+
+
+def wait_until(done, what, limit=60):
+    """Waits for something that only a broken program never does, however slow the computer is."""
+    end = time.monotonic() + limit
+    while not done():
+        assert time.monotonic() < end, f"not in {limit} s: {what}"
+        time.sleep(0.02)
 
 
 class Host:
@@ -200,7 +232,7 @@ def clean_env(home: Path) -> dict[str, str]:
 
 
 def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False, name=PC, state_pc=PC,
-             secret=SECRET, env=None, command=CALL, stdin="", may_fall_back=False, fallback=True):
+             secret=SECRET, env=None, command=CALL, stdin="", may_fall_back=False, fallback=True, url=None):
     """Run one router command against three fake hosts and check its exit code.
 
     `here` is this PC's bridge, `relay` the configured channel, `third` the fallbackMcpUrl service.
@@ -209,11 +241,9 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
     here = here or Host(secret=SECRET)
     relay, third = relay or Host(pc=name), third or Host("foreign")
     try:
-        if dead:
-            here.close()
         (home / ".dkmt").mkdir()
         (home / ".dkmt" / "dkmt-host-state.json").write_text(
-            json.dumps({"pc": state_pc, "port": here.port, "localSecret": secret}), encoding="utf-8")
+            json.dumps({"pc": state_pc, "port": closed_port() if dead else here.port, "localSecret": secret}), encoding="utf-8")
         minted = home / "minted"
         if os.name == "posix":
             cli = home / ".local" / "bin" / "devtunnel"
@@ -224,7 +254,7 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
         e["DKMT_DEVICES_JSON"] = json.dumps([{"alias": "ME", "name": name, "deviceId": "device-id-1"}])
         e["DKMT_TUNNELS_JSON"] = json.dumps({
             "fallbackMcpUrl": f"http://127.0.0.1:{third.port}/mcp" if fallback else "", "fallbackMcpToken": "third-token",
-            "devices": {"ME": {"name": name, "url": f"http://127.0.0.1:{relay.port}", "token": "relay-token",
+            "devices": {"ME": {"name": name, "url": url or f"http://127.0.0.1:{relay.port}", "token": "relay-token",
                                "localSecret": "r" * 40, "tunnelId": "abc.asse"}}})
         e.update(env or {})
         p = subprocess.run(router + command, env=e, input=stdin, capture_output=True, text=True,
@@ -232,11 +262,12 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
         out = p.stdout + p.stderr
         assert p.returncode == rc, f"exit code {p.returncode}, expected {rc}: {out}"
         assert not any(c in out for c in CREDENTIALS), f"a credential was printed: {out}"
-        assert may_fall_back or not third.seen, "the fallback service was asked"
+        stray = [{k: v for k, v in q.items() if k not in ("authorization", "x-tunnel-authorization", "x-dkmt-secret")} for q in third.seen]
+        assert may_fall_back or not third.seen, f"the fallback service was asked: {stray}, relay ran {relay.ran}: {out}"
         mints = len(minted.read_text().splitlines()) if minted.exists() else 0
         return SimpleNamespace(out=out, stdout=p.stdout, stderr=p.stderr, here=here, relay=relay, third=third, mints=mints)
     finally:
-        for host in (relay, third) if dead else (relay, third, here):
+        for host in (relay, third, here):
             host.close()
 
 
@@ -483,6 +514,11 @@ class Far:
             def do_POST(self):
                 self.do_GET("tool", tool)
 
+            def do_CONNECT(self):  # as a proxy, it leads to itself
+                outer.seen.append(("connect", self.client_address[1]))
+                self.send_response(200)
+                self.end_headers()
+
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
@@ -496,6 +532,20 @@ class Far:
         self.server.server_close()
 
 
+# Lets `dc-mcp-server.mjs` speak https to a server without a certificate, and stops its clock at the
+# milliseconds in the file beside this one. Only what TLS and time decide is replaced.
+PRELOAD = """
+const fs = require('fs'), net = require('net'), tls = require('tls'), now = performance.now.bind(performance);
+tls.connect = (o) => {
+  const s = o.socket || net.connect(o.port, o.host);
+  const ready = () => setImmediate(() => s.emit('secureConnect'));
+  o.socket ? ready() : s.once('connect', ready);
+  return s;
+};
+performance.now = () => fs.existsSync(__dirname + '/clock') ? Number(fs.readFileSync(__dirname + '/clock')) : now();
+"""
+
+
 def far_cases(router, tmp, kind):
     """Nothing may be sent before the computer gave its name. An MCP router's answers are read as exit codes."""
     ok, args = say(), {"command": "x", "timeout_ms": 120000}
@@ -504,10 +554,13 @@ def far_cases(router, tmp, kind):
         text = json.dumps(json.loads(answer), ensure_ascii=False)
         return 20 if "FALLBACK_REQUIRED" in text else 4 if "OUTCOME_UNKNOWN" in text else 0, text
 
-    def one_call(rc, kinds, health=ok, tool=ok, says="", mints=0, then=None, more=(), fallback=False, cmd=None, **env):
+    def one_call(rc, kinds, health=ok, tool=ok, says="", mints=0, then=None, more=(), fallback=False, cmd=None, https="", **env):
         """`then` is the answer to every `/health` but the first."""
         far, mcp, t0 = Far(lambda n: then if then and n > 1 else health, lambda n: tool), kind == "mcp", time.monotonic()
-        r = run_case(router, tmp, rc=0 if mcp else rc, name="FAR-PC", relay=far, fallback=fallback,
+        if https:  # to the computer itself, or through a proxy
+            env["HTTPS_PROXY"] = f"http://{https}127.0.0.1:{far.port}"
+            https = f"https://{'127.0.0.1' if https == 'direct@' else 'far.example'}:{far.port}"
+        r = run_case(preloaded()[0] if https else router, tmp, rc=0 if mcp else rc, name="FAR-PC", relay=far, fallback=fallback, url=https,
                      env={"DKMT_DAEMON_IDLE_SEC": "20", **env},
                      command=cmd or [] if mcp or cmd else ["call", "start_process", json.dumps(args), "--device", "ME", "--json", *more],
                      stdin=mcp_line("start_process", **args) if mcp else "", may_fall_back=fallback)
@@ -517,8 +570,21 @@ def far_cases(router, tmp, kind):
         assert (far.kinds(), r.mints, len(r.third.ran)) == (kinds, mints, int(fallback)), (far.seen, r.mints)
         assert time.monotonic() - t0 < 12 + getattr(tool, "wait", 0), time.monotonic() - t0
 
+    def preloaded():
+        js = Path(tempfile.mkdtemp(dir=tmp)) / "preload.cjs"
+        js.write_text(PRELOAD, encoding="utf-8")
+        return [router[0], "--require", str(js), *router[1:]], js.parent / "clock"
+
+    def heard_for_25_s():
+        command, clock = preloaded()
+        with session(command=command) as far:
+            for at, want in ((0, "health tool"), (24000, "tool"), (50000, "health tool")):
+                clock.write_text(str(at))
+                before = len(far.seen)
+                assert far.call() == 0 and " ".join(k for k, _ in far.seen[before:]) == want, (at, far.seen)
+
     @contextmanager
-    def session(health=lambda n: ok, tool=lambda n: ok, timeout=65):
+    def session(health=lambda n: ok, tool=lambda n: ok, timeout=65, command=router):
         """Several calls of one router process: `call`, or `ask` and later `answer`."""
         far, env = Far(health, tool), clean_env(Path(tempfile.mkdtemp(dir=tmp)))
         env["DKMT_CALL_TIMEOUT_MS"] = str(timeout * 1000)
@@ -529,7 +595,7 @@ def far_cases(router, tmp, kind):
             run = partial(subprocess.run, env=env, stdout=subprocess.PIPE, encoding="utf-8", timeout=60)
             run(router + ["daemon", "start"], stdout=subprocess.DEVNULL)
         else:
-            server = subprocess.Popen(router, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
+            server = subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
 
         def ask(n=1):
             print(end=n * mcp_line("start_process"), file=server.stdin, flush=True)
@@ -548,22 +614,33 @@ def far_cases(router, tmp, kind):
             assert len({port for _, port in far.seen}) == 1, far.seen
 
     def lost_answer(lost):
-        with session(lambda n: ok if n == 1 else SILENT, lambda n: ok if n == 1 else lost, timeout=2) as far:
+        with session(lambda n: ok if n == 1 else SILENT, lambda n: ok if n == 1 else lost, timeout=6) as far:
             assert [far.call(), far.call(), far.call()] == [0, 4, 20], far.seen
             assert far.kinds() == "health tool tool health" and far.seen[3][1] != far.seen[2][1], far.seen
 
     def late_answer_does_not_hide_a_loss():
-        with session(tool=lambda n: {2: say(wait=3), 3: CUT}.get(n, ok)) as far:
-            assert far.call() == 0 and far.ask() is time.sleep(0.5)
+        with session(tool=lambda n: {2: say(wait=10), 3: CUT}.get(n, ok)) as far:
+            assert far.call() == 0 and not far.ask()
+            wait_until(lambda: len(far.seen) == 3, far.seen)
             far.ask()
             assert [far.answer(), far.answer(), far.call()] == [4, 0, 0], far.seen
             assert far.kinds() == "health tool tool tool health tool", far.seen
 
     def the_limit_of_connections_comes_back():
-        with session(tool=lambda n: say(wait=0.5)) as far:
-            for n in (2, 10):
-                assert not far.ask(n) and [far.answer() for _ in range(n)] == n * [0], far.seen
-            assert len({port for _, port in far.seen}) == 8, far.seen
+        go = threading.Event()
+        with session(tool=lambda n: go.wait(60) and ok) as far:
+            far.ask(2)
+            go.set()
+            assert [far.answer(), far.answer()] == [0, 0], far.seen
+            go.clear()
+            far.ask(10)
+            try:
+                wait_until(lambda: far.kinds().count("tool") >= 2 + 8, far.seen)
+                time.sleep(0.5)  # for one too many
+                assert far.kinds().count("tool") == 2 + 8, f"more than 8 at a time: {far.seen}"
+            finally:
+                go.set()
+            assert [far.answer() for _ in range(10)] == 10 * [0], far.seen
 
     no, keep, off = say(401, named=False), {"DKMT_DISABLE_TOKEN_AUTOREFRESH": "1"}, partial(one_call, says="host_unreachable")
     cases = {
@@ -577,8 +654,16 @@ def far_cases(router, tmp, kind):
         "named_401_in_body": partial(one_call, 0, "health tool", say(401, named=False, body={"pc": "FAR-PC"}), **keep),
         "401_without_renewal": partial(one_call, 20, "health", no, says="http_401", **keep),
         **({"late_answer": late_answer_does_not_hide_a_loss} if kind == "mcp" else {}),
-        **({"limit": the_limit_of_connections_comes_back} if "node" in router[0] else {}),
     }
+    if router[-1].endswith(".mjs"):
+        cases["limit"] = the_limit_of_connections_comes_back
+        cases["heard_for_25_s"] = heard_for_25_s
+        slow = {"DKMT_CONNECT_TIMEOUT_MS": "30000"}
+        cases["https"] = partial(one_call, 0, "health tool", https="direct@")
+        cases["https:silent"] = partial(off, 20, "health", SILENT, https="direct@", **slow)
+        cases["proxy"] = partial(one_call, 0, "connect health tool", https="u:p@")
+        cases["proxy:silent"] = partial(off, 20, "connect health", SILENT, https="u:p@", **slow)
+        cases["proxy:bad_credentials"] = partial(one_call, 20, "", says="Invalid proxy credentials encoding", https="%ZZ:p@")
     if os.name == "posix":
         cases["401_then_new_token"] = partial(one_call, 0, "health health tool", no, then=ok, mints=1)
         cases["401_for_ever"] = partial(one_call, 20, "health health", no, says="http_401", mints=1)
@@ -732,6 +817,11 @@ def hostd_cases(hostd: str, tmp: Path):
     """Stopping or replacing the host never cuts off a command unless --force says so."""
     source = (SKILL / "rust/dkmt-hostd/src/bridge.rs").read_text(encoding="utf-8")
     fake_dc = re.search(r'const SCRIPT: &str = r#"(.*?)"#;', source, re.S).group(1)
+    slow = "if (t === 'SLOW') return setTimeout(() => say(m.id, 'No active sessions'), 1500);"
+    assert fake_dc.count(slow) == 1, "the fake Desktop Commander changed"
+    fake_dc = fake_dc.replace(slow, """if (t === 'SLOW') return void function run() {
+      fs.existsSync(__filename + '.hold') ? setTimeout(run, 20) : say(m.id, 'No active sessions');
+    }();""")
 
     class Rig:
         def __init__(self, sessions="", tail=""):
@@ -765,10 +855,8 @@ def hostd_cases(hostd: str, tmp: Path):
             return text
 
         def start(self, rc=0):
-            with socket.create_server(("127.0.0.1", 0)) as s:
-                port = s.getsockname()[1]
             return self.run("start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME",
-                            "--port", str(port), "--dc-entry", str(self.dc), rc=rc)
+                            "--port", str(closed_port()), "--dc-entry", str(self.dc), rc=rc)
 
         def post(self, route, body=None, secret=None):
             req = Request(f"http://127.0.0.1:{self.old['port']}{route}", json.dumps(body).encode() if body else b"", {
@@ -784,15 +872,21 @@ def hostd_cases(hostd: str, tmp: Path):
                                       "params": {"name": tool, "arguments": args}})
             return v["result"]["content"][0]["text"] if "result" in v else json.dumps(v)
 
+        def running(self, **args):
+            """Starts a command, and returns once Desktop Commander has it: the way to its answer."""
+            answer = in_background(self.call, "echo", **args)
+            log = self.home / "dc.js.log"
+            wait_until(lambda: log.exists() and '"name":"echo"' in log.read_text(encoding="utf-8").replace(" ", ""),
+                       "the command has not arrived")
+            return answer
+
         def works(self):
             return self.call("echo", text="still here") == "still here"
 
         def children_gone(self):
             pids = [int(p) for p in (self.home / "pids").read_text().split()]
-            end = time.time() + 5
-            while any(alive(p) for p in pids) and time.time() < end:
-                time.sleep(0.05)
-            return pids and not any(alive(p) for p in pids)
+            wait_until(lambda: not any(alive(p) for p in pids), "Desktop Commander is still running")
+            return bool(pids)
 
     def alive(pid):
         if WINDOWS:
@@ -813,15 +907,12 @@ def hostd_cases(hostd: str, tmp: Path):
                 box.append(repr(e))
         t = threading.Thread(target=work)
         t.start()
-        time.sleep(0.5)
         return lambda: (t.join(60), box[0] if box else None)[1]
 
     def waits_for_the_command(replace):
         # This child outlives its stdin, so only the host can end it.
         with Rig(tail="" if replace else "rl.removeAllListeners('close'); setTimeout(() => {}, 30000);") as r:
-            answer, end = in_background(r.call, "echo", text="done", late_ms=2500), time.time() + 30
-            while not (r.home / "dc.js.log").exists() and time.time() < end:  # the command has not arrived yet
-                time.sleep(0.05)
+            answer = r.running(text="done", late_ms=2500)
             r.start() if replace else r.run("stop")
             if replace:
                 (r.home / "second").write_text(r.state.read_text(encoding="utf-8"), encoding="utf-8")
@@ -865,22 +956,35 @@ def hostd_cases(hostd: str, tmp: Path):
 
     def force_stops_at_once():
         with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
-            in_background(r.call, "echo", text="x", hang=True)
+            r.running(text="x", hang=True)
             t0 = time.monotonic()
             r.run("stop", "--force")
-            assert time.monotonic() - t0 < 10 and r.children_gone()
+            assert time.monotonic() - t0 < 25 and r.children_gone()  # waiting for the command takes 30 s
 
     def only_one_drain_and_reading_is_refused():
         with Rig("SLOW") as r:
-            first = in_background(r.post, "/shutdown")
-            end, seen = time.time() + 20, ""
-            while "DKMT_REFUSED DRAINING" not in seen and time.time() < end:
-                seen = r.call("read_process_output", pid=1)
-            assert "DKMT_REFUSED DRAINING" in seen, seen
+            held, hold = r.home / "held", r.home / "dc.js.hold"
+            held.write_text("")
+            hold.write_text("")
+            command = r.running(text="x", until_gone=str(held))
+
+            def shut_down():
+                """With `hold`, the host gives up asking for its sessions after 5 s, and opens again."""
+                late = "Cannot tell whether terminal sessions are open", "Commands still running"
+                while (answer := r.post("/shutdown"))[0] == 409 and answer[1]["error"] in late:
+                    pass
+                return answer
+            done = in_background(shut_down)
+            wait_until(lambda: "DKMT_REFUSED DRAINING" in r.call("echo", text="x"), "the host still takes commands")
             status, body = r.post("/shutdown")
             assert (status, body["error"]) == (409, "Already draining"), body
-            answer = first()
-            assert answer[0] == 200, answer
+            assert "DKMT_REFUSED" not in r.call("read_process_output", pid=1), "output cannot be read while a command ends"
+            held.unlink()
+            assert command() == "x"
+            wait_until(lambda: "DKMT_REFUSED DRAINING" in r.call("read_process_output", pid=1), "reading is not refused")
+            hold.unlink()
+            answer = done()
+            assert answer and answer[0] == 200, answer
 
     def answers_outlive_the_host():
         # Windows drops what a client has not read yet when the process ends with the connection open.
@@ -892,15 +996,18 @@ def hostd_cases(hostd: str, tmp: Path):
                 return s
             def rpc(method, **params):
                 return ask("/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode())
-            big = "x" * 1000000
+            big, held = "x" * 1000000, r.home / "held"
+            held.write_text("")
+            r.running(text="x", until_gone=str(held))  # the host cannot end before the last request came
             read_late = [(rpc("ping"), b'"result":{}'),
                          (rpc("tools/call", name="echo", arguments={"text": big}), big.encode())]
+            wait_until(lambda: big in (r.home / "dc.js.log").read_text(encoding="utf-8"), "the command has not arrived")
             with socket.create_connection(("127.0.0.1", r.old["port"]), 30):  # delays the end of the host
-                time.sleep(1)
                 read_late.append((ask("/shutdown", bytes(200000)), b'"exiting":true'))
-                time.sleep(0.5)
+                wait_until(lambda: "DKMT_REFUSED DRAINING" in r.call("echo", text="x"), "the host still takes commands")
                 read_late.append((rpc("tools/call", name="echo", arguments={}), b"DKMT_REFUSED DRAINING"))
-                time.sleep(3)
+                held.unlink()
+                wait_until(lambda: not alive(r.old["mcpPid"]), "the host has not ended")
             for s, want in read_late:
                 with s, s.makefile("rb") as f:
                     text = f.read()
@@ -908,9 +1015,13 @@ def hostd_cases(hostd: str, tmp: Path):
 
     def late_command_reopens_the_gate():
         with Rig() as r:
-            in_background(r.call, "echo", text="x", late_ms=34000)
+            held = r.home / "held"
+            held.write_text("")
+            answer = r.running(text="x", until_gone=str(held))
             status, body = r.post("/shutdown")
             assert status == 409 and body["running"] == ["echo"] and r.works(), body
+            held.unlink()
+            assert answer() == "x"
 
     def shutdown_needs_the_secret():
         with Rig() as r:
@@ -918,20 +1029,22 @@ def hostd_cases(hostd: str, tmp: Path):
                 assert r.post("/shutdown", secret=bad)[0] in (401, 403) and r.works()
         home = Path(tempfile.mkdtemp(dir=tmp))
         (home / "dc.js").write_text(fake_dc, encoding="utf-8")
-        with socket.create_server(("127.0.0.1", 0)) as s:
-            port = s.getsockname()[1]
+        port = closed_port()
         p = subprocess.Popen([hostd, "bridge", "--allow-no-secret", "--port", str(port), "--dc-entry", str(home / "dc.js")],
                              env=clean_env(home), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             r = Rig()
             r.old = {"port": port, "localSecret": ""}
-            for _ in range(100):
+            got = []
+
+            def answered():
                 try:
-                    status = r.post("/shutdown")[0]
-                    break
+                    got.append(r.post("/shutdown")[0])
                 except OSError:
-                    time.sleep(0.05)
-            assert status == 403 and p.poll() is None
+                    assert p.poll() is None, "the bridge has ended"
+                return got
+            wait_until(answered, "the bridge does not answer")
+            assert got == [403] and p.poll() is None
         finally:
             p.kill()
             p.wait()
@@ -1122,6 +1235,20 @@ def exit_20_says_the_computer_may_be_off():
         assert all(s in part for s in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử", only)), (name, part)
 
 
+WRONG_SETTING = """import runpy, sys
+g = runpy.run_path(sys.argv.pop(1))['main'].__globals__
+def fail(*_):
+    raise g['IdentityConfigError']('Invalid setting')
+g['_request_health'] = fail
+sys.exit(g['main']())
+"""
+
+
+def a_wrong_setting_is_not_an_absent_computer(tmp):
+    r = run_case([sys.executable, "-c", WRONG_SETTING, str(HERE / "dc-router.py")], tmp, rc=20, name="FAR-PC", fallback=False)
+    assert "Invalid setting" in r.out and "host_unreachable" not in r.out and not r.relay.seen, " ".join(r.out.split())
+
+
 def loopback_is_described_once_and_matches_the_code():
     skill = HERE.parent
     read = lambda f: (skill / f).read_text(encoding="utf-8")  # noqa: E731
@@ -1158,6 +1285,7 @@ def main() -> int:
         for label, cmd, kind in (("py", routers["py"], "cli"), ("rust", routers["rust"], "cli"),
                                  ("daemon", [a.router], "daemon"), *((n, c, "mcp") for n, (c, _) in mcp.items())):
             cases.update({f"{label}:{n}": f for n, f in far_cases(cmd, tmp, kind).items()})
+        cases["py:wrong_setting"] = partial(a_wrong_setting_is_not_an_absent_computer, tmp)
         cases["docs:loopback"] = loopback_is_described_once_and_matches_the_code
         cases["docs:exit_20"] = exit_20_says_the_computer_may_be_off
         cases["docs:one_entry_point"] = docs_name_one_entry_point

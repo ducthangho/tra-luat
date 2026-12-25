@@ -1,0 +1,127 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f19fb04465fd28f1e6952f5878dbbccd78cd7a9bf65cf9fc5ea4753e66db7b3f",
+  "luc": "2026-12-25T14:10:35Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/PROVIDER-DEEPSEEK-CONG-CU/review/dt-l2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "muc": "P1"
+    },
+    {
+      "id": "C02",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "muc": "P2"
+    },
+    {
+      "id": "C03",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "muc": "P2"
+    },
+    {
+      "id": "C05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "muc": "P2"
+    },
+    {
+      "id": "C06",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "finding_ids": [
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ap-ban-va-khong-nguyen-van-va-eol",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "finding_ids": [
+        "C05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [
+        "C06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "doc_lease da so dung_than va siet kieu (ban-thu.patch:173-204), nhung ai-dang-giu khong go lease_id khoi nguoi_giu khi con ban goc B1 khong bia mo tren nhanh khac va L2 het han/khac write_set (ops/lease_publish.py:855-859,2865-2887); thieu kiem trang, GH_HOST, fetch --prune, m[3] regular blob."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "doc_so doc object git/bam, goi_api bo than loi, _quet_log tran tong 400000 va env>=8 (ban-thu.patch:224-275,343-348), nhung merge-base bo qua _git() thieu --no-replace-objects (ban-thu.patch:205) va urlopen mac dinh cho phep redirect 307 (ban-thu.patch:326)."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dong y bac do_open/getresponse(); da sua 5xx/408, doc_so quet origin, doi ten nguyen tu. Nhung doc_so khong doi trang_thai/schema nen lenh_goi van sap KeyError/UnicodeDecodeError (ban-thu.patch:245-249,423-425); bo qua refs/tags/luu-tru/*, fetch thieu --prune, cat-file bo qua entry khac tree (ban-thu.patch:178,227-230); URLError van mien loi khi h.request() gui than va 4xx mien HTTP 499."
+    },
+    {
+      "finding_id_truoc": "C04",
+      "class_slug": "ap-ban-va-khong-nguyen-van-va-eol",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dong y bac checkout-index va .gitattributes (.gitattributes:7,12-13); tach_ban_va kiem CR/NUL, bo .strip(), chan TEP treo (ban-thu.patch:352-375); dung_yeu_cau chan nen rong/thieu LF cuoi; _git them --no-replace-objects; _luot_cuoi bat loi decode ve ma 12 (ban-thu.patch:405)."
+    },
+    {
+      "finding_id_truoc": "C05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Da dua assertion ghi_sau_mang ve luong chinh (ban-thu.patch:708-715), kiem du khoa bien nhan, nang 14/71. Van thieu ca/dot bien cho HTTP 408, kiem mode, nhanh duong base_sha, bia mo doi xung con ban B1, GITHUB_REPOSITORY gia, hong trong goi (thieu trang_thai, sua log-*.txt, khong ke lai); dong bo_chot_cr lech ca dich (ban-thu.patch:941)."
+    },
+    {
+      "finding_id_truoc": "C06",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Da sua E5, can cu human_audited (QD3 ADR-0067), nhac chep nang_tran vao lease va them deepseek vao model_family cua D0 (ban-thu.patch:59,68). Nhung ADR-0071 dieu k (ban-thu.patch:42-46) van thieu dieu kien chay kiem tren commit cuoi, khong xoa nhanh ho so da day, va mien quet bi mat dac ta tren nhanh lease; dieu c chua khop gioi han URLError/499."
+    }
+  ]
+}

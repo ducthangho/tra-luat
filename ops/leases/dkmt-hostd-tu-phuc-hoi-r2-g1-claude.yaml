@@ -32,8 +32,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1907#issuecomment-
 leased_at_utc: '2026-12-25T09:18:47Z'
 heartbeat_at: '2026-12-25T09:18:47Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-26T09:18:47Z'
-lease_expires_at_utc: '2026-12-26T09:18:47Z'
+lease_until: '2026-12-25T12:58:01Z'
+lease_expires_at_utc: '2026-12-25T12:58:01Z'
 access: read-write
 max_run_minutes: 1200
 packet_attempt: 1
@@ -92,3 +92,9 @@ nang_tran:
   can_cu: bốn trong mười tệp là bin/, do máy sinh; https://github.com/ducthangho/tra-luat/issues/1907#issuecomment-8052046078
   tran_cu: 6 tệp, 450 dòng thêm
   tran_moi: 10 tệp, 450 dòng thêm
+thu_hoi_bang_rut_han:
+  luc: '2026-12-25T12:54:01Z'
+  han_cu: '2026-12-26T09:18:47Z'
+  han_moi: '2026-12-25T12:58:01Z'
+  boi: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+  ly_do: 'dkmt-hostd-tu-phuc-hoi r2/g1 đã merge qua PR #1924 (c404dd5c), CI master xanh, M8 đã đọc lại'

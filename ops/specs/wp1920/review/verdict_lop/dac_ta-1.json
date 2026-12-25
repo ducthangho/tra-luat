@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1920",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "b2754eaa5f64de7b6ae430ac7330b082f40cf7eefa427d8789beeef49215c97e",
+  "luc": "2026-12-25T13:18:03Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1920/review/dac_ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "ngan-sach-han-va-nap-launcher-trong-vong-cho",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "tieu-chi-windows-m3-khong-hop-le-tren-base",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "neo-tieu-chi-dot-bien-va-lenh-do-con-mo-ho",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "sieu-du-lieu-dac-ta-va-luat-loai-tru-chua-chinh-xac",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phep-do-nhom-tien-trinh-dua-thu-hoi-hau-due-va-da-nen",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ngan-sach-han-va-nap-launcher-trong-vong-cho",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tieu-chi-windows-m3-khong-hop-le-tren-base",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-tieu-chi-dot-bien-va-lenh-do-con-mo-ho",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "sieu-du-lieu-dac-ta-va-luat-loai-tru-chua-chinh-xac",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

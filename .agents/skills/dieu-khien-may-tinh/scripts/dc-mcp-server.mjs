@@ -1318,9 +1318,11 @@ function httpRequestOnce(
   expectedRpcId = null,
   forceFresh = false,
   alias = '',
-  binaryLimit = 0
+  binaryLimit = 0,
+  hello = false
 ) {
   // With `binaryLimit`, `body` of the answer is a Buffer of at most that many bytes.
+  // `hello` opens a new connection, keeps it for the next request, and counts `timeoutMs` from then on.
   const maxBytes = binaryLimit || MAX_RESPONSE_BYTES;
   validateEndpointUrl(url, 'endpoint');
   const parsed = new URL(url);
@@ -1386,7 +1388,21 @@ function httpRequestOnce(
 
     const attachRequest = (agentVal) => {
       reqOpts.agent = agentVal;
-      const req = transport.request(reqOpts, (res) => {
+      if (hello) {
+        for (const [name, idle] of Object.entries(agentVal.freeSockets)) {
+          if (name.startsWith(`${targetHost}:${port}:`)) idle.forEach((sock) => sock.destroy());
+        }
+      }
+      const send = (onAnswer) => {
+        const { maxSockets } = agentVal;
+        if (hello) agentVal.maxSockets = Infinity; // do not queue behind commands that are still running
+        try {
+          return transport.request(reqOpts, onAnswer);
+        } finally {
+          if (hello) agentVal.maxSockets = maxSockets;
+        }
+      };
+      const req = send((res) => {
         gotResponse = true;
         if (connectTimer) {
           clearTimeout(connectTimer);
@@ -1518,11 +1534,14 @@ function httpRequestOnce(
         res.on('error', (err) => finishErr(err, 'post_send'));
       });
 
-      const remMs = Math.max(50, deadlineMs - Date.now());
-      totalTimer = setTimeout(() => {
-        req.destroy();
-        finishErr(new Error('devtunnel_timeout'), phase);
-      }, remMs);
+      const limitTotal = (ms) => {
+        clearTimeout(totalTimer);
+        totalTimer = setTimeout(() => {
+          req.destroy();
+          finishErr(new Error('devtunnel_timeout'), phase);
+        }, ms);
+      };
+      limitTotal(Math.max(50, deadlineMs - Date.now()));
 
       req.on('socket', (sock) => {
         reusedPooledSocket = Boolean(req.reusedSocket);
@@ -1543,6 +1562,7 @@ function httpRequestOnce(
           sock.once('connect', () => {
             if (!isHttps) {
               onConnected();
+              if (hello) limitTotal(timeoutMs);
               if (method.toUpperCase() === 'POST') {
                 phase = 'post_send';
               }
@@ -1550,11 +1570,14 @@ function httpRequestOnce(
           });
           sock.once('secureConnect', () => {
             onConnected();
+            if (hello) limitTotal(timeoutMs);
             if (method.toUpperCase() === 'POST') {
               phase = 'post_send';
             }
           });
           sock.once('error', onConnected);
+        } else if (hello) { // already connected through the proxy
+          limitTotal(timeoutMs);
         } else if (method.toUpperCase() === 'POST') {
           // Reused Keep-Alive socket or freshly established HTTPS proxy tunnel socket
           phase = 'post_send';
@@ -1598,7 +1621,8 @@ async function httpRequest(
   connectTimeoutMs = CONNECT_TIMEOUT_MS,
   expectedRpcId = null,
   allowStaleSocketRetry = false,
-  alias = ''
+  alias = '',
+  hello = false
 ) {
   try {
     return await httpRequestOnce(
@@ -1610,7 +1634,9 @@ async function httpRequest(
       connectTimeoutMs,
       expectedRpcId,
       false,
-      alias
+      alias,
+      0,
+      hello
     );
   } catch (err) {
     const canRetryStale =
@@ -1706,12 +1732,57 @@ function buildHeaders(tunnel, expectedPc) {
 /** Another computer answered: stop, nothing more is sent anywhere. */
 class WrongPcError extends Error {}
 
+const HEARD_FOR_MS = 25_000;
+const HELLO_LIMIT_MS = 5000;
+// When each computer last answered by name. A computer that lost an answer is forgotten, and an
+// answer to a request that began before that does not bring it back: hence the counter.
+const HEARD = new Map();
+
+function heardFrom(device, url) {
+  const key = `${url.replace(/\/(health|mcp)$/, '')} ${device.name.toLowerCase()}`;
+  if (!HEARD.has(key)) HEARD.set(key, { losses: 0, at: -Infinity });
+  return HEARD.get(key);
+}
+
+// Ask for the computer's name unless it answered lately: the relay takes connections, and answers, for
+// a computer that is off. While the tool is not sent, it did not run. True when a 401 renewed the token.
+async function sayHello(device, tunnel, limitMs, secrets) {
+  const url = `${tunnel.url}/health`;
+  if (performance.now() - heardFrom(device, url).at <= HEARD_FOR_MS) return false;
+  const ask = () =>
+    askHost(device, 'GET', url, buildHeaders(tunnel), null, limitMs, CONNECT_TIMEOUT_MS, null, false, device.alias, true);
+  const off = (why) => preExecError(`host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; ${why}`);
+  const notThere = (err) => Promise.reject(err instanceof WrongPcError || /^Invalid /.test(err.message) ? err : off(err.message));
+  let res = await ask().catch(notThere);
+  const renewed = relayRefusedToken(res) && (await tryAutoRefreshTunnelToken(tunnel, secrets));
+  if (renewed) res = await ask().catch(notThere);
+  if (res.pc) return renewed;
+  throw res.status === 401 ? preExecError('http_401') : off(`http_${res.status} without a computer name`);
+}
+
+/** 401 from the relay itself, not from the host behind it: the connect token was refused. */
+const relayRefusedToken = (res) => res.status === 401 && !res.pc;
+
 /**
  * `httpRequest` to a computer, with `body` parsed to an object or null, plus the name it gave as `pc`.
  * The only place that checks who answered: it looks at every status and body, and at the headers of
  * an answer whose body never arrived.
  */
-async function askHost(device, method, url, headers, ...rest) {
+async function askHost(device, method, url, ...rest) {
+  const heard = heardFrom(device, url);
+  const began = heard.losses;
+  let pc = '';
+  try {
+    const res = await askHostOnce(device, method, url, ...rest);
+    pc = res.body && res.pc;
+    return res;
+  } finally {
+    if (!pc) Object.assign(heard, { losses: heard.losses + 1, at: -Infinity });
+    else if (heard.losses === began) heard.at = performance.now();
+  }
+}
+
+async function askHostOnce(device, method, url, headers, ...rest) {
   const check = (respHeaders, body) => {
     const top = body || {};
     const err = top.error || {};
@@ -2236,7 +2307,7 @@ async function handleListDevices(devices, tunnels) {
         }
         const health = () => askHost(d, 'GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
         let res = await health();
-        if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+        if (relayRefusedToken(res)) {
           if (await tryAutoRefreshTunnelToken(tun)) {
             res = await health();
           }
@@ -2424,6 +2495,7 @@ async function handleRequest(msg) {
       if (!isDirect(tunnel) && jwtIsExpiring(tunnel.token)) {
         await tryAutoRefreshTunnelToken(tunnel, secrets);
       }
+      const renewed = await sayHello(device, tunnel, Math.min(effectiveTimeoutMs, HELLO_LIMIT_MS), secrets);
       let res = await askHost(
         device,
         'POST',
@@ -2439,7 +2511,7 @@ async function handleRequest(msg) {
         READ_ONLY_TOOLS.has(toolName),
         device.alias
       );
-      if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+      if (relayRefusedToken(res) && !renewed) {
         if (await tryAutoRefreshTunnelToken(tunnel, secrets)) {
           res = await askHost(
             device,

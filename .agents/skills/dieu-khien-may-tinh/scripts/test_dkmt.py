@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -199,7 +200,7 @@ def clean_env(home: Path) -> dict[str, str]:
 
 
 def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False, name=PC, state_pc=PC,
-             secret=SECRET, env=None, command=CALL, stdin="", may_fall_back=False):
+             secret=SECRET, env=None, command=CALL, stdin="", may_fall_back=False, fallback=True):
     """Run one router command against three fake hosts and check its exit code.
 
     `here` is this PC's bridge, `relay` the configured channel, `third` the fallbackMcpUrl service.
@@ -222,7 +223,7 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
         e = clean_env(home)
         e["DKMT_DEVICES_JSON"] = json.dumps([{"alias": "ME", "name": name, "deviceId": "device-id-1"}])
         e["DKMT_TUNNELS_JSON"] = json.dumps({
-            "fallbackMcpUrl": f"http://127.0.0.1:{third.port}/mcp", "fallbackMcpToken": "third-token",
+            "fallbackMcpUrl": f"http://127.0.0.1:{third.port}/mcp" if fallback else "", "fallbackMcpToken": "third-token",
             "devices": {"ME": {"name": name, "url": f"http://127.0.0.1:{relay.port}", "token": "relay-token",
                                "localSecret": "r" * 40, "tunnelId": "abc.asse"}}})
         e.update(env or {})
@@ -253,6 +254,7 @@ def wrong_pc_cases(router, tmp, kind):
         "loopback": ("here", "start_process", CALL, "loopback"),
         "relay": ("relay", "start_process", CALL, "devtunnel"),
         "fallback": ("third", "start_process", to_fallback, "desktop-commander-fallback"),
+        "before-call": ("relay", "health", CALL, "devtunnel"),
         "bench-health": ("relay", "health", bench, ""),
         "bench-first": ("relay", "get_config", bench, ""),
         "bench-last": ("relay", "list_processes", bench, ""),
@@ -262,6 +264,7 @@ def wrong_pc_cases(router, tmp, kind):
     if kind != "cli":
         paths = {
             "relay": ("relay", "start_process", [], "call"),
+            "before-call": ("relay", "health", [], "call"),
             "list-relay": ("relay", "health", [], "list_devices"),
         }
     if kind == "mcp-rust":
@@ -442,6 +445,155 @@ def router_cases(router, tmp):
 REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "BAD_PATH", "DRAINING")
 GUARD_ARGS = {"path": "t", "content": "x", "expected_sha256": "ab" * 32, "want_sha256": True}
 NO_GUARD = "không có khóa"
+SILENT, CUT = "silent", "cut"
+
+
+def say(status=200, wait=0.0, named=True, body=None, last=False):
+    """One answer of `Far`, naming it in a header or not. After a `last` one the connection is dead."""
+    return SimpleNamespace(status=status, wait=wait, named=named, body=body or {}, last=last)
+
+
+class Far:
+    """A computer behind a relay. `health` and `tool` turn the number of a request of their kind into an answer."""
+
+    def __init__(self, health, tool):
+        self.seen, self.over, outer = [], threading.Event(), self  # seen: (kind, port of the caller)
+        turn = {"health": iter(range(1, 99)), "tool": iter(range(1, 99))}
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version, dead, log_message = "HTTP/1.1", False, lambda *_: None
+
+            def do_GET(self, kind="health", plan=health):
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                outer.seen.append((kind, self.client_address[1]))
+                a = CUT if self.dead else plan(next(turn[kind]))
+                if a in (SILENT, CUT):
+                    self.close_connection = outer.over.wait(60 if a == SILENT else 1) or True
+                    return
+                time.sleep(a.wait)
+                self.dead = a.last
+                body = b"{" if a.body == CUT else json.dumps({"id": 1, "result": {"content": []}, **a.body}).encode()
+                self.send_response(a.status)
+                self.send_header("Content-Length", str(len(body)))
+                if a.named:
+                    self.send_header(PC_HEADER, "FAR-PC")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):
+                self.do_GET("tool", tool)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
+
+    def kinds(self):
+        return " ".join(kind for kind, _ in self.seen)
+
+    def close(self):
+        self.over.set()
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def far_cases(router, tmp, kind):
+    """Nothing may be sent before the computer gave its name. An MCP router's answers are read as exit codes."""
+    ok, args = say(), {"command": "x", "timeout_ms": 120000}
+
+    def as_code(answer):
+        text = json.dumps(json.loads(answer), ensure_ascii=False)
+        return 20 if "FALLBACK_REQUIRED" in text else 4 if "OUTCOME_UNKNOWN" in text else 0, text
+
+    def one_call(rc, kinds, health=ok, tool=ok, says="", mints=0, then=None, more=(), fallback=False, cmd=None, **env):
+        """`then` is the answer to every `/health` but the first."""
+        far, mcp, t0 = Far(lambda n: then if then and n > 1 else health, lambda n: tool), kind == "mcp", time.monotonic()
+        r = run_case(router, tmp, rc=0 if mcp else rc, name="FAR-PC", relay=far, fallback=fallback,
+                     env={"DKMT_DAEMON_IDLE_SEC": "20", **env},
+                     command=cmd or [] if mcp or cmd else ["call", "start_process", json.dumps(args), "--device", "ME", "--json", *more],
+                     stdin=mcp_line("start_process", **args) if mcp else "", may_fall_back=fallback)
+        code, text = as_code(r.stdout) if mcp else (rc, r.out)
+        same = ("host_unreachable" in text) == (says == "host_unreachable") and (health != SILENT or "devtunnel_timeout" in text)
+        assert code == rc and says in text and same, f"{code}, expected {rc} {says}: {text}"
+        assert (far.kinds(), r.mints, len(r.third.ran)) == (kinds, mints, int(fallback)), (far.seen, r.mints)
+        assert time.monotonic() - t0 < 12 + getattr(tool, "wait", 0), time.monotonic() - t0
+
+    @contextmanager
+    def session(health=lambda n: ok, tool=lambda n: ok, timeout=65):
+        """Several calls of one router process: `call`, or `ask` and later `answer`."""
+        far, env = Far(health, tool), clean_env(Path(tempfile.mkdtemp(dir=tmp)))
+        env["DKMT_CALL_TIMEOUT_MS"] = str(timeout * 1000)
+        env["DKMT_DEVICES_JSON"] = json.dumps([{"alias": "ME", "name": "FAR-PC", "deviceId": "device-id-1"}])
+        env["DKMT_TUNNELS_JSON"] = json.dumps(
+            {"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{far.port}", "token": "relay-token"}}})
+        if kind == "daemon":
+            run = partial(subprocess.run, env=env, stdout=subprocess.PIPE, encoding="utf-8", timeout=60)
+            run(router + ["daemon", "start"], stdout=subprocess.DEVNULL)
+        else:
+            server = subprocess.Popen(router, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
+
+        def ask(n=1):
+            print(end=n * mcp_line("start_process"), file=server.stdin, flush=True)
+
+        far.ask, far.answer = ask, lambda: as_code(server.stdout.readline())[0]
+        far.call = lambda: run(router + CALL + ["--timeout", str(timeout)]).returncode if kind == "daemon" else ask() or far.answer()
+        try:
+            yield far
+        finally:
+            far.close()
+            run(router + ["daemon", "stop"]) if kind == "daemon" else server.communicate(timeout=30)
+
+    def asked_once():
+        with session() as far:
+            assert (far.call(), far.call(), far.kinds()) == (0, 0, "health tool tool"), far.seen
+            assert len({port for _, port in far.seen}) == 1, far.seen
+
+    def lost_answer(lost):
+        with session(lambda n: ok if n == 1 else SILENT, lambda n: ok if n == 1 else lost, timeout=2) as far:
+            assert [far.call(), far.call(), far.call()] == [0, 4, 20], far.seen
+            assert far.kinds() == "health tool tool health" and far.seen[3][1] != far.seen[2][1], far.seen
+
+    def late_answer_does_not_hide_a_loss():
+        with session(tool=lambda n: {2: say(wait=3), 3: CUT}.get(n, ok)) as far:
+            assert far.call() == 0 and far.ask() is time.sleep(0.5)
+            far.ask()
+            assert [far.answer(), far.answer(), far.call()] == [4, 0, 0], far.seen
+            assert far.kinds() == "health tool tool tool health tool", far.seen
+
+    def the_limit_of_connections_comes_back():
+        with session(tool=lambda n: say(wait=0.5)) as far:
+            for n in (2, 10):
+                assert not far.ask(n) and [far.answer() for _ in range(n)] == n * [0], far.seen
+            assert len({port for _, port in far.seen}) == 8, far.seen
+
+    no, keep, off = say(401, named=False), {"DKMT_DISABLE_TOKEN_AUTOREFRESH": "1"}, partial(one_call, says="host_unreachable")
+    cases = {
+        "silent": partial(off, 20, "health", SILENT),
+        "silent:connect_10_s": partial(off, 20, "health", SILENT, DKMT_CONNECT_TIMEOUT_MS="10000",
+                                       more=[] if kind == "mcp" else ["--connect-timeout", "10"]),
+        **{f"nameless:{s}": partial(off, 20, "health", say(s, named=False)) for s in (200, 404, 502)},
+        "slow_tool": partial(one_call, 0, "health tool", tool=say(wait=7)),
+        "not_ready": partial(one_call, 0, "health tool", say(body={"mcpReady": False})),
+        "named_401": partial(one_call, 0, "health tool", say(401, body=CUT)),
+        "named_401_in_body": partial(one_call, 0, "health tool", say(401, named=False, body={"pc": "FAR-PC"}), **keep),
+        "401_without_renewal": partial(one_call, 20, "health", no, says="http_401", **keep),
+        **({"late_answer": late_answer_does_not_hide_a_loss} if kind == "mcp" else {}),
+        **({"limit": the_limit_of_connections_comes_back} if "node" in router[0] else {}),
+    }
+    if os.name == "posix":
+        cases["401_then_new_token"] = partial(one_call, 0, "health health tool", no, then=ok, mints=1)
+        cases["401_for_ever"] = partial(one_call, 20, "health health", no, says="http_401", mints=1)
+        cases["named_401_for_the_tool"] = partial(one_call, 20, "health tool", tool=say(401, named=False, body={"pc": "FAR-PC"}))
+        cases["401_again_for_the_tool"] = partial(one_call, 20, "health health tool", no, no, then=ok, mints=1)
+    if kind != "mcp":
+        cases["benchmark"] = partial(one_call, 0, "health" + 4 * " tool", say(named=False), cmd="benchmark --device ME --iterations 1".split())
+        cases["silent:forced"] = partial(off, 10, "health", SILENT, more=["--force-transport", "devtunnel"])
+        cases["other_channel"] = partial(off, 0, "health", say(502, named=False), fallback=True)
+    if kind != "cli":
+        cases["asked_once"] = asked_once
+        cases["lost:silent"] = partial(lost_answer, SILENT)
+        cases["lost:broken"] = partial(lost_answer, say(body=CUT))
+        cases["lost:nameless"] = partial(lost_answer, say(502, named=False, last=True))
+    return {f"far:{n}": f for n, f in cases.items()}
 
 
 def guard_cases(router, tmp, kind):
@@ -667,7 +819,9 @@ def hostd_cases(hostd: str, tmp: Path):
     def waits_for_the_command(replace):
         # This child outlives its stdin, so only the host can end it.
         with Rig(tail="" if replace else "rl.removeAllListeners('close'); setTimeout(() => {}, 30000);") as r:
-            answer = in_background(r.call, "echo", text="done", late_ms=2500)
+            answer, end = in_background(r.call, "echo", text="done", late_ms=2500), time.time() + 30
+            while not (r.home / "dc.js.log").exists() and time.time() < end:  # the command has not arrived yet
+                time.sleep(0.05)
             r.start() if replace else r.run("stop")
             if replace:
                 (r.home / "second").write_text(r.state.read_text(encoding="utf-8"), encoding="utf-8")
@@ -961,6 +1115,13 @@ def docs_name_one_entry_point():
     assert main_file.read_text(encoding="utf-8").count("Google Drive") == 1
 
 
+def exit_20_says_the_computer_may_be_off():
+    for name, only in (("SKILL.md", "chắc chắn chưa thực thi trên máy đích"), ("references/devtunnel.md", "")):
+        text = (SKILL / name).read_text(encoding="utf-8")
+        part = " ".join(re.search(r"`20`:? `fallback_required`.*?(?=\n\n|\Z)", text, re.S)[0].split())
+        assert all(s in part for s in ("host_unreachable", "máy có thể đã tắt", "kiểm tra máy trước khi thử", only)), (name, part)
+
+
 def loopback_is_described_once_and_matches_the_code():
     skill = HERE.parent
     read = lambda f: (skill / f).read_text(encoding="utf-8")  # noqa: E731
@@ -980,6 +1141,7 @@ def main() -> int:
                                            else SKILL / "rust/dkmt-hostd/target/debug/dkmt-hostd"))
     ap.add_argument("--only")
     a = ap.parse_args()
+    sys.stdout.reconfigure(errors="backslashreplace")  # a console that cannot show a reason must not end the run
     cases = {}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) \
             else tempfile.TemporaryDirectory() as d:
@@ -993,7 +1155,11 @@ def main() -> int:
         for label, (cmd, kind) in mcp.items():
             found = {**guard_cases(cmd, tmp, kind), **wrong_pc_cases(cmd, tmp, kind)}
             cases.update({f"{label}:{n}": f for n, f in found.items()})
+        for label, cmd, kind in (("py", routers["py"], "cli"), ("rust", routers["rust"], "cli"),
+                                 ("daemon", [a.router], "daemon"), *((n, c, "mcp") for n, (c, _) in mcp.items())):
+            cases.update({f"{label}:{n}": f for n, f in far_cases(cmd, tmp, kind).items()})
         cases["docs:loopback"] = loopback_is_described_once_and_matches_the_code
+        cases["docs:exit_20"] = exit_20_says_the_computer_may_be_off
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["bin:matches_its_sums"] = bin_matches_its_sums
         cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, tmp), **launcher_cases(tmp)})

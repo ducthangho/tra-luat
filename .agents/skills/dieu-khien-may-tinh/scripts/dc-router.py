@@ -59,6 +59,7 @@ MAX_PROXY_HEADER_BYTES = 64 * 1024
 PORT_OWNER_TIMEOUT = 0.75
 MAX_PORT_OWNER_BYTES = 16 * 1024
 PC_HEADER = "x-dkmt-actual-computer"
+HELLO_LIMIT = 5.0  # to say its name, once connected: the relay answers for a computer that is off
 
 PRE_EXEC_HTTP_STATUSES = {401, 403, 404, 405, 407, 429}
 CLIENT_REQ_HTTP_STATUSES = {400, 413, 415}
@@ -2049,9 +2050,9 @@ def _refresh_if_expiring(tunnel: dict[str, str], secrets: list[str] | None) -> N
         _try_auto_refresh_tunnel_token(tunnel, secrets)
 
 
-def _relay_refused_token(status: int, resp_headers: dict[str, str]) -> bool:
+def _relay_refused_token(status: int, resp_headers: dict[str, str], body: Any) -> bool:
     """401 from the relay itself, not from the host behind it: the connect token was refused."""
-    return status == 401 and PC_HEADER not in resp_headers
+    return status == 401 and not _detect_actual_pc(resp_headers, body)
 
 
 def _request_health(
@@ -2060,8 +2061,8 @@ def _request_health(
     connect_timeout: float,
     read_timeout: float,
     secrets: list[str] | None = None,
-) -> tuple[int, dict[str, Any], str, float]:
-    """GET /health as (status, JSON body, computer name, elapsed_ms), renewing the connect token if needed."""
+) -> tuple[int, dict[str, Any], str, float, bool]:
+    """GET /health as (status, JSON body, computer name, elapsed_ms, a 401 renewed the connect token)."""
     _refresh_if_expiring(tunnel, secrets)
 
     def get() -> tuple[int, dict[str, str], dict[str, Any] | None, float]:
@@ -2079,9 +2080,29 @@ def _request_health(
         return (*found, round((time.perf_counter() - t0) * 1000, 1))
 
     status, resp_headers, body, elapsed_ms = get()
-    if _relay_refused_token(status, resp_headers) and _try_auto_refresh_tunnel_token(tunnel, secrets):
+    renewed = _relay_refused_token(status, resp_headers, body) and _try_auto_refresh_tunnel_token(tunnel, secrets)
+    if renewed:
         status, resp_headers, body, elapsed_ms = get()
-    return status, _as_dict(body), _detect_actual_pc(resp_headers, body), elapsed_ms
+    return status, _as_dict(body), _detect_actual_pc(resp_headers, body), elapsed_ms, renewed
+
+
+def _say_hello(
+    device: dict[str, str], tunnel: dict[str, str], connect_timeout: float, read_timeout: float, secrets: list[str] | None
+) -> tuple[str, bool]:
+    """Why a tool must not be sent ("" when the computer gave its name), and whether a 401 renewed the token."""
+    renewed = False
+    try:
+        read_timeout = min(read_timeout, HELLO_LIMIT)
+        status, _, pc, _, renewed = _request_health(device, tunnel, connect_timeout, read_timeout, secrets)
+        if pc:
+            return "", renewed
+        if status == 401:
+            return "http_401", renewed
+        why = f"http_{status} without a computer name"
+    except Exception as exc:
+        why = "devtunnel_timeout" if isinstance(exc, TimeoutError) else f"connection_error: {type(exc).__name__}"
+        why = str(exc) if isinstance(exc, ProxyUnreachable) else why
+    return f"host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; {why}", renewed
 
 
 def _probe_channel(device: dict[str, str], tunnel: dict[str, str], timeout: float) -> dict[str, Any]:
@@ -2094,7 +2115,7 @@ def _probe_channel(device: dict[str, str], tunnel: dict[str, str], timeout: floa
         "preferred_transport": "desktop-commander-mcp",
     }
     try:
-        status, payload, actual_pc, elapsed_ms = _request_health(device, tunnel, timeout, timeout)
+        status, payload, actual_pc, elapsed_ms, _ = _request_health(device, tunnel, timeout, timeout)
     except WrongPc as wrong:
         out.update(
             devtunnel_status="Misconfigured (Wrong PC)",
@@ -2231,7 +2252,7 @@ def _call_mcp_http(
             detail = f"http_{status}"
             if exec_false and err_msg:
                 detail = f"{detail}: {err_msg}"
-            return False, status, resp_headers, None, detail, "pre_exec", elapsed_ms
+            return False, status, resp_headers, rpc_obj, detail, "pre_exec", elapsed_ms
         return False, status, resp_headers, None, f"http_{status}", "post_send", elapsed_ms
 
     if rpc_obj is None:
@@ -2248,11 +2269,18 @@ def _call_primary(
     connect_timeout: float,
     read_timeout: float,
     secrets: list[str] | None = None,
+    hello: bool = True,
 ) -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
     """`_call_mcp_http` on the bridge, renewing the connect token before expiry or after a relay 401."""
-    _refresh_if_expiring(tunnel, secrets)
     url = tunnel["url"] + "/mcp"
     _validate_proxy_for_url(url, device["alias"])
+    renewed = False
+    if hello and not tunnel.get("loopback"):
+        why, renewed = _say_hello(device, tunnel, connect_timeout, read_timeout, secrets)
+        if why:
+            return False, 0, {}, None, why, "pre_exec", 0.0
+    else:
+        _refresh_if_expiring(tunnel, secrets)
 
     def send() -> tuple[bool, int, dict[str, str], dict[str, Any] | None, str, str, float]:
         return _call_mcp_http(
@@ -2267,7 +2295,8 @@ def _call_primary(
         )
 
     done = send()
-    if _relay_refused_token(done[1], done[2]) and _try_auto_refresh_tunnel_token(tunnel, secrets):
+    refused = _relay_refused_token(done[1], done[2], done[3])
+    if refused and not renewed and _try_auto_refresh_tunnel_token(tunnel, secrets):
         done = send()
     return done
 
@@ -2764,7 +2793,7 @@ def run_benchmark(
     def run(tool: str, args: dict[str, Any]) -> tuple[bool, dict[str, str], Any, float]:
         """(tool succeeded, headers, result, elapsed_ms), with the bytes counted."""
         ok, _, resp_headers, rpc_obj, _, _, ms = _call_primary(
-            device, tunnel, tool, args, connect_timeout, timeout, secrets
+            device, tunnel, tool, args, connect_timeout, timeout, secrets, hello=False
         )
         wire, plain = _body_sizes(resp_headers)
         if plain:
@@ -2778,7 +2807,7 @@ def run_benchmark(
 
     for _ in range(max(1, iterations)):
         try:
-            status, payload, _, ms = _request_health(device, tunnel, connect_timeout, timeout, secrets)
+            status, payload, _, ms, _ = _request_health(device, tunnel, connect_timeout, timeout, secrets)
             if status == 200 and payload.get("ok") is True and payload.get("mcpReady") is True:
                 metrics["health"].append(ms)
         except Exception:

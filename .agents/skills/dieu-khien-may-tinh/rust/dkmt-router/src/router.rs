@@ -160,6 +160,21 @@ fn ask(
     req: &HttpReq,
     net: &NetCtx,
     expected_pc: &str,
+    fresh: bool,
+) -> Result<Result<Answer, HttpError>, WrongPc> {
+    let began = pool.heard().entry(req.url, expected_pc).0;
+    let asked = ask_once(pool, req, net, expected_pc, fresh);
+    let named = matches!(&asked, Ok(Ok(a)) if a.body.is_some() && !a.pc.is_empty());
+    pool.heard().note(req.url, expected_pc, began, named, Instant::now());
+    asked
+}
+
+fn ask_once(
+    pool: &HttpPool,
+    req: &HttpReq,
+    net: &NetCtx,
+    expected_pc: &str,
+    fresh: bool,
 ) -> Result<Result<Answer, HttpError>, WrongPc> {
     let t0 = Instant::now();
     let check = |headers: &HashMap<String, String>, body: Option<&Value>| {
@@ -169,7 +184,8 @@ fn ask(
             elapsed_ms: ms_since(t0),
         })
     };
-    let resp = match pool.request(req, net) {
+    let sent = if fresh { pool.request_fresh(req, net) } else { pool.request(req, net) };
+    let resp = match sent {
         Ok(r) => r,
         Err(e) => {
             check(&e.headers, None)?;
@@ -230,8 +246,8 @@ fn ms_since(t0: Instant) -> f64 {
 }
 
 /// 401 from the relay itself, not from the host behind it: the connect token was refused.
-fn relay_refused_token(status: u16, headers: &HashMap<String, String>) -> bool {
-    status == 401 && !headers.contains_key("x-dkmt-actual-computer")
+fn relay_refused_token(status: u16, pc: &str) -> bool {
+    status == 401 && pc.is_empty()
 }
 
 pub fn extract_content_text(result: &Value) -> String {
@@ -367,6 +383,7 @@ pub fn call_mcp_http(
             },
             net,
             ep.expected_pc,
+            false,
         )
     };
     let packed = (ep.primary && net.app.compression && host_inflates(ep.url))
@@ -414,7 +431,7 @@ fn finish_mcp(sent: Result<Answer, HttpError>, elapsed_ms: f64) -> McpHttpResult
     };
     let mut out = McpHttpResult {
         http_status: resp.status,
-        relay_refused_token: relay_refused_token(resp.status, &resp.headers),
+        relay_refused_token: relay_refused_token(resp.status, &pc),
         pc,
         elapsed_ms,
         wire_bytes: resp.wire_bytes,
@@ -477,6 +494,20 @@ pub fn request_health(
     if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
         try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
     }
+    ask_health(pool, cfg, device, tunnel, secrets, (timeout, timeout), false).map(|(r, ms, _)| (r, ms))
+}
+
+/// `request_health` without the proactive refresh, `limits` being for connecting and for reading.
+/// The last part of the answer tells whether a 401 renewed the token.
+fn ask_health(
+    pool: &HttpPool,
+    cfg: &Loaded,
+    device: &Device,
+    tunnel: &mut TunnelEntry,
+    secrets: &mut Vec<String>,
+    limits: (Duration, Duration),
+    fresh: bool,
+) -> Result<(Result<Answer, HttpError>, f64, bool), WrongPc> {
     let url = format!("{}/health", tunnel.url);
     let alias = tunnel.alias.clone();
     let net = cfg.net(&alias);
@@ -490,14 +521,15 @@ pub fn request_health(
                 url: &url,
                 headers: &headers,
                 body: None,
-                connect_timeout: timeout,
-                read_timeout: timeout,
+                connect_timeout: limits.0,
+                read_timeout: limits.1,
                 expected_rpc_id: None,
                 allow_stale_retry: true,
                 max_body: MAX_RESPONSE_BYTES,
             },
             &net,
             &device.name,
+            fresh,
         )?;
         let elapsed_ms = ms_since(t0);
         // The host advertises request compression here too, so the first large call can use it.
@@ -509,13 +541,29 @@ pub fn request_health(
         }
         Ok((res, elapsed_ms))
     };
-    let first = get(tunnel)?;
-    let refused =
-        matches!(&first.0, Ok(a) if relay_refused_token(a.resp.status, &a.resp.headers));
-    if refused && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
-        return get(tunnel);
+    let (mut res, mut elapsed_ms) = get(tunnel)?;
+    let refused = matches!(&res, Ok(a) if relay_refused_token(a.resp.status, &a.pc));
+    let renewed = refused && try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
+    if renewed {
+        (res, elapsed_ms) = get(tunnel)?;
     }
-    Ok(first)
+    Ok((res, elapsed_ms, renewed))
+}
+
+/// How long a computer may take to say its name, once connected.
+const HELLO_LIMIT: Duration = Duration::from_secs(5);
+
+/// Why a tool must not be sent after this answer to `/health`; `None` when the computer is there.
+/// The relay takes connections, and answers, for a computer that is off.
+fn not_there(res: Result<Answer, HttpError>) -> Option<HttpError> {
+    let why = match res {
+        Ok(a) if !a.pc.is_empty() => return None,
+        Ok(a) if a.resp.status == 401 => return Some(HttpError::pre("http_401")),
+        Ok(a) => format!("http_{} without a computer name", a.resp.status),
+        Err(e) if e.is_identity => return Some(e),
+        Err(e) => e.reason,
+    };
+    Some(HttpError::pre(format!("host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; {}", why)))
 }
 
 /// One device's health in the shape `list_devices --json` prints.
@@ -881,6 +929,7 @@ pub fn lost_in_daemon(env: &EnvCtx, spec: &CallSpec, reason: &str) -> ExecOutput
 }
 
 /// Call over the primary channel, refreshing the connect token before expiry or after a relay 401.
+/// With `hello`, a computer that has not answered lately is asked for its name before the tool is sent.
 #[allow(clippy::too_many_arguments)]
 pub fn call_primary(
     pool: &HttpPool,
@@ -892,6 +941,7 @@ pub fn call_primary(
     clean_args: &Map<String, Value>,
     connect: Duration,
     read: Duration,
+    hello: bool,
 ) -> Result<McpHttpResult, WrongPc> {
     if !tunnel.direct && jwt_is_expiring(&tunnel.token, REFRESH_MARGIN_SEC) {
         try_auto_refresh_tunnel_token(cfg, tunnel, secrets);
@@ -921,8 +971,17 @@ pub fn call_primary(
         };
         call_mcp_http(pool, &net, &ep, tool, &args)
     };
+    let mut renewed = false;
+    if hello && !tunnel.loopback && !pool.heard().recently(&url, &device.name, Instant::now()) {
+        let limits = (connect, read.min(HELLO_LIMIT));
+        let hello = ask_health(pool, cfg, device, tunnel, secrets, limits, true)?;
+        if let Some(e) = not_there(hello.0) {
+            return Ok(finish_mcp(Err(e), hello.1));
+        }
+        renewed = hello.2;
+    }
     let first = send(tunnel)?;
-    if first.relay_refused_token && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
+    if first.relay_refused_token && !renewed && try_auto_refresh_tunnel_token(cfg, tunnel, secrets) {
         return send(tunnel);
     }
     Ok(first)
@@ -948,7 +1007,7 @@ pub fn call_nearest(
             secrets.push(local.local_secret.clone());
         }
         match call_primary(
-            pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read,
+            pool, cfg, &mut local, secrets, device, tool, clean_args, connect, read, false,
         ) {
             Ok(res) if !res.ok && res.stage() == Stage::PreExec => {}
             done => {
@@ -957,7 +1016,7 @@ pub fn call_nearest(
             }
         }
     }
-    call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read)
+    call_primary(pool, cfg, tunnel, secrets, device, tool, clean_args, connect, read, true)
 }
 
 pub fn execute_call(
@@ -993,18 +1052,11 @@ pub fn execute_call(
             None => Err("devtunnel_unconfigured".to_string()),
             Some(mut tunnel) => {
                 // `--force-transport devtunnel` keeps testing the configured channel itself.
-                let call = if spec.force_transport == "devtunnel" { call_primary } else { call_nearest };
-                let res = call(
-                    pool,
-                    &cfg,
-                    &mut tunnel,
-                    &mut secrets,
-                    &device,
-                    spec.tool,
-                    &clean_args,
-                    connect,
-                    read,
-                );
+                let res = if spec.force_transport == "devtunnel" {
+                    call_primary(pool, &cfg, &mut tunnel, &mut secrets, &device, spec.tool, &clean_args, connect, read, true)
+                } else {
+                    call_nearest(pool, &cfg, &mut tunnel, &mut secrets, &device, spec.tool, &clean_args, connect, read)
+                };
                 transport = tunnel.transport();
                 let say = Outcome {
                     tool: spec.tool,
@@ -1321,7 +1373,7 @@ fn benchmark(
             };
             let args = args.as_object().cloned().unwrap_or_default();
             let res = call_primary(
-                pool, cfg, &mut tunnel, secrets, &device, tool, &args, connect, read,
+                pool, cfg, &mut tunnel, secrets, &device, tool, &args, connect, read, false,
             )?;
             stats.add(&res);
             let Some(result) = res.good_result() else {
@@ -1357,6 +1409,7 @@ fn benchmark(
         &Map::new(),
         connect,
         read,
+        false,
     )?;
     stats.add(&probe);
     let compression_probe = json!({

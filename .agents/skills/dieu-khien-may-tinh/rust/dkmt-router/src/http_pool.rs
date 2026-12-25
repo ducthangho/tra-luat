@@ -447,8 +447,36 @@ struct IdleConn {
     via: &'static str,
 }
 
+/// Per computer on a channel: how many answers were lost, and when it last answered by name. A loss
+/// forgets the time, and an answer to a request that began before the loss does not bring it back.
+#[derive(Default)]
+pub struct Heard(HashMap<String, (u64, Option<Instant>)>);
+
+impl Heard {
+    /// `url` is the base address, or `/health` or `/mcp` below it.
+    pub fn entry(&mut self, url: &str, pc: &str) -> &mut (u64, Option<Instant>) {
+        let base = url.trim_end_matches("/health").trim_end_matches("/mcp");
+        self.0.entry(format!("{} {}", base, pc.to_ascii_lowercase())).or_default()
+    }
+
+    pub fn recently(&mut self, url: &str, pc: &str, now: Instant) -> bool {
+        self.entry(url, pc).1.is_some_and(|at| now.saturating_duration_since(at) <= MAX_IDLE_AGE)
+    }
+
+    /// Outcome of a request that began after `began` losses.
+    pub fn note(&mut self, url: &str, pc: &str, began: u64, named: bool, now: Instant) {
+        let entry = self.entry(url, pc);
+        if !named {
+            *entry = (entry.0 + 1, None);
+        } else if entry.0 == began {
+            entry.1 = Some(now);
+        }
+    }
+}
+
 pub struct HttpPool {
     conns: Mutex<HashMap<String, Vec<IdleConn>>>,
+    heard: Mutex<Heard>,
 }
 
 struct Opened {
@@ -462,7 +490,12 @@ impl HttpPool {
     pub fn new() -> Self {
         Self {
             conns: Mutex::new(HashMap::new()),
+            heard: Mutex::default(),
         }
+    }
+
+    pub fn heard(&self) -> std::sync::MutexGuard<'_, Heard> {
+        self.heard.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn take_idle(&self, key: &str) -> Option<IdleConn> {
@@ -494,17 +527,22 @@ impl HttpPool {
     }
 
     pub fn request(&self, req: &HttpReq, net: &NetCtx) -> Result<HttpResponse, HttpError> {
-        match self.request_once(req, net, false) {
+        match self.request_once(req, net, false, true) {
             Err(err)
                 if (req.method == "GET" || req.allow_stale_retry)
                     && err.reused_socket
                     && !err.got_response
                     && !err.is_identity =>
             {
-                self.request_once(req, net, true)
+                self.request_once(req, net, true, false)
             }
             other => other,
         }
+    }
+
+    /// On a new connection, which is kept for the next request.
+    pub fn request_fresh(&self, req: &HttpReq, net: &NetCtx) -> Result<HttpResponse, HttpError> {
+        self.request_once(req, net, true, true)
     }
 
     fn request_once(
@@ -512,6 +550,7 @@ impl HttpPool {
         req: &HttpReq,
         net: &NetCtx,
         force_fresh: bool,
+        keep: bool,
     ) -> Result<HttpResponse, HttpError> {
         let parsed = parse_basic_url(req.url).map_err(|e| HttpError::identity(e.0))?;
         let route = net.route(&parsed).map_err(|e| HttpError::identity(e.0))?;
@@ -558,7 +597,7 @@ impl HttpPool {
             req.method,
             parsed.path_and_query,
             host_hdr,
-            if force_fresh { "close" } else { "keep-alive" }
+            if keep { "keep-alive" } else { "close" }
         );
         for (k, v) in req.headers {
             let _ = write!(req_buf, "{}: {}\r\n", k, v);
@@ -643,6 +682,10 @@ impl HttpPool {
             }
         }
 
+        if status_line.starts_with("HTTP/1.0") {
+            headers.entry("connection".to_string()).or_insert_with(|| "close".to_string());
+        }
+
         // Redirects are reported, never followed, so auth headers cannot leak to another host.
         let resp = HttpResponse {
             status,
@@ -654,7 +697,7 @@ impl HttpPool {
             via,
         };
         let headers = resp.headers.clone();
-        self.read_body(req, resp, reader, deadline, reused, force_fresh, key)
+        self.read_body(req, resp, reader, deadline, reused, keep, key)
             .map_err(|e| HttpError { headers, ..e })
     }
 
@@ -666,7 +709,7 @@ impl HttpPool {
         mut reader: BufReader<StreamInner>,
         deadline: Instant,
         reused: bool,
-        force_fresh: bool,
+        keep: bool,
         key: String,
     ) -> Result<HttpResponse, HttpError> {
         let status = resp.status;
@@ -682,7 +725,7 @@ impl HttpPool {
             .and_then(|s| s.split(';').next())
             .is_some_and(|m| m.trim().eq_ignore_ascii_case("text/event-stream"));
         let is_chunked = has("transfer-encoding", "chunked");
-        let conn_close = force_fresh || has("connection", "close");
+        let conn_close = !keep || has("connection", "close");
         let content_len = resp
             .headers
             .get("content-length")
@@ -1255,4 +1298,23 @@ fn read_sse_early(
     let last = lines.take_rest().and_then(|l| matcher.line(&l));
     last.or_else(|| matcher.flush())
         .ok_or_else(|| fail("invalid_json_or_sse_response"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn who_was_heard_recently() {
+        let (mcp, now, mut heard) = ("https://a.example/mcp", Instant::now(), Heard::default());
+        heard.note(mcp, "PC-1", 0, true, now);
+        assert!(heard.recently("https://a.example/health", "pc-1", now + Duration::from_secs(24)));
+        assert!(!heard.recently(mcp, "PC-1", now + Duration::from_secs(26)));
+        assert!(!heard.recently("https://b.example/mcp", "PC-1", now) && !heard.recently(mcp, "PC-2", now));
+        heard.note(mcp, "PC-1", 0, false, now);
+        heard.note(mcp, "PC-1", 0, true, now);
+        assert!(!heard.recently(mcp, "PC-1", now), "that request began before the loss");
+        heard.note(mcp, "PC-1", 1, true, now);
+        assert!(heard.recently(mcp, "PC-1", now));
+    }
 }

@@ -1,0 +1,87 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-tu-phuc-hoi",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "758e583bdd0c303628cc1c779920817050af99eab6921fcf1f4445bf0ebbfb39",
+  "luc": "2026-12-25T01:22:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F07",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dung-ban-cu-truoc-khi-co-ban-moi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bao-khoe-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dung-ban-cu-truoc-khi-co-ban-moi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:92,199; supervisor.rs:1017-1025"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "dung-ban-cu-truoc-khi-co-ban-moi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:95-98,205-206; IN/r3-1902.md:139,196,394,451,562"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "dung-ban-cu-truoc-khi-co-ban-moi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:94,203; bridge.rs:527-538,771-795"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "bao-khoe-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:121,135,214,220; bridge.rs:400; fileguard.rs:885-935"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-thieu-co-lap-va-lo-hong-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:190-229; scripts/test_dkmt.py:937-946; .github/workflows/dkmt-bin.yml:50"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "tuan-thu-trinh-bay-dac-ta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "IN/r2.md:10,171,229,250; docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md:30"
+    }
+  ]
+}

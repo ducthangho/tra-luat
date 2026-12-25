@@ -1,0 +1,81 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1900
+packet_id: dkmt-hostd-test-chap-chon
+revision: 2
+generation: 1
+lease_id: dkmt-hostd-test-chap-chon-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+branch: claude/dazzling-curie-1y54a7
+target_branch: master
+base_sha: 5d0dbd4b31a77c67c81fc594bf74718291fb122d
+start_from_sha: 5d0dbd4b31a77c67c81fc594bf74718291fb122d
+reviewed_sha_required: 5d0dbd4b31a77c67c81fc594bf74718291fb122d
+spec_sha256_required: 29c118c12467217b77b09db679baf55487da673276709311d8e8b0b445d8de37
+prompt_path: ops/specs/dkmt-hostd-test-chap-chon.md
+prompt_sha256_required: 29c118c12467217b77b09db679baf55487da673276709311d8e8b0b445d8de37
+granted_by: ducthangho
+recorded_by: Claude Code (session_015GtxraG2kdDCTP7ZBUZXbw)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1900#issuecomment-8052653184
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1900#issuecomment-8052045611
+leased_at_utc: '2026-12-25T01:51:41Z'
+heartbeat_at: '2026-12-25T01:51:41Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T01:51:41Z'
+lease_expires_at_utc: '2026-12-26T01:51:41Z'
+access: read-write
+max_run_minutes: 1200
+packet_attempt: 1
+work_order_id: dkmt-hostd-test-chap-chon-r2-g1-a1-claude
+review_class: sensitive
+effective_review_class: sensitive
+spec_ref: refs/heads/ops/dkmt-hostd-test-chap-chon@81de8695f9e3dd80c17a4d20af2cf9d71a8dd731
+spec_path: ops/specs/dkmt-hostd-test-chap-chon.md
+spec_hash: 29c118c12467217b77b09db679baf55487da673276709311d8e8b0b445d8de37
+spec_blob: a6f859ed91ed50bcc0962f7c76416b6f7d52c5d2
+write_set_hash: b883e63337f6a268a3603604d5855dadbf1cb2ec81be5a2b2196a6668ee86f8d
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+change_policy_sha: null
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+thay_the_cho: []
+land_obligations:
+- Chủ kho duyệt merge neo đúng SHA; phiên không tự merge.
+- Hostd đang chạy trên hai máy không cần thay.
+- Đặc tả và lease không đưa vào PR mã.
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/bridge.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+effective_write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/bridge.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs

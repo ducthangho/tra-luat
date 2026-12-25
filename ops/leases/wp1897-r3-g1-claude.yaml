@@ -1,0 +1,117 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1897
+packet_id: wp1897
+revision: 3
+generation: 1
+lease_id: wp1897-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: remote_vm
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: sensitive (CI workflows, Windows/Linux scripts, CI tests, tool_manager
+  lock); Pha B2b-1 nang dong bo Ruff 0.15.15 -> 0.17.8; executor claude-opus-5-6 qua
+  Common Launch; reviewer doc lap agy gemini-4-neon-xhigh qua Common Launch.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1897-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: e9f0d38190faeabe34ce207937b002adebd1af89
+start_from_sha: e9f0d38190faeabe34ce207937b002adebd1af89
+immutable_acceptance_baseline: 30866b0807c382ffc6df4141e51f3938b1680bb0
+reviewed_sha_required: e9f0d38190faeabe34ce207937b002adebd1af89
+spec_ref: refs/heads/ops/wp1897-r3-spec@588b5b853a98d66096c6f7e59a58f5a053b8ac96
+spec_path: ops/specs/wp1897-r3.md
+spec_hash: 8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29
+spec_sha256_required: 8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29
+spec_blob: 64cbfef6d1644d405a967f213824d1d42ecee611
+prompt_path: ops/specs/wp1897-r3.md
+prompt_sha256_required: 8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29
+granted_by: ducthangho
+recorded_by: 'Antigravity Remote coordinator (Mission #1814 running)'
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1897#issuecomment-8051471242
+mission_issue: 1814
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006958134
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006986982
+leased_at_utc: '2026-12-25T00:58:00Z'
+heartbeat_at: '2026-12-25T00:58:00Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-25T12:58:00Z'
+lease_expires_at_utc: '2026-12-25T12:58:00Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on:
+- wp1815
+- wp1872
+- wp1890
+write_set:
+- .github/workflows/ci.yml
+- .github/workflows/ci-dot-bien-du.yml
+- ops/codex_cloud_setup.sh
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+- ops/ci_duong_nhanh_test.py
+- .claude/hooks/pretooluse_guard_test.py
+- .claude/dev/ci_dang_ky_test.py
+- ops/tool_manager/khoa_cong_cu.json
+- ops/tool_manager/test_khoa_thuc_te.py
+write_set_hash: 0cfee119d2e4f77f8250f588f2af0099a462938889a95c7be68b4aaaca2e0609
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .github/workflows/ci.yml
+- .github/workflows/ci-dot-bien-du.yml
+- ops/codex_cloud_setup.sh
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
+- ops/ci_duong_nhanh_test.py
+- .claude/hooks/pretooluse_guard_test.py
+- .claude/dev/ci_dang_ky_test.py
+- ops/tool_manager/khoa_cong_cu.json
+- ops/tool_manager/test_khoa_thuc_te.py
+effective_write_set_nguon: khai_bao_vi_policy_vang
+change_policy_sha: null
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'Do luc 2026-12-24T20:21:58Z tren master@679d621a0f2a (giu nguyen tren e9f0d38190fa):
+    nang dong bo ruff 0.15.15 -> 0.17.8 cham dung 10 tep nhung uoc luong chi +71/-71
+    dong (< 16% tran 450 dong them ADR-0053): 5 tep loi bi CI GitHub khoa cheo nguyen
+    tu + 5 tep dong bo runner Windows / Codex Cloud / so khoa cong cu de tranh cua
+    so drift tam.'
+  tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
+  tran_moi: 10 tệp / 150 dòng thêm
+e5_exception_url: https://github.com/ducthangho/tra-luat/issues/1897#issuecomment-8051471242
+e5_exception_sha256: 8766f5882cfebc753867e81a2c620d3f3400dd231fb54619e6f63542f3e98c9a
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: E5 fail-closed (sua .github/workflows/ci.yml & ci-dot-bien-du.yml) + E2
+  (nang_tran ADR-0053 6->10 tep & cap lease) duoc @ducthangho duyet tai https://github.com/ducthangho/tra-luat/issues/1897#issuecomment-8051471242;
+  E4 khong (requires_live=false).
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, 0 P0-P3 mở (ADR-0060 M1)
+- id: M-2
+  dieu_kien: CI PR xanh đủ check, Windows ghép cặp M3 (Desktop Py 3.12 + ASUS Py 3.13)
+    chứng minh 0 hồi quy mới + quyết định E2 K6/K3/K7 của chủ kho
+- id: M-3
+  dieu_kien: nghiệm thu A1-A4 của wp1897-r3.md, đúng 10 tệp trong write set, tổng
+    dòng thêm <= 150 (ADR-0053 nang_tran)
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1897-r3-g1-lease ngay
+  sau merge/land.
+status: active

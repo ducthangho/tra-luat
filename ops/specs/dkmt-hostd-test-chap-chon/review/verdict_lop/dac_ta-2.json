@@ -1,0 +1,87 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-hostd-test-chap-chon",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "29c118c12467217b77b09db679baf55487da673276709311d8e8b0b445d8de37",
+ "luc": "2026-12-24T21:50:18Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "F07",
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "test-phu-thuoc-toc-do-may",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ca-test-mat-rang",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ma-phat-hanh-doi",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "finding_ids": [
+    "F07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "ca-test-mat-rang",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/fileguard.rs:1086-1104, 1437-1448 (Rig::by_hand, restart_gap = NEVER rồi Duration::ZERO, gọi free_stuck_files đồng bộ)"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "ca-test-mat-rang",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/fileguard.rs:1431-1439 (bỏ wait_for asked() và sleep(300ms), gọi thẳng free_stuck_files đồng bộ)"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "ca-test-mat-rang",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/dot-bien.py:14-33, 53-57 (kiểm cả tập ca lẫn chuỗi đặc trưng dòng panic; thêm 3 đột biến thành 14)"
+  },
+  {
+   "finding_id_truoc": "F04",
+   "class_slug": "test-phu-thuoc-toc-do-may",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/bridge.rs:1242 (recv_timeout nâng từ SLOW_MS lên 3 * SLOW_MS = 180 s)"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "ma-phat-hanh-doi",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/r2.md:145 và IN/so-ban-phat-hanh.sh:8-16 (cờ --no-insert-timestamp khớp build-release.sh:36, so cả Linux và Windows)"
+  },
+  {
+   "finding_id_truoc": "F06",
+   "class_slug": "tuan-thu-trinh-bay-dac-ta",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "IN/r2.md:70-71 (tách bridge.rs:1213 khỏi 1216), IN/r2.md:144 (nêu crate dkmt-hostd), IN/r2.md:150-151 (ghi giờ HH:MMZ cho A4/A5)"
+  }
+ ]
+}

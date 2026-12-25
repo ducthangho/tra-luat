@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1897",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29",
+  "luc": "2026-12-24T21:03:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1897-bundle-d3\\dac_ta_3_report.md | spec_sha256=8f98ebb733f8c9a07b5de99613a7a19763b12b7a67a290771d00f4ff0d1dab29 | base_sha=679d621a0f2a48bc47a15afc313e052aace76070",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f05",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1897-r3.md đã đồng bộ trọn vẹn pham_vi_e (L26), ngoai_pham_vi (L88), A3.5 (L113-116) và luat_dung (L129): tách rõ vế M3(b) chứng minh 0 hồi quy mới (docs/adr/0060-dieu-kien-merge-va-moc-ready.md:63) khỏi vế M3(c) và cổng kiem-merge K6 (docs/adr/0060:64, docs/adr/0067:246-247, .claude/dev/packet_loop.py:3972-3982), khẳng định agent không được tự chấp nhận ca đỏ t32 thuộc tệp write set .claude/dev/chay-cong-windows_test.ps1 mà phải báo chủ kho @ducthangho mã E2 kèm bằng chứng M3(b) để xin dòng miễn windows: <head> mien hoặc mien_cong: <head> K6 — <lý do> neo exact head SHA. Mọi số dòng và cơ chế miễn (k6 L3977, _doc_mien_cong L3467-3474, _ap_mien L4068) đã tự đo khớp 100% trên master@679d621a0f2a."
+    },
+    {
+      "finding_id_truoc": "wp1897-r2-d2-f01",
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1897-r3.md đã sửa chính xác cả 4/4 trích dẫn lệch của dac_ta-2 khớp byte thật trên master@679d621a0f2a: (1) A3.4 (L112) sửa sang .github/workflows/ci.yml:761-765 (if: runner.os == 'Linux' tại L762) và .claude/dev/chay-cong-windows.ps1:684; (2) A3.4 (L112) sửa sang 27 điểm gọi tạo symlink (13 _symlink, 13 .symlink_to trực tiếp, 1 os.symlink — xác minh bằng ast.parse); (3) ngoai_pham_vi (L86) và Liên kết sau packet này (L141) tách .claude/dev/launcher.py:3772 (đã ghim PyYAML==6.0.3) khỏi nợ cài PyYAML trần tại ops/vm/cap-nhat-cong-cu.ps1:403; (4) Bằng chứng (L53) sửa Doc-DauVanCi sang L1293-1322 (thân Python nhúng L1296-1315). Kiểm tra toàn bộ 19/19 trích dẫn file:line và 71/71 dòng mục tiêu trong 10 tệp write set đều khớp 100% không hồi quy."
+    }
+  ]
+}

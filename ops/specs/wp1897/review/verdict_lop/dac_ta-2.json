@@ -1,0 +1,100 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1897",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "687cdaaa0c57a96513a4b40ae7c7fe332fbe5b1f2540056519e142ae2b976e68",
+  "luc": "2026-12-24T20:44:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1897-bundle-d2\\dac_ta_2_report.md | spec_sha256=687cdaaa0c57a96513a4b40ae7c7fe332fbe5b1f2540056519e142ae2b976e68 | base_sha=679d621a0f2a48bc47a15afc313e052aace76070",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "wp1897-r1-d1-f05",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "muc": "P2"
+    },
+    {
+      "id": "wp1897-r2-d2-f01",
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-cap-nhat-dau-van-chay-cong-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "finding_ids": [
+        "wp1897-r1-d1-f05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "finding_ids": [
+        "wp1897-r2-d2-f01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f01",
+      "class_slug": "thieu-cap-nhat-dau-van-chay-cong-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1897-r2.md (L46, L69, L80, L87, L102) đã bổ sung đủ 3 dòng L1207, L1343 ('gate'='2ac14592d704') và L1346 ('gate-registry'='ee363521ea67') trong .claude/dev/chay-cong-windows_test.ps1, cập nhật tổng +71/-71 dòng và khai rõ nợ nền gate-ops L1345 (3382603e4cb1 vs 23ab765cb2b8). Tự đo Doc-DauVanCi và Doc-DichCi trên ci.yml bản vá tại 679d621a0f2a khớp 100%."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f02",
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "nang_tran.can_cu (wp1897-r2.md:33-38) đã tách trung thực 5 tệp lõi bị CI GitHub khóa chéo khỏi 5 tệp đồng bộ không bị CI khóa chéo, nêu lý do chống drift tạm của Mission #1814 và ước lượng +71/-71 dòng (< 16% trần 450 ADR-0053) đo trên master@679d621a0f2a; tự kiểm ci_dang_ky_test.py (0 tham chiếu tool_manager/chay-cong-windows), ci.yml (chỉ chú thích L1147) và codex_cloud_setup_test.py xác nhận chính xác."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f03",
+      "class_slug": "can-cu-nang-tran-va-tham-quyen-khong-khop-thuc-te",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1897-r2.md đã bổ sung đủ pham_vi_e (L22-26), luat_dung (L112-122) và chua_do_duoc (L124-128) theo soan-spec/SKILL.md §4 & L7; tách đúng mã E2 cho nang_tran ADR-0053 và cấp lease (ops/lease_publish.py trên 679d621a0f2a còn 0 dòng uy_quyen/cap_lease) khỏi mã E5 fail-closed cho .github/workflows/ci*.yml theo ADR-0067."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f04",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A4 (wp1897-r2.md:105-108) đã bổ sung actionlint fail-closed kèm phép làm ĐỎ (tự đo actionlint 1.7.7 trả rc=0 cho cả ci.yml và ci-dot-bien-du.yml sau vá), chốt đúng số job ci.yml (39 Ubuntu-only / 69 hai nền) + lease-pr.yml (1) + launcher-windows.yml (2 khi có nhãn windows = 72/40), và bắt buộc full_mutant_audit (ci-dot-bien-du.yml, ADR-0060 M9 / K7) hoặc dòng miễn hợp lệ full_mutant_audit: <head> mien."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f05",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A3 (wp1897-r2.md:96-102) đã thêm đo ghép cặp base vs candidate, pretooluse_guard_test.py, điều kiện tiên quyết và tách Linux-only cho ci_duong_nhanh_test.py, nhưng A3.5 (L102) viết '0 hồi quy mới theo ADR-0060 M3(b)/(c)' mà bỏ sót ràng buộc của M3(c), ADR-0067 và packet_loop.py:3960-3968 K6: vì .claude/dev/chay-cong-windows_test.ps1 nằm trong write_set và t32 vẫn đỏ trên candidate do nợ nền gate-ops, agent không được tự chấp nhận ca đỏ mà phải xin chủ kho mã E2 dòng 'windows: <head> mien' (hoặc mien_cong K6); pham_vi_e (L26) và luat_dung (L120) cũng bỏ sót K6."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f06",
+      "class_slug": "nghiem-thu-thieu-rang-va-bo-sot-cong-bat-buoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A1 (L86-88) đã đủ vế âm + vế dương đếm từng tệp L6(a)+(c) + giải trình L6(b),(d),(e) + git diff --check + phép làm ĐỎ L3; A2.2 (L91) nêu đúng bộ ba loi_ruff_ci + loi_workflow_dot_bien_du + loi_vung_thiet_lap và yêu cầu actionlint trên PATH (ci_dang_ky_test.py:5286 khớp, mô phỏng trả []/([],3)); A2.5 (L94) tách bare Ruff lint theo PROTOCOL §8.2 trên đúng 4 tệp .py."
+    },
+    {
+      "finding_id_truoc": "wp1897-r1-d1-f07",
+      "class_slug": "so-lieu-nen-trong-dac-ta-lech-kho-that",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả 3 biểu hiện của f07 đã sửa khớp 679d621a0f2a: theo_doi_nguon.json sửa sang 2026-12-24T08:37:00Z/2026-12-31T08:37:00Z (L47, L79), bang_dot_bien() sửa thành 60 tổng = 59 + 1 A3 (L48, L90), và bổ sung mốc UTC 2026-12-24T19:03Z (L40). Tuy nhiên r2 lại phát sinh/giữ 4 trích dẫn lệch kho thật (chay-cong-windows.ps1:692 vs L684, 17 vs 27 điểm gọi tạo symlink, launcher.py:3772 đã ghim PyYAML==6.0.3 chứ không trần, Doc-DauVanCi L1293-1322/L1296-1315) nên mở wp1897-r2-d2-f01 (P3) giữ lớp ở trạng thái mo."
+    }
+  ]
+}

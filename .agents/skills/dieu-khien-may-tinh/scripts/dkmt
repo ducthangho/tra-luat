@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# One entry point for Linux: dkmt list_devices | dkmt call <tool> --device <alias> --args-file F | dkmt doctor
+# Runs the prebuilt program of ../bin from a private copy in ~/.dkmt/bin. Never compiles.
+# DKMT_FROM_SOURCE=1 runs what build-rust.sh built instead.
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export DKMT_SKILL_DIR="${DKMT_SKILL_DIR:-$(dirname "$here")}"
+home="${HOME:-/nonexistent}/.dkmt/bin"
+sums="$here/../bin/SHA256SUMS"
+name=dkmt-router
+[[ "${1:-}" != host ]] || name=dkmt-hostd
+
+[[ "${DKMT_FROM_SOURCE:-}" != 1 ]] || exec "$home/$name" "$@"
+if [[ "$name" == dkmt-hostd ]]; then
+  echo "dkmt: there is no prebuilt dkmt-hostd for Linux; run build-rust.sh and set DKMT_FROM_SOURCE=1" >&2
+  exit 1
+fi
+
+id="$(sed -n 's/^# build \(src-[0-9a-f]\{12\}\)$/\1/p' "$sums" 2>/dev/null)" || id=""
+dir="$home/$id"
+
+# Copied aside, checked there, then renamed: two first commands may run at the same time.
+install_copy() {
+  [[ "$(uname -sm)" == "Linux x86_64" ]] || { why="no prebuilt program for $(uname -sm)"; return 1; }
+  [[ -n "$id" ]] || { why="bin/SHA256SUMS is missing or damaged"; return 1; }
+  local tmp want
+  why="cannot write to $home"
+  mkdir -p "$home" 2>/dev/null && tmp="$(mktemp -d "$dir.XXXXXX" 2>/dev/null)" || return 1
+  want="$(sed -n 's#^\([0-9a-f]\{64\}\)  linux-x64/dkmt-router$#\1#p' "$sums")"
+  if ! cp "$here/../bin/linux-x64/dkmt-router" "$tmp/" 2>/dev/null \
+    || [[ "$(sha256sum "$tmp/dkmt-router" | cut -c1-64)" != "$want" ]]; then
+    why="bin/linux-x64/dkmt-router does not match SHA256SUMS"
+  elif ! chmod 700 "$tmp/dkmt-router" || ! "$tmp/dkmt-router" --version >/dev/null 2>&1; then
+    why="the prebuilt program does not run here"
+  else
+    mv -T "$tmp" "$dir" 2>/dev/null && return 0
+  fi
+  rm -f "$tmp/dkmt-router" && rmdir "$tmp"
+  [[ -x "$dir/dkmt-router" ]]
+}
+
+if [[ -n "$id" && -x "$dir/dkmt-router" ]] || install_copy; then exec "$dir/dkmt-router" "$@"; fi
+echo "dkmt: $why; using dc-router.py" >&2
+exec python3 "$here/dc-router.py" "$@"

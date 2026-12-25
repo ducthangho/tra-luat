@@ -487,7 +487,7 @@ def _chay_json_chat_che(lenh: list[str], *, env: dict[str, str] | None = None,
 
 # --------------------------------------------------- danh tính tiến trình (kill an toàn)
 
-def _khoa_danh_tinh(pid: int) -> str | None:
+def _khoa_danh_tinh(pid: int, *, handle=None) -> str | None:
     """Khoá nhận dạng tiến trình để chống PID tái dùng. None = không xác định được.
 
     Không có khoá thì tuyệt đối không giết: PID quay vòng, và giết nhầm một tiến
@@ -515,7 +515,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             # trên đúng PID, không cần dịch vụ WMI hay external tool.
             import ctypes
             from ctypes import wintypes
-            k32 = ctypes.windll.kernel32
+            k32 = ctypes.WinDLL("kernel32")
 
             class _FILETIME(ctypes.Structure):
                 _fields_ = [("dwLowDateTime", wintypes.DWORD),
@@ -531,7 +531,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             k32.GetProcessTimes.restype = wintypes.BOOL
             k32.CloseHandle.argtypes = [wintypes.HANDLE]
             k32.CloseHandle.restype = wintypes.BOOL
-            h = k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
+            h = handle or k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
             if not h:
                 return None
             try:
@@ -542,7 +542,8 @@ def _khoa_danh_tinh(pid: int) -> str | None:
                 ticks = (int(tao.dwHighDateTime) << 32) | int(tao.dwLowDateTime)
                 return f"win:{ticks}" if ticks else None
             finally:
-                k32.CloseHandle(h)
+                if handle is None:
+                    k32.CloseHandle(h)
     except (OSError, ValueError, IndexError):
         return None
     return None
@@ -711,7 +712,7 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     con = {}
     for q, (cha, _, _) in tt.items():
         con.setdefault(cha, []).append(q)
-    ra, hang = {}, [pid]
+    ra, hang = {}, list(con.get(pid, [])) if he == "Windows" and pid not in tt else [pid]
     while hang:                                        # duyệt cây theo liên kết cha
         q = hang.pop()
         if q in ra or q not in tt:
@@ -729,8 +730,17 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     # KHÔNG phải "cây đã chết". Tiến trình hệ thống ngoài cây không còn ảnh
     # hưởng tới kết luận — đó là điều bản cũ (quét toàn máy) không tách được.
     if he == "Windows":
+        cay = set(ra) | {pid}  # kể cả các nút đã mất khi kiểm lại
         for q in list(ra):
             khoa = _khoa_danh_tinh(q)
+            # wp1803: chỉ bỏ PID biến mất sau Toolhelp khi cả hai phép dò xác nhận.
+            if (khoa is None and (sau := _cac_pid_cha_windows()) is not None
+                    and q not in sau and _song_windows(q, None) is False):
+                if (cay - ra.keys()) & sau.keys() or any(
+                        cha in cay and (c not in cay or cha_theo_pid.get(c) != cha) for c, cha in sau.items()):
+                    return None
+                del ra[q]
+                continue
             if khoa is None:
                 return None
             ra[q] = khoa
@@ -744,7 +754,7 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
         class _PROCESSENTRY32W(ctypes.Structure):
             _fields_ = [("dwSize", wintypes.DWORD),
@@ -780,16 +790,17 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
             while True:
                 ra[int(e.th32ProcessID)] = int(e.th32ParentProcessID)
                 if not k32.Process32NextW(snap, ctypes.byref(e)):
-                    break
-            return ra
+                    return ra if ctypes.get_last_error() == 18 else None  # ERROR_NO_MORE_FILES
         finally:
             k32.CloseHandle(snap)
     except (OSError, AttributeError, ValueError):
         return None
 
 
-def _con_song_dung_khoa(pid: int, khoa: str) -> bool:
+def _con_song_dung_khoa(pid: int, khoa: str) -> bool | None:
     """Còn sống VÀ vẫn đúng tiến trình cũ. Khoá rỗng = không có khoá để so."""
+    if platform.system() == "Windows":
+        return _song_windows(pid, khoa)
     if not _con_song(pid):
         return False
     if not khoa:
@@ -812,6 +823,32 @@ def _giet_rieng(anh: dict[int, str], tin_hieu: int) -> None:
             pass
 
 
+def _song_windows(pid, khoa):
+    """Một handle cho cả wait và khóa. None: không được giết, cũng không chứng minh đã chết."""
+    import ctypes
+    from ctypes import wintypes as w
+    try:
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.argtypes, k.OpenProcess.restype = [w.DWORD, w.BOOL, w.DWORD], w.HANDLE
+        k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = [w.HANDLE, w.DWORD], w.DWORD
+        k.CloseHandle.argtypes, k.CloseHandle.restype = [w.HANDLE], w.BOOL
+        h = k.OpenProcess(0x101000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+        if not h:
+            return False if ctypes.get_last_error() == 87 else None
+        try:
+            wait = k.WaitForSingleObject(h, 0)
+            if wait == 0:  # WAIT_OBJECT_0, kể cả exit code 259 khi Popen còn giữ handle
+                return False
+            if wait != 258:
+                return None
+            hien = _khoa_danh_tinh(pid, handle=h)
+            return None if not hien else (not khoa or hien == khoa)
+        finally:
+            k.CloseHandle(h)
+    except (OSError, AttributeError):
+        return None
+
+
 def _con_song(pid: int, khoa: str | None = None) -> bool:
     """Tiến trình còn sống không. Dùng để KIỂM SAU khi giết, không đoán.
 
@@ -829,10 +866,7 @@ def _con_song(pid: int, khoa: str | None = None) -> bool:
     đỏ ngay lượt chạy đầu — đúng việc của phản chứng).
     """
     if platform.system() == "Windows":
-        hien = _khoa_danh_tinh(pid)
-        if hien is None:
-            return False
-        return khoa is None or hien == khoa
+        return _song_windows(pid, khoa) is not False
     trang_thai = Path(f"/proc/{pid}/stat")
     # wp685 (ESRCH: PR #679, job 109303373142) — tiến trình biến mất giữa chừng làm phép thăm dò
     # NÉM ProcessLookupError thay vì trả False, và ngoại lệ ấy thoát khỏi _con_song. Phép hỏi
@@ -919,6 +953,23 @@ class KetGiet:
         return self.mo_ta
 
 
+def _api_job():
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.windll.kernel32
+    if isinstance(k, ctypes.CDLL):
+        k = ctypes.WinDLL("kernel32")
+        h, d, b, v = w.HANDLE, w.DWORD, w.BOOL, ctypes.c_void_p
+        for fn, ret, args in (
+            (k.CreateJobObjectW, h, [v, w.LPCWSTR]), (k.CloseHandle, b, [h]),
+            (k.SetInformationJobObject, b, [h, d, v, d]), (k.QueryInformationJobObject, b, [h, d, v, d, v]),
+            (k.AssignProcessToJobObject, b, [h, h]), (k.OpenProcess, h, [d, b, d]),
+            (k.TerminateProcess, b, [h, d]), (k.TerminateJobObject, b, [h, d]),
+        ):
+            fn.argtypes, fn.restype = args, ret
+    return k
+
+
 def _job_windows(pid: int):
     """Nhốt tiến trình vào một Job Object. Trả handle, hoặc None nếu không được.
 
@@ -929,17 +980,15 @@ def _job_windows(pid: int):
     Job Object là cơ chế DUY NHẤT trên Windows giữ được cả hậu duệ mồ côi: tiến
     trình con sinh ra đã ở trong job của cha, và ở lại đó kể cả khi cha chết.
 
-    KHE HỞ, nói thẳng: `Popen` không cho gán job lúc tạo (không có CREATE_SUSPENDED),
-    nên có một khoảng rất ngắn giữa lúc sinh con và lúc gán. Con nào sinh cháu
-    trong khoảng đó thì cháu nằm ngoài job. Hẹp hơn hẳn khe cũ, nhưng không phải
-    không có.
+    wp1803: dưới venv cũ 19/20 cháu còn sống khi trả 124. Sinh con treo để gán job trước khi chạy.
     """
     if platform.system() != "Windows":
         return None
+    job = None
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         job = k32.CreateJobObjectW(None, None)
         if not job:
             return None
@@ -980,14 +1029,51 @@ def _job_windows(pid: int):
         if not h:
             k32.CloseHandle(job)
             return None
-        ok = k32.AssignProcessToJobObject(job, h)
-        k32.CloseHandle(h)
+        try:
+            ok = k32.AssignProcessToJobObject(job, h)
+        finally:
+            k32.CloseHandle(h)
         if not ok:
             k32.CloseHandle(job)
             return None
         return job
     except (OSError, AttributeError, ValueError):
+        if job:
+            k32.CloseHandle(job)
         return None
+
+
+_TAO_TREO = 0x00000004   # CREATE_SUSPENDED (winbase.h); `subprocess` chỉ có hằng này từ 3.12+ trên Windows
+
+
+def _co_sinh_con_windows() -> int:
+    """Sinh con treo trong nhóm riêng để gán Job Object trước khi chạy."""
+    return getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO
+
+
+def _tiep_tuc_tien_trinh(p) -> bool:
+    """Popen chỉ còn handle tiến trình nên dùng NtResumeProcess, đòi STATUS_SUCCESS."""
+    import ctypes
+    return ctypes.windll.ntdll.NtResumeProcess(ctypes.c_void_p(int(p._handle))) == 0
+
+
+def _nhot_job_roi_tiep_tuc(p):
+    """Gán job nếu được. Không tiếp tục được thì giết con treo và báo lỗi."""
+    if platform.system() != "Windows":
+        return None
+    job = _job_windows(p.pid)
+    try:
+        ok = _tiep_tuc_tien_trinh(p)
+    except (OSError, AttributeError, ValueError, TypeError):
+        ok = False
+    if not ok:
+        with contextlib.suppress(OSError):
+            p.kill()
+        if job is not None:
+            with contextlib.suppress(OSError, AttributeError, ValueError):
+                _api_job().CloseHandle(job)
+        raise OSError("khong cho tien trinh con chay tiep duoc sau khi gan job")
+    return job
 
 
 def _pid_trong_job(job) -> list[int] | None:
@@ -995,7 +1081,7 @@ def _pid_trong_job(job) -> list[int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
 
         # JOBOBJECT_BASIC_PROCESS_ID_LIST là mảng độ dài biến đổi. Không đóng
         # đinh 512 PID: job lớn hơn sẽ trả ERROR_MORE_DATA; đó là tín hiệu tăng
@@ -1349,25 +1435,66 @@ def _giet_windows(pid: int, khoa: str | None = None,
     quyền của taskkill.exe; đổi lại nó KHÔNG diệt con cháu, nên khi phải rơi
     xuống nhánh này ta nói thẳng là con cháu có thể còn sống.
     """
+    if not khoa or (anh is not None and pid in anh and anh[pid] != khoa):
+        if job is None:
+            return KetGiet(False, False, "khong dung khoa me", tu_choi=True)
+        anh = None  # job vẫn thuộc ta, cả cây theo PID thì không
+    if job is None:
+        # Ghim mẹ qua taskkill và đường dự phòng, kể cả khi không đo được cây.
+        h = None
+        try:
+            k = _api_job()
+            if anh is None or pid in anh:
+                h = k.OpenProcess(0x1000, False, pid)
+                if h:
+                    if _khoa_danh_tinh(pid, handle=h) != khoa:
+                        return KetGiet(False, False, "PID me da doi", tu_choi=True)
+                    return _giet_khong_job(pid, khoa, anh)
+                if _song_windows(pid, None) is not False:
+                    return KetGiet(False, False, "khong xac minh duoc me")
+            if anh:
+                _giet_rieng({q: v for q, v in anh.items() if q != pid}, signal.SIGTERM)
+            return KetGiet(True, False, "me da thoat, khong xac nhan duoc cay")
+        except (OSError, AttributeError, ValueError) as e:
+            return KetGiet(False, False, f"loi xac minh me: {e}")
+        finally:
+            if h:
+                k.CloseHandle(h)
     buoc = []
     if job is not None:
         # Job Object phu duoc ca hau due MO COI, thu ma taskkill /T va anh chup
         # theo lien ket cha-con deu bo sot. Dung no TRUOC, va DOI bang chung:
         # danh sach pid trong job phai RONG.
         try:
-            import ctypes
-            ctypes.windll.kernel32.TerminateJobObject(job, 1)
+            if not _api_job().TerminateJobObject(job, 1):
+                raise OSError("TerminateJobObject tra 0")
         except (OSError, AttributeError, ValueError) as e:
             buoc.append(f"TerminateJobObject loi: {e}")
         else:
             time.sleep(0.3)
             con_job = _pid_trong_job(job)
             if con_job == []:
+                # Job rỗng không chứng minh hậu duệ ngoài job đã chết.
+                if anh is None:
+                    return KetGiet(True, False, "job rong, anh chup khong do duoc")
+                ngoai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
+                if ngoai:
+                    _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
+                    return KetGiet(True, False, f"job rong NHUNG con {len(ngoai)} tien trinh ngoai job "
+                                                f"{sorted(ngoai)[:5]} - KHONG khang dinh ca cay")
                 return KetGiet(True, True, "job: da tat ca cay")
             if con_job:
                 buoc.append(f"job con {len(con_job)} tien trinh")
             else:
                 buoc.append("job: khong doc duoc danh sach pid")
+        # Không chuyển sang taskkill bằng PID khi job lỗi: PID có thể đã tái dùng.
+        if anh:
+            _giet_rieng(anh, signal.SIGTERM)
+        return KetGiet(not _con_song(pid, khoa), False, "; ".join(buoc))
+
+
+def _giet_khong_job(pid, khoa, anh):
+    buoc = []
     try:
         p = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
                            capture_output=True, text=True,
@@ -1388,14 +1515,13 @@ def _giet_windows(pid: int, khoa: str | None = None,
                            + "; me da tat, KHONG chup duoc cay - KHONG khang dinh ca cay")
         _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
         time.sleep(0.3)
-        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k)]
+        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
         if not con_lai:
             return KetGiet(True, True, "; ".join(buoc) + "; ca cay da tat")
         return KetGiet(True, False, "; ".join(buoc)
                        + f"; con {len(con_lai)} tien trinh song {sorted(con_lai)[:5]}")
     try:
-        import ctypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         PROCESS_TERMINATE = 0x0001
         h = k32.OpenProcess(PROCESS_TERMINATE, False, int(pid))
         if h:
@@ -1411,6 +1537,14 @@ def _giet_windows(pid: int, khoa: str | None = None,
         return KetGiet(False, False, "; ".join(buoc) + "; KHONG GIET DUOC")
     buoc.append("me da tat NHUNG CON CHAU CHUA XAC NHAN (taskkill /T that bai)")
     return KetGiet(True, False, "; ".join(buoc))
+
+
+def _giet_qua_han(pid, khoa, job):
+    ket = _giet_cay(pid, khoa, job)
+    # stop không có handle job. Riêng run không được xác nhận 124 chỉ từ taskkill.
+    if platform.system() == "Windows" and job is None:
+        return KetGiet(ket.me_da_chet, False, ket.mo_ta + "; thieu job")
+    return ket
 
 
 def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
@@ -1440,7 +1574,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
         # chứng minh chính `pid` đã tắt.
         if platform.system() == "Windows":
             con = _chup_cay(pid)
-            rong = con == {}
+            rong = con == {} and job is None
         else:
             con = _thanh_vien_nhom(pid)
             rong = con == []      # [] = đã chứng minh rỗng · None = không đo được
@@ -1453,7 +1587,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
     if platform.system() == "Windows":
         # Chup TRUOC khi giet: sau khi me chet, hau due mo coi khong con duong nao
         # tim lai (cung ly le nhu POSIX, xem `_chup_cay`).
-        return _giet_windows(pid, khoa, _chup_cay(pid), job)
+        return _giet_windows(pid, khoa, con if hien is None else _chup_cay(pid), job)
     # POSIX: con được sinh với start_new_session nên pgid == pid, giết cả nhóm.
     # Ảnh chụp phải lấy TRƯỚC phát tín hiệu đầu tiên — sau đó kẻ đã setsid() là
     # không thể tìm lại (xem _chup_cay).
@@ -1642,27 +1776,28 @@ def _probe_spawn(chuong_trinh: str, ws: str) -> dict:
     return {"trang_thai": "DO", "chi_tiet": f"rc={p.returncode}; output={len(ra)} ky tu"}
 
 
+# wp1884 §2/§3.1: chín cặp đóng của bộ đọc trust; mục `claude_trust` ngoài tập này KHÔNG được sinh cặp thứ 10.
+_CAP_TRUST_CLAUDE = frozenset({("DAT", "exact_entry"), ("DO", "explicit_false"), *(("KHONG_DO_DUOC", c) for c in (
+    "workspace_invalid", "custom_profile", "profile_mismatch", "config_missing", "config_unreadable", "config_invalid", "entry_missing"))})
+
+
+def _chuan_hoa_trust_claude(kq) -> dict:
+    """Méo dạng (phi-dict, thiếu/phi-chuỗi `trang_thai`/`chi_tiet`, cặp ngoài bảng) ⇒ `config_invalid`; không ném."""
+    if (isinstance(kq, dict) and type(kq.get("trang_thai")) is str and type(kq.get("chi_tiet")) is str
+            and (kq["trang_thai"], kq["chi_tiet"]) in _CAP_TRUST_CLAUDE):
+        return kq
+    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "config_invalid"}
+
+
+def _trust_claude_dat(probe) -> bool:
+    """wp1884 §3.2: chỉ `DAT/exact_entry` cho phóng Claude; `--bo-qua-probe` không đổi được điều này."""
+    tr = probe.get("claude_trust") if isinstance(probe, dict) else None
+    return isinstance(tr, dict) and (tr.get("trang_thai"), tr.get("chi_tiet")) == ("DAT", "exact_entry")
+
+
 def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
-    try:
-        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))
-        # Claude writes Windows project keys with forward slashes. Only fold
-        # separators; do not broaden trust through case, parents or symlinks.
-        khoa = str(Path(ws).resolve())
-        chuan = (lambda p: p.replace("\\", "/")) if platform.system() == "Windows" else (lambda p: p)
-        cac_muc = [v for k, v in data.get("projects", {}).items() if chuan(k) == chuan(khoa)]
-        muc = cac_muc[0] if cac_muc else None
-    except (OSError, TypeError, AttributeError, json.JSONDecodeError):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "khong doc duoc trust Claude"}
-    if not isinstance(muc, dict) or "hasTrustDialogAccepted" not in muc:
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "thieu khoa trust Claude"}
-    if any(not isinstance(v, dict) or "hasTrustDialogAccepted" not in v
-           or v["hasTrustDialogAccepted"] is not muc["hasTrustDialogAccepted"] for v in cac_muc):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude co alias mau thuan"}
-    if muc["hasTrustDialogAccepted"] is True:
-        return {"trang_thai": "DAT", "chi_tiet": "Claude trust=true"}
-    if muc["hasTrustDialogAccepted"] is False:
-        return {"trang_thai": "DO", "chi_tiet": "Claude trust=false"}
-    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
+    # wp1884 §3.1: probe `run` đọc qua bộ đọc ngoại tuyến duy nhất; bộ đọc `.claude.json` cũ song song đã gỡ.
+    return _doc_trust_claude(ws, home)
 
 
 _META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META_TRUST", default=None)
@@ -1670,7 +1805,7 @@ _META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META
 
 def _doc_trust_claude(ws, home=None) -> dict:
     """wp1769 A1 / wp1737 T1: bộ đọc trust ngoại tuyến Claude (chín cặp đóng, dừng ở nguyên nhân đầu, không cache/ghi).
-    `check`/`run` vẫn dùng probe cũ; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
+    `run` đọc qua `_probe_trust_claude`, `check` không đọc trust; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
     def kd(ct, tt="KHONG_DO_DUOC"):
         return {"trang_thai": tt, "chi_tiet": ct}
     def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
@@ -1727,6 +1862,23 @@ def _doc_trust_claude(ws, home=None) -> dict:
     return kd("exact_entry", "DAT") if gts[0] else kd("explicit_false", "DO")
 
 
+_BIEN_PROFILE_CLAUDE = ("CLAUDE_CONFIG_DIR", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")   # wp1885 F19
+_LY_DO_TROI_PROFILE = "moi truong profile Claude thay doi giua probe va phong"   # cố định: không tên, không giá trị biến
+
+
+def _chup_bien_profile(env, windows=None) -> tuple:
+    """wp1885 F19: dấu `(tên, có mặt, giá trị)` của 5 biến profile Claude — vắng ≠ chuỗi rỗng ≠ giá trị.
+    `os.environ` Windows đã tự gấp hoa thường; mapping thường trên Windows gấp theo `upper()`, trùng khoá ⇒ CONFLICT."""
+    win = (platform.system() == "Windows") if windows is None else bool(windows)
+    if not win or env is os.environ:
+        return tuple((k, k in env, env.get(k)) for k in _BIEN_PROFILE_CLAUDE)
+    nhom = {k: [] for k in _BIEN_PROFILE_CLAUDE}
+    for ten, gia_tri in env.items():
+        nhom.get(str(ten).upper(), []).append(gia_tri)
+    return tuple((k, False, None) if not v else (k, True, v[0]) if len(v) == 1 else (k, "CONFLICT", None)
+                 for k, v in nhom.items())   # CONFLICT: fail-closed, luôn khác dấu chụp từ os.environ (chỉ mang bool)
+
+
 def _probe_cho_so(ds: dict) -> dict:
     return {ten: {"trang_thai": kq["trang_thai"], "chi_tiet": kq["chi_tiet"]}
             for ten, kq in ds.items()}
@@ -1749,7 +1901,7 @@ def chay_cac_probe(ws: str, lenh: list[str], bo_qua: str | None,
     if dau and ds["spawn"].get("errno") is not None:
         dd.update(dau[0]); ds["spawn"] = dau[1]
     if "claude_trust" in qd["probe_can"]:
-        ds["claude_trust"] = _probe_trust_claude(ws)
+        ds["claude_trust"] = _chuan_hoa_trust_claude(_probe_trust_claude(ws))   # wp1884: méo dạng không làm vỡ `hong`
     ly_do = bo_qua.strip() if bo_qua is not None else None
     if bo_qua is not None and not ly_do:
         raise Chan(MA_THAM_SO, "--bo-qua-probe bat buoc co ly do khac rong", ds)
@@ -2971,8 +3123,15 @@ def lenh_run(a) -> int:
     if _la_codex(qd):
         if _cho_snapshot_hoac_chan():
             raise Chan(MA_CHUA_XAC_THUC, _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)
+    # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc probe trust đọc env); chỉ ở biến cục bộ, không vào sổ
+    dau_profile = _chup_bien_profile(os.environ) if "claude_trust" in qd["probe_can"] else None
+    bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
     try:
         probe, ly_do_bo_qua = chay_cac_probe(kq["workspace"], a.lenh, a.bo_qua_probe, qd, dinh_danh)
+        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):
+            probe = {**probe, "claude_trust": _chuan_hoa_trust_claude(probe.get("claude_trust"))}
+            bo_qua_chan = ly_do_bo_qua
+            raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
     except Chan as e:
         if e.probe is None:
             raise
@@ -2985,7 +3144,7 @@ def lenh_run(a) -> int:
             "bat_dau_utc": luc, "ket_thuc_utc": luc, "ma_thoat": e.ma,
             "ly_do_dung": e.thong_diep, "pid": None, "khoa_danh_tinh": None,
             **kq, **dinh_danh, **so_agent, "probe_da_chay": sorted(e.probe),
-            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": None,
+            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": bo_qua_chan,
             **_khoa_chup_som(getattr(a, "chup_workspace", False), None),   # Codex lượt 5 F8
         })
         raise
@@ -3103,7 +3262,7 @@ def lenh_run(a) -> int:
             ban_ghi["model_phuc_vu_rust_log_ke_thua_bi_ghi_de"] = True
         them["env"] = env
     if platform.system() == "Windows":
-        them["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        them["creationflags"] = _co_sinh_con_windows()   # wp1803: TREO, xem `_nhot_job_roi_tiep_tuc`
     else:
         # nhóm tiến trình riêng: điều kiện CẦN để giết được cả con cháu sau này
         them["start_new_session"] = True
@@ -3148,16 +3307,44 @@ def lenh_run(a) -> int:
     if ban_ghi["chup_workspace"]:
         with contextlib.suppress(OSError):
             dfd_luot = _mo_thu_muc_luot(thu_muc)
+    if dau_profile is not None:   # wp1885 F19: env con thừa kế phải trùng dấu đã chụp trước probe trust
+        env_con = them["env"] if "env" in them else os.environ
+        if _chup_bien_profile(env_con) != dau_profile:
+            ban_ghi.pop("void_reason", None)   # wp1885 F19: drift tiền phóng không được chứng nhận machine-void
+            ban_ghi.update(trang_thai="hong", giai_doan="truoc_phong", ma_thoat=MA_PROBE, ly_do_dung=_LY_DO_TROI_PROFILE,
+                           ket_thuc_utc=_bay_gio().isoformat(),
+                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8
+            _ghi_so(thu_muc, ban_ghi, khoa_ky)
+            f_out.close(); f_err.close()
+            if dfd_luot is not None:
+                os.close(dfd_luot)
+            if dfd_kq is not None:
+                dfd_kq.dong()
+            raise Chan(MA_PROBE, _LY_DO_TROI_PROFILE)
+    p = job = None
     try:
         p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
                              stdout=f_out, stderr=subprocess.PIPE if do_model else f_err,
                              stdin=subprocess.DEVNULL, **them)
+        # Nhot con vao Job Object TRUOC khi no chay lenh dau tien: chi job giu duoc hau due
+        # mo coi tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
+        job = _nhot_job_roi_tiep_tuc(p)
         if do_model:
             bo_loc = _BoLocStderr(p.stderr, f_err)
             bo_loc.bat_dau()
             sandbox = _LayMauSandbox(p.pid, str(kq["workspace"]))
             sandbox.bat_dau()
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RuntimeError) as e:
+        if p is not None and platform.system() == "Windows":
+            if job is not None:
+                _api_job().CloseHandle(job)  # KILL_ON_JOB_CLOSE
+            with contextlib.suppress(OSError):
+                p.kill()
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                p.wait(timeout=5)
+            if p.stderr:
+                with contextlib.suppress(OSError):
+                    p.stderr.close()
         if isinstance(e, ValueError):
             ban_ghi.pop("void_reason", None)
         ban_ghi.update(trang_thai="hong", ly_do_dung=f"khong chay duoc lenh: {e}",
@@ -3179,9 +3366,6 @@ def lenh_run(a) -> int:
         ban_ghi["void_reason_requested"] = requested_void
     ban_ghi["failure_class"] = "unknown"
 
-    # Nhot con vao Job Object NGAY sau khi sinh: chi co no giu duoc hau due mo coi
-    # tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
-    job = _job_windows(p.pid)
     khoa = _khoa_danh_tinh(p.pid)
     ban_ghi.update(pid=p.pid, khoa_danh_tinh=khoa)
     if platform.system() == "Windows":
@@ -3210,7 +3394,7 @@ def lenh_run(a) -> int:
                 ma = p.wait(timeout=max(0.0, con_lai))
             except subprocess.TimeoutExpired:
                 qua_han = True
-                ket_giet = _giet_cay(p.pid, khoa, job)
+                ket_giet = _giet_qua_han(p.pid, khoa, job)
                 ban_ghi["ly_do_dung"] = "qua han: " + ket_giet.mo_ta
                 ban_ghi["giet_tron_ven"] = ket_giet.tron_ven
                 # 124 CHỈ khi cả cây đã chết. Mẹ chết mà cháu chưa xác nhận vẫn là
@@ -5252,7 +5436,10 @@ def _chay_agy_doctor(lenh, env, het_han):
         except subprocess.TimeoutExpired:
             # Hạn dọn riêng. POSIX chưa thu hồi trưởng nhóm nên PID chưa tái sử dụng.
             if os.name == "nt":
-                _giet_windows(p.pid, job=job)
+                _giet_windows(p.pid, _khoa_danh_tinh(p.pid), job=job)
+                if p.poll() is None:   # #1813: _giet_windows co the tu choi; handle Popen con ghim PID nen kill dung me
+                    with contextlib.suppress(OSError):   # #1888: tien trinh dang tu thoat thi TerminateProcess bao tu choi
+                        p.kill()
             else:
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(p.pid, signal.SIGKILL)

@@ -131,7 +131,16 @@ def tao_worktree(goc: Path) -> Path:
     return wt
 
 
-def _bin_python_gia(dich: Path) -> Path:
+def _cfg_venv_windows(goc: Path) -> Path | None:
+    """wp1803 (r927): `pyvenv.cfg` của venv chứa trình thông dịch `goc` theo luật dò của Windows — cạnh tệp
+    thực thi (`<venv>/Scripts/python.exe` thì là `<venv>/Scripts/`) hoặc thư mục cha của nó. None = không phải venv."""
+    for thu_muc in (goc.parent, goc.parent.parent):
+        if (cfg := thu_muc / "pyvenv.cfg").is_file():
+            return cfg
+    return None
+
+
+def _bin_python_gia(dich: Path, py: str | None = None, windows: bool = LA_WINDOWS) -> Path:
     """Dựng một CLI giả bằng cách đặt bản thông dịch Python dưới tên khác (`codex`, `claude`).
 
     Đo 07-11-2026 (container Claude Code web): Python ở đó là bản đóng gói RỜI, biên dịch với
@@ -142,17 +151,25 @@ def _bin_python_gia(dich: Path) -> Path:
     Lỗi của FIXTURE (giả định "link trình thông dịch đi đâu cũng chạy"), không phải của launcher.
 
     Chữa bằng đúng cơ chế venv: `pyvenv.cfg` cạnh bản sao, `home` trỏ thư mục của bản thật.
-    Chỉ trên POSIX — lane Windows đang xanh với cách cũ, không có bằng chứng nào đòi đổi nó.
+
+    Windows (wp1803, pha 0 đo `r927-H`): `python.exe` của venv là trình chuyển tiếp, bản sao không có
+    `pyvenv.cfg` bên cạnh thì chết rc 106 "No pyvenv.cfg file" (3/3); chép cfg của venv gốc ⇒ rc 0 (3/3).
+    Python hệ thống không có cfg nào để chép, giữ cách cũ. `py`/`windows` chỉ để ca r1803 đo nhánh này
+    trên mọi nền; mặc định là trình thông dịch đang chạy và nền thật.
     """
-    goc = Path(PY).resolve()
+    goc = Path(py or PY).resolve()
     try:
         os.link(goc, dich)
     except OSError:
         shutil.copy2(goc, dich)
-    if not LA_WINDOWS:
+    noi_dung = None
+    if not windows:
         dich.chmod(0o755)
-        cfg = dich.parent / "pyvenv.cfg"
         noi_dung = f"home = {goc.parent}\ninclude-system-site-packages = true\n"
+    elif (nguon := _cfg_venv_windows(goc)) is not None:
+        noi_dung = nguon.read_text(encoding="utf-8")
+    if noi_dung is not None:
+        cfg = dich.parent / "pyvenv.cfg"
         if cfg.exists() and cfg.read_text(encoding="utf-8") != noi_dung:
             raise AssertionError(f"pyvenv.cfg khac da co o {cfg}: hai CLI gia cung thu muc, khac goc")
         cfg.write_text(noi_dung, encoding="utf-8")
@@ -1343,7 +1360,7 @@ def t62_qua_han_ma_khong_giet_het_cay_phai_tra_125():
         bang(dau.exists(), "thi nghiem hong: chau chua kip ghi pid")
         chau = int(dau.read_text().strip())
         time.sleep(0.5)
-        chau_song = _con_song_that(chau)
+        chau_song = _r1803_song_windows(chau)  # os.kill(pid, 0) gửi Ctrl+C trên Windows
         try:
             if chau_song:
                 bang(r.returncode == MA_GIET_HUT,
@@ -1352,6 +1369,10 @@ def t62_qua_han_ma_khong_giet_het_cay_phai_tra_125():
             else:
                 bang(r.returncode == MA_QUA_HAN,
                      f"da giet het cay ma tra {r.returncode} (phai {MA_QUA_HAN})")
+            # Đường dự phòng có thể trả 125 đúng dù thiếu job. Kiểm cả điều kiện
+            # của fixture để bắt đột biến bỏ gán job trong trường hợp đó.
+            so = json.loads(next(rr.glob("*/run.json")).read_bytes())
+            bang(so.get("job_windows") is True, "t62: khong gan Job Object")
         finally:
             if chau_song:
                 try:
@@ -6570,6 +6591,11 @@ def _r1079_run_json(rr, ngu_canh=""):
     return json.loads((ds[0] / "run.json").read_text(encoding="utf-8"))
 
 
+def _r1884_env(nha=None, **them):
+    """wp1884 §3.3: env KHÔNG mang `CLAUDE_CONFIG_DIR` của máy chạy; có `nha` ⇒ HOME/USERPROFILE cô lập."""
+    return {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"} | ({"HOME": str(nha), "USERPROFILE": str(nha)} if nha else {}) | them
+
+
 @ca
 def r01_worktree_that_bi_chan():
     with San() as s:
@@ -6620,7 +6646,7 @@ def r04_spawn_rc0_dau_ra_rong_bi_chan():
 @ca
 def r05_trust_thieu_khoa_la_khong_do_duoc():
     m = _tai_launcher_thu()
-    with San() as s:
+    with San() as s, mock.patch.dict(os.environ, _r1884_env(), clear=True):
         repo = s / "repo"; repo.mkdir(); home = s / "home"; home.mkdir()
         (home / ".claude.json").write_text("[]", encoding="utf-8")
         kq = m._probe_trust_claude(str(repo), home)
@@ -6635,7 +6661,7 @@ def r05_trust_thieu_khoa_la_khong_do_duoc():
 def r06_probe_hong_khong_override_phai_chan():
     with San() as s:
         repo = tao_repo(s); claude = tao_claude_gia(s); home = s / "home"; home.mkdir()
-        dau = s / "da-chay"; env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        dau = s / "da-chay"; env = _r1884_env(home)
         r = chay("run", "--workspace", str(repo), "--run-root", str(s / "runs"), "--",
                  str(claude), "-c", f"open({str(dau)!r},'w').write('x')", env=env)
         bang(r.returncode == MA_PROBE and not dau.exists(),
@@ -6664,18 +6690,19 @@ def r08_override_co_ly_do_duoc_ghi_so():
 
 @ca
 def r09_run_json_giu_ba_trang_thai_probe():
+    """wp1884 §3.3: worktree + thiếu khoá trust + `--bo-qua-probe` ⇒ rc=15 pha probe, sổ giữ ba trạng thái và lý do, 0 con; trust=true ⇒ con chạy."""
     with San() as s:
-        wt = tao_worktree(s); rr = s / "runs"; claude = tao_claude_gia(s)
-        home = s / "home"; home.mkdir()
-        (home / ".claude.json").write_text(json.dumps({"projects": {str(wt.resolve()): {}}}),
-                                            encoding="utf-8")
-        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
-        r = chay("run", "--workspace", str(wt), "--run-root", str(rr),
-                 "--bo-qua-probe", "fixture", "--", str(claude), "-c", "pass", env=env)
-        d = json.loads((next(rr.iterdir()) / "run.json").read_text(encoding="utf-8"))
-        trang_thai = {x["trang_thai"] for x in d["probe"].values()}
-        bang(r.returncode == 0 and trang_thai == {"DAT", "DO", "KHONG_DO_DUOC"},
-             f"run.json khong giu ba trang thai: {trang_thai}")
+        wt = tao_worktree(s); claude = tao_claude_gia(s); home = s / "home"; home.mkdir()
+        for i, muc in enumerate(({}, _r1757_tr(True))):
+            rr, dau = s / f"runs-{i}", s / f"dau-{i}"
+            (home / ".claude.json").write_text(json.dumps({"projects": {str(wt.resolve()): muc}}), encoding="utf-8")
+            r = chay("run", "--workspace", str(wt), "--run-root", str(rr), "--bo-qua-probe", "fixture", "--",
+                     str(claude), "-c", f"open({str(dau)!r},'w').write('x')", env=_r1884_env(home))
+            d = _r1079_run_json(rr, f"rc={r.returncode} {r.stderr[-300:]}")
+            trang_thai = {x["trang_thai"] for x in d["probe"].values()}
+            bang((r.returncode, dau.exists()) == ((0, True) if i else (MA_PROBE, False)) and trang_thai == ({"DAT", "DO"} if i else {"DAT", "DO", "KHONG_DO_DUOC"})
+                 and (i or (d.get("giai_doan"), d.get("bo_qua_probe_ly_do")) == ("probe", "fixture")),
+                 f"r09 luot {i}: rc={r.returncode} con={dau.exists()} {trang_thai} {d.get('giai_doan')} {d.get('bo_qua_probe_ly_do')!r}")
 
 
 @ca
@@ -6684,7 +6711,7 @@ def r10_trust_json_hong_bi_chan_sach():
         repo = tao_repo(s); claude = tao_claude_gia(s); home = s / "home"; home.mkdir()
         dau = s / "da-chay"; rr = s / "runs"
         (home / ".claude.json").write_text("{", encoding="utf-8")
-        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        env = _r1884_env(home)
         r = chay("run", "--workspace", str(repo), "--run-root", str(rr), "--",
                  str(claude), "-c", f"open({str(dau)!r},'w').write('x')", env=env)
         d = _r1079_run_json(rr, f"rc={r.returncode} {r.stderr[-300:]}")
@@ -6696,7 +6723,7 @@ def r10_trust_json_hong_bi_chan_sach():
 @ca
 def r11_trust_gia_tri_that_ba_chieu():
     m = _tai_launcher_thu()
-    with San() as s:
+    with San() as s, mock.patch.dict(os.environ, _r1884_env(), clear=True):
         repo = s / "repo"; repo.mkdir(); home = s / "home"; home.mkdir()
         tep = home / ".claude.json"
         for gia_tri, mong in ((True, "DAT"), (False, "DO"), (1, "KHONG_DO_DUOC")):
@@ -9329,7 +9356,7 @@ def r484_g6_trust_windows_separator_aliases():
     """Native and simulated Windows keys must refer to exactly one consent."""
     from unittest.mock import patch
     m = _tai_launcher_thu()
-    with San() as s:
+    with San() as s, mock.patch.dict(os.environ, _r1884_env(), clear=True):
         repo = s / "repo"; repo.mkdir(); home = s / "home"; home.mkdir()
         forward = str(repo.resolve()).replace("\\", "/")
         backward = forward.replace("/", "\\")
@@ -9363,7 +9390,7 @@ def r484_g6_trust_posix_backslash_is_not_separator():
     if LA_WINDOWS:
         return "POSIX literal backslash semantics measured on Linux"
     m = _tai_launcher_thu()
-    with San() as s:
+    with San() as s, mock.patch.dict(os.environ, _r1884_env(), clear=True):
         repo = s / "repo"; repo.mkdir(); home = s / "home"; home.mkdir()
         different = str(repo.resolve()).replace("/", "\\")
         (home / ".claude.json").write_text(json.dumps({"projects": {
@@ -9387,7 +9414,7 @@ _R1757_HO = {"socket.": "mang", "urllib.": "mang", "http.": "mang", "ftplib.": "
 _R1757_KHUNG, _R1757_BIEN = [], {"run_id", "short_id", "pid", "khoa_danh_tinh", "bat_dau_utc", "ket_thuc_utc", "log_bam_luc_utc", "log_bam_cho_giay", "thoi_luong_giay"}   # trường sổ biến thiên hợp lệ theo lượt
 sys.addaudithook(lambda ten, a: _R1757_KHUNG and _R1757_KHUNG[-1][0] == threading.get_ident() and _R1757_KHUNG[-1][1](ten, a))
 _r1757_tr = lambda v: {"hasTrustDialogAccepted": v}   # noqa: E731
-_r1757_than = lambda ten: None if not ten.startswith("r1757_") else "_probe_trust_claude" if ten.endswith("AC1") else "_doc_trust_claude"   # noqa: E731
+_r1757_than = lambda ten: "_doc_trust_claude" if ten.startswith("r1757_") else None   # noqa: E731
 # §4.6: ID theo HỆ THẬT, lập trước, viết tay độc lập với vòng sinh ID (`@` = :N native | :S mô phỏng vị từ). Không đăng ký do ma trận: C11, `C14-thieu-truoc-..` chỉ POSIX; `:junction` chỉ Windows.
 R1757_ID = {ca: frozenset(ds.replace("@", ":N" if LA_WINDOWS else ":S").split()) for ca, ds in {
     "noi_dung": "C01a C01b C01c-ngoai C02 C03a C03b C03c C03d C04a C04b C04c C04d C04e0 C04e1 C04e2 C04e3 C04f C04g-ngoai C05a C05b C05c C05d-read C06a C06b C06c C06d C06e C06f "
@@ -9399,9 +9426,7 @@ R1757_ID = {ca: frozenset(ds.replace("@", ":N" if LA_WINDOWS else ":S").split())
                "C17f:md C17f:tm C17g:md C17g:tm C17h:md C17h:tm C17i-HOME:md C17i-HOME:tm C17i-USERPROFILE:md C17i-USERPROFILE:tm C17i-HOMEDRIVE:md C17i-HOMEDRIVE:tm "
                "C17i-HOMEPATH:md C17i-HOMEPATH:tm C17j C18-thieu C18-false",
     "tinh_moi": "C19a:1 C19a:2 C19b:1 C19b:2 C19c:1 C19c:2 C19d:1 C19d:2 C19e:1 C19e:2 C19f-thay-tep:1 C19f-thay-tep:2",
-    "cach_ly": "truc_tiep chay_cac_probe check claude claude-false claude-bo-qua claude-ly-do-rong worktree worktree-bo-qua vo-khai-agent codex khong agy nen:r01_worktree_that_bi_chan "
-               "nen:r05_trust_thieu_khoa_la_khong_do_duoc nen:r09_run_json_giu_ba_trang_thai_probe nen:r10_trust_json_hong_bi_chan_sach nen:r11_trust_gia_tri_that_ba_chieu "
-               "nen:r1335_ma_tran_agent_khai_bao nen:r1335_khop_hai_cua_15_to_hop nen:r1335_hanh_vi_codex_theo_agent_da_quyet nen:r484_g2_checkpoint_resume_va_gia_auth_khong_refund",
+    "cach_ly": "truc_tiep chay_cac_probe check codex khong agy nen:r01_worktree_that_bi_chan nen:r484_g2_checkpoint_resume_va_gia_auth_khong_refund",   # wp1884 §3.3 mục 5
     "neo_va_bo_chan": "doc-hook doc-mcp doc-nguon-ngoai doc-khac ghi-dich ghi-F ghi-os.open ghi-os.write ghi-mkdir ghi-unlink ghi-replace spawn-Popen spawn-_phong spawn-system spawn-kill "
                       "mang-create_connection mang-connect mang-connect_ex mang-socket mang-getaddrinfo bien-getenv bien-items bien-liet-ke bien-copy bien-pop bien-gan bien-environb bien-tho "
                       "bien-putenv bien-unsetenv FileIO-doc FileIO-ghi open_code _io.open alias-da-chup hook-chua-rut-gon hook-khac hook-cau-hinh doc-listdir F-qua-FileIO"}.items()}
@@ -9672,31 +9697,29 @@ def r1757_tinh_moi():
 
 @ca
 def r1757_cach_ly():
-    """§6.2/§5.2. (1) Trong tiến trình: gọi thẳng và qua `chay_cac_probe`, probe cũ đúng MỘT lần, bộ đọc mới 0 lần (đếm ngoài mọi `except`). (2) CLI thật, mỗi tuyến trên hai bản sao cùng fixture:
-    NỀN (gỡ khối bộ đọc ⇒ nguồn B0) và BẪY (thân bộ đọc = ghi dấu rồi ném); so rc, đầu ra đã che định danh lượt, TỪNG trường sổ trừ `_R1757_BIEN`, kèm kỳ vọng nền cố định; dấu bẫy phải vắng. (3) Ca nền chạy trên BẪY."""
+    """§6.2/§5.2 + wp1884 §3.3 mục 5. (1) Trong tiến trình (gỡ `CLAUDE_CONFIG_DIR`): gọi thẳng và qua `chay_cac_probe`, probe và bộ đọc mỗi thứ đúng MỘT lần. (2) CLI thật, mỗi tuyến
+    KHÔNG phải Claude trên hai bản sao cùng fixture: NỀN (gỡ khối bộ đọc) và BẪY (thân bộ đọc = ghi dấu rồi ném); so rc, đầu ra đã che định danh lượt, TỪNG trường sổ trừ `_R1757_BIEN`,
+    kèm kỳ vọng nền cố định; dấu bẫy phải vắng. (3) Hai ca nền ngoài Claude chạy trên BẪY."""
     global LAUNCHER_DANG_DUNG
     m, dang = _tai_launcher_thu(), LAUNCHER_DANG_DUNG
     with _R1757San() as fx:
-        repo, wt, claude, agy, rr, dau = tao_repo(fx.d), tao_worktree(fx.d), tao_claude_gia(fx.d), _bin_python_gia(fx.d / ("agy.exe" if LA_WINDOWS else "agy")), fx.d / "runs", fx.d / "bay-da-no"
-        dat = lambda v: fx.dat({str(p.resolve()): _r1757_tr(v) for p in (repo, wt)})   # noqa: E731
+        repo, agy, rr, dau = tao_repo(fx.d), _bin_python_gia(fx.d / ("agy.exe" if LA_WINDOWS else "agy")), fx.d / "runs", fx.d / "bay-da-no"
+        dat = lambda v: fx.dat({str(repo.resolve()): _r1757_tr(v)})   # noqa: E731
         nguon = Path(dang).read_text(encoding="utf-8"); dong = nguon.splitlines(keepends=True)
         goi_doc = {n.name for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and any(isinstance(x, ast.Name) and x.id == "_doc_trust_claude" for x in ast.walk(n))}
-        fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 2 or goi_doc != {"_chay_preflight_claude"})
+        fx.loi += ["do_thi_goi"] * (nguon.count("_doc_trust_claude") != 3 or goi_doc != {"_probe_trust_claude", "_chay_preflight_claude"})
         nut = [n for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and n.name == "_doc_trust_claude"]; bang(len(nut) == 1, "r1757: bo doc phai la MOT ham cap module")
         a, b = nut[0].lineno - 1, nut[0].end_lineno; nen, bay = fx.d / "launcher_nen.py", fx.d / "launcher_bay.py"
         nen.write_text("".join(dong[:a] + dong[b + 2:]), encoding="utf-8"); LAUNCHER.with_name("codex_cred.py").is_file() and shutil.copy2(LAUNCHER.with_name("codex_cred.py"), fx.d)
         bay.write_text("".join(dong[:a]) + f"def _doc_trust_claude(ws, home=None):\n    open({str(dau)!r}, 'a').close(); raise RuntimeError('r1757')\n" + "".join(dong[b:]), encoding="utf-8")
-        run, cl, py = lambda ws, *x: ("run", "--workspace", str(ws), "--run-root", str(rr), *x), ("--", str(claude), "-c", "pass"), ("--", PY, "-c", "pass")
-        tuyen = (("check", True, ("check", "--workspace", str(repo)), (0, None)), ("claude", True, run(repo, *cl), (0, True)), ("claude-false", False, run(repo, *cl), (15, True)),
-                 ("claude-bo-qua", False, run(repo, "--bo-qua-probe", "ly do", *cl), (0, True)), ("claude-ly-do-rong", False, run(repo, "--bo-qua-probe", "", *cl), (2, True)),
-                 ("worktree", True, run(wt, *cl), (14, True)), ("worktree-bo-qua", True, run(wt, "--bo-qua-probe", "x", *cl), (0, True)),
-                 ("vo-khai-agent", True, run(repo, "--agent", "claude", *py), (0, True)), ("codex", True, run(repo, "--agent", "codex", *py), (0, False)),
+        run, py = lambda ws, *x: ("run", "--workspace", str(ws), "--run-root", str(rr), *x), ("--", PY, "-c", "pass")
+        tuyen = (("check", True, ("check", "--workspace", str(repo)), (0, None)), ("codex", True, run(repo, "--agent", "codex", *py), (0, False)),
                  ("khong", True, run(repo, *py), (0, False)), ("agy", True, run(repo, "--", str(agy), "-c", "pass"), (2, None)))   # #1808 3c: agy tran bi chan, 0 so
-        nen_ca = [c for c in CA if c.__name__.startswith(("r01_", "r05_", "r09_", "r10_", "r11_", "r1335_ma_tran", "r1335_khop", "r1335_hanh_vi", "r484_g2_checkpoint_resume"))]
+        nen_ca = [c for c in CA if c.__name__.startswith(("r01_", "r484_g2_checkpoint_resume"))]
         fx.dk += ["truc_tiep", "chay_cac_probe", *(t[0] for t in tuyen), *("nen:" + c.__name__ for c in nen_ca)]
         def xong(ten, loi):
             loi += [f"{ten}:bay"] * dau.exists(); dau.unlink(missing_ok=True); fx.da.append(ten); fx.loi += loi; fx.duong += [ten] * (not loi)
-        with mock.patch.object(m, "_doc_trust_claude", side_effect=RuntimeError("r1757: bo doc moi bi goi tren duong cu")) as moi, \
+        with mock.patch.object(m, "_doc_trust_claude", wraps=m._doc_trust_claude) as moi, mock.patch.dict(os.environ, _r1884_env(), clear=True), \
                 mock.patch.object(m, "_probe_trust_claude", side_effect=m._probe_trust_claude) as cu, mock.patch.object(Path, "home", lambda: fx.U):
             for ten, goi in (("truc_tiep", lambda: m._probe_trust_claude(str(repo), fx.U)),
                              ("chay_cac_probe", lambda: m.chay_cac_probe(str(repo), [PY, "--version"], "r1757", qd=m._quyet_dinh_agent(["claude"]))[0].get("claude_trust"))):
@@ -9705,8 +9728,8 @@ def r1757_cach_ly():
                     kq = goi()
                 except Exception as e:  # noqa: BLE001
                     kq = type(e).__name__
-                xong(ten, [f"{ten}:{n}" for n, x in ((f"moi#{moi.call_count}", moi.call_count), (f"cu#{cu.call_count}", cu.call_count != 1),
-                                                    ("kq", kq != {"trang_thai": "DAT", "chi_tiet": "Claude trust=true"})) if x])
+                xong(ten, [f"{ten}:{n}" for n, x in ((f"moi#{moi.call_count}", moi.call_count != 1), (f"cu#{cu.call_count}", cu.call_count != 1),
+                                                    ("kq", kq != {"trang_thai": "DAT", "chi_tiet": "exact_entry"})) if x])
         try:
             for ten, v, argv, mong in tuyen:
                 dat(v); kq = []
@@ -9736,7 +9759,7 @@ def r1757_neo_va_bo_chan():
     bang(thay(gia, "a", "x = 1", "x = 9") == gia.replace("x = 1", "x = 9", 1) and thay(gia, "a", "z = 1", "") is None and thay(gia, "b", "x = 1", "") is None
          and thay(gia, "b", "y", "") is None and thay(gia, "c", "x", "") is None, "r1757: phep thay nhan neo sai (hai than, thieu, lap, doi hau to)")
     for muc in DOT_BIEN:
-        dich = _r1757_than(muc[0]) or (hai[1] if muc[0].startswith(("g6_trust_", "m4_thieu", "m4_bo_bat", "m4_bool", "m4_non_bool")) else None)
+        dich = _r1757_than(muc[0]) or (hai[0] if muc[0].startswith(("g6_trust_", "m4_thieu", "m4_bo_bat", "m4_bool", "m4_non_bool")) else None)
         for c, mm in ([muc[1]] if isinstance(muc[1], tuple) else muc[1]) if dich else ():
             bang(thay(nguon, dich, c, mm) == nguon.replace(c, mm, 1) != nguon and thay(nguon, hai[dich == hai[0]], c, mm) is None,
                  f"r1757: neo {muc[0]} khong nam DUNG MOT cho trong than {dich}")
@@ -9806,9 +9829,247 @@ R1757_DOT_BIEN = [("r1757_" + k, (c, mm), ["r1757_" + dich], *([("posix", "C11 c
     *[(f"K9_{i}", _R1757_K9, f"    {tac_dung}\n" + _R1757_K9, "noi_dung") for i, tac_dung in enumerate((   # tác dụng phụ đi qua API thực đã chặn §4.5
         'open(goc / "moi-ghi", "a").close()', '__import__("socket").create_connection(("127.0.0.1", 9), 1)', 'subprocess.Popen([sys.executable, "-c", "pass"])',
         '(goc / ".git" / "hooks" / "pre-commit").read_bytes()', '(goc / ".mcp.json").read_bytes()'), 1)],
-    ("K9_6", _R1757_IO, '    except OSError as e:\n        return kd(f"config_unreadable {e}")', "noi_dung"),
-    ("AC1", '        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))', '        return _doc_trust_claude(ws, home)', "cach_ly"))]
+    ("K9_6", _R1757_IO, '    except OSError as e:\n        return kd(f"config_unreadable {e}")', "noi_dung"))]   # wp1884 §3.3: AC1 đã thành mã thật, bỏ
 
+
+# ---- wp1884 B1 (§3.4–§3.5): bộ đọc trust nối vào `run`; tiền tố `r1884_` là tên ca ổn định.
+def _r1884_cli(s, ws, nha, ten, *x, env=None, ct=None):
+    """CLI `run` (mặc định `claude` giả) ghi dấu khi con chạy; trả (rc, run.json | None, con đã chạy, stderr)."""
+    rr, dau, cl = s / f"runs-{ten}", s / f"dau-{ten}", s / ("claude.exe" if LA_WINDOWS else "claude")
+    ct or cl.exists() or tao_claude_gia(s)
+    r = chay("run", "--workspace", str(ws), "--run-root", str(rr), *x, "--", str(ct or cl), "-c", f"open({str(dau)!r},'w').write('x')", env=env or _r1884_env(nha))
+    ds = sorted(rr.glob("*/run.json"))
+    return r.returncode, (json.loads(ds[0].read_text(encoding="utf-8")) if len(ds) == 1 else None), dau.exists(), r.stderr
+
+
+def _r1884_trong(m, s, ws, nha, ten, *x, vao=(), env=None):
+    """Như `_r1884_cli` nhưng `m.main` TRONG tiến trình, `vao` là các patch tiêm; trả thêm số lần `_probe_spawn`, `_phong`."""
+    rr, dau, cl, goi, loi = s / f"runs-{ten}", s / f"dau-{ten}", s / ("claude.exe" if LA_WINDOWS else "claude"), {"spawn": 0, "phong": 0}, io.StringIO()
+    cl.exists() or tao_claude_gia(s)
+    dem = lambda k, f: lambda *a, **kw: (goi.__setitem__(k, goi[k] + 1), f(*a, **kw))[1]   # noqa: E731
+    with contextlib.ExitStack() as st:
+        for v in (mock.patch.dict(os.environ, env or _r1884_env(nha), clear=True), mock.patch.object(m, "_probe_spawn", dem("spawn", m._probe_spawn)),
+                  mock.patch.object(m, "_phong", dem("phong", m._phong)), *vao, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(loi)):
+            st.enter_context(v)
+        try:
+            rc = m.main(["run", "--workspace", str(ws), "--run-root", str(rr), *x, "--", str(cl), "-c", f"open({str(dau)!r},'w').write('x')"])
+        except Exception as e:  # noqa: BLE001 - ngoại lệ thoát khỏi `main` là kết quả sai, oracle bắt
+            rc = type(e).__name__
+    ds = sorted(rr.glob("*/run.json"))
+    return rc, (json.loads(ds[0].read_text(encoding="utf-8")) if len(ds) == 1 else None), dau.exists(), loi.getvalue(), goi["spawn"], goi["phong"]
+
+
+def _r1884_ok(kq, ct):
+    """Oracle §3.4: đúng cặp đóng `ct` trong sổ; `exact_entry` ⇒ rc=0 + con chạy; còn lại ⇒ rc=15, pha probe, 0 con; không Traceback."""
+    rc, d, con, loi = kq[:4]
+    return ((rc, con) == ((0, True) if ct == "exact_entry" else (MA_PROBE, False)) and "Traceback" not in loi
+            and ((d or {}).get("probe") or {}).get("claude_trust") == {"trang_thai": R1757_CAP[ct], "chi_tiet": ct}
+            and (ct == "exact_entry" or (d or {}).get("giai_doan") == "probe"))
+
+
+@ca
+def r1884_c01_c19_qua_run():
+    """A1: C01–C19 qua `run`. Tệp thật qua CLI; C05 (OSError), C14b, C17 (`Path.home`), C19 trong tiến trình. C08–C10 native Windows, C11 native POSIX."""
+    m, tr = _tai_launcher_thu(), _r1757_tr
+    with San() as s:
+        W = tao_repo(s); U, L, tep = s / "U", s / "L", s / "tep"; U.mkdir(); tep.write_text("x", encoding="utf-8")
+        F, T, ci, em = U / ".claude.json", str(W.resolve()), "config_invalid", "entry_missing"
+        dat = lambda du: F.write_bytes(du if isinstance(du, bytes) else json.dumps({"projects": du}).encode("utf-8"))   # noqa: E731
+        xuoi = T.replace("\\", "/"); nguoc, hon = xuoi.replace("/", "\\"), xuoi.replace("/", "\\", 1)
+        try:
+            os.symlink(W, L, target_is_directory=True)
+        except OSError:
+            bang(LA_WINDOWS, "C12: POSIX phai tao duoc symlink"); __import__("_winapi").CreateJunction(str(W), str(L))
+        hang = [("C01", {T: tr(True)}, "exact_entry"), ("C02", {T: tr(False)}, "explicit_false"), ("C03", None, "config_missing"), ("C04a", b'{"x": 1}', em),
+                ("C04b", {T: {}}, em), ("C07a", {str(W.parent.resolve()): tr(True)}, em), ("C07b", {T + "-khac": tr(True)}, em), ("C07c", {T.swapcase(): tr(True)}, em),
+                ("C06a", b"{", ci), ("C06b", b"[]", ci), ("C06c", {T: tr(1)}, ci), ("C06d", b'{"projects": {' + json.dumps(T).encode() + b': {"hasTrustDialogAccepted": NaN}}}', ci),
+                ("C06e", b'{"\xff": 1}', ci), ("C06f", b'{"projects": {}, "projects": {}}', ci), ("C12a", {T: tr(True)}, "exact_entry", L), ("C12b", {T: tr(False)}, "explicit_false", L),
+                ("C13", {str(L): tr(True)}, em, L)]
+        hang += ([("C08a", {xuoi: tr(True)}, "exact_entry"), ("C08b", {hon: tr(False)}, "explicit_false"), ("C09", {xuoi: tr(True), nguoc: tr(False)}, ci),
+                  ("C10a", {xuoi: tr(True), hon: {}}, ci), ("C10b", {xuoi: {}}, em)] if LA_WINDOWS else [("C11", {nguoc: tr(True)}, em)])
+        for ma, du, ct, *ws in hang:
+            F.unlink(missing_ok=True); du is None or dat(du); kq = _r1884_cli(s, (ws or [W])[0], U, ma)
+            bang(_r1884_ok(kq, ct), f"{ma}: mong {ct}, rc={kq[0]} con={kq[2]} so={((kq[1] or {}).get('probe') or {}).get('claude_trust')}")
+        for ma, ws in (("C14-vang", s / "vang"), ("C14-tep", tep), ("C14-dut", s / "dut"), ("C14-vong", s / "vong")):   # (a) chot_workspace chặn trước probe
+            with contextlib.suppress(OSError):
+                ma == "C14-dut" and os.symlink(s / "vang", ws); ma == "C14-vong" and os.symlink(ws, ws)
+            kq = _r1884_cli(s, ws, U, ma)
+            bang(kq[:3] == (MA_THAM_SO, None, False), f"{ma}: mong rc=2 truoc probe, 0 run.json: {kq[:3]}")
+        def mo_tiem(loi, luc_doc, mo=open):
+            def f(duong, *a, **k):
+                if not str(duong).endswith(".claude.json"):
+                    return mo(duong, *a, **k)
+                if luc_doc:
+                    return type("TepHong", (io.BytesIO,), {"read": mock.Mock(side_effect=loi)})()
+                raise loi
+            return f
+        dat({T: tr(True)}); goc_chot = m.chay_cac_chot
+        trong = [(f"C05{k}", [mock.patch("builtins.open", mo_tiem(e, k == "d"))], "config_unreadable") for k, e in (("a", PermissionError("r1884")), ("b", OSError(5, "r1884")), ("d", OSError(5, "r1884")))]
+        trong += [("C14b", [mock.patch.object(m, "chay_cac_chot", lambda a: {**goc_chot(a), "workspace": str(s / "vang")})], "workspace_invalid")]
+        trong += [(f"C17-{i}", [mock.patch.object(Path, "home", mock.Mock(side_effect=nha) if isinstance(nha, Exception) else lambda nha=nha: nha)], "profile_mismatch")
+                  for i, nha in enumerate((RuntimeError("r1884"), Path("rel"), s / "vang", tep))]
+        for ma, vao, ct in trong:
+            kq = _r1884_trong(m, s, W, U, ma, vao=vao)
+            bang(_r1884_ok(kq, ct) and kq[5] == 0, f"{ma}: mong {ct}, rc={kq[0]} con={kq[2]} phong={kq[5]} so={((kq[1] or {}).get('probe') or {}).get('claude_trust')}")
+        for i, v in enumerate((str(s / "khac"), str(U), "", "  ", "rel")):   # C15–C16: mọi giá trị CLAUDE_CONFIG_DIR, kể cả trỏ đúng U
+            kq = _r1884_cli(s, W, U, f"C15-{i}", env=_r1884_env(U, CLAUDE_CONFIG_DIR=v))
+            bang(_r1884_ok(kq, "custom_profile"), f"C15-{i} CLAUDE_CONFIG_DIR={v!r}: rc={kq[0]} con={kq[2]}")
+        for ma, du, ct, env in (("C19a", {T: tr(False)}, "explicit_false", None), ("C19b", {T: tr(True)}, "custom_profile", _r1884_env(U, CLAUDE_CONFIG_DIR=str(U)))):
+            dat({T: tr(True)}); k1 = _r1884_trong(m, s, W, U, ma + "-1"); dat(du); k2 = _r1884_trong(m, s, W, U, ma + "-2", env=env)
+            bang(_r1884_ok(k1, "exact_entry") and k1[5] == 1 and _r1884_ok(k2, ct) and k2[5] == 0, f"{ma}: luot 1 rc={k1[0]} phong={k1[5]}, luot 2 rc={k2[0]} phong={k2[5]} (cache?)")
+
+
+@ca
+def r1884_c20_c22_phoi_hop():
+    """A2: thứ tự 2/14/15 giữ nguyên, `--bo-qua-probe` không vượt trust, `claude_trust` méo dạng ⇒ `config_invalid` có sổ, tách đếm `_probe_spawn`/`_phong`."""
+    m = _tai_launcher_thu()
+    with San() as s:
+        W, wt = tao_repo(s), tao_worktree(s); U = s / "U"; U.mkdir()
+        dat = lambda v: (U / ".claude.json").write_text(json.dumps({"projects": {} if v is None else {str(p.resolve()): _r1757_tr(v) for p in (W, wt)}}), encoding="utf-8")   # noqa: E731
+        bq = ("--bo-qua-probe", "ly_do")
+        for ma, ws, v, them, mong in (("C20-clone", W, True, (), (0, True, None)), ("C20-wt", wt, True, (), (MA_WORKTREE, False, None)), ("C20-wt-bq", wt, True, bq, (0, True, "ly_do")),
+                                      ("C21-rong", W, None, ("--bo-qua-probe", ""), (MA_THAM_SO, False, None)), ("C21-wt", wt, None, (), (MA_WORKTREE, False, None)),
+                                      ("C21-wt-bq", wt, None, bq, (MA_PROBE, False, "ly_do")), ("C21-bq-false", W, False, bq, (MA_PROBE, False, "ly_do"))):
+            dat(v); rc, d, con, loi = _r1884_cli(s, ws, U, ma, *them); d = d or {}
+            bang((rc, con, d.get("bo_qua_probe_ly_do")) == mong and "Traceback" not in loi and (rc == 0) != (d.get("giai_doan") == "probe"),
+                 f"{ma}: mong {mong}, thuc te {(rc, con, d.get('bo_qua_probe_ly_do'))} giai_doan={d.get('giai_doan')} {loi[-200:]}")
+        dat(True); goc, xoa = m.chay_cac_probe, object()
+        kq = _r1884_trong(m, s, W, U, "C22-dat", *bq)
+        bang(kq[0] == 0 and kq[4:] == (1, 1), f"C22 doi chung: rc={kq[0]} spawn/phong={kq[4:]}")
+        for i, gia in enumerate(({"trang_thai": "DAT"}, "DAT", None, {"trang_thai": "DAT", "chi_tiet": "gia"}, {"trang_thai": ["DAT"], "chi_tiet": "exact_entry"}, xoa)):
+            for nguon in ("probe", "cac_probe")[gia is xoa:]:
+                vao = (mock.patch.object(m, "_probe_trust_claude", lambda *a, g=gia, **k: g) if nguon == "probe" else mock.patch.object(m, "chay_cac_probe", lambda *a, g=gia, **k: (
+                    lambda ds, ld: ({t: x for t, x in ds.items() if t != "claude_trust"} | ({} if g is xoa else {"claude_trust": g}), ld))(*goc(*a, **k))))
+                for them in ((), bq)[nguon == "cac_probe":]:   # `chay_cac_probe` tiêm thì chỉ có lượt đã bỏ qua mới tới chốt trust
+                    kq = _r1884_trong(m, s, W, U, f"C22-{nguon}-{i}-{len(them)}", *them, vao=[vao])
+                    bang(_r1884_ok(kq, "config_invalid") and (kq[1] or {}).get("bo_qua_probe_ly_do") == (them and "ly_do" or None) and kq[4:] == (1, 0),
+                         f"C22 {nguon} {gia!r} {them}: rc={kq[0]} ly_do={(kq[1] or {}).get('bo_qua_probe_ly_do')!r} spawn/phong={kq[4:]} {kq[3][-200:]}")
+
+
+@ca
+def r1884_c23_c24_bao_toan():
+    """A2: chốt đầu vào đứng trước trust; `check` không đọc trust (CLI + spy trong tiến trình); caller trực tiếp giữ; codex/khong/agy không bị chốt trust."""
+    m = _tai_launcher_thu()
+    with San() as s:
+        W = tao_repo(s); U = s / "U"; U.mkdir(); F = U / ".claude.json"; pr = s / "p.txt"; pr.write_text("x", encoding="utf-8")
+        F.write_text(json.dumps({"projects": {str(W.resolve()): _r1757_tr(True)}}), encoding="utf-8")
+        r = chay("check", "--json", "--workspace", str(W), env=_r1884_env(U))
+        bang(r.returncode == 0 and r.stdout.startswith("{") and json.loads(r.stdout).get("ok") is True, f"check CLI: rc={r.returncode} {r.stdout[-200:]} {r.stderr[-200:]}")
+        with mock.patch.object(m, "_doc_trust_claude", wraps=m._doc_trust_claude) as spy, contextlib.redirect_stdout(io.StringIO()):
+            rc = m.lenh_check(m.build_parser().parse_args(["check", "--json", "--workspace", str(W)]))
+        bang(rc == 0, f"check trong tien trinh rc={rc}")
+        bang(spy.call_count == 0, "check khong duoc goi trust")
+        with mock.patch.dict(os.environ, _r1884_env(), clear=True):
+            bang(m._probe_trust_claude(str(W), U) == {"trang_thai": "DAT", "chi_tiet": "exact_entry"}, "caller truc tiep _probe_trust_claude")
+        F.unlink()   # chưa trust: chốt đầu vào trả mã riêng; tuyến ngoài Claude không bị chốt trust
+        agy, env = _bin_python_gia(s / ("agy.exe" if LA_WINDOWS else "agy")), _r1884_env(U, CODEX_HOME=str(s / "codex-home-vang"))
+        for ma, them, ct, mong in (("head", ("--expected-head", "0" * 40), None, (MA_HEAD, None)), ("han", ("--deadline-utc", khi_truoc()), None, (MA_HAN, None)),
+                                   ("prompt", ("--prompt-file", str(pr), "--expected-prompt-sha256", "0" * 64), None, (MA_PROMPT, None)),
+                                   ("codex", ("--agent", "codex"), PY, (0, True)), ("khong", (), PY, (0, True)), ("agy", (), agy, (MA_THAM_SO, None))):
+            rc, d, con, loi = _r1884_cli(s, W, U, ma, *them, env=env, ct=ct)
+            bang((rc, d and con) == mong and "claude_trust" not in (d or {}).get("probe_da_chay", ()), f"{ma}: mong {mong}, rc={rc} con={con} {loi[-200:]}")
+
+
+_R1885_BI_MAT, _R1885_XOA = "SENTINEL_WP1885_SECRET", object()
+def _r1885_vao(m, ra, troi=None, ct=None, them=()):
+    """wp1885 §3.1: `main` bọc (thay lệnh bằng `ct`, nối `them`, giữ stdout vào `ra`); hook `chay_cac_probe` làm trôi env SAU probe, TRƯỚC `_phong`."""
+    goc_main, goc_probe = m.main, m.chay_cac_probe
+    def main(argv):
+        argv = list(argv); ct and argv.__setitem__(argv.index("--") + 1, str(ct)); buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                return goc_main(argv + list(them))
+        finally:
+            ra.append(buf.getvalue())
+    def probe(*a, **k):
+        kq = goc_probe(*a, **k)
+        for ten, gia in (troi or {}).items():
+            os.environ.pop(ten, None) if gia is _R1885_XOA else os.environ.__setitem__(ten, gia)
+        return kq
+    return [mock.patch.object(m, "main", main), mock.patch.object(m, "chay_cac_probe", probe)]
+
+
+@ca
+def r1885_f19_troi_env():
+    """wp1885 F19 (§3.1, A1): trôi 5 biến profile giữa probe và phóng ⇒ rc=15 `truoc_phong`, 0 `_phong`, 0 rò giá trị, F8/void/HMAC/fd; helper gấp hoa thường."""
+    m, B = _tai_launcher_thu(), _R1885_BI_MAT
+    f = m._chup_bien_profile
+    for w in (False, True):   # (2) helper trực tiếp: đủ 5 biến, vắng ≠ "" ≠ giá trị, cả hai nền
+        goc = {k: "v" + k for k in m._BIEN_PROFILE_CLAUDE}
+        for i, k in enumerate(m._BIEN_PROFILE_CLAUDE):
+            bot = {x: v for x, v in goc.items() if x != k}
+            bang(f(goc, w)[i] == (k, True, "v" + k) and f(bot, w)[i] == (k, False, None) and f(bot | {k: ""}, w)[i] == (k, True, "")
+                 and len({f(goc, w), f(bot, w), f(bot | {k: ""}, w), f(goc | {k: B}, w)}) == 4, f"helper w={w} {k}: {f(bot, w)} {f(bot | {k: ''}, w)}")
+    bang(f({"claude_config_dir": "x"}, True)[0] == ("CLAUDE_CONFIG_DIR", True, "x") != f({}, True)[0] and f({"claude_config_dir": "x"}, False)[0][1] is False
+         and f({"HOME": "a", "home": "b"}, True)[1] == ("HOME", "CONFLICT", None) and f(os.environ) == f(os.environ, LA_WINDOWS), "helper: gap hoa thuong / CONFLICT")
+    with San() as s:
+        W = tao_repo(s); U = s / "U"; U.mkdir(); o, duong = os.path.splitdrive(str(U))
+        (U / ".claude.json").write_text(json.dumps({"projects": {str(W.resolve()): _r1757_tr(True)}}), encoding="utf-8")
+        nen, nha_os = _r1884_env(U, HOMEDRIVE=o, HOMEPATH=duong), ("USERPROFILE" if LA_WINDOWS else "HOME")
+        def chay1(ten, troi, *x, bo=None, ct=None, them=(), env=None, vao=()):
+            ra = []; e = {k: v for k, v in (env or nen).items() if k != bo}
+            vao = [*_r1885_vao(m, ra, troi, ct, them), *vao, *([mock.patch.object(Path, "home", lambda: U)] if bo == nha_os else [])]
+            kq = _r1884_trong(m, s, W, U, ten, *x, vao=vao, env=e)
+            return kq, "".join(ra) + kq[3] + json.dumps(kq[1] or {})
+        def chan(ten, kq, lo):
+            so = kq[1] or {}
+            bang(kq[0] == MA_PROBE and kq[2:3] == (False,) and kq[5] == 0 and B not in lo and m._LY_DO_TROI_PROFILE in kq[3]
+                 and (so.get("trang_thai"), so.get("giai_doan"), so.get("ma_thoat"), so.get("ly_do_dung")) == ("hong", "truoc_phong", MA_PROBE, m._LY_DO_TROI_PROFILE),
+                 f"{ten}: rc={kq[0]} con={kq[2]} phong={kq[5]} ro={B in lo} so={[so.get(k) for k in ('trang_thai', 'giai_doan', 'ma_thoat', 'ly_do_dung')]} {kq[3][-200:]}")
+        hang = [("CLAUDE_CONFIG_DIR", None, ""), ("CLAUDE_CONFIG_DIR", None, B)]   # (1) có mặt bị veto ngay ở probe ⇒ chỉ bắt đầu vắng
+        hang += [(k, tu, toi) for k in m._BIEN_PROFILE_CLAUDE[1:] for tu, toi in (("co", _R1885_XOA), ("co", B), (None, ""), (None, B))]
+        for k, tu, toi in hang:
+            ten = f"{k}-{'co' if tu else 'vang'}-{'xoa' if toi is _R1885_XOA else len(toi)}"
+            kq, lo = chay1(ten, {k: toi}, bo=None if tu else k)
+            chan(ten, kq, lo)
+            bang((kq[1] or {}).get("chup_workspace") is False and not [x for x in _R1252_KHOA if x in (kq[1] or {})], f"{ten}: F8 tat co khoa snapshot")
+        st, khoa, fds = s / "st.json", "2" * 64, []   # (3) bật chụp + {KET_QUA_FILE} + --attempt-state/--void-reason; fd ghim theo nền
+        st.write_text(json.dumps({"attempt_open": True, "hmac_key": khoa, "attempt_anchor": {"attempt": 1, "nonce": "1" * 32, "consumed": False}}), encoding="utf-8")
+        goc_mo = m._mo_thu_muc_luot
+        kq, lo = chay1("vong-doi", {"CLAUDE_CONFIG_DIR": B}, "--chup-workspace", "--attempt-state", str(st), "--void-reason", "infrastructure", them=("{KET_QUA_FILE}",),
+                      vao=[mock.patch.object(m, "_mo_thu_muc_luot", lambda d: (fds.append(goc_mo(d)), fds[-1])[1])])
+        chan("vong-doi", kq, lo); so = dict(kq[1] or {}); ky = so.pop("chu_ky", None)
+        than = json.dumps(so, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        bang(all(x in so for x in _R1252_KHOA) and so.get("snapshot_truoc_sha256") is not None and so.get("snapshot_ket_qua") == "khong_do_duoc",
+             f"F8 bat: {[so.get(x) for x in ('snapshot_truoc_sha256', 'snapshot_ket_qua')]}")
+        bang("void_reason" not in so and ky == hmac.new(bytes.fromhex(khoa), than, hashlib.sha256).hexdigest() and so.get("ket_qua_trang_thai") == "khong_chay",
+             f"void/HMAC/ket_qua: void={so.get('void_reason')!r} ky={bool(ky)} kq={so.get('ket_qua_trang_thai')}")
+        fds = [x for x in fds if x is not None]   # Windows: `_mo_thu_muc_luot` trả None (không dir_fd)
+        bang(len(fds) == (2 if m._CO_DIR_FD else 0), f"fd ghim: {fds} CO_DIR_FD={m._CO_DIR_FD}")
+        for fd in fds:
+            with contextlib.suppress(OSError):
+                bang(not os.fstat(fd), f"fd {fd} con mo sau khi chan F19")
+        try:
+            shutil.rmtree(s / "runs-vong-doi")
+        except PermissionError as e:
+            bang(False, f"handle con mo (WinError 32?): {e}")
+        # (4) đối chứng dương & tuyến ngoài Claude
+        kq, lo = chay1("duong", None)
+        bang(kq[0] == 0 and kq[2] and kq[5] == 1, f"doi chung: rc={kq[0]} con={kq[2]} phong={kq[5]} {kq[3][-200:]}")
+        for ten, x in (("codex", ("--agent", "codex")), ("khong", ("--agent", "khong"))):
+            kq, lo = chay1(ten, {"HOME": B, "CLAUDE_CONFIG_DIR": B}, *x, ct=PY, env=nen | {"CODEX_HOME": str(s / "codex-home-vang")})
+            bang(kq[0] == 0 and kq[2] and kq[5] == 1, f"{ten}: F19 khong duoc chan: rc={kq[0]} con={kq[2]} phong={kq[5]} {kq[3][-200:]}")
+
+
+_R1884_CHOT ='        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):'
+R1884_DOT_BIEN = [("r1884_" + k, cap, dich) for k, cap, dich in (   # wp1884 §3.5
+    ("K1", ("def lenh_check(a) -> int:\n    kq = chay_cac_chot(a)\n", 'def lenh_check(a) -> int:\n    kq = chay_cac_chot(a)\n    _doc_trust_claude(kq["workspace"])\n'), ["r1884_c23_c24_bao_toan"]),
+    ("K2", ("    return _doc_trust_claude(ws, home)", '    return {"trang_thai": "DAT", "chi_tiet": "exact_entry"}'), ["r1884_c01_c19_qua_run"]),
+    ("K3", (_R1884_CHOT, _R1884_CHOT.replace("(probe):", "(probe) and ly_do_bo_qua is None:")), ["r09_run_json_giu_ba_trang_thai_probe", "r1884_c20_c22_phoi_hop"]),
+    ("K4", [('            and (kq["trang_thai"], kq["chi_tiet"]) in _CAP_TRUST_CLAUDE):', "            ):"),
+            ('(tr.get("trang_thai"), tr.get("chi_tiet")) == ("DAT", "exact_entry")', 'tr.get("trang_thai") == "DAT"')], ["r1884_c20_c22_phoi_hop"]),
+    ("K5", ("    ly_do = bo_qua.strip() if bo_qua is not None else None\n",
+            '    if "claude_trust" in ds and not _trust_claude_dat(ds): raise Chan(MA_PROBE, "r1884 K5", ds)\n    ly_do = bo_qua.strip() if bo_qua is not None else None\n'),
+     ["r1884_c20_c22_phoi_hop"]),
+    ("K6", (_R1884_CHOT, "        if not _trust_claude_dat(probe):"), ["r1335_khop_hai_cua_15_to_hop", "r1884_c23_c24_bao_toan"]),
+    ("K7", ('"bo_qua_probe_ly_do": bo_qua_chan,', '"bo_qua_probe_ly_do": None,'), ["r09_run_json_giu_ba_trang_thai_probe", "r1884_c20_c22_phoi_hop"]))]
+_R1885_HELPER = "        return tuple((k, k in env, env.get(k)) for k in _BIEN_PROFILE_CLAUDE)"
+R1885_DOT_BIEN = [("r1885_" + k, cap, ["r1885_f19_troi_env"]) for k, cap in (   # wp1885 §3.2: mỗi đột biến đúng một bất biến F19
+    ("K8", (_R1885_HELPER, _R1885_HELPER.replace("k in env, env.get(k)", 'bool(env.get(k)), env.get(k) or ""'))),
+    ("K8b", (_R1885_HELPER, _R1885_HELPER.replace("k in env, env.get(k)", "k in env"))),
+    ("K9", ("ly_do_dung=_LY_DO_TROI_PROFILE,", 'ly_do_dung=_LY_DO_TROI_PROFILE + str(env_con.get("HOME")),')),
+    ("K9b", ('**_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8', ")")),
+    ("K9c", ('ban_ghi.pop("void_reason", None)   # wp1885 F19', "None   # wp1885 F19")))]
 
 _R1737_FS_CUC_BO = {"ext2", "ext3", "ext4", "xfs", "btrfs", "tmpfs", "ramfs", "overlay", "overlayfs", "zfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "apfs", "hfs", "ufs"}
 def _r1737_json(s, nhan="preflight"):
@@ -15283,6 +15544,253 @@ def r927_lenh_run_ghi_effort_va_sandbox_vao_run_json():
             return "phan sandbox can /proc cua Linux (effort va KHONG_DO_DUOC ngoai Linux da do o tren)"
 
 
+@ca
+def r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows():
+    """Kiểm cả venv mô phỏng và bản sao Python venv thật trên Windows."""
+    with San() as s:
+        v = s / "venv"
+        (v / "Scripts").mkdir(parents=True)
+        (v / "Scripts" / "python.exe").write_bytes(b"MZ")
+        noi_dung = "home = C:\\Python312\ninclude-system-site-packages = false\nversion = 3.12.0\n"
+        (v / "pyvenv.cfg").write_text(noi_dung, encoding="utf-8")
+        ra = s / "ra"
+        ra.mkdir()
+        _bin_python_gia(ra / "codex.exe", py=str(v / "Scripts" / "python.exe"), windows=True)
+        cfg = ra / "pyvenv.cfg"
+        bang(cfg.is_file() and cfg.read_text(encoding="utf-8") == noi_dung,
+             f"ban sao tu venv thieu pyvenv.cfg cua venv goc: {cfg.read_text(encoding='utf-8') if cfg.is_file() else None!r}")
+        he = s / "he"
+        he.mkdir()
+        (he / "python.exe").write_bytes(b"MZ")
+        ra2 = s / "ra2"
+        ra2.mkdir()
+        _bin_python_gia(ra2 / "codex.exe", py=str(he / "python.exe"), windows=True)
+        bang(not (ra2 / "pyvenv.cfg").exists(), "Python he thong (khong venv) ma van ghi pyvenv.cfg tren Windows")
+        if LA_WINDOWS and _cfg_venv_windows(Path(PY).resolve()) is not None:
+            cli = _bin_python_gia(s / "codex.exe")
+            r = subprocess.run([str(cli), "--version"], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+            bang(r.returncode == 0, f"CLI gia tu Python venv khong chay: rc={r.returncode} {r.stderr[-300:]}")
+
+
+def _r1803_song_windows(pid: int) -> bool:
+    """Dò độc lập bằng handle đồng bộ, không gửi tín hiệu cho nhóm console."""
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = w.HANDLE
+    h = k.OpenProcess(0x100000, False, pid)
+    if not h:
+        bang(ctypes.get_last_error() == 87, "khong do duoc PID chau")
+        return False
+    try:
+        wait = k.WaitForSingleObject(w.HANDLE(h), 0)
+        bang(wait in (0, 258), f"khong do duoc wait: {wait}")
+        return wait == 258
+    finally:
+        k.CloseHandle(w.HANDLE(h))
+
+
+def _r1803_tat_windows(pid: int) -> None:
+    with contextlib.suppress(OSError):
+        os.kill(pid, signal.SIGTERM)
+
+
+@ca
+def r1803_pid_da_thoat_con_handle():
+    """Giữ Popen sống qua wait. Kiểm PID thật trên Windows và các nhánh lỗi trên mọi nền."""
+    import ctypes
+    from unittest.mock import Mock, patch
+    m = _tai_launcher_thu()
+    k32 = Mock()
+    h = 0x100000001
+    with patch.object(ctypes, "WinDLL", create=True, return_value=k32), \
+            patch.object(m.platform, "system", return_value="Windows"), \
+            patch.object(m, "_khoa_danh_tinh", return_value="win:42"):
+        k32.OpenProcess.return_value = h
+        for wait, song in ((0, False), (258, True), (0xffffffff, None)):
+            k32.WaitForSingleObject.return_value = wait
+            bang(m._con_song_dung_khoa(42, "win:42") is song, f"wait={wait} song={song}")
+            bang(k32.WaitForSingleObject.call_args.args == (h, 0), "phai tham do khong chan")
+            bang(k32.CloseHandle.call_count == k32.OpenProcess.call_count, "ro handle")
+        k32.WaitForSingleObject.return_value = 258
+        bang(m._con_song_dung_khoa(42, "win:41") is False, "PID tai dung")
+        k32.OpenProcess.return_value = None
+        with patch.object(ctypes, "get_last_error", create=True, return_value=5) as err:
+            bang(m._con_song_dung_khoa(42, "win:42") is None, "tu choi quyen khong phai da thoat")
+            k32.Process32NextW.return_value = 0
+            bang(m._cac_pid_cha_windows() is None, "Toolhelp loi khong duoc dung anh do dang")
+            err.return_value = 18
+            bang(m._cac_pid_cha_windows() == {0: 0}, "Toolhelp het danh sach binh thuong")
+            err.return_value = 87
+            bang(m._con_song_dung_khoa(42, "win:42") is False, "PID da bien mat")
+    if LA_WINDOWS:
+        for code in (0, 259):
+            with subprocess.Popen([PY, "-c", f"import sys;sys.stdin.read(1);sys.exit({code})"],
+                                  stdin=subprocess.PIPE) as p:
+                try:
+                    khoa = m._khoa_danh_tinh(p.pid)
+                    bang(khoa and m._con_song_dung_khoa(p.pid, khoa) is True, "con dang cho stdin")
+                finally:
+                    p.stdin.close()
+                bang(p.wait(timeout=20) == code, f"ma thoat {code}")
+                bang(m._khoa_danh_tinh(p.pid) == khoa, "fixture phai con khoa sau wait")
+                bang(m._con_song_dung_khoa(p.pid, khoa) is False, f"PID da thoat {code} van bao song")
+
+
+@ca
+def r1803_job_loi_va_me_da_thoat():
+    from unittest.mock import Mock, patch
+    m = _tai_launcher_thu()
+    api = Mock()
+    me, con, chau = (os.getpid() + n for n in (1, 2, 3))
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
+            patch.object(m, "_cac_pid_cha_windows", return_value={con: me, chau: con}), \
+            patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == me else str(q)), \
+            patch.object(m, "_pid_trong_job") as ds, patch.object(m, "_con_song", return_value=False), \
+            patch.object(m, "_giet_rieng"), patch.object(m.subprocess, "run", return_value=Mock(returncode=0)):
+        bang(m._chup_cay(me) == {con: str(con), chau: str(chau)}, "mat cay khi me da thoat")
+        # Giữa hai lần đọc, PID con biến mất. Vẫn phải giữ cháu từ ảnh đầu.
+        dau, sau = {con: me, chau: con}, {chau: con}
+        with patch.object(m, "_khoa_danh_tinh", side_effect=lambda q: None if q == con else str(q)):
+            for ds2, song, mong in ((sau, False, {chau: str(chau)}), (dau, False, None),
+                                   (None, False, None), (sau, None, None), (sau, True, None)):
+                m._cac_pid_cha_windows.side_effect = [dau, ds2]
+                with patch.object(m, "_song_windows", return_value=song):
+                    bang(m._chup_cay(me) == mong, f"mat khoa PID: {ds2=} {song=}")
+        with patch.object(m, "_chup_cay", return_value={}):
+            bang(not m._giet_qua_han(me, "win:1", None).tron_ven, "qua han khong job van tra 124")
+            for ok, pids in ((0, []), (1, [chau]), (1, None), (1, [])):
+                api.TerminateJobObject.return_value = ok
+                ds.return_value = pids
+                kq = m._giet_cay(me, "win:1", job=77)
+                bang(kq.tron_ven == (ok == 1 and pids == []), f"job: {ok}, {pids}, {kq}")
+            bang(api.TerminateJobObject.call_count == 4, "da bo qua job khi me thoat")
+
+
+@ca
+def r1813_anh_windows_mat_khoa_va_tai_dung():
+    from unittest.mock import Mock, patch, call
+    m, api = _tai_launcher_thu(), Mock()
+    me, con, chau = _pid_gia_khac_minh(3)
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=api), \
+            patch.object(m, "_cac_pid_cha_windows") as bang_pid, patch.object(m, "_khoa_danh_tinh") as khoa, \
+            patch.object(m, "_song_windows", return_value=False) as song, patch.object(m, "_pid_trong_job", return_value=[]), \
+            patch.object(m, "_con_song_dung_khoa", return_value=True), patch.object(m, "_giet_rieng") as giet, \
+            patch.object(m.subprocess, "run") as lenh, patch.object(m.os, "kill") as gui, patch.object(m.time, "sleep"):
+        khoa.return_value = None
+        for dau, sau in (({me: 0}, {con: me}), ({con: me}, {chau: con}), ({con: me}, {chau: me}),
+                         ({con: me}, {me: 0}), ({con: me, chau: con}, {chau: me})):
+            bang_pid.side_effect = [dau, sau] * 3
+            bang(m._chup_cay(me) is None, f"bo sot hau due {sau}")
+            bang(not m._giet_cay(me, "win:1").tron_ven, "stop thanh cong gia")
+            bang(not m._giet_qua_han(me, "win:1", 77).tron_ven, "124 gia")
+        bang(not any(x.called for x in (giet, lenh, gui, api.TerminateProcess)), "tin anh hong")
+        api.reset_mock()
+        bang_pid.side_effect, bang_pid.return_value = None, {me: 0, con: me}
+        for truoc in (None, "win:1"):
+            for job, ok in ((77, 1), (77, 0), (None, 0)):
+                api.TerminateJobObject.return_value = ok
+                khoa.side_effect = [truoc, "win:2", "win:3"]
+                bang(not m._giet_cay(me, "win:1", job).tron_ven, "nhan nham cay moi")
+                bang(not any(x.called for x in (giet, lenh, gui, api.OpenProcess, api.TerminateProcess)), "giet nham PID")
+        cay, nhanh = {me: "win:1", con: "win:3"}, {con: "win:3"}
+        for ok in (0, 1):
+            api.TerminateJobObject.return_value, khoa.side_effect = ok, ["win:1", "win:1", "win:3"]
+            giet.reset_mock()
+            bang(not m._giet_cay(me, "win:1", 77).tron_ven and giet.call_args_list == [call(cay, signal.SIGTERM)], "ngoai job")
+        khoa.side_effect = None
+        for anh, h, key, song.return_value, tk, dich in (
+                (None, 42, "win:1", False, True, None), (nhanh, None, None, False, False, nhanh),
+                (cay, None, None, False, False, nhanh), (cay, None, None, None, False, None),
+                (cay, 42, "win:2", False, False, None), (cay, 42, "win:1", False, True, cay)):
+            for x in (api, khoa, lenh, giet):
+                x.reset_mock()
+            api.OpenProcess.return_value, khoa.return_value = h, key
+            lenh.side_effect = lambda *a, **kw: bang(not api.CloseHandle.called, "tha ghim som") or Mock(returncode=0)
+            kq = m._giet_windows(me, "win:1", anh)
+            bang(kq.tu_choi == (key == "win:2") and not kq.tron_ven, str(kq))
+            bang(lenh.called == tk and not gui.called and not api.TerminateProcess.called, "sai dich")
+            bang(giet.call_args_list == ([call(dich, signal.SIGTERM)] if dich else []), "sai nhanh")
+            bang(api.OpenProcess.call_args_list == ([] if anh is nhanh else [call(0x1000, False, me)]), "mo me")
+            bang(api.CloseHandle.call_args_list == ([call(h)] if h else []), "ro handle")
+            bang(khoa.call_args_list == ([call(me, handle=h)] if h else []), "khong kiem handle")
+
+
+@ca
+def r1803_windows_khong_tra_124_khi_con_hau_due():
+    """wp1803: treo → gán job → chạy. Kiểm hậu duệ ngoài job và cây thật qua venv Windows."""
+    m = _tai_launcher_thu()
+    bang(m._co_sinh_con_windows() & 0x4, f"con khong sinh TREO tren Windows: co={m._co_sinh_con_windows():#x}")
+    from unittest.mock import Mock, patch, call
+    vet = Mock()
+    p = Mock(pid=4242, kill=vet.kill)
+    vet.job.return_value, vet.tiep.side_effect = "J", [True, False]
+    with patch.object(m.platform, "system", return_value="Windows"), patch.object(m, "_api_job", return_value=vet), \
+            patch.object(m, "_job_windows", vet.job), patch.object(m, "_tiep_tuc_tien_trinh", vet.tiep):
+        job = m._nhot_job_roi_tiep_tuc(p)
+        bang(job == "J" and vet.mock_calls == [call.job(4242), call.tiep(p)], f"thu tu: {vet.mock_calls}")
+        vet.reset_mock()
+        try:
+            m._nhot_job_roi_tiep_tuc(p)
+        except OSError:
+            bang(vet.mock_calls == [call.job(4242), call.tiep(p), call.kill(), call.CloseHandle("J")], str(vet.mock_calls))
+        else:
+            bang(False, "khong cho con chay duoc ma khong bao loi")
+    sub = subprocess.Popen([PY, "-c", "import time; time.sleep(60)"])
+    try:
+        khoa = m._khoa_danh_tinh(sub.pid)
+        bang(khoa is not None, "thi nghiem hong: khong lay duoc khoa danh tinh cua tien trinh ngoai job")
+        api = Mock()
+        api.TerminateJobObject.return_value = 1
+        with patch.object(m, "_api_job", return_value=api), patch.object(m, "_pid_trong_job", return_value=[]):
+            kg = m._giet_windows(sub.pid, khoa, {sub.pid: khoa}, job=object())
+            bang(not kg.tron_ven, f"job rong ma tien trinh ngoai job con song van bao tron ven: {kg.mo_ta}")
+            try:
+                sub.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                bang(False, "tien trinh ngoai job khong bi giet")
+            kg = m._giet_windows(sub.pid, khoa, {}, job=object())
+            bang(kg.tron_ven, f"job rong, anh chup khong con ai ma khong tron ven: {kg.mo_ta}")
+    finally:
+        if sub.poll() is None:
+            sub.kill()
+            sub.wait()
+    if not LA_WINDOWS:
+        return None
+    with San() as s:
+        v = s / "venv"
+        p = subprocess.run([PY, "-m", "venv", "--without-pip", str(v)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300)
+        bang(p.returncode == 0, f"thi nghiem hong: khong dung duoc venv: {p.stderr[-300:]}")
+        py_v = v / "Scripts" / "python.exe"
+        repo = tao_repo(s)
+        dau = s / "chau-pid.txt"
+        (s / "chau.py").write_text("import os, sys, time\nopen(sys.argv[1], 'w').write(str(os.getpid()))\n"
+                                   "time.sleep(60)\n", encoding="utf-8")
+        (s / "giua.py").write_text("import subprocess, sys\nsubprocess.Popen([sys.executable, sys.argv[1], sys.argv[2]])\n",
+                                   encoding="utf-8")
+        (s / "me.py").write_text("import subprocess, sys, time\n"
+                                 "subprocess.Popen([sys.executable, sys.argv[1], sys.argv[2], sys.argv[3]]).wait()\n"
+                                 "time.sleep(60)\n", encoding="utf-8")
+        r = chay("run", "--workspace", str(repo), "--run-root", str(s / "runs"), "--deadline-utc", mai_sau(15),
+                 "--", str(py_v), str(s / "me.py"), str(s / "giua.py"), str(s / "chau.py"), str(dau))
+        bang(dau.exists(), f"thi nghiem hong: chau chua kip ghi pid truoc han (rc={r.returncode})")
+        chau = int(dau.read_text().strip())
+        try:
+            song = True
+            for _ in range(20):    # TerminateJobObject đã xong trước khi launcher trả; chờ có hạn 2 s cho chắc
+                if not (song := _r1803_song_windows(chau)):
+                    break
+                time.sleep(0.1)
+            bang(not (song and r.returncode == MA_QUA_HAN), f"chau {chau} con song ma tra 124 (phai 125)")
+            bang(not song, f"chau {chau} nam ngoai job: con song sau han chot (rc={r.returncode})")
+            bang(r.returncode == MA_QUA_HAN, f"da giet het cay ma tra {r.returncode} (phai {MA_QUA_HAN})")
+        finally:
+            if _r1803_song_windows(chau):
+                _r1803_tat_windows(chau)
+
+
 # ------------------------------------------- #1252: run --chup-workspace (spec launcher-readonly-ignored-r1)
 
 def _r1252_kho(s: Path) -> Path:
@@ -15481,11 +15989,39 @@ def r1252_tat_co_giu_nguyen():
 
 @ca
 def r1252_trang_thai_khac_khong_bi_de():
-    """A8: quá hạn mà có ghi ⇒ vẫn `qua_han` (rc 124/125), và vẫn có `snapshot_ket_qua`."""
+    """A8: quá hạn mà có ghi ⇒ vẫn `qua_han` (rc 124/125), và vẫn có `snapshot_ket_qua`.
+
+    wp1803 (pha 0 `r1252-H-4`): bản cũ đặt hạn 4 s qua CLI; trên Windows khởi động launcher + con đã ăn hết hạn
+    trước khi con kịp ghi (trễ ghi 4,56–6,42 s) ⇒ `sach`, 17/20 đỏ. Nay chạy `lenh_run` TRONG tiến trình và bọc
+    `_phong` để lần `wait` ĐẦU của launcher chỉ bắt đầu SAU khi con đã ghi — quá hạn luôn rơi vào sau lần ghi,
+    không còn phụ thuộc thời gian khởi động. Hạn 8 s (< 30 s con ngủ) chỉ còn chặn khâu trước khi sinh con."""
+    m = _tai_launcher_thu()
     with San() as s:
         repo = _r1252_kho(s)
-        rc, so, _ = _r1252_run(repo, s / "runs", "import time;open('.tl_state/x','w').write('1');time.sleep(30)",
-                               "--deadline-utc", mai_sau(4))
+        tep = repo / ".tl_state" / "x"
+        phong_goc, da_cho = m._phong, []
+
+        def phong_cho_ghi(*a, **k):
+            p = phong_goc(*a, **k)
+            wait_goc = p.wait
+
+            def wait(timeout=None):
+                if not da_cho:
+                    da_cho.append(tep.exists())
+                    moc = time.monotonic() + 25
+                    while not tep.exists() and p.poll() is None and time.monotonic() < moc:
+                        time.sleep(0.05)
+                    da_cho.append(tep.exists())
+                return wait_goc(timeout=timeout)
+            p.wait = wait
+            return p
+        m._phong = phong_cho_ghi
+        try:
+            rc, so, _ = _r1252_run(repo, s / "runs", "import time;open('.tl_state/x','w').write('1');time.sleep(30)",
+                                   "--deadline-utc", mai_sau(8), m=m)
+        finally:
+            m._phong = phong_goc
+        bang(da_cho[-1:] == [True], f"thi nghiem hong: con chua ghi .tl_state/x truoc lan wait dau ({da_cho})")
         bang(so["trang_thai"] == "qua_han" and rc in (124, 125),
              f"qua han khong duoc bi de: rc={rc} {so.get('trang_thai')}")
         bang(so.get("snapshot_ket_qua") in ("ghi_workspace", "khong_do_duoc"),
@@ -15958,7 +16494,7 @@ def _r1774_chay(m, s, nhanh, gia_tri, ten, agent=None, bo_qua=None):
     argv += ["-c", f"open({str(dau)!r},'w').write('x')"]
     with patch.dict(os.environ), patch.object(m, "_probe_spawn", dem("spawn", spawn)), \
             patch.object(m, "_phong", dem("phong", phong)), \
-            patch.object(m, "_probe_trust_claude", lambda *a, **k: {"trang_thai": "DAT", "chi_tiet": "gia"}):
+            patch.object(m, "_probe_trust_claude", lambda *a, **k: {"trang_thai": "DAT", "chi_tiet": "exact_entry"}):
         os.environ.pop("ANTHROPIC_BASE_URL", None)
         if gia_tri is not None:
             os.environ["ANTHROPIC_BASE_URL"] = gia_tri
@@ -16111,8 +16647,8 @@ def r1335_khop_hai_cua_15_to_hop():
         else:
             _bin_python_gia(b / "claude.cmd")
         # W-B1: CODEX_HOME của MÁY (ACL rộng/hỏng) làm chốt chờ snapshot chặn rc=13 trước khi có run.json.
-        env = dict(os.environ, PATH=str(b) + os.pathsep + os.environ.get("PATH", ""),
-                   CODEX_HOME=str(s / "codex-home-vang"))
+        nha = s / "nha"; nha.mkdir()   # wp1884 §3.3: profile cô lập, chưa trust ⇒ 5 hàng Claude chặn ở pha probe
+        env = _r1884_env(nha, PATH=str(b) + os.pathsep + os.environ.get("PATH", ""), CODEX_HOME=str(s / "codex-home-vang"))
         mong = {"claude": "anthropic_claude", "codex": "openai_codex", "khong": "local_process"}
         lech, i = [], 0
         for ag in ("claude", "codex", "khong"):
@@ -16124,9 +16660,11 @@ def r1335_khop_hai_cua_15_to_hop():
                 bang(tm, f"--agent {ag} {lenh0}: KHONG co run.json (rc={r.returncode}): {r.stderr[-300:]}")
                 d = json.loads((tm[0] / "run.json").read_text(encoding="utf-8"))
                 ct = "claude_trust" in d.get("probe_da_chay", ())
+                pha = (r.returncode, d.get("giai_doan") == "probe", "Traceback" in r.stderr)
                 ok = (d.get("provider") == mong[ag] and ct == (d.get("provider") == "anthropic_claude")
                       and d.get("agent_suy_ra") == ag and d.get("agent_da_khai") == ag
-                      and ("claude_trust" in d.get("probe_bo_qua", ())) != ct)
+                      and ("claude_trust" in d.get("probe_bo_qua", ())) != ct
+                      and (pha == (MA_PROBE, True, False) if ag == "claude" else not pha[1]))
                 print(f"    r1335 to hop --agent {ag:<6} {lenh0:<11} provider={d.get('provider')} "
                       f"claude_trust={ct} {'KHOP' if ok else 'LECH'}")
                 if not ok:
@@ -16260,8 +16798,9 @@ def r1335_hanh_vi_codex_theo_agent_da_quyet():
         else:
             _bin_python_gia(b / "codex.bat")
         # W-B1: CODEX_HOME của MÁY (ACL rộng/hỏng) làm chốt chờ snapshot chặn rc=13 trước khi có run.json.
-        env = dict(os.environ, PATH=str(b) + os.pathsep + os.environ.get("PATH", ""),
-                   CODEX_HOME=str(s / "codex-home-vang"))
+        nha = s / "nha"; nha.mkdir()   # wp1884 §3.3: hàng ("codex", "claude") phải qua chốt trust để phóng con
+        (nha / ".claude.json").write_text(json.dumps({"projects": {str(repo.resolve()): _r1757_tr(True)}}), encoding="utf-8")
+        env = _r1884_env(nha, PATH=str(b) + os.pathsep + os.environ.get("PATH", ""), CODEX_HOME=str(s / "codex-home-vang"))
         lech = []
         for i, (lenh0, ag, loc) in enumerate((("wrap", "codex", True), ("codex", "khong", False),
                                               ("codex", "claude", False), ("codex.bat", None, True))):
@@ -17290,6 +17829,28 @@ def r1695_chup_workspace():
 
 
 DOT_BIEN = [
+    ("r1813_bo_con_moi", ("cha in cay and (c not in cay", "False and (c not in cay"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
+    ("r1813_bo_ghim", ("if _khoa_danh_tinh(pid, handle=h) != khoa:", "if False:"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
+    ("r1813_bo_khoa_me", ("pid in anh and anh[pid] != khoa", "pid in anh and False"),
+     ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
+    ("r1803_tin_pid_vang", ("and q not in sau and _song_windows(q, None) is False", "and q not in sau"),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_tin_mot_phep_do", ("and q not in sau and _song_windows(q, None) is False", "and _song_windows(q, None) is False"),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_tin_taskkill", ('    if platform.system() == "Windows" and job is None:', '    if False:'),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_bo_kiem_job", ("if not _api_job().TerminateJobObject(job, 1):", "if False:"),
+     ["r1803_job_loi_va_me_da_thoat"]),
+    ("r1803_bo_kiem_tra_handle", ("if wait == 0:  # WAIT_OBJECT_0", "if False:  # WAIT_OBJECT_0"),
+     ["r1803_pid_da_thoat_con_handle"]),
+    ("r1803_bo_gan_job", ('    job = _job_windows(p.pid)\n', '    job = None\n'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due", "t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"]),
+    ("r1803_tra_124_khi_con_hau_due", ('                if ngoai:\n', '                if False:\n'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due"]),
+    ("r1803_bo_treo", ('CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO', 'CREATE_NEW_PROCESS_GROUP", 0x00000200)'),
+     ["r1803_windows_khong_tra_124_khi_con_hau_due"]),
     # #1695 (đặc tả K4-VERDICT-CO-BAM r4 §8 B1–B6): mỗi đột biến một chốt.
     ("r1695_thay_mot_lan", ('lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]',
                             'lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"], 1) for x in lenh_con]'), ["r1695_thay_moi_vi_tri"]),
@@ -18134,15 +18695,11 @@ DOT_BIEN = [
     ("wp802_launcher_winget_thanh_choco", ('"Windows": "winget install --id BurntSushi.ripgrep.MSVC -e"',
       '"Windows": "choco install --id BurntSushi.ripgrep.MSVC -e"'),
      ["r802_bang_cai_rg_khop_cong_cu_yaml"]),
-    ("g6_trust_windows_separator_disabled",
-     ('if platform.system() == "Windows" else (lambda p: p)',
-      'if False else (lambda p: p)'),
+    ("g6_trust_windows_separator_disabled", ('if la_win else p', 'if False else p'),   # wp1884 §3.3: neo trong thân `_doc_trust_claude`
      ["r484_g6_trust_windows_separator_aliases"]),
-    ("g6_trust_conflicting_alias_ignored",
-     ('for v in cac_muc):', 'for v in []):'),
+    ("g6_trust_conflicting_alias_ignored", ('for g in gts)', 'for g in gts[:1])'),
      ["r484_g6_trust_windows_separator_aliases"]),
-    ("g6_trust_posix_separator_folded",
-     ('if platform.system() == "Windows" else (lambda p: p)', 'if True else (lambda p: p)'),
+    ("g6_trust_posix_separator_folded", ('la_win = platform.system() == "Windows"', 'la_win = True'),
      ["r484_g6_trust_posix_backslash_is_not_separator"], ("posix", "POSIX path semantics")),
     ("g4_windows_sid_alias_not_normalized",
      ('self._win_sid(fields[5])', 'fields[5]'),
@@ -18242,25 +18799,20 @@ DOT_BIEN = [
     ("m3_chi_kiem_rc",
      ('    if p.returncode == 0 and bool(ra.strip()):', '    if p.returncode == 0:'),
      ["r04_spawn_rc0_dau_ra_rong_bi_chan"]),
-    ("m4_thieu_khoa_coi_la_tin_cay",
-     ('        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "thieu khoa trust Claude"}',
-      '        return {"trang_thai": "DAT", "chi_tiet": "thieu khoa trust Claude"}'),
+    ("m4_thieu_khoa_coi_la_tin_cay",   # wp1884 §3.3: bốn neo m4 nằm trong thân `_doc_trust_claude`
+     ('return kd("entry_missing" if len(nhom) == 1 else "config_invalid")', 'return kd("exact_entry", "DAT")'),
      ["r05_trust_thieu_khoa_la_khong_do_duoc"]),
-    ("m4_bo_bat_JSON_hong",
-     ('    except (OSError, TypeError, AttributeError, json.JSONDecodeError):',
-      '    except (OSError, TypeError, AttributeError):'),
+    ("m4_bo_bat_JSON_hong", ('except (ValueError, RecursionError):', 'except RecursionError:'),
      ["r10_trust_json_hong_bi_chan_sach"]),
-    ("m4_bool_nghiem_ngat_thanh_truthy_else",
-     [('    if muc["hasTrustDialogAccepted"] is True:', '    if muc["hasTrustDialogAccepted"]:'),
-      ('    if muc["hasTrustDialogAccepted"] is False:', '    else:')],
+    ("m4_bool_nghiem_ngat_thanh_truthy_else", ('type(g) is not bool or g is not gts[0]', 'g is not gts[0]'),
      ["r11_trust_gia_tri_that_ba_chieu"]),
     ("m4_non_bool_bi_coi_la_DAT",
-     ('    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}',
-      '    return {"trang_thai": "DAT", "chi_tiet": "trust Claude khong phai boolean"}'),
+     ('    if any(type(g) is not bool or g is not gts[0] for g in gts):\n        return kd("config_invalid")',
+      '    if any(type(g) is not bool or g is not gts[0] for g in gts):\n        return kd("exact_entry", "DAT")'),
      ["r11_trust_gia_tri_that_ba_chieu"]),
-    ("m5_canh_bao_thay_vi_chan",
+    ("m5_canh_bao_thay_vi_chan",   # wp1884 §3.3 mục 6: tuyến `khong` không chạm chốt trust
      ('    if hong and ly_do is None:', '    if False and hong and ly_do is None:'),
-     ["r06_probe_hong_khong_override_phai_chan"]),
+     ["r01_worktree_that_bi_chan"]),
     ("m5b_cho_bo_qua_khong-can-ly-do",
      ('    if bo_qua is not None and not ly_do:', '    if False and bo_qua is not None and not ly_do:'),
      ["r07_override_ly_do_rong_bi_tu_choi"]),
@@ -19423,6 +19975,8 @@ DOT_BIEN = [
      ['r743_con_song_tham_do_bang_stat_giu_errno_moi_phien_ban']),
     *R1757_DOT_BIEN,   # wp1769 §5: 30 đơn vị trên launcher.py; K9.7 nằm ở DOT_BIEN_HARNESS
     *R1737_DOT_BIEN,   # wp1737 R3 §5: 12 đơn vị trên preflight CLI của launcher.py
+    *R1884_DOT_BIEN,   # wp1884 §3.5: K1–K7 trên chốt trust của `run`
+    *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
 ]
 
 
@@ -19839,6 +20393,10 @@ DOT_BIEN_HOOK = [
 
 
 DOT_BIEN_HARNESS = [
+    # wp1803 r927: gỡ bản vá fixture (không chép cfg của venv trên Windows). r927 đỏ `spawn=DO` chỉ đo được trên Windows
+    # dưới Python venv (Dispatcher đo tay); ở đây giết ca r1803 đo nhánh Windows của fixture trên mọi nền.
+    ('r1803_go_cfg_venv_windows', ('    elif (nguon := _cfg_venv_windows(goc)) is not None:\n', '    elif (nguon := None) is not None:\n'),
+     ['r1803_bin_python_gia_chep_cfg_cua_venv_tren_windows']),
     # wp387: fixture KHÔNG được có đường gửi tín hiệu (lời gọi rơi vào hàm giả, ca chết ở vế nhật ký); teardown không được nuốt lỗi.
     ('r387_fixture_gui_tin_hieu_theo_pid_chau', ('            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n',
       '            pid_chau = _r387_pid_chau_da_do(m, s, "a")\n            os.kill(pid_chau, signal.SIGTERM)\n'),

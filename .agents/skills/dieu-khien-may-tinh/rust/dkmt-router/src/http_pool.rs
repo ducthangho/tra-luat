@@ -68,6 +68,8 @@ pub struct HttpError {
     pub is_identity: bool,
     pub reused_socket: bool,
     pub got_response: bool,
+    /// Headers of an answer whose body could not be read.
+    pub headers: HashMap<String, String>,
 }
 
 impl HttpError {
@@ -78,6 +80,7 @@ impl HttpError {
             is_identity: false,
             reused_socket: false,
             got_response: false,
+            headers: HashMap::new(),
         }
     }
 
@@ -90,11 +93,10 @@ impl HttpError {
 
     fn after_headers(reason: impl Into<String>, stage: Stage, reused: bool) -> Self {
         Self {
-            reason: reason.into(),
             stage,
-            is_identity: false,
             reused_socket: reused,
             got_response: true,
+            ..Self::pre(reason)
         }
     }
 }
@@ -445,8 +447,36 @@ struct IdleConn {
     via: &'static str,
 }
 
+/// Per computer on a channel: how many answers were lost, and when it last answered by name. A loss
+/// forgets the time, and an answer to a request that began before the loss does not bring it back.
+#[derive(Default)]
+pub struct Heard(HashMap<String, (u64, Option<Instant>)>);
+
+impl Heard {
+    /// `url` is the base address, or `/health` or `/mcp` below it.
+    pub fn entry(&mut self, url: &str, pc: &str) -> &mut (u64, Option<Instant>) {
+        let base = url.trim_end_matches("/health").trim_end_matches("/mcp");
+        self.0.entry(format!("{} {}", base, pc.to_ascii_lowercase())).or_default()
+    }
+
+    pub fn recently(&mut self, url: &str, pc: &str, now: Instant) -> bool {
+        self.entry(url, pc).1.is_some_and(|at| now.saturating_duration_since(at) <= MAX_IDLE_AGE)
+    }
+
+    /// Outcome of a request that began after `began` losses.
+    pub fn note(&mut self, url: &str, pc: &str, began: u64, named: bool, now: Instant) {
+        let entry = self.entry(url, pc);
+        if !named {
+            *entry = (entry.0 + 1, None);
+        } else if entry.0 == began {
+            entry.1 = Some(now);
+        }
+    }
+}
+
 pub struct HttpPool {
     conns: Mutex<HashMap<String, Vec<IdleConn>>>,
+    heard: Mutex<Heard>,
 }
 
 struct Opened {
@@ -460,7 +490,12 @@ impl HttpPool {
     pub fn new() -> Self {
         Self {
             conns: Mutex::new(HashMap::new()),
+            heard: Mutex::default(),
         }
+    }
+
+    pub fn heard(&self) -> std::sync::MutexGuard<'_, Heard> {
+        self.heard.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn take_idle(&self, key: &str) -> Option<IdleConn> {
@@ -492,17 +527,22 @@ impl HttpPool {
     }
 
     pub fn request(&self, req: &HttpReq, net: &NetCtx) -> Result<HttpResponse, HttpError> {
-        match self.request_once(req, net, false) {
+        match self.request_once(req, net, false, true) {
             Err(err)
                 if (req.method == "GET" || req.allow_stale_retry)
                     && err.reused_socket
                     && !err.got_response
                     && !err.is_identity =>
             {
-                self.request_once(req, net, true)
+                self.request_once(req, net, true, false)
             }
             other => other,
         }
+    }
+
+    /// On a new connection, which is kept for the next request.
+    pub fn request_fresh(&self, req: &HttpReq, net: &NetCtx) -> Result<HttpResponse, HttpError> {
+        self.request_once(req, net, true, true)
     }
 
     fn request_once(
@@ -510,6 +550,7 @@ impl HttpPool {
         req: &HttpReq,
         net: &NetCtx,
         force_fresh: bool,
+        keep: bool,
     ) -> Result<HttpResponse, HttpError> {
         let parsed = parse_basic_url(req.url).map_err(|e| HttpError::identity(e.0))?;
         let route = net.route(&parsed).map_err(|e| HttpError::identity(e.0))?;
@@ -556,7 +597,7 @@ impl HttpPool {
             req.method,
             parsed.path_and_query,
             host_hdr,
-            if force_fresh { "close" } else { "keep-alive" }
+            if keep { "keep-alive" } else { "close" }
         );
         for (k, v) in req.headers {
             let _ = write!(req_buf, "{}: {}\r\n", k, v);
@@ -569,11 +610,7 @@ impl HttpPool {
             req_buf.extend_from_slice(b);
         }
 
-        let send_stage = if req.method == "POST" {
-            Stage::PostSend
-        } else {
-            Stage::PreExec
-        };
+        let send_stage = stage_after_send(req.method);
         let sent = {
             let w = reader.get_mut();
             w.write_all(&req_buf).and_then(|_| w.flush())
@@ -645,7 +682,12 @@ impl HttpPool {
             }
         }
 
-        let mut resp = HttpResponse {
+        if status_line.starts_with("HTTP/1.0") {
+            headers.entry("connection".to_string()).or_insert_with(|| "close".to_string());
+        }
+
+        // Redirects are reported, never followed, so auth headers cannot leak to another host.
+        let resp = HttpResponse {
             status,
             headers,
             body: Vec::new(),
@@ -654,11 +696,24 @@ impl HttpPool {
             timings,
             via,
         };
-        // Redirects are reported, never followed, so auth headers cannot leak to another host.
-        if (300..400).contains(&status) {
-            return Ok(resp);
-        }
+        let headers = resp.headers.clone();
+        self.read_body(req, resp, reader, deadline, reused, keep, key)
+            .map_err(|e| HttpError { headers, ..e })
+    }
 
+    #[allow(clippy::too_many_arguments)]
+    fn read_body(
+        &self,
+        req: &HttpReq,
+        mut resp: HttpResponse,
+        mut reader: BufReader<StreamInner>,
+        deadline: Instant,
+        reused: bool,
+        keep: bool,
+        key: String,
+    ) -> Result<HttpResponse, HttpError> {
+        let status = resp.status;
+        let send_stage = stage_after_send(req.method);
         let has = |name: &str, needle: &str| {
             resp.headers
                 .get(name)
@@ -670,7 +725,7 @@ impl HttpPool {
             .and_then(|s| s.split(';').next())
             .is_some_and(|m| m.trim().eq_ignore_ascii_case("text/event-stream"));
         let is_chunked = has("transfer-encoding", "chunked");
-        let conn_close = force_fresh || has("connection", "close");
+        let conn_close = !keep || has("connection", "close");
         let content_len = resp
             .headers
             .get("content-length")
@@ -712,7 +767,7 @@ impl HttpPool {
             (read_to_eof(&mut reader, req.max_body, deadline, send_stage, reused)?, false)
         };
         if reusable {
-            self.put_idle(key, reader, via);
+            self.put_idle(key, reader, resp.via);
         }
 
         resp.wire_bytes = body.len();
@@ -737,6 +792,14 @@ impl HttpPool {
             }
         };
         Ok(resp)
+    }
+}
+
+fn stage_after_send(method: &str) -> Stage {
+    if method == "POST" {
+        Stage::PostSend
+    } else {
+        Stage::PreExec
     }
 }
 
@@ -1004,11 +1067,8 @@ fn remaining(
     let now = Instant::now();
     if now >= deadline {
         return Err(HttpError {
-            reason: "devtunnel_timeout".to_string(),
-            stage,
-            is_identity: false,
-            reused_socket: reused,
             got_response,
+            ..HttpError::after_headers("devtunnel_timeout", stage, reused)
         });
     }
     Ok(deadline - now)
@@ -1019,16 +1079,14 @@ fn map_io_err(e: io::Error, stage: Stage, reused: bool, got_response: bool) -> H
         e.kind(),
         io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
     );
+    let reason = if is_to {
+        "devtunnel_timeout".to_string()
+    } else {
+        format!("connection_error: {:?}", e.kind())
+    };
     HttpError {
-        reason: if is_to {
-            "devtunnel_timeout".to_string()
-        } else {
-            format!("connection_error: {:?}", e.kind())
-        },
-        stage,
-        is_identity: false,
-        reused_socket: reused,
         got_response,
+        ..HttpError::after_headers(reason, stage, reused)
     }
 }
 
@@ -1044,13 +1102,7 @@ fn read_exact_deadline(
         reader.get_ref().set_timeouts(Some(rem));
         match reader.read(buf) {
             Ok(0) => {
-                return Err(HttpError {
-                    reason: "connection_error: UnexpectedEof".to_string(),
-                    stage,
-                    is_identity: false,
-                    reused_socket: reused,
-                    got_response: true,
-                });
+                return Err(HttpError::after_headers("connection_error: UnexpectedEof", stage, reused));
             }
             Ok(n) => buf = &mut buf[n..],
             Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
@@ -1077,22 +1129,11 @@ fn read_chunked_body(
             .read_line(&mut line)
             .map_err(|e| map_io_err(e, stage, reused, true))?;
         if n == 0 {
-            return Err(HttpError {
-                reason: "connection_error: ChunkEof".to_string(),
-                stage,
-                is_identity: false,
-                reused_socket: reused,
-                got_response: true,
-            });
+            return Err(HttpError::after_headers("connection_error: ChunkEof", stage, reused));
         }
         let size_hex = line.trim().split(';').next().unwrap_or("").trim();
-        let chunk_len = usize::from_str_radix(size_hex, 16).map_err(|_| HttpError {
-            reason: "invalid_chunk_size".to_string(),
-            stage,
-            is_identity: false,
-            reused_socket: reused,
-            got_response: true,
-        })?;
+        let chunk_len = usize::from_str_radix(size_hex, 16)
+            .map_err(|_| HttpError::after_headers("invalid_chunk_size", stage, reused))?;
         if chunk_len == 0 {
             // Drain trailer lines up to empty line
             loop {
@@ -1109,13 +1150,7 @@ fn read_chunked_body(
             break;
         }
         if chunk_len > limit - out.len() {
-            return Err(HttpError {
-                reason: "response_body_too_large".to_string(),
-                stage,
-                is_identity: false,
-                reused_socket: reused,
-                got_response: true,
-            });
+            return Err(HttpError::after_headers("response_body_too_large", stage, reused));
         }
         let prev = out.len();
         out.resize(prev + chunk_len, 0);
@@ -1142,13 +1177,7 @@ fn read_to_eof(
             Ok(0) => break,
             Ok(n) => {
                 if out.len() + n > limit {
-                    return Err(HttpError {
-                        reason: "response_body_too_large".to_string(),
-                        stage,
-                        is_identity: false,
-                        reused_socket: reused,
-                        got_response: true,
-                    });
+                    return Err(HttpError::after_headers("response_body_too_large", stage, reused));
                 }
                 out.extend_from_slice(&tmp[..n]);
             }
@@ -1269,4 +1298,23 @@ fn read_sse_early(
     let last = lines.take_rest().and_then(|l| matcher.line(&l));
     last.or_else(|| matcher.flush())
         .ok_or_else(|| fail("invalid_json_or_sse_response"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn who_was_heard_recently() {
+        let (mcp, now, mut heard) = ("https://a.example/mcp", Instant::now(), Heard::default());
+        heard.note(mcp, "PC-1", 0, true, now);
+        assert!(heard.recently("https://a.example/health", "pc-1", now + Duration::from_secs(24)));
+        assert!(!heard.recently(mcp, "PC-1", now + Duration::from_secs(26)));
+        assert!(!heard.recently("https://b.example/mcp", "PC-1", now) && !heard.recently(mcp, "PC-2", now));
+        heard.note(mcp, "PC-1", 0, false, now);
+        heard.note(mcp, "PC-1", 0, true, now);
+        assert!(!heard.recently(mcp, "PC-1", now), "that request began before the loss");
+        heard.note(mcp, "PC-1", 1, true, now);
+        assert!(heard.recently(mcp, "PC-1", now));
+    }
 }

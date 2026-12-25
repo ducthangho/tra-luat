@@ -22779,7 +22779,8 @@ def run() -> int:
         # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
         # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
         # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
-        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 188
+        # KÊ KHAI SLOT (#1858): 188 → **190** = + `templates/instruction_r5.md` + `templates/so_tay_r5.md`. Trần 200 còn 10 khe.
+        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 190
         d = root / "docs"
         # chỉ TỆP thường VẬT LÝ dưới `docs/`: thư mục, symlink (hỏng hay trỏ tới tệp thật) và `docs/` là symlink
         # đều không được tính là còn docs (F1 review wp794 lượt 1–2).
@@ -22845,7 +22846,8 @@ def run() -> int:
             # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
             # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
             # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
-            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 188
+            # KÊ KHAI SLOT (#1858): 188 → **190** = + `templates/instruction_r5.md` + `templates/so_tay_r5.md`. Trần 200 còn 10 khe.
+            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 190
         # RANG HAI CHIEU tren CAY TAM: khoa VAO => loai; go khoa RA => phai QUAY LAI vao goi.
         # Khong co ve thu hai thi ca chi chung minh "hang co chua chuoi", khong chung minh hang ay
         # CO HIEU LUC — va mot phep kiem khong the do thi khong phai bang chung.

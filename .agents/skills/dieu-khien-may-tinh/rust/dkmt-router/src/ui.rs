@@ -519,7 +519,7 @@ impl Ui {
     /// only after an explicit confirmation.
     fn export_host(&self, body: &Value) -> ApiResult {
         require_confirm(body)?;
-        let st = doctor::read_host_state(&self.env.host_state_path())
+        let st = read_host_state(&self.env.host_state_path())
             .ok_or_else(|| ApiError(404, "Máy này không chạy host".to_string()))?;
         let alias = text(&st, "alias");
         let mut entry = json!({
@@ -548,7 +548,7 @@ impl Ui {
     /// Its messages may quote tokens of the host, old or just minted, so both are redacted.
     fn host_command(&self, action: &str, limit_sec: u64) -> ApiResult {
         let path = self.env.host_state_path();
-        let stored = || doctor::read_host_state(&path).map(|s| host_secrets(&s)).unwrap_or_default();
+        let stored = || read_host_state(&path).map(|s| host_secrets(&s)).unwrap_or_default();
         let mut secrets = stored();
         let result = self.run_host_command(action, limit_sec);
         secrets.extend(stored());

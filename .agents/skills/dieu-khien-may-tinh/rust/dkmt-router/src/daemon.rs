@@ -259,8 +259,9 @@ fn spawn_detached(exe: &Path) -> bool {
         fn CloseHandle(h_object: *mut c_void) -> i32;
     }
 
-    const DETACHED_PROCESS: u32 = 0x0000_0008;
     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    // Never add DETACHED_PROCESS: Windows then ignores CREATE_NO_WINDOW, and every console program
+    // the daemon runs opens a window of its own.
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     let mut app_wide: Vec<u16> = exe.as_os_str().encode_wide().collect();
@@ -305,7 +306,7 @@ fn spawn_detached(exe: &Path) -> bool {
             ptr::null(),
             ptr::null(),
             0,
-            CREATE_NO_WINDOW | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
+            CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
             ptr::null(),
             ptr::null(),
             &si,

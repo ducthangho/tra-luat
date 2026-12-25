@@ -317,6 +317,26 @@ const TOOL_SPECS = [
   },
 ];
 
+// The host's file guard; Remote Desktop Commander knows neither of its arguments.
+const GUARDED_TOOLS = new Set(['write_file', 'edit_block', 'write_pdf', 'move_file']);
+const NO_GUARD = 'Remote Desktop Commander không có khóa: không so băm, không lưu bản cũ';
+for (const spec of TOOL_SPECS) {
+  const guarded = GUARDED_TOOLS.has(spec.name);
+  const expected = { type: 'string', description: 'SHA-256 the target file must have now; when it differs nothing is written' };
+  const want = { type: 'boolean', description: 'Also report the SHA-256 of a file above 10 MB' };
+  if (guarded) spec.properties = { ...spec.properties, expected_sha256: expected };
+  if (guarded || spec.name === 'read_file') spec.properties = { ...spec.properties, want_sha256: want };
+}
+
+/** Hash and warnings of the host as a block of their own, next to the tool's text. */
+function withGuardNotes(result) {
+  const meta = (result && result._dkmt) || {};
+  const notes = [...(meta.sha256 ? [`sha256: ${meta.sha256}`] : []), ...(Array.isArray(meta.warnings) ? meta.warnings : [])];
+  if (!notes.length || !Array.isArray(result.content)) return result;
+  const text = notes.map((n) => `[dkmt] ${n}`).join('\n');
+  return { ...result, content: [...result.content, { type: 'text', text }] };
+}
+
 const TOOLS = TOOL_SPECS.map((spec) => ({
   name: spec.name,
   description: spec.description,
@@ -379,13 +399,18 @@ function assertNoControlChars(value, label) {
   }
 }
 
+/** A setting that can never work: nothing was sent, and waiting for the computer does not help. */
+class ConfigError extends Error {
+  dkmtStage = 'pre_exec';
+}
+
 function assertHeaderSafeAscii(value, label) {
   if (!value) return;
   const str = String(value);
   for (let i = 0; i < str.length; i += 1) {
     const code = str.charCodeAt(i);
     if (code < 0x20 || code > 0x7e) {
-      throw new Error(`Invalid non-ASCII or control character in ${label}`);
+      throw new ConfigError(`Invalid non-ASCII or control character in ${label}`);
     }
   }
 }
@@ -406,13 +431,13 @@ function validateEndpointUrl(url, label) {
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error(`Invalid ${label} URL`);
+    throw new ConfigError(`Invalid ${label} URL`);
   }
   if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
-    throw new Error(`Invalid ${label} URL scheme or host`);
+    throw new ConfigError(`Invalid ${label} URL scheme or host`);
   }
   if (parsed.protocol === 'http:' && !isLoopbackHost(parsed.hostname)) {
-    throw new Error(`Remote ${label} must use https://`);
+    throw new ConfigError(`Remote ${label} must use https://`);
   }
   return url.replace(/\/+$/, '');
 }
@@ -1061,7 +1086,7 @@ function parseProxyUrl(raw) {
     assertHeaderSafeAscii(text, 'proxy URL');
     parsed = new URL(text.includes('://') ? text : `http://${text}`);
   } catch {
-    throw new Error('Invalid proxy URL');
+    throw new ConfigError('Invalid proxy URL');
   }
   if (
     parsed.protocol !== 'http:' ||
@@ -1071,7 +1096,7 @@ function parseProxyUrl(raw) {
     !['', '/'].includes(parsed.pathname) ||
     parsed.port === '0'
   ) {
-    throw new Error('Invalid proxy URL (only plain http://host:port proxy supported)');
+    throw new ConfigError('Invalid proxy URL (only plain http://host:port proxy supported)');
   }
   return parsed;
 }
@@ -1087,7 +1112,7 @@ function chooseProxy(parsedUrl, port, alias) {
   if (isLoopbackHost(hostL) || settings.mode === 'direct') return direct;
   if (settings.noProxy.some((e) => bypassEntryMatches(e, hostL, port))) return direct;
   if (settings.mode === 'manual') {
-    if (!settings.url) throw new Error('proxy.mode is manual but proxy.url is empty');
+    if (!settings.url) throw new ConfigError('proxy.mode is manual but proxy.url is empty');
     parseProxyUrl(settings.url);
     return { url: settings.url, mayGoDirect: false, settings };
   }
@@ -1157,7 +1182,7 @@ function openHttpsViaConnectProxy(route, targetHost, targetPort, connectTimeoutM
         const pass = decodeURIComponent(pParsed.password || '');
         proxyAuthHeader = `Proxy-Authorization: Basic ${Buffer.from(`${user}:${pass}`, 'utf8').toString('base64')}`;
       } catch {
-        reject(preExecError('Invalid proxy credentials encoding'));
+        reject(new ConfigError('Invalid proxy credentials encoding'));
         return;
       }
     }
@@ -1298,9 +1323,11 @@ function httpRequestOnce(
   expectedRpcId = null,
   forceFresh = false,
   alias = '',
-  binaryLimit = 0
+  binaryLimit = 0,
+  hello = false
 ) {
   // With `binaryLimit`, `body` of the answer is a Buffer of at most that many bytes.
+  // `hello` opens a new connection, keeps it for the next request, and counts `timeoutMs` from then on.
   const maxBytes = binaryLimit || MAX_RESPONSE_BYTES;
   validateEndpointUrl(url, 'endpoint');
   const parsed = new URL(url);
@@ -1323,6 +1350,7 @@ function httpRequestOnce(
     let connectTimer = null;
     let reusedPooledSocket = false;
     let gotResponse = false;
+    const respHeaders = {};
 
     const clearTimers = () => {
       if (totalTimer) {
@@ -1345,6 +1373,7 @@ function httpRequestOnce(
           dkmtStage: stage,
           dkmtReusedSocket: reusedPooledSocket,
           dkmtGotResponse: gotResponse,
+          dkmtHeaders: respHeaders,
         })
       );
     };
@@ -1364,13 +1393,26 @@ function httpRequestOnce(
 
     const attachRequest = (agentVal) => {
       reqOpts.agent = agentVal;
-      const req = transport.request(reqOpts, (res) => {
+      if (hello) {
+        for (const [name, idle] of Object.entries(agentVal.freeSockets)) {
+          if (name.startsWith(`${targetHost}:${port}:`)) idle.forEach((sock) => sock.destroy());
+        }
+      }
+      const send = (onAnswer) => {
+        const { maxSockets } = agentVal;
+        if (hello) agentVal.maxSockets = Infinity; // do not queue behind commands that are still running
+        try {
+          return transport.request(reqOpts, onAnswer);
+        } finally {
+          if (hello) agentVal.maxSockets = maxSockets;
+        }
+      };
+      const req = send((res) => {
         gotResponse = true;
         if (connectTimer) {
           clearTimeout(connectTimer);
           connectTimer = null;
         }
-        const respHeaders = {};
         for (const [k, v] of Object.entries(res.headers || {})) {
           respHeaders[k.toLowerCase()] = Array.isArray(v) ? v.join(', ') : String(v || '');
         }
@@ -1497,11 +1539,14 @@ function httpRequestOnce(
         res.on('error', (err) => finishErr(err, 'post_send'));
       });
 
-      const remMs = Math.max(50, deadlineMs - Date.now());
-      totalTimer = setTimeout(() => {
-        req.destroy();
-        finishErr(new Error('devtunnel_timeout'), phase);
-      }, remMs);
+      const limitTotal = (ms) => {
+        clearTimeout(totalTimer);
+        totalTimer = setTimeout(() => {
+          req.destroy();
+          finishErr(new Error('devtunnel_timeout'), phase);
+        }, ms);
+      };
+      limitTotal(Math.max(50, deadlineMs - Date.now()));
 
       req.on('socket', (sock) => {
         reusedPooledSocket = Boolean(req.reusedSocket);
@@ -1522,6 +1567,7 @@ function httpRequestOnce(
           sock.once('connect', () => {
             if (!isHttps) {
               onConnected();
+              if (hello) limitTotal(timeoutMs);
               if (method.toUpperCase() === 'POST') {
                 phase = 'post_send';
               }
@@ -1529,11 +1575,14 @@ function httpRequestOnce(
           });
           sock.once('secureConnect', () => {
             onConnected();
+            if (hello) limitTotal(timeoutMs);
             if (method.toUpperCase() === 'POST') {
               phase = 'post_send';
             }
           });
           sock.once('error', onConnected);
+        } else if (hello) { // already connected through the proxy
+          limitTotal(timeoutMs);
         } else if (method.toUpperCase() === 'POST') {
           // Reused Keep-Alive socket or freshly established HTTPS proxy tunnel socket
           phase = 'post_send';
@@ -1577,7 +1626,8 @@ async function httpRequest(
   connectTimeoutMs = CONNECT_TIMEOUT_MS,
   expectedRpcId = null,
   allowStaleSocketRetry = false,
-  alias = ''
+  alias = '',
+  hello = false
 ) {
   try {
     return await httpRequestOnce(
@@ -1589,7 +1639,9 @@ async function httpRequest(
       connectTimeoutMs,
       expectedRpcId,
       false,
-      alias
+      alias,
+      0,
+      hello
     );
   } catch (err) {
     const canRetryStale =
@@ -1614,7 +1666,14 @@ async function httpRequest(
   }
 }
 
-function parseRpcResponseBody(text, contentType, expectedRpcId = 1) {
+/** JSON object of a response body, or the matching JSON-RPC message of an event stream, or null. */
+function parseBodyObject(text, contentType, expectedRpcId = 1) {
+  try {
+    const obj = JSON.parse(text);
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : null;
+  } catch {
+    // Not one JSON document: maybe an event stream.
+  }
   const mediaType = String(contentType || '').split(';')[0].trim().toLowerCase();
   if (mediaType === 'text/event-stream') {
     let dataLines = [];
@@ -1648,29 +1707,13 @@ function parseRpcResponseBody(text, contentType, expectedRpcId = 1) {
         dataLines.push(val);
       }
     }
-    const found = flush();
-    if (found) return found;
-    throw new Error('Empty or invalid SSE payload');
+    return flush();
   }
-
-  const obj = JSON.parse(text);
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    throw new Error('Invalid RPC payload');
-  }
-  return obj;
+  return null;
 }
 
-function parseExecutedFalseBody(bodyText) {
-  if (!bodyText) return { executedFalse: false, message: '' };
-  let obj;
-  try {
-    obj = JSON.parse(bodyText);
-  } catch {
-    return { executedFalse: false, message: '' };
-  }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    return { executedFalse: false, message: '' };
-  }
+function parseExecutedFalse(obj) {
+  if (!obj) return { executedFalse: false, message: '' };
   const errObj = obj.error && typeof obj.error === 'object' ? obj.error : null;
   const errData = errObj && errObj.data && typeof errObj.data === 'object' ? errObj.data : null;
   const message = errObj && errObj.message ? String(errObj.message) : typeof obj.error === 'string' ? obj.error : '';
@@ -1691,35 +1734,85 @@ function buildHeaders(tunnel, expectedPc) {
   return headers;
 }
 
-function detectActualPc(respHeaders, rpcObj) {
-  if (respHeaders && respHeaders['x-dkmt-actual-computer']) {
-    return String(respHeaders['x-dkmt-actual-computer']).trim();
-  }
-  if (rpcObj && typeof rpcObj === 'object') {
-    if (rpcObj.result && rpcObj.result._dkmt && rpcObj.result._dkmt.pc) {
-      return String(rpcObj.result._dkmt.pc).trim();
-    }
-    if (rpcObj.error && rpcObj.error.data && rpcObj.error.data.actualPc) {
-      return String(rpcObj.error.data.actualPc).trim();
-    }
-  }
-  return '';
+/** Another computer answered: stop, nothing more is sent anywhere. */
+class WrongPcError extends Error {}
+
+const HEARD_FOR_MS = 25_000;
+const HELLO_LIMIT_MS = 5000;
+// When each computer last answered by name. A computer that lost an answer is forgotten, and an
+// answer to a request that began before that does not bring it back: hence the counter.
+const HEARD = new Map();
+
+function heardFrom(device, url) {
+  const key = `${url.replace(/\/(health|mcp)$/, '')} ${device.name.toLowerCase()}`;
+  if (!HEARD.has(key)) HEARD.set(key, { losses: 0, at: -Infinity });
+  return HEARD.get(key);
 }
 
-function isWrongPcResponse(expectedPc, respHeaders, rpcObj) {
-  const actualPc = detectActualPc(respHeaders, rpcObj);
-  if (actualPc && expectedPc && !namesMatch(actualPc, expectedPc)) {
-    return { wrong: true, message: `Wrong PC: expected ${expectedPc}, actual ${actualPc}` };
+// Ask for the computer's name unless it answered lately: the relay takes connections, and answers, for
+// a computer that is off. While the tool is not sent, it did not run. True when a 401 renewed the token.
+async function sayHello(device, tunnel, limitMs, secrets) {
+  const url = `${tunnel.url}/health`;
+  if (performance.now() - heardFrom(device, url).at <= HEARD_FOR_MS) return false;
+  const ask = () =>
+    askHost(device, 'GET', url, buildHeaders(tunnel), null, limitMs, CONNECT_TIMEOUT_MS, null, false, device.alias, true);
+  const off = (why) => preExecError(`host_unreachable: máy có thể đã tắt, ngủ hoặc mất mạng; ${why}`);
+  const notThere = (err) => Promise.reject(err instanceof WrongPcError || err instanceof ConfigError ? err : off(err.message));
+  let res = await ask().catch(notThere);
+  const renewed = relayRefusedToken(res) && (await tryAutoRefreshTunnelToken(tunnel, secrets));
+  if (renewed) res = await ask().catch(notThere);
+  if (res.pc) return renewed;
+  throw res.status === 401 ? preExecError('http_401') : off(`http_${res.status} without a computer name`);
+}
+
+/** 401 from the relay itself, not from the host behind it: the connect token was refused. */
+const relayRefusedToken = (res) => res.status === 401 && !res.pc;
+
+/**
+ * `httpRequest` to a computer, with `body` parsed to an object or null, plus the name it gave as `pc`.
+ * The only place that checks who answered: it looks at every status and body, and at the headers of
+ * an answer whose body never arrived.
+ */
+async function askHost(device, method, url, ...rest) {
+  const heard = heardFrom(device, url);
+  const began = heard.losses;
+  let pc = '';
+  try {
+    const res = await askHostOnce(device, method, url, ...rest);
+    pc = res.body && res.pc;
+    return res;
+  } finally {
+    if (!pc) Object.assign(heard, { losses: heard.losses + 1, at: -Infinity });
+    else if (heard.losses === began) heard.at = performance.now();
   }
-  if (rpcObj && typeof rpcObj === 'object' && rpcObj.error && typeof rpcObj.error === 'object') {
-    if (rpcObj.error.code === -32003) {
-      return { wrong: true, message: String(rpcObj.error.message || 'Wrong PC') };
+}
+
+async function askHostOnce(device, method, url, headers, ...rest) {
+  const check = (respHeaders, body) => {
+    const top = body || {};
+    const err = top.error || {};
+    const places = [top, err, err.data || {}, (top.result && top.result._dkmt) || {}];
+    const names = String(respHeaders['x-dkmt-actual-computer'] || '')
+      .split(',')
+      .concat(...places.map((p) => [p.pc, p.actualPc]))
+      .filter((n) => typeof n === 'string' && n.trim())
+      .map((n) => n.trim());
+    const other = names.find((n) => !namesMatch(n, device.name));
+    if (other) throw new WrongPcError(`Wrong PC: expected ${device.name}, actual ${other}`);
+    if (places.some((p) => ['-32003', 'WRONG_PC'].includes(String(p.code).toUpperCase()))) {
+      throw new WrongPcError(String(err.message || 'Wrong PC'));
     }
-    if (rpcObj.error.data && String(rpcObj.error.data.code || '').toUpperCase() === 'WRONG_PC') {
-      return { wrong: true, message: String(rpcObj.error.message || 'Wrong PC') };
-    }
+    return names[0] || '';
+  };
+  let res;
+  try {
+    res = await httpRequest(method, url, headers, ...rest);
+  } catch (err) {
+    check((err && err.dkmtHeaders) || {}, null);
+    throw err;
   }
-  return { wrong: false, message: '' };
+  const body = parseBodyObject(res.body, res.headers['content-type'] || '', 1);
+  return { ...res, body, pc: check(res.headers, body) };
 }
 
 const REFRESHED_TOKENS_BY_ALIAS = new Map();
@@ -1764,29 +1857,65 @@ function findDevTunnelCli() {
   return '';
 }
 
-/** Create `<file>.lock` exclusively, as dkmt-router, dkmt-hostd and dc-router.py do. */
+function isStale(file) {
+  try {
+    return Date.now() - fs.statSync(file).mtimeMs > 15000;
+  } catch {
+    return false;
+  }
+}
+
+function ownsLock(lockFile, code) {
+  try {
+    return fs.readFileSync(lockFile, 'utf8') === code;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove `<file>.lock` only while holding `<file>.lock.gd`; false when the guard is taken. */
+function removeLock(lockFile, mayRemove) {
+  try {
+    fs.closeSync(fs.openSync(`${lockFile}.gd`, 'wx'));
+  } catch {
+    return false;
+  }
+  try {
+    if (mayRemove()) fs.rmSync(lockFile, { force: true });
+  } finally {
+    fs.rmSync(`${lockFile}.gd`, { force: true });
+  }
+  return true;
+}
+
+const pause20 = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+
+function releaseLock(lockFile, code) {
+  for (let i = 0; i < 50 && !removeLock(lockFile, () => ownsLock(lockFile, code)); i += 1) pause20();
+}
+
+/** Create `<file>.lock` with a random owner code, like the other routers. '' when it stays taken. */
 function acquireLock(lockFile) {
+  const code = crypto.randomBytes(16).toString('hex');
   for (let i = 0; i < 100; i += 1) {
     try {
-      fs.closeSync(fs.openSync(lockFile, 'wx'));
-      return true;
+      fs.writeFileSync(lockFile, code, { flag: 'wx' });
+      return code;
     } catch (err) {
-      if (err.code !== 'EEXIST' && err.code !== 'EPERM') return false;
-      try {
-        if (Date.now() - fs.statSync(lockFile).mtimeMs > 15000) fs.rmSync(lockFile, { force: true });
-      } catch {
-        // released meanwhile
-      }
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+      if (err.code !== 'EEXIST' && err.code !== 'EPERM') return '';
+      if (isStale(lockFile)) removeLock(lockFile, () => isStale(lockFile));
+      pause20();
     }
   }
-  return false;
+  if (isStale(`${lockFile}.gd`)) console.error(`[dkmt] leftover lock guard, delete it by hand: ${lockFile}.gd`);
+  return '';
 }
 
 function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
   if (!sourceFile || !fs.existsSync(sourceFile)) return;
   const lockFile = `${sourceFile}.lock`;
-  if (!acquireLock(lockFile)) return;
+  const code = acquireLock(lockFile);
+  if (!code) return;
   try {
     let rawText = fs.readFileSync(sourceFile, 'utf8');
     if (rawText.startsWith('\ufeff')) rawText = rawText.slice(1);
@@ -1804,11 +1933,12 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
     const tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
     const mode = fs.statSync(sourceFile).mode & 0o777;
     fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, { encoding: 'utf8', mode });
-    fs.renameSync(tmpFile, sourceFile);
+    if (ownsLock(lockFile, code)) fs.renameSync(tmpFile, sourceFile);
+    else fs.rmSync(tmpFile, { force: true });
   } catch {
     // ignore persistence errors on read-only paths
   } finally {
-    fs.rmSync(lockFile, { force: true });
+    releaseLock(lockFile, code);
   }
 }
 
@@ -2083,20 +2213,20 @@ function pullCloudBundle(key, source) {
   return entry.promise;
 }
 
-/** Atomic replacement; the new file is readable by its owner only (mode 0600 on Unix). */
-function writePrivateJson(file, value) {
+/** Atomic replacement, not done once the lock `held` [file, code] is lost. The new file is readable by its owner only (mode 0600 on Unix). */
+function writePrivateJson(file, value, held) {
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
   try {
     fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    fs.renameSync(tmp, file);
+    if (!held || ownsLock(...held)) fs.renameSync(tmp, file);
   } finally {
     fs.rmSync(tmp, { force: true });
   }
 }
 
-function writeCloudState(bundle) {
+function writeCloudState(bundle, held) {
   const state = { rev: bundle.rev, updatedAt: bundle.updatedAt, fetchedAtEpoch: Math.floor(Date.now() / 1000) };
-  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state);
+  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state, held);
 }
 
 /** Tunnels go last, because that file marks the bootstrap as done. */
@@ -2104,16 +2234,17 @@ function materializeCloudBundle(bundle) {
   const target = path.join(CONFIG_DIR, 'dkmt-devtunnels.json');
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
   const lockFile = `${target}.lock`;
-  if (!acquireLock(lockFile)) return;
+  const code = acquireLock(lockFile);
+  if (!code) return;
   try {
     if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return; // Another process was faster.
     if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) {
-      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices);
+      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices, [lockFile, code]);
     }
-    writeCloudState(bundle);
-    writePrivateJson(target, bundle.rawTunnels);
+    writeCloudState(bundle, [lockFile, code]);
+    writePrivateJson(target, bundle.rawTunnels, [lockFile, code]);
   } finally {
-    fs.rmSync(lockFile, { force: true });
+    releaseLock(lockFile, code);
   }
 }
 
@@ -2179,9 +2310,9 @@ async function handleListDevices(devices, tunnels) {
         if (!isDirect(tun) && jwtIsExpiring(tun.token)) {
           await tryAutoRefreshTunnelToken(tun);
         }
-        const health = () => httpRequest('GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
+        const health = () => askHost(d, 'GET', `${tun.url}/health`, buildHeaders(tun), null, 3000, 3000, null, true, d.alias);
         let res = await health();
-        if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+        if (relayRefusedToken(res)) {
           if (await tryAutoRefreshTunnelToken(tun)) {
             res = await health();
           }
@@ -2189,22 +2320,17 @@ async function handleListDevices(devices, tunnels) {
         if (res.status >= 300 && res.status < 400) {
           statusText = `Offline (Redirect HTTP ${res.status} blocked)`;
         } else if (res.status === 200) {
-          const data = JSON.parse(res.body);
-          const actualPc = String((data && data.pc) || res.headers['x-dkmt-actual-computer'] || '').trim();
-          if (actualPc && !namesMatch(actualPc, d.name)) {
-            statusText = 'Misconfigured (Wrong PC)';
-          } else if (data && data.ok && actualPc && data.mcpReady) {
-            statusText = `Online (${transportLabel(tun)})`;
-          } else if (data && data.ok && actualPc && !data.mcpReady) {
-            statusText = 'Degraded (MCP not ready)';
-          } else {
+          if (!res.body || res.body.ok !== true || !res.pc) {
             statusText = 'Offline';
+          } else {
+            statusText = res.body.mcpReady === true ? `Online (${transportLabel(tun)})` : 'Degraded (MCP not ready)';
           }
         } else {
           statusText = `Offline (HTTP ${res.status}, fallback to Remote Desktop Commander)`;
         }
-      } catch {
-        statusText = 'Offline (fallback to Remote Desktop Commander)';
+      } catch (err) {
+        statusText =
+          err instanceof WrongPcError ? 'Misconfigured (Wrong PC)' : 'Offline (fallback to Remote Desktop Commander)';
       }
     }
     return `${i + 1}. ${d.alias} (${d.name})\n   Status: ${statusText}`;
@@ -2217,6 +2343,15 @@ async function handleListDevices(devices, tunnels) {
 
 function sendResponse(msg) {
   process.stdout.write(`${JSON.stringify(msg)}\n`);
+}
+
+/** Every FALLBACK_REQUIRED answer to a file change says what the other channel lacks. */
+function sendCallResponse(toolName, msg) {
+  const block = msg.result && msg.result.isError && Array.isArray(msg.result.content) ? msg.result.content[0] : null;
+  if (GUARDED_TOOLS.has(toolName) && block && String(block.text).startsWith('FALLBACK_REQUIRED')) {
+    block.text += ` Leave out expected_sha256, want_sha256. ${NO_GUARD}.`;
+  }
+  sendResponse(msg);
 }
 
 async function handleRequest(msg) {
@@ -2251,6 +2386,7 @@ async function handleRequest(msg) {
   if (msg.method === 'tools/call') {
     const params = msg.params && typeof msg.params === 'object' ? msg.params : {};
     const toolName = String(params.name || '');
+    const sendResponse = (m) => sendCallResponse(toolName, m);
     const rawArgs =
       params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments)
         ? { ...params.arguments }
@@ -2364,7 +2500,9 @@ async function handleRequest(msg) {
       if (!isDirect(tunnel) && jwtIsExpiring(tunnel.token)) {
         await tryAutoRefreshTunnelToken(tunnel, secrets);
       }
-      let res = await httpRequest(
+      const renewed = await sayHello(device, tunnel, Math.min(effectiveTimeoutMs, HELLO_LIMIT_MS), secrets);
+      let res = await askHost(
+        device,
         'POST',
         mcpUrl,
         {
@@ -2378,9 +2516,10 @@ async function handleRequest(msg) {
         READ_ONLY_TOOLS.has(toolName),
         device.alias
       );
-      if (res.status === 401 && !res.headers['x-dkmt-actual-computer']) {
+      if (relayRefusedToken(res) && !renewed) {
         if (await tryAutoRefreshTunnelToken(tunnel, secrets)) {
-          res = await httpRequest(
+          res = await askHost(
+            device,
             'POST',
             mcpUrl,
             {
@@ -2415,7 +2554,7 @@ async function handleRequest(msg) {
       }
 
       if (res.status < 200 || res.status >= 300) {
-        const execInfo = parseExecutedFalseBody(res.body);
+        const execInfo = parseExecutedFalse(res.body);
         if (CLIENT_REQ_HTTP_STATUSES.has(res.status) && execInfo.executedFalse) {
           const detail = execInfo.message ? `: ${sanitizeText(execInfo.message, secrets)}` : '';
           sendResponse({
@@ -2467,10 +2606,8 @@ async function handleRequest(msg) {
         return;
       }
 
-      let rpc;
-      try {
-        rpc = parseRpcResponseBody(res.body, res.headers['content-type'] || '', 1);
-      } catch {
+      const rpc = res.body;
+      if (!rpc) {
         if (!canAutoFallback(toolName, 'post_send')) {
           sendResponse({
             jsonrpc: '2.0',
@@ -2503,22 +2640,8 @@ async function handleRequest(msg) {
         return;
       }
 
-      const wrongCheck = isWrongPcResponse(device.name, res.headers, rpc);
-      if (wrongCheck.wrong) {
-        sendResponse({
-          jsonrpc: '2.0',
-          id,
-          error: {
-            code: -32003,
-            message: sanitizeText(wrongCheck.message, secrets),
-            data: { code: 'WRONG_PC', executed: false },
-          },
-        });
-        return;
-      }
-
       if (Object.prototype.hasOwnProperty.call(rpc, 'result')) {
-        sendResponse({ jsonrpc: '2.0', id, result: rpc.result });
+        sendResponse({ jsonrpc: '2.0', id, result: withGuardNotes(rpc.result) });
         return;
       }
       if (Object.prototype.hasOwnProperty.call(rpc, 'error')) {
@@ -2606,6 +2729,18 @@ async function handleRequest(msg) {
         },
       });
     } catch (err) {
+      if (err instanceof WrongPcError) {
+        sendResponse({
+          jsonrpc: '2.0',
+          id,
+          error: {
+            code: -32003,
+            message: sanitizeText(err.message, secrets),
+            data: { code: 'WRONG_PC', executed: false },
+          },
+        });
+        return;
+      }
       const stage = (err && err.dkmtStage) || 'post_send';
       const safeErr = sanitizeText(err ? err.message : 'unreachable', secrets);
       if (!canAutoFallback(toolName, stage)) {

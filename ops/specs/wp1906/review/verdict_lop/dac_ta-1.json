@@ -1,0 +1,110 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "ddb53a5fb59e41df688ed6afd8deb1d8bbe3b88176d310fb74d2b23684b2f777",
+  "luc": "2026-12-25T06:06:18Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "session:a40c5f62-6f4b-41e3-a0fb-faac42991cf4",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "go-nham-trust-nguoi-dung-do-so-chua-commit",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "xac-minh-song-chet-khong-an-toan-tren-nen",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "khoa-claude-json-thieu-phuc-hoi-va-xung-dot-proper-lockfile",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "sai-co-che-ci-windows-va-thieu-cap-nen-m3",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "xung-dot-hai-dang-khoa-windows-va-troi-env-khi-go",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "lo-hong-do-phu-nghiem-thu-chot-muc-3",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "go-nham-trust-nguoi-dung-do-so-chua-commit",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dung-ke-trust-tam-do-kiem-tra-khong-nguyen-tu",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xac-minh-song-chet-khong-an-toan-tren-nen",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "khoa-claude-json-thieu-phuc-hoi-va-xung-dot-proper-lockfile",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "sai-co-che-ci-windows-va-thieu-cap-nen-m3",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xung-dot-hai-dang-khoa-windows-va-troi-env-khi-go",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lo-hong-do-phu-nghiem-thu-chot-muc-3",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

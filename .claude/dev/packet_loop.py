@@ -89,7 +89,7 @@ RC_MOI_TRUONG = 10
 RC_BIEN_NHAN = 11
 RC_GATE = 12
 
-PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None}
+PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None, "deepseek": "deepseek"}
 PROVIDERS = tuple(PROVIDER_FAMILIES)
 MODEL_FAMILIES = ("claude", "openai", "gemini")
 RUNTIME_CAPABILITIES = {
@@ -99,7 +99,14 @@ RUNTIME_CAPABILITIES = {
               "codex_desktop": ("machine", "machine/local"),
               "codex_service": ("machine",)},
     "google_antigravity": {"antigravity": ("machine/local",)},
+    "deepseek": {"api_ban_va": ("machine",)},
 }
+
+
+def _ho_sai(provider, family):
+    """#1899: họ model không hợp provider. `MODEL_FAMILIES` chỉ là tập họ Antigravity phục vụ được, không gồm `deepseek`."""
+    co_dinh = PROVIDER_FAMILIES.get(provider)
+    return family != co_dinh if co_dinh else family not in MODEL_FAMILIES
 
 
 def _identity(provider, model_family=None, surface=None, transport=None):
@@ -110,12 +117,10 @@ def _identity(provider, model_family=None, surface=None, transport=None):
     transport = transport.strip() if isinstance(transport, str) else transport
     if surface == "" or transport == "":
         _die(RC_ARG, "execution_surface/transport đã khai không được rỗng")
-    if provider == "google_antigravity" and not all((family, surface, transport)):
-        _die(RC_ARG, "google_antigravity cần model_family, execution_surface và transport")
+    if provider in ("google_antigravity", "deepseek") and not all((family, surface, transport)):
+        _die(RC_ARG, f"{provider} cần model_family, execution_surface và transport")
     family = family or PROVIDER_FAMILIES[provider]
-    if family not in MODEL_FAMILIES:
-        _die(RC_ARG, f"model_family phải thuộc {MODEL_FAMILIES}")
-    if provider != "google_antigravity" and family != PROVIDER_FAMILIES[provider]:
+    if _ho_sai(provider, family):
         _die(RC_ARG, f"{provider} không thể khai model_family={family!r}")
     capabilities = RUNTIME_CAPABILITIES[provider]
     if surface is not None and surface not in capabilities:
@@ -655,6 +660,18 @@ def _state_path(state_dir: Path, packet: int) -> Path:
     return state_dir / f"wp{packet}.json"
 
 
+def _ds_hop_le(st: dict) -> bool:
+    """#1899 (ADR-0071): MỌI trường danh tính của state được đọc, không chỉ `executor`. Có `deepseek` ở đâu thì nó phải là executor đủ bộ bốn
+    và reviewer là Antigravity; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
+    nc = st["ngu_canh_lease"] if type(st.get("ngu_canh_lease")) is dict else {}
+    ex, rv = ([st[vai], st.get(f"{vai}_identity"), nc.get(vai)] for vai in ("executor", "reviewer"))
+    co = lambda x: "deepseek" in json.dumps(x, ensure_ascii=False).casefold()  # noqa: E731
+    bo_bon = {"provider": "deepseek", "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine"}
+    chua = st.get("state") == "awaiting_lease" and not nc  # chưa ghi lease; mọi chỗ khác thiếu là hỏng
+    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon)
+                                and {rv[0], *((x or {}).get("provider") for x in (rv[1:2] if chua else rv[1:]))} == {"google_antigravity"})
+
+
 def _load(state_dir: Path, packet: int) -> dict:
     p = _state_path(state_dir, packet)
     tx = globals().get("_1174_TRANSACTION")
@@ -672,6 +689,8 @@ def _load(state_dir: Path, packet: int) -> dict:
             identity = st.get(f"{role}_identity")
             if identity is not None and (type(identity) is not dict or role == "reviewer" and st["reviewer"] == "codex" and identity.get("model_family", PROVIDER_FAMILIES["codex"]) != "openai"):
                 raise ValueError(f"{role}_identity")
+        if not _ds_hop_le(st):
+            raise ValueError("deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)")
         if tx is None and _1174_same_family(st):
             _die(RC_PROVIDER, "source same-family policy required before load")
         can_duoi = _la_codex(st) * sum(r.get("provider") == st["reviewer"] for r in st["reviews"])
@@ -796,6 +815,8 @@ def _tieu_thu_comment_id(st: dict, comment_id: str | None, cho: str) -> dict:
 def cmd_init(a, state_dir: Path) -> int:
     if min(a.review_rounds_limit, a.codex_review_calls_limit) <= 0:  # #775 M1
         _die(RC_ARG, "--review-rounds-limit/--codex-review-calls-limit phải là số nguyên DƯƠNG")
+    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":
+        _die(RC_PROVIDER, "deepseek chỉ giữ vai executor, và reviewer của nó phải là google_antigravity (ADR-0071)")
     executor_identity = _identity(a.executor, a.executor_model_family,
                                   a.executor_execution_surface, a.executor_transport)
     reviewer_identity = _identity(a.reviewer, a.reviewer_model_family,
@@ -998,6 +1019,8 @@ def cmd_record_lease(a, state_dir: Path) -> int:
              f"Ghi đè lease của một packet đang chạy là hồi sinh một lượt đã cạn.")
     if moi_co:
         return _record_lease_ref(a, state_dir, st)
+    if st["executor"] == "deepseek":
+        _die(RC_GUARD, "executor deepseek phải ghi lease bằng --lease-ref: đường này không đọc điều kiện của ADR-0071")
     # Dựng ứng viên rồi đưa qua ĐÚNG hàm kiểm chung. Không tự kiểm ở đây nữa —
     # hai chỗ tự kiểm rời nhau CHÍNH LÀ finding `partial-lease-authority-bypass`.
     lease = _kiem_luoc_do_lease(
@@ -1191,6 +1214,8 @@ def cmd_record_review(a, state_dir: Path) -> int:
             f"reviewer {a.provider!r} sai nền — packet này đòi {st['reviewer']!r}",
         )
     _check_runtime_identity(a, st, "reviewer")
+    if st["executor"] == "deepseek" and "deepseek" not in HO_CANON:
+        _die(RC_BIEN_NHAN, "chưa ghi được review cho executor deepseek: HO_CANON chưa có họ deepseek (ADR-0071 điều h)")
 
     # LỚP THỨ HAI của `void-reviewing-accepts-attempt-zero`, độc lập với chốt trong
     # `cmd_void_attempt`. Một bản duyệt phải nói về một LƯỢT CÓ THẬT: có lượt đang
@@ -2731,7 +2756,7 @@ def _nc_hop_le(nc) -> bool:
             and type(nc["lease_oid"]) is str and bool(SHA_RE.match(nc["lease_oid"])) and type(nc["repo"]) is str
             and bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", nc["repo"]))
             and all(type(nc[v]) is dict and set(nc[v]) == {"provider", "model_family", "execution_surface", "transport"}
-                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in MODEL_FAMILIES
+                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*MODEL_FAMILIES, "deepseek")  # vai và ghép cặp của deepseek: `_ds_hop_le`
                     and (nc[v]["execution_surface"] is None or type(nc[v]["execution_surface"]) is str
                          and nc[v]["execution_surface"] in RUNTIME_CAPABILITIES[nc[v]["provider"]])
                     and (nc[v]["transport"] is None or type(nc[v]["transport"]) is str
@@ -2882,6 +2907,12 @@ def _apply_lease_ref(a, state_dir, st, facts):
     return RC_OK
 
 
+def _doi_ho_canon(nc: dict) -> None:
+    """#1899: họ LEASE KHAI phải có trong HO_CANON; thiếu ⇒ 11, không KeyError, không accepted."""
+    if thieu := sorted({nc[vai]["model_family"] for vai in ("executor", "reviewer")} - set(HO_CANON)):
+        _die(RC_BIEN_NHAN, f"HO_CANON chưa có họ {', '.join(thieu)} của ngữ cảnh lease (ADR-0071 điều h)")
+
+
 def _du_dieu_kien_approve(st: dict, a) -> dict:
     """M2 — vị từ DÙNG CHUNG cho MỌI verdict của packet áp ADR-0054: verdict TRONG biên nhận H phải khớp `--verdict`; biên nhận qua
     `_thieu` + `_neo_git` của validator canon (nguồn hỏng ⇒ từ chối); I8: danh tính chuẩn hoá (bí danh canon) khớp lease ở cả hai vai —
@@ -2925,6 +2956,7 @@ def _du_dieu_kien_approve(st: dict, a) -> dict:
                           and len(n.targets) == 1 and getattr(n.targets[0], "id", "") == "_BE_MAT_BI_DANH"))
         p_chuan = lambda x: _ten_provider(bnv._chuan_hoa_provider(bnv._chuoi(x) or ""))  # noqa: E731
         bm_chuan = lambda x: bd_bm.get(bnv._chuoi(x), bnv._chuoi(x))  # noqa: E731
+        _doi_ho_canon(nc)
         ho = lambda vai: HO_CANON[nc[vai]["model_family"]]  # noqa: E731 — họ LEASE KHAI, đổi sang miền canon của bien_nhan_v2
         ho_rev, ho_exec = bnv._giai_ho_model_reviewer(d)[0], bnv._giai_ho_model_executor(d)
         lop_ok = type(lop) is list and all(type(x) is dict and type(x.get("slug")) is str and SLUG_RE.fullmatch(x["slug"])
@@ -3151,6 +3183,7 @@ def cmd_accept(a, state_dir: Path) -> int:
     sha_ci = _kiem_ci(a, nc, h, state_dir)
     p3_cn, moc = _doc_connector(a.connector, nc["repo"], a.pr, h)
     slug_cn = _slug_connector(st, a, h, p3_cn) if p3_cn else []
+    _doi_ho_canon(nc)  # nhánh không có P3 connector không đi qua `_du_dieu_kien_approve`
     con_mo = {("offline", s) for s in p3_off} | {("connector", s) for s in slug_cn}
     qd, truong = (_doc_json(a.quyet_dinh_p3, RC_ARG)[0] if a.quyet_dinh_p3 else []), {"nguon", "khoa", "ten_no", "owner", "huong", "ly_do"}
     if (type(qd) is not list or not all(type(q) is dict and set(q) == truong and all(type(v) is str and v.strip() for v in q.values()) for q in qd)

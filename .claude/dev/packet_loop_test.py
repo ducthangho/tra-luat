@@ -21198,5 +21198,186 @@ MUTANTS.update({
 })
 
 
+# --- #1899 (ADR-0071): executor `deepseek` ------------------------------------------------
+_DS4, _AG4 = ("deepseek", "api_ban_va", "machine"), ("gemini", "antigravity", "machine/local")
+_ds_co = lambda dau, bo: [x for k, v in zip(("model-family", "execution-surface", "transport"), bo) if v for x in (f"--{dau}{k}", v)]  # noqa: E731
+_DS_LEASE = {"provider": "deepseek", "executor": "deepseek", "model_family": _DS4[0], "execution_surface": _DS4[1], "transport": _DS4[2],
+             "reviewer": "google_antigravity", "reviewer_model_family": _AG4[0], "reviewer_execution_surface": _AG4[1],
+             "reviewer_transport": _AG4[2], "du_kien_dong_them": 100, "chi_dinh_executor": "deepseek@ADR-0071"}
+_DS_BEGIN = ("begin-attempt", "--provider", "deepseek")
+
+
+def _ds_init(c, executor="deepseek", reviewer="google_antigravity", ex=_DS4, rv=_AG4):
+    return (rc_o_e := c.init(sd := c.sd(), executor=executor, reviewer=reviewer, lease=False,
+                             extra=(*_ds_co("executor-", ex), *_ds_co("reviewer-", rv))))[0], sd, rc_o_e[2]
+
+
+def _ds_doi(rc_doi, noi, kq, ten, sd=None, truoc=None):  # có `sd` thì đòi state nguyên từng byte
+    if _co_banner(kq[2]):
+        raise AssertionError(f"{ten}: đòi rc={rc_doi}, CLI sập: {_txt(kq[2]).strip().splitlines()[-1]}")
+    _doi(rc_doi, kq[0], kq[2], ten)
+    if noi not in _txt(kq[2]):
+        raise AssertionError(f"{ten}: thông báo phải chứa {noi!r}: {_txt(kq[2])!r}")
+    if sd and (sd / "wp55.json").read_bytes() != truoc:
+        raise AssertionError(f"{ten}: state đổi")
+
+
+def _ds_vong(c, bien, rc_lease=0, noi="", **doi):
+    """init → record-lease --lease-ref trên lease deepseek hợp lệ (đổi thêm `doi`; None = bỏ trường). `bien` rỗng = lane ADR-0054."""
+    w = _kho812(c, bien)
+    _r812_doi_lease(w, {**_DS_LEASE, **doi})
+    rc, sd, e = _ds_init(c)
+    _doi(0, rc, e, "init deepseek")
+    (c.tmp / "cm.json").write_text(json.dumps([{"user": {"login": "github-actions[bot]"}, "body": "lease_id: wp55-r1-g1-claude", "issue_url": _API834 + "issues/55"}]))
+    r = lambda lenh, *a: run(c.script, [lenh, "--packet", 55, *a], sd, {"GITHUB_ACTOR": ""})  # noqa: E731
+    _ds_doi(rc_lease, noi, r("record-lease", "--lease-ref", "origin/ops/wp55-spec", "--lease-path", "ops/leases/l.yaml",
+                             "--lease-comments", c.tmp / "cm.json", "--root", w), "record-lease")
+    return w, sd, r
+
+
+def case_ds1899_init(c: Ctx):
+    rc, sd, e = _ds_init(c)
+    _doi(0, rc, e, "P01 init hợp lệ")
+    _doi(0, *run(c.script, ["status", "--packet", 55], sd)[::2], "P01 đọc lại state chưa có lease")
+    for i, ten in enumerate(("họ", "surface", "transport")):
+        _ds_doi(2, "deepseek cần", _ds_init(c, ex=tuple(v for v in (*_DS4[:i], None, *_DS4[i + 1:]))), f"P02 thiếu {ten}")
+    _ds_doi(2, "deepseek không thể khai model_family='openai'", _ds_init(c, ex=("openai", *_DS4[1:])), "P03 họ openai")
+    _ds_doi(4, "deepseek chỉ giữ vai executor", _ds_init(c, "claude", "deepseek", (), ()), "P04 reviewer deepseek, không cờ reviewer")
+    _ds_doi(4, "deepseek chỉ giữ vai executor", _ds_init(c, "claude", "deepseek", (), _DS4), "P04 reviewer deepseek, đủ cờ")
+    _ds_doi(4, "phải là google_antigravity", _ds_init(c, reviewer="claude", rv=()), "P04 executor deepseek, reviewer claude")
+    _ds_doi(2, "google_antigravity không thể khai model_family='deepseek'",
+            _ds_init(c, "google_antigravity", "claude", ("deepseek", *_AG4[1:]), ()), "P05 Antigravity họ deepseek")
+
+
+def case_ds1899_state(c: Ctx):
+    """P06 trên luồng MẶC ĐỊNH (`luat_adr0054` False): mỗi ca đổi một chỗ trong state hợp lệ rồi đọc lại bằng `status`."""
+    _, sd, r = _ds_vong(c, "khong_kich_hoat")
+    goc = _st(sd)
+    _kiem(sd, "fixture phải là luồng mặc định", luat_adr0054=False)
+    nc = goc["ngu_canh_lease"]
+    ds, ag, cl = nc["executor"], nc["reviewer"], {**dict.fromkeys(nc["executor"]), "provider": "claude", "model_family": "claude"}
+    ho = lambda x, f="deepseek": {**x, "model_family": f}  # noqa: E731
+    doi_nc = lambda ex=ds, rv=ag: {"ngu_canh_lease": {**nc, "executor": ex, "reviewer": rv}}  # noqa: E731
+    bo = lambda ex, rv: {"executor": ex["provider"], "reviewer": rv["provider"], "executor_identity": ex, "reviewer_identity": rv, **doi_nc(ex, rv)}  # noqa: E731
+    cl_ag, ag_cl = bo(cl, ag), bo(ag, cl)   # hai gốc không nhắc deepseek
+    for ten, doi in (
+            ("gốc deepseek", {}), ("gốc claude", cl_ag), ("gốc AG", ag_cl),
+            ("claude: reviewer", {**cl_ag, "reviewer": "deepseek"}), ("claude: họ reviewer_identity", {**cl_ag, "reviewer_identity": ho(ag)}),
+            ("claude: nc.reviewer", {**cl_ag, **doi_nc(cl, ds)}), ("claude: họ nc.reviewer", {**cl_ag, **doi_nc(cl, ho(ag))}),
+            ("AG: họ executor_identity", {**ag_cl, "executor_identity": ho(ag)}), ("AG: họ nc.executor", {**ag_cl, **doi_nc(ho(ag), cl)}),
+            ("nc.reviewer là deepseek", doi_nc(rv=ds)), ("nc.reviewer họ deepseek", doi_nc(rv=ho(ag))), ("nc.reviewer là claude", doi_nc(rv=cl)),
+            ("nc.reviewer vắng", doi_nc(rv=None)), ("nc.executor họ openai", doi_nc(ho(ds, "openai"))), ("nc vắng sau khi đã leased", {"ngu_canh_lease": None}),
+            ("executor_identity vắng", {"executor_identity": None}), ("executor_identity thiếu surface", {"executor_identity": {**ds, "execution_surface": None}}),
+            ("reviewer_identity vắng", {"reviewer_identity": None}), ("reviewer_identity họ deepseek", {"reviewer_identity": ho(ag)}),
+            ("reviewer deepseek", {"reviewer": "deepseek"}), ("reviewer claude", {"reviewer": "claude"}), ("executor claude", {"executor": "claude"})):
+        (sd / "wp55.json").write_text(json.dumps({**goc, **doi}))
+        _ds_doi(*((0, "") if ten.startswith("gốc") else (8, "deepseek sai vai")), r("status"), f"P06 {ten}")
+
+
+def case_ds1899_begin(c: Ctx):
+    _, sd, r = _ds_vong(c, "")
+    _ds_doi(2, "deepseek cần", r(*_DS_BEGIN), "P07 thiếu danh tính")
+    _ds_doi(2, "không thể khai", r(*_DS_BEGIN, *_ds_co("", ("openai", *_DS4[1:]))), "P07 họ openai")
+    _doi(0, *r(*_DS_BEGIN, *_ds_co("", _DS4))[::2], "P07 đủ bộ bốn")
+
+
+def case_ds1899_lease_sai(c: Ctx):
+    """P08: cổng lease từ chối ⇒ 7; chốt hình dạng sẵn có chạy trước ⇒ 2; lease Claude hợp lệ cho packet deepseek ⇒ 4."""
+    cl = dict(zip(("provider", "executor", "model_family", "execution_surface", "transport"), ("claude",) * 3 + ("claude_code", "machine/local")))
+    for ten, rc, noi, doi in (("a", 7, "chi_dinh_executor", {"chi_dinh_executor": None}), ("b", 2, "role/identity", {"role": "reviewer"}),
+                              ("c", 4, "khác state", {**cl, "du_kien_dong_them": None, "chi_dinh_executor": None})):
+        (c.tmp / ten).mkdir()
+        _, sd, _ = _ds_vong(Ctx(c.script, c.tmp / ten), "", rc, noi, **doi)
+        _kiem(sd, f"P08 {ten}", state="awaiting_lease", ngu_canh_lease=None)
+    _, sd, _ = _ds_init(c)
+    _ds_doi(7, "deepseek phải ghi lease bằng --lease-ref", c.cap_lease(sd), "P10 đường record-lease cũ")
+    _kiem(sd, "P10", state="awaiting_lease", lease=None)
+
+
+def _ca_ds_review(bien):
+    def ca(c):
+        """P09: không biên nhận, biên nhận họ deepseek, biên nhận họ claude đều ra 11 đúng lý do, state nguyên byte."""
+        w, sd, r = _ds_vong(c, bien)
+        h = _g(w, "rev-parse", "refs/remotes/origin/agent/wp55-g1-claude")
+        for a in ((*_DS_BEGIN, *_ds_co("", _DS4)), ("record-post", "--for", "reviewing", "--comment-id", "9000055002"),
+                  ("transition", "--to", "reviewing", "--comment-id", "9000055002", "--head-sha", h)):
+            _doi(0, *r(*a)[::2], a[0])
+        truoc = (sd / "wp55.json").read_bytes()
+        for ho in (None, "deepseek", "claude"):
+            (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, h, _st(sd)["ngu_canh_lease"]["spec_hash"], bn={
+                "executor_provider": ho or "claude", "model_executor_identity": {"model_family": ho, "model_evidence": "do_may", "model_evidence_ref": "r"},
+                "model_reviewer_identity": {"provider": "google_antigravity", "surface": "antigravity", "transport": "machine/local", "session_run_id": "s",
+                                            "model_family": "gemini", "model_evidence": "do_may", "model_evidence_ref": "r"}})))
+            _ds_doi(11, "HO_CANON chưa có họ deepseek", r(
+                "record-review", "--provider", "google_antigravity", *_ds_co("", _AG4), "--verdict", "approve", "--reviewed-sha", h,
+                *(("--bien-nhan", c.tmp / "bn.yaml", "--root", w) if ho else ())), f"P09 biên nhận họ {ho}", sd, truoc)
+    return ca
+
+
+def _ds_pending(x, w=None, h=None):
+    """Sửa tay state approved_pending thật (executor claude) thành của deepseek; `_load` vẫn nhận."""
+    st, khoa = _st(x["sd"]), ("provider", "model_family", "execution_surface", "transport")
+    ds, ag = dict(zip(khoa, ("deepseek", *_DS4))), dict(zip(khoa, ("google_antigravity", *_AG4)))
+    _sua813(x["sd"], executor="deepseek", reviewer="google_antigravity", executor_identity=ds, reviewer_identity=ag,
+            ngu_canh_lease={**st["ngu_canh_lease"], "executor": ds, "reviewer": ag}, reviews=[{**i, "provider": "google_antigravity"} for i in st["reviews"]])
+
+
+def _ds_accept(c, p3_cn):
+    rc, sd, e, truoc, _ = _r834(c, _ds_pending, p3_cn=p3_cn, env={"GITHUB_ACTOR": ""})
+    _ds_doi(11, "HO_CANON chưa có họ deepseek", (rc, b"", e), f"P09 accept, P3 connector {p3_cn}", sd, truoc)
+
+
+def case_ds1899_mo_lai(c: Ctx):
+    rc, sd, e, _ = _r812(c, "review", env={"GITHUB_ACTOR": ""})
+    _doi(0, rc, e, "nền approved_pending")
+    _ds_pending({"sd": sd})
+    w, truoc = c.tmp / "kho" / "w", (sd / "wp55.json").read_bytes()
+    (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, _st(sd)["pending_sha"], _st(sd)["ngu_canh_lease"]["spec_hash"], bn={"verdict": "changes_requested"})))
+    for nn in ("ci-do", "connector"):
+        _ds_doi(11, "HO_CANON chưa có họ deepseek", run(c.script, [
+            "mo-lai", "--packet", 55, "--root", w, "--pr", 55, "--nguyen-nhan", nn, "--bien-nhan", c.tmp / "bn.yaml", "--finding-id", "a-b", "--connector", "x"], sd), f"P09 mo-lai {nn}", sd, truoc)
+
+
+CASES += [(n[5:], f) for n, f in list(globals().items()) if n.startswith("case_ds1899_")] + [
+    ("ds1899_accept", lambda c: _ds_accept(c, False)), ("ds1899_accept_connector", lambda c: _ds_accept(c, True)),
+    ("ds1899_review_mac_dinh", _ca_ds_review("khong_kich_hoat")), ("ds1899_review_0054", _ca_ds_review(""))]
+MUTANTS["r812_bo_h_check"][2].append("ds1899_lease_sai")
+_DS_REVIEW, _DS_APPROVE = '    if st["executor"] == "deepseek" and "deepseek" not in HO_CANON:\n', "        _doi_ho_canon(nc)\n"
+_DS_LOAD = '        if not _ds_hop_le(st):\n            raise ValueError("deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)")\n'
+_DS_SAU, _DS_CROSS = '            _die(RC_PROVIDER, "source same-family policy required before load")\n', "    # Cross-provider: chặn NGAY từ init"
+_DS_VAI = 'if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":'
+_DS_INIT = f'    {_DS_VAI}\n        _die(RC_PROVIDER, "deepseek chỉ giữ vai executor, và reviewer của nó phải là google_antigravity (ADR-0071)")\n'
+_DS_CHUA, _DS_RV = 'st.get("state") == "awaiting_lease" and not nc', '{rv[0], *((x or {}).get("provider") for x in (rv[1:2] if chua else rv[1:]))}'
+MUTANTS.update({
+    "ds_bo_provider": ('"google_antigravity": None, "deepseek": "deepseek"}', '"google_antigravity": None}', ["ds1899_init"]),
+    "ds_khong_doi_du": ('if provider in ("google_antigravity", "deepseek") and not all(', 'if provider in ("google_antigravity",) and not all(', ["ds1899_init", "ds1899_begin"]),
+    "ds_bo_so_ho": ("    if _ho_sai(provider, family):\n", "    if False:\n", ["ds1899_init", "ds1899_begin"]),
+    "ds_ag_muon_ho": ('MODEL_FAMILIES = ("claude", "openai", "gemini")', 'MODEL_FAMILIES = ("claude", "openai", "gemini", "deepseek")', ["ds1899_init"]),
+    "ds_init_bo_vai": (_DS_VAI, 'if a.executor == "deepseek" and a.reviewer != "google_antigravity":', ["ds1899_init"]),
+    "ds_init_bo_reviewer_ag": (_DS_VAI, 'if a.reviewer == "deepseek":', ["ds1899_init"]),
+    "ds_init_sau_identity": ((_DS_INIT, _DS_CROSS), ("", _DS_INIT + _DS_CROSS), ["ds1899_init"]),
+    "ds_load_doi_nc_tu_init": (_DS_CHUA, "False", ["ds1899_init"]),
+    "ds_load_sau_same_family": ((_DS_LOAD, _DS_SAU), ("", _DS_SAU + _DS_LOAD), ["ds1899_state"]),
+    **{f"ds_load_{ten}": (tim, thay, ["ds1899_state"]) for ten, tim, thay in (
+        ("khong_goi", _DS_LOAD, ""), ("chi_0054", _DS_LOAD, _DS_LOAD.replace("if ", 'if st.get("luat_adr0054") and ', 1)),
+        ("chi_khi_executor", _DS_LOAD, _DS_LOAD.replace("if ", 'if "deepseek" in (st["executor"], (st.get("executor_identity") or {}).get("provider")) and ', 1)),
+        ("bo_executor", 'ex[:2] == ["deepseek", bo_bon] and ', ""), ("bo_ten_executor", 'ex[:2] == ["deepseek", bo_bon]', "ex[1] == bo_bon"),
+        ("bo_identity", 'ex[:2] == ["deepseek", bo_bon]', 'ex[0] == "deepseek"'), ("bo_ho_reviewer", " and not co(rv)", ""),
+        ("bo_reviewer_ag", _DS_RV, '{"google_antigravity"}'), ("bo_ten_reviewer", _DS_RV, _DS_RV.replace("rv[0], ", "")),
+        ("bo_nc_reviewer", _DS_RV, '{rv[0], (rv[1] or {}).get("provider")}'), ("bo_identity_reviewer", _DS_RV, _DS_RV.replace("else rv[1:]", "else rv[2:]")),
+        ("vang_duoc_qua", _DS_RV, '{rv[0], *(x["provider"] for x in rv[1:] if x)}'), ("bo_ngu_canh", "(chua or ex[2] == bo_bon)", "True"),
+        ("nc_vang_luon_dat", _DS_CHUA, "not nc"))},
+    "ds_nc_khong_nhan_ho": ('in (*MODEL_FAMILIES, "deepseek")', "in MODEL_FAMILIES", ["ds1899_begin"]),
+    "ds_duong_cu_mo": ('    if st["executor"] == "deepseek":\n        _die(RC_GUARD', "    if False:\n        _die(RC_GUARD", ["ds1899_lease_sai"]),
+    "ds_review_bo_chot": (_DS_REVIEW, "    if False:\n", ["ds1899_review_mac_dinh", "ds1899_review_0054"]),
+    "ds_accept_bo_chot": ("    _doi_ho_canon(nc)  # nhánh", "    pass  # nhánh", ["ds1899_accept"]),
+    **{f"ds_{ten}": (tim, tim.replace(a, b, 1), [f"ds1899_{dich}"]) for ten, tim, a, b, dich in (
+        ("review_chi_0054", _DS_REVIEW, "if ", "if _pending_human_lane(st) and ", "review_mac_dinh"),
+        ("review_chi_mac_dinh", _DS_REVIEW, "if ", "if not _pending_human_lane(st) and ", "review_0054"),
+        ("approve_chi_duyet", _DS_APPROVE, "_doi", 'a.verdict == "approve" and _doi', "mo_lai"),
+        ("approve_chi_am", _DS_APPROVE, "_doi", 'a.verdict != "approve" and _doi', "accept_connector"))},
+})
+
+
 if __name__ == "__main__":
     sys.exit(main())

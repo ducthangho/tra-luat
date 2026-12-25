@@ -737,7 +737,8 @@ def rlagy_khong_job(b):
         sau.append((kq, p.wait.call_count))
     for i, (kq, cho) in enumerate(sau[:3], 1):
         b.chot(kq == (None, ""), f"tra{i}")
-        b.chot(i == 1 or cho == 2, f"cho{i}")
+        if i > 1:
+            b.chot(cho == 2, f"cho{i}")
 
 
 CAC_CA = (rlagy_giao_dien, rlagy_ket, rlagy_treo, rlagy_khong_job, rlagy_api, rlagy_b8_san_phien_ban, rlagy_b6_3a_nguon, rlagy_b6_loi_nguon, rlagy_khoa_gia, rlagy_han, rlagy_kq, rlagy_go, rlagy_sub, rlagy_thu_tu, rlagy_doctor, rlagy_cam_tra, rlagy_nap_loi, rlagy_dung_env_loi, rlagy_khop_bo_loc)

@@ -99,7 +99,7 @@ def moi_truong_hook():
 _RUFF_PROBED = {}
 
 
-def _ruff_01515_that(env):
+def _ruff_0178_that(env):
     path = shutil.which("ruff", path=env.get("PATH"))
     if not path:
         return None
@@ -107,7 +107,7 @@ def _ruff_01515_that(env):
         try:
             probe = subprocess.run([path, "--version"], capture_output=True, text=True,
                                    encoding="utf-8", errors="replace", env=env, timeout=20)
-            ok = probe.returncode == 0 and probe.stdout.strip() == "ruff 0.15.15"
+            ok = probe.returncode == 0 and probe.stdout.strip() == "ruff 0.17.8"
         except (OSError, subprocess.SubprocessError):
             ok = False
         _RUFF_PROBED[path] = path if ok else None
@@ -115,12 +115,12 @@ def _ruff_01515_that(env):
 
 
 def _kiem_bang_that(g, goc, env=None):
-    """Chạy guard với Ruff 0.15.15 thật; thiếu/sai bản thì fail-closed."""
+    """Chạy guard với Ruff 0.17.8 thật; thiếu/sai bản thì fail-closed."""
     env = moi_truong_do() if env is None else env
     args = [sys.executable, "-B", str(g), "--kiem-bang", str(goc)]
-    if _ruff_01515_that(env) is None:
+    if _ruff_0178_that(env) is None:
         return subprocess.CompletedProcess(
-            args, 4, "", "KHONG DO DUOC: can Ruff 0.15.15 that tren PATH\n")
+            args, 4, "", "KHONG DO DUOC: can Ruff 0.17.8 that tren PATH\n")
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
                           env=env, timeout=400)
 
@@ -363,7 +363,7 @@ def _chay_that(mau, thu_muc):
     """Chay lenh THAT trong thu muc tam; tra True neu tep dich XUAT HIEN (lo co that)."""
     dich = pathlib.Path(thu_muc) / "ra.txt"
     env = _moi_truong_git_repo()
-    if mau.startswith("ruff ") and _ruff_01515_that(env) is None:
+    if mau.startswith("ruff ") and _ruff_0178_that(env) is None:
         return False
     # Hai template GHI_336 la argv don gian co chu y. Khong dua duong Windows qua bo
     # tach POSIX: thay placeholder sau khi tach bang khoang trang giu nguyen destination.
@@ -605,12 +605,12 @@ def t43_hook_quyet_dinh_duoi_code_page_mac_dinh(g):
             f"decision child default-code-page={mac_dinh} · non-ASCII write={quyet}")
 
 
-def t44_thieu_Ruff_01515_lam_cong_do(_g):
+def t44_thieu_Ruff_0178_lam_cong_do(_g):
     with tempfile.TemporaryDirectory(prefix="tl336-no-ruff-") as d:
         env = moi_truong_do()
         env["PATH"] = d
         r = _kiem_bang_that(GUARD, HERE.parent.parent, env)
-    ok = r.returncode != 0 and "Ruff 0.15.15" in (r.stderr or "")
+    ok = r.returncode != 0 and "Ruff 0.17.8" in (r.stderr or "")
     return (ok, f"PATH khong Ruff -> rc={r.returncode} · fail-closed={ok}")
 
 
@@ -956,7 +956,7 @@ CA = [t1_agent_bi_chan_moi_hinh_dang_ghi, t2_ca_hai_agent_deu_bi_chan,
       t41_co_GLOBAL_DON_khong_lam_lech_ten_lenh,
       t42_bo_dem_khoa_theo_BAM_khong_theo_THOI_GIAN,
       t43_hook_quyet_dinh_duoi_code_page_mac_dinh,
-      t44_thieu_Ruff_01515_lam_cong_do,
+      t44_thieu_Ruff_0178_lam_cong_do,
       t45_windows_bang_dot_bien_RONG_thi_KHONG_dat,
       t46_dong_windows_KHONG_gia_dang_dong_linux,
       t47_vi_tu_nen_chi_cat_dot_bien_tren_nt,

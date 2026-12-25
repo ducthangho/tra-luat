@@ -468,8 +468,7 @@ class Far:
                 outer.seen.append((kind, self.client_address[1]))
                 a = CUT if self.dead else plan(next(turn[kind]))
                 if a in (SILENT, CUT):
-                    outer.over.wait(60 if a == SILENT else 1)
-                    self.close_connection = True
+                    self.close_connection = outer.over.wait(60 if a == SILENT else 1) or True
                     return
                 time.sleep(a.wait)
                 self.dead = a.last
@@ -555,8 +554,7 @@ def far_cases(router, tmp, kind):
 
     def late_answer_does_not_hide_a_loss():
         with session(tool=lambda n: {2: say(wait=3), 3: CUT}.get(n, ok)) as far:
-            assert far.call() == 0 and far.ask() is None
-            time.sleep(0.5)
+            assert far.call() == 0 and far.ask() is time.sleep(0.5)
             far.ask()
             assert [far.answer(), far.answer(), far.call()] == [4, 0, 0], far.seen
             assert far.kinds() == "health tool tool tool health tool", far.seen
@@ -564,12 +562,10 @@ def far_cases(router, tmp, kind):
     def the_limit_of_connections_comes_back():
         with session(tool=lambda n: say(wait=0.5)) as far:
             for n in (2, 10):
-                far.ask(n)
-                assert [far.answer() for _ in range(n)] == n * [0], far.seen
+                assert not far.ask(n) and [far.answer() for _ in range(n)] == n * [0], far.seen
             assert len({port for _, port in far.seen}) == 8, far.seen
 
-    no, keep = say(401, named=False), {"DKMT_DISABLE_TOKEN_AUTOREFRESH": "1"}
-    off = partial(one_call, says="host_unreachable")
+    no, keep, off = say(401, named=False), {"DKMT_DISABLE_TOKEN_AUTOREFRESH": "1"}, partial(one_call, says="host_unreachable")
     cases = {
         "silent": partial(off, 20, "health", SILENT),
         "silent:connect_10_s": partial(off, 20, "health", SILENT, DKMT_CONNECT_TIMEOUT_MS="10000",
@@ -823,7 +819,9 @@ def hostd_cases(hostd: str, tmp: Path):
     def waits_for_the_command(replace):
         # This child outlives its stdin, so only the host can end it.
         with Rig(tail="" if replace else "rl.removeAllListeners('close'); setTimeout(() => {}, 30000);") as r:
-            answer = in_background(r.call, "echo", text="done", late_ms=2500)
+            answer, end = in_background(r.call, "echo", text="done", late_ms=2500), time.time() + 30
+            while not (r.home / "dc.js.log").exists() and time.time() < end:  # the command has not arrived yet
+                time.sleep(0.05)
             r.start() if replace else r.run("stop")
             if replace:
                 (r.home / "second").write_text(r.state.read_text(encoding="utf-8"), encoding="utf-8")
@@ -1143,6 +1141,7 @@ def main() -> int:
                                            else SKILL / "rust/dkmt-hostd/target/debug/dkmt-hostd"))
     ap.add_argument("--only")
     a = ap.parse_args()
+    sys.stdout.reconfigure(errors="backslashreplace")  # a console that cannot show a reason must not end the run
     cases = {}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) \
             else tempfile.TemporaryDirectory() as d:

@@ -117,7 +117,7 @@ def _phien_cho(goc: Path):
 # ĐÂY CHỈ LÀ DANH SÁCH CẤM, và một danh sách cấm KHÔNG BAO GIỜ ĐỦ. Giữ lại vì thông
 # điệp của nó chỉ đúng tên bệnh ("agent tự ký cho mình"), nhưng thứ thật sự chặn là
 # `NGUOI_CO_THAM_QUYEN` bên dưới.
-PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None}
+PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None, "deepseek": "deepseek"}
 PROVIDERS = tuple(PROVIDER_FAMILIES)
 MODEL_FAMILIES = ("claude", "openai", "gemini")
 RUNTIME_CAPABILITIES = {
@@ -127,8 +127,16 @@ RUNTIME_CAPABILITIES = {
               "codex_desktop": ("machine", "machine/local"),
               "codex_service": ("machine",)},
     "google_antigravity": {"antigravity": ("machine/local",)},
+    "deepseek": {"api_ban_va": ("machine",)},
     "human": {"manual_audit": ("human",)},
 }
+TRAN_DONG_DEEPSEEK = 100   # ADR-0071
+
+
+def _ho_sai(provider, family):
+    """#1899: họ model không hợp provider. `MODEL_FAMILIES` chỉ là tập họ Antigravity phục vụ được, không gồm `deepseek`."""
+    co_dinh = PROVIDER_FAMILIES.get(provider)
+    return family != co_dinh if co_dinh else family not in MODEL_FAMILIES
 
 
 def _kiem_capability_khai(lease, provider, surface_key, transport_key, *, required=False):
@@ -211,8 +219,7 @@ def _kiem_provider_identity(lease):
     transport = str(lease.get("transport") or "").strip()
     if provider == "google_antigravity" and not all((declared_family, surface, transport)):
         raise Chan(RC_NOI_DUNG, "google_antigravity cần model_family, execution_surface, transport")
-    if declared_family and (declared_family not in MODEL_FAMILIES or
-                            (PROVIDER_FAMILIES[provider] and declared_family != PROVIDER_FAMILIES[provider])):
+    if declared_family and _ho_sai(provider, declared_family):
         raise Chan(RC_NOI_DUNG, f"model_family không hợp lệ: {declared_family!r}")
     family = declared_family or PROVIDER_FAMILIES[provider]
     _kiem_capability_khai(lease, provider, "execution_surface", "transport",
@@ -256,8 +263,7 @@ def _kiem_provider_identity(lease):
                                         (reviewer, declared_reviewer_family, reviewer_family)):
         if actor == "human" and declared:
             raise Chan(RC_NOI_DUNG, "human reviewer không có model_family")
-        if declared and (declared not in MODEL_FAMILIES or
-                         (PROVIDER_FAMILIES.get(actor) and declared != PROVIDER_FAMILIES[actor])):
+        if declared and _ho_sai(actor, declared):
             raise Chan(RC_NOI_DUNG, f"model_family không khớp provider {actor!r}: {declared!r}")
         if actor == "google_antigravity" and not effective:
             raise Chan(RC_NOI_DUNG, "google_antigravity cần model_family")
@@ -275,6 +281,41 @@ def _kiem_provider_identity(lease):
     if claims_cross and reviewer and reviewer != "human" and (executor == reviewer or
                     (executor_family and reviewer_family and executor_family == reviewer_family)):
         raise Chan(RC_LOP, "reviewer cùng provider hoặc model family không đạt cross-review")
+
+
+def _kiem_deepseek(lease):
+    """#1899 (ADR-0071): MỌI luật về `deepseek` ở cổng lease, chạy trước `_kiem_provider_identity`; đọc giá trị KHAI, không đọc giá trị
+    suy ra. Lease không nhắc `deepseek` ở trường danh tính nào thì trả về ngay."""
+    v = {k: str(lease.get(k) or "").strip() for k in (
+        "role", "provider", "executor", "reviewer", "model_family", "execution_surface", "transport", "reviewer_model_family",
+        "executor_model_family", "executor_execution_surface", "executor_transport")}
+    co = lambda *khoa: any("deepseek" in v[k].casefold() for k in khoa)  # noqa: E731
+    if co("reviewer") or v["role"] == "reviewer" and co("provider"):
+        raise Chan(RC_LOP, "deepseek không giữ vai reviewer (ADR-0071)")
+    if (co("reviewer_model_family") or co("model_family") and not co("provider")
+            or co("executor_model_family") and not co("executor")):
+        raise Chan(RC_NOI_DUNG, "model_family deepseek chỉ đi với provider deepseek")
+    if not co("provider", "executor"):
+        return
+    if v["role"] not in ("executor", "reviewer"):
+        raise Chan(RC_LOP, f"lease deepseek cần role executor hoặc reviewer, được {v['role']!r}")
+    if v["role"] == "reviewer" and v["provider"] not in ("google_antigravity", "human"):
+        raise Chan(RC_LOP, f"executor deepseek chỉ được google_antigravity hoặc human review, được provider {v['provider']!r}")
+    dau = "executor_" if v["role"] == "reviewer" else ""
+    for khoa, dung in {"provider": v["provider"] if dau else "deepseek", "executor": "deepseek", dau + "model_family": "deepseek",
+                       dau + "execution_surface": "api_ban_va", dau + "transport": "machine"}.items():
+        if v[khoa] != dung:
+            raise Chan(RC_NOI_DUNG, f"executor deepseek cần {khoa}: {dung}, được {v[khoa]!r}")
+    if dau:
+        return
+    dong = lease.get("du_kien_dong_them")
+    if type(dong) is not int or not 1 <= dong <= TRAN_DONG_DEEPSEEK:
+        raise Chan(RC_NOI_DUNG, f"lease deepseek cần du_kien_dong_them là số nguyên 1..{TRAN_DONG_DEEPSEEK}, được {dong!r}")
+    if lease.get("chi_dinh_executor") != "deepseek@ADR-0071":
+        raise Chan(RC_LOP, "lease deepseek cần chi_dinh_executor: deepseek@ADR-0071 (ADR-0045)")
+    if v["reviewer"] != "google_antigravity":
+        raise Chan(RC_LOP, f"lease deepseek cần reviewer: google_antigravity, được {v['reviewer']!r}")
+
 
 # CHỐT THẬT — danh sách CHO PHÉP, không phải danh sách cấm.
 #
@@ -1123,6 +1164,7 @@ def kiem(lease: dict, tep=None, goc=None, bo_qua_han: bool = False) -> tuple:
     thieu = [k for k in BAT_BUOC if lease.get(k) in (None, "")]
     if thieu:
         raise Chan(RC_NOI_DUNG, f"thiếu trường bắt buộc: {', '.join(thieu)}")
+    _kiem_deepseek(lease)
     _kiem_provider_identity(lease)
 
     nguoi_cap = str(lease["granted_by"]).strip()

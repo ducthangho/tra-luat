@@ -12,6 +12,10 @@ ba thuộc tính sau provider phải dừng. Claude Code và Codex giữ identit
 ghi `cross_approved`; chỉ review độc lập trên exact SHA mới có thể được xét assurance.
 Danh tính này không cấp lease: người cấp vẫn phải qua allowlist và authority bền.
 
+`deepseek` là provider riêng, chỉ giữ vai Executor. Bộ bốn duy nhất hợp lệ là `provider: deepseek`,
+`model_family: deepseek`, `execution_surface: api_ban_va`, `transport: machine`: gọi API, nhận văn bản, không có
+công cụ và không có quyền vào kho. Reviewer là `google_antigravity`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
+
 - **Trạng thái:** Thiết kế đã chốt qua grilling ngày 2026-08-03
 - **Protocol version:** 1
 - **Governance baseline:** MCR-54-02, chấp thuận ngày 2026-08-08
@@ -230,7 +234,7 @@ write_set:
   - type: exact | prefix
     path: <repo-relative-path>
 depends_on: []
-executor: claude | codex | google_antigravity
+executor: claude | codex | google_antigravity | deepseek
 environment: cloud | local
 risk: normal | sensitive
 review_class: routine | systemic | sensitive
@@ -334,11 +338,13 @@ Lease gồm:
 ```yaml
 packet_id: wp<issue>
 role: executor
-executor: claude | codex | google_antigravity
-provider: claude | codex | google_antigravity  # phải khớp executor của lease Executor
-model_family: claude | openai | gemini          # AG khai họ model thực chạy
-execution_surface: <actual-surface>             # AG: antigravity
-transport: <actual-transport>                   # AG: machine/local
+executor: claude | codex | google_antigravity | deepseek
+provider: claude | codex | google_antigravity | deepseek  # phải khớp executor của lease Executor
+model_family: claude | openai | gemini | deepseek  # AG khai họ model thực chạy
+execution_surface: <actual-surface>             # AG: antigravity; deepseek: api_ban_va
+transport: <actual-transport>                   # AG: machine/local; deepseek: machine
+du_kien_dong_them: <integer>                    # chỉ lease deepseek, ADR-0071
+chi_dinh_executor: deepseek@ADR-0071            # chỉ lease deepseek, ADR-0071
 reviewer: claude | codex | google_antigravity | human | null  # nếu đã được định tuyến
 environment: cloud | local
 branch: agent/wp<issue>-g<generation>-<executor>
@@ -369,7 +375,9 @@ và `executor` là provider đã viết code. Reviewer AG khai `model_family`,
 Reviewer human chỉ dùng với `human_audited` hoặc fallback được khai tường minh,
 không mang họ model. Lease Executor dự kiến Reviewer AG còn khai
 `reviewer_model_family`, `reviewer_execution_surface`, `reviewer_transport` khi
-đã định tuyến. `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
+đã định tuyến. Lease Executor `deepseek` khai đủ bộ bốn, `du_kien_dong_them`, `chi_dinh_executor` và
+`reviewer: google_antigravity`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
+`executor_execution_surface`, `executor_transport` (`ADR-0071`). `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
 
 Sau 6 giờ (360 phút) không có tiến triển, dispatcher thu hồi lease, tăng generation rồi mới reroute
 (`ADR-0056`; ngưỡng cũ 30 phút của `ADR-0017`). Ngưỡng này chỉ áp cho lease MỚI cấp sau khi `ADR-0056`
@@ -577,10 +585,10 @@ schema_version: 1
 packet_id: wp<issue>
 generation: <integer>
 spec_hash: <sha256>
-provider: claude | codex | google_antigravity
-model_family: claude | openai | gemini
-execution_surface: <actual-surface>  # AG: antigravity
-transport: <actual-transport>        # AG: machine/local
+provider: claude | codex | google_antigravity | deepseek
+model_family: claude | openai | gemini | deepseek
+execution_surface: <actual-surface>  # AG: antigravity; deepseek: api_ban_va
+transport: <actual-transport>        # AG: machine/local; deepseek: machine
 role: executor
 session_id: <stable-run-id>
 base_sha: <git-oid>
@@ -616,7 +624,7 @@ successors:
     objective: <text>
     write_set: []
     depends_on: []
-    executor: claude | codex | google_antigravity
+    executor: claude | codex | google_antigravity | deepseek
     # Runtime family/surface/transport được neo trong lease và handoff của successor.
     environment: cloud | local
     acceptance_criteria: []
@@ -727,8 +735,8 @@ post_merge_checks: []
 bookkeeping: []
 ```
 
-`google_antigravity` chỉ được định tuyến làm Executor hoặc Reviewer theo Packet;
-không có quyền `land_operator` trong schema này.
+`google_antigravity` chỉ được định tuyến làm Executor hoặc Reviewer theo Packet, `deepseek` chỉ làm Executor;
+cả hai không có quyền `land_operator` trong schema này.
 
 Thiếu evidence bắt buộc chặn transition tương ứng; chat transcript hoặc lời tự khai không thay thế GitHub object,
 commit và workflow run. Khi `head_sha` đổi, review verdict, CI và authorization của SHA cũ mất hiệu lực.
@@ -1755,7 +1763,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0042` | Deadline wall-clock và working-state evidence | Accepted | có nhắc: `launcher.py`×11 · `gate_lifecycle.py`×3 |
 | `ADR-0043` | Trần vòng review canon là HAI, và nó chỉ có một chỗ ở | Accepted — con số trục VÒNG **đã bị thay** bởi `ADR-0048` (2026-09-12); ba trục, trần độc lập, `nang_tran` và luật một-chỗ-ở vẫn hiệu lực | `packet_loop.py`: trục VÒNG và trục LỜI GỌI có bộ đếm và trần riêng trong state (`TRUC_TRAN`), trục ATTEMPT có trần riêng; `nang-tran` chỉ nhận `--ai-nang` thuộc `NGUOI_CO_THAM_QUYEN`, `--can-cu` là URL comment GitHub và trần mới lớn hơn trần cũ. Câu *"không có khối ấy thì cổng đăng lease từ chối"*: **0 cổng**, `ops/lease_publish.py` không đọc `nang_tran`. `so-canon` chưa tồn tại. Đo 08-11-2026 trên `e3c639b` |
 | `ADR-0044` | Ngưỡng kích thước packet, neo từ số đo của chính kho | Accepted — cặp số class `sensitive` **đã bị thay** bởi `ADR-0053` (2026-10-16); trần packet thường vẫn hiệu lực | **0 cổng** |
-| `ADR-0045` | Đảo vai executor/reviewer là NGOẠI LỆ CÓ VẾT, không phải mặc định mới | Accepted | **0 cổng** |
+| `ADR-0045` | Đảo vai executor/reviewer là NGOẠI LỆ CÓ VẾT, không phải mặc định mới | Accepted | riêng executor `deepseek`: `ops/lease_publish.py` `_kiem_deepseek`; executor khác: **0 cổng** |
 | `ADR-0046` | Tác giả xuyên suốt, reviewer mới mỗi lượt, cắt phiên ở biên packet | Proposed | **0 cổng vận hành**; `adr-song` chỉ canh đăng ký/trạng thái |
 | `ADR-0047` | Nguồn tin cậy cho cổng đọc lease: danh tính ghim, hồ sơ tiến trình, toàn vẹn object | Proposed | **0 cổng** (đo 08-09-2026, `origin/master` `585c7d5`: chưa có adapter/digest/băm object); `adr-song` chỉ canh đăng ký/trạng thái |
 | `ADR-0048` | Trần trục VÒNG nâng theo chỉ thị chủ kho 12-09-2026, thay số của `ADR-0043`; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Accepted | `packet_loop.py`: trần vòng mặc định `MAC_DINH_TRAN_VONG_REVIEW = 10`, đổi được qua `init --review-rounds-limit`; `record-review` đưa packet về `rescue_required` khi trần vòng đã chạm. Không gì đọc `spec_hash` để chọn trần; `so-canon` vẫn chưa tồn tại (nợ cùng tên). Đo 08-11-2026 trên `e3c639b` |
@@ -1780,6 +1788,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0068` | Bất biến protocol có ID và ô cổng ở bảng §1.1; review theo lớp (§8.3) là bất biến cho mọi lượt review: mã, đặc tả, kế hoạch | Accepted — đối chiếu ngữ nghĩa ô cổng và cổng verdict theo lớp có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | `packet_loop.py` `doctrine-scan` (bảy đơn vị khoá của §1, §1.1, §8, §8.3, §12: đúng địa chỉ, duy nhất, đúng băm byte); đối chiếu ngữ nghĩa ô cổng và verdict theo lớp: **0 cổng** lúc land, nợ `INV-BANG-DOI-CHIEU-NGU-NGHIA` và `INV-12-CONG-VERDICT-THEO-LOP` |
 | `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
 | `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
+| `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — không cấp lease trước khi packet công cụ và biên nhận land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `_doi_ho_canon`, `cmd_init`, `cmd_record_lease`, `cmd_record_review`; phần **0 cổng** liệt kê ở điều k |
 
 ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
 

@@ -1,0 +1,101 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "b47a1e22716a0f0e9879984671c81430de371613",
+ "luc": "2026-12-24T22:02:00Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F03",
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "muc": "P3"
+  },
+  {
+   "id": "F04",
+   "class_slug": "hoi-quy-duong-cu",
+   "muc": "P2"
+  },
+  {
+   "id": "F05",
+   "class_slug": "ca-test-mat-rang",
+   "muc": "P3"
+  },
+  {
+   "id": "F06",
+   "class_slug": "hoi-quy-duong-cu",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "dau-con-moi-sai",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "hoi-quy-duong-cu",
+   "finding_ids": [
+    "F04",
+    "F06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "ca-test-mat-rang",
+   "finding_ids": [
+    "F05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "hoi-quy-duong-cu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "router.rs:944,975,1010,1019,1056,1376,1412; test_dkmt.py:596; IN/dot-bien.py:62-63"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "dau-con-moi-sai",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "router.rs:167,560; dc-mcp-server.mjs:1758,1775"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "nhan": "CHƯA VÁ",
+   "bang_chung": "dc-router.py:1103,1985,2102-2104,2275; dc-mcp-server.mjs:1180,1754; router.rs:563"
+  },
+  {
+   "finding_id_truoc": "F04",
+   "class_slug": "hoi-quy-duong-cu",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "dc-mcp-server.mjs:1264,1270,1284,1396-1398,2395,2496,2804-2806"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "ca-test-mat-rang",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "test_dkmt.py:464,472,525,593,1124-1127; IN/dot-bien.py:34-35,58,64-66,68; dc-mcp-server.mjs:1574-1575"
+  }
+ ]
+}

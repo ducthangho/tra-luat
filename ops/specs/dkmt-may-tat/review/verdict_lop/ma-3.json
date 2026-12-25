@@ -1,0 +1,76 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "dkmt-may-tat",
+ "loai": "ma",
+ "luot": 3,
+ "doi_tuong": "be3575385d76c9dd87df9c90da526bf2fe7ea896",
+ "luc": "2026-12-24T23:45:00Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "F03",
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "muc": "P3"
+  },
+  {
+   "id": "F05",
+   "class_slug": "ca-test-mat-rang",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "finding_ids": [
+    "F03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "hoi-quy-duong-cu",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "ca-test-mat-rang",
+   "finding_ids": [
+    "F05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "lan-hoi-khac-dac-ta",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "dc-mcp-server.mjs:1180,1755,2738; dc-router.py:2102-2104; router.rs:563"
+  },
+  {
+   "finding_id_truoc": "F04",
+   "class_slug": "hoi-quy-duong-cu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dc-mcp-server.mjs:1396-1405; test_dkmt.py:564-569; IN/dot-bien.py:62-63"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "ca-test-mat-rang",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "IN/dot-bien.py:22,34-35,58,62-70,92,98; test_dkmt.py:516,564-569,580,584,598"
+  },
+  {
+   "finding_id_truoc": "F06",
+   "class_slug": "hoi-quy-duong-cu",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "dc-router.py:1283,2102-2105; test_dkmt.py:516; IN/dot-bien.py:68"
+  }
+ ]
+}

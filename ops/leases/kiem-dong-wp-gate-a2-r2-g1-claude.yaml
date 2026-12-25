@@ -43,8 +43,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1879#issuecomment-
 leased_at_utc: '2026-12-24T23:45:03Z'
 heartbeat_at: '2026-12-24T23:45:03Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-25T23:45:03Z'
-lease_expires_at_utc: '2026-12-25T23:45:03Z'
+lease_until: '2026-12-25T02:19:20Z'
+lease_expires_at_utc: '2026-12-25T02:19:20Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
@@ -74,3 +74,11 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA H (ADR-0060 M7).
 - Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
 - Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.
+thu_hoi_bang_rut_han:
+  luc: '2026-12-25T02:14:20Z'
+  han_cu: '2026-12-25T23:45:03Z'
+  han_moi: '2026-12-25T02:19:20Z'
+  boi: Claude Code (session_015Gtxrcf3umP9p6Gtbm8ooN)
+  ly_do: 'kiem-dong-wp-gate-a2 r2/g1 da land qua PR #1908 (merge c423f99), M8 da dang, don dot 1 xong'
+  duyet_m7: https://github.com/ducthangho/tra-luat/pull/1908#issuecomment-8053070785
+  ban_ghi_m8: https://github.com/ducthangho/tra-luat/issues/1879#issuecomment-8053080539

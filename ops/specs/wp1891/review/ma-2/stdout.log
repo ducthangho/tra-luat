@@ -1,0 +1,125 @@
+Reviewed SHA: d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c
+
+## 1. Đã đọc gì
+
+- Gói review: [prompt.snapshot](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/runs91-ma2/14de009e/prompt.snapshot), [wp1891-r2.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/wp1891-r2.md), [BT.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/BT.patch), [T1T2.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/T1T2.patch), [so-do-ma.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/so-do-ma.md), [verdict-ma1.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/verdict-ma1.log), [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/ma3-stdout.log).
+- Quy tắc và ADR: [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/docs/THE_VONG_VA_REVIEW.md), [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), [0068-bat-bien-protocol-va-review-theo-lop.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md), [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/docs/PROTOCOL_DA_PHIEN.md), [CONTEXT.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/CONTEXT.md), [CLAUDE.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/CLAUDE.md).
+- Mã nguồn tại T: trọn [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py) (đặc biệt `_khoa_danh_tinh`, `_giet_windows`, `_giet_khong_job`, `_chay_agy_doctor`, `_agy_han_muc`, `_do_agy_bo_sung`), trọn [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_api_test.py), [agy_route.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/agy_route.py), [ci_dang_ky_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/ci_dang_ky_test.py), [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.github/workflows/ci.yml), [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/ops/lease_publish.py).
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+- **F-01 (`chot-dong-luon-dung-trong-vong-lap`, P3, lượt ma/1 trên `091381a8`):** **ĐÃ VÁ THẬT**.
+  - *Bằng chứng tự đọc ở T:* [launcher_agy_test.py:738-741](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L738-L741) (khớp [T1T2.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/T1T2.patch)) đã tách `if i > 1:` ra ngoài lời gọi `b.chot(cho == 2, f"cho{i}")`. Với `enumerate(sau[:3], 1)`: `i=1` chỉ chạy `tra1` (không còn phát chốt `cho1` luôn đúng); `i=2` chạy `tra2`, `cho2`; `i=3` chạy `tra3`, `cho3` — khớp đúng năm chốt mới trong `muc_tieu` mục 2–3, không sinh lỗi mới.
+  - *Quét lại cả lớp `chot-dong-luon-dung-trong-vong-lap`:* đã duyệt toàn bộ lời gọi `b.chot(` / `self.chot(` trong [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py) (`:154-741`); không còn chốt nhãn động nào chứa vế bỏ qua luôn đúng trong vòng lặp. Các chốt có vế bỏ qua như `:338`, `:610`, `:734-735` đều mang nhãn tĩnh cố định và đều có nhánh làm đỏ thật.
+
+## 3. Đánh giá mã và phạm vi (trọn diff B..T)
+
+- **Khớp `muc_tieu`:** [rlagy_khong_job](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L712-L741) dùng `so = os.getpid() + 1` (luôn khác `os.getpid()`), khoá giả `lambda pid, handle=None: khoa if pid == so else "win:sai"` trả khoá tổ hợp chỉ cho `so` và trả `"win:sai"` (khác `None`) cho PID khác. Năm chốt cũ giữ nguyên trong vòng lặp 6 tổ hợp; năm chốt mới (`tra1`, `tra2`, `tra3`, `cho2`, `cho3`) chạy sau vòng lặp trên `sau[:3]`, nên không cướp nhãn của đột biến cũ.
+- **82 đột biến cũ và 5 chốt cũ:** Đếm tĩnh `CAC_CA = 19`, `DOT_BIEN` (83) + `DOT_BIEN_ROUTE` (5) = 88 (đúng `K + 6`). Năm dòng `b.chot(` cũ (`:732-736`) còn nguyên văn. Đột biến bỏ `p.wait(timeout=3)` cũ (`:750`) đi qua C1–C3 rồi chết ở chốt `"kq"` tại C4 trước khi tới vòng chốt sau, không bị `cho2` cướp; 5 đột biến cũ còn lại của `rlagy_khong_job` và 76 đột biến ngoài hàm không bị yếu đi.
+- **Đột biến đơn giản ở nhánh quá hạn vẫn sống (ngoài `muc_tieu`, ghi nhận):** bỏ `suppress(subprocess.TimeoutExpired)` ở [launcher.py:5446](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py#L5446); đổi `timeout=3` ở `:5447`; bỏ `CloseHandle(job)` ở `:5450-5452`; bỏ `suppress(ProcessLookupError)` nhánh POSIX ở `:5444`; truyền `job=None` ở `:5439` trên Linux. Bỏ lần chờ thứ hai riêng ở C1 sống có chủ đích theo `muc_tieu` mục 2.
+- **Độc lập nền:** `rlagy_khong_job` và M1–M6 không phụ thuộc Windows/Linux: `he = Mock(wraps=os)` ép `he.name = "nt"` và uỷ thác `getpid()` sang `os.getpid()` thật; `Popen`, `_job_windows`, `_api_job`, `_khoa_danh_tinh`, `_giet_khong_job` đều giả; `read_text()` (`:20`) chuẩn hoá xuống dòng `\n` nên mỏ neo nhiều dòng khớp như nhau trên cả hai nền.
+- **Phạm vi và chú thích:** [BT.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/BT.patch) chỉ chạm `.claude/dev/launcher_agy_test.py` (`+16/-4`), đúng `write_set` và `muc_tieu`. Chú thích dòng `:718` đúng sự thật. Mục `ngoai_pham_vi` (F-11 ở `launcher.py`, không thêm đột biến C4–C6, #1823/#1824/#1803) đã biết và không bị làm xấu đi.
+
+## 4. Bảng tổ hợp C1–C6 và đột biến M1–M6
+
+| Ca | Khoá giả ở `_chay_agy_doctor:5439` → `_giet_windows:1449` | `p.wait` | Trả về | Chốt chạy (trong vòng → sau vòng) |
+|---|---|---|---|---|
+| C1 | `so`→`"win:7"`; `so, handle=42`→`"win:7"` (gọi `_giet_khong_job`) | 2 | `(None, "")` | `nem`, `hep`, `rong`, `kq`, `khoa` → `tra1` |
+| C2 | `so`→`"win:7"`; `so, handle=42`→`"win:7"` (gọi `_giet_khong_job`) | 2 | `(None, "")` | `nem`, `hep`, `rong`, `kq`, `me` → `tra2`, `cho2` |
+| C3 | `so`→`None`; `_giet_windows:1437-1439` từ chối, không gọi lần 2 | 2 | `(None, "")` | `nem`, `hep`, `rong`, `kq`, `me` → `tra3`, `cho3` |
+| C4 | như C2; `p.kill()` ném `loi` (`PermissionError`), bị nuốt | 2 | `(None, "")` | `nem`, `hep`, `rong`, `kq`, `me` |
+| C5 | như C2; `p.kill()` ném `hep` (`OSError`), bị nuốt | 2 | `(None, "")` | `nem`, `hep`, `rong`, `kq`, `me` |
+| C6 | như C2; `p.kill()` ném `la` (`RuntimeError`), thoát thẳng | 1 | ném `la` | `nem`, `hep`, `rong`, `kq`, `me` |
+
+| # | Phá tính chất / giữ đúng | Mỏ neo (`launcher.py`, duy nhất 1 chỗ) | Chết ở T | Sống ở B |
+|---|---|---|---|---|
+| M1 | Truyền `os.getpid()` thay `p.pid` / giữ kết quả, lần chờ | `:5439` | `khoa` (C1: `"win:sai" != "win:7"`, `giet == []`) | Sống (B trả hằng `khoa`) |
+| M2 | Trả `(0, "")` khi `p.poll() is not None` / giữ lần chờ | `:5448-5449` | `tra1` (C1 trả `(0, "")`; C2–C5 vẫn `(None, "")`) | Sống (B không kiểm `kq` C1) |
+| M3 | Sau `p.kill()` thành công: `wait` rồi trả `(0, "")` / giữ lần chờ | `:5442` (24 space) | `tra2` (C2 trả `(0, "")`; C4–C6 ném trước dòng vá) | Sống (B không kiểm `kq` C2/C3) |
+| M4 | Sau `p.kill()` thành công: trả `(None, "")`, bỏ `wait` / giữ kết quả | `:5442` (24 space) | `cho2` (C2 có `cho=1`; C4–C5 vẫn `cho=2`) | Sống (B không kiểm `wait` C2/C3) |
+| M5 | Như M3 chỉ khi `_khoa_danh_tinh(p.pid) is None` / giữ lần chờ & C2 | `:5442` (24 space) | `tra3` (C2 sạch, C3 trả `(0, "")`) | Sống (B không kiểm `kq` C3) |
+| M6 | Như M4 chỉ khi `_khoa_danh_tinh(p.pid) is None` / giữ kết quả & C2 | `:5442` (24 space) | `cho3` (C2 sạch, C3 có `cho=1`) | Sống (B không kiểm `wait` C3) |
+
+Không có chốt luôn đúng, không đột biến nào chết vô can, C2 không che C3 nhờ nhánh `_khoa_danh_tinh(p.pid) is None` ở M5/M6, không chốt mới nào thừa.
+
+## 5. Bảng tiêu chí A1–A4
+
+| Tiêu chí | Kiểm được bằng đọc trên T | Còn chờ số đo |
+|---|---|---|
+| A1 · răng ca | Logic `rlagy_khong_job` xanh, M1–M6 chết đúng `TinHieuChotCa` (`khoa`, `tra1`, `tra2`, `cho2`, `tra3`, `cho3`), đối chứng sống ở B; `main()` so chặt `e.args`. | Chưa tự chạy thực thi A1 và đối chứng B. |
+| A2 · Linux | Đếm tĩnh bộ 1: 19 ca, 88 đột biến (`K+6`); `run`: 8/33; `api`: 9/22; cả hai không nạp `launcher_agy_test.py`. | Chưa tự chạy 3 bộ trên B và T. |
+| A3 · Windows | `CAC_CA` 19 ID không trùng, không cơ chế skip; `chay()` dựng môi trường cô lập; `rlagy_khong_job` độc lập nền. | Chưa chạy cặp B/T trên DESKTOP-T9R33P2. |
+| A4 · phạm vi | [BT.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/BT.patch) chỉ chạm `.claude/dev/launcher_agy_test.py` (`+16/-4`); ngoài `rlagy_khong_job`/`DOT_BIEN` giống từng byte; đủ 5 `b.chot(` cũ; [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.github/workflows/ci.yml#L196) và `:1111` ghim đều `ruff==0.15.15`; không thấy lỗi ruff `F` mới (chỉ có `goi_api` có sẵn ở `:345`). | Chưa chạy `git diff --name-only`/`--check`, `ruff 0.15.15 --select F`, `scripts/tl.py --selftest`, CI PR, `full_mutant_audit`. |
+
+## 6. Phân loại Windows, `review_class` và `full_mutant_audit`
+
+- **Windows (ADR-0060 M3, đúng thứ tự):**
+  - Bước 1 (làn lưu trữ `ops/reviews/**`, `ops/land/**`): không khớp.
+  - Bước 2 (`required`): **KHỚP ĐẦU TIÊN** theo cả ba nhánh — (a) chạm `.claude/dev/launcher_agy_test.py` thuộc `.claude/dev/**`, (b) dòng sửa `:721` chứa `subprocess` trong tệp `.py`, (c) đặc tả khai `windows: required`. Dừng tại bước 2 ⇒ **`windows: required`**.
+- **`review_class`:** **`sensitive`** (khai `sensitive` và `_tinh_lop_tu_write_set` tại [lease_publish.py:59-67,387-409](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/ops/lease_publish.py#L387-L409) xếp fail-closed về `sensitive`).
+- **`full_mutant_audit`:** **`required`** (ADR-0060 M9: diff chạm `.claude/dev/**`).
+
+## 7. Finding
+
+Không có finding mở trên T (`d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c`).
+
+## 8. BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / ghi chú |
+|---|---|---|---|---|
+| `chot-dong-luon-dung-trong-vong-lap` | *(đã đóng F-01)* | `null` | Toàn bộ `BT.patch`, `T1T2.patch`, mọi `b.chot(` / `self.chot(` trong [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py) (`:154-741`) | Đã đóng bằng tách guard `if i > 1:` ra ngoài `b.chot(..., f"cho{i}")`; không còn biểu hiện nào mở |
+
+Các lớp đã soi mà sạch trên T:
+- `ca-gia-khong-khoa-pid-va-ket-qua-qua-han`: sạch trên T (khoá giả phụ thuộc `so = os.getpid() + 1`, chốt `(None, "")` đủ C1–C5, chốt `p.wait == 2` đủ C2–C5, có đủ M1–M6).
+- `du-phong-kill-handle-bo-qua-oserror`: ngoài phạm vi `wp1891` (`launcher.py` không đổi, đã có `suppress(OSError)` ở `:5441`), không bị làm xấu đi.
+
+## 9. Bảng săn bổ sung
+
+- Late-binding biến `khoa` trong `lambda` ở `rlagy_khong_job` | [launcher_agy_test.py:719-731](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L719-L731) | KHÔNG PHẢI LỖI (gọi đồng bộ trong `with`, gỡ patch trước lượt kế)
+- Lệch `sau` hoặc trùng biến `kq` giữa hai vòng lặp, lỗi biên `if i > 1:` | [launcher_agy_test.py:718-741](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L718-L741) | KHÔNG PHẢI LỖI (`sau` lưu bộ bất biến 6 phần tử, `enumerate(sau[:3], 1)` chốt đúng `tra1..3`, `cho2..3`)
+- `he = Mock(wraps=os); he.name = "nt"` ảnh hưởng `os.getpid()` hoặc `tempfile` | [launcher_agy_test.py:715-727](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L715-L727), [launcher.py:5428-5442](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py#L5428-L5442) | KHÔNG PHẢI LỖI (`he.getpid()` uỷ thác `os.getpid()`, `tempfile` dùng `os` thật)
+- Trùng mỏ neo M1–M6, lệch thụt lề cú pháp hay hỏng CRLF trên 7450 dòng `launcher.py` | [launcher.py:1-7450](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py#L5426-L5456), [launcher_agy_test.py:20,751-756](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L751-L756) | KHÔNG PHẢI LỖI (đã quét trọn tệp: mỗi mỏ neo duy nhất, cú pháp/thụt lề hợp lệ, `read_text()` trả `\n`)
+- Chữ ký `lambda pid, handle=None` lỏng hơn `*, handle=None` của `_khoa_danh_tinh` | [launcher.py:490,1449](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py#L490), [launcher_agy_test.py:724](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L724) | KHÔNG PHẢI LỖI (nơi gọi thật dùng từ khoá `handle=h`; ngoài `muc_tieu`)
+- Hậu quả `(0, "")` lên `_agy_han_muc`/`_do_agy_bo_sung` khi quá hạn | [launcher.py:5484-5521](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher.py#L5484-L5521) | KHÔNG PHẢI LỖI (`_agy_han_muc` rẽ theo `rc != 0`, chốt `(None, "")` khoá đúng hợp đồng)
+- Tương thích regex [ci_dang_ky_test.py:61](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/ci_dang_ky_test.py#L61) và cách gọi `chay(ca, NGUON)` của A3 | [launcher_agy_test.py:876-908](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L876-L908) | KHÔNG PHẢI LỖI (dòng tổng `19/19 ... 88/88` khớp regex, `chay()` cô lập từng ca)
+- Kết quả thực thi `ruff 0.15.15 --select F` và `git diff --check` | [launcher_agy_test.py:345,718-756](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/T91/.claude/dev/launcher_agy_test.py#L718-L756) | KHÔNG ĐO ĐƯỢC (soi tĩnh sạch, không tự chạy lệnh)
+
+## 10. Phần không kiểm được
+
+Reviewer chỉ đọc tệp, không chạy lệnh và không đọc `.git`: chưa tự chạy kiểm chứng các số đo trong [so-do-ma.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91m2/so-do-ma.md) (6 vế nền B, A1 và đối chứng B, A2 trên 3 bộ agy, AST/byte diff, `git diff --check`, `ruff 0.15.15`) cũng như các cổng chưa chạy lúc giao review (A3 cặp Windows, `scripts/tl.py --selftest` trên T, CI PR, `full_mutant_audit`).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1891",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c",
+  "luc": "2026-12-25T06:10:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "chot-dong-luon-dung-trong-vong-lap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "chot-dong-luon-dung-trong-vong-lap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đọc .claude/dev/launcher_agy_test.py:738-741 tại T (d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c) và T1T2.patch: tách `if i > 1:` ra ngoài `b.chot(cho == 2, f\"cho{i}\")`, không còn phát chốt `cho1` luôn đúng; chạy đúng năm chốt mới tra1, tra2, cho2, tra3, cho3; quét toàn bộ lời gọi `b.chot(`/`self.chot(` trong tệp không còn chốt động luôn đúng trong vòng lặp."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

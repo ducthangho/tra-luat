@@ -1,0 +1,125 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "1d201a4399392fef50b0f9c43731e8b50318e6be472c194f6482e4a471bed211",
+  "luc": "2026-12-24T14:35:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1888/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-02",
+        "D-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [
+        "D-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [
+        "D-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r2.md:59 khai rõ ca con còn sống khi mọi đường dừng hỏng (khớp launcher.py:5452-5479); A4 (:78) và chua_do_duoc (:126) nêu rõ giới hạn phép tiêm."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp1888-r2.md:45-56,76-78 đóng RuntimeError/M2, p.wait/M3, pid != os.getpid() và oracle p.returncode của A4; nhưng :47 và ban-thu-nghiem-r2.patch:19-33 chỉ thử PermissionError, bỏ hở biên dưới suppress(PermissionError) thay suppress(OSError)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1888-r2.md:67 chỉ đòi # XONG TRON VEN trong khi launcher_test.py:20906-20911 ghi dấu đó trong finally kể cả khi ngắt sớm/0 ca; A6 (:82) thiếu rc in (0,1) + probe phiên bản ruff và so tập chứa số lần gây đỏ oan khi giảm 2->1; A5 (:79) sót vế ĐỎ ở B."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r2.md:30-39 ép đo trên blob git show B:<path>, ghim blob agy_route.py, băm AST duy nhất mức module cho cả 5 hàm và thêm tiền kiểm sống 19/19 ca · 78/78 đột biến (rc 0) trên B."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r2.md:89 tách đúng ADR-0060 M3(b) với M3(c); :94 neo suất A5/A4 vào Phép đo được cấp (PROTOCOL §12) kèm luật ngat=co; :106 gắn đúng mã E2 cho mọi điểm chờ chủ kho gồm M7."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1888-r2.md:107,112 sửa đúng ADR-0070 D1 và 3 trường AG lease; nhưng :107 đặt 'human_audited đúng SHA, hoặc lời miễn K3 đúng SHA' trái packet_loop.py:4121-4122 (human_audited không thay K3), trái ADR-0063/packet_loop.py:3714-3717 (human_audited phải trước push) và tự mâu thuẫn với câu 'Review của Antigravity không tự thay điều đó'."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp1888-r2.md:90-92,100,111 bổ sung đủ cột/cú pháp K6/K3, lease wp1884-r3-g1-claude và mốc UTC/OID; nhưng luat_dung (:105) vẫn sót ADR-0063 (điều chỉnh human_audited/spec_ref), ADR-0065, PROTOCOL §3.2, §10.2.2, §13.1, và :94 thiếu sổ used/reserved/limit cho 6 lượt A4."
+    }
+  ]
+}

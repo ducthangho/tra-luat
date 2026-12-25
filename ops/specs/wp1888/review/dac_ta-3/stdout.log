@@ -1,0 +1,149 @@
+Reviewed spec: 26c4778da395c08546855a5c9b1b1e078d5cea284c1755f4140c3537417abf4b
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+- **D-02 (`spec-nghiem-thu-xanh-gia`) — `ĐÃ VÁ THẬT`:** [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md#L14) cập nhật `objective`, `:53` bổ sung tổ hợp `OSError` không phải `PermissionError`, `:59` thêm đột biến **M3** (`suppress(PermissionError)` → chết ở chốt tổ hợp `OSError` không phải `PermissionError`), `A1` (`:71`) buộc giết `M1`–`M4` đúng `TinHieuChotCa`/chốt và `A3` (`:74`) nâng tổng lên 19 ca · 84 đột biến. Đối chiếu [ban-thu-nghiem-r3.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ban-thu-nghiem-r3.patch#L21-L48): dùng `OSError(22, "gia #1888")` (giữ đúng lớp `OSError`, không ánh xạ thành `PermissionError`) và chốt `"hep"` khóa kín biên dưới.
+- **D-03 (`spec-nghiem-thu-xanh-gia`) — `ĐÃ VÁ THẬT`:** [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md#L69) đóng lỗ `finally: nk.dong()` của [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_test.py#L20906-L20911) bằng đủ 4 vế cho lượt trọn vẹn (`tong so ca=N > 0`, đúng `N` dòng `>>> vao` và `<<< ra` cùng một tập `N` ID không trùng, `# XONG TRON VEN`, dòng tổng kết stdout và `rc` 0 hoặc 1). `A5` (`:83`) kiểm cả B lẫn T cho 3 bộ agy và so từng bản với số đo Linux ở `A3`; `A6` (`:87,90`) siết `git diff --name-only B T` đúng bằng `write_set`, so byte ngoài `_chay_agy_doctor`, probe `-m ruff --version` = `ruff 0.15.15` (`rc 0`), `--output-format json` với `rc in (0, 1)` và so đa tập theo `(đường dẫn tương đối gốc kho, mã, thông báo)` với `số_T <= số_B`.
+- **D-06 (`spec-tu-mau-thuan`) — `VÁ SINH LỖI MỚI`:** [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md#L100) và `:119-123` đã tách 3 nghĩa vụ, làm rõ `human_audited` không thay K3 và thêm bước chủ kho đọc lại trước land (`PROTOCOL §8`). Nhưng mục nghĩa vụ 3 (`:122`) sinh hai mâu thuẫn mới: (1) đòi đăng `human_audited` **theo ADR-0063 trước lần push đầu của T** trong khi [ADR-0063](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0063-merge-spec-ref-va-human-audit.md#L11) và [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py#L3647-L3685) buộc comment nằm trên `issues/{pr}` và neo đúng số `pr` (chưa tồn tại trước push ở quy trình PR nháp thường, còn `#1888` bị [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py#L926) cấm làm PR); (2) ghi *"phiên thử Codex trong trần ADR-0055"* (10 lời gọi) trái dòng `:3` `tran_dung_som: ADR-0069` và [ADR-0069](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0069-dung-som-vong-va.md#L30-L45) Q2 (trần **5** lời gọi; `ADR-0055` không nâng trần này). Ngoài ra `:118` chỉ ghi *"thêm suất A5"*, sót suất A4 đã tách ở `:104`.
+- **D-07 (`spec-dan-chieu-khong-du`) — `ĐÃ VÁ THẬT`:** [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md#L117) bổ sung đủ `PROTOCOL §3.2, §8.3, §10.2.2, §13.1`, `ADR-0050`, `ADR-0063`, `ADR-0065` vào `luat_dung`; `:104` tách riêng sổ phép đo cho A5 (`used 0 / reserved 1 / limit 1` cặp) và A4 (`used 0 / reserved 6 / limit 6` lượt), không vay lẫn nhau.
+
+## Đã đọc
+
+- Đặc tả & lịch sử: [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md), [wp1888-r2.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r2.md), [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md), [dac_ta-2/stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888/review/dac_ta-2/stdout.log), [dac_ta-2.json](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888/review/verdict_lop/dac_ta-2.json), [dac_ta-1/stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888/review/dac_ta-1/stdout.log).
+- Thư mục gói: [issue-1888.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/issue-1888.md), [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ma3-stdout.log), [wp1813-r2.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/wp1813-r2.md), [so-do.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/so-do.md), [ban-thu-nghiem-r3.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ban-thu-nghiem-r3.patch).
+- Mã nguồn (`d85d6322`): [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher.py) (`:1-1650`, `:3260-3350`, `:5370-5520`, `:7140-7230`), [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_api_test.py), [agy_route.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/agy_route.py), [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_test.py) (`:20600-20926`), [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py) (K0–K7, D1–D5, `kiem-verdict`, `adr-song`, `doctrine-scan`, `record-review`, `record-codex-call`), [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py) (`:1-1200`), [bien_nhan_v2.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/bien_nhan_v2.py) (`:1-400`), [land_evidence_nguon.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/land_evidence_nguon.py) (`:1-200`), [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.github/workflows/ci.yml) (`:1-100`, `:160-260`, `:1080-1140`).
+- Luật: [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/THE_VONG_VA_REVIEW.md), [CONTEXT.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/CONTEXT.md), [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/PROTOCOL_DA_PHIEN.md), [CLAUDE.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/CLAUDE.md), [soan-spec/SKILL.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/skills/soan-spec/SKILL.md), ba adapter `work-packet`/`cross-review`/`land-packets`, [KE_HOACH_THI_CONG_DA_PROVIDER.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/KE_HOACH_THI_CONG_DA_PROVIDER.md), [KE_HOACH_THI_CONG_ANTIGRAVITY.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/KE_HOACH_THI_CONG_ANTIGRAVITY.md), [windows-testing.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/references/windows-testing.md), và các ADR `0053`, `0055`, `0060`, `0062`, `0063`, `0067`, `0069`, `0070` (cùng §20 cho `0050`, `0057`–`0059`, `0065`, `0068`).
+
+## Bảng A1–A6
+
+| Tiêu chí | Máy tách ĐẠT/ĐỎ? | Đường xanh giả / Đỏ vô can / Không đo được | Phản chứng / đối chiếu mã |
+|---|---|---|---|
+| **A1** | Có | Sạch. Khóa cả biên trên (`M2` `suppress(Exception)`/`RuntimeError`), biên dưới (`M3` `suppress(PermissionError)`/`OSError` thường), gỡ `suppress` (`M1`) và bỏ `p.wait(timeout=3)` (`M4`). | [ban-thu-nghiem-r3.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ban-thu-nghiem-r3.patch#L21-L49) xác nhận 4 chốt riêng `nem`/`rong`/`hep`/`kq`; trên B ca chết đúng `TinHieuChotCa('rlagy_khong_job', 'nem')`. |
+| **A2** | Có | Sạch. **Tự lần mã trên B:** [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py#L712-L724) bỏ qua giá trị trả về (`:723`) và mock `_khoa_danh_tinh(return_value=khoa)` (`:721`), nên cả M5 `(0, "")` lẫn M6 `_khoa_danh_tinh(os.getpid())` đều **sống** trên B; trên T với `so = os.getpid() + 1` cả hai bị giết tại `"kq"` và `"khoa"`. | — |
+| **A3** | Có | Sạch. Bốn vế lượt trọn vẹn của `launcher_test.py` (`:69`) chặn cả `finally: nk.dong()` ngắt sớm/0 ca lẫn lệch tập ID; 3 bộ agy đòi `rc 0` và hai cặp số bằng nhau (19/84 trên T). | Khớp [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_test.py#L20636-L20917) và cả 3 bộ `launcher_agy*_test.py`. |
+| **A4** | Có | Sạch trong phạm vi khai báo (đã khai rõ không đo ca con còn sống ở `:65,81`). Đọc thẳng `p.returncode` không gọi `poll()`/`wait()` bắt được việc `p.wait(timeout=3)` đã chạy (`suy luận` từ `Popen.terminate()` Windows không tự đặt `returncode` khi `TerminateProcess` thành công). Đòi đủ 6 dòng kết quả. | — |
+| **A5** | Có | Sạch. Đòi cả B và T đạt 3 bộ agy, khớp số ca/đột biến của từng bản với Linux ở `A3` (đã xác minh cả 3 bộ có cùng số ca/đột biến hai nền, kể cả nhánh `if os.name == "nt"` tại `launcher_agy_test.py:786`), và `launcher_test.py` trọn vẹn như `A3`. | — |
+| **A6** | Có | Sạch. Đòi `git diff --name-only B T` đúng bằng 2 tệp `write_set`, phần ngoài `_chay_agy_doctor` giống từng byte (`import contextlib` đã có tại `launcher.py:72`), `ruff 0.15.15` (`rc 0`) + JSON `rc in (0,1)` so đa tập `số_T <= số_B`, selftest N/N, CI và `full_mutant_audit`. | Khớp [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.github/workflows/ci.yml#L196). |
+
+## Phân loại Windows, F-11/F-12, ba vế B và `hinh_dang_ke_thua`
+
+- **Phân loại Windows (đúng thứ tự [ADR-0060](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L39-L48) M3):** Bước 1 (làn lưu trữ M8 chỉ gồm tệp thụ động `ops/reviews/**`, `ops/land/**`) **không khớp** vì `write_set` có hai `.py` dưới `.claude/dev/`; **khớp đầu tiên và dừng tại bước 2 ⇒ `windows: required`** (vừa chạm `.claude/dev/**`, vừa khai `windows: required`).
+- **`review_class`:** `sensitive` ([lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py#L64-L72), `PROTOCOL §8`). **`full_mutant_audit`:** `required` (`ADR-0060` M9, chạm `.claude/dev/**`).
+- **F-11/F-12 và con còn sống:** Đặc tả giải đúng trọn vẹn F-11 và F-12 theo [issue-1888.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/issue-1888.md) và [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ma3-stdout.log). Nuốt `OSError` rồi `p.wait(timeout=3)` quả thật làm `_chay_agy_doctor` trả `(None, "")` khi con còn sống nếu mọi đường dừng đều hỏng; r3 đã khai tường minh ở `ngoai_pham_vi` (`:65`) và `A4` (`:81`), khóa thêm tiền đề caller duy nhất (`_agy_han_muc`, `:47`) cùng băm `_agy_han_muc`/`_do_agy_bo_sung` (đều gom về `KHONG_DO_DUOC`, [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher.py#L5452-L5479)), và chủ đích không chặn điều này.
+- **Ba vế hợp lệ của B (`:31-47`):** Đủ chặt cho các phụ thuộc trực tiếp (đã thêm `_api_job`, `_agy_han_muc`, `_do_agy_bo_sung`, kiểm AST caller duy nhất và đạt cả 3 bộ agy trên B). Phụ thuộc ngoài ba vế vẫn có thể làm lệch đặc tả nếu đổi giữa `45e45933` và B: `.github/workflows/ci.yml` đổi bản ghim `ruff` khỏi `0.15.15`; `_song_windows`/`_con_song` (`launcher.py:821,845`, bị mock ở vế 3 trên Linux); định dạng nhật ký `NhatKyCa` trong `launcher_test.py` (cùng `write_set` với lease `wp1884-r3-g1-claude`); hoặc tham chiếu gián tiếp/gọi `_chay_agy_doctor` từ ngoài `launcher.py` (ngoài phạm vi đếm tên lời gọi AST trong `launcher.py`).
+- **`hinh_dang_ke_thua` ([ADR-0069](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0069-dung-som-vong-va.md#L30-L79) Q2–Q4):** **Đúng.** F-11/F-12 ở `wp1813` `ma/3` `approve` tính 0 lần (Q4.1); `wp1813` hoàn tất bình thường nên không mang bộ đếm `phong-thu-giet-windows-sot-hau-due` (Q3); đếm tới hết `dac_ta/2`: `spec-nghiem-thu-xanh-gia`, `spec-tu-mau-thuan`, `spec-dan-chieu-khong-du` đúng 2 lần mỗi lớp, 3 lớp đã đóng đúng 1 lần, và `r3` đúng là revision thứ 3 (cần revision nữa phải thu hẹp hoặc tách theo Q3).
+
+## Finding
+
+### D-06 · `spec-tu-mau-thuan` · P2
+- **Chỗ trong đặc tả:** [wp1888-r3.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r3.md#L122) (*"phiên thử Codex trong trần ADR-0055. ... chủ kho tự audit và đăng bản ghi `human_audited` cho đúng T theo ADR-0063, bản ghi phải có trước lần push đầu của T; ... Chưa có một trong ba kết quả ấy thì không push."*) và `:118` (*"thêm suất A5"* vs `:104`).
+- **Phản chứng:**
+  1. **Nhánh `human_audited` theo ADR-0063 trước push bế tắc:** [ADR-0063](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0063-merge-spec-ref-va-human-audit.md#L11) và [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py#L3647-L3685) đóng lược đồ `human_exact_head_audit.v1` đòi comment nằm trên đúng `issues/{pr}` (`issue_url == .../issues/{pr}`), chứa `pr: <số PR>` và `audit_source` mang cùng `{pr}`, đồng thời `updated_at < remote_time` (`:3714`). Trước lần push đầu của `T`, PR nháp (`ADR-0060` M5/M6) chưa tồn tại nên chưa có `pr`; còn Packet Issue `#1888` không thể chuyển thành PR vì [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py#L926) cấm `packet_issue` là PR và `packet_loop.py:4289` (M8/D5) đòi `#1888` là Issue. Đăng lên `#1888` rồi mở PR thường `#P` sẽ bị `ADR-0063` K4 bác (`pr`/`issue_url` lệch); mở PR `#P` rồi mới đăng lại vi phạm câu *"trước lần push đầu"* và bị `:3714` bác (`updated_at >= remote_time`). Đường chuyển một Issue riêng `#P ≠ 1888` thành PR (`#1254`, `packet_loop.py:3649`) không hề được khai trong đặc tả.
+  2. **Sai trần Codex hiệu lực:** Dòng `:3` khai `tran_dung_som: ADR-0069`, mà [ADR-0069](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0069-dung-som-vong-va.md#L30-L45) Q2 hạ trần `LỜI GỌI Codex review mã` xuống **5** và quy định *"Dòng khai `ADR-0055` hay `ADR-0052` không nâng trần nào của bảng này"*. Ghi *"trong trần ADR-0055"* (10 lời gọi) mâu thuẫn trực tiếp với dòng `:3`. (Phụ thêm: trên đường state `packet_loop.py`, state khai `reviewer: google_antigravity` theo `:19,120` sẽ bác `record-codex-call`/`record-review --provider codex` tại `packet_loop.py:1066,1331`.)
+  3. **Sót A4 trong E2 (`:118`):** `:104` cấp hai sổ riêng A5 (`1 cặp`) và A4 (`6 lượt`) đều xin thêm theo E2, nhưng `:118` chỉ liệt kê *"thêm suất A5"*.
+- **Gợi ý sửa chung cho cả lớp:**
+  - *Vá ở đâu:* `Mức bảo đảm` (`:122`) và danh sách `E2` (`:118`).
+  - *Vá thế nào:* (a) Vì K4 đã có AG `gemini` đáp ứng, tách nhánh `human_audited` của nghĩa vụ 3 khỏi lược đồ K4 `ADR-0063` (dùng comment audit bền của chủ kho neo `T` trên Issue `#1888` theo `PROTOCOL §8` + không truyền `--human-audit-comment` vào K4), HOẶC nếu cố ý đi đường K4 `ADR-0063` thì khai tường minh quy trình mở Issue riêng `#P ≠ 1888` trước push rồi chuyển `#P` thành PR (`#1254`); (b) sửa *"trong trần ADR-0055"* thành trần hiệu lực của `ADR-0069` Q2 (5 lời gọi Codex, 5 vòng review mã gộp mọi reviewer) và ghi rõ phạm vi stateless (`kiem-merge`); (c) đổi `:118` thành *"thêm suất A5/A4"*.
+  - *Phép kiểm khóa:* Đối chiếu từng trường của nhánh `human_audited` đã chọn với `packet_loop.py:3647-3717,3947-3978` và kiểm mọi con số/tên ADR trần trong thân đặc tả đều khớp `ADR-0069` Q2.
+  - *Rủi ro sinh thêm:* Đây là lần xuất hiện thứ 3 của `spec-tu-mau-thuan` (`ADR-0069` Q4 đòi mục sổ `xet_lai_cach_lam` mới neo `dac_ta/3`) và `r3` là revision thứ 3 (cần revision mới phải thu hẹp hoặc tách theo `ADR-0069` Q3).
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung (hoặc lý do vá riêng) |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | — | *(đóng)* | `wp1888-r3.md:14,49-93`; `launcher_test.py`, `launcher_agy*_test.py`, `ban-thu-nghiem-r3.patch` | Đã đóng ở r3 (`D-02`, `D-03` đều `ĐÃ VÁ THẬT`). |
+| `spec-tu-mau-thuan` | D-06 | P2 | `wp1888-r3.md:1-25,99-125`; `packet_loop.py` K1–K7/state, `lease_publish.py`, `ADR-0060/0063/0069/0070` | Đồng bộ mọi nhánh `Mức bảo đảm` và `E2` với cổng thật (`ADR-0063` `pr`/`issue_url` vs `PROTOCOL §8` trên `#1888`) và trần hiệu lực `ADR-0069` Q2. |
+| `spec-dan-chieu-khong-du` | — | *(đóng)* | `wp1888-r3.md:27-47,97-125,134-138`; `so-do.md`, `soan-spec` L5, `PROTOCOL §12` | Đã đóng ở r3 (`D-07` `ĐÃ VÁ THẬT`). |
+
+*(Các lớp đã soi và sạch: `du-phong-kill-handle-bo-qua-oserror`, `ca-gia-khong-khoa-pid-va-ket-qua-qua-han`, `phong-thu-giet-windows-sot-hau-due`, `spec-dieu-kien-nen-chua-khep`, `spec-tu-dat-diem-dung`.)*
+
+## Bảng săn
+
+1. **H1 · Ngữ pháp K1 (`_spec_merge`), K6 (`_phan_loai_windows`), `doc-claims-check` L12 và `ADR-0062` N1:** Giả thuyết sửa r3 làm gãy H1, mở rào/comment hỏng, lệch `windows: required` hay sinh backtick `r<số>_`/`wp<số>_` → đọc `wp1888-r3.md:1-139`, `packet_loop.py:3419-3433,3585-3634,3921-3932`, `PROTOCOL §1.1:44-46` → **KHÔNG PHẢI LỖI**.
+2. **H2 · `OSError(22)` trên Windows và tương thích đột biến có sẵn:** Giả thuyết `OSError(22)` đổi thành `PermissionError` hoặc M1–M6 làm hỏng đột biến sẵn có (`launcher_agy_test.py:729-730,786`) → đọc `ban-thu-nghiem-r3.patch:1-59`, `launcher_agy_test.py:712-885` → **KHÔNG PHẢI LỖI**.
+3. **H3 · Khớp số liệu `+23/-5` và tổng ca/đột biến (`soan-spec` L5):** Giả thuyết số liệu r3 trôi khỏi mã và bản thử nghiệm → đọc `ban-thu-nghiem-r3.patch:1-59`, `launcher_agy_test.py:727-857`, `launcher_agy_run_test.py:276-314`, `launcher_agy_api_test.py:259-287`, `wp1888-r3.md:74,113,138` → **KHÔNG PHẢI LỖI**.
+4. **H4 · Phép cắt `_chay_agy_doctor` ở A6 và cắt ngắn 60 ký tự `BO QUA` trong `<<< ra`:** Giả thuyết phải thêm `import contextlib` ngoài hàm hoặc `<<< ra` mất phân loại ca bỏ qua → đọc `launcher.py:72,5389-5414`, `launcher_test.py:20634-20761,20904-20926`, `wp1888-r3.md:69,87,99` → **KHÔNG PHẢI LỖI**.
+5. **H5 · Ràng buộc `pr`/`issue_url` của `ADR-0063` K4 và cấm `packet_issue` là PR so với `:122`:** Giả thuyết nhánh `human_audited` theo `ADR-0063` trước push không chạy được trên PR nháp thường → đọc `wp1888-r3.md:122`, `ADR-0063:11,17`, `packet_loop.py:3647-3685,3714,4289`, `lease_publish.py:926` → **LỖI** (`D-06`).
+6. **H6 · Cú pháp `mien_buoc:` (`:122`), `owner_waived` ở M8 (`:101`) và đường state `packet_loop.py` khi gọi Codex sau AG:** Giả thuyết `mien_buoc:`/`owner_waived` không tồn tại hoặc đường gọi Codex sau AG xung đột `ADR-0069`/state → đọc `wp1888-r3.md:3,19,101,120,122`, `ADR-0060:210-222`, `ADR-0069:30-45`, `packet_loop.py:1066,1331,3401,4345` → **LỖI** (`mien_buoc:`/`owner_waived` hợp lệ; `:122` trái trần `ADR-0069` Q2 và đường state `RC_PROVIDER` — gộp `D-06`).
+7. **H7 · `p.wait(timeout=3)` (`launcher.py:5406`) và quét toàn tệp `launcher.py` tìm `.kill()`/caller khác:** Giả thuyết còn `.kill()` trần hay caller khác ngoài các vùng đã đọc → đọc `launcher.py:1070-1071,3302-3305,5389-5479,7169-7199`, `agy_route.py:156-185`, `so-do.md:8-11,46` → **KHÔNG ĐO ĐƯỢC** (chỉ đọc trực tiếp các vùng trên, không chạy được grep/AST toàn tệp 7410 dòng).
+8. **H8 · Bản ghim `ruff==0.15.15` trong `ci.yml` và ba phép đo *Hiệu lực* OID của `ADR-0053`/`0055`:** Giả thuyết `ci.yml` trôi bản Ruff hoặc OID/băm B chưa qua đủ 3 phép đo *Hiệu lực* → đọc `ci.yml:196,1103`, `so-do.md:1-48`, `ADR-0053:54-60`, `ADR-0055:30-35` → **KHÔNG ĐO ĐƯỢC** (`ci.yml` khớp `0.15.15`; không chạy được `git`/`sha256` để tự đo OID và băm B).
+
+## Phần không kiểm được
+
+- Phiên chỉ đọc, không chạy lệnh/mạng: chưa tự đo bằng máy SHA-256 của `wp1888-r3.md`, LF/CRLF trên đĩa, các băm blob/AST của B, 3 phép đo *Hiệu lực* OID của `ADR-0053`/`0055`, kết quả chạy trong `so-do.md`/`chua_do_duoc`, quét AST/grep toàn tệp 7410 dòng của `launcher.py`, hay `adr-song`/`doctrine-scan`/`doc-claims-check`.
+- Không liệt kê được thư mục `docs/adr/` nên chưa đọc nguyên văn tệp `ADR-0050`, `ADR-0057`, `ADR-0058`, `ADR-0059`, `ADR-0065`, `ADR-0068` (đã đối chiếu qua `PROTOCOL §20`, `ADR-0060`, `ADR-0070`, `bien_nhan_v2.py`, `land_evidence_nguon.py`, `packet_loop.py`).
+- Mọi phép đo trên ứng viên T (A1–A6, CI, `full_mutant_audit`, Windows) chưa chạy vì chưa có ứng viên mã — không tính là finding.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "26c4778da395c08546855a5c9b1b1e078d5cea284c1755f4140c3537417abf4b",
+  "luc": "2026-12-24T14:46:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [
+        "D-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:14,53,59,71,74 bổ sung tổ hợp OSError không phải PermissionError và đột biến M3 (suppress(PermissionError)), khớp ban-thu-nghiem-r3.patch:21-48 (OSError(22) ở chốt hep)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:69 đóng lỗ finally nk.dong() của launcher_test.py:20906-20911 bằng đủ 4 vế (tong so ca=N>0, N dòng vao/ra cùng tập ID không trùng, # XONG TRON VEN, dòng tổng kết + rc 0/1); A5 (:83) kiểm cả B lẫn T so từng bản với A3; A6 (:87,90) khóa probe ruff 0.15.15 rc 0, JSON rc in (0,1) và so đa tập số_T <= số_B."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1888-r3.md:100,119-123 đã tách K3 khỏi human_audited và thêm đọc lại trước land; nhưng :122 đòi đăng human_audited theo ADR-0063 trước lần push đầu của T (bế tắc với packet_loop.py:3647-3685,3714 đòi pr/issue_url của PR và lease_publish.py:926 cấm #1888 là PR), ghi sai trần Codex là ADR-0055 trái dòng :3 tran_dung_som: ADR-0069 và ADR-0069 Q2 (trần 5), và :118 sót suất A4 đã tách ở :104."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:117 bổ sung đủ ADR-0050, ADR-0063, ADR-0065 và PROTOCOL §3.2, §8.3, §10.2.2, §13.1 vào luat_dung; :104 tách hai sổ phép đo riêng không vay lẫn nhau cho A5 (1 cặp) và A4 (6 lượt)."
+    }
+  ]
+}
+```
+
+KET_LUAN: changes_requested

@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1951",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "a8109e72bda797cb39acf3647e7d4eebb30749a8379c10d63d21e0bcf476dd8b",
+  "luc": "2026-12-26T20:59:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1951/review/dac_ta-4/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-10",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1951-r4.md:40,66,133,151,153 đồng bộ mọi nhánh B không hợp lệ, đỏ ở bản vá hoặc review đòi đổi mã về một mục Lối ra duy nhất (tách theo ADR-0069 Q3 mục 2), chỉ giữ gọi lại reviewer trên cùng T khi không đòi đổi mã, và dòng 162 sửa tiêu đề cột thành lối xử của r4."
+    },
+    {
+      "finding_id_truoc": "D-11",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1951-r4.md:66 gỡ câu dừng hỏi chủ kho E2 khi chạm trần revision; dòng 153 áp đúng cơ chế tách tự quyết của ADR-0069 Q3 mục 2 (ghi sổ uy_quyen_quyet_dinh.v1 loại khac, chỉ E2 khi thiếu quyền mở Issue kế nhiệm); toàn bộ mục E2 ở dòng 140 khớp danh sách đóng ADR-0067 và bảng chuyển tiếp."
+    }
+  ]
+}

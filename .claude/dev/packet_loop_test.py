@@ -294,7 +294,8 @@ def _doi_ly_do(expect: int, rc: int, err: bytes, phai_chua: str, msg: str) -> No
 class Ctx:
     def __init__(self, script: Path, tmp: Path):
         self.script = script
-        self.tmp = tmp
+        # v1613 (Codex M-01/M-02): goc tam CHUAN HOA MOT CHO; TEMP 8.3/symlink lam moi fixture tron `c.tmp` voi dang da resolve bi tu choi.
+        self.tmp = Path(tmp).resolve()
         self._n = 0
         self.kho_phong = None   # kho độc lập của `run_json_that`, dùng lại trong cùng ca
 
@@ -12622,11 +12623,16 @@ def r1613_admission_tmp_khong_chinh_tac(c):
         cach = "symlink"
     print(f"  r1613: dang khong chinh tac = {cach}")
     assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: " + cach + " khong doi chuoi khi resolve()"
+    assert Ctx(c.script, alias).tmp == real, "Ctx phai chuan hoa goc tam cho moi fixture"
+    def tho(duong):  # bo qua chuan hoa cua Ctx: fixture phai tu dung dung ca khi `c.tmp` la bi danh
+        x = Ctx(c.script, duong)
+        x.tmp = duong
+        return x
     for kind in ("valid", "wrong_scope"):
-        _admission_case1174(kind)(Ctx(c.script, alias))
+        _admission_case1174(kind)(tho(alias))
     if os.name != "nt":  # `_composition1174` chi chay tren Linux (/proc, mount that); cung lop loi, do qua cung bi danh
         (real / "composition").mkdir()
-        _composition1174(Ctx(c.script, alias / "composition"))
+        _composition1174(tho(alias / "composition"))
 
 
 CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]

@@ -1,0 +1,156 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1761",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "80c1e8af1fa255586ed432283dc6f30a014ad64321458d2ed2875ae4bfdd5a96",
+  "luc": "2026-12-18T04:34:38Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "WP1761-DT1-F5",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1761-DT1-F8",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1761-DT1-F10",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1761-DT2-F1",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1761-DT2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1761-DT1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [
+        "WP1761-DT1-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hinh-dang-ke-thua-dien-giai-q3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "finding_ids": [
+        "WP1761-DT1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1761-DT1-F1",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mô phỏng c125 theo chữ r2 (bọc không lọc, danh sách có thứ tự = E3, so có kiểu khoá) trên vh() và n89_vh_giau: xanh trên master; 5/5 phản chứng F5 chết rc 3 ở c125.1, gồm v_join_env_genexpr (khung <genexpr>) và v_join_env_genexpr_giau; extra_join_no_job tới chốt, không ném. Đo lại E3: 8 lời gọi, đúng thứ tự, cả hai fixture."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F2",
+      "class_slug": "bien-payload-khong-neo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "c121 r2 lặp E1 = None, neutral, khac_la, sáu LOI_JOB (mọi conclusion đi tới dòng 509/513): v_neutral_hash và timed_out_hash chết rc 3 ở c121.2; E1 đo lại khớp (166 byte, băm khớp, skipped 0 byte)."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F3",
+      "class_slug": "bien-payload-khong-neo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Luật kiểu áp c121–c123, c122 lặp đủ E1: v_int_timed_out, hash_int, hash_dict chết rc 3 ở c122.1, không ca mô phỏng nào ném (rc 4 = 0/3)."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F4",
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "c123 đưa repr trần 66 ký tự vào vh_chot: hash_prefix_0/1 cho ('c123.1', 'ffff…0000') ≠ ('c123.1', 'ffff…1111') qua đúng regex và cửa sổ 200 ký tự của --vh-dau-giet; N2 đạt."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F5",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "c124 r2 chỉ lặp 7 trạng thái của E2; h_dup_thieu_dau_duong, h_dup_job_loi, h_dup_khong_duy_nhat (in lặp dòng ở lý do ngoài E2) xanh trên c124 mô phỏng và 28/28 ca c93–c120. E2 còn ghi 'ba lý do' nhưng liệt kê bốn."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F6",
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "c127 r2 lặp 5 lý do E4 × 6 LOI_JOB, phủ đủ 5 dòng return bậc 1 (480, 484, 488, 491, 496): v_tier1_khong_duy_nhat_cancelled, cancelled_tier và biến thể săn h_tier1_ma_tran_cancelled chết rc 3 ở c127.1."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F7",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "E5 đo lại: 5 hình ra (not_measured, tiem, None), hình loại trừ ra che_do_khong_xac_dinh; c128 r2 xanh trên master; guess_wrong_position, v_guess_if_present và biến thể săn h_guess_ghep0 (đoán rc ở lời ghép 0) chết rc 3 ở c128.1."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F8",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "E6 không được đo trong đặc tả (§11 chua_do_duoc). Truy vết: 8 ca + E4 đi qua 15 nhánh; danh sách 'gồm ít nhất' bỏ 499, 513 và nhánh else của thu (dòng 680). h_drop_rc_thu_else xanh trên 28/28 ca cũ và trên c129 lặp danh sách tối thiểu, chỉ đỏ khi c129 lặp đủ 15 nhánh; N1 chỉ ghim nhánh 503."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F9",
+      "class_slug": "hinh-dang-ke-thua-dien-giai-q3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§10 r2 ghi lý do bảo thủ cho lớp đếm 1, tách luật theo số đếm từng lớp, dẫn M8 review.offline (ma/2 approve, K4 4d52e…) cho ma/2; khớp dac_ta-1.json/ma-1.json của wp1689 và pre-merge-review.json."
+    },
+    {
+      "finding_id_truoc": "WP1761-DT1-F10",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Cài N6(b) theo chữ: đỏ với def vh_tt và N89_WF_SINH[...] = …, nhưng xanh với globals()['vh_cli'] = …, setattr(sys.modules[__name__], 'vh_tt', …), from json import dumps as vh_tt, for vh_tt in …, VH_SINH.append(…) — mọi dạng đều gán lại hay sửa tên cấp đầu cũ bằng dòng thêm, N4 vẫn 0 dòng xoá."
+    }
+  ]
+}

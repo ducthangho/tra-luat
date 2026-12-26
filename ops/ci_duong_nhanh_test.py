@@ -4730,70 +4730,96 @@ def _kho_bd(goc, tep):
     subprocess.run(["git", "init", "-q", str(goc)], check=True, capture_output=True)
     for duong, noi_dung in tep.items():
         (goc / duong).parent.mkdir(parents=True, exist_ok=True)
-        (goc / duong).write_text(noi_dung, encoding="utf-8")
+        (goc / duong).write_bytes(noi_dung if isinstance(noi_dung, bytes) else noi_dung.encode("utf-8"))
     subprocess.run(["git", "-C", str(goc), "add", "-f", "."], check=True, capture_output=True)
+
+
+_KD = "KHÔNG ĐO ĐƯỢC: "
 
 
 @ca
 def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
-    """B2, B3: moi `.py` duoi hai vung tru ho so luu; hong thi neu ten; khong do duoc thi rc rieng, khong bao gio xanh."""
+    """B2, B3: moi `.py` duoi hai vung tru ho so luu; hong thi neu ten; khong do duoc thi rc rieng, khong bao gio xanh.
+    Thong bao so NGUYEN VAN (tru phan loi cua trinh bien dich): so mot phan thi dot bien cat chuoi van song."""
     m, hong, tot = _nap_bd(), "x = (\n", "x = 1\n"
     nen = {".claude/dev/a.py": tot, "ops/b.py": tot}
+    kho_luu = ("acceptance", "evidence", "land", "reviews", "specs")
     with tempfile.TemporaryDirectory(prefix="bd311_") as tam:
-        def do(ten, tep, phien_ban=(3, 11)):
+        def do(ten, tep, phien_ban=(3, 11, 9, "final", 0)):
             goc = Path(tam) / ten
             _kho_bd(goc, tep)
             return _chay_bd(m.main, str(goc), phien_ban)
-        luu = {f"ops/{x}/h.py": hong for x in ("acceptance", "evidence", "land", "reviews", "specs")}
-        rc, ra = do("sach", {**nen, **luu, "scripts/n.py": hong, "ops/ghi.md": hong})
-        bang(rc == 0 and ra.strip() == "bien_dich_py311: 2/2", f"cay sach: rc={rc} {ra!r}")
-        for i, duong in enumerate((".claude/dev/c.py", ".claude/dev/sau/c.py", "ops/c.py", "ops/thu_muc_moi/c.py")):
+
+        def tong_ket(ra, dat, tat, ds_hong):
+            dong = ra.splitlines()
+            return dong[-1:] == [f"bien_dich_py311: {dat}/{tat}"] and len(dong) == 1 + len(ds_hong) and all(
+                x.startswith(f"HỎNG {d}: {loai}: ") and len(x) > len(f"HỎNG {d}: {loai}: ") for x, (d, loai) in zip(dong, ds_hong))
+        ngoai = {**{f"ops/{x}/h.py": hong for x in kho_luu}, "scripts/n.py": hong, "ops/ghi.md": hong, "ops/copy": hong, "ops/a.pyi": hong}
+        trong = {**{f"ops/{x}_moi/t.py": tot for x in kho_luu}, "ops/sâu/đỏ.py": tot, "ops/hai\ndong.py": tot,
+                 "ops/bom.py": b"\xef\xbb\xbfx = 1\n", "ops/latin.py": b"# -*- coding: latin-1 -*-\nx = '\xe9'\n"}
+        if os.name == "nt":
+            trong.pop("ops/hai\ndong.py")
+        rc, ra = do("sach", {**nen, **ngoai, **trong})
+        n = len(nen) + len(trong)
+        bang(rc == 0 and tong_ket(ra, n, n, []), f"cay sach: rc={rc} {ra!r}")
+        for i, duong in enumerate((".claude/dev/c.py", ".claude/dev/sau/c.py", "ops/c.py", "ops/thu_muc_moi/c.py", "ops/sâu/đỏ.py")):
             rc, ra = do(f"hong{i}", {**nen, duong: hong})
-            bang(rc == 1 and f"HỎNG {duong}: SyntaxError" in ra and "bien_dich_py311: 2/3" in ra, f"{duong}: rc={rc} {ra!r}")
-        nhieu = {"ops/c.py": tot, "ops/d.py": hong, "ops/e.py": tot}
+            bang(rc == 1 and tong_ket(ra, 2, 3, [(duong, "SyntaxError")]), f"{duong}: rc={rc} {ra!r}")
         that = compile
+
         def tran(nguon, ten, *a, **k):
             if ten == "ops/c.py":
                 raise RecursionError("qua sau")
             return that(nguon, ten, *a, **k)
         with mock.patch.object(m, "compile", tran, create=True):
             try:
-                rc, ra = do("nhieu", {**nen, **nhieu})
+                rc, ra = do("nhieu", {**nen, "ops/c.py": tot, "ops/d.py": hong, "ops/e.py": tot})
             except RecursionError:
                 rc, ra = None, "nem ra ngoai"
-        bang(rc == 1 and "HỎNG ops/c.py: RecursionError" in ra and "HỎNG ops/d.py: SyntaxError" in ra and "bien_dich_py311: 3/5" in ra,
+        bang(rc == 1 and tong_ket(ra, 3, 5, [("ops/c.py", "RecursionError"), ("ops/d.py", "SyntaxError")])
+             and "HỎNG ops/c.py: RecursionError: qua sau" in ra.splitlines(),
              f"mot tep hong khong duoc lam mat ket qua tep sau: rc={rc} {ra!r}")
         goc = Path(tam) / "chua_theo_doi"
         _kho_bd(goc, nen)
         (goc / "ops/nhap.py").write_text(hong, encoding="utf-8")
-        rc, ra = _chay_bd(m.main, str(goc), (3, 11))
-        bang(rc == 0 and ra.strip() == "bien_dich_py311: 2/2", f"tep chua theo doi khong thuoc tap do: rc={rc} {ra!r}")
+        cu = os.getcwd()
+        try:
+            os.chdir(goc)
+            rc, ra = _chay_bd(m.main, phien_ban=(3, 11))
+        finally:
+            os.chdir(cu)
+        bang(rc == 0 and tong_ket(ra, 2, 2, []), f"goc mac dinh la thu muc dang dung, tep chua theo doi khong thuoc tap do: rc={rc} {ra!r}")
         (goc / "ops/b.py").unlink()
         rc, ra = _chay_bd(m.main, str(goc), (3, 11))
-        bang(rc == 1 and "HỎNG ops/b.py: FileNotFoundError" in ra, f"tep trong index ma mat khoi cay: rc={rc} {ra!r}")
+        bang(rc == 1 and tong_ket(ra, 1, 2, [("ops/b.py", "FileNotFoundError")]), f"tep trong index ma mat khoi cay: rc={rc} {ra!r}")
         for ban in ((3, 10), (3, 12), (3, 13), (3, 14), (4, 11), (2, 11)):
             rc, ra = do("sai_ban%d_%d" % ban, nen, ban)
-            bang(rc == 2 and "cần Python 3.11" in ra, f"sai phien ban {ban}: rc={rc} {ra!r}")
-        for i, duong in enumerate(nen):
+            bang(rc == 2 and ra == f"{_KD}cần Python 3.11, đang chạy {ban[0]}.{ban[1]}\n", f"sai phien ban {ban}: rc={rc} {ra!r}")
+        for i, (duong, thieu) in enumerate(zip(nen, ("ops/", ".claude/dev/"))):
             rc, ra = do(f"thieu{i}", {duong: tot})
-            bang(rc == 2 and "không có tệp .py nào" in ra, f"thieu mot vung: rc={rc} {ra!r}")
-        def git_hong(*a, **k):
-            bang(k.get("check") is True and k.get("timeout"), f"git phai co check va timeout: {k}")
-            raise subprocess.CalledProcessError(128, "git")
-        with mock.patch.object(m.subprocess, "run", git_hong):
-            try:
-                rc, ra = _chay_bd(m.main, tam, (3, 11))
-            except subprocess.CalledProcessError:
-                rc, ra = None, "nem ra ngoai"
-        bang(rc == 2 and "git ls-files lỗi" in ra, f"git loi: rc={rc} {ra!r}")
+            bang(rc == 2 and ra == f"{_KD}không có tệp .py nào dưới ['{thieu}']\n", f"thieu mot vung: rc={rc} {ra!r}")
+        goi = []
+        for loi in (subprocess.CalledProcessError(128, "git"), subprocess.TimeoutExpired("git", 60), FileNotFoundError("git"), UnicodeDecodeError):
+            def git_hong(lenh, **k):
+                goi.append((lenh, k))
+                if loi is UnicodeDecodeError:
+                    return types.SimpleNamespace(returncode=0, stdout=b"ops/\xff.py\0")
+                raise loi
+            with mock.patch.object(m.subprocess, "run", git_hong):
+                try:
+                    rc, ra = _chay_bd(m.main, "/goc", (3, 11))
+                except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+                    rc, ra = None, "nem ra ngoai"
+            ten = loi.__name__ if isinstance(loi, type) else type(loi).__name__
+            bang(rc == 2 and ra == f"{_KD}git ls-files lỗi: {ten}\n", f"git loi {ten}: rc={rc} {ra!r}")
+        bang(goi[0] == (["git", "-C", "/goc", "ls-files", "-z", "--", ".claude/dev/", "ops/"], {"capture_output": True, "check": True, "timeout": 60}),
+             f"lenh git sai: {goi[0]}")
 
 
 @ca
 def t1975b_goi_dung_python_311_va_khong_nuot_loi():
     """B1, B3: tien trinh con chay bang chinh `PY311`; thieu bien, khong chay duoc, qua han hay ma la deu la khong do duoc."""
     m, goi = _nap_bd(), []
-    rc, ra = _chay_bd(m.goi_311, {})
-    bang(rc == 2 and "thiếu biến PY311" in ra, f"thieu PY311: rc={rc} {ra!r}")
 
     def gia(ket, ra=b""):
         def chay(lenh, **k):
@@ -4802,30 +4828,42 @@ def t1975b_goi_dung_python_311_va_khong_nuot_loi():
                 raise ket
             return types.SimpleNamespace(returncode=ket, stdout=ra)
         return chay
+    with mock.patch.object(m.subprocess, "run", gia(0)):
+        rc, ra = _chay_bd(m.goi_311, {})
+    bang(rc == 2 and ra == f"{_KD}thiếu biến PY311\n" and not goi, f"thieu PY311: rc={rc} {ra!r} {goi}")
     du, thieu = b"bien_dich_py311: 5/5\n", "HỎNG a\nbien_dich_py311: 4/5\n".encode()
-    for ket, dong, muon in ((0, du, 0), (1, thieu, 1), (2, b"", 2), (0, b"", 2), (1, b"", 2), (0, b"--con\n", 2), (0, thieu, 2), (1, du, 2),
-                            (5, du, 2), (-9, du, 2), (0, b"bien_dich_py311: 0/0\n", 2), (0, du + b"them\n", 2),
-                            (FileNotFoundError("x"), b"", 2), (subprocess.TimeoutExpired("x", 1), b"", 2)):
+    vang, lech = ", dòng tổng kết vắng mặt\n", ", dòng tổng kết không khớp\n"
+    for ket, dong, muon, duoi in (
+            (0, du, 0, ""), (1, thieu, 1, ""), (0, b"bien_dich_py311: 1/1\n", 0, ""), (0, b"\xff\n" + du, 0, ""),
+            (1, b"bien_dich_py311: 0/5\n", 1, ""),
+            (2, b"", 2, vang), (0, b"", 2, vang), (1, b"", 2, vang), (0, b"--con\n", 2, vang), (0, du + b"them\n", 2, vang),
+            (0, b"x" + du, 2, vang), (0, thieu, 2, lech), (1, du, 2, lech), (5, du, 2, lech), (-9, du, 2, lech),
+            (0, b"bien_dich_py311: 0/0\n", 2, lech)):
         with mock.patch.object(m.subprocess, "run", gia(ket, dong)):
+            rc, ra = _chay_bd(m.goi_311, {"PY311": "/py311"})
+        muon_ra = dong.decode("utf-8", "replace") + (f"{_KD}tiến trình con rc={ket}{duoi}" if duoi else "")
+        bang(rc == muon and ra == muon_ra, f"con tra {ket!r} {dong!r}: muon {muon} {muon_ra!r}, duoc {rc} {ra!r}")
+    for loi in (FileNotFoundError("x"), PermissionError("x"), subprocess.TimeoutExpired("x", 1)):
+        with mock.patch.object(m.subprocess, "run", gia(loi)):
             try:
                 rc, ra = _chay_bd(m.goi_311, {"PY311": "/py311"})
             except (OSError, subprocess.TimeoutExpired):
-                rc, ra = None, ""
-        bang(rc == muon, f"con tra {ket!r} {dong!r}: muon {muon}, duoc {rc}")
-        bang(dong.decode() in ra or rc is None, f"dau ra cua con phai duoc in lai: {ra!r}")
+                rc, ra = None, "nem ra ngoai"
+        bang(rc == 2 and ra == f"{_KD}không chạy được PY311: {type(loi).__name__}\n", f"khong chay duoc: rc={rc} {ra!r}")
     lenh, k = goi[0]
-    bang(lenh[0] == "/py311" and "-I" in lenh[1:-2] and lenh[-1] == "--con" and Path(lenh[-2]).name == "bien_dich_py311.py" and k.get("timeout"),
+    bang(lenh == ["/py311", "-I", "-B", os.path.abspath(m.__file__), "--con"] and k == {"stdout": subprocess.PIPE, "timeout": 300},
          f"lenh con sai: {lenh} {k}")
 
 
 @ca
 def t1975d_diem_vao_that_va_khong_nap_tep_trong_ops():
     """B1, B3: chay tep THAT qua diem vao, trong kho co `ops/re.py`, `ops/subprocess.py` tu thoat rc xanh: khong tep nao duoc nap."""
-    doc_hai, tot = "print('DA_NAP')\nraise SystemExit(0)\n", "x = 1\n"
+    import runpy
+    doc_hai, tot, cong_cu = "print('DA_NAP')\nraise SystemExit(0)\n", "x = 1\n", CAY / "ops" / "bien_dich_py311.py"
     with tempfile.TemporaryDirectory(prefix="bd311v_") as tam:
         goc = Path(tam)
         _kho_bd(goc, {".claude/dev/a.py": tot, "ops/re.py": doc_hai, "ops/subprocess.py": doc_hai, "ops/hong.py": "x = (\n",
-                      "ops/bien_dich_py311.py": (CAY / "ops" / "bien_dich_py311.py").read_text(encoding="utf-8")})
+                      "ops/bien_dich_py311.py": cong_cu.read_text(encoding="utf-8")})
 
         def chay(them, py311):
             env = {k: v for k, v in os.environ.items() if k != "PY311"} | ({"PY311": py311} if py311 else {})
@@ -4835,6 +4873,23 @@ def t1975d_diem_vao_that_va_khong_nap_tep_trong_ops():
         for them, py311, (muon, dau) in (([], None, (2, "thiếu biến PY311")), ([], sys.executable, do_that), (["--con"], None, do_that)):
             rc, ra = chay(them, py311)
             bang(rc == muon and dau in ra and "DA_NAP" not in ra, f"diem vao {them} PY311={bool(py311)}: rc={rc} {ra!r}")
+    # Console khong phai UTF-8 (Windows cp1258): diem vao phai ep ca hai luong truoc khi in.
+    kho, luong = io.BytesIO(), []
+    for noi in (kho, io.BytesIO()):
+        luong.append(io.TextIOWrapper(noi, encoding="ascii", errors="strict"))
+    env = {k: v for k, v in os.environ.items() if k != "PY311"}
+    with mock.patch.object(sys, "stdout", luong[0]), mock.patch.object(sys, "stderr", luong[1]), \
+            mock.patch.object(sys, "argv", ["x"]), mock.patch.dict(os.environ, env, clear=True):
+        try:
+            runpy.run_path(str(cong_cu), run_name="__main__")
+            ma = None
+        except SystemExit as e:
+            ma = e.code
+        except UnicodeEncodeError:
+            ma = "UnicodeEncodeError"
+    luong[0].flush()
+    bang(ma == 2 and kho.getvalue().decode("utf-8").splitlines() == [f"{_KD}thiếu biến PY311"], f"console ascii: {ma} {kho.getvalue()!r}")
+    bang(all(x.encoding.lower() == "utf-8" and x.errors == "backslashreplace" for x in luong), "hai luong phai la utf-8 + backslashreplace")
 
 
 @ca
@@ -5407,6 +5462,14 @@ DOT_BIEN += [
 
 # wp1975: moi chot cua B1..B4 mot dot bien.
 DOT_BIEN += [
+    ('wp1975_git_bo_z', _bd('"ls-files", "-z", ', '"ls-files", '), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_nhan_duoi_py_khong_cham', _bd('x.endswith(".py")', 'x.endswith("py")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_loc_ho_so_khong_gach', _bd('"ops/reviews/"', '"ops/reviews"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_doc_van_ban', _bd('"rb") as f', '"r", encoding="utf-8") as f'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_git_bo_bat_unicode', _bd('subprocess.SubprocessError, UnicodeDecodeError)', 'subprocess.SubprocessError)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_bo_neo_dau_dong', _bd('r"^bien_dich_py311: ', 'r"bien_dich_py311: '), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_con_bo_B', _bd('[py, "-I", "-B", ', '[py, "-I", '), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_khong_ep_utf8', _bd('        s.reconfigure(encoding="utf-8", errors="backslashreplace")', '        pass'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
     ('wp1975_diem_vao_luon_xanh', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    sys.exit(0)\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
     ('wp1975_diem_vao_con_luon_xanh', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    sys.exit(0 if sys.argv[1:] == ["--con"] else goi_311())\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
     ('wp1975_diem_vao_bo_ma_thoat', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    main() if sys.argv[1:] == ["--con"] else goi_311()\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),

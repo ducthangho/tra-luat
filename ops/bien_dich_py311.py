@@ -15,7 +15,7 @@ VUNG = (".claude/dev/", "ops/")
 BO_QUA = ("ops/acceptance/", "ops/evidence/", "ops/land/", "ops/reviews/", "ops/specs/")   # hồ sơ lưu, không ai chạy lại
 
 
-def tep_can_do(root="."):
+def tep_can_do(root):
     p = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", *VUNG], capture_output=True, check=True, timeout=60)
     return [x for x in p.stdout.decode("utf-8").split("\0") if x.endswith(".py") and not x.startswith(BO_QUA)]
 
@@ -57,7 +57,7 @@ def main(root=".", phien_ban=sys.version_info):
     for x in ds:
         try:
             with open(f"{root}/{x}", "rb") as f:
-                compile(f.read(), x, "exec", dont_inherit=True)
+                compile(f.read(), x, "exec")
         except Exception as e:   # cả RecursionError, MemoryError: một tệp hỏng không được làm mất kết quả các tệp sau
             hong.append(x)
             print(f"HỎNG {x}: {type(e).__name__}: {e}")

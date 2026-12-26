@@ -1,0 +1,80 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1981
+packet_id: wp1981
+revision: 2
+generation: 1
+lease_id: wp1981-r2-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp1981-r1-spec@6eda613a52508e16046feb32653a8743022efe51
+spec_path: ops/specs/wp1981-r2.md
+spec_hash: c31272d3764e611dfcb04805f8ef3a7826d501795195484ce3dfd56ee5c6ac38
+spec_sha256_required: c31272d3764e611dfcb04805f8ef3a7826d501795195484ce3dfd56ee5c6ac38
+write_set:
+- .claude/hooks/session-start.sh
+- .githooks/duyet_truoc_push.py
+- .githooks/pre-push
+- .githooks/pre_push_test.py
+- docs/THE_VONG_VA_REVIEW.md
+write_set_hash: b5e155128bf6ebf36ce345f64da74eec61551473be83aa28e6d19f8beec3017d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T19:10:59Z'
+  goc_quet: refs/heads/* sau fetch đủ 422 nhánh, thiếu cục bộ 0, kho không nông
+  ket_qua: NGƯỜI_GIỮ 0 cho cả năm đường dẫn
+branch: agent/wp1981-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+start_from_sha: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+reviewed_sha_required: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1981#issuecomment-8101062576
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Đồng ý, làm đi"'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1981#issuecomment-8101062576
+recorded_by: Claude Code, phiên session_015GtxrcbqS2EUJPhVJgiJmV
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-26T19:11:53Z'
+heartbeat_at: '2026-12-26T19:11:53Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T19:11:53Z'
+lease_expires_at_utc: '2026-12-27T19:11:53Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A6 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI xanh trên head cuối; Windows theo ADR-0060 M3; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+pham_vi_e: Không chạm E4, E5.

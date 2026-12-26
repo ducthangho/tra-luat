@@ -1,0 +1,52 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "BIEN-NHAN-DEEPSEEK",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "94f4771884f8efd5ae2b573cf4fa3512370e064e53d73aa461e802d2dfba8992",
+  "luc": "2026-12-26T19:47:08Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "muc": "P2"
+    },
+    {
+      "id": "C03",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy lại phản chứng lượt 1: thiếu surface/transport bị lease chặn rc=8 ở cả hai vai và init chặn rc=2; đủ trường, suy họ openai và codex_service đi hết rc=0 (nhap/a1256a4f/probe_r1.log:11-38). Phản chứng lượt 2: CLI/Desktop + machine/local bị init chặn rc=2; ba surface + machine đi hết rc=0 (nhap/a1256a4f/probe_r2.log:3-13). Tuy nhiên r3 §2 B chỉ đồng nhất bộ ba provider/surface/transport, chưa đồng nhất assurance_target: cross_approved_or_human_audited được 4/4 lease model DeepSeek (hai vai × Codex/Antigravity) nhận rc=0, nhưng init rc=0 rồi record-lease rc=2, đúng lỗi assurance_target ngoài miền; state giữ nguyên byte. Đối chứng cross_approved đạt. Bằng chứng nhap/a1256a4f/fallback_full.log:7-14, mã AB/.claude/dev/packet_loop.py:2843. t314 và ds1899_danh_tinh vẫn xanh vì không biến thiên assurance_target. Minh họa chốt đầu vào riêng DeepSeek: 0 sai khác, 8 đối chứng đạt, 3/3 đột biến bị bắt (fallback_full.log:15-19). Cùng cơ chế C01: hợp đồng đầu vòng nhận một cấu hình không dùng được trên đường state cuối vòng; không sửa kho được review."
+    }
+  ]
+}

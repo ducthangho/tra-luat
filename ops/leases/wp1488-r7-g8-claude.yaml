@@ -1,0 +1,66 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1488
+packet_id: wp1488
+spec_packet_id: CAI-GITHUB-PATH-HOAN-GHI
+revision: 7
+generation: 8
+lease_id: wp1488-r7-g8-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: linux
+reviewer: codex
+reviewer_fallback: claude, context đọc-chỉ độc lập, khai same-provider
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_path: ops/specs/wp1488-r7.md
+spec_hash: 7934497c76cd7a732c5280a2021f3575c9f20f4b72b5d7f70532eca891c2d84d
+spec_sha256_required: 7934497c76cd7a732c5280a2021f3575c9f20f4b72b5d7f70532eca891c2d84d
+write_set:
+- .claude/dev/launcher_test.py
+write_set_hash: 60fdb69c76381b10705ed6795d2bafb0173e348d0bca3ff887c11d8a20624b2b
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T16:25:08Z'
+  goc_quet: refs/heads/* sau fetch
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp1488-va-py311
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+start_from_sha: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+reviewed_sha_required: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1488#issuecomment-8097723703
+granted_on_instruction_readback: 'chủ kho 2026-12-26: "Vá lỗi Python 3.11 của launcher_test.py ngay: cấp lease trong Issue #1488, review Codex, đẩy nhánh agent/wp1488-va-py311, mở PR rồi trình M7."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-26T16:25:08Z'
+heartbeat_at: '2026-12-26T16:25:08Z'
+lease_until: '2026-12-27T12:25:08Z'
+lease_expires_at_utc: '2026-12-27T12:25:08Z'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls:
+    used: 11
+    reserved: 1
+    limit: 12
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.
+spec_ref: refs/heads/ops/wp1488-r7-g8-lease@9d379f37e88711f1ffd2bbc498a1ebda29eeba12
+spec_blob: f387d885e72a2b87908f5733b6cbe54c5aa4c64b
+windows: required
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF

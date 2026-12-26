@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1936",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "ca610c161dc2f455aa2e9887d9973ade402ad599",
+  "luc": "2026-12-26T09:43:53Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1936/review/ma-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-danh-helper-https",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bam-ho-so-thieu-doi-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "schema_version=2.0 bị G1 và M bắt, rc=1. MappingProxyType riêng GnuTLS làm t136 và t235 base rc=1, sáu ca ứng viên rc=0. Validator trả 12 trước khi ép dict, 0 sau đó."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "dinh-danh-helper-https",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên ELF, fallback HTTP qua shutil.which lọt ma/3 rc=0, nay đỏ G2 rc=1. Năm biến thể cùng lớp cũng đỏ G2."
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "bam-ho-so-thieu-doi-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thêm indent=1 riêng GnuTLS lọt ma/3 rc=0, nay đỏ G1 rc=1. Giới hạn ở GnuTLS 3.6.2 của máy thì đỏ M rc=1."
+    }
+  ]
+}

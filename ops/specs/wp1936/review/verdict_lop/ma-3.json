@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1936",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "5295dac75139ecc3c51ff7f48d336358034ae27c",
+  "luc": "2026-12-26T09:11:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1936/review/ma-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "dinh-danh-helper-https",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "bam-ho-so-thieu-doi-chung",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-nhanh-tls-may",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-danh-helper-https",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "uu-tien-tls-build-options",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bam-ho-so-thieu-doi-chung",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Khóa thừa None tại cả bốn điểm gọi đều bị G3 bắt, rc=1."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Proxy, image và audit đỏ G1. Với schema_version=2.0 riêng GnuTLS, bốn ca base rc=1, sáu ca ứng viên rc=0."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "dinh-danh-helper-https",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "is_file và env ldd đỏ G2. Trên ELF, fallback qua shutil.which lọt rc=0, thêm quyền thực thi thì G2 đỏ rc=1."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "uu-tien-tls-build-options",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ riêng từng dòng OpenSSL, GnuTLS, mbedTLS đều làm G4 và M độc lập đỏ rc=1."
+    }
+  ]
+}

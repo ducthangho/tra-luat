@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1680",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "3eedfd77695dc485f6cc2fbd6f79d0327d7e6853",
+  "luc": "2026-12-13T01:33:00Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt-6.2-astra"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/1680#issuecomment-7663699652",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "WP1680-R2-F1",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1680-R1-F2",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1680-R2-F2",
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "muc": "P3"
+    },
+    {
+      "id": "WP1680-R3-F1",
+      "class_slug": "nghiem-thu-vuot-danh-sach-dong",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [
+        "WP1680-R2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1680-R1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "finding_ids": [
+        "WP1680-R2-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-vuot-danh-sach-dong",
+      "finding_ids": [
+        "WP1680-R3-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1680-R2-F1",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "default7 và float7 nay đỏ. Cùng bản tuple cho base/R2 rc 3 ở c107/c108, HEAD rc 0 ở cả hai và cả 22 ca. Khóa hỗn hợp cho HEAD 4/4."
+    },
+    {
+      "finding_id_truoc": "WP1680-R1-F2",
+      "class_slug": "bien-payload-khong-neo",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "uncut đỏ c100.10 và ba dạng metadata đỏ c100.6. C100 so trực tiếp byte kỳ vọng 8/9/0 lần ở base/R2/HEAD. HEAD chỉ so dài và 12 hex với fixture, nhận (3.0,0) và (3,False)."
+    },
+    {
+      "finding_id_truoc": "WP1680-R1-F3",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "MOI rỗng lúc gọi cho rc 3 dù có hoàn nguyên. Đổi bốn đối số nguồn sau lời đo cho độ ổn định R2 [False,False,True,False] và HEAD [True,True,True,True]."
+    },
+    {
+      "finding_id_truoc": "WP1680-R2-F2",
+      "class_slug": "dot-bien-bi-chot-khac-che",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Hai timeout có sẵn 8/9 và M8m/WF1 đã khác. Hai giá trị 8/9 của cùng khóa thêm vẫn cùng chữ ký c107.1. C93.3 trên tệp rỗng ghi 'rong' ở trường tệp, thiếu băm của chính byte rỗng."
+    }
+  ]
+}

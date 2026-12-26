@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1680",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "6991feb10969516e3a46da58609ed58ffded33d76927ab1f45063c4162abf4bb",
+  "luc": "2026-12-12T15:24:50Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1681#issuecomment-7654245321",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "phan-chung-khong-tai-lap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dac-ta-thieu-dong-khai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "4899095691",
+      "class_slug": "phan-chung-khong-tai-lap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 them khoi YAML neo/thay nguyen van; doc lai tu dac ta: 12/12 neo duy nhat va tai lap dung ban sao cua reviewer; connector sach tren b8e788a944"
+    },
+    {
+      "finding_id_truoc": "4899095700",
+      "class_slug": "dac-ta-thieu-dong-khai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 co dong 'tran_dung_som: ADR-0069' o dong 7, §7 viet lai theo Q2-Q4; connector sach tren b8e788a944"
+    }
+  ]
+}

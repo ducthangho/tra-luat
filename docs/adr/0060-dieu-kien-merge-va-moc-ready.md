@@ -203,9 +203,9 @@ và neo trong phiên.
   toàn bộ lời miễn của comment ấy. Cổng in `MIỄN`, `MIỄN-THỪA`, `MIỄN-HỆ-QUẢ`; dòng cuối ghi `CÓ MIỄN: …`. Miễn K0 in
   thêm cảnh báo vì khi ấy chưa xác minh GitHub sẽ merge đúng H. Mốc phụ thuộc không đạt ngầm khi mốc cha được miễn:
   K1 → K4 (audit người), K6; K2 → K2b; K3 → K5 (K5 vẫn chạy trên P3 offline); K7 → K2b; D1 → D2, D2b, D3, D4, D5.
-- **Bước thủ tục:** dòng `mien_buoc: <SHA|#Issue> <tên bước> — <lý do>`, không cổng nào đọc; Executor bỏ bước ấy và
-  ghi vào M8 mục `mien_buoc`. Tên gợi ý: `review_offline_M12`, `push_M5`, `windows_M3`, `connector`, `ghi_so_M8`,
-  `don_rac_dot1`, `don_rac_dot2`, `nha_lease`, `bien_nhan_D10`. Bước có cổng đo phải miễn bằng `mien_cong:`.
+- **Bước thủ tục:** dòng `mien_buoc: <SHA|#Issue> <tên bước> — <lý do>`, không cổng nào đọc, trừ `mo_lai_wp` mà
+  workflow của M11 đọc; Executor bỏ bước ấy và ghi vào M8 mục `mien_buoc`. Tên gợi ý: `review_offline_M12`, `push_M5`, `windows_M3`, `connector`, `ghi_so_M8`,
+  `don_rac_dot1`, `don_rac_dot2`, `nha_lease`, `bien_nhan_D10`, `mo_lai_wp`. Bước có cổng đo phải miễn bằng `mien_cong:`.
 - M8 ghi mốc tiền merge được miễn ở `nghiem_thu` (`owner_waived`) và có thể thêm trường `mien_cong`, `mien_buoc`
   (neo, mã hoặc bước, lý do, URL).
 
@@ -222,25 +222,38 @@ và neo trong phiên.
 
 Cả hai cổng dưới đây đọc dòng `mien_cong:` theo mục *Quyền miễn của chủ kho* (#1788).
 
-**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP
-D1–D4 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời
+**1 cổng dòng lệnh và 1 workflow.** Cổng dòng lệnh (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện
+bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP D1–D5 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời
 khai `gate_output` dương của biên bản M8 với hiện vật tại `oid` trên remote (tệp đánh giá khi `passed`, readback miễn
 khi `owner_waived`), chỉ chạy khi D1 đạt và `gate_output` là `passed` hoặc `owner_waived`.
 K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
 `ci-dot-bien-du.yml` `success` đúng head với mọi job `success` (`--dot-bien-du-runs`, `--dot-bien-du-jobs`), hoặc dòng
-`full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ sáu vị trí cổng mà §20 của protocol liệt kê bằng
+`full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ tám vị trí cổng mà §20 của protocol liệt kê bằng
 `rg -c 'ADR-0060|dieu_kien_merge' <tệp>`:
 
 | vị trí cổng | kết quả |
 |---|---|
 | `ops/lease_publish.py` | 0 dòng |
-| `.claude/dev/packet_loop.py` | 9 dòng (đo khi thi công #1120; packet C: 6; lúc soạn ADR: 0) |
+| `.claude/dev/packet_loop.py` | 10 dòng (đo khi thi công #1911; #1120: 9; packet C: 6; lúc soạn ADR: 0) |
 | `.claude/dev/launcher.py` | 0 dòng |
 | `.claude/dev/gate_lifecycle.py` | 0 dòng |
 | `.github/workflows/ci.yml` | 0 dòng |
 | `.github/workflows/ops-publish-lease.yml` | 0 dòng |
+| `.github/workflows/ops-kiem-dong-wp.yml` | 1 dòng |
+| `ops/kiem_dong_wp_mo_lai.py` | 7 dòng |
 
-Ngoài hai lệnh ấy, ADR là kỷ luật executor và reviewer. Ba packet kế nhiệm biến nó thành cổng máy:
+**Workflow đóng WP** (packet `kiem-dong-wp-gate-b`, #1911): `.github/workflows/ops-kiem-dong-wp.yml` chạy khi một
+Issue của kho bị đóng, hoặc khi gọi tay. Nó dùng bộ thu `ops/kiem_dong_wp_gate.py` và `ops/kiem_dong_wp_mo_lai.py`.
+Issue của packet áp ADR này mà không ra `DAT` thì workflow mở lại Issue và đăng một comment nêu mốc thiếu, tối đa 3
+lần mỗi Issue trong 24 giờ; quá số ấy thì lượt chạy đỏ, không ghi gì, và Issue vẫn đóng. Issue không có lease
+`executor` hay `operator`, và packet mà mọi lease đã hết hạn trước khi `ADR-0062` land, thì workflow không đụng tới.
+Packet bị hủy hay tách, chưa có bản ghi M8: chủ kho đóng Issue với lý do *not planned* hoặc *duplicate*. Miễn: chủ kho
+đăng dòng `mien_buoc: #<Issue> mo_lai_wp — <lý do>` trên chính Issue. Workflow chỉ ghi ở hai đường: Issue bị đóng khi
+biến kho `KIEM_DONG_WP_AP_DUNG` bằng `1`, hoặc gọi tay `workflow_dispatch` với `ap_dung: true`, kể cả khi biến chưa
+đặt; ngoài hai đường ấy nó chỉ đo và in kết quả. Nó không đóng Issue, không cấp quyền, và không thay lần chạy
+`kiem-dong-wp` trước khi đóng WP.
+
+Ngoài hai lệnh và workflow ấy, ADR là kỷ luật executor và reviewer. Ba packet kế nhiệm biến nó thành cổng máy:
 
 - **B** — collector bốn mốc: phần còn lại của #899, đo mốc Workflow definition bằng workflow Actions chỉ đọc.
 - **C** — cổng điều kiện merge và đóng WP trong `packet_loop.py`, tách khỏi `ADR-0054` (cửa `accept` hiện đòi

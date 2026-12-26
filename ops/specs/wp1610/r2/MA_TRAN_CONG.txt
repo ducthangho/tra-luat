@@ -1,0 +1,37 @@
+# ma_tran_cong.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> — chạy 2026-12-04T06:01:59Z đến 2026-12-04T06:02:37Z, rc=0
+G01 [ca] đối chứng: kiem-merge đủ điều kiện: đạt · ca đạt
+G02 [ca] đối chứng: kiem-dong-wp đóng được: đạt · ca đạt
+G03 [ca] đối chứng: K3 đỏ, K5 bỏ qua có chủ đích: đạt · ca đạt
+G04 [ca] đối chứng: K1 đỏ, K6 bỏ qua có chủ đích: đạt · ca đạt
+G05 [ca] đối chứng: K2 đỏ, K2b bỏ qua có chủ đích: đạt · ca đạt
+G06 [ca] đối chứng: D1 đỏ, D3, D4 và D2b bỏ qua có chủ đích: đạt · ca đạt
+G07 [ca] đối chứng: D2 đỏ: đạt · ca đạt
+G08 [ca] đối chứng: D2b có vi phạm: đạt · ca đạt
+G09 [rc8] thêm `_dk("K8 moi", …)` mà không đăng ký: đạt · rc=8; stderr="kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7']"
+G10 [rc8] đăng ký K8 mà không có chốt: đạt · rc=8; stderr="kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8']"
+G11 [rc8] lời gọi K2b nằm trong hàm lồng không ai gọi: đạt · rc=8; stderr="kiem-merge: sổ chốt ['K0', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7']"
+G12 [rc8] chốt K0 chạy hai lần: đạt · rc=8; stderr="kiem-merge: sổ chốt ['K0', 'K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7'] khác bản kê ['K0', 'K1', 'K2', 'K2b', 'K3', 'K4', 'K5', 'K6', 'K7']"
+G13 [rc8] đăng ký D5 mà không có chốt: đạt · rc=8; stderr="kiem-dong-wp: sổ chốt ['D1', 'D2', 'D2b', 'D3', 'D4'] khác bản kê ['D1', 'D2', 'D2b', 'D3', 'D4', 'D5']"
+G14 [rc8] bỏ lời gọi `_d2b`: đạt · rc=8; stderr="kiem-dong-wp: sổ chốt ['D1', 'D2', 'D3', 'D4'] khác bản kê ['D1', 'D2', 'D2b', 'D3', 'D4']"
+G15 [rc8] dòng thiếu của D2 mang nhãn chưa đăng ký (`D9`): đạt · rc=8; stderr="kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: 'D9 chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt'"
+G16 [ca_do] dòng thiếu của D2b mang nhãn chưa đăng ký (`D9`): đạt · ChotB4: ('cong_d2b_c2_thieu_nguon', 'bo_khoa: đòi (12, [\'thieu_nguon\'], []), được (8, [], []); stderr="kiem-dong-wp: dòng thiếu mang nhãn ngoài bản kê: \'D9 thieu_nguon\'"')
+BẢN ĐÃ ÁP: 16/16 tình huống đạt
+S01 kiem-merge không gọi `dong()`: đổi màu 4/4: G09 G10 G11 G12 · đối chứng G01, G02: giữ nguyên
+S02 kiem-dong-wp không gọi `dong()`: đổi màu 2/2: G13 G14 · đối chứng G01, G02: giữ nguyên
+S03 `dong()` thấy lệch mà không dừng: đổi màu 6/6: G09 G10 G11 G12 G13 G14 · đối chứng G01, G02: giữ nguyên
+S04 `dong()` so tập hợp, không đếm số lần: đổi màu 1/1: G12 · đối chứng G01, G02: giữ nguyên
+S05 `dong()` chỉ đòi sổ nằm trong bản kê: đổi màu 4/4: G10 G11 G13 G14 · đối chứng G01, G02: giữ nguyên
+S06 `dong()` chỉ đòi bản kê nằm trong sổ: đổi màu 1/1: G09 · đối chứng G01, G02: giữ nguyên
+S07 `append` không kiểm nhãn của dòng thiếu: đổi màu 2/2: G15 G16 · đối chứng G01, G02: giữ nguyên
+S08 `extend` không đi qua `append`: đổi màu 1/1: G16 · đối chứng G01, G02: giữ nguyên
+S09 `_dk` không ghi nhãn vào sổ: đổi màu 1/1: G01 · đối chứng G01, G02: HỎNG
+S10 K5 bị bỏ qua mà không ghi sổ: đổi màu 1/1: G03 · đối chứng G01, G02: giữ nguyên
+S11 K6 bị bỏ qua mà không ghi sổ: đổi màu 1/1: G04 · đối chứng G01, G02: giữ nguyên
+S12 K2b bị bỏ qua mà không ghi sổ: đổi màu 1/1: G05 · đối chứng G01, G02: giữ nguyên
+S13 D3, D4, D2b bị bỏ qua mà không ghi sổ: đổi màu 1/1: G06 · đối chứng G01, G02: giữ nguyên
+S14 D1, D2 không ghi sổ: đổi màu 1/1: G02 · đối chứng G01, G02: HỎNG
+S15 D3, D4 không ghi sổ: đổi màu 1/1: G02 · đối chứng G01, G02: HỎNG
+S16 D2b không ghi sổ: đổi màu 1/1: G02 · đối chứng G01, G02: HỎNG
+S17 cổng dừng `rc` khác 8 khi sổ lệch: đổi màu 2/2: G09 G13 · đối chứng G01, G02: giữ nguyên
+S18 `append` từ chối cả dòng thiếu mang nhãn đã đăng ký: đổi màu 2/2: G07 G08 · đối chứng G01, G02: giữ nguyên
+CẶP CHỈ ĐỊNH: 33/33 đổi màu · 33 cặp cô lập · 16 tình huống · 18 đột biến · 0 lỗi

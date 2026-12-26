@@ -1,0 +1,132 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1936",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "fdff689e785671d267700936689ff7583185e07c1b030d31617fa81131a9f10c",
+  "luc": "2026-12-26T07:44:40Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1936/review/dac_ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "dot-bien-khong-tach-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "phan-giai-git-khi-gia-nen",
+      "muc": "P3"
+    },
+    {
+      "id": "F08",
+      "class_slug": "nhan-log-may-va-dot-bien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-nhanh-tls-may",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phu-thuoc-helper-http-linux",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dot-bien-khong-tach-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "bat-bien-ho-so-co-dinh",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khai-windows-khong-khop-cong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-giai-git-khi-gia-nen",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nhan-log-may-va-dot-bien",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chặn GnuTLS làm t314 rc=1 ở G1 trên cả script và ELF. Chặn riêng hồ sơ máy làm M đỏ."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "GIT_EXEC_PATH nhiễu cho rc=0/1. G3 chỉ thấy 12/15 lời gọi, kế thừa riêng khi thiếu git_exe vẫn rc=0."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phu-thuoc-helper-http-linux",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "HTTPS đo GnuTLS 3.8.3 khi HTTP vắng, là script hay ELF thiếu libcurl, cả ba rc=0."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "dot-bien-khong-tach-chot",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Bỏ G2 hoặc M cho rc=1 đúng lý do. Bỏ G4 gây ValueError tại G5. Đảo ưu tiên vẫn rc=0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "bat-bien-ho-so-co-dinh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ ghi đè, bỏ mock và đổi git_sha256 đều rc=1 tại G5."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "khai-windows-khong-khop-cong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 4 khớp một lần. Với diff trung tính, classifier đổi unknown thành required, rc=0."
+    }
+  ]
+}

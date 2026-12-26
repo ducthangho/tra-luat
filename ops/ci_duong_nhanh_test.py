@@ -4754,17 +4754,31 @@ def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
             dong = ra.splitlines()
             return dong[-1:] == [f"bien_dich_py311: {dat}/{tat}"] and len(dong) == 1 + len(ds_hong) and all(
                 x.startswith(f"HỎNG {d}: {loai}: ") and len(x) > len(f"HỎNG {d}: {loai}: ") for x, (d, loai) in zip(dong, ds_hong))
-        ngoai = {**{f"ops/{x}/h.py": hong for x in kho_luu}, "scripts/n.py": hong, "ops/ghi.md": hong, "ops/copy": hong, "ops/a.pyi": hong}
+        ngoai = {**{f"ops/{x}/h.py": hong for x in kho_luu}, "scripts/n.py": hong, "ops/ghi.md": hong, "ops/copy": hong, "ops/a.pyi": hong,
+                 "ops/hoa.PY": hong, "ops/reviews/sau/h.py": hong, "opsx/n.py": hong, ".claude/n.py": hong, "goc.py": hong}
         trong = {**{f"ops/{x}_moi/t.py": tot for x in kho_luu}, "ops/sâu/đỏ.py": tot, "ops/hai\ndong.py": tot,
-                 "ops/bom.py": b"\xef\xbb\xbfx = 1\n", "ops/latin.py": b"# -*- coding: latin-1 -*-\nx = '\xe9'\n"}
+                 "ops/bom.py": b"\xef\xbb\xbfx = 1\n", "ops/latin.py": b"# -*- coding: latin-1 -*-\nx = '\xe9'\n",
+                 "ops/crlf.py": b"x = 1\r\ny = 2\r\n", "ops/rong.py": b"", "ops/co dau cach.py": tot, "ops/nem.py": "raise RuntimeError('da chay')\n"}
         if os.name == "nt":
             trong.pop("ops/hai\ndong.py")
         rc, ra = do("sach", {**nen, **ngoai, **trong})
         n = len(nen) + len(trong)
         bang(rc == 0 and tong_ket(ra, n, n, []), f"cay sach: rc={rc} {ra!r}")
-        for i, duong in enumerate((".claude/dev/c.py", ".claude/dev/sau/c.py", "ops/c.py", "ops/thu_muc_moi/c.py", "ops/sâu/đỏ.py")):
-            rc, ra = do(f"hong{i}", {**nen, duong: hong})
-            bang(rc == 1 and tong_ket(ra, 2, 3, [(duong, "SyntaxError")]), f"{duong}: rc={rc} {ra!r}")
+        thay = {str(x.relative_to(Path(tam) / "sach")).replace(os.sep, "/") for x in (Path(tam) / "sach").rglob("*")
+                if x.is_file() and ".git" not in x.relative_to(Path(tam) / "sach").parts}
+        bang(thay == set(nen) | set(ngoai) | set(trong), f"cong cu khong duoc ghi tep nao (ke ca .pyc): {sorted(thay)}")
+        # Ma tran DUONG DAN x KIEU HONG: moi duong dan phai duoc do, moi kieu hong phai bi bat.
+        kieu = {"dong_dau": hong, "dong_sau": tot * 40 + hong + tot, "dong_cuoi": tot * 40 + "y = (", "chi_khi_bien_dich_du": tot + "return 1\n",
+                "thut_le": tot + "  y = 2\n", "ky_tu_rong": b"x = 1\n\0", "ma_hoa_sai": b"x = '\xff'\n"}
+        duong_dan = [".claude/dev/c.py", ".claude/dev/sau/c.py", ".claude/dev/ops/reviews/c.py", "ops/c.py", "ops/thu_muc_moi/c.py", "ops/sâu/đỏ.py",
+                     "ops/.an.py", "ops/.an/c.py", "ops/sub/ops/reviews/c.py", "ops/sub/specs/c.py", "ops/reviews.py", "ops/co dau cach.py",
+                     "ops/__init__.py", "ops/c_test.py", "ops/x.y.py"]
+        ds = [(d, f"d{i}", {**nen, d: hong}) for i, d in enumerate(duong_dan)] + [("ops/k.py", k, {**nen, "ops/k.py": v}) for k, v in kieu.items()]
+        for duong, ten, tep in ds:
+            rc, ra = do("hong_" + ten, tep)
+            loai = "IndentationError" if ten == "thut_le" else "SyntaxError"
+            bang(rc == 1 and any(tong_ket(ra, 2, 3, [(duong, x)]) for x in {loai, "ValueError" if ten == "ky_tu_rong" else loai}),
+                 f"{ten} {duong}: rc={rc} {ra!r}")
         that = compile
 
         def tran(nguon, ten, *a, **k):
@@ -4793,9 +4807,9 @@ def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
         rc, ra = _chay_bd(m.main, str(goc), (3, 11))
         bang(rc == 1 and tong_ket(ra, 1, 2, [("ops/b.py", "FileNotFoundError")]), f"tep trong index ma mat khoi cay: rc={rc} {ra!r}")
         for ban in ((3, 10), (3, 12), (3, 13), (3, 14), (4, 11), (2, 11)):
-            rc, ra = do("sai_ban%d_%d" % ban, nen, ban)
+            rc, ra = do("sai_ban%d_%d" % ban, nen, (*ban, 9, "final", 0))
             bang(rc == 2 and ra == f"{_KD}cần Python 3.11, đang chạy {ban[0]}.{ban[1]}\n", f"sai phien ban {ban}: rc={rc} {ra!r}")
-        for i, (duong, thieu) in enumerate(zip(nen, ("ops/", ".claude/dev/"))):
+        for i, (duong, thieu) in enumerate(zip((".claude/dev/ops/a.py", "ops/b.py"), ("ops/", ".claude/dev/"))):
             rc, ra = do(f"thieu{i}", {duong: tot})
             bang(rc == 2 and ra == f"{_KD}không có tệp .py nào dưới ['{thieu}']\n", f"thieu mot vung: rc={rc} {ra!r}")
         goi = []
@@ -5462,6 +5476,19 @@ DOT_BIEN += [
 
 # wp1975: moi chot cua B1..B4 mot dot bien.
 DOT_BIEN += [
+    ("wp1975_vung_chuoi_con", _bd("any(x.startswith(v) for x in ds)", "any(v in x for x in ds)"), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_doc_dong_dau', _bd('compile(f.read(), x, "exec")', 'compile(f.readline(), x, "exec")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_doc_phan_dau', _bd('compile(f.read(), x, "exec")', 'compile(f.read(200), x, "exec")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_dung_ast', _bd('compile(f.read(), x, "exec")', 'compile(f.read(), x, "exec", 1024)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chay_tep', _bd('compile(f.read(), x, "exec")', 'exec(compile(f.read(), x, "exec"), {})'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_ghi_pyc', _bd('compile(f.read(), x, "exec")', 'compile(f.read(), x, "exec"); __import__("py_compile").compile(f"{root}/{x}", doraise=True)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_loc_ho_so_chuoi_con', _bd('not x.startswith(BO_QUA)', 'not any(b in x for b in BO_QUA)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_loc_ho_so_theo_ten_thu_muc', _bd('not x.startswith(BO_QUA)', 'not (set(x.split("/")[:-1]) & {b.split("/")[1] for b in BO_QUA})'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_bo_tep_an', _bd('x.endswith(".py") and', 'x.endswith(".py") and "/." not in x[1:] and'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_nhan_duoi_hoa', _bd('x.endswith(".py")', 'x.lower().endswith(".py")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_cap_nong', _bd('x.endswith(".py") and', 'x.endswith(".py") and x.count("/") < 3 and'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_bo_tep_test', _bd('x.endswith(".py") and', 'x.endswith(".py") and not x.endswith("_test.py") and'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_bo_init', _bd('x.endswith(".py") and', 'x.endswith(".py") and "__" not in x and'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ('wp1975_git_bo_z', _bd('"ls-files", "-z", ', '"ls-files", '), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ('wp1975_nhan_duoi_py_khong_cham', _bd('x.endswith(".py")', 'x.endswith("py")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ('wp1975_loc_ho_so_khong_gach', _bd('"ops/reviews/"', '"ops/reviews"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),

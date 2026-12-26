@@ -1,0 +1,174 @@
+Reviewed spec: cc016325a2595677c97eb01e064a19ad49eaf0ac6bcc435f885ce01cffbf82d2
+
+## Đã đọc gì
+
+- Hồ sơ `wp1932`: `ops/specs/wp1932-r1.md`, `ops/specs/wp1932/review/dac_ta-1/{issue-1932.md,m-05-trich.md}`, `ops/specs/wp1932/do/{tai-lieu.patch,ban-thu-r1.patch,do_nen.py,tung_ca.py}`, `goi/verdict-7.md`.
+- Mã nền & tài liệu: `.claude/dev/{agy_route.py,agy_route_test.py,launcher_agy_test.py,launcher_agy_run_test.py,launcher_agy_api_test.py,launcher.py,packet_loop.py}`, `ops/{lease_publish.py,cloud_agent_creds.py}`, `scripts/{tl.py,tl_core/workflow.py}`, `docs/GOI_AGENT_DA_NEN.md`, `.github/workflows/ci.yml`.
+- Nguồn luật: `docs/PROTOCOL_DA_PHIEN.md` (§3.2, §4, §5, §8, §8.3, §10, §12, §13, §20), `docs/THE_VONG_VA_REVIEW.md`, `.claude/skills/soan-spec/SKILL.md`, `docs/adr/` (`0053`, `0055`, `0060`, `0062`, `0063`, `0067`, `0069`, `0070`).
+
+## Bảng F4, F14, F15, M-05
+
+| Mục | Lớp gốc | Mức giải quyết trong r1 | Nhận xét ngắn |
+|---|---|---|---|
+| F4 | `ten-lenh-tach-theo-nen-chay` | Đúng hướng đã chốt | `tai-lieu.patch:90` khai giới hạn nhận tên `agy` theo thành phần cuối argv, khớp `_ten_lenh_chuan` (`launcher.py:222-228`) và quyết định `wp1865`. |
+| F14 | `tu-choi-co-tang-cuong-ra-rc3` | Mới một phần | Cơ chế hỏi lại tránh tệp tạm thứ hai (đóng `loi-io-tep-tam-thoat-khoi-router`), nhưng A1 còn đường xanh giả (`D-01`) và tài liệu lệch mã (`D-02`). |
+| F15 | `tai-lieu-agy-lech-ma` | Vá gốc, sinh lệch mới | Đã tách 1.5.16 vs 1.6.3, thêm `GOOGLE_API_KEY` vào "Chưa đo", sửa hai câu `doctor`; nhưng `tai-lieu.patch` thêm dòng 1.6.4 lệch *Số đo lúc soạn* và sai phạm vi `exec`/`rc=None` (`D-02`). |
+| M-05 | `tai-lieu-agy-lech-ma` | Đúng gốc | `tai-lieu.patch:77-81` đặt tạo `ma_luot` và lọc env trước `chuan_bi_kiem_khoa`, khớp `_chay_thu_agy_api` (`launcher.py:7430-7436`). |
+
+## Bảng A1 đến A4
+
+| Tiêu chí | Máy phân biệt ĐẠT/ĐỎ | Lỗ xanh giả / đỏ oan / biên | Kết luận |
+|---|---|---|---|
+| A1 (F14) | Có (Bảng 1, Bảng 2, 16 đột biến, đối chứng B) | Xanh giả với `env`/`cwd` ở lần hỏi lại và mẫu `^\s*Error: --settings[:\s]` (`D-01`). Biên đã kiểm: CRLF (`re.M`+`\s`) ổn; BOM/UTF-16/ANSI và hai lần `models` khác nhau đã khai `chua_do_duoc` (rơi về `rc=3`, 0 prompt); stdout không có `\n` cuối xen stderr có thể bỏ sót về `rc=3`, 0 prompt; `kiem_sub` có 2 nơi gọi (`lenh_exec`, `_AGY_KIEM_SUB`) và các ca đếm `models` (`ragy_thu_tu_uu_tien`, `ragy_it_lan_do` rc=0; `rlagy_han` `loisub` đổi 1→2; `rlagy_treo` treo trước hỏi lại) đã tính đủ; `doctor --kiem-song` vẫn bị giới hạn bởi `het_han` và đứng cuối `KHA_NANG`. | Cần sửa (`D-01`) |
+| A2 (tài liệu) | Có (so từng byte + SHA-256) | Không đỏ oan, nhưng đóng băng `tai-lieu.patch` chứa 2 chỗ lệch mã và lệch nguồn đo (`D-02`). | Cần sửa (`D-02`) |
+| A3 (hai nền) | Có (56 ID `<bộ>::<ca>`, 4 bộ đạt, số đột biến Linux 86/88/33/22, Windows 84/88/33/22) | Đúng khuôn K6; `CHI_POSIX` gồm 2 đột biến nên Windows 68→84 khớp. F16 (`rlagy_treo`) đã tách sang #1933 + E2. | Đạt |
+| A4 (phạm vi) | Có (`diff`, `numstat<=450`, `ruff`, `doctrine-scan`, `doc-claims-check --strict`, `selftest`, CI, `full_mutant_audit`) | Phần nền tĩnh `do_nen.py` chưa khép đủ biểu tượng/tệp mà A2/A4 dựa vào (`D-05`). | Cần sửa (`D-05`) |
+
+**Lần mã 16 đột biến của A1 (theo `ban-thu-r1.patch:137-152`):** `F14_khong_hoi_lai`, `F14_hoi_lai_khong_gop_stderr`, `F14_chay_bo_qua_gop_loi`, `F14_goi_la_chan_nguon`, `F14_exec_ra_rc3`, `F14_in_dau_ra_hoi_lai` chết ở Bảng 1 hàng 1 (nhiều cái chết thêm Bảng 2 hàng 1); `F14_bo_rc2_lan_dau` chết Bảng 1 hàng 2; `F14_bo_khoang_trang`, `F14_chi_xet_dong_dau` chết Bảng 1 hàng 3; `F14_khop_dong_thut_dau` chết Bảng 1 hàng 5 (nhưng hổng với `^\s*Error: --settings[:\s]`, xem `D-01`); `F14_khop_co_ten_khac` chết Bảng 1 hàng 6; `F14_hoi_lai_han_dai` chết Bảng 2 hàng 1; `F14_nhan_rc0_lan_hai` chết Bảng 2 hàng 2; `F14_nhan_qua_han_lan_hai` chết Bảng 2 hàng 3; `F14_hoi_lai_khi_qua_han` chết Bảng 2 hàng 5; `F14_nhan_khi_khong_gui_co` chết Bảng 2 hàng 6.
+
+## Phân loại Windows
+
+Xét theo đúng thứ tự `ADR-0060` M3 (`docs/adr/0060-dieu-kien-merge-va-moc-ready.md:45-53`):
+1. Bước 1 (PR làn lưu trữ M8: chỉ tệp thụ động trong `ops/reviews/**`, `ops/land/**`): **không khớp** (`write_set` chạm `.claude/dev/**`, `docs/GOI_AGENT_DA_NEN.md`).
+2. Bước 2 (`required`: diff chạm `.claude/dev/**`, hoặc thêm/sửa `subprocess` trong `*.py`, hoặc đặc tả khai `windows: required`): **khớp đầu tiên** (đủ cả 3 vế). Dừng ở bước 2 ⇒ **`windows: required`**.
+
+- `review_class`: **`sensitive`** (khớp `ops/lease_publish.py::_BANG_LOP` và `PROTOCOL §8`).
+- `full_mutant_audit`: **`required`** (khớp `ADR-0060` M9 và `packet_loop.py::_cham_m9` L3559).
+- Tập test bắt buộc A3: 56 ID = 20 (`agy_route_test`) + 19 (`launcher_agy_test`) + 8 (`launcher_agy_run_test`) + 9 (`launcher_agy_api_test`), định dạng `<bộ>::<ca>`, chạy B+T trong một lệnh, JSON `{sha, os, tests:[{id, ket_qua}]}` khớp M3 và K6 (`packet_loop.py:4009-4011`).
+
+## Finding
+
+### D-01 · `spec-nghiem-thu-xanh-gia` · P2
+- **Trích đặc tả (`wp1932-r1.md:45, 71-101`):** `"hỏi lại đúng lệnh ấy một lần, cùng env và cwd, hạn 15 giây, stderr gộp vào stdout. Lần ấy trả rc là số khác 0 và đầu ra có một dòng mở đầu bằng Error: --settings rồi tới dấu : hay khoảng trắng"`; đột biến `"khớp cả dòng thụt đầu"`.
+- **Phản chứng:** (1) Bảng 1 (`wp1932-r1.md:71-81`, đối chiếu `ban-thu-r1.patch:89-98`) không bơm khoá cấm vào env và chỉ so `argv`, không so `env`/`cam`/`cwd` của lần `models` thứ hai; Bảng 2 (`L83-95`, `ban-thu-r1.patch:104-113`) chỉ ghi `(gop_loi, han)`, bỏ qua `env` và `cwd` (`ragy_env_khoa` chỉ chạy `models` rc=0 nên không vào nhánh hỏi lại). Mã dùng `_chay(lenh, os.environ, 15, gop_loi=True)` ở lần hỏi lại (rò `AGY_LLM_GATEWAY_URL`/`GEMINI_API_KEY`, sai `cwd`) vẫn qua sạch A1–A4 và giết đủ 16 đột biến. (2) Bảng 1 hàng 5 (`L79`, `ban-thu-r1.patch:94`) chỉ thử `  --settings`, không thử `  Error: --settings: ...`, còn đột biến #10 (`ban-thu-r1.patch:146`) bỏ luôn `^Error: `. Regex sai luật `r"^\s*Error: --settings[:\s]"` vẫn qua cả 2 bảng và giết sạch 16 đột biến.
+- **Hướng sửa cả lớp:** Mọi ràng buộc hành vi của Mục tiêu 1 phải có khẳng định + đột biến chặn đường xanh giả trong A1: kiểm `env` đã lọc (`cam == []`) và `cwd` ở cả Bảng 1 lẫn Bảng 2 kèm đột biến truyền `env` chưa lọc/sai `cwd`; thêm dòng thụt đầu `  Error: --settings: ...` vào Bảng 1 hàng 5 và siết đột biến #10 về `r"^\s*Error: --settings["`. (Rủi ro: tăng nhẹ số đột biến A1 và cập nhật cộng số ở A3.)
+
+### D-02 · `tai-lieu-agy-lech-ma` · P2
+- **Trích đặc tả (`wp1932-r1.md:106`; `tai-lieu.patch:20-23, 44-46`):** `"dòng 1.6.4 theo Số đo lúc soạn"`; `"Khi models trả rc khác 0 khác, exec hỏi lại đúng lệnh ấy một lần (hạn 15 giây)"`; `"Đo thêm 25-12-2026, ngoài biên bản P0. Linux, agy 1.6.4 … mạng tách unshare -rn … stderr là Error: --settings: invalid value …; cờ không có trong bản ấy thì rc=2, flags provided but not defined: …"`.
+- **Phản chứng:** (1) Lần hỏi lại nằm trong `kiem_sub` (dùng chung `exec` và `doctor --kiem-song`, như Mục tiêu 3 `wp1932-r1.md:50` và `launcher_agy_test.py:589` `loisub` đòi 2 lời gọi `models`), không riêng `exec`; hơn nữa `rc is None` (quá hạn/không chạy được) **không** hỏi lại (`wp1932-r1.md:43`), nhưng câu `"rc khác 0 khác"` không loại trừ `None` (và `GOI_AGENT_DA_NEN.md:473` vẫn viết mỗi lượt chỉ tốn 1 lần `models` ~8 giây). (2) A2 dẫn nguồn dòng 1.6.4 là *Số đo lúc soạn* (`wp1932-r1.md:118-128`), nhưng *Số đo lúc soạn* ghi ngày **26-12-2026 04:40Z–05:00Z**, `"có mạng và không mạng"` (không có `unshare -rn`), và không ghi hai chuỗi stderr `Error: --settings: invalid value …` hay `flags provided but not defined: …`.
+- **Hướng sửa cả lớp:** Đối chiếu từng câu `tai-lieu.patch` (và dòng lân cận `GOI_AGENT_DA_NEN.md:473`) với Mục tiêu 1 và nhật ký đo thật trước khi đóng băng SHA: ghi rõ `kiem_sub` (`exec` và `doctor --kiem-song`), loại trừ quá hạn/lỗi khởi chạy (`rc is None`), và khớp tuyệt đối ngày đo, điều kiện mạng cùng chuỗi stderr giữa `tai-lieu.patch` và *Số đo lúc soạn*. (Rủi ro: cần cập nhật lại SHA của `tai-lieu.patch` và A2.)
+
+### D-03 · `spec-tu-mau-thuan` · P2
+- **Trích đặc tả (`wp1932-r1.md:19, 61, 150`):** `reviewer: google_antigravity`; `"Packet không sửa và không làm nặng thêm"`; `"Review mã trước push gồm hai lượt trên cùng T: Codex trước, approve rồi mới tới Antigravity. … Riêng Codex: chủ kho tự audit T theo ADR-0063, hoặc dòng mien_buoc: <SHA của T> codex_hoac_human_audited_8 — <lý do>, chậm nhất trước khi bỏ draft."`
+- **Phản chứng:** (1) YAML khai một reviewer `google_antigravity`, trái `L150` đòi hai lượt tuần tự `Codex` rồi `Antigravity`. (2) `L150` bắt `Codex` approve *trước Antigravity và trước push*, nhưng lại cho `human_audited` theo `ADR-0063` hoặc `mien_buoc:` *chậm nhất trước khi bỏ draft* (tức **sau push**), tự mâu thuẫn thứ tự và trái `ADR-0063:16-18` (ứng viên mới sau `ADR-0062` phải audit *trước* run remote đầu tiên, tức trước push). (3) `ngoai_pham_vi:61` khẳng định packet `"không làm nặng thêm"` các hành vi sẵn có của `_chay` (đọc trọn không trần, `seek(0)` chung fd với tiến trình cháu, `OSError`/không dọn con khi ngắt), nhưng ở B (`agy_route.py:176`) `stderr=DEVNULL` và `models` lỗi chỉ gọi `_chay` 1 lần; Mục tiêu 1 (`L45`) gọi thêm lần thứ 2 với `stderr=STDOUT`, trực tiếp mở rộng đọc không trần và `seek(0)` sang **stderr** và nhân đôi số lần gọi `_chay` ở nhánh lỗi.
+- **Hướng sửa cả lớp:** Thống nhất YAML `reviewer`, `luat_dung` và `ngoai_pham_vi` trên cùng mô hình thực thi: neo đúng một chuỗi review trước push khớp `ADR-0060` M5/M12 & `ADR-0063`; ở `ngoai_pham_vi` thừa nhận rõ lần hỏi lại gộp stderr làm phạm vi đọc không trần/chung fd bao gồm thêm stderr và thêm 1 lần gọi `_chay` ở nhánh lỗi (hoặc đặt giới hạn đọc).
+
+### D-04 · `spec-tu-dat-diem-dung` · P2
+- **Trích đặc tả (`wp1932-r1.md:150`):** `"Review mã trước push gồm hai lượt trên cùng T: Codex trước, approve rồi mới tới Antigravity. Một bên không chạy được thì hỏi chủ kho (E2)."`
+- **Phản chứng:** `PROTOCOL §8` (`PROTOCOL_DA_PHIEN.md:907-909`) chỉ đòi lớp `sensitive` đạt Codex `cross_approved` hoặc `human_audited`; Issue nguồn (`issue-1932.md:1-25`) cũng không yêu cầu hai lượt review mã. Bắt thêm lượt `Antigravity` sau khi `Codex` đã `approve` và biến việc bên ấy không chạy được thành câu hỏi `E2` là tự đặt điểm dừng/điểm hỏi ngoài danh sách đóng `ADR-0067` (trái `.claude/skills/soan-spec/SKILL.md` L7 L128-143 và `PROTOCOL §12` L1301-1304), đồng thời tiêu 2 trong trần 5 vòng review mã của `ADR-0069` Q2 cho mỗi ứng viên.
+- **Hướng sửa cả lớp:** Gỡ yêu cầu lượt review mã thứ hai tự đặt và điểm hỏi E2 tương ứng; giữ đúng nghĩa vụ `PROTOCOL §8` + danh sách đóng `ADR-0067` (chỉ hỏi E2 khi thiếu nguồn lực/quyền bắt buộc theo protocol/ADR).
+
+### D-05 · `spec-dieu-kien-nen-chua-khep` · P2
+- **Trích đặc tả (`wp1932-r1.md:31`; `do_nen.py:5-15`):** `"tám tệp mà nghiệm thu dựa vào giống từng byte bản ở 61bb087… và trong .claude/dev/launcher.py mọi hàm, hằng mức module có agy hay antigravity trong tên cùng _ten_lenh_chuan không đổi."`
+- **Phản chứng:** (1) `_ten_lenh_chuan` (`launcher.py:222-228`) phụ thuộc hằng `HAU_TO_SHIM = (".exe", ".cmd", ".bat", ".ps1")` (`launcher.py:209`, không có `agy` trong tên). `launcher_agy_run_test.py` (`t03`) chỉ thử `.exe`/`.cmd`, không thử `.bat`/`.ps1` — B sửa `HAU_TO_SHIM` bỏ `.bat`/`.ps1` thì `do_nen.py` vẫn `rc=0` và toàn bộ Phần 2 (56 ID + 70/88/33/22 đột biến) vẫn xanh. (2) `do_nen.py:11` bỏ qua gán giải gói `ast.Tuple` (`_GEMINI_HAN_TOI_DA_GIAY, _GEMINI_HAN_DON_GIAY` ở `launcher.py:7326`) và bỏ sót các biểu tượng không mang chữ `agy` mà `tai-lieu.patch`/`doctor`/`thu-agy-api` dựa vào (`_la_khoa_google` L5611, `_danh_gia_san_phien_ban` L5649, `_GEMINI_*` L7325-7337, `_xac_minh_bien_nhan_gemini` L7377, `CONG_CU`/`KHA_NANG`). (3) A4 (`L113`) neo bản `ruff` vào `.github/workflows/ci.yml` của B, nhưng `ci.yml` không nằm trong 8 tệp của `do_nen.py`.
+- **Hướng sửa cả lớp:** Khép đầy đủ bao đóng tĩnh trong `do_nen.py`: thêm `HAU_TO_SHIM`, `_la_khoa_google`, `_danh_gia_san_phien_ban`, `_GEMINI_*`, `_xac_minh_bien_nhan_gemini`, mục `agy`/`antigravity` của `CONG_CU`/`KHA_NANG`, duyệt cả `ast.Tuple`/`ast.List` trong `muc()`, và ghim kiểm pin `ruff` trong `.github/workflows/ci.yml`. (Rủi ro: phải tính lại SHA `do_nen.py` trong bảng công cụ đo.)
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / lý do vá riêng |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | D-01 | P2 | `wp1932-r1.md` A1–A4, `ban-thu-r1.patch`, `agy_route_test.py` | Gắn khẳng định + đột biến chặn đường xanh giả cho mọi ràng buộc của Mục tiêu 1 (`env`, `cwd`, dòng thụt đầu `Error: --settings`). |
+| `tai-lieu-agy-lech-ma` | D-02 | P2 | Toàn bộ `tai-lieu.patch`, `GOI_AGENT_DA_NEN.md:450-580`, `launcher.py`, `verdict-7.md` | Đối chiếu từng câu patch & câu lân cận với Mục tiêu 1 và nhật ký đo 1.6.4 trước khi đóng băng SHA. |
+| `spec-tu-mau-thuan` | D-03 | P2 | YAML, `muc_tieu`, `ngoai_pham_vi`, `luat_dung`, `chua_do_duoc` | Hợp nhất YAML `reviewer`, thứ tự review/waiver theo `ADR-0060/0063`, và sửa tuyên bố `ngoai_pham_vi` về tác động của `gop_loi=True`. |
+| `spec-tu-dat-diem-dung` | D-04 | P2 | `luat_dung`, `A3`, `Số đo Windows`, `soan-spec` L7, `ADR-0067/0069` | Gỡ cổng review thứ hai tự đặt và điểm hỏi E2 ngoài danh sách đóng `ADR-0067`. |
+| `spec-dieu-kien-nen-chua-khep` | D-05 | P2 | `wp1932-r1.md` B hợp lệ & A4, `do_nen.py`, `launcher.py`, `ci.yml` | Khép bao đóng tĩnh mọi biểu tượng phụ thuộc trong `launcher.py` (gồm `ast.Tuple`) và pin `ruff` ở `ci.yml`. |
+
+*(Các lớp đã soi mà không mở finding mới: `ten-lenh-tach-theo-nen-chay`, `tu-choi-co-tang-cuong-ra-rc3` phần cơ chế lõi, `loi-io-tep-tam-thoat-khoi-router`, `ca-don-cay-chap-chon-windows`, `spec-dan-chieu-khong-du`.)*
+
+## Bảng săn
+
+| Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|
+| `ban-thu-r1.patch` làm gãy mỏ neo của 70 đột biến `DB` / 5 `DOT_BIEN_ROUTE` hoặc mock `_chay` 3 đối số (`ragy_khong_chay_duoc_agy`) | `agy_route_test.py:415,596-721`, `launcher_agy_test.py:865-872`, `ban-thu-r1.patch` | KHÔNG PHẢI LỖI |
+| `do_nen.py` có điểm mù AST (`ast.Tuple`), bỏ sót phụ thuộc không chứa `agy` và `ci.yml` | `do_nen.py:5-15`, `launcher.py:209,226,5611,7326`, `launcher_agy_run_test.py:114-133`, `ci.yml` | LỖI (`D-05`) |
+| `tai-lieu.patch` (SHA 8-hex `043f28fe…`, đường dẫn, lệnh `tl`) làm đỏ `doc-claims-check --strict` | `scripts/tl_core/workflow.py:1201-1450`, `tai-lieu.patch` | KHÔNG PHẢI LỖI |
+| `wp1932-r1.md` vi phạm ngữ pháp định danh K1 (`_spec_merge`: H1, YAML trong code fence) | `packet_loop.py:3566-3612`, `wp1932-r1.md:1-25` | KHÔNG PHẢI LỖI |
+| `tung_ca.py` làm bẩn `sys.modules` hoặc xuất JSON lệch khuôn K6 | `tung_ca.py:1-27`, `packet_loop.py:4009-4011`, 4 tệp test (lưu ý nhỏ: bắt `BaseException`) | KHÔNG PHẢI LỖI |
+| Lần hỏi lại phá trạng thái toàn cục `_CWD_CHAY` trong `_chay_tai` của `agy_route.py` | `agy_route.py:193-196`, `ban-thu-r1.patch:199-212` | KHÔNG PHẢI LỖI |
+| Bảng `hinh_dang_ke_thua` đếm sai số lần từ 7 bản ghi `verdict_lop.v1` của `wp1865` tại commit `a5e17459…` | `wp1932-r1.md:154-167`, `ADR-0069` Q3–Q4 (không đọc được commit lịch sử trên checkout chỉ đọc) | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- Không chạy lệnh nên chưa tự tính lại SHA-256 của đặc tả, `do_nen.py`, `tung_ca.py`, `tai-lieu.patch`, và chưa kiểm byte kết thúc dòng LF của `wp1932-r1.md`.
+- Không đọc trực tiếp tên tệp 4 ADR (`ADR-0057`, `ADR-0058`, `ADR-0059`, `ADR-0068`) do không dò được tên tệp bằng chỉ `read_file`; đã đối chiếu nội dung qua `PROTOCOL_DA_PHIEN.md` §20, `THE_VONG_VA_REVIEW.md`, `ADR-0060`, `ADR-0069`, `ADR-0070` và `packet_loop.py`.
+- Không đọc được commit lịch sử `a5e17459…` (`verdict_lop` của `wp1865`) và tag `luu-tru/ops/wp1860-r1-review` (đã đọc bản trích `verdict-7.md` trong gói).
+- Chưa có ứng viên T nên chưa đo A1–A4 trên T, Windows thật, `agy` 1.6.4 thật, CI hay `full_mutant_audit`.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "cc016325a2595677c97eb01e064a19ad49eaf0ac6bcc435f885ce01cffbf82d2",
+  "luc": "2026-12-26T05:18:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-02",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P2"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "D-05",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["D-01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["D-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": ["D-05"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

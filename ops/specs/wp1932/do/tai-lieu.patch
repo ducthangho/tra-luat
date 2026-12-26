@@ -1,8 +1,8 @@
 diff --git a/docs/GOI_AGENT_DA_NEN.md b/docs/GOI_AGENT_DA_NEN.md
-index fac7ae9..4c4bcd7 100644
+index fac7ae9..bd69526 100644
 --- a/docs/GOI_AGENT_DA_NEN.md
 +++ b/docs/GOI_AGENT_DA_NEN.md
-@@ -466,7 +466,7 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+@@ -466,12 +466,13 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
    lệnh ấy ghi đè và xoá cả tệp của nó.
  - **Không chuyển sang API key khi `sub` không dùng được.** `settings.json`/`.env` ép provider hoặc chứa khoá thì bước kiểm
    nguồn chặn trước, trả `rc=2`. Đường `sub` bị từ chối trước khi chạy (trả `rc=3`)
@@ -11,15 +11,23 @@ index fac7ae9..4c4bcd7 100644
    (`TL_AGY_SUB_SAN`, mặc định 0). Nhóm áp dụng: nhóm chứa model của `--model`; không có `--model` thì `Gemini Models`.
    `/usage` hỏng hoặc quá `TL_AGY_USAGE_TIMEOUT` giây (mặc định 30) thì không bị coi là hết hạn mức: hạn mức ghi
    `han_muc=KHONG_DO_DUOC` và lượt đi tiếp, nhưng vẫn phải qua điều kiện gửi prompt O1/O2 ở mục kiểm nguồn bên dưới.
-@@ -492,20 +492,30 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+ - **`agy models` được gọi trước `/usage`** vì khi chưa đăng nhập, `/usage` in URL OAuth rồi treo chờ; `models`
+-  trả rc 1 ngay. Mỗi lượt vì thế tốn thêm thời gian của một lần `agy models` (đo trên máy Windows: khoảng 8 giây).
++  trả rc 1 ngay. Mỗi lượt vì thế tốn thêm thời gian của một lần `agy models` (đo trên máy Windows: khoảng 8 giây);
++  `models` hỏng thì có thể thêm một lần hỏi lại, xem mục kiểm nguồn bên dưới.
+ - **Lượt agy đã chạy mà lỗi (kể cả hết hạn mức giữa chừng) thì DỪNG với rc 4**, không chuyển đường và không
+   nhắc chạy lại bằng API key.
+ - **Khoá:** `dung_env` là bộ lọc env duy nhất của đường `sub`: gỡ mọi biến có tên `GEMINI`/`GOOGLE` kèm `KEY`, `TOKEN` hoặc
+@@ -492,20 +493,31 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
    `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
    `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
    Trước prompt kiểm lại `binary_sha256` và `env_hash`. Đường gửi prompt của `exec` mở theo O1: `models`, `/usage` và prompt đều
 -  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Bỏ hằng ấy thì
 +  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Khi `models` trả
-+  `rc=2` thì `exec` coi là `agy` từ chối cờ tăng cường. Khi `models` trả `rc` khác 0 khác, `exec` hỏi lại đúng lệnh ấy một lần (hạn 15 giây),
-+  gộp stderr vào stdout; lần ấy cũng hỏng và có dòng mở đầu bằng `Error: --settings` rồi tới dấu `:` hay khoảng trắng thì cũng là từ chối cờ.
-+  Từ chối cờ thì dừng `rc=2`, nói đúng nguyên nhân và không in đầu ra của `agy`. Bỏ hằng ấy thì
++  `rc=2` thì `kiem_sub` coi là `agy` từ chối cờ tăng cường. Khi `models` trả `rc` khác 0 và khác 2, `kiem_sub` hỏi lại đúng lệnh ấy một lần
++  (hạn 15 giây), gộp stderr vào stdout; lần ấy cũng thoát với `rc` khác 0 và có dòng mở đầu bằng `Error: --settings` rồi tới dấu `:` hay
++  khoảng trắng thì cũng là từ chối cờ. `models` quá hạn hay không khởi chạy được thì không hỏi lại. Gặp từ chối cờ, `exec` dừng `rc=2`, nói
++  đúng nguyên nhân và không in đầu ra của `agy`. Bỏ hằng ấy thì
    `exec` dừng `rc=2` trước prompt, trừ khi có biên bản P0 kèm xác nhận chủ kho chấp nhận giới hạn
    `"cach ly theo danh muc, chua chung minh day du"` (O2, không dùng).
  - **Biên bản P0 (đo 23-12-2026, không prompt, khoá giả).** Linux, `agy` 1.5.16 (sha256 `05245f43…`), mạng tách `unshare -rn`, nhà tạm;
@@ -46,14 +54,14 @@ index fac7ae9..4c4bcd7 100644
 +  - Chưa đo ở bản nào: `GOOGLE_API_KEY` thay `GEMINI_API_KEY`; `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy
 +    (`/etc/antigravity/admin_settings.json`); model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt.
 +  - Chưa đo các ca trên ở bản `agy` khác hai bản ấy, trừ dòng dưới.
-+- **Đo thêm 25-12-2026, ngoài biên bản P0.** Linux, `agy` 1.6.4 (sha256 `043f28fe…`), mạng tách `unshare -rn`, nhà tạm, không khoá, lệnh `models`: giá trị
++- **Đo thêm 26-12-2026, ngoài biên bản P0.** Linux, `agy` 1.6.4 (sha256 `043f28fe…`), mạng tách `unshare -rn`, nhà tạm, không khoá, lệnh `models`: giá trị
 +  `modelProvider` lạ bị từ chối với `rc=1`, stderr là `Error: --settings: invalid value …`; cờ không có trong bản ấy thì `rc=2`,
 +  `flags provided but not defined: …`; `--settings {"modelProvider":""}` được nhận, dừng ở lời đòi đăng nhập.
 +- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai, hay `agy` từ chối cờ tăng cường · 3 đường `sub` không dùng được trước khi chạy ·
    4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
  - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
  - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
-@@ -517,11 +527,11 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
+@@ -517,11 +529,11 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
  |---|---|---|
  | `antigravity` | Kiểm nguồn bước (2) B6 (quét HỢP nhà ứng viên; rỗng ⇒ không đọc `~/.gemini/*` thật, gắn `nguon_home: vang`), chạy `agy models` trong env đã lọc, gắn `san_phien_ban` theo B8 | Vẫn kiểm nguồn + đăng nhập Google trong env đã lọc |
  | `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub` (chỉ nhận `sub`; cấu hình chứa `api` báo `KHONG_DO_DUOC`) | Vẫn chỉ đọc cấu hình |
@@ -68,7 +76,7 @@ index fac7ae9..4c4bcd7 100644
  `runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
  `CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY` (sau bước (2) kiểm nguồn HỢP B6;
  bẩn/lỗi đọc ⇒ `KHONG_DO_DUOC`, 0 `models`, 0 `--version`), và kết quả `models` chỉ tái dùng
-@@ -544,10 +554,10 @@ Chỉ chạy khi chủ kho yêu cầu thử cho lượt cụ thể; `doctor` / `
+@@ -544,10 +556,10 @@ Chỉ chạy khi chủ kho yêu cầu thử cho lượt cụ thể; `doctor` / `
  python .claude/dev/launcher.py thu-agy-api --json --timeout-giay 90
  ```
  
@@ -82,7 +90,7 @@ index fac7ae9..4c4bcd7 100644
  tiêu chuẩn với handshake JSON v1 (`remaining_ms` ≤ 90000), thu đồng thời có giới hạn kích thước và dọn toàn cây khi quá hạn
  hoặc con giữ pipe. Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
  không chứng minh khóa hợp lệ, còn số dư hay chạy được prompt. Biên nhận giả, sai lượt, 2 dòng, cắt ngắn, thừa/thiếu trường
-@@ -567,7 +577,7 @@ Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn
+@@ -567,7 +579,7 @@ Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn
  | `ops/environment/update-windows.ps1`, `update-linux.sh`, `login-windows.ps1` | `update-*` cài/cập nhật có kiểm sha256 (`agy --version` only); `login-windows.ps1` chỉ thêm PATH. |
  | `.github/` | Không có caller `agy`, `agy_route.py` hay `agent-creds-exec`. |
  

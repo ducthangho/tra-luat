@@ -207,6 +207,8 @@ jobs:
           echo "DUONG_NHANH: bo qua cài Ruff 0.17.8 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua PR head contains required EOL base vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua py_compile vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Python 3.11 cho bước biên dịch vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua bien dich Python 3.11 (.claude/dev, ops) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua codex credential selftest (packet #300) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua idiom-ba-ten selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua eol-policy selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"
@@ -244,6 +246,19 @@ jobs:
       - name: py_compile
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python -m py_compile scripts/tl.py scripts/tl_boot.py scripts/gen_instructions.py scripts/tl_core/__init__.py scripts/tl_core/deterministic.py scripts/tl_core/jsonio.py scripts/tl_core/workflow.py scripts/tl_core/release.py scripts/tl_core/live.py scripts/tl_core/zip_ingest.py scripts/tl_core/ocr.py scripts/tl_core/chunking.py scripts/tl_core/command_registry.py
+      # Job launcher Ubuntu chạy Python 3.11 còn gate chạy 3.12: cú pháp chỉ có từ 3.12 phải đỏ ngay ở PR.
+      - name: cài Python 3.11 cho bước biên dịch
+        id: py311
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          update-environment: false
+      - name: bien dich Python 3.11 (.claude/dev, ops)
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        env:
+          PY311: ${{ steps.py311.outputs.python-path }}
+        run: python ops/bien_dich_py311.py
       - name: "codex credential selftest (packet #300)"
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .claude/dev/codex_cred_test.py

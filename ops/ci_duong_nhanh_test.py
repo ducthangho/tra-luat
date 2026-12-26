@@ -48,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import types
 from pathlib import Path
 from unittest import mock
 
@@ -2283,7 +2284,7 @@ DAU_DO = {   # ten: (thay doi tren cay, buoc phai bat, dau rieng trong dau ra)
 # + commit CI cua packet, khong doi du lieu ho so): `khong_doi_mau` = nen va nen+DO1..DO6 cung rc; `uy_nhiem` = doi mau va buoc con chay bat; `cai_dat` = cai/tai cong cu,
 # khong kiem cay (buoc chay test/kiem-tra KHONG duoc gan loai nay); `chua_do` = CHUA do. t58 khoa: thieu/thua dong, gia tri la ⇒ DO.
 UY_NHIEM_GOC = "591cc9d"
-CAI_DAT_HOP_LE = ("cài actionlint", "cài shellcheck", "cài rg", "cài Ruff", "tai len gate-evidence", "actions/upload-artifact@",
+CAI_DAT_HOP_LE = ("cài actionlint", "cài shellcheck", "cài rg", "cài Ruff", "cài Python 3.11", "tai len gate-evidence", "actions/upload-artifact@",
                   "actions/download-artifact@")   # danh sach CHO PHEP, khong do tu khoa trong `run:`
 UY_NHIEM = {
     ('gate', 'cài actionlint cho G5'): 'cai_dat',
@@ -2293,6 +2294,8 @@ UY_NHIEM = {
     ('gate', 'G5 kiem ban ke cong cu + T1..T8 (packet'): 'khong_doi_mau',
     ('gate', 'PR head contains required EOL base'): 'khong_doi_mau',
     ('gate', 'py_compile'): 'khong_doi_mau',
+    ('gate', 'cài Python 3.11 cho bước biên dịch'): 'cai_dat',
+    ('gate', 'bien dich Python 3.11 (.claude/dev, ops)'): 'khong_doi_mau',
     ('gate', 'codex credential selftest (packet #300)'): 'khong_doi_mau',
     ('gate', 'idiom-ba-ten selftest'): 'khong_doi_mau',
     ('gate', 'eol-policy selftest'): 'khong_doi_mau',
@@ -4704,11 +4707,107 @@ def chay_con(ten_ca, cay, thoi_han=120):
     return rc, ra, het
 
 
+# ---------------------------------------------------------------- wp1975: cong cu bien_dich_py311
+def _nap_bd():
+    spec = importlib.util.spec_from_file_location("bien_dich_py311_duoi_do", CAY / "ops" / "bien_dich_py311.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _chay_bd(ham, *a, **k):
+    ra = io.StringIO()
+    with contextlib.redirect_stdout(ra):
+        rc = ham(*a, **k)
+    return rc, ra.getvalue()
+
+
+def _kho_bd(goc, tep):
+    subprocess.run(["git", "init", "-q", str(goc)], check=True, capture_output=True)
+    for duong, noi_dung in tep.items():
+        (goc / duong).parent.mkdir(parents=True, exist_ok=True)
+        (goc / duong).write_text(noi_dung, encoding="utf-8")
+    subprocess.run(["git", "-C", str(goc), "add", "-f", "."], check=True, capture_output=True)
+
+
+@ca
+def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
+    """B2, B3: moi `.py` duoi hai vung tru ho so luu; hong thi neu ten; khong do duoc thi rc rieng, khong bao gio xanh."""
+    m, hong, tot = _nap_bd(), "x = (\n", "x = 1\n"
+    nen = {".claude/dev/a.py": tot, "ops/b.py": tot}
+    with tempfile.TemporaryDirectory(prefix="bd311_") as tam:
+        def do(ten, tep, phien_ban=(3, 11)):
+            goc = Path(tam) / ten
+            _kho_bd(goc, tep)
+            return _chay_bd(m.main, str(goc), phien_ban)
+        luu = {f"ops/{x}/h.py": hong for x in ("acceptance", "evidence", "land", "reviews", "specs")}
+        rc, ra = do("sach", {**nen, **luu, "scripts/n.py": hong, "ops/ghi.md": hong})
+        bang(rc == 0 and ra.strip() == "bien_dich_py311: 2/2", f"cay sach: rc={rc} {ra!r}")
+        for i, duong in enumerate((".claude/dev/c.py", ".claude/dev/sau/c.py", "ops/c.py", "ops/thu_muc_moi/c.py")):
+            rc, ra = do(f"hong{i}", {**nen, duong: hong})
+            bang(rc == 1 and f"HỎNG {duong}: SyntaxError" in ra and "bien_dich_py311: 2/3" in ra, f"{duong}: rc={rc} {ra!r}")
+        rc, ra = do("sai_ban", nen, (3, 12))
+        bang(rc == 2 and "cần Python 3.11" in ra, f"sai phien ban: rc={rc} {ra!r}")
+        for i, duong in enumerate(nen):
+            rc, ra = do(f"thieu{i}", {duong: tot})
+            bang(rc == 2 and "không có tệp .py nào" in ra, f"thieu mot vung: rc={rc} {ra!r}")
+        def git_hong(*a, **k):
+            raise subprocess.CalledProcessError(128, "git")
+        with mock.patch.object(m.subprocess, "run", git_hong):
+            try:
+                rc, ra = _chay_bd(m.main, tam, (3, 11))
+            except subprocess.CalledProcessError:
+                rc, ra = None, "nem ra ngoai"
+        bang(rc == 2 and "git ls-files lỗi" in ra, f"git loi: rc={rc} {ra!r}")
+
+
+@ca
+def t1975b_goi_dung_python_311_va_khong_nuot_loi():
+    """B1, B3: tien trinh con chay bang chinh `PY311`; thieu bien, khong chay duoc, qua han hay ma la deu la khong do duoc."""
+    m, goi = _nap_bd(), []
+    rc, ra = _chay_bd(m.goi_311, {})
+    bang(rc == 2 and "thiếu biến PY311" in ra, f"thieu PY311: rc={rc} {ra!r}")
+
+    def gia(ket):
+        def chay(lenh, **k):
+            goi.append((lenh, k))
+            if isinstance(ket, Exception):
+                raise ket
+            return types.SimpleNamespace(returncode=ket)
+        return chay
+    for ket, muon in ((0, 0), (1, 1), (2, 2), (5, 2), (-9, 2), (FileNotFoundError("x"), 2), (subprocess.TimeoutExpired("x", 1), 2)):
+        with mock.patch.object(m.subprocess, "run", gia(ket)):
+            try:
+                rc, _ = _chay_bd(m.goi_311, {"PY311": "/py311"})
+            except (OSError, subprocess.TimeoutExpired):
+                rc = None
+        bang(rc == muon, f"con tra {ket!r}: muon {muon}, duoc {rc}")
+    lenh, k = goi[0]
+    bang(lenh[0] == "/py311" and lenh[-1] == "--con" and Path(lenh[-2]).name == "bien_dich_py311.py" and k.get("timeout"),
+         f"lenh con sai: {lenh} {k}")
+
+
+@ca
+def t1975c_ci_co_hai_buoc_python_311():
+    """B4: hai buoc lien nhau truoc codex credential selftest, chi Linux, khong doi Python cua cac buoc sau."""
+    ds = buoc(doc_wf(), "gate")
+    ten = [ten_buoc(b) for b in ds]
+    cai, do, sau = "cài Python 3.11 cho bước biên dịch", "bien dich Python 3.11 (.claude/dev, ops)", "codex credential selftest (packet #300)"
+    bang(ten.count(cai) == 1 and ten.count(do) == 1 and ten[ten.index(cai):ten.index(cai) + 3] == [cai, do, sau], f"thu tu buoc sai: {ten}")
+    a, b = ds[ten.index(cai)], ds[ten.index(do)]
+    dk = "runner.os == 'Linux' && " + FAST
+    bang(chuan_hoa_if(a.get("if")) == dk and chuan_hoa_if(b.get("if")) == dk, f"`if:` sai: {a.get('if')!r} {b.get('if')!r}")
+    bang(a.get("uses") == "actions/setup-python@v5" and a.get("id") == "py311", f"buoc cai sai: {a}")
+    bang(a.get("with") == {"python-version": "3.11", "update-environment": False}, f"with sai: {a.get('with')}")
+    bang(b.get("env") == {"PY311": "${{ steps.py311.outputs.python-path }}"} and b.get("run") == "python ops/bien_dich_py311.py", f"buoc do sai: {b}")
+    bang(not any("continue-on-error" in x for x in (a, b)), "buoc 3.11 khong duoc nuot loi")
+
+
 def dung_cay_tam(thay):
     """Bản sao TỐI THIỂU của cây: chỉ những tệp mà các ca đọc. `thay` = {đường dẫn: văn bản mới}."""
     goc = Path(tempfile.mkdtemp(prefix="cdn_cay_"))
     for dp in ("ops/ci_duong_nhanh.py", "ops/ci_duong_nhanh_test.py", ".claude/dev/ci_dang_ky_test.py", "ops/lease_publish.py", DUONG_MANH,
-               TEP_THU_THAP):
+               TEP_THU_THAP, BD):
         (goc / dp).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT_THAT / dp, goc / dp)
     (goc / ".github/workflows").mkdir(parents=True, exist_ok=True)
@@ -4755,6 +4854,7 @@ MA, YML, DK = "ops/ci_duong_nhanh.py", ".github/workflows/ci.yml", ".claude/dev/
 TEST = "ops/ci_duong_nhanh_test.py"
 LW = ".github/workflows/launcher-windows.yml"   # #1132: chi dot bien khoi concurrency
 LP = "ops/lease_publish.py"   # chi dot bien PHAM VI bia mo ma docstring D2 khai (t21b), tren ban sao tam
+BD = "ops/bien_dich_py311.py"   # wp1975: cong cu bien_dich_py311
 TT_V2 = "ops/specs/wp1448-r2/do/thu_thap.py"   # wp1448: bo thu v2 — chi dot bien hai bo dem cua dong bong (t115)
 
 
@@ -4768,6 +4868,10 @@ def _ma(cu, moi):
 
 def _lp(cu, moi):
     return (LP, lambda vb: thay_mot(vb, cu, moi))
+
+
+def _bd(cu, moi):
+    return (BD, lambda vb: thay_mot(vb, cu, moi))
 
 
 def _tt(cu, moi):
@@ -5248,6 +5352,33 @@ DOT_BIEN += [
     ("wp1113_harness_bo_validator", _test("- set(VALIDATOR_DO_TAY" + ")) + [KIEM_RE]", "- set(VALIDATOR_DO_TAY) - {'eol-policy survey'}" + ") + [KIEM_RE]"), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
     ("wp1113_dau_do_eol_che_do", _yml("      - name: eol-policy survey\n", "      - name: eol-policy survey\n        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n"), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
     ("wp1113_chuan_bi_khong_xuat_cap", _ma('if che_do == DUONG_NHANH else ""', 'if False else ""'), ("t54_kiem_re_doc_cap_cua_chuan_bi",)),
+]
+
+
+# wp1975: moi chot cua B1..B4 mot dot bien.
+DOT_BIEN += [
+    ("wp1975_bo_vung_dev", _bd('VUNG = (".claude/dev/", "ops/")', 'VUNG = ("ops/",)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_bo_vung_ops", _bd('VUNG = (".claude/dev/", "ops/")', 'VUNG = (".claude/dev/",)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_do_ca_acceptance", _bd('"ops/acceptance/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_do_ca_evidence", _bd('"ops/evidence/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_do_ca_land", _bd('"ops/land/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_do_ca_reviews", _bd('"ops/reviews/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_do_ca_specs", _bd('"ops/specs/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_bo_qua_ca_ops", _bd('"ops/specs/")', '"ops/specs/", "ops/thu_muc_moi/")'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_nhan_moi_phien_ban", _bd('if tuple(phien_ban[:2]) != (3, 11):', 'if False:'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_vung_rong_van_xanh", _bd('    if thieu:\n', '    if False:\n'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_git_loi_nem", _bd('except (OSError, subprocess.SubprocessError, UnicodeDecodeError)', 'except ZeroDivisionError'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_hong_van_rc0", _bd('return 1 if hong else 0', 'return 0'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_khong_neu_ten", _bd('print(f"HỎNG {x}: ', 'print(f"HỎNG: '), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ("wp1975_thieu_bien_van_xanh", _bd('thiếu biến PY311")\n        return 2', 'thiếu biến PY311")\n        return 0'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ("wp1975_khong_chay_duoc_nem", _bd('except (OSError, subprocess.TimeoutExpired)', 'except ZeroDivisionError'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ("wp1975_ma_la_di_qua", _bd('return rc if rc in (0, 1) else 2', 'return rc'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ("wp1975_bo_qua_py311", _bd('subprocess.run([py, ', 'subprocess.run([sys.executable, '), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ("wp1975_ci_phien_ban", _yml('          python-version: "3.11"\n          update-environment: false\n', '          python-version: "3.12"\n          update-environment: false\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_doi_moi_truong", _yml('          update-environment: false\n', ''), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_bo_env", _yml('${{ steps.py311.outputs.python-path }}', 'python'), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_nuot_loi", _yml('        run: python ops/bien_dich_py311.py\n', '        continue-on-error: true\n        run: python ops/bien_dich_py311.py\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_bo_lenh", _yml('        run: python ops/bien_dich_py311.py\n', '        run: python ops/bien_dich_py311.py || true\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
 ]
 
 

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Biên dịch (không chạy) mọi tệp .py đang sống dưới `.claude/dev` và `ops` bằng ĐÚNG Python 3.11.
+
+Job launcher Ubuntu chạy 3.11 còn CI của PR chạy 3.12, nên cú pháp chỉ có từ 3.12 lọt PR rồi làm đỏ master (#1572).
+Mã thoát: 0 mọi tệp biên dịch được · 1 có tệp hỏng · 2 KHÔNG ĐO ĐƯỢC (thiếu `PY311`, sai phiên bản, git lỗi, tập tệp rỗng).
+Chạy: `PY311=<đường dẫn python3.11> python ops/bien_dich_py311.py`; tiến trình con chạy bằng chính `PY311` làm phép đo.
+"""
+import os
+import subprocess
+import sys
+
+VUNG = (".claude/dev/", "ops/")
+BO_QUA = ("ops/acceptance/", "ops/evidence/", "ops/land/", "ops/reviews/", "ops/specs/")   # hồ sơ lưu, không ai chạy lại
+
+
+def tep_can_do(root="."):
+    p = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", *VUNG], capture_output=True, check=True, timeout=60)
+    return [x for x in p.stdout.decode("utf-8").split("\0") if x.endswith(".py") and not x.startswith(BO_QUA)]
+
+
+def goi_311(env=os.environ):
+    py = env.get("PY311", "")
+    if not py:
+        print("KHÔNG ĐO ĐƯỢC: thiếu biến PY311")
+        return 2
+    try:
+        rc = subprocess.run([py, "-B", os.path.abspath(__file__), "--con"], env={**env, "PYTHONUTF8": "1"}, timeout=300).returncode
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"KHÔNG ĐO ĐƯỢC: không chạy được PY311: {type(e).__name__}")
+        return 2
+    return rc if rc in (0, 1) else 2
+
+
+def main(root=".", phien_ban=sys.version_info):
+    if tuple(phien_ban[:2]) != (3, 11):
+        print(f"KHÔNG ĐO ĐƯỢC: cần Python 3.11, đang chạy {phien_ban[0]}.{phien_ban[1]}")
+        return 2
+    try:
+        ds = tep_can_do(root)
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as e:
+        print(f"KHÔNG ĐO ĐƯỢC: git ls-files lỗi: {type(e).__name__}")
+        return 2
+    thieu = [v for v in VUNG if not any(x.startswith(v) for x in ds)]
+    if thieu:
+        print(f"KHÔNG ĐO ĐƯỢC: không có tệp .py nào dưới {thieu}")
+        return 2
+    hong = []
+    for x in ds:
+        try:
+            with open(f"{root}/{x}", "rb") as f:
+                compile(f.read(), x, "exec", dont_inherit=True)
+        except (SyntaxError, ValueError, OSError) as e:
+            hong.append(x)
+            print(f"HỎNG {x}: {type(e).__name__}: {e}")
+    print(f"bien_dich_py311: {len(ds) - len(hong)}/{len(ds)}")
+    return 1 if hong else 0
+
+
+if __name__ == "__main__":
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())

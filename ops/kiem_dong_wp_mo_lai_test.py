@@ -4,7 +4,7 @@ Kho git tạm có remote bare và GitHub giả GIỮ TRẠNG THÁI (Issue, sự 
 theo thứ tự thời gian. Bộ thu là bản giả đáp theo `s.tra`, trừ N17 chạy bộ thu thật. Mỗi ca, mỗi đột biến chạy trong một tiến trình con (đột biến
 trên BẢN SAO TẠM); GIET chỉ khi con thoát 0, stdout và stderr rỗng, tệp kết quả đúng `TIN_HIEU <ca đích>`. Ngoại lệ bất ngờ mà vế không khai
 trước là lỗi giàn ⇒ HONG. Không cờ ⇒ bốn dòng; `--chi-tiet` thêm mỗi ID một dòng; `--ca TEN TEP` là đường của tiến trình con."""
-import base64, contextlib, copy, functools, hashlib, http.server, io, json, os, pathlib, re, runpy, shlex, shutil, subprocess, sys, tempfile, threading, types, unicodedata
+import base64, contextlib, copy, functools, hashlib, http.client, http.server, io, json, os, pathlib, re, runpy, shlex, shutil, subprocess, sys, tempfile, threading, types, unicodedata, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
@@ -22,6 +22,12 @@ SO_CA, SO_DOT_BIEN = 19, 199  # đặc tả mục 6
 BAM_TEN = "e8e63aed7e1c8f41df46c98755433831f352f41ebcd0e9825a29ca681b20c07b"  # sha256 của mọi tên ca và đột biến, xếp theo chữ, mỗi tên một dòng
 M = A.nap_mo_dun("kdwg_b", P)
 G = M.G
+TRAN_ENV, DAT_ENV = 32767, os.putenv  # trần của Windows cho cả `TÊN=giá trị`, theo đơn vị UTF-16; quá thì CPython ở đó ném ValueError
+def dat_env(ten, v):  # mọi lần ghi `os.environ`, của test lẫn của mã đang kiểm, đi qua đây: quá trần thì nền nào cũng là lỗi giàn
+    if (dai := len(f"{os.fsdecode(ten)}={os.fsdecode(v)}".encode("utf-16-le", "surrogatepass")) // 2) > TRAN_ENV:
+        raise RuntimeError(f"giàn: biến môi trường {os.fsdecode(ten)} dài {dai} ký tự, Windows chỉ nhận {TRAN_ENV}")
+    DAT_ENV(ten, v)
+os.putenv = dat_env
 # ---------------------------------------------------------------- hằng và bộ dựng đầu vào (kỳ vọng là hằng của test, không lấy từ mã đang kiểm)
 N, KHO, CHU, BOT = 7, "ducthangho/tra-luat", "ducthangho", "github-actions[bot]"
 WEB, TOKEN = f"https://github.com/{KHO}/issues", "ghs_GIA0123"  # token bịa
@@ -56,6 +62,14 @@ VH = {"ma": HONG_, "quyet_dinh": "KHONG_DO_DUOC"}
 def luc(giay): return (datetime.now(timezone.utc) + timedelta(seconds=giay)).strftime("%Y-%m-%dT%H:%M:%SZ")
 def ev(i, giay=-3600, event="reopened", login=BOT, **k):
     return bo({"id": i, "event": event, "created_at": luc(giay), "actor": {"login": login}, **k})
+def gan(x): return [x.swapcase(), x + "x", "x" + x, f" {x} "]  # gần đúng: khác hoa thường, thừa đuôi, thừa đầu, thừa khoảng trắng
+def tung(**k): return [{ten: x} for ten, ds in k.items() for x in ds]  # mỗi bản sai đúng một trường
+def goi(f, *a):
+    """Kết quả của `f(*a)`, hay lớp ngoại lệ mà nó ném."""
+    try:
+        return f(*a)
+    except Exception as e:
+        return type(e)
 def lap_khoa(khoa): return lambda v: json.dumps(v)[:-1].encode() + f', "{khoa}": {json.dumps(v[khoa])}}}'.encode()
 class Web:
     """GitHub giả. `ep` = {(phương thức, đuôi sau /issues/): [cách đáp, …]} lấy dần: ma, sua (hàm sửa thân), gh=False bỏ đầu của GitHub, lam=False
@@ -68,7 +82,7 @@ class Web:
                 nk.append(("mang", h.command, h.path, h.headers.get("Authorization"), nd))
                 d = h.path.removeprefix("/chuyen").removeprefix(f"/repos/{KHO}/issues/")
                 e = {} if h.path.startswith("/chuyen") else (w.ep.get((h.command, d)) or [{}]).pop(0)
-                ma, v = w.tra(h.command, d, nd) if e.get("lam", True) else (200, {})
+                ma, v = (415, {}) if h.headers.get("Content-Type") != (None if h.command == "GET" else "application/json") else w.tra(h.command, d, nd) if e.get("lam", True) else (200, {})
                 b = e.get("sua", lambda v: v)(v)
                 b = b if type(b) is bytes else json.dumps(b).encode()
                 h.send_response(e.get("ma", ma))
@@ -132,6 +146,7 @@ class BoiCanh:
         """Trạng thái đầu của một vế; `tra` là các lượt đáp của bộ thu giả, mục cuối dùng mãi; `fetch`: 0 chạy thật, mã lỗi, "treo", hay (giây trôi,)."""
         s.tra, s.fetch, s.luot = tra or (L("khong_co_m8"),), list(fetch), 0
         s.web.moi(**k)
+        return s
     @functools.cached_property
     def kho(s):
         g("init", "-q", "--bare", "-b", "master", s.td / "xa.git")
@@ -189,16 +204,29 @@ class BoiCanh:
         con, mang = [x for x in nk if x[0] == "con"], [x for x in nk if x[0] == "mang"]
         return types.SimpleNamespace(rc=rc, ra=ra.getvalue(), loi=loi.getvalue(), out=out.read_bytes(), tt=tt.read_text(encoding="utf-8"), nk=nk, con=con, mang=mang,
                                      fetch=sum("fetch" in x[1] for x in con), bo_thu=[x for x in con if x[1][0] != "git"], ghi=[x[1:3] + x[4:] for x in mang if x[1] != "GET"])
+    def loi_mang(s, pt, *loi):
+        """Một vế mới mà mỗi lời gọi mạng `pt` kế tiếp ném một lỗi trong `loi`; hết lỗi thì đi thật."""
+        that, cho, _ = M.Phien._gui, list(loi), s.moi()
+        def gui(p, m, *a):
+            if m == pt and cho:
+                raise cho.pop(0)
+            return that(p, m, *a)
+        return patch.object(M.Phien, "_gui", gui)
+    def ket(s, r, rc, chu, che_do):
+        """Mã thoát, dòng tóm tắt đủ khuôn B9, và dòng `::error::` có mặt khi và chỉ khi mã khác 0."""
+        m = re.fullmatch(rf"Issue #[0-9]+: {re.escape(chu)}, mã lý do (\w+|không có), chế độ {che_do}(, .+)?\n", r.tt)
+        return m and r.rc == rc and re.findall("::error::.*", r.ra) == [f"::error::kiem-dong-wp {chu if m[1] == 'không có' else m[1]}"] * (rc != 0)
     def thu(s, rc, chu, lbn=(), **env):
         """Một lượt `thu`, mặc định đường ghi thật: đòi mã thoát, chữ kết luận trong tóm tắt, và 0 phương thức khác GET trên máy chủ."""
         r = s.chay("thu", lbn, **{"GH_TOKEN": TOKEN, "SO_ISSUE": str(N), "AP_DUNG": "true", **env})
-        s.chot(r.rc == rc and f": {chu}, mã lý do" in r.tt and r.tt.count("\n") == 1 and not r.ghi, (rc, chu, r.rc, r.tt, r.ghi, r.ra[-1500:]))
+        s.chot(s.ket(r, rc, chu, "thật" if env.get("AP_DUNG", "true") == "true" else "khô") and not r.ghi and r.out.isascii(), (rc, chu, r.rc, r.tt, r.ghi, r.ra[-1500:]))
         r.viec = r.out.decode().partition("viec=")[2].strip()
         return r
     def ghi(s, rc, chu, pt, viec=None, lbn=(), **env):
-        """Một lượt `ghi`; `pt` là dãy phương thức khác GET mà máy chủ nhận được."""
-        r = s.chay("ghi", lbn, **{"GH_TOKEN": TOKEN, "SO_ISSUE": str(N), "VIEC": json.dumps(viec or V()), **env})
-        s.chot(r.rc == rc and f": {chu}, mã lý do" in r.tt and [x[0] for x in r.ghi] == pt.split() and r.out == b"", (rc, chu, pt, r.rc, r.tt, r.ghi, r.ra[-1500:]))
+        """Một lượt `ghi`; `pt` là dãy phương thức khác GET mà máy chủ nhận được. VIEC đi dạng UTF-8 vì dạng ASCII dài gấp sáu, có thể quá
+        TRAN_ENV; byte ASCII nguyên từ `thu` thì rbmo_day_yaml và rbmo_tran đưa thẳng vào `ghi`."""
+        r = s.chay("ghi", lbn, **{"GH_TOKEN": TOKEN, "SO_ISSUE": str(N), "VIEC": json.dumps(viec or V(), ensure_ascii=False), **env})
+        s.chot(s.ket(r, rc, chu, "thật") and [x[0] for x in r.ghi] == pt.split() and r.out == b"", (rc, chu, pt, r.rc, r.tt, r.ghi, r.ra[-1500:]))
         return r
 # ---------------------------------------------------------------- N1, N2, N19: tệp workflow
 CK_, SP_ = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
@@ -324,72 +352,77 @@ def rbmo_lint(s):
 def rbmo_doi_so(s):
     dung = {"GH_TOKEN": TOKEN, "SO_ISSUE": str(N), "AP_DUNG": "true", "VIEC": json.dumps(V())}
     for lenh in ("thu", "ghi"):
-        for k in ([{"SO_ISSUE": x} for x in ("123; echo pwn", "0", "01", "+1", " 12", "１２", "", "1234567890")] + [{"GITHUB_REPOSITORY": x} for x in ("ducthangho/khac", "")]
-                  + [{"GITHUB_ACTIONS": BO}] + [{"GH_TOKEN": x} for x in ("", "  ", "\n", "ghs\rGIA", "ghs\nGIA")]):
-            s.moi()
-            r = s.chay(lenh, ("ValueError",), **{**dung, **k})
-            s.chot((r.rc, r.mang, r.con, r.out) == (2, [], [], b"") and "::add-mask::" not in r.ra, (lenh, k, r.rc, r.mang, r.ra))
-        s.moi()
-        r = s.chay(lenh, ("ValueError",), **{**dung, "GH_TOKEN": f" {TOKEN} \n"})
-        s.chot(r.rc == 0 and {x[3] for x in r.mang} == {f"Bearer {TOKEN}"}, (lenh, r.rc, r.mang, r.ra))
+        for k in tung(SO_ISSUE=("123; echo pwn", "0", "01", "+1", " 12", "１２", "1２", "", "1234567890"), GITHUB_REPOSITORY=("ducthangho/khac", "", *gan(KHO)),
+                      GITHUB_ACTIONS=(BO, *gan("true")), GH_TOKEN=("", "  ", "\n", "ghs\rGIA", "ghs\nGIA")):
+            r = s.moi().chay(lenh, ("ValueError",), **{**dung, **k})
+            s.chot((r.rc, r.mang, r.con, r.out, r.ra) == (2, [], [], b"", f"kdwg: đầu vào sai: {[*k][0]}\n"), (lenh, k, r.rc, r.mang, r.ra))
+        r = s.moi().chay(lenh, ("ValueError",), **{**dung, "GH_TOKEN": f" {TOKEN} \n"})
+        s.chot(r.rc == 0 and {x[3] for x in r.mang} == {f"Bearer {TOKEN}"} and {x[3]["GH_TOKEN"] for x in r.con} == ({TOKEN} if lenh == "thu" else set()), (lenh, r.rc, r.mang, r.ra))
+    env = {**os.environ, **RUNNER, "GITHUB_ACTIONS": "x", "GITHUB_REPOSITORY": "x", "PYTHONIOENCODING": "ascii"}
+    for doi_so, ra in (("", "dùng: kiem_dong_wp_mo_lai.py thu | ghi"), ("thu x", "dùng: kiem_dong_wp_mo_lai.py thu | ghi"), ("ghi", "kdwg: đầu vào sai: GITHUB_ACTIONS, GITHUB_REPOSITORY, GH_TOKEN, SO_ISSUE")):
+        r = subprocess.run([sys.executable, "-B", str(ROOT / P), *doi_so.split()], capture_output=True, env=env)  # một tiến trình, như Actions chạy
+        s.chot((r.returncode, (r.stdout + r.stderr).decode().strip()) == (2, ra), (doi_so, r))
 def rbmo_doc_issue(s):
     def ep(*ds): return {"ep": {("GET", str(N)): list(ds)}}
-    for k in ([{"pull_request": {}}, {"html_url": "https://github.com/ducthangho/khac/issues/7"}, {"number": 8}, {"closed_at": "2026-12-20T08:00:00+07:00"},
-               {"closed_at": "2026-13-01T00:00:00Z"}, {"closed_at": None}, {"closed_at": BO}, {"state": "CLOSED"}, {"state": None}, {"state": BO}]
-              + [ep({"ma": 301}), ep({"ma": 404}), ep({"ma": 410}), ep(*[{"ma": 500}] * 3), ep({"gh": False}), ep({"sua": lap_khoa("number")})]):
+    for k in (tung(pull_request=({}, None), html_url=("https://github.com/ducthangho/khac/issues/7", *gan(ISSUE["html_url"])), number=(8, 7.0, "7"),
+                   closed_at=("2026-12-20T08:00:00+07:00", "2026-13-01T00:00:00Z", None, BO), state=(None, BO, *gan("closed"), *gan("open")))
+              + [ep(*[{"ma": x}] * lan) for x, lan in ((201, 1), (301, 1), (404, 1), (410, 1), (499, 1), (500, 3), (599, 3), (600, 1))] + [ep({"gh": False}), ep({"sua": lap_khoa("number")}), ep({"sua": lambda v: [v]})]):
         so_get = sum(map(len, k.get("ep", {}).values())) or 1  # đúng số lần đáp đã ép: chỉ 5xx mới được thử lại
-        s.moi(**k)
-        r = s.thu(1, "khong_doc_duoc_issue")
+        r = s.moi(**k).thu(1, "khong_doc_duoc_issue", ("AttributeError",))
         s.chot(not r.con and len(r.mang) == so_get, (k, so_get, r.con, r.mang))
-    s.moi(so=1, number=True)
-    s.thu(1, "khong_doc_duoc_issue", SO_ISSUE="1")
-    s.moi(**ep({"ma": 500}))
-    s.thu(0, CAN)
-    s.moi(state="open", closed_at=None)
-    s.chot(not s.thu(0, "khong_can").con, "Issue đang mở mà vẫn quét")
+    s.moi(so=1, number=True).thu(1, "khong_doc_duoc_issue", SO_ISSUE="1")
+    s.moi(**ep({"ma": 500}, {"ma": 500})).thu(0, CAN)
+    s.chot(not s.moi(so=123456789, state="open", closed_at=None).thu(0, "khong_can", SO_ISSUE="123456789").con, "Issue đang mở mà vẫn quét")
+    het, boc = TimeoutError("lộ"), urllib.error.URLError(TimeoutError())
+    for loi, rc, chu in (([het] * 2, 0, CAN), ([boc] * 2, 0, CAN), *((x, 1, "khong_doc_duoc_issue") for x in ([het] * 3, [boc] * 3, [OSError("lộ")], [http.client.IncompleteRead(b"")]))):
+        with s.loi_mang("GET", *loi):  # chỉ hết giờ mới được thử lại, tối đa ba lần: thử thừa thì gặp máy chủ thật và đọc được
+            r = s.thu(rc, chu, ("UnboundLocalError", type(loi[0]).__name__))
+        s.chot(rc == 0 or r.tt.endswith(f", {type(loi[0]).__name__}\n"), (loi, r.tt))
 def rbmo_la_packet(s):
     cu, hong, s.kho = LS(leased_at_utc=TRUOC, lease_expires_at_utc=TRUOC), b"x: [ 7\n", s.kho
     def xet(rc, chu, refs=None, fetch=()):
         if refs is not None:
             s.ref(refs)
-        s.moi(fetch=fetch)
-        r = s.thu(rc, chu)
+        r = s.moi(fetch=fetch).thu(rc, chu, ("ValueError",))
         s.chot(bool(r.bo_thu) == (chu == CAN), (chu, "số lần gọi bộ thu", len(r.bo_thu)))
         return r
     for rc, chu, refs in ((0, "khong_phai_packet", {}), (0, "khong_phai_packet", {"heads/a": [LS(packet_issue=107)]}), (0, "khong_phai_packet", {"heads/a": [LS(role="reviewer")]}),
-                          (0, CAN, {"tags/luu-tru/x": [LS()]}), (0, CAN, {"heads/a": [LS(role="operator")]}), (1, "nghi_packet", {"heads/a": [hong]}),
+                          (0, CAN, {"tags/luu-tru/x": [LS()]}), (0, CAN, {"heads/a": [LS(role="operator")]}), (0, CAN, {"heads/a": [LS(role=BO)]}), (1, "nghi_packet", {"heads/a": [hong]}),
                           (1, "nghi_packet", {"heads/a": [LS(role="excutor")]}), (1, "nghi_packet", {"heads/a": [LS(role=None)]}), (1, "nghi_packet", {"heads/a": [cu, LS(role="excutor")]})):
         xet(rc, chu, refs)
     r = xet(0, "khong_ap", {"heads/a": [cu, hong]})
-    s.chot("bỏ qua 1 blob lease hỏng" in r.tt, r.tt)
+    s.chot("bỏ qua 1 blob lease hỏng" in r.tt and "bỏ qua" not in xet(0, "khong_ap", {"heads/a": [cu]}).tt, r.tt)
+    dau, R = "refs/remotes/origin/HEAD", {}
+    with patch.object(G, "git", lambda *a: (0, "".join(f"{'a' * 40} {x}\n" for x in [dau, *gan(dau)]).encode())), patch.object(G, "_quet", lambda goc, x: R.update(x) or ([], {})):
+        xet(0, "khong_phai_packet")
+    s.chot([*R] == gan(dau), ("chỉ được bỏ đúng ref HEAD", R))
     s.ref({"heads/a": [LS()]}, keo=True)
     xet(0, "khong_phai_packet", {})  # bộ đệm cục bộ còn nhánh đã xoá
     s.ref({"heads/a": [LS()]}, keo=True)
-    s.chot(xet(1, "khong_quet_duoc", fetch=[128] * 3).fetch == 3, "phải thử fetch đúng ba lần")
+    r = xet(1, "khong_quet_duoc", fetch=[128] * 3)
+    s.chot((r.fetch, s.gio, re.findall("quét lease lần (.) hỏng: git_loi", r.ra)) == (3, 40, ["1", "2", "3"]), "phải thử fetch đúng ba lần, cách nhau 20 giây")
     with patch.object(G, "HET_GIO_GIT", 2):
         xet(1, "khong_quet_duoc", fetch=["treo"] * 3)
 def rbmo_ap(s):
     s.kho
     AP, KHONG, RO = (0, CAN), (0, "khong_ap"), (1, "khong_ro_moc")
-    for mong, *gio in ((AP, SAU, SAU), (AP, TRUOC, SAU), (AP, BO, SAU), (AP, MOC, MOC), (KHONG, TRUOC, TRUOC), (KHONG, "2026-11-04T08:36:23Z", TRUOC),
+    for mong, *gio in (*((RO, TRUOC, SAU[:-1] + x) for x in ("", "z", "-00:00", ".Z", ".1234567890Z", "Zx")), (AP, TRUOC, SAU[:-1] + ".123456789Z"), (AP, SAU, TRUOC), (RO, TRUOC, 5),
+                       (AP, SAU, SAU), (AP, TRUOC, SAU), (AP, BO, SAU), (AP, MOC, MOC), (KHONG, TRUOC, TRUOC), (KHONG, "2026-11-04T08:36:23Z", TRUOC),
                        (AP, TRUOC, "2026-12-01T00:00:00.123456Z"), (AP, TRUOC, "2026-12-01T00:00:00.123456+00:00"), (RO, TRUOC, "2026-12-01T00:00:00+07:00"),
                        (RO, TRUOC, None), (RO, TRUOC, "2026-13-01T00:00:00Z"), (RO, BO, BO)):
         s.ref({"heads/a": [LS(leased_at_utc=gio[0], lease_expires_at_utc=gio[1])]})
-        s.moi()
-        s.thu(*mong)
+        s.moi().thu(*mong, lbn=("TypeError", "KeyError"))
     s.ref({"heads/a": [LS(leased_at_utc=TRUOC, lease_expires_at_utc=TRUOC)], "heads/b": [LS(revision=2)]})
-    s.moi()
-    s.thu(*AP)
+    s.moi().thu(*AP)
     s.chot(M.MOC_ADR0062 == re.search(r'(?m)^ADR0062_TIME = "([^"]+)"', (ROOT / CONG).read_text(encoding="utf-8"))[1] == MOC, "mốc lệch cổng")
 # ---------------------------------------------------------------- N7, N8: bộ thu, quyết định
 def rbmo_bo_thu(s):
     def do(mong, *tra, luot=1, **k):
-        s.moi(*tra, **k)
-        r = s.thu(0, "DAT" if mong is None else CAN)
+        r = s.moi(*tra, **k).thu(0, "DAT" if mong is None else CAN, ("TypeError", "KeyError", "FileNotFoundError", "TimeoutExpired"))
         v = json.loads(r.viec) if r.viec else {"ma": None}
         s.chot(v["ma"] == mong and sum("--lay" in x[1] for x in r.bo_thu) == luot, (mong, luot, tra, v, len(r.bo_thu)))
         return r, v
-    do(None, L())
+    s.chot("kdwg: lượt đo 1: DAT \n" in do(None, L())[0].ra, "dòng log của lượt đo")
     _, v = do("cong_do", L("cong_do", thieu=["D2 a", "D4 b"]))
     s.chot((v["quyet_dinh"], v["thieu"]) == ("DO", ["D2 a", "D4 b"]), v)
     do("khong_co_m8", L("khong_co_m8"))
@@ -399,6 +432,15 @@ def rbmo_bo_thu(s):
               L("cong_do", thieu="x"), L("cong_do", thieu=[5]), L("cong_do", merge_commit=5), L("cong_do", m8_url=5), L("cong_do", lease_id=5), L(rc=1, ra=b""), L(rc=1),
               L(rc=2, ra=b""), L(dk={"lay": 2}), L(dk={"lay": 1}), L(dk={"ra_lay": b"x\n"}), L(dk={"lay": 10, "ra_lay": b"x\n"})):
         do(HONG_, x)
+    def doc(rc, ma="cong_do", ra=None, **k): return goi(M.doc_ket_qua, rc, ra or L(ma, 0, **{"issue": 1, "thieu": ["a", "b"], "lease_id": "x", **k})["ra"], 1)  # N là 1 để `True` và `1.0` bằng nó
+    dung, sai_kieu = L("cong_do", issue=1)["ra"], dict.fromkeys(("lease_id", "merge_commit", "m8_url"), (5, []))
+    s.chot(doc(12)["thieu"] == ["a", "b"] and doc(10, HONG_) is None, "bác JSON đúng khuôn, hay nhận mã riêng của B từ bộ thu")
+    s.chot(not any(doc(None, ma, quyet_dinh=x) for ma, qd in ((None, "DAT"), ("cong_do", "DO")) for x in (*gan(qd), qd[:1], qd[1:])), "bộ thu chết (rc None) mà quyết định gần đúng vẫn lọt")
+    for k in (tung(schema=gan("kiem_dong_wp_gate.v1"), issue=(True, 1.0, "1"), ma_ly_do=([], 5, None), quyet_dinh=([], 5), thieu=("ab", {}, None, [5, "a"], ["a", 5], ["a", None]), **sai_kieu)
+              + tung(ra=(dung + b"\n", dung[:-2] + b', "issue": 1}\n', json.dumps(G.KHOA_RA).encode(), b"5"))):
+        s.chot(doc(12, **k) is None, ("nhận JSON sai khuôn", k))
+    r, _ = do("cong_do", L("cong_do", dk={"loi": b"".join(b"d%d\n" % i for i in range(30))}))
+    s.chot(re.findall("kdwg: d([0-9]+)\n", r.ra) == [str(i) for i in range(10, 30)] * 2, ("20 dòng stderr cuối của mỗi lần gọi", r.ra))
     r, _ = do(None, L("ref_lech"), L(), luot=2)
     s.chot(["fetch" if "fetch" in x[1] else "lay" if "--lay" in x[1] else "qd" for x in r.con if x[1][0] != "git" or "fetch" in x[1]]
            == ["fetch"] + ["fetch", "lay", "qd"] * 2, "phải fetch lại trước mỗi lượt")
@@ -409,99 +451,104 @@ def rbmo_bo_thu(s):
         s.chot({y[2] for y in x} == {str(s.kho)}, "cwd của bộ thu")
     s.chot(dir_[0] != dir_[1], "hai lượt dùng chung <dir>")
     for ma in ("ref_lech", "git_loi", "cong_khong_do_duoc"):
-        do(ma, L(ma), luot=3)
+        s.chot(f"kdwg: lượt đo 3: KHONG_DO_DUOC {ma}\n" in do(ma, L(ma), luot=3)[0].ra and s.gio == 40, ("ba lượt đo cách nhau 20 giây", s.gio))
     do("readback_hong", L("readback_hong"))
     do("readback_hong", L(dk={"lay": 10}), luot=3)
     r, _ = do("git_loi", L(), luot=0, fetch=[0, 128, 128, 128])
     s.chot(not r.bo_thu and r.fetch == 4, ("fetch hỏng mà vẫn gọi bộ thu", r.fetch))
     do("ref_lech", L("ref_lech", dk={"gio": 470}), L())
-    do("git_loi", L(), luot=0, fetch=[(481,)])
+    s.chot(do("git_loi", L(), luot=0, fetch=[(481,)]) and s.gio == 481, "quá mốc 480 giây mà còn chờ")
+    do(None, L(), fetch=[(480,)])
+    with patch.object(sys, "executable", "khong-co-python"):  # không khởi động được ⇒ OSError
+        do(HONG_, L(dk={"treo": "lay"}))
     for treo, han in (("qd", "HAN_QUYET"), ("lay", "HAN_LAY")):
         with patch.object(M, han, 2):
             do(HONG_, L(dk={"treo": treo}))
 def rbmo_quyet(s):
     def viec(ma): return json.dumps({**V(ma=ma, quyet_dinh="DO" if ma in MA_DO else "KHONG_DO_DUOC", thieu=["x"] if ma != HONG_ else [], lease_id=None)}).encode()
     for ma in MA_DO + MA_KD + [HONG_]:
-        s.moi(L(ma, thieu=["x"]))
-        r = s.thu(0, CAN)
+        r = s.moi(L(ma, thieu=["x"])).thu(0, CAN)
         s.chot(r.out == b"can_ghi=true\nviec=" + viec(ma) + b"\n" and f"mã lý do {ma}, chế độ thật" in r.tt, (ma, r.out, r.tt))
-    for ap in ("false", "", "True", "1", BO):
+    for ap in ("false", "", "True", "1", BO, *gan("true")):
         for ma in ("cong_do", "khong_co_m8") if ap == "false" else ("cong_do",):
-            s.moi(L(ma))
-            r = s.thu(0, "CHẠY KHÔ: sẽ mở lại", AP_DUNG=ap)
+            r = s.moi(L(ma)).thu(0, "CHẠY KHÔ: sẽ mở lại", AP_DUNG=ap)
             s.chot(r.out == KHONG_GHI and f"mã lý do {ma}, chế độ khô" in r.tt, (ap, r.out, r.tt))
-    s.moi(L(rc=1))
-    s.chot(s.thu(1, "CHẠY KHÔ: sẽ mở lại", AP_DUNG="false").out == KHONG_GHI, "chạy khô, bộ thu hỏng")
+    s.chot(s.moi(L(rc=1)).thu(1, "CHẠY KHÔ: sẽ mở lại", AP_DUNG="false").out == KHONG_GHI, "chạy khô, bộ thu hỏng")
     for rc, chu, tra, k in ((0, "DAT", L(), {}), (0, "huy", L("cong_do", dk={"doc": RB(state_reason="not_planned")}), {}), (0, "mien", L("cong_do", dk={"doc": RB(DONG_MIEN)}), {}),
                             (0, "khong_can", L(), {"state": "open"}), (1, "khong_doc_duoc_issue", L(), {"number": 8}), (1, "khong_quet_duoc", L(), {"fetch": [128] * 3})):
         s.moi(tra, **k)
-        s.chot(s.thu(rc, chu).out == KHONG_GHI and not s.web.cm, chu)
+        r, ma, them = s.thu(rc, chu), "cong_do" if chu in ("huy", "mien") else "không có", ", phản hồi sai một vế của B2" * (chu == "khong_doc_duoc_issue")
+        s.chot(r.out == KHONG_GHI and not s.web.cm and r.tt == f"Issue #7: {chu}, mã lý do {ma}, chế độ thật{them}\n", (chu, r.tt))
     cu = dict(leased_at_utc=TRUOC, lease_expires_at_utc=TRUOC)
     for rc, chu, ds in ((0, "khong_ap", [LS(**cu)]), (0, "khong_phai_packet", []), (1, "nghi_packet", [LS(role="x")]), (1, "khong_ro_moc", [LS(**{**cu, "leased_at_utc": None})])):
         s.ref({"heads/a": ds} if ds else {})
-        s.moi()
-        s.chot(s.thu(rc, chu).out == KHONG_GHI, chu)
+        s.chot(s.moi().thu(rc, chu).out == KHONG_GHI, chu)
 # ---------------------------------------------------------------- N9, N10: hủy, miễn
 def rbmo_huy(s):
     def xet(chu, *cms, ly_do="not_planned", nguoi=CHU, **k):
-        s.moi(L("khong_co_m8", dk={"doc": k.get("doc") or RB(*cms, state_reason=ly_do, closed_by=nguoi and {"login": nguoi})}))
-        s.thu(0, chu)
+        s.moi(L("khong_co_m8", dk={"doc": k.get("doc") or RB(*cms, state_reason=ly_do, closed_by=nguoi and {"login": nguoi})})).thu(0, chu, ("AttributeError",))
     xet("huy")
     xet("huy", ly_do="duplicate")
     xet("huy", cm(1, rao("yaml", M8), "nguoi-la"))
     xet("huy", "không có khối nào")
-    for k in ({"nguoi": "nguoi-la"}, {"nguoi": BOT}, {"nguoi": None}, {"ly_do": "completed"}, {"ly_do": None}, {"doc": {**RB(state_reason="not_planned"), "comments_p001.json": b"{"}}):
+    for k in (*tung(nguoi=("nguoi-la", BOT, None, *gan(CHU))), {"ly_do": "completed"}, {"ly_do": None}, {"doc": {**RB(state_reason="not_planned"), "comments_p001.json": b"{"}}):
         xet(CAN, **k)
     for x in (rao("yaml", M8), rao("yaml", "packet: [\nlease_cuoi: x"), rao("text", M8), rao("yaml", M8.replace("wp7", "wp8")), cm(1, rao("yaml", M8), BOT)):
-        xet(CAN, x)
+        for cms in ((x,), (x, rao("text", "x")), (rao("text", "x"), x)):
+            xet(CAN, *cms)
     s.moi(L("ref_lech", dk={"doc": RB(state_reason="not_planned")}), L(dk={"lay": 10}))
-    s.chot(json.loads(s.thu(0, CAN).viec)["ma"] == "readback_hong", "phải là kết quả của lượt cuối")
+    s.chot(json.loads(s.thu(0, CAN, ("TypeError",)).viec)["ma"] == "readback_hong", "phải là kết quả của lượt cuối")
 def rbmo_mien(s):
     def dong(ly_do, so=N, buoc="mo_lai_wp", gach="—"): return f"mien_buoc: #{so} {buoc} {gach}{ly_do}"
     def xet(chu, c, ma="cong_do"):
-        s.moi(L(ma, dk={"doc": RB(c)}))
+        s.moi(L(ma, dk={"doc": RB(cm(1, "x", "nguoi-la"), {**c, "id": 2, "html_url": f"{WEB}/{N}#issuecomment-2"} if type(c) is dict else c)}))
         s.thu(0, chu)
-    for c in (DONG_MIEN, f"a\r\n{DONG_MIEN}\r\nb", "  " + DONG_MIEN, dong(" <x> đã chữa tay"), rao("text", "x") + "\n" + DONG_MIEN):
+    s.chot([goi(M.co_mien, [cm(1, dong(" x", x))], 12) for x in ("12", "1２")] == [True, False], "chữ số toàn khổ thành số của Issue")
+    xet("mien", "\n".join([dong(" x", 8), dong(" <lý do>"), f"<!-- x --> {DONG_MIEN}", DONG_MIEN]))  # dòng không hợp lệ không che dòng đứng sau
+    for c in (DONG_MIEN, f"a\r\nb\r\nc\r\n  {DONG_MIEN}\r\nd", dong(" <a> chữ <b>"), "  " + DONG_MIEN, dong(" <x> đã chữa tay"), rao("text", "x") + "\n" + DONG_MIEN):
         xet("mien", c)
     xet("mien", DONG_MIEN, "dieu_kien_merge_sai")
     for c in (dong(" x", 8), dong(" x", 77), rao("", DONG_MIEN), "> " + DONG_MIEN, f"<!--\n{DONG_MIEN}\n-->", f"<!-- x --> {DONG_MIEN}", dong(" x", gach="-"), dong(""), dong(" "),
-              dong(" x", buoc="connector"), dong(" <lý do>"), dong(" x").replace("#7", "a" * 40), cm(1, DONG_MIEN, "nguoi-la"), cm(1, DONG_MIEN, BOT)):
+              dong(" x", buoc="connector"), dong(" <lý do>"), dong(" <x>"), dong(" <>"), dong(" x").replace("#7", "a" * 40), dong(" x", "07"), dong("  x"), dong(" x").replace(" #", "  #"),
+              *(cm(1, DONG_MIEN, x) for x in ("nguoi-la", BOT, *gan(CHU)))):
         xet(CAN, c)
 # ---------------------------------------------------------------- N11–N13: phép ghi, trần, VIEC
 def rbmo_ghi(s):
-    PA, PO, CMT = ("PATCH", "7"), ("POST", "7/comments"), ("GET", "comments/500")
+    PA, PO, CMT, LBN = ("PATCH", "7"), ("POST", "7/comments"), ("GET", "comments/500"), ("AttributeError", "TypeError", "ValueError", "Hong")
     ke = copy.deepcopy(s.web.iss[N + 1])
     r = s.ghi(0, "đã mở lại", "PATCH POST")
     s.chot(r.ghi[0] == ("PATCH", f"/repos/{KHO}/issues/{N}", b'{"state": "open"}') and r.ghi[1][1] == f"/repos/{KHO}/issues/{N}/comments", r.ghi)
     s.chot(s.web.iss[N]["state"] == "open" and s.web.iss[N + 1] == ke and len(s.web.cm) == 1, "trạng thái máy chủ")
-    for k in ({"state": "open", "closed_at": None}, {"closed_at": SAU}):
+    for k in ({"state": "open", "closed_at": None}, {"state": "open"}, {"closed_at": SAU}):
         for v, rc in ((V(), 0), (V(**VH), 1)):
-            s.moi(**k)
-            s.ghi(rc, "da_doi", "", v)
+            s.moi(**k).ghi(rc, "da_doi", "", v)
     for k in ({"closed_at": None}, {"state": "CLOSED"}):
-        s.moi(**k)
-        s.ghi(1, "khong_doc_duoc_issue", "")
+        s.moi(**k).ghi(1, "khong_doc_duoc_issue", "")
     for x in ({"ma": 403, "lam": False}, {"lam": False}):
-        s.moi(ep={PA: [x]})
-        s.ghi(1, "khong_mo_lai_duoc", "PATCH")
-    s.moi(ep={PA: [{"ma": 502}]})
-    s.ghi(0, "đã mở lại", "PATCH POST")
+        s.moi(ep={PA: [x]}).ghi(1, "khong_mo_lai_duoc", "PATCH")
+    s.moi(ep={PA: [{"ma": 502}]}).ghi(0, "đã mở lại", "PATCH POST")
     s.moi(ep={PO: [{"ma": 500, "lam": False}]})
-    s.ghi(1, "khong_comment_duoc", "PATCH POST")
-    for sua in (lambda v: [v], lap_khoa("id"), *(lambda v, x=x: {**v, "id": x} for x in (True, 0, "5"))):
-        s.moi(ep={PO: [{"sua": sua}]})
-        s.chot(s.ghi(1, "khong_comment_duoc", "PATCH POST").mang[-1][1] == "POST", "còn lời gọi sau POST hỏng")
-    for x in ({"ma": 404}, {"sua": lambda v: {**v, "issue_url": v["issue_url"][:-1] + "8"}}, {"sua": lambda v: {**v, "body": v["body"][:-1]}}, {"sua": lambda v: {**v, "user": {"login": CHU}}}):
-        s.moi(ep={CMT: [x]})
-        s.ghi(1, "khong_comment_duoc", "PATCH POST")
-    s.moi()
-    s.ghi(1, "đã mở lại", "PATCH POST", V(**VH))
+    s.chot("POST 500 hay thân sai dạng" in s.ghi(1, "khong_comment_duoc", "PATCH POST", lbn=LBN).tt, "tóm tắt phải nêu mã của POST")
+    for sua in (lambda v: [v], lap_khoa("id"), *(lambda v, x=x: {**v, "id": x} for x in (True, 0, "5", 500.0))):
+        s.chot(s.moi(ep={PO: [{"sua": sua}]}).ghi(1, "khong_comment_duoc", "PATCH POST", lbn=LBN).mang[-1][1] == "POST", "còn lời gọi sau POST hỏng")
+    than, API, nguoi = json.loads(r.ghi[1][2])["body"], f"https://api.github.com/repos/{KHO}/issues/{N}", [None, *tung(login=(CHU, *gan(BOT)))]
+    def mot(i): return {PO: [{"sua": lambda v: {**v, "id": 1}}], ("GET", "comments/1"): [{"ma": 200, "sua": lambda v: {**s.web.cm[0], "id": i}}]}  # comment số 1, đọc lại ra `i`
+    s.moi(ep=mot(1)).ghi(0, "đã mở lại", "PATCH POST")
+    for ep in ([mot(True), {PO: [{"ma": 200}]}, {CMT: [{"ma": 404}]}, {CMT: [{"sua": lambda v: [v]}]}]
+               + [{CMT: [{"sua": lambda v, k=k: {**v, **k}}]} for k in tung(id=(500.0, "500", 501), user=nguoi, issue_url=(API[:-1] + "8", *gan(API)), body=(than[:-1], *gan(than)))]):
+        s.moi(ep=ep).ghi(1, "khong_comment_duoc", "PATCH POST", lbn=LBN)
+    for loi in (OSError("lộ"), http.client.IncompleteRead(b"")):
+        for pt, chu, ghi in (("PATCH", "khong_mo_lai_duoc", ""), ("POST", "khong_comment_duoc", "PATCH")):
+            with s.loi_mang(pt, loi):
+                r = s.ghi(1, chu, ghi, lbn=(type(loi).__name__,))
+            s.chot(type(loi).__name__ in r.tt and "lộ" not in r.tt, r.tt)
+    s.moi().ghi(1, "đã mở lại", "PATCH POST", V(**VH))
     with patch.dict(os.environ, {**RUNNER, "GH_TOKEN": TOKEN, "SO_ISSUE": str(N)}):
         p, dau = M.Phien(), len(s.nk)
-    for pt, duong, than in (("PATCH", p.goc[:-1] + "8", {"state": "open"}), ("PATCH", p.goc, {"labels": []}), ("DELETE", p.goc, {"state": "open"}), ("POST", p.goc, {"body": "x"})):
-        with contextlib.suppress(ValueError):
-            p.goi_ghi(pt, duong, than)
-            s.chot(False, ("đường ghi lạ đi lọt", pt, duong, than))
+    MO, B_, duong_cmt = {"state": "open"}, {"body": "x"}, p.goc + "/comments"
+    for x in (("PATCH", p.goc[:-1] + "8", MO), ("DELETE", p.goc, MO), ("POST", p.goc, B_), ("PATCH", duong_cmt, B_), *(("PATCH", p.goc, x) for x in ({"labels": []}, {"state": "closed"}, {**MO, "x": 1})),
+              *(("POST", duong_cmt, x) for x in ({**B_, "x": 1}, {"x": "x"}, *tung(body=(123, None, ["x"]))))):
+        s.chot(goi(p.goi_ghi, *x) is ValueError, ("đường ghi lạ đi lọt", x))
     s.chot(len(s.nk) == dau, "đường ghi lạ đã gửi đi")
 def rbmo_tran(s):
     def xet(k, sk):
@@ -510,27 +557,32 @@ def rbmo_tran(s):
         if k is None:
             s.ghi(1, "cham_tran", "")
         else:
-            s.ghi(0, "đã mở lại", "PATCH POST")
-            s.chot(f" {k} trong 24 giờ" in s.web.cm[0]["body"], (k, s.web.cm[0]["body"]))
+            s.ghi(0, "đã mở lại", "PATCH POST", lbn=("TypeError",))
+            s.chot(f" {k} trong 24 giờ" in s.web.cm[0]["body"] and ("thôi mở lại" in s.web.cm[0]["body"]) == (k == "3/3"), ("chỉ comment thứ ba nói trước trần", k, s.web.cm[0]["body"]))
     dem = [ev(i, event="labeled") for i in range(1000, 1098)]
     ba = [ev(1), ev(2), ev(3)]
     xet("1/3", [])
     xet("3/3", ba[:2])
-    s.chot("thôi mở lại" in s.web.cm[0]["body"], "comment thứ ba phải nói trước trần")
     xet(None, ba)
     xet("3/3", [ev(1, -25 * 3600), *ba[1:]])
-    xet("1/3", [ev(i, login=CHU) for i in (1, 2, 3)])
+    xet("1/3", [ev(i, login=x) for i, x in enumerate((CHU, *gan(BOT)), 1)] + [ev(i, event=x) for i, x in enumerate(gan("reopened"), 10)])
+    gio = datetime.now(timezone.utc)
+    with patch.object(M, "datetime", types.SimpleNamespace(now=gio.astimezone)):  # đúng 24 giờ trước là ngoài cửa sổ, muộn hơn một giây là trong
+        xet("2/3", [ev(i + 1, created_at=(gio + timedelta(hours=-24, seconds=i)).strftime("%Y-%m-%dT%H:%M:%SZ")) for i in (0, 1)])
     xet(None, dem + ba)
     xet("3/3", dem + ba[:2] + ba[1:2])
+    xet(None, dem + ba[:2] + ba[1:])  # `id` lặp không che sự kiện đứng sau nó
     xet("2/3", [ev(1), ev(2, actor=None)])
     d = "7/events?per_page=100&page="
     for sk, ep in (([], {"1": [{"ma": 301}]}), ([], {"1": [{"gh": False}]}), ([ev(1)], {"1": [{"sua": lambda v: json.dumps(v)[:-2].encode() + b', "id": 1}]'}]}),
-                   ([ev(1, event="closed", created_at=BO)], {}), ([ev(True, event="closed")], {}), ([ev(1, event="")], {}), ([ev(1, actor=BO)], {}), ([ev(1, actor={})], {}), (dem + ba, {"2": [{"ma": 500}] * 3})):
-        s.moi(sk=sk, ep={("GET", d + k): v for k, v in ep.items()})
-        s.ghi(1, "khong_dem_duoc", "")
+                   ([], {"1": [{"sua": lambda v: {}}]}), ([], {"1": [{"sua": lambda v: ""}]}), (dem + ba, {"2": [{"ma": 500}] * 3}),
+                   *((x, {}) for hong in ([], *({**ev(2, event="closed"), **k} for k in tung(id=(True, 0, 2.0, "2"), event=("", " ", 5, None), created_at=(None,), actor=("x", {}, *tung(login=(5, None, "", "  "))))),
+                                          ev(2, created_at=BO), ev(2, actor=BO)) for x in ([hong], [ev(8), hong], [hong, ev(8)]))):
+        s.moi(sk=sk, ep={("GET", d + k): v for k, v in ep.items()}).ghi(1, "khong_dem_duoc", "", lbn=("AttributeError", "TypeError", "KeyError"))
     s.moi(sk=dem + ba[:2] + [ev(9, event="closed")])
     with patch.object(M, "TRAN_TRANG", 1):
         s.ghi(1, "khong_dem_duoc", "")
+        xet("2/3", ba[:1])
     s.moi()
     ghi = []
     for _ in range(10):  # một bên đóng lại ngay sau mỗi lần mở
@@ -540,13 +592,21 @@ def rbmo_tran(s):
         s.web.cm.clear()
     s.chot([x[0] for x in ghi] == ["PATCH", "POST"] * 3, ("vòng lặp đóng mở", [x[0] for x in ghi]))
 def rbmo_viec(s):
-    ba = ["a", "b", "c"]
-    for v in ("", "x", "[]", V(la=1), V(lease_id=BO), V(schema="x"), V(issue=8), V(issue=True), V(ma="la", quyet_dinh="KHONG_DO_DUOC"), V(quyet_dinh="DAT"), V(ma="khong_co_m8"), V(closed_at=None),
-              V(closed_at="2026-12-20T08:00:00+07:00"), V(thieu=["a@b"]), V(thieu=["a\nb"]), V(thieu=[""]), V(thieu=["a"] * 21), V(thieu="a"), V(thieu_con=-1), V(thieu_con=True), V(thieu=ba, thieu_con=5),
-              V(lease_id="a@b"), V(lease_id=""), V(merge_commit="a" * 39), V(m8_url=f"{WEB}/8#issuecomment-1"), V(nguoi_dong="a b")):
-        s.moi()
-        r = s.chay("ghi", ("KeyError",), GH_TOKEN=TOKEN, SO_ISSUE=str(N), VIEC=v if type(v) is str else json.dumps(v))
-        s.chot((r.rc, r.mang, r.tt) == (2, [], ""), (v, r.rc, r.mang, r.ra))
+    """Mỗi VIEC sai phải bị bác bởi đúng các vế nêu tên, đọc từ dòng log, nên vế này không che được vế kia. N ở đây là 1 để `True` và `1.0` bằng nó."""
+    ba, day, U = ["a", "b", "c"], ["a"] * 20, f"{WEB}/1#issuecomment-"
+    bang = {"": ["", "x", "[]", "5", json.dumps([*V()]), json.dumps(V())[:-1] + ', "issue": 1}', {"la": 1}, {"lease_id": BO}], "schema": tung(schema=("x", None, *gan("kiem_dong_wp_viec.v1"))),
+            "issue": tung(issue=(8, True, 1.0, "1", None)), "ma": tung(ma=("la", *gan("cong_do"))), "ma, quyet_dinh": tung(ma=(5, None, [])),
+            "quyet_dinh": tung(quyet_dinh=("DAT", "KHONG_DO_DUOC", None, *gan("DO")), ma=("khong_co_m8",)), "closed_at": tung(closed_at=(None, 5, "2026-12-20T08:00:00+07:00")),
+            "thieu": tung(thieu=(["a@b"], ["a\nb"], ["a\n"], ["\u212a"], [""], [" "], [5], [None], ["a", "@"], ["@", "a"])), "so_thieu": tung(thieu=(["a"] * 21,)), "thieu, so_thieu": tung(thieu=("a", {}, None)),
+            "thieu, so_thieu, thieu_con": [{"thieu": x, "thieu_con": 1} for x in ("a" * 20, None, dict.fromkeys("abcdefghijklmnopqrst"))], "lease_id": tung(lease_id=("a@b", "", " ", 5)),
+            "thieu_con": [{"thieu": x, "thieu_con": y} for x, y in ((day, -1), (day, True), (day, 1.0), (day, "1"), (day, None), (ba, 5), (["a"] * 19, 1))],
+            "phu": tung(merge_commit=("a" * 39, "a" * 41, "A" * 40, "g" * 40), nguoi_dong=("a b", "-a", "a_b", "é", "a" * 40, "[bot]", "a[bot]x", "", 5),
+                        m8_url=(f"{WEB}/8#issuecomment-1", U, U + "0", U + "05", U + "5x", U + "1２", f"x{U}1", U.replace("b.com", "bXcom") + "1"))}
+    for ten, k in [(ten, k) for ten, ds in bang.items() for k in ds]:
+        r = s.moi(so=1).chay("ghi", ("KeyError", "TypeError", "AttributeError" * (ten in ("thieu", "lease_id"))), GH_TOKEN=TOKEN, SO_ISSUE="1", VIEC=k if type(k) is str else json.dumps(V(**{"issue": 1, **k})))
+        s.chot((r.rc, r.mang, r.tt, r.ra) == (2, [], "", "kdwg: đầu vào sai: VIEC" + f": {ten}" * (ten != "") + "\n"), (ten, k, r.rc, r.mang, r.ra))
+    for k in ({"thieu": day, "thieu_con": 1}, {"thieu": [], "lease_id": None}, *tung(nguoi_dong=(None, "a" * 39, "a-b[bot]"), merge_commit=("a" * 40,), m8_url=(U + "10",))):
+        s.chot(goi(M.doc_viec, json.dumps(V(issue=1, **k)), 1) == V(issue=1, **k), ("bác VIEC đúng", k))
 # ---------------------------------------------------------------- N14, N15: chữ ra ngoài
 CAM = ["skip ci", "ci skip", "no ci", "skip actions", "actions skip"]
 RUA = [  # (chữ bẩn, dạng đã khử), viết tay chứ không tính bằng hàm đang kiểm
@@ -557,9 +617,9 @@ RUA = [  # (chữ bẩn, dạng đã khử), viết tay chứ không tính bằn
     ("skip-checks:true", "skip checks:true"), ("Skip-Checks : TRUE", "Skip Checks : TRUE"), ("SKIP-CHECKS:\ttrue", "SKIP CHECKS: true"),
     (unicodedata.normalize("NFD", "D2b thiếu tệp đánh giá"), "D2b thiếu tệp đánh giá")]
 def rbmo_than(s):
-    def than(thieu, **k):
-        s.moi(L("cong_do", thieu=thieu, **k))
-        s.ghi(0, "đã mở lại", "PATCH POST", json.loads(s.thu(0, CAN).viec))
+    s.chot(goi(os.environ.update, {"KDWG_DAI": "\U0001d400" * (TRAN_ENV // 2)}) is RuntimeError, "chốt TRAN_ENV mù")  # 16.383 ký tự là 32.766 đơn vị UTF-16, cộng tên thì quá
+    def than(thieu, nguoi={"login": CHU}, **k):
+        s.moi(L("cong_do", thieu=thieu, **k), closed_by=nguoi).ghi(0, "đã mở lại", "PATCH POST", json.loads(s.thu(0, CAN, ("AttributeError",)).viec), ("TypeError",))
         b = s.web.cm[0]["body"]
         s.chot(not re.search(r"@|```|~~~|(?m:^/)|/(blob|tree)/|(?i:skip-checks)|" + "|".join(rf"\[{x}\]" for x in CAM), b) and len(b) <= 8000, ("chữ cấm hay quá dài", len(b), b[:3000]))
         canh, cms = [], [cm(500, b, BOT)]
@@ -575,6 +635,13 @@ def rbmo_than(s):
         for x in ("mã `cong_do`", DONG, f"`{CHU}`", "*not planned* hoặc *duplicate*", f"`mien_buoc: #{N} mo_lai_wp — <lý do>`", "Đo lại: đóng Issue", f"{KHO}/actions/runs/99"):
             s.chot(x in b, ("thiếu câu", x, b))
     than(["é" * 400] * 25, lease_id="y" * 400)
+    for nguoi in (None, {"login": "a b"}):
+        b = than([], nguoi, lease_id=" ")
+        s.chot("- Người đóng: không rõ, lúc" in b and not re.search("None|Mốc thiếu|Còn|- (Lease|Merge|Bản)", b), ("trường vắng mà vẫn có dòng", b))
+    with patch.dict(RUNNER, GITHUB_RUN_ID="99\n@x"):
+        s.chot(than([]).endswith(f"{KHO}/actions/runs/"), "GITHUB_RUN_ID lạ vào comment")
+    for ban_, sach_ in (("".join(map(chr, range(32, 127))), " ??#?%??()?+,-./0123456789:;?=???ABCDEFGHIJKLMNOPQRSTUVWXYZ????_?abcdefghijklmnopqrstuvwxyz????"), ("—…€\x07ﬁq\u0303²", "—…??ﬁq\u0303²"), ("é" * 400, "é" * 300)):
+        s.chot(M.khu(ban_) == sach_, ("danh sách cho phép", M.khu(ban_)))
     s.chot("- Lease: wp7-r1-g1 đợt ế\n" in than([], lease_id="wp7-r1-g1 đợt ế"), "lease_id lành bị đổi")
     for x in ban + sach + ["a" * 296 + "/blob/x", "/tree" * 90, "skip-checks" * 40]:
         s.chot(M.khu(M.khu(x)) == M.khu(x), ("khử không luỹ đẳng", x))
@@ -593,7 +660,7 @@ def rbmo_bi_mat(s):
     s.chot({x[1][0] == "git" for x in r1.con} == {True, False} and not r2.con, "phải thấy cả git lẫn bộ thu")
     for d in (r1.ra.replace(che, "") + r2.ra).splitlines():
         s.chot(d.startswith("kdwg: ") or re.fullmatch(r"::error::kiem-dong-wp \w+", d), ("dòng log lạ", d))
-    s.chot((r1.rc, r2.rc, r1.out.count(b"\n")) == (0, 0, 2) and r1.out.startswith(b"can_ghi=true\nviec={"), r1.out)
+    s.chot((r1.rc, r2.rc, r1.out.count(b"\n")) == (0, 0, 2) and r1.out.startswith(b"can_ghi=true\nviec={") and "kdwg: ::error::x\n" in r1.ra, (r1.out, r1.ra))
     noi = M._noi
     def noi_hong(tep, chu):
         if "tt" in os.path.basename(tep):
@@ -611,6 +678,7 @@ def rbmo_tap_ma(s):
     lop |= {(ma, qd) for qd, ma in re.findall(r'quyet_dinh="(\w+)", ma_ly_do="(\w+)"', chu)}
     s.chot(len(lop) == 19 and {ma for ma, _ in lop} == set(MA_DO + MA_KD), ("bộ thu đổi tập mã", lop))
     s.chot(set(M.HUONG_DAN) == {ma for ma, _ in lop} | {HONG_} and all(M.HUONG_DAN.values()), "HUONG_DAN lệch tập mã")
+    s.chot((M.SO_LAN, M.HET_GIO_MANG, M.TRAN_TRANG, M.CHO_LUOT, M.HAN_BAT_DAU, M.HAN_LAY, M.HAN_QUYET, M.TRAN_MO_LAI, M.TRAN_THIEU) == (3, 30, 100, 20, 480, 180, 420, 3, 20), "hằng của B2, B4, B7")
     s.chot(set(M.QUYET_CUA.items()) == lop | {(HONG_, "KHONG_DO_DUOC")}, "nhóm quyết định lệch bộ thu")
     with patch.dict(sys.modules, {"yaml": None}):
         sys.modules.pop("kiem_dong_wp_gate")

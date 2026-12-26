@@ -1,0 +1,30 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh-3",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a17dd399b8ba30f93ba61d2131b3ef325bd4f98aec8b414c15ebc26964f0b738",
+  "luc": "2026-12-26T08:25:09Z",
+  "reviewer": {"provider": "openai_codex", "model_family": "gpt"},
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "S11", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "muc": "P2"},
+    {"id": "S21", "class_slug": "tat-nham-tien-trinh", "muc": "P1"},
+    {"id": "S23", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "muc": "P3"},
+    {"id": "S25", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "muc": "P1"}
+  ],
+  "bang_lop": [
+    {"class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "finding_ids": ["S11"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "tat-nham-tien-trinh", "finding_ids": ["S21"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "finding_ids": ["S23"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "finding_ids": ["S25"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "S11", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "VÁ HỜ", "bang_chung": "108/108 đúng ca đỏ. Cả 9 đột biến cũ bị bắt, nhưng 9/16 đột biến mới qua 66/66. T7 vẫn nối qua dòng chỉ chứa dấu cách."},
+    {"finding_id_truoc": "S16", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "Cả 8 lần stop hoặc start với boot_id rỗng, stat 21 trường, ticks cụt hoặc tên rỗng đều trả 1, giữ nguyên tệp và host cũ."},
+    {"finding_id_truoc": "S21", "class_slug": "tat-nham-tien-trinh", "nhan": "VÁ HỜ", "bang_chung": "B ở lần khoá 3 hoặc 4 giữ được 201. Khi A hết trước dc_entry và B thay A tại đó, nền giữ B, r3 dừng B cả hai chế độ."},
+    {"finding_id_truoc": "S23", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "nhan": "VÁ HỜ", "bang_chung": "Đã phân biệt có giờ và đúng vai. Direct vẫn trả null khi giờ tunnel lệch. Thiếu cả giờ lưu lẫn giờ đọc, stop vẫn tắt node thử."},
+    {"finding_id_truoc": "S24", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "Dùng lại host, mở host và nhường B đều thành công với TunnelReady=null khi chỉ lần in gặp lỗi. Số lần mở ở hai nhánh start là 0 và 1."}
+  ]
+}

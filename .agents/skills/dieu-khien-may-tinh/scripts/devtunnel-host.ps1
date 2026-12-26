@@ -891,7 +891,7 @@ function Invoke-HostAction {
             $schtasksCmd = (Get-Command 'schtasks.exe' -ErrorAction Stop).Source
             $res = Invoke-NativeCommand -FilePath $schtasksCmd -Arguments @(
                 '/Create', '/F',
-                '/SC', 'HOURLY', '/MO', '6',
+                '/SC', 'MINUTE', '/MO', '30',
                 '/TN', $WatchdogTaskName,
                 '/TR', $trCmd
             )
@@ -910,7 +910,7 @@ function Invoke-HostAction {
                 PC        = $env:COMPUTERNAME
                 Watchdog  = $true
                 TaskName  = $WatchdogTaskName
-                IntervalH = 6
+                IntervalMin = 30
                 StatePath = $StatePath
             } | ConvertTo-Json -Compress)
         }

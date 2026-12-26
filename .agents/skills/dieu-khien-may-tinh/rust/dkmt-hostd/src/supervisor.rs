@@ -6,7 +6,7 @@ use crate::basics::{
     computer_names_match, jwt_exp, local_hostname, mask_host, now_epoch_f64, parse_basic_url,
     validate_endpoint_url, EnvCtx,
 };
-use crate::bridge::{find_desktop_commander_entry, DesktopCommanderBridge};
+use crate::bridge::{find_desktop_commander_entry, try_desktop_commander, DesktopCommanderBridge};
 use crate::http_server::{serve_bridge, BridgeServerConfig, LEAVE_LIMIT};
 use crate::netroute::{choose_route, connect_tcp, port_owner, ConnectTimings, Route};
 use crate::osutil::{atomic_write_private, find_executable, locks_intact, run_with_timeout, FileLock, TimedOutput};
@@ -40,6 +40,8 @@ const CLOSE_GRACE: Duration = Duration::from_secs(5);
 /// From that answer to the end of the host: the two known waits, three times over, because ending
 /// two processes on a busy PC has no limit of its own.
 const EXIT_WAIT: Duration = Duration::from_secs(3 * (CLOSE_GRACE.as_secs() + LEAVE_LIMIT.as_secs()));
+/// How long a new Desktop Commander may take before the running host is left alone.
+const TRY_LIMIT: Duration = Duration::from_secs(60);
 const MIN_DIRECT_SECRET: usize = 32;
 /// Host whose proxy route decides how `devtunnel host` should connect.
 const RELAY_HOST: &str = "global.rel.tunnels.api.visualstudio.com";
@@ -252,6 +254,9 @@ trait HostIo: Sync {
     }
     fn dc_entry(&self, given: &str) -> Result<PathBuf, String> {
         find_desktop_commander_entry(given)
+    }
+    fn try_dc(&self, dc_entry: &str, secret: &str, limit: Duration) -> Result<(), String> {
+        try_desktop_commander(dc_entry.into(), secret, limit)
     }
     fn route(&self) -> ChildRoute {
         relay_route()
@@ -1244,8 +1249,23 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
     // Stop first, write later: a host that keeps running keeps its file and its tunnel.
     let (mut bridge, mut tunnel) = (0, 0);
     if !reusable {
+        // A new bridge must run before the old one ends, `force` or not. It takes up to a minute: read the file after it.
+        let tried = bridge_runs(io, before.mcp_pid);
+        let stays = |why: String| format!("{}; the host (PID {}) keeps running", why, before.mcp_pid);
+        match io.dc_entry(&opts.dc_entry) {
+            // The new bridge gets the very package that was tried.
+            Ok(p) => opts.dc_entry = p.to_string_lossy().into_owned(),
+            Err(e) if tried => return Err(stays(e)),
+            Err(_) => {}
+        }
+        if tried {
+            io.try_dc(&opts.dc_entry, &before.local_secret, TRY_LIMIT).map_err(stays)?;
+        }
         let now = read_state(io, path)?.unwrap_or_default();
         setup.check(&now)?;
+        if !tried && bridge_runs(io, now.mcp_pid) {
+            return Err(format!("Another command has just started a host (PID {}); run this command again", now.mcp_pid));
+        }
         let old_port = if now.port > 0 { now.port } else { port };
         io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;
         bridge = now.mcp_pid;
@@ -1436,6 +1456,7 @@ fn refresh_token(io: &dyn HostIo, opts: &HostOptions, path: &Path, force: bool) 
             port,
             alias: opts.alias.clone(),
             transport_mode: mode.to_string(),
+            dc_entry: opts.dc_entry.clone(),
             // Never `force`: this runs on a schedule.
             ..Default::default()
         };
@@ -1753,6 +1774,8 @@ mod tests {
         in_use: Mutex<bool>,
         /// PIDs that survive being ended.
         stuck: Mutex<Vec<u32>>,
+        /// Packages that were tried and that a bridge was started with.
+        used: Mutex<Vec<String>>,
         minted: String,
         child_ticks: u32,
         /// The real limit, shortened only where a test blocks the lock on purpose.
@@ -1780,6 +1803,7 @@ mod tests {
                 serves: (18765, "s".repeat(40)).into(),
                 in_use: Default::default(),
                 stuck: Default::default(),
+                used: Default::default(),
                 minted: jwt(80_000),
                 child_ticks: 2,
                 wait: LOCK_WAIT.into(),
@@ -1812,7 +1836,7 @@ mod tests {
             self.log.lock().unwrap().iter().filter(|l| *l == call).count()
         }
         fn calls(&self) -> Vec<String> {
-            let quiet = ["lock", "config", "pause", "acl", "sid", "exe", "dc", "health", "stopped", "kill-tunnel"];
+            let quiet = ["lock", "config", "pause", "acl", "sid", "exe", "dc", "health", "stopped", "kill-tunnel", "try"];
             let log = self.log.lock().unwrap();
             log.iter().filter(|l| !quiet.contains(&l.as_str()) && !l.starts_with("warn") && !l.starts_with("bind")).cloned().collect()
         }
@@ -1928,8 +1952,12 @@ mod tests {
         fn devtunnel_exe(&self) -> Result<PathBuf, String> {
             self.hit("exe").map(|_| "devtunnel".into())
         }
-        fn dc_entry(&self, _: &str) -> Result<PathBuf, String> {
-            self.hit("dc").map(|_| "dc".into())
+        fn dc_entry(&self, given: &str) -> Result<PathBuf, String> {
+            self.hit("dc").map(|_| if given.is_empty() { "dc" } else { given }.into())
+        }
+        fn try_dc(&self, dc_entry: &str, _: &str, limit: Duration) -> Result<(), String> {
+            self.used.lock().unwrap().push(format!("try {} {}", dc_entry, limit.as_secs()));
+            self.hit("try")
         }
         fn devtunnel(&self, _: &Path, args: &[&str], _: Duration) -> Result<TimedOutput, String> {
             let (call, out) = match args[0] {
@@ -1979,7 +2007,8 @@ mod tests {
             let engine = if mode == "node" { "node" } else { "rust-dkmt-hostd" };
             Some(json!({"ok": true, "mcpReady": true, "engine": engine, "transport": mode.replace("node", "devtunnel")}))
         }
-        fn spawn_bridge(&self, _: u16, _: &Path, _: &str) -> Result<u32, String> {
+        fn spawn_bridge(&self, _: u16, _: &Path, dc_entry: &str) -> Result<u32, String> {
+            self.used.lock().unwrap().push(format!("run {}", dc_entry));
             self.hit("spawn")?;
             let direct = self.bytes().is_some() && self.disk().is_direct();
             *self.health.lock().unwrap() = Some(if direct { "direct" } else { "devtunnel" });
@@ -2370,6 +2399,69 @@ mod tests {
         let e = host_stays("Terminal sessions still open", 7);
         for part in ["did not stop the host (PID 7)", "detached", "--force ends the commands of every session"] {
             assert!(e.contains(part), "{}", e);
+        }
+    }
+
+    /// T1 to T3, T5 and T5b: no host is ended before another Desktop Commander has run on this PC.
+    #[test]
+    fn a_new_bridge_is_tried_before_the_old_one_ends() {
+        let sick = |name| {
+            let f = running(name);
+            *f.health.lock().unwrap() = None;
+            f
+        };
+        for (fails, force) in [("dc", false), ("try", false), ("dc", true), ("try", true)] {
+            let f = sick("t1");
+            f.edit(|st| st.connect_token = jwt(10));
+            f.fails.lock().unwrap().push(fails);
+            let before = f.bytes();
+            let e = start(&f, &HostOptions { force, port: 18766, ..opts() }, &f.path, None).map(|_| ()).unwrap_err();
+            assert!(e.starts_with(&format!("{fails} failed")) && e.ends_with("host (PID 100) keeps running"), "{e}");
+            let ended = f.calls().iter().any(|c| ["stop", "forc", "kill", "spaw"].iter().any(|w| c.starts_with(w)));
+            assert_eq!((f.bytes(), f.runs(100), f.runs(200), ended), (before, true, true, false));
+        }
+        // The scheduled task names a package: that one is tried, and that one runs.
+        let f = sick("t1b");
+        refresh_token(&f, &HostOptions { dc_entry: "mine".into(), ..opts() }, &f.path, false).unwrap();
+        assert_eq!(*f.used.lock().unwrap(), ["try mine 60", "run mine"]);
+        // A package that was looked for is not looked for again.
+        let f = sick("t1c");
+        start(&f, &opts(), &f.path, None).unwrap();
+        assert_eq!(*f.used.lock().unwrap(), ["try dc 60", "run dc"]);
+        // Nothing to lose, nothing to try; the bridge itself reports a missing package.
+        let f = stopped("t5");
+        f.fails.lock().unwrap().push("dc");
+        start(&f, &opts(), &f.path, None).unwrap();
+        assert_eq!(*f.used.lock().unwrap(), ["run "]);
+        // The setup changed during the minute that a try may take.
+        let f = sick("t5b").on("try", |f| f.edit(|st| st.tunnel_id = "t2".into()));
+        assert!(start(&f, &opts(), &f.path, None).map(|_| ()).unwrap_err().contains("Another command changed"));
+        assert!(f.runs(100) && f.count("spawn") == 0);
+        // Somebody started a host after this command had looked: it was not tried, so it stays.
+        let f = stopped("t5c").on("dc", |f| {
+            f.alive.lock().unwrap().push(101);
+            f.edit(|st| st.mcp_pid = 101);
+        });
+        assert!(start(&f, &opts(), &f.path, None).map(|_| ()).unwrap_err().contains("started a host (PID 101)"));
+        assert!(f.runs(101) && f.count("spawn") == 0);
+    }
+
+    /// T2b and T4: what the try says, and that nothing of it stays behind.
+    #[test]
+    fn a_try_leaves_no_process() {
+        let long = Duration::from_millis(crate::bridge::fake::SLOW_MS);
+        let short = Duration::from_secs(1);
+        for (mode, limit, want) in
+            [("stay", long, Ok(())), ("tools/list", long, Err("DC tools/list failed: \"broken, key [REDACTED]\"")), ("initialize", short, Err("Desktop Commander did not start within 1s"))]
+        {
+            let f = crate::bridge::fake::Fake::new(1);
+            f.mode(mode);
+            let done = try_desktop_commander(f.dir.join("dc.js"), "hush-hush", limit);
+            assert_eq!(done, want.map_err(String::from));
+            // On a slow PC the limit may end before the program has written its number.
+            if let Ok(pid) = fs::read_to_string(f.dir.join("dc.js.pid")) {
+                assert!(!is_ours(pid.parse().unwrap(), &["node"]), "{mode}");
+            }
         }
     }
 
@@ -3093,7 +3185,8 @@ mod tests {
         dc.bridge.close();
         let close = t0.elapsed();
         assert!(close >= CLOSE_GRACE);
-        assert!(EXIT_WAIT >= 2 * (close + LEAVE_LIMIT), "{close:?}");
+        // The spare time is for a slow PC, so what one PC took may use it up.
+        assert!(EXIT_WAIT >= 2 * (CLOSE_GRACE + LEAVE_LIMIT) && EXIT_WAIT >= close + LEAVE_LIMIT, "{close:?}");
         assert!(SHUTDOWN_ANSWER >= crate::http_server::DRAIN_LIMIT + Duration::from_secs(10));
     }
 

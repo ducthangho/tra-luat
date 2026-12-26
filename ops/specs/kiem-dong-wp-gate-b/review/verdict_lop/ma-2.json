@@ -1,0 +1,79 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-b",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "a608b3ee4abae228f866ddc9b42e6dcfb64f86cf",
+  "luc": "2026-12-26T04:45:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-b-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "gioi-han-env-windows-32k-viec",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "an-ninh-workflow-va-vong-lap-dong-mo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-cli-readback-va-goi-cong-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-khai-cong-tac-adr-thieu-nhanh-dispatch",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "duong-dan-khong-tuong-thich-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ro-token-env-tien-trinh-con-test",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "gioi-han-env-windows-32k-viec",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT lượt 2: rbmo_than DAT, M_bo_tran_dai GIET trên Windows, 19/19, 199/199"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT lượt 2: mut_probe_r2 9/9 điểm F02 GIET, 35/35 tự chọn GIET"
+    }
+  ]
+}

@@ -48,7 +48,7 @@ Chế độ `direct` chỉ chạy cầu nối trên `127.0.0.1:<port>`. TLS do l
 - Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. Thiếu một trong các điều này, bộ định tuyến trả mã `2`. HTTP thuần chỉ được phép với `127.0.0.1`, `localhost` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích.
 - Chế độ `direct` không bao giờ gửi `X-Tunnel-Authorization`.
 - Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...`.
-- `stop`, và `start` khi phải thay host đang chạy, chờ lệnh đang chạy xong (tối đa 30 giây) rồi mới dừng. Còn lệnh hoặc cửa sổ lệnh đang mở thì host chạy tiếp và lệnh báo lỗi; `dkmt host stop --force` ngắt tất cả.
+- `stop`, và `start` khi phải thay host đang chạy, chờ lệnh đang chạy xong (tối đa 30 giây) rồi mới dừng. Còn lệnh hoặc cửa sổ lệnh đang mở thì host chạy tiếp và lệnh báo lỗi; `dkmt host stop --force` ngắt tất cả. `start` mở thử một Desktop Commander trước (lâu thêm 10 đến 60 giây); không mở được thì host cũ chạy tiếp, kể cả khi có `--force`. Desktop Commander im khoảng 45 giây thì `/health` báo `mcpReady: false` và lệnh mới bị từ chối; im khoảng 10 phút thì host tự thay nó, và mọi cửa sổ lệnh đang mở trong đó mất đầu ra.
 
 ## 2. Cấu hình máy khách (`~/.dkmt/dkmt-devtunnels.json` hoặc `~/.gemini/config/dkmt-devtunnels.json`)
 
@@ -154,7 +154,7 @@ Nếu muốn đăng ký thành máy chủ MCP stdio cục bộ để đạt đ�
 
 > **Lưu ý vận hành production & tự động gia hạn token 24h:**
 > 1. **Tự gia hạn tức thời ở phía gọi (On-Demand Auto-Refresh):** Khi `connectToken` (thời hạn cố định 24 giờ của CLI Microsoft `devtunnel`) sắp/đã hết hạn hoặc bị relay trả HTTP `401`, cả `dkmt` lẫn `dc-mcp-server.mjs` tự động trích `tunnelId` từ URL `*.devtunnels.ms`, gọi `devtunnel token <tunnelId> --scopes connect --json` (nếu máy gọi đã đăng nhập cùng tài khoản Microsoft sở hữu tunnel), ghi đè nguyên tử token mới vào `dkmt-devtunnels.json` và thực thi tiếp lệnh trong ~0,8 giây mà không gián đoạn.
-> 2. **Watchdog & làm mới định kỳ phía host:** Có thể đăng ký tác vụ nền không cần quyền Admin bằng `.\scripts\devtunnel-host.ps1 -Action ensure-watchdog -Port 18765` (chạy `-Action refresh-token` mỗi 6 giờ để tự hồi phục tiến trình nếu dừng và làm mới token khi còn dưới 12 giờ). `devtunnel-host.ps1` cũng tái sử dụng token còn hạn `> 12 giờ` khi khởi động lại máy và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây.
+> 2. **Watchdog & làm mới định kỳ phía host:** Có thể đăng ký tác vụ nền không cần quyền Admin bằng `.\scripts\devtunnel-host.ps1 -Action ensure-watchdog -Port 18765` (chạy `-Action refresh-token` mỗi 30 phút để tự hồi phục tiến trình nếu dừng và làm mới token khi còn dưới 12 giờ). `devtunnel-host.ps1` cũng tái sử dụng token còn hạn `> 12 giờ` khi khởi động lại máy và nâng ngưỡng chờ khởi tạo lạnh MCP lên 60–65 giây.
 > 3. **Dự phòng mượt mà (Seamless Fallback):** Trên môi trường đám mây không cài `devtunnel` CLI và không có gói cấu hình đám mây (hoặc khi đặt `DKMT_DISABLE_TOKEN_AUTOREFRESH=1`), nếu token hết hạn, bộ định tuyến lập tức trả mã thoát `20` (`fallback_required: true`) trong ~1,2–1,7 giây để chuyển mượt sang `Remote Desktop Commander MCP`.
 
 ## 4. Quy tắc bảo mật bắt buộc

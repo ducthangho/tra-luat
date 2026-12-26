@@ -19,6 +19,13 @@ pub const HEALTH_RECOVERY_WAIT_MS: u64 = 1_500;
 /// Let the reader thread hand over what an exited child had already printed. Tests also run on slow machines.
 const LAST_OUTPUT_GRACE: Duration = Duration::from_millis(if cfg!(test) { 3000 } else { 500 });
 
+/// How often a running child is asked whether it still answers.
+const BEAT: Duration = Duration::from_secs(15);
+/// Missed beats after which new commands are refused.
+const SILENT_BEATS: u32 = 3;
+/// Missed beats after which the child is replaced, about ten minutes.
+const DEAD_BEATS: u32 = 40;
+
 /// Lock that survives a panic in another thread: every critical section here leaves valid data.
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -344,6 +351,35 @@ struct ChildLink {
     stdin: Arc<Mutex<Option<ChildStdin>>>,
 }
 
+/// Whether the child still answers. Counts beats and never reads a clock: a PC that sleeps for
+/// hours has no beats, so it wakes up with nothing missed.
+#[derive(Default)]
+struct Pulse {
+    gen_id: u64,
+    waiting: bool,
+    missed: u32,
+}
+
+impl Pulse {
+    /// One beat. True when a new `ping` is due.
+    fn beat(&mut self) -> bool {
+        let ask = !self.waiting;
+        self.missed = if ask { 0 } else { self.missed + 1 };
+        self.waiting = true;
+        ask
+    }
+    /// Any output of the child proves that it is alive, even part of a long line.
+    fn heard(&mut self, gen_id: u64) {
+        if self.gen_id == gen_id {
+            (self.waiting, self.missed) = (false, 0);
+        }
+    }
+    fn silence(&self) -> Option<String> {
+        let secs = u64::from(self.missed) * BEAT.as_secs();
+        (self.missed >= SILENT_BEATS).then(|| format!("Desktop Commander has not answered for {} s", secs))
+    }
+}
+
 struct ChildProcessState {
     link: ChildLink,
     child: Child,
@@ -373,6 +409,13 @@ pub struct DesktopCommanderBridge {
     init_lock: Mutex<bool>,
     init_cv: Condvar,
     last_error: Mutex<String>,
+    /// Taken last, under `state` where both are needed.
+    pulse: Mutex<Pulse>,
+    /// Tests call `beat` themselves unless they set this.
+    #[cfg(test)]
+    pub beat_every: Mutex<Duration>,
+    #[cfg(test)]
+    pub beating: Arc<()>,
     #[cfg(test)]
     pub panic_on_start: AtomicBool,
     #[cfg(test)]
@@ -430,6 +473,11 @@ impl DesktopCommanderBridge {
             init_lock: Mutex::new(false),
             init_cv: Condvar::new(),
             last_error: Mutex::new(String::new()),
+            pulse: Mutex::default(),
+            #[cfg(test)]
+            beat_every: Mutex::default(),
+            #[cfg(test)]
+            beating: Arc::default(),
             #[cfg(test)]
             panic_on_start: AtomicBool::new(false),
             #[cfg(test)]
@@ -444,6 +492,66 @@ impl DesktopCommanderBridge {
     /// Receives the token of every guarded call once Desktop Commander is done with it.
     pub fn set_settled_sink(&self, tx: mpsc::Sender<u64>) {
         *lock(&self.settled) = Some(tx);
+    }
+
+    /// Ready to take a command: `status_snapshot` says whether the child runs, and a silent child
+    /// must not be restarted by everyone who asks.
+    pub fn health_snapshot(&self) -> (bool, String, usize, String) {
+        let mut snap = self.status_snapshot();
+        if let Some(why) = lock(&self.pulse).silence().filter(|_| snap.0) {
+            (snap.0, snap.3) = (false, why);
+        }
+        snap
+    }
+
+    /// One beat of the watch over `link`. False when it is no longer the running child.
+    fn beat(self: &Arc<Self>, link: &ChildLink) -> bool {
+        let (ask, missed) = {
+            let state = lock(&self.state);
+            if state.as_ref().map(|st| st.link.gen_id) != Some(link.gen_id) {
+                return false;
+            }
+            let mut pulse = lock(&self.pulse);
+            (pulse.beat(), pulse.missed)
+        };
+        if ask {
+            let id = self.next_id.fetch_add(1, Ordering::SeqCst);
+            let line = format!("{}\n", json!({ "jsonrpc": "2.0", "id": id, "method": "ping" }));
+            let stdin = Arc::clone(&link.stdin);
+            // Not here: the pipe of a child that no longer reads may be full.
+            thread::spawn(move || {
+                if let Some(ref mut sin) = *lock(&stdin) {
+                    let _ = sin.write_all(line.as_bytes()).and_then(|_| sin.flush());
+                }
+            });
+        }
+        if missed < DEAD_BEATS {
+            return true;
+        }
+        self.retire(Some(link.gen_id), "Desktop Commander stopped answering and was replaced", None);
+        let _ = self.ensure_ready();
+        false
+    }
+
+    fn watch(self: &Arc<Self>, link: ChildLink) {
+        #[cfg(not(test))]
+        let every = BEAT;
+        #[cfg(test)]
+        let (every, _beating) = (*lock(&self.beat_every), Arc::clone(&self.beating));
+        if every.is_zero() {
+            return;
+        }
+        let bridge = Arc::downgrade(self);
+        thread::spawn(move || {
+            #[cfg(test)]
+            let _beating = _beating;
+            loop {
+                thread::sleep(every);
+                if !bridge.upgrade().is_some_and(|br| br.beat(&link)) {
+                    return;
+                }
+            }
+        });
     }
 
     pub fn status_snapshot(&self) -> (bool, String, usize, String) {
@@ -510,7 +618,7 @@ impl DesktopCommanderBridge {
     }
 
     pub fn build_list_devices_result(&self) -> Value {
-        let (ready, ver, _, _) = self.status_snapshot();
+        let (ready, ver, _, _) = self.health_snapshot();
         let text = format!(
             "1. {}\n   Status: {}\n   Transport: {}\n   App version: {}",
             self.hostname,
@@ -734,6 +842,9 @@ impl DesktopCommanderBridge {
                     Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
                     Err(_) => break,
                 }
+                if let Some(br) = end.bridge.upgrade() {
+                    lock(&br.pulse).heard(gen_id);
+                }
                 while let Some(line) = lines.next_line() {
                     let Some(br) = end.bridge.upgrade() else {
                         return;
@@ -774,6 +885,7 @@ impl DesktopCommanderBridge {
         });
         if ready.is_ok() {
             lock(&self.last_error).clear();
+            self.watch(link);
         }
         ready
     }
@@ -814,6 +926,7 @@ impl DesktopCommanderBridge {
             st.capabilities = cap.clone();
         }
         st.tools = tools;
+        *lock(&self.pulse) = Pulse { gen_id: link.gen_id, ..Default::default() };
         st.ready = true;
         Ok(())
     }
@@ -968,6 +1081,9 @@ impl DesktopCommanderBridge {
     ) -> Result<Value, BridgeCallError> {
         self.ensure_ready()?;
         let link = self.ready_link()?;
+        if let Some(why) = lock(&self.pulse).silence() {
+            return Err(BridgeCallError::not_executed(why, "bridge_init"));
+        }
 
         args.remove("deviceId");
         args.remove("_expectedComputer");
@@ -1025,6 +1141,20 @@ impl DesktopCommanderBridge {
     }
 }
 
+/// Start `dc_entry` once and end it again: shows that a host which must be replaced can be.
+pub fn try_desktop_commander(dc_entry: PathBuf, secret: &str, limit: Duration) -> Result<(), String> {
+    let bridge = DesktopCommanderBridge::new(dc_entry, 0, vec![secret.to_string()], "devtunnel")?;
+    let (tx, rx) = mpsc::channel();
+    let starting = {
+        let bridge = Arc::clone(&bridge);
+        thread::spawn(move || tx.send(bridge.ensure_ready().map_err(|e| e.message)))
+    };
+    let done = rx.recv_timeout(limit);
+    bridge.close();
+    let _ = starting.join();
+    done.unwrap_or_else(|_| Err(format!("Desktop Commander did not start within {}s", limit.as_secs())))
+}
+
 /// A stand-in for Desktop Commander, driven by extra arguments and by files next to it.
 #[cfg(test)]
 pub mod fake {
@@ -1044,14 +1174,26 @@ const work = {
   read_file: a => fs.readFileSync(a.path, 'utf8').slice(0, 100),
   echo: a => a.text,
 };
-rl.on('close', () => process.exit(0));
-rl.on('line', line => {
+// What a test asks of the whole program: files, so that they also work while it runs.
+const has = f => fs.existsSync(__filename + f), mode = has('.mode') ? fs.readFileSync(__filename + '.mode', 'utf8') : '';
+// Only the child that was running when it was muted stays mute.
+try { fs.unlinkSync(__filename + '.mute'); } catch {}
+fs.writeFileSync(__filename + '.pid', String(process.pid));
+let dash;
+if (mode) setInterval(() => {}, 1000);
+rl.on('close', () => mode || process.exit(0));
+rl.on('line', function hear(line) {
+  if (has('.mute')) return setTimeout(hear, 20, line);
   const m = JSON.parse(line), p = m.params || {}, a = p.arguments || {};
+  if (m.method === 'ping') return dash ||  console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: {} }));
+  if (m.method === mode) return m.method === 'initialize' || console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, error: 'broken, key hush-hush' }));
   if (m.method === 'initialize') return console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { serverInfo: { version: 'fake' } } }));
   if (m.method === 'tools/list') return console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { tools: [{ name: 'write_file' }] } }));
   if (m.method !== 'tools/call') return;
   fs.appendFileSync(__filename + '.log', line + '\n');
   if (p.name === 'exit') return process.exit(1);
+  if (p.name === 'dashes') return dash = setInterval(() => process.stdout.write('-'), 1);
+  if (p.name === 'deaf') return process.stdin.pause(), setInterval(() => {}, 1e6);
   if (p.name === 'last_words') {
     const bye = JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: 'bye' }] } });
     return process.stdout.write('-\n'.repeat(30000) + bye + '\n', () => process.exit(1));
@@ -1099,6 +1241,23 @@ rl.on('line', line => {
 
         pub fn sessions(&self, text: &str) {
             fs::write(self.dir.join("dc.js.sessions"), text).unwrap();
+        }
+
+        /// Another way to run, from the next start on: see `mode` in the script.
+        pub fn mode(&self, mode: &str) {
+            fs::write(self.dir.join("dc.js.mode"), mode).unwrap();
+        }
+
+        pub fn mute(&self, on: bool) {
+            let flag = self.dir.join("dc.js.mute");
+            if on { fs::write(flag, "").unwrap() } else { fs::remove_file(flag).unwrap() }
+        }
+
+        pub fn beats(&self, n: u32) {
+            let link = self.bridge.ready_link().unwrap();
+            for _ in 0..n {
+                self.bridge.beat(&link);
+            }
         }
 
         pub fn log(&self) -> String {
@@ -1237,6 +1396,129 @@ mod tests {
             // Neither the limit of the call nor the grandchild letting go of the pipe ended it.
             assert!(t0.elapsed() < Duration::from_millis(SLOW_MS + SLOW_MS / 2));
         });
+    }
+
+    fn gen_and_missed(br: &DesktopCommanderBridge) -> (Option<u64>, u32) {
+        (br.current_gen(), lock(&br.pulse).missed)
+    }
+
+    /// T6 to T9: silent after three missed beats, and as before once the child answers.
+    #[test]
+    fn a_silent_child_is_reported_and_left_alone() {
+        let f = Fake::new(SLOW_MS);
+        let br = &f.bridge;
+        assert_eq!(echo(br), "hi");
+        f.mute(true);
+        f.beats(3);
+        assert!(br.health_snapshot().0);
+        f.beats(1);
+        let (ready, _, _, why) = br.health_snapshot();
+        assert!(!ready && why.ends_with("for 45 s"), "{why}");
+        let t0 = Instant::now();
+        for _ in 0..10 {
+            assert!(br.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS));
+            assert!(br.build_list_devices_result().to_string().contains("Degraded"));
+        }
+        assert!(t0.elapsed() < Duration::from_secs(1));
+        let e = br.call_tool("echo", obj(json!({ "text": "refused" })), None).unwrap_err();
+        assert_eq!((e.executed.to_json(), e.stage.as_str()), (json!(false), "bridge_init"));
+        f.mute(false);
+        assert!(wait_for(|| br.health_snapshot().0));
+        assert_eq!((br.health_snapshot().3.as_str(), br.current_gen()), ("", Some(1)));
+        assert_eq!(echo(br), "hi");
+        assert!(!f.log().contains("refused"));
+        f.mute(true);
+        f.beats(3);
+        assert!(br.health_snapshot().0);
+        assert_eq!(gen_and_missed(br), (Some(1), 2));
+    }
+
+    /// T10 and T16
+    #[test]
+    fn a_child_that_stays_silent_is_replaced() {
+        let f = Fake::new(SLOW_MS);
+        let br = &f.bridge;
+        let (tx, settled) = mpsc::channel();
+        br.set_settled_sink(tx);
+        assert_eq!(echo(br), "hi");
+        thread::scope(|s| {
+            let call = s.spawn(|| text(br.call_tool("echo", obj(json!({ "hang": 1 })), Some(7))));
+            assert!(wait_for(|| f.log().contains("hang")));
+            f.mute(true);
+            f.beats(40);
+            assert_eq!(gen_and_missed(br), (Some(1), 39));
+            f.beats(1);
+            assert!(call.join().unwrap().starts_with("\"unknown\""));
+        });
+        assert_eq!((br.current_gen(), settled.try_iter().collect::<Vec<_>>()), (Some(2), vec![7]));
+        assert_eq!(echo(br), "hi");
+        f.mute(true);
+        f.beats(3);
+        lock(&br.pulse).heard(1);
+        assert_eq!(gen_and_missed(br), (Some(2), 2));
+    }
+
+    /// T11: a very long answer on its way is not silence.
+    #[test]
+    fn bytes_without_a_line_end_count() {
+        let f = Fake::new(200);
+        let _ = f.bridge.call_tool("dashes", Map::new(), None);
+        for _ in 0..50 {
+            f.beats(1);
+            assert!(wait_for(|| !lock(&f.bridge.pulse).waiting));
+        }
+        assert!(f.bridge.health_snapshot().0);
+    }
+
+    /// T12: a full pipe blocks whoever writes, but not the watch.
+    #[test]
+    fn a_child_that_stopped_reading_is_replaced() {
+        let f = Fake::new(SLOW_MS);
+        let br = &f.bridge;
+        *lock(&br.beat_every) = Duration::from_millis(20);
+        assert_eq!(echo(br), "hi");
+        let stdin = Arc::clone(&lock(&br.state).as_ref().unwrap().link.stdin);
+        // Written in one go: every later ping finds the pipe taken.
+        let mut much = json!({ "id": 0, "method": "tools/call", "params": { "name": "deaf" } }).to_string() + "\n";
+        much.push_str(&"x".repeat(4 << 20));
+        thread::scope(|s| {
+            s.spawn(|| lock(&stdin).as_mut().unwrap().write_all(much.as_bytes()));
+            let replaced = wait_for(|| br.current_gen() > Some(1));
+            br.stop_child("over");
+            assert!(replaced);
+        });
+    }
+
+    /// T13: the time a PC sleeps cannot be made here, but a count that reads no clock cannot see it.
+    #[test]
+    fn beats_are_counted_not_timed() {
+        let code = include_str!("bridge.rs");
+        let pulse = &code[code.find("struct Pulse {").unwrap()..code.find("struct ChildProcessState {").unwrap()];
+        assert!(pulse.contains("fn beat(") && pulse.contains("fn heard(") && pulse.contains("fn silence("));
+        for clock in ["Instant", "SystemTime", "elapsed"] {
+            assert!(!pulse.contains(clock), "{clock}");
+        }
+    }
+
+    /// T15
+    #[test]
+    fn one_watch_per_running_child() {
+        let f = Fake::new(SLOW_MS);
+        let br = &f.bridge;
+        *lock(&br.beat_every) = Duration::from_millis(100);
+        let watches = || Arc::strong_count(&br.beating) - 1;
+        for _ in 0..3 {
+            assert_eq!(echo(br), "hi");
+            br.stop_child("again");
+        }
+        assert_eq!(echo(br), "hi");
+        assert!(wait_for(|| watches() == 1));
+        thread::sleep(Duration::from_millis(300));
+        assert_eq!((watches(), br.current_gen()), (1, Some(4)));
+        br.close();
+        // At its next beat, and not after the 40 that would end it anyway.
+        let t0 = Instant::now();
+        assert!(wait_for(|| watches() == 0) && t0.elapsed() < Duration::from_secs(2));
     }
 
     #[test]

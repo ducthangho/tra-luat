@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-a1",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2bbfde35f8fbde7b5b6b59734c2b5511dee0729516efb6ff3552b1ef0c1dcd19",
+  "luc": "2026-12-24T10:03:38Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-a1-spec-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "trich-m8-don-rac-va-mien-cong-khong-kha-thi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "trich-m8-don-rac-va-mien-cong-khong-kha-thi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, mục đối chiếu, hàng F03: 33/33 đường có ca và đột biến"
+    }
+  ]
+}

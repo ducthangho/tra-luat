@@ -14,7 +14,8 @@ a. **Cách làm.** DeepSeek nhận văn bản và trả bản vá. Nó không ch
 b. **Ai áp bản vá.** Phiên Claude áp nguyên văn, chạy test, commit, gửi lại log. Cần sửa tay một chữ thì packet không còn là của
    DeepSeek: dừng; việc còn lại chờ lease mới cho Claude, cấp theo §4 protocol.
 c. **Số lần gọi.** Mỗi lease tối đa ba lời gọi DeepSeek: một lần soạn, hai lần sửa, tính cả lần sửa sau review. Hết mà chưa đạt
-   thì dừng như điều b.
+   thì dừng như điều b. Yêu cầu bị từ chối bằng HTTP 4xx (trừ 408, 499), hoặc không nối được tới API, không tính là một lời gọi; mọi
+   trường hợp khác đều tính, kể cả lỗi 5xx, câu trả lời bị cắt, hay đường truyền đứt trong hoặc sau khi gửi (#1927).
 d. **Gửi gì.** Gửi kèm mọi ADR mà đặc tả viện dẫn. Vòng sửa chạy mọi ca cũ của tệp test trong write set, không chỉ ca mới. Chỉ gửi
    nội dung đã có trên kho công khai và log test đã qua `scripts/pkg_secret_scan.py`; không gửi bí mật, hồ sơ dự thảo hay tài liệu nội bộ.
 e. **Cỡ việc.** Trần 100 dòng áp cho số dự kiến. Dòng thêm thật ghi vào evidence; vượt thì ghi rõ, không tự dừng.
@@ -26,15 +27,19 @@ f. **Điều kiện lease.** Lease Executor khai `du_kien_dong_them` (số nguy�
 g. **Người đọc lại.** Lượt duyệt merge của chủ kho neo SHA (`ADR-0060` M7) là lượt đọc lại mà `ADR-0045` đòi. Câu hỏi
    duyệt mang mã E2, vì quyền ấy chỉ chủ kho có; packet chạm E4 hay E5 thì mang mã đó. Packet DeepSeek không đi đường tự merge
    của `ADR-0067`.
-h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi packet kế tiếp (công cụ và biên nhận) land. Vế này là kỷ luật: cổng
+h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận. Vế này là kỷ luật: cổng
    lease vẫn nhận một lease `deepseek` đúng mẫu. Cổng máy chỉ chặn ở `record-review`, `mo-lai`, `accept`: mã 11 chừng nào `HO_CANON`
-   chưa có họ `deepseek`; packet kế tiếp thêm họ ấy thì các chốt tự hết.
+   chưa có họ `deepseek`; packet biên nhận thêm họ ấy thì các chốt tự hết.
 i. **Xem lại.** Sau ba packet DeepSeek đã land hoặc đã dừng, chủ kho xem lại: giữ hay thu quyền của executor này (mã E5).
    Trước đó không cấp lease thứ tư.
 k. **Cổng nào đọc.** Bộ bốn, vai và điều f (trừ vế chủ kho chỉ định và vế ngân sách): `_kiem_deepseek` của `ops/lease_publish.py`;
    `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều h, riêng vế ghi kết quả review:
-   `record-review` và `_doi_ho_canon`. Hai vế trừ ra của điều f, điều b, c, d, e, g, i, phần còn lại của điều a và h: 0 cổng lúc
-   land, là kỷ luật cho tới khi packet kế tiếp đưa phần đo được vào công cụ.
+   `record-review` và `_doi_ho_canon`. Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
+   gửi kèm ADR, vế nội dung lấy từ commit trên origin và vế quét log; điều e, vế đếm dòng thêm thật (`kiem` in ra, phiên chép vào
+   evidence); điều h, `goi` dừng khi `HO_CANON` trên master chưa có họ `deepseek`. Các vế ấy chỉ giữ được khi phiên gọi API qua công cụ,
+   không bỏ hay xoá biên nhận, và chạy `kiem` trên đúng commit cuối trước khi hỏi duyệt merge, vì không cổng merge nào gọi nó. Còn lại
+   là kỷ luật, 0 cổng: ba điều kiện vừa nêu; kho có đang công khai không; bí mật trong đặc tả đã đẩy lên nhánh lease, hay ngoài các mẫu
+   bộ quét biết; chạy mọi ca cũ; hai vế trừ ra của điều f; điều g, i; phần khác của điều a, b, h.
 
 ## Giới hạn
 

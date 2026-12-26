@@ -6463,11 +6463,17 @@ def _tao_git_im_lang(s: Path) -> Path:
     else: im = s / "git-im-lang.sh"; im.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8"); im.chmod(0o755)
     return im
 def _nhom_posix_da_chet(pid: int, tran: float = 1.0) -> bool:
+    """Nhóm đã chết: `killpg(pid, 0)` ném `ProcessLookupError`, hoặc launcher quét thấy nhóm chỉ còn zombie (`[]`) trước hạn.
+
+    #1920: `killpg` vẫn thành công khi nhóm chỉ còn zombie chờ PID 1 dọn, mà PID 1 của container dọn chậm hơn `tran`.
+    `None` (không đo được) không phải bằng chứng đã chết. Nạp launcher TRƯỚC khi tính hạn để hạn chỉ dành cho phép đo."""
     import time
+    thu_hoi = _nap_launcher_thu_hoi()
     han = time.monotonic() + tran
     while True:
         try: os.killpg(pid, 0)
         except ProcessLookupError: return True
+        if thu_hoi._thanh_vien_nhom(pid) == [] and time.monotonic() < han: return True
         if time.monotonic() >= han: return False
         time.sleep(0.005)
 def _con_truc_tiep_posix(pid: int, popen_fn=_POPEN_GOC, dung_proc: bool = True) -> list[int]:
@@ -7366,6 +7372,10 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
     ]
     muts += [(i, c, m, globals()[d], "GIET", "ADR-0066", dau, tep) for i, c, m, ds, tep in _AMB_DOT_BIEN for d, dau in ds]
     muts += [(i, c, m, globals()[d], "GIET", "#1331", dau, None) for i, c, m, ds in _U8_DOT_BIEN for d, dau in ds]
+    # #1920: chỉ giết CHA, cháu còn chạy. Nền không có `killpg` thì sản phẩm vốn `p.kill()`: đột biến tương đương, không thêm.
+    n_nhom = int(hasattr(os, "killpg"))
+    muts += [("S8-chi-giet-cha", "getattr(os, \"killpg\")(p.pid, 9)", "p.kill()", t260_S8_het_deadline_sau_spawn_tai_doc_va_cho_pipe_van_kill_cay,
+              "GIET", "KhoObject._dong_batch", "S8 nhóm tiến trình cat-file im lặng còn hậu duệ sống")] * n_nhom
     ket = {"GIET": 0, "SONG": 0, "TIN_DUNG_GIA": [], "SAI_KY_VONG": []}
     with San() as s:
         sys.dont_write_bytecode = True
@@ -7407,8 +7417,9 @@ def t139_A12_catalog_mutant_A0_giet_dung_ly_do_va_ghi_SONG_kem_seam():
           f"tín dụng giả={len(ket['TIN_DUNG_GIA'])}")
     chot(not ket["TIN_DUNG_GIA"], f"mutant chết vì lỗi VÔ CAN (tín dụng giả): {ket['TIN_DUNG_GIA']}")
     chot(not ket["SAI_KY_VONG"], f"catalog lệch: {ket['SAI_KY_VONG']}")
-    chot(ket["GIET"] + ket["SONG"] == len(muts) == 106, f"mẫu số phải cố định 106 (38 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331): {ket}")
-    chot(ket["GIET"] == 103 and ket["SONG"] == 3, f"catalog kỳ vọng 103 giết / 3 SỐNG: {ket}")
+    chot(ket["GIET"] + ket["SONG"] == len(muts) == 106 + n_nhom,
+         f"mẫu số phải cố định {106 + n_nhom} (38 A0 + 46 amb-m* ADR-0066 + 22 u8-m* #1331 + {n_nhom} #1920): {ket}")
+    chot(ket["GIET"] == 103 + n_nhom and ket["SONG"] == 3, f"catalog kỳ vọng {103 + n_nhom} giết / 3 SỐNG: {ket}")
 
 
 # wp488 review lượt 1: regression hints; fixture/control local, không mạng.
@@ -19513,7 +19524,8 @@ def t308_wp1846_h2_cat_file_batch_dai_han_deadline_va_thu_hoi():
             ("dong-bo-quen-batch", "        try:\n            self._dong_batch()\n        finally:\n", "        if True:\n", "dong-thu-hoi"),
             ("bo-poll-truoc-khi-hoi", "f\"KHÔNG_XÁC_ĐỊNH: cat-file đã thoát rc={rc} trước khi hỏi {oid[:12]}\")\n", "\"\")\n", "child-chet")]
     if hasattr(os, "killpg"):
-        muts += [("select-bo-han", "[], [], min(con_cho, 3600.0))", "[], [], 5.0)", "han-cung"),
+        muts += [("chi-giet-cha", "getattr(os, \"killpg\")(p.pid, 9)", "p.kill()", "loi-thu-hoi: child im lặng"),      # #1920
+                 ("select-bo-han", "[], [], min(con_cho, 3600.0))", "[], [], 5.0)", "han-cung"),
                  ("nuot-broken-pipe", "                p.stdin.write((oid + \"\\n\").encode(\"ascii\")); p.stdin.flush()\n",
                   "                try: p.stdin.write((oid + \"\\n\").encode(\"ascii\")); p.stdin.flush()\n                except BrokenPipeError: raise Chan(RC_KHONG_XAC_DINH, \"\")\n", "broken-pipe")]
     _dot_bien_wp1846("h2", _kiem_wp1846_batch, muts)
@@ -19842,6 +19854,35 @@ def t312_wp1899_deepseek_o_cong_lease():
         ("executor vắng được qua", '"executor": "deepseek", dau', "dau", "L17 vắng"),
         ("provider lệch được qua", '"provider": v["provider"] if dau else "deepseek", ', "", "L17 provider"),
     ])
+
+
+@ca
+def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
+    """#1920: `_nhom_posix_da_chet` phân biệt zombie với tiến trình còn chạy. Phần giả chạy mọi nền; phần thật chỉ Linux."""
+    from types import SimpleNamespace
+    from unittest import mock
+    # Đồng hồ GIẢ nên tất định dưới tải; nạp launcher tốn 5 giây giả, dài hơn hạn: nạp sau khi tính hạn là đỏ.
+    for ten, thay, ton, mong in (("chỉ còn zombie", [], 0.0, True), ("còn người", [7], 0.0, False),
+                                 ("không đo được", None, 0.0, False), ("`[]` về sau hạn", [], 2.0, False)):
+        gio = [0.0]
+        def troi(giay, ra=None): gio[0] += giay; return ra
+        def nap(): return troi(5.0, SimpleNamespace(_thanh_vien_nhom=lambda _pid: troi(ton, thay)))
+        with mock.patch.multiple(time, monotonic=lambda: gio[0], sleep=troi), mock.patch.object(os, "killpg", lambda *_a: None, create=True), \
+                mock.patch.dict(globals(), {"_nap_launcher_thu_hoi": nap}):
+            ket = _nhom_posix_da_chet(7)
+        chot(ket is mong, f"nhom-gia: {ten} phải ra {mong}, được {ket}")
+    if not sys.platform.startswith("linux"): return
+    # Cha là con TRỰC TIẾP và chưa `wait` nên zombie ở lại tất định, không phụ thuộc PID 1. Trần 10 giây chỉ để chịu tải.
+    for ten, lenh, mong in (("chỉ còn cha zombie", "exit 0", True), ("cha zombie, cháu còn chạy", "sleep 30 & exit 0", False)):
+        p = subprocess.Popen(["/bin/sh", "-c", lenh], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            os.waitid(os.P_PID, p.pid, os.WEXITED | os.WNOWAIT)
+            os.killpg(p.pid, 0)      # đối chứng: tín hiệu cũ vẫn nói "còn nhóm" cho cả hai ca
+            chot(_nhom_posix_da_chet(p.pid, 10.0 if mong else 0.2) is mong, f"nhom-that: {ten} phải ra {mong}")
+            os.killpg(p.pid, 9)
+            chot(_nhom_posix_da_chet(p.pid, 10.0), f"nhom-that: {ten}, giết cả nhóm rồi phải là đã chết")
+        finally:      # giết TRƯỚC `wait`: cha chưa được dọn thì số nhóm chưa thể bị dùng lại
+            _im_ngoai_le(os.killpg, p.pid, 9); p.wait()
 
 
 def main(chon=None, nen=None, so=None) -> int:

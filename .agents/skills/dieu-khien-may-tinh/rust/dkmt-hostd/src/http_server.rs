@@ -29,7 +29,7 @@ const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
 /// How long the end of this process waits for open connections to get their last answer.
 pub const LEAVE_LIMIT: Duration = Duration::from_secs(2);
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct BridgeServerConfig {
     pub port: u16,
     pub secret: String,
@@ -407,12 +407,9 @@ fn handle_rpc_message(
 }
 
 fn health_payload(bridge: &Arc<DesktopCommanderBridge>, started_at: Instant) -> Value {
-    let mut snap = bridge.status_snapshot();
-    if !snap.0 {
-        let _ = bridge.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS);
-        snap = bridge.status_snapshot();
-    }
-    let (ready, dc_version, tools, last_error) = snap;
+    // Returns at once while the child runs, even a silent one.
+    let _ = bridge.wait_for_ready_with_timeout(HEALTH_RECOVERY_WAIT_MS);
+    let (ready, dc_version, tools, last_error) = bridge.health_snapshot();
     let mut payload = json!({
         "ok": true,
         "pc": bridge.hostname,
@@ -773,6 +770,25 @@ pub fn serve_bridge(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T6, T7 and T14 as other programs see them.
+    #[test]
+    fn a_silent_desktop_commander_shows_in_health_and_blocks_shutdown() {
+        let f = crate::bridge::fake::Fake::new(crate::bridge::fake::SLOW_MS);
+        f.bridge.ensure_ready().unwrap();
+        let guard = FileGuard::new(Arc::clone(&f.bridge), Backup::new(&EnvCtx::current()), Timing::default());
+        let health = || health_payload(&f.bridge, Instant::now());
+        f.mute(true);
+        f.beats(3);
+        assert_eq!((health()["mcpReady"].clone(), health()["lastError"].clone()), (json!(true), Value::Null));
+        f.beats(1);
+        let (t0, now) = (Instant::now(), health());
+        assert_eq!((now["mcpReady"].clone(), now["ok"].clone()), (json!(false), json!(true)));
+        assert!(now["lastError"].as_str().unwrap().contains("45 s") && t0.elapsed() < Duration::from_secs(1));
+        let cfg = BridgeServerConfig { secret: "s".into(), ..Default::default() };
+        assert_eq!(shut_down(&guard, &f.bridge, &cfg).err().unwrap().0, 409);
+        assert!(guard.gate.enter("echo").is_some() && f.bridge.current_gen() == Some(1));
+    }
 
     #[test]
     fn host_header_rules() {

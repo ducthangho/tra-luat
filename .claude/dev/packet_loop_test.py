@@ -188,13 +188,29 @@ def run(script: Path, args, state_dir=None, env_extra=None):
     return p.returncode, p.stdout, p.stderr
 
 
+def _git_dung_kho(*doi):
+    p = subprocess.run(["git", *map(str, doi)], capture_output=True, env=_ep_git_co_lap(os.environ.copy()))
+    _doi(0, p.returncode, p.stderr, f"dựng kho thử: git {doi}")
+
+
+def _kho_mot_commit(ws: Path) -> Path:
+    """Kho git độc lập, đúng một commit: kho chưa có commit thì `chot_head` của launcher trả mã 3 (không đọc được HEAD)."""
+    _git_dung_kho("init", "-q", ws)
+    _git_dung_kho("-C", ws, "commit", "-q", "--allow-empty", "-m", "nen")
+    return ws
+
+
 def run_json_that(c, sd, reason="infrastructure", xong=False, loi_probe=False,
                   truoc_spawn=True) -> Path:
     launcher = c.script.with_name("launcher.py")
     if not launcher.is_file():
         launcher.write_text((HERE / "launcher.py").read_text(encoding="utf-8"), encoding="utf-8")
     rr = c.tmp / f"runs{c._n}-{reason}-{int(xong)}-{time.time_ns()}"
-    cmd = [sys.executable, str(launcher), "run", "--workspace", str(ROOT),
+    # #1919: KHÔNG phóng trên cây đang test: cây ấy có thể là git worktree, thứ launcher từ chối ĐÚNG luật (mã 14).
+    # Chỉ gán khi dựng XONG, nên một lệnh git hỏng không để lại kho dở cho lượt gọi sau dùng lại.
+    if c.kho_phong is None:
+        c.kho_phong = _kho_mot_commit(c.tmp / "ws-doc-lap")
+    cmd = [sys.executable, str(launcher), "run", "--workspace", str(c.kho_phong),
            "--run-root", str(rr), "--attempt-state", str(sd / "wp55.json"),
            "--void-reason", reason, "--"]
     if loi_probe:
@@ -225,9 +241,10 @@ def run_json_that(c, sd, reason="infrastructure", xong=False, loi_probe=False,
 
     d = json.loads(f.read_text(encoding="utf-8"))
     if truoc_spawn:
-        assert p.returncode != 0 and d.get("trang_thai") == "hong"
-        assert d.get("void_reason") == reason and not d.get("pid")
-        assert d.get("probe", {}).get("spawn", {}).get("trang_thai") == "DAT"
+        sao = f"rc={p.returncode}, giai_doan={d.get('giai_doan')}, ly_do_dung={d.get('ly_do_dung')}"
+        assert p.returncode != 0 and d.get("trang_thai") == "hong", sao
+        assert d.get("void_reason") == reason and not d.get("pid"), sao
+        assert d.get("probe", {}).get("spawn", {}).get("trang_thai") == "DAT", sao
         return f
     if p.returncode != 23 or d.get("ma_thoat") != 23:
         raise AssertionError(f"child sau-spawn không thất bại đúng cách: rc={p.returncode}, sổ={d}")
@@ -277,8 +294,10 @@ def _doi_ly_do(expect: int, rc: int, err: bytes, phai_chua: str, msg: str) -> No
 class Ctx:
     def __init__(self, script: Path, tmp: Path):
         self.script = script
-        self.tmp = tmp
+        # v1613 (Codex M-01/M-02): goc tam CHUAN HOA MOT CHO; TEMP 8.3/symlink lam moi fixture tron `c.tmp` voi dang da resolve bi tu choi.
+        self.tmp = Path(tmp).resolve()
         self._n = 0
+        self.kho_phong = None   # kho độc lập của `run_json_that`, dùng lại trong cùng ca
 
     def sd(self) -> Path:
         self._n += 1
@@ -1340,6 +1359,21 @@ def case_void_run_cu_khong_neo_co_thong_diep_rieng(c: Ctx):
 def case_void_run_that_dung_luot_duoc_tha(c: Ctx):
     sd = _mo_luot(c); f = run_json_that(c, sd)
     _doi(0, *_void_may(c, sd, f)[0:1], b"", "run thật đúng lượt")
+
+
+def case_void_run_that_khong_phu_thuoc_cay_dang_test(c: Ctx):
+    """#1919: cây đang test là git worktree thì `run_json_that` vẫn phóng được; chốt worktree của launcher giữ nguyên."""
+    from unittest.mock import patch
+    sd = _mo_luot(c); wt = c.tmp / "cay-worktree"
+    _git_dung_kho("-C", _kho_mot_commit(c.tmp / "kho-goc"), "worktree", "add", "-q", "--detach", wt)
+    with patch.dict(globals(), ROOT=wt):
+        f = run_json_that(c, sd)
+    _doi(0, *_void_may(c, sd, f)[0:1], b"", "run thật khi cây đang test là worktree")
+    # Vế đối chứng: `wt` đúng là thứ launcher từ chối, nên vế trên không xanh nhờ một cây thử vô hại.
+    p = subprocess.run([sys.executable, str(c.script.with_name("launcher.py")), "run", "--workspace", str(wt),
+                        "--run-root", str(c.tmp / "runs-wt"), "--", sys.executable, "-c", "pass"],
+                       capture_output=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    _doi(14, p.returncode, p.stderr, "launcher phải còn từ chối worktree")
 
 
 def case_void_hai_ly_do_khong_dung_chung_run(c: Ctx):
@@ -3134,6 +3168,7 @@ CASES = [
     ("void_run_cheo_luot_bi_chan", case_void_run_cheo_luot_bi_chan),
     ("void_run_cu_khong_neo_co_thong_diep_rieng", case_void_run_cu_khong_neo_co_thong_diep_rieng),
     ("void_run_that_dung_luot_duoc_tha", case_void_run_that_dung_luot_duoc_tha),
+    ("void_run_that_khong_phu_thuoc_cay_dang_test", case_void_run_that_khong_phu_thuoc_cay_dang_test),
     ("void_hai_ly_do_khong_dung_chung_run", case_void_hai_ly_do_khong_dung_chung_run),
     ("void_phan_biet_loi_probe_va_sau_spawn", case_void_phan_biet_loi_probe_va_sau_spawn),
     ("void_cung_anh_doctor_hai_luot_bi_chan", case_void_cung_anh_doctor_hai_luot_bi_chan),
@@ -4243,6 +4278,10 @@ MUTANTS = {
         '        if d.get("trang_thai") not in ("qua_han", "hong"):', '        if True:',
         ["void_run_that_dung_luot_duoc_tha"],
     ),
+    "void_phong_tren_cay_dang_test": (
+        '"--workspace", ' + 'str(c.kho_phong),', '"--workspace", ' + 'str(ROOT),',
+        ["void_run_that_khong_phu_thuoc_cay_dang_test"],
+    ),
     "void_bo_phan_biet_ly_do": (
         '        if d.get("void_reason") != ly_do:', '        if False:',
         ["void_hai_ly_do_khong_dung_chung_run"],
@@ -4329,6 +4368,7 @@ MUTANTS_NHAM_TEST = frozenset({
     "moc_kiem_to_vo_dieu_kien",
     "phan_loai_lai_dot_bien_test_bang_suy_luan",
     "luong_canonical_chay_that_dao_os_name",
+    "void_phong_tren_cay_dang_test",
     "bo_qua_html_guard_trong_trich_xuat", "74a_splitlines_sai", "74a_raw_closing_cung_ten",
 })
 
@@ -11660,6 +11700,8 @@ def _postimage1174(c):
 def _a1174(c):
     from datetime import datetime, timezone
     m = _module1174(c)
+    # v1613 (run 47140816752: TEMP 8.3 `RUNNER~1` khac ten dai sau resolve()) — moi duong dan enrollment
+    # phai dung tu CUNG goc da resolve, khong tron c.tmp tran voi root.
     root = str(c.tmp.resolve())
     registration = dict(schema="wp1174_registration.v1", mission=1172, mission_revision=11,
         mission_plan_sha256="1" * 64, packet=1174, revision=7, generation=5,
@@ -11671,9 +11713,9 @@ def _a1174(c):
         packet=1174, contract_id="target-r7", revision=7, generation=5, base="5" * 40,
         enrollment=dict(id="enrollment-1", binding_sha256="a" * 64, coordinator_id="coordinator-1", boot_id="boot-1",
             root=root, root_device=1, root_inode=2, mount_id="3", mount_device="0:1", filesystem="ext4", magic=0xEF53,
-            state_path=str(c.tmp / "wp1174.json"), witness_path=str(c.tmp / "witness.json"), lock_path=str(c.tmp / "fixed.lock"),
-            initial_state_path=str(c.tmp / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
-            private_seed_path=str(c.tmp / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
+            state_path=str(Path(root) / "wp1174.json"), witness_path=str(Path(root) / "witness.json"), lock_path=str(Path(root) / "fixed.lock"),
+            initial_state_path=str(Path(root) / "wp1174.json"), legacy_source_path=None, legacy_source_sha256=None,
+            private_seed_path=str(Path(root) / "fixture-seed"), private_seed_sha256=hashlib.sha256(bytes(range(32))).hexdigest(),
             git_root=root, journal_root=root, g0=5, origin="fresh_init", initial_state_projection={},
             producer_handoffs=["owner-confirmed-producer-set"], quiescent=True),
         lineage=dict(predecessor_generation=None, source_path=None, source_sha256=None), operation=None,
@@ -11787,7 +11829,7 @@ def _composition1174(c, target_human=False, hook=None, target_identity=None, exe
     import contextlib, io, shutil
     from unittest.mock import patch
     m, _, admission, _ = _a1174(c)
-    w = _kho812(c, "current_policy" if target_human else "")
+    w = _kho812(c, "current_policy" if target_human else "").resolve()  # v1613: moi duong dan cung goc da resolve, nhu `_a1174`
     remote = w.parent / "o.git"
     old = json.loads(_g(w,"show","refs/remotes/origin/ops/wp55-spec:ops/leases/l.yaml"))
     def commit(files):
@@ -11799,7 +11841,7 @@ def _composition1174(c, target_human=False, hook=None, target_identity=None, exe
         ".claude/dev/packet_loop.py":c.script.read_bytes()})
     admission.update(packet=55,revision=1,generation=1,contract_id="composition-r1")
     e=admission["enrollment"]
-    e.update(g0=1,git_root=str(w.resolve()),state_path=str(c.tmp/"wp55.json"),initial_state_path=str(c.tmp/"wp55.json"),
+    e.update(g0=1,git_root=str(w.resolve()),state_path=str(Path(e["journal_root"])/"wp55.json"),initial_state_path=str(Path(e["journal_root"])/"wp55.json"),
         root_device=c.tmp.stat().st_dev,root_inode=c.tmp.stat().st_ino,
         boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip())
     p=e["initial_state_projection"]
@@ -12555,6 +12597,45 @@ CASES += [("wp1174_status_closed", _status1174), ("wp1174_profile_unsupported", 
           ("wp1174_adopt_postimage_all", _postimage1174)]
 CASES += [("wp1174_admission_" + name, _admission_case1174(name)) for name in
           ("valid", "file_bytes", "oid_path_hash", "expired_revoked", "candidate_root", "wrong_scope", "unresolved")]
+def r1613_admission_tmp_khong_chinh_tac(c):
+    """v1613 (run 47140816752): TEMP 8.3 tren Windows lam c.tmp != c.tmp.resolve(); fixture tron hai dang
+    thi `journal Packet path` tu choi admission HOP LE. Windows: uu tien ten 8.3 THAT (GetShortPathNameW);
+    volume khong cap 8.3 thi do bang junction va IN RA dieu do. Nen khac: symlink. Khong dung duoc dang
+    khong chinh tac nao thi DO (khong tha)."""
+    import os
+    real = (c.tmp / "r1613 thu muc ten dai").resolve()
+    real.mkdir()
+    alias, cach = None, None
+    if os.name == "nt":
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        n = ctypes.windll.kernel32.GetShortPathNameW(str(real), buf, len(buf))
+        if 0 < n < len(buf) and buf.value != str(real):
+            alias, cach = Path(buf.value), "8.3"
+        else:
+            import _winapi
+            alias = c.tmp / "r1613-bi-danh"
+            _winapi.CreateJunction(str(real), str(alias))
+            cach = "junction (volume khong cap ten 8.3: 8.3 KHONG DO DUOC o day)"
+    else:
+        alias = c.tmp / "r1613-bi-danh"
+        os.symlink(real, alias, target_is_directory=True)
+        cach = "symlink"
+    print(f"  r1613: dang khong chinh tac = {cach}")
+    assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: " + cach + " khong doi chuoi khi resolve()"
+    assert Ctx(c.script, alias).tmp == real, "Ctx phai chuan hoa goc tam cho moi fixture"
+    def tho(duong):  # bo qua chuan hoa cua Ctx: fixture phai tu dung dung ca khi `c.tmp` la bi danh
+        x = Ctx(c.script, duong)
+        x.tmp = duong
+        return x
+    for kind in ("valid", "wrong_scope"):
+        _admission_case1174(kind)(tho(alias))
+    if os.name != "nt":  # `_composition1174` chi chay tren Linux (/proc, mount that); cung lop loi, do qua cung bi danh
+        (real / "composition").mkdir()
+        _composition1174(tho(alias / "composition"))
+
+
+CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]
 CASES += [("wp1174_source_" + name, _source1174(name)) for name in
           ("active_positive", "backup", "ahead", "foreign_path", "generation_revision", "legacy_branch")]
 CASES.append(("wp1174_durability_legacy_tombstone", _tombstone1174))
@@ -18496,6 +18577,14 @@ CASES += [("wp1315_adopted_pending_valid", _pending_valid1315),
           ("wp1315_pending_exhausted_budget", _pending_budget1315),
           ("wp1315_ordinary_record_lease_whitelist", _ordinary_whitelist1315),
           ("wp1315_pending_target_proof", _pending_target1315)]
+# v1613 (run 47140816752 + A/B 47227990292, windows-latest): 13 ca nay goi duong native WP1174 von chi nhan Linux
+# (`packet_loop.py` chot "unsupported native operating system") nen DO tren Windows du ma dung — do tai cho tren
+# Windows 11: dung 13 ca nay DO, `wp1350_nang_tran_attempts_legacy` DAT. Nen khac khong chay chung va cac dot bien
+# nham chung, nhu tien le wp1422.
+_WP1303_LINUX_CASES |= {"wp1315_" + n for n in ("adopted_pending_valid", "adopted_pending_historical",
+    "adopted_pending_rejections", "pending_intermediate_no_dispatch", "pending_postimage_exact", "pending_exhausted_budget",
+    "ordinary_record_lease_whitelist", "pending_target_proof", "pending_unflagged_readers", "pending_predecessor_closure",
+    "pending_unused_reservation")} | {"wp1350_nang_tran_attempts_scoped", "wp1350_nang_tran_attempts_rejections"}
 
 CASES += [("wp1315_pending_unflagged_readers", _pending_readers1315),
           ("wp1315_pending_predecessor_closure", _pending_closure1315),

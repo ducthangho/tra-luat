@@ -74,6 +74,28 @@ và các module của command thực; `Get-Command git, jq, actionlint`, `git --
 Probe heavy gate nào vẫn phải đủ tools của chính command đó theo §10.2.1; probe admission
 ở trên không xác nhận jq/actionlint hay toàn bộ heavy gate.
 
+## Phóng Claude, Codex, AGY
+
+**BẮT BUỘC** qua `launcher.py run`; **CẤM** gọi CLI trần, tự sửa `~/.claude.json` hay lách chốt. Launcher chưa đáp ứng thì
+dừng, báo, mở packet sửa launcher. Luật, ngoại lệ và cách xử lý mã 18:
+[GOI_AGENT_DA_NEN](../../../docs/GOI_AGENT_DA_NEN.md), mục
+*Bắt buộc: phóng agent qua launcher* và *Trust tạm cho Claude*.
+
+```powershell
+$RunArgs = @('run', '--run-root', $Runs, '--name', $Ten, '--workspace', $Clone,
+  '--expected-repo', 'ducthangho/tra-luat', '--expected-root-commit', $RootCommit, '--expected-head', $H, '--require-clean',
+  '--tam-trust-claude', 'clone tam cua packet 55',
+  '--prompt-file', $Prompt, '--expected-prompt-sha256', $PromptSha,
+  '--', 'claude', '-p', 'Doc tep {PROMPT_FILE} va thuc hien dung theo do.')
+& $Py .claude/dev/launcher.py @RunArgs
+$RunRc = $LASTEXITCODE
+& $Py .claude/dev/launcher.py don-trust-tam   # khi run báo mã 18, hoặc launcher chết giữa chừng
+```
+
+`--tam-trust-claude` chỉ dùng cho agent `claude` trên clone chưa được trust; lượt `codex`, `agy` bỏ cờ ấy.
+Lượt đo Windows cho PR chạm launcher và phần dọn sau merge (`ADR-0070`): mục *PR chạm launcher, và dọn sau merge* của
+[.claude adapter](../../../.claude/skills/work-packet/SKILL.md).
+
 ## Local checks và evidence
 
 ```powershell

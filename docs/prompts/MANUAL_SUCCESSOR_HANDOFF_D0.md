@@ -14,7 +14,7 @@ revision: <integer>
 generation: <integer>
 spec_hash: <sha256>
 provider: <provider-đúng-vai-theo-bảng-dưới>
-model_family: claude | openai | gemini | null
+model_family: claude | openai | gemini | deepseek | null
 execution_surface: <actual-runtime-surface>
 transport: <actual-transport>
 role: executor | reviewer | land_operator
@@ -43,7 +43,7 @@ superseded_identity: <sha/generation-or-null>
 stop_conditions: []
 ```
 
-Provider được phép theo vai: `executor` = `claude | codex | google_antigravity`;
+Provider được phép theo vai: `executor` = `claude | codex | google_antigravity | deepseek` (`deepseek` chỉ soạn bản vá, `ADR-0071`);
 `reviewer` = `claude | codex | google_antigravity | human` (human chỉ với
 `human_audited` hoặc fallback được khai); `land_operator` = `claude | codex | human`.
 AG không giữ vai land. Họ model của AG lấy từ lượt chạy thực tế; Codex có surface

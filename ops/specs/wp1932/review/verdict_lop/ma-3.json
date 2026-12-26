@@ -1,0 +1,54 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a",
+  "luc": "2026-12-26T09:50:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1932/review/ma-3/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 8f42a0d0 với ma/2. Lần mã .claude/dev/agy_route_test.py:132,585-635 và .claude/dev/agy_route.py:173,212,447 xác nhận Bảng 1 và phép kiểm Popen luôn cấp FAKE_MODELS_OUT=MODELS_OUT khác rỗng, Bảng 2 dùng chung một biến ra khác rỗng cho mọi hàng hỏi lại và mọi chuỗi âm đều nối thêm SEN_LOI; ba biến thể sai (đòi rc==2 hoặc models_ra khác rỗng, nhận đầu ra hỏi lại rỗng, mẫu nhận kết thúc chuỗi ngay sau --settings) đều qua lọt, còn router T xử lý đúng cả ba."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 8f42a0d0 với ma/2. Đọc docs/GOI_AGENT_DA_NEN.md:576-577 đối chiếu .claude/dev/launcher.py:7462,7473-7475,7488 xác nhận tài liệu ghi 'qua hai pipe tiêu chuẩn', trong khi Popen mở ba pipe (stdin, stdout, stderr) với ba luồng t_in/t_out/t_err và nhánh giữ pipe kiểm cả t_out và t_err. Sai lệch có từ nền B, bị giữ trong câu A2 ghim từng byte."
+    }
+  ]
+}

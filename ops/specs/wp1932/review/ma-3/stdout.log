@@ -1,0 +1,153 @@
+Reviewed commit: 8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a
+
+# Review mã độc lập · wp1932 r3 · lượt ma/3
+
+**Kết luận `approve`**: 0 P0, 0 P1, 0 P2; còn 2 P3 mở (`M-02`, `M-03`, giữ nguyên từ ma/2 trên cùng SHA).
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt ma/2 (Codex) `approve` trên **cùng SHA** `8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a` (không có commit mới giữa ma/2 và ma/3). Tự kiểm bằng lần mã trên cây T:
+
+| Finding | Lớp | Nhãn | Bằng chứng tự đo (đọc & lần mã) |
+|---|---|---|---|
+| M-02 | `spec-nghiem-thu-xanh-gia` | **CHƯA VÁ** | `.claude/dev/agy_route_test.py:132,585-635` đối chiếu `.claude/dev/agy_route.py:173,212,447`: Bảng 1 và phép kiểm `Popen` luôn cấp `FAKE_MODELS_OUT=MODELS_OUT` khác rỗng; Bảng 2 dùng chung một `ra` khác rỗng cho cả hai lượt `models` ở mọi hàng hỏi lại (hàng `ra=""` duy nhất là `rc=2` không hỏi lại); mọi dòng âm đều nối thêm ` {SEN_LOI}\n`. Cả 3 biến thể sai (`rc == 2 or models_ra`, nhận đầu ra hỏi lại rỗng, mẫu nhận kết thúc chuỗi ngay sau `--settings`) đều lọt, trong khi router T xử lý đúng cả 3. Quét cả lớp (`agy_route_test.py`, `launcher_agy_test.py`): việc dùng chung `ra` cũng khiến Bảng 2 riêng lẻ không tách đầu ra lượt 1/2 (cùng gốc M-02); 19 đột biến A1 và `rlagy_han` sạch. |
+| M-03 | `tai-lieu-agy-lech-ma` | **CHƯA VÁ** | `docs/GOI_AGENT_DA_NEN.md:576-577` ghi gọi wrapper *"qua hai pipe tiêu chuẩn"*, còn `.claude/dev/launcher.py:7462,7473-7475,7488` mở **ba** `subprocess.PIPE` (`stdin`, `stdout`, `stderr`) với 3 luồng `t_in`/`t_out`/`t_err` và nhánh giữ pipe kiểm `t_out.is_alive() or t_err.is_alive()`. Sai lệch có sẵn từ B, nằm trong câu bị A2 ghim byte. Quét trọn mục Antigravity (`docs/GOI_AGENT_DA_NEN.md:465-605`): không có câu lệch mới khác. |
+
+Kiểm lại lớp `env-may-chay-test-lot-vao-argv` (M-01 đã đóng ở ma/2): 7/7 lời gọi `subprocess.run` và 5/5 lời gọi `_goi_con` trong `agy_route_test.py` cùng 3 bộ test launcher không đưa env vào argv; 5 chỗ cần truyền env đều qua `stdin`.
+
+## Đã đọc gì
+
+- **Vai & chế độ:** Reviewer độc lập (`google_antigravity`, họ `gemini`, bề mặt `antigravity`, vận chuyển `machine/local`), chỉ đọc tệp, không chạy lệnh, không mạng, không sửa workspace; không dùng lời khai `so-do.md` thay bằng chứng tự đo.
+- **Tệp đã đọc:** `wp1932-r3.md`, `wp1932-r3-g1-claude.yaml`, `B-den-T.diff`, `T1-den-T2.diff`, `so-do.md`, `do/{do_nen.py,tung_ca.py,tai-lieu.patch}`, `review/{ma-1,ma-2,dac_ta-3}/stdout.log`, `wp1865/review/ma-{2,3,4}/stdout.log`, `verdict-7.md`; 4 tệp sau vá (`.claude/dev/{agy_route.py,agy_route_test.py,launcher_agy_test.py}`, `docs/GOI_AGENT_DA_NEN.md`); caller `.claude/dev/launcher.py` (`_ten_lenh_chuan`, `_kiem_lenh_agy_run`, `lenh_run`, `_chay_agy_doctor`, `_AGY_KIEM_SUB`, `_agy_han_muc`, `lenh_doctor`, `_kiem_truoc_thu_agy_api`, `_chay_thu_agy_api`); `.claude/dev/{launcher_agy_run_test.py,launcher_agy_api_test.py,ci_dang_ky_test.py}`, `ops/cloud_agent_creds.py`, `scripts/tl_core/agent_creds_id.py`, `.github/workflows/ci.yml`, `docs/{THE_VONG_VA_REVIEW.md,PROTOCOL_DA_PHIEN.md}`, `docs/adr/0060-dieu-kien-merge-va-moc-ready.md`.
+
+## Bảng mục tiêu 1 đến 4
+
+| Mục | Kết quả | Đối chiếu mã |
+|---|---|---|
+| 1 · F14 (`agy_route.py`) | Đạt | `agy_route.py:6,172-212,446-452,507-509`: chỉ xét khi có `tc` và `rc != 0`; `None` không hỏi lại; `rc == 2` nhận ngay không hỏi lại; rc khác hỏi lại 1 lần đúng `[agy, *tc, "models"]`, cùng `env` đã lọc và `cwd_thuc`, hạn `HOI_LAI_TIMEOUT=15`, `gop_loi=True` (`STDOUT`); kiểm `bool(rc)` và `^Error: --settings[:\s]` (`re.M`); giữ rc lần đầu ở `ly_do`; 0 in/trả đầu ra; `chan_nguon=False`, `tu_choi_co=True`, `exec` rc 2, 0 prompt. |
+| 2 · F14 (`agy_route_test.py`) | Đạt khung ghim (còn M-02 P3) | Đủ Bảng 1, Bảng 2, 19 đột biến `F14_*`, giữ 20 ca và 70 đột biến cũ. Vá thêm lớp M-01 (`_goi_con` qua stdin) trong cùng tệp hợp lệ. |
+| 3 · `launcher_agy_test.py` | Đạt | `launcher_agy_test.py:34-35,589`: `_chay` nhận/chuyển tiếp `**kw`; `loisub` ở `rlagy_han` đòi `HAI[:1] * 2`. Không đổi gì khác. |
+| 4 · Tài liệu (`GOI_AGENT_DA_NEN.md`) | Đạt patch (còn M-03 P3) | Khớp từng hunk `tai-lieu.patch`: F15 tách 1.5.16/1.6.3/1.6.4/chưa đo + câu doctor; F4 khai giới hạn chốt tên; M-05 sửa thứ tự tạo `ma_luot`/lọc env trước kiểm nguồn; thêm hành vi F14 và hàng `agy-han-muc`. |
+
+**Đường hỏi lại & `ngoai_pham_vi`:**
+- `bool(rc)` nhận rc âm, loại `0` và `None`; CRLF qua được `re.M` + `[:\s]`; UTF-8 lỗi thay bằng `\ufffd` không vỡ dòng sau; BOM/UTF-16/ANSI, lone `\r`, stdout thiếu `\n` xen stderr và 2 lần `models` lệch nhau rơi an toàn về rc 3, 0 prompt (đúng `chua_do_duoc`).
+- `TANG_CUONG_SETTINGS` không có dấu cách/ký tự đặc biệt của `cmd.exe`, tương thích shim `.cmd` (chưa đo Windows thật). `_chay_tai` luôn khôi phục `_CWD_CHAY` trong `finally`; `env` bất biến; đầu ra hỏi lại không lọt ra stdout/stderr/biên nhận.
+- Khi `rc == 2`, `chan_nguon` đổi `True → False`: `exec` đi nhánh `tu_choi_co` (rc 2, đúng lý do); `doctor --kiem-song` (`_AGY_KIEM_SUB` → `_agy_han_muc`) chuyển sang `KHONG_DO_DUOC` lời chung đúng tài liệu và `ngoai_pham_vi`.
+- Thêm tối đa +1 lệnh `models` (15s + dọn tối đa 15s Linux / 30s Windows) chỉ khi có `tc` và rc đầu là số khác 0, khác 2; `doctor --kiem-song` vẫn nằm trong `het_han` chung của `_chay_agy_doctor`. T không mở tệp tạm đồng thời và không làm nặng thêm hành vi sẵn có của `_chay`/`_giet_cay` ngoài phần đã khai ở `ngoai_pham_vi`.
+
+## Bảng A1 đến A4
+
+| Tiêu chí | Đánh giá tự kiểm (tĩnh) |
+|---|---|
+| A1 | Bảng 1 (7 hàng) và Bảng 2 (7 hàng chuẩn + 12 hàng biên) khớp yêu cầu. Lần mã 19/19 đột biến `F14_*`: mọi mỏ neo duy nhất (count=1), đều chết bằng `bang` đúng tính chất (Bảng 1.1: `khong_hoi_lai`, `hoi_lai_khong_gop_stderr`, `chay_bo_qua_gop_loi`, `hoi_lai_env_chua_loc`, `hoi_lai_bo_co`, `goi_la_chan_nguon`, `exec_ra_rc3`, `in_dau_ra_hoi_lai`; 1.2: `bo_rc2_lan_dau`; 1.3: `bo_khoang_trang`, `chi_xet_dong_dau`; 1.5: `khop_dong_thut_dau`; 1.6: `khop_co_ten_khac`; Bảng 2.1: `hoi_lai_han_dai`, `hoi_lai_sai_cwd`; 2.2: `nhan_rc0_lan_hai`; 2.3: `nhan_qua_han_lan_hai`; 2.5: `hoi_lai_khi_qua_han`; 2.6: `nhan_khi_khong_gui_co`). Đối chứng B đỏ Bảng 1.1 rc 3. Bỏ `FAKE_SETTINGS_REJECT` không mất phủ (Bảng 1.2 + 1.7 + O1 thật phủ chặt hơn). Còn M-02 (P3). |
+| A2 | 5 hunk `B-den-T.diff` ở `docs/GOI_AGENT_DA_NEN.md` trùng văn bản `tai-lieu.patch`. SHA-256 byte: `KHÔNG ĐO ĐƯỢC` (không chạy lệnh). Còn M-03 (P3). |
+| A3 | Kiểm tĩnh: 56 ID duy nhất (20+19+8+9), B=T; đột biến Linux 89/88/33/22, Windows dự kiến 87/88/33/22 (`CHI_POSIX` giữ 2 tên). Thực thi Linux/Windows: `KHÔNG ĐO ĐƯỢC`. |
+| A4 | Kiểm tĩnh: đúng 4 tệp `write_set`; `_giet_cay` nguyên vẹn; `_chay` chỉ đổi chữ ký, docstring và `stderr`; không phát sinh cảnh báo Ruff F mới. Mọi cổng thực thi (`numstat`, `diff --check`, `ruff`, `doctrine-scan`, `doc-claims-check`, `selftest`, CI, `full_mutant_audit`): `KHÔNG ĐO ĐƯỢC`. |
+
+## Phân loại Windows
+
+Xét đúng thứ tự `ADR-0060` M3 (`docs/adr/0060-dieu-kien-merge-va-moc-ready.md:45-53`):
+1. Bước 1 (PR làn lưu trữ M8: chỉ `ops/reviews/**`, `ops/land/**`): **không khớp**.
+2. **Bước 2 khớp đầu tiên ⇒ `required`**, thỏa cả ba vế: diff chạm `.claude/dev/**`, sửa dòng chứa `subprocess`/`encoding=` trong `*.py`, và đặc tả khai `windows: required`. Dừng tại bước 2.
+- Theo M9 (`diff` chạm `.claude/dev/**`): **`full_mutant_audit: required`**.
+
+## Finding
+
+### M-02 · P3 · `spec-nghiem-thu-xanh-gia`
+- **Vị trí:** `.claude/dev/agy_route_test.py:132,585-635` (đối chiếu `.claude/dev/agy_route.py:173,212,447`).
+- **Phản chứng:** Ba biến thể sai của `agy_route.py` vượt qua toàn bộ Bảng 1, Bảng 2 và phép kiểm `Popen`: (1) đổi điều kiện hỏi lại thành `rc == 2 or models_ra` (trên `agy` 1.6.4 thật stdout rỗng ⇒ trả rc 3 thay vì 2, nhưng Bảng 1 luôn có `MODELS_OUT` và Bảng 2 có `ra` khác rỗng ở mọi hàng hỏi lại); (2) nhận `ra == ""` khi rc hỏi lại khác 0 (không hàng hỏi lại nào truyền `ra == ""`); (3) đổi regex nhận thêm `$` ngay sau `--settings` (mọi chuỗi âm đều nối thêm `SEN_LOI`, không có chuỗi đúng `"Error: --settings"`). Router T xử lý đúng cả ba.
+- **Hướng sửa chung:** Tách đầu ra lượt 1 và lượt 2 trong Bảng 2, thêm hàng stdout đầu rỗng (cả ở Bảng 1) và hàng biên `ra=""`, `"Error: --settings"` trong cùng ca hiện hữu (giữ 20 ca, 89 đột biến), hoặc chủ kho miễn P3 theo ADR-0060 M1.
+
+### M-03 · P3 · `tai-lieu-agy-lech-ma`
+- **Vị trí:** `docs/GOI_AGENT_DA_NEN.md:576-577` (đối chiếu `.claude/dev/launcher.py:7462,7473-7475,7488`).
+- **Phản chứng:** Tài liệu ghi gọi `agent-creds-exec --gemini` *"qua hai pipe tiêu chuẩn"*, trong khi `Popen` mở 3 pipe (`stdin`, `stdout`, `stderr`), chạy 3 luồng (`t_in`, `t_out`, `t_err`) và kiểm cả `t_out` lẫn `t_err` cho nhánh con giữ pipe.
+- **Hướng sửa chung:** Rà sửa thống nhất câu chữ phân biệt 3 pipe OS với 2 kênh JSON (handshake/biên nhận). Vì A2 ghim từng byte `tai-lieu.patch`, xử lý bằng chủ kho miễn neo SHA theo ADR-0060 M1 hoặc packet/revision riêng.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / lý do vá riêng |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | M-02 | P3 | `agy_route_test.py` (Bảng 1, 2, `Popen`, AST, `DB`), `launcher_agy_test.py` (`rlagy_han`) | Tách đầu ra từng lượt & thêm biên rỗng/EOF trong ca hiện hữu (giữ 20 ca, 89 đột biến), hoặc miễn M1. |
+| `tai-lieu-agy-lech-ma` | M-03 | P3 | `docs/GOI_AGENT_DA_NEN.md:465-605`, `agy_route.py`, `launcher.py`, `cloud_agent_creds.py`, `agent_creds_id.py` | Đồng bộ mô tả 3 pipe vs 2 kênh giao thức; vá riêng theo thẩm quyền vì A2 ghim byte. |
+
+*Các lớp đã soi mà sạch trên T:* `env-may-chay-test-lot-vao-argv`, `loi-io-tep-tam-thoat-khoi-router`, `tu-choi-co-tang-cuong-ra-rc3`, `ten-lenh-tach-theo-nen-chay`, `ca-don-cay-chap-chon-windows`.
+
+## Bảng săn
+
+| Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|
+| Chốt AST mới ở `agy_route_test.py:638-640` kén phiên bản Python CI hoặc sót lệnh đưa env vào argv | `agy_route_test.py:165,182,196-200,356,407,480,517,545,621-648`, `ci.yml:140` | KHÔNG PHẢI LỖI |
+| Hỏi lại lần 2 phá mỏ neo 70 đột biến cũ, 5 `DOT_BIEN_ROUTE`, hoặc làm đỏ ca đếm `models` khác (`ragy_chua_dang_nhap_*`, `ragy_it_lan_do`) | `agy_route.py:173-212,446-455`, `agy_route_test.py:233-257,369-380,660-785`, `launcher_agy_test.py:873-880` | KHÔNG PHẢI LỖI |
+| Số đột biến mới (89/87) lệch mẫu `MOI` của `ci_dang_ky_test.py` hoặc làm hỏng `tung_ca.py` | `ci_dang_ky_test.py:56-60,342-345`, `tung_ca.py:1-27`, `agy_route_test.py:653-657,852` | KHÔNG PHẢI LỖI |
+| Thêm `"CANH_ENV": SEN_ENV` vào `Ban.env()` kích hoạt bộ lọc khoá hoặc làm lệch đối chứng trên B | `agy_route_test.py:31,126-134,306-332,508-547`, `agy_route.py:152,243-245` | KHÔNG PHẢI LỖI |
+| `launcher.py run` khuôn 3c xử lý sai khi `agy_route.py exec` dừng `rc=2` vì từ chối cờ | `launcher.py:3385-3515`, `agy_route.py:507-509`, `GOI_AGENT_DA_NEN.md:533-535,587-596` | KHÔNG PHẢI LỖI |
+| Bảng 2 dùng chung `ra` cho 2 lượt `models` che mã sai đọc đầu ra lượt 1 | `agy_route.py:206-212,446-452`, `agy_route_test.py:603-625` | LỖI (cùng lớp M-02) |
+| Còn câu lệch mã khác ngoài M-03 trong mục Antigravity của tài liệu | `GOI_AGENT_DA_NEN.md:465-605`, `agy_route.py`, `launcher.py`, `cloud_agent_creds.py`, `agent_creds_id.py` | LỖI (chỉ M-03) |
+| Thứ tự flush stdout/stderr và shim `.cmd` của phép kiểm `_chay` thực (`agy_route_test.py:631`) ổn định trên Windows thật | `agy_route_test.py:51-54,119,628-635`, `agy_route.py:180-196` | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- **passed:** 0 lệnh chạy máy (chỉ đọc tệp theo ràng buộc lượt này).
+- **failed:** 0.
+- **skipped:** 0.
+- **not_run / KHÔNG ĐO ĐƯỢC:** xác minh `git rev-parse`/tree/status sạch và SHA-256 tệp (đặc tả, tài liệu A2, công cụ đo); chạy 4 bộ test agy, `tung_ca.py`, 19 đột biến thực thi, `ruff --select F`, `git diff --check`/`--numstat`, `doctrine-scan`, `doc-claims-check --strict`, `tl.py --selftest`; đo Windows thật theo M3, CI PR, `full_mutant_audit` theo M9 và `agy` 1.6.4 thật trên Windows.
+- **CHƯA ĐỦ ĐIỀU KIỆN MERGE:** thiếu xử lý 2 P3 mở (`M-02`, `M-03`) theo ADR-0060 M1, Windows thật (M3/K6), CI PR xanh và `full_mutant_audit` (M9/K7).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a",
+  "luc": "2026-12-26T09:50:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/3",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 8f42a0d0 với ma/2. Lần mã .claude/dev/agy_route_test.py:132,585-635 và .claude/dev/agy_route.py:173,212,447 xác nhận Bảng 1 và phép kiểm Popen luôn cấp FAKE_MODELS_OUT=MODELS_OUT khác rỗng, Bảng 2 dùng chung một biến ra khác rỗng cho mọi hàng hỏi lại và mọi chuỗi âm đều nối thêm SEN_LOI; ba biến thể sai (đòi rc==2 hoặc models_ra khác rỗng, nhận đầu ra hỏi lại rỗng, mẫu nhận kết thúc chuỗi ngay sau --settings) đều qua lọt, còn router T xử lý đúng cả ba."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 8f42a0d0 với ma/2. Đọc docs/GOI_AGENT_DA_NEN.md:576-577 đối chiếu .claude/dev/launcher.py:7462,7473-7475,7488 xác nhận tài liệu ghi 'qua hai pipe tiêu chuẩn', trong khi Popen mở ba pipe (stdin, stdout, stderr) với ba luồng t_in/t_out/t_err và nhánh giữ pipe kiểm cả t_out và t_err. Sai lệch có từ nền B, bị giữ trong câu A2 ghim từng byte."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

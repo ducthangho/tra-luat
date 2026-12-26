@@ -1,0 +1,105 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1951",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "275caf4bc537ce3520c80a7afb0cffc40a9bbf76e5656f046303b653d1df4093",
+  "luc": "2026-12-26T20:18:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1951/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-07",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-08",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-09",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["D-02", "D-03", "D-07"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "finding_ids": ["D-08", "D-09"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp1951-r2.md:62 cấm đọc prompt khi hết 90s; ban-thu-r2.patch:17-20 thoát mã 3; do_t56.py:24-26,42,50 thêm hàng con_het_han (KHONG)."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "do_t56.py:40-46 đã siết CHUA và dùng audit open, nhưng nghe() chỉ bắt sự kiện open trên str/PathLike nên bỏ lọt os.replace (os.rename) và đường dẫn bytes."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "hai_dot_bien.py:8-11 đã khoá tên và đích (MONG) nhưng không kiểm payload hay chốt giết; wp1951-r2.md:89 nói A1 đã đo nhưng do_t56.py:34-36 dùng chuỗi đột biến cứng không đọc DOT_BIEN của T."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1951-r2.md:40 đặt một ngoại lệ thống nhất cho B; do_t56.py:47-50, tung_ca.py:21 và so_nhat_ky.py:11 đều áp khớp và không cho ngoại lệ ở T."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "tung_ca.py:18-21 đổi sang except Exception as e:, ghi trường loi vào JSON cho ca hỏng và khớp nguyên văn TinHieuChotCa: con khong chay khi chạy nen."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_nen.py:5-18 khoá trọn AST lenh_run, _ghi_so (launcher.py) cùng đủ hàm chấm ca/đột biến, t56, r16 và lát khong_chup_prompt (launcher_test.py)."
+    }
+  ]
+}

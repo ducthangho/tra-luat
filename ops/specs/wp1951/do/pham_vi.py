@@ -1,17 +1,16 @@
-"""python pham_vi.py <kho> <B> <T>: phần phạm vi của A5 ở đặc tả wp1951. Trả thân t56 của T về bản của B và bỏ mục đột biến mới, thì tệp phải giống B từng byte."""
-import re, subprocess, sys
-kho, B, T = sys.argv[1:4]; TEP = ".claude/dev/launcher_test.py"
-g = lambda *a: subprocess.run(["git", "-C", kho, *a], check=True, capture_output=True).stdout.decode("utf-8")
-def t56(t):
-    dau = "def t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con():"
-    if t.count(dau) != 1: sys.exit("KHONG THAY DUNG MOT t56")
-    i = t.index(dau); return i, t.index("\n@ca\n", i)
-b, t = g("show", f"{B}:{TEP}"), g("show", f"{T}:{TEP}"); (i, j), (k, l) = t56(b), t56(t)
-t = t[:k] + b[i:j] + t[l:]; muc = re.findall(r'^    \("ban_chup_trao_duong_dan_goc",\n(?:     .*\n)+', t, re.M)
-loi = [] if len(muc) == 1 else [f"so muc dot bien moi: {len(muc)}"]
-if not loi and t.replace(muc[0], "", 1) != b: loi.append("con cho khac B ngoai than t56 va muc dot bien")
-if g("diff", "--name-only", B, T).split() != [TEP]: loi.append("tep khac")
-them = int(g("diff", "--numstat", B, T).split()[0])
-if them > 40: loi.append(f"them {them} dong")
-if subprocess.run(["git", "-C", kho, "diff", "--check", B, T]).returncode: loi.append("diff --check")
-print(f"PHAM_VI them={them} loi={loi}"); sys.exit(1 if loi else 0)
+"""python pham_vi.py <kho> <B> <T> <thay-doi.patch>: A5 ở đặc tả wp1951. T phải bằng B cộng đúng bản vá đã ghim, từng byte, và không đổi tệp nào khác.
+Thiếu <T> (truyền dấu -) thì chỉ kiểm bản vá áp được lên B và in SHA-256 của tệp kết quả."""
+import hashlib, pathlib, subprocess, sys, tempfile
+kho, B, T, va = sys.argv[1:5]; TEP = ".claude/dev/launcher_test.py"
+g = lambda *a: subprocess.run(["git", "-C", kho, *a], check=True, capture_output=True).stdout
+with tempfile.TemporaryDirectory() as d:
+    f = pathlib.Path(d, TEP); f.parent.mkdir(parents=True); f.write_bytes(g("show", f"{B}:{TEP}"))
+    p = subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", str(pathlib.Path(va).resolve())], cwd=d, capture_output=True, text=True)
+    if p.returncode: sys.exit("BAN VA KHONG AP DUOC: " + p.stderr)
+    mong = f.read_bytes()
+loi = []
+if T != "-":
+    if g("diff", "--name-only", B, T).decode().split() != [TEP]: loi.append("tep doi khac write_set")
+    elif g("show", f"{T}:{TEP}") != mong: loi.append("T khac B cong ban va")
+    if subprocess.run(["git", "-C", kho, "diff", "--check", B, T]).returncode: loi.append("diff --check")
+print(f"PHAM_VI sha256={hashlib.sha256(mong).hexdigest()} loi={loi}"); sys.exit(1 if loi else 0)

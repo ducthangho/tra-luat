@@ -1,0 +1,52 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2002",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "bfadb47fb97e51b2ce3ed1e0a1cd3b187eee10ced4c2def5a230c9b3452da093",
+  "luc": "2026-12-26T22:18:13Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2002/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-cong-windows-sai",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-cong-windows-sai",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "z01/z02/z03 chặn stale_pr (3/3/3), retry_error_apply (3/0/3) và cap_one (0/0/3). Cùng ba ca xanh 0/0/0 với argv_via_path, mixed_drift và call_alias. Probe argv_via_path xoá nhánh có lease còn hạn, probe mixed_drift đóng PR #5 từ gương lệch; cả B và T giữ hai đối tượng ấy."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1927
+packet_id: PROVIDER-DEEPSEEK-CONG-CU
+revision: 3
+generation: 1
+lease_id: wp1927-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: remote_vm
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'Chủ kho cấp trong chat 26-12-2026: executor Claude, reviewer Antigravity'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1927-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: c404dd5c7673b923dd0a7e37f5acb8da66468a68
+start_from_sha: c404dd5c7673b923dd0a7e37f5acb8da66468a68
+reviewed_sha_required: c404dd5c7673b923dd0a7e37f5acb8da66468a68
+spec_ref: refs/heads/ops/wp1927-spec@62db38d0fa04be6a06836bb5a97cc56d5abad269
+spec_path: ops/specs/PROVIDER-DEEPSEEK-CONG-CU-r3.md
+spec_hash: 816a454d1da641d83583daf94cb882a6d41e018f6b51a7b82054592e40188a80
+spec_sha256_required: 816a454d1da641d83583daf94cb882a6d41e018f6b51a7b82054592e40188a80
+spec_blob: 6470490e78a8f896295283c00028446438733798
+prompt_path: ops/specs/PROVIDER-DEEPSEEK-CONG-CU-r3.md
+prompt_sha256_required: 816a454d1da641d83583daf94cb882a6d41e018f6b51a7b82054592e40188a80
+granted_by: ducthangho
+recorded_by: phien Claude Code, ghi ho theo ADR-0067
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1927#issuecomment-8081528877
+leased_at_utc: '2026-12-26T01:39:06Z'
+heartbeat_at: '2026-12-26T01:39:06Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T01:39:06Z'
+lease_expires_at_utc: '2026-12-27T01:39:06Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on: []
+write_set:
+- docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+- docs/prompts/MANUAL_SUCCESSOR_HANDOFF_D0.md
+- ops/deepseek_ban_va.py
+- ops/deepseek_ban_va_test.py
+write_set_hash: c19b3004d4026812787b1322fdc6d73bc4aea33165fdecb8d86856801691bcca
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan
+  hoa NFC, casefold, sap xep
+thay_the_cho: []
+pham_vi_e: 'E4: công cụ gửi nội dung công khai ra ngoài khi chạy; E5: thêm câu ở điều c ADR-0071. Chủ
+  kho duyệt băm, cấp lease; audit human_audited; merge cần chủ kho duyệt neo SHA'
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, 0 P0-P2 mở
+- id: M-2
+  dieu_kien: CI PR xanh, Windows đạt theo ADR-0060 M3
+- id: M-3
+  dieu_kien: nghiệm thu mục 6 của đặc tả r3, gồm dòng đăng ký CI; tổng dòng thêm <= 1200
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7)
+- tệp lease KHÔNG vào nhánh mã; rút lease ngay sau land
+write_set_ghi_chu: 'Hẹp hơn lời cấp: .claude/dev/ci_dang_ky_test.py đang thuộc lease kiem-dong-wp-gate-b-r3-g1-claude
+  (#1911); dòng đăng ký làm ở generation kế tiếp'
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: mục 3 của đặc tả r3; https://github.com/ducthangho/tra-luat/issues/1927#issuecomment-8081528877
+  tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
+  tran_moi: 5 tệp / 1.200 dòng thêm

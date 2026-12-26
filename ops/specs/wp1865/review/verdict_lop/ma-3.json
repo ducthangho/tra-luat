@@ -1,0 +1,90 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "2578d37cbfae0f0f529fe755482ba729af2be23b",
+  "luc": "2026-12-26T03:06:37Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1865/review/ma-3/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "muc": "P2"
+    },
+    {
+      "id": "M-04",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "muc": "P3"
+    },
+    {
+      "id": "M-05",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": [
+        "M-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": [
+        "M-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "finding_ids": [
+        "M-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [
+        "M-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã đo touch hỏng vẫn chờ cả gốc và con, giữ tín hiệu kèm ghi chú. Nhưng stderr hỏng thay tín hiệu bằng BrokenPipeError, sys.exc_info nhận nhầm ngoại lệ caller và lỗi đọc proc stat cho ca xanh khi PID còn sống."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Linux, ghi muộn qua descriptor nhân đôi tại cửa sổ đọc làm ma/2 trả rc 3, T trả rc 2. Hai lần pread giữ nguyên 65536 byte đầu và vị trí ghi sau hơn 200 KB. M-04 là biểu hiện mới do xoá rc khi lỗi đọc."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "RLIMIT_NOFILE=4 cho B rc 3, ma/2 OSError 24, T rc 3. Khi handler SIGALRM ném TimeoutError trong wait của /usage, B và ma/2 truyền ngoại lệ, T nuốt lỗi và chạy prompt giả rc 0 khi waitpid WNOHANG xác nhận tiến trình /usage vẫn sống."
+    }
+  ]
+}

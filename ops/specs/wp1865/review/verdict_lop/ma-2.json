@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "ac5a46969655af27b7623b6a1b1d8b46654a3060",
+  "luc": "2026-12-26T02:15:25Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1865/review/ma-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "M-02",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": [
+        "M-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": [
+        "M-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "finding_ids": [
+        "M-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

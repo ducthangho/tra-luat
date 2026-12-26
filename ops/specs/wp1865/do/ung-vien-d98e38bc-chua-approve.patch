@@ -1,0 +1,956 @@
+From ac5a46969655af27b7623b6a1b1d8b46654a3060 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 01:42:08 +0000
+Subject: [PATCH 1/3] =?UTF-8?q?fix(agy):=20nh=E1=BA=ADn=20=C4=91=C3=BAng?=
+ =?UTF-8?q?=20l=C3=BAc=20agy=20t=E1=BB=AB=20ch=E1=BB=91i=20c=E1=BB=9D=20t?=
+ =?UTF-8?q?=C4=83ng=20c=C6=B0=E1=BB=9Dng,=20ch=E1=BB=9D=20g=E1=BB=91c=20c?=
+ =?UTF-8?q?=C3=B3=20h=E1=BA=A1n=20=E1=BB=9F=20rlagy=5Ftreo=20(#1865)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- F14: kiem_sub đọc 64 KiB đầu stderr của `models`; agy từ chối `--settings` thì
+  exec dừng rc 2 và nói đúng nguyên nhân, không báo nhầm chưa đăng nhập.
+- F16: rlagy_treo chờ tiến trình gốc tối đa 8 giây; khối dọn không đè tín hiệu chốt.
+- F15, F4: tài liệu ghi rõ bản agy nào đo ca nào và giới hạn của chốt tên lệnh.
+
+Đặc tả wp1865 r3, lease wp1865-r3-g1-claude.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015GtxrbUVNtV7oVRZc9h1zT
+---
+ .claude/dev/agy_route.py         | 30 ++++++++++++----
+ .claude/dev/agy_route_test.py    | 61 +++++++++++++++++++++++++++-----
+ .claude/dev/launcher_agy_test.py | 30 +++++++++++-----
+ docs/GOI_AGENT_DA_NEN.md         | 41 ++++++++++++---------
+ 4 files changed, 122 insertions(+), 40 deletions(-)
+
+diff --git a/.claude/dev/agy_route.py b/.claude/dev/agy_route.py
+index 97e9de800311d590233dfc5700e3c7c86c55bea9..b7f3c394d908100129eaaaae7a1f0576f18a668d 100644
+--- a/.claude/dev/agy_route.py
++++ b/.claude/dev/agy_route.py
+@@ -169,12 +169,17 @@ def _giet_cay(proc):
+         pass
+ 
+ 
+-def _chay(lenh, env, timeout):
++# #1865 F14: dòng agy 1.6.4 in khi không nhận giá trị của cờ. Dòng trợ giúp thụt đầu và cờ tên khác (`--settings-x`) không khớp.
++_TU_CHOI_CO_RE = re.compile(rb"^Error: --settings[:\s]", re.M)
++TRAN_DOC_LOI = 65536   # byte đầu của stderr được đọc để phân loại
++
++
++def _chay(lenh, env, timeout, loi=None):
+     """(rc, stdout); rc None khi quá trần/không chạy được. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe` không
+-    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026)."""
++    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `loi`: tệp tạm nhận stderr; vắng thì bỏ stderr."""
+     with tempfile.TemporaryFile() as ra:
+         try:
+-            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
++            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL if loi is None else loi)
+         except OSError:
+             return None, ""
+         try:
+@@ -190,10 +195,10 @@ def _chay(lenh, env, timeout):
+         return rc, ra.read().decode("utf-8", errors="replace")
+ 
+ 
+-def _chay_tai(lenh, env, timeout, cwd):
++def _chay_tai(lenh, env, timeout, cwd, **kw):
+     global _CWD_CHAY
+     cu, _CWD_CHAY = _CWD_CHAY, cwd
+-    try: return _chay(lenh, env, timeout)
++    try: return _chay(lenh, env, timeout, **kw)
+     finally: _CWD_CHAY = cu
+ 
+ 
+@@ -428,10 +433,18 @@ def kiem_sub(agy, env_cha, model, cwd=None):
+         return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",
+                 "chan_nguon": True, "bien_nhan": bn}
+     tc = _tang_cuong_co()
+-    rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)
++    with tempfile.TemporaryFile() as loi:
++        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)
++        loi.seek(0)
++        dau_loi = loi.read(TRAN_DOC_LOI)
++    # #1865 F14: agy từ chối GIÁ TRỊ của cờ bằng rc 1 như lúc chưa đăng nhập, nên phải xem stderr; chỉ để phân loại, không in ra.
++    tu_choi_co = bool(tc) and rc not in (None, 0) and (rc == 2 or _TU_CHOI_CO_RE.search(dau_loi) is not None)
++    if tu_choi_co:
++        return {"dung": False, "ly_do": f"agy tu choi co tang cuong --settings (rc={rc}): kiem phien ban agy, khong phai loi dang nhap",
++                "nhom": "-", "han_muc": "-", "chan_nguon": False, "tu_choi_co": True, "bien_nhan": bn}
+     if rc != 0:
+         return {"dung": False, "ly_do": f"agy models rc={rc} (chua dang nhap / settings ep khoa)",
+-                "nhom": "-", "han_muc": "-", "chan_nguon": bool(tc and rc == 2), "bien_nhan": bn}
++                "nhom": "-", "han_muc": "-", "chan_nguon": False, "bien_nhan": bn}
+     tran = _doc_usage_timeout(env_cha)
+     san = doc_san(env_cha)
+     rc, ra = _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, tran, cwd_thuc)
+@@ -486,6 +499,9 @@ def lenh_exec(cli_thu_tu, doi_so, env_cha, cwd=None):
+     if k.get("chan_nguon"):
+         print(f"agy_route: chan nguon — {k['ly_do']}", file=sys.stderr)
+         return 2
++    if k.get("tu_choi_co"):
++        print(f"agy_route: {k['ly_do']}", file=sys.stderr)
++        return 2
+     if not k["dung"]:
+         print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)
+         print(f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu {','.join(thu_tu)}, nguon: {nguon})",
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 6a258f077531ecb0b8c5f96e3d9e173b4dc81d24..55880c955bc95499e27e748010b8c4bec0a3165a 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -25,6 +25,7 @@ SEN_TL = "SENTINEL-TL-GEMINI-7f3a"       # giá trị canh gác của TL_GEMINI_
+ SEN_GEM = "SENTINEL-GEMINI-2b9c"         # của GEMINI_API_KEY ở cha
+ SEN_GOO = "SENTINEL-GOOGLE-5d1e"         # của GOOGLE_API_KEY ở cha
+ SEN_AC = "SENTINEL-AGENT-CREDS-9e4f"     # khoá tl giả (agent-creds-exec) đặt cho con
++SEN_LOI = "SENTINEL-STDERR-AGY-4c1d"     # stderr của agy giả: chỉ để phân loại, không được ra ngoài
+ SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
+ TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
+ 
+@@ -45,9 +46,8 @@ with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+ if kieu == "version":
+     sys.stdout.write(os.environ.get("FAKE_VERSION_OUT", "1.6.0\n"))
+     sys.exit(int(os.environ.get("FAKE_VERSION_RC", "0")))
+-if os.environ.get("FAKE_SETTINGS_REJECT") == "1" and "--settings" in a:
+-    sys.exit(2)
+ if kieu == "models":
++    sys.stderr.write(os.environ.get("FAKE_MODELS_ERR", ""))
+     sys.stdout.write(os.environ.get("FAKE_MODELS_OUT", ""))
+     sys.exit(int(os.environ.get("FAKE_MODELS_RC", "0")))
+ if kieu == "usage":
+@@ -548,6 +548,29 @@ def ragy_kiem_nguon_hop_va_kiem_sub(b):
+ 
+ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+     t = "ragy_b1_san_phien_ban_va_bien_nhan"
++    # #1865 F14, chạy trước mọi lượt `exec` để stderr không phải tệp thường thì chết ở chốt S_ISREG, không ở hệ quả của nó.
++    # Mỗi hàng: (gửi cờ tăng cường, rc của models, số byte đệm trước dòng từ chối, có `tu_choi_co`).
++    ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
++    hang = [(1, 1, 0, True), (1, 1, 65000, True), (1, 1, 65536, False), (1, None, 0, False), (0, 1, 0, False), (0, 2, 0, False)]
++    sc = ("import importlib.util, json, os, stat, subprocess, sys, tempfile; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
++          "e, sen, kq, trao, co, goc = json.loads(sys.argv[2]), sys.argv[4], [], [], m.TANG_CUONG_SETTINGS, subprocess.Popen\n"
++          "def thuong(f):\n"
++          " if not (hasattr(f, 'fileno') and stat.S_ISREG(os.fstat(f.fileno()).st_mode)): sys.exit('KHONG PHAI TEP THUONG')\n"
++          "with tempfile.TemporaryFile() as tep:\n"   # `_chay` thật phải trao thẳng tệp cho Popen, không mở ống rồi chép
++          " subprocess.Popen = lambda *a, **k: trao.append(k.get('stderr')) or goc(*a, **k)\n"
++          " m._chay([sys.executable, '-c', 'import sys; sys.stderr.write(sys.argv[1])', sen], e, 30, loi=tep); subprocess.Popen = goc\n"
++          " thuong(trao[0]); tep.seek(0); thang = len(trao) == 1 and trao[0] is tep and tep.read() == sen.encode()\n"
++          "for gui, rc, dem, _ in json.loads(sys.argv[3]):\n"
++          " def chay(l, e, t, loi=None):\n"
++          "  thuong(loi); loi.write(b'x' * dem + b'\\nError: --settings: ' + sen.encode()); return rc, ''\n"
++          " m.TANG_CUONG_SETTINGS = co if gui else None; m._chay = chay; k = m.kiem_sub('agy', e, None)\n"
++          " kq.append([k['dung'], k['chan_nguon'], bool(k.get('tu_choi_co')), sen in str(k)])\n"
++          "print(json.dumps([thang, kq]))")
++    p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
++    bang(t, "KHONG PHAI TEP THUONG" not in p.stderr, "S_ISREG: stderr cua models phai vao tep thuong")
++    kq = json.loads(p.stdout) if p.returncode == 0 else None
++    bang(t, kq is not None and kq[0], f"_chay phai trao thang tep loi cho Popen: rc={p.returncode} {p.stdout} {p.stderr}")
++    bang(t, kq[1] == [[False, False, h[3], False] for h in hang], f"kiem_sub tu choi co: {kq[1]}")
+     rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=b.tao_ban("chua", p0="None", o2="None"))
+     bang(t, rc == 2 and _dem(nk, "run") == 0 and "P0" in err, f"chua duyet O2 phai rc 2: rc={rc} {nk} {err}")
+     # Bản thật chạy theo O1 (P0): cờ tăng cường đứng ĐẦU mọi lệnh trừ `--version`, đúng giá trị P0 đã đo.
+@@ -567,11 +590,19 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+                ["--resume", "--settings", "{}"], ["--json-schema", "--settings={}"], ["--model", "-x"], ["--model=-x"]):
+         rc, _, _, nk, _ = b.chay_o2(["exec", "--", *co, "-p", "x"], b.env(FAKE_USAGE=b.usage()))
+         bang(t, rc == 2 and nk == [], f"co cam {co}: rc={rc} {nk}")
+-    ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
+-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=ban_o1)
++    # rc 0 thì stderr của `models` không đổi được kết quả, dù giống lời từ chối cờ.
++    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_ERR="Error: --settings: la\n"), modun=ban_o1)
+     bang(t, rc == 0 and all("--settings" in x["argv"] for x in nk if x["kieu"] != "version"), f"O1: rc={rc} {nk}")
+-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_SETTINGS_REJECT="1"), modun=ban_o1)
+-    bang(t, rc == 2 and _dem(nk, "run") == 0, f"O1 reject: rc={rc} {nk}")
++    # #1865 F14: agy từ chối chính cờ tăng cường ⇒ rc 2 và nói đúng nguyên nhân; chưa đăng nhập ⇒ rc 3 như cũ. Câu chữ của agy 1.6.4.
++    for rc_m, loi, tu_choi in ((1, 'Error: --settings: invalid value for setting "modelProvider": unrecognized value ""\n', True),
++                               (2, "flags provided but not defined: -settings\nUsage of agy:\n", True),
++                               (1, "Fetching available models...\nError: --settings must be a JSON object\n", True),
++                               (1, "Error: Please sign in.\n", False),
++                               (1, "Error: Please sign in.\nUsage of agy:\n  --settings   JSON\n", False),
++                               (1, "Error: --settings-x: la\n", False)):
++        rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi + SEN_LOI), modun=ban_o1)
++        bang(t, rc == (2 if tu_choi else 3) and [x["kieu"] for x in nk] == ["version", "models"] and SEN_LOI not in out + err and "chan nguon" not in err
++             and ("tu choi co tang cuong --settings" in err) == tu_choi and ("chua dang nhap" in err) != tu_choi, f"models rc={rc_m} {loi!r}: rc={rc} {nk} {err}")
+     sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.loads(sys.argv[3]); "
+           "a, ev, bn = m.chuan_bi_kiem_khoa(e, agy_bin=sys.argv[2]); m.kiem_lai_bien_nhan(bn, e); doi=False\ntry:\n m.kiem_lai_bien_nhan(bn, dict(e, TL_AGY_BIN='khac', KHOA_KHAC='1'))\nexcept m.LoiCauHinh:\n doi=True\nprint(json.dumps({'bn': bn, 'doi': doi}))")
+     if b.log.exists(): b.log.unlink()
+@@ -631,6 +662,18 @@ DB = [
+     ("P0_bo_tang_cuong", "TANG_CUONG_SETTINGS = '{\"modelProvider\":\"\"}'", "TANG_CUONG_SETTINGS = None", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("P0_tang_cuong_ep_khoa", "'{\"modelProvider\":\"\"}'", "'{\"modelProvider\":\"gemini\"}'", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("P0_tang_cuong_dung_sau", "[agy_abs, *_tang_cuong_co(), *doi_so]", "[agy_abs, *doi_so, *_tang_cuong_co()]", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_chi_xet_rc2", " or _TU_CHOI_CO_RE.search(dau_loi) is not None", "", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_rc2", "(rc == 2 or _TU_CHOI_CO_RE", "(_TU_CHOI_CO_RE", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_nhan_ca_qua_han", "rc not in (None, 0)", "rc != 0", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_nhan_khi_khong_gui_co", "tu_choi_co = bool(tc) and ", "tu_choi_co = ", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_khop_dong_thut_dau", 'rb"^Error: --settings[', 'rb"--settings[', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_khop_co_ten_khac", '--settings[:\\s]"', '--settings"', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_tran_doc", "loi.read(TRAN_DOC_LOI)", "loi.read()", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_stderr_khong_phai_tep", "with tempfile.TemporaryFile() as loi:", 'with open(os.devnull, "wb+", 0) as loi:', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_lo_stderr", 'f"agy tu choi co tang cuong', 'f"{dau_loi!r} agy tu choi co tang cuong', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("R2_loc_phan_biet_hoa_thuong", "    ku = ten.upper()\n", "    ku = ten\n", "ragy_env_khoa"),
+     ("B6_dotenv_bo_hai_cham", "\\s*[=:]", "\\s*[=]", "ragy_kiem_nguon_hop_va_kiem_sub"),
+     ("B6_bo_gemini_env_cua_cwd", '(d / ".gemini" / ".env", "dotenv"), ', "", "ragy_kiem_nguon_hop_va_kiem_sub"),
+@@ -647,9 +690,9 @@ DB = [
+      "", "ragy_khong_in_khoa"),
+     ("N14_goi_models_hai_lan", "    san = doc_san(env_cha)\n",
+      '    san = doc_san(env_cha)\n    _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_it_lan_do"),
+-    ("N18_usage_truoc_models", '    rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)\n',
+-     '    _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
+-     '    rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)\n', "ragy_chua_dang_nhap_khong_treo"),
++    ("N18_usage_truoc_models", '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n',
++     '        _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
++     '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n', "ragy_chua_dang_nhap_khong_treo"),
+     ("P3_bo_rc127", "    if not agy:\n", "    if False:\n", "ragy_khong_chay_duoc_agy"),
+     ("P3_oserror_rc0",
+      '    except OSError as e:\n        print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)\n        return 4\n',
+diff --git a/.claude/dev/launcher_agy_test.py b/.claude/dev/launcher_agy_test.py
+index cf7e0bf8264b2f8c74ced2cdd5a54ef15869ddff..011fbbb9a3ef779855b8965a7e59ae0c18580395 100644
+--- a/.claude/dev/launcher_agy_test.py
++++ b/.claude/dev/launcher_agy_test.py
+@@ -31,8 +31,8 @@ NHOM = "Gemini Models"
+ O1 = ["--settings", '{"modelProvider":""}']   # cờ tăng cường của router (P0), đứng đầu mọi lệnh đo đường sub
+ HAI = [[[*O1, "models"], [], False], [[*O1, "-p", "/usage", "--output-format", "json"], [], False]]
+ ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """\n_goc = _chay
+-def _chay(lenh, env, timeout):
+-    return _goc([sys.executable, *lenh], env, timeout)\n"""
++def _chay(lenh, env, timeout, **kw):
++    return _goc([sys.executable, *lenh], env, timeout, **kw)\n"""
+ # Cùng mã giả, hai điểm vào. Nhật ký chỉ có PID, argv, tên biến và kết quả so khớp.
+ GIA = """import os, sys, json, time, subprocess
+ e, args = os.environ, sys.argv[1:]
+@@ -694,6 +694,12 @@ def rlagy_treo(b):
+                     return False
+                 time.sleep(.02)
+             return True
++        def goc_xong(giay):   # #1865 F16: máy bận thì gốc thoát chậm hơn con, nên chờ có hạn thay cho một lần poll()
++            try:
++                cho(timeout=giay)
++            except subprocess.TimeoutExpired:
++                return False
++            return True
+         try:
+             thoat.unlink(missing_ok=True)
+             with patch.object(b.m.subprocess, "Popen", mo), patch.object(b.m, "time", types.SimpleNamespace(
+@@ -701,13 +707,21 @@ def rlagy_treo(b):
+                 bat_dau = time.monotonic()
+                 do(b, False, True, KHONG, goi)
+             b.chot(doi and 0 < doi[0] <= 1.01 and route.MODELS_TIMEOUT == 120, "han")
+-            b.chot(da_don(1) and b.p.poll() is not None, "don")
+-        finally:
++            con, goc_thoat = da_don(1), goc_xong(8)
++            if not (con and goc_thoat):
++                print(f"rlagy_treo/{kieu}: con da don={con} goc da thoat={goc_thoat} goc={b.p.pid} nhat ky={log.read_text()!r}", file=sys.stderr)
++            b.chot(con and goc_thoat, "don")
++        finally:   # chờ đủ cả gốc lẫn con; lỗi dọn không đè tín hiệu của chốt đang ném
++            dang_nem, hong = sys.exc_info()[1], []
+             thoat.touch()
+-            if cho:
+-                cho(timeout=4)
+-            if not da_don(3):
+-                raise RuntimeError("CLI gia con song")
++            for ten, xong in (("goc", lambda: not cho or goc_xong(4)), ("con", lambda: da_don(3))):
++                try:
++                    if not xong():
++                        hong.append(ten)
++                except Exception as e:
++                    hong.append(f"{ten}: {e!r}")
++            if hong and not isinstance(dang_nem, TinHieuChotCa):
++                raise RuntimeError(f"CLI gia con song: {hong}")
+ 
+ def rlagy_khong_job(b):
+     """#1813: không gán được Job Object thì quá hạn vẫn phải dừng đúng cây của mình."""
+diff --git a/docs/GOI_AGENT_DA_NEN.md b/docs/GOI_AGENT_DA_NEN.md
+index fac7ae92898b3a8282fee7b94420e793f6013615..a2e628f76c4ccdb9467e7f3ff0feb71983664e93 100644
+--- a/docs/GOI_AGENT_DA_NEN.md
++++ b/docs/GOI_AGENT_DA_NEN.md
+@@ -466,7 +466,7 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+   lệnh ấy ghi đè và xoá cả tệp của nó.
+ - **Không chuyển sang API key khi `sub` không dùng được.** `settings.json`/`.env` ép provider hoặc chứa khoá thì bước kiểm
+   nguồn chặn trước, trả `rc=2`. Đường `sub` bị từ chối trước khi chạy (trả `rc=3`)
+-  khi `agy models` (trong env đã lọc khoá) trả rc khác 0, thường là chưa đăng nhập, hoặc khi `agy -p /usage` cho thấy nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng
++  khi `agy models` (trong env đã lọc khoá) trả rc khác 0 mà không phải từ chối cờ tăng cường, thường là chưa đăng nhập, hoặc khi `agy -p /usage` cho thấy nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng
+   (`TL_AGY_SUB_SAN`, mặc định 0). Nhóm áp dụng: nhóm chứa model của `--model`; không có `--model` thì `Gemini Models`.
+   `/usage` hỏng hoặc quá `TL_AGY_USAGE_TIMEOUT` giây (mặc định 30) thì không bị coi là hết hạn mức: hạn mức ghi
+   `han_muc=KHONG_DO_DUOC` và lượt đi tiếp, nhưng vẫn phải qua điều kiện gửi prompt O1/O2 ở mục kiểm nguồn bên dưới.
+@@ -492,20 +492,29 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+   `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
+   `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
+   Trước prompt kiểm lại `binary_sha256` và `env_hash`. Đường gửi prompt của `exec` mở theo O1: `models`, `/usage` và prompt đều
+-  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Bỏ hằng ấy thì
++  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Khi `models` trả
++  `rc=2`, hay `rc` khác 0 kèm một dòng stderr mở đầu bằng `Error: --settings` rồi tới dấu `:` hay khoảng trắng (tìm trong 64 KiB đầu), thì `exec`
++  coi là `agy` từ chối cờ tăng cường: dừng `rc=2`, nói đúng nguyên nhân và không in stderr của `agy`. Bỏ hằng ấy thì
+   `exec` dừng `rc=2` trước prompt, trừ khi có biên bản P0 kèm xác nhận chủ kho chấp nhận giới hạn
+   `"cach ly theo danh muc, chua chung minh day du"` (O2, không dùng).
+ - **Biên bản P0 (đo 23-12-2026, không prompt, khoá giả).** Linux, `agy` 1.5.16 (sha256 `05245f43…`), mạng tách `unshare -rn`, nhà tạm;
+-  Windows, `agy` 1.6.3 (sha256 `9f3b942a…`), nhà tạm, mọi proxy trỏ cổng chết. Hai bản cho cùng kết quả:
+-  - `agy` chỉ đi đường API key khi `~/.gemini/antigravity-cli/settings.json` (hoặc `--settings`) có `modelProvider` là `gemini` VÀ env có
+-    `GEMINI_API_KEY`. Khi ấy thêm `--settings {"modelProvider":""}` thì về đường đăng nhập Google. Giá trị lạ bị từ chối với `rc=1`;
+-    `--settings` lặp thì cờ sau thắng (chỉ đo 1.5.16).
+-  - `AGY_LLM_GATEWAY_URL` thắng cả `--settings` ấy, nên phải gỡ khỏi env. Thư mục nhà: Linux chỉ `HOME`, Windows chỉ `USERPROFILE`.
+-  - Chỉ đo 1.5.16: `agy` không mở `.env`, `~/.gemini/settings.json` hay `.gemini/settings.json` của dự án. Kiểm nguồn vẫn quét các tệp ấy.
+-  - Đăng nhập thật trên Windows: `models` với cờ và env đã lọc trả `rc=0`, có các model chỉ đường đăng nhập mới có.
+-  - Chưa đo: `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy (`/etc/antigravity/admin_settings.json`);
+-    model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt; bản `agy` khác hai bản trên.
+-- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai · 3 đường `sub` không dùng được trước khi chạy ·
++  Windows, `agy` 1.6.3 (sha256 `9f3b942a…`), nhà tạm, mọi proxy trỏ cổng chết. Bảng đo gốc không lưu
++  trong kho; review mã lượt 7 của #1860 đã đối chiếu biên bản với bảng ấy. Mỗi dòng ghi bản đã đo:
++  - Cả hai bản: `~/.gemini/antigravity-cli/settings.json` có `modelProvider` là `gemini` và env có `GEMINI_API_KEY` thì `agy` đi đường API key;
++    thêm `--settings {"modelProvider":""}` thì về đường đăng nhập Google. Giá trị `modelProvider` lạ bị từ chối với `rc=1`.
++  - Cả hai bản: `AGY_LLM_GATEWAY_URL` thắng cả `--settings` ấy, nên phải gỡ khỏi env.
++  - Thư mục nhà: 1.5.16 trên Linux chỉ `HOME`; 1.6.3 trên Windows chỉ `USERPROFILE`.
++  - Chỉ đo 1.5.16: có `gemini` mà thiếu `GEMINI_API_KEY` thì không đi đường API key; chọn `gemini` bằng `--settings` kèm khoá thì đi đường API key;
++    `--settings` lặp thì cờ sau thắng; `agy` không mở `.env`, `~/.gemini/settings.json` hay `.gemini/settings.json` của dự án. Kiểm nguồn vẫn
++    quét các tệp ấy.
++  - Chỉ đo 1.6.3, đăng nhập thật trên Windows: `models` với cờ và env đã lọc trả `rc=0`, có các model chỉ đường đăng nhập mới có.
++  - Chưa đo ở bản nào: `GOOGLE_API_KEY` thay `GEMINI_API_KEY`; `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy
++    (`/etc/antigravity/admin_settings.json`); model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt.
++  - Chưa đo các ca trên ở bản `agy` khác hai bản ấy, trừ dòng dưới.
++- **Đo thêm 25-12-2026, ngoài biên bản P0.** Linux, `agy` 1.6.4 (sha256 `043f28fe…`), mạng tách `unshare -rn`, nhà tạm, không khoá, lệnh `models`: giá trị
++  `modelProvider` lạ bị từ chối với `rc=1`, stderr là `Error: --settings: invalid value …`; cờ không có trong bản ấy thì `rc=2`,
++  `flags provided but not defined: …`; `--settings {"modelProvider":""}` được nhận, dừng ở lời đòi đăng nhập.
++- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai, hay `agy` từ chối cờ tăng cường · 3 đường `sub` không dùng được trước khi chạy ·
+   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
+ - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
+ - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
+@@ -517,11 +526,11 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
+ |---|---|---|
+ | `antigravity` | Kiểm nguồn bước (2) B6 (quét HỢP nhà ứng viên; rỗng ⇒ không đọc `~/.gemini/*` thật, gắn `nguon_home: vang`), chạy `agy models` trong env đã lọc, gắn `san_phien_ban` theo B8 | Vẫn kiểm nguồn + đăng nhập Google trong env đã lọc |
+ | `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub` (chỉ nhận `sub`; cấu hình chứa `api` báo `KHONG_DO_DUOC`) | Vẫn chỉ đọc cấu hình |
+-| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy --settings`, wrapper hay API Gemini |
+-| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC` |
++| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy` với `--settings` chọn `gemini`, wrapper hay API Gemini |
++| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC`; `agy` từ chối cờ tăng cường cũng ⇒ `KHONG_DO_DUOC` với lời chung, chạy `exec` để thấy nguyên nhân |
+ 
+ Trong `doctor` (cả mặc định lẫn `--kiem-song`), đường API của `antigravity-api` bị đóng: không dùng
+-`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings`, không chạy `agent-creds-exec --gemini`, không
++`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings` chọn `gemini`, không chạy `agent-creds-exec --gemini`, không
+ `runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
+ `CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY` (sau bước (2) kiểm nguồn HỢP B6;
+ bẩn/lỗi đọc ⇒ `KHONG_DO_DUOC`, 0 `models`, 0 `--version`), và kết quả `models` chỉ tái dùng
+@@ -567,7 +576,7 @@ Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn
+ | `ops/environment/update-windows.ps1`, `update-linux.sh`, `login-windows.ps1` | `update-*` cài/cập nhật có kiểm sha256 (`agy --version` only); `login-windows.ps1` chỉ thêm PATH. |
+ | `.github/` | Không có caller `agy`, `agy_route.py` hay `agent-creds-exec`. |
+ 
+-**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
++**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Chốt nhận `agy` theo thành phần cuối của tên viết trong argv, không theo tệp mà hệ điều hành mở: `…\agy.exe\x\..`, `…\agy.exe::$DATA`, tên ngắn 8.3, bản sao hay liên kết mang tên khác không bị nhận ra và chạy với nguyên env, không qua lọc khoá. Đừng gọi `agy` bằng các dạng ấy; dùng khuôn chuẩn ở trên. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
+ 
+ ## Các chốt
+ 
+-- 
+2.43.0
+
+
+From 2578d37cbfae0f0f529fe755482ba729af2be23b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:53:57 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?fix(agy):=20=C4=91=E1=BB=8Dc=20t=E1=BB=87p?=
+ =?UTF-8?q?=20t=E1=BA=A1m=20kh=C3=B4ng=20d=E1=BB=9Di=20v=E1=BB=8B=20tr?=
+ =?UTF-8?q?=C3=AD=20chung,=20l=E1=BB=97i=20t=E1=BB=87p=20t=E1=BA=A1m=20ra?=
+ =?UTF-8?q?=20rc=20None,=20d=E1=BB=8Dn=20=C4=91=E1=BB=A7=20ba=20b=C6=B0?=
+ =?UTF-8?q?=E1=BB=9Bc=20(#1865)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- M-02: _doc_dau đọc stdout, stderr bằng vị trí riêng, nên tiến trình cháu ghi muộn
+  không đè mất dòng từ chối cờ.
+- M-03: tệp tạm không tạo, đọc hay đóng được thì phép đo ra rc None, exec rc 3.
+- M-01: rlagy_treo làm đủ báo thoát, chờ gốc, chờ con; lỗi dọn gắn vào ngoại lệ đang
+  ném và bộ đếm không tính giết khi dọn chưa xong.
+
+Đặc tả wp1865 r3, review mã lượt 2.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015GtxrbUVNtV7oVRZc9h1zT
+---
+ .claude/dev/agy_route.py         | 49 +++++++++++++++++++-------------
+ .claude/dev/agy_route_test.py    | 29 +++++++++++++------
+ .claude/dev/launcher_agy_test.py | 19 +++++++------
+ 3 files changed, 62 insertions(+), 35 deletions(-)
+
+diff --git a/.claude/dev/agy_route.py b/.claude/dev/agy_route.py
+index b7f3c394d908100129eaaaae7a1f0576f18a668d..5f408ba3739c2b3a2cd10651a668ffec14a2368f 100644
+--- a/.claude/dev/agy_route.py
++++ b/.claude/dev/agy_route.py
+@@ -174,25 +174,34 @@ _TU_CHOI_CO_RE = re.compile(rb"^Error: --settings[:\s]", re.M)
+ TRAN_DOC_LOI = 65536   # byte đầu của stderr được đọc để phân loại
+ 
+ 
++def _doc_dau(tep, tran=None):
++    """`tran` byte đầu (vắng: cả tệp), không dời vị trí dùng chung với tiến trình cháu còn ghi (#1865): `seek` về 0 thì lần ghi muộn đè
++    lên đầu tệp. Windows không có `pread` nên mở handle riêng, chia quyền xoá như tài liệu `tempfile`; `mmap` ở đó tự `lseek` về 0."""
++    if hasattr(os, "pread"):
++        co = os.fstat(tep.fileno()).st_size
++        return os.pread(tep.fileno(), co if tran is None else min(co, tran), 0)
++    with open(tep.name, "rb", opener=lambda p, f: os.open(p, f | os.O_TEMPORARY)) as rieng:
++        return rieng.read(tran)
++
++
+ def _chay(lenh, env, timeout, loi=None):
+-    """(rc, stdout); rc None khi quá trần/không chạy được. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe` không
+-    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `loi`: tệp tạm nhận stderr; vắng thì bỏ stderr."""
+-    with tempfile.TemporaryFile() as ra:
+-        try:
++    """(rc, stdout); rc None khi quá trần/không chạy được, gồm cả tệp tạm hỏng. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe`
++    không giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `loi`: tệp tạm nhận stderr; vắng thì bỏ stderr."""
++    try:
++        with tempfile.TemporaryFile() as ra:
+             proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL if loi is None else loi)
+-        except OSError:
+-            return None, ""
+-        try:
+-            rc = proc.wait(timeout=timeout)
+-        except subprocess.TimeoutExpired:
+-            _giet_cay(proc)
+             try:
+-                proc.wait(timeout=15)
++                rc = proc.wait(timeout=timeout)
+             except subprocess.TimeoutExpired:
+-                pass
+-            return None, ""
+-        ra.seek(0)
+-        return rc, ra.read().decode("utf-8", errors="replace")
++                _giet_cay(proc)
++                try:
++                    proc.wait(timeout=15)
++                except subprocess.TimeoutExpired:
++                    pass
++                return None, ""
++            return rc, _doc_dau(ra).decode("utf-8", errors="replace")
++    except OSError:
++        return None, ""
+ 
+ 
+ def _chay_tai(lenh, env, timeout, cwd, **kw):
+@@ -433,10 +442,12 @@ def kiem_sub(agy, env_cha, model, cwd=None):
+         return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",
+                 "chan_nguon": True, "bien_nhan": bn}
+     tc = _tang_cuong_co()
+-    with tempfile.TemporaryFile() as loi:
+-        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)
+-        loi.seek(0)
+-        dau_loi = loi.read(TRAN_DOC_LOI)
++    try:
++        with tempfile.TemporaryFile() as loi:
++            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)
++            dau_loi = _doc_dau(loi, TRAN_DOC_LOI)
++    except OSError:   # tệp tạm hỏng ⇒ không đo được, như `_chay`
++        rc, models_ra, dau_loi = None, "", b""
+     # #1865 F14: agy từ chối GIÁ TRỊ của cờ bằng rc 1 như lúc chưa đăng nhập, nên phải xem stderr; chỉ để phân loại, không in ra.
+     tu_choi_co = bool(tc) and rc not in (None, 0) and (rc == 2 or _TU_CHOI_CO_RE.search(dau_loi) is not None)
+     if tu_choi_co:
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 55880c955bc95499e27e748010b8c4bec0a3165a..63220d190d06cde5e5e8edddbd32f1ab6671d2bd 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -553,7 +553,7 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+     ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
+     hang = [(1, 1, 0, True), (1, 1, 65000, True), (1, 1, 65536, False), (1, None, 0, False), (0, 1, 0, False), (0, 2, 0, False)]
+     sc = ("import importlib.util, json, os, stat, subprocess, sys, tempfile; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+-          "e, sen, kq, trao, co, goc = json.loads(sys.argv[2]), sys.argv[4], [], [], m.TANG_CUONG_SETTINGS, subprocess.Popen\n"
++          "e, sen, kq, trao, co, goc, that = json.loads(sys.argv[2]), sys.argv[4], [], [], m.TANG_CUONG_SETTINGS, subprocess.Popen, m._chay\n"
+           "def thuong(f):\n"
+           " if not (hasattr(f, 'fileno') and stat.S_ISREG(os.fstat(f.fileno()).st_mode)): sys.exit('KHONG PHAI TEP THUONG')\n"
+           "with tempfile.TemporaryFile() as tep:\n"   # `_chay` thật phải trao thẳng tệp cho Popen, không mở ống rồi chép
+@@ -562,15 +562,28 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+           " thuong(trao[0]); tep.seek(0); thang = len(trao) == 1 and trao[0] is tep and tep.read() == sen.encode()\n"
+           "for gui, rc, dem, _ in json.loads(sys.argv[3]):\n"
+           " def chay(l, e, t, loi=None):\n"
+-          "  thuong(loi); loi.write(b'x' * dem + b'\\nError: --settings: ' + sen.encode()); return rc, ''\n"
++          "  global cu; thuong(loi); loi.write(b'x' * dem + b'\\nError: --settings: ' + sen.encode() + b'y' * duoi); loi.flush(); cu = os.dup(loi.fileno()); return rc, ''\n"
++          " duoi = 0\n"
+           " m.TANG_CUONG_SETTINGS = co if gui else None; m._chay = chay; k = m.kiem_sub('agy', e, None)\n"
+           " kq.append([k['dung'], k['chan_nguon'], bool(k.get('tu_choi_co')), sen in str(k)])\n"
+-          "print(json.dumps([thang, kq]))")
++          # Cháu giữ tệp mà ghi muộn thì phải nối vào cuối: router đọc xong, vị trí dùng chung vẫn ở cuối tệp dài hơn trần.
++          "rc, dem, duoi, m.TANG_CUONG_SETTINGS = 1, 0, 200000, co; k = m.kiem_sub('agy', e, None)\n"
++          "cuoi = k.get('tu_choi_co') is True and os.lseek(cu, 0, os.SEEK_CUR) == os.fstat(cu).st_size\n"
++          # Tệp tạm không tạo hay không đọc được: phép đo ra rc None, không ném, dù stderr có lời từ chối cờ.
++          "def hong(*a, **k): raise OSError(24, sen)\n"
++          "io = []\n"
++          "for noi, ten in ((tempfile, 'TemporaryFile'), (m, '_doc_dau')):\n"
++          " cu_ham = getattr(noi, ten); setattr(noi, ten, hong); k = m.kiem_sub('agy', e, None)\n"
++          " io.append([that([sys.executable, '-c', ''], e, 30) == (None, ''), 'rc=None' in k['ly_do'], 'tu_choi_co' in k, sen in str(k)]); setattr(noi, ten, cu_ham)\n"
++          "print(json.dumps([thang, kq, cuoi, io]))")
+     p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+     bang(t, "KHONG PHAI TEP THUONG" not in p.stderr, "S_ISREG: stderr cua models phai vao tep thuong")
+     kq = json.loads(p.stdout) if p.returncode == 0 else None
+-    bang(t, kq is not None and kq[0], f"_chay phai trao thang tep loi cho Popen: rc={p.returncode} {p.stdout} {p.stderr}")
++    bang(t, kq is not None, f"router nem ra ngoai: rc={p.returncode} {p.stdout} {p.stderr}")
++    bang(t, kq[0], "_chay phai trao thang tep loi cho Popen")
+     bang(t, kq[1] == [[False, False, h[3], False] for h in hang], f"kiem_sub tu choi co: {kq[1]}")
++    bang(t, kq[2], "doc stderr lam doi vi tri dung chung voi tien trinh chau")
++    bang(t, kq[3] == [[True, True, False, False]] * 2, f"tep tam hong phai ra rc None: {kq[3]}")
+     rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=b.tao_ban("chua", p0="None", o2="None"))
+     bang(t, rc == 2 and _dem(nk, "run") == 0 and "P0" in err, f"chua duyet O2 phai rc 2: rc={rc} {nk} {err}")
+     # Bản thật chạy theo O1 (P0): cờ tăng cường đứng ĐẦU mọi lệnh trừ `--version`, đúng giá trị P0 đã đo.
+@@ -670,7 +683,7 @@ DB = [
+     ("F14_khop_co_ten_khac", '--settings[:\\s]"', '--settings"', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
+-    ("F14_bo_tran_doc", "loi.read(TRAN_DOC_LOI)", "loi.read()", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_tran_doc", "_doc_dau(loi, TRAN_DOC_LOI)", "_doc_dau(loi)", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_stderr_khong_phai_tep", "with tempfile.TemporaryFile() as loi:", 'with open(os.devnull, "wb+", 0) as loi:', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_lo_stderr", 'f"agy tu choi co tang cuong', 'f"{dau_loi!r} agy tu choi co tang cuong', "ragy_b1_san_phien_ban_va_bien_nhan"),
+@@ -690,9 +703,9 @@ DB = [
+      "", "ragy_khong_in_khoa"),
+     ("N14_goi_models_hai_lan", "    san = doc_san(env_cha)\n",
+      '    san = doc_san(env_cha)\n    _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_it_lan_do"),
+-    ("N18_usage_truoc_models", '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n',
+-     '        _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
+-     '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n', "ragy_chua_dang_nhap_khong_treo"),
++    ("N18_usage_truoc_models", '            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n',
++     '            _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
++     '            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n', "ragy_chua_dang_nhap_khong_treo"),
+     ("P3_bo_rc127", "    if not agy:\n", "    if False:\n", "ragy_khong_chay_duoc_agy"),
+     ("P3_oserror_rc0",
+      '    except OSError as e:\n        print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)\n        return 4\n',
+diff --git a/.claude/dev/launcher_agy_test.py b/.claude/dev/launcher_agy_test.py
+index 011fbbb9a3ef779855b8965a7e59ae0c18580395..b4e84645b8a9d8cbd4c1dde780a8e9bb9d72c14c 100644
+--- a/.claude/dev/launcher_agy_test.py
++++ b/.claude/dev/launcher_agy_test.py
+@@ -711,17 +711,20 @@ def rlagy_treo(b):
+             if not (con and goc_thoat):
+                 print(f"rlagy_treo/{kieu}: con da don={con} goc da thoat={goc_thoat} goc={b.p.pid} nhat ky={log.read_text()!r}", file=sys.stderr)
+             b.chot(con and goc_thoat, "don")
+-        finally:   # chờ đủ cả gốc lẫn con; lỗi dọn không đè tín hiệu của chốt đang ném
++        finally:   # #1865 F16: việc nào hỏng cũng làm đủ cả ba; lỗi dọn gắn vào ngoại lệ đang ném chứ không thay nó
+             dang_nem, hong = sys.exc_info()[1], []
+-            thoat.touch()
+-            for ten, xong in (("goc", lambda: not cho or goc_xong(4)), ("con", lambda: da_don(3))):
++            for ten, xong in (("bao thoat", lambda: thoat.touch() is None), ("goc", lambda: not cho or goc_xong(10)), ("con", lambda: da_don(10))):
+                 try:
+                     if not xong():
+-                        hong.append(ten)
++                        hong.append(f"{ten}: con song")
+                 except Exception as e:
+                     hong.append(f"{ten}: {e!r}")
+-            if hong and not isinstance(dang_nem, TinHieuChotCa):
+-                raise RuntimeError(f"CLI gia con song: {hong}")
++            if hong:
++                loi_don = f"rlagy_treo/{kieu}: don chua xong: {hong}"
++                print(loi_don, file=sys.stderr)
++                if dang_nem is None:
++                    raise RuntimeError(loi_don)
++                dang_nem.add_note(loi_don)
+ 
+ def rlagy_khong_job(b):
+     """#1813: không gán được Job Object thì quá hạn vẫn phải dừng đúng cây của mình."""
+@@ -904,7 +907,7 @@ def main():
+         try:
+             chay(ca, NGUON.replace(cu, moi))
+         except TinHieuChotCa as e:
+-            if e.args != (ca.__name__, diem):
++            if e.args != (ca.__name__, diem) or getattr(e, "__notes__", None):   # dọn chưa xong thì không tính giết
+                 raise
+         else:
+             raise AssertionError(("dot bien song", cu))
+@@ -914,7 +917,7 @@ def main():
+         try:
+             chay(ca, NGUON, ROUTE.replace(cu, moi))
+         except TinHieuChotCa as e:
+-            if e.args != (ca.__name__, diem):
++            if e.args != (ca.__name__, diem) or getattr(e, "__notes__", None):   # dọn chưa xong thì không tính giết
+                 raise
+         else:
+             raise AssertionError(("dot bien route song", cu))
+-- 
+2.43.0
+
+
+From d98e38bc7049f832bc0f9220c2eef94de4e8f0b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 03:50:22 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?fix(agy):=20t=C3=A1ch=20b=E1=BA=AFt=20l?=
+ =?UTF-8?q?=E1=BB=97i=20theo=20t=E1=BB=ABng=20thao=20t=C3=A1c,=20d?=
+ =?UTF-8?q?=E1=BB=8Dn=20trong=20ch=C3=ADnh=20th=C3=A2n=20ca=20rlagy=5Ftreo?=
+ =?UTF-8?q?=20(#1865)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- M-03, M-04: _chay bắt riêng lỗi tạo tệp, khởi chạy, chờ, đọc, đóng. Lần chờ bị ngắt thì
+  dọn tiến trình rồi ném tiếp; đọc hỏng không xoá rc đã biết.
+- M-01: rlagy_treo bắt ngoại lệ của chính thân ca, dọn đủ ba bước rồi ném lại; không đo
+  được tiến trình khác với tiến trình đã chết; chẩn đoán hỏng không thay tín hiệu.
+
+Đặc tả wp1865 r3, review mã lượt 3.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015GtxrbUVNtV7oVRZc9h1zT
+---
+ .claude/dev/agy_route.py         |  88 +++++++++++++++++++-------
+ .claude/dev/agy_route_test.py    |  47 ++++++++++----
+ .claude/dev/launcher_agy_test.py | 105 +++++++++++++++++++++----------
+ 3 files changed, 174 insertions(+), 66 deletions(-)
+
+diff --git a/.claude/dev/agy_route.py b/.claude/dev/agy_route.py
+index 5f408ba3739c2b3a2cd10651a668ffec14a2368f..2ed5ab6bfce69d44a3a0509e5df3d4f7fd9ced36 100644
+--- a/.claude/dev/agy_route.py
++++ b/.claude/dev/agy_route.py
+@@ -6,6 +6,7 @@
+ Mã thoát: 0 xong · 2 cú pháp/cấu hình/nguồn/sàn/chưa duyệt O1-O2 · 3 sub không dùng được · 4 đã chạy rc≠0 · 127 thiếu agy.
+ """
+ import argparse
++import contextlib
+ import hashlib
+ import importlib.util
+ import json
+@@ -174,34 +175,75 @@ _TU_CHOI_CO_RE = re.compile(rb"^Error: --settings[:\s]", re.M)
+ TRAN_DOC_LOI = 65536   # byte đầu của stderr được đọc để phân loại
+ 
+ 
++def _tep_tam():
++    """Tệp tạm, hoặc None khi không tạo được."""
++    try:
++        return tempfile.TemporaryFile()
++    except OSError:
++        return None
++
++
++@contextlib.contextmanager
++def _dong_em(tep):
++    """Đóng `tep` (None thì thôi) khi ra khỏi khối; đóng hỏng không đổi kết quả đã có."""
++    try:
++        yield tep
++    finally:
++        if tep is not None:
++            with contextlib.suppress(OSError):
++                tep.close()
++
++
+ def _doc_dau(tep, tran=None):
+     """`tran` byte đầu (vắng: cả tệp), không dời vị trí dùng chung với tiến trình cháu còn ghi (#1865): `seek` về 0 thì lần ghi muộn đè
+     lên đầu tệp. Windows không có `pread` nên mở handle riêng, chia quyền xoá như tài liệu `tempfile`; `mmap` ở đó tự `lseek` về 0."""
+     if hasattr(os, "pread"):
+         co = os.fstat(tep.fileno()).st_size
+         return os.pread(tep.fileno(), co if tran is None else min(co, tran), 0)
+-    with open(tep.name, "rb", opener=lambda p, f: os.open(p, f | os.O_TEMPORARY)) as rieng:
++    with _dong_em(open(tep.name, "rb", opener=lambda p, f: os.open(p, f | os.O_TEMPORARY))) as rieng:
+         return rieng.read(tran)
+ 
+ 
++def _giet_va_thu_hoi(proc):
++    """Giết cả cây rồi thu hồi, có hạn. Bị ngắt giữa chừng thì làm lại; trả ngoại lệ đầu tiên đã ngắt nó, hoặc None."""
++    ngat = None
++    for _ in range(3):
++        try:
++            _giet_cay(proc)
++            proc.wait(timeout=15)
++            break
++        except subprocess.TimeoutExpired:
++            break
++        except BaseException as e:
++            ngat = e if ngat is None else ngat
++    return ngat
++
++
+ def _chay(lenh, env, timeout, loi=None):
+-    """(rc, stdout); rc None khi quá trần/không chạy được, gồm cả tệp tạm hỏng. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe`
+-    không giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `loi`: tệp tạm nhận stderr; vắng thì bỏ stderr."""
+-    try:
+-        with tempfile.TemporaryFile() as ra:
++    """(rc, stdout); rc None khi quá trần, không chạy được, hoặc rc 0 mà không đọc được stdout. stdin đóng. Ra TỆP TẠM, không ống:
++    Windows giết `cmd.exe` không giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `loi`: tệp tạm nhận stderr;
++    vắng thì bỏ stderr. Lần chờ bị ngắt (Ctrl-C, tín hiệu) thì dọn tiến trình rồi ném tiếp, kể cả khi ngoại lệ ấy thuộc họ OSError."""
++    with _dong_em(_tep_tam()) as ra:
++        if ra is None:
++            return None, ""
++        try:
+             proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL if loi is None else loi)
+-            try:
+-                rc = proc.wait(timeout=timeout)
+-            except subprocess.TimeoutExpired:
+-                _giet_cay(proc)
+-                try:
+-                    proc.wait(timeout=15)
+-                except subprocess.TimeoutExpired:
+-                    pass
+-                return None, ""
+-            return rc, _doc_dau(ra).decode("utf-8", errors="replace")
+-    except OSError:
+-        return None, ""
++        except OSError:
++            return None, ""
++        try:
++            rc = proc.wait(timeout=timeout)
++        except BaseException as e:
++            ngat = _giet_va_thu_hoi(proc)
++            if not isinstance(e, subprocess.TimeoutExpired):
++                raise
++            if ngat is not None:
++                raise ngat
++            return None, ""
++        try:
++            chu = _doc_dau(ra)
++        except OSError:
++            return rc or None, ""   # rc khác 0 tự nó là kết quả; rc 0 cần nội dung
++        return rc, chu.decode("utf-8", errors="replace")
+ 
+ 
+ def _chay_tai(lenh, env, timeout, cwd, **kw):
+@@ -442,12 +484,12 @@ def kiem_sub(agy, env_cha, model, cwd=None):
+         return {"dung": False, "ly_do": kq_nguon["ly_do"], "nhom": "-", "han_muc": "-",
+                 "chan_nguon": True, "bien_nhan": bn}
+     tc = _tang_cuong_co()
+-    try:
+-        with tempfile.TemporaryFile() as loi:
+-            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)
+-            dau_loi = _doc_dau(loi, TRAN_DOC_LOI)
+-    except OSError:   # tệp tạm hỏng ⇒ không đo được, như `_chay`
+-        rc, models_ra, dau_loi = None, "", b""
++    with _dong_em(_tep_tam()) as loi:
++        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)
++        try:
++            dau_loi = b"" if loi is None else _doc_dau(loi, TRAN_DOC_LOI)
++        except OSError:   # chỉ mất bằng chứng phân loại; rc và stdout giữ nguyên
++            dau_loi = b""
+     # #1865 F14: agy từ chối GIÁ TRỊ của cờ bằng rc 1 như lúc chưa đăng nhập, nên phải xem stderr; chỉ để phân loại, không in ra.
+     tu_choi_co = bool(tc) and rc not in (None, 0) and (rc == 2 or _TU_CHOI_CO_RE.search(dau_loi) is not None)
+     if tu_choi_co:
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 63220d190d06cde5e5e8edddbd32f1ab6671d2bd..579999c164aa5bd9341fa465d26e1c3fa1988198 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -569,13 +569,36 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+           # Cháu giữ tệp mà ghi muộn thì phải nối vào cuối: router đọc xong, vị trí dùng chung vẫn ở cuối tệp dài hơn trần.
+           "rc, dem, duoi, m.TANG_CUONG_SETTINGS = 1, 0, 200000, co; k = m.kiem_sub('agy', e, None)\n"
+           "cuoi = k.get('tu_choi_co') is True and os.lseek(cu, 0, os.SEEK_CUR) == os.fstat(cu).st_size\n"
+-          # Tệp tạm không tạo hay không đọc được: phép đo ra rc None, không ném, dù stderr có lời từ chối cờ.
++          # Tệp tạm hỏng lúc tạo, đọc, đóng: `_chay` với rc 0 và 3, rồi `kiem_sub` với rc 0, 1, 2 [dung, tu_choi_co, nêu rc=1].
++          "tao, io = tempfile.TemporaryFile, []\n"
+           "def hong(*a, **k): raise OSError(24, sen)\n"
+-          "io = []\n"
+-          "for noi, ten in ((tempfile, 'TemporaryFile'), (m, '_doc_dau')):\n"
+-          " cu_ham = getattr(noi, ten); setattr(noi, ten, hong); k = m.kiem_sub('agy', e, None)\n"
+-          " io.append([that([sys.executable, '-c', ''], e, 30) == (None, ''), 'rc=None' in k['ly_do'], 'tu_choi_co' in k, sen in str(k)]); setattr(noi, ten, cu_ham)\n"
+-          "print(json.dumps([thang, kq, cuoi, io]))")
++          "class Dong:\n"
++          " def __init__(self): self.tep = tao()\n"
++          " def __getattr__(self, ten): return getattr(self.tep, ten)\n"
++          " def close(self): self.tep.close(); hong()\n"
++          "def ks(rc):\n"
++          " m._chay = lambda *a, **k: (rc, ''); k = m.kiem_sub('agy', e, None); return [k['dung'], 'tu_choi_co' in k, 'rc=1' in k['ly_do']]\n"
++          "for noi, ten, thay in ((tempfile, 'TemporaryFile', hong), (m, '_doc_dau', hong), (tempfile, 'TemporaryFile', Dong)):\n"
++          " cu_ham = getattr(noi, ten); setattr(noi, ten, thay)\n"
++          " io.append([that([sys.executable, '-c', f'import sys; sys.stdout.write(\"ra\"); sys.exit({ma})'], e, 30) for ma in (0, 3)] + [ks(x) for x in (0, 1, 2)]); setattr(noi, ten, cu_ham)\n"
++          # Lần chờ bị ngắt (trước hay sau khi giết): tiến trình được thu hồi, ngoại lệ đi ra; quá hạn thường thì không ném.
++          "def cho_ngat(*nem):\n"
++          " nem, giu = list(nem), []\n"
++          " def mo(a, **k):\n"
++          "  p = goc(a, **k)\n"
++          "  if a[0] != sys.executable: return p\n"
++          "  cho = p.wait; giu.append(p)\n"
++          "  def wait(timeout=None):\n"
++          "   x = nem.pop(0) if nem else None\n"
++          "   if x: raise x\n"
++          "   return cho(timeout=timeout)\n"
++          "  p.wait = wait; return p\n"
++          " subprocess.Popen, kq = mo, 'im'\n"
++          " try: that([sys.executable, '-c', 'import time; time.sleep(60)'], e, .2)\n"
++          " except BaseException as x: kq = type(x).__name__\n"
++          " subprocess.Popen = goc; xong = giu[0].returncode is not None; giu[0].kill(); return [kq, xong]\n"
++          "cho_hong = [cho_ngat(TimeoutError()), cho_ngat(None, KeyboardInterrupt()), cho_ngat()]\n"
++          "print(json.dumps([thang, kq, cuoi, io, cho_hong]))")
+     p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+     bang(t, "KHONG PHAI TEP THUONG" not in p.stderr, "S_ISREG: stderr cua models phai vao tep thuong")
+     kq = json.loads(p.stdout) if p.returncode == 0 else None
+@@ -583,7 +606,6 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+     bang(t, kq[0], "_chay phai trao thang tep loi cho Popen")
+     bang(t, kq[1] == [[False, False, h[3], False] for h in hang], f"kiem_sub tu choi co: {kq[1]}")
+     bang(t, kq[2], "doc stderr lam doi vi tri dung chung voi tien trinh chau")
+-    bang(t, kq[3] == [[True, True, False, False]] * 2, f"tep tam hong phai ra rc None: {kq[3]}")
+     rc, _, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=b.tao_ban("chua", p0="None", o2="None"))
+     bang(t, rc == 2 and _dem(nk, "run") == 0 and "P0" in err, f"chua duyet O2 phai rc 2: rc={rc} {nk} {err}")
+     # Bản thật chạy theo O1 (P0): cờ tăng cường đứng ĐẦU mọi lệnh trừ `--version`, đúng giá trị P0 đã đo.
+@@ -616,6 +638,9 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+         rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi + SEN_LOI), modun=ban_o1)
+         bang(t, rc == (2 if tu_choi else 3) and [x["kieu"] for x in nk] == ["version", "models"] and SEN_LOI not in out + err and "chan nguon" not in err
+              and ("tu choi co tang cuong --settings" in err) == tu_choi and ("chua dang nhap" in err) != tu_choi, f"models rc={rc_m} {loi!r}: rc={rc} {nk} {err}")
++    rc_ks = [[True, False, False], [False, False, True], [False, True, False]]
++    bang(t, kq[3] == [[[None, ""], [None, ""], *rc_ks], [[None, ""], [3, ""], *rc_ks], [[0, "ra"], [3, "ra"], *rc_ks]], f"tep tam hong: {kq[3]}")
++    bang(t, kq[4] == [["TimeoutError", True], ["KeyboardInterrupt", True], ["im", True]], f"cho bi ngat phai don roi nem tiep: {kq[4]}")
+     sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.loads(sys.argv[3]); "
+           "a, ev, bn = m.chuan_bi_kiem_khoa(e, agy_bin=sys.argv[2]); m.kiem_lai_bien_nhan(bn, e); doi=False\ntry:\n m.kiem_lai_bien_nhan(bn, dict(e, TL_AGY_BIN='khac', KHOA_KHAC='1'))\nexcept m.LoiCauHinh:\n doi=True\nprint(json.dumps({'bn': bn, 'doi': doi}))")
+     if b.log.exists(): b.log.unlink()
+@@ -684,7 +709,7 @@ DB = [
+     ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_bo_tran_doc", "_doc_dau(loi, TRAN_DOC_LOI)", "_doc_dau(loi)", "ragy_b1_san_phien_ban_va_bien_nhan"),
+-    ("F14_stderr_khong_phai_tep", "with tempfile.TemporaryFile() as loi:", 'with open(os.devnull, "wb+", 0) as loi:', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_stderr_khong_phai_tep", "with _dong_em(_tep_tam()) as loi:", 'with open(os.devnull, "wb+", 0) as loi:', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("F14_lo_stderr", 'f"agy tu choi co tang cuong', 'f"{dau_loi!r} agy tu choi co tang cuong', "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("R2_loc_phan_biet_hoa_thuong", "    ku = ten.upper()\n", "    ku = ten\n", "ragy_env_khoa"),
+@@ -703,9 +728,9 @@ DB = [
+      "", "ragy_khong_in_khoa"),
+     ("N14_goi_models_hai_lan", "    san = doc_san(env_cha)\n",
+      '    san = doc_san(env_cha)\n    _chay([agy, "models"], env, MODELS_TIMEOUT)\n', "ragy_it_lan_do"),
+-    ("N18_usage_truoc_models", '            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n',
+-     '            _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
+-     '            rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n', "ragy_chua_dang_nhap_khong_treo"),
++    ("N18_usage_truoc_models", '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n',
++     '        _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, None, cwd_thuc)\n'
++     '        rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc, loi=loi)\n', "ragy_chua_dang_nhap_khong_treo"),
+     ("P3_bo_rc127", "    if not agy:\n", "    if False:\n", "ragy_khong_chay_duoc_agy"),
+     ("P3_oserror_rc0",
+      '    except OSError as e:\n        print(f"agy_route: khong chay duoc {lenh[0]} ({type(e).__name__})", file=sys.stderr)\n        return 4\n',
+diff --git a/.claude/dev/launcher_agy_test.py b/.claude/dev/launcher_agy_test.py
+index b4e84645b8a9d8cbd4c1dde780a8e9bb9d72c14c..b8f903e088e9712ab5b6cbb5763edd9ec8677008 100644
+--- a/.claude/dev/launcher_agy_test.py
++++ b/.claude/dev/launcher_agy_test.py
+@@ -652,8 +652,12 @@ def rlagy_treo(b):
+     route = b.m._nap_agy_route()
+     b.m._nap_agy_route = lambda: route
+     def con_song(pid):
+-        if os.name != "nt":
+-            return b.m._con_song(pid)
++        if os.name != "nt":   # hết tiến trình hay zombie là chết; lỗi khác thì ném, vì không đo được khác đã chết (#1865)
++            try:
++                os.kill(pid, 0)
++                return not os.path.isdir("/proc/self") or Path(f"/proc/{pid}/stat").read_text(encoding="latin-1").rpartition(")")[2].split()[0] not in "ZX"
++            except (ProcessLookupError, FileNotFoundError):
++                return False
+         import _winapi
+         try:
+             h = _winapi.OpenProcess(0x100000, False, pid)  # SYNCHRONIZE
+@@ -671,35 +675,55 @@ def rlagy_treo(b):
+         log, thoat = Path(b.env["LOG"]), Path(b.env["LOG"]+".thoat")
+         goc, doi, cho = b.m.subprocess.Popen, [], None
+         def cho_san_sang(timeout):
+-            if doi:
+-                return cho(timeout=timeout)
+-            doi.append(timeout)
+-            while log.read_bytes().count(b"\n") < len(goi):
+-                if time.monotonic() >= bat_dau + 10 or b.p.poll() is not None:
+-                    b.loi_cli = RuntimeError("khong san sang")
+-                    break
+-                time.sleep(.01)
+-            if kieu == "cong":
+-                thoat.touch()
+-            return cho(timeout=min(timeout,2) - (.65 if kieu == "cong" else 0))  # trừ models sau khi /usage sẵn sàng
++            try:
++                if doi:
++                    return cho(timeout=timeout)
++                doi.append(timeout)
++                while log.read_bytes().count(b"\n") < len(goi):
++                    if time.monotonic() >= bat_dau + 10 or b.p.poll() is not None:
++                        raise RuntimeError("khong san sang")
++                    time.sleep(.01)
++                if kieu == "cong":
++                    thoat.touch()
++                return cho(timeout=min(timeout,2) - (.65 if kieu == "cong" else 0))  # trừ models sau khi /usage sẵn sàng
++            except subprocess.TimeoutExpired:
++                raise
++            except Exception as e:   # doctor nuốt lỗi giàn này, nên giữ riêng để không thành tín hiệu của chốt
++                b.loi_cli = e
++                raise
+         def mo(*a, **kw):
+             nonlocal cho
+-            p = b.p = goc(*a, **kw)
++            try:
++                p = b.p = goc(*a, **kw)
++            except Exception as e:
++                b.loi_cli = e
++                raise
+             cho, p.wait = p.wait, cho_san_sang
+             return p
+         def da_don(giay):
+             fin = time.monotonic()+giay
+-            while any(con_song(json.loads(x)[0]) for x in log.read_text().splitlines()):
++            while True:   # không đo được thì thử tới hết hạn rồi mới ném
++                loi_do = None
++                try:
++                    if not any([con_song(json.loads(x)[0]) for x in log.read_text().splitlines()]):
++                        return True
++                except Exception as e:
++                    loi_do = e
+                 if time.monotonic() >= fin:
++                    if loi_do:
++                        raise loi_do
+                     return False
+                 time.sleep(.02)
+-            return True
+         def goc_xong(giay):   # #1865 F16: máy bận thì gốc thoát chậm hơn con, nên chờ có hạn thay cho một lần poll()
+             try:
+                 cho(timeout=giay)
+             except subprocess.TimeoutExpired:
+                 return False
+             return True
++        def bao(chu):   # chẩn đoán hỏng thì thôi, không thay tín hiệu hay bỏ bước dọn
++            with contextlib.suppress(Exception):
++                print(f"rlagy_treo/{kieu}: {chu()}", file=sys.stderr)
++        loi, hong = None, []
+         try:
+             thoat.unlink(missing_ok=True)
+             with patch.object(b.m.subprocess, "Popen", mo), patch.object(b.m, "time", types.SimpleNamespace(
+@@ -709,22 +733,24 @@ def rlagy_treo(b):
+             b.chot(doi and 0 < doi[0] <= 1.01 and route.MODELS_TIMEOUT == 120, "han")
+             con, goc_thoat = da_don(1), goc_xong(8)
+             if not (con and goc_thoat):
+-                print(f"rlagy_treo/{kieu}: con da don={con} goc da thoat={goc_thoat} goc={b.p.pid} nhat ky={log.read_text()!r}", file=sys.stderr)
++                bao(lambda: f"con da don={con} goc da thoat={goc_thoat} goc={b.p.pid} nhat ky={log.read_text()!r}")
+             b.chot(con and goc_thoat, "don")
+-        finally:   # #1865 F16: việc nào hỏng cũng làm đủ cả ba; lỗi dọn gắn vào ngoại lệ đang ném chứ không thay nó
+-            dang_nem, hong = sys.exc_info()[1], []
+-            for ten, xong in (("bao thoat", lambda: thoat.touch() is None), ("goc", lambda: not cho or goc_xong(10)), ("con", lambda: da_don(10))):
+-                try:
+-                    if not xong():
+-                        hong.append(f"{ten}: con song")
+-                except Exception as e:
+-                    hong.append(f"{ten}: {e!r}")
+-            if hong:
+-                loi_don = f"rlagy_treo/{kieu}: don chua xong: {hong}"
+-                print(loi_don, file=sys.stderr)
+-                if dang_nem is None:
+-                    raise RuntimeError(loi_don)
+-                dang_nem.add_note(loi_don)
++        except BaseException as e:
++            loi = e
++        # #1865 F16: việc dọn nào hỏng cũng làm đủ cả ba; lỗi dọn gắn vào ngoại lệ của thân ca chứ không thay nó.
++        for ten, xong in (("bao thoat", lambda: thoat.touch() is None), ("goc", lambda: not cho or goc_xong(10)), ("con", lambda: not cho or da_don(10))):
++            try:
++                if not xong():
++                    hong.append(f"{ten}: con song")
++            except Exception as e:
++                hong.append(f"{ten}: {e!r}")
++        if hong:
++            bao(lambda: f"don chua xong: {hong}")
++            if loi is None:
++                raise RuntimeError(f"don chua xong: {hong}")
++            loi.add_note(f"don chua xong: {hong}")
++        if loi is not None:
++            raise loi
+ 
+ def rlagy_khong_job(b):
+     """#1813: không gán được Job Object thì quá hạn vẫn phải dừng đúng cây của mình."""
+@@ -888,8 +914,23 @@ DOT_BIEN_ROUTE = [
+     ('.encode("utf-8", "surrogatepass")).hexdigest()', '.encode("utf-8")).hexdigest()', rlagy_khop_bo_loc, "bam_router"),
+ ]
+ 
++@contextlib.contextmanager
++def _thu_muc_tam():
++    """Xoá hỏng (Windows, khi còn tiến trình con giữ chỗ) thì gắn vào ngoại lệ của ca, không thay nó (#1865)."""
++    td = tempfile.TemporaryDirectory()
++    try:
++        yield td.name
++    except BaseException as e:
++        try:
++            td.cleanup()
++        except OSError as x:
++            e.add_note(f"don chua xong: {x!r}")
++        raise
++    td.cleanup()
++
++
+ def chay(ca, nguon, route_src=None):
+-    with tempfile.TemporaryDirectory() as tam, patch.object(sys, "dont_write_bytecode", True), \
++    with _thu_muc_tam() as tam, patch.object(sys, "dont_write_bytecode", True), \
+             patch.object(tempfile, "tempdir", tam), patch.dict(os.environ, dict(HOME=tam, USERPROFILE=tam, PATH=tam, TEMP=tam, TMP=tam, TMPDIR=tam, **{
+                 k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}), clear=True):
+         s = San(ca.__name__, nguon, tam)
+-- 
+2.43.0
+

@@ -1,0 +1,159 @@
+Reviewed spec: 6541cdb59ec1e719fc5774767d2617c4d71d97956e10107aacd29e9c92f81e94
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+| ID | `class_slug` (lượt 2) | Nhãn | Bằng chứng tự đọc từ r3, script và mã |
+|---|---|---|---|
+| D-02 | `spec-nghiem-thu-xanh-gia` | **VÁ HỜ** | Đã đóng cả bốn lỗi lớn của lượt 2 ở [wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md#L74-L110): đặt chuỗi canh gác sau dòng quyết định ở mọi hàng cả hai bảng; thêm hàng 3 bảng 1 (dòng hai + khoảng trắng sau `--settings`) và hai đột biến tương ứng; thêm biên 64 KiB (`65000`/`65536`) + đột biến bỏ trần; đột biến thứ 12 chép chính stderr đã đọc vào `ly_do`; bảng 2 kiểm `stat.S_ISREG` trên `loi` trao cho `_chay` + đột biến thứ 10. Còn khe P3 hẹp ở cách kiểm tệp tạm: bảng 2 thay `_chay` bằng đồ giả nên không kiểm `Popen(..., stderr=loi)` trong `_chay`, và đột biến thứ 10 ở [ban-thu-r3.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/ban-thu-r3.patch#L139) (`open(os.devnull, "w+b")`) chết ngay ở bảng 1 trước khi tới chốt `S_ISREG` ở bảng 2 (hạ xuống **P3**). |
+| D-08 | `spec-dieu-kien-nen-chua-khep` | **ĐÃ VÁ THẬT** | [do_nen.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/do_nen.py#L4-L18) khoá byte thêm `scripts/tl_core/agent_creds_id.py` (đủ 8 tệp) và mọi ký hiệu mức module mang `agy`/`antigravity` cùng `_ten_lenh_chuan` của `launcher.py` (gồm `_chay_agy_doctor`); [wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md#L33-L36) thêm phần *Hành vi* bắt buộc trên B sạch (Linux) trước cấp lease: `tung_ca.py` 56/56 `passed`, bốn bộ A4 đạt 70/88/33/22 đột biến (143 mỏ neo trên `launcher.py`), `goc_cham.py` khớp cột B bảng A2; nhánh Windows của B tiếp tục được đo trực tiếp ở cặp B/T của A4 & A2. |
+| D-09 | `tai-lieu-agy-lech-ma` | **ĐÃ VÁ THẬT** | Đọc từng câu [tai-lieu.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/tai-lieu.patch#L1-L78): (1) đồng bộ [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md#L469) (`mà không phải từ chối cờ tăng cường`); (2) nêu đủ ranh giới `:`/khoảng trắng và trần 64 KiB đúng Mục tiêu 1 (`L16-18`); (3) biên bản P0 gắn rõ bản đo ở từng gạch, tách hẳn mục `Đo thêm 25-12-2026` cho Linux `1.6.4` (`043f28fe…`) và sửa dòng cuối thành `hai bản ấy, trừ dòng dưới` (`L21-39`), không câu nào rộng hơn [verdict-7.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/verdict-7.md#L62-L75) hay Mục tiêu 1. |
+| D-10 | `spec-nghiem-thu-xanh-gia` | **ĐÃ VÁ THẬT** | A2 ([wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md#L111-L118)) tính rõ 3 giây do `_chay_agy_doctor` ăn trước (ngưỡng `3 + 8 = 11 s`) và kẹp hai phía bằng `D = 9` (xanh) và `D = 15` (`TinHieuChotCa` ở `don`, kèm `goc da thoat=False`), khoá hạn chờ gốc trong `[6, 12]` giây; giữ `D = 60` + đối chứng `pass` để khoá khối `finally:` khi `goc_xong(4)` quá hạn; Mục tiêu 3 (`L54`) cấm đoản mạch phép chờ thứ hai trong `finally:`; suất Windows (`L155`) bổ sung `bảng A2 kèm đối chứng`. |
+| D-11 | `spec-nghiem-thu-xanh-gia` | **ĐÃ VÁ THẬT** | A4 ([wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md#L123)) khoá `CHI_POSIX` của T bằng đúng `CHI_POSIX` của B (hai tên `R2_loc_phan_biet_hoa_thuong`, `R8_bo_kill_truc_tiep`), cấm đưa đột biến mới vào tập ấy và chốt số đột biến Windows của `agy_route_test.py` ở T bằng `B + 12` (`68 + 12 = 80`), ba bộ kia giữ `88, 33, 22`. |
+
+Kiểm riêng ba script: [do_nen.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/do_nen.py), [goc_cham.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/goc_cham.py), [tung_ca.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/tung_ca.py) đo đúng điều r3 nói, không có đường xanh giả.
+
+## Đã đọc gì
+
+Chỉ dùng `read_file`: [wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md), [wp1865-r2.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r2.md), [wp1865-r1.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r1.md), [issue-1865.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/review/dac_ta-1/issue-1865.md), [dac_ta-1/stdout.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/review/dac_ta-1/stdout.log), [dac_ta-2/stdout.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/review/dac_ta-2/stdout.log), [dac_ta-1.json](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/review/verdict_lop/dac_ta-1.json), [dac_ta-2.json](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/review/verdict_lop/dac_ta-2.json), [tai-lieu.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/tai-lieu.patch), [ban-thu-r3.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/ban-thu-r3.patch), [do_nen.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/do_nen.py), [goc_cham.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/goc_cham.py), [tung_ca.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/tung_ca.py), [verdict-7.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/verdict-7.md); mã nguồn [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py), [agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py), [launcher_agy_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_api_test.py), [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py), [cloud_agent_creds.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/cloud_agent_creds.py), [agent_creds_id.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/scripts/tl_core/agent_creds_id.py), [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md); luật [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/THE_VONG_VA_REVIEW.md), [soan-spec/SKILL.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/skills/soan-spec/SKILL.md), các ADR 0053/0055/0060/0062/0063/0067/0069, [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py), [lease_publish.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/lease_publish.py), [bien_nhan_v2.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/bien_nhan_v2.py), [ci_dang_ky_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/ci_dang_ky_test.py), [windows-testing.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/references/windows-testing.md), [CLAUDE.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/CLAUDE.md), [ci.yml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.github/workflows/ci.yml).
+
+## Bảng F4, F14, F15, F16
+
+| Finding | Khớp gốc verdict-7 & Issue? | Nhận xét trọng yếu |
+|---|---|---|
+| **F4** (`ten-lenh-tach-theo-nen-chay`) | **Đạt** | Khai giới hạn hợp `ADR-0068` Q1 mục 7, Issue #1865 và phương án 2 của [verdict-7.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/verdict-7.md#L48-L51), có dẫn `[comment 8067874105]`. Lý do khớp mã: `_ten_lenh_chuan` ([launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L227-L233)) và `_kiem_lenh_agy_run` (`L3027`) chỉ so chuỗi thành phần cuối, không nhận ra bản sao hay liên kết đổi tên; lối này cũng tránh đụng `launcher.py` đang do `wp1906` giữ. |
+| **F14** (`tu-choi-co-tang-cuong-ra-rc3`) | **Đạt** | Giải đúng gốc `rc=1` + stderr: so byte trên 64 KiB đầu của tệp tạm (không treo cháu `.cmd` trên Windows, không lỗi mã hoá, chịu CRLF nhờ `[:\s]` + `re.M`), loại `rc=None`, tách `tu_choi_co: True` (giữ `chan_nguon: False`) nên `doctor --kiem-song` trả `KHONG_DO_DUOC` lời chung đúng [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L5484-L5518); giới hạn ANSI/BOM/UTF-16 khai rõ fail-closed ở `chua_do_duoc`. |
+| **F15** (`tai-lieu-agy-lech-ma`) | **Đạt** | [tai-lieu.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/tai-lieu.patch) tách rõ bản đo cho từng gạch P0, thêm `GOOGLE_API_KEY` vào `Chưa đo ở bản nào`, sửa cả hai câu `doctor` (`--settings` chọn `gemini`), cập nhật `agy-han-muc`, hành vi Mục tiêu 1, dòng 469 và bảng `Mã thoát`. |
+| **F16** (`ca-don-cay-chap-chon-windows`) | **Đạt** | Chờ gốc 8 s, không đè `TinHieuChotCa` ở `finally:`, chờ đủ cả gốc lẫn con, in đúng dòng chẩn đoán stderr; đột biến `don` vẫn chết đúng `("rlagy_treo", "don")` trên cả Linux và Windows vì gốc chết ngay còn con sống. |
+
+## Bảng A1 đến A5
+
+| Tiêu chí | ĐẠT/ĐỎ phân biệt bằng máy? | Đường xanh giả | Đỏ vô can / không đo được | Finding |
+|---|---|---|---|---|
+| **A1** | Có | Khe P3 hẹp: `_chay` nhận tệp thường nhưng tự mở `PIPE` trong `Popen` rồi chép vào `loi` vẫn qua bảng 1–2; đột biến `os.devnull` ở bản thử chết ở bảng 1 trước chốt `S_ISREG` | — | **D-02** (P3) |
+| **A2** | Có | Không (`D=9` và `D=15` kẹp hạn gốc trong `[6, 12]` s; `D=60` + đối chứng `pass` khoá `finally:`) | Không (`D=9` dư ≥ 2 s, `D=15` dư ≥ 3 s kể cả khi `da_don(1)` mất 1 s) | — |
+| **A3** | Có (so từng byte `tai-lieu.patch`) | Không | — | — |
+| **A4** | Có (`tung_ca.py` 56 ID + 4 bộ + lặp 20 lượt) | Không (`CHI_POSIX(T) == CHI_POSIX(B)` và Windows `B + 12`) | Máy `DESKTOP-T9R33P2` cố định chưa đo được `list_devices` | — |
+| **A5** | Có | Không (đủ 4 tệp, ≤ 450 dòng thêm, `core.abbrev 7`, ruff delta, `doctrine-scan`, `doc-claims-check` so với B, selftest, CI, M9) | — | — |
+
+## Phân loại Windows, Review Class và `full_mutant_audit`
+
+Theo đúng thứ tự `ADR-0060` M3 ([0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L57-L66), [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py#L3467-L3485)):
+1. **Bước 1** (làn lưu trữ M8 — chỉ `ops/reviews/**`, `ops/land/**`): **không khớp** (diff chạm `.claude/dev/*.py`, `docs/GOI_AGENT_DA_NEN.md`).
+2. **Bước 2 (`required`)**: **khớp đầu tiên — dừng tại đây**, thoả cả ba vế: chạm `.claude/dev/**`; thêm/sửa dòng chứa `subprocess` trong `*.py` ([ban-thu-r3.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/ban-thu-r3.patch#L26)); đặc tả khai `windows: required` (`L26`).
+
+- **`review_class`**: **`sensitive`** (`PROTOCOL §8` fail-closed và [lease_publish.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/lease_publish.py#L57-L65)).
+- **`full_mutant_audit`**: **`required`** (`ADR-0060` M9, `packet_loop.py:3463`: chạm `.claude/dev/**`).
+- **Tập test bắt buộc A4 vs M3 & K6**: **Đúng cả M3 và K6** — chạy đủ 56 ID của cả 4 bộ (`20+19+8+9`) trên cả B và T qua `tung_ca.py`, xuất JSON đúng khuôn K6 (`sha`, `os: "Windows"`, `tests` không trùng, đều `passed`), và khoá `CHI_POSIX` không đổi.
+
+## Findings
+
+- **D-02 · `spec-nghiem-thu-xanh-gia` · P3** — [wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865-r3.md#L50), `L99`, `L107`: *"stderr nhận bằng tệp tạm, không bằng ống, để tiến trình cháu còn giữ tệp không làm treo... tệp stderr mà `_chay` nhận là tệp thường (`stat.S_ISREG`), không phải ống."* và đột biến *"thay tệp tạm bằng thứ không phải tệp thường"*.
+  - **Phản chứng**: Bảng 2 A1 thay `m._chay` bằng đồ giả nên chỉ xác minh `kiem_sub` truyền tệp thường vào `_chay`, không xác minh `_chay` truyền thẳng `stderr=loi` (chứ không mở `stderr=subprocess.PIPE` rồi chép vào `loi`) cho `subprocess.Popen` ([agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L176)). Đồng thời ở [ban-thu-r3.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1865/do/ban-thu-r3.patch#L139), đột biến `open(os.devnull, "w+b")` chết ở bảng 1 do mất byte stderr trước khi chạm chốt `stat.S_ISREG` ở bảng 2, nên bỏ hẳn `stat.S_ISREG` đột biến vẫn chết. Xếp **P3** vì không có nguồn tự nhiên nào khiến executor tạo `TemporaryFile` ở `kiem_sub` rồi lại mở `PIPE` ở `_chay` ngay cạnh `stdout=ra`, và review mã soi trực tiếp dòng `Popen` ấy.
+  - **Hướng sửa chung**: Khi thi công (hoặc ở packet sau), kiểm thêm `Popen(..., stderr=loi)` là `S_ISREG` (qua patch `subprocess.Popen` trên `_chay`) hoặc đặt chốt `S_ISREG` chạy trước bảng 1.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / lý do vá riêng |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | D-02 | **P3** | A1–A5 (`L72-131`), Mục tiêu 1–3, `goc_cham.py`, `tung_ca.py`, `ban-thu-r3.patch` | Khe P3 hẹp tại ranh giới `_chay → Popen` và thứ tự diệt đột biến tệp thường; các biểu hiện P2 (D-02 cũ, D-10, D-11) đã đóng. |
+| `spec-dieu-kien-nen-chua-khep` | — (đóng) | `null` | `nguon_cap_viec và mốc` (`L31-45`), `do_nen.py`, `launcher.py`, `agent_creds_id.py` | Đã đóng trọn bằng phần tĩnh (8 tệp + AST `agy`/`_ten_lenh_chuan`) cộng phần hành vi B trước lease (D-08 `ĐÃ VÁ THẬT`). |
+| `tai-lieu-agy-lech-ma` | — (đóng) | `null` | `tai-lieu.patch`, `GOI_AGENT_DA_NEN.md:1-1118`, Mục tiêu 1/4/5, `verdict-7.md` | Đã đóng trọn trong `tai-lieu.patch` ghim byte ở A3 (D-09 `ĐÃ VÁ THẬT`). |
+
+Các lớp đã soi mà sạch ở lượt này: `ten-lenh-tach-theo-nen-chay`, `tu-choi-co-tang-cuong-ra-rc3`, `ca-don-cay-chap-chon-windows`, `spec-tu-mau-thuan`, `spec-tu-dat-diem-dung`.
+
+## Bảng săn
+
+| # | Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|---|
+| 1 | A1 không bắt được `_chay` dùng `stderr=PIPE` chép vào `loi`, và đột biến `os.devnull` chết ở bảng 1 trước `S_ISREG` | `wp1865-r3.md:50,90-108`, `ban-thu-r3.patch:113-139`, `agy_route.py:172-177` | **LỖI** (P3, giữ ở **D-02**) |
+| 2 | `do_nen.py:12` bỏ sót phép gán tuple và phần hành vi trên Linux bỏ sót nhánh Windows của `_job_windows`/`_giet_windows` | `do_nen.py:7-14`, `launcher.py:515,975,1424,5424-5455`, `wp1865-r3.md:33-36,121-125` | **KHÔNG PHẢI LỖI** (hằng/hàm `agy` là gán đơn/`def`; `_chay_agy_doctor` khoá tĩnh; B vẫn đo trực tiếp trên Windows ở A4/A2) |
+| 3 | `_chay_tai(..., loi=loi)` làm gãy `ragy_khong_chay_duoc_agy` (mock `_chay` 3 tham số) hoặc mỏ neo 70 đột biến cũ và 5 `DOT_BIEN_ROUTE` | `agy_route_test.py:424,604,650,678`, `launcher_agy_test.py:34,869-877`, `ban-thu-r3.patch:31-37,150-161` | **KHÔNG PHẢI LỖI** (`--version` không truyền `loi`; `_chay_tai` dùng `**kw`; chỉ `N18` đổi mỏ neo theo Mục tiêu 2) |
+| 4 | Trên Windows chậm, `da_don(1)` ăn thêm tới 1 s làm bảng A2 đỏ oan `D=9` hay xanh giả `D=15` | `goc_cham.py:6-24`, `launcher.py:5435-5451`, `ban-thu-r3.patch:170-185`, `wp1865-r3.md:111-118` | **KHÔNG PHẢI LỖI** (ngưỡng `11..12 s`: `D=9` dư ≥ 2 s, `D=15` dư ≥ 3 s) |
+| 5 | `goc_cham.py` chỉ làm chậm gốc nên A2 không đo riêng việc `finally:` không đoản mạch `da_don(3)` khi `goc_xong(4)` hỏng | `wp1865-r3.md:54,111-118`, `goc_cham.py:10-24`, `ban-thu-r3.patch:183-185` | **KHÔNG PHẢI LỖI** (không mở đường xanh giả cho chốt `don`; khối `finally:` 3 dòng kiểm thẳng lúc review mã) |
+| 6 | `tai-lieu.patch` sinh cờ `doc-claims-check --strict` hoặc mâu thuẫn phần khác ngoài dòng 466–578 của `GOI_AGENT_DA_NEN.md` | `tai-lieu.patch:1-78`, `GOI_AGENT_DA_NEN.md:1-250,420-1118`, `packet_loop.py:1780-1792` | **KHÔNG PHẢI LỖI** |
+| 7 | YAML, dòng khai trần (`ADR-0053`/`0055`/`0069`), H1, `luat_dung`, `pham_vi_e`, `hinh_dang_ke_thua` lệch K1 (`ADR-0062`/`0063`), `ADR-0067` hay `ADR-0069` Q2–Q4 | `wp1865-r3.md:1-30,160-193`, `dac_ta-1.json`, `dac_ta-2.json`, `packet_loop.py:3600-3636,3720-3724`, `0067/0069` | **KHÔNG PHẢI LỖI** |
+| 8 | A4 ghim máy `DESKTOP-T9R33P2` (`L124`) hẹp hơn `ADR-0058` (`mọi máy Windows của chủ kho Online`) gây hỏi E2 thừa | `wp1865-r3.md:124`, `PROTOCOL_DA_PHIEN.md` §20 (`ADR-0058`), `windows-testing.md:10-13` | **KHÔNG ĐO ĐƯỢC** (không gọi được `list_devices` và thiếu tệp thô ADR-0058) |
+
+## Phần không kiểm được
+
+- Không chạy lệnh/mạng: không tự tính SHA-256 của `wp1865-r3.md`, 4 tệp ở `ops/specs/wp1865/do/` và kết quả sau `git apply tai-lieu.patch`; không chạy `do_nen.py`, `goc_cham.py`, `tung_ca.py`, `ban-thu-r3.patch`, 4 bộ test, `ruff`, `doc-claims-check` hay `tl.py --selftest` trên Linux/Windows; không xác minh được OID land `ADR-0053`/`0055` bằng `git cat-file`/`rev-list`, nội dung `[comment 8067874105]`, 11 bản ghi trong tag `luu-tru/ops/wp1860-r1-review`, nhánh `wp1906` (PR #1925), `list_devices`, tệp `bang-chung-7.md` đã mất và tệp thô các ADR 0050/0057–0059/0065/0068/0070 (đã đối chiếu qua `PROTOCOL §20`, `§1.1`, `§8.3`, `§12`, `packet_loop.py`, `ADR-0060/0067/0069`).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6541cdb59ec1e719fc5774767d2617c4d71d97956e10107aacd29e9c92f81e94",
+  "luc": "2026-12-25T14:45:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/3",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp1865-r3.md:74-110 đã khoá sentinel ở cả hai bảng, hàng dòng hai + khoảng trắng sau --settings, biên 64 KiB (65000/65536), rò stderr thực từ dau_loi và stat.S_ISREG trên loi trao cho _chay kèm 12 đột biến; chỉ còn khe P3 hẹp là bảng 2 mock _chay nên không kiểm Popen(..., stderr=loi) trong _chay, và đột biến open(os.devnull, 'w+b') ở ban-thu-r3.patch:139 chết ở bảng 1 trước khi tới chốt S_ISREG ở bảng 2."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_nen.py:4-18 đã khoá byte 8 tệp (thêm scripts/tl_core/agent_creds_id.py) cùng mọi ký hiệu agy/antigravity và _ten_lenh_chuan trong launcher.py; wp1865-r3.md:33-36 bổ sung phần hành vi bắt buộc trên B sạch trước lease (tung_ca.py 56/56 passed, bốn bộ A4 đạt 70/88/33/22 đột biến, goc_cham.py khớp cột B bảng A2), và nhánh Windows của B tiếp tục đo trực tiếp ở cặp B/T của A4 và A2."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "tai-lieu.patch:1-78 đã đồng bộ GOI_AGENT_DA_NEN.md:469, nêu đủ ranh giới ':'/khoảng trắng và trần 64 KiB đúng Mục tiêu 1, gắn rõ bản đo ở từng gạch P0, tách mục Đo thêm 25-12-2026 (Linux 1.6.4, sha256 043f28fe...) khỏi câu 'hai bản ấy, trừ dòng dưới', sửa cả hai câu doctor và bảng Mã thoát; không câu nào rộng hơn verdict-7.md hay Mục tiêu 1."
+    },
+    {
+      "finding_id_truoc": "D-10",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1865-r3.md:111-118 tính rõ 3 giây do _chay_agy_doctor chờ trước (ngưỡng 3+8=11s) và dùng D=9 (xanh) cùng D=15 (TinHieuChotCa ở don kèm goc da thoat=False) để kẹp hạn chờ gốc trong [6, 12]s; giữ D=60 kèm đối chứng pass để khoá finally: khi goc_xong(4) quá hạn; Mục tiêu 3 (L54) cấm đoản mạch phép chờ trong finally: và suất Windows (L155) gồm đủ bảng A2 kèm đối chứng."
+    },
+    {
+      "finding_id_truoc": "D-11",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1865-r3.md:123 khoá CHI_POSIX của T bằng đúng CHI_POSIX của B (hai tên R2_loc_phan_biet_hoa_thuong, R8_bo_kill_truc_tiep), cấm đưa đột biến mới vào CHI_POSIX và chốt số đột biến Windows của agy_route_test.py ở T bằng B+12 (68+12=80)."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

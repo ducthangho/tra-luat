@@ -1,0 +1,100 @@
+Reviewed commit: ac5a46969655af27b7623b6a1b1d8b46654a3060
+
+## Đã đọc gì
+
+Chỉ dùng `read_file`: gói [wp1865-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp1865-r3.md), [wp1865-r3-g1-claude.yaml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp1865-r3-g1-claude.yaml), [B-den-T.diff](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/B-den-T.diff), [tai-lieu.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/tai-lieu.patch), [do_nen.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/do_nen.py), [goc_cham.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/goc_cham.py), [tung_ca.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/tung_ca.py), [dac_ta-3.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/dac_ta-3.log), [verdict-7.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/verdict-7.md), [so-do-ma1.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/so-do-ma1.md); 4 tệp sau vá [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py), [agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py), [launcher_agy_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_test.py), [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md); mã gọi & đối chiếu [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_api_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_run_test.py), [ci_dang_ky_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/ci_dang_ky_test.py), [cloud_agent_creds.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/cloud_agent_creds.py), [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py), [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/THE_VONG_VA_REVIEW.md), [CLAUDE.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/CLAUDE.md).
+
+## Bảng mục tiêu 1 đến 5
+
+| Mục tiêu | Đối chiếu mã trong T | Ngoài đặc tả / Sót |
+|---|---|---|
+| **1 · F14** (`agy_route.py`) | **Đạt.** `_TU_CHOI_CO_RE = re.compile(rb"^Error: --settings[:\s]", re.M)`, `TRAN_DOC_LOI = 65536` ([agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L173-L201)). `_chay(..., loi=None)` trao thẳng `loi` cho `Popen(stderr=...)`; `_chay_tai` chuyển `**kw`. `kiem_sub` mở `TemporaryFile()`, đọc ≤ 64 KiB byte (chịu CRLF nhờ `re.M` + `[:\s]`, không decode nên không lỗi mã hoá, không treo ống khi cháu `.cmd` còn giữ handle), kiểm `bool(tc) and rc not in (None, 0) and (rc == 2 or regex)` (`L436-L447`), trả `dung: False, chan_nguon: False, tu_choi_co: True`, không lộ `dau_loi`. `lenh_exec` trả `rc=2`, 0 prompt, nêu từ chối `--settings`, không nêu `chua dang nhap` hay `chan nguon` (`L502-L504`). Đổi `chan_nguon` thành `False` khi `rc=2` khiến `_agy_han_muc` ([launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L5485-L5518)) trả `_AGY_KHONG_DO` lời chung thay vì đổ oan "chặn nguồn". `rc=None` (timeout/`OSError`) loại đúng; `rc` âm POSIX chỉ nhận khi stderr khớp đúng đầu dòng. | Không ngoài phạm vi, không sót. |
+| **2 · F14** (`agy_route_test.py`) | **Đạt.** Đủ Bảng 1 (6 hàng + `SEN_LOI`, `L598-L605`), Bảng 2 (6 hàng + `SEN_LOI` + `S_ISREG` + kiểm trực tiếp `_chay` trao thẳng `tep` cho `Popen`, `L551-L572`), 12 đột biến `F14_*` (`L665-L676`), cập nhật đúng mỏ neo `N18_usage_truoc_models` (`L693-L695`), giữ nguyên `CHI_POSIX` 2 tên (`L748`). Thêm kiểm `rc=0` có stderr giống lỗi cờ (`L594-L595`) không phá A1. | Không sót; phần kiểm `Popen` đóng trọn D-02. |
+| **3 · F16** (`launcher_agy_test.py`) | **Đạt.** `ROUTE._chay` thêm `**kw` (`L34-L35`). `rlagy_treo` thêm `goc_xong(giay)` (`L697-L702`), điểm `don` chờ `da_don(1), goc_xong(8)`, in đúng dòng stderr `rlagy_treo/<kieu>: con da don=... goc da thoat=... goc=... nhat ky=...` khi đỏ (`L710-L713`). `finally:` giữ `TinHieuChotCa` (`sys.exc_info()[1]`), luôn chạy đủ cả `goc_xong(4)` lẫn `da_don(3)` không đoản mạch, ném `RuntimeError` khi không có `TinHieuChotCa` mà có tiến trình sống/lỗi dọn (`L714-L724`). Khối dọn không nuốt lỗi thật hay cho ca xanh khi còn tiến trình sống; với ngoại lệ khác `TinHieuChotCa`, nếu dọn hỏng thì `RuntimeError` vẫn giữ ngoại lệ gốc ở `__context__` và ca vẫn đỏ. Đột biến sẵn có nhắm `han` (`L825-L826`) và `don` (`L827-L828`) vẫn chết đúng chốt trên cả Linux lẫn Windows (gốc bị giết ngay, con còn sống ⇒ `da_don(1)` ra `False`, `finally` chạm `.thoat` dọn con sạch). | Không ngoài phạm vi, không sót. |
+| **4 · F15** (`GOI_AGENT_DA_NEN.md`) | **Đạt.** Diff khớp từng dòng [tai-lieu.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/tai-lieu.patch): đồng bộ `L469`, hành vi `models`/64 KiB (`L495-L498`), biên bản P0 tách bản đo + `Đo thêm 25-12-2026` (`L500-L516`), `Mã thoát` (`L517`), hai câu `doctor` (`--settings` chọn `gemini`) và hàng `agy-han-muc` (`L529-L534`). Không câu nào trái mã của T. | Không ngoài phạm vi, không sót. |
+| **5 · F4** (`GOI_AGENT_DA_NEN.md`) | **Đạt.** Mục **Giới hạn** (`L579`) khớp từng chữ `tai-lieu.patch`, khớp cơ chế `_ten_lenh_chuan` ([launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L227-L233)) và `_kiem_lenh_agy_run` (`L3012-L3043`). | Không ngoài phạm vi, không sót. |
+
+Diff đúng 4 tệp trong `write_set` (`+122/−40`, dưới trần 450 dòng thêm của A5).
+
+## Bảng 12 đột biến mới (`agy_route_test.py:665-676`)
+
+Mọi mỏ neo đều khớp duy nhất 1 chỗ trong [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py) và đều nhắm `ragy_b1_san_phien_ban_va_bien_nhan`:
+
+| # | Đột biến | Biến đổi | Chốt chết khi lần mã | Đúng tính chất A1? |
+|---|---|---|---|---|
+| 1 | `F14_chi_xet_rc2` | Bỏ `or _TU_CHOI_CO_RE...` (`L441`) | Bảng 2 hàng 0–1 (`gui=1, rc=1, N=0/65000`): `tu_choi_co=False` (`L572`) | Có |
+| 2 | `F14_bo_rc2` | Bỏ `rc == 2 or` (`L441`) | Bảng 1 hàng 2 (`rc=2`, `flags provided...`): trả `rc=3` thay vì `2` (`L604`) | Có |
+| 3 | `F14_nhan_ca_qua_han` | `rc not in (None, 0)` → `rc != 0` (`L441`) | Bảng 2 hàng 3 (`gui=1, rc=None`): `tu_choi_co=True` (`L572`) | Có |
+| 4 | `F14_nhan_khi_khong_gui_co` | Bỏ `bool(tc) and` (`L441`) | Bảng 2 hàng 4–5 (`gui=0, rc=1/2`): `tu_choi_co=True` (`L572`) | Có |
+| 5 | `F14_khop_dong_thut_dau` | `rb"^Error: --settings[` → `rb"--settings[` (`L173`) | Bảng 1 hàng 5 (`  --settings   JSON`): trả `rc=2` thay vì `3` (`L604`) | Có |
+| 6 | `F14_khop_co_ten_khac` | `--settings[:\s]` → `--settings` (`L173`) | Bảng 1 hàng 6 (`Error: --settings-x:`): trả `rc=2` thay vì `3` (`L604`) | Có |
+| 7 | `F14_bo_khoang_trang` | `--settings[:\s]` → `--settings:` (`L173`) | Bảng 1 hàng 3 (`Error: --settings must...`): trả `rc=3` thay vì `2` (`L604`) | Có |
+| 8 | `F14_chi_xet_dong_dau` | Bỏ `, re.M` (`L173`) | Bảng 2 hàng 0–1 (`\nError: --settings:` ở dòng 2): `tu_choi_co=False` (`L572`) | Có |
+| 9 | `F14_bo_tran_doc` | `loi.read(TRAN_DOC_LOI)` → `loi.read()` (`L439`) | Bảng 2 hàng 2 (`N=65536`): đọc quá 64 KiB ⇒ `tu_choi_co=True` (`L572`) | Có |
+| 10 | `F14_stderr_khong_phai_tep` | `TemporaryFile()` → `open(os.devnull, "wb+", 0)` (`L436`) | Bảng 2 chạy trước Bảng 1; `thuong(loi)` thấy `S_IFCHR` ⇒ thoát `KHONG PHAI TEP THUONG` (`L570`) | Có |
+| 11 | `F14_goi_la_chan_nguon` | `chan_nguon: False` → `True` (`L444`) | Bảng 2 hàng 0: `k['chan_nguon']` ra `True` (`L572`) | Có |
+| 12 | `F14_lo_stderr` | Ghép `{dau_loi!r}` vào `ly_do` (`L443`) | Bảng 2 hàng 0: `SEN_LOI in str(k)` ra `True` (`L572`) | Có |
+
+- **D-02 đã đóng thật:** (1) `sc` ([agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py#L559-L562)) gọi thẳng `m._chay(..., loi=tep)` với `Popen` bọc để xác nhận `trao[0] is tep` (`S_ISREG`) và dữ liệu ghi thật vào `tep`; (2) `sc` chạy trước mọi lượt `exec`, nên đột biến 10 chết ngay ở chốt `S_ISREG` (`L570`).
+- **Bỏ `FAKE_SETTINGS_REJECT` không mất phủ:** nhánh `rc=2` kèm cờ O1 được Bảng 1 hàng 2 (có sentinel, stderr không khớp regex) và đột biến `F14_bo_rc2` phủ chặt hơn; việc `models`/`usage`/`run` mang `--settings` được chốt trực tiếp tại `L576-L578` và `L594-L595`; `rc=2` không gửi cờ được Bảng 2 hàng 5 phủ.
+- **`NUL` trên Windows ở đột biến 10 (suy luận tĩnh):** truyền `buffering=0` (`open(os.devnull, "wb+", 0)`) tạo thẳng `_io.FileIO`, tránh `BufferedRandom` kiểm `seekable()` trên `nul`; trong CPython Windows, `os.fstat` cho `FILE_TYPE_CHAR` trả `_S_IFCHR` nên `S_ISREG` là `False` và `thuong(loi)` kết thúc trước khi đụng `loi.seek(0)`. Cần xác nhận thực chạy ở suất Windows A4.
+
+## Phân loại Windows (`ADR-0060` M3)
+
+Theo đúng thứ tự [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L57-L66) và [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py#L3467-L3485):
+1. **Bước 1** (làn lưu trữ M8 — chỉ `ops/reviews/**`, `ops/land/**`): **không khớp** (diff chạm `.claude/dev/*.py` và `docs/GOI_AGENT_DA_NEN.md`).
+2. **Bước 2 (`required`)**: **khớp đầu tiên — dừng tại đây**, chốt **`windows: required`**. Thoả đủ cả ba vế: chạm `.claude/dev/**`; thêm/sửa dòng chứa `subprocess` và `encoding=` trong tệp `*.py`; đặc tả khai `windows: required`.
+
+Ngoài ra: `review_class: sensitive` (vùng launcher/agy_route, `PROTOCOL §8`) và `full_mutant_audit: required` (`ADR-0060` M9, chạm `.claude/dev/**`).
+
+## Findings
+
+Không có finding mở (0 P0, 0 P1, 0 P2, 0 P3).
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / ghi chú |
+|---|---|---|---|---|
+| `tu-choi-co-tang-cuong-ra-rc3` | — (sạch) | `null` | `agy_route.py:173-201,435-448,499-509`, `agy_route_test.py:28,49-52,551-605,665-676`, `launcher.py:5485-5518` | Lớp F14 đã vá sạch theo Mục tiêu 1–2. |
+| `ca-don-cay-chap-chon-windows` | — (sạch) | `null` | `launcher_agy_test.py:34-35,650-724,825-828`, `goc_cham.py`, `launcher.py:5427-5455` | Lớp F16 đã vá sạch theo Mục tiêu 3. |
+| `tai-lieu-agy-lech-ma` | — (sạch) | `null` | `GOI_AGENT_DA_NEN.md:1-1127`, `tai-lieu.patch`, `verdict-7.md`, `agy_route.py`, `launcher.py` | Lớp F15 đã khớp mã và bản vá ghim byte A3. |
+| `ten-lenh-tach-theo-nen-chay` | — (sạch) | `null` | `GOI_AGENT_DA_NEN.md:579`, `launcher.py:227-233,2992-3043`, `launcher_agy_run_test.py` | Lớp F4 đóng đúng bằng khai giới hạn theo Mục tiêu 5. |
+| `spec-nghiem-thu-xanh-gia` | — (sạch) | `null` | `agy_route_test.py:551-572,665-676,693-695,748`, `dac_ta-3.log`, `launcher_agy_test.py:710-724` | Khe P3 D-02 đã đóng thật ở T. |
+
+## Bảng săn
+
+| # | Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|---|
+| 1 | Docstring `agy_route.py:6` chưa nhắc "từ chối cờ" ở `rc=2`, có làm lệch `--help` hay tài liệu không | [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L6), `L556`; [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md#L517) | **KHÔNG PHẢI LỖI** (`ArgumentParser` không truyền `description=__doc__`; tài liệu đã khớp) |
+| 2 | Đổi chữ ký `_chay`/`_chay_tai` làm gãy mock 3 tham số (`ragy_khong_chay_duoc_agy`), 70 đột biến cũ hay 5 `DOT_BIEN_ROUTE` | [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L177-L201), `L389,437,449`; [agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py#L426), `L650-L738`; [launcher_agy_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_test.py#L34), `L865-L875` | **KHÔNG PHẢI LỖI** (`--version`/`/usage` không truyền `loi`; toàn bộ mỏ neo cũ + `N18` khớp duy nhất) |
+| 3 | Dòng stderr mới của `rlagy_treo` khi chạy đột biến `don` phá regex dòng tổng của `ci_dang_ky_test.py` hoặc sót tiến trình con (`_pid_song`) | [launcher_agy_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_test.py#L712-L724), `L921`; [ci_dang_ky_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/ci_dang_ky_test.py#L58-L61), `L741-L745,1182-L1186` | **KHÔNG PHẢI LỖI** (`stderr` đệm dòng có `\n`, `re.search(..., re.M)` khớp dòng tổng cuối; `finally` dọn đủ `goc`+`con`) |
+| 4 | Đổi `chan_nguon` thành `False` khi `rc=2` ảnh hưởng `thu-agy-api` hoặc `launcher run` | [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L2992-L3090), `L5485-L5518,7128-L7195`; [launcher_agy_api_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_api_test.py); [launcher_agy_run_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_run_test.py) | **KHÔNG PHẢI LỖI** (`thu-agy-api` và `run` không gọi `kiem_sub`) |
+| 5 | Diff phát sinh cảnh báo `ruff --select F` mới hoặc cờ `doc-claims-check`/`doctrine-scan` mới | [B-den-T.diff](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/B-den-T.diff), 3 tệp `.py`, [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md#L466-L580) | **KHÔNG PHẢI LỖI** (soi tĩnh: 0 biến thừa/chưa khai mới, 0 backtick ID test hay SHA mới) |
+| 6 | Truyền `json.dumps(b.env())` qua `sys.argv[2]` ở `sc` mới bị biến host `AGY_*` làm bẩn `kiem_nguon_sub` hoặc vượt chuẩn gọi cũ trên Windows | [agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py#L114-L121), `L509,569,608`; [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L265-L289) | **KHÔNG PHẢI LỖI** (`kiem_nguon_sub` chỉ quét tệp trong `b.d`; cùng khuôn 3 lệnh con sẵn có) |
+| 7 | Hành vi thực tế Windows UCRT cho `open(os.devnull, "wb+", 0)` + `S_ISREG`, `TemporaryFile` stderr khi cháu `.cmd` còn giữ handle, và 20 lượt lặp `rlagy_treo` | [agy_route.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route.py#L177-L195), `L436-L441`; [agy_route_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/agy_route_test.py#L553-L572), `L674`; [launcher_agy_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_agy_test.py#L697-L724) | **KHÔNG ĐO ĐƯỢC** (chỉ đọc, không chạy lệnh/Windows) |
+
+## Phần không kiểm được
+
+Vì ràng buộc chỉ đọc (không chạy lệnh, không mạng): chưa tự kiểm `git rev-parse HEAD`/tree hash của T, tính SHA-256 thực của [GOI_AGENT_DA_NEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/GOI_AGENT_DA_NEN.md) hay các tệp trong `goi/`; chưa tự chạy `do_nen.py`, `tung_ca.py`, `goc_cham.py`, 4 bộ test A4, lặp 20 lượt `rlagy_treo` trên Windows (`DESKTOP-T9R33P2`), `ruff`, `doctrine-scan`, `doc-claims-check --strict`, `tl.py --selftest`, CI và `full_mutant_audit`. Các con số trong [so-do-ma1.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/so-do-ma1.md) được giữ là lời khai chưa kiểm chứng độc lập.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "ac5a46969655af27b7623b6a1b1d8b46654a3060",
+  "luc": "2026-12-26T02:02:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

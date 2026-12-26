@@ -1,0 +1,226 @@
+Reviewed commit: 2578d37cbfae0f0f529fe755482ba729af2be23b
+
+# Review mã wp1865 r3 g1 — lượt 3
+
+**Kết luận `changes_requested`.** Còn hai P2 và hai P3. Các phản chứng dưới đây đã chạy trên Linux.
+
+- Tree `12fff428cfa795084a169acf239d46f7d4db6e4e`
+- Nền B `c404dd5c7673b923dd0a7e37f5acb8da66468a68`
+- Reviewer `openai_codex / codex_cli / machine`, họ `openai`, run `0b79e397`. Executor Claude. Sandbox read-only, Linux, Python 3.13.18. Model và effort phục vụ KHÔNG ĐO ĐƯỢC độc lập.
+- Remote, branch, hai commit, băm đặc tả, blob, lease r3/g1, effective write set và hai diff khớp. Classifier trả `sensitive`. Worktree sạch đầu và cuối lượt.
+
+Đã đọc đặc tả, hai diff, bốn tệp sau vá, caller trong launcher, hai bộ API/run, chốt tổng CI, script đo, verdict liên quan và ADR-0060/0068. Phép thử ghi vào thư mục tạm ngoài checkout.
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn ma/2 `ac5a46969655af27b7623b6a1b1d8b46654a3060`.
+
+| ID | Nhãn | Bằng chứng tự đo |
+|---|---|---|
+| M-01 | **VÁ HỜ** | `touch()` hỏng vẫn chờ gốc và con 10 giây mỗi bên, giữ `TinHieuChotCa` hoặc `ValueError` kèm ghi chú. Còn đường che tín hiệu và xanh giả dưới đây. |
+| M-02 | **ĐÃ VÁ THẬT** | Ghi muộn qua descriptor nhân đôi ở đúng cửa sổ đọc làm bản ma/2 trả 3, T trả 2. Đọc hai lần trên tệp hơn 200 KB giữ nguyên 65536 byte đầu và vị trí ghi. Biểu hiện mới M-04 có nguyên nhân khác. |
+| M-03 | **VÁ SINH LỖI MỚI** | `RLIMIT_NOFILE=4` cho B rc 3, ma/2 `OSError(24)`, T rc 3. Bắt lỗi rộng sinh đường nuốt lỗi chờ tiến trình. |
+
+## Đối chiếu mục tiêu
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| 1 · F14 | Chưa trọn | Regex byte, rc âm, `None`, CRLF, giới hạn đọc và đường dừng thông thường đúng. Còn M-03, M-04. |
+| 2 · F14 | Đạt Linux | A1, 12 đột biến, đối chứng B đỏ. N18 giữ ý nghĩa. |
+| 3 · F16 | Chưa trọn | Hạn 1/8 giây, dòng in và chữ ký giả đúng. Còn M-01. |
+| 4 · F15 | Đạt A3 | Patch và tài liệu khớp băm ghim. Còn sai lệch tài liệu có sẵn M-05. |
+| 5 · F4 | Đạt | Dòng 579 khai giới hạn, hậu quả và cách gọi chuẩn. |
+
+Không thấy tệp ngoài phạm vi. Bản vá mở rộng xử lý lỗi sang stdout của cả `--version`, `models`, `/usage`.
+
+Đo doctor với CLI giả từ chối cờ cho `[false,"-","-",false]`, rồi `KHONG_DO_DUOC` lời chung. `thu-agy-api` dùng bước chuẩn bị riêng. Không thấy stderr mới lọt vào biên nhận hay đầu ra.
+
+## 12 đột biến A1
+
+Chạy riêng từng bản đột biến với `ragy_b1_san_phien_ban_va_bien_nhan`. Cả 12 chết bằng đúng `TinHieuChotCa`.
+
+| Đột biến `F14_…` | Chốt giết thực tế |
+|---|---|
+| `chi_xet_rc2` | Bảng 2, rc 1 mất nhận diện |
+| `bo_rc2` | Bảng 1, rc 2 thành 3 |
+| `nhan_ca_qua_han` | Nhận `None` |
+| `nhan_khi_khong_gui_co` | Nhận cả hai hàng không cờ |
+| `khop_dong_thut_dau` | Nhận dòng trợ giúp |
+| `khop_co_ten_khac` | Nhận `--settings-x` |
+| `bo_khoang_trang` | Bỏ dòng có khoảng trắng |
+| `chi_xet_dong_dau` | Bỏ dòng sau LF |
+| `bo_tran_doc` | Nhận N=65536 |
+| `stderr_khong_phai_tep` | `S_ISREG` |
+| `goi_la_chan_nguon` | `chan_nguon=True` |
+| `lo_stderr` | Sentinel trong kết quả |
+
+D-02 **ĐÃ VÁ THẬT**. Tự thay bằng `PIPE` rồi chép lại, ca chết tại `S_ISREG`. Bỏ `FAKE_SETTINGS_REJECT` giữ phủ đường thực thi cũ, thêm kiểm argv và nguyên nhân. Dự kiến Windows `NUL` cũng bị loại bởi `S_ISREG`, chưa đo native.
+
+## Finding
+
+### M-01 · P2 · `ca-don-cay-chap-chon-windows`
+
+`.claude/dev/launcher_agy_test.py:650–727,910,920`, đối chiếu `launcher.py:889–896`.
+
+- Cho `touch()` ném `PermissionError` khi `han` đỏ, đồng thời stderr ném `BrokenPipeError`. Ngoại lệ cuối là `BrokenPipeError`, tín hiệu chỉ còn trong `__context__`.
+- Gọi ca trong một `except LookupError` bên ngoài, làm hỏng lần `touch()` đầu. Ca xanh, ghi chú dọn bị gắn vào `LookupError` của caller.
+- Với đột biến `don`, cho phép đọc `/proc/<pid>/stat` của con đã ghi nhật ký ném `EIO` sau `stat()` thành công. Ca xanh dù PID còn sống. Thêm độ trễ thoát 2 giây cho CLI giả, đo được ba PID còn sống lúc trả về.
+
+**Sửa chung:** giữ ngoại lệ phát sinh ngay trong thân ca, bảo vệ cả việc in chẩn đoán, phân biệt không đo được với đã chết trong giàn thử. Khoá bằng ba phản chứng trên, tránh biến lỗi hạ tầng thành phép giết hợp lệ.
+
+### M-03 · P2 · `loi-io-tep-tam-thoat-khoi-router`
+
+`.claude/dev/agy_route.py:190–204,445–450,461–472,525–530`.
+
+CLI giả `/usage` gửi `SIGALRM` cho cha rồi ngủ hai giây, handler ném `TimeoutError`, thuộc họ `OSError`. B và ma/2 truyền ngoại lệ ra. T trả rc 0, chạy prompt giả trong khi `/usage` vẫn sống, xác nhận bằng `waitpid(...,WNOHANG)=(0,0)`.
+
+**Sửa chung:** giới hạn bắt lỗi vào thao tác tệp và khởi chạy. Khi `wait` hỏng, dọn và thu hồi tiến trình trước khi truyền lỗi. Kiểm cả ba probe, giữ đối chứng thiếu descriptor.
+
+### M-04 · P3 · `tu-choi-co-tang-cuong-ra-rc3`
+
+`.claude/dev/agy_route.py:202–204,447–452`.
+
+CLI giả trả `models rc=2`. Đối chứng `exec` trả 2. Cho riêng `_doc_dau(loi,65536)` ném `OSError(5)`, `exec` trả 3 và báo chưa đăng nhập. Mã đã biết rc quyết định nhưng xoá nó khi đọc stderr hỏng.
+
+**Sửa chung:** giữ rc đã thu được, tách lỗi đọc stdout/stderr khỏi lỗi khởi chạy. Kiểm rc 2 khi từng luồng đọc hỏng và rc 1 thiếu bằng chứng.
+
+### M-05 · P3 · `tai-lieu-agy-lech-ma`
+
+`docs/GOI_AGENT_DA_NEN.md:556–559`, `launcher.py:7165–7185`.
+
+Tài liệu đặt tạo `ma_luot` và lọc env sau kiểm nguồn. Đo bằng spy khi kiểm nguồn thất bại vẫn thu được thứ tự `id → env → pre`. Sai lệch có sẵn ở B.
+
+**Sửa:** đồng bộ thứ tự mô tả với mã, giữ đúng thứ tự kiểm lại băm trước wrapper. A3 ghim byte nên cần xử lý riêng theo authority của đặc tả.
+
+## BẢNG LỚP
+
+| class_slug | ID | Cao nhất mở | Đã quét và cách đóng |
+|---|---|---|---|
+| `ca-don-cay-chap-chon-windows` | M-01 | P2 | `han`, `don`, PID, finally, hai bộ đếm. Giữ tín hiệu và xác minh dọn. |
+| `tu-choi-co-tang-cuong-ra-rc3` | M-02 đóng, M-04 | P3 | Hai luồng, rc, router, doctor. Giữ rc độc lập lỗi đọc. |
+| `loi-io-tep-tam-thoat-khoi-router` | M-03 | P2 | Tạo, đọc, đóng, Popen, wait. Thu hẹp phạm vi bắt. |
+| `tai-lieu-agy-lech-ma` | M-05 | P3 | P0, doctor, API, mã thoát. Sửa thứ tự tài liệu. |
+| `ten-lenh-tach-theo-nen-chay` | — | — | Tách tên, `samefile`, giới hạn F4 sạch. |
+| `spec-nghiem-thu-xanh-gia` | — | — | A1, Popen, CI. D-02 sạch. |
+
+Ba lớp cũ vẫn có biểu hiện mở. Tỷ lệ đóng lớp 0/3. Lớp `tu-choi-co-tang-cuong-ra-rc3` cần checkpoint lịch sử theo ADR-0069 Q4.
+
+## Bảng săn bổ sung
+
+| Giả thuyết | Chỗ kiểm | Kết luận |
+|---|---|---|
+| CWD không khôi phục khi ném | `_chay_tai` | KHÔNG PHẢI LỖI |
+| Byte hỏng trước CRLF | Regex, probe byte | KHÔNG PHẢI LỖI |
+| rc âm bị bỏ | Probe `-9` | KHÔNG PHẢI LỖI |
+| rc 0 bị đổi vì nội dung stderr | O1 và probe | KHÔNG PHẢI LỖI |
+| Bộ lọc dự phòng lệch | So năm biến giả | KHÔNG PHẢI LỖI |
+| CI nhận hai cặp tổng lệch | `MOI`, `bang_chung_xanh` | KHÔNG PHẢI LỖI |
+| Băm binary mất kiểm | Ca đổi binary | KHÔNG PHẢI LỖI |
+| Ngoại lệ caller làm dọn xanh giả | `sys.exc_info()` | LỖI M-01 |
+
+## Windows và bằng chứng
+
+M3 bước 1 không khớp vì đây là packet mã. **Bước 2 khớp đầu tiên, `required`**, do ba tệp `.claude/dev/**` và đặc tả khai bắt buộc. Dừng phân loại.
+
+Suy luận Windows dùng `TemporaryFile` có tên, handle mới `O_TEMPORARY` chia quyền xoá, vị trí riêng, cháu kế thừa handle ghi. Mỗi tệp được mở đọc một lần trong đường thật. Chưa xác minh đọc lại sau đóng handle thứ hai, xoá muộn, `.cmd` và đột biến `don`/`han` native.
+
+**Passed** — rc 0.
+
+- `git diff --check HEAD^^ HEAD`, bốn tệp +166/−57. `do_nen.py` khớp 8 tệp và 27 mục.
+- `python3 -B` bốn bộ A4 trên bản sao tạm B/T. Router 20/20, 70/70 → 82/82. Launcher 19/19·88/88, run 8/8·33/33, API 9/9·22/22.
+- `tung_ca.py` T 56/56, chạy từng ID B 56/56, chênh tập rỗng.
+- `goc_cham.py` đúng bảng A2. D=15/60 đỏ đúng `don`, có `goc da thoat=False`. Bỏ chốt D=60 ra `RuntimeError`. Hai `han` và một `don` chết đúng chốt Linux thông thường.
+- `doctrine-scan` sạch 20 tệp. Ruff contract 3, không lỗi.
+
+**Failed:** Ruff 0.17.8 `--select F` rc 1 ở hai tệp test, F541/F821 bằng B. `doc-claims-check --strict` rc 2, cùng cờ ADR-0060:79 khi đối chiếu nội dung B. `--selftest` rc 1 vì checkout read-only, bản sao archive thiếu metadata Git đạt 1788/1794, chưa quy lỗi cho T.
+
+**Skipped:** 0 ID Linux.
+
+**Not_run / KHÔNG ĐO ĐƯỢC:** Windows thật, CI, `full_mutant_audit`, CLI thật, A4 nguyên khuôn hai checkout đầy đủ và A5 đầy đủ.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "2578d37cbfae0f0f529fe755482ba729af2be23b",
+  "luc": "2026-12-26T03:06:37Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "muc": "P2"
+    },
+    {
+      "id": "M-04",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "muc": "P3"
+    },
+    {
+      "id": "M-05",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": ["M-01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": ["M-04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["M-05"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã đo touch hỏng vẫn chờ cả gốc và con, giữ tín hiệu kèm ghi chú. Nhưng stderr hỏng thay tín hiệu bằng BrokenPipeError, sys.exc_info nhận nhầm ngoại lệ caller và lỗi đọc proc stat cho ca xanh khi PID còn sống."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Linux, ghi muộn qua descriptor nhân đôi tại cửa sổ đọc làm ma/2 trả rc 3, T trả rc 2. Hai lần pread giữ nguyên 65536 byte đầu và vị trí ghi sau hơn 200 KB. M-04 là biểu hiện mới do xoá rc khi lỗi đọc."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "RLIMIT_NOFILE=4 cho B rc 3, ma/2 OSError 24, T rc 3. Khi handler SIGALRM ném TimeoutError trong wait của /usage, B và ma/2 truyền ngoại lệ, T nuốt lỗi và chạy prompt giả rc 0 khi waitpid WNOHANG xác nhận tiến trình /usage vẫn sống."
+    }
+  ]
+}
+```
+
+KET_LUAN: changes_requested

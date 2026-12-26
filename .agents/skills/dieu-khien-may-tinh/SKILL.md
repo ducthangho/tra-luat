@@ -3,7 +3,7 @@ name: dieu-khien-may-tinh
 description: Điều khiển ASUS, Desktop và các máy khác đã khai báo từ Android hoặc PC qua Microsoft devtunnel hoặc HTTPS trực tiếp (ưu tiên) và Remote Desktop Commander (dự phòng tự động) cùng giao diện công cụ. Dùng cho yêu cầu kiểm tra máy online, làm việc từ xa, mở ứng dụng, kết nối AnyDesk, Chrome Remote Desktop hoặc UltraViewer và tự kiểm tra skill này. Remote Windows device management and connection guidance.
 ---
 
-# Điều khiển máy tính · 4.2
+# Điều khiển máy tính · 4.3
 
 Trả lời bằng ngôn ngữ người dùng. Nêu máy, kết quả đã xác minh và bước tiếp theo ngắn nhất. Không yêu cầu người dùng chọn ứng dụng khi đã đủ dữ kiện.
 

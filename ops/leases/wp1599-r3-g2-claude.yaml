@@ -59,7 +59,7 @@ thay_the_cho: []
 thay_the_cho_ghi_chu: 'KHÔNG khai bia mộ: g1 (wp1599-r3-g1-claude) đã HẾT HẠN 18:51:34Z nên write-set exclusion đã nhả; sửa tệp lease chết chỉ đưa tệp hết hạn vào tập quét của workflow đăng lease (bài học 20-09, rc=8). Generation mới theo §4: hết lease_until thì không push dưới generation cũ.'
 leased_at_utc: '2026-12-03T23:00:23Z'
 heartbeat_at: '2026-12-03T23:00:23Z'
-lease_until: '2026-12-04T23:00:23Z'
+lease_until: '2026-12-04T23:00:00Z'
 lease_expires_at_utc: '2026-12-04T23:00:23Z'
 lease_until_ghi_chu: '24h; rút hạn sau land.'
 attempts_used: 1

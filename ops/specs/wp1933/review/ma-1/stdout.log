@@ -1,0 +1,152 @@
+Reviewed commit: 3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520
+
+# Review mã độc lập · wp1933 r2 · ma/1
+
+**Kết luận `approve`** — 0 P0, 0 P1, 0 P2, còn 3 P3 mở. Chưa đủ điều kiện merge.
+
+## Phạm vi và bằng chứng
+
+- Tree `0928bfb75b8c846845fd6dacaa25c1c78081e396`.
+- Base `04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0`, đúng một commit.
+- Đúng nhánh `agent/wp1933-r2-g1-claude`, revision 2, generation 1, `sensitive`. Băm đặc tả, blob, năm hiện vật ghim và diff khớp gói.
+- Reviewer `openai_codex`, họ `openai`, `codex_cli`, `machine/local`, run `1d70a811`. Linux, Python 3.13.18, sandbox read-only. Executor Claude theo lease. Model cụ thể và effort phục vụ chưa đo độc lập.
+- Đã đọc toàn bộ đặc tả, diff, ba tệp sau vá, các hàm được giao, script đo, nguồn F16, các finding tiền nhiệm và ADR liên quan.
+- Đã chạy `git status`, `git log`, `git rev-parse`, `git diff`, `git show`, `git hash-object`, `sha256sum`, `cmp`, `rg`, `sed`, Ruff, `doctrine-scan`, `doc-claims-check` và phản chứng `python3 -B -c` trong bộ nhớ. Snapshot đầu/cuối sạch, kể cả ignored và index, HEAD/tree không đổi.
+
+## Bảng mục tiêu
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| 1 · F16 | Đạt đường chính, còn M-01 | `launcher_agy_test.py:704–712` chờ con 1 giây trước, rồi gọi `cho(timeout=8)`, bắt `TimeoutExpired`, in khi đỏ, chốt đúng hai trạng thái. |
+| 2 · M-02 cũ | Đạt, còn M-02 mới | `agy_route_test.py:600–627,718–720` giữ các hàng và 89 đột biến cũ, thêm đúng ba hàng và ba đột biến. |
+| 3 · M-03 cũ | Đạt bản vá ghim, còn M-03 mới | `GOI_AGENT_DA_NEN.md:576–579` đúng ba pipe, hướng JSON và cách dùng stderr. |
+
+Không có thay đổi ngoài write set hoặc thay đổi sản phẩm.
+
+**D-04:** T không mắc cả hai biến thể. Dòng 704 thực hiện xong `da_don(1)` trước dòng 706. Không có ngủ cứng có điều kiện. Hai khe của script nghiệm thu vẫn tồn tại ở đặc tả.
+
+## F16 và phạm vi loại trừ
+
+Cả `sub`, `json`, `cong` đều lưu phương thức `wait` gắn với tiến trình Python gốc chạy `_AGY_KIEM_SUB` trước khi thay `p.wait` bằng `cho_san_sang` (685–689). `sub` có một PID CLI, hai kiểu sau có hai. `cong` chủ động báo thoát sớm và trừ 0,65 giây.
+
+POSIX chờ bằng `waitpid`, Windows chờ handle. `cho` không gọi đệ quy qua `p.wait` đã thay. Ngoài timeout, lỗi hệ thống và `KeyboardInterrupt` có thể thoát ra. `finally` vẫn báo thoát, chờ gốc 4 giây và chờ con 3 giây nếu các bước trước thành công.
+
+Đột biến `han` vẫn chết trước đoạn mới. Đột biến chỉ giết gốc vẫn chết ở `sub` khi con chưa dọn, kể cả nếu con tự thoát trong lúc chờ gốc, vì trạng thái con đã lưu. Không thấy xanh giả mới ở đường bình thường.
+
+Dòng in chỉ lấy kiểu, boolean và PID từ nhật ký giả, không in argv hay giá trị môi trường. Có đường đỏ oan mới khi chẩn đoán lỗi, xem M-01.
+
+Các lỗi `finally`, PID tái dụng, hạn sẵn sàng và phép đo con đã khai đều có ở B. Riêng mô tả Linux cần hiểu có điều kiện. `launcher.py:891–916` trả False khi đọc lỗi sau `stat()` thành công, nhưng nếu chính `stat()` lỗi chưa kết luận thì còn đường dự phòng `os.kill(pid,0)`. T không làm nặng thêm cơ chế ấy.
+
+## Bảng nghiệm thu
+
+| Tiêu chí | Kết quả tự kiểm |
+|---|---|
+| A1 | Thứ tự chờ, bốn tổ hợp trạng thái và chẩn đoán đúng trong mô phỏng. `DO_TREO 9/9` thật KHÔNG ĐO ĐƯỢC. |
+| A2 | Phản chứng trong bộ nhớ rc 0. B để lọt cả ba, T giết đúng ca. Bộ script đầy đủ KHÔNG ĐO ĐƯỢC. |
+| A3 | `cmp` diff tài liệu với patch rc 0. SHA-256 `6011c49a4f499ab2f6c252f5682802fc4b7dfbb4f92a8c57f29fe801b0d7c4b4`. |
+| A4 | Kiểm tĩnh 56 ID duy nhất, B=T. Linux `89,88,33,22 → 92,88,33,22`. Windows dự kiến `87 → 90` ở bộ đầu, giữ hai `CHI_POSIX`. Thực thi hai nền chưa đo. |
+| A5 | Đúng ba tệp, +20/−6, `diff --check` rc 0. Không chạm `con_song`, `da_don`, `finally`. Ruff delta 0. Các giới hạn bên dưới. |
+
+Đối chứng A2 dùng thân `kiem_sub`, `_tu_choi_co`, script Bảng 2 và chốt JSON thật, giả lập nguồn sạch. Cả ba neo duy nhất. Bỏ riêng hàng tương ứng làm đúng đột biến ấy sống lại.
+
+| Đột biến | Hàng Bảng 2 | Lý do chết |
+|---|---:|---|
+| `F14_dau_ra_dau_rong_thi_thoi` | 20 | Chỉ gọi một lần, mất `tu_choi_co=True`. |
+| `F14_nhan_dau_ra_rong` | 21 | Nhận sai lần hỏi lại rỗng. |
+| `F14_nhan_het_chuoi` | 22 | Nhận sai tên cờ thiếu ký tự phân cách. |
+
+Cả ba ném `TinHieuChotCa` của `ragy_b1_san_phien_ban_va_bien_nhan`.
+
+## Windows
+
+ADR-0060 M3 bước 1 không khớp làn lưu trữ. **Bước 2 khớp đầu tiên ⇒ `required`** vì chạm `.claude/dev/**`, thêm dòng Python chứa `subprocess` và đặc tả khai `required`. Dừng tại bước 2. M9 yêu cầu `full_mutant_audit`.
+
+## Finding
+
+### M-01 · P3 · `ca-don-cay-chap-chon-windows`
+
+`.claude/dev/launcher_agy_test.py:709–712,898–904`
+
+Tiêm `BrokenPipeError` vào stderr khi con còn sống và gốc đã thoát. B ném đúng `TinHieuChotCa('rlagy_treo','don')`, T ném `BrokenPipeError`. Tiêm `EIO` riêng lần đọc nhật ký mới cũng thay tín hiệu bằng `OSError`. `finally` vẫn chạy trong hai mô phỏng.
+
+Đây là đường mới trước chốt, có thể khiến bộ đếm bác đột biến đáng lẽ bị giết. Chưa đo tần suất tự nhiên. Nên giữ chẩn đoán ở chế độ cố gắng tối đa, bảo vệ lỗi I/O và giữ chốt gốc.
+
+### M-02 · P3 · `spec-nghiem-thu-xanh-gia`
+
+`.claude/dev/agy_route_test.py:585–627`, đối chiếu `agy_route.py:173,212,447`.
+
+Hai biến thể sai vẫn qua logic cả hai bảng trong phản chứng:
+
+- `search(ra.strip())` nhận sai `"  Error: --settings: invalid"` và bỏ sót `"Error: --settings "`.
+- Thay `[:\s]` bằng `[: \t\n]` bỏ sót `"Error: --settings\r\n"`.
+
+Các hàng âm thụt đầu nằm giữa chuỗi, hàng CRLF dương có dấu hai chấm. Nên thêm hàng độc lập cho khoảng trắng đầu, cuối và CRLF ngay sau tên cờ. Router T hiện xử lý đúng.
+
+### M-03 · P3 · `tai-lieu-agy-lech-ma`
+
+`docs/GOI_AGENT_DA_NEN.md:578`, đối chiếu `launcher.py:7357–7369,7478–7494`.
+
+Câu “cả cây bị dọn khi … con giữ stdout hay stderr” rộng hơn điều kiện thực. Mô phỏng stderr chưa EOF, cấp 12.288 byte, wrapper trả biên nhận hợp lệ rồi thoát. Luồng đọc dừng do vượt trần 8.192 byte, kết quả `CO_CREDENTIAL`, số lần gọi `_giet_cay` bằng 0.
+
+Nên mô tả đúng điều kiện gọi dọn khi quá hạn hoặc luồng thu còn sống sau hạn chờ. Việc đổi câu ghim cần cập nhật đặc tả tương ứng.
+
+## BẢNG LỚP
+
+| class_slug | ID | Mức mở | Đã quét và cách đóng |
+|---|---|---|---|
+| `ca-don-cay-chap-chon-windows` | M-01 | P3 | `GIA`, `do`, `rlagy_treo`, `DOT_BIEN`, doctor, chờ và dọn. Thử lỗi đọc và ghi chẩn đoán. |
+| `spec-nghiem-thu-xanh-gia` | M-02 | P3 | Hai bảng, `_chay` thật, đột biến F14, A1. Bổ sung phản chứng biên chuỗi. |
+| `tai-lieu-agy-lech-ma` | M-03 | P3 | Mục agy, ba pipe, trần đọc, điều kiện dọn. Đồng bộ câu ghim với mã. |
+| `tu-choi-co-tang-cuong-ra-rc3` | — | — | Router và caller giữ đúng phân loại. |
+| `loi-io-tep-tam-thoat-khoi-router` | — | — | `_chay` không đổi. |
+| `env-may-chay-test-lot-vao-argv` | — | — | `_goi_con`, argv và stdin sạch trong diff. |
+
+## Bảng săn bổ sung
+
+| Giả thuyết | Chỗ kiểm | Kết luận |
+|---|---|---|
+| Lệch chỉ số sau `append` | `agy_route_test.py:617` | KHÔNG PHẢI LỖI |
+| Mất hàng cũ do dùng danh sách | 604–613 | KHÔNG PHẢI LỖI |
+| Neo đột biến trùng | 718–720, 836 | KHÔNG PHẢI LỖI |
+| Dùng `strip` vẫn xanh | 607–613 | LỖI M-02 |
+| CRLF sát tên cờ chưa phủ | 611–613 | LỖI M-02 |
+| Vượt trần làm mất tín hiệu giữ pipe | `launcher.py:7363,7491` | LỖI M-03 |
+| `cong` làm sai PID giữa các kiểu | `launcher_agy_test.py:668–702` | KHÔNG PHẢI LỖI |
+| Tăng thời gian vượt ngân sách CI Windows | Bốn bộ và A4 | KHÔNG ĐO ĐƯỢC |
+
+## Phần chưa kiểm được
+
+- **passed:** `doctrine-scan --root .` rc 0, 20 tệp sạch. `loi_ruff_ci()` rc 0, 3 phép, không lỗi.
+- **failed:** Ruff 0.17.8 `check --no-cache --select F` rc 1 trên mỗi tệp ở cả B/T, cùng F541 và F821. `doc-claims-check --strict` rc 2, cùng một L2 tại ADR-0060:79 khi thay nội dung tài liệu B/T trong bộ nhớ trên cùng ref.
+- **skipped:** Không ghi nhận phép chạy nào bị skip.
+- **not_run:** Suite đầy đủ, `tung_ca.py`, `do_treo.py`, `dot_bien_nen.py`, selftest, Windows, CI và mutant audit. Sandbox không cho ghi thư mục tạm. Clone thiếu object commit đặc tả `c1707a9…` (rc 128), chưa chứng minh đủ refs. Số đo executor chưa được xác nhận độc lập.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520",
+  "luc": "2026-12-26T16:41:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "M-01", "class_slug": "ca-don-cay-chap-chon-windows", "muc": "P3"},
+    {"id": "M-02", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P3"},
+    {"id": "M-03", "class_slug": "tai-lieu-agy-lech-ma", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "ca-don-cay-chap-chon-windows", "finding_ids": ["M-01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "spec-nghiem-thu-xanh-gia", "finding_ids": ["M-02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "tai-lieu-agy-lech-ma", "finding_ids": ["M-03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

@@ -1,0 +1,25 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520",
+  "luc": "2026-12-26T16:41:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1933/review/ma-1/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "M-01", "class_slug": "ca-don-cay-chap-chon-windows", "muc": "P3"},
+    {"id": "M-02", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P3"},
+    {"id": "M-03", "class_slug": "tai-lieu-agy-lech-ma", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "ca-don-cay-chap-chon-windows", "finding_ids": ["M-01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "spec-nghiem-thu-xanh-gia", "finding_ids": ["M-02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "tai-lieu-agy-lech-ma", "finding_ids": ["M-03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": []
+}

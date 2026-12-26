@@ -1,0 +1,60 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a",
+  "luc": "2026-12-26T09:38:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1932/review/ma-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bắt argv với env giả chứa canary và 5150 chữ ế. T1 lọt 4/4, dài nhất 32964 đơn vị UTF-16 kể cả NUL. T lọt 0/5, dài nhất 1017, cả năm truyền JSON qua stdin."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Mô phỏng bắt đủ bốn biến thể cũ và 19 đột biến ghim. Ba biến thể sai vẫn qua hai bảng và spy stderr gồm phụ thuộc stdout đầu khác rỗng, nhận đầu ra hỏi lại rỗng và nhận Error: --settings thiếu dấu phân cách. Phản chứng riêng cho kết quả rc lần lượt 3, 2, 2 trong khi T trả 2, 3, 3."
+    }
+  ]
+}

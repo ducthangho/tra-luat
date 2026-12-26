@@ -1,0 +1,201 @@
+Reviewed commit: 8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a
+
+# Review độc lập wp1932 r3/g1 · ma/2
+
+**Kết luận `approve`** với 0 P0, 0 P1, 0 P2 và 2 P3 còn mở. Hai P3 cần xử lý theo ADR-0060 M1 trước merge.
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn ma/1 trên `7ea6e69b58ed7f9af97f631b7ef3584f17e13d3d`.
+
+| Finding | Nhãn | Bằng chứng tự đo |
+|---|---|---|
+| M-01 · `env-may-chay-test-lot-vao-argv` | ĐÃ VÁ THẬT | Dùng env giả có canary và 5.150 chữ `ế`, bắt đối số lúc gọi `subprocess.run`. T1 lọt canary 4/4 chỗ, dài nhất 32.964 đơn vị UTF-16 kể cả NUL. T lọt 0/5, dài nhất 1.017, cả năm truyền JSON qua stdin. |
+| M-02 · `spec-nghiem-thu-xanh-gia` | VÁ HỜ | Bốn biến thể cũ đều bị bắt. Báo rc 10 và in dòng đầu chết ở Bảng 1 hàng 1, chỉ nhận rc 1 chết ở Bảng 2 hàng 9, luôn gộp stderr của `models` chết ở phép kiểm `Popen`. Còn ba biến thể sống cùng lớp, mô tả bên dưới. |
+
+Tỷ lệ đóng lớp 1/2 = 50%. Một lớp phát sinh lại từ lịch sử tài liệu.
+
+## Phạm vi và lệnh đã chạy
+
+- Kho `ducthangho/tra-luat`, nhánh `agent/wp1932-r3-g1-claude`, class `sensitive`.
+- B `6ec7a668c2a098c23e52c28b4259efe579f83f30`.
+- Tree T `5a801a49fc2d302a8eaf6da6f650e3ba138745a6`.
+- Đặc tả SHA-256 `1bce02b0becee557931df844bd9328918c7b48401f76741e79e77d0ce76e2fa7`, blob `5a6b0894a4a738f833db4840e6352fef2f322d7f`, khớp lease và effective write set.
+- Reviewer `openai_codex`, họ `openai`, `codex_cli / machine/local` theo assignment, run `f4ff6c21`. Linux, Python 3.13.18, sandbox chỉ đọc. Model và effort phục vụ KHÔNG ĐO ĐƯỢC độc lập.
+
+Đã đọc snapshot, đặc tả, lease, hai diff, bốn tệp sau vá, các hàm launcher được giao, hai bộ test còn lại, script nghiệm thu, verdict trước và bằng chứng kế thừa liên quan.
+
+`git status`, `git rev-parse`, `git diff`, `git show`, `git hash-object`, `sha256sum` xác nhận đúng cây, hai diff khớp gói, checkout sạch đầu/cuối. Các phép Python dùng `python3 -I -B -c` trong bộ nhớ.
+
+## Bảng mục tiêu
+
+| Mục | Kết quả | Đối chiếu |
+|---|---|---|
+| 1 | Đạt | `agy_route.py:173–212,436–452,504–514`. Đúng điều kiện, lệnh, env, cwd, hạn, rc đầu, lý do và 0 prompt. |
+| 2 | Đạt yêu cầu ghim | Giữ 70 đột biến cũ, thêm đúng 19. Còn M-02 ngoài các biến thể ghim. |
+| 3 | Đạt | `launcher_agy_test.py:34–35,589` chuyển tiếp `**kw`, `loisub` đòi đúng hai lần `models`. |
+| 4 | Đạt patch | F15, F4 và thứ tự M-05 khớp. Còn M-03 về số pipe. |
+
+T1→T mở rộng việc chuyển env sang stdin cho ba lời gọi cũ cùng lớp M-01. Thay đổi nằm trong tệp được phép và giữ mục đích các ca cũ.
+
+## Bảng A1–A4
+
+| Điều kiện | Kết quả tự kiểm |
+|---|---|
+| A1 | Mô phỏng T qua hai bảng và kiểm đích stderr. B đỏ hàng 1, rc 3. Bắt 19/19 đột biến bằng phép so. Chưa chạy tiến trình thật. |
+| A2 | `passed`. Áp năm hunk trong bộ nhớ, kết quả trùng từng byte T, SHA-256 `d57d6dda17d27a4f40ad23341bc7e539decfa0cb80f594a7bbb887e6e16aa3a2`. |
+| A3 | Kiểm tĩnh B=T, 56 ID duy nhất. Linux 70→89, 88, 33, 22. Windows dự kiến 68→87, 88, 33, 22. Chưa đo trọn bộ. |
+| A4 | Bốn tệp, +161/−43, `git diff --check` rc 0. `_giet_cay` nguyên vẹn, `_chay` chỉ đổi phần cho phép. Ruff delta 0. Chưa đủ gate. |
+
+### Lần từng đột biến A1
+
+Số hàng tính từ 1. Mô phỏng chạy phép so của T với tiến trình và tệp tạm giả trong bộ nhớ.
+
+| Bảng.hàng bắt đầu tiên | Đột biến `F14_` |
+|---|---|
+| 1.1 | `khong_hoi_lai`, `hoi_lai_khong_gop_stderr`, `chay_bo_qua_gop_loi`, `hoi_lai_env_chua_loc`, `hoi_lai_bo_co`, `goi_la_chan_nguon`, `exec_ra_rc3`, `in_dau_ra_hoi_lai` |
+| 1.2 | `bo_rc2_lan_dau` |
+| 1.3 | `bo_khoang_trang`, `chi_xet_dong_dau` |
+| 1.5 | `khop_dong_thut_dau` |
+| 1.6 | `khop_co_ten_khac` |
+| 2.1 | `hoi_lai_han_dai`, `hoi_lai_sai_cwd` |
+| 2.2 | `nhan_rc0_lan_hai` |
+| 2.3 | `nhan_qua_han_lan_hai` |
+| 2.5 | `hoi_lai_khi_qua_han` |
+| 2.6 | `nhan_khi_khong_gui_co` |
+
+Bỏ `FAKE_SETTINGS_REJECT` vẫn giữ phủ rc 2, sự hiện diện cờ và 0 prompt.
+
+## Đường hỏi lại
+
+Ma trận 1.536 tổ hợp giả đạt, gồm rc âm, `None`, rc khác nhau, CRLF, BOM, ANSI, UTF-16, đầu ra xen dòng, env, cwd và biên nhận.
+
+- Rc 2 đầu đổi `chan_nguon` thành False đúng yêu cầu. Spy `_agy_han_muc` xác nhận chuyển sang lời chung.
+- `exec` thêm tối đa một `models`, chờ 15 giây, hạn dọn thêm 15 giây Linux hoặc 30 giây Windows. `doctor` giữ hạn chung của cha.
+- Hai lần khác kết quả, stdout thiếu xuống dòng, mã hoá khác UTF-8 hoặc cháu tiếp tục ghi có thể làm mất mẫu. Không thấy T thêm tệp đồng thời, đổi xử lý ngoại lệ hoặc làm nặng thêm ngoài tác động đã khai.
+
+## Phân loại Windows
+
+ADR-0060 M3 bước 1 không khớp vì packet sửa mã. **Bước 2 khớp đầu tiên, `required`**, do `.claude/dev/**`, thay đổi `subprocess` và đặc tả khai bắt buộc. Dừng tại bước 2. M9 yêu cầu `full_mutant_audit`.
+
+## Finding
+
+### M-02 · P3 · `spec-nghiem-thu-xanh-gia`
+
+`.claude/dev/agy_route_test.py:585–635`
+
+Ba biến thể sai qua cả hai bảng và phép kiểm đích stderr trong mô phỏng:
+
+| Biến thể | Phản chứng tự đo |
+|---|---|
+| Chỉ hỏi lại khi `rc == 2 or models_ra` trong điều kiện hiện hành | Rc 1, stdout đầu rỗng như số đo 1.6.4, stderr từ chối cờ. Biến thể gọi một lần, trả 3, T gọi hai lần, trả 2. |
+| Nhận từ chối khi rc hỏi lại khác 0 và đầu ra rỗng | Hai rc 1, đầu ra rỗng. Biến thể trả 2, T trả 3. |
+| Cho phép kết thúc chuỗi ngay sau `--settings` | Hai rc 1, đầu ra đúng `Error: --settings`. Biến thể trả 2, T trả 3. |
+
+Bảng 1 luôn cấp `MODELS_OUT`. Bảng 2 dùng chung `ra` cho hai lượt, thiếu các biên trên. Nên tách dữ liệu đầu ra từng lượt và bổ sung hàng trong ca hiện hữu, giữ 20 ca và 89 đột biến. Router T xử lý đúng cả ba phản chứng.
+
+### M-03 · P3 · `tai-lieu-agy-lech-ma`
+
+`docs/GOI_AGENT_DA_NEN.md:576–577`, `launcher.py:7462–7476`.
+
+Câu mô tả wrapper ghi hai pipe tiêu chuẩn. Spy `Popen` ghi ba pipe, gồm stdin, stdout và stderr. Hai kênh đầu mang handshake và biên nhận, kênh thứ ba được thu riêng có giới hạn. Nên phân biệt số kênh giao thức với tổng số pipe. Sai lệch có sẵn ở B và được giữ trong câu vừa sửa. A2 ghim nội dung nên cần xử lý theo thẩm quyền đặc tả.
+
+## BẢNG LỚP
+
+| class_slug | ID | Cao nhất mở | Đã quét và cách đóng |
+|---|---|---|---|
+| `env-may-chay-test-lot-vao-argv` | M-01 | — | `Ban.env`, `_goi_con`, các subprocess và ba bộ launcher. Đã đóng bằng stdin. |
+| `spec-nghiem-thu-xanh-gia` | M-02 | P3 | Hai bảng, spy, DB, `rlagy_han`. Tách đầu ra và kiểm biên. |
+| `tai-lieu-agy-lech-ma` | M-03 | P3 | P0, doctor, API, mã thoát. Phân biệt ba pipe và hai kênh JSON. |
+| `loi-io-tep-tam-thoat-khoi-router` | — | — | `_chay`, `_giet_cay`, probe. Sạch trong phạm vi. |
+| `tu-choi-co-tang-cuong-ra-rc3` | — | — | Regex, rc, `kiem_sub`, `exec`. Sạch. |
+| `ten-lenh-tach-theo-nen-chay` | — | — | Chuẩn hoá tên, `samefile`, giới hạn F4 đã khai. |
+| `ca-don-cay-chap-chon-windows` | — | — | `rlagy_treo` không đổi, F16 thuộc #1933. |
+
+## Bảng săn bổ sung
+
+| Giả thuyết | Chỗ kiểm | Kết luận |
+|---|---|---|
+| Env Unicode dài lọt argv | `_goi_con` | KHÔNG PHẢI LỖI |
+| Đầu ra rỗng che mã sai | Hai bảng | LỖI M-02 |
+| Thiếu dấu phân cách vẫn xanh | Bảng 2 | LỖI M-02 |
+| Sai số pipe | Wrapper API | LỖI M-03 |
+| Mất neo đột biến cũ | DB, 89 neo | KHÔNG PHẢI LỖI |
+| Không phục hồi cwd | `_chay_tai` | KHÔNG PHẢI LỖI |
+| Đổi thứ tự kiểm binary | `lenh_exec` | KHÔNG PHẢI LỖI |
+| Doctor đổi mã thoát chung | `_AGY_BO_SUNG` | KHÔNG PHẢI LỖI |
+| Shim `.cmd` làm lệch JSON | `Ban.__init__`, `%*` | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- `passed` — `packet_loop.py doctrine-scan --root .` rc 0, 20 tệp sạch. `loi_ruff_ci()` rc 0, ba kiểm tra.
+- `failed` — `python3 -m ruff` 0.17.8 `check --no-cache --select F`, rc 1 ở hai tệp test, F541 và F821 giống B. Đạt tiêu chí delta. `git cat-file -t 55abacabda5121310e259971fb74d4ad334c191c` rc 128, thiếu commit nguồn đặc tả.
+- `not_run` — bốn bộ đầy đủ, `tung_ca.py`, selftest, doc-claims, Windows thật, CI, `full_mutant_audit`. `/tmp` không ghi được. Chưa xác minh đủ refs.
+- `skipped` — không tính phép bỏ qua nào là đạt.
+
+Không mạng, không sửa checkout, không dùng số đo executor thay bằng chứng tự đo. **CHƯA ĐỦ ĐIỀU KIỆN MERGE.**
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "8f42a0d0df3f0a13018d2a953bcbebbfd1ed569a",
+  "luc": "2026-12-26T09:38:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bắt argv với env giả chứa canary và 5150 chữ ế. T1 lọt 4/4, dài nhất 32964 đơn vị UTF-16 kể cả NUL. T lọt 0/5, dài nhất 1017, cả năm truyền JSON qua stdin."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Mô phỏng bắt đủ bốn biến thể cũ và 19 đột biến ghim. Ba biến thể sai vẫn qua hai bảng và spy stderr gồm phụ thuộc stdout đầu khác rỗng, nhận đầu ra hỏi lại rỗng và nhận Error: --settings thiếu dấu phân cách. Phản chứng riêng cho kết quả rc lần lượt 3, 2, 2 trong khi T trả 2, 3, 3."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

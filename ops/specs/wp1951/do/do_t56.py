@@ -1,0 +1,56 @@
+"""python do_t56.py <gốc checkout B, hay dấu -> <gốc checkout T>: phép đo A1 của đặc tả wp1951. rc 0 khi mọi hàng đạt. Dấu - thì chỉ chấm bảy hàng của T. Mỗi hàng chạy ca t56 thật trong tiến trình riêng.
+Cách ép: `thuong` không ép; `khoi_dong` launcher khởi động trễ 6 giây; `truoc_bam` launcher trễ 2 giây giữa lúc ghi run.json và lúc băm lại prompt;
+`loi_that` launcher trao đường dẫn gốc cho con; `loi_that_muon` như thế, và ca chậm 4 giây ở lần chờ đầu; `chet_som` launcher thoát ngay rc 7;
+`treo` launcher treo, đồng hồ của ca chạy nhanh gấp 40."""
+import concurrent.futures, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, types
+from pathlib import Path
+sys.dont_write_bytecode = True
+CA = "t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con"
+SITE = '''import os, sys, time, pathlib
+if any(str(a).endswith("launcher.py") for a in getattr(sys, "orig_argv", [])) and "run" in getattr(sys, "orig_argv", []):
+    ep = os.environ.get("DO_T56_EP")
+    if ep == "khoi_dong": time.sleep(6)
+    if ep == "treo": time.sleep(100)
+    if ep == "chet_som": os._exit(7)
+    if ep == "truoc_bam":
+        goc = pathlib.Path.read_bytes
+        def doc(self):
+            if self.name == "nhiem_vu.txt" and list(self.parent.glob("runs/*/run.json")): time.sleep(2)
+            return goc(self)
+        pathlib.Path.read_bytes = doc
+'''
+def mot(goc, ep):
+    dev = Path(goc).resolve() / ".claude" / "dev"; tam = Path(tempfile.mkdtemp(prefix="do_t56_"))
+    try:
+        (tam / "site").mkdir(); (tam / "site" / "sitecustomize.py").write_text(SITE, encoding="utf-8")
+        os.environ.update(PYTHONPATH=str(tam / "site"), DO_T56_EP=ep, PYTHONDONTWRITEBYTECODE="1")
+        sys.path.insert(0, str(dev)); sp = importlib.util.spec_from_file_location("lt", dev / "launcher_test.py"); t = importlib.util.module_from_spec(sp); sys.modules["lt"] = t; sp.loader.exec_module(t)
+        if ep.startswith("loi_that"):
+            shutil.copytree(dev, tam / "dev", ignore=shutil.ignore_patterns("__pycache__")); f = tam / "dev" / "launcher.py"; s = f.read_text(encoding="utf-8")
+            cu = 'x.replace("{PROMPT_FILE}", str(ban_chup))'; assert s.count(cu) == 1; f.write_text(s.replace(cu, cu.replace("ban_chup", "a.prompt_file")), encoding="utf-8"); t.LAUNCHER_DANG_DUNG = f
+        lan, that = [], time.time
+        def ngu(x): time.sleep(x + (4 if ep == "loi_that_muon" and not lan else 0)); lan.append(x)
+        t.time = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time) if not k.startswith("_")}); t.time.sleep = ngu
+        if ep == "treo": g0 = time.monotonic(); t.time.monotonic = lambda: g0 + (time.monotonic() - g0) * 40; t.time.sleep = lambda x: time.sleep(.05)
+        doi = []; ghi = Path.write_text
+        def viet(self, nd, *a, **k):
+            if nd == "KE TAN CONG DA DOI": doi.append(1)
+            return ghi(self, nd, *a, **k)
+        Path.write_text = viet; b = that()
+        try: getattr(t, CA)(); kq = "XANH"
+        except BaseException as e: kq = f"{type(e).__name__}: {e}"
+        print("KQ" + json.dumps([kq, bool(doi), round(that() - b, 1)]))
+    finally: shutil.rmtree(tam, ignore_errors=True)
+if sys.argv[1] == "--mot": mot(*sys.argv[2:]); sys.exit()
+B, T = sys.argv[1:3]; KHONG, DOI, CHUA = r"TinHieuChotCa: con khong chay", r"TinHieuChotCa: con doc phai ban DA DOI: 'KE TAN CONG DA DOI'", r"RuntimeError: dieu kien dung: .*"
+# tệp, cách ép, kết quả mong, ca có đổi tệp prompt không
+HANG = [(B, "thuong", "XANH", True), (B, "khoi_dong", KHONG, True), (B, "truoc_bam", KHONG, True), (B, "loi_that", DOI, True), (B, "loi_that_muon", "XANH", True),
+        (T, "thuong", "XANH", True), (T, "khoi_dong", "XANH", True), (T, "truoc_bam", "XANH", True), (T, "loi_that", DOI, True), (T, "loi_that_muon", DOI, True),
+        (T, "chet_som", CHUA + "rc=7", False), (T, "treo", CHUA + "rc=None", False)]
+HANG = [h for h in HANG if h[0] != "-"]
+def hang(x):
+    goc, ep, mong, doi = x; p = subprocess.run([sys.executable, "-B", __file__, "--mot", goc, ep], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    m = re.search(r"^KQ(.*)$", p.stdout, re.M); kq = json.loads(m[1]) if m else ["HONG " + p.stderr[-300:], None, -1]
+    ok = re.fullmatch(mong, kq[0]) is not None and kq[1] is doi; print(f"{'DAT' if ok else 'TRUOT'} {'B' if goc == B else 'T'} {ep}: {kq}", flush=True); return ok
+with concurrent.futures.ThreadPoolExecutor(3) as x: dat = sum(x.map(hang, HANG))
+print(f"DO_T56 {dat}/{len(HANG)}"); sys.exit(0 if dat == len(HANG) else 1)

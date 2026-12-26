@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1bba71b8c02527a4f8eccb4279a92a9daa5155658d348353d0119174483a24a8",
+  "luc": "2026-12-26T02:34:12Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "session:b779705b-d3e4-47e0-8a7b-32675abb85f7",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "sai-co-che-trigger-nhan-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "sai-thu-tu-hau-merge-adr0070",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "lo-hong-cho-lease-va-phu-thuoc-wp1865",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "mo-ta-hoat-dong-launcher-rong-hon-ma",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "thieu-nhan-e3-cho-diem-lech-issue",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "sai-co-che-trigger-nhan-windows",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sai-thu-tu-hau-merge-adr0070",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lo-hong-cho-lease-va-phu-thuoc-wp1865",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "finding_ids": [
+        "F04",
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-hoat-dong-launcher-rong-hon-ma",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thieu-nhan-e3-cho-diem-lech-issue",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

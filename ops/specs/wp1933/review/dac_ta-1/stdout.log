@@ -1,0 +1,175 @@
+Reviewed spec: 0179e0d31163ba102428e3cd746e5b8fbd8c86319984785451c0d46cd9303399
+
+## Đã đọc gì
+
+- Hồ sơ `wp1933`: `ops/specs/wp1933-r1.md`, `ops/specs/wp1933/review/dac_ta-1/nguon.md`, `ops/specs/wp1933/do/{tai-lieu.patch,ban-thu-r1.patch,do_nen.py,tung_ca.py,goc_cham.py,dot_bien_nen.py}`.
+- Hồ sơ tiền nhiệm `wp1932`: `ops/specs/wp1932-r3.md`, `ops/specs/wp1932/review/{dac_ta-2,dac_ta-3,ma-1,ma-2,ma-3}/stdout.log`, `dac_ta-3/comment-ghi-ho.md`.
+- Mã nền & tài liệu: `.claude/dev/{launcher_agy_test.py,agy_route_test.py,launcher_agy_run_test.py,launcher_agy_api_test.py,agy_route.py,launcher.py,packet_loop.py,ci_dang_ky_test.py}`, `ops/{lease_publish.py,kiem_dong_wp_mo_lai.py}`, `scripts/tl_core/workflow.py`, `docs/GOI_AGENT_DA_NEN.md`, `.github/workflows/{ci.yml,ops-kiem-dong-wp.yml}`.
+- Luật: `docs/PROTOCOL_DA_PHIEN.md` (§3.2, §4, §5, §8, §8.3, §10, §12, §13, §20), `docs/THE_VONG_VA_REVIEW.md`, `.claude/skills/soan-spec/SKILL.md`, `CLAUDE.md`, `CONTEXT.md`, `references/windows-testing.md`, `docs/adr/` (`0053`, `0055`, `0060`, `0062`, `0063`, `0067`, `0069`).
+
+## Bảng F16, M-02, M-03
+
+| Mục | Giải quyết ở r1 | Đối chiếu mã nền |
+|---|---|---|
+| F16 (`ca-don-cay-chap-chon-windows`) | Đúng cơ chế đỏ giả của test (phần nguyên nhân OS thoát chậm đã khai ở `chua_do_duoc`), nhưng lời khai `ngoai_pham_vi` và chốt A1/A4 còn lỗi (`D-01`, `D-02`, `D-04`). | `launcher_agy_test.py:648-715`, `launcher.py:878-906,5710-5735`. Thứ tự `da_don(1)` rồi `cho(timeout=8)` trên cả ba kiểu `sub`/`json`/`cong` không sinh xanh giả hay đỏ oan mới so với B (đột biến `don` vẫn chết ở `con_da_don=False`; nhánh `stderr` mới chỉ chạy khi sắp đỏ và `ci_dang_ky_test.py:58,757` dùng `re.M`). Tuy nhiên `ngoai_pham_vi:59` khai sai `con_song` Linux (`D-02`). |
+| M-02 (`spec-nghiem-thu-xanh-gia`) | Đúng gốc. | `agy_route.py:173,206-212,446-452`, `agy_route_test.py:597-625,713-719`, `ban-thu-r1.patch:1-31`. Tách đầu ra 2 lượt ở Bảng 2 và 3 hàng mới (`["",ra]→True`, `[ra,""]→False`, `[ra, f"{SEN_LOI}\nError: --settings"]→False`) giết đúng 3 đột biến mới (`F14_dau_ra_dau_rong_thi_thoi` chết hàng 1; `F14_nhan_dau_ra_rong` hàng 2; `F14_nhan_het_chuoi` hàng 3 — cả 3 đều `count==1`, không tương đương, chết bằng `TinHieuChotCa` đúng lý do; B để lọt cả 3 vì Bảng 1/2 cũ không có đầu ra rỗng khi hỏi lại và luôn nối `SEN_LOI`). |
+| M-03 (`tai-lieu-agy-lech-ma`) | Đúng gốc, khớp mã từng câu, không khai rộng. | `tai-lieu.patch:10-13` đối chiếu `launcher.py:7354-7374,7456-7495`: `Popen` mở 3 pipe (`stdin`/`stdout`/`stderr`); `t_in` gửi handshake JSON v1 (`remaining_ms <= 90000`); `t_out` đọc biên nhận có trần (`4096`); `t_err` đọc stderr đồng thời có trần (`8192`) và `err_kq` không được đọc lại; `_don_cay` gọi khi quá hạn hoặc `t_out.is_alive() or t_err.is_alive()`. |
+
+## Bảng A1 đến A5
+
+| Tiêu chí | Phân biệt máy ĐẠT/ĐỎ | Số học / xanh giả / đỏ oan / đo được | Kết luận |
+|---|---|---|---|
+| A1 (F16) | Chưa chặt | **Số học `goc_cham.py` + `launcher.py:5721-5732` + `launcher_agy_test.py:705-711`:** `moc` đặt khi `p` thoát (`Cham.wait(3)` trên Linux; `Cham.poll()` ngay sát `wait(3)` trên Windows). `_chay_agy_doctor` chờ 3s, `da_don(1)` ~0s (con đã chết), `goc_thoat(h)` chờ `h`s ⇒ ngưỡng `3+h` (`h=8` ⇒ `11s`). `D=0,5`: B đỏ ở `D=5` (`3<5`, `finally` 4s chờ tới `5<7` nên không che `TinHieuChotCa`), T xanh. `D=9` xanh ⇒ `3+h>9 ⇒ h>6`; `D=13` đỏ `TinHieuChotCa` ⇒ `3+h<13 ⇒ h<10` và `finally` `3+h+4>13 ⇒ h>6`; `D=60` đỏ do `finally` ném `TimeoutExpired` lúc ~15s. Kẹp `6<h<10` đúng số học. **Lỗ hổng xanh giả:** bỏ kiểm 0 dòng stderr khi xanh (`D=0,5,9`), bỏ kiểm dòng in khi `con da don=False`, và lọt `time.sleep(8)` (`D-04`). | Lỗi (`D-04`) |
+| A2 (M-02) | Có | 3 hàng mới + 3 đột biến `F14_*` + đối chứng `dot_bien_nen.py <B> <T>` (4 `XANH`) và `<T> <T>` (`khong XANH`, 3 `DO TinHieuChotCa`). Không thấy xanh giả hay đỏ oan. | Đạt |
+| A3 (M-03) | Có | Khớp từng byte với `B` sau `git apply tai-lieu.patch`, neo SHA-256 từ `do_nen.py`. | Đạt |
+| A4 (hai nền) | Mâu thuẫn ở B | 56 ID = 20+19+8+9 (`agy_route_test`, `launcher_agy_test`, `launcher_agy_run_test`, `launcher_agy_api_test`), đột biến B: 89/88/33/22 (Windows 87/88/33/22 do 2 `CHI_POSIX`), T: 92/88/33/22 (Windows 90/88/33/22). **Mâu thuẫn:** A4 đòi cả B lẫn T đều 56/56 `passed` và 4 bộ đạt, trái `L130` cho phép `rlagy_treo` đỏ ở B (`D-01`). | Lỗi (`D-01`) |
+| A5 (phạm vi) | Có | Đúng 3 tệp, `<=80` dòng thêm (dưới trần ADR-0053), `launcher_agy_test.py` chỉ sửa `rlagy_treo` (giữ `con_song`/`da_don`/`finally`), `ruff --select F` T≤B cùng bản, `doctrine-scan`, `doc-claims-check --strict`, `selftest`, CI, `full_mutant_audit`. `do_nen.py` khóa trọn 8 tệp Python + mục Antigravity. | Đạt |
+
+## Phân loại Windows
+
+Theo đúng thứ tự `ADR-0060` M3 (`docs/adr/0060-dieu-kien-merge-va-moc-ready.md:45-53`, `packet_loop.py:3452-3467`):
+1. Bước 1 (làn lưu trữ M8: chỉ tệp thụ động `ops/reviews/**`, `ops/land/**`): **không khớp** (`write_set` chạm `.claude/dev/**`, `docs/GOI_AGENT_DA_NEN.md`).
+2. **Bước 2 khớp đầu tiên ⇒ `windows: required`**, thỏa cả ba vế: diff chạm `.claude/dev/**`, thêm/sửa dòng chứa `subprocess` trong `*.py`, và đặc tả khai `windows: required`. Dừng tại bước 2.
+- `review_class`: **`sensitive`** (`ops/lease_publish.py::_BANG_LOP`, `PROTOCOL §8`).
+- `full_mutant_audit`: **`required`** (`ADR-0060` M9, `packet_loop.py:3448-3450`).
+- **Tập test A4 vs M3 & K6:** 56 ID (`<bộ>::<ca>`, không trùng, JSON `{sha, os: "Windows", tests}` từ `tung_ca.py:25`) đúng khuôn K6 (`packet_loop.py:4009-4011`) và M3(a), nhưng điều kiện B phải 56/56 `passed` ở `L102-104` mâu thuẫn M3(b) và chính `L130` (`D-01`).
+
+## Finding
+
+### D-01 · `spec-tu-mau-thuan` · P2
+- **Trích (`wp1933-r1.md:102-104, 130`):** `"56 ID ở B và ở T ... đều passed."`; `"Trọn bộ: cả bốn đạt ở B và T."` trái với ``"`rlagy_treo` đỏ ở B tại điểm `don` là F16 đã biết: ghi là đỏ, không làm T trượt nếu T xanh ở cùng lệnh."``
+- **Phản chứng:** Khi F16 xảy ra trên B ở máy Windows còn T xanh, `tung_ca.py:21-27` ghi `launcher_agy_test::rlagy_treo` = `failed` và thoát rc 1; `launcher_agy_test.py:894-909` dừng ở `CAC_CA` trước vòng `DOT_BIEN` nên không ra `88/88` và không đạt (`L68`). Cách viết A4 bác một lượt đo hợp lệ theo `ADR-0060` M3(b) và K6 (`packet_loop.py:4009-4011`), đồng thời dễ làm lệnh gộp dừng sau B và đốt suất Windows 1/1 (`L128`).
+- **Sửa chung cả lớp:** Đồng bộ A4 với `L130` và M3(b): tách riêng yêu cầu B và T (T phải 56/56 `passed` và 4 bộ đạt 90/88/33/22; ở B trên Windows, chỉ `launcher_agy_test::rlagy_treo` đỏ đúng chốt `don` được ghi là F16 đã biết mà vẫn tiếp tục chạy T).
+
+### D-02 · `spec-tu-mau-thuan` · P2
+- **Trích (`wp1933-r1.md:59-61`):** ``"`con_song`: lỗi khi đọc trạng thái tiến trình đi ra khỏi ca; PID dùng lại;"`` `"Reviewer thấy đường lỗi thuộc danh sách này thì ghi là ngoài phạm vi."`
+- **Phản chứng:** Chỉ Windows (`launcher_agy_test.py:657-661`) ném `OSError` khác `winerror=87` ra khỏi ca. Trên Linux, `launcher_agy_test.py:654` gọi `launcher.py:878-906` (`_con_song`): khi `/proc/<pid>/stat` đã `stat()` được mà `read_text()` ném `(OSError, ValueError, IndexError)` (`L889-893`), hoặc `os.kill(pid, 0)` ném `OSError` khác `PermissionError` (`L905-906`), hàm trả `False` — coi con còn sống là đã chết (**xanh giả**, đúng phản chứng `wp1865` ma-3/ma-4 ở `nguon.md:67-79`), không phải lỗi đi ra khỏi ca.
+- **Sửa chung cả lớp:** Ghi đúng từng nền cho `con_song` ở `ngoai_pham_vi`: Windows ném `OSError` khác `winerror=87` ra khỏi ca; Linux nuốt `OSError`/lỗi đọc `/proc/<pid>/stat` (và `os.kill` khác `PermissionError`) thành `False`, có thể xanh giả khi tiêm lỗi đọc.
+
+### D-03 · `spec-tu-mau-thuan` · P2
+- **Trích (`wp1933-r1.md:151`):** `"- Sau merge theo ADR-0070 D1: ... kiem-dong-wp, đóng Issue #1933 rồi #1865."`
+- **Phản chứng:** `#1865` là packet tách/dừng cứng không có bản ghi M8 và có lease sau `MOC_ADR0062`. Theo `ADR-0060` M7 (`L148-153`), duyệt merge của `#1933` chỉ đóng WP của `#1933`; theo M11 (`ADR-0060:215`) và `ops/kiem_dong_wp_mo_lai.py:216-226`, Issue tách chưa có M8 phải do chủ kho đóng với lý do `not planned` hoặc `duplicate`, nếu đóng thường (`completed`) thì `.github/workflows/ops-kiem-dong-wp.yml` sẽ báo `khong_co_m8` và mở lại `#1865`.
+- **Sửa chung cả lớp:** Giữ bước sau merge của `#1933` chỉ đóng `#1933`; ghi rõ việc đóng `#1865` là bước riêng theo `ADR-0060` M11 (`not planned`/`duplicate`, do chủ kho xác nhận khi duyệt hoặc đóng).
+
+### D-04 · `spec-nghiem-thu-xanh-gia` · P2
+- **Trích (`wp1933-r1.md:44-46, 72-80`):** `"chờ tiến trình gốc bằng hàm chờ gốc đã lưu (cho) với hạn 8 giây"`; `"con hay gốc chưa thoát thì in ra stderr đúng một dòng ... Con và gốc đều đã thoát thì không in."` so với bảng A1 chỉ kiểm `XANH` ở `D=0,5,9` và dòng in ở `D=13,60`.
+- **Phản chứng:** Ba bản T trái `muc_tieu` 1 đều qua trọn A1–A5 (`goc_cham.py:26-31` không kiểm stderr hay thời gian, `ci_dang_ky_test.py:58,757` dùng `re.M` không chặn stderr thừa): (1) chỉ in khi `not goc_da_thoat` (bỏ nhánh `con da don=False`, vì hai đột biến `don` ở `launcher_agy_test.py:823-824` chỉ kiểm `TinHieuChotCa`); (2) in vô điều kiện cả khi xanh (`D=0,5,9` không đòi 0 dòng stderr); (3) dùng `time.sleep(8); b.p.poll() is not None` thay `cho(timeout=8)` (vẫn kẹp ngưỡng 11s ở `D=0,5,9,13,60` dù kéo dài mỗi lượt chạy thường thêm ~24s).
+- **Sửa chung cả lớp:** Mọi yêu cầu hành vi của `muc_tieu` 1 đều phải có phép đo làm ĐỎ trong A1: `D=0,5,9` đòi 0 dòng chẩn đoán trên stderr (và `D=0` hoàn tất dưới một trần ngắn, vd `< 6s`, giết `sleep(8)`); kiểm thêm dòng in `con da don=False goc da thoat=True` trên đột biến `don`.
+
+### D-05 · `spec-tu-dat-diem-dung` · P3
+- **Trích (`wp1933-r1.md:139, 145`):** `"Phiên này được giao việc với Antigravity làm reviewer, nên có thêm lượt Antigravity trên cùng T, cùng thứ tự mà chủ kho đã chọn cho wp1932 (comment ghi hộ: ...issues/1932#issuecomment-8085941168)."`
+- **Phản chứng:** `PROTOCOL §8` chỉ đòi Codex hoặc `human_audited`; thân `#1933` (`nguon.md:3-31`) không nêu lượt Antigravity; còn `#1932#issuecomment-8085941168` (`ops/specs/wp1932/review/dac_ta-3/comment-ghi-ho.md:9`) chỉ áp cho `wp1932`. Viện dẫn *"Phiên này được giao việc..."* trái `INV-23` và `ADR-0067:210-218`. Đặt P3 vì `#1933` vẫn cần chủ kho duyệt băm (`L138`), mọi câu hỏi đã mang `E2` và URL `#1932` có trích nguyên văn lời chủ kho từ `wp1865` r3. (Lưu ý thêm: cùng trần 5 vòng `ADR-0069` Q2, 2 lượt/SHA khiến ứng viên thứ 3 chạm trần ngay sau Codex.)
+- **Sửa chung cả lớp:** Đăng *Comment ghi hộ* trên `#1933` (hoặc ghi rõ đề xuất chờ chủ kho xác nhận/bỏ khi duyệt băm), không viện dẫn chỉ dẫn phiên chưa ghi bền.
+
+### D-06 · `spec-dan-chieu-khong-du` · P3
+- **Trích (`wp1933-r1.md:159-169`):** bảng `hinh_dang_ke_thua` và `"Hai lớp chỉ có ở wp1932, spec-tu-mau-thuan và spec-tu-dat-diem-dung"`.
+- **Phản chứng:** Theo `wp1932-r3.md:180` (cùng tách từ `wp1865`; suy luận từ `wp1932-r3.md` do chưa đọc trực tiếp đặc tả `wp1865`), `wp1865` có 2 lần kế thừa của `ten-lenh-tach-theo-nen-chay`, nhưng `wp1933-r1.md` bỏ sót lớp này mà không giải trình theo `ADR-0069` Q3. Ngoài ra `spec-tu-mau-thuan` đã có 1 lần ở `wp1865` `dac_ta-1` (`nguon.md:92`), không phải *"chỉ có ở wp1932"* (số truyền vẫn là 0 vì `1 < 2`).
+- **Sửa chung cả lớp:** Đối chiếu trọn bộ lớp có số đếm ≥2 của `wp1865` (gồm cả lớp kế thừa) khi lập `hinh_dang_ke_thua` và sửa câu lịch sử `spec-tu-mau-thuan`.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / lý do vá riêng |
+|---|---|---|---|---|
+| `spec-tu-mau-thuan` | D-01, D-02, D-03 | P2 | Toàn bộ `wp1933-r1.md` (`ngoai_pham_vi`, A1–A5, `Số đo Windows`, `luat_dung`), `tung_ca.py`, `launcher.py`, `ops/kiem_dong_wp_mo_lai.py` | Đối chiếu từng điều kiện đặc tả với mã nền và cổng/ADR: khớp A4 với `L130`/M3(b), sửa mô tả `con_song` Linux, tách việc đóng `#1865` theo M11. |
+| `spec-nghiem-thu-xanh-gia` | D-04 | P2 | `wp1933-r1.md` A1–A5, `goc_cham.py`, `dot_bien_nen.py`, `ban-thu-r1.patch`, `agy_route_test.py`, `launcher_agy_test.py` | Gắn vế đỏ trong A1 cho mọi điều kiện của `muc_tieu` 1 (0 dòng stderr khi xanh, dòng in khi `con da don=False`, trần thời gian `D=0` giết `sleep(8)`). |
+| `spec-tu-dat-diem-dung` | D-05 | P3 | `wp1933-r1.md` A4, `Số đo Windows`, `luat_dung`, `nguon.md`, `comment-ghi-ho.md`, `ADR-0067`, `soan-spec` L7 | Chỉ giữ điểm dừng ngoài §8 khi có *Comment ghi hộ* trên chính Issue `#1933` hoặc ghi rõ chờ chủ kho chốt khi duyệt băm. |
+| `spec-dan-chieu-khong-du` | D-06 | P3 | `wp1933-r1.md` `nguon_cap_viec`, `hinh_dang_ke_thua`, `nguon.md`, `wp1932-r3.md` | Chép đủ mọi lớp ≥2 (kể cả kế thừa) của `wp1865` vào `hinh_dang_ke_thua` và sửa câu lịch sử `spec-tu-mau-thuan`. |
+
+*(Các lớp khác đã soi mà sạch ở r1: `tai-lieu-agy-lech-ma`, `spec-dieu-kien-nen-chua-khep`, `tu-choi-co-tang-cuong-ra-rc3`, `loi-io-tep-tam-thoat-khoi-router`, `ca-don-cay-chap-chon-windows`, `ten-lenh-tach-theo-nen-chay`.)*
+
+## Bảng săn
+
+| Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|
+| `ban-thu-r1.patch` phá mỏ neo trong 89 `DB`, 5 `DOT_BIEN_ROUTE`, 83 `DOT_BIEN` | `agy_route.py`, `agy_route_test.py:609-791`, `launcher_agy_test.py:694-880`, `ban-thu-r1.patch` | KHÔNG PHẢI LỖI |
+| Dòng stderr mới của `rlagy_treo` lúc giết đột biến `don` làm đỏ `ci_dang_ky_test.py` | `ci_dang_ky_test.py:58,757,1357`, `launcher_agy_test.py:823-824,894-909` | KHÔNG PHẢI LỖI |
+| `goc_cham.py` lệch `moc` trên Windows do `p.poll()` trước `p.wait(3)` hay giữ trạng thái giữa 3 kiểu | `goc_cham.py:7-28`, `launcher.py:5721-5732`, `launcher_agy_test.py:665-711` | KHÔNG PHẢI LỖI |
+| `tai-lieu.patch` gây cờ mới ở `doc-claims-check --strict` hay nằm ngoài vùng khóa `do_nen.py` | `tai-lieu.patch`, `do_nen.py:9-19`, `GOI_AGENT_DA_NEN.md:570-590`, `scripts/tl_core/workflow.py:1203-1410` | KHÔNG PHẢI LỖI |
+| YAML, `tran_*`, thiếu `dieu_kien_merge`, trần 80 dòng A5 trái K1/`ADR-0053`/`0055`/`0062`/`0069`/`soan-spec` L7 | `wp1933-r1.md:1-27,113`, `packet_loop.py:3947-3956`, `ADR-0062`, `ADR-0069`, `soan-spec/SKILL.md` | KHÔNG PHẢI LỖI |
+| Đóng `#1865` ở `luat_dung:151` kích hoạt `ops-kiem-dong-wp.yml` mở lại `#1865` | `wp1933-r1.md:151`, `ADR-0060:148-153,215`, `ops-kiem-dong-wp.yml`, `ops/kiem_dong_wp_mo_lai.py:216-226` | LỖI (`D-03`) |
+| `ngoai_pham_vi:59` mô tả `con_song` lệch nhánh Linux `_con_song` | `wp1933-r1.md:59`, `launcher_agy_test.py:652-664`, `launcher.py:878-906`, `nguon.md:67-79` | LỖI (`D-02`) |
+| SHA-256 ghim ở bảng công cụ/A3, OID land `ADR-0053`/`0055`, biên `D=9`/`13` trên máy Windows thật | `wp1933-r1.md:1-2,39-45,98,176` (chỉ đọc tệp, không chạy lệnh/Windows) | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- Không chạy lệnh nên chưa tự tính SHA-256 của `wp1933-r1.md`, `do_nen.py`, `tung_ca.py`, `goc_cham.py`, `dot_bien_nen.py`, `tai-lieu.patch` và kết quả A3 (`6011c49a…`); chưa kiểm OID land `ADR-0053`/`0055` trong git log.
+- Chưa đọc trực tiếp 5 tệp ADR (`0057`, `0058`, `0059`, `0068`, `0070`) và đặc tả/verdict gốc của `wp1865` (commit `a5e17459…`) do chỉ dùng `read_file`; đã đối chiếu qua `PROTOCOL_DA_PHIEN.md` §20, `ADR-0060/0067/0069`, `packet_loop.py`, `nguon.md` và `wp1932-r3.md`.
+- Chưa có ứng viên T nên chưa chạy A1–A5 trên T, Windows thật, CI hay `full_mutant_audit`.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "0179e0d31163ba102428e3cd746e5b8fbd8c86319984785451c0d46cd9303399",
+  "luc": "2026-12-26T15:52:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-05",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P3"
+    },
+    {
+      "id": "D-06",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-01", "D-02", "D-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["D-04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-05"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": ["D-06"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

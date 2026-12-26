@@ -1,0 +1,14 @@
+{
+ "trang_thai": "xong",
+ "ma_thoat": 0,
+ "snapshot_ket_qua": "sach",
+ "head": "61feca0b541326b5d7e7b4342bb98e846adda272",
+ "provider": "google_antigravity",
+ "agy_kenh": "sub",
+ "run_id": "7ea2de04d9f14705b7ea2c0e7063ad40",
+ "bat_dau_utc": "2026-12-26T15:40:52.895618+00:00",
+ "ket_thuc_utc": "2026-12-26T15:57:15.878465+00:00",
+ "stdout_sha256": "c3d1d2adb002a6d17e3583d817d27907f57871798ae49b7f26e8b6a5cdac64ed",
+ "stderr_sha256": "95fd405f72bbcbe376906c0ef6eb04f2476aa0ef6e2df5457c86a1ae26baa450",
+ "prompt_sha256": "7beb2c7bfc6d3b9ceddc81c60604efd8e70516f8bc4e8ea8bc51bdedba9f9279"
+}

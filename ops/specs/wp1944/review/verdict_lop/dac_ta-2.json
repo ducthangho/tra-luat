@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1944",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5ebaa40ed00c1f0ce9895b00191a505690bc1125ac847d702732022c650a135c",
+  "luc": "2026-12-26T11:50:05Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1944/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F17",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "y03 và M6 đọc bytes trên commit thật cả trước/sau graph; âm lớn giữ nguyên nhánh, không tag."
+    },
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A1 qua cây gốc của patch, bác cây chỉ đổi mode sang 100755 và cây chèn byte."
+    },
+    {
+      "finding_id_truoc": "F16",
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "G5 khai rõ phạm vi ghim; y02 sai cú pháp rc 4 tại commit goc; 75/75 ca xanh ở hai môi trường ngày hợp lệ."
+    }
+  ]
+}

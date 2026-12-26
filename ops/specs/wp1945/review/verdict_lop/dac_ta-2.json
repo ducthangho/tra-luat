@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1945",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f74e2f0500410c4bd9c42dee7f3c5323bf64853caa5953e4f66aeb547fea0e5d",
+  "luc": "2026-12-26T12:29:35Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1945/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F19",
+      "class_slug": "nghiem-thu-a1-phu-thuoc-pathspec",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chieu-write-set-bo-sot-duong-dan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-a1-phu-thuoc-pathspec",
+      "finding_ids": [
+        "F19"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F18",
+      "class_slug": "doi-chieu-write-set-bo-sot-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trích và chạy nguyên A1 trên B lưu 6ec7a668c2a098c23e52c28b4259efe579f83f30. Cây đúng đạt cả khi B bị replace hoặc diff.ignoreSubmodules=all. Cây có gitlink ngoài write set đỏ cả khi replace ref che và ba blob đúng. Đối chứng thêm tệp, đổi blob, đổi mode và T bằng B đều đỏ. Xem BẢNG ĐO."
+    }
+  ]
+}

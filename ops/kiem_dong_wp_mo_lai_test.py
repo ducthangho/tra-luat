@@ -358,7 +358,7 @@ def rbmo_doi_so(s):
             s.chot((r.rc, r.mang, r.con, r.out, r.ra) == (2, [], [], b"", f"kdwg: đầu vào sai: {[*k][0]}\n"), (lenh, k, r.rc, r.mang, r.ra))
         r = s.moi().chay(lenh, ("ValueError",), **{**dung, "GH_TOKEN": f" {TOKEN} \n"})
         s.chot(r.rc == 0 and {x[3] for x in r.mang} == {f"Bearer {TOKEN}"} and {x[3]["GH_TOKEN"] for x in r.con} == ({TOKEN} if lenh == "thu" else set()), (lenh, r.rc, r.mang, r.ra))
-    env = {**os.environ, **RUNNER, "GITHUB_ACTIONS": "x", "GITHUB_REPOSITORY": "x", "PYTHONIOENCODING": "ascii"}
+    env = {**{k: v for k, v in os.environ.items() if k not in ("SO_ISSUE", "GH_TOKEN", "AP_DUNG", "VIEC")}, **RUNNER, "GITHUB_ACTIONS": "x", "GITHUB_REPOSITORY": "x", "PYTHONIOENCODING": "ascii"}
     for doi_so, ra in (("", "dùng: kiem_dong_wp_mo_lai.py thu | ghi"), ("thu x", "dùng: kiem_dong_wp_mo_lai.py thu | ghi"), ("ghi", "kdwg: đầu vào sai: GITHUB_ACTIONS, GITHUB_REPOSITORY, GH_TOKEN, SO_ISSUE")):
         r = subprocess.run([sys.executable, "-B", str(ROOT / P), *doi_so.split()], capture_output=True, env=env)  # một tiến trình, như Actions chạy
         s.chot((r.returncode, (r.stdout + r.stderr).decode().strip()) == (2, ra), (doi_so, r))

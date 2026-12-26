@@ -6,9 +6,9 @@ nh=[m for m in d["muc"] if m["loai"]=="nhanh"]; tag=[m for m in d["muc"] if m["l
 if any(not re.fullmatch("[0-9a-f]{40}",str(m["sha"])) for m in nh+tag): do.append("sha khong du 40")
 ten=[m["dich"] for m in nh]+[m["dich"].removeprefix("luu-tru/") for m in tag if m["trang_thai"]=="loi"]
 cap={**{m["dich"]:m["sha"] for m in nh},**{m["dich"].removeprefix("luu-tru/"):m["sha"] for m in tag if m["trang_thai"]=="loi"}}
-if len(ten)!=len(cap): do.append("trung muc")
-dv=re.findall(r"dau_vao: (\d+) ([0-9a-f]{64})\s*$",open(lg).read(),re.M)
-if len(dv)!=1: thieu.append("dau_vao")
+if len(ten)!=len(cap) or len({m["dich"] for m in tag})!=len(tag): do.append("trung muc")
+L=[x for x in open(lg) if "dau_vao:" in x]; dv=re.findall(r"dau_vao: (\d+) ([0-9a-f]{64})\s*$","".join(L),re.M)
+if len(L)!=1 or len(dv)!=1: thieu.append("dau_vao")
 elif dv[0]!=(str(len(cap)),hashlib.sha256("".join(f"{t} {cap[t]}\n" for t in sorted(cap)).encode()).hexdigest()): do.append("tap muc lech dau vao")
 for m in tag:
     t=m["dich"].removeprefix("luu-tru/")

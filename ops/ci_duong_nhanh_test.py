@@ -2796,6 +2796,8 @@ IF_BUOC_CHUAN = {
         'DUONG_NHANH - liet ke buoc bo qua (job gate)': "needs.chuan-bi.outputs.che_do == 'duong_nhanh'",
         'PR head contains required EOL base': "github.event_name == 'pull_request' && needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
         'py_compile': "needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
+        'cài Python 3.11 cho bước biên dịch': "runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
+        'bien dich Python 3.11 (.claude/dev, ops)': "runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
         'codex credential selftest (packet #300)': "needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
         'idiom-ba-ten selftest': "needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
         'eol-policy selftest': "needs.chuan-bi.outputs.che_do != 'duong_nhanh'",
@@ -2897,6 +2899,8 @@ KHUNG_BUOC = {
         ('DUONG_NHANH - liet ke buoc bo qua (job gate)', {'if': "${{ needs.chuan-bi.outputs.che_do == 'duong_nhanh' }}"}),
         ('PR head contains required EOL base', {'if': "${{ github.event_name == 'pull_request' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", 'shell': 'bash', 'env': {'PR_HEAD_SHA': '${{ github.event.pull_request.head.sha }}', 'EOL_BASE_SHA': '1880346d2be3c0be9a93de7624ee108d99b6c88c'}}),
         ('py_compile', {'if': "${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}"}),
+        ('cài Python 3.11 cho bước biên dịch', {'id': 'py311', 'if': "${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", 'uses': 'actions/setup-python@v5', 'with': {'python-version': '3.11', 'update-environment': False}}),
+        ('bien dich Python 3.11 (.claude/dev, ops)', {'if': "${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}", 'env': {'PY311': '${{ steps.py311.outputs.python-path }}'}}),
         ('codex credential selftest (packet #300)', {'if': "${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}"}),
         ('idiom-ba-ten selftest', {'if': "${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}"}),
         ('eol-policy selftest', {'if': "${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}"}),
@@ -3067,7 +3071,7 @@ def y13_khoa_topology_cua_ci_yml_ngoai_than_run():
 # `skipped`, context bat buoc khong duoc tao ⇒ PR bi CHAN (da do tren luot that: Issue #674 comment 5889459132). Than `run:` cua buoc CO SAN ngoai pham vi packet (bien gioi khai o y13).
 RUN_BUOC_PACKET = {
     ('chuan-bi', 'phan loai diff (duong nhanh ho so)'): 'python3 ops/ci_duong_nhanh.py',
-    ('gate', 'DUONG_NHANH - liet ke buoc bo qua (job gate)'): 'echo "DUONG_NHANH: bo qua cài actionlint cho G5 vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua G5 kiem ban ke cong cu + T1..T8 (packet vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài Ruff 0.17.8 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua PR head contains required EOL base vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua py_compile vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua codex credential selftest (packet #300) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua idiom-ba-ten selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua eol-policy selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua pre-push selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua bundled-fragment check (topology gói) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua gen_instructions selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua command-registry unit test (AG-T0-03) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl selftest (luot PR — khong sinh bang chung) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl selftest (co bang chung exact-identity) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tai len gate-evidence vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua workflow-audit strict vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua golden-test vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua determinism-audit strict vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua ci-phamvi guard (bang phu thuoc khop ma) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua ci-phamvi selftest (phan chung — cong co rang) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-check full vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-verify strict (lane LAND — manifest committed) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-verify strict (lane WORKER — manifest TẠM ngoài repo) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-bundle x2 cùng SHA-256 vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl_boot smoke vi diff chi gom ops/{land,leases,reviews,specs}/**"\n',
+    ('gate', 'DUONG_NHANH - liet ke buoc bo qua (job gate)'): 'echo "DUONG_NHANH: bo qua cài actionlint cho G5 vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua G5 kiem ban ke cong cu + T1..T8 (packet vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài Ruff 0.17.8 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua PR head contains required EOL base vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua py_compile vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài Python 3.11 cho bước biên dịch vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua bien dich Python 3.11 (.claude/dev, ops) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua codex credential selftest (packet #300) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua idiom-ba-ten selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua eol-policy selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua pre-push selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua bundled-fragment check (topology gói) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua gen_instructions selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua command-registry unit test (AG-T0-03) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl selftest (luot PR — khong sinh bang chung) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl selftest (co bang chung exact-identity) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tai len gate-evidence vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua workflow-audit strict vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua golden-test vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua determinism-audit strict vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua ci-phamvi guard (bang phu thuoc khop ma) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua ci-phamvi selftest (phan chung — cong co rang) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-check full vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-verify strict (lane LAND — manifest committed) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-verify strict (lane WORKER — manifest TẠM ngoài repo) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua release-bundle x2 cùng SHA-256 vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua tl_boot smoke vi diff chi gom ops/{land,leases,reviews,specs}/**"\n',
     ('gate-ops', 'DUONG_NHANH - liet ke buoc bo qua (job gate-ops)'): 'echo "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua lease-publish selftest (đo lại setup sau G5) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua don-ref selftest (chốt xoá ref) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua don-nhanh selftest (chốt xoá nhánh) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua bo ca gate chay TRONG cgroup duoc uy quyen (Linux) vi diff chi gom ops/{land,leases,reviews,specs}/**"\necho "DUONG_NHANH: bo qua gate lifecycle selftest (nen khong co cgroup) vi diff chi gom ops/{land,leases,reviews,specs}/**"\n',
     ('gate-ops', 'DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)'): 'set -euo pipefail\npython .claude/dev/packet_loop.py doctrine-scan --root .\npython ops/ci_duong_nhanh.py kiem-re\n',
     ('gate-ops', 'ci-duong-nhanh selftest (phan loai diff + khoa cau truc if)'): 'python ops/ci_duong_nhanh_test.py',
@@ -4746,12 +4750,34 @@ def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
         for i, duong in enumerate((".claude/dev/c.py", ".claude/dev/sau/c.py", "ops/c.py", "ops/thu_muc_moi/c.py")):
             rc, ra = do(f"hong{i}", {**nen, duong: hong})
             bang(rc == 1 and f"HỎNG {duong}: SyntaxError" in ra and "bien_dich_py311: 2/3" in ra, f"{duong}: rc={rc} {ra!r}")
+        nhieu = {"ops/c.py": tot, "ops/d.py": hong, "ops/e.py": tot}
+        that = compile
+        def tran(nguon, ten, *a, **k):
+            if ten == "ops/c.py":
+                raise RecursionError("qua sau")
+            return that(nguon, ten, *a, **k)
+        with mock.patch.object(m, "compile", tran, create=True):
+            try:
+                rc, ra = do("nhieu", {**nen, **nhieu})
+            except RecursionError:
+                rc, ra = None, "nem ra ngoai"
+        bang(rc == 1 and "HỎNG ops/c.py: RecursionError" in ra and "HỎNG ops/d.py: SyntaxError" in ra and "bien_dich_py311: 3/5" in ra,
+             f"mot tep hong khong duoc lam mat ket qua tep sau: rc={rc} {ra!r}")
+        goc = Path(tam) / "chua_theo_doi"
+        _kho_bd(goc, nen)
+        (goc / "ops/nhap.py").write_text(hong, encoding="utf-8")
+        rc, ra = _chay_bd(m.main, str(goc), (3, 11))
+        bang(rc == 0 and ra.strip() == "bien_dich_py311: 2/2", f"tep chua theo doi khong thuoc tap do: rc={rc} {ra!r}")
+        (goc / "ops/b.py").unlink()
+        rc, ra = _chay_bd(m.main, str(goc), (3, 11))
+        bang(rc == 1 and "HỎNG ops/b.py: FileNotFoundError" in ra, f"tep trong index ma mat khoi cay: rc={rc} {ra!r}")
         rc, ra = do("sai_ban", nen, (3, 12))
         bang(rc == 2 and "cần Python 3.11" in ra, f"sai phien ban: rc={rc} {ra!r}")
         for i, duong in enumerate(nen):
             rc, ra = do(f"thieu{i}", {duong: tot})
             bang(rc == 2 and "không có tệp .py nào" in ra, f"thieu mot vung: rc={rc} {ra!r}")
         def git_hong(*a, **k):
+            bang(k.get("check") is True and k.get("timeout"), f"git phai co check va timeout: {k}")
             raise subprocess.CalledProcessError(128, "git")
         with mock.patch.object(m.subprocess, "run", git_hong):
             try:
@@ -4768,20 +4794,24 @@ def t1975b_goi_dung_python_311_va_khong_nuot_loi():
     rc, ra = _chay_bd(m.goi_311, {})
     bang(rc == 2 and "thiếu biến PY311" in ra, f"thieu PY311: rc={rc} {ra!r}")
 
-    def gia(ket):
+    def gia(ket, ra=b""):
         def chay(lenh, **k):
             goi.append((lenh, k))
             if isinstance(ket, Exception):
                 raise ket
-            return types.SimpleNamespace(returncode=ket)
+            return types.SimpleNamespace(returncode=ket, stdout=ra)
         return chay
-    for ket, muon in ((0, 0), (1, 1), (2, 2), (5, 2), (-9, 2), (FileNotFoundError("x"), 2), (subprocess.TimeoutExpired("x", 1), 2)):
-        with mock.patch.object(m.subprocess, "run", gia(ket)):
+    du, thieu = b"bien_dich_py311: 5/5\n", "HỎNG a\nbien_dich_py311: 4/5\n".encode()
+    for ket, dong, muon in ((0, du, 0), (1, thieu, 1), (2, b"", 2), (0, b"", 2), (1, b"", 2), (0, b"--con\n", 2), (0, thieu, 2), (1, du, 2),
+                            (5, du, 2), (-9, du, 2), (0, b"bien_dich_py311: 0/0\n", 2), (0, du + b"them\n", 2),
+                            (FileNotFoundError("x"), b"", 2), (subprocess.TimeoutExpired("x", 1), b"", 2)):
+        with mock.patch.object(m.subprocess, "run", gia(ket, dong)):
             try:
-                rc, _ = _chay_bd(m.goi_311, {"PY311": "/py311"})
+                rc, ra = _chay_bd(m.goi_311, {"PY311": "/py311"})
             except (OSError, subprocess.TimeoutExpired):
-                rc = None
-        bang(rc == muon, f"con tra {ket!r}: muon {muon}, duoc {rc}")
+                rc, ra = None, ""
+        bang(rc == muon, f"con tra {ket!r} {dong!r}: muon {muon}, duoc {rc}")
+        bang(dong.decode() in ra or rc is None, f"dau ra cua con phai duoc in lai: {ra!r}")
     lenh, k = goi[0]
     bang(lenh[0] == "/py311" and lenh[-1] == "--con" and Path(lenh[-2]).name == "bien_dich_py311.py" and k.get("timeout"),
          f"lenh con sai: {lenh} {k}")
@@ -5357,6 +5387,22 @@ DOT_BIEN += [
 
 # wp1975: moi chot cua B1..B4 mot dot bien.
 DOT_BIEN += [
+    ('wp1975_do_ca_chua_theo_doi', _bd('"-z", "--", *VUNG]', '"-z", "--cached", "--others", "--", *VUNG]'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_git_bo_check', _bd(', check=True, timeout=60', ', timeout=60'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_git_bo_timeout', _bd(', check=True, timeout=60', ', check=True'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_dung_sau_loi_dau', _bd('            hong.append(x)\n', '            hong.append(x)\n            break\n'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_bat_syntax', _bd('        except Exception as e:', '        except SyntaxError as e:'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_tin_ma_thoat', _bd('    if m and int(m[2]) > 0 and p.returncode == (0 if int(m[1]) == int(m[2]) else 1):', '    if p.returncode in (0, 1):'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_khong_so_ma_voi_dong', _bd('p.returncode == (0 if int(m[1]) == int(m[2]) else 1)', 'p.returncode in (0, 1)'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_nhan_tap_rong', _bd('int(m[2]) > 0 and ', ''), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_nhan_dong_giua', _bd('\\s*\\Z", ra', '", ra'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_nuot_dau_ra_con', _bd('    print(ra, end="")\n', ''), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_con_bo_timeout', _bd(', timeout=300', ''), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_ci_bo_linux', _yml("        id: py311\n        if: ${{ runner.os == 'Linux' && ", '        id: py311\n        if: ${{ '), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_doi_thu_tu", (YML, lambda vb: thay_regex(vb, r"(      - name: cài Python 3\.11 .*?)(      - name: bien dich Python 3\.11 .*?)(?=      - name: )", r"\2\1")), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_them_if_y12", _yml("        id: py311\n        if: ${{ runner.os == 'Linux' && ", "        id: py311\n        if: ${{ runner.os == 'Windows' && "), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
+    ("wp1975_ci_them_khoa_y13", _yml("        id: py311\n", "        id: py311\n        timeout-minutes: 1\n"), ("y13_khoa_topology_cua_ci_yml_ngoai_than_run",)),
+    ("wp1975_ci_bo_dong_log_y14", (YML, lambda vb: thay_regex(vb, r'          echo "DUONG_NHANH: bo qua bien dich Python 3\.11 [^\n]*\n', "")), ("y14_than_run_cua_buoc_packet_them_khop_nguyen_van",)),
     ("wp1975_bo_vung_dev", _bd('VUNG = (".claude/dev/", "ops/")', 'VUNG = ("ops/",)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ("wp1975_bo_vung_ops", _bd('VUNG = (".claude/dev/", "ops/")', 'VUNG = (".claude/dev/",)'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ("wp1975_do_ca_acceptance", _bd('"ops/acceptance/"', '"ops/khong_co/"'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
@@ -5372,7 +5418,6 @@ DOT_BIEN += [
     ("wp1975_khong_neu_ten", _bd('print(f"HỎNG {x}: ', 'print(f"HỎNG: '), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ("wp1975_thieu_bien_van_xanh", _bd('thiếu biến PY311")\n        return 2', 'thiếu biến PY311")\n        return 0'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
     ("wp1975_khong_chay_duoc_nem", _bd('except (OSError, subprocess.TimeoutExpired)', 'except ZeroDivisionError'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
-    ("wp1975_ma_la_di_qua", _bd('return rc if rc in (0, 1) else 2', 'return rc'), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
     ("wp1975_bo_qua_py311", _bd('subprocess.run([py, ', 'subprocess.run([sys.executable, '), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
     ("wp1975_ci_phien_ban", _yml('          python-version: "3.11"\n          update-environment: false\n', '          python-version: "3.12"\n          update-environment: false\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
     ("wp1975_ci_doi_moi_truong", _yml('          update-environment: false\n', ''), ("t1975c_ci_co_hai_buoc_python_311",)),

@@ -6,6 +6,7 @@ Mã thoát: 0 mọi tệp biên dịch được · 1 có tệp hỏng · 2 KHÔN
 Chạy: `PY311=<đường dẫn python3.11> python ops/bien_dich_py311.py`; tiến trình con chạy bằng chính `PY311` làm phép đo.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -24,11 +25,18 @@ def goi_311(env=os.environ):
         print("KHÔNG ĐO ĐƯỢC: thiếu biến PY311")
         return 2
     try:
-        rc = subprocess.run([py, "-B", os.path.abspath(__file__), "--con"], env={**env, "PYTHONUTF8": "1"}, timeout=300).returncode
+        p = subprocess.run([py, "-B", os.path.abspath(__file__), "--con"], env={**env, "PYTHONUTF8": "1"}, stdout=subprocess.PIPE, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"KHÔNG ĐO ĐƯỢC: không chạy được PY311: {type(e).__name__}")
         return 2
-    return rc if rc in (0, 1) else 2
+    ra = p.stdout.decode("utf-8", "replace")
+    print(ra, end="")
+    # Mã thoát một mình không chứng minh đã đo (`PY311=/bin/true` cũng rc 0): phải khớp dòng tổng kết cuối cùng.
+    m = re.search(r"^bien_dich_py311: (\d+)/(\d+)\s*\Z", ra, re.M)
+    if m and int(m[2]) > 0 and p.returncode == (0 if int(m[1]) == int(m[2]) else 1):
+        return p.returncode
+    print(f"KHÔNG ĐO ĐƯỢC: tiến trình con rc={p.returncode}, dòng tổng kết {'không khớp' if m else 'vắng mặt'}")
+    return 2
 
 
 def main(root=".", phien_ban=sys.version_info):
@@ -49,7 +57,7 @@ def main(root=".", phien_ban=sys.version_info):
         try:
             with open(f"{root}/{x}", "rb") as f:
                 compile(f.read(), x, "exec", dont_inherit=True)
-        except (SyntaxError, ValueError, OSError) as e:
+        except Exception as e:   # cả RecursionError, MemoryError: một tệp hỏng không được làm mất kết quả các tệp sau
             hong.append(x)
             print(f"HỎNG {x}: {type(e).__name__}: {e}")
     print(f"bien_dich_py311: {len(ds) - len(hong)}/{len(ds)}")

@@ -1,0 +1,68 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1975
+packet_id: wp1975
+spec_packet_id: CI-BIEN-DICH-PY311
+revision: 1
+generation: 1
+lease_id: wp1975-r1-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: linux
+reviewer: codex
+reviewer_fallback: claude, context đọc-chỉ độc lập, khai same-provider
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_path: ops/specs/wp1975-r1.md
+spec_hash: e7cb700210b1ed41672fc9afb3e3289f16acc98a9f3a44204bce97e5295b6170
+spec_sha256_required: e7cb700210b1ed41672fc9afb3e3289f16acc98a9f3a44204bce97e5295b6170
+write_set:
+- .github/workflows/ci.yml
+- ops/bien_dich_py311.py
+- ops/ci_duong_nhanh_test.py
+write_set_hash: ac50dacc39cdeb59fe895f0cdca459672af6aa43335d4231c00412557a89ec9c
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T18:04:56Z'
+  goc_quet: refs/heads/* sau fetch
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp1975-bien-dich-py311
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+start_from_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+reviewed_sha_required: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1975#issuecomment-8099698450
+granted_on_instruction_readback: 'chủ kho 2026-12-26: "Duyệt đóng băng đặc tả wp1975 r1, SHA-256 e7cb700210b1ed41672fc9afb3e3289f16acc98a9f3a44204bce97e5295b6170, cấp lease và thi công. Miễn đo Windows và CI Windows; full mutant audit và CI hậu merge vẫn chạy, chỉ để lấy kết quả."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-26T18:04:56Z'
+heartbeat_at: '2026-12-26T18:04:56Z'
+lease_until: '2026-12-27T14:04:56Z'
+lease_expires_at_utc: '2026-12-27T14:04:56Z'
+attempts_used: 0
+attempts_limit: 2
+budget:
+  codex_review_calls:
+    used: 0
+    reserved: 2
+    limit: 2
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.
+spec_ref: refs/heads/ops/wp1975-spec-r1@ce4fdfc7b02a1bc121448feed520a0ce60ee4e9a
+spec_blob: 59848df3d7703fb06ed282fa1b65f195c942d41f
+windows: required
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
